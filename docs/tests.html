@@ -1787,6 +1787,13 @@ ok('no page errors',__errors.length===0,__errors.join('; '));
  ok('thermo: heat pump time counter moved recently -> heat pump running (green), tiles in hours',/green/.test(cls())&&/1,256 h/.test(tile('pump_time').textContent)&&/7 h 30/.test(tile('backup_time').textContent),cls()+' '+tile('pump_time').textContent+' '+tile('backup_time').textContent);
  c=th(old,rec); ok('thermo: backup time counter moved recently -> boost',/boost/.test(cls()),cls());
  c=th(old,old); ok('thermo: counters idle for hours -> pause',/pause/.test(cls()),cls()); }
+ // maison solaire : batterie avec capteurs de charge et de décharge séparés
+ {const W=(id,v)=>mk(id,v,{unit_of_measurement:'W'});
+ let c=card('solar-house',{entity_solar:'sensor.s',entity_grid:'sensor.g',entity_battery_charge:'sensor.bc',entity_battery_discharge:'sensor.bd',entity_battery_soc:'sensor.soc'},[W('sensor.s',0),W('sensor.g',200),W('sensor.bc',0),W('sensor.bd',850),mk('sensor.soc',62,{unit_of_measurement:'%'})],'en');
+ const bt=c.sr.querySelector('.tile[data-k=battery]');
+ ok('solar house: separate discharge sensor -> battery discharging 850 W, house 1,050 W',!bt.classList.contains('hide')&&/Discharging 850 W/.test(bt.textContent)&&/1\.05 kW|1,050 W|1\.1 kW/.test(c.sr.querySelector('.tile[data-k=consumption]').textContent),bt.textContent+' | '+c.sr.querySelector('.tile[data-k=consumption]').textContent);
+ c=card('solar-house',{entity_solar:'sensor.s',entity_grid:'sensor.g',entity_battery_charge:'sensor.bc',entity_battery_discharge:'sensor.bd'},[W('sensor.s',3000),W('sensor.g',-500),W('sensor.bc',1200),W('sensor.bd',0)],'en');
+ ok('solar house: separate charge sensor -> charging 1.2 kW',/Charging 1\.2 kW/.test(c.sr.querySelector('.tile[data-k=battery]').textContent),c.sr.querySelector('.tile[data-k=battery]').textContent); }
  // maison solaire : tuile Autoconsommation (part de la consommation couverte par le solaire)
  {const sh=(sts)=>card('solar-house',{entity_solar:'sensor.s',entity_grid:'sensor.g',entity_home:'sensor.h'},sts,'en');
  const W=(id,v)=>mk(id,v,{unit_of_measurement:'W'}); const tile=(c)=>c.sr.querySelector('.tile[data-k=selfuse]');
