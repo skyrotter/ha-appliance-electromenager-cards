@@ -118,9 +118,11 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 @keyframes ltbeam{0%,100%{opacity:calc(var(--b) * var(--k,1))}50%{opacity:calc(var(--b) * var(--k,1) * .7)}}
 .on .beam{animation:ltbeam 3.5s ease-in-out infinite}
 .wave{animation:ltwave 5s linear infinite}@keyframes ltwave{to{transform:translateX(-40px)}}
-.noanim .wave{animation:none}
+.caus{opacity:.16;mix-blend-mode:screen}.on .caus{opacity:.34}.caus .c1{animation:ltcaus 7s linear infinite}.caus .c2{animation:ltcaus 9s linear infinite reverse}
+@keyframes ltcaus{to{transform:translateX(56px)}}
+.noanim .wave,.noanim .caus path{animation:none}
 .bub{fill:#fff;opacity:0}.on .bub{animation:ltbub 4s ease-in infinite}
-@keyframes ltbub{0%{opacity:0;transform:translateY(0)}15%{opacity:.75}100%{opacity:0;transform:translateY(-84px)}}
+@keyframes ltbub{0%{opacity:0;transform:translateY(0)}15%{opacity:.75}100%{opacity:0;transform:translateY(-110px)}}
 .mote{fill:#fff;opacity:0}
 .on .mote{animation:ltmote 5s linear infinite}
 .mote:nth-of-type(2){animation-delay:-1.2s!important}.mote:nth-of-type(3){animation-delay:-2.6s!important}.mote:nth-of-type(4){animation-delay:-3.8s!important}
@@ -156,8 +158,10 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
    <radialGradient id="ltbezel" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#e9ecef"/><stop offset="1" stop-color="#c9ced4"/></radialGradient>
    <radialGradient id="ltdiff" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#f3f4f6"/><stop offset="1" stop-color="#d4d8dd"/></radialGradient>
    <linearGradient id="ltconeh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="var(--lc)" stop-opacity=".85"/><stop offset=".6" stop-color="var(--lc)" stop-opacity=".25"/><stop offset="1" stop-color="var(--lc)" stop-opacity="0"/></linearGradient>
-   <linearGradient id="ltpool" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4aa3d6"/><stop offset="1" stop-color="#0f4a74"/></linearGradient>
-   <clipPath id="ltpoolw"><rect x="34" y="44" width="162" height="106"/></clipPath>
+   <linearGradient id="ltwall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5bb7e4"/><stop offset=".35" stop-color="#2b86bb"/><stop offset="1" stop-color="#0f4d78"/></linearGradient>
+   <linearGradient id="ltsurf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9f1ff"/><stop offset="1" stop-color="#7cc4ec"/></linearGradient>
+   <radialGradient id="ltflange" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#e3e8ec"/><stop offset="1" stop-color="#b7c0c7"/></radialGradient>
+   <linearGradient id="ltsteel2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1f3f5"/><stop offset=".5" stop-color="#9aa2aa"/><stop offset="1" stop-color="#d9dde1"/></linearGradient>
    <linearGradient id="ltup" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="var(--lc)" stop-opacity=".8"/><stop offset="1" stop-color="var(--lc)" stop-opacity="0"/></linearGradient>
   </defs>`;
   const screw = (x, y, w) => `<g><rect x="${x}" y="${y}" width="${w}" height="22" rx="3" fill="url(#ltsteel)"/>
@@ -256,23 +260,28 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       ${[[61, 122], [80, 112], [100, 132], [120, 112], [139, 122]].map(([x, y]) => `<path d="M${x} ${y - 8} V${y}" stroke="#d9c79a" stroke-width=".6"/>${crystal(x, y)}`).join('')}
       ${candles.map(candle).join('')}${sparks}`;
     },
-    // spots de piscine : coupe d'un bassin, trois projecteurs encastrés dans la paroi, faisceaux dans l'eau teintée, surface qui ondule, bulles
+    // spots de piscine, vus de dans le bassin : paroi carrelée, projecteurs encastrés (collerette blanche, anneau inox, lentille et couronne de LED),
+    // halo de la couleur de la lumière qui éclaire le carrelage, reflets d'eau qui ondulent (caustiques), surface en haut, bulles
     pool_spot: (c) => {
-      const n = Math.max(1, Math.min(4, Math.round(Number(c && c.spot_count) || 3))), ys = { 1: [96], 2: [78, 122], 3: [72, 102, 132], 4: [66, 88, 110, 132] }[n];
-      const beam = (y, i) => `<path class="lit beam" d="M36 ${y - 4} L190 ${y - 36} L190 ${y + 36} L36 ${y + 4} Z" fill="url(#ltconeh)" style="--k:.62;animation-delay:${-i * 0.9}s"/>`;
-      const spot = (y) => `<circle cx="32" cy="${y}" r="9.5" fill="#cfd5db" stroke="#7d868f" stroke-width="1.2"/><circle cx="32" cy="${y}" r="7" fill="#2a2f35"/>
-        <circle class="lit halo lcf" cx="36" cy="${y}" r="15" style="--k:.7" filter="url(#ltsoft)"/><circle class="lit" cx="32" cy="${y}" r="6" fill="url(#ltspot)" style="--k:1"/><circle cx="30" cy="${y - 2}" r="2" fill="#fff" fill-opacity=".35"/>`;
-      return `<rect x="0" y="40" width="200" height="140" fill="#dfe7ec"/>
-      <rect x="34" y="44" width="162" height="106" fill="url(#ltpool)"/>
-      <g clip-path="url(#ltpoolw)"><rect class="lit" x="34" y="44" width="162" height="106" fill="var(--lc)" style="--k:.32"/>
-        ${ys.map(beam).join('')}
-        <ellipse class="lit" cx="120" cy="148" rx="80" ry="7" fill="var(--lc)" style="--k:.7" filter="url(#ltsoft)"/>
-        <g class="bubs">${[[70, 138, 0], [96, 140, 1.3], [128, 136, 2.4], [160, 139, .7], [112, 141, 3.1]].map(([x, y, d]) => `<circle class="bub" cx="${x}" cy="${y}" r="1.6" style="animation-delay:${-d}s"/>`).join('')}</g>
-        <g class="wavew"><path class="wave" d="M20 46 q10 -4 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 V60 H20 Z" fill="#fff" fill-opacity=".28"/></g></g>
-      <rect x="0" y="40" width="34" height="112" fill="#e9eef1"/><path d="M0 70 H34 M0 100 H34 M0 130 H34" stroke="#c4ced4" stroke-width="1"/>
-      <rect x="0" y="34" width="46" height="9" rx="2" fill="#f4f1ea" stroke="#cdc7b8" stroke-width="1"/>
-      <rect x="34" y="150" width="166" height="20" fill="#cfd8de"/><path d="M34 160 H200" stroke="#b7c2c9" stroke-width="1"/>
-      ${ys.map(spot).join('')}`;
+      const n = Math.max(1, Math.min(4, Math.round(Number(c && c.spot_count) || 3))), pos = { 1: [[100, 104]], 2: [[64, 104], [136, 104]], 3: [[46, 106], [100, 106], [154, 106]], 4: [[36, 82], [164, 82], [36, 134], [164, 134]] }[n];
+      const leds = (x, y) => Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * Math.PI * 2; return `<circle class="lit" cx="${(x + Math.cos(a) * 9).toFixed(1)}" cy="${(y + Math.sin(a) * 9).toFixed(1)}" r="1.5" fill="#fff" style="--k:1"/>`; }).join('');
+      const spot = ([x, y]) => `<circle class="lit halo lcf" cx="${x}" cy="${y}" r="58" style="--k:.62" filter="url(#ltblur)"/><circle class="lit lcf" cx="${x}" cy="${y}" r="26" style="--k:.5" filter="url(#ltsoft)"/>
+        <circle cx="${x}" cy="${y}" r="20" fill="url(#ltflange)" stroke="#aeb7bf" stroke-width="1"/>
+        ${[45, 135, 225, 315].map((d) => `<circle cx="${(x + Math.cos(d * Math.PI / 180) * 16.5).toFixed(1)}" cy="${(y + Math.sin(d * Math.PI / 180) * 16.5).toFixed(1)}" r="1.5" fill="#8d969e"/>`).join('')}
+        <circle cx="${x}" cy="${y}" r="14" fill="url(#ltsteel2)" stroke="#6f767e" stroke-width="1"/><circle cx="${x}" cy="${y}" r="11.5" fill="#1d2126"/>
+        <circle class="lit" cx="${x}" cy="${y}" r="11.5" fill="url(#ltspot)" style="--k:1"/>${leds(x, y)}
+        <circle class="lit" cx="${x}" cy="${y}" r="3.2" fill="#fff" style="--k:1"/><path d="M${x - 8} ${y - 6} A10 10 0 0 1 ${x + 2} ${y - 11}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.4" stroke-linecap="round"/>`;
+      const tiles = Array.from({ length: 11 }, (_, i) => `<path d="M0 ${44 + i * 14} H200"/>`).join('') + Array.from({ length: 15 }, (_, i) => `<path d="M${i * 14} 44 V180"/>`).join('');
+      return `<rect x="0" y="0" width="200" height="180" fill="url(#ltwall)"/>
+      <g stroke="#0b3d63" stroke-opacity=".35" stroke-width="1" fill="none">${tiles}</g>
+      <rect class="lit" x="0" y="44" width="200" height="136" fill="var(--lc)" style="--k:.22"/>
+      <g class="caus" fill="none" stroke="#fff" stroke-linecap="round">
+        <path class="c1" d="M-20 70 q14 -10 28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0" stroke-width="2.2"/><path class="c2" d="M-20 100 q14 10 28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0" stroke-width="1.8"/>
+        <path class="c1" d="M-20 132 q14 -9 28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0" stroke-width="2"/><path class="c2" d="M-20 160 q14 9 28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0" stroke-width="1.6"/></g>
+      ${pos.map(spot).join('')}
+      <g>${[[24, 168, 0], [70, 172, 1.5], [128, 170, 2.6], [176, 169, .8], [102, 173, 3.2]].map(([x, y, d]) => `<circle class="bub" cx="${x}" cy="${y}" r="1.7" style="animation-delay:${-d}s"/>`).join('')}</g>
+      <rect x="0" y="0" width="200" height="44" fill="url(#ltsurf)"/><g class="wavew"><path class="wave" d="M-20 44 q10 -6 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 V30 H-20 Z" fill="#dff3ff" fill-opacity=".85"/></g>
+      <rect x="0" y="0" width="200" height="14" fill="#f2efe8"/><rect x="0" y="12" width="200" height="3" fill="#cfc9ba"/>`;
     },
     // spot de jardin planté dans la pelouse : la lentille s'allume et un faisceau monte vers le ciel
     garden_spotlight: () => `<path class="lit beam" d="M86 60 L40 0 L160 0 L114 60 Z" fill="url(#ltup)" style="--k:.8"/>
