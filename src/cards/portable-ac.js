@@ -310,6 +310,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(this._hass),
+        { name: 'extra_tiles', selector: { object: {} } },
         { name: 'entity', selector: { entity: { domain: ['climate', 'switch', 'input_boolean'] } } },
         ent('entity_temperature', 'sensor'), ent('entity_target', 'number'), ent('entity_fan'), ent('entity_timer'), ent('entity_tank'), ent('entity_power', 'sensor'),
         { name: 'temp_step', default: 1, selector: { number: { min: 0.5, max: 5, step: 0.5, mode: 'box' } } },

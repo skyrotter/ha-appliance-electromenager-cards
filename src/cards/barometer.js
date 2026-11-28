@@ -179,6 +179,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(this._hass),
+        { name: 'extra_tiles', selector: { object: {} } },
         ent('entity_pressure', 'sensor'), ent('entity_temperature', 'sensor'), ent('entity_humidity', 'sensor'),
         { name: 'reference_pressure', selector: { number: { min: 960, max: 1060, step: 1, mode: 'box', unit_of_measurement: 'hPa' } } },
         ...window.applianceActionFields,

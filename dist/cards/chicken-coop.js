@@ -272,6 +272,7 @@ svg{display:block;width:100%;max-width:calc(380px * var(--illus-scale,1));height
         { type: 'grid', name: '', schema: [{ name: 'freeze_alert', default: 0, selector: { number: { min: -30, max: 15, step: 1, mode: 'box', unit_of_measurement: '°C' } } }, { name: 'humidity_high', default: 80, selector: { number: { min: 40, max: 100, step: 1, mode: 'box', unit_of_measurement: '%' } } }] },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },
+        { name: 'extra_tiles', selector: { object: {} } },
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_buttons'), bool('show_temp'), bool('show_hum'), bool('show_heater'), bool('show_waterer'), bool('show_door'), bool('show_spare'), bool('animations')] },
       ];

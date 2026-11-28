@@ -474,6 +474,7 @@ ha-card{container-type:inline-size}
         { name: 'radar_map_url', selector: { text: {} } },
         { type: 'grid', name: '', schema: [n('latitude', -90, 90, 0.0001), n('longitude', -180, 180, 0.0001)] },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
+        { name: 'extra_tiles', selector: { object: {} } },
         window.applianceLanguageField(T),
       ];
       this._form.computeLabel = (s) => tr[`f_${s.name}`] || window.applianceEditorLabel(s.name, this._hass);

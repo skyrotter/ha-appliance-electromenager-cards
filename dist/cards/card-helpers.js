@@ -115,6 +115,16 @@
     const changed = !p || !hass || p.cfg !== cfg || due || p.set !== set || p.hass.entities !== hass.entities
       || el._applianceIds.some((i) => p.hass.states[i] !== hass.states[i]);
     if (changed && hass) el._applianceSeen = { hass, set, cfg, at: now };
+    // extra_tiles pour toutes les cartes autonomes : ajoutées après le rendu de la carte (microtâche) dans sa grille .tiles,
+    // à chaque changement, ou si un rendu complet de la grille les a effacées
+    // (config de la carte : celle passée ici, ou el._c quand la carte passe une liste d'entités suivies à la place)
+    const xc = cfg && Array.isArray(cfg.extra_tiles) ? cfg : el && el._c && Array.isArray(el._c.extra_tiles) ? el._c : null;
+    if (hass && xc && xc.extra_tiles.length && !el._acOwnExtra) {
+      Promise.resolve().then(() => {
+        const box = el.shadowRoot && el.shadowRoot.querySelector('.tiles');
+        if (box && (changed || !box.querySelector('.tile.extra'))) window.applianceExtraTiles(el, box, xc.extra_tiles, el._hass || hass, xc);
+      });
+    }
     return changed;
   };
   // extra_tiles : liste { entity, name, icon } rendue comme tuiles supplémentaires à la suite des autres (même style, un clic
@@ -140,7 +150,7 @@
         v.replaceChildren(n.toLocaleString(loc, { maximumFractionDigits: 2 }), small);
       } else v.textContent = hass.formatEntityState ? hass.formatEntityState(st) : String(st.state);
       el.append(l, v);
-      el.addEventListener('click', (ev) => { ev.stopPropagation(); if (card._more) card._more(id); else if (card._moreInfo) card._moreInfo(id); });
+      el.addEventListener('click', (ev) => { ev.stopPropagation(); if (card._more) card._more(id); else if (card._moreInfo) card._moreInfo(id); else card.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: id }, bubbles: true, composed: true })); });
       container.appendChild(el);
     });
   };
