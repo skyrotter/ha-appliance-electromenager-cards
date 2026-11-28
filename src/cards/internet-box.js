@@ -500,6 +500,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         const small = document.createElement('small'); small.textContent = unit;
         el.querySelector('.v').replaceChildren(String(val), small);
       });
+      // extra_tiles : tuiles supplémentaires depuis n'importe quelle entité (température, ventilateurs, disque…)
+      window.applianceExtraTiles(this, r.querySelector('.tiles'), c.extra_tiles, this._hass, c);
     }
   }
   customElements.define(TAG, ApplianceInternetBoxCard);
@@ -529,6 +531,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(this._hass),
+        { name: 'extra_tiles', selector: { object: {} } },
         ent('entity'), ent('entity_download', 'sensor'), ent('entity_upload', 'sensor'), ent('entity_devices', 'sensor'), ent('entity_wifi', 'switch'), ent('entity_reboot'),
         ent('entity_ping', 'sensor'), ent('entity_wan_ip', 'sensor'), ent('entity_uptime', 'sensor'), ent('entity_cpu', 'sensor'), ent('entity_memory', 'sensor'),
         ent('entity_wifi_24', 'switch'), ent('entity_wifi_5', 'switch'), ent('entity_wifi_6', 'switch'), ent('entity_wifi_guest', 'switch'), ent('entity_wifi_iot', 'switch'),

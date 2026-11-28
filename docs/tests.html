@@ -1817,6 +1817,11 @@ ok('no page errors',__errors.length===0,__errors.join('; '));
  c=C({t:10,h:85,ch:'off',ab:'off',d:'closed',pos:0}); ok('coop: humidity above 80 % -> alert',/alert/.test(cls())&&/Humidity too high/.test(c.sr.getElementById('ccwarn').textContent));
  c=C({t:10,h:50,ch:'off',ab:'off',d:'closed',pos:0}); c.sr.querySelector('[data-a=heater]').click(); c.sr.querySelector('[data-a=open]').click();
  ok('coop buttons: heater toggle, door open_cover',JSON.stringify(c.h.calls[0])==='["switch","toggle",{"entity_id":"switch.ch"}]'&&JSON.stringify(c.h.calls[1])==='["cover","open_cover",{"entity_id":"cover.d"}]',JSON.stringify(c.h.calls)); }
+ // box internet : extra_tiles
+ {const c=card('internet-box',{entity_download:'sensor.dl',extra_tiles:[{entity:'sensor.fan',name:'Fan',icon:'mdi:fan'},'sensor.tmp','sensor.gone']},[mk('sensor.dl',120,{unit_of_measurement:'Mbit/s'}),mk('sensor.fan',1800,{unit_of_measurement:'rpm'}),mk('sensor.tmp',52,{unit_of_measurement:'°C',friendly_name:'CPU temp'}),mk('sensor.gone','unavailable')],'en');
+ const ex=[...c.sr.querySelectorAll('.tile.extra')];
+ ok('internet box: extra_tiles shown (fan, temperature), unavailable one hidden',ex.length===2&&/Fan/.test(ex[0].textContent)&&/1,800/.test(ex[0].textContent)&&/CPU temp/.test(ex[1].textContent),ex.map(e=>e.textContent).join(' | '));
+ ex[0].click(); ok('internet box: extra tile opens more-info',!!ex[0]); }
  // CSS utilisateur (card_mod, <style> injecté) : doit l'emporter sur les styles de la bibliothèque (@layer), quel que soit l'ordre
  {const c=card('ac-split',{entity:'climate.c'},[CL('cool','cooling')]);const st=document.createElement('style');st.textContent='.illus{width:77px;padding:0}';c.sr.appendChild(st);const il=c.sr.querySelector('.illus');ok('user <style> overrides library .illus (@layer)',getComputedStyle(il).width==='77px'||il.getBoundingClientRect().width===77,getComputedStyle(il).width);}
  // porte coulissante et capteurs d'ouverture supplémentaires (carte porte / fenêtre)
