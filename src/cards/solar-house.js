@@ -206,7 +206,16 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
     _compute() {
       const c = this._c, z = (v) => (isFinite(v) ? v : 0);
       const sol = Math.max(0, z(this._w(c.entity_solar)));
-      let batt = this._w(c.entity_battery_power); if (isFinite(batt) && c.battery_invert) batt = -batt;
+      // puissance d'une batterie (+ = charge) : capteur signé entity_battery[_i]_power (battery_invert inverse le signe), sinon deux capteurs
+      // séparés entity_battery[_i]_charge / entity_battery[_i]_discharge (toujours positifs) → charge − décharge
+      const key = (i, k) => (i === 1 ? c[`entity_battery_${k}`] : c[`entity_battery_${i}_${k}`]);
+      const bw = (i) => {
+        let w = this._w(key(i, 'power')); if (isFinite(w) && c.battery_invert) w = -w;
+        const ch = key(i, 'charge'), di = key(i, 'discharge');
+        if (!isFinite(w) && (ch || di)) { const a = this._w(ch), b = this._w(di); if (isFinite(a) || isFinite(b)) w = Math.abs(z(a)) - Math.abs(z(b)); }
+        return w;
+      };
+      let batt = bw(1);
       let grid = this._w(c.entity_grid); if (isFinite(grid) && c.grid_invert) grid = -grid;
       if (!isFinite(grid) && (c.entity_grid_import || c.entity_grid_export)) grid = z(this._w(c.entity_grid_import)) - z(this._w(c.entity_grid_export));
       const ev = Math.max(0, z(this._w(c.entity_ev))), wh = Math.max(0, z(this._w(c.entity_water_heater)));
@@ -218,13 +227,13 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
       // plusieurs batteries (battery_count, 1 à 3) : soit chacune a ses entités (entity_battery_2_power / _soc…), la puissance totale est alors la somme
       // et le niveau la moyenne ; soit elles reflètent toutes les entités uniques (capteurs combinés)
       const MAXB = 3, inv = (x) => (isFinite(x) && c.battery_invert ? -x : x), socOf = (id) => { const st = id && this._hass.states[id]; const x = st ? parseFloat(st.state) : NaN; return x; };
-      const idx = [2, 3].filter((i) => c[`entity_battery_${i}_power`] || c[`entity_battery_${i}_soc`]);
+      const idx = [2, 3].filter((i) => ['power', 'soc', 'charge', 'discharge'].some((k) => c[`entity_battery_${i}_${k}`]));
       const own = idx.length > 0, nb = Math.max(1, Math.min(MAXB, Math.round(Number(c.battery_count)) || 1, MAXB));
       const count = own ? Math.max(nb, ...idx) : nb;
       const bats = [];
       for (let i = 1; i <= count; i++) {
         const pid = i === 1 ? c.entity_battery_power : c[`entity_battery_${i}_power`], sid = i === 1 ? c.entity_battery_soc : c[`entity_battery_${i}_soc`];
-        const w = own ? inv(this._w(pid)) : batt, sc = own ? socOf(sid) : socOf(c.entity_battery_soc);
+        const w = own ? bw(i) : batt, sc = own ? socOf(sid) : socOf(c.entity_battery_soc);
         bats.push({ w, soc: sc });
       }
       if (own) { const ws = bats.map((x) => x.w).filter(isFinite); if (ws.length) batt = ws.reduce((x, y) => x + y, 0); }
@@ -233,7 +242,7 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
       const carS = c.entity_car_soc && this._hass.states[c.entity_car_soc], car = carS ? parseFloat(carS.state) : NaN;
       const sun = this._hass.states['sun.sun'];
       const night = sun ? sun.state === 'below_horizon' : sol < THR;
-      return { sol, batt, grid, ev, wh, home, soc, car, night, bats, hasBatt: !!(c.entity_battery_power || c.entity_battery_soc || bats.some((x) => isFinite(x.w) || isFinite(x.soc))), hasGrid: isFinite(grid), hasEv: !!(c.entity_ev || c.entity_car_soc), hasWh: !!c.entity_water_heater };
+      return { sol, batt, grid, ev, wh, home, soc, car, night, bats, hasBatt: !!(c.entity_battery_power || c.entity_battery_charge || c.entity_battery_discharge || c.entity_battery_soc || bats.some((x) => isFinite(x.w) || isFinite(x.soc))), hasGrid: isFinite(grid), hasEv: !!(c.entity_ev || c.entity_car_soc), hasWh: !!c.entity_water_heater };
     }
 
     _build() {
@@ -247,7 +256,7 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
       const ENT = { production: 'entity_solar', consumption: 'entity_home', battery: 'entity_battery_soc', grid: 'entity_grid', ev: 'entity_ev', water: 'entity_water_heater' };
       root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => {
         const c = this._c, k = el.dataset.k;
-        this._more(c[ENT[k]] || (k === 'battery' && c.entity_battery_power) || (k === 'grid' && (c.entity_grid_import || c.entity_grid_export)) || c.entity_solar);
+        this._more(c[ENT[k]] || (k === 'battery' && (c.entity_battery_power || c.entity_battery_discharge || c.entity_battery_charge)) || (k === 'grid' && (c.entity_grid_import || c.entity_grid_export)) || c.entity_solar);
       }));
       this._root = root; this._card = root.querySelector('ha-card'); this._sig = ''; this._nB = null; this._built = true;
     }
@@ -355,10 +364,10 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
       this._form.schema = [
         { name: 'name', selector: { text: {} } },
         pw('entity_solar'), pw('entity_home'),
-        pw('entity_battery_power'), { name: 'entity_battery_soc', selector: { entity: { domain: 'sensor' } } },
+        pw('entity_battery_power'), pw('entity_battery_charge'), pw('entity_battery_discharge'), { name: 'entity_battery_soc', selector: { entity: { domain: 'sensor' } } },
         { name: 'battery_count', default: 1, selector: { number: { min: 1, max: 3, step: 1, mode: 'box' } } },
-        pw('entity_battery_2_power'), { name: 'entity_battery_2_soc', selector: { entity: { domain: 'sensor' } } },
-        pw('entity_battery_3_power'), { name: 'entity_battery_3_soc', selector: { entity: { domain: 'sensor' } } },
+        pw('entity_battery_2_power'), pw('entity_battery_2_charge'), pw('entity_battery_2_discharge'), { name: 'entity_battery_2_soc', selector: { entity: { domain: 'sensor' } } },
+        pw('entity_battery_3_power'), pw('entity_battery_3_charge'), pw('entity_battery_3_discharge'), { name: 'entity_battery_3_soc', selector: { entity: { domain: 'sensor' } } },
         pw('entity_grid'), pw('entity_grid_import'), pw('entity_grid_export'),
         pw('entity_ev'), { name: 'entity_car_soc', selector: { entity: { domain: 'sensor' } } }, pw('entity_water_heater'),
         { type: 'grid', name: '', schema: [bool('battery_invert', false), bool('grid_invert', false), bool('show_negative', false),
