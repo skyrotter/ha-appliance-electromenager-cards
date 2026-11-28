@@ -41,3 +41,14 @@ entity: binary_sensor.sfr_box_wan
 entity_download: sensor.sfr_box_download
 entity_upload: sensor.sfr_box_upload
 ```
+
+## Extra tiles
+
+`extra_tiles`: a list of `{ entity, name, icon }` shown as extra tiles after the others, in the same style (`name` and `icon` are optional; a plain entity id also works). Unavailable entities are hidden, and a tap opens the entity. Example for a Freebox Server (Delta) with the Freebox integration:
+
+```yaml
+extra_tiles:
+  - { entity: sensor.freebox_server_temperature_cpu_m, name: CPU temp., icon: mdi:thermometer }
+  - { entity: sensor.freebox_server_ventilateur_1, name: Fan, icon: mdi:fan }
+  - { entity: sensor.freebox_disque_dur_utilisation, name: Disk, icon: mdi:harddisk }
+```
