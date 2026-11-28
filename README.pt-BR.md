@@ -216,6 +216,7 @@ Clique em um cartão para consultar as opções e os exemplos.
 | [Luminária de piso](docs/cards/lights.md) | `custom:appliance-floor-lamp-card` |
 | [Lustre](docs/cards/lights.md) | `custom:appliance-chandelier-card` |
 | [Spot de jardim](docs/cards/lights.md) | `custom:appliance-garden-spotlight-card` |
+| [Spots de piscina](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/lights.md) | `custom:appliance-pool-spot-card` |
 | [Spots embutidos](docs/cards/lights.md) | `custom:appliance-ceiling-spot-card` |
 | [Plafon globo](docs/cards/lights.md) | `custom:appliance-ceiling-globe-card` |
 | [Árvore de Natal](docs/cards/lights.md) | `custom:appliance-christmas-tree-card` |
