@@ -216,6 +216,7 @@ Clique num cartão para consultar as opções e os exemplos.
 | [Candeeiro de pé](docs/cards/lights.md) | `custom:appliance-floor-lamp-card` |
 | [Lustre](docs/cards/lights.md) | `custom:appliance-chandelier-card` |
 | [Foco de jardim](docs/cards/lights.md) | `custom:appliance-garden-spotlight-card` |
+| [Focos de piscina](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/lights.md) | `custom:appliance-pool-spot-card` |
 | [Focos embutidos](docs/cards/lights.md) | `custom:appliance-ceiling-spot-card` |
 | [Candeeiro de teto globo](docs/cards/lights.md) | `custom:appliance-ceiling-globe-card` |
 | [Árvore de Natal](docs/cards/lights.md) | `custom:appliance-christmas-tree-card` |
