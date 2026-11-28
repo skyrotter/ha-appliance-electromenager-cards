@@ -181,7 +181,7 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
       this._built = false;
       if (this._hass) this._render();
     }
-    set hass(h) { this._hass = h; if (this._c) this._render(); }
+    set hass(h) { this._hass = h; if (this._c) { this._render(); window.applianceExtraTiles(this, this.shadowRoot && this.shadowRoot.querySelector('.tiles'), this._c.extra_tiles, h, this._c); } }
     getCardSize() { return 6; }
     getGridOptions() { return { columns: 6, min_columns: 3, rows: 'auto', min_rows: 1 }; }
 
@@ -380,6 +380,7 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(this._hass),
+        { name: 'extra_tiles', selector: { object: {} } },
         ent('entity', ['switch', 'input_boolean', 'binary_sensor', 'sensor']),
         ent('entity_water_level', ['sensor', 'input_number']),
         ent('entity_low_water', 'binary_sensor'),

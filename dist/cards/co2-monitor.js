@@ -289,6 +289,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(this._hass),
+        { name: 'extra_tiles', selector: { object: {} } },
         ent('entity_status', ['switch', 'binary_sensor', 'input_boolean', 'sensor']), ent('entity_co2', 'sensor'), ent('entity_temperature', 'sensor'), ent('entity_humidity', 'sensor'), ent('entity_pressure', 'sensor'), ent('entity_battery', 'sensor'),
         num('rotate_seconds', 0, 0, 60, 1, 's'), bool('rotate_title'),
         { type: 'grid', name: '', schema: [num('co2_good', 800, 400, 3000, 50, 'ppm'), num('co2_bad', 1200, 400, 5000, 50, 'ppm'), num('co2_max', 2000, 800, 10000, 100, 'ppm')] },

@@ -283,6 +283,7 @@ svg.gauge{display:block;width:100%;max-width:calc(260px * var(--illus-scale,1));
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(this._hass),
+        { name: 'extra_tiles', selector: { object: {} } },
         ...window.applianceActionFields,
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_graph'), bool('show_base'), bool('show_cost')] },

@@ -125,6 +125,7 @@ ha-card.on{--oh-c:#ff7043}
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceActionFields,
+        { name: 'extra_tiles', selector: { object: {} } },
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_power'), bool('show_energy'), bool('show_cost')] },
       ];
