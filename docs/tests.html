@@ -9,7 +9,7 @@ window.__errors=[]; window.addEventListener('error',e=>__errors.push(e.message))
 <script type="module" src="../dist/ha-appliance-electromenager-cards.js"></script>
 <script>
 window.__acWantAll = true;
-window.addEventListener('appliance-cards-ready', () => {
+window.addEventListener('appliance-cards-ready', async () => {
 const R=[]; const ok=(name,cond,info='')=>R.push({name,pass:!!cond,info:cond?'':String(info)});
 const now=new Date().toISOString();
 const mk=(id,state,attrs={})=>({entity_id:id,state:String(state),attributes:attrs,last_changed:now});
@@ -2248,9 +2248,21 @@ for (const locale of ['pt','pt-BR']) {
  ok('video-doorbell person state + snapshot img', cls(c)==='person'&&c.sr.getElementById('dbimg').getAttribute('src')==='/local/door.jpg', c.sr.querySelector('ha-card').className);
  c.el.remove();
 }
+// extra_tiles sur toutes les cartes autonomes à grille de tuiles (ajoutées après le rendu, en microtâche)
+const XT=['barrier','air-quality','air-water-heat-pump','alarm-keypad','barometer','camera','cat-flap','chicken-coop','co2-monitor','diesel-heater','door-sensor','electric-meter','energy-monitor','fan-heater','gas-boiler','gas-meter','heat-meter','htpc','hue-sync-box','humidifier','inflatable-spa','irrigation','jacuzzi','leak-detector','led-strip','litter-box','mailbox','motion-sensor','nas','oven-hob','pet-feeder','pet-fountain','plant-monitor','poe-switch','pool-robot','portable-ac','rain-gauge','reef-aquarium','sauna','scale','smart-lock','smoke-detector','solar-house','soundbar','thermo-heater','trv','tv-box','underfloor-heating','water-filter','water-heat-pump','water-meter','water-softener','water-valve','weather','zigbee-coordinator','light-bulb','roller-shutter'];
+const xtCards=[];
+for(const k of XT){const tag=`appliance-${k}-card`, C=customElements.get(tag); if(!C){ok(`extra_tiles ${k}: card registered`,false);continue;}
+ const sts=[mk('sensor.xt',42,{unit_of_measurement:'%',friendly_name:'Extra'}),mk('sensor.e',1,{}),mk('switch.e','on'),mk('light.e','on'),mk('cover.e','open',{current_position:100}),mk('weather.e','sunny',{temperature:20}),mk('climate.e','heat',{current_temperature:20,temperature:21})];
+ const h=hassOf(sts,'en'); let stub={}; try{stub=(C.getStubConfig&&C.getStubConfig(h))||{}}catch(e){}
+ const el=document.createElement(tag); const cfg={entity:'sensor.e',entity_temperature:'sensor.e',entity_power:'sensor.e',entity_co2:'sensor.e',power:'sensor.e',extra_tiles:[{entity:'sensor.xt',name:'XT'}]}; for(const [kk,vv] of Object.entries(stub)) if(vv!==''&&vv!=null&&!(kk in cfg)) cfg[kk]=vv;
+ try{el.setConfig(cfg);document.getElementById('g').appendChild(el);el.hass=h;xtCards.push([k,el]);}catch(e){ok(`extra_tiles ${k}: setConfig`,false,e.message);}}
+await Promise.resolve(); await Promise.resolve(); await new Promise(r=>setTimeout(r,50));
+for(const [k,el] of xtCards){const x=el.shadowRoot&&el.shadowRoot.querySelector('.tiles .tile.extra'); ok(`extra_tiles ${k}: extra tile shown`,!!x&&/XT/.test(x.textContent)&&/42/.test(x.textContent),x?x.textContent:'none'); el.remove();}
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;
-document.getElementById('res').innerHTML=R.map(r=>`<tr><td class="${r.pass?'p':'f'}">${r.pass?'✔':'✘'}</td><td>${r.name}</td><td>${r.info||''}</td></tr>`).join('');
+// noms et détails échappés : un nom contenant du HTML (ex. « <style> ») ne doit pas casser le tableau, sinon les échecs suivants ne sont plus comptés
+const escR=(x)=>String(x??'').replace(/[&<>"]/g,(ch)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+document.getElementById('res').innerHTML=R.map(r=>`<tr><td class="${r.pass?'p':'f'}">${r.pass?'✔':'✘'}</td><td>${escR(r.name)}</td><td>${escR(r.info)}</td></tr>`).join('');
 });
 </script></body></html>

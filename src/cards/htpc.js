@@ -242,6 +242,7 @@ svg{display:block;width:calc(100% * var(--illus-scale,1));max-width:100%;height:
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(this._hass),
+        { name: 'extra_tiles', selector: { object: {} } },
         ...window.applianceActionFields,
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_status'), bool('show_poster'), bool('show_seek'), bool('show_volume'), bool('show_source'), bool('animations')] },
