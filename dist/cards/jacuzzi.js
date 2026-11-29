@@ -329,7 +329,7 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
         ...window.applianceTileFields(this._hass),
         { name: 'extra_tiles', selector: { object: {} } },
         ent('entity_status'), ent('entity_power', 'sensor'), ent('entity_energy', 'sensor'), ent('entity_cost', 'sensor'),
-        { name: 'price_per_kwh', selector: { number: { min: 0, step: 0.0001, mode: 'box' } } },
+        { name: 'price_per_kwh', selector: { text: {} } },
         ent('entity_temp', ['sensor', 'climate', 'water_heater']), ent('entity_target_temp'), ent('entity_ph', 'sensor'), ent('entity_light'),
         { type: 'grid', name: '', schema: [
           num('filter_threshold', 0, 2000, 1, 'W'), num('jets_threshold', 0, 5000, 1, 'W'),

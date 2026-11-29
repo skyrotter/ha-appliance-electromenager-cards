@@ -679,7 +679,7 @@ svg{display:block;width:100%;max-width:calc(270px * var(--illus-scale,1));height
           ent('entity_mains', ['binary_sensor', 'switch', 'input_boolean', 'valve']), ent('entity_starts', 'sensor'),
           { name: 'tank_capacity', selector: { number: { min: 0, max: 1000000, step: 10, mode: 'box', unit_of_measurement: 'L' } } }] : []),
         ent('entity_energy', 'sensor'), ent('entity_cost', 'sensor'),
-        { name: 'price_per_kwh', selector: { number: { min: 0, step: 0.0001, mode: 'box' } } },
+        { name: 'price_per_kwh', selector: { text: {} } },
         { name: 'fluid_color', selector: { text: {} } },
         { type: 'grid', name: '', schema: [
           num('max_flow', 1, 10000, 1, 'L/min'), num('max_power', 10, 100000, 10, 'W'), num('run_threshold', 0, 5000, 1, 'W'),

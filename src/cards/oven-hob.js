@@ -118,7 +118,7 @@ ha-card.on{--oh-c:#ff7043}
       this._form.schema = [
         { name: 'name', selector: { text: {} } },
         ent('power'), ent('energy'), ent('cost'),
-        { name: 'price_per_kwh', selector: { number: { min: 0, step: 0.0001, mode: 'box' } } },
+        { name: 'price_per_kwh', selector: { text: {} } },
         { name: 'threshold', selector: { number: { min: 0, max: 5000, step: 5, mode: 'box', unit_of_measurement: 'W' } } },
         { name: 'oven', selector: { object: {} } },
         { name: 'hob', selector: { object: {} } },

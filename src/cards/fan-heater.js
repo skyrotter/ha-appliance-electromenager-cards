@@ -270,7 +270,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         { name: 'extra_tiles', selector: { object: {} } },
         ent('entity_status', ['switch', 'climate', 'input_boolean', 'fan', 'binary_sensor', 'sensor']), ent('entity_switch', ['switch', 'input_boolean', 'fan', 'light']),
         ent('entity_power', 'sensor'), ent('entity_energy', 'sensor'), ent('entity_cost', 'sensor'),
-        { name: 'price_per_kwh', selector: { number: { min: 0, step: 0.0001, mode: 'box' } } },
+        { name: 'price_per_kwh', selector: { text: {} } },
         ent('entity_temp', ['sensor', 'climate']), ent('entity_target_temp', ['climate', 'number', 'input_number', 'sensor']),
         ent('entity_mode', ['select', 'input_select', 'sensor', 'number']), ent('entity_timer', ['sensor', 'number', 'input_number']),
         ent('entity_alarm', ['binary_sensor', 'sensor', 'input_boolean']),
