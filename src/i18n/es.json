@@ -990,6 +990,7 @@
     "car_color": "Color del coche",
     "car_image": "Imagen del coche (URL o archivo /local/, vista lateral, frontal a la derecha)",
     "car_image_align": "Alineación de la imagen del coche",
+    "car_image_scale": "Zoom de la imagen del coche (%)",
     "compressor_threshold": "Umbral del compresor (W)",
     "entity": "Entidad principal",
     "entity_active_power": "Potencia activa",

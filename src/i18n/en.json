@@ -993,6 +993,7 @@
     "car_image": "Car image (URL or /local/ file, side view, front on the right)",
     "garage_car_image": "Car image (front view, URL or /local/ file)",
     "car_image_align": "Car image alignment",
+    "car_image_scale": "Car image zoom (%)",
     "compressor_threshold": "Compressor threshold (W)",
     "entity": "Main entity",
     "entity_active_power": "Active power",

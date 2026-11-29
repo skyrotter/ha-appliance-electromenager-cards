@@ -59,6 +59,7 @@ class ApplianceEvChargerCard extends HTMLElement {
           { name: 'car_color', selector: { text: {} } },
           { name: 'car_image', selector: { text: {} } },
         { name: 'charger_image', selector: { text: {} } },
+          { name: 'car_image_scale', selector: { number: { min: 50, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
           { name: 'car_image_align', selector: { select: { mode: 'dropdown', options: [{ value: 'right', label: 'Droite (défaut) / Right (default)' }, { value: 'center', label: 'Centre / Center' }, { value: 'left', label: 'Gauche, près de la borne / Left, next to the charger' }] } } },
         ] },
         { type: 'grid', name: '', schema: [
@@ -172,7 +173,12 @@ class ApplianceEvChargerCard extends HTMLElement {
         <ellipse cx="228" cy="160" rx="108" ry="5" fill="rgba(0,0,0,.18)"/>
         ${this._config.car_image
           // image perso du véhicule (PNG / WebP détouré, vu de profil, avant à droite) à la place du dessin
-          ? `<image href="${esc(this._config.car_image)}" x="122" y="52" width="216" height="94" preserveAspectRatio="${{ left: 'xMinYMax', center: 'xMidYMax' }[this._config.car_image_align] || 'xMaxYMax'} meet"/>`
+          ? (() => {
+            // zoom (car_image_scale, %) : la boîte grandit à partir du bas, ancrée selon l'alignement
+            const al = this._config.car_image_align, k = Math.min(3, Math.max(0.5, (Number(this._config.car_image_scale) || 100) / 100)), w = 216 * k, h = 94 * k;
+            const x = al === 'left' ? 122 : al === 'center' ? 230 - w / 2 : 338 - w;
+            return `<image href="${esc(this._config.car_image)}" x="${x}" y="${146 - h}" width="${w}" height="${h}" preserveAspectRatio="${{ left: 'xMinYMax', center: 'xMidYMax' }[al] || 'xMaxYMax'} meet"/>`;
+          })()
           : `
         <path d="M122 142 L122 120 Q124 108 142 104 L180 99 Q200 78 236 75 L272 75 Q300 77 318 98 L328 102 Q338 106 338 122 L338 142 Z" fill="url(#carb)"/>
         <path d="M188 99 Q206 82 236 80 L250 80 L250 99 Z" fill="url(#glass)"/>
