@@ -43,6 +43,22 @@ Every value tile can be hidden with its `show_…` option, and `language: fr|en|
 - `car_color` (drawn car only)
 - `car_image`: your own picture of the vehicle (`/local/tesla.png` or a URL) shown **instead of the drawn car**: side view, front on the right, transparent background (PNG / WebP). One card per vehicle (car, scooter…); the charge gauge stays on top
 - `charger_image`: your own picture of the charger (`/local/wallbox.png` or a URL), front view, PNG / WebP with a transparent background, shown **instead of the drawn wall box or the built-in photos**. A halo around the picture takes the state colour (grey unplugged, blue plugged, green charging with a pulse, steady green complete). Works with the drawn car, with `car_image` and with the photo cars (`car_model`)
+- `car_image_entity` + `car_images`: **one card for a charger shared by several vehicles**. `car_image_entity` is an entity whose state names the vehicle that is charging (an `input_select`, a `select`, a sensor…); `car_images` maps each state to a picture (case and spaces ignored). The key `default` is used when no state matches, then `car_image`. Works with the drawn scene / `car_image` (not with the built-in photo cars of `car_model`).
+- `car_socs`: same idea for the battery: maps each state of `car_image_entity` to **that vehicle's battery sensor**, instead of `entity_car_soc` (kept as a fallback when no state matches).
+
+```yaml
+type: custom:appliance-ev-charger-card
+entity_power: sensor.easee_power
+charger_image: /local/Easee-EV-Charger.png
+car_image_entity: input_select.easee_vehicule_actif
+car_images:
+  Tesla Model Y: /local/Tesla-Model-Y.png
+  BMW 225xe: /local/bmw-225xe.png
+  default: /local/generic-car.png
+car_socs:
+  Tesla Model Y: sensor.tesla_model_y_battery_level
+  BMW 225xe: sensor.bmw_225xe_battery
+```
 - `car_image_align`: `right` (default), `center` or `left`: where the vehicle picture sits in its area. `left` puts it next to the charger, useful for a narrow picture such as a scooter
 - `car_image_scale`: zoom of the vehicle picture in % (50–300, default 100). The picture is fitted in a 216×94 area (ratio ≈ 2.3:1), so crop transparent margins around the vehicle in your PNG / WebP (a 1280 px wide file is fine, but empty borders make the car look tiny) and raise the zoom if needed
 - `show_power`
