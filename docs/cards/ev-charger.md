@@ -18,6 +18,8 @@ Cut-out photos of real cars on a Legrand Green'up pedestal, with the same animat
 
 <p align="center"><img src="../ev-megane.gif" width="480" alt="Renault Mégane E-Tech on a Legrand Green'up wall socket: unplugged, plugged, charging, complete"></p>
 
+<p align="center"><img src="../ev-tesla-keba.gif" width="480" alt="Tesla Model Y on a KEBA KeContact P30 PV Edition wall box: unplugged, plugged, charging, complete"></p>
+
 <p align="center"><img src="../ev-puma.gif" width="480" alt="Yellow Ford Puma Gen-E: unplugged, plugged, charging, complete"></p>
 
 - `car_model`: `generic` (default, drawn side-view car), `zoe` (white Renault Zoé), `id3` (grey Volkswagen ID.3), `scenic` (slate-grey Renault Scénic E-Tech) `puma` (yellow Ford Puma Gen-E) `megane` (silver Renault Mégane E-Tech, the cable plugs in behind the diamond logo) or `tesla_y` (white Tesla Model Y).
