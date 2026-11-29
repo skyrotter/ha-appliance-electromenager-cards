@@ -676,11 +676,21 @@ class PoubelleCard extends HTMLElement {
     // full_color : tout le bac prend la couleur (et pas seulement le couvercle). Une couche de la couleur,
     // découpée à la forme du corps, colorise le gris en gardant ses ombres et ses reflets (mix-blend-mode: color).
     const img = String(c.image || '').trim();
-    const paint = c.full_color && !this._bag && !this._bulky && !img ? (cssSafe(c.body_color) || B.paint || '') : '';
+    // Build dist : PB_IMG est évalué au chargement du module, donc `body` reste un pixel de substitution ('…#ac:groupe:index') ;
+    // la vraie image se lit dans window.__acAssets une fois le groupe d'images chargé.
+    const ph = /#ac:([^:]+):(\d+)$/.exec(PB_IMG[B.img].body), real = ph && window.__acAssets && window.__acAssets[ph[1]] && window.__acAssets[ph[1]][Number(ph[2])];
+    const bodyImg = real || PB_IMG[B.img].body;
+    // Tant que l'image réelle n'est pas là, le masque CSS (url dans <style>, jamais remplacé par le chargeur) serait le pixel opaque de
+    // substitution et peindrait tout le rectangle du bac : pas de peinture, puis on reconstruit une fois le groupe chargé.
+    const pending = /#ac:/.test(bodyImg);
+    if (pending && !this._acTried) {
+      this._acTried = true;
+      Promise.resolve(window.applianceLoadAsset && window.applianceLoadAsset('poubelle')).then(() => { if (this.isConnected) this._build(); });
+    }
+    const paint = c.full_color && !pending && !this._bag && !this._bulky && !img ? (cssSafe(c.body_color) || B.paint || '') : '';
     // dark colours (burgundy) darken the grey body under the paint, which only sets hue and saturation
     const bodyF = cssSafe(c.body_filter) || (paint && !cssSafe(c.body_color) && B.paintBody) || B.body || '', lidF = cssSafe(c.lid_filter) || B.lid || '';
     const [bagCol, bagOp] = PB_BAG_COLORS[this._bin];
-    const bodyImg = PB_IMG[B.img].body;
     if (!this.shadowRoot) this.attachShadow({ mode: 'open' });
     this.shadowRoot.innerHTML = `<style>
     :host{display:block}
