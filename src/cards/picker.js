@@ -200,7 +200,9 @@
     static getConfigElement() { return document.createElement(TAG + '-editor'); }
     static getStubConfig(hass) {
       const opts = OPTIONS();
-      const first = opts[0] && opts[0].value;
+      // carte par défaut : lave-linge (sinon la première de la liste)
+      const def = opts.find((o) => o.value === 'appliance-washer-card') || opts[0];
+      const first = def && def.value;
       const C = first && customElements.get(first);
       const stub = C && C.getStubConfig ? C.getStubConfig(hass) : {};
       return first ? wrap(first, stub || {}) : { type: 'custom:' + TAG };
@@ -290,7 +292,11 @@
         this._sub = null; this._subForm = null;
         const C = tag && customElements.get(tag);
         if (tag && !C && typeof window.applianceLoadChunkForTag === 'function') {
-          window.applianceLoadChunkForTag(tag).then(() => {
+          // la carte ET les libellés de l'éditeur (editor-labels) doivent être chargés avant de monter le sous-éditeur
+          Promise.all([
+            window.applianceLoadChunkForTag(tag),
+            typeof window.applianceLoadChunk === 'function' ? window.applianceLoadChunk('editor-labels') : Promise.resolve(),
+          ]).then(() => {
             if (this._subTag === tag && customElements.get(tag)) {
               this._subTag = null;
               this._render();

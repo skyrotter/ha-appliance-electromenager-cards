@@ -527,13 +527,16 @@ const loader = `
                 loadChunk("editor-labels"),
                 new Promise((resolve) => onReal(ek, resolve)),
                 loadChunk(chunkName),
-              ]).then(([, Cls]) => {
-                if (!this._impl) this._impl = new Cls();
-                if (this.isConnected && this._impl.parentNode !== this) this.replaceChildren(this._impl);
-                if (this._h) this._impl.hass = this._h;
-                if (this._cfg) this._impl.setConfig(this._cfg);
-              });
+              ]).then(([, Cls]) => this._mount(Cls));
             }
+            _mount(Cls) {
+              if (!this._impl) this._impl = new Cls();
+              if (this.isConnected && this._impl.parentNode !== this) this.replaceChildren(this._impl);
+              if (this._h) this._impl.hass = this._h;
+              if (this._cfg) this._impl.setConfig(this._cfg);
+            }
+            // l'éditeur réel est chargé à la demande : on expose son formulaire une fois monté
+            get _form() { return this._impl ? this._impl._form : undefined; }
             connectedCallback() {
               if (this._impl && this._impl.parentNode !== this) this.replaceChildren(this._impl);
             }
