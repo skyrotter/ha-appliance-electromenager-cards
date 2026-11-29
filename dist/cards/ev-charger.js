@@ -62,6 +62,9 @@ class ApplianceEvChargerCard extends HTMLElement {
           { name: 'car_image', selector: { text: {} } },
         { name: 'charger_image', selector: { text: {} } },
           { name: 'car_image_scale', selector: { number: { min: 50, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
+          { name: 'car_image_entity', selector: { entity: { domain: ['input_select', 'select', 'sensor', 'input_text'] } } },
+          { name: 'car_images', selector: { object: {} } },
+          { name: 'car_socs', selector: { object: {} } },
           { name: 'car_image_align', selector: { select: { mode: 'dropdown', options: [{ value: 'right', label: 'Droite (défaut) / Right (default)' }, { value: 'center', label: 'Centre / Center' }, { value: 'left', label: 'Gauche, près de la borne / Left, next to the charger' }] } } },
         ] },
         { type: 'grid', name: '', schema: [
@@ -175,13 +178,13 @@ class ApplianceEvChargerCard extends HTMLElement {
 
         <!-- Voiture de profil (avant à droite) -->
         <ellipse cx="228" cy="160" rx="108" ry="5" fill="rgba(0,0,0,.18)"/>
-        ${this._config.car_image
+        ${(this._config.car_image || this._config.car_images)
           // image perso du véhicule (PNG / WebP détouré, vu de profil, avant à droite) à la place du dessin
           ? (() => {
             // zoom (car_image_scale, %) : la boîte grandit à partir du bas, ancrée selon l'alignement
             const al = this._config.car_image_align, k = Math.min(3, Math.max(0.5, (Number(this._config.car_image_scale) || 100) / 100)), w = 216 * k, h = 94 * k;
             const x = al === 'left' ? 122 : al === 'center' ? 230 - w / 2 : 338 - w;
-            return `<image href="${esc(this._config.car_image)}" x="${x}" y="${146 - h}" width="${w}" height="${h}" preserveAspectRatio="${{ left: 'xMinYMax', center: 'xMidYMax' }[al] || 'xMaxYMax'} meet"/>`;
+            return `<image id="carimgc" href="${esc(this._carUrl())}" x="${x}" y="${146 - h}" width="${w}" height="${h}" preserveAspectRatio="${{ left: 'xMinYMax', center: 'xMidYMax' }[al] || 'xMaxYMax'} meet"/>`;
           })()
           : `
         <path d="M122 142 L122 120 Q124 108 142 104 L180 99 Q200 78 236 75 L272 75 Q300 77 318 98 L328 102 Q338 106 338 122 L338 142 Z" fill="url(#carb)"/>
@@ -282,6 +285,23 @@ class ApplianceEvChargerCard extends HTMLElement {
     this._built = true;
   }
 
+  // valeur de car_image_entity (« Tesla Model Y »…) → clé de la table (insensible à la casse et aux espaces) ; undefined si aucune ne correspond
+  _carKey(map) {
+    const c = this._config, st = c.car_image_entity && this._hass && this._hass.states[c.car_image_entity];
+    if (!st || !map || typeof map !== 'object') return undefined;
+    const v = String(st.state).trim().toLowerCase();
+    return Object.keys(map).find((k) => k.trim().toLowerCase() === v);
+  }
+  // image du véhicule : car_images[état de car_image_entity], sinon car_images.default, sinon car_image
+  _carUrl() {
+    const c = this._config, m = c.car_images, k = this._carKey(m);
+    return String((k !== undefined ? m[k] : m && typeof m === 'object' && m.default) || c.car_image || '');
+  }
+  // capteur de batterie : car_socs[état de car_image_entity] (propre au véhicule), sinon entity_car_soc
+  _socId() {
+    const c = this._config, k = this._carKey(c.car_socs);
+    return k !== undefined ? c.car_socs[k] : c.entity_car_soc;
+  }
   _num(id) {
     if (!id || !this._hass) return null;
     const s = this._hass.states[id];
@@ -341,10 +361,13 @@ class ApplianceEvChargerCard extends HTMLElement {
   _update() {
     if (!this._built || !this._hass) return;
     const c = this._config, r = this.shadowRoot;
+    // plusieurs véhicules sur la même borne : l'image suit l'état de car_image_entity (car_images)
+    const ci = r.getElementById('carimgc');
+    if (ci) { const u = this._carUrl(); if (ci.getAttribute('href') !== u) ci.setAttribute('href', u); }
     const ps = c.entity_power && this._hass.states[c.entity_power];
     let w = this._num(c.entity_power);
     if (w !== null && ps && /kw/i.test(ps.attributes.unit_of_measurement || '')) w *= 1000;
-    const energy = this._kwh(c.entity_session_energy), soc = this._num(c.entity_car_soc);
+    const energy = this._kwh(c.entity_session_energy), soc = this._num(this._socId());
     let cost = this._num(c.entity_cost);
     if (cost === null && energy !== null && c.price_per_kwh && Number.isFinite(window.appliancePrice(this._hass, c.price_per_kwh, this, c.entity_session_energy))) cost = energy * window.appliancePrice(this._hass, c.price_per_kwh, this, c.entity_session_energy);
     let st = this._status(w || 0);
@@ -383,7 +406,7 @@ class ApplianceEvChargerCard extends HTMLElement {
     const it = [];
     if (c.show_power) it.push([this._l('power'), w === null ? '—' : w >= 1000 ? `${(w / 1000).toFixed(1)} kW` : `${Math.round(w)} W`, c.entity_power]);
     if (c.show_energy) it.push([this._l('energy'), f(energy, 1, 'kWh'), c.entity_session_energy]);
-    if (c.show_soc && soc !== null) it.push([this._l('soc'), f(soc, 0, '%'), c.entity_car_soc]);
+    if (c.show_soc && soc !== null) it.push([this._l('soc'), f(soc, 0, '%'), this._socId()]);
     if (c.show_status) it.push([this._l('status'), this._t(st), c.entity_status || c.entity_power]);
     if (c.show_duration) it.push([this._l('duration'), dur || '—', c.entity_status || c.entity_power]);
     // Devise : option `currency`, sinon l'unité du capteur de coût, sinon €.
