@@ -4,7 +4,9 @@
 /* ------------------------------------------------------------------ */
 (() => {
   const TAG = 'appliance-card';
-  if (customElements.get(TAG)) return;
+  // customElements.get renvoie la carte provisoire (stub) des cartes chargées à la demande : on lit la vraie classe (picker.js est exclu de la réécriture du build)
+  const getReal = (t) => (window.__acHasReal ? window.__acHasReal(t) : customElements.get(t));
+  if (getReal(TAG)) return;
 
   const isOurs = (c) => c && /^appliance-.+-card$/.test(c.type) && c.type !== TAG;
   // Les 56 autres cartes se chargent en parallèle (dist/cards/*.js) et peuvent finir dans
@@ -165,7 +167,7 @@
         if (child) this.appendChild(child);
         // le chunk qui définit la carte n'est peut-être pas encore chargé : l'élément créé n'est alors qu'un HTMLElement
         // sans setConfig. On attend sa définition, puis on le met à niveau et on applique la config et hass les plus récents.
-        if (child && !customElements.get(tag)) {
+        if (child && !getReal(tag)) {
           if (typeof window.applianceLoadChunkForTag === 'function') window.applianceLoadChunkForTag(tag);
           customElements.whenDefined(tag).then(() => {
             if (this._child !== child) return; // type d'appareil changé entre-temps
@@ -203,7 +205,7 @@
       // carte par défaut : lave-linge (sinon la première de la liste)
       const def = opts.find((o) => o.value === 'appliance-washer-card') || opts[0];
       const first = def && def.value;
-      const C = first && customElements.get(first);
+      const C = first && getReal(first);
       const stub = C && C.getStubConfig ? C.getStubConfig(hass) : {};
       return first ? wrap(first, stub || {}) : { type: 'custom:' + TAG };
     }
@@ -239,11 +241,11 @@
           if (!appliance || appliance === this._config.appliance) return;
           // nouveau type : on repart de la config par défaut de la carte choisie
           const pick = () => {
-            const C = customElements.get(appliance);
+            const C = getReal(appliance);
             const stub = C && C.getStubConfig ? C.getStubConfig(this._hass) : {};
             this._fire(wrap(appliance, stub || {}));
           };
-          if (!customElements.get(appliance) && typeof window.applianceLoadChunkForTag === 'function') {
+          if (!getReal(appliance) && typeof window.applianceLoadChunkForTag === 'function') {
             window.applianceLoadChunkForTag(appliance).then(pick);
           } else pick();
         });
@@ -251,7 +253,7 @@
       }
       this._form.hass = this._hass;
       const T = tx(this._hass);
-      if (this._cat === undefined) this._cat = this._config.appliance ? catOf(this._config.appliance) : '';
+      if (this._cat === undefined) this._cat = ''; // « Toutes les catégories » : une carte neuve est préremplie (lave-linge), sans verrouiller sa catégorie
       const opts = optionsFor(this._hass).filter((o) => !this._cat || catOf(o.value) === this._cat);
       const catOpts = [{ value: '', label: T.all }].concat(CAT_ORDER.filter((k) => optionsFor(this._hass).some((o) => catOf(o.value) === k)).map((k) => ({ value: k, label: T.cats[k] })));
       this._form.data = { category: this._cat, appliance: opts.some((o) => o.value === this._config.appliance) ? this._config.appliance : '' };
@@ -290,14 +292,14 @@
         this._subTag = tag;
         if (this._sub) this._sub.remove();
         this._sub = null; this._subForm = null;
-        const C = tag && customElements.get(tag);
+        const C = tag && getReal(tag);
         if (tag && !C && typeof window.applianceLoadChunkForTag === 'function') {
           // la carte ET les libellés de l'éditeur (editor-labels) doivent être chargés avant de monter le sous-éditeur
           Promise.all([
             window.applianceLoadChunkForTag(tag),
             typeof window.applianceLoadChunk === 'function' ? window.applianceLoadChunk('editor-labels') : Promise.resolve(),
           ]).then(() => {
-            if (this._subTag === tag && customElements.get(tag)) {
+            if (this._subTag === tag && getReal(tag)) {
               this._subTag = null;
               this._render();
             }
