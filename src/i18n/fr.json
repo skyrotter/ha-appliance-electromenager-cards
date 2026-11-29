@@ -993,6 +993,7 @@
     "car_image": "Image du véhicule (URL ou fichier /local/, vue de profil, avant à droite)",
     "garage_car_image": "Image de la voiture (vue de face, URL ou fichier /local/)",
     "car_image_align": "Alignement de l'image du véhicule",
+    "car_image_scale": "Zoom de l'image du véhicule (%)",
     "compressor_threshold": "Seuil du compresseur (W)",
     "entity": "Entité principale",
     "entity_active_power": "Puissance active",
