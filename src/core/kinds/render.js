@@ -849,7 +849,7 @@ ApplianceCardBase.prototype._render = function (m) {
   const pr = prEnt ? num(hass.states[prEnt]) : typeof c.price_per_kwh === "string" ? (/^\s*-?\d*[.,]?\d+\s*$/.test(c.price_per_kwh) ? Number(c.price_per_kwh.trim().replace(",", ".")) : NaN) : Number(c.price_per_kwh);
   const hasPr = c.price_per_kwh != null && c.price_per_kwh !== "" && Number.isFinite(pr);
   // tarif variable (HC / HP) : prix moyen pondéré par la consommation de la période [t0, t1] (historique de HA), à défaut le prix actuel
-  const avgPr = (src, t0, t1) => { if (!prEnt || !src) return pr; const a = window.appliancePrice(hass, prEnt, this, src, t0, t1); return Number.isFinite(a) ? a : pr; };
+  const avgPr = (src, t0, t1) => { if (!prEnt || !src) return pr; const a = typeof window.appliancePrice === "function" ? window.appliancePrice(hass, prEnt, this, src, t0, t1) : NaN; return Number.isFinite(a) ? a : pr; };
   const perStart = (p) => { const d = new Date(), R = ROLLING[p]; return R ? new Date(Date.now() - R * 86400000) : p === "week" ? new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7)) : p === "month" ? new Date(d.getFullYear(), d.getMonth(), 1) : p === "year" ? new Date(d.getFullYear(), 0, 1) : new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
   // kWh calculés ou convertis : la précision d'affichage d'un capteur ne vaut que pour un compteur déjà en kWh (pas pour la puissance, ni un compteur en Wh)
   const kwhEnt = m.energy && m.energy.attributes && m.energy.attributes.unit_of_measurement === "kWh" ? c.energy : undefined;

@@ -7084,7 +7084,7 @@ ApplianceCardBase.prototype._render = function (m) {
   const pr = prEnt ? num(hass.states[prEnt]) : typeof c.price_per_kwh === "string" ? (/^\s*-?\d*[.,]?\d+\s*$/.test(c.price_per_kwh) ? Number(c.price_per_kwh.trim().replace(",", ".")) : NaN) : Number(c.price_per_kwh);
   const hasPr = c.price_per_kwh != null && c.price_per_kwh !== "" && Number.isFinite(pr);
   // tarif variable (HC / HP) : prix moyen pondéré par la consommation de la période [t0, t1] (historique de HA), à défaut le prix actuel
-  const avgPr = (src, t0, t1) => { if (!prEnt || !src) return pr; const a = window.appliancePrice(hass, prEnt, this, src, t0, t1); return Number.isFinite(a) ? a : pr; };
+  const avgPr = (src, t0, t1) => { if (!prEnt || !src) return pr; const a = typeof window.appliancePrice === "function" ? window.appliancePrice(hass, prEnt, this, src, t0, t1) : NaN; return Number.isFinite(a) ? a : pr; };
   const perStart = (p) => { const d = new Date(), R = ROLLING[p]; return R ? new Date(Date.now() - R * 86400000) : p === "week" ? new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7)) : p === "month" ? new Date(d.getFullYear(), d.getMonth(), 1) : p === "year" ? new Date(d.getFullYear(), 0, 1) : new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
   // kWh calculés ou convertis : la précision d'affichage d'un capteur ne vaut que pour un compteur déjà en kWh (pas pour la puissance, ni un compteur en Wh)
   const kwhEnt = m.energy && m.energy.attributes && m.energy.attributes.unit_of_measurement === "kWh" ? c.energy : undefined;
@@ -9809,13 +9809,16 @@ console.info(`%c HA-APPLIANCE-CARDS %c v${VERSION} `,
                 loadChunk("editor-labels"),
                 new Promise((resolve) => onReal(ek, resolve)),
                 loadChunk(chunkName),
-              ]).then(([, Cls]) => {
-                if (!this._impl) this._impl = new Cls();
-                if (this.isConnected && this._impl.parentNode !== this) this.replaceChildren(this._impl);
-                if (this._h) this._impl.hass = this._h;
-                if (this._cfg) this._impl.setConfig(this._cfg);
-              });
+              ]).then(([, Cls]) => this._mount(Cls));
             }
+            _mount(Cls) {
+              if (!this._impl) this._impl = new Cls();
+              if (this.isConnected && this._impl.parentNode !== this) this.replaceChildren(this._impl);
+              if (this._h) this._impl.hass = this._h;
+              if (this._cfg) this._impl.setConfig(this._cfg);
+            }
+            // l'éditeur réel est chargé à la demande : on expose son formulaire une fois monté
+            get _form() { return this._impl ? this._impl._form : undefined; }
             connectedCallback() {
               if (this._impl && this._impl.parentNode !== this) this.replaceChildren(this._impl);
             }
