@@ -144,6 +144,8 @@ class ApplianceEvChargerCard extends HTMLElement {
     if (!this.shadowRoot) this.attachShadow({ mode: 'open' });
     if (PHOTO[this._config.car_model]) return this._buildPhoto();
     const car = esc(this._config.car_color);
+    // charger_model (photo intégrée de la borne) aussi avec la voiture dessinée ou car_image ; charger_image reste prioritaire
+    const cm = this._config.charger_model, chImg = this._config.charger_image || (['green_up', 'green_up_wall', 'schneider'].includes(cm) ? PHOTO[cm].img : '');
     const cable = 'M44 112 C 44 168, 112 170, 134 118';
     this.shadowRoot.innerHTML = `
     <style>${this._css()}</style>
@@ -157,8 +159,8 @@ class ApplianceEvChargerCard extends HTMLElement {
         </defs>
 
         <!-- Wallbox : image perso (charger_image) ou dessin -->
-        ${this._config.charger_image
-          ? `<image class="cimg" href="${esc(this._config.charger_image)}" x="12" y="6" width="64" height="106" preserveAspectRatio="xMidYMax meet"/><text id="scr" style="display:none"></text>`
+        ${chImg
+          ? `<image class="cimg" href="${esc(chImg)}" x="12" y="6" width="64" height="106" preserveAspectRatio="xMidYMax meet"/><text id="scr" style="display:none"></text>`
           : `        <rect x="12" y="6" width="64" height="106" rx="14" fill="url(#wb)"/>
         <rect x="18" y="12" width="52" height="94" rx="10" fill="#2c3036" stroke="rgba(255,255,255,.08)"/>
         <rect class="ledbar" x="41" y="22" width="6" height="44" rx="3"/>
