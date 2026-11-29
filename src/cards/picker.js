@@ -4,7 +4,8 @@
 /* ------------------------------------------------------------------ */
 (() => {
   const TAG = 'appliance-card';
-  if (customElements.get(TAG)) return;
+  const getReal = (t) => (window.__acHasReal ? window.__acHasReal(t) : customElements.get(t));
+  if (getReal(TAG)) return;
 
   const isOurs = (c) => c && /^appliance-.+-card$/.test(c.type) && c.type !== TAG;
   // Les 56 autres cartes se chargent en parallèle (dist/cards/*.js) et peuvent finir dans
@@ -48,38 +49,6 @@
   // Case « Aperçus des cartes Appliance » de l'éditeur de la carte unique (ou localStorage applianceCardsPreviews = '1') pour le réactiver.
   const setPreviews = (on) => { for (const c of getOurs()) c.preview = on; };
 
-  // « single » et « previews » dépendent de voir la liste complète des cartes, mais les 56
-  // chunks se chargent en parallèle et peuvent finir après ce fichier. On applique une
-  // première fois tout de suite (cas déjà couvert si tout est chargé), puis une seconde fois
-  // quand le chargeur principal signale que tous les chunks ont terminé (voir build.js).
-  const applySelectorPrefs = (deferHide) => {
-    setPreviews(!!window.applianceCardsPreviews || getPref(PREV_KEY));
-    if (!deferHide && isSingle()) {
-      window.customCards.filter(isOurs).forEach((c) => { if (!hidden.some((h) => h.type === c.type)) hidden.push(c); });
-      const keep = window.customCards.filter((c) => !isOurs(c));
-      window.customCards.length = 0;
-      window.customCards.push(...keep);
-      window.__acHideCustomCard = (c) => {
-        if (!isOurs(c)) return false;
-        if (!window.applianceCardsPreviews && !getPref(PREV_KEY)) c.preview = false;
-        const idx = hidden.findIndex((h) => h.type === c.type);
-        if (idx >= 0) hidden[idx] = c; else hidden.push(c);
-        return true;
-      };
-    }
-  };
-  applySelectorPrefs(!!window.__acWantAll);
-  window.__acApplySelectorPrefs = applySelectorPrefs;
-
-  // Option : aucun aperçu live dans le sélecteur, y compris pour les cartes d'autres dépôts.
-  // Les entrées déjà déclarées sont modifiées, celles déclarées plus tard le sont au moment du push.
-  if (window.applianceCardsNoPreview || getPref(NOPREV_KEY)) {
-    const list = window.customCards;
-    list.forEach((c) => { if (c) c.preview = false; });
-    const push = list.push;
-    list.push = function (...items) { items.forEach((c) => { if (c) c.preview = false; }); return push.apply(this, items); };
-  }
-
   // Catégories du sélecteur de type : chaque carte appartient à une catégorie (les cartes non listées vont dans « home »).
   // Les « sous-catégories » sont les variantes de l'appareil (style, modèle, finition…), remontées en tête de l'éditeur.
   const CATS = {
@@ -111,43 +80,49 @@
   };
 
   const TXT = {
-    fr: { appliance: 'Type d\'appareil', name: 'Appliance électroménager – Carte unique', desc: 'Une seule entrée dans le sélecteur : choisis ensuite l\'appareil dans l\'éditeur.', empty: 'Choisis un type d\'appareil dans l\'éditeur.',
+    fr: { appliance: 'Type d\'appareil', name: 'Appliance Électroménager Cards', desc: 'Une seule entrée dans le sélecteur : choisis ensuite l\'appareil dans l\'éditeur.', empty: 'Choisis un type d\'appareil dans l\'éditeur.',
       opts: 'Sélecteur de cartes (sur cet appareil)', single: 'N\'afficher que la carte unique Appliance', previews: 'Afficher l\'aperçu des cartes Appliance dans le sélecteur (plus lent)', nopreview: 'Désactiver les aperçus de toutes les cartes personnalisées',
       hint: 'Réglage enregistré dans ce navigateur (à refaire sur le smartphone). Recharge la page pour l\'appliquer.',
       category: 'Catégorie', all: 'Toutes les catégories',
       cats: { kitchen: 'Cuisine et lessive', climate: 'Chauffage, climatisation et air', energy: 'Énergie et alimentation', water: 'Piscine, jardin et eau', security: 'Accès, sécurité et capteurs', lighting: 'Éclairage', shutters: 'Volets et stores', media: 'Loisirs et multimédia', it: 'Informatique et réseau', home: 'Robots, animaux et divers' } },
-    en: { appliance: 'Appliance type', name: 'Appliance home appliances – Single card', desc: 'One single entry in the card picker: choose the appliance in the editor.', empty: 'Pick an appliance type in the editor.',
+    en: { appliance: 'Appliance type', name: 'Appliance Électroménager Cards', desc: 'One single entry in the card picker: choose the appliance in the editor.', empty: 'Pick an appliance type in the editor.',
       opts: 'Card picker (on this device)', single: 'Only show the single Appliance card', previews: 'Show Appliance card previews in the picker (slower)', nopreview: 'Turn off previews of all custom cards',
       hint: 'Saved in this browser (set it again on your phone). Reload the page to apply it.',
       category: 'Category', all: 'All categories',
       cats: { kitchen: 'Kitchen and laundry', climate: 'Heating, cooling and air', energy: 'Energy and power', water: 'Pool, garden and water', security: 'Access, security and sensors', lighting: 'Lighting', shutters: 'Shutters and blinds', media: 'Entertainment and leisure', it: 'Computing and network', home: 'Robots, pets and more' } },
-    'pt-PT': { appliance: 'Tipo de aparelho', name: 'Appliance eletrodomésticos – Cartão único', desc: 'Uma única entrada no seletor de cartões: escolha o aparelho no editor.', empty: 'Escolha um tipo de aparelho no editor.',
+    'pt-PT': { appliance: 'Tipo de aparelho', name: 'Appliance Électroménager Cards', desc: 'Uma única entrada no seletor de cartões: escolha o aparelho no editor.', empty: 'Escolha um tipo de aparelho no editor.',
       opts: 'Seletor de cartões (neste dispositivo)', single: 'Mostrar apenas o cartão único Appliance', previews: 'Mostrar pré-visualizações dos cartões Appliance no seletor (mais lento)', nopreview: 'Desativar as pré-visualizações de todos os cartões personalizados',
       hint: 'Definição guardada neste navegador (configure novamente no telemóvel). Recarregue a página para aplicar.' },
-    'pt-BR': { appliance: 'Tipo de aparelho', name: 'Appliance eletrodomésticos – Cartão único', desc: 'Uma única entrada no seletor de cartões: escolha o aparelho no editor.', empty: 'Escolha um tipo de aparelho no editor.',
+    'pt-BR': { appliance: 'Tipo de aparelho', name: 'Appliance Électroménager Cards', desc: 'Uma única entrada no seletor de cartões: escolha o aparelho no editor.', empty: 'Escolha um tipo de aparelho no editor.',
       opts: 'Seletor de cartões (neste dispositivo)', single: 'Mostrar apenas o cartão único Appliance', previews: 'Mostrar prévias dos cartões Appliance no seletor (mais lento)', nopreview: 'Desativar as prévias de todos os cartões personalizados',
       hint: 'Configuração salva neste navegador (configure novamente no celular). Recarregue a página para aplicar.' },
-    de: { name: 'Appliance Haushaltsgeräte – Einzelkarte' },
-    es: { name: 'Appliance electrodomésticos – Tarjeta única' },
-    it: { name: 'Appliance elettrodomestici – Scheda unica' },
-    nl: { name: 'Appliance huishoudapparaten – Eén kaart' },
-    pl: { name: 'Appliance sprzęt AGD – Jedna karta' },
-    cs: { name: 'Appliance spotřebiče – Jedna karta' },
-    da: { name: 'Appliance husholdningsapparater – Ét kort' },
-    nb: { name: 'Appliance hvitevarer – Ett kort' },
-    hu: { name: 'Appliance háztartási gépek – Egyetlen kártya' },
-    ro: { name: 'Appliance electrocasnice – Card unic' },
-    ru: { appliance: 'Тип устройства', name: 'Appliance бытовая техника – Единая карточка', desc: 'Одна запись в списке карточек: выберите устройство внутри редактора.', empty: 'Выберите тип устройства в редакторе.',
+    de: { name: 'Appliance Électroménager Cards' },
+    es: { name: 'Appliance Électroménager Cards' },
+    it: { name: 'Appliance Électroménager Cards' },
+    nl: { name: 'Appliance Électroménager Cards' },
+    pl: { name: 'Appliance Électroménager Cards' },
+    cs: { name: 'Appliance Électroménager Cards' },
+    da: { name: 'Appliance Électroménager Cards' },
+    nb: { name: 'Appliance Électroménager Cards' },
+    hu: { name: 'Appliance Électroménager Cards' },
+    ro: { name: 'Appliance Électroménager Cards' },
+    ru: { appliance: 'Тип устройства', name: 'Appliance Électroménager Cards', desc: 'Единая карточка (141 устройство): выберите категорию и тип карточки внутри редактора.', empty: 'Выберите тип устройства в редакторе.',
       opts: 'Выбор карточек (на этом устройстве)', single: 'Показывать только единую карточку Appliance', previews: 'Показывать предпросмотр карточек Appliance в выборе (медленнее)', nopreview: 'Отключить предпросмотр всех пользовательских карточек',
       hint: 'Настройка сохранена в этом браузере (задайте отдельно на телефоне). Перезагрузите страницу для применения.',
       category: 'Категория', all: 'Все категории',
       cats: { kitchen: 'Кухня и стирка', climate: 'Отопление, климат и воздух', energy: 'Энергия и питание', water: 'Бассейн, сад и вода', security: 'Доступ, безопасность и датчики', lighting: 'Освещение', shutters: 'Жалюзи и маркизы', media: 'Мультимедиа и досуг', it: 'Компьютеры и сеть', home: 'Роботы, питомцы и прочее' } },
-    uk: { name: 'Appliance побутова техніка – Єдина картка' },
-    'sr-Latn': { name: 'Appliance kućni aparati – Jedna kartica' },
-    sr: { name: 'Appliance кућни апарати – Једна картица' },
-};
+    uk: { name: 'Appliance Électroménager Cards' },
+    'sr-Latn': { name: 'Appliance Électroménager Cards' },
+    sr: { name: 'Appliance Électroménager Cards' },
+  };
   // langues sans traduction des catégories : repli sur l'anglais
-  const tx = (hass) => Object.assign({}, TXT.en, TXT[window.applianceLang(TXT, null, hass)] || {});
+  const resolveLang = (hass) => {
+    if (typeof window.applianceLang === 'function') return window.applianceLang(TXT, null, hass);
+    const h = hass || (typeof document !== 'undefined' && document.querySelector('home-assistant')?.hass);
+    const raw = (h && (h.locale?.language || h.language)) || (typeof document !== 'undefined' && document.documentElement?.lang) || (typeof navigator !== 'undefined' && navigator.language) || 'en';
+    return typeof window.applianceResolveLanguage === 'function' ? window.applianceResolveLanguage(TXT, raw) : 'en';
+  };
+  const tx = (hass) => Object.assign({}, TXT.en, TXT[resolveLang(hass)] || {});
 
   // Config enveloppe -> config de la vraie carte
   const inner = (cfg) => { const { appliance, ...rest } = cfg; return { ...rest, type: 'custom:' + appliance }; };
@@ -157,6 +132,7 @@
     setConfig(config) {
       if (!config) throw new Error('Invalid configuration');
       this._config = config;
+      this.style.display = 'block';
       const tag = config.appliance;
       if (this._tag !== tag) {
         this._tag = tag;
@@ -165,7 +141,7 @@
         if (child) this.appendChild(child);
         // le chunk qui définit la carte n'est peut-être pas encore chargé : l'élément créé n'est alors qu'un HTMLElement
         // sans setConfig. On attend sa définition, puis on le met à niveau et on applique la config et hass les plus récents.
-        if (child && !customElements.get(tag)) {
+        if (child && !getReal(tag)) {
           if (typeof window.applianceLoadChunkForTag === 'function') window.applianceLoadChunkForTag(tag);
           customElements.whenDefined(tag).then(() => {
             if (this._child !== child) return; // type d'appareil changé entre-temps
@@ -180,14 +156,21 @@
       }
       this._apply();
     }
+    connectedCallback() { this.style.display = 'block'; }
     // config et hass vers la vraie carte, seulement une fois sa classe chargée
     _ready() { return !!this._child && typeof this._child.setConfig === 'function'; }
     _apply() {
       if (!this._child) { this._renderEmpty(); return; }
       if (!this._ready()) return; // appliqué par whenDefined
+      if (this._pv !== undefined) this._child.preview = this._pv;
+      if (this._em !== undefined) this._child.editMode = this._em;
       this._child.setConfig(inner(this._config));
       if (this._hass) this._child.hass = this._hass;
     }
+    set preview(v) { this._pv = v; if (this._child) this._child.preview = v; }
+    get preview() { return this._child ? this._child.preview : !!this._pv; }
+    set editMode(v) { this._em = v; if (this._child) this._child.editMode = v; }
+    get editMode() { return this._child ? this._child.editMode : !!this._em; }
     set hass(hass) {
       this._hass = hass;
       // pas avant la définition : une propriété « hass » posée sur l'élément non mis à niveau masquerait le setter de la carte
@@ -196,12 +179,13 @@
     }
     _renderEmpty() { this.innerHTML = `<ha-card><div style="padding:16px">${tx(this._hass).empty}</div></ha-card>`; }
     getCardSize() { return this._child && this._child.getCardSize ? this._child.getCardSize() : 3; }
-    getGridOptions() { return this._child && this._child.getGridOptions ? this._child.getGridOptions() : undefined; }
+    getGridOptions() { return this._child && this._child.getGridOptions ? this._child.getGridOptions() : { columns: 6, min_columns: 3, rows: 'auto', min_rows: 1 }; }
     static getConfigElement() { return document.createElement(TAG + '-editor'); }
     static getStubConfig(hass) {
       const opts = OPTIONS();
-      const first = opts[0] && opts[0].value;
-      const C = first && customElements.get(first);
+      const def = opts.find((o) => o.value === 'appliance-washer-card') || opts[0];
+      const first = def && def.value;
+      const C = first && (getReal(first) || customElements.get(first));
       const stub = C && C.getStubConfig ? C.getStubConfig(hass) : {};
       return first ? wrap(first, stub || {}) : { type: 'custom:' + TAG };
     }
@@ -237,11 +221,11 @@
           if (!appliance || appliance === this._config.appliance) return;
           // nouveau type : on repart de la config par défaut de la carte choisie
           const pick = () => {
-            const C = customElements.get(appliance);
+            const C = getReal(appliance) || customElements.get(appliance);
             const stub = C && C.getStubConfig ? C.getStubConfig(this._hass) : {};
             this._fire(wrap(appliance, stub || {}));
           };
-          if (!customElements.get(appliance) && typeof window.applianceLoadChunkForTag === 'function') {
+          if (!getReal(appliance) && typeof window.applianceLoadChunkForTag === 'function') {
             window.applianceLoadChunkForTag(appliance).then(pick);
           } else pick();
         });
@@ -249,7 +233,7 @@
       }
       this._form.hass = this._hass;
       const T = tx(this._hass);
-      if (this._cat === undefined) this._cat = this._config.appliance ? catOf(this._config.appliance) : '';
+      if (this._cat === undefined) this._cat = '';
       const opts = optionsFor(this._hass).filter((o) => !this._cat || catOf(o.value) === this._cat);
       const catOpts = [{ value: '', label: T.all }].concat(CAT_ORDER.filter((k) => optionsFor(this._hass).some((o) => catOf(o.value) === k)).map((k) => ({ value: k, label: T.cats[k] })));
       this._form.data = { category: this._cat, appliance: opts.some((o) => o.value === this._config.appliance) ? this._config.appliance : '' };
@@ -288,10 +272,13 @@
         this._subTag = tag;
         if (this._sub) this._sub.remove();
         this._sub = null; this._subForm = null;
-        const C = tag && customElements.get(tag);
+        const C = tag && getReal(tag);
         if (tag && !C && typeof window.applianceLoadChunkForTag === 'function') {
-          window.applianceLoadChunkForTag(tag).then(() => {
-            if (this._subTag === tag && customElements.get(tag)) {
+          Promise.all([
+            window.applianceLoadChunkForTag(tag),
+            typeof window.applianceLoadChunk === 'function' ? window.applianceLoadChunk('editor-labels') : Promise.resolve(),
+          ]).then(() => {
+            if (this._subTag === tag && getReal(tag)) {
               this._subTag = null;
               this._render();
             }
@@ -348,12 +335,48 @@
     }
   }
 
-  customElements.define(TAG, ApplianceCard);
-  customElements.define(TAG + '-editor', ApplianceCardEditor);
+  window.customCards = window.customCards || [];
+  const define = window.__acDefine || customElements.define.bind(customElements);
+  define(TAG, ApplianceCard);
+  define(TAG + '-editor', ApplianceCardEditor);
 
-  const t = tx({ language: (navigator.language || 'en') });
-  window.customCards.push({
-    type: TAG, name: t.name, description: t.desc, preview: false,
+  const t = tx();
+  const cardEntry = {
+    type: TAG, name: t.name, description: t.desc, preview: true,
     documentationURL: 'https://github.com/skyrotter/ha-appliance-electromenager-cards',
-  });
+  };
+  window.customCards.push(cardEntry);
+
+  // « single » et « previews » dépendent de voir la liste complète des cartes, mais les 56
+  // chunks se chargent en parallèle et peuvent finir après ce fichier. On applique une
+  // première fois tout de suite (cas déjà couvert si tout est chargé), puis une seconde fois
+  // quand le chargeur principal signale que tous les chunks ont terminé (voir build.js).
+  const applySelectorPrefs = (deferHide) => {
+    setPreviews(!!window.applianceCardsPreviews || getPref(PREV_KEY));
+    if (!deferHide && isSingle()) {
+      window.customCards.filter(isOurs).forEach((c) => { if (!hidden.some((h) => h.type === c.type)) hidden.push(c); });
+      const keep = window.customCards.filter((c) => !isOurs(c));
+      if (!keep.some((c) => c && c.type === TAG)) keep.push(cardEntry);
+      window.customCards.length = 0;
+      window.customCards.push(...keep);
+      window.__acHideCustomCard = (c) => {
+        if (!isOurs(c)) return false;
+        if (!window.applianceCardsPreviews && !getPref(PREV_KEY)) c.preview = false;
+        const idx = hidden.findIndex((h) => h.type === c.type);
+        if (idx >= 0) hidden[idx] = c; else hidden.push(c);
+        return true;
+      };
+    }
+  };
+  applySelectorPrefs(!!window.__acWantAll);
+  window.__acApplySelectorPrefs = applySelectorPrefs;
+
+  // Option : aucun aperçu live dans le sélecteur, y compris pour les cartes d'autres dépôts.
+  // Les entrées déjà déclarées sont modifiées, celles déclarées plus tard le sont au moment du push.
+  if (window.applianceCardsNoPreview || getPref(NOPREV_KEY)) {
+    const list = window.customCards;
+    list.forEach((c) => { if (c) c.preview = false; });
+    const push = list.push;
+    list.push = function (...items) { items.forEach((c) => { if (c) c.preview = false; }); return push.apply(this, items); };
+  }
 })();

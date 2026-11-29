@@ -70,9 +70,421 @@
     return origAdd(type, fn, opts);
   };
 })();
+/* Fonctions partagées par les cartes autonomes (chargées avant elles, une seule fois).
+ * window.applianceLang(T, cfg, hass)   → langue des textes : option language, sinon langue de Home Assistant,
+ *                                        si elle existe dans T (région conservée, pt → pt-PT, no / nn → nb), sinon en.
+ * window.applianceLanguageField(T)    → champ language de l'éditeur, limité aux traductions de T.
+ * window.applianceLocale(cfg, hass, dates) → locale des nombres et dates : option language, sinon langue de Home Assistant,
+ *                                        même sans traduction (un utilisateur polonais garde « 1,5 »).
+ *                                        Pour les nombres, le réglage « Format des nombres » du profil HA (number_format) prime
+ *                                        sur la langue ; dates = true l'ignore.
+ * window.applianceNum(st)              → valeur numérique d'un état (climate / water_heater : current_temperature), sinon NaN.
+ * window.applianceWatts(st)            → puissance en W (kW et MW convertis), sinon NaN.
+ * window.applianceChanged(el, hass, cfg, ttl) → faut-il redessiner la carte ? (entités de la config, langue, format, ttl ms)
+ */
+(() => {
+  const haLang = (cfg, hass) => {
+    const h = hass || document.querySelector('home-assistant')?.hass;
+    return String((cfg && cfg.language) || (h && (h.locale?.language || h.language)) || document.documentElement.lang || 'en').replace('_', '-');
+  };
+  window.applianceLang = (T, cfg, hass) => window.applianceResolveLanguage(T, haLang(cfg, hass));
+  // Shared native language names: adding a translation never requires editing every card.
+  const LANGUAGE_NAMES = {
+    en: 'English', fr: 'Français', de: 'Deutsch', es: 'Español', it: 'Italiano',
+    cs: 'Čeština', da: 'Dansk', hu: 'Magyar', nb: 'Norsk bokmål', nl: 'Nederlands',
+    pl: 'Polski', ro: 'Română', ru: 'Русский', uk: 'Українська', sr: 'Српски', 'sr-Latn': 'Srpski (latinica)',
+    'pt-PT': 'Português (Portugal)', 'pt-BR': 'Português (Brasil)',
+  };
+  window.applianceLanguageField = (T) => ({
+    name: 'language', selector: { select: {
+      options: Object.keys(T).map((value) => ({ value, label: LANGUAGE_NAMES[value] || value })),
+    } },
+  });
+  // Réglage « Format des nombres » du profil HA (hass.locale.number_format) → locale équivalente
+  const NUM_FMT = { comma_decimal: 'en-US', decimal_comma: 'de-DE', space_comma: 'fr-FR' };
+  window.applianceLocale = (cfg, hass, dates) => {
+    const h = hass || document.querySelector('home-assistant')?.hass;
+    let l = haLang(cfg, hass);
+    if (!dates && !(cfg && cfg.language) && h && h.locale) {
+      const nf = h.locale.number_format;
+      if (NUM_FMT[nf]) l = NUM_FMT[nf];
+      else if (nf === 'system' && typeof navigator !== 'undefined' && navigator.language) l = navigator.language;
+    }
+    try { return Intl.NumberFormat.supportedLocalesOf(l).length ? l : 'en'; } catch (e) { return 'en'; }
+  };
+  // Heure d'une date au format du profil HA (hass.locale.time_format : language / system / 12 / 24) ; extra = options Intl en plus (ex. weekday)
+  window.applianceClock = (hass, date, locale, extra) => {
+    const h = hass || document.querySelector('home-assistant')?.hass, tf = h && h.locale && h.locale.time_format;
+    const o = { hour: '2-digit', minute: '2-digit', ...(extra || {}) };
+    if (tf === '24') o.hourCycle = 'h23'; else if (tf === '12') o.hourCycle = 'h12';
+    const l = tf === 'system' && typeof navigator !== 'undefined' && navigator.language ? navigator.language : locale;
+    try { return (extra ? date.toLocaleString(l, o) : date.toLocaleTimeString(l, o)); } catch (e) { return date.toTimeString().slice(0, 5); }
+  };
+  window.applianceNum = (s) => {
+    if (!s) return NaN;
+    // climate / water_heater : l'état est un mode, la température actuelle est dans current_temperature
+    if (/^(climate|water_heater)\./.test(s.entity_id)) { const t = Number(s.attributes && s.attributes.current_temperature); return s.attributes && s.attributes.current_temperature != null && isFinite(t) ? t : NaN; }
+    const v = parseFloat(String(s.state).replace(',', '.'));
+    return isFinite(v) ? v : NaN;
+  };
+  // Redessiner ? Home Assistant passe un nouveau hass à chaque changement d'une entité quelconque de la maison :
+  // on ne redessine que si une entité citée dans la configuration (listes comprises), la langue, le format des
+  // nombres, la config HA, le registre des entités ou la configuration de la carte ont changé, et au moins toutes
+  // les 30 s (textes relatifs à l'heure : « il y a 5 min »). Les états de HA sont immuables : comparer les objets suffit.
+  const ENTITY_RE = /^[a-z][a-z0-9_]*\.[a-z0-9_]+$/;
+  const idsOf = (v, out = new Set()) => {
+    if (typeof v === 'string') { if (ENTITY_RE.test(v)) out.add(v); }
+    else if (Array.isArray(v)) v.forEach((x) => idsOf(x, out));
+    else if (v && typeof v === 'object') Object.values(v).forEach((x) => idsOf(x, out));
+    return out;
+  };
+  // réglages de HA lus par les cartes (langue, formats, unité de température, devise), comparés par valeur
+  const settings = (h) => [h.language, h.locale?.language, h.locale?.number_format, h.locale?.time_format,
+    h.config?.unit_system?.temperature, h.config?.currency].join('|');
+  // prix du kWh (option price_per_kwh) : un nombre, ou une entité (capteur de tarif heures pleines / creuses) ; NaN si l'entité est absente ou indisponible.
+  // Avec une carte (el) et le capteur de consommation (src, énergie en kWh ou puissance), un capteur de tarif donne le PRIX MOYEN PONDÉRÉ de la période
+  // [t0, t1] (par défaut : depuis minuit) : chaque kWh compté au prix en vigueur au moment où il a été consommé (historique de HC / HP). Tant que
+  // l'historique n'est pas lu (ou s'il est vide), c'est le prix actuel. cout = énergie × prix moyen = somme des kWh × prix de leur heure.
+  window.appliancePrice = (hass, v, el, src, t0, t1) => {
+    if (typeof v === 'string' && /^[a-z_]+\.[a-z0-9_]+$/.test(v.trim())) {
+      const id = v.trim(), st = hass && hass.states && hass.states[id], cur = st ? parseFloat(String(st.state).replace(',', '.')) : NaN;
+      const avg = el && src ? weightedPrice(el, hass, id, src, t0, t1) : NaN;
+      return Number.isFinite(avg) ? avg : cur;
+    }
+    // le champ de l'éditeur est un texte : « 0,25 » (virgule) accepté
+    return Number(typeof v === 'string' ? v.trim().replace(',', '.') : v);
+  };
+  const weightedPrice = (el, hass, priceId, src, t0, t1) => {
+    if (!hass || typeof hass.callWS !== 'function' || !hass.states[src] || !hass.states[priceId]) return NaN;
+    const d = new Date(), from = t0 ? +t0 : new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(), to = t1 ? +t1 : Date.now();
+    const key = `${priceId}|${src}|${from}|${t1 ? to : 'now'}`, C = el._avgPrice || (el._avgPrice = {}), e = C[key], now = Date.now();
+    if (e && (e.busy || now - e.at < (t1 ? 6 * 3600e3 : 10 * 60000))) return e.v;
+    const ent = C[key] = { v: e ? e.v : NaN, at: now, busy: true };
+    const num = (x) => parseFloat(String(x).replace(',', '.')), tm = (p) => (p.lu ?? p.lc) * 1000;
+    hass.callWS({ type: 'history/history_during_period', start_time: new Date(from).toISOString(), end_time: new Date(to).toISOString(), entity_ids: [priceId, src], minimal_response: true, no_attributes: true, significant_changes_only: false })
+      .then((r) => {
+        const P = ((r && r[priceId]) || []).map((p) => ({ t: tm(p), v: num(p.s) })).filter((p) => Number.isFinite(p.t) && Number.isFinite(p.v));
+        const E = ((r && r[src]) || []).map((p) => ({ t: tm(p), v: num(p.s) })).filter((p) => Number.isFinite(p.t) && Number.isFinite(p.v));
+        if (!P.length || E.length < 2) { ent.v = NaN; return; }
+        const priceAt = (t) => { let x = P[0].v; for (const q of P) { if (q.t <= t) x = q.v; else break; } return x; };
+        const power = /^\s*k?w\s*$/i.test(String((hass.states[src].attributes || {}).unit_of_measurement || ''));
+        let w = 0, c = 0;
+        for (let i = 1; i < E.length; i++) {
+          // énergie : hausse du compteur (une baisse = remise à zéro, la nouvelle valeur compte) ; puissance : valeur précédente × durée
+          const k = power ? E[i - 1].v * (E[i].t - E[i - 1].t) : (E[i].v >= E[i - 1].v ? E[i].v - E[i - 1].v : E[i].v);
+          if (k > 0) { w += k; c += k * priceAt(power ? (E[i - 1].t + E[i].t) / 2 : E[i].t); }
+        }
+        ent.v = w > 0 ? c / w : NaN;
+      }).catch(() => { ent.v = NaN; })
+      .finally(() => { ent.busy = false; ent.at = Date.now(); if (el._hass) { el._applianceSeen = null; if (el._update) el._update(true); else if (el._render) el._render(); } });
+    return ent.v;
+  };
+  window.applianceChanged = (el, hass, cfg, ttl = 30000) => {
+    const p = el._applianceSeen, now = Date.now();
+    if (el && el.hasAttribute && el.hasAttribute('tiles-pos')) Promise.resolve().then(() => window.applianceTilePos && window.applianceTilePos(el)); // tiles_position : réapplique après un rendu
+    if (!p || p.cfg !== cfg) el._applianceIds = [...idsOf(cfg)];
+    const set = hass ? settings(hass) : '';
+    const due = ttl > 0 && p && now - p.at >= ttl;
+    const changed = !p || !hass || p.cfg !== cfg || due || p.set !== set || p.hass.entities !== hass.entities
+      || el._applianceIds.some((i) => p.hass.states[i] !== hass.states[i]);
+    if (changed && hass) el._applianceSeen = { hass, set, cfg, at: now };
+    // extra_tiles pour toutes les cartes autonomes : ajoutées après le rendu de la carte (microtâche) dans sa grille .tiles,
+    // à chaque changement, ou si un rendu complet de la grille les a effacées
+    // (config de la carte : celle passée ici, ou el._c quand la carte passe une liste d'entités suivies à la place)
+    const xc = cfg && Array.isArray(cfg.extra_tiles) ? cfg : el && el._c && Array.isArray(el._c.extra_tiles) ? el._c : null;
+    if (hass && xc && xc.extra_tiles.length && !el._acOwnExtra) {
+      Promise.resolve().then(() => {
+        const box = el.shadowRoot && el.shadowRoot.querySelector('.tiles');
+        if (box && (changed || !box.querySelector('.tile.extra'))) window.applianceExtraTiles(el, box, xc.extra_tiles, el._hass || hass, xc);
+      });
+    }
+    return changed;
+  };
+  // extra_tiles : liste { entity, name, icon } rendue comme tuiles supplémentaires à la suite des autres (même style, un clic
+  // ouvre le more-info de l'entité, masquée si l'entité est absente ou indisponible). `card` fournit _more(id).
+  window.applianceExtraTiles = (card, container, list, hass, cfg) => {
+    if (!container) return;
+    container.querySelectorAll('.tile.extra').forEach((el) => el.remove());
+    if (!Array.isArray(list) || !hass) return;
+    const loc = window.applianceLocale(cfg, hass);
+    list.forEach((it) => {
+      const item = typeof it === 'string' ? { entity: it } : it;
+      const id = item && item.entity, st = id && hass.states[id];
+      if (!st || /^(unavailable|unknown)$/i.test(String(st.state))) return;
+      const a = st.attributes || {}, n = Number(st.state), unit = a.unit_of_measurement || '';
+      const el = document.createElement('div'); el.className = 'tile extra'; el.dataset.eid = id; el.dataset.entity = id;
+      const l = document.createElement('div'); l.className = 'l';
+      const ic = item.icon || a.icon;
+      if (ic) { const i = document.createElement('ha-icon'); i.setAttribute('icon', ic); l.appendChild(i); }
+      const lbl = document.createElement('span'); lbl.className = 'lbl'; lbl.textContent = item.name || a.friendly_name || id; l.appendChild(lbl);
+      const v = document.createElement('div'); v.className = 'v';
+      if (unit && st.state !== '' && Number.isFinite(n)) {
+        const small = document.createElement('small'); small.textContent = unit;
+        v.replaceChildren(n.toLocaleString(loc, { maximumFractionDigits: 2 }), small);
+      } else v.textContent = hass.formatEntityState ? hass.formatEntityState(st) : String(st.state);
+      el.append(l, v);
+      el.addEventListener('click', (ev) => { ev.stopPropagation(); if (card._more) card._more(id); else if (card._moreInfo) card._moreInfo(id); else card.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: id }, bubbles: true, composed: true })); });
+      container.appendChild(el);
+    });
+  };
+  window.applianceWatts = (s) => {
+    const v = window.applianceNum(s); if (isNaN(v)) return NaN;
+    const u = String((s.attributes || {}).unit_of_measurement || '').trim();
+    return /^kw$/i.test(u) ? v * 1000 : u === 'MW' ? v * 1e6 : v;
+  };
+  // Libellé d'éditeur : repli lisible tant que le dictionnaire editor-labels n'est pas encore chargé (déclenche son chargement).
+  const human = (n) => { const t = String(n).replace(/^entity_/, '').replace(/_/g, ' '); return t.charAt(0).toUpperCase() + t.slice(1); };
+  if (!window.applianceEditorLabel) {
+    window.applianceEditorLabel = (name) => {
+      if (typeof window.applianceLoadChunk === 'function') window.applianceLoadChunk('editor-labels');
+      return name ? human(name) : '';
+    };
+  }
+  // illustration_size (en %, 30 à 300) : échelle du dessin, lue par chaque carte via --illus-scale
+  window.applianceSize = (el, cfg) => {
+    const n = Number(cfg && cfg.illustration_size);
+    if (n > 0) el.style.setProperty('--illus-scale', String(Math.max(0.3, Math.min(3, n / 100))));
+    else el.style.removeProperty('--illus-scale');
+    // dessin agrandi : la carte passe en disposition empilée plus tôt (voir card.css), sinon le titre est tronqué
+    el.toggleAttribute('illus-big', n > 100);
+    // transparent : la carte laisse voir le fond du tableau de bord (variables de ha-card, héritées dans le shadow DOM)
+    const T = { '--ha-card-background': 'transparent', '--ha-card-box-shadow': 'none', '--ha-card-border-width': '0' };
+    for (const [k, v] of Object.entries(T)) { if (cfg && cfg.transparent) el.style.setProperty(k, v); else el.style.removeProperty(k); }
+    // tile_background : « transparent » (défaut, léger voile gris) ou « theme » (fond secondaire du thème HA) → --ac-tile-bg, lue par les tuiles
+    // « none » : tuiles sans aucun fond (la variable CSS --ac-tile-bg peut aussi être posée dans le thème pour toutes les cartes)
+    if (cfg && cfg.tile_background === 'theme') el.style.setProperty('--ac-tile-bg', 'var(--secondary-background-color, rgba(127,127,127,.12))');
+    else if (cfg && cfg.tile_background === 'none') el.style.setProperty('--ac-tile-bg', 'transparent');
+    else el.style.removeProperty('--ac-tile-bg');
+    // illustration_background : « none » retire le cadre sombre derrière le dessin (--ac-illus-bg, aussi posable dans le thème)
+    if (cfg && cfg.illustration_background === 'none') el.style.setProperty('--ac-illus-bg', 'transparent');
+    else el.style.removeProperty('--ac-illus-bg');
+    // tile_order : « name » (nom au-dessus) ou « value » (valeur au-dessus) → attribut tile-order sur la carte ; absent = ordre historique de la carte
+    if (cfg && (cfg.tile_order === 'name' || cfg.tile_order === 'value')) el.setAttribute('tile-order', cfg.tile_order);
+    else el.removeAttribute('tile-order');
+    // title_size : taille du titre des cartes de base en px (défaut 14, comme les cartes récentes) ; title_bold : titre en gras
+    const ts = Number(cfg && cfg.title_size);
+    if (ts >= 8 && ts <= 40) el.style.setProperty('--ac-title-size', `${ts}px`); else el.style.removeProperty('--ac-title-size');
+    if (cfg && cfg.title_bold === true) el.style.setProperty('--ac-title-weight', '600'); else el.style.removeProperty('--ac-title-weight');
+    // vertical_align: center → contenu des cartes de base centré verticalement dans une case plus haute (sinon calé en haut)
+    el.toggleAttribute('valign-center', !!cfg && cfg.vertical_align === 'center');
+    // illustration_position: left | right → dessin à côté des 2 premières tuiles (attribut illus-pos, voir card.css) ; absent = centré (défaut)
+    if (cfg && !(cfg.tiles_position === 'top' || cfg.tiles_position === 'left' || cfg.tiles_position === 'right' || cfg.tiles_position === 'bottom') && (cfg.illustration_position === 'left' || cfg.illustration_position === 'right')) el.setAttribute('illus-pos', cfg.illustration_position); else el.removeAttribute('illus-pos');
+    // tiles_position : top | left | right → tuiles au-dessus / à gauche / à droite du dessin (attribut tiles-pos, voir applianceTilePos) ; absent = en dessous (défaut)
+    const tp = cfg && cfg.tiles_position;
+    if (tp === 'top' || tp === 'left' || tp === 'right' || tp === 'bottom') el.setAttribute('tiles-pos', tp); else el.removeAttribute('tiles-pos');
+    queueMicrotask(() => window.applianceTilePos && window.applianceTilePos(el));
+    // title_layout: stacked → ancienne disposition des cartes de base (titre puis état, empilés) ; par défaut titre à gauche et état à droite
+    if (cfg && cfg.title_layout === 'stacked') el.setAttribute('title-layout', 'stacked'); else el.removeAttribute('title-layout');
+  };
+  // Températures (multi-pays) : unité d'affichage = option temperature_unit (C / F), sinon celle de Home Assistant, sinon °C.
+  const tu = (u) => {
+    const s = String(u || '').trim().toLowerCase();
+    return s === '℉' || /^°?f(ahrenheit)?$/.test(s) ? 'F' : s === '℃' || /^°?c(elsius)?$/.test(s) ? 'C' : /^k(elvin)?$/.test(s) ? 'K' : null;
+  };
+  window.applianceTemp = (hass, cfg) => {
+    const h = hass || document.querySelector('home-assistant')?.hass;
+    const sys = tu(h?.config?.unit_system?.temperature) || 'C';
+    const f = (tu(cfg && cfg.temperature_unit) || (sys === 'F' ? 'F' : 'C')) === 'F';
+    const ok = (v) => v != null && Number.isFinite(Number(v));
+    const fromC = (v) => (f ? v * 1.8 + 32 : v);
+    return {
+      unit: f ? '°F' : '°C',
+      conv: (v, st) => {
+        if (!ok(v)) return v;
+        const src = tu(st && st.attributes && st.attributes.unit_of_measurement) || sys;
+        const vc = src === 'F' ? (v - 32) / 1.8 : src === 'K' ? v - 273.15 : v;
+        return src === (f ? 'F' : 'C') ? v : fromC(vc);
+      },
+      c: (v) => (ok(v) ? fromC(Number(v)) : v),
+      d: (v) => (ok(v) && f ? Number(v) * 1.8 : v),
+      toC: (v) => (ok(v) && f ? (v - 32) / 1.8 : v),
+      range: (min, max) => ({ min: Math.floor(fromC(min)), max: Math.ceil(fromC(max)) }),
+    };
+  };
+  window.applianceTempField = { name: 'temperature_unit', selector: { select: { mode: 'dropdown', options: [{ value: 'C', label: '°C' }, { value: 'F', label: '°F' }] } } };
+  const TP_CSS = `
+:host([tiles-pos="top"]) .ac-tp{display:flex;flex-direction:column}
+:host([tiles-pos="top"]) .ac-tp>.head{order:-3}
+:host([tiles-pos="top"]) .ac-tp>.ac-tl{order:-2;margin:6px 0 4px}
+:host([tiles-pos="left"]) .ac-tp,:host([tiles-pos="right"]) .ac-tp{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:10px;align-items:center}
+:host([tiles-pos="left"]) .ac-tp>*,:host([tiles-pos="right"]) .ac-tp>*{grid-column:1/-1}
+:host([tiles-pos="left"]) .ac-tp>.head,:host([tiles-pos="right"]) .ac-tp>.head{grid-row:1}
+:host([tiles-pos="left"]) .ac-tp>.ac-ill,:host([tiles-pos="right"]) .ac-tp>.ac-ill,:host([tiles-pos="left"]) .ac-tp>.ac-tl,:host([tiles-pos="right"]) .ac-tp>.ac-tl{grid-row:2}
+:host([tiles-pos="left"]) .ac-tp>.ac-tl,:host([tiles-pos="right"]) .ac-tp>.ac-tl{margin:0;grid-template-columns:minmax(0,1fr)}
+:host([tiles-pos="right"]) .ac-tp>.ac-ill,:host([tiles-pos="left"]) .ac-tp>.ac-tl{grid-column:1}
+:host([tiles-pos="right"]) .ac-tp>.ac-tl,:host([tiles-pos="left"]) .ac-tp>.ac-ill{grid-column:2}`;
+  window.applianceTilePos = (el) => {
+    const root = el.shadowRoot;
+    if (!root || !el.hasAttribute('tiles-pos')) return;
+    if (root.querySelector('.top .illus')) return;
+    const tiles = root.querySelector('.tiles, .stats'), box = tiles && tiles.parentElement;
+    if (!box) return;
+    if (!root.querySelector('style[data-actp]')) { const st = document.createElement('style'); st.dataset.actp = ''; st.textContent = TP_CSS; root.appendChild(st); }
+    box.classList.add('ac-tp'); tiles.classList.add('ac-tl');
+    const ill = [...box.children].find((n) => !n.matches('.head,.ac-tl') && (n.matches('svg,img') || n.querySelector('svg,img')));
+    if (ill) ill.classList.add('ac-ill');
+  };
+  window.applianceTileFields = (hass) => [
+    { name: 'tile_background', selector: { select: { mode: 'dropdown', options: [
+      { value: 'transparent', label: window.applianceEditorLabel('tile_bg_transparent', hass) }, { value: 'theme', label: window.applianceEditorLabel('tile_bg_theme', hass) }, { value: 'none', label: window.applianceEditorLabel('tile_bg_none', hass) }] } } },
+    { name: 'illustration_background', selector: { select: { mode: 'dropdown', options: [
+      { value: 'default', label: window.applianceEditorLabel('illus_bg_default', hass) }, { value: 'none', label: window.applianceEditorLabel('illus_bg_none', hass) }] } } },
+    { name: 'tiles_position', selector: { select: { mode: 'dropdown', options: [
+      { value: 'bottom', label: window.applianceEditorLabel('tiles_pos_bottom', hass) }, { value: 'top', label: window.applianceEditorLabel('tiles_pos_top', hass) },
+      { value: 'left', label: window.applianceEditorLabel('tiles_pos_left', hass) }, { value: 'right', label: window.applianceEditorLabel('tiles_pos_right', hass) }] } } },
+    { name: 'tile_order', selector: { select: { mode: 'dropdown', options: [
+      { value: 'name', label: window.applianceEditorLabel('tile_order_name', hass) }, { value: 'value', label: window.applianceEditorLabel('tile_order_value', hass) }] } } },
+  ];
+  window.applianceIcon = (cfg, key, def) => { const v = cfg && cfg.icons && cfg.icons[key]; return typeof v === 'string' && /^[\w-]+:[\w-]+$/.test(v.trim()) ? v.trim() : def; };
+  window.applianceMore = (el, id) => { if (id) el.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: id }, bubbles: true, composed: true })); };
+  const escA = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  window.applianceTileAttrs = (id) => (id ? ` data-e="${escA(id)}" role="button" tabindex="0" style="cursor:pointer"` : '');
+  window.applianceLinkTiles = (box, el) => {
+    if (!box || box._applianceLinked) return;
+    box._applianceLinked = true;
+    const go = (e) => { const t = e.target.closest && e.target.closest('[data-e]'); if (t && box.contains(t)) { e.stopPropagation(); window.applianceMore(el, t.dataset.e); } };
+    box.addEventListener('click', go);
+    box.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(e); } });
+  };
+  const ACT = ['more-info', 'toggle', 'navigate', 'url', 'perform-action', 'none'];
+  window.applianceActionFields = [...['tap_action', 'hold_action'].map((name) => ({ name, selector: { ui_action: { actions: ACT } } })), { name: 'confirm_action', selector: { boolean: {} } }, { name: 'confirm_text', selector: { text: {} } }];
+  const dfltEntity = (c) => {
+    if (!c) return '';
+    if (typeof c.entity === 'string' && c.entity) return c.entity;
+    const k = Object.keys(c).find((n) => /^entity_/.test(n) && typeof c[n] === 'string' && c[n]);
+    return k ? c[k] : '';
+  };
+  window.applianceConf = (el, a) => {
+    const c = el._c || el._config || {}, t = typeof a === 'string' ? a : a && a.action;
+    if (a && typeof a === 'object' && a.confirmation) return a.confirmation;
+    if (c.confirm_action === true && t && t !== 'none' && t !== 'more-info') return c.confirm_text ? { text: String(c.confirm_text) } : true;
+    return undefined;
+  };
+  window.applianceConfirm = (el, a, run) => {
+    const conf = window.applianceConf(el, a), hass = el._hass;
+    if (!conf || !hass) { run(); return; }
+    const ex = typeof conf === 'object' && Array.isArray(conf.exemptions) ? conf.exemptions : [];
+    if (hass.user && ex.some((e) => e && e.user === hass.user.id)) { run(); return; }
+    const loc = (k, p) => { try { const v = hass.localize && hass.localize(k, p); return v || ''; } catch (e) { return ''; } };
+    const type = typeof a === 'string' ? a : a.action;
+    const fr = /^fr/i.test(String(hass.language || ''));
+    const text = (typeof conf === 'object' && conf.text ? String(conf.text) : '')
+      || loc('ui.panel.lovelace.cards.actions.action_confirmation', { action: loc(`ui.panel.lovelace.editor.action-editor.actions.${type}`) || type })
+      || (fr ? 'Voulez-vous vraiment effectuer cette action ?' : 'Are you sure?');
+    const okTxt = loc('ui.common.ok') || 'OK', noTxt = loc('ui.common.cancel') || (fr ? 'Annuler' : 'Cancel');
+    const dlg = document.createElement('dialog');
+    dlg.setAttribute('role', 'alertdialog'); dlg.setAttribute('closedby', 'any');
+    dlg.style.cssText = 'border:0;padding:0;margin:auto;background:transparent;max-width:none;max-height:none;overflow:visible;font-family:var(--paper-font-body1_-_font-family,Roboto,sans-serif)';
+    if (!document.getElementById('ac-dlg-bd')) {
+      const st = document.createElement('style'); st.id = 'ac-dlg-bd';
+      st.textContent = 'dialog[role="alertdialog"]::backdrop{background:rgba(0,0,0,.5)}';
+      document.head && document.head.appendChild(st);
+    }
+    const box = document.createElement('div');
+    box.style.cssText = 'box-sizing:border-box;width:min(92vw,360px);padding:20px 22px 12px;border-radius:var(--ha-card-border-radius,12px);background:var(--card-background-color,#fff);color:var(--primary-text-color,#212121);box-shadow:0 8px 32px rgba(0,0,0,.4)';
+    const msg = document.createElement('div'); msg.textContent = text; msg.style.cssText = 'font-size:16px;line-height:22px;margin-bottom:14px;white-space:pre-line';
+    const row = document.createElement('div'); row.style.cssText = 'display:flex;justify-content:flex-end;gap:8px';
+    const mk = (label, strong) => { const bt = document.createElement('button'); bt.type = 'button'; bt.textContent = label; bt.style.cssText = `border:0;background:none;cursor:pointer;padding:8px 12px;border-radius:8px;font:600 14px/20px inherit;color:var(--primary-color,#03a9f4)${strong ? ';background:color-mix(in srgb,var(--primary-color,#03a9f4) 14%,transparent)' : ''}`; return bt; };
+    const no = mk(noTxt, false), ok = mk(okTxt, true);
+    let settled = false;
+    const finish = (go) => {
+      if (settled) return; settled = true;
+      dlg.remove();
+      if (go) run();
+    };
+    const close = (go) => {
+      if (typeof dlg.close === 'function' && dlg.open) { dlg.returnValue = go ? 'ok' : 'cancel'; dlg.close(go ? 'ok' : 'cancel'); }
+      finish(go);
+    };
+    dlg.addEventListener('close', () => finish(dlg.returnValue === 'ok'));
+    dlg.addEventListener('click', (ev) => {
+      if (ev.target !== dlg) return;
+      const r = dlg.getBoundingClientRect();
+      if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) close(false);
+    });
+    no.onclick = () => close(false); ok.onclick = () => close(true);
+    row.append(no, ok); box.append(msg, row); dlg.append(box); document.body.appendChild(dlg);
+    if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+    ok.focus();
+  };
+  window.applianceRunAction = (el, a0) => {
+    const a = a0 && typeof a0 === 'object' && a0.confirmation ? { ...a0, confirmation: undefined } : a0;
+    window.applianceConfirm(el, a0, () => window.applianceRunAction1(el, a));
+  };
+  window.applianceToggle = (hass, id) => {
+    const d = id.split('.')[0], st = hass.states && hass.states[id] && hass.states[id].state;
+    if (d === 'lock') hass.callService('lock', st === 'locked' ? 'unlock' : 'lock', { entity_id: id });
+    else if (d === 'scene' || d === 'script') hass.callService(d, 'turn_on', { entity_id: id });
+    else if (d === 'button' || d === 'input_button') hass.callService(d, 'press', { entity_id: id });
+    else hass.callService(['light', 'switch', 'input_boolean', 'fan', 'cover'].includes(d) ? d : 'homeassistant', 'toggle', { entity_id: id });
+  };
+  window.applianceRunAction1 = (el, a) => {
+    const c = el._c || el._config, hass = el._hass;
+    const type = typeof a === 'string' ? a : a && a.action;
+    if (!type || type === 'none' || !hass) return;
+    const id = (a && a.entity) || dfltEntity(c);
+    if (type === 'more-info') { window.applianceMore(el, id); return; }
+    if (type === 'toggle' && id && /^(select|input_select|number|input_number|sensor|counter|binary_sensor)\./.test(id)) { window.applianceMore(el, id); return; }
+    if (type === 'toggle' && id) { window.applianceToggle(hass, id); return; }
+    el.dispatchEvent(new CustomEvent('hass-action', { detail: { config: { entity: id, tap_action: typeof a === 'string' ? { action: a } : a }, action: 'tap' }, bubbles: true, composed: true }));
+  };
+  window.applianceBindIllus = (el, target, fallback) => {
+    if (!target || target._applianceActions) return;
+    target._applianceActions = true;
+    const cfg = () => el._c || el._config || {};
+    let timer, held = false;
+    const stop = () => clearTimeout(timer);
+    target.addEventListener('click', () => {
+      if (held) { held = false; return; }
+      const c = cfg();
+      if (c.tap_action) window.applianceRunAction(el, c.tap_action); else if (fallback) fallback();
+    });
+    target.addEventListener('pointerdown', (ev) => {
+      held = false;
+      const c = cfg();
+      if (!c.hold_action || (ev.button != null && ev.button > 0)) return;
+      stop();
+      timer = setTimeout(() => { held = true; window.applianceRunAction(el, c.hold_action); }, 500);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach((t) => target.addEventListener(t, stop));
+    target.addEventListener('contextmenu', (ev) => { if (cfg().hold_action) ev.preventDefault(); });
+    // iOS ignore preventDefault sur « contextmenu » pour les images : sans ces propriétés (héritées), un appui long sur une photo ouvre le menu
+    // Partager / Enregistrer / Copier par-dessus l'action tenir (hold_action)
+    target.style.webkitTouchCallout = 'none'; target.style.webkitUserSelect = 'none'; target.style.userSelect = 'none';
+  };
+  window.applianceEsc = escA;
+  window.applianceDefine = (tag, cls, meta) => {
+    if (typeof customElements !== 'undefined' && !(window.__acHasReal ? window.__acHasReal(tag) : customElements.get(tag))) (window.__acDefine || customElements.define.bind(customElements))(tag, cls);
+    if (meta && typeof window !== 'undefined') {
+      window.customCards = window.customCards || [];
+      window.customCards.push({
+        preview: true,
+        documentationURL: 'https://github.com/skyrotter/ha-appliance-electromenager-cards',
+        ...meta,
+        type: tag,
+      });
+    }
+  };
+  const BaseHTMLElement = typeof HTMLElement !== 'undefined' ? HTMLElement : class {};
+  window.ApplianceStandaloneBase = class extends BaseHTMLElement {
+    _ensureRoot() {
+      if (!this._root) this._root = this.shadowRoot || this.attachShadow({ mode: 'open' });
+      return this._root;
+    }
+    _st(id) { return id && this._hass && this._hass.states ? this._hass.states[id] : undefined; }
+    _ok(s) { return !!s && !/^(unavailable|unknown|none|)$/i.test(String(s.state)); }
+    _num(id) { return window.applianceNum(this._st(id)); }
+    _watts(id) { return window.applianceWatts(this._st(id)); }
+    _more(id) { window.applianceMore(this, id); }
+    _lang(T) { return window.applianceLang(T, this._c || this._config, this._hass); }
+    _loc(dates) { return window.applianceLocale(this._c || this._config, this._hass, dates); }
+    getCardSize() { return 3; }
+    getGridOptions() { return { columns: 12, min_columns: 3, rows: 'auto', min_rows: 1 }; }
+  };
+})();
 (() => {
 "use strict";
-const VERSION = "1.263.0";
+const VERSION = "1.264.1";
 
 /* ------------------------------------------------------------------ */
 /* i18n — strings live in src/i18n/<lang>.json, inlined by build.js    */
@@ -7084,7 +7496,7 @@ ApplianceCardBase.prototype._render = function (m) {
   const pr = prEnt ? num(hass.states[prEnt]) : typeof c.price_per_kwh === "string" ? (/^\s*-?\d*[.,]?\d+\s*$/.test(c.price_per_kwh) ? Number(c.price_per_kwh.trim().replace(",", ".")) : NaN) : Number(c.price_per_kwh);
   const hasPr = c.price_per_kwh != null && c.price_per_kwh !== "" && Number.isFinite(pr);
   // tarif variable (HC / HP) : prix moyen pondéré par la consommation de la période [t0, t1] (historique de HA), à défaut le prix actuel
-  const avgPr = (src, t0, t1) => { if (!prEnt || !src) return pr; const a = window.appliancePrice(hass, prEnt, this, src, t0, t1); return Number.isFinite(a) ? a : pr; };
+  const avgPr = (src, t0, t1) => { if (!prEnt || !src) return pr; const a = typeof window.appliancePrice === "function" ? window.appliancePrice(hass, prEnt, this, src, t0, t1) : NaN; return Number.isFinite(a) ? a : pr; };
   const perStart = (p) => { const d = new Date(), R = ROLLING[p]; return R ? new Date(Date.now() - R * 86400000) : p === "week" ? new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7)) : p === "month" ? new Date(d.getFullYear(), d.getMonth(), 1) : p === "year" ? new Date(d.getFullYear(), 0, 1) : new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
   // kWh calculés ou convertis : la précision d'affichage d'un capteur ne vaut que pour un compteur déjà en kWh (pas pour la puissance, ni un compteur en Wh)
   const kwhEnt = m.energy && m.energy.attributes && m.energy.attributes.unit_of_measurement === "kWh" ? c.energy : undefined;
@@ -9602,11 +10014,13 @@ console.info(`%c HA-APPLIANCE-CARDS %c v${VERSION} `,
   // navigateur) ; en cas d'échec définitif, le résultat n'est pas gardé : le prochain appel (carte affichée, retour sur l'onglet, réseau revenu) réessaie.
   const importRetry = (rel) => {
     const delays = [0, 800, 2500, 6000];
-    const attempt = (i) => new Promise((r) => setTimeout(r, delays[i])).then(() => import(new URL(`${rel}?v=1.263.0${i ? "&r=" + i : ""}`, base).href))
+    const attempt = (i) => new Promise((r) => setTimeout(r, delays[i])).then(() => import(new URL(`${rel}?v=1.264.1${i ? "&r=" + i : ""}`, base).href))
       .catch((e) => { if (i + 1 < delays.length) return attempt(i + 1); throw e; });
     return attempt(0);
   };
   const chunkPromises = new Map();
+  chunkPromises.set("card-helpers", Promise.resolve());
+  chunkPromises.set("picker", Promise.resolve());
   const loadChunk = (name) => {
     if (!name) return Promise.resolve();
     let p = chunkPromises.get(name);
@@ -9805,17 +10219,23 @@ console.info(`%c HA-APPLIANCE-CARDS %c v${VERSION} `,
             constructor() {
               super();
               this._cfg = null; this._h = null; this._impl = null;
-              Promise.all([
-                loadChunk("editor-labels"),
-                new Promise((resolve) => onReal(ek, resolve)),
-                loadChunk(chunkName),
-              ]).then(([, Cls]) => {
-                if (!this._impl) this._impl = new Cls();
-                if (this.isConnected && this._impl.parentNode !== this) this.replaceChildren(this._impl);
-                if (this._h) this._impl.hass = this._h;
-                if (this._cfg) this._impl.setConfig(this._cfg);
-              });
+              if (REAL[ek] && w.applianceEditorLabel && w.applianceEditorLabel._full) {
+                this._mount(REAL[ek]);
+              } else {
+                Promise.all([
+                  loadChunk("editor-labels"),
+                  new Promise((resolve) => onReal(ek, resolve)),
+                  loadChunk(chunkName),
+                ]).then(([, Cls]) => this._mount(Cls));
+              }
             }
+            _mount(Cls) {
+              if (!this._impl) this._impl = new Cls();
+              if (this.isConnected && this._impl.parentNode !== this) this.replaceChildren(this._impl);
+              if (this._h) this._impl.hass = this._h;
+              if (this._cfg) this._impl.setConfig(this._cfg);
+            }
+            get _form() { return this._impl ? this._impl._form : undefined; }
             connectedCallback() {
               if (this._impl && this._impl.parentNode !== this) this.replaceChildren(this._impl);
             }
@@ -9836,8 +10256,389 @@ console.info(`%c HA-APPLIANCE-CARDS %c v${VERSION} `,
     };
   }
 
-  await loadChunk("card-helpers");
   w.dispatchEvent(new Event("appliance-helpers-ready"));
-  await loadChunk("picker");
+/* ------------------------------------------------------------------ */
+/* Carte unique « Appliance » : un seul choix dans le sélecteur de     */
+/* cartes de Home Assistant, le type d'appareil se choisit dans l'éditeur. */
+/* ------------------------------------------------------------------ */
+(() => {
+  const TAG = 'appliance-card';
+  const getReal = (t) => (window.__acHasReal ? window.__acHasReal(t) : customElements.get(t));
+  if (getReal(TAG)) return;
+
+  const isOurs = (c) => c && /^appliance-.+-card$/.test(c.type) && c.type !== TAG;
+  // Les 56 autres cartes se chargent en parallèle (dist/cards/*.js) et peuvent finir dans
+  // n'importe quel ordre : on ne fige jamais la liste, on la relit à chaque usage pour ne
+  // pas rater celles pas encore enregistrées au moment où ce fichier s'exécute.
+  // Mode « carte unique » : applySelectorPrefs retire nos cartes de window.customCards pour les masquer dans le sélecteur de HA.
+  // On les garde ici, sinon la liste déroulante du type d'appareil se retrouve vide (issue 514).
+  const hidden = [];
+  const getOurs = () => {
+    const live = (window.customCards || []).filter(isOurs);
+    return live.concat(hidden.filter((h) => !live.some((l) => l.type === h.type)));
+  };
+  const label = (c) => String(c.name || c.type).replace(/^Appliance\s*[–-]\s*/, '');
+  // ordre d'origine (noms « anglais / français ») : sert seulement à choisir le type par défaut d'une nouvelle carte
+  const OPTIONS = () => getOurs().map((c) => ({ value: c.type, label: label(c) })).sort((a, b) => a.label.localeCompare(b.label));
+  // Resolve against all registered names, preserving regional language variants.
+  const haLang = (hass) => window.applianceResolveLanguage(Object.assign({}, ...getOurs().map((c) => c.names)),
+    (hass && (hass.locale?.language || hass.language)) || navigator.language || 'en');
+  // liste des types d'appareils dans la langue de Home Assistant, triée dans cette langue
+  // names : noms traduits déclarés par chaque carte ; à défaut, le nom « anglais / français » d'origine
+  const optionsFor = (hass) => {
+    const l = haLang(hass);
+    return getOurs().map((c) => ({ value: c.type, label: (c.names && (c.names[l] || c.names.en)) || label(c) }))
+      .sort((a, b) => a.label.localeCompare(b.label, l, { sensitivity: 'base' }));
+  };
+
+  // Préférences du sélecteur, enregistrées dans le navigateur (localStorage peut être bloqué)
+  const SINGLE_KEY = 'applianceCardsSinglePicker', NOPREV_KEY = 'applianceCardsNoPreview', PREV_KEY = 'applianceCardsPreviews';
+  const getPref = (k) => { try { return localStorage.getItem(k) === '1'; } catch (e) { return false; } };
+  // Carte unique : ACTIVÉE par défaut (une seule entrée « Appliance » dans le sélecteur, le type d'appareil se choisit dans l'éditeur).
+  // Pour revoir toutes les cartes : décocher la case dans l'éditeur de la carte unique (stocke '0'), ou window.applianceCardsSinglePicker = false.
+  const isSingle = () => {
+    if (window.applianceCardsSinglePicker === false) return false;
+    if (window.applianceCardsSinglePicker) return true;
+    try { return localStorage.getItem(SINGLE_KEY) !== '0'; } catch (e) { return true; }
+  };
+  const setSingle = (on) => { try { localStorage.setItem(SINGLE_KEY, on ? '1' : '0'); } catch (e) { /* stockage bloqué */ } };
+  const setPref = (k, on) => { try { if (on) localStorage.setItem(k, '1'); else localStorage.removeItem(k); } catch (e) { /* stockage bloqué */ } };
+
+  // Aperçu live désactivé par défaut sur chaque entrée : c'est lui qui ralentit l'onglet « Par carte ».
+  // Case « Aperçus des cartes Appliance » de l'éditeur de la carte unique (ou localStorage applianceCardsPreviews = '1') pour le réactiver.
+  const setPreviews = (on) => { for (const c of getOurs()) c.preview = on; };
+
+  // Catégories du sélecteur de type : chaque carte appartient à une catégorie (les cartes non listées vont dans « home »).
+  // Les « sous-catégories » sont les variantes de l'appareil (style, modèle, finition…), remontées en tête de l'éditeur.
+  const CATS = {
+    kitchen: 'washer washer-dryer dryer dishwasher oven microwave fridge chest-freezer drawer-freezer hob air-fryer coffee-maker thermomix cookeo kettle toaster range-hood wine-cooler beer-tap contact-grill deep-fryer kitchen-timer oven-hob',
+    climate: 'water-heater thermo-heater fan-heater infrared-panel underfloor-heating radiator towel-dryer pellet-stove pellet-boiler gas-boiler diesel-heater water-heat-pump air-water-heat-pump ac-split portable-ac heat-pump vmc room-climate trv dehumidifier humidifier air-purifier airbowl breezer air-quality co2-monitor barometer weather-station weather fan ceiling-fan',
+    energy: 'solar solar-house energy-monitor battery ev-charger linky water-meter heat-meter gas-meter electric-meter ups smart-plug power-strip phone-charger tool-charger',
+    water: 'pool-pump dosing-pump pool-robot jacuzzi inflatable-spa sauna aquarium reef-aquarium irrigation rain-gauge plant-monitor water-pump industrial-pump sump-pump rainwater-tank water-valve smart-tap water-softener water-filter robot-mower-solo',
+    security: 'barrier sliding-gate swing-gate garage-door mailbox smart-lock door-sensor motion-sensor alarm-keypad smoke-detector leak-detector camera nvr video-doorbell',
+    lighting: 'light-bulb color-bulb filament-bulb pendant-light pendant-cluster desk-lamp floor-lamp chandelier garden-spotlight pool-spot ceiling-spot ceiling-globe christmas-tree garland led-strip hue-sync-box',
+    shutters: 'roller-shutter sliding-curtain venetian-blind swing-shutter pergola roof-window window awning double-awning',
+    media: 'tv htpc projector-screen av-receiver soundbar smart-speaker ps5 switch2 tv-box piano elliptical exercise-bike rowing-machine treadmill',
+    it: 'server-rack mini-pc nas internet-box desktop-pc monitor laptop printer printer-3d raspberry-pi poe-switch zigbee-coordinator wall-tablet',
+    // catégorie par défaut des cartes non listées ; chaque carte doit pourtant être listée (build.js avertit sinon)
+    home: 'litter-box iron steam-station poubelle robot-vacuum-solo canister-vacuum wet-vacuum pet-feeder chicken-coop pet-fountain cat-flap scale air-compressor water-softener-generic generic',
+  };
+  const CAT_ORDER = Object.keys(CATS);
+  const CAT_OF = {};
+  for (const [k, list] of Object.entries(CATS)) list.split(' ').forEach((n) => { CAT_OF[`appliance-${n}-card`] = k; });
+  const catOf = (type) => CAT_OF[type] || 'home';
+  // champs « variante » d'un appareil (style de frigo, modèle d'enceinte, finition…) : affichés juste sous le type d'appareil
+  const VARIANTS = ['model', 'style', 'finish', 'variant', 'illustration'];
+  const hoist = (schema) => {
+    const picked = [];
+    const walk = (list) => list.filter((it) => { if (it && it.name && VARIANTS.includes(it.name) && it.selector) { picked.push(it); return false; } return true; })
+      .map((it) => (it && Array.isArray(it.schema) ? { ...it, schema: walk(it.schema) } : it))
+      .filter((it) => !(it && Array.isArray(it.schema) && it.schema.length === 0));
+    const rest = walk(schema);
+    return [...picked, ...rest];
+  };
+
+  const TXT = {
+    fr: { appliance: 'Type d\'appareil', name: 'Appliance Électroménager Cards', desc: 'Une seule entrée dans le sélecteur : choisis ensuite l\'appareil dans l\'éditeur.', empty: 'Choisis un type d\'appareil dans l\'éditeur.',
+      opts: 'Sélecteur de cartes (sur cet appareil)', single: 'N\'afficher que la carte unique Appliance', previews: 'Afficher l\'aperçu des cartes Appliance dans le sélecteur (plus lent)', nopreview: 'Désactiver les aperçus de toutes les cartes personnalisées',
+      hint: 'Réglage enregistré dans ce navigateur (à refaire sur le smartphone). Recharge la page pour l\'appliquer.',
+      category: 'Catégorie', all: 'Toutes les catégories',
+      cats: { kitchen: 'Cuisine et lessive', climate: 'Chauffage, climatisation et air', energy: 'Énergie et alimentation', water: 'Piscine, jardin et eau', security: 'Accès, sécurité et capteurs', lighting: 'Éclairage', shutters: 'Volets et stores', media: 'Loisirs et multimédia', it: 'Informatique et réseau', home: 'Robots, animaux et divers' } },
+    en: { appliance: 'Appliance type', name: 'Appliance Électroménager Cards', desc: 'One single entry in the card picker: choose the appliance in the editor.', empty: 'Pick an appliance type in the editor.',
+      opts: 'Card picker (on this device)', single: 'Only show the single Appliance card', previews: 'Show Appliance card previews in the picker (slower)', nopreview: 'Turn off previews of all custom cards',
+      hint: 'Saved in this browser (set it again on your phone). Reload the page to apply it.',
+      category: 'Category', all: 'All categories',
+      cats: { kitchen: 'Kitchen and laundry', climate: 'Heating, cooling and air', energy: 'Energy and power', water: 'Pool, garden and water', security: 'Access, security and sensors', lighting: 'Lighting', shutters: 'Shutters and blinds', media: 'Entertainment and leisure', it: 'Computing and network', home: 'Robots, pets and more' } },
+    'pt-PT': { appliance: 'Tipo de aparelho', name: 'Appliance Électroménager Cards', desc: 'Uma única entrada no seletor de cartões: escolha o aparelho no editor.', empty: 'Escolha um tipo de aparelho no editor.',
+      opts: 'Seletor de cartões (neste dispositivo)', single: 'Mostrar apenas o cartão único Appliance', previews: 'Mostrar pré-visualizações dos cartões Appliance no seletor (mais lento)', nopreview: 'Desativar as pré-visualizações de todos os cartões personalizados',
+      hint: 'Definição guardada neste navegador (configure novamente no telemóvel). Recarregue a página para aplicar.' },
+    'pt-BR': { appliance: 'Tipo de aparelho', name: 'Appliance Électroménager Cards', desc: 'Uma única entrada no seletor de cartões: escolha o aparelho no editor.', empty: 'Escolha um tipo de aparelho no editor.',
+      opts: 'Seletor de cartões (neste dispositivo)', single: 'Mostrar apenas o cartão único Appliance', previews: 'Mostrar prévias dos cartões Appliance no seletor (mais lento)', nopreview: 'Desativar as prévias de todos os cartões personalizados',
+      hint: 'Configuração salva neste navegador (configure novamente no celular). Recarregue a página para aplicar.' },
+    de: { name: 'Appliance Électroménager Cards' },
+    es: { name: 'Appliance Électroménager Cards' },
+    it: { name: 'Appliance Électroménager Cards' },
+    nl: { name: 'Appliance Électroménager Cards' },
+    pl: { name: 'Appliance Électroménager Cards' },
+    cs: { name: 'Appliance Électroménager Cards' },
+    da: { name: 'Appliance Électroménager Cards' },
+    nb: { name: 'Appliance Électroménager Cards' },
+    hu: { name: 'Appliance Électroménager Cards' },
+    ro: { name: 'Appliance Électroménager Cards' },
+    ru: { appliance: 'Тип устройства', name: 'Appliance Électroménager Cards', desc: 'Единая карточка (141 устройство): выберите категорию и тип карточки внутри редактора.', empty: 'Выберите тип устройства в редакторе.',
+      opts: 'Выбор карточек (на этом устройстве)', single: 'Показывать только единую карточку Appliance', previews: 'Показывать предпросмотр карточек Appliance в выборе (медленнее)', nopreview: 'Отключить предпросмотр всех пользовательских карточек',
+      hint: 'Настройка сохранена в этом браузере (задайте отдельно на телефоне). Перезагрузите страницу для применения.',
+      category: 'Категория', all: 'Все категории',
+      cats: { kitchen: 'Кухня и стирка', climate: 'Отопление, климат и воздух', energy: 'Энергия и питание', water: 'Бассейн, сад и вода', security: 'Доступ, безопасность и датчики', lighting: 'Освещение', shutters: 'Жалюзи и маркизы', media: 'Мультимедиа и досуг', it: 'Компьютеры и сеть', home: 'Роботы, питомцы и прочее' } },
+    uk: { name: 'Appliance Électroménager Cards' },
+    'sr-Latn': { name: 'Appliance Électroménager Cards' },
+    sr: { name: 'Appliance Électroménager Cards' },
+  };
+  // langues sans traduction des catégories : repli sur l'anglais
+  const resolveLang = (hass) => {
+    if (typeof window.applianceLang === 'function') return window.applianceLang(TXT, null, hass);
+    const h = hass || (typeof document !== 'undefined' && document.querySelector('home-assistant')?.hass);
+    const raw = (h && (h.locale?.language || h.language)) || (typeof document !== 'undefined' && document.documentElement?.lang) || (typeof navigator !== 'undefined' && navigator.language) || 'en';
+    return typeof window.applianceResolveLanguage === 'function' ? window.applianceResolveLanguage(TXT, raw) : 'en';
+  };
+  const tx = (hass) => Object.assign({}, TXT.en, TXT[resolveLang(hass)] || {});
+
+  // Config enveloppe -> config de la vraie carte
+  const inner = (cfg) => { const { appliance, ...rest } = cfg; return { ...rest, type: 'custom:' + appliance }; };
+  const wrap = (appliance, innerCfg) => { const { type, ...rest } = innerCfg; return { type: 'custom:' + TAG, appliance, ...rest }; };
+
+  class ApplianceCard extends HTMLElement {
+    setConfig(config) {
+      if (!config) throw new Error('Invalid configuration');
+      this._config = config;
+      this.style.display = 'block';
+      const tag = config.appliance;
+      if (this._tag !== tag) {
+        this._tag = tag;
+        const child = this._child = tag ? document.createElement(tag) : null;
+        this.replaceChildren();
+        if (child) this.appendChild(child);
+        // le chunk qui définit la carte n'est peut-être pas encore chargé : l'élément créé n'est alors qu'un HTMLElement
+        // sans setConfig. On attend sa définition, puis on le met à niveau et on applique la config et hass les plus récents.
+        if (child && !getReal(tag)) {
+          if (typeof window.applianceLoadChunkForTag === 'function') window.applianceLoadChunkForTag(tag);
+          customElements.whenDefined(tag).then(() => {
+            if (this._child !== child) return; // type d'appareil changé entre-temps
+            customElements.upgrade(child);
+            try { this._apply(); } catch (e) {
+              // erreur de config découverte en différé : HA reconstruit la carte, qui affiche alors l'erreur normalement
+              console.error(e);
+              this.dispatchEvent(new CustomEvent('ll-rebuild', { bubbles: true, composed: true }));
+            }
+          });
+        }
+      }
+      this._apply();
+    }
+    connectedCallback() { this.style.display = 'block'; }
+    // config et hass vers la vraie carte, seulement une fois sa classe chargée
+    _ready() { return !!this._child && typeof this._child.setConfig === 'function'; }
+    _apply() {
+      if (!this._child) { this._renderEmpty(); return; }
+      if (!this._ready()) return; // appliqué par whenDefined
+      if (this._pv !== undefined) this._child.preview = this._pv;
+      if (this._em !== undefined) this._child.editMode = this._em;
+      this._child.setConfig(inner(this._config));
+      if (this._hass) this._child.hass = this._hass;
+    }
+    set preview(v) { this._pv = v; if (this._child) this._child.preview = v; }
+    get preview() { return this._child ? this._child.preview : !!this._pv; }
+    set editMode(v) { this._em = v; if (this._child) this._child.editMode = v; }
+    get editMode() { return this._child ? this._child.editMode : !!this._em; }
+    set hass(hass) {
+      this._hass = hass;
+      // pas avant la définition : une propriété « hass » posée sur l'élément non mis à niveau masquerait le setter de la carte
+      if (this._child) { if (this._ready()) this._child.hass = hass; }
+      else if (this._config) this._renderEmpty();
+    }
+    _renderEmpty() { this.innerHTML = `<ha-card><div style="padding:16px">${tx(this._hass).empty}</div></ha-card>`; }
+    getCardSize() { return this._child && this._child.getCardSize ? this._child.getCardSize() : 3; }
+    getGridOptions() { return this._child && this._child.getGridOptions ? this._child.getGridOptions() : { columns: 6, min_columns: 3, rows: 'auto', min_rows: 1 }; }
+    static getConfigElement() { return document.createElement(TAG + '-editor'); }
+    static getStubConfig(hass) {
+      const opts = OPTIONS();
+      const def = opts.find((o) => o.value === 'appliance-washer-card') || opts[0];
+      const first = def && def.value;
+      const C = first && (getReal(first) || customElements.get(first));
+      const stub = C && C.getStubConfig ? C.getStubConfig(hass) : {};
+      return first ? wrap(first, stub || {}) : { type: 'custom:' + TAG };
+    }
+  }
+
+  class ApplianceCardEditor extends HTMLElement {
+    setConfig(config) { this._config = config; this._render(); }
+    set hass(hass) {
+      const changed = haLang(hass) !== haLang(this._hass);
+      this._hass = hass;
+      if (changed && this._config) this._render();
+      else { if (this._form) this._form.hass = hass; if (this._sub) this._sub.hass = hass; }
+    }
+    _render() {
+      if (!this._edLabelsLoaded && typeof window.applianceLoadChunk === 'function') {
+        if (window.applianceEditorLabel && window.applianceEditorLabel._full) this._edLabelsLoaded = true;
+        else {
+          this._edLabelsLoaded = 'loading';
+          window.applianceLoadChunk('editor-labels').then(() => {
+            this._edLabelsLoaded = true;
+            this._subTag = null;
+            this._render();
+          });
+        }
+      }
+      if (!this._form) {
+        this._form = document.createElement('ha-form');
+        this._form.addEventListener('value-changed', (e) => {
+          e.stopPropagation();
+          const { appliance, category } = e.detail.value;
+          // changement de catégorie : on filtre seulement la liste des types, la carte actuelle n'est pas modifiée
+          if (category !== undefined && category !== this._cat) { this._cat = category; this._render(); return; }
+          if (!appliance || appliance === this._config.appliance) return;
+          // nouveau type : on repart de la config par défaut de la carte choisie
+          const pick = () => {
+            const C = getReal(appliance) || customElements.get(appliance);
+            const stub = C && C.getStubConfig ? C.getStubConfig(this._hass) : {};
+            this._fire(wrap(appliance, stub || {}));
+          };
+          if (!getReal(appliance) && typeof window.applianceLoadChunkForTag === 'function') {
+            window.applianceLoadChunkForTag(appliance).then(pick);
+          } else pick();
+        });
+        this.appendChild(this._form);
+      }
+      this._form.hass = this._hass;
+      const T = tx(this._hass);
+      if (this._cat === undefined) this._cat = '';
+      const opts = optionsFor(this._hass).filter((o) => !this._cat || catOf(o.value) === this._cat);
+      const catOpts = [{ value: '', label: T.all }].concat(CAT_ORDER.filter((k) => optionsFor(this._hass).some((o) => catOf(o.value) === k)).map((k) => ({ value: k, label: T.cats[k] })));
+      this._form.data = { category: this._cat, appliance: opts.some((o) => o.value === this._config.appliance) ? this._config.appliance : '' };
+      this._form.schema = [
+        { name: 'category', selector: { select: { mode: 'dropdown', options: catOpts } } },
+        { name: 'appliance', selector: { select: { mode: 'dropdown', options: opts } } },
+      ];
+      this._form.computeLabel = (sc) => (sc && sc.name === 'category' ? T.category : T.appliance);
+
+      // Options du sélecteur : propres au navigateur, hors config de la carte
+      if (!this._opt) {
+        const box = document.createElement('div'); box.style.cssText = 'margin:8px 0 16px;padding:8px 12px;border-radius:12px;background:var(--secondary-background-color)';
+        const title = document.createElement('div'); title.style.cssText = 'font-weight:500;margin:4px 0';
+        const hint = document.createElement('div'); hint.style.cssText = 'font-size:12px;color:var(--secondary-text-color);margin:2px 0 4px';
+        this._opt = document.createElement('ha-form');
+        this._opt.addEventListener('value-changed', (e) => {
+          e.stopPropagation();
+          const v = e.detail.value;
+          setSingle(v.single); setPref(PREV_KEY, v.previews); setPref(NOPREV_KEY, v.nopreview);
+          setPreviews(!!v.previews && !v.nopreview); // effet immédiat sur le sélecteur
+          this._opt.data = { single: isSingle(), previews: getPref(PREV_KEY), nopreview: getPref(NOPREV_KEY) };
+        });
+        box.append(title, this._opt, hint); this.appendChild(box);
+        this._optTitle = title; this._optHint = hint;
+      }
+      const t = tx(this._hass);
+      this._optTitle.textContent = t.opts; this._optHint.textContent = t.hint;
+      this._opt.hass = this._hass;
+      this._opt.data = { single: isSingle(), previews: getPref(PREV_KEY), nopreview: getPref(NOPREV_KEY) };
+      this._opt.schema = [{ name: 'single', selector: { boolean: {} } }, { name: 'previews', selector: { boolean: {} } }, { name: 'nopreview', selector: { boolean: {} } }];
+      this._opt.computeLabel = (sc) => t[sc.name];
+
+      // Éditeur de la vraie carte, affiché sous la liste
+      const tag = this._config.appliance;
+      if (this._subTag !== tag) {
+        this._subTag = tag;
+        if (this._sub) this._sub.remove();
+        this._sub = null; this._subForm = null;
+        const C = tag && getReal(tag);
+        if (tag && !C && typeof window.applianceLoadChunkForTag === 'function') {
+          Promise.all([
+            window.applianceLoadChunkForTag(tag),
+            typeof window.applianceLoadChunk === 'function' ? window.applianceLoadChunk('editor-labels') : Promise.resolve(),
+          ]).then(() => {
+            if (this._subTag === tag && getReal(tag)) {
+              this._subTag = null;
+              this._render();
+            }
+          });
+        } else if (C && C.getConfigElement) {
+          this._sub = C.getConfigElement();
+          this._sub.addEventListener('config-changed', (e) => {
+            e.stopPropagation();
+            this._fire(wrap(this._config.appliance, e.detail.config));
+          });
+          this.appendChild(this._sub);
+        } else if (C && C.getConfigForm) {
+          // cartes « de base » : pas d'éditeur dédié, seulement un schéma ha-form (entité, capteurs, options…)
+          const applyForm = (f) => {
+            if (!f || !f.schema) return;
+            this._sub = document.createElement('ha-form');
+            this._subForm = f;
+            this._sub.schema = hoist(f.schema);
+            this._sub.computeLabel = f.computeLabel;
+            this._sub.addEventListener('value-changed', (e) => {
+              e.stopPropagation();
+              this._fire(wrap(this._config.appliance, e.detail.value));
+            });
+            this._sub.hass = this._hass;
+            this._sub.data = inner(this._config);
+            this.appendChild(this._sub);
+            if (this._opt && this._opt.parentNode) this.appendChild(this._opt.parentNode);
+          };
+          const f = C.getConfigForm();
+          if (f && typeof f.then === 'function') {
+            f.then((resolved) => { if (this._subTag === tag) applyForm(resolved); });
+          } else {
+            applyForm(f);
+          }
+        }
+      }
+      if (this._sub) {
+        this._sub.hass = this._hass;
+        if (this._subForm) this._sub.data = inner(this._config);
+        else {
+          this._sub.setConfig(inner(this._config));
+          // éditeur dédié : variantes (style, modèle, finition…) remontées en tête de son formulaire
+          const sf = this._sub._form;
+          if (sf && Array.isArray(sf.schema)) sf.schema = hoist(sf.schema);
+        }
+        // réglages du sélecteur (propres au navigateur) : en bas de l'éditeur
+        if (this._opt && this._opt.parentNode) this.appendChild(this._opt.parentNode);
+      }
+    }
+    _fire(config) {
+      this._config = config;
+      this.dispatchEvent(new CustomEvent('config-changed', { detail: { config }, bubbles: true, composed: true }));
+      this._render();
+    }
+  }
+
+  window.customCards = window.customCards || [];
+  const define = window.__acDefine || customElements.define.bind(customElements);
+  define(TAG, ApplianceCard);
+  define(TAG + '-editor', ApplianceCardEditor);
+
+  const t = tx();
+  const cardEntry = {
+    type: TAG, name: t.name, description: t.desc, preview: true,
+    documentationURL: 'https://github.com/skyrotter/ha-appliance-electromenager-cards',
+  };
+  window.customCards.push(cardEntry);
+
+  // « single » et « previews » dépendent de voir la liste complète des cartes, mais les 56
+  // chunks se chargent en parallèle et peuvent finir après ce fichier. On applique une
+  // première fois tout de suite (cas déjà couvert si tout est chargé), puis une seconde fois
+  // quand le chargeur principal signale que tous les chunks ont terminé (voir build.js).
+  const applySelectorPrefs = (deferHide) => {
+    setPreviews(!!window.applianceCardsPreviews || getPref(PREV_KEY));
+    if (!deferHide && isSingle()) {
+      window.customCards.filter(isOurs).forEach((c) => { if (!hidden.some((h) => h.type === c.type)) hidden.push(c); });
+      const keep = window.customCards.filter((c) => !isOurs(c));
+      if (!keep.some((c) => c && c.type === TAG)) keep.push(cardEntry);
+      window.customCards.length = 0;
+      window.customCards.push(...keep);
+      window.__acHideCustomCard = (c) => {
+        if (!isOurs(c)) return false;
+        if (!window.applianceCardsPreviews && !getPref(PREV_KEY)) c.preview = false;
+        const idx = hidden.findIndex((h) => h.type === c.type);
+        if (idx >= 0) hidden[idx] = c; else hidden.push(c);
+        return true;
+      };
+    }
+  };
+  applySelectorPrefs(!!window.__acWantAll);
+  window.__acApplySelectorPrefs = applySelectorPrefs;
+
+  // Option : aucun aperçu live dans le sélecteur, y compris pour les cartes d'autres dépôts.
+  // Les entrées déjà déclarées sont modifiées, celles déclarées plus tard le sont au moment du push.
+  if (window.applianceCardsNoPreview || getPref(NOPREV_KEY)) {
+    const list = window.customCards;
+    list.forEach((c) => { if (c) c.preview = false; });
+    const push = list.push;
+    list.push = function (...items) { items.forEach((c) => { if (c) c.preview = false; }); return push.apply(this, items); };
+  }
+})();
+
   if (w.__acWantAll) await w.applianceLoadAllCards();
 })();

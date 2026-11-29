@@ -80,6 +80,7 @@ window.addEventListener('appliance-helpers-ready', async () => {
     nasHrefLen: nasHref.length,
     nasHydrated: nasHref.startsWith('data:image/webp;base64,') && !nasHref.includes('#ac:'),
     nasEditorLen: nasEd ? nasEd.innerHTML.length : 0,
+    pickerRegistered: (window.customCards || []).some(c => c && c.type === 'appliance-card' && c.name === 'Appliance Électroménager Cards'),
     formResults,
   };
 });
@@ -152,7 +153,8 @@ window.addEventListener('appliance-helpers-ready', async () => {
     assert.ok(lazy, 'lazy-load probe did not finish');
     assert.equal(lazy.adoptedCount, 1, 'ApplianceCardBase must use adoptedStyleSheets');
     assert.equal(lazy.inlineStyleTags, 0, 'ApplianceCardBase must not inline <style>');
-    assert.equal(lazy.idleResources.filter((p) => p.endsWith('.js')).length, 3, `expected 3 JS files on startup, got ${lazy.idleResources.join(', ')}`);
+    assert.equal(lazy.idleResources.filter((p) => p.endsWith('.js')).length, 1, `expected 1 JS file on startup, got ${lazy.idleResources.join(', ')}`);
+    assert.ok(lazy.pickerRegistered, 'appliance-card must be registered in window.customCards');
     assert.ok(lazy.afterNasResources.includes('/dist/cards/nas.js') && lazy.afterNasResources.includes('/dist/assets/nas.js'), 'expected on-demand nas chunk & asset');
     assert.ok(lazy.nasHydrated && lazy.nasHrefLen > 5000, 'nas photo must hydrate to real WebP');
     assert.ok(lazy.nasEditorLen > 0, 'nas getConfigElement() must mount a non-empty editor');
@@ -183,7 +185,7 @@ window.addEventListener('appliance-helpers-ready', async () => {
     assert.deepEqual(uncaught, [], `uncaught page exceptions: ${uncaught.join('; ')}`);
     assert.deepEqual(suite.errors, [], `window.__errors: ${suite.errors.join('; ')}`);
     assert.equal(suite.failCount, 0, `failing browser tests (${suite.failCount}):\n${suite.fails.join('\n')}`);
-    console.log(`Browser checks passed: ${suite.sum} (lazy startup: 3 JS files, adoptedStyleSheets: OK).`);
+    console.log(`Browser checks passed: ${suite.sum} (lazy startup: 1 JS file, adoptedStyleSheets: OK).`);
     pageWs.close();
   } finally {
     proc.kill();

@@ -325,6 +325,8 @@ const loader = `
     return attempt(0);
   };
   const chunkPromises = new Map();
+  chunkPromises.set("card-helpers", Promise.resolve());
+  chunkPromises.set("picker", Promise.resolve());
   const loadChunk = (name) => {
     if (!name) return Promise.resolve();
     let p = chunkPromises.get(name);
@@ -523,17 +525,23 @@ const loader = `
             constructor() {
               super();
               this._cfg = null; this._h = null; this._impl = null;
-              Promise.all([
-                loadChunk("editor-labels"),
-                new Promise((resolve) => onReal(ek, resolve)),
-                loadChunk(chunkName),
-              ]).then(([, Cls]) => {
-                if (!this._impl) this._impl = new Cls();
-                if (this.isConnected && this._impl.parentNode !== this) this.replaceChildren(this._impl);
-                if (this._h) this._impl.hass = this._h;
-                if (this._cfg) this._impl.setConfig(this._cfg);
-              });
+              if (REAL[ek] && w.applianceEditorLabel && w.applianceEditorLabel._full) {
+                this._mount(REAL[ek]);
+              } else {
+                Promise.all([
+                  loadChunk("editor-labels"),
+                  new Promise((resolve) => onReal(ek, resolve)),
+                  loadChunk(chunkName),
+                ]).then(([, Cls]) => this._mount(Cls));
+              }
             }
+            _mount(Cls) {
+              if (!this._impl) this._impl = new Cls();
+              if (this.isConnected && this._impl.parentNode !== this) this.replaceChildren(this._impl);
+              if (this._h) this._impl.hass = this._h;
+              if (this._cfg) this._impl.setConfig(this._cfg);
+            }
+            get _form() { return this._impl ? this._impl._form : undefined; }
             connectedCallback() {
               if (this._impl && this._impl.parentNode !== this) this.replaceChildren(this._impl);
             }
@@ -554,13 +562,12 @@ const loader = `
     };
   }
 
-  await loadChunk("card-helpers");
   w.dispatchEvent(new Event("appliance-helpers-ready"));
-  await loadChunk("picker");
+${chunks["picker"]}
   if (w.__acWantAll) await w.applianceLoadAllCards();
 })();
 `;
-const out = load("header.js") + bootstrap + core + loader;
+const out = load("header.js") + bootstrap + chunks["card-helpers"] + core + loader;
 
 if (process.argv.includes("--check")) {
   const upToDate = (file, expected) => fs.existsSync(file) && read(file) === expected;
