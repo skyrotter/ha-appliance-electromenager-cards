@@ -277,7 +277,7 @@ svg.gauge{display:block;width:100%;max-width:calc(260px * var(--illus-scale,1));
       this._form.schema = [
         { name: 'name', selector: { text: {} } },
         ent('entity_power'), ent('entity_energy'), ent('entity_cost'),
-        { name: 'price_per_kwh', selector: { number: { min: 0, step: 0.0001, mode: 'box' } } },
+        { name: 'price_per_kwh', selector: { text: {} } },
         { name: 'currency', selector: { text: {} } },
         { name: 'thresholds', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },

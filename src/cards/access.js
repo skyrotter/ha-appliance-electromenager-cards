@@ -514,7 +514,7 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--acc-move:var(--ap
         { name: 'extra_tiles', selector: { object: {} } },
         ent('entity'), ent('entity_control'), ent('entity_open'), ent('entity_close'), ent('entity_stop'), ent('entity_pedestrian'),
         ent('entity_power', 'sensor'), ent('entity_energy', 'sensor'), ent('entity_cost', 'sensor'),
-        { name: 'price_per_kwh', selector: { number: { min: 0, step: 0.0001, mode: 'box' } } },
+        { name: 'price_per_kwh', selector: { text: {} } },
         { type: 'grid', name: '', schema: [
           num('travel_time', 0, 120, 0.5, 's'), num('auto_close', 0, 600, 1, 's'), num('moving_threshold', 0, 2000, 1, 'W'),
           ...(this.kind === 'swing_gate' ? [{ name: 'leaves', selector: { select: { options: [{ value: 1, label: '1' }, { value: 2, label: '2' }] } } }] : []),

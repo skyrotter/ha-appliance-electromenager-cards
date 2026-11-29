@@ -314,7 +314,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         ent('entity_light', ['light', 'switch', 'input_boolean']), ent('entity_cover', ['cover', 'binary_sensor', 'switch', 'input_boolean']),
         ent('entity_temp', ['sensor', 'climate', 'water_heater']), ent('entity_target_temp', ['climate', 'water_heater', 'number', 'input_number', 'sensor']),
         ent('entity_power', 'sensor'), ent('entity_energy', 'sensor'), ent('entity_cost', 'sensor'),
-        { name: 'price_per_kwh', selector: { number: { min: 0, step: 0.0001, mode: 'box' } } },
+        { name: 'price_per_kwh', selector: { text: {} } },
         ent('entity_ph', 'sensor'), ent('entity_chlorine', 'sensor'), ent('entity_timer', ['sensor', 'number', 'input_number']), ent('entity_error', ['sensor', 'binary_sensor']),
         { type: 'grid', name: '', schema: [
           num('filter_threshold', 0, 2000, 1, 'W'), num('bubbles_threshold', 0, 5000, 10, 'W'), num('heater_threshold', 0, 10000, 10, 'W'), num('power_max', 100, 10000, 10, 'W'),

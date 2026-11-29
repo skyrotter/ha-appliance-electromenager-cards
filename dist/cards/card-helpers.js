@@ -79,7 +79,8 @@
       const avg = el && src ? weightedPrice(el, hass, id, src, t0, t1) : NaN;
       return Number.isFinite(avg) ? avg : cur;
     }
-    return Number(v);
+    // le champ de l'éditeur est un texte : « 0,25 » (virgule) accepté
+    return Number(typeof v === 'string' ? v.trim().replace(',', '.') : v);
   };
   const weightedPrice = (el, hass, priceId, src, t0, t1) => {
     if (!hass || typeof hass.callWS !== 'function' || !hass.states[src] || !hass.states[priceId]) return NaN;

@@ -54,7 +54,7 @@ class ApplianceEvChargerCard extends HTMLElement {
         { name: 'entity_doors', selector: { entity: { domain: ['binary_sensor', 'cover', 'sensor'], multiple: true } } },
         { type: 'grid', name: '', schema: [
           { name: 'max_power', selector: { number: { min: 1000, max: 22000, step: 100, mode: 'box', unit_of_measurement: 'W' } } },
-          { name: 'price_per_kwh', selector: { number: { min: 0, max: 2, step: 0.0001, mode: 'box' } } },
+          { name: 'price_per_kwh', selector: { text: {} } },
           { name: 'currency', selector: { text: {} } },
           { name: 'car_color', selector: { text: {} } },
           { name: 'car_image', selector: { text: {} } },

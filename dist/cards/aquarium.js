@@ -39,7 +39,7 @@ class ApplianceAquariumCard extends HTMLElement {
         { name: 'entity_temperature', selector: { entity: { domain: 'sensor', device_class: 'temperature' } } },
         { name: 'entity_light', selector: { entity: { domain: ['light', 'switch', 'input_boolean'] } } },
         { name: 'entity_cost', selector: { entity: { domain: 'sensor' } } },
-        { name: 'price_per_kwh', selector: { number: { min: 0, max: 2, step: 0.0001, mode: 'box' } } },
+        { name: 'price_per_kwh', selector: { text: {} } },
         { type: 'grid', name: '', schema: [
           { name: 'temp_min', selector: { number: { ...tr, step: 0.5, mode: 'box', unit_of_measurement: tc.unit } } },
           { name: 'temp_max', selector: { number: { ...tr, step: 0.5, mode: 'box', unit_of_measurement: tc.unit } } },

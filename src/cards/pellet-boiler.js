@@ -37,7 +37,7 @@ class AppliancePelletBoilerCard extends HTMLElement {
         { name: 'entity_return_temp', selector: { entity: { domain: 'sensor', device_class: 'temperature' } } },
         { name: 'entity_pellet_level', selector: { entity: { domain: 'sensor' } } },
         { type: 'grid', name: '', schema: [
-          { name: 'price_per_kwh', selector: { number: { min: 0, max: 2, step: 0.0001, mode: 'box' } } },
+          { name: 'price_per_kwh', selector: { text: {} } },
           { name: 'threshold', selector: { number: { min: 0, max: 500, step: 1, mode: 'box', unit_of_measurement: 'W' } } },
           { name: 'ignition_threshold', selector: { number: { min: 50, max: 2000, step: 10, mode: 'box', unit_of_measurement: 'W' } } },
           { name: 'pellet_alert', selector: { number: { min: 0, max: 50, step: 1, mode: 'box', unit_of_measurement: '%' } } },
