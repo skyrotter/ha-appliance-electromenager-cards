@@ -997,6 +997,7 @@
     "car_images": "Images des véhicules (état → image)",
     "car_socs": "Capteurs de batterie des véhicules (état → capteur)",
     "car_image_scale": "Zoom de l'image du véhicule (%)",
+    "charger_image_scale": "Zoom de l'image de la borne (%)",
     "compressor_threshold": "Seuil du compresseur (W)",
     "entity": "Entité principale",
     "entity_active_power": "Puissance active",
