@@ -33,6 +33,7 @@ With a `light` entity the card shows **On / Off** (and **Colour** on the colour 
 - `entity` (light, switch or input_boolean)
 - `entity_power`, `entity_energy`
 - `image` (URL of your own photo, e.g. `/local/my-lamp.png`, ideally a cut-out PNG with a transparent background): replaces the drawing. It is dimmed when off, lit according to the light brightness when on, with a glow in the bulb colour
+- `illustration_background: none` (or the **Transparent drawing background** checkbox, `illustration_transparent: true`): removes the dark rounded background behind the drawing so the light sits directly on the dashboard (default: dark background, as before). The glow is drawn for dark backgrounds, so it is softer on a light dashboard
 - `image_off` / `image_on`: two distinct photos instead of one. The "on" photo fades in with the brightness over the "off" photo. In the visual editor they are an **upload picker** (from your phone or computer). If only one is set, `image` is used for the other
 - `image_background` (default false): keeps the dark rounded background of the card behind your photo (same look as the drawn bulbs); the glow then stays inside it
 - `image_min` (0-100, default 0): minimum lighting of the photo, **also when the light is off**, so a dark photo stays recognisable (0 = very dark when off, as before); when on, it is the floor at a very low dimmer
