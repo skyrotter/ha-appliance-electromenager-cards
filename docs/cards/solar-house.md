@@ -20,6 +20,8 @@
 | `entity_battery_soc` | Battery level (%) |
 | `entity_grid` | Grid power, + = import, − = export (`grid_invert: true` to invert); or `entity_grid_import` + `entity_grid_export` (two positive sensors) |
 | `entity_ev`, `entity_water_heater` | Optional: EV charger and water heater power (shown only if set) |
+| `entity_backup` | Optional: power (W) of the **backup / EPS output** of a hybrid inverter (Growatt, Deye, Huawei, Sungrow…). Adds a shield pill on the house (lit from 10 W) and a **Backup** tile |
+| `entity_offgrid` | Optional: **off-grid status**, a `binary_sensor` (`on` / `true`) or an inverter text state (`off_grid`, `island`, `eps`, `backup`, `active`). While active, the status badge shows **Off-grid**, the backup pill gets an orange outline and the tile says *Off-grid* |
 | `entity_car_soc` | Optional: the car's battery level (%), shown with the EV charger power in the legend (`74 % · 7.4 kW`) and in the EV tile; orange below 20 %, red below 10 % |
 | `show_negative` | `true` shows negative values with their sign: the house consumption as it is (for example `-8 W`) and the grid with `+` import / `-` export (instead of the value without sign and the Import / Export label). Default `false` |
 | `max_power` | Power at which the dots reach full speed (W, default 6000) |
@@ -35,6 +37,8 @@ entity_grid: sensor.grid_power                  # + = import, − = export
 entity_ev: sensor.wallbox_power                 # optional
 entity_car_soc: sensor.car_battery_level        # optional: car level next to the charger
 entity_water_heater: sensor.water_heater_power  # optional
+entity_backup: sensor.inverter_eps_power          # optional (backup / EPS output)
+entity_offgrid: binary_sensor.inverter_off_grid  # optional (off-grid status)
 ```
 
 **Add it to a dashboard**: edit the dashboard → *Add card* → search for "Solar house" (or *Appliance – Single card* then pick the type), choose the entities in the visual editor. In YAML: *Add card* → *Manual*, paste the example above and replace the entity ids with yours.
