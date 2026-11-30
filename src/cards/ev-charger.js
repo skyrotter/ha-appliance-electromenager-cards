@@ -61,6 +61,7 @@ class ApplianceEvChargerCard extends HTMLElement {
           { name: 'car_color', selector: { text: {} } },
           { name: 'car_image', selector: { text: {} } },
         { name: 'charger_image', selector: { text: {} } },
+          { name: 'charger_image_scale', selector: { number: { min: 50, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
           { name: 'car_image_scale', selector: { number: { min: 50, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
           { name: 'car_image_entity', selector: { entity: { domain: ['input_select', 'select', 'sensor', 'input_text'] } } },
           { name: 'car_images', selector: { object: {} } },
@@ -151,12 +152,12 @@ class ApplianceEvChargerCard extends HTMLElement {
     const car = esc(this._config.car_color);
     // charger_model (photo intégrée de la borne) aussi avec la voiture dessinée ou car_image ; charger_image reste prioritaire
     const cm = this._config.charger_model, chImg = this._config.charger_image || (['green_up', 'green_up_wall', 'schneider', 'keba_p30'].includes(cm) ? PHOTO[cm].img : '');
-    const cable = 'M44 112 C 44 168, 112 170, 134 118';
+    const f1 = (n) => n.toFixed(1), cable = 'M44 112 C 44 168, 112 170, 134 118';
     this.shadowRoot.innerHTML = `
     <style>${this._css()}</style>
     <ha-card>
       <div class="title">${esc(this._config.name || this._t('name'))}</div>
-      <svg viewBox="0 0 340 172" id="svg">
+      <svg viewBox="0 ${f1(-Math.max(0, 106 * (this._chK() - 1)))} 340 ${f1(172 + Math.max(0, 106 * (this._chK() - 1)))}" id="svg">
         <defs>
           <linearGradient id="wb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#40454d"/><stop offset="1" stop-color="#16191d"/></linearGradient>
           <linearGradient id="carb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${car}"/><stop offset="1" stop-color="${car}" stop-opacity=".75"/></linearGradient>
@@ -165,7 +166,7 @@ class ApplianceEvChargerCard extends HTMLElement {
 
         <!-- Wallbox : image perso (charger_image) ou dessin -->
         ${chImg
-          ? `<image class="cimg" href="${esc(chImg)}" x="12" y="6" width="64" height="106" preserveAspectRatio="xMidYMax meet"/><text id="scr" style="display:none"></text>`
+          ? `<image class="cimg" href="${esc(chImg)}" x="${f1(44 - 32 * this._chK())}" y="${f1(112 - 106 * this._chK())}" width="${f1(64 * this._chK())}" height="${f1(106 * this._chK())}" preserveAspectRatio="xMidYMax meet"/><text id="scr" style="display:none"></text>`
           : `        <rect x="12" y="6" width="64" height="106" rx="14" fill="url(#wb)"/>
         <rect x="18" y="12" width="52" height="94" rx="10" fill="#2c3036" stroke="rgba(255,255,255,.08)"/>
         <rect class="ledbar" x="41" y="22" width="6" height="44" rx="3"/>
@@ -229,7 +230,9 @@ class ApplianceEvChargerCard extends HTMLElement {
       : c.charger_model === 'wallbox' ? null : c.charger_model === 'schneider' ? PHOTO.schneider : c.charger_model === 'keba_p30' ? PHOTO.keba_p30 : c.charger_model === 'green_up_wall' ? PHOTO.green_up_wall : PHOTO.green_up;
     const [cx, cy, cw, chh] = car.box, port = [cx + car.port[0] * cw, cy + car.port[1] * chh];
     // départ du câble : prise de la borne (pied : au pied du voyant ; wallbox dessinée : sous le boîtier)
-    const [px, py, pw, ph] = ch ? ch.box : [12, 40, 64, 106];
+    const [bx, by, bw, bh] = ch ? ch.box : [12, 40, 64, 106], kk = ch ? this._chK() : 1;
+    // zoom de la borne (charger_image_scale) : la boîte grandit autour de son centre, ancrée en bas
+    const [px, py, pw, ph] = [bx + bw / 2 - (bw * kk) / 2, by + bh - bh * kk, bw * kk, bh * kk];
     const hook = ch ? [px + ch.hook[0] * pw, py + ch.hook[1] * ph] : [px + 32, py + 106 - 2];
     const f = (n) => n.toFixed(1);
     const cable = car.rear
@@ -250,7 +253,7 @@ class ApplianceEvChargerCard extends HTMLElement {
     <style>${this._css()}</style>
     <ha-card>
       <div class="title">${esc(c.name || this._t('name'))}</div>
-      <svg viewBox="0 0 340 190" id="svg" class="photo">
+      <svg viewBox="0 ${f(-Math.max(0, 30 - py))} 340 ${f(190 + Math.max(0, 30 - py))}" id="svg" class="photo">
         <defs><linearGradient id="wb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#40454d"/><stop offset="1" stop-color="#16191d"/></linearGradient></defs>
         <ellipse cx="${f(cx + cw * .5)}" cy="${f(cy + chh - 1)}" rx="${f(cw * .52)}" ry="6" fill="rgba(0,0,0,.34)"/>
         ${ch && ch.wall ? "" : `<ellipse cx="${f(px + pw / 2)}" cy="${f(py + ph - 1)}" rx="${f(pw * .62)}" ry="4" fill="rgba(0,0,0,.3)"/>`}
@@ -285,6 +288,8 @@ class ApplianceEvChargerCard extends HTMLElement {
     this._built = true;
   }
 
+  // charger_image_scale (%, 50–300) : zoom de la borne, ancré en bas au centre
+  _chK() { const n = Number(this._config.charger_image_scale); return n > 0 ? Math.min(3, Math.max(0.5, n / 100)) : 1; }
   // valeur de car_image_entity (« Tesla Model Y »…) → clé de la table (insensible à la casse et aux espaces) ; undefined si aucune ne correspond
   _carKey(map) {
     const c = this._config, st = c.car_image_entity && this._hass && this._hass.states[c.car_image_entity];

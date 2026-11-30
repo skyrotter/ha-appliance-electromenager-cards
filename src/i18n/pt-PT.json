@@ -1029,6 +1029,7 @@
     "car_images": "Imagens dos veículos (estado → imagem)",
     "car_socs": "Sensores de bateria dos veículos (estado → sensor)",
     "car_image_scale": "Zoom da imagem do veículo (%)",
+    "charger_image_scale": "Zoom da imagem do carregador (%)",
     "compressor_threshold": "Limiar do compressor (W)",
     "entity": "Entidade principal",
     "entity_active_power": "Potência ativa",
