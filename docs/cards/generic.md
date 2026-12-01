@@ -16,6 +16,7 @@ switch: switch.tasmota_sonos
 ## On / off images and colour ring
 
 - `image_off` / `image_on`: two pictures, one for the device at rest and one while it is running (power above the threshold, or entity on). The card fades from one to the other. In the visual editor these fields are an **upload picker** (from your phone or computer), no need to copy files to `config/www/` by hand. If only one is set, `image` is used for the other.
+- `dim_when_off` (default true): with a single `image`, the picture is faded and greyed while the device is off, idle or unavailable. `dim_when_off: false` keeps it fully visible (the checkbox in the editor is *Dim the picture when off*)
 - `ring_light`: a `light` entity whose **colour and brightness** drive a glowing ring around the picture (e.g. the ring of a Xiaomi Gateway). `ring_style`: `halo` (soft glow, default) or `ring` (a thin ring). `ring_x`, `ring_y` (position, % of the card) and `ring_size` (%) place it on the picture.
 
 ```yaml
