@@ -160,6 +160,7 @@ Clique num cartão para consultar as opções e os exemplos.
 | [Contador de energia térmica (aquecimento urbano)](docs/cards/heat-meter.md) | `custom:appliance-heat-meter-card` |
 | [Contador de gás](docs/cards/gas-meter.md) | `custom:appliance-gas-meter-card` |
 | [Botija de gás (GPL / propano)](docs/cards/gas-cylinder.md) | `custom:appliance-gas-cylinder-card` |
+| [Termómetro de churrasco (sonda)](docs/cards/bbq-thermometer.md) | `custom:appliance-bbq-thermometer-card` |
 | [Contador elétrico (genérico)](docs/cards/electric-meter.md) | `custom:appliance-electric-meter-card` |
 | [Válvula termostática de radiador (TRV)](docs/cards/trv.md) | `custom:appliance-trv-card` |
 | [Bomba da piscina](docs/cards/pool-pump.md) | `custom:appliance-pool-pump-card` |
