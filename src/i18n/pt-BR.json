@@ -1741,6 +1741,7 @@
     "tile_color": "Cor dos blocos (CSS: #hex, rgba(), nome)",
     "text_color": "Cor do texto (título e valores)",
     "label_color": "Cor das etiquetas (nomes dos blocos)",
+    "tile_sort": "Ordem dos blocos (lista de nomes, em ordem)",
     "entity_bulb": "Lâmpada (brilho e cor)",
     "dim_when_off": "Atenuar a imagem quando desligado (desmarcar para a manter totalmente visível)"
   },
