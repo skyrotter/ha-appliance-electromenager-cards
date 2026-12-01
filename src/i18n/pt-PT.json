@@ -831,7 +831,8 @@
     "btn_stop": "Parar",
     "btn_close": "Fechar",
     "btn_command": "Comando",
-    "btn_pedestrian": "Pedonal"
+    "btn_pedestrian": "Pedonal",
+    "unknown": "Desconhecido"
   },
   "sauna": {
     "name": "Sauna",
@@ -1732,7 +1733,16 @@
     "entity_discharge_power": "Potência de descarga da bateria (da bateria)",
     "battery_model_zendure_sf800_plus": "Zendure SolarFlow 800 Plus (foto)",
     "bulb_model": "Modelo de lâmpada (foto)",
-    "bulb_model_drawing": "Desenho (predefinição)"
+    "bulb_model_drawing": "Desenho (predefinição)",
+    "shelly_case": "Cor da caixa (Shelly)",
+    "shelly_display": "Ecrã e-ink (Shelly)",
+    "tile_transparent": "Blocos transparentes",
+    "illustration_transparent": "Fundo do desenho transparente",
+    "tile_color": "Cor dos blocos (CSS: #hex, rgba(), nome)",
+    "text_color": "Cor do texto (título e valores)",
+    "label_color": "Cor das etiquetas (nomes dos blocos)",
+    "entity_bulb": "Lâmpada (brilho e cor)",
+    "dim_when_off": "Atenuar a imagem quando desligado (desmarcar para a manter totalmente visível)"
   },
   "light": {
     "ceiling_globe": "Candeeiro de teto globo",
@@ -1995,7 +2005,12 @@
     "yesterday": "Ontem",
     "previous": "Período anterior",
     "fan_mode": "Modo de ventilação",
-    "preset_mode": "Predefinição"
+    "preset_mode": "Predefinição",
+    "st_shelly": "Shelly BLU H&T (e-ink)",
+    "shelly_white": "Caixa branca",
+    "shelly_black": "Caixa preta",
+    "shelly_normal": "E-ink padrão (escuro sobre claro)",
+    "shelly_inverted": "E-ink invertido (claro sobre escuro)"
   },
   "mailbox": {
     "name": "Caixa de correio",
@@ -2132,6 +2147,41 @@
     "style_sensor": "Sensor (SVG)",
     "style_plant_photo": "Planta (fotografia)",
     "style_sensor_photo": "Sensor (fotografia)"
+  },
+  "gas_cylinder": {
+    "name": "Botija de gás (GPL)",
+    "ok": "OK",
+    "low": "Baixo",
+    "critical": "Crítico",
+    "empty": "Vazia",
+    "unavailable": "Indisponível",
+    "remaining": "Gás restante",
+    "level": "Nível",
+    "battery": "Bateria",
+    "signal": "Sinal",
+    "size_5": "5 kg",
+    "size_11": "11 kg",
+    "size_33": "33 kg",
+    "color_grey": "Cinzento",
+    "color_red": "Vermelho",
+    "color_green": "Verde",
+    "color_blue": "Azul",
+    "color_orange": "Laranja",
+    "f_entity": "Nível (% ou kg)",
+    "f_entity_remaining": "Gás restante (kg)",
+    "f_entity_battery": "Bateria do sensor (%)",
+    "f_entity_signal": "Sinal do sensor (Bluetooth)",
+    "f_cylinder_size": "Tamanho da botija",
+    "f_capacity": "Outra capacidade de gás (kg)",
+    "f_cylinder_color": "Cor da botija",
+    "f_gas_label": "Texto da etiqueta",
+    "f_low_level": "Nível baixo (%)",
+    "f_critical_level": "Nível crítico (%)",
+    "f_battery_low": "Bateria do sensor fraca (%)",
+    "f_show_remaining": "Mostrar o gás restante",
+    "f_show_level": "Mostrar o nível",
+    "f_show_battery": "Mostrar a bateria do sensor",
+    "f_show_signal": "Mostrar o sinal do sensor"
   },
   "rain_gauge": {
     "name": "Pluviómetro",
@@ -3241,7 +3291,17 @@
     "f_show_negative": "Mostrar os valores negativos com o respetivo sinal",
     "f_max_power": "Animação à velocidade máxima com (W)",
     "f_show_tiles": "Mostrar blocos",
-    "f_show_status": "Mostrar estado"
+    "f_show_status": "Mostrar estado",
+    "backup": "Reserva",
+    "offgrid": "Fora da rede",
+    "batttime": "Autonomia da bateria",
+    "empty_in": "Vazia em",
+    "full_in": "Cheia em",
+    "floor": "Mínimo",
+    "f_battery_capacity": "Capacidade da bateria (kWh, todas as baterias)",
+    "f_battery_min_soc": "Descarga mínima a não ultrapassar (%)",
+    "f_entity_backup": "Saída de reserva / EPS (W)",
+    "f_entity_offgrid": "Estado fora da rede (sensor binário)"
   },
   "barometer": {
     "name": "Barómetro",
