@@ -159,6 +159,7 @@ Clique em um cartão para consultar as opções e os exemplos.
 | [Medidor de água](docs/cards/water-meter.md) | `custom:appliance-water-meter-card` |
 | [Medidor de energia térmica (aquecimento distrital)](docs/cards/heat-meter.md) | `custom:appliance-heat-meter-card` |
 | [Medidor de gás](docs/cards/gas-meter.md) | `custom:appliance-gas-meter-card` |
+| [Botijão de gás (GLP / propano)](docs/cards/gas-cylinder.md) | `custom:appliance-gas-cylinder-card` |
 | [Medidor de energia (genérico)](docs/cards/electric-meter.md) | `custom:appliance-electric-meter-card` |
 | [Válvula termostática de radiador (TRV)](docs/cards/trv.md) | `custom:appliance-trv-card` |
 | [Bomba da piscina](docs/cards/pool-pump.md) | `custom:appliance-pool-pump-card` |
