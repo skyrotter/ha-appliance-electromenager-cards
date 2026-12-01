@@ -1069,6 +1069,7 @@
     "tile_color": "Kachelfarbe (CSS: #hex, rgba(), Name)",
     "text_color": "Textfarbe (Titel und Werte)",
     "label_color": "Beschriftungsfarbe (Kachelnamen)",
+    "entity_bulb": "Leuchtmittel (Helligkeit und Farbe)",
     "dim_when_off": "Bild bei Aus abdunkeln (abwählen: voll sichtbar)",
     "tile_bg_transparent": "Transparent (Standard)",
     "tile_bg_theme": "Designfarbe",

@@ -400,6 +400,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     _l(k) { const L = this._c && this._c.labels; return L && L[k] != null && L[k] !== '' ? String(L[k]) : this._t(k); }
     _lang() { return window.applianceLang(T, this._c, this._hass); }
     _st(id) { return id && this._hass.states[id]; }
+    // entity_bulb : ampoule qui règle la luminosité et la couleur quand `entity` (relais, interrupteur) allume et éteint
+    _lt() { return this._c.entity_bulb || this._c.entity; }
     _num(id) { return window.applianceNum(this._st(id)); }
     _unit(id, d) { const s = this._st(id); return (s && s.attributes && s.attributes.unit_of_measurement) || d; }
     _fmt(v, d = 0) { return isNaN(v) ? '--' : v.toLocaleString(window.applianceLocale(this._c, this._hass), { maximumFractionDigits: d, minimumFractionDigits: 0 }); }
@@ -441,20 +443,20 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       stage.addEventListener('contextmenu', (ev) => { if (this._c.hold_action) ev.preventDefault(); });
       root.querySelectorAll('.ctl button').forEach((b) => b.addEventListener('click', () => this._action(b.dataset.a)));
       root.getElementById('ltpal').addEventListener('click', (e) => {
-        const b = e.target.closest('button[data-sw]'); if (!b || !this._hass || !this._c.entity) return;
-        const [kind, v] = b.dataset.sw.split(':'), data = { entity_id: this._c.entity };
+        const b = e.target.closest('button[data-sw]'); if (!b || !this._hass || !this._lt()) return;
+        const [kind, v] = b.dataset.sw.split(':'), data = { entity_id: this._lt() };
         if (kind === 'k') data.color_temp_kelvin = Number(v); else data.rgb_color = v.split(',').map(Number);
         this._hass.callService('light', 'turn_on', data);
         this._palOpen = false; this._render();
       });
       root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => {
-        const k = el.dataset.k; this._more(k === 'brightness' ? this._c.entity : this._c[`entity_${k}`]);
+        const k = el.dataset.k; this._more(k === 'brightness' ? this._lt() : this._c[`entity_${k}`]);
       }));
       // curseur de luminosité : la valeur suit le doigt, l'appel part au relâchement (0 = éteindre)
       const bs = root.getElementById('ltbs');
       bs.addEventListener('input', () => { this._sliding = true; root.getElementById('ltsv').textContent = `${bs.value} %`; });
       bs.addEventListener('change', () => {
-        const v = Number(bs.value), h = this._hass, id = this._c.entity;
+        const v = Number(bs.value), h = this._hass, id = this._lt();
         this._sliding = false;
         if (!h || !id) return;
         h.callService('light', v > 0 ? 'turn_on' : 'turn_off', v > 0 ? { entity_id: id, brightness_pct: v } : { entity_id: id });
@@ -493,7 +495,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         // couleur suivante de la liste (presets en configuration, sinon une palette de six teintes)
         const list = presetsOf(c);
         this._preset = ((this._preset ?? -1) + 1) % list.length;
-        h.callService('light', 'turn_on', { entity_id: c.entity, rgb_color: list[this._preset] });
+        h.callService('light', 'turn_on', { entity_id: this._lt(), rgb_color: list[this._preset] });
         return;
       }
       if (d === 'light') {
@@ -508,6 +510,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card, K = KINDS[this.kind];
       const s = this._st(c.entity), a = (s && s.attributes) || {};
+      // couleur, luminosité et modes viennent de l'ampoule (entity_bulb) si elle est configurée, sinon de l'entité principale
+      const bs0 = c.entity_bulb && this._st(c.entity_bulb), la = bs0 ? bs0.attributes || {} : a, dl = (this._lt() || '').split('.')[0];
       const raw = s ? String(s.state) : '';
       const pw = this._num(c.entity_power);
       let st;
@@ -520,18 +524,18 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       if (c.follow_light_color !== false) {
         // kelvins / mireds à null (lampe éteinte) : Number(null) = 0 donnerait un rouge-orangé pendant le fondu
         const pos = (v) => v != null && v !== '' && isFinite(Number(v)) && Number(v) > 0;
-        const rgb = rgb3(a.rgb_color);
+        const rgb = rgb3(la.rgb_color);
         if (rgb) col = `rgb(${rgb.join(',')})`;
-        else if (pos(a.color_temp_kelvin)) col = kelvin(Number(a.color_temp_kelvin));
-        else if (pos(a.color_temp)) col = kelvin(1e6 / Number(a.color_temp));
+        else if (pos(la.color_temp_kelvin)) col = kelvin(Number(la.color_temp_kelvin));
+        else if (pos(la.color_temp)) col = kelvin(1e6 / Number(la.color_temp));
         // éteinte : on garde la dernière couleur connue de l'ampoule pour le fondu
         if (col) this._lastLc = col; else if (st !== 'on') col = this._lastLc || '';
       }
       col = col || cfgColor(c.color) || K.color;
       // luminosité réelle (tuile) ; plancher de 15 % seulement pour la lueur, pour qu'une lampe très tamisée reste visible
-      const briReal = a.brightness != null && isFinite(Number(a.brightness)) ? Number(a.brightness) / 255 : 1;
+      const briReal = la.brightness != null && isFinite(Number(la.brightness)) ? Number(la.brightness) / 255 : 1;
       const bri = Math.max(0.15, briReal);
-      const cycle = (this.kind === 'color_bulb' || this.kind === 'pool_spot') && st === 'on' && (c.color_cycle === true || /loop|rainbow|cycle|colou?r/i.test(String(a.effect || '')));
+      const cycle = (this.kind === 'color_bulb' || this.kind === 'pool_spot') && st === 'on' && (c.color_cycle === true || /loop|rainbow|cycle|colou?r/i.test(String(la.effect || '')));
       card.className = `${st}${cycle ? ' cycle' : ''} ${c.animations === false ? 'noanim' : ''}${c.compact === true ? ' compact' : ''}`;
       card.style.setProperty('--lc', col);
       card.style.setProperty('--b', (st === 'on' ? bri : 0).toFixed(3));
@@ -566,21 +570,21 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         if (icoOnly) b.setAttribute('aria-label', txt); else b.removeAttribute('aria-label');
         b.classList.toggle('sel', k === 'on' ? st === 'on' && !cycle : k === 'off' ? st !== 'on' : cycle);
         if (k === 'color') {
-          const m = modesOf(a), can = m.some((x) => ['hs', 'xy', 'rgb', 'rgbw', 'rgbww', 'color_temp'].includes(x)) || a.min_color_temp_kelvin != null;
+          const m = modesOf(la), can = m.some((x) => ['hs', 'xy', 'rgb', 'rgbw', 'rgbww', 'color_temp'].includes(x)) || la.min_color_temp_kelvin != null;
           // bouton Couleur : ampoule couleur (défilement des teintes) ou, avec color_palette, toute lumière qui gère la couleur / le blanc réglable
-          b.classList.toggle('hide', d !== 'light' || !(c.color_palette === true ? can : (this.kind === 'color_bulb' || this.kind === 'pool_spot')));
+          b.classList.toggle('hide', dl !== 'light' || !(c.color_palette === true ? can : (this.kind === 'color_bulb' || this.kind === 'pool_spot')));
           if (c.color_palette === true) b.classList.toggle('sel', !!this._palOpen);
         }
       });
 
       // palette de couleurs (option color_palette) : seulement pour une entité light qui gère la couleur ou le blanc réglable
       const pal = r.getElementById('ltpal');
-      const rgbOk = modesOf(a).some((m) => ['hs', 'xy', 'rgb', 'rgbw', 'rgbww'].includes(m)), ctOk = modesOf(a).some((m) => ['color_temp', 'rgbw', 'rgbww'].includes(m)) || a.min_color_temp_kelvin != null;
-      const showPal = c.color_palette === true && d === 'light' && st !== 'unavailable' && (rgbOk || ctOk) && !!this._palOpen;
+      const rgbOk = modesOf(la).some((m) => ['hs', 'xy', 'rgb', 'rgbw', 'rgbww'].includes(m)), ctOk = modesOf(la).some((m) => ['color_temp', 'rgbw', 'rgbww'].includes(m)) || la.min_color_temp_kelvin != null;
+      const showPal = c.color_palette === true && dl === 'light' && st !== 'unavailable' && (rgbOk || ctOk) && !!this._palOpen;
       pal.classList.toggle('on', showPal);
       if (showPal) {
         const list = presetsOf(c);
-        const lo = Number(a.min_color_temp_kelvin) || 2000, hi = Number(a.max_color_temp_kelvin) || 6500;
+        const lo = Number(la.min_color_temp_kelvin) || 2000, hi = Number(la.max_color_temp_kelvin) || 6500;
         const WHITES = [[Math.max(lo, 2700), 'warm', 'rgb(255,167,87)'], [Math.min(Math.max(lo, 4000), hi), 'neutral', 'rgb(255,228,206)'], [Math.min(hi, 6500), 'cold', 'rgb(206,224,255)']];
         const html = (ctOk ? WHITES.map(([k, n, col]) => `<button type="button" style="--sw:${col}" data-sw="k:${k}" title="${esc(this._l('white_' + n))}" aria-label="${esc(this._l('white_' + n))}"></button>`).join('') : '')
           + (ctOk && rgbOk ? '<span class="sep"></span>' : '')
@@ -589,12 +593,12 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       }
       const energy = this._num(c.entity_energy);
       // curseur : option brightness_slider (par défaut sur les spots encastrés), entité light réglable en intensité
-      const modes = Array.isArray(a.supported_color_modes) ? a.supported_color_modes : [];
-      const dimmable = d === 'light' && st !== 'unavailable' && (modes.some((m) => m !== 'onoff') || a.brightness != null);
+      const modes = Array.isArray(la.supported_color_modes) ? la.supported_color_modes : [];
+      const dimmable = dl === 'light' && st !== 'unavailable' && (modes.some((m) => m !== 'onoff') || la.brightness != null);
       const slider = dimmable && (c.brightness_slider ?? this.kind === 'ceiling_spot') !== false;
-      const pct = st === 'on' && isFinite(Number(a.brightness)) ? Math.max(1, Math.round(Number(a.brightness) / 2.55)) : 0;
+      const pct = st === 'on' && isFinite(Number(la.brightness)) ? Math.max(1, Math.round(Number(la.brightness) / 2.55)) : 0;
       const V = {
-        brightness: [!slider && st === 'on' && isFinite(Number(a.brightness)), Math.round(briReal * 100), '%', 'show_brightness'],
+        brightness: [!slider && st === 'on' && isFinite(Number(la.brightness)), Math.round(briReal * 100), '%', 'show_brightness'],
         power: [c.entity_power, this._fmt(pw, pw < 10 ? 1 : 0), this._unit(c.entity_power, 'W'), 'show_power'],
         energy: [c.entity_energy, this._fmt(energy, 2), this._unit(c.entity_energy, 'kWh'), 'show_energy'],
       };
@@ -649,7 +653,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(this._hass),
         { name: 'extra_tiles', selector: { object: {} } },
-        ent('entity'), ent('entity_power', 'sensor'), ent('entity_energy', 'sensor'),
+        ent('entity'), ent('entity_bulb', 'light'), ent('entity_power', 'sensor'), ent('entity_energy', 'sensor'),
         { name: 'tap_action', selector: { ui_action: { actions: ['more-info', 'toggle', 'navigate', 'url', 'perform-action', 'none'] } } },
         { name: 'hold_action', selector: { ui_action: { actions: ['more-info', 'toggle', 'navigate', 'url', 'perform-action', 'none'] } } },
         { name: 'confirm_action', selector: { boolean: {} } }, { name: 'confirm_text', selector: { text: {} } },
