@@ -822,6 +822,7 @@
     "closing": "Closing",
     "partial": "Partly open",
     "unavailable": "Unavailable",
+    "unknown": "Unknown",
     "position": "Position",
     "power": "Motor",
     "energy": "Energy",
