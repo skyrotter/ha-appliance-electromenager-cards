@@ -384,7 +384,13 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--acc-move:var(--ap
     _compute() {
       const c = this._c, s = this._st(c.entity);
       let st = 'unavailable', pos = NaN;
-      if (s && !/^(unavailable|unknown)$/i.test(String(s.state))) {
+      // unknown : l'état est inconnu (cover sans retour de position, ou commandes séparées sans entité d'état) mais les commandes restent utilisables ;
+      // unavailable : équipement indisponible, commandes désactivées
+      if (s && /^unknown$/i.test(String(s.state))) {
+        st = 'unknown';
+      } else if (!c.entity && (c.entity_open || c.entity_close || c.entity_stop)) {
+        st = 'unknown';
+      } else if (s && !/^(unavailable|unknown)$/i.test(String(s.state))) {
         const d = c.entity.split('.')[0], v = String(s.state).toLowerCase(), a = s.attributes || {};
         if (d === 'cover') {
           st = ['open', 'closed', 'opening', 'closing'].includes(v) ? v : 'closed';
@@ -450,7 +456,7 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--acc-move:var(--ap
       this._sceneEl.setAttribute('role', 'img'); this._sceneEl.setAttribute('aria-label', `${name} – ${this._t(st)}`);
       const badge = r.getElementById('accbadge');
       badge.textContent = st === 'partial' ? `${this._t('partial')} ${Math.round(pos)} %` : this._t(st);
-      badge.style.display = c.show_status === false ? 'none' : '';
+      badge.style.display = c.show_status === false || st === 'unknown' ? 'none' : '';
 
       // commandes : ouvrir / stop / fermer pour une cover, sinon un bouton d'impulsion
       const d = (c.entity || '').split('.')[0], dual = !!(c.entity_open || c.entity_close || c.entity_stop), isCover = (d === 'cover' && !c.entity_control) || dual;

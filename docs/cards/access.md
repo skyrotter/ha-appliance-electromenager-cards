@@ -9,7 +9,7 @@ Four cards for motorised access, no background:
 - **Swing gate**: one or two leaves drawn in 3D that swing **inwards** (away from the street) on their pillars, driveway behind.
 - **Garage door**: sectional door that rises under the lintel and reveals the lit garage and the car.
 
-States: open, closed, opening, closing, partly open (`current_position` between 1 and 99) and unavailable. The orange beacon flashes while moving, or as soon as the motor draws more than `moving_threshold`.
+States: open, closed, opening, closing, partly open (`current_position` between 1 and 99) and unavailable. The orange beacon flashes while moving, or as soon as the motor draws more than `moving_threshold`. **Unknown** (the `cover` reports `unknown`, e.g. a gate or shutter without position feedback, or only `entity_open` / `entity_close` / `entity_stop` configured without `entity`): the status badge is hidden and **the Open / Stop / Close buttons stay usable**; only `unavailable` disables them.
 
 The movement lasts as long as the real motor (`travel_time`). With a cover that reports `current_position`, the illustration follows the position and the transitions smooth out the updates. Without it, the drawing goes from one end to the other in `travel_time` when the cover switches to opening or closing.
 
