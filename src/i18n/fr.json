@@ -1988,6 +1988,8 @@
     "st_neon": "Néon",
     "st_netatmo": "Netatmo",
     "st_shelly": "Shelly BLU H&T (e-ink)",
+    "st_tado_v3": "Tado V3+ (blanc, matrice de points)",
+    "st_tado_x": "Tado X (noir)",
     "shelly_white": "Boîtier blanc",
     "shelly_black": "Boîtier noir",
     "shelly_normal": "E-ink standard (sombre sur clair)",

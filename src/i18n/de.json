@@ -1710,6 +1710,8 @@
     "st_neon": "Neon",
     "st_netatmo": "Netatmo",
     "st_shelly": "Shelly BLU H&T (E-Ink)",
+    "st_tado_v3": "Tado V3+ (weiß, Punktmatrix)",
+    "st_tado_x": "Tado X (schwarz)",
     "shelly_white": "Weißes Gehäuse",
     "shelly_black": "Schwarzes Gehäuse",
     "shelly_normal": "Standard-E-Ink (dunkel auf hell)",

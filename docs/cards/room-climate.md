@@ -19,6 +19,8 @@
 | `neon` | glowing neon numbers on black, colour of the comfort state |
 | `netatmo` | Netatmo thermostat illustration (same as `appliance-trv-card`), live e-ink screen, glow and flame while heating (needs `entity_climate`) |
 | `shelly` | Shelly BLU H&T style sensor, fully drawn: big temperature, humidity, battery level and comfort face (smile, neutral, sad on alert). Options: `shelly_case` (`white` default / `black`) and `shelly_display` (`normal` default, dark on light e-ink / `inverted`, light on dark) |
+| `tado_v3` | white wall thermostat like the Tado V3+: the temperature is drawn in **luminous dots** (dot matrix), arrows and round button; the dots turn warm while the linked thermostat (`entity_climate`) is heating |
+| `tado_x` | black wall thermostat like the Tado X: big light digits, **heating waves** while heating, a **calendar** icon in the automatic (schedule) mode of the linked thermostat, dimmed when it is off, three buttons |
 | `nest` | Google Nest dial (as on `appliance-trv-card`): measured temperature large, thermostat target small, target arc, humidity droplet at the bottom; the dial turns orange and "breathes" while heating (needs `entity_climate`) |
 | `display_rect` | digital display, rectangle (cut-out photo, screen redrawn live): measured temperature in large 7-segment digits, arc = thermostat target, target and humidity at the bottom; orange arc, flame and "heating" label while heating, snowflake when the window is open (needs `entity_climate` for the target) |
 | `display_round` | same digital display in a round case: the light at the top turns orange while heating, flame next to the temperature |
