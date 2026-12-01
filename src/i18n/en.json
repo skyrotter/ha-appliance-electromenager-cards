@@ -1320,6 +1320,7 @@
     "tile_color": "Tile colour (CSS: #hex, rgba(), name)",
     "text_color": "Text colour (title and values)",
     "label_color": "Label colour (tile names)",
+    "entity_bulb": "Bulb (brightness and colour)",
     "dim_when_off": "Dim the picture when off (uncheck to keep it fully visible)",
     "illus_bg_default": "Soft frame (default)",
     "illus_bg_none": "None (fully transparent)",

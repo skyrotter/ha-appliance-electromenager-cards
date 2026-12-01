@@ -32,6 +32,7 @@ With a `light` entity the card shows **On / Off** (and **Colour** on the colour 
 
 - `entity` (light, switch or input_boolean)
 - `entity_power`, `entity_energy`
+- `entity_bulb` (optional, a `light`): **two devices on one card**. `entity` (a relay, a switch or a light) keeps the on / off buttons, the status, the tap action and the power / energy tiles, while `entity_bulb` (the smart bulb behind it) provides the **brightness** (slider and tile), the **colour** (glow, colour button and palette) and receives the brightness and colour commands. Without it, everything comes from `entity`
 - `image` (URL of your own photo, e.g. `/local/my-lamp.png`, ideally a cut-out PNG with a transparent background): replaces the drawing. It is dimmed when off, lit according to the light brightness when on, with a glow in the bulb colour
 - `illustration_background: none` (or the **Transparent drawing background** checkbox, `illustration_transparent: true`): removes the dark rounded background behind the drawing so the light sits directly on the dashboard (default: dark background, as before). The glow is drawn for dark backgrounds, so it is softer on a light dashboard
 - `image_off` / `image_on`: two distinct photos instead of one. The "on" photo fades in with the brightness over the "off" photo. In the visual editor they are an **upload picker** (from your phone or computer). If only one is set, `image` is used for the other

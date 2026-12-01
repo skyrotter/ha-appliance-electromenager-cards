@@ -1320,6 +1320,7 @@
     "tile_color": "Couleur des tuiles (CSS : #hex, rgba(), nom)",
     "text_color": "Couleur du texte (titre et valeurs)",
     "label_color": "Couleur des libellés (noms des tuiles)",
+    "entity_bulb": "Ampoule (luminosité et couleur)",
     "dim_when_off": "Atténuer l'image à l'arrêt (décocher pour la garder pleinement visible)",
     "illus_bg_default": "Cadre discret (défaut)",
     "illus_bg_none": "Aucun (totalement transparent)",
