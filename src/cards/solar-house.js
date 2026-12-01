@@ -165,7 +165,7 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
     `<g class="pill p-${k}" transform="translate(${x} ${y})"><rect x="-27" y="-8" width="54" height="15" rx="7.5"/><path d="${ic}" fill="#ffb300" transform="translate(-24 -6.5)"/><text class="k" x="0" y="0" font-size="0"></text><text class="v" x="5" y="3" text-anchor="middle"></text></g>`).join('')}
 </svg>`;
 
-  const TILES = [['production', 'mdi:solar-power-variant'], ['consumption', 'mdi:home-lightning-bolt-outline'], ['selfuse', 'mdi:solar-power'], ['battery', 'mdi:home-battery-outline'], ['grid', 'mdi:transmission-tower'], ['ev', 'mdi:ev-station'], ['water', 'mdi:water-boiler'], ['backup', 'mdi:shield-home-outline']];
+  const TILES = [['production', 'mdi:solar-power-variant'], ['consumption', 'mdi:home-lightning-bolt-outline'], ['selfuse', 'mdi:solar-power'], ['battery', 'mdi:home-battery-outline'], ['grid', 'mdi:transmission-tower'], ['ev', 'mdi:ev-station'], ['water', 'mdi:water-boiler'], ['backup', 'mdi:shield-home-outline'], ['batttime', 'mdi:timer-sand']];
 
   class ApplianceSolarHouseCard extends HTMLElement {
     get _config() { return this._c; }
@@ -202,6 +202,21 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
       if (!isFinite(w)) return '--';
       const loc = window.applianceLocale(this._c, this._hass), a = Math.abs(w);
       return a >= 1000 ? `${(w / 1000).toLocaleString(loc, { maximumFractionDigits: a >= 10000 ? 1 : 2, minimumFractionDigits: 1 })} kW` : `${Math.round(w).toLocaleString(loc)} W`;
+    }
+
+    // durée avant batterie vide (décharge, jusqu'au seuil battery_min_soc) ou pleine (charge, jusqu'à 100 %), d'après le niveau, la capacité (kWh) et la puissance ; NaN si inconnue
+    _hours(v, chg, dis) {
+      const c = this._c, cap = Number(String(c.battery_capacity ?? '').replace(',', '.')), minSoc = Math.max(0, Math.min(99, Number(c.battery_min_soc) || 0));
+      if (!(cap > 0) || !isFinite(v.soc) || !(chg || dis)) return NaN;
+      const kwh = dis ? cap * Math.max(0, v.soc - minSoc) / 100 : cap * Math.max(0, 100 - v.soc) / 100;
+      return kwh / (Math.abs(v.batt) / 1000);
+    }
+    _dur(h) {
+      if (!isFinite(h)) return '--';
+      const m = Math.round(h * 60);
+      if (m < 60) return `${m} min`;
+      if (m >= 48 * 60) return '> 48 h';
+      return `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`;
     }
 
     // mode secours / hors réseau (EPS) : capteur binaire (on / true) ou texte d'onduleur (off_grid, island, eps…)
@@ -341,6 +356,9 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
       const tiles = r.getElementById('shtiles'); tiles.classList.toggle('hide', c.show_tiles === false);
       const set = (k, show, val, sub) => { const el = r.querySelector(`.tile[data-k="${k}"]`); el.classList.toggle('hide', !show); el.querySelector('.lbl').textContent = this._l(k === 'water' ? 'water_heater' : k); el.querySelector('.v').textContent = val; el.querySelector('.s').textContent = sub || ''; };
       set('backup', hasBk, isFinite(bk) ? this._fmt(bk) : off ? this._t('offgrid') : '--', off && isFinite(bk) ? this._t('offgrid') : '');
+      const bh = this._hours(v, chg, dis);
+      set('batttime', isFinite(bh), this._dur(bh), dis ? `${this._t('floor')} ${Math.max(0, Math.min(99, Number(c.battery_min_soc) || 0))} %` : this._t('charging'));
+      const btl = r.querySelector('.tile[data-k="batttime"] .lbl'); if (btl) btl.textContent = dis ? this._t('empty_in') : this._t('full_in');
       set('production', true, this._fmt(v.sol));
       set('consumption', true, this._fmt(v.home));
       // autoconsommation : part de la consommation de la maison couverte par le solaire (le reste vient du réseau ou de la batterie)
@@ -376,6 +394,7 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
         pw('entity_solar'), pw('entity_home'),
         pw('entity_battery_power'), pw('entity_battery_charge'), pw('entity_battery_discharge'), { name: 'entity_battery_soc', selector: { entity: { domain: 'sensor' } } },
         { name: 'battery_count', default: 1, selector: { number: { min: 1, max: 3, step: 1, mode: 'box' } } },
+        { type: 'grid', name: '', schema: [{ name: 'battery_capacity', selector: { number: { min: 0, max: 1000, step: 0.1, mode: 'box', unit_of_measurement: 'kWh' } } }, { name: 'battery_min_soc', selector: { number: { min: 0, max: 99, step: 1, mode: 'box', unit_of_measurement: '%' } } }] },
         pw('entity_battery_2_power'), pw('entity_battery_2_charge'), pw('entity_battery_2_discharge'), { name: 'entity_battery_2_soc', selector: { entity: { domain: 'sensor' } } },
         pw('entity_battery_3_power'), pw('entity_battery_3_charge'), pw('entity_battery_3_discharge'), { name: 'entity_battery_3_soc', selector: { entity: { domain: 'sensor' } } },
         pw('entity_grid'), pw('entity_grid_import'), pw('entity_grid_export'),
