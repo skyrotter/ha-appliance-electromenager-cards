@@ -2008,6 +2008,8 @@
     "fan_mode": "Modo de ventilação",
     "preset_mode": "Predefinição",
     "st_shelly": "Shelly BLU H&T (e-ink)",
+    "st_tado_v3": "Tado V3+ (branco, matriz de pontos)",
+    "st_tado_x": "Tado X (preto)",
     "shelly_white": "Caixa branca",
     "shelly_black": "Caixa preta",
     "shelly_normal": "E-ink padrão (escuro sobre claro)",
