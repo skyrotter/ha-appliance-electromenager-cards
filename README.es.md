@@ -12,9 +12,9 @@
 
 Este proyecto es gratuito y de código abierto, desarrollado en mi tiempo libre. Si hace que tu panel de control se vea mejor, una pequeña donación me ayuda a añadir nuevas tarjetas y a mantener las existentes al día. ¿Te falta algún electrodoméstico? [Propónlo en las incidencias](https://github.com/skyrotter/ha-appliance-electromenager-cards/issues), así llegaron al proyecto el calefactor diésel y el jacuzzi.
 
-<p align="center"><img src="https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/overview-social-en.png" width="560" alt="142 tarjetas animadas de electrodomésticos para Home Assistant"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/overview-social-en.png" width="560" alt="143 tarjetas animadas de electrodomésticos para Home Assistant"></p>
 
-**142 tarjetas Lovelace para electrodomésticos**, cada una con una ilustración animada realista: el tambor de una lavadora girando, la llama parpadeante de una estufa de pellets, un calefactor diésel con su corona azul de combustión, un jacuzzi con sus chorros burbujeantes, un robot aspirador, un contador Linky, una batería doméstica... Muestran el estado en directo, la potencia, la energía y el coste, siguen el tema de Home Assistant (claro/oscuro) y hablan inglés, francés, alemán, noruego, neerlandés, rumano, ruso, serbio, italiano, español, checo, danés, húngaro y polaco.
+**143 tarjetas Lovelace para electrodomésticos**, cada una con una ilustración animada realista: el tambor de una lavadora girando, la llama parpadeante de una estufa de pellets, un calefactor diésel con su corona azul de combustión, un jacuzzi con sus chorros burbujeantes, un robot aspirador, un contador Linky, una batería doméstica... Muestran el estado en directo, la potencia, la energía y el coste, siguen el tema de Home Assistant (claro/oscuro) y hablan inglés, francés, alemán, noruego, neerlandés, rumano, ruso, serbio, italiano, español, checo, danés, húngaro y polaco.
 
 Basta con un simple enchufe inteligente con sensor de potencia. Los electrodomésticos conectados pueden añadir programa, tiempo restante, progreso, puerta, temperaturas...
 
@@ -148,6 +148,7 @@ Pulsa una tarjeta para ver sus opciones y ejemplos (documentación en inglés).
 | [Contador de calor (calefacción urbana)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/heat-meter.md) | `custom:appliance-heat-meter-card` |
 | [Contador de gas](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/gas-meter.md) | `custom:appliance-gas-meter-card` |
 | [Bombona de gas (GLP / propano)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/gas-cylinder.md) | `custom:appliance-gas-cylinder-card` |
+| [Termómetro de barbacoa (sonda)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/bbq-thermometer.md) | `custom:appliance-bbq-thermometer-card` |
 | [Contador eléctrico (genérico)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/electric-meter.md) | `custom:appliance-electric-meter-card` |
 | [Válvula de radiador (TRV)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/trv.md) | `custom:appliance-trv-card` |
 | [Bomba de piscina](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/pool-pump.md) | `custom:appliance-pool-pump-card` |

@@ -1,0 +1,37 @@
+# BBQ meat thermometer
+
+`custom:appliance-bbq-thermometer-card`: wired meat / BBQ probes (Weber iGrill, Inkbird, MEATER…) drawn on a **barbecue** (grill, embers, flames): each piece of meat has its probe, whose cable goes to the hub on the side shelf, with a **status LED per probe** (one probe: round hub with a rounded-square LED; several probes: bar with one LED each). The meat goes from raw to cooked as the temperature approaches the target. The LED changes colour with the temperature: **blue** while cooking, **orange** when the probe is within `almost_margin` of the target, **green** at the target, **red** (fast blink) when `over_margin` above it, grey when the probe is unplugged. When a piece is ready it glows green and steams, sparks fly; when overcooked it turns dark, glows red and smokes.
+
+<p align="center"><img src="../bbq-thermometer.gif" width="480" alt="BBQ thermometer: the meat cooks, the LED goes from blue to orange, green (ready, steam and sparks) and red (overcooked)"></p>
+
+Every entity is optional; give a probe with `entity` (one probe) or `probes` (up to 4):
+
+| Option | What it does |
+|---|---|
+| `entity` + `target` | the probe temperature and its target (a number, or an entity such as an `input_number`) |
+| `probes` | list of up to 4 probes: `{ entity, name, target }`. The drawing then shows one LED per probe |
+| `entity_ambient` | grill / ambient temperature (tile) |
+| `entity_time` | time left: a sensor in minutes, hours or seconds (from its unit), a `h:mm:ss` duration or an end timestamp |
+| `entity_battery` / `entity_signal` | battery (%) and Bluetooth signal of the hub |
+| `almost_margin` / `over_margin` | distances to the target for *Almost ready* (default 10 °C) and *Overcooked* (default 8 °C); °F sensors are converted |
+| `show_graph` / `graph_hours` | optional temperature graph of the first probe (default 2 h) with the target line |
+| `show_status`, `show_ambient`, `show_time`, `show_battery`, `show_signal`, `compact`, `animations`, `labels`, `language`, `illustration_size`, `transparent`, `tile_background`, `tile_order`, `tile_sort`, `extra_tiles` | |
+
+One tile per probe shows the temperature and its target; tiles can be reordered with `tile_sort`. The badge shows the most advanced probe (*Overcooked* > *Ready* > *Almost ready* > *Cooking*).
+
+```yaml
+type: custom:appliance-bbq-thermometer-card
+name: Barbecue
+probes:
+  - entity: sensor.igrill_probe_1
+    name: Beef rib
+    target: 60
+  - entity: sensor.igrill_probe_2
+    name: Chicken
+    target: input_number.chicken_target
+entity_ambient: sensor.grill_temperature
+entity_time: sensor.cook_time_left
+entity_battery: sensor.igrill_battery
+entity_signal: sensor.igrill_signal
+show_graph: true
+```
