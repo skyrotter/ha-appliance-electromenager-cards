@@ -262,8 +262,11 @@
   window.applianceTileFields = (hass) => [
     { name: 'tile_background', selector: { select: { mode: 'dropdown', options: [
       { value: 'transparent', label: window.applianceEditorLabel('tile_bg_transparent', hass) }, { value: 'theme', label: window.applianceEditorLabel('tile_bg_theme', hass) }, { value: 'none', label: window.applianceEditorLabel('tile_bg_none', hass) }] } } },
-    { type: 'grid', name: '', schema: [{ name: 'tile_transparent', selector: { boolean: {} } }, { name: 'illustration_transparent', selector: { boolean: {} } }] },
-    { type: 'grid', name: '', schema: [{ name: 'tile_color', selector: { text: {} } }, { name: 'text_color', selector: { text: {} } }, { name: 'label_color', selector: { text: {} } }] },
+    { name: 'tile_transparent', selector: { boolean: {} } },
+    { name: 'illustration_transparent', selector: { boolean: {} } },
+    { name: 'tile_color', selector: { text: {} } },
+    { name: 'text_color', selector: { text: {} } },
+    { name: 'label_color', selector: { text: {} } },
     { name: 'illustration_background', selector: { select: { mode: 'dropdown', options: [
       { value: 'default', label: window.applianceEditorLabel('illus_bg_default', hass) }, { value: 'none', label: window.applianceEditorLabel('illus_bg_none', hass) }] } } },
     { name: 'tiles_position', selector: { select: { mode: 'dropdown', options: [
