@@ -1313,6 +1313,7 @@
     "tile_color": "Color de las fichas (CSS: #hex, rgba(), nombre)",
     "text_color": "Color del texto (título y valores)",
     "label_color": "Color de las etiquetas (nombres de las fichas)",
+    "tile_sort": "Orden de las fichas (lista de nombres, en orden)",
     "entity_bulb": "Bombilla (brillo y color)",
     "dim_when_off": "Atenuar la imagen al apagar (desmarcar para mantenerla visible)",
     "illus_bg_default": "Marco suave (por defecto)",

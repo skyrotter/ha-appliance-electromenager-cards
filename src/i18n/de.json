@@ -1070,6 +1070,7 @@
     "tile_color": "Kachelfarbe (CSS: #hex, rgba(), Name)",
     "text_color": "Textfarbe (Titel und Werte)",
     "label_color": "Beschriftungsfarbe (Kachelnamen)",
+    "tile_sort": "Reihenfolge der Kacheln (Liste der Namen, in Reihenfolge)",
     "entity_bulb": "Leuchtmittel (Helligkeit und Farbe)",
     "dim_when_off": "Bild bei Aus abdunkeln (abwählen: voll sichtbar)",
     "tile_bg_transparent": "Transparent (Standard)",

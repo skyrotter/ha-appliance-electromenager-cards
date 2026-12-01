@@ -6898,7 +6898,7 @@ ApplianceCardBase.prototype._render = function (m) {
     if (value == null) return;
     const ic = resolveIcon(k, icon);
     const spk = entity && c.show_sparklines === true ? this._sparkSvg(entity, /\bwarn\b/.test(cls)) : "";
-    tiles.push(`<div class="tile ${cls}" ${entity ? `data-entity="${esc(entity)}"` : ""}>
+    tiles.push(`<div class="tile ${cls}" ${k ? `data-k="${esc(k)}"` : ""} ${entity ? `data-entity="${esc(entity)}"` : ""}>
       <span class="val">${esc(value)}</span><span class="lbl"><ha-icon icon="${esc(ic)}"></ha-icon>${esc(label)}</span>${spk}</div>`);
   };
   const tEntity = c.temperature || (["water_heater", "climate"].includes(domainOf(c.entity)) ? c.entity : null);
@@ -7158,6 +7158,7 @@ ApplianceCardBase.prototype._render = function (m) {
   if (solar && m.status !== "night" && m.frac != null && m.pw && !BAD.includes(String(m.pw.state).toLowerCase())) tile("mdi:white-balance-sunny", `${Math.round(m.frac * 100)} %`, lb("of_peak"), c.power);
   $("stats").innerHTML = tiles.join("");
   if (window.applianceExtraTiles) window.applianceExtraTiles(this, $("stats"), c.extra_tiles, hass, c);
+  if (window.applianceTileSort) window.applianceTileSort(this, Array.isArray(c.tile_sort) ? c.tile_sort : []);
   $("stats").style.display = (tiles.length || $("stats").children.length) ? "" : "none";
 };
 

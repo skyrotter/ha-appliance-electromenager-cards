@@ -126,6 +126,9 @@
         if (box && (changed || !box.querySelector('.tile.extra'))) window.applianceExtraTiles(el, box, xc.extra_tiles, el._hass || hass, xc);
       });
     }
+    // tile_sort : réordonne les tuiles après leur rendu et l'ajout des extra_tiles (deux microtâches : l'ajout des extra_tiles passe en premier)
+    const sc = cfg && Array.isArray(cfg.tile_sort) ? cfg : el && el._c && Array.isArray(el._c.tile_sort) ? el._c : null;
+    if (hass && sc && !el._acOwnExtra) Promise.resolve().then(() => Promise.resolve().then(() => window.applianceTileSort(el, sc.tile_sort)));
     return changed;
   };
   // extra_tiles : liste { entity, name, icon } rendue comme tuiles supplémentaires à la suite des autres (même style, un clic
@@ -154,6 +157,17 @@
       el.addEventListener('click', (ev) => { ev.stopPropagation(); if (card._more) card._more(id); else if (card._moreInfo) card._moreInfo(id); else card.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: id }, bubbles: true, composed: true })); });
       container.appendChild(el);
     });
+  };
+  // tile_sort : liste ordonnée de tuiles (nom affiché, clé interne data-k ou entité) ; les tuiles citées passent en premier dans cet ordre
+  // (propriété CSS order, sans toucher au DOM), les autres gardent leur place à la suite. Concerne aussi les extra_tiles.
+  window.applianceTileSort = (el, list) => {
+    const root = el && el.shadowRoot; if (!root || !Array.isArray(list)) return;
+    const norm = (v) => String(v ?? '').trim().toLowerCase(), want = list.map((v) => norm(typeof v === 'object' && v ? v.entity || v.name || v.tile : v)).filter(Boolean);
+    root.querySelectorAll('.tiles, .stats').forEach((box) => box.querySelectorAll(':scope > .tile').forEach((t) => {
+      const lbl = t.querySelector('.lbl'), keys = [t.dataset.k, t.dataset.entity, t.dataset.eid, lbl && lbl.textContent].map(norm).filter(Boolean);
+      const i = want.findIndex((w) => keys.includes(w));
+      t.style.order = i >= 0 ? String(i - want.length) : '';
+    }));
   };
   window.applianceWatts = (s) => {
     const v = window.applianceNum(s); if (isNaN(v)) return NaN;
@@ -272,6 +286,7 @@
     { name: 'tiles_position', selector: { select: { mode: 'dropdown', options: [
       { value: 'bottom', label: window.applianceEditorLabel('tiles_pos_bottom', hass) }, { value: 'top', label: window.applianceEditorLabel('tiles_pos_top', hass) },
       { value: 'left', label: window.applianceEditorLabel('tiles_pos_left', hass) }, { value: 'right', label: window.applianceEditorLabel('tiles_pos_right', hass) }] } } },
+    { name: 'tile_sort', selector: { object: {} } },
     { name: 'tile_order', selector: { select: { mode: 'dropdown', options: [
       { value: 'name', label: window.applianceEditorLabel('tile_order_name', hass) }, { value: 'value', label: window.applianceEditorLabel('tile_order_value', hass) }] } } },
   ];
