@@ -20,6 +20,8 @@
 | `entity_battery_soc` | Battery level (%) |
 | `entity_grid` | Grid power, + = import, − = export (`grid_invert: true` to invert); or `entity_grid_import` + `entity_grid_export` (two positive sensors) |
 | `entity_ev`, `entity_water_heater` | Optional: EV charger and water heater power (shown only if set) |
+| `battery_capacity` | Optional: **total capacity of the battery(ies) in kWh** (e.g. `10`). With it, a tile shows the **time left**: *Empty in* while discharging (down to `battery_min_soc`) or *Full in* while charging (up to 100 %), computed from the charge level, the capacity and the current battery power (`3 h 20`, `42 min`, `> 48 h`) |
+| `battery_min_soc` | Optional (default 0): the **discharge floor in %** that the battery should not go below; the *Empty in* time counts down to this level |
 | `entity_backup` | Optional: power (W) of the **backup / EPS output** of a hybrid inverter (Growatt, Deye, Huawei, Sungrow…). Adds a shield pill on the house (lit from 10 W) and a **Backup** tile |
 | `entity_offgrid` | Optional: **off-grid status**, a `binary_sensor` (`on` / `true`) or an inverter text state (`off_grid`, `island`, `eps`, `backup`, `active`). While active, the status badge shows **Off-grid**, the backup pill gets an orange outline and the tile says *Off-grid* |
 | `entity_car_soc` | Optional: the car's battery level (%), shown with the EV charger power in the legend (`74 % · 7.4 kW`) and in the EV tile; orange below 20 %, red below 10 % |
