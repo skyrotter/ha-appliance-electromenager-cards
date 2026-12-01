@@ -1321,6 +1321,7 @@
     "tile_color": "Couleur des tuiles (CSS : #hex, rgba(), nom)",
     "text_color": "Couleur du texte (titre et valeurs)",
     "label_color": "Couleur des libellés (noms des tuiles)",
+    "show_hvac_action": "Afficher l'état du thermostat (inactif / chauffe…)",
     "tile_sort": "Ordre des tuiles (liste des noms de tuiles, dans l'ordre)",
     "entity_bulb": "Ampoule (luminosité et couleur)",
     "dim_when_off": "Atténuer l'image à l'arrêt (décocher pour la garder pleinement visible)",

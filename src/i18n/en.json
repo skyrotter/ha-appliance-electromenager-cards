@@ -1321,6 +1321,7 @@
     "tile_color": "Tile colour (CSS: #hex, rgba(), name)",
     "text_color": "Text colour (title and values)",
     "label_color": "Label colour (tile names)",
+    "show_hvac_action": "Show the thermostat status (idle / heating…)",
     "tile_sort": "Tile order (list of tile names, in order)",
     "entity_bulb": "Bulb (brightness and colour)",
     "dim_when_off": "Dim the picture when off (uncheck to keep it fully visible)",
