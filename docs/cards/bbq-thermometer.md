@@ -2,6 +2,8 @@
 
 `custom:appliance-bbq-thermometer-card`: wired meat / BBQ probes (Weber iGrill, Inkbird, MEATER…) drawn on a **barbecue** (grill, embers, flames): each piece of meat has its probe, whose cable goes to the hub on the side shelf, with a **status LED per probe** (one probe: round hub with a rounded-square LED; several probes: bar with one LED each). The meat goes from raw to cooked as the temperature approaches the target. The LED changes colour with the temperature: **blue** while cooking, **orange** when the probe is within `almost_margin` of the target, **green** at the target, **red** (fast blink) when `over_margin` above it, grey when the probe is unplugged. When a piece is ready it glows green and steams, sparks fly; when overcooked it turns dark, glows red and smokes.
 
+<p align="center"><img src="../bbq-thermometer.gif" width="480" alt="BBQ thermometer: the meat cooks, the LED goes from blue to orange, green (ready, steam and sparks) and red (overcooked)"></p>
+
 Every entity is optional; give a probe with `entity` (one probe) or `probes` (up to 4):
 
 | Option | What it does |
