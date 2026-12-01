@@ -304,6 +304,7 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
 .st-tile .clim{display:none!important}
 .st-double_ring .clim{order:1;margin:6px 0 2px}.st-double_ring .bg9{order:2}
 /* commandes du thermostat (show_hvac_modes / show_fan_modes / show_preset_modes) : boutons de mode, listes ventilation et préréglage */
+.cstat{margin-top:6px;text-align:center;font-size:13px;font-weight:600;color:var(--secondary-text-color)}.cstat[hidden]{display:none}.cstat.heating{color:var(--rc-heat)}.cstat.cooling{color:var(--rc-cold)}
 .crow{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px;margin-top:6px}
 .crow:not(:has(> :not([hidden]))){display:none}
 .crow .cmodes{flex:1 1 auto;margin-top:0}.crow .csel{flex:1 1 150px;margin-top:0}
@@ -312,6 +313,7 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
 .cmodes button ha-icon{--mdc-icon-size:18px}
 .cmodes button:hover{background:rgba(127,127,127,.12)}
 .cmodes button.on{background:rgba(127,127,127,.28);color:var(--primary-text-color)}
+.cmodes button.on[data-m="auto"],.cmodes button.on[data-m="heat_cool"]{background:color-mix(in srgb,var(--rc-ok) 26%,transparent);color:var(--rc-ok)}
 .cmodes button.on[data-m="heat"]{background:color-mix(in srgb,var(--rc-heat) 22%,transparent);color:var(--rc-heat)}
 .cmodes button.on[data-m="cool"]{background:color-mix(in srgb,var(--rc-cold) 22%,transparent);color:var(--rc-cold)}
 .cmodes button:disabled{opacity:.35;cursor:default}
@@ -417,7 +419,7 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
   const VH = '<div class="vh"><ha-icon icon="mdi:water-percent"></ha-icon><span id="h"></span><span class="trend" id="trend"></span></div>';
   const META = '<div class="meta" id="meta"></div><div class="meta" id="meta2"></div>', NOTES = '<div class="notes" id="notes"></div>';
   const SPARK = '<svg class="spark hide" id="spark" viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true"><path class="a" d=""/><path class="l" d=""/></svg>';
-  const CLIM = '<div class="clim" id="clim" hidden><ha-icon id="cico" icon="mdi:thermostat"></ha-icon><span class="cl" id="cl"></span><button id="cm" type="button">−</button><b id="ct"></b><button id="cp" type="button">+</button><div class="csel cfan" id="cfan" hidden><label id="lfan"><ha-icon icon="mdi:fan"></ha-icon><select id="sfan"></select></label></div></div>'
+  const CLIM = '<div class="cstat" id="cstat" hidden></div><div class="clim" id="clim" hidden><ha-icon id="cico" icon="mdi:thermostat"></ha-icon><span class="cl" id="cl"></span><button id="cm" type="button">−</button><b id="ct"></b><button id="cp" type="button">+</button><div class="csel cfan" id="cfan" hidden><label id="lfan"><ha-icon icon="mdi:fan"></ha-icon><select id="sfan"></select></label></div></div>'
     + '<div class="crow"><div class="cmodes" id="cmodes" role="group" hidden></div>'
     + '<div class="csel" id="csel" hidden><label id="lpre"><ha-icon icon="mdi:tune-variant"></ha-icon><select id="spre"></select></label></div></div>';
   // icônes des modes (mêmes icônes que Home Assistant)
@@ -1104,9 +1106,20 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
       return { cs, a, t: cv(a.temperature), lo: cv(a.target_temp_low), hi: cv(a.target_temp_high), min: cv(a.min_temp), max: cv(a.max_temp),
         step: sf === df ? sstep : nice(df ? sstep * 1.8 : sstep / 1.8), sstep };
     }
+    // styles Tado : état du thermostat (Inattivo / Riscaldamento…) et boutons de mode affichés par défaut (désactivables avec false)
+    _isTado() { return /^tado_/.test(this._style()); }
     _renderClimate(tmp) {
       const r = this._root, el = r.getElementById('clim'), c = this._c, k = c.entity_climate && this._climTarget(tmp);
       el.hidden = !k;
+      const cst = r.getElementById('cstat');
+      if (cst) {
+        const showAct = !!k && (c.show_hvac_action ?? this._isTado()) === true, act0 = k ? String(k.a.hvac_action || '') : '';
+        cst.hidden = !showAct;
+        if (showAct) {
+          cst.textContent = act0 && act0 !== 'off' ? this._climLabel(k.cs, 'hvac_action', act0) : this._climLabel(k.cs, null, k.cs.state);
+          cst.className = `cstat${/^(heating|preheating)$/.test(act0) ? ' heating' : act0 === 'cooling' ? ' cooling' : ''}`;
+        }
+      }
       this._renderModes(k);
       if (!k) return;
       const off = /^(off|unavailable|unknown)$/i.test(String(k.cs.state)), act = String(k.a.hvac_action || '');
@@ -1141,7 +1154,7 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
       // boutons de mode : seulement les modes que propose le thermostat, dans l'ordre de Home Assistant
       const box = r.getElementById('cmodes');
       const modes = Array.isArray(a.hvac_modes) ? a.hvac_modes.toSorted((x, y) => (HVAC_ORDER.indexOf(x) + 1 || 99) - (HVAC_ORDER.indexOf(y) + 1 || 99)) : [];
-      box.hidden = !k || c.show_hvac_modes !== true || !modes.length;
+      box.hidden = !k || (c.show_hvac_modes ?? this._isTado()) !== true || !modes.length;
       if (!box.hidden) {
         const key = modes.join(',');
         if (box.dataset.k !== key) {
@@ -1575,7 +1588,7 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
         // afficheurs : défilement des valeurs (température, consigne, humidité, pression, CO₂)
         ...(/^display_/.test(String((this._c && (this._c.variant || this._c.style)) || '')) ? [ent('entity_pressure', 'sensor'), ent('entity_co2', 'sensor'), num('rotate_seconds', 0, 60, 1, 's', 0), bool('rotate_title')] : []),
         // commandes du thermostat : désactivées par défaut, proposées seulement avec un thermostat lié
-        ...(this._c && this._c.entity_climate ? [{ type: 'grid', name: '', schema: ['show_hvac_modes', 'show_fan_modes', 'show_preset_modes'].map((name) => ({ name, selector: { boolean: {} }, default: false })) }] : []),
+        ...(this._c && this._c.entity_climate ? [{ type: 'grid', name: '', schema: ['show_hvac_action', 'show_hvac_modes', 'show_fan_modes', 'show_preset_modes'].map((name) => ({ name, selector: { boolean: {} }, default: false })) }] : []),
         { type: 'grid', name: '', schema: [tr('comfort_temp_min', 5, 30, Math.round(tmp.c(19))), tr('comfort_temp_max', 10, 40, Math.round(tmp.c(25))),
           num('humidity_min', 0, 100, 1, '%', 35), num('humidity_max', 0, 100, 1, '%', 65)] },
         { type: 'grid', name: '', schema: [tr('alert_temp_min', -20, 30), tr('alert_temp_max', 10, 50), num('alert_humidity_min', 0, 100, 1, '%'), num('alert_humidity_max', 0, 100, 1, '%')] },
