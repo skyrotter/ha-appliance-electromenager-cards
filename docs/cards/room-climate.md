@@ -103,3 +103,9 @@ entity_co2: sensor.living_room_co2      # optional
 ```
 
 [← All cards](../../README.md#the-cards)
+
+## Tado V3+ and Tado X styles
+
+<p align="center"><img src="../tado-thermostats.gif" width="560" alt="Tado V3+ (dot matrix) and Tado X (black) thermostats: the temperature rises while heating, waves on the Tado X"></p>
+
+`variant: tado_v3` (white, dot-matrix temperature) and `variant: tado_x` (black, heating waves, calendar in automatic mode). Link a thermostat with `entity_climate` to show the heating and the schedule mode.
