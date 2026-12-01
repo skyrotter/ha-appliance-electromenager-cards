@@ -110,3 +110,7 @@ entity_co2: sensor.living_room_co2      # optional
 <p align="center"><img src="../tado-thermostats.gif" width="560" alt="Tado V3+ (dot matrix) and Tado X (black) thermostats: the temperature rises while heating, waves on the Tado X"></p>
 
 `variant: tado_v3` (white, dot-matrix temperature) and `variant: tado_x` (black, heating waves, calendar in automatic mode). Link a thermostat with `entity_climate` to show the heating and the schedule mode.
+
+With `entity_climate`, both styles also show the thermostat **status** (*Idle*, *Heating*…) and the **Off / Heat / Auto** mode buttons by default (`show_hvac_action` and `show_hvac_modes`, set them to `false` to hide them):
+
+<p align="center"><img src="../tado-thermostats-controls.gif" width="560" alt="Tado V3+ and Tado X styles with the thermostat status and the Off, Heat, Auto buttons: the thermostat switches to heat and the temperature rises"></p>
