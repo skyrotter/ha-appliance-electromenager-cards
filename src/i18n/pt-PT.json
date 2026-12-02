@@ -328,6 +328,8 @@
     "f_max_temperature": "Alerta do frigorífico acima de (°C)",
     "f_temperature_unit": "Unidade de temperatura (vazio: automático)",
     "f_freezer_max_temperature": "Alerta do congelador acima de (°C)",
+    "f_min_temperature": "Alerta do frigorífico abaixo de (°C)",
+    "f_freezer_min_temperature": "Alerta do congelador abaixo de (°C)",
     "f_color": "Cor de destaque (CSS)",
     "f_animations": "Animações",
     "f_confirm_off": "Confirmar antes de cortar a alimentação",
