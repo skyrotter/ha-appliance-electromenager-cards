@@ -953,6 +953,13 @@ c=card('tool-charger',{power:'sensor.p',switch:'switch.s'},[mk('switch.s','off')
 // fridge
 c=card('fridge',{power:'sensor.p',temperature:'sensor.t',freezer_temperature:'sensor.f'},[mk('sensor.p',90,W),mk('sensor.t',4,T),mk('sensor.f',-18,T)]);
 ok('fridge cooling',has(c,'st-cooling'),c.wrap.className); ok('fridge LCD 4°',c.lcd()==='4°',c.lcd()); ok('fridge no alert',!has(c,'alert'));
+// #849 : détecteur plafonnier (ceiling) + position
+c=card('motion-sensor',{model:'ceiling',entity:'binary_sensor.m'},[mk('binary_sensor.m','on',{device_class:'motion'})]);
+for(const pos of [undefined,'top','left','right']){
+  c.el.setConfig({model:'ceiling',position:pos,entity:'binary_sensor.m'}); c.el.hass=c.h;
+  const im=c.el.shadowRoot.querySelectorAll('svg image');
+  ok('motion ceiling position '+(pos||'default'),im.length===1&&im[0].getAttribute('href').startsWith('data:image/webp'),String(im.length));
+}
 // #847 : style E61 (machine à porte-filtre)
 c=card('coffee-maker',{style:'e61',entity:'switch.m',power:'sensor.p'},[mk('switch.m','on'),mk('sensor.p',1200,W)]);
 ok('coffee e61 style: drawing + brewing',!!c.sr.querySelector('.s-e61')&&has(c,'st-brewing')&&c.sr.querySelectorAll('.cf-stream').length===2,c.wrap.className);
