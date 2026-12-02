@@ -780,10 +780,9 @@ ${toggle(46)}${toggle(65)}${toggle(84)}
 <g clip-path="url(#ID-cup)"><rect class="cf-level" x="51" y="90" width="20" height="16" fill="url(#ID-cof)"/></g>
 <ellipse cx="61" cy="90" rx="9" ry="1.3" fill="#9aa2ab" opacity=".5"/>
 <rect x="40" y="94" width="10" height="5" rx="1" fill="#0c0e10"/><path d="M42 98.5v-3M44 98.5v-3M46 98.5v-3M48 98.5v-3" stroke="#e8eaed" stroke-width=".7"/>
-<path d="M36 106h70" stroke="#6f7780" stroke-width=".6"/>
-<rect x="14" y="106" width="88" height="15" rx="2" fill="url(#ID-inox)" stroke="#7d858e" stroke-width=".6"/>
-<rect x="18" y="106" width="70" height="3.5" fill="#15181b"/><rect x="18" y="106" width="70" height="3.5" fill="url(#ID-holes)"/>
-<rect x="20" y="121" width="5" height="4" rx="1" fill="url(#ID-chrome)"/><rect x="90" y="121" width="5" height="4" rx="1" fill="url(#ID-chrome)"/>
+<rect x="14" y="106" width="92" height="15" rx="2" fill="url(#ID-inox)" stroke="#7d858e" stroke-width=".6"/>
+<rect x="17" y="106" width="86" height="3.5" fill="#15181b"/><rect x="17" y="106" width="86" height="3.5" fill="url(#ID-holes)"/>
+<rect x="20" y="121" width="5" height="4" rx="1" fill="url(#ID-chrome)"/><rect x="96" y="121" width="5" height="4" rx="1" fill="url(#ID-chrome)"/>
 <g class="cf-steam"><path d="M57 86q-3-5 0-9t0-9"/><path d="M66 86q-3-5 0-9t0-9"/></g>
 </g>`;
 };
