@@ -2185,7 +2185,10 @@
     "f_show_ambient": "Show the grill temperature",
     "f_show_time": "Show the time left",
     "f_show_battery": "Show the battery",
-    "f_show_signal": "Show the signal"
+    "f_show_signal": "Show the signal",
+    "f_target_controls": "Target buttons and slider (number / input_number target)",
+    "target_minus": "Lower the target",
+    "target_plus": "Raise the target"
   },
   "gas_cylinder": {
     "name": "Gas cylinder (LPG)",

@@ -12,7 +12,7 @@
 
   // états d'une sonde, du moins au plus urgent ; couleur de la LED
   const ORDER = ['off', 'measure', 'cooking', 'almost', 'ready', 'over'];
-  const LED = { off: '#5b6068', measure: '#4aa8ff', cooking: '#4aa8ff', almost: '#ffb300', ready: '#3ddc5a', over: '#ff4d3d' };
+  const LED = { off: '#5b6068', measure: '#4aa8ff', cooking: '#4aa8ff', almost: '#ffb300', ready: '#ff4d3d', over: '#ff4d3d' }; // cible atteinte : la LED de l'iGrill clignote en rouge (le badge « Prêt » reste vert)
   const MAXP = 4;
 
   const CSS = `
@@ -37,6 +37,11 @@ svg.dev{display:block;flex:0 1 calc(240px * var(--illus-scale,1));width:calc(240
 .tile .v small{font-size:10px;font-weight:400;color:var(--secondary-text-color);margin-left:2px}
 .tile .s{font-size:10px;line-height:13px;color:var(--secondary-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile.hide{display:none}.tile.cooking .l ha-icon{color:var(--bq-cold)}.tile.almost .l ha-icon{color:var(--bq-warn)}.tile.ready .l ha-icon{color:var(--bq-ok)}.tile.over .l ha-icon{color:var(--bq-alert)}.tile.warn .v{color:var(--bq-warn)}
+.tile .s.ctl{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:2px}
+.tile .tb{flex:none;width:20px;height:20px;padding:0;border:0;border-radius:50%;background:var(--secondary-background-color,rgba(127,127,127,.2));color:var(--primary-text-color);font:600 14px/20px inherit;cursor:pointer;line-height:20px}
+.tile .tb:hover{background:color-mix(in srgb,var(--bq-cold) 25%,transparent)}.tile .tb[hidden],.tile .tr[hidden]{display:none}
+.tile .tt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tile .s.ctl .tt{cursor:pointer;text-decoration:underline dotted}
+.tile .tr{width:100%;margin:4px 0 0;accent-color:var(--bq-cold);cursor:pointer}
 .graph{display:none;width:100%;height:46px;margin-top:6px}.graph.on{display:block}
 .graph .a{fill:none;stroke:var(--bq-cold);stroke-width:1.6;stroke-linejoin:round}.graph .t{stroke:var(--bq-ok);stroke-width:1;stroke-dasharray:3 3;opacity:.8}
 /* ---- compact ---- */
@@ -45,14 +50,14 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 .compact .body{flex:1 1 auto;min-height:0;flex-wrap:nowrap;gap:6px;margin-top:3px;align-items:stretch}
 .compact svg.dev{flex:1 1 0;min-width:0;width:auto;height:100%;max-width:none;margin:0}
 .compact .tiles{flex:0 0 46%;grid-template-columns:1fr;gap:3px;align-content:center}
-.compact .tile{padding:2px 5px;border-radius:8px}.compact .tile .l ha-icon{--mdc-icon-size:12px}.compact .tile .v{font-size:12px;line-height:15px;margin-top:0}.compact .tile .s{display:none}
+.compact .tile{padding:2px 5px;border-radius:8px}.compact .tile .l ha-icon{--mdc-icon-size:12px}.compact .tile .v{font-size:12px;line-height:15px;margin-top:0}.compact .tile .s{display:none}.compact .tile .tr{display:none}
 .compact .graph{display:none}
 /* ---- illustration : LED d'état par sonde ---- */
 .led{fill:var(--c,#5b6068);transition:fill .5s}.ledg{fill:var(--c,#5b6068);opacity:0;filter:blur(5px);transition:fill .5s}
 .led.ledo{fill:none;stroke:var(--c,#5b6068);stroke-width:4.4;transition:stroke .5s}.ledg.ledo{fill:none;stroke:var(--c,#5b6068);stroke-width:9}
 .st-measure .led,.st-cooking .led{animation:bqpulse 2.6s ease-in-out infinite}.st-cooking .ledg,.st-measure .ledg{opacity:.45}
 .st-almost .led{animation:bqblink 1s steps(2,jump-none) infinite}.st-almost .ledg{opacity:.7;animation:bqblink 1s steps(2,jump-none) infinite}
-.st-ready .led{animation:none}.st-ready .ledg{opacity:.8}
+.st-ready .led{animation:bqblink .8s steps(2,jump-none) infinite}.st-ready .ledg{opacity:.8;animation:bqblink .8s steps(2,jump-none) infinite}
 .st-over .led{animation:bqblink .45s steps(2,jump-none) infinite}.st-over .ledg{opacity:.85;animation:bqblink .45s steps(2,jump-none) infinite}
 .steam{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;opacity:0}
 .food .meat{fill:var(--bq-meat,#c9534a);transition:fill 1s}.food .glow{fill:none;opacity:0}
@@ -180,6 +185,28 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const n = parseFloat(raw.replace(',', '.')); if (!isFinite(n)) return NaN;
       return /^h/i.test(u) ? n * 60 : /^s/i.test(u) ? n / 60 : n;
     }
+    // consigne réglable : entité number / input_number ; bornes et pas lus sur l'entité
+    _adj(p) {
+      const v = typeof p.target === 'string' ? p.target.trim() : '', m = /^(number|input_number)\.[a-z0-9_]+$/i.exec(v), st = m && this._st(v);
+      if (!st || !this._ok(st) || this._c.target_controls === false || this._c.compact === true) return null;
+      const a = st.attributes || {}, num = (x, d) => (isFinite(parseFloat(x)) ? parseFloat(x) : d);
+      return { id: v, domain: m[1].toLowerCase(), min: num(a.min, 0), max: num(a.max, 300), step: num(a.step, 1) > 0 ? num(a.step, 1) : 1 };
+    }
+    _clamp(a, v) { const k = Math.round((v - a.min) / a.step), d = (String(a.step).split('.')[1] || '').length; return Math.max(a.min, Math.min(a.max, Number((a.min + k * a.step).toFixed(d)))); }
+    _showPend(i) { const el = this._root.querySelector(`.tile[data-k="probe${i + 1}"] .tt`), p = this._probes()[i], u = this._unit(p.entity, '°C'); if (el) el.textContent = `${this._t('target')} ${this._fmt(this._pend[i], 1)} ${u}`; }
+    // + / − : valeur affichée tout de suite, écrite une seule fois après 700 ms sans clic
+    _step(i, dir) {
+      const p = this._probes()[i], a = p && this._adj(p); if (!a) return;
+      const cur = this._pend[i] ?? this._num(a.id); if (isNaN(cur)) return;
+      this._pend[i] = this._clamp(a, cur + dir * a.step); this._showPend(i);
+      clearTimeout(this._tmr[i]); this._tmr[i] = setTimeout(() => this._send(i, this._pend[i]), 700);
+    }
+    _send(i, v) {
+      const p = this._probes()[i], a = p && this._adj(p); if (!a || !isFinite(v)) return;
+      clearTimeout(this._tmr[i]);
+      this._hass.callService(a.domain, 'set_value', { entity_id: a.id, value: this._clamp(a, v) });
+      setTimeout(() => { delete this._pend[i]; if (this._root) this._render(); }, 1500);
+    }
     _dur(m) { if (isNaN(m)) return '--'; const r = Math.round(m); return r < 60 ? `${r} min` : `${Math.floor(r / 60)} h ${String(r % 60).padStart(2, '0')}`; }
 
     _compute() {
@@ -198,7 +225,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       root.innerHTML = `<style>${CSS}</style><ha-card>
         <div class="head"><div class="title" id="bqtitle"></div><div class="badge" id="bqbadge"></div></div>
         <div class="body">${SCENE(Math.max(1, Math.min(MAXP, n)))}
-          <div class="tiles">${Array.from({ length: n }, (_, i) => `<div class="tile hide" data-k="probe${i + 1}"><div class="l"><ha-icon icon="mdi:thermometer-probe"></ha-icon><span class="lbl"></span></div><div class="v"></div><div class="s"></div></div>`).join('')}
+          <div class="tiles">${Array.from({ length: n }, (_, i) => `<div class="tile hide" data-k="probe${i + 1}"><div class="l"><ha-icon icon="mdi:thermometer-probe"></ha-icon><span class="lbl"></span></div><div class="v"></div><div class="s"><button type="button" class="tb m" hidden>−</button><span class="tt"></span><button type="button" class="tb p" hidden>+</button></div><input class="tr" type="range" hidden></div>`).join('')}
           ${TILE_OPTS.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
         </div><svg class="graph" id="bqgraph" viewBox="0 0 300 46" preserveAspectRatio="none" aria-hidden="true"><line class="t" id="bqgt" x1="0" x2="300" y1="0" y2="0"/><polyline class="a" id="bqga" points=""/></svg></ha-card>`;
       const first = this._probes()[0];
@@ -207,6 +234,17 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         const k = el.dataset.k, m = /^probe(\d)$/.exec(k);
         this._more(m ? (this._probes()[Number(m[1]) - 1] || {}).entity : this._c[ENT[k]]);
       }));
+      this._pend = {}; this._open = {}; this._tmr = {};
+      root.querySelectorAll('.tile[data-k^="probe"]').forEach((el) => {
+        const i = Number(el.dataset.k.slice(5)) - 1, stop = (e) => e.stopPropagation();
+        el.querySelectorAll('.tb,.tr').forEach((x) => { x.addEventListener('click', stop); x.addEventListener('keydown', stop); });
+        el.querySelector('.tb.m').addEventListener('click', () => this._step(i, -1));
+        el.querySelector('.tb.p').addEventListener('click', () => this._step(i, 1));
+        el.querySelector('.tt').addEventListener('click', (e) => { if (!el.querySelector('.s').classList.contains('ctl')) return; e.stopPropagation(); this._open[i] = !this._open[i]; this._render(); });
+        const tr = el.querySelector('.tr');
+        tr.addEventListener('input', () => { this._pend[i] = Number(tr.value); this._drag = true; this._showPend(i); }); // pendant le glissement : affichage seul
+        tr.addEventListener('change', () => { this._drag = false; this._send(i, Number(tr.value)); }); // relâché : une seule écriture (BLE)
+      });
       this._root = root; this._card = root.querySelector('ha-card'); this._n = n; this._built = true;
     }
 
@@ -237,7 +275,13 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         el.querySelector('.lbl').textContent = p.name;
         const small = document.createElement('small'); small.textContent = isNaN(p.t) ? '' : p.unit;
         el.querySelector('.v').replaceChildren(this._fmt(p.t, 1), small);
-        el.querySelector('.s').textContent = isNaN(p.tg) ? '' : `${this._t('target')} ${this._fmt(p.tg, 0)} ${p.unit}`;
+        const a = this._adj(p), pend = this._pend && this._pend[i] != null ? this._pend[i] : p.tg;
+        el.querySelector('.tt').textContent = isNaN(pend) ? '' : `${this._t('target')} ${this._fmt(pend, a ? 1 : 0)} ${p.unit}`;
+        el.querySelector('.s').classList.toggle('ctl', !!a);
+        el.querySelectorAll('.tb').forEach((b) => { b.hidden = !a; });
+        const tr = el.querySelector('.tr'); tr.hidden = !a || !this._open[i];
+        el.querySelector('.tb.m').setAttribute('aria-label', this._t('target_minus')); el.querySelector('.tb.p').setAttribute('aria-label', this._t('target_plus'));
+        if (a) { tr.min = a.min; tr.max = a.max; tr.step = a.step; if (!this._drag) tr.value = pend; }
         el.classList.toggle('hide', !p.entity);
       });
       const bat = this._num(c.entity_battery), sg = this._st(c.entity_signal), rem = this._remaining(c.entity_time);
@@ -308,6 +352,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         ent('entity_ambient', 'sensor'), ent('entity_time', ['sensor', 'input_number']), ent('entity_battery', 'sensor'), ent('entity_signal', 'sensor'),
         { type: 'grid', name: '', schema: [num('almost_margin', 10, 1, 50, 1, '°C'), num('over_margin', 8, 1, 50, 1, '°C'), num('battery_low', 20, 1, 100, 1, '%')] },
         { type: 'grid', name: '', schema: [bool('show_graph', false), num('graph_hours', 2, 0.25, 24, 0.25, 'h')] },
+        bool('target_controls', true),
         ...window.applianceActionFields,
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('compact', false), bool('show_status'), ...TILE_OPTS.map(([, , o]) => bool(o)), bool('animations')] },

@@ -10,12 +10,15 @@ Every entity is optional; give a probe with `entity` (one probe) or `probes` (up
 |---|---|
 | `entity` + `target` | the probe temperature and its target (a number, or an entity such as an `input_number`) |
 | `probes` | list of up to 4 probes: `{ entity, name, target }`. The drawing then shows one LED per probe |
+| `target_controls` | `true` by default: when a probe's `target` is a `number` or `input_number` entity, its tile gets **−** / **+** buttons and a slider (tap the target text to open it). Min, max and step come from the entity. The buttons write once, 0.7 s after the last tap; the slider writes only when released (few BLE writes). `false` hides them; not shown with `compact` |
 | `entity_ambient` | grill / ambient temperature (tile) |
 | `entity_time` | time left: a sensor in minutes, hours or seconds (from its unit), a `h:mm:ss` duration or an end timestamp |
 | `entity_battery` / `entity_signal` | battery (%) and Bluetooth signal of the hub |
 | `almost_margin` / `over_margin` | distances to the target for *Almost ready* (default 10 °C) and *Overcooked* (default 8 °C); °F sensors are converted |
 | `show_graph` / `graph_hours` | optional temperature graph of the first probe (default 2 h) with the target line |
 | `show_status`, `show_ambient`, `show_time`, `show_battery`, `show_signal`, `compact`, `animations`, `labels`, `language`, `illustration_size`, `transparent`, `tile_background`, `tile_order`, `tile_sort`, `extra_tiles` | |
+
+**LED**: like the real Weber iGrill Mini, the drawn LED flashes **red** when the target is reached (and faster when overcooked), while the *Ready* badge and the tile stay green.
 
 One tile per probe shows the temperature and its target; tiles can be reordered with `tile_sort`. The badge shows the most advanced probe (*Overcooked* > *Ready* > *Almost ready* > *Cooking*).
 
