@@ -142,7 +142,7 @@ ApplianceCardBase.prototype._render = function (m) {
       const two = !!m.ftemp && m.status !== "unavailable";
       fz.textContent = two ? (m.ftempVal != null ? `${fmtNum(hass, m.ftempVal, 0)}°` : "--°") : "";
       fr.classList.toggle("two", two);
-      fr.setAttribute("y", String(Number(fr.dataset.y || (fr.dataset.y = fr.getAttribute("y"))) - (two ? 4.8 : 0)));
+      fr.setAttribute("y", String(Number(fr.dataset.y || (fr.dataset.y = fr.getAttribute("y"))) - (two ? 5.5 : 0)));
     }
   }
   const lcd3 = sr.querySelector(".lcd3");

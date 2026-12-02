@@ -1416,7 +1416,7 @@ const fridgeLcd = (x, y) => `
 <rect x="${x}" y="${y}" width="30" height="14" rx="2" fill="#0c1720" stroke="#7d868f" stroke-width=".6"/>
 <g class="flake"><path d="M${x + 5.5} ${y + 4}v6M${x + 2.9} ${y + 5.5}l5.2 3M${x + 2.9} ${y + 8.5}l5.2-3" stroke="#38d9ff" stroke-width=".8" stroke-linecap="round"/></g>
 <text class="lcd fr-temp" x="${x + 19.5}" y="${y + 10.8}" text-anchor="middle" fill="#38d9ff" font-size="11.5" font-weight="800">--°</text>
-<text class="fr-ftemp" x="${x + 19.5}" y="${y + 11.4}" text-anchor="middle" fill="#38d9ff" font-size="6.6" font-weight="800"></text>`;
+<text class="fr-ftemp" x="${x + 19.5}" y="${y + 10.3}" text-anchor="middle" fill="#38d9ff" font-size="6.6" font-weight="800"></text>`;
 // afficheur de la zone flex (option flex_temperature)
 const flexLcd = (x, y) => `
 <rect x="${x}" y="${y}" width="22" height="11" rx="2" fill="#0c1720" stroke="#7d868f" stroke-width=".6"/>
@@ -6385,7 +6385,7 @@ ApplianceCardBase.prototype._render = function (m) {
       const two = !!m.ftemp && m.status !== "unavailable";
       fz.textContent = two ? (m.ftempVal != null ? `${fmtNum(hass, m.ftempVal, 0)}°` : "--°") : "";
       fr.classList.toggle("two", two);
-      fr.setAttribute("y", String(Number(fr.dataset.y || (fr.dataset.y = fr.getAttribute("y"))) - (two ? 4.8 : 0)));
+      fr.setAttribute("y", String(Number(fr.dataset.y || (fr.dataset.y = fr.getAttribute("y"))) - (two ? 5.5 : 0)));
     }
   }
   const lcd3 = sr.querySelector(".lcd3");
@@ -8003,7 +8003,7 @@ margin-top: 1.5px !important;
 .st-finished .lcd { fill: #3ddc84 !important; }
 .k-oven .lcd, .k-microwave .lcd { fill: #6fd8ff !important; }
 .k-fridge .lcd { font-size: 11.5px !important; font-weight: 800 !important; fill: var(--ac-lcd, #38d9ff) !important; opacity: 1 !important; }
-.k-fridge .lcd.two { font-size: 6.6px !important; }
+.wrap.k-fridge svg text.lcd.two { font-size: 6.6px !important; }
 .k-fridge .fr-ftemp { font: 800 6.6px ui-monospace, "Courier New", monospace; fill: var(--ac-lcd, #38d9ff); dominant-baseline: central; }
 .warm .fr-ftemp { fill: var(--ac-alert, #ff3b30); }
 .warm .fr-temp { fill: var(--ac-alert, #ff3b30) !important; }
