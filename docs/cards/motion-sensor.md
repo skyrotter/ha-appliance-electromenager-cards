@@ -6,11 +6,11 @@
 
 A flat-style room corner (greige walls, white ceiling, wooden floor, pictures and a plant) with a white detector fixed high on the wall. Works with any motion / occupancy / presence `binary_sensor`.
 
-Five looks (`model`): `room` (default, the room scene above) and four cut-out detector photos with no background, with detection waves from the lens:
+Six looks (`model`): `room` (default, the room scene above) and five cut-out detector photos with no background, with detection waves from the lens:
 
 <p align="center"><img src="../motion-sensor-models.gif" width="720" alt="The five looks of the motion sensor card"></p>
 
- `aqara` (stand sensor), `luminea` (flat sensor), `wall` (round wall sensor), `radar` (PIR + radar sensor).
+ `aqara` (stand sensor), `luminea` (flat sensor), `wall` (round wall sensor), `radar` (PIR + radar sensor), `ceiling` (round ceiling sensor, see below).
 
 - **No motion**: green LED, soft green arcs sweep the room.
 - **Motion detected**: fast red arcs, the lens and the room glow red, a silhouette with a torch walks on the floor, its shadow on the wall, and « Motion detected for X ».
@@ -20,7 +20,7 @@ Five looks (`model`): `room` (default, the room scene above) and four cut-out de
 
 ```yaml
 type: custom:appliance-motion-sensor-card
-model: room                                          # room (default), aqara, luminea, wall or radar
+model: room                                          # room (default), aqara, luminea, wall, radar or ceiling
 entity: binary_sensor.hallway_motion
 entity_battery: sensor.hallway_motion_battery        # optional
 entity_illuminance: sensor.hallway_motion_illuminance  # optional
@@ -30,7 +30,20 @@ battery_low: 20
 background_image: /local/rooms/dining.jpg            # optional, photo models only
 ```
 
-`background_image` shows a photo of the room behind a detector photo model (`aqara`, `luminea`, `wall`, `radar`) so you can tell at a glance where the sensor is. It takes an `https://` URL, a `/local/...` path (file in `config/www`) or a `data:image` URI, and is cropped to fill the card. It is ignored with `model: room`.
+## Ceiling sensor and its position
+
+`model: ceiling` is a round white ceiling / wall PIR detector. `position` turns it to match where it is on your `background_image` photo: `top` (seen from below, ceiling mount, default), `left` or `right` (lens on that side, wall or side view). Use `illustration_size` to scale it to the photo.
+
+```yaml
+type: custom:appliance-motion-sensor-card
+model: ceiling
+position: left                    # top (default), left or right
+entity: binary_sensor.dining_motion
+background_image: /local/rooms/dining.jpg
+illustration_size: 80
+```
+
+`background_image` shows a photo of the room behind a detector photo model (`aqara`, `luminea`, `wall`, `radar`, `ceiling`) so you can tell at a glance where the sensor is. It takes an `https://` URL, a `/local/...` path (file in `config/www`) or a `data:image` URI, and is cropped to fill the card. It is ignored with `model: room`.
 
 Options: `model`, `background_image`, `name`, `labels`, `illustration_size`, `transparent`, `tap_action` / `hold_action`, `language`, `show_status`, `show_battery`, `show_since`, `show_lux`, `show_temp`, `animations`.
 

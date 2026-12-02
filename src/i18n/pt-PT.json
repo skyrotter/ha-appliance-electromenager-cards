@@ -2376,6 +2376,7 @@
     "model_luminea": "Sensor plano (tipo Luminea)",
     "model_wall": "Sensor de parede redondo",
     "model_radar": "Sensor PIR + radar (tipo Tuya)",
+    "model_ceiling": "Sensor de teto redondo (3 posições)",
     "clear": "Sem movimento",
     "motion": "Movimento detetado",
     "recent": "Movimento recente",

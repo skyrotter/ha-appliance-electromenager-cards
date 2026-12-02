@@ -2402,6 +2402,7 @@
     "model_luminea": "Flat sensor (Luminea type)",
     "model_wall": "Round wall sensor",
     "model_radar": "PIR + radar sensor (Tuya type)",
+    "model_ceiling": "Round ceiling sensor (3 positions)",
     "background_image": "Background photo (URL or /local/… path, detector photo models only)",
     "clear": "No motion",
     "motion": "Motion detected",

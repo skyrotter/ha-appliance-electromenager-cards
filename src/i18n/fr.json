@@ -2402,6 +2402,7 @@
     "model_luminea": "Détecteur plat (type Luminea)",
     "model_wall": "Détecteur mural rond",
     "model_radar": "Détecteur PIR + radar (type Tuya)",
+    "model_ceiling": "Détecteur plafonnier rond (3 positions)",
     "background_image": "Photo de fond (URL ou chemin /local/…, modèles photo du détecteur uniquement)",
     "clear": "Aucun mouvement",
     "motion": "Mouvement détecté",
