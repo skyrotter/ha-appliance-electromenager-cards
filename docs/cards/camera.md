@@ -6,11 +6,11 @@
 
 ## Camera
 
-A cut-out photo of the camera (models `dome`, `bullet`, `turret`, or **your own picture** in `image`) in a viewfinder frame with a blinking REC dot. A detection lights a halo and waves in the colour of its type (motion orange, person red, animal purple, vehicle blue) and shows a chip on the picture. Night mode turns the scene dark blue with a moon. **A click on the camera opens the live video** (the more-info dialog of `entity_camera`); `tap_action` / `hold_action` can replace it.
+A cut-out photo of the camera (models `dome`, `bullet`, `turret`, `blink_mini2` (Blink Mini 2), `blink_outdoor4` (Blink Outdoor 4), or **your own picture** in `image`) in a viewfinder frame with a blinking REC dot. A detection lights a halo and waves in the colour of its type (motion orange, person red, animal purple, vehicle blue) and shows a chip on the picture. Night mode turns the scene dark blue with a moon. **A click on the camera opens the live video** (the more-info dialog of `entity_camera`); `tap_action` / `hold_action` can replace it.
 
 | Option | What it does |
 |---|---|
-| `model` | `dome` (default), `bullet` or `turret` |
+| `model` | `dome` (default), `bullet`, `turret`, `blink_mini2` or `blink_outdoor4` |
 | `image` | your own picture (cut-out PNG / WebP / SVG), replaces the model |
 | `entity_camera` | the `camera.*` entity: video on click, and used to tell if the camera is offline |
 | `entity_motion`, `entity_person`, `entity_animal`, `entity_vehicle` | detections (`binary_sensor`, on = detected). Priority: person > animal > vehicle > motion |

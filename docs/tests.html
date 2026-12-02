@@ -953,6 +953,16 @@ c=card('tool-charger',{power:'sensor.p',switch:'switch.s'},[mk('switch.s','off')
 // fridge
 c=card('fridge',{power:'sensor.p',temperature:'sensor.t',freezer_temperature:'sensor.f'},[mk('sensor.p',90,W),mk('sensor.t',4,T),mk('sensor.f',-18,T)]);
 ok('fridge cooling',has(c,'st-cooling'),c.wrap.className); ok('fridge LCD 4°',c.lcd()==='4°',c.lcd()); ok('fridge no alert',!has(c,'alert'));
+// #848 : modèles Blink de la carte caméra
+c=card('camera',{model:'blink_mini2',entity_camera:'camera.c'},[mk('camera.c','idle')]);
+for(const m of ['blink_mini2','blink_outdoor4','dome']){
+  c.el.setConfig({model:m,entity_camera:'camera.c'}); c.el.hass=c.h;
+  const im=c.el.shadowRoot.querySelector('img,image'); ok('camera model '+m,!!im&&String(im.getAttribute('src')||im.getAttribute('href')).startsWith('data:image/webp'),m);
+}
+// #848 : clic sur la caméra = fiche (flux vidéo) de l'entité camera
+c=card('camera',{model:'blink_mini2',entity_camera:'camera.c'},[mk('camera.c','idle')]);
+{let got=null; c.el.addEventListener('hass-more-info',e=>{got=e.detail.entityId});
+ const st=c.sr.querySelector('.stage,.illus,img')||c.sr.querySelector('ha-card'); (c.sr.querySelector('[class*="stage"]')||st).click(); ok('camera click opens live view (more-info camera.c)',got==='camera.c',String(got));}
 // #849 : détecteur plafonnier (ceiling) + position
 c=card('motion-sensor',{model:'ceiling',entity:'binary_sensor.m'},[mk('binary_sensor.m','on',{device_class:'motion'})]);
 for(const pos of [undefined,'top','left','right']){
