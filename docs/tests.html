@@ -959,6 +959,10 @@ for(const m of ['blink_mini2','blink_outdoor4','dome']){
   c.el.setConfig({model:m,entity_camera:'camera.c'}); c.el.hass=c.h;
   const im=c.el.shadowRoot.querySelector('img,image'); ok('camera model '+m,!!im&&String(im.getAttribute('src')||im.getAttribute('href')).startsWith('data:image/webp'),m);
 }
+// #848 : clic sur la caméra = fiche (flux vidéo) de l'entité camera
+c=card('camera',{model:'blink_mini2',entity_camera:'camera.c'},[mk('camera.c','idle')]);
+{let got=null; c.el.addEventListener('hass-more-info',e=>{got=e.detail.entityId});
+ const st=c.sr.querySelector('.stage,.illus,img')||c.sr.querySelector('ha-card'); (c.sr.querySelector('[class*="stage"]')||st).click(); ok('camera click opens live view (more-info camera.c)',got==='camera.c',String(got));}
 // #849 : détecteur plafonnier (ceiling) + position
 c=card('motion-sensor',{model:'ceiling',entity:'binary_sensor.m'},[mk('binary_sensor.m','on',{device_class:'motion'})]);
 for(const pos of [undefined,'top','left','right']){
