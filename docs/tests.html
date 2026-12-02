@@ -953,6 +953,19 @@ c=card('tool-charger',{power:'sensor.p',switch:'switch.s'},[mk('switch.s','off')
 // fridge
 c=card('fridge',{power:'sensor.p',temperature:'sensor.t',freezer_temperature:'sensor.f'},[mk('sensor.p',90,W),mk('sensor.t',4,T),mk('sensor.f',-18,T)]);
 ok('fridge cooling',has(c,'st-cooling'),c.wrap.className); ok('fridge LCD 4°',c.lcd()==='4°',c.lcd()); ok('fridge no alert',!has(c,'alert'));
+// #850 : température congélateur sur l'écran + pastille, seuils min
+c=card('fridge',{power:'sensor.p',temperature:'sensor.t',freezer_temperature:'sensor.f'},[mk('sensor.p',90,W),mk('sensor.t',4,T),mk('sensor.f',-18,T)]);
+ok('fridge LCD shows freezer temp too',c.sr.querySelector('.fr-ftemp')?.textContent==='-18°'&&c.sr.querySelector('.fr-temp').classList.contains('two'),c.sr.querySelector('.fr-ftemp')?.textContent);
+ok('fridge pills fridge + freezer',c.sr.querySelectorAll('.fr-pill').length===2,String(c.sr.querySelectorAll('.fr-pill').length));
+c=card('fridge',{power:'sensor.p',temperature:'sensor.t'},[mk('sensor.p',90,W),mk('sensor.t',4,T)]);
+ok('fridge without freezer sensor: single LCD value',c.sr.querySelector('.fr-ftemp')?.textContent===''&&!c.sr.querySelector('.fr-temp').classList.contains('two'));
+c=card('fridge',{temperature:'sensor.t',freezer_temperature:'sensor.f',min_temperature:2,freezer_min_temperature:-22},[mk('sensor.t',4,T),mk('sensor.f',-25,T)],'en');
+ok('fridge min thresholds: freezer too cold',/Too cold/.test(c.txt()),c.txt());
+c=card('fridge',{temperature:'sensor.t',min_temperature:2},[mk('sensor.t',1,T)],'en'); ok('fridge min threshold: fridge too cold',/Too cold/.test(c.txt()),c.txt());
+for(const fk of ['chest-freezer','drawer-freezer']){
+  c=card(fk,{layout:'split',temperature:'sensor.t',freezer_min_temperature:-20},[mk('sensor.t',-25,T)],'en');
+  ok(fk+' pill in corner + too cold',c.sr.querySelectorAll('.fr-pill').length===1&&/Too cold/.test(c.txt()),c.txt());
+}
 c=card('fridge',{power:'sensor.p',temperature:'sensor.t',door:'binary_sensor.d'},[mk('sensor.p',1,W),mk('sensor.t',10,T),mk('binary_sensor.d','on')]);
 ok('fridge door open + too warm',has(c,'door-open')&&has(c,'warm')&&/Trop chaud/.test(c.txt()),c.wrap.className+' | '+c.txt());
 ok('fridge door transform applied',getComputedStyle(c.sr.querySelector('.fr-door')).transform!=='none');

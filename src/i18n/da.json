@@ -254,6 +254,7 @@
     "door_open": "Dør åben",
     "unavailable": "Utilgængelig",
     "too_warm": "For varm",
+    "too_cold": "For koldt",
     "ph_wash": "Vask",
     "ph_rinse": "Skyl",
     "ph_spin": "Centrifugering",

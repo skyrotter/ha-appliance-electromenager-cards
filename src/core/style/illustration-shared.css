@@ -4,6 +4,9 @@
 .st-finished .lcd { fill: #3ddc84 !important; }
 .k-oven .lcd, .k-microwave .lcd { fill: #6fd8ff !important; }
 .k-fridge .lcd { font-size: 11.5px !important; font-weight: 800 !important; fill: var(--ac-lcd, #38d9ff) !important; opacity: 1 !important; }
+.k-fridge .lcd.two { font-size: 6.6px !important; }
+.k-fridge .fr-ftemp { font: 800 6.6px ui-monospace, "Courier New", monospace; fill: var(--ac-lcd, #38d9ff); dominant-baseline: central; }
+.warm .fr-ftemp { fill: var(--ac-alert, #ff3b30); }
 .warm .fr-temp { fill: var(--ac-alert, #ff3b30) !important; }
 .led { fill: #5a636d; transition: fill .3s; }
 .ph-wash .l1, .ph-heat .l1, .ph-dry .l1, .k-dishwasher.active .l1, .k-oven.active .l1,

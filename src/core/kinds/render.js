@@ -135,6 +135,16 @@ ApplianceCardBase.prototype._render = function (m) {
       bg.innerHTML = `${num ? `<g transform="translate(${(x0 + 5.5).toFixed(1)} ${cy}) scale(1.25)">${ico}</g>` : ""}<text x="${(x0 + slot + (w - slot) / 2).toFixed(1)}" y="${cy}">${esc(txt)}</text>`;
     }
   }
+  // frigo avec capteur congélateur : l'écran affiche frigo / congélateur sur deux lignes
+  if (kind === "fridge") {
+    const fz = sr.querySelector(".fr-ftemp"), fr = sr.querySelector(".fr-temp");
+    if (fz && fr) {
+      const two = !!m.ftemp && m.status !== "unavailable";
+      fz.textContent = two ? (m.ftempVal != null ? `${fmtNum(hass, m.ftempVal, 0)}°` : "--°") : "";
+      fr.classList.toggle("two", two);
+      fr.setAttribute("y", String(Number(fr.dataset.y || (fr.dataset.y = fr.getAttribute("y"))) - (two ? 4.8 : 0)));
+    }
+  }
   const lcd3 = sr.querySelector(".lcd3");
   if (lcd3) lcd3.textContent = m.status === "unavailable" || m.flexVal == null ? "--°" : `${fmtNum(hass, m.flexVal, 0)}°`;
   const lcd2 = sr.querySelector(".lcd2");
@@ -307,17 +317,25 @@ ApplianceCardBase.prototype._render = function (m) {
   }
   const alertTxt = m.alerts.map((a) => (a === "kettle_error" && m.kettleErr ? `${tr(hass, a)} : ${m.kettleErr}` : tr(hass, a))).join(" · ");
   let frPill = "";
-  if (kind === "fridge" && m.tempVal != null) {
-    const tv = m.T ? m.T.toC(m.tempVal) : m.tempVal; // seuils de couleur en °C
-    let tCol = "color: #4caf50; border-color: rgba(76, 175, 80, 0.45); background: rgba(76, 175, 80, 0.15); box-shadow: 0 0 8px rgba(76, 175, 80, 0.2);";
-    if (tv >= 10) {
-      tCol = "color: #ff5252; border-color: rgba(244, 67, 54, 0.5); background: rgba(244, 67, 54, 0.18); box-shadow: 0 0 8px rgba(244, 67, 54, 0.3);";
-    } else if (tv >= 8) {
-      tCol = "color: #ff9800; border-color: rgba(255, 152, 0, 0.5); background: rgba(255, 152, 0, 0.18); box-shadow: 0 0 8px rgba(255, 152, 0, 0.25);";
-    } else if (tv >= 6) {
-      tCol = "color: #ffeb3b; border-color: rgba(255, 235, 59, 0.45); background: rgba(255, 235, 59, 0.15); box-shadow: 0 0 8px rgba(255, 235, 59, 0.2);";
-    }
-    frPill = `<span class="fr-pill" style="${tCol}"><ha-icon icon="mdi:thermometer" style="color: inherit;"></ha-icon>${fmtNum(hass, m.tempVal, 1)} ${esc(m.tempUnit)}</span>`;
+  if (["fridge", "chest_freezer", "drawer_freezer"].includes(kind)) {
+    // pastille de température : bleu = sous le min, vert = ok, jaune / orange / rouge = à 2 °C, au niveau et 2 °C au-dessus du max
+    const step = m.T ? m.T.c(2) - m.T.c(0) : 2;
+    const pill = (val, icon, max, min) => {
+      if (val == null) return "";
+      let tCol = "color: #4caf50; border-color: rgba(76, 175, 80, 0.45); background: rgba(76, 175, 80, 0.15); box-shadow: 0 0 8px rgba(76, 175, 80, 0.2);";
+      if (min != null && val < min) {
+        tCol = "color: #64b5f6; border-color: rgba(100, 181, 246, 0.5); background: rgba(100, 181, 246, 0.18); box-shadow: 0 0 8px rgba(100, 181, 246, 0.25);";
+      } else if (val >= max + step) {
+        tCol = "color: #ff5252; border-color: rgba(244, 67, 54, 0.5); background: rgba(244, 67, 54, 0.18); box-shadow: 0 0 8px rgba(244, 67, 54, 0.3);";
+      } else if (val >= max) {
+        tCol = "color: #ff9800; border-color: rgba(255, 152, 0, 0.5); background: rgba(255, 152, 0, 0.18); box-shadow: 0 0 8px rgba(255, 152, 0, 0.25);";
+      } else if (val >= max - step) {
+        tCol = "color: #ffeb3b; border-color: rgba(255, 235, 59, 0.45); background: rgba(255, 235, 59, 0.15); box-shadow: 0 0 8px rgba(255, 235, 59, 0.2);";
+      }
+      return `<span class="fr-pill" style="${tCol}"><ha-icon icon="${icon}" style="color: inherit;"></ha-icon>${fmtNum(hass, val, 1)} ${esc(m.tempUnit)}</span>`;
+    };
+    if (kind === "fridge") frPill = pill(m.tempVal, "mdi:thermometer", m.maxF, m.minF) + pill(m.ftempVal, "mdi:snowflake", m.maxZ, m.minZ);
+    else frPill = pill(m.tempVal, "mdi:snowflake-thermometer", m.maxZ, m.minZ);
   }
   if (c.layout === "split") {
     $("info").innerHTML = `

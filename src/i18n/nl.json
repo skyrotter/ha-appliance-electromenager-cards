@@ -234,6 +234,7 @@
     "door_open": "Deur open",
     "unavailable": "Niet beschikbaar",
     "too_warm": "Te warm",
+    "too_cold": "Te koud",
     "ph_wash": "Wassen",
     "ph_rinse": "Spoelen",
     "ph_spin": "Centrifugeren",

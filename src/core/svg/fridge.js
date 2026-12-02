@@ -28,7 +28,8 @@ const fzInside = (x, y, w, h) => `
 const fridgeLcd = (x, y) => `
 <rect x="${x}" y="${y}" width="30" height="14" rx="2" fill="#0c1720" stroke="#7d868f" stroke-width=".6"/>
 <g class="flake"><path d="M${x + 5.5} ${y + 4}v6M${x + 2.9} ${y + 5.5}l5.2 3M${x + 2.9} ${y + 8.5}l5.2-3" stroke="#38d9ff" stroke-width=".8" stroke-linecap="round"/></g>
-<text class="lcd fr-temp" x="${x + 19.5}" y="${y + 10.8}" text-anchor="middle" fill="#38d9ff" font-size="11.5" font-weight="800">--°</text>`;
+<text class="lcd fr-temp" x="${x + 19.5}" y="${y + 10.8}" text-anchor="middle" fill="#38d9ff" font-size="11.5" font-weight="800">--°</text>
+<text class="fr-ftemp" x="${x + 19.5}" y="${y + 11.4}" text-anchor="middle" fill="#38d9ff" font-size="6.6" font-weight="800"></text>`;
 // afficheur de la zone flex (option flex_temperature)
 const flexLcd = (x, y) => `
 <rect x="${x}" y="${y}" width="22" height="11" rx="2" fill="#0c1720" stroke="#7d868f" stroke-width=".6"/>

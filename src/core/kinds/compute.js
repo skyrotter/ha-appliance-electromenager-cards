@@ -288,7 +288,10 @@ ApplianceCardBase.prototype._compute = function () {
   } else if (kind === "chest_freezer" || kind === "drawer_freezer") {
     if (base === "off" || base === "unavailable") m.status = base;
     else m.status = powered ? "cooling" : "standby";
-    if (m.tempVal != null && m.tempVal > (c.freezer_max_temperature ?? c.max_temperature ?? (m.T ? m.T.c(-12) : -12))) m.alerts.push("too_warm");
+    m.maxZ = c.freezer_max_temperature ?? c.max_temperature ?? (m.T ? m.T.c(-12) : -12);
+    m.minZ = c.freezer_min_temperature ?? c.min_temperature;
+    if (m.tempVal != null && m.tempVal > m.maxZ) m.alerts.push("too_warm");
+    if (m.tempVal != null && m.minZ != null && m.tempVal < m.minZ) m.alerts.push("too_cold");
   } else if (kind === "ac_split" || kind === "heat_pump") {
     const isClim = main && domainOf(c.entity) === "climate";
     const mode = isClim ? String(main.state).toLowerCase() : null;
@@ -689,6 +692,10 @@ ApplianceCardBase.prototype._compute = function () {
     m.ftempVal = T ? T.conv(num(m.ftemp), m.ftemp) : num(m.ftemp);
     if (m.tempVal != null && m.tempVal > m.maxF) m.alerts.push("too_warm");
     if (m.ftempVal != null && m.ftempVal > m.maxZ) m.alerts.push("too_warm");
+    // seuils min (optionnels) : alerte « trop froid » pour le frigo et le congélateur
+    m.minF = c.min_temperature; m.minZ = c.freezer_min_temperature;
+    if (m.tempVal != null && m.minF != null && m.tempVal < m.minF) m.alerts.push("too_cold");
+    if (m.ftempVal != null && m.minZ != null && m.ftempVal < m.minZ) m.alerts.push("too_cold");
     // zone flex (3e compartiment à température réglable) : alerte seulement si un seuil est donné
     m.flexVal = m.flex && ["climate", "water_heater"].includes(domainOf(m.flex.entity_id)) ? num({ state: m.flex.attributes.current_temperature }) : num(m.flex);
     if (T && m.flexVal != null) m.flexVal = T.conv(m.flexVal, m.flex);
@@ -751,4 +758,4 @@ ApplianceCardBase.prototype._compute = function () {
   m.alerts = [...new Set(m.alerts)];
   return m;
 };
-
+

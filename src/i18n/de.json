@@ -234,6 +234,7 @@
     "door_open": "Tür offen",
     "unavailable": "Nicht verfügbar",
     "too_warm": "Zu warm",
+    "too_cold": "Zu kalt",
     "ph_wash": "Waschen",
     "ph_rinse": "Spülen",
     "ph_spin": "Schleudern",
