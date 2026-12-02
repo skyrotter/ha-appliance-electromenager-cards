@@ -2185,7 +2185,10 @@
     "f_show_ambient": "Afficher la température du gril",
     "f_show_time": "Afficher le temps restant",
     "f_show_battery": "Afficher la batterie",
-    "f_show_signal": "Afficher le signal"
+    "f_show_signal": "Afficher le signal",
+    "f_target_controls": "Boutons et curseur de consigne (consigne number / input_number)",
+    "target_minus": "Baisser la consigne",
+    "target_plus": "Augmenter la consigne"
   },
   "gas_cylinder": {
     "name": "Bouteille de gaz GPL",

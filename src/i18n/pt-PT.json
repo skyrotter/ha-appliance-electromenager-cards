@@ -2185,7 +2185,10 @@
     "f_show_ambient": "Mostrar a temperatura do grelhador",
     "f_show_time": "Mostrar o tempo restante",
     "f_show_battery": "Mostrar a bateria",
-    "f_show_signal": "Mostrar o sinal"
+    "f_show_signal": "Mostrar o sinal",
+    "f_target_controls": "Botões e cursor do objetivo (objetivo number / input_number)",
+    "target_minus": "Diminuir o objetivo",
+    "target_plus": "Aumentar o objetivo"
   },
   "gas_cylinder": {
     "name": "Botija de gás (GPL)",

@@ -953,6 +953,19 @@ c=card('tool-charger',{power:'sensor.p',switch:'switch.s'},[mk('switch.s','off')
 // fridge
 c=card('fridge',{power:'sensor.p',temperature:'sensor.t',freezer_temperature:'sensor.f'},[mk('sensor.p',90,W),mk('sensor.t',4,T),mk('sensor.f',-18,T)]);
 ok('fridge cooling',has(c,'st-cooling'),c.wrap.className); ok('fridge LCD 4°',c.lcd()==='4°',c.lcd()); ok('fridge no alert',!has(c,'alert'));
+// #838 : BBQ — LED rouge clignotante à la cible, consigne réglable (number / input_number)
+{const IN=(id,v)=>mk(id,v,{min:40,max:90,step:5});
+ c=card('bbq-thermometer',{entity:'sensor.p',target:'input_number.t'},[mk('sensor.p',62,T),IN('input_number.t',60)],'en');
+ const re=(cfg,st)=>{c.el.setConfig(cfg);c.h=hassOf(st,'en');c.el.hass=c.h;return c.el.shadowRoot;};
+ let r=c.sr; const led=r.querySelector('.p .led'); ok('bbq ready: LED red (device behaviour), badge still Ready',getComputedStyle(led).stroke.replace(/\s/g,'')==='rgb(255,77,61)'&&/Ready/.test(r.getElementById('bqbadge').textContent),getComputedStyle(led).stroke);
+ const t1=r.querySelector('.tile[data-k="probe1"]'); ok('bbq adjustable target shows + / − buttons',!t1.querySelector('.tb.p').hidden&&!t1.querySelector('.tb.m').hidden);
+ t1.querySelector('.tb.p').click(); t1.querySelector('.tb.p').click(); ok('bbq +: shown at once (70), nothing sent yet',/70/.test(t1.querySelector('.tt').textContent)&&c.h.calls.length===0,t1.querySelector('.tt').textContent);
+ await new Promise(r=>setTimeout(r,900)); ok('bbq +: one input_number.set_value after the pause',c.h.calls.length===1&&c.h.calls[0][0]==='input_number'&&c.h.calls[0][1]==='set_value'&&c.h.calls[0][2].value===70,JSON.stringify(c.h.calls));
+ t1.querySelector('.tt').click(); const sl=r.querySelector('.tile[data-k="probe1"] .tr'); ok('bbq slider opens with entity min / max / step',!sl.hidden&&sl.min==='40'&&sl.max==='90'&&sl.step==='5',sl.min+'/'+sl.max+'/'+sl.step);
+ sl.value='85'; sl.dispatchEvent(new Event('input')); ok('bbq slider drag: no write yet',c.h.calls.length===1,String(c.h.calls.length)); sl.dispatchEvent(new Event('change')); ok('bbq slider release: one write',c.h.calls.length===2&&c.h.calls[1][2].value===85,JSON.stringify(c.h.calls[1]));
+ r=re({entity:'sensor.p',target:'number.t'},[mk('sensor.p',62,T),IN('number.t',90)]); r.querySelector('.tile[data-k="probe1"] .tb.p').click(); await new Promise(r=>setTimeout(r,900)); ok('bbq max respected, domain number',c.h.calls.length===1&&c.h.calls[0][0]==='number'&&c.h.calls[0][2].value===90,JSON.stringify(c.h.calls));
+ r=re({entity:'sensor.p',target:'input_number.t',target_controls:false},[mk('sensor.p',62,T),IN('input_number.t',60)]); ok('bbq target_controls: false hides the buttons',r.querySelector('.tb.p').hidden);
+ r=re({entity:'sensor.p',target:60},[mk('sensor.p',62,T)]); ok('bbq numeric target: no controls',r.querySelector('.tb.p').hidden);}
 // #848 : modèles Blink de la carte caméra
 c=card('camera',{model:'blink_mini2',entity_camera:'camera.c'},[mk('camera.c','idle')]);
 for(const m of ['blink_mini2','blink_outdoor4','dome']){
