@@ -953,6 +953,10 @@ c=card('tool-charger',{power:'sensor.p',switch:'switch.s'},[mk('switch.s','off')
 // fridge
 c=card('fridge',{power:'sensor.p',temperature:'sensor.t',freezer_temperature:'sensor.f'},[mk('sensor.p',90,W),mk('sensor.t',4,T),mk('sensor.f',-18,T)]);
 ok('fridge cooling',has(c,'st-cooling'),c.wrap.className); ok('fridge LCD 4°',c.lcd()==='4°',c.lcd()); ok('fridge no alert',!has(c,'alert'));
+// #847 : style E61 (machine à porte-filtre)
+c=card('coffee-maker',{style:'e61',entity:'switch.m',power:'sensor.p'},[mk('switch.m','on'),mk('sensor.p',1200,W)]);
+ok('coffee e61 style: drawing + brewing',!!c.sr.querySelector('.s-e61')&&has(c,'st-brewing')&&c.sr.querySelectorAll('.cf-stream').length===2,c.wrap.className);
+c=card('coffee-maker',{style:'e61',entity:'switch.m',power:'sensor.p'},[mk('switch.m','on'),mk('sensor.p',20,W)]); ok('coffee e61 style: ready (no keep-warm)',has(c,'st-ready'),c.wrap.className);
 // #850 : température congélateur sur l'écran + pastille, seuils min
 c=card('fridge',{power:'sensor.p',temperature:'sensor.t',freezer_temperature:'sensor.f'},[mk('sensor.p',90,W),mk('sensor.t',4,T),mk('sensor.f',-18,T)]);
 ok('fridge LCD shows freezer temp too',c.sr.querySelector('.fr-ftemp')?.textContent==='-18°'&&c.sr.querySelector('.fr-temp').classList.contains('two'),c.sr.querySelector('.fr-ftemp')?.textContent);
