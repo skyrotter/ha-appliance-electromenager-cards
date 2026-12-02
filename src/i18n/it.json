@@ -234,6 +234,7 @@
     "door_open": "Sportello aperto",
     "unavailable": "Non disponibile",
     "too_warm": "Temperatura troppo alta",
+    "too_cold": "Troppo freddo",
     "ph_wash": "Lavaggio",
     "ph_rinse": "Risciacquo",
     "ph_spin": "Centrifuga",

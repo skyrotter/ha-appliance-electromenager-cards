@@ -252,6 +252,7 @@
     "door_open": "Drzwi otwarte",
     "unavailable": "Niedostępny",
     "too_warm": "Za gorąco",
+    "too_cold": "Za zimno",
     "ph_wash": "Pranie",
     "ph_rinse": "Płukanie",
     "ph_spin": "Wirowanie",

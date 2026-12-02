@@ -126,6 +126,7 @@ function buildForm(kind) {
           ...(["chest_freezer", "drawer_freezer"].includes(kind) ? [
             { name: "temperature_unit", selector: { select: { mode: "dropdown", options: [{ value: "C", label: "°C" }, { value: "F", label: "°F" }] } } },
             { name: "freezer_max_temperature", selector: { number: { min: -30, max: 32, step: 0.5, mode: "box" } } },
+            { name: "freezer_min_temperature", selector: { number: { min: -60, max: 32, step: 0.5, mode: "box" } } },
           ] : []),
           ...(kind === "wine_cooler" ? [
             { name: "temperature_unit", selector: { select: { mode: "dropdown", options: [{ value: "C", label: "°C" }, { value: "F", label: "°F" }] } } },
@@ -142,7 +143,9 @@ function buildForm(kind) {
             { name: "temperature_unit", selector: { select: { mode: "dropdown", options: [{ value: "C", label: "°C" }, { value: "F", label: "°F" }] } } },
             // bornes larges : les seuils sont saisis dans l'unité choisie (°C ou °F)
             { name: "max_temperature", selector: { number: { min: 0, max: 60, step: 0.5, mode: "box" } } },
+            { name: "min_temperature", selector: { number: { min: -30, max: 60, step: 0.5, mode: "box" } } },
             { name: "freezer_max_temperature", selector: { number: { min: -30, max: 32, step: 0.5, mode: "box" } } },
+            { name: "freezer_min_temperature", selector: { number: { min: -60, max: 32, step: 0.5, mode: "box" } } },
             { name: "flex_max_temperature", selector: { number: { min: -30, max: 60, step: 0.5, mode: "box" } } },
           ] : []),
           ...(["washer", "washer_dryer", "dryer", "dishwasher"].includes(kind) ? [

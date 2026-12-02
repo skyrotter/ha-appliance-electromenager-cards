@@ -315,6 +315,7 @@
     "door_open": "Døren er åpen",
     "unavailable": "Utilgjengelig",
     "too_warm": "For varmt",
+    "too_cold": "For kaldt",
     "ph_wash": "Vasker",
     "ph_rinse": "Skyller",
     "ph_spin": "Sentrifugerer",

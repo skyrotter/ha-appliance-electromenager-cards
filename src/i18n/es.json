@@ -300,6 +300,7 @@
     "door_open": "Puerta abierta",
     "unavailable": "No disponible",
     "too_warm": "Demasiado caliente",
+    "too_cold": "Demasiado frío",
     "ph_wash": "Lavando",
     "ph_rinse": "Aclarando",
     "ph_spin": "Centrifugando",

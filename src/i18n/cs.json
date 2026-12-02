@@ -250,6 +250,7 @@
     "door_open": "Otevřená dvířka",
     "unavailable": "Nedostupné",
     "too_warm": "Příliš teplo",
+    "too_cold": "Příliš chladno",
     "ph_wash": "Praní",
     "ph_rinse": "Máchání",
     "ph_spin": "Ždímání",

@@ -258,6 +258,7 @@
     "door_open": "Vrata su otvorena",
     "unavailable": "Nedostupno",
     "too_warm": "Previše toplo",
+    "too_cold": "Previše hladno",
     "ph_wash": "Pranje",
     "ph_rinse": "Ispiranje",
     "ph_spin": "Centrifuga",

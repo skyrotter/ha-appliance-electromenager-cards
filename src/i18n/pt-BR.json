@@ -279,6 +279,7 @@
     "door_open": "Porta aberta",
     "unavailable": "Indisponível",
     "too_warm": "Muito quente",
+    "too_cold": "Muito frio",
     "ph_wash": "Lavando",
     "ph_rinse": "Enxaguando",
     "ph_spin": "Centrifugando",
