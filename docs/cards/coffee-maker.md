@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../coffee-maker.gif" width="520" alt="Coffee maker card"></p>
 
-Three illustrations, chosen with `style`: `filtre` (drip coffee maker with glass carafe, default), `dosette` (pod machine: Senseo, Nespresso, Dolce Gusto…) or `expresso` (bean-to-cup espresso machine).
+Illustrations chosen with `style`: `filtre` (drip coffee maker with glass carafe, default), `dosette` (pod machine: Senseo, Nespresso, Dolce Gusto…), `expresso` (bean-to-cup espresso machine) or `e61` (portafilter machine with an E61 group, see below).
 
 - **Brewing** (power above `threshold`, 300 W by default): coffee drips or flows, the carafe or cup fills up, the water tank empties, steam rises, the buttons blink and the display shows `BREW` (`CAFE` in French).
 - **Keeping warm** (drip only, between `warm_threshold` — 5 W by default — and `threshold`): the hot plate glows and the full carafe steams.
@@ -11,10 +11,21 @@ Three illustrations, chosen with `style`: `filtre` (drip coffee maker with glass
 
 ```yaml
 type: custom:appliance-coffee-maker-card
-style: dosette                 # filtre | dosette | expresso
+style: dosette                 # filtre | dosette | expresso | e61 | latte
 entity: switch.coffee_plug
 power: sensor.coffee_power
 energy: sensor.coffee_energy_today
+```
+
+## E61 portafilter espresso machine
+
+`style: e61` draws a stainless-steel espresso machine with an E61 group head, portafilter, steam wand, pressure gauge and drip tray (Isomac, Profitec, Rocket, Lelit, Bezzera…). It follows the same power thresholds as the other styles: the red lamps light up when the machine heats or brews, the gauge rises while brewing, two coffee streams fall under the group into the cup, which fills, then steam rises. A plug with power monitoring is enough.
+
+```yaml
+type: custom:appliance-coffee-maker-card
+style: e61
+entity: switch.espresso_plug
+power: sensor.espresso_power
 ```
 
 ## Philips 5400 LatteGo (photo)

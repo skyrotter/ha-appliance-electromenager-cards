@@ -1,6 +1,6 @@
 /* ---------- coffee maker ---------- */
 .cf-level { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0); transition: transform 1.2s ease; }
-.s-filtre { --cf-fill: 40s; } .s-dosette { --cf-fill: 16s; } .s-expresso { --cf-fill: 14s; }
+.s-filtre { --cf-fill: 40s; } .s-dosette { --cf-fill: 16s; } .s-expresso { --cf-fill: 14s; } .s-e61 { --cf-fill: 25s; }
 .k-coffee_maker.st-keep_warm .cf-level { transform: scaleY(.8); }
 .k-coffee_maker.st-brewing .cf-level { animation: cf-fill var(--cf-fill) cubic-bezier(.2,.6,.4,1) forwards; }
 .cf-water { transform-box: fill-box; transform-origin: 50% 100%; }
@@ -30,3 +30,9 @@
 @keyframes cf-drain { from { transform: scaleY(1); } to { transform: scaleY(.3); } }
 @keyframes cf-flow { to { stroke-dashoffset: -12; } }
 @keyframes cf-drop { 0% { opacity: 0; transform: translateY(0); } 15% { opacity: .95; } 100% { opacity: .9; transform: translateY(26px); } }
+/* E61 : voyants rouges (allumés quand la machine chauffe ou extrait), manomètre qui monte pendant l'extraction */
+.s-e61 .cf-led { fill: #6e1a17; }
+.k-coffee_maker.st-ready .s-e61 .cf-led, .k-coffee_maker.st-brewing .s-e61 .cf-led, .k-coffee_maker.st-keep_warm .s-e61 .cf-led { fill: #ff3b30; filter: drop-shadow(0 0 2px #ff3b30); }
+.s-e61 .cf-needle { transform-box: view-box; transform-origin: 86px 40px; transform: rotate(0deg); transition: transform .8s ease; }
+.k-coffee_maker.st-ready .s-e61 .cf-needle { transform: rotate(40deg); }
+.k-coffee_maker.st-brewing .s-e61 .cf-needle { transform: rotate(95deg); }
