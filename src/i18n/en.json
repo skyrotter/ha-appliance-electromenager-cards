@@ -311,6 +311,7 @@
     "voltage": "Voltage",
     "energy": "Energy",
     "cost": "Cost",
+    "miles": "Miles",
     "cavity_2": "Cavity 2",
     "temperature_2": "Temp. cavity 2",
     "target_2": "Target cavity 2",
