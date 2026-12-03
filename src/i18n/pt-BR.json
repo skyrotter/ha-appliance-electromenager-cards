@@ -1747,7 +1747,17 @@
     "show_hvac_action": "Mostrar o estado do termostato (inativo / aquecendo…)",
     "tile_sort": "Ordem dos blocos (lista de nomes, em ordem)",
     "entity_bulb": "Lâmpada (brilho e cor)",
-    "dim_when_off": "Atenuar a imagem quando desligado (desmarcar para a manter totalmente visível)"
+    "dim_when_off": "Atenuar a imagem quando desligado (desmarcar para a manter totalmente visível)",
+    "entity_heat_level": "Nível de aquecimento",
+    "entity_heat_level2": "Nível de aquecimento – zona 2",
+    "entity_auto_off": "Contagem do desligamento automático",
+    "entity_switch2": "Interruptor da zona 2",
+    "entity_temp2": "Temperatura – zona 2",
+    "entity_target_temp2": "Temperatura alvo – zona 2",
+    "dual": "Cobertor duplo (duas zonas)",
+    "max_level": "Número de níveis",
+    "ready_threshold": "Limite «pronto» (W)",
+    "show_auto_off": "Bloco desligamento automático"
   },
   "light": {
     "ceiling_globe": "Plafon globo",
@@ -3899,5 +3909,33 @@
     "f_show_door": "Exibir a porta",
     "f_show_spare": "Exibir o interruptor de reserva",
     "f_animations": "Animações"
+  },
+  "heated_blanket": {
+    "name": "Cobertor elétrico",
+    "off": "Desligado",
+    "heating": "Aquecendo",
+    "ready": "Pronto",
+    "alarm": "Falha",
+    "unavailable": "Indisponível",
+    "power": "Elétrica",
+    "energy": "Energia elét.",
+    "cost": "Custo",
+    "temp": "Temperatura",
+    "target": "Alvo",
+    "level": "Nível",
+    "timer": "Tempo restante",
+    "auto_off": "Desl. automático",
+    "temp2": "Temp. zona 2",
+    "target2": "Alvo zona 2",
+    "level2": "Nível zona 2",
+    "zone1": "Zona 1",
+    "zone2": "Zona 2",
+    "btn_on": "Ligar",
+    "btn_off": "Desligar",
+    "level_minus": "Diminuir nível",
+    "level_plus": "Aumentar nível",
+    "target_minus": "Diminuir alvo",
+    "target_plus": "Aumentar alvo",
+    "alarm_alert": "Proteção contra superaquecimento ou falha acionada"
   }
 }

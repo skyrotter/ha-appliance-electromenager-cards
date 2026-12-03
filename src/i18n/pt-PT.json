@@ -1747,7 +1747,17 @@
     "show_hvac_action": "Mostrar o estado do termóstato (inativo / a aquecer…)",
     "tile_sort": "Ordem dos blocos (lista de nomes, por ordem)",
     "entity_bulb": "Lâmpada (brilho e cor)",
-    "dim_when_off": "Atenuar a imagem quando desligado (desmarcar para a manter totalmente visível)"
+    "dim_when_off": "Atenuar a imagem quando desligado (desmarcar para a manter totalmente visível)",
+    "entity_heat_level": "Nível de aquecimento",
+    "entity_heat_level2": "Nível de aquecimento – zona 2",
+    "entity_auto_off": "Contagem da desativação automática",
+    "entity_switch2": "Interruptor da zona 2",
+    "entity_temp2": "Temperatura – zona 2",
+    "entity_target_temp2": "Temperatura alvo – zona 2",
+    "dual": "Manta dupla (duas zonas)",
+    "max_level": "Número de níveis",
+    "ready_threshold": "Limiar «pronta» (W)",
+    "show_auto_off": "Mosaico desativação automática"
   },
   "light": {
     "ceiling_globe": "Candeeiro de teto globo",
@@ -3899,5 +3909,33 @@
     "f_show_door": "Mostrar a porta",
     "f_show_spare": "Mostrar o interruptor de reserva",
     "f_animations": "Animações"
+  },
+  "heated_blanket": {
+    "name": "Manta elétrica",
+    "off": "Desligada",
+    "heating": "A aquecer",
+    "ready": "Pronta",
+    "alarm": "Avaria",
+    "unavailable": "Indisponível",
+    "power": "Elétrica",
+    "energy": "Energia elét.",
+    "cost": "Custo",
+    "temp": "Temperatura",
+    "target": "Alvo",
+    "level": "Nível",
+    "timer": "Tempo restante",
+    "auto_off": "Deslig. automático",
+    "temp2": "Temp. zona 2",
+    "target2": "Alvo zona 2",
+    "level2": "Nível zona 2",
+    "zone1": "Zona 1",
+    "zone2": "Zona 2",
+    "btn_on": "Ligar",
+    "btn_off": "Desligar",
+    "level_minus": "Diminuir nível",
+    "level_plus": "Aumentar nível",
+    "target_minus": "Diminuir alvo",
+    "target_plus": "Aumentar alvo",
+    "alarm_alert": "Proteção contra sobreaquecimento ou avaria ativada"
   }
 }

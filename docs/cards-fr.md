@@ -273,6 +273,17 @@ entity_power: sensor.soufflant_bureau_puissance
 entity_temp: sensor.bureau_temperature
 ```
 
+**Couverture chauffante** (`custom:appliance-heated-blanket-card`) : couverture électrique vue de dessus, tissu matelassé (`fabric_color`), fils chauffants en serpentin qui rougeoient selon le niveau, halo et ondulations de chaleur ; télécommande avec voyant (rouge = chauffe, vert = température atteinte, clignotant = défaut) et LED de niveau (`max_level`, 5 par défaut). Quatre états : arrêt, chauffe, prête, défaut. Tout est facultatif : une prise connectée avec `entity_power` suffit (l'état se déduit de la puissance). Facultatifs : `entity_status` / `entity_switch` (bouton marche / arrêt), `entity_heat_level` (`number`, `input_number` ou `select` : boutons − / + et curseur avec `show_slider`), `entity_temp`, `entity_target_temp` (`climate`, `number`… : − / +), `entity_timer` (temps de chauffe restant), `entity_auto_off` (compte à rebours d'arrêt auto, `timer` accepté), `entity_energy`, `entity_cost` / `price_per_kwh`, `entity_alarm`. Avec un interrupteur ou un état, la couverture passe en « prête » quand la puissance tombe sous `ready_threshold` (3 W) ou que la température atteint la consigne. Double couverture : `entity_switch2`, `entity_heat_level2`, `entity_temp2`, `entity_target_temp2` (ou `dual: true`) dessinent une deuxième zone à droite. Détail : [docs/cards/heated-blanket.md](cards/heated-blanket.md).
+
+```yaml
+type: custom:appliance-heated-blanket-card
+name: Couverture lit
+entity_switch: switch.couverture_prise
+entity_power: sensor.couverture_puissance
+entity_heat_level: number.couverture_niveau
+entity_auto_off: sensor.couverture_arret_auto
+```
+
 **Compteur de chaleur** (`custom:appliance-heat-meter-card`) : chauffage urbain / collectif, compteur à ultrasons (Landis+Gyr UH50 / T350, Kamstrup Multical, Sharky…) avec écran LCD, tuyau de départ rouge (fin) et de retour bleu (plus gros) avec particules animées, radiateur à eau, ondes de chaleur et badge puissance / ΔT. Tous les capteurs sont facultatifs : `entity_energy` (Wh, kWh, MWh, GJ), `entity_supply_temp` (départ Tv), `entity_return_temp` (retour Tr), `entity_power` (W, kW, MW ; **sans lui, la puissance est calculée** : débit × ΔT × 1,163), `entity_flow` (L/h, L/min, m³/h), `entity_water_volume`, `entity_room_temp`, `power_threshold` (kW, seuil « Chauffe en cours »). Voir [heat-meter.md](cards/heat-meter.md).
 
 ```yaml
