@@ -36,6 +36,7 @@ Every value tile can be hidden with its `show_…` option, and `language: fr|en|
 
 - `entity_power`
 - `entity_session_energy`
+- `entity_session_miles` (device_class: **distance**) – sensor reporting the number of miles added during the current charging session.
 - `entity_car_soc`
 - `entity_status` (charging / connected / complete…)
 - `entity_cost` or `price_per_kwh`
@@ -67,6 +68,7 @@ car_socs:
 - `show_soc`
 - `show_status`
 - `show_duration`
+- `show_miles`
 - `show_cost`
 
 [← All cards](../../README.md#the-cards)
