@@ -1747,7 +1747,17 @@
     "entity_o3": "Capteur d'ozone (O₃)",
     "entity_noise": "Capteur de bruit (dB)",
     "bulb_model": "Modèle d'ampoule (photo)",
-    "bulb_model_drawing": "Dessin (par défaut)"
+    "bulb_model_drawing": "Dessin (par défaut)",
+    "entity_heat_level": "Niveau de chauffe",
+    "entity_heat_level2": "Niveau de chauffe – zone 2",
+    "entity_auto_off": "Compte à rebours d'arrêt auto",
+    "entity_switch2": "Interrupteur zone 2",
+    "entity_temp2": "Température – zone 2",
+    "entity_target_temp2": "Consigne – zone 2",
+    "dual": "Double couverture (deux zones)",
+    "max_level": "Nombre de niveaux",
+    "ready_threshold": "Seuil « prête » (W)",
+    "show_auto_off": "Tuile arrêt auto"
   },
   "light": {
     "white_warm": "Blanc chaud",
@@ -3899,5 +3909,33 @@
     "f_show_door": "Afficher la porte",
     "f_show_spare": "Afficher l'interrupteur de réserve",
     "f_animations": "Animations"
+  },
+  "heated_blanket": {
+    "name": "Couverture chauffante",
+    "off": "Arrêt",
+    "heating": "Chauffe",
+    "ready": "Prête",
+    "alarm": "Défaut",
+    "unavailable": "Indisponible",
+    "power": "Électrique",
+    "energy": "Énergie élec.",
+    "cost": "Coût",
+    "temp": "Température",
+    "target": "Consigne",
+    "level": "Niveau",
+    "timer": "Temps restant",
+    "auto_off": "Arrêt auto",
+    "temp2": "Temp. zone 2",
+    "target2": "Consigne zone 2",
+    "level2": "Niveau zone 2",
+    "zone1": "Zone 1",
+    "zone2": "Zone 2",
+    "btn_on": "Allumer",
+    "btn_off": "Éteindre",
+    "level_minus": "Baisser le niveau",
+    "level_plus": "Monter le niveau",
+    "target_minus": "Baisser la consigne",
+    "target_plus": "Monter la consigne",
+    "alarm_alert": "Protection surchauffe ou défaut déclenchée"
   }
 }

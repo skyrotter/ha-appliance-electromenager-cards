@@ -1735,7 +1735,17 @@
     "entity_o2": "Sensor de oxígeno (O₂)",
     "entity_no2": "Sensor de dióxido de nitrógeno (NO₂)",
     "entity_o3": "Sensor de ozono (O₃)",
-    "entity_noise": "Sensor de ruido (dB)"
+    "entity_noise": "Sensor de ruido (dB)",
+    "entity_heat_level": "Nivel de calor",
+    "entity_heat_level2": "Nivel de calor – zona 2",
+    "entity_auto_off": "Cuenta atrás de apagado auto",
+    "entity_switch2": "Interruptor zona 2",
+    "entity_temp2": "Temperatura – zona 2",
+    "entity_target_temp2": "Temperatura objetivo – zona 2",
+    "dual": "Manta doble (dos zonas)",
+    "max_level": "Número de niveles",
+    "ready_threshold": "Umbral «lista» (W)",
+    "show_auto_off": "Mosaico apagado auto"
   },
   "light": {
     "ceiling_globe": "Plafón globo",
@@ -3677,5 +3687,33 @@
     "f_show_signal": "Wi-Fi tile",
     "f_show_chime": "Chime tile",
     "f_show_lock": "Lock tile"
+  },
+  "heated_blanket": {
+    "name": "Manta eléctrica",
+    "off": "Apagada",
+    "heating": "Calentando",
+    "ready": "Lista",
+    "alarm": "Fallo",
+    "unavailable": "No disponible",
+    "power": "Potencia",
+    "energy": "Energía",
+    "cost": "Coste",
+    "temp": "Temperatura",
+    "target": "Objetivo",
+    "level": "Nivel",
+    "timer": "Tiempo restante",
+    "auto_off": "Apagado auto",
+    "temp2": "Temp. zona 2",
+    "target2": "Objetivo zona 2",
+    "level2": "Nivel zona 2",
+    "zone1": "Zona 1",
+    "zone2": "Zona 2",
+    "btn_on": "Encender",
+    "btn_off": "Apagar",
+    "level_minus": "Bajar nivel",
+    "level_plus": "Subir nivel",
+    "target_minus": "Bajar objetivo",
+    "target_plus": "Subir objetivo",
+    "alarm_alert": "Protección por sobrecalentamiento o fallo activada"
   }
 }

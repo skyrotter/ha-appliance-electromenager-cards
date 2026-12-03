@@ -1747,7 +1747,17 @@
     "entity_o3": "Ozone (O₃) sensor",
     "entity_noise": "Noise sensor (dB)",
     "bulb_model": "Bulb model (photo)",
-    "bulb_model_drawing": "Drawing (default)"
+    "bulb_model_drawing": "Drawing (default)",
+    "entity_heat_level": "Heating level",
+    "entity_heat_level2": "Heating level – zone 2",
+    "entity_auto_off": "Auto shut-off countdown",
+    "entity_switch2": "Zone 2 switch",
+    "entity_temp2": "Temperature – zone 2",
+    "entity_target_temp2": "Target temperature – zone 2",
+    "dual": "Double blanket (two zones)",
+    "max_level": "Number of levels",
+    "ready_threshold": "Ready threshold (W)",
+    "show_auto_off": "Auto shut-off tile"
   },
   "light": {
     "white_warm": "Warm white",
@@ -3899,5 +3909,33 @@
     "f_show_door": "Show the door",
     "f_show_spare": "Show the spare switch",
     "f_animations": "Animations"
+  },
+  "heated_blanket": {
+    "name": "Heated blanket",
+    "off": "Off",
+    "heating": "Heating",
+    "ready": "Ready",
+    "alarm": "Fault",
+    "unavailable": "Unavailable",
+    "power": "Electric",
+    "energy": "Elec. energy",
+    "cost": "Cost",
+    "temp": "Temperature",
+    "target": "Target",
+    "level": "Level",
+    "timer": "Time left",
+    "auto_off": "Auto shut-off",
+    "temp2": "Temp. zone 2",
+    "target2": "Target zone 2",
+    "level2": "Level zone 2",
+    "zone1": "Zone 1",
+    "zone2": "Zone 2",
+    "btn_on": "Turn on",
+    "btn_off": "Turn off",
+    "level_minus": "Lower level",
+    "level_plus": "Higher level",
+    "target_minus": "Lower target",
+    "target_plus": "Higher target",
+    "alarm_alert": "Overheat or fault protection triggered"
   }
 }

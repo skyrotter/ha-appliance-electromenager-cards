@@ -1486,7 +1486,17 @@
     "show_heat": "Wärmeleistung anzeigen",
     "show_cop": "COP anzeigen",
     "show_compressor": "Verdichter anzeigen (Frequenz, Anforderung)",
-    "show_backup": "Zusatzheizungen und Kessel anzeigen"
+    "show_backup": "Zusatzheizungen und Kessel anzeigen",
+    "entity_heat_level": "Heizstufe",
+    "entity_heat_level2": "Heizstufe – Zone 2",
+    "entity_auto_off": "Auto-Aus-Countdown",
+    "entity_switch2": "Schalter Zone 2",
+    "entity_temp2": "Temperatur – Zone 2",
+    "entity_target_temp2": "Solltemperatur – Zone 2",
+    "dual": "Doppeldecke (zwei Zonen)",
+    "max_level": "Anzahl Stufen",
+    "ready_threshold": "Schwelle „Bereit“ (W)",
+    "show_auto_off": "Kachel Auto-Aus"
   },
   "light": {
     "ceiling_globe": "Deckenleuchte Kugel",
@@ -2885,5 +2895,33 @@
     "f_show_signal": "Wi-Fi tile",
     "f_show_chime": "Chime tile",
     "f_show_lock": "Lock tile"
+  },
+  "heated_blanket": {
+    "name": "Heizdecke",
+    "off": "Aus",
+    "heating": "Heizt",
+    "ready": "Bereit",
+    "alarm": "Störung",
+    "unavailable": "Nicht verfügbar",
+    "power": "Strom",
+    "energy": "Energie",
+    "cost": "Kosten",
+    "temp": "Temperatur",
+    "target": "Soll",
+    "level": "Stufe",
+    "timer": "Restzeit",
+    "auto_off": "Auto-Aus",
+    "temp2": "Temp. Zone 2",
+    "target2": "Soll Zone 2",
+    "level2": "Stufe Zone 2",
+    "zone1": "Zone 1",
+    "zone2": "Zone 2",
+    "btn_on": "Einschalten",
+    "btn_off": "Ausschalten",
+    "level_minus": "Stufe verringern",
+    "level_plus": "Stufe erhöhen",
+    "target_minus": "Soll senken",
+    "target_plus": "Soll erhöhen",
+    "alarm_alert": "Überhitzungs- oder Fehlerschutz ausgelöst"
   }
 }
