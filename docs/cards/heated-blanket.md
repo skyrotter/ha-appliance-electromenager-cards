@@ -1,5 +1,7 @@
 # Heated blanket
 
+![Heated blanket card: off, heating, level, ready, double zone](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/858-couverture-chauffante.gif)
+
 `custom:appliance-heated-blanket-card`: an electric heated blanket seen from above, with a quilted fabric, a folded hem and serpentine heating wires that glow orange (brighter at a higher level), a warm halo and heat shimmer. The hand control shows a pilot light (red = heating, green = temperature reached, flashing = fault) and a row of level LEDs. Four states: **Off**, **Heating**, **Ready** and **Fault**.
 
 Every entity is optional: a smart plug with a power sensor is enough for a conventional blanket (`entity_power` alone gives the state).
