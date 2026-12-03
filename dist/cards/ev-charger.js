@@ -33,7 +33,7 @@ class ApplianceEvChargerCard extends HTMLElement {
   static getStubConfig(hass) {
     // borne : puissance dont le nom évoque une borne / wallbox
     const S = (hass && hass.states) || {}, ids = Object.keys(S).filter((i) => i.startsWith('sensor.') && /charger|wallbox|borne|evse|zappi|easee|_ev_/i.test(i)), dc = (i) => (S[i].attributes || {}).device_class;
-    return { entity_power: ids.find((i) => dc(i) === 'power') || '', entity_session_energy: '', entity_car_soc: '', entity_status: '', max_power: 7400, price_per_kwh: 0.2 };
+    return { entity_power: ids.find((i) => dc(i) === 'power') || '', entity_session_energy: '', entity_session_miles: '', entity_car_soc: '', entity_status: '', max_power: 7400, price_per_kwh: 0.2 };
   }
 
   static getConfigForm() {
@@ -45,7 +45,7 @@ class ApplianceEvChargerCard extends HTMLElement {
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(),
         { name: 'entity_power', selector: { entity: { domain: 'sensor', device_class: 'power' } } },
-        { name: 'entity_session_energy', selector: { entity: { domain: 'sensor', device_class: 'energy' } } },
+        { name: 'entity_session_miles', selector: { entity: { domain: 'sensor', device_class: 'distance' } } },
         { name: 'entity_car_soc', selector: { entity: { domain: 'sensor' } } },
         { name: 'entity_status', selector: { entity: { domain: ['sensor', 'binary_sensor', 'select'] } } },
         { name: 'entity_cost', selector: { entity: { domain: 'sensor' } } },
@@ -77,6 +77,7 @@ class ApplianceEvChargerCard extends HTMLElement {
           { name: 'show_cost', selector: { boolean: {} }, default: true },
           { name: 'show_climate', selector: { boolean: {} }, default: true },
           { name: 'show_doors', selector: { boolean: {} }, default: true },
+          { name: 'show_miles', selector: { boolean: {} }, default: true },
         ] },
         ...window.applianceActionFields,
         window.applianceLanguageField(I18N_EV),
@@ -88,7 +89,8 @@ class ApplianceEvChargerCard extends HTMLElement {
   setConfig(config) {
     if (window.applianceSize) window.applianceSize(this, config);
     this._config = { show_power: true, show_energy: true, show_soc: true, show_status: true, show_duration: true, show_cost: true,
-      max_power: 7400, price_per_kwh: 0.2, car_color: '#3d6fb6', show_climate: true, show_doors: true, car_model: 'generic', ...config };
+      max_power: 7400, price_per_kwh: 0.2, car_color: '#3d6fb6', show_climate: true, show_doors: true, show_miles: true,
+           car_model: 'generic', show_miles: true, ...config };
     this._built = false; this._build();
   }
   set hass(h) {
@@ -374,6 +376,7 @@ class ApplianceEvChargerCard extends HTMLElement {
     if (w !== null && ps && /kw/i.test(ps.attributes.unit_of_measurement || '')) w *= 1000;
     const energy = this._kwh(c.entity_session_energy), soc = this._num(this._socId());
     let cost = this._num(c.entity_cost);
+    let miles = this._num(c.entity_session_miles);
     if (cost === null && energy !== null && c.price_per_kwh && Number.isFinite(window.appliancePrice(this._hass, c.price_per_kwh, this, c.entity_session_energy))) cost = energy * window.appliancePrice(this._hass, c.price_per_kwh, this, c.entity_session_energy);
     let st = this._status(w || 0);
     const pl = this._flag(c.entity_plugged), clim = this._flag(c.entity_climate), doors = this._flag(c.entity_doors);
@@ -417,6 +420,7 @@ class ApplianceEvChargerCard extends HTMLElement {
     // Devise : option `currency`, sinon l'unité du capteur de coût, sinon €.
     const cs = c.entity_cost && this._hass.states[c.entity_cost];
     const costU = c.currency || (cs && cs.attributes && cs.attributes.unit_of_measurement) || '€';
+    if (c.show_miles) it.push([this._l('miles'), f(miles, 1, 'mi'), c.entity_session_miles]);
     if (c.show_cost) it.push([this._l('cost'), f(cost, 2, costU), c.entity_cost || c.entity_session_energy]);
     if (c.show_climate && c.entity_climate && clim !== null) it.push([this._l('climate'), clim ? this._t(this._climMode() === 'heat' ? 'climate_heat' : 'climate_cool') : this._t('climate_off'), c.entity_climate]);
     if (c.show_doors && c.entity_doors && doors !== null) it.push([this._l('doors'), doors ? this._t('doors_open') : this._t('doors_closed'), [].concat(c.entity_doors)[0]]);
