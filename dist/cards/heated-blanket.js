@@ -177,6 +177,15 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     _num(id) { return window.applianceNum(this._st(id)); }
     _unit(id, d) { const s = this._st(id); return String((s && s.attributes && s.attributes.unit_of_measurement) || d).trim(); }
     _fmt(v, d = 0) { return isNaN(v) ? '--' : v.toLocaleString(window.applianceLocale(this._c, this._hass), { maximumFractionDigits: d, minimumFractionDigits: 0 }); }
+    // coût : précision d'affichage de l'entité (HA : hass.entities[id].display_precision) si elle existe, sinon 2 décimales,
+    // jusqu'à 4 pour un montant sous 1 (coûts journaliers : 0,0312 et non 0)
+    _fmtCost(v, id) {
+      if (isNaN(v)) return '--';
+      const e = id && this._hass.entities && this._hass.entities[id], dp = e && e.display_precision != null ? Number(e.display_precision) : NaN;
+      const loc = window.applianceLocale(this._c, this._hass);
+      if (isFinite(dp) && dp >= 0 && dp <= 6) return v.toLocaleString(loc, { minimumFractionDigits: dp, maximumFractionDigits: dp });
+      return v.toLocaleString(loc, { minimumFractionDigits: 2, maximumFractionDigits: Math.abs(v) > 0 && Math.abs(v) < 1 ? 4 : 2 });
+    }
     _more(id) { if (id) this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: id }, bubbles: true, composed: true })); }
     _dual() { const c = this._c; return c.dual === true || (c.dual !== false && ZONE2.some((k) => c[k])); }
     _switchId(z = 1) { const c = this._c; return z === 2 ? c.entity_switch2 || '' : c.entity_switch || (/^(switch|input_boolean|fan|climate|light)\./.test(c.entity_status || '') ? c.entity_status : ''); }
@@ -356,7 +365,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const V = {
         power: [c.entity_power, isNaN(pw) ? '--' : (pw >= 1000 ? this._fmt(pw / 1000, 2) : this._fmt(pw, pw < 10 ? 1 : 0)), isNaN(pw) ? '' : (pw >= 1000 ? 'kW' : 'W')],
         energy: [c.entity_energy, this._fmt(energy, 2), this._unit(c.entity_energy, 'kWh')],
-        cost: [c.entity_cost || (c.price_per_kwh && c.entity_energy), this._fmt(cost, 2), costU],
+        cost: [c.entity_cost || (c.price_per_kwh && c.entity_energy), this._fmtCost(cost, c.entity_cost), costU],
         temp: [c.entity_temp, this._fmt(this._tempOf(1), 1), tc.unit],
         temp2: [dual && c.entity_temp2, this._fmt(this._tempOf(2), 1), tc.unit],
         target: [c.entity_target_temp, this._fmt(this._targetOf(1), 1), tc.unit],
