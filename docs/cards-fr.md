@@ -284,6 +284,16 @@ entity_heat_level: number.couverture_niveau
 entity_auto_off: sensor.couverture_arret_auto
 ```
 
+**Interrupteur simple** (`custom:appliance-simple-switch-card`) : interrupteur mural à bascule pour tout appareil qu'on allume / éteint sans plus de détail (ballon d'eau chaude sur relais Zigbee, pompe, VMC…). Appui sur la bascule ou sur le bouton = marche / arrêt ; tuiles facultatives : temps depuis le dernier changement, programmation (`entity_schedule`), prochain changement (`entity_next`), puissance (`entity_power`). Seule `entity` est nécessaire.
+
+```yaml
+type: custom:appliance-simple-switch-card
+name: Eau chaude
+entity: switch.relais_eau_chaude
+entity_power: sensor.relais_eau_chaude_puissance
+entity_schedule: schedule.eau_chaude
+```
+
 **Compteur de chaleur** (`custom:appliance-heat-meter-card`) : chauffage urbain / collectif, compteur à ultrasons (Landis+Gyr UH50 / T350, Kamstrup Multical, Sharky…) avec écran LCD, tuyau de départ rouge (fin) et de retour bleu (plus gros) avec particules animées, radiateur à eau, ondes de chaleur et badge puissance / ΔT. Tous les capteurs sont facultatifs : `entity_energy` (Wh, kWh, MWh, GJ), `entity_supply_temp` (départ Tv), `entity_return_temp` (retour Tr), `entity_power` (W, kW, MW ; **sans lui, la puissance est calculée** : débit × ΔT × 1,163), `entity_flow` (L/h, L/min, m³/h), `entity_water_volume`, `entity_room_temp`, `power_threshold` (kW, seuil « Chauffe en cours »). Voir [heat-meter.md](cards/heat-meter.md).
 
 ```yaml

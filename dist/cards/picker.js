@@ -87,7 +87,7 @@
   const CATS = {
     kitchen: 'washer washer-dryer dryer dishwasher oven microwave fridge chest-freezer drawer-freezer hob air-fryer coffee-maker thermomix cookeo kettle toaster range-hood wine-cooler beer-tap contact-grill bbq-thermometer deep-fryer kitchen-timer oven-hob',
     climate: 'water-heater thermo-heater fan-heater heated-blanket infrared-panel underfloor-heating radiator towel-dryer pellet-stove pellet-boiler gas-boiler diesel-heater water-heat-pump air-water-heat-pump ac-split portable-ac heat-pump vmc room-climate trv dehumidifier humidifier air-purifier airbowl breezer air-quality co2-monitor barometer weather-station weather fan ceiling-fan',
-    energy: 'solar solar-house energy-monitor battery ev-charger linky water-meter heat-meter gas-meter gas-cylinder electric-meter ups smart-plug power-strip phone-charger tool-charger',
+    energy: 'solar solar-house energy-monitor battery ev-charger linky water-meter heat-meter gas-meter gas-cylinder electric-meter ups smart-plug simple-switch power-strip phone-charger tool-charger',
     water: 'pool-pump dosing-pump pool-robot jacuzzi inflatable-spa sauna aquarium reef-aquarium irrigation rain-gauge plant-monitor water-pump industrial-pump sump-pump rainwater-tank water-valve smart-tap water-softener water-filter robot-mower-solo',
     security: 'barrier sliding-gate swing-gate garage-door mailbox smart-lock door-sensor motion-sensor alarm-keypad smoke-detector leak-detector camera nvr video-doorbell',
     lighting: 'light-bulb color-bulb filament-bulb pendant-light pendant-cluster desk-lamp floor-lamp chandelier garden-spotlight pool-spot ceiling-spot ceiling-globe christmas-tree garland led-strip hue-sync-box',

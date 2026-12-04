@@ -1758,7 +1758,10 @@
     "dual": "Double blanket (two zones)",
     "max_level": "Number of levels",
     "ready_threshold": "Ready threshold (W)",
-    "show_auto_off": "Auto shut-off tile"
+    "show_auto_off": "Auto shut-off tile",
+    "entity_schedule": "Schedule",
+    "show_schedule": "Show schedule",
+    "show_led": "Show indicator LED"
   },
   "light": {
     "white_warm": "Warm white",
@@ -3938,5 +3941,21 @@
     "target_minus": "Lower target",
     "target_plus": "Higher target",
     "alarm_alert": "Overheat or fault protection triggered"
+  },
+  "simple_switch": {
+    "name": "Simple switch",
+    "on": "On",
+    "off": "Off",
+    "unavailable": "Unavailable",
+    "power": "Power",
+    "since": "Since",
+    "on_since": "On for",
+    "off_since": "Off for",
+    "schedule": "Schedule",
+    "schedule_on": "Active",
+    "schedule_off": "Paused",
+    "next": "Next change",
+    "btn_on": "Turn on",
+    "btn_off": "Turn off"
   }
 }

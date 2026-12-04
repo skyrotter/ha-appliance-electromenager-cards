@@ -273,6 +273,7 @@ Clique em um cartão para consultar as opções e os exemplos.
 | [Notebook](docs/cards/towel-rack-pc-laptop.md) | `custom:appliance-laptop-card` |
 | [Filtro de linha](docs/cards/plugs-piano-garland.md) | `custom:appliance-power-strip-card` |
 | [Tomada inteligente](docs/cards/plugs-piano-garland.md) | `custom:appliance-smart-plug-card` |
+| [Interruptor simples (estilo interruptor de luz)](docs/cards/simple-switch.md) | `custom:appliance-simple-switch-card` |
 | [Impressora / scanner](docs/cards/printer.md) | `custom:appliance-printer-card` |
 | [Carregador de celular](docs/cards/plugs-piano-garland.md) | `custom:appliance-phone-charger-card` |
 | [Piano digital](docs/cards/plugs-piano-garland.md) | `custom:appliance-piano-card` |

@@ -1746,7 +1746,10 @@
     "dual": "Manta doble (dos zonas)",
     "max_level": "Número de niveles",
     "ready_threshold": "Umbral «lista» (W)",
-    "show_auto_off": "Mosaico apagado auto"
+    "show_auto_off": "Mosaico apagado auto",
+    "entity_schedule": "Programación",
+    "show_schedule": "Mostrar la programación",
+    "show_led": "Mostrar el piloto"
   },
   "light": {
     "ceiling_globe": "Plafón globo",
@@ -3716,5 +3719,21 @@
     "target_minus": "Bajar objetivo",
     "target_plus": "Subir objetivo",
     "alarm_alert": "Protección por sobrecalentamiento o fallo activada"
+  },
+  "simple_switch": {
+    "name": "Interruptor simple",
+    "on": "Encendido",
+    "off": "Apagado",
+    "unavailable": "No disponible",
+    "power": "Potencia",
+    "since": "Desde",
+    "on_since": "Encendido desde",
+    "off_since": "Apagado desde",
+    "schedule": "Programación",
+    "schedule_on": "Activa",
+    "schedule_off": "En pausa",
+    "next": "Próximo cambio",
+    "btn_on": "Encender",
+    "btn_off": "Apagar"
   }
 }
