@@ -288,6 +288,18 @@ entity_heat_level: number.couverture_niveau
 entity_auto_off: sensor.couverture_arret_auto
 ```
 
+**Masseur de pieds** (`custom:appliance-foot-massager-card`) : masseur shiatsu vu de dessus, deux logements avec leurs rouleaux de pétrissage (ils montent et descendent, plus vite à un niveau plus élevé), le cadre pointillé et les coussins latéraux de la compression d'air (ils pulsent) et un rougeoiement orange quand la chaleur est active ; le bandeau de l'illustration reprend celui de l'appareil (voyants de durée 15 / 30 min, voyants L / M / H du pétrissage et de la compression, anneaux chaleur et marche). Dessous : le temps restant en grand avec sa barre de progression, et un bouton par fonction comme sur la télécommande : marche, durée, chaleur, pétrissage, compression d'air. Pensée pour les appareils à **télécommande infrarouge sans retour d'état** (Harmony, HarmonyNG, Broadlink…) : chaque fonction prend une entité (`entity_switch`, `entity_timer`, `entity_heat`, `entity_kneading`, `entity_air` : `button`, `script`, `scene`, `switch`, `select`, `number`) ou une action (`action_switch`, `action_timer`, `action_heat`, `action_kneading`, `action_air` : `remote.send_command`…). La carte retient l'état commandé (conservé dans le navigateur, `assumed_state: false` pour l'éviter) et lance un compte à rebours de la durée choisie (`durations`, `[15, 30]` ; `default_duration`, 15 min) ; l'appareil est considéré à l'arrêt à la fin. Dès qu'une vraie entité existe (`entity_status`, interrupteur, `select` / `number` de niveau, `entity_remaining`, minuteur), elle prend le dessus. Aucun capteur de puissance n'est nécessaire : `entity_power` (au-dessus de `off_threshold`, 5 W) et `entity_energy` sont facultatifs. Les tuiles chaleur, pétrissage, compression et durée n'apparaissent que sans les boutons (`show_buttons: false` ou `compact: true`). Fiche : [docs/cards/foot-massager.md](cards/foot-massager.md).
+
+```yaml
+type: custom:appliance-foot-massager-card
+name: Masseur de pieds
+entity_switch: button.masseur_marche
+entity_timer: button.masseur_duree
+entity_heat: button.masseur_chaleur
+entity_kneading: button.masseur_petrissage
+entity_air: button.masseur_compression
+```
+
 **Interrupteur simple** (`custom:appliance-simple-switch-card`) : interrupteur mural à bascule pour tout appareil qu'on allume / éteint sans plus de détail (ballon d'eau chaude sur relais Zigbee, pompe, VMC…). Appui sur la bascule ou sur le bouton = marche / arrêt ; tuiles facultatives : temps depuis le dernier changement, programmation (`entity_schedule`), prochain changement (`entity_next`), puissance (`entity_power`). Seule `entity` est nécessaire.
 
 ```yaml

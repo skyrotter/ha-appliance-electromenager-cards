@@ -131,6 +131,7 @@ Clique num cartão para consultar as opções e os exemplos.
 | [Aquecedor de água termodinâmico](docs/cards/thermo-heater.md) | `custom:appliance-thermo-heater-card` |
 | [Termoventilador (elétrico compacto)](docs/cards/fan-heater.md) | `custom:appliance-fan-heater-card` |
 | [Manta elétrica (aquecida)](docs/cards/heated-blanket.md) | `custom:appliance-heated-blanket-card` |
+| [Massajador de pés (shiatsu)](docs/cards/foot-massager.md) | `custom:appliance-foot-massager-card` |
 | [Painel de aquecimento por infravermelhos](docs/cards/infrared-panel.md) | `custom:appliance-infrared-panel-card` |
 | [Piso radiante (água ou elétrico)](docs/cards/underfloor-heating.md) | `custom:appliance-underfloor-heating-card` |
 | [Radiador elétrico](docs/cards/radiator.md) | `custom:appliance-radiator-card` |
