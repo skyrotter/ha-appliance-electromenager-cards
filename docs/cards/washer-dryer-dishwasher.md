@@ -45,6 +45,17 @@ power: sensor.dishwasher_plug_power
 estimate: true
 ```
 
+### Typical cycle duration (`typical_duration`)
+
+If the estimate stays on "Almost done" (a dishwasher with long pauses below `threshold`, split by the history into short cycles), or if there is no `power` history at all, set the usual duration of your program in minutes. It replaces the median of the history, and the start of the cycle is then taken from the state of `entity`, so no power sensor is needed:
+
+```yaml
+type: custom:appliance-dishwasher-card
+entity: sensor.dishwasher_status
+estimate: true
+typical_duration: 150
+```
+
 It works best when you mostly use the same program. A `remaining` or `progress` sensor, when set, wins over the estimate. Cycles are split like `last_cycle` (`threshold`, `cycle_gap`); at least one complete cycle in the history is needed.
 
 `progress_reverse: true` turns the progress bar into a countdown: it starts full and empties as the cycle runs, and is gone at 100 %.
