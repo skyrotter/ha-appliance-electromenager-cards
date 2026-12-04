@@ -1253,6 +1253,8 @@
     "temperature_unit": "Temperature unit (empty: automatic)",
     "threshold": "Power threshold (W)",
     "travel_time": "Travel time (s)",
+    "pedestrian_time": "Pedestrian opening time (s)",
+    "pedestrian_position": "Pedestrian opening position (%)",
     "water_level_full": "Full pool water level",
     "water_level_min": "Minimum water level",
     "water_max": "Max water temperature",

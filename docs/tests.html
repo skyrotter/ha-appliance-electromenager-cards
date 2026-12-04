@@ -1602,6 +1602,17 @@ ok('card size / grid',typeof c.el.getCardSize()==='number'&&c.el.getGridOptions(
  c=card('sliding-gate',{entity:'binary_sensor.g',invert:true},[mk('binary_sensor.g','on')]); ok('sliding binary invert -> closed',/closed/.test(cls(c)),cls(c));
  ok('binary_sensor without control -> no buttons',c.sr.getElementById('accctl').classList.contains('hide'));
  c=card('sliding-gate',{entity:'binary_sensor.g',entity_power:'sensor.p'},[mk('binary_sensor.g','off'),mk('sensor.p',120,W)]); ok('sliding power above threshold -> moving',/moving/.test(cls(c)),cls(c));
+ // #879 : le dessin réagit tout de suite aux boutons, stop fige, ouverture piéton entrouverte
+ {const pos=(c)=>Number(c.sr.querySelector('.scene, [style*="--acc-p"]')?.style.getPropertyValue('--acc-p')||NaN);
+  c=card('sliding-gate',{entity:'cover.g',travel_time:15,entity_pedestrian:'button.ped'},[mk('cover.g','closed'),mk('button.ped','unknown')]);
+  c.sr.querySelector('[data-a=open]').click(); ok('#879 open press: opening at once, before any state change',/opening/.test(cls(c))&&/moving/.test(cls(c))&&c.sr.querySelector('[data-a=open]').disabled,cls(c));
+  c.sr.querySelector('[data-a=stop]').click(); ok('#879 stop press: movement stops at once (partial or closed, not moving)',!/moving|opening|closing/.test(cls(c)),cls(c));
+  c=card('sliding-gate',{entity:'cover.g',travel_time:15},[mk('cover.g','open')]); c.sr.querySelector('[data-a=close]').click(); ok('#879 close press: closing at once',/closing/.test(cls(c))&&/moving/.test(cls(c)),cls(c));
+  c.el._hass=hassOf([{...mk('cover.g','closing'),last_updated:'x1'}]); c.el._render(); ok('#879 real state takes over once it changes',/closing/.test(cls(c)),cls(c));
+  c=card('sliding-gate',{entity:'cover.g',travel_time:10,entity_pedestrian:'button.ped',pedestrian_time:0.05,pedestrian_position:40},[mk('cover.g','closed'),mk('button.ped','unknown')]);
+  c.sr.querySelector('[data-a=pedestrian]').click(); ok('#879 pedestrian: opening at once + button.press',/opening/.test(cls(c))&&c.h.calls.some((x)=>x[0]==='button'&&x[1]==='press'),cls(c));
+  await new Promise((r)=>setTimeout(r,300)); ok('#879 pedestrian: stops ajar (partial 40 %) after pedestrian_time',/partial/.test(cls(c))&&!/moving/.test(cls(c))&&/40/.test(c.sr.getElementById('accbadge').textContent),cls(c)+c.sr.getElementById('accbadge').textContent);
+ }
  c=card('swing-gate',{entity:'binary_sensor.g',entity_control:'button.b'},[mk('binary_sensor.g','off')]);
  c.sr.querySelector('[data-a=command]').click(); ok('swing impulse -> button.press',JSON.stringify(c.h.calls[0])==='["button","press",{"entity_id":"button.b"}]',JSON.stringify(c.h.calls));
  ok('swing two leaves',c.sr.querySelectorAll('.leaf').length===2);

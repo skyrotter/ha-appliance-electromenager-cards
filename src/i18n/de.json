@@ -1050,6 +1050,8 @@
     "temperature_unit": "Temperatureinheit (leer: automatisch)",
     "threshold": "Leistungsschwelle (W)",
     "travel_time": "Laufzeit des Motors (s)",
+    "pedestrian_time": "Laufzeit Fußgängeröffnung (s)",
+    "pedestrian_position": "Position Fußgängeröffnung (%)",
     "water_level_full": "Wasserstand „voll“",
     "water_level_min": "Minimaler Wasserstand",
     "water_max": "Max. Wassertemperatur",

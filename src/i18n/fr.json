@@ -1253,6 +1253,8 @@
     "temperature_unit": "Unité de température (vide : automatique)",
     "threshold": "Seuil de puissance (W)",
     "travel_time": "Temps de course (s)",
+    "pedestrian_time": "Temps de l'ouverture piéton (s)",
+    "pedestrian_position": "Position de l'ouverture piéton (%)",
     "water_level_full": "Niveau d'eau « plein »",
     "water_level_min": "Niveau d'eau minimal",
     "water_max": "Température max de l'eau",
