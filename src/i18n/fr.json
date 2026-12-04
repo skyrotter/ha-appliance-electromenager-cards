@@ -1963,6 +1963,7 @@
     "model_netatmo_trv": "Tête Netatmo (1re génération)",
     "model_netatmo_trv2": "Tête Netatmo (nouvelle)",
     "model_danfoss": "Tête Danfoss Ally",
+    "model_homematic": "Tête Homematic",
     "model_shelly": "Tête Shelly TRV",
     "model_somfy": "Tête Somfy io",
     "duration": "Durée",

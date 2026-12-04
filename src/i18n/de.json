@@ -1680,6 +1680,7 @@
     "model_netatmo_trv": "Netatmo-Thermostat (1. Gen.)",
     "model_netatmo_trv2": "Netatmo-Thermostat (neu)",
     "model_danfoss": "Danfoss Ally Thermostat",
+    "model_homematic": "Homematic Heizkörperthermostat",
     "model_shelly": "Shelly TRV Thermostat",
     "model_somfy": "Somfy io Thermostat",
     "duration": "Dauer",

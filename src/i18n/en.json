@@ -1963,6 +1963,7 @@
     "model_netatmo_trv": "Netatmo valve (1st gen.)",
     "model_netatmo_trv2": "Netatmo valve (new)",
     "model_danfoss": "Danfoss Ally valve",
+    "model_homematic": "Homematic valve",
     "model_shelly": "Shelly TRV valve",
     "model_somfy": "Somfy io valve",
     "duration": "Duration",

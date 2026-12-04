@@ -1963,6 +1963,7 @@
     "model_netatmo_trv": "Válvula Netatmo (1ª geração)",
     "model_netatmo_trv2": "Válvula Netatmo (nova)",
     "model_danfoss": "Válvula Danfoss Ally",
+    "model_homematic": "Válvula Homematic",
     "model_shelly": "Válvula Shelly TRV",
     "model_somfy": "Válvula Somfy io",
     "duration": "Duração",
