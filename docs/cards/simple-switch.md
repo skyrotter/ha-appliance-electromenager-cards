@@ -2,6 +2,8 @@
 
 `custom:appliance-simple-switch-card`
 
+![Simple switch card: off, on, off](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/868-interrupteur-simple.gif)
+
 A wall light switch (rocker on a plate) for anything you just turn on and off without caring what it drives: a hot water tank on a Zigbee relay, a pump, a ventilation fan… Tap the rocker to switch. On: the top half is pressed in, the indicator LED is green and a soft glow appears. Off: the bottom half is pressed in.
 
 Only `entity` is needed.
