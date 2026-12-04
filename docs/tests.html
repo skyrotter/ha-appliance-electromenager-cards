@@ -732,10 +732,10 @@ c=card('garland',{entity:'light.g'},[mk('light.g','off')]); ok('garland off',has
 {const hc=(c)=>c.sr.querySelector('ha-card').className, bd=(c)=>c.sr.getElementById('sbbadge').textContent, tv=(c,k)=>c.sr.querySelector(`.tile[data-k="${k}"] .v`).textContent, hid=(c,k)=>c.sr.querySelector(`.tile[data-k="${k}"]`).classList.contains('hide');
  let c=card('solarbank',{name:'sb0'},[]); ok('solarbank: no entity -> unavailable',/unavailable/.test(hc(c)),hc(c));
  const E={entity_soc:'sensor.soc',entity_solar:'sensor.pv',entity_output:'sensor.out',entity_battery_power:'sensor.bat'};
- c=card('solarbank',{name:'sb1',...E},[mk('sensor.soc',60,{unit_of_measurement:'%'}),mk('sensor.pv',400,W),mk('sensor.out',100,W),mk('sensor.bat',300,W)]); ok('solarbank: charging + solar flow',/charging/.test(hc(c))&&/pvon/.test(hc(c))&&/outon/.test(hc(c)),hc(c));
+ c=card('solarbank',{name:'sb1',...E,style:'illustration'},[mk('sensor.soc',60,{unit_of_measurement:'%'}),mk('sensor.pv',400,W),mk('sensor.out',100,W),mk('sensor.bat',300,W)]); ok('solarbank: charging + solar flow',/charging/.test(hc(c))&&/pvon/.test(hc(c))&&/outon/.test(hc(c)),hc(c));
  ok('solarbank: tiles filled',/60/.test(tv(c,'soc'))&&/400/.test(tv(c,'solar'))&&/100/.test(tv(c,'out')),tv(c,'soc')+tv(c,'solar'));
  ok('solarbank: single module fills 60%',c.sr.querySelectorAll('.mod').length===1&&Math.abs(+c.sr.querySelector('.fill').getAttribute('height')/ +c.sr.querySelector('.fill').dataset.h-0.6)<0.02);
- c=card('solarbank',{name:'sb2',...E,expansion:2},[mk('sensor.soc',50),mk('sensor.pv',0,W),mk('sensor.out',200,W),mk('sensor.bat',-200,W)]); ok('solarbank: discharging, 3 modules, 1.5 filled',/discharging/.test(hc(c))&&!/pvon/.test(hc(c))&&c.sr.querySelectorAll('.mod').length===3,hc(c));
+ c=card('solarbank',{name:'sb2',...E,expansion:2,style:'illustration'},[mk('sensor.soc',50),mk('sensor.pv',0,W),mk('sensor.out',200,W),mk('sensor.bat',-200,W)]); ok('solarbank: discharging, 3 modules, 1.5 filled',/discharging/.test(hc(c))&&!/pvon/.test(hc(c))&&c.sr.querySelectorAll('.mod').length===3,hc(c));
  const fl=[...c.sr.querySelectorAll('.fill')].map((f)=>+f.getAttribute('height')/ +f.dataset.h); ok('solarbank: stack fills bottom up',fl[0]>0.98&&Math.abs(fl[1]-0.5)<0.03&&fl[2]<0.02,fl.join());
  c=card('solarbank',{name:'sb3',...E,invert_power:true},[mk('sensor.soc',60),mk('sensor.pv',0,W),mk('sensor.out',200,W),mk('sensor.bat',200,W)]); ok('solarbank: invert_power',/discharging/.test(hc(c)),hc(c));
  c=card('solarbank',{name:'sb4',entity_soc:'sensor.soc',entity_solar:'sensor.pv',entity_output:'sensor.out'},[mk('sensor.soc',60),mk('sensor.pv',500,W),mk('sensor.out',150,W)]); ok('solarbank: battery power derived (solar - output)',/charging/.test(hc(c)),hc(c));
@@ -744,6 +744,10 @@ c=card('garland',{entity:'light.g'},[mk('light.g','off')]); ok('garland off',has
  c=card('solarbank',{name:'sb7',...E,entity_cloud:'binary_sensor.cl'},[mk('sensor.soc',60),mk('sensor.pv',0,W),mk('sensor.out',0,W),mk('sensor.bat',0,W),mk('binary_sensor.cl','off')]); ok('solarbank: cloud off -> offline',/offline/.test(hc(c)),hc(c));
  c=card('solarbank',{name:'sb8',...E,capacity_wh:2700},[mk('sensor.soc',50),mk('sensor.pv',500,W),mk('sensor.out',0,W),mk('sensor.bat',500,W)]); ok('solarbank: time to full',!hid(c,'time')&&/2 h 42/.test(tv(c,'time')),tv(c,'time'));
  c=card('solarbank',{name:'sb9',...E,show_solar:false,entity_daily_yield:'sensor.d'},[mk('sensor.soc',50),mk('sensor.pv',500,W),mk('sensor.out',0,W),mk('sensor.bat',500,W),mk('sensor.d',3200,{unit_of_measurement:'Wh'})]); ok('solarbank: show_solar:false hides tile, daily yield Wh->kWh',hid(c,'solar')&&/3[.,]2/.test(tv(c,'daily')),tv(c,'daily'));
+ c=card('solarbank',{name:'sp1',...E,expansion:2},[mk('sensor.soc',50),mk('sensor.pv',500,W),mk('sensor.out',100,W),mk('sensor.bat',400,W)]); const g=c.sr.getElementById('sbgauge');
+ ok('solarbank photo (default): Solarbank + 2 expansion photos, Power Dock, 6 LEDs',c.sr.querySelector('svg.photo')&&c.sr.querySelectorAll('svg > g:not(.refl) image').length===4&&c.sr.querySelectorAll('.dled').length===6,c.sr.querySelectorAll('svg > g:not(.refl) image').length);
+ ok('solarbank photo: light bar gauge at 50%',Math.abs((+g.getAttribute('x2')-68)/(260-68)-0.5)<0.01,g.getAttribute('x2'));
+ c=card('solarbank',{name:'sp2',...E},[mk('sensor.soc',50),mk('sensor.pv',0,W),mk('sensor.out',300,W),mk('sensor.bat',-300,W)]); ok('solarbank photo: no expansion -> Solarbank + Power Dock only, discharging',c.sr.querySelectorAll('svg > g:not(.refl) image').length===2&&/discharging/.test(hc(c))&&/outon/.test(hc(c)),hc(c));
  document.querySelectorAll('appliance-solarbank-card').forEach((e)=>e.remove());
 }
 // spa gonflable : fonctions indépendantes, couvercle, lumière, défaut, boutons

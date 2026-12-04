@@ -4140,6 +4140,9 @@
     "f_show_mode": "Bloco modo",
     "f_show_savings": "Bloco poupança",
     "f_show_co2": "Bloco CO₂",
-    "f_animations": "Animações"
+    "f_animations": "Animações",
+    "f_style": "Estilo",
+    "style_photo": "Fotografia",
+    "style_illustration": "Ilustração"
   }
 }

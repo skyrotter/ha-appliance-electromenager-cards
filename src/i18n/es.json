@@ -3918,6 +3918,9 @@
     "f_show_mode": "Tarjeta modo",
     "f_show_savings": "Tarjeta ahorro",
     "f_show_co2": "Tarjeta CO₂",
-    "f_animations": "Animaciones"
+    "f_animations": "Animaciones",
+    "f_style": "Estilo",
+    "style_photo": "Foto",
+    "style_illustration": "Ilustración"
   }
 }

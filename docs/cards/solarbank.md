@@ -4,7 +4,9 @@
 
 <p align="center"><img src="../609-anker-solix.gif" width="360" alt="Anker Solix Solarbank card: solar panels, battery stack on its Power Dock, house"></p>
 
-**Anker Solix Solarbank 3 / 4** on its **Power Dock**, with up to 5 **expansion batteries** stacked on top: solar panels on the left, house on the right. Every module fills from the bottom up with the state of charge (green → orange → red when low), the dock LED shows the state (charging, supplying the house, solar direct, standby, fault, offline) and the flows move along the cables: yellow from the panels to the battery, blue from the dock to the house, faster as the power rises.
+By default (`style: photo`) the card shows the cut-out photos of the **Solarbank**, its **expansion batteries** stacked below and the **Power Dock**, with a state-coloured halo and a floor reflection: the light bar of the Solarbank becomes the charge gauge, the six Power Dock LEDs chase while power goes to the home, and animated current lines link the solar node, the battery, the Power Dock and the output node. `style: illustration` keeps the drawn version below.
+
+Drawn version: **Anker Solix Solarbank 3 / 4** on its **Power Dock**, with up to 5 **expansion batteries** stacked on top: solar panels on the left, house on the right. Every module fills from the bottom up with the state of charge (green → orange → red when low), the dock LED shows the state (charging, supplying the house, solar direct, standby, fault, offline) and the flows move along the cables: yellow from the panels to the battery, blue from the dock to the house, faster as the power rises.
 
 Made for the [Anker Solix integration](https://github.com/thomluther/ha-anker-solix) (all entities are optional, pick the ones your system provides):
 
@@ -30,6 +32,7 @@ entity_cloud: binary_sensor.system_cloud_status
 
 | Option | Default | Role |
 |---|---|---|
+| `style` | `photo` | `photo` (product photos) or `illustration` (drawing with panels and house) |
 | `entity_soc` | | Charge level (%) |
 | `entity_solar` | | Solar power (W) |
 | `entity_output` | | Power sent to the home (W) |

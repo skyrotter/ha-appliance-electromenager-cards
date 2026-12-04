@@ -3126,6 +3126,9 @@
     "f_show_mode": "Kachel Modus",
     "f_show_savings": "Kachel Ersparnis",
     "f_show_co2": "Kachel CO₂",
-    "f_animations": "Animationen"
+    "f_animations": "Animationen",
+    "f_style": "Stil",
+    "style_photo": "Foto",
+    "style_illustration": "Illustration"
   }
 }

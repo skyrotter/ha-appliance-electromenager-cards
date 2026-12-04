@@ -4140,6 +4140,9 @@
     "f_show_mode": "Tuile mode",
     "f_show_savings": "Tuile économies",
     "f_show_co2": "Tuile CO₂",
-    "f_animations": "Animations"
+    "f_animations": "Animations",
+    "f_style": "Style",
+    "style_photo": "Photo",
+    "style_illustration": "Illustration"
   }
 }

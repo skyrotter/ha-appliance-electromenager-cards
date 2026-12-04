@@ -4140,6 +4140,9 @@
     "f_show_mode": "Mode tile",
     "f_show_savings": "Savings tile",
     "f_show_co2": "CO₂ tile",
-    "f_animations": "Animations"
+    "f_animations": "Animations",
+    "f_style": "Style",
+    "style_photo": "Photo",
+    "style_illustration": "Illustration"
   }
 }
