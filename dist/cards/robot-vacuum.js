@@ -80,6 +80,16 @@ class ApplianceRobotVacuumCard extends HTMLElement {
   }
 
   _st(id) { return id && this._hass && this._hass.states[id]; }
+  // durée en minutes : unité du capteur (s, min, h, j) ou texte H:MM:SS ; sans unité, la valeur est en minutes
+  _minutes(id) {
+    const s = this._st(id); if (!s || ['unavailable', 'unknown'].includes(s.state)) return null;
+    const raw = String(s.state).trim();
+    if (/^\d+:\d{2}(:\d{2})?$/.test(raw)) { const p = raw.split(':').map(Number); return p.length === 3 ? p[0] * 60 + p[1] + p[2] / 60 : p[0] * 60 + p[1]; }
+    const n = parseFloat(raw.replace(',', '.')); if (!Number.isFinite(n)) return null;
+    const u = String((s.attributes && s.attributes.unit_of_measurement) || '').trim().toLowerCase();
+    return /^(s|sec|secs|second|seconds|sek)$/.test(u) ? n / 60 : /^(h|hr|hrs|hour|hours|std)$/.test(u) ? n * 60 : /^(d|day|days|j|t)$/.test(u) ? n * 1440 : n;
+  }
+
   _num(id) {
     const s = this._st(id); if (!s || ['unavailable', 'unknown'].includes(s.state)) return null;
     const n = parseFloat(s.state); return Number.isFinite(n) ? n : null;
@@ -108,7 +118,7 @@ class ApplianceRobotVacuumCard extends HTMLElement {
     r.getElementById('btns').style.display = c.show_buttons ? '' : 'none';
 
     const batt = this._num(c.entity_battery) ?? (a.battery_level ?? null);
-    const area = this._num(c.entity_area), time = this._num(c.entity_time);
+    const area = this._num(c.entity_area), time = this._minutes(c.entity_time);
     const it = [], compact = c.layout === 'compact';
     if (compact) {
       r.getElementById('card').dataset.st = st;
