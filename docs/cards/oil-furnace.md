@@ -2,6 +2,8 @@
 
 `custom:appliance-oil-furnace-card`
 
+![Oil furnace card: off, igniting, heating, post-purge](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/867-chaudiere-fioul.gif)
+
 **Oil furnace** (heating oil boiler): the boiler cabinet with its flame porthole, the burner with its motor and fan on the side, the flue and the heating oil tank with its level. States: off, standby, igniting (spark, small flames), heating (flames sized by `entity_modulation`), post-purge (fast fan, fading embers) and fault (reset button blinking red). The tank turns red below `oil_alert`.
 
 Every entity is optional. Without a status entity, the state is deduced from the power: above `ignition_threshold` (60 W) igniting, above `threshold` (15 W) heating, above `off_threshold` (0.5 W) standby.
