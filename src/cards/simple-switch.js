@@ -18,10 +18,10 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--ss-on:var(--appli
 .title{font-size:14px;font-weight:500;color:var(--primary-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:12px;background:var(--secondary-background-color);color:var(--secondary-text-color);white-space:nowrap}
 .on .badge{background:color-mix(in srgb,var(--ss-on) 22%,transparent);color:var(--ss-on)}
-.body{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:4px}
+.body{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin-top:4px}
 svg.sw{display:block;flex:0 1 calc(120px * var(--illus-scale,1));width:calc(120px * var(--illus-scale,1));max-width:100%;height:auto;margin:0 auto;overflow:visible}
 svg.sw .rk{cursor:pointer}
-.side{flex:1 1 130px;min-width:0}
+.side{flex:none;min-width:0}
 .ctl{display:flex;justify-content:center;margin-bottom:6px}.ctl.hide{display:none}
 .ctl button{display:flex;align-items:center;gap:5px;border:0;border-radius:10px;padding:6px 14px;cursor:pointer;background:var(--secondary-background-color);color:var(--primary-text-color);font:500 12px/16px var(--paper-font-body1_-_font-family,inherit)}
 .ctl button ha-icon{--mdc-icon-size:16px}.ctl button:disabled{opacity:.5;cursor:default}
@@ -38,7 +38,7 @@ svg.sw .rk{cursor:pointer}
 /* ---- compact : petits emplacements fixes ---- */
 ha-card.compact{display:flex;flex-direction:column;padding:6px}
 .compact .head{flex:none;gap:4px}.compact .title{font-size:12px;line-height:16px}.compact .badge{font-size:10px;padding:0 6px}
-.compact .body{flex:1 1 auto;min-height:0;flex-wrap:nowrap;gap:6px;margin-top:3px;align-items:stretch}
+.compact .body{flex:1 1 auto;min-height:0;flex-direction:row;gap:6px;margin-top:3px;align-items:stretch}
 .compact svg.sw{flex:1 1 0;min-width:0;width:auto;height:100%;max-width:none;margin:0}
 .compact .side{flex:0 0 46%;display:flex;flex-direction:column;justify-content:center}
 .compact .ctl{margin-bottom:3px}.compact .ctl button{padding:3px 10px}.compact .tiles{grid-template-columns:1fr;gap:3px}
