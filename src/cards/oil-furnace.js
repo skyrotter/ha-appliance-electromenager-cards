@@ -8,6 +8,7 @@
   if (customElements.get(TAG)) return;
 
   const T = /*@i18n oil_furnace*/{};
+  const GAL = 3.78541; // litres dans un gallon US
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); // texte → HTML sûr
 
   const CSS = `
@@ -203,13 +204,18 @@ svg{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));height
     _watts(id) { return window.applianceWatts(this._st(id)); }
     _unit(id, d) { const s = this._st(id); return (s && s.attributes && s.attributes.unit_of_measurement) || d; }
     _fmt(v, d = 0) { return isNaN(v) ? '--' : v.toLocaleString(window.applianceLocale(this._c, this._hass), { maximumFractionDigits: d, minimumFractionDigits: 0 }); }
-    // niveau de cuve : % direct, ou litres / m³ ramenés à tank_capacity (L) ; renvoie { pct, liters }
+    // unité d'affichage des volumes : volume_unit (L / gal), sinon celle de Home Assistant (système impérial US → gallons)
+    _gal() { const c = this._c, us = this._hass && this._hass.config && this._hass.config.unit_system; return c.volume_unit ? c.volume_unit === 'gal' : !!us && /^gal/i.test(String(us.volume || '')); }
+    // litres → unité d'affichage ; une valeur d'entité en L / gal / m³ → litres
+    _vol(L) { return this._gal() ? L / GAL : L; }
+    _toL(v, u) { return /^gal/i.test(u) ? v * GAL : /^m[³3]$/i.test(u) ? v * 1000 : v; }
+    // niveau de cuve : % direct, ou litres / gallons / m³ ramenés à tank_capacity (dans l'unité d'affichage) ; renvoie { pct, liters } (en litres)
     _oil() {
-      const c = this._c, id = c.entity_oil_level, v = this._num(id), cap = Number(c.tank_capacity) > 0 ? Number(c.tank_capacity) : NaN;
+      const c = this._c, id = c.entity_oil_level, v = this._num(id), cap = Number(c.tank_capacity) > 0 ? Number(c.tank_capacity) * (this._gal() ? GAL : 1) : NaN;
       if (isNaN(v)) return { pct: NaN, liters: NaN };
       const u = String(this._unit(id, '%')).trim();
-      if (/^(l|liters?|litres?)$/i.test(u) || /^m[³3]$/i.test(u)) {
-        const L = /^m/i.test(u) ? v * 1000 : v;
+      if (/^(l|liters?|litres?|gal|gallons?)$/i.test(u) || /^m[³3]$/i.test(u)) {
+        const L = this._toL(v, u);
         return { pct: isNaN(cap) ? NaN : Math.max(0, Math.min(100, (L / cap) * 100)), liters: L };
       }
       const pct = Math.max(0, Math.min(100, v));
@@ -288,16 +294,23 @@ svg{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));height
       // tuiles
       const energy = this._num(c.entity_energy), used = this._num(c.entity_oil_used);
       let cost = this._num(c.entity_cost), costU = this._unit(c.entity_cost, c.currency || '€');
-      if (isNaN(cost) && c.price_per_liter && !isNaN(used)) { cost = used * Number(c.price_per_liter); costU = c.currency || '€'; }
+      if (isNaN(cost) && !isNaN(used) && (c.price_per_gallon || c.price_per_liter)) {
+        const uL = this._toL(used, String(this._unit(c.entity_oil_used, 'L')).trim());
+        cost = c.price_per_gallon ? (uL / GAL) * Number(c.price_per_gallon) : uL * Number(c.price_per_liter); costU = c.currency || '€';
+      }
       // niveau : pourcentage, et litres en plus quand on les connaît
-      const oilV = !isNaN(oil.pct) ? this._fmt(oil.pct, 0) : this._fmt(oil.liters, 0);
-      const oilU = !isNaN(oil.pct) ? (!isNaN(oil.liters) ? `% · ${this._fmt(oil.liters, 0)} L` : '%') : 'L';
+      const vu = this._gal() ? 'gal' : 'L', vd = this._gal() ? 1 : 0;
+      const oilV = !isNaN(oil.pct) ? this._fmt(oil.pct, 0) : this._fmt(this._vol(oil.liters), vd);
+      const oilU = !isNaN(oil.pct) ? (!isNaN(oil.liters) ? `% · ${this._fmt(this._vol(oil.liters), vd)} ${vu}` : '%') : vu;
+      // consommation : convertie dans l'unité d'affichage quand l'entité est dans l'autre (L ↔ gal)
+      const uu = String(this._unit(c.entity_oil_used, 'L')).trim(), usedL = /^(l|liters?|litres?|gal|gallons?|m[³3])$/i.test(uu) ? this._toL(used, uu) : NaN;
+      const usedV = isNaN(usedL) ? this._fmt(used, 1) : this._fmt(this._vol(usedL), 1), usedU = isNaN(usedL) ? uu : vu;
       const V = {
         power: [c.entity_power, isNaN(pw) ? '--' : (pw >= 1000 ? this._fmt(pw / 1000, 2) : this._fmt(pw, 0)), isNaN(pw) ? '' : (pw >= 1000 ? 'kW' : 'W')],
         energy: [c.entity_energy, this._fmt(energy, 2), this._unit(c.entity_energy, 'kWh')],
         oil: [c.entity_oil_level, oilV, oilU],
-        used: [c.entity_oil_used, this._fmt(used, 1), this._unit(c.entity_oil_used, 'L')],
-        cost: [c.entity_cost || (c.price_per_liter && c.entity_oil_used), this._fmt(cost, 2), costU],
+        used: [c.entity_oil_used, usedV, usedU],
+        cost: [c.entity_cost || ((c.price_per_liter || c.price_per_gallon) && c.entity_oil_used), this._fmt(cost, 2), costU],
         temp: [c.entity_temp, this._fmt(temp, 1), tc.unit],
         room: [c.entity_room_temp, this._fmt(room, 1), tc.unit],
         flue: [c.entity_flue_temp, this._fmt(flue, 0), tc.unit],
@@ -345,8 +358,9 @@ svg{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));height
         ...window.applianceTileFields(this._hass),
         { name: 'extra_tiles', selector: { object: {} } },
         ent('entity_status'), ent('entity_flame', 'binary_sensor'), ent('entity_power', 'sensor'), ent('entity_energy', 'sensor'),
-        ent('entity_oil_level', 'sensor'), num('tank_capacity', 0, 20000, 10, 'L'), ent('entity_oil_used', 'sensor'), ent('entity_cost', 'sensor'),
+        ent('entity_oil_level', 'sensor'), num('tank_capacity', 0, 20000, 10), { name: 'volume_unit', selector: { select: { mode: 'dropdown', options: [{ value: 'L', label: 'L' }, { value: 'gal', label: 'gal' }] } } }, ent('entity_oil_used', 'sensor'), ent('entity_cost', 'sensor'),
         { name: 'price_per_liter', selector: { number: { min: 0, step: 0.0001, mode: 'box' } } },
+        { name: 'price_per_gallon', selector: { number: { min: 0, step: 0.0001, mode: 'box' } } },
         ent('entity_temp', ['sensor', 'climate', 'water_heater']), ent('entity_room_temp', ['sensor', 'climate']), ent('entity_flue_temp', 'sensor'),
         ent('entity_pressure', 'sensor'), ent('entity_modulation', 'sensor'), ent('entity_burner_hours', 'sensor'), ent('entity_burner_starts', 'sensor'),
         { type: 'grid', name: '', schema: [num('threshold', 0, 2000, 1, 'W'), num('ignition_threshold', 0, 2000, 1, 'W'), num('off_threshold', 0, 500, 0.1, 'W'),

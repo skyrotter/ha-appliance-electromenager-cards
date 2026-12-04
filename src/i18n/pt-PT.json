@@ -1154,6 +1154,8 @@
     "pressure_max": "Alerta de sobrepressão (bar)",
     "price_per_kwh": "Preço por kWh",
     "price_per_liter": "Preço por litro",
+    "price_per_gallon": "Preço por galão",
+    "volume_unit": "Unidade de volume (L ou galões)",
     "price_per_unit": "Preço por unidade",
     "ready_margin": "Margem para pronto",
     "run_threshold": "Limiar de funcionamento (W)",

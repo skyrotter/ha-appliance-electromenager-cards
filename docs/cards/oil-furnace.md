@@ -15,7 +15,8 @@ Every value tile can be hidden with its `show_…` option, and `language` forces
 - `entity_status` (climate or text: ignition / heating / purge / standby / off / fault…)
 - `entity_flame` (binary_sensor)
 - `entity_power`, `entity_energy`
-- `entity_oil_level`: tank level in **%**, or in **L / m³** (then set `tank_capacity` in litres so the tank can be drawn; with a %, `tank_capacity` adds the volume in litres)
+- `entity_oil_level`: tank level in **%**, or in **L / gal / m³** (then set `tank_capacity` so the tank can be drawn; with a %, `tank_capacity` adds the volume)
+- `volume_unit`: `L` or `gal` for the volumes shown (level, oil used). By default follows Home Assistant's unit system (US customary → gallons). `tank_capacity` is in that unit, and a sensor in L or gal is converted. `price_per_gallon` is the gallon counterpart of `price_per_liter`
 - `entity_oil_used` (L), `entity_cost` or `price_per_liter`
 - `entity_temp` (boiler water), `entity_room_temp`, `entity_flue_temp`
 - `entity_pressure` (bar): alert below `pressure_low` (0.8 bar)
