@@ -1496,7 +1496,8 @@
     "yesterday": "Gisteren",
     "previous": "Vorige periode",
     "fan_mode": "Ventilatormodus",
-    "preset_mode": "Voorinstelling"
+    "preset_mode": "Voorinstelling",
+    "valve": "Ventiel"
   },
   "mailbox": {
     "name": "Brievenbus",

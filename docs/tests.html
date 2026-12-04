@@ -888,6 +888,19 @@ c=card('garland',{entity:'light.g'},[mk('light.g','off')]); ok('garland off',has
 {const TH=(id,v,a={})=>mk(id,v,{unit_of_measurement:'°C',device_class:'temperature',...a}), HU=(id,v)=>mk(id,v,{unit_of_measurement:'%',device_class:'humidity'});
  const rc=(c)=>c.sr.querySelector('ha-card'), chip=(c)=>c.sr.getElementById('chip').textContent, notes=(c)=>c.sr.getElementById('notes').textContent, base={entity_temperature:'sensor.t',entity_humidity:'sensor.h'};
  let c=card('room-climate',base,[TH('sensor.t',21.4),HU('sensor.h',48)]);
+ {const m2=(x)=>x.sr.getElementById('meta2').textContent, cl=(a={})=>mk('climate.c','heat',{hvac_action:'heating',temperature:21,...a});
+  let v=card('room-climate',{...base,entity_valve_position:'sensor.v'},[TH('sensor.t',21.4),HU('sensor.h',48),mk('sensor.v',45,{unit_of_measurement:'%'})]);
+  ok('room climate valve position (sensor)',/Rosée de la pièce 9,9°/.test(m2(v))&&/Vanne 45 %/.test(m2(v)),m2(v));
+  v=card('room-climate',{...base,entity_climate:'climate.c'},[TH('sensor.t',21.4),HU('sensor.h',48),cl({pi_heating_demand:30})]);
+  ok('room climate valve position (climate attribute)',/Vanne 30 %/.test(m2(v)),m2(v));
+  v=card('room-climate',base,[TH('sensor.t',21.4),HU('sensor.h',48),cl({pi_heating_demand:30})]);
+  ok('room climate valve: no attribute fallback without entity_climate',!/Vanne/.test(m2(v)),m2(v));
+  v=card('room-climate',{...base,entity_valve_position:'sensor.v',show_valve:false},[TH('sensor.t',21.4),HU('sensor.h',48),mk('sensor.v',45)]);
+  ok('room climate show_valve: false hides it',!/Vanne/.test(m2(v)),m2(v));
+  v=card('room-climate',{...base,entity_valve_position:'sensor.v',show_dew_point:false},[TH('sensor.t',21.4),HU('sensor.h',48),mk('sensor.v',0)]);
+  ok('room climate valve 0 % without dew point',m2(v).trim()==='Vanne 0 %',m2(v));
+  v=card('room-climate',{...base,entity_valve_position:'sensor.v'},[TH('sensor.t',21.4),HU('sensor.h',48),mk('sensor.v','unavailable')]);
+  ok('room climate valve unavailable = hidden',!/Vanne/.test(m2(v)),m2(v));}
  ok('room climate comfort',/ok/.test(rc(c).className)&&chip(c)==='Confort'&&c.sr.getElementById('t').textContent==='21,4'&&c.sr.getElementById('h').textContent==='48 %'&&/Rosée de la pièce 9,9°/.test(c.sr.getElementById('meta2').textContent),rc(c).className+' '+chip(c)+' '+c.sr.getElementById('meta2').textContent);
  c=card('room-climate',base,[TH('sensor.t',26),HU('sensor.h',50)]); ok('room climate warm',/warm/.test(rc(c).className)&&chip(c)==='Chaud',chip(c));
  c=card('room-climate',{...base,comfort_temp_max:27},[TH('sensor.t',26),HU('sensor.h',50)]); ok('room climate comfort threshold from editor',chip(c)==='Confort',chip(c));

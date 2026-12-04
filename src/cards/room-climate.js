@@ -637,7 +637,7 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
     _changed(o, h) {
       const c = this._c;
       if (o.locale !== h.locale || o.language !== h.language || o.config !== h.config) return true;
-      return ['entity_temperature', 'entity_humidity', 'entity_outdoor_temperature', 'entity_outdoor_humidity', 'entity_window', 'entity_battery', 'entity_climate', 'entity_pressure', 'entity_co2']
+      return ['entity_temperature', 'entity_humidity', 'entity_outdoor_temperature', 'entity_outdoor_humidity', 'entity_window', 'entity_battery', 'entity_climate', 'entity_valve_position', 'entity_pressure', 'entity_co2']
         .some((k) => c[k] && o.states[c[k]] !== h.states[c[k]]);
     }
     get hass() { return this._hass; }
@@ -928,7 +928,11 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
       if (c.show_outdoor !== false && (fin(s.tOut) || fin(s.hOut))) meta.push(`${this._l('outdoor')} ${[fin(s.tOut) ? `${this._fmt(s.tOut)}°` : '', fin(s.hOut) ? `${this._fmt(s.hOut, 0)} %` : ''].filter(Boolean).join(' · ')}`);
       html('meta', meta.map((m) => `<span>${esc(m)}</span>`).join(''));
       // le point de rosée est celui de la pièce (température et humidité intérieures) : ligne à part, pour ne pas le lire comme celui de l'extérieur
-      html('meta2', c.show_dew_point !== false && fin(s.dp) ? `<span>${esc(`${this._l('dew_point_room')} ${this._fmt(s.dp)}°`)}</span>` : '');
+      // + position de la vanne (0–100 %) : entity_valve_position, sinon attribut du thermostat lié (show_valve: false pour la masquer)
+      const meta2 = [], vp = c.show_valve === false ? NaN : this._valve();
+      if (c.show_dew_point !== false && fin(s.dp)) meta2.push(`${this._l('dew_point_room')} ${this._fmt(s.dp)}°`);
+      if (fin(vp)) meta2.push(`${this._l('valve')} ${this._fmt(vp, 0)} %`);
+      html('meta2', meta2.map((m) => `<span>${esc(m)}</span>`).join(''));
       // icônes : fenêtre ouverte, batterie faible
       const win = $('win'), bat = $('bat');
       win.hidden = !(s.winOpen || s.winGuess);
@@ -1107,6 +1111,16 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
         step: sf === df ? sstep : nice(df ? sstep * 1.8 : sstep / 1.8), sstep };
     }
     // styles Tado : état du thermostat (Inattivo / Riscaldamento…) et boutons de mode affichés par défaut (désactivables avec false)
+    // position de la vanne : capteur / number dédié, sinon attribut du thermostat lié (pi_heating_demand, valve_position, position…)
+    _valve() {
+      const c = this._c, e = c.entity_valve_position && this._st(c.entity_valve_position);
+      let v = e && !/^(unavailable|unknown)$/i.test(String(e.state)) ? parseFloat(String(e.state).replace(',', '.')) : NaN;
+      if (!fin(v) && c.entity_climate) {
+        const a = (this._st(c.entity_climate) || {}).attributes || {};
+        for (const k of ['pi_heating_demand', 'valve_position', 'heating_demand', 'valve', 'position']) { const n = parseFloat(a[k]); if (a[k] != null && fin(n)) { v = n; break; } }
+      }
+      return fin(v) ? Math.max(0, Math.min(100, v)) : NaN;
+    }
     _isTado() { return /^tado_/.test(this._style()); }
     _renderClimate(tmp) {
       const r = this._root, el = r.getElementById('clim'), c = this._c, k = c.entity_climate && this._climTarget(tmp);
@@ -1582,7 +1596,7 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
         { name: 'name', selector: { text: {} } },
         ent('entity_temperature', 'sensor', 'temperature'), ent('entity_humidity', 'sensor', 'humidity'),
         ent('entity_outdoor_temperature', 'sensor', 'temperature'), ent('entity_outdoor_humidity', 'sensor', 'humidity'),
-        ent('entity_window', 'binary_sensor'), ent('entity_battery', ['sensor', 'binary_sensor']), ent('entity_climate', 'climate'),
+        ent('entity_window', 'binary_sensor'), ent('entity_battery', ['sensor', 'binary_sensor']), ent('entity_climate', 'climate'), ent('entity_valve_position', ['sensor', 'number', 'input_number']),
         // Shelly BLU H&T : couleur du boîtier et style de l'écran e-ink
         ...(String((this._c && (this._c.variant || this._c.style)) || '') === 'shelly' ? [{ type: 'grid', name: '', schema: [sel('shelly_case', [['white', 'shelly_white'], ['black', 'shelly_black']]), sel('shelly_display', [['normal', 'shelly_normal'], ['inverted', 'shelly_inverted']])] }] : []),
         // afficheurs : défilement des valeurs (température, consigne, humidité, pression, CO₂)
@@ -1603,7 +1617,7 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
         window.applianceLanguageField(T),
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'labels', selector: { object: {} } },
-        { type: 'grid', name: '', schema: [bool('show_status'), bool('show_humidity'), bool('show_outdoor'), bool('show_dew_point'), bool('show_advice'), bool('show_graph'), bool('show_trend'), bool('animations'), { name: 'transparent', selector: { boolean: {} } }] },
+        { type: 'grid', name: '', schema: [bool('show_status'), bool('show_humidity'), bool('show_outdoor'), bool('show_dew_point'), bool('show_valve'), bool('show_advice'), bool('show_graph'), bool('show_trend'), bool('animations'), { name: 'transparent', selector: { boolean: {} } }] },
       ];
       this._form.computeLabel = (s) => window.applianceEditorLabel(s.name, this._hass);
     }

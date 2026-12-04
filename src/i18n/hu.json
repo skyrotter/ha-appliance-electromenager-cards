@@ -1141,7 +1141,8 @@
     "yesterday": "Tegnap",
     "previous": "Előző időszak",
     "fan_mode": "Ventilátor mód",
-    "preset_mode": "Előbeállítás"
+    "preset_mode": "Előbeállítás",
+    "valve": "Szelep"
   },
   "mailbox": {
     "name": "Postaláda",

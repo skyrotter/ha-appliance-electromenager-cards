@@ -1480,7 +1480,8 @@
     "yesterday": "Wczoraj",
     "previous": "Poprzedni okres",
     "fan_mode": "Tryb wentylatora",
-    "preset_mode": "Preset"
+    "preset_mode": "Preset",
+    "valve": "Zawór"
   },
   "mailbox": {
     "name": "Skrzynka pocztowa",

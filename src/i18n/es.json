@@ -2035,7 +2035,8 @@
     "yesterday": "Ayer",
     "previous": "Periodo anterior",
     "fan_mode": "Modo de ventilador",
-    "preset_mode": "Preajuste"
+    "preset_mode": "Preajuste",
+    "valve": "Válvula"
   },
   "mailbox": {
     "name": "Buzón",
