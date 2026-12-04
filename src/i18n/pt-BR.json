@@ -1761,7 +1761,17 @@
     "show_auto_off": "Bloco desligamento automático",
     "entity_schedule": "Programação",
     "show_schedule": "Mostrar a programação",
-    "show_led": "Mostrar o indicador"
+    "show_led": "Mostrar o indicador",
+    "flue_temp_max": "Alerta de temperatura da fumaça (°)",
+    "entity_burner_hours": "Horas do queimador",
+    "entity_burner_starts": "Partidas do queimador",
+    "entity_oil_level": "Nível do tanque (% ou L)",
+    "entity_oil_used": "Óleo usado (L)",
+    "oil_alert": "Alerta de óleo baixo (%)",
+    "pressure_low": "Alerta de pressão baixa (bar)",
+    "show_oil": "Mostrar o tanque",
+    "show_oil_used": "Mostrar o óleo usado",
+    "show_hours": "Mostrar as horas do queimador"
   },
   "light": {
     "ceiling_globe": "Plafon globo",
@@ -3957,5 +3967,29 @@
     "next": "Próxima alteração",
     "btn_on": "Ligar",
     "btn_off": "Desligar"
+  },
+  "oil_furnace": {
+    "name": "Caldeira a óleo",
+    "off": "Desligado",
+    "standby": "Em espera",
+    "ignition": "Ignição",
+    "heating": "Aquecendo",
+    "cooldown": "Pós-ventilação",
+    "alarm": "Falha",
+    "power": "Elétrico",
+    "energy": "Energia elét.",
+    "oil": "Tanque",
+    "used": "Óleo usado",
+    "cost": "Custo",
+    "temp": "Caldeira",
+    "room": "Ambiente",
+    "flue": "Fumaça",
+    "pressure": "Pressão",
+    "hours": "Horas do queimador",
+    "starts": "Partidas",
+    "lowoil": "Óleo baixo",
+    "hotflue": "Fumaça muito quente",
+    "lowpressure": "Pressão da água baixa",
+    "lockout": "Queimador travado: aperte o botão de rearme"
   }
 }

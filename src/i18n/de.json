@@ -1500,7 +1500,17 @@
     "show_auto_off": "Kachel Auto-Aus",
     "entity_schedule": "Zeitplan",
     "show_schedule": "Zeitplan anzeigen",
-    "show_led": "Kontrollleuchte anzeigen"
+    "show_led": "Kontrollleuchte anzeigen",
+    "flue_temp_max": "Abgastemperatur-Alarm (°)",
+    "entity_burner_hours": "Brennerstunden",
+    "entity_burner_starts": "Brennerstarts",
+    "entity_oil_level": "Öltank-Füllstand (% oder L)",
+    "entity_oil_used": "Ölverbrauch (L)",
+    "oil_alert": "Alarm Heizöl niedrig (%)",
+    "pressure_low": "Alarm Druck niedrig (bar)",
+    "show_oil": "Öltank anzeigen",
+    "show_oil_used": "Ölverbrauch anzeigen",
+    "show_hours": "Brennerstunden anzeigen"
   },
   "light": {
     "ceiling_globe": "Deckenleuchte Kugel",
@@ -2943,5 +2953,29 @@
     "next": "Nächster Wechsel",
     "btn_on": "Einschalten",
     "btn_off": "Ausschalten"
+  },
+  "oil_furnace": {
+    "name": "Ölheizung",
+    "off": "Aus",
+    "standby": "Bereit",
+    "ignition": "Zündung",
+    "heating": "Heizt",
+    "cooldown": "Nachlüftung",
+    "alarm": "Störung",
+    "power": "Strom",
+    "energy": "Strom-Energie",
+    "oil": "Öltank",
+    "used": "Ölverbrauch",
+    "cost": "Kosten",
+    "temp": "Kessel",
+    "room": "Raum",
+    "flue": "Abgas",
+    "pressure": "Druck",
+    "hours": "Brennerstunden",
+    "starts": "Brennerstarts",
+    "lowoil": "Heizöl niedrig",
+    "hotflue": "Abgas zu heiß",
+    "lowpressure": "Wasserdruck niedrig",
+    "lockout": "Brennerstörung: Entstörtaste drücken"
   }
 }

@@ -1761,7 +1761,17 @@
     "show_auto_off": "Auto shut-off tile",
     "entity_schedule": "Schedule",
     "show_schedule": "Show schedule",
-    "show_led": "Show indicator LED"
+    "show_led": "Show indicator LED",
+    "flue_temp_max": "Flue temperature alert (°)",
+    "entity_burner_hours": "Burner hours",
+    "entity_burner_starts": "Burner starts",
+    "entity_oil_level": "Oil tank level (% or L)",
+    "entity_oil_used": "Oil used (L)",
+    "oil_alert": "Low oil alert (%)",
+    "pressure_low": "Low pressure alert (bar)",
+    "show_oil": "Show oil tank",
+    "show_oil_used": "Show oil used",
+    "show_hours": "Show burner hours"
   },
   "light": {
     "white_warm": "Warm white",
@@ -3957,5 +3967,29 @@
     "next": "Next change",
     "btn_on": "Turn on",
     "btn_off": "Turn off"
+  },
+  "oil_furnace": {
+    "name": "Oil furnace",
+    "off": "Off",
+    "standby": "Standby",
+    "ignition": "Igniting",
+    "heating": "Heating",
+    "cooldown": "Post-purge",
+    "alarm": "Fault",
+    "power": "Electric",
+    "energy": "Elec. energy",
+    "oil": "Oil tank",
+    "used": "Oil used",
+    "cost": "Cost",
+    "temp": "Boiler",
+    "room": "Room",
+    "flue": "Flue",
+    "pressure": "Pressure",
+    "hours": "Burner hours",
+    "starts": "Burner starts",
+    "lowoil": "Low heating oil",
+    "hotflue": "Flue too hot",
+    "lowpressure": "Low water pressure",
+    "lockout": "Burner lockout: press the reset button"
   }
 }

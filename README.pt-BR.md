@@ -139,6 +139,7 @@ Clique em um cartão para consultar as opções e os exemplos.
 | [Caldeira a pellets](docs/cards/pellet-boiler.md) | `custom:appliance-pellet-boiler-card` |
 | [Caldeira a gás](docs/cards/gas-boiler.md) | `custom:appliance-gas-boiler-card` |
 | [Aquecedor a diesel](docs/cards/diesel-heater.md) | `custom:appliance-diesel-heater-card` |
+| [Caldeira a óleo](docs/cards/oil-furnace.md) | `custom:appliance-oil-furnace-card` |
 | [Bomba de calor água-água / geotérmica](docs/cards/water-heat-pump.md) | `custom:appliance-water-heat-pump-card` |
 | [Ar-condicionado, unidade interna split](docs/cards/air-conditioning.md) | `custom:appliance-ac-split-card` |
 | [Bomba de calor, unidade externa](docs/cards/air-conditioning.md) | `custom:appliance-heat-pump-card` |

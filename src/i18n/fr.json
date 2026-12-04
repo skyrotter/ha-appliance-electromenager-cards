@@ -1761,7 +1761,17 @@
     "show_auto_off": "Tuile arrêt auto",
     "entity_schedule": "Programmation",
     "show_schedule": "Afficher la programmation",
-    "show_led": "Afficher le voyant"
+    "show_led": "Afficher le voyant",
+    "flue_temp_max": "Alerte température des fumées (°)",
+    "entity_burner_hours": "Heures de brûleur",
+    "entity_burner_starts": "Démarrages du brûleur",
+    "entity_oil_level": "Niveau de la cuve (% ou L)",
+    "entity_oil_used": "Fioul utilisé (L)",
+    "oil_alert": "Alerte fioul bas (%)",
+    "pressure_low": "Alerte pression basse (bar)",
+    "show_oil": "Afficher la cuve",
+    "show_oil_used": "Afficher le fioul utilisé",
+    "show_hours": "Afficher les heures de brûleur"
   },
   "light": {
     "white_warm": "Blanc chaud",
@@ -3957,5 +3967,29 @@
     "next": "Prochain changement",
     "btn_on": "Allumer",
     "btn_off": "Éteindre"
+  },
+  "oil_furnace": {
+    "name": "Chaudière fioul",
+    "off": "Arrêt",
+    "standby": "Veille",
+    "ignition": "Allumage",
+    "heating": "Chauffe",
+    "cooldown": "Post-ventilation",
+    "alarm": "Défaut",
+    "power": "Électrique",
+    "energy": "Énergie élec.",
+    "oil": "Cuve fioul",
+    "used": "Fioul utilisé",
+    "cost": "Coût",
+    "temp": "Chaudière",
+    "room": "Pièce",
+    "flue": "Fumées",
+    "pressure": "Pression",
+    "hours": "Heures brûleur",
+    "starts": "Démarrages",
+    "lowoil": "Fioul bas",
+    "hotflue": "Fumées trop chaudes",
+    "lowpressure": "Pression d'eau basse",
+    "lockout": "Brûleur en sécurité : appuie sur le bouton de réarmement"
   }
 }
