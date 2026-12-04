@@ -1771,7 +1771,14 @@
     "pressure_low": "Low pressure alert (bar)",
     "show_oil": "Show oil tank",
     "show_oil_used": "Show oil used",
-    "show_hours": "Show burner hours"
+    "show_hours": "Show burner hours",
+    "entity_circulator": "Circulation pump (switch or W)",
+    "show_circulator": "Show the circulation pump",
+    "show_dhw": "Show hot water tank",
+    "active_temp": "Fire lit above (supply °)",
+    "cool_temp": "Embers above (supply °)",
+    "overheat_temp": "Overheat alert (°)",
+    "circulator_threshold": "Circulation pump on above (W)"
   },
   "light": {
     "white_warm": "Warm white",
@@ -3991,5 +3998,22 @@
     "hotflue": "Flue too hot",
     "lowpressure": "Low water pressure",
     "lockout": "Burner lockout: press the reset button"
+  },
+  "hydro_fireplace": {
+    "name": "Hydro fireplace",
+    "off": "Off",
+    "heating": "Burning",
+    "cooling": "Embers",
+    "alarm": "Overheat",
+    "supply": "Supply",
+    "return": "Return",
+    "dhw": "Hot water",
+    "pump": "Circulator",
+    "pump_on": "On",
+    "pump_off": "Off",
+    "power": "Heat output",
+    "energy": "Energy",
+    "hours": "Runtime",
+    "overheat": "Water overheating"
   }
 }

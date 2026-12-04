@@ -1759,7 +1759,14 @@
     "pressure_low": "Alerta de presión baja (bar)",
     "show_oil": "Mostrar el depósito",
     "show_oil_used": "Mostrar el gasóleo usado",
-    "show_hours": "Mostrar las horas del quemador"
+    "show_hours": "Mostrar las horas del quemador",
+    "entity_circulator": "Bomba de circulación (interruptor o W)",
+    "show_circulator": "Mostrar la bomba de circulación",
+    "show_dhw": "Mostrar el acumulador de ACS",
+    "active_temp": "Fuego encendido desde (ida °)",
+    "cool_temp": "Brasas desde (ida °)",
+    "overheat_temp": "Alerta de sobrecalentamiento (°)",
+    "circulator_threshold": "Bomba en marcha desde (W)"
   },
   "light": {
     "ceiling_globe": "Plafón globo",
@@ -3769,5 +3776,22 @@
     "hotflue": "Humos demasiado calientes",
     "lowpressure": "Presión de agua baja",
     "lockout": "Quemador bloqueado: pulsa el botón de rearme"
+  },
+  "hydro_fireplace": {
+    "name": "Chimenea hidro",
+    "off": "Apagada",
+    "heating": "Encendida",
+    "cooling": "Brasas",
+    "alarm": "Sobrecalentamiento",
+    "supply": "Ida",
+    "return": "Retorno",
+    "dhw": "ACS",
+    "pump": "Bomba",
+    "pump_on": "En marcha",
+    "pump_off": "Parada",
+    "power": "Potencia",
+    "energy": "Energía",
+    "hours": "Funcionamiento",
+    "overheat": "Agua sobrecalentada"
   }
 }

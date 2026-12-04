@@ -1771,7 +1771,14 @@
     "pressure_low": "Alerte pression basse (bar)",
     "show_oil": "Afficher la cuve",
     "show_oil_used": "Afficher le fioul utilisé",
-    "show_hours": "Afficher les heures de brûleur"
+    "show_hours": "Afficher les heures de brûleur",
+    "entity_circulator": "Circulateur (interrupteur ou W)",
+    "show_circulator": "Afficher le circulateur",
+    "show_dhw": "Afficher le ballon d'eau chaude",
+    "active_temp": "Feu allumé au-dessus de (départ °)",
+    "cool_temp": "Braises au-dessus de (départ °)",
+    "overheat_temp": "Alerte de surchauffe (°)",
+    "circulator_threshold": "Circulateur en marche au-dessus de (W)"
   },
   "light": {
     "white_warm": "Blanc chaud",
@@ -3991,5 +3998,22 @@
     "hotflue": "Fumées trop chaudes",
     "lowpressure": "Pression d'eau basse",
     "lockout": "Brûleur en sécurité : appuie sur le bouton de réarmement"
+  },
+  "hydro_fireplace": {
+    "name": "Insert bouilleur",
+    "off": "Arrêt",
+    "heating": "En feu",
+    "cooling": "Braises",
+    "alarm": "Surchauffe",
+    "supply": "Départ",
+    "return": "Retour",
+    "dhw": "Ballon ECS",
+    "pump": "Circulateur",
+    "pump_on": "Marche",
+    "pump_off": "Arrêt",
+    "power": "Puissance",
+    "energy": "Énergie",
+    "hours": "Fonctionnement",
+    "overheat": "Surchauffe de l'eau"
   }
 }
