@@ -988,6 +988,8 @@
     "pressure_max": "Überdruckwarnung (bar)",
     "price_per_kwh": "Preis pro kWh",
     "price_per_liter": "Preis pro Liter",
+    "price_per_gallon": "Preis pro Gallone",
+    "volume_unit": "Volumeneinheit (L oder Gallonen)",
     "price_per_unit": "Preis pro Einheit",
     "ready_margin": "Bereit-Toleranz",
     "run_threshold": "Betriebsschwelle (W)",

@@ -1139,6 +1139,8 @@
     "price_per_kwh": "Precio por kWh",
     "currency": "Moneda",
     "price_per_liter": "Precio por litro",
+    "price_per_gallon": "Precio por galón",
+    "volume_unit": "Unidad de volumen (L o galones)",
     "price_per_unit": "Precio por unidad",
     "ready_margin": "Margen de «listo»",
     "run_threshold": "Umbral de funcionamiento (W)",
