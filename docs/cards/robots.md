@@ -17,7 +17,7 @@ Every value tile can be hidden with its `show_…` option, and `language: fr|en|
 - `entity` (`vacuum.*`, required)
 - `entity_battery`
 - `entity_area` (m²)
-- `entity_time` (min)
+- `entity_time` (duration: the sensor unit is used, seconds, minutes or hours; a text `H:MM:SS` works too; no unit = minutes)
 - `entity_status`
 - `entity_filter`
 - `entity_brush` (%)
@@ -34,7 +34,7 @@ Every value tile can be hidden with its `show_…` option, and `language: fr|en|
 - `entity` (`lawn_mower.*` or `vacuum.*`, required)
 - `entity_battery`
 - `entity_area`
-- `entity_time`
+- `entity_time` (duration: the sensor unit is used, seconds, minutes or hours; a text `H:MM:SS` works too; no unit = minutes)
 - `entity_next_start`
 - `entity_blade` (%)
 - `entity_rain`

@@ -1013,6 +1013,15 @@ for(const t of ['aquarium','battery','ev-charger','linky','pellet-boiler','robot
  ok('EV charger power in W (6875.9 W = 6.9 kW)',/6\.9 ?kW/.test(ev(6875.9,'W')),ev(6875.9,'W'));
  ok('EV charger sensor labelled kW but in W (6875.9 → 6.9 kW, not 6875.9 kW)',/6\.9 ?kW/.test(ev(6875.9,'kW'))&&!/6875/.test(ev(6875.9,'kW')),ev(6875.9,'kW'));
  document.querySelectorAll('appliance-ev-charger-card').forEach((e)=>e.remove());}
+// aspirateur / tondeuse : durée selon l'unité du capteur (s, min, h) ou texte H:MM:SS
+{const tm=(t,v,u)=>{const el=document.createElement(`appliance-robot-${t}-solo-card`);el.setConfig({entity:t==='vacuum'?'vacuum.r':'lawn_mower.m',entity_time:'sensor.t',show_time:true});document.getElementById('g').appendChild(el);el.hass=hassOf([mk(t==='vacuum'?'vacuum.r':'lawn_mower.m','docked',{battery_level:80}),mk('sensor.t',v,u?{unit_of_measurement:u}:{})]);return el.shadowRoot.textContent.replace(/\s+/g,' ');};
+ ok('vacuum time 1800 s = 30 min',/30 ?min/.test(tm('vacuum',1800,'s')),tm('vacuum',1800,'s'));
+ ok('vacuum time 25 min stays 25 min',/25 ?min/.test(tm('vacuum',25,'min')),tm('vacuum',25,'min'));
+ ok('vacuum time 25 without unit = 25 min',/25 ?min/.test(tm('vacuum',25)),tm('vacuum',25));
+ ok('vacuum time 0.5 h = 30 min',/30 ?min/.test(tm('vacuum',0.5,'h')),tm('vacuum',0.5,'h'));
+ ok('vacuum time 0:12:30 = 13 min',/13 ?min/.test(tm('vacuum','0:12:30')),tm('vacuum','0:12:30'));
+ ok('mower time 3600 s = 1h00',/1h00/.test(tm('mower',3600,'s')),tm('mower',3600,'s'));
+ document.querySelectorAll('appliance-robot-vacuum-solo-card,appliance-robot-mower-solo-card').forEach((e)=>e.remove());}
 // hide_zero_power : tuile puissance masquée à 0 W, affichée dès que l'appareil consomme
 c=card('water-heater',{power:'sensor.p'},[mk('sensor.p',0,W)]); ok('hide_zero_power (default): no power tile at 0 W',!/Puissance/.test(c.sr.getElementById('stats').textContent),c.sr.getElementById('stats').textContent);
 c=card('water-heater',{power:'sensor.p',hide_zero_power:true},[mk('sensor.p',2000,W)]); ok('hide_zero_power: power tile while heating',/Puissance/.test(c.sr.getElementById('stats').textContent),c.sr.getElementById('stats').textContent);
