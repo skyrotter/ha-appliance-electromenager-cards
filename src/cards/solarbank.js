@@ -1,7 +1,8 @@
-/* Carte « Batterie solaire Anker Solix (Solarbank 3 / 4 + Power Dock) » — custom:appliance-solarbank-card
+/* Carte « Batterie solaire Anker Solix (Solarbank 2 / 3 / 4 + Power Dock) » — custom:appliance-solarbank-card
  * Station d'accueil Power Dock et pile de modules batterie (Solarbank + batteries d'extension, 1 à 6) qui se remplissent selon la charge,
  * panneaux solaires à gauche, maison à droite. Les flux s'animent : soleil → batterie (jaune), sortie vers la maison (bleu),
  * voyant de la station selon l'état : en charge, en décharge, solaire direct, veille, défaut, hors ligne (cloud).
+ * Option units : 2 à 4 Solarbank (3 Pro / 4 Pro, chacune avec ses batteries d'extension) sur un même Power Dock, total calculé.
  * Tout est facultatif ; les entités de l'intégration Anker Solix (puissance solaire, sortie, puissance batterie, niveau, capacité,
  * batteries d'extension, mode, code d'erreur, état du cloud…) se renseignent à la carte, y compris le tiers (solaire tiers, prévision).
  */
@@ -80,6 +81,20 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 .photo .soc{font-size:20px}
 .lcd text{fill:#eef6fb;font-family:system-ui,sans-serif}.lcl{font-size:8px;font-weight:600;fill:#8fa6b6!important;letter-spacing:.5px}.lcv{font-size:15px;font-weight:600}
 .lcs{font-size:30px;font-weight:700;fill:#fff!important;filter:drop-shadow(0 0 4px rgba(120,220,255,.6))}.unavailable .lcd,.offline .lcd{opacity:.35}
+/* plusieurs Solarbank sur le Power Dock (units) : couleur, jauge et flux propres à chaque unité */
+svg.sb.photo.multi{max-width:calc(560px * var(--illus-scale,1))}
+.unit{--ulc:var(--sb-ok)}ha-card .unit .gauge{stroke:var(--ulc);filter:drop-shadow(0 0 5px var(--ulc));animation:none}
+ha-card .unit.uchg .gauge,ha-card .unit.udis .gauge{animation:sbpulse 2.4s ease-in-out infinite}ha-card .unit.uoff .gauge{stroke:#8b929b;filter:none}
+.unit.uoff image,.unit.uoff .lcd{opacity:.55}.unit .soc{font-size:15px}.un{fill:var(--secondary-text-color);font:600 9.5px system-ui,sans-serif;text-anchor:middle}
+.unit .uv{fill:var(--primary-text-color);font:700 10.5px system-ui,sans-serif;text-anchor:start}
+.fu{stroke:var(--sb-out)}.unit.uout .fu{opacity:1;filter:drop-shadow(0 0 2px var(--sb-out));animation:sbdash var(--fs,1.2s) linear infinite}
+.unit.uchg .fu{stroke:var(--sb-ok);opacity:1;filter:drop-shadow(0 0 2px var(--sb-ok));animation:sbdash var(--fs,1.2s) linear infinite reverse}
+.fus{stroke:var(--sb-sun)}.unit.upv .fus{opacity:1;filter:drop-shadow(0 0 2px var(--sb-sun));animation:sbdash var(--fs,1.2s) linear infinite}
+.unit.upv .ng{fill:var(--sb-sun)}.unit.upv .ngs{stroke:var(--sb-sun)}
+.units{display:grid;gap:4px;margin-bottom:6px}.urow{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,auto);gap:10px;align-items:center;background:var(--ac-tile-bg,rgba(127,127,127,.09));border-radius:10px;padding:4px 9px;cursor:pointer;font-size:12px}
+.urow .n{font-weight:600;color:var(--primary-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.urow span{display:flex;align-items:center;gap:3px;white-space:nowrap;color:var(--primary-text-color);font-weight:600}
+.urow ha-icon{--mdc-icon-size:14px;color:var(--secondary-text-color)}.urow .d{width:8px;height:8px;border-radius:50%;background:var(--ulc);flex:none;display:inline-block;margin-right:6px}.urow.uoff .d{background:#8b929b}
+.compact .units{display:none}
 @keyframes sbchase{0%,100%{opacity:.25}40%{opacity:1}}
 @keyframes sbdash{to{stroke-dashoffset:-11}}@keyframes sbspin{to{transform:rotate(360deg)}}@keyframes sbpulse{50%{opacity:.35}}@keyframes sbblink{50%{opacity:.15}}
 @keyframes sbtw{50%{opacity:.2}}@keyframes sbglare{0%{transform:translateX(-70px)}60%,100%{transform:translateX(70px)}}
@@ -168,6 +183,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
   /* modèles : découpes (cadre en px de la photo d'origine), pile des batteries d'extension, jauge sur le bandeau / l'écran
    * solarbank3 : Solarbank 3 Pro + BP2700 ; solarbank4 : Solarbank 4 Pro (écran redessiné avec les valeurs en direct) + BP5000 */
   const MODELS = {
+    // Solarbank 2 Pro (E1600) : même boîtier biseauté à bandeau lumineux que la 3 Pro, batteries BP1600 de même forme
+    solarbank2: { w: 428, sb: 'sb', bp: 'bp', sbH: 270, sbVis: 270, bpTop: 268, step: 180, bpH: 186, gauge: [68, 142.5, 260, 172], yin: 150 },
     solarbank3: { w: 428, sb: 'sb', bp: 'bp', sbH: 270, sbVis: 270, bpTop: 268, step: 180, bpH: 186, gauge: [68, 142.5, 260, 172], yin: 150 },
     solarbank4: { w: 532, sb: 'sb4', bp: 'bp4', sbH: 740, sbVis: 460, bpTop: 0, step: 276, bpH: 740, gauge: [84, 146.6, 305, 189.3], yin: 250, lcd: true },
   };
@@ -211,6 +228,47 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       ${node(34, 'nsol', 'sbws', sun)}${node(372, 'nout', 'sbwo', plug)}</svg>`;
   };
 
+  /* ---- plusieurs Solarbank (2 à 4) branchées sur un même Power Dock : option units ----
+   * chaque unité a sa pile (Solarbank 3 Pro ou 4 Pro + ses batteries d'extension), sa jauge, son entrée solaire au-dessus et
+   * son câble vers le Power Dock (bleu quand elle alimente, vert quand elle se recharge) ; le Power Dock part vers la sortie */
+  const UNITS = (label, U) => {
+    const n = U.length, slot = n > 3 ? 98 : 108, x0 = 12, fl = 186, sd = 0.15, dw = 560 * sd, dh = 452 * sd, dx = x0 + n * slot + 8, dy = fl + 2 - dh, f = (v) => v.toFixed(1);
+    const ncx = dx + dw + 44, ncy = 72, W = ncx + 34, Hv = fl + 10 + n * 4;
+    const sun = '<circle cx="12" cy="12" r="5" class="ng"/><path class="ngs" d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M19.4 4.6l-2.1 2.1M6.7 17.3l-2.1 2.1"/>';
+    const plug = '<path class="ng" d="M8 2h2v5H8zM14 2h2v5h-2zM6 7h12v4a6 6 0 0 1-5 5.9V22h-2v-5.1A6 6 0 0 1 6 11z"/>';
+    const units = U.map((u, i) => {
+      const M = u.M, e = u.e, H = e ? M.bpTop + (e - 1) * M.step + M.bpH : M.sbVis, s = Math.min((slot - 18) / M.w, 114 / H);
+      const cx = x0 + slot * i + slot / 2, X = cx - (M.w / 2) * s, Y = fl - H * s, [gx1, gy1, gx2, gy2] = M.gauge, sc = s.toFixed(4);
+      const bps = Array.from({ length: e }, (_, k) => e - 1 - k).map((j) => `<image href="${PH.img[M.bp]}" x="0" y="${M.bpTop + j * M.step}" width="${M.w}" height="${M.bpH}"/>`).join('');
+      const sk = (x, y) => `x="${x}" y="${(y - 0.193 * x).toFixed(1)}"`;
+      const lcd = M.lcd ? `<g class="lcd" transform="skewY(10.93)"><text class="lcl" ${sk(110, 129)}>INPUT</text><text class="lcv" id="sblin${i}" ${sk(109, 145)}></text>
+        <text class="lcs" id="sblsoc${i}" text-anchor="middle" ${sk(200, 162)}></text><text class="lcl" ${sk(267, 156)}>OUTPUT</text><text class="lcv" id="sblout${i}" ${sk(265, 173)}></text></g>` : '';
+      const top = Y - 21, yb = fl + 6 + i * 4, ux = cx + 6;
+      // entrée solaire : soleil + puissance en haut, trait jusqu'au-dessus du niveau
+      const pv = top > 44 ? `<path class="trk" d="M${cx} 42V${f(top)}"/><path class="flow fus" d="M${cx} 42V${f(top)}"/>` : '';
+      const bus = `M${ux} ${fl - 2}V${yb - 4}Q${ux} ${yb} ${ux + 4} ${yb}H${f(dx + 12 + i * 5)}Q${f(dx + 16 + i * 5)} ${yb} ${f(dx + 16 + i * 5)} ${yb - 4}V${fl - 4}`;
+      return `<g class="unit" id="sbu${i}"><text class="un" id="sbun${i}" x="${cx}" y="12"></text>
+        <g transform="translate(${cx - 24} 19) scale(.55)">${sun}</g><text class="uv" id="sbus${i}" x="${cx - 8}" y="30"></text>
+        ${pv}<path class="trk" d="${bus}"/><path class="flow fu" d="${bus}"/>
+        <g transform="translate(${f(X)} ${f(Y)}) scale(${sc})">${bps}<image href="${PH.img[M.sb]}" width="${M.w}" height="${M.sbH}"/>
+        <line class="gtrack" ${M.lcd ? 'style="stroke-width:6"' : ''} x1="${gx1}" y1="${gy1}" x2="${gx2}" y2="${gy2}"/><line class="gauge" id="sbg${i}" ${M.lcd ? 'style="stroke-width:4"' : ''} x1="${gx1}" y1="${gy1}" x2="${gx1}" y2="${gy1}"/>${lcd}</g>
+        <text class="soc" id="sbsoc${i}" x="${f(X + 214 * s)}" y="${f(Y - 7)}"></text></g>`;
+    }).join('');
+    const out = `M${f(dx + dw - 6)} ${f(dy + 24)}C${f(dx + dw + 22)} ${f(dy + 24)} ${ncx} ${ncy + 60} ${ncx} ${ncy + 27}`;
+    return `<svg class="sb photo multi" viewBox="0 0 ${f(W)} ${Hv}" role="img" aria-label="${String(label).replace(/[&<>"]/g, '')}"><defs>
+      <radialGradient id="sbaura"><stop offset="0" stop-color="var(--lc)" stop-opacity=".22"/><stop offset="1" stop-color="var(--lc)" stop-opacity="0"/></radialGradient>
+      <linearGradient id="sbfloor" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8b939d" stop-opacity="0"/><stop offset=".5" stop-color="#8b939d" stop-opacity=".5"/><stop offset="1" stop-color="#8b939d" stop-opacity="0"/></linearGradient></defs>
+      <ellipse class="aura" cx="${f(W / 2)}" cy="120" rx="${f(W / 2.2)}" ry="80" fill="url(#sbaura)"/>
+      <rect x="6" y="${fl - 0.5}" width="${f(W - 12)}" height="1" fill="url(#sbfloor)"/>
+      ${units}
+      <path class="trk" d="${out}"/><path class="flow fout" d="${out}"/>
+      <g transform="translate(${f(dx)} ${f(dy)}) scale(${sd})"><image href="${PH.img.dock}" width="560" height="452"/>
+      ${DLED.map(([x, y], i) => `<ellipse class="dled" style="--i:${i}" cx="${x}" cy="${y}" rx="10" ry="2.8" transform="rotate(10.3 ${x} ${y})"/>`).join('')}</g>
+      <text class="soc" id="sbsoc" x="${f(dx + dw / 2)}" y="${f(dy - 8)}"></text>
+      <g class="node nout"><circle class="nbg" cx="${ncx}" cy="${ncy}" r="27"/><circle class="nring" cx="${ncx}" cy="${ncy}" r="27"/>
+      <g transform="translate(${ncx - 6} ${ncy - 20}) scale(.5)">${plug}</g><text class="nv" id="sbwo" x="${ncx}" y="${ncy + 11}"></text><text class="nl" id="sbwol" x="${ncx}" y="${ncy + 43}"></text></g></svg>`;
+  };
+
   const Base = window.ApplianceStandaloneBase || HTMLElement;
   class ApplianceSolarbankCard extends Base {
     get _config() { return this._c; }
@@ -244,23 +302,43 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     // énergie en kWh (capteur en Wh / kWh / MWh)
     _kwh(id) { const v = this._n(id); if (v === null) return null; const u = this._unit(id, 'kWh'); return /^wh$/i.test(u) ? v / 1000 : /^mwh$/i.test(u) ? v * 1000 : v; }
     // capacité en Wh : entité (Wh / kWh), sinon capacity_wh
-    _capWh() { const c = this._c, v = this._n(c.entity_capacity); if (v !== null) return /^kwh$/i.test(this._unit(c.entity_capacity, 'Wh')) ? v * 1000 : v; return Number(c.capacity_wh) > 0 ? Number(c.capacity_wh) : null; }
+    _capWh(o = this._c) { const v = this._n(o.entity_capacity); if (v !== null) return /^kwh$/i.test(this._unit(o.entity_capacity, 'Wh')) ? v * 1000 : v; return Number(o.capacity_wh) > 0 ? Number(o.capacity_wh) : null; }
+    // unités branchées sur le Power Dock (1 à 4), ignorées en style illustration
+    _units() { const u = this._c.units; return this._c.style !== 'illustration' && Array.isArray(u) ? u.filter((x) => x && typeof x === 'object').slice(0, 4) : []; }
+    _unit1(u, i) {
+      const c = this._c, soc = this._n(u.entity_soc), solar = this._w(u.entity_solar), out = this._w(u.entity_output);
+      let bp = this._w(u.entity_battery_power); if (bp !== null && (u.invert_power ?? c.invert_power)) bp = -bp;
+      if (bp === null && solar !== null && out !== null) bp = solar - out;
+      const x = this._n(u.entity_expansion), e = Math.max(0, Math.min(5, Math.round(x !== null ? x : Number(u.expansion) || 0)));
+      const ok = [u.entity_soc, u.entity_solar, u.entity_output, u.entity_battery_power].filter(Boolean).some((id) => this._ok(this._st(id)));
+      return { soc, solar, out, bp, e, ok, cap: this._capWh(u), M: MODELS[u.model] || MODELS.solarbank3, model: MODELS[u.model] ? u.model : 'solarbank3', name: u.name || `Solarbank ${i + 1}`, id: u.entity_soc || u.entity_solar || u.entity_output };
+    }
     _fmtH(h) { if (!isFinite(h) || h <= 0) return '--'; const m = Math.round(h * 60); return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}` : `${m} min`; }
 
     _calc() {
       const c = this._c, th = Number(c.threshold) || 10;
-      const soc = this._n(c.entity_soc), solar = this._w(c.entity_solar), out = this._w(c.entity_output), home = this._w(c.entity_home), third = this._w(c.entity_third_party);
+      const U = this._units().map((u, i) => this._unit1(u, i));
+      // somme des unités (null si aucune ne donne la valeur)
+      const sum = (k) => { const v = U.map((u) => u[k]).filter((x) => x !== null); return v.length ? v.reduce((a, b) => a + b, 0) : null; };
+      let soc = this._n(c.entity_soc), solar = this._w(c.entity_solar), out = this._w(c.entity_output);
+      const home = this._w(c.entity_home), third = this._w(c.entity_third_party);
       let bp = this._w(c.entity_battery_power); if (bp !== null && c.invert_power) bp = -bp;
+      if (U.length) {
+        // sans entité du Power Dock : total des unités ; niveau moyen pondéré par la capacité (sinon par le nombre de modules)
+        if (solar === null) solar = sum('solar'); if (out === null) out = sum('out'); if (bp === null) bp = sum('bp');
+        if (soc === null) { const w = U.filter((u) => u.soc !== null), W = w.reduce((a, u) => a + (u.cap || 1 + u.e), 0); soc = W ? Math.round(w.reduce((a, u) => a + u.soc * (u.cap || 1 + u.e), 0) / W) : null; }
+      }
       // sans capteur de puissance de la batterie : solaire − sortie (positif = charge)
       if (bp === null && solar !== null && out !== null) bp = solar - out;
       const es = this._st(c.entity_error), err = c.entity_error && this._ok(es) && !BAD_RE.test(String(es.state).trim()) ? String(es.state).trim() : '';
       const cs = this._st(c.entity_cloud), offline = !!c.entity_cloud && !!cs && cs.state !== 'unavailable' ? (/^(on|true|connected|verbunden|online|connect[ée]|ok)$/i.test(String(cs.state).trim()) ? false : OFFLINE_RE.test(String(cs.state))) : false;
-      const known = [c.entity_soc, c.entity_solar, c.entity_output, c.entity_battery_power].filter(Boolean).some((i) => this._ok(this._st(i)));
+      const known = [c.entity_soc, c.entity_solar, c.entity_output, c.entity_battery_power].filter(Boolean).some((i) => this._ok(this._st(i))) || U.some((u) => u.ok);
       let st = !known ? 'unavailable' : err ? 'fault' : offline ? 'offline' : bp !== null && bp > th ? 'charging' : bp !== null && bp < -th ? 'discharging' : (solar || 0) > th && (out || 0) > th ? 'solar' : 'idle';
-      const cap = this._capWh(), exp = this._n(c.entity_expansion), n = Math.max(1, Math.min(6, 1 + Math.round(exp !== null ? exp : Number(c.expansion) || 0)));
+      const cap = this._capWh() ?? (U.length && U.every((u) => u.cap) ? U.reduce((a, u) => a + u.cap, 0) : null), exp = this._n(c.entity_expansion), n = Math.max(1, Math.min(6, 1 + Math.round(exp !== null ? exp : Number(c.expansion) || 0)));
       let hours = NaN, toFull = null;
       if (cap && soc !== null && bp !== null && Math.abs(bp) > th) { toFull = bp > 0; hours = toFull ? ((100 - soc) / 100 * cap) / bp : (soc / 100 * cap) / -bp; }
-      return { st, soc, solar, out, home, third, bp, err, offline, cap, n, hours, toFull, th };
+      const key = U.length ? U.map((u) => `${u.model}:${u.e}`).join() : `${c.style}:${n}`;
+      return { st, soc, solar, out, home, third, bp, err, offline, cap, n, hours, toFull, th, U, key };
     }
 
     _build() {
@@ -268,17 +346,20 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       root.innerHTML = `<style>${CSS}</style><ha-card>
         <div class="head"><div class="title" id="sbtitle"></div><div class="badge" id="sbbadge"></div></div>
         <div class="alert" id="sbalert"></div>
-        ${c.style === 'illustration' ? SVG(c.name || this._t('name'), K.n) : PHOTO(c.name || this._t('name'), K.n, model(c))}
+        ${K.U.length ? UNITS(c.name || this._t('name'), K.U) : c.style === 'illustration' ? SVG(c.name || this._t('name'), K.n) : PHOTO(c.name || this._t('name'), K.n, model(c))}
+        ${K.U.length && c.show_units !== false ? `<div class="units">${K.U.map((u, i) => `<div class="urow" data-i="${i}"><div class="n"><i class="d"></i><span class="un-n" style="display:inline"></span></div>
+          <span class="s"><ha-icon icon="mdi:battery"></ha-icon><b></b></span><span class="p"><ha-icon icon="mdi:solar-power"></ha-icon><b></b></span><span class="o"><ha-icon icon="mdi:home-lightning-bolt"></ha-icon><b></b></span></div>`).join('')}</div>` : ''}
         <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${window.applianceIcon(c, k, ic)}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
       </ha-card>`;
       window.applianceBindIllus(this, root.querySelector('svg'), () => this._more(c.entity_soc || c.entity_solar || c.entity_output));
+      root.querySelectorAll('.urow').forEach((el) => el.addEventListener('click', () => this._more(K.U[Number(el.dataset.i)].id)));
       root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => { const t = TILES.find((x) => x[0] === el.dataset.k); this._more(t && c[t[2]]); }));
-      this._root = root; this._card = root.querySelector('ha-card'); this._nm = K.n; this._built = true;
+      this._root = root; this._card = root.querySelector('ha-card'); this._nm = K.key; this._built = true;
     }
 
     _render() {
       const K = this._calc();
-      if (!this._built || K.n !== this._nm) this._build();
+      if (!this._built || K.key !== this._nm) this._build();
       const c = this._c, r = this._root, th = K.th, big = Math.max(K.solar || 0, Math.abs(K.bp || 0), K.out || 0);
       const pvOn = ((K.solar || 0) + (K.third || 0)) > th, outOn = (K.out || 0) > th;
       this._card.className = `${K.st}${pvOn ? ' pvon' : ''}${outOn ? ' outon' : ''}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}`;
@@ -302,23 +383,43 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const lw = (v) => (v === null ? '--' : Math.abs(v) >= 1000 ? `${this._fmt(v / 1000, 2)} kW` : `${this._fmt(v)} W`);
       const li = r.getElementById('sblin'); if (li) { li.textContent = lw(K.solar); r.getElementById('sblout').textContent = lw(K.out); r.getElementById('sblsoc').textContent = K.soc === null ? '--' : `${this._fmt(pct)}%`; }
       r.getElementById('sbsoc').textContent = K.soc === null ? '' : `${this._fmt(pct)} %`;
-      r.getElementById('sbws').textContent = K.solar !== null ? `${this._fmt(K.solar)} W` : '';
+      const ws = r.getElementById('sbws'); if (ws) ws.textContent = K.solar !== null ? `${this._fmt(K.solar)} W` : '';
       r.getElementById('sbwo').textContent = K.out !== null ? `${this._fmt(K.out)} W` : '';
+      // chaque unité : état (couleur, jauge, flux), niveau, solaire, écran de la Solarbank 4, ligne sous le dessin
+      K.U.forEach((u, i) => {
+        const g = r.getElementById(`sbu${i}`), up = u.soc === null ? 0 : Math.max(0, Math.min(100, u.soc));
+        const us = !u.ok ? 'uoff' : u.bp !== null && u.bp > th ? 'uchg' : u.bp !== null && u.bp < -th ? 'udis' : 'uidle';
+        const col = u.soc !== null && u.soc < low / 2 ? 'var(--sb-alert)' : u.soc !== null && u.soc < low ? 'var(--sb-warn)' : us === 'udis' ? 'var(--sb-out)' : 'var(--sb-ok)';
+        const cls = `${us}${(u.solar || 0) > th ? ' upv' : ''}${(u.out || 0) > th && us !== 'uchg' ? ' uout' : ''}`;
+        g.setAttribute('class', `unit ${cls}`); g.style.setProperty('--ulc', col);
+        const gu = r.getElementById(`sbg${i}`), [x1, y1, x2, y2] = u.M.gauge;
+        gu.setAttribute('x2', (x1 + (x2 - x1) * up / 100).toFixed(1)); gu.setAttribute('y2', (y1 + (y2 - y1) * up / 100).toFixed(1)); gu.style.opacity = up > 0 ? 1 : 0;
+        r.getElementById(`sbsoc${i}`).textContent = u.soc === null ? '' : `${this._fmt(up)} %`;
+        r.getElementById(`sbun${i}`).textContent = u.name;
+        r.getElementById(`sbus${i}`).textContent = u.solar === null ? '--' : `${this._fmt(u.solar)} W`;
+        const ul = r.getElementById(`sblin${i}`); if (ul) { ul.textContent = lw(u.solar); r.getElementById(`sblout${i}`).textContent = lw(u.out); r.getElementById(`sblsoc${i}`).textContent = u.soc === null ? '--' : `${this._fmt(up)}%`; }
+        const row = r.querySelector(`.urow[data-i="${i}"]`);
+        if (row) {
+          row.className = `urow ${us}`; row.style.setProperty('--ulc', col); row.querySelector('.un-n').textContent = u.name;
+          row.querySelector('.s b').textContent = u.soc === null ? '--' : `${this._fmt(u.soc, u.soc % 1 ? 1 : 0)} %`;
+          row.querySelector('.p b').textContent = lw(u.solar); row.querySelector('.o b').textContent = lw(u.out);
+        }
+      });
       const cs = r.getElementById('sbcs'), co = r.getElementById('sbco'); if (cs) cs.style.display = K.solar !== null ? '' : 'none'; if (co) co.style.display = K.out !== null ? '' : 'none';
       const ls = r.getElementById('sbwsl'), lo = r.getElementById('sbwol'); if (ls) ls.textContent = this._l('solar'); if (lo) lo.textContent = this._l('out');
       if (ls) r.getElementById('sbws').textContent = K.solar !== null ? this._fmt(K.solar) + ' W' : '--';
-      if (lo) r.getElementById('sbwo').textContent = K.out !== null ? this._fmt(K.out) + ' W' : '--';
+      if (lo) r.getElementById('sbwo').textContent = K.out !== null ? (Math.abs(K.out) >= 1000 ? `${this._fmt(K.out / 1000, 2)} kW` : `${this._fmt(K.out)} W`) : '--';
 
       const bat = K.bp === null ? '--' : this._fmt(Math.abs(K.bp));
       const kw = (v) => (v === null ? ['--', ''] : Math.abs(v) >= 1000 ? [this._fmt(v / 1000, 2), 'kW'] : [this._fmt(v), 'W']);
-      const ms = this._st(c.entity_mode), tf = K.toFull;
+      const ms = this._st(c.entity_mode), tf = K.toFull, mu = K.U.length > 0;
       const V = {
-        soc: [c.entity_soc, K.soc === null ? '--' : this._fmt(K.soc, K.soc % 1 ? 1 : 0), '%'],
-        solar: [c.entity_solar, ...kw(K.solar)], out: [c.entity_output, ...kw(K.out)], home: [c.entity_home, ...kw(K.home)], third: [c.entity_third_party, ...kw(K.third)],
-        bat: [c.entity_battery_power, K.bp === null ? '--' : (Math.abs(K.bp) >= 1000 ? this._fmt(Math.abs(K.bp) / 1000, 2) : bat), K.bp === null ? '' : `${Math.abs(K.bp) >= 1000 ? 'kW' : 'W'} ${K.bp > K.th ? '↑' : K.bp < -K.th ? '↓' : ''}`.trim()],
+        soc: [c.entity_soc || (mu && K.soc !== null), K.soc === null ? '--' : this._fmt(K.soc, K.soc % 1 ? 1 : 0), '%'],
+        solar: [c.entity_solar || (mu && K.solar !== null), ...kw(K.solar)], out: [c.entity_output || (mu && K.out !== null), ...kw(K.out)], home: [c.entity_home, ...kw(K.home)], third: [c.entity_third_party, ...kw(K.third)],
+        bat: [c.entity_battery_power || (mu && K.bp !== null), K.bp === null ? '--' : (Math.abs(K.bp) >= 1000 ? this._fmt(Math.abs(K.bp) / 1000, 2) : bat), K.bp === null ? '' : `${Math.abs(K.bp) >= 1000 ? 'kW' : 'W'} ${K.bp > K.th ? '↑' : K.bp < -K.th ? '↓' : ''}`.trim()],
         daily: [c.entity_daily_yield, this._fmt(this._kwh(c.entity_daily_yield), 2), 'kWh'], total: [c.entity_total_yield, this._fmt(this._kwh(c.entity_total_yield), 0), 'kWh'],
         forecast: [c.entity_forecast, this._fmt(this._kwh(c.entity_forecast), 2), 'kWh'],
-        cap: [c.entity_capacity || c.capacity_wh, K.cap === null ? '--' : K.cap >= 1000 ? this._fmt(K.cap / 1000, 2) : this._fmt(K.cap), K.cap === null ? '' : K.cap >= 1000 ? 'kWh' : 'Wh'],
+        cap: [c.entity_capacity || c.capacity_wh || (mu && K.cap !== null), K.cap === null ? '--' : K.cap >= 1000 ? this._fmt(K.cap / 1000, 2) : this._fmt(K.cap), K.cap === null ? '' : K.cap >= 1000 ? 'kWh' : 'Wh'],
         time: [K.cap && K.soc !== null && K.bp !== null, this._fmtH(K.hours), ''],
         mode: [c.entity_mode, this._ok(ms) ? ((this._hass.formatEntityState ? this._hass.formatEntityState(ms) : ms.state)) : '--', ''],
         saving: [c.entity_savings, this._fmt(this._n(c.entity_savings), 2), this._unit(c.entity_savings, c.currency || '€')], co2: [c.entity_co2, this._fmt(this._n(c.entity_co2), 1), this._unit(c.entity_co2, 'kg')],
@@ -354,6 +455,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         { name: 'name', selector: { text: {} } },
         { name: 'style', selector: { select: { mode: 'dropdown', options: ['photo', 'illustration'].map((v) => ({ value: v, label: (T[window.applianceLang(T, this._c, this._hass)] || T.en)[`style_${v}`] || T.en[`style_${v}`] })) } } },
         { name: 'model', selector: { select: { mode: 'dropdown', options: Object.keys(MODELS).map((v) => ({ value: v, label: (T[window.applianceLang(T, this._c, this._hass)] || T.en)[`model_${v}`] || T.en[`model_${v}`] })) } } },
+        { name: 'units', selector: { object: {} } },
         { name: 'labels', selector: { object: {} } },
         { name: 'icons', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
@@ -369,7 +471,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         { type: 'grid', name: '', schema: [num('capacity_wh', 0, 100000, 10, 0, 'Wh'), num('expansion', 0, 5, 1, 0), num('threshold', 0, 500, 1, 10, 'W'), num('max_power', 100, 10000, 50, 1200, 'W'), num('low_threshold', 0, 50, 1, 15, '%')] },
         ...window.applianceActionFields,
         window.applianceLanguageField(T),
-        { type: 'grid', name: '', schema: [bool('compact', false), bool('show_status'), ...TILES.map(([, , , o]) => bool(o)), bool('animations')] },
+        { type: 'grid', name: '', schema: [bool('compact', false), bool('show_status'), bool('show_units'), ...TILES.map(([, , , o]) => bool(o)), bool('animations')] },
       ];
       this._form.computeLabel = (s) => {
         const l = window.applianceLang(T, this._c, this._hass);
@@ -382,7 +484,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
   window.applianceDefine(TAG, ApplianceSolarbankCard, {
     name: `Appliance – ${T.en.name} / ${T.fr.name}`,
     names: Object.fromEntries(Object.keys(T).map((l) => [l, T[l].name])),
-    description: 'Batterie solaire Anker Solix (Solarbank 3 / 4 + Power Dock) animée : pile de modules qui se remplit, panneaux, maison, flux solaire et sortie, niveau, puissances, rendement, capacité.',
+    description: 'Batterie solaire Anker Solix (Solarbank 2 / 3 / 4 + Power Dock) animée : pile de modules qui se remplit, panneaux, maison, flux solaire et sortie, niveau, puissances, rendement, capacité.',
     documentationURL: 'https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/solarbank.md',
   });
 })();

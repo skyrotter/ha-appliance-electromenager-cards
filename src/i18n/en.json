@@ -4146,7 +4146,10 @@
     "style_photo": "Photo",
     "style_illustration": "Illustration",
     "f_model": "Model",
+    "model_solarbank2": "Solarbank 2 Pro + BP1600",
     "model_solarbank3": "Solarbank 3 Pro + BP2700",
-    "model_solarbank4": "Solarbank 4 Pro + BP5000"
+    "model_solarbank4": "Solarbank 4 Pro + BP5000",
+    "f_units": "Solarbanks on the Power Dock (units, YAML)",
+    "f_show_units": "Row per Solarbank"
   }
 }
