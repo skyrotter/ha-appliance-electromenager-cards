@@ -7,7 +7,7 @@ It works with the `climate` entity of any smart radiator valve (Zigbee2MQTT, ZHA
 | Option | What it does |
 |---|---|
 | `entity` | the `climate` entity of the valve: current temperature, target, `hvac_action`, `hvac_modes` |
-| `model` | `trv` (default, Tado X radiator valve), another radiator valve: `classic` (generic head, drawn), `netatmo_trv` (Netatmo, 1st gen.), `netatmo_trv2` (Netatmo, new), `danfoss` (Danfoss Ally), `shelly` (Shelly TRV), `somfy` (Somfy io), or a wall thermostat: `netatmo`, `nest` (Google Nest), `tado` (Tado X wall thermostat), `t6` (Honeywell Home T6), `bht6000` (Tuya BHT6000 and similar round black-screen thermostats, drawn), `vitotrol` (Viessmann Vitotrol 200 RF / E), `atlantic_io` and `atlantic_io2` (Atlantic io / Zone Control thermostats, Overkiz). The screen is drawn live |
+| `model` | `trv` (default, Tado X radiator valve), another radiator valve: `classic` (generic head, drawn), `netatmo_trv` (Netatmo, 1st gen.), `netatmo_trv2` (Netatmo, new), `danfoss` (Danfoss Ally), `homematic` (Homematic / Homematic IP, white head with grey LCD), `shelly` (Shelly TRV), `somfy` (Somfy io), or a wall thermostat: `netatmo`, `nest` (Google Nest), `tado` (Tado X wall thermostat), `t6` (Honeywell Home T6), `bht6000` (Tuya BHT6000 and similar round black-screen thermostats, drawn), `vitotrol` (Viessmann Vitotrol 200 RF / E), `atlantic_io` and `atlantic_io2` (Atlantic io / Zone Control thermostats, Overkiz). The screen is drawn live |
 | `entity_temperature` | room temperature sensor (`sensor`) shown instead of the valve's own measurement, e.g. the external sensor a Danfoss Ally regulates on. Used for the screen, the tile and the heating guess; without it (or when unavailable), the `current_temperature` of the valve is used |
 | `entity_window` | window sensor (`binary_sensor`). Without it, the `window_open` attribute of the valve is used when it has one |
 | `entity_battery` | battery (`sensor` %, or a low-battery `binary_sensor`). Without it, the `battery` attribute of the valve is used |
@@ -31,6 +31,18 @@ States: **Heating** (from `hvac_action`, or the valve opening when there is no `
 - **Netatmo new** (`netatmo_trv2`) and **Somfy io** (`somfy`): no screen, orange halo while heating.
 - **Danfoss Ally** (`danfoss`): green LCD with the target drawn live.
 - **Shelly TRV** (`shelly`): the LED under the logo is blue at rest, orange while heating, blinks when a window is open.
+
+## Homematic
+
+`model: homematic`: white Homematic / Homematic IP valve, the grey LCD shows the target with one decimal, like the device.
+
+<p align="center"><img src="../trv-homematic.gif" width="300" alt="Homematic radiator valve"></p>
+
+```yaml
+type: custom:appliance-trv-card
+entity: climate.living_room
+model: homematic
+```
 
 ## Temporary target (Netatmo)
 

@@ -1,0 +1,388 @@
+/* Carte « Batterie solaire Anker Solix (Solarbank 3 / 4 + Power Dock) » — custom:appliance-solarbank-card
+ * Station d'accueil Power Dock et pile de modules batterie (Solarbank + batteries d'extension, 1 à 6) qui se remplissent selon la charge,
+ * panneaux solaires à gauche, maison à droite. Les flux s'animent : soleil → batterie (jaune), sortie vers la maison (bleu),
+ * voyant de la station selon l'état : en charge, en décharge, solaire direct, veille, défaut, hors ligne (cloud).
+ * Tout est facultatif ; les entités de l'intégration Anker Solix (puissance solaire, sortie, puissance batterie, niveau, capacité,
+ * batteries d'extension, mode, code d'erreur, état du cloud…) se renseignent à la carte, y compris le tiers (solaire tiers, prévision).
+ */
+(() => {
+  const TAG = 'appliance-solarbank-card';
+  if (customElements.get(TAG)) return;
+
+  const T = /*@i18n solarbank*/{};
+  const BAD_RE = /^(0|0\.0|off|ok|none|normal|false|no|keine?|aucune?|sin|nenhum)$/i;
+  const OFFLINE_RE = /(nicht|not|d[ée]connect|disconnect|offline|hors|getrennt|unconnect|false|^off$)/i;
+
+  const CSS = `
+:host{display:block;height:100%}
+ha-card{height:100%;box-sizing:border-box;display:block;padding:10px 12px 12px;overflow:hidden;--sb-ok:var(--appliance-ok-color,#43d17a);--sb-sun:#ffc83d;--sb-out:#5fd0ff;
+  --sb-warn:var(--appliance-warn-color,#ffb300);--sb-alert:var(--appliance-alert-color,#db4437);--lc:var(--sb-ok)}
+.head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.title{font-size:14px;font-weight:500;color:var(--primary-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:12px;background:var(--secondary-background-color);color:var(--secondary-text-color);white-space:nowrap}
+.charging .badge,.solar .badge{background:color-mix(in srgb,var(--sb-ok) 22%,transparent);color:var(--sb-ok)}
+.discharging .badge{background:color-mix(in srgb,var(--sb-out) 22%,transparent);color:var(--sb-out)}
+.fault .badge{background:color-mix(in srgb,var(--sb-alert) 22%,transparent);color:var(--sb-alert)}
+.alert{display:none;margin-top:3px;font-size:11.5px;font-weight:600;color:var(--sb-alert);text-align:center}.alert.on{display:block}
+svg.sb{display:block;width:calc(100% * var(--illus-scale,1));max-width:calc(380px * var(--illus-scale,1))}svg.sb.photo{max-width:calc(420px * var(--illus-scale,1));height:auto;margin:4px auto 6px;cursor:pointer;overflow:visible}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:6px}
+.tile{box-sizing:border-box;display:flex;flex-direction:column;background:var(--ac-tile-bg,rgba(127,127,127,.09));border-radius:10px;padding:5px 7px;min-width:0;overflow:hidden;text-align:center;cursor:pointer}
+:host([tile-order="value"]) .tile{flex-direction:column-reverse}:host([tile-order="value"]) .tile .v{margin:0 0 2px}
+.tile .l{display:flex;align-items:center;justify-content:center;gap:3px;font-size:10px;line-height:14px;color:var(--secondary-text-color);min-width:0}
+.tile .l span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tile .l ha-icon{--mdc-icon-size:13px;flex:none}
+.tile .v{font-size:14px;line-height:18px;font-weight:600;color:var(--primary-text-color);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .v small{font-size:10px;font-weight:400;color:var(--secondary-text-color);margin-left:2px}
+.tile.hide{display:none}
+/* ---- compact ---- */
+ha-card.compact{display:flex;flex-direction:column;padding:6px}
+.compact .head{flex:none;gap:4px}.compact .title{font-size:12px;line-height:16px}.compact .badge{font-size:10px;padding:0 6px}
+.compact svg.sb{flex:1 1 auto;min-height:0;width:100%;max-width:none;margin:2px 0}
+.compact .tiles{grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:3px}.compact .tile{padding:2px 5px;border-radius:8px}.compact .tile .v{font-size:12px;line-height:15px;margin-top:0}
+/* ---- illustration ---- */
+.gnd{fill:url(#sbgnd)}.shd{fill:#000;opacity:.16}
+.sunbox,.moon{transition:opacity .8s}.moon{opacity:1}.sunbox{opacity:0}.pvon .sunbox{opacity:1}.pvon .moon{opacity:0}
+.sun{fill:url(#sbsun)}.halo{fill:url(#sbhalo)}.rays{stroke:#ffc83d;stroke-width:2;stroke-linecap:round;transform-box:fill-box;transform-origin:center;animation:sbspin 18s linear infinite}
+.mn{fill:#c9d3e0}.star{fill:#c9d3e0;animation:sbtw 2.6s ease-in-out infinite}.star:nth-child(3){animation-delay:.9s}.star:nth-child(4){animation-delay:1.7s}
+.pfr{fill:url(#sbcells);stroke:#d5dce4;stroke-width:1.6}.pjb{fill:#2a2f36}.leg{stroke:#8f99a5;stroke-width:2.2;stroke-linecap:round}
+.glare{fill:url(#sbglare);opacity:.35;transform:translateX(-70px)}.pvon .glare{opacity:.9;animation:sbglare 3.6s ease-in-out infinite}
+.mod{fill:url(#sbmod);stroke:#aab2bc;stroke-width:1}.mcap{fill:#fff;opacity:.55}.fill{fill:var(--lc);opacity:.9;transition:height 1s ease,y 1s ease,fill .8s}
+.mrk{fill:#c3cad2}.dock{fill:url(#sbdock)}.dtop{fill:#5a606a}.strip{fill:#24272d}
+.led{fill:var(--lc);filter:drop-shadow(0 0 3px var(--lc));transition:fill .8s}
+.charging .led,.solar .led{animation:sbpulse 1.6s ease-in-out infinite}.discharging .led{fill:var(--sb-out);filter:drop-shadow(0 0 3px var(--sb-out));animation:sbpulse 1.2s ease-in-out infinite}
+.fault .led{fill:var(--sb-alert);animation:sbblink .6s steps(2) infinite}.offline .led,.idle .led,.unavailable .led{fill:#8b929b;filter:none}
+.soc{fill:var(--primary-text-color);font:800 21px system-ui,sans-serif;text-anchor:middle;letter-spacing:-.5px}
+.chip{fill:var(--secondary-background-color,rgba(127,127,127,.15))}.wl{fill:var(--primary-text-color);font:700 10.5px system-ui,sans-serif;text-anchor:middle}
+.cab{fill:none;stroke:#2a2d33;stroke-width:4.5;stroke-linecap:round}
+.flow{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-dasharray:3 8;opacity:0}
+.pvon .fpv{stroke:var(--sb-sun);opacity:1;filter:drop-shadow(0 0 2px var(--sb-sun));animation:sbdash var(--fs,1.2s) linear infinite}
+.outon .fout{stroke:var(--sb-out);opacity:1;filter:drop-shadow(0 0 2px var(--sb-out));animation:sbdash var(--fs,1.2s) linear infinite}
+.wf{fill:url(#sbwallf)}.ws{fill:url(#sbwalls)}.roof{fill:url(#sbroof)}.barge{fill:none;stroke:#262c35;stroke-width:4;stroke-linejoin:round;stroke-linecap:round}
+.chim{fill:#3a414c}.frame{fill:#f7f5f0;stroke:#bfb6a8;stroke-width:.8}.door{fill:url(#sbdoor)}.knob{fill:#e7c66a}.bush{fill:#5aa86a}.bush2{fill:#4a9459}
+.win{fill:url(#sbglass);transition:fill .6s}.wglow{fill:#ffd36e;opacity:0;transition:opacity .8s}.outon .wglow{opacity:.95;filter:drop-shadow(0 0 4px #ffc94a)}
+.bolt{fill:var(--sb-sun);opacity:0}.arr{fill:var(--sb-out);opacity:0}.charging .bolt,.solar .bolt{opacity:1;animation:sbblink 1.2s infinite}.discharging .arr{opacity:1;animation:sbblink 1.2s infinite}
+.unavailable svg.sb,.offline svg.sb{filter:grayscale(.5);opacity:.75}
+.noanim *{animation:none!important}
+/* version photo : bandeau lumineux de la Solarbank = niveau de charge, voyants du Power Dock en chenillard */
+.gtrack{stroke:#1d1f23;stroke-width:9;stroke-linecap:round;opacity:.9}.gauge{stroke:var(--lc);stroke-width:7;stroke-linecap:round;filter:drop-shadow(0 0 6px var(--lc));transition:x2 1s,y2 1s,stroke .8s}
+.discharging .gauge{stroke:var(--sb-out);filter:drop-shadow(0 0 6px var(--sb-out))}.charging .gauge,.discharging .gauge{animation:sbpulse 2.4s ease-in-out infinite}
+.fault .gauge{stroke:var(--sb-alert)}.offline .gauge,.unavailable .gauge{stroke:#8b929b;filter:none}
+.dled{fill:#3a8dff;opacity:.25;filter:drop-shadow(0 0 4px #3a8dff)}.idle .dled,.solar .dled,.charging .dled,.discharging .dled{opacity:.9}
+.outon .dled{animation:sbchase 1.5s ease-in-out infinite;animation-delay:calc(var(--i) * .18s)}.fault .dled{fill:var(--sb-alert);animation:sbblink .6s steps(2) infinite}.unavailable .dled,.offline .dled{opacity:.15;filter:none}
+.flow.fbat{stroke:var(--sb-out)}.outon .fbat{opacity:1;filter:drop-shadow(0 0 2px var(--sb-out));animation:sbdash var(--fs,1.2s) linear infinite}
+/* version photo épurée : halo d'état, reflet au sol, nœuds solaire / sortie */
+.discharging{--lc:var(--sb-out)}.aura{transition:opacity .8s}.unavailable .aura,.offline .aura,.idle .aura{opacity:.35}.discharging .aura{fill:url(#sbaura);opacity:.9}
+.refl{opacity:.22}.trk{fill:none;stroke:var(--divider-color,rgba(127,127,127,.25));stroke-width:2.2;stroke-linecap:round}
+.nbg{fill:var(--card-background-color,var(--ha-card-background,#1c1c1c))}.nring{fill:none;stroke-width:2.4;stroke:#8b929b;opacity:.5;transition:stroke .6s,opacity .6s}
+.nsol .nring{stroke:var(--sb-sun)}.nout .nring{stroke:var(--sb-out)}.pvon .nsol .nring,.outon .nout .nring{opacity:1}
+.pvon .nsol .nring{filter:drop-shadow(0 0 4px var(--sb-sun))}.outon .nout .nring{filter:drop-shadow(0 0 4px var(--sb-out))}
+.ng{fill:#8b929b}.ngs{fill:none;stroke:#8b929b;stroke-width:2.2;stroke-linecap:round}.pvon .nsol .ng{fill:var(--sb-sun)}.pvon .nsol .ngs{stroke:var(--sb-sun)}.outon .nout .ng{fill:var(--sb-out)}
+.nv{fill:var(--primary-text-color);font:700 11.5px system-ui,sans-serif;text-anchor:middle}.nl{fill:var(--secondary-text-color);font:600 9.5px system-ui,sans-serif;text-anchor:middle}
+.photo .soc{font-size:20px}
+.lcd text{fill:#eef6fb;font-family:system-ui,sans-serif}.lcl{font-size:8px;font-weight:600;fill:#8fa6b6!important;letter-spacing:.5px}.lcv{font-size:15px;font-weight:600}
+.lcs{font-size:30px;font-weight:700;fill:#fff!important;filter:drop-shadow(0 0 4px rgba(120,220,255,.6))}.unavailable .lcd,.offline .lcd{opacity:.35}
+@keyframes sbchase{0%,100%{opacity:.25}40%{opacity:1}}
+@keyframes sbdash{to{stroke-dashoffset:-11}}@keyframes sbspin{to{transform:rotate(360deg)}}@keyframes sbpulse{50%{opacity:.35}}@keyframes sbblink{50%{opacity:.15}}
+@keyframes sbtw{50%{opacity:.2}}@keyframes sbglare{0%{transform:translateX(-70px)}60%,100%{transform:translateX(70px)}}
+`;
+
+  const mdi = { soc: 'mdi:battery', solar: 'mdi:solar-power', out: 'mdi:home-lightning-bolt', bat: 'mdi:battery-charging', home: 'mdi:home', daily: 'mdi:solar-power-variant', total: 'mdi:counter',
+    cap: 'mdi:battery-high', time: 'mdi:timer-sand', mode: 'mdi:tune', saving: 'mdi:cash', co2: 'mdi:molecule-co2', third: 'mdi:solar-panel-large', forecast: 'mdi:weather-sunny-alert' };
+  // [clé, icône, option d'entité, option d'affichage]
+  const TILES = [['soc', mdi.soc, 'entity_soc', 'show_soc'], ['solar', mdi.solar, 'entity_solar', 'show_solar'], ['out', mdi.out, 'entity_output', 'show_output'],
+    ['bat', mdi.bat, 'entity_battery_power', 'show_battery_power'], ['home', mdi.home, 'entity_home', 'show_home'], ['third', mdi.third, 'entity_third_party', 'show_third_party'],
+    ['daily', mdi.daily, 'entity_daily_yield', 'show_daily'], ['total', mdi.total, 'entity_total_yield', 'show_total'], ['forecast', mdi.forecast, 'entity_forecast', 'show_forecast'],
+    ['cap', mdi.cap, 'entity_capacity', 'show_capacity'], ['time', mdi.time, '', 'show_time'], ['mode', mdi.mode, 'entity_mode', 'show_mode'],
+    ['saving', mdi.saving, 'entity_savings', 'show_savings'], ['co2', mdi.co2, 'entity_co2', 'show_co2']];
+
+  // décor commun aux deux versions : dégradés, sol et ciel (soleil / lune), maison
+  const DEFS = `<defs>
+      <linearGradient id="sbmod" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fbfcfd"/><stop offset=".7" stop-color="#e4e8ec"/><stop offset="1" stop-color="#cfd5dc"/></linearGradient>
+      <linearGradient id="sbdock" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#454a53"/><stop offset="1" stop-color="#17191d"/></linearGradient>
+      <linearGradient id="sbgnd" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8b939d" stop-opacity="0"/><stop offset=".15" stop-color="#8b939d" stop-opacity=".45"/><stop offset=".85" stop-color="#8b939d" stop-opacity=".45"/><stop offset="1" stop-color="#8b939d" stop-opacity="0"/></linearGradient>
+      <radialGradient id="sbsun" cx=".4" cy=".35"><stop offset="0" stop-color="#fff1b0"/><stop offset="1" stop-color="#ffb72b"/></radialGradient>
+      <radialGradient id="sbhalo"><stop offset="0" stop-color="#ffd54a" stop-opacity=".45"/><stop offset="1" stop-color="#ffd54a" stop-opacity="0"/></radialGradient>
+      <linearGradient id="sbcell" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f5ea8"/><stop offset="1" stop-color="#14284d"/></linearGradient>
+      <pattern id="sbcells" width="11.5" height="6.667" patternUnits="userSpaceOnUse"><rect width="11.5" height="6.667" fill="#8fa3bb"/><rect x=".6" y=".6" width="10.3" height="5.47" rx=".6" fill="url(#sbcell)"/><path d="M5.75 .6v5.5" stroke="#5f7da8" stroke-width=".35"/></pattern>
+      <linearGradient id="sbglare" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <linearGradient id="sbwallf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdfbf7"/><stop offset="1" stop-color="#ece5d9"/></linearGradient>
+      <linearGradient id="sbwalls" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9d2c6"/><stop offset="1" stop-color="#c5bdb0"/></linearGradient>
+      <linearGradient id="sbroof" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4b5462"/><stop offset="1" stop-color="#2c333d"/></linearGradient>
+      <linearGradient id="sbdoor" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9b6a45"/><stop offset="1" stop-color="#7a4f31"/></linearGradient>
+      <linearGradient id="sbglass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9fb8cf"/><stop offset=".5" stop-color="#5f7790"/><stop offset="1" stop-color="#46596d"/></linearGradient></defs>`;
+  const SKY = (w) => `      <rect class="gnd" x="4" y="184" width="${w}" height="1.6" rx=".8"/>
+      <g class="moon"><path class="mn" d="M44 14a12 12 0 1 0 9 20 10 10 0 1 1-9-20z"/><circle class="star" cx="70" cy="16" r="1.3"/><circle class="star" cx="18" cy="40" r="1"/><circle class="star" cx="84" cy="36" r="1.1"/></g>
+      <g class="sunbox"><circle class="halo" cx="38" cy="28" r="26"/><path class="rays" d="M38 6v5M38 45v5M16 28h5M55 28h5M22.4 12.4l3.5 3.5M50.1 40.1l3.5 3.5M53.6 12.4l-3.5 3.5M25.9 40.1l-3.5 3.5"/><circle class="sun" cx="38" cy="28" r="10"/></g>`;
+  const HOUSE = `      <ellipse class="shd" cx="300" cy="185" rx="56" ry="3.4"/>
+      <g><polygon class="ws" points="312,128 344,118 344,176 312,184"/><polygon class="wf" points="250,184 250,128 281,104 312,128 312,184"/>
+      <polygon class="chim" points="324,104 332,101.5 332,88 324,90.5"/>
+      <polygon class="roof" points="281,102 313,92 349,121 315,131"/><path class="barge" d="M246 131L281 102L315 131"/>
+      <rect class="frame" x="257" y="138" width="26" height="24" rx="1.5"/><rect class="win" x="259" y="140" width="22" height="20"/><rect class="wglow" x="259" y="140" width="22" height="20"/>
+      <path d="M270 140v20M259 150h22" stroke="#f7f5f0" stroke-width="1.6"/>
+      <polygon class="win" points="321,141 336,136.4 336,154 321,158.6"/><polygon class="wglow" points="321,141 336,136.4 336,154 321,158.6"/>
+      <rect class="door" x="290" y="152" width="15" height="32" rx="1.5"/><circle class="knob" cx="302" cy="169" r="1.1"/>
+      <circle class="frame" cx="281" cy="119" r="4"/>
+      <circle class="bush2" cx="243" cy="180" r="6"/><circle class="bush" cx="248" cy="181" r="4.5"/><circle class="bush2" cx="350" cy="178" r="6.5"/><circle class="bush" cx="344" cy="181" r="4"/></g>`;
+  // panneau solaire posé au sol, incliné : cadre alu, cellules, reflet qui balaie quand il produit
+  const PANEL = (x, y, i) => {
+    const g = (lx) => (184 - y + 0.176 * lx).toFixed(1); // pied au sol, en coordonnées locales (inclinaison skewY)
+    return `<g transform="translate(${x} ${y}) skewY(-10)">
+      <path class="leg" d="M12 4L15 ${g(15)}M34 4L37 ${g(37)}"/><path class="leg" d="M8 40V${g(8)}M38 40V${g(38)}"/>
+      <rect class="pfr" width="46" height="40" rx="2"/>
+      <g clip-path="url(#sbpc${i})"><rect class="glare" x="-10" y="-6" width="40" height="52"/></g>
+      <clipPath id="sbpc${i}"><rect width="46" height="40" rx="2"/></clipPath>
+      ${i ? '<rect class="pjb" x="18" y="39" width="10" height="5" rx="1.5"/>' : ''}</g>`;
+  };
+  // pile de n modules (1 à 6) : la hauteur d'un module s'adapte pour que la pile reste dans le dessin
+  const SVG = (label, n) => {
+    const yb = 148, mh = Math.min(34, (112 - (n - 1) * 3) / n), x0 = 136, w = 80;
+    const mods = Array.from({ length: n }, (_, i) => {
+      const y = yb - (i + 1) * mh - i * 3;
+      return `<rect class="mod" x="${x0}" y="${y.toFixed(1)}" width="${w}" height="${mh.toFixed(1)}" rx="6"/>
+      <rect class="mcap" x="${x0 + 4}" y="${(y + 1).toFixed(1)}" width="${w - 8}" height="1.2" rx=".6"/>
+      <rect class="fill" data-i="${i}" x="${x0 + 3}" y="${(y + mh - 3).toFixed(1)}" width="${w - 6}" height="0" rx="4" data-y="${(y + 3).toFixed(1)}" data-h="${(mh - 6).toFixed(1)}"/>
+      <rect class="mrk" x="${x0 + w - 13}" y="${(y + mh / 2 - 1.5).toFixed(1)}" width="7" height="3" rx="1.5"/>`;
+    }).join('');
+    const top = yb - n * mh - (n - 1) * 3;
+    return `<svg class="sb" viewBox="0 0 360 208" role="img" aria-label="${String(label).replace(/[&<>"]/g, '')}">${DEFS}
+      ${SKY(352)}
+      <ellipse class="shd" cx="62" cy="185" rx="54" ry="3"/>
+      ${PANEL(10, 120, 0)}${PANEL(64, 111, 1)}
+      <path class="cab" d="M87 148C90 170 106 171 122 170"/><path class="flow fpv" d="M87 148C90 170 106 171 122 170"/>
+      <ellipse class="shd" cx="176" cy="185" rx="58" ry="3.2"/>
+      ${mods}
+      <path class="bolt" transform="translate(${x0 + 6} ${(top - 22).toFixed(1)}) scale(.62)" d="M6 0 l-14 19 h8.5 l-4.5 16 l15 -20.5 h-9 z"/>
+      <path class="arr" transform="translate(${x0 + 6} ${(top - 22).toFixed(1)}) scale(.62)" d="M0 0 l-12 13 h7 v18 h10 v-18 h7 z"/>
+      <text class="soc" x="${x0 + w / 2}" y="${(top - 7).toFixed(1)}" id="sbsoc"></text>
+      <g><rect class="dock" x="122" y="150" width="108" height="34" rx="10"/><rect class="dtop" x="127" y="151.5" width="98" height="2.5" rx="1.25"/>
+      <rect class="strip" x="140" y="164" width="72" height="8" rx="4"/><rect class="led" id="sbled" x="142" y="166" width="68" height="4" rx="2"/>
+      <circle class="strip" cx="132" cy="168" r="3"/><circle class="strip" cx="220" cy="168" r="3"/></g>
+      <path class="cab" d="M230 170C240 170 241 168 250 168"/><path class="flow fout" d="M230 170C240 170 241 168 250 168"/>
+      ${HOUSE}
+      <rect class="chip" id="sbcs" x="32" y="190" width="58" height="16" rx="8"/><text class="wl" id="sbws" x="61" y="201.5"></text>
+      <rect class="chip" id="sbco" x="271" y="190" width="58" height="16" rx="8"/><text class="wl" id="sbwo" x="300" y="201.5"></text></svg>`;
+  };
+
+  /* ---- version photo (par défaut) : photos détourées Anker (Solarbank 3 Pro, batterie d'extension BP2700, Power Dock) ----
+   * coordonnées des calques en pixels de la découpe d'origine : Solarbank 428 × 270, batterie 428 × 186, Power Dock 560 × 452 */
+  const PH = /*@asset solarbank-photo*/{};
+  /* modèles : découpes (cadre en px de la photo d'origine), pile des batteries d'extension, jauge sur le bandeau / l'écran
+   * solarbank3 : Solarbank 3 Pro + BP2700 ; solarbank4 : Solarbank 4 Pro (écran redessiné avec les valeurs en direct) + BP5000 */
+  const MODELS = {
+    solarbank3: { w: 428, sb: 'sb', bp: 'bp', sbH: 270, sbVis: 270, bpTop: 268, step: 180, bpH: 186, gauge: [68, 142.5, 260, 172], yin: 150 },
+    solarbank4: { w: 532, sb: 'sb4', bp: 'bp4', sbH: 740, sbVis: 460, bpTop: 0, step: 276, bpH: 740, gauge: [84, 146.6, 305, 189.3], yin: 250, lcd: true },
+  };
+  const model = (c) => MODELS[c && c.model] || MODELS.solarbank3;
+  const DLED = [[91.5, 356.5], [146, 366.5], [200.5, 375.5], [256, 384.5], [311, 394.5], [367.5, 403.5]]; // 6 voyants du Power Dock
+  const PHOTO = (label, n, M) => {
+    // pile : Solarbank en haut, batteries d'extension dessous, posée sur la ligne de sol (y = 170)
+    const e = n - 1, H = e ? M.bpTop + (e - 1) * M.step + M.bpH : M.sbVis, s = Math.min(124 / M.w, 132 / H), X = 158 - (M.w / 2) * s, Y = 172 - H * s;
+    const bps = Array.from({ length: e }, (_, k) => e - 1 - k).map((i) => `<image href="${PH.img[M.bp]}" x="0" y="${M.bpTop + i * M.step}" width="${M.w}" height="${M.bpH}"/>`).join('');
+    const sd = 0.15, dx = 248, dy = 174 - 452 * sd, ex = X + 428 * s, yin = Y + M.yin * s, f = (v) => v.toFixed(1);
+    const [gx1, gy1, gx2, gy2] = M.gauge;
+    const stack = `<g transform="translate(${f(X)} ${f(Y)}) scale(${s.toFixed(4)})">${bps}<image href="${PH.img[M.sb]}" width="${M.w}" height="${M.sbH}"/></g>`;
+    const sk = (x, y) => `x="${x}" y="${(y - 0.193 * x).toFixed(1)}"`;
+    const lcd = M.lcd ? `<g class="lcd" transform="skewY(10.93)"><text class="lcl" ${sk(110, 129)}>INPUT</text><text class="lcv" id="sblin" ${sk(109, 145)}></text>
+      <text class="lcs" id="sblsoc" text-anchor="middle" ${sk(200, 162)}></text><text class="lcl" ${sk(267, 156)}>OUTPUT</text><text class="lcv" id="sblout" ${sk(265, 173)}></text></g>` : '';
+    const dock = `<g transform="translate(${dx} ${f(dy)}) scale(${sd})"><image href="${PH.img.dock}" width="560" height="452"/></g>`;
+    // nœud rond : anneau coloré, valeur au centre, libellé dessous
+    const node = (cx, cls, id, ic) => `<g class="node ${cls}"><circle class="nbg" cx="${cx}" cy="70" r="27"/><circle class="nring" cx="${cx}" cy="70" r="27"/>
+      <g transform="translate(${cx - 6} 50) scale(.5)">${ic}</g><text class="nv" id="${id}" x="${cx}" y="81"></text><text class="nl" id="${id}l" x="${cx}" y="113"></text></g>`;
+    const sun = '<circle cx="12" cy="12" r="5" class="ng"/><path class="ngs" d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M19.4 4.6l-2.1 2.1M6.7 17.3l-2.1 2.1"/>';
+    const plug = '<path class="ng" d="M8 2h2v5H8zM14 2h2v5h-2zM6 7h12v4a6 6 0 0 1-5 5.9V22h-2v-5.1A6 6 0 0 1 6 11z"/>';
+    const pv = `M61 70C96 70 ${f(X - 30)} ${f(yin)} ${f(X + 6)} ${f(yin)}`, bt = `M${f(ex - 16)} 166C${f(ex + 6)} 172 ${dx - 6} 172 ${dx + 10} 162`, out = `M${dx + 78} ${f(dy + 24)}C352 ${f(dy + 24)} 362 112 369 97`;
+    return `<svg class="sb photo" viewBox="0 0 400 200" role="img" aria-label="${String(label).replace(/[&<>"]/g, '')}"><defs>
+      <radialGradient id="sbaura"><stop offset="0" stop-color="var(--lc)" stop-opacity=".28"/><stop offset="1" stop-color="var(--lc)" stop-opacity="0"/></radialGradient>
+      <linearGradient id="sbfade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <mask id="sbrefl" maskUnits="userSpaceOnUse" x="0" y="170" width="400" height="40"><rect x="0" y="170" width="400" height="40" fill="url(#sbfade)"/></mask>
+      <linearGradient id="sbfloor" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8b939d" stop-opacity="0"/><stop offset=".5" stop-color="#8b939d" stop-opacity=".5"/><stop offset="1" stop-color="#8b939d" stop-opacity="0"/></linearGradient></defs>
+      <ellipse class="aura" cx="200" cy="118" rx="150" ry="78" fill="url(#sbaura)"/>
+      <g class="refl" mask="url(#sbrefl)"><g transform="translate(0 342) scale(1 -1)">${stack}${dock}</g></g>
+      <rect x="40" y="171.5" width="320" height="1" fill="url(#sbfloor)"/>
+      <path class="trk" d="${pv}"/><path class="flow fpv" d="${pv}"/>
+      <path class="trk" d="${bt}"/><path class="flow fbat" d="${bt}"/>
+      <path class="trk" d="${out}"/><path class="flow fout" d="${out}"/>
+      ${stack}
+      <g transform="translate(${f(X)} ${f(Y)}) scale(${s.toFixed(4)})"><line class="gtrack" ${M.lcd ? 'style="stroke-width:6"' : ''} x1="${gx1}" y1="${gy1}" x2="${gx2}" y2="${gy2}"/><line class="gauge" id="sbgauge" ${M.lcd ? 'style="stroke-width:4"' : ''} x1="${gx1}" y1="${gy1}" x2="${gx1}" y2="${gy1}"/>${lcd}</g>
+      ${dock}
+      <g transform="translate(${dx} ${f(dy)}) scale(${sd})">${DLED.map(([x, y], i) => `<ellipse class="dled" style="--i:${i}" cx="${x}" cy="${y}" rx="10" ry="2.8" transform="rotate(10.3 ${x} ${y})"/>`).join('')}</g>
+      <path class="bolt" transform="translate(${f(X + 214 * s - 46)} ${f(Y - 28)}) scale(.62)" d="M6 0 l-14 19 h8.5 l-4.5 16 l15 -20.5 h-9 z"/>
+      <path class="arr" transform="translate(${f(X + 214 * s - 46)} ${f(Y - 28)}) scale(.62)" d="M0 0 l-12 13 h7 v18 h10 v-18 h7 z"/>
+      <text class="soc" x="${f(X + 214 * s)}" y="${f(Y - 8)}" id="sbsoc"></text>
+      ${node(34, 'nsol', 'sbws', sun)}${node(372, 'nout', 'sbwo', plug)}</svg>`;
+  };
+
+  const Base = window.ApplianceStandaloneBase || HTMLElement;
+  class ApplianceSolarbankCard extends Base {
+    get _config() { return this._c; }
+    static getConfigElement() { return document.createElement(TAG + '-editor'); }
+    static getStubConfig(hass) {
+      const ids = Object.keys((hass && hass.states) || {}), find = (re) => ids.find((i) => i.startsWith('sensor.') && re.test(i)) || '';
+      return { entity_soc: find(/(solarbank|solix|anker).*(soc|ladestand|battery|akku)/i), entity_solar: find(/(solarbank|solix|anker).*(solar|pv)/i), entity_output: find(/(solarbank|solix|anker).*(output|einspeis|ausgang)/i) };
+    }
+    setConfig(c) {
+      if (window.applianceSize) window.applianceSize(this, c);
+      if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
+      this._c = { style: 'photo', model: 'solarbank3', threshold: 10, max_power: 1200, low_threshold: 15, expansion: 0, invert_power: false, show_status: true, ...Object.fromEntries(TILES.map(([, , , o]) => [o, true])), ...c };
+      this._built = false;
+      if (this._hass) this._render();
+    }
+    set hass(h) { const ch = this._c && window.applianceChanged(this, h, this._c); this._hass = h; if (ch) this._render(); }
+    getCardSize() { return 5; }
+    getGridOptions() { return { columns: 6, min_columns: 3, rows: 'auto', min_rows: 1 }; }
+
+    _lang() { return window.applianceLang(T, this._c, this._hass); }
+    _loc() { return window.applianceLocale(this._c, this._hass); }
+    _st(id) { return id && this._hass ? this._hass.states[id] : undefined; }
+    _ok(s) { return !!s && s.state !== 'unavailable' && s.state !== 'unknown'; }
+    _t(k) { return (T[this._lang()] || {})[k] ?? T.en[k] ?? k; }
+    _l(k) { const L = this._c && this._c.labels; return L && L[k] != null && L[k] !== '' ? String(L[k]) : this._t(k); }
+    _unit(id, d) { const s = this._st(id); return String((s && s.attributes && s.attributes.unit_of_measurement) || d || '').trim(); }
+    _fmt(v, d = 0) { return v == null || isNaN(v) ? '--' : v.toLocaleString(this._loc(), { maximumFractionDigits: d, minimumFractionDigits: 0 }); }
+    // valeur numérique d'une entité, null si absente ou indisponible
+    _n(id) { const s = this._st(id); if (!id || !this._ok(s)) return null; const v = parseFloat(s.state); return isFinite(v) ? v : null; }
+    _w(id) { const s = this._st(id); if (!id || !this._ok(s)) return null; const v = window.applianceWatts ? window.applianceWatts(s) : parseFloat(s.state); return isFinite(v) ? v : null; }
+    // énergie en kWh (capteur en Wh / kWh / MWh)
+    _kwh(id) { const v = this._n(id); if (v === null) return null; const u = this._unit(id, 'kWh'); return /^wh$/i.test(u) ? v / 1000 : /^mwh$/i.test(u) ? v * 1000 : v; }
+    // capacité en Wh : entité (Wh / kWh), sinon capacity_wh
+    _capWh() { const c = this._c, v = this._n(c.entity_capacity); if (v !== null) return /^kwh$/i.test(this._unit(c.entity_capacity, 'Wh')) ? v * 1000 : v; return Number(c.capacity_wh) > 0 ? Number(c.capacity_wh) : null; }
+    _fmtH(h) { if (!isFinite(h) || h <= 0) return '--'; const m = Math.round(h * 60); return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}` : `${m} min`; }
+
+    _calc() {
+      const c = this._c, th = Number(c.threshold) || 10;
+      const soc = this._n(c.entity_soc), solar = this._w(c.entity_solar), out = this._w(c.entity_output), home = this._w(c.entity_home), third = this._w(c.entity_third_party);
+      let bp = this._w(c.entity_battery_power); if (bp !== null && c.invert_power) bp = -bp;
+      // sans capteur de puissance de la batterie : solaire − sortie (positif = charge)
+      if (bp === null && solar !== null && out !== null) bp = solar - out;
+      const es = this._st(c.entity_error), err = c.entity_error && this._ok(es) && !BAD_RE.test(String(es.state).trim()) ? String(es.state).trim() : '';
+      const cs = this._st(c.entity_cloud), offline = !!c.entity_cloud && !!cs && cs.state !== 'unavailable' ? (/^(on|true|connected|verbunden|online|connect[ée]|ok)$/i.test(String(cs.state).trim()) ? false : OFFLINE_RE.test(String(cs.state))) : false;
+      const known = [c.entity_soc, c.entity_solar, c.entity_output, c.entity_battery_power].filter(Boolean).some((i) => this._ok(this._st(i)));
+      let st = !known ? 'unavailable' : err ? 'fault' : offline ? 'offline' : bp !== null && bp > th ? 'charging' : bp !== null && bp < -th ? 'discharging' : (solar || 0) > th && (out || 0) > th ? 'solar' : 'idle';
+      const cap = this._capWh(), exp = this._n(c.entity_expansion), n = Math.max(1, Math.min(6, 1 + Math.round(exp !== null ? exp : Number(c.expansion) || 0)));
+      let hours = NaN, toFull = null;
+      if (cap && soc !== null && bp !== null && Math.abs(bp) > th) { toFull = bp > 0; hours = toFull ? ((100 - soc) / 100 * cap) / bp : (soc / 100 * cap) / -bp; }
+      return { st, soc, solar, out, home, third, bp, err, offline, cap, n, hours, toFull, th };
+    }
+
+    _build() {
+      const c = this._c, root = this.shadowRoot || this.attachShadow({ mode: 'open' }), K = this._calc();
+      root.innerHTML = `<style>${CSS}</style><ha-card>
+        <div class="head"><div class="title" id="sbtitle"></div><div class="badge" id="sbbadge"></div></div>
+        <div class="alert" id="sbalert"></div>
+        ${c.style === 'illustration' ? SVG(c.name || this._t('name'), K.n) : PHOTO(c.name || this._t('name'), K.n, model(c))}
+        <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${window.applianceIcon(c, k, ic)}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
+      </ha-card>`;
+      window.applianceBindIllus(this, root.querySelector('svg'), () => this._more(c.entity_soc || c.entity_solar || c.entity_output));
+      root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => { const t = TILES.find((x) => x[0] === el.dataset.k); this._more(t && c[t[2]]); }));
+      this._root = root; this._card = root.querySelector('ha-card'); this._nm = K.n; this._built = true;
+    }
+
+    _render() {
+      const K = this._calc();
+      if (!this._built || K.n !== this._nm) this._build();
+      const c = this._c, r = this._root, th = K.th, big = Math.max(K.solar || 0, Math.abs(K.bp || 0), K.out || 0);
+      const pvOn = ((K.solar || 0) + (K.third || 0)) > th, outOn = (K.out || 0) > th;
+      this._card.className = `${K.st}${pvOn ? ' pvon' : ''}${outOn ? ' outon' : ''}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}`;
+      // vitesse des flux : plus la puissance est élevée, plus ils vont vite (de 2,2 s à 0,6 s par motif)
+      this._card.style.setProperty('--fs', `${(2.2 - 1.6 * Math.min(1, big / (Number(c.max_power) || 1200))).toFixed(2)}s`);
+      // couleur du niveau : vert, orange sous low_threshold, rouge sous la moitié de ce seuil
+      const low = Number(c.low_threshold) || 15, lc = K.soc === null ? '' : K.soc < low / 2 ? 'var(--sb-alert)' : K.soc < low ? 'var(--sb-warn)' : '';
+      if (lc) this._card.style.setProperty('--lc', lc); else this._card.style.removeProperty('--lc');
+      r.getElementById('sbtitle').textContent = c.name || this._t('name');
+      const badge = r.getElementById('sbbadge'); badge.textContent = this._t(K.st === 'solar' ? 'st_solar' : K.st); badge.style.display = c.show_status === false ? 'none' : '';
+      const al = r.getElementById('sbalert'); al.textContent = K.err ? `${this._t('error')} ${K.err}` : K.offline ? this._t('cloud_off') : ''; al.classList.toggle('on', !!(K.err || K.offline));
+
+      // remplissage de la pile : de bas en haut, module après module
+      const pct = K.soc === null ? 0 : Math.max(0, Math.min(100, K.soc));
+      r.querySelectorAll('.fill').forEach((f) => {
+        const i = Number(f.dataset.i), fr = Math.max(0, Math.min(1, (pct / 100) * K.n - i)), h = Number(f.dataset.h) * fr, y0 = Number(f.dataset.y) + Number(f.dataset.h);
+        f.setAttribute('height', h.toFixed(1)); f.setAttribute('y', (y0 - h).toFixed(1));
+      });
+      const gg = r.getElementById('sbgauge');
+      if (gg) { const [x1, y1, x2, y2] = model(c).gauge, f = pct / 100; gg.setAttribute('x2', (x1 + (x2 - x1) * f).toFixed(1)); gg.setAttribute('y2', (y1 + (y2 - y1) * f).toFixed(1)); gg.style.opacity = pct > 0 ? 1 : 0; }
+      const lw = (v) => (v === null ? '--' : Math.abs(v) >= 1000 ? `${this._fmt(v / 1000, 2)} kW` : `${this._fmt(v)} W`);
+      const li = r.getElementById('sblin'); if (li) { li.textContent = lw(K.solar); r.getElementById('sblout').textContent = lw(K.out); r.getElementById('sblsoc').textContent = K.soc === null ? '--' : `${this._fmt(pct)}%`; }
+      r.getElementById('sbsoc').textContent = K.soc === null ? '' : `${this._fmt(pct)} %`;
+      r.getElementById('sbws').textContent = K.solar !== null ? `${this._fmt(K.solar)} W` : '';
+      r.getElementById('sbwo').textContent = K.out !== null ? `${this._fmt(K.out)} W` : '';
+      const cs = r.getElementById('sbcs'), co = r.getElementById('sbco'); if (cs) cs.style.display = K.solar !== null ? '' : 'none'; if (co) co.style.display = K.out !== null ? '' : 'none';
+      const ls = r.getElementById('sbwsl'), lo = r.getElementById('sbwol'); if (ls) ls.textContent = this._l('solar'); if (lo) lo.textContent = this._l('out');
+      if (ls) r.getElementById('sbws').textContent = K.solar !== null ? this._fmt(K.solar) + ' W' : '--';
+      if (lo) r.getElementById('sbwo').textContent = K.out !== null ? this._fmt(K.out) + ' W' : '--';
+
+      const bat = K.bp === null ? '--' : this._fmt(Math.abs(K.bp));
+      const kw = (v) => (v === null ? ['--', ''] : Math.abs(v) >= 1000 ? [this._fmt(v / 1000, 2), 'kW'] : [this._fmt(v), 'W']);
+      const ms = this._st(c.entity_mode), tf = K.toFull;
+      const V = {
+        soc: [c.entity_soc, K.soc === null ? '--' : this._fmt(K.soc, K.soc % 1 ? 1 : 0), '%'],
+        solar: [c.entity_solar, ...kw(K.solar)], out: [c.entity_output, ...kw(K.out)], home: [c.entity_home, ...kw(K.home)], third: [c.entity_third_party, ...kw(K.third)],
+        bat: [c.entity_battery_power, K.bp === null ? '--' : (Math.abs(K.bp) >= 1000 ? this._fmt(Math.abs(K.bp) / 1000, 2) : bat), K.bp === null ? '' : `${Math.abs(K.bp) >= 1000 ? 'kW' : 'W'} ${K.bp > K.th ? '↑' : K.bp < -K.th ? '↓' : ''}`.trim()],
+        daily: [c.entity_daily_yield, this._fmt(this._kwh(c.entity_daily_yield), 2), 'kWh'], total: [c.entity_total_yield, this._fmt(this._kwh(c.entity_total_yield), 0), 'kWh'],
+        forecast: [c.entity_forecast, this._fmt(this._kwh(c.entity_forecast), 2), 'kWh'],
+        cap: [c.entity_capacity || c.capacity_wh, K.cap === null ? '--' : K.cap >= 1000 ? this._fmt(K.cap / 1000, 2) : this._fmt(K.cap), K.cap === null ? '' : K.cap >= 1000 ? 'kWh' : 'Wh'],
+        time: [K.cap && K.soc !== null && K.bp !== null, this._fmtH(K.hours), ''],
+        mode: [c.entity_mode, this._ok(ms) ? ((this._hass.formatEntityState ? this._hass.formatEntityState(ms) : ms.state)) : '--', ''],
+        saving: [c.entity_savings, this._fmt(this._n(c.entity_savings), 2), this._unit(c.entity_savings, c.currency || '€')], co2: [c.entity_co2, this._fmt(this._n(c.entity_co2), 1), this._unit(c.entity_co2, 'kg')],
+      };
+      TILES.forEach(([k, , , opt]) => {
+        const el = r.querySelector(`.tile[data-k="${k}"]`), [has, val, unit] = V[k];
+        el.classList.toggle('hide', !has || c[opt] === false);
+        el.querySelector('.lbl').textContent = k === 'time' ? this._l(tf ? 'time_full' : 'time_empty') : this._l(k);
+        const small = document.createElement('small'); small.textContent = unit ?? '';
+        el.querySelector('.v').replaceChildren(String(val ?? ''), small);
+      });
+    }
+  }
+
+  /* ---- éditeur visuel ---- */
+  class ApplianceSolarbankCardEditor extends HTMLElement {
+    setConfig(c) { this._c = c; this._draw(); }
+    set hass(h) { this._hass = h; if (this._form) this._form.hass = h; }
+    _draw() {
+      if (!this._form) {
+        this._form = document.createElement('ha-form');
+        this._form.addEventListener('value-changed', (e) => {
+          this._c = e.detail.value;
+          this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true }));
+        });
+        this.appendChild(this._form);
+      }
+      const ent = (name, domain) => ({ name, selector: { entity: domain ? { domain } : {} } });
+      const num = (name, min, max, step, def, unit) => ({ name, default: def, selector: { number: { min, max, step, mode: 'box', ...(unit ? { unit_of_measurement: unit } : {}) } } });
+      const bool = (name, def = true) => ({ name, selector: { boolean: {} }, default: def });
+      this._form.hass = this._hass; this._form.data = { ...this._c };
+      this._form.schema = [
+        { name: 'name', selector: { text: {} } },
+        { name: 'style', selector: { select: { mode: 'dropdown', options: ['photo', 'illustration'].map((v) => ({ value: v, label: (T[window.applianceLang(T, this._c, this._hass)] || T.en)[`style_${v}`] || T.en[`style_${v}`] })) } } },
+        { name: 'model', selector: { select: { mode: 'dropdown', options: Object.keys(MODELS).map((v) => ({ value: v, label: (T[window.applianceLang(T, this._c, this._hass)] || T.en)[`model_${v}`] || T.en[`model_${v}`] })) } } },
+        { name: 'labels', selector: { object: {} } },
+        { name: 'icons', selector: { object: {} } },
+        { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
+        { name: 'transparent', selector: { boolean: {} } },
+        ...window.applianceTileFields(this._hass),
+        { name: 'extra_tiles', selector: { object: {} } },
+        ent('entity_soc', 'sensor'), ent('entity_solar', 'sensor'), ent('entity_output', 'sensor'), ent('entity_battery_power', 'sensor'), ent('entity_home', 'sensor'),
+        ent('entity_third_party', 'sensor'), ent('entity_daily_yield', 'sensor'), ent('entity_total_yield', 'sensor'), ent('entity_forecast', 'sensor'),
+        ent('entity_capacity', ['sensor', 'number', 'input_number']), ent('entity_expansion', ['sensor', 'number', 'input_number']),
+        ent('entity_mode', ['sensor', 'select', 'input_select']), ent('entity_savings', 'sensor'), ent('entity_co2', 'sensor'),
+        ent('entity_error', ['sensor', 'binary_sensor', 'number']), ent('entity_cloud', ['sensor', 'binary_sensor']),
+        bool('invert_power', false),
+        { type: 'grid', name: '', schema: [num('capacity_wh', 0, 100000, 10, 0, 'Wh'), num('expansion', 0, 5, 1, 0), num('threshold', 0, 500, 1, 10, 'W'), num('max_power', 100, 10000, 50, 1200, 'W'), num('low_threshold', 0, 50, 1, 15, '%')] },
+        ...window.applianceActionFields,
+        window.applianceLanguageField(T),
+        { type: 'grid', name: '', schema: [bool('compact', false), bool('show_status'), ...TILES.map(([, , , o]) => bool(o)), bool('animations')] },
+      ];
+      this._form.computeLabel = (s) => {
+        const l = window.applianceLang(T, this._c, this._hass);
+        return T[l]?.[`f_${s.name}`] ?? T.en[`f_${s.name}`] ?? window.applianceEditorLabel(s.name, this._hass);
+      };
+    }
+  }
+  if (!customElements.get(TAG + '-editor')) customElements.define(TAG + '-editor', ApplianceSolarbankCardEditor);
+
+  window.applianceDefine(TAG, ApplianceSolarbankCard, {
+    name: `Appliance – ${T.en.name} / ${T.fr.name}`,
+    names: Object.fromEntries(Object.keys(T).map((l) => [l, T[l].name])),
+    description: 'Batterie solaire Anker Solix (Solarbank 3 / 4 + Power Dock) animée : pile de modules qui se remplit, panneaux, maison, flux solaire et sortie, niveau, puissances, rendement, capacité.',
+    documentationURL: 'https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/solarbank.md',
+  });
+})();
