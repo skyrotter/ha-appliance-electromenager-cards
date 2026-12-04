@@ -1771,7 +1771,14 @@
     "pressure_low": "Alerta de pressão baixa (bar)",
     "show_oil": "Mostrar o depósito",
     "show_oil_used": "Mostrar o gasóleo usado",
-    "show_hours": "Mostrar as horas do queimador"
+    "show_hours": "Mostrar as horas do queimador",
+    "entity_circulator": "Circulador (interruptor ou W)",
+    "show_circulator": "Mostrar o circulador",
+    "show_dhw": "Mostrar o depósito de AQS",
+    "active_temp": "Lume aceso acima de (ida °)",
+    "cool_temp": "Brasas acima de (ida °)",
+    "overheat_temp": "Alerta de sobreaquecimento (°)",
+    "circulator_threshold": "Circulador ligado acima de (W)"
   },
   "light": {
     "ceiling_globe": "Candeeiro de teto globo",
@@ -3991,5 +3998,22 @@
     "hotflue": "Fumos demasiado quentes",
     "lowpressure": "Pressão da água baixa",
     "lockout": "Queimador bloqueado: prima o botão de rearme"
+  },
+  "hydro_fireplace": {
+    "name": "Recuperador de calor a água",
+    "off": "Desligado",
+    "heating": "Lume aceso",
+    "cooling": "Brasas",
+    "alarm": "Sobreaquecimento",
+    "supply": "Ida",
+    "return": "Retorno",
+    "dhw": "AQS",
+    "pump": "Circulador",
+    "pump_on": "Ligado",
+    "pump_off": "Desligado",
+    "power": "Potência",
+    "energy": "Energia",
+    "hours": "Funcionamento",
+    "overheat": "Água em sobreaquecimento"
   }
 }

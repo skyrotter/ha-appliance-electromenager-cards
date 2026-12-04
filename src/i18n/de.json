@@ -1510,7 +1510,14 @@
     "pressure_low": "Alarm Druck niedrig (bar)",
     "show_oil": "Öltank anzeigen",
     "show_oil_used": "Ölverbrauch anzeigen",
-    "show_hours": "Brennerstunden anzeigen"
+    "show_hours": "Brennerstunden anzeigen",
+    "entity_circulator": "Umwälzpumpe (Schalter oder W)",
+    "show_circulator": "Umwälzpumpe anzeigen",
+    "show_dhw": "Warmwasserspeicher anzeigen",
+    "active_temp": "Feuer an ab (Vorlauf °)",
+    "cool_temp": "Glut ab (Vorlauf °)",
+    "overheat_temp": "Überhitzungsalarm (°)",
+    "circulator_threshold": "Umwälzpumpe an ab (W)"
   },
   "light": {
     "ceiling_globe": "Deckenleuchte Kugel",
@@ -2977,5 +2984,22 @@
     "hotflue": "Abgas zu heiß",
     "lowpressure": "Wasserdruck niedrig",
     "lockout": "Brennerstörung: Entstörtaste drücken"
+  },
+  "hydro_fireplace": {
+    "name": "Wassergeführter Kamin",
+    "off": "Aus",
+    "heating": "Brennt",
+    "cooling": "Glut",
+    "alarm": "Überhitzung",
+    "supply": "Vorlauf",
+    "return": "Rücklauf",
+    "dhw": "Warmwasser",
+    "pump": "Umwälzpumpe",
+    "pump_on": "An",
+    "pump_off": "Aus",
+    "power": "Heizleistung",
+    "energy": "Energie",
+    "hours": "Laufzeit",
+    "overheat": "Wasser überhitzt"
   }
 }
