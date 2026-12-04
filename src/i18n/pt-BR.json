@@ -2048,7 +2048,8 @@
     "shelly_white": "Caixa branca",
     "shelly_black": "Caixa preta",
     "shelly_normal": "E-ink padrão (escuro sobre claro)",
-    "shelly_inverted": "E-ink invertido (claro sobre escuro)"
+    "shelly_inverted": "E-ink invertido (claro sobre escuro)",
+    "valve": "Válvula"
   },
   "mailbox": {
     "name": "Caixa de correio",

@@ -2048,7 +2048,8 @@
     "yesterday": "Yesterday",
     "previous": "Previous period",
     "fan_mode": "Fan mode",
-    "preset_mode": "Preset"
+    "preset_mode": "Preset",
+    "valve": "Valve"
   },
   "mailbox": {
     "name": "Mailbox",

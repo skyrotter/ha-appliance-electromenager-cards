@@ -1495,7 +1495,8 @@
     "yesterday": "Ieri",
     "previous": "Periodo precedente",
     "fan_mode": "Ventilazione",
-    "preset_mode": "Preimpostazione"
+    "preset_mode": "Preimpostazione",
+    "valve": "Valvola"
   },
   "mailbox": {
     "name": "Cassetta postale",

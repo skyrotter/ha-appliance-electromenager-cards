@@ -1768,7 +1768,8 @@
     "yesterday": "Gestern",
     "previous": "Vorheriger Zeitraum",
     "fan_mode": "Lüftermodus",
-    "preset_mode": "Voreinstellung"
+    "preset_mode": "Voreinstellung",
+    "valve": "Ventil"
   },
   "mailbox": {
     "name": "Briefkasten",

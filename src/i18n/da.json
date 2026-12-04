@@ -1628,7 +1628,8 @@
     "yesterday": "I går",
     "previous": "Forrige periode",
     "fan_mode": "Ventilatortilstand",
-    "preset_mode": "Forvalg"
+    "preset_mode": "Forvalg",
+    "valve": "Ventil"
   },
   "mailbox": {
     "name": "Postkasse",

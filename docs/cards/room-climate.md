@@ -56,6 +56,8 @@
 | `mold_humidity` | mould risk from this humidity (70 %) |
 | `window_drop` | open-window detection: temperature drop in 15 min (1.5 °C, `0` = off) |
 | `battery_low` | low battery below this % (20) |
+| `entity_valve_position` | valve opening in %, 0 to 100 (`sensor`, `number`): shown on the line under the temperature, next to the dew point (*Valve 45 %*). Without it, and with `entity_climate`, it is read from the attributes `pi_heating_demand`, `valve_position`, `heating_demand`, `valve` or `position` of the linked thermostat (Homematic IP, Tado, Z2M…) |
+| `show_valve` | `false` hides the valve opening. Default `true` |
 | `show_humidity` | `false` hides the humidity text under the temperature (the sensor drawing, dew point, alerts and history stay). Default `true` |
 | `history_popup_background` | background colour of the history pop-up: the colour picker of the visual editor (`[28, 28, 30]`), or `#1c1c1e`, `rgb()`, `rgba()` or a CSS name in YAML. By default the pop-up uses the card / theme background, which can be hard to read with a glass or translucent theme |
 | `history_popup_opacity` | opacity of the pop-up background, 0 to 100 (95 as soon as a colour is set; alone, it applies to the solid background colour of the theme, or to a neutral dark / light one when that colour is itself translucent) |

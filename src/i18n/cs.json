@@ -1398,7 +1398,8 @@
     "yesterday": "Včera",
     "previous": "Předchozí období",
     "fan_mode": "Režim ventilátoru",
-    "preset_mode": "Předvolba"
+    "preset_mode": "Předvolba",
+    "valve": "Ventil"
   },
   "mailbox": {
     "name": "Poštovní schránka",

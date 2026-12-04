@@ -2028,7 +2028,8 @@
     "yesterday": "Juče",
     "previous": "Prethodni period",
     "fan_mode": "Režim ventilatora",
-    "preset_mode": "Unapred podešeni režim"
+    "preset_mode": "Unapred podešeni režim",
+    "valve": "Ventil"
   },
   "mailbox": {
     "name": "Poštansko sanduče",

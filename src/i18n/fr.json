@@ -2048,7 +2048,8 @@
     "yesterday": "Hier",
     "previous": "Période précédente",
     "fan_mode": "Ventilation",
-    "preset_mode": "Préréglage"
+    "preset_mode": "Préréglage",
+    "valve": "Vanne"
   },
   "mailbox": {
     "name": "Boîte aux lettres",
