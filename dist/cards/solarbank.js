@@ -24,7 +24,7 @@ ha-card{height:100%;box-sizing:border-box;display:block;padding:10px 12px 12px;o
 .discharging .badge{background:color-mix(in srgb,var(--sb-out) 22%,transparent);color:var(--sb-out)}
 .fault .badge{background:color-mix(in srgb,var(--sb-alert) 22%,transparent);color:var(--sb-alert)}
 .alert{display:none;margin-top:3px;font-size:11.5px;font-weight:600;color:var(--sb-alert);text-align:center}.alert.on{display:block}
-svg.sb{display:block;width:calc(100% * var(--illus-scale,1));max-width:calc(360px * var(--illus-scale,1));height:auto;margin:4px auto 6px;cursor:pointer;overflow:visible}
+svg.sb{display:block;width:calc(100% * var(--illus-scale,1));max-width:calc(380px * var(--illus-scale,1));height:auto;margin:4px auto 6px;cursor:pointer;overflow:visible}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:6px}
 .tile{box-sizing:border-box;display:flex;flex-direction:column;background:var(--ac-tile-bg,rgba(127,127,127,.09));border-radius:10px;padding:5px 7px;min-width:0;overflow:hidden;text-align:center;cursor:pointer}
 :host([tile-order="value"]) .tile{flex-direction:column-reverse}:host([tile-order="value"]) .tile .v{margin:0 0 2px}
@@ -39,26 +39,31 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 .compact svg.sb{flex:1 1 auto;min-height:0;width:100%;max-width:none;margin:2px 0}
 .compact .tiles{grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:3px}.compact .tile{padding:2px 5px;border-radius:8px}.compact .tile .v{font-size:12px;line-height:15px;margin-top:0}
 /* ---- illustration ---- */
-.pnl{fill:#2b4a7a;stroke:#9db4d6;stroke-width:1.1}.pg{stroke:#9db4d6;stroke-opacity:.5;stroke-width:.8}.stand{stroke:#7b8794;stroke-width:2;stroke-linecap:round}
-.sun{fill:#6b6f78;transition:fill .6s}.rays{stroke:#6b6f78;stroke-width:1.6;stroke-linecap:round;transition:stroke .6s}
-.pvon .sun{fill:var(--sb-sun)}.pvon .rays{stroke:var(--sb-sun);transform-box:fill-box;transform-origin:center;animation:sbspin 14s linear infinite}
-.pvon .pnl{fill:#3b6bb0}
-.mod{fill:url(#sbmod);stroke:#9aa3ad;stroke-width:1.1}.fill{fill:var(--lc);opacity:.88;transition:height 1s ease,y 1s ease,fill .8s}
-.mrk{fill:#cfd5db}.dock{fill:url(#sbdock);stroke:#0d0e10;stroke-width:1}.dtop{fill:#4a4f57}.strip{fill:#2e3239}
-.led{fill:var(--lc);filter:drop-shadow(0 0 2px var(--lc));transition:fill .8s}
-.charging .led,.solar .led{animation:sbpulse 1.6s ease-in-out infinite}.discharging .led{fill:var(--sb-out);animation:sbpulse 1.2s ease-in-out infinite}
+.gnd{fill:url(#sbgnd)}.shd{fill:#000;opacity:.16}
+.sunbox,.moon{transition:opacity .8s}.moon{opacity:1}.sunbox{opacity:0}.pvon .sunbox{opacity:1}.pvon .moon{opacity:0}
+.sun{fill:url(#sbsun)}.halo{fill:url(#sbhalo)}.rays{stroke:#ffc83d;stroke-width:2;stroke-linecap:round;transform-box:fill-box;transform-origin:center;animation:sbspin 18s linear infinite}
+.mn{fill:#c9d3e0}.star{fill:#c9d3e0;animation:sbtw 2.6s ease-in-out infinite}.star:nth-child(3){animation-delay:.9s}.star:nth-child(4){animation-delay:1.7s}
+.pfr{fill:url(#sbcells);stroke:#d5dce4;stroke-width:1.6}.pjb{fill:#2a2f36}.leg{stroke:#8f99a5;stroke-width:2.2;stroke-linecap:round}
+.glare{fill:url(#sbglare);opacity:.35;transform:translateX(-70px)}.pvon .glare{opacity:.9;animation:sbglare 3.6s ease-in-out infinite}
+.mod{fill:url(#sbmod);stroke:#aab2bc;stroke-width:1}.mcap{fill:#fff;opacity:.55}.fill{fill:var(--lc);opacity:.9;transition:height 1s ease,y 1s ease,fill .8s}
+.mrk{fill:#c3cad2}.dock{fill:url(#sbdock)}.dtop{fill:#5a606a}.strip{fill:#24272d}
+.led{fill:var(--lc);filter:drop-shadow(0 0 3px var(--lc));transition:fill .8s}
+.charging .led,.solar .led{animation:sbpulse 1.6s ease-in-out infinite}.discharging .led{fill:var(--sb-out);filter:drop-shadow(0 0 3px var(--sb-out));animation:sbpulse 1.2s ease-in-out infinite}
 .fault .led{fill:var(--sb-alert);animation:sbblink .6s steps(2) infinite}.offline .led,.idle .led,.unavailable .led{fill:#8b929b;filter:none}
-.soc{fill:var(--primary-text-color);font:800 22px system-ui,sans-serif;text-anchor:middle}.wl{fill:var(--secondary-text-color);font:600 10.5px system-ui,sans-serif;text-anchor:middle}
-.cab{fill:none;stroke:#111;stroke-width:6;stroke-linecap:round}.cab2{fill:none;stroke:#8b929b;stroke-width:3;stroke-linecap:round}
-.flow{fill:none;stroke-width:2.6;stroke-linecap:round;stroke-dasharray:2 9;opacity:0}
-.pvon .fpv{stroke:var(--sb-sun);opacity:1;animation:sbdash var(--fs,1.2s) linear infinite reverse}
-.outon .fout{stroke:var(--sb-out);opacity:1;animation:sbdash var(--fs,1.2s) linear infinite reverse}
-.house{fill:#d9dde2;stroke:#9aa3ad;stroke-width:1.1}.roof{fill:#8d4b3e;stroke:#6a352b;stroke-width:1}.door{fill:#6a7480}.win{fill:#7d8590;transition:fill .6s}
-.outon .win{fill:#ffe08a;filter:drop-shadow(0 0 3px #ffd54a)}
+.soc{fill:var(--primary-text-color);font:800 21px system-ui,sans-serif;text-anchor:middle;letter-spacing:-.5px}
+.chip{fill:var(--secondary-background-color,rgba(127,127,127,.15))}.wl{fill:var(--primary-text-color);font:700 10.5px system-ui,sans-serif;text-anchor:middle}
+.cab{fill:none;stroke:#2a2d33;stroke-width:4.5;stroke-linecap:round}
+.flow{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-dasharray:3 8;opacity:0}
+.pvon .fpv{stroke:var(--sb-sun);opacity:1;filter:drop-shadow(0 0 2px var(--sb-sun));animation:sbdash var(--fs,1.2s) linear infinite}
+.outon .fout{stroke:var(--sb-out);opacity:1;filter:drop-shadow(0 0 2px var(--sb-out));animation:sbdash var(--fs,1.2s) linear infinite}
+.wf{fill:url(#sbwallf)}.ws{fill:url(#sbwalls)}.roof{fill:url(#sbroof)}.barge{fill:none;stroke:#262c35;stroke-width:4;stroke-linejoin:round;stroke-linecap:round}
+.chim{fill:#3a414c}.frame{fill:#f7f5f0;stroke:#bfb6a8;stroke-width:.8}.door{fill:url(#sbdoor)}.knob{fill:#e7c66a}.bush{fill:#5aa86a}.bush2{fill:#4a9459}
+.win{fill:url(#sbglass);transition:fill .6s}.wglow{fill:#ffd36e;opacity:0;transition:opacity .8s}.outon .wglow{opacity:.95;filter:drop-shadow(0 0 4px #ffc94a)}
 .bolt{fill:var(--sb-sun);opacity:0}.arr{fill:var(--sb-out);opacity:0}.charging .bolt,.solar .bolt{opacity:1;animation:sbblink 1.2s infinite}.discharging .arr{opacity:1;animation:sbblink 1.2s infinite}
 .unavailable svg.sb,.offline svg.sb{filter:grayscale(.5);opacity:.75}
 .noanim *{animation:none!important}
 @keyframes sbdash{to{stroke-dashoffset:-11}}@keyframes sbspin{to{transform:rotate(360deg)}}@keyframes sbpulse{50%{opacity:.35}}@keyframes sbblink{50%{opacity:.15}}
+@keyframes sbtw{50%{opacity:.2}}@keyframes sbglare{0%{transform:translateX(-70px)}60%,100%{transform:translateX(70px)}}
 `;
 
   const mdi = { soc: 'mdi:battery', solar: 'mdi:solar-power', out: 'mdi:home-lightning-bolt', bat: 'mdi:battery-charging', home: 'mdi:home', daily: 'mdi:solar-power-variant', total: 'mdi:counter',
@@ -70,35 +75,68 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     ['cap', mdi.cap, 'entity_capacity', 'show_capacity'], ['time', mdi.time, '', 'show_time'], ['mode', mdi.mode, 'entity_mode', 'show_mode'],
     ['saving', mdi.saving, 'entity_savings', 'show_savings'], ['co2', mdi.co2, 'entity_co2', 'show_co2']];
 
+  // panneau solaire posé au sol, incliné : cadre alu, cellules, reflet qui balaie quand il produit
+  const PANEL = (x, y, i) => {
+    const g = (lx) => (184 - y + 0.176 * lx).toFixed(1); // pied au sol, en coordonnées locales (inclinaison skewY)
+    return `<g transform="translate(${x} ${y}) skewY(-10)">
+      <path class="leg" d="M12 4L15 ${g(15)}M34 4L37 ${g(37)}"/><path class="leg" d="M8 40V${g(8)}M38 40V${g(38)}"/>
+      <rect class="pfr" width="46" height="40" rx="2"/>
+      <g clip-path="url(#sbpc${i})"><rect class="glare" x="-10" y="-6" width="40" height="52"/></g>
+      <clipPath id="sbpc${i}"><rect width="46" height="40" rx="2"/></clipPath>
+      ${i ? '<rect class="pjb" x="18" y="39" width="10" height="5" rx="1.5"/>' : ''}</g>`;
+  };
   // pile de n modules (1 à 6) : la hauteur d'un module s'adapte pour que la pile reste dans le dessin
   const SVG = (label, n) => {
-    const yb = 148, mh = Math.min(34, (112 - (n - 1) * 3) / n), x0 = 124, w = 80;
+    const yb = 148, mh = Math.min(34, (112 - (n - 1) * 3) / n), x0 = 136, w = 80;
     const mods = Array.from({ length: n }, (_, i) => {
       const y = yb - (i + 1) * mh - i * 3;
-      return `<rect class="mod" x="${x0}" y="${y.toFixed(1)}" width="${w}" height="${mh.toFixed(1)}" rx="5"/>
-      <rect class="fill" data-i="${i}" x="${x0 + 2}" y="${(y + mh - 2).toFixed(1)}" width="${w - 4}" height="0" rx="3.5" data-y="${(y + 2).toFixed(1)}" data-h="${(mh - 4).toFixed(1)}"/>
-      <rect class="mrk" x="${x0 + w - 12}" y="${(y + mh / 2 - 1.5).toFixed(1)}" width="7" height="3" rx="1.5"/>`;
+      return `<rect class="mod" x="${x0}" y="${y.toFixed(1)}" width="${w}" height="${mh.toFixed(1)}" rx="6"/>
+      <rect class="mcap" x="${x0 + 4}" y="${(y + 1).toFixed(1)}" width="${w - 8}" height="1.2" rx=".6"/>
+      <rect class="fill" data-i="${i}" x="${x0 + 3}" y="${(y + mh - 3).toFixed(1)}" width="${w - 6}" height="0" rx="4" data-y="${(y + 3).toFixed(1)}" data-h="${(mh - 6).toFixed(1)}"/>
+      <rect class="mrk" x="${x0 + w - 13}" y="${(y + mh / 2 - 1.5).toFixed(1)}" width="7" height="3" rx="1.5"/>`;
     }).join('');
     const top = yb - n * mh - (n - 1) * 3;
-    const pv = (a, b, c, d) => `<polygon class="pnl" points="${a} ${b} ${c} ${d}"/>`;
-    return `<svg class="sb" viewBox="0 0 320 196" role="img" aria-label="${String(label).replace(/[&<>"]/g, '')}"><defs>
-      <linearGradient id="sbmod" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#d5dae0"/></linearGradient>
-      <linearGradient id="sbdock" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3e45"/><stop offset="1" stop-color="#1b1d21"/></linearGradient></defs>
-      <g class="sunbox"><circle class="sun" cx="30" cy="20" r="8"/><g class="rays"><path class="rays" d="M30 4v5M30 31v5M14 20h5M41 20h5M19 9l3 3M38 28l3 3M41 9l-3 3M22 28l-3 3"/></g></g>
-      <path class="stand" d="M44 100v-6M84 92v-6"/>
-      <g><polygon class="pnl" points="10,62 50,54 58,86 12,96"/><polygon class="pnl" points="56,52 96,44 104,76 64,84"/>
-      <path class="pg" d="M24 59l3 38M37 56l3 36M70 50l3 29M83 47l3 28M11 79l47-9M58 69l47-9"/></g>
-      <path class="cab" d="M92 84C110 94 110 124 124 126"/><path class="cab2" d="M92 84C110 94 110 124 124 126"/><path class="flow fpv" d="M92 84C110 94 110 124 124 126"/>
+    return `<svg class="sb" viewBox="0 0 360 208" role="img" aria-label="${String(label).replace(/[&<>"]/g, '')}"><defs>
+      <linearGradient id="sbmod" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fbfcfd"/><stop offset=".7" stop-color="#e4e8ec"/><stop offset="1" stop-color="#cfd5dc"/></linearGradient>
+      <linearGradient id="sbdock" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#454a53"/><stop offset="1" stop-color="#17191d"/></linearGradient>
+      <linearGradient id="sbgnd" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8b939d" stop-opacity="0"/><stop offset=".15" stop-color="#8b939d" stop-opacity=".45"/><stop offset=".85" stop-color="#8b939d" stop-opacity=".45"/><stop offset="1" stop-color="#8b939d" stop-opacity="0"/></linearGradient>
+      <radialGradient id="sbsun" cx=".4" cy=".35"><stop offset="0" stop-color="#fff1b0"/><stop offset="1" stop-color="#ffb72b"/></radialGradient>
+      <radialGradient id="sbhalo"><stop offset="0" stop-color="#ffd54a" stop-opacity=".45"/><stop offset="1" stop-color="#ffd54a" stop-opacity="0"/></radialGradient>
+      <linearGradient id="sbcell" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f5ea8"/><stop offset="1" stop-color="#14284d"/></linearGradient>
+      <pattern id="sbcells" width="11.5" height="6.667" patternUnits="userSpaceOnUse"><rect width="11.5" height="6.667" fill="#8fa3bb"/><rect x=".6" y=".6" width="10.3" height="5.47" rx=".6" fill="url(#sbcell)"/><path d="M5.75 .6v5.5" stroke="#5f7da8" stroke-width=".35"/></pattern>
+      <linearGradient id="sbglare" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <linearGradient id="sbwallf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdfbf7"/><stop offset="1" stop-color="#ece5d9"/></linearGradient>
+      <linearGradient id="sbwalls" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9d2c6"/><stop offset="1" stop-color="#c5bdb0"/></linearGradient>
+      <linearGradient id="sbroof" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4b5462"/><stop offset="1" stop-color="#2c333d"/></linearGradient>
+      <linearGradient id="sbdoor" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9b6a45"/><stop offset="1" stop-color="#7a4f31"/></linearGradient>
+      <linearGradient id="sbglass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9fb8cf"/><stop offset=".5" stop-color="#5f7790"/><stop offset="1" stop-color="#46596d"/></linearGradient></defs>
+      <rect class="gnd" x="4" y="184" width="352" height="1.6" rx=".8"/>
+      <g class="moon"><path class="mn" d="M44 14a12 12 0 1 0 9 20 10 10 0 1 1-9-20z"/><circle class="star" cx="70" cy="16" r="1.3"/><circle class="star" cx="18" cy="40" r="1"/><circle class="star" cx="84" cy="36" r="1.1"/></g>
+      <g class="sunbox"><circle class="halo" cx="38" cy="28" r="26"/><path class="rays" d="M38 6v5M38 45v5M16 28h5M55 28h5M22.4 12.4l3.5 3.5M50.1 40.1l3.5 3.5M53.6 12.4l-3.5 3.5M25.9 40.1l-3.5 3.5"/><circle class="sun" cx="38" cy="28" r="10"/></g>
+      <ellipse class="shd" cx="62" cy="185" rx="54" ry="3"/>
+      ${PANEL(10, 120, 0)}${PANEL(64, 111, 1)}
+      <path class="cab" d="M87 148C90 170 106 171 122 170"/><path class="flow fpv" d="M87 148C90 170 106 171 122 170"/>
+      <ellipse class="shd" cx="176" cy="185" rx="58" ry="3.2"/>
       ${mods}
-      <path class="bolt" transform="translate(${x0 + 4} ${(top - 20).toFixed(1)}) scale(.6)" d="M6 0 l-14 19 h8.5 l-4.5 16 l15 -20.5 h-9 z"/>
-      <path class="arr" transform="translate(${x0 + 4} ${(top - 20).toFixed(1)}) scale(.6)" d="M0 0 l-12 13 h7 v18 h10 v-18 h7 z"/>
-      <text class="soc" x="${x0 + w / 2}" y="${(top - 6).toFixed(1)}" id="sbsoc"></text>
-      <g><rect class="dock" x="108" y="150" width="112" height="34" rx="9"/><rect class="dtop" x="112" y="152" width="104" height="3" rx="1.5"/>
-      <rect class="strip" x="126" y="164" width="76" height="8" rx="4"/><rect class="led" id="sbled" x="128" y="166" width="72" height="4" rx="2"/>
-      <circle class="strip" cx="120" cy="170" r="3"/><circle class="strip" cx="208" cy="170" r="3"/></g>
-      <path class="cab" d="M220 168C236 168 234 150 250 150"/><path class="cab2" d="M220 168C236 168 234 150 250 150"/><path class="flow fout" d="M220 168C236 168 234 150 250 150"/>
-      <g><polygon class="roof" points="244,116 278,88 312,116"/><rect class="house" x="252" y="116" width="52" height="42" rx="2"/><rect class="win" x="260" y="124" width="16" height="14" rx="2"/><rect class="door" x="284" y="132" width="12" height="26" rx="2"/></g>
-      <text class="wl" id="sbws" x="56" y="112"></text><text class="wl" id="sbwo" x="278" y="178"></text></svg>`;
+      <path class="bolt" transform="translate(${x0 + 6} ${(top - 22).toFixed(1)}) scale(.62)" d="M6 0 l-14 19 h8.5 l-4.5 16 l15 -20.5 h-9 z"/>
+      <path class="arr" transform="translate(${x0 + 6} ${(top - 22).toFixed(1)}) scale(.62)" d="M0 0 l-12 13 h7 v18 h10 v-18 h7 z"/>
+      <text class="soc" x="${x0 + w / 2}" y="${(top - 7).toFixed(1)}" id="sbsoc"></text>
+      <g><rect class="dock" x="122" y="150" width="108" height="34" rx="10"/><rect class="dtop" x="127" y="151.5" width="98" height="2.5" rx="1.25"/>
+      <rect class="strip" x="140" y="164" width="72" height="8" rx="4"/><rect class="led" id="sbled" x="142" y="166" width="68" height="4" rx="2"/>
+      <circle class="strip" cx="132" cy="168" r="3"/><circle class="strip" cx="220" cy="168" r="3"/></g>
+      <path class="cab" d="M230 170C240 170 241 168 250 168"/><path class="flow fout" d="M230 170C240 170 241 168 250 168"/>
+      <ellipse class="shd" cx="300" cy="185" rx="56" ry="3.4"/>
+      <g><polygon class="ws" points="312,128 344,118 344,176 312,184"/><polygon class="wf" points="250,184 250,128 281,104 312,128 312,184"/>
+      <polygon class="chim" points="324,104 332,101.5 332,88 324,90.5"/>
+      <polygon class="roof" points="281,102 313,92 349,121 315,131"/><path class="barge" d="M246 131L281 102L315 131"/>
+      <rect class="frame" x="257" y="138" width="26" height="24" rx="1.5"/><rect class="win" x="259" y="140" width="22" height="20"/><rect class="wglow" x="259" y="140" width="22" height="20"/>
+      <path d="M270 140v20M259 150h22" stroke="#f7f5f0" stroke-width="1.6"/>
+      <polygon class="win" points="321,141 336,136.4 336,154 321,158.6"/><polygon class="wglow" points="321,141 336,136.4 336,154 321,158.6"/>
+      <rect class="door" x="290" y="152" width="15" height="32" rx="1.5"/><circle class="knob" cx="302" cy="169" r="1.1"/>
+      <circle class="frame" cx="281" cy="119" r="4"/>
+      <circle class="bush2" cx="243" cy="180" r="6"/><circle class="bush" cx="248" cy="181" r="4.5"/><circle class="bush2" cx="350" cy="178" r="6.5"/><circle class="bush" cx="344" cy="181" r="4"/></g>
+      <rect class="chip" id="sbcs" x="32" y="190" width="58" height="16" rx="8"/><text class="wl" id="sbws" x="61" y="201.5"></text>
+      <rect class="chip" id="sbco" x="271" y="190" width="58" height="16" rx="8"/><text class="wl" id="sbwo" x="300" y="201.5"></text></svg>`;
   };
 
   const Base = window.ApplianceStandaloneBase || HTMLElement;
@@ -190,6 +228,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       r.getElementById('sbsoc').textContent = K.soc === null ? '' : `${this._fmt(pct)} %`;
       r.getElementById('sbws').textContent = K.solar !== null ? `${this._fmt(K.solar)} W` : '';
       r.getElementById('sbwo').textContent = K.out !== null ? `${this._fmt(K.out)} W` : '';
+      r.getElementById('sbcs').style.display = K.solar !== null ? '' : 'none'; r.getElementById('sbco').style.display = K.out !== null ? '' : 'none';
 
       const bat = K.bp === null ? '--' : this._fmt(Math.abs(K.bp));
       const kw = (v) => (v === null ? ['--', ''] : Math.abs(v) >= 1000 ? [this._fmt(v / 1000, 2), 'kW'] : [this._fmt(v), 'W']);
