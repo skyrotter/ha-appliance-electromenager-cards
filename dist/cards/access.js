@@ -299,12 +299,12 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--acc-move:var(--ap
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       this._c = { show_status: true, show_controls: true, show_position: true, show_power: true, show_energy: true, show_cost: true, show_since: true,
-        travel_time: KINDS[this.kind].travel, moving_threshold: 15, invert: false, leaves: 2, ...c };
-      this._built = false; this._pos = null;
+        travel_time: KINDS[this.kind].travel, moving_threshold: 15, invert: false, leaves: 2, pedestrian_position: 30, ...c };
+      this._built = false; this._pos = null; this._anim = null; this._opt = null;
       if (this._hass) this._render();
     }
     set hass(h) { const ch = this._c && window.applianceChanged(this, h, this._c); this._hass = h; if (ch) this._render(); }
-    disconnectedCallback() { clearTimeout(this._acTimer); }
+    disconnectedCallback() { clearTimeout(this._acTimer); clearTimeout(this._optTimer); }
     getCardSize() { return 5; }
     getGridOptions() { return { columns: 12, min_columns: 3, rows: 'auto', min_rows: 1 }; }
 
@@ -363,8 +363,26 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--acc-move:var(--ap
       else h.callService(['script', 'scene', 'switch', 'input_boolean'].includes(d) ? d : 'homeassistant', 'turn_on', { entity_id: id });
     }
 
+    // position affichée à cet instant (0..100) : la transition CSS est linéaire, on la recalcule pour figer le dessin au bon endroit
+    _cur() {
+      const a = this._anim; if (!a) return this._pos == null ? 0 : this._pos;
+      const k = a.dur > 0 ? Math.min(1, (Date.now() - a.t0) / 1000 / a.dur) : 1;
+      return a.from + (a.to - a.from) * k;
+    }
+    // commande immédiate : le dessin réagit tout de suite, sans attendre le retour d'état du portail (qui n'arrive qu'à la fin du mouvement
+    // pour beaucoup d'équipements). L'état réel reprend la main dès qu'il change (voir _compute).
     _action(a) {
-      const c = this._c, h = this._hass; if (!h) return;
+      const c = this._c; if (!this._hass) return;
+      if (['open', 'close', 'stop', 'pedestrian'].includes(a)) {
+        const s = this._st(c.entity), cur = this._cur();
+        this._opt = { a, t: Date.now(), from: cur, pos: cur, lu0: s && s.last_updated, lc0: s && s.last_changed };
+      }
+      this._send(a);
+      if (this._opt) this._render();
+    }
+
+    _send(a) {
+      const c = this._c, h = this._hass;
       if (a === 'pedestrian') { this._fire(c.entity_pedestrian); return; } // ouverture partielle : entité dédiée
       // contact sec double : une entité par commande (entity_open / entity_close / entity_stop)
       const own = { open: c.entity_open, close: c.entity_close, stop: c.entity_stop }[a];
@@ -424,8 +442,34 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--acc-move:var(--ap
       if (!known) pos = st === 'open' || st === 'opening' ? 100 : 0;
       else if (st === 'open' && pos > 0 && pos < 100) st = 'partial';
       const pw = this._watts(c.entity_power);
-      const moving = st === 'opening' || st === 'closing' || (!isNaN(pw) && pw > Number(c.moving_threshold));
-      return { st, pos, known, pw, moving, s };
+      let moving = st === 'opening' || st === 'closing' || (!isNaN(pw) && pw > Number(c.moving_threshold));
+      // commande envoyée depuis la carte (this._opt) : mouvement simulé tout de suite
+      //  - ouvrir / fermer : « ouverture » / « fermeture » pendant le temps de course, puis ouvert / fermé ; l'état réel reprend dès qu'il change
+      //  - stop : le dessin se fige à la position atteinte (partiel) ; pour un portail sans position, il y reste jusqu'au prochain mouvement
+      //  - piéton : ouverture jusqu'à pedestrian_position (30 %) en pedestrian_time, puis arrêt entrouvert
+      let tfull = Math.max(0, Number(c.travel_time) || 0);
+      clearTimeout(this._optTimer);
+      const o = this._opt;
+      if (o) {
+        const T = tfull, el = (Date.now() - o.t) / 1000, mvNow = st === 'opening' || st === 'closing';
+        const P = Math.max(1, Math.min(99, Number(c.pedestrian_position) || 30)), Tp = Number(c.pedestrian_time) > 0 ? Number(c.pedestrian_time) : T * P / 100;
+        let drop = st === 'unavailable', next = null;
+        if (o.a === 'open' || o.a === 'close') {
+          const tgt = o.a === 'open' ? 100 : 0, Tm = Math.abs(tgt - o.from) / 100 * T;
+          if (s && (s.last_updated !== o.lu0 || el > T + 3)) drop = true;
+          else if (!drop) { st = el < Tm ? (tgt ? 'opening' : 'closing') : (tgt ? 'open' : 'closed'); pos = tgt; next = el < Tm ? Tm : s ? T + 3 : null; }
+        } else {
+          if (known || (mvNow && s && s.last_changed !== o.lc0)) drop = true;
+          else if (!drop && o.a === 'stop') { st = o.pos >= 99.5 ? 'open' : o.pos <= 0.5 ? 'closed' : 'partial'; pos = o.pos; }
+          else if (!drop) { st = el < Tp ? 'opening' : 'partial'; pos = P; next = el < Tp ? Tp : null; if (Tp > 0) tfull = Tp * 100 / P; }
+        }
+        if (drop) this._opt = null;
+        else {
+          moving = st === 'opening' || st === 'closing';
+          if (next != null) this._optTimer = setTimeout(() => { if (this._hass && this._c) this._render(); }, Math.max(0, next - el) * 1000 + 60);
+        }
+      }
+      return { st, pos, known, pw, moving, s, tfull };
     }
 
     _since(s) {
@@ -440,12 +484,13 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--acc-move:var(--ap
     _render() {
       if (!this._built) this._build();
       const c = this._c, r = this._root, K = KINDS[this.kind];
-      const { st, pos, known, pw, moving, s } = this._compute();
+      const { st, pos, known, pw, moving, s, tfull } = this._compute();
       this._card.className = `${typed ? '' : 'notyped'} ${st} ${moving ? 'moving' : ''} ${c.animations === false ? 'noanim' : ''}`;
 
       // course : la transition dure le temps que met le moteur à parcourir l'écart
       if (pos !== this._pos) {
-        const dur = this._pos == null || c.animations === false ? 0 : Math.abs(pos - this._pos) / 100 * Math.max(0, Number(c.travel_time) || 0);
+        const from = this._cur(), dur = this._pos == null || c.animations === false ? 0 : Math.abs(pos - from) / 100 * tfull;
+        this._anim = { from, to: pos, t0: Date.now(), dur };
         this._sceneEl.style.setProperty('--acc-t', `${dur.toFixed(2)}s`);
         this._sceneEl.style.setProperty('--acc-p', String(pos));
         this._pos = pos;
@@ -522,7 +567,7 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--acc-move:var(--ap
         ent('entity_power', 'sensor'), ent('entity_energy', 'sensor'), ent('entity_cost', 'sensor'),
         { name: 'price_per_kwh', selector: { text: {} } },
         { type: 'grid', name: '', schema: [
-          num('travel_time', 0, 120, 0.5, 's'), num('auto_close', 0, 600, 1, 's'), num('moving_threshold', 0, 2000, 1, 'W'),
+          num('travel_time', 0, 120, 0.5, 's'), num('pedestrian_time', 0, 120, 0.5, 's'), num('pedestrian_position', 5, 95, 1, '%'), num('auto_close', 0, 600, 1, 's'), num('moving_threshold', 0, 2000, 1, 'W'),
           ...(this.kind === 'swing_gate' ? [{ name: 'leaves', selector: { select: { options: [{ value: 1, label: '1' }, { value: 2, label: '2' }] } } }] : []),
           { name: 'invert', selector: { boolean: {} } },
         ] },

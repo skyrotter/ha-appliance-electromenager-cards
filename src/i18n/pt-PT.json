@@ -1224,6 +1224,8 @@
     "temperature_unit": "Unidade de temperatura (vazio: automático)",
     "threshold": "Limiar de potência (W)",
     "travel_time": "Tempo de deslocação (s)",
+    "pedestrian_time": "Tempo da abertura pedonal (s)",
+    "pedestrian_position": "Posição da abertura pedonal (%)",
     "water_level_full": "Nível de água com a piscina cheia",
     "water_level_min": "Nível mínimo de água",
     "water_max": "Temperatura máxima da água",
