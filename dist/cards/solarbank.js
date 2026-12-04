@@ -1,4 +1,4 @@
-/* Carte « Batterie solaire Anker Solix (Solarbank 3 / 4 + Power Dock) » — custom:appliance-solarbank-card
+/* Carte « Batterie solaire Anker Solix (Solarbank 2 / 3 / 4 + Power Dock) » — custom:appliance-solarbank-card
  * Station d'accueil Power Dock et pile de modules batterie (Solarbank + batteries d'extension, 1 à 6) qui se remplissent selon la charge,
  * panneaux solaires à gauche, maison à droite. Les flux s'animent : soleil → batterie (jaune), sortie vers la maison (bleu),
  * voyant de la station selon l'état : en charge, en décharge, solaire direct, veille, défaut, hors ligne (cloud).
@@ -484,7 +484,7 @@ ha-card .unit.uchg .gauge,ha-card .unit.udis .gauge{animation:sbpulse 2.4s ease-
   window.applianceDefine(TAG, ApplianceSolarbankCard, {
     name: `Appliance – ${T.en.name} / ${T.fr.name}`,
     names: Object.fromEntries(Object.keys(T).map((l) => [l, T[l].name])),
-    description: 'Batterie solaire Anker Solix (Solarbank 3 / 4 + Power Dock) animée : pile de modules qui se remplit, panneaux, maison, flux solaire et sortie, niveau, puissances, rendement, capacité.',
+    description: 'Batterie solaire Anker Solix (Solarbank 2 / 3 / 4 + Power Dock) animée : pile de modules qui se remplit, panneaux, maison, flux solaire et sortie, niveau, puissances, rendement, capacité.',
     documentationURL: 'https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/solarbank.md',
   });
 })();
