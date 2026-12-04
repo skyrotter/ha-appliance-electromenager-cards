@@ -288,6 +288,18 @@ entity_heat_level: number.couverture_niveau
 entity_auto_off: sensor.couverture_arret_auto
 ```
 
+**Batterie solaire Anker Solix** (`custom:appliance-solarbank-card`) : Solarbank 3 / 4 sur sa station **Power Dock**, avec jusqu'à 5 **batteries d'extension** empilées (`entity_expansion` ou `expansion`). Panneaux solaires à gauche, maison à droite ; chaque module se remplit du bas vers le haut selon la charge (vert, orange puis rouge sous `low_threshold`), le voyant de la station suit l'état (charge, alimente la maison, solaire direct, veille, défaut, hors ligne) et les flux s'animent sur les câbles : jaune des panneaux vers la batterie, bleu de la station vers la maison, plus vite quand la puissance monte (`max_power`). Toutes les entités sont facultatives (intégration Anker Solix) : `entity_soc`, `entity_solar`, `entity_output`, `entity_battery_power` (sinon solaire − sortie ; `invert_power` pour inverser le signe), `entity_home`, `entity_third_party`, `entity_daily_yield`, `entity_total_yield`, `entity_forecast`, `entity_capacity` ou `capacity_wh` (temps avant pleine / vide), `entity_mode`, `entity_savings`, `entity_co2`, `entity_error` (un code autre que 0 passe la carte en défaut) et `entity_cloud` (hors ligne = avertissement). Fiche : [docs/cards/solarbank.md](cards/solarbank.md).
+
+```yaml
+type: custom:appliance-solarbank-card
+name: Solarbank 3 Pro
+entity_soc: sensor.solarbank_3_e2700_pro_state_of_charge
+entity_solar: sensor.solarbank_3_e2700_pro_solar_power
+entity_output: sensor.solarbank_3_e2700_pro_ac_socket_power
+entity_battery_power: sensor.solarbank_3_e2700_pro_battery_power
+entity_expansion: sensor.solarbank_3_e2700_pro_expansion_packs
+```
+
 **Masseur de pieds** (`custom:appliance-foot-massager-card`) : masseur shiatsu vu de dessus, deux logements avec leurs rouleaux de pétrissage (ils montent et descendent, plus vite à un niveau plus élevé), le cadre pointillé et les coussins latéraux de la compression d'air (ils pulsent) et un rougeoiement orange quand la chaleur est active ; le bandeau de l'illustration reprend celui de l'appareil (voyants de durée 15 / 30 min, voyants L / M / H du pétrissage et de la compression, anneaux chaleur et marche). Dessous : le temps restant en grand avec sa barre de progression, et un bouton par fonction comme sur la télécommande : marche, durée, chaleur, pétrissage, compression d'air. Pensée pour les appareils à **télécommande infrarouge sans retour d'état** (Harmony, HarmonyNG, Broadlink…) : chaque fonction prend une entité (`entity_switch`, `entity_timer`, `entity_heat`, `entity_kneading`, `entity_air` : `button`, `script`, `scene`, `switch`, `select`, `number`) ou une action (`action_switch`, `action_timer`, `action_heat`, `action_kneading`, `action_air` : `remote.send_command`…). La carte retient l'état commandé (conservé dans le navigateur, `assumed_state: false` pour l'éviter) et lance un compte à rebours de la durée choisie (`durations`, `[15, 30]` ; `default_duration`, 15 min) ; l'appareil est considéré à l'arrêt à la fin. Dès qu'une vraie entité existe (`entity_status`, interrupteur, `select` / `number` de niveau, `entity_remaining`, minuteur), elle prend le dessus. Aucun capteur de puissance n'est nécessaire : `entity_power` (au-dessus de `off_threshold`, 5 W) et `entity_energy` sont facultatifs. Les tuiles chaleur, pétrissage, compression et durée n'apparaissent que sans les boutons (`show_buttons: false` ou `compact: true`). Fiche : [docs/cards/foot-massager.md](cards/foot-massager.md).
 
 ```yaml

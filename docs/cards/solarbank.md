@@ -1,0 +1,51 @@
+# Anker Solix solar battery (Solarbank 3 / 4 + Power Dock)
+
+`custom:appliance-solarbank-card`
+
+<p align="center"><img src="../609-anker-solix.gif" width="360" alt="Anker Solix Solarbank card: solar panels, battery stack on its Power Dock, house"></p>
+
+**Anker Solix Solarbank 3 / 4** on its **Power Dock**, with up to 5 **expansion batteries** stacked on top: solar panels on the left, house on the right. Every module fills from the bottom up with the state of charge (green → orange → red when low), the dock LED shows the state (charging, supplying the house, solar direct, standby, fault, offline) and the flows move along the cables: yellow from the panels to the battery, blue from the dock to the house, faster as the power rises.
+
+Made for the [Anker Solix integration](https://github.com/thomluther/ha-anker-solix) (all entities are optional, pick the ones your system provides):
+
+```yaml
+type: custom:appliance-solarbank-card
+name: Solarbank 3 Pro
+entity_soc: sensor.solarbank_3_e2700_pro_state_of_charge
+entity_solar: sensor.solarbank_3_e2700_pro_solar_power
+entity_output: sensor.solarbank_3_e2700_pro_ac_socket_power
+entity_battery_power: sensor.solarbank_3_e2700_pro_battery_power
+entity_home: sensor.system_home_load
+entity_third_party: sensor.system_third_party_pv_power
+entity_daily_yield: sensor.system_solar_yield_today
+entity_total_yield: sensor.system_solar_yield_total
+entity_capacity: sensor.solarbank_3_e2700_pro_capacity
+entity_expansion: sensor.solarbank_3_e2700_pro_expansion_packs
+entity_mode: select.system_usage_mode
+entity_error: sensor.solarbank_3_e2700_pro_error_code
+entity_cloud: binary_sensor.system_cloud_status
+```
+
+## Options
+
+| Option | Default | Role |
+|---|---|---|
+| `entity_soc` | | Charge level (%) |
+| `entity_solar` | | Solar power (W) |
+| `entity_output` | | Power sent to the home (W) |
+| `entity_battery_power` | | Battery power (W), positive while charging. Without it, solar − output is used |
+| `invert_power` | `false` | Invert the sign of the battery power |
+| `entity_home`, `entity_third_party` | | Home consumption and third-party solar power |
+| `entity_daily_yield`, `entity_total_yield`, `entity_forecast` | | Yield today, total, solar forecast (Wh / kWh) |
+| `entity_capacity` / `capacity_wh` | | Total capacity, used for the time to full / empty |
+| `entity_expansion` / `expansion` | `0` | Number of expansion batteries (0-5): draws that many extra modules |
+| `entity_mode`, `entity_savings`, `entity_co2` | | Usage mode, savings, CO₂ saved |
+| `entity_error` | | Error code: anything other than 0 / off / ok turns the card to fault |
+| `entity_cloud` | | Cloud connection: offline shows a warning |
+| `threshold` | `10` | Activity threshold (W) |
+| `max_power` | `1200` | Power at which the flows are fastest (W) |
+| `low_threshold` | `15` | Charge below which the fill turns orange (red below half) |
+| `show_*` | `true` | Hide a tile: `show_soc`, `show_solar`, `show_output`, `show_battery_power`, `show_home`, `show_third_party`, `show_daily`, `show_total`, `show_forecast`, `show_capacity`, `show_time`, `show_mode`, `show_savings`, `show_co2`, `show_status` |
+| `compact`, `animations` | `false`, `true` | Compact layout, disable the animations |
+
+The usual options (`name`, `labels`, `icons`, `illustration_size`, `extra_tiles`, `tile_order`, tap / hold actions, `language`) are available too.

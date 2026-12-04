@@ -1,0 +1,268 @@
+/* Carte « Batterie solaire Anker Solix (Solarbank 3 / 4 + Power Dock) » — custom:appliance-solarbank-card
+ * Station d'accueil Power Dock et pile de modules batterie (Solarbank + batteries d'extension, 1 à 6) qui se remplissent selon la charge,
+ * panneaux solaires à gauche, maison à droite. Les flux s'animent : soleil → batterie (jaune), sortie vers la maison (bleu),
+ * voyant de la station selon l'état : en charge, en décharge, solaire direct, veille, défaut, hors ligne (cloud).
+ * Tout est facultatif ; les entités de l'intégration Anker Solix (puissance solaire, sortie, puissance batterie, niveau, capacité,
+ * batteries d'extension, mode, code d'erreur, état du cloud…) se renseignent à la carte, y compris le tiers (solaire tiers, prévision).
+ */
+(() => {
+  const TAG = 'appliance-solarbank-card';
+  if ((window.__acHasReal||customElements.get.bind(customElements))(TAG)) return;
+
+  const T = {"en":{"name":"Anker Solix solar battery","charging":"Charging","discharging":"Supplying home","st_solar":"Solar direct","solar":"Solar","idle":"Standby","offline":"Offline","fault":"Fault","unavailable":"Unavailable","error":"Error:","cloud_off":"Cloud connection lost","soc":"Charge","out":"Output to home","bat":"Battery","home":"Home","third":"Third-party solar","daily":"Yield today","total":"Total yield","forecast":"Forecast","cap":"Capacity","time_full":"Full in","time_empty":"Empty in","mode":"Mode","saving":"Savings","co2":"CO₂ saved","f_entity_soc":"Charge level (%)","f_entity_solar":"Solar power (W)","f_entity_output":"Output power to home (W)","f_entity_battery_power":"Battery power (W)","f_entity_home":"Home consumption (W)","f_entity_third_party":"Third-party solar power (W)","f_entity_daily_yield":"Yield today (kWh)","f_entity_total_yield":"Total yield (kWh)","f_entity_forecast":"Solar forecast (kWh)","f_entity_capacity":"Capacity (Wh / kWh)","f_entity_expansion":"Number of expansion batteries","f_entity_mode":"Usage mode","f_entity_savings":"Savings","f_entity_co2":"CO₂ saved","f_entity_error":"Error code","f_entity_cloud":"Cloud connection","f_invert_power":"Invert battery power sign","f_capacity_wh":"Total capacity (Wh)","f_expansion":"Expansion batteries (0-5)","f_threshold":"Activity threshold (W)","f_max_power":"Power for fastest flow (W)","f_low_threshold":"Low charge below (%)","f_compact":"Compact","f_show_status":"Show status","f_show_soc":"Charge tile","f_show_solar":"Solar tile","f_show_output":"Output tile","f_show_battery_power":"Battery power tile","f_show_home":"Home tile","f_show_third_party":"Third-party solar tile","f_show_daily":"Yield today tile","f_show_total":"Total yield tile","f_show_forecast":"Forecast tile","f_show_capacity":"Capacity tile","f_show_time":"Time to full / empty tile","f_show_mode":"Mode tile","f_show_savings":"Savings tile","f_show_co2":"CO₂ tile","f_animations":"Animations"},"de":{"name":"Anker Solix Solarbatterie","charging":"Lädt","discharging":"Versorgt das Haus","st_solar":"Solar direkt","solar":"Solar","idle":"Standby","offline":"Offline","fault":"Störung","unavailable":"Nicht verfügbar","error":"Fehler:","cloud_off":"Cloud-Verbindung verloren","soc":"Ladestand","out":"Ausgang Haus","bat":"Batterie","home":"Haus","third":"Fremd-Solar","daily":"Ertrag heute","total":"Gesamtertrag","forecast":"Prognose","cap":"Kapazität","time_full":"Voll in","time_empty":"Leer in","mode":"Modus","saving":"Ersparnis","co2":"CO₂ gespart","f_entity_soc":"Ladestand (%)","f_entity_solar":"Solarleistung (W)","f_entity_output":"Ausgangsleistung ins Haus (W)","f_entity_battery_power":"Batterieleistung (W)","f_entity_home":"Hausverbrauch (W)","f_entity_third_party":"Fremd-Solarleistung (W)","f_entity_daily_yield":"Ertrag heute (kWh)","f_entity_total_yield":"Gesamtertrag (kWh)","f_entity_forecast":"Solarprognose (kWh)","f_entity_capacity":"Kapazität (Wh / kWh)","f_entity_expansion":"Anzahl Erweiterungsbatterien","f_entity_mode":"Nutzungsmodus","f_entity_savings":"Ersparnis","f_entity_co2":"CO₂ gespart","f_entity_error":"Fehlercode","f_entity_cloud":"Cloud-Verbindung","f_invert_power":"Vorzeichen der Batterieleistung umkehren","f_capacity_wh":"Gesamtkapazität (Wh)","f_expansion":"Erweiterungsbatterien (0-5)","f_threshold":"Aktivitätsschwelle (W)","f_max_power":"Leistung für schnellsten Fluss (W)","f_low_threshold":"Niedriger Ladestand unter (%)","f_compact":"Kompakt","f_show_status":"Status anzeigen","f_show_soc":"Kachel Ladestand","f_show_solar":"Kachel Solar","f_show_output":"Kachel Ausgang","f_show_battery_power":"Kachel Batterieleistung","f_show_home":"Kachel Haus","f_show_third_party":"Kachel Fremd-Solar","f_show_daily":"Kachel Ertrag heute","f_show_total":"Kachel Gesamtertrag","f_show_forecast":"Kachel Prognose","f_show_capacity":"Kachel Kapazität","f_show_time":"Kachel Zeit bis voll / leer","f_show_mode":"Kachel Modus","f_show_savings":"Kachel Ersparnis","f_show_co2":"Kachel CO₂","f_animations":"Animationen"},"es":{"name":"Batería solar Anker Solix","charging":"Cargando","discharging":"Alimenta la casa","st_solar":"Solar directo","solar":"Solar","idle":"En espera","offline":"Sin conexión","fault":"Fallo","unavailable":"No disponible","error":"Error:","cloud_off":"Conexión a la nube perdida","soc":"Carga","out":"Salida a la casa","bat":"Batería","home":"Casa","third":"Solar de terceros","daily":"Producción de hoy","total":"Producción total","forecast":"Previsión","cap":"Capacidad","time_full":"Llena en","time_empty":"Vacía en","mode":"Modo","saving":"Ahorro","co2":"CO₂ evitado","f_entity_soc":"Nivel de carga (%)","f_entity_solar":"Potencia solar (W)","f_entity_output":"Potencia de salida a la casa (W)","f_entity_battery_power":"Potencia de la batería (W)","f_entity_home":"Consumo de la casa (W)","f_entity_third_party":"Potencia solar de terceros (W)","f_entity_daily_yield":"Producción de hoy (kWh)","f_entity_total_yield":"Producción total (kWh)","f_entity_forecast":"Previsión solar (kWh)","f_entity_capacity":"Capacidad (Wh / kWh)","f_entity_expansion":"Número de baterías de expansión","f_entity_mode":"Modo de uso","f_entity_savings":"Ahorro","f_entity_co2":"CO₂ evitado","f_entity_error":"Código de error","f_entity_cloud":"Conexión a la nube","f_invert_power":"Invertir el signo de la potencia de la batería","f_capacity_wh":"Capacidad total (Wh)","f_expansion":"Baterías de expansión (0-5)","f_threshold":"Umbral de actividad (W)","f_max_power":"Potencia del flujo más rápido (W)","f_low_threshold":"Carga baja por debajo de (%)","f_compact":"Compacta","f_show_status":"Mostrar el estado","f_show_soc":"Tarjeta carga","f_show_solar":"Tarjeta solar","f_show_output":"Tarjeta salida","f_show_battery_power":"Tarjeta potencia batería","f_show_home":"Tarjeta casa","f_show_third_party":"Tarjeta solar de terceros","f_show_daily":"Tarjeta producción de hoy","f_show_total":"Tarjeta producción total","f_show_forecast":"Tarjeta previsión","f_show_capacity":"Tarjeta capacidad","f_show_time":"Tarjeta tiempo hasta llena / vacía","f_show_mode":"Tarjeta modo","f_show_savings":"Tarjeta ahorro","f_show_co2":"Tarjeta CO₂","f_animations":"Animaciones"},"fr":{"name":"Batterie solaire Anker Solix","charging":"En charge","discharging":"Alimente la maison","st_solar":"Solaire direct","solar":"Solaire","idle":"Veille","offline":"Hors ligne","fault":"Défaut","unavailable":"Indisponible","error":"Erreur :","cloud_off":"Connexion au cloud perdue","soc":"Charge","out":"Sortie maison","bat":"Batterie","home":"Maison","third":"Solaire tiers","daily":"Production du jour","total":"Production totale","forecast":"Prévision","cap":"Capacité","time_full":"Pleine dans","time_empty":"Vide dans","mode":"Mode","saving":"Économies","co2":"CO₂ évité","f_entity_soc":"Niveau de charge (%)","f_entity_solar":"Puissance solaire (W)","f_entity_output":"Puissance de sortie vers la maison (W)","f_entity_battery_power":"Puissance de la batterie (W)","f_entity_home":"Consommation de la maison (W)","f_entity_third_party":"Puissance solaire tierce (W)","f_entity_daily_yield":"Production du jour (kWh)","f_entity_total_yield":"Production totale (kWh)","f_entity_forecast":"Prévision solaire (kWh)","f_entity_capacity":"Capacité (Wh / kWh)","f_entity_expansion":"Nombre de batteries d'extension","f_entity_mode":"Mode d'utilisation","f_entity_savings":"Économies","f_entity_co2":"CO₂ évité","f_entity_error":"Code d'erreur","f_entity_cloud":"Connexion au cloud","f_invert_power":"Inverser le signe de la puissance batterie","f_capacity_wh":"Capacité totale (Wh)","f_expansion":"Batteries d'extension (0-5)","f_threshold":"Seuil d'activité (W)","f_max_power":"Puissance du flux le plus rapide (W)","f_low_threshold":"Charge faible sous (%)","f_compact":"Compacte","f_show_status":"Afficher l'état","f_show_soc":"Tuile charge","f_show_solar":"Tuile solaire","f_show_output":"Tuile sortie","f_show_battery_power":"Tuile puissance batterie","f_show_home":"Tuile maison","f_show_third_party":"Tuile solaire tiers","f_show_daily":"Tuile production du jour","f_show_total":"Tuile production totale","f_show_forecast":"Tuile prévision","f_show_capacity":"Tuile capacité","f_show_time":"Tuile temps avant pleine / vide","f_show_mode":"Tuile mode","f_show_savings":"Tuile économies","f_show_co2":"Tuile CO₂","f_animations":"Animations"},"pt-BR":{"name":"Bateria solar Anker Solix","charging":"Carregando","discharging":"Alimentando a casa","st_solar":"Solar direto","solar":"Solar","idle":"Em espera","offline":"Offline","fault":"Falha","unavailable":"Indisponível","error":"Erro:","cloud_off":"Conexão com a nuvem perdida","soc":"Carga","out":"Saída para casa","bat":"Bateria","home":"Casa","third":"Solar de terceiros","daily":"Produção de hoje","total":"Produção total","forecast":"Previsão","cap":"Capacidade","time_full":"Cheia em","time_empty":"Vazia em","mode":"Modo","saving":"Economia","co2":"CO₂ evitado","f_entity_soc":"Nível de carga (%)","f_entity_solar":"Potência solar (W)","f_entity_output":"Potência de saída para casa (W)","f_entity_battery_power":"Potência da bateria (W)","f_entity_home":"Consumo da casa (W)","f_entity_third_party":"Potência solar de terceiros (W)","f_entity_daily_yield":"Produção de hoje (kWh)","f_entity_total_yield":"Produção total (kWh)","f_entity_forecast":"Previsão solar (kWh)","f_entity_capacity":"Capacidade (Wh / kWh)","f_entity_expansion":"Número de baterias de expansão","f_entity_mode":"Modo de uso","f_entity_savings":"Economia","f_entity_co2":"CO₂ evitado","f_entity_error":"Código de erro","f_entity_cloud":"Conexão com a nuvem","f_invert_power":"Inverter o sinal da potência da bateria","f_capacity_wh":"Capacidade total (Wh)","f_expansion":"Baterias de expansão (0-5)","f_threshold":"Limite de atividade (W)","f_max_power":"Potência do fluxo mais rápido (W)","f_low_threshold":"Carga baixa abaixo de (%)","f_compact":"Compacto","f_show_status":"Mostrar o estado","f_show_soc":"Bloco carga","f_show_solar":"Bloco solar","f_show_output":"Bloco saída","f_show_battery_power":"Bloco potência da bateria","f_show_home":"Bloco casa","f_show_third_party":"Bloco solar de terceiros","f_show_daily":"Bloco produção de hoje","f_show_total":"Bloco produção total","f_show_forecast":"Bloco previsão","f_show_capacity":"Bloco capacidade","f_show_time":"Bloco tempo até cheia / vazia","f_show_mode":"Bloco modo","f_show_savings":"Bloco economia","f_show_co2":"Bloco CO₂","f_animations":"Animações"},"pt-PT":{"name":"Bateria solar Anker Solix","charging":"A carregar","discharging":"Alimentando a casa","st_solar":"Solar direto","solar":"Solar","idle":"Em espera","offline":"Offline","fault":"Falha","unavailable":"Indisponível","error":"Erro:","cloud_off":"Ligação à nuvem perdida","soc":"Carga","out":"Saída para casa","bat":"Bateria","home":"Casa","third":"Solar de terceiros","daily":"Produção de hoje","total":"Produção total","forecast":"Previsão","cap":"Capacidade","time_full":"Cheia em","time_empty":"Vazia em","mode":"Modo","saving":"Poupança","co2":"CO₂ evitado","f_entity_soc":"Nível de carga (%)","f_entity_solar":"Potência solar (W)","f_entity_output":"Potência de saída para casa (W)","f_entity_battery_power":"Potência da bateria (W)","f_entity_home":"Consumo da casa (W)","f_entity_third_party":"Potência solar de terceiros (W)","f_entity_daily_yield":"Produção de hoje (kWh)","f_entity_total_yield":"Produção total (kWh)","f_entity_forecast":"Previsão solar (kWh)","f_entity_capacity":"Capacidade (Wh / kWh)","f_entity_expansion":"Número de baterias de expansão","f_entity_mode":"Modo de uso","f_entity_savings":"Poupança","f_entity_co2":"CO₂ evitado","f_entity_error":"Código de erro","f_entity_cloud":"Ligação à nuvem","f_invert_power":"Inverter o sinal da potência da bateria","f_capacity_wh":"Capacidade total (Wh)","f_expansion":"Baterias de expansão (0-5)","f_threshold":"Limite de atividade (W)","f_max_power":"Potência do fluxo mais rápido (W)","f_low_threshold":"Carga baixa abaixo de (%)","f_compact":"Compacto","f_show_status":"Mostrar o estado","f_show_soc":"Bloco carga","f_show_solar":"Bloco solar","f_show_output":"Bloco saída","f_show_battery_power":"Bloco potência da bateria","f_show_home":"Bloco casa","f_show_third_party":"Bloco solar de terceiros","f_show_daily":"Bloco produção de hoje","f_show_total":"Bloco produção total","f_show_forecast":"Bloco previsão","f_show_capacity":"Bloco capacidade","f_show_time":"Bloco tempo até cheia / vazia","f_show_mode":"Bloco modo","f_show_savings":"Bloco poupança","f_show_co2":"Bloco CO₂","f_animations":"Animações"}};
+  const BAD_RE = /^(0|0\.0|off|ok|none|normal|false|no|keine?|aucune?|sin|nenhum)$/i;
+  const OFFLINE_RE = /(nicht|not|d[ée]connect|disconnect|offline|hors|getrennt|unconnect|false|^off$)/i;
+
+  const CSS = `
+:host{display:block;height:100%}
+ha-card{height:100%;box-sizing:border-box;display:block;padding:10px 12px 12px;overflow:hidden;--sb-ok:var(--appliance-ok-color,#43d17a);--sb-sun:#ffc83d;--sb-out:#5fd0ff;
+  --sb-warn:var(--appliance-warn-color,#ffb300);--sb-alert:var(--appliance-alert-color,#db4437);--lc:var(--sb-ok)}
+.head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.title{font-size:14px;font-weight:500;color:var(--primary-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:12px;background:var(--secondary-background-color);color:var(--secondary-text-color);white-space:nowrap}
+.charging .badge,.solar .badge{background:color-mix(in srgb,var(--sb-ok) 22%,transparent);color:var(--sb-ok)}
+.discharging .badge{background:color-mix(in srgb,var(--sb-out) 22%,transparent);color:var(--sb-out)}
+.fault .badge{background:color-mix(in srgb,var(--sb-alert) 22%,transparent);color:var(--sb-alert)}
+.alert{display:none;margin-top:3px;font-size:11.5px;font-weight:600;color:var(--sb-alert);text-align:center}.alert.on{display:block}
+svg.sb{display:block;width:calc(100% * var(--illus-scale,1));max-width:calc(360px * var(--illus-scale,1));height:auto;margin:4px auto 6px;cursor:pointer;overflow:visible}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:6px}
+.tile{box-sizing:border-box;display:flex;flex-direction:column;background:var(--ac-tile-bg,rgba(127,127,127,.09));border-radius:10px;padding:5px 7px;min-width:0;overflow:hidden;text-align:center;cursor:pointer}
+:host([tile-order="value"]) .tile{flex-direction:column-reverse}:host([tile-order="value"]) .tile .v{margin:0 0 2px}
+.tile .l{display:flex;align-items:center;justify-content:center;gap:3px;font-size:10px;line-height:14px;color:var(--secondary-text-color);min-width:0}
+.tile .l span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tile .l ha-icon{--mdc-icon-size:13px;flex:none}
+.tile .v{font-size:14px;line-height:18px;font-weight:600;color:var(--primary-text-color);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .v small{font-size:10px;font-weight:400;color:var(--secondary-text-color);margin-left:2px}
+.tile.hide{display:none}
+/* ---- compact ---- */
+ha-card.compact{display:flex;flex-direction:column;padding:6px}
+.compact .head{flex:none;gap:4px}.compact .title{font-size:12px;line-height:16px}.compact .badge{font-size:10px;padding:0 6px}
+.compact svg.sb{flex:1 1 auto;min-height:0;width:100%;max-width:none;margin:2px 0}
+.compact .tiles{grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:3px}.compact .tile{padding:2px 5px;border-radius:8px}.compact .tile .v{font-size:12px;line-height:15px;margin-top:0}
+/* ---- illustration ---- */
+.pnl{fill:#2b4a7a;stroke:#9db4d6;stroke-width:1.1}.pg{stroke:#9db4d6;stroke-opacity:.5;stroke-width:.8}.stand{stroke:#7b8794;stroke-width:2;stroke-linecap:round}
+.sun{fill:#6b6f78;transition:fill .6s}.rays{stroke:#6b6f78;stroke-width:1.6;stroke-linecap:round;transition:stroke .6s}
+.pvon .sun{fill:var(--sb-sun)}.pvon .rays{stroke:var(--sb-sun);transform-box:fill-box;transform-origin:center;animation:sbspin 14s linear infinite}
+.pvon .pnl{fill:#3b6bb0}
+.mod{fill:url(#sbmod);stroke:#9aa3ad;stroke-width:1.1}.fill{fill:var(--lc);opacity:.88;transition:height 1s ease,y 1s ease,fill .8s}
+.mrk{fill:#cfd5db}.dock{fill:url(#sbdock);stroke:#0d0e10;stroke-width:1}.dtop{fill:#4a4f57}.strip{fill:#2e3239}
+.led{fill:var(--lc);filter:drop-shadow(0 0 2px var(--lc));transition:fill .8s}
+.charging .led,.solar .led{animation:sbpulse 1.6s ease-in-out infinite}.discharging .led{fill:var(--sb-out);animation:sbpulse 1.2s ease-in-out infinite}
+.fault .led{fill:var(--sb-alert);animation:sbblink .6s steps(2) infinite}.offline .led,.idle .led,.unavailable .led{fill:#8b929b;filter:none}
+.soc{fill:var(--primary-text-color);font:800 22px system-ui,sans-serif;text-anchor:middle}.wl{fill:var(--secondary-text-color);font:600 10.5px system-ui,sans-serif;text-anchor:middle}
+.cab{fill:none;stroke:#111;stroke-width:6;stroke-linecap:round}.cab2{fill:none;stroke:#8b929b;stroke-width:3;stroke-linecap:round}
+.flow{fill:none;stroke-width:2.6;stroke-linecap:round;stroke-dasharray:2 9;opacity:0}
+.pvon .fpv{stroke:var(--sb-sun);opacity:1;animation:sbdash var(--fs,1.2s) linear infinite reverse}
+.outon .fout{stroke:var(--sb-out);opacity:1;animation:sbdash var(--fs,1.2s) linear infinite reverse}
+.house{fill:#d9dde2;stroke:#9aa3ad;stroke-width:1.1}.roof{fill:#8d4b3e;stroke:#6a352b;stroke-width:1}.door{fill:#6a7480}.win{fill:#7d8590;transition:fill .6s}
+.outon .win{fill:#ffe08a;filter:drop-shadow(0 0 3px #ffd54a)}
+.bolt{fill:var(--sb-sun);opacity:0}.arr{fill:var(--sb-out);opacity:0}.charging .bolt,.solar .bolt{opacity:1;animation:sbblink 1.2s infinite}.discharging .arr{opacity:1;animation:sbblink 1.2s infinite}
+.unavailable svg.sb,.offline svg.sb{filter:grayscale(.5);opacity:.75}
+.noanim *{animation:none!important}
+@keyframes sbdash{to{stroke-dashoffset:-11}}@keyframes sbspin{to{transform:rotate(360deg)}}@keyframes sbpulse{50%{opacity:.35}}@keyframes sbblink{50%{opacity:.15}}
+`;
+
+  const mdi = { soc: 'mdi:battery', solar: 'mdi:solar-power', out: 'mdi:home-lightning-bolt', bat: 'mdi:battery-charging', home: 'mdi:home', daily: 'mdi:solar-power-variant', total: 'mdi:counter',
+    cap: 'mdi:battery-high', time: 'mdi:timer-sand', mode: 'mdi:tune', saving: 'mdi:cash', co2: 'mdi:molecule-co2', third: 'mdi:solar-panel-large', forecast: 'mdi:weather-sunny-alert' };
+  // [clé, icône, option d'entité, option d'affichage]
+  const TILES = [['soc', mdi.soc, 'entity_soc', 'show_soc'], ['solar', mdi.solar, 'entity_solar', 'show_solar'], ['out', mdi.out, 'entity_output', 'show_output'],
+    ['bat', mdi.bat, 'entity_battery_power', 'show_battery_power'], ['home', mdi.home, 'entity_home', 'show_home'], ['third', mdi.third, 'entity_third_party', 'show_third_party'],
+    ['daily', mdi.daily, 'entity_daily_yield', 'show_daily'], ['total', mdi.total, 'entity_total_yield', 'show_total'], ['forecast', mdi.forecast, 'entity_forecast', 'show_forecast'],
+    ['cap', mdi.cap, 'entity_capacity', 'show_capacity'], ['time', mdi.time, '', 'show_time'], ['mode', mdi.mode, 'entity_mode', 'show_mode'],
+    ['saving', mdi.saving, 'entity_savings', 'show_savings'], ['co2', mdi.co2, 'entity_co2', 'show_co2']];
+
+  // pile de n modules (1 à 6) : la hauteur d'un module s'adapte pour que la pile reste dans le dessin
+  const SVG = (label, n) => {
+    const yb = 148, mh = Math.min(34, (112 - (n - 1) * 3) / n), x0 = 124, w = 80;
+    const mods = Array.from({ length: n }, (_, i) => {
+      const y = yb - (i + 1) * mh - i * 3;
+      return `<rect class="mod" x="${x0}" y="${y.toFixed(1)}" width="${w}" height="${mh.toFixed(1)}" rx="5"/>
+      <rect class="fill" data-i="${i}" x="${x0 + 2}" y="${(y + mh - 2).toFixed(1)}" width="${w - 4}" height="0" rx="3.5" data-y="${(y + 2).toFixed(1)}" data-h="${(mh - 4).toFixed(1)}"/>
+      <rect class="mrk" x="${x0 + w - 12}" y="${(y + mh / 2 - 1.5).toFixed(1)}" width="7" height="3" rx="1.5"/>`;
+    }).join('');
+    const top = yb - n * mh - (n - 1) * 3;
+    const pv = (a, b, c, d) => `<polygon class="pnl" points="${a} ${b} ${c} ${d}"/>`;
+    return `<svg class="sb" viewBox="0 0 320 196" role="img" aria-label="${String(label).replace(/[&<>"]/g, '')}"><defs>
+      <linearGradient id="sbmod" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#d5dae0"/></linearGradient>
+      <linearGradient id="sbdock" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3e45"/><stop offset="1" stop-color="#1b1d21"/></linearGradient></defs>
+      <g class="sunbox"><circle class="sun" cx="30" cy="20" r="8"/><g class="rays"><path class="rays" d="M30 4v5M30 31v5M14 20h5M41 20h5M19 9l3 3M38 28l3 3M41 9l-3 3M22 28l-3 3"/></g></g>
+      <path class="stand" d="M44 100v-6M84 92v-6"/>
+      <g><polygon class="pnl" points="10,62 50,54 58,86 12,96"/><polygon class="pnl" points="56,52 96,44 104,76 64,84"/>
+      <path class="pg" d="M24 59l3 38M37 56l3 36M70 50l3 29M83 47l3 28M11 79l47-9M58 69l47-9"/></g>
+      <path class="cab" d="M92 84C110 94 110 124 124 126"/><path class="cab2" d="M92 84C110 94 110 124 124 126"/><path class="flow fpv" d="M92 84C110 94 110 124 124 126"/>
+      ${mods}
+      <path class="bolt" transform="translate(${x0 + 4} ${(top - 20).toFixed(1)}) scale(.6)" d="M6 0 l-14 19 h8.5 l-4.5 16 l15 -20.5 h-9 z"/>
+      <path class="arr" transform="translate(${x0 + 4} ${(top - 20).toFixed(1)}) scale(.6)" d="M0 0 l-12 13 h7 v18 h10 v-18 h7 z"/>
+      <text class="soc" x="${x0 + w / 2}" y="${(top - 6).toFixed(1)}" id="sbsoc"></text>
+      <g><rect class="dock" x="108" y="150" width="112" height="34" rx="9"/><rect class="dtop" x="112" y="152" width="104" height="3" rx="1.5"/>
+      <rect class="strip" x="126" y="164" width="76" height="8" rx="4"/><rect class="led" id="sbled" x="128" y="166" width="72" height="4" rx="2"/>
+      <circle class="strip" cx="120" cy="170" r="3"/><circle class="strip" cx="208" cy="170" r="3"/></g>
+      <path class="cab" d="M220 168C236 168 234 150 250 150"/><path class="cab2" d="M220 168C236 168 234 150 250 150"/><path class="flow fout" d="M220 168C236 168 234 150 250 150"/>
+      <g><polygon class="roof" points="244,116 278,88 312,116"/><rect class="house" x="252" y="116" width="52" height="42" rx="2"/><rect class="win" x="260" y="124" width="16" height="14" rx="2"/><rect class="door" x="284" y="132" width="12" height="26" rx="2"/></g>
+      <text class="wl" id="sbws" x="56" y="112"></text><text class="wl" id="sbwo" x="278" y="178"></text></svg>`;
+  };
+
+  const Base = window.ApplianceStandaloneBase || HTMLElement;
+  class ApplianceSolarbankCard extends Base {
+    get _config() { return this._c; }
+    static getConfigElement() { return document.createElement(TAG + '-editor'); }
+    static getStubConfig(hass) {
+      const ids = Object.keys((hass && hass.states) || {}), find = (re) => ids.find((i) => i.startsWith('sensor.') && re.test(i)) || '';
+      return { entity_soc: find(/(solarbank|solix|anker).*(soc|ladestand|battery|akku)/i), entity_solar: find(/(solarbank|solix|anker).*(solar|pv)/i), entity_output: find(/(solarbank|solix|anker).*(output|einspeis|ausgang)/i) };
+    }
+    setConfig(c) {
+      if (window.applianceSize) window.applianceSize(this, c);
+      if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
+      this._c = { threshold: 10, max_power: 1200, low_threshold: 15, expansion: 0, invert_power: false, show_status: true, ...Object.fromEntries(TILES.map(([, , , o]) => [o, true])), ...c };
+      this._built = false;
+      if (this._hass) this._render();
+    }
+    set hass(h) { const ch = this._c && window.applianceChanged(this, h, this._c); this._hass = h; if (ch) this._render(); }
+    getCardSize() { return 5; }
+    getGridOptions() { return { columns: 6, min_columns: 3, rows: 'auto', min_rows: 1 }; }
+
+    _lang() { return window.applianceLang(T, this._c, this._hass); }
+    _loc() { return window.applianceLocale(this._c, this._hass); }
+    _st(id) { return id && this._hass ? this._hass.states[id] : undefined; }
+    _ok(s) { return !!s && s.state !== 'unavailable' && s.state !== 'unknown'; }
+    _t(k) { return (T[this._lang()] || {})[k] ?? T.en[k] ?? k; }
+    _l(k) { const L = this._c && this._c.labels; return L && L[k] != null && L[k] !== '' ? String(L[k]) : this._t(k); }
+    _unit(id, d) { const s = this._st(id); return String((s && s.attributes && s.attributes.unit_of_measurement) || d || '').trim(); }
+    _fmt(v, d = 0) { return v == null || isNaN(v) ? '--' : v.toLocaleString(this._loc(), { maximumFractionDigits: d, minimumFractionDigits: 0 }); }
+    // valeur numérique d'une entité, null si absente ou indisponible
+    _n(id) { const s = this._st(id); if (!id || !this._ok(s)) return null; const v = parseFloat(s.state); return isFinite(v) ? v : null; }
+    _w(id) { const s = this._st(id); if (!id || !this._ok(s)) return null; const v = window.applianceWatts ? window.applianceWatts(s) : parseFloat(s.state); return isFinite(v) ? v : null; }
+    // énergie en kWh (capteur en Wh / kWh / MWh)
+    _kwh(id) { const v = this._n(id); if (v === null) return null; const u = this._unit(id, 'kWh'); return /^wh$/i.test(u) ? v / 1000 : /^mwh$/i.test(u) ? v * 1000 : v; }
+    // capacité en Wh : entité (Wh / kWh), sinon capacity_wh
+    _capWh() { const c = this._c, v = this._n(c.entity_capacity); if (v !== null) return /^kwh$/i.test(this._unit(c.entity_capacity, 'Wh')) ? v * 1000 : v; return Number(c.capacity_wh) > 0 ? Number(c.capacity_wh) : null; }
+    _fmtH(h) { if (!isFinite(h) || h <= 0) return '--'; const m = Math.round(h * 60); return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}` : `${m} min`; }
+
+    _calc() {
+      const c = this._c, th = Number(c.threshold) || 10;
+      const soc = this._n(c.entity_soc), solar = this._w(c.entity_solar), out = this._w(c.entity_output), home = this._w(c.entity_home), third = this._w(c.entity_third_party);
+      let bp = this._w(c.entity_battery_power); if (bp !== null && c.invert_power) bp = -bp;
+      // sans capteur de puissance de la batterie : solaire − sortie (positif = charge)
+      if (bp === null && solar !== null && out !== null) bp = solar - out;
+      const es = this._st(c.entity_error), err = c.entity_error && this._ok(es) && !BAD_RE.test(String(es.state).trim()) ? String(es.state).trim() : '';
+      const cs = this._st(c.entity_cloud), offline = !!c.entity_cloud && !!cs && cs.state !== 'unavailable' ? (/^(on|true|connected|verbunden|online|connect[ée]|ok)$/i.test(String(cs.state).trim()) ? false : OFFLINE_RE.test(String(cs.state))) : false;
+      const known = [c.entity_soc, c.entity_solar, c.entity_output, c.entity_battery_power].filter(Boolean).some((i) => this._ok(this._st(i)));
+      let st = !known ? 'unavailable' : err ? 'fault' : offline ? 'offline' : bp !== null && bp > th ? 'charging' : bp !== null && bp < -th ? 'discharging' : (solar || 0) > th && (out || 0) > th ? 'solar' : 'idle';
+      const cap = this._capWh(), exp = this._n(c.entity_expansion), n = Math.max(1, Math.min(6, 1 + Math.round(exp !== null ? exp : Number(c.expansion) || 0)));
+      let hours = NaN, toFull = null;
+      if (cap && soc !== null && bp !== null && Math.abs(bp) > th) { toFull = bp > 0; hours = toFull ? ((100 - soc) / 100 * cap) / bp : (soc / 100 * cap) / -bp; }
+      return { st, soc, solar, out, home, third, bp, err, offline, cap, n, hours, toFull, th };
+    }
+
+    _build() {
+      const c = this._c, root = this.shadowRoot || this.attachShadow({ mode: 'open' }), K = this._calc();
+      root.innerHTML = `<style>${CSS}</style><ha-card>
+        <div class="head"><div class="title" id="sbtitle"></div><div class="badge" id="sbbadge"></div></div>
+        <div class="alert" id="sbalert"></div>
+        ${SVG(c.name || this._t('name'), K.n)}
+        <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${window.applianceIcon(c, k, ic)}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
+      </ha-card>`;
+      window.applianceBindIllus(this, root.querySelector('svg'), () => this._more(c.entity_soc || c.entity_solar || c.entity_output));
+      root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => { const t = TILES.find((x) => x[0] === el.dataset.k); this._more(t && c[t[2]]); }));
+      this._root = root; this._card = root.querySelector('ha-card'); this._nm = K.n; this._built = true;
+    }
+
+    _render() {
+      const K = this._calc();
+      if (!this._built || K.n !== this._nm) this._build();
+      const c = this._c, r = this._root, th = K.th, big = Math.max(K.solar || 0, Math.abs(K.bp || 0), K.out || 0);
+      const pvOn = ((K.solar || 0) + (K.third || 0)) > th, outOn = (K.out || 0) > th;
+      this._card.className = `${K.st}${pvOn ? ' pvon' : ''}${outOn ? ' outon' : ''}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}`;
+      // vitesse des flux : plus la puissance est élevée, plus ils vont vite (de 2,2 s à 0,6 s par motif)
+      this._card.style.setProperty('--fs', `${(2.2 - 1.6 * Math.min(1, big / (Number(c.max_power) || 1200))).toFixed(2)}s`);
+      // couleur du niveau : vert, orange sous low_threshold, rouge sous la moitié de ce seuil
+      const low = Number(c.low_threshold) || 15, lc = K.soc === null ? '' : K.soc < low / 2 ? 'var(--sb-alert)' : K.soc < low ? 'var(--sb-warn)' : '';
+      if (lc) this._card.style.setProperty('--lc', lc); else this._card.style.removeProperty('--lc');
+      r.getElementById('sbtitle').textContent = c.name || this._t('name');
+      const badge = r.getElementById('sbbadge'); badge.textContent = this._t(K.st === 'solar' ? 'st_solar' : K.st); badge.style.display = c.show_status === false ? 'none' : '';
+      const al = r.getElementById('sbalert'); al.textContent = K.err ? `${this._t('error')} ${K.err}` : K.offline ? this._t('cloud_off') : ''; al.classList.toggle('on', !!(K.err || K.offline));
+
+      // remplissage de la pile : de bas en haut, module après module
+      const pct = K.soc === null ? 0 : Math.max(0, Math.min(100, K.soc));
+      r.querySelectorAll('.fill').forEach((f) => {
+        const i = Number(f.dataset.i), fr = Math.max(0, Math.min(1, (pct / 100) * K.n - i)), h = Number(f.dataset.h) * fr, y0 = Number(f.dataset.y) + Number(f.dataset.h);
+        f.setAttribute('height', h.toFixed(1)); f.setAttribute('y', (y0 - h).toFixed(1));
+      });
+      r.getElementById('sbsoc').textContent = K.soc === null ? '' : `${this._fmt(pct)} %`;
+      r.getElementById('sbws').textContent = K.solar !== null ? `${this._fmt(K.solar)} W` : '';
+      r.getElementById('sbwo').textContent = K.out !== null ? `${this._fmt(K.out)} W` : '';
+
+      const bat = K.bp === null ? '--' : this._fmt(Math.abs(K.bp));
+      const kw = (v) => (v === null ? ['--', ''] : Math.abs(v) >= 1000 ? [this._fmt(v / 1000, 2), 'kW'] : [this._fmt(v), 'W']);
+      const ms = this._st(c.entity_mode), tf = K.toFull;
+      const V = {
+        soc: [c.entity_soc, K.soc === null ? '--' : this._fmt(K.soc, K.soc % 1 ? 1 : 0), '%'],
+        solar: [c.entity_solar, ...kw(K.solar)], out: [c.entity_output, ...kw(K.out)], home: [c.entity_home, ...kw(K.home)], third: [c.entity_third_party, ...kw(K.third)],
+        bat: [c.entity_battery_power, K.bp === null ? '--' : (Math.abs(K.bp) >= 1000 ? this._fmt(Math.abs(K.bp) / 1000, 2) : bat), K.bp === null ? '' : `${Math.abs(K.bp) >= 1000 ? 'kW' : 'W'} ${K.bp > K.th ? '↑' : K.bp < -K.th ? '↓' : ''}`.trim()],
+        daily: [c.entity_daily_yield, this._fmt(this._kwh(c.entity_daily_yield), 2), 'kWh'], total: [c.entity_total_yield, this._fmt(this._kwh(c.entity_total_yield), 0), 'kWh'],
+        forecast: [c.entity_forecast, this._fmt(this._kwh(c.entity_forecast), 2), 'kWh'],
+        cap: [c.entity_capacity || c.capacity_wh, K.cap === null ? '--' : K.cap >= 1000 ? this._fmt(K.cap / 1000, 2) : this._fmt(K.cap), K.cap === null ? '' : K.cap >= 1000 ? 'kWh' : 'Wh'],
+        time: [K.cap && K.soc !== null && K.bp !== null, this._fmtH(K.hours), ''],
+        mode: [c.entity_mode, this._ok(ms) ? ((this._hass.formatEntityState ? this._hass.formatEntityState(ms) : ms.state)) : '--', ''],
+        saving: [c.entity_savings, this._fmt(this._n(c.entity_savings), 2), this._unit(c.entity_savings, c.currency || '€')], co2: [c.entity_co2, this._fmt(this._n(c.entity_co2), 1), this._unit(c.entity_co2, 'kg')],
+      };
+      TILES.forEach(([k, , , opt]) => {
+        const el = r.querySelector(`.tile[data-k="${k}"]`), [has, val, unit] = V[k];
+        el.classList.toggle('hide', !has || c[opt] === false);
+        el.querySelector('.lbl').textContent = k === 'time' ? this._l(tf ? 'time_full' : 'time_empty') : this._l(k);
+        const small = document.createElement('small'); small.textContent = unit ?? '';
+        el.querySelector('.v').replaceChildren(String(val ?? ''), small);
+      });
+    }
+  }
+
+  /* ---- éditeur visuel ---- */
+  class ApplianceSolarbankCardEditor extends HTMLElement {
+    setConfig(c) { this._c = c; this._draw(); }
+    set hass(h) { this._hass = h; if (this._form) this._form.hass = h; }
+    _draw() {
+      if (!this._form) {
+        this._form = document.createElement('ha-form');
+        this._form.addEventListener('value-changed', (e) => {
+          this._c = e.detail.value;
+          this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true }));
+        });
+        this.appendChild(this._form);
+      }
+      const ent = (name, domain) => ({ name, selector: { entity: domain ? { domain } : {} } });
+      const num = (name, min, max, step, def, unit) => ({ name, default: def, selector: { number: { min, max, step, mode: 'box', ...(unit ? { unit_of_measurement: unit } : {}) } } });
+      const bool = (name, def = true) => ({ name, selector: { boolean: {} }, default: def });
+      this._form.hass = this._hass; this._form.data = { ...this._c };
+      this._form.schema = [
+        { name: 'name', selector: { text: {} } },
+        { name: 'labels', selector: { object: {} } },
+        { name: 'icons', selector: { object: {} } },
+        { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
+        { name: 'transparent', selector: { boolean: {} } },
+        ...window.applianceTileFields(this._hass),
+        { name: 'extra_tiles', selector: { object: {} } },
+        ent('entity_soc', 'sensor'), ent('entity_solar', 'sensor'), ent('entity_output', 'sensor'), ent('entity_battery_power', 'sensor'), ent('entity_home', 'sensor'),
+        ent('entity_third_party', 'sensor'), ent('entity_daily_yield', 'sensor'), ent('entity_total_yield', 'sensor'), ent('entity_forecast', 'sensor'),
+        ent('entity_capacity', ['sensor', 'number', 'input_number']), ent('entity_expansion', ['sensor', 'number', 'input_number']),
+        ent('entity_mode', ['sensor', 'select', 'input_select']), ent('entity_savings', 'sensor'), ent('entity_co2', 'sensor'),
+        ent('entity_error', ['sensor', 'binary_sensor', 'number']), ent('entity_cloud', ['sensor', 'binary_sensor']),
+        bool('invert_power', false),
+        { type: 'grid', name: '', schema: [num('capacity_wh', 0, 100000, 10, 0, 'Wh'), num('expansion', 0, 5, 1, 0), num('threshold', 0, 500, 1, 10, 'W'), num('max_power', 100, 10000, 50, 1200, 'W'), num('low_threshold', 0, 50, 1, 15, '%')] },
+        ...window.applianceActionFields,
+        window.applianceLanguageField(T),
+        { type: 'grid', name: '', schema: [bool('compact', false), bool('show_status'), ...TILES.map(([, , , o]) => bool(o)), bool('animations')] },
+      ];
+      this._form.computeLabel = (s) => {
+        const l = window.applianceLang(T, this._c, this._hass);
+        return T[l]?.[`f_${s.name}`] ?? T.en[`f_${s.name}`] ?? window.applianceEditorLabel(s.name, this._hass);
+      };
+    }
+  }
+  if (!(window.__acHasReal||customElements.get.bind(customElements))(TAG + '-editor')) (window.__acDefine||customElements.define.bind(customElements))(TAG + '-editor', ApplianceSolarbankCardEditor);
+
+  window.applianceDefine(TAG, ApplianceSolarbankCard, {
+    name: `Appliance – ${T.en.name} / ${T.fr.name}`,
+    names: Object.fromEntries(Object.keys(T).map((l) => [l, T[l].name])),
+    description: 'Batterie solaire Anker Solix (Solarbank 3 / 4 + Power Dock) animée : pile de modules qui se remplit, panneaux, maison, flux solaire et sortie, niveau, puissances, rendement, capacité.',
+    documentationURL: 'https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/solarbank.md',
+  });
+})();
