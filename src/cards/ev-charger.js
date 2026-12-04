@@ -373,7 +373,9 @@ class ApplianceEvChargerCard extends HTMLElement {
     if (ci) { const u = this._carUrl(); if (ci.getAttribute('href') !== u) ci.setAttribute('href', u); }
     const ps = c.entity_power && this._hass.states[c.entity_power];
     let w = this._num(c.entity_power);
-    if (w !== null && ps && /kw/i.test(ps.attributes.unit_of_measurement || '')) w *= 1000;
+    // capteur en kW converti en W ; sauf valeur absurde une fois convertie (capteur déclaré « kW » mais en réalité en W : 6875,9 « kW » = 6,9 MW),
+    // alors la valeur est déjà en W
+    if (w !== null && ps && /^\s*kw\s*$/i.test(ps.attributes.unit_of_measurement || '') && !(w * 1000 > Math.max(c.max_power * 5, 50000) && w <= Math.max(c.max_power * 5, 50000))) w *= 1000;
     const energy = this._kwh(c.entity_session_energy), soc = this._num(this._socId());
     let cost = this._num(c.entity_cost);
     let miles = this._num(c.entity_session_miles);
