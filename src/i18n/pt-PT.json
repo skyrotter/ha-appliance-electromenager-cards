@@ -1761,7 +1761,17 @@
     "show_auto_off": "Mosaico desativação automática",
     "entity_schedule": "Programação",
     "show_schedule": "Mostrar a programação",
-    "show_led": "Mostrar o indicador"
+    "show_led": "Mostrar o indicador",
+    "flue_temp_max": "Alerta de temperatura dos fumos (°)",
+    "entity_burner_hours": "Horas do queimador",
+    "entity_burner_starts": "Arranques do queimador",
+    "entity_oil_level": "Nível do depósito (% ou L)",
+    "entity_oil_used": "Gasóleo usado (L)",
+    "oil_alert": "Alerta de gasóleo baixo (%)",
+    "pressure_low": "Alerta de pressão baixa (bar)",
+    "show_oil": "Mostrar o depósito",
+    "show_oil_used": "Mostrar o gasóleo usado",
+    "show_hours": "Mostrar as horas do queimador"
   },
   "light": {
     "ceiling_globe": "Candeeiro de teto globo",
@@ -3957,5 +3967,29 @@
     "next": "Próxima alteração",
     "btn_on": "Ligar",
     "btn_off": "Desligar"
+  },
+  "oil_furnace": {
+    "name": "Caldeira a gasóleo",
+    "off": "Desligado",
+    "standby": "Em espera",
+    "ignition": "Ignição",
+    "heating": "A aquecer",
+    "cooldown": "Pós-ventilação",
+    "alarm": "Avaria",
+    "power": "Elétrico",
+    "energy": "Energia elét.",
+    "oil": "Depósito",
+    "used": "Gasóleo usado",
+    "cost": "Custo",
+    "temp": "Caldeira",
+    "room": "Divisão",
+    "flue": "Fumos",
+    "pressure": "Pressão",
+    "hours": "Horas do queimador",
+    "starts": "Arranques",
+    "lowoil": "Gasóleo baixo",
+    "hotflue": "Fumos demasiado quentes",
+    "lowpressure": "Pressão da água baixa",
+    "lockout": "Queimador bloqueado: prima o botão de rearme"
   }
 }
