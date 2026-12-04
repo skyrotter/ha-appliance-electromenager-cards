@@ -1,4 +1,4 @@
-# Anker Solix solar battery (Solarbank 3 / 4 + Power Dock)
+# Anker Solix solar battery (Solarbank 2 / 3 / 4 + Power Dock)
 
 `custom:appliance-solarbank-card`
 
@@ -6,7 +6,7 @@
 
 By default (`style: photo`) the card shows the cut-out photos of the **Solarbank**, its **expansion batteries** stacked below and the **Power Dock**, with a state-coloured halo and a floor reflection: the light bar of the Solarbank becomes the charge gauge, the six Power Dock LEDs chase while power goes to the home, and animated current lines link the solar node, the battery, the Power Dock and the output node. `style: illustration` keeps the drawn version below.
 
-Drawn version: **Anker Solix Solarbank 3 / 4** on its **Power Dock**, with up to 5 **expansion batteries** stacked on top: solar panels on the left, house on the right. Every module fills from the bottom up with the state of charge (green → orange → red when low), the dock LED shows the state (charging, supplying the house, solar direct, standby, fault, offline) and the flows move along the cables: yellow from the panels to the battery, blue from the dock to the house, faster as the power rises.
+Drawn version: **Anker Solix Solarbank 2 / 3 / 4** on its **Power Dock**, with up to 5 **expansion batteries** stacked on top: solar panels on the left, house on the right. Every module fills from the bottom up with the state of charge (green → orange → red when low), the dock LED shows the state (charging, supplying the house, solar direct, standby, fault, offline) and the flows move along the cables: yellow from the panels to the battery, blue from the dock to the house, faster as the power rises.
 
 Made for the [Anker Solix integration](https://github.com/thomluther/ha-anker-solix) (all entities are optional, pick the ones your system provides):
 
@@ -28,11 +28,48 @@ entity_error: sensor.solarbank_3_e2700_pro_error_code
 entity_cloud: binary_sensor.system_cloud_status
 ```
 
+## Several Solarbanks on one Power Dock
+
+The Power Dock takes up to 4 Solarbanks that work as one system. List them in `units`: each one gets its own photo (model and expansion batteries), charge gauge, solar input and animated cable to the Power Dock (blue while it supplies, green while it charges), and a row under the picture with its charge, solar and output.
+
+<p align="center"><img src="../609-anker-solix-units.gif" width="520" alt="Three Solarbanks on a Power Dock"></p>
+
+The tiles show the whole system: the top-level entities (`entity_soc`, `entity_solar`, `entity_output`, `entity_battery_power`, `entity_capacity`…) are those of the Power Dock / system. Left empty, the card adds up the powers of the units and averages their charge, weighted by their capacity (`entity_capacity` / `capacity_wh` of each unit, otherwise by their number of modules).
+
+```yaml
+type: custom:appliance-solarbank-card
+name: Power Dock
+entity_output: sensor.system_ac_output_power   # optional: otherwise the sum of the units
+units:
+  - name: Solarbank 4
+    model: solarbank4
+    expansion: 1
+    entity_soc: sensor.solarbank_4_e5000_pro_state_of_charge
+    entity_solar: sensor.solarbank_4_e5000_pro_solar_power
+    entity_output: sensor.solarbank_4_e5000_pro_ac_socket_power
+  - name: Solarbank 3
+    model: solarbank3
+    expansion: 1
+    entity_soc: sensor.solarbank_3_e2700_pro_state_of_charge
+    entity_solar: sensor.solarbank_3_e2700_pro_solar_power
+    entity_output: sensor.solarbank_3_e2700_pro_ac_socket_power
+  - name: Solarbank 2
+    model: solarbank2
+    expansion: 1
+    entity_soc: sensor.solarbank_2_e1600_pro_state_of_charge
+    entity_solar: sensor.solarbank_2_e1600_pro_solar_power
+    entity_output: sensor.solarbank_2_e1600_pro_ac_socket_power
+```
+
+Each unit accepts `name`, `model`, `expansion` / `entity_expansion`, `entity_soc`, `entity_solar`, `entity_output`, `entity_battery_power` (otherwise solar − output), `invert_power`, `entity_capacity` / `capacity_wh`. `units` is ignored with `style: illustration`.
+
 ## Options
 
 | Option | Default | Role |
 |---|---|---|
-| `model` | `solarbank3` | Photo version: `solarbank3` (Solarbank 3 Pro + BP2700) or `solarbank4` (Solarbank 4 Pro + BP5000, the screen shows the live solar input, charge and output) |
+| `model` | `solarbank3` | Photo version: `solarbank2` (Solarbank 2 Pro + BP1600), `solarbank3` (Solarbank 3 Pro + BP2700) or `solarbank4` (Solarbank 4 Pro + BP5000, the screen shows the live solar input, charge and output) |
+| `units` | | Several Solarbanks on one Power Dock (1 to 4), see below. YAML only |
+| `show_units` | `true` | One row per Solarbank under the picture (`units`) |
 | `style` | `photo` | `photo` (product photos) or `illustration` (drawing with panels and house) |
 | `entity_soc` | | Charge level (%) |
 | `entity_solar` | | Solar power (W) |
