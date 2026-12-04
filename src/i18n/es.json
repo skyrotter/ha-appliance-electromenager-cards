@@ -3921,6 +3921,9 @@
     "f_animations": "Animaciones",
     "f_style": "Estilo",
     "style_photo": "Foto",
-    "style_illustration": "Ilustración"
+    "style_illustration": "Ilustración",
+    "f_model": "Modelo",
+    "model_solarbank3": "Solarbank 3 Pro + BP2700",
+    "model_solarbank4": "Solarbank 4 Pro + BP5000"
   }
 }

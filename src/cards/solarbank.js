@@ -78,6 +78,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 .ng{fill:#8b929b}.ngs{fill:none;stroke:#8b929b;stroke-width:2.2;stroke-linecap:round}.pvon .nsol .ng{fill:var(--sb-sun)}.pvon .nsol .ngs{stroke:var(--sb-sun)}.outon .nout .ng{fill:var(--sb-out)}
 .nv{fill:var(--primary-text-color);font:700 11.5px system-ui,sans-serif;text-anchor:middle}.nl{fill:var(--secondary-text-color);font:600 9.5px system-ui,sans-serif;text-anchor:middle}
 .photo .soc{font-size:20px}
+.lcd text{fill:#eef6fb;font-family:system-ui,sans-serif}.lcl{font-size:8px;font-weight:600;fill:#8fa6b6!important;letter-spacing:.5px}.lcv{font-size:15px;font-weight:600}
+.lcs{font-size:30px;font-weight:700;fill:#fff!important;filter:drop-shadow(0 0 4px rgba(120,220,255,.6))}.unavailable .lcd,.offline .lcd{opacity:.35}
 @keyframes sbchase{0%,100%{opacity:.25}40%{opacity:1}}
 @keyframes sbdash{to{stroke-dashoffset:-11}}@keyframes sbspin{to{transform:rotate(360deg)}}@keyframes sbpulse{50%{opacity:.35}}@keyframes sbblink{50%{opacity:.15}}
 @keyframes sbtw{50%{opacity:.2}}@keyframes sbglare{0%{transform:translateX(-70px)}60%,100%{transform:translateX(70px)}}
@@ -163,15 +165,24 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
   /* ---- version photo (par défaut) : photos détourées Anker (Solarbank 3 Pro, batterie d'extension BP2700, Power Dock) ----
    * coordonnées des calques en pixels de la découpe d'origine : Solarbank 428 × 270, batterie 428 × 186, Power Dock 560 × 452 */
   const PH = /*@asset solarbank-photo*/{};
-  const GAUGE = [68, 142.5, 260, 172]; // bandeau lumineux de la Solarbank (niveau de charge)
+  /* modèles : découpes (cadre en px de la photo d'origine), pile des batteries d'extension, jauge sur le bandeau / l'écran
+   * solarbank3 : Solarbank 3 Pro + BP2700 ; solarbank4 : Solarbank 4 Pro (écran redessiné avec les valeurs en direct) + BP5000 */
+  const MODELS = {
+    solarbank3: { w: 428, sb: 'sb', bp: 'bp', sbH: 270, sbVis: 270, bpTop: 268, step: 180, bpH: 186, gauge: [68, 142.5, 260, 172], yin: 150 },
+    solarbank4: { w: 532, sb: 'sb4', bp: 'bp4', sbH: 740, sbVis: 460, bpTop: 0, step: 276, bpH: 740, gauge: [84, 146.6, 305, 189.3], yin: 250, lcd: true },
+  };
+  const model = (c) => MODELS[c && c.model] || MODELS.solarbank3;
   const DLED = [[91.5, 356.5], [146, 366.5], [200.5, 375.5], [256, 384.5], [311, 394.5], [367.5, 403.5]]; // 6 voyants du Power Dock
-  const PHOTO = (label, n) => {
+  const PHOTO = (label, n, M) => {
     // pile : Solarbank en haut, batteries d'extension dessous, posée sur la ligne de sol (y = 170)
-    const e = n - 1, H = e ? 268 + (e - 1) * 180 + 186 : 270, s = Math.min(124 / 428, 132 / H), X = 158 - 214 * s, Y = 172 - H * s;
-    const bps = Array.from({ length: e }, (_, k) => e - 1 - k).map((i) => `<image href="${PH.img.bp}" x="0" y="${268 + i * 180}" width="428" height="186"/>`).join('');
-    const sd = 0.15, dx = 248, dy = 174 - 452 * sd, ex = X + 428 * s, yin = Y + 150 * s, f = (v) => v.toFixed(1);
-    const [gx1, gy1, gx2, gy2] = GAUGE;
-    const stack = `<g transform="translate(${f(X)} ${f(Y)}) scale(${s.toFixed(4)})">${bps}<image href="${PH.img.sb}" width="428" height="270"/></g>`;
+    const e = n - 1, H = e ? M.bpTop + (e - 1) * M.step + M.bpH : M.sbVis, s = Math.min(124 / M.w, 132 / H), X = 158 - (M.w / 2) * s, Y = 172 - H * s;
+    const bps = Array.from({ length: e }, (_, k) => e - 1 - k).map((i) => `<image href="${PH.img[M.bp]}" x="0" y="${M.bpTop + i * M.step}" width="${M.w}" height="${M.bpH}"/>`).join('');
+    const sd = 0.15, dx = 248, dy = 174 - 452 * sd, ex = X + 428 * s, yin = Y + M.yin * s, f = (v) => v.toFixed(1);
+    const [gx1, gy1, gx2, gy2] = M.gauge;
+    const stack = `<g transform="translate(${f(X)} ${f(Y)}) scale(${s.toFixed(4)})">${bps}<image href="${PH.img[M.sb]}" width="${M.w}" height="${M.sbH}"/></g>`;
+    const sk = (x, y) => `x="${x}" y="${(y - 0.193 * x).toFixed(1)}"`;
+    const lcd = M.lcd ? `<g class="lcd" transform="skewY(10.93)"><text class="lcl" ${sk(110, 129)}>INPUT</text><text class="lcv" id="sblin" ${sk(109, 145)}></text>
+      <text class="lcs" id="sblsoc" text-anchor="middle" ${sk(200, 162)}></text><text class="lcl" ${sk(267, 156)}>OUTPUT</text><text class="lcv" id="sblout" ${sk(265, 173)}></text></g>` : '';
     const dock = `<g transform="translate(${dx} ${f(dy)}) scale(${sd})"><image href="${PH.img.dock}" width="560" height="452"/></g>`;
     // nœud rond : anneau coloré, valeur au centre, libellé dessous
     const node = (cx, cls, id, ic) => `<g class="node ${cls}"><circle class="nbg" cx="${cx}" cy="70" r="27"/><circle class="nring" cx="${cx}" cy="70" r="27"/>
@@ -191,7 +202,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       <path class="trk" d="${bt}"/><path class="flow fbat" d="${bt}"/>
       <path class="trk" d="${out}"/><path class="flow fout" d="${out}"/>
       ${stack}
-      <g transform="translate(${f(X)} ${f(Y)}) scale(${s.toFixed(4)})"><line class="gtrack" x1="${gx1}" y1="${gy1}" x2="${gx2}" y2="${gy2}"/><line class="gauge" id="sbgauge" x1="${gx1}" y1="${gy1}" x2="${gx1}" y2="${gy1}"/></g>
+      <g transform="translate(${f(X)} ${f(Y)}) scale(${s.toFixed(4)})"><line class="gtrack" ${M.lcd ? 'style="stroke-width:6"' : ''} x1="${gx1}" y1="${gy1}" x2="${gx2}" y2="${gy2}"/><line class="gauge" id="sbgauge" ${M.lcd ? 'style="stroke-width:4"' : ''} x1="${gx1}" y1="${gy1}" x2="${gx1}" y2="${gy1}"/>${lcd}</g>
       ${dock}
       <g transform="translate(${dx} ${f(dy)}) scale(${sd})">${DLED.map(([x, y], i) => `<ellipse class="dled" style="--i:${i}" cx="${x}" cy="${y}" rx="10" ry="2.8" transform="rotate(10.3 ${x} ${y})"/>`).join('')}</g>
       <path class="bolt" transform="translate(${f(X + 214 * s - 46)} ${f(Y - 28)}) scale(.62)" d="M6 0 l-14 19 h8.5 l-4.5 16 l15 -20.5 h-9 z"/>
@@ -211,7 +222,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     setConfig(c) {
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
-      this._c = { style: 'photo', threshold: 10, max_power: 1200, low_threshold: 15, expansion: 0, invert_power: false, show_status: true, ...Object.fromEntries(TILES.map(([, , , o]) => [o, true])), ...c };
+      this._c = { style: 'photo', model: 'solarbank3', threshold: 10, max_power: 1200, low_threshold: 15, expansion: 0, invert_power: false, show_status: true, ...Object.fromEntries(TILES.map(([, , , o]) => [o, true])), ...c };
       this._built = false;
       if (this._hass) this._render();
     }
@@ -257,7 +268,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       root.innerHTML = `<style>${CSS}</style><ha-card>
         <div class="head"><div class="title" id="sbtitle"></div><div class="badge" id="sbbadge"></div></div>
         <div class="alert" id="sbalert"></div>
-        ${(c.style === 'illustration' ? SVG : PHOTO)(c.name || this._t('name'), K.n)}
+        ${c.style === 'illustration' ? SVG(c.name || this._t('name'), K.n) : PHOTO(c.name || this._t('name'), K.n, model(c))}
         <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${window.applianceIcon(c, k, ic)}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
       </ha-card>`;
       window.applianceBindIllus(this, root.querySelector('svg'), () => this._more(c.entity_soc || c.entity_solar || c.entity_output));
@@ -287,7 +298,9 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         f.setAttribute('height', h.toFixed(1)); f.setAttribute('y', (y0 - h).toFixed(1));
       });
       const gg = r.getElementById('sbgauge');
-      if (gg) { const [x1, y1, x2, y2] = GAUGE, f = pct / 100; gg.setAttribute('x2', (x1 + (x2 - x1) * f).toFixed(1)); gg.setAttribute('y2', (y1 + (y2 - y1) * f).toFixed(1)); gg.style.opacity = pct > 0 ? 1 : 0; }
+      if (gg) { const [x1, y1, x2, y2] = model(c).gauge, f = pct / 100; gg.setAttribute('x2', (x1 + (x2 - x1) * f).toFixed(1)); gg.setAttribute('y2', (y1 + (y2 - y1) * f).toFixed(1)); gg.style.opacity = pct > 0 ? 1 : 0; }
+      const lw = (v) => (v === null ? '--' : Math.abs(v) >= 1000 ? `${this._fmt(v / 1000, 2)} kW` : `${this._fmt(v)} W`);
+      const li = r.getElementById('sblin'); if (li) { li.textContent = lw(K.solar); r.getElementById('sblout').textContent = lw(K.out); r.getElementById('sblsoc').textContent = K.soc === null ? '--' : `${this._fmt(pct)}%`; }
       r.getElementById('sbsoc').textContent = K.soc === null ? '' : `${this._fmt(pct)} %`;
       r.getElementById('sbws').textContent = K.solar !== null ? `${this._fmt(K.solar)} W` : '';
       r.getElementById('sbwo').textContent = K.out !== null ? `${this._fmt(K.out)} W` : '';
@@ -340,6 +353,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       this._form.schema = [
         { name: 'name', selector: { text: {} } },
         { name: 'style', selector: { select: { mode: 'dropdown', options: ['photo', 'illustration'].map((v) => ({ value: v, label: (T[window.applianceLang(T, this._c, this._hass)] || T.en)[`style_${v}`] || T.en[`style_${v}`] })) } } },
+        { name: 'model', selector: { select: { mode: 'dropdown', options: Object.keys(MODELS).map((v) => ({ value: v, label: (T[window.applianceLang(T, this._c, this._hass)] || T.en)[`model_${v}`] || T.en[`model_${v}`] })) } } },
         { name: 'labels', selector: { object: {} } },
         { name: 'icons', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },

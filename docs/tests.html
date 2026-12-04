@@ -748,6 +748,9 @@ c=card('garland',{entity:'light.g'},[mk('light.g','off')]); ok('garland off',has
  ok('solarbank photo (default): Solarbank + 2 expansion photos, Power Dock, 6 LEDs',c.sr.querySelector('svg.photo')&&c.sr.querySelectorAll('svg > g:not(.refl) image').length===4&&c.sr.querySelectorAll('.dled').length===6,c.sr.querySelectorAll('svg > g:not(.refl) image').length);
  ok('solarbank photo: light bar gauge at 50%',Math.abs((+g.getAttribute('x2')-68)/(260-68)-0.5)<0.01,g.getAttribute('x2'));
  c=card('solarbank',{name:'sp2',...E},[mk('sensor.soc',50),mk('sensor.pv',0,W),mk('sensor.out',300,W),mk('sensor.bat',-300,W)]); ok('solarbank photo: no expansion -> Solarbank + Power Dock only, discharging',c.sr.querySelectorAll('svg > g:not(.refl) image').length===2&&/discharging/.test(hc(c))&&/outon/.test(hc(c)),hc(c));
+ c=card('solarbank',{name:'sp3',...E,model:'solarbank4',expansion:1},[mk('sensor.soc',80),mk('sensor.pv',1990,W),mk('sensor.out',360,W),mk('sensor.bat',1600,W)]);
+ ok('solarbank 4: live values on the display',/1[.,]99 kW/.test(c.sr.getElementById('sblin').textContent)&&/360 W/.test(c.sr.getElementById('sblout').textContent)&&/80%/.test(c.sr.getElementById('sblsoc').textContent),c.sr.getElementById('sblin').textContent);
+ ok('solarbank 3: no display overlay',!card('solarbank',{name:'sp4',...E},[mk('sensor.soc',80)]).sr.getElementById('sblin'));
  document.querySelectorAll('appliance-solarbank-card').forEach((e)=>e.remove());
 }
 // spa gonflable : fonctions indépendantes, couvercle, lumière, défaut, boutons

@@ -2,7 +2,7 @@
 
 `custom:appliance-solarbank-card`
 
-<p align="center"><img src="../609-anker-solix.gif" width="360" alt="Anker Solix Solarbank card: solar panels, battery stack on its Power Dock, house"></p>
+<p align="center"><img src="../609-anker-solix.gif" width="360" alt="Anker Solix Solarbank 3 Pro card"> <img src="../609-anker-solix-4.gif" width="360" alt="Anker Solix Solarbank 4 Pro card"></p>
 
 By default (`style: photo`) the card shows the cut-out photos of the **Solarbank**, its **expansion batteries** stacked below and the **Power Dock**, with a state-coloured halo and a floor reflection: the light bar of the Solarbank becomes the charge gauge, the six Power Dock LEDs chase while power goes to the home, and animated current lines link the solar node, the battery, the Power Dock and the output node. `style: illustration` keeps the drawn version below.
 
@@ -32,6 +32,7 @@ entity_cloud: binary_sensor.system_cloud_status
 
 | Option | Default | Role |
 |---|---|---|
+| `model` | `solarbank3` | Photo version: `solarbank3` (Solarbank 3 Pro + BP2700) or `solarbank4` (Solarbank 4 Pro + BP5000, the screen shows the live solar input, charge and output) |
 | `style` | `photo` | `photo` (product photos) or `illustration` (drawing with panels and house) |
 | `entity_soc` | | Charge level (%) |
 | `entity_solar` | | Solar power (W) |
