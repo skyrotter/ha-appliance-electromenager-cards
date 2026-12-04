@@ -151,6 +151,7 @@ function buildForm(kind) {
           ...(["washer", "washer_dryer", "dryer", "dishwasher"].includes(kind) ? [
             { name: "last_cycle", selector: { boolean: {} } },
             { name: "estimate", selector: { boolean: {} } },
+            { name: "typical_duration", selector: { number: { min: 1, max: 720, step: 1, mode: "box", unit_of_measurement: "min" } } },
           ] : []),
           ...(d.fields.includes("progress") || ["washer", "washer_dryer", "dryer", "dishwasher"].includes(kind) ? [
             { name: "progress_reverse", selector: { boolean: {} } },

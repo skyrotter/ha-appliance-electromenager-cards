@@ -2139,12 +2139,16 @@ ok('no page errors',__errors.length===0,__errors.join('; '));
  const hist=(curAgoMin)=>{const pts=[{s:'0',lu:(now-9*24*H)/1000}];[6,4,2].forEach((d,i)=>{const st=now-d*24*H;pts.push({s:'1800',lu:st/1000},{s:'0',lu:(st+(i===1?150:120)*60000)/1000});});pts.push({s:'1900',lu:(now-curAgoMin*60000)/1000});return {'sensor.p':pts};};
  const mke=(ago,extra={},states=[])=>{const c=card('dishwasher',{power:'sensor.p',estimate:true,...extra},[mk('sensor.p',1900,W),...states]);c.h.callWS=()=>Promise.resolve(hist(ago));c.el.hass={...c.h,states:{...c.h.states}};c.el._update(true);return c;};
  const e1=mke(30), e2=mke(130), e3=mke(30,{remaining:'sensor.r'},[mk('sensor.r',10,{unit_of_measurement:'min'})]);
+ const e4=mke(130,{typical_duration:200}), e5=card('dishwasher',{entity:'input_boolean.run',estimate:true,typical_duration:150},[{...mk('input_boolean.run','on'),last_changed:new Date(now-30*60000).toISOString()}]);
  setTimeout(()=>{
   const all=(c)=>c.sr.getElementById('wrap').textContent.replace(/\s+/g,' ');
   ok('estimate: remaining from median (120 min) - 30',/≈ 1 h 30/.test(all(e1))&&/Fin estimée à/.test(all(e1)),all(e1));
   ok('estimate: progress bar',Math.abs(parseFloat(e1.sr.getElementById('barfill').style.width)-25)<1,e1.sr.getElementById('barfill').style.width);
   ok('estimate: over the median -> almost done',/Bientôt fini/.test(all(e2))&&!/≈/.test(all(e2)),all(e2));
   ok('estimate: remaining sensor wins',!/≈/.test(all(e3))&&/Fin à/.test(all(e3)),all(e3));
+  // #882 : typical_duration remplace la médiane, et marche sans capteur de puissance (départ = dernier changement d'état de l'entité)
+  ok('estimate: typical_duration overrides the history median',/≈ 1 h 10/.test(all(e4))&&!/Bientôt fini/.test(all(e4)),all(e4));
+  ok('estimate: typical_duration without power sensor, start from the entity state',/≈ 2 h/.test(all(e5))&&parseFloat(e5.sr.getElementById('barfill').style.width)>15,all(e5)+e5.sr.getElementById('barfill').style.width);
  },300);}
 // PlayStation 5: plug decides off / rest / on / gaming, PSN media_player adds the game
 {const ps=(w,ms,extra={})=>card('ps5',{entity:'media_player.ps5',power:'sensor.p',switch:'switch.s',...extra},[mk('sensor.p',w,W),mk('switch.s','on'),mk('media_player.ps5',ms,{media_title:'Astro Bot'})]);

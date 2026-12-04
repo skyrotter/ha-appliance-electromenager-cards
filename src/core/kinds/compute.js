@@ -749,10 +749,13 @@ ApplianceCardBase.prototype._compute = function () {
     }
   }
   // estimate : temps restant et progression d'après la durée habituelle des cycles (médiane), si aucun capteur ne les donne
-  if (c.estimate && m.status === "running" && ["washer", "washer_dryer", "dryer", "dishwasher"].includes(kind) && this._refDur && this._runStart) {
-    const el = Date.now() - this._runStart, left = (this._refDur - el) / 60000;
+  // typical_duration (minutes) : durée habituelle réglée à la main, prioritaire sur la médiane de l'historique (qui manque ou se trompe
+  // quand le cycle a de longues pauses sous le seuil) ; le départ du cycle vient alors de l'état de l'entité, sans capteur de puissance
+  const refMs = Number(c.typical_duration) > 0 ? Number(c.typical_duration) * 60000 : this._refDur;
+  if (c.estimate && m.status === "running" && ["washer", "washer_dryer", "dryer", "dishwasher"].includes(kind) && refMs && this._runStart) {
+    const el = Date.now() - this._runStart, left = (refMs - el) / 60000;
     if (!c.remaining) { if (left >= 1) { m.remaining = left; m.estimated = true; } else m.soon = true; }
-    if (!c.progress && m.progress == null) m.progress = Math.max(0, Math.min(99, (el / this._refDur) * 100));
+    if (!c.progress && m.progress == null) m.progress = Math.max(0, Math.min(99, (el / refMs) * 100));
   }
   if (isOn(m.door) || isOn(m.fdoor)) m.alerts.unshift("door_open");
   m.alerts = [...new Set(m.alerts)];

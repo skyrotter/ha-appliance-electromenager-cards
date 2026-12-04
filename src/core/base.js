@@ -350,18 +350,32 @@ class ApplianceCardBase extends HTMLElement {
   _fetchCycle(active) {
     const c = this._config, hass = this._hass, wash = ["washer", "washer_dryer", "dryer", "dishwasher"].includes(this._kind), wh = this._kind === "water_heater" || this._kind === "oven";
     const est = !!c.estimate && wash;
-    if (!(c.last_cycle || est) || !(wash || wh) || !c.power || !hass || typeof hass.callWS !== "function") return;
     const was = this._cycActive, gap = (c.cycle_gap ?? 15) * 60000;
-    this._cycActive = active;
-    // départ vu en direct ; une reprise après un creux plus court que cycle_gap reste dans le même cycle
-    if (active && was === false && !(this._runStart && this._offAt && Date.now() - this._offAt < gap)) this._runStart = Date.now();
-    if (!active && was === true) this._offAt = Date.now();
+    // suivi du départ du cycle, sans historique ni capteur de puissance (estimate avec typical_duration, ou état seul)
+    if (est && hass) {
+      this._cycActive = active;
+      if (active && was === false && !(this._runStart && this._offAt && Date.now() - this._offAt < gap)) this._runStart = Date.now();
+      if (!active && was === true) this._offAt = Date.now();
+      // carte chargée en plein cycle : le départ est le dernier changement d'état de l'entité (relu ensuite dans l'historique si possible)
+      if (active && was === undefined && !this._runStart) {
+        const lc = hass.states[c.entity] && Date.parse(hass.states[c.entity].last_changed);
+        this._runStart = lc && Date.now() - lc < 12 * 3600000 ? lc : Date.now();
+        queueMicrotask(() => { if (this._hass) this._render(this._compute()); }); // la mesure vient d'arriver après le calcul de ce rendu
+      }
+    }
+    if (!(c.last_cycle || est) || !(wash || wh) || !c.power || !hass || typeof hass.callWS !== "function") return;
+    if (!est) {
+      this._cycActive = active;
+      // départ vu en direct ; une reprise après un creux plus court que cycle_gap reste dans le même cycle
+      if (active && was === false && !(this._runStart && this._offAt && Date.now() - this._offAt < gap)) this._runStart = Date.now();
+      if (!active && was === true) this._offAt = Date.now();
+    }
     const first = !this._cycAt, ended = was === true && !active;
     if (this._cycBusy || !(first || ended) || (first && active && !est)) return;
     this._cycBusy = true; this._cycAt = Date.now();
     clearTimeout(this._cycTimer);
     const tok = this._fetchTok, cur = () => this._fetchTok === tok; // résultat d'une config plus ancienne : ignoré
-    const delay = was === true ? 20000 : 0;
+    const delay = ended ? 20000 : 0;
     const run = () => {
       this._cycResume = null;
       if (!cur()) return;
