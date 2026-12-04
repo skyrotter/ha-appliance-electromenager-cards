@@ -1497,7 +1497,10 @@
     "dual": "Doppeldecke (zwei Zonen)",
     "max_level": "Anzahl Stufen",
     "ready_threshold": "Schwelle „Bereit“ (W)",
-    "show_auto_off": "Kachel Auto-Aus"
+    "show_auto_off": "Kachel Auto-Aus",
+    "entity_schedule": "Zeitplan",
+    "show_schedule": "Zeitplan anzeigen",
+    "show_led": "Kontrollleuchte anzeigen"
   },
   "light": {
     "ceiling_globe": "Deckenleuchte Kugel",
@@ -2924,5 +2927,21 @@
     "target_minus": "Soll senken",
     "target_plus": "Soll erhöhen",
     "alarm_alert": "Überhitzungs- oder Fehlerschutz ausgelöst"
+  },
+  "simple_switch": {
+    "name": "Einfacher Schalter",
+    "on": "An",
+    "off": "Aus",
+    "unavailable": "Nicht verfügbar",
+    "power": "Leistung",
+    "since": "Seit",
+    "on_since": "An seit",
+    "off_since": "Aus seit",
+    "schedule": "Zeitplan",
+    "schedule_on": "Aktiv",
+    "schedule_off": "Pausiert",
+    "next": "Nächster Wechsel",
+    "btn_on": "Einschalten",
+    "btn_off": "Ausschalten"
   }
 }

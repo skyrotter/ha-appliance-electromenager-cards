@@ -1758,7 +1758,10 @@
     "dual": "Double couverture (deux zones)",
     "max_level": "Nombre de niveaux",
     "ready_threshold": "Seuil « prête » (W)",
-    "show_auto_off": "Tuile arrêt auto"
+    "show_auto_off": "Tuile arrêt auto",
+    "entity_schedule": "Programmation",
+    "show_schedule": "Afficher la programmation",
+    "show_led": "Afficher le voyant"
   },
   "light": {
     "white_warm": "Blanc chaud",
@@ -3938,5 +3941,21 @@
     "target_minus": "Baisser la consigne",
     "target_plus": "Monter la consigne",
     "alarm_alert": "Protection surchauffe ou défaut déclenchée"
+  },
+  "simple_switch": {
+    "name": "Interrupteur simple",
+    "on": "Marche",
+    "off": "Arrêt",
+    "unavailable": "Indisponible",
+    "power": "Puissance",
+    "since": "Depuis",
+    "on_since": "Allumé depuis",
+    "off_since": "Éteint depuis",
+    "schedule": "Programmation",
+    "schedule_on": "Active",
+    "schedule_off": "En pause",
+    "next": "Prochain changement",
+    "btn_on": "Allumer",
+    "btn_off": "Éteindre"
   }
 }

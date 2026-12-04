@@ -1758,7 +1758,10 @@
     "dual": "Manta dupla (duas zonas)",
     "max_level": "Número de níveis",
     "ready_threshold": "Limiar «pronta» (W)",
-    "show_auto_off": "Mosaico desativação automática"
+    "show_auto_off": "Mosaico desativação automática",
+    "entity_schedule": "Programação",
+    "show_schedule": "Mostrar a programação",
+    "show_led": "Mostrar o indicador"
   },
   "light": {
     "ceiling_globe": "Candeeiro de teto globo",
@@ -3938,5 +3941,21 @@
     "target_minus": "Diminuir alvo",
     "target_plus": "Aumentar alvo",
     "alarm_alert": "Proteção contra sobreaquecimento ou avaria ativada"
+  },
+  "simple_switch": {
+    "name": "Interruptor simples",
+    "on": "Ligado",
+    "off": "Desligado",
+    "unavailable": "Indisponível",
+    "power": "Potência",
+    "since": "Desde",
+    "on_since": "Ligado há",
+    "off_since": "Desligado há",
+    "schedule": "Programação",
+    "schedule_on": "Ativa",
+    "schedule_off": "Em pausa",
+    "next": "Próxima alteração",
+    "btn_on": "Ligar",
+    "btn_off": "Desligar"
   }
 }
