@@ -14,7 +14,7 @@ Este projeto é gratuito e de código aberto, desenvolvido nos tempos livres do 
 
 <p align="center"><img src="https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/overview-social-en.png" width="560" alt="141 cartões animados de eletrodomésticos para o Home Assistant"></p>
 
-**Cartões Lovelace para eletrodomésticos**, cada um com uma ilustração animada realista: o tambor de uma máquina de lavar roupa a rodar, a chama de uma salamandra a pellets, um aquecedor a gasóleo com a sua coroa azul, uma banheira de hidromassagem com jatos, um robô aspirador, um contador Linky, uma bateria doméstica… Mostram o estado em tempo real, a potência, a energia e o custo, acompanham o tema do Home Assistant (claro/escuro) e estão disponíveis em inglês, francês, alemão, norueguês, neerlandês, romeno, russo, sérvio, italiano, espanhol, checo, dinamarquês, húngaro, polaco e português (Portugal e Brasil).
+**Cartões Lovelace para eletrodomésticos**, cada um com uma ilustração animada realista: o tambor de uma máquina de lavar roupa a rodar, a chama de uma salamandra a pellets, um aquecedor a gasóleo com a sua coroa azul, uma banheira de hidromassagem com jatos, um robô aspirador, um contador Linky, uma bateria doméstica… Mostram o estado em tempo real, a potência, a energia e o custo, acompanham o tema do Home Assistant (claro/escuro) e estão disponíveis em inglês, francês, alemão, norueguês, sueco, neerlandês, romeno, russo, sérvio, italiano, espanhol, checo, dinamarquês, húngaro, polaco e português (Portugal e Brasil).
 
 Basta uma tomada inteligente com um sensor de potência. Os aparelhos conectados podem acrescentar programa, tempo restante, progresso, estado da porta, temperaturas…
 
