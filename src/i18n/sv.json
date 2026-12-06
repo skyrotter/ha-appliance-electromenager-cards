@@ -2944,6 +2944,8 @@
     "timer": "Timer",
     "tank": "Tank",
     "power": "Effekt",
+    "energy": "El-energi",
+    "cost": "Kostnad",
     "full": "Full",
     "ok": "OK",
     "temp_down": "Sänk",

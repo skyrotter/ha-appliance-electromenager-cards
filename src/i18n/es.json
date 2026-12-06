@@ -2920,6 +2920,8 @@
     "timer": "Temporizador",
     "tank": "Depósito",
     "power": "Potencia",
+    "energy": "Energía eléct.",
+    "cost": "Coste",
     "full": "Lleno",
     "ok": "OK",
     "temp_down": "Bajar",

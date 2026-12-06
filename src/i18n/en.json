@@ -2944,6 +2944,8 @@
     "timer": "Timer",
     "tank": "Tank",
     "power": "Power",
+    "energy": "Elec. energy",
+    "cost": "Cost",
     "full": "Full",
     "ok": "OK",
     "temp_down": "Lower",
