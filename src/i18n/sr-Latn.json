@@ -2918,6 +2918,8 @@
     "timer": "Tajmer",
     "tank": "Rezervoar",
     "power": "Snaga",
+    "energy": "El. energija",
+    "cost": "Trošak",
     "full": "Puno",
     "ok": "U redu",
     "temp_down": "Smanji",

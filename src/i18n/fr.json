@@ -2944,6 +2944,8 @@
     "timer": "Minuteur",
     "tank": "Réservoir",
     "power": "Puissance",
+    "energy": "Énergie élec.",
+    "cost": "Coût",
     "full": "Plein",
     "ok": "OK",
     "temp_down": "Baisser",

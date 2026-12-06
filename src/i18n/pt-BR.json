@@ -2918,6 +2918,8 @@
     "timer": "Temporizador",
     "tank": "Reservatório",
     "power": "Potência",
+    "energy": "Energia elét.",
+    "cost": "Custo",
     "full": "Cheio",
     "ok": "OK",
     "temp_down": "Diminuir",

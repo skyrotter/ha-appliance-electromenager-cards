@@ -2,7 +2,7 @@
  * Climatiseur monobloc portable avec gaine d'évacuation (Tuya / Smart Life / Midea / De'Longhi…) : dessin SVG du bloc sur roulettes,
  * écran avec la consigne, grille de soufflage, réservoir de condensats et gaine qui part vers la fenêtre.
  * Entités (toutes facultatives) : climate (mode, consigne, température, ventilation) ou simple interrupteur ; température, consigne,
- * ventilation, minuterie, réservoir (plein / niveau), puissance. Boutons : marche / arrêt, consigne − / +, mode.
+ * ventilation, minuterie, réservoir (plein / niveau), puissance, énergie du jour (kWh), coût (capteur ou price_per_kwh). Boutons : marche / arrêt, consigne − / +, mode.
  * Animations : air froid bleu qui sort de la grille (orange en chauffage, gris en ventilation), air chaud orange qui part par la gaine
  * vers l'extérieur, gouttes qui tombent dans le réservoir en déshumidification, réservoir plein qui clignote en rouge, écran qui
  * s'éteint à l'arrêt. La vitesse des flux suit la ventilation.
@@ -150,7 +150,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     setConfig(c) {
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
-      this._c = { show_status: true, show_controls: true, show_temperature: true, show_target: true, show_fan: true, show_timer: true, show_power: true, temp_step: 1, ...c };
+      this._c = { show_status: true, show_controls: true, show_temperature: true, show_target: true, show_fan: true, show_timer: true, show_power: true, show_energy: true, show_cost: true, temp_step: 1, ...c };
       this._built = false;
       if (this._hass) this._render();
     }
@@ -181,12 +181,14 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
           <div class="tile hide" data-k="timer"><div class="l"><ha-icon icon="mdi:timer-outline"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>
           <div class="tile hide" data-k="tank"><div class="l"><ha-icon icon="mdi:water"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>
           <div class="tile hide" data-k="power"><div class="l"><ha-icon icon="mdi:flash"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>
+          <div class="tile hide" data-k="energy"><div class="l"><ha-icon icon="mdi:lightning-bolt-circle"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>
+          <div class="tile hide" data-k="cost"><div class="l"><ha-icon icon="mdi:currency-eur"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>
         </div>
       </ha-card>`;
       this._card = root.querySelector('ha-card');
       window.applianceBindIllus(this, root.querySelector('svg'), () => this._more(this._c.entity));
-      const tgt = { temperature: 'entity_temperature', target: 'entity_target', fan: 'entity_fan', timer: 'entity_timer', tank: 'entity_tank', power: 'entity_power' };
-      root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => this._more(this._c[tgt[el.dataset.k]] || this._c.entity)));
+      const tgt = { temperature: 'entity_temperature', target: 'entity_target', fan: 'entity_fan', timer: 'entity_timer', tank: 'entity_tank', power: 'entity_power', energy: 'entity_energy', cost: 'entity_cost' };
+      root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => this._more(this._c[tgt[el.dataset.k]] || (el.dataset.k === 'cost' ? this._c.entity_energy : '') || this._c.entity)));
       root.getElementById('pactrls').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { e.stopPropagation(); this._cmd(b.dataset.k); } });
       this._root = root; this._built = true;
     }
@@ -267,6 +269,12 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 
       const tm = this._num(c.entity_timer), pw = this._num(c.entity_power);
       const fanTxt = fanRaw && fanRaw !== 'unknown' ? (this._t(`fan_${fanRaw}`) !== `fan_${fanRaw}` ? this._t(`fan_${fanRaw}`) : fanRaw) : '';
+      // énergie du jour (kWh) et coût : capteur de coût, ou énergie × price_per_kwh (capteur en Wh / MWh converti en kWh)
+      const en = this._num(c.entity_energy), eu = String(this._st(c.entity_energy)?.attributes?.unit_of_measurement || 'kWh').trim();
+      const ekwh = /^wh$/i.test(eu) ? en / 1000 : /^mwh$/i.test(eu) ? en * 1000 : en;
+      let cost = this._num(c.entity_cost), costU = this._st(c.entity_cost)?.attributes?.unit_of_measurement || c.currency || '€';
+      const price = c.price_per_kwh ? window.appliancePrice(this._hass, c.price_per_kwh, this, c.entity_energy) : NaN;
+      if (isNaN(cost) && !isNaN(ekwh) && Number.isFinite(price)) { cost = ekwh * price; costU = c.currency || '€'; }
       const V = {
         temperature: [isFinite(cur) && c.show_temperature !== false, this._fmt(cur, 1), u],
         target: [isFinite(tgt) && c.show_target !== false, this._fmt(tgt, tgt % 1 ? 1 : 0), u],
@@ -274,6 +282,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         timer: [!isNaN(tm) && c.show_timer !== false, this._fmt(tm, 0), this._st(c.entity_timer)?.attributes?.unit_of_measurement || 'min'],
         tank: [!!tankS && c.show_tank !== false, tankFull ? this._t('full') : isNaN(tankPct) ? this._t('ok') : `${this._fmt(tankPct, 0)} %`, ''],
         power: [!!this._st(c.entity_power) && c.show_power !== false, this._fmt(pw, pw < 10 ? 1 : 0), this._st(c.entity_power)?.attributes?.unit_of_measurement || 'W'],
+        energy: [!!this._st(c.entity_energy) && c.show_energy !== false, this._fmt(en, 2), eu],
+        cost: [(!!this._st(c.entity_cost) || (!!c.price_per_kwh && !!this._st(c.entity_energy))) && c.show_cost !== false, this._fmt(cost, 2), costU],
       };
       Object.entries(V).forEach(([k, [show, val, un]]) => {
         const el = r.querySelector(`.tile[data-k="${k}"]`);
@@ -312,11 +322,12 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         ...window.applianceTileFields(this._hass),
         { name: 'extra_tiles', selector: { object: {} } },
         { name: 'entity', selector: { entity: { domain: ['climate', 'switch', 'input_boolean'] } } },
-        ent('entity_temperature', 'sensor'), ent('entity_target', 'number'), ent('entity_fan'), ent('entity_timer'), ent('entity_tank'), ent('entity_power', 'sensor'),
+        ent('entity_temperature', 'sensor'), ent('entity_target', 'number'), ent('entity_fan'), ent('entity_timer'), ent('entity_tank'), ent('entity_power', 'sensor'), ent('entity_energy', 'sensor'), ent('entity_cost', 'sensor'),
+        { name: 'price_per_kwh', selector: { text: {} } },
         { name: 'temp_step', default: 1, selector: { number: { min: 0.5, max: 5, step: 0.5, mode: 'box' } } },
         ...window.applianceActionFields,
         window.applianceLanguageField(T),
-        { type: 'grid', name: '', schema: [bool('show_status'), bool('compact', false), bool('show_controls'), bool('show_temperature'), bool('show_target'), bool('show_fan'), bool('show_timer'), bool('show_tank'), bool('show_power'), bool('animations')] },
+        { type: 'grid', name: '', schema: [bool('show_status'), bool('compact', false), bool('show_controls'), bool('show_temperature'), bool('show_target'), bool('show_fan'), bool('show_timer'), bool('show_tank'), bool('show_power'), bool('show_energy'), bool('show_cost'), bool('animations')] },
       ];
       this._form.computeLabel = (s) => window.applianceEditorLabel(s.name, this._hass);
     }

@@ -13,10 +13,11 @@ Buttons: on/off, target − / +, mode.
 ## Options
 
 - `entity`: `climate`, `switch` or `input_boolean`
-- `entity_temperature` (sensor), `entity_target` (number), `entity_fan`, `entity_timer`, `entity_tank` (binary sensor: full, or level in %), `entity_power` (sensor)
+- `entity_temperature` (sensor), `entity_target` (number), `entity_fan`, `entity_timer`, `entity_tank` (binary sensor: full, or level in %), `entity_power` (sensor), `entity_energy` (sensor, daily kWh), `entity_cost` (sensor)
+- `price_per_kwh`: price of the kWh (number or entity) to compute the cost from `entity_energy`; `currency` (default `€`)
 - `temp_step` (target step, default 1)
 - `animations` (default true), `compact: true`, `transparent: true`, `illustration_size` (%), `tile_background`, `tile_order`
-- `show_status`, `show_controls`, `show_temperature`, `show_target`, `show_fan`, `show_timer`, `show_tank`, `show_power`
+- `show_status`, `show_controls`, `show_temperature`, `show_target`, `show_fan`, `show_timer`, `show_tank`, `show_power`, `show_energy`, `show_cost`
 - `language: fr|en|de|it|es|nb|nl|pl|ro|ru|sr|sr-Latn`
 
 ## Examples

@@ -2507,6 +2507,8 @@
     "timer": "Timer",
     "tank": "Tank",
     "power": "Leistung",
+    "energy": "Strom",
+    "cost": "Kosten",
     "full": "Voll",
     "ok": "OK",
     "temp_down": "Senken",
