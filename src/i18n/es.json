@@ -1748,6 +1748,8 @@
     "entity_switch2": "Interruptor zona 2",
     "entity_temp2": "Temperatura – zona 2",
     "entity_target_temp2": "Temperatura objetivo – zona 2",
+    "entity_power2": "Potencia – zona 2",
+    "entity_energy2": "Energía – zona 2",
     "dual": "Manta doble (dos zonas)",
     "max_level": "Número de niveles",
     "ready_threshold": "Umbral «lista» (W)",

@@ -1760,6 +1760,8 @@
     "entity_switch2": "Switch för zon 2",
     "entity_temp2": "Temperatur – zon 2",
     "entity_target_temp2": "Måltemperatur – zon 2",
+    "entity_power2": "Effekt – zon 2",
+    "entity_energy2": "Energi – zon 2",
     "dual": "Dubbelfilt (två zoner)",
     "max_level": "Antal nivåer",
     "ready_threshold": "Tröskel för redo (W)",

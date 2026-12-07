@@ -1755,6 +1755,8 @@
     "entity_switch2": "Prekidač zone 2",
     "entity_temp2": "Temperatura – zona 2",
     "entity_target_temp2": "Ciljana temperatura – zona 2",
+    "entity_power2": "Snaga – zona 2",
+    "entity_energy2": "Energija – zona 2",
     "dual": "Dvostruko ćebe (dve zone)",
     "max_level": "Broj nivoa",
     "ready_threshold": "Prag spremnosti (W)",

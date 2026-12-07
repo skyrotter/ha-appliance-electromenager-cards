@@ -16,9 +16,12 @@ Every entity is optional: a smart plug with a power sensor is enough for a conve
 | `entity_timer` | remaining heating time (minutes, hours, `H:MM` or a `timer` helper) |
 | `entity_auto_off` | automatic shut-off countdown (same formats) |
 | `entity_alarm` | overheat / fault alarm (`binary_sensor`): red flashing pilot and a warning triangle |
-| `entity_switch2`, `entity_heat_level2`, `entity_temp2`, `entity_target_temp2`, `dual` | **double blanket**: a second zone (right half, its own button, level and temperatures). `dual: true` shows two zones even without these entities. Zone names: `labels: { zone1: Left, zone2: Right }` |
+| `entity_switch2`, `entity_heat_level2`, `entity_temp2`, `entity_target_temp2`, `dual` | **double blanket**: a second zone (right half, its own button, level and temperatures). `dual: true` shows two zones even without these entities. Zone names: `labels: { zone1: Left, zone2: Right }`; `labels` also renames the status badge (`off`, `heating`, `ready`, `alarm`) |
+| `entity_power2`, `entity_energy2` | **double blanket on two plugs**: power and energy of zone 2. Zone 2 then gets its own state (on, **Ready** under `ready_threshold`, glow intensity) from its own power, each zone gets its power and energy tile (named after the zone), and the cost adds both energies. Both halves on one plug (`entity_switch2` = the zone 1 switch, no `entity_power2`): zone 2 follows the plug's power |
 | `max_level` (5) | number of level LEDs (1 to 9) and the level scale for text levels |
 | `ready_threshold` (3 W), `ready_margin` (0.5 °) | **Ready** when the power falls under the threshold while the blanket is on, or when the temperature reaches the target. `off_threshold` (0.5 W) and `power_max` (150 W) apply when only the power is known |
+| `tap_action: toggle` | a tap on the blanket switches the zone you tap on or off (left / right half on a double blanket, the whole blanket otherwise); the hand control and cord keep the normal action. With an `entity` in the action, the plain toggle of that entity applies instead |
+| `show_sparklines` (false) | 24 h mini curve in the power and temperature tiles |
 | `show_status`, `show_buttons`, `show_slider`, `show_power`, `show_energy`, `show_cost`, `show_temp`, `show_target`, `show_level`, `show_timer`, `show_auto_off` | turn the badge, the buttons, the slider and each tile on or off (a tile without an entity is hidden anyway) |
 | `fabric_color`, `compact`, `animations`, `labels`, `language`, `illustration_size`, `transparent`, `temperature_unit`, `tap_action`, `hold_action` | same as the other cards (`fabric_color`: name, `#hex` or `rgb()`) |
 
@@ -31,6 +34,22 @@ entity_switch: switch.blanket_plug
 entity_power: sensor.blanket_plug_power
 entity_energy: sensor.blanket_plug_energy
 price_per_kwh: 0.25
+```
+
+Double blanket on two plugs, with mini curves:
+
+```yaml
+type: custom:appliance-heated-blanket-card
+entity_switch: switch.blanket_left_plug
+entity_switch2: switch.blanket_right_plug
+entity_power: sensor.blanket_left_plug_power
+entity_power2: sensor.blanket_right_plug_power
+entity_energy: sensor.blanket_left_plug_energy
+entity_energy2: sensor.blanket_right_plug_energy
+show_sparklines: true
+labels:
+  zone1: Left
+  zone2: Right
 ```
 
 Double blanket with levels:

@@ -1499,6 +1499,8 @@
     "entity_switch2": "Schalter Zone 2",
     "entity_temp2": "Temperatur – Zone 2",
     "entity_target_temp2": "Solltemperatur – Zone 2",
+    "entity_power2": "Leistung – Zone 2",
+    "entity_energy2": "Energie – Zone 2",
     "dual": "Doppeldecke (zwei Zonen)",
     "max_level": "Anzahl Stufen",
     "ready_threshold": "Schwelle „Bereit“ (W)",

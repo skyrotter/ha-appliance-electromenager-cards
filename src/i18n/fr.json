@@ -1760,6 +1760,8 @@
     "entity_switch2": "Interrupteur zone 2",
     "entity_temp2": "Température – zone 2",
     "entity_target_temp2": "Consigne – zone 2",
+    "entity_power2": "Puissance – zone 2",
+    "entity_energy2": "Énergie – zone 2",
     "dual": "Double couverture (deux zones)",
     "max_level": "Nombre de niveaux",
     "ready_threshold": "Seuil « prête » (W)",

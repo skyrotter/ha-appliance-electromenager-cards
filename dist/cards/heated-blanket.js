@@ -4,13 +4,15 @@
  * vert = température atteinte, clignotant = défaut) et rangée de LED pour le niveau. États : arrêt, chauffe, prête, défaut.
  * Tout est facultatif : une prise connectée avec mesure de puissance suffit. Facultatifs : interrupteur, niveau (réglable − / +
  * ou curseur), température et consigne (réglables), minuterie, arrêt automatique, puissance, énergie, coût, alarme.
- * Double couverture : deuxième zone (interrupteur, niveau, température, consigne) dessinée à droite.
+ * Double couverture : deuxième zone (interrupteur, niveau, température, consigne, puissance, énergie) dessinée à droite ;
+ * avec deux prises, chaque zone a sa propre puissance (état, intensité, « prête »). show_sparklines : mini-courbes 24 h
+ * dans les tuiles de puissance et de température.
  */
 (() => {
   const TAG = 'appliance-heated-blanket-card';
   if ((window.__acHasReal||customElements.get.bind(customElements))(TAG)) return;
 
-  const T = {"en":{"name":"Heated blanket","off":"Off","heating":"Heating","ready":"Ready","alarm":"Fault","unavailable":"Unavailable","power":"Electric","energy":"Elec. energy","cost":"Cost","temp":"Temperature","target":"Target","level":"Level","timer":"Time left","auto_off":"Auto shut-off","temp2":"Temp. zone 2","target2":"Target zone 2","level2":"Level zone 2","zone1":"Zone 1","zone2":"Zone 2","btn_on":"Turn on","btn_off":"Turn off","level_minus":"Lower level","level_plus":"Higher level","target_minus":"Lower target","target_plus":"Higher target","alarm_alert":"Overheat or fault protection triggered"},"de":{"name":"Heizdecke","off":"Aus","heating":"Heizt","ready":"Bereit","alarm":"Störung","unavailable":"Nicht verfügbar","power":"Strom","energy":"Energie","cost":"Kosten","temp":"Temperatur","target":"Soll","level":"Stufe","timer":"Restzeit","auto_off":"Auto-Aus","temp2":"Temp. Zone 2","target2":"Soll Zone 2","level2":"Stufe Zone 2","zone1":"Zone 1","zone2":"Zone 2","btn_on":"Einschalten","btn_off":"Ausschalten","level_minus":"Stufe verringern","level_plus":"Stufe erhöhen","target_minus":"Soll senken","target_plus":"Soll erhöhen","alarm_alert":"Überhitzungs- oder Fehlerschutz ausgelöst"},"es":{"name":"Manta eléctrica","off":"Apagada","heating":"Calentando","ready":"Lista","alarm":"Fallo","unavailable":"No disponible","power":"Potencia","energy":"Energía","cost":"Coste","temp":"Temperatura","target":"Objetivo","level":"Nivel","timer":"Tiempo restante","auto_off":"Apagado auto","temp2":"Temp. zona 2","target2":"Objetivo zona 2","level2":"Nivel zona 2","zone1":"Zona 1","zone2":"Zona 2","btn_on":"Encender","btn_off":"Apagar","level_minus":"Bajar nivel","level_plus":"Subir nivel","target_minus":"Bajar objetivo","target_plus":"Subir objetivo","alarm_alert":"Protección por sobrecalentamiento o fallo activada"},"fr":{"name":"Couverture chauffante","off":"Arrêt","heating":"Chauffe","ready":"Prête","alarm":"Défaut","unavailable":"Indisponible","power":"Électrique","energy":"Énergie élec.","cost":"Coût","temp":"Température","target":"Consigne","level":"Niveau","timer":"Temps restant","auto_off":"Arrêt auto","temp2":"Temp. zone 2","target2":"Consigne zone 2","level2":"Niveau zone 2","zone1":"Zone 1","zone2":"Zone 2","btn_on":"Allumer","btn_off":"Éteindre","level_minus":"Baisser le niveau","level_plus":"Monter le niveau","target_minus":"Baisser la consigne","target_plus":"Monter la consigne","alarm_alert":"Protection surchauffe ou défaut déclenchée"},"pt-BR":{"name":"Cobertor elétrico","off":"Desligado","heating":"Aquecendo","ready":"Pronto","alarm":"Falha","unavailable":"Indisponível","power":"Elétrica","energy":"Energia elét.","cost":"Custo","temp":"Temperatura","target":"Alvo","level":"Nível","timer":"Tempo restante","auto_off":"Desl. automático","temp2":"Temp. zona 2","target2":"Alvo zona 2","level2":"Nível zona 2","zone1":"Zona 1","zone2":"Zona 2","btn_on":"Ligar","btn_off":"Desligar","level_minus":"Diminuir nível","level_plus":"Aumentar nível","target_minus":"Diminuir alvo","target_plus":"Aumentar alvo","alarm_alert":"Proteção contra superaquecimento ou falha acionada"},"pt-PT":{"name":"Manta elétrica","off":"Desligada","heating":"A aquecer","ready":"Pronta","alarm":"Avaria","unavailable":"Indisponível","power":"Elétrica","energy":"Energia elét.","cost":"Custo","temp":"Temperatura","target":"Alvo","level":"Nível","timer":"Tempo restante","auto_off":"Deslig. automático","temp2":"Temp. zona 2","target2":"Alvo zona 2","level2":"Nível zona 2","zone1":"Zona 1","zone2":"Zona 2","btn_on":"Ligar","btn_off":"Desligar","level_minus":"Diminuir nível","level_plus":"Aumentar nível","target_minus":"Diminuir alvo","target_plus":"Aumentar alvo","alarm_alert":"Proteção contra sobreaquecimento ou avaria ativada"},"sr":{"name":"Грејно ћебе","off":"Искључено","heating":"Грејање","ready":"Спремно","alarm":"Квар","unavailable":"Недоступно","power":"Струја","energy":"Ел. енергија","cost":"Трошак","temp":"Температура","target":"Циљна","level":"Ниво","timer":"Преостало време","auto_off":"Аутоматско искључивање","temp2":"Темп. зоне 2","target2":"Циљна зоне 2","level2":"Ниво зоне 2","zone1":"Зона 1","zone2":"Зона 2","btn_on":"Укључи","btn_off":"Искључи","level_minus":"Смањи ниво","level_plus":"Повећај ниво","target_minus":"Смањи циљну температуру","target_plus":"Повећај циљну температуру","alarm_alert":"Активирана заштита од прегревања или квара"},"sr-Latn":{"name":"Električno ćebe","off":"Isključeno","heating":"Grejanje","ready":"Spremno","alarm":"Greška","unavailable":"Nedostupno","power":"Snaga","energy":"El. energija","cost":"Trošak","temp":"Temperatura","target":"Ciljana","level":"Nivo","timer":"Preostalo vreme","auto_off":"Automatsko isključivanje","temp2":"Temp. zona 2","target2":"Ciljana zona 2","level2":"Nivo zona 2","zone1":"Zona 1","zone2":"Zona 2","btn_on":"Uključi","btn_off":"Isključi","level_minus":"Smanji nivo","level_plus":"Povećaj nivo","target_minus":"Smanji ciljanu temp.","target_plus":"Povećaj ciljanu temp.","alarm_alert":"Aktivirana zaštita od pregrevanja ili greške"},"sv":{"name":"Värmefilt","off":"Av","heating":"Värmer","ready":"Redo","alarm":"Fel","unavailable":"Otillgänglig","power":"Elektrisk","energy":"El-energi","cost":"Kostnad","temp":"Temperatur","target":"Mål","level":"Nivå","timer":"Tid kvar","auto_off":"Automatisk avstängning","temp2":"Temp. zon 2","target2":"Mål zon 2","level2":"Nivå zon 2","zone1":"Zon 1","zone2":"Zon 2","btn_on":"Slå på","btn_off":"Slå av","level_minus":"Lägre nivå","level_plus":"Högre nivå","target_minus":"Lägre mål","target_plus":"Högre mål","alarm_alert":"Skydd mot överhettning eller fel har utlösts"}};
+  const T = {"en":{"name":"Heated blanket","off":"Off","heating":"Heating","ready":"Ready","alarm":"Fault","unavailable":"Unavailable","power":"Electric","energy":"Elec. energy","cost":"Cost","temp":"Temperature","target":"Target","level":"Level","timer":"Time left","auto_off":"Auto shut-off","temp2":"Temp. zone 2","target2":"Target zone 2","level2":"Level zone 2","zone1":"Zone 1","zone2":"Zone 2","btn_on":"Turn on","btn_off":"Turn off","level_minus":"Lower level","level_plus":"Higher level","target_minus":"Lower target","target_plus":"Higher target","alarm_alert":"Overheat or fault protection triggered"},"de":{"name":"Heizdecke","off":"Aus","heating":"Heizt","ready":"Bereit","alarm":"Störung","unavailable":"Nicht verfügbar","power":"Strom","energy":"Energie","cost":"Kosten","temp":"Temperatur","target":"Soll","level":"Stufe","timer":"Restzeit","auto_off":"Auto-Aus","temp2":"Temp. Zone 2","target2":"Soll Zone 2","level2":"Stufe Zone 2","zone1":"Zone 1","zone2":"Zone 2","btn_on":"Einschalten","btn_off":"Ausschalten","level_minus":"Stufe verringern","level_plus":"Stufe erhöhen","target_minus":"Soll senken","target_plus":"Soll erhöhen","alarm_alert":"Überhitzungs- oder Fehlerschutz ausgelöst"},"es":{"name":"Manta eléctrica","off":"Apagada","heating":"Calentando","ready":"Lista","alarm":"Fallo","unavailable":"No disponible","power":"Potencia","energy":"Energía","cost":"Coste","temp":"Temperatura","target":"Objetivo","level":"Nivel","timer":"Tiempo restante","auto_off":"Apagado auto","temp2":"Temp. zona 2","target2":"Objetivo zona 2","level2":"Nivel zona 2","zone1":"Zona 1","zone2":"Zona 2","btn_on":"Encender","btn_off":"Apagar","level_minus":"Bajar nivel","level_plus":"Subir nivel","target_minus":"Bajar objetivo","target_plus":"Subir objetivo","alarm_alert":"Protección por sobrecalentamiento o fallo activada"},"fr":{"name":"Couverture chauffante","off":"Arrêt","heating":"Chauffe","ready":"Prête","alarm":"Défaut","unavailable":"Indisponible","power":"Électrique","energy":"Énergie élec.","cost":"Coût","temp":"Température","target":"Consigne","level":"Niveau","timer":"Temps restant","auto_off":"Arrêt auto","temp2":"Temp. zone 2","target2":"Consigne zone 2","level2":"Niveau zone 2","zone1":"Zone 1","zone2":"Zone 2","btn_on":"Allumer","btn_off":"Éteindre","level_minus":"Baisser le niveau","level_plus":"Monter le niveau","target_minus":"Baisser la consigne","target_plus":"Monter la consigne","alarm_alert":"Protection surchauffe ou défaut déclenchée"},"nl":{"name":"Elektrische deken","off":"Uit","heating":"Verwarmt","ready":"Klaar","alarm":"Storing","unavailable":"Niet beschikbaar","power":"Vermogen","energy":"Energie","cost":"Kosten","temp":"Temperatuur","target":"Doel","level":"Stand","timer":"Resterend","auto_off":"Automatisch uit","temp2":"Temp. zone 2","target2":"Doel zone 2","level2":"Stand zone 2","zone1":"Zone 1","zone2":"Zone 2","btn_on":"Aanzetten","btn_off":"Uitzetten","level_minus":"Lagere stand","level_plus":"Hogere stand","target_minus":"Lagere doeltemperatuur","target_plus":"Hogere doeltemperatuur","alarm_alert":"Oververhittings- of storingsbeveiliging geactiveerd"},"pt-BR":{"name":"Cobertor elétrico","off":"Desligado","heating":"Aquecendo","ready":"Pronto","alarm":"Falha","unavailable":"Indisponível","power":"Elétrica","energy":"Energia elét.","cost":"Custo","temp":"Temperatura","target":"Alvo","level":"Nível","timer":"Tempo restante","auto_off":"Desl. automático","temp2":"Temp. zona 2","target2":"Alvo zona 2","level2":"Nível zona 2","zone1":"Zona 1","zone2":"Zona 2","btn_on":"Ligar","btn_off":"Desligar","level_minus":"Diminuir nível","level_plus":"Aumentar nível","target_minus":"Diminuir alvo","target_plus":"Aumentar alvo","alarm_alert":"Proteção contra superaquecimento ou falha acionada"},"pt-PT":{"name":"Manta elétrica","off":"Desligada","heating":"A aquecer","ready":"Pronta","alarm":"Avaria","unavailable":"Indisponível","power":"Elétrica","energy":"Energia elét.","cost":"Custo","temp":"Temperatura","target":"Alvo","level":"Nível","timer":"Tempo restante","auto_off":"Deslig. automático","temp2":"Temp. zona 2","target2":"Alvo zona 2","level2":"Nível zona 2","zone1":"Zona 1","zone2":"Zona 2","btn_on":"Ligar","btn_off":"Desligar","level_minus":"Diminuir nível","level_plus":"Aumentar nível","target_minus":"Diminuir alvo","target_plus":"Aumentar alvo","alarm_alert":"Proteção contra sobreaquecimento ou avaria ativada"},"sr":{"name":"Грејно ћебе","off":"Искључено","heating":"Грејање","ready":"Спремно","alarm":"Квар","unavailable":"Недоступно","power":"Струја","energy":"Ел. енергија","cost":"Трошак","temp":"Температура","target":"Циљна","level":"Ниво","timer":"Преостало време","auto_off":"Аутоматско искључивање","temp2":"Темп. зоне 2","target2":"Циљна зоне 2","level2":"Ниво зоне 2","zone1":"Зона 1","zone2":"Зона 2","btn_on":"Укључи","btn_off":"Искључи","level_minus":"Смањи ниво","level_plus":"Повећај ниво","target_minus":"Смањи циљну температуру","target_plus":"Повећај циљну температуру","alarm_alert":"Активирана заштита од прегревања или квара"},"sr-Latn":{"name":"Električno ćebe","off":"Isključeno","heating":"Grejanje","ready":"Spremno","alarm":"Greška","unavailable":"Nedostupno","power":"Snaga","energy":"El. energija","cost":"Trošak","temp":"Temperatura","target":"Ciljana","level":"Nivo","timer":"Preostalo vreme","auto_off":"Automatsko isključivanje","temp2":"Temp. zona 2","target2":"Ciljana zona 2","level2":"Nivo zona 2","zone1":"Zona 1","zone2":"Zona 2","btn_on":"Uključi","btn_off":"Isključi","level_minus":"Smanji nivo","level_plus":"Povećaj nivo","target_minus":"Smanji ciljanu temp.","target_plus":"Povećaj ciljanu temp.","alarm_alert":"Aktivirana zaštita od pregrevanja ili greške"},"sv":{"name":"Värmefilt","off":"Av","heating":"Värmer","ready":"Redo","alarm":"Fel","unavailable":"Otillgänglig","power":"Elektrisk","energy":"El-energi","cost":"Kostnad","temp":"Temperatur","target":"Mål","level":"Nivå","timer":"Tid kvar","auto_off":"Automatisk avstängning","temp2":"Temp. zon 2","target2":"Mål zon 2","level2":"Nivå zon 2","zone1":"Zon 1","zone2":"Zon 2","btn_on":"Slå på","btn_off":"Slå av","level_minus":"Lägre nivå","level_plus":"Högre nivå","target_minus":"Lägre mål","target_plus":"Högre mål","alarm_alert":"Skydd mot överhettning eller fel har utlösts"}};
   const ALARM_RE = /(alarm|alarme|error|erreur|fault|d[ée]faut|overheat|surchauffe|st[öo]rung|fallo|falha|avaria)/i;
   const READY_RE = /^(idle|standby|veille|ready|reached|pr[êe]t|pr[êe]te|bereit|lista|pronto|pronta|warm)$/i;
 
@@ -42,7 +44,10 @@ svg.blk{display:block;flex:0 1 calc(240px * var(--illus-scale,1));width:calc(240
 .stp .tb:hover{background:color-mix(in srgb,var(--hb-heat) 25%,transparent)}.stp .tb:disabled{opacity:.4;cursor:default}
 .stp .tr{grid-column:1/-1;width:100%;margin:2px 0 0;accent-color:var(--hb-heat);cursor:pointer}.stp .tr[hidden]{display:none}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:6px}
-.tile{box-sizing:border-box;display:flex;flex-direction:column;background:var(--ac-tile-bg,rgba(127,127,127,.09));border-radius:10px;padding:5px 7px;min-width:0;overflow:hidden;text-align:center;cursor:pointer}
+.tile{position:relative;box-sizing:border-box;display:flex;flex-direction:column;background:var(--ac-tile-bg,rgba(127,127,127,.09));border-radius:10px;padding:5px 7px;min-width:0;overflow:hidden;text-align:center;cursor:pointer}
+.tile .l,.tile .v{position:relative;z-index:1}
+.tile .spk{position:absolute;left:0;right:0;bottom:0;width:100%;height:62%;pointer-events:none;z-index:0;display:block}.tile .spk:empty{display:none}
+.tile .spk .sa{fill:var(--spk-c);opacity:.14}.tile .spk .sl{fill:none;stroke:var(--spk-c);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke;opacity:.75}
 :host([tile-order="value"]) .tile{flex-direction:column-reverse}:host([tile-order="value"]) .tile .v{margin:0 0 2px}
 .tile .l{display:flex;align-items:center;justify-content:center;gap:3px;font-size:10px;line-height:14px;color:var(--secondary-text-color);min-width:0}
 .tile .l span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -144,12 +149,14 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     </svg>`;
   };
 
-  const TILES = [['power', 'mdi:flash', 'show_power'], ['energy', 'mdi:lightning-bolt-circle', 'show_energy'], ['cost', 'mdi:cash', 'show_cost'],
+  const TILES = [['power', 'mdi:flash', 'show_power'], ['power2', 'mdi:flash', 'show_power'], ['energy', 'mdi:lightning-bolt-circle', 'show_energy'], ['energy2', 'mdi:lightning-bolt-circle', 'show_energy'], ['cost', 'mdi:cash', 'show_cost'],
     ['temp', 'mdi:thermometer', 'show_temp'], ['temp2', 'mdi:thermometer', 'show_temp'], ['target', 'mdi:thermometer-check', 'show_target'], ['target2', 'mdi:thermometer-check', 'show_target'],
     ['level', 'mdi:fire', 'show_level'], ['level2', 'mdi:fire', 'show_level'], ['timer', 'mdi:timer-outline', 'show_timer'], ['auto_off', 'mdi:timer-off-outline', 'show_auto_off']];
-  const ENT = { power: 'entity_power', energy: 'entity_energy', cost: 'entity_cost', temp: 'entity_temp', temp2: 'entity_temp2', target: 'entity_target_temp', target2: 'entity_target_temp2',
+  const ENT = { power: 'entity_power', power2: 'entity_power2', energy: 'entity_energy', energy2: 'entity_energy2', cost: 'entity_cost', temp: 'entity_temp', temp2: 'entity_temp2', target: 'entity_target_temp', target2: 'entity_target_temp2',
     level: 'entity_heat_level', level2: 'entity_heat_level2', timer: 'entity_timer', auto_off: 'entity_auto_off' };
-  const ZONE2 = ['entity_switch2', 'entity_heat_level2', 'entity_temp2', 'entity_target_temp2'];
+  const ZONE2 = ['entity_switch2', 'entity_heat_level2', 'entity_temp2', 'entity_target_temp2', 'entity_power2', 'entity_energy2'];
+  // mini-courbes (show_sparklines) : tuiles de puissance et de température, couleur de la courbe
+  const SPARK = { power: '#ffb74d', power2: '#ffb74d', temp: '#00e5ff', temp2: '#00e5ff' };
 
   class ApplianceHeatedBlanketCard extends HTMLElement {
     get _config() { return this._c; }
@@ -162,7 +169,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       this._c = { max_level: 5, ready_threshold: 3, off_threshold: 0.5, power_max: 150, ready_margin: 0.5, show_status: true, show_buttons: true, ...Object.fromEntries(TILES.map(([, , o]) => [o, true])), show_slider: false, ...c };
-      this._built = false;
+      this._built = false; this._hist = null; this._histAt = 0; this._histKey = ''; this._live = {};
       if (this._hass) this._render();
     }
     set hass(h) { const ch = this._c && window.applianceChanged(this, h, this._c); this._hass = h; if (ch) this._render(); }
@@ -221,18 +228,25 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       return tc.conv(this._num(id), s);
     }
 
-    // état d'une zone : off / heating / ready (z = 1 ou 2)
+    // les deux zones sur une seule prise : entity_switch2 identique à l'interrupteur de la zone 1 et pas de entity_power2
+    _sharedPlug() { const c = this._c, s2 = this._switchId(2); return !c.entity_power2 && !!s2 && s2 === this._switchId(1); }
+    // puissance en W d'une entité (kW converti)
+    _watts(id) { return this._num(id) * (/^kw$/i.test(this._unit(id, 'W')) ? 1000 : 1); }
+
+    // état d'une zone : off / heating / ready (z = 1 ou 2). pw = puissance de la zone (zone 2 : entity_power2, NaN sans)
     _zone(z, pw, txt, alarm) {
       const c = this._c, sw = this._st(this._switchId(z)), lv = this._level(z);
       const swOn = this._ok(sw) ? /^(on|true|heat|fan_only|cool|auto|heat_cool)$/i.test(String(sw.state)) : null;
       const noMain = !c.entity_status && !c.entity_switch;
-      const powerOnly = z === 1 && noMain && !c.entity_switch2;
+      // puissance seule (sans interrupteur ni état) : une puissance faible veut dire arrêt, pas « prête »
+      const powerOnly = z === 1 ? noMain && !c.entity_switch2 : !c.entity_switch2;
+      const ownPw = z === 1 || !!c.entity_power2 || this._sharedPlug(); // la zone a sa mesure de puissance (ou partage la prise de la zone 1)
       const explicitOff = /^(off|false|no|0|arr[eê]t|[ée]teint|aus|apagad[ao]|desligad[ao])$/i.test(z === 1 ? txt : '');
       let on;
       if (swOn === false || explicitOff) on = false;
       else if (z === 1 && txt) on = true;
       else if (swOn === true) on = true;
-      else if (z === 2 && !this._switchId(2)) on = null; // zone 2 sans interrupteur : suit la zone 1
+      else if (z === 2 && !this._switchId(2) && !c.entity_power2) on = null; // zone 2 sans interrupteur ni puissance : suit la zone 1
       else on = !isNaN(pw) && pw > Number(c.off_threshold);
       if (on && lv && lv.n <= 0) on = false; // niveau 0 = arrêt
       if (on === null) return null;
@@ -241,26 +255,27 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       if (on && !powerOnly) {
         ready = (z === 1 && READY_RE.test(txt))
           || (isFinite(temp) && isFinite(target) && temp >= target - Number(c.ready_margin))
-          || (z === 1 && isFinite(pw) && pw <= Number(c.ready_threshold) && (swOn === true || !!txt));
+          || (ownPw && isFinite(pw) && pw <= Number(c.ready_threshold) && (swOn === true || (z === 1 && !!txt)));
       }
       // intensité 0..1 : niveau, sinon puissance, sinon 0,8
-      const frac = lv ? Math.max(0, Math.min(1, lv.n / lv.max)) : (z === 1 && isFinite(pw) && pw > 0 ? Math.max(0.15, Math.min(1, pw / Number(c.power_max || 150))) : 0.8);
+      const frac = lv ? Math.max(0, Math.min(1, lv.n / lv.max)) : (ownPw && isFinite(pw) && pw > 0 ? Math.max(0.15, Math.min(1, pw / Number(c.power_max || 150))) : 0.8);
       return { st: !on ? 'off' : ready ? 'ready' : 'heating', frac: on ? frac : 0, lv };
     }
 
     _compute() {
       const c = this._c, s = this._st(c.entity_status);
-      const pw = this._num(c.entity_power) * (/^kw$/i.test(this._unit(c.entity_power, 'W')) ? 1000 : 1);
-      const known = [c.entity_status, c.entity_switch, c.entity_switch2, c.entity_power, c.entity_heat_level, c.entity_temp].some((i) => this._ok(this._st(i)));
+      // zone 2 sur la même prise que la zone 1 (même interrupteur, sans entity_power2) : même puissance, même état
+      const pw = this._watts(c.entity_power), pw2 = c.entity_power2 ? this._watts(c.entity_power2) : this._sharedPlug() ? pw : NaN;
+      const known = [c.entity_status, c.entity_switch, c.entity_switch2, c.entity_power, c.entity_power2, c.entity_heat_level, c.entity_temp].some((i) => this._ok(this._st(i)));
       // texte d'état : climate → hvac_action (heating / idle / off), sinon l'état tel quel
       let txt = '';
       if (this._ok(s)) { const a = s.attributes || {}; txt = String(/^climate\./.test(s.entity_id) && /^off$/i.test(String(s.state)) ? 'off' : (a.hvac_action || s.state)).toLowerCase().trim(); }
       const al = this._st(c.entity_alarm);
       const alarm = (this._ok(al) && /^(on|true|alarm|problem|detected|triggered|fault)$/i.test(String(al.state))) || ALARM_RE.test(txt);
-      const z1 = this._zone(1, pw, txt, alarm), z2 = this._dual() ? (this._zone(2, pw, txt, alarm) || z1) : null;
+      const z1 = this._zone(1, pw, txt, alarm), z2 = this._dual() ? (this._zone(2, pw2, txt, alarm) || z1) : null;
       const zs = [z1, z2].filter(Boolean), any = (k) => zs.some((z) => z.st === k);
       const st = !known ? 'unavailable' : alarm ? 'alarm' : any('heating') ? 'heating' : any('ready') ? 'ready' : 'off';
-      return { st, pw, z1, z2, alarm, on: zs.some((z) => z.st !== 'off') };
+      return { st, pw, pw2, z1, z2, alarm, on: zs.some((z) => z.st !== 'off') };
     }
 
     // réglage + / − / curseur : number / input_number (niveau, consigne), select (niveau), climate (consigne)
@@ -300,6 +315,77 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       setTimeout(() => { delete this._pend[key]; if (this._root) this._render(); }, 1500);
     }
 
+    // ---- mini-courbes 24 h (show_sparklines) : historique chargé toutes les 10 min, complété par les valeurs reçues depuis ----
+    _sparkIds() {
+      const c = this._c, dual = this._dual();
+      return Object.keys(SPARK).map((k) => (/2$/.test(k) && !dual ? '' : c[ENT[k]]))
+        .filter((id, i, a) => id && a.indexOf(id) === i && !/^climate\./.test(id) && this._hass.states[id]);
+    }
+    _loadHist() {
+      const h = this._hass, ids = this._sparkIds(), key = ids.join(',');
+      if (!ids.length || this._histBusy || typeof h.callWS !== 'function') return;
+      if (key === this._histKey && Date.now() - this._histAt < 10 * 60000) return;
+      this._histBusy = true; this._histAt = Date.now(); this._histKey = key;
+      const end = Date.now(), start = end - 24 * 3600e3;
+      h.callWS({ type: 'history/history_during_period', start_time: new Date(start).toISOString(), end_time: new Date(end).toISOString(), entity_ids: ids, minimal_response: true, no_attributes: true, significant_changes_only: false })
+        .then((r) => {
+          const out = {};
+          ids.forEach((id) => {
+            const mul = /^kw$/i.test(this._unit(id, '')) ? 1000 : 1;
+            out[id] = ((r && r[id]) || []).map((p) => ({ t: (p.lu ?? p.lc) * 1000, v: parseFloat(String(p.s).replace(',', '.')) * mul })).filter((p) => isFinite(p.v) && isFinite(p.t));
+          });
+          this._hist = out;
+        }).catch(() => { this._hist = null; })
+        .finally(() => { this._histBusy = false; if (this._hass && this._root) this._render(); });
+    }
+    _series(id) {
+      const now = Date.now(), cur = /^kw$/i.test(this._unit(id, '')) ? this._num(id) * 1000 : this._num(id), L = (this._live[id] = this._live[id] || []);
+      if (isFinite(cur) && (!L.length || now - L[L.length - 1].t > 60000 || L[L.length - 1].v !== cur)) L.push({ t: now, v: cur });
+      while (L.length && L[0].t < now - 24 * 3600e3) L.shift();
+      // historique gardé entier : l'échantillon d'avant la fenêtre (valeur au début, capteur inchangé) sert de point de départ à _bucket
+      const H = (this._hist && this._hist[id]) || [];
+      const lastH = H.length ? H[H.length - 1].t : 0;
+      const pts = [...H, ...L.filter((p) => p.t > lastH)];
+      if (isFinite(cur)) pts.push({ t: now, v: cur });
+      return pts;
+    }
+    // 36 points sur 24 h : moyenne par tranche, dernière valeur connue quand une tranche est vide
+    _bucket(pts, n = 36) {
+      const end = Date.now(), start = end - 24 * 3600e3, step = (end - start) / n, out = [];
+      let i = 0, last = null;
+      while (i < pts.length && pts[i].t < start) { last = pts[i].v; i++; }
+      for (let k = 0; k < n; k++) {
+        const b1 = start + (k + 1) * step; let s = 0, cnt = 0;
+        while (i < pts.length && pts[i].t < b1) { s += pts[i].v; cnt++; last = pts[i].v; i++; }
+        out.push(cnt ? s / cnt : last);
+      }
+      return out;
+    }
+    _spark(id) {
+      const b = this._bucket(this._series(id)), f = b.filter((v) => v != null && isFinite(v));
+      if (f.length < 2) return '';
+      const mn = Math.min(...f), mx = Math.max(...f), rg = mx - mn || 1;
+      const P = b.map((v, i) => (v != null && isFinite(v) ? [i / (b.length - 1) * 100, 21 - (v - mn) / rg * 17] : null)).filter(Boolean);
+      if (P.length < 2) return '';
+      const poly = P.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+      const d = `M${P[0][0].toFixed(1)} 24 ${P.map(([x, y]) => `L${x.toFixed(1)} ${y.toFixed(1)}`).join(' ')} L${P[P.length - 1][0].toFixed(1)} 24 Z`;
+      return `<path class="sa" d="${d}"/><polyline class="sl" points="${poly}"/>`;
+    }
+
+    // zone touchée (1 / 2) quand tap_action vaut « toggle » sans entité et que l'appui tombe sur la couverture (ourlet compris), sinon 0
+    _zoneAt(ev) {
+      const c = this._c, ta = c && c.tap_action, t = typeof ta === 'string' ? ta : ta && !ta.entity && ta.action;
+      if (t !== 'toggle') return 0;
+      const svg = ev.currentTarget, m = svg && svg.getScreenCTM && svg.getScreenCTM();
+      if (!m) return 0;
+      const q = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(m.inverse());
+      const v = (q.y - TL[1]) / (BL[1] - TL[1]);
+      if (v < 0 || v > 1.08) return 0;
+      const x0 = lerp(TL[0], BL[0], Math.min(1, v)), x1 = lerp(TR[0], BR[0], Math.min(1, v)), u = (q.x - x0) / (x1 - x0);
+      if (u < 0 || u > 1) return 0;
+      return this._dual() && u >= 0.5 ? 2 : 1;
+    }
+
     _build() {
       const c = this._c, dual = this._dual(), root = this.shadowRoot || this.attachShadow({ mode: 'open' });
       const leds = Math.max(1, Math.min(9, Math.round(Number(c.max_level) || 5)));
@@ -310,9 +396,22 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         <div class="body">${SVG(c.name || this._t('name'), dual, leds)}
           <div class="side"><div class="ctl" id="hbctl">${[1, 2].filter((z) => dual || z === 1).map((z) => `<button type="button" class="pw" data-z="${z}"><ha-icon icon="mdi:power"></ha-icon><span></span></button>`).join('')}</div>
             ${rows.map(([k, z]) => `<div class="stp hide" data-key="${k}${z}" data-k="${k}" data-z="${z}"><ha-icon icon="${k === 'level' ? 'mdi:fire' : 'mdi:thermometer-check'}"></ha-icon><span class="zn"></span><button type="button" class="tb m">−</button><span class="val"></span><button type="button" class="tb p">+</button><input class="tr" type="range" hidden></div>`).join('')}
-            <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div></div>
+            <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div>${SPARK[k] ? `<svg class="spk" style="--spk-c:${SPARK[k]}" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true"></svg>` : ''}</div>`).join('')}</div></div>
         </div></ha-card>`;
-      window.applianceBindIllus(this, root.querySelector('svg'), () => this._more(c.entity_status || c.entity_switch || c.entity_power || c.entity_heat_level));
+      const svgEl = root.querySelector('svg');
+      // tap_action « toggle » sans entité : un appui sur la couverture bascule la zone touchée (moitié gauche / droite,
+      // toute la couverture avec une seule zone). Écouteur en capture, posé avant applianceBindIllus : il passe en premier
+      // et arrête les autres ; ailleurs (télécommande, cordon) ou après un appui long, l'action normale s'applique.
+      let downAt = 0;
+      svgEl.addEventListener('pointerdown', () => { downAt = Date.now(); }, true);
+      svgEl.addEventListener('click', (ev) => {
+        const z = this._zoneAt(ev);
+        if (!z || (this._c.hold_action && Date.now() - downAt >= 500)) return;
+        const id = this._switchId(z); if (!this._hass || !id) return; // pas d'interrupteur : l'action normale (more-info) s'applique
+        ev.stopImmediatePropagation();
+        window.applianceConfirm(this, this._c.tap_action, () => window.applianceToggle(this._hass, id));
+      }, true);
+      window.applianceBindIllus(this, svgEl, () => this._more(c.entity_status || c.entity_switch || c.entity_power || c.entity_heat_level));
       root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => this._more(c[ENT[el.dataset.k]] || (el.dataset.k === 'cost' ? c.entity_energy : ''))));
       root.querySelectorAll('.pw').forEach((b) => b.addEventListener('click', () => {
         const id = this._switchId(Number(b.dataset.z)); if (!this._hass || !id) return;
@@ -334,12 +433,13 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     _render() {
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card, dual = this._dual();
-      const { st, pw, z1, z2, alarm } = this._compute();
+      const { st, pw, pw2, z1, z2, alarm } = this._compute();
+      if (c.show_sparklines === true) this._loadHist();
       card.className = `${st}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}`;
       if (c.fabric_color) card.style.setProperty('--hb-fabric', /^(#[0-9a-f]{3,8}|[a-z]+|(rgb|hsl)a?\([\d\s.,%/-]+\))$/i.test(String(c.fabric_color).trim()) ? String(c.fabric_color).trim() : '#c9b9a8');
       else card.style.removeProperty('--hb-fabric');
       r.getElementById('hbtitle').textContent = c.name || this._t('name');
-      const badge = r.getElementById('hbbadge'); badge.textContent = this._t(st); badge.style.display = c.show_status === false ? 'none' : '';
+      const badge = r.getElementById('hbbadge'); badge.textContent = this._l(st); badge.style.display = c.show_status === false ? 'none' : '';
       const al = r.getElementById('hbalert'); al.textContent = alarm ? this._t('alarm_alert') : ''; al.classList.toggle('on', alarm);
 
       // zones de l'illustration : classe h / r / o et intensité --i, LED de niveau allumées
@@ -356,16 +456,31 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       });
 
       const tc = window.applianceTemp(this._hass, c);
-      const energy = this._num(c.entity_energy);
-      // coût = énergie en kWh × prix (capteur en Wh / MWh converti)
-      const eu = String(this._unit(c.entity_energy, 'kWh')).trim(), ekwh = /^wh$/i.test(eu) ? energy / 1000 : eu === 'MWh' ? energy * 1000 : energy;
+      const energy = this._num(c.entity_energy), en2 = dual && c.entity_energy2 ? c.entity_energy2 : '', energy2 = en2 ? this._num(en2) : NaN;
+      // coût = énergie en kWh × prix (capteur en Wh / MWh converti), les deux zones additionnées avec entity_energy2
+      const kwh = (id, v) => { const eu = String(this._unit(id, 'kWh')).trim(); return /^wh$/i.test(eu) ? v / 1000 : eu === 'MWh' ? v * 1000 : v; };
       let cost = this._num(c.entity_cost), costU = this._unit(c.entity_cost, c.currency || '€');
-      if (isNaN(cost) && c.price_per_kwh && !isNaN(ekwh) && Number.isFinite(window.appliancePrice(this._hass, c.price_per_kwh, this, c.entity_energy))) { cost = ekwh * window.appliancePrice(this._hass, c.price_per_kwh, this, c.entity_energy); costU = c.currency || '€'; }
+      if (isNaN(cost) && c.price_per_kwh) {
+        // coût de chaque zone avec sa propre énergie (tarif variable pondéré par la consommation de cette zone), puis somme
+        const part = (id, v) => { if (!id || isNaN(v)) return NaN; const p = window.appliancePrice(this._hass, c.price_per_kwh, this, id); return Number.isFinite(p) ? kwh(id, v) * p : NaN; };
+        const parts = [part(c.entity_energy, energy), part(en2, energy2)].filter((x) => !isNaN(x));
+        if (parts.length) { cost = parts.reduce((a, b) => a + b, 0); costU = c.currency || '€'; }
+      }
+      const fW = (w) => [isNaN(w) ? '--' : (w >= 1000 ? this._fmt(w / 1000, 2) : this._fmt(w, w < 10 ? 1 : 0)), isNaN(w) ? '' : (w >= 1000 ? 'kW' : 'W')];
+      // deux puissances / énergies : libellé suivi du nom de la zone (labels.power2 / energy2 pour le remplacer)
+      const perZone = { power: dual && !!c.entity_power2, energy: !!en2 };
+      const lblOf = (k) => {
+        const base = k.replace(/2$/, ''), L = c.labels || {};
+        if (!(base in perZone) || !perZone[base] || (L[k] != null && L[k] !== '')) return this._l(k);
+        return `${this._l(base)} · ${this._zn(k === base ? 1 : 2)}`;
+      };
       const lvT = (z) => { const l = this._level(z); return l ? [l.text, l.max <= 20 ? `/ ${this._fmt(l.max, 0)}` : ''] : ['--', '']; };
       const V = {
-        power: [c.entity_power, isNaN(pw) ? '--' : (pw >= 1000 ? this._fmt(pw / 1000, 2) : this._fmt(pw, pw < 10 ? 1 : 0)), isNaN(pw) ? '' : (pw >= 1000 ? 'kW' : 'W')],
+        power: [c.entity_power, ...fW(pw)],
+        power2: [dual && c.entity_power2, ...fW(pw2)],
         energy: [c.entity_energy, this._fmt(energy, 2), this._unit(c.entity_energy, 'kWh')],
-        cost: [c.entity_cost || (c.price_per_kwh && c.entity_energy), this._fmtCost(cost, c.entity_cost), costU],
+        energy2: [en2, this._fmt(energy2, 2), this._unit(en2, 'kWh')],
+        cost: [c.entity_cost || (c.price_per_kwh && (c.entity_energy || en2)), this._fmtCost(cost, c.entity_cost), costU],
         temp: [c.entity_temp, this._fmt(this._tempOf(1), 1), tc.unit],
         temp2: [dual && c.entity_temp2, this._fmt(this._tempOf(2), 1), tc.unit],
         target: [c.entity_target_temp, this._fmt(this._targetOf(1), 1), tc.unit],
@@ -379,9 +494,15 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         const el = r.querySelector(`.tile[data-k="${k}"]`); const [show, val, unit] = V[k];
         el.classList.toggle('hide', !show || c[opt] === false);
         el.classList.toggle('warn', k === 'level' && st === 'heating');
-        el.querySelector('.lbl').textContent = this._l(k);
+        el.querySelector('.lbl').textContent = lblOf(k);
         const small = document.createElement('small'); small.textContent = unit ?? '';
         el.querySelector('.v').replaceChildren(String(val ?? ''), small);
+        const spk = el.querySelector('.spk');
+        if (spk) {
+          const id = c.show_sparklines === true && show && !el.classList.contains('hide') ? c[ENT[k]] : '';
+          const svg = id && !/^climate\./.test(id) ? this._spark(id) : '';
+          if (spk.innerHTML !== svg) spk.innerHTML = svg;
+        }
       });
 
       // boutons marche / arrêt (un par zone si double couverture)
@@ -446,11 +567,12 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         bool('dual', false),
         ent('entity_switch2', ['switch', 'input_boolean', 'fan', 'light', 'climate']), ent('entity_heat_level2', ['number', 'input_number', 'select', 'input_select', 'sensor']),
         ent('entity_temp2', ['sensor', 'climate']), ent('entity_target_temp2', ['climate', 'number', 'input_number', 'sensor']),
+        ent('entity_power2', 'sensor'), ent('entity_energy2', 'sensor'),
         { type: 'grid', name: '', schema: [num('max_level', 1, 9, 1), num('ready_threshold', 0, 50, 0.5, 'W'), num('off_threshold', 0, 50, 0.1, 'W'), num('power_max', 10, 500, 5, 'W'), num('temp_step', 0.1, 5, 0.1)] },
         window.applianceTempField,
         ...window.applianceActionFields,
         window.applianceLanguageField(T),
-        { type: 'grid', name: '', schema: [bool('compact', false), bool('show_status'), bool('show_buttons'), bool('show_slider', false), ...TILES.filter(([k]) => !/2$/.test(k)).map(([, , o]) => bool(o)), bool('animations')] },
+        { type: 'grid', name: '', schema: [bool('compact', false), bool('show_status'), bool('show_buttons'), bool('show_slider', false), bool('show_sparklines', false), ...TILES.filter(([k]) => !/2$/.test(k)).map(([, , o]) => bool(o)), bool('animations')] },
       ];
       this._form.computeLabel = (s) => window.applianceEditorLabel(s.name, this._hass);
     }
