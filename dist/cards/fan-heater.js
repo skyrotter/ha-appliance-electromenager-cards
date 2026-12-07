@@ -166,9 +166,10 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       let on;
       if (swOn === false || explicitOff) on = false;
       else if (standbyTxt) on = false;
-      else if (txt) on = true;
+      // état numérique (capteur de puissance mis en entity_status) : pas un texte d'état, on applique off_threshold
+      else if (txt && !/^-?\d+([.,]\d+)?$/.test(txt)) on = true;
       else if (swOn === true) on = true;
-      else on = !isNaN(pw) && pw > Number(c.off_threshold);
+      else on = (!isNaN(pw) ? pw : parseFloat(txt.replace(',', '.'))) > Number(c.off_threshold);
       // allure : entité d'allure, sinon état texte, sinon puissance
       const md = this._st(c.entity_mode), mtxt = this._ok(md) ? String(md.state).toLowerCase() : txt;
       let level = /fan|vent|cool|froid|l[üu]ft/.test(mtxt) ? 'fan' : /high|fort|max|hoch|2000|^2$|^ii$/.test(mtxt) ? 'high' : /low|faible|eco|niedrig|1000|^1$|^i$/.test(mtxt) ? 'low' : '';
