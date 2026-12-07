@@ -3141,6 +3141,17 @@
     "model_solarbank3": "Solarbank 3 Pro + BP2700",
     "model_solarbank4": "Solarbank 4 Pro + BP5000",
     "f_units": "Solarbanks am Power Dock (units, YAML)",
+    "f_unit_name": "Name",
+    "f_unit_model": "Modell",
+    "f_unit_expansion": "Erweiterungsbatterien (0-5)",
+    "f_unit_entity_expansion": "Entität Erweiterungsbatterien",
+    "f_unit_entity_soc": "Ladestand (%)",
+    "f_unit_entity_solar": "Solarleistung",
+    "f_unit_entity_output": "Ausgangsleistung",
+    "f_unit_entity_battery_power": "Batterieleistung",
+    "f_unit_entity_capacity": "Kapazitäts-Entität",
+    "f_unit_capacity_wh": "Kapazität (Wh)",
+    "f_unit_invert_power": "Batterieleistung invertieren",
     "f_show_units": "Zeile pro Solarbank"
   }
 }

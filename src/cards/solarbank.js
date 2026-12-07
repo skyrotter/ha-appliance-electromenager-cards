@@ -451,11 +451,25 @@ ha-card .unit.uchg .gauge,ha-card .unit.udis .gauge{animation:sbpulse 2.4s ease-
       const num = (name, min, max, step, def, unit) => ({ name, default: def, selector: { number: { min, max, step, mode: 'box', ...(unit ? { unit_of_measurement: unit } : {}) } } });
       const bool = (name, def = true) => ({ name, selector: { boolean: {} }, default: def });
       this._form.hass = this._hass; this._form.data = { ...this._c };
+      const tr = (k) => (T[window.applianceLang(T, this._c, this._hass)] || {})[k] ?? T.en[k] ?? k;
       this._form.schema = [
         { name: 'name', selector: { text: {} } },
         { name: 'style', selector: { select: { mode: 'dropdown', options: ['photo', 'illustration'].map((v) => ({ value: v, label: (T[window.applianceLang(T, this._c, this._hass)] || T.en)[`style_${v}`] || T.en[`style_${v}`] })) } } },
         { name: 'model', selector: { select: { mode: 'dropdown', options: Object.keys(MODELS).map((v) => ({ value: v, label: (T[window.applianceLang(T, this._c, this._hass)] || T.en)[`model_${v}`] || T.en[`model_${v}`] })) } } },
-        { name: 'units', selector: { object: {} } },
+        // liste visuelle des Solarbank du Power Dock (HA récent : sélecteur objet à champs ; sinon repli sur l'éditeur YAML d'objet)
+        { name: 'units', selector: { object: { multiple: true, label_field: 'name', description_field: 'model', fields: {
+          name: { label: tr('f_unit_name'), selector: { text: {} } },
+          model: { label: tr('f_unit_model'), selector: { select: { mode: 'dropdown', options: Object.keys(MODELS).map((v) => ({ value: v, label: tr(`model_${v}`) })) } } },
+          expansion: { label: tr('f_unit_expansion'), selector: { number: { min: 0, max: 5, step: 1, mode: 'box' } } },
+          entity_expansion: { label: tr('f_unit_entity_expansion'), selector: { entity: { domain: ['sensor', 'number', 'input_number'] } } },
+          entity_soc: { label: tr('f_unit_entity_soc'), selector: { entity: { domain: 'sensor' } } },
+          entity_solar: { label: tr('f_unit_entity_solar'), selector: { entity: { domain: 'sensor' } } },
+          entity_output: { label: tr('f_unit_entity_output'), selector: { entity: { domain: 'sensor' } } },
+          entity_battery_power: { label: tr('f_unit_entity_battery_power'), selector: { entity: { domain: 'sensor' } } },
+          entity_capacity: { label: tr('f_unit_entity_capacity'), selector: { entity: { domain: ['sensor', 'number', 'input_number'] } } },
+          capacity_wh: { label: tr('f_unit_capacity_wh'), selector: { number: { min: 0, max: 100000, step: 10, mode: 'box', unit_of_measurement: 'Wh' } } },
+          invert_power: { label: tr('f_unit_invert_power'), selector: { boolean: {} } },
+        } } } },
         { name: 'labels', selector: { object: {} } },
         { name: 'icons', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
