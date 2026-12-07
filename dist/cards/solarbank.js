@@ -195,11 +195,14 @@ ha-card .unit.uchg .gauge,ha-card .unit.udis .gauge{animation:sbpulse 2.4s ease-
   const BATS = { bp: { img: 'bp', w: 428, h: 186, step: 130, jin: 0 }, bp4: { img: 'bp4', w: 532, h: 740, step: 276, jin: 460 } };
   const stackGeom = (M, v, e, id) => {
     const k = { bp1600: 'bp', bp2700: 'bp', bp5000: 'bp4' }[String(v || '').toLowerCase()] || M.bp, B = BATS[k], same = k === M.bp;
-    const W = Math.max(M.w, B.w), y0 = same ? M.bpTop : M.sbVis - 2 - B.jin, H = e ? y0 + (e - 1) * B.step + B.h : M.sbVis;
+    // la batterie est mise à la largeur de la Solarbank (même largeur de pile, rendu propre quand les modèles diffèrent)
+    const z = M.w / B.w, bh = B.h * z, st = B.step * z, W = M.w;
+    // pile photo « bp » sous une Solarbank 4 : on la remonte un peu sous la Solarbank (dont le bas est en biais)
+    const y0 = same ? M.bpTop : M.sbVis - 2 - B.jin * z - (B.jin === 0 ? 30 : 0), H = e ? y0 + (e - 1) * st + bh : M.sbVis;
     const clip = !same && B.jin > 0 ? M.sbVis - 2 : null; // photo BP5000 sous une autre Solarbank : on coupe le haut (qui montre une Solarbank 4)
-    const imgs = Array.from({ length: e }, (_, q) => e - 1 - q).map((j) => `<image href="${PH.img[B.img]}" x="${(W - B.w) / 2}" y="${y0 + j * B.step}" width="${B.w}" height="${B.h}"/>`).join('');
+    const imgs = Array.from({ length: e }, (_, q) => e - 1 - q).map((j) => `<image href="${PH.img[B.img]}" x="0" y="${y0 + j * st}" width="${W}" height="${bh}"/>`).join('');
     const bps = clip === null ? imgs : `<clipPath id="sbbc${id}"><rect x="-3000" y="${clip}" width="9000" height="9000"/></clipPath><g clip-path="url(#sbbc${id})">${imgs}</g>`;
-    return { W, H, dxs: (W - M.w) / 2, bps };
+    return { W, H, dxs: 0, bps };
   };
   const DLED = [[91.5, 356.5], [146, 366.5], [200.5, 375.5], [256, 384.5], [311, 394.5], [367.5, 403.5]]; // 6 voyants du Power Dock
   const PHOTO = (label, n, M, c = {}) => {
