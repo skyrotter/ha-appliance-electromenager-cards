@@ -61,6 +61,8 @@ units:
     entity_output: sensor.solarbank_2_e1600_pro_ac_socket_power
 ```
 
+In the visual editor each Solarbank is an item of the `units` list with its own model, expansion batteries and entities. In YAML the keys are `entity_soc`, `entity_solar`, `entity_output`… (not `entity:`), and `model` / `expansion` are set per unit, so different models can be mixed.
+
 Each unit accepts `name`, `model`, `expansion` / `entity_expansion`, `entity_soc`, `entity_solar`, `entity_output`, `entity_battery_power` (otherwise solar − output), `invert_power`, `entity_capacity` / `capacity_wh`. `units` is ignored with `style: illustration`.
 
 ## Options
@@ -68,7 +70,7 @@ Each unit accepts `name`, `model`, `expansion` / `entity_expansion`, `entity_soc
 | Option | Default | Role |
 |---|---|---|
 | `model` | `solarbank3` | Photo version: `solarbank2` (Solarbank 2 Pro + BP1600), `solarbank3` (Solarbank 3 Pro + BP2700) or `solarbank4` (Solarbank 4 Pro + BP5000, the screen shows the live solar input, charge and output) |
-| `units` | | Several Solarbanks on one Power Dock (1 to 4), see below. YAML only |
+| `units` | | Several Solarbanks on one Power Dock (1 to 4), see below. Visual list in the editor (recent Home Assistant), or YAML |
 | `show_units` | `true` | One row per Solarbank under the picture (`units`) |
 | `style` | `photo` | `photo` (product photos) or `illustration` (drawing with panels and house) |
 | `entity_soc` | | Charge level (%) |
