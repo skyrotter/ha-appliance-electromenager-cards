@@ -622,6 +622,13 @@ c=card('garland',{entity:'light.g'},[mk('light.g','off')]); ok('garland off',has
  ok('blanket 2 plugs: cost adds both energies (1 + 0.5 kWh × 0.5)',/^0[.,]75/.test(c.sr.querySelector('.tile[data-k="cost"] .v').textContent),c.sr.querySelector('.tile[data-k="cost"] .v').textContent);
  c=card('heated-blanket',{entity_power:'sensor.p1',entity_power2:'sensor.p2'},[mk('sensor.p1',0,W),mk('sensor.p2',70,W)]); ok('blanket 2 plugs, power only: zone 2 heating on its own',c.sr.querySelector('.zg[data-z="1"]').classList.contains('o')&&c.sr.querySelector('.zg[data-z="2"]').classList.contains('h')&&/^heating/.test(hc(c)),hc(c));
  c=card('heated-blanket',{entity_switch:'switch.b',entity_power:'sensor.p'},[mk('switch.b','on'),mk('sensor.p',60,W)]); ok('blanket no power2 tile without entity_power2',c.sr.querySelector('.tile[data-k="power2"]').classList.contains('hide')&&c.sr.querySelectorAll('.zg').length===1);
+ // tap_action toggle : appui sur une moitié = bascule de cette zone
+ c=card('heated-blanket',{entity_switch:'switch.b1',entity_switch2:'switch.b2',tap_action:{action:'toggle'}},[mk('switch.b1','on'),mk('switch.b2','on')]);
+ {const sv=c.sr.querySelector('svg.blk'),hit=(u,v)=>{const m=sv.getScreenCTM();const x=(46+(194-46)*u)*(1-v)+(20+(220-20)*u)*v,y=34+100*v;const p=new DOMPoint(x,y).matrixTransform(m);sv.dispatchEvent(new MouseEvent('click',{bubbles:true,composed:true,clientX:p.x,clientY:p.y}));};
+  hit(0.25,0.6); ok('blanket tap left half toggles zone 1',JSON.stringify(c.h.calls.pop())===JSON.stringify(['switch','toggle',{entity_id:'switch.b1'}]));
+  hit(0.75,0.6); ok('blanket tap right half toggles zone 2',JSON.stringify(c.h.calls.pop())===JSON.stringify(['switch','toggle',{entity_id:'switch.b2'}]));}
+ c=card('heated-blanket',{entity_switch:'switch.b',entity_power:'sensor.p'},[mk('switch.b','on'),mk('sensor.p',60,W)]);
+ {const sv=c.sr.querySelector('svg.blk'),m=sv.getScreenCTM(),p=new DOMPoint(120,90).matrixTransform(m);sv.dispatchEvent(new MouseEvent('click',{bubbles:true,composed:true,clientX:p.x,clientY:p.y}));ok('blanket tap without tap_action does not toggle',c.h.calls.length===0,JSON.stringify(c.h.calls));}
  ok('blanket no sparkline by default',!c.sr.querySelector('.tile[data-k="power"] .spk').innerHTML);
  c=card('heated-blanket',{entity_switch:'switch.b',entity_power:'sensor.p',show_sparklines:true},[mk('switch.b','on'),mk('sensor.p',60,W)]);
  c.el._hist={'sensor.p':[{t:Date.now()-20*3600e3,v:5},{t:Date.now()-10*3600e3,v:80},{t:Date.now()-3600e3,v:20}]}; c.el._render();

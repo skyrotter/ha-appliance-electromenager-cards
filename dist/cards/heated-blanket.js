@@ -368,6 +368,20 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       return `<path class="sa" d="${d}"/><polyline class="sl" points="${poly}"/>`;
     }
 
+    // zone touchée (1 / 2) quand tap_action vaut « toggle » sans entité et que l'appui tombe sur la couverture (ourlet compris), sinon 0
+    _zoneAt(ev) {
+      const c = this._c, ta = c && c.tap_action, t = typeof ta === 'string' ? ta : ta && !ta.entity && ta.action;
+      if (t !== 'toggle') return 0;
+      const svg = ev.currentTarget, m = svg && svg.getScreenCTM && svg.getScreenCTM();
+      if (!m) return 0;
+      const q = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(m.inverse());
+      const v = (q.y - TL[1]) / (BL[1] - TL[1]);
+      if (v < 0 || v > 1.08) return 0;
+      const x0 = lerp(TL[0], BL[0], Math.min(1, v)), x1 = lerp(TR[0], BR[0], Math.min(1, v)), u = (q.x - x0) / (x1 - x0);
+      if (u < 0 || u > 1) return 0;
+      return this._dual() && u >= 0.5 ? 2 : 1;
+    }
+
     _build() {
       const c = this._c, dual = this._dual(), root = this.shadowRoot || this.attachShadow({ mode: 'open' });
       const leds = Math.max(1, Math.min(9, Math.round(Number(c.max_level) || 5)));
@@ -380,7 +394,20 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
             ${rows.map(([k, z]) => `<div class="stp hide" data-key="${k}${z}" data-k="${k}" data-z="${z}"><ha-icon icon="${k === 'level' ? 'mdi:fire' : 'mdi:thermometer-check'}"></ha-icon><span class="zn"></span><button type="button" class="tb m">−</button><span class="val"></span><button type="button" class="tb p">+</button><input class="tr" type="range" hidden></div>`).join('')}
             <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div>${SPARK[k] ? `<svg class="spk" style="--spk-c:${SPARK[k]}" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true"></svg>` : ''}</div>`).join('')}</div></div>
         </div></ha-card>`;
-      window.applianceBindIllus(this, root.querySelector('svg'), () => this._more(c.entity_status || c.entity_switch || c.entity_power || c.entity_heat_level));
+      const svgEl = root.querySelector('svg');
+      // tap_action « toggle » sans entité : un appui sur la couverture bascule la zone touchée (moitié gauche / droite,
+      // toute la couverture avec une seule zone). Écouteur en capture, posé avant applianceBindIllus : il passe en premier
+      // et arrête les autres ; ailleurs (télécommande, cordon) ou après un appui long, l'action normale s'applique.
+      let downAt = 0;
+      svgEl.addEventListener('pointerdown', () => { downAt = Date.now(); }, true);
+      svgEl.addEventListener('click', (ev) => {
+        const z = this._zoneAt(ev);
+        if (!z || (this._c.hold_action && Date.now() - downAt >= 500)) return;
+        ev.stopImmediatePropagation();
+        const id = this._switchId(z); if (!this._hass || !id) return;
+        window.applianceConfirm(this, this._c.tap_action, () => window.applianceToggle(this._hass, id));
+      }, true);
+      window.applianceBindIllus(this, svgEl, () => this._more(c.entity_status || c.entity_switch || c.entity_power || c.entity_heat_level));
       root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => this._more(c[ENT[el.dataset.k]] || (el.dataset.k === 'cost' ? c.entity_energy : ''))));
       root.querySelectorAll('.pw').forEach((b) => b.addEventListener('click', () => {
         const id = this._switchId(Number(b.dataset.z)); if (!this._hass || !id) return;
