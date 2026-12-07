@@ -62,7 +62,10 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 .rg{fill:none;stroke:#5b606a;stroke-width:1.5;transition:stroke .3s}.gl{fill:none;stroke:#9097a3;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
 .pw .rg{stroke:#d63a31}.on .pw .rg{stroke:var(--fm-ok)}
 .lit-heat .rg{stroke:#ff9a3c}.lit-kn .rg{stroke:#ff9a3c}.lit-air .rg,.lit-time .rg{stroke:#5aa8ff}
-.pd{fill:#33363d;transition:fill .3s}.pd.lit{fill:#ff9a3c}.pd.t15.lit{fill:#ff4d3f}.pd.t30.lit{fill:#4db4ff}.pd.a.lit{fill:#5aa8ff}
+.pd{fill:#33363d;transition:fill .3s}.pd.lit{fill:#ff4d3f}.pd.t30.lit{fill:#4db4ff}
+/* voyant de marche : fixe allumé, clignote en veille (comme l'appareil) */
+.off .pd.pwl{fill:#ff4d3f;animation:fmstby 1.6s steps(2) infinite}.unavailable .pd.pwl{fill:#33363d}
+@keyframes fmstby{50%{fill:#5a2622}}
 .rim{fill:#2a2c33;stroke:#454953;stroke-width:1.2}.cav{fill:#15161a;transition:fill .6s}.ht .cav{fill:#2a1a12}
 .heatg{fill:url(#fmheat);opacity:0;transition:opacity .8s}.ht .heatg{opacity:.7;animation:fmheat 2.4s ease-in-out infinite alternate}
 .shim{fill:none;stroke:#ffc08a;stroke-width:1.6;stroke-linecap:round;opacity:0}
@@ -109,7 +112,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     <rect class="body-c" x="8" y="6" width="224" height="186" rx="30"/>
     <rect class="pnl" x="40" y="16" width="160" height="38" rx="19"/>
     <circle class="pd t15" data-i="t15" cx="58" cy="22.5" r="2"/><circle class="pd t30" data-i="t30" cx="70" cy="22.5" r="2"/>
-    ${[1, 2, 3].map((n) => `<circle class="pd" data-i="k${n}" cx="${132 + n * 8}" cy="22.5" r="2"/><circle class="pd a" data-i="a${n}" cx="${160 + n * 8}" cy="22.5" r="2"/>`).join('')}
+    <circle class="pd" data-i="ht" cx="92" cy="22.5" r="2"/><circle class="pd pwl" data-i="pw" cx="120" cy="22.5" r="2"/>
+    ${[1, 2, 3].map((n) => `<circle class="pd" data-i="k${n}" cx="${132 + n * 8}" cy="22.5" r="2"/><circle class="pd" data-i="a${n}" cx="${160 + n * 8}" cy="22.5" r="2"/>`).join('')}
     ${ICONS.map(([k, x, g]) => `<g class="ic ${g}" data-ic="${k}" transform="translate(${x} 38)"><circle class="rg" r="8.5"/><g class="gl">${GL[g]}</g></g>`).join('')}
     <g transform="translate(70 0)">${WELL}</g><g transform="translate(170 0)">${WELL}</g></svg>`;
 
@@ -135,7 +139,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     setConfig(c) {
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
-      this._c = { default_duration: 15, off_threshold: 5, show_status: true, show_buttons: true, show_remaining: true, assumed_state: true,
+      this._c = { default_duration: 15, default_heat: false, default_kneading: 0, default_air: 0, off_threshold: 5, show_status: true, show_buttons: true, show_remaining: true, assumed_state: true,
         ...Object.fromEntries(TILES.map(([, , o]) => [o, true])), ...c };
       this._loadAs(); this._built = false;
       if (this._hass) this._render();
@@ -167,7 +171,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       this._as = a && typeof a === 'object' ? { ...d, ...a } : d;
     }
     _saveAs() { try { localStorage.setItem(this._key(), JSON.stringify(this._as)); } catch (e) { /* stockage indisponible */ } }
-    _resetAs(on) { Object.assign(this._as, { on, heat: false, kn: 0, ar: 0, t0: on ? Date.now() : 0 }); }
+    // à la mise en marche, l'appareil repart toujours des mêmes réglages (default_heat / default_kneading / default_air)
+    _resetAs(on) { const c = this._c, lv = (v) => Math.max(0, Math.min(3, Math.round(Number(v)) || 0)); Object.assign(this._as, { on, heat: !!on && c.default_heat === true, kn: on ? lv(c.default_kneading) : 0, ar: on ? lv(c.default_air) : 0, t0: on ? Date.now() : 0 }); }
 
     // ---- lecture des entités réelles ----
     _flag(id) { const s = this._st(id); return id && STATEFUL.test(id) && this._ok(s) ? /^(on|true|1|open|active|heat|heating|running)$/i.test(String(s.state).trim()) : null; }
@@ -305,6 +310,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 
       // bandeau de commande de l'illustration : voyants de durée, de niveau et anneaux des icônes
       const lit = (sel, on) => r.querySelectorAll(sel).forEach((el) => el.classList.toggle('lit', !!on));
+      lit('[data-i="ht"]', S.on && S.heat); lit('[data-i="pw"]', S.on);
       lit('[data-i="t15"]', S.on && S.dur === 15); lit('[data-i="t30"]', S.on && S.dur === 30);
       [1, 2, 3].forEach((n) => { lit(`[data-i="k${n}"]`, S.kn === n); lit(`[data-i="a${n}"]`, S.ar === n); });
       [['time', S.on], ['heat', S.heat], ['kn', S.kn > 0], ['air', S.ar > 0]].forEach(([k, v]) => r.querySelector(`.ic[data-ic="${k}"]`).classList.toggle(`lit-${k}`, !!v));
@@ -383,7 +389,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         ent('entity_remaining', ['sensor', 'timer', 'number', 'input_number']),
         ent('entity_power', 'sensor'), ent('entity_energy', 'sensor'),
         { name: 'durations', selector: { object: {} } },
-        { type: 'grid', name: '', schema: [num('default_duration', 1, 180, 1, 15, 'min'), num('off_threshold', 0, 100, 0.5, 5, 'W')] },
+        { type: 'grid', name: '', schema: [num('default_duration', 1, 180, 1, 15, 'min'), bool('default_heat', false), num('default_kneading', 0, 3, 1, 0), num('default_air', 0, 3, 1, 0), num('off_threshold', 0, 100, 0.5, 5, 'W')] },
         ...window.applianceActionFields,
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('assumed_state'), bool('compact', false), bool('show_status'), bool('show_buttons'), bool('show_remaining'), ...TILES.map(([, , o]) => bool(o)), bool('animations')] },

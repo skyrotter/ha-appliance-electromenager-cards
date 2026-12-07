@@ -43,9 +43,9 @@ As soon as a real entity gives the information, it takes over from the estimate:
 |---|---|
 | `entity_status`, `entity_switch`, `action_switch` | power |
 | `entity_timer`, `action_timer`, `durations` (`[15, 30]`), `default_duration` (15) | duration choice and its cycle |
-| `entity_heat`, `action_heat` | heating |
-| `entity_kneading`, `action_kneading` | shiatsu kneading level (L / M / H) |
-| `entity_air`, `action_air` | air compression level (L / M / H) |
+| `entity_heat`, `action_heat`, `default_heat` (false) | heating; `default_heat: true` turns it on at power-on |
+| `entity_kneading`, `action_kneading`, `default_kneading` (0) | shiatsu kneading level (L / M / H); `default_kneading: 1` starts at Low |
+| `entity_air`, `action_air`, `default_air` (0) | air compression level (L / M / H); `default_air: 1` starts at Low |
 | `entity_remaining` | remaining time |
 | `entity_power`, `entity_energy`, `off_threshold` (5 W) | optional power and energy tiles (no power sensor is required) |
 | `assumed_state` (`true`) | remember the commanded state for devices without feedback |
@@ -65,6 +65,10 @@ entity_heat: button.foot_massager_heat
 entity_kneading: button.foot_massager_kneading
 entity_air: button.foot_massager_air_compression
 default_duration: 15
+# the device always starts with heating on and both levels at Low
+default_heat: true
+default_kneading: 1
+default_air: 1
 ```
 
 Same device, with a raw IR command (`remote.send_command`) instead of an entity:
