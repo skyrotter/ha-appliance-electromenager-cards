@@ -143,7 +143,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     }
     _fillTiles(V, extraCls) {
       const c = this._c;
-      this._root.querySelectorAll('.tile').forEach((el) => {
+      this._root.querySelectorAll('.tile:not(.extra)').forEach((el) => {
         const k = el.dataset.k, [id, val, unit, cls, opt] = V[k];
         el.classList.toggle('hide', !id || c[opt] === false);
         el.className = `tile${!id || c[opt] === false ? ' hide' : ''}${cls ? ' ' + cls : ''}`;

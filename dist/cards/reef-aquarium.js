@@ -302,7 +302,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       bl.classList.toggle('sel', lightOn && lights.length > 0); bf.classList.toggle('fsel', feeding);
       bl.querySelector('span').textContent = this._l('light'); bf.querySelector('span').textContent = this._l('feed_btn');
       // tuiles
-      r.querySelectorAll('.tile').forEach((el) => {
+      r.querySelectorAll('.tile:not(.extra)').forEach((el) => {
         const k = el.dataset.k, [id, val, unit, cls] = V[k];
         el.className = `tile${!id || c[`show_${k}`] === false ? ' hide' : ''}${cls ? ' ' + cls : ''}`;
         el.querySelector('.lbl').textContent = this._l(k);
