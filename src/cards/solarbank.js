@@ -185,8 +185,8 @@ ha-card .unit.uchg .gauge,ha-card .unit.udis .gauge{animation:sbpulse 2.4s ease-
    * solarbank3 : Solarbank 3 Pro + BP2700 ; solarbank4 : Solarbank 4 Pro (écran redessiné avec les valeurs en direct) + BP5000 */
   const MODELS = {
     // Solarbank 2 Pro (E1600) : même boîtier biseauté à bandeau lumineux que la 3 Pro, batteries BP1600 de même forme
-    solarbank2: { w: 428, sb: 'sb', bp: 'bp', sbH: 270, sbVis: 270, bpTop: 268, step: 180, bpH: 186, gauge: [68, 142.5, 260, 172], yin: 150 },
-    solarbank3: { w: 428, sb: 'sb', bp: 'bp', sbH: 270, sbVis: 270, bpTop: 268, step: 180, bpH: 186, gauge: [68, 142.5, 260, 172], yin: 150 },
+    solarbank2: { w: 428, sb: 'sb', bp: 'bp', sbH: 270, sbVis: 270, bpTop: 268, step: 130, bpH: 186, gauge: [68, 142.5, 260, 172], yin: 150 },
+    solarbank3: { w: 428, sb: 'sb', bp: 'bp', sbH: 270, sbVis: 270, bpTop: 268, step: 130, bpH: 186, gauge: [68, 142.5, 260, 172], yin: 150 },
     solarbank4: { w: 532, sb: 'sb4', bp: 'bp4', sbH: 740, sbVis: 460, bpTop: 0, step: 276, bpH: 740, gauge: [84, 146.6, 305, 189.3], yin: 250, lcd: true },
   };
   const model = (c) => MODELS[c && c.model] || MODELS.solarbank3;
