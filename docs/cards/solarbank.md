@@ -63,7 +63,9 @@ units:
 
 In the visual editor each Solarbank is an item of the `units` list with its own model, expansion batteries and entities. In YAML the keys are `entity_soc`, `entity_solar`, `entity_output`… (not `entity:`), and `model` / `expansion` are set per unit, so different models can be mixed.
 
-Each unit accepts `name`, `model`, `expansion` / `entity_expansion`, `entity_soc`, `entity_solar`, `entity_output`, `entity_battery_power` (otherwise solar − output), `invert_power`, `entity_capacity` / `capacity_wh`. `units` is ignored with `style: illustration`.
+The expansion batteries do not have to match the Solarbank: `battery: bp2700` (BP1600 / BP2700) or `battery: bp5000` sets their model, per unit or for the whole card (default: the one that goes with the Solarbank). For example a Solarbank 4 Pro on a BP2700, a Solarbank 2 Pro on a BP2700 and a Solarbank 3 Pro on a BP5000.
+
+Each unit accepts `name`, `battery`, `model`, `expansion` / `entity_expansion`, `entity_soc`, `entity_solar`, `entity_output`, `entity_battery_power` (otherwise solar − output), `invert_power`, `entity_capacity` / `capacity_wh`. `units` is ignored with `style: illustration`.
 
 ## Options
 
