@@ -34,6 +34,8 @@ background_image: /local/rooms/dining.jpg            # optional, photo models on
 
 `model: ceiling` is a round white ceiling / wall PIR detector. `position` turns it to match where it is on your `background_image` photo: `top` (seen from below, ceiling mount, default), `left` or `right` (lens on that side, wall or side view). Use `illustration_size` to scale it to the photo.
 
+`position` also **places the sensor on the photo**: `left` and `right` stick it to that side of the `background_image`, `top` to the top edge, instead of the middle. It works with every photo model (`aqara`, `luminea`, `wall`, `radar`, `ceiling`); without `position` the sensor stays centered. On the Aqara and the other models it only moves the sensor, the picture is the same.
+
 ```yaml
 type: custom:appliance-motion-sensor-card
 model: ceiling

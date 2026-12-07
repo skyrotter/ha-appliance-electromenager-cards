@@ -146,6 +146,14 @@ ha-card{--p:4.8s}ha-card.motion{--p:1.15s}ha-card.recent{--p:6s}
     return g;
   };
 
+  // position (top / left / right) : colle le détecteur au bord correspondant de l'image de fond au lieu du milieu (le variant gauche / droite du modèle ceiling reste choisi par position)
+  const placed = (M, pos) => {
+    if (!M || !['top', 'left', 'right'].includes(pos)) return M;
+    const o = { ...M }, pad = 8;
+    if (pos === 'left') o.x = pad; else if (pos === 'right') o.x = 240 - M.dw - pad; else o.y = pad;
+    return o;
+  };
+
   // background_image : photo de la pièce derrière un détecteur « photo » (URL http(s), /local/…, /api/… ou data:image) ;
   // recadrée pour remplir la carte, avec les mêmes coins arrondis que l'illustration
   const bgImage = (u) => {
@@ -195,7 +203,7 @@ ha-card{--p:4.8s}ha-card.motion{--p:1.15s}ha-card.recent{--p:6s}
     _num(s) { if (!this._ok(s)) return NaN; const v = parseFloat(String(s.state).replace(',', '.')); return isFinite(v) ? v : NaN; }
 
     _build() {
-      const root = this.shadowRoot || this.attachShadow({ mode: 'open' }), M = MODELS[this._c.model === 'ceiling' ? 'ceiling_' + (['left', 'right'].includes(this._c.position) ? this._c.position : 'top') : this._c.model] || null;
+      const root = this.shadowRoot || this.attachShadow({ mode: 'open' }), pos = this._c.position, M = placed(MODELS[this._c.model === 'ceiling' ? 'ceiling_' + (['left', 'right'].includes(pos) ? pos : 'top') : this._c.model] || null, this._c.model === 'room' ? '' : pos);
       this._photo = !!M;
       root.innerHTML = `<style>${CSS}</style><ha-card>
         <div class="head"><div class="title" id="mstitle"></div><div class="badge" id="msbadge"></div></div>
@@ -288,7 +296,7 @@ ha-card{--p:4.8s}ha-card.motion{--p:1.15s}ha-card.recent{--p:6s}
       this._form.schema = [
         { name: 'name', selector: { text: {} } },
         { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: 'room', label: tr.model_room }, { value: 'aqara', label: tr.model_aqara }, { value: 'luminea', label: tr.model_luminea }, { value: 'wall', label: tr.model_wall }, { value: 'radar', label: tr.model_radar }, { value: 'ceiling', label: tr.model_ceiling }] } } },
-        ...(this._c.model === 'ceiling' ? [{ name: 'position', default: 'top', selector: { select: { mode: 'dropdown', options: [{ value: 'top', label: 'Dessus / Top' }, { value: 'left', label: 'Gauche / Left' }, { value: 'right', label: 'Droite / Right' }] } } }] : []),
+        ...(['ceiling', 'aqara', 'luminea', 'wall', 'radar'].includes(this._c.model) ? [{ name: 'position', default: 'top', selector: { select: { mode: 'dropdown', options: [{ value: 'top', label: 'Dessus / Top' }, { value: 'left', label: 'Gauche / Left' }, { value: 'right', label: 'Droite / Right' }] } } }] : []),
         { name: 'entity', required: true, selector: { entity: { domain: 'binary_sensor' } } },
         { name: 'entity_battery', selector: { entity: { domain: ['sensor', 'binary_sensor'] } } },
         { name: 'battery_low', default: 20, selector: { number: { min: 1, max: 100, step: 1, mode: 'box', unit_of_measurement: '%' } } },
