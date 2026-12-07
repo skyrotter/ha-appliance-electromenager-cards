@@ -190,25 +190,24 @@ ha-card .unit.uchg .gauge,ha-card .unit.udis .gauge{animation:sbpulse 2.4s ease-
     solarbank4: { w: 532, sb: 'sb4', bp: 'bp4', sbH: 740, sbVis: 460, bpTop: 0, step: 276, bpH: 740, gauge: [84, 146.6, 305, 189.3], yin: 250, lcd: true },
   };
   const model = (c) => MODELS[c && c.model] || MODELS.solarbank3;
-  /* batteries d'extension : BP1600 / BP2700 (photo « bp ») ou BP5000 (photo « bp4 »), au choix sous n'importe quelle Solarbank (option battery).
-   * jin = hauteur, dans la photo de la batterie, où finit la Solarbank qui la surmonte (la photo BP5000 contient le bas de sa Solarbank 4) */
-  const BATS = { bp: { img: 'bp', w: 428, h: 186, step: 130, jin: 0 }, bp4: { img: 'bp4', w: 532, h: 740, step: 276, jin: 460 } };
-  const stackGeom = (M, v, e, id) => {
-    const k = { bp1600: 'bp', bp2700: 'bp', bp5000: 'bp4' }[String(v || '').toLowerCase()] || M.bp, B = BATS[k], same = k === M.bp;
-    // la batterie est mise à la largeur de la Solarbank (même largeur de pile, rendu propre quand les modèles diffèrent)
-    const z = M.w / B.w, bh = B.h * z, st = B.step * z, W = M.w;
-    // pile photo « bp » sous une Solarbank 4 : on la remonte un peu sous la Solarbank (dont le bas est en biais)
-    const y0 = same ? M.bpTop : M.sbVis - 2 - B.jin * z - (B.jin === 0 ? 30 : 0), H = e ? y0 + (e - 1) * st + bh : M.sbVis;
-    const clip = !same && B.jin > 0 ? M.sbVis - 2 : null; // photo BP5000 sous une autre Solarbank : on coupe le haut (qui montre une Solarbank 4)
-    const imgs = Array.from({ length: e }, (_, q) => e - 1 - q).map((j) => `<image href="${PH.img[B.img]}" x="0" y="${y0 + j * st}" width="${W}" height="${bh}"/>`).join('');
-    const bps = clip === null ? imgs : `<clipPath id="sbbc${id}"><rect x="-3000" y="${clip}" width="9000" height="9000"/></clipPath><g clip-path="url(#sbbc${id})">${imgs}</g>`;
-    return { W, H, dxs: 0, bps };
+  /* batteries d'extension : BP1600 / BP2700 ou BP5000, au choix sous n'importe quelle Solarbank (option battery).
+   * Les photos de batterie de chaque famille sont prises sous le même angle que leur Solarbank : on garde donc toujours la photo de la
+   * famille de la Solarbank (raccord propre) et on n'ajuste que la hauteur du module (BP5000 plus haute qu'une BP2700).
+   * jin = hauteur, dans la photo de batterie, où finit la Solarbank qui la surmonte (la photo BP5000 contient le bas de la Solarbank 4) */
+  const BATS = { bp: { jin: 0, ratio: 130 / 428 }, bp4: { jin: 460, ratio: 276 / 532 } }; // ratio = hauteur visible d'un module / largeur
+  const stackGeom = (M, v) => {
+    const k = { bp1600: 'bp', bp2700: 'bp', bp5000: 'bp4' }[String(v || '').toLowerCase()] || M.bp, jin = BATS[M.bp].jin;
+    // famille BP2700 : on étire la photo en hauteur ; famille BP5000 (photo qui contient le bas de la Solarbank 4) : photo intacte, remontée
+    // sous la Solarbank pour raccourcir le module visible, sans déformer le raccord
+    const vz = BATS[k].ratio / BATS[M.bp].ratio, st = M.step * vz, bh = jin ? M.bpH : M.bpH * vz, y0 = jin ? M.bpTop - (1 - vz) * (M.bpH - jin) : M.bpTop;
+    return (e) => ({ W: M.w, dxs: 0, H: e ? y0 + (e - 1) * st + bh : M.sbVis,
+      bps: Array.from({ length: e }, (_, q) => e - 1 - q).map((j) => `<image href="${PH.img[M.bp]}" x="0" y="${(y0 + j * st).toFixed(1)}" width="${M.w}" height="${bh.toFixed(1)}" preserveAspectRatio="none"/>`).join('') });
   };
   const DLED = [[91.5, 356.5], [146, 366.5], [200.5, 375.5], [256, 384.5], [311, 394.5], [367.5, 403.5]]; // 6 voyants du Power Dock
   const PHOTO = (label, n, M, c = {}) => {
     const noDock = c.show_dock === false, sm = c.smart_meter === 2 || c.smart_meter === '2' ? 'sm2' : c.smart_meter === 1 || c.smart_meter === '1' ? 'sm1' : '';
     // pile : Solarbank en haut, batteries d'extension dessous, posée sur la ligne de sol (y = 170)
-    const e = n - 1, G = stackGeom(M, c.battery, e, 'p'), H = G.H, s = Math.min(124 / G.W, 132 / H), X = 158 - (G.W / 2) * s, Y = 172 - H * s, bps = G.bps;
+    const e = n - 1, G = stackGeom(M, c.battery)(e), H = G.H, s = Math.min(124 / G.W, 132 / H), X = 158 - (G.W / 2) * s, Y = 172 - H * s, bps = G.bps;
     const sd = 0.15, dx = 248, dy = 174 - 452 * sd, ex = X + (G.dxs + 428) * s, yin = Y + M.yin * s, f = (v) => v.toFixed(1);
     const [gx1, gy1, gx2, gy2] = M.gauge;
     const stack = `<g transform="translate(${f(X)} ${f(Y)}) scale(${s.toFixed(4)})">${bps}<image href="${PH.img[M.sb]}" x="${G.dxs}" width="${M.w}" height="${M.sbH}"/></g>`;
@@ -258,7 +257,7 @@ ha-card .unit.uchg .gauge,ha-card .unit.udis .gauge{animation:sbpulse 2.4s ease-
     const sun = '<circle cx="12" cy="12" r="5" class="ng"/><path class="ngs" d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M19.4 4.6l-2.1 2.1M6.7 17.3l-2.1 2.1"/>';
     const plug = '<path class="ng" d="M8 2h2v5H8zM14 2h2v5h-2zM6 7h12v4a6 6 0 0 1-5 5.9V22h-2v-5.1A6 6 0 0 1 6 11z"/>';
     const units = U.map((u, i) => {
-      const M = u.M, e = u.e, G = stackGeom(M, u.bat, e, 'u' + i), H = G.H, s = Math.min((slot - 18) / G.W, 114 / H);
+      const M = u.M, e = u.e, G = stackGeom(M, u.bat)(e), H = G.H, s = Math.min((slot - 18) / G.W, 114 / H);
       const cx = x0 + slot * i + slot / 2, X = cx - (G.W / 2) * s, Y = fl - H * s, [gx1, gy1, gx2, gy2] = M.gauge, sc = s.toFixed(4), bps = G.bps;
       const sk = (x, y) => `x="${x}" y="${(y - 0.193 * x).toFixed(1)}"`;
       const lcd = M.lcd ? `<g class="lcd" transform="skewY(10.93)"><text class="lcl" ${sk(110, 129)}>INPUT</text><text class="lcv" id="sblin${i}" ${sk(109, 145)}></text>
