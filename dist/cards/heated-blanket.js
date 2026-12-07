@@ -228,6 +228,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       return tc.conv(this._num(id), s);
     }
 
+    // les deux zones sur une seule prise : entity_switch2 identique à l'interrupteur de la zone 1 et pas de entity_power2
+    _sharedPlug() { const c = this._c, s2 = this._switchId(2); return !c.entity_power2 && !!s2 && s2 === this._switchId(1); }
     // puissance en W d'une entité (kW converti)
     _watts(id) { return this._num(id) * (/^kw$/i.test(this._unit(id, 'W')) ? 1000 : 1); }
 
@@ -238,7 +240,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const noMain = !c.entity_status && !c.entity_switch;
       // puissance seule (sans interrupteur ni état) : une puissance faible veut dire arrêt, pas « prête »
       const powerOnly = z === 1 ? noMain && !c.entity_switch2 : !c.entity_switch2;
-      const ownPw = z === 1 || !!c.entity_power2; // la zone a sa propre mesure de puissance
+      const ownPw = z === 1 || !!c.entity_power2 || this._sharedPlug(); // la zone a sa mesure de puissance (ou partage la prise de la zone 1)
       const explicitOff = /^(off|false|no|0|arr[eê]t|[ée]teint|aus|apagad[ao]|desligad[ao])$/i.test(z === 1 ? txt : '');
       let on;
       if (swOn === false || explicitOff) on = false;
@@ -262,7 +264,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 
     _compute() {
       const c = this._c, s = this._st(c.entity_status);
-      const pw = this._watts(c.entity_power), pw2 = c.entity_power2 ? this._watts(c.entity_power2) : NaN;
+      // zone 2 sur la même prise que la zone 1 (même interrupteur, sans entity_power2) : même puissance, même état
+      const pw = this._watts(c.entity_power), pw2 = c.entity_power2 ? this._watts(c.entity_power2) : this._sharedPlug() ? pw : NaN;
       const known = [c.entity_status, c.entity_switch, c.entity_switch2, c.entity_power, c.entity_power2, c.entity_heat_level, c.entity_temp].some((i) => this._ok(this._st(i)));
       // texte d'état : climate → hvac_action (heating / idle / off), sinon l'état tel quel
       let txt = '';
