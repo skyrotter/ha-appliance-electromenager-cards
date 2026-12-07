@@ -119,7 +119,9 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
 @keyframes tvau2{50%{transform:translate(-50px,-14px) scale(1.4)}}
 @keyframes tvau3{50%{transform:translate(30px,-20px) scale(.8)}}
 .art{opacity:0;transition:opacity .9s;transform-box:fill-box;transform-origin:50% 50%}
-.hasart.playing .art,.hasart.paused .art,.hasart.buffering .art{opacity:1}
+.hasart.playing .art,.hasart.paused .art,.hasart.buffering .art,.hasart.on .art,.hasart.idle .art{opacity:1}
+/* image chargée en on / idle (capture d'écran PiPup, appli sans MediaSession) : on masque l'aurore de fond */
+.hasart.artok.on .aur,.hasart.artok.idle .aur{opacity:0}
 .hasart.playing .art{animation:tvkb 18s ease-in-out infinite alternate}
 .paused .art{filter:brightness(.5) saturate(.6)}
 @keyframes tvkb{from{transform:scale(1) translate(0,0)}to{transform:scale(1.14) translate(-6px,-3px)}}
