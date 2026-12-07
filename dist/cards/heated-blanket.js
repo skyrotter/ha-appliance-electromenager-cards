@@ -438,7 +438,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       if (c.fabric_color) card.style.setProperty('--hb-fabric', /^(#[0-9a-f]{3,8}|[a-z]+|(rgb|hsl)a?\([\d\s.,%/-]+\))$/i.test(String(c.fabric_color).trim()) ? String(c.fabric_color).trim() : '#c9b9a8');
       else card.style.removeProperty('--hb-fabric');
       r.getElementById('hbtitle').textContent = c.name || this._t('name');
-      const badge = r.getElementById('hbbadge'); badge.textContent = this._t(st); badge.style.display = c.show_status === false ? 'none' : '';
+      const badge = r.getElementById('hbbadge'); badge.textContent = this._l(st); badge.style.display = c.show_status === false ? 'none' : '';
       const al = r.getElementById('hbalert'); al.textContent = alarm ? this._t('alarm_alert') : ''; al.classList.toggle('on', alarm);
 
       // zones de l'illustration : classe h / r / o et intensité --i, LED de niveau allumées
