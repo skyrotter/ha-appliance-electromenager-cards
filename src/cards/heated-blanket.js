@@ -342,7 +342,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const now = Date.now(), cur = /^kw$/i.test(this._unit(id, '')) ? this._num(id) * 1000 : this._num(id), L = (this._live[id] = this._live[id] || []);
       if (isFinite(cur) && (!L.length || now - L[L.length - 1].t > 60000 || L[L.length - 1].v !== cur)) L.push({ t: now, v: cur });
       while (L.length && L[0].t < now - 24 * 3600e3) L.shift();
-      const H = ((this._hist && this._hist[id]) || []).filter((p) => p.t >= now - 24 * 3600e3);
+      // historique gardé entier : l'échantillon d'avant la fenêtre (valeur au début, capteur inchangé) sert de point de départ à _bucket
+      const H = (this._hist && this._hist[id]) || [];
       const lastH = H.length ? H[H.length - 1].t : 0;
       const pts = [...H, ...L.filter((p) => p.t > lastH)];
       if (isFinite(cur)) pts.push({ t: now, v: cur });
@@ -406,8 +407,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       svgEl.addEventListener('click', (ev) => {
         const z = this._zoneAt(ev);
         if (!z || (this._c.hold_action && Date.now() - downAt >= 500)) return;
+        const id = this._switchId(z); if (!this._hass || !id) return; // pas d'interrupteur : l'action normale (more-info) s'applique
         ev.stopImmediatePropagation();
-        const id = this._switchId(z); if (!this._hass || !id) return;
         window.applianceConfirm(this, this._c.tap_action, () => window.applianceToggle(this._hass, id));
       }, true);
       window.applianceBindIllus(this, svgEl, () => this._more(c.entity_status || c.entity_switch || c.entity_power || c.entity_heat_level));
@@ -458,9 +459,13 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const energy = this._num(c.entity_energy), en2 = dual && c.entity_energy2 ? c.entity_energy2 : '', energy2 = en2 ? this._num(en2) : NaN;
       // coût = énergie en kWh × prix (capteur en Wh / MWh converti), les deux zones additionnées avec entity_energy2
       const kwh = (id, v) => { const eu = String(this._unit(id, 'kWh')).trim(); return /^wh$/i.test(eu) ? v / 1000 : eu === 'MWh' ? v * 1000 : v; };
-      const ekwh = en2 ? (isNaN(energy) && isNaN(energy2) ? NaN : (isNaN(energy) ? 0 : kwh(c.entity_energy, energy)) + (isNaN(energy2) ? 0 : kwh(en2, energy2))) : kwh(c.entity_energy, energy);
       let cost = this._num(c.entity_cost), costU = this._unit(c.entity_cost, c.currency || '€');
-      if (isNaN(cost) && c.price_per_kwh && !isNaN(ekwh) && Number.isFinite(window.appliancePrice(this._hass, c.price_per_kwh, this, c.entity_energy))) { cost = ekwh * window.appliancePrice(this._hass, c.price_per_kwh, this, c.entity_energy); costU = c.currency || '€'; }
+      if (isNaN(cost) && c.price_per_kwh) {
+        // coût de chaque zone avec sa propre énergie (tarif variable pondéré par la consommation de cette zone), puis somme
+        const part = (id, v) => { if (!id || isNaN(v)) return NaN; const p = window.appliancePrice(this._hass, c.price_per_kwh, this, id); return Number.isFinite(p) ? kwh(id, v) * p : NaN; };
+        const parts = [part(c.entity_energy, energy), part(en2, energy2)].filter((x) => !isNaN(x));
+        if (parts.length) { cost = parts.reduce((a, b) => a + b, 0); costU = c.currency || '€'; }
+      }
       const fW = (w) => [isNaN(w) ? '--' : (w >= 1000 ? this._fmt(w / 1000, 2) : this._fmt(w, w < 10 ? 1 : 0)), isNaN(w) ? '' : (w >= 1000 ? 'kW' : 'W')];
       // deux puissances / énergies : libellé suivi du nom de la zone (labels.power2 / energy2 pour le remplacer)
       const perZone = { power: dual && !!c.entity_power2, energy: !!en2 };
