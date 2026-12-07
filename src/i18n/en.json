@@ -1760,6 +1760,8 @@
     "entity_switch2": "Zone 2 switch",
     "entity_temp2": "Temperature – zone 2",
     "entity_target_temp2": "Target temperature – zone 2",
+    "entity_power2": "Power – zone 2",
+    "entity_energy2": "Energy – zone 2",
     "dual": "Double blanket (two zones)",
     "max_level": "Number of levels",
     "ready_threshold": "Ready threshold (W)",
