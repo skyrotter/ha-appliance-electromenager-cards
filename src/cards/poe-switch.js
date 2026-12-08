@@ -183,7 +183,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         poe: [this._model.poe && this._p, `${poeOn}/${this._model.poe}`, '', 'show_poe'],
         links: [this._p, `${up}/${this._ports.length}`, '', 'show_links'],
       };
-      r.querySelectorAll('.tile').forEach((el) => {
+      r.querySelectorAll('.tile:not(.extra)').forEach((el) => {
         const [id, val, unit, opt] = V[el.dataset.k];
         el.classList.toggle('hide', !id || c[opt] === false);
         el.querySelector('.lbl').textContent = this._l(el.dataset.k);

@@ -227,7 +227,7 @@ svg{display:block;width:100%;max-width:calc(380px * var(--illus-scale,1));height
         heater: [c.entity_heater && this._st(c.entity_heater), onoff(c.entity_heater), ''], waterer: [c.entity_waterer && this._st(c.entity_waterer), onoff(c.entity_waterer), ''],
         door: [dS, doorTxt, fin(dpos) && dpos > 0 && dpos < 100 ? `${Math.round(dpos)} %` : ''], spare: [c.entity_spare && this._st(c.entity_spare), onoff(c.entity_spare), ''],
       };
-      r.querySelectorAll('.tile').forEach((el) => {
+      r.querySelectorAll('.tile:not(.extra)').forEach((el) => {
         const k = el.dataset.k, [show, val, unit] = V[k], on = (k === 'heater' && heat) || (k === 'waterer' && warm);
         el.classList.toggle('hide', !show || val === '' || c[`show_${k}`] === false);
         el.classList.toggle('bad', (k === 'temp' && frozen) || (k === 'hum' && humBad));

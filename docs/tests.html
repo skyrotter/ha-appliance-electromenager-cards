@@ -2553,10 +2553,15 @@ const xtCards=[];
 for(const k of XT){const tag=`appliance-${k}-card`, C=customElements.get(tag); if(!C){ok(`extra_tiles ${k}: card registered`,false);continue;}
  const sts=[mk('sensor.xt',42,{unit_of_measurement:'%',friendly_name:'Extra'}),mk('sensor.e',1,{}),mk('switch.e','on'),mk('light.e','on'),mk('cover.e','open',{current_position:100}),mk('weather.e','sunny',{temperature:20}),mk('climate.e','heat',{current_temperature:20,temperature:21})];
  const h=hassOf(sts,'en'); let stub={}; try{stub=(C.getStubConfig&&C.getStubConfig(h))||{}}catch(e){}
- const el=document.createElement(tag); const cfg={entity:'sensor.e',entity_temperature:'sensor.e',entity_power:'sensor.e',entity_co2:'sensor.e',power:'sensor.e',extra_tiles:[{entity:'sensor.xt',name:'XT'}]}; for(const [kk,vv] of Object.entries(stub)) if(vv!==''&&vv!=null&&!(kk in cfg)) cfg[kk]=vv;
+ const el=document.createElement(tag); const cfg={entity:'sensor.e',entity_temperature:'sensor.e',entity_power:'sensor.e',entity_co2:'sensor.e',power:'sensor.e',entity_total_power:'sensor.e',extra_tiles:[{entity:'sensor.xt',name:'XT'}]}; for(const [kk,vv] of Object.entries(stub)) if(vv!==''&&vv!=null&&!(kk in cfg)) cfg[kk]=vv;
  try{el.setConfig(cfg);document.getElementById('g').appendChild(el);el.hass=h;xtCards.push([k,el]);}catch(e){ok(`extra_tiles ${k}: setConfig`,false,e.message);}}
 await Promise.resolve(); await Promise.resolve(); await new Promise(r=>setTimeout(r,50));
-for(const [k,el] of xtCards){const x=el.shadowRoot&&el.shadowRoot.querySelector('.tiles .tile.extra'); ok(`extra_tiles ${k}: extra tile shown`,!!x&&/XT/.test(x.textContent)&&/42/.test(x.textContent),x?x.textContent:'none'); el.remove();}
+for(const [k,el] of xtCards){const x=el.shadowRoot&&el.shadowRoot.querySelector('.tiles .tile.extra'); ok(`extra_tiles ${k}: extra tile shown`,!!x&&/XT/.test(x.textContent)&&/42/.test(x.textContent),x?x.textContent:'none');}
+// nouveau rendu une fois la tuile extra en place (changement d'état) : la boucle de rendu des tuiles ne doit pas tomber sur la tuile extra
+for(const [k,el] of xtCards){let err='';const h2=hassOf([mk('sensor.xt',43,{unit_of_measurement:'%',friendly_name:'Extra'}),mk('sensor.e',2,{}),mk('switch.e','off'),mk('light.e','off'),mk('cover.e','closed',{current_position:0}),mk('weather.e','rainy',{temperature:18}),mk('climate.e','off',{current_temperature:19,temperature:21})],'en');
+ try{el.hass=h2;}catch(e){err=e.message;} ok(`extra_tiles ${k}: re-render with the extra tile in place`,!err,err);}
+await Promise.resolve(); await Promise.resolve(); await new Promise(r=>setTimeout(r,50));
+for(const [k,el] of xtCards){const x=el.shadowRoot&&el.shadowRoot.querySelector('.tiles .tile.extra'); ok(`extra_tiles ${k}: extra tile still shown after a re-render`,!!x&&/XT/.test(x.textContent)&&/43/.test(x.textContent),x?x.textContent:'none'); el.remove();}
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

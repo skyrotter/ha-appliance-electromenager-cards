@@ -201,7 +201,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         year: [c.entity_year, this._fmt(this._num(c.entity_year), 0), this._unit(c.entity_year, 'L'), '', 'show_year'],
         total: [c.entity_total, this._fmt(this._num(c.entity_total), 0), this._unit(c.entity_total, 'L'), '', 'show_total'],
       };
-      r.querySelectorAll('.tile').forEach((el) => {
+      r.querySelectorAll('.tile:not(.extra)').forEach((el) => {
         const k = el.dataset.k, [id, val, unit, cls, opt] = V[k];
         el.className = `tile${!id || c[opt] === false ? ' hide' : ''}${cls ? ' ' + cls : ''}`;
         el.querySelector('.lbl').textContent = k === 'date' && c.date_mode !== 'next' && isNaN(days) ? this._l('date_last') : this._l(k);

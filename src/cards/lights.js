@@ -609,7 +609,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       r.getElementById('ltsb').classList.toggle('dim', st !== 'on');
       if (slider && !this._sliding) { bs.value = String(pct); r.getElementById('ltsv').textContent = `${pct} %`; }
       bs.setAttribute('aria-label', this._l('brightness'));
-      r.querySelectorAll('.tile').forEach((el) => {
+      r.querySelectorAll('.tile:not(.extra)').forEach((el) => {
         const [show, val, unit, opt] = V[el.dataset.k];
         el.classList.toggle('hide', !show || c[opt] === false);
         el.querySelector('.lbl').textContent = this._l(el.dataset.k);
