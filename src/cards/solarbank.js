@@ -187,39 +187,53 @@ ha-card .unit.uchg .gauge,ha-card .unit.udis .gauge{animation:sbpulse 2.4s ease-
   const PH = /*@asset solarbank-photo*/{};
   /* modèles : découpes (cadre en px de la photo d'origine), pile des batteries d'extension, jauge sur le bandeau / l'écran
    * solarbank3 : Solarbank 3 Pro + BP2700 ; solarbank4 : Solarbank 4 Pro (écran redessiné avec les valeurs en direct) + BP5000 */
+  /* écran des Solarbank 4 Pro / Max AC : inclinaison (skewY) de l'écran, positions des libellés et valeurs, tailles de police
+   * [libellé INPUT, valeur entrée, niveau %, libellé OUTPUT, valeur sortie] en pixels de la photo */
+  const LCDS = {
+    sb4: { a: 10.93, k: 0.193, p: [[110, 129], [109, 145], [200, 162], [267, 156], [265, 173]], fz: [8, 15, 30] },
+    max: { a: 8.77, k: 0.1543, p: [[115, 132], [114, 141], [170, 148.5], [212, 147.5], [212, 157]], fz: [4.5, 8.5, 14] },
+  };
+  const LCD = (L, i = '') => {
+    if (!L) return '';
+    const sk = ([x, y]) => `x="${x}" y="${(y - L.k * x).toFixed(1)}"`, [a, b, c] = L.fz;
+    return `<g class="lcd" transform="skewY(${L.a})"><text class="lcl" style="font-size:${a}px" ${sk(L.p[0])}>INPUT</text><text class="lcv" style="font-size:${b}px" id="sblin${i}" ${sk(L.p[1])}></text>
+      <text class="lcs" style="font-size:${c}px" id="sblsoc${i}" text-anchor="middle" ${sk(L.p[2])}></text><text class="lcl" style="font-size:${a}px" ${sk(L.p[3])}>OUTPUT</text><text class="lcv" style="font-size:${b}px" id="sblout${i}" ${sk(L.p[4])}></text></g>`;
+  };
   const MODELS = {
     // Solarbank 2 Pro (E1600) : même boîtier biseauté à bandeau lumineux que la 3 Pro, batteries BP1600 de même forme
     solarbank2: { w: 428, sb: 'sb', bp: 'bp', sbH: 270, sbVis: 270, bpTop: 268, step: 130, bpH: 186, gauge: [68, 142.5, 260, 172], yin: 150 },
     solarbank3: { w: 428, sb: 'sb', bp: 'bp', sbH: 270, sbVis: 270, bpTop: 268, step: 130, bpH: 186, gauge: [68, 142.5, 260, 172], yin: 150 },
-    solarbank4: { w: 532, sb: 'sb4', bp: 'bp4', sbH: 740, sbVis: 460, bpTop: 0, step: 276, bpH: 740, gauge: [84, 146.6, 305, 189.3], yin: 250, lcd: true },
+    solarbank4: { w: 532, sb: 'sb4', bp: 'bp4', sbH: 740, sbVis: 460, bpTop: 0, step: 276, bpH: 740, gauge: [84, 146.6, 305, 189.3], gw: [6, 4], yin: 250, lcd: LCDS.sb4 },
+    // Solarbank Max AC + BP7000 : photos Anker détourées à la même échelle (440 px), écran effacé pour y afficher les valeurs en direct
+    solarbank_max: { w: 440, cx: 220, pw: 180, sb: 'smax', bp: 'bp7', sbH: 296, sbVis: 296, bpTop: 198, step: 171.5, bpH: 270.5, gauge: [88.5, 140.8, 251, 166.7], gw: [3, 2], yin: 150, lcd: LCDS.max },
   };
   const model = (c) => MODELS[c && c.model] || MODELS.solarbank3;
   /* batteries d'extension : BP1600 / BP2700 ou BP5000, au choix sous n'importe quelle Solarbank (option battery).
    * Les photos de batterie de chaque famille sont prises sous le même angle que leur Solarbank : on garde donc toujours la photo de la
    * famille de la Solarbank (raccord propre) et on n'ajuste que la hauteur du module (BP5000 plus haute qu'une BP2700).
    * jin = hauteur, dans la photo de batterie, où finit la Solarbank qui la surmonte (la photo BP5000 contient le bas de la Solarbank 4) */
-  const BATS = { bp: { jin: 0, ratio: 130 / 428 }, bp4: { jin: 460, ratio: 276 / 532 } }; // ratio = hauteur visible d'un module / largeur
+  const BATS = { bp: { jin: 0, ratio: 130 / 428 }, bp4: { jin: 460, ratio: 276 / 532 }, bp7: { jin: 0, ratio: 171.5 / 440 } }; // ratio = hauteur visible d'un module / largeur
   const stackGeom = (M, v) => {
-    const k = { bp1600: 'bp', bp2700: 'bp', bp5000: 'bp4' }[String(v || '').toLowerCase()] || M.bp, jin = BATS[M.bp].jin;
+    const k = { bp1600: 'bp', bp2700: 'bp', bp5000: 'bp4', bp7000: 'bp7' }[String(v || '').toLowerCase()] || M.bp, jin = BATS[M.bp].jin;
     // famille BP2700 : on étire la photo en hauteur ; famille BP5000 (photo qui contient le bas de la Solarbank 4) : photo intacte, remontée
     // sous la Solarbank pour raccourcir le module visible, sans déformer le raccord
     const vz = BATS[k].ratio / BATS[M.bp].ratio, st = M.step * vz, bh = jin ? M.bpH : M.bpH * vz, y0 = jin ? M.bpTop - (1 - vz) * (M.bpH - jin) : M.bpTop;
     return (e) => ({ W: M.w, dxs: 0, H: e ? y0 + (e - 1) * st + bh : M.sbVis,
       bps: Array.from({ length: e }, (_, q) => e - 1 - q).map((j) => `<image href="${PH.img[M.bp]}" x="0" y="${(y0 + j * st).toFixed(1)}" width="${M.w}" height="${bh.toFixed(1)}" preserveAspectRatio="none"/>`).join('') });
   };
+  // batteries d'extension proposées dans l'éditeur (global et par Solarbank)
+  const BATOPTS = [['bp2700', 'BP1600 / BP2700'], ['bp5000', 'BP5000'], ['bp7000', 'BP7000']];
   const DLED = [[91.5, 356.5], [146, 366.5], [200.5, 375.5], [256, 384.5], [311, 394.5], [367.5, 403.5]]; // 6 voyants du Power Dock
   const PHOTO = (label, n, M, c = {}) => {
     // une Solarbank seule n'a pas besoin du Power Dock (il ne sert qu'à partir de deux) : affiché seulement avec show_dock: true
     const noDock = c.show_dock !== true, sm = c.smart_meter === 2 || c.smart_meter === '2' ? 'sm2' : c.smart_meter === 1 || c.smart_meter === '1' ? 'sm1' : '';
     // pile : Solarbank en haut, batteries d'extension dessous, posée sur la ligne de sol (y = 170)
     // sans Power Dock, la pile se recentre dans le dessin
-    const e = n - 1, G = stackGeom(M, c.battery)(e), H = G.H, s = Math.min(124 / G.W, 132 / H), X = (noDock ? 196 : 158) - (G.W / 2) * s, Y = 172 - H * s, bps = G.bps;
+    const e = n - 1, G = stackGeom(M, c.battery)(e), H = G.H, s = Math.min((M.pw || 124) / G.W, 132 / H), X = (noDock ? 196 : 158) - (G.W / 2) * s, Y = 172 - H * s, bps = G.bps;
     const sd = 0.15, dx = 248, dy = 174 - 452 * sd, ex = X + (G.dxs + 428) * s, yin = Y + M.yin * s, f = (v) => v.toFixed(1);
     const [gx1, gy1, gx2, gy2] = M.gauge;
     const stack = `<g transform="translate(${f(X)} ${f(Y)}) scale(${s.toFixed(4)})">${bps}<image href="${PH.img[M.sb]}" x="${G.dxs}" width="${M.w}" height="${M.sbH}"/></g>`;
-    const sk = (x, y) => `x="${x}" y="${(y - 0.193 * x).toFixed(1)}"`;
-    const lcd = M.lcd ? `<g class="lcd" transform="skewY(10.93)"><text class="lcl" ${sk(110, 129)}>INPUT</text><text class="lcv" id="sblin" ${sk(109, 145)}></text>
-      <text class="lcs" id="sblsoc" text-anchor="middle" ${sk(200, 162)}></text><text class="lcl" ${sk(267, 156)}>OUTPUT</text><text class="lcv" id="sblout" ${sk(265, 173)}></text></g>` : '';
+    const lcd = LCD(M.lcd);
     const dock = noDock ? '' : `<g transform="translate(${dx} ${f(dy)}) scale(${sd})"><image href="${PH.img.dock}" width="560" height="452"/></g>`;
     // compteur intelligent Anker (Smart Meter 1 ou 2) : posé au-dessus du Power Dock, relié par un petit câble, avec la puissance du réseau
     const mh = 56, mw = sm ? Math.round(SMS[sm][0] * mh / SMS[sm][1]) : 0, mx = 290 - mw / 2, my = 36;
@@ -244,13 +258,13 @@ ha-card .unit.uchg .gauge,ha-card .unit.udis .gauge{animation:sbpulse 2.4s ease-
       ${noDock ? '' : `<path class="trk" d="${bt}"/><path class="flow fbat" d="${bt}"/>`}
       <path class="trk" d="${out}"/><path class="flow fout" d="${out}"/>
       ${stack}
-      <g transform="translate(${f(X + G.dxs * s)} ${f(Y)}) scale(${s.toFixed(4)})"><line class="gtrack" ${M.lcd ? 'style="stroke-width:6"' : ''} x1="${gx1}" y1="${gy1}" x2="${gx2}" y2="${gy2}"/><line class="gauge" id="sbgauge" ${M.lcd ? 'style="stroke-width:4"' : ''} x1="${gx1}" y1="${gy1}" x2="${gx1}" y2="${gy1}"/>${lcd}</g>
+      <g transform="translate(${f(X + G.dxs * s)} ${f(Y)}) scale(${s.toFixed(4)})"><line class="gtrack" ${M.gw ? `style="stroke-width:${M.gw[0]}"` : ''} x1="${gx1}" y1="${gy1}" x2="${gx2}" y2="${gy2}"/><line class="gauge" id="sbgauge" ${M.gw ? `style="stroke-width:${M.gw[1]}"` : ''} x1="${gx1}" y1="${gy1}" x2="${gx1}" y2="${gy1}"/>${lcd}</g>
       ${dock}
       ${noDock ? '' : `<g transform="translate(${dx} ${f(dy)}) scale(${sd})">${DLED.map(([x, y], i) => `<ellipse class="dled" style="--i:${i}" cx="${x}" cy="${y}" rx="10" ry="2.8" transform="rotate(10.3 ${x} ${y})"/>`).join('')}</g>`}
       ${meter}${c.entity_ac_socket ? ACS('sbac', X - 2, 166, 'end') : ''}
-      <path class="bolt" transform="translate(${f(X + (G.dxs + 214) * s - 46)} ${f(Y - 28)}) scale(.62)" d="M6 0 l-14 19 h8.5 l-4.5 16 l15 -20.5 h-9 z"/>
-      <path class="arr" transform="translate(${f(X + (G.dxs + 214) * s - 46)} ${f(Y - 28)}) scale(.62)" d="M0 0 l-12 13 h7 v18 h10 v-18 h7 z"/>
-      <text class="soc" x="${f(X + (G.dxs + 214) * s)}" y="${f(Y - 8)}" id="sbsoc"></text>
+      <path class="bolt" transform="translate(${f(X + (G.dxs + (M.cx || 214)) * s - 46)} ${f(Y - 28)}) scale(.62)" d="M6 0 l-14 19 h8.5 l-4.5 16 l15 -20.5 h-9 z"/>
+      <path class="arr" transform="translate(${f(X + (G.dxs + (M.cx || 214)) * s - 46)} ${f(Y - 28)}) scale(.62)" d="M0 0 l-12 13 h7 v18 h10 v-18 h7 z"/>
+      <text class="soc" x="${f(X + (G.dxs + (M.cx || 214)) * s)}" y="${f(Y - 8)}" id="sbsoc"></text>
       ${node(34, 'nsol', 'sbws', sun)}${node(372, 'nout', 'sbwo', plug)}</svg>`;
   };
 
@@ -280,16 +294,14 @@ ha-card .unit.uchg .gauge,ha-card .unit.udis .gauge{animation:sbpulse 2.4s ease-
     const units = U.map((u, i) => {
       const M = u.M, e = u.e, G = stackGeom(M, u.bat)(e), H = G.H, s = Math.min((slot - 16) / G.W, 124 / H);
       const cx = x0 + slot * i + slot / 2, X = cx - (G.W / 2) * s, Y = fl - H * s, [gx1, gy1, gx2, gy2] = M.gauge, sc = s.toFixed(4), bps = G.bps;
-      const sk = (x, y) => `x="${x}" y="${(y - 0.193 * x).toFixed(1)}"`;
-      const lcd = M.lcd ? `<g class="lcd" transform="skewY(10.93)"><text class="lcl" ${sk(110, 129)}>INPUT</text><text class="lcv" id="sblin${i}" ${sk(109, 145)}></text>
-        <text class="lcs" id="sblsoc${i}" text-anchor="middle" ${sk(200, 162)}></text><text class="lcl" ${sk(267, 156)}>OUTPUT</text><text class="lcv" id="sblout${i}" ${sk(265, 173)}></text></g>` : '';
+      const lcd = LCD(M.lcd, i);
       // câble mural : part de l'arrière de la Solarbank, monte, rejoint le dessous du Power Dock (les plus éloignées passent au-dessus)
       const d = Math.abs(i - (n - 1) / 2), by = busY - d * 5, ax = dcx + (i - (n - 1) / 2) * 9, ux = X + G.W * s * 0.8, dir = ax > ux ? 1 : -1;
       const bus = `M${f(ux)} ${f(Y + 14)}V${f(by + 4)}Q${f(ux)} ${f(by)} ${f(ux + 4 * dir)} ${f(by)}H${f(ax - 4 * dir)}Q${f(ax)} ${f(by)} ${f(ax)} ${f(by - 4)}V${f(dy + dh - 10)}`;
       return `<g class="unit" id="sbu${i}"><path class="trk" d="${bus}"/><path class="flow fu" d="${bus}"/>
         <g transform="translate(${f(X)} ${f(Y)}) scale(${sc})">${bps}<g transform="translate(${G.dxs} 0)"><image href="${PH.img[M.sb]}" width="${M.w}" height="${M.sbH}"/>
-        <line class="gtrack" ${M.lcd ? 'style="stroke-width:6"' : ''} x1="${gx1}" y1="${gy1}" x2="${gx2}" y2="${gy2}"/><line class="gauge" id="sbg${i}" ${M.lcd ? 'style="stroke-width:4"' : ''} x1="${gx1}" y1="${gy1}" x2="${gx1}" y2="${gy1}"/>${lcd}</g></g>
-        <text class="soc" id="sbsoc${i}" x="${f(X + (G.dxs + 214) * s)}" y="${f(Y - 7)}"></text>
+        <line class="gtrack" ${M.gw ? `style="stroke-width:${M.gw[0]}"` : ''} x1="${gx1}" y1="${gy1}" x2="${gx2}" y2="${gy2}"/><line class="gauge" id="sbg${i}" ${M.gw ? `style="stroke-width:${M.gw[1]}"` : ''} x1="${gx1}" y1="${gy1}" x2="${gx1}" y2="${gy1}"/>${lcd}</g></g>
+        <text class="soc" id="sbsoc${i}" x="${f(X + (G.dxs + (M.cx || 214)) * s)}" y="${f(Y - 7)}"></text>
         <text class="un" id="sbun${i}" x="${cx}" y="${fl + 13}"></text>
         <g transform="translate(${cx - 25} ${fl + 18}) scale(.5)">${SUN}</g><text class="uv" id="sbus${i}" x="${cx - 10}" y="${fl + 27.5}"></text>
         ${u.hasAc ? ACS(`sbac${i}`, cx - 25, fl + 41.5) : ''}</g>`;
@@ -502,11 +514,11 @@ ha-card .unit.uchg .gauge,ha-card .unit.udis .gauge{animation:sbpulse 2.4s ease-
         { name: 'style', selector: { select: { mode: 'dropdown', options: ['photo', 'illustration'].map((v) => ({ value: v, label: (T[window.applianceLang(T, this._c, this._hass)] || T.en)[`style_${v}`] || T.en[`style_${v}`] })) } } },
         { name: 'model', selector: { select: { mode: 'dropdown', options: Object.keys(MODELS).map((v) => ({ value: v, label: (T[window.applianceLang(T, this._c, this._hass)] || T.en)[`model_${v}`] || T.en[`model_${v}`] })) } } },
         // liste visuelle des Solarbank du Power Dock (HA récent : sélecteur objet à champs ; sinon repli sur l'éditeur YAML d'objet)
-        { name: 'battery', selector: { select: { mode: 'dropdown', options: [{ value: '', label: tr('battery_auto') }, { value: 'bp2700', label: 'BP1600 / BP2700' }, { value: 'bp5000', label: 'BP5000' }] } } },
+        { name: 'battery', selector: { select: { mode: 'dropdown', options: [{ value: '', label: tr('battery_auto') }, ...BATOPTS.map(([value, label]) => ({ value, label }))] } } },
         { name: 'units', selector: { object: { multiple: true, label_field: 'name', description_field: 'model', fields: {
           name: { label: tr('f_unit_name'), selector: { text: {} } },
           model: { label: tr('f_unit_model'), selector: { select: { mode: 'dropdown', options: Object.keys(MODELS).map((v) => ({ value: v, label: tr(`model_${v}`) })) } } },
-          battery: { label: tr('f_unit_battery'), selector: { select: { mode: 'dropdown', options: [{ value: '', label: tr('battery_auto') }, { value: 'bp2700', label: 'BP1600 / BP2700' }, { value: 'bp5000', label: 'BP5000' }] } } },
+          battery: { label: tr('f_unit_battery'), selector: { select: { mode: 'dropdown', options: [{ value: '', label: tr('battery_auto') }, ...BATOPTS.map(([value, label]) => ({ value, label }))] } } },
           expansion: { label: tr('f_unit_expansion'), selector: { number: { min: 0, max: 5, step: 1, mode: 'box' } } },
           entity_expansion: { label: tr('f_unit_entity_expansion'), selector: { entity: { domain: ['sensor', 'number', 'input_number'] } } },
           entity_soc: { label: tr('f_unit_entity_soc'), selector: { entity: { domain: 'sensor' } } },
