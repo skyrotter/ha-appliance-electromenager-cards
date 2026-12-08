@@ -294,6 +294,7 @@ Clique num cartão para consultar as opções e os exemplos.
 | [Ventoinha de teto](docs/cards/ceiling-fan.md) | `custom:appliance-ceiling-fan-card` |
 | [Carregador de baterias de ferramentas](docs/cards/tool-charger.md) | `custom:appliance-tool-charger-card` |
 | [Balança inteligente (fotografia Withings)](docs/cards/scale.md) | `custom:appliance-scale-card` |
+| [Medidor de tensão (fotografia ou desenho)](docs/cards/blood-pressure.md) | `custom:appliance-blood-pressure-card` |
 | [Torneira inteligente (válvula de jardim Zigbee)](docs/cards/smart-tap.md) | `custom:appliance-smart-tap-card` |
 | [Válvula de água motorizada (atuador de válvula de esfera)](docs/cards/water-valve.md) | `custom:appliance-water-valve-card` |
 | [Descalcificador de água (Culligan ou genérico: depósito de resina, depósito de salmoura)](docs/cards/water-softener.md) | `custom:appliance-water-softener-card` |
