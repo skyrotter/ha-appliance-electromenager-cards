@@ -2248,9 +2248,14 @@ ok('no page errors',__errors.length===0,__errors.join('; '));
  c=card('washer',{power:'sensor.p',switch:'switch.s',tap_action:{action:'toggle'},hide_zero_power:false},[mk('sensor.p',0,W),mk('switch.s','on')]); e=ev(c); c.sr.querySelector('.stats .tile,[data-entity]')?.click();
  ok('stat tile keeps more-info',e.length===1&&e[0][0]==='hass-more-info'&&!c.h.calls.length,JSON.stringify(e));
  const ch=card('washer',{power:'sensor.p',switch:'switch.s',hold_action:{action:'more-info'},tap_action:{action:'toggle'}},[mk('sensor.p',0,W),mk('switch.s','on')]); const eh=ev(ch);
- il(ch).dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0}));
- setTimeout(()=>{il(ch).dispatchEvent(new PointerEvent('pointerup',{bubbles:true})); il(ch).click();
-  ok('hold: hold_action, then no tap',eh.length===1&&eh[0][0]==='hass-more-info'&&!ch.h.calls.length,JSON.stringify(eh)+JSON.stringify(ch.h.calls));},600);}
+ il(ch).dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0,pointerType:'mouse'}));
+ // souris : rien tant que le bouton est tenu, l'action part au relâchement (#878 : fenêtre de confirmation refermée par le relâchement)
+ setTimeout(()=>{ok('hold (mouse): nothing before release',!eh.length,JSON.stringify(eh)); il(ch).dispatchEvent(new PointerEvent('pointerup',{bubbles:true,composed:true,pointerType:'mouse'})); il(ch).click();
+  setTimeout(()=>ok('hold: hold_action, then no tap',eh.length===1&&eh[0][0]==='hass-more-info'&&!ch.h.calls.length,JSON.stringify(eh)+JSON.stringify(ch.h.calls)),20);},600);
+ // doigt : l'action part au bout de 0,5 s, sans attendre le relâchement
+ const ct=card('washer',{power:'sensor.p',hold_action:{action:'more-info'}},[mk('sensor.p',0,W)]); const et=ev(ct);
+ il(ct).dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0,pointerType:'touch'}));
+ setTimeout(()=>ok('hold (touch): fires while held',et.length===1&&et[0][0]==='hass-more-info',JSON.stringify(et)),600);}
 // climate / water_heater entity used as temperature or setpoint (state is a mode, values in attributes) — issue #94
 {const D=mk('climate.daikin','off',{current_temperature:20,temperature:25});
  const txt=(c)=>c.sr.getElementById('stats').textContent.replace(/\s+/g,' ');
