@@ -4631,6 +4631,14 @@ const isOn = (st) => !!st && String(st.state).toLowerCase() === "on";
 let SEQ = 0;
 
 // energy_period : périodes calendaires, puis glissantes (durée en jours)
+// appui long (hold_action) : au doigt, l'action part au bout de 0,5 s ; à la souris / au stylet, elle attend le relâchement du bouton,
+// sinon le relâchement hors de la fenêtre de confirmation (dialog modal) la referme aussitôt dans Chrome ;
+// setTimeout : la fenêtre s'ouvre après le clic qui suit le relâchement, qui la fermerait lui aussi
+window.__acOnRelease = (down, run) => {
+  if (down && down.pointerType === "touch") { run(); return; }
+  const end = (e) => { window.removeEventListener("pointerup", end, true); window.removeEventListener("pointercancel", end, true); if (e.type === "pointerup") setTimeout(run, 0); };
+  window.addEventListener("pointerup", end, true); window.addEventListener("pointercancel", end, true);
+};
 const ROLLING = { "24h": 1, "7d": 7, "30d": 30 };
 const PERIODS = ["day", "week", "month", ...Object.keys(ROLLING)];
 // energy_tile_period / cost_tile_period : période d'un capteur fourni par l'utilisateur (texte de l'en-tête seulement, rien n'est calculé)
@@ -4876,7 +4884,7 @@ class ApplianceCardBase extends HTMLElement {
       this._held = false;
       if (!this._config.hold_action || (ev.button != null && ev.button > 0)) return;
       stop();
-      this._holdTimer = setTimeout(() => { this._held = true; this._action(this._config.hold_action); }, 500);
+      this._holdTimer = setTimeout(() => { this._held = true; window.__acOnRelease(ev, () => this._action(this._config.hold_action)); }, 500);
     });
     ["pointerup", "pointerleave", "pointercancel"].forEach((t) => il.addEventListener(t, stop));
     il.addEventListener("contextmenu", (ev) => { if (this._config.hold_action) ev.preventDefault(); });

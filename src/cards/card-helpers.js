@@ -399,7 +399,7 @@
       const c = cfg();
       if (!c.hold_action || (ev.button != null && ev.button > 0)) return;
       stop();
-      timer = setTimeout(() => { held = true; window.applianceRunAction(el, c.hold_action); }, 500);
+      timer = setTimeout(() => { held = true; window.__acOnRelease(ev, () => window.applianceRunAction(el, c.hold_action)); }, 500);
     });
     ['pointerup', 'pointerleave', 'pointercancel'].forEach((t) => target.addEventListener(t, stop));
     target.addEventListener('contextmenu', (ev) => { if (cfg().hold_action) ev.preventDefault(); });

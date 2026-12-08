@@ -437,7 +437,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         this._held = false;
         if (!this._c.hold_action || (ev.button != null && ev.button > 0)) return;
         stop();
-        this._holdTimer = setTimeout(() => { this._held = true; this._run(this._c.hold_action); }, 500);
+        this._holdTimer = setTimeout(() => { this._held = true; window.__acOnRelease(ev, () => this._run(this._c.hold_action)); }, 500);
       });
       ['pointerup', 'pointerleave', 'pointercancel'].forEach((t) => stage.addEventListener(t, stop));
       stage.addEventListener('contextmenu', (ev) => { if (this._c.hold_action) ev.preventDefault(); });
