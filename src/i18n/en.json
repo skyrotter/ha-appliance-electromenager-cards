@@ -4117,6 +4117,7 @@
     "battery_auto": "Same as the Solarbank",
     "f_smart_meter": "Smart Meter (Anker)",
     "f_entity_meter": "Smart Meter power (grid)",
+    "f_entity_ac_socket": "Backup AC socket power",
     "f_show_dock": "Show the Power Dock",
     "f_entity_solar": "Solar power (W)",
     "f_entity_output": "Output power to home (W)",
@@ -4175,6 +4176,7 @@
     "f_unit_entity_capacity": "Capacity entity",
     "f_unit_capacity_wh": "Capacity (Wh)",
     "f_unit_invert_power": "Invert battery power",
+    "f_unit_entity_ac_socket": "AC socket power (backup)",
     "f_show_units": "Row per Solarbank"
   }
 }

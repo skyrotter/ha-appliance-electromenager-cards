@@ -3103,6 +3103,7 @@
     "battery_auto": "Wie die Solarbank",
     "f_smart_meter": "Smart Meter (Anker)",
     "f_entity_meter": "Smart-Meter-Leistung (Netz)",
+    "f_entity_ac_socket": "Leistung der AC-Steckdose (Notstrom)",
     "f_show_dock": "Power Dock anzeigen",
     "f_entity_solar": "Solarleistung (W)",
     "f_entity_output": "Ausgangsleistung ins Haus (W)",
@@ -3161,6 +3162,7 @@
     "f_unit_entity_capacity": "Kapazitäts-Entität",
     "f_unit_capacity_wh": "Kapazität (Wh)",
     "f_unit_invert_power": "Batterieleistung invertieren",
+    "f_unit_entity_ac_socket": "Leistung der AC-Steckdose (Notstrom)",
     "f_show_units": "Zeile pro Solarbank"
   }
 }

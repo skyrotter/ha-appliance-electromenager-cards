@@ -4117,6 +4117,7 @@
     "battery_auto": "Comme la Solarbank",
     "f_smart_meter": "Compteur intelligent (Anker)",
     "f_entity_meter": "Puissance du compteur (réseau)",
+    "f_entity_ac_socket": "Puissance de la prise de secours (AC)",
     "f_show_dock": "Afficher le Power Dock (station d'accueil)",
     "f_entity_solar": "Puissance solaire (W)",
     "f_entity_output": "Puissance de sortie vers la maison (W)",
@@ -4175,6 +4176,7 @@
     "f_unit_entity_capacity": "Entité capacité",
     "f_unit_capacity_wh": "Capacité (Wh)",
     "f_unit_invert_power": "Inverser la puissance batterie",
+    "f_unit_entity_ac_socket": "Puissance de la prise de secours (AC)",
     "f_show_units": "Ligne par Solarbank"
   }
 }
