@@ -10,6 +10,7 @@
 |---|---|
 | `svg` (default) | a generic white humidifier drawn in SVG |
 | `smartmi` | cut-out photo of the Smartmi Evaporative Humidifier 2 |
+| `xiaomi2` | photo of the Xiaomi Smart Humidifier 2: no screen, its vertical water window fills with blue from `water_level` (red when low) |
 
 Both share the same animated layers: the LCD is redrawn with the real values (humidity, fan speed letter `A` / 1 / 2 / 3, water level bar, `DRY` / `CLEAN`), mist rises from the top while it humidifies, and the Clean button glows during cleaning.
 
@@ -36,7 +37,7 @@ Both share the same animated layers: the LCD is redrawn with the real values (hu
 | `water_level` | tank level in % (drives the bar of the LCD and the **Tank** tile) |
 | `low_water` | optional `binary_sensor` of the "tank almost empty" alert |
 | `water_low` | **Low water** at or below this level (default 20 %) |
-| `style` | `svg` or `smartmi` |
+| `style` | `svg`, `smartmi` or `xiaomi2` |
 | `show_status`, `show_controls`, `show_humidity`, `show_target`, `show_temperature`, `show_tank`, `show_fan` | turn the badge, the buttons and each tile on or off (a tile without data is hidden) |
 | `compact`, `animations`, `labels`, `language`, `illustration_size`, `transparent`, `tap_action`, `hold_action` | same as the other cards |
 
