@@ -63,7 +63,7 @@ units:
 
 In the visual editor each Solarbank is an item of the `units` list with its own model, expansion batteries and entities. In YAML the keys are `entity_soc`, `entity_solar`, `entity_output`… (not `entity:`), and `model` / `expansion` are set per unit, so different models can be mixed.
 
-The expansion batteries do not have to match the Solarbank: `battery: bp2700` (BP1600 / BP2700) or `battery: bp5000` sets their model, per unit or for the whole card (default: the one that goes with the Solarbank). For example a Solarbank 4 Pro on a BP2700, a Solarbank 2 Pro on a BP2700 and a Solarbank 3 Pro on a BP5000.
+The expansion batteries do not have to match the Solarbank: `battery: bp2700` (BP1600 / BP2700), `battery: bp5000` or `battery: bp7000` sets their model, per unit or for the whole card (default: the one that goes with the Solarbank). For example a Solarbank 4 Pro on a BP2700, a Solarbank 2 Pro on a BP2700 and a Solarbank 3 Pro on a BP5000.
 
 Each unit accepts `name`, `battery`, `model`, `expansion` / `entity_expansion`, `entity_soc`, `entity_solar`, `entity_output`, `entity_battery_power` (otherwise solar − output), `invert_power`, `entity_capacity` / `capacity_wh`, `entity_ac_socket` (power of the backup AC socket of the Solarbank 3 / 4, e.g. `sensor.solarbank_4_e5000_pro_ac_steckdose`). `units` is ignored with `style: illustration`.
 
@@ -71,7 +71,7 @@ Each unit accepts `name`, `battery`, `model`, `expansion` / `entity_expansion`, 
 
 | Option | Default | Role |
 |---|---|---|
-| `model` | `solarbank3` | Photo version: `solarbank2` (Solarbank 2 Pro + BP1600), `solarbank3` (Solarbank 3 Pro + BP2700) or `solarbank4` (Solarbank 4 Pro + BP5000, the screen shows the live solar input, charge and output) |
+| `model` | `solarbank3` | Photo version: `solarbank2` (Solarbank 2 Pro + BP1600), `solarbank3` (Solarbank 3 Pro + BP2700) `solarbank4` (Solarbank 4 Pro + BP5000) or `solarbank_max` (Solarbank Max AC, 7 kWh, + BP7000 of 7 kWh each, up to 5). The screen of the Solarbank 4 Pro and Max AC shows the live solar input, charge and output |
 | `units` | | Several Solarbanks on one Power Dock (1 to 4), see below. Visual list in the editor (recent Home Assistant), or YAML |
 | `show_dock` | `false` | A single Solarbank works without the Power Dock (it is only needed from two Solarbanks), so it is hidden by default and the output leaves the Solarbank directly. `true` shows the dock and its LEDs. Photo style, without `units` |
 | `entity_ac_socket` | | Power of the **backup AC socket** of the Solarbank 3 / 4 (W): socket icon and power next to the Solarbank, lit while it supplies. Photo style (per unit with `units`) |
