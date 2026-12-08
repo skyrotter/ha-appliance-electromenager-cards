@@ -216,7 +216,7 @@ ha-card .unit.uchg .gauge,ha-card .unit.udis .gauge{animation:sbpulse 2.4s ease-
       <text class="lcs" id="sblsoc" text-anchor="middle" ${sk(200, 162)}></text><text class="lcl" ${sk(267, 156)}>OUTPUT</text><text class="lcv" id="sblout" ${sk(265, 173)}></text></g>` : '';
     const dock = noDock ? '' : `<g transform="translate(${dx} ${f(dy)}) scale(${sd})"><image href="${PH.img.dock}" width="560" height="452"/></g>`;
     // compteur intelligent Anker (Smart Meter 1 ou 2) : posé au-dessus du Power Dock, relié par un petit câble, avec la puissance du réseau
-    const SMS = { sm1: [174, 260], sm2: [91, 260] }, mh = 56, mw = sm ? Math.round(SMS[sm][0] * mh / SMS[sm][1]) : 0, mx = 290 - mw / 2, my = 36;
+    const mh = 56, mw = sm ? Math.round(SMS[sm][0] * mh / SMS[sm][1]) : 0, mx = 290 - mw / 2, my = 36;
     const meter = sm ? `<path class="trk" d="M290 ${my + mh - 2}V${noDock ? 150 : f(dy + 4)}"/><image href="${PH.img[sm]}" x="${f(mx)}" y="${my}" width="${mw}" height="${mh}"/><text class="mtv" id="sbmeter" x="290" y="${my - 5}"></text>` : '';
     // nœud rond : anneau coloré, valeur au centre, libellé dessous
     const node = (cx, cls, id, ic) => `<g class="node ${cls}"><circle class="nbg" cx="${cx}" cy="70" r="27"/><circle class="nring" cx="${cx}" cy="70" r="27"/>
@@ -251,9 +251,14 @@ ha-card .unit.uchg .gauge,ha-card .unit.udis .gauge{animation:sbpulse 2.4s ease-
   /* ---- plusieurs Solarbank (2 à 4) branchées sur un même Power Dock : option units ----
    * chaque unité a sa pile (Solarbank 3 Pro ou 4 Pro + ses batteries d'extension), sa jauge, son entrée solaire au-dessus et
    * son câble vers le Power Dock (bleu quand elle alimente, vert quand elle se recharge) ; le Power Dock part vers la sortie */
-  const UNITS = (label, U) => {
+  const SMS = { sm1: [174, 260], sm2: [91, 260] }; // taille des photos détourées du Smart Meter 1 / 2
+  const smKey = (c) => (c.smart_meter === 2 || c.smart_meter === '2' ? 'sm2' : c.smart_meter === 1 || c.smart_meter === '1' ? 'sm1' : '');
+  const UNITS = (label, U, c = {}) => {
     const n = U.length, slot = n > 3 ? 98 : 108, x0 = 12, fl = 186, sd = 0.15, dw = 560 * sd, dh = 452 * sd, dx = x0 + n * slot + 8, dy = fl + 2 - dh, f = (v) => v.toFixed(1);
     const ncx = dx + dw + 44, ncy = 72, W = ncx + 34, Hv = fl + 10 + n * 4;
+    // Smart Meter 1 / 2 : posé au sol sous la sortie maison, avec la puissance du réseau dessous
+    const sm = smKey(c), mh = 58, mw = sm ? Math.round(SMS[sm][0] * mh / SMS[sm][1]) : 0, my = fl - mh - 1;
+    const meter = sm ? `<image href="${PH.img[sm]}" x="${(ncx - mw / 2).toFixed(1)}" y="${my}" width="${mw}" height="${mh}"/><text class="mtv" id="sbmeter" x="${ncx}" y="${fl + 9}"></text>` : '';
     const sun = '<circle cx="12" cy="12" r="5" class="ng"/><path class="ngs" d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M19.4 4.6l-2.1 2.1M6.7 17.3l-2.1 2.1"/>';
     const plug = '<path class="ng" d="M8 2h2v5H8zM14 2h2v5h-2zM6 7h12v4a6 6 0 0 1-5 5.9V22h-2v-5.1A6 6 0 0 1 6 11z"/>';
     const units = U.map((u, i) => {
@@ -285,7 +290,7 @@ ha-card .unit.uchg .gauge,ha-card .unit.udis .gauge{animation:sbpulse 2.4s ease-
       ${DLED.map(([x, y], i) => `<ellipse class="dled" style="--i:${i}" cx="${x}" cy="${y}" rx="10" ry="2.8" transform="rotate(10.3 ${x} ${y})"/>`).join('')}</g>
       <text class="soc" id="sbsoc" x="${f(dx + dw / 2)}" y="${f(dy - 8)}"></text>
       <g class="node nout"><circle class="nbg" cx="${ncx}" cy="${ncy}" r="27"/><circle class="nring" cx="${ncx}" cy="${ncy}" r="27"/>
-      <g transform="translate(${ncx - 6} ${ncy - 20}) scale(.5)">${plug}</g><text class="nv" id="sbwo" x="${ncx}" y="${ncy + 11}"></text><text class="nl" id="sbwol" x="${ncx}" y="${ncy + 43}"></text></g></svg>`;
+      <g transform="translate(${ncx - 6} ${ncy - 20}) scale(.5)">${plug}</g><text class="nv" id="sbwo" x="${ncx}" y="${ncy + 11}"></text><text class="nl" id="sbwol" x="${ncx}" y="${ncy + 43}"></text></g>${meter}</svg>`;
   };
 
   const Base = window.ApplianceStandaloneBase || HTMLElement;
@@ -365,7 +370,7 @@ ha-card .unit.uchg .gauge,ha-card .unit.udis .gauge{animation:sbpulse 2.4s ease-
       root.innerHTML = `<style>${CSS}</style><ha-card>
         <div class="head"><div class="title" id="sbtitle"></div><div class="badge" id="sbbadge"></div></div>
         <div class="alert" id="sbalert"></div>
-        ${K.U.length ? UNITS(c.name || this._t('name'), K.U) : c.style === 'illustration' ? SVG(c.name || this._t('name'), K.n) : PHOTO(c.name || this._t('name'), K.n, model(c), c)}
+        ${K.U.length ? UNITS(c.name || this._t('name'), K.U, c) : c.style === 'illustration' ? SVG(c.name || this._t('name'), K.n) : PHOTO(c.name || this._t('name'), K.n, model(c), c)}
         ${K.U.length && c.show_units !== false ? `<div class="units">${K.U.map((u, i) => `<div class="urow" data-i="${i}"><div class="n"><i class="d"></i><span class="un-n" style="display:inline"></span></div>
           <span class="s"><ha-icon icon="mdi:battery"></ha-icon><b></b></span><span class="p"><ha-icon icon="mdi:solar-power"></ha-icon><b></b></span><span class="o"><ha-icon icon="mdi:home-lightning-bolt"></ha-icon><b></b></span></div>`).join('')}</div>` : ''}
         <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${window.applianceIcon(c, k, ic)}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>

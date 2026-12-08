@@ -74,7 +74,7 @@ Each unit accepts `name`, `battery`, `model`, `expansion` / `entity_expansion`, 
 | `model` | `solarbank3` | Photo version: `solarbank2` (Solarbank 2 Pro + BP1600), `solarbank3` (Solarbank 3 Pro + BP2700) or `solarbank4` (Solarbank 4 Pro + BP5000, the screen shows the live solar input, charge and output) |
 | `units` | | Several Solarbanks on one Power Dock (1 to 4), see below. Visual list in the editor (recent Home Assistant), or YAML |
 | `show_dock` | `true` | `false` for a **single Solarbank without the Power Dock** (the dock is only needed from two Solarbanks): the dock and its LEDs disappear and the output leaves the Solarbank directly. Photo style |
-| `smart_meter` | | `1` or `2`: shows the **Anker Solix Smart Meter 1 / 2** (cut-out photo) above the dock, with its grid power from `entity_meter` (sensor, W or kW). Photo style |
+| `smart_meter` | | `1` or `2`: shows the **Anker Solix Smart Meter 1 / 2** (cut-out photo) above the dock (under the house output with `units`), with its grid power from `entity_meter` (sensor, W or kW). Photo style |
 | `show_units` | `true` | One row per Solarbank under the picture (`units`) |
 | `style` | `photo` | `photo` (product photos) or `illustration` (drawing with panels and house) |
 | `entity_soc` | | Charge level (%) |
