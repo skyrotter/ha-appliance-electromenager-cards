@@ -92,6 +92,10 @@ ha-card .unit.uchg .gauge,ha-card .unit.udis .gauge{animation:sbpulse 2.4s ease-
 .unit.uchg .fu{stroke:var(--sb-ok);opacity:1;filter:drop-shadow(0 0 2px var(--sb-ok));animation:sbdash var(--fs,1.2s) linear infinite reverse}
 .fus{stroke:var(--sb-sun)}.unit.upv .fus{opacity:1;filter:drop-shadow(0 0 2px var(--sb-sun));animation:sbdash var(--fs,1.2s) linear infinite}
 .unit.upv .ng{fill:var(--sb-sun)}.unit.upv .ngs{stroke:var(--sb-sun)}
+.acb{fill:none;stroke:#8b929b;stroke-width:1.5}.ach{fill:#8b929b}.act{fill:var(--primary-text-color);font:700 10.5px system-ui,sans-serif}
+.acon .acb{stroke:var(--sb-out);filter:drop-shadow(0 0 3px var(--sb-out))}.acon .ach{fill:var(--sb-out)}
+/* tableau électrique (Smart Meter) de la vue units */
+.epb{fill:#e9ecef;stroke:#b9c0c8;stroke-width:1}.epi{fill:#f7f8f9;stroke:#d3d8de;stroke-width:.8}.rail{fill:#b3bac2}.brk{fill:#fff;stroke:#c3c9d0;stroke-width:.6}.brl{fill:#4a4f57}
 .units{display:grid;gap:4px;margin-bottom:6px}.urow{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,auto);gap:10px;align-items:center;background:var(--ac-tile-bg,rgba(127,127,127,.09));border-radius:10px;padding:4px 9px;cursor:pointer;font-size:12px}
 .urow .n{font-weight:600;color:var(--primary-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.urow span{display:flex;align-items:center;gap:3px;white-space:nowrap;color:var(--primary-text-color);font-weight:600}
 .urow ha-icon{--mdc-icon-size:14px;color:var(--secondary-text-color)}.urow .d{width:8px;height:8px;border-radius:50%;background:var(--ulc);flex:none;display:inline-block;margin-right:6px}.urow.uoff .d{background:#8b929b}
@@ -205,9 +209,11 @@ ha-card .unit.uchg .gauge,ha-card .unit.udis .gauge{animation:sbpulse 2.4s ease-
   };
   const DLED = [[91.5, 356.5], [146, 366.5], [200.5, 375.5], [256, 384.5], [311, 394.5], [367.5, 403.5]]; // 6 voyants du Power Dock
   const PHOTO = (label, n, M, c = {}) => {
-    const noDock = c.show_dock === false, sm = c.smart_meter === 2 || c.smart_meter === '2' ? 'sm2' : c.smart_meter === 1 || c.smart_meter === '1' ? 'sm1' : '';
+    // une Solarbank seule n'a pas besoin du Power Dock (il ne sert qu'à partir de deux) : affiché seulement avec show_dock: true
+    const noDock = c.show_dock !== true, sm = c.smart_meter === 2 || c.smart_meter === '2' ? 'sm2' : c.smart_meter === 1 || c.smart_meter === '1' ? 'sm1' : '';
     // pile : Solarbank en haut, batteries d'extension dessous, posée sur la ligne de sol (y = 170)
-    const e = n - 1, G = stackGeom(M, c.battery)(e), H = G.H, s = Math.min(124 / G.W, 132 / H), X = 158 - (G.W / 2) * s, Y = 172 - H * s, bps = G.bps;
+    // sans Power Dock, la pile se recentre dans le dessin
+    const e = n - 1, G = stackGeom(M, c.battery)(e), H = G.H, s = Math.min(124 / G.W, 132 / H), X = (noDock ? 196 : 158) - (G.W / 2) * s, Y = 172 - H * s, bps = G.bps;
     const sd = 0.15, dx = 248, dy = 174 - 452 * sd, ex = X + (G.dxs + 428) * s, yin = Y + M.yin * s, f = (v) => v.toFixed(1);
     const [gx1, gy1, gx2, gy2] = M.gauge;
     const stack = `<g transform="translate(${f(X)} ${f(Y)}) scale(${s.toFixed(4)})">${bps}<image href="${PH.img[M.sb]}" x="${G.dxs}" width="${M.w}" height="${M.sbH}"/></g>`;
@@ -225,7 +231,7 @@ ha-card .unit.uchg .gauge,ha-card .unit.udis .gauge{animation:sbpulse 2.4s ease-
     const plug = '<path class="ng" d="M8 2h2v5H8zM14 2h2v5h-2zM6 7h12v4a6 6 0 0 1-5 5.9V22h-2v-5.1A6 6 0 0 1 6 11z"/>';
     const pv = `M61 70C96 70 ${f(X - 30)} ${f(yin)} ${f(X + 6)} ${f(yin)}`, bt = noDock ? '' : `M${f(ex - 16)} 166C${f(ex + 6)} 172 ${dx - 6} 172 ${dx + 10} 162`;
     // sans station d'accueil, la sortie part directement de la Solarbank
-    const out = noDock ? `M${f(ex - 4)} ${f(yin)}C${f(ex + 60)} ${f(yin)} 352 130 369 97` : `M${dx + 78} ${f(dy + 24)}C352 ${f(dy + 24)} 362 112 369 97`;
+    const out = noDock ? `M${f(ex - 4)} ${f(yin)}C${f(ex + 40)} ${f(yin)} 318 70 345 70` : `M${dx + 78} ${f(dy + 24)}C352 ${f(dy + 24)} 362 112 369 97`;
     return `<svg class="sb photo" viewBox="0 0 400 200" role="img" aria-label="${String(label).replace(/[&<>"]/g, '')}"><defs>
       <radialGradient id="sbaura"><stop offset="0" stop-color="var(--lc)" stop-opacity=".28"/><stop offset="1" stop-color="var(--lc)" stop-opacity="0"/></radialGradient>
       <linearGradient id="sbfade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient>
@@ -241,7 +247,7 @@ ha-card .unit.uchg .gauge,ha-card .unit.udis .gauge{animation:sbpulse 2.4s ease-
       <g transform="translate(${f(X + G.dxs * s)} ${f(Y)}) scale(${s.toFixed(4)})"><line class="gtrack" ${M.lcd ? 'style="stroke-width:6"' : ''} x1="${gx1}" y1="${gy1}" x2="${gx2}" y2="${gy2}"/><line class="gauge" id="sbgauge" ${M.lcd ? 'style="stroke-width:4"' : ''} x1="${gx1}" y1="${gy1}" x2="${gx1}" y2="${gy1}"/>${lcd}</g>
       ${dock}
       ${noDock ? '' : `<g transform="translate(${dx} ${f(dy)}) scale(${sd})">${DLED.map(([x, y], i) => `<ellipse class="dled" style="--i:${i}" cx="${x}" cy="${y}" rx="10" ry="2.8" transform="rotate(10.3 ${x} ${y})"/>`).join('')}</g>`}
-      ${meter}
+      ${meter}${c.entity_ac_socket ? ACS('sbac', X - 2, 166, 'end') : ''}
       <path class="bolt" transform="translate(${f(X + (G.dxs + 214) * s - 46)} ${f(Y - 28)}) scale(.62)" d="M6 0 l-14 19 h8.5 l-4.5 16 l15 -20.5 h-9 z"/>
       <path class="arr" transform="translate(${f(X + (G.dxs + 214) * s - 46)} ${f(Y - 28)}) scale(.62)" d="M0 0 l-12 13 h7 v18 h10 v-18 h7 z"/>
       <text class="soc" x="${f(X + (G.dxs + 214) * s)}" y="${f(Y - 8)}" id="sbsoc"></text>
@@ -249,48 +255,58 @@ ha-card .unit.uchg .gauge,ha-card .unit.udis .gauge{animation:sbpulse 2.4s ease-
   };
 
   /* ---- plusieurs Solarbank (2 à 4) branchées sur un même Power Dock : option units ----
-   * chaque unité a sa pile (Solarbank 3 Pro ou 4 Pro + ses batteries d'extension), sa jauge, son entrée solaire au-dessus et
-   * son câble vers le Power Dock (bleu quand elle alimente, vert quand elle se recharge) ; le Power Dock part vers la sortie */
+   * comme une installation réelle : le Power Dock est fixé au mur, centré au-dessus des Solarbank, et le câble de chacune monte jusqu'à lui
+   * (bleu quand elle alimente, vert quand elle se recharge) ; le Power Dock part vers le tableau électrique (Smart Meter) puis la sortie maison.
+   * Sous chaque Solarbank : nom, puissance solaire et, si renseignée, la prise de secours (AC) */
   const SMS = { sm1: [174, 260], sm2: [91, 260] }; // taille des photos détourées du Smart Meter 1 / 2
   const smKey = (c) => (c.smart_meter === 2 || c.smart_meter === '2' ? 'sm2' : c.smart_meter === 1 || c.smart_meter === '1' ? 'sm1' : '');
+  const SUN = '<circle cx="12" cy="12" r="5" class="ng"/><path class="ngs" d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M19.4 4.6l-2.1 2.1M6.7 17.3l-2.1 2.1"/>';
+  // prise de secours (AC) : pictogramme de prise + puissance, en bleu quand elle débite
+  const ACS = (id, x, y, anchor = 'start') => `<g class="acg" id="${id}g"><g transform="translate(${anchor === 'end' ? x - 7 : x + 6} ${y - 3.5})"><rect class="acb" x="-6" y="-6" width="12" height="12" rx="3.5"/>
+    <circle class="ach" cx="-2.2" cy="0" r="1.2"/><circle class="ach" cx="2.2" cy="0" r="1.2"/></g><text class="act" id="${id}" x="${anchor === 'end' ? x - 16 : x + 15}" y="${y}" text-anchor="${anchor}"></text></g>`;
   const UNITS = (label, U, c = {}) => {
-    const n = U.length, slot = n > 3 ? 98 : 108, x0 = 12, fl = 186, sd = 0.15, dw = 560 * sd, dh = 452 * sd, dx = x0 + n * slot + 8, dy = fl + 2 - dh, f = (v) => v.toFixed(1);
-    const ncx = dx + dw + 44, ncy = 72, W = ncx + 34, Hv = fl + 10 + n * 4;
-    // Smart Meter 1 / 2 : posé au sol sous la sortie maison, avec la puissance du réseau dessous
-    const sm = smKey(c), mh = 58, mw = sm ? Math.round(SMS[sm][0] * mh / SMS[sm][1]) : 0, my = fl - mh - 1;
-    const meter = sm ? `<image href="${PH.img[sm]}" x="${(ncx - mw / 2).toFixed(1)}" y="${my}" width="${mw}" height="${mh}"/><text class="mtv" id="sbmeter" x="${ncx}" y="${fl + 9}"></text>` : '';
-    const sun = '<circle cx="12" cy="12" r="5" class="ng"/><path class="ngs" d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M19.4 4.6l-2.1 2.1M6.7 17.3l-2.1 2.1"/>';
-    const plug = '<path class="ng" d="M8 2h2v5H8zM14 2h2v5h-2zM6 7h12v4a6 6 0 0 1-5 5.9V22h-2v-5.1A6 6 0 0 1 6 11z"/>';
+    const n = U.length, slot = n > 3 ? 104 : 114, x0 = 10, uw = n * slot, sd = 0.16, dw = 560 * sd, dh = 452 * sd, dcx = x0 + uw / 2, dx = dcx - dw / 2, dy = 4, f = (v) => v.toFixed(1);
+    const busY = dy + dh + 12, fl = 236, anyAc = U.some((u) => u.hasAc), Hv = fl + (anyAc ? 46 : 32);
+    // colonne de droite : tableau électrique (avec le Smart Meter) puis nœud de sortie maison
+    const sm = smKey(c), pw = 62, px = x0 + uw + 14, ncx = px + pw / 2, ncy = fl - 52, W = px + pw + 8, py = dy + 8, ph = 98;
+    const mh = 52, mw = sm ? Math.round(SMS[sm][0] * mh / SMS[sm][1]) : 0, dyo = dy + dh * 0.34;
+    const panel = sm ? `<g class="epan"><rect class="epb" x="${px}" y="${py}" width="${pw}" height="${ph}" rx="4"/><rect class="epi" x="${px + 5}" y="${py + 5}" width="${pw - 10}" height="${ph - 10}" rx="2"/>
+      <rect class="rail" x="${px + 7}" y="${py + 20 + mh / 2}" width="${pw - 14}" height="5" rx="1"/>
+      ${[0, 1, 2].map((k) => `<rect class="brk" x="${px + 9 + k * 9}" y="${py + ph - 27}" width="7" height="16" rx="1"/><rect class="brl" x="${px + 11 + k * 9}" y="${py + ph - 23}" width="3" height="5" rx=".8"/>`).join('')}
+      <image href="${PH.img[sm]}" x="${f(px + pw - 8 - mw)}" y="${py + 12}" width="${mw}" height="${mh}"/></g>
+      <text class="mtv" id="sbmeter" x="${ncx}" y="${py + ph + 11}"></text>` : '';
+    const out1 = `M${f(dx + dw - 8)} ${f(dyo)}H${sm ? px + 4 : f(ncx - 6)}${sm ? '' : `Q${f(ncx)} ${f(dyo)} ${f(ncx)} ${f(dyo + 6)}V${ncy - 27}`}`;
+    const out2 = sm ? `M${ncx} ${py + ph + 15}V${ncy - 27}` : ''; // sous la puissance du Smart Meter
     const units = U.map((u, i) => {
-      const M = u.M, e = u.e, G = stackGeom(M, u.bat)(e), H = G.H, s = Math.min((slot - 18) / G.W, 114 / H);
+      const M = u.M, e = u.e, G = stackGeom(M, u.bat)(e), H = G.H, s = Math.min((slot - 16) / G.W, 124 / H);
       const cx = x0 + slot * i + slot / 2, X = cx - (G.W / 2) * s, Y = fl - H * s, [gx1, gy1, gx2, gy2] = M.gauge, sc = s.toFixed(4), bps = G.bps;
       const sk = (x, y) => `x="${x}" y="${(y - 0.193 * x).toFixed(1)}"`;
       const lcd = M.lcd ? `<g class="lcd" transform="skewY(10.93)"><text class="lcl" ${sk(110, 129)}>INPUT</text><text class="lcv" id="sblin${i}" ${sk(109, 145)}></text>
         <text class="lcs" id="sblsoc${i}" text-anchor="middle" ${sk(200, 162)}></text><text class="lcl" ${sk(267, 156)}>OUTPUT</text><text class="lcv" id="sblout${i}" ${sk(265, 173)}></text></g>` : '';
-      const top = Y - 21, yb = fl + 6 + i * 4, ux = cx + 6;
-      // entrée solaire : soleil + puissance en haut, trait jusqu'au-dessus du niveau
-      const pv = top > 44 ? `<path class="trk" d="M${cx} 42V${f(top)}"/><path class="flow fus" d="M${cx} 42V${f(top)}"/>` : '';
-      const bus = `M${ux} ${fl - 2}V${yb - 4}Q${ux} ${yb} ${ux + 4} ${yb}H${f(dx + 12 + i * 5)}Q${f(dx + 16 + i * 5)} ${yb} ${f(dx + 16 + i * 5)} ${yb - 4}V${fl - 4}`;
-      return `<g class="unit" id="sbu${i}"><text class="un" id="sbun${i}" x="${cx}" y="12"></text>
-        <g transform="translate(${cx - 24} 19) scale(.55)">${sun}</g><text class="uv" id="sbus${i}" x="${cx - 8}" y="30"></text>
-        ${pv}<path class="trk" d="${bus}"/><path class="flow fu" d="${bus}"/>
+      // câble mural : part de l'arrière de la Solarbank, monte, rejoint le dessous du Power Dock (les plus éloignées passent au-dessus)
+      const d = Math.abs(i - (n - 1) / 2), by = busY - d * 5, ax = dcx + (i - (n - 1) / 2) * 9, ux = X + G.W * s * 0.8, dir = ax > ux ? 1 : -1;
+      const bus = `M${f(ux)} ${f(Y + 14)}V${f(by + 4)}Q${f(ux)} ${f(by)} ${f(ux + 4 * dir)} ${f(by)}H${f(ax - 4 * dir)}Q${f(ax)} ${f(by)} ${f(ax)} ${f(by - 4)}V${f(dy + dh - 10)}`;
+      return `<g class="unit" id="sbu${i}"><path class="trk" d="${bus}"/><path class="flow fu" d="${bus}"/>
         <g transform="translate(${f(X)} ${f(Y)}) scale(${sc})">${bps}<g transform="translate(${G.dxs} 0)"><image href="${PH.img[M.sb]}" width="${M.w}" height="${M.sbH}"/>
         <line class="gtrack" ${M.lcd ? 'style="stroke-width:6"' : ''} x1="${gx1}" y1="${gy1}" x2="${gx2}" y2="${gy2}"/><line class="gauge" id="sbg${i}" ${M.lcd ? 'style="stroke-width:4"' : ''} x1="${gx1}" y1="${gy1}" x2="${gx1}" y2="${gy1}"/>${lcd}</g></g>
-        <text class="soc" id="sbsoc${i}" x="${f(X + (G.dxs + 214) * s)}" y="${f(Y - 7)}"></text></g>`;
+        <text class="soc" id="sbsoc${i}" x="${f(X + (G.dxs + 214) * s)}" y="${f(Y - 7)}"></text>
+        <text class="un" id="sbun${i}" x="${cx}" y="${fl + 13}"></text>
+        <g transform="translate(${cx - 25} ${fl + 18}) scale(.5)">${SUN}</g><text class="uv" id="sbus${i}" x="${cx - 10}" y="${fl + 27.5}"></text>
+        ${u.hasAc ? ACS(`sbac${i}`, cx - 25, fl + 41.5) : ''}</g>`;
     }).join('');
-    const out = `M${f(dx + dw - 6)} ${f(dy + 24)}C${f(dx + dw + 22)} ${f(dy + 24)} ${ncx} ${ncy + 60} ${ncx} ${ncy + 27}`;
-    return `<svg class="sb photo multi" viewBox="0 0 ${f(W)} ${Hv}" role="img" aria-label="${String(label).replace(/[&<>"]/g, '')}"><defs>
+    return `<svg class="sb photo multi" style="max-width:calc(${Math.round(W * 1.25)}px * var(--illus-scale,1))" viewBox="0 0 ${f(W)} ${Hv}" role="img" aria-label="${String(label).replace(/[&<>"]/g, '')}"><defs>
       <radialGradient id="sbaura"><stop offset="0" stop-color="var(--lc)" stop-opacity=".22"/><stop offset="1" stop-color="var(--lc)" stop-opacity="0"/></radialGradient>
       <linearGradient id="sbfloor" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8b939d" stop-opacity="0"/><stop offset=".5" stop-color="#8b939d" stop-opacity=".5"/><stop offset="1" stop-color="#8b939d" stop-opacity="0"/></linearGradient></defs>
-      <ellipse class="aura" cx="${f(W / 2)}" cy="120" rx="${f(W / 2.2)}" ry="80" fill="url(#sbaura)"/>
+      <ellipse class="aura" cx="${f(W / 2)}" cy="150" rx="${f(W / 2.2)}" ry="95" fill="url(#sbaura)"/>
       <rect x="6" y="${fl - 0.5}" width="${f(W - 12)}" height="1" fill="url(#sbfloor)"/>
+      <path class="trk" d="${out1}"/><path class="flow fout" d="${out1}"/>${out2 ? `<path class="trk" d="${out2}"/><path class="flow fout" d="${out2}"/>` : ''}
       ${units}
-      <path class="trk" d="${out}"/><path class="flow fout" d="${out}"/>
-      <g transform="translate(${f(dx)} ${f(dy)}) scale(${sd})"><image href="${PH.img.dock}" width="560" height="452"/>
+      <g transform="translate(${f(dx)} ${dy}) scale(${sd})"><image href="${PH.img.dock}" width="560" height="452"/>
       ${DLED.map(([x, y], i) => `<ellipse class="dled" style="--i:${i}" cx="${x}" cy="${y}" rx="10" ry="2.8" transform="rotate(10.3 ${x} ${y})"/>`).join('')}</g>
-      <text class="soc" id="sbsoc" x="${f(dx + dw / 2)}" y="${f(dy - 8)}"></text>
+      <text class="soc" id="sbsoc" x="${f(dx - 6)}" y="${f(dy + dh / 2 + 4)}" text-anchor="end" style="text-anchor:end"></text>
+      ${panel}
       <g class="node nout"><circle class="nbg" cx="${ncx}" cy="${ncy}" r="27"/><circle class="nring" cx="${ncx}" cy="${ncy}" r="27"/>
-      <g transform="translate(${ncx - 6} ${ncy - 20}) scale(.5)">${plug}</g><text class="nv" id="sbwo" x="${ncx}" y="${ncy + 11}"></text><text class="nl" id="sbwol" x="${ncx}" y="${ncy + 43}"></text></g>${meter}</svg>`;
+      <g transform="translate(${ncx - 6} ${ncy - 20}) scale(.5)">${'<path class="ng" d="M8 2h2v5H8zM14 2h2v5h-2zM6 7h12v4a6 6 0 0 1-5 5.9V22h-2v-5.1A6 6 0 0 1 6 11z"/>'}</g><text class="nv" id="sbwo" x="${ncx}" y="${ncy + 11}"></text><text class="nl" id="sbwol" x="${ncx}" y="${ncy + 43}"></text></g></svg>`;
   };
 
   const Base = window.ApplianceStandaloneBase || HTMLElement;
@@ -335,8 +351,10 @@ ha-card .unit.uchg .gauge,ha-card .unit.udis .gauge{animation:sbpulse 2.4s ease-
       if (bp === null && solar !== null && out !== null) bp = solar - out;
       const x = this._n(u.entity_expansion), e = Math.max(0, Math.min(5, Math.round(x !== null ? x : Number(u.expansion) || 0)));
       const ok = [u.entity_soc, u.entity_solar, u.entity_output, u.entity_battery_power].filter(Boolean).some((id) => this._ok(this._st(id)));
-      return { soc, solar, out, bp, e, bat: u.battery ?? c.battery, ok, cap: this._capWh(u), M: MODELS[u.model] || MODELS.solarbank3, model: MODELS[u.model] ? u.model : 'solarbank3', name: u.name || `Solarbank ${i + 1}`, id: u.entity_soc || u.entity_solar || u.entity_output };
+      return { soc, solar, out, bp, e, ac: this._w(u.entity_ac_socket), hasAc: !!u.entity_ac_socket, bat: u.battery ?? c.battery, ok, cap: this._capWh(u), M: MODELS[u.model] || MODELS.solarbank3, model: MODELS[u.model] ? u.model : 'solarbank3', name: u.name || `Solarbank ${i + 1}`, id: u.entity_soc || u.entity_solar || u.entity_output };
     }
+    // prise de secours (AC) : puissance, pictogramme allumé quand elle débite
+    _ac(id, v, th) { const t = this._root.getElementById(id); if (!t) return; t.textContent = v === null ? '--' : Math.abs(v) >= 1000 ? `${this._fmt(v / 1000, 2)} kW` : `${this._fmt(v)} W`; this._root.getElementById(id + 'g').classList.toggle('acon', (v || 0) > th); }
     _fmtH(h) { if (!isFinite(h) || h <= 0) return '--'; const m = Math.round(h * 60); return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}` : `${m} min`; }
 
     _calc() {
@@ -408,6 +426,7 @@ ha-card .unit.uchg .gauge,ha-card .unit.udis .gauge{animation:sbpulse 2.4s ease-
       const li = r.getElementById('sblin'); if (li) { li.textContent = lw(K.solar); r.getElementById('sblout').textContent = lw(K.out); r.getElementById('sblsoc').textContent = K.soc === null ? '--' : `${this._fmt(pct)}%`; }
       r.getElementById('sbsoc').textContent = K.soc === null ? '' : `${this._fmt(pct)} %`;
       const mt = r.getElementById('sbmeter'); if (mt) { const mv = this._w(c.entity_meter); mt.textContent = mv === null ? '' : Math.abs(mv) >= 1000 ? `${this._fmt(mv / 1000, 2)} kW` : `${this._fmt(mv)} W`; }
+      this._ac('sbac', this._w(c.entity_ac_socket), th);
       const ws = r.getElementById('sbws'); if (ws) ws.textContent = K.solar !== null ? `${this._fmt(K.solar)} W` : '';
       r.getElementById('sbwo').textContent = K.out !== null ? `${this._fmt(K.out)} W` : '';
       // chaque unité : état (couleur, jauge, flux), niveau, solaire, écran de la Solarbank 4, ligne sous le dessin
@@ -422,6 +441,7 @@ ha-card .unit.uchg .gauge,ha-card .unit.udis .gauge{animation:sbpulse 2.4s ease-
         r.getElementById(`sbsoc${i}`).textContent = u.soc === null ? '' : `${this._fmt(up)} %`;
         r.getElementById(`sbun${i}`).textContent = u.name;
         r.getElementById(`sbus${i}`).textContent = u.solar === null ? '--' : `${this._fmt(u.solar)} W`;
+        this._ac(`sbac${i}`, u.ac, th);
         const ul = r.getElementById(`sblin${i}`); if (ul) { ul.textContent = lw(u.solar); r.getElementById(`sblout${i}`).textContent = lw(u.out); r.getElementById(`sblsoc${i}`).textContent = u.soc === null ? '--' : `${this._fmt(up)}%`; }
         const row = r.querySelector(`.urow[data-i="${i}"]`);
         if (row) {
@@ -495,6 +515,7 @@ ha-card .unit.uchg .gauge,ha-card .unit.udis .gauge{animation:sbpulse 2.4s ease-
           entity_battery_power: { label: tr('f_unit_entity_battery_power'), selector: { entity: { domain: 'sensor' } } },
           entity_capacity: { label: tr('f_unit_entity_capacity'), selector: { entity: { domain: ['sensor', 'number', 'input_number'] } } },
           capacity_wh: { label: tr('f_unit_capacity_wh'), selector: { number: { min: 0, max: 100000, step: 10, mode: 'box', unit_of_measurement: 'Wh' } } },
+          entity_ac_socket: { label: tr('f_unit_entity_ac_socket'), selector: { entity: { domain: 'sensor' } } },
           invert_power: { label: tr('f_unit_invert_power'), selector: { boolean: {} } },
         } } } },
         { name: 'labels', selector: { object: {} } },
@@ -508,9 +529,9 @@ ha-card .unit.uchg .gauge,ha-card .unit.udis .gauge{animation:sbpulse 2.4s ease-
         ent('entity_capacity', ['sensor', 'number', 'input_number']), ent('entity_expansion', ['sensor', 'number', 'input_number']),
         ent('entity_mode', ['sensor', 'select', 'input_select']), ent('entity_savings', 'sensor'), ent('entity_co2', 'sensor'),
         ent('entity_error', ['sensor', 'binary_sensor', 'number']), ent('entity_cloud', ['sensor', 'binary_sensor']),
-        ent('entity_meter', 'sensor'),
+        ent('entity_meter', 'sensor'), ent('entity_ac_socket', 'sensor'),
         { name: 'smart_meter', selector: { select: { mode: 'dropdown', options: [{ value: '', label: '—' }, { value: '1', label: 'Smart Meter 1' }, { value: '2', label: 'Smart Meter 2' }] } } },
-        bool('show_dock'),
+        bool('show_dock', false),
         bool('invert_power', false),
         { type: 'grid', name: '', schema: [num('capacity_wh', 0, 100000, 10, 0, 'Wh'), num('expansion', 0, 5, 1, 0), num('threshold', 0, 500, 1, 10, 'W'), num('max_power', 100, 10000, 50, 1200, 'W'), num('low_threshold', 0, 50, 1, 15, '%')] },
         ...window.applianceActionFields,
