@@ -186,15 +186,19 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}.compact .head{fl
     static getConfigElement() { return document.createElement(TAG + '-editor'); }
     static getStubConfig(hass) {
       const ids = Object.keys((hass && hass.states) || {}).filter((i) => /starlink|dishy/i.test(i));
-      const f = (dom, re, not) => ids.find((i) => i.startsWith(dom + '.') && re.test(i) && !(not && not.test(i))) || '';
+      // noms d'entités anglais ou allemands (Konnektivität, Beeinträchtigt, Heizung, Ruhezustand…)
+      const f = (dom, re, not, ok) => ids.find((i) => i.startsWith(dom + '.') && re.test(i) && !(not && not.test(i)) && (!ok || ok(i))) || '';
+      // débit (Mbit/s…) ou volume (GB…) selon l'unité, quand elle est connue
+      const u = (i) => String((hass.states[i].attributes || {}).unit_of_measurement || '');
+      const rate = (i) => !u(i) || /\/s|ps$/i.test(u(i)), size = (i) => !u(i) || !/\/s|ps$/i.test(u(i));
       const o = {
-        entity_connected: f('binary_sensor', /connect|online|internet/), entity_obstructed: f('binary_sensor', /obstruct/), entity_heating: f('binary_sensor', /heat/),
-        entity_sleep: f('binary_sensor', /sleep|power_save|idle/), entity_stowed: f('switch', /stow/), entity_restart: f('button', /restart|reboot/),
-        entity_ping: f('sensor', /ping|latency/, /drop/), entity_ping_drop: f('sensor', /drop/), entity_signal: f('sensor', /signal|snr/),
-        entity_download_speed: f('sensor', /downlink|download.*(throughput|speed|rate)/), entity_upload_speed: f('sensor', /uplink|upload.*(throughput|speed|rate)/),
-        entity_downloaded: f('sensor', /download/, /throughput|speed|rate|downlink/), entity_uploaded: f('sensor', /upload/, /throughput|speed|rate|uplink/),
-        entity_power: f('sensor', /_power$/), entity_energy: f('sensor', /energy/), entity_last_boot: f('sensor', /boot|restart|uptime/),
-        entity_azimuth: f('sensor', /azimuth/), entity_elevation: f('sensor', /elevation/),
+        entity_connected: f('binary_sensor', /connect|online|internet|konnektiv|verbind/), entity_obstructed: f('binary_sensor', /obstruct|beeintr|behinder/), entity_heating: f('binary_sensor', /heat|heiz/),
+        entity_sleep: f('binary_sensor', /sleep|power_save|idle|ruhezustand/), entity_stowed: f('switch', /stow|verstau/), entity_restart: f('button', /restart|reboot|neu_?start/),
+        entity_ping: f('sensor', /ping|latency|latenz/, /drop/), entity_ping_drop: f('sensor', /drop/), entity_signal: f('sensor', /signal|snr/),
+        entity_download_speed: f('sensor', /downlink|download.*(throughput|speed|rate|durchsatz)/, null, rate), entity_upload_speed: f('sensor', /uplink|upload.*(throughput|speed|rate|durchsatz)/, null, rate),
+        entity_downloaded: f('sensor', /download/, /throughput|speed|rate|downlink|durchsatz/, size), entity_uploaded: f('sensor', /upload/, /throughput|speed|rate|uplink|durchsatz/, size),
+        entity_power: f('sensor', /_power$|leistung/), entity_energy: f('sensor', /energy|energie/), entity_last_boot: f('sensor', /boot|restart|uptime|neustart/),
+        entity_azimuth: f('sensor', /azimut/), entity_elevation: f('sensor', /elevation|meereshohe|hohe/),
       };
       return { model: 'standard', ...Object.fromEntries(Object.entries(o).filter(([, v]) => v)) };
     }
