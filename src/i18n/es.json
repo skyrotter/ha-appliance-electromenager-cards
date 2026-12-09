@@ -723,7 +723,12 @@
     "hotf": "Ida demasiado caliente",
     "outdoor": "Exterior",
     "room": "Estancia",
-    "setpoint": "Consigna"
+    "setpoint": "Consigna",
+    "hot_water": "Agua caliente",
+    "cold_water": "Agua fría",
+    "circulation": "Recirculación",
+    "circ_on": "En marcha",
+    "circ_off": "Parada"
   },
   "water_heat_pump": {
     "name": "Bomba de calor agua-agua",
@@ -1778,7 +1783,11 @@
     "entity_data_sent": "Datos enviados (total)",
     "show_cpu_temp": "Mosaico temperatura CPU",
     "show_data_received": "Mosaico datos recibidos",
-    "show_data_sent": "Mosaico datos enviados"
+    "show_data_sent": "Mosaico datos enviados",
+    "entity_hot_water_temp": "Temperatura del agua caliente (tubo rojo)",
+    "entity_cold_water_temp": "Temperatura del agua fría (tubo azul)",
+    "entity_circulation_temp": "Temperatura del retorno de recirculación",
+    "show_water_temps": "Temperaturas agua caliente / fría"
   },
   "light": {
     "ceiling_globe": "Plafón globo",

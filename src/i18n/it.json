@@ -585,7 +585,12 @@
     "delta": "ΔT",
     "lowp": "Pressione bassa",
     "highp": "Pressione alta",
-    "hotf": "Mandata troppo calda"
+    "hotf": "Mandata troppo calda",
+    "hot_water": "Acqua calda",
+    "cold_water": "Acqua fredda",
+    "circulation": "Ricircolo",
+    "circ_on": "Attivo",
+    "circ_off": "Spento"
   },
   "water_heat_pump": {
     "name": "Pompa di calore acqua",
@@ -1257,7 +1262,11 @@
     "show_heat": "Mostra potenza termica",
     "show_cop": "Mostra COP",
     "show_compressor": "Mostra compressore (frequenza, richiesta)",
-    "show_backup": "Mostra integrazioni e caldaia"
+    "show_backup": "Mostra integrazioni e caldaia",
+    "entity_hot_water_temp": "Temperatura acqua calda (tubo rosso)",
+    "entity_cold_water_temp": "Temperatura acqua fredda (tubo blu)",
+    "entity_circulation_temp": "Temperatura ritorno ricircolo",
+    "show_water_temps": "Temperature acqua calda / fredda"
   },
   "light": {
     "ceiling_globe": "Plafoniera globo",

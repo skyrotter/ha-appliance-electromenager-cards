@@ -544,7 +544,12 @@
     "delta": "ΔT",
     "lowp": "Lavt trykk",
     "highp": "Høyt trykk",
-    "hotf": "For varm tur"
+    "hotf": "For varm tur",
+    "hot_water": "Varmtvann",
+    "cold_water": "Kaldtvann",
+    "circulation": "Sirkulasjon",
+    "circ_on": "På",
+    "circ_off": "Av"
   },
   "water_heat_pump": {
     "name": "Vann-til-vann-varmepumpe",
@@ -1182,7 +1187,11 @@
     "show_heat": "Show heat output",
     "show_cop": "Show COP",
     "show_compressor": "Show compressor (frequency, demand)",
-    "show_backup": "Show backup heaters and boiler"
+    "show_backup": "Show backup heaters and boiler",
+    "entity_hot_water_temp": "Varmtvannstemperatur (rødt rør)",
+    "entity_cold_water_temp": "Kaldtvannstemperatur (blått rør)",
+    "entity_circulation_temp": "Temperatur sirkulasjonsretur",
+    "show_water_temps": "Varmt / kaldt vann-temperaturer"
   },
   "light": {
     "ceiling_globe": "Taklampe kule",

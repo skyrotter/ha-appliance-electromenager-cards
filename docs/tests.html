@@ -1865,6 +1865,21 @@ ok('applianceLang: region dropped, untranslated -> en',window.applianceLang(TT,{
 ok('applianceLocale: untranslated language still formats numbers',window.applianceLocale({},H('pl'))==='pl'&&window.applianceLocale({language:'de'},H('pl'))==='de');
 ok('applianceNum / applianceWatts',window.applianceNum(mk('sensor.x','1,5'))===1.5&&isNaN(window.applianceNum(mk('sensor.x','unknown')))&&window.applianceNum(mk('climate.x','heat',{current_temperature:21.5}))===21.5
   &&window.applianceWatts(mk('sensor.x',1.5,{unit_of_measurement:'kW'}))===1500&&window.applianceWatts(mk('sensor.x',2,{unit_of_measurement:'MW'}))===2e6&&window.applianceWatts(mk('sensor.x',40,{unit_of_measurement:'W'}))===40);
+{const GBW={entity_status:'climate.gb',entity_hot_water_temp:'sensor.hw',entity_cold_water_temp:'sensor.cw',entity_circulator:'switch.circ',entity_circulation_temp:'sensor.ct'};
+ const gs=(circ,cw)=>[mk('climate.gb','heat'),mk('sensor.hw',52.4,{unit_of_measurement:'°C'}),mk('sensor.cw',12.8,{unit_of_measurement:'°C'}),mk('switch.circ',circ),mk('sensor.ct',44.2,{unit_of_measurement:'°C'})].concat(cw?[mk('sensor.cw2',cw,{unit_of_measurement:'W'})]:[]);
+ const tv=(c,k)=>{const t=c.sr.querySelector(`.tile[data-k="${k}"]`);return t.classList.contains('hide')?'hidden':t.querySelector('.v').textContent;};
+ let c=card('gas-boiler',{...GBW,model:'vaillant_ecotec_plus'},gs('on'),'en'); const cl=()=>c.sr.querySelector('ha-card').className;
+ ok('gas boiler: circulation pump on -> loop animated',/\bcirc\b/.test(cl()),cl());
+ ok('gas boiler: hot / cold water tiles',tv(c,'hot_water')==='52.4°C'&&tv(c,'cold_water')==='12.8°C'&&tv(c,'circulation')==='44.2°C',[tv(c,'hot_water'),tv(c,'cold_water'),tv(c,'circulation')].join(' | '));
+ ok('gas boiler photo: temperatures on the pipes, return on the loop',c.sr.getElementById('pv-th').style.display===''&&/52.4/.test(c.sr.getElementById('pv-th').textContent)&&c.sr.getElementById('pv-tr').style.display==='',c.sr.getElementById('pv-th').textContent);
+ c.el.remove(); c=card('gas-boiler',{...GBW,model:'vaillant_ecotec_plus'},gs('off'),'en');
+ ok('gas boiler: circulation pump off -> no loop, no return tag',!/\bcirc\b/.test(cl())&&c.sr.getElementById('pv-tr').style.display==='none',cl());
+ c.el.remove(); c=card('gas-boiler',{...GBW,entity_circulator:'sensor.cw2',entity_circulation_temp:undefined},gs('off',8),'en');
+ ok('gas boiler: circulation pump from power above the threshold',/\bcirc\b/.test(cl())&&tv(c,'circulation')==='On',cl()+' '+tv(c,'circulation'));
+ ok('gas boiler drawing: temperatures on the pipes',c.sr.getElementById('wth').textContent==='52°'&&c.sr.getElementById('wtc').textContent==='13°',c.sr.getElementById('wth').textContent);
+ c.el.remove(); c=card('gas-boiler',{entity_status:'climate.gb'},gs('on'),'en');
+ ok('gas boiler: water tiles hidden without entities',tv(c,'hot_water')==='hidden'&&tv(c,'circulation')==='hidden'&&!/\bcirc\b/.test(cl()));
+ c.el.remove();}
 const gb=card('gas-boiler',{entity_power:'sensor.p'},[mk('sensor.p',1500,{unit_of_measurement:'W'})],'de'); ok('gas boiler numbers follow the HA language (de: 1,5 kW)',/1,5\s*kW/.test(gb.sr.textContent.replace(/<[^>]+>/g,'')),gb.sr.textContent.replace(/\s+/g,' ').slice(-200)); gb.el.remove();
 }
 { // HA profile "Number format" (hass.locale.number_format): standalone and core cards

@@ -1,6 +1,7 @@
 /* Carte « Chaudière à gaz » — custom:appliance-gas-boiler-card
  * Chaudière murale gaz : flamme bleue sur rampe de brûleur, circuit départ/retour qui
- * change de couleur avec la température, arrivée gaz, ECS, manomètre, fumées.
+ * change de couleur avec la température, arrivée gaz, ECS, manomètre, fumées. Températures eau chaude / eau froide
+ * sur les tuyaux et boucle de circulation animée quand la pompe de circulation tourne (entity_circulator).
  */
 (() => {
   const TAG = 'appliance-gas-boiler-card';
@@ -51,6 +52,11 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
 .dash.up{animation:du 1s linear infinite}
 @keyframes dd{to{stroke-dashoffset:-11}}
 @keyframes du{to{stroke-dashoffset:11}}
+.dash.circ{stroke:#ffb74d;opacity:0}.circ .dash.circ,.circ .dash.dhw{opacity:.9}
+.circloop{opacity:0;transition:opacity .4s}.circ .circloop{opacity:1}
+.circ .tile[data-k="circulation"] ha-icon{color:#ffa726}
+.wtxt{font:700 9px/1 var(--paper-font-body1_-_font-family,Roboto,sans-serif);text-anchor:middle;paint-order:stroke;stroke:var(--card-background-color,#fff);stroke-width:2.5px}
+.wtxt.hot{fill:#e5392b}.wtxt.cold{fill:#2b9af9}
 .noanim *{animation:none!important}
 .noanim .flame{transform:scaleY(calc(.45 + .55*var(--mod)))}
 .led{fill:#6b7480}
@@ -64,6 +70,9 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
 .pv-led{fill:#27e052;opacity:0}.standby .pv-led,.heating .pv-led,.dhw .pv-led{opacity:1}.standby .pv-led{opacity:.55}.alarm .pv-led{fill:#ff3b30;opacity:1;animation:blink .8s steps(2) infinite}
 .pv-leaf-on{fill:#27e052;stroke:#27e052}.pv-leaf-off{fill:#2c3a30;stroke:#2c3a30}
 .pv-d{stroke-dasharray:2 52;opacity:0}
+.circ .pv-circ,.circ .pv-dhw{opacity:.95}.pv-loop{opacity:0;transition:opacity .4s}.circ .pv-loop{opacity:.9}
+.pv-tag rect{fill:rgba(8,12,18,.85);stroke-width:4}.pv-tag text{fill:#fff;font:600 38px Roboto,system-ui,sans-serif;text-anchor:middle}
+#pv-th rect{stroke:#e5392b}#pv-tc rect{stroke:#2b9af9}#pv-tr rect{stroke:#ffa726}
 .heating .pv-heat,.dhw .pv-dhw{opacity:.95}
 .pv-fw{animation:pvfw 1.3s linear infinite}.pv-dn{animation:pvfw 1.3s linear infinite}.pv-up{animation:pvup 1.3s linear infinite}
 @keyframes pvfw{to{stroke-dashoffset:-54}}@keyframes pvup{to{stroke-dashoffset:54}}
@@ -118,6 +127,8 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
  <path d="M62 86 L84 86 L62 108Z" fill="#fff" opacity=".07"/>
  <!-- platine -->
  <rect x="44" y="156" width="152" height="9" rx="3" fill="#aab3bd"/>
+ <!-- boucle de circulation eau chaude (sous le gaz) -->
+ <path class="circloop" d="M91 202V205Q91 210 96 210H144Q149 210 149 205V202" fill="none" stroke="#f0883e" stroke-width="5" stroke-linecap="round"/>
  <!-- tuyauteries -->
  <g stroke-linecap="round">
   <line x1="62" y1="165" x2="62" y2="202" style="stroke:var(--gb-flowc,#3b8fe8)" stroke-width="8"/>
@@ -132,8 +143,10 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
   <line class="dash dhw down" x1="91" y1="167" x2="91" y2="200"/>
   <line class="dash gas up" x1="120" y1="200" x2="120" y2="167"/>
   <line class="dash dhw up" x1="149" y1="200" x2="149" y2="167"/>
+  <path class="dash circ" d="M91 200V205Q91 210 96 210H144Q149 210 149 205V200"/>
   <line class="dash ch up" x1="178" y1="200" x2="178" y2="167"/>
  </g>
+  <text class="wtxt hot" id="wth" x="91" y="190"></text><text class="wtxt cold" id="wtc" x="149" y="190"></text>
 </svg>`;
 
 
@@ -168,7 +181,14 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
    <path class="pv-d pv-dhw pv-dn" d="M523 1238V1495" stroke="#ffd2c4" stroke-width="10"/>
    <path class="pv-d pv-dhw pv-up" d="M623 1470V1240" stroke="#9fd2ff" stroke-width="10"/>
    <path class="pv-d pv-heat pv-up" d="M358 1450V1050" stroke="#9fd2ff" stroke-width="10"/>
+   <g class="pv-loop"><path d="M523 1392H623" stroke="#7a1410" stroke-width="34"/><path d="M523 1392H623" stroke="#e5392b" stroke-width="28"/><path d="M523 1384H623" stroke="#ff7a6b" stroke-width="5" opacity=".7"/>
+    <rect x="566" y="1372" width="14" height="40" rx="3" fill="#c9ccd1" stroke="#8a8f96" stroke-width="2"/></g>
+   <path class="pv-d pv-circ pv-fw" d="M523 1392H623" stroke="#ffe0b2" stroke-width="10"/>
   </g>
+  <!-- températures eau chaude / eau froide / retour de circulation -->
+  <g id="pv-th" class="pv-tag" style="display:none"><rect x="443" y="1240" width="160" height="62" rx="31"/><text x="523" y="1284"></text></g>
+  <g id="pv-tc" class="pv-tag" style="display:none"><rect x="543" y="1310" width="160" height="62" rx="31"/><text x="623" y="1354"></text></g>
+  <g id="pv-tr" class="pv-tag" style="display:none"><rect x="493" y="1420" width="160" height="62" rx="31"/><text x="573" y="1464"></text></g>
   <!-- pression d'eau près du vase d'expansion -->
   <g id="pv-p" style="display:none"><rect id="pv-pbg" x="788" y="232" width="170" height="54" rx="27"/><text id="pv-pv" x="873" y="269" text-anchor="middle"></text></g>
  </g>
@@ -186,6 +206,9 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
     ['outdoor', 'mdi:thermometer', 'show_temps'],
     ['room', 'mdi:home-thermometer', 'show_temps'],
     ['setpoint', 'mdi:target', 'show_temps'],
+    ['hot_water', 'mdi:water-thermometer', 'show_water_temps'],
+    ['cold_water', 'mdi:water-thermometer-outline', 'show_water_temps'],
+    ['circulation', 'mdi:pump', 'show_circulator'],
   ];
 
   class ApplianceGasBoilerCard extends HTMLElement {
@@ -319,7 +342,17 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
       // modulation indisponible : animation à 100 % mais tuile « -- »
       const modV = this._num(c.entity_modulation);
       const mod = isNaN(modV) ? 1 : Math.max(0, Math.min(100, modV)) / 100;
-      card.className = `${st} ${burning ? 'burning' : ''} ${pump ? 'pump' : ''} ${c.animations === false ? 'noanim' : ''} ${this._photo() ? 'photo' : ''}`;
+      // pompe de circulation eau chaude : interrupteur (on) ou capteur de puissance au-dessus de circulator_threshold (2 W par défaut)
+      const cs = this._st(c.entity_circulator), cw = this._watts(c.entity_circulator);
+      const circ = !!cs && (/^(on|true|running|heat|heating)$/i.test(String(cs.state)) || (!isNaN(cw) && cw > Number(c.circulator_threshold ?? 2)));
+      card.className = `${st} ${burning ? 'burning' : ''} ${pump ? 'pump' : ''} ${circ ? 'circ' : ''} ${c.animations === false ? 'noanim' : ''} ${this._photo() ? 'photo' : ''}`;
+      const hotW = tv(c.entity_hot_water_temp), coldW = tv(c.entity_cold_water_temp), circT = tv(c.entity_circulation_temp);
+      const deg = (v) => `${this._fmt(v, 1)} ${tc.unit}`, showW = c.show_water_temps !== false;
+      const wth = r.getElementById('wth'); if (wth) { wth.textContent = showW && !isNaN(hotW) ? `${Math.round(hotW)}°` : ''; r.getElementById('wtc').textContent = showW && !isNaN(coldW) ? `${Math.round(coldW)}°` : ''; }
+      [['pv-th', hotW], ['pv-tc', coldW], ['pv-tr', circ ? circT : NaN]].forEach(([id, v]) => {
+        const g = r.getElementById(id); if (!g) return;
+        g.style.display = showW && !isNaN(v) ? '' : 'none'; g.querySelector('text').textContent = deg(v);
+      });
       card.style.setProperty('--mod', mod);
       // couleur des tuyaux : bleu à 25 °C, rouge à 75 °C
       const pipe = (t, d) => isNaN(t) ? d : `color-mix(in srgb, #e5392b ${Math.round(Math.max(0, Math.min(1, (tc.toC(t) - 25) / 50)) * 100)}%, #3b8fe8)`;
@@ -364,6 +397,9 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
         outdoor: [c.entity_outdoor_temp, this._fmt(tv(c.entity_outdoor_temp), 1), tc.unit],
         room: [c.entity_room_temp, this._fmt(tv(c.entity_room_temp), 1), tc.unit],
         setpoint: [c.entity_room_target, this._fmt(tv(c.entity_room_target), 1), tc.unit],
+        hot_water: [c.entity_hot_water_temp, this._fmt(hotW, 1), tc.unit],
+        cold_water: [c.entity_cold_water_temp, this._fmt(coldW, 1), tc.unit],
+        circulation: [c.entity_circulator, !isNaN(circT) ? this._fmt(circT, 1) : this._t(circ ? 'circ_on' : 'circ_off'), !isNaN(circT) ? tc.unit : ''],
       };
       TILES.forEach(([k, , opt]) => {
         const el = r.querySelector(`.tile[data-k="${k}"]`); const [ent, val, unit] = V[k];
@@ -406,6 +442,7 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
         ent('entity_gas', 'sensor'), ent('entity_cost', 'sensor'), { name: 'price_per_unit', selector: { number: { min: 0, step: 0.0001, mode: 'box' } } },
         ent('entity_flow_temp', 'sensor'), ent('entity_return_temp', 'sensor'), ent('entity_pressure', 'sensor'), ent('entity_modulation', 'sensor'),
         ent('entity_outdoor_temp', 'sensor'), ent('entity_room_temp', 'sensor'), ent('entity_room_target', 'sensor'),
+        ent('entity_hot_water_temp', 'sensor'), ent('entity_cold_water_temp', 'sensor'), ent('entity_circulator'), ent('entity_circulation_temp', 'sensor'),
         { type: 'grid', name: '', schema: [
           { name: 'threshold', selector: { number: { min: 0, max: 2000, step: 1, mode: 'box', unit_of_measurement: 'W' } } },
           { name: 'off_threshold', selector: { number: { min: 0, max: 500, step: 0.1, mode: 'box', unit_of_measurement: 'W' } } },
@@ -418,6 +455,7 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
           { name: 'show_energy', selector: { boolean: {} }, default: true }, { name: 'show_gas', selector: { boolean: {} }, default: true },
           { name: 'show_cost', selector: { boolean: {} }, default: true }, { name: 'show_temps', selector: { boolean: {} }, default: true },
           { name: 'show_pressure', selector: { boolean: {} }, default: true }, { name: 'show_modulation', selector: { boolean: {} }, default: true },
+          { name: 'show_water_temps', selector: { boolean: {} }, default: true }, { name: 'show_circulator', selector: { boolean: {} }, default: true },
           { name: 'animations', selector: { boolean: {} }, default: true },
         ] },
       ];

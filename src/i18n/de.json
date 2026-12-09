@@ -633,7 +633,12 @@
     "delta": "ΔT",
     "lowp": "Druck zu niedrig",
     "highp": "Druck zu hoch",
-    "hotf": "Vorlauf zu heiß"
+    "hotf": "Vorlauf zu heiß",
+    "hot_water": "Warmwasser",
+    "cold_water": "Kaltwasser",
+    "circulation": "Zirkulation",
+    "circ_on": "An",
+    "circ_off": "Aus"
   },
   "water_heat_pump": {
     "name": "Wasser/Wasser-Wärmepumpe",
@@ -1529,7 +1534,11 @@
     "entity_data_sent": "Gesendete Daten (gesamt)",
     "show_cpu_temp": "Kachel CPU-Temperatur",
     "show_data_received": "Kachel empfangene Daten",
-    "show_data_sent": "Kachel gesendete Daten"
+    "show_data_sent": "Kachel gesendete Daten",
+    "entity_hot_water_temp": "Warmwassertemperatur (rotes Rohr)",
+    "entity_cold_water_temp": "Kaltwassertemperatur (blaues Rohr)",
+    "entity_circulation_temp": "Temperatur Zirkulationsrücklauf",
+    "show_water_temps": "Warm-/Kaltwassertemperaturen"
   },
   "light": {
     "ceiling_globe": "Deckenleuchte Kugel",

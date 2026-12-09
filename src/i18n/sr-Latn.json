@@ -727,7 +727,12 @@
     "hotf": "Polazni vod prevruć",
     "outdoor": "Spoljašnja",
     "room": "Sobna",
-    "setpoint": "Zadata"
+    "setpoint": "Zadata",
+    "hot_water": "Topla voda",
+    "cold_water": "Hladna voda",
+    "circulation": "Cirkulacija",
+    "circ_on": "Uključeno",
+    "circ_off": "Isključeno"
   },
   "water_heat_pump": {
     "name": "Toplotna pumpa voda/vod",
@@ -1765,7 +1770,11 @@
     "entity_data_sent": "Poslati podaci (ukupno)",
     "show_cpu_temp": "Pločica temperature procesora",
     "show_data_received": "Pločica primljenih podataka",
-    "show_data_sent": "Pločica poslatih podataka"
+    "show_data_sent": "Pločica poslatih podataka",
+    "entity_hot_water_temp": "Temperatura tople vode (crvena cev)",
+    "entity_cold_water_temp": "Temperatura hladne vode (plava cev)",
+    "entity_circulation_temp": "Temperatura povratne cirkulacije",
+    "show_water_temps": "Temperature tople / hladne vode"
   },
   "light": {
     "white_warm": "Toplo bela",

@@ -18,6 +18,9 @@ Every value tile can be hidden with its `show_…` option, and `language: fr|en|
 - `entity_return_temp`
 - `entity_pressure` (bar)
 - `entity_modulation` (%)
+- `entity_hot_water_temp`, `entity_cold_water_temp`: hot and cold water temperatures, shown on the hot (red) and cold (blue) water pipes and as tiles
+- `entity_circulator`: hot water circulation pump (switch, binary sensor, or power sensor in W: running above `circulator_threshold`, default 2 W). While it runs, a circulation loop between the hot and cold water pipes is animated
+- `entity_circulation_temp`: circulation return temperature (tile, and shown on the loop while the pump runs)
 - `threshold` (default 15 W)
 - `off_threshold` (off below, standby above, default 0.5 W)
 - `pressure_min` / `pressure_max` (default 1–2.5 bar)
@@ -29,6 +32,8 @@ Every value tile can be hidden with its `show_…` option, and `language: fr|en|
 - `show_temps`
 - `show_pressure`
 - `show_modulation`
+- `show_water_temps` (hot / cold water temperatures)
+- `show_circulator` (circulation tile)
 - `show_status`
 
 ## Vaillant ecoTEC plus (photo)
@@ -42,6 +47,9 @@ Every value tile can be hidden with its `show_…` option, and `language: fr|en|
 - **Flue**: a condensation plume rises while the burner runs.
 - **Wall unit**: the LED bar follows the modulation, turns dim in standby and blinks red on a fault.
 - **Expansion vessel**: the water pressure is shown above it, in red when out of range.
+- **Hot and cold water**: their temperatures (`entity_hot_water_temp`, `entity_cold_water_temp`) are shown on the red and blue pipes. While the circulation pump runs (`entity_circulator`), a red bridge between both pipes is animated, with the return temperature (`entity_circulation_temp`).
+
+<p align="center"><img src="../gas-boiler-circulation.gif" width="560" alt="Hot and cold water temperatures and circulation loop"></p>
 
 ```yaml
 type: custom:appliance-gas-boiler-card
@@ -52,6 +60,10 @@ entity_pressure: sensor.house_system_water_pressure
 entity_outdoor_temp: sensor.house_outdoor_temperature
 entity_room_temp: sensor.house_room_current_temperature   # optional tile
 entity_room_target: sensor.house_room_desired_temperature  # optional tile
+entity_hot_water_temp: sensor.hot_water_pipe_temperature   # optional
+entity_cold_water_temp: sensor.cold_water_pipe_temperature # optional
+entity_circulator: switch.hot_water_circulation_pump       # optional
+entity_circulation_temp: sensor.circulation_return_temperature  # optional
 ```
 
 [← All cards](../../README.md#the-cards)

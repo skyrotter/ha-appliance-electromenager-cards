@@ -728,7 +728,12 @@
     "hotf": "För varm framledning",
     "outdoor": "Ute",
     "room": "Rum",
-    "setpoint": "Börvärde"
+    "setpoint": "Börvärde",
+    "hot_water": "Varmvatten",
+    "cold_water": "Kallvatten",
+    "circulation": "Cirkulation",
+    "circ_on": "På",
+    "circ_off": "Av"
   },
   "water_heat_pump": {
     "name": "Vattenvärmepump",
@@ -1790,7 +1795,11 @@
     "entity_data_sent": "Skickad data (totalt)",
     "show_cpu_temp": "Ruta CPU-temperatur",
     "show_data_received": "Ruta mottagen data",
-    "show_data_sent": "Ruta skickad data"
+    "show_data_sent": "Ruta skickad data",
+    "entity_hot_water_temp": "Varmvattentemperatur (rött rör)",
+    "entity_cold_water_temp": "Kallvattentemperatur (blått rör)",
+    "entity_circulation_temp": "Temperatur cirkulationsretur",
+    "show_water_temps": "Varm-/kallvattentemperaturer"
   },
   "light": {
     "white_warm": "Varmvit",
