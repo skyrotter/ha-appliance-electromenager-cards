@@ -18,7 +18,7 @@
 ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--gm-ok:var(--appliance-ok-color,#43a047);--gm-gas:var(--appliance-gas-color,#f5a623);
   --gm-alert:var(--appliance-alert-color,#db4437);--spd:1s}
 .head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.title{font-size:14px;font-weight:500;color:var(--primary-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.title{font-size:14px;line-height:1.3;font-weight:500;color:var(--primary-text-color);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:break-word}
 .badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:12px;background:var(--secondary-background-color);color:var(--secondary-text-color);white-space:nowrap}
 .flowing .badge{background:color-mix(in srgb,var(--gm-gas) 22%,transparent);color:var(--gm-gas)}
 .leak .badge{background:color-mix(in srgb,var(--gm-alert) 22%,transparent);color:var(--gm-alert)}

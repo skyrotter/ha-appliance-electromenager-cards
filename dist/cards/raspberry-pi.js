@@ -17,7 +17,7 @@
   --rp-ok:var(--appliance-ok-color,#43a047);--rp-warn:#ffa31a;--rp-alert:var(--appliance-alert-color,#db4437);--rp-blue:#2f9bff;
   --cpu:0;--heat:0;--act:1s;--net-d:0;--net-u:0}
 .head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.title{font-size:14px;font-weight:500;color:var(--primary-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.title{font-size:14px;line-height:1.3;font-weight:500;color:var(--primary-text-color);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:break-word}
 .badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:12px;background:var(--secondary-background-color);color:var(--secondary-text-color);white-space:nowrap}
 .idle .badge,.running .badge{background:color-mix(in srgb,var(--rp-ok) 22%,transparent);color:var(--rp-ok)}
 .busy .badge{background:color-mix(in srgb,var(--rp-warn) 22%,transparent);color:var(--rp-warn)}

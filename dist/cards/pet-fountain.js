@@ -21,7 +21,7 @@
 ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--pf-ok:var(--appliance-ok-color,#43a047);--pf-alert:var(--appliance-alert-color,#db4437);
   --pf-warn:var(--appliance-warn-color,#ffa000);--pf-cold:var(--appliance-cold-color,#2b9af9);--pf-c:#9aa3ad;--lvl:.7}
 .head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.title{font-size:14px;font-weight:500;color:var(--primary-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.title{font-size:14px;line-height:1.3;font-weight:500;color:var(--primary-text-color);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:break-word}
 .badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:12px;background:var(--secondary-background-color);color:var(--secondary-text-color);white-space:nowrap}
 ha-card.flowing{--pf-c:var(--pf-cold)}ha-card.drinking{--pf-c:var(--pf-ok)}ha-card.low{--pf-c:var(--pf-warn)}ha-card.empty{--pf-c:var(--pf-alert)}
 .flowing .badge,.drinking .badge,.low .badge,.empty .badge{background:color-mix(in srgb,var(--pf-c) 22%,transparent);color:var(--pf-c)}
