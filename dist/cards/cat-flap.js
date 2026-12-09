@@ -35,7 +35,7 @@
 ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--cf-ok:var(--appliance-ok-color,#43a047);--cf-alert:var(--appliance-alert-color,#db4437);
   --cf-warn:var(--appliance-warn-color,#ffa000);--cf-cold:var(--appliance-cold-color,#2b9af9);--cf-c:#9aa3ad}
 .head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.title{font-size:14px;font-weight:500;color:var(--primary-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.title{font-size:14px;line-height:1.3;font-weight:500;color:var(--primary-text-color);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:break-word}
 .badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:12px;background:var(--secondary-background-color);color:var(--secondary-text-color);white-space:nowrap}
 ha-card.unlocked{--cf-c:var(--cf-ok)}ha-card.locked_all{--cf-c:var(--cf-alert)}ha-card.locked_in,ha-card.locked_out{--cf-c:var(--cf-warn)}ha-card.curfew{--cf-c:var(--cf-cold)}
 .unlocked .badge,.locked_all .badge,.locked_in .badge,.locked_out .badge,.curfew .badge{background:color-mix(in srgb,var(--cf-c) 22%,transparent);color:var(--cf-c)}

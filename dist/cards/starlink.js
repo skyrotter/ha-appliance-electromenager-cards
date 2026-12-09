@@ -20,7 +20,7 @@
   const CSS = `
 :host{display:block;height:100%}ha-card{height:100%;box-sizing:border-box;display:block;padding:10px 12px 12px;overflow:hidden;--sl-c:#42a5f5;--sl-dl:1s;--sl-ul:1.4s}
 .head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.title{font-size:14px;font-weight:500;color:var(--primary-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.title{font-size:14px;line-height:1.3;font-weight:500;color:var(--primary-text-color);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:break-word}
 .badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:12px;white-space:nowrap;background:color-mix(in srgb,var(--sl-c) 22%,transparent);color:var(--sl-c)}
 .dev{cursor:pointer;margin-top:2px}.dev svg{display:block;width:100%;max-width:calc(330px * var(--illus-scale,1));margin:auto;overflow:visible}
 /* ciel : étoiles, satellite, faisceau */

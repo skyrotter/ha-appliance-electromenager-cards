@@ -23,7 +23,7 @@
 :host{display:block;height:100%}ha-card{height:100%;box-sizing:border-box;display:block;padding:10px 12px 12px;overflow:hidden;
   --lb-ok:var(--appliance-ok-color,#2fd27a);--lb-warn:var(--appliance-warn-color,#ffb300);--lb-alert:var(--appliance-alert-color,#ff4d3d);--lb-act:#4db2ff}
 .head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.title{font-size:14px;font-weight:500;color:var(--primary-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.title{font-size:14px;line-height:1.3;font-weight:500;color:var(--primary-text-color);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:break-word}
 .badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:12px;background:var(--secondary-background-color);color:var(--secondary-text-color);white-space:nowrap}
 .idle .badge{background:color-mix(in srgb,var(--lb-ok) 22%,transparent);color:var(--lb-ok)}
 .cleaning .badge,.resetting .badge,.emptying .badge,.leveling .badge,.deodorizing .badge,.maintenance .badge{background:color-mix(in srgb,var(--lb-act) 24%,transparent);color:var(--lb-act)}

@@ -18,7 +18,7 @@
 :host{display:block;height:100%}ha-card{height:100%;box-sizing:border-box;display:block;padding:10px 12px 12px;overflow:hidden}
 .head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
 .head.hide{display:none}
-.title{font-size:14px;font-weight:500;color:var(--primary-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.title{font-size:14px;line-height:1.3;font-weight:500;color:var(--primary-text-color);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:break-word}
 svg{display:block;width:100%;max-width:calc(440px * var(--illus-scale,1));height:auto;margin:0 auto;cursor:pointer}
 svg.compact{max-width:calc(600px * var(--illus-scale,1))}
 .lcdtxt{font-family:"Arial Narrow",Arial,Roboto,sans-serif;font-weight:700;fill:var(--ink)}

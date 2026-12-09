@@ -22,7 +22,7 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--gc-ok:var(--appli
   --gc-alert:var(--appliance-alert-color,#db4437);--gc-body:#8d949b;--gc-liq:rgba(255,255,255,.42)}
 ha-card.low{--gc-liq:rgba(255,184,48,.66)}ha-card.critical,ha-card.empty{--gc-liq:rgba(255,84,64,.72)}
 .head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.title{font-size:14px;font-weight:500;color:var(--primary-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.title{font-size:14px;line-height:1.3;font-weight:500;color:var(--primary-text-color);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:break-word}
 .badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:12px;background:var(--secondary-background-color);color:var(--secondary-text-color);white-space:nowrap}
 .ok .badge{background:color-mix(in srgb,var(--gc-ok) 20%,transparent);color:var(--gc-ok)}
 .low .badge{background:color-mix(in srgb,var(--gc-warn) 24%,transparent);color:var(--gc-warn)}

@@ -36,7 +36,7 @@
 ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--mb-mail:var(--appliance-cold-color,#2b9af9);--mb-parcel:var(--appliance-warm-color,#ff9800);
   --mb-alert:var(--appliance-alert-color,#db4437);--mb-ok:var(--appliance-ok-color,#43a047)}
 .head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.title{font-size:14px;font-weight:500;color:var(--primary-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.title{font-size:14px;line-height:1.3;font-weight:500;color:var(--primary-text-color);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:break-word}
 .badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:12px;background:var(--secondary-background-color);color:var(--secondary-text-color);white-space:nowrap}
 .empty .badge{background:color-mix(in srgb,var(--mb-ok) 20%,transparent);color:var(--mb-ok)}
 .mail .badge{background:color-mix(in srgb,var(--mb-mail) 22%,transparent);color:var(--mb-mail)}
