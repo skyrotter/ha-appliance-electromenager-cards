@@ -920,7 +920,9 @@ c=card('garland',{entity:'light.g'},[mk('light.g','off')]); ok('garland off',has
  c=card('humidifier',H,S('on',40,60,'Auto','auto',12)); ok('humidifier low water (12 % <= 20 %): alert + badge + tile',/lowwater/.test(hc(c))&&bd(c)==='Eau basse'&&c.sr.querySelector('.tile[data-k=tank]').classList.contains('warn'),hc(c)+bd(c));
  c=card('humidifier',{...H,water_low:10},S('on',40,60,'Auto','auto',12)); ok('humidifier water_low option',!/lowwater/.test(hc(c)),hc(c));
  c=card('humidifier',{entity:'humidifier.h',low_water:'binary_sensor.l'},[...S(),mk('binary_sensor.l','on')]); ok('humidifier low_water binary sensor',/lowwater/.test(hc(c)),hc(c));
- c=card('humidifier',H,S('off',40,60,'Auto','auto',5)); ok('humidifier off: no low water alert',!/lowwater/.test(hc(c)),hc(c));
+ c=card('humidifier',H,S('off',40,60,'Auto','auto',5)); ok('humidifier off: low water still shown, badge stays Off (#923)',/lowwater/.test(hc(c))&&bd(c)==='Arrêt'&&c.sr.querySelector('.tile[data-k=tank]').classList.contains('warn'),hc(c)+bd(c));
+ c=card('humidifier',{entity:'humidifier.h',low_water:'binary_sensor.l'},[...S('off'),mk('binary_sensor.l','on')]); ok('humidifier off + low_water binary sensor: alert (#923)',/lowwater/.test(hc(c))&&bd(c)==='Arrêt',hc(c)+bd(c));
+ c=card('humidifier',{...H,style:'mijiapro'},S('on',47,60,'Auto','auto',40)); ok('humidifier mijiapro: top display shows humidity, water window filled',c.sr.getElementById('hmpv').textContent==='47'&&Number(c.sr.getElementById('hmxw').getAttribute('height'))>0&&!!c.sr.querySelector('.pfan'),c.sr.getElementById('hmpv').textContent);
  c=card('humidifier',H,[mk('humidifier.h','unavailable')]); ok('humidifier unavailable',/^unavailable/.test(hc(c)),hc(c));
  c=card('humidifier',H,S('on',50,60,'Auto','2')); ok('humidifier LCD shows humidity and fan speed',c.sr.getElementById('hmv').textContent==='50'&&c.sr.getElementById('hmf').textContent==='2',c.sr.getElementById('hmv').textContent+c.sr.getElementById('hmf').textContent);
  c=card('humidifier',H,S()); ok('humidifier LCD fan auto -> A',c.sr.getElementById('hmf').textContent==='A');
