@@ -728,7 +728,12 @@
     "hotf": "Départ trop chaud",
     "outdoor": "Extérieur",
     "room": "Pièce",
-    "setpoint": "Consigne"
+    "setpoint": "Consigne",
+    "hot_water": "Eau chaude",
+    "cold_water": "Eau froide",
+    "circulation": "Circulation",
+    "circ_on": "Marche",
+    "circ_off": "Arrêt"
   },
   "water_heat_pump": {
     "name": "PAC eau/eau",
@@ -1790,7 +1795,11 @@
     "entity_data_sent": "Données envoyées (total)",
     "show_cpu_temp": "Tuile température CPU",
     "show_data_received": "Tuile données reçues",
-    "show_data_sent": "Tuile données envoyées"
+    "show_data_sent": "Tuile données envoyées",
+    "entity_hot_water_temp": "Température de l'eau chaude (tuyau rouge)",
+    "entity_cold_water_temp": "Température de l'eau froide (tuyau bleu)",
+    "entity_circulation_temp": "Température du retour de circulation",
+    "show_water_temps": "Températures eau chaude / froide"
   },
   "light": {
     "white_warm": "Blanc chaud",

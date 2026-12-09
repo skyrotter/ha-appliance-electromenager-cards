@@ -559,7 +559,12 @@
     "delta": "ΔT",
     "lowp": "Nízký tlak",
     "highp": "Vysoký tlak",
-    "hotf": "Výstup příliš horký"
+    "hotf": "Výstup příliš horký",
+    "hot_water": "Teplá voda",
+    "cold_water": "Studená voda",
+    "circulation": "Cirkulace",
+    "circ_on": "Zap.",
+    "circ_off": "Vyp."
   },
   "water_heat_pump": {
     "name": "Tepelné čerpadlo voda",
@@ -1171,7 +1176,11 @@
     "show_heat": "Show heat output",
     "show_cop": "Show COP",
     "show_compressor": "Show compressor (frequency, demand)",
-    "show_backup": "Show backup heaters and boiler"
+    "show_backup": "Show backup heaters and boiler",
+    "entity_hot_water_temp": "Teplota teplé vody (červená trubka)",
+    "entity_cold_water_temp": "Teplota studené vody (modrá trubka)",
+    "entity_circulation_temp": "Teplota zpátečky cirkulace",
+    "show_water_temps": "Teploty teplé / studené vody"
   },
   "light": {
     "ceiling_globe": "Stropní svítidlo koule",

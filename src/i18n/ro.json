@@ -558,7 +558,12 @@
     "delta": "ΔT",
     "lowp": "Presiune scăzută",
     "highp": "Presiune ridicată",
-    "hotf": "Tur prea cald"
+    "hotf": "Tur prea cald",
+    "hot_water": "Apă caldă",
+    "cold_water": "Apă rece",
+    "circulation": "Recirculare",
+    "circ_on": "Pornită",
+    "circ_off": "Oprită"
   },
   "water_heat_pump": {
     "name": "Pompă de căldură apă-apă",
@@ -1173,7 +1178,11 @@
     "show_heat": "Show heat output",
     "show_cop": "Show COP",
     "show_compressor": "Show compressor (frequency, demand)",
-    "show_backup": "Show backup heaters and boiler"
+    "show_backup": "Show backup heaters and boiler",
+    "entity_hot_water_temp": "Temperatura apei calde (țeavă roșie)",
+    "entity_cold_water_temp": "Temperatura apei reci (țeavă albastră)",
+    "entity_circulation_temp": "Temperatura returului de recirculare",
+    "show_water_temps": "Temperaturi apă caldă / rece"
   },
   "light": {
     "ceiling_globe": "Plafonieră glob",

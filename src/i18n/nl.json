@@ -586,7 +586,12 @@
     "delta": "ΔT",
     "lowp": "Lage druk",
     "highp": "Hoge druk",
-    "hotf": "Aanvoer te heet"
+    "hotf": "Aanvoer te heet",
+    "hot_water": "Warm water",
+    "cold_water": "Koud water",
+    "circulation": "Circulatie",
+    "circ_on": "Aan",
+    "circ_off": "Uit"
   },
   "water_heat_pump": {
     "name": "Water-waterwarmtepomp",
@@ -1273,7 +1278,11 @@
     "show_auto_off": "Tegel automatisch uit",
     "temp_step": "Temperatuurstap",
     "show_sparklines": "Minigrafieken tonen",
-    "show_target": "Tegel doeltemperatuur"
+    "show_target": "Tegel doeltemperatuur",
+    "entity_hot_water_temp": "Warmwatertemperatuur (rode leiding)",
+    "entity_cold_water_temp": "Koudwatertemperatuur (blauwe leiding)",
+    "entity_circulation_temp": "Temperatuur circulatieretour",
+    "show_water_temps": "Warm-/koudwatertemperaturen"
   },
   "light": {
     "ceiling_globe": "Plafondlamp bol",

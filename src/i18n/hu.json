@@ -622,7 +622,12 @@
     "delta": "ΔT",
     "lowp": "Alacsony nyomás",
     "highp": "Magas nyomás",
-    "hotf": "Előremenő túl forró"
+    "hotf": "Előremenő túl forró",
+    "hot_water": "Melegvíz",
+    "cold_water": "Hidegvíz",
+    "circulation": "Cirkuláció",
+    "circ_on": "Be",
+    "circ_off": "Ki"
   },
   "water_heat_pump": {
     "name": "Víz hőszivattyú",
@@ -2068,7 +2073,11 @@
     "show_heat": "Show heat output",
     "show_cop": "Show COP",
     "show_compressor": "Show compressor (frequency, demand)",
-    "show_backup": "Show backup heaters and boiler"
+    "show_backup": "Show backup heaters and boiler",
+    "entity_hot_water_temp": "Melegvíz hőmérséklete (piros cső)",
+    "entity_cold_water_temp": "Hidegvíz hőmérséklete (kék cső)",
+    "entity_circulation_temp": "Cirkulációs visszatérő hőmérséklete",
+    "show_water_temps": "Meleg- / hidegvíz hőmérséklet"
   },
   "htpc": {
     "f_switch": "A PC dugalja (kapcsoló)",

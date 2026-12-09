@@ -619,7 +619,12 @@
     "delta": "ΔT",
     "lowp": "Lavt tryk",
     "highp": "Højt tryk",
-    "hotf": "Fremløb for varmt"
+    "hotf": "Fremløb for varmt",
+    "hot_water": "Varmt vand",
+    "cold_water": "Koldt vand",
+    "circulation": "Cirkulation",
+    "circ_on": "Til",
+    "circ_off": "Fra"
   },
   "water_heat_pump": {
     "name": "Væske-vand-varmepumpe",
@@ -1393,7 +1398,11 @@
     "entity_data_sent": "Sendte data (i alt)",
     "show_cpu_temp": "Felt CPU-temperatur",
     "show_data_received": "Felt modtagne data",
-    "show_data_sent": "Felt sendte data"
+    "show_data_sent": "Felt sendte data",
+    "entity_hot_water_temp": "Varmtvandstemperatur (rødt rør)",
+    "entity_cold_water_temp": "Koldtvandstemperatur (blåt rør)",
+    "entity_circulation_temp": "Temperatur på cirkulationsretur",
+    "show_water_temps": "Varmt / koldt vand temperaturer"
   },
   "light": {
     "ceiling_globe": "Loftlampe kugle",

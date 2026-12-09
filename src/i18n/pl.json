@@ -576,7 +576,12 @@
     "hotf": "Zasilanie za gorące",
     "outdoor": "Na zewnątrz",
     "room": "Pokój",
-    "setpoint": "Temperatura zadana"
+    "setpoint": "Temperatura zadana",
+    "hot_water": "Ciepła woda",
+    "cold_water": "Zimna woda",
+    "circulation": "Cyrkulacja",
+    "circ_on": "Wł.",
+    "circ_off": "Wył."
   },
   "water_heat_pump": {
     "name": "Pompa ciepła woda-woda",
@@ -1242,7 +1247,11 @@
     "history_popup_background": "Tło okna (#hex, rgb(), rgba() lub nazwa CSS)",
     "history_popup_opacity": "Przezroczystość tła okna",
     "show_subscribed": "Pokaż wiersz mocy umownej",
-    "press_animation": "Animuj naciśnięcia przycisku"
+    "press_animation": "Animuj naciśnięcia przycisku",
+    "entity_hot_water_temp": "Temperatura ciepłej wody (czerwona rura)",
+    "entity_cold_water_temp": "Temperatura zimnej wody (niebieska rura)",
+    "entity_circulation_temp": "Temperatura powrotu cyrkulacji",
+    "show_water_temps": "Temperatury ciepłej / zimnej wody"
   },
   "light": {
     "ceiling_globe": "Plafon kula",
