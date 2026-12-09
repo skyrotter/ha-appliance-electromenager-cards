@@ -304,6 +304,7 @@ c=card('av-receiver',{power:'sensor.p'},[mk('sensor.p',0,W)]); ok('avr off',has(
  c=SP('playing',{},{model:'devialet_phantom_ii',finish:'black'}); ok('speaker devialet phantom II black',!!c.sr.querySelector('.spk-devialet.m-devialet_phantom_ii.f-black.sp-bass .sp-pump'));
  c=SP('playing',{},{model:'devialet_phantom_ultimate'}); ok('speaker devialet default finish white',!!c.sr.querySelector('.m-devialet_phantom_ultimate.f-white'));
  c=SP('playing',{},{model:'homepod_mini',finish:'green'}); ok('speaker homepod mini green: siri glow',!!c.sr.querySelector('.spk-apple.m-homepod_mini.f-green .sp-siri'));
+ c=SP('playing',{},{model:'homepod_mini',finish:'yellow'}); ok('speaker homepod mini yellow: siri glow',!!c.sr.querySelector('.spk-apple.m-homepod_mini.f-yellow .sp-siri'));
  c=SP('playing',{},{model:'homepod',finish:'pink'}); ok('speaker homepod unknown finish -> midnight',!!c.sr.querySelector('.m-homepod.f-midnight'));
  c=card('smart-speaker',{entity:'media_player.homepod_mini_cuisine'},[mk('media_player.homepod_mini_cuisine','idle')]); ok('speaker model guessed from entity (homepod mini)',!!c.sr.querySelector('.m-homepod_mini'));
  c=card('smart-speaker',{entity:'media_player.devialet_salon'},[mk('media_player.devialet_salon','idle')]); ok('speaker model guessed from entity (devialet)',!!c.sr.querySelector('.m-devialet_phantom_ii'));

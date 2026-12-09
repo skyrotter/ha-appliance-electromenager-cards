@@ -3256,8 +3256,9 @@ const SPK_IMG = {
   homepod_mini__green: window.__acImg("core-smart_speaker",46),
   homepod_mini__blue: window.__acImg("core-smart_speaker",47),
   homepod_mini__midnight: window.__acImg("core-smart_speaker",48),
-  echo_dot_3: window.__acImg("core-smart_speaker",49),
-  echo_plus_2: window.__acImg("core-smart_speaker",50),
+  homepod_mini__yellow: window.__acImg("core-smart_speaker",49),
+  echo_dot_3: window.__acImg("core-smart_speaker",50),
+  echo_plus_2: window.__acImg("core-smart_speaker",51),
 };
 // Echo Flex : dessin vectoriel (pas de photo) : bloc carré blanc, barre lumineuse en haut, 2 boutons, 2 fentes de haut-parleur,
 // 2 trous de micro, prise jack 3,5 mm et USB-A sur le côté droit
@@ -3329,12 +3330,13 @@ const SPK_GEO = {
   homepod_mini__green: { w: 168, h: 162, top: [83.5, 13, 42, 6] },
   homepod_mini__blue: { w: 168, h: 162, top: [83.5, 13, 42, 6] },
   homepod_mini__midnight: { w: 171, h: 163, top: [85, 13, 42, 6] },
+  homepod_mini__yellow: { w: 172, h: 158, top: [86, 11, 42, 6] },
 };
 // couleurs disponibles (option finish), la première par défaut
 const SPK_FINISH = {
   devialet_phantom: ["white", "black"], devialet_phantom_reactor: ["white", "black"], devialet_phantom_i: ["white", "black"],
   devialet_phantom_ii: ["white", "black"], devialet_phantom_ultimate: ["white", "black"],
-  nest_mini: ["chalk", "charcoal", "coral", "sky"], homepod: ["midnight", "white"], homepod_mini: ["white", "pink", "green", "blue", "midnight"],
+  nest_mini: ["chalk", "charcoal", "coral", "sky"], homepod: ["midnight", "white"], homepod_mini: ["white", "pink", "green", "blue", "midnight", "yellow"],
 };
 const SPK_MODELS = [...Object.keys(SPK_GEO).filter((k) => !k.includes("__")), ...Object.keys(SPK_FINISH)];
 // modèle : option model (ou style), sinon deviné depuis l'entité (sonos, nest / google, homepod, devialet), sinon Echo Dot
@@ -7518,10 +7520,10 @@ function buildForm(kind) {
               { value: "devialet_phantom_ultimate", label: "Devialet Phantom Ultimate" },
               { value: "samsung_hw_q800c", label: "Samsung HW-Q800C (photo)" }, { value: "samsung_hw_q800c_svg", label: "Samsung HW-Q800C (SVG)" },
               { value: "homepod", label: "Apple HomePod (2e gén. / 2nd gen)" }, { value: "homepod_mini", label: "Apple HomePod mini 2" }] } } },
-            // finish : couleur de l'enceinte (Devialet : blanc / noir ; HomePod : minuit / blanc ; HomePod mini : 5 couleurs ; Nest Mini : craie / charbon / corail / ciel)
+            // finish : couleur de l'enceinte (Devialet : blanc / noir ; HomePod : minuit / blanc ; HomePod mini : 6 couleurs ; Nest Mini : craie / charbon / corail / ciel)
             { name: "finish", selector: { select: { mode: "dropdown", options: [
               { value: "white", label: "Blanc / White" }, { value: "black", label: "Noir / Black" }, { value: "midnight", label: "Minuit / Midnight" },
-              { value: "pink", label: "Rose / Pink" }, { value: "green", label: "Vert / Green" }, { value: "blue", label: "Bleu / Blue" },
+              { value: "pink", label: "Rose / Pink" }, { value: "green", label: "Vert / Green" }, { value: "blue", label: "Bleu / Blue" }, { value: "yellow", label: "Jaune / Yellow" },
               { value: "chalk", label: "Nest Mini : Craie / Chalk" }, { value: "charcoal", label: "Nest Mini : Charbon / Charcoal" }, { value: "coral", label: "Nest Mini : Corail / Coral" }, { value: "sky", label: "Nest Mini : Ciel / Sky" }] } } },
             { name: "show_controls", selector: { boolean: {} }, default: true },
             { name: "show_volume_slider", selector: { boolean: {} }, default: true },
