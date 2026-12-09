@@ -267,6 +267,7 @@ Clique em um cartão para consultar as opções e os exemplos.
 | [NAS (foto Synology DS423+)](docs/cards/nas.md) | `custom:appliance-nas-card` |
 | [TV box (Freebox Player Pop, Xiaomi TV Box S, NVIDIA Shield)](docs/cards/tv-box.md) | `custom:appliance-tv-box-card` |
 | [Roteador de Internet (Freebox Pop, SFR Box)](docs/cards/internet-box.md) | `custom:appliance-internet-box-card` |
+| [Antena Starlink (Standard, Mini, Actuated, Gen1)](docs/cards/starlink.md) | `custom:appliance-starlink-card` |
 | [Ar-condicionado portátil](docs/cards/portable-ac.md) | `custom:appliance-portable-ac-card` |
 | [Alimentador de animais (Aqara C1)](docs/cards/pet-feeder.md) | `custom:appliance-pet-feeder-card` |
 | [Galinheiro](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/chicken-coop.md) | `custom:appliance-chicken-coop-card` |
