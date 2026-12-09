@@ -1724,7 +1724,12 @@
     "entity_o2": "Датчик кисню (O₂)",
     "entity_no2": "Датчик діоксиду азоту (NO₂)",
     "entity_o3": "Датчик озону (O₃)",
-    "entity_noise": "Датчик шуму (дБ)"
+    "entity_noise": "Датчик шуму (дБ)",
+    "entity_data_received": "Отримано даних (усього)",
+    "entity_data_sent": "Надіслано даних (усього)",
+    "show_cpu_temp": "Плитка температури ЦП",
+    "show_data_received": "Плитка отриманих даних",
+    "show_data_sent": "Плитка надісланих даних"
   },
   "light": {
     "ceiling_globe": "Стельовий світильник-куля",
@@ -2736,7 +2741,10 @@
     "wifi_5": "Wi-Fi 5 ГГц",
     "wifi_6": "Wi-Fi 6 ГГц",
     "wifi_guest": "Гостьовий Wi-Fi",
-    "wifi_iot": "Wi-Fi для IoT"
+    "wifi_iot": "Wi-Fi для IoT",
+    "cpu_temp": "Темп. ЦП",
+    "data_received": "Отримано",
+    "data_sent": "Надіслано"
   },
   "pet_feeder": {
     "name": "Годівниця для тварин",

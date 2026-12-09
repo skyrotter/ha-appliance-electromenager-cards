@@ -1785,7 +1785,12 @@
     "active_temp": "Eld tänd över (tillopp °)",
     "cool_temp": "Glöd över (tillopp °)",
     "overheat_temp": "Larm för överhettning (°)",
-    "circulator_threshold": "Cirkulationspump på över (W)"
+    "circulator_threshold": "Cirkulationspump på över (W)",
+    "entity_data_received": "Mottagen data (totalt)",
+    "entity_data_sent": "Skickad data (totalt)",
+    "show_cpu_temp": "Ruta CPU-temperatur",
+    "show_data_received": "Ruta mottagen data",
+    "show_data_sent": "Ruta skickad data"
   },
   "light": {
     "white_warm": "Varmvit",
@@ -2884,7 +2889,10 @@
     "wifi_5": "Wi-Fi 5 GHz",
     "wifi_6": "Wi-Fi 6 GHz",
     "wifi_guest": "Gäst-Wi-Fi",
-    "wifi_iot": "IoT-Wi-Fi"
+    "wifi_iot": "IoT-Wi-Fi",
+    "cpu_temp": "CPU-temp.",
+    "data_received": "Mottaget",
+    "data_sent": "Skickat"
   },
   "pet_feeder": {
     "name": "Djurmatare",

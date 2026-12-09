@@ -1760,7 +1760,12 @@
     "dual": "Двоструко ћебе (две зоне)",
     "max_level": "Број нивоа",
     "ready_threshold": "Праг спремности (W)",
-    "show_auto_off": "Плочица аутоматског искључивања"
+    "show_auto_off": "Плочица аутоматског искључивања",
+    "entity_data_received": "Примљени подаци (укупно)",
+    "entity_data_sent": "Послати подаци (укупно)",
+    "show_cpu_temp": "Плочица температуре процесора",
+    "show_data_received": "Плочица примљених података",
+    "show_data_sent": "Плочица послатих података"
   },
   "light": {
     "white_warm": "Топло бела",
@@ -2314,7 +2319,7 @@
     "alarm_alert": "Квар {e}",
     "alarm_short": "Квар: проверите ђакузи"
   },
-"smart_lock": {
+  "smart_lock": {
     "name": "Паметна брава",
     "model_nuki_3_pro": "Nuki Smart Lock 3.0 Pro",
     "model_nuki_pro_5": "Nuki Smart Lock Pro (5. ген.)",
@@ -2858,7 +2863,10 @@
     "wifi_5": "Wi-Fi 5 GHz",
     "wifi_6": "Wi-Fi 6 GHz",
     "wifi_guest": "Wi-Fi за госте",
-    "wifi_iot": "IoT Wi-Fi"
+    "wifi_iot": "IoT Wi-Fi",
+    "cpu_temp": "Темп. процесора",
+    "data_received": "Примљено",
+    "data_sent": "Послато"
   },
   "pet_feeder": {
     "name": "Хранилица за љубимце",
@@ -2900,7 +2908,7 @@
     "volume": "Запремина",
     "room": "Просторија"
   },
-"portable_ac": {
+  "portable_ac": {
     "name": "Преносни клима-уређај",
     "off": "Искључено",
     "cooling": "Хлађење",

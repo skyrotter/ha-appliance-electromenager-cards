@@ -1773,7 +1773,12 @@
     "active_temp": "Fuego encendido desde (ida °)",
     "cool_temp": "Brasas desde (ida °)",
     "overheat_temp": "Alerta de sobrecalentamiento (°)",
-    "circulator_threshold": "Bomba en marcha desde (W)"
+    "circulator_threshold": "Bomba en marcha desde (W)",
+    "entity_data_received": "Datos recibidos (total)",
+    "entity_data_sent": "Datos enviados (total)",
+    "show_cpu_temp": "Mosaico temperatura CPU",
+    "show_data_received": "Mosaico datos recibidos",
+    "show_data_sent": "Mosaico datos enviados"
   },
   "light": {
     "ceiling_globe": "Plafón globo",
@@ -2860,7 +2865,10 @@
     "wifi_5": "Wi-Fi 5 GHz",
     "wifi_6": "Wi-Fi 6 GHz",
     "wifi_guest": "Wi-Fi de invitados",
-    "wifi_iot": "Wi-Fi IoT"
+    "wifi_iot": "Wi-Fi IoT",
+    "cpu_temp": "Temp. CPU",
+    "data_received": "Recibido",
+    "data_sent": "Enviado"
   },
   "pet_feeder": {
     "name": "Comedero para mascotas",

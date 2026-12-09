@@ -1785,7 +1785,12 @@
     "active_temp": "Feu allumé au-dessus de (départ °)",
     "cool_temp": "Braises au-dessus de (départ °)",
     "overheat_temp": "Alerte de surchauffe (°)",
-    "circulator_threshold": "Circulateur en marche au-dessus de (W)"
+    "circulator_threshold": "Circulateur en marche au-dessus de (W)",
+    "entity_data_received": "Données reçues (total)",
+    "entity_data_sent": "Données envoyées (total)",
+    "show_cpu_temp": "Tuile température CPU",
+    "show_data_received": "Tuile données reçues",
+    "show_data_sent": "Tuile données envoyées"
   },
   "light": {
     "white_warm": "Blanc chaud",
@@ -2884,7 +2889,10 @@
     "wifi_5": "Wi-Fi 5 GHz",
     "wifi_6": "Wi-Fi 6 GHz",
     "wifi_guest": "Wi-Fi invités",
-    "wifi_iot": "Wi-Fi objets connectés"
+    "wifi_iot": "Wi-Fi objets connectés",
+    "cpu_temp": "Temp. CPU",
+    "data_received": "Reçu",
+    "data_sent": "Envoyé"
   },
   "pet_feeder": {
     "name": "Distributeur de croquettes",

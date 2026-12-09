@@ -1785,7 +1785,12 @@
     "active_temp": "Lume aceso acima de (ida °)",
     "cool_temp": "Brasas acima de (ida °)",
     "overheat_temp": "Alerta de sobreaquecimento (°)",
-    "circulator_threshold": "Circulador ligado acima de (W)"
+    "circulator_threshold": "Circulador ligado acima de (W)",
+    "entity_data_received": "Dados recebidos (total)",
+    "entity_data_sent": "Dados enviados (total)",
+    "show_cpu_temp": "Mosaico temperatura da CPU",
+    "show_data_received": "Mosaico dados recebidos",
+    "show_data_sent": "Mosaico dados enviados"
   },
   "light": {
     "ceiling_globe": "Candeeiro de teto globo",
@@ -2858,7 +2863,10 @@
     "wifi_5": "Wi-Fi 5 GHz",
     "wifi_6": "Wi-Fi 6 GHz",
     "wifi_guest": "Wi-Fi de convidados",
-    "wifi_iot": "Wi-Fi IoT"
+    "wifi_iot": "Wi-Fi IoT",
+    "cpu_temp": "Temp. CPU",
+    "data_received": "Recebido",
+    "data_sent": "Enviado"
   },
   "pet_feeder": {
     "name": "Alimentador de animais",

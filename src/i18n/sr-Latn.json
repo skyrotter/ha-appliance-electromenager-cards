@@ -1760,7 +1760,12 @@
     "dual": "Dvostruko ćebe (dve zone)",
     "max_level": "Broj nivoa",
     "ready_threshold": "Prag spremnosti (W)",
-    "show_auto_off": "Pločica za automatsko isključivanje"
+    "show_auto_off": "Pločica za automatsko isključivanje",
+    "entity_data_received": "Primljeni podaci (ukupno)",
+    "entity_data_sent": "Poslati podaci (ukupno)",
+    "show_cpu_temp": "Pločica temperature procesora",
+    "show_data_received": "Pločica primljenih podataka",
+    "show_data_sent": "Pločica poslatih podataka"
   },
   "light": {
     "white_warm": "Toplo bela",
@@ -2858,7 +2863,10 @@
     "wifi_5": "Wi-Fi 5 GHz",
     "wifi_6": "Wi-Fi 6 GHz",
     "wifi_guest": "Wi-Fi za goste",
-    "wifi_iot": "IoT Wi-Fi"
+    "wifi_iot": "IoT Wi-Fi",
+    "cpu_temp": "Temp. procesora",
+    "data_received": "Primljeno",
+    "data_sent": "Poslato"
   },
   "pet_feeder": {
     "name": "Hranilica za ljubimce",
