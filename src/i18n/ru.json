@@ -1731,7 +1731,12 @@
     "entity_o2": "Датчик кислорода (O₂)",
     "entity_no2": "Датчик NO₂",
     "entity_o3": "Датчик озона (O₃)",
-    "entity_noise": "Датчик шума (дБ)"
+    "entity_noise": "Датчик шума (дБ)",
+    "entity_data_received": "Получено данных (всего)",
+    "entity_data_sent": "Отправлено данных (всего)",
+    "show_cpu_temp": "Плитка температуры ЦП",
+    "show_data_received": "Плитка полученных данных",
+    "show_data_sent": "Плитка отправленных данных"
   },
   "light": {
     "white_warm": "Тёплый белый",
@@ -2743,7 +2748,10 @@
     "wifi_5": "Wi-Fi 5 ГГц",
     "wifi_6": "Wi-Fi 6 ГГц",
     "wifi_guest": "Гостевой Wi-Fi",
-    "wifi_iot": "IoT Wi-Fi"
+    "wifi_iot": "IoT Wi-Fi",
+    "cpu_temp": "Темп. ЦП",
+    "data_received": "Получено",
+    "data_sent": "Отправлено"
   },
   "pet_feeder": {
     "name": "Умная кормушка",

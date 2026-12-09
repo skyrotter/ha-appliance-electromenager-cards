@@ -1785,7 +1785,12 @@
     "active_temp": "Fire lit above (supply °)",
     "cool_temp": "Embers above (supply °)",
     "overheat_temp": "Overheat alert (°)",
-    "circulator_threshold": "Circulation pump on above (W)"
+    "circulator_threshold": "Circulation pump on above (W)",
+    "entity_data_received": "Data received (total)",
+    "entity_data_sent": "Data sent (total)",
+    "show_cpu_temp": "CPU temperature tile",
+    "show_data_received": "Data received tile",
+    "show_data_sent": "Data sent tile"
   },
   "light": {
     "white_warm": "Warm white",
@@ -2884,7 +2889,10 @@
     "wifi_5": "Wi-Fi 5 GHz",
     "wifi_6": "Wi-Fi 6 GHz",
     "wifi_guest": "Guest Wi-Fi",
-    "wifi_iot": "IoT Wi-Fi"
+    "wifi_iot": "IoT Wi-Fi",
+    "cpu_temp": "CPU temp.",
+    "data_received": "Received",
+    "data_sent": "Sent"
   },
   "pet_feeder": {
     "name": "Pet feeder",

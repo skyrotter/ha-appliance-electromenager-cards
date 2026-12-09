@@ -1388,7 +1388,12 @@
     "show_heat": "Show heat output",
     "show_cop": "Show COP",
     "show_compressor": "Show compressor (frequency, demand)",
-    "show_backup": "Show backup heaters and boiler"
+    "show_backup": "Show backup heaters and boiler",
+    "entity_data_received": "Modtagne data (i alt)",
+    "entity_data_sent": "Sendte data (i alt)",
+    "show_cpu_temp": "Felt CPU-temperatur",
+    "show_data_received": "Felt modtagne data",
+    "show_data_sent": "Felt sendte data"
   },
   "light": {
     "ceiling_globe": "Loftlampe kugle",
@@ -2187,7 +2192,10 @@
     "wifi_5": "Wi-Fi 5 GHz",
     "wifi_6": "Wi-Fi 6 GHz",
     "wifi_guest": "Gæste-Wi-Fi",
-    "wifi_iot": "IoT-Wi-Fi"
+    "wifi_iot": "IoT-Wi-Fi",
+    "cpu_temp": "CPU-temp.",
+    "data_received": "Modtaget",
+    "data_sent": "Sendt"
   },
   "pet_feeder": {
     "name": "Foderautomat",

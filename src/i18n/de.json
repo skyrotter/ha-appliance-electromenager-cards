@@ -1524,7 +1524,12 @@
     "active_temp": "Feuer an ab (Vorlauf °)",
     "cool_temp": "Glut ab (Vorlauf °)",
     "overheat_temp": "Überhitzungsalarm (°)",
-    "circulator_threshold": "Umwälzpumpe an ab (W)"
+    "circulator_threshold": "Umwälzpumpe an ab (W)",
+    "entity_data_received": "Empfangene Daten (gesamt)",
+    "entity_data_sent": "Gesendete Daten (gesamt)",
+    "show_cpu_temp": "Kachel CPU-Temperatur",
+    "show_data_received": "Kachel empfangene Daten",
+    "show_data_sent": "Kachel gesendete Daten"
   },
   "light": {
     "ceiling_globe": "Deckenleuchte Kugel",
@@ -2447,7 +2452,10 @@
     "wifi_5": "WLAN 5 GHz",
     "wifi_6": "WLAN 6 GHz",
     "wifi_guest": "Gast-WLAN",
-    "wifi_iot": "IoT-WLAN"
+    "wifi_iot": "IoT-WLAN",
+    "cpu_temp": "CPU-Temp.",
+    "data_received": "Empfangen",
+    "data_sent": "Gesendet"
   },
   "pet_feeder": {
     "name": "Futterautomat",

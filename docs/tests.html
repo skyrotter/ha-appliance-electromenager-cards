@@ -2121,6 +2121,24 @@ ok('no page errors',__errors.length===0,__errors.join('; '));
  const ex=[...c.sr.querySelectorAll('.tile.extra')];
  ok('internet box: extra_tiles shown (fan, temperature), unavailable one hidden',ex.length===2&&/Fan/.test(ex[0].textContent)&&/1,800/.test(ex[0].textContent)&&/CPU temp/.test(ex[1].textContent),ex.map(e=>e.textContent).join(' | '));
  ex[0].click(); ok('internet box: extra tile opens more-info',!!ex[0]); }
+ // box internet : FRITZ!Box (voyants), tuiles température CPU / données reçues / envoyées, Wi-Fi par bandes, uptime en horodatage sans device_class
+ {const FB={model:'fritzbox',entity:'binary_sensor.fb',entity_download:'sensor.fbdl',entity_cpu_temp:'sensor.fbt',entity_data_received:'sensor.fbrx',entity_data_sent:'sensor.fbtx',entity_uptime:'sensor.fbup',entity_wifi_24:'switch.fb24',entity_wifi_5:'switch.fb5'};
+  const fs=(con,w24,w5)=>[mk('binary_sensor.fb',con),mk('sensor.fbdl',8,{unit_of_measurement:'kB/s'}),mk('sensor.fbt',62,{unit_of_measurement:'°C'}),mk('sensor.fbrx',415.7,{unit_of_measurement:'GB'}),mk('sensor.fbtx',451.7,{unit_of_measurement:'GB'}),mk('sensor.fbup',new Date(Date.now()-3*86400e3).toISOString()),mk('switch.fb24',w24),mk('switch.fb5',w5)];
+  const tv=(c,k)=>{const t=c.sr.querySelector(`.tile[data-k="${k}"]`);return t.classList.contains('hide')?'hidden':t.querySelector('.v').textContent;};
+  let c=card('internet-box',FB,fs('on','on','off'),'en'); const hc=()=>c.sr.querySelector('ha-card').className;
+  ok('fritzbox: photo + 5 LEDs',!!c.sr.querySelector('image.photo')&&c.sr.querySelectorAll('.fbl').length===5);
+  ok('fritzbox: online, Wi-Fi on from a band switch',/online/.test(hc())&&/wifion/.test(hc()),hc());
+  ok('internet box: CPU temperature, received, sent tiles',tv(c,'cpu_temp')==='62°C'&&tv(c,'data_received')==='416GB'&&tv(c,'data_sent')==='452GB',[tv(c,'cpu_temp'),tv(c,'data_received'),tv(c,'data_sent')].join(' | '));
+  ok('internet box: uptime from an ISO timestamp without device_class',/^3\s*d/.test(tv(c,'uptime')),tv(c,'uptime'));
+  c.el.remove(); c=card('internet-box',FB,fs('on','off','off'),'en');
+  ok('fritzbox: WLAN LED off when every band is off',!/wifion/.test(hc()),hc());
+  c.el.remove(); c=card('internet-box',FB,fs('off','on','on'),'en');
+  ok('fritzbox: offline',/offline/.test(hc()),hc());
+  c.el.remove(); c=card('internet-box',{...FB,illustration:'svg'},fs('on','on','on'),'en');
+  ok('fritzbox: drawing',!c.sr.querySelector('image.photo')&&c.sr.querySelectorAll('.fbl').length===5);
+  c.el.remove(); c=card('internet-box',{entity_download:'sensor.fbdl'},fs('on','on','on'),'en');
+  ok('internet box: new tiles hidden without entity',tv(c,'cpu_temp')==='hidden'&&tv(c,'data_sent')==='hidden');
+  c.el.remove();}
  // CSS utilisateur (card_mod, <style> injecté) : doit l'emporter sur les styles de la bibliothèque (@layer), quel que soit l'ordre
  {const c=card('ac-split',{entity:'climate.c'},[CL('cool','cooling')]);const st=document.createElement('style');st.textContent='.illus{width:77px;padding:0}';c.sr.appendChild(st);const il=c.sr.querySelector('.illus');ok('user <style> overrides library .illus (@layer)',getComputedStyle(il).width==='77px'||il.getBoundingClientRect().width===77,getComputedStyle(il).width);}
  // porte coulissante et capteurs d'ouverture supplémentaires (carte porte / fenêtre)
