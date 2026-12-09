@@ -11,6 +11,7 @@
 | `svg` (default) | a generic white humidifier drawn in SVG |
 | `smartmi` | cut-out photo of the Smartmi Evaporative Humidifier 2 |
 | `xiaomi2` | photo of the Xiaomi Smart Humidifier 2: no screen, its vertical water window fills with blue from `water_level` (red when low) |
+| `mijiapro` | drawing of the Mijia Smart Evaporative Humidifier Pro, seen slightly from above: the round screen in the middle of the fan grille shows the humidity, the fan spins while humidifying, the front water window fills with blue (red when low) |
 
 Both share the same animated layers: the LCD is redrawn with the real values (humidity, fan speed letter `A` / 1 / 2 / 3, water level bar, `DRY` / `CLEAN`), mist rises from the top while it humidifies, and the Clean button glows during cleaning.
 
@@ -21,7 +22,7 @@ Both share the same animated layers: the LCD is redrawn with the real values (hu
 - **Dry mode**: the mode contains `dry`. The humidifier keeps running even when the tank is below its minimum.
 - **Cleaning**: the mode contains `clean`. Only the drum turns, no mist.
 - **Off**: the entity or `switch` is off.
-- **Low water**: the `water_level` is at or below `water_low` (20 %), or the `low_water` sensor is on. The badge shows **Low water**, an alert line appears and the water bar blinks red. Not shown while it is off.
+- **Low water**: the `water_level` is at or below `water_low` (20 %), or the `low_water` sensor is on. The badge shows **Low water**, an alert line appears and the water bar blinks red. While it is off, the badge stays **Off** but the alert line and the red water level are still shown (useful when an automation drives it).
 
 ## Options
 
@@ -37,7 +38,7 @@ Both share the same animated layers: the LCD is redrawn with the real values (hu
 | `water_level` | tank level in % (drives the bar of the LCD and the **Tank** tile) |
 | `low_water` | optional `binary_sensor` of the "tank almost empty" alert |
 | `water_low` | **Low water** at or below this level (default 20 %) |
-| `style` | `svg`, `smartmi` or `xiaomi2` |
+| `style` | `svg`, `smartmi`, `xiaomi2` or `mijiapro` |
 | `show_status`, `show_controls`, `show_humidity`, `show_target`, `show_temperature`, `show_tank`, `show_fan` | turn the badge, the buttons and each tile on or off (a tile without data is hidden) |
 | `compact`, `animations`, `labels`, `language`, `illustration_size`, `transparent`, `tap_action`, `hold_action` | same as the other cards |
 
