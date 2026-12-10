@@ -15,8 +15,8 @@
   const CSS = `
 :host{display:block;height:100%}ha-card{height:100%;box-sizing:border-box;display:block;padding:10px 12px 12px;overflow:hidden;--oh-c:#8a929a}
 ha-card.on{--oh-c:#ff7043}
-.head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.title{font-size:14px;line-height:1.3;font-weight:500;color:var(--primary-text-color);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:break-word}
+.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px}
+.title{flex:1 1 0;min-width:min(100%,8em);font-size:14px;line-height:1.3;font-weight:500;color:var(--primary-text-color);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:break-word}
 .badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:12px;white-space:nowrap;background:color-mix(in srgb,var(--oh-c) 22%,transparent);color:var(--oh-c)}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;align-items:end}
 .row>*{min-width:0;display:block}
