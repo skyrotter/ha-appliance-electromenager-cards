@@ -16,8 +16,8 @@
 :host{display:block;height:100%} ha-card{height:100%;box-sizing:border-box}
 ha-card{position:relative;display:block;padding:10px 12px 12px;overflow:hidden;--ak-ok:var(--appliance-ok-color,#43a047);--ak-warn:var(--appliance-warn-color,#ffa000);--ak-alert:var(--appliance-alert-color,#e53935);--ak-cold:var(--appliance-cold-color,#4a90d9);--ak-c:var(--ak-ok)}
 ha-card.armed{--ak-c:var(--ak-cold)}ha-card.armed_partial,ha-card.entry_delay,ha-card.exit_delay{--ak-c:var(--ak-warn)}ha-card.intrusion{--ak-c:var(--ak-alert)}ha-card.unavailable,ha-card.unknown{--ak-c:#8a929a}
-.head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.title{font-size:14px;line-height:1.3;font-weight:500;color:var(--primary-text-color);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:break-word}
+.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px}
+.title{flex:1 1 0;min-width:min(100%,8em);font-size:14px;line-height:1.3;font-weight:500;color:var(--primary-text-color);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:break-word}
 .badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:12px;white-space:nowrap;background:color-mix(in srgb,var(--ak-c) 22%,transparent);color:var(--ak-c)}
 svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height:auto;margin:8px auto 0;cursor:pointer;overflow:visible}
 .zones{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:8px}.zones:empty{display:none}

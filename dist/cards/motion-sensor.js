@@ -20,8 +20,8 @@
 :host{display:block;height:100%} ha-card{height:100%;box-sizing:border-box}
 ha-card{position:relative;display:block;padding:10px 12px 12px;overflow:hidden;--ms-ok:var(--appliance-ok-color,#43a047);--ms-alert:var(--appliance-alert-color,#e53935);--ms-cold:var(--appliance-cold-color,#4a90d9);--ms-c:var(--ms-ok)}
 ha-card.motion{--ms-c:var(--ms-alert)}ha-card.recent{--ms-c:var(--ms-cold)}ha-card.unavailable,ha-card.unknown{--ms-c:#8a929a}
-.head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.title{font-size:14px;line-height:1.3;font-weight:500;color:var(--primary-text-color);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:break-word}
+.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px}
+.title{flex:1 1 0;min-width:min(100%,8em);font-size:14px;line-height:1.3;font-weight:500;color:var(--primary-text-color);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:break-word}
 .badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:12px;white-space:nowrap;background:color-mix(in srgb,var(--ms-c) 22%,transparent);color:var(--ms-c)}
 svg{display:block;width:100%;max-width:calc(360px * var(--illus-scale,1));height:auto;margin:8px auto 0;border-radius:10px;cursor:pointer;overflow:visible}
 .line{min-height:0;margin-top:6px;text-align:center;font-size:12px;font-weight:600;color:var(--ms-c)}.line:empty{display:none}
