@@ -871,6 +871,8 @@
     "wall_hot": "Wand zu heiß"
   },
   "editor": {
+    "room_temp_min": "Bereich der Wärmepumpe: min (°)",
+    "room_temp_max": "Bereich der Wärmepumpe: max (°)",
     "garage_car_image": "Fahrzeugbild (Frontansicht, URL oder /local/-Datei)",
     "confirm_action": "Vor der Aktion bestätigen lassen",
     "confirm_text": "Bestätigungstext (optional)",
@@ -2391,6 +2393,9 @@
     "salt_year": "Salz pro Jahr"
   },
   "thermo": {
+    "room": "Raum",
+    "room_cold": "Raum zu kalt für die Wärmepumpe",
+    "room_hot": "Raum zu warm für die Wärmepumpe",
     "name": "Wärmepumpen-Warmwasserbereiter",
     "mode_off": "Aus",
     "mode_pause": "Pause",

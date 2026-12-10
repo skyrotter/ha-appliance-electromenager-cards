@@ -847,6 +847,8 @@
     "water_hot": "Vandet er for varmt"
   },
   "editor": {
+    "room_temp_min": "Varmepumpens område: min (°)",
+    "room_temp_max": "Varmepumpens område: maks (°)",
     "garage_car_image": "Billede af bilen (set forfra, URL eller /local/-fil)",
     "confirm_action": "Bed om bekræftelse før handlingen",
     "confirm_text": "Bekræftelsestekst (valgfri)",
@@ -2075,6 +2077,9 @@
     "to_clean": "Skal rengøres"
   },
   "thermo": {
+    "room": "Rum",
+    "room_cold": "Rummet er for koldt til varmepumpen",
+    "room_hot": "Rummet er for varmt til varmepumpen",
     "name": "Varmepumpevandvarmer",
     "mode_off": "Slukket",
     "mode_pause": "Pause",

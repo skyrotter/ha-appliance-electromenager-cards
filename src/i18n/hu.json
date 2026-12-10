@@ -1472,6 +1472,9 @@
     "to_clean": "Tisztítandó"
   },
   "thermo": {
+    "room": "Helyiség",
+    "room_cold": "Túl hideg a hőszivattyúnak",
+    "room_hot": "Túl meleg a hőszivattyúnak",
     "name": "Termodinamikus bojler",
     "mode_off": "Ki",
     "mode_pause": "Szünet",
@@ -1582,6 +1585,10 @@
     "days": "n"
   },
   "editor": {
+    "entity_room_temp": "Helyiség hőmérséklete (entitás, hőszivattyú levegője)",
+    "room_temp_min": "Hőszivattyú tartomány: min (°)",
+    "room_temp_max": "Hőszivattyú tartomány: max (°)",
+    "show_room": "Helyiség hőmérsékletének megjelenítése",
     "garage_car_image": "Autó képe (elölnézet, URL vagy /local/ fájl)",
     "confirm_action": "Megerősítés kérése a művelet előtt",
     "confirm_text": "Megerősítő szöveg (nem kötelező)",

@@ -60,6 +60,7 @@ svg{display:block;flex:0 1 calc(130px * var(--illus-scale,1));width:calc(130px *
 .tile .l span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tile .l ha-icon{--mdc-icon-size:13px;flex:none}
 .tile .v{font-size:14px;line-height:18px;font-weight:600;color:var(--primary-text-color);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile.lo .v,.tile.lo ha-icon{color:#4aa3ff}.tile.hi .v,.tile.hi ha-icon{color:#ff5a4d}.tile.lo,.tile.hi{box-shadow:inset 0 0 0 1px currentColor}.tile.lo{color:#4aa3ff}.tile.hi{color:#ff5a4d}
 .tile .v small{font-size:10px;font-weight:400;color:var(--secondary-text-color);margin-left:2px}
 .tile.hide{display:none}
 /* ---- illustration ---- */
@@ -200,7 +201,7 @@ svg{display:block;flex:0 1 calc(130px * var(--illus-scale,1));width:calc(130px *
 </svg>`;
 
   const TILES = [['energy', 'mdi:lightning-bolt-outline', 'show_energy'], ['power', 'mdi:flash', 'show_power'], ['mode', 'mdi:cog-sync', 'show_mode'],
-    ['temp', 'mdi:thermometer', 'show_temp'], ['bottom', 'mdi:thermometer-low', 'show_bottom'], ['target', 'mdi:target', 'show_target'], ['reserve', 'mdi:gauge', 'show_reserve'],
+    ['temp', 'mdi:thermometer', 'show_temp'], ['bottom', 'mdi:thermometer-low', 'show_bottom'], ['room', 'mdi:home-thermometer-outline', 'show_room'], ['target', 'mdi:target', 'show_target'], ['reserve', 'mdi:gauge', 'show_reserve'],
     ['volume', 'mdi:water', 'show_volume'], ['pump_time', 'mdi:heat-pump-outline', 'show_pump_time'], ['backup_time', 'mdi:heating-coil', 'show_backup_time'], ['cycle', 'mdi:history', 'show_cycle'], ['duration', 'mdi:timer-outline', 'show_cycle'], ['cycle_kwh', 'mdi:lightning-bolt', 'show_cycle']];
   // mode lu sur l'entité ; les états reconnus (dans toutes les langues courantes) priment sur la puissance
   const RE_OFF = /^(off|unavailable|unknown|none|aus|arr[êe]t|spento|uit|av|oprit)$/i;
@@ -218,7 +219,7 @@ svg{display:block;flex:0 1 calc(130px * var(--illus-scale,1));width:calc(130px *
     setConfig(c) {
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
-      this._c = { show_energy: true, show_power: true, show_mode: true, show_temp: true, show_target: true, show_reserve: true, show_bottom: true, show_volume: true, show_pump_time: true, show_backup_time: true, show_cycle: true, boost_above: 1000, green_above: c.running_above != null && c.green_above == null ? c.running_above : 150, ...c };
+      this._c = { show_energy: true, show_power: true, show_mode: true, show_temp: true, show_target: true, show_reserve: true, show_bottom: true, show_room: true, show_volume: true, show_pump_time: true, show_backup_time: true, show_cycle: true, boost_above: 1000, green_above: c.running_above != null && c.green_above == null ? c.running_above : 150, ...c };
       this._built = false;
       if (this._hass) this._render();
     }
@@ -262,7 +263,7 @@ svg{display:block;flex:0 1 calc(130px * var(--illus-scale,1));width:calc(130px *
       </ha-card>`;
       window.applianceBindIllus(this, root.querySelector('svg'), () => this._more(this._c.entity || this._c.entity_power));
       root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => {
-        const c = this._c; this._more({ energy: c.entity_energy, power: c.entity_power, mode: c.entity_mode || c.entity, temp: c.entity_temp || c.entity, bottom: c.entity_temp_bottom, target: c.entity_target || c.entity, reserve: c.entity_reserve || c.hot_water_level || c.hot_water_volume, volume: c.hot_water_volume || c.hot_water_level, pump_time: c.entity_pump_time, backup_time: c.entity_backup_time, cycle: c.entity_power, duration: c.entity_power, cycle_kwh: c.entity_energy || c.entity_power }[el.dataset.k]);
+        const c = this._c; this._more({ energy: c.entity_energy, power: c.entity_power, mode: c.entity_mode || c.entity, temp: c.entity_temp || c.entity, bottom: c.entity_temp_bottom, room: c.entity_room_temp, target: c.entity_target || c.entity, reserve: c.entity_reserve || c.hot_water_level || c.hot_water_volume, volume: c.hot_water_volume || c.hot_water_level, pump_time: c.entity_pump_time, backup_time: c.entity_backup_time, cycle: c.entity_power, duration: c.entity_power, cycle_kwh: c.entity_energy || c.entity_power }[el.dataset.k]);
       }));
       this._root = root; this._card = root.querySelector('ha-card'); this._built = true;
     }
@@ -276,6 +277,11 @@ svg{display:block;flex:0 1 calc(130px * var(--illus-scale,1));width:calc(130px *
       const temp = !isNaN(this._num(c.entity_temp)) ? tv(c.entity_temp) : tc.conv(parseFloat(a.current_temperature), e);
       const target = !isNaN(this._num(c.entity_target)) ? tv(c.entity_target) : tc.conv(parseFloat(a.temperature), e);
       const reserve = this._num(c.entity_reserve), bottom = tv(c.entity_temp_bottom);
+      // température du local (air aspiré par la pompe à chaleur) ; room_temp_min / room_temp_max : plage de fonctionnement de la PAC,
+      // dans l'unité affichée. Hors plage, la tuile passe en bleu (trop froid) ou en rouge (trop chaud).
+      const room = tv(c.entity_room_temp), rMin = Number(c.room_temp_min), rMax = Number(c.room_temp_max);
+      const roomOut = isNaN(room) ? '' : c.room_temp_min !== '' && c.room_temp_min != null && isFinite(rMin) && room < rMin ? 'lo'
+        : c.room_temp_max !== '' && c.room_temp_max != null && isFinite(rMax) && room > rMax ? 'hi' : '';
       const mS = this._st(c.entity_mode);
       const known = [c.entity, c.entity_mode, c.entity_power, c.entity_temp, c.entity_temp_bottom].some((i) => this._ok(this._st(i)));
       const raw = String((this._ok(mS) ? mS.state : a.operation_mode || (e && e.state)) || '');
@@ -302,7 +308,7 @@ svg{display:block;flex:0 1 calc(130px * var(--illus-scale,1));width:calc(130px *
       else if (!this._ok(bS) && brun && live) mode = 'boost';
       else if (this._ok(pS) && mode !== 'off' && mode !== 'unavailable' && mode !== 'boost') mode = /^(on|true|running|heating)$/i.test(String(pS.state)) ? 'green' : 'pause';
       else if (!this._ok(pS) && run != null && live && mode !== 'boost') mode = run ? 'green' : 'pause';
-      return { mode, power, temp, bottom, target, reserve, tc };
+      return { mode, power, temp, bottom, room, roomOut, target, reserve, tc };
     }
 
     // last_cycle : dernier cycle lu dans l'historique (4 jours), relu au chargement puis 20 s après chaque fin de cycle
@@ -372,7 +378,7 @@ svg{display:block;flex:0 1 calc(130px * var(--illus-scale,1));width:calc(130px *
     _render() {
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card;
-      const { mode, power, temp, bottom, target, reserve: reserve0, tc } = this._compute();
+      const { mode, power, temp, bottom, room, roomOut, target, reserve: reserve0, tc } = this._compute();
       // eau chaude restante : entity_reserve (%), sinon hot_water_level (%), sinon hot_water_volume (L) rapporté à tank_volume (L, nombre ou entité)
       const lvlE = this._num(c.hot_water_level), vol = this._num(c.hot_water_volume);
       const cap = typeof c.tank_volume === 'string' ? this._num(c.tank_volume) : Number(c.tank_volume);
@@ -429,6 +435,7 @@ svg{display:block;flex:0 1 calc(130px * var(--illus-scale,1));width:calc(130px *
         mode: [c.entity_mode || c.entity || c.entity_power, this._t(`mode_${mode}`), ''],
         temp: [c.entity_temp || c.entity, this._fmt(temp, 1), tc.unit],
         bottom: [c.entity_temp_bottom, this._fmt(bottom, 1), tc.unit],
+        room: [c.entity_room_temp, this._fmt(room, 1), tc.unit],
         target: [c.entity_target || c.entity, this._fmt(target, 0), tc.unit],
         reserve: [c.entity_reserve || c.hot_water_level || c.hot_water_volume, this._fmt(reserve, 0), c.entity_reserve ? ru : '%'],
         volume: [!isNaN(litres) && (c.hot_water_volume || c.hot_water_level), this._fmt(litres, 0), 'L'],
@@ -443,6 +450,7 @@ svg{display:block;flex:0 1 calc(130px * var(--illus-scale,1));width:calc(130px *
         const has = !!show && (k === 'mode' || k === 'energy' || k === 'power' || k === 'reserve' || k === 'cycle' || k === 'duration' || k === 'cycle_kwh' ? true : val !== '--');
         el.classList.toggle('hide', !has || c[opt] === false);
         el.querySelector('.lbl').textContent = this._l(k);
+        if (k === 'room') { el.classList.toggle('lo', roomOut === 'lo'); el.classList.toggle('hi', roomOut === 'hi'); el.title = roomOut ? this._t(roomOut === 'lo' ? 'room_cold' : 'room_hot') : ''; }
         const small = document.createElement('small'); small.textContent = unit ?? '';
         el.querySelector('.v').replaceChildren(String(val ?? ''), small);
       });
@@ -479,7 +487,8 @@ svg{display:block;flex:0 1 calc(130px * var(--illus-scale,1));width:calc(130px *
         { name: 'extra_tiles', selector: { object: {} } },
         ent('entity', ['water_heater', 'climate', 'switch']), ent('entity_mode', ['select', 'input_select', 'sensor']),
         ent('entity_power', 'sensor'), ent('entity_energy', 'sensor'), ent('entity_temp', 'sensor'), ent('entity_target', ['sensor', 'number', 'input_number']),
-        ent('entity_temp_bottom', 'sensor'), ent('entity_reserve', 'sensor'),
+        ent('entity_temp_bottom', 'sensor'), ent('entity_reserve', 'sensor'), ent('entity_room_temp', 'sensor'),
+        { type: 'grid', name: '', schema: [{ name: 'room_temp_min', selector: { number: { min: -30, max: 60, step: 0.5, mode: 'box' } } }, { name: 'room_temp_max', selector: { number: { min: -30, max: 60, step: 0.5, mode: 'box' } } }] },
         ent('entity_pump', ['sensor', 'binary_sensor', 'switch']), ent('entity_boost', ['sensor', 'binary_sensor', 'switch']), ent('entity_pump_time', 'sensor'), ent('entity_backup_time', 'sensor'), { name: 'run_window', selector: { number: { min: 1, max: 60, step: 1, mode: 'box', unit_of_measurement: 'min' } } }, ent('entity_draw', ['sensor', 'binary_sensor']),
         ent('hot_water_level', 'sensor'), ent('hot_water_volume', 'sensor'),
         { type: 'grid', name: '', schema: [{ name: 'tank_volume', selector: { number: { min: 0, max: 1000, step: 1, mode: 'box', unit_of_measurement: 'L' } } }, num('cycle_gap', 0, 240, 1, 15, 'min')] },
@@ -488,7 +497,7 @@ svg{display:block;flex:0 1 calc(130px * var(--illus-scale,1));width:calc(130px *
         ...window.applianceActionFields,
         window.applianceLanguageField(T),
         { name: 'lcd_value', selector: { select: { mode: 'dropdown', options: [{ value: 'current', label: window.applianceEditorLabel('lcd_value_current', this._hass) }, { value: 'target', label: window.applianceEditorLabel('lcd_value_target', this._hass) }] } } },
-        { type: 'grid', name: '', schema: [bool('lcd_big', false), bool('show_status'), bool('show_energy'), bool('show_power'), bool('show_mode'), bool('show_temp'), bool('show_bottom'), bool('show_target'), bool('show_reserve'), bool('show_volume'), bool('show_cycle'), bool('animations')] },
+        { type: 'grid', name: '', schema: [bool('lcd_big', false), bool('show_status'), bool('show_energy'), bool('show_power'), bool('show_mode'), bool('show_temp'), bool('show_bottom'), bool('show_room'), bool('show_target'), bool('show_reserve'), bool('show_volume'), bool('show_cycle'), bool('animations')] },
       ];
       this._form.computeLabel = (s) => window.applianceEditorLabel(s.name, this._hass);
     }

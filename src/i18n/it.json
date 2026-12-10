@@ -810,6 +810,10 @@
     "water_hot": "Acqua troppo calda"
   },
   "editor": {
+    "entity_room_temp": "Temperatura del locale (entità, aria della pompa)",
+    "room_temp_min": "Intervallo pompa: min (°)",
+    "room_temp_max": "Intervallo pompa: max (°)",
+    "show_room": "Mostra la temperatura del locale",
     "garage_car_image": "Immagine dell'auto (vista frontale, URL o file /local/)",
     "confirm_action": "Chiedi conferma prima dell'azione",
     "confirm_text": "Testo di conferma (facoltativo)",

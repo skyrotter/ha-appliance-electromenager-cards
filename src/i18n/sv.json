@@ -966,6 +966,8 @@
     "water_hot": "Vattnet är för varmt"
   },
   "editor": {
+    "room_temp_min": "Värmepumpens område: min (°)",
+    "room_temp_max": "Värmepumpens område: max (°)",
     "confirm_action": "Be om bekräftelse före åtgärden",
     "confirm_text": "Bekräftelsetext (valfri)",
     "tiles_position": "Brickornas placering",
@@ -2716,6 +2718,9 @@
     "to_clean": "Ska rengöras"
   },
   "thermo": {
+    "room": "Rum",
+    "room_cold": "Rummet är för kallt för värmepumpen",
+    "room_hot": "Rummet är för varmt för värmepumpen",
     "name": "Termodynamisk varmvattenberedare",
     "mode_off": "Av",
     "mode_pause": "Paus",

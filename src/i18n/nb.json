@@ -768,6 +768,10 @@
     "water_hot": "Vannet er for varmt"
   },
   "editor": {
+    "entity_room_temp": "Romtemperatur (entitet, varmepumpens luft)",
+    "room_temp_min": "Varmepumpens område: min (°)",
+    "room_temp_max": "Varmepumpens område: maks (°)",
+    "show_room": "Vis romtemperatur",
     "garage_car_image": "Bilde av bilen (sett forfra, URL eller /local/-fil)",
     "confirm_action": "Be om bekreftelse før handlingen",
     "confirm_text": "Bekreftelsestekst (valgfri)",
