@@ -1,5 +1,8 @@
 {
   "common": {
+    "outlet_temp": "Выход",
+    "f_outlet_temperature": "Температура на выходе (2-й датчик)",
+    "f_show_outlet_temperature": "Плитка температуры на выходе",
     "focus": "Фокусировка",
     "activity": "Активность",
     "focus_on": "Фокусировка включена",

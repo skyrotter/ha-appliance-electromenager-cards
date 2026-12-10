@@ -1,5 +1,8 @@
 {
   "common": {
+    "outlet_temp": "Uitlaat",
+    "f_outlet_temperature": "Uitlaattemperatuur (2e sensor)",
+    "f_show_outlet_temperature": "Tegel uitlaattemperatuur",
     "focus": "Focus",
     "activity": "Activiteit",
     "focus_on": "Focus aan",

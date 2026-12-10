@@ -109,6 +109,8 @@ ApplianceCardBase.prototype._compute = function () {
     const pct = lvl != null ? lvl : vol != null && capOk ? (vol / cap) * 100 : null;
     m.hotPct = pct == null ? null : Math.max(0, Math.min(100, pct));
     m.hotL = vol != null ? vol : lvl != null && capOk ? (lvl * cap) / 100 : null;
+    // deuxième sonde : température de l'eau chaude en sortie (outlet_temperature), à côté de la sonde de chauffe (temperature)
+    m.outletVal = num(S(c.outlet_temperature));
     if (base === "off" || base === "unavailable") m.status = base;
     else if (powered || (watts === null && base === "running")) m.status = "heating";
     else m.status = "ready";

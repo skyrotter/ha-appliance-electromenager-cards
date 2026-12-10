@@ -1,5 +1,8 @@
 {
   "common": {
+    "outlet_temp": "Sortie",
+    "f_outlet_temperature": "Température de sortie (2e sonde)",
+    "f_show_outlet_temperature": "Tuile température de sortie",
     "focus": "Concentration",
     "activity": "Activité",
     "focus_on": "Concentration activée",

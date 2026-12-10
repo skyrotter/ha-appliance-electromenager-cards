@@ -62,6 +62,8 @@ const SEL = {
   keg_level: { entity: { domain: ["sensor", "number", "input_number"] } },
   // chauffe-eau : eau chaude restante, en % ou en litres (avec tank_volume)
   hot_water_level: { entity: { domain: ["sensor", "number", "input_number"] } },
+  // chauffe-eau : deuxième sonde, température de l'eau chaude en sortie (temperature = sonde de chauffe, sur le cadran)
+  outlet_temperature: { entity: { domain: ["sensor", "input_number"] } },
   hot_water_volume: { entity: { domain: ["sensor", "number", "input_number"] } },
   pouring: { entity: { domain: ["binary_sensor", "input_boolean", "switch"] } },
   bed_temperature: { entity: { domain: ["sensor"], device_class: "temperature" } },
@@ -159,7 +161,7 @@ function buildForm(kind) {
           ...(["washer", "dryer", "dishwasher", "oven", "fridge", "drawer_freezer", "wine_cooler"].includes(kind) ? [{ name: "view", selector: { select: { mode: "dropdown", options: [{ value: "front", label: "Vue de face / Front view" }, { value: "side", label: "Vue de côté / Side view" }] } } }] : []),
           ...(kind === "kettle" ? [{ name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: "Dessin / Drawing" }, { value: "proficook", label: "ProfiCook PC-WKS 1167G (photo)" }] } } }] : []),
           ...(kind === "oven" ? [{ name: "last_cycle", selector: { boolean: {} } }, { name: "cavities", selector: { number: { min: 1, max: 2, step: 1, mode: "box" } } }] : []),
-          ...(kind === "water_heater" ? [{ name: "last_cycle", selector: { boolean: {} } },
+          ...(kind === "water_heater" ? [{ name: "last_cycle", selector: { boolean: {} } }, { name: "show_outlet_temperature", selector: { boolean: {} }, default: true },
             { name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: tr(null, "printer_drawing") }, { value: "hajdu", label: "Hajdu, ballon à serpentin / coil tank (photo)" }] } } },
             { name: "tank_volume", selector: { number: { min: 0, max: 1000, step: 1, mode: "box", unit_of_measurement: "L" } } }] : []),
           ...(["washer", "washer_dryer", "dryer", "dishwasher", "water_heater", "oven"].includes(kind) ? [

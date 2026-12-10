@@ -1,5 +1,8 @@
 {
   "common": {
+    "outlet_temp": "Outlet",
+    "f_outlet_temperature": "Outlet temperature (2nd probe)",
+    "f_show_outlet_temperature": "Outlet temperature tile",
     "focus": "Focus",
     "activity": "Activity",
     "focus_on": "Focus on",

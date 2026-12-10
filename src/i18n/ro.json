@@ -1,5 +1,8 @@
 {
   "common": {
+    "outlet_temp": "Ieșire",
+    "f_outlet_temperature": "Temperatura la ieșire (senzor 2)",
+    "f_show_outlet_temperature": "Plăcuță temperatură la ieșire",
     "focus": "Concentrare",
     "activity": "Activitate",
     "focus_on": "Concentrare activă",

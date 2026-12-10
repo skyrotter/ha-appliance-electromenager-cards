@@ -1,5 +1,8 @@
 {
   "common": {
+    "outlet_temp": "Utlopp",
+    "f_outlet_temperature": "Utloppstemperatur (2:a givare)",
+    "f_show_outlet_temperature": "Ruta för utloppstemperatur",
     "focus": "Fokus",
     "activity": "Aktivitet",
     "focus_on": "Fokus på",

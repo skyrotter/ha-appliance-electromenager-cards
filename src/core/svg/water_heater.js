@@ -13,6 +13,7 @@ SVG.water_heater = (c = {}) => `
 <rect x="65" y="114" width="6" height="18" fill="url(#ID-copper)"/>
 <rect x="48" y="122" width="8" height="3" rx="1" fill="#3e8ed0"/>
 <rect x="64" y="122" width="8" height="3" rx="1" fill="#e5484d"/>
+${c.outlet_temperature && c.show_outlet_temperature !== false ? `<g class="hw-outtag"><rect x="74" y="119" width="17" height="9" rx="2.5" fill="#fff" stroke="#e5484d" stroke-width=".7"/><path d="M72 123.5h2" stroke="#e5484d" stroke-width=".7"/><text class="hw-out" x="82.5" y="125.8" text-anchor="middle">--°</text></g>` : ""}
 <rect x="40" y="117" width="9" height="5" rx="1.2" fill="#c9a43a" stroke="#8a6d1f" stroke-width=".4"/>
 <path d="M30 26q0-14 30-14t30 14v80q0 12-30 12t-30-12z" fill="url(#ID-cyl)" stroke="#a7aeb5" stroke-width=".8"/>
 <path d="M30 26q0 9 30 9t30-9" fill="none" stroke="#b7bec5" stroke-width=".8"/>

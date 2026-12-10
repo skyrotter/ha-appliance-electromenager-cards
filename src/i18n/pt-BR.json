@@ -1,5 +1,8 @@
 {
   "common": {
+    "outlet_temp": "Saída",
+    "f_outlet_temperature": "Temperatura de saída (2ª sonda)",
+    "f_show_outlet_temperature": "Bloco temperatura de saída",
     "focus": "Foco",
     "activity": "Atividade",
     "focus_on": "Foco ativado",

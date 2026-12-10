@@ -1,5 +1,8 @@
 {
   "common": {
+    "outlet_temp": "Kimenet",
+    "f_outlet_temperature": "Kimenő hőmérséklet (2. érzékelő)",
+    "f_show_outlet_temperature": "Kimenő hőmérséklet csempe",
     "focus": "Fókusz",
     "activity": "Aktivitás",
     "focus_on": "Fókusz bekapcsolva",

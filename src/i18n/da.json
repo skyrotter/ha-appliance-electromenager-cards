@@ -1,5 +1,8 @@
 {
   "common": {
+    "outlet_temp": "Udløb",
+    "f_outlet_temperature": "Udløbstemperatur (2. føler)",
+    "f_show_outlet_temperature": "Felt for udløbstemperatur",
     "focus": "Fokus",
     "activity": "Aktivitet",
     "focus_on": "Fokus slået til",

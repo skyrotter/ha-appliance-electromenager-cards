@@ -289,6 +289,9 @@ ApplianceCardBase.prototype._render = function (m) {
     // niveau d'eau chaude : l'eau chaude occupe le haut du ballon, l'eau froide (bleue) le bas
     const hot = sr.querySelector(".hw-hot");
     if (hot) hot.style.transform = `scaleY(${((hotPct ?? 0) / 100).toFixed(3)})`;
+    // sonde de sortie : étiquette à côté du tuyau d'eau chaude (rouge)
+    const out = sr.querySelector(".hw-out");
+    if (out) out.textContent = m.outletVal == null ? "--°" : `${Math.round(m.outletVal)}°`;
   }
 
   // name + status
@@ -832,6 +835,7 @@ ApplianceCardBase.prototype._render = function (m) {
     const td = ["oven", "air_fryer", "cookeo"].includes(kind) ? 0 : 1;
     // show_temperature / show_target : masquer la température de la pièce et la consigne (clim : icône seule)
     if (m.tempVal != null && c.show_temperature !== false) tile("mdi:thermometer", `${fmtNum(hass, m.tempVal, td, 0, tEntity)} ${m.tempUnit}`, lb("temperature"), tEntity);
+    if (kind === "water_heater" && m.outletVal != null && c.show_outlet_temperature !== false) tile("mdi:water-thermometer-outline", `${fmtNum(hass, m.outletVal, td, 0, c.outlet_temperature)} ${hass.states[c.outlet_temperature]?.attributes?.unit_of_measurement || m.tempUnit}`, lb("outlet_temp"), c.outlet_temperature);
     if (m.targetVal != null && c.show_target !== false) tile("mdi:target", `${fmtNum(hass, m.targetVal, td, 0, c.target_temperature || tEntity)} ${m.tempUnit}`, lb("target"), c.target_temperature || tEntity);
     if (m.dual) {
       if (m.temp2 != null) tile("mdi:thermometer", `${fmtNum(hass, m.temp2, 0, 0, c.temperature_2)} ${m.tempUnit}`, lb("temperature_2"), c.temperature_2);

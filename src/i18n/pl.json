@@ -1,5 +1,8 @@
 {
   "common": {
+    "outlet_temp": "Wylot",
+    "f_outlet_temperature": "Temperatura na wylocie (2. czujnik)",
+    "f_show_outlet_temperature": "Kafelek temperatury na wylocie",
     "focus": "Skupienie",
     "activity": "Aktywność",
     "focus_on": "Skupienie włączone",
