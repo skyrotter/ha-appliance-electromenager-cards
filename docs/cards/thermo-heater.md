@@ -17,6 +17,8 @@ Every entity is optional. **Modes**: `off`, `pause` (on but not heating), `green
 | `entity_temp` | tank temperature (otherwise the `current_temperature` of `entity`) |
 | `entity_target` | target temperature (otherwise the `temperature` of `entity`) |
 | `entity_temp_bottom` | bottom-of-tank temperature (extra tile, `show_bottom`) |
+| `entity_room_temp` | temperature of the room the water heater stands in, i.e. the air the heat pump draws (**Room** tile, `show_room`) |
+| `room_temp_min` / `room_temp_max` | heat pump operating range, in the displayed unit. Below the min the Room tile turns blue, above the max it turns red. Each one is optional |
 | `entity_reserve` | hot water reserve in %: fills the tank. Without it, estimated from the temperature and the target |
 | `hot_water_level` | remaining hot water in % (used when `entity_reserve` is not set): fills the tank |
 | `hot_water_volume` | remaining hot water in L: extra **Volume** tile, and fills the tank when `tank_volume` is set |
@@ -36,6 +38,18 @@ entity: water_heater.nuos
 entity_power: sensor.boiler_power
 entity_energy: sensor.boiler_energy_today
 entity_reserve: sensor.boiler_hot_water_reserve   # optional, %
+```
+
+## Room temperature and heat pump range
+
+![Room temperature out of the heat pump range](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/thermo-heater-room.gif)
+
+```yaml
+type: custom:appliance-thermo-heater-card
+entity: water_heater.chauffe_eau
+entity_room_temp: sensor.garage_temperature
+room_temp_min: 7    # check your model's range in its manual
+room_temp_max: 35
 ```
 
 ## Atlantic Explorer V5 200 L (photo)

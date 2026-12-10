@@ -811,6 +811,10 @@
     "water_hot": "Water te heet"
   },
   "editor": {
+    "entity_room_temp": "Ruimtetemperatuur (entiteit, lucht van de warmtepomp)",
+    "room_temp_min": "Bereik warmtepomp: min (°)",
+    "room_temp_max": "Bereik warmtepomp: max (°)",
+    "show_room": "Ruimtetemperatuur tonen",
     "garage_car_image": "Auto-afbeelding (vooraanzicht, URL of /local/-bestand)",
     "confirm_action": "Om bevestiging vragen vóór de actie",
     "confirm_text": "Bevestigingstekst (optioneel)",

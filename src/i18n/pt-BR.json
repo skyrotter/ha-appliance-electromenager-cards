@@ -966,6 +966,8 @@
     "water_hot": "Água muito quente"
   },
   "editor": {
+    "room_temp_min": "Faixa da bomba: mín (°)",
+    "room_temp_max": "Faixa da bomba: máx (°)",
     "garage_car_image": "Imagem do carro (vista frontal, URL ou arquivo /local/)",
     "confirm_action": "Pedir confirmação antes da ação",
     "confirm_text": "Texto de confirmação (opcional)",
@@ -2690,6 +2692,9 @@
     "to_clean": "Para limpar"
   },
   "thermo": {
+    "room": "Ambiente",
+    "room_cold": "Ambiente frio demais para a bomba de calor",
+    "room_hot": "Ambiente quente demais para a bomba de calor",
     "name": "Aquecedor de água termodinâmico",
     "mode_off": "Desligado",
     "mode_pause": "Pausa",

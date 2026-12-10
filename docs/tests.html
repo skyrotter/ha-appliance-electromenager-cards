@@ -2098,6 +2098,12 @@ ok('no page errors',__errors.length===0,__errors.join('; '));
  ok('thermor aeromax: photo with outdoor unit fan, temperature on the tank, heat pump running (green)',!!c.sr.querySelector('svg.tm image')&&!!c.sr.querySelector('.tm-fan')&&/54/.test(c.sr.getElementById('tm-val').textContent)&&/green/.test(cls()),cls());
  c=th('electric',1800,43); ok('thermor aeromax: boost with the electric backup',/boost/.test(cls()),cls());
  c=th('off',0,31); ok('thermor aeromax: off',/off/.test(cls())&&/31/.test(c.sr.getElementById('tm-val').textContent),cls()); }
+ {const rt=(t,cfg={})=>card('thermo-heater',{entity:'water_heater.t',entity_room_temp:'sensor.rt',room_temp_min:7,room_temp_max:35,...cfg},[mk('water_heater.t','eco',{current_temperature:50,temperature:55}),mk('sensor.rt',t,{unit_of_measurement:'°C'})],'en'),rc=(c)=>c.sr.querySelector('.tile[data-k=room]');
+ let c=rt(18.4); ok('thermo room temperature tile, in range (#935)',!rc(c).classList.contains('hide')&&/18\.4/.test(rc(c).textContent)&&!rc(c).classList.contains('lo')&&!rc(c).classList.contains('hi'),rc(c).className+' '+rc(c).textContent);
+ c=rt(4); ok('thermo room temperature below room_temp_min -> lo (blue)',rc(c).classList.contains('lo')&&/cold/.test(rc(c).title),rc(c).className);
+ c=rt(38); ok('thermo room temperature above room_temp_max -> hi (red)',rc(c).classList.contains('hi'),rc(c).className);
+ c=rt(38,{room_temp_max:''}); ok('thermo room temperature without max: no alert',!rc(c).classList.contains('hi'),rc(c).className);
+ c=rt(18,{show_room:false}); ok('thermo show_room: false hides the tile',rc(c).classList.contains('hide')); }
  // chauffe-eau thermodynamique : compteurs de temps de fonctionnement (pompe à chaleur / appoint)
  {const rec=new Date(Date.now()-2*60000).toISOString(), old=new Date(Date.now()-3*3600e3).toISOString();
  const S=(id,st,lc,a={})=>({entity_id:id,state:String(st),attributes:a,last_changed:lc,last_updated:lc});

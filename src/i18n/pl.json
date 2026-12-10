@@ -801,6 +801,9 @@
     "water_hot": "Woda za gorąca"
   },
   "editor": {
+    "room_temp_min": "Zakres pompy: min (°)",
+    "room_temp_max": "Zakres pompy: max (°)",
+    "show_room": "Pokaż temperaturę pomieszczenia",
     "garage_car_image": "Obraz samochodu (widok z przodu, URL lub plik /local/)",
     "confirm_action": "Pytaj o potwierdzenie przed akcją",
     "confirm_text": "Tekst potwierdzenia (opcjonalnie)",
@@ -1792,6 +1795,9 @@
     "to_clean": "Do wyczyszczenia"
   },
   "thermo": {
+    "room": "Pomieszczenie",
+    "room_cold": "Za zimno dla pompy ciepła",
+    "room_hot": "Za ciepło dla pompy ciepła",
     "name": "Termodynamiczny podgrzewacz wody",
     "mode_off": "Wył.",
     "mode_pause": "Pauza",

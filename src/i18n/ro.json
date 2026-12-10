@@ -782,6 +782,10 @@
     "water_hot": "Apa prea caldă"
   },
   "editor": {
+    "entity_room_temp": "Temperatura încăperii (entitate, aerul pompei)",
+    "room_temp_min": "Interval pompă: min (°)",
+    "room_temp_max": "Interval pompă: max (°)",
+    "show_room": "Afișează temperatura încăperii",
     "garage_car_image": "Imaginea mașinii (vedere din față, URL sau fișier /local/)",
     "confirm_action": "Cere confirmare înainte de acțiune",
     "confirm_text": "Text de confirmare (opțional)",

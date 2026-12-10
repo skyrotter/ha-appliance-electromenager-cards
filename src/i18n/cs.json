@@ -783,6 +783,10 @@
     "water_hot": "Voda příliš horká"
   },
   "editor": {
+    "entity_room_temp": "Teplota místnosti (entita, vzduch čerpadla)",
+    "room_temp_min": "Rozsah čerpadla: min (°)",
+    "room_temp_max": "Rozsah čerpadla: max (°)",
+    "show_room": "Zobrazit teplotu místnosti",
     "garage_car_image": "Obrázek auta (pohled zepředu, URL nebo soubor /local/)",
     "confirm_action": "Před akcí požádat o potvrzení",
     "confirm_text": "Text potvrzení (volitelné)",

@@ -965,6 +965,8 @@
     "water_hot": "Voda je previše topla"
   },
   "editor": {
+    "room_temp_min": "Opseg pumpe: min (°)",
+    "room_temp_max": "Opseg pumpe: maks (°)",
     "confirm_action": "Traži potvrdu pre radnje",
     "confirm_text": "Tekst potvrde (opciono)",
     "tiles_position": "Položaj pločica",
@@ -2690,6 +2692,9 @@
     "to_clean": "Za čišćenje"
   },
   "thermo": {
+    "room": "Prostorija",
+    "room_cold": "Prostorija je prehladna za toplotnu pumpu",
+    "room_hot": "Prostorija je pretopla za toplotnu pumpu",
     "name": "Termodinamički bojler",
     "mode_off": "Isključeno",
     "mode_pause": "Pauza",
