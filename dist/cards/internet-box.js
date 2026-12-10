@@ -1,5 +1,5 @@
 /* Carte « Box internet » — custom:appliance-internet-box-card
- * Photos détourées : Freebox Pop (model: freebox_pop), Freebox Ultra (freebox_ultra), Freebox Delta (freebox_delta), SFR Box (model: sfr_box), Orange Livebox fibre (model: livebox), ASUS GT-BE98 (asus_gt_be98), ASUS RT-AC88U
+ * Photos détourées : Freebox Pop (model: freebox_pop), Freebox Ultra (freebox_ultra), Freebox Delta (freebox_delta), Freebox Révolution (freebox_revolution), SFR Box (model: sfr_box), Orange Livebox fibre (model: livebox), ASUS GT-BE98 (asus_gt_be98), ASUS RT-AC88U
  * (asus_rt_ac88u), ASUS RT-BE92U (asus_rt_be92u), ASUS RT-AC68U (asus_rt_ac68u), Xiaomi AX3000 NE (xiaomi_ax3000), TP-Link Deco M4 mesh (tplink_deco_m4), AVM FRITZ!Box 7590 / 7530 (fritzbox) et routeur générique à antennes dessiné (router), chacune avec son dessin SVG
  * vectoriel (illustration: svg) à la place de la photo.
  * Entités : état de la connexion (binary_sensor connectivity, sensor, device_tracker…), débit descendant / montant,
@@ -38,7 +38,7 @@
      point d'émission des ondes Wi-Fi, LED, et dessin SVG vectoriel dans le même repère que la photo. */
   // afficheur à points de la Freebox Delta : l'heure réelle (fuseau de Home Assistant), police 3 × 5 points
   const DOTS = { 0: '111101101101111', 1: '010110010010111', 2: '111001111100111', 3: '111001111001111', 4: '101101111001001', 5: '111100111001111', 6: '111100111101111', 7: '111001001010010', 8: '111101111101111', 9: '111101111001111' };
-  const clockDots = (txt, cx, cy, p) => {
+  const clockDots = (txt, cx, cy, p, r = 2.3) => {
     const cols = [], col = (bits) => cols.push(bits); // une colonne = 5 bits (haut → bas)
     [...txt].forEach((ch, i) => {
       if (ch === ':') { cols.push(0, 0); col(0b01010); cols.push(0, 0); return; }
@@ -47,7 +47,7 @@
       if (i < txt.length - 1 && txt[i + 1] !== ':' && ch !== ':') cols.push(0);
     });
     const x0 = cx - (cols.length - 1) * p / 2, y0 = cy - 2 * p;
-    return cols.map((b, i) => [0, 1, 2, 3, 4].filter((y) => b & (1 << (4 - y))).map((y) => `<circle cx="${(x0 + i * p).toFixed(1)}" cy="${(y0 + y * p).toFixed(1)}" r="2.3"/>`).join('')).join('');
+    return cols.map((b, i) => [0, 1, 2, 3, 4].filter((y) => b & (1 << (4 - y))).map((y) => `<circle cx="${(x0 + i * p).toFixed(1)}" cy="${(y0 + y * p).toFixed(1)}" r="${r}"/>`).join('')).join('');
   };
 
   const MODELS = {
@@ -78,10 +78,24 @@
         <text x="149" y="38" fill="#e8e8ea" font-family="Georgia,'Times New Roman',serif" font-style="italic" font-size="14">free</text>
         <circle cx="222.4" cy="34.0" r="9.5" fill="#d5d8de" stroke="#8c8f96" stroke-width="1.5"/>`,
     },
+    // freebox_revolution : Freebox Server Révolution (v6, Free), photo détourée ; l'afficheur jaune de la façade montre l'heure sur deux lignes (HH / MM)
+    freebox_revolution: {
+      label: 'Freebox Révolution', pw: 338, ph: 109, box: [70, 93.4, 160, 51.6], wave: [150, 89.4],
+      img: window.__acImg("internet-box",2),
+      led: `<ellipse class="ledglow rv" cx="28" cy="57" rx="26" ry="22"/><g class="dclock rv" data-cx="28" data-cy="56.8" data-p="3.6" data-r="2" data-rows="2"></g>`,
+      svg: `
+        <path d="M33 3 H323 L320 33 H3 Z" fill="#5b5d61"/>
+        <path d="M33 3 H323 L320 33 H3 Z" fill="none" stroke="#8a8d93" stroke-width="1"/>
+        <rect x="3" y="33" width="317" height="50" fill="#070708"/>
+        <path d="M3 33 H320" stroke="#3a3c40" stroke-width="1.2"/>
+        <path d="M320 33 L323 3 L336 55 L322 83 Z" fill="#e4e6e9"/>
+        <path d="M31 80 H60 V108 H31 Z" fill="#d8452a"/><path d="M60 80 H72 L70 104 H60 Z" fill="#a3311c"/>
+        <rect x="38" y="94" width="14" height="6" rx="1" fill="#e9e9ea"/>`,
+    },
     // freebox_delta : Freebox Delta (Free), photo détourée ; le voyant s'allume sur le symbole Wi-Fi du dôme
     freebox_delta: {
       label: 'Freebox Delta', pw: 600, ph: 341, box: [70, 54, 160, 91], wave: [150, 50],
-      img: window.__acImg("internet-box",2),
+      img: window.__acImg("internet-box",3),
       led: `<g class="dclock" data-cx="300" data-cy="282.8" data-p="7.4"></g><ellipse class="ledglow" cx="287.9" cy="191.0" rx="14" ry="10"/><circle class="led" cx="287.9" cy="191.0" r="4"/>`,
       svg: `
         <path d="M12 232 V262 Q12 322 80 326 H520 Q588 322 588 262 V232 Z" fill="url(#ib-fbside)"/>
@@ -92,7 +106,7 @@
     // livebox : Orange Livebox fibre (6 / 7), photo détourée ; le voyant s'allume sur le liseré orange de la tranche gauche
     livebox: {
       label: 'Orange Livebox (fibre)', pw: 214, ph: 330, box: [96, 12, 107, 165], wave: [150, 10],
-      img: window.__acImg("internet-box",3),
+      img: window.__acImg("internet-box",4),
       led: `<ellipse class="ledglow" cx="45" cy="56" rx="12" ry="26"/><path class="led" d="M36 76 L40 76 Q41 54 57 41 L54 36 Q36 48 36 76Z"/>`,
       svg: `
         <rect x="8" y="34" width="70" height="288" rx="16" fill="#15171b"/>
@@ -112,7 +126,7 @@
     asus_gt_be98: {
       label: 'ASUS ROG Rapture GT-BE98', pw: 640, ph: 450, box: [72, 36, 156, 110], wave: [150, 32],
       waves: [[90, 50], [112, 36], [189, 36], [211, 50]],
-      img: window.__acImg("internet-box",4),
+      img: window.__acImg("internet-box",5),
       // rangée de voyants blancs sur l'avant, et voyant de la prise d'alimentation
       led: `<ellipse class="rogglow" cx="392" cy="305" rx="78" ry="42"/><ellipse class="ledglow" cx="324" cy="402" rx="50" ry="13"/><circle class="led" cx="361" cy="378" r="3.4"/>`,
       svg: ROUTER_FOR(640, 450),
@@ -120,14 +134,14 @@
     asus_rt_ac88u: {
       label: 'ASUS RT-AC88U', pw: 560, ph: 449, box: [80, 36, 140, 112], wave: [150, 32],
       waves: [[107, 43], [147, 39], [183, 39], [213, 36]],
-      img: window.__acImg("internet-box",5),
+      img: window.__acImg("internet-box",6),
       led: `<ellipse class="ledglow" cx="150" cy="330" rx="46" ry="11"/><circle class="led" cx="210" cy="342" r="3.4"/>`,
       svg: ROUTER_FOR(560, 449),
     },
     asus_rt_be92u: {
       label: 'ASUS RT-BE92U', pw: 420, ph: 489, box: [99, 32, 101, 118], wave: [150, 30],
       waves: [[107, 35], [135, 32], [163, 32], [191, 35]],
-      img: window.__acImg("internet-box",6),
+      img: window.__acImg("internet-box",7),
       // voyant d'état sur le panneau de gauche, et lueur de la bande rouge centrale
       led: `<rect class="rogglow" x="200" y="240" width="18" height="205" rx="9"/><ellipse class="ledglow" cx="35" cy="314" rx="12" ry="9"/><circle class="led" cx="35" cy="314" r="2.4"/>`,
       svg: ROUTER_FOR(420, 489),
@@ -135,14 +149,14 @@
     asus_rt_ac68u: {
       label: 'ASUS RT-AC68U', pw: 600, ph: 830, box: [105, 30, 90, 125], wave: [300, 31],
       waves: [[60, 76], [300, 31], [575, 8]],
-      img: window.__acImg("internet-box",7),
+      img: window.__acImg("internet-box",8),
       // voyants LAN/USB/wifi/alimentation sur la facade avant
       led: `<ellipse class="ledglow" cx="366" cy="729" rx="40" ry="10"/><circle class="led" cx="396" cy="729" r="3"/>`,
       svg: ROUTER_FOR(600, 830),
     },
     xiaomi_ax3000: {
       label: 'Xiaomi Mesh System AX3000 NE', pw: 300, ph: 588, box: [118, 30, 64, 125], wave: [150, 26],
-      img: window.__acImg("internet-box",8),
+      img: window.__acImg("internet-box",9),
       // barre lumineuse verticale sur la façade
       led: `<rect class="ledglow" x="140" y="56" width="22" height="150" rx="11"/><rect class="led" x="147" y="66" width="8" height="128" rx="4"/>`,
       svg: ROUTER_FOR(300, 588),
@@ -172,7 +186,7 @@
     // s'allument en ligne (WLAN selon le Wi-Fi), Power/DSL clignote et Info passe au rouge hors ligne
     fritzbox: {
       label: 'AVM FRITZ!Box 7590 / 7530', pw: 600, ph: 291, box: [62, 60, 176, 85.3], wave: [150, 58],
-      img: window.__acImg("internet-box",9),
+      img: window.__acImg("internet-box",10),
       led: `<ellipse class="fbl fbp" cx="254.6" cy="159.7" rx="15.1" ry="3.2" transform="rotate(140.2 254.6 159.7)"/><ellipse class="fbl fbw" cx="285.1" cy="168.3" rx="14.3" ry="3.3" transform="rotate(138.6 285.1 168.3)"/><ellipse class="fbl fbf" cx="315.8" cy="177.6" rx="14.3" ry="3.5" transform="rotate(137.9 315.8 177.6)"/><ellipse class="fbl fbc" cx="347.3" cy="187.1" rx="14.2" ry="3.6" transform="rotate(137.0 347.3 187.1)"/><ellipse class="fbl fbi" cx="379.2" cy="197.3" rx="15.3" ry="3.8" transform="rotate(137.1 379.2 197.3)"/>`,
       svg: `<defs><linearGradient id="ib-fztop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e7ea"/></linearGradient></defs>
         <path d="M30 168 L382 290 L420 288 L540 214 L540 228 L420 291 L380 291 L26 176 Z" fill="#3a3d42"/>
@@ -187,7 +201,7 @@
     },
     sfr_box: {
       label: 'SFR Box', pw: 139, ph: 205, box: [100, 28, 99, 146], wave: [150, 24],
-      img: window.__acImg("internet-box",10),
+      img: window.__acImg("internet-box",11),
       // fente lumineuse au-dessus de l'écran tactile
       led: `<rect class="ledglow" x="25" y="52" width="16" height="9" rx="4.5"/><rect class="led" x="28" y="55" width="10" height="2.6" rx="1.3"/>
             <rect class="wifitile" x="34" y="107" width="12" height="12" rx="2.5"/>`,
@@ -221,7 +235,7 @@
     const d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600), mi = Math.floor((sec % 3600) / 60);
     return d ? `${f(d, 'day')} ${f(h, 'hour')}` : h ? `${f(h, 'hour')} ${f(mi, 'minute')}` : f(mi, 'minute');
   };
-  const ALIAS = { fritz: 'fritzbox', fritzbox7590: 'fritzbox', fritzbox7530: 'fritzbox', avm: 'fritzbox', generic: 'router', antennas: 'router', routeur: 'router', rog: 'asus_gt_be98', gtbe98: 'asus_gt_be98', rapture: 'asus_gt_be98', ac88u: 'asus_rt_ac88u', rtac88u: 'asus_rt_ac88u', be92u: 'asus_rt_be92u', rtbe92u: 'asus_rt_be92u', xiaomi: 'xiaomi_ax3000', deco: 'tplink_deco_m4', decom4: 'tplink_deco_m4', tplink: 'tplink_deco_m4', tplinkdeco: 'tplink_deco_m4', m4: 'tplink_deco_m4', ax3000: 'xiaomi_ax3000', freebox: 'freebox_pop', pop: 'freebox_pop', delta: 'freebox_delta', freeboxdelta: 'freebox_delta', ultra: 'freebox_ultra', freeboxultra: 'freebox_ultra', free: 'freebox_pop', sfr: 'sfr_box', sfrbox: 'sfr_box', box8: 'sfr_box', sfrbox8: 'sfr_box', orange: 'livebox', livebox6: 'livebox', livebox7: 'livebox', livebox5: 'livebox', liveboxfibre: 'livebox' };
+  const ALIAS = { revolution: 'freebox_revolution', freeboxrevolution: 'freebox_revolution', freeboxv6: 'freebox_revolution', fritz: 'fritzbox', fritzbox7590: 'fritzbox', fritzbox7530: 'fritzbox', avm: 'fritzbox', generic: 'router', antennas: 'router', routeur: 'router', rog: 'asus_gt_be98', gtbe98: 'asus_gt_be98', rapture: 'asus_gt_be98', ac88u: 'asus_rt_ac88u', rtac88u: 'asus_rt_ac88u', be92u: 'asus_rt_be92u', rtbe92u: 'asus_rt_be92u', xiaomi: 'xiaomi_ax3000', deco: 'tplink_deco_m4', decom4: 'tplink_deco_m4', tplink: 'tplink_deco_m4', tplinkdeco: 'tplink_deco_m4', m4: 'tplink_deco_m4', ax3000: 'xiaomi_ax3000', freebox: 'freebox_pop', pop: 'freebox_pop', delta: 'freebox_delta', freeboxdelta: 'freebox_delta', ultra: 'freebox_ultra', freeboxultra: 'freebox_ultra', free: 'freebox_pop', sfr: 'sfr_box', sfrbox: 'sfr_box', box8: 'sfr_box', sfrbox8: 'sfr_box', orange: 'livebox', livebox6: 'livebox', livebox7: 'livebox', livebox5: 'livebox', liveboxfibre: 'livebox' };
   const modelKey = (m) => { const k = String(m || '').toLowerCase(); if (MODELS[k]) return k; const n = k.replace(/[^a-z0-9]/g, ''); return ALIAS[n] || 'freebox_pop'; };
 
   const ON_RE = /^(on|online|connected|connect[ée]|home|up|true|ok|available|running|active|1)$/i;
@@ -264,6 +278,8 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
 .offline .photo,.unavailable .photo{filter:saturate(.6) brightness(.85)}
 .unavailable .box{opacity:.6}
 .dclock circle{fill:#fff;filter:drop-shadow(0 0 1.2px rgba(60,66,76,.55))}
+.dclock.rv circle{fill:#ffe01a;filter:drop-shadow(0 0 1.5px #ffc400)}
+.online .ledglow.rv{--ledc:#ffd400;opacity:.28;animation:none}
 .ledglow{fill:var(--ledc,#fff);opacity:0;filter:blur(3px);transition:opacity .6s}
 .led{fill:var(--ledc,#fff);opacity:0;filter:drop-shadow(0 0 3px var(--ledc,#fff));transition:opacity .6s,fill .4s}
 .online .led{--ledc:#f4fbff;opacity:1}.online .ledglow{--ledc:#7fd0ff;opacity:.85;animation:ibled 3.2s ease-in-out infinite}
@@ -376,7 +392,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const entity = pick(/freebox|sfr|livebox|bbox|box|wan|internet|connectivity/i, 'binary_sensor');
       const down = pick(/(download|down|rx).*(speed|rate)|(speed|rate).*(download|down)|download/i, 'sensor');
       const up = pick(/(upload|up|tx).*(speed|rate)|(speed|rate).*(upload|up)|upload/i, 'sensor');
-      return { model: /sfr/i.test(entity) ? 'sfr_box' : /livebox|orange/i.test(entity) ? 'livebox' : /ultra/i.test(entity) ? 'freebox_ultra' : /delta/i.test(entity) ? 'freebox_delta' : 'freebox_pop', ...(entity ? { entity } : {}), ...(down ? { entity_download: down } : {}), ...(up ? { entity_upload: up } : {}) };
+      return { model: /sfr/i.test(entity) ? 'sfr_box' : /livebox|orange/i.test(entity) ? 'livebox' : /ultra/i.test(entity) ? 'freebox_ultra' : /delta/i.test(entity) ? 'freebox_delta' : /revolution/i.test(entity) ? 'freebox_revolution' : 'freebox_pop', ...(entity ? { entity } : {}), ...(down ? { entity_download: down } : {}), ...(up ? { entity_upload: up } : {}) };
     }
     setConfig(c) {
       if (window.applianceSize) window.applianceSize(this, c);
@@ -395,7 +411,10 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       try { t = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: (this._hass && this._hass.config && this._hass.config.time_zone) || undefined }).format(new Date()); }
       catch (e) { const d = new Date(); t = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; }
       if (g.dataset.t === t) return;
-      g.dataset.t = t; g.innerHTML = clockDots(t, Number(g.dataset.cx), Number(g.dataset.cy), Number(g.dataset.p));
+      g.dataset.t = t;
+      const cx = Number(g.dataset.cx), cy = Number(g.dataset.cy), p = Number(g.dataset.p), r = Number(g.dataset.r) || undefined;
+      // afficheur sur deux lignes (Freebox Révolution) : heures en haut, minutes en bas
+      g.innerHTML = g.dataset.rows === '2' ? clockDots(t.slice(0, 2), cx, cy - p * 2.6, p, r) + clockDots(t.slice(3), cx, cy + p * 2.6, p, r) : clockDots(t, cx, cy, p, r);
     }
     getCardSize() { return 5; }
     getGridOptions() { return { columns: 12, min_columns: 3, rows: 'auto', min_rows: 1 }; }

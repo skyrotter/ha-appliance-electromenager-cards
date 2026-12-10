@@ -2589,6 +2589,7 @@
     "model_asustor_4bay": "Asustor NAS (4 fack)",
     "model_asustor_6bay": "Asustor NAS (6 fack)",
     "model_synology_ds1525": "Synology DS1525+ (5 fack)",
+    "model_synology_ds223": "Synology DS223 (2 fack)",
     "model_synology_ds224": "Synology DS224+ (2 fack)",
     "model_synology_ds1812": "Synology DS1812+ (8 fack)",
     "model_ugreen_dxp4800_plus": "UGREEN DXP4800 Plus (4 fack)",
