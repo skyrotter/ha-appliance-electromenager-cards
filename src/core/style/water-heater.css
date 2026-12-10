@@ -13,3 +13,27 @@
 @supports not (animation-delay: calc(sibling-index() * 0.1s)) {
   .hw-waves path:nth-child(2) { animation-delay: .6s !important; } .hw-waves path:nth-child(3) { animation-delay: 1.2s !important; }
 }
+/* ---------- chauffe-eau Hajdu (model: hajdu, photo en coupe) ---------- */
+.hw-img { transition: filter .6s; }
+.k-water_heater.st-off .hw-img, .k-water_heater.st-unavailable .hw-img { filter: saturate(.55) brightness(.9); }
+.hw-photo .hw-cold { fill: #3e8ed0; opacity: .3; mix-blend-mode: screen; }
+.hw-photo .hw-hot { opacity: .5; mix-blend-mode: screen; }
+.hw-coil path, .hw-flow path { fill: none; stroke-linecap: round; }
+.hw-coil path { stroke-width: 9; opacity: 0; transition: opacity .8s; }
+.hw-flow path { stroke: #ffd27a; stroke-width: 3; stroke-dasharray: 10 22; opacity: 0; transition: opacity .8s; }
+.hw-elem { fill: none; stroke: #ff7a2e; stroke-width: 4; stroke-linecap: round; opacity: 0; filter: blur(1px); transition: opacity .8s; }
+.hw-bubbles circle { fill: #fff; opacity: 0; }
+.hw-lamp { opacity: 0; transition: opacity .4s; }
+.hw-knob { transform-box: fill-box; transform-origin: 50% 50%; transform: rotate(var(--hwk, 0deg)); transition: transform 1s ease; }
+.k-water_heater.st-heating .hw-coil path { animation: hw-glow 2.4s ease-in-out infinite; }
+.k-water_heater.st-heating .hw-flow path { opacity: .85; animation: hw-flow 1.6s linear infinite; }
+.k-water_heater.st-heating .hw-elem { animation: hw-glow 2.4s ease-in-out infinite; }
+.k-water_heater.st-heating .hw-bubbles circle { animation: hw-rise 3.2s ease-in infinite; }
+.k-water_heater.st-heating .hw-lamp { opacity: 1; animation: ac-pulse 1.4s ease-in-out infinite; }
+.hw-coil path:nth-child(2n), .hw-flow path:nth-child(2n) { animation-direction: reverse !important; }
+.hw-bubbles circle:nth-child(2) { animation-delay: -.6s !important; } .hw-bubbles circle:nth-child(3) { animation-delay: -1.3s !important; }
+.hw-bubbles circle:nth-child(4) { animation-delay: -1.9s !important; } .hw-bubbles circle:nth-child(5) { animation-delay: -2.4s !important; }
+.hw-bubbles circle:nth-child(6) { animation-delay: -2.9s !important; }
+@keyframes hw-glow { 0%, 100% { opacity: .45; } 50% { opacity: .95; } }
+@keyframes hw-flow { to { stroke-dashoffset: -32; } }
+@keyframes hw-rise { 0% { opacity: 0; transform: translateY(0); } 15% { opacity: .55; } 100% { opacity: 0; transform: translateY(-190px); } }
