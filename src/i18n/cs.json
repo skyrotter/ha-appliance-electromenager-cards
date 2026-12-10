@@ -1,5 +1,8 @@
 {
   "common": {
+    "outlet_temp": "Výstup",
+    "f_outlet_temperature": "Výstupní teplota (2. čidlo)",
+    "f_show_outlet_temperature": "Dlaždice výstupní teploty",
     "focus": "Soustředění",
     "activity": "Aktivita",
     "focus_on": "Soustředění zapnuto",

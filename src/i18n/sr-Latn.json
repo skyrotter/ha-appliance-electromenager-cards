@@ -1,5 +1,8 @@
 {
   "common": {
+    "outlet_temp": "Izlaz",
+    "f_outlet_temperature": "Izlazna temperatura (2. sonda)",
+    "f_show_outlet_temperature": "Pločica izlazne temperature",
     "focus": "Fokus",
     "activity": "Aktivnost",
     "focus_on": "Fokus uključen",

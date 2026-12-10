@@ -29,4 +29,17 @@ hot_water_level: input_number.niveau_eau_chaude_restante
 tank_volume: 200   # optional: also shows the litres
 ```
 
+## Outlet temperature (2nd probe)
+
+With two probes, `temperature` is the heating probe (shown on the dial) and `outlet_temperature` is the hot water outlet probe. The outlet one gets a tag next to the red hot water pipe and an **Outlet** tile. `show_outlet_temperature: false` hides both.
+
+![Water heater with an outlet probe](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/water-heater-outlet.gif)
+
+```yaml
+type: custom:appliance-water-heater-card
+power: sensor.ballon_power
+temperature: sensor.ballon_temperature_chauffe
+outlet_temperature: sensor.ballon_temperature_sortie
+```
+
 [← All cards](../../README.md#the-cards)

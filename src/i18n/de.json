@@ -1,5 +1,8 @@
 {
   "common": {
+    "outlet_temp": "Auslauf",
+    "f_outlet_temperature": "Auslauftemperatur (2. Fühler)",
+    "f_show_outlet_temperature": "Kachel Auslauftemperatur",
     "focus": "Fokus",
     "activity": "Aktivität",
     "focus_on": "Fokus an",

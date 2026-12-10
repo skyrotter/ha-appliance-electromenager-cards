@@ -1,5 +1,8 @@
 {
   "common": {
+    "outlet_temp": "Излаз",
+    "f_outlet_temperature": "Излазна температура (2. сонда)",
+    "f_show_outlet_temperature": "Плочица излазне температуре",
     "focus": "Фокус",
     "activity": "Активност",
     "focus_on": "Фокус укључен",
