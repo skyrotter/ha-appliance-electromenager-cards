@@ -80,17 +80,17 @@
     },
     // freebox_revolution : Freebox Server Révolution (v6, Free), photo détourée ; l'afficheur jaune de la façade montre l'heure sur deux lignes (HH / MM)
     freebox_revolution: {
-      label: 'Freebox Révolution', pw: 338, ph: 109, box: [70, 93.4, 160, 51.6], wave: [150, 89.4],
+      label: 'Freebox Révolution', pw: 640, ph: 273, box: [70, 76.8, 160, 68.2], wave: [150, 74],
       img: window.__acImg("internet-box",2),
-      led: `<ellipse class="ledglow rv" cx="28" cy="57" rx="26" ry="22"/><g class="dclock rv" data-cx="28" data-cy="56.8" data-p="3.6" data-r="2" data-rows="2"></g>`,
+      // afficheur incliné comme la façade (vue 3/4)
+      led: `<ellipse class="ledglow rv" cx="43" cy="131" rx="34" ry="32"/><g transform="translate(43 131) skewY(9) translate(-43 -131)"><g class="dclock rv" data-cx="43" data-cy="131" data-p="5" data-r="2.5" data-rows="2"></g></g>`,
       svg: `
-        <path d="M33 3 H323 L320 33 H3 Z" fill="#5b5d61"/>
-        <path d="M33 3 H323 L320 33 H3 Z" fill="none" stroke="#8a8d93" stroke-width="1"/>
-        <rect x="3" y="33" width="317" height="50" fill="#070708"/>
-        <path d="M3 33 H320" stroke="#3a3c40" stroke-width="1.2"/>
-        <path d="M320 33 L323 3 L336 55 L322 83 Z" fill="#e4e6e9"/>
-        <path d="M31 80 H60 V108 H31 Z" fill="#d8452a"/><path d="M60 80 H72 L70 104 H60 Z" fill="#a3311c"/>
-        <rect x="38" y="94" width="14" height="6" rx="1" fill="#e9e9ea"/>`,
+        <path d="M3 83 L190 3 L603 45 L633 100 L553 200 Z" fill="#26272a"/>
+        <path d="M3 83 L190 3 L603 45 L633 100 L553 200 Z" fill="none" stroke="#4a4c51" stroke-width="1.5"/>
+        <path d="M3 83 L553 200 L547 272 L5 163 Z" fill="#3a3b3e"/>
+        <path d="M553 200 L633 100 L633 157 L547 272 Z" fill="#141516"/>
+        <path d="M43 167 H88 V217 H43 Z" fill="#e01b1b"/><path d="M88 167 L127 178 L127 198 L88 217 Z" fill="#a51212"/>
+        <rect x="52" y="194" width="22" height="10" rx="1.5" fill="#eeeeef"/>`,
     },
     // freebox_delta : Freebox Delta (Free), photo détourée ; le voyant s'allume sur le symbole Wi-Fi du dôme
     freebox_delta: {
