@@ -42,4 +42,17 @@ temperature: sensor.ballon_temperature_chauffe
 outlet_temperature: sensor.ballon_temperature_sortie
 ```
 
+## Hajdu coil tank (photo)
+
+<p align="center"><img src="../water-heater-hajdu.gif" width="720" alt="Water heater card, Hajdu coil tank: heating, ready with a hot water level, off"></p>
+
+`model: hajdu` replaces the drawing with a cut-out photo of a Hajdu tank with a heating coil, shown in cross-section. While heating, the coil glows with hot water flowing through its turns, the electric element lights up, bubbles rise and the thermostat lamp blinks. The tank fills with red (hot) over blue (cold) from `hot_water_level` / `hot_water_volume`; without them, the hot part follows the temperature (15 °C = empty, 65 °C = full). The thermostat knob turns with the target temperature. Off, the photo dims.
+
+```yaml
+type: custom:appliance-water-heater-card
+model: hajdu
+entity: water_heater.ballon          # or power / temperature / target_temperature / switch
+hot_water_level: sensor.ballon_eau_chaude   # optional
+```
+
 [← All cards](../../README.md#the-cards)

@@ -1,5 +1,5 @@
 /* Carte « Box TV » — custom:appliance-tv-box-card
- * Photos détourées : Apple TV 4K (model: apple_tv_4k), Freebox Player Pop (model: freebox_pop), Xiaomi TV Box S (xiaomi_tv_box_s),
+ * Photos détourées : Apple TV 4K (model: apple_tv_4k), Freebox Player Pop (model: freebox_pop), Freebox Player Révolution (freebox_revolution), Xiaomi TV Box S (xiaomi_tv_box_s),
  * NVIDIA Shield TV Pro (shield_tv_pro), Google TV Streamer (google_tv_streamer), Google TV (google_tv), Chromecast 3e gén. (chromecast).
  * Entité media_player (Android TV Remote, Cast, Freebox…),
  * remote facultatif pour l'allumage.
@@ -35,42 +35,47 @@
       // halo lumineux sous le galet (le Player Pop n'a pas de LED en façade)
       led: `<ellipse class="halo" cx="242" cy="166" rx="62" ry="9" fill="url(#tv-halo)"/>`,
     },
+    // freebox_revolution : Freebox Player Révolution (v6, Free), photo détourée ; le voyant bleu du bouton marche s'allume
+    freebox_revolution: {
+      label: 'Freebox Player Révolution', img: window.__acImg("tv-box",3), box: [186, 122.7, 112, 45.3], accent: '#e2001a', wave: [240, 129],
+      led: `<circle class="ledoff" cx="291.6" cy="136.2" r="1.6"/><circle class="ledon dot" cx="291.6" cy="136.2" r="1.6"/>`,
+    },
     // apple_tv_4k : Apple TV 4K (boîtier noir laqué), photo détourée ; halo blanc sous le boîtier comme voyant d'état (pas de LED en façade)
     apple_tv_4k: {
-      label: 'Apple TV 4K', img: window.__acImg("tv-box",3), box: [186, 87.2, 108, 80.8], accent: '#c7ccd1', wave: [196, 127.6],
+      label: 'Apple TV 4K', img: window.__acImg("tv-box",4), box: [186, 87.2, 108, 80.8], accent: '#c7ccd1', wave: [196, 127.6],
       led: `<ellipse class="halo" cx="240" cy="166" rx="56" ry="8" fill="url(#tv-halo)"/>`,
     },
     google_tv_streamer: {
-      label: 'Google TV Streamer', img: window.__acImg("tv-box",4), box: [186, 104, 108, 68], accent: '#4285f4', wave: [240, 114],
+      label: 'Google TV Streamer', img: window.__acImg("tv-box",5), box: [186, 104, 108, 68], accent: '#4285f4', wave: [240, 114],
       led: '',
     },
     // fire_tv_stick_gen1 : Fire TV Stick 1re génération + télécommande simple (photo détourée) ; halo orange sous l'ensemble comme voyant d'état
     fire_tv_stick_gen1: {
-      label: 'Amazon Fire TV Stick (1st gen.)', img: window.__acImg("tv-box",5), box: [186, 112, 108, 51.4], accent: '#ff9900', wave: [240, 118],
+      label: 'Amazon Fire TV Stick (1st gen.)', img: window.__acImg("tv-box",6), box: [186, 112, 108, 51.4], accent: '#ff9900', wave: [240, 118],
       led: `<ellipse class="halo" cx="240" cy="165" rx="58" ry="7" fill="url(#tv-halo)"/>`,
     },
     // fire_tv_stick : Fire TV Stick 4K / 4K Max + télécommande Alexa (photo détourée) ; le voyant bleu de la télécommande suit l'état
     fire_tv_stick: {
-      label: 'Amazon Fire TV Stick 4K', img: window.__acImg("tv-box",6), box: [206, 22, 69.9, 150], accent: '#00a8e1', wave: [214, 70],
+      label: 'Amazon Fire TV Stick 4K', img: window.__acImg("tv-box",7), box: [206, 22, 69.9, 150], accent: '#00a8e1', wave: [214, 70],
       led: `<circle class="ledoff" cx="267.5" cy="28.9" r="1.5"/><circle class="ledon dot" cx="267.5" cy="28.9" r="1.5"/>`,
     },
     // orange_tv : décodeur Orange TV 4K (KaonMedia), photo détourée ; voyant vert à l'angle avant gauche
     orange_tv: {
-      label: 'Orange TV 4K (decodificador)', img: window.__acImg("tv-box",7), box: [186, 118, 108, 50.4], accent: '#ff7900', wave: [240, 124],
+      label: 'Orange TV 4K (decodificador)', img: window.__acImg("tv-box",8), box: [186, 118, 108, 50.4], accent: '#ff7900', wave: [240, 124],
       led: `<circle class="ledoff" cx="189.6" cy="143.4" r="1.4"/><circle class="ledon dot" cx="189.6" cy="143.4" r="1.4"/>`,
     },
     // chromecast : Google Chromecast 3e génération (galet noir + câble HDMI), photo détourée ; ondes émises depuis le galet
     chromecast: {
-      label: 'Google Chromecast', img: window.__acImg("tv-box",8), box: [194, 94, 94, 76], accent: '#4285f4', wave: [203, 112],
+      label: 'Google Chromecast', img: window.__acImg("tv-box",9), box: [194, 94, 94, 76], accent: '#4285f4', wave: [203, 112],
       led: '',
     },
     google_tv: {
-      label: 'Google TV', img: window.__acImg("tv-box",9), box: [186, 104, 108, 68], accent: '#4285f4', wave: [240, 114],
+      label: 'Google TV', img: window.__acImg("tv-box",10), box: [186, 104, 108, 68], accent: '#4285f4', wave: [240, 114],
       led: '',
     },
   };
   const BTN_KEYS = ['power', 'home', 'prev', 'play_pause', 'next', 'source', 'vol_down', 'mute', 'vol_up'];
-  const ALIAS = { firetvstickgen1: 'fire_tv_stick_gen1', firetvgen1: 'fire_tv_stick_gen1', firetv: 'fire_tv_stick', firetvstick: 'fire_tv_stick', amazonfiretv: 'fire_tv_stick', orange: 'orange_tv', orangetv: 'orange_tv', kaon: 'orange_tv', shield: 'shield_tv_pro', appletv: 'apple_tv_4k', appletv4k: 'apple_tv_4k', apple: 'apple_tv_4k', shieldtvpro: 'shield_tv_pro', xiaomi: 'xiaomi_tv_box_s', xiaomitvboxs: 'xiaomi_tv_box_s', mibox: 'xiaomi_tv_box_s', freebox: 'freebox_pop', freeboxpop: 'freebox_pop', playerpop: 'freebox_pop', googletv: 'google_tv', chromecastgoogletv: 'google_tv', chromecast3: 'chromecast', chromecastgen3: 'chromecast', googletvstreamer: 'google_tv_streamer', tvstreamer: 'google_tv_streamer' };
+  const ALIAS = { firetvstickgen1: 'fire_tv_stick_gen1', firetvgen1: 'fire_tv_stick_gen1', firetv: 'fire_tv_stick', firetvstick: 'fire_tv_stick', amazonfiretv: 'fire_tv_stick', orange: 'orange_tv', orangetv: 'orange_tv', kaon: 'orange_tv', shield: 'shield_tv_pro', appletv: 'apple_tv_4k', appletv4k: 'apple_tv_4k', apple: 'apple_tv_4k', shieldtvpro: 'shield_tv_pro', xiaomi: 'xiaomi_tv_box_s', xiaomitvboxs: 'xiaomi_tv_box_s', mibox: 'xiaomi_tv_box_s', freebox: 'freebox_pop', freeboxpop: 'freebox_pop', revolution: 'freebox_revolution', freeboxrevolution: 'freebox_revolution', playerrevolution: 'freebox_revolution', freeboxplayerrevolution: 'freebox_revolution', playerpop: 'freebox_pop', googletv: 'google_tv', chromecastgoogletv: 'google_tv', chromecast3: 'chromecast', chromecastgen3: 'chromecast', googletvstreamer: 'google_tv_streamer', tvstreamer: 'google_tv_streamer' };
   const modelKey = (m) => { const k = String(m || '').toLowerCase(); if (MODELS[k]) return k; const n = k.replace(/[^a-z0-9]/g, ''); return ALIAS[n] || 'shield_tv_pro'; };
 
   const CSS = `
@@ -243,7 +248,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const ids = Object.keys((hass && hass.states) || {});
       const mp = ids.filter((i) => i.startsWith('media_player.'));
       const pick = mp.find((i) => /shield|freebox|player|xiaomi|mibox|tv_box|android|apple_?tv/i.test(i)) || mp[0] || '';
-      const model = /apple_?tv/i.test(pick) ? 'apple_tv_4k' : /freebox|player_pop|free/i.test(pick) ? 'freebox_pop' : /xiaomi|mibox|mi_box/i.test(pick) ? 'xiaomi_tv_box_s' : 'shield_tv_pro';
+      const model = /apple_?tv/i.test(pick) ? 'apple_tv_4k' : /revolution/i.test(pick) ? 'freebox_revolution' : /freebox|player_pop|free/i.test(pick) ? 'freebox_pop' : /xiaomi|mibox|mi_box/i.test(pick) ? 'xiaomi_tv_box_s' : 'shield_tv_pro';
       const base = pick.split('.')[1] || '';
       const remote = ids.find((i) => i === `remote.${base}`) || '';
       return { entity: pick, model, ...(remote ? { entity_remote: remote } : {}) };

@@ -274,11 +274,21 @@ ApplianceCardBase.prototype._render = function (m) {
   if (kind === "water_heater") {
     const t = m.tempVal;
     const ang = t == null ? -135 : -135 + Math.max(0, Math.min(1, (toDegC(t, m.tempUnit) - 10) / 70)) * 270; // cadran de 10 à 80 °C
-    sr.querySelector(".needle").setAttribute("transform", `rotate(${ang.toFixed(1)} 60 76)`);
-    sr.querySelector(".gauge-txt").textContent = t == null ? "--°" : `${Math.round(t)}°`;
+    const needle = sr.querySelector(".needle"), gtxt = sr.querySelector(".gauge-txt");
+    if (needle) needle.setAttribute("transform", `rotate(${ang.toFixed(1)} 60 76)`);
+    if (gtxt) gtxt.textContent = t == null ? "--°" : `${Math.round(t)}°`;
+    // photo (model: hajdu) : sans capteur de niveau, la part d'eau chaude suit la température (15 °C = 0 %, 65 °C = 100 %) ;
+    // le bouton du thermostat suit la consigne (ou la température)
+    const ph = sr.querySelector(".hw-photo");
+    let hotPct = m.hotPct;
+    if (ph) {
+      const tc = t == null ? null : toDegC(t, m.tempUnit), set = m.targetVal != null ? toDegC(m.targetVal, m.tempUnit) : tc;
+      if (hotPct == null) hotPct = tc == null ? 50 : Math.max(0, Math.min(100, (tc - 15) * 2));
+      ph.style.setProperty("--hwk", `${set == null ? -120 : (-120 + Math.max(0, Math.min(1, (set - 30) / 45)) * 240).toFixed(1)}deg`);
+    }
     // niveau d'eau chaude : l'eau chaude occupe le haut du ballon, l'eau froide (bleue) le bas
     const hot = sr.querySelector(".hw-hot");
-    if (hot) hot.style.transform = `scaleY(${((m.hotPct ?? 0) / 100).toFixed(3)})`;
+    if (hot) hot.style.transform = `scaleY(${((hotPct ?? 0) / 100).toFixed(3)})`;
     // sonde de sortie : étiquette à côté du tuyau d'eau chaude (rouge)
     const out = sr.querySelector(".hw-out");
     if (out) out.textContent = m.outletVal == null ? "--°" : `${Math.round(m.outletVal)}°`;
