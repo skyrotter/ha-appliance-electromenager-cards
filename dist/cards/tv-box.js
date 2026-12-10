@@ -37,8 +37,8 @@
     },
     // freebox_revolution : Freebox Player Révolution (v6, Free), photo détourée ; le voyant bleu du bouton marche s'allume
     freebox_revolution: {
-      label: 'Freebox Player Révolution', img: window.__acImg("tv-box",3), box: [186, 131.4, 112, 36.6], accent: '#e2001a', wave: [240, 137],
-      led: `<circle class="ledoff" cx="289.7" cy="146.1" r="1.4"/><circle class="ledon dot" cx="289.7" cy="146.1" r="1.4"/>`,
+      label: 'Freebox Player Révolution', img: window.__acImg("tv-box",3), box: [186, 122.7, 112, 45.3], accent: '#e2001a', wave: [240, 129],
+      led: `<circle class="ledoff" cx="291.6" cy="136.2" r="1.6"/><circle class="ledon dot" cx="291.6" cy="136.2" r="1.6"/>`,
     },
     // apple_tv_4k : Apple TV 4K (boîtier noir laqué), photo détourée ; halo blanc sous le boîtier comme voyant d'état (pas de LED en façade)
     apple_tv_4k: {

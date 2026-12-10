@@ -145,9 +145,9 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     // synology_ds1812 : photo détourée (8 baies, vue de face), voyants jaune-vert de la photo effacés puis redessinés
     synology_ds1812: { img: window.__acImg("nas",9), x: 12, y: 42, w: 200, h: 93.9, bays: [[40.1, 15.5], [58.5, 15.5], [76.6, 15.5], [95.0, 15.5], [113.0, 15.9], [131.5, 15.5], [149.9, 15.5], [168.0, 15.9]], by: 62.1, bh: 63.3,
       leds: [{x: 47.6, y: 64.4, m: "#353532"}, {x: 66.1, y: 64.4, m: "#353432"}, {x: 84.5, y: 64.4, m: "#343432"}, {x: 103.0, y: 64.4, m: "#353534"}, {x: 121.4, y: 64.4, m: "#343433"}, {x: 139.5, y: 64.4, m: "#333331"}, {x: 157.9, y: 64.4, m: "#323230"}, {x: 176.4, y: 64.4, m: "#303030"}], st: {x: 73.0, y: 53.9, m: "#484849"}, link: {x: 133.0, y: 53.9, m: "#464747"}, pwr: [111.4, 53.9, 4.2], col: '#b6e51d', lr: 2.1 },
-    // synology_ds223 : Synology DS223 : photo détourée (2 baies sous la façade, vue 3/4), voyants STATUS, LAN et DISK 1-2 de la photo effacés puis redessinés
-    synology_ds223: { img: window.__acImg("nas",10), x: 53.4, y: 22, w: 117.3, h: 149.5, bays: [[60.0, 34.0], [94.1, 34.0]], by: 23.8, bh: 132.5,
-      leds: [{x: 146.6, y: 60.3, m: "#282a2a"}, {x: 146.6, y: 70.5, m: "#282a2a"}], st: {x: 146.6, y: 39.9, m: "#282a2a"}, link: {x: 146.6, y: 50.3, m: "#282a2a"}, pwr: [141.6, 141.1, 4.5], col: '#9be04a' },
+    // synology_ds223 : Synology DS223 : photo officielle détourée (2 baies sous la façade, vue 3/4), voyants STATUS, LAN et DISK 1-2 de la photo effacés puis redessinés
+    synology_ds223: { img: window.__acImg("nas",10), x: 52.0, y: 22, w: 120.0, h: 149.5, bays: [[53.9, 43.8], [97.6, 43.8]], by: 23.6, bh: 137.6,
+      leds: [{x: 146.2, y: 60.0, m: "#262828"}, {x: 146.2, y: 70.2, m: "#262828"}], st: {x: 146.2, y: 39.8, m: "#262828"}, link: {x: 146.2, y: 49.9, m: "#262828"}, pwr: [140.9, 139.6, 5.5], col: '#9be04a' },
     // synology_ds224 : photo détourée (2 baies, vue 3/4), LED vertes
     synology_ds224: { img: window.__acImg("nas",11), x: 41.1, y: 22, w: 141.7, h: 149.5, bays: [[49.9, 33.0], [84.8, 33.0]], by: 28.8, bh: 127.2,
       leds: [{x: 128.4, y: 69.0, m: "#424245"}, {x: 128.5, y: 80.2, m: "#464849"}], st: {x: 128.5, y: 39.4, m: "#545356"}, link: {x: 128.0, y: 49.3, m: "#4b4a4a"}, pwr: [125.6, 141.4, 6.8], col: '#9be04a' },
