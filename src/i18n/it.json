@@ -1290,7 +1290,22 @@
     "show_stove_temp": "Mostra temperatura stufa",
     "show_burn_level": "Mostra livello di combustione",
     "show_phase": "Mostra fase",
-    "show_night": "Mostra riduzione notturna"
+    "show_night": "Mostra riduzione notturna",
+    "stage_count": "Numero di stadi (camere di riscaldamento)",
+    "stage_1_power": "Stadio 1 – potenza",
+    "stage_1_energy": "Stadio 1 – energia",
+    "stage_2_power": "Stadio 2 – potenza",
+    "stage_2_energy": "Stadio 2 – energia",
+    "stage_3_power": "Stadio 3 – potenza",
+    "stage_3_energy": "Stadio 3 – energia",
+    "stage_4_power": "Stadio 4 – potenza",
+    "stage_4_energy": "Stadio 4 – energia",
+    "stage_threshold": "Stadio attivo sopra",
+    "entity_outlet_temp": "Temperatura di uscita",
+    "entity_inlet_temp": "Temperatura di ingresso",
+    "show_stages": "Mostra stadi",
+    "show_outlet": "Mostra temperatura di uscita",
+    "show_inlet": "Mostra temperatura di ingresso"
   },
   "light": {
     "ceiling_globe": "Plafoniera globo",
@@ -2444,5 +2459,18 @@
     "overheat_alert": "Stufa surriscaldata",
     "refill_alert": "Aggiungere legna",
     "door_open": "Sportello aperto"
+  },
+  "tankless_water_heater": {
+    "name": "Scaldabagno istantaneo",
+    "heating": "Riscalda",
+    "idle": "In attesa",
+    "unavailable": "Non disponibile",
+    "power": "Potenza",
+    "stages": "Stadi",
+    "energy": "Energia",
+    "cost": "Costo",
+    "outlet": "Uscita",
+    "inlet": "Ingresso",
+    "flow": "Portata"
   }
 }

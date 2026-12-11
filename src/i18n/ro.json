@@ -1204,7 +1204,22 @@
     "show_stove_temp": "Afișează temperatura sobei",
     "show_burn_level": "Afișează nivelul de ardere",
     "show_phase": "Afișează faza",
-    "show_night": "Afișează reducerea de noapte"
+    "show_night": "Afișează reducerea de noapte",
+    "stage_count": "Număr de trepte (camere de încălzire)",
+    "stage_1_power": "Treapta 1 – putere",
+    "stage_1_energy": "Treapta 1 – energie",
+    "stage_2_power": "Treapta 2 – putere",
+    "stage_2_energy": "Treapta 2 – energie",
+    "stage_3_power": "Treapta 3 – putere",
+    "stage_3_energy": "Treapta 3 – energie",
+    "stage_4_power": "Treapta 4 – putere",
+    "stage_4_energy": "Treapta 4 – energie",
+    "stage_threshold": "Treaptă activă peste",
+    "entity_outlet_temp": "Temperatura la ieșire",
+    "entity_inlet_temp": "Temperatura la intrare",
+    "show_stages": "Afișează treptele",
+    "show_outlet": "Afișează temperatura la ieșire",
+    "show_inlet": "Afișează temperatura la intrare"
   },
   "light": {
     "ceiling_globe": "Plafonieră glob",

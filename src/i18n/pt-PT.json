@@ -1819,7 +1819,22 @@
     "show_stove_temp": "Mostrar temperatura da salamandra",
     "show_burn_level": "Mostrar nível de combustão",
     "show_phase": "Mostrar fase",
-    "show_night": "Mostrar redução noturna"
+    "show_night": "Mostrar redução noturna",
+    "stage_count": "Número de estágios (câmaras de aquecimento)",
+    "stage_1_power": "Estágio 1 – potência",
+    "stage_1_energy": "Estágio 1 – energia",
+    "stage_2_power": "Estágio 2 – potência",
+    "stage_2_energy": "Estágio 2 – energia",
+    "stage_3_power": "Estágio 3 – potência",
+    "stage_3_energy": "Estágio 3 – energia",
+    "stage_4_power": "Estágio 4 – potência",
+    "stage_4_energy": "Estágio 4 – energia",
+    "stage_threshold": "Estágio a aquecer acima de",
+    "entity_outlet_temp": "Temperatura de saída",
+    "entity_inlet_temp": "Temperatura de entrada",
+    "show_stages": "Mostrar estágios",
+    "show_outlet": "Mostrar temperatura de saída",
+    "show_inlet": "Mostrar temperatura de entrada"
   },
   "light": {
     "ceiling_globe": "Candeeiro de teto globo",
@@ -4092,6 +4107,19 @@
     "overheat_alert": "Salamandra sobreaquecida",
     "refill_alert": "Está na hora de pôr lenha",
     "door_open": "Porta aberta"
+  },
+  "tankless_water_heater": {
+    "name": "Esquentador elétrico instantâneo",
+    "heating": "A aquecer",
+    "idle": "Em espera",
+    "unavailable": "Indisponível",
+    "power": "Potência",
+    "stages": "Estágios",
+    "energy": "Energia",
+    "cost": "Custo",
+    "outlet": "Saída",
+    "inlet": "Entrada",
+    "flow": "Caudal"
   },
   "foot_massager": {
     "name": "Massageador de pés",

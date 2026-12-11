@@ -1272,7 +1272,22 @@
     "show_stove_temp": "Pokaż temperaturę pieca",
     "show_burn_level": "Pokaż poziom spalania",
     "show_phase": "Pokaż fazę",
-    "show_night": "Pokaż obniżenie nocne"
+    "show_night": "Pokaż obniżenie nocne",
+    "stage_count": "Liczba stopni (komór grzewczych)",
+    "stage_1_power": "Stopień 1 – moc",
+    "stage_1_energy": "Stopień 1 – energia",
+    "stage_2_power": "Stopień 2 – moc",
+    "stage_2_energy": "Stopień 2 – energia",
+    "stage_3_power": "Stopień 3 – moc",
+    "stage_3_energy": "Stopień 3 – energia",
+    "stage_4_power": "Stopień 4 – moc",
+    "stage_4_energy": "Stopień 4 – energia",
+    "stage_threshold": "Stopień grzeje powyżej",
+    "entity_outlet_temp": "Temperatura wylotu",
+    "entity_inlet_temp": "Temperatura wlotu",
+    "show_stages": "Pokaż stopnie",
+    "show_outlet": "Pokaż temperaturę wylotu",
+    "show_inlet": "Pokaż temperaturę wlotu"
   },
   "light": {
     "ceiling_globe": "Plafon kula",

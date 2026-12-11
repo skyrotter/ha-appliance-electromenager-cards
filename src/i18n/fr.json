@@ -1819,7 +1819,22 @@
     "show_stove_temp": "Afficher la température du poêle",
     "show_burn_level": "Afficher le niveau de combustion",
     "show_phase": "Afficher la phase",
-    "show_night": "Afficher le réduit de nuit"
+    "show_night": "Afficher le réduit de nuit",
+    "stage_count": "Nombre d'étages (chambres de chauffe)",
+    "stage_1_power": "Étage 1 – puissance",
+    "stage_1_energy": "Étage 1 – énergie",
+    "stage_2_power": "Étage 2 – puissance",
+    "stage_2_energy": "Étage 2 – énergie",
+    "stage_3_power": "Étage 3 – puissance",
+    "stage_3_energy": "Étage 3 – énergie",
+    "stage_4_power": "Étage 4 – puissance",
+    "stage_4_energy": "Étage 4 – énergie",
+    "stage_threshold": "Étage en chauffe au-dessus de",
+    "entity_outlet_temp": "Température de sortie",
+    "entity_inlet_temp": "Température d'entrée",
+    "show_stages": "Afficher les étages",
+    "show_outlet": "Afficher la température de sortie",
+    "show_inlet": "Afficher la température d'entrée"
   },
   "light": {
     "white_warm": "Blanc chaud",
@@ -4092,6 +4107,19 @@
     "overheat_alert": "Surchauffe du poêle",
     "refill_alert": "Il faut recharger du bois",
     "door_open": "Porte ouverte"
+  },
+  "tankless_water_heater": {
+    "name": "Chauffe-eau instantané",
+    "heating": "Chauffe",
+    "idle": "Veille",
+    "unavailable": "Indisponible",
+    "power": "Puissance",
+    "stages": "Étages",
+    "energy": "Énergie",
+    "cost": "Coût",
+    "outlet": "Sortie",
+    "inlet": "Entrée",
+    "flow": "Débit"
   },
   "foot_massager": {
     "name": "Masseur de pieds",

@@ -1306,7 +1306,22 @@
     "show_stove_temp": "Kacheltemperatuur tonen",
     "show_burn_level": "Brandniveau tonen",
     "show_phase": "Fase tonen",
-    "show_night": "Nachtverlaging tonen"
+    "show_night": "Nachtverlaging tonen",
+    "stage_count": "Aantal trappen (verwarmingskamers)",
+    "stage_1_power": "Trap 1 – vermogen",
+    "stage_1_energy": "Trap 1 – energie",
+    "stage_2_power": "Trap 2 – vermogen",
+    "stage_2_energy": "Trap 2 – energie",
+    "stage_3_power": "Trap 3 – vermogen",
+    "stage_3_energy": "Trap 3 – energie",
+    "stage_4_power": "Trap 4 – vermogen",
+    "stage_4_energy": "Trap 4 – energie",
+    "stage_threshold": "Trap verwarmt boven",
+    "entity_outlet_temp": "Uitlaattemperatuur",
+    "entity_inlet_temp": "Inlaattemperatuur",
+    "show_stages": "Trappen tonen",
+    "show_outlet": "Uitlaattemperatuur tonen",
+    "show_inlet": "Inlaattemperatuur tonen"
   },
   "light": {
     "ceiling_globe": "Plafondlamp bol",
@@ -2488,5 +2503,18 @@
     "overheat_alert": "Kachel oververhit",
     "refill_alert": "Tijd om hout bij te vullen",
     "door_open": "Deur open"
+  },
+  "tankless_water_heater": {
+    "name": "Doorstromer",
+    "heating": "Verwarmt",
+    "idle": "Stand-by",
+    "unavailable": "Niet beschikbaar",
+    "power": "Vermogen",
+    "stages": "Trappen",
+    "energy": "Energie",
+    "cost": "Kosten",
+    "outlet": "Uitlaat",
+    "inlet": "Inlaat",
+    "flow": "Debiet"
   }
 }

@@ -46,6 +46,7 @@ Alcuni esempi (elenco completo con anteprime nel [README in inglese](README.md#t
 | Frigorifero | `custom:appliance-fridge-card` |
 | Stufa a pellet | `custom:appliance-pellet-stove-card` |
 | Stufa a legna | `custom:appliance-wood-stove-card` |
+| Scaldabagno istantaneo | `custom:appliance-tankless-water-heater-card` |
 | Pompa per piscina | `custom:appliance-pool-pump-card` |
 | Stampante 3D | `custom:appliance-printer-3d-card` |
 | Congelatore a pozzetto | `custom:appliance-chest-freezer-card` |
