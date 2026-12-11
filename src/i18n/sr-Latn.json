@@ -1794,7 +1794,22 @@
     "show_stove_temp": "Prikaži temperaturu peći",
     "show_burn_level": "Prikaži nivo sagorevanja",
     "show_phase": "Prikaži fazu",
-    "show_night": "Prikaži noćno smanjenje"
+    "show_night": "Prikaži noćno smanjenje",
+    "stage_count": "Broj stepeni (grejnih komora)",
+    "stage_1_power": "Stepen 1 – snaga",
+    "stage_1_energy": "Stepen 1 – energija",
+    "stage_2_power": "Stepen 2 – snaga",
+    "stage_2_energy": "Stepen 2 – energija",
+    "stage_3_power": "Stepen 3 – snaga",
+    "stage_3_energy": "Stepen 3 – energija",
+    "stage_4_power": "Stepen 4 – snaga",
+    "stage_4_energy": "Stepen 4 – energija",
+    "stage_threshold": "Stepen greje iznad",
+    "entity_outlet_temp": "Temperatura na izlazu",
+    "entity_inlet_temp": "Temperatura na ulazu",
+    "show_stages": "Prikaži stepene",
+    "show_outlet": "Prikaži temperaturu na izlazu",
+    "show_inlet": "Prikaži temperaturu na ulazu"
   },
   "light": {
     "white_warm": "Toplo bela",

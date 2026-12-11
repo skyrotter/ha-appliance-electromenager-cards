@@ -1560,7 +1560,22 @@
     "show_stove_temp": "Ofentemperatur anzeigen",
     "show_burn_level": "Brennstufe anzeigen",
     "show_phase": "Phase anzeigen",
-    "show_night": "Nachtabsenkung anzeigen"
+    "show_night": "Nachtabsenkung anzeigen",
+    "stage_count": "Anzahl der Stufen (Heizkammern)",
+    "stage_1_power": "Stufe 1 – Leistung",
+    "stage_1_energy": "Stufe 1 – Energie",
+    "stage_2_power": "Stufe 2 – Leistung",
+    "stage_2_energy": "Stufe 2 – Energie",
+    "stage_3_power": "Stufe 3 – Leistung",
+    "stage_3_energy": "Stufe 3 – Energie",
+    "stage_4_power": "Stufe 4 – Leistung",
+    "stage_4_energy": "Stufe 4 – Energie",
+    "stage_threshold": "Stufe heizt ab",
+    "entity_outlet_temp": "Auslauftemperatur",
+    "entity_inlet_temp": "Zulauftemperatur",
+    "show_stages": "Stufen anzeigen",
+    "show_outlet": "Auslauftemperatur anzeigen",
+    "show_inlet": "Zulauftemperatur anzeigen"
   },
   "light": {
     "ceiling_globe": "Deckenleuchte Kugel",
@@ -3080,6 +3095,19 @@
     "overheat_alert": "Ofen überhitzt",
     "refill_alert": "Holz nachlegen",
     "door_open": "Tür offen"
+  },
+  "tankless_water_heater": {
+    "name": "Durchlauferhitzer",
+    "heating": "Heizt",
+    "idle": "Bereit",
+    "unavailable": "Nicht verfügbar",
+    "power": "Leistung",
+    "stages": "Stufen",
+    "energy": "Energie",
+    "cost": "Kosten",
+    "outlet": "Auslauf",
+    "inlet": "Zulauf",
+    "flow": "Durchfluss"
   },
   "foot_massager": {
     "name": "Fußmassagegerät",

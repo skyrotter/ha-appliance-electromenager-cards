@@ -1422,7 +1422,22 @@
     "show_stove_temp": "Vis ovntemperatur",
     "show_burn_level": "Vis forbrændingsniveau",
     "show_phase": "Vis fase",
-    "show_night": "Vis natsænkning"
+    "show_night": "Vis natsænkning",
+    "stage_count": "Antal trin (varmekamre)",
+    "stage_1_power": "Trin 1 – effekt",
+    "stage_1_energy": "Trin 1 – energi",
+    "stage_2_power": "Trin 2 – effekt",
+    "stage_2_energy": "Trin 2 – energi",
+    "stage_3_power": "Trin 3 – effekt",
+    "stage_3_energy": "Trin 3 – energi",
+    "stage_4_power": "Trin 4 – effekt",
+    "stage_4_energy": "Trin 4 – energi",
+    "stage_threshold": "Trin varmer over",
+    "entity_outlet_temp": "Udløbstemperatur",
+    "entity_inlet_temp": "Indløbstemperatur",
+    "show_stages": "Vis trin",
+    "show_outlet": "Vis udløbstemperatur",
+    "show_inlet": "Vis indløbstemperatur"
   },
   "light": {
     "ceiling_globe": "Loftlampe kugle",

@@ -2104,7 +2104,22 @@
     "show_stove_temp": "Kályha hőmérséklet mutatása",
     "show_burn_level": "Égési szint mutatása",
     "show_phase": "Fázis mutatása",
-    "show_night": "Éjszakai csökkentés mutatása"
+    "show_night": "Éjszakai csökkentés mutatása",
+    "stage_count": "Fokozatok száma (fűtőkamrák)",
+    "stage_1_power": "Fokozat 1 – teljesítmény",
+    "stage_1_energy": "Fokozat 1 – energia",
+    "stage_2_power": "Fokozat 2 – teljesítmény",
+    "stage_2_energy": "Fokozat 2 – energia",
+    "stage_3_power": "Fokozat 3 – teljesítmény",
+    "stage_3_energy": "Fokozat 3 – energia",
+    "stage_4_power": "Fokozat 4 – teljesítmény",
+    "stage_4_energy": "Fokozat 4 – energia",
+    "stage_threshold": "Fokozat fűt e felett",
+    "entity_outlet_temp": "Kimenő hőmérséklet",
+    "entity_inlet_temp": "Bejövő hőmérséklet",
+    "show_stages": "Fokozatok mutatása",
+    "show_outlet": "Kimenő hőmérséklet mutatása",
+    "show_inlet": "Bejövő hőmérséklet mutatása"
   },
   "htpc": {
     "f_switch": "A PC dugalja (kapcsoló)",

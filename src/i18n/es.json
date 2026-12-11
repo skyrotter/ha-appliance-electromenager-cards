@@ -1807,7 +1807,22 @@
     "show_stove_temp": "Mostrar temperatura de la estufa",
     "show_burn_level": "Mostrar nivel de combustión",
     "show_phase": "Mostrar fase",
-    "show_night": "Mostrar reducción nocturna"
+    "show_night": "Mostrar reducción nocturna",
+    "stage_count": "Número de etapas (cámaras de calentamiento)",
+    "stage_1_power": "Etapa 1 – potencia",
+    "stage_1_energy": "Etapa 1 – energía",
+    "stage_2_power": "Etapa 2 – potencia",
+    "stage_2_energy": "Etapa 2 – energía",
+    "stage_3_power": "Etapa 3 – potencia",
+    "stage_3_energy": "Etapa 3 – energía",
+    "stage_4_power": "Etapa 4 – potencia",
+    "stage_4_energy": "Etapa 4 – energía",
+    "stage_threshold": "Etapa calentando por encima de",
+    "entity_outlet_temp": "Temperatura de salida",
+    "entity_inlet_temp": "Temperatura de entrada",
+    "show_stages": "Mostrar etapas",
+    "show_outlet": "Mostrar temperatura de salida",
+    "show_inlet": "Mostrar temperatura de entrada"
   },
   "light": {
     "ceiling_globe": "Plafón globo",
@@ -3870,6 +3885,19 @@
     "overheat_alert": "Estufa sobrecalentada",
     "refill_alert": "Hay que añadir leña",
     "door_open": "Puerta abierta"
+  },
+  "tankless_water_heater": {
+    "name": "Calentador instantáneo",
+    "heating": "Calentando",
+    "idle": "En espera",
+    "unavailable": "No disponible",
+    "power": "Potencia",
+    "stages": "Etapas",
+    "energy": "Energía",
+    "cost": "Coste",
+    "outlet": "Salida",
+    "inlet": "Entrada",
+    "flow": "Caudal"
   },
   "foot_massager": {
     "name": "Masajeador de pies",

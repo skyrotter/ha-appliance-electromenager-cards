@@ -1819,7 +1819,22 @@
     "show_stove_temp": "Visa kamintemperatur",
     "show_burn_level": "Visa förbränningsnivå",
     "show_phase": "Visa fas",
-    "show_night": "Visa nattsänkning"
+    "show_night": "Visa nattsänkning",
+    "stage_count": "Antal steg (värmekammare)",
+    "stage_1_power": "Steg 1 – effekt",
+    "stage_1_energy": "Steg 1 – energi",
+    "stage_2_power": "Steg 2 – effekt",
+    "stage_2_energy": "Steg 2 – energi",
+    "stage_3_power": "Steg 3 – effekt",
+    "stage_3_energy": "Steg 3 – energi",
+    "stage_4_power": "Steg 4 – effekt",
+    "stage_4_energy": "Steg 4 – energi",
+    "stage_threshold": "Steg värmer över",
+    "entity_outlet_temp": "Utloppstemperatur",
+    "entity_inlet_temp": "Inloppstemperatur",
+    "show_stages": "Visa steg",
+    "show_outlet": "Visa utloppstemperatur",
+    "show_inlet": "Visa inloppstemperatur"
   },
   "light": {
     "white_warm": "Varmvit",
@@ -4092,6 +4107,19 @@
     "overheat_alert": "Kaminen överhettad",
     "refill_alert": "Dags att lägga in ved",
     "door_open": "Lucka öppen"
+  },
+  "tankless_water_heater": {
+    "name": "Genomströmningsberedare",
+    "heating": "Värmer",
+    "idle": "Vänteläge",
+    "unavailable": "Ej tillgänglig",
+    "power": "Effekt",
+    "stages": "Steg",
+    "energy": "Energi",
+    "cost": "Kostnad",
+    "outlet": "Utlopp",
+    "inlet": "Inlopp",
+    "flow": "Flöde"
   },
   "foot_massager": {
     "name": "Fotmassage",

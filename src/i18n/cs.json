@@ -1202,7 +1202,22 @@
     "show_stove_temp": "Zobrazit teplotu kamen",
     "show_burn_level": "Zobrazit úroveň hoření",
     "show_phase": "Zobrazit fázi",
-    "show_night": "Zobrazit noční útlum"
+    "show_night": "Zobrazit noční útlum",
+    "stage_count": "Počet stupňů (topných komor)",
+    "stage_1_power": "Stupeň 1 – příkon",
+    "stage_1_energy": "Stupeň 1 – energie",
+    "stage_2_power": "Stupeň 2 – příkon",
+    "stage_2_energy": "Stupeň 2 – energie",
+    "stage_3_power": "Stupeň 3 – příkon",
+    "stage_3_energy": "Stupeň 3 – energie",
+    "stage_4_power": "Stupeň 4 – příkon",
+    "stage_4_energy": "Stupeň 4 – energie",
+    "stage_threshold": "Stupeň topí nad",
+    "entity_outlet_temp": "Teplota na výstupu",
+    "entity_inlet_temp": "Teplota na vstupu",
+    "show_stages": "Zobrazit stupně",
+    "show_outlet": "Zobrazit teplotu na výstupu",
+    "show_inlet": "Zobrazit teplotu na vstupu"
   },
   "light": {
     "ceiling_globe": "Stropní svítidlo koule",

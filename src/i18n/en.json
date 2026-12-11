@@ -1819,7 +1819,22 @@
     "show_stove_temp": "Show stove temperature",
     "show_burn_level": "Show burn level",
     "show_phase": "Show phase",
-    "show_night": "Show night setback"
+    "show_night": "Show night setback",
+    "stage_count": "Number of stages (heating chambers)",
+    "stage_1_power": "Stage 1 – power",
+    "stage_1_energy": "Stage 1 – energy",
+    "stage_2_power": "Stage 2 – power",
+    "stage_2_energy": "Stage 2 – energy",
+    "stage_3_power": "Stage 3 – power",
+    "stage_3_energy": "Stage 3 – energy",
+    "stage_4_power": "Stage 4 – power",
+    "stage_4_energy": "Stage 4 – energy",
+    "stage_threshold": "Stage heating above",
+    "entity_outlet_temp": "Outlet temperature",
+    "entity_inlet_temp": "Inlet temperature",
+    "show_stages": "Show stages",
+    "show_outlet": "Show outlet temperature",
+    "show_inlet": "Show inlet temperature"
   },
   "light": {
     "white_warm": "Warm white",
@@ -4092,6 +4107,19 @@
     "overheat_alert": "Stove overheating",
     "refill_alert": "Time to add wood",
     "door_open": "Door open"
+  },
+  "tankless_water_heater": {
+    "name": "Tankless water heater",
+    "heating": "Heating",
+    "idle": "Standby",
+    "unavailable": "Unavailable",
+    "power": "Power",
+    "stages": "Stages",
+    "energy": "Energy",
+    "cost": "Cost",
+    "outlet": "Outlet",
+    "inlet": "Inlet",
+    "flow": "Flow"
   },
   "foot_massager": {
     "name": "Foot massager",
