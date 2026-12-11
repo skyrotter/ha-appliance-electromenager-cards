@@ -1750,7 +1750,22 @@
     "entity_hot_water_temp": "Температура горячей воды (красная труба)",
     "entity_cold_water_temp": "Температура холодной воды (синяя труба)",
     "entity_circulation_temp": "Температура обратки циркуляции",
-    "show_water_temps": "Температуры горячей / холодной воды"
+    "show_water_temps": "Температуры горячей / холодной воды",
+    "entity_stove_phase": "Фаза печи",
+    "entity_stove_temp": "Температура печи",
+    "entity_burn_level": "Уровень горения",
+    "entity_refill_needed": "Нужно подбросить дров",
+    "entity_stove_door": "Дверца печи",
+    "entity_overheating": "Перегрев печи",
+    "entity_night_setback": "Ночное снижение",
+    "entity_start_button": "Кнопка розжига",
+    "burning_temp": "Пламя выше (печь °)",
+    "embers_temp": "Угли выше (печь °)",
+    "phase_map": "Соответствие фаз (фаза: состояние)",
+    "show_stove_temp": "Показывать температуру печи",
+    "show_burn_level": "Показывать уровень горения",
+    "show_phase": "Показывать фазу",
+    "show_night": "Показывать ночное снижение"
   },
   "light": {
     "white_warm": "Тёплый белый",

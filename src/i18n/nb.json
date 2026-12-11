@@ -1198,7 +1198,22 @@
     "entity_hot_water_temp": "Varmtvannstemperatur (rødt rør)",
     "entity_cold_water_temp": "Kaldtvannstemperatur (blått rør)",
     "entity_circulation_temp": "Temperatur sirkulasjonsretur",
-    "show_water_temps": "Varmt / kaldt vann-temperaturer"
+    "show_water_temps": "Varmt / kaldt vann-temperaturer",
+    "entity_stove_phase": "Vedovnsfase",
+    "entity_stove_temp": "Ovnstemperatur",
+    "entity_burn_level": "Forbrenningsnivå",
+    "entity_refill_needed": "Påfylling nødvendig",
+    "entity_stove_door": "Ovnsdør",
+    "entity_overheating": "Ovn overopphetet",
+    "entity_night_setback": "Nattsenking",
+    "entity_start_button": "Tenneknapp",
+    "burning_temp": "Flammer over (ovn °)",
+    "embers_temp": "Glør over (ovn °)",
+    "phase_map": "Fasekobling (fase: tilstand)",
+    "show_stove_temp": "Vis ovnstemperatur",
+    "show_burn_level": "Vis forbrenningsnivå",
+    "show_phase": "Vis fase",
+    "show_night": "Vis nattsenking"
   },
   "light": {
     "ceiling_globe": "Taklampe kule",

@@ -1407,7 +1407,22 @@
     "entity_hot_water_temp": "Varmtvandstemperatur (rødt rør)",
     "entity_cold_water_temp": "Koldtvandstemperatur (blåt rør)",
     "entity_circulation_temp": "Temperatur på cirkulationsretur",
-    "show_water_temps": "Varmt / koldt vand temperaturer"
+    "show_water_temps": "Varmt / koldt vand temperaturer",
+    "entity_stove_phase": "Brændeovnsfase",
+    "entity_stove_temp": "Brændeovnstemperatur",
+    "entity_burn_level": "Forbrændingsniveau",
+    "entity_refill_needed": "Påfyldning nødvendig",
+    "entity_stove_door": "Brændeovnslåge",
+    "entity_overheating": "Brændeovn overophedet",
+    "entity_night_setback": "Natsænkning",
+    "entity_start_button": "Tændknap",
+    "burning_temp": "Flammer over (ovn °)",
+    "embers_temp": "Gløder over (ovn °)",
+    "phase_map": "Fasetilknytning (fase: tilstand)",
+    "show_stove_temp": "Vis ovntemperatur",
+    "show_burn_level": "Vis forbrændingsniveau",
+    "show_phase": "Vis fase",
+    "show_night": "Vis natsænkning"
   },
   "light": {
     "ceiling_globe": "Loftlampe kugle",

@@ -1273,7 +1273,22 @@
     "entity_hot_water_temp": "Temperatura acqua calda (tubo rosso)",
     "entity_cold_water_temp": "Temperatura acqua fredda (tubo blu)",
     "entity_circulation_temp": "Temperatura ritorno ricircolo",
-    "show_water_temps": "Temperature acqua calda / fredda"
+    "show_water_temps": "Temperature acqua calda / fredda",
+    "entity_stove_phase": "Fase della stufa",
+    "entity_stove_temp": "Temperatura della stufa",
+    "entity_burn_level": "Livello di combustione",
+    "entity_refill_needed": "Ricarica necessaria",
+    "entity_stove_door": "Sportello della stufa",
+    "entity_overheating": "Surriscaldamento della stufa",
+    "entity_night_setback": "Riduzione notturna",
+    "entity_start_button": "Pulsante di accensione",
+    "burning_temp": "Fiamme sopra (stufa °)",
+    "embers_temp": "Brace sopra (stufa °)",
+    "phase_map": "Corrispondenza fasi (fase: stato)",
+    "show_stove_temp": "Mostra temperatura stufa",
+    "show_burn_level": "Mostra livello di combustione",
+    "show_phase": "Mostra fase",
+    "show_night": "Mostra riduzione notturna"
   },
   "light": {
     "ceiling_globe": "Plafoniera globo",
@@ -2405,5 +2420,27 @@
     "f_show_signal": "Wi-Fi tile",
     "f_show_chime": "Chime tile",
     "f_show_lock": "Lock tile"
+  },
+  "wood_stove": {
+    "name": "Stufa a legna",
+    "off": "Spenta",
+    "ignition": "Accensione",
+    "burning": "Combustione",
+    "embers": "Brace",
+    "refill": "Aggiungi legna",
+    "overheat": "Surriscaldamento",
+    "unavailable": "Non disponibile",
+    "stove_temp": "Stufa",
+    "room": "Stanza",
+    "burn": "Livello",
+    "phase": "Fase",
+    "night": "Riduzione notturna",
+    "on": "Attiva",
+    "off_v": "Inattiva",
+    "start": "Accendi",
+    "start_confirm": "Accendere la stufa?",
+    "overheat_alert": "Stufa surriscaldata",
+    "refill_alert": "Aggiungere legna",
+    "door_open": "Sportello aperto"
   }
 }

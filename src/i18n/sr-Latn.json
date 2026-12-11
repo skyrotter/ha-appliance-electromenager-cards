@@ -1779,7 +1779,22 @@
     "entity_hot_water_temp": "Temperatura tople vode (crvena cev)",
     "entity_cold_water_temp": "Temperatura hladne vode (plava cev)",
     "entity_circulation_temp": "Temperatura povratne cirkulacije",
-    "show_water_temps": "Temperature tople / hladne vode"
+    "show_water_temps": "Temperature tople / hladne vode",
+    "entity_stove_phase": "Faza peći",
+    "entity_stove_temp": "Temperatura peći",
+    "entity_burn_level": "Nivo sagorevanja",
+    "entity_refill_needed": "Potrebno dopuniti",
+    "entity_stove_door": "Vrata peći",
+    "entity_overheating": "Pregrevanje peći",
+    "entity_night_setback": "Noćno smanjenje",
+    "entity_start_button": "Dugme za paljenje",
+    "burning_temp": "Plamen iznad (peć °)",
+    "embers_temp": "Žar iznad (peć °)",
+    "phase_map": "Mapiranje faza (faza: stanje)",
+    "show_stove_temp": "Prikaži temperaturu peći",
+    "show_burn_level": "Prikaži nivo sagorevanja",
+    "show_phase": "Prikaži fazu",
+    "show_night": "Prikaži noćno smanjenje"
   },
   "light": {
     "white_warm": "Toplo bela",
