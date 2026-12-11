@@ -2178,6 +2178,15 @@ ok('no page errors',__errors.length===0,__errors.join('; '));
  ok('solar house: self-consumption 782 / 1650 W = 47 %, 782 W from solar',!tile(c).classList.contains('hide')&&/47 %/.test(tile(c).textContent)&&/782 W from solar/.test(tile(c).textContent),tile(c).textContent);
  c=sh([W('sensor.s',3000),W('sensor.g',-1500),W('sensor.h',1500)]); ok('solar house: surplus exported -> 100 % of the consumption covered',/100 %/.test(tile(c).textContent)&&/1.5 kW from solar/.test(tile(c).textContent),tile(c).textContent);
  c=sh([W('sensor.s',0),W('sensor.g',900),W('sensor.h',900)]); ok('solar house: no production -> tile hidden',tile(c).classList.contains('hide')); }
+ // maison solaire : pompe à chaleur (unité extérieure, câble, pastille, tuile, retirée de la consommation calculée)
+ {const W=(id,v)=>mk(id,v,{unit_of_measurement:'W'});
+ let c=card('solar-house',{entity_solar:'sensor.s',entity_grid:'sensor.g',entity_heat_pump:'sensor.hp'},[W('sensor.s',3000),W('sensor.g',-500),mk('sensor.hp',1.8,{unit_of_measurement:'kW'})],'en');
+ const hpT=c.sr.querySelector('.tile[data-k=heatpump]');
+ ok('solar house: heat pump tile, pill and running fan',!hpT.classList.contains('hide')&&/Heat pump/.test(hpT.textContent)&&/1\.8 kW/.test(hpT.textContent)&&!c.sr.querySelector('.hpg').classList.contains('hide')&&/hp-on/.test(c.sr.querySelector('ha-card').className)&&/1\.8 kW/.test(c.sr.querySelector('.p-heatpump').textContent),hpT.textContent);
+ ok('solar house: heat pump subtracted from the computed consumption (3000 − 500 − 1800 = 700 W)',/700 W/.test(c.sr.querySelector('.tile[data-k=consumption]').textContent),c.sr.querySelector('.tile[data-k=consumption]').textContent);
+ ok('solar house: heat pump cable lit',c.sr.querySelector('.c-heatpump').classList.contains('on'));
+ c=card('solar-house',{entity_solar:'sensor.s',entity_heat_pump:'sensor.hp'},[W('sensor.s',3000),W('sensor.hp',0)],'en'); ok('solar house: heat pump idle -> fan still',!/hp-on/.test(c.sr.querySelector('ha-card').className)&&!c.sr.querySelector('.c-heatpump').classList.contains('on'));
+ c=card('solar-house',{entity_solar:'sensor.s'},[W('sensor.s',3000)],'en'); ok('solar house: no heat pump entity -> unit, cable and tile hidden',c.sr.querySelector('.hpg').classList.contains('hide')&&c.sr.querySelector('.c-heatpump').classList.contains('hide')&&c.sr.querySelector('.tile[data-k=heatpump]').classList.contains('hide')&&c.sr.querySelector('.p-heatpump').classList.contains('hide')); }
  // spots de piscine (groupe lumières)
  {const L=(st,a={})=>mk('light.p',st,{brightness:255,rgb_color:[40,170,255],supported_color_modes:['rgb'],...a});
  let c=card('pool-spot',{entity:'light.p'},[L('on')]); const cls=()=>c.sr.querySelector('ha-card').className;
