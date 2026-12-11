@@ -129,6 +129,7 @@ Klicke auf eine Karte für ihre Optionen und Beispiele.
 | [Dieselheizung](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/diesel-heater.md) | `custom:appliance-diesel-heater-card` |
 | [Ölheizung](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/oil-furnace.md) | `custom:appliance-oil-furnace-card` |
 | [Wassergeführter Kamineinsatz](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/hydro-fireplace.md) | `custom:appliance-hydro-fireplace-card` |
+| [Kaminofen (Holzofen)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/wood-stove.md) | `custom:appliance-wood-stove-card` |
 | [Wasser-Wasser- / Erdwärmepumpe](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/water-heat-pump.md) | `custom:appliance-water-heat-pump-card` |
 | [Luft-Wasser-Wärmepumpe, 2 Zonen](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/air-water-heat-pump.md) | `custom:appliance-air-water-heat-pump-card` |
 | [Klimaanlage, Split-Innengerät](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/air-conditioning.md) | `custom:appliance-ac-split-card` |

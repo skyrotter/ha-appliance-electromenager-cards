@@ -1257,7 +1257,22 @@
     "entity_hot_water_temp": "Temperatura ciepłej wody (czerwona rura)",
     "entity_cold_water_temp": "Temperatura zimnej wody (niebieska rura)",
     "entity_circulation_temp": "Temperatura powrotu cyrkulacji",
-    "show_water_temps": "Temperatury ciepłej / zimnej wody"
+    "show_water_temps": "Temperatury ciepłej / zimnej wody",
+    "entity_stove_phase": "Faza pieca",
+    "entity_stove_temp": "Temperatura pieca",
+    "entity_burn_level": "Poziom spalania",
+    "entity_refill_needed": "Wymagane dołożenie",
+    "entity_stove_door": "Drzwiczki pieca",
+    "entity_overheating": "Przegrzanie pieca",
+    "entity_night_setback": "Obniżenie nocne",
+    "entity_start_button": "Przycisk rozpalania",
+    "burning_temp": "Płomienie powyżej (piec °)",
+    "embers_temp": "Żar powyżej (piec °)",
+    "phase_map": "Mapowanie faz (faza: stan)",
+    "show_stove_temp": "Pokaż temperaturę pieca",
+    "show_burn_level": "Pokaż poziom spalania",
+    "show_phase": "Pokaż fazę",
+    "show_night": "Pokaż obniżenie nocne"
   },
   "light": {
     "ceiling_globe": "Plafon kula",

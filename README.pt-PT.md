@@ -142,6 +142,7 @@ Clique num cartão para consultar as opções e os exemplos.
 | [Aquecedor a gasóleo](docs/cards/diesel-heater.md) | `custom:appliance-diesel-heater-card` |
 | [Caldeira a gasóleo](docs/cards/oil-furnace.md) | `custom:appliance-oil-furnace-card` |
 | [Recuperador de calor a água](docs/cards/hydro-fireplace.md) | `custom:appliance-hydro-fireplace-card` |
+| [Salamandra a lenha](docs/cards/wood-stove.md) | `custom:appliance-wood-stove-card` |
 | [Bomba de calor água-água / geotérmica](docs/cards/water-heat-pump.md) | `custom:appliance-water-heat-pump-card` |
 | [Ar condicionado, unidade interior split](docs/cards/air-conditioning.md) | `custom:appliance-ac-split-card` |
 | [Bomba de calor, unidade exterior](docs/cards/air-conditioning.md) | `custom:appliance-heat-pump-card` |

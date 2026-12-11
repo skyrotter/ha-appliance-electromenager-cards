@@ -2089,7 +2089,22 @@
     "entity_hot_water_temp": "Melegvíz hőmérséklete (piros cső)",
     "entity_cold_water_temp": "Hidegvíz hőmérséklete (kék cső)",
     "entity_circulation_temp": "Cirkulációs visszatérő hőmérséklete",
-    "show_water_temps": "Meleg- / hidegvíz hőmérséklet"
+    "show_water_temps": "Meleg- / hidegvíz hőmérséklet",
+    "entity_stove_phase": "Kályha fázisa",
+    "entity_stove_temp": "Kályha hőmérséklete",
+    "entity_burn_level": "Égési szint",
+    "entity_refill_needed": "Utántöltés szükséges",
+    "entity_stove_door": "Kályha ajtaja",
+    "entity_overheating": "Kályha túlmelegedés",
+    "entity_night_setback": "Éjszakai csökkentés",
+    "entity_start_button": "Gyújtás gomb",
+    "burning_temp": "Láng felett (kályha °)",
+    "embers_temp": "Parázs felett (kályha °)",
+    "phase_map": "Fázis-hozzárendelés (fázis: állapot)",
+    "show_stove_temp": "Kályha hőmérséklet mutatása",
+    "show_burn_level": "Égési szint mutatása",
+    "show_phase": "Fázis mutatása",
+    "show_night": "Éjszakai csökkentés mutatása"
   },
   "htpc": {
     "f_switch": "A PC dugalja (kapcsoló)",

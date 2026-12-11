@@ -1743,7 +1743,22 @@
     "entity_hot_water_temp": "Температура гарячої води (червона труба)",
     "entity_cold_water_temp": "Температура холодної води (синя труба)",
     "entity_circulation_temp": "Температура зворотної циркуляції",
-    "show_water_temps": "Температури гарячої / холодної води"
+    "show_water_temps": "Температури гарячої / холодної води",
+    "entity_stove_phase": "Фаза печі",
+    "entity_stove_temp": "Температура печі",
+    "entity_burn_level": "Рівень горіння",
+    "entity_refill_needed": "Потрібно підкинути дров",
+    "entity_stove_door": "Дверцята печі",
+    "entity_overheating": "Перегрів печі",
+    "entity_night_setback": "Нічне зниження",
+    "entity_start_button": "Кнопка розпалювання",
+    "burning_temp": "Полум'я вище (піч °)",
+    "embers_temp": "Жар вище (піч °)",
+    "phase_map": "Відповідність фаз (фаза: стан)",
+    "show_stove_temp": "Показувати температуру печі",
+    "show_burn_level": "Показувати рівень горіння",
+    "show_phase": "Показувати фазу",
+    "show_night": "Показувати нічне зниження"
   },
   "light": {
     "ceiling_globe": "Стельовий світильник-куля",

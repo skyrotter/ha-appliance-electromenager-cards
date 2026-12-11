@@ -1189,7 +1189,22 @@
     "entity_hot_water_temp": "Temperatura apei calde (țeavă roșie)",
     "entity_cold_water_temp": "Temperatura apei reci (țeavă albastră)",
     "entity_circulation_temp": "Temperatura returului de recirculare",
-    "show_water_temps": "Temperaturi apă caldă / rece"
+    "show_water_temps": "Temperaturi apă caldă / rece",
+    "entity_stove_phase": "Faza sobei",
+    "entity_stove_temp": "Temperatura sobei",
+    "entity_burn_level": "Nivel de ardere",
+    "entity_refill_needed": "Necesită realimentare",
+    "entity_stove_door": "Ușa sobei",
+    "entity_overheating": "Supraîncălzire sobă",
+    "entity_night_setback": "Reducere pe timp de noapte",
+    "entity_start_button": "Buton de aprindere",
+    "burning_temp": "Flăcări peste (sobă °)",
+    "embers_temp": "Jar peste (sobă °)",
+    "phase_map": "Corespondență faze (fază: stare)",
+    "show_stove_temp": "Afișează temperatura sobei",
+    "show_burn_level": "Afișează nivelul de ardere",
+    "show_phase": "Afișează faza",
+    "show_night": "Afișează reducerea de noapte"
   },
   "light": {
     "ceiling_globe": "Plafonieră glob",

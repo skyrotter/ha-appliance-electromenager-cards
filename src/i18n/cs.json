@@ -1187,7 +1187,22 @@
     "entity_hot_water_temp": "Teplota teplé vody (červená trubka)",
     "entity_cold_water_temp": "Teplota studené vody (modrá trubka)",
     "entity_circulation_temp": "Teplota zpátečky cirkulace",
-    "show_water_temps": "Teploty teplé / studené vody"
+    "show_water_temps": "Teploty teplé / studené vody",
+    "entity_stove_phase": "Fáze kamen",
+    "entity_stove_temp": "Teplota kamen",
+    "entity_burn_level": "Úroveň hoření",
+    "entity_refill_needed": "Nutné přiložit",
+    "entity_stove_door": "Dvířka kamen",
+    "entity_overheating": "Přehřátí kamen",
+    "entity_night_setback": "Noční útlum",
+    "entity_start_button": "Tlačítko zapálení",
+    "burning_temp": "Plameny nad (kamna °)",
+    "embers_temp": "Žhavé uhlíky nad (kamna °)",
+    "phase_map": "Mapování fází (fáze: stav)",
+    "show_stove_temp": "Zobrazit teplotu kamen",
+    "show_burn_level": "Zobrazit úroveň hoření",
+    "show_phase": "Zobrazit fázi",
+    "show_night": "Zobrazit noční útlum"
   },
   "light": {
     "ceiling_globe": "Stropní svítidlo koule",
