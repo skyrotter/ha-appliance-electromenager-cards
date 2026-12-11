@@ -1,6 +1,6 @@
 /* Carte « Maison solaire » — custom:appliance-solar-house-card
  * Schéma animé d'une installation photovoltaïque : panneaux sur la toiture, tableau électrique (onduleur) dans la maison, batterie de
- * stockage, réseau électrique (poteaux), et en option borne de recharge et chauffe-eau (routeur solaire).
+ * stockage, réseau électrique (poteaux), et en option borne de recharge, chauffe-eau (routeur solaire) et pompe à chaleur (unité extérieure).
  * Des points lumineux circulent le long des câbles dans le sens réel de l'énergie, plus vite quand la puissance est forte :
  *   panneaux → maison, maison → batterie (charge) ou batterie → maison (décharge), maison → réseau (injection) ou réseau → maison
  *   (soutirage), maison → borne, maison → chauffe-eau. Chaque élément affiche sa puissance en temps réel (légendes dynamiques).
@@ -52,6 +52,8 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
 .pill.off{opacity:.55}
 .lamp{opacity:0;transition:opacity .4s}.home-on .lamp{opacity:1}
 .heat{opacity:0;transition:opacity .4s}.wh-on .heat{opacity:1;animation:shpulse 1.6s ease-in-out infinite}
+/* pompe à chaleur : le ventilateur de l'unité extérieure tourne quand elle consomme */
+.hpfan{transform-box:fill-box;transform-origin:center}.hp-on .hpfan{animation:shspin 1.1s linear infinite}
 .evled{fill:#9aa3ad}.ev-on .evled{fill:#38a8ff;filter:drop-shadow(0 0 3px #38a8ff);animation:shpulse 1.4s ease-in-out infinite}
 .hide{display:none}
 /* tuiles */
@@ -97,6 +99,7 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
     grid: 'M226 158 V184 H302 V132 L372 70',   // tableau → réseau (poteau)
     ev: 'M222 158 V198 H332',                  // tableau → borne
     water: 'M226 146 H254',                    // tableau → chauffe-eau (fenêtre droite)
+    heatpump: 'M204 150 H192 V174 H116',       // tableau → pompe à chaleur (sous la fenêtre gauche, unité sur le mur gauche)
   };
 
   // une à trois batteries côte à côte (zone x = 6 à 74) ; chaque batterie a son niveau, son éclair de charge et, si plusieurs, son pourcentage
@@ -148,6 +151,12 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
   <rect x="296" y="166" width="12" height="16" rx="2" fill="#e8f3d8" stroke="#9ab27a"/><rect x="298.5" y="169" width="7" height="4" rx="1" fill="#2c3a22"/>
   <!-- batterie(s) de stockage : dessinées dynamiquement (battery_count) -->
   <g class="batt" id="battg"></g>
+  <!-- pompe à chaleur : unité extérieure sur équerres, contre le mur gauche -->
+  <g class="hpg"><path d="M112 172 V178 M86 172 V178 M84 178 H118" stroke="#8a939c" stroke-width="1.6" stroke-linecap="round"/>
+    <rect x="80" y="146" width="38" height="27" rx="2.5" fill="#f4f6f8" stroke="#a9b2bb"/><circle cx="94" cy="159.5" r="10" fill="#e2e7ec" stroke="#b9c1c9"/>
+    <g class="hpfan" fill="#7d8893"><path d="M94 159.5 Q90 151 96 151.5Z"/><path d="M94 159.5 Q102.5 156 101.5 162Z"/><path d="M94 159.5 Q93 168.5 87.5 164.5Z"/><circle cx="94" cy="159.5" r="1.8"/></g>
+    <path d="M94 150 V169 M84.5 159.5 H103.5 M87.5 153 L100.5 166 M100.5 153 L87.5 166" stroke="#b9c1c9" stroke-width=".5"/>
+    <path d="M108 151 H115 M108 154 H115 M108 157 H115 M108 160 H115 M108 163 H115 M108 166 H115" stroke="#c3cad3" stroke-width="1"/></g>
   <!-- borne de recharge -->
   <g class="evg"><rect x="330" y="164" width="16" height="44" rx="3" fill="#3a4047"/><rect x="332" y="168" width="12" height="20" rx="2" fill="#f2f4f6"/><rect class="evled" x="335.5" y="171" width="5" height="10" rx="2"/>
     <path d="M346 186c8 2 8 12 0 14" fill="none" stroke="#2b3036" stroke-width="2"/></g>
@@ -161,11 +170,11 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
   <!-- légendes dynamiques -->
   ${[['solar', 215, 44], ['battery', 57, 132], ['grid', 344, 44]].map(([k, x, y]) =>
     `<g class="pill p-${k}" transform="translate(${x} ${y})"><rect x="-27" y="-9" width="54" height="16" rx="8"/><text class="k" x="0" y="-12" text-anchor="middle" font-size="8"></text><text class="v" x="0" y="2.5" text-anchor="middle"></text></g>`).join('')}
-  ${[['home', 159, 128, 'M2 7l5-4.5 5 4.5v5H8.5V9h-3v3H2z'], ['water', 274, 128, 'M7 1.5C4.4 4.8 3 6.8 3 8.5a4 4 0 0 0 8 0c0-1.7-1.4-3.7-4-7z'], ['ev', 338, 217, 'M8 1L3.5 7.5h3l-1 4.5L10 5.5H7z'], ['backup', 274, 156, 'M7 1.5L2.5 3.5V7c0 2.6 1.9 4.4 4.5 5.5 2.6-1.1 4.5-2.9 4.5-5.5V3.5z']].map(([k, x, y, ic]) =>
+  ${[['home', 159, 128, 'M2 7l5-4.5 5 4.5v5H8.5V9h-3v3H2z'], ['water', 274, 128, 'M7 1.5C4.4 4.8 3 6.8 3 8.5a4 4 0 0 0 8 0c0-1.7-1.4-3.7-4-7z'], ['ev', 338, 217, 'M8 1L3.5 7.5h3l-1 4.5L10 5.5H7z'], ['heatpump', 99, 186, 'M7 7Q3.5 1 8.5 1.8ZM7 7Q13.5 6.5 11.5 11ZM7 7Q5 13.5 2 9.5Z'], ['backup', 274, 156, 'M7 1.5L2.5 3.5V7c0 2.6 1.9 4.4 4.5 5.5 2.6-1.1 4.5-2.9 4.5-5.5V3.5z']].map(([k, x, y, ic]) =>
     `<g class="pill p-${k}" transform="translate(${x} ${y})"><rect x="-27" y="-8" width="54" height="15" rx="7.5"/><path d="${ic}" fill="#ffb300" transform="translate(-24 -6.5)"/><text class="k" x="0" y="0" font-size="0"></text><text class="v" x="5" y="3" text-anchor="middle"></text></g>`).join('')}
 </svg>`;
 
-  const TILES = [['production', 'mdi:solar-power-variant'], ['consumption', 'mdi:home-lightning-bolt-outline'], ['selfuse', 'mdi:solar-power'], ['battery', 'mdi:home-battery-outline'], ['grid', 'mdi:transmission-tower'], ['ev', 'mdi:ev-station'], ['water', 'mdi:water-boiler'], ['backup', 'mdi:shield-home-outline'], ['batttime', 'mdi:timer-sand']];
+  const TILES = [['production', 'mdi:solar-power-variant'], ['consumption', 'mdi:home-lightning-bolt-outline'], ['selfuse', 'mdi:solar-power'], ['battery', 'mdi:home-battery-outline'], ['grid', 'mdi:transmission-tower'], ['ev', 'mdi:ev-station'], ['water', 'mdi:water-boiler'], ['heatpump', 'mdi:heat-pump-outline'], ['backup', 'mdi:shield-home-outline'], ['batttime', 'mdi:timer-sand']];
 
   class ApplianceSolarHouseCard extends HTMLElement {
     get _config() { return this._c; }
@@ -238,12 +247,12 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
       let batt = bw(1);
       let grid = this._w(c.entity_grid); if (isFinite(grid) && c.grid_invert) grid = -grid;
       if (!isFinite(grid) && (c.entity_grid_import || c.entity_grid_export)) grid = z(this._w(c.entity_grid_import)) - z(this._w(c.entity_grid_export));
-      const ev = Math.max(0, z(this._w(c.entity_ev))), wh = Math.max(0, z(this._w(c.entity_water_heater)));
+      const ev = Math.max(0, z(this._w(c.entity_ev))), wh = Math.max(0, z(this._w(c.entity_water_heater))), hp = Math.max(0, z(this._w(c.entity_heat_pump)));
       let home = this._w(c.entity_home);
       // une consommation ne peut pas être négative (pince ampèremétrique qui oscille autour de 0…) : négatif = 0, sauf show_negative: true (valeur affichée avec son signe)
       if (isFinite(home) && !c.show_negative) home = Math.max(0, home);
-      // consommation calculée : production + soutirage + décharge − injection − charge − borne − ballon
-      if (!isFinite(home)) home = Math.max(0, sol + z(grid) - z(batt) - ev - wh);
+      // consommation calculée : production + soutirage + décharge − injection − charge − borne − ballon − pompe à chaleur
+      if (!isFinite(home)) home = Math.max(0, sol + z(grid) - z(batt) - ev - wh - hp);
       // plusieurs batteries (battery_count, 1 à 3) : soit chacune a ses entités (entity_battery_2_power / _soc…), la puissance totale est alors la somme
       // et le niveau la moyenne ; soit elles reflètent toutes les entités uniques (capteurs combinés)
       const MAXB = 3, inv = (x) => (isFinite(x) && c.battery_invert ? -x : x), socOf = (id) => { const st = id && this._hass.states[id]; const x = st ? parseFloat(st.state) : NaN; return x; };
@@ -262,7 +271,7 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
       const carS = c.entity_car_soc && this._hass.states[c.entity_car_soc], car = carS ? parseFloat(carS.state) : NaN;
       const sun = this._hass.states['sun.sun'];
       const night = sun ? sun.state === 'below_horizon' : sol < THR;
-      return { sol, batt, grid, ev, wh, home, soc, car, night, bats, hasBatt: !!(c.entity_battery_power || c.entity_battery_charge || c.entity_battery_discharge || c.entity_battery_soc || bats.some((x) => isFinite(x.w) || isFinite(x.soc))), hasGrid: isFinite(grid), hasEv: !!(c.entity_ev || c.entity_car_soc), hasWh: !!c.entity_water_heater };
+      return { sol, batt, grid, ev, wh, hp, home, soc, car, night, bats, hasBatt: !!(c.entity_battery_power || c.entity_battery_charge || c.entity_battery_discharge || c.entity_battery_soc || bats.some((x) => isFinite(x.w) || isFinite(x.soc))), hasGrid: isFinite(grid), hasEv: !!(c.entity_ev || c.entity_car_soc), hasWh: !!c.entity_water_heater, hasHp: !!c.entity_heat_pump };
     }
 
     _build() {
@@ -273,7 +282,7 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
         <div class="tiles" id="shtiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div><div class="s"></div></div>`).join('')}</div>
       </ha-card>`;
       window.applianceBindIllus(this, root.querySelector('svg'), () => this._more(this._c.entity_solar));
-      const ENT = { production: 'entity_solar', consumption: 'entity_home', battery: 'entity_battery_soc', grid: 'entity_grid', ev: 'entity_ev', water: 'entity_water_heater', backup: 'entity_backup' };
+      const ENT = { production: 'entity_solar', consumption: 'entity_home', battery: 'entity_battery_soc', grid: 'entity_grid', ev: 'entity_ev', water: 'entity_water_heater', heatpump: 'entity_heat_pump', backup: 'entity_backup' };
       root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => {
         const c = this._c, k = el.dataset.k;
         this._more(c[ENT[k]] || (k === 'battery' && (c.entity_battery_power || c.entity_battery_discharge || c.entity_battery_charge)) || (k === 'grid' && (c.entity_grid_import || c.entity_grid_export)) || (k === 'backup' && c.entity_offgrid) || c.entity_solar);
@@ -311,13 +320,14 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
       const bk = c.entity_backup ? Math.abs(this._w(c.entity_backup)) : NaN, off = this._off(c.entity_offgrid), hasBk = !!(c.entity_backup || c.entity_offgrid);
       const exp = v.hasGrid && v.grid < -THR, imp = v.hasGrid && v.grid > THR, chg = v.hasBatt && v.batt > THR, dis = v.hasBatt && v.batt < -THR;
       const st = exp ? 'injecting' : imp ? 'drawing' : v.sol > THR ? 'autonomous' : 'idle';
-      card.className = `${st}${v.night ? ' night' : ''}${v.sol > THR ? ' producing' : ''}${off ? ' offgrid' : ''}${v.home > THR ? ' home-on' : ''}${v.ev > THR ? ' ev-on' : ''}${v.wh > THR ? ' wh-on' : ''}${c.animations === false ? ' noanim' : ''}`;
+      card.className = `${st}${v.night ? ' night' : ''}${v.sol > THR ? ' producing' : ''}${off ? ' offgrid' : ''}${v.home > THR ? ' home-on' : ''}${v.ev > THR ? ' ev-on' : ''}${v.wh > THR ? ' wh-on' : ''}${v.hp > THR ? ' hp-on' : ''}${c.animations === false ? ' noanim' : ''}`;
       r.getElementById('shtitle').textContent = c.name || this._t('name');
       const badge = r.getElementById('shbadge'); badge.textContent = off ? this._t('offgrid') : this._t(st); badge.style.display = c.show_status === false ? 'none' : '';
       // éléments facultatifs masqués si l'entité n'est pas configurée
       r.querySelector('.batt').classList.toggle('hide', !v.hasBatt); r.querySelector('.c-battery').classList.toggle('hide', !v.hasBatt);
       r.querySelector('.evg').classList.toggle('hide', !v.hasEv); r.querySelector('.c-ev').classList.toggle('hide', !v.hasEv);
       r.querySelector('.whg').classList.toggle('hide', !v.hasWh); r.querySelector('.c-water').classList.toggle('hide', !v.hasWh);
+      r.querySelector('.hpg').classList.toggle('hide', !v.hasHp); r.querySelector('.c-heatpump').classList.toggle('hide', !v.hasHp);
       // niveau de la batterie (vert, orange sous 30 %, rouge sous 15 %)
       const nB = v.bats.length, many = nB > 1;
       if (this._nB !== nB) { this._nB = nB; r.getElementById('battg').innerHTML = BATTS(nB); r.querySelector('.p-battery').setAttribute('transform', `translate(${nB === 1 ? 57 : 40} 132)`); }
@@ -338,6 +348,7 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
       if (imp) F.push({ k: 'grid', w: v.grid, col: COL.grid, rev: true });
       if (v.ev > THR) F.push({ k: 'ev', w: v.ev, col: src });
       if (v.wh > THR) F.push({ k: 'water', w: v.wh, col: src });
+      if (v.hp > THR) F.push({ k: 'heatpump', w: v.hp, col: src });
       this._flows(F);
       // légendes dynamiques
       this._pill('solar', this._l('production'), this._fmt(v.sol), v.sol > THR);
@@ -349,12 +360,13 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
       this._pill('ev', this._l('ev'), `${isFinite(v.car) ? `${Math.round(v.car)} % · ` : ''}${this._fmt(v.ev)}`, v.ev > THR || isFinite(v.car), v.hasEv);
       const evTxt = r.querySelector('.p-ev .v'); if (evTxt) evTxt.style.fill = isFinite(v.car) && v.car < 20 ? (v.car < 10 ? '#e53935' : '#ef8a00') : '';
       this._pill('water', this._l('water_heater'), this._fmt(v.wh), v.wh > THR, v.hasWh);
+      this._pill('heatpump', this._l('heat_pump'), this._fmt(v.hp), v.hp > THR, v.hasHp);
       // secours / EPS : puissance du circuit de secours, et « Hors réseau » quand le mode secours est actif
       this._pill('backup', this._l('backup'), isFinite(bk) ? this._fmt(bk) : off ? this._t('offgrid') : '--', off || bk >= THR, hasBk);
       const bkp = r.querySelector('.p-backup'); if (bkp) bkp.classList.toggle('alert', off);
       // tuiles
       const tiles = r.getElementById('shtiles'); tiles.classList.toggle('hide', c.show_tiles === false);
-      const set = (k, show, val, sub) => { const el = r.querySelector(`.tile[data-k="${k}"]`); el.classList.toggle('hide', !show); el.querySelector('.lbl').textContent = this._l(k === 'water' ? 'water_heater' : k); el.querySelector('.v').textContent = val; el.querySelector('.s').textContent = sub || ''; };
+      const set = (k, show, val, sub) => { const el = r.querySelector(`.tile[data-k="${k}"]`); el.classList.toggle('hide', !show); el.querySelector('.lbl').textContent = this._l(k === 'water' ? 'water_heater' : k === 'heatpump' ? 'heat_pump' : k); el.querySelector('.v').textContent = val; el.querySelector('.s').textContent = sub || ''; };
       set('backup', hasBk, isFinite(bk) ? this._fmt(bk) : off ? this._t('offgrid') : '--', off && isFinite(bk) ? this._t('offgrid') : '');
       const bh = this._hours(v, chg, dis);
       set('batttime', isFinite(bh), this._dur(bh), dis ? `${this._t('floor')} ${Math.max(0, Math.min(99, Number(c.battery_min_soc) || 0))} %` : this._t('charging'));
@@ -368,6 +380,7 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
       set('grid', v.hasGrid, this._fmt(gv), exp ? this._t('export') : imp ? this._t('import') : '');
       set('ev', v.hasEv, this._fmt(v.ev), isFinite(v.car) ? `${this._t('car')} ${Math.round(v.car)} %` : '');
       const evSub = r.querySelector('.tile[data-k="ev"] .s'); if (evSub) evSub.style.color = isFinite(v.car) && v.car < 20 ? (v.car < 10 ? '#e53935' : '#ef8a00') : ''; set('water', v.hasWh, this._fmt(v.wh));
+      set('heatpump', v.hasHp, this._fmt(v.hp));
     }
   }
   customElements.define(TAG, ApplianceSolarHouseCard);
@@ -399,7 +412,7 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
         pw('entity_battery_3_power'), pw('entity_battery_3_charge'), pw('entity_battery_3_discharge'), { name: 'entity_battery_3_soc', selector: { entity: { domain: 'sensor' } } },
         pw('entity_grid'), pw('entity_grid_import'), pw('entity_grid_export'),
         pw('entity_backup'), { name: 'entity_offgrid', selector: { entity: { domain: ['binary_sensor', 'sensor', 'switch'] } } },
-        pw('entity_ev'), { name: 'entity_car_soc', selector: { entity: { domain: 'sensor' } } }, pw('entity_water_heater'),
+        pw('entity_ev'), { name: 'entity_car_soc', selector: { entity: { domain: 'sensor' } } }, pw('entity_water_heater'), pw('entity_heat_pump'),
         { type: 'grid', name: '', schema: [bool('battery_invert', false), bool('grid_invert', false), bool('show_negative', false),
           { name: 'max_power', default: 6000, selector: { number: { min: 500, max: 50000, step: 100, mode: 'box', unit_of_measurement: 'W' } } }] },
         { name: 'labels', selector: { object: {} } },
@@ -419,7 +432,7 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
   window.customCards = window.customCards || [];
   window.customCards.push({
     type: TAG, name: `Appliance – ${T.en.name} / ${T.fr.name}`, names: Object.fromEntries(Object.keys(T).map((l) => [l, T[l].name])),
-    description: 'Schéma animé d\'une maison solaire : panneaux sur le toit, batterie, réseau (poteaux), borne et chauffe-eau, avec des points lumineux qui suivent le sens et la puissance de l\'énergie.', preview: true,
+    description: 'Schéma animé d\'une maison solaire : panneaux sur le toit, batterie, réseau (poteaux), borne, chauffe-eau et pompe à chaleur, avec des points lumineux qui suivent le sens et la puissance de l\'énergie.', preview: true,
     documentationURL: 'https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/solar-house.md',
   });
 })();
