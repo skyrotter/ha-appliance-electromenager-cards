@@ -348,7 +348,7 @@
     "f_confirm_always": "Vždy potvrdit před odpojením napájení (zásuvka zapnutá)",
     "f_standby_threshold_ps5": "Klidový režim nad (W)",
     "f_gaming_threshold": "Hraní nad (W)",
-    "f_energy_period": "Zobrazená energie (počítadlo nebo období)",
+    "f_energy_period": "Spotřeba za období (počítá se: den / týden / měsíc…)",
     "flex_temp": "Flexi zóna",
     "f_flex_temperature": "Senzor teploty flexi zóny",
     "f_flex_max_temperature": "Upozornění flexi zóny nad (°C)",

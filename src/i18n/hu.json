@@ -366,7 +366,7 @@
     "f_confirm_always": "Mindig megerősítés áram lekapcsolása előtt (csatlakozó be)",
     "f_standby_threshold_ps5": "Pihenő mód felett (W)",
     "f_gaming_threshold": "Játék felett (W)",
-    "f_energy_period": "Megjelenített energia (számláló vagy időszak)",
+    "f_energy_period": "Fogyasztás időszakonként (számolt: nap / hét / hónap…)",
     "flex_temp": "Flex zóna",
     "f_flex_temperature": "Flex zóna hőmérséklet szenzor",
     "f_flex_max_temperature": "Flex zóna riasztás felett (°C)",

@@ -333,7 +333,7 @@
     "f_confirm_always": "Altijd bevestigen voor de stroom wordt onderbroken (stekker aan)",
     "f_standby_threshold_ps5": "Rustmodus boven (W)",
     "f_gaming_threshold": "Gamen boven (W)",
-    "f_energy_period": "Getoonde energie (teller of periode)",
+    "f_energy_period": "Verbruik per periode (berekend: dag / week / maand…)",
     "flex_temp": "Flexzone",
     "f_flex_temperature": "Temperatuursensor flexzone",
     "f_flex_max_temperature": "Alarm flexzone boven (°C)",
@@ -458,7 +458,9 @@
     "f_cadence": "Cadanssensor (tpm, slagen/min bij de roeitrainer)",
     "f_distance": "Afstandssensor",
     "f_heart_rate": "Hartslagsensor",
-    "f_calories": "Caloriesensor"
+    "f_calories": "Caloriesensor",
+    "f_energy_tile_period": "Alleen titel van de energietegel (sensor al per periode, er wordt niets berekend)",
+    "f_cost_tile_period": "Alleen titel van de kostentegel (sensor al per periode, er wordt niets berekend)"
   },
   "aquarium": {
     "power": "Vermogen",
