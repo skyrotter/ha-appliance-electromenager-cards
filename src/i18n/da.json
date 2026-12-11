@@ -352,7 +352,7 @@
     "f_confirm_always": "Bekræft altid før strømmen afbrydes (stik tændt)",
     "f_standby_threshold_ps5": "Hviletilstand over (W)",
     "f_gaming_threshold": "Spiller over (W)",
-    "f_energy_period": "Viste energi (tæller eller periode)",
+    "f_energy_period": "Forbrug pr. periode (beregnet: dag / uge / måned…)",
     "flex_temp": "Flex-zone",
     "f_flex_temperature": "Temperatursensor for flex-zone",
     "f_flex_max_temperature": "Alarm for flex-zone over (°C)",

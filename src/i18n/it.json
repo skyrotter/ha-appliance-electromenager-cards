@@ -332,7 +332,7 @@
     "f_confirm_always": "Conferma sempre prima di togliere corrente (presa accesa)",
     "f_standby_threshold_ps5": "Modalità riposo sopra (W)",
     "f_gaming_threshold": "In gioco sopra (W)",
-    "f_energy_period": "Energia mostrata (contatore o periodo)",
+    "f_energy_period": "Consumo per periodo (calcolato: giorno / settimana / mese…)",
     "flex_temp": "Zona flessibile",
     "f_flex_temperature": "Sensore temperatura zona flessibile",
     "f_flex_max_temperature": "Avviso zona flessibile sopra (°C)",
@@ -457,7 +457,9 @@
     "f_cadence": "Sensore di cadenza (giri/min, colpi/min per il vogatore)",
     "f_distance": "Sensore di distanza",
     "f_heart_rate": "Sensore di frequenza cardiaca",
-    "f_calories": "Sensore di calorie"
+    "f_calories": "Sensore di calorie",
+    "f_energy_tile_period": "Solo titolo del riquadro energia (sensore già per periodo, nulla viene calcolato)",
+    "f_cost_tile_period": "Solo titolo del riquadro costo (sensore già per periodo, nulla viene calcolato)"
   },
   "aquarium": {
     "power": "Potenza",

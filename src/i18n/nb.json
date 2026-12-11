@@ -119,7 +119,7 @@
     "f_confirm_always": "Bekreft alltid før strømmen brytes (kontakt på)",
     "f_standby_threshold_ps5": "Hvilemodus over (W)",
     "f_gaming_threshold": "Spiller over (W)",
-    "f_energy_period": "Vist energi (teller eller periode)",
+    "f_energy_period": "Forbruk per periode (beregnet: dag / uke / måned…)",
     "washer": "Vaskemaskin",
     "dryer": "Tørketrommel",
     "washer_dryer": "Kombinert vaske- og tørkemaskin",

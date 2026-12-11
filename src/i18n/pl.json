@@ -359,7 +359,7 @@
     "f_confirm_always": "Zawsze potwierdzaj przed odcięciem zasilania (wtyczka włączona)",
     "f_standby_threshold_ps5": "Tryb spoczynku powyżej (W)",
     "f_gaming_threshold": "Granie powyżej (W)",
-    "f_energy_period": "Pokazywana energia (licznik lub okres)",
+    "f_energy_period": "Zużycie w okresie (obliczane: dzień / tydzień / miesiąc…)",
     "flex_temp": "Strefa elastyczna",
     "f_flex_temperature": "Czujnik temperatury strefy elastycznej",
     "f_flex_max_temperature": "Alarm strefy elastycznej powyżej (°C)",

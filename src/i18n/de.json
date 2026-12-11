@@ -333,7 +333,7 @@
     "f_confirm_always": "Vor dem Abschalten immer bestätigen (Steckdose an)",
     "f_standby_threshold_ps5": "Ruhemodus über (W)",
     "f_gaming_threshold": "Im Spiel über (W)",
-    "f_energy_period": "Angezeigte Energie (Zähler oder Zeitraum)",
+    "f_energy_period": "Verbrauch pro Zeitraum (berechnet: Tag / Woche / Monat…)",
     "flex_temp": "Flex-Zone",
     "f_flex_temperature": "Temperatursensor Flex-Zone",
     "f_flex_max_temperature": "Alarm Flex-Zone über (°C)",
@@ -505,7 +505,9 @@
     "f_dose_interval": "Dosierintervall (Tage: Zahl, input_number oder Sensor)",
     "f_dose_timer": "Dosier-Timer (Schalter: an = dosiert im geplanten Intervall)",
     "f_dose_volume": "Menge pro Dosis (Sensor, mL)",
-    "f_dose_time": "Dosierzeit (Sensor mit dem Zeitplan, z. B. 10:00)"
+    "f_dose_time": "Dosierzeit (Sensor mit dem Zeitplan, z. B. 10:00)",
+    "f_energy_tile_period": "Nur Titel der Energiekachel (Sensor bereits pro Zeitraum, nichts wird berechnet)",
+    "f_cost_tile_period": "Nur Titel der Kostenkachel (Sensor bereits pro Zeitraum, nichts wird berechnet)"
   },
   "aquarium": {
     "power": "Leistung",
