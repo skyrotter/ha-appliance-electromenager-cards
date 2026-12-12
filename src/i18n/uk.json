@@ -2481,6 +2481,8 @@
     "model_asustor_6bay": "NAS Asustor (6 відсіків)",
     "model_synology_ds1525": "Synology DS1525+ (5 відсіків)",
     "model_synology_ds223": "Synology DS223 (2 відсіки)",
+    "model_synology_ds218j": "Synology DS218j / DS216j / DS220j / DS223j (2 відсіки)",
+    "model_synology_ds211j": "Synology DS211j (2 відсіки)",
     "model_ugreen_dh2300": "UGREEN DH2300 (2 відсіки)",
     "model_synology_ds224": "Synology DS224+ (2 відсіки)",
     "model_synology_ds1812": "Synology DS1812+ (8 відсіки)",
