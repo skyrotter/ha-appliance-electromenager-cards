@@ -78,6 +78,7 @@ Alcuni esempi (elenco completo con anteprime nel [README in inglese](README.md#t
 | Valvola termostatica | `custom:appliance-trv-card` |
 | Batteria domestica | `custom:appliance-battery-card` |
 | Colonnina di ricarica EV | `custom:appliance-ev-charger-card` |
+| Tesla (auto elettrica) | `custom:appliance-tesla-card` |
 | Robot aspirapolvere | `custom:appliance-robot-vacuum-solo-card` |
 | Robot tagliaerba | `custom:appliance-robot-mower-solo-card` |
 | Caldaia a pellet | `custom:appliance-pellet-boiler-card` |
