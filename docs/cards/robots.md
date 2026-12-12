@@ -10,14 +10,14 @@
 
 ## Options
 
-Every value tile can be hidden with its `show_…` option, and `language: fr|en|de|nb|nl|ro` forces the language.
+Every value tile can be hidden with its `show_…` option, and `language: fr|en|de|it|es|nb|nl|pl|ro|ru|sr|sr-Latn` forces the language.
 
 **Robot vacuum**
 
 - `entity` (`vacuum.*`, required)
 - `entity_battery`
 - `entity_area` (m²)
-- `entity_time` (min)
+- `entity_time` (duration: the sensor unit is used, seconds, minutes or hours; a text `H:MM:SS` works too; no unit = minutes)
 - `entity_status`
 - `entity_filter`
 - `entity_brush` (%)
@@ -34,7 +34,7 @@ Every value tile can be hidden with its `show_…` option, and `language: fr|en|
 - `entity` (`lawn_mower.*` or `vacuum.*`, required)
 - `entity_battery`
 - `entity_area`
-- `entity_time`
+- `entity_time` (duration: the sensor unit is used, seconds, minutes or hours; a text `H:MM:SS` works too; no unit = minutes)
 - `entity_next_start`
 - `entity_blade` (%)
 - `entity_rain`
@@ -52,6 +52,21 @@ type: custom:appliance-robot-vacuum-solo-card
 entity: vacuum.robot
 entity_area: sensor.robot_cleaned_area
 entity_time: sensor.robot_cleaning_time
+```
+
+## Compact layout and your own image
+
+Both cards take two options shared by the vacuum and the mower:
+
+- `layout: compact`: the same size and style as the appliance cards (picture on the left, name and status dot, value tiles, buttons below), to sit next to the washer or the fridge in a grid. The status moves under the name, so the Status tile is not repeated.
+- `image`: your own picture (`/local/my-robot.png` or an `https://` URL) instead of the drawing, dimmed when the robot is docked and bright while it is working. It works with both layouts.
+
+```yaml
+type: custom:appliance-robot-vacuum-solo-card
+entity: vacuum.roborock
+layout: compact
+image: /local/roborock.png
+entity_area: sensor.roborock_cleaned_area
 ```
 
 [← All cards](../../README.md#the-cards)

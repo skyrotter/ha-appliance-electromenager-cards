@@ -15,6 +15,51 @@ How the card reads the power:
 - **Idle**: power is at or below `threshold`. If your plug itself draws a few watts, or the appliance sits at more than 10 W in standby, raise it: `threshold: 15`. Check your plug's power history to choose the value.
 - The dryer shows **Drying** while it runs (the phase detection below only applies to washers and dishwashers).
 
+## Last cycle: start, end, duration, energy, cost
+
+`last_cycle: true` adds, between cycles, the **last cycle** tiles: start → end time (with "yesterday" or the date when it was not today), duration, energy used and, with `price_per_kwh`, its cost. The card reads them from the Home Assistant history of `power` (last 4 days): no helper, no automation, no template sensor.
+
+```yaml
+type: custom:appliance-dishwasher-card
+power: sensor.dishwasher_plug_power
+energy: sensor.dishwasher_plug_energy   # optional: more accurate energy
+last_cycle: true
+price_per_kwh: 0.2516                   # or a tariff entity: sensor.electricity_price
+```
+
+- A cycle is power above `threshold`; drops below it shorter than `cycle_gap` (**15 min** by default) stay in the same cycle (soaking, drying). Raise `cycle_gap` if a long drying phase splits the cycle in two.
+- Energy is the difference of the `energy` counter over the cycle, otherwise the power history integrated over time.
+- The cost uses the Home Assistant currency.
+
+## Estimated remaining time and progress, without a sensor
+
+With only a smart plug, `estimate: true` estimates the remaining time and the progress during a cycle. The card reads the history of `power` (last 10 days), takes the **median duration of the last 7 cycles** as the reference, and finds when the current cycle started:
+
+- remaining ≈ reference − time elapsed, shown as "≈ 1 h 30" and "Estimated end 12:19";
+- progress = time elapsed ÷ reference (progress bar);
+- past the reference: "Almost done", with the bar held at 99 %.
+
+```yaml
+type: custom:appliance-dishwasher-card
+power: sensor.dishwasher_plug_power
+estimate: true
+```
+
+### Typical cycle duration (`typical_duration`)
+
+If the estimate stays on "Almost done" (a dishwasher with long pauses below `threshold`, split by the history into short cycles), or if there is no `power` history at all, set the usual duration of your program in minutes. It replaces the median of the history, and the start of the cycle is then taken from the state of `entity`, so no power sensor is needed:
+
+```yaml
+type: custom:appliance-dishwasher-card
+entity: sensor.dishwasher_status
+estimate: true
+typical_duration: 150
+```
+
+It works best when you mostly use the same program. A `remaining` or `progress` sensor, when set, wins over the estimate. Cycles are split like `last_cycle` (`threshold`, `cycle_gap`); at least one complete cycle in the history is needed.
+
+`progress_reverse: true` turns the progress bar into a countdown: it starts full and empties as the cycle runs, and is gone at 100 %.
+
 The rest of this page is only needed if the card flickers during a cycle.
 
 ## Cycle detection (stops the flicker)
@@ -113,3 +158,16 @@ spin_power: 250
 ```
 
 [← All cards](../../README.md#the-cards)
+
+## Washer-dryer
+
+`custom:appliance-washer-dryer-card`: the washing machine with its porthole, water and foam, plus the dryer's warmth. During the **drying** phase the drum turns steadily, the machine vibrates softly and the drum glows warm; during **cooling** it keeps turning. Wash, rinse and spin behave like the washer card.
+
+```yaml
+type: custom:appliance-washer-dryer-card
+power: sensor.washer_dryer_plug_power
+program: sensor.washer_dryer_program     # optional: the phase is read from the program text (rinse, spin, dry, cool…)
+remaining: sensor.washer_dryer_remaining_time
+```
+
+All the options of the washer card apply (`threshold`, `heating_power`, `spin_power`, `remaining`, `program`, `last_cycle`, `estimate`…). With a smart plug only, the phase is guessed from the power: drying draws about as much as the heating of the wash, so give the card a `program` text sensor when your appliance exposes one.

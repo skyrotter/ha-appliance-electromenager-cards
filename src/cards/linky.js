@@ -11,19 +11,25 @@ window.customCards = window.customCards || [];
  */
 const I18N_LINKY = /*@i18n linky*/{};
 // Langue de Home Assistant (no / nn → nb), utilisée quand `language` n'est pas configuré
-const lang = (h) => { const l = ((h && (h.locale?.language || h.language)) || document.documentElement.lang || 'en').toLowerCase().slice(0, 2); return l === 'no' || l === 'nn' ? 'nb' : l; };
+const lang = (h, cfg) => window.applianceLang(I18N_LINKY, cfg, h);
 // Aiguilles L1 / L2 / L3 (mode « needles ») : couleurs distinctes du vert / orange / rouge de la jauge
 const PHASE_COLORS = ['#1e88e5', '#8e24aa', '#00897b'];
 
 class ApplianceLinkyCard extends HTMLElement {
-  static getStubConfig() {
-    return { entity_power: '', entity_hp: '', entity_hc: '', subscribed_power: 9, hc_ranges: '01:00-07:00,12:30-14:30' };
+  static getStubConfig(hass) {
+    // entités Linky (intégrations Linky / téléinfo) : puissance apparente, index HP / HC
+    const ids = Object.keys((hass && hass.states) || {}).filter((i) => i.startsWith('sensor.') && /linky|teleinfo|tic/i.test(i));
+    const f = (re) => ids.find((i) => re.test(i)) || '';
+    return { entity_power: f(/sinst|papp|puissance|power/i), entity_hp: f(/hchp|_hp|pleine|peak/i), entity_hc: f(/hchc|_hc|creuse|offpeak/i), subscribed_power: 9, hc_ranges: '01:00-07:00,12:30-14:30' };
   }
 
   static getConfigForm() {
     return {
       schema: [
         { name: 'name', selector: { text: {} } },
+        { name: 'labels', selector: { object: {} } },
+        { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
+        { name: 'transparent', selector: { boolean: {} } },
         { name: 'entity_power', selector: { entity: { domain: 'sensor' } } },
         { name: 'entity_active_power', selector: { entity: { domain: 'sensor', device_class: 'power' } } },
         { type: 'grid', name: '', schema: [
@@ -44,18 +50,28 @@ class ApplianceLinkyCard extends HTMLElement {
         { name: 'hc_ranges', selector: { text: {} } },
         { type: 'grid', name: '', schema: [
           { name: 'show_gauge', selector: { boolean: {} }, default: true },
+          { name: 'show_subscribed', selector: { boolean: {} }, default: true },
+          { name: 'press_animation', selector: { boolean: {} }, default: true },
           { name: 'show_phases', selector: { boolean: {} }, default: true },
           { name: 'show_index', selector: { boolean: {} }, default: true },
           { name: 'show_injection', selector: { boolean: {} }, default: true },
           { name: 'show_tariff', selector: { boolean: {} }, default: true },
           { name: 'show_cost', selector: { boolean: {} }, default: true },
         ] },
-        { name: 'language', selector: { select: { options: Object.keys(I18N_LINKY) } } },
+        ...window.applianceActionFields,
+        window.applianceLanguageField(I18N_LINKY),
       ],
+      computeLabel: (s) => window.applianceEditorLabel(s.name),
     };
   }
 
   setConfig(config) {
+    if (window.applianceSize) window.applianceSize(this, config);
+    // entity_power_l1…l3 : compteur triphasé seulement (une seule phase couperait à 1/3 de la souscription) ;
+    // un compteur monophasé se configure avec entity_power
+    const c = config || {};
+    if ([c.entity_power_l1, c.entity_power_l2, c.entity_power_l3].filter(Boolean).length === 1)
+      throw new Error('entity_power_l1…l3 are for three-phase meters: set at least two phases, or use entity_power for a single-phase meter');
     this._config = {
       show_gauge: true, show_phases: true, show_index: true, show_injection: true, show_tariff: true, show_cost: true,
       phase_gauge: 'needles', subscribed_power: 9, hc_ranges: '', ...config,
@@ -66,11 +82,14 @@ class ApplianceLinkyCard extends HTMLElement {
 
   set hass(hass) {
     // Sans `language` dans la config, on suit la langue de Home Assistant (reconstruit si elle change)
-    const l = this._config && (this._config.language || lang(hass));
+    const l = this._config && lang(hass, this._config);
     if (l && l !== this._lng) { this._lng = l; this._hass = hass; this._built = false; this._build(); }
-    this._hass = hass; this._update(); }
+    this._hass = hass; if (window.applianceChanged(this, hass, this._config)) this._update(); }
   getCardSize() { return 5; }
-  _t(k) { return (I18N_LINKY[this._config.language || lang(this._hass)] || I18N_LINKY.en)[k] ?? I18N_LINKY.en[k] ?? k; }
+  getGridOptions() { return { columns: 12, min_columns: 3, rows: 'auto', min_rows: 1 }; }
+  _t(k) { return (I18N_LINKY[lang(this._hass, this._config)] || I18N_LINKY.en)[k] ?? I18N_LINKY.en[k] ?? k; }
+  // libellé perso (option labels) sinon traduction
+  _l(k) { const L = this._config && this._config.labels; return L && L[k] != null && L[k] !== '' ? String(L[k]) : this._t(k); }
 
   connectedCallback() {
     // Défilement des pages de l'écran LCD toutes les 3 s (et des phases, en mode jauge « cycle »)
@@ -79,7 +98,7 @@ class ApplianceLinkyCard extends HTMLElement {
       this._cycle = (this._cycle || 0) + 1;
       if (this._tri && this._config.phase_gauge === 'cycle') this._update();
       const b = this.shadowRoot && this.shadowRoot.getElementById('b2');
-      if (b) { b.classList.add('press'); setTimeout(() => b.classList.remove('press'), 250); }
+      if (b && this._config.press_animation !== false) { b.classList.add('press'); setTimeout(() => b.classList.remove('press'), 250); }
     }, 3000);
   }
   disconnectedCallback() { clearInterval(this._timer); }
@@ -92,20 +111,21 @@ class ApplianceLinkyCard extends HTMLElement {
     }).join('');
     this.shadowRoot.innerHTML = `
     <style>
-      :host { display:block; }
+      :host { display:block; }:host{height:100%} ha-card{height:100%;box-sizing:border-box}
       ha-card { padding:12px; }
       .title { font-weight:600; margin:0 4px 10px; }
       .wrap { display:flex; gap:14px; align-items:center; flex-wrap:wrap; justify-content:center; }
       /* Boîtier : coque vert anis, cadre blanc, écran LCD vert sombre, 2 boutons, croix en bas */
-      .box { width:150px; background:linear-gradient(160deg,#d4ea35,#b5d11c); border-radius:10px; padding:16px 14px 14px;
+      /* illustration_size : le compteur (HTML) est agrandi d'un bloc avec zoom */
+      .box { zoom:var(--illus-scale,1); width:150px; background:linear-gradient(160deg,#d4ea35,#b5d11c); border-radius:10px; padding:16px 14px 14px;
         box-shadow:0 3px 10px rgba(0,0,0,.35), inset 0 0 0 2px rgba(255,255,255,.35); position:relative; }
       .eye { width:8px; height:8px; background:#1d2a05; border-radius:2px; margin:-6px auto 8px; }
       .bezel { background:linear-gradient(#f7f7f7,#dcdcdc); border-radius:12px; padding:10px 9px 8px; box-shadow:inset 0 0 0 1px #c9c9c9; }
-      .lcd { background:#1f4d2a; border-radius:3px; padding:8px 6px; min-height:66px; text-align:center; position:relative; overflow:hidden;
+      .lcd { background:#1f4d2a; border-radius:3px; padding:8px 6px; height:82px; box-sizing:border-box; text-align:center; position:relative; overflow:hidden;
         box-shadow:inset 0 0 8px rgba(0,0,0,.7); font-family:'Courier New',monospace; color:#b9f08a; display:flex; flex-direction:column; justify-content:center; }
       .lcd::after { content:''; position:absolute; inset:0; background:repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 1px,transparent 1px 3px); pointer-events:none; }
       .lcd .lab { font-size:.58em; letter-spacing:.08em; opacity:.85; }
-      .lcd .val { font-size:1.25em; font-weight:700; text-shadow:0 0 6px rgba(185,240,138,.6); animation:fadein .5s; }
+      .lcd .val { font-size:1.25em; line-height:1.12; font-weight:700; text-shadow:0 0 6px rgba(185,240,138,.6); animation:fadein .5s; }
       .btns { display:flex; gap:6px; margin-top:8px; justify-content:center; }
       .btn { width:44px; height:12px; border-radius:3px; background:linear-gradient(#fff,#d2d2d2); border:1px solid #b0b0b0; cursor:pointer; padding:0; transition:transform .1s; }
       .btn:active, .btn.press { transform:translateY(1px); background:#c8c8c8; }
@@ -115,7 +135,7 @@ class ApplianceLinkyCard extends HTMLElement {
       .led.conso { background:#ff3b30; box-shadow:0 0 8px #ff3b30; animation:pulse var(--pulse,2s) infinite; }
       .led.hc { background:#ffb300; box-shadow:0 0 8px #ffb300; } .led.hp { background:#f4511e; box-shadow:0 0 8px #f4511e; }
       .led.prod { background:#2a4a2a; } .led.prod.on { background:#43a047; box-shadow:0 0 8px #43a047; }
-      .gauge { flex:1; min-width:170px; max-width:260px; }
+      .gauge { flex:1; min-width:calc(170px * min(var(--illus-scale,1),1)); max-width:calc(260px * var(--illus-scale,1)); }
       .gauge svg { width:100%; display:block; transform:scale(0.8); transform-origin:top center; }
       .arc-bg { fill:none; stroke:rgba(127,127,127,.25); stroke-width:12; stroke-linecap:round; }
       .arc { fill:none; stroke:var(--gc,#43a047); stroke-width:12; stroke-linecap:round; transition:stroke-dashoffset 1s ease, stroke .6s; }
@@ -169,6 +189,12 @@ class ApplianceLinkyCard extends HTMLElement {
     const flip = (d) => () => { this._page = (this._page || 0) + d; this._renderLcd(); };
     this.shadowRoot.getElementById('b1').onclick = flip(-1);
     this.shadowRoot.getElementById('b2').onclick = flip(1);
+    // clic : écran → entité de la page affichée, jauge → puissance, barre de phase → puissance de la phase
+    const sr = this.shadowRoot, c0 = this._config, more = (id) => window.applianceMore(this, id);
+    const lcd = sr.querySelector('.lcd'); lcd.style.cursor = 'pointer'; lcd.onclick = () => more(this._pageId);
+    const g = sr.getElementById('gaugebox').querySelector('svg'); g.style.cursor = 'pointer';
+    window.applianceBindIllus(this, g, () => more(c0.entity_power || c0.entity_active_power || c0.entity_power_l1));
+    [1, 2, 3].forEach((i) => ['phl', 'phv'].forEach((k) => { const e = sr.getElementById(`${k}${i}`); e.style.cursor = 'pointer'; e.onclick = () => more(c0[`entity_power_l${i}`]); }));
     this._built = true;
   }
 
@@ -196,6 +222,16 @@ class ApplianceLinkyCard extends HTMLElement {
     return /^wh$/i.test(u) ? v / 1000 : /^mwh$/i.test(u) ? v * 1000 : v;
   }
 
+  // symbole de la devise : option `currency`, sinon celle de Home Assistant (Intl), sinon €
+  _cur() {
+    const c = this._config, cur = this._hass && this._hass.config && this._hass.config.currency;
+    if (c.currency) return String(c.currency);
+    try {
+      const loc = window.applianceLocale ? window.applianceLocale(c, this._hass) : undefined;
+      return new Intl.NumberFormat(loc, { style: 'currency', currency: cur, currencyDisplay: 'narrowSymbol' }).formatToParts(0).find((x) => x.type === 'currency').value;
+    } catch (e) { return '€'; }
+  }
+
   // Index de soutirage : liste « indexes » ([{ entity, name }] ou identifiants seuls), sinon HP / HC
   _indexes() {
     const c = this._config;
@@ -203,10 +239,10 @@ class ApplianceLinkyCard extends HTMLElement {
       return c.indexes.map((it) => {
         const id = typeof it === 'string' ? it : it && it.entity, st = id && this._hass.states[id];
         const name = (it && it.name) || (st && st.attributes.friendly_name) || id || '';
-        return [String(name).toUpperCase(), this._kwh(id)];
+        return [String(name).toUpperCase(), this._kwh(id), id];
       });
     }
-    return [[this._t('hp'), this._kwh(c.entity_hp)], [this._t('hc'), this._kwh(c.entity_hc)]];
+    return [[this._l('hp'), this._kwh(c.entity_hp), c.entity_hp], [this._l('hc'), this._kwh(c.entity_hc), c.entity_hc]];
   }
 
   // Heures creuses : entité tarif si fournie, sinon plages "HH:MM-HH:MM,..."
@@ -227,17 +263,19 @@ class ApplianceLinkyCard extends HTMLElement {
   _renderLcd() {
     if (!this._built || !this._data) return;
     const d = this._data, c = this._config, pages = [];
-    pages.push([this._t('power'), d.power === null ? '—' : `${Math.round(d.power)} ${d.unit}`]);
-    if (c.entity_active_power) pages.push([this._t('active'), d.active === null ? '—' : `${Math.round(d.active.v)} ${d.active.unit}`]);
+    pages.push([this._l('power'), d.power === null ? '—' : `${Math.round(d.power)} ${d.unit}`, c.entity_power || c.entity_active_power]);
+    if (c.entity_active_power) pages.push([this._l('active'), d.active === null ? '—' : `${Math.round(d.active.v)} ${d.active.unit}`, c.entity_active_power]);
     const kwh = (v) => (v === null ? '—' : `${Math.round(v)} kWh`);
-    if (c.show_index) d.indexes.forEach(([lab, v]) => pages.push([lab, kwh(v)]));
+    if (c.show_index) d.indexes.forEach(([lab, v, id]) => pages.push([lab, kwh(v), id]));
     if (c.show_injection) {
-      if (c.entity_power_injection) pages.push([this._t('injection_power'), d.injPower === null ? '—' : `${Math.round(d.injPower.v)} ${d.injPower.unit}`]);
-      if (c.entity_injection) pages.push([this._t('injection'), kwh(d.injection)]);
+      if (c.entity_power_injection) pages.push([this._l('injection_power'), d.injPower === null ? '—' : `${Math.round(d.injPower.v)} ${d.injPower.unit}`, c.entity_power_injection]);
+      // l'index d'injection (kWh produits) est un index : il suit « Index » (show_index) ET « Injection » (show_injection)
+      if (c.entity_injection && c.show_index) pages.push([this._l('injection'), kwh(d.injection), c.entity_injection]);
     }
-    if (c.show_tariff) pages.push([this._t('tariff'), this._t(d.hcNow ? 'offpeak' : 'peak')]);
-    if (c.show_cost && d.cost !== null) pages.push([this._t('cost'), `${d.cost.toFixed(2)} €`]);
+    if (c.show_tariff) pages.push([this._l('tariff'), this._t(d.hcNow ? 'offpeak' : 'peak'), c.entity_tariff]);
+    if (c.show_cost && d.cost !== null) pages.push([this._l('cost'), `${d.cost.toFixed(2)} ${this._cur()}`, c.entity_cost]);
     const p = pages[(this._page || 0) % pages.length];
+    this._pageId = p[2]; // entité de la page affichée : ouverte par un clic sur l'écran
     const lab = this.shadowRoot.getElementById('lab'), val = this.shadowRoot.getElementById('val');
     lab.textContent = p[0];
     // On ne relance le fondu que si la page affichée change (pas à chaque mise à jour d'état)
@@ -300,6 +338,7 @@ class ApplianceLinkyCard extends HTMLElement {
     root.getElementById('gtxt').textContent = gtxt;
     root.getElementById('gsub').textContent = `${this._t('subscribed')} : ${c.subscribed_power} kVA`
       + (tri ? ` · ${+(c.subscribed_power / 3).toFixed(1)} kVA ${this._t('per_phase')}` : '');
+    root.getElementById('gsub').style.display = c.show_subscribed === false ? 'none' : '';   // show_subscribed: false masque la ligne « Souscrite »
     const gact = root.getElementById('gact');
     gact.textContent = active ? `${this._t('active_short')} : ${Math.round(active.v)} ${active.unit}` : '';
     gact.style.display = active ? '' : 'none';
@@ -327,5 +366,5 @@ class ApplianceLinkyCard extends HTMLElement {
 
 define('appliance-linky-card', ApplianceLinkyCard);
 window.customCards = window.customCards || [];
-window.customCards.push({ type: 'appliance-linky-card', name: 'Linky Card', description: 'Compteur Linky animé : LCD, jauge, index HP/HC', preview: false });
+window.customCards.push({ type: 'appliance-linky-card', name: 'Appliance – Linky', names: Object.fromEntries(Object.keys(I18N_LINKY).map((l) => [l, I18N_LINKY[l].name])), description: 'Compteur Linky animé : LCD, jauge, index HP/HC', preview: true });
 })();

@@ -1,0 +1,87 @@
+/* ---------- multiprise ---------- */
+.k-power_strip .illus { overflow: hidden; }
+.ms-sw { fill: #8a2d2d; transition: fill .3s; }
+.k-power_strip.st-powered .ms-sw { fill: #ff4d4d; filter: drop-shadow(0 0 3px #ff4d4d); }
+.ms-flow { stroke-dasharray: 3 6; opacity: 0; }
+.k-power_strip.st-powered .ms-flow { opacity: 1; animation: ms-flow .8s linear infinite; }
+.ms-ring { stroke: transparent; transition: stroke .3s; }
+.ms-s.on .ms-ring { stroke: #38a8ff; filter: drop-shadow(0 0 1.5px #38a8ff); }
+.ms-plug { opacity: 0; transform: translateY(-14px); transition: transform .5s, opacity .5s; }
+.ms-s.plug .ms-plug { opacity: 1; transform: none; }
+@keyframes ms-flow { to { stroke-dashoffset: -9; } }
+/* ---------- prise connectée (variante multiprise) : voyants configurables via les classes ind-* ---------- */
+.k-smart_plug .illus { overflow: hidden; }
+.sp-led { fill: #8a2d2d; transition: fill .3s; }
+.k-smart_plug.ind-led.st-powered .sp-led { fill: #43c07a; filter: drop-shadow(0 0 3px #43c07a); animation: ac-pulse 2s ease-in-out infinite; }
+.k-smart_plug.ind-led.st-standby .sp-led { fill: #ffb020; filter: drop-shadow(0 0 2px #ffb020); }
+.k-smart_plug:not(.ind-led) .sp-led { display: none; }
+.sp-ring { stroke: transparent; transition: stroke .3s; }
+.k-smart_plug.ind-ring.st-powered .sp-ring { stroke: #38a8ff; filter: drop-shadow(0 0 2px #38a8ff); animation: ac-pulse 1.6s ease-in-out infinite; }
+.k-smart_plug.ind-ring.st-standby .sp-ring { stroke: #ffb020; opacity: .7; }
+.sp-glow { opacity: 0; filter: blur(5px); transition: opacity .4s; }
+.k-smart_plug.ind-glow.st-powered .sp-glow { opacity: .3; animation: sp-breathe 2.4s ease-in-out infinite; }
+.sp-bolt-b { opacity: 0; transition: opacity .3s; }
+.sp-bolt-b circle { fill: #3a414b; transition: fill .3s; }
+.sp-bolt { fill: #6b737c; transition: fill .3s; }
+.k-smart_plug.ind-bolt .sp-bolt-b { opacity: 1; }
+.k-smart_plug.ind-bolt.st-powered .sp-bolt-b circle { fill: #ffc933; filter: drop-shadow(0 0 3px #ffc933); }
+.k-smart_plug.ind-bolt.st-powered .sp-bolt { fill: #3a2a00; }
+.k-smart_plug.ind-bolt.st-powered .sp-bolt-b { transform-box: fill-box; transform-origin: center; animation: sp-zap 1.2s ease-in-out infinite; }
+.sp-flow { stroke-dasharray: 3 6; opacity: 0; }
+.k-smart_plug.ind-flow.st-powered .sp-flow { opacity: 1; animation: ms-flow .8s linear infinite; }
+/* appareil branché : grisé quand la prise est coupée, en couleur sinon */
+.sp-dev { transition: opacity .4s, filter .4s; }
+.k-smart_plug:not(.st-powered):not(.st-standby) .sp-dev { opacity: .55; filter: grayscale(1); }
+.sp-ico { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: #6b737c; transition: color .4s; }
+.sp-ico ha-icon { --mdc-icon-size: 100%; width: 100%; height: 100%; display: block; }
+.k-smart_plug.st-powered .sp-ico { color: var(--c); }
+.k-smart_plug.st-standby .sp-ico { color: #ffb020; }
+@keyframes sp-zap { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.18); } }
+@keyframes sp-breathe { 0%, 100% { opacity: .1; } 50% { opacity: .3; } }
+/* ---------- chargeur de téléphone ---------- */
+.phn-ring { stroke: #38a8ff; opacity: .15; }
+.k-phone_charger.st-charging .phn-ring { opacity: 1; animation: ac-pulse 1.6s ease-in-out infinite; }
+.k-phone_charger.st-charged .phn-ring { opacity: .6; stroke: #43c07a; }
+.phn-scr, .phn-ui { opacity: 0; transition: opacity .5s; }
+.k-phone_charger.st-charging .phn-scr, .k-phone_charger.st-charging .phn-ui,
+.k-phone_charger.st-charged .phn-scr, .k-phone_charger.st-charged .phn-ui { opacity: 1; }
+.phn-fill { fill: #43c07a; transform-box: fill-box; transform-origin: 0 50%; transform: scaleX(var(--batt, .6)); transition: transform 1s; }
+.phn-bolt { opacity: 0; }
+.k-phone_charger.st-charging .phn-bolt { opacity: 1; animation: ac-pulse 1.2s ease-in-out infinite; }
+.k-phone_charger.st-charging.seq .phn-fill { animation: phn-seq 3s linear infinite; }
+.phn-aod { opacity: 0; transition: opacity .5s; }
+/* hors charge : écran « toujours allumé » (classe aod posée par la carte quand le mode Concentration ou l'activité est connu) : fond atténué, texte discret */
+.k-phone_charger.aod .phn-scr { opacity: .32; }
+.k-phone_charger.aod .phn-aod { opacity: .85; }
+.phn-aico { transition: opacity .3s; }
+@keyframes phn-seq { from { transform: scaleX(.05); } to { transform: scaleX(1); } }
+/* ---------- piano ---------- */
+.pn-scr { fill: #10161c; transition: fill .3s; }
+.k-piano.st-powered .pn-scr { fill: #1aa3ff; filter: drop-shadow(0 0 2px #1aa3ff); }
+.pn-led { fill: #3a414b; }
+.k-piano.st-powered .pn-led { fill: #43c07a; } .k-piano.st-standby .pn-led { fill: #ffb020; }
+.k-piano.st-powered .pn-k { animation: pn-press var(--t, 2.4s) steps(1) infinite; animation-delay: var(--d, 0s); }
+.k-piano.st-powered .pn-kb { animation: pn-pressb var(--t, 2.8s) steps(1) infinite; animation-delay: var(--d, 0s); }
+@keyframes pn-press { 0% { fill: #9ad7ff; } 12% { fill: #fbfbfb; } }
+@keyframes pn-pressb { 0% { fill: #2b6fb0; } 10% { fill: #14171b; } }
+.pn-notes text { opacity: 0; }
+.k-piano.st-powered .pn-notes text { animation: pn-note 2.6s ease-out infinite; }
+.pn-notes text:nth-child(2) { animation-delay: -.9s !important; } .pn-notes text:nth-child(3) { animation-delay: -1.7s !important; }
+@keyframes pn-note { 0% { opacity: 0; transform: translate(0, 0); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(10px, -34px); } }
+/* ---------- guirlande ---------- */
+.k-garland .illus { overflow: hidden; }
+.gl-sky { fill: #cfe2f3; transition: fill .6s; }
+.k-garland.st-lit .gl-sky { fill: #141b38; }
+.gl-hedge { fill: #3f6b3a; transition: fill .6s; } .k-garland.st-lit .gl-hedge { fill: #1f3a24; }
+.gl-b { fill: #c9ccd1; transition: fill .4s; }
+.gl-h { opacity: 0; transition: opacity .4s; }
+.gl-g { opacity: .35; }
+.k-garland.st-lit .gl-g { opacity: .9; }
+.k-garland.st-lit .gl-h { opacity: calc(var(--bri, 1) * .45); }
+.k-garland.st-lit.gl-multi .gl-b, .k-garland.st-lit.gl-multi .gl-h { animation: gl-rgb 2.4s linear infinite; animation-delay: var(--d, 0s); }
+.k-garland.st-lit:not(.gl-multi) .gl-b, .k-garland.st-lit:not(.gl-multi) .gl-h { fill: var(--glc, #ffcf6a); }
+@keyframes gl-rgb { 0% { fill: #ff3b5c; } 25% { fill: #ffd23b; } 50% { fill: #3bff8a; } 75% { fill: #3bb8ff; } 100% { fill: #ff3b5c; } }
+/* un bouton par prise commandée (option outlets) */
+.k-power_strip .modes { grid-template-columns: repeat(auto-fit, minmax(48px, 1fr)); }
+.outlet-btn { font-weight: 600; }
+.outlet-btn:disabled { opacity: .45; cursor: default; }

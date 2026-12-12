@@ -23,6 +23,8 @@ header h1 small { display:block; font-size:12px; font-weight:400; color:var(--se
 .seg { display:inline-flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
 .seg button { background:none; border:0; color:var(--secondary-text-color); padding:6px 11px; font:inherit; cursor:pointer; }
 .seg button.on { background:var(--primary-color); color:#fff; }
+#q { background:var(--card-background-color); color:var(--primary-text-color); border:1px solid var(--line); border-radius:8px; padding:6px 10px; font:inherit; width:200px; max-width:100%; }
+.cell[hidden] { display:none; }
 header a { color:var(--primary-color); text-decoration:none; font-size:13px; }
 main { padding:16px; display:grid; gap:16px; grid-template-columns:repeat(auto-fill, minmax(min(100%, 360px), 1fr)); max-width:1600px; margin:0 auto; }
 .cell { display:flex; flex-direction:column; gap:10px; }
@@ -49,6 +51,7 @@ footer { text-align:center; color:var(--secondary-text-color); font-size:12px; p
   <h1>Appliance Cards — page de test <small id="ver">Données simulées · aucune installation Home Assistant nécessaire</small></h1>
   <div class="seg" id="theme"><button data-v="dark" class="on">Sombre</button><button data-v="light">Clair</button></div>
   <div class="seg" id="lang"></div>
+  <input id="q" type="search" placeholder="Rechercher une carte…" aria-label="Rechercher une carte" autocomplete="off">
   <div class="seg" id="anim"><button data-v="1" class="on">Animations</button><button data-v="0">Off</button></div>
   <a href="tests.html">Tests automatiques →</a>
   <a href="https://github.com/skyrotter/ha-appliance-electromenager-cards">GitHub</a>
@@ -71,8 +74,11 @@ customElements.define('ha-icon', class extends HTMLElement {
   }
 });
 </script>
-<script src="../dist/ha-appliance-electromenager-cards.js"></script>
+<!-- le fichier principal est un module : il charge ses cartes en parallèle puis émet « appliance-cards-ready » ; la page attend cet événement -->
+<script type="module" src="../dist/ha-appliance-electromenager-cards.js"></script>
 <script>
+window.__acWantAll = true;
+window.addEventListener('appliance-cards-ready', () => {
 const W = { unit_of_measurement: 'W', device_class: 'power' };
 const T = { unit_of_measurement: '°C', device_class: 'temperature' };
 const KWH = { unit_of_measurement: 'kWh', device_class: 'energy' };
@@ -85,6 +91,18 @@ const log = (msg) => { const d = document.createElement('div'); d.textContent = 
 
 const hass = () => ({
   states: { ...states }, language: lang, locale: { language: lang }, config: {},
+  // historique simulé (pop-up « Climat de la pièce ») : variation jour / nuit autour de la valeur actuelle
+  callWS(msg) {
+    const s0 = Date.parse(msg.start_time), e0 = Date.parse(msg.end_time), out = {};
+    const sim = (id, step) => { const cur = parseFloat(states[id]?.state), hum = /humid/.test(id), pts = [];
+      if (!Number.isFinite(cur)) return pts;
+      for (let t = s0, k = 0; t < e0; t += step, k++) { const dl = Math.sin(((new Date(t).getHours() - 9) / 24) * 2 * Math.PI);
+        pts.push({ t, v: hum ? cur - dl * 5 + Math.sin(k * 0.7) * 2 : cur + dl * 1.3 + Math.sin(k / 40) * 0.6 }); }
+      return pts; };
+    if (msg.type === 'recorder/statistics_during_period') msg.statistic_ids.forEach((id) => { out[id] = sim(id, 3600e3).map((p) => ({ start: p.t, mean: p.v, min: p.v - 0.4, max: p.v + 0.4 })); });
+    else if (msg.type === 'history/history_during_period') msg.entity_ids.forEach((id) => { out[id] = sim(id, 600e3).map((p) => ({ s: p.v.toFixed(1), lu: p.t / 1000 })); });
+    return Promise.resolve(out);
+  },
   callService(domain, service, data) {
     log(`callService ${domain}.${service} ${data.entity_id}`);
     const cur = states[data.entity_id];
@@ -93,14 +111,20 @@ const hass = () => ({
     // robots : les boutons Démarrer / Pause / Base changent l'état simulé
     const robot = { start: 'cleaning', start_mowing: 'mowing', pause: 'paused', return_to_base: 'returning', dock: 'returning' }[service];
     if (cur && robot && (domain === 'vacuum' || domain === 'lawn_mower')) { set(data.entity_id, robot); if (ROBOT_SEL[data.entity_id]) ROBOT_SEL[data.entity_id].value = robot; refresh(); }
-    if (cur && domain === 'lock') { set(data.entity_id, service === 'lock' ? 'locked' : 'unlocked'); refresh(); }
-    if (cur && domain === 'number') { set(data.entity_id, data.value); refresh(); }
-    if (cur && domain === 'switch' && service !== 'toggle') { set(data.entity_id, service === 'turn_on' ? 'on' : 'off'); if (data.entity_id === 'switch.tesla_charge') set('sensor.tesla_charging', service === 'turn_on' ? 'charging' : 'stopped'); refresh(); }
-    if (cur && domain === 'cover') simCover(data.entity_id, service);
+    if (cur && domain === 'cover') simCover(data.entity_id, service, data);
+    // lumières : allumer / éteindre, et couleur choisie par la carte
+    if (cur && domain === 'light') {
+      const at = { ...cur.attributes, ...(data.rgb_color ? { rgb_color: data.rgb_color } : {}) };
+      set(data.entity_id, service === 'turn_off' ? 'off' : 'on', at); if (LIGHT_SEL[data.entity_id]) LIGHT_SEL[data.entity_id].value = states[data.entity_id].state; refresh();
+    }
+    if (cur && domain === 'homeassistant' && service !== 'toggle') { set(data.entity_id, service === 'turn_off' ? 'off' : 'on'); refresh(); }
+    if (cur && domain === 'lock' && /^(lock|unlock)$/.test(service)) { set(data.entity_id, service === 'lock' ? 'locked' : 'unlocked'); refresh(); }
+    if (cur && data.entity_id === 'number.tesla_limit') { set(data.entity_id, data.value); refresh(); }
+    if (cur && /^switch\.tesla_/.test(data.entity_id) && service !== 'toggle') { set(data.entity_id, service === 'turn_on' ? 'on' : 'off'); if (data.entity_id === 'switch.tesla_charge') set('sensor.tesla_charging', service === 'turn_on' ? 'charging' : 'stopped'); refresh(); }
     if (cur && domain === 'climate') {
+      if (data.entity_id === 'climate.tesla' && /^turn_o/.test(service)) set(data.entity_id, service === 'turn_on' ? 'heat_cool' : 'off');
       if (service === 'set_hvac_mode') { set(data.entity_id, data.hvac_mode); cur.attributes.hvac_action = data.hvac_mode === 'off' ? 'off' : 'heating'; }
-      if (service === 'turn_on' || service === 'turn_off') set(data.entity_id, service === 'turn_on' ? 'heat_cool' : 'off');
-      if (service === 'set_temperature') cur.attributes.temperature = data.temperature;
+      if (service === 'set_temperature') set(data.entity_id, states[data.entity_id].state, { ...states[data.entity_id].attributes, temperature: data.temperature }); // nouvel objet, comme Home Assistant
       refresh();
     }
   },
@@ -108,17 +132,21 @@ const hass = () => ({
 const refresh = () => { const h = hass(); cards.forEach((c) => (c.hass = h)); };
 // portails, barrière, garage : les boutons font bouger la cover simulée (position pas à pas si elle en a une)
 const COVER = {}, COVER_SEL = {};
-function simCover(id, service) {
+function simCover(id, service, data = {}) {
   const cur = states[id], a = cur.attributes, travel = a._travel || 8;
   clearInterval(COVER[id]); clearTimeout(COVER[id]);
   const done = (st) => { set(id, st); if (COVER_SEL[id]) COVER_SEL[id].value = st; refresh(); };
   if (service === 'stop_cover') { done(a.current_position === 0 ? 'closed' : 'open'); return; }
-  const up = service === 'open_cover';
+  if (service === 'set_cover_tilt_position') { a.current_tilt_position = data.tilt_position; refresh(); return; }
+  const target = service === 'set_cover_position' ? data.position : service === 'open_cover' ? 100 : 0;
+  const up = a.current_position == null ? service === 'open_cover' : target > a.current_position;
+  if (a.current_position != null && target === a.current_position) return;
   done(up ? 'opening' : 'closing');
   if (a.current_position == null) { COVER[id] = setTimeout(() => done(up ? 'open' : 'closed'), travel * 1000); return; }
   COVER[id] = setInterval(() => {
-    a.current_position = Math.max(0, Math.min(100, Math.round(a.current_position + (up ? 100 : -100) / travel)));
-    if (a.current_position === 0 || a.current_position === 100) { clearInterval(COVER[id]); done(a.current_position ? 'open' : 'closed'); } else refresh();
+    const np = Math.round(a.current_position + (up ? 100 : -100) / travel);
+    a.current_position = up ? Math.min(target, np) : Math.max(target, np);
+    if (a.current_position === target) { clearInterval(COVER[id]); done(a.current_position ? 'open' : 'closed'); } else refresh();
   }, 1000);
 }
 const COVER_STATES = [['closed', 'Fermé / Closed'], ['open', 'Ouvert / Open'], ['opening', 'Ouverture / Opening'], ['closing', 'Fermeture / Closing'], ['unavailable', 'Indisponible']];
@@ -248,6 +276,15 @@ const SCEN = [
       range(ctl, 'Puissance', 'sensor.tv_power', 0, 200, 0.5, 90, 'W', W);
       set('sensor.tv_energy', 0.35, KWH);
     } },
+  { kind: 'ps5', title: 'PlayStation 5',
+    cfg: { entity: 'media_player.ps5', switch: 'switch.ps5', power: 'sensor.ps5_power', energy: 'sensor.ps5_energy' },
+    build(ctl) {
+      set('switch.ps5', 'on');
+      range(ctl, 'Puissance', 'sensor.ps5_power', 0, 250, 0.5, 60, 'W', W);
+      select(ctl, 'PlayStation Network', 'media_player.ps5', [['playing', 'En jeu / Playing'], ['on', 'En ligne / Online'], ['off', 'Hors ligne / Offline']], 'on');
+      set('media_player.ps5', 'on', { media_title: 'Astro Bot' });
+      set('sensor.ps5_energy', 0.4, KWH);
+    } },
   { kind: 'range-hood', title: 'Hotte aspirante',
     cfg: { power: 'sensor.hood_power', energy: 'sensor.hood_energy' },
     build(ctl) {
@@ -330,6 +367,91 @@ const SCEN = [
     build(ctl) {
       range(ctl, 'Puissance', 'sensor.cfan_power', 0, 60, 1, 35, 'W', W);
       checks(ctl, [['Lampe', 'light.cfan_light', true]]);
+    } },
+  { kind: 'kettle', title: 'Bouilloire',
+    cfg: { switch: 'switch.kettle', power: 'sensor.kettle_power', temperature: 'sensor.kettle_temp', energy: 'sensor.kettle_energy' },
+    build(ctl) {
+      set('switch.kettle', 'on');
+      range(ctl, 'Puissance', 'sensor.kettle_power', 0, 2400, 10, 2180, 'W', W);
+      range(ctl, 'Eau', 'sensor.kettle_temp', 10, 100, 1, 72, '°C', T);
+      set('sensor.kettle_energy', 0.12, KWH);
+    } },
+  { kind: 'toaster', title: 'Grille-pain',
+    cfg: { switch: 'switch.toaster', power: 'sensor.toaster_power', energy: 'sensor.toaster_energy' },
+    build(ctl) {
+      set('switch.toaster', 'on');
+      range(ctl, 'Puissance', 'sensor.toaster_power', 0, 1200, 10, 850, 'W', W);
+      set('sensor.toaster_energy', 0.05, KWH);
+    } },
+  { kind: 'power-strip', title: 'Multiprise',
+    cfg: { switch: 'switch.strip', power: 'sensor.strip_power', outlets: ['switch.strip_1', 'switch.strip_2', 'switch.strip_3', 'switch.strip_4'] },
+    build(ctl) {
+      set('switch.strip', 'on');
+      range(ctl, 'Puissance', 'sensor.strip_power', 0, 500, 1, 62, 'W', W);
+      checks(ctl, [['Prise 1', 'switch.strip_1', true], ['Prise 2', 'switch.strip_2', true], ['Prise 3', 'switch.strip_3', false], ['Prise 4', 'switch.strip_4', true]]);
+    } },
+  { kind: 'phone-charger', title: 'Chargeur de téléphone',
+    cfg: { power: 'sensor.phone_charger_power', battery_level: 'sensor.phone_battery' },
+    build(ctl) {
+      range(ctl, 'Puissance', 'sensor.phone_charger_power', 0, 20, 0.1, 7.5, 'W', W);
+      range(ctl, 'Batterie', 'sensor.phone_battery', 0, 100, 1, 68, '%', { unit_of_measurement: '%', device_class: 'battery' });
+    } },
+  { kind: 'smart-plug', title: 'Prise connectée',
+    cfg: { switch: 'switch.demo_smart_plug', power: 'sensor.demo_smart_plug_power', icon: 'mdi:vacuum', indicators: ['led', 'bolt', 'ring', 'flow'] },
+    build(ctl) {
+      set('switch.demo_smart_plug', 'on');
+      range(ctl, 'Puissance', 'sensor.demo_smart_plug_power', 0, 60, 0.5, 18, 'W', W);
+    } },
+  { kind: 'printer', title: 'Imprimante / scanner',
+    cfg: { switch: 'switch.demo_printer', power: 'sensor.demo_printer_power', model: 'samsung_c480' },
+    build(ctl) {
+      set('switch.demo_printer', 'on');
+      range(ctl, 'Puissance', 'sensor.demo_printer_power', 0, 450, 1, 320, 'W', W);
+    } },
+  { kind: 'printer', title: 'Imprimante Brother (encre)',
+    cfg: { model: 'brother_mfcj5955dw', name: 'Brother MFC-J5955DW', entity: 'sensor.demo_br_status', status_message: 'sensor.demo_br_msg', ink_black: 'sensor.demo_br_k', ink_cyan: 'sensor.demo_br_c', ink_magenta: 'sensor.demo_br_m', ink_yellow: 'sensor.demo_br_y' },
+    build(ctl) {
+      select(ctl, 'État', 'sensor.demo_br_status', [['idle', 'Veille'], ['printing', 'Impression'], ['scanning', 'Numérisation'], ['paper jam', 'Bourrage']], 'idle');
+      select(ctl, 'Message', 'sensor.demo_br_msg', [['Ready', 'Prête'], ['Paper tray1 low', 'Papier bac 1 bas']], 'Ready');
+      range(ctl, 'Noir', 'sensor.demo_br_k', 0, 100, 1, 72, '%', { unit_of_measurement: '%' });
+      range(ctl, 'Cyan', 'sensor.demo_br_c', 0, 100, 1, 55, '%', { unit_of_measurement: '%' });
+      range(ctl, 'Magenta', 'sensor.demo_br_m', 0, 100, 1, 38, '%', { unit_of_measurement: '%' });
+      range(ctl, 'Jaune', 'sensor.demo_br_y', 0, 100, 1, 64, '%', { unit_of_measurement: '%' });
+    } },
+  { kind: 'piano', title: 'Piano numérique',
+    cfg: { switch: 'switch.piano', power: 'sensor.piano_power' },
+    build(ctl) {
+      set('switch.piano', 'on');
+      range(ctl, 'Puissance', 'sensor.piano_power', 0, 40, 0.1, 14, 'W', W);
+    } },
+  { kind: 'garland', title: 'Guirlande LED',
+    cfg: { entity: 'light.demo_garland', power: 'sensor.garland_power' },
+    build(ctl) {
+      set('light.demo_garland', 'on', { brightness: 230, effect: 'Rainbow' });
+      checks(ctl, [['Allumée', 'light.demo_garland', true]]);
+      range(ctl, 'Puissance', 'sensor.garland_power', 0, 30, 0.5, 9, 'W', W);
+    } },
+  { kind: 'wet-vacuum', title: 'Aspirateur laveur',
+    cfg: { entity: 'sensor.wv_status', battery_level: 'sensor.wv_battery', clean_water: 'sensor.wv_clean', dirty_water: 'sensor.wv_dirty', mode: 'select.wv_mode', power: 'sensor.wv_dock_power' },
+    build(ctl) {
+      select(ctl, 'État', 'sensor.wv_status', [['cleaning', 'Lavage / Cleaning'], ['self_cleaning', 'Auto-nettoyage / Self-cleaning'], ['drying', 'Séchage / Drying'], ['charging', 'En charge / Charging'], ['charged', 'Chargé / Charged'], ['error', 'Erreur / Error'], ['unavailable', 'Indisponible']], 'cleaning');
+      range(ctl, 'Batterie', 'sensor.wv_battery', 0, 100, 1, 72, '%', { unit_of_measurement: '%', device_class: 'battery' });
+      range(ctl, 'Eau propre', 'sensor.wv_clean', 0, 100, 1, 60, '%', { unit_of_measurement: '%' });
+      range(ctl, 'Eau sale', 'sensor.wv_dirty', 0, 100, 1, 30, '%', { unit_of_measurement: '%' });
+      set('select.wv_mode', 'Auto', { options: ['Auto', 'Max', 'Aspiration'] });
+      set('sensor.wv_dock_power', 0, W);
+    } },
+  { kind: 'dehumidifier', title: 'Déshumidificateur',
+    cfg: { power: 'sensor.dehum_power', humidity: 'sensor.dehum_humidity', target_humidity: 'input_number.dehum_target', temperature: 'sensor.dehum_temp', tank_full: 'binary_sensor.dehum_tank', fan_speed: 'select.dehum_fan', mode: 'select.dehum_mode', energy: 'sensor.dehum_energy' },
+    build(ctl) {
+      range(ctl, 'Puissance', 'sensor.dehum_power', 0, 400, 1, 220, 'W', W);
+      range(ctl, 'Humidité', 'sensor.dehum_humidity', 20, 95, 1, 68, '%', { unit_of_measurement: '%', device_class: 'humidity' });
+      set('input_number.dehum_target', 50, { unit_of_measurement: '%' });
+      set('sensor.dehum_temp', 19.5, T);
+      set('sensor.dehum_energy', 1.4, KWH);
+      set('select.dehum_mode', 'Linge', { options: ['Auto', 'Linge', 'Continu'] });
+      select(ctl, 'Ventilation', 'select.dehum_fan', [['low', 'Basse'], ['medium', 'Moyenne'], ['high', 'Haute']], 'medium');
+      checks(ctl, [['Bac plein', 'binary_sensor.dehum_tank', false]]);
     } },
   { kind: 'tool-charger', title: "Chargeur de batterie d'outils",
     cfg: { switch: 'switch.tool_charger', power: 'sensor.tool_charger_power', battery_level: 'sensor.drill_battery', energy: 'sensor.tool_charger_energy' },
@@ -453,11 +575,106 @@ const SCEN = [
       set('sensor.aquarium_energy', 0.8, KWH);
       checks(ctl, [['Éclairage', 'light.aquarium', true]]);
     } },
+  { kind: 'water-meter', title: "Compteur d'eau", lang: true,
+    cfg: { entity_index: 'sensor.water_index', entity_flow: 'sensor.water_flow', entity_today: 'sensor.water_today', entity_valve: 'valve.water_main', entity_leak: 'binary_sensor.water_leak' },
+    build(ctl) {
+      set('sensor.water_index', 412.537, { unit_of_measurement: 'm³', device_class: 'water' });
+      range(ctl, 'Débit', 'sensor.water_flow', 0, 30, 0.1, 9.5, 'L/min', { unit_of_measurement: 'L/min' });
+      set('sensor.water_today', 212, { unit_of_measurement: 'L' });
+      set('valve.water_main', 'open');
+      checks(ctl, [['Fuite', 'binary_sensor.water_leak', false]]);
+    } },
+  { kind: 'gas-meter', title: 'Compteur de gaz', lang: true,
+    cfg: { entity_index: 'sensor.gas_index', entity_flow: 'sensor.gas_flow', entity_today: 'sensor.gas_today', entity_cost: 'sensor.gas_cost', entity_valve: 'valve.gas_main', entity_leak: ['binary_sensor.gas_kitchen', 'binary_sensor.gas_boiler'] },
+    build(ctl) {
+      set('sensor.gas_index', 1234.567, { unit_of_measurement: 'm³', device_class: 'gas' });
+      range(ctl, 'Débit', 'sensor.gas_flow', 0, 3, 0.05, 0.8, 'm³/h', { unit_of_measurement: 'm³/h' });
+      set('sensor.gas_today', 2.4, { unit_of_measurement: 'm³' });
+      set('sensor.gas_cost', 3.1, { unit_of_measurement: '€' });
+      set('valve.gas_main', 'open');
+      set('binary_sensor.gas_boiler', 'off', { friendly_name: 'Chaudière' });
+      checks(ctl, [['Détecteur cuisine', 'binary_sensor.gas_kitchen', false], ['Détecteur chaudière', 'binary_sensor.gas_boiler', false]]);
+    } },
+  { kind: 'electric-meter', title: 'Compteur électrique', lang: true,
+    cfg: { entity_power: 'sensor.em_power', entity_index: 'sensor.em_index', entity_today: 'sensor.em_today', entity_cost: 'sensor.em_cost', entity_tariff: 'sensor.em_tariff',
+      entity_power_l1: 'sensor.em_l1', entity_power_l2: 'sensor.em_l2', entity_power_l3: 'sensor.em_l3', subscribed_power: 6 },
+    build(ctl) {
+      range(ctl, 'Puissance', 'sensor.em_power', 0, 9000, 50, 1500, 'W', W);
+      set('sensor.em_index', 12345.6, KWH);
+      set('sensor.em_today', 8.42, KWH);
+      set('sensor.em_cost', 1.7, { unit_of_measurement: '€' });
+      set('sensor.em_tariff', 'HC');
+      set('sensor.em_l1', 500, W); set('sensor.em_l2', 500, W); set('sensor.em_l3', 500, W);
+    } },
+  { kind: 'trv', title: 'Tête thermostatique', lang: true,
+    cfg: { entity: 'climate.demo_trv', entity_window: 'binary_sensor.demo_trv_window' },
+    build(ctl) {
+      const upd = () => {
+        const t = states['input_number.demo_trv_temp'] ? Number(states['input_number.demo_trv_temp'].state) : 19.5;
+        const sp = states['input_number.demo_trv_target'] ? Number(states['input_number.demo_trv_target'].state) : 20.5;
+        set('climate.demo_trv', 'heat', { friendly_name: 'Chambre', hvac_modes: ['off', 'heat', 'auto'], current_temperature: t, temperature: sp, target_temp_step: 0.5,
+          min_temp: 5, max_temp: 30, hvac_action: t < sp ? 'heating' : 'idle', battery: 78, pi_heating_demand: t < sp ? Math.min(100, Math.round((sp - t) * 40)) : 0 });
+      };
+      // le libellé du curseur recalcule l'entité climate (température, consigne, chauffe) avant le rafraîchissement
+      const lbl = (v) => { upd(); return `${v} °C`; };
+      range(ctl, 'Température', 'input_number.demo_trv_temp', 15, 25, 0.1, 19.5, '°C', {}, lbl);
+      range(ctl, 'Consigne', 'input_number.demo_trv_target', 5, 30, 0.5, 20.5, '°C', {}, lbl);
+      checks(ctl, [['Fenêtre ouverte', 'binary_sensor.demo_trv_window', false]]);
+      upd();
+    } },
+  { kind: 'trv', title: 'Thermostat connecté', lang: true,
+    cfg: { entity: 'climate.demo_trv', model: 'nest' },
+    build(ctl) {
+      const upd = () => {
+        const t = states['input_number.demo_trv_temp'] ? Number(states['input_number.demo_trv_temp'].state) : 19.5;
+        const sp = states['input_number.demo_trv_target'] ? Number(states['input_number.demo_trv_target'].state) : 20.5;
+        set('climate.demo_trv', 'heat', { friendly_name: 'Chambre', hvac_modes: ['off', 'heat', 'auto'], current_temperature: t, temperature: sp, target_temp_step: 0.5,
+          min_temp: 5, max_temp: 30, hvac_action: t < sp ? 'heating' : 'idle', battery: 78, pi_heating_demand: t < sp ? Math.min(100, Math.round((sp - t) * 40)) : 0 });
+      };
+      // le libellé du curseur recalcule l'entité climate (température, consigne, chauffe) avant le rafraîchissement
+      const lbl = (v) => { upd(); return `${v} °C`; };
+      range(ctl, 'Température', 'input_number.demo_trv_temp', 15, 25, 0.1, 19.5, '°C', {}, lbl);
+      range(ctl, 'Consigne', 'input_number.demo_trv_target', 5, 30, 0.5, 20.5, '°C', {}, lbl);
+      select(ctl, 'Modèle', 'input_select.demo_thermo_model', [['nest', 'Google Nest'], ['netatmo', 'Netatmo'], ['tado', 'Tado X mural'], ['t6', 'Honeywell Home T6']], this.cfg.model, (v) => {
+        this.cfg.model = v; const el = cards.find((e) => e._scen === this); if (el) { el.setConfig(scenCfg(this)); refresh(); }
+      });
+      upd();
+    } },
+  { kind: 'room-climate', title: 'Climat de la pièce', lang: true,
+    cfg: { name: 'Salon', entity_temperature: 'sensor.room_temp', entity_humidity: 'sensor.room_humidity', entity_outdoor_temperature: 'sensor.outdoor_temp',
+      entity_outdoor_humidity: 'sensor.outdoor_humidity', entity_window: 'binary_sensor.room_window', entity_battery: 'sensor.room_sensor_battery', entity_climate: 'climate.room',
+      alert_temp_max: 28, icon: 'mdi:sofa', variant: 'standard' },
+    build(ctl) {
+      // option de la carte (pas un état) : on reconfigure la carte
+      const ST = [['standard', 'Standard'], ['gauge', 'Jauge / Gauge'], ['gradient', 'Dégradé / Gradient'], ['minimal', 'Minimal'], ['lcd', 'Station météo / Weather station'], ['tile', 'Tuile mini / Mini tile'],
+        ['thermometer', 'Grand thermomètre / Thermometer'], ['gradient_ring', 'Anneau dégradé / Gradient ring'], ['double_ring', 'Double anneau / Double ring'], ['dial', 'Cadran / Needle dial'], ['neon', 'Néon / Neon'], ['bars', 'Barres / Bars']];
+      select(ctl, 'Style', 'input_select.demo_rc_style', ST, this.cfg.variant, (v) => {
+        this.cfg.variant = v; const el = cards.find((e) => e._scen === this); if (el) { el.setConfig(scenCfg(this)); refresh(); }
+      });
+      set('climate.room', 'heat', { temperature: 20, hvac_action: 'heating', target_temp_step: 0.5, min_temp: 7, max_temp: 30 });
+      range(ctl, 'Température', 'sensor.room_temp', 10, 32, 0.1, 21.4, '°C', T);
+      range(ctl, 'Humidité', 'sensor.room_humidity', 20, 95, 1, 48, '%', { unit_of_measurement: '%', device_class: 'humidity' });
+      range(ctl, 'Temp. extérieure', 'sensor.outdoor_temp', -10, 38, 0.5, 8, '°C', T);
+      range(ctl, 'Humidité extérieure', 'sensor.outdoor_humidity', 20, 100, 1, 80, '%', { unit_of_measurement: '%', device_class: 'humidity' });
+      range(ctl, 'Batterie capteur', 'sensor.room_sensor_battery', 0, 100, 1, 80, '%', { unit_of_measurement: '%', device_class: 'battery' });
+      checks(ctl, [['Fenêtre ouverte', 'binary_sensor.room_window', false]]);
+    } },
   { kind: 'linky', title: 'Compteur Linky', lang: true,
     cfg: { entity_power: 'sensor.linky_sinsts', entity_hp: 'sensor.linky_hp', entity_hc: 'sensor.linky_hc', entity_cost: 'sensor.linky_cost', subscribed_power: 9, hc_ranges: '01:00-07:00,12:30-14:30' },
     build(ctl) {
       range(ctl, 'Puissance apparente', 'sensor.linky_sinsts', 0, 9500, 50, 2300, 'VA', { unit_of_measurement: 'VA', device_class: 'apparent_power' });
       set('sensor.linky_hp', 12543, KWH); set('sensor.linky_hc', 8321, KWH); set('sensor.linky_cost', 2.47, EUR);
+    } },
+  { kind: 'linky', title: 'Compteur Linky monophasé HP/HC + injection solaire', lang: true,
+    cfg: { entity_power: 'sensor.linkym_sinsts', entity_hp: 'sensor.linkym_easf02', entity_hc: 'sensor.linkym_easf01', entity_tariff: 'sensor.linkym_ltarf',
+      entity_power_injection: 'sensor.linkym_sinsti', entity_injection: 'sensor.linkym_eait', subscribed_power: 9 },
+    build(ctl) {
+      const VA = { unit_of_measurement: 'VA', device_class: 'apparent_power' }, WH = { unit_of_measurement: 'Wh', device_class: 'energy' };
+      range(ctl, 'Puissance apparente', 'sensor.linkym_sinsts', 0, 9500, 50, 0, 'VA', VA);
+      range(ctl, 'Puissance injectée', 'sensor.linkym_sinsti', 0, 6000, 50, 1450, 'VA', VA);
+      select(ctl, 'Tarif (LTARF)', 'sensor.linkym_ltarf', [['HEURE PLEINE', 'Heures pleines'], ['HEURE CREUSE', 'Heures creuses']], 'HEURE PLEINE');
+      // index en Wh, comme les remontent la plupart des modules TIC : la carte les affiche en kWh
+      set('sensor.linkym_easf02', 8412337, WH); set('sensor.linkym_easf01', 5120884, WH); set('sensor.linkym_eait', 4310562, WH);
     } },
   { kind: 'linky', title: 'Compteur Linky triphasé (15 kVA)', lang: true,
     cfg: { entity_power_l1: 'sensor.linky_sinsts1', entity_power_l2: 'sensor.linky_sinsts2', entity_power_l3: 'sensor.linky_sinsts3', entity_active_power: 'sensor.linky_active_power',
@@ -497,6 +714,29 @@ const SCEN = [
       range(ctl, 'Charge', 'sensor.battery_soc', 0, 100, 1, 62, '%', { unit_of_measurement: '%', device_class: 'battery' });
       range(ctl, 'Puissance (+ charge)', 'sensor.battery_power', -5000, 5000, 50, 1800, 'W', W);
       range(ctl, 'Température', 'sensor.battery_temp', 0, 50, 1, 24, '°C', T);
+    } },
+  { kind: 'tesla', title: 'Tesla', lang: true,
+    cfg: { entity_battery: 'sensor.tesla_battery', entity_range: 'sensor.tesla_range', entity_odometer: 'sensor.tesla_odometer', entity_status: 'binary_sensor.tesla_status', entity_shift: 'sensor.tesla_shift',
+      entity_location: 'device_tracker.tesla', entity_charging: 'sensor.tesla_charging', entity_charge_rate: 'sensor.tesla_charge_rate', entity_charge_power: 'sensor.tesla_charger_power',
+      entity_charge_energy: 'sensor.tesla_energy_added', entity_charge_end: 'sensor.tesla_full', entity_charge_limit: 'number.tesla_limit', entity_charge_switch: 'switch.tesla_charge',
+      entity_outside_temp: 'sensor.tesla_outside', entity_inside_temp: 'sensor.tesla_inside', entity_climate: 'climate.tesla', entity_lock: 'lock.tesla', entity_frunk: 'cover.tesla_frunk', entity_trunk: 'cover.tesla_trunk',
+      entity_windows: 'cover.tesla_windows', entity_charge_port: 'cover.tesla_port', entity_sentry: 'switch.tesla_sentry', entity_flash: 'button.tesla_flash', entity_honk: 'button.tesla_honk', entity_wake: 'button.tesla_wake',
+      entity_door_driver_front: 'binary_sensor.tesla_df', entity_door_driver_rear: 'binary_sensor.tesla_dr', entity_door_passenger_front: 'binary_sensor.tesla_pf', entity_door_passenger_rear: 'binary_sensor.tesla_pr',
+      entity_tire_fl: 'sensor.tesla_fl', entity_tire_fr: 'sensor.tesla_fr', entity_tire_rl: 'sensor.tesla_rl', entity_tire_rr: 'sensor.tesla_rr', price_per_kwh: 0.2, tire_min: 2.5 },
+    build(ctl) {
+      const KM = { unit_of_measurement: 'km' }, BAR = { unit_of_measurement: 'bar' }, ago = (id, h) => { states[id].last_changed = new Date(Date.now() - h * 36e5).toISOString(); };
+      select(ctl, 'Charge', 'sensor.tesla_charging', [['stopped', 'Arrêtée / Stopped'], ['charging', 'En charge / Charging'], ['complete', 'Terminée / Complete'], ['disconnected', 'Débranchée / Unplugged']], 'stopped'); ago('sensor.tesla_charging', 2);
+      select(ctl, 'Sélecteur', 'sensor.tesla_shift', [['p', 'P'], ['d', 'D'], ['r', 'R']], 'p'); ago('sensor.tesla_shift', 3);
+      range(ctl, 'Batterie', 'sensor.tesla_battery', 0, 100, 1, 80, '%', { unit_of_measurement: '%' });
+      range(ctl, 'Pneu arrière droit', 'sensor.tesla_rr', 1.5, 3.5, 0.1, 2.9, 'bar', BAR);
+      [['fl', 2.9], ['fr', 2.9], ['rl', 2.8]].forEach(([k, v]) => set(`sensor.tesla_${k}`, v, BAR));
+      set('sensor.tesla_range', 406.1, KM); set('sensor.tesla_odometer', 10673, KM); set('device_tracker.tesla', 'home');
+      set('sensor.tesla_charge_rate', 0, { unit_of_measurement: 'km/h' }); set('sensor.tesla_charger_power', 0, { unit_of_measurement: 'kW' }); set('sensor.tesla_energy_added', 14.4, KWH);
+      set('sensor.tesla_full', new Date(Date.now() + 54e5).toISOString()); set('number.tesla_limit', 80, { min: 50, max: 100, step: 1 }); set('switch.tesla_charge', 'off'); set('switch.tesla_sentry', 'on');
+      set('sensor.tesla_outside', 14.5, T); set('sensor.tesla_inside', 19.8, T); set('climate.tesla', 'off', { temperature: 21, min_temp: 15, max_temp: 28, target_temp_step: 0.5 }); set('lock.tesla', 'locked');
+      [['frunk', 'closed'], ['trunk', 'closed'], ['windows', 'closed'], ['port', 'open']].forEach(([k, v]) => set(`cover.tesla_${k}`, v, { _travel: 1 }));
+      ['flash', 'honk', 'wake'].forEach((k) => set(`button.tesla_${k}`, 'unknown'));
+      checks(ctl, [['En ligne', 'binary_sensor.tesla_status', true], ['Porte conducteur', 'binary_sensor.tesla_df', false], ['Arrière conducteur', 'binary_sensor.tesla_dr', false], ['Porte passager', 'binary_sensor.tesla_pf', false], ['Arrière passager', 'binary_sensor.tesla_pr', false]]);
     } },
   { kind: 'ev-charger', title: 'Borne de recharge', lang: true,
     cfg: { entity_status: 'sensor.ev_status', entity_power: 'sensor.ev_power', entity_session_energy: 'sensor.ev_energy', entity_car_soc: 'sensor.car_soc', price_per_kwh: 0.2 },
@@ -568,6 +808,24 @@ const SCEN = [
       set('sensor.whp_energy', 12.4, KWH); set('sensor.whp_heat_energy', 43.1, KWH);
       ctl.append(document.createElement('span'), Object.assign(document.createElement('span'), { textContent: 'COP calculé = thermique / électrique · débit à 0 = l’eau s’arrête · élec. > 150 W : pompes de captage, > 800 W : compresseur · ballon tampon : le circulateur alimente les émetteurs même compresseur arrêté', style: 'color:var(--secondary-text-color);font-size:12px' }), document.createElement('span'));
     } },
+  { kind: 'air-water-heat-pump', title: 'PAC air/eau 2 zones', lang: true,
+    cfg: { entity_power: 'sensor.awhp_power', entity_heat_power: 'sensor.awhp_heat', entity_frequency: 'sensor.awhp_freq', entity_demand: 'sensor.awhp_demand',
+      entity_flow_temp: 'sensor.awhp_flow', entity_return_temp: 'sensor.awhp_return', entity_dhw_temp: 'sensor.awhp_dhw', entity_outdoor_temp: 'sensor.awhp_outdoor',
+      entity_energy: 'sensor.awhp_energy', entity_heat_energy: 'sensor.awhp_heat_energy', entity_pump_1: 'switch.awhp_pump_1', entity_pump_2: 'switch.awhp_pump_2',
+      entity_valve: 'switch.awhp_valve', entity_backup: 'switch.awhp_backup', entity_immersion: 'switch.awhp_immersion' },
+    build(ctl) {
+      range(ctl, 'Fréquence compresseur', 'sensor.awhp_freq', 0, 90, 1, 36, 'Hz', { unit_of_measurement: 'Hz' });
+      range(ctl, 'Demande', 'sensor.awhp_demand', 0, 100, 1, 100, '%', { unit_of_measurement: '%' });
+      range(ctl, 'Puissance élec.', 'sensor.awhp_power', 0, 4000, 50, 1400, 'W', W);
+      range(ctl, 'Puissance thermique', 'sensor.awhp_heat', 0, 12, 0.1, 6, 'kW', { unit_of_measurement: 'kW', device_class: 'power' });
+      range(ctl, 'Départ', 'sensor.awhp_flow', 15, 60, 0.5, 32.5, '°C', T);
+      range(ctl, 'Retour', 'sensor.awhp_return', 15, 60, 0.5, 29, '°C', T);
+      range(ctl, 'Ballon ECS', 'sensor.awhp_dhw', 15, 65, 0.5, 48, '°C', T);
+      range(ctl, 'Extérieur', 'sensor.awhp_outdoor', -15, 35, 0.5, 9, '°C', T);
+      checks(ctl, [['Circulateur zone 1', 'switch.awhp_pump_1', true], ['Circulateur zone 2', 'switch.awhp_pump_2', true], ['Vanne 3 voies (eau chaude)', 'switch.awhp_valve', false],
+        ['Appoint', 'switch.awhp_backup', false], ['Résistance d’immersion', 'switch.awhp_immersion', false]]);
+      set('sensor.awhp_energy', 17.8, KWH); set('sensor.awhp_heat_energy', 85.5, KWH);
+    } },
   { kind: 'diesel-heater', title: 'Chauffage diesel', lang: true,
     cfg: { entity_status: 'sensor.diesel_status', entity_power: 'sensor.diesel_power', entity_fuel_level: 'sensor.diesel_fuel', entity_fuel_used: 'sensor.diesel_used', entity_temp: 'sensor.diesel_room', entity_flue_temp: 'sensor.diesel_flue', entity_energy: 'sensor.diesel_energy', price_per_liter: 1.6 },
     build(ctl) {
@@ -617,6 +875,156 @@ const SCEN = [
       range(ctl, 'Puissance moteur', 'sensor.garage_power', 0, 500, 1, 5, 'W', W);
       set('sensor.garage_energy', 2.4, KWH);
     } },
+  { kind: 'mailbox', title: 'Boîte aux lettres', lang: true,
+    cfg: { entity_mail: 'binary_sensor.mailbox_mail', entity_parcel: 'binary_sensor.mailbox_parcel', entity_door: 'binary_sensor.mailbox_door', entity_count: 'counter.mailbox_letters', entity_reset: 'input_boolean.mailbox_reset', entity_battery: 'sensor.mailbox_battery' },
+    build(ctl) {
+      checks(ctl, [['Courrier', 'binary_sensor.mailbox_mail', true], ['Colis', 'binary_sensor.mailbox_parcel', false], ['Porte ouverte', 'binary_sensor.mailbox_door', false]]);
+      range(ctl, 'Lettres', 'counter.mailbox_letters', 0, 12, 1, 2, '');
+      set('input_boolean.mailbox_reset', 'on');
+      set('sensor.mailbox_battery', 86, { unit_of_measurement: '%', device_class: 'battery' });
+    } },
+  { kind: 'mailbox', title: 'Boîte à colis BOKS', lang: true,
+    cfg: { name: 'BOKS', box_model: 'boks', entity_door: 'binary_sensor.boks_door', entity_parcel: 'input_boolean.boks_parcel', entity_open: 'button.boks_open',
+      entity_battery: 'sensor.boks_battery', entity_battery_low: 'binary_sensor.boks_battery_low', entity_last_open: ['sensor.boks_last_code', 'sensor.boks_last_badge'] },
+    build(ctl) {
+      checks(ctl, [['Porte ouverte', 'binary_sensor.boks_door', false], ['Colis', 'input_boolean.boks_parcel', true], ['Pile faible', 'binary_sensor.boks_battery_low', false]]);
+      set('button.boks_open', 'unknown');
+      set('sensor.boks_battery', 78, { unit_of_measurement: '%', device_class: 'battery' });
+      set('sensor.boks_last_code', new Date(Date.now() - 3 * 3600000).toISOString(), { device_class: 'timestamp' });
+      set('sensor.boks_last_badge', new Date(Date.now() - 26 * 3600000).toISOString(), { device_class: 'timestamp' });
+    } },
+  { kind: 'smoke-detector', title: 'Détecteur de fumée', lang: true,
+    cfg: { name: 'Couloir', model: 'cylinder', entity_smoke: 'binary_sensor.smoke', entity_co: 'sensor.smoke_co', entity_test_button: 'button.smoke_test', entity_silence: 'siren.smoke', entity_battery: 'sensor.smoke_battery', entity_temperature: 'sensor.smoke_temp' },
+    build(ctl) {
+      select(ctl, 'Modèle', 'input_select.demo_sd_model', [['cylinder', 'Cylindre compact'], ['round', 'Rond']], this.cfg.model, (v) => {
+        this.cfg.model = v; const el = cards.find((e) => e._scen === this); if (el) { el.setConfig(scenCfg(this)); refresh(); }
+      });
+      checks(ctl, [['Fumée', 'binary_sensor.smoke', false]]);
+      range(ctl, 'CO', 'sensor.smoke_co', 0, 200, 1, 5, 'ppm', { unit_of_measurement: 'ppm' });
+      range(ctl, 'Batterie', 'sensor.smoke_battery', 0, 100, 1, 92, '%', { unit_of_measurement: '%', device_class: 'battery' });
+      set('sensor.smoke_temp', 20.5, T); set('button.smoke_test', 'unknown'); set('siren.smoke', 'off');
+    } },
+  { kind: 'cat-flap', title: 'Chatière connectée', lang: true,
+    cfg: { name: 'Chatière', entity: 'lock.cat_flap', entity_mode: 'select.cat_flap_mode', entity_battery: 'sensor.cat_flap_battery', entity_curfew: 'binary_sensor.cat_flap_curfew', entity_motion: 'binary_sensor.cat_flap_motion', entity_intruder: 'binary_sensor.cat_flap_intruder', pets: ['binary_sensor.felix', 'binary_sensor.luna'] },
+    build(ctl) {
+      set('lock.cat_flap', 'unlocked');
+      select(ctl, 'Mode', 'select.cat_flap_mode', [['unlocked', 'Ouverte'], ['locked_in', 'Entrée seule'], ['locked_out', 'Sortie seule'], ['locked_all', 'Verrouillée']], 'unlocked');
+      states['select.cat_flap_mode'].attributes = { options: ['unlocked', 'locked_in', 'locked_out', 'locked_all'] };
+      set('binary_sensor.felix', 'on', { friendly_name: 'Félix' }); set('binary_sensor.luna', 'off', { friendly_name: 'Luna' });
+      checks(ctl, [['Félix dedans', 'binary_sensor.felix', true], ['Luna dedans', 'binary_sensor.luna', false], ['Volet en mouvement', 'binary_sensor.cat_flap_motion', false], ['Couvre-feu', 'binary_sensor.cat_flap_curfew', false], ['Intrus', 'binary_sensor.cat_flap_intruder', false]]);
+      states['binary_sensor.felix'].attributes = { friendly_name: 'Félix' }; states['binary_sensor.luna'].attributes = { friendly_name: 'Luna' };
+      range(ctl, 'Piles', 'sensor.cat_flap_battery', 0, 100, 1, 80, '%', { unit_of_measurement: '%', device_class: 'battery' });
+    } },
+  { kind: 'pet-fountain', title: 'Fontaine à eau pour animaux', lang: true,
+    cfg: { name: 'Fontaine', entity: 'switch.fountain', entity_water_level: 'sensor.fountain_level', entity_filter: 'sensor.fountain_filter', entity_water_today: 'sensor.fountain_today', entity_drinking: 'binary_sensor.fountain_drinking', entity_light: 'switch.fountain_light', entity_mode: 'select.fountain_mode', entity_filter_reset: 'button.fountain_filter_reset', entity_clean: 'binary_sensor.fountain_clean' },
+    build(ctl) {
+      checks(ctl, [['Pompe', 'switch.fountain', true], ['Chat qui boit', 'binary_sensor.fountain_drinking', false], ['Lumière', 'switch.fountain_light', true], ['Nettoyage à faire', 'binary_sensor.fountain_clean', false]]);
+      range(ctl, 'Niveau', 'sensor.fountain_level', 0, 100, 1, 70, '%', { unit_of_measurement: '%' });
+      range(ctl, 'Filtre', 'sensor.fountain_filter', 0, 30, 1, 21, 'j', { unit_of_measurement: 'd' });
+      set('sensor.fountain_today', 184, { unit_of_measurement: 'mL' }); set('button.fountain_filter_reset', 'unknown');
+      select(ctl, 'Mode', 'select.fountain_mode', [['continuous', 'Continu'], ['intermittent', 'Intermittent'], ['sensor', 'Détection']], 'continuous');
+      states['select.fountain_mode'].attributes = { options: ['continuous', 'intermittent', 'sensor'] };
+    } },
+  { kind: 'water-softener', title: "Adoucisseur d'eau", lang: true,
+    cfg: { name: 'Adoucisseur Culligan', entity: 'select.softener_state', entity_flow: 'sensor.softener_flow', entity_capacity: 'sensor.softener_capacity', entity_salt: 'sensor.softener_salt', entity_hardness_in: 'sensor.softener_hin', entity_hardness_out: 'sensor.softener_hout', entity_today: 'sensor.softener_today', entity_regen_days: 'sensor.softener_regen', entity_power: 'sensor.softener_power' },
+    build(ctl) {
+      select(ctl, 'Phase', 'select.softener_state', [['service', 'Service'], ['backwash', 'Contre-lavage'], ['brine', 'Saumure'], ['rinse', 'Rinçage'], ['idle', 'Veille'], ['off', 'Arrêt']], 'service');
+      range(ctl, 'Débit', 'sensor.softener_flow', 0, 30, 0.5, 12, 'L/min', { unit_of_measurement: 'L/min' });
+      range(ctl, 'Sel', 'sensor.softener_salt', 0, 100, 1, 65, '%', { unit_of_measurement: '%' });
+      range(ctl, 'Capacité restante', 'sensor.softener_capacity', 0, 100, 1, 72, '%', { unit_of_measurement: '%' });
+      set('sensor.softener_hin', 32, { unit_of_measurement: '°f' }); set('sensor.softener_hout', 2, { unit_of_measurement: '°f' }); set('sensor.softener_today', 286, { unit_of_measurement: 'L' }); set('sensor.softener_regen', 3, { unit_of_measurement: 'd' }); set('sensor.softener_power', 4, { unit_of_measurement: 'W' });
+    } },
+  { kind: 'rain-gauge', title: 'Pluviomètre', lang: true,
+    cfg: { name: 'Pluviomètre jardin', entity: 'sensor.rain_rate', entity_hour: 'sensor.rain_1h', entity_day: 'sensor.rain_24h', entity_week: 'sensor.rain_week', entity_month: 'sensor.rain_month', entity_year: 'sensor.rain_year', entity_last: 'sensor.rain_last', entity_battery: 'sensor.rain_battery', entity_signal: 'sensor.rain_signal' },
+    build(ctl) {
+      range(ctl, 'Intensité', 'sensor.rain_rate', 0, 80, 0.5, 4.5, 'mm/h', { unit_of_measurement: 'mm/h' });
+      range(ctl, 'Pluie du jour', 'sensor.rain_24h', 0, 60, 0.5, 14, 'mm', { unit_of_measurement: 'mm' });
+      range(ctl, 'Batterie', 'sensor.rain_battery', 0, 100, 1, 78, '%', { unit_of_measurement: '%', device_class: 'battery' });
+      set('sensor.rain_1h', 3.2, { unit_of_measurement: 'mm' }); set('sensor.rain_week', 31.5, { unit_of_measurement: 'mm' }); set('sensor.rain_month', 88, { unit_of_measurement: 'mm' }); set('sensor.rain_year', 640, { unit_of_measurement: 'mm' });
+      set('sensor.rain_last', new Date(Date.now() - 3 * 3600e3).toISOString(), { device_class: 'timestamp' }); set('sensor.rain_signal', 72, { unit_of_measurement: '%' });
+    } },
+  { kind: 'plant-monitor', title: 'Moniteur de plante', lang: true,
+    cfg: { name: 'Schefflera salon', entity_moisture: 'sensor.plant_moisture', entity_temperature: 'sensor.plant_temperature', entity_conductivity: 'sensor.plant_conductivity', entity_brightness: 'sensor.plant_illuminance', entity_battery: 'sensor.plant_battery', entity_rssi: 'sensor.plant_rssi', min_moisture: 20, min_temperature: 12, min_brightness: 500, min_conductivity: 150 },
+    build(ctl) {
+      range(ctl, 'Humidité du sol', 'sensor.plant_moisture', 0, 100, 1, 45, '%', { unit_of_measurement: '%' });
+      range(ctl, 'Température', 'sensor.plant_temperature', 0, 35, 0.5, 21.5, '°C', T);
+      range(ctl, 'Conductivité', 'sensor.plant_conductivity', 0, 1500, 10, 420, 'µS/cm', { unit_of_measurement: 'µS/cm' });
+      range(ctl, 'Luminosité', 'sensor.plant_illuminance', 0, 30000, 100, 8000, 'lx', { unit_of_measurement: 'lx', device_class: 'illuminance' });
+      range(ctl, 'Batterie', 'sensor.plant_battery', 0, 100, 1, 82, '%', { unit_of_measurement: '%', device_class: 'battery' });
+      set('sensor.plant_rssi', -61, { unit_of_measurement: 'dBm' });
+    } },
+  { kind: 'humidifier', title: 'Humidificateur', lang: true,
+    cfg: { name: 'Humidificateur Smartmi', style: 'smartmi', entity: 'switch.demo_hum', humidity: 'sensor.demo_hum_rh', target_humidity: 'number.demo_hum_target', temperature: 'sensor.demo_hum_temp', fan_speed: 'select.demo_hum_fan', mode: 'select.demo_hum_mode', water_level: 'sensor.demo_hum_water' },
+    build(ctl) {
+      select(ctl, 'Marche', 'switch.demo_hum', [['on', 'Marche'], ['off', 'Arrêt']], 'on');
+      range(ctl, 'Humidité', 'sensor.demo_hum_rh', 20, 80, 1, 48, '%', { unit_of_measurement: '%' });
+      set('number.demo_hum_target', 60, { min: 30, max: 80, step: 1 });
+      range(ctl, 'Température', 'sensor.demo_hum_temp', 10, 30, 0.5, 21.4, '°C', T);
+      select(ctl, 'Ventilateur', 'select.demo_hum_fan', [['auto', 'auto'], ['1', '1'], ['2', '2'], ['3', '3']], 'auto');
+      select(ctl, 'Mode', 'select.demo_hum_mode', [['Auto', 'Auto'], ['Dry', 'Dry'], ['Clean', 'Clean']], 'Auto');
+      states['select.demo_hum_fan'].attributes = { options: ['auto', '1', '2', '3'] }; states['select.demo_hum_mode'].attributes = { options: ['Auto', 'Dry', 'Clean'] };
+      range(ctl, 'Niveau d\'eau', 'sensor.demo_hum_water', 0, 100, 1, 70, '%', { unit_of_measurement: '%' });
+    } },
+  { kind: 'fan-heater', title: 'Chauffage soufflant', lang: true,
+    cfg: { name: 'Soufflant bureau', entity_status: 'switch.fh_status', entity_power: 'sensor.fh_power', entity_energy: 'sensor.fh_energy', price_per_kwh: 0.25, entity_temp: 'sensor.fh_room', entity_target_temp: 'number.fh_target', entity_timer: 'sensor.fh_timer', entity_alarm: 'binary_sensor.fh_alarm' },
+    build(ctl) {
+      select(ctl, 'Marche', 'switch.fh_status', [['on', 'Marche / On'], ['off', 'Arrêt / Off']], 'on');
+      range(ctl, 'Puissance', 'sensor.fh_power', 0, 2200, 10, 2000, 'W', { unit_of_measurement: 'W', device_class: 'power' });
+      range(ctl, 'Pièce', 'sensor.fh_room', 5, 30, 0.5, 18.5, '°C', T);
+      checks(ctl, [['Alarme', 'binary_sensor.fh_alarm', false]]);
+      set('sensor.fh_energy', 3.4, { unit_of_measurement: 'kWh' }); set('number.fh_target', 21, { unit_of_measurement: '°C' }); set('sensor.fh_timer', 75, { unit_of_measurement: 'min' });
+    } },
+  { kind: 'heat-meter', title: 'Compteur de chaleur', lang: true,
+    cfg: { name: 'Chauffage urbain', entity_energy: 'sensor.hm_energy', entity_supply_temp: 'sensor.hm_tv', entity_return_temp: 'sensor.hm_tr', entity_power: 'sensor.hm_power', entity_flow: 'sensor.hm_flow', entity_water_volume: 'sensor.hm_volume', entity_room_temp: 'sensor.hm_room' },
+    build(ctl) {
+      range(ctl, 'Départ', 'sensor.hm_tv', 20, 80, 0.5, 43, '°C', T);
+      range(ctl, 'Retour', 'sensor.hm_tr', 20, 70, 0.5, 35, '°C', T);
+      range(ctl, 'Puissance', 'sensor.hm_power', 0, 20, 0.1, 1, 'kW', { unit_of_measurement: 'kW', device_class: 'power' });
+      range(ctl, 'Débit', 'sensor.hm_flow', 0, 1000, 5, 123, 'L/h', { unit_of_measurement: 'L/h' });
+      set('sensor.hm_energy', 57.392, { unit_of_measurement: 'MWh', device_class: 'energy' }); set('sensor.hm_volume', 7380.4, { unit_of_measurement: 'm³' });
+      range(ctl, 'Pièce', 'sensor.hm_room', 10, 30, 0.1, 21.8, '°C', T);
+    } },
+  { kind: 'inflatable-spa', title: 'Spa gonflable', lang: true,
+    cfg: { name: 'Spa jardin', entity_status: 'climate.spa_inf', entity_heater: 'switch.spa_heat', entity_filter: 'switch.spa_filt', entity_bubbles: 'switch.spa_bub', entity_jets: 'switch.spa_jet', entity_light: 'light.spa_led', entity_cover: 'cover.spa_lid', entity_power: 'sensor.spa_pw', entity_energy: 'sensor.spa_en', price_per_kwh: 0.25, entity_temp: 'sensor.spa_tw', entity_target_temp: 'climate.spa_inf', entity_ph: 'sensor.inf_ph', entity_chlorine: 'sensor.spa_cl', entity_timer: 'sensor.spa_tm' },
+    build(ctl) {
+      checks(ctl, [['Chauffage', 'switch.spa_heat', true], ['Filtre', 'switch.spa_filt', true], ['Bulles', 'switch.spa_bub', false], ['Jets', 'switch.spa_jet', false], ['Lumière', 'light.spa_led', false]]);
+      select(ctl, 'Couvercle', 'cover.spa_lid', [['open', 'Ouvert / Open'], ['closed', 'Fermé / Closed']], 'open');
+      range(ctl, 'Eau', 'sensor.spa_tw', 10, 45, 0.5, 34, '°C', T);
+      range(ctl, 'Puissance', 'sensor.spa_pw', 0, 2600, 10, 2050, 'W', { unit_of_measurement: 'W', device_class: 'power' });
+      range(ctl, 'pH', 'sensor.inf_ph', 6, 8.5, 0.1, 7.4, '', {});
+      set('climate.spa_inf', 'heat', { temperature: 38, hvac_action: 'heating' });
+      set('sensor.spa_en', 12.5, { unit_of_measurement: 'kWh' }); set('sensor.spa_cl', 1.8, { unit_of_measurement: 'mg/L' }); set('sensor.spa_tm', 140, { unit_of_measurement: 'min' });
+    } },
+  { kind: 'smart-tap', title: 'Robinet connecté', lang: true,
+    cfg: { name: 'Robinet jardin', entity: 'valve.garden_tap', entity_flow: 'sensor.tap_flow', entity_today: 'sensor.tap_today', entity_remaining: 'sensor.tap_left', entity_duration: 'number.tap_duration', entity_schedule: 'switch.tap_schedule', entity_rain: 'binary_sensor.tap_rain', entity_moisture: 'sensor.tap_moisture', entity_battery: 'sensor.tap_battery', entity_signal: 'sensor.tap_lqi' },
+    build(ctl) {
+      select(ctl, 'Vanne', 'valve.garden_tap', [['closed', 'Fermée / Closed'], ['open', 'Ouverte / Open']], 'open');
+      range(ctl, 'Débit', 'sensor.tap_flow', 0, 30, 0.5, 8, 'L/min', { unit_of_measurement: 'L/min' });
+      range(ctl, 'Humidité du sol', 'sensor.tap_moisture', 0, 100, 1, 42, '%', { unit_of_measurement: '%' });
+      range(ctl, 'Batterie', 'sensor.tap_battery', 0, 100, 1, 86, '%', { unit_of_measurement: '%', device_class: 'battery' });
+      checks(ctl, [['Pluie', 'binary_sensor.tap_rain', false], ['Programme', 'switch.tap_schedule', true]]);
+      set('sensor.tap_today', 128, { unit_of_measurement: 'L' }); set('sensor.tap_left', 12, { unit_of_measurement: 'min' }); set('number.tap_duration', 15, { unit_of_measurement: 'min' }); set('sensor.tap_lqi', 180);
+    } },
+  { kind: 'water-valve', title: 'Vanne motorisée', lang: true,
+    cfg: { name: "Arrivée d'eau", entity: 'valve.water_main', entity_flow: 'sensor.main_flow', entity_total: 'sensor.main_total', entity_leak: 'binary_sensor.main_leak', entity_battery: 'sensor.main_battery', entity_temperature: 'sensor.main_temp', entity_pressure: 'sensor.main_pressure' },
+    build(ctl) {
+      select(ctl, 'Vanne', 'valve.water_main', [['open', 'Ouverte / Open'], ['closed', 'Fermée / Closed'], ['opening', 'Ouverture'], ['closing', 'Fermeture']], 'open');
+      range(ctl, 'Position', 'sensor.main_position', 0, 100, 1, 100, '%', { unit_of_measurement: '%' });
+      range(ctl, 'Débit', 'sensor.main_flow', 0, 3, 0.1, 0.8, 'm³/h', { unit_of_measurement: 'm³/h' });
+      range(ctl, 'Température', 'sensor.main_temp', -5, 30, 0.5, 14, '°C', T);
+      checks(ctl, [['Fuite', 'binary_sensor.main_leak', false]]);
+      range(ctl, 'Batterie', 'sensor.main_battery', 0, 100, 1, 72, '%', { unit_of_measurement: '%', device_class: 'battery' });
+      set('sensor.main_total', 312, { unit_of_measurement: 'm³' }); set('sensor.main_pressure', 3.1, { unit_of_measurement: 'bar' });
+    } },
+  { kind: 'leak-detector', title: "Détecteur de fuite d'eau", lang: true,
+    cfg: { name: "Sous l'évier", entity_leak: 'binary_sensor.leak_sink', entity_valve: 'valve.water_main_leak', entity_siren: 'siren.leak', entity_battery: 'sensor.leak_battery', entity_temperature: 'sensor.leak_temp' },
+    build(ctl) {
+      checks(ctl, [['Fuite', 'binary_sensor.leak_sink', false]]);
+      select(ctl, 'Vanne', 'valve.water_main_leak', [['open', 'Ouverte / Open'], ['closed', 'Fermée / Closed']], 'open');
+      range(ctl, 'Température', 'sensor.leak_temp', -5, 30, 0.5, 18, '°C', T);
+      range(ctl, 'Batterie', 'sensor.leak_battery', 0, 100, 1, 88, '%', { unit_of_measurement: '%', device_class: 'battery' });
+      set('siren.leak', 'off');
+    } },
   { kind: 'sauna', title: 'Sauna', lang: true,
     cfg: { entity: 'climate.sauna', entity_temp: 'sensor.sauna_temp', entity_humidity: 'sensor.sauna_humidity', entity_power: 'sensor.sauna_power', entity_energy: 'sensor.sauna_energy', price_per_kwh: 0.2 },
     build(ctl) {
@@ -627,35 +1035,482 @@ const SCEN = [
       range(ctl, 'Puissance poêle', 'sensor.sauna_power', 0, 9000, 50, 6000, 'W', W);
       set('sensor.sauna_energy', 18.5, KWH);
     } },
-  { kind: 'tesla', title: 'Tesla', lang: true,
-    cfg: { entity_battery: 'sensor.tesla_battery', entity_range: 'sensor.tesla_range', entity_odometer: 'sensor.tesla_odometer', entity_status: 'binary_sensor.tesla_status', entity_shift: 'sensor.tesla_shift',
-      entity_location: 'device_tracker.tesla', entity_charging: 'sensor.tesla_charging', entity_charge_rate: 'sensor.tesla_charge_rate', entity_charge_power: 'sensor.tesla_charger_power',
-      entity_charge_energy: 'sensor.tesla_energy_added', entity_charge_end: 'sensor.tesla_full', entity_charge_limit: 'number.tesla_limit', entity_charge_switch: 'switch.tesla_charge',
-      entity_outside_temp: 'sensor.tesla_outside', entity_inside_temp: 'sensor.tesla_inside', entity_climate: 'climate.tesla', entity_lock: 'lock.tesla', entity_frunk: 'cover.tesla_frunk', entity_trunk: 'cover.tesla_trunk',
-      entity_windows: 'cover.tesla_windows', entity_charge_port: 'cover.tesla_port', entity_sentry: 'switch.tesla_sentry', entity_flash: 'button.tesla_flash', entity_honk: 'button.tesla_honk', entity_wake: 'button.tesla_wake',
-      entity_door_driver_front: 'binary_sensor.tesla_df', entity_door_driver_rear: 'binary_sensor.tesla_dr', entity_door_passenger_front: 'binary_sensor.tesla_pf', entity_door_passenger_rear: 'binary_sensor.tesla_pr',
-      entity_tire_fl: 'sensor.tesla_fl', entity_tire_fr: 'sensor.tesla_fr', entity_tire_rl: 'sensor.tesla_rl', entity_tire_rr: 'sensor.tesla_rr', price_per_kwh: 0.2, tire_min: 2.5 },
+  { kind: 'water-pump', title: 'Pompe à eau', lang: true,
+    cfg: { entity: 'switch.water_pump', entity_power: 'sensor.water_pump_power', entity_flow: 'sensor.water_pump_flow', entity_pressure: 'sensor.water_pump_pressure', entity_level: 'sensor.rain_tank_level', entity_energy: 'sensor.water_pump_energy', price_per_kwh: 0.2 },
     build(ctl) {
-      const KM = { unit_of_measurement: 'km' }, BAR = { unit_of_measurement: 'bar' }, ago = (id, h) => { states[id].last_changed = new Date(Date.now() - h * 36e5).toISOString(); };
-      select(ctl, 'Charge', 'sensor.tesla_charging', [['stopped', 'Arrêtée / Stopped'], ['charging', 'En charge / Charging'], ['complete', 'Terminée / Complete'], ['disconnected', 'Débranchée / Unplugged']], 'stopped'); ago('sensor.tesla_charging', 2);
-      select(ctl, 'Sélecteur', 'sensor.tesla_shift', [['p', 'P'], ['d', 'D'], ['r', 'R']], 'p'); ago('sensor.tesla_shift', 3);
-      range(ctl, 'Batterie', 'sensor.tesla_battery', 0, 100, 1, 80, '%', { unit_of_measurement: '%' });
-      range(ctl, 'Pneu arrière droit', 'sensor.tesla_rr', 1.5, 3.5, 0.1, 2.9, 'bar', BAR);
-      [['fl', 2.9], ['fr', 2.9], ['rl', 2.8]].forEach(([k, v]) => set(`sensor.tesla_${k}`, v, BAR));
-      set('sensor.tesla_range', 406.1, KM); set('sensor.tesla_odometer', 10673, KM); set('device_tracker.tesla', 'home');
-      set('sensor.tesla_charge_rate', 0, { unit_of_measurement: 'km/h' }); set('sensor.tesla_charger_power', 0, { unit_of_measurement: 'kW' }); set('sensor.tesla_energy_added', 14.4, KWH);
-      set('sensor.tesla_full', new Date(Date.now() + 54e5).toISOString()); set('number.tesla_limit', 80, { min: 50, max: 100, step: 1 }); set('switch.tesla_charge', 'off'); set('switch.tesla_sentry', 'on');
-      set('sensor.tesla_outside', 14.5, T); set('sensor.tesla_inside', 19.8, T); set('climate.tesla', 'off', { temperature: 21, min_temp: 15, max_temp: 28, target_temp_step: 0.5 }); set('lock.tesla', 'locked');
-      [['frunk', 'closed'], ['trunk', 'closed'], ['windows', 'closed'], ['port', 'open']].forEach(([k, v]) => set(`cover.tesla_${k}`, v, { _travel: 1 }));
-      ['flash', 'honk', 'wake'].forEach((k) => set(`button.tesla_${k}`, 'unknown'));
-      checks(ctl, [['En ligne', 'binary_sensor.tesla_status', true], ['Porte conducteur', 'binary_sensor.tesla_df', false], ['Arrière conducteur', 'binary_sensor.tesla_dr', false], ['Porte passager', 'binary_sensor.tesla_pf', false], ['Arrière passager', 'binary_sensor.tesla_pr', false]]);
+      select(ctl, 'État', 'switch.water_pump', [['on', 'Marche / On'], ['off', 'Arrêt / Off']], 'on');
+      range(ctl, 'Débit', 'sensor.water_pump_flow', 0, 40, 0.5, 22, 'L/min', { unit_of_measurement: 'L/min' });
+      range(ctl, 'Pression', 'sensor.water_pump_pressure', 0, 6, 0.1, 2.8, 'bar', { unit_of_measurement: 'bar' });
+      range(ctl, 'Niveau cuve', 'sensor.rain_tank_level', 0, 100, 1, 64, '%', { unit_of_measurement: '%' });
+      range(ctl, 'Puissance', 'sensor.water_pump_power', 0, 1200, 10, 750, 'W', W);
+      set('sensor.water_pump_energy', 1.6, KWH);
+    } },
+  { kind: 'industrial-pump', title: 'Pompe industrielle', lang: true,
+    cfg: { entity: 'switch.process_pump', entity_power: 'sensor.process_pump_power', entity_flow: 'sensor.process_pump_flow', entity_pressure: 'sensor.process_pump_pressure', entity_temp: 'sensor.process_pump_motor_temp', entity_fault: 'binary_sensor.process_pump_fault', entity_runtime: 'sensor.process_pump_runtime', entity_energy: 'sensor.process_pump_energy', price_per_kwh: 0.2 },
+    build(ctl) {
+      select(ctl, 'État', 'switch.process_pump', [['on', 'Marche / On'], ['off', 'Arrêt / Off']], 'on');
+      select(ctl, 'Défaut', 'binary_sensor.process_pump_fault', [['off', 'Non / No'], ['on', 'Oui / Yes']], 'off');
+      range(ctl, 'Débit', 'sensor.process_pump_flow', 0, 12, 0.1, 8.4, 'm³/h', { unit_of_measurement: 'm³/h' });
+      range(ctl, 'Pression', 'sensor.process_pump_pressure', 0, 16, 0.1, 8.5, 'bar', { unit_of_measurement: 'bar' });
+      range(ctl, 'Temp. moteur', 'sensor.process_pump_motor_temp', 20, 110, 1, 62, '°C', T);
+      range(ctl, 'Puissance', 'sensor.process_pump_power', 0, 7500, 50, 5500, 'W', W);
+      set('sensor.process_pump_runtime', 6.4, { unit_of_measurement: 'h' }); set('sensor.process_pump_energy', 35.2, KWH);
+    } },
+  { kind: 'pool-robot', title: 'Robot de piscine', lang: true,
+    cfg: { entity: 'vacuum.pool_robot', entity_switch: 'switch.pool_robot_plug', entity_power: 'sensor.pool_robot_power', entity_filter: 'sensor.pool_robot_filter', entity_water_level: 'sensor.pool_water_level', entity_water_temp: 'sensor.pool_water_temp', entity_time: 'sensor.pool_robot_time_left', entity_mode: 'select.pool_robot_mode' },
+    build(ctl) {
+      set('vacuum.pool_robot', 'cleaning', { friendly_name: 'Robot piscine' });
+      ROBOT_SEL['vacuum.pool_robot'] = select(ctl, 'État', 'vacuum.pool_robot', [['cleaning', 'Nettoyage / Cleaning'], ['returning', 'Remontée / Coming up'], ['paused', 'En pause / Paused'], ['idle', 'Au repos / Idle'], ['error', 'Erreur / Error']], 'cleaning');
+      range(ctl, 'Filtre (saleté)', 'sensor.pool_robot_filter', 0, 100, 1, 35, '%', { unit_of_measurement: '%' });
+      range(ctl, 'Niveau d’eau', 'sensor.pool_water_level', 0, 100, 1, 90, '%', { unit_of_measurement: '%' });
+      range(ctl, 'Temps restant', 'sensor.pool_robot_time_left', 0, 180, 1, 95, 'min', { unit_of_measurement: 'min' });
+      select(ctl, 'Prise', 'switch.pool_robot_plug', [['on', 'Marche / On'], ['off', 'Arrêt / Off']], 'on');
+      range(ctl, 'Puissance', 'sensor.pool_robot_power', 0, 250, 5, 160, 'W', W);
+      set('sensor.pool_water_temp', 26.5, T); set('select.pool_robot_mode', 'Fond + parois');
+    } },
+  { kind: 'sump-pump', title: 'Pompe de relevage', lang: true,
+    cfg: { entity: 'switch.sump_pump', entity_power: 'sensor.sump_pump_power', entity_level: 'sensor.sump_pit_level', entity_float: 'binary_sensor.sump_high_float', entity_starts: 'sensor.sump_pump_starts_today', entity_energy: 'sensor.sump_pump_energy', price_per_kwh: 0.2 },
+    build(ctl) {
+      select(ctl, 'État', 'switch.sump_pump', [['on', 'Marche / On'], ['off', 'Arrêt / Off']], 'on');
+      range(ctl, 'Niveau fosse', 'sensor.sump_pit_level', 0, 100, 1, 45, '%', { unit_of_measurement: '%' });
+      select(ctl, 'Flotteur alarme', 'binary_sensor.sump_high_float', [['off', 'Bas / Low'], ['on', 'Haut / High']], 'off');
+      range(ctl, 'Puissance', 'sensor.sump_pump_power', 0, 800, 10, 420, 'W', W);
+      set('sensor.sump_pump_starts_today', 14, {}); set('sensor.sump_pump_energy', 0.35, KWH);
+    } },
+  { kind: 'rainwater-tank', title: "Citerne d'eau de pluie + hydrophore", lang: true,
+    cfg: { entity: 'switch.hydrophore', entity_power: 'sensor.hydrophore_power', entity_level: 'sensor.citerne_level', tank_capacity: 5000, entity_pressure: 'sensor.hydrophore_pressure', entity_flow: 'sensor.hydrophore_flow', entity_tank_rain: 'binary_sensor.rain', entity_mains: 'switch.appoint_eau_ville', entity_low_float: 'binary_sensor.citerne_low_float', entity_starts: 'sensor.hydrophore_starts_today', entity_energy: 'sensor.hydrophore_energy', price_per_kwh: 0.2516 },
+    build(ctl) {
+      select(ctl, 'État pompe', 'switch.hydrophore', [['on', 'Marche / On'], ['off', 'Arrêt / Off']], 'on');
+      range(ctl, 'Niveau citerne', 'sensor.citerne_level', 0, 100, 1, 62, '%', { unit_of_measurement: '%' });
+      select(ctl, 'Pluie', 'binary_sensor.rain', [['off', 'Non / No'], ['on', 'Oui / Yes']], 'on');
+      select(ctl, 'Appoint eau de ville', 'switch.appoint_eau_ville', [['off', 'Arrêt / Off'], ['on', 'Actif / On']], 'off');
+      select(ctl, 'Flotteur niveau bas', 'binary_sensor.citerne_low_float', [['off', 'Normal'], ['on', 'Bas / Low']], 'off');
+      range(ctl, 'Puissance', 'sensor.hydrophore_power', 0, 1200, 10, 780, 'W', W);
+      range(ctl, 'Pression', 'sensor.hydrophore_pressure', 0, 8, 0.1, 3.4, 'bar', { unit_of_measurement: 'bar' });
+      range(ctl, 'Débit', 'sensor.hydrophore_flow', 0, 40, 1, 22, 'L/min', { unit_of_measurement: 'L/min' });
+      set('sensor.hydrophore_starts_today', 18, {}); set('sensor.hydrophore_energy', 1.4, KWH);
+    } },
+  { kind: 'ups', title: 'Onduleur', lang: true,
+    cfg: { entity: 'sensor.ups_status_data', entity_charge: 'sensor.ups_battery_charge', entity_runtime: 'sensor.ups_battery_runtime', entity_load: 'sensor.ups_load', entity_power: 'sensor.ups_power', entity_input_voltage: 'sensor.ups_input_voltage' },
+    build(ctl) {
+      select(ctl, 'Statut NUT', 'sensor.ups_status_data', [['OL', 'OL (secteur)'], ['OL CHRG', 'OL CHRG (charge)'], ['OB DISCHRG', 'OB (sur batterie)'], ['OB LB', 'OB LB (batterie faible)'], ['OL RB', 'OL RB (batterie à remplacer)'], ['OFF', 'OFF']], 'OL');
+      range(ctl, 'Batterie', 'sensor.ups_battery_charge', 0, 100, 1, 100, '%', { unit_of_measurement: '%', device_class: 'battery' });
+      range(ctl, 'Autonomie', 'sensor.ups_battery_runtime', 0, 7200, 60, 2460, 's', { unit_of_measurement: 's' }, (v) => `${Math.round(v / 60)} min`);
+      range(ctl, 'Charge', 'sensor.ups_load', 0, 100, 1, 34, '%', { unit_of_measurement: '%' });
+      range(ctl, 'Tension entrée', 'sensor.ups_input_voltage', 0, 250, 1, 231, 'V', { unit_of_measurement: 'V' });
+      set('sensor.ups_power', 145, W);
+    } },
+  { kind: 'mini-pc', title: 'Mini PC (BMAX B9 Max)', lang: true,
+    cfg: { entity: 'binary_sensor.minipc_ping', entity_cpu: 'sensor.minipc_cpu', entity_cpu_temp: 'sensor.minipc_cpu_temp', entity_ram: 'sensor.minipc_ram', entity_disk: 'sensor.minipc_disk', entity_net_down: 'sensor.minipc_rx', entity_net_up: 'sensor.minipc_tx', entity_uptime: 'sensor.minipc_last_boot', entity_power: 'sensor.minipc_power' },
+    build(ctl) {
+      select(ctl, 'Ping', 'binary_sensor.minipc_ping', [['on', 'En ligne / Online'], ['off', 'Éteint / Off'], ['unavailable', 'Indisponible']], 'on');
+      range(ctl, 'CPU', 'sensor.minipc_cpu', 0, 100, 1, 42, '%', { unit_of_measurement: '%' });
+      range(ctl, 'Temp. CPU', 'sensor.minipc_cpu_temp', 30, 100, 1, 58, '°C', T);
+      range(ctl, 'RAM', 'sensor.minipc_ram', 0, 100, 1, 63, '%', { unit_of_measurement: '%' });
+      range(ctl, 'Disque', 'sensor.minipc_disk', 0, 100, 1, 47, '%', { unit_of_measurement: '%' });
+      range(ctl, 'Réception', 'sensor.minipc_rx', 0, 100, 0.1, 12.5, 'MB/s', { unit_of_measurement: 'MB/s' });
+      range(ctl, 'Envoi', 'sensor.minipc_tx', 0, 100, 0.1, 1.8, 'MB/s', { unit_of_measurement: 'MB/s' });
+      set('sensor.minipc_last_boot', new Date(Date.now() - 3 * 86400e3 - 5 * 3600e3).toISOString(), { device_class: 'timestamp' });
+      set('sensor.minipc_power', 14, W);
+    } },
+  { kind: 'nas', title: 'NAS (Synology DS423+)', lang: true,
+    cfg: { entity_volume: 'sensor.ds423_volume_1_status', entity_volume_used: 'sensor.ds423_volume_1_volume_used', entity_cpu: 'sensor.ds423_cpu_utilization_total', entity_ram: 'sensor.ds423_memory_usage_real', entity_temp: 'sensor.ds423_temperature', entity_net_down: 'sensor.ds423_download_throughput', entity_net_up: 'sensor.ds423_upload_throughput',
+      entity_drive_1: 'sensor.ds423_drive_1_status', entity_drive_2: 'sensor.ds423_drive_2_status', entity_drive_3: 'sensor.ds423_drive_3_status', entity_drive_4: 'sensor.ds423_drive_4_status',
+      entity_drive_1_temp: 'sensor.ds423_drive_1_temperature', entity_drive_2_temp: 'sensor.ds423_drive_2_temperature', entity_drive_3_temp: 'sensor.ds423_drive_3_temperature', entity_drive_4_temp: 'sensor.ds423_drive_4_temperature', entity_update: 'update.ds423_dsm_update' },
+    build(ctl) {
+      select(ctl, 'Volume', 'sensor.ds423_volume_1_status', [['normal', 'Normal'], ['degraded', 'Dégradé / Degraded'], ['unavailable', 'Indisponible']], 'normal');
+      range(ctl, 'Volume utilisé', 'sensor.ds423_volume_1_volume_used', 0, 100, 1, 68, '%', { unit_of_measurement: '%' });
+      range(ctl, 'CPU', 'sensor.ds423_cpu_utilization_total', 0, 100, 1, 23, '%', { unit_of_measurement: '%' });
+      range(ctl, 'Temp.', 'sensor.ds423_temperature', 25, 80, 1, 41, '°C', T);
+      range(ctl, 'Téléchargement', 'sensor.ds423_download_throughput', 0, 120000, 100, 18400, 'kB/s', { unit_of_measurement: 'kB/s' });
+      range(ctl, 'Envoi', 'sensor.ds423_upload_throughput', 0, 120000, 100, 3200, 'kB/s', { unit_of_measurement: 'kB/s' });
+      select(ctl, 'Disque 3', 'sensor.ds423_drive_3_status', [['normal', 'Normal'], ['failing', 'Défaillant / Failing'], ['not_use', 'Vide / Empty']], 'normal');
+      select(ctl, 'MAJ DSM', 'update.ds423_dsm_update', [['off', 'À jour'], ['on', 'Disponible']], 'on');
+      set('sensor.ds423_memory_usage_real', 37, { unit_of_measurement: '%' });
+      ['1', '2', '4'].forEach((n) => set(`sensor.ds423_drive_${n}_status`, 'normal'));
+      [34, 36, 37, 35].forEach((t, i) => set(`sensor.ds423_drive_${i + 1}_temperature`, t, T));
+    } },
+  ...[['apple_tv_4k', 'Apple TV 4K', 'Netflix', 'Stranger Things', 'S4 · E1'], ['shield_tv_pro', 'NVIDIA Shield TV Pro', 'Netflix', 'Stranger Things', 'S4 · E1'], ['xiaomi_tv_box_s', 'Xiaomi TV Box S', 'YouTube', 'Lo-fi beats', 'Lofi Girl'], ['freebox_pop', 'Freebox Player Pop', 'Freebox TV', 'France 2', 'Journal de 20h']].map(([model, title, app, mt, ma]) => ({
+    kind: 'tv-box', title: `Box TV (${title})`, lang: true,
+    cfg: { entity: `media_player.${model}`, model, entity_power: `sensor.${model}_power` },
+    build(ctl) {
+      const id = `media_player.${model}`;
+      select(ctl, 'État', id, [['playing', 'Lecture / Playing'], ['paused', 'Pause'], ['idle', 'Accueil / Idle'], ['buffering', 'Chargement'], ['standby', 'Veille'], ['off', 'Éteint / Off']], 'playing', () => { states[id].attributes = ATTR; });
+      const ATTR = { app_name: app, media_title: mt, media_artist: ma, media_duration: 3000, media_position: 1100, media_position_updated_at: new Date().toISOString(), volume_level: 0.35, is_volume_muted: false, supported_features: 152511,
+        entity_picture: `data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 9'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='${model === 'shield_tv_pro' ? '#b3001b' : model === 'xiaomi_tv_box_s' ? '#5b3cc4' : '#0d47a1'}'/><stop offset='1' stop-color='#120a1c'/></linearGradient></defs><rect width='16' height='9' fill='url(#g)'/><circle cx='11.5' cy='3' r='1.6' fill='#ffd36b' opacity='.85'/><path d='M0 9 L5 4.5 L8 7 L11 5 L16 9Z' fill='#000' opacity='.55'/></svg>`)}` };
+      states[id].attributes = ATTR;
+      set(`sensor.${model}_power`, 6.5, W);
+    } })),
+  { kind: 'scale', title: 'Balance Withings', lang: true,
+    cfg: { entity_weight: 'sensor.withings_weight', entity_fat_ratio: 'sensor.withings_fat_ratio', entity_muscle_mass: 'sensor.withings_muscle_mass', entity_bone_mass: 'sensor.withings_bone_mass', entity_hydration: 'sensor.withings_hydration', entity_heart_pulse: 'sensor.withings_heart_pulse', entity_weight_goal: 'sensor.withings_weight_goal', height: 178 },
+    build(ctl) {
+      range(ctl, 'Poids', 'sensor.withings_weight', 40, 140, 0.1, 74.6, 'kg', { unit_of_measurement: 'kg', device_class: 'weight' });
+      range(ctl, 'Masse grasse', 'sensor.withings_fat_ratio', 5, 45, 0.1, 18.4, '%', { unit_of_measurement: '%' });
+      range(ctl, 'Objectif', 'sensor.withings_weight_goal', 40, 140, 0.5, 72, 'kg', { unit_of_measurement: 'kg' });
+      set('sensor.withings_muscle_mass', 57.9, { unit_of_measurement: 'kg' }); set('sensor.withings_bone_mass', 3.1, { unit_of_measurement: 'kg' });
+      set('sensor.withings_hydration', 41.2, { unit_of_measurement: 'kg' }); set('sensor.withings_heart_pulse', 64, { unit_of_measurement: 'bpm' });
+    } },
+  { kind: 'underfloor-heating', title: 'Plancher chauffant', lang: true,
+    cfg: { entity: 'climate.underfloor', entity_floor_temp: 'sensor.floor_temp', entity_water_temp: 'sensor.underfloor_flow_temp', entity_power: 'sensor.underfloor_power', entity_energy: 'sensor.underfloor_energy', price_per_kwh: 0.2 },
+    build(ctl) {
+      select(ctl, 'Mode', 'climate.underfloor', [['heat', 'Chauffe / Heat'], ['off', 'Arrêt / Off']], 'heat');
+      states['climate.underfloor'].attributes = { current_temperature: 19.6, temperature: 21, hvac_action: 'heating', min_temp: 5, max_temp: 30, target_temp_step: 0.5 };
+      range(ctl, 'Température sol', 'sensor.floor_temp', 15, 35, 0.5, 25.5, '°C', T);
+      range(ctl, 'Départ eau', 'sensor.underfloor_flow_temp', 20, 55, 1, 34, '°C', T);
+      range(ctl, 'Puissance', 'sensor.underfloor_power', 0, 3000, 10, 1200, 'W', W);
+      set('sensor.underfloor_energy', 9.4, KWH);
+    } },
+  { kind: 'light-bulb', title: 'Ampoule', lang: true,
+    cfg: { entity: 'light.demo_light_bulb', entity_power: 'sensor.demo_light_bulb_power' },
+    build(ctl) { lightCtl(ctl, 'light.demo_light_bulb', 'sensor.demo_light_bulb_power', { brightness: 230, color_temp_kelvin: 2700 }); } },
+  { kind: 'color-bulb', title: 'Ampoule couleur', lang: true,
+    cfg: { entity: 'light.demo_color_bulb', entity_power: 'sensor.demo_color_bulb_power' },
+    build(ctl) { lightCtl(ctl, 'light.demo_color_bulb', 'sensor.demo_color_bulb_power', { brightness: 255, rgb_color: [255, 80, 200] }); } },
+  { kind: 'filament-bulb', title: 'Ampoule à filament', lang: true,
+    cfg: { entity: 'light.demo_filament_bulb', entity_power: 'sensor.demo_filament_bulb_power' },
+    build(ctl) { lightCtl(ctl, 'light.demo_filament_bulb', 'sensor.demo_filament_bulb_power', { brightness: 200 }); } },
+  { kind: 'pendant-light', title: 'Suspension', lang: true,
+    cfg: { entity: 'light.demo_pendant_light', entity_power: 'sensor.demo_pendant_light_power' },
+    build(ctl) { lightCtl(ctl, 'light.demo_pendant_light', 'sensor.demo_pendant_light_power', { brightness: 255, color_temp_kelvin: 3000 }); } },
+  { kind: 'pendant-cluster', title: 'Suspensions en grappe', lang: true,
+    cfg: { entity: 'light.demo_pendant_cluster', entity_power: 'sensor.demo_pendant_cluster_power' },
+    build(ctl) { lightCtl(ctl, 'light.demo_pendant_cluster', 'sensor.demo_pendant_cluster_power', { brightness: 220, color_temp_kelvin: 2600 }); } },
+  { kind: 'desk-lamp', title: 'Lampe de bureau', lang: true,
+    cfg: { entity: 'light.demo_desk_lamp', entity_power: 'sensor.demo_desk_lamp_power' },
+    build(ctl) { lightCtl(ctl, 'light.demo_desk_lamp', 'sensor.demo_desk_lamp_power', { brightness: 255, color_temp_kelvin: 4000 }); } },
+  { kind: 'floor-lamp', title: 'Lampadaire', lang: true,
+    cfg: { entity: 'light.demo_floor_lamp', entity_power: 'sensor.demo_floor_lamp_power' },
+    build(ctl) { lightCtl(ctl, 'light.demo_floor_lamp', 'sensor.demo_floor_lamp_power', { brightness: 210, color_temp_kelvin: 2700 }); } },
+  { kind: 'chandelier', title: 'Lustre', lang: true,
+    cfg: { entity: 'light.demo_chandelier', entity_power: 'sensor.demo_chandelier_power' },
+    build(ctl) { lightCtl(ctl, 'light.demo_chandelier', 'sensor.demo_chandelier_power', { brightness: 240 }); } },
+  { kind: 'garden-spotlight', title: 'Spot de jardin', lang: true,
+    cfg: { entity: 'light.demo_garden_spotlight', entity_power: 'sensor.demo_garden_spotlight_power' },
+    build(ctl) { lightCtl(ctl, 'light.demo_garden_spotlight', 'sensor.demo_garden_spotlight_power', { brightness: 255, rgb_color: [120, 190, 255] }); } },
+  { kind: 'christmas-tree', title: 'Sapin de Noël', lang: true,
+    cfg: { entity: 'light.demo_christmas_tree', entity_power: 'sensor.demo_christmas_tree_power' },
+    build(ctl) { lightCtl(ctl, 'light.demo_christmas_tree', 'sensor.demo_christmas_tree_power', { brightness: 255 }); } },
+  { kind: 'ceiling-spot', title: 'Spots encastrés', lang: true,
+    cfg: { entity: 'light.demo_ceiling_spot', entity_power: 'sensor.demo_ceiling_spot_power', spot_count: 4 },
+    build(ctl) { lightCtl(ctl, 'light.demo_ceiling_spot', 'sensor.demo_ceiling_spot_power', { brightness: 200, supported_color_modes: ['brightness'] }); } },
+  { kind: 'roller-shutter', title: 'Volet roulant', lang: true,
+    cfg: { entity: 'cover.demo_roller_shutter', entity_power: 'sensor.demo_roller_shutter_power', travel_time: 10 },
+    build(ctl) { shutterCtl(ctl, 'cover.demo_roller_shutter', 'sensor.demo_roller_shutter_power', 10, 40); } },
+  { kind: 'sliding-curtain', title: 'Sliding curtains', lang: true,
+    cfg: { entity: 'cover.demo_sliding_curtain', color: '#b6a997', travel_time: 8, show_position: false, show_since: false },
+    build(ctl) { shutterCtl(ctl, 'cover.demo_sliding_curtain', 'sensor.demo_sliding_curtain_power', 8, 60); } },
+  { kind: 'venetian-blind', title: 'Store vénitien', lang: true,
+    cfg: { entity: 'cover.demo_venetian_blind', entity_power: 'sensor.demo_venetian_blind_power', travel_time: 8 },
+    build(ctl) { shutterCtl(ctl, 'cover.demo_venetian_blind', 'sensor.demo_venetian_blind_power', 8, 0, 60); } },
+  { kind: 'swing-shutter', title: 'Volets battants', lang: true,
+    cfg: { entity: 'cover.demo_swing_shutter', entity_power: 'sensor.demo_swing_shutter_power', travel_time: 8 },
+    build(ctl) { shutterCtl(ctl, 'cover.demo_swing_shutter', 'sensor.demo_swing_shutter_power', 8, 100); } },
+  { kind: 'roof-window', title: 'Fenêtre de toit', lang: true,
+    cfg: { entity: 'cover.demo_roof_window', entity_power: 'sensor.demo_roof_window_power', entity_blind: 'cover.demo_roof_blind', entity_rain: 'binary_sensor.demo_roof_rain', travel_time: 6 },
+    build(ctl) {
+      shutterCtl(ctl, 'cover.demo_roof_window', 'sensor.demo_roof_window_power', 6, 40);
+      cover(ctl, 'cover.demo_roof_blind', 6, true, 'open');
+      Object.assign(states['cover.demo_roof_blind'].attributes, { current_position: 100, supported_features: 15 });
+      checks(ctl, [['Pluie', 'binary_sensor.demo_roof_rain', false]]);
+    } },
+  { kind: 'pergola', title: 'Pergola bioclimatique', lang: true,
+    cfg: { entity: 'cover.demo_pergola', entity_power: 'sensor.demo_pergola_power', entity_rain: 'binary_sensor.demo_rain', entity_light: 'light.demo_pergola_led', entity_wind: 'sensor.demo_wind', travel_time: 6 },
+    build(ctl) {
+      shutterCtl(ctl, 'cover.demo_pergola', 'sensor.demo_pergola_power', 6, 40);
+      set('sensor.demo_wind', 12, { unit_of_measurement: 'km/h' });
+      checks(ctl, [['Pluie', 'binary_sensor.demo_rain', false], ['LED', 'light.demo_pergola_led', false]]);
+    } },
+  /* ---- cartes ajoutées à la démo (fiches complétées) ---- */
+  { kind: 'air-purifier', title: "Purificateur d'air",
+    cfg: { name: 'FÖRNUFTIG', power: 'sensor.purifier_power', energy: 'sensor.purifier_energy', switch: 'switch.purifier', pm25: 'sensor.purifier_pm25', filter: 'sensor.purifier_filter' },
+    build(ctl) {
+      set('switch.purifier', 'on');
+      range(ctl, 'Puissance (vitesse)', 'sensor.purifier_power', 0, 15, 0.5, 6, 'W', W);
+      range(ctl, 'PM2.5', 'sensor.purifier_pm25', 0, 150, 1, 18, 'µg/m³', { unit_of_measurement: 'µg/m³', device_class: 'pm25' });
+      range(ctl, 'Filtre', 'sensor.purifier_filter', 0, 100, 1, 72, '%', { unit_of_measurement: '%' });
+      set('sensor.purifier_energy', 1.2, KWH);
+    } },
+  { kind: 'generic', title: 'Appareil générique (votre image)',
+    cfg: { name: 'Enceinte salon', image: "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150"><rect x="14" y="8" width="92" height="134" rx="16" fill="#2b2f36"/><circle cx="60" cy="48" r="16" fill="#555c66"/><circle cx="60" cy="48" r="7" fill="#1a1d22"/><circle cx="60" cy="100" r="28" fill="#555c66"/><circle cx="60" cy="100" r="13" fill="#1a1d22"/></svg>'), power: 'sensor.generic_power', switch: 'switch.generic', energy: 'sensor.generic_energy' },
+    build(ctl) {
+      set('switch.generic', 'on');
+      range(ctl, 'Puissance', 'sensor.generic_power', 0, 120, 1, 28, 'W', W);
+      set('sensor.generic_energy', 0.6, KWH);
+    } },
+  ...[['symfonisk_frame', 'IKEA SYMFONISK cadre'], ['symfonisk_lamp', 'IKEA SYMFONISK lampe'], ['symfonisk_bookshelf', 'IKEA SYMFONISK étagère'], ['sonos_play_1', 'Sonos Play:1'], ['sonos_play_3', 'Sonos Play:3'], ['sonos_play_5', 'Sonos Play:5']].map(([model, title]) => ({
+    kind: 'smart-speaker', title: `Enceinte ${title}`,
+    cfg: { name: title, entity: `media_player.demo_${model}`, model, power: `sensor.demo_${model}_power`, energy: `sensor.demo_${model}_energy` },
+    build(ctl) {
+      const id = `media_player.demo_${model}`, A = { volume_level: 0.5, is_volume_muted: false, media_artist: 'Daft Punk', media_title: 'Around the World', app_name: 'Sonos' };
+      set(id, 'playing', A);
+      select(ctl, 'État', id, [['playing', 'Lecture / Playing'], ['paused', 'Pause'], ['idle', 'Inactif / Idle'], ['off', 'Arrêt / Off'], ['unavailable', 'Indisponible']], 'playing', () => { states[id].attributes = states[id].attributes?.volume_level != null ? states[id].attributes : { ...A }; });
+      states[id].attributes = { ...A };
+      const lab = document.createElement('label'); lab.textContent = 'Volume';
+      const inp = Object.assign(document.createElement('input'), { type: 'range', min: 0, max: 100, step: 1, value: 50 }), out = document.createElement('output');
+      const show = () => (out.textContent = `${inp.value} %`);
+      inp.oninput = () => { states[id].attributes = { ...states[id].attributes, volume_level: inp.value / 100 }; show(); refresh(); };
+      show(); ctl.append(lab, inp, out);
+      range(ctl, 'Puissance', `sensor.demo_${model}_power`, 0, 40, 0.5, 9, 'W', W);
+      set(`sensor.demo_${model}_energy`, 0.4, KWH);
+    } })),
+  { kind: 'monitor', title: 'Écran',
+    cfg: { name: 'Écran bureau', entity: 'switch.demo_monitor', power: 'sensor.demo_monitor_power', energy: 'sensor.demo_monitor_energy' },
+    build(ctl) {
+      set('switch.demo_monitor', 'on');
+      range(ctl, 'Puissance', 'sensor.demo_monitor_power', 0, 120, 0.5, 38, 'W', W);
+      set('sensor.demo_monitor_energy', 0.9, KWH);
+    } },
+  { kind: 'thermomix', title: 'Thermomix',
+    cfg: { model: 'tm6', power: 'sensor.demo_thermomix_power', switch: 'switch.demo_thermomix', energy: 'sensor.demo_thermomix_energy', price_per_kwh: 0.25 },
+    build(ctl) {
+      set('switch.demo_thermomix', 'on');
+      range(ctl, 'Puissance', 'sensor.demo_thermomix_power', 0, 1500, 10, 640, 'W', W);
+      set('sensor.demo_thermomix_energy', 0.35, KWH);
+    } },
+  { kind: 'cookeo', title: 'Cookeo',
+    cfg: { style: 'photo', power: 'sensor.demo_cookeo_power', switch: 'switch.demo_cookeo', energy: 'sensor.demo_cookeo_energy', temperature: 'sensor.demo_cookeo_temp', remaining: 'sensor.demo_cookeo_remaining', program: 'sensor.demo_cookeo_program' },
+    build(ctl) {
+      set('switch.demo_cookeo', 'on');
+      range(ctl, 'Puissance', 'sensor.demo_cookeo_power', 0, 1600, 10, 900, 'W', W);
+      range(ctl, 'Température', 'sensor.demo_cookeo_temp', 20, 200, 1, 110, '°C', T);
+      set('sensor.demo_cookeo_remaining', 24, { unit_of_measurement: 'min' }); set('sensor.demo_cookeo_program', 'Mijoter'); set('sensor.demo_cookeo_energy', 0.5, KWH);
+    } },
+  { kind: 'dosing-pump', title: 'Pompe doseuse (pH-)',
+    cfg: { name: 'Pompe pH-', entity: 'switch.demo_ph_minus', switch: 'switch.demo_ph_minus', power: 'sensor.demo_ph_minus_power', ph: 'sensor.demo_pool_ph' },
+    build(ctl) {
+      set('switch.demo_ph_minus', 'on');
+      range(ctl, 'Puissance', 'sensor.demo_ph_minus_power', 0, 30, 0.5, 12, 'W', W);
+      range(ctl, 'pH piscine', 'sensor.demo_pool_ph', 6.5, 8.5, 0.05, 7.6, '', { unit_of_measurement: 'pH' });
+    } },
+  ...[['elliptical', 'Vélo elliptique', 'ellip'], ['exercise-bike', "Vélo d'appartement", 'bike'], ['rowing-machine', 'Rameur', 'rower']].map(([kind, title, k]) => ({
+    kind, title, lang: false,
+    cfg: { name: title, entity: `switch.demo_${k}`, power: `sensor.demo_${k}_power`, energy: `sensor.demo_${k}_energy`, cadence: `sensor.demo_${k}_cadence`, heart_rate: `sensor.demo_${k}_hr`, calories: `sensor.demo_${k}_cal`, distance: `sensor.demo_${k}_dist`, threshold: 10 },
+    build(ctl) {
+      set(`switch.demo_${k}`, 'on');
+      range(ctl, 'Puissance (effort)', `sensor.demo_${k}_power`, 0, 300, 5, 140, 'W', W);
+      range(ctl, kind === 'rowing-machine' ? 'Cadence (coups/min)' : 'Cadence (tr/min)', `sensor.demo_${k}_cadence`, 0, 120, 1, 26, '', { unit_of_measurement: 'rpm' });
+      range(ctl, 'Fréquence cardiaque', `sensor.demo_${k}_hr`, 50, 190, 1, 128, 'bpm', { unit_of_measurement: 'bpm' });
+      set(`sensor.demo_${k}_energy`, 0.2, KWH); set(`sensor.demo_${k}_cal`, 210, { unit_of_measurement: 'kcal' }); set(`sensor.demo_${k}_dist`, 4.2, { unit_of_measurement: 'km' });
+    } })),
+  { kind: 'reef-aquarium', title: 'Aquarium récifal (eau de mer)', lang: true,
+    cfg: { name: 'Récifal salon', entity_light: ['light.demo_reef_1', 'light.demo_reef_2', 'light.demo_reef_3'], entity_feed: 'input_boolean.demo_reef_feed', entity_temperature: 'sensor.demo_reef_temp', entity_salinity: 'sensor.demo_reef_sal', entity_ph: 'sensor.demo_reef_ph', entity_orp: 'sensor.demo_reef_orp', entity_alkalinity: 'sensor.demo_reef_kh', entity_calcium: 'sensor.demo_reef_ca', entity_magnesium: 'sensor.demo_reef_mg', entity_nitrate: 'sensor.demo_reef_no3', entity_phosphate: 'sensor.demo_reef_po4', entity_ato_level: 'sensor.demo_reef_ato', entity_power: 'sensor.demo_reef_power', entity_return: 'switch.demo_reef_return', entity_wavemaker: ['switch.demo_reef_w1', 'switch.demo_reef_w2'], entity_skimmer: 'switch.demo_reef_skim', entity_heater: 'switch.demo_reef_heater', entity_ato: 'switch.demo_reef_atopump' },
+    build(ctl) {
+      ['light.demo_reef_1', 'light.demo_reef_2', 'light.demo_reef_3'].forEach((id, i) => { set(id, 'on', { brightness: 230 }); if (i === 0) LIGHT_SEL[id] = select(ctl, 'Rampes', id, [['on', 'Allumées / On'], ['off', 'Éteintes / Off']], 'on', (v) => { ['light.demo_reef_2', 'light.demo_reef_3'].forEach((o) => set(o, v, { brightness: 230 })); }); states[id].attributes = { brightness: 230 }; });
+      checks(ctl, [['Nourrissage', 'input_boolean.demo_reef_feed', false], ['Remontée', 'switch.demo_reef_return', true], ['Brasseur 1', 'switch.demo_reef_w1', true], ['Brasseur 2', 'switch.demo_reef_w2', true], ['Écumeur', 'switch.demo_reef_skim', true], ['Chauffage', 'switch.demo_reef_heater', true], ['Osmolation', 'switch.demo_reef_atopump', false]]);
+      range(ctl, 'Température', 'sensor.demo_reef_temp', 20, 30, 0.1, 25.6, '°C', T);
+      range(ctl, 'Salinité', 'sensor.demo_reef_sal', 30, 40, 0.1, 35, 'ppt', { unit_of_measurement: 'ppt' });
+      range(ctl, 'pH', 'sensor.demo_reef_ph', 7.4, 8.8, 0.01, 8.15, '', {});
+      range(ctl, 'KH', 'sensor.demo_reef_kh', 4, 14, 0.1, 8.4, 'dKH', { unit_of_measurement: 'dKH' });
+      range(ctl, 'Phosphates', 'sensor.demo_reef_po4', 0, 0.4, 0.01, 0.05, 'ppm', { unit_of_measurement: 'ppm' });
+      range(ctl, 'Réserve osmolation', 'sensor.demo_reef_ato', 0, 100, 1, 64, '%', { unit_of_measurement: '%' });
+      set('sensor.demo_reef_orp', 380, { unit_of_measurement: 'mV' }); set('sensor.demo_reef_ca', 430, { unit_of_measurement: 'ppm' }); set('sensor.demo_reef_mg', 1350, { unit_of_measurement: 'ppm' }); set('sensor.demo_reef_no3', 5, { unit_of_measurement: 'ppm' }); set('sensor.demo_reef_power', 186, W);
+    } },
+  { kind: 'internet-box', title: 'Box internet (Freebox Pop)', lang: true,
+    cfg: { model: 'freebox_pop', entity: 'binary_sensor.demo_box_online', entity_download: 'sensor.demo_box_down', entity_upload: 'sensor.demo_box_up', entity_wifi: 'switch.demo_box_wifi' },
+    build(ctl) {
+      checks(ctl, [['En ligne', 'binary_sensor.demo_box_online', true], ['Wi-Fi', 'switch.demo_box_wifi', true]]);
+      range(ctl, 'Débit descendant', 'sensor.demo_box_down', 0, 1000, 5, 420, 'Mbit/s', { unit_of_measurement: 'Mbit/s', device_class: 'data_rate' });
+      range(ctl, 'Débit montant', 'sensor.demo_box_up', 0, 600, 5, 85, 'Mbit/s', { unit_of_measurement: 'Mbit/s', device_class: 'data_rate' });
+    } },
+  { kind: 'pet-feeder', title: 'Distributeur de croquettes (Aqara C1)', lang: true,
+    cfg: { model: 'aqara_c1', entity_feed: 'select.demo_feeder_feed', entity_portions: 'sensor.demo_feeder_portions', entity_weight: 'sensor.demo_feeder_weight', entity_error: 'binary_sensor.demo_feeder_error', entity_led: 'switch.demo_feeder_led', entity_child_lock: 'switch.demo_feeder_lock', entity_mode: 'select.demo_feeder_mode' },
+    build(ctl) {
+      select(ctl, 'Distribution', 'select.demo_feeder_feed', [['idle', 'Prêt / Ready'], ['feed', 'Distribuer / Feed']], 'idle');
+      states['select.demo_feeder_feed'].attributes = { options: ['idle', 'feed'] };
+      select(ctl, 'Mode', 'select.demo_feeder_mode', [['schedule', 'Programme / Schedule'], ['manual', 'Manuel / Manual']], 'schedule');
+      states['select.demo_feeder_mode'].attributes = { options: ['schedule', 'manual'] };
+      checks(ctl, [['Erreur', 'binary_sensor.demo_feeder_error', false], ['LED', 'switch.demo_feeder_led', true], ['Verrou enfant', 'switch.demo_feeder_lock', false]]);
+      range(ctl, 'Portions du jour', 'sensor.demo_feeder_portions', 0, 12, 1, 3, '', { unit_of_measurement: 'portions' });
+      range(ctl, 'Poids du jour', 'sensor.demo_feeder_weight', 0, 300, 5, 90, 'g', { unit_of_measurement: 'g' });
+    } },
+  { kind: 'portable-ac', title: 'Climatiseur mobile', lang: true,
+    cfg: { entity: 'climate.demo_portable_ac', entity_tank: 'binary_sensor.demo_pac_tank', entity_power: 'sensor.demo_pac_power' },
+    build(ctl) {
+      select(ctl, 'Mode', 'climate.demo_portable_ac', [['cool', 'Froid / Cool'], ['fan_only', 'Ventilation / Fan'], ['dry', 'Déshumidification / Dry'], ['off', 'Arrêt / Off']], 'cool');
+      states['climate.demo_portable_ac'].attributes = { current_temperature: 27, temperature: 23, hvac_action: 'cooling', min_temp: 16, max_temp: 30, target_temp_step: 1, hvac_modes: ['cool', 'fan_only', 'dry', 'off'], fan_modes: ['low', 'medium', 'high'], fan_mode: 'medium' };
+      range(ctl, 'Puissance', 'sensor.demo_pac_power', 0, 1400, 10, 850, 'W', W);
+      checks(ctl, [['Réservoir plein', 'binary_sensor.demo_pac_tank', false]]);
+    } },
+  { kind: 'awning', title: 'Store banne', lang: true,
+    cfg: { entity: 'cover.demo_awning', entity_power: 'sensor.demo_awning_power', travel_time: 10 },
+    build(ctl) { shutterCtl(ctl, 'cover.demo_awning', 'sensor.demo_awning_power', 10, 60); } },
+  { kind: 'double-awning', title: 'Store double sur pied', lang: true,
+    cfg: { entity: 'cover.demo_double_awning', entity_power: 'sensor.demo_double_awning_power', travel_time: 10 },
+    build(ctl) { shutterCtl(ctl, 'cover.demo_double_awning', 'sensor.demo_double_awning_power', 10, 60); } },
+  { kind: 'hue-sync-box', title: 'Hue Sync Box', lang: true,
+    cfg: { entity_power: 'switch.demo_sync_power', entity_sync: 'switch.demo_sync_lights', entity_dolby: 'switch.demo_sync_dolby', entity_brightness: 'number.demo_sync_brightness',
+      entity_area: 'select.demo_sync_area', entity_intensity: 'select.demo_sync_intensity', entity_mode: 'select.demo_sync_mode', entity_input: 'select.demo_sync_input',
+      entity_hdmi1: 'binary_sensor.demo_sync_hdmi1', entity_hdmi2: 'binary_sensor.demo_sync_hdmi2', entity_hdmi3: 'binary_sensor.demo_sync_hdmi3', entity_hdmi4: 'binary_sensor.demo_sync_hdmi4' },
+    build(ctl) {
+      checks(ctl, [['Alimentation', 'switch.demo_sync_power', true], ['Synchro lumières', 'switch.demo_sync_lights', true], ['Dolby Vision', 'switch.demo_sync_dolby', false],
+        ['HDMI 1', 'binary_sensor.demo_sync_hdmi1', false], ['HDMI 2', 'binary_sensor.demo_sync_hdmi2', true]]);
+      range(ctl, 'Luminosité', 'number.demo_sync_brightness', 0, 100, 1, 50, '%', { min: 0, max: 100 });
+      states['select.demo_sync_area'] = { entity_id: 'select.demo_sync_area', state: 'Salon', attributes: { options: ['Salon', 'Chambre'] }, last_changed: new Date().toISOString() };
+      states['select.demo_sync_intensity'] = { entity_id: 'select.demo_sync_intensity', state: 'Elevé', attributes: { options: ['Subtil', 'Modéré', 'Elevé', 'Intense'] }, last_changed: new Date().toISOString() };
+      states['select.demo_sync_mode'] = { entity_id: 'select.demo_sync_mode', state: 'Vidéo', attributes: { options: ['Vidéo', 'Musique', 'Jeu'] }, last_changed: new Date().toISOString() };
+      states['select.demo_sync_input'] = { entity_id: 'select.demo_sync_input', state: 'Nvidia Shield TV Pro', attributes: { options: ['Nvidia Shield TV Pro', 'Console', 'Lecteur'] }, last_changed: new Date().toISOString() };
+    } },
+  { kind: 'door-sensor', title: "Détecteur d'ouverture", lang: true,
+    cfg: { entity: 'binary_sensor.demo_front_door', entity_battery: 'sensor.demo_front_door_battery' },
+    build(ctl) {
+      checks(ctl, [['Porte ouverte', 'binary_sensor.demo_front_door', false]]);
+      range(ctl, 'Batterie', 'sensor.demo_front_door_battery', 0, 100, 1, 82, '%', { unit_of_measurement: '%', device_class: 'battery' });
+    } },
+  { kind: 'motion-sensor', title: 'Détecteur de mouvement', lang: true,
+    cfg: { entity: 'binary_sensor.demo_motion', entity_battery: 'sensor.demo_motion_battery', entity_illuminance: 'sensor.demo_motion_lux', entity_temperature: 'sensor.demo_motion_temp' },
+    build(ctl) {
+      checks(ctl, [['Mouvement', 'binary_sensor.demo_motion', true]]);
+      range(ctl, 'Batterie', 'sensor.demo_motion_battery', 0, 100, 1, 82, '%', { unit_of_measurement: '%', device_class: 'battery' });
+      range(ctl, 'Luminosité', 'sensor.demo_motion_lux', 0, 1000, 5, 120, 'lx', { unit_of_measurement: 'lx', device_class: 'illuminance' });
+      range(ctl, 'Température', 'sensor.demo_motion_temp', 5, 35, 0.5, 21.5, '°C', { unit_of_measurement: '°C', device_class: 'temperature' });
+    } },
+  { kind: 'air-quality', title: "Qualité de l'air", lang: true,
+    cfg: { name: 'Salon', entity_co2: 'sensor.demo_aq_co2', entity_pm25: 'sensor.demo_aq_pm25', entity_pm10: 'sensor.demo_aq_pm10', entity_voc: 'sensor.demo_aq_voc', entity_humidity: 'sensor.demo_aq_hum', entity_temperature: 'sensor.demo_aq_temp' },
+    build(ctl) {
+      range(ctl, 'CO₂', 'sensor.demo_aq_co2', 350, 2500, 10, 620, 'ppm', { unit_of_measurement: 'ppm', device_class: 'carbon_dioxide' });
+      range(ctl, 'PM2.5', 'sensor.demo_aq_pm25', 0, 120, 1, 8, 'µg/m³', { unit_of_measurement: 'µg/m³', device_class: 'pm25' });
+      range(ctl, 'PM10', 'sensor.demo_aq_pm10', 0, 200, 1, 14, 'µg/m³', { unit_of_measurement: 'µg/m³', device_class: 'pm10' });
+      range(ctl, 'COV', 'sensor.demo_aq_voc', 0, 3000, 10, 150, 'ppb', { unit_of_measurement: 'ppb', device_class: 'volatile_organic_compounds_parts' });
+      range(ctl, 'Humidité', 'sensor.demo_aq_hum', 10, 90, 1, 48, '%', { unit_of_measurement: '%', device_class: 'humidity' });
+      range(ctl, 'Température', 'sensor.demo_aq_temp', 10, 35, 0.5, 21.5, '°C', { unit_of_measurement: '°C', device_class: 'temperature' });
+    } },
+  { kind: 'smart-lock', title: 'Serrure connectée (Nuki)', lang: true,
+    cfg: { model: 'nuki_pro_5', entity: 'lock.demo_front_door', entity_battery: 'sensor.demo_lock_battery', entity_door: 'binary_sensor.demo_lock_door' },
+    build(ctl) {
+      select(ctl, 'Serrure', 'lock.demo_front_door', [['locked', 'Verrouillée / Locked'], ['unlocked', 'Déverrouillée / Unlocked'], ['open', 'Ouverte / Open'], ['locking', 'Verrouillage / Locking'], ['unlocking', 'Déverrouillage / Unlocking'], ['jammed', 'Bloquée / Jammed']], 'locked');
+      range(ctl, 'Batterie', 'sensor.demo_lock_battery', 0, 100, 1, 82, '%', { unit_of_measurement: '%', device_class: 'battery' });
+      checks(ctl, [['Porte ouverte', 'binary_sensor.demo_lock_door', false]]);
+    } },
+  { kind: 'soundbar', title: 'Barre de son + caisson (Bose)', lang: true,
+    cfg: { name: 'Salon', entity: 'media_player.demo_soundbar', entity_subwoofer: 'switch.demo_subwoofer', entity_subwoofer_gain: 'number.demo_sub_gain', entity_bass: 'number.demo_bass', entity_treble: 'number.demo_treble' },
+    build(ctl) {
+      select(ctl, 'Barre', 'media_player.demo_soundbar', [['playing', 'Lecture / Playing'], ['paused', 'Pause'], ['idle', 'Allumée / On'], ['off', 'Éteinte / Off'], ['unavailable', 'Indisponible']], 'playing');
+      states['media_player.demo_soundbar'].attributes = { supported_features: 4 | 8 | 128 | 256 | 1024 | 2048, volume_level: 0.35, is_volume_muted: false, source: 'TV', source_list: ['TV', 'Bluetooth', 'HDMI'] };
+      // volume et muet : attributs du media_player (range() / checks() modifieraient son état)
+      const mp = 'media_player.demo_soundbar', vl = document.createElement('label'), vi = Object.assign(document.createElement('input'), { type: 'range', min: 0, max: 100, step: 1, value: 35 }), vo = document.createElement('output');
+      vl.textContent = 'Volume'; vo.textContent = '35 %';
+      vi.oninput = () => { states[mp].attributes = { ...states[mp].attributes, volume_level: vi.value / 100 }; vo.textContent = `${vi.value} %`; refresh(); };
+      ctl.append(vl, vi, vo);
+      select(ctl, 'Caisson', 'switch.demo_subwoofer', [['on', 'Marche / On'], ['off', 'Arrêt / Off'], ['unavailable', 'Non relié / Not linked']], 'on');
+      range(ctl, 'Niveau caisson', 'number.demo_sub_gain', -100, 100, 1, 20, '', { unit_of_measurement: '' });
+      range(ctl, 'Graves', 'number.demo_bass', -100, 100, 1, 10, '', { unit_of_measurement: '' });
+      range(ctl, 'Aigus', 'number.demo_treble', -100, 100, 1, 0, '', { unit_of_measurement: '' });
+      const mw = document.createElement('div'); mw.className = 'chk'; const ml = document.createElement('label'), mc = Object.assign(document.createElement('input'), { type: 'checkbox' });
+      mc.onchange = () => { states[mp].attributes = { ...states[mp].attributes, is_volume_muted: mc.checked }; refresh(); };
+      ml.append(mc, 'Muet / Mute'); mw.append(ml); ctl.append(document.createElement('span'), mw);
+    } },
+  { kind: 'thermo-heater', title: 'Chauffe-eau thermodynamique', lang: true,
+    cfg: { name: 'Boiler', entity: 'water_heater.demo_boiler', entity_power: 'sensor.demo_boiler_power', entity_energy: 'sensor.demo_boiler_energy', entity_reserve: 'sensor.demo_boiler_reserve' },
+    build(ctl) {
+      select(ctl, 'Mode', 'water_heater.demo_boiler', [['eco', 'Éco'], ['performance', 'Performance'], ['heat_pump', 'Pompe à chaleur'], ['off', 'Arrêt / Off']], 'eco');
+      states['water_heater.demo_boiler'].attributes = { current_temperature: 52, temperature: 55, min_temp: 35, max_temp: 70, operation_list: ['eco', 'performance', 'heat_pump', 'off'] };
+      range(ctl, 'Puissance', 'sensor.demo_boiler_power', 0, 2200, 10, 420, 'W', W);
+      range(ctl, 'Eau chaude restante', 'sensor.demo_boiler_reserve', 0, 100, 1, 68, '%', { unit_of_measurement: '%' });
+      set('sensor.demo_boiler_energy', 2.1, KWH);
+    } },
+  { kind: 'irrigation', title: 'Arrosage (4 zones)', lang: true,
+    cfg: { name: 'Jardin', zones: ['valve.demo_lawn', 'valve.demo_veg', 'valve.demo_hedge', { entity: 'switch.demo_drip', name: 'Goutte-à-goutte' }], entity_pump: 'switch.demo_well_pump', entity_rain: 'binary_sensor.demo_rain_det', entity_master: 'input_boolean.demo_auto_water', block_on_rain: true, entity_soil: 'sensor.demo_soil' },
+    build(ctl) {
+      const OC = [['closed', 'Fermée / Closed'], ['open', 'Ouverte / Open']];
+      select(ctl, 'Pelouse', 'valve.demo_lawn', OC, 'open'); select(ctl, 'Potager', 'valve.demo_veg', OC, 'closed'); select(ctl, 'Haie', 'valve.demo_hedge', OC, 'closed');
+      checks(ctl, [['Goutte-à-goutte', 'switch.demo_drip', false], ['Pompe du puits', 'switch.demo_well_pump', true], ['Pluie détectée', 'binary_sensor.demo_rain_det', false], ['Arrosage auto', 'input_boolean.demo_auto_water', true]]);
+      range(ctl, 'Humidité du sol', 'sensor.demo_soil', 0, 100, 1, 38, '%', { unit_of_measurement: '%', device_class: 'moisture' });
+    } },
+  { kind: 'led-strip', title: 'Bandeau LED (barres)', lang: true,
+    cfg: { name: 'Barres TV', shape: 'bars', entity: 'light.demo_led_bars', entity_power: 'sensor.demo_led_bars_power' },
+    build(ctl) { lightCtl(ctl, 'light.demo_led_bars', 'sensor.demo_led_bars_power', { brightness: 200, rgb_color: [120, 90, 255], supported_color_modes: ['rgb'] }); } },
+  { kind: 'camera', title: 'Caméra (dome)', lang: true,
+    cfg: { name: 'Entrée', model: 'dome', entity_camera: 'camera.demo_cam', entity_motion: 'binary_sensor.demo_cam_motion', entity_person: 'binary_sensor.demo_cam_person', entity_animal: 'binary_sensor.demo_cam_animal', entity_vehicle: 'binary_sensor.demo_cam_vehicle', entity_sd: 'sensor.demo_cam_sd', entity_night: 'switch.demo_cam_night' },
+    build(ctl) {
+      set('camera.demo_cam', 'idle');
+      checks(ctl, [['Mouvement', 'binary_sensor.demo_cam_motion', true], ['Personne', 'binary_sensor.demo_cam_person', false], ['Animal', 'binary_sensor.demo_cam_animal', false], ['Véhicule', 'binary_sensor.demo_cam_vehicle', false], ['Mode nuit', 'switch.demo_cam_night', false]]);
+      range(ctl, 'Carte SD libre', 'sensor.demo_cam_sd', 0, 100, 1, 64, '%', { unit_of_measurement: '%' });
+    } },
+  { kind: 'camera', title: 'Caméra (bullet, nuit)', lang: true,
+    cfg: { name: 'Jardin', model: 'bullet', entity_camera: 'camera.demo_cam2', entity_motion: 'binary_sensor.demo_cam2_motion', entity_person: 'binary_sensor.demo_cam2_person', entity_animal: 'binary_sensor.demo_cam2_animal', entity_sd: 'sensor.demo_cam2_sd', entity_night: 'switch.demo_cam2_night' },
+    build(ctl) {
+      set('camera.demo_cam2', 'idle');
+      checks(ctl, [['Mouvement', 'binary_sensor.demo_cam2_motion', false], ['Personne', 'binary_sensor.demo_cam2_person', true], ['Animal', 'binary_sensor.demo_cam2_animal', false], ['Mode nuit', 'switch.demo_cam2_night', true]]);
+      range(ctl, 'Carte SD libre', 'sensor.demo_cam2_sd', 0, 100, 1, 8, '%', { unit_of_measurement: '%' });
+    } },
+  { kind: 'nvr', title: 'Enregistreur NVR', lang: true,
+    cfg: { name: 'NVR', entity: 'binary_sensor.demo_nvr', entity_memory_free: 'sensor.demo_nvr_mem', entity_disk_free: 'sensor.demo_nvr_disk', entity_power: 'sensor.demo_nvr_power', entity_energy: 'sensor.demo_nvr_energy', entity_uptime: 'sensor.demo_nvr_uptime', entity_cpu: 'sensor.demo_nvr_cpu' },
+    build(ctl) {
+      checks(ctl, [['En marche', 'binary_sensor.demo_nvr', true]]);
+      range(ctl, 'Mémoire libre', 'sensor.demo_nvr_mem', 0, 100, 1, 42, '%', { unit_of_measurement: '%' });
+      range(ctl, 'Disque libre', 'sensor.demo_nvr_disk', 0, 100, 1, 55, '%', { unit_of_measurement: '%' });
+      range(ctl, 'CPU', 'sensor.demo_nvr_cpu', 0, 100, 1, 23, '%', { unit_of_measurement: '%' });
+      range(ctl, 'Puissance', 'sensor.demo_nvr_power', 0, 60, 0.5, 18, 'W', W);
+      set('sensor.demo_nvr_energy', 12.4, KWH); set('sensor.demo_nvr_uptime', new Date(Date.now() - 12.5 * 864e5).toISOString());
+    } },
+  { kind: 'wall-tablet', title: 'Tablette murale (couloir)', lang: true,
+    cfg: { name: 'Tablette couloir', entity_screen: 'binary_sensor.demo_tablet_screen', entity_wallpaper: 'switch.demo_tablet_wallpaper', entity_reload: 'button.demo_tablet_reload', entity_reboot: 'button.demo_tablet_reboot',
+      entity_brightness: 'sensor.demo_tablet_brightness', entity_battery: 'sensor.demo_tablet_battery', entity_cpu: 'sensor.demo_tablet_cpu', entity_power: 'sensor.demo_tablet_power' },
+    build(ctl) {
+      checks(ctl, [['Écran allumé', 'binary_sensor.demo_tablet_screen', true], ['Fond d\'écran (diaporama)', 'switch.demo_tablet_wallpaper', false]]);
+      set('button.demo_tablet_reload', 'unknown'); set('button.demo_tablet_reboot', 'unknown');
+      range(ctl, 'Luminosité', 'sensor.demo_tablet_brightness', 0, 100, 1, 70, '%', { unit_of_measurement: '%' });
+      range(ctl, 'Batterie', 'sensor.demo_tablet_battery', 0, 100, 1, 82, '%', { unit_of_measurement: '%' });
+      range(ctl, 'CPU', 'sensor.demo_tablet_cpu', 0, 100, 1, 23, '%', { unit_of_measurement: '%' });
+      range(ctl, 'Puissance', 'sensor.demo_tablet_power', 0, 60, 0.5, 18, 'W', W);
+    } },
+  { kind: 'poe-switch', title: 'Switch PoE (GPS208)', lang: true,
+    cfg: { name: 'Switch caméras', model: 'gps208', prefix: 'demo_gps208' },
+    build(ctl) {
+      const p = 'demo_gps208';
+      for (let i = 1; i <= 8; i++) {
+        const up = i !== 3 && i !== 6, on = i !== 6 && i !== 8;
+        set(`sensor.${p}_${i}_link`, up ? (i % 2 ? 1000 : 100) : 0); set(`switch.${p}_${i}_poe`, on ? 'on' : 'off'); set(`switch.${p}_${i}_extend`, 'off');
+        set(`sensor.${p}_${i}_power`, on && up ? (4 + i * 0.7).toFixed(1) : 0, W); set(`sensor.${p}_${i}_rx`, up ? i * 12 : 0, { unit_of_measurement: 'Mbps' }); set(`sensor.${p}_${i}_tx`, up ? i * 3 : 0, { unit_of_measurement: 'Mbps' });
+      }
+      [1, 2].forEach((n) => { set(`sensor.${p}_lan${n}_link`, n === 1 ? 1000 : 0); set(`switch.${p}_lan${n}_extend`, 'off'); set(`sensor.${p}_lan${n}_rx`, n === 1 ? 420 : 0, { unit_of_measurement: 'Mbps' }); set(`sensor.${p}_lan${n}_tx`, n === 1 ? 88 : 0, { unit_of_measurement: 'Mbps' }); });
+      range(ctl, 'Puissance totale', `sensor.${p}_total_power`, 0, 130, 0.5, 31.4, 'W', W);
+      range(ctl, 'Tension', `sensor.${p}_voltage`, 48, 56, 0.1, 52.1, 'V', { unit_of_measurement: 'V' });
+      ctl.append(Object.assign(document.createElement('span'), { textContent: '' }), Object.assign(document.createElement('span'), { textContent: 'Cliquez sur un port de la carte pour son détail', style: 'color:var(--secondary-text-color);font-size:12px' }), document.createElement('span'));
+    } },
+  { kind: 'water-filter', title: 'Filtre à eau sous évier (3 cartouches)', lang: true,
+    cfg: { name: 'Filtre cuisine', stages: 3, entity_filter: 'sensor.demo_filter', filter_mode: 'used', filter_capacity: 10000, entity_date: 'sensor.demo_filter_date', replace_after_days: 365, entity_reset: 'script.demo_filter_reset', entity_flow: 'sensor.demo_filter_flow', entity_today: 'sensor.demo_filter_today', entity_month: 'sensor.demo_filter_month', entity_year: 'sensor.demo_filter_year', entity_total: 'sensor.demo_filter_total' },
+    build(ctl) {
+      range(ctl, 'Litres filtrés', 'sensor.demo_filter', 0, 10000, 50, 2100, 'L', { unit_of_measurement: 'L' });
+      range(ctl, 'Débit', 'sensor.demo_filter_flow', 0, 8, 0.1, 2.4, 'L/min', { unit_of_measurement: 'L/min' });
+      set('sensor.demo_filter_date', new Date(Date.now() - 23 * 864e5).toISOString()); set('script.demo_filter_reset', 'off');
+      set('sensor.demo_filter_today', 8.5, { unit_of_measurement: 'L' }); set('sensor.demo_filter_month', 139, { unit_of_measurement: 'L' }); set('sensor.demo_filter_year', 211, { unit_of_measurement: 'L' }); set('sensor.demo_filter_total', 2100, { unit_of_measurement: 'L' });
     } },
 ];
-const ROBOT_SEL = {};
+const ROBOT_SEL = {}, LIGHT_SEL = {};
+// volets : cover positionnable (et inclinable pour le store vénitien), moteur, soleil jour / nuit
+function shutterCtl(ctl, id, pw, travel, pos, tilt) {
+  cover(ctl, id, travel, true, pos > 0 ? 'open' : 'closed');
+  Object.assign(states[id].attributes, { current_position: pos, supported_features: tilt == null ? 15 : 255 }, tilt == null ? {} : { current_tilt_position: tilt });
+  select(ctl, 'Soleil', 'sun.sun', [['above_horizon', 'Jour / Day'], ['below_horizon', 'Nuit / Night']], 'above_horizon');
+  range(ctl, 'Puissance moteur', pw, 0, 300, 1, 0, 'W', W);
+}
+// lumières : état, luminosité et couleur simulés
+function lightCtl(ctl, id, pw, attrs) {
+  set(id, 'on', { ...attrs });
+  LIGHT_SEL[id] = select(ctl, 'État', id, [['on', 'Allumée / On'], ['off', 'Éteinte / Off']], 'on');
+  states[id].attributes = { ...attrs };
+  const lab = document.createElement('label'); lab.textContent = 'Luminosité';
+  const inp = Object.assign(document.createElement('input'), { type: 'range', min: 10, max: 255, value: attrs.brightness || 255 });
+  inp.oninput = () => { states[id].attributes.brightness = +inp.value; refresh(); };
+  const lab2 = document.createElement('label'); lab2.textContent = 'Couleur';
+  const col = Object.assign(document.createElement('input'), { type: 'color', value: '#ffc46b' });
+  col.oninput = () => { const v = col.value; states[id].attributes.rgb_color = [1, 3, 5].map((i) => parseInt(v.slice(i, i + 2), 16)); delete states[id].attributes.color_temp_kelvin; refresh(); };
+  ctl.append(lab, inp, document.createElement('span'), lab2, col, document.createElement('span'));
+  set(pw, 8.5, W);
+}
 
 // les cartes autonomes prennent leur langue dans l'option `language`, pas dans Home Assistant
 const scenCfg = (s) => ({ ...s.cfg, ...(s.lang ? { language: lang } : {}), ...(animations ? {} : { animations: false }) });
 const toYaml = (kind, cfg) => [`type: custom:appliance-${kind}-card`, ...Object.entries(cfg).map(([k, v]) => `${k}: ${v}`)].join('\n');
+
+// recherche : sans accents ni majuscules, sur le titre, le type de carte, le nom et le modèle
+const norm = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function filterCards() {
+  const q = norm(document.getElementById('q').value).trim().split(/\s+/).filter(Boolean);
+  document.querySelectorAll('#main .cell').forEach((c) => { c.hidden = !q.every((w) => c.dataset.search.includes(w)); });
+}
+document.getElementById('q').addEventListener('input', filterCards);
 
 function buildAll() {
   const main = document.getElementById('main');
@@ -673,8 +1528,10 @@ function buildAll() {
     el.setConfig(cfg); el._scen = s;
     el.addEventListener('hass-more-info', (e) => log(`more-info ${e.detail.entityId}`));
     cards.push(el);
+    cell.dataset.search = norm(`${s.title} ${s.kind} ${s.kind.replace(/-/g, ' ')} ${s.cfg.name || ''} ${s.cfg.model || ''}`);
     cell.append(el, ctl); main.append(cell);
   }
+  filterCards();
   refresh();
 }
 
@@ -703,6 +1560,7 @@ seg('anim', (v) => { animations = v === '1'; buildAll(); });
 buildAll();
 const ver = window.customCards ? `${window.customCards.length} cartes chargées` : 'erreur de chargement';
 document.getElementById('ver').textContent += ` · ${ver}`;
+});
 </script>
 </body>
 </html>

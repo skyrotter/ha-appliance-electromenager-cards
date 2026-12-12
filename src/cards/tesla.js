@@ -11,7 +11,7 @@
   if (customElements.get(TAG)) return;
 
   const T = /*@i18n tesla*/{};
-  const PHOTO = /*@image tesla-model-3.webp*/"";
+  const PHOTO = /*@asset tesla-photo*/{}.img;
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); // texte → HTML sûr
 
   const PLATFORMS = ['tesla_fleet', 'teslemetry', 'tessie'];
@@ -72,7 +72,7 @@ ha-card.dark{background:#000;--ts-tx:#fff;--ts-tx2:#b9bec4;--ts-line:#8a8f95;--t
 .head .st{text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
 .charging .head .st{color:var(--ts-ok)}.unavailable .head .st{color:var(--ts-red)}
 .title{text-align:center;font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.photo{position:relative;width:62%;max-width:330px;margin:2px auto 4px;cursor:pointer}
+.photo{position:relative;width:min(100%,62% * var(--illus-scale,1));max-width:calc(330px * var(--illus-scale,1));margin:2px auto 4px;cursor:pointer}
 .photo img{display:block;width:100%;height:auto;transition:opacity .8s}
 .asleep .photo img,.unavailable .photo img{opacity:.6}
 .photo::after{content:'';position:absolute;left:6%;right:6%;bottom:-2%;height:9%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.45),transparent);z-index:0}
@@ -120,7 +120,7 @@ button:hover{filter:brightness(1.2)}button:focus-visible{outline:2px solid var(-
 .ctl button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ctl .on{color:var(--ts-ok)}.ctl .warn{color:var(--ts-red)}.ctl .arm{background:var(--ts-red);color:#fff}
 .ctl button:disabled{opacity:.4;cursor:default;filter:none}
-@container (max-width:360px){.row{grid-template-columns:repeat(2,minmax(0,1fr))}.row .gauge{grid-column:1/-1}.info{grid-template-columns:minmax(0,1fr)}.photo{width:78%}}
+@container (max-width:360px){.photo{width:min(100%,78% * var(--illus-scale,1))}.row{grid-template-columns:repeat(2,minmax(0,1fr))}.row .gauge{grid-column:1/-1}.info{grid-template-columns:minmax(0,1fr)}}
 .noanim *,.noanim *::after{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 `;
@@ -174,20 +174,25 @@ button:hover{filter:brightness(1.2)}button:focus-visible{outline:2px solid var(-
     }
     setConfig(c) {
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
+      if (window.applianceSize) window.applianceSize(this, c);
       this._c = { style: 'dark', car_color: 'red', ...c };
       this._built = false; this._reg = null; this._pend = {};
       if (this._hass) this._render();
     }
-    set hass(h) { this._hass = h; if (this._c) this._render(); }
+    set hass(h) {
+      this._hass = h; if (!this._c) return;
+      this._resolve();
+      if (window.applianceChanged(this, h, this._watch)) this._render();
+    }
     connectedCallback() { this._timer = setInterval(() => this._hass && this._c && this._render(), 60000); } // rafraîchit les durées
     disconnectedCallback() {
       clearInterval(this._timer); clearTimeout(this._armT); this._arm = null;
       Object.values(this._pend || {}).forEach((p) => clearTimeout(p.t)); this._pend = {};
     }
     getCardSize() { return 9; }
-    getGridOptions() { return { columns: 12, min_columns: 9, rows: 'auto' }; }
+    getGridOptions() { return { columns: 12, min_columns: 6, rows: 'auto', min_rows: 1 }; }
 
-    _lang() { const l = String(this._c.language || this._hass.locale?.language || this._hass.language || 'en').toLowerCase().slice(0, 2); const n = l === 'no' || l === 'nn' ? 'nb' : l; return T[n] ? n : 'en'; }
+    _lang() { return window.applianceLang(T, this._c, this._hass); }
     _t(k, t) { return (T[this._lang()][k] ?? T.en[k] ?? k).replace('{t}', t ?? ''); }
 
     /* Entités : celles de la config, complétées par celles du même véhicule */
@@ -205,12 +210,19 @@ button:hover{filter:brightness(1.2)}button:focus-visible{outline:2px solid var(-
       for (const [k, [dom, ...keys]] of Object.entries(ENT)) {
         this._ids[k] = c[k] || keys.map((tk) => mine.find((e) => e.translation_key === tk && e.entity_id.startsWith(dom + '.'))).find(Boolean)?.entity_id;
       }
+      this._watch = { ...this._ids, price: c.price_per_kwh }; // entités suivies : redessiner seulement quand l'une d'elles change
     }
     _s(k) { const id = this._ids[k]; return id ? this._hass.states[id] : undefined; }
     _v(k) { const s = this._s(k); const v = s ? String(s.state).toLowerCase() : ''; return NA.test(v) ? '' : v; }
     _num(k) { const v = parseFloat(this._v(k)); return isFinite(v) ? v : NaN; }
-    _loc() { return this._hass.locale?.language || this._lang(); }
+    _loc(dates) { return window.applianceLocale(this._c, this._hass, dates); }
     _fmt(v, d = 1) { try { return v.toLocaleString(this._loc(), { maximumFractionDigits: d }); } catch (e) { return String(+v.toFixed(d)); } }
+    // montant : code de devise de Home Assistant (EUR…) écrit avec son symbole, ou option currency telle quelle
+    _money(v) {
+      const cur = this._c.currency || this._hass.config?.currency || 'EUR';
+      if (/^[A-Z]{3}$/.test(cur)) { try { return v.toLocaleString(this._loc(), { style: 'currency', currency: cur }); } catch (e) { /* code inconnu */ } }
+      return `${this._fmt(v, 2)} ${cur}`;
+    }
     _unit(k) { return this._s(k)?.attributes?.unit_of_measurement || ''; }
     _val(k, d = 1) { const n = this._num(k); return isNaN(n) ? '--' : `${this._fmt(n, d)} ${this._unit(k)}`.trim(); }
     // ouvert (true), fermé (false) ou inconnu (null)
@@ -219,9 +231,9 @@ button:hover{filter:brightness(1.2)}button:focus-visible{outline:2px solid var(-
       const m = s && s.last_changed ? Math.max(0, Math.floor((Date.now() - new Date(s.last_changed)) / 60000)) : NaN;
       if (isNaN(m)) return '';
       const [n, unit] = m < 60 ? [m, 'minute'] : m < 2880 ? [Math.floor(m / 60), 'hour'] : [Math.floor(m / 1440), 'day'];
-      try { return new Intl.NumberFormat(this._loc(), { style: 'unit', unit, unitDisplay: 'long' }).format(n); } catch (e) { return `${n} ${unit}`; }
+      try { return new Intl.NumberFormat(this._loc(true), { style: 'unit', unit, unitDisplay: 'long' }).format(n); } catch (e) { return `${n} ${unit}`; }
     }
-    _more(k) { const id = this._ids[k]; if (id) this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: id }, bubbles: true, composed: true })); }
+    _more(k) { window.applianceMore(this, this._ids[k]); }
 
     _build() {
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' }), c = this._c;
@@ -230,7 +242,7 @@ button:hover{filter:brightness(1.2)}button:focus-visible{outline:2px solid var(-
       const step = (k) => `<div class="step" data-step="${k}"><button data-d="-1" aria-label="${esc(this._t(k))} −"><ha-icon icon="mdi:minus"></ha-icon></button><div><b></b>${esc(this._t(k))}</div><button data-d="1" aria-label="${esc(this._t(k))} +"><ha-icon icon="mdi:plus"></ha-icon></button></div>`;
       root.innerHTML = `<style>${CSS}</style><ha-card><div class="in">
         <div class="head"><span id="since"></span><span class="title" id="title"></span><span class="st" id="st"></span></div>
-        <div class="photo" data-e="entity_status"><div class="road"></div>${COLORS[c.car_color] ? PAINT(COLORS[c.car_color]) : ''}<img id="img" alt=""><div class="bolt"><ha-icon icon="mdi:lightning-bolt"></ha-icon></div></div>
+        <div class="photo" id="photo"><div class="road"></div>${COLORS[c.car_color] ? PAINT(COLORS[c.car_color]) : ''}<img id="img" alt=""><div class="bolt"><ha-icon icon="mdi:lightning-bolt"></ha-icon></div></div>
         <div class="loc" id="loc" data-e="entity_location"><ha-icon icon="mdi:map-marker"></ha-icon><span></span></div>
         <div class="alert" id="alert" hidden></div>
         <div class="row" id="row">
@@ -253,6 +265,7 @@ button:hover{filter:brightness(1.2)}button:focus-visible{outline:2px solid var(-
       </div></ha-card>`;
       const $ = (id) => root.getElementById(id);
       const img = $('img'); img.src = c.image || PHOTO; img.style.filter = !c.image && COLORS[c.car_color] ? 'url(#tspaint)' : '';
+      window.applianceBindIllus(this, $('photo'), () => this._more(this._ids.entity_status ? 'entity_status' : 'entity_battery'));
       root.querySelectorAll('[data-e]').forEach((el) => el.addEventListener('click', () => this._more(el.dataset.e)));
       $('open').addEventListener('click', (e) => { const r = e.target.closest('[data-o]'); if (r) this._more(r.dataset.o); });
       root.querySelectorAll('.step button').forEach((b) => b.addEventListener('click', () => this._step(b.closest('.step').dataset.step, Number(b.dataset.d))));
@@ -321,7 +334,7 @@ button:hover{filter:brightness(1.2)}button:focus-visible{outline:2px solid var(-
       const c = this._c, r = this._r, $ = this._$, ids = this._ids, show = (o) => c[o] !== false;
       const [st, ref] = this._state();
       const card = r.querySelector('ha-card');
-      card.className = `${st} ${c.style === 'theme' ? '' : 'dark'} ${c.animations === false ? 'noanim' : ''}`;
+      card.className = `${st} ${c.style === 'theme' || c.transparent ? '' : 'dark'} ${c.animations === false ? 'noanim' : ''}`;
       $('since').textContent = this._ago(ref);
       $('title').textContent = c.name || '';
       $('st').textContent = this._t(st);
@@ -338,7 +351,7 @@ button:hover{filter:brightness(1.2)}button:focus-visible{outline:2px solid var(-
       const word = (o, k) => this._t(o === null ? 'unknown' : (o ? 'open' : 'closed') + (k === 'windows' ? '_pl' : k === 'port' ? '_port' : ''));
       const lines = [];
       // une porte ouverte remplace l'état du verrou (toujours visible sur le bouton) : la hauteur ne change pas
-      if (opened.length) lines.push(['doors', `${this._t('open_pl')} (${opened.length})`, true, opened[0]]);
+      if (opened.length) lines.push(['doors', `${this._t('doors_open')} (${opened.length})`, true, opened[0]]);
       else if (ids.entity_lock) { const v = this._v('entity_lock'); lines.push(['doors', !v ? this._t('unknown') : this._t(v === 'locked' ? 'doors_locked' : 'doors_unlocked'), !!v && v !== 'locked', 'entity_lock']); }
       [['trunk', 'entity_trunk'], ['frunk', 'entity_frunk'], ['windows', 'entity_windows'], ['port', 'entity_charge_port']].forEach(([k, e]) => {
         if (ids[e]) { const o = this._isOpen(e); lines.push([k, word(o, k), o === true && k !== 'port', e]); }
@@ -366,12 +379,12 @@ button:hover{filter:brightness(1.2)}button:focus-visible{outline:2px solid var(-
       const hasSes = show('show_session') && !!ids.entity_charge_energy, live = st === 'charging', kwh = this._num('entity_charge_energy');
       $('ses').style.display = hasSes ? '' : 'none';
       if (hasSes) {
-        const price = Number(c.price_per_kwh), end = this._s('entity_charge_end'), ses = $('ses'), chg = this._s('entity_charging');
+        const price = c.price_per_kwh == null || c.price_per_kwh === '' ? NaN : window.appliancePrice(this._hass, c.price_per_kwh), end = this._s('entity_charge_end'), ses = $('ses'), chg = this._s('entity_charging');
         const at = end && !NA.test(end.state) ? new Date(end.state) : null;
         ses.querySelector('legend').textContent = this._t(live ? 'session_now' : 'session');
-        ses.querySelector('.v').textContent = this._val('entity_charge_energy', 2) + (price && !isNaN(kwh) ? ` · ${this._fmt(kwh * price, 2)} ${c.currency || '€'}` : '');
+        ses.querySelector('.v').textContent = this._val('entity_charge_energy', 2) + (price && !isNaN(kwh) ? ` · ${this._money(kwh * price)}` : '');
         ses.querySelector('small').textContent = live
-          ? (at && !isNaN(at) ? this._t('full_at', at.toLocaleTimeString(this._loc(), { hour: '2-digit', minute: '2-digit', ...(this._hass.config?.time_zone ? { timeZone: this._hass.config.time_zone } : {}) })) : '')
+          ? (at && !isNaN(at) ? this._t('full_at', window.applianceClock(this._hass, at, this._loc(true))) : '')
           : (chg && this._v('entity_charging') && this._ago(chg) ? this._t('ago', this._ago(chg)) : '');
       }
 
@@ -442,7 +455,8 @@ button:hover{filter:brightness(1.2)}button:focus-visible{outline:2px solid var(-
         });
         this.appendChild(this._form);
       }
-      const pick = (name, options) => ({ name, selector: { select: { mode: 'dropdown', options } } });
+      const L = T[window.applianceLang(T, this._c, this._hass)], lab = (k) => L[k] ?? T.en[k] ?? k;
+      const pick = (name, values, prefix) => ({ name, selector: { select: { mode: 'dropdown', options: values.map((value) => ({ value, label: lab(prefix + value) })) } } });
       const bool = (name, def = true) => ({ name, selector: { boolean: {} }, default: def });
       this._form.hass = this._hass;
       this._form.data = this._c;
@@ -450,26 +464,31 @@ button:hover{filter:brightness(1.2)}button:focus-visible{outline:2px solid var(-
         { name: 'device', selector: { device: { filter: PLATFORMS.map((integration) => ({ integration })) } } },
         { name: 'name', selector: { text: {} } },
         { type: 'grid', name: '', schema: [
-          pick('car_color', Object.keys(COLORS)), pick('style', ['dark', 'theme']),
-          { name: 'price_per_kwh', selector: { number: { min: 0, step: 0.0001, mode: 'box' } } }, { name: 'currency', selector: { text: {} } },
+          pick('car_color', Object.keys(COLORS), 'color_'), pick('style', ['dark', 'theme'], 'style_'),
+          { name: 'price_per_kwh', selector: { text: {} } }, { name: 'currency', selector: { text: {} } },
           { name: 'tire_min', selector: { number: { min: 0, step: 0.1, mode: 'box' } } },
         ] },
         { name: 'image', selector: { text: {} } },
-        { name: 'language', selector: { select: { options: Object.keys(T).map((value) => ({ value, label: { fr: 'Français', en: 'English', de: 'Deutsch', nb: 'Norsk bokmål', ro: 'Română', nl: 'Nederlands' }[value] || value })) } } },
+        { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
+        { name: 'transparent', selector: { boolean: {} } },
+        ...window.applianceActionFields,
+        window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [
           bool('show_openings'), bool('show_range'), bool('show_battery'), bool('show_location'), bool('show_details'), bool('show_session'),
           bool('show_top_view'), bool('show_tires'), bool('show_controls'), bool('confirm'), bool('animations'), bool('rhd', false),
         ] },
-        { type: 'expandable', name: '', title: 'entities', flatten: true, schema: Object.entries(ENT).map(([name, [domain]]) => ({ name, selector: { entity: { domain } } })) },
+        { type: 'expandable', name: '', title: lab('f_entities'), flatten: true, schema: Object.entries(ENT).map(([name, [domain]]) => ({ name, selector: { entity: { domain } } })) },
       ];
-      this._form.computeLabel = (s) => s.name || s.title;
+      // libellés propres à la carte (f_…), sinon ceux communs à toutes les cartes
+      this._form.computeLabel = (s) => (s.name ? L['f_' + s.name] ?? T.en['f_' + s.name] ?? window.applianceEditorLabel(s.name, this._hass) : s.title || '');
     }
   }
   customElements.define(TAG + '-editor', ApplianceTeslaCardEditor);
 
   window.customCards = window.customCards || [];
   window.customCards.push({
-    type: TAG, name: 'Appliance – Tesla',
+    type: TAG, name: 'Appliance – Tesla', names: Object.fromEntries(Object.keys(T).map((l) => [l, T[l].name])),
     description: 'Tesla : photo, ouvrants, jauge de batterie, charge, pression des pneus, climatisation et commandes.', preview: true,
+    documentationURL: 'https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/tesla.md',
   });
 })();

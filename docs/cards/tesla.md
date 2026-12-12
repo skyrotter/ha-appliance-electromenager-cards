@@ -39,13 +39,15 @@ Closing the trunk remotely needs a powered trunk. Tesla has no separate heating 
 - `name`
 - `car_color`: `red` (default), `blue`, `white`, `silver`, `grey`, `black`
 - `image` (your own picture, e.g. `/local/my-car.png`)
+- `illustration_size` (photo size in %, default 100), `transparent` (no background)
 - `style`: `dark` (default, black background) or `theme` (follows your Home Assistant theme)
 - `rhd` (default false): `true` for right-hand drive cars
 - `tire_min` (pressure shown in red below this value, in the unit of your sensors)
-- `price_per_kwh` (with `currency`): cost of the last charge
+- `price_per_kwh`: a number or a price entity, for the cost of the last charge (`currency`: your Home Assistant currency by default)
 - `confirm` (default true)
 - `animations` (default true)
-- `language`: `fr|en|de|nb|nl|ro`
+- `tap_action`, `hold_action`: actions on the photo
+- `language`: `en`, `fr`, `de`, `es`, `it`, `nb`, `nl`, `pt-BR`, `pt-PT`, `ro`, `sv` (English otherwise)
 - `show_openings`, `show_range`, `show_battery`, `show_location`, `show_details` (everything below the separator), `show_session`, `show_top_view`, `show_tires`, `show_controls`
 
 ## Entities

@@ -3,6 +3,18 @@
 .gn-img { transition: opacity .4s, filter .4s; }
 .k-generic.st-off .gn-img, .k-generic.st-unavailable .gn-img { opacity: .45; filter: grayscale(1); }
 .k-generic.st-idle .gn-img, .k-generic.st-standby .gn-img { opacity: .75; filter: grayscale(.5); }
+/* dim_when_off: false : l'image reste pleinement visible à l'arrêt */
+.k-generic.no-dim.st-off .gn-img, .k-generic.no-dim.st-unavailable .gn-img, .k-generic.no-dim.st-idle .gn-img, .k-generic.no-dim.st-standby .gn-img { opacity: 1; filter: none; }
 .k-generic.active .gn-img { filter: drop-shadow(0 0 4px var(--c)); animation: gn-glow 2.6s ease-in-out infinite; }
 @keyframes gn-glow { 0%, 100% { filter: drop-shadow(0 0 3px var(--c)); } 50% { filter: drop-shadow(0 0 8px var(--c)); } }
 .k-generic .gn-empty { opacity: .6; }
+/* image_on / image_off : fondu entre les deux images selon l'état (l'image « éteinte » n'est plus grisée : c'est la vôtre) */
+.k-generic .gn-p { transition: opacity .4s; }
+.k-generic .gn-p.gn-on { opacity: 0; }
+.k-generic.active .gn-p.gn-on { opacity: 1; }
+.k-generic.active .gn-p.gn-off { opacity: 0; }
+.k-generic.st-unavailable .gn-p { opacity: .45; filter: grayscale(1); }
+/* anneau / halo de la lumière suivie (ring_light) */
+.gn-ringg { opacity: var(--rb, 0); transition: opacity .4s; }
+.gn-ring { stroke: var(--rc, #fff); stroke-width: 4; filter: drop-shadow(0 0 4px var(--rc, #fff)); transition: stroke .4s; }
+.gn-halo { opacity: .8; }

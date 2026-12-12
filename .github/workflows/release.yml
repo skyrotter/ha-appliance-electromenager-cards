@@ -13,10 +13,32 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+      - name: Le tag de la release pointe sur le dernier commit de main
+        run: |
+          git fetch --no-tags --depth=1 origin +refs/heads/main:refs/remotes/origin/main
+          tag="$(git rev-parse HEAD)"
+          main="$(git rev-parse origin/main)"
+          [ "$tag" = "$main" ] \
+            || { echo "::error::le tag $GITHUB_REF_NAME ($tag) n'est pas le dernier commit de main ($main) : crée la release depuis main à jour"; exit 1; }
       - name: dist/ est à jour et porte la version du tag
         run: |
           v="${GITHUB_REF_NAME#v}"
           grep -q "const VERSION = \"$v\"" dist/ha-appliance-electromenager-cards.js \
             || { echo "::error::dist/ ne porte pas la version $v : mets à jour src/core/version.js puis node build.js"; exit 1; }
           node build.js --check
+
+  # TEST : sur une pré-release uniquement, attache le .js comme asset pour que HACS
+  # compte les téléchargements. Les releases normales restent sans asset (voir en-tête).
+  attach-asset-prerelease:
+    needs: check
+    if: github.event.release.prerelease
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Attacher dist/ha-appliance-electromenager-cards.js à la pré-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" dist/ha-appliance-electromenager-cards.js --clobber

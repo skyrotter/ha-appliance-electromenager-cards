@@ -2,8 +2,10 @@
 /* Helpers                                                             */
 /* ------------------------------------------------------------------ */
 const BAD = ["unavailable", "unknown", "none", ""];
-const OFF_STATES = ["off", "idle", "inactive", "false", "standby", "stopped", "stop", "ready", "arret", "arrêt", "veille", "inactif", "pause", "paused", "0"];
-const DONE_STATES = ["finished", "finish", "done", "end", "ended", "complete", "completed", "termine", "terminé", "fin", "cycle_finished"];
+const OFF_STATES = ["off", "power_off", "idle", "inactive", "false", "standby", "stopped", "stop", "ready", "arret", "arrêt", "veille", "inactif", "pause", "paused", "0",
+  // español
+  "apagado", "apagar", "espera", "en espera", "reposo", "parado", "pausar", "pausa por retirada de cesta", "precalentamiento en pausa"];
+const DONE_STATES = ["finished", "finish", "done", "end", "ended", "complete", "completed", "termine", "terminé", "fin", "cycle_finished", "completado", "terminado", "finalizado"];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const num = (st) => {
   if (!st || BAD.includes(String(st.state).toLowerCase())) return null;
@@ -11,10 +13,25 @@ const num = (st) => {
   return Number.isFinite(n) ? n : null;
 };
 const domainOf = (id) => (id || "").split(".")[0];
-// modes radiateur / sèche-serviettes : confort, éco, hors-gel, arrêt
-const MODE_RX = { comfort: /confort|comfort/, eco: /eco|nuit|night|sleep|economy|reduit|réduit/, frost: /hors|frost|gel|away|absent/, off: /^(off|arret|arrêt|stop)$/ };
-const MODE_ORDER = ["comfort", "eco", "frost", "off"];
-const MODE_ICON = { comfort: "mdi:fire", eco: "mdi:leaf", frost: "mdi:snowflake", off: "mdi:power" };
+// modes radiateur / sèche-serviettes : les 6 ordres du fil pilote
+// (confort, confort -1, confort -2, éco, hors-gel, arrêt)
+const C1 = /(confort|comfort)[\s_-]*(moins|minus)?[\s_-]*1(?![\d.,])/, C2 = /(confort|comfort)[\s_-]*(moins|minus)?[\s_-]*2(?![\d.,])/;
+const MODE_RX = { comfort: /confort|comfort/, comfort_1: C1, comfort_2: C2, eco: /eco|nuit|night|sleep|economy|reduit|réduit/, frost: /hors|frost|gel|away|absent/, off: /^(off|arret|arrêt|stop)$/,
+  // modes des sèche-serviettes : séchage, boost, programme, aucun
+  drying: /s[eé]chage|dry/, boost: /boost/, program: /programme?|schedule/, none: /^(aucun|aucune|none|manuel|manual)$/ };
+const MODE_ORDER = ["comfort", "comfort_1", "comfort_2", "eco", "frost", "drying", "boost", "program", "none", "off"];
+const MODE_ICON = { comfort: "mdi:fire", comfort_1: "mdi:thermometer-minus", comfort_2: "mdi:thermometer-minus", eco: "mdi:leaf", frost: "mdi:snowflake", drying: "mdi:tumble-dryer", boost: "mdi:rocket-launch", program: "mdi:calendar-clock", none: "mdi:cancel", off: "mdi:power" };
+// texte de mode (en minuscules) → clé ; un texte inconnu non vide compte comme confort
+const modeKey = (raw) => /hors|frost|gel|away|absent/.test(raw) ? "frost"
+  : /eco|nuit|night|sleep|economy|reduit|réduit/.test(raw) ? "eco"
+  : /^(off|arret|arrêt|stop)$/.test(raw) ? "off"
+  : MODE_RX.none.test(raw) ? "none"
+  : MODE_RX.drying.test(raw) ? "drying"
+  : MODE_RX.boost.test(raw) ? "boost"
+  : MODE_RX.program.test(raw) ? "program"
+  : C2.test(raw) ? "comfort_2"
+  : C1.test(raw) ? "comfort_1"
+  : raw ? "comfort" : null;
 const modeOptions = (st) => {
   if (!st) return [];
   const d = domainOf(st.entity_id);
@@ -22,33 +39,43 @@ const modeOptions = (st) => {
   if (d === "climate") return [...(st.attributes.preset_modes || []), ...(st.attributes.hvac_modes || [])];
   return [];
 };
-const pickMode = (opts, key) => opts.find((o) => MODE_RX[key].test(String(o).toLowerCase()));
+// option correspondant à la clé (« confort » ne prend pas « confort -1 »)
+const pickMode = (opts, key) => opts.find((o) => { const r = String(o).toLowerCase(); return MODE_RX[key].test(r) && modeKey(r) === key; });
 function modeOf(m, main, c) {
   const isClimate = main && domainOf(c.entity) === "climate";
   const raw = isClimate && main.state === "off" ? "off"
     : String(m.mode && !BAD.includes(String(m.mode.state).toLowerCase()) ? m.mode.state
       : isClimate ? (main.attributes.preset_mode || main.state) : "").toLowerCase();
-  return /hors|frost|gel|away|absent/.test(raw) ? "frost"
-    : /eco|nuit|night|sleep|economy|reduit|réduit/.test(raw) ? "eco"
-    : /^(off|arret|arrêt|stop)$/.test(raw) ? "off"
-    : raw ? "comfort" : null;
+  return modeKey(raw);
 }
 const loc = (hass) => hass?.locale?.language || hass?.language || undefined;
+// nombres : format du profil HA (number_format) s'il est réglé, sinon la langue ; même règle que les cartes autonomes
+// (window.applianceLocale, src/cards/card-helpers.js, chargé après le cœur mais avant tout rendu)
+const numLoc = (hass) => (window.applianceLocale ? window.applianceLocale(null, hass) : loc(hass));
 
-function fmtNum(hass, n, digits, minDigits = 0) {
+// eid : entité source du nombre ; si l'utilisateur a réglé « Précision d'affichage » dans HA (hass.entities[eid].display_precision),
+// elle prime sur les décimales prévues par la carte (sans réglage, comportement inchangé)
+// shift : la valeur est affichée dans une autre unité que celle du capteur (W → kW : +3, kW → W : -3, MWh → kWh : -3) ;
+// la précision HA est alors décalée d'autant, sans dépasser les décimales prévues par la carte (1534 W à 0 décimale → 1,53 kW)
+const dispPrec = (hass, eid) => { const p = eid && hass?.entities?.[eid]?.display_precision; return Number.isInteger(p) && p >= 0 && p <= 20 ? p : null; };
+function fmtNum(hass, n, digits, minDigits = 0, eid, shift = 0) {
+  const dp = dispPrec(hass, eid);
+  if (dp !== null && !shift) { digits = dp; minDigits = dp; }
+  else if (dp !== null) { digits = Math.max(0, Math.min(dp + shift, digits)); minDigits = Math.min(minDigits, digits); }
   try {
-    return new Intl.NumberFormat(loc(hass), { maximumFractionDigits: digits, minimumFractionDigits: minDigits }).format(n);
+    return new Intl.NumberFormat(numLoc(hass), { maximumFractionDigits: digits, minimumFractionDigits: minDigits }).format(n);
   } catch (e) { return n.toFixed(digits); }
 }
 const powerW = (st) => { const v = num(st); if (v === null) return null; return st.attributes.unit_of_measurement === "kW" ? v * 1000 : v; };
 function fmtPower(hass, st) {
   const w = powerW(st); if (w === null) return null;
-  return w >= 1000 ? `${fmtNum(hass, w / 1000, 2)} kW` : `${fmtNum(hass, w, w < 10 ? 1 : 0)} W`;
+  const kw = st.attributes.unit_of_measurement === "kW"; // unité du capteur : précision HA décalée si l'affichage en change
+  return w >= 1000 ? `${fmtNum(hass, w / 1000, 2, 0, st.entity_id, kw ? 0 : 3)} kW` : `${fmtNum(hass, w, w < 10 ? 1 : 0, 0, st.entity_id, kw ? -3 : 0)} W`;
 }
 function fmtUnit(hass, st, digits, minDigits = 0) {
   const v = num(st); if (v === null) return null;
   const u = st.attributes.unit_of_measurement;
-  return u ? `${fmtNum(hass, v, digits, minDigits)} ${u}` : fmtNum(hass, v, digits, minDigits);
+  return u ? `${fmtNum(hass, v, digits, minDigits, st.entity_id)} ${u}` : fmtNum(hass, v, digits, minDigits, st.entity_id);
 }
 // Énergie en kWh (Wh et MWh convertis), sans décimale au-delà de 1000 kWh ; autres unités inchangées
 function fmtEnergy(hass, st) {
@@ -57,7 +84,7 @@ function fmtEnergy(hass, st) {
   const f = { Wh: 1e-3, kWh: 1, MWh: 1e3, GWh: 1e6 }[u];
   if (f === undefined) return fmtUnit(hass, st, 2);
   const k = v * f;
-  return `${fmtNum(hass, k, Math.abs(k) >= 1000 ? 0 : 2)} kWh`;
+  return `${fmtNum(hass, k, Math.abs(k) >= 1000 ? 0 : 2, 0, st.entity_id, -Math.round(Math.log10(f)))} kWh`;
 }
 function parseRemaining(st) {
   if (!st) return null;
@@ -84,13 +111,85 @@ function fmtDuration(min) {
   const h = Math.floor(m / 60), r = m % 60;
   return r ? `${h} h ${String(r).padStart(2, "0")}` : `${h} h`;
 }
+/* Dernier cycle terminé d'après l'historique de la puissance.
+   pw : [{ t (ms), w (W) }] trié ; un cycle = puissance > seuil, les creux plus courts que gapMin (trempage, séchage) restent dans le cycle.
+   en : [{ t, v (kWh) }] compteur d'énergie, facultatif. Renvoie { start, end, kwh } ou null (aucun cycle, ou cycle en cours). */
+// somme de séries « en escalier » [{ t, v }] : à chaque instant, dernière valeur connue de chacune (0 avant son premier point)
+function sumSeries(list) {
+  const S = list.filter((s) => s.length);
+  if (S.length <= 1) return S[0] || [];
+  const ts = [...new Set(S.flatMap((s) => s.map((p) => p.t)))].toSorted((a, b) => a - b), idx = S.map(() => -1);
+  return ts.map((t) => {
+    let v = 0;
+    S.forEach((s, k) => { while (idx[k] + 1 < s.length && s[idx[k] + 1].t <= t) idx[k]++; if (idx[k] >= 0) v += s[idx[k]].v; });
+    return { t, v };
+  });
+}
+
+function lastCycle(pw, threshold, gapMin = 15, en = []) {
+  const gap = gapMin * 60000;
+  let start = null, lastOn = null, cyc = null;
+  for (let i = 0; i < pw.length; i++) {
+    const p = pw[i], next = pw[i + 1];
+    if (!(p.w > threshold)) continue;
+    // fin de cette période au-dessus du seuil : instant du point suivant (ou maintenant)
+    const offAt = next ? next.t : null;
+    // période de moins de 2 min : pic parasite, ignoré (le dernier vrai cycle reste le résultat)
+    if (start === null || p.t - lastOn > gap) { if (start !== null && lastOn - start >= 120000) cyc = { start, end: lastOn }; start = p.t; }
+    lastOn = offAt;
+    if (offAt === null) return null; // encore au-dessus du seuil : cycle en cours
+  }
+  if (start !== null && lastOn !== null && lastOn - start >= 120000) cyc = { start, end: lastOn };
+  if (!cyc) return null;
+  // énergie : écart du compteur, sinon intégrale de la puissance
+  const at = (T) => { let v = null; for (const e of en) { if (e.t <= T) v = e.v; else break; } return v; };
+  const e0 = at(cyc.start), e1 = at(cyc.end + 60000);
+  let kwh = e0 != null && e1 != null && e1 >= e0 ? e1 - e0 : null;
+  if (kwh === null) {
+    kwh = 0;
+    for (let i = 0; i < pw.length - 1; i++) {
+      const a = Math.max(pw[i].t, cyc.start), b = Math.min(pw[i + 1].t, cyc.end);
+      if (b > a && pw[i].w > 0) kwh += pw[i].w * (b - a) / 3.6e9;
+    }
+  }
+  return { ...cyc, kwh };
+}
+// estimate : cycles terminés ({ start, end }, 5 min au moins) et début du cycle en cours (cur), même découpage que lastCycle
+function cycleList(pw, threshold, gapMin = 15) {
+  const gap = gapMin * 60000, out = [];
+  let start = null, lastOn = null;
+  for (let i = 0; i < pw.length; i++) {
+    const p = pw[i], next = pw[i + 1];
+    if (!(p.w > threshold)) continue;
+    const offAt = next ? next.t : null;
+    if (start === null || p.t - lastOn > gap) { if (start !== null) out.push({ start, end: lastOn }); start = p.t; }
+    lastOn = offAt;
+    if (offAt === null) break;
+  }
+  const cur = start !== null && lastOn === null ? start : null;
+  if (start !== null && lastOn !== null) out.push({ start, end: lastOn });
+  // le premier cycle peut être tronqué par le début de l'historique
+  const t0 = pw.length ? pw[0].t : 0;
+  return { done: out.filter((x) => x.start > t0 && x.end - x.start >= 300000), cur };
+}
+const median = (a) => { if (!a.length) return null; const s = a.toSorted((x, y) => x - y), h = s.length >> 1; return s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2; };
 // H:MM like a real washer/oven display; M:SS for short countdowns (microwave)
 const lcdDuration = (min, short = false) => {
   if (short) { const s = Math.round(min * 60); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; }
   const m = Math.ceil(min - 1e-9); return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
 };
+// heure au format choisi dans le profil Home Assistant (hass.locale.time_format : language / system / 12 / 24)
+function timeOpts(hass) {
+  const tf = hass && hass.locale && hass.locale.time_format, o = { hour: "2-digit", minute: "2-digit" };
+  if (tf === "24") o.hourCycle = "h23"; else if (tf === "12") o.hourCycle = "h12";
+  return o;
+}
 function fmtClock(hass, date) {
-  try { return date.toLocaleTimeString(loc(hass), { hour: "2-digit", minute: "2-digit" }); }
+  try {
+    const tf = hass && hass.locale && hass.locale.time_format;
+    const l = tf === "system" && typeof navigator !== "undefined" && navigator.language ? navigator.language : loc(hass);
+    return date.toLocaleTimeString(l, timeOpts(hass));
+  }
   catch (e) { return `${date.getHours()}:${String(date.getMinutes()).padStart(2, "0")}`; }
 }
 function stateText(hass, st) {

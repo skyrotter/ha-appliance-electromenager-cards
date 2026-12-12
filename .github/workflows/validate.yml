@@ -12,7 +12,7 @@ jobs:
     name: HACS validation
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: hacs/action@main
         with:
           category: plugin
@@ -20,10 +20,37 @@ jobs:
     name: JS syntax
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
+      - run: node tests/portuguese.cjs
+      - run: node tests/i18n.cjs
       - run: find src -name '*.js' -print0 | xargs -0 -n1 node --check
       - run: node build.js --check
       - run: node --check dist/ha-appliance-electromenager-cards.js
+      - run: find dist/cards -name '*.js' -print0 | xargs -0 -n1 node --check
+      - run: find dist/assets -name '*.js' -print0 | xargs -0 -n1 node --check
+      - run: node tests/browser.cjs
+  version:
+    name: Version bump
+    # code modifié sans changer la version : le tag v<VERSION> existe déjà et src/ ou dist/ ont changé depuis
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+      - name: src/ ou dist/ modifiés depuis le tag de la version actuelle
+        run: |
+          v="$(sed -n 's/.*const VERSION = "\([^"]*\)".*/\1/p' src/core/version.js)"
+          [ -n "$v" ] || { echo "::error::VERSION introuvable dans src/core/version.js"; exit 1; }
+          if git rev-parse -q --verify "refs/tags/v$v^{commit}" >/dev/null; then
+            if ! git diff --quiet "v$v" HEAD -- src dist; then
+              echo "::error::la version $v est déjà publiée (tag v$v) mais src/ ou dist/ ont changé depuis : augmente VERSION dans src/core/version.js"
+              git diff --stat "v$v" HEAD -- src dist | tail -n 20
+              exit 1
+            fi
+          fi
+          echo "version $v : OK"

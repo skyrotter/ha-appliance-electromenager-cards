@@ -1,0 +1,4 @@
+# Archive du dépôt (zip GitHub) : sans les GIF et pages de doc (127 Mo), elle repasse sous la limite de 100 Mo
+# du Marketplace de Home Assistant, qui installe la carte depuis cette archive (pas de fichier attaché aux releases)
+docs/ export-ignore
+tests/ export-ignore

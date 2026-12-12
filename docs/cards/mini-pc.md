@@ -1,0 +1,70 @@
+# Mini PC
+
+`custom:appliance-mini-pc-card`
+
+<p align="center"><img src="../home-tech.gif" width="720" alt="Mini PC, NAS, TV box and smart scale cards"></p>
+<p align="center"><img src="../mini-pc-lenovo.gif" width="640" alt="Mini PC card: Lenovo ThinkCentre M720s SFF and M920q Tiny models"></p>
+
+**Mini PC** (cut-out photo of the BMAX B9 Max): a home server running Home Assistant, Proxmox, Jellyfin… monitored with **Glances** or **System Monitor**. The power button breathes in blue, a light sweep runs across the case, warm air leaves the side vents (faster with the CPU load), heat rises above the lid when busy (red when overheating), network packets go up and down the cable to the globe (download in blue, upload in green, speed and brightness follow the throughput), and three neon gauges show CPU, RAM and disk.
+
+States: off, idle (CPU below 8 %), running, busy (CPU above `cpu_busy`), overheating (CPU temperature above `temp_max`) and unavailable. `entity` is optional: a ping `binary_sensor`, a `switch` or a `device_tracker` gives on / off. Alerts: overheating, disk almost full (`disk_max`), memory saturated (`ram_max`).
+
+## Options
+
+- `model`: `bmax_b9` (default, BMAX B9 Max), `home_assistant_green`, `intel_nuc` (Intel NUC 7, square box seen from three quarters, square power button at the front that glows blue when on), `minisforum_x1` (Minisforum X1, photo with the blue power button at the front), `lenovo_m715q` (Lenovo ThinkCentre M715q Tiny, three-quarter photo, round power button at the top that glows blue when on), `lenovo_m720s` (Lenovo ThinkCentre M720s SFF, slim tower, round power button at the top of the front), `lenovo_m920q` (Lenovo ThinkCentre M920q Tiny, 1-litre PC), `hp_prodesk_600_g3` (HP ProDesk 600 G3 Desktop Mini, front view, power button at the right and drive LED next to it) or `mac_mini` (Mac mini, front view: only the status LED, no button) (Home Assistant Green: translucent case on a finned heat sink, no button, a small LED at the front corner lights up when it runs). Same entities and tiles for both.
+
+Every value tile can be hidden with its `show_…` option, and `language: fr|en|de|it|es|nb|nl|pl|ro|ru|sr|sr-Latn` forces the language.
+
+- `entity` (optional on / off: ping, switch, device_tracker)
+- `entity_cpu` (%), `entity_cpu_temp`, `entity_ram` (%), `entity_disk` (%)
+- `entity_net_down`, `entity_net_up` (any unit: B/s, kB/s, MiB/s, Mbit/s…, shown with an automatic prefix)
+- `entity_uptime` (a "Last boot" timestamp or a duration in s, min, h or d)
+- `entity_power` (W, smart plug)
+- `entity_energy` (kWh: energy used, e.g. today's counter of the smart plug; shown in the sensor's unit)
+- `extra_tiles`: a list of `{ entity, name, icon }` shown as extra tiles after the others, in the same style. `name` and `icon` are optional (default: the friendly name and the icon of the entity); a plain entity id is also accepted. Tap opens the entity's more-info; a tile whose entity is missing or `unavailable` is hidden. Example: `extra_tiles: [{ entity: sensor.proxmox_last_backup, name: Last backup, icon: mdi:backup-restore }]`
+- `cpu_busy` (default 70 %), `temp_max` (default 85 °C; entered in the display unit, °C or °F from `temperature_unit` or Home Assistant, the default is converted), `ram_max` (default 90 %), `disk_max` (default 90 %), `temperature_unit`
+- `animations` (default true)
+- `compact: true` (small fixed slots: smaller title, tiles and buttons, the illustration takes the remaining height), `transparent: true` (no card background), `illustration_size` (%)
+- One checkbox per tile in the visual editor: `show_status`, `show_cpu`, `show_temp`, `show_ram`, `show_disk`, `show_down`, `show_up`, `show_uptime`, `show_power`, `show_energy` (`show_network: false` hides both network tiles)
+
+## Example (Proxmox VE, integration from HACS)
+
+Number of VMs / containers and extra disks go in `extra_tiles`; the node sensors of the Proxmox VE integration feed the gauges.
+
+```yaml
+type: custom:appliance-mini-pc-card
+model: lenovo_m715q
+name: Proxmox server
+entity: switch.proxmox_plug              # smart plug (on / off)
+entity_power: sensor.proxmox_plug_power
+entity_energy: sensor.proxmox_plug_energy
+entity_cpu: sensor.node_pve_cpu_used
+entity_ram: sensor.node_pve_memory_used_percentage
+entity_disk: sensor.node_pve_disk_used_percentage
+entity_cpu_temp: sensor.proxmox_cpu_temperature   # any temperature sensor (script, SSH, Glances…)
+extra_tiles:
+  - { entity: sensor.node_pve_running_vms, name: VM, icon: mdi:server }
+  - { entity: sensor.node_pve_running_containers, name: LXC, icon: mdi:cube-outline }
+  - { entity: sensor.proxmox_nvme_temperature, name: NVMe, icon: mdi:harddisk }
+  - { entity: sensor.disk_pve_data_used_percentage, name: Data volume, icon: mdi:harddisk }
+```
+
+## Example (System Monitor)
+
+```yaml
+type: custom:appliance-mini-pc-card
+name: BMAX B9 Max
+entity: binary_sensor.minipc_ping
+entity_cpu: sensor.system_monitor_processor_use
+entity_cpu_temp: sensor.system_monitor_processor_temperature
+entity_ram: sensor.system_monitor_memory_usage
+entity_disk: sensor.system_monitor_disk_usage
+entity_net_down: sensor.system_monitor_network_throughput_in_eth0
+entity_net_up: sensor.system_monitor_network_throughput_out_eth0
+entity_uptime: sensor.system_monitor_last_boot
+```
+
+With **Glances**: `sensor.<host>_cpu_usage`, `sensor.<host>_cpu_thermal_0_temperature`, `sensor.<host>_memory_usage`, `sensor.<host>_disk_usage`, `sensor.<host>_eth0_rx`, `sensor.<host>_eth0_tx`, `sensor.<host>_uptime`.
+
+
+[← All cards](../../README.md#the-cards)

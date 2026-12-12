@@ -1,0 +1,235 @@
+/* Carte « Interrupteur simple » — custom:appliance-simple-switch-card
+ * Interrupteur mural à bascule (style interrupteur de lumière) pour tout appareil qu'on allume / éteint sans se soucier de ce
+ * qu'il commande (ballon d'eau chaude sur prise Zigbee, VMC, pompe…). Appui sur la bascule = marche / arrêt.
+ * Tout est facultatif sauf l'interrupteur (entity) : puissance, programmation (état marche / arrêt), temps depuis le dernier
+ * changement (last_changed de l'entité). Variantes : bascule seule ou avec voyant lumineux.
+ */
+(() => {
+  const TAG = 'appliance-simple-switch-card';
+  if (customElements.get(TAG)) return;
+
+  const T = /*@i18n simple_switch*/{};
+  const ON_RE = /^(on|true|open|opening|heat|cool|auto|heat_cool|fan_only|playing|home|active)$/i;
+
+  const CSS = `
+:host{display:block}:host{height:100%} ha-card{height:100%;box-sizing:border-box}
+ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--ss-on:var(--appliance-ok-color,#43a047);--ss-glow:#ffd45a;--ss-plate:#f3f1ec}
+.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px}
+.title{flex:1 1 0;min-width:min(100%,8em);font-size:14px;line-height:1.3;font-weight:500;color:var(--primary-text-color);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:break-word}
+.badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:12px;background:var(--secondary-background-color);color:var(--secondary-text-color);white-space:nowrap}
+.on .badge{background:color-mix(in srgb,var(--ss-on) 22%,transparent);color:var(--ss-on)}
+.body{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin-top:4px}
+svg.sw{display:block;flex:0 1 calc(120px * var(--illus-scale,1));width:calc(120px * var(--illus-scale,1));max-width:100%;height:auto;margin:0 auto;overflow:visible}
+svg.sw .rk{cursor:pointer}
+.side{flex:none;min-width:0}
+.ctl{display:flex;justify-content:center;margin-bottom:6px}.ctl.hide{display:none}
+.ctl button{display:flex;align-items:center;gap:5px;border:0;border-radius:10px;padding:6px 14px;cursor:pointer;background:var(--secondary-background-color);color:var(--primary-text-color);font:500 12px/16px var(--paper-font-body1_-_font-family,inherit)}
+.ctl button ha-icon{--mdc-icon-size:16px}.ctl button:disabled{opacity:.5;cursor:default}
+.on .ctl button{background:color-mix(in srgb,var(--ss-on) 28%,var(--secondary-background-color))}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:6px}
+.tile{box-sizing:border-box;display:flex;flex-direction:column;background:var(--ac-tile-bg,rgba(127,127,127,.09));border-radius:10px;padding:5px 7px;min-width:0;overflow:hidden;text-align:center;cursor:pointer}
+:host([tile-order="value"]) .tile{flex-direction:column-reverse}:host([tile-order="value"]) .tile .v{margin:0 0 2px}
+.tile .l{display:flex;align-items:center;justify-content:center;gap:3px;font-size:10px;line-height:14px;color:var(--secondary-text-color);min-width:0}
+.tile .l span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile .l ha-icon{--mdc-icon-size:13px;flex:none}
+.tile .v{font-size:14px;line-height:18px;font-weight:600;color:var(--primary-text-color);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .v small{font-size:10px;font-weight:400;color:var(--secondary-text-color);margin-left:2px}
+.tile.hide{display:none}
+/* ---- compact : petits emplacements fixes ---- */
+ha-card.compact{display:flex;flex-direction:column;padding:6px}
+.compact .head{flex:none;gap:4px}.compact .title{font-size:12px;line-height:16px}.compact .badge{font-size:10px;padding:0 6px}
+.compact .body{flex:1 1 auto;min-height:0;flex-direction:row;gap:6px;margin-top:3px;align-items:stretch}
+.compact svg.sw{flex:1 1 0;min-width:0;width:auto;height:100%;max-width:none;margin:0}
+.compact .side{flex:0 0 46%;display:flex;flex-direction:column;justify-content:center}
+.compact .ctl{margin-bottom:3px}.compact .ctl button{padding:3px 10px}.compact .tiles{grid-template-columns:1fr;gap:3px}
+.compact .tile{padding:2px 5px;border-radius:8px}.compact .tile .l ha-icon{--mdc-icon-size:12px}.compact .tile .v{font-size:12px;line-height:15px;margin-top:0}
+/* ---- illustration : plaque, bascule (haut enfoncé = marche), voyant et halo ---- */
+.plate{fill:var(--ss-plate);stroke:#cfcac0;stroke-width:1.4}.plate2{fill:none;stroke:#fff;stroke-opacity:.8;stroke-width:1}
+.well{fill:#dedad1;stroke:#c7c2b7;stroke-width:1}
+.rk .face{transition:fill .25s}.rk .top{fill:#fbfaf7}.rk .bot{fill:#e7e3da}
+.rk .shade{fill:#000;opacity:0;transition:opacity .25s}
+.rk .top,.rk .bot{transition:fill .25s}
+.on .rk .top{fill:#e7e3da}.on .rk .bot{fill:#fbfaf7}
+.on .rk .shade.t{opacity:.12}.off .rk .shade.b,.unavailable .rk .shade.b{opacity:.12}
+.rk .mark{fill:none;stroke:#8a857a;stroke-width:2;stroke-linecap:round;transition:stroke .25s}
+.on .rk .mark.i{stroke:var(--ss-on)}
+.led{fill:#bdb8ad;transition:fill .3s}.on .led{fill:var(--ss-on)}
+.ledg{fill:var(--ss-on);opacity:0;transition:opacity .3s}.on .ledg{opacity:.55;animation:sspulse 2.4s ease-in-out infinite alternate}
+.halo{fill:url(#sshalo);opacity:0;transition:opacity .5s}.on .halo{opacity:.9}
+.off svg.sw .plate,.unavailable svg.sw .plate{filter:brightness(.98)}.unavailable svg.sw{opacity:.55}
+.noanim *{animation:none!important}
+@keyframes sspulse{to{opacity:.25}}
+`;
+
+  const SVG = (label, led) => `<svg class="sw" viewBox="0 0 120 160" role="img" aria-label="${String(label).replace(/[&<>"]/g, '')}"><defs>
+      <radialGradient id="sshalo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe08a" stop-opacity=".9"/><stop offset=".6" stop-color="#ffd45a" stop-opacity=".25"/><stop offset="1" stop-color="#ffd45a" stop-opacity="0"/></radialGradient>
+      <linearGradient id="ssface" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity=".06"/></linearGradient>
+      <clipPath id="ssclip"><rect x="30" y="30" width="60" height="100" rx="7"/></clipPath></defs>
+      <ellipse class="halo" cx="60" cy="80" rx="58" ry="76"/>
+      <rect class="plate" x="14" y="12" width="92" height="136" rx="12"/><rect class="plate2" x="17" y="15" width="86" height="130" rx="10"/>
+      <circle cx="60" cy="22" r="2.2" fill="#b8b3a8"/><circle cx="60" cy="138" r="2.2" fill="#b8b3a8"/>
+      <rect class="well" x="26" y="26" width="68" height="108" rx="9"/>
+      <g class="rk" role="button" tabindex="0">
+        <g clip-path="url(#ssclip)">
+          <rect class="top" x="30" y="30" width="60" height="50"/><rect class="bot" x="30" y="80" width="60" height="50"/>
+          <rect class="shade t" x="30" y="30" width="60" height="50"/><rect class="shade b" x="30" y="80" width="60" height="50"/>
+          <rect x="30" y="30" width="60" height="100" fill="url(#ssface)"/><path d="M30 80h60" stroke="#000" stroke-opacity=".18" stroke-width="1.2"/>
+        </g>
+        <rect x="30" y="30" width="60" height="100" rx="7" fill="none" stroke="#bdb8ad" stroke-width="1.2"/>
+        <path class="mark i" d="M60 46v14"/><circle class="mark o" cx="60" cy="108" r="6"/>
+      </g>
+      ${led ? '<circle class="ledg" cx="60" cy="140" r="5" style="filter:blur(2.5px)"/><circle class="led" cx="60" cy="140" r="2.6"/>' : ''}
+    </svg>`;
+
+  const TILES = [['power', 'mdi:flash', 'show_power'], ['since', 'mdi:clock-outline', 'show_since'], ['schedule', 'mdi:calendar-clock', 'show_schedule'], ['next', 'mdi:calendar-arrow-right', 'show_next']];
+  const ENT = { power: 'entity_power', since: 'entity', schedule: 'entity_schedule', next: 'entity_next' };
+
+  class ApplianceSimpleSwitchCard extends HTMLElement {
+    get _config() { return this._c; }
+    static getConfigElement() { return document.createElement(TAG + '-editor'); }
+    static getStubConfig(hass) {
+      const ids = Object.keys((hass && hass.states) || {});
+      return { entity: ids.find((i) => /^(switch|input_boolean)\./.test(i)) || '' };
+    }
+    setConfig(c) {
+      if (window.applianceSize) window.applianceSize(this, c);
+      if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
+      this._c = { off_threshold: 0.5, show_status: true, show_buttons: true, show_led: true, ...Object.fromEntries(TILES.map(([, , o]) => [o, true])), ...c };
+      this._built = false;
+      if (this._hass) this._render();
+    }
+    set hass(h) { const ch = this._c && window.applianceChanged(this, h, this._c); this._hass = h; if (ch) this._render(); }
+    getCardSize() { return 3; }
+    getGridOptions() { return { columns: 6, min_columns: 3, rows: 'auto', min_rows: 1 }; }
+
+    _t(k) { return (T[this._lang()] || {})[k] ?? T.en[k] ?? k; }
+    _l(k) { const L = this._c && this._c.labels; return L && L[k] != null && L[k] !== '' ? String(L[k]) : this._t(k); }
+    _lang() { return window.applianceLang(T, this._c, this._hass); }
+    _st(id) { return id && this._hass.states[id]; }
+    _ok(s) { return !!s && !/^(unavailable|unknown)$/i.test(String(s.state)); }
+    _num(id) { return window.applianceNum(this._st(id)); }
+    _unit(id, d) { const s = this._st(id); return String((s && s.attributes && s.attributes.unit_of_measurement) || d).trim(); }
+    _fmt(v, d = 0) { return isNaN(v) ? '--' : v.toLocaleString(window.applianceLocale(this._c, this._hass), { maximumFractionDigits: d, minimumFractionDigits: 0 }); }
+    _more(id) { if (id) this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: id }, bubbles: true, composed: true })); }
+    // durée écoulée depuis le dernier changement d'état de l'entité (« 3 h », « 12 min »…)
+    _dur(s) {
+      const t = s && Date.parse(s.last_changed); if (!t) return '--';
+      const sec = Math.max(0, (Date.now() - t) / 1000);
+      const [n, u] = sec < 60 ? [sec, 'second'] : sec < 3600 ? [sec / 60, 'minute'] : sec < 86400 ? [sec / 3600, 'hour'] : [sec / 86400, 'day'];
+      try { return new Intl.NumberFormat(window.applianceLocale(this._c, this._hass, true), { style: 'unit', unit: u, unitDisplay: 'short', maximumFractionDigits: 0 }).format(Math.floor(n)); }
+      catch (e) { return `${Math.floor(n)} ${u[0]}`; }
+    }
+    // prochain changement : horodatage (date / heure) ou texte tel quel
+    _when(id) {
+      const s = this._st(id); if (!this._ok(s)) return '--';
+      const d = new Date(s.state);
+      if (isNaN(d) || !/\d{4}-\d\d-\d\d|T\d\d:/.test(String(s.state))) return String(s.state);
+      const loc = window.applianceLocale(this._c, this._hass, true), same = d.toDateString() === new Date().toDateString();
+      try { return d.toLocaleString(loc, same ? { hour: '2-digit', minute: '2-digit' } : { weekday: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return String(s.state); }
+    }
+    _isOn(id) { const s = this._st(id); return this._ok(s) ? ON_RE.test(String(s.state)) : null; }
+
+    _compute() {
+      const c = this._c, s = this._st(c.entity), pw = this._num(c.entity_power) * (/^kw$/i.test(this._unit(c.entity_power, 'W')) ? 1000 : 1);
+      if (this._ok(s)) return { st: ON_RE.test(String(s.state)) ? 'on' : 'off', pw };
+      // entité absente ou indisponible : sans entité, l'état suit la puissance (au-dessus du seuil = en marche)
+      if (!c.entity && isFinite(pw)) return { st: pw > Number(c.off_threshold) ? 'on' : 'off', pw };
+      return { st: 'unavailable', pw };
+    }
+
+    _build() {
+      const c = this._c, root = this.shadowRoot || this.attachShadow({ mode: 'open' });
+      root.innerHTML = `<style>${CSS}</style><ha-card>
+        <div class="head"><div class="title" id="sstitle"></div><div class="badge" id="ssbadge"></div></div>
+        <div class="body">${SVG(c.name || this._t('name'), c.show_led !== false)}
+          <div class="side"><div class="ctl" id="ssctl"><button type="button" class="pw"><ha-icon icon="mdi:power"></ha-icon><span></span></button></div>
+            <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div></div>
+        </div></ha-card>`;
+      const toggle = () => { if (this._hass && c.entity) window.applianceToggle(this._hass, c.entity); };
+      // la bascule bascule ; le reste de l'illustration ouvre la fenêtre d'info (ou tap_action / hold_action)
+      window.applianceBindIllus(this, root.querySelector('svg'), () => this._more(c.entity || c.entity_power));
+      const rk = root.querySelector('.rk');
+      rk.addEventListener('click', (ev) => { if (c.tap_action) return; ev.stopPropagation(); toggle(); });
+      rk.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); toggle(); } });
+      root.querySelector('.pw').addEventListener('click', toggle);
+      root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => this._more(c[ENT[el.dataset.k]] || c.entity)));
+      this._root = root; this._card = root.querySelector('ha-card'); this._built = true;
+    }
+
+    _render() {
+      if (!this._built) this._build();
+      const c = this._c, r = this._root, card = this._card, { st, pw } = this._compute();
+      card.className = `${st}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}`;
+      r.getElementById('sstitle').textContent = c.name || this._t('name');
+      const badge = r.getElementById('ssbadge'); badge.textContent = this._t(st); badge.style.display = c.show_status === false ? 'none' : '';
+      const rk = r.querySelector('.rk'); rk.setAttribute('aria-label', this._t(st === 'on' ? 'btn_off' : 'btn_on')); rk.setAttribute('aria-pressed', String(st === 'on'));
+
+      const sch = this._st(c.entity_schedule), schOn = this._isOn(c.entity_schedule);
+      const V = {
+        power: [c.entity_power, isNaN(pw) ? '--' : (pw >= 1000 ? this._fmt(pw / 1000, 2) : this._fmt(pw, pw < 10 ? 1 : 0)), isNaN(pw) ? '' : (pw >= 1000 ? 'kW' : 'W')],
+        since: [c.entity && this._ok(this._st(c.entity)), this._dur(this._st(c.entity)), ''],
+        schedule: [c.entity_schedule, !this._ok(sch) ? '--' : this._t(schOn ? 'schedule_on' : 'schedule_off'), ''],
+        next: [c.entity_next, this._when(c.entity_next), ''],
+      };
+      TILES.forEach(([k, , opt]) => {
+        const el = r.querySelector(`.tile[data-k="${k}"]`), [show, val, unit] = V[k];
+        el.classList.toggle('hide', !show || c[opt] === false);
+        // « depuis » : allumé / éteint depuis…
+        el.querySelector('.lbl').textContent = k === 'since' ? this._l(st === 'on' ? 'on_since' : 'off_since') : this._l(k);
+        const small = document.createElement('small'); small.textContent = unit ?? '';
+        el.querySelector('.v').replaceChildren(String(val ?? ''), small);
+      });
+
+      const id = c.entity, b = r.querySelector('.pw'), vis = !!id && c.show_buttons !== false;
+      r.getElementById('ssctl').classList.toggle('hide', !vis);
+      b.disabled = !this._ok(this._st(id));
+      b.querySelector('span').textContent = this._t(st === 'on' ? 'btn_off' : 'btn_on');
+    }
+  }
+  customElements.define(TAG, ApplianceSimpleSwitchCard);
+
+  /* ---- éditeur visuel ---- */
+  class ApplianceSimpleSwitchCardEditor extends HTMLElement {
+    setConfig(c) { this._c = c; this._draw(); }
+    set hass(h) { this._hass = h; if (this._form) this._form.hass = h; }
+    _draw() {
+      if (!this._form) {
+        this._form = document.createElement('ha-form');
+        this._form.addEventListener('value-changed', (e) => {
+          this._c = e.detail.value;
+          this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true }));
+        });
+        this.appendChild(this._form);
+      }
+      const ent = (name, domain) => ({ name, selector: { entity: domain ? { domain } : {} } });
+      const bool = (name, def = true) => ({ name, selector: { boolean: {} }, default: def });
+      const num = (name, min, max, step, unit) => ({ name, selector: { number: { min, max, step, mode: 'box', ...(unit ? { unit_of_measurement: unit } : {}) } } });
+      this._form.hass = this._hass; this._form.data = { ...this._c };
+      this._form.schema = [
+        { name: 'name', selector: { text: {} } },
+        { name: 'labels', selector: { object: {} } },
+        { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
+        { name: 'transparent', selector: { boolean: {} } },
+        ...window.applianceTileFields(this._hass),
+        { name: 'extra_tiles', selector: { object: {} } },
+        ent('entity', ['switch', 'input_boolean', 'light', 'fan', 'climate', 'binary_sensor']),
+        ent('entity_power', 'sensor'),
+        ent('entity_schedule', ['schedule', 'switch', 'input_boolean', 'binary_sensor']),
+        ent('entity_next', 'sensor'),
+        num('off_threshold', 0, 50, 0.1, 'W'),
+        window.applianceLanguageField(T),
+        ...window.applianceActionFields,
+        { type: 'grid', name: '', schema: [bool('compact', false), bool('show_status'), bool('show_buttons'), bool('show_led'), ...TILES.map(([, , o]) => bool(o)), bool('animations')] },
+      ];
+      this._form.computeLabel = (s) => window.applianceEditorLabel(s.name, this._hass);
+    }
+  }
+  customElements.define(TAG + '-editor', ApplianceSimpleSwitchCardEditor);
+
+  window.customCards = window.customCards || [];
+  window.customCards.push({
+    type: TAG, name: `Appliance – ${T.en.name} / ${T.fr.name}`, names: Object.fromEntries(Object.keys(T).map((l) => [l, T[l].name])),
+    description: 'Interrupteur mural à bascule pour tout appareil sans détail : marche / arrêt, temps depuis le dernier changement, programmation, puissance.', preview: true,
+    documentationURL: 'https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/simple-switch.md',
+  });
+})();

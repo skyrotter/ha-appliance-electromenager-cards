@@ -2,7 +2,7 @@
  * Cabine en lames de bois vue de face : porte vitrée teintée, poêle et pierres visibles à travers
  * la vitre, banquette, plafonnier, conduit de ventilation sur le toit, thermomètre et panneau.
  * États : off, heating, ready, cooling, fault. La lueur du poêle suit la température
- * (--heat, 0 → 1 de 25 °C à la consigne), ondes de chaleur en chauffe, vapeur au conduit,
+ * (--heat, 0 → 1 de 25 °C à la consigne ; °C ou °F selon temperature_unit / Home Assistant), ondes de chaleur en chauffe, vapeur au conduit,
  * thermomètre animé, boutons marche/arrêt et consigne ± pour une entité climate.
  */
 (() => {
@@ -13,11 +13,11 @@
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); // texte → HTML sûr
 
   const CSS = `
-:host{display:block}
+:host{display:block}:host{height:100%} ha-card{height:100%;box-sizing:border-box}
 ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sn-heat-c:var(--appliance-heat-color,#ff8a3d);--sn-ok:var(--appliance-ok-color,#43a047);
   --sn-cold:var(--appliance-cold-color,#2b9af9);--sn-alert:var(--appliance-alert-color,#db4437);--heat:0;--tf:0}
-.head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.title{font-size:14px;font-weight:500;color:var(--primary-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px}
+.title{flex:1 1 0;min-width:min(100%,8em);font-size:14px;line-height:1.3;font-weight:500;color:var(--primary-text-color);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:break-word}
 .badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:12px;background:var(--secondary-background-color);color:var(--secondary-text-color);white-space:nowrap}
 .heating .badge{background:color-mix(in srgb,var(--sn-heat-c) 22%,transparent);color:var(--sn-heat-c)}
 .ready .badge{background:color-mix(in srgb,var(--sn-ok) 22%,transparent);color:var(--sn-ok)}
@@ -25,7 +25,7 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sn-heat-c:var(--a
 .fault .badge{background:color-mix(in srgb,var(--sn-alert) 22%,transparent);color:var(--sn-alert)}
 .alert{display:none;margin-top:4px;font-size:11px;color:var(--sn-alert);font-weight:500;text-align:center}
 .alert.on{display:block}
-svg{display:block;width:100%;max-width:250px;height:var(--appliance-illustration-height,auto);margin:2px auto 0;overflow:visible;cursor:pointer}
+svg{display:block;width:100%;max-width:calc(250px * var(--illus-scale,1));height:var(--appliance-illustration-height,auto);margin:2px auto 0;overflow:visible;cursor:pointer}
 .ctl{display:flex;justify-content:center;gap:6px;margin-top:6px}
 .ctl.hide,.ctl button.hide{display:none}
 .ctl button{flex:1 1 0;max-width:120px;display:flex;align-items:center;justify-content:center;gap:4px;border:0;border-radius:10px;padding:6px 4px;cursor:pointer;
@@ -34,7 +34,8 @@ svg{display:block;width:100%;max-width:250px;height:var(--appliance-illustration
 .ctl button ha-icon{--mdc-icon-size:16px}
 .ctl button:hover{filter:brightness(1.12)}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:6px;margin-top:6px}
-.tile{box-sizing:border-box;background:var(--secondary-background-color);border-radius:10px;padding:5px 7px;min-width:0;overflow:hidden;text-align:center;cursor:pointer}
+.tile{box-sizing:border-box;display:flex;flex-direction:column;background:var(--ac-tile-bg,rgba(127,127,127,.09));border-radius:10px;padding:5px 7px;min-width:0;overflow:hidden;text-align:center;cursor:pointer}
+:host([tile-order="value"]) .tile{flex-direction:column-reverse}:host([tile-order="value"]) .tile .v{margin:0 0 2px}
 .tile .l{display:flex;align-items:center;justify-content:center;gap:3px;font-size:10px;line-height:14px;color:var(--secondary-text-color);min-width:0}
 .tile .l span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tile .l ha-icon{--mdc-icon-size:13px;flex:none}
@@ -141,6 +142,10 @@ svg{display:block;width:100%;max-width:250px;height:var(--appliance-illustration
   ];
 
   class ApplianceSaunaCard extends HTMLElement {
+
+    // config exposée sous le nom standard : card-mod (findConfig) lit node.config / node._config
+
+    get _config() { return this._c; }
     static getConfigElement() { return document.createElement(TAG + '-editor'); }
     static getStubConfig(hass) {
       const ids = Object.keys((hass && hass.states) || {});
@@ -152,31 +157,32 @@ svg{display:block;width:100%;max-width:250px;height:var(--appliance-illustration
       };
     }
     setConfig(c) {
+      if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       this._c = { show_status: true, show_controls: true, show_temp: true, show_humidity: true, show_power: true, show_energy: true, show_cost: true,
-        target_temp: 80, ready_margin: 3, heater_threshold: 300, off_threshold: 5, temp_max: 110, temp_scale: 120, ...c };
+        heater_threshold: 300, off_threshold: 5, ...c };
       this._built = false;
       if (this._hass) this._render();
     }
-    set hass(h) { this._hass = h; if (this._c) this._render(); }
+    set hass(h) { const ch = this._c && window.applianceChanged(this, h, this._c); this._hass = h; if (ch) this._render(); }
     getCardSize() { return 5; }
-    getGridOptions() { return { columns: 12, min_columns: 6, rows: 'auto' }; }
+    getGridOptions() { return { columns: 12, min_columns: 3, rows: 'auto', min_rows: 1 }; }
 
     _t(k) { return T[this._lang()][k] ?? T.en[k] ?? k; }
-    _lang() { const l = (this._c.language || (this._hass && this._hass.language) || 'en').slice(0, 2); return T[l] ? l : 'en'; }
+    // libellé perso (option labels) sinon traduction
+    _l(k) { const L = this._c && this._c.labels; return L && L[k] != null && L[k] !== '' ? String(L[k]) : this._t(k); }
+    _lang() { return window.applianceLang(T, this._c, this._hass); }
     _st(id) { return id && this._hass.states[id]; }
-    _num(id) {
-      const s = this._st(id); if (!s) return NaN;
-      const v = parseFloat(String(s.state).replace(',', '.'));
-      return isFinite(v) ? v : NaN;
+    // consigne : attribut temperature d'une entité climate / water_heater, sinon valeur numérique de l'état
+    _tgt(id) {
+      const s = this._st(id);
+      if (s && /^(climate|water_heater)\./.test(s.entity_id)) { const t = Number(s.attributes && s.attributes.temperature); return s.attributes && s.attributes.temperature != null && isFinite(t) ? t : NaN; }
+      return this._num(id);
     }
-    _watts(id) {
-      const v = this._num(id); if (isNaN(v)) return NaN;
-      const u = ((this._st(id).attributes || {}).unit_of_measurement || '').toLowerCase();
-      return u === 'kw' ? v * 1000 : v;
-    }
+    _num(id) { return window.applianceNum(this._st(id)); }
+    _watts(id) { return window.applianceWatts(this._st(id)); }
     _unit(id, d) { const s = this._st(id); return (s && s.attributes && s.attributes.unit_of_measurement) || d; }
-    _fmt(v, d = 0) { return isNaN(v) ? '--' : v.toLocaleString(this._lang() === 'fr' ? 'fr-FR' : 'en-US', { maximumFractionDigits: d, minimumFractionDigits: 0 }); }
+    _fmt(v, d = 0) { return isNaN(v) ? '--' : v.toLocaleString(window.applianceLocale(this._c, this._hass), { maximumFractionDigits: d, minimumFractionDigits: 0 }); }
     _more(id) { if (id) this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: id }, bubbles: true, composed: true })); }
 
     _build() {
@@ -197,7 +203,7 @@ svg{display:block;width:100%;max-width:250px;height:var(--appliance-illustration
       let d = '';
       for (let x = 54; x < 216; x += 10) if (x < 94 || x > 160) d += `M${x} 32 V172 `;
       root.getElementById('snslats').setAttribute('d', d);
-      root.querySelector('svg').addEventListener('click', () => this._more(this._c.entity || this._c.entity_temp));
+      window.applianceBindIllus(this, root.querySelector('svg'), () => this._more(this._c.entity || this._c.entity_temp));
       root.querySelectorAll('.ctl button').forEach((b) => b.addEventListener('click', () => this._action(b.dataset.a)));
       root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => {
         const cc = this._c, k = el.dataset.k;
@@ -224,39 +230,43 @@ svg{display:block;width:100%;max-width:250px;height:var(--appliance-illustration
     _compute() {
       const c = this._c, s = this._st(c.entity), a = (s && s.attributes) || {};
       const pw = this._watts(c.entity_power);
-      let temp = this._num(c.entity_temp);
-      if (isNaN(temp) && isFinite(Number(a.current_temperature))) temp = Number(a.current_temperature);
-      let target = this._num(c.entity_target_temp);
-      if (isNaN(target) && isFinite(Number(a.temperature))) target = Number(a.temperature);
-      if (isNaN(target)) target = Number(c.target_temp);
+      // températures dans l'unité d'affichage (°C / °F) ; réglages par défaut écrits en °C, convertis
+      const tc = window.applianceTemp(this._hass, c);
+      let temp = tc.conv(this._num(c.entity_temp), this._st(c.entity_temp));
+      if (isNaN(temp) && isFinite(Number(a.current_temperature))) temp = tc.conv(Number(a.current_temperature), s);
+      let target = tc.conv(this._tgt(c.entity_target_temp), this._st(c.entity_target_temp));
+      if (isNaN(target) && isFinite(Number(a.temperature))) target = tc.conv(Number(a.temperature), s);
+      if (isNaN(target)) target = Number(c.target_temp ?? tc.c(80));
+      const t = { tc, temp, target, tMax: Number(c.temp_max ?? tc.c(110)), tScale: Number(c.temp_scale ?? tc.c(120)) };
       const txt = s ? String(s.state).toLowerCase() : '';
       let on;
-      if (/error|erreur|fault|défaut|defaut|alarm/.test(txt)) return { st: 'fault', pw, temp, target };
+      if (/error|erreur|fault|défaut|defaut|alarm/.test(txt)) return { st: 'fault', pw, ...t };
       if (s && !/^(unavailable|unknown)$/.test(txt)) on = !/^(off|false|0|arr[eê]t|éteint|eteint)$/.test(txt);
       else on = !isNaN(pw) && pw > Number(c.off_threshold);
       let st;
-      if (!on) st = !isNaN(temp) && temp > 40 ? 'cooling' : 'off';
-      else if (!isNaN(temp)) st = temp >= target - Number(c.ready_margin) ? 'ready' : 'heating';
+      if (!on) st = !isNaN(temp) && temp > tc.c(40) ? 'cooling' : 'off';
+      else if (!isNaN(temp)) st = temp >= target - Number(c.ready_margin ?? tc.d(3)) ? 'ready' : 'heating';
       else if (a.hvac_action) st = /heat/.test(String(a.hvac_action)) ? 'heating' : 'ready';
       else st = !isNaN(pw) && pw < Number(c.heater_threshold) ? 'ready' : 'heating';
-      return { st, pw, temp, target };
+      return { st, pw, ...t };
     }
 
     _render() {
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card;
-      const { st, pw, temp, target } = this._compute();
+      const { st, pw, tc, temp, target, tMax, tScale } = this._compute();
       const clamp = (v) => Math.max(0, Math.min(1, v));
-      const heat = !isNaN(temp) ? clamp((temp - 25) / Math.max(1, target - 25)) : ({ heating: 0.6, ready: 1, cooling: 0.3 }[st] || 0);
+      // lueur et thermomètre calculés en °C
+      const heat = !isNaN(temp) ? clamp((tc.toC(temp) - 25) / Math.max(1, tc.toC(target) - 25)) : ({ heating: 0.6, ready: 1, cooling: 0.3 }[st] || 0);
       card.className = `${st} ${c.animations === false ? 'noanim' : ''}`;
       card.style.setProperty('--heat', (st === 'off' || st === 'fault' ? 0 : heat).toFixed(3));
-      card.style.setProperty('--tf', (isNaN(temp) ? 0 : clamp(temp / Number(c.temp_scale || 120))).toFixed(3));
+      card.style.setProperty('--tf', (isNaN(temp) ? 0 : clamp(tc.toC(temp) / (tc.toC(tScale) || 120))).toFixed(3));
 
       r.getElementById('sntitle').textContent = c.name || this._t('name');
       const badge = r.getElementById('snbadge'); badge.textContent = this._t(st); badge.style.display = c.show_status === false ? 'none' : '';
       r.getElementById('sndsp').textContent = st === 'off' ? 'OFF' : st === 'fault' ? 'Err' : !isNaN(temp) ? `${this._fmt(temp, 0)}°` : 'ON';
-      const hot = !isNaN(temp) && temp > Number(c.temp_max);
-      const al = r.getElementById('snalert'); al.textContent = hot ? `${this._t('overheat')} (${this._fmt(temp, 0)} °C)` : ''; al.classList.toggle('on', hot);
+      const hot = !isNaN(temp) && temp > tMax;
+      const al = r.getElementById('snalert'); al.textContent = hot ? `${this._t('overheat')} (${this._fmt(temp, 0)} ${tc.unit})` : ''; al.classList.toggle('on', hot);
 
       // commandes : marche/arrêt, et consigne ± seulement pour une entité climate
       const d = (c.entity || '').split('.')[0];
@@ -268,10 +278,10 @@ svg{display:block;width:100%;max-width:250px;height:var(--appliance-illustration
 
       const energy = this._num(c.entity_energy), hum = this._num(c.entity_humidity);
       let cost = this._num(c.entity_cost), costU = this._unit(c.entity_cost, c.currency || '€');
-      if (isNaN(cost) && c.price_per_kwh && !isNaN(energy)) { cost = energy * Number(c.price_per_kwh); costU = c.currency || '€'; }
+      if (isNaN(cost) && c.price_per_kwh && !isNaN(energy) && Number.isFinite(window.appliancePrice(this._hass, c.price_per_kwh, this, c.entity_energy))) { cost = energy * window.appliancePrice(this._hass, c.price_per_kwh, this, c.entity_energy); costU = c.currency || '€'; }
       const V = {
-        temp: [!isNaN(temp), this._fmt(temp, 0), '°C'],
-        target: [!isNaN(target), this._fmt(target, 0), '°C'],
+        temp: [!isNaN(temp), this._fmt(temp, 0), tc.unit],
+        target: [!isNaN(target), this._fmt(target, 0), tc.unit],
         humidity: [c.entity_humidity, this._fmt(hum, 0), '%'],
         power: [c.entity_power, isNaN(pw) ? '--' : (pw >= 1000 ? this._fmt(pw / 1000, 2) : this._fmt(pw, 0)), isNaN(pw) ? '' : (pw >= 1000 ? 'kW' : 'W')],
         energy: [c.entity_energy, this._fmt(energy, 2), this._unit(c.entity_energy, 'kWh')],
@@ -281,7 +291,7 @@ svg{display:block;width:100%;max-width:250px;height:var(--appliance-illustration
         const el = r.querySelector(`.tile[data-k="${k}"]`); const [show, val, unit] = V[k];
         el.classList.toggle('hide', !show || c[opt] === false);
         el.classList.toggle('bad', k === 'temp' && hot);
-        el.querySelector('.lbl').textContent = this._t(k);
+        el.querySelector('.lbl').textContent = this._l(k);
         const small = document.createElement('small'); small.textContent = unit ?? '';
         el.querySelector('.v').replaceChildren(String(val ?? ''), small);
       });
@@ -305,32 +315,43 @@ svg{display:block;width:100%;max-width:250px;height:var(--appliance-illustration
       const ent = (name, domain) => ({ name, selector: { entity: domain ? { domain } : {} } });
       const num = (name, min, max, step, unit) => ({ name, selector: { number: { min, max, step, mode: 'box', ...(unit ? { unit_of_measurement: unit } : {}) } } });
       const bool = (name) => ({ name, selector: { boolean: {} }, default: true });
+      // champs de température dans l'unité d'affichage (bornes données en °C) ; dlt : écart (marge)
+      const tc = window.applianceTemp(this._hass, this._c);
+      const tnum = (name, min, max, step) => ({ name, selector: { number: { ...tc.range(min, max), step, mode: 'box', unit_of_measurement: tc.unit } } });
+      const dlt = (name, max, step) => ({ name, selector: { number: { min: 0, max: Math.ceil(tc.d(max)), step, mode: 'box', unit_of_measurement: tc.unit } } });
       this._form.hass = this._hass;
       this._form.data = this._c;
       this._form.schema = [
         { name: 'name', selector: { text: {} } },
-        ent('entity'), ent('entity_temp', 'sensor'), ent('entity_target_temp'), ent('entity_humidity', 'sensor'),
+        { name: 'labels', selector: { object: {} } },
+        { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
+        { name: 'transparent', selector: { boolean: {} } },
+        ...window.applianceTileFields(this._hass),
+        { name: 'extra_tiles', selector: { object: {} } },
+        ent('entity'), ent('entity_temp', ['sensor', 'climate', 'water_heater']), ent('entity_target_temp'), ent('entity_humidity', 'sensor'),
         ent('entity_power', 'sensor'), ent('entity_energy', 'sensor'), ent('entity_cost', 'sensor'),
-        { name: 'price_per_kwh', selector: { number: { min: 0, step: 0.0001, mode: 'box' } } },
+        { name: 'price_per_kwh', selector: { text: {} } },
         { type: 'grid', name: '', schema: [
-          num('target_temp', 40, 120, 1, '°C'), num('ready_margin', 0, 20, 0.5, '°C'),
+          tnum('target_temp', 40, 120, 1), dlt('ready_margin', 20, 0.5),
           num('heater_threshold', 0, 15000, 10, 'W'), num('off_threshold', 0, 500, 0.5, 'W'),
-          num('temp_max', 60, 140, 1, '°C'), num('temp_scale', 60, 150, 1, '°C'),
+          tnum('temp_max', 60, 140, 1), tnum('temp_scale', 60, 150, 1),
         ] },
-        { name: 'language', selector: { select: { options: Object.keys(T).map((value) => ({ value, label: { fr: 'Français', en: 'English', de: 'Deutsch', nb: 'Norsk bokmål', ro: 'Română', nl: 'Nederlands' }[value] || value })) } } },
+        window.applianceTempField,
+        ...window.applianceActionFields,
+        window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [
           bool('show_status'), bool('show_controls'), bool('show_temp'), bool('show_humidity'),
           bool('show_power'), bool('show_energy'), bool('show_cost'), bool('animations'),
         ] },
       ];
-      this._form.computeLabel = (s) => s.name;
+      this._form.computeLabel = (s) => window.applianceEditorLabel(s.name, this._hass);
     }
   }
   customElements.define(TAG + '-editor', ApplianceSaunaCardEditor);
 
   window.customCards = window.customCards || [];
   window.customCards.push({
-    type: TAG, name: 'Appliance – Sauna',
+    type: TAG, name: 'Appliance – Sauna', names: Object.fromEntries(Object.keys(T).map((l) => [l, T[l].name])),
     description: 'Cabine de sauna animée : lueur du poêle selon la température, ondes de chaleur, vapeur, thermomètre, consommation.', preview: true,
   });
 })();

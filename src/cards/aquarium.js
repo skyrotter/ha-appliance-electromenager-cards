@@ -10,44 +10,59 @@ window.customCards = window.customCards || [];
  * type: custom:appliance-aquarium-card
  */
 const I18N_AQUARIUM = /*@i18n aquarium*/{};
-// Langue de Home Assistant (no / nn → nb), utilisée quand `language` n'est pas configuré
-const lang = (h) => { const l = ((h && (h.locale?.language || h.language)) || document.documentElement.lang || 'en').toLowerCase().slice(0, 2); return l === 'no' || l === 'nn' ? 'nb' : l; };
+// Home Assistant language, used when `language` option is not explicitly set
+const lang = (h, cfg) => window.applianceLang(I18N_AQUARIUM, cfg, h);
 
 class ApplianceAquariumCard extends HTMLElement {
-  static getStubConfig() {
-    return { entity_power: '', entity_energy: '', entity_temperature: '', entity_light: '', temp_min: 24, temp_max: 27, price_per_kwh: 0.2 };
+  static getStubConfig(hass) {
+    const tc = window.applianceTemp(hass);
+    // entités dont le nom évoque un aquarium (aperçu du sélecteur de cartes), sinon vide
+    const S = (hass && hass.states) || {}, ids = Object.keys(S).filter((i) => /aqua/i.test(i));
+    const dc = (i) => (S[i].attributes || {}).device_class;
+    const find = (dom, d) => ids.find((i) => i.startsWith(dom) && (!d || dc(i) === d)) || '';
+    return { entity_power: find('sensor.', 'power'), entity_energy: find('sensor.', 'energy'), entity_temperature: find('sensor.', 'temperature'),
+      entity_light: find('light.') || find('switch.'), temp_min: tc.c(24), temp_max: tc.c(27), price_per_kwh: 0.2 };
   }
 
   // Éditeur visuel HA
   static getConfigForm() {
+    const tc = window.applianceTemp(), tr = tc.range(0, 40);
     return {
       schema: [
         { name: 'name', selector: { text: {} } },
+        { name: 'labels', selector: { object: {} } },
+        { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
+        { name: 'transparent', selector: { boolean: {} } },
+        ...window.applianceTileFields(),
         { name: 'entity_power', selector: { entity: { domain: 'sensor', device_class: 'power' } } },
         { name: 'entity_energy', selector: { entity: { domain: 'sensor', device_class: 'energy' } } },
         { name: 'entity_temperature', selector: { entity: { domain: 'sensor', device_class: 'temperature' } } },
         { name: 'entity_light', selector: { entity: { domain: ['light', 'switch', 'input_boolean'] } } },
         { name: 'entity_cost', selector: { entity: { domain: 'sensor' } } },
-        { name: 'price_per_kwh', selector: { number: { min: 0, max: 2, step: 0.0001, mode: 'box' } } },
+        { name: 'price_per_kwh', selector: { text: {} } },
         { type: 'grid', name: '', schema: [
-          { name: 'temp_min', selector: { number: { min: 0, max: 40, step: 0.5, mode: 'box' } } },
-          { name: 'temp_max', selector: { number: { min: 0, max: 40, step: 0.5, mode: 'box' } } },
+          { name: 'temp_min', selector: { number: { ...tr, step: 0.5, mode: 'box', unit_of_measurement: tc.unit } } },
+          { name: 'temp_max', selector: { number: { ...tr, step: 0.5, mode: 'box', unit_of_measurement: tc.unit } } },
         ] },
+        window.applianceTempField,
         { type: 'grid', name: '', schema: [
           { name: 'show_power', selector: { boolean: {} }, default: true },
           { name: 'show_energy', selector: { boolean: {} }, default: true },
           { name: 'show_temperature', selector: { boolean: {} }, default: true },
           { name: 'show_cost', selector: { boolean: {} }, default: true },
         ] },
-        { name: 'language', selector: { select: { options: Object.keys(I18N_AQUARIUM) } } },
+        ...window.applianceActionFields,
+        window.applianceLanguageField(I18N_AQUARIUM),
       ],
+      computeLabel: (s) => window.applianceEditorLabel(s.name),
     };
   }
 
   setConfig(config) {
+    if (window.applianceSize) window.applianceSize(this, config);
     this._config = {
       show_power: true, show_energy: true, show_temperature: true, show_cost: true,
-      temp_min: 24, temp_max: 27, price_per_kwh: 0.2, max_power: 200,
+      price_per_kwh: 0.2, max_power: 200,
       ...config,
     };
     this._built = false;
@@ -56,16 +71,19 @@ class ApplianceAquariumCard extends HTMLElement {
 
   set hass(hass) {
     // Sans `language` dans la config, on suit la langue de Home Assistant (reconstruit si elle change)
-    const l = this._config && (this._config.language || lang(hass));
+    const l = this._config && lang(hass, this._config);
     if (l && l !== this._lng) { this._lng = l; this._hass = hass; this._built = false; this._build(); }
    
     this._hass = hass;
-    this._update();
+    if (window.applianceChanged(this, hass, this._config)) this._update();
   }
 
   getCardSize() { return 5; }
+  getGridOptions() { return { columns: 12, min_columns: 3, rows: 'auto', min_rows: 1 }; }
 
-  _t(k) { return (I18N_AQUARIUM[this._config.language || lang(this._hass)] || I18N_AQUARIUM.en)[k] ?? I18N_AQUARIUM.en[k] ?? k; }
+  _t(k) { return (I18N_AQUARIUM[lang(this._hass, this._config)] || I18N_AQUARIUM.en)[k] ?? I18N_AQUARIUM.en[k] ?? k; }
+  // libellé perso (option labels) sinon traduction
+  _l(k) { const L = this._config && this._config.labels; return L && L[k] != null && L[k] !== '' ? String(L[k]) : this._t(k); }
 
   _build() {
     const c = this._config;
@@ -96,12 +114,12 @@ class ApplianceAquariumCard extends HTMLElement {
     if (!this.shadowRoot) this.attachShadow({ mode: 'open' });
     this.shadowRoot.innerHTML = `
     <style>
-      :host { display:block; }
+      :host { display:block; }:host{height:100%} ha-card{height:100%;box-sizing:border-box}
       ha-card { padding:12px; overflow:hidden; }
       .title { font-weight:600; font-size:1.05em; margin:0 4px 8px; display:flex; justify-content:space-between; align-items:center; }
       .badge { font-size:.75em; color:#fff; background:#e53935; border-radius:10px; padding:2px 8px; display:none; animation:blink 1s infinite; }
       .alert .badge { display:inline-block; }
-      svg { width:100%; height:auto; display:block; border-radius:10px; transform:scale(0.8); transform-origin:top center; }
+      svg { width:100%; max-width:calc(100% * var(--illus-scale,1)); margin-left:auto; margin-right:auto; height:auto; display:block; border-radius:10px; transform:scale(0.8); transform-origin:top center; }
       .tint { fill:var(--water, #2a8fd6); opacity:.45; transition:fill 1.5s; }
       .night-overlay { fill:#050b24; opacity:0; transition:opacity 1.2s; }
       .night .night-overlay { opacity:.6; }
@@ -113,7 +131,10 @@ class ApplianceAquariumCard extends HTMLElement {
       .fish { animation:swim var(--dur) linear infinite; animation-delay:var(--delay); }
       .tail { transform-origin:2px 0; animation:wag calc(.5s / var(--speed,1)) ease-in-out infinite alternate; }
       .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(70px,1fr)); gap:8px; margin-top:10px; }
-      .stat { text-align:center; background:var(--secondary-background-color, rgba(127,127,127,.12)); border-radius:10px; padding:6px 4px; }
+      .stat { text-align:center; display:flex; flex-direction:column; background:var(--ac-tile-bg, rgba(127,127,127,.09)); border-radius:10px; padding:6px 4px; }
+      :host([tile-order="name"]) .stat { flex-direction:column-reverse; }
+      .stat.link { cursor:pointer; } .stat.link:hover { background:rgba(127,127,127,.2); }
+      svg { cursor:pointer; }
       .stat .v { font-weight:700; font-size:1.05em; } .stat .l { font-size:.7em; opacity:.65; text-transform:uppercase; letter-spacing:.04em; }
       .alert .stat.t .v { color:#e53935; animation:blink 1s infinite; }
       @keyframes rise { from { transform:translateY(0); opacity:.9 } to { transform:translateY(-105px); opacity:0 } }
@@ -165,8 +186,15 @@ class ApplianceAquariumCard extends HTMLElement {
       </svg>
       <div class="stats" id="stats"></div>
     </ha-card>`;
+    const root = this.shadowRoot;
+    root.getElementById('stats').addEventListener('click', (e) => { const t = e.target.closest('[data-e]'); if (t) this._more(t.dataset.e); });
+    root.getElementById('stats').addEventListener('keydown', (e) => { const t = e.target.closest('[data-e]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); this._more(t.dataset.e); } });
+    window.applianceBindIllus(this, root.querySelector('svg'), () => { const c2 = this._config; this._more(c2.entity_light || c2.entity_temperature || c2.entity_power); });
     this._built = true;
   }
+
+  // fiche de l'entité (more-info de Home Assistant)
+  _more(id) { if (id) this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: id }, bubbles: true, composed: true })); }
 
   _num(id) {
     if (!id || !this._hass) return null;
@@ -176,12 +204,40 @@ class ApplianceAquariumCard extends HTMLElement {
     return Number.isFinite(n) ? n : null;
   }
 
+  // puissance en W (capteur en W, kW ou MW converti)
+  _w(id) {
+    const s = id && this._hass && this._hass.states[id];
+    if (!s || s.state === 'unavailable' || s.state === 'unknown') return null;
+    const n = window.applianceWatts ? window.applianceWatts(s) : parseFloat(s.state);
+    return Number.isFinite(n) ? n : null;
+  }
+
+  // énergie en kWh (capteur en Wh, kWh ou MWh converti)
+  _kwh(id) {
+    const n = this._num(id); if (n === null) return null;
+    const u = String((this._hass.states[id].attributes || {}).unit_of_measurement || '').trim();
+    return /^wh$/i.test(u) ? n / 1000 : u === 'MWh' ? n * 1000 : n;
+  }
+
+  // symbole de la devise : option `currency`, sinon celle de Home Assistant (Intl), sinon €
+  _cur() {
+    const c = this._config, cur = this._hass && this._hass.config && this._hass.config.currency;
+    if (c.currency) return String(c.currency);
+    try {
+      const loc = window.applianceLocale ? window.applianceLocale(c, this._hass) : undefined;
+      return new Intl.NumberFormat(loc, { style: 'currency', currency: cur, currencyDisplay: 'narrowSymbol' }).formatToParts(0).find((x) => x.type === 'currency').value;
+    } catch (e) { return '€'; }
+  }
+
   _update() {
     if (!this._built || !this._hass) return;
     const c = this._config, root = this.shadowRoot;
-    const power = this._num(c.entity_power), energy = this._num(c.entity_energy), temp = this._num(c.entity_temperature);
+    const power = this._w(c.entity_power), energy = this._kwh(c.entity_energy);
+    // température dans l'unité d'affichage (°C / °F) ; seuils par défaut 24-27 °C convertis
+    const tc = window.applianceTemp(this._hass, c), temp = tc.conv(this._num(c.entity_temperature), this._hass.states[c.entity_temperature]);
+    const tMin = c.temp_min ?? tc.c(24), tMax = c.temp_max ?? tc.c(27);
     let cost = this._num(c.entity_cost);
-    if (cost === null && energy !== null && c.price_per_kwh) cost = energy * c.price_per_kwh;
+    if (cost === null && energy !== null && c.price_per_kwh && Number.isFinite(window.appliancePrice(this._hass, c.price_per_kwh, this, c.entity_energy))) cost = energy * window.appliancePrice(this._hass, c.price_per_kwh, this, c.entity_energy);
 
     // Vitesse des bulles/queues liée à la puissance (0.5× à 3×)
     const ratio = power === null ? 0 : Math.min(power / (c.max_power || 200), 1);
@@ -190,8 +246,8 @@ class ApplianceAquariumCard extends HTMLElement {
     // Couleur de l'eau selon la température : froid=bleu, idéal=turquoise, chaud=orange/rouge
     let water = '#2a8fd6', alert = false;
     if (temp !== null) {
-      if (temp < c.temp_min) { water = '#1e5fb5'; alert = true; }
-      else if (temp > c.temp_max) { water = temp > c.temp_max + 3 ? '#d64a2a' : '#d6962a'; alert = true; }
+      if (temp < tMin) { water = '#1e5fb5'; alert = true; }
+      else if (temp > tMax) { water = temp > tMax + tc.d(3) ? '#d64a2a' : '#d6962a'; alert = true; }
       else water = '#2ab5c4';
     }
     root.querySelector('svg').style.setProperty('--water', water);
@@ -206,16 +262,16 @@ class ApplianceAquariumCard extends HTMLElement {
 
     const fmt = (v, d, u) => v === null ? '—' : `${v.toFixed(d)} ${u}`;
     const items = [];
-    if (c.show_power) items.push(['p', this._t('power'), fmt(power, 0, 'W')]);
-    if (c.show_energy) items.push(['e', this._t('energy'), fmt(energy, 2, 'kWh')]);
-    if (c.show_temperature) items.push(['t', this._t('temp'), fmt(temp, 1, '°C')]);
-    if (c.show_cost) items.push(['c', this._t('cost'), fmt(cost, 2, '€')]);
-    root.getElementById('stats').innerHTML = items.map(([k, l, v]) =>
-      `<div class="stat ${k}"><div class="v">${esc(v)}</div><div class="l">${esc(l)}</div></div>`).join('');
+    if (c.show_power) items.push(['p', this._l('power'), fmt(power, 0, 'W'), c.entity_power]);
+    if (c.show_energy) items.push(['e', this._l('energy'), fmt(energy, 2, 'kWh'), c.entity_energy]);
+    if (c.show_temperature) items.push(['t', this._l('temp'), fmt(temp, 1, tc.unit), c.entity_temperature]);
+    if (c.show_cost) items.push(['c', this._l('cost'), fmt(cost, 2, this._cur()), c.entity_cost || c.entity_energy]);
+    root.getElementById('stats').innerHTML = items.map(([k, l, v, id]) =>
+      `<div class="stat ${k}${id ? ' link' : ''}"${id ? ` data-e="${esc(id)}" role="button" tabindex="0"` : ''}><div class="v">${esc(v)}</div><div class="l">${esc(l)}</div></div>`).join('');
   }
 }
 
 define('appliance-aquarium-card', ApplianceAquariumCard);
 window.customCards = window.customCards || [];
-window.customCards.push({ type: 'appliance-aquarium-card', name: 'Aquarium Card', description: 'Aquarium animé : puissance, kWh, température, coût', preview: false });
+window.customCards.push({ type: 'appliance-aquarium-card', name: 'Appliance – Aquarium', names: Object.fromEntries(Object.keys(I18N_AQUARIUM).map((l) => [l, I18N_AQUARIUM[l].name])), description: 'Aquarium animé : puissance, kWh, température, coût', preview: true });
 })();

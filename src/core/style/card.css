@@ -5,10 +5,12 @@
   --ac-alert: var(--appliance-alert-color, var(--error-color, #db4437));
   --ac-ok: var(--appliance-ok-color, var(--success-color, #43a047));
   --ac-lcd: #38d9ff;
-  display: block;
+  display: block; height: 100%;
 }
-ha-card { display: block; height: 100%; cursor: pointer; overflow: hidden; container-type: inline-size; }
-.wrap { padding: 14px; display: flex; flex-direction: column; gap: 12px; --c: var(--ac-accent, var(--ac-active)); }
+/* carte plus haute que son contenu (grille en sections) : contenu centré verticalement ; « safe » garde le haut visible si ça déborde */
+ha-card { display: flex; flex-direction: column; justify-content: flex-start; height: 100%; cursor: pointer; overflow: hidden; container-type: inline-size; }
+:host([valign-center]) ha-card { justify-content: safe center; }
+.wrap { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 12px; --c: var(--ac-accent, var(--ac-active)); }
 .wrap.accent-heat { --c: var(--ac-accent, var(--ac-heat)); }
 .wrap.accent-cold { --c: var(--ac-accent, var(--ac-cold)); }
 .top {
@@ -17,14 +19,14 @@ ha-card { display: block; height: 100%; cursor: pointer; overflow: hidden; conta
 }
 .illus { grid-area: illus; } .head { grid-area: head; } .stats { grid-area: stats; }
 .illus {
-  width: var(--appliance-illustration-size, 116px); flex: none; aspect-ratio: 120 / 140; border-radius: 16px; padding: 4px; box-sizing: content-box;
-  background: radial-gradient(circle at 50% 40%, rgba(127,127,127,.10), rgba(127,127,127,.03) 70%);
+  width: calc(var(--appliance-illustration-size, 116px) * var(--illus-scale, 1)); flex: none; aspect-ratio: 120 / 140; border-radius: 16px; padding: 4px; box-sizing: content-box;
+  background: var(--ac-illus-bg, radial-gradient(circle at 50% 40%, rgba(127,127,127,.10), rgba(127,127,127,.03) 70%));
 }
 .st-unavailable .illus { opacity: .5; filter: grayscale(1); }
 svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .head { display: flex; gap: 8px; align-items: flex-start; min-width: 0; }
 .info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.name { font-size: 16px; font-weight: 600; color: var(--primary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.name { font-size: var(--ac-title-size, 14px); font-weight: var(--ac-title-weight, 500); color: var(--primary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .status { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--secondary-text-color); min-width: 0; }
 .status span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--disabled-text-color, #9e9e9e); }
@@ -52,25 +54,55 @@ svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .bar { height: 6px; border-radius: 3px; overflow: hidden; background: rgba(127,127,127,.18); }
 .bar-fill { height: 100%; width: 0; border-radius: 3px; background: var(--c); transition: width .6s ease; }
 .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-.tile { display: flex; flex-direction: column; padding: 6px 9px; border-radius: 10px; min-width: 0; background: rgba(127,127,127,.09); }
-.tile:hover { background: rgba(127,127,127,.16); }
+/* hide_when_inactive en mode édition : la carte serait masquée, elle reste visible en transparence */
+.wrap.would-hide { opacity: .45; }
+.tile { position: relative; overflow: hidden; display: flex; flex-direction: column; padding: 6px 9px; border-radius: 10px; min-width: 0; background: var(--ac-tile-bg, rgba(127,127,127,.09)); }
+.tile > .val, .tile > .lbl, .tile.extra > .v, .tile.extra > .l { position: relative; z-index: 1; }
+.tile.extra { flex-direction: column-reverse; }
+:host([tile-order="name"]) .tile.extra { flex-direction: column; }
+.tile.extra .l { display: flex; align-items: center; gap: 3px; font-size: 11px; color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.tile.extra .l ha-icon { --mdc-icon-size: 13px; flex: none; }
+.tile.extra .v { font-size: 14px; font-weight: 600; color: var(--primary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile.extra .v small { font-size: 11px; font-weight: 500; color: var(--secondary-text-color); margin-left: 2px; }
+.wrap.layout-split .tile.extra .v { font-size: 11.5px !important; font-weight: 700 !important; line-height: 1.1 !important; }
+.wrap.layout-split .tile.extra .l { font-size: 8px !important; gap: 2.5px !important; line-height: 1 !important; margin-top: 1.5px !important; }
+.tile-spark { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 62%; pointer-events: none; z-index: 0; display: block; }
+.tile-spark .spark-area { fill: var(--spark-c, var(--c)); opacity: .14; }
+.tile-spark .spark-line { fill: none; stroke: var(--spark-c, var(--c)); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; opacity: .75; }
+/* tile_order: name → nom au-dessus de la valeur (ordre historique de ces cartes : valeur au-dessus) */
+:host([tile-order="name"]) .tile { flex-direction: column-reverse; }
+.tile:hover { background: var(--ac-tile-bg, rgba(127,127,127,.16)); filter: brightness(.96); }
 .val { font-size: 14px; font-weight: 600; color: var(--primary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lbl { display: flex; align-items: center; gap: 3px; font-size: 11px; color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lbl ha-icon { --mdc-icon-size: 13px; flex: none; }
 .tile.warn .val, .tile.warn .lbl { color: var(--ac-alert); }
 @container (max-width: 400px) {
   .top { grid-template-areas: "illus head" "stats stats"; }
-  .illus { width: var(--appliance-illustration-size-small, 84px); }
-  .stats { grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); }
+  .illus { width: calc(var(--appliance-illustration-size-small, 84px) * var(--illus-scale, 1)); }
+  /* téléphone : 2 tuiles par ligne, sinon les libellés (« Dernier cycle », « Cette semaine »…) sont coupés */
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-/* carte très étroite (ex. 3 cartes côte à côte) : illustration au-dessus, titre et statut centrés et sur plusieurs lignes */
-@container (max-width: 230px) {
+/* carte étroite (ex. 2 ou 3 cartes côte à côte) : illustration au-dessus, titre et statut centrés et sur plusieurs lignes.
+   Sous 280 px, illustration + bouton ne laissent plus qu'environ 100 px au titre, qui serait tronqué. */
+@container (max-width: 280px) {
   .top { grid-template-columns: minmax(0, 1fr); grid-template-areas: "illus" "head" "stats"; justify-items: center; }
   .head { flex-direction: column; align-items: center; text-align: center; width: 100%; }
   .info { align-items: center; width: 100%; }
   .name { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
   .status { justify-content: center; flex-wrap: wrap; }
   .status span:last-child { white-space: normal; overflow: visible; text-overflow: clip; }
+  /* les tuiles gardent toute la largeur (justify-items: center les réduisait à leur contenu) */
+  .stats { justify-self: stretch; width: 100%; }
+}
+/* même disposition empilée, plus tôt, quand illustration_size agrandit le dessin (attribut posé par applianceSize) */
+@container (max-width: 320px) {
+  :host([illus-big]) .top { grid-template-columns: minmax(0, 1fr); grid-template-areas: "illus" "head" "stats"; justify-items: center; }
+  :host([illus-big]) .head { flex-direction: column; align-items: center; text-align: center; width: 100%; }
+  :host([illus-big]) .info { align-items: center; width: 100%; }
+  :host([illus-big]) .name { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+  :host([illus-big]) .status { justify-content: center; flex-wrap: wrap; }
+  :host([illus-big]) .status span:last-child { white-space: normal; overflow: visible; text-overflow: clip; }
+  :host([illus-big]) .stats { justify-self: stretch; width: 100%; }
 }
 
 /* Icon colors for power, yesterday energy, today energy and temperature */
@@ -137,7 +169,7 @@ svg { width: 100%; height: 100%; display: block; overflow: visible; }
   justify-content: center !important;
   border-radius: 14px !important;
   overflow: hidden !important;
-  background: radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0.06), rgba(0, 0, 0, 0.32) 75%) !important;
+  background: var(--ac-illus-bg, radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0.06), rgba(0, 0, 0, 0.32) 75%)) !important;
   border: 1px solid rgba(255, 255, 255, 0.08) !important;
   box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.4) !important;
 }
@@ -157,7 +189,7 @@ svg { width: 100%; height: 100%; display: block; overflow: visible; }
   transform: scale(1.22);
   transform-origin: center center;
 }
-.wrap.layout-split.k-washer .illus svg, .wrap.layout-split.k-dryer .illus svg {
+.wrap.layout-split.k-washer .illus svg, .wrap.layout-split.k-washer_dryer .illus svg, .wrap.layout-split.k-dryer .illus svg {
   transform: scale(1.18);
   transform-origin: center center;
 }
@@ -211,3 +243,83 @@ svg { width: 100%; height: 100%; display: block; overflow: visible; }
   line-height: 1 !important;
   margin-top: 1.5px !important;
 }
+
+/* En-tête par défaut : titre et état en ligne du haut, au-dessus du dessin (comme les cartes récentes). title_layout: stacked rend l'ancienne disposition (titre puis état, empilés).
+   Rien ne change pour la disposition « split ». */
+:host(:not([title-layout="stacked"])) .wrap:not(.layout-split) .top { grid-template-areas: "head head" "illus stats"; }
+:host(:not([title-layout="stacked"])) .wrap:not(.layout-split) .stats { align-self: center; }
+@container (max-width: 400px) {
+  :host(:not([title-layout="stacked"])) .wrap:not(.layout-split) .top { grid-template-areas: "head head" "illus illus" "stats stats"; }
+  :host(:not([title-layout="stacked"])) .wrap:not(.layout-split) .illus { justify-self: center; }
+}
+@container (max-width: 280px) {
+  :host(:not([title-layout="stacked"])) .wrap:not(.layout-split) .top { grid-template-areas: "head" "illus" "stats"; }
+}
+@container (max-width: 320px) {
+  :host(:not([title-layout="stacked"])[illus-big]) .wrap:not(.layout-split) .top { grid-template-areas: "head" "illus" "stats"; }
+}
+
+/* carte étroite (≤ 280 px, ou ≤ 320 px avec illustration agrandie) : l'illustration reste au-dessus, mais le titre (à gauche) et l'état (à droite)
+   restent sur la même ligne comme sur les cartes récentes ; si le titre est long, l'état passe dessous. title_layout: stacked garde le centrage historique. */
+@container (max-width: 280px) {
+  :host(:not([title-layout="stacked"])) .wrap:not(.layout-split) .info { flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: 8px; row-gap: 2px; width: 100%; text-align: left; }
+  :host(:not([title-layout="stacked"])) .wrap:not(.layout-split) .info .name { flex: 1 1 0; min-width: 40%; text-align: left; }
+  :host(:not([title-layout="stacked"])) .wrap:not(.layout-split) .info .status { flex: 0 1 auto; justify-content: flex-end; flex-wrap: nowrap; }
+  :host(:not([title-layout="stacked"])) .wrap:not(.layout-split) .info .alert-line,
+  :host(:not([title-layout="stacked"])) .wrap:not(.layout-split) .info .sub { flex: 0 0 100%; text-align: center; }
+}
+@container (max-width: 320px) {
+  :host(:not([title-layout="stacked"])[illus-big]) .wrap:not(.layout-split) .info { flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: 8px; row-gap: 2px; width: 100%; text-align: left; }
+  :host(:not([title-layout="stacked"])[illus-big]) .wrap:not(.layout-split) .info .name { flex: 1 1 0; min-width: 40%; text-align: left; }
+  :host(:not([title-layout="stacked"])[illus-big]) .wrap:not(.layout-split) .info .status { flex: 0 1 auto; justify-content: flex-end; flex-wrap: nowrap; }
+  :host(:not([title-layout="stacked"])[illus-big]) .wrap:not(.layout-split) .info .alert-line,
+  :host(:not([title-layout="stacked"])[illus-big]) .wrap:not(.layout-split) .info .sub { flex: 0 0 100%; text-align: center; }
+}
+
+/* lcd_big : grande valeur posée sur le dessin (contour sombre pour rester lisible sur toutes les teintes) */
+.bigval { filter: drop-shadow(0 0 1.2px rgba(0, 0, 0, .85)); pointer-events: none; }
+.bigval text { fill: #fff; stroke: rgba(20, 22, 28, .75); stroke-width: 2.4px; paint-order: stroke; stroke-linejoin: round; font: 700 16px var(--paper-font-body1_-_font-family, Roboto, sans-serif); text-anchor: middle; dominant-baseline: central; }
+
+/* titre à gauche et état à droite sur la même ligne (comme les cartes récentes), sauf title_layout: stacked ; alertes et sous-titre dessous, pleine largeur.
+   Sous 280 px (320 px avec illustration agrandie) la carte passe en disposition empilée centrée : on ne touche à rien. */
+@container (min-width: 281px) {
+  :host(:not([title-layout="stacked"]):not([illus-big])) .wrap:not(.layout-split) .info { flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: 10px; row-gap: 3px; }
+  :host(:not([title-layout="stacked"]):not([illus-big])) .wrap:not(.layout-split) .info .name { flex: 1 1 0; min-width: 0; }
+  :host(:not([title-layout="stacked"]):not([illus-big])) .wrap:not(.layout-split) .info .status { flex: 0 1 auto; max-width: 62%; justify-content: flex-end; }
+  :host(:not([title-layout="stacked"]):not([illus-big])) .wrap:not(.layout-split) .info .alert-line,
+  :host(:not([title-layout="stacked"]):not([illus-big])) .wrap:not(.layout-split) .info .sub { flex: 0 0 100%; }
+}
+@container (min-width: 321px) {
+  :host(:not([title-layout="stacked"])[illus-big]) .wrap:not(.layout-split) .info { flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: 10px; row-gap: 3px; }
+  :host(:not([title-layout="stacked"])[illus-big]) .wrap:not(.layout-split) .info .name { flex: 1 1 0; min-width: 0; }
+  :host(:not([title-layout="stacked"])[illus-big]) .wrap:not(.layout-split) .info .status { flex: 0 1 auto; max-width: 62%; justify-content: flex-end; }
+  :host(:not([title-layout="stacked"])[illus-big]) .wrap:not(.layout-split) .info .alert-line,
+  :host(:not([title-layout="stacked"])[illus-big]) .wrap:not(.layout-split) .info .sub { flex: 0 0 100%; }
+}
+
+/* illustration_position: left | right : dessin à côté des 2 premières tuiles (empilées), les autres tuiles dessous sur 2 colonnes.
+   .stats et .right-col passent en display: contents pour que les tuiles deviennent des cellules de la grille .top (2 colonnes égales). */
+:host([illus-pos]) .wrap:not(.layout-split) .top { grid-template-areas: none; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto; column-gap: 6px; row-gap: 6px; align-items: stretch; }
+:host([illus-pos]) .wrap:not(.layout-split) .right-col,
+:host([illus-pos]) .wrap:not(.layout-split) .stats { display: contents; }
+:host([illus-pos]) .wrap:not(.layout-split) .head { grid-area: auto; grid-column: 1 / -1; grid-row: 1; }
+:host([illus-pos]) .wrap:not(.layout-split) .illus { grid-area: auto; grid-row: 2 / span 2; align-self: center; justify-self: center; }
+:host([illus-pos="left"]) .wrap:not(.layout-split) .illus { grid-column: 1; }
+:host([illus-pos="right"]) .wrap:not(.layout-split) .illus { grid-column: 2; }
+:host([illus-pos]) .wrap:not(.layout-split) .stats .tile:nth-child(1) { grid-row: 2; }
+:host([illus-pos]) .wrap:not(.layout-split) .stats .tile:nth-child(2) { grid-row: 3; }
+:host([illus-pos="left"]) .wrap:not(.layout-split) .stats .tile:nth-child(-n+2) { grid-column: 2; }
+:host([illus-pos="right"]) .wrap:not(.layout-split) .stats .tile:nth-child(-n+2) { grid-column: 1; }
+
+/* tiles_position (bottom | top | left | right) : position des tuiles par rapport au dessin, tuiles de côté empilées en une colonne.
+   Remplace illustration_position quand les deux sont réglés. */
+:host([tiles-pos]) .wrap:not(.layout-split) .top { grid-template-rows: auto; align-items: center; column-gap: 10px; row-gap: 6px; }
+:host([tiles-pos="bottom"]) .wrap:not(.layout-split) .top { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "illus" "stats"; justify-items: center; }
+:host([tiles-pos="top"]) .wrap:not(.layout-split) .top { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "stats" "illus"; justify-items: center; }
+:host([tiles-pos="right"]) .wrap:not(.layout-split) .top { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "head head" "illus stats"; }
+:host([tiles-pos="left"]) .wrap:not(.layout-split) .top { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "head head" "stats illus"; }
+:host([tiles-pos="top"]) .wrap:not(.layout-split) .stats, :host([tiles-pos="bottom"]) .wrap:not(.layout-split) .stats { justify-self: stretch; width: 100%; }
+:host([tiles-pos="left"]) .wrap:not(.layout-split) .stats, :host([tiles-pos="right"]) .wrap:not(.layout-split) .stats { grid-template-columns: minmax(0, 1fr); align-self: center; justify-self: stretch; }
+:host([tiles-pos="left"]) .wrap:not(.layout-split) .illus, :host([tiles-pos="right"]) .wrap:not(.layout-split) .illus { justify-self: center; }
+
+:host([offscreen]) *, :host([offscreen]) svg * { animation-play-state: paused !important; }
