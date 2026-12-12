@@ -11,6 +11,7 @@
  *   /*@css*\/``               the CSS files of CSS_FILES, as a template literal
  *   /*@i18n <section>*\/{}    that section of every src/i18n/<lang>.json,
  *                             giving { en: {...}, fr: {...}, ... }
+ *   /*@image <file>*\/""      that file of src/images/, as a data: URI
  *
  * English (en.json) is the reference: missing keys in other languages fall
  * back to English at runtime and are reported as warnings.
@@ -46,7 +47,7 @@ const CSS_FILES = [
 ].map((n) => `core/style/${n}.css`);
 /* Self-contained cards, each in its own IIFE. */
 const CARD_FILES = [
-  "aquarium", "linky", "battery", "ev-charger", "robot-vacuum", "robot-mower", "pellet-boiler", "gas-boiler", "water-heat-pump", "diesel-heater", "jacuzzi", "access", "sauna",
+  "aquarium", "linky", "battery", "ev-charger", "robot-vacuum", "robot-mower", "pellet-boiler", "gas-boiler", "water-heat-pump", "diesel-heater", "jacuzzi", "access", "sauna", "tesla",
 ].map((n) => `cards/${n}.js`);
 
 const read = (p) => fs.readFileSync(p, "utf8").replace(/\r\n/g, "\n");
@@ -95,6 +96,11 @@ let out = load("header.js")
 const cssMarkers = out.split("/*@css*/``").length - 1;
 if (cssMarkers !== 1) throw new Error(`expected one /*@css*/\`\` marker, found ${cssMarkers}`);
 out = out.replace("/*@css*/``", () => "`\n" + css + "`");
+
+out = out.replace(/\/\*@image ([\w.-]+)\*\/""/g, (_, file) => {
+  const type = path.extname(file).slice(1).replace("jpg", "jpeg");
+  return JSON.stringify(`data:image/${type};base64,${fs.readFileSync(path.join(SRC, "images", file)).toString("base64")}`);
+});
 
 const used = new Set();
 out = out.replace(/^([ \t]*)(.*?)\/\*@i18n (\w+)\*\/\{\}/gm, (_, indent, before, ns) => {

@@ -19,7 +19,7 @@ const has=(c,cls)=>c.wrap.classList.contains(cls);
 const tags=['washer','dryer','dishwasher','water-heater','oven','microwave','fridge','pellet-stove','pool-pump','printer-3d','chest-freezer','drawer-freezer','solar','vmc','hob','radiator','air-fryer','coffee-maker','tv','range-hood','ac-split','heat-pump','towel-dryer','server-rack','desktop-pc','laptop','wine-cooler','beer-tap','av-receiver','fan','generic','tool-charger','ceiling-fan'];
 tags.forEach(t=>ok(`registered ${t}`,customElements.get(`appliance-${t}-card`)));
 // card picker: every core card and every self-contained card listed exactly once
-const solo=['aquarium','linky','battery','ev-charger','robot-vacuum-solo','robot-mower-solo','pellet-boiler','gas-boiler','water-heat-pump','diesel-heater','jacuzzi','barrier','sliding-gate','swing-gate','garage-door','sauna'];
+const solo=['aquarium','linky','battery','ev-charger','robot-vacuum-solo','robot-mower-solo','pellet-boiler','gas-boiler','water-heat-pump','diesel-heater','jacuzzi','barrier','sliding-gate','swing-gate','garage-door','sauna','tesla'];
 solo.forEach(t=>ok(`registered ${t}`,customElements.get(`appliance-${t}-card`)));
 const picked=window.customCards.map(c=>c.type), wanted=[...tags,...solo].map(t=>`appliance-${t}-card`);
 ok(`customCards = ${wanted.length}`,picked.length===wanted.length&&wanted.every(t=>picked.filter(p=>p===t).length===1),
@@ -561,6 +561,7 @@ ok('card size / grid',typeof c.el.getCardSize()==='number'&&c.el.getGridOptions(
   ['jacuzzi',{name:X,entity_power:'sensor.p',entity_temp:'sensor.t',entity_ph:'sensor.h',entity_energy:'sensor.e',entity_light:'light.l',price_per_kwh:1,currency:X},[mk('sensor.p',900,U),mk('sensor.t',38,U),mk('sensor.h',7.4,U),mk('sensor.e',3,U),mk('light.l','on',{rgb_color:[X,2,3]})]],
   ['garage-door',{name:X,entity:'cover.g',entity_power:'sensor.p',entity_energy:'sensor.e',price_per_kwh:1,currency:X},[mk('cover.g','open',{current_position:40}),mk('sensor.p',50,U),mk('sensor.e',3,U)]],
   ['swing-gate',{name:X,entity:'binary_sensor.g',entity_control:'button.b',leaves:1},[mk('binary_sensor.g','on')]],
+  ['tesla',{name:X,image:X,entity_battery:'sensor.b',entity_range:'sensor.r',entity_location:'device_tracker.l',entity_charge_energy:'sensor.e',entity_tire_fl:'sensor.t',entity_lock:'lock.l',price_per_kwh:1,currency:X},[mk('sensor.b',50,U),mk('sensor.r',300,U),mk('device_tracker.l',X),mk('sensor.e',3,U),mk('sensor.t',2,U),mk('lock.l',X)]],
   ['sauna',{name:X,entity:'climate.s',entity_power:'sensor.p',entity_humidity:'sensor.h',entity_energy:'sensor.e',price_per_kwh:1,currency:X},[mk('climate.s','heat',{current_temperature:70,temperature:80}),mk('sensor.p',6000,U),mk('sensor.h',10,U),mk('sensor.e',3,U)]],
  ];
  xs.forEach(([t,cfg,st])=>{const c=card(t,cfg,st); ok(`no HTML injection ${t}`,!c.sr.querySelector('.xss'),c.sr.querySelectorAll('.xss').length+' injected'); c.el.remove();});}
@@ -590,9 +591,36 @@ ok('card size / grid',typeof c.el.getCardSize()==='number'&&c.el.getGridOptions(
  const c=card('sauna',{entity:'climate.s'},[mk('climate.s','heat',{current_temperature:60,temperature:80,target_temp_step:1})]);
  c.sr.querySelector('[data-a=up]').click(); c.sr.querySelector('[data-a=power]').click();
  ok('sauna +1 °C and turn off',JSON.stringify(c.h.calls)==='[["climate","set_temperature",{"entity_id":"climate.s","temperature":81}],["climate","set_hvac_mode",{"entity_id":"climate.s","hvac_mode":"off"}]]',JSON.stringify(c.h.calls));}
+(async()=>{
+// tesla: entities found by translation_key, states, openings, guarded commands
+{const cls=(c)=>c.sr.querySelector('ha-card').className.trim().split(' ')[0], btn=(c,b)=>c.sr.querySelector(`[data-b=${b}]`), J=JSON.stringify;
+ const reg=(dev,list)=>Object.fromEntries(list.map(([id,tk,platform='tesla_fleet'])=>[id,{entity_id:id,translation_key:tk,platform,device_id:dev}]));
+ const A=[['sensor.auto_niveau_de_batterie','charge_state_battery_level'],['lock.auto_verrou','vehicle_state_locked'],['climate.auto_clim','driver_temp'],['sensor.auto_charge','charge_state_charging_state'],['switch.auto_charge','charge_state_charging_state']];
+ const el=document.createElement('appliance-tesla-card'); el.setConfig({}); document.getElementById('g').appendChild(el);
+ const h=hassOf([mk('sensor.auto_niveau_de_batterie',64),mk('lock.auto_verrou','locked'),mk('climate.auto_clim','off',{temperature:21}),mk('sensor.auto_charge','charging'),mk('switch.auto_charge','on'),mk('sensor.b2',12),mk('lock.b2','unlocked')]);
+ h.entities={...reg('d1',A),...reg('d2',[['sensor.b2','charge_state_battery_level'],['lock.b2','vehicle_state_locked']])}; el.hass=h; const sr=el.shadowRoot;
+ ok('tesla auto-detect with localized ids',sr.getElementById('tspct').textContent==='64%',sr.getElementById('tspct').textContent);
+ ok('tesla charging sensor/switch share a key',el._ids.entity_charging==='sensor.auto_charge'&&el._ids.entity_charge_switch==='switch.auto_charge',J(el._ids));
+ el.setConfig({device:'d2'}); ok('tesla device option picks the second car',el.shadowRoot.getElementById('tspct').textContent==='12%');
+ el.setConfig({entity_battery:'sensor.b2'}); ok('tesla manual entity keeps its own vehicle',el._ids.entity_lock==='lock.b2',J(el._ids));
+ ok('tesla stub config',J(customElements.get('appliance-tesla-card').getStubConfig(h))==='{"device":"d1"}');
+ const E={entity_status:'binary_sensor.s',entity_lock:'lock.l',entity_frunk:'cover.f',entity_trunk:'cover.t',entity_shift:'sensor.g',entity_charging:'sensor.c',entity_door_driver_front:'binary_sensor.d',entity_climate:'climate.c',entity_charge_limit:'number.n'};
+ const S=(o={})=>[mk('binary_sensor.s',o.s||'on'),mk('lock.l',o.l||'locked'),mk('cover.f',o.f||'closed'),mk('cover.t',o.t||'closed'),mk('sensor.g',o.g||'p'),mk('sensor.c',o.c||'stopped'),mk('binary_sensor.d',o.d||'off'),mk('climate.c','off',{temperature:21,min_temp:15,max_temp:28,target_temp_step:.5}),mk('number.n',80,{min:50,max:100,step:1})];
+ [['parked',{}],['charging',{c:'charging'}],['driving',{g:'d'}],['asleep',{s:'off'}]].forEach(([w,o])=>{const c=card('tesla',E,S(o)); ok(`tesla state ${w}`,cls(c)===w,cls(c));});
+ let c=card('tesla',E,S().map(s=>({...s,state:'unavailable'}))); ok('tesla unavailable, buttons disabled',cls(c)==='unavailable'&&btn(c,'lock').disabled,cls(c));
+ c=card('tesla',{},[]); ok('tesla without vehicle -> hint',!c.sr.getElementById('alert').hidden);
+ c=card('tesla',E,S({d:'on',f:'open'})); ok('tesla open door and frunk drawn',c.sr.getElementById('tsd1').classList.contains('open-d')&&c.sr.getElementById('tsfrunk').classList.contains('open-d')&&!c.sr.getElementById('tstrunk').classList.contains('open-d'));
+ ok('tesla open frunk cannot be closed remotely',btn(c,'frunk').disabled);
+ c=card('tesla',{...E,rhd:true},S({d:'on'})); ok('tesla rhd: driver door on the right',c.sr.getElementById('tsd3').classList.contains('open-d')&&!c.sr.getElementById('tsd1').classList.contains('open-d'));
+ c=card('tesla',E,S()); btn(c,'lock').click(); ok('tesla unlock needs two taps',c.h.calls.length===0&&btn(c,'lock').className==='arm'); btn(c,'lock').click(); ok('tesla unlock on second tap',J(c.h.calls)==='[["lock","unlock",{"entity_id":"lock.l"}]]',J(c.h.calls));
+ c=card('tesla',E,S({l:'unlocked'})); btn(c,'lock').click(); ok('tesla lock in one tap',J(c.h.calls)==='[["lock","lock",{"entity_id":"lock.l"}]]',J(c.h.calls));
+ c=card('tesla',{...E,confirm:false},S({t:'open'})); btn(c,'trunk').click(); btn(c,'frunk').click(); btn(c,'climate').click(); ok('tesla trunk close, frunk open, climate on',J(c.h.calls)==='[["cover","close_cover",{"entity_id":"cover.t"}],["cover","open_cover",{"entity_id":"cover.f"}],["climate","turn_on",{"entity_id":"climate.c"}]]',J(c.h.calls));
+ c=card('tesla',E,S()); const up=(k)=>c.sr.querySelector(`[data-step=${k}] [data-d="1"]`); up('target').click(); up('target').click(); up('limit').click();
+ await new Promise(r=>setTimeout(r,950)); ok('tesla quick taps sent once',J(c.h.calls)==='[["climate","set_temperature",{"entity_id":"climate.c","temperature":22}],["number","set_value",{"entity_id":"number.n","value":85}]]',J(c.h.calls));}
 ok('no page errors',__errors.length===0,__errors.join('; '));
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;
 document.getElementById('res').innerHTML=R.map(r=>`<tr><td class="${r.pass?'p':'f'}">${r.pass?'✔':'✘'}</td><td>${r.name}</td><td>${r.info||''}</td></tr>`).join('');
+})();
 </script></body></html>

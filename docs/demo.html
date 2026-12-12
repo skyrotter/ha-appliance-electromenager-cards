@@ -93,9 +93,13 @@ const hass = () => ({
     // robots : les boutons Démarrer / Pause / Base changent l'état simulé
     const robot = { start: 'cleaning', start_mowing: 'mowing', pause: 'paused', return_to_base: 'returning', dock: 'returning' }[service];
     if (cur && robot && (domain === 'vacuum' || domain === 'lawn_mower')) { set(data.entity_id, robot); if (ROBOT_SEL[data.entity_id]) ROBOT_SEL[data.entity_id].value = robot; refresh(); }
+    if (cur && domain === 'lock') { set(data.entity_id, service === 'lock' ? 'locked' : 'unlocked'); refresh(); }
+    if (cur && domain === 'number') { set(data.entity_id, data.value); refresh(); }
+    if (cur && domain === 'switch' && service !== 'toggle') { set(data.entity_id, service === 'turn_on' ? 'on' : 'off'); if (data.entity_id === 'switch.tesla_charge') set('sensor.tesla_charging', service === 'turn_on' ? 'charging' : 'stopped'); refresh(); }
     if (cur && domain === 'cover') simCover(data.entity_id, service);
     if (cur && domain === 'climate') {
       if (service === 'set_hvac_mode') { set(data.entity_id, data.hvac_mode); cur.attributes.hvac_action = data.hvac_mode === 'off' ? 'off' : 'heating'; }
+      if (service === 'turn_on' || service === 'turn_off') set(data.entity_id, service === 'turn_on' ? 'heat_cool' : 'off');
       if (service === 'set_temperature') cur.attributes.temperature = data.temperature;
       refresh();
     }
@@ -622,6 +626,29 @@ const SCEN = [
       range(ctl, 'Humidité', 'sensor.sauna_humidity', 0, 100, 1, 12, '%', { unit_of_measurement: '%' });
       range(ctl, 'Puissance poêle', 'sensor.sauna_power', 0, 9000, 50, 6000, 'W', W);
       set('sensor.sauna_energy', 18.5, KWH);
+    } },
+  { kind: 'tesla', title: 'Tesla', lang: true,
+    cfg: { entity_battery: 'sensor.tesla_battery', entity_range: 'sensor.tesla_range', entity_odometer: 'sensor.tesla_odometer', entity_status: 'binary_sensor.tesla_status', entity_shift: 'sensor.tesla_shift',
+      entity_location: 'device_tracker.tesla', entity_charging: 'sensor.tesla_charging', entity_charge_rate: 'sensor.tesla_charge_rate', entity_charge_power: 'sensor.tesla_charger_power',
+      entity_charge_energy: 'sensor.tesla_energy_added', entity_charge_end: 'sensor.tesla_full', entity_charge_limit: 'number.tesla_limit', entity_charge_switch: 'switch.tesla_charge',
+      entity_outside_temp: 'sensor.tesla_outside', entity_inside_temp: 'sensor.tesla_inside', entity_climate: 'climate.tesla', entity_lock: 'lock.tesla', entity_frunk: 'cover.tesla_frunk', entity_trunk: 'cover.tesla_trunk',
+      entity_windows: 'cover.tesla_windows', entity_charge_port: 'cover.tesla_port', entity_sentry: 'switch.tesla_sentry', entity_flash: 'button.tesla_flash', entity_honk: 'button.tesla_honk', entity_wake: 'button.tesla_wake',
+      entity_door_driver_front: 'binary_sensor.tesla_df', entity_door_driver_rear: 'binary_sensor.tesla_dr', entity_door_passenger_front: 'binary_sensor.tesla_pf', entity_door_passenger_rear: 'binary_sensor.tesla_pr',
+      entity_tire_fl: 'sensor.tesla_fl', entity_tire_fr: 'sensor.tesla_fr', entity_tire_rl: 'sensor.tesla_rl', entity_tire_rr: 'sensor.tesla_rr', price_per_kwh: 0.2, tire_min: 2.5 },
+    build(ctl) {
+      const KM = { unit_of_measurement: 'km' }, BAR = { unit_of_measurement: 'bar' }, ago = (id, h) => { states[id].last_changed = new Date(Date.now() - h * 36e5).toISOString(); };
+      select(ctl, 'Charge', 'sensor.tesla_charging', [['stopped', 'Arrêtée / Stopped'], ['charging', 'En charge / Charging'], ['complete', 'Terminée / Complete'], ['disconnected', 'Débranchée / Unplugged']], 'stopped'); ago('sensor.tesla_charging', 2);
+      select(ctl, 'Sélecteur', 'sensor.tesla_shift', [['p', 'P'], ['d', 'D'], ['r', 'R']], 'p'); ago('sensor.tesla_shift', 3);
+      range(ctl, 'Batterie', 'sensor.tesla_battery', 0, 100, 1, 80, '%', { unit_of_measurement: '%' });
+      range(ctl, 'Pneu arrière droit', 'sensor.tesla_rr', 1.5, 3.5, 0.1, 2.9, 'bar', BAR);
+      [['fl', 2.9], ['fr', 2.9], ['rl', 2.8]].forEach(([k, v]) => set(`sensor.tesla_${k}`, v, BAR));
+      set('sensor.tesla_range', 406.1, KM); set('sensor.tesla_odometer', 10673, KM); set('device_tracker.tesla', 'home');
+      set('sensor.tesla_charge_rate', 0, { unit_of_measurement: 'km/h' }); set('sensor.tesla_charger_power', 0, { unit_of_measurement: 'kW' }); set('sensor.tesla_energy_added', 14.4, KWH);
+      set('sensor.tesla_full', new Date(Date.now() + 54e5).toISOString()); set('number.tesla_limit', 80, { min: 50, max: 100, step: 1 }); set('switch.tesla_charge', 'off'); set('switch.tesla_sentry', 'on');
+      set('sensor.tesla_outside', 14.5, T); set('sensor.tesla_inside', 19.8, T); set('climate.tesla', 'off', { temperature: 21, min_temp: 15, max_temp: 28, target_temp_step: 0.5 }); set('lock.tesla', 'locked');
+      [['frunk', 'closed'], ['trunk', 'closed'], ['windows', 'closed'], ['port', 'open']].forEach(([k, v]) => set(`cover.tesla_${k}`, v, { _travel: 1 }));
+      ['flash', 'honk', 'wake'].forEach((k) => set(`button.tesla_${k}`, 'unknown'));
+      checks(ctl, [['En ligne', 'binary_sensor.tesla_status', true], ['Porte conducteur', 'binary_sensor.tesla_df', false], ['Arrière conducteur', 'binary_sensor.tesla_dr', false], ['Porte passager', 'binary_sensor.tesla_pf', false], ['Arrière passager', 'binary_sensor.tesla_pr', false]]);
     } },
 ];
 const ROBOT_SEL = {};

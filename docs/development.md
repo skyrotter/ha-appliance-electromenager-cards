@@ -18,6 +18,7 @@ src/
     svg/<kind>.js      one illustration per kind: SVG.washer = () => `…`
     style/*.css        card styles, concatenated into STYLE (order listed in build.js)
   cards/*.js           self-contained cards (aquarium, linky, battery, …), one IIFE each
+  images/              photos, inlined where the source says /*@image <file>*/""
   i18n/<lang>.json     texts, one file per language
 ```
 

@@ -97,4 +97,13 @@ entity_energy: sensor.poele_sauna_energie
 price_per_kwh: 0.2516
 ```
 
+**Tesla** : `custom:appliance-tesla-card`, photo de la voiture, liste des ouvrants, autonomie, kilométrage et jauge de batterie à aiguille (le trait marque la limite de charge), puis vitesse et puissance de charge, températures, dernière charge et vue de dessus avec la pression des pneus. Les portes, le frunk et le coffre ouverts s'ouvrent en rouge sur le dessin. États : garée, en route, en charge, en veille, indisponible. Choisis seulement l'appareil : la carte trouve ses entités quelle que soit la langue de Home Assistant (intégrations Tesla Fleet, Teslemetry et Tessie). Commandes : verrouillage, climatisation et consigne, coffre, frunk, vitres, trappe, charge et limite, sentinelle, phares, klaxon, réveil. Déverrouiller, ouvrir le frunk et actionner le coffre ou les vitres demandent un second appui. Options : voir [tesla.md](cards/tesla.md).
+
+```yaml
+type: custom:appliance-tesla-card
+device: 0123456789abcdef   # à choisir dans l'éditeur visuel
+car_color: white
+price_per_kwh: 0.2516
+```
+
 **Développement et traductions** : `dist/` est généré, on modifie `src/` puis on lance `node build.js` (sans dépendance). Le code est découpé en petits fichiers : `src/core/` pour les 28 cartes de base (un dessin par appareil dans `svg/`, un fichier CSS par appareil dans `style/`), `src/cards/` pour les cartes autonomes, et les textes dans un fichier par langue (`src/i18n/en.json`, `src/i18n/fr.json`, `src/i18n/de.json`, `src/i18n/nb.json`, `src/i18n/nl.json`, `src/i18n/ro.json`). Voir *Development and translations* plus haut.
