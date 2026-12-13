@@ -40,8 +40,11 @@ Shared visual editor labels follow Home Assistant's language; card-specific edit
 | `spin_power` | Washer: power draw threshold (W) above which the cycle phase is inferred as `spin` (default: `200`) |
 | `layout` | Layout mode: `default` (vertical on narrow viewports) or `split` (compact horizontal side-by-side layout, keeps illustration beside telemetry even in narrow columns) |
 | `name` | Custom name |
-| `color` | Accent color (any CSS color) |
+| `color` | Accent color (any CSS color). Also colours the power button when it is on, unless `toggle_color` is set |
+| `toggle_color` | Colour of the power button when the plug is on (any CSS color). Default: the accent colour of the appliance (`color`, otherwise the theme colour of its kind: blue for a fridge, primary colour for a dryer or a laptop…) |
 | `show_toggle` | `false` to hide the power button |
+| `show_state` | `false` hides the state next to the title (dot and text). The fridge / freezer temperature pill stays |
+| `state_labels` | Renames the state shown next to the title. Give the state and your text, see [Custom state labels](#custom-state-labels) |
 | `tap_action` / `hold_action` | All cards: standard Home Assistant action when tapping / holding (0.5 s) the illustration: `more-info`, `toggle`, `navigate`, `url`, `perform-action`, `none`. On the standalone cards (gas boiler, battery…), `toggle` acts on the main `entity`; on the core cards it switches the `switch` plug, with the same safety confirmation as the power button (`confirm_off`). Default: tap opens more-info, hold does nothing. The tiles keep opening the more-info of their own entity |
 | `usage_time`, `show_usage_time` | TV, monitor, PS5, desktop PC, laptop: **Usage today** tile (time switched on since midnight). Read from `usage_time` (a sensor such as `history_stats`, in h, min or `h:mm`) if set; otherwise computed by the card from the Home Assistant history since midnight — `power` above `threshold`, or the `entity` on / playing / idle. `show_usage_time: false` hides it. Shown by default |
 | `show_power` | `false` to hide the power chip (e.g. when `power` is an estimated sensor used only to detect the running state) |
@@ -75,6 +78,31 @@ Shared visual editor labels follow Home Assistant's language; card-specific edit
 | `temperature_unit` | `C` or `F`: temperature unit of the aquarium, battery, pellet boiler, gas boiler, diesel heater, hot tub, pump, pool robot, sauna, underfloor heating and water heat pump cards, and of the refrigerator, wine cooler and freezers (values are converted from each sensor's unit; `max_temperature`, `max_temperature_2`, `freezer_max_temperature` are then entered in this unit). Default: the unit of Home Assistant. Sensors are converted from their own unit, and temperature thresholds are entered in this unit |
 | `confirm_off` | Washer, dryer, dishwasher, pellet stove, 3D printer, freezers, desktop PC, server rack: `false` to turn off the safety confirmation (default `true`, see below) |
 | `confirm_always` | Any card with a `switch` (or power strip `outlets`): `true` to always ask for a second click before cutting the plug while it is on, even on appliances without a cycle (e.g. a computer on a smart plug). Checkbox in the visual editor. `confirm_off: always` does the same |
+
+### Custom state labels
+
+`state_labels` replaces the text of a state next to the title, in any language. Give the state key (in English, as below) and your text; states you leave out keep the built-in translation. For washers, dryers and dishwashers, a cycle phase (`wash`, `rinse`, `spin`, `dry`, `cool`) can be renamed too. In the visual editor, the **Custom state labels** field takes the same `state: text` lines.
+
+```yaml
+type: custom:appliance-laptop-card
+name: Lenovo Dock
+switch: switch.zen15
+power: sensor.zen15_power
+state_labels:
+  off: Device off
+  standby: Device asleep
+  screen_on: Device on
+```
+
+Common keys: `off`, `idle`, `standby`, `running`, `finished`, `heating`, `ready`, `cooling`, `unavailable`. Some kinds have their own states (e.g. `screen_on` for a TV, monitor or PC, `charging` / `charged` for a charger, `powered` for a smart plug). The key of a state is the `st-…` class of the card (browser inspector), or its name in `src/i18n/en.json`.
+
+**Idle or Standby?** The two states do not mean the same thing:
+
+- **Standby**: the `switch` (or a `switch` entity) is **on** but the appliance draws less than `threshold`. The plug gives power, the appliance is not working.
+- **Idle**: the appliance is at rest and the card has no plug that is on to look at: power sensor only, an `input_boolean` / `binary_sensor` that is off, or an entity reporting `idle`, `ready`, `paused`…
+- **Off**: the plug is off, or (TV, monitor, PC, laptop, consoles…) the appliance draws less than `standby_threshold`, even when the plug is on: the state describes the appliance, the power button describes the plug. Raise or lower `standby_threshold` to move the line between Off and Standby.
+
+To show the same text for both, give them the same label (`idle: Ready`, `standby: Ready`).
 
 ### Custom tile labels
 

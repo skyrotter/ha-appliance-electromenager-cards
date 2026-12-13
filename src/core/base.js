@@ -264,6 +264,9 @@ class ApplianceCardBase extends HTMLElement {
     // iOS ignore preventDefault sur « contextmenu » pour les images : sans ces propriétés (héritées), un appui long sur une photo ouvre le menu Partager / Enregistrer / Copier
     il.style.webkitTouchCallout = "none"; il.style.webkitUserSelect = "none"; il.style.userSelect = "none";
     if (this._config.color) this.style.setProperty("--ac-accent", this._config.color);
+    // toggle_color : couleur du bouton marche / arrêt allumé, indépendante de l'accent
+    if (this._config.toggle_color) this.style.setProperty("--ac-toggle", this._config.toggle_color);
+    else this.style.removeProperty("--ac-toggle");
     if (typeof window.__acHydrateRoot === "function") window.__acHydrateRoot(this.shadowRoot);
   }
 
