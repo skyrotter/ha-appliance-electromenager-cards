@@ -394,6 +394,7 @@
     "cycle_energy": "Syklusforbruk",
     "cycle_cost": "Sykluskostnad",
     "yesterday": "i går",
+    "yday": "I går",
     "f_last_cycle": "Vis siste syklus (start, slutt, varighet, forbruk, kostnad)",
     "f_estimate": "Anslå gjenstående tid og fremdrift (uten sensor)",
     "f_progress_reverse": "Fremdriftslinjen teller ned (full → tom)",

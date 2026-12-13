@@ -909,8 +909,8 @@ ApplianceCardBase.prototype._render = function (m) {
     // en-tête choisi par l'utilisateur (labels.energy, ou energy_tile_period pour le capteur qu'il fournit) : prioritaire sur « hier »
     const eHdr = c.labels && c.labels.energy ? lb("energy") : !solar && !dual && TILE_PERIODS.includes(c.energy_tile_period) ? tr(hass, `energy_${c.energy_tile_period}`) : null;
     if (eHdr == null && yp !== undefined && yp !== null && !isNaN(parseFloat(yp))) {
-      const ydayStr = parseFloat(yp).toFixed(1);
-      tile("mdi:history", eVal, `${tr(hass, "yday")} ${ydayStr} kWh`, c.energy, "", "energy");
+      const ydayStr = fmtNum(hass, parseFloat(yp), 1, 1);
+      tile("mdi:history", eVal, `${lb("yday")} ${ydayStr}\u00a0kWh`, c.energy, "yday", "energy");
     } else {
       tile("mdi:lightning-bolt-circle", eVal, eHdr ?? lb(solar ? "today" : dual ? "energy_grid" : "energy"), c.energy, "", "energy");
     }

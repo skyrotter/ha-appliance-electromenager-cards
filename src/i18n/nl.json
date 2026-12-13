@@ -405,6 +405,7 @@
     "cycle_energy": "Cyclusverbruik",
     "cycle_cost": "Cycluskosten",
     "yesterday": "gisteren",
+    "yday": "Gisteren",
     "f_last_cycle": "Laatste cyclus tonen (start, einde, duur, verbruik, kosten)",
     "f_estimate": "Resterende tijd en voortgang schatten (zonder sensor)",
     "f_progress_reverse": "Voortgangsbalk telt af (vol → leeg)",

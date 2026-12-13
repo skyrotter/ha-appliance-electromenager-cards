@@ -74,6 +74,8 @@ svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .tile:hover { background: var(--ac-tile-bg, rgba(127,127,127,.16)); filter: brightness(.96); }
 .val { font-size: 14px; font-weight: 600; color: var(--primary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lbl { display: flex; align-items: center; gap: 3px; font-size: 11px; color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* « Hier x kWh » : passe à la ligne sur une tuile étroite au lieu de couper l'unité */
+.wrap:not(.layout-split) .tile.yday .lbl { white-space: normal; }
 .lbl ha-icon { --mdc-icon-size: 13px; flex: none; }
 .tile.warn .val, .tile.warn .lbl { color: var(--ac-alert); }
 @container (max-width: 400px) {

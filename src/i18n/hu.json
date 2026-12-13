@@ -441,6 +441,7 @@
     "cycle_energy": "Ciklus energia",
     "cycle_cost": "Ciklus költség",
     "yesterday": "tegnap",
+    "yday": "Tegnap",
     "f_last_cycle": "Utolsó ciklus megjelenítése (kezdet, vég, időtartam, energia, költség)",
     "f_estimate": "Hátralévő idő és haladás becslése (szenzor nélkül)",
     "f_progress_reverse": "Visszaszámláló folyamatjelző (tele → üres)",
