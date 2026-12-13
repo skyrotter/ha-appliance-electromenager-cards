@@ -122,7 +122,7 @@ calendar_filter: hazardous     # text in the event title
 ```
 With a calendar, the card reads about a year ahead and shows the hours and the place of the next stop when the event has them (“14:00 – 16:00 · Town hall”). The collection ends with the event; for an all-day event or another entity, it ends at `hour` (18 by default here).
 
-![Mobile hazardous waste collection](../poubelle-hazardous.png)
+![Mobile hazardous waste collection](../poubelle-hazardous.gif)
 
 ### Custom image
 `image` replaces the drawing with your own picture (PNG or SVG, ideally on a transparent background), whatever the container.
