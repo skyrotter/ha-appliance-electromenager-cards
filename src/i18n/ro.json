@@ -1395,6 +1395,10 @@
     "model_sonoff_trv_zbt": "Cap termostatic Sonoff TRV-ZBT (a doua generație, ecran color)"
   },
   "room_climate": {
+    "st_vaillant_sensocomfort": "Vaillant sensoCOMFORT",
+    "current_room_temp": "Temperatura actuală a camerei",
+    "flow_temp": "Temperatura pe tur",
+    "circuit": "Circuit de încălzire",
     "pressure": "Presiune",
     "st_display_rect": "Afișaj digital (dreptunghiular)",
     "st_display_round": "Afișaj digital (rotund)",

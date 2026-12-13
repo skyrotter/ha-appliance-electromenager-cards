@@ -1484,6 +1484,10 @@
     "model_sonoff_trv_zbt": "Testina Sonoff TRV-ZBT (2ª generazione, schermo a colori)"
   },
   "room_climate": {
+    "st_vaillant_sensocomfort": "Vaillant sensoCOMFORT",
+    "current_room_temp": "Temperatura ambiente attuale",
+    "flow_temp": "Temperatura di mandata",
+    "circuit": "Circuito di riscaldamento",
     "pressure": "Pressione",
     "st_display_rect": "Display digitale (rettangolare)",
     "st_display_round": "Display digitale (rotondo)",

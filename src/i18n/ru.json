@@ -1981,6 +1981,10 @@
     "model_sonoff_trv_zbt": "Термоголовка Sonoff TRV-ZBT (2-е поколение, цветной экран)"
   },
   "room_climate": {
+    "st_vaillant_sensocomfort": "Vaillant sensoCOMFORT",
+    "current_room_temp": "Текущая температура в комнате",
+    "flow_temp": "Температура подачи",
+    "circuit": "Контур отопления",
     "pressure": "Давление",
     "st_display_rect": "Цифровой дисплей (прямоугольный)",
     "st_display_round": "Цифровой дисплей (круглый)",

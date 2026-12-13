@@ -2037,6 +2037,10 @@
     "model_sonoff_trv_zbt": "Sonoff TRV-ZBT radiator valve (2nd gen., colour screen)"
   },
   "room_climate": {
+    "st_vaillant_sensocomfort": "Vaillant sensoCOMFORT",
+    "current_room_temp": "Current room temperature",
+    "flow_temp": "Flow temperature",
+    "circuit": "Heating circuit",
     "pressure": "Pressure",
     "st_display_rect": "Digital display (rectangle)",
     "st_display_round": "Digital display (round)",

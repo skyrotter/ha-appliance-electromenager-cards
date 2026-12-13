@@ -24,6 +24,7 @@
 | `nest` | Google Nest dial (as on `appliance-trv-card`): measured temperature large, thermostat target small, target arc, humidity droplet at the bottom; the dial turns orange and "breathes" while heating (needs `entity_climate`) |
 | `display_rect` | digital display, rectangle (cut-out photo, screen redrawn live): measured temperature in large 7-segment digits, arc = thermostat target, target and humidity at the bottom; orange arc, flame and "heating" label while heating, snowflake when the window is open (needs `entity_climate` for the target) |
 | `display_round` | same digital display in a round case: the light at the top turns orange while heating, flame next to the temperature |
+| `vaillant_sensocomfort` | Vaillant sensoCOMFORT VRC 720 (cut-out photo, screen redrawn live): outdoor temperature, flame while heating, clock, thermostat target in large digits, "Current room temperature" at the bottom; the green dots of the touch strip light up with the target and its **+ / −** areas change it. Tiles beside the photo (room, target, outdoor, flow temperature, heating circuit state), **made for a full-width card**. See [below](#vaillant-sensocomfort) |
 
 <p align="center"><img src="../thermostat-display.gif" width="480" alt="Digital display thermostat variants"></p>
 | `bars` | two columns filling up (temperature and humidity) with the comfort zone marked |
@@ -116,3 +117,33 @@ entity_co2: sensor.living_room_co2      # optional
 With `entity_climate`, both styles also show the thermostat **status** (*Idle*, *Heating*…) and the **Off / Heat / Auto** mode buttons by default (`show_hvac_action` and `show_hvac_modes`, set them to `false` to hide them):
 
 <p align="center"><img src="../tado-thermostats-controls.gif" width="560" alt="Tado V3+ and Tado X styles with the thermostat status and the Off, Heat, Auto buttons: the thermostat switches to heat and the temperature rises"></p>
+
+## Vaillant sensoCOMFORT
+
+`variant: vaillant_sensocomfort` (or `model: vaillant_sensocomfort`) draws the Vaillant sensoCOMFORT VRC 720 room controller (myVAILLANT integration). In a wide card (full width of a view, from about 520 px) the photo sits on the left and the tiles on the right; in a narrow column the tiles go under the photo.
+
+<p align="center"><img src="../963-vaillant-sensocomfort.gif" width="720" alt="Vaillant sensoCOMFORT, full-width card"></p>
+
+```yaml
+type: custom:appliance-room-climate-card
+variant: vaillant_sensocomfort
+name: Thermostat salle à manger
+entity_climate: climate.maison_zone_chauffage_circuit_0_climate
+entity_temperature: sensor.maison_zone_chauffage_circuit_0_current_temperature
+entity_outdoor_temperature: sensor.maison_outdoor_temperature
+entity_flow_temp: sensor.maison_circuit_0_current_flow_temperature
+entity_status: sensor.maison_circuit_0_state
+grid_options:
+  columns: full
+```
+
+| Option | Use |
+|---|---|
+| `entity_climate` | thermostat: target in large digits, **+ / −** on the touch strip (sent 0.8 s after the last tap), flame when `hvac_action` is `heating`. `entity` with a `climate.` entity works too |
+| `entity_temperature` | room temperature, bottom line of the screen and first tile |
+| `entity_outdoor_temperature` | top left of the screen and a tile (`entity_outdoor_temp` is accepted) |
+| `entity_flow_temp` | flow temperature tile |
+| `entity_status` | heating circuit state tile (myVAILLANT `HEATING`, `STANDBY`…); `HEATING` also lights the flame |
+| `entity_target` | target read from a sensor when there is no `entity_climate` (display only) |
+
+The time at the top right follows the Home Assistant language (24 h or AM/PM). Without heating the screen is slightly dimmed (standby look), and dimmed further when the thermostat is off. The default size of the card in a sections view is the full width (12 columns).
