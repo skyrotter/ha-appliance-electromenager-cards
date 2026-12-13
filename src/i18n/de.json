@@ -2783,6 +2783,12 @@
         "lime": "Hellgrüner Sack"
       },
       "bulky": "Sperrmüll",
+      "hazardous": "Schadstoffmobil",
+      "hazardous_eve": "Morgen",
+      "hazardous_eve_txt": "Schadstoffe bereitstellen! 🧪",
+      "hazardous_today_txt": "Das Schadstoffmobil ist heute da 🚛",
+      "hazardous_emptied": "Vorbei",
+      "hazardous_emptied_txt": "Das Schadstoffmobil ist weg ✅",
       "emptied": "Geleert",
       "emptied_txt": "Heute geleert ✅",
       "today": "Abholung",
@@ -2843,7 +2849,8 @@
         "container": {
           "wheelie_bin": "Mülltonne",
           "bag": "Müllsack",
-          "bulky": "Sperrmüll"
+          "bulky": "Sperrmüll",
+          "hazardous": "Schadstoffmobil"
         },
         "weeks": {
           "all": "Jede Woche",

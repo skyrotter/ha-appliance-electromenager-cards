@@ -1852,6 +1852,12 @@
         "lime": "Limetkový pytel"
       },
       "bulky": "Objemný odpad",
+      "hazardous": "Nebezpečný odpad",
+      "hazardous_eve": "Zítra",
+      "hazardous_eve_txt": "Připravte nebezpečný odpad! 🧪",
+      "hazardous_today_txt": "Sběrný vůz je tu dnes 🚛",
+      "hazardous_emptied": "Hotovo",
+      "hazardous_emptied_txt": "Sběrný vůz odjel ✅",
       "emptied": "Vyvezeno",
       "emptied_txt": "Dnes vyvezeno ✅",
       "today": "Svoz",
@@ -1912,7 +1918,8 @@
         "container": {
           "wheelie_bin": "Popelnice na kolečkách",
           "bag": "Pytel na odpadky",
-          "bulky": "Objemný odpad"
+          "bulky": "Objemný odpad",
+          "hazardous": "Nebezpečný odpad"
         },
         "weeks": {
           "all": "Každý týden",

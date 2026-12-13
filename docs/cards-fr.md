@@ -526,7 +526,7 @@ entity_portions: sensor.aqara_feeder_portions_per_day
 entity_weight: sensor.aqara_feeder_weight_per_day
 ```
 
-**Poubelle (jours de collecte)** : `custom:appliance-poubelle-card`, issue du projet [ha-poubelle-card](https://github.com/skyrotter/ha-poubelle-card). La poubelle se remplit au fil des jours, tremble la veille de la collecte, saute le jour J et brille une fois vidée. 10 couleurs, bac, sac ou encombrants, jours fixes, une semaine sur N, jours fériés (intégrations Holiday / Workday) ou une entité (capteur date, `calendar`, Waste Collection Schedule). Fiche complète : [docs/cards/poubelle.md](cards/poubelle.md).
+**Poubelle (jours de collecte)** : `custom:appliance-poubelle-card`, issue du projet [ha-poubelle-card](https://github.com/skyrotter/ha-poubelle-card). La poubelle se remplit au fil des jours, tremble la veille de la collecte, saute le jour J et brille une fois vidée. 10 couleurs, bac, sac, encombrants ou camion de collecte des déchets dangereux (`container: hazardous`), jours fixes, une semaine sur N, jours fériés (intégrations Holiday / Workday) ou une entité (capteur date, `calendar`, Waste Collection Schedule). Fiche complète : [docs/cards/poubelle.md](cards/poubelle.md).
 
 ```yaml
 type: custom:appliance-poubelle-card

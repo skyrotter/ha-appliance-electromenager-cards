@@ -3691,6 +3691,12 @@
         "lime": "Svetlozelena kesa"
       },
       "bulky": "Kabasti otpad",
+      "hazardous": "Opasan otpad",
+      "hazardous_eve": "Sutra",
+      "hazardous_eve_txt": "Pripremite opasan otpad! 🧪",
+      "hazardous_today_txt": "Kamion je danas tu 🚛",
+      "hazardous_emptied": "Završeno",
+      "hazardous_emptied_txt": "Kamion je otišao ✅",
       "emptied": "Ispražnjeno",
       "emptied_txt": "Ispražnjeno danas ✅",
       "today": "Odvoz",
@@ -3751,7 +3757,8 @@
         "container": {
           "wheelie_bin": "Kanta na točkiće",
           "bag": "Kesa za smeće",
-          "bulky": "Kabasti otpad"
+          "bulky": "Kabasti otpad",
+          "hazardous": "Opasan otpad"
         },
         "weeks": {
           "all": "Svake nedelje",

@@ -3572,6 +3572,12 @@
         "lime": "Bolsa verde lima"
       },
       "bulky": "Voluminosos",
+      "hazardous": "Residuos peligrosos",
+      "hazardous_eve": "Mañana",
+      "hazardous_eve_txt": "¡Prepara tus residuos peligrosos! 🧪",
+      "hazardous_today_txt": "El camión está hoy 🚛",
+      "hazardous_emptied": "Terminado",
+      "hazardous_emptied_txt": "El camión ya se ha ido ✅",
       "emptied": "Vaciado",
       "emptied_txt": "Vaciado hoy ✅",
       "today": "Recogida",
@@ -3632,7 +3638,8 @@
         "container": {
           "wheelie_bin": "Contenedor con ruedas",
           "bag": "Bolsa de basura",
-          "bulky": "Voluminosos"
+          "bulky": "Voluminosos",
+          "hazardous": "Residuos peligrosos"
         },
         "weeks": {
           "all": "Cada semana",

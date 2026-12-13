@@ -3691,6 +3691,12 @@
         "lime": "Lime green bag"
       },
       "bulky": "Bulky waste",
+      "hazardous": "Hazardous waste",
+      "hazardous_eve": "Tomorrow",
+      "hazardous_eve_txt": "Get your hazardous waste ready! 🧪",
+      "hazardous_today_txt": "The truck is here today 🚛",
+      "hazardous_emptied": "Done",
+      "hazardous_emptied_txt": "The truck has left ✅",
       "emptied": "Emptied",
       "emptied_txt": "Emptied today ✅",
       "today": "Pickup",
@@ -3751,7 +3757,8 @@
         "container": {
           "wheelie_bin": "Wheelie bin",
           "bag": "Rubbish bag",
-          "bulky": "Bulky waste"
+          "bulky": "Bulky waste",
+          "hazardous": "Hazardous waste"
         },
         "weeks": {
           "all": "Every week",

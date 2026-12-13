@@ -2473,6 +2473,12 @@
         "lime": "Limegrøn sæk"
       },
       "bulky": "Storskrald",
+      "hazardous": "Farligt affald",
+      "hazardous_eve": "I morgen",
+      "hazardous_eve_txt": "Gør dit farlige affald klar! 🧪",
+      "hazardous_today_txt": "Bilen er her i dag 🚛",
+      "hazardous_emptied": "Slut",
+      "hazardous_emptied_txt": "Bilen er kørt ✅",
       "emptied": "Tømt",
       "emptied_txt": "Tømt i dag ✅",
       "today": "Afhentning",
@@ -2533,7 +2539,8 @@
         "container": {
           "wheelie_bin": "Skraldespand med hjul",
           "bag": "Affaldssæk",
-          "bulky": "Storskrald"
+          "bulky": "Storskrald",
+          "hazardous": "Farligt affald"
         },
         "weeks": {
           "all": "Hver uge",
