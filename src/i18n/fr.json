@@ -3691,6 +3691,12 @@
         "lime": "Sac vert citron"
       },
       "bulky": "Encombrants",
+      "hazardous": "Déchets dangereux",
+      "hazardous_eve": "Demain",
+      "hazardous_eve_txt": "Prépare tes déchets dangereux ! 🧪",
+      "hazardous_today_txt": "Le camion est là aujourd'hui 🚛",
+      "hazardous_emptied": "Terminé",
+      "hazardous_emptied_txt": "Le camion est reparti ✅",
       "emptied": "Vidée",
       "emptied_txt": "Vidée aujourd'hui ✅",
       "today": "Collecte",
@@ -3751,7 +3757,8 @@
         "container": {
           "wheelie_bin": "Conteneur à roulettes",
           "bag": "Sac poubelle",
-          "bulky": "Encombrants"
+          "bulky": "Encombrants",
+          "hazardous": "Déchets dangereux"
         },
         "weeks": {
           "all": "Toutes les semaines",

@@ -2246,6 +2246,12 @@
         "lime": "Limoengroene zak"
       },
       "bulky": "Grofvuil",
+      "hazardous": "Chemokar",
+      "hazardous_eve": "Morgen",
+      "hazardous_eve_txt": "Zet je klein chemisch afval klaar! 🧪",
+      "hazardous_today_txt": "De chemokar is er vandaag 🚛",
+      "hazardous_emptied": "Voorbij",
+      "hazardous_emptied_txt": "De chemokar is vertrokken ✅",
       "emptied": "Geleegd",
       "emptied_txt": "Vandaag geleegd ✅",
       "today": "Ophaling",
@@ -2306,7 +2312,8 @@
         "container": {
           "wheelie_bin": "Kliko",
           "bag": "Vuilniszak",
-          "bulky": "Grofvuil"
+          "bulky": "Grofvuil",
+          "hazardous": "Chemokar"
         },
         "weeks": {
           "all": "Elke week",

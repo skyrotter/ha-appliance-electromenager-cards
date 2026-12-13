@@ -3626,6 +3626,12 @@
         "lime": "Saco verde-lima"
       },
       "bulky": "Resíduos volumosos",
+      "hazardous": "Resíduos perigosos",
+      "hazardous_eve": "Amanhã",
+      "hazardous_eve_txt": "Prepare os seus resíduos perigosos! 🧪",
+      "hazardous_today_txt": "O camião está cá hoje 🚛",
+      "hazardous_emptied": "Terminado",
+      "hazardous_emptied_txt": "O camião já partiu ✅",
       "emptied": "Esvaziado",
       "emptied_txt": "Esvaziado hoje ✅",
       "today": "Recolha",
@@ -3686,7 +3692,8 @@
         "container": {
           "wheelie_bin": "Contentor com rodas",
           "bag": "Saco do lixo",
-          "bulky": "Resíduos volumosos"
+          "bulky": "Resíduos volumosos",
+          "hazardous": "Resíduos perigosos"
         },
         "weeks": {
           "all": "Todas as semanas",

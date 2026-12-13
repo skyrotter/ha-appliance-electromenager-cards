@@ -18,7 +18,7 @@ Animated card for bin collection days: the bin fills up over the days, shakes th
 
 - 10 colours: `grey`, `black`, `yellow`, `green`, `blue`, `brown`, `red`, `purple`, `burgundy`, `lime`
 - **Fully coloured bin** (`full_color: true`) or coloured lid only
-- **Rubbish bag** (`container: bag`) and **bulky waste** pile (`container: bulky`), or your own picture (`image`)
+- **Rubbish bag** (`container: bag`) and **bulky waste** pile (`container: bulky`), **mobile hazardous waste collection** truck (`container: hazardous`), or your own picture (`image`)
 - Schedules: weekly, **every N weeks from a start date** (fortnightly, four-weekly…), even/odd weeks, once a month, seasonal months
 - **Public holidays** from the [Holiday](https://www.home-assistant.io/integrations/holiday) integration, **next work day** from the [Workday](https://www.home-assistant.io/integrations/workday) integration
 - Or read the date from an entity: date sensor, days-left sensor, `calendar`, [Waste Collection Schedule](https://github.com/mampfes/hacs_waste_collection_schedule)
@@ -111,6 +111,18 @@ container: bulky
 month_week: 1        # first Wednesday of the month
 days: [wednesday]
 ```
+
+### Mobile hazardous waste collection
+For the truck that comes once or twice a year for paint, solvents, acids, used oil, spray cans and batteries. The things to bring gather in front of it as the date gets closer, and its beacon flashes on collection day. `bin` is optional (red by default) and colours the stripe and the meter.
+```yaml
+type: custom:appliance-poubelle-card
+container: hazardous
+entity: calendar.waste
+calendar_filter: hazardous     # text in the event title
+```
+With a calendar, the card reads about a year ahead and shows the hours and the place of the next stop when the event has them (“14:00 – 16:00 · Town hall”). The collection ends with the event; for an all-day event or another entity, it ends at `hour` (18 by default here).
+
+![Mobile hazardous waste collection](../poubelle-hazardous.png)
 
 ### Custom image
 `image` replaces the drawing with your own picture (PNG or SVG, ideally on a transparent background), whatever the container.
@@ -209,7 +221,7 @@ cards:
 
 | Option | Type | Default | Description |
 |---|---|---|---|
-| `bin` | text | **required** (except bulky) | `grey`, `black`, `yellow`, `green`, `blue`, `brown`, `red`, `purple`, `burgundy`, `lime` |
+| `bin` | text | **required** (except bulky and hazardous) | `grey`, `black`, `yellow`, `green`, `blue`, `brown`, `red`, `purple`, `burgundy`, `lime` |
 | `name` | text | from the colour | Card title |
 | `days` | list | — | Pickup days: numbers (0 = Monday) or names (`tuesday`, `tue`). Required unless `start_date`, `month_day` or `entity` is set |
 | `start_date` | date | — | A known pickup date; pickups repeat every `every` weeks from it. Overrides `weeks` |
@@ -223,19 +235,19 @@ cards:
 | `workday_calendar` | entity | auto | Calendar of the Workday integration (for `next_work_day`) |
 | `holiday_dates` | list | — | Extra dates treated as holidays, e.g. `["2026-12-24"]` |
 | `entity` | entity | — | Source of the next pickup (see below). Click opens more-info |
-| `hour` | number | `9` | Time the truck comes (decimals allowed: `6.5` = 6:30) |
+| `hour` | number | `9` (`18` for hazardous) | Time the truck comes (decimals allowed: `6.5` = 6:30) |
 | `calendar_filter` | text / list | — | With a `calendar.*` entity: only events whose title contains this text |
 | `calendar_offset` | number | `0` | Days between the calendar event and the pickup (`1` if the event is the day before) |
-| `interval` | number | `7` | Days between pickups (sensor entities only, for the fill level) |
+| `interval` | number | `7` (`182` for hazardous) | Days between pickups (sensor entities only, for the fill level) |
 | `content` | text | from the colour | What sticks out when full: `rubbish`, `recycling`, `glass`, `paper`, `organics`. Colours mean different things in different councils, so set this to match yours |
 | `color` | CSS colour | from the colour | Meter colour |
 | `full_color` | boolean | `false` | Colour the whole bin, not just the lid |
 | `body_color` | CSS colour | from the colour | Bin colour with `full_color` |
-| `container` | text | `wheelie_bin` | `wheelie_bin`, `bag` (rubbish bag) or `bulky` (pile of bulky waste) |
+| `container` | text | `wheelie_bin` | `wheelie_bin`, `bag` (rubbish bag), `bulky` (pile of bulky waste) or `hazardous` (mobile hazardous waste collection truck) |
 | `image` | URL | — | Your own picture instead of the drawing, e.g. `/local/bulky.png` |
 | `lid_filter` / `body_filter` | CSS filter | — | Custom tint, e.g. `hue-rotate(90deg)` |
 | `scale` | number | `0.62` | Size of the bin |
-| `headroom` | px | `70` | Space above the bin (for the open lid) |
+| `headroom` | px | `70` (`15` for hazardous) | Space above the bin (for the open lid) |
 | `compact` | boolean | `false` | Smaller margins |
 | `show_meter` | boolean | `true` | Fill meter |
 | `show_status` | boolean | `true` | Text under the bin |
@@ -245,7 +257,7 @@ cards:
 ### Supported entities
 - **Waste Collection Schedule**: `daysTo` attribute
 - `sensor` whose state is a **date** (`2026-10-20`), a **timestamp**, a **number of days** (`3`) or `today` / `tomorrow`
-- `calendar.*`: events of the past and next 60 days, filterable by title (`calendar_filter`)
+- `calendar.*`: events of the past and next 60 days (about a year with `container: hazardous`), filterable by title (`calendar_filter`)
 - `input_datetime` (with a date)
 
 ### Styling with card-mod / themes

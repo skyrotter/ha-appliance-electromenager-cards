@@ -87,8 +87,9 @@ const CONTAINER_ALIASES = table({
   wheelie_bin: ['bac', 'bin', 'wheelie', 'conteneur'],
   bag: ['bags', 'sac', 'sacs'],
   bulky: ['bulky_waste', 'encombrants', 'encombrant'],
+  hazardous: ['hazardous_waste', 'hazmat', 'dangereux', 'dechets_dangereux', 'déchets_dangereux', 'schadstoff', 'schadstoffmobil'],
 });
-const CONTAINERS = ['wheelie_bin', 'bag', 'bulky'];
+const CONTAINERS = ['wheelie_bin', 'bag', 'bulky', 'hazardous'];
 
 const WEEKS_ALIASES = table({
   all: ['every', 'toutes', 'toute', 'tous'],
@@ -415,6 +416,49 @@ const PB_BULKY_SVG = `<svg class="bulkysvg" viewBox="0 0 150 253" aria-hidden="t
    <circle cx="83" cy="206" r="3" fill="#2b2f33"/><circle cx="83" cy="216" r="3" fill="#2b2f33"/></g>
  </g></g></svg>`;
 
+/* ---- collecte mobile de déchets dangereux : camion ouvert sur le côté (cadre 220 × 165), les objets à apporter (.hzi)
+   apparaissent un à un à l'approche du passage ; la bande du camion prend la couleur de la jauge ---- */
+const PB_HAZ_W = 220, PB_HAZ_H = 165;
+const pbHazSvg = col => `<svg class="hazsvg" viewBox="0 0 ${PB_HAZ_W} ${PB_HAZ_H}" aria-hidden="true">
+ <defs><linearGradient id="pbhzb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfd6dd"/></linearGradient>
+  <linearGradient id="pbhzg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9cc4dd"/><stop offset="1" stop-color="#38596e"/></linearGradient>
+  <clipPath id="pbhzs"><rect x="8" y="113" width="142" height="8"/></clipPath></defs>
+ <g class="hztruck">
+  <!-- châssis et caisse -->
+  <rect x="10" y="120" width="198" height="9" rx="2" fill="#2b3036"/>
+  <rect x="6" y="20" width="146" height="102" rx="4" fill="url(#pbhzb)" stroke="#8d969f"/>
+  <rect x="6" y="20" width="146" height="6" rx="3" fill="#aeb7c0"/>
+  <g clip-path="url(#pbhzs)"><rect x="8" y="113" width="142" height="8" fill="#fff"/><path d="${Array.from({ length: 10 }, (_, i) => `M${4 + i * 16} 121l8 -8h8l-8 8z`).join('')}" fill="#d32f2f"/></g>
+  <!-- côté ouvert : auvent, rayonnages, fûts et bacs -->
+  <rect x="14" y="38" width="88" height="70" rx="2" fill="#2a3138"/>
+  <path d="M14 73h88M14 106h88" stroke="#7d8790" stroke-width="3"/>
+  <g><rect x="19" y="55" width="13" height="16" rx="1.5" fill="#cfd6dd"/><rect x="19" y="60" width="13" height="6" fill="#42a5f5"/>
+   <rect x="35" y="55" width="13" height="16" rx="1.5" fill="#cfd6dd"/><rect x="35" y="60" width="13" height="6" fill="#66bb6a"/>
+   <path d="M54 71V56l4-4h10v19z" fill="#e53935"/><rect x="74" y="57" width="23" height="14" rx="2" fill="#f5b400"/><path d="M77 61h17" stroke="#8a6500" stroke-width="2"/>
+   <rect x="19" y="79" width="21" height="26" rx="3" fill="#1e6fd9"/><path d="M19 87h21M19 96h21" stroke="#134a94" stroke-width="2"/>
+   <rect x="44" y="79" width="21" height="26" rx="3" fill="#1e6fd9"/><path d="M44 87h21M44 96h21" stroke="#134a94" stroke-width="2"/>
+   <rect x="70" y="87" width="27" height="18" rx="2" fill="#ef6c00"/><path d="M73 92h21" stroke="#8f3f00" stroke-width="2"/></g>
+  <path d="M12 38h92l7 -9H5z" fill="${col}"/><path d="M12 38h92l7 -9H5z" fill="#000" fill-opacity=".12"/>
+  <!-- losange de danger -->
+  <g transform="translate(128 72)"><path d="M0 -20L20 0L0 20L-20 0z" fill="#fff" stroke="#d32f2f" stroke-width="4" stroke-linejoin="round"/><path d="M-2.4 -10h4.8l-1 12h-2.8z" fill="#1f2328"/><circle cy="7" r="2.4" fill="#1f2328"/></g>
+  <!-- cabine -->
+  <path d="M155 124V48q0 -6 6 -6h24q6 0 8 5l12 31q5 3 5 9v37z" fill="url(#pbhzb)" stroke="#8d969f"/>
+  <path d="M165 51h18q3 0 4 3l9 25h-31z" fill="url(#pbhzg)"/><path d="M171 77l8 -24" stroke="#fff" stroke-opacity=".35" stroke-width="4"/>
+  <path d="M155 92h54v7h-54z" fill="${col}"/><rect x="166" y="84" width="9" height="3" rx="1.5" fill="#5c666f"/>
+  <rect x="203" y="102" width="7" height="9" rx="2" fill="#ffe9a8"/><rect x="198" y="117" width="16" height="9" rx="3" fill="#3b4249"/>
+  <!-- gyrophare -->
+  <ellipse class="hzglow" cx="172" cy="36" rx="20" ry="12" fill="#ffb300"/><path d="M165 42v-5q0 -5 7 -5t7 5v5z" fill="#ff9800"/>
+  ${[40, 182].map(x => `<circle cx="${x}" cy="129" r="16" fill="#1b1e22"/><circle cx="${x}" cy="129" r="8" fill="#9aa3ac"/><circle cx="${x}" cy="129" r="3" fill="#4a5259"/>`).join('')}
+ </g>
+ <!-- à apporter : peinture, bidon d'huile, aérosol, batterie, solvant, piles -->
+ <g class="hzi"><rect x="62" y="137" width="23" height="25" rx="2" fill="#dfe4e9" stroke="#8d969f"/><rect x="62" y="144" width="23" height="11" fill="#8e44ad"/><path d="M60 137h27" stroke="#9aa3ac" stroke-width="3" stroke-linecap="round"/><path d="M66 136v6q0 3 3 3t3 -3v-6z" fill="#8e44ad"/></g>
+ <g class="hzi"><path d="M91 162v-25l6 -7h15q3 0 3 3v29z" fill="#c62828"/><path d="M99 137h11" stroke="#7f1414" stroke-width="3.5" stroke-linecap="round"/><rect x="91" y="129" width="7" height="5" rx="1" fill="#1f2328" transform="rotate(-45 94 131)"/><path d="M97 145l12 12M109 145l-12 12" stroke="#8e1b1b" stroke-width="2"/></g>
+ <g class="hzi"><rect x="121" y="139" width="11" height="23" rx="2" fill="#26a69a"/><path d="M121 139q0 -5 5.500 -5t5.500 5z" fill="#cfd6dd"/><rect x="124" y="129" width="5" height="5" rx="1" fill="#eceff1"/><rect x="121" y="147" width="11" height="6" fill="#fff" fill-opacity=".8"/></g>
+ <g class="hzi"><rect x="138" y="144" width="31" height="18" rx="2" fill="#30363d"/><rect x="138" y="144" width="31" height="5" fill="#4a525b"/><rect x="142" y="140" width="5" height="4" fill="#e53935"/><rect x="160" y="140" width="5" height="4" fill="#90a4ae"/><path d="M142 155h5M144.500 152.500v5M160 155h5" stroke="#fff" stroke-width="1.5"/></g>
+ <g class="hzi"><path d="M36 162v-17q0 -4 5 -6v-6h8v6q5 2 5 6v17z" fill="#8d5a2b"/><rect x="40" y="129" width="10" height="5" rx="1" fill="#1f2328"/><rect x="36" y="147" width="18" height="10" fill="#fff3d6"/><path d="M45 148l5 8h-10z" fill="#f57c00"/></g>
+ <g class="hzi"><rect x="175" y="147" width="8" height="15" rx="1.500" fill="#1f2328"/><rect x="175" y="147" width="8" height="5" fill="#c98a3a"/><rect x="177.500" y="145" width="3" height="2" fill="#cfd6dd"/><rect x="185" y="147" width="8" height="15" rx="1.500" fill="#2e7d32"/><rect x="185" y="147" width="8" height="4" fill="#cfd6dd"/><rect x="187.500" y="145" width="3" height="2" fill="#cfd6dd"/></g>
+ </svg>`;
+
 /* ---- contenu qui dépasse quand c'est plein ---- */
 const PB_CONTENT = {
   rubbish: `<svg viewBox="0 0 130 70" width="100%" height="100%" aria-hidden="true">
@@ -496,7 +540,7 @@ class PoubelleCardEditor extends HTMLElement {
       s.push(
         { name: 'days', selector: { select: { multiple: true, options: [0, 1, 2, 3, 4, 5, 6].map(i => ({ value: String(i), label: weekdayName(loc, i) })) } } },
         { name: 'start_date', selector: { date: {} } });
-      if (c.start_date) s.push({ name: 'every', selector: { number: { min: 1, max: 12, mode: 'box' } } });
+      if (c.start_date) s.push({ name: 'every', selector: { number: { min: 1, max: c.container === 'hazardous' ? 52 : 12, mode: 'box' } } });
       else s.push({ name: 'weeks', selector: sel(opt('weeks', WEEKS)) });
       s.push(
         { name: 'month_week', selector: sel(['', '1', '2', '3', '4', 'last'].map(v => ({ value: v, label: t(lang, `editor.options.month_week.${v}`) }))) },
@@ -509,7 +553,7 @@ class PoubelleCardEditor extends HTMLElement {
     s.push(
       { type: 'grid', name: '', schema: [
         { name: 'hour', selector: { number: { min: 0, max: 23.5, step: 0.5, mode: 'box' } } },
-        ...(entity && !entity.startsWith('calendar.') ? [{ name: 'interval', selector: { number: { min: 1, max: 60, mode: 'box' } } }] : []),
+        ...(entity && !entity.startsWith('calendar.') ? [{ name: 'interval', selector: { number: { min: 1, max: c.container === 'hazardous' ? 366 : 60, mode: 'box' } } }] : []),
         { name: 'scale', selector: { number: { min: 0.3, max: 1.2, step: 0.01, mode: 'slider' } } },
         { name: 'headroom', selector: { number: { min: 0, max: 70, mode: 'box' } } },
       ] },
@@ -583,6 +627,8 @@ class PoubelleCard extends HTMLElement {
     let c = normalizeConfig(raw);
     // bulky waste: no bin colour needed, grey meter by default
     if (!c.bin && c.container === 'bulky') c = { ...c, bin: 'grey' };
+    // hazardous waste truck: same, red by default
+    if (!c.bin && c.container === 'hazardous') c = { ...c, bin: 'red' };
     if (!c.bin) throw err('bin_required', { bins: BINS.join(', ') });
     if (!PB_BINS[c.bin]) throw err('bin_unknown', { bin: raw.bin, bins: BINS.join(', ') });
     if (c.holidays && !HOLIDAY_MODES.includes(c.holidays)) throw err('holidays_unknown', { value: raw.holidays, values: HOLIDAY_MODES.join(', ') });
@@ -593,7 +639,12 @@ class PoubelleCard extends HTMLElement {
     this._bin = c.bin;
     this._bag = c.container === 'bag';
     this._bulky = c.container === 'bulky';
-    this._c = Object.assign({ hour: 9, interval: 7, scale: 0.62, headroom: 70, language: 'auto' }, c);
+    this._haz = c.container === 'hazardous';
+    // the truck stays for part of the day and only comes once or twice a year
+    this._c = Object.assign({ hour: this._haz ? 18 : 9, interval: this._haz ? 182 : 7, scale: 0.62, headroom: this._haz ? 15 : 70, language: 'auto' }, c);
+    if (this._haz && !c.entity) rule.hour = Number(this._c.hour);
+    this._ownHour = c.hour != null && c.hour !== '';
+    this._stops = [];
     this._cal = null; this._calAt = 0; this._calKey = null;
     this._hol = null; this._work = null; this._holKey = null;
     this._build();
@@ -611,15 +662,15 @@ class PoubelleCard extends HTMLElement {
   }
 
   /* calendar.* entity: HA's state only shows the next event (any title), so read the events of the
-     past and next 60 days (calendar.get_events) to filter by title and base the fill on the real last pickup. */
+     past and next 60 days, or about a year for the hazardous waste truck (calendar.get_events), to filter by title and base the fill on the real last pickup. */
   async _loadCal(force) {
     const c = this._c, e = c && c.entity, h = this._hass;
     if (!h || !e || !e.startsWith('calendar.') || !h.callWS) return;
     const key = `${e}|${[].concat(c.calendar_filter ?? []).join('|')}|${c.calendar_offset ?? 0}`;
     if (!force && this._calKey === key && Date.now() - this._calAt < 30 * 60000) return;
     this._calKey = key; this._calAt = Date.now();
-    const start = midnight(new Date()); start.setDate(start.getDate() - 60);
-    const end = new Date(start); end.setDate(end.getDate() + 121);
+    const today = midnight(new Date());
+    const start = addDays(today, this._haz ? -380 : -60), end = addDays(today, this._haz ? 420 : 61);
     try {
       const r = await h.callWS({ type: 'call_service', domain: 'calendar', service: 'get_events', target: { entity_id: e },
         service_data: { start_date_time: start.toISOString(), end_date_time: end.toISOString() }, return_response: true });
@@ -629,7 +680,13 @@ class PoubelleCard extends HTMLElement {
       // all-day event: "2026-11-03" must stay a local date (otherwise UTC shifts it)
       this._cal = evs.map(ev => addDays(parseDate(String(ev.start?.date || ev.start?.dateTime || ev.start || '')) || new Date(NaN), c.calendar_offset))
         .filter(d => !isNaN(d));
-    } catch (err) { this._cal = null; } // service unavailable: fall back to the entity's start_time
+      // hazardous waste truck: opening hours and place of each stop (not for a reminder set on another day)
+      this._stops = !this._haz || Number(c.calendar_offset) ? [] : evs.map(ev => {
+        const s = String(ev.start?.date || ev.start?.dateTime || ev.start || ''), f = String(ev.end?.date || ev.end?.dateTime || ev.end || '');
+        const timed = s.includes('T') || s.includes(' ');
+        return { day: parseDate(s), start: timed ? new Date(s) : null, end: timed && f ? new Date(f) : null, place: String(ev.location || '').trim() };
+      }).filter(x => x.day).sort((a, b) => (a.start || a.day) - (b.start || b.day));
+    } catch (err) { this._cal = null; this._stops = []; } // service unavailable: fall back to the entity's start_time
     this._render();
   }
 
@@ -687,14 +744,15 @@ class PoubelleCard extends HTMLElement {
       this._acTried = true;
       Promise.resolve(window.applianceLoadAsset && window.applianceLoadAsset('poubelle')).then(() => { if (this.isConnected) this._build(); });
     }
-    const paint = c.full_color && !pending && !this._bag && !this._bulky && !img ? (cssSafe(c.body_color) || B.paint || '') : '';
+    const paint = c.full_color && !pending && !this._bag && !this._bulky && !this._haz && !img ? (cssSafe(c.body_color) || B.paint || '') : '';
     // dark colours (burgundy) darken the grey body under the paint, which only sets hue and saturation
     const bodyF = cssSafe(c.body_filter) || (paint && !cssSafe(c.body_color) && B.paintBody) || B.body || '', lidF = cssSafe(c.lid_filter) || B.lid || '';
     const [bagCol, bagOp] = PB_BAG_COLORS[this._bin];
+    const haz = this._haz && !img, W = haz ? PB_HAZ_W : 150, HT = haz ? PB_HAZ_H : 253;
     if (!this.shadowRoot) this.attachShadow({ mode: 'open' });
     this.shadowRoot.innerHTML = `<style>
     :host{display:block}
-    ha-card{background:var(--poubelle-card-background,linear-gradient(170deg,rgba(30,36,56,.75),rgba(20,24,38,.7)));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--poubelle-card-border-color,rgba(255,255,255,.08));border-radius:var(--ha-card-border-radius,22px);padding:12px 12px 14px;display:grid;gap:8px;justify-items:center;overflow:hidden;transition:box-shadow .6s,border-color .6s;animation:fadeUp .6s ease both;color:var(--poubelle-card-text-color,#eef1f8)}
+    ha-card{background:var(--poubelle-card-background,linear-gradient(170deg,rgba(30,36,56,.75),rgba(20,24,38,.7)));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--poubelle-card-border-color,rgba(255,255,255,.08));border-radius:var(--ha-card-border-radius,22px);padding:12px 12px 14px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;justify-items:center;overflow:hidden;transition:box-shadow .6s,border-color .6s;animation:fadeUp .6s ease both;color:var(--poubelle-card-text-color,#eef1f8)}
     ${c.theme_background ? 'ha-card{background:var(--ha-card-background,var(--card-background-color));border:var(--ha-card-border-width,1px) solid var(--ha-card-border-color,var(--divider-color));color:var(--primary-text-color)}'
       // fond du thème (souvent clair) : textes des badges mélangés à la couleur de texte du thème, lisibles en clair comme en sombre
       // (préfixe ha-card : passe devant les règles .pill plus bas)
@@ -708,10 +766,10 @@ class PoubelleCard extends HTMLElement {
     .name{font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .pill{font-weight:600;font-size:11px;padding:4px 8px;border-radius:999px;background:rgba(127,127,127,.14);color:var(--poubelle-card-secondary-color,#9aa3b8);white-space:nowrap}
     .pill.veille{background:rgba(255,90,78,.18);color:#ffb3ad}.pill.jour{background:rgba(111,168,255,.18);color:#bcd4ff}.pill.videe{background:rgba(76,175,80,.18);color:#a8e0aa}
-    .scaler{width:${150 * s}px;height:${(253 + hr) * s}px;position:relative}
-    .stage-wrap{position:absolute;left:0;top:${-(70 - hr) * s}px;transform:scale(${s});transform-origin:0 0;width:150px;height:${253 + 70}px}
+    .scaler{width:${W * s}px;height:${(HT + hr) * s}px;position:relative}
+    .stage-wrap{position:absolute;left:0;top:${-(70 - hr) * s}px;transform:scale(${s});transform-origin:0 0;width:${W}px;height:${HT + 70}px}
     /* ---- la poubelle ---- */
-    .stage{position:relative;width:150px;height:253px;margin-top:70px}
+    .stage{position:relative;width:${W}px;height:${HT}px;margin-top:70px}
     .bin{position:absolute;inset:0;transform-origin:50% 100%}
     .body{position:absolute;left:0;bottom:0;width:150px;z-index:2;filter:${bodyF} drop-shadow(0 14px 16px rgba(0,0,0,.45))}
     /* .lift éclaircit les gris moyens (overlay blanc : le noir des roues reste noir), puis .paint les colore */
@@ -727,6 +785,17 @@ class PoubelleCard extends HTMLElement {
     .bagmode .fx{top:40px}
     .bulkysvg{position:absolute;left:0;bottom:0;width:150px;height:253px;z-index:2;overflow:visible;filter:drop-shadow(0 14px 16px rgba(0,0,0,.45))}
     .bulkyg{transform-origin:75px 252px;transition:transform 1.1s cubic-bezier(.3,1.4,.5,1)}
+    .hazsvg{position:absolute;inset:0;width:100%;height:100%;z-index:2;overflow:visible;filter:drop-shadow(0 8px 10px rgba(0,0,0,.4))}
+    .hzi{transform-box:fill-box;transform-origin:50% 100%;transition:transform .6s cubic-bezier(.3,1.4,.5,1),opacity .4s}
+    .hzi.off{transform:scale(0);opacity:0}
+    .hzglow{opacity:0}
+    .card .stage.hazmode .bin{animation:none}
+    .card.veille .hzi:not(.off){animation:shake 1.8s ease-in-out infinite}
+    .card.jour .hztruck{animation:idle .5s ease-in-out infinite}
+    .card.jour .hzglow{animation:beacon 1s ease-in-out infinite}
+    @keyframes idle{0%,100%{transform:translateY(0)}50%{transform:translateY(-.8px)}}
+    @keyframes beacon{0%,100%{opacity:0}50%{opacity:.55}}
+    .place{font-size:12px;text-align:center;color:var(--poubelle-card-secondary-color,${c.theme_background ? 'var(--secondary-text-color)' : '#9aa3b8'});overflow-wrap:anywhere}.place[hidden]{display:none}
     .custom{position:absolute;left:0;bottom:0;width:150px;height:253px;object-fit:contain;object-position:50% 100%;z-index:2;filter:drop-shadow(0 14px 16px rgba(0,0,0,.45))}
     .shadow{position:absolute;left:10px;right:10px;bottom:-8px;height:14px;border-radius:50%;background:rgba(0,0,0,.45);filter:blur(6px);z-index:0}
     .card.veille .bin{animation:shake 1.8s ease-in-out infinite}
@@ -760,17 +829,17 @@ class PoubelleCard extends HTMLElement {
     .bar{height:6px;border-radius:99px;background:rgba(127,127,127,.14);overflow:hidden}
     .bar i{display:block;height:100%;border-radius:99px;transition:width 1.1s ease;background:${color}}
     ${c.show_meter === false ? '.meter{display:none}' : ''}
-    ${c.show_status === false ? '.status{display:none}' : ''}
+    ${c.show_status === false ? '.status,.place{display:none}' : ''}
     ${c.compact ? 'ha-card{padding:8px 10px 10px;gap:4px}.status{font-size:12px}' : ''}
     @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
     </style>
     <ha-card class="card${c.entity ? ' clickable' : ''}"><div class="head"><span class="name"></span><span class="pill"></span></div>
-     <div class="scaler"><div class="stage-wrap"><div class="stage${this._bag || this._bulky || img ? ' bagmode' : ''}">
+     <div class="scaler"><div class="stage-wrap"><div class="stage${this._bag || this._bulky || img ? ' bagmode' : ''}${haz ? ' hazmode' : ''}">
       <div class="fx">${PB_FX_FLY}${PB_FX_STINK}</div>${PB_FX_SPARK}<div class="shadow"></div>
-      <div class="bin">${img ? `<img class="custom" src="${img.replace(/["<>]/g, '')}" alt="">` : this._bulky ? PB_BULKY_SVG : this._bag ? pbBagSvg(bagCol, bagOp, content) : `<div class="trash">${content}</div>
+      <div class="bin">${img ? `<img class="custom" src="${img.replace(/["<>]/g, '')}" alt="">` : haz ? pbHazSvg(color) : this._bulky ? PB_BULKY_SVG : this._bag ? pbBagSvg(bagCol, bagOp, content) : `<div class="trash">${content}</div>
        <img class="body" src="${bodyImg}" alt=""><div class="lift"></div><div class="paint"></div><img class="lid" src="${PB_IMG[B.img].lid}" alt="">`}</div>
      </div></div></div>
-     <div class="status"></div><div class="warn" hidden></div>
+     <div class="status"></div><div class="place" hidden></div><div class="warn" hidden></div>
      <div class="meter"><div class="meter-top"><span class="ml"></span><span class="pct"></span></div><div class="bar"><i></i></div></div>
     </ha-card>`;
     this.shadowRoot.querySelector('ha-card').addEventListener('click', () => {
@@ -817,10 +886,26 @@ class PoubelleCard extends HTMLElement {
     return parseDate(s);                                                                 // date / timestamp
   }
 
+  /* Stops of the hazardous waste truck n days from today */
+  _stopsOn(n) { const now = new Date(); return this._stops.filter(x => daysBetween(now, x.day) === n); }
+
+  /* "14:00 – 16:00 · Town hall": next stop still to come on that day ('' if the calendar gives neither time nor place) */
+  _stopText(n, locale) {
+    const now = new Date(), x = this._stopsOn(n).find(x => !x.end || x.end > now);
+    if (!x) return '';
+    const tf = String(this._hass?.locale?.time_format ?? ''); // 12 / 24 h choice of the HA profile
+    const tm = d => d.toLocaleTimeString(safeLocale(locale), { hour: 'numeric', minute: '2-digit', ...(tf === '12' || tf === '24' ? { hourCycle: tf === '12' ? 'h12' : 'h23' } : {}) });
+    return [x.start && (x.end && x.end > x.start ? `${tm(x.start)} – ${tm(x.end)}` : tm(x.start)), x.place].filter(Boolean).join(' · ');
+  }
+
   /* Card state: { state: ''|'eve'|'today'|'emptied'|'unknown', n, fill, moved } */
   _compute() {
     const c = this._c, now = new Date();
-    const h = now.getHours() + now.getMinutes() / 60, H = Number(c.hour);
+    const h = now.getHours() + now.getMinutes() / 60;
+    let H = Number(c.hour);
+    // truck: today's collection ends with the last stop of the calendar, unless `hour` is set
+    const ends = this._haz && !this._ownHour ? this._stopsOn(0).map(x => x.end) : [];
+    if (ends.length && ends.every(Boolean)) H = Math.max(...ends.map(d => (d - midnight(now)) / 3600000));
     if (c.entity && this._cal) {
       // calendar: real next and last pickups, as with a fixed schedule
       const ks = this._cal.map(d => daysBetween(now, d));
@@ -877,17 +962,30 @@ class PoubelleCard extends HTMLElement {
       text = n < 7 ? t(lang, 'card.next_weekday', { day: weekdayName(dateLocale, weekdayIdx(d)) })
         : t(lang, 'card.next_date', { date: shortDate(dateLocale, d) });
     }
+    if (this._haz && ['eve', 'today', 'emptied'].includes(state)) {
+      // you bring the waste to the truck: nothing to put out, no bin to empty
+      if (state !== 'today') pill = t(lang, `card.hazardous_${state}`);
+      text = t(lang, `card.hazardous_${state}_txt`);
+    }
     const cls = STATE_CLASS[state] ?? '';
-    q('ha-card').className = 'card ' + cls + (fill >= 0.6 && state !== 'emptied' ? ' plein' : '') + (this._c.entity ? ' clickable' : '');
-    q('.name').textContent = this._c.name || (this._bulky ? t(lang, 'card.bulky') : t(lang, `card.${this._bag ? 'bag' : 'bin'}.${this._bin}`));
+    q('ha-card').className = 'card ' + cls + (fill >= 0.6 && state !== 'emptied' && !this._haz ? ' plein' : '') + (this._c.entity ? ' clickable' : '');
+    q('.name').textContent = this._c.name || (this._haz ? t(lang, 'card.hazardous') : this._bulky ? t(lang, 'card.bulky') : t(lang, `card.${this._bag ? 'bag' : 'bin'}.${this._bin}`));
     const p = q('.pill'); p.className = 'pill ' + cls; p.textContent = pill;
     q('.status').textContent = moved && state !== 'emptied' ? `${text} · ${t(lang, 'card.moved')}` : text;
+    const place = this._haz && n != null && state !== 'emptied' ? this._stopText(n, dateLocale) : '', pe = q('.place');
+    pe.textContent = place; pe.hidden = !place;
     const w = this._warning(lang), we = q('.warn'); we.textContent = w; we.hidden = !w;
     q('.ml').textContent = t(lang, 'card.fill');
     const f = state === 'emptied' ? 0 : (state === 'today' ? 1 : fill), pct = Math.round(f * 100);
     q('.pct').textContent = pct + ' %'; q('.bar i').style.width = pct + '%';
     const peek = f * 72;
     if (String(this._c.image || '').trim()) return; // custom image: no animation of the drawing
+    if (this._haz) {
+      // the things to bring gather in front of the truck as the date gets closer
+      const items = r.querySelectorAll('.hzi');
+      items.forEach((g, i) => g.classList.toggle('off', f < (i + 1) / items.length - 0.02));
+      return;
+    }
     if (this._bulky) {
       // the pile grows with the fill level: a few items at first, a big heap the day before pickup
       q('.bulkyg').style.transform = `scale(${(0.72 + 0.28 * f).toFixed(3)})`;

@@ -2230,6 +2230,12 @@
         "lime": "Sacco verde lime"
       },
       "bulky": "Ingombranti",
+      "hazardous": "Rifiuti pericolosi",
+      "hazardous_eve": "Domani",
+      "hazardous_eve_txt": "Prepara i rifiuti pericolosi! 🧪",
+      "hazardous_today_txt": "Il camion è qui oggi 🚛",
+      "hazardous_emptied": "Terminato",
+      "hazardous_emptied_txt": "Il camion è ripartito ✅",
       "emptied": "Svuotato",
       "emptied_txt": "Svuotato oggi ✅",
       "today": "Ritiro",
@@ -2290,7 +2296,8 @@
         "container": {
           "wheelie_bin": "Bidone carrellato",
           "bag": "Sacco dei rifiuti",
-          "bulky": "Rifiuti ingombranti"
+          "bulky": "Rifiuti ingombranti",
+          "hazardous": "Rifiuti pericolosi"
         },
         "weeks": {
           "all": "Ogni settimana",
