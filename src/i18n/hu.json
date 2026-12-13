@@ -1084,6 +1084,10 @@
     "alarm_short": "Hiba: ellenőrizd a spa-t"
   },
   "room_climate": {
+    "st_vaillant_sensocomfort": "Vaillant sensoCOMFORT",
+    "current_room_temp": "Jelenlegi szobahőmérséklet",
+    "flow_temp": "Előremenő hőmérséklet",
+    "circuit": "Fűtőkör",
     "pressure": "Légnyomás",
     "st_display_rect": "Digitális kijelző (téglalap)",
     "st_display_round": "Digitális kijelző (kerek)",

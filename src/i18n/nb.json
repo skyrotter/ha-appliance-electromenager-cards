@@ -1405,6 +1405,10 @@
     "model_sonoff_trv_zbt": "Termostathode Sonoff TRV-ZBT (2. generasjon, fargeskjerm)"
   },
   "room_climate": {
+    "st_vaillant_sensocomfort": "Vaillant sensoCOMFORT",
+    "current_room_temp": "Nåværende romtemperatur",
+    "flow_temp": "Turtemperatur",
+    "circuit": "Varmekrets",
     "pressure": "Lufttrykk",
     "st_display_rect": "Digitalt display (rektangulært)",
     "st_display_round": "Digitalt display (rundt)",

@@ -2024,6 +2024,10 @@
     "model_sonoff_trv_zbt": "Cabezal Sonoff TRV-ZBT (2.ª generación, pantalla a color)"
   },
   "room_climate": {
+    "st_vaillant_sensocomfort": "Vaillant sensoCOMFORT",
+    "current_room_temp": "Temperatura ambiente actual",
+    "flow_temp": "Temperatura de impulsión",
+    "circuit": "Circuito de calefacción",
     "pressure": "Presión",
     "st_display_rect": "Pantalla digital (rectangular)",
     "st_display_round": "Pantalla digital (redonda)",

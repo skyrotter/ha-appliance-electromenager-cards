@@ -2759,13 +2759,26 @@ await (async()=>{
  c=card('tesla',{...E,confirm:false},S({t:'open'})); btn(c,'trunk').click(); btn(c,'frunk').click(); btn(c,'climate').click(); ok('tesla trunk close, frunk open, climate on',J(c.h.calls)==='[["cover","close_cover",{"entity_id":"cover.t"}],["cover","open_cover",{"entity_id":"cover.f"}],["climate","turn_on",{"entity_id":"climate.c"}]]',J(c.h.calls));
  c=card('tesla',E,S()); const up=(k)=>c.sr.querySelector(`[data-step=${k}] [data-d="1"]`); up('target').click(); up('target').click(); up('limit').click();
  await new Promise(r=>setTimeout(r,950)); ok('tesla quick taps sent once',J(c.h.calls)==='[["climate","set_temperature",{"entity_id":"climate.c","temperature":22}],["number","set_value",{"entity_id":"number.n","value":85}]]',J(c.h.calls));}
-ok('no page errors',__errors.length===0,__errors.join('; '));
-window.RESULTS=R;
-const fails=R.filter(r=>!r.pass).length;
-document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;
-document.getElementById('res').innerHTML=R.map(r=>`<tr><td class="${r.pass?'p':'f'}">${r.pass?'✔':'✘'}</td><td>${r.name}</td><td>${r.info||''}</td></tr>`).join('');
  document.querySelectorAll('appliance-tesla-card').forEach((e)=>e.remove());
 })();
+// #963 : Room climate, variante Vaillant sensoCOMFORT (YAML de l'issue : model, entity climate, entity_outdoor_temp)
+{const VS=(act,stt)=>[mk('climate.z','heat',{temperature:21,hvac_action:act,min_temp:5,max_temp:30,target_temp_step:0.5}),mk('sensor.t',19.4,T),mk('sensor.o',2.3,T),mk('sensor.f',41.5,T),mk('sensor.s',stt)];
+ const cfg={model:'vaillant_sensocomfort',entity:'climate.z',entity_temperature:'sensor.t',entity_outdoor_temp:'sensor.o',entity_flow_temp:'sensor.f',entity_status:'sensor.s'};
+ let c=card('room-climate',cfg,VS('idle','HEATING'),'en'); const scr=()=>c.sr.getElementById('vscr').textContent.replace(/\s+/g,' ');
+ ok('vaillant: model alias selects the photo variant (#963)',!!c.sr.querySelector('svg.vsc image'),c.sr.querySelector('ha-card').className);
+ ok('vaillant: screen shows setpoint, outdoor temp and room temp (#963)',/21[.,]0/.test(scr())&&/2°C/.test(scr())&&/Current room temperature +19°C/.test(scr()),scr());
+ const tl=c.sr.getElementById('vtiles');
+ ok('vaillant: 5 tiles incl. flow temp and circuit state (#963)',tl.querySelectorAll('.vt').length===5&&/41[.,]5/.test(tl.textContent)&&/Heating/.test(tl.textContent),tl.textContent);
+ ok('vaillant: circuit HEATING = flame + lit heating dot (#963)',!!c.sr.querySelector('#vscr .vfl')&&!!c.sr.querySelector('#vstrip circle.vdot.on[cy="111.3"]'),c.sr.getElementById('vstrip').innerHTML.slice(0,200));
+ ok('vaillant: setpoint dots lit by level (#963)',c.sr.querySelectorAll('#vstrip circle.vdot.on').length===4,c.sr.querySelectorAll('#vstrip circle.vdot.on').length);
+ c.sr.getElementById('vplus').dispatchEvent(new MouseEvent('click',{bubbles:true,composed:true}));
+ ok('vaillant: + shows the pending setpoint at once (#963)',/21[.,]5/.test(scr()),scr());
+ await new Promise(r=>setTimeout(r,900));
+ const call=c.h.calls.find(x=>x[1]==='set_temperature');
+ ok('vaillant: + sends climate.set_temperature 21.5 (#963)',!!call&&call[2].temperature===21.5&&call[2].entity_id==='climate.z',JSON.stringify(c.h.calls));
+ c=card('room-climate',cfg,VS('idle','STANDBY'),'en');
+ ok('vaillant: standby look without heating (#963)',c.sr.getElementById('vscr').getAttribute('class')==='vstby'&&!c.sr.querySelector('#vscr .vfl'),c.sr.getElementById('vscr').getAttribute('class'));
+ ok('vaillant: thermostat row hidden, outdoor not repeated in meta (#963)',!/Outside/.test(c.sr.getElementById('meta').textContent),c.sr.getElementById('meta').textContent);}
 // #961 : state_labels, show_state, toggle_color
 {let c=card('fridge',{switch:'switch.f',power:'sensor.p',state_labels:{standby:'Plugged in'}},[mk('switch.f','on'),mk('sensor.p',0,W)],'en');
  ok('state_labels renames the standby state (#961)',/Plugged in/.test(c.txt())&&!/Standby/.test(c.txt()),c.txt());

@@ -1500,6 +1500,10 @@
     "model_sonoff_trv_zbt": "Thermostaatkop Sonoff TRV-ZBT (2e generatie, kleurenscherm)"
   },
   "room_climate": {
+    "st_vaillant_sensocomfort": "Vaillant sensoCOMFORT",
+    "current_room_temp": "Huidige kamertemperatuur",
+    "flow_temp": "Aanvoertemperatuur",
+    "circuit": "Verwarmingscircuit",
     "pressure": "Luchtdruk",
     "st_display_rect": "Digitaal display (rechthoekig)",
     "st_display_round": "Digitaal display (rond)",

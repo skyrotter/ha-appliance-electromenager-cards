@@ -2037,6 +2037,10 @@
     "model_sonoff_trv_zbt": "Глава Sonoff TRV-ZBT (2. генерација, екран у боји)"
   },
   "room_climate": {
+    "st_vaillant_sensocomfort": "Vaillant sensoCOMFORT",
+    "current_room_temp": "Тренутна температура просторије",
+    "flow_temp": "Температура полаза",
+    "circuit": "Круг грејања",
     "pressure": "Притисак",
     "st_display_rect": "Дигитални екран (правоугаони)",
     "st_display_round": "Дигитални екран (округли)",

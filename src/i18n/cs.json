@@ -1385,6 +1385,10 @@
     "model_sonoff_trv_zbt": "Hlavice Sonoff TRV-ZBT (2. generace, barevný displej)"
   },
   "room_climate": {
+    "st_vaillant_sensocomfort": "Vaillant sensoCOMFORT",
+    "current_room_temp": "Aktuální teplota v místnosti",
+    "flow_temp": "Teplota přívodu",
+    "circuit": "Topný okruh",
     "pressure": "Tlak",
     "st_display_rect": "Digitální displej (obdélníkový)",
     "st_display_round": "Digitální displej (kulatý)",

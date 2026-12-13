@@ -2037,6 +2037,10 @@
     "model_sonoff_trv_zbt": "Tête Sonoff TRV-ZBT (2e génération, écran couleur)"
   },
   "room_climate": {
+    "st_vaillant_sensocomfort": "Vaillant sensoCOMFORT",
+    "current_room_temp": "Température ambiante actuelle",
+    "flow_temp": "Température de départ",
+    "circuit": "Circuit de chauffage",
     "pressure": "Pression",
     "st_display_rect": "Afficheur numérique (rectangle)",
     "st_display_round": "Afficheur numérique (rond)",

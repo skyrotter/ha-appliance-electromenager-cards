@@ -1466,6 +1466,10 @@
     "model_sonoff_trv_zbt": "Głowica Sonoff TRV-ZBT (2. generacja, kolorowy ekran)"
   },
   "room_climate": {
+    "st_vaillant_sensocomfort": "Vaillant sensoCOMFORT",
+    "current_room_temp": "Aktualna temperatura pokoju",
+    "flow_temp": "Temperatura zasilania",
+    "circuit": "Obieg grzewczy",
     "pressure": "Ciśnienie",
     "st_display_rect": "Wyświetlacz cyfrowy (prostokątny)",
     "st_display_round": "Wyświetlacz cyfrowy (okrągły)",

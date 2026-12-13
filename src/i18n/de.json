@@ -1760,6 +1760,10 @@
     "model_sonoff_trv_zbt": "Thermostatkopf Sonoff TRV-ZBT (2. Generation, Farbdisplay)"
   },
   "room_climate": {
+    "st_vaillant_sensocomfort": "Vaillant sensoCOMFORT",
+    "current_room_temp": "Aktuelle Raumtemperatur",
+    "flow_temp": "Vorlauftemperatur",
+    "circuit": "Heizkreis",
     "pressure": "Luftdruck",
     "st_display_rect": "Digitalanzeige (rechteckig)",
     "st_display_round": "Digitalanzeige (rund)",
