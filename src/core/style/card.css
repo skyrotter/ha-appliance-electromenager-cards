@@ -42,7 +42,7 @@ svg { width: 100%; height: 100%; display: block; overflow: visible; }
   width: 38px; height: 38px; border-radius: 50%; border: none; cursor: pointer; display: grid; place-items: center; flex: none;
   color: var(--secondary-text-color); background: rgba(127,127,127,.14); transition: background .2s, color .2s;
 }
-.toggle.on { color: var(--text-primary-color, #fff); background: var(--c); }
+.toggle.on { color: var(--text-primary-color, #fff); background: var(--ac-toggle, var(--c)); }
 .toggle.confirm { color: #fff; background: var(--ac-alert); animation: ac-pulse 1s ease-in-out infinite; }
 .actions { position: relative; }
 .confirm-tip {

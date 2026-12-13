@@ -2766,6 +2766,18 @@ document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length
 document.getElementById('res').innerHTML=R.map(r=>`<tr><td class="${r.pass?'p':'f'}">${r.pass?'✔':'✘'}</td><td>${r.name}</td><td>${r.info||''}</td></tr>`).join('');
  document.querySelectorAll('appliance-tesla-card').forEach((e)=>e.remove());
 })();
+// #961 : state_labels, show_state, toggle_color
+{let c=card('fridge',{switch:'switch.f',power:'sensor.p',state_labels:{standby:'Plugged in'}},[mk('switch.f','on'),mk('sensor.p',0,W)],'en');
+ ok('state_labels renames the standby state (#961)',/Plugged in/.test(c.txt())&&!/Standby/.test(c.txt()),c.txt());
+ c=card('dryer',{power:'sensor.p',state_labels:{running:'Drying clothes'}},[mk('sensor.p',0,W)],'en');
+ ok('state_labels leaves other states translated (#961)',/Idle/.test(c.txt()),c.txt());
+ c=card('laptop',{switch:'switch.d',power:'sensor.p',show_state:false},[mk('switch.d','on'),mk('sensor.p',0,W)],'en');
+ ok('show_state: false hides the state badge (#961)',!c.sr.querySelector('#info .status')&&!/Off/.test(c.txt()),c.sr.getElementById('info').innerHTML);
+ c=card('fridge',{switch:'switch.f',temperature:'sensor.t',show_state:false},[mk('switch.f','on'),mk('sensor.t',4,T)],'en');
+ ok('show_state: false keeps the fridge temperature pill (#961)',!!c.sr.querySelector('#info .status')&&!c.sr.querySelector('#info .status .dot'),c.sr.getElementById('info').innerHTML);
+ c=card('laptop',{switch:'switch.d',toggle_color:'rgb(1, 2, 3)'},[mk('switch.d','on')],'en');
+ const b=c.sr.querySelector('.toggle.on');
+ ok('toggle_color colours the power button when on (#961)',!!b&&getComputedStyle(b).backgroundColor==='rgb(1, 2, 3)',b&&getComputedStyle(b).backgroundColor);}
 // extra_tiles sur toutes les cartes autonomes à grille de tuiles (ajoutées après le rendu, en microtâche)
 const XT=['barrier','solarbank','air-quality','air-water-heat-pump','alarm-keypad','barometer','camera','cat-flap','chicken-coop','co2-monitor','diesel-heater','oil-furnace','hydro-fireplace','wood-stove','tankless-water-heater','foot-massager','door-sensor','electric-meter','energy-monitor','fan-heater','heated-blanket','simple-switch','gas-boiler','gas-meter','heat-meter','htpc','hue-sync-box','humidifier','inflatable-spa','irrigation','jacuzzi','leak-detector','led-strip','litter-box','mailbox','motion-sensor','nas','oven-hob','pet-feeder','pet-fountain','plant-monitor','poe-switch','pool-robot','portable-ac','rain-gauge','reef-aquarium','sauna','scale','smart-lock','smoke-detector','solar-house','soundbar','thermo-heater','trv','tv-box','underfloor-heating','water-filter','water-heat-pump','water-meter','water-softener','water-valve','weather','zigbee-coordinator','light-bulb','roller-shutter','starlink'];
 const xtCards=[];

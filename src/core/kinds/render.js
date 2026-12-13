@@ -304,6 +304,12 @@ ApplianceCardBase.prototype._render = function (m) {
     if (![...OFF_STATES, ...DONE_STATES, "on", "running", "run"].includes(raw)) statusTxt = stateText(hass, m.main);
   }
   if (kind === "kettle" && (m.kettleLifted || m.kettleForeign)) statusTxt = stateText(hass, m.main);
+  // state_labels : texte perso par état (clé = état calculé, ou phase du cycle), prioritaire sur la traduction
+  const sl = c.state_labels && typeof c.state_labels === "object" ? c.state_labels : null;
+  if (sl) {
+    const k = m.phase && sl[m.phase] != null && sl[m.phase] !== "" ? m.phase : m.status;
+    if (sl[k] != null && sl[k] !== "") statusTxt = String(sl[k]);
+  }
   if ((kind === "radiator" || kind === "towel_dryer") && m.radMode && m.radMode !== "off" && m.status !== "off" && m.status !== "unavailable") statusTxt += ` · ${tr(hass, m.radMode === "none" ? "mode_none" : m.radMode)}`;
   if ((kind === "fan" || kind === "ceiling_fan" || kind === "air_purifier") && m.pct != null && /^fan_/.test(m.status)) statusTxt += ` · ${Math.round(m.pct)} %`;
   if (kind === "av_receiver" && m.vol != null && ["playing", "paused"].includes(m.status)) statusTxt += ` · Vol ${Math.round(m.vol * 100)} %`;
@@ -350,19 +356,21 @@ ApplianceCardBase.prototype._render = function (m) {
     if (kind === "fridge") frPill = pill(m.tempVal, "mdi:thermometer", m.maxF, m.minF) + pill(m.ftempVal, "mdi:snowflake", m.maxZ, m.minZ);
     else frPill = pill(m.tempVal, "mdi:snowflake-thermometer", m.maxZ, m.minZ);
   }
+  // show_state: false masque le point et le texte d'état (la pastille de température du frigo reste)
+  const stHtml = c.show_state === false ? "" : `<span class="dot"></span><span>${esc(statusTxt)}${prog && prog !== statusTxt ? ` · ${esc(prog)}` : ""}</span>`;
   if (c.layout === "split") {
     $("info").innerHTML = `
       <div style="display:flex;align-items:center;justify-content:space-between;width:100%;gap:4px;">
         <div class="name">${esc(name)}</div>
         ${frPill}
       </div>
-      <div class="status"><span class="dot"></span><span>${esc(statusTxt)}${prog && prog !== statusTxt ? ` · ${esc(prog)}` : ""}</span></div>
+      ${stHtml ? `<div class="status">${stHtml}</div>` : ""}
       ${alertTxt ? `<div class="alert-line"><ha-icon icon="mdi:alert-circle-outline"></ha-icon>${esc(alertTxt)}</div>` : ""}
       ${sub ? `<div class="sub${subMute ? " sub-mute" : ""}">${esc(sub)}</div>` : ""}`;
   } else {
     $("info").innerHTML = `
       <div class="name">${esc(name)}</div>
-      <div class="status"><span class="dot"></span><span>${esc(statusTxt)}${prog && prog !== statusTxt ? ` · ${esc(prog)}` : ""}</span>${frPill}</div>
+      ${stHtml || frPill ? `<div class="status">${stHtml}${frPill}</div>` : ""}
       ${alertTxt ? `<div class="alert-line"><ha-icon icon="mdi:alert-circle-outline"></ha-icon>${esc(alertTxt)}</div>` : ""}
       ${sub ? `<div class="sub${subMute ? " sub-mute" : ""}">${esc(sub)}</div>` : ""}`;
   }
