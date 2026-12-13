@@ -122,7 +122,7 @@ With `entity_climate`, both styles also show the thermostat **status** (*Idle*, 
 
 `variant: vaillant_sensocomfort` (or `model: vaillant_sensocomfort`) draws the Vaillant sensoCOMFORT VRC 720 room controller (myVAILLANT integration). In a wide card (full width of a view, from about 520 px) the photo sits on the left and the tiles on the right; in a narrow column the tiles go under the photo.
 
-<p align="center"><img src="../963-vaillant-sensocomfort.png" width="720" alt="Vaillant sensoCOMFORT, full-width card"></p>
+<p align="center"><img src="../963-vaillant-sensocomfort.gif" width="720" alt="Vaillant sensoCOMFORT, full-width card"></p>
 
 ```yaml
 type: custom:appliance-room-climate-card
