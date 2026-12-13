@@ -420,6 +420,7 @@
     "cycle_energy": "Energia cyklu",
     "cycle_cost": "Koszt cyklu",
     "yesterday": "wczoraj",
+    "yday": "Wczoraj",
     "f_last_cycle": "Pokaż ostatni cykl (start, koniec, czas trwania, energia, koszt)",
     "f_estimate": "Szacuj pozostały czas i postęp (bez czujnika)",
     "f_progress_reverse": "Pasek postępu odlicza (pełny → pusty)",

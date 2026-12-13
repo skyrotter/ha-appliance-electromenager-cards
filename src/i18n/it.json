@@ -404,6 +404,7 @@
     "cycle_energy": "Energia del ciclo",
     "cycle_cost": "Costo del ciclo",
     "yesterday": "ieri",
+    "yday": "Ieri",
     "f_last_cycle": "Mostra l'ultimo ciclo (inizio, fine, durata, energia, costo)",
     "f_estimate": "Stima tempo rimanente e avanzamento (senza sensore)",
     "f_progress_reverse": "Barra di avanzamento a ritroso (piena → vuota)",

@@ -409,6 +409,7 @@
     "cycle_energy": "Energie cyklu",
     "cycle_cost": "Cena cyklu",
     "yesterday": "včera",
+    "yday": "Včera",
     "f_last_cycle": "Zobrazit poslední cyklus (začátek, konec, délka, energie, cena)",
     "f_estimate": "Odhadnout zbývající čas a průběh (bez senzoru)",
     "f_progress_reverse": "Ukazatel průběhu odpočítává (plný → prázdný)",

@@ -438,6 +438,7 @@
     "cycle_energy": "Energi for programmet",
     "cycle_cost": "Pris for programmet",
     "yesterday": "i går",
+    "yday": "I går",
     "f_last_cycle": "Vis seneste program (start, slut, varighed, energi, pris)",
     "f_estimate": "Anslå resterende tid og fremskridt (uden sensor)",
     "f_progress_reverse": "Statuslinjen tæller ned (fuld → tom)",

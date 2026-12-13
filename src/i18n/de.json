@@ -405,6 +405,7 @@
     "cycle_energy": "Zyklusverbrauch",
     "cycle_cost": "Zykluskosten",
     "yesterday": "gestern",
+    "yday": "Gestern",
     "f_last_cycle": "Letzten Zyklus anzeigen (Start, Ende, Dauer, Verbrauch, Kosten)",
     "f_estimate": "Restzeit und Fortschritt schätzen (ohne Sensor)",
     "f_typical_duration": "Übliche Zyklusdauer (Min., für die Schätzung)",
