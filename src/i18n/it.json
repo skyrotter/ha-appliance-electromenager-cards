@@ -1306,7 +1306,13 @@
     "entity_inlet_temp": "Temperatura di ingresso",
     "show_stages": "Mostra stadi",
     "show_outlet": "Mostra temperatura di uscita",
-    "show_inlet": "Mostra temperatura di ingresso"
+    "show_inlet": "Mostra temperatura di ingresso",
+    "entity_child_lock": "Blocco bambini",
+    "show_child_lock": "Mostra blocco bambini",
+    "show_radiator": "Mostra il radiatore (Sonoff)",
+    "cold_delta": "Avviso stanza fredda: scarto sotto il target",
+    "cold_delay": "Avviso stanza fredda: durata",
+    "show_alerts": "Mostra avvisi"
   },
   "light": {
     "ceiling_globe": "Plafoniera globo",
@@ -1465,7 +1471,14 @@
     "model_somfy": "Testa Somfy io",
     "duration": "Durata",
     "dur_default": "Predefinita",
-    "resume": "Torna al programma"
+    "resume": "Torna al programma",
+    "cold_alert": "Stanza da molto tempo {d} sotto la temperatura impostata: controllare il radiatore (aria, valvola)",
+    "battery_alert": "Batteria scarica ({n}%)",
+    "child_lock": "Blocco bambini",
+    "locked": "Attivo",
+    "unlocked": "Non attivo",
+    "model_sonoff_trvzb": "Testina Sonoff TRVZB (1ª generazione)",
+    "model_sonoff_trv_zbt": "Testina Sonoff TRV-ZBT (2ª generazione, schermo a colori)"
   },
   "room_climate": {
     "pressure": "Pressione",

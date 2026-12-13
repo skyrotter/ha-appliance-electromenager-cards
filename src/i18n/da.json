@@ -1438,7 +1438,12 @@
     "entity_inlet_temp": "Indløbstemperatur",
     "show_stages": "Vis trin",
     "show_outlet": "Vis udløbstemperatur",
-    "show_inlet": "Vis indløbstemperatur"
+    "show_inlet": "Vis indløbstemperatur",
+    "show_child_lock": "Vis børnesikring",
+    "show_radiator": "Vis radiatoren (Sonoff)",
+    "cold_delta": "Kuldealarm: afstand under ønsket temperatur",
+    "cold_delay": "Kuldealarm: varighed",
+    "show_alerts": "Vis advarsler"
   },
   "light": {
     "ceiling_globe": "Loftlampe kugle",
@@ -1599,7 +1604,14 @@
     "model_somfy": "Somfy io-termostat",
     "duration": "Varighed",
     "dur_default": "Standard",
-    "resume": "Tilbage til tidsplan"
+    "resume": "Tilbage til tidsplan",
+    "cold_alert": "Rummet har længe været {d} under ønsket temperatur: tjek radiatoren (luft, ventil)",
+    "battery_alert": "Lavt batteri ({n} %)",
+    "child_lock": "Børnesikring",
+    "locked": "Til",
+    "unlocked": "Fra",
+    "model_sonoff_trvzb": "Termostathoved Sonoff TRVZB (1. generation)",
+    "model_sonoff_trv_zbt": "Termostathoved Sonoff TRV-ZBT (2. generation, farveskærm)"
   },
   "room_climate": {
     "pressure": "Lufttryk",

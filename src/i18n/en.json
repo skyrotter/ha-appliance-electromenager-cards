@@ -1834,7 +1834,12 @@
     "entity_inlet_temp": "Inlet temperature",
     "show_stages": "Show stages",
     "show_outlet": "Show outlet temperature",
-    "show_inlet": "Show inlet temperature"
+    "show_inlet": "Show inlet temperature",
+    "show_child_lock": "Show child lock",
+    "show_radiator": "Show the radiator (Sonoff)",
+    "cold_delta": "Cold room alert: gap below target",
+    "cold_delay": "Cold room alert: duration",
+    "show_alerts": "Show alerts"
   },
   "light": {
     "white_warm": "Warm white",
@@ -2019,7 +2024,14 @@
     "model_somfy": "Somfy io valve",
     "duration": "Duration",
     "dur_default": "Default",
-    "resume": "Back to schedule"
+    "resume": "Back to schedule",
+    "cold_alert": "Room {d} below target for a long time: check the radiator (air, valve)",
+    "battery_alert": "Low battery ({n}%)",
+    "child_lock": "Child lock",
+    "locked": "On",
+    "unlocked": "Off",
+    "model_sonoff_trvzb": "Sonoff TRVZB radiator valve (1st gen.)",
+    "model_sonoff_trv_zbt": "Sonoff TRV-ZBT radiator valve (2nd gen., colour screen)"
   },
   "room_climate": {
     "pressure": "Pressure",

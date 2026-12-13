@@ -1822,7 +1822,12 @@
     "entity_inlet_temp": "Temperatura de entrada",
     "show_stages": "Mostrar etapas",
     "show_outlet": "Mostrar temperatura de salida",
-    "show_inlet": "Mostrar temperatura de entrada"
+    "show_inlet": "Mostrar temperatura de entrada",
+    "show_child_lock": "Mostrar bloqueo infantil",
+    "show_radiator": "Mostrar el radiador (Sonoff)",
+    "cold_delta": "Alerta de frío: diferencia bajo la consigna",
+    "cold_delay": "Alerta de frío: duración",
+    "show_alerts": "Mostrar alertas"
   },
   "light": {
     "ceiling_globe": "Plafón globo",
@@ -2006,7 +2011,14 @@
     "model_somfy": "Válvula Somfy io",
     "duration": "Duración",
     "dur_default": "Por defecto",
-    "resume": "Volver al horario"
+    "resume": "Volver al horario",
+    "cold_alert": "La habitación lleva mucho tiempo {d} por debajo de la consigna: revise el radiador (aire, válvula)",
+    "battery_alert": "Batería baja ({n} %)",
+    "child_lock": "Bloqueo infantil",
+    "locked": "Activado",
+    "unlocked": "Desactivado",
+    "model_sonoff_trvzb": "Cabezal Sonoff TRVZB (1.ª generación)",
+    "model_sonoff_trv_zbt": "Cabezal Sonoff TRV-ZBT (2.ª generación, pantalla a color)"
   },
   "room_climate": {
     "pressure": "Presión",

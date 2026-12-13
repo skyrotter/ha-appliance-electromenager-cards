@@ -7,11 +7,15 @@ It works with the `climate` entity of any smart radiator valve (Zigbee2MQTT, ZHA
 | Option | What it does |
 |---|---|
 | `entity` | the `climate` entity of the valve: current temperature, target, `hvac_action`, `hvac_modes` |
-| `model` | `trv` (default, Tado X radiator valve), another radiator valve: `classic` (generic head, drawn), `netatmo_trv` (Netatmo, 1st gen.), `netatmo_trv2` (Netatmo, new), `danfoss` (Danfoss Ally), `homematic` (Homematic / Homematic IP, white head with grey LCD), `shelly` (Shelly TRV), `somfy` (Somfy io), or a wall thermostat: `netatmo`, `nest` (Google Nest), `tado` (Tado X wall thermostat), `t6` (Honeywell Home T6), `bht6000` (Tuya BHT6000 and similar round black-screen thermostats, drawn), `vitotrol` (Viessmann Vitotrol 200 RF / E), `atlantic_io` and `atlantic_io2` (Atlantic io / Zone Control thermostats, Overkiz). The screen is drawn live |
+| `model` | `trv` (default, Tado X radiator valve), another radiator valve: `classic` (generic head, drawn), `netatmo_trv` (Netatmo, 1st gen.), `netatmo_trv2` (Netatmo, new), `danfoss` (Danfoss Ally), `homematic` (Homematic / Homematic IP, white head with grey LCD), `shelly` (Shelly TRV), `somfy` (Somfy io), `sonoff_trvzb` (Sonoff TRVZB, 1st gen.), `sonoff_trv_zbt` (Sonoff TRV-ZBT, 2nd gen.), or a wall thermostat: `netatmo`, `nest` (Google Nest), `tado` (Tado X wall thermostat), `t6` (Honeywell Home T6), `bht6000` (Tuya BHT6000 and similar round black-screen thermostats, drawn), `vitotrol` (Viessmann Vitotrol 200 RF / E), `atlantic_io` and `atlantic_io2` (Atlantic io / Zone Control thermostats, Overkiz). The screen is drawn live |
 | `entity_temperature` | room temperature sensor (`sensor`) shown instead of the valve's own measurement, e.g. the external sensor a Danfoss Ally regulates on. Used for the screen, the tile and the heating guess; without it (or when unavailable), the `current_temperature` of the valve is used |
 | `entity_window` | window sensor (`binary_sensor`). Without it, the `window_open` attribute of the valve is used when it has one |
 | `entity_battery` | battery (`sensor` %, or a low-battery `binary_sensor`). Without it, the `battery` attribute of the valve is used |
 | `entity_valve_position` | valve opening in % (`sensor` / `number`). Without it, the `pi_heating_demand` / `valve_position` attribute is used |
+| `entity_child_lock`, `show_child_lock` | child lock (`switch` or `lock`): tile, and a padlock on the screen of the Sonoff valves |
+| `show_radiator` | Sonoff models: `false` shows the head alone, without the radiator (default `true`) |
+| `show_alerts` | alerts for a cold room and a battery below 20 %. On by default on the Sonoff models; set `true` to get them on any other model |
+| `cold_delta`, `cold_delay` | cold room alert: gap below the target (default 2 °C / 4 °F) and how long it must last, in minutes (default `120`) |
 | `show_hvac_modes` | mode buttons (off, heat, auto…), only the modes the valve offers (default `true`) |
 | `entity_humidity`, `show_humidity` | Nest model: humidity (droplet) at the bottom of the screen, from this sensor or the thermostat's `current_humidity` attribute |
 | `big_value` | `target` or `current`: which value is shown in large digits on models that display both (Nest, Netatmo, Tado, T6…). Default: the model's own choice |
@@ -43,6 +47,34 @@ type: custom:appliance-trv-card
 entity: climate.living_room
 model: homematic
 ```
+
+## Sonoff TRVZB and TRV-ZBT
+
+`model: sonoff_trvzb` (1st gen., white digits) and `model: sonoff_trv_zbt` (2nd gen., colour screen) show the valve mounted on a radiator. While heating, the radiator glows more or less with the valve opening and heat rises from it. The screens are drawn live: target, measured temperature (2nd gen.), heating, clock in `auto` mode, padlock when the child lock is on.
+
+<p align="center"><img src="../trv-sonoff.gif" width="720" alt="Sonoff TRVZB and TRV-ZBT radiator valves"></p>
+
+```yaml
+type: custom:appliance-trv-card
+name: Living room
+model: sonoff_trv_zbt
+entity: climate.living_room_valve
+entity_temperature: sensor.living_room_temperature   # optional: room sensor
+```
+
+With Zigbee2MQTT, the other entities are found from the prefix of the `climate` entity, as long as you did not rename them (here `living_room_valve`). An `entity_…` option always wins.
+
+| Shown | Entity |
+|---|---|
+| Battery | `sensor.<prefix>_battery` |
+| Child lock | `switch.<prefix>_child_lock` or `lock.<prefix>_child_lock` |
+| Window | `binary_sensor.<prefix>_open_window_detected` (TRV-ZBT only) |
+| Valve opening | `number.<prefix>_heating_valve_position` and `_idle_valve_position` (TRV-ZBT), `number.<prefix>_valve_opening_degree` and `_valve_closing_degree` (TRVZB) |
+
+- **Valve opening**: these valves report the opening *set* for heating and for idle, not a measured position. The card shows the one that matches the current state.
+- **Window**: `switch.<prefix>_open_window` only turns the detection on or off, so the card does not use it. The TRVZB does not report an open window: set `entity_window` to a window sensor.
+
+**Cold room alert**: shown when the room has stayed at least `cold_delta` below the target for the whole `cold_delay`, without warming up by 0.5 °C (1 °F). It often means air in the radiator or a stuck valve. The card reads this from the Home Assistant history, so the `climate` entity (and `entity_temperature`) must be recorded.
 
 ## Temporary target (Netatmo)
 

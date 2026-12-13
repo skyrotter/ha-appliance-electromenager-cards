@@ -1576,7 +1576,12 @@
     "entity_inlet_temp": "Zulauftemperatur",
     "show_stages": "Stufen anzeigen",
     "show_outlet": "Auslauftemperatur anzeigen",
-    "show_inlet": "Zulauftemperatur anzeigen"
+    "show_inlet": "Zulauftemperatur anzeigen",
+    "show_child_lock": "Kindersicherung anzeigen",
+    "show_radiator": "Heizkörper anzeigen (Sonoff)",
+    "cold_delta": "Kältewarnung: Abstand unter Sollwert",
+    "cold_delay": "Kältewarnung: Dauer",
+    "show_alerts": "Warnungen anzeigen"
   },
   "light": {
     "ceiling_globe": "Deckenleuchte Kugel",
@@ -1742,7 +1747,14 @@
     "resume": "Zurück zum Zeitplan",
     "model_vitotrol": "Viessmann Vitotrol 200 Thermostat",
     "model_atlantic_io": "Atlantic io Thermostat (quadratisch, Zone Control)",
-    "model_atlantic_io2": "Atlantic io Thermostat (vertikal, Drehrad)"
+    "model_atlantic_io2": "Atlantic io Thermostat (vertikal, Drehrad)",
+    "cold_alert": "Raum seit Langem {d} unter der Solltemperatur: Heizkörper prüfen (Luft, Ventil)",
+    "battery_alert": "Batterie schwach ({n} %)",
+    "child_lock": "Kindersicherung",
+    "locked": "Ein",
+    "unlocked": "Aus",
+    "model_sonoff_trvzb": "Thermostatkopf Sonoff TRVZB (1. Generation)",
+    "model_sonoff_trv_zbt": "Thermostatkopf Sonoff TRV-ZBT (2. Generation, Farbdisplay)"
   },
   "room_climate": {
     "pressure": "Luftdruck",

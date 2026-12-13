@@ -1218,7 +1218,13 @@
     "entity_inlet_temp": "Teplota na vstupu",
     "show_stages": "Zobrazit stupně",
     "show_outlet": "Zobrazit teplotu na výstupu",
-    "show_inlet": "Zobrazit teplotu na vstupu"
+    "show_inlet": "Zobrazit teplotu na vstupu",
+    "entity_child_lock": "Dětská pojistka",
+    "show_child_lock": "Zobrazit dětskou pojistku",
+    "show_radiator": "Zobrazit radiátor (Sonoff)",
+    "cold_delta": "Upozornění na chlad: odchylka pod cílem",
+    "cold_delay": "Upozornění na chlad: doba",
+    "show_alerts": "Zobrazit upozornění"
   },
   "light": {
     "ceiling_globe": "Stropní svítidlo koule",
@@ -1366,7 +1372,14 @@
     "model_nest": "Termostat Google Nest",
     "model_tado": "Nástěnný termostat Tado X",
     "model_t6": "Termostat Honeywell Home T6",
-    "model_bht6000": "Termostat Tuya BHT6000 (kulatý, černý displej)"
+    "model_bht6000": "Termostat Tuya BHT6000 (kulatý, černý displej)",
+    "cold_alert": "Místnost je dlouho {d} pod požadovanou teplotou: zkontrolujte radiátor (vzduch, ventil)",
+    "battery_alert": "Slabá baterie ({n} %)",
+    "child_lock": "Dětská pojistka",
+    "locked": "Zapnuto",
+    "unlocked": "Vypnuto",
+    "model_sonoff_trvzb": "Hlavice Sonoff TRVZB (1. generace)",
+    "model_sonoff_trv_zbt": "Hlavice Sonoff TRV-ZBT (2. generace, barevný displej)"
   },
   "room_climate": {
     "pressure": "Tlak",

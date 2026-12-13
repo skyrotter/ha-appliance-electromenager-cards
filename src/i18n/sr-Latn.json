@@ -1834,7 +1834,12 @@
     "entity_inlet_temp": "Ulazna temperatura",
     "show_stages": "Prikaži stepene",
     "show_outlet": "Prikaži izlaznu temperaturu",
-    "show_inlet": "Prikaži ulaznu temperaturu"
+    "show_inlet": "Prikaži ulaznu temperaturu",
+    "show_child_lock": "Prikaži zaštitu za decu",
+    "show_radiator": "Prikaži radijator (Sonoff)",
+    "cold_delta": "Upozorenje na hladnoću: odstupanje ispod cilja",
+    "cold_delay": "Upozorenje na hladnoću: trajanje",
+    "show_alerts": "Prikaži upozorenja"
   },
   "light": {
     "white_warm": "Toplo bela",
@@ -2019,7 +2024,14 @@
     "model_somfy": "Somfy io ventil",
     "duration": "Trajanje",
     "dur_default": "Podrazumevano",
-    "resume": "Nazad na raspored"
+    "resume": "Nazad na raspored",
+    "cold_alert": "Soba je dugo {d} ispod zadate temperature: proverite radijator (vazduh, ventil)",
+    "battery_alert": "Slaba baterija ({n}%)",
+    "child_lock": "Zaštita za decu",
+    "locked": "Uključena",
+    "unlocked": "Isključena",
+    "model_sonoff_trvzb": "Glava Sonoff TRVZB (1. generacija)",
+    "model_sonoff_trv_zbt": "Glava Sonoff TRV-ZBT (2. generacija, ekran u boji)"
   },
   "room_climate": {
     "pressure": "Pritisak",

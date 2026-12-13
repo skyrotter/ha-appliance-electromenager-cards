@@ -1016,7 +1016,14 @@
     "model_somfy": "Somfy io szelep",
     "duration": "Időtartam",
     "dur_default": "Alapértelmezett",
-    "resume": "Vissza az ütemezéshez"
+    "resume": "Vissza az ütemezéshez",
+    "cold_alert": "A szoba régóta {d} értékkel a célhőmérséklet alatt van: ellenőrizze a radiátort (levegő, szelep)",
+    "battery_alert": "Alacsony töltöttség ({n}%)",
+    "child_lock": "Gyermekzár",
+    "locked": "Be",
+    "unlocked": "Ki",
+    "model_sonoff_trvzb": "Sonoff TRVZB termosztatikus szelep (1. generáció)",
+    "model_sonoff_trv_zbt": "Sonoff TRV-ZBT termosztatikus szelep (2. generáció, színes kijelző)"
   },
   "fan_heater": {
     "name": "Hősugárzó ventilátor",
@@ -2122,7 +2129,13 @@
     "entity_inlet_temp": "Bejövő hőmérséklet",
     "show_stages": "Fokozatok mutatása",
     "show_outlet": "Kimenő hőmérséklet mutatása",
-    "show_inlet": "Bejövő hőmérséklet mutatása"
+    "show_inlet": "Bejövő hőmérséklet mutatása",
+    "entity_child_lock": "Gyermekzár",
+    "show_child_lock": "Gyermekzár megjelenítése",
+    "show_radiator": "Radiátor megjelenítése (Sonoff)",
+    "cold_delta": "Hidegriasztás: eltérés a cél alatt",
+    "cold_delay": "Hidegriasztás: időtartam",
+    "show_alerts": "Riasztások megjelenítése"
   },
   "htpc": {
     "f_switch": "A PC dugalja (kapcsoló)",

@@ -1322,7 +1322,13 @@
     "entity_inlet_temp": "Inlaattemperatuur",
     "show_stages": "Trappen tonen",
     "show_outlet": "Uitlaattemperatuur tonen",
-    "show_inlet": "Inlaattemperatuur tonen"
+    "show_inlet": "Inlaattemperatuur tonen",
+    "entity_child_lock": "Kinderslot",
+    "show_child_lock": "Kinderslot tonen",
+    "show_radiator": "Radiator tonen (Sonoff)",
+    "cold_delta": "Koudemelding: afwijking onder doel",
+    "cold_delay": "Koudemelding: duur",
+    "show_alerts": "Waarschuwingen tonen"
   },
   "light": {
     "ceiling_globe": "Plafondlamp bol",
@@ -1481,7 +1487,14 @@
     "model_somfy": "Somfy io-radiatorkraan",
     "duration": "Duur",
     "dur_default": "Standaard",
-    "resume": "Terug naar schema"
+    "resume": "Terug naar schema",
+    "cold_alert": "Kamer al lang {d} onder de doeltemperatuur: controleer de radiator (lucht, klep)",
+    "battery_alert": "Batterij bijna leeg ({n}%)",
+    "child_lock": "Kinderslot",
+    "locked": "Aan",
+    "unlocked": "Uit",
+    "model_sonoff_trvzb": "Thermostaatkop Sonoff TRVZB (1e generatie)",
+    "model_sonoff_trv_zbt": "Thermostaatkop Sonoff TRV-ZBT (2e generatie, kleurenscherm)"
   },
   "room_climate": {
     "pressure": "Luchtdruk",
