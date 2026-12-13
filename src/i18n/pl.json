@@ -1288,7 +1288,13 @@
     "entity_inlet_temp": "Temperatura wlotu",
     "show_stages": "Pokaż stopnie",
     "show_outlet": "Pokaż temperaturę wylotu",
-    "show_inlet": "Pokaż temperaturę wlotu"
+    "show_inlet": "Pokaż temperaturę wlotu",
+    "entity_child_lock": "Blokada rodzicielska",
+    "show_child_lock": "Pokaż blokadę rodzicielską",
+    "show_radiator": "Pokaż grzejnik (Sonoff)",
+    "cold_delta": "Alert zimna: różnica poniżej celu",
+    "cold_delay": "Alert zimna: czas trwania",
+    "show_alerts": "Pokaż alerty"
   },
   "light": {
     "ceiling_globe": "Plafon kula",
@@ -1447,7 +1453,14 @@
     "model_somfy": "Zawór Somfy io",
     "duration": "Czas trwania",
     "dur_default": "Domyślny",
-    "resume": "Powrót do harmonogramu"
+    "resume": "Powrót do harmonogramu",
+    "cold_alert": "Pomieszczenie od dawna {d} poniżej zadanej temperatury: sprawdź grzejnik (powietrze, zawór)",
+    "battery_alert": "Słaba bateria ({n}%)",
+    "child_lock": "Blokada rodzicielska",
+    "locked": "Włączona",
+    "unlocked": "Wyłączona",
+    "model_sonoff_trvzb": "Głowica Sonoff TRVZB (1. generacja)",
+    "model_sonoff_trv_zbt": "Głowica Sonoff TRV-ZBT (2. generacja, kolorowy ekran)"
   },
   "room_climate": {
     "pressure": "Ciśnienie",

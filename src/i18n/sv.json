@@ -1834,7 +1834,12 @@
     "entity_inlet_temp": "Inloppstemperatur",
     "show_stages": "Visa steg",
     "show_outlet": "Visa utloppstemperatur",
-    "show_inlet": "Visa inloppstemperatur"
+    "show_inlet": "Visa inloppstemperatur",
+    "show_child_lock": "Visa barnlås",
+    "show_radiator": "Visa elementet (Sonoff)",
+    "cold_delta": "Kylvarning: avvikelse under börvärdet",
+    "cold_delay": "Kylvarning: varaktighet",
+    "show_alerts": "Visa varningar"
   },
   "light": {
     "white_warm": "Varmvit",
@@ -2019,7 +2024,14 @@
     "model_somfy": "Somfy io-ventil",
     "duration": "Varaktighet",
     "dur_default": "Standard",
-    "resume": "Tillbaka till schema"
+    "resume": "Tillbaka till schema",
+    "cold_alert": "Rummet har länge legat {d} under börvärdet: kontrollera elementet (luft, ventil)",
+    "battery_alert": "Lågt batteri ({n} %)",
+    "child_lock": "Barnlås",
+    "locked": "På",
+    "unlocked": "Av",
+    "model_sonoff_trvzb": "Termostathuvud Sonoff TRVZB (generation 1)",
+    "model_sonoff_trv_zbt": "Termostathuvud Sonoff TRV-ZBT (generation 2, färgskärm)"
   },
   "room_climate": {
     "pressure": "Tryck",

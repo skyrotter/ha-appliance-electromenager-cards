@@ -1834,7 +1834,12 @@
     "entity_inlet_temp": "Température d'entrée",
     "show_stages": "Afficher les étages",
     "show_outlet": "Afficher la température de sortie",
-    "show_inlet": "Afficher la température d'entrée"
+    "show_inlet": "Afficher la température d'entrée",
+    "show_child_lock": "Afficher la sécurité enfant",
+    "show_radiator": "Afficher le radiateur (Sonoff)",
+    "cold_delta": "Alerte pièce froide : écart sous la consigne",
+    "cold_delay": "Alerte pièce froide : durée",
+    "show_alerts": "Afficher les alertes"
   },
   "light": {
     "white_warm": "Blanc chaud",
@@ -2019,7 +2024,14 @@
     "model_somfy": "Tête Somfy io",
     "duration": "Durée",
     "dur_default": "Défaut",
-    "resume": "Reprendre le planning"
+    "resume": "Reprendre le planning",
+    "cold_alert": "Pièce {d} sous la consigne depuis longtemps : vérifier le radiateur (air, vanne)",
+    "battery_alert": "Batterie faible ({n} %)",
+    "child_lock": "Sécurité enfant",
+    "locked": "Active",
+    "unlocked": "Inactive",
+    "model_sonoff_trvzb": "Tête Sonoff TRVZB (1re génération)",
+    "model_sonoff_trv_zbt": "Tête Sonoff TRV-ZBT (2e génération, écran couleur)"
   },
   "room_climate": {
     "pressure": "Pression",

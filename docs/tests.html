@@ -461,6 +461,28 @@ c=card('garland',{entity:'light.g'},[mk('light.g','off')]); ok('garland off',has
  c=card('trv',{entity:'climate.t'},[mk('climate.t','unknown',{current_temperature:14,temperature:20})]); ok('no hvac_action nor valve: heating guessed from temperature below target',/heating/.test(tv(c).className),tv(c).className);
  c=card('trv',{entity:'climate.t'},[mk('climate.t','unknown')]); ok('unknown state without temperatures: unavailable',/unavailable/.test(tv(c).className),tv(c).className);
  c=card('trv',{entity:'climate.t'},[mk('climate.t','unavailable')]); ok('trv unavailable',/unavailable/.test(tv(c).className),tv(c).className);
+ // Sonoff TRVZB / TRV-ZBT (#958) : radiateur, entités du même préfixe, réglages d'ouverture, alertes
+ {const S1=(o={})=>[mk('sensor.t_battery',o.bat??80),mk('switch.t_child_lock',o.lock?'on':'off'),mk('number.t_valve_opening_degree',60),mk('number.t_valve_closing_degree',100),mk('switch.t_open_window','on')];
+ const tile=(c,k)=>c.sr.querySelector(`.tile[data-k="${k}"]`), al=(c)=>c.sr.getElementById('tvalert').textContent;
+ c=card('trv',{entity:'climate.t',model:'sonoff_trvzb'},[CL('heat','heating',{battery:undefined}),...S1({lock:true})]);
+ ok('#958 gen1: radiator, 7-segment target, one decimal',!!c.sr.querySelector('.tv-radheat')&&c.sr.querySelectorAll('#tvseg path').length===16&&c.sr.getElementById('tvbig').textContent==='20,5',c.sr.querySelectorAll('#tvseg path').length+' '+c.sr.getElementById('tvbig').textContent);
+ ok('#958 gen1: battery, valve and child lock found from the climate prefix',/80/.test(tile(c,'battery').textContent)&&/60/.test(tile(c,'valve').textContent)&&/Active/.test(tile(c,'child_lock').textContent)&&/locked/.test(tv(c).className)&&tv(c).style.getPropertyValue('--tv-open')==='0.6',tile(c,'child_lock').textContent+tv(c).className);
+ ok('#958 gen1: the open_window setting is not an open window',!/window/.test(tv(c).className)&&tile(c,'window').classList.contains('hide'),tv(c).className);
+ c=card('trv',{entity:'climate.t',model:'sonoff_trvzb'},[CL('heat','idle'),...S1()]); ok('#958 gen1: opening setting reads 0 % when idle',/idle/.test(tv(c).className)&&/^\D*0%$/.test(tile(c,'valve').textContent),tile(c,'valve').textContent);
+ c=card('trv',{entity:'climate.t',model:'sonoff_trvzb',show_radiator:false},[CL('heat','heating')]); ok('#958 show_radiator: false keeps the head alone',!c.sr.querySelector('.tv-radheat')&&!!c.sr.querySelector('.tv-glow'));
+ const W2=(w)=>[mk('number.t_heating_valve_position',70),mk('number.t_idle_valve_position',10),mk('binary_sensor.t_open_window_detected',w)];
+ c=card('trv',{entity:'climate.t',model:'sonoff_trv_zbt'},[CL('heat','idle'),...W2('off')]); ok('#958 gen2: target and measured on screen, idle valve position',c.sr.getElementById('tvbig').textContent==='20,5'&&c.sr.getElementById('tvsmall').textContent==='19,5'&&/10/.test(tile(c,'valve').textContent),tile(c,'valve').textContent);
+ c.el.hass=hassOf([CL('heat','idle'),...W2('on')]); ok('#958 gen2: guessed entities are followed live (window detected)',/window/.test(tv(c).className),tv(c).className);
+ c=card('trv',{entity:'climate.t',model:'sonoff_trvzb'},[CL('heat','idle'),...S1({bat:9})]); ok('#958 low battery alert',/Batterie faible \(9/.test(al(c)),al(c));
+ c=card('trv',{entity:'climate.t'},[CL('heat','idle',{battery:9})]); ok('#958 other models: no alert unless show_alerts',al(c)==='',al(c));
+ const cold=async(H,cfg={},cur=17)=>{let asked=0;const q=card('trv',{entity:'climate.t',model:'sonoff_trvzb',...cfg},[]);const h=hassOf([CL('heat','heating',{current_temperature:cur,temperature:21}),mk('sensor.x',cur)]);h.callWS=(m)=>{asked++;return Promise.resolve(H(new Date(m.start_time)/1000));};q.el.hass=h;await new Promise((r)=>setTimeout(r,20));return al(q)+'|'+asked;};
+ const P=(lu,t,g=21,s='heat')=>({s,a:{temperature:g,current_temperature:t},lu}); let a;
+ a=await cold((f)=>({'climate.t':[P(f,16.9),P(f+3000,17)]})); ok('#958 room cold for the whole delay: alert',/4 °C sous la consigne/.test(a),a);
+ a=await cold((f)=>({'climate.t':[P(f,15),P(f+3000,17)]})); ok('#958 room warming up: no alert',/^\|1$/.test(a),a);
+ a=await cold((f)=>({'climate.t':[P(f,17,17),P(f+6000,17)]})); ok('#958 target raised recently: no alert',/^\|1$/.test(a),a);
+ a=await cold((f)=>({'climate.t':[P(f+3000,17)]})); ok('#958 history too short: no alert',/^\|1$/.test(a),a);
+ a=await cold((f)=>({'climate.t':[P(f,25)],'sensor.x':[{s:'17',lu:f}]}),{entity_temperature:'sensor.x'}); ok('#958 external sensor decides, not the valve',/sous la consigne/.test(a),a);
+ a=await cold(()=>({}),{},20); ok('#958 small gap: history not read',a==='|0',a);}
  document.querySelectorAll('appliance-trv-card').forEach((e)=>e.remove());
 }
 // boîte aux lettres : un capteur par type, capteur texte, nombre, porte, relevé

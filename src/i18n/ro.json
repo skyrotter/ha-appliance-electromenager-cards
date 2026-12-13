@@ -1219,7 +1219,13 @@
     "entity_inlet_temp": "Temperatura la intrare",
     "show_stages": "Afișează treptele",
     "show_outlet": "Afișează temperatura la ieșire",
-    "show_inlet": "Afișează temperatura la intrare"
+    "show_inlet": "Afișează temperatura la intrare",
+    "entity_child_lock": "Blocare copii",
+    "show_child_lock": "Afișează blocarea pentru copii",
+    "show_radiator": "Afișează caloriferul (Sonoff)",
+    "cold_delta": "Alertă de frig: diferență sub țintă",
+    "cold_delay": "Alertă de frig: durată",
+    "show_alerts": "Afișează alertele"
   },
   "light": {
     "ceiling_globe": "Plafonieră glob",
@@ -1376,7 +1382,14 @@
     "model_somfy": "Cap Somfy io",
     "duration": "Durată",
     "dur_default": "Implicit",
-    "resume": "Revino la program"
+    "resume": "Revino la program",
+    "cold_alert": "Camera este de mult timp cu {d} sub temperatura setată: verificați caloriferul (aer, supapă)",
+    "battery_alert": "Baterie descărcată ({n}%)",
+    "child_lock": "Blocare copii",
+    "locked": "Activată",
+    "unlocked": "Dezactivată",
+    "model_sonoff_trvzb": "Cap termostatic Sonoff TRVZB (prima generație)",
+    "model_sonoff_trv_zbt": "Cap termostatic Sonoff TRV-ZBT (a doua generație, ecran color)"
   },
   "room_climate": {
     "pressure": "Presiune",
