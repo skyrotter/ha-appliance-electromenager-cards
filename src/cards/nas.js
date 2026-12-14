@@ -200,7 +200,9 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     return { img: 'data:image/svg+xml;utf8,' + encodeURIComponent(svg), x: 0, y: 0, w: 300, h: 180, bays, by, bh, leds, st, link: null, pwr, col: '#3ddc5a' };
   };
   [1, 2, 4, 5, 6, 8].forEach((n) => { MODELS[`generic_${n}`] = genericNas(n); });
-  const modelOf = (c) => MODELS[c && c.model] || MODELS.synology_ds423;
+  // alias : modèles au même boîtier qu'un modèle dessiné, acceptés dans model mais absents de la liste de l'éditeur
+  const ALIAS = { synology_ds215j: 'synology_ds218j', synology_ds216j: 'synology_ds218j', synology_ds220j: 'synology_ds218j', synology_ds223j: 'synology_ds218j' };
+  const modelOf = (c) => MODELS[c && c.model] || MODELS[ALIAS[c && c.model]] || MODELS.synology_ds423;
   const SVG = (label, M) => {
     // voyant : rond (rayon lr, 1,3 par défaut ; masque 1,9) ou barrette inclinée pour les modèles qui ont bar: [largeur, hauteur, angle]
     const ledEl = (cls, l, extra = '', mask = false) => {
