@@ -2639,6 +2639,7 @@
     "model_terramaster_f6_424": "TerraMaster F6-424 (6 baies)",
     "model_qnap_ts251": "QNAP TS-251+ (2 baies)",
     "model_qnap_ts253": "QNAP TS-253 (2 baies)",
+    "model_qnap_ts453b": "QNAP TS-453B (4 baies)",
     "model_asustor_2bay": "NAS Asustor (2 baies)",
     "model_asustor_4bay": "NAS Asustor (4 baies)",
     "model_asustor_6bay": "NAS Asustor (6 baies)",
@@ -2651,6 +2652,7 @@
     "model_synology_ds1812": "Synology DS1812+ (8 baies)",
     "model_ugreen_dxp4800_plus": "UGREEN DXP4800 Plus (4 baies)",
     "model_ugreen_idx6011_pro": "UGREEN iDX6011 Pro (6 baies)",
+    "model_ugreen_idx6011": "UGREEN iDX6011 (6 baies)",
     "parity_alert": "Parité invalide",
     "flash_alert": "Clé USB flash : problème",
     "nvme_alert": "SSD {n} : problème"
