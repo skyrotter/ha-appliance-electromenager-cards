@@ -1122,6 +1122,8 @@
     "entity_battery_low": "Batteria scarica",
     "show_last_open": "Mostra ultima apertura",
     "show_hvac_modes": "Pulsanti modalità del termostato",
+    "show_presets": "Pulsanti preset (Comfort, Eco, Antigelo, Boost…)",
+    "preset_entity": "Termostato dei preset (predefinito: l'entità della scheda)",
     "show_fan_modes": "Elenco ventilazione del termostato",
     "show_preset_modes": "Elenco preimpostazioni del termostato",
     "entity_valve_position": "Apertura valvola (%)",

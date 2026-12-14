@@ -1923,6 +1923,8 @@
     "entity_battery_low": "Akkumulátor low",
     "show_last_open": "Megjelenítés: last opening",
     "show_hvac_modes": "Thermostat mode buttons",
+    "show_presets": "Előbeállítás-gombok (Komfort, Eco, Fagyvédelem, Boost…)",
+    "preset_entity": "Az előbeállítások termosztátja (alapértelmezés: a kártya entitása)",
     "show_fan_modes": "Thermostat fan mode list",
     "show_preset_modes": "Thermostat preset list",
     "entity_valve_position": "Valve opening (%)",

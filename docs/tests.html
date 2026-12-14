@@ -445,6 +445,16 @@ c=card('garland',{entity:'light.g'},[mk('light.g','off')]); ok('garland off',has
  [...c.sr.querySelectorAll('#tvmodes button')].find((b)=>b.dataset.m==='off').click();
  ok('trv mode button',JSON.stringify(c.h.calls[0])==='["climate","set_hvac_mode",{"entity_id":"climate.t","hvac_mode":"off"}]',JSON.stringify(c.h.calls));
  c.sr.getElementById('tvp').click(); ok('trv + shows the new target at once',c.sr.getElementById('tvbig').textContent==='21°',c.sr.getElementById('tvbig').textContent);
+ // #965 : boutons de preset (Versatile Thermostat) : opt-in, preset actif, set_preset_mode, preset_entity, masqués en minimal
+ {const PM={preset_modes:['none','frost','eco','comfort','boost'],preset_mode:'eco'}, pb=(c)=>c.sr.getElementById('tvpresets');
+  c=card('trv',{entity:'climate.t'},[CL('heat','idle',PM)]); ok('trv presets hidden by default (#965)',pb(c).hidden);
+  c=card('trv',{entity:'climate.t',show_presets:true},[CL('heat','idle',PM)]); const bs=[...pb(c).querySelectorAll('button')];
+  ok('trv presets: one button per preset, active one on (#965)',!pb(c).hidden&&bs.length===5&&bs.find(b=>b.dataset.p==='eco').classList.contains('on')&&bs.filter(b=>b.classList.contains('on')).length===1&&bs.find(b=>b.dataset.p==='frost').querySelector('ha-icon').getAttribute('icon')==='mdi:snowflake'&&bs.find(b=>b.dataset.p==='boost').textContent==='Boost',bs.map(b=>b.dataset.p+':'+b.className).join(' '));
+  bs.find(b=>b.dataset.p==='comfort').click(); ok('trv preset click -> set_preset_mode (#965)',JSON.stringify(c.h.calls[0])==='["climate","set_preset_mode",{"entity_id":"climate.t","preset_mode":"comfort"}]',JSON.stringify(c.h.calls));
+  c=card('trv',{entity:'climate.t',show_presets:true,preset_entity:'climate.vt'},[CL('heat','idle'),mk('climate.vt','heat',{preset_modes:['eco','comfort'],preset_mode:'comfort'})]);
+  pb(c).querySelector('[data-p="eco"]').click(); ok('trv preset_entity: presets read and set on the other climate (#965)',pb(c).querySelectorAll('button').length===2&&pb(c).querySelector('[data-p="comfort"]').classList.contains('on')&&JSON.stringify(c.h.calls[0])==='["climate","set_preset_mode",{"entity_id":"climate.vt","preset_mode":"eco"}]',JSON.stringify(c.h.calls));
+  c=card('trv',{entity:'climate.t',show_presets:true},[CL('heat','idle')]); ok('trv presets hidden without preset_modes (#965)',pb(c).hidden);
+  c=card('trv',{entity:'climate.t',show_presets:true,minimal:true},[CL('heat','idle',PM)]); ok('trv presets hidden in minimal mode (#965)',pb(c).hidden);}
  c=card('trv',{entity:'climate.t',model:'nest'},[CL('heat','heating')]);
  ok('thermostat nest: target big, current small, arc, heating label',c.sr.getElementById('tvbig').textContent==='20,5°'&&c.sr.getElementById('tvsmall').textContent==='19,5°'&&c.sr.getElementById('tvarc').getAttribute('stroke-dasharray').startsWith('62')&&c.sr.getElementById('tvmode').textContent==='EN CHAUFFE',c.sr.getElementById('tvarc').getAttribute('stroke-dasharray'));
  c=card('trv',{entity:'climate.t',model:'netatmo'},[CL('heat','idle')]);

@@ -1162,6 +1162,8 @@
     "entity_battery_low": "Lavt batteri",
     "show_last_open": "Vis seneste åbning",
     "show_hvac_modes": "Knapper for termostattilstand",
+    "show_presets": "Forvalgsknapper (Komfort, Eco, Frostsikring, Boost…)",
+    "preset_entity": "Termostat til forvalg (standard: kortets entitet)",
     "show_fan_modes": "Liste over ventilatortilstande for termostat",
     "show_preset_modes": "Liste over forvalg for termostat",
     "entity_valve_position": "Ventilåbning (%)",

@@ -17,6 +17,8 @@ It works with the `climate` entity of any smart radiator valve (Zigbee2MQTT, ZHA
 | `show_alerts` | alerts for a cold room and a battery below 20 %. On by default on the Sonoff models; set `true` to get them on any other model |
 | `cold_delta`, `cold_delay` | cold room alert: gap below the target (default 2 °C / 4 °F) and how long it must last, in minutes (default `120`) |
 | `show_hvac_modes` | mode buttons (off, heat, auto…), only the modes the valve offers (default `true`) |
+| `show_presets` | one button per preset of the thermostat (`preset_modes`: Comfort, Eco, Frost, Boost…), the active one highlighted; a tap calls `climate.set_preset_mode` (default `false`) |
+| `preset_entity` | climate whose presets are shown and set, e.g. the **Versatile Thermostat** entity while `entity` stays the valve (default: `entity`) |
 | `entity_humidity`, `show_humidity` | Nest model: humidity (droplet) at the bottom of the screen, from this sensor or the thermostat's `current_humidity` attribute |
 | `big_value` | `target` or `current`: which value is shown in large digits on models that display both (Nest, Netatmo, Tado, T6…). Default: the model's own choice |
 | `override`, `override_durations` | temporary target (Netatmo), see below. `override` is on by default for Netatmo entities; `false` hides it, `true` forces it. `override_durations`: durations in minutes (default `[45, 180, 720]`) |
