@@ -2495,6 +2495,7 @@
     "model_terramaster_f6_424": "TerraMaster F6-424 (6 відсіків)",
     "model_qnap_ts251": "QNAP TS-251+ (2 відсіки)",
     "model_qnap_ts253": "QNAP TS-253 (2 відсіки)",
+    "model_qnap_ts453b": "QNAP TS-453B (4 відсіки)",
     "model_asustor_2bay": "NAS Asustor (2 відсіки)",
     "model_asustor_4bay": "NAS Asustor (4 відсіки)",
     "model_asustor_6bay": "NAS Asustor (6 відсіків)",
@@ -2507,6 +2508,7 @@
     "model_synology_ds1812": "Synology DS1812+ (8 відсіки)",
     "model_ugreen_dxp4800_plus": "UGREEN DXP4800 Plus (4 відсіки)",
     "model_ugreen_idx6011_pro": "UGREEN iDX6011 Pro (6 відсіків)",
+    "model_ugreen_idx6011": "UGREEN iDX6011 (6 відсіків)",
     "parity_alert": "Парність недійсна",
     "flash_alert": "USB-флешка: проблема",
     "nvme_alert": "SSD {n}: проблема"

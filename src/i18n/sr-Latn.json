@@ -2639,6 +2639,7 @@
     "model_terramaster_f6_424": "TerraMaster F6-424 (6 ležišta)",
     "model_qnap_ts251": "QNAP TS-251+ (2 ležišta)",
     "model_qnap_ts253": "QNAP TS-253 (2 ležišta)",
+    "model_qnap_ts453b": "QNAP TS-453B (4 ležišta)",
     "model_asustor_2bay": "Asustor NAS (2 ležišta)",
     "model_asustor_4bay": "Asustor NAS (4 ležišta)",
     "model_asustor_6bay": "Asustor NAS (6 ležišta)",
@@ -2651,6 +2652,7 @@
     "model_synology_ds1812": "Synology DS1812+ (8 ležišta)",
     "model_ugreen_dxp4800_plus": "UGREEN DXP4800 Plus (4 ležišta)",
     "model_ugreen_idx6011_pro": "UGREEN iDX6011 Pro (6 ležišta)",
+    "model_ugreen_idx6011": "UGREEN iDX6011 (6 ležišta)",
     "parity_alert": "Paritet neispravan",
     "flash_alert": "USB fleš memorija: problem",
     "nvme_alert": "SSD {n}: problem"
