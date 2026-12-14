@@ -1,5 +1,9 @@
 {
   "common": {
+    "unload_washer": "Was ophangen",
+    "unload_dryer": "Was eruit halen",
+    "unload_washer_dryer": "Was eruit halen",
+    "unload_dishwasher": "Vaat opruimen",
     "outlet_temp": "Uitlaat",
     "f_outlet_temperature": "Uitlaattemperatuur (2e sensor)",
     "f_show_outlet_temperature": "Tegel uitlaattemperatuur",
@@ -817,6 +821,10 @@
     "water_hot": "Water te heet"
   },
   "editor": {
+    "show_tiles": "Tegels tonen",
+    "unload_entity": "Schakelaar \"leeghalen\" (aan aan het einde van de cyclus)",
+    "unload_label": "Tekst van de badge \"leeghalen\" (standaard: Was ophangen…)",
+    "unload_tap": "Een tik op de kaart zet de schakelaar \"leeghalen\" uit",
     "entity_room_temp": "Ruimtetemperatuur (entiteit, lucht van de warmtepomp)",
     "room_temp_min": "Bereik warmtepomp: min (°)",
     "room_temp_max": "Bereik warmtepomp: max (°)",

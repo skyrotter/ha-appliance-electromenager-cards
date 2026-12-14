@@ -110,6 +110,7 @@
   window.applianceChanged = (el, hass, cfg, ttl = 30000) => {
     const p = el._applianceSeen, now = Date.now();
     if (el && el.hasAttribute && el.hasAttribute('tiles-pos')) Promise.resolve().then(() => window.applianceTilePos && window.applianceTilePos(el)); // tiles_position : réapplique après un rendu
+    if (el && el.hasAttribute && el.hasAttribute('no-tiles')) Promise.resolve().then(() => window.applianceNoTiles && window.applianceNoTiles(el)); // show_tiles: false : réapplique après un rendu
     if (!p || p.cfg !== cfg) el._applianceIds = [...idsOf(cfg)];
     const set = hass ? settings(hass) : '';
     const due = ttl > 0 && p && now - p.at >= ttl;
@@ -183,7 +184,18 @@
     };
   }
   // illustration_size (en %, 30 à 300) : échelle du dessin, lue par chaque carte via --illus-scale
+  // show_tiles: false (#967) : masque toute la zone de tuiles (.tiles, .stats, extra_tiles compris), garde le titre, l'état et le dessin.
+  // Feuille partagée ajoutée au shadow DOM (elle survit aux innerHTML des cartes) ; reposée après chaque rendu par applianceChanged.
+  let NT_SHEET = null;
+  window.applianceNoTiles = (el) => {
+    const root = el && el.shadowRoot;
+    if (!root || !('adoptedStyleSheets' in root) || typeof CSSStyleSheet !== 'function') return;
+    if (!NT_SHEET) { try { NT_SHEET = new CSSStyleSheet(); NT_SHEET.replaceSync(':host([no-tiles]) .tiles,:host([no-tiles]) .stats,:host([no-tiles]) .vtiles{display:none!important}'); } catch (e) { return; } }
+    if (!root.adoptedStyleSheets.includes(NT_SHEET)) root.adoptedStyleSheets = [...root.adoptedStyleSheets, NT_SHEET];
+  };
   window.applianceSize = (el, cfg) => {
+    el.toggleAttribute('no-tiles', !!cfg && cfg.show_tiles === false);
+    if (cfg && cfg.show_tiles === false) { window.applianceNoTiles(el); Promise.resolve().then(() => window.applianceNoTiles(el)); }
     const n = Number(cfg && cfg.illustration_size);
     if (n > 0) el.style.setProperty('--illus-scale', String(Math.max(0.3, Math.min(3, n / 100))));
     else el.style.removeProperty('--illus-scale');
@@ -274,6 +286,7 @@
     if (ill) ill.classList.add('ac-ill');
   };
   window.applianceTileFields = (hass) => [
+    { name: 'show_tiles', selector: { boolean: {} }, default: true },
     { name: 'tile_background', selector: { select: { mode: 'dropdown', options: [
       { value: 'transparent', label: window.applianceEditorLabel('tile_bg_transparent', hass) }, { value: 'theme', label: window.applianceEditorLabel('tile_bg_theme', hass) }, { value: 'none', label: window.applianceEditorLabel('tile_bg_none', hass) }] } } },
     { name: 'tile_transparent', selector: { boolean: {} } },

@@ -1,5 +1,9 @@
 {
   "common": {
+    "unload_washer": "Pranie do rozwieszenia",
+    "unload_dryer": "Pranie do wyjęcia",
+    "unload_washer_dryer": "Pranie do wyjęcia",
+    "unload_dishwasher": "Naczynia do odłożenia",
     "outlet_temp": "Wylot",
     "f_outlet_temperature": "Temperatura na wylocie (2. czujnik)",
     "f_show_outlet_temperature": "Kafelek temperatury na wylocie",
@@ -805,6 +809,10 @@
     "water_hot": "Woda za gorąca"
   },
   "editor": {
+    "show_tiles": "Pokaż kafelki",
+    "unload_entity": "Przełącznik „do opróżnienia” (włączany na koniec cyklu)",
+    "unload_label": "Tekst plakietki „do opróżnienia” (domyślnie: Pranie do rozwieszenia…)",
+    "unload_tap": "Dotknięcie karty wyłącza przełącznik „do opróżnienia”",
     "room_temp_min": "Zakres pompy: min (°)",
     "room_temp_max": "Zakres pompy: max (°)",
     "show_room": "Pokaż temperaturę pomieszczenia",

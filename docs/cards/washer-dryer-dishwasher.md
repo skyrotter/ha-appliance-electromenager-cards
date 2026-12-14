@@ -159,6 +159,35 @@ spin_power: 250
 
 [← All cards](../../README.md#the-cards)
 
+## Laundry to hang out / dishes to put away (`unload_entity`)
+
+Turn a helper on at the end of the cycle and the card shows that the machine must be emptied: red outline, red badge **Laundry to hang out** (washer), **Laundry to take out** (dryer, washer-dryer) or **Dishes to put away** (dishwasher). A tap on the card turns the helper off.
+
+- `unload_entity`: `input_boolean`, `switch` or `binary_sensor` (on = to empty). A `binary_sensor` is shown but can't be turned off by the card.
+- `unload_label`: your own text for the badge.
+- `unload_tap` (default `true`): `false` keeps the usual tap (more-info) and leaves the helper to your automations.
+
+```yaml
+type: custom:appliance-washer-card
+power: sensor.washer_power
+unload_entity: input_boolean.laundry_to_hang
+```
+
+Example automation, with the *Washer running* helper of the [cycle detection](#cycle-detection-stops-the-flicker) below: when the cycle ends, the laundry is to hang out.
+
+```yaml
+alias: Laundry to hang out
+triggers:
+  - trigger: state
+    entity_id: input_boolean.washer_running
+    from: "on"
+    to: "off"
+actions:
+  - action: input_boolean.turn_on
+    target:
+      entity_id: input_boolean.laundry_to_hang
+```
+
 ## Washer-dryer
 
 `custom:appliance-washer-dryer-card`: the washing machine with its porthole, water and foam, plus the dryer's warmth. During the **drying** phase the drum turns steadily, the machine vibrates softly and the drum glows warm; during **cooling** it keeps turning. Wash, rinse and spin behave like the washer card.

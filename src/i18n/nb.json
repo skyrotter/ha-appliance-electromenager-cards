@@ -1,5 +1,9 @@
 {
   "common": {
+    "unload_washer": "Klesvask skal henges opp",
+    "unload_dryer": "Klesvask skal tas ut",
+    "unload_washer_dryer": "Klesvask skal tas ut",
+    "unload_dishwasher": "Oppvask skal settes på plass",
     "outlet_temp": "Utløp",
     "f_outlet_temperature": "Utløpstemperatur (2. føler)",
     "f_show_outlet_temperature": "Flis for utløpstemperatur",
@@ -772,6 +776,10 @@
     "water_hot": "Vannet er for varmt"
   },
   "editor": {
+    "show_tiles": "Vis flisene",
+    "unload_entity": "Bryter «skal tømmes» (slås på ved programslutt)",
+    "unload_label": "Tekst på merket «skal tømmes» (standard: Klesvask skal henges opp…)",
+    "unload_tap": "Et trykk på kortet slår av bryteren «skal tømmes»",
     "entity_room_temp": "Romtemperatur (entitet, varmepumpens luft)",
     "room_temp_min": "Varmepumpens område: min (°)",
     "room_temp_max": "Varmepumpens område: maks (°)",

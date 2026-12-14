@@ -1,5 +1,9 @@
 {
   "common": {
+    "unload_washer": "Rufe de întins",
+    "unload_dryer": "Rufe de scos",
+    "unload_washer_dryer": "Rufe de scos",
+    "unload_dishwasher": "Vase de pus la loc",
     "outlet_temp": "Ieșire",
     "f_outlet_temperature": "Temperatura la ieșire (senzor 2)",
     "f_show_outlet_temperature": "Plăcuță temperatură la ieșire",
@@ -785,6 +789,10 @@
     "water_hot": "Apa prea caldă"
   },
   "editor": {
+    "show_tiles": "Afișează plăcile",
+    "unload_entity": "Comutator „de golit” (pornit la finalul ciclului)",
+    "unload_label": "Textul insignei „de golit” (implicit: Rufe de întins…)",
+    "unload_tap": "O atingere pe card oprește comutatorul „de golit”",
     "entity_room_temp": "Temperatura încăperii (entitate, aerul pompei)",
     "room_temp_min": "Interval pompă: min (°)",
     "room_temp_max": "Interval pompă: max (°)",

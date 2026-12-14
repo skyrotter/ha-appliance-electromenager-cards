@@ -1,5 +1,9 @@
 {
   "common": {
+    "unload_washer": "Veš za kačenje",
+    "unload_dryer": "Veš za vađenje",
+    "unload_washer_dryer": "Veš za vađenje",
+    "unload_dishwasher": "Sudovi za sklanjanje",
     "outlet_temp": "Izlaz",
     "f_outlet_temperature": "Izlazna temperatura (2. sonda)",
     "f_show_outlet_temperature": "Pločica izlazne temperature",
@@ -969,6 +973,10 @@
     "water_hot": "Voda je prevruća"
   },
   "editor": {
+    "show_tiles": "Prikaži pločice",
+    "unload_entity": "Prekidač „za pražnjenje” (uključuje se na kraju ciklusa)",
+    "unload_label": "Tekst značke „za pražnjenje” (podrazumevano: Veš za kačenje…)",
+    "unload_tap": "Dodir kartice isključuje prekidač „za pražnjenje”",
     "room_temp_min": "Opseg toplotne pumpe: min (°)",
     "room_temp_max": "Opseg toplotne pumpe: maks (°)",
     "confirm_action": "Traži potvrdu pre izvršenja radnje",

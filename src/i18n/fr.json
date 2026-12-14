@@ -1,5 +1,9 @@
 {
   "common": {
+    "unload_washer": "Linge à étendre",
+    "unload_dryer": "Linge à sortir",
+    "unload_washer_dryer": "Linge à sortir",
+    "unload_dishwasher": "Vaisselle à ranger",
     "outlet_temp": "Sortie",
     "f_outlet_temperature": "Température de sortie (2e sonde)",
     "f_show_outlet_temperature": "Tuile température de sortie",
@@ -969,6 +973,10 @@
     "water_hot": "Eau trop chaude"
   },
   "editor": {
+    "show_tiles": "Afficher les tuiles",
+    "unload_entity": "Interrupteur « à vider » (allumé en fin de cycle)",
+    "unload_label": "Texte du badge « à vider » (par défaut : Linge à étendre…)",
+    "unload_tap": "Un appui sur la carte éteint l'interrupteur « à vider »",
     "room_temp_min": "Plage de la PAC : min (°)",
     "room_temp_max": "Plage de la PAC : max (°)",
     "confirm_action": "Demander confirmation avant l'action",

@@ -1,5 +1,9 @@
 {
   "common": {
+    "unload_washer": "Teregetni kell",
+    "unload_dryer": "Ki kell venni a ruhát",
+    "unload_washer_dryer": "Ki kell venni a ruhát",
+    "unload_dishwasher": "Elpakolni az edényeket",
     "outlet_temp": "Kimenet",
     "f_outlet_temperature": "Kimenő hőmérséklet (2. érzékelő)",
     "f_show_outlet_temperature": "Kimenő hőmérséklet csempe",
@@ -1605,6 +1609,10 @@
     "days": "n"
   },
   "editor": {
+    "show_tiles": "Csempék megjelenítése",
+    "unload_entity": "„Kiüríteni” kapcsoló (a ciklus végén bekapcsol)",
+    "unload_label": "A „kiüríteni” jelvény szövege (alapértelmezés: Teregetni kell…)",
+    "unload_tap": "A kártya megérintése kikapcsolja a „kiüríteni” kapcsolót",
     "entity_room_temp": "Helyiség hőmérséklete (entitás, hőszivattyú levegője)",
     "room_temp_min": "Hőszivattyú tartomány: min (°)",
     "room_temp_max": "Hőszivattyú tartomány: max (°)",

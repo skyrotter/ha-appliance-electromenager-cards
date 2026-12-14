@@ -62,6 +62,24 @@ c=card('dryer',{entity:'sensor.d'},[mk('sensor.d','Refroidissement')]); ok('drye
 c=card('dishwasher',{entity:'sensor.d'},[mk('sensor.d','Séchage')]); ok('dishwasher drying phase',has(c,'ph-dry'),c.wrap.className);
 c=card('dishwasher',{entity:'sensor.d'},[mk('sensor.d','running')]); ok('dishwasher wash phase',has(c,'ph-wash'),c.wrap.className);
 // Home Connect: raw program keys start with "laundry_" (contains "dry"), the washer must stay in the wash phase
+// #967 : linge à étendre (unload_entity) et show_tiles: false
+{let c=card('washer',{power:'sensor.p',unload_entity:'input_boolean.u'},[mk('sensor.p',1,{unit_of_measurement:'W'}),mk('input_boolean.u','on')]);
+ const hc=(c)=>c.sr.querySelector('ha-card');
+ ok('washer unload: red badge "Linge à étendre" and red outline (#967)',has(c,'unload')&&hc(c).classList.contains('ac-unload')&&/Linge à étendre/.test(c.txt()),c.txt());
+ hc(c).click(); ok('washer unload: tap turns the switch off (#967)',JSON.stringify(c.h.calls[0])==='["input_boolean","turn_off",{"entity_id":"input_boolean.u"}]',JSON.stringify(c.h.calls));
+ c=card('washer',{power:'sensor.p',unload_entity:'input_boolean.u'},[mk('sensor.p',1,{unit_of_measurement:'W'}),mk('input_boolean.u','off')]);
+ ok('washer unload off: normal card (#967)',!has(c,'unload')&&!hc(c).classList.contains('ac-unload')&&!/Linge/.test(c.txt()),c.txt());
+ c=card('dishwasher',{power:'sensor.p',unload_entity:'binary_sensor.u',unload_label:'À vider !'},[mk('sensor.p',1,{unit_of_measurement:'W'}),mk('binary_sensor.u','on')]);
+ hc(c).click(); ok('dishwasher unload: custom label, binary_sensor not turned off (#967)',/À vider !/.test(c.txt())&&!c.h.calls.length,c.txt()+' '+JSON.stringify(c.h.calls));
+ c=card('dryer',{power:'sensor.p',unload_entity:'switch.u'},[mk('sensor.p',1,{unit_of_measurement:'W'}),mk('switch.u','on')],'en');
+ ok('dryer unload: "Laundry to take out" (#967)',/Laundry to take out/.test(c.txt()),c.txt());
+ c=card('washer',{power:'sensor.p',energy:'sensor.e',show_tiles:false},[mk('sensor.p',500,{unit_of_measurement:'W'}),mk('sensor.e',3,{unit_of_measurement:'kWh'})]);
+ ok('show_tiles false: core card hides its tiles, keeps the name (#967)',getComputedStyle(c.sr.getElementById('stats')).display==='none'&&c.txt().length>0,getComputedStyle(c.sr.getElementById('stats')).display);
+ c=card('trv',{entity:'climate.t',show_tiles:false},[mk('climate.t','heat',{hvac_modes:['off','heat'],current_temperature:19,temperature:20,hvac_action:'idle'})]);
+ await new Promise(r=>setTimeout(r,0));
+ ok('show_tiles false: standalone card hides .tiles (#967)',getComputedStyle(c.sr.querySelector('.tiles')).display==='none',getComputedStyle(c.sr.querySelector('.tiles')).display);
+ c=card('trv',{entity:'climate.t'},[mk('climate.t','heat',{hvac_modes:['off','heat'],current_temperature:19,temperature:20,hvac_action:'idle'})]);
+ ok('show_tiles default: standalone tiles visible (#967)',getComputedStyle(c.sr.querySelector('.tiles')).display!=='none');}
 c=card('washer',{entity:'sensor.s',program:'select.p'},[mk('sensor.s','run'),mk('select.p','laundry_care_washer_program_cotton')]); ok('washer Home Connect key -> wash, not dry',has(c,'ph-wash')&&c.lcd()==='WASH',c.wrap.className+' '+c.lcd());
 c=card('washer',{entity:'sensor.s'},[mk('sensor.s','Drying')]); ok('washer Drying -> dry',has(c,'ph-dry'),c.wrap.className);
 c=card('washer',{entity:'sensor.s',program:'select.p'},[mk('sensor.s','run'),mk('select.p','wash_and_dry_60')]); ok('washer program wash_and_dry -> dry',has(c,'ph-dry'),c.wrap.className);

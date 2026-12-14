@@ -1,5 +1,9 @@
 {
   "common": {
+    "unload_washer": "Vasketøj skal hænges op",
+    "unload_dryer": "Vasketøj skal tages ud",
+    "unload_washer_dryer": "Vasketøj skal tages ud",
+    "unload_dishwasher": "Opvask skal sættes på plads",
     "outlet_temp": "Udløb",
     "f_outlet_temperature": "Udløbstemperatur (2. føler)",
     "f_show_outlet_temperature": "Felt for udløbstemperatur",
@@ -851,6 +855,10 @@
     "water_hot": "Vandet er for varmt"
   },
   "editor": {
+    "show_tiles": "Vis felterne",
+    "unload_entity": "Kontakt \"skal tømmes\" (tændes ved programslut)",
+    "unload_label": "Tekst på mærket \"skal tømmes\" (standard: Vasketøj skal hænges op…)",
+    "unload_tap": "Et tryk på kortet slukker kontakten \"skal tømmes\"",
     "room_temp_min": "Varmepumpens område: min (°)",
     "room_temp_max": "Varmepumpens område: maks (°)",
     "garage_car_image": "Billede af bilen (set forfra, URL eller /local/-fil)",

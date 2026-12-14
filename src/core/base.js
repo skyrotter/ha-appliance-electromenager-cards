@@ -241,6 +241,11 @@ class ApplianceCardBase extends HTMLElement {
       const path = ev.composedPath();
       if (path.some((n) => n.classList && (n.classList.contains("toggle") || n.classList.contains("mode-btn")))) return;
       const c = this._config;
+      // linge à étendre (#967) : un appui éteint l'interrupteur (input_boolean / switch) ; unload_tap: false garde le comportement habituel
+      if (this._unload && c.unload_tap !== false && this._hass) {
+        const d = String(c.unload_entity).split(".")[0];
+        if (["input_boolean", "switch"].includes(d)) { this._hass.callService(d, "turn_off", { entity_id: c.unload_entity }); return; }
+      }
       // illustration : tap_action / hold_action (le clic qui suit un appui long est ignoré)
       if (path.some((n) => n.classList && n.classList.contains("illus"))) {
         if (this._held) { this._held = false; return; }
