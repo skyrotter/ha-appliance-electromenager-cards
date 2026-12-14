@@ -565,6 +565,13 @@ entity_weight_goal: sensor.withings_weight_goal
 height: 178
 ```
 
+**Brosse à dents électrique** (`custom:appliance-toothbrush-card`) : brosse dessinée (SVG) posée sur son socle de charge, pour l'intégration **Oral-B**. Pendant le brossage, l'écran montre les secteurs de la bouche (faits en vert, celui en cours clignote) et la progression vers l'objectif (`target_seconds`, 2 min) ; la bague lumineuse prend la couleur de la pression (vert : bonne, rouge : trop forte, blanc : trop faible) et la tête vibre. En charge : batterie avec éclair et socle éclairé en bleu. Au repos : batterie en grand et durée du dernier brossage. Il suffit de choisir l'appareil (`device`) : les autres entités sont trouvées seules. Voir [toothbrush.md](cards/toothbrush.md).
+
+```yaml
+type: custom:appliance-toothbrush-card
+device: 0123456789abcdef0123456789abcdef
+```
+
 **Plancher chauffant** : `custom:appliance-underfloor-heating-card`, pièce en coupe avec la dalle en perspective. Le carrelage est retiré à gauche pour montrer le serpentin : circuit d'eau avec collecteur départ / retour au mur, ou câble chauffant (`heating_type: electric`). En chauffe, l'eau ou le courant circule, la dalle rougeoit selon la température du sol (de 20 °C à `floor_max`) et des ondes de chaleur montent du sol. États : arrêt, chauffe, en veille (consigne atteinte), défaut. Avec une entité `climate`, `hvac_action` décide entre chauffe et veille, et les boutons **− / Allumer-Éteindre / +** pilotent le thermostat. Alertes : sol trop chaud (au-dessus de `floor_max`, 29 °C) et eau trop chaude (au-dessus de `water_max`, 45 °C). Tuiles : pièce, consigne, sol, départ d'eau, puissance, énergie, coût. Options : voir [underfloor-heating.md](cards/underfloor-heating.md).
 
 ```yaml
