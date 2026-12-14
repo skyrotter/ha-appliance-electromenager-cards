@@ -1090,6 +1090,8 @@
     "entity_battery_low": "Baterie descărcată",
     "show_last_open": "Afișează ultima deschidere",
     "show_hvac_modes": "Butoane de mod ale termostatului",
+    "show_presets": "Butoane de presetare (Confort, Eco, Antiîngheț, Boost…)",
+    "preset_entity": "Termostatul presetărilor (implicit: entitatea cardului)",
     "show_fan_modes": "Listă ventilație termostat",
     "show_preset_modes": "Listă presetări termostat",
     "entity_valve_position": "Deschidere supapă (%)",

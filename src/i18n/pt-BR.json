@@ -1418,6 +1418,8 @@
     "show_battery_back": "Mostrar bateria da porta traseira",
     "show_presence": "Mostrar presença",
     "show_hvac_modes": "Botões de modo do termostato",
+    "show_presets": "Botões de predefinição (Conforto, Eco, Antigelo, Boost…)",
+    "preset_entity": "Termostato das predefinições (padrão: a entidade do cartão)",
     "show_fan_modes": "Lista de modos de ventilação do termostato",
     "show_preset_modes": "Lista de modos predefinidos do termostato",
     "entity_valve_position": "Abertura da válvula (%)",

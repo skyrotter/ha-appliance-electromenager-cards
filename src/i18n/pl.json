@@ -1110,6 +1110,8 @@
     "entity_battery_low": "Niski poziom baterii",
     "show_last_open": "Pokaż ostatnie otwarcie",
     "show_hvac_modes": "Przyciski trybów termostatu",
+    "show_presets": "Przyciski presetów (Komfort, Eko, Ochrona przed mrozem, Boost…)",
+    "preset_entity": "Termostat presetów (domyślnie: encja karty)",
     "show_fan_modes": "Lista trybów wentylatora termostatu",
     "show_preset_modes": "Lista presetów termostatu",
     "entity_valve_position": "Otwarcie zaworu (%)",

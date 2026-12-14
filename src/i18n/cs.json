@@ -1091,6 +1091,8 @@
     "entity_battery_low": "Slabá baterie",
     "show_last_open": "Zobrazit poslední otevření",
     "show_hvac_modes": "Tlačítka režimů termostatu",
+    "show_presets": "Tlačítka předvoleb (Komfort, Eco, Protimrazová ochrana, Boost…)",
+    "preset_entity": "Termostat předvoleb (výchozí: entita karty)",
     "show_fan_modes": "Seznam režimů ventilátoru termostatu",
     "show_preset_modes": "Seznam předvoleb termostatu",
     "entity_valve_position": "Otevření ventilu (%)",

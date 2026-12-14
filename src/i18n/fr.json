@@ -1459,6 +1459,8 @@
     "show_battery_back": "Afficher la batterie de la porte arrière",
     "show_presence": "Afficher la présence",
     "show_hvac_modes": "Boutons de mode du thermostat",
+    "show_presets": "Boutons de preset (Confort, Éco, Hors-gel, Boost…)",
+    "preset_entity": "Thermostat des presets (par défaut : l'entité de la carte)",
     "show_fan_modes": "Liste ventilation du thermostat",
     "show_preset_modes": "Liste préréglages du thermostat",
     "entity_valve_position": "Ouverture de la vanne (%)",

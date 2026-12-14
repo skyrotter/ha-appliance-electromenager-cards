@@ -1459,6 +1459,8 @@
     "show_battery_back": "Prikaži bateriju zadnjih vrata",
     "show_presence": "Prikaži prisustvo",
     "show_hvac_modes": "Dugmad režima termostata",
+    "show_presets": "Dugmad za unapred podešene režime (Komfor, Eko, Zaštita od mraza, Bust…)",
+    "preset_entity": "Termostat za unapred podešene režime (podrazumevano: entitet kartice)",
     "show_fan_modes": "Lista režima ventilatora termostata",
     "show_preset_modes": "Lista unapred podešenih režima termostata",
     "entity_valve_position": "Otvorenost ventila (%)",

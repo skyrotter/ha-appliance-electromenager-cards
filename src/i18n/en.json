@@ -1459,6 +1459,8 @@
     "show_battery_back": "Show rear door battery",
     "show_presence": "Show presence",
     "show_hvac_modes": "Thermostat mode buttons",
+    "show_presets": "Preset buttons (Comfort, Eco, Frost, Boost…)",
+    "preset_entity": "Thermostat for presets (default: the card entity)",
     "show_fan_modes": "Thermostat fan mode list",
     "show_preset_modes": "Thermostat preset list",
     "entity_valve_position": "Valve opening (%)",

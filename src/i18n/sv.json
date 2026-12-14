@@ -1459,6 +1459,8 @@
     "show_battery_back": "Visa batteri i bakre luckan",
     "show_presence": "Visa närvaro",
     "show_hvac_modes": "Lägesknappar för termostat",
+    "show_presets": "Förinställningsknappar (Komfort, Eco, Frostskydd, Boost…)",
+    "preset_entity": "Termostat för förinställningar (standard: kortets entitet)",
     "show_fan_modes": "Lista med fläktlägen för termostat",
     "show_preset_modes": "Lista med förval för termostat",
     "entity_valve_position": "Ventilöppning (%)",

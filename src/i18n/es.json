@@ -1449,6 +1449,8 @@
     "show_battery_back": "Mostrar la batería de la puerta trasera",
     "show_presence": "Mostrar la presencia",
     "show_hvac_modes": "Botones de modo del termostato",
+    "show_presets": "Botones de preajuste (Confort, Eco, Antiheladas, Boost…)",
+    "preset_entity": "Termostato de los preajustes (por defecto: la entidad de la tarjeta)",
     "show_fan_modes": "Lista de modos de ventilador del termostato",
     "show_preset_modes": "Lista de preajustes del termostato",
     "entity_valve_position": "Apertura de la válvula (%)",

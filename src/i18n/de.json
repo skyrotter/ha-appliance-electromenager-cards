@@ -1196,6 +1196,8 @@
     "entity_battery_low": "Batterie schwach",
     "show_last_open": "Letzte Öffnung anzeigen",
     "show_hvac_modes": "Modustasten des Thermostats",
+    "show_presets": "Preset-Tasten (Komfort, Eco, Frostschutz, Boost…)",
+    "preset_entity": "Thermostat für Presets (Standard: Entität der Karte)",
     "show_fan_modes": "Lüftermodus-Liste des Thermostats",
     "show_preset_modes": "Voreinstellungsliste des Thermostats",
     "entity_valve_position": "Ventilöffnung (%)",

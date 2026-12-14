@@ -9,6 +9,7 @@
  * batterie, sécurité enfant, fenêtre et ouverture trouvées d'après le préfixe de l'entité climate (Zigbee2MQTT) ; alertes (show_alerts).
  * Dérogation (Netatmo) : la consigne − / + peut valoir pour une durée (45 min, 3 h, 12 h…), puis retour au planning.
  * Options : consigne réglable − / + (envoyée 0,8 s après le dernier clic), boutons de mode (show_hvac_modes),
+ * boutons de preset (show_presets, issue #965 : un par preset_modes du climate, ou de preset_entity, ex. Versatile Thermostat),
  * capteur de fenêtre (entity_window, sinon l'attribut window_open de la tête), batterie (entity_battery, sinon
  * l'attribut battery), ouverture de vanne en % (entity_valve_position, sinon pi_heating_demand / valve_position).
  */
@@ -17,6 +18,13 @@
   if (customElements.get(TAG)) return;
 
   const T = /*@i18n trv*/{};
+  // icône d'un preset d'après son nom (Versatile Thermostat, Z2M, Netatmo…) ; nom inconnu : icône générique
+  const PRESET_ICON = (p) => {
+    const v = String(p).toLowerCase();
+    return /frost|hors|gel|antigel/.test(v) ? 'mdi:snowflake' : /eco|nuit|night|sleep/.test(v) ? 'mdi:leaf' : /boost|turbo/.test(v) ? 'mdi:rocket-launch'
+      : /comfort|confort/.test(v) ? 'mdi:fire' : /away|absent|vacation|holiday/.test(v) ? 'mdi:airplane' : /home|maison/.test(v) ? 'mdi:home'
+      : /activity|presence|motion/.test(v) ? 'mdi:motion-sensor' : /schedule|program|auto/.test(v) ? 'mdi:calendar-clock' : /^(none|manual|manuel)$/.test(v) ? 'mdi:hand-back-right' : 'mdi:tune-variant';
+  };
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); // texte → HTML sûr
   const fin = (v) => typeof v === 'number' && Number.isFinite(v);
   const HVAC_ICON = { off: 'mdi:power', heat: 'mdi:fire', cool: 'mdi:snowflake', heat_cool: 'mdi:sun-snowflake-variant', auto: 'mdi:thermostat-auto', dry: 'mdi:water-percent', fan_only: 'mdi:fan' };
@@ -292,6 +300,11 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
 .modes button.on{background:rgba(127,127,127,.28);color:var(--primary-text-color)}
 .modes button.on[data-m="heat"]{background:color-mix(in srgb,var(--tv-heat) 22%,transparent);color:var(--tv-heat)}
 .modes button:disabled{opacity:.35;cursor:default}
+/* boutons de preset (show_presets) : icône + nom, sur deux lignes si besoin */
+.presets{flex-wrap:wrap}
+.presets button{flex:1 1 0;min-width:58px;height:auto;min-height:40px;padding:4px 2px;gap:1px;font-size:11px;line-height:1.15}
+.presets button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.presets button.on{background:color-mix(in srgb,var(--tv-heat) 22%,transparent);color:var(--tv-heat)}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:6px;margin-top:6px}
 .tile{box-sizing:border-box;display:flex;flex-direction:column;background:var(--ac-tile-bg,rgba(127,127,127,.09));border-radius:10px;padding:5px 7px;min-width:0;overflow:hidden;text-align:center;cursor:pointer}
 :host([tile-order="value"]) .tile{flex-direction:column-reverse}:host([tile-order="value"]) .tile .v{margin:0 0 2px}
@@ -460,6 +473,12 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
     _durs() { const l = Array.isArray(this._c.override_durations) ? this._c.override_durations.map(Number).filter((n) => n > 0 && n <= 1440).map(Math.round) : []; return l.length ? [...new Set(l)] : [45, 180, 720]; }
     _unit() { return String(this._hass?.config?.unit_system?.temperature || '°C'); }
     _more(id) { if (id) this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: id }, bubbles: true, composed: true })); }
+    // presets : climate de preset_entity (ex. Versatile Thermostat au-dessus de la tête), sinon l'entité de la carte
+    _presetId() { return this._c.preset_entity || this._c.entity; }
+    _presetLabel(ps, v) {
+      try { if (this._hass.formatEntityAttributeValue) { const t = this._hass.formatEntityAttributeValue(ps, 'preset_mode', v); if (t && t !== v) return t; } } catch (e) { /* ancienne version de HA */ }
+      const t = String(v).replace(/_/g, ' '); return t.charAt(0).toUpperCase() + t.slice(1);
+    }
     _label(cs, v) { try { if (this._hass.formatEntityState) return this._hass.formatEntityState(cs, v); } catch (e) { /* ancienne version de HA */ } const t = String(v).replace(/_/g, ' '); return t.charAt(0).toUpperCase() + t.slice(1); }
 
     _build() {
@@ -472,6 +491,7 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
         <div class="dur" id="tvdur" hidden><ha-icon icon="mdi:timer-outline"></ha-icon><span id="tvdurl"></span><div class="chips" id="tvchips"></div>
           <button type="button" class="res" id="tvres" hidden><ha-icon icon="mdi:calendar-sync"></ha-icon><span id="tvresl"></span></button></div>
         <div class="modes" id="tvmodes" role="group" hidden></div>
+        <div class="modes presets" id="tvpresets" role="group" hidden></div>
         <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
       </ha-card>`;
       window.applianceBindIllus(this, root.querySelector('svg'), () => this._more(this._c.entity));
@@ -492,6 +512,10 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
       root.getElementById('tvmodes').addEventListener('click', (e) => {
         const b = e.target.closest('button[data-m]');
         if (b && !b.disabled && this._hass) this._hass.callService('climate', 'set_hvac_mode', { entity_id: this._c.entity, hvac_mode: b.dataset.m });
+      });
+      root.getElementById('tvpresets').addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-p]');
+        if (b && !b.disabled && this._hass) this._hass.callService('climate', 'set_preset_mode', { entity_id: this._presetId(), preset_mode: b.dataset.p });
       });
       root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => {
         const c = this._c; this._more({ temperature: c.entity_temperature || c.entity, valve: this._eid('valve_position') || c.entity, battery: this._eid('battery') || c.entity, window: this._eid('window') || c.entity, child_lock: this._eid('child_lock') }[el.dataset.k]);
@@ -630,6 +654,20 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
         });
       }
 
+      // boutons de preset (show_presets) : un par preset_modes, dans l'ordre de Home Assistant
+      const pb = r.getElementById('tvpresets'), ps = this._st(this._presetId()), pl = ps && Array.isArray(ps.attributes.preset_modes) ? ps.attributes.preset_modes : [];
+      pb.hidden = c.show_presets !== true || !pl.length || mini;
+      if (!pb.hidden) {
+        const key = pl.join(',');
+        if (pb.dataset.k !== key) { pb.dataset.k = key; pb.innerHTML = pl.map((p) => `<button type="button" data-p="${esc(p)}"><ha-icon icon="${PRESET_ICON(p)}"></ha-icon><span></span></button>`).join(''); }
+        const cur = ps.attributes.preset_mode, dead = /^(unavailable|unknown)$/.test(String(ps.state));
+        pb.querySelectorAll('button').forEach((b) => {
+          const on = cur != null && String(cur) === b.dataset.p, lbl = this._presetLabel(ps, b.dataset.p);
+          b.classList.toggle('on', on); b.disabled = dead; b.title = lbl; b.querySelector('span').textContent = lbl;
+          b.setAttribute('aria-label', lbl); b.setAttribute('aria-pressed', String(on));
+        });
+      }
+
       const V = {
         temperature: [fin(k.cur), `${this._fmt(k.cur, 1)}`, u],
         valve: [fin(k.valve), this._fmt(k.valve, 0), '%'],
@@ -760,14 +798,14 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(this._hass),
         { name: 'extra_tiles', selector: { object: {} } },
-        ent('entity_temperature', 'sensor'), ent('entity_window', ['binary_sensor', 'input_boolean']), ent('entity_humidity', 'sensor'), ent('entity_battery', ['sensor', 'binary_sensor']), ent('entity_valve_position', ['sensor', 'number']), ent('entity_child_lock', ['switch', 'lock']),
+        ent('preset_entity', 'climate'), ent('entity_temperature', 'sensor'), ent('entity_window', ['binary_sensor', 'input_boolean']), ent('entity_humidity', 'sensor'), ent('entity_battery', ['sensor', 'binary_sensor']), ent('entity_valve_position', ['sensor', 'number']), ent('entity_child_lock', ['switch', 'lock']),
         { type: 'grid', name: '', schema: [{ name: 'override', selector: { boolean: {} } }, { name: 'override_durations', selector: { object: {} } }] },
         { type: 'grid', name: '', schema: [{ name: 'header', selector: { select: { mode: 'dropdown', options: ['name', 'icon', 'both'] } } }, { name: 'icon', selector: { icon: {} } }] },
         { name: 'big_value', selector: { select: { mode: 'dropdown', options: ['target', 'current'] } } },
         { type: 'grid', name: '', schema: [{ name: 'show_alerts', selector: { boolean: {} }, default: !!(MODELS[String((this._c && this._c.model) || '').toLowerCase()] || {}).smart }, { name: 'cold_delta', selector: { number: { min: 0.5, max: 15, step: 0.5, mode: 'box' } } }, { name: 'cold_delay', selector: { number: { min: 15, max: 1440, step: 15, mode: 'box', unit_of_measurement: 'min' } } }] },
         ...window.applianceActionFields,
         window.applianceLanguageField(T),
-        { type: 'grid', name: '', schema: [bool('show_status'), bool('show_hvac_modes'), bool('show_temperature'), bool('show_valve'), bool('show_battery'), bool('show_window'), bool('show_humidity'), bool('show_child_lock'), bool('show_radiator'), { name: 'minimal', selector: { boolean: {} } }, bool('animations')] },
+        { type: 'grid', name: '', schema: [bool('show_status'), bool('show_hvac_modes'), { name: 'show_presets', selector: { boolean: {} } }, bool('show_temperature'), bool('show_valve'), bool('show_battery'), bool('show_window'), bool('show_humidity'), bool('show_child_lock'), bool('show_radiator'), { name: 'minimal', selector: { boolean: {} } }, bool('animations')] },
       ];
       // « model » : libellé propre à la carte (le libellé partagé de l'éditeur parle d'un modèle de détecteur)
       this._form.computeLabel = (s) => (s.name === 'model' ? ({ ...T.en, ...T[lang] }).model || T.en.model : window.applianceEditorLabel(s.name, this._hass));

@@ -1123,6 +1123,8 @@
     "entity_battery_low": "Batterij bijna leeg",
     "show_last_open": "Laatste opening tonen",
     "show_hvac_modes": "Modusknoppen van de thermostaat",
+    "show_presets": "Presetknoppen (Comfort, Eco, Vorstbeveiliging, Boost…)",
+    "preset_entity": "Thermostaat voor presets (standaard: de entiteit van de kaart)",
     "show_fan_modes": "Ventilatorlijst van de thermostaat",
     "show_preset_modes": "Voorinstellingenlijst van de thermostaat",
     "entity_valve_position": "Klepopening (%)",
