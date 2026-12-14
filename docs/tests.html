@@ -69,6 +69,11 @@ c=card('dishwasher',{entity:'sensor.d'},[mk('sensor.d','running')]); ok('dishwas
  hc(c).click(); ok('washer unload: tap turns the switch off (#967)',JSON.stringify(c.h.calls[0])==='["input_boolean","turn_off",{"entity_id":"input_boolean.u"}]',JSON.stringify(c.h.calls));
  c=card('washer',{power:'sensor.p',unload_entity:'input_boolean.u'},[mk('sensor.p',1,{unit_of_measurement:'W'}),mk('input_boolean.u','off')]);
  ok('washer unload off: normal card (#967)',!has(c,'unload')&&!hc(c).classList.contains('ac-unload')&&!/Linge/.test(c.txt()),c.txt());
+ // #973 : la même carte suit les changements de l'input_boolean seul
+ {const P=mk('sensor.p',1,{unit_of_measurement:'W'});
+  c.el.hass=hassOf([P,mk('input_boolean.u','on')]); const on=has(c,'unload')&&hc(c).classList.contains('ac-unload');
+  c.el.hass=hassOf([P,mk('input_boolean.u','off')]);
+  ok('washer unload: badge follows the input_boolean on an open card (#973)',on&&!has(c,'unload')&&!hc(c).classList.contains('ac-unload')&&!/Linge/.test(c.txt()),c.txt());}
  c=card('dishwasher',{power:'sensor.p',unload_entity:'binary_sensor.u',unload_label:'À vider !'},[mk('sensor.p',1,{unit_of_measurement:'W'}),mk('binary_sensor.u','on')]);
  hc(c).click(); ok('dishwasher unload: custom label, binary_sensor not turned off (#967)',/À vider !/.test(c.txt())&&!c.h.calls.length,c.txt()+' '+JSON.stringify(c.h.calls));
  c=card('dryer',{power:'sensor.p',unload_entity:'switch.u'},[mk('sensor.p',1,{unit_of_measurement:'W'}),mk('switch.u','on')],'en');
