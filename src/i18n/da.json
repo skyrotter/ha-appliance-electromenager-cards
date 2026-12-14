@@ -2738,8 +2738,6 @@
     "mode": "Tilstand",
     "pressure": "Tryk",
     "signal": "Signal",
-    "style_photo": "Foto",
-    "style_drawing": "Tegning",
     "f_device": "Tandbørste (Oral-B-enhed)",
     "f_entity_state": "Status",
     "f_entity_battery": "Batteri",

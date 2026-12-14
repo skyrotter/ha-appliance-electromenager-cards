@@ -565,7 +565,7 @@ entity_weight_goal: sensor.withings_weight_goal
 height: 178
 ```
 
-**Brosse à dents électrique** (`custom:appliance-toothbrush-card`) : brosse posée sur son socle de charge, photo détourée d'une Oral-B iO (`style: photo`) ou dessin (`style: drawing`), pour l'intégration **Oral-B**. Pendant le brossage, l'écran montre les secteurs de la bouche (faits en vert, celui en cours clignote) et la progression vers l'objectif (`target_seconds`, 2 min) ; la bague lumineuse prend la couleur de la pression (vert : bonne, rouge : trop forte, blanc : trop faible) et la tête vibre. En charge : batterie avec éclair et socle éclairé en bleu. Au repos : batterie en grand et durée du dernier brossage. Il suffit de choisir l'appareil (`device`) : les autres entités sont trouvées seules. Voir [toothbrush.md](cards/toothbrush.md).
+**Brosse à dents électrique** (`custom:appliance-toothbrush-card`) : brosse dessinée (SVG) posée sur son socle de charge, pour l'intégration **Oral-B**. Pendant le brossage, l'écran montre les secteurs de la bouche (faits en vert, celui en cours clignote) et la progression vers l'objectif (`target_seconds`, 2 min) ; la bague lumineuse prend la couleur de la pression (vert : bonne, rouge : trop forte, blanc : trop faible) et la tête vibre. En charge : batterie avec éclair et socle éclairé en bleu. Au repos : batterie en grand et durée du dernier brossage. Il suffit de choisir l'appareil (`device`) : les autres entités sont trouvées seules. Voir [toothbrush.md](cards/toothbrush.md).
 
 ```yaml
 type: custom:appliance-toothbrush-card

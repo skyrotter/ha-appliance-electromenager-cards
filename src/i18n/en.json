@@ -4515,8 +4515,6 @@
     "mode": "Mode",
     "pressure": "Pressure",
     "signal": "Signal",
-    "style_photo": "Photo",
-    "style_drawing": "Drawing",
     "f_device": "Toothbrush (Oral-B device)",
     "f_entity_state": "State",
     "f_entity_battery": "Battery",

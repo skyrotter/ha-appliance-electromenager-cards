@@ -2,9 +2,9 @@
 
 `custom:appliance-toothbrush-card`
 
-<p align="center"><img src="../974-toothbrush.gif" width="720" alt="Electric toothbrush card: photo and drawing"></p>
+<p align="center"><img src="../974-toothbrush.gif" width="444" alt="Electric toothbrush card"></p>
 
-**Electric toothbrush** standing on its charger, made for the **Oral-B** integration of Home Assistant (Bluetooth). Two looks: a cut-out photo of an Oral-B iO (`style: photo`, default) or a drawing (`style: drawing`).
+**Electric toothbrush** (SVG drawing) standing on its charger, made for the **Oral-B** integration of Home Assistant (Bluetooth).
 
 - **Brushing**: the brush screen shows the mouth sectors (done in green, the current one blinking) and the progress towards the brushing goal; the light ring takes the pressure color (green: good, red: too much, white: too little) and the head vibrates. On the side: the brushing time in large type against the goal (`target_seconds`, 2 min), with one mark per sector.
 - **Charging**: the screen shows the battery with a lightning bolt and the charger glows blue.
@@ -18,7 +18,6 @@ Mode and pressure use the Home Assistant translations. Tiles: battery, brushing 
 ## Options
 
 - `device`: the Oral-B device (entities found automatically)
-- `style`: `photo` (default) or `drawing`
 - `entity_state`, `entity_battery`, `entity_time`, `entity_sector`, `entity_sectors`, `entity_mode`, `entity_pressure`, `entity_signal`: set an entity by hand (any brush, not only Oral-B: the state is read as `running` / `charging` / `idle` / `sleeping` / `off`)
 - `target_seconds`: brushing goal (default 120)
 - `name`, `labels`, `icons`, `illustration_size` (%), `transparent: true`
@@ -37,7 +36,6 @@ Without the device, by entities:
 
 ```yaml
 type: custom:appliance-toothbrush-card
-style: drawing
 entity_state: sensor.io_series_6_7_9512
 entity_battery: sensor.io_series_9512_batterie
 ```

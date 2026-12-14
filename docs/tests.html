@@ -88,9 +88,9 @@ c=card('dishwasher',{entity:'sensor.d'},[mk('sensor.d','running')]); ok('dishwas
  ok('toothbrush: signal tile hidden by default, no signal entity here (#974)',!vis('signal')&&vis('battery')&&vis('mode'));
  el.hass=H('unavailable',47,'sector 2','high',77);
  ok('toothbrush unavailable: out of range (#974)',hc().classList.contains('out')&&/Out of range/.test(r.getElementById('tbbadge').textContent),hc().className);
- const e2=document.createElement('appliance-toothbrush-card');e2.setConfig({style:'drawing',entity_state:'sensor.tb',entity_battery:'sensor.tbb'});document.getElementById('g').appendChild(e2);
+ const e2=document.createElement('appliance-toothbrush-card');e2.setConfig({entity_state:'sensor.tb',entity_battery:'sensor.tbb'});document.getElementById('g').appendChild(e2);
  e2.hass=hassOf([mk('sensor.tb','idle'),mk('sensor.tbb',9,{unit_of_measurement:'%'}),mk('sensor.tb_time',131,{unit_of_measurement:'s'})],'fr');
- ok('toothbrush drawing, manual entities, no registry: English suffix, low battery, French (#974)',!e2.shadowRoot.querySelector('svg image')&&e2.shadowRoot.querySelector('.d-h')&&e2._ids.entity_time==='sensor.tb_time'&&e2.shadowRoot.getElementById('tbbar').classList.contains('crit')&&/Dernier brossage : 2:11/.test(e2.shadowRoot.getElementById('tbsub').textContent)&&/Au repos/.test(e2.shadowRoot.getElementById('tbbadge').textContent),e2.shadowRoot.getElementById('tbsub').textContent);
+ ok('toothbrush manual entities, no registry: English suffix, low battery, French (#974)',!e2.shadowRoot.querySelector('svg image')&&e2.shadowRoot.querySelector('.d-h')&&e2._ids.entity_time==='sensor.tb_time'&&e2.shadowRoot.getElementById('tbbar').classList.contains('crit')&&/Dernier brossage : 2:11/.test(e2.shadowRoot.getElementById('tbsub').textContent)&&/Au repos/.test(e2.shadowRoot.getElementById('tbbadge').textContent),e2.shadowRoot.getElementById('tbsub').textContent);
 }
  c=card('dishwasher',{power:'sensor.p',unload_entity:'binary_sensor.u',unload_label:'À vider !'},[mk('sensor.p',1,{unit_of_measurement:'W'}),mk('binary_sensor.u','on')]);
  hc(c).click(); ok('dishwasher unload: custom label, binary_sensor not turned off (#967)',/À vider !/.test(c.txt())&&!c.h.calls.length,c.txt()+' '+JSON.stringify(c.h.calls));
