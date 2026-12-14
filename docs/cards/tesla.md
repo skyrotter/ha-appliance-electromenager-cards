@@ -12,6 +12,12 @@ States: parked, driving, charging, asleep, unavailable. The time at the top left
 
 Works with the official **Tesla Fleet**, **Teslemetry** and **Tessie** integrations. Pick your car in `device`: the card finds its entities by their internal key, whatever the language or names of your entity IDs. Without `device` it takes the first Tesla found. Any `entity_…` option replaces the detected entity, so the card also works with other integrations.
 
+**TeslaFi** (HACS integration `teslafi`) is detected too: its entities have fixed English names, so the card finds them by the end of their entity ID (`sensor.<car>_battery`, `binary_sensor.<car>_front_trunk`…). If you renamed them, set the `entity_…` options by hand. With TeslaFi:
+- *Charging* comes from the `Charging` binary sensor, *Asleep* and *Driving* from the `Car State` sensor;
+- frunk, trunk and doors are read-only sensors: they show open or closed on the car, but the frunk and trunk buttons are hidden;
+- the end of charge is computed from `Charge Time Remaining`;
+- there is no windows or sentry control, and no charge rate.
+
 Home Assistant disables some entities by default: odometer, tire pressures, tire warnings and shift state (needed for *Driving*). Enable them on the device page to see them in the card.
 
 Commands need the matching permissions in the Tesla integration, and most recent cars also need its virtual key.

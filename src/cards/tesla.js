@@ -4,6 +4,7 @@
  * États : charging, driving, parked, asleep, unavailable.
  * Les entités sont trouvées par `translation_key` dans le registre (Tesla Fleet, Teslemetry, Tessie) :
  * il suffit de choisir l'appareil, quels que soient la langue et le nom des entités.
+ * TeslaFi (intégration HACS) n'a pas de translation_key : ses entités sont reconnues par la fin de leur entity_id.
  * Photo : « Tesla Model 3 173317.jpg » par Trop86, Wikimedia Commons, CC0, détourée.
  */
 (() => {
@@ -14,7 +15,7 @@
   const PHOTO = /*@asset tesla-photo*/{}.img;
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); // texte → HTML sûr
 
-  const PLATFORMS = ['tesla_fleet', 'teslemetry', 'tessie'];
+  const PLATFORMS = ['tesla_fleet', 'teslemetry', 'tessie', 'teslafi'];
   // option de la carte → [domaine, translation_key possibles]
   const ENT = {
     entity_battery: ['sensor', 'charge_state_battery_level', 'charge_state_usable_battery_level'],
@@ -55,6 +56,22 @@
     entity_tire_warning_rl: ['binary_sensor', 'vehicle_state_tpms_soft_warning_rl'],
     entity_tire_warning_rr: ['binary_sensor', 'vehicle_state_tpms_soft_warning_rr'],
   };
+  // TeslaFi : option → « domaine.fin de l'entity_id » (noms anglais fixes de l'intégration, ex. sensor.ma_tesla_battery_range)
+  const TFI = {
+    entity_battery: 'sensor.battery', entity_range: 'sensor.battery_range', entity_odometer: 'sensor.odometer',
+    entity_status: 'sensor.car_state', entity_shift: 'sensor.shift_state', entity_location: 'device_tracker.location',
+    entity_charging: 'binary_sensor.charging', entity_charge_power: 'sensor.charger_power', entity_charge_energy: 'sensor.energy_added',
+    entity_charge_end: 'sensor.charge_time_remaining', entity_charge_limit: 'number.set_charge_limit', entity_charge_switch: 'switch.charging',
+    entity_outside_temp: 'sensor.outside_temperature', entity_inside_temp: 'sensor.cabin_temperature', entity_climate: 'climate.climate',
+    entity_lock: 'lock.lock', entity_frunk: 'binary_sensor.front_trunk', entity_trunk: 'binary_sensor.rear_trunk',
+    entity_charge_port: 'cover.charge_port_door', entity_flash: 'button.flash_lights', entity_honk: 'button.horn', entity_wake: 'button.wake_up',
+    entity_door_driver_front: 'binary_sensor.front_driver_door', entity_door_driver_rear: 'binary_sensor.rear_driver_door',
+    entity_door_passenger_front: 'binary_sensor.front_passenger_door', entity_door_passenger_rear: 'binary_sensor.rear_passenger_door',
+    entity_tire_fl: 'sensor.tpms_front_left', entity_tire_fr: 'sensor.tpms_front_right', entity_tire_rl: 'sensor.tpms_rear_left', entity_tire_rr: 'sensor.tpms_rear_right',
+  };
+  // domaines acceptés en plus dans l'éditeur (capteurs en lecture seule de TeslaFi)
+  const EXTRA = { entity_status: ['sensor'], entity_charging: ['binary_sensor'], entity_frunk: ['binary_sensor'], entity_trunk: ['binary_sensor'] };
+  const RO = /^(binary_)?sensor\./; // ouvrant connu par un capteur : affiché, mais sans bouton
   const DOORS = ['entity_door_driver_front', 'entity_door_driver_rear', 'entity_door_passenger_front', 'entity_door_passenger_rear'];
   // La photo est rouge : chaque canal devient G + a × (R − G). Le gris (vitres, roues, plaque) ne change pas,
   // seule la peinture, où R dépasse G, prend la teinte choisie.
@@ -169,7 +186,8 @@ button:hover{filter:brightness(1.2)}button:focus-visible{outline:2px solid var(-
   class ApplianceTeslaCard extends HTMLElement {
     static getConfigElement() { return document.createElement(TAG + '-editor'); }
     static getStubConfig(hass) {
-      const e = Object.values((hass && hass.entities) || {}).find((x) => PLATFORMS.includes(x.platform) && x.translation_key === 'vehicle_state_locked');
+      const all = Object.values((hass && hass.entities) || {});
+      const e = all.find((x) => PLATFORMS.includes(x.platform) && x.translation_key === 'vehicle_state_locked') || all.find((x) => x.platform === 'teslafi' && x.device_id);
       return e && e.device_id ? { device: e.device_id } : {};
     }
     setConfig(c) {
@@ -204,11 +222,12 @@ button:hover{filter:brightness(1.2)}button:focus-visible{outline:2px solid var(-
       const manual = Object.keys(ENT).map((k) => c[k]).filter(Boolean);
       let dev = c.device;
       if (!dev && manual.length) dev = manual.map((id) => list.find((e) => e.entity_id === id)).find(Boolean)?.device_id;
-      else if (!dev) dev = list.find((e) => e.translation_key === 'vehicle_state_locked')?.device_id;
+      else if (!dev) dev = (list.find((e) => e.translation_key === 'vehicle_state_locked') || list.find((e) => e.platform === 'teslafi'))?.device_id;
       const mine = dev ? list.filter((e) => e.device_id === dev) : [];
+      const tfi = (k) => { const [dom, end] = (TFI[k] || '').split('.'); return end && mine.find((e) => e.platform === 'teslafi' && e.entity_id.startsWith(dom + '.') && e.entity_id.endsWith('_' + end)); };
       this._ids = {};
       for (const [k, [dom, ...keys]] of Object.entries(ENT)) {
-        this._ids[k] = c[k] || keys.map((tk) => mine.find((e) => e.translation_key === tk && e.entity_id.startsWith(dom + '.'))).find(Boolean)?.entity_id;
+        this._ids[k] = c[k] || (keys.map((tk) => mine.find((e) => e.translation_key === tk && e.entity_id.startsWith(dom + '.'))).find(Boolean) || tfi(k))?.entity_id;
       }
       this._watch = { ...this._ids, price: c.price_per_kwh }; // entités suivies : redessiner seulement quand l'une d'elles change
     }
@@ -234,6 +253,14 @@ button:hover{filter:brightness(1.2)}button:focus-visible{outline:2px solid var(-
       try { return new Intl.NumberFormat(this._loc(true), { style: 'unit', unit, unitDisplay: 'long' }).format(n); } catch (e) { return `${n} ${unit}`; }
     }
     _more(k) { window.applianceMore(this, this._ids[k]); }
+    // fin de charge : horodatage (Tesla Fleet, Teslemetry, Tessie) ou durée restante (TeslaFi, en heures)
+    _endAt(s) {
+      if (!s || NA.test(String(s.state).toLowerCase())) return null;
+      const n = Number(s.state);
+      if (!isFinite(n)) return new Date(s.state);
+      const u = s.attributes?.unit_of_measurement, f = { d: 86400, h: 3600, min: 60, s: 1 }[u] ?? 3600;
+      return new Date(new Date(s.last_updated || s.last_changed || Date.now()).getTime() + n * f * 1000);
+    }
 
     _build() {
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' }), c = this._c;
@@ -322,9 +349,11 @@ button:hover{filter:brightness(1.2)}button:focus-visible{outline:2px solid var(-
       const ref = this._s('entity_status');
       const known = Object.keys(this._ids).filter((k) => this._ids[k]);
       if (known.every((k) => !this._s(k) || String(this._s(k).state) === 'unavailable')) return ['unavailable', ref];
-      if (/^(charging|starting)$/.test(ch)) return ['charging', this._s('entity_charging')];
-      if (/^[drn]$/.test(shift)) return ['driving', this._s('entity_shift')];
-      if (this._v('entity_status') === 'off') return ['asleep', ref];
+      const stv = this._v('entity_status'); // binary_sensor (on/off) ou « Car State » de TeslaFi (sleeping, idling, charging, driving…)
+      if (/^(charging|starting)$/.test(ch) || (ch === 'on' && this._ids.entity_charging.startsWith('binary_sensor.')) || (!ch && stv === 'charging')) return ['charging', this._s('entity_charging')];
+      if (/^([drn]|drive|reverse|neutral)$/.test(shift)) return ['driving', this._s('entity_shift')];
+      if (stv === 'driving') return ['driving', ref];
+      if (stv === 'off' || stv === 'sleeping') return ['asleep', ref];
       return ['parked', this._s('entity_shift') || ref];
     }
 
@@ -380,7 +409,7 @@ button:hover{filter:brightness(1.2)}button:focus-visible{outline:2px solid var(-
       $('ses').style.display = hasSes ? '' : 'none';
       if (hasSes) {
         const price = c.price_per_kwh == null || c.price_per_kwh === '' ? NaN : window.appliancePrice(this._hass, c.price_per_kwh), end = this._s('entity_charge_end'), ses = $('ses'), chg = this._s('entity_charging');
-        const at = end && !NA.test(end.state) ? new Date(end.state) : null;
+        const at = this._endAt(end);
         ses.querySelector('legend').textContent = this._t(live ? 'session_now' : 'session');
         ses.querySelector('.v').textContent = this._val('entity_charge_energy', 2) + (price && !isNaN(kwh) ? ` · ${this._money(kwh * price)}` : '');
         ses.querySelector('small').textContent = live
@@ -432,7 +461,7 @@ button:hover{filter:brightness(1.2)}button:focus-visible{outline:2px solid var(-
       };
       BTN.forEach(([b, k]) => {
         const el = r.querySelector(`[data-b="${b}"]`), [icon, label, cls] = V[b], arm = this._arm === b;
-        el.style.display = ids[k] && (b !== 'wake' || st === 'asleep') ? '' : 'none';
+        el.style.display = ids[k] && !RO.test(ids[k]) && (b !== 'wake' || st === 'asleep') ? '' : 'none';
         el.className = arm ? 'arm' : cls;
         el.disabled = (b === 'frunk' && o('frunk')) || !this._s(k) || String(this._s(k).state) === 'unavailable'; // le frunk se referme à la main
         el.querySelector('ha-icon').setAttribute('icon', arm ? 'mdi:alert' : icon);
@@ -477,7 +506,7 @@ button:hover{filter:brightness(1.2)}button:focus-visible{outline:2px solid var(-
           bool('show_openings'), bool('show_range'), bool('show_battery'), bool('show_location'), bool('show_details'), bool('show_session'),
           bool('show_top_view'), bool('show_tires'), bool('show_controls'), bool('confirm'), bool('animations'), bool('rhd', false),
         ] },
-        { type: 'expandable', name: '', title: lab('f_entities'), flatten: true, schema: Object.entries(ENT).map(([name, [domain]]) => ({ name, selector: { entity: { domain } } })) },
+        { type: 'expandable', name: '', title: lab('f_entities'), flatten: true, schema: Object.entries(ENT).map(([name, [domain]]) => ({ name, selector: { entity: { domain: EXTRA[name] ? [domain, ...EXTRA[name]] : domain } } })) },
       ];
       // libellés propres à la carte (f_…), sinon ceux communs à toutes les cartes
       this._form.computeLabel = (s) => (s.name ? L['f_' + s.name] ?? T.en['f_' + s.name] ?? window.applianceEditorLabel(s.name, this._hass) : s.title || '');

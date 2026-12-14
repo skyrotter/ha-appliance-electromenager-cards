@@ -2759,6 +2759,19 @@ await (async()=>{
  c=card('tesla',{...E,confirm:false},S({t:'open'})); btn(c,'trunk').click(); btn(c,'frunk').click(); btn(c,'climate').click(); ok('tesla trunk close, frunk open, climate on',J(c.h.calls)==='[["cover","close_cover",{"entity_id":"cover.t"}],["cover","open_cover",{"entity_id":"cover.f"}],["climate","turn_on",{"entity_id":"climate.c"}]]',J(c.h.calls));
  c=card('tesla',E,S()); const up=(k)=>c.sr.querySelector(`[data-step=${k}] [data-d="1"]`); up('target').click(); up('target').click(); up('limit').click();
  await new Promise(r=>setTimeout(r,950)); ok('tesla quick taps sent once',J(c.h.calls)==='[["climate","set_temperature",{"entity_id":"climate.c","temperature":22}],["number","set_value",{"entity_id":"number.n","value":85}]]',J(c.h.calls));}
+ // TeslaFi : pas de translation_key, entités reconnues par la fin de l'entity_id ; capteurs en lecture seule
+ {const J=JSON.stringify, F=['sensor.ma_tesla_battery','sensor.ma_tesla_battery_range','sensor.ma_tesla_car_state','binary_sensor.ma_tesla_charging','switch.ma_tesla_charging','lock.ma_tesla_lock','binary_sensor.ma_tesla_locks','binary_sensor.ma_tesla_front_trunk','binary_sensor.ma_tesla_rear_trunk','binary_sensor.ma_tesla_front_driver_door','sensor.ma_tesla_charge_time_remaining','sensor.ma_tesla_energy_added','sensor.ma_tesla_shift_state','cover.ma_tesla_charge_port_door','button.ma_tesla_horn'];
+  const st=(o={})=>[mk(F[0],71,{unit_of_measurement:'%'}),mk(F[1],210,{unit_of_measurement:'km'}),mk(F[2],o.cs||'idling'),mk(F[3],o.ch||'off'),mk(F[4],o.ch||'off'),mk(F[5],'locked'),mk(F[6],'off'),mk(F[7],o.ft||'off'),mk(F[8],'off'),mk(F[9],o.d||'off'),{...mk(F[10],o.ch==='on'?1.5:'unavailable',{unit_of_measurement:'h'}),last_updated:new Date().toISOString()},mk(F[11],8.2,{unit_of_measurement:'kWh'}),mk(F[12],o.g||'unavailable'),mk(F[13],'closed'),mk(F[14],'unknown')];
+  const tfi=(o)=>{const el=document.createElement('appliance-tesla-card'); el.setConfig({}); document.getElementById('g').appendChild(el); const h=hassOf(st(o)); h.entities=Object.fromEntries(F.map(id=>[id,{entity_id:id,platform:'teslafi',device_id:'tf'}])); el.hass=h; return el;};
+  let el=tfi(); const I=el._ids;
+  ok('teslafi entities found by entity_id suffix',I.entity_battery===F[0]&&I.entity_range===F[1]&&I.entity_status===F[2]&&I.entity_charging===F[3]&&I.entity_charge_switch===F[4]&&I.entity_lock===F[5]&&I.entity_frunk===F[7]&&I.entity_trunk===F[8]&&I.entity_door_driver_front===F[9]&&I.entity_charge_end===F[10]&&I.entity_charge_port===F[13]&&I.entity_honk===F[14],J(I));
+  ok('teslafi stub config',J(customElements.get('appliance-tesla-card').getStubConfig(el._hass))==='{"device":"tf"}');
+  const cl=(e)=>e.shadowRoot.querySelector('ha-card').className.trim().split(' ')[0], b=(e,k)=>e.shadowRoot.querySelector(`[data-b=${k}]`);
+  ok('teslafi parked, read-only frunk/trunk without buttons',cl(el)==='parked'&&b(el,'frunk').style.display==='none'&&b(el,'trunk').style.display==='none'&&b(el,'lock').style.display===''&&b(el,'charge').style.display==='',cl(el));
+  el=tfi({ch:'on'}); ok('teslafi charging binary sensor + time remaining',cl(el)==='charging'&&/\d/.test(el.shadowRoot.querySelector('#ses small').textContent),el.shadowRoot.querySelector('#ses small').textContent);
+  el=tfi({cs:'sleeping'}); ok('teslafi car state sleeping -> asleep',cl(el)==='asleep',cl(el));
+  el=tfi({cs:'driving',g:'drive'}); ok('teslafi driving',cl(el)==='driving',cl(el));
+  el=tfi({ft:'on',d:'on'}); ok('teslafi open frunk and door drawn',el.shadowRoot.getElementById('tsfrunk').classList.contains('open-d')&&el.shadowRoot.getElementById('tsd1').classList.contains('open-d'));}
  document.querySelectorAll('appliance-tesla-card').forEach((e)=>e.remove());
 })();
 // #963 : Room climate, variante Vaillant sensoCOMFORT (YAML de l'issue : model, entity climate, entity_outdoor_temp)
