@@ -310,6 +310,13 @@ ApplianceCardBase.prototype._render = function (m) {
     const k = m.phase && sl[m.phase] != null && sl[m.phase] !== "" ? m.phase : m.status;
     if (sl[k] != null && sl[k] !== "") statusTxt = String(sl[k]);
   }
+  // unload_entity (#967) : interrupteur « linge à étendre / vaisselle à ranger » allumé en fin de cycle → badge rouge et contour rouge,
+  // un appui sur la carte l'éteint (voir base.js) ; unload_label remplace le texte
+  const unload = ["washer", "dryer", "washer_dryer", "dishwasher"].includes(kind) && !!c.unload_entity && isOn(hass.states[c.unload_entity]);
+  this._unload = unload;
+  if (unload) statusTxt = c.unload_label ? String(c.unload_label) : tr(hass, `unload_${kind}`);
+  $("wrap").classList.toggle("unload", unload);
+  const hc = this.shadowRoot.querySelector("ha-card"); if (hc) hc.classList.toggle("ac-unload", unload);
   if ((kind === "radiator" || kind === "towel_dryer") && m.radMode && m.radMode !== "off" && m.status !== "off" && m.status !== "unavailable") statusTxt += ` · ${tr(hass, m.radMode === "none" ? "mode_none" : m.radMode)}`;
   if ((kind === "fan" || kind === "ceiling_fan" || kind === "air_purifier") && m.pct != null && /^fan_/.test(m.status)) statusTxt += ` · ${Math.round(m.pct)} %`;
   if (kind === "av_receiver" && m.vol != null && ["playing", "paused"].includes(m.status)) statusTxt += ` · Vol ${Math.round(m.vol * 100)} %`;
@@ -357,7 +364,7 @@ ApplianceCardBase.prototype._render = function (m) {
     else frPill = pill(m.tempVal, "mdi:snowflake-thermometer", m.maxZ, m.minZ);
   }
   // show_state: false masque le point et le texte d'état (la pastille de température du frigo reste)
-  const stHtml = c.show_state === false ? "" : `<span class="dot"></span><span>${esc(statusTxt)}${prog && prog !== statusTxt ? ` · ${esc(prog)}` : ""}</span>`;
+  const stHtml = c.show_state === false && !unload ? "" : `<span class="dot"></span><span>${esc(statusTxt)}${prog && prog !== statusTxt ? ` · ${esc(prog)}` : ""}</span>`;
   if (c.layout === "split") {
     $("info").innerHTML = `
       <div style="display:flex;align-items:center;justify-content:space-between;width:100%;gap:4px;">

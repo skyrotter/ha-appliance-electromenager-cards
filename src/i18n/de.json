@@ -1,5 +1,9 @@
 {
   "common": {
+    "unload_washer": "Wäsche aufhängen",
+    "unload_dryer": "Wäsche herausnehmen",
+    "unload_washer_dryer": "Wäsche herausnehmen",
+    "unload_dishwasher": "Geschirr ausräumen",
     "outlet_temp": "Auslauf",
     "f_outlet_temperature": "Auslauftemperatur (2. Fühler)",
     "f_show_outlet_temperature": "Kachel Auslauftemperatur",
@@ -877,6 +881,10 @@
     "wall_hot": "Wand zu heiß"
   },
   "editor": {
+    "show_tiles": "Kacheln anzeigen",
+    "unload_entity": "Schalter „Ausräumen“ (am Zyklusende eingeschaltet)",
+    "unload_label": "Text des Badges „Ausräumen“ (Standard: Wäsche aufhängen…)",
+    "unload_tap": "Ein Tippen auf die Karte schaltet den Schalter „Ausräumen“ aus",
     "room_temp_min": "Bereich der Wärmepumpe: min (°)",
     "room_temp_max": "Bereich der Wärmepumpe: max (°)",
     "garage_car_image": "Fahrzeugbild (Frontansicht, URL oder /local/-Datei)",

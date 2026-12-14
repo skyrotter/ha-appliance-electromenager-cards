@@ -1,5 +1,9 @@
 {
   "common": {
+    "unload_washer": "Ropa para tender",
+    "unload_dryer": "Ropa para sacar",
+    "unload_washer_dryer": "Ropa para sacar",
+    "unload_dishwasher": "Vajilla para guardar",
     "outlet_temp": "Salida",
     "f_outlet_temperature": "Temperatura de salida (2.ª sonda)",
     "f_show_outlet_temperature": "Mosaico temperatura de salida",
@@ -964,6 +968,10 @@
     "water_hot": "Agua demasiado caliente"
   },
   "editor": {
+    "show_tiles": "Mostrar los mosaicos",
+    "unload_entity": "Interruptor «para vaciar» (encendido al final del ciclo)",
+    "unload_label": "Texto de la insignia «para vaciar» (por defecto: Ropa para tender…)",
+    "unload_tap": "Un toque en la tarjeta apaga el interruptor «para vaciar»",
     "room_temp_min": "Rango de la bomba: mín (°)",
     "room_temp_max": "Rango de la bomba: máx (°)",
     "garage_car_image": "Imagen del coche (vista frontal, URL o archivo /local/)",

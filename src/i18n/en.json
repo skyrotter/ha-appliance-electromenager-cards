@@ -1,5 +1,9 @@
 {
   "common": {
+    "unload_washer": "Laundry to hang out",
+    "unload_dryer": "Laundry to take out",
+    "unload_washer_dryer": "Laundry to take out",
+    "unload_dishwasher": "Dishes to put away",
     "outlet_temp": "Outlet",
     "f_outlet_temperature": "Outlet temperature (2nd probe)",
     "f_show_outlet_temperature": "Outlet temperature tile",
@@ -969,6 +973,10 @@
     "water_hot": "Water too hot"
   },
   "editor": {
+    "show_tiles": "Show the tiles",
+    "unload_entity": "\"To unload\" switch (turned on at the end of the cycle)",
+    "unload_label": "\"To unload\" badge text (default: Laundry to hang out…)",
+    "unload_tap": "A tap on the card turns the \"to unload\" switch off",
     "room_temp_min": "Heat pump range: min (°)",
     "room_temp_max": "Heat pump range: max (°)",
     "confirm_action": "Ask for confirmation before the action",

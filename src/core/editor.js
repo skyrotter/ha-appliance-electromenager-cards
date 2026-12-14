@@ -232,6 +232,12 @@ function buildForm(kind) {
             { name: "pm25_max", selector: { number: { min: 5, max: 500, step: 1, mode: "box", unit_of_measurement: "µg/m³" } } },
             { name: "filter_alert", selector: { number: { min: 0, max: 50, step: 1, mode: "box", unit_of_measurement: "%" } } },
           ] : []),
+          ...(["washer", "dryer", "washer_dryer", "dishwasher"].includes(kind) ? [
+            // linge à étendre / vaisselle à ranger (#967) : interrupteur allumé en fin de cycle, éteint par un appui sur la carte
+            { name: "unload_entity", selector: { entity: { domain: ["input_boolean", "switch", "binary_sensor"] } } },
+            { name: "unload_label", selector: { text: {} } },
+            { name: "unload_tap", selector: { boolean: {} }, default: true },
+          ] : []),
           ...(kind === "tool_charger" ? [
             { name: "standby_threshold", selector: { number: { min: 0, max: 20, step: 0.1, mode: "box", unit_of_measurement: "W" } } },
           ] : []),

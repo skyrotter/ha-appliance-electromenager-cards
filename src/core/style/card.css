@@ -10,6 +10,13 @@
 /* carte plus haute que son contenu (grille en sections) : contenu centré verticalement ; « safe » garde le haut visible si ça déborde */
 ha-card { display: flex; flex-direction: column; justify-content: flex-start; height: 100%; cursor: pointer; overflow: hidden; container-type: inline-size; }
 :host([valign-center]) ha-card { justify-content: safe center; }
+/* linge à étendre / vaisselle à ranger (#967) : contour rouge et badge rouge */
+ha-card.ac-unload { outline: 2px solid var(--ac-alert, #e5484d); outline-offset: -2px; }
+.wrap.unload .status .dot { background: var(--ac-alert, #e5484d); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ac-alert, #e5484d) 25%, transparent); animation: ac-unload-pulse 1.6s ease-in-out infinite; }
+.wrap.unload .status > span:not(.dot) { color: #fff; background: var(--ac-alert, #e5484d); padding: 1px 8px; border-radius: 10px; font-weight: 600; }
+@keyframes ac-unload-pulse { 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--ac-alert, #e5484d) 10%, transparent); } }
+/* show_tiles: false : titre, état et dessin seulement (#967) */
+:host([no-tiles]) .stats { display: none !important; }
 .wrap { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 12px; --c: var(--ac-accent, var(--ac-active)); }
 .wrap.accent-heat { --c: var(--ac-accent, var(--ac-heat)); }
 .wrap.accent-cold { --c: var(--ac-accent, var(--ac-cold)); }

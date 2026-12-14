@@ -1,5 +1,9 @@
 {
   "common": {
+    "unload_washer": "Prádlo k pověšení",
+    "unload_dryer": "Prádlo k vyndání",
+    "unload_washer_dryer": "Prádlo k vyndání",
+    "unload_dishwasher": "Nádobí k uklizení",
     "outlet_temp": "Výstup",
     "f_outlet_temperature": "Výstupní teplota (2. čidlo)",
     "f_show_outlet_temperature": "Dlaždice výstupní teploty",
@@ -787,6 +791,10 @@
     "water_hot": "Voda příliš horká"
   },
   "editor": {
+    "show_tiles": "Zobrazit dlaždice",
+    "unload_entity": "Vypínač „k vyprázdnění“ (zapnutý na konci cyklu)",
+    "unload_label": "Text odznaku „k vyprázdnění“ (výchozí: Prádlo k pověšení…)",
+    "unload_tap": "Klepnutí na kartu vypne vypínač „k vyprázdnění“",
     "entity_room_temp": "Teplota místnosti (entita, vzduch čerpadla)",
     "room_temp_min": "Rozsah čerpadla: min (°)",
     "room_temp_max": "Rozsah čerpadla: max (°)",

@@ -1,5 +1,9 @@
 {
   "common": {
+    "unload_washer": "Roupa para estender",
+    "unload_dryer": "Roupa para tirar",
+    "unload_washer_dryer": "Roupa para tirar",
+    "unload_dishwasher": "Loiça para arrumar",
     "outlet_temp": "Saída",
     "f_outlet_temperature": "Temperatura de saída (2.ª sonda)",
     "f_show_outlet_temperature": "Mosaico temperatura de saída",
@@ -969,6 +973,10 @@
     "water_hot": "Água demasiado quente"
   },
   "editor": {
+    "show_tiles": "Mostrar os mosaicos",
+    "unload_entity": "Interruptor \"para esvaziar\" (ligado no fim do ciclo)",
+    "unload_label": "Texto do distintivo \"para esvaziar\" (predefinição: Roupa para estender…)",
+    "unload_tap": "Um toque no cartão desliga o interruptor \"para esvaziar\"",
     "room_temp_min": "Gama da bomba: mín (°)",
     "room_temp_max": "Gama da bomba: máx (°)",
     "garage_car_image": "Imagem do carro (vista frontal, URL ou ficheiro /local/)",

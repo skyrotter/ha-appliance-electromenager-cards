@@ -1,5 +1,9 @@
 {
   "common": {
+    "unload_washer": "Tvätt att hänga",
+    "unload_dryer": "Tvätt att ta ur",
+    "unload_washer_dryer": "Tvätt att ta ur",
+    "unload_dishwasher": "Disk att plocka ur",
     "outlet_temp": "Utlopp",
     "f_outlet_temperature": "Utloppstemperatur (2:a givare)",
     "f_show_outlet_temperature": "Ruta för utloppstemperatur",
@@ -969,6 +973,10 @@
     "water_hot": "Vattnet är för varmt"
   },
   "editor": {
+    "show_tiles": "Visa rutorna",
+    "unload_entity": "Brytare \"att tömma\" (slås på när programmet är klart)",
+    "unload_label": "Text på märket \"att tömma\" (standard: Tvätt att hänga…)",
+    "unload_tap": "Ett tryck på kortet stänger av brytaren \"att tömma\"",
     "room_temp_min": "Värmepumpens område: min (°)",
     "room_temp_max": "Värmepumpens område: max (°)",
     "confirm_action": "Be om bekräftelse före åtgärden",

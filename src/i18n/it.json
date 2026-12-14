@@ -1,5 +1,9 @@
 {
   "common": {
+    "unload_washer": "Bucato da stendere",
+    "unload_dryer": "Bucato da togliere",
+    "unload_washer_dryer": "Bucato da togliere",
+    "unload_dishwasher": "Stoviglie da riporre",
     "outlet_temp": "Uscita",
     "f_outlet_temperature": "Temperatura in uscita (2ª sonda)",
     "f_show_outlet_temperature": "Riquadro temperatura in uscita",
@@ -816,6 +820,10 @@
     "water_hot": "Acqua troppo calda"
   },
   "editor": {
+    "show_tiles": "Mostra i riquadri",
+    "unload_entity": "Interruttore «da svuotare» (acceso a fine ciclo)",
+    "unload_label": "Testo del badge «da svuotare» (predefinito: Bucato da stendere…)",
+    "unload_tap": "Un tocco sulla scheda spegne l'interruttore «da svuotare»",
     "entity_room_temp": "Temperatura del locale (entità, aria della pompa)",
     "room_temp_min": "Intervallo pompa: min (°)",
     "room_temp_max": "Intervallo pompa: max (°)",
