@@ -194,6 +194,21 @@ hour: 6
 ```
 Is the event the day before pickup (“Put the bins out”)? Add `calendar_offset: 1`.
 
+### Tap and hold actions
+A tap or a long press (0.5 s) anywhere on the card can run any standard Home Assistant action: open a calendar view, a pop-up (a `#hash` path for Bubble Card), a script…
+```yaml
+type: custom:appliance-poubelle-card
+bin: yellow
+days: [tuesday]
+tap_action:
+  action: navigate
+  navigation_path: /lovelace/calendar   # or "#bins" for a Bubble Card pop-up
+hold_action:
+  action: more-info
+  entity: calendar.bin_collections
+```
+Without `tap_action`, a tap opens the more-info window of `entity`, if there is one.
+
 ### Two cards side by side (sections view)
 ```yaml
 type: grid
@@ -234,7 +249,9 @@ cards:
 | `holiday_calendar` | entity | auto | Calendar of the Holiday integration |
 | `workday_calendar` | entity | auto | Calendar of the Workday integration (for `next_work_day`) |
 | `holiday_dates` | list | — | Extra dates treated as holidays, e.g. `["2026-12-24"]` |
-| `entity` | entity | — | Source of the next pickup (see below). Click opens more-info |
+| `entity` | entity | — | Source of the next pickup (see below). Click opens more-info, unless `tap_action` is set |
+| `tap_action` / `hold_action` | action | more-info of `entity` / — | Action on tap / long press (0.5 s) anywhere on the card: `more-info`, `toggle`, `navigate`, `url`, `perform-action`, `none` |
+| `confirm_action` / `confirm_text` | boolean / text | `false` / — | Ask for confirmation before the action, with an optional message |
 | `hour` | number | `9` (`18` for hazardous) | Time the truck comes (decimals allowed: `6.5` = 6:30) |
 | `calendar_filter` | text / list | — | With a `calendar.*` entity: only events whose title contains this text |
 | `calendar_offset` | number | `0` | Days between the calendar event and the pickup (`1` if the event is the day before) |
