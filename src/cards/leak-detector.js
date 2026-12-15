@@ -72,7 +72,7 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
 @keyframes lkwave{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(1.5)}}
 @keyframes lkrip{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(1.1)}}
 @keyframes lkdrop{0%{opacity:0;transform:translateY(0)}10%{opacity:1}90%{opacity:1;transform:translateY(62px)}100%{opacity:0;transform:translateY(66px)}}
-`;
+` + window.applianceOfflineCss;
 
   // modèles photo (option model) : photos détourées (webp transparent) d'appareils Zigbee posés au sol, à la place du palet.
   // ikea = IKEA BADRING (E2202) : boîtier ajouré à plat ; sonoff = Sonoff SNZB-05P : base à deux plots dorés ; x, y, w, h = place dans le dessin (le bas de l'appareil est dans la flaque), led = position du voyant d'état
@@ -130,7 +130,7 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
     setConfig(c) {
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
-      this._c = { battery_low: 20, freeze_temp: 3, show_status: true, show_since: true, show_probes: true, show_battery: true, show_temperature: true, show_humidity: true, show_buttons: true, ...c };
+      this._c = { battery_low: 20, freeze_temp: 3, show_status: true, show_offline_time: true, show_since: true, show_probes: true, show_battery: true, show_temperature: true, show_humidity: true, show_buttons: true, ...c };
       this._built = false;
       if (this._hass) this._render();
     }
@@ -176,8 +176,10 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
       // freeze_temp est en °C (doc) : on compare la mesure ramenée en °C, quelle que soit l'unité d'affichage
       const tempC = tc && tc.toC ? tc.toC(temp) : temp;
       const freeze = !isNaN(temp) && c.freeze_temp !== '' && c.freeze_temp != null && tempC <= Number(c.freeze_temp);
-      const st = !usable.length ? 'unavailable' : wet.length ? 'leak' : freeze ? 'freeze' : low ? 'low_battery' : 'dry';
-      return { st, probes, usable, wet, last: pick, bat, low, binLow, valveClosed, vS, temp, tc };
+      // hors ligne : toutes les sondes muettes, ou une partie seulement (« Sec » ne vaudrait que pour les autres)
+      const off = usable.length ? probes.filter((i) => window.applianceIsOffline(this._hass, i)) : probes, partial = usable.length > 0 && off.length > 0;
+      const st = !usable.length ? 'unavailable' : wet.length ? 'leak' : freeze ? 'freeze' : partial ? 'unavailable' : low ? 'low_battery' : 'dry';
+      return { st, probes, usable, wet, last: pick, bat, low, binLow, valveClosed, vS, temp, tc, off, partial };
     }
 
     _build() {
@@ -189,7 +191,7 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
         <div class="ctl" id="lkctl"><button id="lkvalve"><ha-icon icon="mdi:valve"></ha-icon><span></span></button><button id="lksiren"><ha-icon icon="mdi:volume-off"></ha-icon><span></span></button></div>
         <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
       </ha-card>`;
-      window.applianceBindIllus(this, root.querySelector('svg'), () => { const { wet, probes } = this._compute(); this._more(wet[0] || probes[0]); });
+      window.applianceBindIllus(this, root.querySelector('svg'), () => { const { wet, off, probes } = this._compute(); this._more(wet[0] || off[0] || probes[0]); });
       root.getElementById('lkvalve').addEventListener('click', () => {
         const id = this._c.entity_valve; if (!this._hass || !id) return;
         const dom = id.split('.')[0];
@@ -214,8 +216,9 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
     _render() {
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card;
-      const { st, probes, usable, wet, last, bat, low, binLow, valveClosed, vS, temp, tc } = this._compute();
-      card.className = `${st}${valveClosed ? ' valve_closed' : ''}${c.animations === false ? ' noanim' : ''}`;
+      const { st, probes, usable, wet, last, bat, low, binLow, valveClosed, vS, temp, tc, off, partial } = this._compute();
+      const offline = st === 'unavailable' && off.length > 0;
+      card.className = `${st}${offline ? ' offline' : ''}${offline && partial ? ' partial' : ''}${valveClosed ? ' valve_closed' : ''}${c.animations === false ? ' noanim' : ''}`;
       r.getElementById('lktitle').textContent = c.name || this._t('name');
       const badge = r.getElementById('lkbadge');
       badge.textContent = st === 'leak' && valveClosed ? this._t('leak_valve_closed') : this._t(st);
@@ -226,6 +229,7 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
         ? (probes.length > 1 ? this._t('leak_where').replace('{names}', wet.map((i) => this._name(i)).join(', ')) : this._t('leak_at').replace('{t}', this._time(last)))
           + (valveClosed ? ` · ${this._t('water_off')}` : '')
         : st === 'freeze' ? this._t('freeze_alert') : '';
+      if (offline) window.applianceOfflineAlert(al, this._hass, off, { t: (k) => this._l(k), lang: this._lang(), names: partial, time: c.show_offline_time });
       al.classList.toggle('on', !!al.textContent);
 
       const bv = r.getElementById('lkvalve'), bs = r.getElementById('lksiren');
@@ -296,7 +300,7 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
         ent('entity_humidity', 'sensor'),
         ...window.applianceActionFields,
         window.applianceLanguageField(T),
-        { type: 'grid', name: '', schema: [bool('show_status'), bool('show_since'), bool('show_probes'), bool('show_battery'), bool('show_temperature'), bool('show_humidity'), bool('show_buttons'), bool('animations')] },
+        { type: 'grid', name: '', schema: [bool('show_status'), bool('show_offline_time'), bool('show_since'), bool('show_probes'), bool('show_battery'), bool('show_temperature'), bool('show_humidity'), bool('show_buttons'), bool('animations')] },
       ].filter(Boolean);
       this._form.computeLabel = (s) => window.applianceEditorLabel(s.name, this._hass);
     }

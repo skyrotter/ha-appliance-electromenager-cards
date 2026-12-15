@@ -7,7 +7,7 @@
 
 Set `detector: gas` to use the same detector for natural gas (methane / LPG): the texts become **Gas!** / *Gas detected at {t}* and a gas cloud rises instead of smoke (`model: gas` also works and keeps the cylinder).
 
-On alarm, smoke rises, the red LED flashes, sound waves come out of the detector and the card gets a red outline. Carbon monoxide shows an orange gas cloud and orange waves. A test presses the button and sends blue waves. A fault or a low battery turns the LED orange and shows a symbol.
+On alarm, smoke rises, the red LED flashes, sound waves come out of the detector and the card gets a red outline. Carbon monoxide shows an orange gas cloud and orange waves, with the same red outline. A test presses the button and sends blue waves. A fault or a low battery turns the LED orange and shows a symbol.
 
 | Option | What it does |
 |---|---|
@@ -26,9 +26,12 @@ On alarm, smoke rises, the red LED flashes, sound waves come out of the detector
 | `entity_battery` | battery in % (low below `battery_low`, 20 %) or a battery `binary_sensor` (on = low) |
 | `entity_temperature` | temperature tile (many Zigbee detectors have one); `temperature_unit` to force °C / °F |
 | `labels` | overrides any text, the status ones too: `ok`, `alarm`, `alarm_at` (with `{t}`), `co`, `test`, `fault`, `low_battery`, and the tile labels (`since`, `battery`…) |
+| `show_offline_time` | how long the detector has been offline, in the warning banner (`true` by default) |
 | `show_status`, `show_since`, `show_co`, `show_battery`, `show_temperature`, `show_level`, `show_buttons`, `animations`, `language`, `illustration_size`, `transparent` | |
 
 States, by priority: **Smoke!**, **Carbon monoxide**, **Test**, **Fault**, **Low battery**, **OK**, **Unavailable**.
+
+**Offline detector**: when the smoke or CO sensor is `unavailable`, the card gets a dashed orange outline, a solid orange **Unavailable** badge and a banner with a disconnected icon, such as *Offline for 5 days*. If only one of the two is offline, the banner names it. The **Test** button is greyed out when its own entity is unavailable. An active alarm always comes first and keeps its solid, glowing red outline. The normal look comes back on its own with the connection. The duration is counted from the last state change known to Home Assistant, so it starts again after a Home Assistant restart. The detector may still sound its local alarm: only its monitoring is lost. Set the colour with `--appliance-warn-color`.
 
 ```yaml
 type: custom:appliance-smoke-detector-card

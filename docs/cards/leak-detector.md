@@ -12,9 +12,12 @@
 | `entity_battery` | battery in % or a battery `binary_sensor`; a list works too, the lowest one is shown. Low below `battery_low` (20 %) |
 | `entity_temperature` | temperature tile; **freezing risk** below `freeze_temp` (3 °C): frost on the pipe |
 | `entity_humidity` | humidity tile |
+| `show_offline_time` | how long the detector has been offline, in the warning banner (`true` by default) |
 | `show_status`, `show_since`, `show_probes`, `show_battery`, `show_temperature`, `show_humidity`, `show_buttons`, `animations`, `labels`, `language`, `illustration_size`, `transparent`, `temperature_unit` | |
 
 States, by priority: **Leak!** (or **Leak, valve closed**), **Freezing risk**, **Low battery**, **Dry**, **Unavailable**.
+
+**Offline detector**: when a probe is `unavailable`, the card gets a dashed orange outline, a solid orange **Unavailable** badge and a banner with a disconnected icon, such as *Offline for 5 days*. With several probes, the banner names the ones that are offline. An active alarm always comes first and keeps its solid, glowing red outline. The normal look comes back on its own with the connection. The duration is counted from the last state change known to Home Assistant, so it starts again after a Home Assistant restart. The detector may still sound its local alarm: only its monitoring is lost. Set the colour with `--appliance-warn-color`.
 
 ```yaml
 type: custom:appliance-leak-detector-card
