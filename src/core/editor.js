@@ -257,6 +257,7 @@ function buildForm(kind) {
               { value: "echo_show_5", label: "Amazon Echo Show 5" }, { value: "echo_show_8", label: "Amazon Echo Show 8" },
               { value: "echo_show_10", label: "Amazon Echo Show 10" }, { value: "echo_show_11", label: "Amazon Echo Show 11" },
               { value: "echo_show_15", label: "Amazon Echo Show 15" }, { value: "echo_spot", label: "Amazon Echo Spot" },
+              { value: "fire_tv_cube", label: "Amazon Fire TV Cube (3e gén. / 3rd gen)" }, { value: "fire_tv_cube_2", label: "Amazon Fire TV Cube (2e gén. / 2nd gen)" },
               { value: "nest_mini", label: "Google Nest Mini" }, { value: "nest_audio", label: "Google Nest Audio" },
               { value: "nest_hub", label: "Google Nest Hub (7\")" }, { value: "nest_hub_2", label: "Google Nest Hub (2e gén. / 2nd gen)" },
               { value: "nest_hub_max", label: "Google Nest Hub Max" },

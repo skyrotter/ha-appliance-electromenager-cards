@@ -2,11 +2,12 @@
 
 ![Smart speaker cards](../smart-speaker.png)
 
-`custom:appliance-smart-speaker-card`: a smart speaker drawn from a **real product photo**, picked with `model` in the visual editor. 34 models:
+`custom:appliance-smart-speaker-card`: a smart speaker drawn from a **real product photo**, picked with `model` in the visual editor. 43 models:
 
 | Brand | `model` |
 |---|---|
 | Amazon Echo | `echo_pop`, `echo_dot` (5th gen with the clock display), `echo_dot_5` (5th gen without clock), `echo_dot_3` (3rd gen, fabric), `echo_plus_2` (Echo Plus, 2nd gen), `echo_flex` (Echo Flex, drawn), `echo_show_5`, `echo_show_8`, `echo_show_10`, `echo_show_11`, `echo_show_15`, `echo_spot` |
+| Amazon Fire TV | `fire_tv_cube` (Fire TV Cube, 3rd gen, fabric front, drawn), `fire_tv_cube_2` (2nd gen, glossy black, drawn) |
 | Google Nest | `nest_mini`, `nest_audio`, `nest_hub` (7"), `nest_hub_2` (2nd gen), `nest_hub_max` |
 | IKEA SYMFONISK | `symfonisk_frame` (picture frame speaker: a reflection sweeps the panel), `symfonisk_lamp` (table lamp: the shade glows warm; with the optional `light` option, the lit tube follows your lamp's `light` entity: on / off and brightness), `symfonisk_bookshelf` (bookshelf speaker: indicator and bass pump) |
 | Sonos | `sonos_play_1`, `sonos_play_3`, `sonos_play_5`, `sonos_one`, `sonos_one_sl`, `sonos_era_100`, `sonos_era_300`, `sonos_five`, `sonos_roam`, `sonos_beam` (Beam / Arc), `sonos_sub_mini`, `sonos_sub` |
@@ -17,10 +18,10 @@
 
 ![Samsung HW-Q800C soundbar, photo and SVG versions](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/soundbar-samsung-hw-q800c.gif)
 
-Without `model`, the card guesses from the entity id: `sonos` → Sonos One, `homepod` → HomePod (or HomePod mini), `devialet` / `phantom` → Phantom II, `nest` / `google` → Nest Mini, otherwise Echo Dot. `style` is accepted as an alias of `model`.
+Without `model`, the card guesses from the entity id: `fire_tv_cube` → Fire TV Cube, `sonos` → Sonos One, `homepod` → HomePod (or HomePod mini), `devialet` / `phantom` → Phantom II, `nest` / `google` → Nest Mini, otherwise Echo Dot. `style` is accepted as an alias of `model`.
 
 States and animations:
-- **Playing**: sound waves come out of the speaker, faster and brighter as the volume goes up. Echo Pop / Dot: the blue light ring breathes; Echo Flex: the light bar at the top breathes. Echo Show, Echo Spot and Nest Hub: a light sweep, a glow and an equalizer on the screen. Nest Mini / Audio: the 4 white dots light up in a wave. Sonos: the speaker pumps with the bass (more on the subs), the white status light breathes. Devialet Phantom: the speaker pumps with the bass. HomePod: the Siri glow on top swirls and breathes.
+- **Playing**: sound waves come out of the speaker, faster and brighter as the volume goes up. Echo Pop / Dot: the blue light ring breathes; Echo Flex / Fire TV Cube: the light bar at the top breathes. Echo Show, Echo Spot and Nest Hub: a light sweep, a glow and an equalizer on the screen. Nest Mini / Audio: the 4 white dots light up in a wave. Sonos: the speaker pumps with the bass (more on the subs), the white status light breathes. Devialet Phantom: the speaker pumps with the bass. HomePod: the Siri glow on top swirls and breathes.
 - **Muted**: no waves, dimmed lights; the mute button is lit and the volume tile is highlighted.
 - **Paused / idle**: dimmed, no waves.
 - **Standby / off / unavailable**: greyed out, black screen.
