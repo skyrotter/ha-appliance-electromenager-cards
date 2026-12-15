@@ -587,6 +587,17 @@ c=card('garland',{entity:'light.g'},[mk('light.g','off')]); ok('garland off',has
  c=card('smoke-detector',{entity_smoke:'binary_sensor.s',entity_battery:'sensor.b'},[mk('binary_sensor.s','on'),mk('sensor.b',8,{unit_of_measurement:'%'})]); ok('smoke alarm wins over battery',/^alarm/.test(hc(c)),hc(c));
  c=card('smoke-detector',{entity_smoke:'binary_sensor.s'},[mk('binary_sensor.s','unavailable')]); ok('smoke unavailable',/^unavailable/.test(hc(c)),hc(c));
  c=card('smoke-detector',{entity_smoke:'binary_sensor.s',model:'round'},[mk('binary_sensor.s','off')],'en'); ok('smoke round model + english',!c.sr.querySelector('#sdmesh')&&!!c.sr.querySelector('#sdbody')&&bd(c)==='OK',bd(c));
+ {const ago=(h)=>({last_changed:new Date(Date.now()-h*36e5-5e3).toISOString()}), od=(id,s,h,a)=>({...mk(id,s,a),...ago(h)});
+  c=card('smoke-detector',{entity_smoke:'binary_sensor.s',entity_test_button:'button.t'},[od('binary_sensor.s','unavailable',120),mk('button.t','unavailable')]);
+  ok('#982 smoke offline: banner + duration',/^unavailable offline/.test(hc(c))&&!/partial/.test(hc(c))&&al(c).replace(/\s/g,' ')==='Hors ligne depuis 5 jours'&&!!c.sr.querySelector('#sdalert ha-icon'),hc(c)+' '+al(c));
+  ok('#982 smoke offline: dashed outline',getComputedStyle(c.sr.querySelector('ha-card')).outlineStyle==='dashed');
+  c.sr.getElementById('sdtest').click(); ok('#982 test button disabled when unavailable',c.sr.getElementById('sdtest').disabled&&!c.h.calls.length);
+  c.el.hass={...c.h,states:{'binary_sensor.s':mk('binary_sensor.s','off'),'button.t':mk('button.t','unknown')}};
+  ok('#982 smoke back online: normal look',/^ok/.test(hc(c))&&!/offline/.test(hc(c))&&!al(c)&&!c.sr.getElementById('sdtest').disabled,hc(c)+' '+al(c));
+  c=card('smoke-detector',{entity_smoke:'binary_sensor.s',show_offline_time:false},[od('binary_sensor.s','unavailable',120)]); ok('#982 show_offline_time: false',al(c).replace(/\s/g,' ')==='Hors ligne',al(c));
+  c=card('smoke-detector',{entity_smoke:'binary_sensor.s',entity_co:'sensor.co'},[od('binary_sensor.s','unavailable',3,{friendly_name:'Chambre'}),mk('sensor.co',5,{unit_of_measurement:'ppm'})]); ok('#982 smoke offline, CO online: not OK',/^unavailable offline partial/.test(hc(c))&&al(c).replace(/\s/g,' ')==='Chambre · Hors ligne depuis 3 heures',hc(c)+' '+al(c));
+  c=card('smoke-detector',{entity_smoke:'binary_sensor.s',entity_co:'sensor.co'},[od('binary_sensor.s','unavailable',3),mk('sensor.co',85,{unit_of_measurement:'ppm'})]); ok('#982 CO alarm wins over offline smoke',/^co/.test(hc(c))&&!/offline/.test(hc(c)),hc(c));
+  c=card('smoke-detector',{},[]); ok('#982 no entity set: no warning',/^unavailable/.test(hc(c))&&!/offline/.test(hc(c)),hc(c));}
  document.querySelectorAll('appliance-smoke-detector-card').forEach((e)=>e.remove());
 }
 // boîte aux lettres BOKS (box_model: boks) : photo, porte, bouton d'ouverture, dernière ouverture, pile faible
@@ -1087,6 +1098,10 @@ c=card('garland',{entity:'light.g'},[mk('light.g','off')]); ok('garland off',has
  c=card('leak-detector',{entity_leak:'binary_sensor.l',entity_battery:['sensor.b1','sensor.b2']},[mk('binary_sensor.l','off'),mk('sensor.b1',80,{unit_of_measurement:'%'}),mk('sensor.b2',9,{unit_of_measurement:'%'})]);
  ok('leak lowest battery',/^low_battery/.test(hc(c))&&/9/.test(c.sr.querySelector('[data-k=battery]').textContent),hc(c));
  c=card('leak-detector',{entity_leak:'binary_sensor.l'},[mk('binary_sensor.l','unavailable')]); ok('leak unavailable',/^unavailable/.test(hc(c)),hc(c));
+ {const od=(id,s,h,a)=>({...mk(id,s,a),last_changed:new Date(Date.now()-h*36e5-5e3).toISOString()});
+  c=card('leak-detector',{entity_leak:'binary_sensor.l'},[od('binary_sensor.l','unavailable',48)],'en'); ok('#982 leak offline: banner + duration',/^unavailable offline/.test(hc(c))&&al(c).replace(/\s/g,' ')==='Offline for 2 days',hc(c)+' '+al(c));
+  c=card('leak-detector',{entity_leak:['binary_sensor.a','binary_sensor.b']},[mk('binary_sensor.a','off'),od('binary_sensor.b','unavailable',48,{friendly_name:'Cave'})]); ok('#982 one probe offline: named, not dry',/^unavailable offline partial/.test(hc(c))&&al(c).replace(/\s/g,' ')==='Cave · Hors ligne depuis 2 jours',hc(c)+' '+al(c));
+  c=card('leak-detector',{entity_leak:['binary_sensor.a','binary_sensor.b']},[mk('binary_sensor.a','on'),od('binary_sensor.b','unavailable',48)]); ok('#982 leak wins over offline probe',/^leak/.test(hc(c))&&!/offline/.test(hc(c)),hc(c));}
  document.querySelectorAll('appliance-leak-detector-card').forEach((e)=>e.remove());
 }
 // fenêtre de toit, volet seul : boutons actifs selon la position du volet, commandes envoyées au volet

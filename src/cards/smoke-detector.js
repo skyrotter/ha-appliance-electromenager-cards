@@ -75,7 +75,7 @@ svg{display:block;width:100%;max-width:calc(200px * var(--illus-scale,1));height
 @keyframes sdsmoke{0%{opacity:0;transform:translate(0,40px) scale(.6)}25%{opacity:.85}100%{opacity:0;transform:translate(0,-8px) scale(1.4)}}
 @keyframes sdpress{0%,100%{transform:scale(1)}30%{transform:scale(.85)}}
 @keyframes sdgas{0%,100%{opacity:0;transform:translateY(20px)}50%{opacity:.6;transform:translateY(0)}}
-`;
+` + window.applianceOfflineCss;
 
   /* éléments communs aux deux modèles : plafond, fumée, gaz, ondes, pictogrammes pile / défaut */
   const DEFS = `<linearGradient id="sdceil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4252"/><stop offset="1" stop-color="#262c38"/></linearGradient>
@@ -148,7 +148,7 @@ svg{display:block;width:100%;max-width:calc(200px * var(--illus-scale,1));height
     setConfig(c) {
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
-      this._c = { model: 'cylinder', co_threshold: 50, battery_low: 20, show_status: true, show_since: true, show_co: true, show_battery: true, show_temperature: true, show_level: true, show_buttons: true, ...c };
+      this._c = { model: 'cylinder', co_threshold: 50, battery_low: 20, show_status: true, show_offline_time: true, show_since: true, show_co: true, show_battery: true, show_temperature: true, show_level: true, show_buttons: true, ...c };
       // mode gaz : detector: gas, ou model: gas (alias) ; le dessin reste celui du détecteur de fumée
       if (c.model === 'gas') this._c.model = 'cylinder', this._c.detector = 'gas';
       this._built = false;
@@ -206,9 +206,12 @@ svg{display:block;width:100%;max-width:calc(200px * var(--illus-scale,1));height
       const bS = this._st(c.entity_battery), bat = this._num(bS);
       const batBinary = !!bS && /^binary_sensor\./.test(c.entity_battery);
       const low = batBinary ? this._on(bS) : !isNaN(bat) && bat < Number(c.battery_low);
-      const st = !this._ok(sS) && !this._ok(coS) ? 'unavailable' : smoke ? 'alarm' : co ? 'co' : test ? 'test' : fault ? 'fault' : low ? 'low_battery' : 'ok';
+      // hors ligne : tous les capteurs (fumée, CO) muets, ou une partie seulement (l'autre ne doit pas faire croire que tout va bien)
+      const ids = [c.entity_smoke, c.entity_co].filter(Boolean), dead = !this._ok(sS) && !this._ok(coS);
+      const off = dead ? ids : ids.filter((i) => window.applianceIsOffline(this._hass, i)), partial = !dead && off.length > 0;
+      const st = dead ? 'unavailable' : smoke ? 'alarm' : co ? 'co' : test ? 'test' : partial ? 'unavailable' : fault ? 'fault' : low ? 'low_battery' : 'ok';
       const vS = this._st(c.entity_valve), valveClosed = this._ok(vS) && /^(off|closed|closing)$/i.test(String(vS.state));
-      return { st, sS, coS, coPpm, coNumeric, bS, bat, batBinary, low, valveClosed };
+      return { st, sS, coS, coPpm, coNumeric, bS, bat, batBinary, low, valveClosed, off, partial };
     }
 
     _build() {
@@ -240,8 +243,9 @@ svg{display:block;width:100%;max-width:calc(200px * var(--illus-scale,1));height
     _render() {
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card;
-      const { st, sS, coS, coPpm, coNumeric, bS, bat, batBinary, low, valveClosed } = this._compute();
-      card.className = st + (c.detector === 'gas' ? ' gas' : '') + (c.animations === false ? ' noanim' : '');
+      const { st, sS, coS, coPpm, coNumeric, bS, bat, batBinary, low, valveClosed, off, partial } = this._compute();
+      const offline = st === 'unavailable' && off.length > 0;
+      card.className = st + (offline ? ' offline' : '') + (offline && partial ? ' partial' : '') + (c.detector === 'gas' ? ' gas' : '') + (c.animations === false ? ' noanim' : '');
       r.getElementById('sdtitle').textContent = c.name || this._t('name');
       const badge = r.getElementById('sdbadge');
       badge.textContent = this._t(st);
@@ -251,6 +255,7 @@ svg{display:block;width:100%;max-width:calc(200px * var(--illus-scale,1));height
       al.textContent = st === 'alarm' ? this._t('alarm_at').replace('{t}', this._time(sS.last_changed))
         : st === 'co' ? (coNumeric ? this._t('co_ppm').replace('{n}', String(Math.round(coPpm))) : this._t('co_detected'))
           : st === 'fault' ? this._t('fault_detail') : '';
+      if (offline) window.applianceOfflineAlert(al, this._hass, off, { t: (k) => this._t(k), lang: this._lang(), names: partial, time: c.show_offline_time });
       al.classList.toggle('on', !!al.textContent);
 
       // « Tester » hors alarme, « Couper l'alarme » seulement pendant une alarme
@@ -262,6 +267,7 @@ svg{display:block;width:100%;max-width:calc(200px * var(--illus-scale,1));height
       bv.querySelector('span').textContent = this._t(valveClosed ? 'open_valve' : 'close_valve');
       bt.classList.toggle('hide', !c.entity_test_button || alarming);
       bm.classList.toggle('hide', !(c.entity_silence || c.entity_siren) || !alarming);
+      bt.disabled = !!c.entity_test_button && window.applianceIsOffline(this._hass, c.entity_test_button);
       bt.querySelector('span').textContent = this._t('test_button');
       bm.querySelector('span').textContent = this._t('silence');
       r.getElementById('sdctl').classList.toggle('hide', c.show_buttons === false || (bt.classList.contains('hide') && bm.classList.contains('hide') && bv.classList.contains('hide')));
@@ -330,7 +336,7 @@ svg{display:block;width:100%;max-width:calc(200px * var(--illus-scale,1));height
         window.applianceTempField,
         ...window.applianceActionFields,
         window.applianceLanguageField(T),
-        { type: 'grid', name: '', schema: [bool('show_status'), bool('show_since'), bool('show_co'), bool('show_battery'), bool('show_temperature'), bool('show_level'), bool('show_buttons'), bool('animations')] },
+        { type: 'grid', name: '', schema: [bool('show_status'), bool('show_offline_time'), bool('show_since'), bool('show_co'), bool('show_battery'), bool('show_temperature'), bool('show_level'), bool('show_buttons'), bool('animations')] },
       ].filter(Boolean);
       this._form.computeLabel = (s) => window.applianceEditorLabel(s.name, this._hass);
     }

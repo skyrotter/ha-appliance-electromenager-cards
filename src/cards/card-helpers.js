@@ -314,6 +314,34 @@
     box.addEventListener('click', go);
     box.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(e); } });
   };
+  // Détecteurs de sécurité (fumée, CO, fuite) hors ligne : contour en tirets, badge plein et bandeau avec la durée (#982).
+  // Alarme en cours : contour rouge continu et lumineux, badge rouge plein, toujours plus visible que « hors ligne ».
+  window.applianceOfflineCss = `
+ha-card:is(.alarm,.co,.leak){--ac-al:var(--appliance-alert-color,#db4437);box-shadow:0 0 0 2px var(--ac-al),0 0 24px color-mix(in srgb,var(--ac-al) 50%,transparent)}
+:is(.alarm,.co,.leak) .badge{background:var(--ac-al);color:#fff}
+:is(.alarm,.co,.leak) .alert{color:var(--ac-al);font-size:13px;line-height:17px;font-weight:600}
+ha-card.offline{--ac-off:var(--appliance-warn-color,#ffa000);outline:2px dashed var(--ac-off);outline-offset:-2px}
+.offline .badge{background:var(--ac-off);color:#1f1300}
+.offline .alert.on{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px;padding:6px 10px;border-radius:10px;
+  background:color-mix(in srgb,var(--ac-off) 22%,transparent);color:var(--primary-text-color);font-size:13px;line-height:17px;font-weight:600;text-align:start}
+.offline .alert ha-icon{--mdc-icon-size:22px;flex:none;color:var(--ac-off)}.offline .alert span{min-width:0;overflow-wrap:anywhere}
+.offline.partial svg{filter:none}
+.ctl button:disabled{opacity:.45;cursor:not-allowed}`;
+  // entité absente ou « unavailable » ; « unknown » n'en fait pas partie (bouton jamais pressé, capteur pas encore lu)
+  window.applianceIsOffline = (hass, id) => { const s = hass && hass.states[id]; return !s || String(s.state).toLowerCase() === 'unavailable'; };
+  // bandeau : « Hors ligne depuis 5 jours », précédé des noms quand une partie seulement des capteurs est coupée ; durée = la plus longue coupure
+  window.applianceOfflineAlert = (box, hass, ids, { t, lang, names, time }) => {
+    const ms = Date.now() - Math.min(...ids.map((i) => Date.parse(hass.states[i] && hass.states[i].last_changed)).filter((v) => !isNaN(v)));
+    const [n, unit] = ms >= 864e5 ? [ms / 864e5, 'day'] : ms >= 36e5 ? [ms / 36e5, 'hour'] : [ms / 6e4, 'minute'];
+    let txt = t('offline');
+    if (time !== false && isFinite(n) && n >= 1) {
+      try { txt = t('offline_for').replace('{t}', new Intl.NumberFormat(lang, { style: 'unit', unit, unitDisplay: 'long' }).format(Math.floor(n))); } catch (e) { /* unité non gérée : texte sans durée */ }
+    }
+    if (names) txt = `${ids.map((i) => (hass.states[i] && hass.states[i].attributes && hass.states[i].attributes.friendly_name) || i).join(', ')} · ${txt}`;
+    const ic = document.createElement('ha-icon'), sp = document.createElement('span');
+    ic.setAttribute('icon', 'mdi:lan-disconnect'); sp.textContent = txt;
+    box.replaceChildren(ic, sp);
+  };
   const ACT = ['more-info', 'toggle', 'navigate', 'url', 'perform-action', 'none'];
   window.applianceActionFields = [...['tap_action', 'hold_action'].map((name) => ({ name, selector: { ui_action: { actions: ACT } } })), { name: 'confirm_action', selector: { boolean: {} } }, { name: 'confirm_text', selector: { text: {} } }];
   const dfltEntity = (c) => {
