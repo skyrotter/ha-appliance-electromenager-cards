@@ -31,6 +31,8 @@ On alarm, smoke rises, the red LED flashes, sound waves come out of the detector
 
 States, by priority: **Smoke!**, **Carbon monoxide**, **Test**, **Fault**, **Low battery**, **OK**, **Unavailable**.
 
+![Smoke and leak detectors: normal, offline, alarm](../982-detector-offline.gif)
+
 **Offline detector**: when the smoke or CO sensor is `unavailable`, the card gets a dashed orange outline, a solid orange **Unavailable** badge and a banner with a disconnected icon, such as *Offline for 5 days*. If only one of the two is offline, the banner names it. The **Test** button is greyed out when its own entity is unavailable. An active alarm always comes first and keeps its solid, glowing red outline. The normal look comes back on its own with the connection. The duration is counted from the last state change known to Home Assistant, so it starts again after a Home Assistant restart. The detector may still sound its local alarm: only its monitoring is lost. Set the colour with `--appliance-warn-color`.
 
 ```yaml
