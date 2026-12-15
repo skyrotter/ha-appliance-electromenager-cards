@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'">
+<title>Réglages du widget</title>
+<link rel="stylesheet" href="settings.css">
+</head>
+<body>
+<form id="conn">
+  <h1>Home Assistant</h1>
+  <label>Adresse <input id="url" type="url" required placeholder="http://homeassistant.local:8123"></label>
+  <label>Jeton d'accès longue durée <input id="token" type="password" autocomplete="off"></label>
+  <p class="hint">Dans Home Assistant : ton profil, onglet Sécurité, « Créer un jeton ». Il est chiffré par Windows avant d'être enregistré sur ce PC.</p>
+  <div class="row"><button>Connecter</button><span id="status" role="status"></span></div>
+</form>
+<form id="card">
+  <h1>Lave-linge</h1>
+  <label>Nom <input id="name" placeholder="Lave-linge"></label>
+  <label>Puissance <input id="power" list="l-power" placeholder="sensor.prise_lave_linge_puissance"></label>
+  <label>État <input id="entity" list="l-any" placeholder="facultatif si la puissance est renseignée"></label>
+  <label>Énergie <input id="energy" list="l-energy" placeholder="facultatif"></label>
+  <label>Temps restant <input id="remaining" list="l-any" placeholder="facultatif"></label>
+  <label>Prise (bouton marche/arrêt) <input id="switch" list="l-switch" placeholder="facultatif"></label>
+  <div class="row"><button>Enregistrer</button><button id="demo" type="button" class="alt">Revenir à la démo</button><span id="saved" role="status"></span></div>
+</form>
+<datalist id="l-any"></datalist><datalist id="l-power"></datalist><datalist id="l-energy"></datalist><datalist id="l-switch"></datalist>
+<script type="module" src="settings.js"></script>
+</body>
+</html>

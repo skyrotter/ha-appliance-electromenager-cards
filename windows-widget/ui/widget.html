@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: http: https:; font-src 'self' data:; connect-src 'self'">
+<title>Appliance Widget</title>
+<link rel="stylesheet" href="widget.css">
+</head>
+<body>
+<div id="bar">
+  <span id="grip"></span>
+  <span id="badge" hidden></span>
+  <button id="top" type="button" aria-label="Toujours au premier plan" title="Toujours au premier plan"><ha-icon icon="mdi:pin-outline"></ha-icon></button>
+  <button id="gear" type="button" aria-label="Réglages" title="Réglages"><ha-icon icon="mdi:cog-outline"></ha-icon></button>
+</div>
+<main id="card"></main>
+<script type="module" src="widget.js"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+:root {
+  --primary-color: #03a9f4; --error-color: #db4437; --success-color: #43a047; --disabled-text-color: #8a8a8a;
+  --primary-text-color: #1d2125; --secondary-text-color: #5c646d; --card-background-color: #ffffff; --line: rgba(127,127,127,.28);
+}
+:root.dark { --primary-text-color: #e6e6e6; --secondary-text-color: #a3a9b0; --card-background-color: #1c1f23; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: transparent; overflow: hidden; }
+body { font: 14px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; color: var(--primary-text-color); user-select: none; padding: 4px; }
+/* barre de déplacement : Windows ne signale pas le survol d'une zone « drag », elle reste donc toujours visible */
+#bar {
+  display: flex; align-items: center; gap: 4px; height: 26px; padding: 0 4px 0 10px; margin-bottom: 4px; border-radius: 10px;
+  background: var(--card-background-color); border: 1px solid var(--line); -webkit-app-region: drag;
+}
+#grip { width: 32px; height: 4px; border-radius: 2px; background: var(--line); margin-right: auto; }
+#badge { font-size: 11px; font-weight: 600; color: var(--secondary-text-color); margin-right: 4px; }
+#badge.bad { color: var(--error-color); }
+#bar button {
+  -webkit-app-region: no-drag; width: 24px; height: 22px; padding: 0; border: 0; border-radius: 6px; background: none;
+  color: var(--secondary-text-color); cursor: pointer; display: grid; place-items: center; --mdc-icon-size: 16px;
+}
+#bar button:hover { background: rgba(127,127,127,.2); color: var(--primary-text-color); }
+#bar button:focus-visible { outline: 2px solid var(--primary-color); }
+#bar button[aria-pressed="true"] { color: var(--primary-color); }
+ha-card { display: block; background: var(--card-background-color); border: 1px solid var(--line); border-radius: 12px; }
+/* données figées : la carte est grisée tant que la connexion n'est pas revenue */
+#card.stale { filter: grayscale(1) brightness(.8); }

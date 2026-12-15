@@ -2,3 +2,4 @@
 # du Marketplace de Home Assistant, qui installe la carte depuis cette archive (pas de fichier attaché aux releases)
 docs/ export-ignore
 tests/ export-ignore
+windows-widget/ export-ignore
