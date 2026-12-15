@@ -16,6 +16,8 @@
 | Google | `nest_mini`: `finish` `chalk` (default), `charcoal`, `coral` or `sky` |
 | Apple | `homepod` (2nd gen): `finish` `midnight` (default) or `white`; `homepod_mini` (mini 2): `white` (default), `pink`, `green`, `blue`, `midnight` or `yellow` |
 
+![Amazon Fire TV Cube, 3rd and 2nd gen, playing](../977-fire-tv-cube.gif)
+
 ![Samsung HW-Q800C soundbar, photo and SVG versions](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/soundbar-samsung-hw-q800c.gif)
 
 Without `model`, the card guesses from the entity id: `fire_tv_cube` → Fire TV Cube, `sonos` → Sonos One, `homepod` → HomePod (or HomePod mini), `devialet` / `phantom` → Phantom II, `nest` / `google` → Nest Mini, otherwise Echo Dot. `style` is accepted as an alias of `model`.
