@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self'">
+<title>Réglages des widgets</title>
+<link rel="stylesheet" href="settings.css">
+</head>
+<body>
+<p id="outside">Cette page est un simple aperçu : elle ne peut rien connecter ici. Lance l'app avec <b>npm start</b>, puis clique sur la roue dentée du widget.</p>
+<main id="app" hidden>
+  <details id="ha">
+    <summary>Home Assistant <span id="status" role="status"></span></summary>
+    <form id="conn">
+      <label>Adresse <input id="url" type="text" required spellcheck="false" placeholder="http://homeassistant.local:8123"></label>
+      <label>Jeton d'accès longue durée <input id="token" type="password" autocomplete="off"></label>
+      <p class="hint">Dans Home Assistant : ton profil, onglet Sécurité, « Créer un jeton ». Il est chiffré par Windows avant d'être enregistré sur ce PC.</p>
+      <div class="row"><button>Connecter</button><span id="error" class="bad" role="alert"></span></div>
+    </form>
+  </details>
+  <section id="widgets">
+    <label>Widget à régler <select id="widget"></select></label>
+    <div class="row"><button id="add" type="button">Ajouter un widget</button><button id="remove" type="button" class="alt">Supprimer ce widget</button></div>
+  </section>
+  <p id="wait" class="hint">Connecte d'abord Home Assistant pour choisir une carte et ses entités.</p>
+  <section id="auto" hidden>
+    <label>Remplir depuis un appareil <select id="device"></select></label>
+    <p id="found" class="hint" role="status"></p>
+  </section>
+  <section id="editor" hidden></section>
+  <p id="saved" class="hint" hidden>Chaque changement s'applique tout de suite au widget.</p>
+</main>
+<script type="module" src="settings.js"></script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+:root {
+  color-scheme: dark;
+  --primary-color: #03a9f4; --error-color: #ff8a80; --primary-text-color: #e6e6e6; --secondary-text-color: #98a0a8;
+  --card-background-color: #202429; --secondary-background-color: #202429; --line: #3b4148; --divider-color: #3b4148;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; padding: 20px 24px; background: #16181b; color: #e6e6e6; font: 14px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+label, .legend { display: block; color: #b4bac1; }
+input, select, textarea { display: block; width: 100%; margin-top: 4px; padding: 7px 10px; font: inherit; color: #e6e6e6; background: #202429; border: 1px solid #3b4148; border-radius: 6px; }
+textarea { font-family: Consolas, monospace; font-size: 13px; resize: vertical; }
+input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: #03a9f4; }
+input[type="color"] { width: 48px; height: 32px; padding: 2px; }
+input.unknown { border-color: #ff8a80; }
+:is(input, select, textarea, button, summary):focus-visible { outline: 2px solid #03a9f4; outline-offset: 1px; }
+button { padding: 7px 16px; font: inherit; font-weight: 600; border: 0; border-radius: 6px; background: #03a9f4; color: #06222f; cursor: pointer; }
+button.alt { background: #30353b; color: #e6e6e6; }
+button:disabled { opacity: .45; cursor: default; }
+summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+#status { font-weight: 400; margin-left: 8px; }
+#conn > label, section > label { margin: 10px 0 12px; }
+.hint { margin: 4px 0 0; font-size: 12.5px; color: #98a0a8; }
+#conn .hint { margin: -4px 0 12px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+#widgets, #editor { margin-top: 16px; padding-top: 16px; border-top: 1px solid #30353b; }
+#wait, #saved { margin-top: 16px; }
+.bad { color: #ff8a80; }
+.good { color: #81c995; }
+/* formulaires des cartes */
+ha-form { display: block; }
+ha-form .field { margin-bottom: 12px; min-width: 0; }
+ha-form .inline label, ha-form .check { display: flex; align-items: center; gap: 8px; }
+ha-form .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0 12px; align-items: end; }
+ha-form details { margin-bottom: 12px; padding: 6px 12px; border: 1px solid #30353b; border-radius: 8px; }
+ha-form summary { margin-bottom: 6px; }
+/* réglages du sélecteur de cartes de Home Assistant : sans objet ici */
+appliance-card-editor > div { display: none; }
+#auto { margin-bottom: 16px; padding: 4px 12px 10px; border: 1px solid #30353b; border-radius: 8px; }

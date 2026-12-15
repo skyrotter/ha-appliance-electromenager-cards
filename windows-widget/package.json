@@ -1,0 +1,19 @@
+{
+  "name": "ha-appliance-desktop-widget",
+  "productName": "Appliance Widget",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Widget de bureau Windows qui affiche une carte Appliance, en direct depuis Home Assistant",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node test.cjs && node test-autofill.mjs"
+  },
+  "dependencies": {
+    "@mdi/svg": "7.4.47",
+    "js-yaml": "4.3.3"
+  },
+  "devDependencies": {
+    "electron": "45.7.0"
+  }
+}
