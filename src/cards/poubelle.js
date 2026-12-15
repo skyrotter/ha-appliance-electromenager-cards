@@ -551,6 +551,7 @@ class PoubelleCardEditor extends HTMLElement {
       if (mode === 'next_work_day') s.push({ name: 'workday_calendar', selector: { entity: { filter: { domain: 'calendar', integration: 'workday' } } } });
     }
     s.push(
+      ...window.applianceActionFields,
       { type: 'grid', name: '', schema: [
         { name: 'hour', selector: { number: { min: 0, max: 23.5, step: 0.5, mode: 'box' } } },
         ...(entity && !entity.startsWith('calendar.') ? [{ name: 'interval', selector: { number: { min: 1, max: c.container === 'hazardous' ? 366 : 60, mode: 'box' } } }] : []),
@@ -566,7 +567,8 @@ class PoubelleCardEditor extends HTMLElement {
 
   async _render() {
     if (!this._hass || !this._config) return;
-    await ensureForm();
+    // libellés tap_action / hold_action / confirmation : partagés avec les autres cartes (editor-labels, chargé à la demande)
+    await Promise.all([ensureForm(), Promise.resolve(window.applianceLoadChunk?.('editor-labels')).catch(() => {})]);
     if (!this._form) {
       this._form = document.createElement('ha-form');
       this._form.addEventListener('value-changed', e => this._changed(e));
@@ -583,7 +585,8 @@ class PoubelleCardEditor extends HTMLElement {
       months: [].concat(c.months ?? []).map(parseMonth).filter(m => m >= 1 && m <= 12).map(String),
     };
     this._form.schema = this._schema(lang, dateLocale);
-    this._form.computeLabel = s => t(lang, `editor.labels.${s.name}`);
+    const shared = new Set(window.applianceActionFields.map(f => f.name));
+    this._form.computeLabel = s => shared.has(s.name) ? window.applianceEditorLabel(s.name, this._hass) : t(lang, `editor.labels.${s.name}`);
     this._form.computeHelper = s => { const h = t(lang, `editor.helpers.${s.name}`); return h.startsWith('editor.') ? undefined : h; };
   }
 
@@ -833,7 +836,7 @@ class PoubelleCard extends HTMLElement {
     ${c.compact ? 'ha-card{padding:8px 10px 10px;gap:4px}.status{font-size:12px}' : ''}
     @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
     </style>
-    <ha-card class="card${c.entity ? ' clickable' : ''}"><div class="head"><span class="name"></span><span class="pill"></span></div>
+    <ha-card class="card${this._clickable() ? ' clickable' : ''}"><div class="head"><span class="name"></span><span class="pill"></span></div>
      <div class="scaler"><div class="stage-wrap"><div class="stage${this._bag || this._bulky || img ? ' bagmode' : ''}${haz ? ' hazmode' : ''}">
       <div class="fx">${PB_FX_FLY}${PB_FX_STINK}</div>${PB_FX_SPARK}<div class="shadow"></div>
       <div class="bin">${img ? `<img class="custom" src="${img.replace(/["<>]/g, '')}" alt="">` : haz ? pbHazSvg(color) : this._bulky ? PB_BULKY_SVG : this._bag ? pbBagSvg(bagCol, bagOp, content) : `<div class="trash">${content}</div>
@@ -842,11 +845,14 @@ class PoubelleCard extends HTMLElement {
      <div class="status"></div><div class="place" hidden></div><div class="warn" hidden></div>
      <div class="meter"><div class="meter-top"><span class="ml"></span><span class="pct"></span></div><div class="bar"><i></i></div></div>
     </ha-card>`;
-    this.shadowRoot.querySelector('ha-card').addEventListener('click', () => {
-      if (!this._c.entity) return;
-      this.dispatchEvent(new CustomEvent('hass-more-info', { bubbles: true, composed: true, detail: { entityId: this._c.entity } }));
-    });
+    // toute la carte : tap_action / hold_action (#978), par défaut la fiche de l'entité
+    window.applianceBindIllus(this, this.shadowRoot.querySelector('ha-card'), () => window.applianceMore(this, this._c.entity));
     this._render();
+  }
+  /* Does a tap or a hold do something? (hand cursor) */
+  _clickable() {
+    const c = this._c, on = a => !!a && (typeof a === 'string' ? a : a.action) !== 'none';
+    return on(c.hold_action) || (c.tap_action ? on(c.tap_action) : !!c.entity);
   }
 
   /* Next pickup date read from an entity (null if unknown) */
@@ -968,7 +974,7 @@ class PoubelleCard extends HTMLElement {
       text = t(lang, `card.hazardous_${state}_txt`);
     }
     const cls = STATE_CLASS[state] ?? '';
-    q('ha-card').className = 'card ' + cls + (fill >= 0.6 && state !== 'emptied' && !this._haz ? ' plein' : '') + (this._c.entity ? ' clickable' : '');
+    q('ha-card').className = 'card ' + cls + (fill >= 0.6 && state !== 'emptied' && !this._haz ? ' plein' : '') + (this._clickable() ? ' clickable' : '');
     q('.name').textContent = this._c.name || (this._haz ? t(lang, 'card.hazardous') : this._bulky ? t(lang, 'card.bulky') : t(lang, `card.${this._bag ? 'bag' : 'bin'}.${this._bin}`));
     const p = q('.pill'); p.className = 'pill ' + cls; p.textContent = pill;
     q('.status').textContent = moved && state !== 'emptied' ? `${text} · ${t(lang, 'card.moved')}` : text;

@@ -2410,6 +2410,25 @@ ok('no page errors',__errors.length===0,__errors.join('; '));
  c=ps(60,'on'); c.sr.querySelector('.toggle').click(); {const armed=!c.h.calls.length&&/Console allumée/.test(c.sr.getElementById('actions').textContent); c.sr.querySelector('.toggle').click(); ok('ps5 off needs two clicks',armed&&c.h.calls.length===1,JSON.stringify(c.h.calls));}
  c=ps(2,'off'); c.sr.querySelector('.toggle').click(); ok('ps5 rest mode: cut needs confirmation',!c.h.calls.length,JSON.stringify(c.h.calls));
  c=ps(0.2,'off'); c.sr.querySelector('.toggle').click(); ok('ps5 off: one click',c.h.calls.length===1,JSON.stringify(c.h.calls));}
+// poubelle: tap_action / hold_action on the whole card — issue #978
+{const ev=(c)=>{const e=[];['hass-more-info','hass-action'].forEach(t=>c.el.addEventListener(t,x=>e.push([t,x.detail])));return e;};
+ const hc=(c)=>c.sr.querySelector('ha-card'), CAL=mk('calendar.b','off'), base={bin:'yellow',days:[1]}, NAV={action:'navigate',navigation_path:'#bins'};
+ let c=card('poubelle',{bin:'yellow',entity:'calendar.b'},[CAL]), e=ev(c); hc(c).click();
+ ok('bin tap default: more-info of entity (#978)',e.length===1&&e[0][0]==='hass-more-info'&&e[0][1].entityId==='calendar.b'&&hc(c).classList.contains('clickable'),JSON.stringify(e));
+ c=card('poubelle',base,[]); e=ev(c); hc(c).click();
+ ok('bin without entity nor action: nothing (#978)',!e.length&&!hc(c).classList.contains('clickable'),JSON.stringify(e));
+ c=card('poubelle',{...base,tap_action:NAV},[]); e=ev(c); c.sr.querySelector('.status').click();
+ ok('bin tap navigate, no entity: hass-action (#978)',e.length===1&&e[0][0]==='hass-action'&&e[0][1].config.tap_action.navigation_path==='#bins'&&hc(c).classList.contains('clickable'),JSON.stringify(e));
+ c=card('poubelle',{bin:'yellow',entity:'calendar.b',tap_action:{action:'none'}},[CAL]); e=ev(c); hc(c).click();
+ ok('bin tap none: nothing (#978)',!e.length&&!hc(c).classList.contains('clickable'),JSON.stringify(e));
+ const ch=card('poubelle',{bin:'yellow',entity:'calendar.b',hold_action:NAV},[CAL]), eh=ev(ch);
+ hc(ch).dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0,pointerType:'touch'}));
+ await new Promise(r=>setTimeout(r,600)); hc(ch).click();
+ ok('bin hold: hold_action, then no tap (#978)',eh.length===1&&eh[0][0]==='hass-action'&&eh[0][1].config.tap_action.navigation_path==='#bins',JSON.stringify(eh));
+ if(!customElements.get('ha-form')) customElements.define('ha-form',class extends HTMLElement{});
+ const ed=document.createElement('appliance-poubelle-card-editor'); document.body.appendChild(ed); ed.setConfig({...base}); ed.hass=hassOf([],'en');
+ await new Promise(r=>setTimeout(r,300)); const form=ed.querySelector('ha-form'), lb=(n)=>{const x=form&&form.schema.find(q=>q.name===n);return x&&form.computeLabel(x);};
+ ok('bin editor: labelled tap / hold actions (#978)',lb('tap_action')==='Tap action'&&lb('hold_action')==='Hold action'&&lb('confirm_action')==='Ask for confirmation before the action'&&lb('bin')!=='editor.labels.bin',[lb('tap_action'),lb('hold_action'),lb('bin')].join()); ed.remove();}
 // tap_action / hold_action on the illustration — issue #142
 {const ev=(c)=>{const e=[];['hass-more-info','hass-action'].forEach(t=>c.el.addEventListener(t,x=>e.push([t,x.detail])));return e;};
  const il=(c)=>c.sr.querySelector('.illus');
