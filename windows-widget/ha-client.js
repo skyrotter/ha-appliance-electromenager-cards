@@ -115,7 +115,8 @@ class HaClient extends EventEmitter {
     if (this.ws !== ws) return;
     const entities = {};
     for (const e of (registry && registry.entities) || []) {
-      entities[e.ei] = { entity_id: e.ei, device_id: e.di, area_id: e.ai, platform: e.pl, name: e.en, translation_key: e.tk, display_precision: e.dp };
+      entities[e.ei] = { entity_id: e.ei, device_id: e.di, area_id: e.ai, platform: e.pl, name: e.en, translation_key: e.tk, display_precision: e.dp,
+        category: registry.entity_categories?.[e.ec], hidden: !!e.hb };
     }
     this.info = { config, user, entities };
     this.ready = true; this.tries = 0;

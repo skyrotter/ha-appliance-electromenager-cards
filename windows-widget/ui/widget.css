@@ -24,3 +24,5 @@ body { font: 14px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-ser
 ha-card { display: block; background: var(--card-background-color); border: 1px solid var(--line); border-radius: 12px; }
 /* données figées : la carte est grisée tant que la connexion n'est pas revenue */
 #card.stale { filter: grayscale(1) brightness(.8); }
+.message { padding: 14px 16px; }
+.message small { display: block; margin-top: 6px; color: var(--secondary-text-color); }

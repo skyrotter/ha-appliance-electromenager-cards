@@ -13,7 +13,7 @@ function frame(text) {
   return Buffer.concat([h, b]);
 }
 function fakeHa() {
-  const ha = { sockets: new Set(), calls: [], pong: true, server: http.createServer() };
+  const ha = { sockets: new Set(), calls: [], pong: true, results: {}, server: http.createServer() };
   ha.server.on("upgrade", (req, sock) => {
     ha.sockets.add(sock); sock.on("close", () => ha.sockets.delete(sock)); sock.on("error", () => {});
     const key = crypto.createHash("sha1").update(req.headers["sec-websocket-key"] + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11").digest("base64");
@@ -35,7 +35,7 @@ function fakeHa() {
         ha.calls.push(m);
         if (m.type === "ping") { if (ha.pong) send({ id: m.id, type: "pong" }); continue; }
         if (m.type === "refuse") { send({ id: m.id, type: "result", success: false, error: { code: "non", message: "refusé" } }); continue; }
-        const result = { get_config: { language: "fr" }, "auth/current_user": { id: "u" }, "config/entity_registry/list_for_display": { entities: [{ ei: "sensor.p", di: "d1" }] } }[m.type] ?? null;
+        const result = { get_config: { language: "fr" }, "auth/current_user": { id: "u" }, "config/entity_registry/list_for_display": { entities: [{ ei: "sensor.p", di: "d1" }] } , ...ha.results }[m.type] ?? null;
         send({ id: m.id, type: "result", success: true, result });
         if (m.type === "subscribe_entities") {
           ha.push = (event) => send({ id: m.id, type: "event", event });

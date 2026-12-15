@@ -7,10 +7,11 @@
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "test": "node test.cjs"
+    "test": "node test.cjs && node test-autofill.mjs"
   },
   "dependencies": {
-    "@mdi/svg": "7.4.47"
+    "@mdi/svg": "7.4.47",
+    "js-yaml": "4.3.3"
   },
   "devDependencies": {
     "electron": "45.7.0"

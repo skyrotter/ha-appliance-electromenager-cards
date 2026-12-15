@@ -7,6 +7,6 @@ const E = {
 };
 const now = new Date().toISOString();
 export const DEMO = {
-  card: { type: "custom:appliance-washer-card", name: "Lave-linge", entity: "sensor.demo_status", power: "sensor.demo_power", energy: "sensor.demo_energy", remaining: "sensor.demo_remaining" },
+  card: { type: "custom:appliance-card", appliance: "appliance-washer-card", name: "Lave-linge", entity: "sensor.demo_status", power: "sensor.demo_power", energy: "sensor.demo_energy", remaining: "sensor.demo_remaining" },
   states: Object.fromEntries(Object.entries(E).map(([id, [state, attributes]]) => [id, { entity_id: id, state, attributes, last_changed: now, last_updated: now }])),
 };

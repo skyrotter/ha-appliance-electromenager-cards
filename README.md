@@ -314,7 +314,7 @@ Click a card for its options and examples.
 - [Cycle detection for washers, dryers and dishwashers](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/washer-dryer-dishwasher.md): the recommended automation with a smart plug.
 - [Development and translations](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/development.md): build, adding a card or a language.
 - [Descriptions en français](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards-fr.md)
-- [Windows desktop widget (prototype, in French)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/windows-widget/README.md): a floating window with the washing machine card.
+- [Windows desktop widget (prototype, in French)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/windows-widget/README.md): the cards in floating windows on your desktop.
 
 ## Contributing
 

@@ -304,7 +304,7 @@ Clique sur une carte pour ses options et ses exemples (pages en anglais).
 - [Détection de cycle pour lave-linge, sèche-linge et lave-vaisselle](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/washer-dryer-dishwasher.md) : l'automatisation recommandée avec une prise connectée.
 - [Développement et traductions](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/development.md) : build, ajout d'une carte ou d'une langue.
 - [Descriptions détaillées de chaque carte en français](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards-fr.md)
-- [Widget de bureau Windows (prototype)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/windows-widget/README.md) : une fenêtre flottante avec la carte lave-linge.
+- [Widget de bureau Windows (prototype)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/windows-widget/README.md) : les cartes dans des fenêtres flottantes sur le bureau.
 
 ## Contribuer
 
