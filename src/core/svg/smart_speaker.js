@@ -1,5 +1,5 @@
 /* Enceinte connectée (option model) : photo détourée + calques animés.
-   Amazon Echo (Pop, Dot, Dot 3 et 5 sans horloge, Show 5 / 8 / 10 / 11 / 15, Spot), Google Nest (Mini, Audio, Hub, Hub 2e gén., Hub Max),
+   Amazon Echo (Pop, Dot, Dot 3 et 5 sans horloge, Show 5 / 8 / 10 / 11 / 15, Spot), Amazon Fire TV Cube (dessins), Google Nest (Mini, Audio, Hub, Hub 2e gén., Hub Max),
    IKEA SYMFONISK (cadre, lampe, enceinte étagère), Sonos (Play:1, Play:3, Play:5, One, One SL, Era 100, Era 300, Five, Roam, Beam, Sub Mini, Sub).
    Calques : ondes sonores (vitesse suivant le volume), anneau / arc lumineux (Echo Pop, Dot), écran
    (reflet qui balaie, lueur, égaliseur ; vitre sombre éteint), 4 points Google (Nest Mini, Audio),
@@ -71,7 +71,24 @@ SPK_IMG.echo_flex = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns=
 <circle cx="98" cy="127" r="5.2" fill="none" stroke="#6b737c" stroke-width="1.8"/><path d="M90 119l16 16" stroke="#6b737c" stroke-width="1.8" stroke-linecap="round"/>
 <rect x="64" y="166" width="68" height="4.5" rx="2.2" fill="#b3b9c1"/><rect x="64" y="177" width="68" height="4.5" rx="2.2" fill="#b3b9c1"/>
 </svg>`);
-// w, h : taille de la photo ; tube : tube lumineux d'une lampe [x, y, largeur, hauteur, rayon] ; led : anneau [cx, cy, rx, ry, rotation] ; bar : barre lumineuse [x, y, largeur, hauteur] (Echo Flex) ; scr : coins de l'écran TL, TR, BR, BL ;
+// Fire TV Cube : dessin vectoriel (pas de photo) : cube noir vu de face et d'un peu haut, 4 boutons sur le dessus, barre lumineuse
+// sur l'arête avant. 3e génération : façade en tissu ; 2e génération : façade noire brillante, avec un reflet
+const fireCube = (fabric) => "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 226">
+<defs><linearGradient id="t" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5a616b"/><stop offset=".45" stop-color="#23272d"/><stop offset="1" stop-color="#14171b"/></linearGradient>
+<linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${fabric ? "#4a4f57" : "#2a2e35"}"/><stop offset="1" stop-color="${fabric ? "#23262b" : "#0c0e11"}"/></linearGradient>
+<linearGradient id="s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset=".12" stop-color="#000" stop-opacity="0"/><stop offset=".88" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient>
+<linearGradient id="r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset="1" stop-color="#fff" stop-opacity=".02"/></linearGradient>
+<pattern id="w" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.3" cy="1.3" r="1" fill="#8d949e" opacity=".5"/><circle cx="3.8" cy="3.8" r="1" fill="#0d0f12" opacity=".7"/></pattern></defs>
+<path d="M14 66H226L219 208Q218 222 204 222H36Q22 222 21 208Z" fill="url(#f)"/>
+${fabric ? `<path d="M14 66H226L219 208Q218 222 204 222H36Q22 222 21 208Z" fill="url(#w)"/>` : `<path d="M28 82H118L64 214H38Q30 214 29 206Z" fill="url(#r)"/>`}
+<path d="M14 66H226L219 208Q218 222 204 222H36Q22 222 21 208Z" fill="url(#s)"/>
+<path d="M56 6H184Q196 6 201 16L225 58Q229 78 216 78H24Q11 78 15 58L39 16Q44 6 56 6Z" fill="url(#t)" stroke="#6a717b" stroke-width="1.2"/>
+<rect x="24" y="66" width="192" height="7" rx="3.5" fill="#08090b"/>
+<g fill="none" stroke="#c9ced6" stroke-width="2.4" stroke-linecap="round"><path d="M114 19h12M120 16v6M113 50h14"/><ellipse cx="83" cy="34" rx="5" ry="3.4"/><circle cx="157" cy="34" r="5.6" stroke-width="1.8"/><path d="M153.5 37.5l7-7" stroke-width="1.8"/></g>
+</svg>`);
+SPK_IMG.fire_tv_cube = fireCube(true);
+SPK_IMG.fire_tv_cube_2 = fireCube(false);
+// w, h : taille de la photo ; tube : tube lumineux d'une lampe [x, y, largeur, hauteur, rayon] ; led : anneau [cx, cy, rx, ry, rotation] ; bar : barre lumineuse [x, y, largeur, hauteur] (Echo Flex, Fire TV Cube) ; scr : coins de l'écran TL, TR, BR, BL ;
 // circ : écran rond [cx, cy, rx, ry] ; dots : points Google [x0, x1, y, r] ; sled : voyant Sonos [cx, cy] ; bass : 1 enceinte, 2 caisson
 const SPK_GEO = {
   echo_pop: { w: 266, h: 257, led: [133, 10.3, 69, 12.9, -20] },
@@ -79,6 +96,8 @@ const SPK_GEO = {
   echo_dot_3: { w: 303, h: 217, led: [150.5, 84, 147, 22, 0] },
   echo_dot_5: { w: 361, h: 358, led: [182, 326.5, 116, 10, 0] },
   echo_flex: { w: 200, h: 210, bar: [52, 36, 96, 14] },
+  fire_tv_cube: { w: 240, h: 226, bar: [18, 62, 204, 15] },
+  fire_tv_cube_2: { w: 240, h: 226, bar: [18, 62, 204, 15] },
   echo_plus_2: { w: 190, h: 325, led: [94.5, 32, 88.5, 14, 0] },
   echo_show_5: { w: 344, h: 246, scr: [[47, 57], [279, 40], [257, 203], [22, 195]] },
   echo_show_8: { w: 376, h: 278, scr: [[54, 47], [322, 31], [295, 225], [24, 228]] },
@@ -143,6 +162,7 @@ function spkModel(c) {
   if (SPK_MODELS.includes(raw)) return raw;
   if (SPK_GEO[`echo_${raw}`]) return `echo_${raw}`;
   const e = String((c && c.entity) || "").toLowerCase();
+  if (/fire_?tv_?cube|fire_?cube/.test(e)) return "fire_tv_cube";
   if (/symfonisk|ikea/.test(e)) return /lamp|lampe|lamp/.test(e) ? "symfonisk_lamp" : /frame|cadre|rahmen/.test(e) ? "symfonisk_frame" : "symfonisk_bookshelf";
   return /sonos/.test(e) ? (/roam/.test(e) ? "sonos_roam" : /play_?5/.test(e) ? "sonos_play_5" : /play_?3/.test(e) ? "sonos_play_3" : /play_?1/.test(e) ? "sonos_play_1" : /five/.test(e) ? "sonos_five" : "sonos_one") : /homepod/.test(e) ? (/mini/.test(e) ? "homepod_mini" : "homepod")
     : /devialet|phantom/.test(e) ? "devialet_phantom_ii" : /nest|google|home_mini|chromecast/.test(e) ? "nest_mini" : /q800|hw_q|samsung/.test(e) ? "samsung_hw_q800c" : "echo_dot";
