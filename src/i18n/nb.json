@@ -424,7 +424,13 @@
     "f_hide_when_inactive": "Skjul når inaktiv (ingen syklus, ingen varsel)",
     "f_hide_delay": "Behold synlig etter slutt (min)",
     "f_cycle_gap": "Pause innen samme syklus (min)",
-    "f_hide_zero_power": "Skjul effekt når den er 0"
+    "f_hide_zero_power": "Skjul effekt når den er 0",
+    "water_leak": "Vannlekkasje!",
+    "leak": "Lekkasje",
+    "leak_dry": "Tørr",
+    "leak_wet": "Lekkasje!",
+    "f_leak": "Lekkasjesensor",
+    "f_show_leak": "Flis lekkasje"
   },
   "aquarium": {
     "power": "Effekt",

@@ -589,7 +589,13 @@
     "f_heart_rate": "Capteur de fréquence cardiaque",
     "f_calories": "Capteur de calories",
     "power_factor": "Facteur de puissance",
-    "f_power_factor": "Capteur de facteur de puissance (cos φ, facultatif)"
+    "f_power_factor": "Capteur de facteur de puissance (cos φ, facultatif)",
+    "water_leak": "Fuite d'eau !",
+    "leak": "Fuite",
+    "leak_dry": "Sec",
+    "leak_wet": "Fuite !",
+    "f_leak": "Détecteur de fuite",
+    "f_show_leak": "Tuile fuite"
   },
   "aquarium": {
     "power": "Puissance",

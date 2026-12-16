@@ -31,5 +31,6 @@ SVG.water_heater = (c = {}) => {
   <ellipse class="hw-lamp" cx="91" cy="412" rx="13" ry="8" fill="url(#ID-lamp)"/>
   <g class="hw-knob"><circle cx="89" cy="428" r="9" fill="none"/><path d="M89 428V420.5" stroke="#5a6068" stroke-width="2.2" stroke-linecap="round"/></g>
 </g>
-</g>`;
+</g>
+${HW_LEAK(c)}`;
 };

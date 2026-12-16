@@ -42,6 +42,19 @@ temperature: sensor.ballon_temperature_chauffe
 outlet_temperature: sensor.ballon_temperature_sortie
 ```
 
+## Leak sensor (`leak`)
+
+<p align="center"><img src="../989-water-heater-leak.gif" width="444" alt="Water heater card with a leak sensor: dry, then leak"></p>
+
+`leak` takes a leak sensor placed next to the tank (Aqara water leak sensor or any `binary_sensor` of class `moisture`). Its puck is drawn on the floor next to the tank, with a grey LED. On a leak, a puddle spreads under the tank, drops fall, the LED blinks red and the card shows the red **Water leak!** alert, even with `hide_when_inactive`. A **Leak** tile shows **Dry** or **Leak!** (in red); `show_leak: false` hides it. Works with the drawing and with `model: hajdu`.
+
+```yaml
+type: custom:appliance-water-heater-card
+power: sensor.ballon_power
+temperature: sensor.ballon_temperature
+leak: binary_sensor.fuite_chauffe_eau_water_leak
+```
+
 ## Hajdu coil tank (photo)
 
 <p align="center"><img src="../water-heater-hajdu.gif" width="720" alt="Water heater card, Hajdu coil tank: heating, ready with a hot water level, off"></p>

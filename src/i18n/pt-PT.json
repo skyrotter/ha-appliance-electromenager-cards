@@ -589,7 +589,13 @@
     "temperature_2": "Temp. cav. 2",
     "switch2": "Nintendo Switch 2",
     "sw_sleep": "Modo de suspensão",
-    "f_standby_threshold_switch2": "Modo de suspensão acima de (W)"
+    "f_standby_threshold_switch2": "Modo de suspensão acima de (W)",
+    "water_leak": "Fuga de água!",
+    "leak": "Fuga",
+    "leak_dry": "Seco",
+    "leak_wet": "Fuga!",
+    "f_leak": "Detetor de fugas",
+    "f_show_leak": "Mosaico fuga"
   },
   "aquarium": {
     "power": "Potência",

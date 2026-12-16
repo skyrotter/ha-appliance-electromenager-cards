@@ -38,6 +38,8 @@ const SEL = {
   switch_shower: { entity: { domain: ["switch", "input_boolean", "light", "fan"] } },
   presence: { entity: { domain: ["binary_sensor", "input_boolean"] } },
   low_water: { entity: { domain: ["binary_sensor", "input_boolean", "switch"] } },
+  // détecteur de fuite posé à côté de l'appareil (Aqara…) : binary_sensor d'humidité
+  leak: { entity: { filter: [{ domain: "binary_sensor", device_class: "moisture" }, { domain: ["binary_sensor", "input_boolean"] }] } },
   // bouilloire : défaut signalé par l'appareil (ESPHome…) : binary_sensor ou capteur texte
   error: { entity: { domain: ["binary_sensor", "sensor", "input_boolean"] } },
   // climate / water_heater acceptés : la carte lit alors current_temperature / temperature (pas l'état, qui est un mode)
@@ -161,7 +163,7 @@ function buildForm(kind) {
           ...(["washer", "dryer", "dishwasher", "oven", "fridge", "drawer_freezer", "wine_cooler"].includes(kind) ? [{ name: "view", selector: { select: { mode: "dropdown", options: [{ value: "front", label: "Vue de face / Front view" }, { value: "side", label: "Vue de côté / Side view" }] } } }] : []),
           ...(kind === "kettle" ? [{ name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: "Dessin / Drawing" }, { value: "proficook", label: "ProfiCook PC-WKS 1167G (photo)" }] } } }] : []),
           ...(kind === "oven" ? [{ name: "last_cycle", selector: { boolean: {} } }, { name: "cavities", selector: { number: { min: 1, max: 2, step: 1, mode: "box" } } }] : []),
-          ...(kind === "water_heater" ? [{ name: "last_cycle", selector: { boolean: {} } }, { name: "show_outlet_temperature", selector: { boolean: {} }, default: true },
+          ...(kind === "water_heater" ? [{ name: "last_cycle", selector: { boolean: {} } }, { name: "show_outlet_temperature", selector: { boolean: {} }, default: true }, { name: "show_leak", selector: { boolean: {} }, default: true },
             { name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: tr(null, "printer_drawing") }, { value: "hajdu", label: "Hajdu, ballon à serpentin / coil tank (photo)" }] } } },
             { name: "tank_volume", selector: { number: { min: 0, max: 1000, step: 1, mode: "box", unit_of_measurement: "L" } } }] : []),
           ...(["washer", "washer_dryer", "dryer", "dishwasher", "water_heater", "oven"].includes(kind) ? [

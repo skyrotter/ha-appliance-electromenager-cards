@@ -38,3 +38,15 @@
 @keyframes hw-glow { 0%, 100% { opacity: .45; } 50% { opacity: .95; } }
 @keyframes hw-flow { to { stroke-dashoffset: -32; } }
 @keyframes hw-rise { 0% { opacity: 0; transform: translateY(0); } 15% { opacity: .55; } 100% { opacity: 0; transform: translateY(-190px); } }
+/* ---------- détecteur de fuite (option leak) ---------- */
+.hw-puddle, .hw-puddle2 { fill: #3e8ed0; opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; transform: scale(.2); transition: opacity .6s, transform 1.2s ease; }
+.hw-puddle2 { fill: #8fd0ff; }
+.wrap.leak .hw-puddle { opacity: .55; transform: scale(1); animation: hw-puddle 2.6s ease-in-out infinite alternate; }
+.wrap.leak .hw-puddle2 { opacity: .45; transform: scale(1); }
+.hw-drops path { fill: #5aa8ff; opacity: 0; }
+.wrap.leak .hw-drops path { animation: hw-drip 1.4s ease-in infinite; }
+.wrap.leak .hw-drops path:nth-child(2) { animation-delay: -.5s; } .wrap.leak .hw-drops path:nth-child(3) { animation-delay: -1s; }
+.hw-pled { fill: #9aa2ab; }
+.wrap.leak .hw-pled { fill: #ff3b30; animation: ac-pulse .8s ease-in-out infinite; }
+@keyframes hw-puddle { to { transform: scale(1.06, 1.15); } }
+@keyframes hw-drip { 0% { opacity: 0; transform: translateY(0); } 15% { opacity: .95; } 85% { opacity: .9; } 100% { opacity: 0; transform: translateY(13px); } }

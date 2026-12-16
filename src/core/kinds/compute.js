@@ -111,6 +111,9 @@ ApplianceCardBase.prototype._compute = function () {
     m.hotL = vol != null ? vol : lvl != null && capOk ? (lvl * cap) / 100 : null;
     // deuxième sonde : température de l'eau chaude en sortie (outlet_temperature), à côté de la sonde de chauffe (temperature)
     m.outletVal = num(S(c.outlet_temperature));
+    // détecteur de fuite à côté du ballon (#989) : alerte, flaque sous le dessin
+    m.leak = isOn(S(c.leak));
+    if (m.leak) m.alerts.push("water_leak");
     if (base === "off" || base === "unavailable") m.status = base;
     else if (powered || (watts === null && base === "running")) m.status = "heating";
     else m.status = "ready";

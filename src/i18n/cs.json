@@ -439,7 +439,13 @@
     "f_hide_when_inactive": "Skrýt, když je nečinný (žádný cyklus, žádné upozornění)",
     "f_hide_delay": "Ponechat viditelné po skončení (min)",
     "f_cycle_gap": "Pauza počítaná do stejného cyklu (min)",
-    "f_hide_zero_power": "Skrýt výkon, když je 0"
+    "f_hide_zero_power": "Skrýt výkon, když je 0",
+    "water_leak": "Únik vody!",
+    "leak": "Únik",
+    "leak_dry": "Sucho",
+    "leak_wet": "Únik!",
+    "f_leak": "Detektor úniku vody",
+    "f_show_leak": "Dlaždice úniku"
   },
   "aquarium": {
     "power": "Výkon",

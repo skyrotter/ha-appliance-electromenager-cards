@@ -85,6 +85,17 @@ c=card('dishwasher',{entity:'sensor.d'},[mk('sensor.d','running')]); ok('dishwas
 {const P=mk('sensor.p',1,{unit_of_measurement:'W'}),c=card('washer',{power:'sensor.p',unload_entity:'input_boolean.u',hide_when_inactive:true},[P,mk('input_boolean.u','on')]);
  const shown=c.el.style.display!=='none'; c.el.hass=hassOf([P,mk('input_boolean.u','off')]);
  ok('hide_when_inactive: card visible while unload is on, hidden once off (#967)',shown&&c.el.style.display==='none',c.el.style.display);}
+// #989 : détecteur de fuite du ballon d'eau chaude
+{const P=mk('sensor.p',0,{unit_of_measurement:'W'}),L=(st)=>mk('binary_sensor.fuite',st,{device_class:'moisture'});
+ let c=card('water-heater',{power:'sensor.p',leak:'binary_sensor.fuite'},[P,L('off')]);
+ const tl=()=>[...c.sr.querySelectorAll('.tile')].find(x=>/Fuite/.test(x.textContent));
+ ok('water heater leak: puck drawn, dry tile, no alert (#989)',c.sr.querySelector('.hw-puck')&&!has(c,'leak')&&/Sec/.test(tl()?.textContent||'')&&!has(c,'alert'),c.wrap.className);
+ c.el.hass=hassOf([P,L('on')]);
+ ok('water heater leak: puddle class, red alert and tile (#989)',has(c,'leak')&&has(c,'alert')&&/Fuite d'eau/.test(c.txt())&&tl().classList.contains('warn')&&/Fuite !/.test(tl().textContent),c.wrap.className+' '+c.txt());
+ c=card('water-heater',{power:'sensor.p',leak:'binary_sensor.fuite',hide_when_inactive:true,show_leak:false,model:'hajdu'},[P,L('on')]);
+ ok('water heater leak: visible with hide_when_inactive, photo model, tile hidden (#989)',c.el.style.display!=='none'&&c.sr.querySelector('.hw-photo')&&c.sr.querySelector('.hw-puck')&&!tl(),c.el.style.display);
+ c=card('water-heater',{power:'sensor.p'},[P]);
+ ok('water heater without leak: no puck (#989)',!c.sr.querySelector('.hw-puck'));}
 // #974 : brosse à dents électrique (Oral-B)
 {const B='sensor.io_series_6_7_9512', reg={}, add=(id,tk)=>reg[id]={entity_id:id,platform:'oralb',device_id:'d1',translation_key:tk};
  add(B,'toothbrush_state');add(B+'_dauer','time');add(B+'_sektor','sector');add(B+'_anzahl_der_sektoren','number_of_sectors');add(B+'_druck','pressure');add(B+'_putzmodus','mode');add('sensor.io_series_9512_batterie',null);
