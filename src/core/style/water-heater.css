@@ -50,3 +50,7 @@
 .wrap.leak .hw-pled { fill: #ff3b30; animation: ac-pulse .8s ease-in-out infinite; }
 @keyframes hw-puddle { to { transform: scale(1.06, 1.15); } }
 @keyframes hw-drip { 0% { opacity: 0; transform: translateY(0); } 15% { opacity: .95; } 85% { opacity: .9; } 100% { opacity: 0; transform: translateY(13px); } }
+/* ---------- chauffe-eau à cuve haute (model: tall_tank) ---------- */
+.hw-el { opacity: 0; transition: opacity .6s; }
+.k-water_heater.st-heating .hw-el { animation: hw-glow 2.4s ease-in-out infinite; }
+.k-water_heater.st-heating .hw-el2 { animation-delay: -1.2s; }

@@ -96,6 +96,9 @@ c=card('dishwasher',{entity:'sensor.d'},[mk('sensor.d','running')]); ok('dishwas
  ok('water heater leak: visible with hide_when_inactive, photo model, tile hidden (#989)',c.el.style.display!=='none'&&c.sr.querySelector('.hw-photo')&&c.sr.querySelector('.hw-puck')&&!tl(),c.el.style.display);
  c=card('water-heater',{power:'sensor.p'},[P]);
  ok('water heater without leak: no puck (#989)',!c.sr.querySelector('.hw-puck'));}
+// #989 : chauffe-eau à cuve haute (model: tall_tank)
+{const c=card('water-heater',{model:'tall_tank',power:'sensor.p',temperature:'sensor.t',hot_water_level:'sensor.hl',leak:'binary_sensor.f'},[mk('sensor.p',2000,{unit_of_measurement:'W'}),mk('sensor.t',58,{unit_of_measurement:'°C'}),mk('sensor.hl',70,{unit_of_measurement:'%'}),mk('binary_sensor.f','off')]);
+ ok('water heater tall_tank: drawing with elements, temperature, level, leak puck (#989)',c.sr.querySelectorAll('.hw-el').length===2&&/58°/.test(c.sr.querySelector('.gauge-txt').textContent)&&/scaleY\(0\.7/.test(c.sr.querySelector('.hw-hot').style.transform)&&c.sr.querySelector('.hw-puck')&&has(c,'st-heating')&&!c.sr.querySelector('.hw-photo'),c.wrap.className);}
 // #974 : brosse à dents électrique (Oral-B)
 {const B='sensor.io_series_6_7_9512', reg={}, add=(id,tk)=>reg[id]={entity_id:id,platform:'oralb',device_id:'d1',translation_key:tk};
  add(B,'toothbrush_state');add(B+'_dauer','time');add(B+'_sektor','sector');add(B+'_anzahl_der_sektoren','number_of_sectors');add(B+'_druck','pressure');add(B+'_putzmodus','mode');add('sensor.io_series_9512_batterie',null);

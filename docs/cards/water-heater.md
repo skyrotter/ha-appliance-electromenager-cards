@@ -68,4 +68,18 @@ entity: water_heater.ballon          # or power / temperature / target_temperatu
 hot_water_level: sensor.ballon_eau_chaude   # optional
 ```
 
+## Tall tank (North America)
+
+<p align="center"><img src="../989-water-heater-tall-tank.gif" width="720" alt="Water heater card, tall tank: heating with a hot water level, then a leak"></p>
+
+`model: tall_tank` draws a tall, narrow North American tank (40-80 gal): cold (blue) inlet and hot (red) outlet on top, T&P relief valve on the side with its discharge pipe, drain valve at the bottom and two access panels for the upper and lower heating elements. While heating, both elements glow and heat waves rise; the temperature shows on the upper panel. The tank fills with red (hot) over blue (cold) from `hot_water_level` / `hot_water_volume`. The leak sensor (`leak`) works too.
+
+```yaml
+type: custom:appliance-water-heater-card
+model: tall_tank
+power: sensor.water_heater_power
+temperature: sensor.water_heater_temperature
+leak: binary_sensor.water_heater_leak
+```
+
 [← All cards](../../README.md#the-cards)
