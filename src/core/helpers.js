@@ -77,6 +77,26 @@ function fmtUnit(hass, st, digits, minDigits = 0) {
   const u = st.attributes.unit_of_measurement;
   return u ? `${fmtNum(hass, v, digits, minDigits, st.entity_id)} ${u}` : fmtNum(hass, v, digits, minDigits, st.entity_id);
 }
+// Coût : nombre lu même s'il est écrit avec sa devise ou à la française (capteurs template : « A$12.34 », « 12,34 € », « $1,234.56 »)
+function costNum(st) {
+  const v = num(st);
+  if (v !== null && /^\s*[-+]?[\d.]+(e[-+]?\d+)?\s*$/i.test(String(st.state))) return { v, pre: "", suf: "" };
+  if (!st || BAD.includes(String(st.state).toLowerCase())) return null;
+  const m = String(st.state).trim().match(/^([^\d+\-.,]*?)\s*([-+]?\s*[\d][\d.,'\s\u00a0\u202f]*)\s*([^\d]*)$/);
+  if (!m) return null;
+  let t = m[2].replace(/[\s\u00a0\u202f']/g, "");
+  const lc = t.lastIndexOf(","), ld = t.lastIndexOf(".");
+  if (lc >= 0 && ld >= 0) t = lc > ld ? t.replace(/\./g, "").replace(",", ".") : t.replace(/,/g, ""); // 1.234,56 / 1,234.56
+  else if (lc >= 0) t = /^[-+]?\d{1,3}(,\d{3})+$/.test(t) ? t.replace(/,/g, "") : t.replace(",", ".");   // 1,234 (milliers) / 12,34
+  else if (/^[-+]?\d{1,3}(\.\d{3}){2,}$/.test(t)) t = t.replace(/\./g, "");                                // 1.234.567
+  const n = parseFloat(t);
+  return Number.isFinite(n) ? { v: n, pre: m[1].trim(), suf: m[3].trim() } : null;
+}
+function fmtCost(hass, st) {
+  const p = costNum(st); if (!p) return null;
+  const u = st.attributes && st.attributes.unit_of_measurement, n = fmtNum(hass, p.v, 2, 2, st.entity_id);
+  return u ? `${n} ${u}` : `${p.pre}${n}${p.suf ? ` ${p.suf}` : ""}`;
+}
 // Énergie en kWh (Wh et MWh convertis), sans décimale au-delà de 1000 kWh ; autres unités inchangées
 function fmtEnergy(hass, st) {
   const v = num(st); if (v === null) return null;

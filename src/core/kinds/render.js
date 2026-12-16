@@ -939,7 +939,7 @@ ApplianceCardBase.prototype._render = function (m) {
   if (m.cost && showOpt("show_cost")) {
     // labels.cost (text libre) > cost_tile_period (période du capteur de coût) > « Coût »
     const cHdr = !solar && !(c.labels && c.labels.cost) && TILE_PERIODS.includes(c.cost_tile_period) ? tr(hass, `cost_${c.cost_tile_period}`) : lb(solar ? "savings" : "cost");
-    tile(solar ? "mdi:piggy-bank-outline" : "mdi:cash", fmtUnit(hass, m.cost, 2, 2) ?? "—", cHdr, c.cost, "", "cost");
+    tile(solar ? "mdi:piggy-bank-outline" : "mdi:cash", fmtCost(hass, m.cost) ?? "—", cHdr, c.cost, "", "cost");
   }
   // durée d'utilisation du jour (écrans, consoles, PC) : capteur usage_time, sinon historique (+ temps écoulé depuis la lecture si toujours allumé)
   if (USAGE_KINDS.includes(kind) && c.show_usage_time !== false) {
