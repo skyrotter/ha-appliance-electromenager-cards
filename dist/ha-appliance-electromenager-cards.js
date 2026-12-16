@@ -72,7 +72,7 @@
 })();
 (() => {
 "use strict";
-const VERSION = "1.294.0";
+const VERSION = "1.295.0";
 
 /* ------------------------------------------------------------------ */
 /* i18n — strings live in src/i18n/<lang>.json, inlined by build.js    */
@@ -9942,7 +9942,7 @@ console.info(`%c HA-APPLIANCE-CARDS %c v${VERSION} `,
   // navigateur) ; en cas d'échec définitif, le résultat n'est pas gardé : le prochain appel (carte affichée, retour sur l'onglet, réseau revenu) réessaie.
   const importRetry = (rel) => {
     const delays = [0, 800, 2500, 6000];
-    const attempt = (i) => new Promise((r) => setTimeout(r, delays[i])).then(() => import(new URL(`${rel}?v=1.294.0${i ? "&r=" + i : ""}`, base).href))
+    const attempt = (i) => new Promise((r) => setTimeout(r, delays[i])).then(() => import(new URL(`${rel}?v=1.295.0${i ? "&r=" + i : ""}`, base).href))
       .catch((e) => { if (i + 1 < delays.length) return attempt(i + 1); throw e; });
     return attempt(0);
   };
@@ -9952,7 +9952,7 @@ console.info(`%c HA-APPLIANCE-CARDS %c v${VERSION} `,
     for (const d of [0, 800, 2500]) {
       if (w.__acHelpers === "d5c8f731bc06") return;
       await new Promise((r) => setTimeout(r, d));
-      try { await import(new URL(`cards/card-helpers.js?v=1.294.0&t=${Date.now()}`, base).href); } catch (e) { /* essai suivant */ }
+      try { await import(new URL(`cards/card-helpers.js?v=1.295.0&t=${Date.now()}`, base).href); } catch (e) { /* essai suivant */ }
     }
     if (w.__acHelpers !== "d5c8f731bc06") console.warn("ha-appliance-electromenager-cards: card-helpers.js is out of date, clear the browser cache");
   };
