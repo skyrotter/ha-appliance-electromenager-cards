@@ -478,3 +478,5 @@ ha-card.offline{--ac-off:var(--appliance-warn-color,#ffa000);outline:2px dashed 
     getGridOptions() { return { columns: 12, min_columns: 3, rows: 'auto', min_rows: 1 }; }
   };
 })();
+
+window.__acHelpers="d5c8f731bc06";

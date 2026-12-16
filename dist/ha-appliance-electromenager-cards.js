@@ -9873,6 +9873,16 @@ console.info(`%c HA-APPLIANCE-CARDS %c v${VERSION} `,
       .catch((e) => { if (i + 1 < delays.length) return attempt(i + 1); throw e; });
     return attempt(0);
   };
+  // card-helpers d'une autre version : page ouverte pendant la mise à jour, l'ancien fichier reste alors en cache sous la nouvelle adresse.
+  // Les cartes appelleraient des fonctions absentes (« Erreur de configuration », #990) : on le recharge à une adresse jamais vue.
+  const freshHelpers = async () => {
+    for (const d of [0, 800, 2500]) {
+      if (w.__acHelpers === "d5c8f731bc06") return;
+      await new Promise((r) => setTimeout(r, d));
+      try { await import(new URL(`cards/card-helpers.js?v=1.294.0&t=${Date.now()}`, base).href); } catch (e) { /* essai suivant */ }
+    }
+    if (w.__acHelpers !== "d5c8f731bc06") console.warn("ha-appliance-electromenager-cards: card-helpers.js is out of date, clear the browser cache");
+  };
   const chunkPromises = new Map();
   const loadChunk = (name) => {
     if (!name) return Promise.resolve();
@@ -9881,7 +9891,7 @@ console.info(`%c HA-APPLIANCE-CARDS %c v${VERSION} `,
       // une carte s'appuie sur les fonctions de card-helpers (window.applianceTemp, applianceChanged…) dès son premier rendu :
       // son fichier n'est donc chargé qu'une fois card-helpers prêt, sinon une carte affichée tôt plante et reste vide
       const after = name === "card-helpers" ? Promise.resolve() : loadChunk("card-helpers");
-      p = after.then(() => importRetry(`cards/${name}.js`))
+      p = after.then(() => importRetry(`cards/${name}.js`)).then(() => (name === "card-helpers" ? freshHelpers() : undefined))
         .catch((e) => {
           console.error(`ha-appliance-electromenager-cards: chunk "${name}" failed to load`, e);
           chunkPromises.delete(name);

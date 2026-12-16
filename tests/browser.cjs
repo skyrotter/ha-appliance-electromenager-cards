@@ -86,7 +86,36 @@ window.addEventListener('appliance-helpers-ready', async () => {
 </script>`);
         return;
       }
-      const safePath = path.normalize(urlPath).replace(/^(\.\.[/\\])+/, '');
+      // #990 : card-helpers.js périmé en cache, une fois (stale1) ou toujours (stale9)
+      const stale = urlPath.match(/^\/__stale([19])__\/(.*)$/);
+      if (stale && !stale[2]) {
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+        res.end(`<!doctype html><script>
+customElements.define('ha-card', class extends HTMLElement{});
+customElements.define('ha-icon', class extends HTMLElement{});
+(async () => {
+  const out = [];
+  const st = (id, state) => ({ [id]: { entity_id: id, state, attributes: {}, last_changed: new Date().toISOString() } });
+  await import('./dist/ha-appliance-electromenager-cards.js');
+  for (const [tag, key, state] of [['smoke', 'entity_smoke', 'off'], ['smoke', 'entity_co', '5'], ['smoke', 'entity_smoke', 'unavailable'], ['leak', 'entity_leak', 'off'], ['leak', 'entity_leak', 'unavailable']]) {
+    const t = 'appliance-' + tag + '-detector-card', e = document.createElement(t);
+    e.setConfig({ [key]: 'sensor.x' });
+    document.body.append(e);
+    await customElements.whenDefined(t);
+    try { e.hass = { language: 'en', locale: { language: 'en' }, config: {}, states: st('sensor.x', state) }; out.push(e.shadowRoot.querySelector('ha-card').className + '|' + e.shadowRoot.querySelector('.alert').textContent); }
+    catch (x) { out.push('THROW ' + x.message); }
+  }
+  window.__stale = out;
+})();
+</script>`);
+        return;
+      }
+      if (stale && stale[2] === 'dist/cards/card-helpers.js' && (stale[1] === '9' || !/[?&]t=/.test(req.url))) {
+        res.writeHead(200, { 'Content-Type': MIME['.js'] });
+        res.end(fs.readFileSync(path.join(ROOT, stale[2]), 'utf8').replace(/window\.(applianceOfflineCss|applianceIsOffline|applianceOfflineAlert|__acHelpers)\s*=/g, 'window.__old_$1 ='));
+        return;
+      }
+      const safePath = path.normalize(stale ? '/' + stale[2] : urlPath).replace(/^(\.\.[/\\])+/, '');
       const fp = path.join(ROOT, safePath === path.sep ? 'docs/tests.html' : safePath);
       if (!fp.startsWith(ROOT) || !fs.existsSync(fp) || fs.statSync(fp).isDirectory()) {
         res.writeHead(404); res.end('Not found'); return;
@@ -160,6 +189,17 @@ window.addEventListener('appliance-helpers-ready', async () => {
       assert.equal(res.hasGetConfigElement, false, `${tag} must not define getConfigElement on its stub`);
       assert.ok(res.schemaLen > 0, `${tag} getConfigForm() must return a non-empty schema`);
       assert.equal(res.editorLabelsFull, true, `${tag} getConfigForm() must ensure editor-labels is loaded`);
+    }
+
+    // #990 : un card-helpers.js périmé est rechargé ; s'il le reste, les cartes s'affichent quand même
+    for (const [n, want] of [[1, ['ok|', 'ok|', 'unavailable offline|Offline', 'dry|', 'unavailable offline|Offline']], [9, ['ok|', 'ok|', 'unavailable offline|', 'dry|', 'unavailable offline|']]]) {
+      await call('Page.navigate', { url: `http://127.0.0.1:${port}/__stale${n}__/` });
+      let got = null;
+      for (let i = 0; i < 60 && !got; i++) {
+        await new Promise((r) => setTimeout(r, 200));
+        got = (await call('Runtime.evaluate', { expression: 'window.__stale', returnByValue: true })).result?.value;
+      }
+      assert.deepEqual(got, want, `stale card-helpers (${n === 1 ? 'reloaded' : 'kept'})`);
     }
 
     // 2. Run full docs/tests.html suite
