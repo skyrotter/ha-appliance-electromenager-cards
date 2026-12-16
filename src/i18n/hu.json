@@ -502,7 +502,13 @@
     "f_cadence": "Kadencia szenzor (rpm, vagy ütés/perc evezőnél)",
     "f_distance": "Távolság szenzor",
     "f_heart_rate": "Pulzus szenzor",
-    "f_calories": "Kalória szenzor"
+    "f_calories": "Kalória szenzor",
+    "water_leak": "Vízszivárgás!",
+    "leak": "Szivárgás",
+    "leak_dry": "Száraz",
+    "leak_wet": "Szivárgás!",
+    "f_leak": "Szivárgásérzékelő",
+    "f_show_leak": "Szivárgás csempe"
   },
   "aquarium": {
     "power": "Teljesítmény",

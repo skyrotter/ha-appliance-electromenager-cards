@@ -589,7 +589,13 @@
     "temperature_2": "Temp. cav. 2",
     "switch2": "Nintendo Switch 2",
     "sw_sleep": "Modo de espera",
-    "f_standby_threshold_switch2": "Modo de espera acima de (W)"
+    "f_standby_threshold_switch2": "Modo de espera acima de (W)",
+    "water_leak": "Vazamento de água!",
+    "leak": "Vazamento",
+    "leak_dry": "Seco",
+    "leak_wet": "Vazamento!",
+    "f_leak": "Sensor de vazamento",
+    "f_show_leak": "Bloco vazamento"
   },
   "aquarium": {
     "power": "Potência",

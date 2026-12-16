@@ -499,7 +499,13 @@
     "f_cadence": "Kadencesensor (o/min, eller tag/min for romaskinen)",
     "f_distance": "Distancesensor",
     "f_heart_rate": "Pulssensor",
-    "f_calories": "Kaloriesensor"
+    "f_calories": "Kaloriesensor",
+    "water_leak": "Vandlækage!",
+    "leak": "Lækage",
+    "leak_dry": "Tør",
+    "leak_wet": "Lækage!",
+    "f_leak": "Lækagesensor",
+    "f_show_leak": "Felt lækage"
   },
   "aquarium": {
     "power": "Effekt",

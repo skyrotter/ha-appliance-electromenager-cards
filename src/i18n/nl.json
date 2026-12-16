@@ -468,7 +468,13 @@
     "f_heart_rate": "Hartslagsensor",
     "f_calories": "Caloriesensor",
     "f_energy_tile_period": "Alleen titel van de energietegel (sensor al per periode, er wordt niets berekend)",
-    "f_cost_tile_period": "Alleen titel van de kostentegel (sensor al per periode, er wordt niets berekend)"
+    "f_cost_tile_period": "Alleen titel van de kostentegel (sensor al per periode, er wordt niets berekend)",
+    "water_leak": "Waterlek!",
+    "leak": "Lek",
+    "leak_dry": "Droog",
+    "leak_wet": "Lek!",
+    "f_leak": "Lekmelder",
+    "f_show_leak": "Tegel lek"
   },
   "aquarium": {
     "power": "Vermogen",

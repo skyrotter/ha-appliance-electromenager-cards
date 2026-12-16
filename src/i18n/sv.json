@@ -589,7 +589,13 @@
     "f_heart_rate": "Pulssensor",
     "f_calories": "Kaloriersensor",
     "power_factor": "Effektfaktor",
-    "f_power_factor": "Sensor för effektfaktor (cos φ, valfri)"
+    "f_power_factor": "Sensor för effektfaktor (cos φ, valfri)",
+    "water_leak": "Vattenläcka!",
+    "leak": "Läcka",
+    "leak_dry": "Torr",
+    "leak_wet": "Läcka!",
+    "f_leak": "Läckagesensor",
+    "f_show_leak": "Ruta läcka"
   },
   "aquarium": {
     "power": "Effekt",

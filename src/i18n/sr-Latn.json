@@ -589,7 +589,13 @@
     "f_heart_rate": "Senzor otkucaja srca",
     "f_calories": "Senzor kalorija",
     "power_factor": "Faktor snage",
-    "f_power_factor": "Senzor faktora snage (cos φ, opciono)"
+    "f_power_factor": "Senzor faktora snage (cos φ, opciono)",
+    "water_leak": "Curenje vode!",
+    "leak": "Curenje",
+    "leak_dry": "Suvo",
+    "leak_wet": "Curenje!",
+    "f_leak": "Senzor curenja",
+    "f_show_leak": "Pločica curenja"
   },
   "aquarium": {
     "power": "Snaga",

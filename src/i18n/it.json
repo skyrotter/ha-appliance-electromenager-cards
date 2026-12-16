@@ -467,7 +467,13 @@
     "f_heart_rate": "Sensore di frequenza cardiaca",
     "f_calories": "Sensore di calorie",
     "f_energy_tile_period": "Solo titolo del riquadro energia (sensore già per periodo, nulla viene calcolato)",
-    "f_cost_tile_period": "Solo titolo del riquadro costo (sensore già per periodo, nulla viene calcolato)"
+    "f_cost_tile_period": "Solo titolo del riquadro costo (sensore già per periodo, nulla viene calcolato)",
+    "water_leak": "Perdita d'acqua!",
+    "leak": "Perdita",
+    "leak_dry": "Asciutto",
+    "leak_wet": "Perdita!",
+    "f_leak": "Sensore di perdite",
+    "f_show_leak": "Riquadro perdita"
   },
   "aquarium": {
     "power": "Potenza",

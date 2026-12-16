@@ -515,7 +515,13 @@
     "f_dose_volume": "Menge pro Dosis (Sensor, mL)",
     "f_dose_time": "Dosierzeit (Sensor mit dem Zeitplan, z. B. 10:00)",
     "f_energy_tile_period": "Nur Titel der Energiekachel (Sensor bereits pro Zeitraum, nichts wird berechnet)",
-    "f_cost_tile_period": "Nur Titel der Kostenkachel (Sensor bereits pro Zeitraum, nichts wird berechnet)"
+    "f_cost_tile_period": "Nur Titel der Kostenkachel (Sensor bereits pro Zeitraum, nichts wird berechnet)",
+    "water_leak": "Wasserleck!",
+    "leak": "Leck",
+    "leak_dry": "Trocken",
+    "leak_wet": "Leck!",
+    "f_leak": "Wassermelder",
+    "f_show_leak": "Kachel Leck"
   },
   "aquarium": {
     "power": "Leistung",

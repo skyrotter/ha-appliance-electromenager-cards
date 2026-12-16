@@ -584,7 +584,13 @@
     "f_heart_rate": "Sensor de frecuencia cardíaca",
     "f_calories": "Sensor de calorías",
     "power_factor": "Factor de potencia",
-    "f_power_factor": "Sensor de factor de potencia (cos φ, opcional)"
+    "f_power_factor": "Sensor de factor de potencia (cos φ, opcional)",
+    "water_leak": "¡Fuga de agua!",
+    "leak": "Fuga",
+    "leak_dry": "Seco",
+    "leak_wet": "¡Fuga!",
+    "f_leak": "Detector de fugas",
+    "f_show_leak": "Mosaico fuga"
   },
   "aquarium": {
     "power": "Potencia",

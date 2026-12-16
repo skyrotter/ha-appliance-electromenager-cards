@@ -589,7 +589,13 @@
     "f_heart_rate": "Heart rate sensor",
     "f_calories": "Calories sensor",
     "power_factor": "Power factor",
-    "f_power_factor": "Power factor sensor (cos φ, optional)"
+    "f_power_factor": "Power factor sensor (cos φ, optional)",
+    "water_leak": "Water leak!",
+    "leak": "Leak",
+    "leak_dry": "Dry",
+    "leak_wet": "Leak!",
+    "f_leak": "Leak sensor",
+    "f_show_leak": "Leak tile"
   },
   "aquarium": {
     "power": "Power",
