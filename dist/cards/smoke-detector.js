@@ -16,6 +16,9 @@
   const OFF_RE = /^(off|false|no|0|clear|idle|ok|normal|none|safe|not_detected|no_smoke|inactive|standby)$/i;
   const SMOKE_WORDS = ['smoke', 'alarm', 'fire', 'fumée', 'fumee', 'feu', 'rauch', 'feuer', 'fumo', 'incendio', 'røyk', 'brann', 'rook', 'brand', 'fum', 'incendiu', 'дым', 'пожар', 'dim', 'požar', 'дим', 'gas', 'gaz', 'methane', 'méthane', 'metan', 'lpg'];
 
+  // card-helpers périmé (cache du navigateur) : la carte s'affiche sans le bandeau « hors ligne » au lieu de planter (#990)
+  const isOffline = (hass, id) => !!window.applianceIsOffline && window.applianceIsOffline(hass, id);
+
   const CSS = `
 :host{display:block}:host{height:100%} ha-card{height:100%;box-sizing:border-box}
 ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sd-ok:var(--appliance-ok-color,#43a047);--sd-alert:var(--appliance-alert-color,#db4437);
@@ -75,7 +78,7 @@ svg{display:block;width:100%;max-width:calc(200px * var(--illus-scale,1));height
 @keyframes sdsmoke{0%{opacity:0;transform:translate(0,40px) scale(.6)}25%{opacity:.85}100%{opacity:0;transform:translate(0,-8px) scale(1.4)}}
 @keyframes sdpress{0%,100%{transform:scale(1)}30%{transform:scale(.85)}}
 @keyframes sdgas{0%,100%{opacity:0;transform:translateY(20px)}50%{opacity:.6;transform:translateY(0)}}
-` + window.applianceOfflineCss;
+` + (window.applianceOfflineCss || '');
 
   /* éléments communs aux deux modèles : plafond, fumée, gaz, ondes, pictogrammes pile / défaut */
   const DEFS = `<linearGradient id="sdceil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4252"/><stop offset="1" stop-color="#262c38"/></linearGradient>
@@ -208,7 +211,7 @@ svg{display:block;width:100%;max-width:calc(200px * var(--illus-scale,1));height
       const low = batBinary ? this._on(bS) : !isNaN(bat) && bat < Number(c.battery_low);
       // hors ligne : tous les capteurs (fumée, CO) muets, ou une partie seulement (l'autre ne doit pas faire croire que tout va bien)
       const ids = [c.entity_smoke, c.entity_co].filter(Boolean), dead = !this._ok(sS) && !this._ok(coS);
-      const off = dead ? ids : ids.filter((i) => window.applianceIsOffline(this._hass, i)), partial = !dead && off.length > 0;
+      const off = dead ? ids : ids.filter((i) => isOffline(this._hass, i)), partial = !dead && off.length > 0;
       const st = dead ? 'unavailable' : smoke ? 'alarm' : co ? 'co' : test ? 'test' : partial ? 'unavailable' : fault ? 'fault' : low ? 'low_battery' : 'ok';
       const vS = this._st(c.entity_valve), valveClosed = this._ok(vS) && /^(off|closed|closing)$/i.test(String(vS.state));
       return { st, sS, coS, coPpm, coNumeric, bS, bat, batBinary, low, valveClosed, off, partial };
@@ -255,7 +258,7 @@ svg{display:block;width:100%;max-width:calc(200px * var(--illus-scale,1));height
       al.textContent = st === 'alarm' ? this._t('alarm_at').replace('{t}', this._time(sS.last_changed))
         : st === 'co' ? (coNumeric ? this._t('co_ppm').replace('{n}', String(Math.round(coPpm))) : this._t('co_detected'))
           : st === 'fault' ? this._t('fault_detail') : '';
-      if (offline) window.applianceOfflineAlert(al, this._hass, off, { t: (k) => this._t(k), lang: this._lang(), names: partial, time: c.show_offline_time });
+      if (offline && window.applianceOfflineAlert) window.applianceOfflineAlert(al, this._hass, off, { t: (k) => this._t(k), lang: this._lang(), names: partial, time: c.show_offline_time });
       al.classList.toggle('on', !!al.textContent);
 
       // « Tester » hors alarme, « Couper l'alarme » seulement pendant une alarme
@@ -267,7 +270,7 @@ svg{display:block;width:100%;max-width:calc(200px * var(--illus-scale,1));height
       bv.querySelector('span').textContent = this._t(valveClosed ? 'open_valve' : 'close_valve');
       bt.classList.toggle('hide', !c.entity_test_button || alarming);
       bm.classList.toggle('hide', !(c.entity_silence || c.entity_siren) || !alarming);
-      bt.disabled = !!c.entity_test_button && window.applianceIsOffline(this._hass, c.entity_test_button);
+      bt.disabled = !!c.entity_test_button && isOffline(this._hass, c.entity_test_button);
       bt.querySelector('span').textContent = this._t('test_button');
       bm.querySelector('span').textContent = this._t('silence');
       r.getElementById('sdctl').classList.toggle('hide', c.show_buttons === false || (bt.classList.contains('hide') && bm.classList.contains('hide') && bv.classList.contains('hide')));

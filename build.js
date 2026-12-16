@@ -151,6 +151,9 @@ const chunks = Object.fromEntries(CARD_FILES.map((f) => {
   }
   return [name, code];
 }));
+// empreinte de card-helpers, vérifiée par le chargeur : un fichier périmé en cache est détecté et rechargé (#990)
+const HELPERS_ID = require("crypto").createHash("sha256").update(chunks["card-helpers"].replace(/\r\n/g, "\n")).digest("hex").slice(0, 12);
+chunks["card-helpers"] += `\nwindow.__acHelpers="${HELPERS_ID}";\n`;
 const assetNames = [...assetGroups.keys()].sort();
 const assetChunks = Object.fromEntries(assetNames.map((g) => [g, `window.__acRegisterAssets(${JSON.stringify(g)},${JSON.stringify(assetGroups.get(g))});\n`]));
 
@@ -324,6 +327,16 @@ const loader = `
       .catch((e) => { if (i + 1 < delays.length) return attempt(i + 1); throw e; });
     return attempt(0);
   };
+  // card-helpers d'une autre version : page ouverte pendant la mise à jour, l'ancien fichier reste alors en cache sous la nouvelle adresse.
+  // Les cartes appelleraient des fonctions absentes (« Erreur de configuration », #990) : on le recharge à une adresse jamais vue.
+  const freshHelpers = async () => {
+    for (const d of [0, 800, 2500]) {
+      if (w.__acHelpers === "${HELPERS_ID}") return;
+      await new Promise((r) => setTimeout(r, d));
+      try { await import(new URL(\`cards/card-helpers.js?v=${VERSION_STR}&t=\${Date.now()}\`, base).href); } catch (e) { /* essai suivant */ }
+    }
+    if (w.__acHelpers !== "${HELPERS_ID}") console.warn("ha-appliance-electromenager-cards: card-helpers.js is out of date, clear the browser cache");
+  };
   const chunkPromises = new Map();
   const loadChunk = (name) => {
     if (!name) return Promise.resolve();
@@ -332,7 +345,7 @@ const loader = `
       // une carte s'appuie sur les fonctions de card-helpers (window.applianceTemp, applianceChanged…) dès son premier rendu :
       // son fichier n'est donc chargé qu'une fois card-helpers prêt, sinon une carte affichée tôt plante et reste vide
       const after = name === "card-helpers" ? Promise.resolve() : loadChunk("card-helpers");
-      p = after.then(() => importRetry(\`cards/\${name}.js\`))
+      p = after.then(() => importRetry(\`cards/\${name}.js\`)).then(() => (name === "card-helpers" ? freshHelpers() : undefined))
         .catch((e) => {
           console.error(\`ha-appliance-electromenager-cards: chunk "\${name}" failed to load\`, e);
           chunkPromises.delete(name);
