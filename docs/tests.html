@@ -74,6 +74,13 @@ c=card('dishwasher',{entity:'sensor.d'},[mk('sensor.d','running')]); ok('dishwas
   c.el.hass=hassOf([P,mk('input_boolean.u','on')]); const on=has(c,'unload')&&hc(c).classList.contains('ac-unload');
   c.el.hass=hassOf([P,mk('input_boolean.u','off')]);
   ok('washer unload: badge follows the input_boolean on an open card (#973)',on&&!has(c,'unload')&&!hc(c).classList.contains('ac-unload')&&!/Linge/.test(c.txt()),c.txt());}
+// #800 : capteur de coût écrit avec sa devise (capteurs template)
+{const T=(st,u)=>{const c=card('heat-pump',{power:'sensor.p',cost:'sensor.cost'},[mk('sensor.p',500,{unit_of_measurement:'W'}),mk('sensor.cost',st,u?{unit_of_measurement:u}:{})],'en');const t=[...c.sr.querySelectorAll('.tile')].find(x=>/Cost/.test(x.textContent));return t?t.textContent.replace(/\s+/g,' ').trim():'';};
+ ok('cost tile: plain number with unit (#800)',/12\.34 AUD/.test(T('12.34','AUD')),T('12.34','AUD'));
+ ok('cost tile: "A$12.34" read with its symbol (#800)',/A\$12\.34/.test(T('A$12.34')),T('A$12.34'));
+ ok('cost tile: "12,34 €" read as 12.34 (#800)',/12\.34 €/.test(T('12,34 €')),T('12,34 €'));
+ ok('cost tile: "$1,234.56" and "1.234,5" (#800)',/\$1,234\.56/.test(T('$1,234.56'))&&/1,234\.50/.test(T('1.234,5','€')),T('$1,234.56')+' | '+T('1.234,5','€'));
+ ok('cost tile: unknown stays a dash (#800)',/—/.test(T('unknown','AUD')),T('unknown','AUD'));}
 // #974 : brosse à dents électrique (Oral-B)
 {const B='sensor.io_series_6_7_9512', reg={}, add=(id,tk)=>reg[id]={entity_id:id,platform:'oralb',device_id:'d1',translation_key:tk};
  add(B,'toothbrush_state');add(B+'_dauer','time');add(B+'_sektor','sector');add(B+'_anzahl_der_sektoren','number_of_sectors');add(B+'_druck','pressure');add(B+'_putzmodus','mode');add('sensor.io_series_9512_batterie',null);
