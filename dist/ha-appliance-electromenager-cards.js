@@ -72,7 +72,7 @@
 })();
 (() => {
 "use strict";
-const VERSION = "1.293.0";
+const VERSION = "1.294.0";
 
 /* ------------------------------------------------------------------ */
 /* i18n — strings live in src/i18n/<lang>.json, inlined by build.js    */
@@ -6402,7 +6402,10 @@ ApplianceCardBase.prototype._render = function (m) {
   const $ = (i) => this.shadowRoot.getElementById(i);
   const active = ["screen_open", "screen_opening", "screen_closing", "iron_heating", "iron_ready", "steaming", "grilling", "grill_ready", "fryer_heating", "fryer_ready", "running", "heating", "preheating", "cooling", "ignition", "filtering", "dosing", "in_use", "printing", "scanning", "producing", "low", "speed1", "speed2", "cooking", "brewing", "keep_warm", "screen_on", "online", "ac_dry", "ac_fan", "defrost", "pouring", "playing", "muted", "fan_1", "fan_2", "fan_3", "charging", "drying", "boiling", "toasting", "powered", "lit", "wv_cleaning", "wv_selfclean", "wv_drying", "ps_gaming", "mixing", "turbo"].includes(m.status);
   this._fetchCycle(active);
-  const hideWouldApply = this._applyHide(active, m.alerts.length > 0);
+  // unload_entity (#967) : interrupteur « linge à étendre / vaisselle à ranger » allumé en fin de cycle → badge rouge et contour rouge,
+  // un appui sur la carte l'éteint (voir base.js) ; unload_label remplace le texte. Compte comme une alerte pour hide_when_inactive.
+  const unload = ["washer", "dryer", "washer_dryer", "dishwasher"].includes(kind) && !!c.unload_entity && isOn(hass.states[c.unload_entity]);
+  const hideWouldApply = this._applyHide(active, m.alerts.length > 0 || unload);
   this._fit(active);
   $("wrap").className = [
     "wrap", c.layout === "split" ? "layout-split" : "", `k-${kind}`, `st-${m.status}`, `accent-${m.accent || this._def.accent}`,
@@ -6708,9 +6711,6 @@ ApplianceCardBase.prototype._render = function (m) {
     const k = m.phase && sl[m.phase] != null && sl[m.phase] !== "" ? m.phase : m.status;
     if (sl[k] != null && sl[k] !== "") statusTxt = String(sl[k]);
   }
-  // unload_entity (#967) : interrupteur « linge à étendre / vaisselle à ranger » allumé en fin de cycle → badge rouge et contour rouge,
-  // un appui sur la carte l'éteint (voir base.js) ; unload_label remplace le texte
-  const unload = ["washer", "dryer", "washer_dryer", "dishwasher"].includes(kind) && !!c.unload_entity && isOn(hass.states[c.unload_entity]);
   this._unload = unload;
   if (unload) statusTxt = c.unload_label ? String(c.unload_label) : tr(hass, `unload_${kind}`);
   $("wrap").classList.toggle("unload", unload);
@@ -9869,7 +9869,7 @@ console.info(`%c HA-APPLIANCE-CARDS %c v${VERSION} `,
   // navigateur) ; en cas d'échec définitif, le résultat n'est pas gardé : le prochain appel (carte affichée, retour sur l'onglet, réseau revenu) réessaie.
   const importRetry = (rel) => {
     const delays = [0, 800, 2500, 6000];
-    const attempt = (i) => new Promise((r) => setTimeout(r, delays[i])).then(() => import(new URL(`${rel}?v=1.293.0${i ? "&r=" + i : ""}`, base).href))
+    const attempt = (i) => new Promise((r) => setTimeout(r, delays[i])).then(() => import(new URL(`${rel}?v=1.294.0${i ? "&r=" + i : ""}`, base).href))
       .catch((e) => { if (i + 1 < delays.length) return attempt(i + 1); throw e; });
     return attempt(0);
   };

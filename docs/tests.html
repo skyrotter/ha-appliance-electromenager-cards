@@ -81,6 +81,10 @@ c=card('dishwasher',{entity:'sensor.d'},[mk('sensor.d','running')]); ok('dishwas
  ok('cost tile: "12,34 €" read as 12.34 (#800)',/12\.34 €/.test(T('12,34 €')),T('12,34 €'));
  ok('cost tile: "$1,234.56" and "1.234,5" (#800)',/\$1,234\.56/.test(T('$1,234.56'))&&/1,234\.50/.test(T('1.234,5','€')),T('$1,234.56')+' | '+T('1.234,5','€'));
  ok('cost tile: unknown stays a dash (#800)',/—/.test(T('unknown','AUD')),T('unknown','AUD'));}
+// #967 : hide_when_inactive garde la carte visible tant que « linge à étendre » est allumé
+{const P=mk('sensor.p',1,{unit_of_measurement:'W'}),c=card('washer',{power:'sensor.p',unload_entity:'input_boolean.u',hide_when_inactive:true},[P,mk('input_boolean.u','on')]);
+ const shown=c.el.style.display!=='none'; c.el.hass=hassOf([P,mk('input_boolean.u','off')]);
+ ok('hide_when_inactive: card visible while unload is on, hidden once off (#967)',shown&&c.el.style.display==='none',c.el.style.display);}
 // #974 : brosse à dents électrique (Oral-B)
 {const B='sensor.io_series_6_7_9512', reg={}, add=(id,tk)=>reg[id]={entity_id:id,platform:'oralb',device_id:'d1',translation_key:tk};
  add(B,'toothbrush_state');add(B+'_dauer','time');add(B+'_sektor','sector');add(B+'_anzahl_der_sektoren','number_of_sectors');add(B+'_druck','pressure');add(B+'_putzmodus','mode');add('sensor.io_series_9512_batterie',null);
