@@ -159,6 +159,8 @@ function buildForm(kind) {
           ] : []),
           ...(d.fields.includes("progress") || ["washer", "washer_dryer", "dryer", "dishwasher"].includes(kind) ? [
             { name: "progress_reverse", selector: { boolean: {} } },
+            { name: "progress_position", selector: { select: { mode: "dropdown", options: [
+              { value: "bottom", label: tr(null, "progress_pos_bottom") }, { value: "top", label: tr(null, "progress_pos_top") }] } } },
           ] : []),
           ...(["washer", "dryer", "dishwasher", "oven", "fridge", "drawer_freezer", "wine_cooler"].includes(kind) ? [{ name: "view", selector: { select: { mode: "dropdown", options: [{ value: "front", label: "Vue de face / Front view" }, { value: "side", label: "Vue de côté / Side view" }] } } }] : []),
           ...(kind === "kettle" ? [{ name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: "Dessin / Drawing" }, { value: "proficook", label: "ProfiCook PC-WKS 1167G (photo)" }] } } }] : []),

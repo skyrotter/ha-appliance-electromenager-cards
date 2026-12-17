@@ -331,4 +331,29 @@ svg { width: 100%; height: 100%; display: block; overflow: visible; }
 :host([tiles-pos="left"]) .wrap:not(.layout-split) .stats, :host([tiles-pos="right"]) .wrap:not(.layout-split) .stats { grid-template-columns: minmax(0, 1fr); align-self: center; justify-self: stretch; }
 :host([tiles-pos="left"]) .wrap:not(.layout-split) .illus, :host([tiles-pos="right"]) .wrap:not(.layout-split) .illus { justify-self: center; }
 
+/* progress_position: top (#994) : barre de progression juste au-dessus des tuiles. Attribut progress-top posé par render.js quand la barre est visible. */
+:host([progress-top]) .wrap:not(.layout-split) .bar { grid-area: bar; justify-self: stretch; align-self: center; width: 100%; }
+:host([progress-top]:not([tiles-pos]):not([illus-pos])) .wrap:not(.layout-split) .top { grid-template-areas: "illus head" "illus bar" "illus stats"; }
+:host([progress-top]:not([tiles-pos]):not([illus-pos]):not([title-layout="stacked"])) .wrap:not(.layout-split) .top { grid-template-areas: "head head" "bar bar" "illus stats"; }
+@container (max-width: 400px) {
+  :host([progress-top]:not([tiles-pos]):not([illus-pos])) .wrap:not(.layout-split) .top { grid-template-areas: "illus head" "bar bar" "stats stats"; }
+  :host([progress-top]:not([tiles-pos]):not([illus-pos]):not([title-layout="stacked"])) .wrap:not(.layout-split) .top { grid-template-areas: "head head" "illus illus" "bar bar" "stats stats"; }
+}
+@container (max-width: 320px) {
+  :host([progress-top]:not([tiles-pos]):not([illus-pos])[illus-big]) .wrap:not(.layout-split) .top { grid-template-areas: "illus" "head" "bar" "stats"; }
+  :host([progress-top]:not([tiles-pos]):not([illus-pos]):not([title-layout="stacked"])[illus-big]) .wrap:not(.layout-split) .top { grid-template-areas: "head" "illus" "bar" "stats"; }
+}
+@container (max-width: 280px) {
+  :host([progress-top]:not([tiles-pos]):not([illus-pos])) .wrap:not(.layout-split) .top { grid-template-areas: "illus" "head" "bar" "stats"; }
+  :host([progress-top]:not([tiles-pos]):not([illus-pos]):not([title-layout="stacked"])) .wrap:not(.layout-split) .top { grid-template-areas: "head" "illus" "bar" "stats"; }
+}
+:host([progress-top][tiles-pos="bottom"]) .wrap:not(.layout-split) .top { grid-template-areas: "head" "illus" "bar" "stats"; }
+:host([progress-top][tiles-pos="top"]) .wrap:not(.layout-split) .top { grid-template-areas: "head" "bar" "stats" "illus"; }
+:host([progress-top][tiles-pos="right"]) .wrap:not(.layout-split) .top { grid-template-areas: "head head" "bar bar" "illus stats"; }
+:host([progress-top][tiles-pos="left"]) .wrap:not(.layout-split) .top { grid-template-areas: "head head" "bar bar" "stats illus"; }
+:host([progress-top][illus-pos]) .wrap:not(.layout-split) .bar { grid-area: auto; grid-column: 1 / -1; grid-row: 2; }
+:host([progress-top][illus-pos]) .wrap:not(.layout-split) .illus { grid-row: 3 / span 2; }
+:host([progress-top][illus-pos]) .wrap:not(.layout-split) .stats .tile:nth-child(1) { grid-row: 3; }
+:host([progress-top][illus-pos]) .wrap:not(.layout-split) .stats .tile:nth-child(2) { grid-row: 4; }
+
 :host([offscreen]) *, :host([offscreen]) svg * { animation-play-state: paused !important; }
