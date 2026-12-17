@@ -465,6 +465,17 @@ entity_starts: sensor.hydrophore_demarrages_jour
 level_min: 15
 ```
 
+**Récupérateur d'eau de pluie hors sol** : `model: barrel` sur la même carte, cuve beige à robinet en laiton, eau visible à travers la paroi. Un capteur de niveau suffit, sans pompe. Un capteur à ultrasons qui donne une distance se règle avec `entity_distance`, `distance_empty` (distance cuve vide) et `distance_full` (distance cuve pleine, 0 par défaut), dans l'unité du capteur : la carte en déduit le niveau, puis les litres avec `tank_capacity`. Le calcul suppose une section constante : sur une cuve galbée, les litres sont approximatifs.
+
+```yaml
+type: custom:appliance-rainwater-tank-card
+model: barrel
+entity_distance: sensor.cuve_distance   # cm
+distance_empty: 150
+distance_full: 10
+tank_capacity: 500
+```
+
 **Onduleur** : `custom:appliance-ups-card`, prise murale → onduleur tour → box internet et NAS protégés. Sur secteur, le courant circule de la prise vers les appareils ; sur batterie, la prise s'éteint (éclair barré), l'écran passe à l'orange, l'onduleur bipe et le courant part de la batterie. La batterie visible sur le flanc suit `entity_charge`, la barre de 5 LED suit `entity_load`. L'état vient de l'intégration **NUT** : codes bruts de `sensor.<onduleur>_status_data` (`OL`, `OB`, `LB`, `CHRG`, `RB`, `OVER`, `OFF`…) ou texte de `sensor.<onduleur>_status`, sinon un `binary_sensor` (on = secteur présent) ou la tension d'entrée. Alertes : batterie faible, surcharge, batterie à remplacer. Tuiles : batterie, autonomie, charge, puissance, tensions d'entrée et de sortie, énergie. Options : voir [ups.md](cards/ups.md).
 
 ```yaml

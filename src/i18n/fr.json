@@ -914,7 +914,9 @@
     "mains_on": "Actif",
     "mains_off": "Arrêt",
     "dry_run": "Pompe en marche à sec",
-    "starts": "Démarrages"
+    "starts": "Démarrages",
+    "rain_barrel": "Récupérateur d'eau de pluie",
+    "model_underground": "Citerne enterrée"
   },
   "pool_robot": {
     "name": "Robot de piscine",
@@ -1864,7 +1866,10 @@
     "show_radiator": "Afficher le radiateur (Sonoff)",
     "cold_delta": "Alerte pièce froide : écart sous la consigne",
     "cold_delay": "Alerte pièce froide : durée",
-    "show_alerts": "Afficher les alertes"
+    "show_alerts": "Afficher les alertes",
+    "entity_distance": "Distance mesurée jusqu'à l'eau (capteur à ultrasons)",
+    "distance_empty": "Distance cuve vide (unité du capteur)",
+    "distance_full": "Distance cuve pleine (unité du capteur)"
   },
   "light": {
     "white_warm": "Blanc chaud",
@@ -2532,7 +2537,10 @@
     "closed_since": "Fermée depuis",
     "open_for": "Ouverte depuis {time}",
     "low": "Faible",
-    "ok": "OK"
+    "ok": "OK",
+    "leaf": "Vantail",
+    "leaf_left": "Gauche",
+    "leaf_right": "Droit"
   },
   "motion_sensor": {
     "name": "Détecteur de mouvement",

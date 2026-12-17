@@ -5,6 +5,7 @@
  * restée ouverte au-delà de open_alert_minutes → voyant rouge qui clignote, contour d'alerte, ondes et durée.
  * Batterie facultative (capteur % ou binary_sensor « pile faible ») : tuile + pictogramme qui clignote sous le seuil.
  * Capteurs d'ouverture supplémentaires (entities : poignée, deuxième vantail, volet…) : la porte est ouverte dès que l'un d'eux l'est ; une pastille par capteur.
+ * Porte coulissante : side (left / right) sur chaque capteur dit quel vantail il surveille ; les deux ouverts, chacun glisse à moitié.
  * Tuiles : batterie, durée depuis le dernier changement.
  * La scène est en vraie 3D (rotation de 30° puis perspective douce) : les points sont projetés en JavaScript, le battant est animé
  * par interpolation (requestAnimationFrame) ; clignotements et ondes sont en CSS.
@@ -13,7 +14,7 @@
   const TAG = 'appliance-door-sensor-card';
   if ((window.__acHasReal||customElements.get.bind(customElements))(TAG)) return;
 
-  const T = {"en":{"name":"Door sensor","name_service_door":"Service door sensor","name_window":"Window sensor","name_sliding_door":"Sliding door sensor","model_sliding_door":"Sliding door","model_front_door":"Front door","model_service_door":"Service door","model_window":"Window","closed":"Closed","open":"Open","left_open":"Left open","unavailable":"Unavailable","unknown":"Unavailable","battery":"Battery","since":"Since","open_since":"Open since","closed_since":"Closed since","open_for":"Open for {time}","low":"Low","ok":"OK"},"es":{"name":"Sensor de puerta","name_service_door":"Sensor de puerta de servicio","name_window":"Sensor de ventana","model_front_door":"Puerta principal","model_service_door":"Puerta de servicio","model_window":"Ventana","closed":"Cerrada","open":"Abierta","left_open":"Se ha quedado abierta","unavailable":"No disponible","unknown":"No disponible","battery":"Batería","since":"Desde","open_since":"Abierta desde hace","closed_since":"Cerrada desde hace","open_for":"Abierta desde hace {time}","low":"Baja","ok":"OK"},"fr":{"name":"Détecteur d'ouverture","name_service_door":"Détecteur de porte de service","name_window":"Détecteur de fenêtre","name_sliding_door":"Capteur de porte coulissante","model_sliding_door":"Porte coulissante","model_front_door":"Porte d'entrée","model_service_door":"Porte de service","model_window":"Fenêtre","closed":"Fermée","open":"Ouverte","left_open":"Restée ouverte","unavailable":"Indisponible","unknown":"Indisponible","battery":"Batterie","since":"Depuis","open_since":"Ouverte depuis","closed_since":"Fermée depuis","open_for":"Ouverte depuis {time}","low":"Faible","ok":"OK"},"pt-BR":{"name":"Sensor de porta","name_service_door":"Sensor de porta de serviço","name_window":"Sensor de janela","name_sliding_door":"Sensor de porta de correr","model_sliding_door":"Porta de correr","model_front_door":"Porta de entrada","model_service_door":"Porta de serviço","model_window":"Janela","closed":"Fechada","open":"Aberta","left_open":"Deixada aberta","unavailable":"Indisponível","unknown":"Indisponível","battery":"Bateria","since":"Desde","open_since":"Aberta desde","closed_since":"Fechada desde","open_for":"Aberta há {time}","low":"Fraca","ok":"OK"},"pt-PT":{"name":"Sensor de porta","name_service_door":"Sensor de porta de serviço","name_window":"Sensor de janela","name_sliding_door":"Sensor de porta de correr","model_sliding_door":"Porta de correr","model_front_door":"Porta de entrada","model_service_door":"Porta de serviço","model_window":"Janela","closed":"Fechada","open":"Aberta","left_open":"Deixada aberta","unavailable":"Indisponível","unknown":"Indisponível","battery":"Bateria","since":"Desde","open_since":"Aberta desde","closed_since":"Fechada desde","open_for":"Aberta há {time}","low":"Fraca","ok":"OK"},"ru":{"name":"Датчик двери","name_service_door":"Датчик технической двери","name_window":"Датчик окна","model_front_door":"Входная дверь","model_service_door":"Техническая дверь","model_window":"Окно","closed":"Закрыто","open":"Открыто","left_open":"Оставлено открытым","unavailable":"Недоступно","unknown":"Недоступно","battery":"Батарея","since":"С","open_since":"Открыто с","closed_since":"Закрыто с","open_for":"Открыто {time}","low":"Низкий","ok":"ОК"},"sr":{"name":"Сензор врата","name_service_door":"Сензор помоћних врата","name_window":"Сензор прозора","name_sliding_door":"Сензор клизних врата","model_sliding_door":"Клизна врата","model_front_door":"Улазна врата","model_service_door":"Помоћна врата","model_window":"Прозор","closed":"Затворено","open":"Отворено","left_open":"Остављено отворено","unavailable":"Недоступно","unknown":"Недоступно","battery":"Батерија","since":"Од","open_since":"Отворено од","closed_since":"Затворено од","open_for":"Отворено {time}","low":"Низак","ok":"У реду"},"sr-Latn":{"name":"Senzor vrata","name_service_door":"Senzor pomoćnih vrata","name_window":"Senzor prozora","name_sliding_door":"Senzor kliznih vrata","model_sliding_door":"Klizna vrata","model_front_door":"Ulazna vrata","model_service_door":"Pomoćna vrata","model_window":"Prozor","closed":"Zatvoreno","open":"Otvoreno","left_open":"Ostavljeno otvoreno","unavailable":"Nedostupno","unknown":"Nedostupno","battery":"Baterija","since":"Od","open_since":"Otvoreno od","closed_since":"Zatvoreno od","open_for":"Otvoreno {time}","low":"Nizak","ok":"U redu"},"sv":{"name":"Dörrsensor","name_service_door":"Sensor för sidodörr","name_window":"Fönstersensor","name_sliding_door":"Sensor för skjutdörr","model_sliding_door":"Skjutdörr","model_front_door":"Ytterdörr","model_service_door":"Sidodörr","model_window":"Fönster","closed":"Stängd","open":"Öppen","left_open":"Lämnad öppen","unavailable":"Otillgänglig","unknown":"Otillgänglig","battery":"Batteri","since":"Sedan","open_since":"Öppen sedan","closed_since":"Stängd sedan","open_for":"Öppen i {time}","low":"Låg","ok":"OK"},"uk":{"name":"Датчик дверей","name_service_door":"Датчик засклених дверей","name_window":"Датчик вікна","model_front_door":"Вхідні двері","model_service_door":"Засклені двері","model_window":"Вікно","closed":"Зачинено","open":"Відчинено","left_open":"Залишено відчиненим","unavailable":"Недоступно","unknown":"Недоступно","battery":"Батарея","since":"Триває","open_since":"Відчинено вже","closed_since":"Зачинено вже","open_for":"Відчинено вже {time}","low":"Низький","ok":"ОК"}};
+  const T = {"en":{"name":"Door sensor","name_service_door":"Service door sensor","name_window":"Window sensor","name_sliding_door":"Sliding door sensor","model_sliding_door":"Sliding door","model_front_door":"Front door","model_service_door":"Service door","model_window":"Window","closed":"Closed","open":"Open","left_open":"Left open","unavailable":"Unavailable","unknown":"Unavailable","battery":"Battery","since":"Since","open_since":"Open since","closed_since":"Closed since","open_for":"Open for {time}","low":"Low","ok":"OK","leaf":"Leaf","leaf_left":"Left","leaf_right":"Right"},"es":{"name":"Sensor de puerta","name_service_door":"Sensor de puerta de servicio","name_window":"Sensor de ventana","model_front_door":"Puerta principal","model_service_door":"Puerta de servicio","model_window":"Ventana","closed":"Cerrada","open":"Abierta","left_open":"Se ha quedado abierta","unavailable":"No disponible","unknown":"No disponible","battery":"Batería","since":"Desde","open_since":"Abierta desde hace","closed_since":"Cerrada desde hace","open_for":"Abierta desde hace {time}","low":"Baja","ok":"OK","leaf":"Hoja","leaf_left":"Izquierda","leaf_right":"Derecha"},"fr":{"name":"Détecteur d'ouverture","name_service_door":"Détecteur de porte de service","name_window":"Détecteur de fenêtre","name_sliding_door":"Capteur de porte coulissante","model_sliding_door":"Porte coulissante","model_front_door":"Porte d'entrée","model_service_door":"Porte de service","model_window":"Fenêtre","closed":"Fermée","open":"Ouverte","left_open":"Restée ouverte","unavailable":"Indisponible","unknown":"Indisponible","battery":"Batterie","since":"Depuis","open_since":"Ouverte depuis","closed_since":"Fermée depuis","open_for":"Ouverte depuis {time}","low":"Faible","ok":"OK","leaf":"Vantail","leaf_left":"Gauche","leaf_right":"Droit"},"pt-BR":{"name":"Sensor de porta","name_service_door":"Sensor de porta de serviço","name_window":"Sensor de janela","name_sliding_door":"Sensor de porta de correr","model_sliding_door":"Porta de correr","model_front_door":"Porta de entrada","model_service_door":"Porta de serviço","model_window":"Janela","closed":"Fechada","open":"Aberta","left_open":"Deixada aberta","unavailable":"Indisponível","unknown":"Indisponível","battery":"Bateria","since":"Desde","open_since":"Aberta desde","closed_since":"Fechada desde","open_for":"Aberta há {time}","low":"Fraca","ok":"OK","leaf":"Folha","leaf_left":"Esquerda","leaf_right":"Direita"},"pt-PT":{"name":"Sensor de porta","name_service_door":"Sensor de porta de serviço","name_window":"Sensor de janela","name_sliding_door":"Sensor de porta de correr","model_sliding_door":"Porta de correr","model_front_door":"Porta de entrada","model_service_door":"Porta de serviço","model_window":"Janela","closed":"Fechada","open":"Aberta","left_open":"Deixada aberta","unavailable":"Indisponível","unknown":"Indisponível","battery":"Bateria","since":"Desde","open_since":"Aberta desde","closed_since":"Fechada desde","open_for":"Aberta há {time}","low":"Fraca","ok":"OK","leaf":"Folha","leaf_left":"Esquerda","leaf_right":"Direita"},"ru":{"name":"Датчик двери","name_service_door":"Датчик технической двери","name_window":"Датчик окна","model_front_door":"Входная дверь","model_service_door":"Техническая дверь","model_window":"Окно","closed":"Закрыто","open":"Открыто","left_open":"Оставлено открытым","unavailable":"Недоступно","unknown":"Недоступно","battery":"Батарея","since":"С","open_since":"Открыто с","closed_since":"Закрыто с","open_for":"Открыто {time}","low":"Низкий","ok":"ОК","leaf":"Створка","leaf_left":"Левая","leaf_right":"Правая"},"sr":{"name":"Сензор врата","name_service_door":"Сензор помоћних врата","name_window":"Сензор прозора","name_sliding_door":"Сензор клизних врата","model_sliding_door":"Клизна врата","model_front_door":"Улазна врата","model_service_door":"Помоћна врата","model_window":"Прозор","closed":"Затворено","open":"Отворено","left_open":"Остављено отворено","unavailable":"Недоступно","unknown":"Недоступно","battery":"Батерија","since":"Од","open_since":"Отворено од","closed_since":"Затворено од","open_for":"Отворено {time}","low":"Низак","ok":"У реду","leaf":"Крило","leaf_left":"Лево","leaf_right":"Десно"},"sr-Latn":{"name":"Senzor vrata","name_service_door":"Senzor pomoćnih vrata","name_window":"Senzor prozora","name_sliding_door":"Senzor kliznih vrata","model_sliding_door":"Klizna vrata","model_front_door":"Ulazna vrata","model_service_door":"Pomoćna vrata","model_window":"Prozor","closed":"Zatvoreno","open":"Otvoreno","left_open":"Ostavljeno otvoreno","unavailable":"Nedostupno","unknown":"Nedostupno","battery":"Baterija","since":"Od","open_since":"Otvoreno od","closed_since":"Zatvoreno od","open_for":"Otvoreno {time}","low":"Nizak","ok":"U redu","leaf":"Krilo","leaf_left":"Levo","leaf_right":"Desno"},"sv":{"name":"Dörrsensor","name_service_door":"Sensor för sidodörr","name_window":"Fönstersensor","name_sliding_door":"Sensor för skjutdörr","model_sliding_door":"Skjutdörr","model_front_door":"Ytterdörr","model_service_door":"Sidodörr","model_window":"Fönster","closed":"Stängd","open":"Öppen","left_open":"Lämnad öppen","unavailable":"Otillgänglig","unknown":"Otillgänglig","battery":"Batteri","since":"Sedan","open_since":"Öppen sedan","closed_since":"Stängd sedan","open_for":"Öppen i {time}","low":"Låg","ok":"OK","leaf":"Dörrblad","leaf_left":"Vänster","leaf_right":"Höger"},"uk":{"name":"Датчик дверей","name_service_door":"Датчик засклених дверей","name_window":"Датчик вікна","model_front_door":"Вхідні двері","model_service_door":"Засклені двері","model_window":"Вікно","closed":"Зачинено","open":"Відчинено","left_open":"Залишено відчиненим","unavailable":"Недоступно","unknown":"Недоступно","battery":"Батарея","since":"Триває","open_since":"Відчинено вже","closed_since":"Зачинено вже","open_for":"Відчинено вже {time}","low":"Низький","ok":"ОК","leaf":"Стулка","leaf_left":"Ліва","leaf_right":"Права"}};
 
   const CSS = `
 :host{display:block;height:100%} ha-card{height:100%;box-sizing:border-box}
@@ -99,13 +100,15 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
       .forEach(([P, n, f]) => { if (vis(n, P[0])) g += poly(P, f); });
     return g;
   };
-  // porte coulissante : un vantail fixe (à gauche, derrière) et un vantail mobile (à droite, devant) qui coulisse devant le fixe ; a de 0 (fermée) à 1 (ouverte)
-  const slideScene = (a, M) => {
-    const OW = M.ow, OH = M.oh, PW = (OW - 2) / 2 + 4, sh = a * (OW - 2 - PW), zb = Z0 + TK + 2;
+  // porte coulissante : un vantail à gauche (derrière) et un vantail à droite (devant) ; a et b de 0 (fermé) à 1 (ouvert) pour le droit et le gauche.
+  // both : le vantail gauche est surveillé lui aussi (poignée et aimant). Les deux ouverts : chacun ne glisse qu'à moitié, avec un passage de chaque côté.
+  const slideScene = (a, M, b = 0, both = false) => {
+    const OW = M.ow, OH = M.oh, PW = (OW - 2) / 2 + 4, run = OW - 2 - PW, sh = a * (1 - b / 2) * run, shl = b * (1 - a / 2) * run, zb = Z0 + TK + 2;
     let g = poly([[0, 0, D], [OW, 0, D], [OW, OH, D], [0, OH, D]], 'url(#dsroom)');
-    const open = a * (OW - 2 - PW);
+    const open = sh;
     g += `<g clip-path="url(#dsclip)">${poly([[0, OH, D], [OW, OH, D], [OW, OH, 70], [0, OH, 70]], '#9c7440', 'opacity=".6"')}`
-      + poly([[OW - 1, OH, Z0], [OW - 1 - open, OH, Z0], [OW - 1 - open - 10, OH, 70], [OW - 1, OH, 70]], '#fff3c8', `opacity="${(.3 * Math.min(1, a * 1.4)).toFixed(2)}"`) + '</g>';
+      + poly([[OW - 1, OH, Z0], [OW - 1 - open, OH, Z0], [OW - 1 - open - 10, OH, 70], [OW - 1, OH, 70]], '#fff3c8', `opacity="${(.3 * Math.min(1, a * 1.4)).toFixed(2)}"`)
+      + (shl ? poly([[1, OH, zb], [1 + shl, OH, zb], [1 + shl - 10, OH, 70], [-9, OH, 70]], '#fff3c8', `opacity="${(.3 * Math.min(1, b * 1.4)).toFixed(2)}"`) : '') + '</g>';
     g += reveals(OW, OH);
     // vantail : cadre PVC, vitrage, reflets, rail du bas, tranches ; poignée verticale sur le bord d'attaque du vantail mobile
     const panel = (x0, x1, z, handle) => {
@@ -121,7 +124,8 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
       if (handle) h += poly(Q(x0 + 6, OH * .38, x0 + 10, OH * .64), '#aeb6bf', 'stroke="#6f7881" stroke-width=".8"') + poly(Q(x0 + 7, OH * .38, x0 + 8.4, OH * .62), '#e8ecf0', 'opacity=".8"');
       return h;
     };
-    g += panel(1, 1 + PW, zb, false);
+    g += panel(1 + shl, 1 + shl + PW, zb, both);
+    if (both) g += poly([[shl + 5, 1.2, zb], [shl + 17, 1.2, zb], [shl + 17, 4.2, zb], [shl + 5, 4.2, zb]], '#cfd4da', 'stroke="#7d858d" stroke-width=".6"'); // aimant du vantail gauche
     const sx0 = OW - 1 - PW - sh;
     g += panel(sx0, sx0 + PW, Z0, true);
     g += poly([[sx0 + PW - 16, 1.2, Z0], [sx0 + PW - 4, 1.2, Z0], [sx0 + PW - 4, 4.2, Z0], [sx0 + PW - 16, 4.2, Z0]], '#cfd4da', 'stroke="#7d858d" stroke-width=".6"'); // aimant du capteur
@@ -129,8 +133,8 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
   };
 
   // décor dynamique (dépend de l'angle a de 0 à 1) : pièce vue par l'ouverture, embrasures, battant. Charnière à droite, ouverture vers l'intérieur.
-  const scene = (a, M) => {
-    if (M.slide) return slideScene(a, M);
+  const scene = (a, M, b = 0, both = false) => {
+    if (M.slide) return slideScene(a, M, b, both);
     const OW = M.ow, OH = M.oh, WD = OW - 2, HD = OH - 2;
     const A = a * 70 * Math.PI / 180, ca = Math.cos(A), sa = Math.sin(A);
     const dp = (u, v, e = 0) => [OW - (1 + u * WD * ca - e * sa), 1 + v * HD, Z0 + u * WD * sa + e * ca]; // u : 0 charnière → 1 bord libre ; e : épaisseur
@@ -197,10 +201,11 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
     // modèle courant : pose les dimensions de l'ouverture avant tout dessin (G est partagé par toutes les cartes de la page)
     // capteurs d'ouverture : le principal (entity), puis les supplémentaires (entities : « binary_sensor.x » ou { entity, name }), sans doublon
     _sensors() {
-      const c = this._c, out = [{ id: c.entity, name: '' }], seen = new Set([c.entity]);
+      const side = (v) => (/^(left|right)$/.test(v) ? v : '');
+      const c = this._c, out = [{ id: c.entity, name: '', side: side(c.side) }], seen = new Set([c.entity]);
       (Array.isArray(c.entities) ? c.entities : []).forEach((x) => {
         const id = typeof x === 'string' ? x : x && x.entity;
-        if (id && typeof id === 'string' && !seen.has(id)) { seen.add(id); out.push({ id, name: (x && x.name) || '' }); }
+        if (id && typeof id === 'string' && !seen.has(id)) { seen.add(id); out.push({ id, name: (x && x.name) || '', side: side(x && x.side) }); }
       });
       return out;
     }
@@ -241,17 +246,20 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
       this._root = root; this._card = root.querySelector('ha-card'); this._scene = root.getElementById('dsscene'); this._built = true; this._a = null; this._tgt = null;
     }
 
-    // anime le battant vers l'angle cible (0 fermé → 1 ouvert) ; sans animation il saute directement
-    _swing(target) {
+    // anime le battant vers l'angle cible (0 fermé → 1 ouvert) ; sans animation il saute directement.
+    // tb : cible du vantail gauche d'une porte coulissante, both : ce vantail est surveillé
+    _swing(target, tb = 0, both = false) {
       // même cible (atteinte ou en cours d'animation) : rien à refaire, la scène n'est pas reconstruite à chaque rendu
-      if (this._tgt === target && this._a != null) return;
-      this._tgt = target;
+      const key = `${target}|${tb}|${both}`;
+      if (this._tgt === key && this._a != null) return;
+      this._tgt = key;
+      const draw = () => { this._scene.innerHTML = scene(this._a, this._use(), this._b, both); };
       cancelAnimationFrame(this._raf);
-      if (this._a == null || this._c.animations === false || matchMedia('(prefers-reduced-motion: reduce)').matches) { this._a = target; this._scene.innerHTML = scene(target, this._use()); return; }
-      const from = this._a, t0 = performance.now(), dur = 900, ease = (x) => (x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
+      if (this._a == null || this._c.animations === false || matchMedia('(prefers-reduced-motion: reduce)').matches) { this._a = target; this._b = tb; draw(); return; }
+      const from = this._a, fb = this._b || 0, t0 = performance.now(), dur = 900, ease = (x) => (x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
       const step = (now) => {
-        const k = Math.min(1, (now - t0) / dur), a = from + (target - from) * ease(k);
-        if (a !== this._a) { this._a = a; this._scene.innerHTML = scene(a, this._use()); } // angle inchangé : pas de redessin
+        const k = Math.min(1, (now - t0) / dur), a = from + (target - from) * ease(k), b = fb + (tb - fb) * ease(k);
+        if (a !== this._a || b !== this._b || k === 1) { this._a = a; this._b = b; draw(); } // angle inchangé : pas de redessin
         if (k < 1) this._raf = requestAnimationFrame(step); else this._raf = null;
       };
       this._raf = requestAnimationFrame(step);
@@ -279,7 +287,12 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
       const badge = r.getElementById('dsbadge'); badge.textContent = this._t(st); badge.style.display = c.show_status === false ? 'none' : '';
       const al = r.getElementById('dsalert'); al.classList.toggle('on', left); al.classList.toggle('off', !(Number(c.open_alert_minutes) > 0)); // hauteur réservée : la tuile ne change plus de taille à l'alerte
       al.querySelector('span').textContent = left ? this._t('open_for').replace('{time}', this._dur(s)) : '';
-      this._swing(isOpen ? 1 : 0);
+      // porte coulissante avec côtés : chaque capteur fait glisser son vantail (le principal sans côté : le droit) ; les capteurs sans côté ne bougent rien.
+      // sans aucun côté : le vantail droit s'ouvre dès qu'un capteur est ouvert
+      const sided = (MODELS[c.model] || {}).slide && sensors.some((x) => x.side), sideOf = (x, i) => x.side || (i ? '' : 'right');
+      const leaf = (d) => sensors.some((x, i) => sideOf(x, i) === d && openOf(x));
+      if (sided) this._swing(leaf('right') ? 1 : 0, leaf('left') ? 1 : 0, sensors.some((x, i) => sideOf(x, i) === 'left'));
+      else this._swing(isOpen ? 1 : 0);
       // pastilles : une par capteur dès qu'il y en a plusieurs
       const chips = r.getElementById('dschips'), many = sensors.length > 1;
       const key = many ? sensors.map((x) => `${x.id}|${openOf(x) ? 1 : this._ok(x.st) ? 0 : 2}|${x.name || (x.st && x.st.attributes && x.st.attributes.friendly_name) || x.id}`).join(';') : '';
@@ -312,11 +325,22 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
   class ApplianceDoorSensorCardEditor extends HTMLElement {
     setConfig(c) { this._c = c; this._draw(); }
     set hass(h) { this._hass = h; if (this._form) this._form.hass = h; }
+    // capteurs supplémentaires, toujours sous la forme { entity, … }
+    _extra() { return (Array.isArray(this._c.entities) ? this._c.entities : []).map((x) => (typeof x === 'string' ? { entity: x } : x)).filter((x) => x && x.entity); }
     _draw() {
       if (!this._form) {
         this._form = document.createElement('ha-form');
         this._form.addEventListener('value-changed', (e) => {
-          this._c = e.detail.value;
+          // les champs « vantail » (side:<entité>) et la liste d'ids redeviennent entities : « binary_sensor.x » ou { entity, name, side }
+          const v = { ...e.detail.value }, old = new Map(this._extra().map((x) => [x.entity, x])), sides = {};
+          Object.keys(v).filter((k) => k.startsWith('side:')).forEach((k) => { sides[k.slice(5)] = v[k]; delete v[k]; });
+          if (Array.isArray(v.entities)) v.entities = v.entities.map((id) => {
+            const o = { ...old.get(id), entity: id };
+            if (id in sides) { if (sides[id]) o.side = sides[id]; else delete o.side; }
+            return Object.keys(o).length > 1 ? o : id;
+          });
+          if (!v.side) delete v.side;
+          this._c = v;
           this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true }));
         });
         this.appendChild(this._form);
@@ -324,12 +348,16 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
       const bool = (name) => ({ name, selector: { boolean: {} }, default: true });
       const tr = { ...T.en, ...T[window.applianceLang(T, null, this._hass)] }; // repli par clé sur l'anglais
       this._form.hass = this._hass;
-      this._form.data = this._c;
+      const extra = this._extra(), slide = this._c.model === 'sliding_door';
+      const leafSel = { select: { mode: 'dropdown', options: [{ value: 'left', label: tr.leaf_left }, { value: 'right', label: tr.leaf_right }] } };
+      this._form.data = { ...this._c, ...(this._c.entities ? { entities: extra.map((x) => x.entity) } : {}), ...(slide ? Object.fromEntries(extra.map((x) => [`side:${x.entity}`, x.side])) : {}) };
       this._form.schema = [
         { name: 'name', selector: { text: {} } },
         { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: 'front_door', label: tr.model_front_door }, { value: 'service_door', label: tr.model_service_door }, { value: 'sliding_door', label: tr.model_sliding_door }, { value: 'window', label: tr.model_window }] } } },
         { name: 'entity', required: true, selector: { entity: { domain: 'binary_sensor' } } },
         { name: 'entities', selector: { entity: { domain: 'binary_sensor', multiple: true } } },
+        // porte coulissante à plusieurs capteurs : le vantail que surveille chacun
+        ...(slide && extra.length ? [{ name: 'side', selector: leafSel }, ...extra.map((x) => ({ name: `side:${x.entity}`, selector: leafSel }))] : []),
         { name: 'entity_battery', selector: { entity: { domain: ['sensor', 'binary_sensor'] } } },
         { name: 'battery_low', default: 20, selector: { number: { min: 1, max: 100, step: 1, mode: 'box', unit_of_measurement: '%' } } },
         { name: 'open_alert_minutes', default: 5, selector: { number: { min: 0, max: 1440, step: 1, mode: 'box', unit_of_measurement: 'min' } } },
@@ -342,7 +370,8 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_status'), bool('show_battery'), bool('show_since'), bool('animations')] },
       ];
-      this._form.computeLabel = (s) => window.applianceEditorLabel(s.name === 'model' ? 'door_model' : s.name === 'entities' ? 'door_entities' : s.name, this._hass);
+      const nm = (id) => { const s = this._hass && this._hass.states && this._hass.states[id]; return (s && s.attributes && s.attributes.friendly_name) || id || ''; };
+      this._form.computeLabel = (s) => (s.name === 'side' ? `${tr.leaf} – ${nm(this._c.entity)}` : s.name.startsWith('side:') ? `${tr.leaf} – ${nm(s.name.slice(5))}` : null) || window.applianceEditorLabel(s.name === 'model' ? 'door_model' : s.name === 'entities' ? 'door_entities' : s.name, this._hass);
     }
   }
   (window.__acDefine||customElements.define.bind(customElements))(TAG + '-editor', ApplianceDoorSensorCardEditor);

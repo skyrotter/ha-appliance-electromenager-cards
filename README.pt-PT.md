@@ -177,7 +177,7 @@ Clique num cartão para consultar as opções e os exemplos.
 | [Bomba de água (jardim, poço, água da chuva)](docs/cards/pumps.md) | `custom:appliance-water-pump-card` |
 | [Bomba industrial](docs/cards/pumps.md) | `custom:appliance-industrial-pump-card` |
 | [Bomba de drenagem](docs/cards/pumps.md) | `custom:appliance-sump-pump-card` |
-| [Depósito de água da chuva + grupo de pressurização](docs/cards/pumps.md) | `custom:appliance-rainwater-tank-card` |
+| [Depósito de água da chuva + grupo de pressurização, recuperador de água da chuva](docs/cards/pumps.md) | `custom:appliance-rainwater-tank-card` |
 | [Banheira de hidromassagem (jacuzzi)](docs/cards/jacuzzi.md) | `custom:appliance-jacuzzi-card` |
 | [Aquário](docs/cards/aquarium.md) | `custom:appliance-aquarium-card` |
 | [Aquário de recife (água salgada: luminárias LED, corais, parâmetros da água)](docs/cards/reef-aquarium.md) | `custom:appliance-reef-aquarium-card` |

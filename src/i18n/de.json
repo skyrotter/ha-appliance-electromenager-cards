@@ -822,7 +822,9 @@
     "mains": "Trinkwasser-Nachspeisung",
     "mains_on": "Aktiv",
     "mains_off": "Aus",
-    "dry_run": "Pumpe läuft trocken"
+    "dry_run": "Pumpe läuft trocken",
+    "rain_barrel": "Regentonne",
+    "model_underground": "Erdtank"
   },
   "pool_robot": {
     "name": "Poolroboter",
@@ -1606,7 +1608,10 @@
     "show_radiator": "Heizkörper anzeigen (Sonoff)",
     "cold_delta": "Kältewarnung: Abstand unter Sollwert",
     "cold_delay": "Kältewarnung: Dauer",
-    "show_alerts": "Warnungen anzeigen"
+    "show_alerts": "Warnungen anzeigen",
+    "entity_distance": "Gemessener Abstand zum Wasser (Ultraschallsensor)",
+    "distance_empty": "Abstand bei leerem Behälter (Einheit des Sensors)",
+    "distance_full": "Abstand bei vollem Behälter (Einheit des Sensors)"
   },
   "light": {
     "ceiling_globe": "Deckenleuchte Kugel",

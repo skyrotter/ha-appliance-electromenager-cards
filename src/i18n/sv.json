@@ -914,7 +914,9 @@
     "mains_on": "Aktiv",
     "mains_off": "Av",
     "dry_run": "Pumpen går torrt",
-    "starts": "Starter"
+    "starts": "Starter",
+    "rain_barrel": "Regntunna",
+    "model_underground": "Nedgrävd tank"
   },
   "pool_robot": {
     "name": "Poolrobot",
@@ -1864,7 +1866,10 @@
     "show_radiator": "Visa elementet (Sonoff)",
     "cold_delta": "Kylvarning: avvikelse under börvärdet",
     "cold_delay": "Kylvarning: varaktighet",
-    "show_alerts": "Visa varningar"
+    "show_alerts": "Visa varningar",
+    "entity_distance": "Uppmätt avstånd till vattnet (ultraljudssensor)",
+    "distance_empty": "Avstånd när tanken är tom (sensorns enhet)",
+    "distance_full": "Avstånd när tanken är full (sensorns enhet)"
   },
   "light": {
     "white_warm": "Varmvit",
@@ -2532,7 +2537,10 @@
     "closed_since": "Stängd sedan",
     "open_for": "Öppen i {time}",
     "low": "Låg",
-    "ok": "OK"
+    "ok": "OK",
+    "leaf": "Dörrblad",
+    "leaf_left": "Vänster",
+    "leaf_right": "Höger"
   },
   "motion_sensor": {
     "name": "Rörelsesensor",
