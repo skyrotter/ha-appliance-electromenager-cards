@@ -2391,6 +2391,13 @@ ok('no page errors',__errors.length===0,__errors.join('; '));
   c=rb(80,{entity_level:'sensor.l'}); ok('rain barrel: entity_level wins',bd(c)==='33 %'&&!c.sr.querySelector('.us'),bd(c));
   c=rb(80,{entity:'switch.p'}); ok('rain barrel: pump on, tap runs',cl(c).contains('running'));
   c=rb(80,{model:undefined}); ok('buried tank: distance accepted, drawing unchanged',!cl(c).contains('bar')&&c.sr.querySelector('#rttank')&&tl(c,'level')==='50%');
+  // gouttière : le capteur de pluie décide ; sans lui (ou indisponible), elle coule après une hausse du niveau
+  const rise=(rain)=>{const cfg={entity_level:'sensor.l',...(rain?{entity_tank_rain:'binary_sensor.r'}:{})},S=(l)=>[mk('sensor.l',l,{unit_of_measurement:'%'}),...(rain?[mk('binary_sensor.r',rain)]:[])];
+   const k=card('rainwater-tank',cfg,S(40));k.el.hass={...k.el._hass,states:Object.fromEntries(S(60).map((s)=>[s.entity_id,s]))};return cl(k).contains('rain');};
+  ok('rainwater tank: level rises, rain sensor off -> gutter dry',rise('off')===false);
+  ok('rainwater tank: level rises, no rain sensor -> gutter runs',rise('')===true);
+  ok('rainwater tank: level rises, rain sensor unavailable -> gutter runs',rise('unavailable')===true);
+  ok('rainwater tank: rain sensor on -> gutter runs',rise('on')===true);
   document.querySelectorAll('appliance-rainwater-tank-card').forEach((e)=>e.remove());}
  document.querySelectorAll('appliance-roof-window-card').forEach((e)=>e.remove());
  c=card('roller-shutter',{entity:'cover.v'},[mk('cover.v','unavailable')]); ok('roller unavailable',/unavailable/.test(cls(c))&&badge(c)==='Indisponible');

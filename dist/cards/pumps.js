@@ -636,17 +636,17 @@ svg{display:block;width:100%;max-width:calc(270px * var(--illus-scale,1));height
       // vitesse d'animation : débit sinon puissance, au moins 0,25 pour que ça reste lisible
       let spd = !isNaN(flow) ? flow / Number(c.max_flow) : !isNaN(pw) ? pw / Number(c.max_power) : 0.7;
       spd = on ? Math.max(0.25, clamp(spd)) : 0.25;
-      // citerne : la gouttière coule s'il pleut (entity_tank_rain) ou si le niveau vient de monter (moins de 2 minutes)
+      // citerne : la gouttière coule s'il pleut (entity_tank_rain) ; sans capteur de pluie disponible, si le niveau vient de monter (moins de 2 minutes)
       let rain = false;
       if (K.tank) {
         // une distance à ultrasons oscille d'une mesure à l'autre : il faut une vraie hausse (1,5 %) pour faire couler la gouttière
         const gap = c.entity_level ? 0 : 1.5;
         if (!isNaN(level) && (this._pl == null || Math.abs(level - this._pl) >= gap)) { if (this._pl != null && level > this._pl + 0.05) this._rise = Date.now(); this._pl = level; }
-        const rs = this._st(c.entity_tank_rain), rt = rs ? String(rs.state).toLowerCase() : '';
+        const rs = this._st(c.entity_tank_rain), rt = rs ? String(rs.state).toLowerCase() : '', noRs = /^(|unavailable|unknown)$/.test(rt);
         rain = /^(on|true|rainy|pouring|lightning-rainy|snowy-rainy|hail)$/.test(rt) || (rt !== '' && isFinite(Number(rt)) && Number(rt) > 0)
-          || (!!this._rise && Date.now() - this._rise < 120000);
+          || (noRs && !!this._rise && Date.now() - this._rise < 120000);
         clearTimeout(this._rainT);
-        if (this._rise && !rs && Date.now() - this._rise < 120000) this._rainT = setTimeout(() => this.isConnected && this._render(), 121000 - (Date.now() - this._rise));
+        if (this._rise && noRs && Date.now() - this._rise < 120000) this._rainT = setTimeout(() => this.isConnected && this._render(), 121000 - (Date.now() - this._rise));
       }
       card.className = `${K.cls} ${st}${barrel ? ' bar' : ''}${passive && alerts.includes('low_level') ? ' low' : ''}${alerts.includes('high_level') ? ' hi' : ''}${rain ? ' rain' : ''} ${c.animations === false ? 'noanim' : ''}`;
       card.style.setProperty('--spd', spd.toFixed(3));
