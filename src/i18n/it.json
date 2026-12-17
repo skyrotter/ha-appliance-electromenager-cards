@@ -1849,7 +1849,8 @@
     "overheating": "Surriscaldamento",
     "disk_full": "Disco quasi pieno",
     "ram_full": "Memoria satura",
-    "d": "g"
+    "d": "g",
+    "model_dell_optiplex_7060_micro": "Dell OptiPlex 7060 Micro"
   },
   "nas": {
     "name": "NAS",

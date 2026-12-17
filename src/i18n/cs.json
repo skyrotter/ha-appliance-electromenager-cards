@@ -1631,7 +1631,8 @@
     "overheating": "Přehřívání",
     "disk_full": "Disk téměř plný",
     "ram_full": "Paměť je plná",
-    "d": "d"
+    "d": "d",
+    "model_dell_optiplex_7060_micro": "Dell OptiPlex 7060 Micro"
   },
   "nas": {
     "name": "NAS",

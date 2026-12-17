@@ -2580,6 +2580,9 @@ ok('no page errors',__errors.length===0,__errors.join('; '));
  let c=card('mini-pc',{entity:'binary_sensor.p',entity_cpu:'sensor.c'},[mk('binary_sensor.p','off'),mk('sensor.c',3,P)]); ok('mini-pc ping off -> off',cls(c)==='off',cls(c));
  {const a=card('mini-pc',{entity_cpu:'sensor.c'},[mk('sensor.c',30,P)]), g=card('mini-pc',{model:'home_assistant_green',entity_cpu:'sensor.c'},[mk('sensor.c',30,P)]);
   ok('mini-pc: model home_assistant_green has its own photo and no power ring, default keeps the BMAX with its ring',g.sr.querySelector('image.photo').getAttribute('href')!==a.sr.querySelector('image.photo').getAttribute('href')&&!g.sr.querySelector('.pwr')&&!!a.sr.querySelector('.pwr'),'');}
+ {const a=card('mini-pc',{entity_cpu:'sensor.c'},[mk('sensor.c',30,P)]), g=card('mini-pc',{model:'dell_optiplex_7060_micro',entity_cpu:'sensor.c'},[mk('sensor.c',30,P)]), st=(x)=>getComputedStyle(x.sr.querySelector('.pwr')).stroke, h=(x)=>x.sr.querySelector('image.photo').getAttribute('href');
+  ok('#995 mini-pc: Dell OptiPlex 7060 Micro, own photo, white power ring (blue by default)',h(g)!==h(a)&&st(g)==='rgb(255, 255, 255)'&&st(a)==='rgb(47, 155, 255)',st(g)+' '+st(a));
+  const w=card('mini-pc',{model:'dell_optiplex_7060_micro',entity_cpu:'sensor.c',entity_cpu_temp:'sensor.t'},[mk('sensor.c',30,P),mk('sensor.t',95,T)]); ok('#995 mini-pc: Dell ring turns red when overheating',st(w)==='rgb(255, 59, 48)',st(w));}
  c=card('mini-pc',{entity_cpu:'sensor.c'},[mk('sensor.c',3,P)]); ok('mini-pc cpu 3 % -> idle',cls(c)==='idle',cls(c));
  c=card('mini-pc',{entity_cpu:'sensor.c'},[mk('sensor.c',85,P)]); ok('mini-pc cpu 85 % -> busy',cls(c)==='busy',cls(c));
  c=card('mini-pc',{entity_cpu:'sensor.c',entity_cpu_temp:'sensor.t',entity_disk:'sensor.d'},[mk('sensor.c',30,P),mk('sensor.t',92,T),mk('sensor.d',95,P)]);
