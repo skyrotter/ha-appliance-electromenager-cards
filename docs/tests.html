@@ -2364,7 +2364,34 @@ ok('no page errors',__errors.length===0,__errors.join('; '));
   ok('extra opening sensor open -> door open, one chip per sensor (no duplicate)',dcls(d)==='open'&&dbd(d)==='Ouverte'&&chips(d)==='Contact,Poignée*,Vantail 2',dcls(d)+' '+chips(d));
   d=card('door-sensor',{entity:'binary_sensor.a',entities:['binary_sensor.b']},[mk('binary_sensor.a','off'),mk('binary_sensor.b','off')]); ok('all sensors closed -> closed',dcls(d)==='closed',dcls(d));
   d=card('door-sensor',{entity:'binary_sensor.a',entities:['binary_sensor.b']},[mk('binary_sensor.a','unavailable'),mk('binary_sensor.b','on')]); ok('main sensor unavailable, extra open -> open',dcls(d)==='open',dcls(d));
+  // porte coulissante : side dit quel vantail bouge
+  const leaf=(l,r,cfg)=>{const c=card('door-sensor',{model:'sliding_door',entity:'binary_sensor.a',...cfg},[mk('binary_sensor.a',l),mk('binary_sensor.b',r)]);return c.el._a+'/'+c.el._b;};
+  const LR={side:'left',entities:[{entity:'binary_sensor.b',side:'right'}]};
+  ok('sliding door: left sensor slides the left leaf',leaf('on','off',LR)==='0/1',leaf('on','off',LR));
+  ok('sliding door: right sensor slides the right leaf',leaf('off','on',LR)==='1/0',leaf('off','on',LR));
+  ok('sliding door: both leaves, then none',leaf('on','on',LR)==='1/1'&&leaf('off','off',LR)==='0/0');
+  ok('sliding door: no side, right leaf as before',leaf('off','on',{entities:['binary_sensor.b']})==='1/0');
+  ok('sliding door: sensor without side does not move a leaf once one has a side',leaf('off','on',{side:'left',entities:['binary_sensor.b']})==='0/0');
+  {const ed=document.createElement('appliance-door-sensor-card-editor');ed.hass={language:'en',states:{}};ed.setConfig({entity:'binary_sensor.a',model:'sliding_door',entities:['binary_sensor.b',{entity:'binary_sensor.c',name:'Handle'}]});
+   let out;ed.addEventListener('config-changed',(e)=>{out=e.detail.config;});const f=ed.firstChild;
+   ok('door editor: one leaf list per sensor',f.schema.filter((s)=>/^side/.test(s.name)).length===3&&f.data.entities.join()==='binary_sensor.b,binary_sensor.c');
+   f.dispatchEvent(new CustomEvent('value-changed',{detail:{value:{...f.data,side:'left','side:binary_sensor.b':'right'}}}));
+   ok('door editor: sides stored, names kept',JSON.stringify(out.entities)==='[{"entity":"binary_sensor.b","side":"right"},{"entity":"binary_sensor.c","name":"Handle"}]'&&out.side==='left'&&!Object.keys(out).some((k)=>k.includes(':')),JSON.stringify(out));}
   document.querySelectorAll('appliance-door-sensor-card').forEach((e)=>e.remove());}
+ // récupérateur d'eau de pluie hors sol et capteur à ultrasons
+ {const CM={unit_of_measurement:'cm'},rb=(d,cfg)=>card('rainwater-tank',{model:'barrel',entity_distance:'sensor.d',distance_empty:150,distance_full:10,tank_capacity:500,...cfg},[mk('sensor.d',d,CM),mk('sensor.l',33,{unit_of_measurement:'%'}),mk('switch.p','on')]);
+  const bd=(c)=>c.sr.getElementById('ppbadge').textContent.replace(/\s/g,' '),tl=(c,k)=>c.sr.querySelector(`.tile[data-k="${k}"] .v`).textContent.replace(/\s/g,' '),cl=(c)=>c.sr.querySelector('ha-card').classList,al=(c)=>c.sr.getElementById('ppalert').textContent;
+  let c=rb(80); ok('rain barrel: level and litres from the distance',bd(c)==='50 %'&&tl(c,'level')==='50%'&&tl(c,'volume')==='250L'&&cl(c).contains('bar')&&c.sr.querySelector('.us'),bd(c)+' '+tl(c,'volume'));
+  ok('rain barrel: name',c.sr.getElementById('pptitle').textContent==="Récupérateur d'eau de pluie");
+  c=rb(145); ok('rain barrel: low level without a pump',cl(c).contains('low')&&al(c)==='Niveau bas'&&!cl(c).contains('warning'),c.sr.querySelector('ha-card').className);
+  c=rb(4); ok('rain barrel: clamped at 100 %',bd(c)==='100 %',bd(c));
+  c=rb('unavailable'); ok('rain barrel: sensor unavailable',cl(c).contains('unavailable'),c.sr.querySelector('ha-card').className);
+  c=rb(80,{distance_empty:undefined}); ok('rain barrel: no empty distance, no level',cl(c).contains('unavailable')&&c.sr.getElementById('rtpct').textContent==='');
+  c=rb(90,{distance_empty:0,distance_full:120}); ok('rain barrel: water depth sensor',bd(c)==='75 %',bd(c));
+  c=rb(80,{entity_level:'sensor.l'}); ok('rain barrel: entity_level wins',bd(c)==='33 %'&&!c.sr.querySelector('.us'),bd(c));
+  c=rb(80,{entity:'switch.p'}); ok('rain barrel: pump on, tap runs',cl(c).contains('running'));
+  c=rb(80,{model:undefined}); ok('buried tank: distance accepted, drawing unchanged',!cl(c).contains('bar')&&c.sr.querySelector('#rttank')&&tl(c,'level')==='50%');
+  document.querySelectorAll('appliance-rainwater-tank-card').forEach((e)=>e.remove());}
  document.querySelectorAll('appliance-roof-window-card').forEach((e)=>e.remove());
  c=card('roller-shutter',{entity:'cover.v'},[mk('cover.v','unavailable')]); ok('roller unavailable',/unavailable/.test(cls(c))&&badge(c)==='Indisponible');
  // invert: position remontée à l'envers (Tuya), 100 = fermé

@@ -1105,6 +1105,12 @@ const SCEN = [
       range(ctl, 'Débit', 'sensor.hydrophore_flow', 0, 40, 1, 22, 'L/min', { unit_of_measurement: 'L/min' });
       set('sensor.hydrophore_starts_today', 18, {}); set('sensor.hydrophore_energy', 1.4, KWH);
     } },
+  { kind: 'rainwater-tank', title: "Récupérateur d'eau de pluie (ultrasons)", lang: true,
+    cfg: { model: 'barrel', entity_distance: 'sensor.cuve_distance', distance_empty: 150, distance_full: 10, tank_capacity: 500, entity_tank_rain: 'binary_sensor.rain' },
+    build(ctl) {
+      range(ctl, 'Distance', 'sensor.cuve_distance', 10, 150, 1, 60, 'cm', { unit_of_measurement: 'cm' });
+      select(ctl, 'Pluie', 'binary_sensor.rain', [['off', 'Non / No'], ['on', 'Oui / Yes']], 'on');
+    } },
   { kind: 'ups', title: 'Onduleur', lang: true,
     cfg: { entity: 'sensor.ups_status_data', entity_charge: 'sensor.ups_battery_charge', entity_runtime: 'sensor.ups_battery_runtime', entity_load: 'sensor.ups_load', entity_power: 'sensor.ups_power', entity_input_voltage: 'sensor.ups_input_voltage' },
     build(ctl) {

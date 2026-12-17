@@ -914,7 +914,9 @@
     "mains_on": "Active",
     "mains_off": "Off",
     "dry_run": "Pump running dry",
-    "starts": "Starts"
+    "starts": "Starts",
+    "rain_barrel": "Rain barrel",
+    "model_underground": "Buried tank"
   },
   "pool_robot": {
     "name": "Pool robot",
@@ -1864,7 +1866,10 @@
     "show_radiator": "Show the radiator (Sonoff)",
     "cold_delta": "Cold room alert: gap below target",
     "cold_delay": "Cold room alert: duration",
-    "show_alerts": "Show alerts"
+    "show_alerts": "Show alerts",
+    "entity_distance": "Measured distance to the water (ultrasonic sensor)",
+    "distance_empty": "Distance when empty (sensor unit)",
+    "distance_full": "Distance when full (sensor unit)"
   },
   "light": {
     "white_warm": "Warm white",
@@ -2532,7 +2537,10 @@
     "closed_since": "Closed since",
     "open_for": "Open for {time}",
     "low": "Low",
-    "ok": "OK"
+    "ok": "OK",
+    "leaf": "Leaf",
+    "leaf_left": "Left",
+    "leaf_right": "Right"
   },
   "motion_sensor": {
     "name": "Motion sensor",

@@ -37,6 +37,18 @@ entities:
     name: Second leaf
 ```
 
+**Which leaf slides** (`sliding_door` only): `side: left` or `side: right` tells which leaf a sensor watches, and that leaf slides when the sensor opens. With both open, each leaf slides halfway and leaves a gap on its side. Without any `side`, the right leaf slides as soon as one sensor is open. Once one sensor has a `side`, the main sensor without a `side` counts as the right leaf, and extra sensors without a `side` (a handle for example) only change their chip and the state. In the visual editor, one « Leaf » list per sensor appears when there are extra sensors.
+
+```yaml
+type: custom:appliance-door-sensor-card
+model: sliding_door
+entity: binary_sensor.patio_door_left
+side: left
+entities:
+  - entity: binary_sensor.patio_door_right
+    side: right
+```
+
 ```yaml
 type: custom:appliance-door-sensor-card
 model: front_door                                   # front_door (default), service_door or window
@@ -46,6 +58,6 @@ open_alert_minutes: 5                               # 0 turns the "left open" al
 battery_low: 20                                     # %
 ```
 
-Options: `model`, `name`, `entities`, `labels`, `illustration_size`, `transparent`, `tap_action` / `hold_action`, `language`, `show_status`, `show_battery`, `show_since`, `animations`.
+Options: `model`, `name`, `entities`, `side`, `labels`, `illustration_size`, `transparent`, `tap_action` / `hold_action`, `language`, `show_status`, `show_battery`, `show_since`, `animations`.
 
 [← All cards](../../README.md#the-cards)

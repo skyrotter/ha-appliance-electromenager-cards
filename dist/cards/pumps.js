@@ -12,12 +12,14 @@
  * Citerne d'eau de pluie + hydrophore : citerne enterrée en coupe (gouttière, niveau en %, repère « min », crépine),
  * groupe surpresseur hors sol (manomètre, pressostat, réservoir à vessie) et robinet ; la pluie (entity_tank_rain) ou une
  * montée du niveau fait couler la gouttière, le robinet coule quand la pompe tourne.
+ * Même carte, model: barrel : récupérateur hors sol (cuve beige à robinet), avec ou sans pompe. Niveau en %, ou calculé depuis une
+ * distance (entity_distance, capteur à ultrasons) entre distance_empty et distance_full.
  * États : off, running, warning (marche avec alerte), alarm (niveau haut, pompe arrêtée), fault, unavailable.
  */
 (() => {
   if ((window.__acHasReal||customElements.get.bind(customElements))('appliance-water-pump-card')) return;
 
-  const T = {"en":{"water_pump":"Water pump","industrial_pump":"Industrial pump","off":"Off","running":"Running","warning":"Warning","fault":"Fault","unavailable":"Unavailable","flow":"Flow","pressure":"Pressure","power":"Power","temp":"Motor","level":"Tank","runtime":"Runtime","energy":"Energy","cost":"Cost","turn_on":"Turn on","turn_off":"Turn off","no_flow":"No flow: running dry?","overpressure":"Overpressure","overheat":"Motor too hot","low_level":"Low level","sump_pump":"Sump pump","alarm":"High level","high_level":"High water level","pit":"Pit","rainwater_tank":"Rainwater tank","volume":"Volume","mains":"Mains top-up","mains_on":"Active","mains_off":"Off","dry_run":"Pump running dry","starts":"Starts"},"cs":{"water_pump":"Vodní čerpadlo","industrial_pump":"Průmyslové čerpadlo","off":"Vypnuto","running":"Běží","warning":"Varování","fault":"Porucha","unavailable":"Nedostupné","flow":"Průtok","pressure":"Tlak","power":"Výkon","temp":"Motor","level":"Nádrž","runtime":"Doba běhu","energy":"Energie","cost":"Cena","turn_on":"Zapnout","turn_off":"Vypnout","no_flow":"Žádný průtok: běží nasucho?","overpressure":"Přetlak","overheat":"Motor příliš horký","low_level":"Nízká hladina","sump_pump":"Kalové čerpadlo","alarm":"Vysoká hladina","high_level":"Vysoká hladina vody","pit":"Jímka","starts":"Starty"},"da":{"water_pump":"Vandpumpe","industrial_pump":"Industripumpe","off":"Slukket","running":"Kører","warning":"Advarsel","fault":"Fejl","unavailable":"Utilgængelig","flow":"Flow","pressure":"Tryk","power":"Effekt","temp":"Motor","level":"Tank","runtime":"Driftstid","energy":"Energi","cost":"Pris","turn_on":"Tænd","turn_off":"Sluk","no_flow":"Intet flow: tørløb?","overpressure":"Overtryk","overheat":"Motoren er for varm","low_level":"Lavt niveau","sump_pump":"Drænpumpe","alarm":"Højt niveau","high_level":"Højt vandniveau","pit":"Brønd","starts":"Starter"},"de":{"water_pump":"Wasserpumpe","industrial_pump":"Industriepumpe","off":"Aus","running":"Läuft","warning":"Warnung","fault":"Störung","unavailable":"Nicht verfügbar","flow":"Durchfluss","pressure":"Druck","power":"Leistung","temp":"Motor","level":"Behälter","runtime":"Laufzeit","energy":"Energie","cost":"Kosten","turn_on":"Einschalten","turn_off":"Ausschalten","no_flow":"Kein Durchfluss: Trockenlauf?","overpressure":"Überdruck","overheat":"Motor zu heiß","low_level":"Niedriger Füllstand","sump_pump":"Hebeanlage","alarm":"Hochwasser","high_level":"Wasserstand zu hoch","pit":"Schacht","starts":"Starts","rainwater_tank":"Regenwasserzisterne","volume":"Volumen","mains":"Trinkwasser-Nachspeisung","mains_on":"Aktiv","mains_off":"Aus","dry_run":"Pumpe läuft trocken"},"es":{"water_pump":"Bomba de agua","industrial_pump":"Bomba industrial","off":"Apagada","running":"En marcha","warning":"Aviso","fault":"Avería","unavailable":"No disponible","flow":"Caudal","pressure":"Presión","power":"Potencia","temp":"Motor","level":"Depósito","runtime":"Tiempo de marcha","energy":"Energía","cost":"Coste","turn_on":"Encender","turn_off":"Apagar","no_flow":"Sin caudal: ¿funciona en seco?","overpressure":"Sobrepresión","overheat":"Motor demasiado caliente","low_level":"Nivel bajo","sump_pump":"Bomba de achique","alarm":"Nivel alto","high_level":"Nivel de agua alto","pit":"Pozo","rainwater_tank":"Depósito de agua de lluvia","volume":"Volumen","mains":"Aporte de red","mains_on":"Activo","mains_off":"Inactivo","dry_run":"Bomba funcionando en seco","starts":"Arranques"},"fr":{"water_pump":"Pompe à eau","industrial_pump":"Pompe industrielle","off":"Arrêt","running":"En marche","warning":"Alerte","fault":"Défaut","unavailable":"Indisponible","flow":"Débit","pressure":"Pression","power":"Puissance","temp":"Moteur","level":"Réservoir","runtime":"Fonctionnement","energy":"Énergie","cost":"Coût","turn_on":"Démarrer","turn_off":"Arrêter","no_flow":"Pas de débit : marche à sec ?","overpressure":"Surpression","overheat":"Moteur trop chaud","low_level":"Niveau bas","sump_pump":"Pompe de relevage","alarm":"Niveau haut","high_level":"Niveau d'eau trop haut","pit":"Fosse","rainwater_tank":"Citerne d'eau de pluie","volume":"Volume","mains":"Appoint eau de ville","mains_on":"Actif","mains_off":"Arrêt","dry_run":"Pompe en marche à sec","starts":"Démarrages"},"hu":{"water_pump":"Vízszivattyú","industrial_pump":"Ipari szivattyú","off":"Ki","running":"Fut","warning":"Figyelmeztetés","fault":"Hiba","unavailable":"Nem elérhető","flow":"Áramlás","pressure":"Nyomás","power":"Teljesítmény","temp":"Motor","level":"Tartály","runtime":"Futási idő","energy":"Energia","cost":"Költség","turn_on":"Be","turn_off":"Ki","no_flow":"Nincs áramlás: szárazon fut?","overpressure":"Túlnyomás","overheat":"Motor túl meleg","low_level":"Alacsony szint","sump_pump":"Átemelő szivattyú","alarm":"Magas szint","high_level":"Magas vízszint","pit":"Akná","starts":"Indítások"},"it":{"water_pump":"Pompa dell'acqua","industrial_pump":"Pompa industriale","off":"Spenta","running":"In funzione","warning":"Avviso","fault":"Guasto","unavailable":"Non disponibile","flow":"Portata","pressure":"Pressione","power":"Potenza","temp":"Motore","level":"Serbatoio","runtime":"Funzionamento","energy":"Energia","cost":"Costo","turn_on":"Avvia","turn_off":"Arresta","no_flow":"Nessuna portata: funzionamento a secco?","overpressure":"Sovrapressione","overheat":"Motore troppo caldo","low_level":"Livello basso","sump_pump":"Pompa di sollevamento","alarm":"Livello alto","high_level":"Livello dell'acqua troppo alto","pit":"Pozzetto","starts":"Avvii"},"nb":{"water_pump":"Vannpumpe","industrial_pump":"Industripumpe","off":"Av","running":"Går","warning":"Advarsel","fault":"Feil","unavailable":"Utilgjengelig","flow":"Gjennomstrømning","pressure":"Trykk","power":"Effekt","temp":"Motor","level":"Tank","runtime":"Driftstid","energy":"Energi","cost":"Kostnad","turn_on":"Slå på","turn_off":"Slå av","no_flow":"Ingen gjennomstrømning: tørrkjøring?","overpressure":"Overtrykk","overheat":"Motoren er for varm","low_level":"Lavt nivå","sump_pump":"Lensepumpe","alarm":"Høyt nivå","high_level":"For høyt vannivå","pit":"Kum","starts":"Starter"},"nl":{"water_pump":"Waterpomp","industrial_pump":"Industriële pomp","off":"Uit","running":"Draait","warning":"Waarschuwing","fault":"Storing","unavailable":"Niet beschikbaar","flow":"Debiet","pressure":"Druk","power":"Vermogen","temp":"Motor","level":"Tank","runtime":"Looptijd","energy":"Energie","cost":"Kosten","turn_on":"Aanzetten","turn_off":"Uitzetten","no_flow":"Geen debiet: drooglopen?","overpressure":"Overdruk","overheat":"Motor te heet","low_level":"Laag niveau","sump_pump":"Dompelpomp","alarm":"Hoog niveau","high_level":"Waterniveau te hoog","pit":"Put","starts":"Starts"},"pl":{"water_pump":"Pompa wodna","industrial_pump":"Pompa przemysłowa","off":"Wył.","running":"Pracuje","warning":"Ostrzeżenie","fault":"Usterka","unavailable":"Niedostępny","flow":"Zasilanie","pressure":"Ciśnienie","power":"Moc","temp":"Silnik","level":"Zbiornik","runtime":"Czas pracy","energy":"Energia","cost":"Koszt","turn_on":"Włącz","turn_off":"Wyłącz","no_flow":"Brak przepływu: praca na sucho?","overpressure":"Nadciśnienie","overheat":"Silnik za gorący","low_level":"Niski poziom","sump_pump":"Pompa zatapialna","alarm":"Wysoki poziom","high_level":"Wysoki poziom wody","pit":"Studzienka","starts":"Uruchomienia"},"pt-BR":{"water_pump":"Bomba de água","industrial_pump":"Bomba industrial","off":"Desligado","running":"Em funcionamento","warning":"Aviso","fault":"Falha","unavailable":"Indisponível","flow":"Vazão","pressure":"Pressão","power":"Potência","temp":"Motor","level":"Reservatório","runtime":"Tempo de funcionamento","energy":"Energia","cost":"Custo","turn_on":"Ligar","turn_off":"Desligar","no_flow":"Sem vazão: funcionamento a seco?","overpressure":"Sobrepressão","overheat":"Motor muito quente","low_level":"Nível baixo","sump_pump":"Bomba de drenagem","alarm":"Nível alto","high_level":"Nível de água alto","pit":"Poço de drenagem","rainwater_tank":"Reservatório de água da chuva","volume":"Volume","mains":"Reposição pela rede","mains_on":"Ativo","mains_off":"Desligado","dry_run":"Bomba funcionando a seco","starts":"Partidas"},"pt-PT":{"water_pump":"Bomba de água","industrial_pump":"Bomba industrial","off":"Desligado","running":"Em funcionamento","warning":"Aviso","fault":"Avaria","unavailable":"Indisponível","flow":"Caudal","pressure":"Pressão","power":"Potência","temp":"Motor","level":"Depósito","runtime":"Tempo de funcionamento","energy":"Energia","cost":"Custo","turn_on":"Ligar","turn_off":"Desligar","no_flow":"Sem caudal: funcionamento a seco?","overpressure":"Sobrepressão","overheat":"Motor demasiado quente","low_level":"Nível baixo","sump_pump":"Bomba de drenagem","alarm":"Nível alto","high_level":"Nível de água alto","pit":"Poço de drenagem","rainwater_tank":"Depósito de água da chuva","volume":"Volume","mains":"Reposição pela rede","mains_on":"Ativo","mains_off":"Desligado","dry_run":"Bomba a funcionar a seco","starts":"Arranques"},"ro":{"water_pump":"Pompă de apă","industrial_pump":"Pompă industrială","off":"Oprită","running":"Pornită","warning":"Avertizare","fault":"Defect","unavailable":"Indisponibil","flow":"Debit","pressure":"Presiune","power":"Putere","temp":"Motor","level":"Rezervor","runtime":"Funcționare","energy":"Energie","cost":"Cost","turn_on":"Pornește","turn_off":"Oprește","no_flow":"Fără debit: funcționare în gol?","overpressure":"Suprapresiune","overheat":"Motor prea fierbinte","low_level":"Nivel scăzut","sump_pump":"Pompă de drenaj","alarm":"Nivel ridicat","high_level":"Nivel prea ridicat al apei","pit":"Bazin","starts":"Porniri"},"ru":{"water_pump":"Водяной насос","industrial_pump":"Промышленный насос","off":"Выкл.","running":"Работает","warning":"Предупреждение","fault":"Неисправность","unavailable":"Недоступно","flow":"Поток","pressure":"Давление","power":"Мощность","temp":"Двигатель","level":"Резервуар","runtime":"Наработка","energy":"Энергия","cost":"Стоимость","turn_on":"Включить","turn_off":"Выключить","no_flow":"Нет потока: работа на сухую?","overpressure":"Избыточное давление","overheat":"Двигатель перегрет","low_level":"Низкий уровень","sump_pump":"Дренажный насос","alarm":"Высокий уровень","high_level":"Высокий уровень воды","pit":"Приямок","rainwater_tank":"Бак для дождевой воды","volume":"Объём","mains":"Подпитка из водопровода","mains_on":"Активна","mains_off":"Выкл","dry_run":"Сухой ход насоса","starts":"Пуски"},"sr":{"water_pump":"Пумпа за воду","industrial_pump":"Индустријска пумпа","off":"Искључено","running":"У раду","warning":"Упозорење","fault":"Квар","unavailable":"Недоступно","flow":"Проток","pressure":"Притисак","power":"Снага","temp":"Мотор","level":"Резервоар","runtime":"Време рада","energy":"Енергија","cost":"Трошак","turn_on":"Укључи","turn_off":"Искључи","no_flow":"Нема протока: рад на суво?","overpressure":"Натпритисак","overheat":"Мотор прегрејан","low_level":"Низак ниво","sump_pump":"Потапајућа пумпа","alarm":"Висок ниво","high_level":"Висок ниво воде","pit":"Шахт","rainwater_tank":"Резервоар за кишницу","volume":"Запремина","mains":"Допуна из водовода","mains_on":"Активно","mains_off":"Искључено","dry_run":"Рад пумпе на суво","starts":"Покретања"},"sr-Latn":{"water_pump":"Pumpa za vodu","industrial_pump":"Industrijska pumpa","off":"Isključeno","running":"U radu","warning":"Upozorenje","fault":"Kvar","unavailable":"Nedostupno","flow":"Protok","pressure":"Pritisak","power":"Snaga","temp":"Motor","level":"Rezervoar","runtime":"Vreme rada","energy":"Energija","cost":"Trošak","turn_on":"Uključi","turn_off":"Isključi","no_flow":"Nema protoka: rad na suvo?","overpressure":"Natpritisak","overheat":"Motor pregrejan","low_level":"Nizak nivo","sump_pump":"Potapajuća pumpa","alarm":"Visok nivo","high_level":"Visok nivo vode","pit":"Šaht","rainwater_tank":"Rezervoar za kišnicu","volume":"Zapremina","mains":"Dopuna iz vodovoda","mains_on":"Aktivno","mains_off":"Isključeno","dry_run":"Rad pumpe na suvo","starts":"Pokretanja"},"sv":{"water_pump":"Vattenpump","industrial_pump":"Industripump","off":"Av","running":"Igång","warning":"Varning","fault":"Fel","unavailable":"Otillgänglig","flow":"Flöde","pressure":"Tryck","power":"Effekt","temp":"Motor","level":"Tank","runtime":"Gångtid","energy":"Energi","cost":"Kostnad","turn_on":"Slå på","turn_off":"Slå av","no_flow":"Inget flöde: går den torr?","overpressure":"Övertryck","overheat":"Motorn är för varm","low_level":"Låg nivå","sump_pump":"Dränkbar pump","alarm":"Hög nivå","high_level":"Hög vattennivå","pit":"Brunn","rainwater_tank":"Regnvattentank","volume":"Volym","mains":"Påfyllning från kommunalt vatten","mains_on":"Aktiv","mains_off":"Av","dry_run":"Pumpen går torrt","starts":"Starter"},"uk":{"water_pump":"Водяний насос","industrial_pump":"Промисловий насос","off":"Вимк.","running":"Працює","warning":"Попередження","fault":"Несправність","unavailable":"Недоступно","flow":"Витрата","pressure":"Тиск","power":"Потужність","temp":"Двигун","level":"Бак","runtime":"Час роботи","energy":"Енергія","cost":"Вартість","turn_on":"Увімкнути","turn_off":"Вимкнути","no_flow":"Немає потоку: працює всуху?","overpressure":"Надлишковий тиск","overheat":"Двигун надто гарячий","low_level":"Низький рівень","sump_pump":"Дренажний насос","alarm":"Високий рівень","high_level":"Високий рівень води","pit":"Приямок","rainwater_tank":"Резервуар дощової води","volume":"Об'єм","mains":"Підживлення з водогону","mains_on":"Активно","mains_off":"Вимк.","dry_run":"Насос працює всуху","starts":"Запуски"}};
+  const T = {"en":{"water_pump":"Water pump","industrial_pump":"Industrial pump","off":"Off","running":"Running","warning":"Warning","fault":"Fault","unavailable":"Unavailable","flow":"Flow","pressure":"Pressure","power":"Power","temp":"Motor","level":"Tank","runtime":"Runtime","energy":"Energy","cost":"Cost","turn_on":"Turn on","turn_off":"Turn off","no_flow":"No flow: running dry?","overpressure":"Overpressure","overheat":"Motor too hot","low_level":"Low level","sump_pump":"Sump pump","alarm":"High level","high_level":"High water level","pit":"Pit","rainwater_tank":"Rainwater tank","volume":"Volume","mains":"Mains top-up","mains_on":"Active","mains_off":"Off","dry_run":"Pump running dry","starts":"Starts","rain_barrel":"Rain barrel","model_underground":"Buried tank"},"cs":{"water_pump":"Vodní čerpadlo","industrial_pump":"Průmyslové čerpadlo","off":"Vypnuto","running":"Běží","warning":"Varování","fault":"Porucha","unavailable":"Nedostupné","flow":"Průtok","pressure":"Tlak","power":"Výkon","temp":"Motor","level":"Nádrž","runtime":"Doba běhu","energy":"Energie","cost":"Cena","turn_on":"Zapnout","turn_off":"Vypnout","no_flow":"Žádný průtok: běží nasucho?","overpressure":"Přetlak","overheat":"Motor příliš horký","low_level":"Nízká hladina","sump_pump":"Kalové čerpadlo","alarm":"Vysoká hladina","high_level":"Vysoká hladina vody","pit":"Jímka","starts":"Starty"},"da":{"water_pump":"Vandpumpe","industrial_pump":"Industripumpe","off":"Slukket","running":"Kører","warning":"Advarsel","fault":"Fejl","unavailable":"Utilgængelig","flow":"Flow","pressure":"Tryk","power":"Effekt","temp":"Motor","level":"Tank","runtime":"Driftstid","energy":"Energi","cost":"Pris","turn_on":"Tænd","turn_off":"Sluk","no_flow":"Intet flow: tørløb?","overpressure":"Overtryk","overheat":"Motoren er for varm","low_level":"Lavt niveau","sump_pump":"Drænpumpe","alarm":"Højt niveau","high_level":"Højt vandniveau","pit":"Brønd","starts":"Starter"},"de":{"water_pump":"Wasserpumpe","industrial_pump":"Industriepumpe","off":"Aus","running":"Läuft","warning":"Warnung","fault":"Störung","unavailable":"Nicht verfügbar","flow":"Durchfluss","pressure":"Druck","power":"Leistung","temp":"Motor","level":"Behälter","runtime":"Laufzeit","energy":"Energie","cost":"Kosten","turn_on":"Einschalten","turn_off":"Ausschalten","no_flow":"Kein Durchfluss: Trockenlauf?","overpressure":"Überdruck","overheat":"Motor zu heiß","low_level":"Niedriger Füllstand","sump_pump":"Hebeanlage","alarm":"Hochwasser","high_level":"Wasserstand zu hoch","pit":"Schacht","starts":"Starts","rainwater_tank":"Regenwasserzisterne","volume":"Volumen","mains":"Trinkwasser-Nachspeisung","mains_on":"Aktiv","mains_off":"Aus","dry_run":"Pumpe läuft trocken","rain_barrel":"Regentonne","model_underground":"Erdtank"},"es":{"water_pump":"Bomba de agua","industrial_pump":"Bomba industrial","off":"Apagada","running":"En marcha","warning":"Aviso","fault":"Avería","unavailable":"No disponible","flow":"Caudal","pressure":"Presión","power":"Potencia","temp":"Motor","level":"Depósito","runtime":"Tiempo de marcha","energy":"Energía","cost":"Coste","turn_on":"Encender","turn_off":"Apagar","no_flow":"Sin caudal: ¿funciona en seco?","overpressure":"Sobrepresión","overheat":"Motor demasiado caliente","low_level":"Nivel bajo","sump_pump":"Bomba de achique","alarm":"Nivel alto","high_level":"Nivel de agua alto","pit":"Pozo","rainwater_tank":"Depósito de agua de lluvia","volume":"Volumen","mains":"Aporte de red","mains_on":"Activo","mains_off":"Inactivo","dry_run":"Bomba funcionando en seco","starts":"Arranques","rain_barrel":"Recuperador de agua de lluvia","model_underground":"Depósito enterrado"},"fr":{"water_pump":"Pompe à eau","industrial_pump":"Pompe industrielle","off":"Arrêt","running":"En marche","warning":"Alerte","fault":"Défaut","unavailable":"Indisponible","flow":"Débit","pressure":"Pression","power":"Puissance","temp":"Moteur","level":"Réservoir","runtime":"Fonctionnement","energy":"Énergie","cost":"Coût","turn_on":"Démarrer","turn_off":"Arrêter","no_flow":"Pas de débit : marche à sec ?","overpressure":"Surpression","overheat":"Moteur trop chaud","low_level":"Niveau bas","sump_pump":"Pompe de relevage","alarm":"Niveau haut","high_level":"Niveau d'eau trop haut","pit":"Fosse","rainwater_tank":"Citerne d'eau de pluie","volume":"Volume","mains":"Appoint eau de ville","mains_on":"Actif","mains_off":"Arrêt","dry_run":"Pompe en marche à sec","starts":"Démarrages","rain_barrel":"Récupérateur d'eau de pluie","model_underground":"Citerne enterrée"},"hu":{"water_pump":"Vízszivattyú","industrial_pump":"Ipari szivattyú","off":"Ki","running":"Fut","warning":"Figyelmeztetés","fault":"Hiba","unavailable":"Nem elérhető","flow":"Áramlás","pressure":"Nyomás","power":"Teljesítmény","temp":"Motor","level":"Tartály","runtime":"Futási idő","energy":"Energia","cost":"Költség","turn_on":"Be","turn_off":"Ki","no_flow":"Nincs áramlás: szárazon fut?","overpressure":"Túlnyomás","overheat":"Motor túl meleg","low_level":"Alacsony szint","sump_pump":"Átemelő szivattyú","alarm":"Magas szint","high_level":"Magas vízszint","pit":"Akná","starts":"Indítások"},"it":{"water_pump":"Pompa dell'acqua","industrial_pump":"Pompa industriale","off":"Spenta","running":"In funzione","warning":"Avviso","fault":"Guasto","unavailable":"Non disponibile","flow":"Portata","pressure":"Pressione","power":"Potenza","temp":"Motore","level":"Serbatoio","runtime":"Funzionamento","energy":"Energia","cost":"Costo","turn_on":"Avvia","turn_off":"Arresta","no_flow":"Nessuna portata: funzionamento a secco?","overpressure":"Sovrapressione","overheat":"Motore troppo caldo","low_level":"Livello basso","sump_pump":"Pompa di sollevamento","alarm":"Livello alto","high_level":"Livello dell'acqua troppo alto","pit":"Pozzetto","starts":"Avvii"},"nb":{"water_pump":"Vannpumpe","industrial_pump":"Industripumpe","off":"Av","running":"Går","warning":"Advarsel","fault":"Feil","unavailable":"Utilgjengelig","flow":"Gjennomstrømning","pressure":"Trykk","power":"Effekt","temp":"Motor","level":"Tank","runtime":"Driftstid","energy":"Energi","cost":"Kostnad","turn_on":"Slå på","turn_off":"Slå av","no_flow":"Ingen gjennomstrømning: tørrkjøring?","overpressure":"Overtrykk","overheat":"Motoren er for varm","low_level":"Lavt nivå","sump_pump":"Lensepumpe","alarm":"Høyt nivå","high_level":"For høyt vannivå","pit":"Kum","starts":"Starter"},"nl":{"water_pump":"Waterpomp","industrial_pump":"Industriële pomp","off":"Uit","running":"Draait","warning":"Waarschuwing","fault":"Storing","unavailable":"Niet beschikbaar","flow":"Debiet","pressure":"Druk","power":"Vermogen","temp":"Motor","level":"Tank","runtime":"Looptijd","energy":"Energie","cost":"Kosten","turn_on":"Aanzetten","turn_off":"Uitzetten","no_flow":"Geen debiet: drooglopen?","overpressure":"Overdruk","overheat":"Motor te heet","low_level":"Laag niveau","sump_pump":"Dompelpomp","alarm":"Hoog niveau","high_level":"Waterniveau te hoog","pit":"Put","starts":"Starts"},"pl":{"water_pump":"Pompa wodna","industrial_pump":"Pompa przemysłowa","off":"Wył.","running":"Pracuje","warning":"Ostrzeżenie","fault":"Usterka","unavailable":"Niedostępny","flow":"Zasilanie","pressure":"Ciśnienie","power":"Moc","temp":"Silnik","level":"Zbiornik","runtime":"Czas pracy","energy":"Energia","cost":"Koszt","turn_on":"Włącz","turn_off":"Wyłącz","no_flow":"Brak przepływu: praca na sucho?","overpressure":"Nadciśnienie","overheat":"Silnik za gorący","low_level":"Niski poziom","sump_pump":"Pompa zatapialna","alarm":"Wysoki poziom","high_level":"Wysoki poziom wody","pit":"Studzienka","starts":"Uruchomienia"},"pt-BR":{"water_pump":"Bomba de água","industrial_pump":"Bomba industrial","off":"Desligado","running":"Em funcionamento","warning":"Aviso","fault":"Falha","unavailable":"Indisponível","flow":"Vazão","pressure":"Pressão","power":"Potência","temp":"Motor","level":"Reservatório","runtime":"Tempo de funcionamento","energy":"Energia","cost":"Custo","turn_on":"Ligar","turn_off":"Desligar","no_flow":"Sem vazão: funcionamento a seco?","overpressure":"Sobrepressão","overheat":"Motor muito quente","low_level":"Nível baixo","sump_pump":"Bomba de drenagem","alarm":"Nível alto","high_level":"Nível de água alto","pit":"Poço de drenagem","rainwater_tank":"Reservatório de água da chuva","volume":"Volume","mains":"Reposição pela rede","mains_on":"Ativo","mains_off":"Desligado","dry_run":"Bomba funcionando a seco","starts":"Partidas","rain_barrel":"Coletor de água da chuva","model_underground":"Reservatório enterrado"},"pt-PT":{"water_pump":"Bomba de água","industrial_pump":"Bomba industrial","off":"Desligado","running":"Em funcionamento","warning":"Aviso","fault":"Avaria","unavailable":"Indisponível","flow":"Caudal","pressure":"Pressão","power":"Potência","temp":"Motor","level":"Depósito","runtime":"Tempo de funcionamento","energy":"Energia","cost":"Custo","turn_on":"Ligar","turn_off":"Desligar","no_flow":"Sem caudal: funcionamento a seco?","overpressure":"Sobrepressão","overheat":"Motor demasiado quente","low_level":"Nível baixo","sump_pump":"Bomba de drenagem","alarm":"Nível alto","high_level":"Nível de água alto","pit":"Poço de drenagem","rainwater_tank":"Depósito de água da chuva","volume":"Volume","mains":"Reposição pela rede","mains_on":"Ativo","mains_off":"Desligado","dry_run":"Bomba a funcionar a seco","starts":"Arranques","rain_barrel":"Recuperador de água da chuva","model_underground":"Depósito enterrado"},"ro":{"water_pump":"Pompă de apă","industrial_pump":"Pompă industrială","off":"Oprită","running":"Pornită","warning":"Avertizare","fault":"Defect","unavailable":"Indisponibil","flow":"Debit","pressure":"Presiune","power":"Putere","temp":"Motor","level":"Rezervor","runtime":"Funcționare","energy":"Energie","cost":"Cost","turn_on":"Pornește","turn_off":"Oprește","no_flow":"Fără debit: funcționare în gol?","overpressure":"Suprapresiune","overheat":"Motor prea fierbinte","low_level":"Nivel scăzut","sump_pump":"Pompă de drenaj","alarm":"Nivel ridicat","high_level":"Nivel prea ridicat al apei","pit":"Bazin","starts":"Porniri"},"ru":{"water_pump":"Водяной насос","industrial_pump":"Промышленный насос","off":"Выкл.","running":"Работает","warning":"Предупреждение","fault":"Неисправность","unavailable":"Недоступно","flow":"Поток","pressure":"Давление","power":"Мощность","temp":"Двигатель","level":"Резервуар","runtime":"Наработка","energy":"Энергия","cost":"Стоимость","turn_on":"Включить","turn_off":"Выключить","no_flow":"Нет потока: работа на сухую?","overpressure":"Избыточное давление","overheat":"Двигатель перегрет","low_level":"Низкий уровень","sump_pump":"Дренажный насос","alarm":"Высокий уровень","high_level":"Высокий уровень воды","pit":"Приямок","rainwater_tank":"Бак для дождевой воды","volume":"Объём","mains":"Подпитка из водопровода","mains_on":"Активна","mains_off":"Выкл","dry_run":"Сухой ход насоса","starts":"Пуски","rain_barrel":"Бочка для дождевой воды","model_underground":"Подземный бак"},"sr":{"water_pump":"Пумпа за воду","industrial_pump":"Индустријска пумпа","off":"Искључено","running":"У раду","warning":"Упозорење","fault":"Квар","unavailable":"Недоступно","flow":"Проток","pressure":"Притисак","power":"Снага","temp":"Мотор","level":"Резервоар","runtime":"Време рада","energy":"Енергија","cost":"Трошак","turn_on":"Укључи","turn_off":"Искључи","no_flow":"Нема протока: рад на суво?","overpressure":"Натпритисак","overheat":"Мотор прегрејан","low_level":"Низак ниво","sump_pump":"Потапајућа пумпа","alarm":"Висок ниво","high_level":"Висок ниво воде","pit":"Шахт","rainwater_tank":"Резервоар за кишницу","volume":"Запремина","mains":"Допуна из водовода","mains_on":"Активно","mains_off":"Искључено","dry_run":"Рад пумпе на суво","starts":"Покретања","rain_barrel":"Буре за кишницу","model_underground":"Укопан резервоар"},"sr-Latn":{"water_pump":"Pumpa za vodu","industrial_pump":"Industrijska pumpa","off":"Isključeno","running":"U radu","warning":"Upozorenje","fault":"Kvar","unavailable":"Nedostupno","flow":"Protok","pressure":"Pritisak","power":"Snaga","temp":"Motor","level":"Rezervoar","runtime":"Vreme rada","energy":"Energija","cost":"Trošak","turn_on":"Uključi","turn_off":"Isključi","no_flow":"Nema protoka: rad na suvo?","overpressure":"Natpritisak","overheat":"Motor pregrejan","low_level":"Nizak nivo","sump_pump":"Potapajuća pumpa","alarm":"Visok nivo","high_level":"Visok nivo vode","pit":"Šaht","rainwater_tank":"Rezervoar za kišnicu","volume":"Zapremina","mains":"Dopuna iz vodovoda","mains_on":"Aktivno","mains_off":"Isključeno","dry_run":"Rad pumpe na suvo","starts":"Pokretanja","rain_barrel":"Bure za kišnicu","model_underground":"Ukopan rezervoar"},"sv":{"water_pump":"Vattenpump","industrial_pump":"Industripump","off":"Av","running":"Igång","warning":"Varning","fault":"Fel","unavailable":"Otillgänglig","flow":"Flöde","pressure":"Tryck","power":"Effekt","temp":"Motor","level":"Tank","runtime":"Gångtid","energy":"Energi","cost":"Kostnad","turn_on":"Slå på","turn_off":"Slå av","no_flow":"Inget flöde: går den torr?","overpressure":"Övertryck","overheat":"Motorn är för varm","low_level":"Låg nivå","sump_pump":"Dränkbar pump","alarm":"Hög nivå","high_level":"Hög vattennivå","pit":"Brunn","rainwater_tank":"Regnvattentank","volume":"Volym","mains":"Påfyllning från kommunalt vatten","mains_on":"Aktiv","mains_off":"Av","dry_run":"Pumpen går torrt","starts":"Starter","rain_barrel":"Regntunna","model_underground":"Nedgrävd tank"},"uk":{"water_pump":"Водяний насос","industrial_pump":"Промисловий насос","off":"Вимк.","running":"Працює","warning":"Попередження","fault":"Несправність","unavailable":"Недоступно","flow":"Витрата","pressure":"Тиск","power":"Потужність","temp":"Двигун","level":"Бак","runtime":"Час роботи","energy":"Енергія","cost":"Вартість","turn_on":"Увімкнути","turn_off":"Вимкнути","no_flow":"Немає потоку: працює всуху?","overpressure":"Надлишковий тиск","overheat":"Двигун надто гарячий","low_level":"Низький рівень","sump_pump":"Дренажний насос","alarm":"Високий рівень","high_level":"Високий рівень води","pit":"Приямок","rainwater_tank":"Резервуар дощової води","volume":"Об'єм","mains":"Підживлення з водогону","mains_on":"Активно","mains_off":"Вимк.","dry_run":"Насос працює всуху","starts":"Запуски","rain_barrel":"Бочка для дощової води","model_underground":"Підземний резервуар"}};
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); // texte → HTML sûr
 
   const CSS = `
@@ -158,6 +160,14 @@ svg{display:block;width:100%;max-width:calc(270px * var(--illus-scale,1));height
 .rt .minl{stroke:var(--pp-alert);stroke-width:1.2;stroke-dasharray:3 2}
 .rt .mint{fill:var(--pp-alert);font:600 7px/1 var(--paper-font-body1_-_font-family,Roboto,sans-serif)}
 .rt .pct{fill:#fff;stroke:rgba(0,40,80,.45);stroke-width:3;paint-order:stroke;font:700 15px/1 var(--paper-font-body1_-_font-family,Roboto,sans-serif);text-anchor:middle}
+.rt.bar .tankw{transform:translateY(calc((1 - var(--lvl)) * 166px))}
+.rt.bar.rain .drop{animation-name:rtdropb}
+@keyframes rtdropb{0%{opacity:0;transform:translateY(0)}15%{opacity:.9}100%{opacity:0;transform:translateY(calc((1 - var(--lvl)) * 166px - 8px))}}
+.rt .us{fill:none;stroke:#1e88e5;stroke-width:1.3;stroke-linecap:round;animation:rtus 2.4s ease-out infinite}
+.rt .us.u2{animation-delay:.35s}.rt .us.u3{animation-delay:.7s}
+.rt.unavailable .us{animation:none;opacity:0}
+@keyframes rtus{0%,70%,100%{opacity:.15}25%{opacity:1}}
+.low .badge{background:color-mix(in srgb,var(--pp-alert) 22%,transparent);color:var(--pp-alert)}
 .rt.running .led,.rt.warning .led{fill:var(--pp-ok)}
 .rt.fault .led{fill:var(--pp-alert);animation:ppblink .5s steps(2) infinite}
 .noanim *{animation:none!important}
@@ -424,6 +434,51 @@ svg{display:block;width:100%;max-width:calc(270px * var(--illus-scale,1));height
 </svg>`;
   };
 
+  /* Récupérateur d'eau de pluie hors sol : cuve galbée en plastique beige, robinet en laiton, descente de gouttière ; l'eau se voit à travers la paroi */
+  const SVG_BARREL = (label, sonar) => {
+    const body = 'M98 16 H162 Q172 16 173 28 L174 64 Q174 74 169 78 Q174 82 174 92 V104 Q174 112 169 116 Q174 120 174 128 V142 Q174 149 169 152 Q174 155 174 164 V182 Q174 192 164 192 H96 Q86 192 86 182 V164 Q86 155 91 152 Q86 149 86 142 V128 Q86 120 91 116 Q86 112 86 104 V92 Q86 82 91 78 Q86 74 86 64 L87 28 Q88 16 98 16 Z';
+    const ribs = [30, 40, 50, 60, 70, 92, 102, 128, 139].map((y) => `M${y < 78 ? 100 : 104} ${y} H${y < 78 ? 160 : 156}`).join(' ');
+    const waists = [78, 116, 152].map((y) => `<path d="M91 ${y} Q130 ${y + 13} 169 ${y} Q130 ${y + 5} 91 ${y} Z" fill="#8c8258" opacity=".45"/><path d="M91 ${y} Q130 ${y - 11} 169 ${y} Q130 ${y - 5} 91 ${y} Z" fill="#fffdf0" opacity=".5"/>`).join('');
+    return `
+<svg viewBox="0 0 240 200" role="img" aria-label="${esc(label)}">
+ <defs>
+  <linearGradient id="rbbody" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b9ae85"/><stop offset=".18" stop-color="#e3dab8"/><stop offset=".5" stop-color="#efe8cd"/><stop offset=".82" stop-color="#ddd3ae"/><stop offset="1" stop-color="#a99e76"/></linearGradient>
+  <linearGradient id="rbwater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--fluid)" stop-opacity=".62"/><stop offset="1" stop-color="#1b4f7a" stop-opacity=".78"/></linearGradient>
+  <linearGradient id="rbbrass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8f6a25"/><stop offset=".5" stop-color="#e2bd62"/><stop offset="1" stop-color="#8f6a25"/></linearGradient>
+  <clipPath id="rbclip"><path d="${body}"/></clipPath>
+ </defs>
+ <!-- pelouse, dalle, mur de la maison, toit et gouttière -->
+ <rect x="0" y="192" width="240" height="8" rx="2" fill="#5aa046"/>
+ <rect x="76" y="190" width="108" height="6" rx="1.5" fill="#a9afb4"/>
+ <rect x="0" y="10" width="26" height="182" fill="#e9dcc6"/><path d="M26 10 V192" stroke="#cdbfa6"/>
+ <path d="M0 0 H50 L44 10 H0 Z" fill="#c8663a"/>
+ <path d="M0 13 H48" stroke="#8c969e" stroke-width="4" stroke-linecap="round"/>
+ <!-- cuve -->
+ <rect x="110" y="11" width="40" height="7" rx="2.5" fill="#cfc5a0" stroke="#978c66" stroke-width=".8"/>
+ <path d="${body}" fill="url(#rbbody)" stroke="#978c66"/>
+ <g clip-path="url(#rbclip)"><g class="tankw"><path class="wave" d="M62 24 q6 -3 12 0 ${'t12 0 '.repeat(12)}V196 H62 Z" fill="url(#rbwater)"/><ellipse class="ripple" cx="96" cy="24" rx="6" ry="2"/></g></g>
+ ${waists}
+ <path d="${ribs}" stroke="#8c8258" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/><path d="${ribs}" transform="translate(0 1.3)" stroke="#fff" stroke-opacity=".55" stroke-width=".9" stroke-linecap="round"/>
+ <path class="minl" id="rtmin" d="M87 0 H173"/><text class="mint" id="rtmint" x="168" y="0" text-anchor="end">min</text>
+ <text class="pct" id="rtpct" x="130" y="113" style="font-size:20px"></text>
+ <!-- descente de gouttière : l'eau coule quand il pleut -->
+ <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M42 13 V22 Q42 30 50 30 H92" stroke="#7d868e" stroke-width="7"/>
+  <path d="M42 13 V22 Q42 30 50 30 H92" stroke="#c4ccd3" stroke-width="3.6"/>
+  <path class="rflow" d="M42 13 V22 Q42 30 50 30 H92"/>
+ </g>
+ <g><circle class="drop" cx="97" cy="31" r="1.8"/><circle class="drop" cx="96" cy="31" r="1.5"/><circle class="drop" cx="98" cy="31" r="1.6"/></g>
+ ${sonar ? `<!-- capteur à ultrasons sur le couvercle -->
+ <rect x="120" y="3" width="20" height="9" rx="2" fill="#2b3138"/><circle cx="126" cy="7.5" r="2.4" fill="#aab2ba"/><circle cx="134" cy="7.5" r="2.4" fill="#aab2ba"/>
+ <path class="us" d="M125 21 Q130 24 135 21"/><path class="us u2" d="M122 25 Q130 30 138 25"/><path class="us u3" d="M119 29 Q130 36 141 29"/>` : ''}
+ <!-- robinet en laiton -->
+ <g class="jet"><rect x="128.4" y="176" width="3.2" height="17" rx="1.6" class="fluidfill" opacity=".7"/><path class="flow jetd" d="M130 176 V192" stroke-width="1.6" stroke-dasharray="3 6"/><ellipse cx="130" cy="193" rx="12" ry="2" class="fluidfill" opacity=".6"/></g>
+ <rect x="127" y="162" width="6" height="14" rx="1.5" fill="url(#rbbrass)" stroke="#6e5019" stroke-width=".6"/>
+ <circle cx="130" cy="165" r="4.6" fill="url(#rbbrass)" stroke="#6e5019" stroke-width=".6"/>
+ <rect x="121" y="158" width="18" height="3.4" rx="1.7" fill="url(#rbbrass)" stroke="#6e5019" stroke-width=".6"/>
+</svg>`;
+  };
+
   const KINDS = {
     water_pump: { cls: 'wp', svg: SVG_WATER, re: /pomp|pump|arros|forage|puits|well|irrig/i,
       d: { max_flow: 40, max_power: 1200, run_threshold: 15, max_pressure: 6, pressure_max: 5, temp_max: 70, level_min: 15 } },
@@ -471,6 +526,18 @@ svg{display:block;width:100%;max-width:calc(270px * var(--illus-scale,1));height
     // libellé perso (option labels) sinon traduction
     _l(k) { const L = this._c && this._c.labels; return L && L[k] != null && L[k] !== '' ? String(L[k]) : this._t(k); }
     _lang() { return window.applianceLang(T, this._c, this._hass); }
+    // récupérateur hors sol (model: barrel) au lieu de la citerne enterrée
+    _barrel() { return !!KINDS[this.kind].tank && this._c.model === 'barrel'; }
+    _name() { return this._c.name || this._t(this._barrel() ? 'rain_barrel' : this.kind); }
+    // entité du niveau : un niveau en %, sinon (citerne) la distance d'un capteur à ultrasons
+    _lvlId() { const c = this._c; return c.entity_level || (KINDS[this.kind].tank && c.entity_distance) || ''; }
+    // niveau en % ; une distance est ramenée entre distance_empty (cuve vide) et distance_full (cuve pleine), dans l'unité du capteur
+    _level() {
+      const c = this._c, v = this._num(this._lvlId());
+      if (c.entity_level || isNaN(v)) return v;
+      const e = parseFloat(c.distance_empty), f = parseFloat(c.distance_full ?? 0);
+      return isFinite(e) && isFinite(f) && e !== f ? Math.max(0, Math.min(100, (e - v) / (e - f) * 100)) : NaN;
+    }
     _st(id) { return id && this._hass.states[id]; }
     _num(id) { return window.applianceNum(this._st(id)); }
     _watts(id) { return window.applianceWatts(this._st(id)); }
@@ -505,21 +572,21 @@ svg{display:block;width:100%;max-width:calc(270px * var(--illus-scale,1));height
       const c = this._c, K = KINDS[this.kind];
       root.innerHTML = `<style>${CSS}</style><ha-card class="${K.cls}">
         <div class="head"><div class="title" id="pptitle"></div><div class="badge" id="ppbadge"></div></div>
-        ${K.svg(c.name || this._t(this.kind))}
+        ${this._barrel() ? SVG_BARREL(this._name(), !c.entity_level && !!c.entity_distance) : K.svg(this._name())}
         <div class="alert" id="ppalert"></div>
         <div class="ctl" id="ppctl"><button data-a="power"><ha-icon icon="mdi:power"></ha-icon><span></span></button></div>
         <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${esc(k)}"><div class="l"><ha-icon icon="${esc(ic)}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
       </ha-card>`;
-      window.applianceBindIllus(this, root.querySelector('svg'), () => this._more(this._c.entity || this._c.entity_power));
+      window.applianceBindIllus(this, root.querySelector('svg'), () => this._more(this._c.entity || this._c.entity_power || this._lvlId()));
       root.querySelector('[data-a="power"]').addEventListener('click', () => {
         const id = this._c.entity; if (!id || !this._hass) return;
         this._hass.callService('homeassistant', 'toggle', { entity_id: id });
       });
       root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => {
         const cc = this._c, k = el.dataset.k;
-        this._more({ flow: cc.entity_flow, pressure: cc.entity_pressure, power: cc.entity_power, temp: cc.entity_temp, level: cc.entity_level || cc.entity_float,
+        this._more({ flow: cc.entity_flow, pressure: cc.entity_pressure, power: cc.entity_power, temp: cc.entity_temp, level: this._lvlId() || cc.entity_float,
           runtime: cc.entity_runtime, starts: cc.entity_starts, energy: cc.entity_energy, cost: cc.entity_cost || cc.entity_energy,
-          volume: cc.entity_tank_volume || cc.entity_level, mains: cc.entity_mains }[k]);
+          volume: cc.entity_tank_volume || this._lvlId(), mains: cc.entity_mains }[k]);
       }));
       this._root = root; this._card = root.querySelector('ha-card'); this._built = true;
     }
@@ -528,16 +595,17 @@ svg{display:block;width:100%;max-width:calc(270px * var(--illus-scale,1));height
       const c = this._c, s = this._st(c.entity);
       const pw = this._watts(c.entity_power), flow = this._lpm(c.entity_flow), pres = this._bar(c.entity_pressure);
       // température dans l'unité d'affichage (°C / °F)
-      const tc = window.applianceTemp(this._hass, c), temp = tc.conv(this._num(c.entity_temp), this._st(c.entity_temp)), level = this._num(c.entity_level);
+      const tc = window.applianceTemp(this._hass, c), temp = tc.conv(this._num(c.entity_temp), this._st(c.entity_temp)), level = this._level();
       const tMax = c.temp_max ?? tc.c(KINDS[this.kind].d.temp_max);
       const txt = s ? String(s.state).toLowerCase() : '';
       const fault = this._st(c.entity_fault);
       const v = { pw, flow, pres, temp, tUnit: tc.unit, level, alerts: [] };
       if ((fault && fault.state === 'on') || /error|erreur|fault|défaut|defaut|alarm|trip/.test(txt)) return { ...v, st: 'fault' };
-      let on;
+      let on, passive = false;
       if (s && !/^(unavailable|unknown)$/.test(txt)) on = !/^(off|false|0|arr[eê]t|éteint|eteint|idle|stopped)$/.test(txt);
       else if (!isNaN(pw)) on = pw > Number(c.run_threshold);
       else if (!isNaN(flow)) on = flow > Number(c.no_flow_threshold);
+      else if (this._barrel() && !c.entity && !c.entity_power && !c.entity_flow) { on = false; passive = true; } // récupérateur sans pompe : seul le niveau compte
       else return { ...v, st: c.entity || c.entity_power ? 'unavailable' : 'off' };
       // alertes : marche à sec (pas de débit), surpression, moteur trop chaud, niveau bas
       if (on && !isNaN(flow) && flow < Number(c.no_flow_threshold)) v.alerts.push('no_flow');
@@ -554,13 +622,14 @@ svg{display:block;width:100%;max-width:calc(270px * var(--illus-scale,1));height
         if (empty || (!isNaN(level) && level < Number(c.level_min))) v.alerts.push('low_level');
         if (KINDS[this.kind].tank && on && (empty || (!isNaN(level) && level <= 2))) v.alerts.push('dry_run');
       }
+      if (passive) return { ...v, passive, st: isNaN(level) && !this._st(c.entity_low_float) ? 'unavailable' : 'off' };
       return { ...v, st: !on ? 'off' : v.alerts.length ? 'warning' : 'running' };
     }
 
     _render() {
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card, K = KINDS[this.kind];
-      const { st, pw, flow, pres, temp, tUnit, level, alerts } = this._compute();
+      const { st, pw, flow, pres, temp, tUnit, level, alerts, passive } = this._compute(), barrel = this._barrel();
       const flowRaw = this._num(c.entity_flow), presRaw = this._num(c.entity_pressure); // valeurs affichées, dans l'unité du capteur
       const clamp = (x) => Math.max(0, Math.min(1, x));
       const on = st === 'running' || st === 'warning';
@@ -570,14 +639,16 @@ svg{display:block;width:100%;max-width:calc(270px * var(--illus-scale,1));height
       // citerne : la gouttière coule s'il pleut (entity_tank_rain) ou si le niveau vient de monter (moins de 2 minutes)
       let rain = false;
       if (K.tank) {
-        if (!isNaN(level)) { if (this._pl != null && level > this._pl + 0.05) this._rise = Date.now(); this._pl = level; }
+        // une distance à ultrasons oscille d'une mesure à l'autre : il faut une vraie hausse (1,5 %) pour faire couler la gouttière
+        const gap = c.entity_level ? 0 : 1.5;
+        if (!isNaN(level) && (this._pl == null || Math.abs(level - this._pl) >= gap)) { if (this._pl != null && level > this._pl + 0.05) this._rise = Date.now(); this._pl = level; }
         const rs = this._st(c.entity_tank_rain), rt = rs ? String(rs.state).toLowerCase() : '';
         rain = /^(on|true|rainy|pouring|lightning-rainy|snowy-rainy|hail)$/.test(rt) || (rt !== '' && isFinite(Number(rt)) && Number(rt) > 0)
           || (!!this._rise && Date.now() - this._rise < 120000);
         clearTimeout(this._rainT);
         if (this._rise && !rs && Date.now() - this._rise < 120000) this._rainT = setTimeout(() => this.isConnected && this._render(), 121000 - (Date.now() - this._rise));
       }
-      card.className = `${K.cls} ${st}${alerts.includes('high_level') ? ' hi' : ''}${rain ? ' rain' : ''} ${c.animations === false ? 'noanim' : ''}`;
+      card.className = `${K.cls} ${st}${barrel ? ' bar' : ''}${passive && alerts.includes('low_level') ? ' low' : ''}${alerts.includes('high_level') ? ' hi' : ''}${rain ? ' rain' : ''} ${c.animations === false ? 'noanim' : ''}`;
       card.style.setProperty('--spd', spd.toFixed(3));
       // sans capteur de niveau, la fosse se vide pendant que la pompe tourne
       const lvl0 = K.sump ? (alerts.includes('high_level') ? 0.9 : on ? 0.3 : 0.55) : 0.6;
@@ -593,17 +664,18 @@ svg{display:block;width:100%;max-width:calc(270px * var(--illus-scale,1));height
       const mn = r.getElementById('rtmin');
       if (mn) {
         // repère « min » : même formule que .tankw (surface pleine à y = 100, vide à y = 168)
-        const y = 100 + (1 - clamp(Number(c.level_min) / 100)) * 68;
-        mn.setAttribute('d', `M41 ${y.toFixed(1)} H173`);
+        // récupérateur hors sol : surface de y = 24 à y = 190
+        const y = (barrel ? 24 : 100) + (1 - clamp(Number(c.level_min) / 100)) * (barrel ? 166 : 68);
+        mn.setAttribute('d', `M${barrel ? 87 : 41} ${y.toFixed(1)} H173`);
         r.getElementById('rtmint').setAttribute('y', (y - 2).toFixed(1));
-        mn.style.display = r.getElementById('rtmint').style.display = c.entity_level && Number(c.level_min) > 0 ? '' : 'none';
+        mn.style.display = r.getElementById('rtmint').style.display = this._lvlId() && Number(c.level_min) > 0 ? '' : 'none';
         r.getElementById('rtpct').textContent = isNaN(level) ? '' : `${this._fmt(level, 0)} %`;
       }
       card.style.setProperty('--pr', (isNaN(pres) ? (on ? 0.5 : 0) : clamp(pres / Number(c.max_pressure))).toFixed(3));
       if (c.fluid_color) card.style.setProperty('--fluid', String(c.fluid_color)); else card.style.removeProperty('--fluid');
 
-      r.getElementById('pptitle').textContent = c.name || this._t(this.kind);
-      const badge = r.getElementById('ppbadge'); badge.textContent = this._t(st); badge.style.display = c.show_status === false ? 'none' : '';
+      r.getElementById('pptitle').textContent = this._name();
+      const badge = r.getElementById('ppbadge'); badge.textContent = passive && st === 'off' ? (isNaN(level) ? this._t(alerts.length ? 'low_level' : 'off') : `${this._fmt(level, 0)} %`) : this._t(st); badge.style.display = c.show_status === false ? 'none' : '';
       const al = r.getElementById('ppalert'); al.textContent = alerts.map((a) => this._t(a)).join(' · '); al.classList.toggle('on', alerts.length > 0);
       const plate = r.getElementById('ipplate');
       if (plate) plate.textContent = isNaN(pw) ? (on ? 'RUN' : 'STOP') : pw >= 1000 ? `${this._fmt(pw / 1000, 1)} kW` : `${this._fmt(pw, 0)} W`;
@@ -625,12 +697,12 @@ svg{display:block;width:100%;max-width:calc(270px * var(--illus-scale,1));height
         pressure: [c.entity_pressure, this._fmt(presRaw, 1), this._unit(c.entity_pressure, 'bar')],
         power: [c.entity_power, isNaN(pw) ? '--' : (pw >= 1000 ? this._fmt(pw / 1000, 2) : this._fmt(pw, 0)), isNaN(pw) ? '' : (pw >= 1000 ? 'kW' : 'W')],
         temp: [c.entity_temp, this._fmt(temp, 0), tUnit],
-        level: [c.entity_level, this._fmt(level, 0), this._unit(c.entity_level, '%')],
+        level: [this._lvlId(), this._fmt(level, 0), c.entity_level ? this._unit(c.entity_level, '%') : '%'],
         runtime: [c.entity_runtime, this._fmt(run, 1), this._unit(c.entity_runtime, 'h')],
         starts: [c.entity_starts, this._fmt(starts, 0), ''],
         energy: [c.entity_energy, this._fmt(energy, 2), this._unit(c.entity_energy, 'kWh')],
         cost: [c.entity_cost || (c.price_per_kwh && c.entity_energy), this._fmt(cost, 2), costU],
-        volume: [K.tank && (c.entity_tank_volume || (cap > 0 && c.entity_level)), this._fmt(vol, vol < 100 ? 1 : 0), c.entity_tank_volume ? this._unit(c.entity_tank_volume, 'L') : 'L'],
+        volume: [K.tank && (c.entity_tank_volume || (cap > 0 && this._lvlId())), this._fmt(vol, vol < 100 ? 1 : 0), c.entity_tank_volume ? this._unit(c.entity_tank_volume, 'L') : 'L'],
         mains: [c.entity_mains, ms ? this._t(mainsOn ? 'mains_on' : 'mains_off') : '--', ''],
       };
       const bad = { flow: alerts.includes('no_flow'), pressure: alerts.includes('overpressure'), temp: alerts.includes('overheat'), level: alerts.includes('low_level') || alerts.includes('high_level') };
@@ -662,11 +734,12 @@ svg{display:block;width:100%;max-width:calc(270px * var(--illus-scale,1));height
       const ent = (name, domain) => ({ name, selector: { entity: domain ? { domain } : {} } });
       const num = (name, min, max, step, unit) => ({ name, default: D[name], selector: { number: { min, max, step, mode: 'box', ...(unit ? { unit_of_measurement: unit } : {}) } } });
       const bool = (name) => ({ name, selector: { boolean: {} }, default: true });
-      const tc = window.applianceTemp(this._hass, this._c);
+      const tc = window.applianceTemp(this._hass, this._c), tr = { ...T.en, ...T[window.applianceLang(T, null, this._hass)] };
       this._form.hass = this._hass;
       this._form.data = this._c;
       this._form.schema = [
         { name: 'name', selector: { text: {} } },
+        ...(KINDS[this.kind].tank ? [{ name: 'model', default: 'underground', selector: { select: { mode: 'dropdown', options: [{ value: 'underground', label: tr.model_underground }, { value: 'barrel', label: tr.rain_barrel }] } } }] : []),
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },
@@ -675,6 +748,7 @@ svg{display:block;width:100%;max-width:calc(270px * var(--illus-scale,1));height
         ent('entity'), ent('entity_power', 'sensor'), ent('entity_flow', 'sensor'), ent('entity_pressure', 'sensor'),
         ent('entity_temp', ['sensor', 'climate', 'water_heater']), ent('entity_level', 'sensor'), ent('entity_fault', 'binary_sensor'), ent('entity_runtime', 'sensor'),
         ...(KINDS[this.kind].sump ? [ent('entity_float', 'binary_sensor'), ent('entity_starts', 'sensor')] : []),
+        ...(KINDS[this.kind].tank && !this._c.entity_level ? [ent('entity_distance', 'sensor'), ...['distance_empty', 'distance_full'].map((name) => ({ name, selector: { number: { min: 0, max: 10000, step: 'any', mode: 'box' } } }))] : []),
         ...(KINDS[this.kind].tank ? [ent('entity_low_float', 'binary_sensor'), ent('entity_tank_volume', 'sensor'), ent('entity_tank_rain', ['binary_sensor', 'sensor', 'weather']),
           ent('entity_mains', ['binary_sensor', 'switch', 'input_boolean', 'valve']), ent('entity_starts', 'sensor'),
           { name: 'tank_capacity', selector: { number: { min: 0, max: 1000000, step: 10, mode: 'box', unit_of_measurement: 'L' } } }] : []),
@@ -693,7 +767,7 @@ svg{display:block;width:100%;max-width:calc(270px * var(--illus-scale,1));height
           bool('show_level'), bool('show_runtime'), bool('show_starts'), bool('show_energy'), bool('show_cost'), ...(KINDS[this.kind].tank ? [bool('show_tank_volume'), bool('show_mains')] : []), bool('animations'),
         ] },
       ];
-      this._form.computeLabel = (s) => window.applianceEditorLabel(s.name, this._hass);
+      this._form.computeLabel = (s) => window.applianceEditorLabel(s.name === 'model' ? 'door_model' : s.name, this._hass);
     }
   }
 
@@ -701,7 +775,7 @@ svg{display:block;width:100%;max-width:calc(270px * var(--illus-scale,1));height
     water_pump: 'Pompe à eau sobre (arrosage, puits, piscine) : roue à aubes, eau qui circule, vagues, niveau de cuve, débit et pression.',
     industrial_pump: 'Pompe industrielle robuste : finition métal, voyants, manomètre, pulsations et vibrations selon le débit.',
     sump_pump: 'Pompe de relevage : fosse en coupe, niveau et flotteur, pompe immergée, refoulement, alarme de niveau haut.',
-    rainwater_tank: "Citerne d'eau de pluie et hydrophore : citerne enterrée en coupe, gouttière, niveau, volume, groupe surpresseur, pression et robinet.",
+    rainwater_tank: "Citerne d'eau de pluie et hydrophore : citerne enterrée en coupe, gouttière, niveau, volume, groupe surpresseur, pression et robinet. Ou récupérateur hors sol, avec capteur à ultrasons.",
   };
   window.customCards = window.customCards || [];
   for (const kind of Object.keys(KINDS)) {

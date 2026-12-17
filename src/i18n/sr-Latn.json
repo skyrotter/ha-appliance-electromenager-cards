@@ -914,7 +914,9 @@
     "mains_on": "Aktivno",
     "mains_off": "Isključeno",
     "dry_run": "Rad pumpe na suvo",
-    "starts": "Pokretanja"
+    "starts": "Pokretanja",
+    "rain_barrel": "Bure za kišnicu",
+    "model_underground": "Ukopan rezervoar"
   },
   "pool_robot": {
     "name": "Robot za bazen",
@@ -1864,7 +1866,10 @@
     "show_radiator": "Prikaži radijator (Sonoff)",
     "cold_delta": "Upozorenje na hladnoću: odstupanje ispod cilja",
     "cold_delay": "Upozorenje na hladnoću: trajanje",
-    "show_alerts": "Prikaži upozorenja"
+    "show_alerts": "Prikaži upozorenja",
+    "entity_distance": "Izmereno rastojanje do vode (ultrazvučni senzor)",
+    "distance_empty": "Rastojanje kada je prazan (jedinica senzora)",
+    "distance_full": "Rastojanje kada je pun (jedinica senzora)"
   },
   "light": {
     "white_warm": "Toplo bela",
@@ -2532,7 +2537,10 @@
     "closed_since": "Zatvoreno od",
     "open_for": "Otvoreno {time}",
     "low": "Nizak",
-    "ok": "U redu"
+    "ok": "U redu",
+    "leaf": "Krilo",
+    "leaf_left": "Levo",
+    "leaf_right": "Desno"
   },
   "motion_sensor": {
     "name": "Senzor pokreta",

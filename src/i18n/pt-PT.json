@@ -914,7 +914,9 @@
     "mains_on": "Ativo",
     "mains_off": "Desligado",
     "dry_run": "Bomba a funcionar a seco",
-    "starts": "Arranques"
+    "starts": "Arranques",
+    "rain_barrel": "Recuperador de água da chuva",
+    "model_underground": "Depósito enterrado"
   },
   "pool_robot": {
     "name": "Robô de piscina",
@@ -1864,7 +1866,10 @@
     "show_radiator": "Mostrar o radiador (Sonoff)",
     "cold_delta": "Alerta de frio: diferença abaixo do alvo",
     "cold_delay": "Alerta de frio: duração",
-    "show_alerts": "Mostrar alertas"
+    "show_alerts": "Mostrar alertas",
+    "entity_distance": "Distância medida até à água (sensor ultrassónico)",
+    "distance_empty": "Distância com o depósito vazio (unidade do sensor)",
+    "distance_full": "Distância com o depósito cheio (unidade do sensor)"
   },
   "light": {
     "ceiling_globe": "Candeeiro de teto globo",
@@ -2506,7 +2511,10 @@
     "closed_since": "Fechada desde",
     "open_for": "Aberta há {time}",
     "low": "Fraca",
-    "ok": "OK"
+    "ok": "OK",
+    "leaf": "Folha",
+    "leaf_left": "Esquerda",
+    "leaf_right": "Direita"
   },
   "motion_sensor": {
     "name": "Sensor de movimento",
