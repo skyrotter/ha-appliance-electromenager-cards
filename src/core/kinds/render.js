@@ -439,6 +439,8 @@ ApplianceCardBase.prototype._render = function (m) {
     $("bar").style.display = "";
     $("barfill").style.width = `${pct}%`;
   } else $("bar").style.display = "none";
+  // la ligne de la barre n'existe dans la grille que si la barre est affichée (sinon un écart vide resterait)
+  this.toggleAttribute("progress-top", c.progress_position === "top" && c.layout !== "split" && $("bar").style.display !== "none");
 
   // boutons de mode (confort / confort -1 / confort -2 / éco / hors-gel / arrêt)
   const modesEl = $("modes");

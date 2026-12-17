@@ -589,6 +589,19 @@ c=card('garland',{entity:'light.g'},[mk('light.g','off')]); ok('garland off',has
  ok('mailbox english + hex colour',bd(c)==='Mail'&&mb(c).style.getPropertyValue('--mb-c1')==='#336699',bd(c));
  document.querySelectorAll('appliance-mailbox-card').forEach((e)=>e.remove());
 }
+// progress_position (#994) : barre au-dessus des tuiles dans toutes les dispositions, sans ligne vide quand elle est masquée
+{const run=(x,s,w)=>{const c=card('dishwasher',{entity:'sensor.s',progress:'sensor.pg',power:'sensor.p',energy:'sensor.e',...x},[mk('sensor.s',s||'running'),mk('sensor.pg',40,{unit_of_measurement:'%'}),mk('sensor.p',900,{unit_of_measurement:'W'}),mk('sensor.e',2,{unit_of_measurement:'kWh'})]);c.el.style.cssText+=`;width:${w||350}px;height:auto`;return c;};
+ const q=(c,s)=>c.sr.querySelector(s).getBoundingClientRect(), bar=(c)=>q(c,'#bar'), vis=(c)=>bar(c).height>0;
+ let c=run({}); ok('#994 default: bar below the tiles',vis(c)&&bar(c).top>=q(c,'#stats').bottom&&!c.el.hasAttribute('progress-top'));
+ for(const w of [260,350,520])for(const x of [{},{title_layout:'stacked'},{illustration_size:160},{tiles_position:'bottom'}]){c=run({progress_position:'top',...x},'running',w);const b=bar(c);
+  ok(`#994 top ${w}px ${JSON.stringify(x)}`,vis(c)&&b.width>90&&b.bottom<=q(c,'#stats .tile').top&&b.top>=q(c,'.head').bottom-1,JSON.stringify([b.top,b.width,q(c,'#stats .tile').top]));
+  if(w===350&&!x.title_layout)ok(`#994 top: below the drawing ${JSON.stringify(x)}`,b.top>=q(c,'.illus').bottom);}
+ for(const x of [{tiles_position:'top'},{tiles_position:'left'},{tiles_position:'right'},{illustration_position:'left'},{illustration_position:'right'}]){c=run({progress_position:'top',...x});const b=bar(c);
+  ok(`#994 top ${JSON.stringify(x)}`,vis(c)&&b.width>250&&b.bottom<=q(c,'#stats .tile').top&&b.bottom<=q(c,'.illus').top&&b.top>=q(c,'.head').bottom-1);}
+ c=run({progress_position:'top'},'off'); const d=run({},'off'); ok('#994 top, bar hidden: same height as default',!vis(c)&&!c.el.hasAttribute('progress-top')&&Math.abs(c.el.offsetHeight-d.el.offsetHeight)<1,c.el.offsetHeight+' '+d.el.offsetHeight);
+ c=run({progress_position:'top',layout:'split'}); ok('#994 split: unchanged',!c.el.hasAttribute('progress-top')&&c.sr.getElementById('bar').parentNode.id==='wrap');
+ document.querySelectorAll('appliance-dishwasher-card').forEach((e)=>e.remove());
+}
 // détecteur de fumée : alarme, CO (binaire et ppm), test, défaut, pile, boutons, modèles
 {const hc=(c)=>c.sr.querySelector('ha-card').className, bd=(c)=>c.sr.getElementById('sdbadge').textContent, al=(c)=>c.sr.getElementById('sdalert').textContent, vis=(c,id)=>!c.sr.getElementById(id).classList.contains('hide');
  let c=card('smoke-detector',{entity_smoke:'binary_sensor.s'},[mk('binary_sensor.s','off')]);

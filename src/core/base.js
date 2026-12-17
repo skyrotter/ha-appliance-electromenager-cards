@@ -230,6 +230,8 @@ class ApplianceCardBase extends HTMLElement {
           <div class="bar" id="bar"><div class="bar-fill" id="barfill"></div></div>
         </div>
       </ha-card>`;
+    // progress_position: top (#994) : barre de progression entre le dessin et les tuiles (placée par card.css) ; sans effet en layout: split
+    if (this._config.progress_position === "top" && this._config.layout !== "split") this.shadowRoot.querySelector(".head").after(this.shadowRoot.getElementById("bar"));
     // illustration_only: only the animated drawing, without name, status, tiles or buttons
     // (e.g. above another card that already shows them)
     if (this._config.illustration_only) {
