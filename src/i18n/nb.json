@@ -116,6 +116,8 @@
     "f_tap_action": "Trykkhandling (illustrasjon)",
     "f_hold_action": "Holdhandling (illustrasjon)",
     "ps5": "PlayStation 5",
+    "xbox_one": "Xbox One",
+    "switch1": "Nintendo Switch",
     "ps_rest": "Hvilemodus",
     "ps_gaming": "Spiller",
     "confirm_off_console": "Konsollen er på – klikk igjen for å kutte strømmen",

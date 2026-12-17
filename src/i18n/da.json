@@ -352,6 +352,8 @@
     "f_tap_action": "Handling ved tryk (illustration)",
     "f_hold_action": "Handling ved langt tryk (illustration)",
     "ps5": "PlayStation 5",
+    "xbox_one": "Xbox One",
+    "switch1": "Nintendo Switch",
     "ps_rest": "Hviletilstand",
     "ps_gaming": "Spiller",
     "confirm_off_console": "Konsollen er tændt – klik igen for at afbryde strømmen",

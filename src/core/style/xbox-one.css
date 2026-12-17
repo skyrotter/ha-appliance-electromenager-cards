@@ -1,0 +1,23 @@
+/* ---------- Xbox One ---------- */
+/* bouton de la console et de la manette : gris éteinte, orange qui respire en mode repos (console), blanc vif allumée */
+.xb-pwr { fill: #aab2ba; transition: fill .4s; } .xb-guide { fill: #8d969f; transition: fill .4s; }
+.k-xbox_one.st-ps_rest .xb-pwr { fill: #ff9d2e; animation: ac-pulse 3.2s ease-in-out infinite; }
+.k-xbox_one.active .xb-pwr, .k-xbox_one.active .xb-guide { fill: #fff; stroke: #4cc94c; stroke-width: .5; filter: drop-shadow(0 0 1.8px #4cc94c); }
+/* air chaud par les ouïes du dessus : léger allumée, plus franc en jeu */
+.xb-air { opacity: 0; } .xb-air path { stroke: #9aa7b4; }
+.k-xbox_one.st-screen_on .xb-air { opacity: .5; } .k-xbox_one.st-ps_gaming .xb-air { opacity: 1; } .k-xbox_one.st-ps_gaming .xb-air path { stroke: #ffab70; }
+.k-xbox_one.active .xb-air path { animation: ac-steam 2.6s ease-out infinite; }
+.k-xbox_one.st-ps_gaming .xb-air path { animation-duration: 1.6s; }
+.xb-air path:nth-child(2) { animation-delay: .8s !important; } .xb-air path:nth-child(3) { animation-delay: 1.6s !important; }
+/* halo vert en jeu */
+.xb-amb { opacity: 0; transition: opacity .8s; }
+.k-xbox_one.st-ps_gaming .xb-amb { opacity: 1; animation: ps-amb 5s ease-in-out infinite; }
+/* manette : câble de charge en mode repos, prise en main et boutons en jeu */
+.xb-cable { opacity: 0; transition: opacity .5s; } .k-xbox_one.st-ps_rest .xb-cable { opacity: 1; }
+.xb-pad { transform-box: fill-box; transform-origin: 50% 100%; }
+.k-xbox_one.st-ps_gaming .xb-pad { animation: xb-play 2.8s ease-in-out infinite; }
+.xb-btn circle { opacity: .75; }
+.k-xbox_one.st-ps_gaming .xb-btn circle { animation: xb-press 1.2s steps(1) infinite; }
+.xb-btn circle:nth-child(2) { animation-delay: .3s !important; } .xb-btn circle:nth-child(3) { animation-delay: .6s !important; } .xb-btn circle:nth-child(4) { animation-delay: .9s !important; }
+@keyframes xb-play { 0%, 100% { transform: translate(0, -2px) rotate(-2.5deg); } 25% { transform: translate(-1px, -3px) rotate(2deg); } 50% { transform: translate(.6px, -1.6px) rotate(-1deg); } 75% { transform: translate(-.4px, -3px) rotate(2.5deg); } }
+@keyframes xb-press { 0% { opacity: 1; filter: drop-shadow(0 0 1.6px #fff); } 25%, 100% { opacity: .75; filter: none; } }

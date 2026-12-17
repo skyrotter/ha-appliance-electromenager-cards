@@ -112,6 +112,10 @@ const DEF = {
   ps5: { accent: "active", threshold: 25,
     fields: ["entity", "power", "energy", "cost", "usage_time", "switch"],
     keys: ["ps5", "playstation", "play_station"] },
+  // seuils de la One S ; la One et la One X consomment davantage (voir docs/cards/xbox-one.md)
+  xbox_one: { accent: "active", threshold: 20,
+    fields: ["entity", "power", "energy", "cost", "usage_time", "switch"],
+    keys: ["xbox"] },
   switch2: { accent: "active", threshold: 6,
     fields: ["entity", "power", "energy", "cost", "usage_time", "switch"],
     keys: ["switch2", "switch_2", "nintendo", "ns2"] },

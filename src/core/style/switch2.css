@@ -33,3 +33,9 @@
 @supports not (animation-delay: calc(sibling-index() * 0.1s)) {
   .sw-btn circle:nth-child(2) { animation-delay: .3s !important; } .sw-btn circle:nth-child(3) { animation-delay: .6s !important; } .sw-btn circle:nth-child(4) { animation-delay: .9s !important; }
 }@keyframes sw-press { 0% { fill: rgba(74,168,255,.85); } 25%, 100% { fill: transparent; } }
+/* première Switch (model: switch) : boutons sombres sur Joy-Con bleu / rouge, l'appui se voit en blanc ; voyant du dock vert allumée */
+.k-switch2.st-ps_gaming .sw1 .sw-btn circle { animation-name: sw1-press; }
+.sw1 .sw-btn circle:nth-child(n+5) { animation-delay: calc(.15s + var(--d, 0s)) !important; }
+.sw1 .sw-btn circle:nth-child(6) { --d: .3s; } .sw1 .sw-btn circle:nth-child(7) { --d: .6s; } .sw1 .sw-btn circle:nth-child(8) { --d: .9s; }
+.k-switch2.st-screen_on .sw1 .sw-led, .k-switch2.st-ps_gaming .sw1 .sw-led { fill: #5df28a; filter: drop-shadow(0 0 1.4px #5df28a); }
+@keyframes sw1-press { 0% { fill: rgba(255,255,255,.9); } 25%, 100% { fill: transparent; } }
