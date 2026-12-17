@@ -61,7 +61,7 @@ const SYNONYMS = {
   "robot-vacuum-solo": "robot aspirateur|aspirateur robot|aspirateur|roborock|roomba", "robot-mower-solo": "tondeuse|robot tondeuse",
   "desktop-pc": "pc|ordinateur", laptop: "ordinateur portable|pc portable", monitor: "ecran", "printer-3d": "imprimante 3d", printer: "imprimante",
   "heat-pump": "pac|pompe a chaleur", "internet-box": "freebox|livebox|bbox|routeur|router", nas: "synology|qnap", "smart-speaker": "echo|alexa|sonos|google home|nest",
-  ps5: "playstation", "pool-pump": "pompe piscine|pompe de piscine", "garage-door": "porte de garage|garage", radiator: "radiateur",
+  ps5: "playstation", "xbox-one": "xbox", switch2: "nintendo switch", "pool-pump": "pompe piscine|pompe de piscine", "garage-door": "porte de garage|garage", radiator: "radiateur",
   "towel-dryer": "seche serviette|seche serviettes", "smart-plug": "prise", "range-hood": "hotte", "air-purifier": "purificateur", dehumidifier: "deshumidificateur",
 };
 /* Noms possibles de l'appareil d'une carte. names : noms traduits de la carte ({ fr, en… }). */

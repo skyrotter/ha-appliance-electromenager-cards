@@ -298,7 +298,7 @@ ApplianceCardBase.prototype._render = function (m) {
   }
 
   // name + status
-  const name = c.name || tr(hass, kind === "monitor" && mnCount(c) > 1 ? "monitors" : kind === "desktop_pc" && pcStyle(c) === "tower" ? "pc_tower" : kind);
+  const name = c.name || tr(hass, kind === "monitor" && mnCount(c) > 1 ? "monitors" : kind === "desktop_pc" && pcStyle(c) === "tower" ? "pc_tower" : kind === "switch2" && isSwitch1(c) ? "switch1" : kind);
   let statusTxt = m.phase ? tr(hass, `ph_${m.phase}`) : tr(hass, m.status);
   if (kind === "monitor" && m.status === "screen_on") statusTxt = tr(hass, mnCount(c) > 1 ? "monitors_on" : "monitor_on");
   if (m.main && ["sensor", "input_select", "select"].includes(domainOf(c.entity)) &&
@@ -325,7 +325,7 @@ ApplianceCardBase.prototype._render = function (m) {
     const a = m.main.attributes || {}, what = a.app_name || a.media_title || a.source;
     if (what) statusTxt += ` · ${what}`;
   }
-  if (kind === "ps5" && m.game) statusTxt += ` · ${m.game}`;
+  if ((kind === "ps5" || kind === "xbox_one") && m.game) statusTxt += ` · ${m.game}`;
   const spOn = kind === "smart_speaker" && ["playing", "paused", "muted"].includes(m.status);
   if (spOn && m.app) statusTxt += ` · ${m.app}`;
   if (m.solarHeat && active) statusTxt += ` · ${tr(hass, "solar_surplus")}`;
@@ -403,8 +403,8 @@ ApplianceCardBase.prototype._render = function (m) {
     const freezer = ["chest_freezer", "drawer_freezer"].includes(kind);
     // PC fixe / baie serveur : couper la prise d'une machine allumée ou en veille = arrêt brutal
     const computer = ["desktop_pc", "server_rack"].includes(kind) && ["screen_on", "online", "standby"].includes(m.status);
-    // PS5 : couper la prise allumée ou en mode repos (téléchargements, mises à jour) peut abîmer les données
-    const console_ = (kind === "ps5" || kind === "switch2") && ["screen_on", "ps_gaming", "ps_rest", "sw_sleep"].includes(m.status);
+    // PS5, Switch, Xbox : couper la prise allumée ou en mode repos (téléchargements, mises à jour) peut abîmer les données
+    const console_ = ["ps5", "switch2", "xbox_one"].includes(kind) && ["screen_on", "ps_gaming", "ps_rest", "sw_sleep"].includes(m.status);
     // confirm_always: true (ou confirm_off: always) : 2e clic dès que la prise est allumée ;
     // sinon confirm_off : true (défaut, protection selon l'appareil) / false (jamais)
     const always = c.confirm_always === true || c.confirm_off === "always";

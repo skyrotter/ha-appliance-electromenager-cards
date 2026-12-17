@@ -423,6 +423,8 @@
     "f_tap_action": "Acción al pulsar (ilustración)",
     "f_hold_action": "Acción al mantener (ilustración)",
     "ps5": "PlayStation 5",
+    "xbox_one": "Xbox One",
+    "switch1": "Nintendo Switch",
     "ps_rest": "Modo reposo",
     "ps_gaming": "Jugando",
     "confirm_off_console": "Consola encendida – pulsa de nuevo para cortar la corriente",

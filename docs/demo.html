@@ -285,6 +285,21 @@ const SCEN = [
       set('media_player.ps5', 'on', { media_title: 'Astro Bot' });
       set('sensor.ps5_energy', 0.4, KWH);
     } },
+  { kind: 'xbox-one', title: 'Xbox One',
+    cfg: { entity: 'media_player.xbox', switch: 'switch.xbox', power: 'sensor.xbox_power', energy: 'sensor.xbox_energy' },
+    build(ctl) {
+      set('switch.xbox', 'on');
+      range(ctl, 'Puissance', 'sensor.xbox_power', 0, 150, 0.5, 60, 'W', W);
+      set('media_player.xbox', 'on', { media_title: 'Forza Horizon 5', media_content_type: 'game' });
+      set('sensor.xbox_energy', 0.3, KWH);
+    } },
+  { kind: 'switch2', title: 'Nintendo Switch',
+    cfg: { model: 'switch', switch: 'switch.nsw', power: 'sensor.nsw_power', energy: 'sensor.nsw_energy' },
+    build(ctl) {
+      set('switch.nsw', 'on');
+      range(ctl, 'Puissance', 'sensor.nsw_power', 0, 20, 0.1, 11, 'W', W);
+      set('sensor.nsw_energy', 0.05, KWH);
+    } },
   { kind: 'range-hood', title: 'Hotte aspirante',
     cfg: { power: 'sensor.hood_power', energy: 'sensor.hood_energy' },
     build(ctl) {

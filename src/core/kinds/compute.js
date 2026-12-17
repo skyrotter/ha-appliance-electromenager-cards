@@ -429,16 +429,19 @@ ApplianceCardBase.prototype._compute = function () {
     else if (watts !== null) m.status = powered ? "online" : watts > 0.5 ? "standby" : "off";
     else m.status = base === "running" ? "online" : base === "standby" ? "standby" : "off";
     m.load = watts !== null ? Math.max(0, Math.min(1, watts / (c.max_power || 300))) : 0.4;
-  } else if (kind === "ps5" || kind === "switch2") {
+  } else if (kind === "ps5" || kind === "switch2" || kind === "xbox_one") {
     // PlayStation 5 : la prise fait foi (éteinte / mode repos / allumée / en jeu au-dessus de gaming_threshold) ;
     // le media_player PlayStation Network donne « en jeu » et le titre du jeu, et sert seul s'il n'y a pas de prise
     // Nintendo Switch 2 : pas d'intégration, la prise seule suffit (veille 0,5 W, allumée 6 W, en jeu 18 W par défaut) ; « sw_sleep » = mode veille
     const sw2 = kind === "switch2", restSt = sw2 ? "sw_sleep" : "ps_rest";
+    // Xbox One (S) : même lecture que la PS5 ; l'intégration Xbox laisse l'état à « on » pendant un jeu et le signale par
+    // media_content_type « game » (une appli vidéo est « playing » avec le type « app »)
+    const xb = kind === "xbox_one", gameW = sw2 ? (isSwitch1(c) ? 9 : 18) : xb ? 45 : 100, restW = sw2 ? (isSwitch1(c) ? 0.3 : 0.5) : xb ? 2 : 0.8;
     const isMp = main && domainOf(c.entity) === "media_player", ms = isMp ? String(main.state).toLowerCase() : "";
-    const mpOk = isMp && !BAD.includes(ms), playing = mpOk && ms === "playing";
+    const mpOk = isMp && !BAD.includes(ms), playing = mpOk && (xb ? ["on", "playing", "paused"].includes(ms) && main.attributes.media_content_type === "game" : ms === "playing");
     if (sw && String(sw.state).toLowerCase() === "off") m.status = "off";
-    else if (watts !== null) m.status = watts > threshold ? (playing || watts > (c.gaming_threshold ?? (sw2 ? 18 : 100)) ? "ps_gaming" : "screen_on") : watts >= (c.standby_threshold ?? (sw2 ? 0.5 : 0.8)) ? restSt : "off";
-    else if (mpOk) m.status = playing ? "ps_gaming" : ["on", "idle", "paused", "buffering"].includes(ms) ? "screen_on" : "off";
+    else if (watts !== null) m.status = watts > threshold ? (playing || watts > (c.gaming_threshold ?? gameW) ? "ps_gaming" : "screen_on") : watts >= (c.standby_threshold ?? restW) ? restSt : "off";
+    else if (mpOk) m.status = playing ? "ps_gaming" : ["on", "idle", "playing", "paused", "buffering"].includes(ms) ? "screen_on" : "off";
     else m.status = base === "unavailable" ? "unavailable" : base === "running" ? "screen_on" : base === "standby" ? restSt : "off";
     m.game = m.status === "ps_gaming" && playing ? main.attributes.media_title || null : null;
   } else if (kind === "desktop_pc" || kind === "laptop" || kind === "monitor") {

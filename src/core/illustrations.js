@@ -1,6 +1,8 @@
 /* ------------------------------------------------------------------ */
 /* Realistic illustrations — viewBox 0 0 120 140, "ID" = unique prefix  */
 /* ------------------------------------------------------------------ */
+// première Nintendo Switch (carte switch2, option model: switch)
+const isSwitch1 = (c) => /^(nintendo)?switch1?$/.test(String((c && c.model) || "").toLowerCase().replace(/[^a-z0-9]/g, ""));
 const DEFS = `
 <linearGradient id="ID-body" x1="0" x2="1"><stop offset="0" stop-color="#eef1f4"/><stop offset=".5" stop-color="#ffffff"/><stop offset="1" stop-color="#d4d9df"/></linearGradient>
 <linearGradient id="ID-panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f5f7"/><stop offset="1" stop-color="#d9dee3"/></linearGradient>

@@ -332,6 +332,8 @@
     "f_tap_action": "Azione al tocco (illustrazione)",
     "f_hold_action": "Azione alla pressione prolungata (illustrazione)",
     "ps5": "PlayStation 5",
+    "xbox_one": "Xbox One",
+    "switch1": "Nintendo Switch",
     "ps_rest": "Modalità riposo",
     "ps_gaming": "In gioco",
     "confirm_off_console": "Console accesa – clicca di nuovo per togliere corrente",

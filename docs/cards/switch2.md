@@ -1,4 +1,4 @@
-# Nintendo Switch 2
+# Nintendo Switch 2 and Nintendo Switch
 
 <p align="center"><img src="../switch2.gif" width="440" alt="Animated Nintendo Switch 2 card: off, sleep mode, on and gaming"></p>
 
@@ -14,6 +14,19 @@ States and animations:
 
 The plug gives the state: on above `threshold` (**6 W**), gaming above `gaming_threshold` (**18 W**), sleep mode between `standby_threshold` (**0.5 W**) and `threshold`, off below. The thresholds are estimates: check the power your console draws (docked, handheld charging, in game) and adjust them.
 
+## First Nintendo Switch
+
+`model: switch` draws the first Switch on its black dock, with neon blue and red Joy-Con (drawing, no logo). Same states and animations; the dock LED is green when the console is on, and the sticks have no light ring. The console draws less, so the default thresholds change: on above **3 W**, gaming above **9 W**, sleep mode above **0.3 W**. These are estimates too, to adjust to your console. Only docked play is seen: the plug knows nothing of handheld play.
+
+```yaml
+type: custom:appliance-switch2-card
+model: switch
+power: sensor.switch_plug_power
+switch: switch.switch_plug
+```
+
+## Options
+
 ```yaml
 type: custom:appliance-switch2-card
 name: Switch 2
@@ -24,12 +37,13 @@ energy: sensor.switch2_plug_energy
 
 | Option | Description |
 |---|---|
+| `model` | `switch` for the first Nintendo Switch. Default: Switch 2 (photo). |
 | `power` | Plug power: off, sleep mode, on, gaming. |
 | `switch` | Plug switch: power button. Cutting the plug while the console is on or asleep (downloads, updates) needs two clicks. |
 | `energy` | Plug energy meter: consumption tile (period with `energy_period`). |
-| `threshold` | On above this power (W). Default 6. |
-| `gaming_threshold` | Gaming above this power (W). Default 18. |
-| `standby_threshold` | Sleep mode above this power (W). Default 0.5. |
+| `threshold` | On above this power (W). Default 6 (3 with `model: switch`). |
+| `gaming_threshold` | Gaming above this power (W). Default 18 (9 with `model: switch`). |
+| `standby_threshold` | Sleep mode above this power (W). Default 0.5 (0.3 with `model: switch`). |
 | `confirm_off` | `false` to cut the plug in one click. Default `true`. |
 
 Common options (`cost`, `energy_period`, `price_per_kwh`, `usage_time`, `display`, `tap_action`, `hold_action`, `labels`…): see [configuration.md](../configuration.md).
