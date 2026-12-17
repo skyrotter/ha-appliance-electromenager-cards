@@ -62,6 +62,8 @@ It works best when you mostly use the same program. A `remaining` or `progress` 
 
 `progress_position: top` puts the progress bar above the information tiles, below the drawing when it sits on top, instead of below the tiles (`bottom`, default). It is in the visual editor too, and works on every standard card that has a progress bar. Ignored with `layout: split`.
 
+![Progress bar below the tiles (default) and above them](../994-progress-position.gif)
+
 The rest of this page is only needed if the card flickers during a cycle.
 
 ## Cycle detection (stops the flicker)
