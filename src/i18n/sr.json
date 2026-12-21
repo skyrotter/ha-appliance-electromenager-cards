@@ -4055,7 +4055,10 @@
     "f_radar_color": "Шема боја радара (1 до 8)",
     "f_radar_map_url": "URL основне мапе (опционо, {z} {x} {y})",
     "f_animations": "Анимације",
-    "f_timezone": "Временска зона места (IANA, нпр. Pacific/Tahiti)"
+    "f_timezone": "Временска зона места (IANA, нпр. Pacific/Tahiti)",
+    "alert_yellow": "Жуто упозорење",
+    "alert_orange": "Наранџасто упозорење",
+    "alert_red": "Црвено упозорење"
   },
   "chicken_coop": {
     "name": "Кокошињац",

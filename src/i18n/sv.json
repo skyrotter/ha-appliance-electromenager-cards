@@ -4055,7 +4055,10 @@
     "f_radar_color": "Radarns färgschema (1 till 8)",
     "f_radar_map_url": "URL till baskarta (valfri, {z} {x} {y})",
     "f_animations": "Animationer",
-    "f_timezone": "Platsens tidszon (IANA, t.ex. Pacific/Tahiti)"
+    "f_timezone": "Platsens tidszon (IANA, t.ex. Pacific/Tahiti)",
+    "alert_yellow": "Gul varning",
+    "alert_orange": "Orange varning",
+    "alert_red": "Röd varning"
   },
   "chicken_coop": {
     "name": "Hönshus",
