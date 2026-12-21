@@ -2704,7 +2704,8 @@
     "model_ugreen_idx6011": "UGREEN iDX6011 (6 ležišta)",
     "parity_alert": "Paritet neispravan",
     "flash_alert": "USB fleš memorija: problem",
-    "nvme_alert": "SSD {n}: problem"
+    "nvme_alert": "SSD {n}: problem",
+    "model_wd_ex2_ultra": "WD My Cloud EX2 Ultra (2 ležišta)"
   },
   "tv_box": {
     "name": "TV box",

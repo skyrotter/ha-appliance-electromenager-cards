@@ -2275,7 +2275,8 @@
     "model_ugreen_idx6011": "UGREEN iDX6011 (6 Schächte)",
     "parity_alert": "Parität ungültig",
     "flash_alert": "USB-Stick: Problem",
-    "nvme_alert": "SSD {n}: Problem"
+    "nvme_alert": "SSD {n}: Problem",
+    "model_wd_ex2_ultra": "WD My Cloud EX2 Ultra (2 Schächte)"
   },
   "tv_box": {
     "name": "TV-Box",

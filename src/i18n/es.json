@@ -2683,7 +2683,8 @@
     "model_ugreen_idx6011": "UGREEN iDX6011 (6 bahías)",
     "parity_alert": "Paridad no válida",
     "flash_alert": "USB flash: problema",
-    "nvme_alert": "SSD {n}: problema"
+    "nvme_alert": "SSD {n}: problema",
+    "model_wd_ex2_ultra": "WD My Cloud EX2 Ultra (2 bahías)"
   },
   "tv_box": {
     "name": "Dispositivo de TV",

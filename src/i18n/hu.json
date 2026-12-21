@@ -1406,7 +1406,8 @@
     "model_ugreen_idx6011": "UGREEN iDX6011 (6 rekesz)",
     "parity_alert": "Paritás érvénytelen",
     "flash_alert": "USB flash: probléma",
-    "nvme_alert": "SSD {n}: probléma"
+    "nvme_alert": "SSD {n}: probléma",
+    "model_wd_ex2_ultra": "WD My Cloud EX2 Ultra (2 rekesz)"
   },
   "tv_box": {
     "name": "TV box",
