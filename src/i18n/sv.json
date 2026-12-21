@@ -3329,6 +3329,7 @@
     "d": "d",
     "f_entity": "Online (binär sensor, valfri)",
     "f_entity_ram_free": "Ledigt RAM",
+    "f_entity_disk_total": "Diskens totala storlek (när användningen är i GB)",
     "f_entity_data_down": "Nedladdad data (totalt)",
     "f_entity_data_up": "Uppladdad data (totalt)",
     "f_entity_power_status": "Status för strömförsörjning (binär sensor, på = underspänning)",

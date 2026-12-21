@@ -3919,6 +3919,7 @@
     "d": "d",
     "f_entity": "Online (czujnik binarny, opcjonalnie)",
     "f_entity_ram_free": "Wolny RAM",
+    "f_entity_disk_total": "Całkowity rozmiar dysku (gdy zajęte miejsce jest w GB)",
     "f_entity_data_down": "Dane pobrane (łącznie)",
     "f_entity_data_up": "Dane wysłane (łącznie)",
     "f_entity_power_status": "Stan zasilania (czujnik binarny, włączony = zbyt niskie napięcie)",

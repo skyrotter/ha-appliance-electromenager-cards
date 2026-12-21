@@ -3303,6 +3303,7 @@
     "d": "d",
     "f_entity": "Online (sensor binário, opcional)",
     "f_entity_ram_free": "RAM livre",
+    "f_entity_disk_total": "Tamanho total do disco (quando o espaço usado está em GB)",
     "f_entity_data_down": "Dados recebidos (total)",
     "f_entity_data_up": "Dados enviados (total)",
     "f_entity_power_status": "Estado da alimentação (sensor binário, on = subtensão)",

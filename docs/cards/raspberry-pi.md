@@ -38,7 +38,8 @@ entity_disk: sensor.system_monitor_disk_usage
 | Option | What it does |
 |---|---|
 | `entity` | optional on/off or connectivity entity (otherwise the card is « unavailable » when the CPU sensor is) |
-| `entity_cpu`, `entity_cpu_temp`, `entity_ram`, `entity_ram_free`, `entity_disk` | load (%), temperature, RAM used (%), RAM free, disk used (%) |
+| `entity_cpu`, `entity_cpu_temp`, `entity_ram`, `entity_ram_free`, `entity_disk` | load (%), temperature, RAM used (%), RAM free, disk used (% or a size such as GB) |
+| `entity_disk_total` | total disk size, when `entity_disk` is a size (GB…): the card then shows the percentage. Same unit as `entity_disk`. If not set, a sensor named `…_total` (or `…_free`) next to a `…_used` one is used, such as `sensor.home_assistant_host_disk_total`. Without any of them the tile shows the size, with no bar and no « Disk almost full » alert |
 | `entity_net_down`, `entity_net_up` | network rates, any unit (B/s, kB/s, Mbit/s…) |
 | `entity_data_down`, `entity_data_up` | total data received / sent |
 | `entity_uptime` | « Last boot » timestamp sensor or a duration |

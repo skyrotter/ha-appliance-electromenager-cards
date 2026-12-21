@@ -3919,6 +3919,7 @@
     "d": "n",
     "f_entity": "Online (binary sensor, nem kötelező)",
     "f_entity_ram_free": "Szabad RAM",
+    "f_entity_disk_total": "A lemez teljes mérete (ha a használat GB-ban van)",
     "f_entity_data_down": "Letöltött adat (összesen)",
     "f_entity_data_up": "Feltöltött adat (összesen)",
     "f_entity_power_status": "Tápellátás állapota (binary sensor, be = alulfeszültség)",

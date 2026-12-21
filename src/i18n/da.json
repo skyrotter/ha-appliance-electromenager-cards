@@ -3919,6 +3919,7 @@
     "d": "d",
     "f_entity": "Online (binær sensor, valgfri)",
     "f_entity_ram_free": "Ledig RAM",
+    "f_entity_disk_total": "Diskens samlede størrelse (når forbruget er i GB)",
     "f_entity_data_down": "Downloadede data (i alt)",
     "f_entity_data_up": "Uploadede data (i alt)",
     "f_entity_power_status": "Strømforsyningens status (binær sensor, tændt = underspænding)",
