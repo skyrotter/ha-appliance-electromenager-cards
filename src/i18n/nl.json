@@ -4093,6 +4093,7 @@
     "d": "d",
     "f_entity": "Online (binaire sensor, optioneel)",
     "f_entity_ram_free": "Vrij RAM",
+    "f_entity_disk_total": "Totale schijfgrootte (als het gebruik in GB is)",
     "f_entity_data_down": "Gedownloade data (totaal)",
     "f_entity_data_up": "Geüploade data (totaal)",
     "f_entity_power_status": "Status voeding (binaire sensor, aan = onderspanning)",

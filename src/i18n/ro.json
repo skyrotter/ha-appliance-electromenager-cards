@@ -4030,6 +4030,7 @@
     "d": "z",
     "f_entity": "Online (binary sensor, opțional)",
     "f_entity_ram_free": "RAM liber",
+    "f_entity_disk_total": "Dimensiunea totală a discului (când utilizarea este în GB)",
     "f_entity_data_down": "Date descărcate (total)",
     "f_entity_data_up": "Date încărcate (total)",
     "f_entity_power_status": "Starea alimentării (binary sensor, pornit = tensiune scăzută)",

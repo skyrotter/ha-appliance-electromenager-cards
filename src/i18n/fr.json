@@ -3329,6 +3329,7 @@
     "d": "j",
     "f_entity": "En ligne (capteur binaire, facultatif)",
     "f_entity_ram_free": "RAM libre",
+    "f_entity_disk_total": "Taille totale du disque (si le disque utilisé est en Go)",
     "f_entity_data_down": "Données reçues (total)",
     "f_entity_data_up": "Données envoyées (total)",
     "f_entity_power_status": "État de l'alimentation (capteur binaire, on = sous-tension)",

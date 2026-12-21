@@ -154,6 +154,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 </svg>`;
   const MODELS = { pi4: { pwr: '#ff3b30' }, ha_green: { pwr: '#f2f4f7', ha: true, name: 'Home Assistant Green' }, ha_yellow: { pwr: '#ff3b30', ha: true, name: 'Home Assistant Yellow' } };
   // entités update.* de l'intégration Supervisor, utilisées si elles existent et que la carte ne les fixe pas
+  // unités de taille (disque en Go plutôt qu'en %)
+  const SIZE = /^[kKMGT]i?B$/;
   const HA_UPD = { entity_update_core: 'update.home_assistant_core_update', entity_update_os: 'update.home_assistant_operating_system_update', entity_update_supervisor: 'update.home_assistant_supervisor_update' };
 
   /* Carte Pi 4 vue de dessus (85 × 56 mm ≈ 238 × 156), connecteurs à droite (Ethernet, USB) et en bas (USB-C, 2 × micro-HDMI, jack) */
@@ -282,6 +284,12 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     _resolve(h) {
       const c = this._c, auto = {};
       if (this._isHa() && h && h.states) for (const [k, id] of Object.entries(HA_UPD)) if (!c[k] && h.states[id]) auto[k] = id;
+      // disque en Go (#1028) : le total, sinon l'espace libre, est cherché à côté du capteur (…_used → …_total / …_free)
+      const d = c.entity_disk, du = d && h && h.states && h.states[d]?.attributes?.unit_of_measurement;
+      if (SIZE.test(du || '') && /_used$/.test(d) && !c.entity_disk_total) {
+        const total = d.replace(/_used$/, '_total'), free = d.replace(/_used$/, '_free');
+        if (h.states[total]) auto.entity_disk_total = total; else if (h.states[free]) auto.disk_free = free;
+      }
       const key = JSON.stringify(auto);
       if (!this._watch || this._autoKey !== key) { this._autoKey = key; this._auto = auto; this._watch = { ...c, ...auto }; }
     }
@@ -295,6 +303,16 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     _st(id) { return id && this._hass.states[id]; }
     _num(id) { const s = this._st(id); if (!s) return NaN; const v = parseFloat(String(s.state).replace(',', '.')); return isFinite(v) ? v : NaN; }
     _unit(id, d) { const s = this._st(id); return (s && s.attributes && s.attributes.unit_of_measurement) || d; }
+    // disque : { pct, unit }. Capteur en % : pct = sa valeur. Capteur de taille (Go…) : pct calculé avec le total ou l'espace libre ; sinon NaN.
+    _disk() {
+      const id = this._c.entity_disk, v = this._num(id), unit = this._unit(id, '%');
+      if (!SIZE.test(unit)) return { v, pct: v, unit: '%' };
+      // même unité exigée pour le total et l'espace libre
+      const same = (k) => { const e = this._e(k); return e && this._unit(e, '') === unit ? this._num(e) : NaN; };
+      const free = same('disk_free'), total = isNaN(same('entity_disk_total')) ? v + free : same('entity_disk_total');
+      const pct = total > 0 ? (v / total) * 100 : NaN;
+      return { v, pct, unit };
+    }
     _fmt(v, d = 0) { return isNaN(v) ? '--' : v.toLocaleString(window.applianceLocale(this._c, this._hass), { maximumFractionDigits: d, minimumFractionDigits: 0 }); }
     _more(id) { if (window.applianceMore) window.applianceMore(this, id); }
     // seuil de température saisi dans l'unité d'affichage ; valeur par défaut écrite en °C, convertie (°F)
@@ -351,7 +369,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 
     _compute() {
       const c = this._c, s = this._st(c.entity);
-      const cpu = this._num(c.entity_cpu), ram = this._num(c.entity_ram), dsk = this._num(c.entity_disk), tp = this._temp(c.entity_cpu_temp);
+      const cpu = this._num(c.entity_cpu), ram = this._num(c.entity_ram), dsk = this._disk().pct, tp = this._temp(c.entity_cpu_temp);
       const raw = s ? String(s.state).toLowerCase() : '';
       let st;
       if (s && /^(unavailable|unknown)$/.test(raw)) st = 'unavailable';
@@ -402,9 +420,9 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const fmtNet = (id) => fmtRate(this._num(id), this._unit(id, ''), window.applianceLocale(this._c, this._hass));
       const volume = (id) => { const [v, u] = fmtRate(this._num(id), this._unit(id, ''), window.applianceLocale(this._c, this._hass)); return [v, String(u).replace(/\/s$|ps$/, '')]; };
       const pow = this._underV();
-      const rd = this._num(c.entity_ram_free);
+      const rd = this._num(c.entity_ram_free), disk = this._disk();
       const V = {
-        cpu: [this._fmt(cpu, 0), '%'], temp: [this._fmt(tp.v, 0), tp.unit], ram: [this._fmt(ram, 0), '%'], disk: [this._fmt(dsk, 0), '%'],
+        cpu: [this._fmt(cpu, 0), '%'], temp: [this._fmt(tp.v, 0), tp.unit], ram: [this._fmt(ram, 0), '%'], disk: isNaN(dsk) ? [this._fmt(disk.v, 1), disk.unit] : [this._fmt(dsk, 0), '%'],
         ram_free: [this._fmt(rd, rd < 10 ? 1 : 0), this._unit(c.entity_ram_free, 'MiB')],
         down: fmtNet(c.entity_net_down), up: fmtNet(c.entity_net_up), data_down: volume(c.entity_data_down), data_up: volume(c.entity_data_up),
         uptime: [this._dur(this._uptimeSec(c.entity_uptime)), ''], power: [pow == null ? '--' : this._t(pow ? 'undervoltage_short' : 'power_ok'), ''],
@@ -422,7 +440,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         el.classList.toggle('hide', !this._e(ent) || c[opt] === false);
         el.classList.toggle('bad', !!bad[k]);
         el.classList.toggle('upd', !!(U[k] && U[k].on));
-        el.classList.toggle('has-bar', !!bar);
+        el.classList.toggle('has-bar', !!bar && !(k === 'disk' && isNaN(dsk)));
         el.querySelector('.lbl').textContent = this._l(k);
         const small = document.createElement('small'); small.textContent = unit ?? '';
         el.querySelector('.v').replaceChildren(String(val ?? ''), small);
@@ -465,7 +483,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(this._hass),
-        ent('entity'), ent('entity_cpu', 'sensor'), ent('entity_cpu_temp', 'sensor'), ent('entity_ram', 'sensor'), ent('entity_ram_free', 'sensor'), ent('entity_disk', 'sensor'),
+        ent('entity'), ent('entity_cpu', 'sensor'), ent('entity_cpu_temp', 'sensor'), ent('entity_ram', 'sensor'), ent('entity_ram_free', 'sensor'), ent('entity_disk', 'sensor'), ent('entity_disk_total', 'sensor'),
         ent('entity_net_down', 'sensor'), ent('entity_net_up', 'sensor'), ent('entity_data_down', 'sensor'), ent('entity_data_up', 'sensor'), ent('entity_uptime', 'sensor'),
         ent('entity_power_status'),
         ent('entity_update_core', 'update'), ent('entity_update_os', 'update'), ent('entity_update_supervisor', 'update'),

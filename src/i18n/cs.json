@@ -3919,6 +3919,7 @@
     "d": "d",
     "f_entity": "Online (binární senzor, volitelné)",
     "f_entity_ram_free": "Volná RAM",
+    "f_entity_disk_total": "Celková velikost disku (pokud je využití v GB)",
     "f_entity_data_down": "Stažená data (celkem)",
     "f_entity_data_up": "Odeslaná data (celkem)",
     "f_entity_power_status": "Stav napájení (binární senzor, zapnuto = nízké napětí)",

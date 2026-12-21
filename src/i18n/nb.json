@@ -4030,6 +4030,7 @@
     "d": "d",
     "f_entity": "Online (binær sensor, valgfri)",
     "f_entity_ram_free": "Ledig RAM",
+    "f_entity_disk_total": "Diskens totale størrelse (når brukt plass er i GB)",
     "f_entity_data_down": "Data lastet ned (totalt)",
     "f_entity_data_up": "Data lastet opp (totalt)",
     "f_entity_power_status": "Status for strømforsyning (binær sensor, på = underspenning)",

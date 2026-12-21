@@ -3230,6 +3230,17 @@ for(const [k,el] of xtCards){const x=el.shadowRoot&&el.shadowRoot.querySelector(
    q.el.remove();}catch(e){ok(`extra_controls ${k}`,false,e.message);}}
  // éditeur visuel : champ commun
  ok('extra_controls: editor fields shared',Array.isArray(window.applianceControlFields)&&window.applianceControlFields.map(f=>f.name).join()==='extra_controls,extra_controls_collapsed');}
+// raspberry pi : disque en Go (#1028)
+{const G={unit_of_measurement:'GB'};
+ const run=(cfg,st)=>{const e=document.createElement('appliance-raspberry-pi-card');e.setConfig({entity_cpu:'sensor.cpu',...cfg});document.getElementById('g').appendChild(e);e.hass=hassOf([mk('sensor.cpu',30),...st],'en');const t=e.shadowRoot.querySelector('.tile[data-k="disk"]');return {txt:t.querySelector('.v').textContent,bar:t.classList.contains('has-bar'),al:e.shadowRoot.getElementById('rpalert').textContent};};
+ let a=run({entity_disk:'sensor.h_disk_used'},[mk('sensor.h_disk_used',29,G),mk('sensor.h_disk_total',31,G)]);
+ ok('raspberry pi disk in GB: percentage from the _total sensor, alert (#1028)',a.txt==='94%'&&a.bar&&/Disk almost full/.test(a.al),a.txt+' '+a.al);
+ a=run({entity_disk:'sensor.h_disk_used'},[mk('sensor.h_disk_used',7,G),mk('sensor.h_disk_free',21,G)]);
+ ok('raspberry pi disk in GB: percentage from the _free sensor (#1028)',a.txt==='25%'&&a.bar,a.txt);
+ a=run({entity_disk:'sensor.d',entity_disk_total:'sensor.t'},[mk('sensor.d',8,G),mk('sensor.t',32,G)]);
+ ok('raspberry pi disk in GB: entity_disk_total (#1028)',a.txt==='25%',a.txt);
+ a=run({entity_disk:'sensor.d'},[mk('sensor.d',95.4,G)]);
+ ok('raspberry pi disk in GB without total: size and unit, no bar, no alert (#1028)',/^95[.,]4GB$/.test(a.txt)&&!a.bar&&!/Disk/.test(a.al),a.txt+' '+a.al);}
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

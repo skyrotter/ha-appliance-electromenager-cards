@@ -3329,6 +3329,7 @@
     "d": "d",
     "f_entity": "Na mreži (binarni senzor, opciono)",
     "f_entity_ram_free": "Slobodan RAM",
+    "f_entity_disk_total": "Ukupna veličina diska (kada je zauzeće u GB)",
     "f_entity_data_down": "Preuzeti podaci (ukupno)",
     "f_entity_data_up": "Otpremljeni podaci (ukupno)",
     "f_entity_power_status": "Status napajanja (binarni senzor, uključeno = prenizak napon)",

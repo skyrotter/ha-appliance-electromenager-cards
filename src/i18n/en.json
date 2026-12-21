@@ -3329,6 +3329,7 @@
     "d": "d",
     "f_entity": "Online (binary sensor, optional)",
     "f_entity_ram_free": "Free RAM",
+    "f_entity_disk_total": "Total disk size (when disk used is in GB)",
     "f_entity_data_down": "Data downloaded (total)",
     "f_entity_data_up": "Data uploaded (total)",
     "f_entity_power_status": "Power supply status (binary sensor, on = undervoltage)",

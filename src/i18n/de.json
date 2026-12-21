@@ -4375,6 +4375,7 @@
     "d": "d",
     "f_entity": "Online (Binärsensor, optional)",
     "f_entity_ram_free": "Freier RAM",
+    "f_entity_disk_total": "Gesamtgröße des Datenträgers (wenn die Belegung in GB ist)",
     "f_entity_data_down": "Heruntergeladene Daten (gesamt)",
     "f_entity_data_up": "Hochgeladene Daten (gesamt)",
     "f_entity_power_status": "Netzteilstatus (Binärsensor, an = Unterspannung)",
