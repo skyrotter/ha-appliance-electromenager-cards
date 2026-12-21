@@ -3173,7 +3173,21 @@
     "f_entity_power_status": "Статус питания (бинарный сенсор, вкл = просадка)",
     "f_show_ram_free": "Плитка свободной ОЗУ",
     "f_show_data_down": "Плитка скачанных данных",
-    "f_show_data_up": "Плитка отданных данных"
+    "f_show_data_up": "Плитка отданных данных",
+    "core": "HA Core",
+    "os": "HA OS",
+    "supervisor": "Supervisor",
+    "update_available": "Доступно обновление Home Assistant",
+    "model_pi4": "Raspberry Pi 4",
+    "model_ha_green": "Home Assistant Green",
+    "model_ha_yellow": "Home Assistant Yellow",
+    "f_model": "Модель",
+    "f_home_assistant": "Home Assistant (логотип, версии)",
+    "f_show_versions": "Плитки версий Home Assistant",
+    "f_update_alert": "Уведомлять о доступном обновлении",
+    "f_entity_update_core": "Обновление Home Assistant Core",
+    "f_entity_update_os": "Обновление Home Assistant OS",
+    "f_entity_update_supervisor": "Обновление Supervisor"
   },
   "zigbee_coordinator": {
     "name": "Координатор Zigbee",

@@ -3314,7 +3314,21 @@
     "f_entity_power_status": "Status för strömförsörjning (binär sensor, på = underspänning)",
     "f_show_ram_free": "Bricka för ledigt RAM",
     "f_show_data_down": "Bricka för nedladdad data",
-    "f_show_data_up": "Bricka för uppladdad data"
+    "f_show_data_up": "Bricka för uppladdad data",
+    "core": "HA Core",
+    "os": "HA OS",
+    "supervisor": "Supervisor",
+    "update_available": "Home Assistant-uppdatering tillgänglig",
+    "model_pi4": "Raspberry Pi 4",
+    "model_ha_green": "Home Assistant Green",
+    "model_ha_yellow": "Home Assistant Yellow",
+    "f_model": "Modell",
+    "f_home_assistant": "Home Assistant (logotyp, versioner)",
+    "f_show_versions": "Rutor med Home Assistant-versioner",
+    "f_update_alert": "Varning när en uppdatering finns",
+    "f_entity_update_core": "Home Assistant Core-uppdatering",
+    "f_entity_update_os": "Home Assistant OS-uppdatering",
+    "f_entity_update_supervisor": "Supervisor-uppdatering"
   },
   "zigbee_coordinator": {
     "name": "Zigbee-koordinator",

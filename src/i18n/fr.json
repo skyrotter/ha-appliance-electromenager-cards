@@ -3314,7 +3314,21 @@
     "f_entity_power_status": "État de l'alimentation (capteur binaire, on = sous-tension)",
     "f_show_ram_free": "Tuile RAM libre",
     "f_show_data_down": "Tuile données reçues",
-    "f_show_data_up": "Tuile données envoyées"
+    "f_show_data_up": "Tuile données envoyées",
+    "core": "HA Core",
+    "os": "HA OS",
+    "supervisor": "Supervisor",
+    "update_available": "Mise à jour de Home Assistant disponible",
+    "model_pi4": "Raspberry Pi 4",
+    "model_ha_green": "Home Assistant Green",
+    "model_ha_yellow": "Home Assistant Yellow",
+    "f_model": "Modèle",
+    "f_home_assistant": "Home Assistant (logo, versions)",
+    "f_show_versions": "Tuiles des versions de Home Assistant",
+    "f_update_alert": "Alerte quand une mise à jour est disponible",
+    "f_entity_update_core": "Mise à jour de Home Assistant Core",
+    "f_entity_update_os": "Mise à jour de Home Assistant OS",
+    "f_entity_update_supervisor": "Mise à jour du Supervisor"
   },
   "zigbee_coordinator": {
     "name": "Coordinateur Zigbee",

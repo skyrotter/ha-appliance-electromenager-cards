@@ -4,6 +4,8 @@
  * halo du processeur qui vire au rouge avec la température, chaleur qui monte en surchauffe, sous-tension (éclair orange).
  * Tuiles avec barre de progression : CPU, température, RAM, disque ; débits, volumes, durée de fonctionnement.
  * États : idle, running, busy, hot, off, unavailable.
+ * Modèles (model) : pi4 (défaut), ha_green et ha_yellow (boîtiers Home Assistant Green / Yellow). home_assistant: true (implicite pour les boîtiers HA)
+ * ajoute le logo Home Assistant et les tuiles de version Core / OS / Supervisor de l'intégration Supervisor (entités update.*, trouvées toutes seules).
  */
 (() => {
   const TAG = 'appliance-raspberry-pi-card';
@@ -36,7 +38,7 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
 .tile .bar{display:none;height:4px;border-radius:2px;background:rgba(127,127,127,.22);margin-top:4px;overflow:hidden}
 .tile.has-bar .bar{display:block}
 .tile .bar b{display:block;height:100%;width:0;border-radius:2px;background:var(--bc,var(--rp-blue));transition:width 1s,background .4s}
-.tile.hide{display:none}.tile.bad .v{color:var(--rp-alert)}.tile.bad .bar b{background:var(--rp-alert)}
+.tile.hide{display:none}.tile.bad .v{color:var(--rp-alert)}.tile.bad .bar b{background:var(--rp-alert)}.tile.upd .v{color:var(--rp-warn)}
 
 /* ---- illustration ---- */
 .board{transition:filter .6s}
@@ -50,10 +52,12 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
 @keyframes rpglow{50%{opacity:.4}}
 /* LED rouge (alimentation) fixe, LED verte (activité) qui clignote plus vite avec le CPU */
 .ledr,.ledg{fill:#3a2020;transition:fill .3s}
-.idle .ledr,.running .ledr,.busy .ledr,.hot .ledr{fill:#ff3b30;filter:drop-shadow(0 0 2px #ff3b30)}
+.idle .ledr,.running .ledr,.busy .ledr,.hot .ledr{fill:var(--rp-pwr,#ff3b30);filter:drop-shadow(0 0 2px var(--rp-pwr,#ff3b30))}
 .uv .ledr{animation:rpblink .5s steps(2) infinite}
 .running .ledg,.busy .ledg,.hot .ledg{fill:#5df28a;filter:drop-shadow(0 0 2px #5df28a);animation:rpblink var(--act) steps(2) infinite}
 .idle .ledg{fill:#5df28a;filter:drop-shadow(0 0 2px #5df28a);animation:rpblink 2.4s steps(2) infinite}
+.ledy{fill:#3a3520}.idle .ledy,.running .ledy,.busy .ledy,.hot .ledy{fill:#ffd23f;filter:drop-shadow(0 0 2px #ffd23f);animation:rpbeat 1.4s ease-in-out infinite}
+@keyframes rpbeat{0%,30%,100%{opacity:.2}10%,22%{opacity:1}}
 @keyframes rpblink{50%{opacity:.15}}
 /* Ethernet : LED verte (liaison) et ambre (activité) */
 .elk,.eac{fill:#2b3138}
@@ -77,6 +81,10 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
 .glint{opacity:0}
 .idle .glint,.running .glint,.busy .glint,.hot .glint{opacity:1;animation:rpglint 5s ease-in-out infinite}
 @keyframes rpglint{0%,55%{transform:translateX(-40px)}100%{transform:translateX(60px)}}
+/* logo Home Assistant : plus pâle quand le serveur est arrêté */
+.halogo{fill:none;stroke:var(--ha-ink,#18bcf2);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:opacity .6s}
+.halogo circle{fill:var(--ha-ink,#18bcf2);stroke:none}
+.off .halogo,.unavailable .halogo{opacity:.35}
 .noanim *{animation:none!important;transition:none!important}
 
 /* ---- compact ---- */
@@ -92,8 +100,64 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
   // 20 broches du connecteur GPIO (2 rangées de 20) : repères de la carte 300 × 190
   const PINS = Array.from({ length: 20 }, (_, i) => `<rect x="${72 + i * 8}" y="30" width="4" height="4" rx=".6"/><rect x="${72 + i * 8}" y="36" width="4" height="4" rx=".6"/>`).join('');
 
+  // logo Home Assistant stylisé (maison et réseau de nœuds), centré sur (x, y), taille s (≈ demi-largeur)
+  const HALOGO = (x, y, s, extra = '') => `<g class="halogo" transform="translate(${x} ${y}) scale(${(s / 10).toFixed(3)})" ${extra}>
+    <path d="M-10 9V-1L0 -10L10 -1V9Z"/><path d="M0 9V-2M0 3L-4.5 -1M0 0.5L4.5 -3.5"/>
+    <circle cx="0" cy="-2" r="1.9"/><circle cx="-4.5" cy="-1" r="1.6"/><circle cx="4.5" cy="-3.5" r="1.6"/></g>`;
+
+  // boîtiers Home Assistant vus de dessus (même repère 300 × 190 que la carte Pi : halo, câble, chaleur et éclair aux mêmes classes)
+  const COMMON = (cx) => `
+ <ellipse cx="${cx}" cy="180" rx="118" ry="8" fill="url(#rp-shadow)"/>
+ <ellipse class="glow" cx="${cx}" cy="95" rx="92" ry="70" fill="url(#rp-glow)"/>
+ <path class="cable" d="M254 61 C 270 61 282 50 282 30"/>
+ <path class="pk d" d="M282 30 C 282 50 270 61 254 61"/>
+ <path class="pk u" d="M254 61 C 270 61 282 50 282 30"/>
+ <g class="heatw"><path d="M110 40 q-4 -6 0 -12 t0 -12"/><path d="M150 36 q-4 -6 0 -12 t0 -12"/><path d="M190 40 q-4 -6 0 -12 t0 -12"/></g>`;
+  const DEFS = (label) => `<svg viewBox="0 0 300 190" role="img" aria-label="${esc(label)}">
+ <defs>
+  <linearGradient id="rp-met" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3e7ea"/><stop offset="1" stop-color="#9aa3aa"/></linearGradient>
+  <radialGradient id="rp-glow"><stop offset="0" stop-color="#2f9bff" stop-opacity=".7"/><stop offset="1" stop-color="#2f9bff" stop-opacity="0"/></radialGradient>
+  <radialGradient id="rp-shadow"><stop offset="0" stop-color="#000" stop-opacity=".4"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+  <linearGradient id="rp-gl" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".3"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <linearGradient id="rp-green" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a4046"/><stop offset="1" stop-color="#1c1f23"/></linearGradient>
+  <linearGradient id="rp-yellow" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd84a"/><stop offset="1" stop-color="#e9b400"/></linearGradient>
+  <clipPath id="rp-box"><rect x="60" y="24" width="186" height="146" rx="24"/></clipPath>
+ </defs>`;
+  // ports à l'arrière (côté droit) : Ethernet, 2 × USB, alimentation
+  const PORTS = `<rect x="242" y="48" width="12" height="26" rx="2" fill="url(#rp-met)" stroke="#6f777d"/><rect x="242" y="82" width="10" height="16" rx="2" fill="url(#rp-met)" stroke="#6f777d"/>
+  <rect x="242" y="104" width="10" height="16" rx="2" fill="url(#rp-met)" stroke="#6f777d"/><rect x="242" y="128" width="9" height="12" rx="2" fill="#23272b" stroke="#555"/>`;
+  // Home Assistant Green : boîtier noir arrondi, logo en relief, LED à l'avant
+  const SVG_GREEN = (label) => `${DEFS(label)}${COMMON(153)}
+ <g class="board">${PORTS}
+  <rect x="60" y="24" width="186" height="146" rx="24" fill="url(#rp-green)" stroke="#0f1113" stroke-width="1.5"/>
+  <rect x="66" y="30" width="174" height="134" rx="19" fill="none" stroke="#fff" stroke-opacity=".07" stroke-width="2"/>
+  <g clip-path="url(#rp-box)"><g transform="skewX(-20)"><rect class="glint" x="70" y="20" width="34" height="160" fill="url(#rp-gl)"/></g></g>
+  ${HALOGO(153, 90, 30, 'style="--ha-ink:#69737d"')}
+  <text x="153" y="146" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="700" fill="#aeb6bf" letter-spacing=".6">HOME ASSISTANT GREEN</text>
+  <circle class="ledr" cx="140" cy="162" r="2.6"/><circle class="ledg" cx="166" cy="162" r="2.6"/>
+  <circle class="elk" cx="248" cy="52" r="1.6"/><circle class="eac" cx="248" cy="70" r="1.6"/>
+ </g>
+ <path class="uvb" d="M156 100 l-7 12 h5 l-2 10 l9 -14 h-5 l3 -8z"/>
+</svg>`;
+  // Home Assistant Yellow : boîtier jaune (Compute Module 4), logo, trois LED à l'avant (alimentation, activité, battement)
+  const SVG_YELLOW = (label) => `${DEFS(label)}${COMMON(153)}
+ <g class="board">${PORTS}
+  <rect x="60" y="24" width="186" height="146" rx="14" fill="url(#rp-yellow)" stroke="#b58c00" stroke-width="1.5"/>
+  <rect x="68" y="32" width="170" height="130" rx="9" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="1.5"/>
+  <g clip-path="url(#rp-box)"><g transform="skewX(-20)"><rect class="glint" x="70" y="20" width="34" height="160" fill="url(#rp-gl)"/></g></g>
+  ${HALOGO(153, 88, 30, 'style="--ha-ink:#2b2b2b"')}
+  <text x="153" y="146" text-anchor="middle" font-family="sans-serif" font-size="9.5" font-weight="800" fill="#2b2b2b" letter-spacing=".8">HOME ASSISTANT YELLOW</text>
+  <circle class="ledr" cx="136" cy="160" r="2.6"/><circle class="ledg" cx="153" cy="160" r="2.6"/><circle class="ledy" cx="170" cy="160" r="2.6"/>
+  <circle class="elk" cx="248" cy="52" r="1.6"/><circle class="eac" cx="248" cy="70" r="1.6"/>
+ </g>
+ <path class="uvb" d="M156 100 l-7 12 h5 l-2 10 l9 -14 h-5 l3 -8z"/>
+</svg>`;
+  const MODELS = { pi4: { pwr: '#ff3b30' }, ha_green: { pwr: '#f2f4f7', ha: true, name: 'Home Assistant Green' }, ha_yellow: { pwr: '#ff3b30', ha: true, name: 'Home Assistant Yellow' } };
+  // entités update.* de l'intégration Supervisor, utilisées si elles existent et que la carte ne les fixe pas
+  const HA_UPD = { entity_update_core: 'update.home_assistant_core_update', entity_update_os: 'update.home_assistant_operating_system_update', entity_update_supervisor: 'update.home_assistant_supervisor_update' };
+
   /* Carte Pi 4 vue de dessus (85 × 56 mm ≈ 238 × 156), connecteurs à droite (Ethernet, USB) et en bas (USB-C, 2 × micro-HDMI, jack) */
-  const SVG = (label) => `
+  const SVG = (label, ha) => `
 <svg viewBox="0 0 300 190" role="img" aria-label="${esc(label)}">
  <defs>
   <linearGradient id="rp-pcb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#27a24c"/><stop offset="1" stop-color="#157a35"/></linearGradient>
@@ -128,6 +192,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
   <circle class="ledr" cx="48" cy="118" r="3"/><circle class="ledg" cx="48" cy="130" r="3"/>
   <text x="56" y="120" font-family="sans-serif" font-size="5" fill="#d7f2dc" opacity=".8">PWR</text><text x="56" y="132" font-family="sans-serif" font-size="5" fill="#d7f2dc" opacity=".8">ACT</text>
   <text x="76" y="156" font-family="sans-serif" font-size="9" font-weight="700" fill="#e9f7ec" opacity=".9" letter-spacing=".4">Raspberry Pi 4 B</text>
+  ${ha ? `<circle cx="198" cy="138" r="11" fill="#f4f6f8" stroke="#0e5a25"/>${HALOGO(198, 138.5, 7)}` : ''}
   <!-- connecteurs bas : USB-C, 2 × micro-HDMI, jack audio -->
   <rect x="104" y="160" width="18" height="12" rx="2" fill="url(#rp-met)" stroke="#6f777d"/><rect x="108" y="164" width="10" height="4" rx="1.5" fill="#222"/>
   <rect x="134" y="162" width="14" height="10" rx="1.5" fill="url(#rp-met)" stroke="#6f777d"/><rect x="137" y="165" width="8" height="3.4" fill="#222"/>
@@ -156,6 +221,9 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     ['data_up', 'mdi:upload', 'show_data_up', 'entity_data_up', 0],
     ['uptime', 'mdi:timer-outline', 'show_uptime', 'entity_uptime', 0],
     ['power', 'mdi:flash', 'show_power', 'entity_power_status', 0],
+    ['core', 'mdi:home-assistant', 'show_versions', 'entity_update_core', 0],
+    ['os', 'mdi:harddisk', 'show_versions', 'entity_update_os', 0],
+    ['supervisor', 'mdi:home-analytics', 'show_versions', 'entity_update_supervisor', 0],
   ];
 
   // débit lisible : garde la famille de l'unité (octets ou bits) et choisit k / M / G
@@ -192,6 +260,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         entity_disk: f(/disk_use_percent|disk_usage/i, 'sensor'),
         entity_uptime: f(/last_boot|uptime/i, 'sensor'),
         entity_power_status: f(/rpi_power|power_status|under_?voltage/i, 'binary_sensor'),
+        ...(ids.includes(HA_UPD.entity_update_core) ? { home_assistant: true } : {}),
       };
     }
     setConfig(c) {
@@ -199,10 +268,24 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       this._c = { show_status: true, show_cpu: true, show_temp: true, show_ram: true, show_ram_free: true, show_disk: true, show_down: true, show_up: true,
         show_data_down: true, show_data_up: true, show_uptime: true, show_power: true, cpu_busy: 70, ram_max: 90, disk_max: 90, ...c };
-      this._built = false;
+      this._built = false; this._watch = null;
       if (this._hass) this._render();
     }
-    set hass(h) { const ch = this._c && window.applianceChanged(this, h, this._c); this._hass = h; if (ch) this._render(); }
+    set hass(h) {
+      if (!this._c) { this._hass = h; return; }
+      this._resolve(h);
+      const ch = window.applianceChanged(this, h, this._watch); this._hass = h; if (ch) this._render();
+    }
+    _model() { return MODELS[this._c.model] ? this._c.model : 'pi4'; }
+    _isHa() { return this._c.home_assistant ?? !!MODELS[this._model()].ha; }
+    // entités de la carte, complétées par les entités update.* du Supervisor (mode Home Assistant) ; objet stable tant qu'elles ne changent pas
+    _resolve(h) {
+      const c = this._c, auto = {};
+      if (this._isHa() && h && h.states) for (const [k, id] of Object.entries(HA_UPD)) if (!c[k] && h.states[id]) auto[k] = id;
+      const key = JSON.stringify(auto);
+      if (!this._watch || this._autoKey !== key) { this._autoKey = key; this._auto = auto; this._watch = { ...c, ...auto }; }
+    }
+    _e(k) { return this._c[k] || (this._auto || {})[k]; }
     getCardSize() { return 5; }
     getGridOptions() { return { columns: 12, min_columns: 3, rows: 'auto', min_rows: 1 }; }
 
@@ -241,15 +324,21 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
       root.innerHTML = `<style>${CSS}</style><ha-card>
         <div class="head"><div class="title" id="rptitle"></div><div class="badge" id="rpbadge"></div></div>
-        ${SVG(this._c.name || this._t('name'))}
+        ${(() => { const m = this._model(), lbl = this._c.name || MODELS[m].name || this._t('name'); return m === 'ha_green' ? SVG_GREEN(lbl) : m === 'ha_yellow' ? SVG_YELLOW(lbl) : SVG(lbl, this._isHa()); })()}
         <div class="alert" id="rpalert"></div>
         <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${esc(k)}"><div class="l"><ha-icon icon="${esc(ic)}"></ha-icon><span class="lbl"></span></div><div class="v"></div><div class="bar"><b></b></div></div>`).join('')}</div>
       </ha-card>`;
       window.applianceBindIllus(this, root.querySelector('svg'), () => this._more(this._c.entity || this._c.entity_cpu));
       root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => {
-        const t = TILES.find((x) => x[0] === el.dataset.k); this._more(this._c[t[3]]);
+        const t = TILES.find((x) => x[0] === el.dataset.k); this._more(this._e(t[3]));
       }));
-      this._root = root; this._card = root.querySelector('ha-card'); this._built = true;
+      this._root = root; this._card = root.querySelector('ha-card'); this._built = true; this._bm = `${this._model()}|${this._isHa()}`;
+    }
+    // mise à jour Home Assistant : version installée, dernière version, mise à jour disponible
+    _upd(k) {
+      const s = this._st(this._e(k)); if (!s || /^(unavailable|unknown)$/i.test(String(s.state))) return null;
+      const a = s.attributes || {};
+      return { cur: a.installed_version || '', next: a.latest_version || '', on: String(s.state) === 'on' };
     }
 
     // alimentation : binary_sensor « problème » (on = sous-tension) ou texte
@@ -277,6 +366,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       }
       const uv = st !== 'off' && st !== 'unavailable' && this._underV() === true;
       if (uv) alerts.push('undervoltage');
+      if (c.update_alert !== false && ['entity_update_core', 'entity_update_os', 'entity_update_supervisor'].some((k) => (this._upd(k) || {}).on)) alerts.push('update_available');
       if (st !== 'off' && st !== 'unavailable') {
         if (!isNaN(dsk) && dsk >= Number(c.disk_max)) alerts.push('disk_full');
         if (!isNaN(ram) && ram >= Number(c.ram_max)) alerts.push('ram_full');
@@ -285,7 +375,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     }
 
     _render() {
-      if (!this._built) this._build();
+      this._resolve(this._hass);
+      if (!this._built || this._bm !== `${this._model()}|${this._isHa()}`) this._build();
       const c = this._c, r = this._root, card = this._card;
       const { st, cpu, ram, dsk, tp, alerts, uv } = this._compute();
       const on = st !== 'off' && st !== 'unavailable';
@@ -293,6 +384,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const dn = toMbit(this._num(c.entity_net_down), this._unit(c.entity_net_down)), upr = toMbit(this._num(c.entity_net_up), this._unit(c.entity_net_up));
       const lvl = (m) => (isNaN(m) || m <= 0.001 ? 0 : clamp((Math.log10(m) + 3) / 6));
       const nd = lvl(dn), nu = lvl(upr), net = on && (nd > 0 || nu > 0);
+      card.style.setProperty('--rp-pwr', MODELS[this._model()].pwr);
       card.className = `${st}${net ? ' on-net' : ''}${uv ? ' uv' : ''}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}`;
       const set = (k, v) => card.style.setProperty(k, v);
       // chaleur du dessin calculée en °C (40 °C → froid, temp_max → chaud)
@@ -303,7 +395,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       set('--net-d', nd.toFixed(2)); set('--net-u', nu.toFixed(2));
       set('--sd', `${(2.2 - nd * 1.8).toFixed(2)}s`); set('--su', `${(2.2 - nu * 1.8).toFixed(2)}s`);
 
-      r.getElementById('rptitle').textContent = c.name || this._t('name');
+      r.getElementById('rptitle').textContent = c.name || MODELS[this._model()].name || this._t('name');
       const badge = r.getElementById('rpbadge'); badge.textContent = this._t(st); badge.style.display = c.show_status === false ? 'none' : '';
       const al = r.getElementById('rpalert'); al.textContent = alerts.map((a) => this._t(a)).join(' · '); al.classList.toggle('on', alerts.length > 0);
 
@@ -317,13 +409,19 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         down: fmtNet(c.entity_net_down), up: fmtNet(c.entity_net_up), data_down: volume(c.entity_data_down), data_up: volume(c.entity_data_up),
         uptime: [this._dur(this._uptimeSec(c.entity_uptime)), ''], power: [pow == null ? '--' : this._t(pow ? 'undervoltage_short' : 'power_ok'), ''],
       };
+      const U = {};
+      for (const [k, e] of [['core', 'entity_update_core'], ['os', 'entity_update_os'], ['supervisor', 'entity_update_supervisor']]) {
+        const u = this._upd(e); U[k] = u;
+        V[k] = u ? [u.cur || '--', u.on && u.next ? `→ ${u.next}` : ''] : ['--', ''];
+      }
       const bars = { cpu: [cpu, Number(c.cpu_busy)], temp: [tp.v, this._tlim('temp_max', 80), tt.c(100)], ram: [ram, Number(c.ram_max)], disk: [dsk, Number(c.disk_max)] };
       const bad = { temp: st === 'hot', ram: alerts.includes('ram_full'), disk: alerts.includes('disk_full'), power: pow === true };
       const colors = { cpu: '#4f8dff', temp: '#e5533d', ram: '#e5533d', disk: '#9aa3aa' };
       TILES.forEach(([k, , opt, ent, bar]) => {
         const el = r.querySelector(`.tile[data-k="${k}"]`), [val, unit] = V[k];
-        el.classList.toggle('hide', !c[ent] || c[opt] === false);
+        el.classList.toggle('hide', !this._e(ent) || c[opt] === false);
         el.classList.toggle('bad', !!bad[k]);
+        el.classList.toggle('upd', !!(U[k] && U[k].on));
         el.classList.toggle('has-bar', !!bar);
         el.querySelector('.lbl').textContent = this._l(k);
         const small = document.createElement('small'); small.textContent = unit ?? '';
@@ -362,6 +460,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       this._form.data = this._c;
       this._form.schema = [
         { name: 'name', selector: { text: {} } },
+        { name: 'model', selector: { select: { mode: 'dropdown', options: Object.keys(MODELS).map((value) => ({ value, label: T[window.applianceLang(T, this._c, this._hass)][`model_${value}`] ?? T.en[`model_${value}`] ?? value })) } } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },
@@ -369,6 +468,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         ent('entity'), ent('entity_cpu', 'sensor'), ent('entity_cpu_temp', 'sensor'), ent('entity_ram', 'sensor'), ent('entity_ram_free', 'sensor'), ent('entity_disk', 'sensor'),
         ent('entity_net_down', 'sensor'), ent('entity_net_up', 'sensor'), ent('entity_data_down', 'sensor'), ent('entity_data_up', 'sensor'), ent('entity_uptime', 'sensor'),
         ent('entity_power_status'),
+        ent('entity_update_core', 'update'), ent('entity_update_os', 'update'), ent('entity_update_supervisor', 'update'),
         { name: 'extra_tiles', selector: { object: {} } },
         { type: 'grid', name: '', schema: [num('cpu_busy', 10, 100, 1, 70, '%'), tnum('temp_max', 40, 110, 1, 80), num('ram_max', 10, 100, 1, 90, '%'), num('disk_max', 10, 100, 1, 90, '%')] },
         window.applianceTempField,
@@ -377,6 +477,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         { type: 'grid', name: '', schema: [
           bool('show_status'), bool('compact', false), bool('show_cpu'), bool('show_temp'), bool('show_ram'), bool('show_ram_free'), bool('show_disk'), bool('show_down'), bool('show_up'),
           bool('show_data_down'), bool('show_data_up'), bool('show_uptime'), bool('show_power'), bool('animations'),
+          bool('home_assistant', false), bool('show_versions'), bool('update_alert'),
         ] },
       ];
       this._form.computeLabel = (s) => { const l = window.applianceLang(T, this._c, this._hass); return T[l][`f_${s.name}`] ?? T.en[`f_${s.name}`] ?? window.applianceEditorLabel(s.name, this._hass); };
@@ -387,7 +488,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
   window.customCards = window.customCards || [];
   window.customCards.push({
     type: TAG, name: `Appliance – ${T.en.name} / ${T.fr.name}`, names: Object.fromEntries(Object.keys(T).map((l) => [l, T[l].name])),
-    description: 'Raspberry Pi 4 dessiné en SVG : LED d\'activité, halo de température, paquets réseau, sous-tension, tuiles CPU / RAM / disque avec barres (System Monitor).', preview: true,
+    description: 'Raspberry Pi 4 ou boîtier Home Assistant Green / Yellow dessiné en SVG : LED d\'activité, halo de température, paquets réseau, sous-tension, tuiles CPU / RAM / disque avec barres (System Monitor), versions et mises à jour Home Assistant (Supervisor).', preview: true,
     documentationURL: 'https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/raspberry-pi.md',
   });
 })();

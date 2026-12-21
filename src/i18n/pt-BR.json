@@ -3288,7 +3288,21 @@
     "f_entity_power_status": "Estado da alimentação (sensor binário, on = subtensão)",
     "f_show_ram_free": "Bloco de RAM livre",
     "f_show_data_down": "Bloco dos dados recebidos",
-    "f_show_data_up": "Bloco dos dados enviados"
+    "f_show_data_up": "Bloco dos dados enviados",
+    "core": "HA Core",
+    "os": "HA OS",
+    "supervisor": "Supervisor",
+    "update_available": "Atualização do Home Assistant disponível",
+    "model_pi4": "Raspberry Pi 4",
+    "model_ha_green": "Home Assistant Green",
+    "model_ha_yellow": "Home Assistant Yellow",
+    "f_model": "Modelo",
+    "f_home_assistant": "Home Assistant (logo, versões)",
+    "f_show_versions": "Blocos das versões do Home Assistant",
+    "f_update_alert": "Alerta quando há uma atualização",
+    "f_entity_update_core": "Atualização do Home Assistant Core",
+    "f_entity_update_os": "Atualização do Home Assistant OS",
+    "f_entity_update_supervisor": "Atualização do Supervisor"
   },
   "zigbee_coordinator": {
     "name": "Coordenador Zigbee",

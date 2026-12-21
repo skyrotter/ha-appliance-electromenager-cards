@@ -99,6 +99,18 @@ c=card('dishwasher',{entity:'sensor.d'},[mk('sensor.d','running')]); ok('dishwas
 // #989 : chauffe-eau à cuve haute (model: tall_tank)
 {const c=card('water-heater',{model:'tall_tank',power:'sensor.p',temperature:'sensor.t',hot_water_level:'sensor.hl',leak:'binary_sensor.f'},[mk('sensor.p',2000,{unit_of_measurement:'W'}),mk('sensor.t',58,{unit_of_measurement:'°C'}),mk('sensor.hl',70,{unit_of_measurement:'%'}),mk('binary_sensor.f','off')]);
  ok('water heater tall_tank: drawing with elements, temperature, level, leak puck (#989)',c.sr.querySelectorAll('.hw-el').length===2&&/58°/.test(c.sr.querySelector('.gauge-txt').textContent)&&/scaleY\(0\.7/.test(c.sr.querySelector('.hw-hot').style.transform)&&c.sr.querySelector('.hw-puck')&&has(c,'st-heating')&&!c.sr.querySelector('.hw-photo'),c.wrap.className);}
+// #1004 : Raspberry Pi en serveur Home Assistant, boîtiers Home Assistant Green / Yellow
+{const U=(on)=>[mk('update.home_assistant_core_update',on?'on':'off',{installed_version:'2026.12.2',latest_version:on?'2026.12.3':'2026.12.2'}),mk('update.home_assistant_operating_system_update','off',{installed_version:'17.1',latest_version:'17.1'})];
+ const pi=document.createElement('appliance-raspberry-pi-card');pi.setConfig({entity_cpu:'sensor.cpu'});document.getElementById('g').appendChild(pi);pi.hass=hassOf([mk('sensor.cpu',30),...U(false)],'en');
+ const r=pi.shadowRoot,tile=(k)=>r.querySelector(`.tile[data-k="${k}"]`);
+ ok('raspberry pi: without home_assistant, no HA logo nor version tiles (#1004)',!r.querySelector('.halogo')&&tile('core').classList.contains('hide'));
+ pi.setConfig({entity_cpu:'sensor.cpu',home_assistant:true});pi.hass=hassOf([mk('sensor.cpu',30),...U(true)],'en');
+ const r1=pi.shadowRoot,t1=(k)=>r1.querySelector(`.tile[data-k="${k}"]`);
+ ok('raspberry pi home_assistant: logo, Supervisor update entities found, update in orange and alert (#1004)',r1.querySelector('.halogo')&&!t1('core').classList.contains('hide')&&/2026\.12\.2.*2026\.12\.3/.test(t1('core').textContent)&&t1('core').classList.contains('upd')&&!t1('os').classList.contains('upd')&&t1('supervisor').classList.contains('hide')&&/Home Assistant update available/.test(r1.getElementById('rpalert').textContent),t1('core').textContent+' / '+r1.getElementById('rpalert').textContent);
+ const g=document.createElement('appliance-raspberry-pi-card');g.setConfig({model:'ha_yellow',entity_cpu:'sensor.cpu',update_alert:false});document.getElementById('g').appendChild(g);g.hass=hassOf([mk('sensor.cpu',30),...U(true)],'fr');
+ const r2=g.shadowRoot;
+ ok('raspberry pi ha_yellow: yellow box, default name, alert off, French (#1004)',r2.querySelector('#rp-yellow')&&r2.querySelector('.ledy')&&r2.getElementById('rptitle').textContent==='Home Assistant Yellow'&&!r2.getElementById('rpalert').classList.contains('on')&&/HA Core/.test(r2.querySelector('.tile[data-k="core"]').textContent),r2.getElementById('rptitle').textContent);
+}
 // #1003 : anémomètre (rose des vents, coupelles, station ultrasonique)
 {const S={'sensor.ws90_wind_direction':mk('sensor.ws90_wind_direction',350,{device_class:'wind_direction',unit_of_measurement:'°'}),'sensor.ws90_wind_direction_avg10m':mk('sensor.ws90_wind_direction_avg10m',10,{device_class:'wind_direction'}),
   'sensor.ws90_wind_speed':mk('sensor.ws90_wind_speed',3.2,{device_class:'wind_speed',unit_of_measurement:'m/s'}),'sensor.ws90_wind_gust':mk('sensor.ws90_wind_gust',6,{device_class:'wind_speed',unit_of_measurement:'m/s'}),

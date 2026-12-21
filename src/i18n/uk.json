@@ -3166,7 +3166,21 @@
     "f_entity_power_status": "Стан живлення (бінарний датчик, on = занижена напруга)",
     "f_show_ram_free": "Плитка вільної ОЗП",
     "f_show_data_down": "Плитка завантажених даних",
-    "f_show_data_up": "Плитка вивантажених даних"
+    "f_show_data_up": "Плитка вивантажених даних",
+    "core": "HA Core",
+    "os": "HA OS",
+    "supervisor": "Supervisor",
+    "update_available": "Доступне оновлення Home Assistant",
+    "model_pi4": "Raspberry Pi 4",
+    "model_ha_green": "Home Assistant Green",
+    "model_ha_yellow": "Home Assistant Yellow",
+    "f_model": "Модель",
+    "f_home_assistant": "Home Assistant (логотип, версії)",
+    "f_show_versions": "Плитки версій Home Assistant",
+    "f_update_alert": "Сповіщати про доступне оновлення",
+    "f_entity_update_core": "Оновлення Home Assistant Core",
+    "f_entity_update_os": "Оновлення Home Assistant OS",
+    "f_entity_update_supervisor": "Оновлення Supervisor"
   },
   "zigbee_coordinator": {
     "name": "Координатор Zigbee",
