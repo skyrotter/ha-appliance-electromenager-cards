@@ -69,7 +69,7 @@ c=card('dishwasher',{entity:'sensor.d'},[mk('sensor.d','running')]); ok('dishwas
  ok('header_lines: 3 gives the same header height to a short and a long title (#926)',Math.abs(top(a)-top(b))<0.5&&top(a)>=59,`${top(a)} ${top(b)}`);
  ok('header_lines unset: header keeps its natural height (#926)',top(n)<top(a)-10,top(n));
  ok('header_lines sets --ac-head-min on the card (#926)',/calc\(3 \*/.test(a.el.style.getPropertyValue('--ac-head-min')),a.el.style.getPropertyValue('--ac-head-min'));
- [a,b,n].forEach((c)=>c.el.remove());
+ [a,b,n].forEach((c)=>c.el.remove());}
 // forum : NAS WD My Cloud EX2 Ultra, onduleurs Eaton 5SC et 3S (photos détourées)
 {let c=card('nas',{model:'wd_ex2_ultra',entity_drive_1:'sensor.d1',entity_drive_2:'sensor.d2'},[mk('sensor.d1','normal'),mk('sensor.d2','failing')]);
  const img=c.sr.querySelector('image.photo');
