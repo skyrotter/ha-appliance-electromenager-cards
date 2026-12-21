@@ -657,7 +657,8 @@
     "backup": "Rezervă",
     "soc_min": "Încărcare min.",
     "soc_max": "Încărcare max.",
-    "mode": "Mod"
+    "mode": "Mod",
+    "pv": "Solar"
   },
   "ev_charger": {
     "name": "Stație de încărcare",
@@ -1352,6 +1353,10 @@
     "battery_model_marstek_venus_e3": "Marstek Venus E 3.0 (fotografie)",
     "battery_model_zendure_ac2400": "Zendure SolarFlow 2400 AC+ (fotografie)",
     "battery_model_zendure_sf800_plus": "Zendure SolarFlow 800 Plus (fotografie)",
+    "battery_model_izypower_titan": "IZYPOWER Titan (desen)",
+    "battery_entity_links": "Module de extensie (încărcarea fiecărui modul)",
+    "battery_entity_pv": "Intrări solare (putere PV)",
+    "battery_show_pv": "Plăcuță solară",
     "battery_entity_mode": "Mod de funcționare (entitate select)",
     "battery_show_mode": "Afișează modul de funcționare",
     "handle_color": "Culoarea mânerului",

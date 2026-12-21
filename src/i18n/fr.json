@@ -657,7 +657,8 @@
     "backup": "Secours",
     "soc_min": "Charge min",
     "soc_max": "Charge max",
-    "mode": "Mode"
+    "mode": "Mode",
+    "pv": "Solaire"
   },
   "ev_charger": {
     "name": "Borne de recharge",
@@ -1352,6 +1353,10 @@
     "battery_model_marstek_venus_e3": "Marstek Venus E 3.0 (photo)",
     "battery_model_zendure_ac2400": "Zendure SolarFlow 2400 AC+ (photo)",
     "battery_model_zendure_sf800_plus": "Zendure SolarFlow 800 Plus (photo)",
+    "battery_model_izypower_titan": "IZYPOWER Titan (dessin)",
+    "battery_entity_links": "Modules d’extension (charge de chaque module)",
+    "battery_entity_pv": "Entrées solaires (puissance PV)",
+    "battery_show_pv": "Tuile solaire",
     "battery_entity_mode": "Mode de fonctionnement (entité select)",
     "battery_show_mode": "Afficher le mode de fonctionnement",
     "handle_color": "Couleur de la poignée",

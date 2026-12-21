@@ -657,7 +657,8 @@
     "backup": "Tartalék",
     "soc_min": "Min. töltöttség",
     "soc_max": "Max. töltöttség",
-    "mode": "Mód"
+    "mode": "Mód",
+    "pv": "Napelem"
   },
   "ev_charger": {
     "name": "EV töltő",
@@ -2174,6 +2175,10 @@
     "battery_model_marstek_venus_e3": "Marstek Venus E 3.0 (fotó)",
     "battery_model_zendure_ac2400": "Zendure SolarFlow 2400 AC+ (fotó)",
     "battery_model_zendure_sf800_plus": "Zendure SolarFlow 800 Plus (fotó)",
+    "battery_model_izypower_titan": "IZYPOWER Titan (rajz)",
+    "battery_entity_links": "Bővítőmodulok (modulonkénti töltés)",
+    "battery_entity_pv": "Napelemes bemenetek (PV-teljesítmény)",
+    "battery_show_pv": "Napelem csempe",
     "battery_entity_mode": "Üzemmód (select entitás)",
     "battery_show_mode": "Üzemmód megjelenítése",
     "handle_color": "Fogantyú színe",

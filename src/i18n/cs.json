@@ -657,7 +657,8 @@
     "backup": "Záloha",
     "soc_min": "Min. nabití",
     "soc_max": "Max. nabití",
-    "mode": "Režim"
+    "mode": "Režim",
+    "pv": "Solár"
   },
   "ev_charger": {
     "name": "Nabíječka EV",
@@ -1352,6 +1353,10 @@
     "battery_model_marstek_venus_e3": "Marstek Venus E 3.0 (fotografie)",
     "battery_model_zendure_ac2400": "Zendure SolarFlow 2400 AC+ (fotografie)",
     "battery_model_zendure_sf800_plus": "Zendure SolarFlow 800 Plus (fotografie)",
+    "battery_model_izypower_titan": "IZYPOWER Titan (kresba)",
+    "battery_entity_links": "Rozšiřující moduly (nabití každého modulu)",
+    "battery_entity_pv": "Solární vstupy (výkon FV)",
+    "battery_show_pv": "Solární dlaždice",
     "battery_entity_mode": "Provozní režim (entita select)",
     "battery_show_mode": "Zobrazit provozní režim",
     "handle_color": "Barva páčky",

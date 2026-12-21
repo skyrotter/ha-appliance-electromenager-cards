@@ -657,7 +657,8 @@
     "backup": "Notstrom",
     "soc_min": "Min. Ladung",
     "soc_max": "Max. Ladung",
-    "mode": "Modus"
+    "mode": "Modus",
+    "pv": "Solar"
   },
   "ev_charger": {
     "name": "Wallbox",
@@ -1352,6 +1353,10 @@
     "battery_model_marstek_venus_e3": "Marstek Venus E 3.0 (Foto)",
     "battery_model_zendure_ac2400": "Zendure SolarFlow 2400 AC+ (Foto)",
     "battery_model_zendure_sf800_plus": "Zendure SolarFlow 800 Plus (Foto)",
+    "battery_model_izypower_titan": "IZYPOWER Titan (Zeichnung)",
+    "battery_entity_links": "Erweiterungsmodule (Ladung je Modul)",
+    "battery_entity_pv": "Solareingänge (PV-Leistung)",
+    "battery_show_pv": "Solar-Kachel",
     "battery_entity_mode": "Betriebsmodus (Select-Entität)",
     "battery_show_mode": "Betriebsmodus anzeigen",
     "handle_color": "Griff-Farbe",

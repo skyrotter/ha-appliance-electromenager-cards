@@ -657,7 +657,8 @@
     "backup": "Backup",
     "soc_min": "Min charge",
     "soc_max": "Max charge",
-    "mode": "Mode"
+    "mode": "Mode",
+    "pv": "Solar"
   },
   "ev_charger": {
     "name": "EV charger",
@@ -1352,6 +1353,10 @@
     "battery_model_marstek_venus_e3": "Marstek Venus E 3.0 (photo)",
     "battery_model_zendure_ac2400": "Zendure SolarFlow 2400 AC+ (photo)",
     "battery_model_zendure_sf800_plus": "Zendure SolarFlow 800 Plus (photo)",
+    "battery_model_izypower_titan": "IZYPOWER Titan (drawing)",
+    "battery_entity_links": "Extension modules (charge of each module)",
+    "battery_entity_pv": "Solar inputs (PV power)",
+    "battery_show_pv": "Solar tile",
     "battery_entity_mode": "Operating mode (select entity)",
     "battery_show_mode": "Show operating mode",
     "handle_color": "Handle colour",

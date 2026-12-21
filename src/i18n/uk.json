@@ -657,7 +657,8 @@
     "backup": "Резерв",
     "soc_min": "Мін. заряд",
     "soc_max": "Макс. заряд",
-    "mode": "Режим"
+    "mode": "Режим",
+    "pv": "Сонце"
   },
   "ev_charger": {
     "name": "Зарядна станція для EV",
@@ -1352,6 +1353,10 @@
     "battery_model_marstek_venus_e3": "Marstek Venus E 3.0 (фото)",
     "battery_model_zendure_ac2400": "Zendure SolarFlow 2400 AC+ (фото)",
     "battery_model_zendure_sf800_plus": "Zendure SolarFlow 800 Plus (фото)",
+    "battery_model_izypower_titan": "IZYPOWER Titan (малюнок)",
+    "battery_entity_links": "Модулі розширення (заряд кожного модуля)",
+    "battery_entity_pv": "Сонячні входи (потужність PV)",
+    "battery_show_pv": "Плитка сонця",
     "battery_entity_mode": "Режим роботи (сутність select)",
     "battery_show_mode": "Показувати режим роботи",
     "handle_color": "Колір ручки",

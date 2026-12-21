@@ -2240,6 +2240,20 @@ ok('no page errors',__errors.length===0,__errors.join('; '));
  {const lit=[...c.sr.querySelectorAll('.zd-seg.on')].length, tx=c.sr.getElementById('stats').textContent.replace(/\s+/g,' ');
   ok('battery zendure_ac2400: photo, 4 segments, 3 lit at 58 %',c.sr.querySelector('image').getAttribute('href').startsWith('data:image/webp')&&c.sr.querySelectorAll('.zd-seg').length===4&&lit===3,lit);
   ok('battery: min / max charge and mode tiles',/10 %\s*Charge min/.test(tx)&&/100 %\s*Charge max/.test(tx)&&/Smart\s*Mode/.test(tx),tx);}
+ // #1031 IZYPOWER Titan : entités trouvées par leur nom, 2 modules Link, puissance de décharge signée (négative = charge), somme PV
+ {const fn=(n,u,v,dc)=>mk(n[0],v,{friendly_name:n[1],unit_of_measurement:u,...(dc?{device_class:dc}:{})});
+  const S=[fn(['sensor.titan_pile_average','TITAN - Pile Average'],'%',64,'battery'),fn(['sensor.titan_discharging_power','TITAN - Discharging Power'],'W',-850,'power'),
+   fn(['sensor.titan_dc_input_power_1','TITAN - DC Input Power 1'],'W',400,'power'),fn(['sensor.titan_dc_input_power_2','TITAN - DC Input Power 2'],'W',350,'power'),
+   fn(['sensor.titan_rated_capacity','TITAN - Rated Capacity'],'Wh',6720),fn(['sensor.titan_inverter_temperature','TITAN - Inverter Temperature'],'°C',31,'temperature'),
+   fn(['sensor.module_batterie_1_link_soc','LINK - SOC'],'%',70,'battery'),fn(['sensor.module_batterie_2_link_soc','LINK - SOC'],'%',12,'battery')];
+  c=card('battery',{model:'izypower_titan'},S,'fr');
+  const tx=c.sr.getElementById('stats').textContent.replace(/\s+/g,' '), lp=[...c.sr.querySelectorAll('.iz-lp')].map(e=>e.textContent);
+  ok('battery izypower_titan: auto entities, 64 %, charging',c.sr.querySelector('.izy')&&/64%/.test(c.sr.querySelector('#svg .soc').textContent)&&c.sr.getElementById('svg').classList.contains('charging'),c.sr.querySelector('#svg .soc').textContent);
+  ok('battery izypower_titan: 2 Link modules with their own charge',c.sr.querySelectorAll('.iz-link').length===2&&lp.join('|')==='70 %|12 %',lp.join('|'));
+  ok('battery izypower_titan: PV sum, power, temperature tiles',/750 W\s*Solaire/.test(tx)&&/850 W\s*Puissance/.test(tx)&&/31 °C/.test(tx),tx);
+  const fl=c.sr.querySelector('.iz-fill.main'); ok('battery izypower_titan: band filled to 64 %',Math.abs(+fl.getAttribute('height')-fl.dataset.h*.64)<.2,fl.getAttribute('height'));
+  c=card('battery',{model:'izypower_titan',entity_soc:'sensor.x',entity_links:['sensor.l1']},[mk('sensor.x',30,{unit_of_measurement:'%'}),mk('sensor.l1',30,{unit_of_measurement:'%'})]);
+  ok('battery izypower_titan: configured entities win, 1 Link',c.sr.querySelectorAll('.iz-link').length===1&&/30%/.test(c.sr.querySelector('#svg .soc').textContent));}
  c=card('battery',{entity_soc:'sensor.b',entity_power:'sensor.p',labels:{power:''}},[mk('sensor.b',50,{unit_of_measurement:'%'}),mk('sensor.p',300,W)]);
  ok('labels: empty falls back',lbls(c).includes('Puissance'),lbls(c));
  c=card('battery',{entity_soc:'sensor.b',entity_power:'sensor.p',labels:{power:'<b class="xss">x</b>'}},[mk('sensor.b',50,{unit_of_measurement:'%'}),mk('sensor.p',300,W)]);

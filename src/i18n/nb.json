@@ -657,7 +657,8 @@
     "backup": "Reservekraft",
     "soc_min": "Min. ladning",
     "soc_max": "Maks. ladning",
-    "mode": "Modus"
+    "mode": "Modus",
+    "pv": "Sol"
   },
   "ev_charger": {
     "name": "Elbillader",
@@ -1352,6 +1353,10 @@
     "battery_model_marstek_venus_e3": "Marstek Venus E 3.0 (foto)",
     "battery_model_zendure_ac2400": "Zendure SolarFlow 2400 AC+ (foto)",
     "battery_model_zendure_sf800_plus": "Zendure SolarFlow 800 Plus (foto)",
+    "battery_model_izypower_titan": "IZYPOWER Titan (tegning)",
+    "battery_entity_links": "Utvidelsesmoduler (lading per modul)",
+    "battery_entity_pv": "Solinnganger (PV-effekt)",
+    "battery_show_pv": "Sol-flis",
     "battery_entity_mode": "Driftsmodus (select-entitet)",
     "battery_show_mode": "Vis driftsmodus",
     "handle_color": "Håndtakfarge",
