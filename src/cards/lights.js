@@ -167,7 +167,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
   const screw = (x, y, w) => `<g><rect x="${x}" y="${y}" width="${w}" height="22" rx="3" fill="url(#ltsteel)"/>
     ${[4, 9, 14].map((d) => `<path d="M${x} ${y + d} L${x + w} ${y + d + 3}" stroke="#4d535a" stroke-width="1.2"/>`).join('')}
     <path d="M${x + 3} ${y + 22} Q${x + w / 2} ${y + 32} ${x + w - 3} ${y + 22} Z" fill="#3b4046"/></g>`;
-  const GU10 = () => `<g transform="matrix(1 0 0 -1 0 145)"><g class="tint"><path class="lit" d="M64 42 L30 -6 L170 -6 L136 42 Z" fill="url(#ltup)" style="--k:.5"/>${halo(100, 40, 64, .6)}</g>
+  const GU10 = () => `<g transform="matrix(1 0 0 -1 0 145)"><g class="tint"><path class="lit" d="M64 42 L30 -6 L170 -6 L136 42 Z" fill="url(#ltup)" style="--k:.5"/><ellipse class="lit halo lcf" cx="100" cy="12" rx="40" ry="24" style="--k:.45" filter="url(#ltblur)"/><ellipse class="lit lcf" cx="100" cy="40" rx="36" ry="7" style="--k:.5" filter="url(#ltsoft)"/></g>
       <path d="M58 42 Q100 50 142 42 L121 106 Q100 111 79 106 Z" fill="#e6eaef" stroke="#c4cad1" stroke-width="1"/>
       <path d="M58 42 Q100 50 142 42 L121 106 Q100 111 79 106 Z" fill="url(#ltglass)"/>
       <path d="M68 62 Q100 69 132 62 M74 82 Q100 88 126 82" fill="none" stroke="#c4cad1" stroke-width="1" opacity=".8"/>
@@ -191,7 +191,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       ${screw(83, 122, 34)}`,
     // ampoule connectée : verre dépoli opaque, qui se teinte de la couleur choisie (ou fait défiler les teintes)
     // shape: gu10 (#1010) : spot GU10 culot en haut, vu un peu de dessous, qui éclaire vers le bas ; boîtier blanc évasé, culot céramique
-    // à deux broches ; la lentille et le faisceau prennent la couleur (et la luminosité) de l'ampoule
+    // à deux broches ; lueur seulement sous la lentille (faisceau et tache ovale), pas autour du spot ; la lentille et le faisceau prennent la couleur (et la luminosité) de l'ampoule
     color_bulb: (c) => String((c && c.shape) || '').toLowerCase() === 'gu10' ? GU10() : `<g class="tint">${halo(100, 70, 72, .65)}
       <path d="${BULB}" fill="#e6eaef"/>
       <path class="lit" d="${BULB}" fill="url(#ltfill)" style="--k:1"/></g>
