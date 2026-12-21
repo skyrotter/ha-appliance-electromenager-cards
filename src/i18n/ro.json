@@ -2279,5 +2279,26 @@
     "f_show_voltage": "Tensiune (casetă)",
     "f_show_signal": "Semnal (casetă)",
     "f_auto_entities": "Găsește ceilalți senzori ai dispozitivului"
+  },
+  "gateway": {
+    "name": "Gateway casă inteligentă",
+    "online": "Online",
+    "offline": "Offline",
+    "unavailable": "Indisponibil",
+    "update": "Actualizare",
+    "devices": "Dispozitive",
+    "devices_offline": "Dispozitive offline",
+    "firmware": "Firmware",
+    "restart": "Repornire",
+    "restart_confirm": "Reporniți gateway-ul? Dispozitivele sale vor fi indisponibile pentru scurt timp.",
+    "f_model": "Model gateway",
+    "f_entity": "Entitatea gateway-ului (binary_sensor de conexiune sau orice entitate a gateway-ului)",
+    "f_integration": "Integrare (overkiz, hue, netatmo, zwave_js…; none pentru dezactivare)",
+    "f_entity_update": "Actualizare firmware (update)",
+    "f_entity_version": "Versiune firmware (sensor)",
+    "f_entity_devices": "Număr de dispozitive (sensor, opțional)",
+    "f_entity_restart": "Repornire (button)",
+    "f_color": "Culoare LED",
+    "f_show_devices": "Afișează plăcile dispozitivelor"
   }
 }

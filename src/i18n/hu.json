@@ -2679,5 +2679,26 @@
     "f_show_voltage": "Feszültség (csempe)",
     "f_show_signal": "Jel (csempe)",
     "f_auto_entities": "Az eszköz többi érzékelőjének keresése"
+  },
+  "gateway": {
+    "name": "Okosotthon-átjáró",
+    "online": "Online",
+    "offline": "Offline",
+    "unavailable": "Nem elérhető",
+    "update": "Frissítés",
+    "devices": "Eszközök",
+    "devices_offline": "Offline eszközök",
+    "firmware": "Firmware",
+    "restart": "Újraindítás",
+    "restart_confirm": "Újraindítod az átjárót? Az eszközei rövid ideig nem lesznek elérhetők.",
+    "f_model": "Átjáró típusa",
+    "f_entity": "Átjáró entitás (kapcsolat binary_sensor vagy az átjáró bármely entitása)",
+    "f_integration": "Integráció (overkiz, hue, netatmo, zwave_js…; none a kikapcsoláshoz)",
+    "f_entity_update": "Firmware-frissítés (update)",
+    "f_entity_version": "Firmware-verzió (sensor)",
+    "f_entity_devices": "Eszközök száma (sensor, opcionális)",
+    "f_entity_restart": "Újraindítás (button)",
+    "f_color": "LED színe",
+    "f_show_devices": "Eszközcsempék megjelenítése"
   }
 }

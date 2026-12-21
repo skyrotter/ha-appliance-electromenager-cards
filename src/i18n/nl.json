@@ -2725,5 +2725,26 @@
     "f_show_voltage": "Spanning (tegel)",
     "f_show_signal": "Signaal (tegel)",
     "f_auto_entities": "De andere sensoren van het apparaat vinden"
+  },
+  "gateway": {
+    "name": "Domoticagateway",
+    "online": "Online",
+    "offline": "Offline",
+    "unavailable": "Niet beschikbaar",
+    "update": "Update",
+    "devices": "Apparaten",
+    "devices_offline": "Apparaten offline",
+    "firmware": "Firmware",
+    "restart": "Herstarten",
+    "restart_confirm": "Gateway herstarten? De apparaten zijn even niet bereikbaar.",
+    "f_model": "Gatewaymodel",
+    "f_entity": "Gateway-entiteit (verbindings-binary_sensor of een willekeurige entiteit van de gateway)",
+    "f_integration": "Integratie (overkiz, hue, netatmo, zwave_js…; none om uit te schakelen)",
+    "f_entity_update": "Firmware-update (update)",
+    "f_entity_version": "Firmwareversie (sensor)",
+    "f_entity_devices": "Aantal apparaten (sensor, optioneel)",
+    "f_entity_restart": "Herstarten (button)",
+    "f_color": "Ledkleur",
+    "f_show_devices": "Apparaattegels tonen"
   }
 }

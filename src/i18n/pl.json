@@ -2401,5 +2401,26 @@
     "f_show_voltage": "Napięcie (kafelek)",
     "f_show_signal": "Sygnał (kafelek)",
     "f_auto_entities": "Znajdź pozostałe czujniki urządzenia"
+  },
+  "gateway": {
+    "name": "Bramka inteligentnego domu",
+    "online": "Online",
+    "offline": "Offline",
+    "unavailable": "Niedostępna",
+    "update": "Aktualizacja",
+    "devices": "Urządzenia",
+    "devices_offline": "Urządzenia offline",
+    "firmware": "Oprogramowanie",
+    "restart": "Uruchom ponownie",
+    "restart_confirm": "Uruchomić ponownie bramkę? Jej urządzenia będą przez chwilę niedostępne.",
+    "f_model": "Model bramki",
+    "f_entity": "Encja bramki (binary_sensor połączenia lub dowolna encja bramki)",
+    "f_integration": "Integracja (overkiz, hue, netatmo, zwave_js…; none, aby wyłączyć)",
+    "f_entity_update": "Aktualizacja oprogramowania (update)",
+    "f_entity_version": "Wersja oprogramowania (sensor)",
+    "f_entity_devices": "Liczba urządzeń (sensor, opcjonalnie)",
+    "f_entity_restart": "Ponowne uruchomienie (button)",
+    "f_color": "Kolor diody LED",
+    "f_show_devices": "Pokaż kafelki urządzeń"
   }
 }

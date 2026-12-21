@@ -3610,5 +3610,26 @@
     "f_show_voltage": "Spannung (Kachel)",
     "f_show_signal": "Signal (Kachel)",
     "f_auto_entities": "Andere Sensoren des Geräts finden"
+  },
+  "gateway": {
+    "name": "Smart-Home-Gateway",
+    "online": "Online",
+    "offline": "Offline",
+    "unavailable": "Nicht verfügbar",
+    "update": "Update",
+    "devices": "Geräte",
+    "devices_offline": "Geräte offline",
+    "firmware": "Firmware",
+    "restart": "Neustart",
+    "restart_confirm": "Gateway neu starten? Die Geräte sind kurz nicht erreichbar.",
+    "f_model": "Gateway-Modell",
+    "f_entity": "Gateway-Entität (Verbindungs-binary_sensor oder eine beliebige Entität des Gateways)",
+    "f_integration": "Integration (overkiz, hue, netatmo, zwave_js…; none zum Ausschalten)",
+    "f_entity_update": "Firmware-Update (update)",
+    "f_entity_version": "Firmware-Version (sensor)",
+    "f_entity_devices": "Anzahl der Geräte (sensor, optional)",
+    "f_entity_restart": "Neustart (button)",
+    "f_color": "LED-Farbe",
+    "f_show_devices": "Gerätekacheln anzeigen"
   }
 }

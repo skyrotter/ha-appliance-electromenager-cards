@@ -2216,5 +2216,26 @@
     "f_show_voltage": "Napětí (dlaždice)",
     "f_show_signal": "Signál (dlaždice)",
     "f_auto_entities": "Najít ostatní senzory zařízení"
+  },
+  "gateway": {
+    "name": "Brána chytré domácnosti",
+    "online": "Online",
+    "offline": "Offline",
+    "unavailable": "Nedostupné",
+    "update": "Aktualizace",
+    "devices": "Zařízení",
+    "devices_offline": "Zařízení offline",
+    "firmware": "Firmware",
+    "restart": "Restartovat",
+    "restart_confirm": "Restartovat bránu? Její zařízení budou krátce nedostupná.",
+    "f_model": "Model brány",
+    "f_entity": "Entita brány (binary_sensor připojení nebo libovolná entita brány)",
+    "f_integration": "Integrace (overkiz, hue, netatmo, zwave_js…; none pro vypnutí)",
+    "f_entity_update": "Aktualizace firmwaru (update)",
+    "f_entity_version": "Verze firmwaru (sensor)",
+    "f_entity_devices": "Počet zařízení (sensor, volitelné)",
+    "f_entity_restart": "Restart (button)",
+    "f_color": "Barva LED",
+    "f_show_devices": "Zobrazit dlaždice zařízení"
   }
 }

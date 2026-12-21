@@ -2448,5 +2448,26 @@
     "f_show_voltage": "Spenning (flis)",
     "f_show_signal": "Signal (flis)",
     "f_auto_entities": "Finn enhetens andre sensorer"
+  },
+  "gateway": {
+    "name": "Smarthus-gateway",
+    "online": "Tilkoblet",
+    "offline": "Frakoblet",
+    "unavailable": "Utilgjengelig",
+    "update": "Oppdatering",
+    "devices": "Enheter",
+    "devices_offline": "Frakoblede enheter",
+    "firmware": "Fastvare",
+    "restart": "Start på nytt",
+    "restart_confirm": "Starte gatewayen på nytt? Enhetene blir utilgjengelige en kort stund.",
+    "f_model": "Gatewaymodell",
+    "f_entity": "Gateway-entitet (tilkoblings-binary_sensor eller en hvilken som helst entitet fra gatewayen)",
+    "f_integration": "Integrasjon (overkiz, hue, netatmo, zwave_js…; none for å slå av)",
+    "f_entity_update": "Fastvareoppdatering (update)",
+    "f_entity_version": "Fastvareversjon (sensor)",
+    "f_entity_devices": "Antall enheter (sensor, valgfritt)",
+    "f_entity_restart": "Omstart (button)",
+    "f_color": "LED-farge",
+    "f_show_devices": "Vis enhetsflisene"
   }
 }

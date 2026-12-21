@@ -2681,5 +2681,26 @@
     "f_show_voltage": "Tensione (riquadro)",
     "f_show_signal": "Segnale (riquadro)",
     "f_auto_entities": "Trova gli altri sensori del dispositivo"
+  },
+  "gateway": {
+    "name": "Gateway domotico",
+    "online": "Online",
+    "offline": "Offline",
+    "unavailable": "Non disponibile",
+    "update": "Aggiornamento",
+    "devices": "Dispositivi",
+    "devices_offline": "Dispositivi offline",
+    "firmware": "Firmware",
+    "restart": "Riavvia",
+    "restart_confirm": "Riavviare il gateway? I suoi dispositivi saranno brevemente non disponibili.",
+    "f_model": "Modello del gateway",
+    "f_entity": "Entità del gateway (binary_sensor di connessione o qualsiasi entità del gateway)",
+    "f_integration": "Integrazione (overkiz, hue, netatmo, zwave_js…; none per disattivare)",
+    "f_entity_update": "Aggiornamento firmware (update)",
+    "f_entity_version": "Versione firmware (sensor)",
+    "f_entity_devices": "Numero di dispositivi (sensor, facoltativo)",
+    "f_entity_restart": "Riavvio (button)",
+    "f_color": "Colore del LED",
+    "f_show_devices": "Mostra i riquadri dei dispositivi"
   }
 }

@@ -2839,5 +2839,26 @@
     "f_show_voltage": "Spænding (felt)",
     "f_show_signal": "Signal (felt)",
     "f_auto_entities": "Find enhedens andre sensorer"
+  },
+  "gateway": {
+    "name": "Smart home-gateway",
+    "online": "Online",
+    "offline": "Offline",
+    "unavailable": "Utilgængelig",
+    "update": "Opdatering",
+    "devices": "Enheder",
+    "devices_offline": "Enheder offline",
+    "firmware": "Firmware",
+    "restart": "Genstart",
+    "restart_confirm": "Genstart gatewayen? Dens enheder vil være utilgængelige et øjeblik.",
+    "f_model": "Gatewaymodel",
+    "f_entity": "Gateway-entitet (forbindelses-binary_sensor eller en vilkårlig entitet fra gatewayen)",
+    "f_integration": "Integration (overkiz, hue, netatmo, zwave_js…; none for at slå fra)",
+    "f_entity_update": "Firmwareopdatering (update)",
+    "f_entity_version": "Firmwareversion (sensor)",
+    "f_entity_devices": "Antal enheder (sensor, valgfri)",
+    "f_entity_restart": "Genstart (button)",
+    "f_color": "LED-farve",
+    "f_show_devices": "Vis enhedsfelterne"
   }
 }
