@@ -258,9 +258,9 @@ Clique num cartão para consultar as opções e os exemplos.
 | [Amplificador de cinema em casa (recetor AV)](docs/cards/beer-tap-av-receiver.md) | `custom:appliance-av-receiver-card` |
 | [Soundbar + subwoofer (Bose)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/soundbar.md) | `custom:appliance-soundbar-card` |
 | [Coluna inteligente (Echo, Nest, Sonos, Devialet, HomePod)](docs/cards/smart-speaker.md) | `custom:appliance-smart-speaker-card` |
-| [PlayStation 5](docs/cards/ps5.md) | `custom:appliance-ps5-card` |
+| [PlayStation 5 / PlayStation 4](docs/cards/ps5.md) | `custom:appliance-ps5-card` |
 | [Xbox One](docs/cards/xbox-one.md) | `custom:appliance-xbox-one-card` |
-| [Nintendo Switch 2 / Switch](docs/cards/switch2.md) | `custom:appliance-switch2-card` |
+| [Nintendo Switch 2 / Switch / Switch OLED](docs/cards/switch2.md) | `custom:appliance-switch2-card` |
 | [Bicicleta elíptica](docs/cards/fitness.md) | `custom:appliance-elliptical-card` |
 | [Bicicleta estática](docs/cards/fitness.md) | `custom:appliance-exercise-bike-card` |
 | [Máquina de remo](docs/cards/fitness.md) | `custom:appliance-rowing-machine-card` |
@@ -271,7 +271,7 @@ Clique num cartão para consultar as opções e os exemplos.
 | [UPS (NUT)](docs/cards/ups.md) | `custom:appliance-ups-card` |
 | [Mini PC (fotografia BMAX B9 Max)](docs/cards/mini-pc.md) | `custom:appliance-mini-pc-card` |
 | [NAS (fotografia Synology DS423+)](docs/cards/nas.md) | `custom:appliance-nas-card` |
-| [Box de TV (Freebox Player Pop, Xiaomi TV Box S, NVIDIA Shield)](docs/cards/tv-box.md) | `custom:appliance-tv-box-card` |
+| [Box de TV (Freebox Player Pop, Freebox Player Devialet, Xiaomi TV Box S, NVIDIA Shield)](docs/cards/tv-box.md) | `custom:appliance-tv-box-card` |
 | [Router de Internet (Freebox Pop, SFR Box)](docs/cards/internet-box.md) | `custom:appliance-internet-box-card` |
 | [Antena Starlink (Standard, Mini, Actuated, Gen1)](docs/cards/starlink.md) | `custom:appliance-starlink-card` |
 | [Ar condicionado portátil](docs/cards/portable-ac.md) | `custom:appliance-portable-ac-card` |
@@ -310,6 +310,7 @@ Clique num cartão para consultar as opções e os exemplos.
 | [Switch PoE (SSCPOE / Steamemo GPS208, GPS204V, GPS105S)](docs/cards/poe-switch.md) | `custom:appliance-poe-switch-card` |
 | [Raspberry Pi 4, Home Assistant Green / Yellow (CPU, temperatura, RAM, disco, rede, subtensão, versões HA)](docs/cards/raspberry-pi.md) | `custom:appliance-raspberry-pi-card` |
 | [Coordenador Zigbee](docs/cards/zigbee-coordinator.md) | `custom:appliance-zigbee-coordinator-card` |
+| [Gateway domótico (Somfy TaHoma / TaHoma switch, Philips Hue Bridge, Legrand Control with Netatmo, Bubendorff iDiamant, Aeotec Z-Stick 7)](docs/cards/gateway.md) | `custom:appliance-gateway-card` |
 | [Filtro de água (sob o lava-loiça, 1 a 3 cartuchos)](docs/cards/water-filter.md) | `custom:appliance-water-filter-card` |
 | [Portinhola para gatos (microchip, animais no interior / exterior)](docs/cards/cat-flap.md) | `custom:appliance-cat-flap-card` |
 | [Fonte de água para animais](docs/cards/pet-fountain.md) | `custom:appliance-pet-fountain-card` |

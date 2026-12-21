@@ -427,6 +427,8 @@
     "ps5": "PlayStation 5",
     "xbox_one": "Xbox One",
     "switch1": "Nintendo Switch",
+    "switch_oled": "Nintendo Switch OLED",
+    "ps4": "PlayStation 4",
     "ps_rest": "Viloläge",
     "ps_gaming": "Spelar spel",
     "switch2": "Nintendo Switch 2",
@@ -4494,5 +4496,26 @@
     "f_show_voltage": "Spänning (ruta)",
     "f_show_signal": "Signal (ruta)",
     "f_auto_entities": "Hitta enhetens andra sensorer"
+  },
+  "gateway": {
+    "name": "Hemautomationsgateway",
+    "online": "Online",
+    "offline": "Offline",
+    "unavailable": "Ej tillgänglig",
+    "update": "Uppdatering",
+    "devices": "Enheter",
+    "devices_offline": "Enheter offline",
+    "firmware": "Firmware",
+    "restart": "Starta om",
+    "restart_confirm": "Starta om gatewayen? Dess enheter blir otillgängliga en kort stund.",
+    "f_model": "Gatewaymodell",
+    "f_entity": "Gatewayens entitet (binary_sensor för anslutning, eller valfri entitet från gatewayen)",
+    "f_integration": "Integration (overkiz, hue, netatmo, zwave_js…; none för att stänga av)",
+    "f_entity_update": "Firmwareuppdatering (update)",
+    "f_entity_version": "Firmwareversion (sensor)",
+    "f_entity_devices": "Antal enheter (sensor, valfritt)",
+    "f_entity_restart": "Starta om (button)",
+    "f_color": "Lampornas färg",
+    "f_show_devices": "Visa enhetsrutorna"
   }
 }

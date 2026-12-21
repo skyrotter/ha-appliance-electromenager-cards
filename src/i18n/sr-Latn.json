@@ -427,6 +427,8 @@
     "ps5": "PlayStation 5",
     "xbox_one": "Xbox One",
     "switch1": "Nintendo Switch",
+    "switch_oled": "Nintendo Switch OLED",
+    "ps4": "PlayStation 4",
     "ps_rest": "Režim mirovanja",
     "ps_gaming": "Igranje",
     "switch2": "Nintendo Switch 2",
@@ -4645,5 +4647,26 @@
     "f_show_voltage": "Napon (pločica)",
     "f_show_signal": "Signal (pločica)",
     "f_auto_entities": "Pronađi ostale senzore uređaja"
+  },
+  "gateway": {
+    "name": "Pametni gejtvej",
+    "online": "Na mreži",
+    "offline": "Van mreže",
+    "unavailable": "Nedostupno",
+    "update": "Ažuriranje",
+    "devices": "Uređaji",
+    "devices_offline": "Uređaji van mreže",
+    "firmware": "Firmver",
+    "restart": "Restartuj",
+    "restart_confirm": "Restartovati gejtvej? Njegovi uređaji će kratko biti nedostupni.",
+    "f_model": "Model gejtveja",
+    "f_entity": "Entitet gejtveja (binary_sensor povezanosti, ili bilo koji entitet gejtveja)",
+    "f_integration": "Integracija (overkiz, hue, netatmo, zwave_js…; none za isključivanje)",
+    "f_entity_update": "Ažuriranje firmvera (update)",
+    "f_entity_version": "Verzija firmvera (sensor)",
+    "f_entity_devices": "Broj uređaja (sensor, opciono)",
+    "f_entity_restart": "Restart (button)",
+    "f_color": "Boja lampica",
+    "f_show_devices": "Prikaži pločice uređaja"
   }
 }

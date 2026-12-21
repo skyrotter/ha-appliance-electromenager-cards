@@ -25,6 +25,16 @@ power: sensor.switch_plug_power
 switch: switch.switch_plug
 ```
 
+## Nintendo Switch OLED
+
+`model: switch_oled` draws the Switch OLED: the same console in white, with white Joy-Con, a white dock with rounded corners and a slightly larger screen. It uses the thresholds of the first Switch (on above **3 W**, gaming above **9 W**, sleep mode above **0.3 W**).
+
+```yaml
+type: custom:appliance-switch2-card
+model: switch_oled
+power: sensor.switch_plug_power
+```
+
 ## Options
 
 ```yaml
@@ -37,13 +47,13 @@ energy: sensor.switch2_plug_energy
 
 | Option | Description |
 |---|---|
-| `model` | `switch` for the first Nintendo Switch. Default: Switch 2 (photo). |
+| `model` | `switch` for the first Nintendo Switch, `switch_oled` for the Switch OLED. Default: Switch 2 (photo). |
 | `power` | Plug power: off, sleep mode, on, gaming. |
 | `switch` | Plug switch: power button. Cutting the plug while the console is on or asleep (downloads, updates) needs two clicks. |
 | `energy` | Plug energy meter: consumption tile (period with `energy_period`). |
-| `threshold` | On above this power (W). Default 6 (3 with `model: switch`). |
-| `gaming_threshold` | Gaming above this power (W). Default 18 (9 with `model: switch`). |
-| `standby_threshold` | Sleep mode above this power (W). Default 0.5 (0.3 with `model: switch`). |
+| `threshold` | On above this power (W). Default 6 (3 with `model: switch` or `switch_oled`). |
+| `gaming_threshold` | Gaming above this power (W). Default 18 (9 with `model: switch` or `switch_oled`). |
+| `standby_threshold` | Sleep mode above this power (W). Default 0.5 (0.3 with `model: switch` or `switch_oled`). |
 | `confirm_off` | `false` to cut the plug in one click. Default `true`. |
 
 Common options (`cost`, `energy_period`, `price_per_kwh`, `usage_time`, `display`, `tap_action`, `hold_action`, `labels`…): see [configuration.md](../configuration.md).

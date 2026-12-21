@@ -427,6 +427,8 @@
     "ps5": "PlayStation 5",
     "xbox_one": "Xbox One",
     "switch1": "Nintendo Switch",
+    "switch_oled": "Nintendo Switch OLED",
+    "ps4": "PlayStation 4",
     "ps_rest": "Режим мировања",
     "ps_gaming": "Играње",
     "switch2": "Nintendo Switch 2",
@@ -4645,5 +4647,26 @@
     "f_show_voltage": "Напон (плочица)",
     "f_show_signal": "Сигнал (плочица)",
     "f_auto_entities": "Пронађи остале сензоре уређаја"
+  },
+  "gateway": {
+    "name": "Паметни гејтвеј",
+    "online": "На мрежи",
+    "offline": "Ван мреже",
+    "unavailable": "Недоступно",
+    "update": "Ажурирање",
+    "devices": "Уређаји",
+    "devices_offline": "Уређаји ван мреже",
+    "firmware": "Фирмвер",
+    "restart": "Рестартуј",
+    "restart_confirm": "Рестартовати гејтвеј? Његови уређаји ће кратко бити недоступни.",
+    "f_model": "Модел гејтвеја",
+    "f_entity": "Ентитет гејтвеја (binary_sensor повезаности, или било који ентитет гејтвеја)",
+    "f_integration": "Интеграција (overkiz, hue, netatmo, zwave_js…; none за искључивање)",
+    "f_entity_update": "Ажурирање фирмвера (update)",
+    "f_entity_version": "Верзија фирмвера (sensor)",
+    "f_entity_devices": "Број уређаја (sensor, опционо)",
+    "f_entity_restart": "Рестарт (button)",
+    "f_color": "Боја лампица",
+    "f_show_devices": "Прикажи плочице уређаја"
   }
 }

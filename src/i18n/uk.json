@@ -425,6 +425,8 @@
     "ps5": "PlayStation 5",
     "xbox_one": "Xbox One",
     "switch1": "Nintendo Switch",
+    "switch_oled": "Nintendo Switch OLED",
+    "ps4": "PlayStation 4",
     "ps_rest": "Режим спокою",
     "ps_gaming": "Гра",
     "confirm_off_console": "Консоль увімкнено – натисніть ще раз, щоб вимкнути живлення",
@@ -3828,5 +3830,26 @@
     "f_show_voltage": "Напруга (плитка)",
     "f_show_signal": "Сигнал (плитка)",
     "f_auto_entities": "Шукати інші датчики пристрою"
+  },
+  "gateway": {
+    "name": "Шлюз розумного дому",
+    "online": "У мережі",
+    "offline": "Не в мережі",
+    "unavailable": "Недоступно",
+    "update": "Оновлення",
+    "devices": "Пристрої",
+    "devices_offline": "Пристрої не в мережі",
+    "firmware": "Прошивка",
+    "restart": "Перезавантажити",
+    "restart_confirm": "Перезавантажити шлюз? Його пристрої ненадовго стануть недоступними.",
+    "f_model": "Модель шлюзу",
+    "f_entity": "Сутність шлюзу (binary_sensor підключення або будь-яка сутність шлюзу)",
+    "f_integration": "Інтеграція (overkiz, hue, netatmo, zwave_js…; none — вимкнути)",
+    "f_entity_update": "Оновлення прошивки (update)",
+    "f_entity_version": "Версія прошивки (sensor)",
+    "f_entity_devices": "Кількість пристроїв (sensor, необов’язково)",
+    "f_entity_restart": "Перезавантаження (button)",
+    "f_color": "Колір індикаторів",
+    "f_show_devices": "Показувати плитки пристроїв"
   }
 }

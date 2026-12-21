@@ -350,6 +350,8 @@
     "ps5": "PlayStation 5",
     "xbox_one": "Xbox One",
     "switch1": "Nintendo Switch",
+    "switch_oled": "Nintendo Switch OLED",
+    "ps4": "PlayStation 4",
     "ps_rest": "Klidový režim",
     "ps_gaming": "Hraje se",
     "confirm_off_console": "Konzole je zapnutá – klikněte znovu pro odpojení napájení",
