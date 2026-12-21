@@ -1882,7 +1882,8 @@
     "distance_full": "Distance when full (sensor unit)",
     "tile_size": "Tile text size (px, default 14)",
     "emitter_dhw": "Hot water tank",
-    "entity_dhw_target": "Hot water setpoint (optional)"
+    "entity_dhw_target": "Hot water setpoint (optional)",
+    "bulb_shape_a60": "Pear bulb (E27, default)"
   },
   "light": {
     "white_warm": "Warm white",

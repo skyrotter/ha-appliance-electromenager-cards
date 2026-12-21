@@ -1882,7 +1882,8 @@
     "distance_full": "Rastojanje kada je pun (jedinica senzora)",
     "tile_size": "Veličina teksta pločica (px, podrazumevano 14)",
     "emitter_dhw": "Bojler tople vode",
-    "entity_dhw_target": "Zadata temperatura tople vode (opciono)"
+    "entity_dhw_target": "Zadata temperatura tople vode (opciono)",
+    "bulb_shape_a60": "Sijalica kruška (E27, podrazumevano)"
   },
   "light": {
     "white_warm": "Toplo bela",

@@ -52,6 +52,18 @@ With a `light` entity the card shows **On / Off** (and **Colour** on the colour 
 - `animations`, `show_status`, `show_controls`, `show_button_labels` (default true; false = icons only), `show_brightness`, `show_power`, `show_energy`
 - `language: fr|en|de|it|es|nb|nl|pl|ro|ru|sr|sr-Latn`
 
+## GU10 spot shape (colour bulb)
+
+<p align="center"><img src="../1010-gu10.gif" width="720" alt="Three colour bulb cards with the GU10 spot shape, lighting up in colour"></p>
+
+On the **colour bulb** card, `shape: gu10` draws a GU10 spot (base with its two pins at the top, white housing, lens and beam pointing down) instead of the E27 pear bulb, for any brand. The lens and the beam take the live colour and brightness of the light, and the **Colour** button, the colour cycle and the brightness slider work as usual. For a photo of the Philips Hue GU10, use `model: hue_gu10` instead (`model` wins over `shape`).
+
+```yaml
+type: custom:appliance-color-bulb-card
+entity: light.fireplace_spot_1
+shape: gu10
+```
+
 ## Philips Hue bulbs (photo)
 
 <p align="center"><img src="../doors-windows-hue-v2.gif" width="720" alt="Motorised window, sliding door with two opening sensors, and two Philips Hue bulbs, off then on"></p>
