@@ -1866,7 +1866,8 @@
     "show_alerts": "Mostrar alertas",
     "entity_distance": "Distancia medida hasta el agua (sensor ultrasónico)",
     "distance_empty": "Distancia con el depósito vacío (unidad del sensor)",
-    "distance_full": "Distancia con el depósito lleno (unidad del sensor)"
+    "distance_full": "Distancia con el depósito lleno (unidad del sensor)",
+    "tile_size": "Tamaño del texto de las casillas (px, 14 por defecto)"
   },
   "light": {
     "ceiling_globe": "Plafón globo",

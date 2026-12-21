@@ -226,6 +226,10 @@
     const ts = Number(cfg && cfg.title_size);
     if (ts >= 8 && ts <= 40) el.style.setProperty('--ac-title-size', `${ts}px`); else el.style.removeProperty('--ac-title-size');
     if (cfg && cfg.title_bold === true) el.style.setProperty('--ac-title-weight', '600'); else el.style.removeProperty('--ac-title-weight');
+    // tile_size (#1008) : taille des valeurs des tuiles en px (défaut 14) ; les libellés suivent (3/4 de la valeur, au moins 9 px)
+    const tz = Number(cfg && cfg.tile_size);
+    if (tz >= 8 && tz <= 32) { el.style.setProperty('--ac-tile-value-size', `${tz}px`); el.style.setProperty('--ac-tile-label-size', `${Math.max(9, Math.round(tz * 0.75))}px`); }
+    else { el.style.removeProperty('--ac-tile-value-size'); el.style.removeProperty('--ac-tile-label-size'); }
     // vertical_align: center → contenu des cartes de base centré verticalement dans une case plus haute (sinon calé en haut)
     el.toggleAttribute('valign-center', !!cfg && cfg.vertical_align === 'center');
     // illustration_position: left | right → dessin à côté des 2 premières tuiles (attribut illus-pos, voir card.css) ; absent = centré (défaut)
@@ -479,4 +483,4 @@ ha-card.offline{--ac-off:var(--appliance-warn-color,#ffa000);outline:2px dashed 
   };
 })();
 
-window.__acHelpers="d5c8f731bc06";
+window.__acHelpers="bd7a8d664930";
