@@ -813,7 +813,8 @@
     "boiler": "Kotao",
     "zone1": "Zona 1",
     "zone2": "Zona 2",
-    "on": "Uključeno"
+    "on": "Uključeno",
+    "dhw_target": "Zadata vrednost"
   },
   "diesel_heater": {
     "name": "Dizel grejač",
@@ -1879,7 +1880,9 @@
     "entity_distance": "Izmereno rastojanje do vode (ultrazvučni senzor)",
     "distance_empty": "Rastojanje kada je prazan (jedinica senzora)",
     "distance_full": "Rastojanje kada je pun (jedinica senzora)",
-    "tile_size": "Veličina teksta pločica (px, podrazumevano 14)"
+    "tile_size": "Veličina teksta pločica (px, podrazumevano 14)",
+    "emitter_dhw": "Bojler tople vode",
+    "entity_dhw_target": "Zadata temperatura tople vode (opciono)"
   },
   "light": {
     "white_warm": "Toplo bela",

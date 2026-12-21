@@ -813,7 +813,8 @@
     "boiler": "Boiler",
     "zone1": "Zone 1",
     "zone2": "Zone 2",
-    "on": "On"
+    "on": "On",
+    "dhw_target": "Setpoint"
   },
   "diesel_heater": {
     "name": "Diesel heater",
@@ -1879,7 +1880,9 @@
     "entity_distance": "Measured distance to the water (ultrasonic sensor)",
     "distance_empty": "Distance when empty (sensor unit)",
     "distance_full": "Distance when full (sensor unit)",
-    "tile_size": "Tile text size (px, default 14)"
+    "tile_size": "Tile text size (px, default 14)",
+    "emitter_dhw": "Hot water tank",
+    "entity_dhw_target": "Hot water setpoint (optional)"
   },
   "light": {
     "white_warm": "Warm white",

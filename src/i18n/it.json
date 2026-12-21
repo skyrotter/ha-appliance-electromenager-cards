@@ -673,7 +673,8 @@
     "boiler": "Caldaia",
     "zone1": "Zona 1",
     "zone2": "Zona 2",
-    "on": "Acceso"
+    "on": "Acceso",
+    "dhw_target": "Setpoint"
   },
   "diesel_heater": {
     "name": "Riscaldatore diesel",

@@ -62,6 +62,20 @@ c=card('dryer',{entity:'sensor.d'},[mk('sensor.d','Refroidissement')]); ok('drye
 c=card('dishwasher',{entity:'sensor.d'},[mk('sensor.d','Séchage')]); ok('dishwasher drying phase',has(c,'ph-dry'),c.wrap.className);
 c=card('dishwasher',{entity:'sensor.d'},[mk('sensor.d','running')]); ok('dishwasher wash phase',has(c,'ph-wash'),c.wrap.className);
 // Home Connect: raw program keys start with "laundry_" (contains "dry"), the washer must stay in the wash phase
+// #1009 : PAC air/eau, zone de type ballon d'eau chaude (zone2_type: dhw)
+{const mkhp=(st,extra={},sts=[])=>{const el=document.createElement('appliance-air-water-heat-pump-card');el.setConfig({entity_status:'sensor.hp',entity_dhw_temp:'sensor.dhw',zones:2,zone1_type:'radiator',zone2_type:'dhw',...extra});document.getElementById('g').appendChild(el);el.hass=hassOf([mk('sensor.hp',st),mk('sensor.dhw',52,{unit_of_measurement:'°C'}),...sts],'en');return el;};
+ const hc=(el)=>el.shadowRoot.querySelector('ha-card'),vis=(el,n,t)=>!el.shadowRoot.querySelector(`#em${n} .em[data-em="${t}"]`).hasAttribute('hidden');
+ let e=mkhp('dhw');
+ ok('heat pump dhw zone: tank drawn in zone 2, 52° on it, label Hot water (#1009)',vis(e,2,'dhw')&&!vis(e,2,'floor')&&e.shadowRoot.getElementById('tk2').textContent==='52°'&&e.shadowRoot.getElementById('zl2').textContent==='Hot water',e.shadowRoot.getElementById('zl2').textContent);
+ ok('heat pump dhw zone: hot water mode, tank flows, heating zone stops and greys (#1009)',hc(e).classList.contains('z2')&&!hc(e).classList.contains('z1')&&e.shadowRoot.getElementById('em1').classList.contains('zdim')&&!e.shadowRoot.getElementById('em2').classList.contains('zdim'),hc(e).className);
+ e=mkhp('heating',{entity_power:'sensor.pw'},[mk('sensor.pw',900,{unit_of_measurement:'W'})]);
+ ok('heat pump dhw zone: heating mode, heating zone flows, tank idle (#1009)',hc(e).classList.contains('z1')&&!hc(e).classList.contains('z2')&&!e.shadowRoot.getElementById('em1').classList.contains('zdim'),hc(e).className);
+ e=mkhp('dhw',{entity_dhw_target:'sensor.tg',labels:{zone2:'Warmwasser'}},[mk('sensor.tg',55,{unit_of_measurement:'°C'})]);
+ const tg=e.shadowRoot.querySelector('.tile[data-k="dhw_target"]');
+ ok('heat pump dhw zone: setpoint tile and custom label (#1009)',!tg.classList.contains('hide')&&/55/.test(tg.textContent)&&e.shadowRoot.getElementById('zl2').textContent==='Warmwasser',tg.textContent);
+ e=mkhp('heating',{zone2_type:'floor'});
+ ok('heat pump: floor zone unchanged, no tank (#1009)',vis(e,2,'floor')&&!vis(e,2,'dhw')&&!hc(e).classList.contains('hasdhw'));
+}
 // #1008 : taille du titre et des tuiles (title_size, title_bold, tile_size) sur la couverture chauffante et les cartes de base
 {let c=card('heated-blanket',{entity_status:'switch.b',entity_power:'sensor.p',title_size:20,title_bold:true,tile_size:18},[mk('switch.b','on'),mk('sensor.p',80,{unit_of_measurement:'W'})]);
  const cs=(el)=>getComputedStyle(el),t=c.sr.querySelector('.title'),v=c.sr.querySelector('.tile .v'),l=c.sr.querySelector('.tile .l');

@@ -721,7 +721,8 @@
     "boiler": "Kessel",
     "zone1": "Zone 1",
     "zone2": "Zone 2",
-    "on": "An"
+    "on": "An",
+    "dhw_target": "Sollwert"
   },
   "diesel_heater": {
     "name": "Dieselheizung",

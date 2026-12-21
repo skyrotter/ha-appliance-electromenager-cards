@@ -59,6 +59,10 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
 .em[hidden]{display:none}
 .zoff{transition:opacity .6s}
 .dhwmode .zone{opacity:.45}
+.hasdhw.dhwmode .zone{opacity:1}.hasdhw .zone.zdim{opacity:.45}
+.hasdhw2 .flo2{display:none}
+.tk-water{fill:var(--ah-tk,#7fb4e8);transition:fill .8s}
+.tk-t{fill:#fff;font:700 9px/1 var(--paper-font-body1_-_font-family,Roboto,sans-serif);text-anchor:middle;paint-order:stroke;stroke:rgba(0,0,0,.35);stroke-width:2px}
 .noanim *{animation:none!important}
 `;
 
@@ -126,6 +130,14 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
     <rect x="19" y="3" width="5" height="34" rx="2.5"/><rect x="27" y="3" width="5" height="34" rx="2.5"/><rect x="35" y="3" width="3" height="34" rx="1.5"/>
    </g>
   </g>
+  <g class="em" data-em="dhw" transform="translate(286 18)">
+   <rect x="3" y="3" width="36" height="42" rx="9" fill="#000" opacity=".12"/>
+   <rect x="2" y="2" width="36" height="42" rx="9" fill="#e9edf1" stroke="#aab3bd" stroke-width="1.2"/>
+   <rect class="tk-water" x="5" y="6" width="30" height="35" rx="7"/>
+   <path d="M0 22 H30 V26 H10 V30 H30 V34 H10 V38 H16" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--ah-flowc,#e5533d)" opacity=".85"/>
+   <path d="M16 38 V44" fill="none" stroke-width="2.4" stroke-linecap="round" style="stroke:var(--ah-retc,#3b8fe8)"/>
+   <text class="tk-t" id="tk1" x="20" y="17">--</text>
+  </g>
   <g class="em" data-em="floor"><rect x="284" y="19" width="44" height="42" rx="4" fill="#2a3340" opacity=".12"/>
   <path d="M286 40 H320 V28 H292 V34 H314 V46 H294 V52 H320 V60 H294" fill="none" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--ah-flowc,#e5533d)"/></g>
  </g>
@@ -140,6 +152,14 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
     <rect x="19" y="3" width="5" height="34" rx="2.5"/><rect x="27" y="3" width="5" height="34" rx="2.5"/><rect x="35" y="3" width="3" height="34" rx="1.5"/>
    </g>
   </g>
+  <g class="em" data-em="dhw" transform="translate(286 114)">
+   <rect x="3" y="3" width="36" height="42" rx="9" fill="#000" opacity=".12"/>
+   <rect x="2" y="2" width="36" height="42" rx="9" fill="#e9edf1" stroke="#aab3bd" stroke-width="1.2"/>
+   <rect class="tk-water" x="5" y="6" width="30" height="35" rx="7"/>
+   <path d="M0 20 H30 V24 H10 V28 H30 V32 H10 V36 H6" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--ah-flowc,#e5533d)" opacity=".85"/>
+   <path d="M6 36 V44" fill="none" stroke-width="2.4" stroke-linecap="round" style="stroke:var(--ah-retc,#3b8fe8)"/>
+   <text class="tk-t" id="tk2" x="20" y="15">--</text>
+  </g>
   <g class="em" data-em="floor"><rect x="284" y="116" width="44" height="42" rx="4" fill="#2a3340" opacity=".12"/>
   <path d="M286 134 H320 V122 H292 V128 H314 V140 H294 V146 H320 V154 H294" fill="none" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--ah-flowc,#e5533d)"/></g>
  </g>
@@ -147,7 +167,8 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
  <g class="zone" stroke="#fff" stroke-width="1.8" stroke-linecap="round" fill="none">
   <path class="dash z1" d="M198 76 H210 V40 H238 M262 40 H286"/>
   <path class="dash z1" d="M302 62 V70 H222 V108 H198"/>
-  <path class="dash z2" data-z="2" d="M210 76 V134 H238 M262 134 H286 M320 122 H292 M294 154 H292 V166 H222"/>
+  <path class="dash z2" data-z="2" d="M210 76 V134 H238 M262 134 H286 M292 158 V166 H222"/>
+  <path class="dash z2 flo2" data-z="2" d="M320 122 H292 M294 154 H292 V158"/>
  </g>
  <text class="zlabel" id="zl1" x="306" y="14">Zone 1</text>
  <text class="zlabel" data-z="2" id="zl2" x="306" y="180">Zone 2</text>
@@ -163,6 +184,7 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
     ['ret', 'mdi:thermometer-chevron-down', 'show_temps', 'entity_return_temp'],
     ['delta', 'mdi:delta', 'show_temps', 'entity_flow_temp'],
     ['dhw_temp', 'mdi:water-boiler', 'show_temps', 'entity_dhw_temp'],
+    ['dhw_target', 'mdi:target', 'show_temps', 'entity_dhw_target'],
     ['buffer', 'mdi:storage-tank', 'show_temps', 'entity_buffer_temp'],
     ['outdoor', 'mdi:thermometer', 'show_temps', 'entity_outdoor_temp'],
     ['energy', 'mdi:lightning-bolt-circle', 'show_energy', 'entity_energy'],
@@ -188,7 +210,7 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
     }
     static getConfigForm() {
       const ent = (name, domain, extra = {}) => ({ name, selector: { entity: { domain, ...extra } } });
-      const EMITTERS = (h) => [{ value: 'radiator', label: window.applianceEditorLabel('emitter_radiator', h) }, { value: 'floor', label: window.applianceEditorLabel('emitter_floor', h) }];
+      const EMITTERS = (h) => [{ value: 'radiator', label: window.applianceEditorLabel('emitter_radiator', h) }, { value: 'floor', label: window.applianceEditorLabel('emitter_floor', h) }, { value: 'dhw', label: window.applianceEditorLabel('emitter_dhw', h) }];
       const RELAY = ['binary_sensor', 'switch', 'input_boolean', 'sensor'];
       return {
         schema: [
@@ -202,7 +224,7 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
           { type: 'grid', name: '', schema: [ent('entity_heat_power', 'sensor'), ent('entity_power', 'sensor'), ent('entity_cop', 'sensor')] },
           { type: 'grid', name: '', schema: [ent('entity_frequency', 'sensor'), ent('entity_demand', 'sensor'), ent('entity_outdoor_temp', 'sensor')] },
           { type: 'grid', name: '', schema: [ent('entity_flow_temp', 'sensor'), ent('entity_return_temp', 'sensor')] },
-          { type: 'grid', name: '', schema: [ent('entity_dhw_temp', 'sensor'), ent('entity_buffer_temp', 'sensor')] },
+          { type: 'grid', name: '', schema: [ent('entity_dhw_temp', ['sensor', 'water_heater']), ent('entity_dhw_target', ['sensor', 'number', 'input_number', 'water_heater']), ent('entity_buffer_temp', 'sensor')] },
           { type: 'grid', name: '', schema: [ent('entity_energy', 'sensor'), ent('entity_heat_energy', 'sensor')] },
           { type: 'grid', name: '', schema: [ent('entity_pump_1', RELAY), ent('entity_pump_2', RELAY), ent('entity_valve', RELAY)] },
           { type: 'grid', name: '', schema: [ent('entity_backup', RELAY), ent('entity_immersion', RELAY), ent('entity_boiler', RELAY)] },
@@ -280,8 +302,8 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
       const run = !isNaN(freq) ? freq > (+c.frequency_threshold || 0)
         : !isNaN(pw) ? pw > c.threshold : !isNaN(heat) ? heat > 0 : false;
       const valve = c.entity_valve ? this._on(c.entity_valve) : false; // vanne 3 voies : activée = eau chaude sanitaire
-      const p1 = c.entity_pump_1 ? this._on(c.entity_pump_1) : run && !valve;
-      const p2 = c.entity_pump_2 ? this._on(c.entity_pump_2) : run && !valve;
+      const p1 = c.entity_pump_1 ? this._on(c.entity_pump_1) : run && (this._zt(1) === 'dhw' || !valve);
+      const p2 = c.entity_pump_2 ? this._on(c.entity_pump_2) : run && (this._zt(2) === 'dhw' || !valve);
       let st;
       if (/alarm|alarme|error|erreur|fault|défaut|defaut|lock|verrou/.test(txt)) st = 'alarm';
       else if (s && /^(unavailable|unknown|off|arr[eê]t|eteint|éteint)$/.test(state)) st = 'off';
@@ -297,7 +319,24 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
       else st = 'off';
       // en mode eau chaude, la vanne 3 voies ferme les zones : seul le circuit primaire est animé
       const dhw = st === 'dhw' || valve;
-      return { st, run: run && st !== 'off', z1: p1 && !dhw, z2: p2 && !dhw, dhw, pw, heat, freq };
+      // zone ballon (zoneN_type: dhw, #1009) : circulée en mode eau chaude (circulateur réglé, sinon compresseur en marche ou état « eau chaude »),
+      // à l'arrêt en chauffage ; les autres zones s'arrêtent en mode eau chaude
+      const zt = (n) => this._zt(n), zon = (n, p) => (zt(n) === 'dhw' ? dhw && st !== 'off' && (c['entity_pump_' + n] ? p : run || st === 'dhw') : p && !dhw);
+      return { st, run: run && st !== 'off', z1: zon(1, p1), z2: zon(2, p2), dhw, pw, heat, freq };
+    }
+
+    // type de la zone n : radiator, floor ou dhw (ballon d'eau chaude, #1009)
+    _zt(n) { const v = this._c['zone' + n + '_type']; return ['floor', 'radiator', 'dhw'].includes(v) ? v : n === 1 ? 'radiator' : 'floor'; }
+    // température du ballon : capteur, ou attribut current_temperature d'une entité water_heater
+    _dhwT(id) {
+      const s = this._st(id); if (!s) return NaN;
+      if (String(id).startsWith('water_heater.')) { const v = Number((s.attributes || {}).current_temperature); return Number.isFinite(v) ? v : NaN; }
+      return this._num(id);
+    }
+    _dhwSet(id) {
+      const s = this._st(id); if (!s) return NaN;
+      if (String(id).startsWith('water_heater.')) { const v = Number((s.attributes || {}).temperature); return Number.isFinite(v) ? v : NaN; }
+      return this._num(id);
     }
 
     _render() {
@@ -307,11 +346,21 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
       // températures dans l'unité d'affichage (°C / °F)
       const tu = window.applianceTemp(this._hass, c), tv = (id) => tu.conv(this._num(id), this._st(id));
       const flow = tv(c.entity_flow_temp), ret = tv(c.entity_return_temp);
-      card.className = `${st} ${run ? 'run' : ''} ${z1 ? 'z1' : ''} ${z2 ? 'z2' : ''} ${dhw ? 'dhwmode' : ''} ${+c.zones === 1 ? 'one' : ''} ${c.animations === false ? 'noanim' : ''}`;
-      // émetteur de chaque zone : radiateur ou plancher chauffant
+      const zones = +c.zones === 1 ? [1] : [1, 2], hasDhw = zones.some((n) => this._zt(n) === 'dhw');
+      card.className = `${st} ${run ? 'run' : ''} ${z1 ? 'z1' : ''} ${z2 ? 'z2' : ''} ${dhw ? 'dhwmode' : ''} ${hasDhw ? 'hasdhw' : ''} ${this._zt(2) === 'dhw' ? 'hasdhw2' : ''} ${+c.zones === 1 ? 'one' : ''} ${c.animations === false ? 'noanim' : ''}`;
+      // émetteur de chaque zone : radiateur, plancher chauffant ou ballon d'eau chaude
+      const dT = tu.conv(this._dhwT(c.entity_dhw_temp), this._st(c.entity_dhw_temp));
+      // couleur de l'eau du ballon, froide bleue (25 °C) → chaude rouge (60 °C)
+      const dC = tu.unit === '°F' ? (dT - 32) / 1.8 : dT, fr = isNaN(dC) ? null : Math.max(0, Math.min(1, (dC - 25) / 35));
       [1, 2].forEach((n) => {
-        const ty = c['zone' + n + '_type'] === 'floor' ? 'floor' : c['zone' + n + '_type'] === 'radiator' ? 'radiator' : n === 1 ? 'radiator' : 'floor';
-        r.querySelectorAll(`#em${n} .em`).forEach((el) => el.toggleAttribute('hidden', el.dataset.em !== ty));
+        const ty = this._zt(n), g = r.getElementById('em' + n);
+        g.querySelectorAll('.em').forEach((el) => el.toggleAttribute('hidden', el.dataset.em !== ty));
+        // en mode eau chaude, la zone de chauffage est grisée ; en chauffage, le ballon reste net mais sans circulation
+        g.classList.toggle('zdim', hasDhw && ty !== 'dhw' && dhw);
+        if (ty === 'dhw') {
+          g.style.setProperty('--ah-tk', fr == null ? '#7fb4e8' : `color-mix(in srgb, #e5533d ${Math.round(fr * 100)}%, #3b8fe8)`);
+          r.getElementById('tk' + n).textContent = isNaN(dT) ? '--' : `${Math.round(dT)}°`;
+        }
       });
       // départ chaud (rouge-orangé) et retour froid (bleu), comme sur le schéma d'une PAC
       card.style.setProperty('--ah-flowc', '#ee5a3a');
@@ -323,8 +372,10 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
       r.getElementById('title').textContent = c.name || this._t('name');
       const badge = r.getElementById('badge'); badge.textContent = this._t(st); badge.style.display = c.show_status === false ? 'none' : '';
       r.getElementById('dsp').textContent = st === 'off' ? 'OFF' : st === 'alarm' ? 'Err' : isNaN(flow) ? '--' : `${Math.round(flow)}°`;
-      r.getElementById('zl1').textContent = this._l('zone1');
-      r.getElementById('zl2').textContent = this._l('zone2');
+      // zone ballon sans libellé perso : « Eau chaude »
+      const zl = (n) => { const L = c.labels && c.labels['zone' + n]; return L != null && L !== '' ? String(L) : this._zt(n) === 'dhw' ? this._t('dhw') : this._t('zone' + n); };
+      r.getElementById('zl1').textContent = zl(1);
+      r.getElementById('zl2').textContent = zl(2);
 
       // COP : capteur si fourni, sinon puissance thermique / puissance électrique quand le compresseur tourne
       let cop = this._num(c.entity_cop);
@@ -340,7 +391,8 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
         flow: [c.entity_flow_temp, this._fmt(flow, 1), tu.unit],
         ret: [c.entity_return_temp, this._fmt(ret, 1), tu.unit],
         delta: [c.entity_flow_temp && c.entity_return_temp, this._fmt(flow - ret, 1), tu.unit === '°F' ? '°F' : 'K'],
-        dhw_temp: [c.entity_dhw_temp, this._fmt(tv(c.entity_dhw_temp), 1), tu.unit],
+        dhw_temp: [c.entity_dhw_temp, this._fmt(dT, 1), tu.unit],
+        dhw_target: [c.entity_dhw_target, this._fmt(tu.conv(this._dhwSet(c.entity_dhw_target), this._st(c.entity_dhw_target)), 1), tu.unit],
         buffer: [c.entity_buffer_temp, this._fmt(tv(c.entity_buffer_temp), 1), tu.unit],
         outdoor: [c.entity_outdoor_temp, this._fmt(tv(c.entity_outdoor_temp), 1), tu.unit],
         energy: [c.entity_energy, ...this._kwh(c.entity_energy)],

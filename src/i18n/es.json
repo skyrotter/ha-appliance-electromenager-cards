@@ -808,7 +808,8 @@
     "boiler": "Caldera",
     "zone1": "Zona 1",
     "zone2": "Zona 2",
-    "on": "Marcha"
+    "on": "Marcha",
+    "dhw_target": "Consigna"
   },
   "diesel_heater": {
     "name": "Calefactor diésel",
@@ -1867,7 +1868,9 @@
     "entity_distance": "Distancia medida hasta el agua (sensor ultrasónico)",
     "distance_empty": "Distancia con el depósito vacío (unidad del sensor)",
     "distance_full": "Distancia con el depósito lleno (unidad del sensor)",
-    "tile_size": "Tamaño del texto de las casillas (px, 14 por defecto)"
+    "tile_size": "Tamaño del texto de las casillas (px, 14 por defecto)",
+    "emitter_dhw": "Depósito de agua caliente",
+    "entity_dhw_target": "Consigna de agua caliente (opcional)"
   },
   "light": {
     "ceiling_globe": "Plafón globo",
