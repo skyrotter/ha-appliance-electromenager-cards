@@ -3314,7 +3314,21 @@
     "f_entity_power_status": "Power supply status (binary sensor, on = undervoltage)",
     "f_show_ram_free": "Free RAM tile",
     "f_show_data_down": "Data downloaded tile",
-    "f_show_data_up": "Data uploaded tile"
+    "f_show_data_up": "Data uploaded tile",
+    "core": "HA Core",
+    "os": "HA OS",
+    "supervisor": "Supervisor",
+    "update_available": "Home Assistant update available",
+    "model_pi4": "Raspberry Pi 4",
+    "model_ha_green": "Home Assistant Green",
+    "model_ha_yellow": "Home Assistant Yellow",
+    "f_model": "Model",
+    "f_home_assistant": "Home Assistant (logo, versions)",
+    "f_show_versions": "Home Assistant version tiles",
+    "f_update_alert": "Alert when an update is available",
+    "f_entity_update_core": "Home Assistant Core update",
+    "f_entity_update_os": "Home Assistant OS update",
+    "f_entity_update_supervisor": "Supervisor update"
   },
   "zigbee_coordinator": {
     "name": "Zigbee coordinator",

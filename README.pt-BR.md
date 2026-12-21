@@ -307,7 +307,7 @@ Clique em um cartão para consultar as opções e os exemplos.
 | [Câmera de vigilância (detecções, modo noturno, foto própria)](docs/cards/camera.md) | `custom:appliance-camera-card` |
 | [Gravador NVR (LEDs animados, disco, CPU)](docs/cards/camera.md) | `custom:appliance-nvr-card` |
 | [Switch PoE (SSCPOE / Steamemo GPS208, GPS204V, GPS105S)](docs/cards/poe-switch.md) | `custom:appliance-poe-switch-card` |
-| [Raspberry Pi 4 (CPU, temperatura, RAM, disco, rede, subtensão)](docs/cards/raspberry-pi.md) | `custom:appliance-raspberry-pi-card` |
+| [Raspberry Pi 4, Home Assistant Green / Yellow (CPU, temperatura, RAM, disco, rede, subtensão, versões HA)](docs/cards/raspberry-pi.md) | `custom:appliance-raspberry-pi-card` |
 | [Coordenador Zigbee](docs/cards/zigbee-coordinator.md) | `custom:appliance-zigbee-coordinator-card` |
 | [Filtro de água (sob a pia, 1 a 3 cartuchos)](docs/cards/water-filter.md) | `custom:appliance-water-filter-card` |
 | [Portinhola para gatos (microchip, animais dentro / fora de casa)](docs/cards/cat-flap.md) | `custom:appliance-cat-flap-card` |

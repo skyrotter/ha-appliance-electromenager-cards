@@ -3314,7 +3314,21 @@
     "f_entity_power_status": "Статус напајања (бинарни сензор, укључено = пренизак напон)",
     "f_show_ram_free": "Плочица слободног RAM-а",
     "f_show_data_down": "Плочица преузетих података",
-    "f_show_data_up": "Плочица отпремљених података"
+    "f_show_data_up": "Плочица отпремљених података",
+    "core": "HA Core",
+    "os": "HA OS",
+    "supervisor": "Supervisor",
+    "update_available": "Доступно ажурирање Home Assistant-а",
+    "model_pi4": "Raspberry Pi 4",
+    "model_ha_green": "Home Assistant Green",
+    "model_ha_yellow": "Home Assistant Yellow",
+    "f_model": "Модел",
+    "f_home_assistant": "Home Assistant (лого, верзије)",
+    "f_show_versions": "Плочице верзија Home Assistant-а",
+    "f_update_alert": "Упозорење када је ажурирање доступно",
+    "f_entity_update_core": "Ажурирање Home Assistant Core",
+    "f_entity_update_os": "Ажурирање Home Assistant OS",
+    "f_entity_update_supervisor": "Ажурирање Supervisor-а"
   },
   "zigbee_coordinator": {
     "name": "Zigbee координатор",
