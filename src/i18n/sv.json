@@ -4040,7 +4040,8 @@
     "f_longitude": "Longitud (standard: Home Assistant)",
     "f_radar_color": "Radarns färgschema (1 till 8)",
     "f_radar_map_url": "URL till baskarta (valfri, {z} {x} {y})",
-    "f_animations": "Animationer"
+    "f_animations": "Animationer",
+    "f_timezone": "Platsens tidszon (IANA, t.ex. Pacific/Tahiti)"
   },
   "chicken_coop": {
     "name": "Hönshus",

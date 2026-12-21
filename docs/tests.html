@@ -99,6 +99,15 @@ c=card('dishwasher',{entity:'sensor.d'},[mk('sensor.d','running')]); ok('dishwas
 // #989 : chauffe-eau à cuve haute (model: tall_tank)
 {const c=card('water-heater',{model:'tall_tank',power:'sensor.p',temperature:'sensor.t',hot_water_level:'sensor.hl',leak:'binary_sensor.f'},[mk('sensor.p',2000,{unit_of_measurement:'W'}),mk('sensor.t',58,{unit_of_measurement:'°C'}),mk('sensor.hl',70,{unit_of_measurement:'%'}),mk('binary_sensor.f','off')]);
  ok('water heater tall_tank: drawing with elements, temperature, level, leak puck (#989)',c.sr.querySelectorAll('.hw-el').length===2&&/58°/.test(c.sr.querySelector('.gauge-txt').textContent)&&/scaleY\(0\.7/.test(c.sr.querySelector('.hw-hot').style.transform)&&c.sr.querySelector('.hw-puck')&&has(c,'st-heating')&&!c.sr.querySelector('.hw-photo'),c.wrap.className);}
+// #1005 : météo d'un lieu dans un autre fuseau (timezone)
+{const W=(cfg)=>{const el=document.createElement('appliance-weather-card');el.setConfig({entity:'weather.t',show_radar:false,animations:false,...cfg});document.getElementById('g').appendChild(el);
+  const h=hassOf([mk('weather.t','sunny',{temperature:27}),mk('sun.sun','above_horizon')],'en');h.locale.time_format='24';el.hass=h;return el;};
+ const hrs=(el)=>[...el.shadowRoot.getElementById('wcsun').textContent.matchAll(/(\d{1,2}):(\d\d)/g)].map(m=>+m[1]+m[2]/60);
+ const t=W({latitude:-17.6,longitude:-149.6,timezone:'Pacific/Tahiti'}),h=hrs(t);
+ ok('weather timezone: sunrise / sunset of Tahiti in Tahiti time (#1005)',h.length>=2&&h[0]>5&&h[0]<6.6&&h[1]>17.3&&h[1]<18.9,JSON.stringify(h));
+ const b=W({latitude:-17.6,longitude:-149.6,timezone:'Not/AZone'});
+ ok('weather timezone: unknown zone falls back to the browser zone without error (#1005)',hrs(b).length>=2&&b._tz()===undefined);
+}
 // #1004 : Raspberry Pi en serveur Home Assistant, boîtiers Home Assistant Green / Yellow
 {const U=(on)=>[mk('update.home_assistant_core_update',on?'on':'off',{installed_version:'2026.12.2',latest_version:on?'2026.12.3':'2026.12.2'}),mk('update.home_assistant_operating_system_update','off',{installed_version:'17.1',latest_version:'17.1'})];
  const pi=document.createElement('appliance-raspberry-pi-card');pi.setConfig({entity_cpu:'sensor.cpu'});document.getElementById('g').appendChild(pi);pi.hass=hassOf([mk('sensor.cpu',30),...U(false)],'en');
