@@ -657,7 +657,8 @@
     "backup": "Backup",
     "soc_min": "Carga mín.",
     "soc_max": "Carga máx.",
-    "mode": "Modo"
+    "mode": "Modo",
+    "pv": "Solar"
   },
   "ev_charger": {
     "name": "Carregador de veículo elétrico",
@@ -1792,6 +1793,10 @@
     "entity_charge_power": "Potência de carga da bateria (para a bateria)",
     "entity_discharge_power": "Potência de descarga da bateria (da bateria)",
     "battery_model_zendure_sf800_plus": "Zendure SolarFlow 800 Plus (foto)",
+    "battery_model_izypower_titan": "IZYPOWER Titan (desenho)",
+    "battery_entity_links": "Módulos de expansão (carga de cada módulo)",
+    "battery_entity_pv": "Entradas solares (potência FV)",
+    "battery_show_pv": "Bloco solar",
     "bulb_model": "Modelo de lâmpada (foto)",
     "bulb_model_drawing": "Desenho (padrão)",
     "shelly_case": "Cor da caixa (Shelly)",

@@ -657,7 +657,8 @@
     "backup": "Back-up",
     "soc_min": "Min. lading",
     "soc_max": "Max. lading",
-    "mode": "Modus"
+    "mode": "Modus",
+    "pv": "Zon"
   },
   "ev_charger": {
     "name": "Laadpaal",
@@ -1352,6 +1353,10 @@
     "battery_model_marstek_venus_e3": "Marstek Venus E 3.0 (foto)",
     "battery_model_zendure_ac2400": "Zendure SolarFlow 2400 AC+ (foto)",
     "battery_model_zendure_sf800_plus": "Zendure SolarFlow 800 Plus (foto)",
+    "battery_model_izypower_titan": "IZYPOWER Titan (tekening)",
+    "battery_entity_links": "Uitbreidingsmodules (lading per module)",
+    "battery_entity_pv": "Zonne-ingangen (PV-vermogen)",
+    "battery_show_pv": "Zon-tegel",
     "battery_entity_mode": "Bedrijfsmodus (select-entiteit)",
     "battery_show_mode": "Bedrijfsmodus tonen",
     "handle_color": "Kleur van de hendel",

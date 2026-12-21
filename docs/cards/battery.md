@@ -45,11 +45,38 @@ max_power: 800
 
 The entity names above are examples: use the ones of your integration.
 
+## IZYPOWER Titan (drawing)
+
+<p align="center"><img src="../1031-battery-izypower-titan.gif" width="420" alt="IZYPOWER Titan with two Link modules: charging then discharging"></p>
+
+`model: izypower_titan`: drawing of the **IZYPOWER Titan**, a black box whose green vertical strip fills with the state of charge (green / orange / red, it pulses while charging), and under it one bar per **Link** extension module with its own charge. A **Solar** tile adds the solar inputs (PV1 to PV4).
+
+With the community integration « izypower titan », the card finds the entities by their name (`entity_id` or displayed name) when you leave them empty:
+
+| Option | Entity found |
+|---|---|
+| `entity_soc` | `TITAN - Pile Average` |
+| `entity_discharge_power` | `TITAN - Discharging Power` (a negative value means charging) |
+| `entity_pv` | `TITAN - DC Input Power 1` to `4` (sum in the Solar tile) |
+| `entity_links` | every `LINK - SOC` (one Link module drawn per sensor, up to 4) |
+| `entity_temperature` | `TITAN - Inverter Temperature` |
+| `entity_mode` | `TITAN - Working Mode` |
+| `capacity_kwh` | `TITAN - Rated Capacity` (Wh or kWh) |
+
+Any entity chosen in the editor wins over the one found. If the direction is reversed (power shown as charge while the battery discharges), turn on `invert_power`.
+
+```yaml
+type: custom:appliance-battery-card
+model: izypower_titan
+```
+
 ## Options
 
 Every value tile can be hidden with its `show_…` option, and `language: fr|en|de|it|es|nb|nl|pl|ro|ru|sr|sr-Latn` forces the language. Temperatures follow `temperature_unit: C|F`, otherwise the unit of Home Assistant: each sensor is converted from its own unit, and temperature thresholds are entered in that unit (the defaults below are in °C and are converted, e.g. 40 °C → 104 °F).
 
-- `model`: `default` (the three drawn modules), `zendure_ac2400` (Zendure SolarFlow 2400 AC+, see below), `zendure_sf800_plus` (Zendure SolarFlow 800 Plus, see below) or `marstek_venus_e3` (cut-out photo of the **Marstek Venus E 3.0**: its light strip fills with the state of charge, in green / orange / red, and runs in the direction of the energy flow when charging or discharging; the percentage and state are shown on the black front)
+- `model`: `default` (the three drawn modules), `zendure_ac2400` (Zendure SolarFlow 2400 AC+, see below), `zendure_sf800_plus` (Zendure SolarFlow 800 Plus, see below), `izypower_titan` (IZYPOWER Titan drawing, see below) or `marstek_venus_e3` (cut-out photo of the **Marstek Venus E 3.0**: its light strip fills with the state of charge, in green / orange / red, and runs in the direction of the energy flow when charging or discharging; the percentage and state are shown on the black front)
+- `entity_links`: list of charge sensors (in %) of the extension modules, one Link module drawn per sensor with `model: izypower_titan`
+- `entity_pv`: list of solar input power sensors, added up in a **Solar** tile (`show_pv: false` hides it)
 - `count` (1 to 4, default 1): number of units drawn side by side with `model: marstek_venus_e3`, e.g. `2` for two batteries combined in a single charge sensor
 <p align="center"><img src="../battery-backup.png" width="560" alt="Marstek Venus E 3.0: backup socket lit at 185 W, off at 0 W"></p>
 

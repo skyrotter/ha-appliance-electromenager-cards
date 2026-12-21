@@ -657,7 +657,8 @@
     "backup": "Respaldo",
     "soc_min": "Carga mín.",
     "soc_max": "Carga máx.",
-    "mode": "Modo"
+    "mode": "Modo",
+    "pv": "Solar"
   },
   "ev_charger": {
     "name": "Cargador de coche eléctrico",
@@ -1352,6 +1353,10 @@
     "battery_model_marstek_venus_e3": "Marstek Venus E 3.0 (foto)",
     "battery_model_zendure_ac2400": "Zendure SolarFlow 2400 AC+ (foto)",
     "battery_model_zendure_sf800_plus": "Zendure SolarFlow 800 Plus (foto)",
+    "battery_model_izypower_titan": "IZYPOWER Titan (dibujo)",
+    "battery_entity_links": "Módulos de expansión (carga de cada módulo)",
+    "battery_entity_pv": "Entradas solares (potencia FV)",
+    "battery_show_pv": "Mosaico solar",
     "battery_entity_mode": "Modo de funcionamiento (entidad select)",
     "battery_show_mode": "Mostrar el modo de funcionamiento",
     "handle_color": "Color de la maneta",

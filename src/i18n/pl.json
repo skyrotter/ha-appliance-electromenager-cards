@@ -657,7 +657,8 @@
     "backup": "Zasilanie awaryjne",
     "soc_min": "Min. naładowanie",
     "soc_max": "Maks. naładowanie",
-    "mode": "Tryb"
+    "mode": "Tryb",
+    "pv": "Słońce"
   },
   "ev_charger": {
     "name": "Ładowarka EV",
@@ -1352,6 +1353,10 @@
     "battery_model_marstek_venus_e3": "Marstek Venus E 3.0 (zdjęcie)",
     "battery_model_zendure_ac2400": "Zendure SolarFlow 2400 AC+ (zdjęcie)",
     "battery_model_zendure_sf800_plus": "Zendure SolarFlow 800 Plus (zdjęcie)",
+    "battery_model_izypower_titan": "IZYPOWER Titan (rysunek)",
+    "battery_entity_links": "Moduły rozszerzeń (naładowanie każdego modułu)",
+    "battery_entity_pv": "Wejścia solarne (moc PV)",
+    "battery_show_pv": "Kafelek solarny",
     "battery_entity_mode": "Tryb pracy (encja select)",
     "battery_show_mode": "Pokaż tryb pracy",
     "handle_color": "Kolor uchwytu",

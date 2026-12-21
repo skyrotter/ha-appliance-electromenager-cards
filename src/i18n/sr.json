@@ -657,7 +657,8 @@
     "backup": "Резерва",
     "soc_min": "Мин. напуњеност",
     "soc_max": "Макс. напуњеност",
-    "mode": "Режим"
+    "mode": "Режим",
+    "pv": "Соларно"
   },
   "ev_charger": {
     "name": "Пуњач за електрична возила",
@@ -1352,6 +1353,10 @@
     "battery_model_marstek_venus_e3": "Marstek Venus E 3.0 (фотографија)",
     "battery_model_zendure_ac2400": "Zendure SolarFlow 2400 AC+ (фотографија)",
     "battery_model_zendure_sf800_plus": "Zendure SolarFlow 800 Plus (фотографија)",
+    "battery_model_izypower_titan": "IZYPOWER Titan (цртеж)",
+    "battery_entity_links": "Модули проширења (пуњење сваког модула)",
+    "battery_entity_pv": "Соларни улази (снага PV)",
+    "battery_show_pv": "Соларна плочица",
     "battery_entity_mode": "Режим рада (ентитет избора)",
     "battery_show_mode": "Прикажи режим рада",
     "handle_color": "Боја ручице",
