@@ -1037,6 +1037,8 @@
     "show_soil": "Afficher l'humidité du sol",
     "show_pump": "Afficher la pompe",
     "extra_tiles": "Tuiles supplémentaires (liste : entity, name, icon)",
+    "extra_controls": "Commandes supplémentaires (liste : entity, name, icon, visible, confirm)",
+    "extra_controls_collapsed": "Replier les commandes supplémentaires sur une ligne « Réglages »",
     "animations": "Animations",
     "battery_low": "Batterie faible (%)",
     "buffer_tank": "Ballon tampon",
@@ -4668,5 +4670,11 @@
     "f_entity_restart": "Redémarrer (button)",
     "f_color": "Couleur des voyants",
     "f_show_devices": "Afficher les tuiles des appareils"
+  },
+  "controls": {
+    "settings": "Réglages",
+    "confirm": "Touchez encore pour confirmer",
+    "decrease": "Diminuer",
+    "increase": "Augmenter"
   }
 }

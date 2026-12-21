@@ -265,6 +265,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(this._hass),
         { name: 'extra_tiles', selector: { object: {} } },
+        ...(window.applianceControlFields || []), // extra_controls (#1027)
         ent('entity', ['sensor', 'binary_sensor', 'input_boolean']),
         ent('entity_hour', 'sensor'), ent('entity_day', 'sensor'), ent('entity_week', 'sensor'), ent('entity_month', 'sensor'), ent('entity_year', 'sensor'),
         ent('entity_last', 'sensor'), ent('entity_battery', 'sensor'), ent('entity_signal', 'sensor'),

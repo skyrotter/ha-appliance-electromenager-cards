@@ -1037,6 +1037,8 @@
     "show_soil": "Bodenfeuchtigkeit anzeigen",
     "show_pump": "Pumpe anzeigen",
     "extra_tiles": "Zusätzliche Kacheln (Liste: Entität, Name, Symbol)",
+    "extra_controls": "Zusätzliche Bedienelemente (Liste: entity, name, icon, visible, confirm)",
+    "extra_controls_collapsed": "Zusätzliche Bedienelemente in eine Zeile „Einstellungen“ einklappen",
     "animations": "Animationen",
     "battery_low": "Akku schwach (%)",
     "buffer_tank": "Pufferspeicher",
@@ -4668,5 +4670,11 @@
     "f_show_door": "Tür anzeigen",
     "f_show_spare": "Reserveschalter anzeigen",
     "f_animations": "Animationen"
+  },
+  "controls": {
+    "settings": "Einstellungen",
+    "confirm": "Zum Bestätigen erneut tippen",
+    "decrease": "Verringern",
+    "increase": "Erhöhen"
   }
 }

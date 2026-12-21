@@ -1037,6 +1037,8 @@
     "show_soil": "Pokaż wilgotność gleby",
     "show_pump": "Pokaż pompę",
     "extra_tiles": "Dodatkowe kafelki (lista: encja, nazwa, ikona)",
+    "extra_controls": "Dodatkowe sterowanie (lista: entity, name, icon, visible, confirm)",
+    "extra_controls_collapsed": "Zwiń dodatkowe sterowanie do wiersza „Ustawienia”",
     "animations": "Animacje",
     "battery_low": "Niski poziom baterii (%)",
     "buffer_tank": "Zbiornik buforowy",
@@ -4668,5 +4670,11 @@
     "f_entity_tire_warning_fr": "Ostrzeżenie o oponie, przód prawa",
     "f_entity_tire_warning_rl": "Ostrzeżenie o oponie, tył lewa",
     "f_entity_tire_warning_rr": "Ostrzeżenie o oponie, tył prawa"
+  },
+  "controls": {
+    "settings": "Ustawienia",
+    "confirm": "Stuknij ponownie, aby potwierdzić",
+    "decrease": "Zmniejsz",
+    "increase": "Zwiększ"
   }
 }

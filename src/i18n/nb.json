@@ -1037,6 +1037,8 @@
     "show_soil": "Vis jordfuktigheten",
     "show_pump": "Vis pumpen",
     "extra_tiles": "Ekstra ruter (liste: entitet, navn, ikon)",
+    "extra_controls": "Ekstra kontroller (liste: entity, name, icon, visible, confirm)",
+    "extra_controls_collapsed": "Fold de ekstra kontrollene sammen til en linje «Innstillinger»",
     "animations": "Animasjoner",
     "battery_low": "Lavt batteri (%)",
     "buffer_tank": "Akkumulatortank",
@@ -4668,5 +4670,11 @@
     "f_show_uploaded": "Rute for lastet opp",
     "f_show_uptime": "Rute for siden omstart",
     "f_show_orientation": "Retningsrute"
+  },
+  "controls": {
+    "settings": "Innstillinger",
+    "confirm": "Trykk igjen for å bekrefte",
+    "decrease": "Reduser",
+    "increase": "Øk"
   }
 }

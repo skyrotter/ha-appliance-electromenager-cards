@@ -1037,6 +1037,8 @@
     "show_soil": "Показать влажность почвы",
     "show_pump": "Показать насос",
     "extra_tiles": "Дополнительные плитки (список: entity, name, icon)",
+    "extra_controls": "Дополнительные элементы управления (список: entity, name, icon, visible, confirm)",
+    "extra_controls_collapsed": "Свернуть дополнительные элементы управления в строку «Настройки»",
     "animations": "Анимации",
     "battery_low": "Низкий заряд (%)",
     "buffer_tank": "Буферный бак",
@@ -4668,5 +4670,11 @@
     "f_entity_tire_warning_fr": "Предупреждение о шине, переднее правое",
     "f_entity_tire_warning_rl": "Предупреждение о шине, заднее левое",
     "f_entity_tire_warning_rr": "Предупреждение о шине, заднее правое"
+  },
+  "controls": {
+    "settings": "Настройки",
+    "confirm": "Нажмите ещё раз для подтверждения",
+    "decrease": "Уменьшить",
+    "increase": "Увеличить"
   }
 }

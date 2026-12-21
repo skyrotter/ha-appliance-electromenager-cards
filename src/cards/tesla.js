@@ -501,6 +501,7 @@ button:hover{filter:brightness(1.2)}button:focus-visible{outline:2px solid var(-
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceActionFields,
+        ...(window.applianceControlFields || []), // extra_controls (#1027)
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [
           bool('show_openings'), bool('show_range'), bool('show_battery'), bool('show_location'), bool('show_details'), bool('show_session'),

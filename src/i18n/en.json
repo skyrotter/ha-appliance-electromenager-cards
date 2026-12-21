@@ -1037,6 +1037,8 @@
     "show_soil": "Show the soil moisture",
     "show_pump": "Show the pump",
     "extra_tiles": "Extra tiles (list: entity, name, icon)",
+    "extra_controls": "Extra controls (list: entity, name, icon, visible, confirm)",
+    "extra_controls_collapsed": "Fold the extra controls into a \"Settings\" line",
     "animations": "Animations",
     "battery_low": "Low battery (%)",
     "buffer_tank": "Buffer tank",
@@ -4668,5 +4670,11 @@
     "f_entity_restart": "Restart (button)",
     "f_color": "LED colour",
     "f_show_devices": "Show the device tiles"
+  },
+  "controls": {
+    "settings": "Settings",
+    "confirm": "Tap again to confirm",
+    "decrease": "Decrease",
+    "increase": "Increase"
   }
 }

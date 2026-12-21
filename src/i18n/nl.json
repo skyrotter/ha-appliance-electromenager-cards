@@ -1037,6 +1037,8 @@
     "show_soil": "Bodemvocht tonen",
     "show_pump": "Pomp tonen",
     "extra_tiles": "Extra tegels (lijst: entiteit, naam, pictogram)",
+    "extra_controls": "Extra bediening (lijst: entity, name, icon, visible, confirm)",
+    "extra_controls_collapsed": "Extra bediening inklappen tot een regel \"Instellingen\"",
     "animations": "Animaties",
     "battery_low": "Batterij bijna leeg (%)",
     "buffer_tank": "Buffervat",
@@ -4668,5 +4670,11 @@
     "f_show_uploaded": "Tegel geüpload",
     "f_show_uptime": "Tegel sinds herstart",
     "f_show_orientation": "Oriëntatietegel"
+  },
+  "controls": {
+    "settings": "Instellingen",
+    "confirm": "Tik nogmaals om te bevestigen",
+    "decrease": "Verlagen",
+    "increase": "Verhogen"
   }
 }

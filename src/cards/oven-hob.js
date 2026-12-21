@@ -126,6 +126,7 @@ ha-card.on{--oh-c:#ff7043}
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceActionFields,
         { name: 'extra_tiles', selector: { object: {} } },
+        ...(window.applianceControlFields || []), // extra_controls (#1027)
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_power'), bool('show_energy'), bool('show_cost')] },
       ];

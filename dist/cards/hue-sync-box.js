@@ -217,6 +217,7 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(this._hass),
         { name: 'extra_tiles', selector: { object: {} } },
+        ...(window.applianceControlFields || []), // extra_controls (#1027)
         ent('entity_power', 'switch'), ent('entity_sync', 'switch'), ent('entity_dolby', 'switch'),
         ent('entity_brightness', 'number'),
         ent('entity_area', 'select'), ent('entity_intensity', 'select'), ent('entity_mode', 'select'), ent('entity_input', 'select'), ent('entity_led', 'select'),

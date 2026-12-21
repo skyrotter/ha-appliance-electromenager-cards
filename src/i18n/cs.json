@@ -1037,6 +1037,8 @@
     "show_soil": "Zobrazit vlhkost půdy",
     "show_pump": "Zobrazit čerpadlo",
     "extra_tiles": "Další dlaždice (seznam: entity, name, icon)",
+    "extra_controls": "Další ovládací prvky (seznam: entity, name, icon, visible, confirm)",
+    "extra_controls_collapsed": "Sbalit další ovládací prvky do řádku „Nastavení“",
     "animations": "Animace",
     "battery_low": "Slabá baterie (%)",
     "buffer_tank": "Akumulační nádrž",
@@ -4668,5 +4670,11 @@
     "f_entity_tire_warning_fr": "Varování pneumatiky vpravo vpředu",
     "f_entity_tire_warning_rl": "Varování pneumatiky vlevo vzadu",
     "f_entity_tire_warning_rr": "Varování pneumatiky vpravo vzadu"
+  },
+  "controls": {
+    "settings": "Nastavení",
+    "confirm": "Klepněte znovu pro potvrzení",
+    "decrease": "Snížit",
+    "increase": "Zvýšit"
   }
 }

@@ -1070,6 +1070,8 @@
     "show_soil": "Mostrar umidade do solo",
     "show_pump": "Mostrar bomba",
     "extra_tiles": "Blocos adicionais (lista: entity, name, icon)",
+    "extra_controls": "Controles adicionais (lista: entity, name, icon, visible, confirm)",
+    "extra_controls_collapsed": "Recolher os controles adicionais em uma linha \"Configurações\"",
     "animations": "Animações",
     "battery_low": "Bateria fraca (%)",
     "buffer_tank": "Tanque de inércia",
@@ -4668,5 +4670,11 @@
     "f_entity_restart": "Reiniciar (button)",
     "f_color": "Cor dos LEDs",
     "f_show_devices": "Mostrar os blocos de dispositivos"
+  },
+  "controls": {
+    "settings": "Configurações",
+    "confirm": "Toque novamente para confirmar",
+    "decrease": "Diminuir",
+    "increase": "Aumentar"
   }
 }

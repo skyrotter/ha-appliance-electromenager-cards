@@ -389,6 +389,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}.compact .head{fl
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(this._hass),
         { name: 'extra_tiles', selector: { object: {} } },
+        ...(window.applianceControlFields || []), // extra_controls (#1027)
         { type: 'grid', name: '', schema: [num('trend_hours', 1, 168, 1, 24, 'h'), num('tilt', 0, 60, 1, undefined, '°')] },
         ...window.applianceActionFields,
         window.applianceLanguageField(T),

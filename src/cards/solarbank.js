@@ -536,6 +536,7 @@ ha-card .unit.uchg .gauge,ha-card .unit.udis .gauge{animation:sbpulse 2.4s ease-
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(this._hass),
         { name: 'extra_tiles', selector: { object: {} } },
+        ...(window.applianceControlFields || []), // extra_controls (#1027)
         ent('entity_soc', 'sensor'), ent('entity_solar', 'sensor'), ent('entity_output', 'sensor'), ent('entity_battery_power', 'sensor'), ent('entity_home', 'sensor'),
         ent('entity_third_party', 'sensor'), ent('entity_daily_yield', 'sensor'), ent('entity_total_yield', 'sensor'), ent('entity_forecast', 'sensor'),
         ent('entity_capacity', ['sensor', 'number', 'input_number']), ent('entity_expansion', ['sensor', 'number', 'input_number']),

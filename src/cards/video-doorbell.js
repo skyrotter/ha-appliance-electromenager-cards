@@ -393,6 +393,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         ent('entity_light', ['light', 'switch', 'input_boolean']),
         ent('entity_night', ['binary_sensor', 'switch', 'sensor']),
         { name: 'extra_tiles', selector: { object: {} } },
+        ...(window.applianceControlFields || []), // extra_controls (#1027)
         { type: 'grid', name: '', schema: [num('ring_duration', 5, 300, 5, 30, 's'), num('battery_low', 1, 50, 1, 20, '%')] },
         { name: 'confirm_unlock', selector: { boolean: {} }, default: true },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },

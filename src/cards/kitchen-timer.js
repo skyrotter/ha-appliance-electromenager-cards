@@ -181,6 +181,7 @@ button ha-icon{--mdc-icon-size:18px}button.main{background:var(--kt-c);color:#ff
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceActionFields,
+        ...(window.applianceControlFields || []), // extra_controls (#1027)
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [{ name: 'show_presets', selector: { boolean: {} }, default: true }, { name: 'animations', selector: { boolean: {} }, default: true }] },
       ];

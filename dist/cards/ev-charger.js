@@ -80,6 +80,7 @@ class ApplianceEvChargerCard extends HTMLElement {
           { name: 'show_miles', selector: { boolean: {} }, default: true },
         ] },
         ...window.applianceActionFields,
+        ...(window.applianceControlFields || []), // extra_controls (#1027)
         window.applianceLanguageField(I18N_EV),
       ],
       computeLabel: (s) => window.applianceEditorLabel(s.name),

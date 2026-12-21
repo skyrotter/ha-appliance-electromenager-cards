@@ -51,6 +51,7 @@ class ApplianceRobotMowerCard extends HTMLElement {
         { name: 'layout', selector: { select: { mode: 'dropdown', options: ['default', 'compact'] } } },
         { name: 'image', selector: { text: {} } },
         ...window.applianceActionFields,
+        ...(window.applianceControlFields || []), // extra_controls (#1027)
         window.applianceLanguageField(I18N_MOW),
       ],
       computeLabel: (s) => window.applianceEditorLabel(s.name),
