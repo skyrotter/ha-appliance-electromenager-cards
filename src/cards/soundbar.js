@@ -18,7 +18,7 @@
 :host{display:block}:host{height:100%} ha-card{height:100%;box-sizing:border-box}
 ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sb-ok:var(--appliance-ok-color,#43a047);--sb-alert:var(--appliance-alert-color,#db4437);
   --sb-warn:var(--appliance-warn-color,#ffa000);--sb-cold:var(--appliance-cold-color,#2b9af9);--sb-c:#9aa3ad}
-.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px}
+.head{display:flex;flex-wrap:wrap;align-items:center;align-content:flex-start;justify-content:space-between;gap:4px 8px;min-height:var(--ac-head-min,0)}
 .title{flex:1 1 0;min-width:min(100%,8em);font-size:14px;line-height:1.3;font-weight:500;color:var(--primary-text-color);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:break-word}
 .badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:12px;background:var(--secondary-background-color);color:var(--secondary-text-color);white-space:nowrap}
 ha-card.playing{--sb-c:var(--sb-cold)}ha-card.paused,ha-card.on{--sb-c:var(--sb-ok)}ha-card.muted{--sb-c:var(--sb-warn)}

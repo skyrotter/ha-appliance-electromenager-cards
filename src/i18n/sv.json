@@ -1883,7 +1883,8 @@
     "tile_size": "Textstorlek i rutorna (px, standard 14)",
     "emitter_dhw": "Varmvattenberedare",
     "entity_dhw_target": "Börvärde varmvatten (valfritt)",
-    "bulb_shape_a60": "Päronlampa (E27, standard)"
+    "bulb_shape_a60": "Päronlampa (E27, standard)",
+    "header_lines": "Rubrikhöjd (rader, för att linjera en rad kort)"
   },
   "light": {
     "white_warm": "Varmvit",

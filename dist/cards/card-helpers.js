@@ -238,6 +238,10 @@
     const tp = cfg && cfg.tiles_position;
     if (tp === 'top' || tp === 'left' || tp === 'right' || tp === 'bottom') el.setAttribute('tiles-pos', tp); else el.removeAttribute('tiles-pos');
     queueMicrotask(() => window.applianceTilePos && window.applianceTilePos(el));
+    // header_lines (#926) : hauteur réservée à l'en-tête, en lignes (1 à 4), pour aligner les dessins d'une rangée de cartes dont les titres
+    // font 1, 2 ou 3 lignes (titre long, badge renvoyé dessous) ; une ligne = 1,3 × la taille du titre, au moins 20 px
+    const hl = Number(cfg && cfg.header_lines);
+    if (hl >= 1 && hl <= 4) el.style.setProperty('--ac-head-min', `calc(${Math.round(hl)} * max(20px, 1.3 * var(--ac-title-size, 14px)))`); else el.style.removeProperty('--ac-head-min');
     // title_layout: stacked → ancienne disposition des cartes de base (titre puis état, empilés) ; par défaut titre à gauche et état à droite
     if (cfg && cfg.title_layout === 'stacked') el.setAttribute('title-layout', 'stacked'); else el.removeAttribute('title-layout');
   };
@@ -291,6 +295,7 @@
   };
   window.applianceTileFields = (hass) => [
     { name: 'show_tiles', selector: { boolean: {} }, default: true },
+    { name: 'header_lines', selector: { number: { min: 1, max: 4, step: 1, mode: 'box' } } },
     { name: 'tile_background', selector: { select: { mode: 'dropdown', options: [
       { value: 'transparent', label: window.applianceEditorLabel('tile_bg_transparent', hass) }, { value: 'theme', label: window.applianceEditorLabel('tile_bg_theme', hass) }, { value: 'none', label: window.applianceEditorLabel('tile_bg_none', hass) }] } } },
     { name: 'tile_transparent', selector: { boolean: {} } },
@@ -483,4 +488,4 @@ ha-card.offline{--ac-off:var(--appliance-warn-color,#ffa000);outline:2px dashed 
   };
 })();
 
-window.__acHelpers="bd7a8d664930";
+window.__acHelpers="cf724ada7b6e";

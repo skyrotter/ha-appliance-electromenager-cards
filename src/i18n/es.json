@@ -1870,7 +1870,8 @@
     "distance_full": "Distancia con el depósito lleno (unidad del sensor)",
     "tile_size": "Tamaño del texto de las casillas (px, 14 por defecto)",
     "emitter_dhw": "Depósito de agua caliente",
-    "entity_dhw_target": "Consigna de agua caliente (opcional)"
+    "entity_dhw_target": "Consigna de agua caliente (opcional)",
+    "header_lines": "Altura del encabezado (líneas, para alinear una fila de tarjetas)"
   },
   "light": {
     "ceiling_globe": "Plafón globo",

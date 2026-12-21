@@ -1883,7 +1883,8 @@
     "tile_size": "Tamanho do texto dos blocos (px, predefinição 14)",
     "emitter_dhw": "Depósito de água quente",
     "entity_dhw_target": "Setpoint da água quente (opcional)",
-    "bulb_shape_a60": "Lâmpada pera (E27, predefinição)"
+    "bulb_shape_a60": "Lâmpada pera (E27, predefinição)",
+    "header_lines": "Altura do cabeçalho (linhas, para alinhar uma fila de cartões)"
   },
   "light": {
     "ceiling_globe": "Candeeiro de teto globo",

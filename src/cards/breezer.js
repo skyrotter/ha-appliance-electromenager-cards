@@ -17,7 +17,7 @@
 ha-card{height:100%;box-sizing:border-box;display:block;padding:10px 12px 12px;overflow:hidden;
   --bz-ok:var(--appliance-ok-color,#2fd27a);--bz-cold:var(--appliance-cold-color,#29b6f6);--bz-heat:var(--appliance-heat-color,#ff8a3d);
   --bz-warn:var(--appliance-warn-color,#ffb300);--bz-alert:var(--appliance-alert-color,#db4437);--bz-aq:var(--bz-ok);--spd:1}
-.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px}
+.head{display:flex;flex-wrap:wrap;align-items:center;align-content:flex-start;justify-content:space-between;gap:4px 8px;min-height:var(--ac-head-min,0)}
 .title{flex:1 1 0;min-width:min(100%,8em);font-size:14px;line-height:1.3;font-weight:500;color:var(--primary-text-color);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:break-word}
 .badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:12px;background:var(--secondary-background-color);color:var(--secondary-text-color);white-space:nowrap}
 .ventilating .badge,.boost .badge{background:color-mix(in srgb,var(--bz-cold) 22%,transparent);color:var(--bz-cold)}
