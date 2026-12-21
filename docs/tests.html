@@ -62,6 +62,16 @@ c=card('dryer',{entity:'sensor.d'},[mk('sensor.d','Refroidissement')]); ok('drye
 c=card('dishwasher',{entity:'sensor.d'},[mk('sensor.d','Séchage')]); ok('dishwasher drying phase',has(c,'ph-dry'),c.wrap.className);
 c=card('dishwasher',{entity:'sensor.d'},[mk('sensor.d','running')]); ok('dishwasher wash phase',has(c,'ph-wash'),c.wrap.className);
 // Home Connect: raw program keys start with "laundry_" (contains "dry"), the washer must stay in the wash phase
+// #1008 : taille du titre et des tuiles (title_size, title_bold, tile_size) sur la couverture chauffante et les cartes de base
+{let c=card('heated-blanket',{entity_status:'switch.b',entity_power:'sensor.p',title_size:20,title_bold:true,tile_size:18},[mk('switch.b','on'),mk('sensor.p',80,{unit_of_measurement:'W'})]);
+ const cs=(el)=>getComputedStyle(el),t=c.sr.querySelector('.title'),v=c.sr.querySelector('.tile .v'),l=c.sr.querySelector('.tile .l');
+ ok('blanket title_size / title_bold (#1008)',cs(t).fontSize==='20px'&&cs(t).fontWeight==='600',cs(t).fontSize+' '+cs(t).fontWeight);
+ ok('blanket tile_size: value 18 px, label 14 px (#1008)',!!v&&cs(v).fontSize==='18px'&&cs(l).fontSize==='14px',v&&cs(v).fontSize+' '+cs(l).fontSize);
+ c=card('heated-blanket',{entity_status:'switch.b',entity_power:'sensor.p'},[mk('switch.b','on'),mk('sensor.p',80,{unit_of_measurement:'W'})]);
+ ok('blanket default sizes unchanged (#1008)',getComputedStyle(c.sr.querySelector('.title')).fontSize==='14px'&&getComputedStyle(c.sr.querySelector('.tile .v')).fontSize==='14px');
+ c=card('washer',{power:'sensor.p',tile_size:16},[mk('sensor.p',500,{unit_of_measurement:'W'})]);
+ const wv=c.sr.querySelector('.tile .val'); ok('washer tile_size 16 px (#1008)',!!wv&&getComputedStyle(wv).fontSize==='16px',wv&&getComputedStyle(wv).fontSize);
+}
 // #1007 : ascenseur de vidéoprojecteur
 {const W=(st,a={})=>mk('cover.lift',st,a),wr=(c)=>c.sr.getElementById('wrap');
  let c=card('projector-lift',{entity:'cover.lift'},[W('open',{current_position:100,supported_features:15})],'fr');

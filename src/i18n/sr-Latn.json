@@ -1878,7 +1878,8 @@
     "show_alerts": "Prikaži upozorenja",
     "entity_distance": "Izmereno rastojanje do vode (ultrazvučni senzor)",
     "distance_empty": "Rastojanje kada je prazan (jedinica senzora)",
-    "distance_full": "Rastojanje kada je pun (jedinica senzora)"
+    "distance_full": "Rastojanje kada je pun (jedinica senzora)",
+    "tile_size": "Veličina teksta pločica (px, podrazumevano 14)"
   },
   "light": {
     "white_warm": "Toplo bela",

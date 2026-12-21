@@ -7821,6 +7821,7 @@ function buildForm(kind) {
           { name: "vertical_align", selector: { select: { mode: "dropdown", options: [{ value: "top", label: tr(null, "valign_top") }, { value: "center", label: tr(null, "valign_center") }] } } },
           { name: "title_size", selector: { number: { min: 10, max: 28, step: 1, mode: "box", unit_of_measurement: "px" } } },
           { name: "title_bold", selector: { boolean: {} } },
+          { name: "tile_size", selector: { number: { min: 8, max: 32, step: 1, mode: "box", unit_of_measurement: "px" } } },
           { name: "title_layout", selector: { select: { mode: "dropdown", options: [{ value: "inline", label: tr(null, "header_inline") }, { value: "stacked", label: tr(null, "header_stacked") }] } } },
           { name: "illustration_position", selector: { select: { mode: "dropdown", options: [{ value: "center", label: tr(null, "illus_pos_center") }, { value: "left", label: tr(null, "illus_pos_left") }, { value: "right", label: tr(null, "illus_pos_right") }] } } },
           ...(window.applianceTileFields ? window.applianceTileFields() : []), // absent tant que le morceau editor-labels n'est pas chargé
@@ -8232,9 +8233,9 @@ font-size: 11.5px; line-height: 1.3; color: #fff; background: var(--ac-alert); b
 .tile > .val, .tile > .lbl, .tile.extra > .v, .tile.extra > .l { position: relative; z-index: 1; }
 .tile.extra { flex-direction: column-reverse; }
 :host([tile-order="name"]) .tile.extra { flex-direction: column; }
-.tile.extra .l { display: flex; align-items: center; gap: 3px; font-size: 11px; color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.tile.extra .l { display: flex; align-items: center; gap: 3px; font-size: var(--ac-tile-label-size, 11px); color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .tile.extra .l ha-icon { --mdc-icon-size: 13px; flex: none; }
-.tile.extra .v { font-size: 14px; font-weight: 600; color: var(--primary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile.extra .v { font-size: var(--ac-tile-value-size, 14px); font-weight: 600; color: var(--primary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tile.extra .v small { font-size: 11px; font-weight: 500; color: var(--secondary-text-color); margin-left: 2px; }
 .wrap.layout-split .tile.extra .v { font-size: 11.5px !important; font-weight: 700 !important; line-height: 1.1 !important; }
 .wrap.layout-split .tile.extra .l { font-size: 8px !important; gap: 2.5px !important; line-height: 1 !important; margin-top: 1.5px !important; }
@@ -8243,8 +8244,8 @@ font-size: 11.5px; line-height: 1.3; color: #fff; background: var(--ac-alert); b
 .tile-spark .spark-line { fill: none; stroke: var(--spark-c, var(--c)); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; opacity: .75; }
 :host([tile-order="name"]) .tile { flex-direction: column-reverse; }
 .tile:hover { background: var(--ac-tile-bg, rgba(127,127,127,.16)); filter: brightness(.96); }
-.val { font-size: 14px; font-weight: 600; color: var(--primary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lbl { display: flex; align-items: center; gap: 3px; font-size: 11px; color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.val { font-size: var(--ac-tile-value-size, 14px); font-weight: 600; color: var(--primary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lbl { display: flex; align-items: center; gap: 3px; font-size: var(--ac-tile-label-size, 11px); color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wrap:not(.layout-split) .tile.yday .lbl { white-space: normal; }
 .lbl ha-icon { --mdc-icon-size: 13px; flex: none; }
 .tile.warn .val, .tile.warn .lbl { color: var(--ac-alert); }
@@ -10211,11 +10212,11 @@ console.info(`%c HA-APPLIANCE-CARDS %c v${VERSION} `,
   // Les cartes appelleraient des fonctions absentes (« Erreur de configuration », #990) : on le recharge à une adresse jamais vue.
   const freshHelpers = async () => {
     for (const d of [0, 800, 2500]) {
-      if (w.__acHelpers === "d5c8f731bc06") return;
+      if (w.__acHelpers === "bd7a8d664930") return;
       await new Promise((r) => setTimeout(r, d));
       try { await import(new URL(`cards/card-helpers.js?v=1.296.0&t=${Date.now()}`, base).href); } catch (e) { /* essai suivant */ }
     }
-    if (w.__acHelpers !== "d5c8f731bc06") console.warn("ha-appliance-electromenager-cards: card-helpers.js is out of date, clear the browser cache");
+    if (w.__acHelpers !== "bd7a8d664930") console.warn("ha-appliance-electromenager-cards: card-helpers.js is out of date, clear the browser cache");
   };
   const chunkPromises = new Map();
   const loadChunk = (name) => {

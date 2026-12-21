@@ -67,9 +67,9 @@ svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .tile > .val, .tile > .lbl, .tile.extra > .v, .tile.extra > .l { position: relative; z-index: 1; }
 .tile.extra { flex-direction: column-reverse; }
 :host([tile-order="name"]) .tile.extra { flex-direction: column; }
-.tile.extra .l { display: flex; align-items: center; gap: 3px; font-size: 11px; color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.tile.extra .l { display: flex; align-items: center; gap: 3px; font-size: var(--ac-tile-label-size, 11px); color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .tile.extra .l ha-icon { --mdc-icon-size: 13px; flex: none; }
-.tile.extra .v { font-size: 14px; font-weight: 600; color: var(--primary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile.extra .v { font-size: var(--ac-tile-value-size, 14px); font-weight: 600; color: var(--primary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tile.extra .v small { font-size: 11px; font-weight: 500; color: var(--secondary-text-color); margin-left: 2px; }
 .wrap.layout-split .tile.extra .v { font-size: 11.5px !important; font-weight: 700 !important; line-height: 1.1 !important; }
 .wrap.layout-split .tile.extra .l { font-size: 8px !important; gap: 2.5px !important; line-height: 1 !important; margin-top: 1.5px !important; }
@@ -79,8 +79,8 @@ svg { width: 100%; height: 100%; display: block; overflow: visible; }
 /* tile_order: name → nom au-dessus de la valeur (ordre historique de ces cartes : valeur au-dessus) */
 :host([tile-order="name"]) .tile { flex-direction: column-reverse; }
 .tile:hover { background: var(--ac-tile-bg, rgba(127,127,127,.16)); filter: brightness(.96); }
-.val { font-size: 14px; font-weight: 600; color: var(--primary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lbl { display: flex; align-items: center; gap: 3px; font-size: 11px; color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.val { font-size: var(--ac-tile-value-size, 14px); font-weight: 600; color: var(--primary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lbl { display: flex; align-items: center; gap: 3px; font-size: var(--ac-tile-label-size, 11px); color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* « Hier x kWh » : passe à la ligne sur une tuile étroite au lieu de couper l'unité */
 .wrap:not(.layout-split) .tile.yday .lbl { white-space: normal; }
 .lbl ha-icon { --mdc-icon-size: 13px; flex: none; }

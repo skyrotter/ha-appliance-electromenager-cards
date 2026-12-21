@@ -23,7 +23,7 @@ Every entity is optional: a smart plug with a power sensor is enough for a conve
 | `tap_action: toggle` | a tap on the blanket switches the zone you tap on or off (left / right half on a double blanket, the whole blanket otherwise); the hand control and cord keep the normal action. With an `entity` in the action, the plain toggle of that entity applies instead |
 | `show_sparklines` (false) | 24 h mini curve in the power and temperature tiles |
 | `show_status`, `show_buttons`, `show_slider`, `show_power`, `show_energy`, `show_cost`, `show_temp`, `show_target`, `show_level`, `show_timer`, `show_auto_off` | turn the badge, the buttons, the slider and each tile on or off (a tile without an entity is hidden anyway) |
-| `fabric_color`, `compact`, `animations`, `labels`, `language`, `illustration_size`, `transparent`, `temperature_unit`, `tap_action`, `hold_action` | same as the other cards (`fabric_color`: name, `#hex` or `rgb()`) |
+| `fabric_color`, `compact`, `animations`, `labels`, `language`, `illustration_size`, `transparent`, `title_size`, `title_bold`, `tile_size`, `temperature_unit`, `tap_action`, `hold_action` | same as the other cards (`fabric_color`: name, `#hex` or `rgb()`) |
 
 > With a plug, a blanket whose own thermostat has switched off (0 W while the plug is on) is shown as **Ready**.
 

@@ -1878,7 +1878,8 @@
     "show_alerts": "Mostrar alertas",
     "entity_distance": "Distância medida até à água (sensor ultrassónico)",
     "distance_empty": "Distância com o depósito vazio (unidade do sensor)",
-    "distance_full": "Distância com o depósito cheio (unidade do sensor)"
+    "distance_full": "Distância com o depósito cheio (unidade do sensor)",
+    "tile_size": "Tamanho do texto dos blocos (px, predefinição 14)"
   },
   "light": {
     "ceiling_globe": "Candeeiro de teto globo",

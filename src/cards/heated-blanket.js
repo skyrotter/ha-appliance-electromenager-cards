@@ -21,7 +21,7 @@
 ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--hb-heat:var(--appliance-heat-color,#ff6a2a);--hb-ok:var(--appliance-ok-color,#43a047);
   --hb-alert:var(--appliance-alert-color,#db4437);--hb-fabric:#c9b9a8}
 .head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px}
-.title{flex:1 1 0;min-width:min(100%,8em);font-size:14px;line-height:1.3;font-weight:500;color:var(--primary-text-color);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:break-word}
+.title{flex:1 1 0;min-width:min(100%,8em);font-size:var(--ac-title-size,14px);line-height:1.3;font-weight:var(--ac-title-weight,500);color:var(--primary-text-color);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:break-word}
 .badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:12px;background:var(--secondary-background-color);color:var(--secondary-text-color);white-space:nowrap}
 .heating .badge{background:color-mix(in srgb,var(--hb-heat) 22%,transparent);color:var(--hb-heat)}
 .ready .badge{background:color-mix(in srgb,var(--hb-ok) 22%,transparent);color:var(--hb-ok)}
@@ -49,21 +49,21 @@ svg.blk{display:block;flex:0 1 calc(240px * var(--illus-scale,1));width:calc(240
 .tile .spk{position:absolute;left:0;right:0;bottom:0;width:100%;height:62%;pointer-events:none;z-index:0;display:block}.tile .spk:empty{display:none}
 .tile .spk .sa{fill:var(--spk-c);opacity:.14}.tile .spk .sl{fill:none;stroke:var(--spk-c);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke;opacity:.75}
 :host([tile-order="value"]) .tile{flex-direction:column-reverse}:host([tile-order="value"]) .tile .v{margin:0 0 2px}
-.tile .l{display:flex;align-items:center;justify-content:center;gap:3px;font-size:10px;line-height:14px;color:var(--secondary-text-color);min-width:0}
+.tile .l{display:flex;align-items:center;justify-content:center;gap:3px;font-size:var(--ac-tile-label-size,10px);line-height:14px;color:var(--secondary-text-color);min-width:0}
 .tile .l span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tile .l ha-icon{--mdc-icon-size:13px;flex:none}
-.tile .v{font-size:14px;line-height:18px;font-weight:600;color:var(--primary-text-color);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .v{font-size:var(--ac-tile-value-size,14px);line-height:1.3;font-weight:600;color:var(--primary-text-color);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile .v small{font-size:10px;font-weight:400;color:var(--secondary-text-color);margin-left:2px}
 .tile.hide{display:none}.tile.warn .v{color:var(--hb-heat)}
 /* ---- compact : petits emplacements fixes ; l'illustration prend la hauteur restante, tuiles en colonne, sans réglages ---- */
 ha-card.compact{display:flex;flex-direction:column;padding:6px}
-.compact .head{flex:none;gap:4px}.compact .title{font-size:12px;line-height:16px}.compact .badge{font-size:10px;padding:0 6px}
+.compact .head{flex:none;gap:4px}.compact .title{font-size:var(--ac-title-size,12px);line-height:1.3}.compact .badge{font-size:10px;padding:0 6px}
 .compact .body{flex:1 1 auto;min-height:0;flex-wrap:nowrap;gap:6px;margin-top:3px;align-items:stretch}
 .compact svg.blk{flex:1 1 0;min-width:0;width:auto;height:100%;max-width:none;margin:0}
 .compact .side{flex:0 0 42%;display:flex;flex-direction:column;justify-content:center}
 .compact .stp{display:none}.compact .ctl{margin-bottom:3px}.compact .ctl button{padding:3px 10px}
 .compact .tiles{grid-template-columns:1fr;gap:3px}
-.compact .tile{padding:2px 5px;border-radius:8px}.compact .tile .l ha-icon{--mdc-icon-size:12px}.compact .tile .v{font-size:12px;line-height:15px;margin-top:0}
+.compact .tile{padding:2px 5px;border-radius:8px}.compact .tile .l ha-icon{--mdc-icon-size:12px}.compact .tile .v{font-size:var(--ac-tile-value-size,12px);line-height:1.25;margin-top:0}
 /* ---- illustration ---- */
 .fab{fill:url(#hbfab)}.hem{fill:var(--hb-fabric);filter:brightness(1.12)}.edge{fill:var(--hb-fabric);filter:brightness(.72)}
 .qt{fill:none;stroke:#fff;stroke-opacity:.38;stroke-width:1;stroke-dasharray:3 3}
@@ -554,6 +554,9 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },
+        { name: 'title_size', selector: { number: { min: 10, max: 28, step: 1, mode: 'box', unit_of_measurement: 'px' } } },
+        { name: 'title_bold', selector: { boolean: {} } },
+        { name: 'tile_size', selector: { number: { min: 8, max: 32, step: 1, mode: 'box', unit_of_measurement: 'px' } } },
         { name: 'fabric_color', selector: { text: {} } },
         ...window.applianceTileFields(this._hass),
         { name: 'extra_tiles', selector: { object: {} } },
