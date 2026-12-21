@@ -2628,7 +2628,11 @@ ok('no page errors',__errors.length===0,__errors.join('; '));
  c=card('ps5',{entity:'media_player.ps5'},[mk('media_player.ps5','playing',{media_title:'Astro Bot'})]); ok('ps5 PSN only',has(c,'st-ps_gaming')&&/Astro Bot/.test(c.txt()),c.txt());
  c=ps(60,'on'); c.sr.querySelector('.toggle').click(); {const armed=!c.h.calls.length&&/Console allumée/.test(c.sr.getElementById('actions').textContent); c.sr.querySelector('.toggle').click(); ok('ps5 off needs two clicks',armed&&c.h.calls.length===1,JSON.stringify(c.h.calls));}
  c=ps(2,'off'); c.sr.querySelector('.toggle').click(); ok('ps5 rest mode: cut needs confirmation',!c.h.calls.length,JSON.stringify(c.h.calls));
- c=ps(0.2,'off'); c.sr.querySelector('.toggle').click(); ok('ps5 off: one click',c.h.calls.length===1,JSON.stringify(c.h.calls));}
+ c=ps(0.2,'off'); c.sr.querySelector('.toggle').click(); ok('ps5 off: one click',c.h.calls.length===1,JSON.stringify(c.h.calls));
+ // PlayStation 4 (#1012) : model: ps4, en jeu dès 75 W
+ c=ps(80,'on',{model:'ps4'}); ok('ps4: drawing (DualShock light bar), own name, gaming at 80 W',!!c.sr.querySelector('.ps-pad .ps-bar')&&!!c.sr.querySelector('[id$="-p4g"]')&&has(c,'st-ps_gaming')&&/PlayStation 4/.test(c.txt()),c.txt());
+ c=ps(80,'on'); ok('ps5 unchanged: on at 80 W',!c.sr.querySelector('[id$="-p4g"]')&&has(c,'st-screen_on')&&/PlayStation 5/.test(c.txt()),c.txt());
+ c=ps(2,'off',{model:'PS4 Slim'}); ok('ps4: alias, rest mode',has(c,'st-ps_rest')&&/PlayStation 4/.test(c.txt()),c.txt());}
 // Xbox One : prise et intégration Xbox (jeu = media_content_type game) ; première Switch = modèle de la carte switch2
 {const xb=(w,ms,a={},extra={})=>card('xbox-one',{entity:'media_player.x',power:'sensor.p',switch:'switch.s',...extra},[mk('sensor.p',w,W),mk('switch.s','on'),mk('media_player.x',ms,{media_title:'Forza',...a})]), G={media_content_type:'game'}, A={media_content_type:'app'};
  let c=xb(0.4,'off'); ok('xbox-one off',has(c,'st-off'),c.wrap.className);
@@ -2645,7 +2649,11 @@ ok('no page errors',__errors.length===0,__errors.join('; '));
  c=sw(11,M); ok('switch (first): drawing, own name, gaming at 11 W',!!c.sr.querySelector('.sw1')&&!c.sr.querySelector('.illus image')&&has(c,'st-ps_gaming')&&/Nintendo Switch(?! 2)/.test(c.txt()),c.txt());
  c=sw(11); ok('switch 2 unchanged: photo, name, on at 11 W',!c.sr.querySelector('.sw1')&&!!c.sr.querySelector('.illus image')&&has(c,'st-screen_on')&&/Nintendo Switch 2/.test(c.txt()),c.txt());
  ok('switch (first): 5 W on, 1 W sleep, 0.1 W off',has(sw(5,M),'st-screen_on')&&has(sw(1,M),'st-sw_sleep')&&has(sw(0.1,M),'st-off'));
- ok('switch (first): threshold option wins',has(sw(5,{...M,threshold:6}),'st-sw_sleep'));}
+ ok('switch (first): threshold option wins',has(sw(5,{...M,threshold:6}),'st-sw_sleep'));
+ // Switch OLED (#1012)
+ c=sw(11,{model:'switch_oled'}); ok('switch oled: white drawing, own name, first-Switch thresholds',!!c.sr.querySelector('.sw1.sw-oled')&&has(c,'st-ps_gaming')&&/Nintendo Switch OLED/.test(c.txt()),c.txt());
+ c=sw(11,{model:'Switch OLED'}); ok('switch oled: alias',!!c.sr.querySelector('.sw-oled'));
+ ok('switch (first): not OLED',!sw(11,M).sr.querySelector('.sw-oled'));}
 // poubelle: tap_action / hold_action on the whole card — issue #978
 {const ev=(c)=>{const e=[];['hass-more-info','hass-action'].forEach(t=>c.el.addEventListener(t,x=>e.push([t,x.detail])));return e;};
  const hc=(c)=>c.sr.querySelector('ha-card'), CAL=mk('calendar.b','off'), base={bin:'yellow',days:[1]}, NAV={action:'navigate',navigation_path:'#bins'};
@@ -2819,6 +2827,9 @@ ok('mini-pc energy tile hidden without entity',card('mini-pc',{entity_cpu:'senso
  c=card('nas',{entity_volume:'sensor.vs',entity_volume_used:'sensor.v'},[mk('sensor.vs','degraded'),mk('sensor.v',92,P)]);
  ok('nas volume degraded + full',cls(c)==='warning'&&/dégradé/.test(c.sr.getElementById('nsalert').textContent)&&/presque plein/.test(c.sr.getElementById('nsalert').textContent),c.sr.getElementById('nsalert').textContent);
  const mp=(st,a={})=>mk('media_player.s',st,{supported_features:152511,volume_level:.4,...a});
+ c=card('tv-box',{entity:'media_player.s',model:'freebox_devialet'},[mp('playing',{media_title:'Film'})]);
+ ok('tv-box freebox_devialet (#1012): photo, ring LED, title',/Devialet/.test(c.sr.getElementById('tvtitle').textContent)&&!!c.sr.querySelector('circle.ledon')&&!!c.sr.querySelector('image[href^="data:image/webp"]'),cls(c));
+ c.el.remove(); c=card('tv-box',{entity:'media_player.s',model:'Freebox Delta'},[mp('playing')]); ok('tv-box alias delta -> devialet',/Devialet/.test(c.sr.textContent)); c.el.remove();
  for(const m of ['shield_tv_pro','xiaomi_tv_box_s','freebox_pop']){c=card('tv-box',{entity:'media_player.s',model:m},[mp('playing',{media_title:'Film',app_name:'Netflix'})]);
   ok(`tv-box ${m} playing`,cls(c)==='playing'&&/Film/.test(c.sr.getElementById('tvmt').textContent),cls(c));}
  c=card('tv-box',{entity:'media_player.s',entity_remote:'remote.s'},[mp('off'),mk('remote.s','off')]);

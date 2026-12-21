@@ -20,13 +20,25 @@ switch: switch.ps5_plug              # optional: power button
 energy: sensor.ps5_plug_energy
 ```
 
+## PlayStation 4
+
+`model: ps4` draws a PlayStation 4 lying flat (black, matte and glossy top panels, the light bar between them running down the front) with its DualShock 4 controller (light bar on its edge). Same states and animations: the light bar is orange in rest mode, blue at power-on then white, and the controller light bar turns blue. The PS4 draws less in game, so gaming starts above **75 W** by default (`gaming_threshold`); the other thresholds do not change. The PlayStation Network integration works the same way.
+
+```yaml
+type: custom:appliance-ps5-card
+model: ps4
+entity: media_player.playstation_4
+power: sensor.ps4_plug_power
+```
+
 | Option | Description |
 |---|---|
+| `model` | `ps4` for the PlayStation 4. Default: PlayStation 5. |
 | `entity` | `media_player` of the PlayStation Network integration: gaming state and game title. |
 | `power` | Plug power: off, rest mode, on, gaming. |
 | `switch` | Plug switch: power button. Cutting the plug while the console is on or in rest mode (downloads, updates) needs two clicks. |
 | `threshold` | On above this power (W). Default 25. |
-| `gaming_threshold` | Gaming above this power (W), even without PlayStation Network. Default 100. |
+| `gaming_threshold` | Gaming above this power (W), even without PlayStation Network. Default 100 (75 with `model: ps4`). |
 | `standby_threshold` | Rest mode above this power (W). Default 0.8. |
 | `confirm_off` | `false` to cut the plug in one click. Default `true`. |
 

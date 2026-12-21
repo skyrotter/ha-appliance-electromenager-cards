@@ -335,6 +335,8 @@
     "ps5": "PlayStation 5",
     "xbox_one": "Xbox One",
     "switch1": "Nintendo Switch",
+    "switch_oled": "Nintendo Switch OLED",
+    "ps4": "PlayStation 4",
     "ps_rest": "Rustmodus",
     "ps_gaming": "Aan het gamen",
     "confirm_off_console": "Console aan – klik nogmaals om uit te schakelen",

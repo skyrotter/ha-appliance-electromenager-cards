@@ -368,6 +368,8 @@
     "ps5": "PlayStation 5",
     "xbox_one": "Xbox One",
     "switch1": "Nintendo Switch",
+    "switch_oled": "Nintendo Switch OLED",
+    "ps4": "PlayStation 4",
     "ps_rest": "Pihenő mód",
     "ps_gaming": "Játék",
     "confirm_off_console": "Konzol be van kapcsolva – kattints újra az áram lekapcsolásához",

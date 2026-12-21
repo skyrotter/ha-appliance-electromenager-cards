@@ -311,7 +311,8 @@ function buildForm(kind) {
             { name: "show_temperature", selector: { boolean: {} }, default: true },
             { name: "volume_step", selector: { number: { min: 0.01, max: 0.2, step: 0.01, mode: "box" } } },
           ] : []),
-          ...(kind === "switch2" ? [{ name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: "Nintendo Switch 2 (photo)" }, { value: "switch", label: "Nintendo Switch" }] } } }] : []),
+          ...(kind === "switch2" ? [{ name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: "Nintendo Switch 2 (photo)" }, { value: "switch", label: "Nintendo Switch" }, { value: "switch_oled", label: "Nintendo Switch OLED" }] } } }] : []),
+          ...(kind === "ps5" ? [{ name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: "PlayStation 5" }, { value: "ps4", label: "PlayStation 4" }] } } }] : []),
           ...(["ps5", "switch2", "xbox_one"].includes(kind) ? [
             { name: "standby_threshold", selector: { number: { min: 0, max: 20, step: 0.1, mode: "box", unit_of_measurement: "W" } } },
             { name: "gaming_threshold", selector: { number: { min: 5, max: 400, step: 1, mode: "box", unit_of_measurement: "W" } } },

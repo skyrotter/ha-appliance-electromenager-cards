@@ -361,6 +361,8 @@
     "ps5": "PlayStation 5",
     "xbox_one": "Xbox One",
     "switch1": "Nintendo Switch",
+    "switch_oled": "Nintendo Switch OLED",
+    "ps4": "PlayStation 4",
     "ps_rest": "Tryb spoczynku",
     "ps_gaming": "Granie",
     "confirm_off_console": "Konsola włączona – kliknij ponownie, aby odciąć zasilanie",
