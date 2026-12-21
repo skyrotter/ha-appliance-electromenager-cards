@@ -167,6 +167,17 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
   const screw = (x, y, w) => `<g><rect x="${x}" y="${y}" width="${w}" height="22" rx="3" fill="url(#ltsteel)"/>
     ${[4, 9, 14].map((d) => `<path d="M${x} ${y + d} L${x + w} ${y + d + 3}" stroke="#4d535a" stroke-width="1.2"/>`).join('')}
     <path d="M${x + 3} ${y + 22} Q${x + w / 2} ${y + 32} ${x + w - 3} ${y + 22} Z" fill="#3b4046"/></g>`;
+  const GU10 = () => `<g transform="matrix(1 0 0 -1 0 145)"><g class="tint"><path class="lit" d="M64 42 L30 -6 L170 -6 L136 42 Z" fill="url(#ltup)" style="--k:.5"/><ellipse class="lit halo lcf" cx="100" cy="12" rx="40" ry="24" style="--k:.45" filter="url(#ltblur)"/><ellipse class="lit lcf" cx="100" cy="40" rx="36" ry="7" style="--k:.5" filter="url(#ltsoft)"/></g>
+      <path d="M58 42 Q100 50 142 42 L121 106 Q100 111 79 106 Z" fill="#e6eaef" stroke="#c4cad1" stroke-width="1"/>
+      <path d="M58 42 Q100 50 142 42 L121 106 Q100 111 79 106 Z" fill="url(#ltglass)"/>
+      <path d="M68 62 Q100 69 132 62 M74 82 Q100 88 126 82" fill="none" stroke="#c4cad1" stroke-width="1" opacity=".8"/>
+      <ellipse cx="100" cy="42" rx="42" ry="11" fill="#f4f6f8" stroke="#c4cad1" stroke-width="1.2"/>
+      <ellipse cx="100" cy="42" rx="35" ry="8.5" fill="#d9dee4"/>
+      <g class="tint"><ellipse class="lit" cx="100" cy="42" rx="35" ry="8.5" fill="url(#ltfill)" style="--k:1"/></g>
+      <ellipse cx="94" cy="40" rx="16" ry="3" fill="#fff" opacity=".35"/>
+      <rect x="83" y="104" width="34" height="18" rx="3" fill="#f4f6f8" stroke="#c4cad1" stroke-width="1"/>
+      <path d="M86 110 H114" stroke="#d4d9df" stroke-width="1"/>
+      ${[91, 109].map((x) => `<rect x="${x - 2}" y="121" width="4" height="12" fill="url(#ltsteel)"/><ellipse cx="${x}" cy="133" rx="4.2" ry="2.4" fill="url(#ltsteel)" stroke="#4d535a" stroke-width=".6"/>`).join('')}</g>`;
   const BULB = 'M100 22 C126 22 142 42 142 64 C142 82 130 92 122 104 C118 110 117 116 117 122 L83 122 C83 116 82 110 78 104 C70 92 58 82 58 64 C58 42 74 22 100 22 Z';
 
   const SVGS = {
@@ -179,7 +190,9 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       <path d="${BULB}" fill="url(#ltglass)"/>
       ${screw(83, 122, 34)}`,
     // ampoule connectée : verre dépoli opaque, qui se teinte de la couleur choisie (ou fait défiler les teintes)
-    color_bulb: () => `<g class="tint">${halo(100, 70, 72, .65)}
+    // shape: gu10 (#1010) : spot GU10 culot en haut, vu un peu de dessous, qui éclaire vers le bas ; boîtier blanc évasé, culot céramique
+    // à deux broches ; lueur seulement sous la lentille (faisceau et tache ovale), pas autour du spot ; la lentille et le faisceau prennent la couleur (et la luminosité) de l'ampoule
+    color_bulb: (c) => String((c && c.shape) || '').toLowerCase() === 'gu10' ? GU10() : `<g class="tint">${halo(100, 70, 72, .65)}
       <path d="${BULB}" fill="#e6eaef"/>
       <path class="lit" d="${BULB}" fill="url(#ltfill)" style="--k:1"/></g>
       <path d="${BULB}" fill="url(#ltglass)"/><path d="${BULB}" fill="none" stroke="#fff" stroke-opacity=".5"/>
@@ -640,6 +653,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         { name: 'name', selector: { text: {} } },
         { name: 'labels', selector: { object: {} } },
         ...(['light_bulb', 'color_bulb'].includes(this.kind) ? [{ name: 'model', selector: { select: { mode: 'dropdown', options: [['', window.applianceEditorLabel('bulb_model_drawing', this._hass)], ['hue_white', 'Philips Hue White (A60)'], ['hue_candle', 'Philips Hue White ambiance (E14)'], ['hue_color', 'Philips Hue White and color (A60)'], ['hue_gu10', 'Philips Hue GU10'], ['hue_filament', 'Philips Hue Filament globe (G125)']].map(([value, label]) => ({ value, label })) } } }] : []),
+        ...(this.kind === 'color_bulb' ? [{ name: 'shape', selector: { select: { mode: 'dropdown', options: [['', window.applianceEditorLabel('bulb_shape_a60', this._hass)], ['gu10', 'GU10']].map(([value, label]) => ({ value, label })) } } }] : []),
         { name: 'image', selector: { text: {} } },
         { name: 'image_off', selector: { image: { original: true } } },
         { name: 'image_on', selector: { image: { original: true } } },

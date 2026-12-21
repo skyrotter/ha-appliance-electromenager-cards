@@ -62,6 +62,14 @@ c=card('dryer',{entity:'sensor.d'},[mk('sensor.d','Refroidissement')]); ok('drye
 c=card('dishwasher',{entity:'sensor.d'},[mk('sensor.d','Séchage')]); ok('dishwasher drying phase',has(c,'ph-dry'),c.wrap.className);
 c=card('dishwasher',{entity:'sensor.d'},[mk('sensor.d','running')]); ok('dishwasher wash phase',has(c,'ph-wash'),c.wrap.className);
 // Home Connect: raw program keys start with "laundry_" (contains "dry"), the washer must stay in the wash phase
+// #1010 : ampoule couleur, forme de spot GU10 (shape: gu10)
+{let c=card('color-bulb',{entity:'light.l',shape:'gu10'},[mk('light.l','on',{rgb_color:[255,0,0],brightness:200,supported_color_modes:['rgb']})]);
+ const svg=c.sr.querySelector('.stage svg');
+ ok('colour bulb shape gu10: GU10 drawn (two pins, lens), no pear bulb (#1010)',!!svg&&svg.querySelectorAll('ellipse[cy="133"]').length===2&&!svg.innerHTML.includes('M100 22 C126 22'),svg&&svg.innerHTML.length);
+ ok('colour bulb shape gu10: lens lit with the light colour, Colour button shown (#1010)',svg.querySelectorAll('.tint .lit').length>=2&&!c.sr.querySelector('[data-a="color"]').classList.contains('hide'));
+ c=card('color-bulb',{entity:'light.l'},[mk('light.l','on',{rgb_color:[255,0,0]})]);
+ ok('colour bulb default shape: pear bulb unchanged (#1010)',c.sr.querySelector('.stage svg').innerHTML.includes('M100 22 C126 22'));
+}
 // #1009 : PAC air/eau, zone de type ballon d'eau chaude (zone2_type: dhw)
 {const mkhp=(st,extra={},sts=[])=>{const el=document.createElement('appliance-air-water-heat-pump-card');el.setConfig({entity_status:'sensor.hp',entity_dhw_temp:'sensor.dhw',zones:2,zone1_type:'radiator',zone2_type:'dhw',...extra});document.getElementById('g').appendChild(el);el.hass=hassOf([mk('sensor.hp',st),mk('sensor.dhw',52,{unit_of_measurement:'°C'}),...sts],'en');return el;};
  const hc=(el)=>el.shadowRoot.querySelector('ha-card'),vis=(el,n,t)=>!el.shadowRoot.querySelector(`#em${n} .em[data-em="${t}"]`).hasAttribute('hidden');

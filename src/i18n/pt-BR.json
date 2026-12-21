@@ -1882,7 +1882,8 @@
     "distance_full": "Distância com o reservatório cheio (unidade do sensor)",
     "tile_size": "Tamanho do texto dos blocos (px, padrão 14)",
     "emitter_dhw": "Reservatório de água quente",
-    "entity_dhw_target": "Setpoint da água quente (opcional)"
+    "entity_dhw_target": "Setpoint da água quente (opcional)",
+    "bulb_shape_a60": "Lâmpada pera (E27, padrão)"
   },
   "light": {
     "ceiling_globe": "Plafon globo",
