@@ -62,6 +62,16 @@ c=card('dryer',{entity:'sensor.d'},[mk('sensor.d','Refroidissement')]); ok('drye
 c=card('dishwasher',{entity:'sensor.d'},[mk('sensor.d','Séchage')]); ok('dishwasher drying phase',has(c,'ph-dry'),c.wrap.className);
 c=card('dishwasher',{entity:'sensor.d'},[mk('sensor.d','running')]); ok('dishwasher wash phase',has(c,'ph-wash'),c.wrap.className);
 // Home Connect: raw program keys start with "laundry_" (contains "dry"), the washer must stay in the wash phase
+// forum : NAS WD My Cloud EX2 Ultra, onduleurs Eaton 5SC et 3S (photos détourées)
+{let c=card('nas',{model:'wd_ex2_ultra',entity_drive_1:'sensor.d1',entity_drive_2:'sensor.d2'},[mk('sensor.d1','normal'),mk('sensor.d2','failing')]);
+ const img=c.sr.querySelector('image.photo');
+ ok('nas wd_ex2_ultra: photo, 2 bays, bar LEDs',!!img&&img.getAttribute('href').startsWith('data:image/webp')&&c.sr.querySelectorAll('.bay').length===2&&c.sr.querySelectorAll('rect.led.dk').length===2,c.sr.querySelectorAll('.bay').length);
+ for(const m of ['eaton_5sc','eaton_3s']){c=card('ups',{model:m,entity:'sensor.u',entity_charge:'sensor.c'},[mk('sensor.u','OL'),mk('sensor.c',87,{unit_of_measurement:'%'})]);
+  const im=c.sr.querySelector('svg image');
+  ok(`ups ${m}: photo and status light`,!!im&&im.getAttribute('href').startsWith('data:image/webp')&&!!c.sr.querySelector('.pwr')&&!!c.sr.getElementById('uplcd'));}
+ c=card('ups',{model:'eaton_5sc',entity:'sensor.u',entity_charge:'sensor.c'},[mk('sensor.u','OL'),mk('sensor.c',87,{unit_of_measurement:'%'})]);
+ ok('ups eaton_5sc: charge on its screen',/87/.test(c.sr.getElementById('uplcd').textContent),c.sr.getElementById('uplcd').textContent);
+}
 // #1011 : vigilance météo, couleur du niveau et types de vigilance (capteur Météo-France)
 {const WA=(st,attrs,lang='fr')=>{const el=document.createElement('appliance-weather-card');el.setConfig({entity:'weather.t',entity_alert:'sensor.al',show_radar:false,show_hourly:false,show_daily:false,animations:false});document.getElementById('g').appendChild(el);el.hass=hassOf([mk('weather.t','rainy',{temperature:12}),mk('sensor.al',st,attrs)],lang);return el.shadowRoot.getElementById('wcalert');};
  let al=WA('Jaune',{'Vent violent':'Vert','Orages':'Jaune','Pluie-inondation':'Orange','Canicule':'Vert',attribution:'Météo-France'});

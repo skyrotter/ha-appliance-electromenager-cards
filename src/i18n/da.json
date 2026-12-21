@@ -2053,7 +2053,8 @@
     "model_ugreen_idx6011": "UGREEN iDX6011 (6 båse)",
     "parity_alert": "Paritet ugyldig",
     "flash_alert": "USB-flash: problem",
-    "nvme_alert": "SSD {n}: problem"
+    "nvme_alert": "SSD {n}: problem",
+    "model_wd_ex2_ultra": "WD My Cloud EX2 Ultra (2 båse)"
   },
   "tv_box": {
     "name": "TV-boks",
