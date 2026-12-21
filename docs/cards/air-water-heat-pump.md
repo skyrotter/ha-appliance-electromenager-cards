@@ -18,7 +18,8 @@ Every group of tiles can be hidden with its `show_…` option, and `language: fr
 - `entity_demand` (demand, %)
 - `entity_flow_temp`
 - `entity_return_temp` (ΔT shown)
-- `entity_dhw_temp` (hot water tank)
+- `entity_dhw_temp` (hot water tank: a sensor, or a `water_heater` whose current temperature is read)
+- `entity_dhw_target` (optional: hot water setpoint, a sensor / `number`, or a `water_heater` whose target is read): setpoint tile
 - `entity_buffer_temp` (buffer tank)
 - `entity_outdoor_temp`
 - `entity_energy` (electric, Wh, kWh or MWh, shown in kWh)
@@ -30,7 +31,22 @@ Every group of tiles can be hidden with its `show_…` option, and `language: fr
 - `frequency_threshold` (compressor running above this frequency, default 0 Hz)
 - `standby_threshold` (W, default 0 = off): without a status entity, an electric power above this value (but below `threshold`) shows **Standby** instead of **Off**, and keeps the flow temperature on the module display. For a heat pump that stays powered (about 27 W) while waiting for a heat demand
 - `zones` (`1` or `2`, default `2`): `1` hides the second zone (circulator, pipes, emitter and label)
-- `zone1_type`, `zone2_type` (`radiator` or `floor`, defaults `radiator` and `floor`): the emitter drawn for each zone, e.g. `floor` for both zones with two underfloor heating manifolds
+<p align="center"><img src="../1009-heat-pump-dhw.gif" width="900" alt="Air-to-water heat pump with a heating zone and a hot water tank zone"></p>
+
+- `zone1_type`, `zone2_type` (`radiator`, `floor` or `dhw`, defaults `radiator` and `floor`): the emitter drawn for each zone, e.g. `floor` for both zones with two underfloor heating manifolds. `dhw` draws the **hot water tank** with its coil, the `entity_dhw_temp` value on it and the water colour from cold blue (25 °C) to hot red (60 °C). In hot water mode (status `dhw` or `entity_valve` on) the flow goes to the tank and the heating zone is greyed out; in heating mode the heating zone runs and the tank stays idle. With `entity_pump_N` set on the tank zone, its flow follows that pump. Zone label defaults to « Hot water » (`labels: { zone2: … }` to change it).
+
+```yaml
+type: custom:appliance-air-water-heat-pump-card
+entity_status: sensor.heat_pump_compressor_status
+entity_flow_temp: sensor.heat_pump_flow_temperature
+entity_return_temp: sensor.heat_pump_return_temperature
+entity_dhw_temp: sensor.heat_pump_dhw_temperature
+zones: 2
+zone1_type: radiator
+zone2_type: dhw
+labels:
+  zone1: Heating circuit 1
+```
 - `show_status`
 - `show_heat`
 - `show_power`

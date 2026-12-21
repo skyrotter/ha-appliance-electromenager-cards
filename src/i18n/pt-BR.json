@@ -813,7 +813,8 @@
     "boiler": "Caldeira",
     "zone1": "Zona 1",
     "zone2": "Zona 2",
-    "on": "Ligado"
+    "on": "Ligado",
+    "dhw_target": "Setpoint"
   },
   "diesel_heater": {
     "name": "Aquecedor a diesel",
@@ -1879,7 +1880,9 @@
     "entity_distance": "Distância medida até a água (sensor ultrassônico)",
     "distance_empty": "Distância com o reservatório vazio (unidade do sensor)",
     "distance_full": "Distância com o reservatório cheio (unidade do sensor)",
-    "tile_size": "Tamanho do texto dos blocos (px, padrão 14)"
+    "tile_size": "Tamanho do texto dos blocos (px, padrão 14)",
+    "emitter_dhw": "Reservatório de água quente",
+    "entity_dhw_target": "Setpoint da água quente (opcional)"
   },
   "light": {
     "ceiling_globe": "Plafon globo",

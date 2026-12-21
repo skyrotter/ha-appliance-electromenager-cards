@@ -813,7 +813,8 @@
     "boiler": "Caldeira",
     "zone1": "Zona 1",
     "zone2": "Zona 2",
-    "on": "Ligado"
+    "on": "Ligado",
+    "dhw_target": "Setpoint"
   },
   "diesel_heater": {
     "name": "Aquecedor a gasóleo",
@@ -1879,7 +1880,9 @@
     "entity_distance": "Distância medida até à água (sensor ultrassónico)",
     "distance_empty": "Distância com o depósito vazio (unidade do sensor)",
     "distance_full": "Distância com o depósito cheio (unidade do sensor)",
-    "tile_size": "Tamanho do texto dos blocos (px, predefinição 14)"
+    "tile_size": "Tamanho do texto dos blocos (px, predefinição 14)",
+    "emitter_dhw": "Depósito de água quente",
+    "entity_dhw_target": "Setpoint da água quente (opcional)"
   },
   "light": {
     "ceiling_globe": "Candeeiro de teto globo",

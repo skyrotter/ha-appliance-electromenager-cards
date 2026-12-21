@@ -708,7 +708,8 @@
     "boiler": "Boiler",
     "zone1": "Zone 1",
     "zone2": "Zone 2",
-    "on": "On"
+    "on": "On",
+    "dhw_target": "Célérték"
   },
   "diesel_heater": {
     "name": "Dízel fűtő",

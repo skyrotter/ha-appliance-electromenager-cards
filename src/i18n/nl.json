@@ -674,7 +674,8 @@
     "boiler": "Ketel",
     "zone1": "Zone 1",
     "zone2": "Zone 2",
-    "on": "Aan"
+    "on": "Aan",
+    "dhw_target": "Setpoint"
   },
   "diesel_heater": {
     "name": "Dieselkachel",

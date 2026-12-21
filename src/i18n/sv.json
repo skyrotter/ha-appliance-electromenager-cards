@@ -813,7 +813,8 @@
     "boiler": "Panna",
     "zone1": "Zon 1",
     "zone2": "Zon 2",
-    "on": "På"
+    "on": "På",
+    "dhw_target": "Börvärde"
   },
   "diesel_heater": {
     "name": "Dieselvärmare",
@@ -1879,7 +1880,9 @@
     "entity_distance": "Uppmätt avstånd till vattnet (ultraljudssensor)",
     "distance_empty": "Avstånd när tanken är tom (sensorns enhet)",
     "distance_full": "Avstånd när tanken är full (sensorns enhet)",
-    "tile_size": "Textstorlek i rutorna (px, standard 14)"
+    "tile_size": "Textstorlek i rutorna (px, standard 14)",
+    "emitter_dhw": "Varmvattenberedare",
+    "entity_dhw_target": "Börvärde varmvatten (valfritt)"
   },
   "light": {
     "white_warm": "Varmvit",
