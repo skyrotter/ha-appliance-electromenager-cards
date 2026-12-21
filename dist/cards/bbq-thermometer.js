@@ -348,6 +348,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(this._hass),
         { name: 'extra_tiles', selector: { object: {} } },
+        ...(window.applianceControlFields || []), // extra_controls (#1027)
         ent('entity', 'sensor'), { name: 'target', selector: { text: {} } }, { name: 'probes', selector: { object: {} } },
         ent('entity_ambient', 'sensor'), ent('entity_time', ['sensor', 'input_number']), ent('entity_battery', 'sensor'), ent('entity_signal', 'sensor'),
         { type: 'grid', name: '', schema: [num('almost_margin', 10, 1, 50, 1, '°C'), num('over_margin', 8, 1, 50, 1, '°C'), num('battery_low', 20, 1, 100, 1, '%')] },

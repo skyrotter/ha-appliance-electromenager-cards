@@ -130,8 +130,162 @@
     // tile_sort : réordonne les tuiles après leur rendu et l'ajout des extra_tiles (deux microtâches : l'ajout des extra_tiles passe en premier)
     const sc = cfg && Array.isArray(cfg.tile_sort) ? cfg : el && el._c && Array.isArray(el._c.tile_sort) ? el._c : null;
     if (hass && sc && !el._acOwnExtra) Promise.resolve().then(() => Promise.resolve().then(() => window.applianceTileSort(el, sc.tile_sort)));
+    // extra_controls (#1027) : commandes ajoutées après le rendu de la carte (microtâche), sous ses tuiles ; retirées si l'option disparaît
+    const cc = [cfg, el && el._c, el && el._config].find((x) => x && Array.isArray(x.extra_controls)) || null;
+    if (hass && (cc || el._acXc)) Promise.resolve().then(() => window.applianceExtraControls(el, cc, el._hass || hass));
     return changed;
   };
+  // extra_controls (#1027) : liste { entity, name, icon, visible, confirm } de commandes compactes, même forme que extra_tiles.
+  // La commande dépend du domaine : pastille marche / arrêt, menu, − valeur +, bouton d'action. Entité absente ou indisponible : masquée
+  // (« unknown » aussi, sauf pour les boutons, scènes et scripts : un bouton jamais pressé est « unknown »).
+  // visible: { entity, state } (state : valeur ou liste ; state_not pour l'inverse ; liste de conditions = toutes vraies).
+  // confirm: true → pastille et bouton : 2e clic dans les 4 s, comme le bouton marche ; menu et valeur : fenêtre Annuler / OK (applianceConfirm).
+  // extra_controls_collapsed: true → tout est replié sur une ligne « Réglages » qui résume ce qui est actif ; un clic déplie.
+  const XC_T = /*@i18n controls*/{};
+  const XC_KIND = { switch: 'pill', input_boolean: 'pill', light: 'pill', fan: 'pill', select: 'select', input_select: 'select',
+    number: 'number', input_number: 'number', button: 'button', input_button: 'button', script: 'button', scene: 'button' };
+  const XC_ICON = { switch: 'mdi:toggle-switch-variant', input_boolean: 'mdi:toggle-switch-variant', light: 'mdi:lightbulb', fan: 'mdi:fan',
+    select: 'mdi:format-list-bulleted', input_select: 'mdi:format-list-bulleted', number: 'mdi:ray-vertex', input_number: 'mdi:ray-vertex',
+    button: 'mdi:gesture-tap-button', input_button: 'mdi:gesture-tap-button', script: 'mdi:script-text-play', scene: 'mdi:palette' };
+  const XC_CSS = `
+.ac-xc{margin-top:8px;display:flex;flex-direction:column;gap:6px;min-width:0;cursor:default}
+.ac-xc .xc-body{display:flex;flex-wrap:wrap;gap:6px}
+.ac-xc .xc{box-sizing:border-box;display:inline-flex;align-items:center;gap:5px;min-height:32px;max-width:100%;min-width:0;padding:0 11px;border-radius:16px;border:0;
+  background:var(--ac-tile-bg,rgba(127,127,127,.09));color:var(--primary-text-color);font:500 12.5px/1.2 var(--paper-font-body1_-_font-family,inherit);cursor:pointer}
+.ac-xc .xc ha-icon{--mdc-icon-size:17px;flex:none;color:var(--secondary-text-color)}
+.ac-xc .xc>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ac-xc .xc:focus-visible,.ac-xc select:focus-visible,.ac-xc .xc-head:focus-visible{outline:2px solid var(--primary-color,#03a9f4);outline-offset:2px}
+.ac-xc .xc-pill.on{background:color-mix(in srgb,var(--ac-xc-on,var(--primary-color,#03a9f4)) 22%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac-xc-on,var(--primary-color,#03a9f4)) 55%,transparent)}
+.ac-xc .xc-pill.on ha-icon{color:var(--ac-xc-on,var(--primary-color,#03a9f4))}
+.ac-xc .xc-btn{box-shadow:inset 0 0 0 1px rgba(127,127,127,.35);background:transparent}
+.ac-xc .xc-btn:active,.ac-xc .xc-pill:active{transform:scale(.97)}
+.ac-xc .xc.armed{background:var(--ac-alert,var(--error-color,#db4437));color:#fff;box-shadow:none;animation:ac-xc-pulse 1s ease-in-out infinite}
+.ac-xc .xc.armed ha-icon{color:#fff}
+@keyframes ac-xc-pulse{50%{opacity:.75}}
+.ac-xc .xc-sel{cursor:default;padding-right:4px}
+.ac-xc select{min-width:0;max-width:150px;height:26px;padding:0 4px;border:0;border-radius:8px;font:600 12.5px/1.2 inherit;color:var(--primary-text-color);
+  background:color-mix(in srgb,var(--primary-text-color) 7%,transparent);cursor:pointer;color-scheme:light dark}
+.ac-xc option{color:var(--primary-text-color);background:var(--card-background-color,#fff)}
+.ac-xc .xc-num{cursor:default;padding:0 3px 0 11px}
+.ac-xc .xc-num b{font-weight:600;white-space:nowrap;min-width:3ch;text-align:center;font-variant-numeric:tabular-nums}
+.ac-xc .xc-num small{font-size:11px;font-weight:500;color:var(--secondary-text-color);margin-left:1px}
+.ac-xc .xc-num button{flex:none;width:26px;height:26px;border:0;border-radius:50%;padding:0;font:600 16px/1 inherit;color:var(--primary-text-color);
+  background:color-mix(in srgb,var(--primary-text-color) 8%,transparent);cursor:pointer}
+.ac-xc .xc-num button:disabled{opacity:.35;cursor:not-allowed}
+.ac-xc .xc-head{display:flex;align-items:center;gap:6px;width:100%;min-height:32px;padding:0 10px;border:0;border-radius:10px;
+  background:var(--ac-tile-bg,rgba(127,127,127,.09));color:var(--primary-text-color);font:600 12.5px/1.2 var(--paper-font-body1_-_font-family,inherit);cursor:pointer;text-align:start}
+.ac-xc .xc-head ha-icon{--mdc-icon-size:17px;flex:none;color:var(--secondary-text-color)}
+.ac-xc .xc-head .sum{flex:1;min-width:0;font-weight:400;color:var(--secondary-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ac-xc .xc-head .chev{transition:transform .2s}
+.ac-xc .xc-head[aria-expanded="true"] .chev{transform:rotate(180deg)}
+@media (prefers-reduced-motion:reduce){.ac-xc .xc.armed{animation:none}}`;
+  const xcCond = (hass, v) => {
+    if (Array.isArray(v)) return v.every((x) => xcCond(hass, x));
+    if (!v || typeof v !== 'object' || !v.entity) return true;
+    const s = hass.states[v.entity]; if (!s) return false;
+    const cur = String(s.state), has = (w) => [].concat(w).map(String).includes(cur);
+    return (v.state == null || has(v.state)) && (v.state_not == null || !has(v.state_not));
+  };
+  const xcDec = (step) => { const s = String(step); return s.includes('.') ? s.split('.')[1].length : 0; };
+  window.applianceExtraControls = (el, cfg, hass) => {
+    const root = el && el.shadowRoot; if (!root) return;
+    let box = root.querySelector('.ac-xc');
+    const list = cfg && Array.isArray(cfg.extra_controls) ? cfg.extra_controls : [];
+    el._acXc = list.length ? { cfg, hass } : null;
+    // i : rang dans la liste de la configuration (repris au clic par xcItem)
+    const items = hass ? list.map((it, i) => ({ it: typeof it === 'string' ? { entity: it } : it, i })).filter(({ it }) => it && typeof it.entity === 'string').map(({ it, i }) => {
+      const d = it.entity.split('.')[0], st = hass.states[it.entity];
+      return { it, i, d, st, kind: XC_KIND[d] };
+    }).filter((x) => x.kind && x.st && x.st.state !== 'unavailable' && (x.kind === 'button' || x.st.state !== 'unknown') && xcCond(hass, x.it.visible)) : [];
+    if (!items.length) { if (box) box.remove(); el._acXcSig = null; return; }
+    if (!root.querySelector('style[data-acxc]')) { const s = document.createElement('style'); s.dataset.acxc = ''; s.textContent = XC_CSS; root.appendChild(s); }
+    // sous la grille de tuiles (cartes de base : .stats), sinon en bas de la carte
+    const anchor = root.querySelector('.tiles, .stats'), card = root.querySelector('ha-card');
+    const fresh = !box;
+    if (fresh) {
+      box = document.createElement('div'); box.className = 'ac-xc';
+      // les clics restent dans la zone (pas d'action de la carte, pas d'appui long)
+      ['click', 'pointerdown', 'keydown', 'mousedown', 'touchstart'].forEach((t) => box.addEventListener(t, (ev) => ev.stopPropagation(), { passive: true }));
+      box.addEventListener('click', (ev) => window.__acXcClick(el, ev));
+      box.addEventListener('change', (ev) => window.__acXcChange(el, ev));
+    }
+    if (anchor && anchor.parentElement) { if (anchor.nextElementSibling !== box) anchor.after(box); }
+    else if (card) { if (box.parentElement !== card) card.appendChild(box); }
+    else if (box.parentNode !== root) root.appendChild(box);
+    const now = Date.now(), arm = el._acXcArm && el._acXcArm.until > now ? el._acXcArm.i : -1, pend = el._acXcPend || (el._acXcPend = {});
+    const L = XC_T[window.applianceLang(XC_T, cfg, hass)] || XC_T.en, tx = (k) => L[k] ?? XC_T.en[k] ?? k;
+    const loc = window.applianceLocale(cfg, hass), esc = escA, collapsed = cfg.extra_controls_collapsed === true, open = !collapsed || !!el._acXcOpen;
+    const fmtSt = (st, v) => { try { return hass.formatEntityState ? hass.formatEntityState(st, v) : String(v ?? st.state); } catch (e) { return String(v ?? st.state); } };
+    const sig = JSON.stringify([list, collapsed, open, arm, tx('settings'), loc, items.map((x) => [x.st.state, x.st.last_updated, pend[x.it.entity]])]);
+    if (!fresh && sig === el._acXcSig) return;
+    el._acXcSig = sig;
+    const sum = [], html = items.map(({ it, i, d, st, kind }) => {
+      const a = st.attributes || {}, name = esc(it.name || a.friendly_name || it.entity), ic = esc(it.icon || a.icon || XC_ICON[d]);
+      const armed = arm === i, icon = `<ha-icon icon="${armed ? 'mdi:alert' : ic}"></ha-icon>`, label = armed ? esc(tx('confirm')) : name;
+      if (kind === 'pill') {
+        const on = st.state === 'on';
+        if (on) sum.push(it.name || a.friendly_name || it.entity);
+        return `<button type="button" class="xc xc-pill${on ? ' on' : ''}${armed ? ' armed' : ''}" data-i="${i}" aria-pressed="${on}" title="${name}">${icon}<span>${label}</span></button>`;
+      }
+      if (kind === 'button') return `<button type="button" class="xc xc-btn${armed ? ' armed' : ''}" data-i="${i}" title="${name}">${icon}<span>${label}</span></button>`;
+      if (kind === 'select') {
+        // choix en attente affiché tant que Home Assistant n'a pas suivi
+        const opts = Array.isArray(a.options) ? a.options : [], p = pend[it.entity], cur = p && p.t > now - 5000 && p.v !== st.state ? p.v : st.state;
+        sum.push(fmtSt(st, cur));
+        return `<label class="xc xc-sel" title="${name}">${icon}<span>${name}</span><select data-i="${i}" aria-label="${name}">${(opts.includes(cur) ? opts : [cur, ...opts])
+          .map((o) => `<option value="${esc(o)}"${o === cur ? ' selected' : ''}>${esc(fmtSt(st, o))}</option>`).join('')}</select></label>`;
+      }
+      // number : − valeur + (valeur en attente affichée tant que Home Assistant n'a pas suivi)
+      const min = Number(a.min ?? 0), max = Number(a.max ?? 100), step = Number(a.step) > 0 ? Number(a.step) : 1, p = pend[it.entity];
+      const v = p && p.t > now - 5000 && Number(st.state) !== p.v ? p.v : Number(st.state), unit = a.unit_of_measurement || '';
+      const txt = Number.isFinite(v) ? v.toLocaleString(loc, { minimumFractionDigits: xcDec(step), maximumFractionDigits: xcDec(step) }) : esc(st.state);
+      sum.push(`${it.name || a.friendly_name || it.entity} ${txt}${unit ? ` ${unit}` : ''}`);
+      return `<div class="xc xc-num" title="${name}">${icon}<span>${name}</span><button type="button" data-i="${i}" data-d="-1" aria-label="${esc(tx('decrease'))} ${name}"${v <= min ? ' disabled' : ''}>−</button>`
+        + `<b>${txt}${unit ? `<small>${esc(unit)}</small>` : ''}</b><button type="button" data-i="${i}" data-d="1" aria-label="${esc(tx('increase'))} ${name}"${v >= max ? ' disabled' : ''}>+</button></div>`;
+    }).join('');
+    const head = collapsed ? `<button type="button" class="xc-head" data-x="toggle" aria-expanded="${open}"><ha-icon icon="mdi:tune-variant"></ha-icon><span>${esc(tx('settings'))}</span>`
+      + `<span class="sum">${esc(sum.join(' · '))}</span><ha-icon class="chev" icon="mdi:chevron-down"></ha-icon></button>` : '';
+    box.innerHTML = head + (open ? `<div class="xc-body">${html}</div>` : '');
+  };
+  // redessine les commandes (armement terminé, choix annulé…)
+  const xcRedraw = (el) => { el._acXcSig = null; if (el._acXc) window.applianceExtraControls(el, el._acXc.cfg, el._hass || el._acXc.hass); };
+  const xcItem = (el, i) => { const l = el._acXc && el._acXc.cfg && el._acXc.cfg.extra_controls, it = l && l[i]; return typeof it === 'string' ? { entity: it } : it; };
+  window.__acXcClick = (el, ev) => {
+    const t = ev.target.closest && ev.target.closest('button'); if (!t || t.disabled) return;
+    if (t.dataset.x === 'toggle') { el._acXcOpen = !el._acXcOpen; xcRedraw(el); return; }
+    const i = Number(t.dataset.i), it = xcItem(el, i), hass = el._hass || (el._acXc && el._acXc.hass);
+    if (!it || !hass) return;
+    const id = it.entity, d = id.split('.')[0], st = hass.states[id];
+    if (t.dataset.d) {
+      // − / + : pas de l'entité, bornes min / max ; confirm → fenêtre Annuler / OK
+      const a = (st && st.attributes) || {}, step = Number(a.step) > 0 ? Number(a.step) : 1, p = (el._acXcPend || {})[id];
+      const cur = p && p.t > Date.now() - 5000 ? p.v : Number(st && st.state), n = xcDec(step);
+      if (!Number.isFinite(cur)) return;
+      const v = Number(Math.min(Number(a.max ?? 100), Math.max(Number(a.min ?? 0), cur + Number(t.dataset.d) * step)).toFixed(n));
+      const run = () => { (el._acXcPend || (el._acXcPend = {}))[id] = { v, t: Date.now() }; hass.callService(d, 'set_value', { entity_id: id, value: v }); xcRedraw(el); };
+      if (it.confirm === true) window.applianceConfirm(el, { action: 'toggle', confirmation: true }, run); else run();
+      return;
+    }
+    // pastille, bouton : confirm → 1er clic arme (4 s), 2e clic agit, comme le bouton marche des cartes
+    if (it.confirm === true && !(el._acXcArm && el._acXcArm.i === i && el._acXcArm.until > Date.now())) {
+      el._acXcArm = { i, until: Date.now() + 4000 };
+      clearTimeout(el._acXcTimer); el._acXcTimer = setTimeout(() => { el._acXcArm = null; xcRedraw(el); }, 4100);
+      xcRedraw(el); return;
+    }
+    el._acXcArm = null; clearTimeout(el._acXcTimer);
+    window.applianceToggle(hass, id);
+    xcRedraw(el);
+  };
+  window.__acXcChange = (el, ev) => {
+    const s = ev.target; if (!s || s.tagName !== 'SELECT') return;
+    const it = xcItem(el, Number(s.dataset.i)), hass = el._hass || (el._acXc && el._acXc.hass), v = s.value;
+    if (!it || !hass) return;
+    const id = it.entity, d = id.split('.')[0];
+    const run = () => { (el._acXcPend || (el._acXcPend = {}))[id] = { v, t: Date.now() }; hass.callService(d, 'select_option', { entity_id: id, option: v }); xcRedraw(el); };
+    // confirm : le menu reprend d'abord la valeur de Home Assistant (elle reste si le choix est annulé)
+    if (it.confirm === true) { xcRedraw(el); window.applianceConfirm(el, { action: 'toggle', confirmation: true }, run); } else run();
+  };
+  window.applianceControlFields = [{ name: 'extra_controls', selector: { object: {} } }, { name: 'extra_controls_collapsed', selector: { boolean: {} } }];
   // extra_tiles : liste { entity, name, icon } rendue comme tuiles supplémentaires à la suite des autres (même style, un clic
   // ouvre le more-info de l'entité, masquée si l'entité est absente ou indisponible). `card` fournit _more(id).
   window.applianceExtraTiles = (card, container, list, hass, cfg) => {

@@ -370,6 +370,7 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(this._hass),
         { name: 'extra_tiles', selector: { object: {} } },
+        ...(window.applianceControlFields || []), // extra_controls (#1027)
         ent('entity', 'lock'),
         ent('entity_unlatch', ['button', 'input_button', 'script']),
         ent('entity_lock_n_go', ['button', 'input_button', 'script']),

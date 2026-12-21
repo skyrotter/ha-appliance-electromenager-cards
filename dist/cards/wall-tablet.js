@@ -259,6 +259,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         ent('entity_brightness', ['sensor', 'number', 'input_number']), ent('entity_battery', 'sensor'), ent('entity_cpu', 'sensor'), ent('entity_ram', 'sensor'),
         ent('entity_uptime', 'sensor'), ent('entity_power', 'sensor'), ent('entity_energy', 'sensor'),
         { name: 'extra_tiles', selector: { object: {} } },
+        ...(window.applianceControlFields || []), // extra_controls (#1027)
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(this._hass),

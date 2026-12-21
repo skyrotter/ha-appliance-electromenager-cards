@@ -335,6 +335,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(this._hass),
         { name: 'extra_tiles', selector: { object: {} } },
+        ...(window.applianceControlFields || []), // extra_controls (#1027)
         ent('entity_light', ['light', 'switch', 'input_boolean'], true), { name: 'color', selector: { color_rgb: {} } },
         ent('entity_feed', ['switch', 'input_boolean', 'script', 'button', 'input_button']),
         ...PARAMS.map(([, , ek]) => ent(ek, 'sensor')),

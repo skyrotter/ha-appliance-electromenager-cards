@@ -1037,6 +1037,8 @@
     "show_soil": "Mostra l'umidità del terreno",
     "show_pump": "Mostra la pompa",
     "extra_tiles": "Riquadri aggiuntivi (elenco: entità, nome, icona)",
+    "extra_controls": "Comandi aggiuntivi (elenco: entity, name, icon, visible, confirm)",
+    "extra_controls_collapsed": "Comprimi i comandi aggiuntivi in una riga «Impostazioni»",
     "animations": "Animazioni",
     "battery_low": "Batteria scarica (%)",
     "buffer_tank": "Serbatoio inerziale",
@@ -4668,5 +4670,11 @@
     "f_show_uploaded": "Riquadro caricati",
     "f_show_uptime": "Riquadro dal riavvio",
     "f_show_orientation": "Riquadro orientamento"
+  },
+  "controls": {
+    "settings": "Impostazioni",
+    "confirm": "Tocca di nuovo per confermare",
+    "decrease": "Diminuisci",
+    "increase": "Aumenta"
   }
 }

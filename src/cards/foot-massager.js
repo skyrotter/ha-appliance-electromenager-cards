@@ -380,6 +380,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(this._hass),
         { name: 'extra_tiles', selector: { object: {} } },
+        ...(window.applianceControlFields || []), // extra_controls (#1027)
         ent('entity_status', ['switch', 'input_boolean', 'binary_sensor', 'sensor', 'fan']),
         ent('entity_switch', [...CMD, 'fan']), act('action_switch'),
         ent('entity_timer', LVL), act('action_timer'),

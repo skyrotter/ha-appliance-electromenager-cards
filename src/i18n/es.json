@@ -1037,6 +1037,8 @@
     "show_soil": "Mostrar la humedad del suelo",
     "show_pump": "Mostrar la bomba",
     "extra_tiles": "Tiles extra (lista: entity, name, icon)",
+    "extra_controls": "Controles adicionales (lista: entity, name, icon, visible, confirm)",
+    "extra_controls_collapsed": "Plegar los controles adicionales en una línea «Ajustes»",
     "animations": "Animaciones",
     "battery_low": "Batería baja (%)",
     "buffer_tank": "Depósito de inercia",
@@ -4668,5 +4670,11 @@
     "f_show_door": "Mostrar la puerta",
     "f_show_spare": "Mostrar el interruptor auxiliar",
     "f_animations": "Animaciones"
+  },
+  "controls": {
+    "settings": "Ajustes",
+    "confirm": "Toca de nuevo para confirmar",
+    "decrease": "Disminuir",
+    "increase": "Aumentar"
   }
 }

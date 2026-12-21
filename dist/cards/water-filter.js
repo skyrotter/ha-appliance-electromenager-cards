@@ -233,6 +233,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(this._hass),
         { name: 'extra_tiles', selector: { object: {} } },
+        ...(window.applianceControlFields || []), // extra_controls (#1027)
         ent('entity_filter', 'sensor'), ent('entity_filter_2', 'sensor'), ent('entity_filter_3', 'sensor'),
         { name: 'filter_mode', default: 'used', selector: { select: { mode: 'dropdown', options: [{ value: 'used', label: this._lbl('filter_mode_used') }, { value: 'remaining', label: this._lbl('filter_mode_remaining') }] } } },
         num('filter_capacity', undefined, 0, 100000, 'L'), num('filter_capacity_2', undefined, 0, 100000, 'L'), num('filter_capacity_3', undefined, 0, 100000, 'L'),

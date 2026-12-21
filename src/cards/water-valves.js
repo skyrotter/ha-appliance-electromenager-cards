@@ -422,6 +422,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(this._hass),
         { name: 'extra_tiles', selector: { object: {} } },
+        ...(window.applianceControlFields || []), // extra_controls (#1027)
         ...(m.single ? [] : [{ name: 'handle_color', selector: { select: { mode: 'dropdown', custom_value: true, options: Object.keys(HANDLE_COLORS).map((value) => ({ value, label: window.applianceEditorLabel('handle_' + value, this._hass) })) } } }]),
         ent('entity', ['valve', 'switch', 'input_boolean', 'cover', 'light']),
         ent('entity_flow', 'sensor'), ent('entity_volume', 'sensor'), ent('entity_today', 'sensor'), ent('entity_total', 'sensor'),

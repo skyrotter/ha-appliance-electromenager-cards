@@ -390,6 +390,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         ent('entity_power', ['sensor']),
         ent('entity_energy', ['sensor']),
         { name: 'extra_tiles', selector: { object: {} } },
+        ...(window.applianceControlFields || []), // extra_controls (#1027)
         { type: 'grid', name: '', schema: [num('co2_max', 400, 5000, 50, 1000, 'ppm'), num('pm25_max', 5, 500, 1, 35, 'µg/m³'), num('filter_low', 0, 50, 1, 10, '%'), num('heat_threshold', 10, 2000, 10, 80, 'W')] },
         window.applianceTempField,
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },

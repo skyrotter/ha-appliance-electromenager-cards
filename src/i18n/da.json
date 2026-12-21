@@ -1037,6 +1037,8 @@
     "show_soil": "Vis jordfugtigheden",
     "show_pump": "Vis pumpen",
     "extra_tiles": "Ekstra fliser (liste: entitet, navn, ikon)",
+    "extra_controls": "Ekstra betjening (liste: entity, name, icon, visible, confirm)",
+    "extra_controls_collapsed": "Fold den ekstra betjening sammen i en linje \"Indstillinger\"",
     "animations": "Animationer",
     "battery_low": "Lavt batteri (%)",
     "buffer_tank": "Buffertank",
@@ -4668,5 +4670,11 @@
     "f_entity_tire_warning_fr": "Dækadvarsel, forrest til højre",
     "f_entity_tire_warning_rl": "Dækadvarsel, bagest til venstre",
     "f_entity_tire_warning_rr": "Dækadvarsel, bagest til højre"
+  },
+  "controls": {
+    "settings": "Indstillinger",
+    "confirm": "Tryk igen for at bekræfte",
+    "decrease": "Sænk",
+    "increase": "Øg"
   }
 }

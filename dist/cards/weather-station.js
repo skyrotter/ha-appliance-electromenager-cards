@@ -367,6 +367,7 @@ svg.compact{max-width:calc(600px * var(--illus-scale,1))}
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceActionFields,
+        ...(window.applianceControlFields || []), // extra_controls (#1027)
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('backlight'), bool('show_name'), bool('animations'), bool('rain_from_forecast'), bool('extra_calc'), bool('wind_trend'), { name: 'hide_keys', selector: { boolean: {} } }] },
       ];

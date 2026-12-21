@@ -1037,6 +1037,8 @@
     "show_soil": "Visa jordfuktigheten",
     "show_pump": "Visa pumpen",
     "extra_tiles": "Extra brickor (lista: entitet, namn, ikon)",
+    "extra_controls": "Extra reglage (lista: entity, name, icon, visible, confirm)",
+    "extra_controls_collapsed": "Fäll ihop de extra reglagen till en rad ”Inställningar”",
     "animations": "Animationer",
     "battery_low": "Lågt batteri (%)",
     "buffer_tank": "Ackumulatortank",
@@ -4668,5 +4670,11 @@
     "f_show_uploaded": "Ruta Uppladdat",
     "f_show_uptime": "Ruta Sedan omstart",
     "f_show_orientation": "Ruta Riktning"
+  },
+  "controls": {
+    "settings": "Inställningar",
+    "confirm": "Tryck igen för att bekräfta",
+    "decrease": "Minska",
+    "increase": "Öka"
   }
 }

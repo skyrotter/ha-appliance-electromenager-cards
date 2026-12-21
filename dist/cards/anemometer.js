@@ -455,6 +455,7 @@ svg.an{display:block;flex:none;width:calc(190px * var(--illus-scale,1));max-widt
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(this._hass),
         { name: 'extra_tiles', selector: { object: {} } },
+        ...(window.applianceControlFields || []), // extra_controls (#1027)
         ...window.applianceActionFields,
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_status'), bool('show_beaufort'), bool('show_history'), ...TILES.map(([, , , o]) => bool(o, o !== 'show_direction')), bool('auto_entities'), bool('animations')] },

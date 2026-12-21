@@ -663,8 +663,9 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
       this._hass = h;
       if (this._dlg) this._dlg.hass = h;
       if (!this._c) return;
-      if (this._built && old && !this._changed(old, h)) return;
-      this._render();
+      if (!(this._built && old && !this._changed(old, h))) this._render();
+      // extra_controls (#1027) : cette carte ne passe pas par applianceChanged (rien n'est redessiné si les commandes n'ont pas changé)
+      if (window.applianceExtraControls) window.applianceExtraControls(this, this._c, h);
     }
     _changed(o, h) {
       const c = this._c;
@@ -987,7 +988,8 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
 
     _render() {
       if (this._built && this._unit !== this._tmp().unit) this._built = false; // les échelles dessinées dépendent de l'unité
-      if (!this._built) this._build();
+      // carte reconstruite : les extra_controls (#1027) sont reposés après le rendu
+      if (!this._built) { this._build(); if (window.applianceExtraControls) queueMicrotask(() => window.applianceExtraControls(this, this._c, this._hass)); }
       this._loadHist();
       const c = this._c, r = this._root, s = this._compute(), tmp = s.tmp, st = this._style();
       const $ = (id) => r.getElementById(id), txt = (id, v) => { const e = $(id); if (e && e.textContent !== v) e.textContent = v; };
@@ -1714,6 +1716,7 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
         window.applianceLanguageField(T),
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'labels', selector: { object: {} } },
+        ...(window.applianceControlFields || []), // extra_controls (#1027)
         { type: 'grid', name: '', schema: [bool('show_status'), bool('show_humidity'), bool('show_outdoor'), bool('show_dew_point'), bool('show_valve'), bool('show_advice'), bool('show_graph'), bool('show_trend'), bool('animations'), { name: 'transparent', selector: { boolean: {} } }] },
       ];
       this._form.computeLabel = (s) => window.applianceEditorLabel(s.name, this._hass);

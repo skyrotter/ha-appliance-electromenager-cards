@@ -1037,6 +1037,8 @@
     "show_soil": "Afișează umiditatea solului",
     "show_pump": "Afișează pompa",
     "extra_tiles": "Plăci suplimentare (listă: entitate, nume, pictogramă)",
+    "extra_controls": "Comenzi suplimentare (listă: entity, name, icon, visible, confirm)",
+    "extra_controls_collapsed": "Restrânge comenzile suplimentare într-un rând „Setări”",
     "animations": "Animații",
     "battery_low": "Baterie descărcată (%)",
     "buffer_tank": "Rezervor tampon",
@@ -4668,5 +4670,11 @@
     "f_show_uploaded": "Placa încărcat",
     "f_show_uptime": "Placa de la repornire",
     "f_show_orientation": "Placa orientare"
+  },
+  "controls": {
+    "settings": "Setări",
+    "confirm": "Atinge din nou pentru a confirma",
+    "decrease": "Micșorează",
+    "increase": "Mărește"
   }
 }

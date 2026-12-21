@@ -283,6 +283,7 @@ svg{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));height
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(this._hass),
         { name: 'extra_tiles', selector: { object: {} } },
+        ...(window.applianceControlFields || []), // extra_controls (#1027)
         { name: 'stage_count', selector: { number: { min: 1, max: 4, step: 1, mode: 'box' } } },
         ...N.map((i) => ({ type: 'grid', name: '', schema: [ent(`stage_${i}_power`, 'sensor'), ent(`stage_${i}_energy`, 'sensor')] })),
         { name: 'stage_threshold', selector: { number: { min: 0, max: 5000, step: 1, mode: 'box', unit_of_measurement: 'W' } } },

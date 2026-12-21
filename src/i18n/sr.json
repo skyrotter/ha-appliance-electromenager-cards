@@ -1037,6 +1037,8 @@
     "show_soil": "Прикажи влажност земљишта",
     "show_pump": "Прикажи пумпу",
     "extra_tiles": "Додатне плочице (листа: ентитет, назив, иконица)",
+    "extra_controls": "Додатне контроле (листа: entity, name, icon, visible, confirm)",
+    "extra_controls_collapsed": "Скупи додатне контроле у ред „Подешавања”",
     "animations": "Анимације",
     "battery_low": "Слаба батерија (%)",
     "buffer_tank": "Акумулациони бојлер",
@@ -4668,5 +4670,11 @@
     "f_entity_restart": "Рестарт (button)",
     "f_color": "Боја лампица",
     "f_show_devices": "Прикажи плочице уређаја"
+  },
+  "controls": {
+    "settings": "Подешавања",
+    "confirm": "Додирните поново за потврду",
+    "decrease": "Смањи",
+    "increase": "Повећај"
   }
 }

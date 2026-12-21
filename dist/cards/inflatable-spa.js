@@ -308,6 +308,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(this._hass),
         { name: 'extra_tiles', selector: { object: {} } },
+        ...(window.applianceControlFields || []), // extra_controls (#1027)
         ent('entity_status', ['climate', 'water_heater', 'switch', 'input_boolean', 'sensor', 'binary_sensor']),
         ent('entity_heater', ['switch', 'input_boolean', 'climate', 'binary_sensor']), ent('entity_filter', ['switch', 'input_boolean', 'binary_sensor']),
         ent('entity_bubbles', ['switch', 'input_boolean', 'binary_sensor']), ent('entity_jets', ['switch', 'input_boolean', 'binary_sensor']),

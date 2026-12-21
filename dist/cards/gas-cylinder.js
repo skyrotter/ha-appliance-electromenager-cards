@@ -222,6 +222,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(this._hass),
         { name: 'extra_tiles', selector: { object: {} } },
+        ...(window.applianceControlFields || []), // extra_controls (#1027)
         ent('entity', 'sensor'), ent('entity_remaining', 'sensor'), ent('entity_battery', 'sensor'), ent('entity_signal', 'sensor'),
         { type: 'grid', name: '', schema: [sel('cylinder_size', 11, [[5, 'size_5'], [11, 'size_11'], [33, 'size_33']]), num('capacity', null, 1, 100, 0.5, 'kg')] },
         { type: 'grid', name: '', schema: [sel('cylinder_color', 'grey', [['grey', 'color_grey'], ['red', 'color_red'], ['green', 'color_green'], ['blue', 'color_blue'], ['orange', 'color_orange']]), { name: 'gas_label', selector: { text: {} } }] },

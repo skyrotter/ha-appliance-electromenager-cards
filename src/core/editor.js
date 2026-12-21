@@ -197,6 +197,7 @@ function buildForm(kind) {
           ...(window.applianceTileFields ? window.applianceTileFields() : []), // absent tant que le morceau editor-labels n'est pas chargé
           { name: "icons", selector: { object: {} } },
           { name: "extra_tiles", selector: { object: {} } },
+          ...(window.applianceControlFields || []), // extra_controls (#1027)
           { name: "animations", selector: { boolean: {} }, default: true },
           { name: "hide_when_inactive", selector: { boolean: {} } },
           { name: "hide_delay", selector: { number: { min: 0, max: 1440, step: 1, mode: "box", unit_of_measurement: "min" } } },

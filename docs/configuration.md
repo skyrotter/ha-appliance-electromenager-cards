@@ -75,6 +75,8 @@ Shared visual editor labels follow Home Assistant's language; card-specific edit
 | `tiles_position` | `bottom` (default), `top`, `left` or `right`: where the tiles sit relative to the drawing, on all cards. `left` / `right` put them beside the drawing, stacked in one column (best on wide cards). On the appliance cards it replaces `illustration_position` when both are set. |
 | `progress_position` | `bottom` (default): progress bar below the tiles; `top`: above the tiles. Standard cards with a progress bar (washer, dryer, dishwasher, 3D printer…), ignored with `layout: split` |
 | `extra_tiles` | A list of `{ entity, name, icon }` (or plain entity ids) shown as extra tiles after the card's own tiles, in the same style, on every card that has tiles: `extra_tiles: [{ entity: sensor.cpu_temperature, name: CPU temp., icon: mdi:thermometer }]`. `name` and `icon` are optional (default: the friendly name and the icon of the entity). An unavailable entity is hidden, and a tap opens the entity. Also in the visual editor. |
+| `extra_controls` | A list of `{ entity, name, icon, visible, confirm }` (or plain entity ids) shown as **compact controls** under the tiles, on every card (#1027). The control depends on the domain: `switch`, `input_boolean`, `light`, `fan` → on / off pill; `select`, `input_select` → menu; `number`, `input_number` → − value + (step, min and max of the entity); `button`, `input_button`, `script`, `scene` → action button. `visible: { entity, state }` shows a control only while that entity is in that state (`state` can be a list; `state_not` for the opposite; a list of conditions must all be true). `confirm: true`: the pill or button asks for a second tap within 4 s, like the power button; a menu or a value asks with a Cancel / OK pop-up. Unavailable entities are hidden (as with `extra_tiles`); buttons, scripts and scenes stay shown when `unknown` (never pressed). `name` and `icon` are optional. Also in the visual editor. See the example below. |
+| `extra_controls_collapsed` | `true`: the `extra_controls` fold into one **Settings** line that sums up what is on (pills that are on, menu choices, values); a tap unfolds them. |
 | `confirm_action` / `confirm_text` | tick **Ask for confirmation before the action** in the editor (off by default) to get an "Cancel / OK" pop-up before the `tap_action` / `hold_action` of the drawing (not for `more-info` / `none`); `confirm_text` is the optional message. The standard Home Assistant option also works in YAML: `tap_action: { action: toggle, confirmation: true }` or `confirmation: { text: "Are you sure?", exemptions: [{ user: <user id> }] }` (users in `exemptions` are not asked). |
 | `lcd_value` | Radiator, towel dryer and AC split cards: `target` (default, setpoint) or `current` (current temperature) shown on the display drawn on the appliance. The heat pump display shows the current power, the air purifier display the PM2.5 value, the thermodynamic water heater display the water temperature |
 | `lcd_big` | Radiator, towel dryer, AC split and thermodynamic water heater cards: `true` puts a **large readable value** on the drawing (icon + temperature, thermometer for `current`, target for `target`), since the small display is easy to miss. Default `false` |
@@ -154,6 +156,35 @@ labels:
   count: Parcels
 icons:
   count: mdi:mailbox
+```
+### Extra controls (`extra_controls`)
+
+Options of a dishwasher shown before the cycle, Stop while it runs:
+
+![extra_controls](1027-extra-controls.png)
+
+```yaml
+type: custom:appliance-dishwasher-card
+entity: sensor.dishwasher_state
+power: sensor.dishwasher_power
+extra_controls:
+  - entity: select.dishwasher_program
+    name: Program
+    visible: { entity: sensor.dishwasher_operation, state: ready }
+  - entity: switch.dishwasher_half_load
+    name: Half load
+    icon: mdi:circle-half-full
+    visible: { entity: sensor.dishwasher_operation, state: ready }
+  - entity: script.dishwasher_start
+    name: Start
+    icon: mdi:play
+    visible: { entity: sensor.dishwasher_operation, state: ready }
+  - entity: button.dishwasher_stop
+    name: Stop
+    icon: mdi:stop
+    confirm: true
+    visible: { entity: sensor.dishwasher_operation, state: run }
+# extra_controls_collapsed: true   # one "Settings" line instead
 ```
 
 ## Type-specific options

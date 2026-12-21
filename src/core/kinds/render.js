@@ -1003,6 +1003,8 @@ ApplianceCardBase.prototype._render = function (m) {
   if (solar && m.status !== "night" && m.frac != null && m.pw && !BAD.includes(String(m.pw.state).toLowerCase())) tile("mdi:white-balance-sunny", `${Math.round(m.frac * 100)} %`, lb("of_peak"), c.power);
   $("stats").innerHTML = tiles.join("");
   if (window.applianceExtraTiles) window.applianceExtraTiles(this, $("stats"), c.extra_tiles, hass, c);
+  // extra_controls (#1027) : commandes sous les tuiles (card-helpers)
+  if (window.applianceExtraControls) window.applianceExtraControls(this, c, hass);
   if (window.applianceTileSort) window.applianceTileSort(this, Array.isArray(c.tile_sort) ? c.tile_sort : []);
   $("stats").style.display = (tiles.length || $("stats").children.length) ? "" : "none";
 };

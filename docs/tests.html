@@ -3175,6 +3175,61 @@ for(const [k,el] of xtCards){let err='';const h2=hassOf([mk('sensor.xt',43,{unit
  try{el.hass=h2;}catch(e){err=e.message;} ok(`extra_tiles ${k}: re-render with the extra tile in place`,!err,err);}
 await Promise.resolve(); await Promise.resolve(); await new Promise(r=>setTimeout(r,50));
 for(const [k,el] of xtCards){const x=el.shadowRoot&&el.shadowRoot.querySelector('.tiles .tile.extra'); ok(`extra_tiles ${k}: extra tile still shown after a re-render`,!!x&&/XT/.test(x.textContent)&&/43/.test(x.textContent),x?x.textContent:'none'); el.remove();}
+// extra_controls (#1027) : commandes compactes sous les tuiles, sur les cartes de base, autonomes, poubelles et climat de pièce
+{const tk=()=>new Promise(r=>setTimeout(r,20));
+ const XS=()=>[mk('switch.dw','on'),mk('sensor.op','ready'),mk('switch.half','on',{friendly_name:'Half load'}),mk('switch.dry','off',{friendly_name:'Extra dry'}),
+  mk('select.prog','eco',{options:['eco','auto','intensive'],friendly_name:'Program'}),mk('number.lim',60,{min:0,max:120,step:15,unit_of_measurement:'min',friendly_name:'Limit'}),
+  mk('button.stop','unknown',{friendly_name:'Stop'}),mk('script.start','off',{friendly_name:'Start'}),mk('switch.gone','unavailable'),mk('sensor.unk','unknown'),mk('input_boolean.uv','unknown')];
+ const XL=[{entity:'select.prog',name:'Program',visible:{entity:'sensor.op',state:'ready'}},{entity:'switch.half',icon:'mdi:circle-half-full'},'switch.dry',
+  {entity:'number.lim'},{entity:'script.start',name:'Start',visible:{entity:'sensor.op',state:['ready','idle']}},{entity:'button.stop',name:'Stop',confirm:true,visible:{entity:'sensor.op',state:'run'}},
+  {entity:'switch.gone'},{entity:'input_boolean.uv'},{entity:'sensor.unk'}];
+ let c=card('dishwasher',{switch:'switch.dw',extra_controls:XL},XS(),'en'); await tk();
+ let b=c.sr.querySelector('.ac-xc');
+ ok('extra_controls: block shown on a core card, after the tiles',!!b&&b.previousElementSibling===c.sr.getElementById('stats'),b?b.previousElementSibling&&b.previousElementSibling.id:'none');
+ ok('extra_controls: one control per entity, unavailable / unknown / unsupported / hidden by visible left out',b&&b.querySelectorAll('.xc').length===5,b&&[...b.querySelectorAll('.xc')].map(x=>x.textContent).join(' | '));
+ ok('extra_controls: switch on → pressed pill, off → plain pill',!!b.querySelector('.xc-pill.on[aria-pressed="true"]')&&/Half load/.test(b.querySelector('.xc-pill.on').textContent)&&/Extra dry/.test(b.querySelector('.xc-pill:not(.on)').textContent));
+ ok('extra_controls: icon option used',b.querySelector('.xc-pill.on ha-icon').getAttribute('icon')==='mdi:circle-half-full');
+ ok('extra_controls: select → menu with the options, current one selected',b.querySelector('select').value==='eco'&&b.querySelectorAll('option').length===3);
+ ok('extra_controls: number → − value +',/60/.test(b.querySelector('.xc-num b').textContent)&&/min/.test(b.querySelector('.xc-num b').textContent)&&b.querySelectorAll('.xc-num button').length===2);
+ let got=null; c.el.addEventListener('hass-more-info',()=>got='more'); b.querySelector('.xc-pill:not(.on)').click();
+ ok('extra_controls: pill click toggles the switch, without the card action',JSON.stringify(c.h.calls.slice(-1)[0])===JSON.stringify(['switch','toggle',{entity_id:'switch.dry'}])&&got===null,JSON.stringify(c.h.calls)+got);
+ c.sr.querySelector('.ac-xc .xc-num button[data-d="1"]').click();
+ ok('extra_controls: + sets the next value (step of the entity)',JSON.stringify(c.h.calls.slice(-1)[0])===JSON.stringify(['number','set_value',{entity_id:'number.lim',value:75}]),JSON.stringify(c.h.calls.slice(-1)));
+ c.sr.querySelector('.ac-xc .xc-num button[data-d="1"]').click();
+ ok('extra_controls: a 2nd click before the update counts from the pending value',JSON.stringify(c.h.calls.slice(-1)[0])===JSON.stringify(['number','set_value',{entity_id:'number.lim',value:90}]),JSON.stringify(c.h.calls.slice(-1)));
+ const s=c.sr.querySelector('.ac-xc select'); s.value='intensive'; s.dispatchEvent(new Event('change',{bubbles:true}));
+ ok('extra_controls: menu change → select_option',JSON.stringify(c.h.calls.slice(-1)[0])===JSON.stringify(['select','select_option',{entity_id:'select.prog',option:'intensive'}]),JSON.stringify(c.h.calls.slice(-1)));
+ c.sr.querySelector('.ac-xc .xc-btn').click();
+ ok('extra_controls: script → turn_on',JSON.stringify(c.h.calls.slice(-1)[0])===JSON.stringify(['script','turn_on',{entity_id:'script.start'}]),JSON.stringify(c.h.calls.slice(-1)));
+ // visible : la commande suit l'état d'une autre entité ; confirm : deux clics
+ const st2=XS().map(x=>x.entity_id==='sensor.op'?mk('sensor.op','run'):x); c.el.hass=hassOf(st2,'en'); await tk(); b=c.sr.querySelector('.ac-xc');
+ ok('extra_controls: visible follows the state (cycle running: Stop shown, program hidden)',!b.querySelector('select')&&/Stop/.test(b.textContent)&&!/Start/.test(b.textContent),b.textContent);
+ const n0=c.el._hass.calls.length; b.querySelector('.xc-btn').click(); b=c.sr.querySelector('.ac-xc');
+ ok('extra_controls: confirm → 1st click arms, nothing sent',c.el._hass.calls.length===n0&&!!b.querySelector('.xc-btn.armed')&&/again/i.test(b.querySelector('.xc-btn').textContent),b.innerHTML);
+ b.querySelector('.xc-btn').click();
+ ok('extra_controls: confirm → 2nd click presses the button',JSON.stringify(c.el._hass.calls.slice(-1)[0])===JSON.stringify(['button','press',{entity_id:'button.stop'}])&&!c.sr.querySelector('.ac-xc .armed'),JSON.stringify(c.el._hass.calls));
+ // extra_controls_collapsed : une ligne « Réglages » qui résume ce qui est actif
+ c=card('dishwasher',{switch:'switch.dw',extra_controls:XL,extra_controls_collapsed:true},XS(),'fr'); await tk(); b=c.sr.querySelector('.ac-xc');
+ const hd=b&&b.querySelector('.xc-head');
+ ok('extra_controls_collapsed: folded line, controls hidden',!!hd&&hd.getAttribute('aria-expanded')==='false'&&!b.querySelector('.xc'),b&&b.innerHTML);
+ ok('extra_controls_collapsed: “Réglages” and the summary of what is on',/Réglages/.test(hd.textContent)&&/Half load/.test(hd.textContent)&&!/Extra dry/.test(hd.textContent)&&/eco/.test(hd.textContent),hd.textContent);
+ hd.click(); b=c.sr.querySelector('.ac-xc');
+ ok('extra_controls_collapsed: a click unfolds the controls',b.querySelector('.xc-head').getAttribute('aria-expanded')==='true'&&b.querySelectorAll('.xc').length===5);
+ // sans l'option : rien ; option retirée : bloc retiré
+ c=card('dishwasher',{switch:'switch.dw'},XS(),'en'); await tk();
+ ok('extra_controls: nothing without the option',!c.sr.querySelector('.ac-xc')&&!c.sr.querySelector('style[data-acxc]'));
+ // cartes autonomes (hook commun), poubelles et climat de pièce (appel direct)
+ const solo=[['ups',{entity_charge:'sensor.c'}],['poubelle',{bin:'grey',days:[1]}],['room-climate',{entity_temperature:'sensor.t'}],['pet-fountain',{entity:'sensor.e'}]];
+ for(const [k,cfg] of solo){let x=null,err='';
+  try{const q=card(k,{...cfg,extra_controls:[{entity:'switch.half'},{entity:'select.prog'}]},[...XS(),mk('sensor.c',80,{unit_of_measurement:'%'}),mk('sensor.t',21,T),mk('sensor.e',1)],'en');
+   await tk(); x=q.sr.querySelector('.ac-xc');
+   if(x){x.querySelector('.xc-pill').click(); err=JSON.stringify(q.el._hass.calls.slice(-1)[0]);}
+   ok(`extra_controls ${k}: controls shown and working`,!!x&&x.querySelectorAll('.xc').length===2&&err===JSON.stringify(['switch','toggle',{entity_id:'switch.half'}]),x?x.innerHTML.slice(0,200)+err:'none');
+   q.el.setConfig(cfg); q.el.hass=hassOf(XS(),'en'); await tk();
+   ok(`extra_controls ${k}: removed with the option`,!q.sr.querySelector('.ac-xc'));
+   q.el.remove();}catch(e){ok(`extra_controls ${k}`,false,e.message);}}
+ // éditeur visuel : champ commun
+ ok('extra_controls: editor fields shared',Array.isArray(window.applianceControlFields)&&window.applianceControlFields.map(f=>f.name).join()==='extra_controls,extra_controls_collapsed');}
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

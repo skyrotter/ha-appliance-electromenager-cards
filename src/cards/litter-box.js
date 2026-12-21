@@ -277,6 +277,7 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(this._hass),
         { name: 'extra_tiles', selector: { object: {} } },
+        ...(window.applianceControlFields || []), // extra_controls (#1027)
         ent('entity_status', ['sensor', 'select']), ent('entity_occupied', ['binary_sensor', 'sensor']), ent('entity_error', ['sensor', 'binary_sensor']),
         ent('entity_waste_full', ['binary_sensor']), ent('entity_no_litter', ['binary_sensor']),
         ent('entity_litter_level', 'sensor'), ent('entity_litter_weight', 'sensor'), ent('entity_odor_days', 'sensor'), ent('entity_times_used', 'sensor'),

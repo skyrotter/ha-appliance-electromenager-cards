@@ -552,6 +552,7 @@ class PoubelleCardEditor extends HTMLElement {
     }
     s.push(
       ...window.applianceActionFields,
+      ...(window.applianceControlFields || []), // extra_controls (#1027)
       { type: 'grid', name: '', schema: [
         { name: 'hour', selector: { number: { min: 0, max: 23.5, step: 0.5, mode: 'box' } } },
         ...(entity && !entity.startsWith('calendar.') ? [{ name: 'interval', selector: { number: { min: 1, max: c.container === 'hazardous' ? 366 : 60, mode: 'box' } } }] : []),
@@ -585,7 +586,7 @@ class PoubelleCardEditor extends HTMLElement {
       months: [].concat(c.months ?? []).map(parseMonth).filter(m => m >= 1 && m <= 12).map(String),
     };
     this._form.schema = this._schema(lang, dateLocale);
-    const shared = new Set(window.applianceActionFields.map(f => f.name));
+    const shared = new Set([...window.applianceActionFields, ...(window.applianceControlFields || [])].map(f => f.name));
     this._form.computeLabel = s => shared.has(s.name) ? window.applianceEditorLabel(s.name, this._hass) : t(lang, `editor.labels.${s.name}`);
     this._form.computeHelper = s => { const h = t(lang, `editor.helpers.${s.name}`); return h.startsWith('editor.') ? undefined : h; };
   }
@@ -662,6 +663,8 @@ class PoubelleCard extends HTMLElement {
     if (e && (!old || old.states[e] !== h.states[e])) this._loadCal(true);
     if (!old || old.entities !== h.entities) this._loadHolidays();
     if (!old || (e && old.states[e] !== h.states[e]) || (old.locale?.language !== h.locale?.language)) this._render();
+    // extra_controls (#1027) : cette carte ne passe pas par applianceChanged (rien n'est redessiné si les commandes n'ont pas changé)
+    if (window.applianceExtraControls) window.applianceExtraControls(this, this._c, h);
   }
 
   /* calendar.* entity: HA's state only shows the next event (any title), so read the events of the
@@ -848,6 +851,8 @@ class PoubelleCard extends HTMLElement {
     // toute la carte : tap_action / hold_action (#978), par défaut la fiche de l'entité
     window.applianceBindIllus(this, this.shadowRoot.querySelector('ha-card'), () => window.applianceMore(this, this._c.entity));
     this._render();
+    // carte reconstruite : les extra_controls (#1027) sont reposés
+    if (this._hass && window.applianceExtraControls) window.applianceExtraControls(this, this._c, this._hass);
   }
   /* Does a tap or a hold do something? (hand cursor) */
   _clickable() {

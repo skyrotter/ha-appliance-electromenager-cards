@@ -269,6 +269,7 @@ svg.tb{display:block;flex:none;height:calc(210px * var(--illus-scale,1));width:a
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(this._hass),
         { name: 'extra_tiles', selector: { object: {} } },
+        ...(window.applianceControlFields || []), // extra_controls (#1027)
         ...ENT.map((k) => ent(k, 'sensor')),
         { name: 'target_seconds', default: 120, selector: { number: { min: 10, max: 600, step: 10, mode: 'box', unit_of_measurement: 's' } } },
         ...window.applianceActionFields,

@@ -59,6 +59,7 @@ class ApplianceLinkyCard extends HTMLElement {
           { name: 'show_cost', selector: { boolean: {} }, default: true },
         ] },
         ...window.applianceActionFields,
+        ...(window.applianceControlFields || []), // extra_controls (#1027)
         window.applianceLanguageField(I18N_LINKY),
       ],
       computeLabel: (s) => window.applianceEditorLabel(s.name),

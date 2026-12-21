@@ -373,6 +373,7 @@ svg{display:block;width:100%;max-width:calc(200px * var(--illus-scale,1));height
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(this._hass),
         { name: 'extra_tiles', selector: { object: {} } },
+        ...(window.applianceControlFields || []), // extra_controls (#1027)
         ent('entity_stove_phase', ['sensor', 'select', 'input_select', 'climate']),
         ent('entity_stove_temp', 'sensor'), ent('entity_room_temp', ['sensor', 'climate']),
         ent('entity_burn_level', ['number', 'input_number', 'sensor']),

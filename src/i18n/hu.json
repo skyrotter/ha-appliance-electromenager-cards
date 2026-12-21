@@ -1859,6 +1859,8 @@
     "show_soil": "Talajnedvesség megjelenítése",
     "show_pump": "Szivattyú megjelenítése",
     "extra_tiles": "További csempék (lista: entity, name, icon)",
+    "extra_controls": "További vezérlők (lista: entity, name, icon, visible, confirm)",
+    "extra_controls_collapsed": "A további vezérlők összecsukása egy „Beállítások” sorba",
     "animations": "Animációk",
     "battery_low": "Alacsony akkuszint (%)",
     "buffer_tank": "Puffertartály",
@@ -4668,5 +4670,11 @@
     "f_entity_tire_warning_fr": "Gumifigyelmeztetés, jobb első",
     "f_entity_tire_warning_rl": "Gumifigyelmeztetés, bal hátsó",
     "f_entity_tire_warning_rr": "Gumifigyelmeztetés, jobb hátsó"
+  },
+  "controls": {
+    "settings": "Beállítások",
+    "confirm": "Koppintson újra a megerősítéshez",
+    "decrease": "Csökkentés",
+    "increase": "Növelés"
   }
 }

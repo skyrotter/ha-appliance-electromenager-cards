@@ -1037,6 +1037,8 @@
     "show_soil": "Показувати вологість ґрунту",
     "show_pump": "Показувати насос",
     "extra_tiles": "Додаткові плитки (список: entity, name, icon)",
+    "extra_controls": "Додаткові елементи керування (список: entity, name, icon, visible, confirm)",
+    "extra_controls_collapsed": "Згорнути додаткові елементи керування в рядок «Налаштування»",
     "animations": "Анімації",
     "battery_low": "Низький заряд (%)",
     "buffer_tank": "Буферна ємність",
@@ -4668,5 +4670,11 @@
     "f_entity_tire_warning_fr": "Попередження про шину, переднє праве",
     "f_entity_tire_warning_rl": "Попередження про шину, заднє ліве",
     "f_entity_tire_warning_rr": "Попередження про шину, заднє праве"
+  },
+  "controls": {
+    "settings": "Налаштування",
+    "confirm": "Торкніться ще раз для підтвердження",
+    "decrease": "Зменшити",
+    "increase": "Збільшити"
   }
 }
