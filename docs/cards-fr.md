@@ -285,6 +285,16 @@ entity_day: sensor.pluviometre_pluie_24h
 entity_battery: sensor.pluviometre_batterie
 ```
 
+**Anémomètre** (`custom:appliance-anemometer-card`) : capteur de vent animé, trois dessins au choix (`style`) : **rose des vents** (`compass`, 8 ou 16 directions avec `rose_points`, aiguille et filets d'air qui traversent le cadran), **anémomètre à coupelles et girouette** (`cups`, les coupelles tournent à la vitesse du vent, la girouette pointe vers le vent) ou **station ultrasonique** type Ecowitt WS90 (`ultrasonic`, l'air passe entre les deux plateaux). L'indicateur rejoint la nouvelle direction en douceur, par le plus court chemin ; second repère facultatif pour la **direction moyenne** (`entity_wind_direction_avg`). À côté : vitesse, **échelle de Beaufort** colorée (force et description), historique vitesse / rafales sur `hours_to_show` heures (24). Tuiles : rafales, **rafale max du jour** (capteur `entity_gust_max`, sinon calculée depuis minuit), direction, direction moyenne, batterie, tension, signal. Indépendante de l'intégration : capteurs de classe `wind_direction` / `wind_speed`, ou une entité `weather` (`entity_weather`) ; les autres capteurs du même appareil sont trouvés tout seuls. `speed_unit` convertit la vitesse (km/h, m/s, mph, kn, ft/s) ; `needle_color`, `avg_color`. Détail : [docs/cards/anemometer.md](cards/anemometer.md).
+
+```yaml
+type: custom:appliance-anemometer-card
+style: cups
+entity_wind_direction: sensor.ws90_wind_direction
+entity_wind_speed: sensor.ws90_wind_speed
+entity_wind_gust: sensor.ws90_wind_gust
+```
+
 **Chauffage soufflant** (`custom:appliance-fan-heater-card`) : petit radiateur soufflant blanc à grille ronde en biais. Marche : le voyant rouge s'allume, l'hélice tourne derrière la grille, la résistance rougeoie et de l'air chaud sort sur le côté (air bleu en simple ventilation). Trois états : ventilation, chauffe faible (~1000 W) et chauffe forte (~2000 W) ; sans entité d'état, la puissance suffit. Facultatifs : énergie, coût, température de la pièce, consigne, allure, minuterie, alarme renversement / surchauffe, bouton marche / arrêt. Détail : [docs/cards/fan-heater.md](cards/fan-heater.md).
 
 ```yaml
