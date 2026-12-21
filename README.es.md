@@ -237,6 +237,7 @@ Pulsa una tarjeta para ver sus opciones y ejemplos (documentación en inglés).
 |---|---|
 | [Televisor plano](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/tv-range-hood.md) | `custom:appliance-tv-card` |
 | [Pantalla de proyección](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/projector-screen.md) | `custom:appliance-projector-screen-card` |
+| [Elevador de proyector](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/projector-lift.md) | `custom:appliance-projector-lift-card` |
 | [PC de cine en casa (Kodi…)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/htpc.md) | `custom:appliance-htpc-card` |
 | [Amplificador de cine en casa (receptor AV)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/beer-tap-av-receiver.md) | `custom:appliance-av-receiver-card` |
 | [Soundbar + subwoofer (Bose)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/soundbar.md) | `custom:appliance-soundbar-card` |

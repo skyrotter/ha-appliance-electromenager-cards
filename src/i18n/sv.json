@@ -600,7 +600,16 @@
     "leak_dry": "Torr",
     "leak_wet": "Läcka!",
     "f_leak": "Läckagesensor",
-    "f_show_leak": "Ruta läcka"
+    "f_show_leak": "Ruta läcka",
+    "projector_lift": "Projektorhiss",
+    "lift_up": "Uppfälld",
+    "lift_down": "Nedfälld",
+    "lift_lowering": "Sänks",
+    "lift_raising": "Höjs",
+    "lift_partial": "Delvis",
+    "projector": "Projektor",
+    "f_projector": "Projektor (på = ljusstråle)",
+    "f_show_position_slider": "Visa positionsreglage"
   },
   "aquarium": {
     "power": "Effekt",

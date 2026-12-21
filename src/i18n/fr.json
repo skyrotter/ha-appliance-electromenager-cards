@@ -600,7 +600,16 @@
     "leak_dry": "Sec",
     "leak_wet": "Fuite !",
     "f_leak": "Détecteur de fuite",
-    "f_show_leak": "Tuile fuite"
+    "f_show_leak": "Tuile fuite",
+    "projector_lift": "Ascenseur de vidéoprojecteur",
+    "lift_up": "Remonté",
+    "lift_down": "Descendu",
+    "lift_lowering": "En descente",
+    "lift_raising": "En montée",
+    "lift_partial": "À mi-course",
+    "projector": "Vidéoprojecteur",
+    "f_projector": "Vidéoprojecteur (allumé = faisceau)",
+    "f_show_position_slider": "Afficher le curseur de position"
   },
   "aquarium": {
     "power": "Puissance",

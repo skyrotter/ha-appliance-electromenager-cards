@@ -148,6 +148,17 @@ ApplianceCardBase.prototype._compute = function () {
     m.scrHasPos = Number.isFinite(cp);
     const sOpen = inv ? "screen_closed" : "screen_open", sClosed = inv ? "screen_open" : "screen_closed";
     m.status = !main || sv === "unavailable" ? "unavailable" : sv === "opening" ? (inv ? "screen_closing" : "screen_opening") : sv === "closing" ? (inv ? "screen_opening" : "screen_closing") : /^(open|on)$/.test(sv) ? sOpen : sClosed;
+  } else if (kind === "projector_lift") {
+    // ascenseur de vidéoprojecteur (#1007) : cover (position 0-100 %, 100 = descendu ; ouvrir = descendre) ou switch / input_boolean
+    // (on = descendu) ; invert_position : module où 100 % = remonté. Faisceau : projecteur descendu, et allumé si l'entité projector est réglée
+    const inv = c.invert_position === true, sv = main ? String(main.state).toLowerCase() : "", cp = main && main.attributes ? Number(main.attributes.current_position) : NaN;
+    m.liftPos = Number.isFinite(cp) ? Math.max(0, Math.min(1, inv ? 1 - cp / 100 : cp / 100)) : /^(open|opening|on)$/.test(sv) !== inv ? 1 : 0;
+    m.liftHasPos = Number.isFinite(cp);
+    const lDown = inv ? "lift_up" : "lift_down", lUp = inv ? "lift_down" : "lift_up";
+    m.status = !main || sv === "unavailable" ? "unavailable" : sv === "opening" ? (inv ? "lift_raising" : "lift_lowering") : sv === "closing" ? (inv ? "lift_lowering" : "lift_raising")
+      : Number.isFinite(cp) ? (m.liftPos >= 0.98 ? "lift_down" : m.liftPos <= 0.02 ? "lift_up" : "lift_partial") : /^(open|on)$/.test(sv) ? lDown : lUp;
+    const pj = S(c.projector), pv = pj ? String(pj.state).toLowerCase() : "";
+    m.beam = m.status === "lift_down" && (!c.projector || /^(on|playing|paused|idle|buffering)$/.test(pv));
   } else if (kind === "infrared_panel") {
     m.status = base === "running" ? "heating" : base;
   } else if (FIT_KINDS.includes(kind)) {

@@ -37,6 +37,7 @@ const SEL = {
   switch_heat_pump: { entity: { domain: ["switch", "input_boolean", "light", "fan"] } },
   switch_shower: { entity: { domain: ["switch", "input_boolean", "light", "fan"] } },
   presence: { entity: { domain: ["binary_sensor", "input_boolean"] } },
+  projector: { entity: { domain: ["media_player", "switch", "binary_sensor", "input_boolean", "light"] } },
   low_water: { entity: { domain: ["binary_sensor", "input_boolean", "switch"] } },
   // détecteur de fuite posé à côté de l'appareil (Aqara…) : binary_sensor d'humidité
   leak: { entity: { filter: [{ domain: "binary_sensor", device_class: "moisture" }, { domain: ["binary_sensor", "input_boolean"] }] } },
@@ -334,6 +335,7 @@ function buildForm(kind) {
             { name: "preheat_minutes", selector: { number: { min: 1, max: 30, step: 1, mode: "box", unit_of_measurement: "min" } } },
             { name: "ready_minutes", selector: { number: { min: 0, max: 120, step: 1, mode: "box", unit_of_measurement: "min" } } },
           ] : []),
+          ...(kind === "projector_lift" ? [{ name: "show_buttons", selector: { boolean: {} }, default: true }, { name: "show_position_slider", selector: { boolean: {} }, default: true }, { name: "invert_position", selector: { boolean: {} }, default: false }] : []),
           ...(kind === "projector_screen" ? [{ name: "show_buttons", selector: { boolean: {} }, default: true }, { name: "invert_position", selector: { boolean: {} }, default: false }] : []),
           ...(kind === "iron" || kind === "steam_station" ? [
             { name: "preheat_minutes", selector: { number: { min: 1, max: 30, step: 1, mode: "box", unit_of_measurement: "min" } } },
@@ -478,7 +480,7 @@ function stubFor(kind, hass) {
   const cost = pick((i) => i.startsWith("sensor.") && /(cout|cost|prix)/.test(i) && /(jour|daily|today|day)/.test(i))
     || pick((i, st) => i.startsWith("sensor.") && dc(st) === "monetary");
   const sw = pick((i) => i.startsWith("switch.") && !/(child_lock|lock|led|indicator)/.test(i));
-  const wh = kind === "water_heater" ? pick((i) => i.startsWith("water_heater.")) : ["tv", "av_receiver", "ps5", "xbox_one", "smart_speaker"].includes(kind) ? pick((i) => i.startsWith("media_player.")) : ["fan", "ceiling_fan", "air_purifier"].includes(kind) ? pick((i) => i.startsWith("fan.")) : ["ac_split", "heat_pump"].includes(kind) ? pick((i) => i.startsWith("climate.")) : kind === "dehumidifier" ? pick((i) => i.startsWith("humidifier.")) : kind === "projector_screen" ? pick((i) => i.startsWith("cover.")) : null;
+  const wh = kind === "water_heater" ? pick((i) => i.startsWith("water_heater.")) : ["tv", "av_receiver", "ps5", "xbox_one", "smart_speaker"].includes(kind) ? pick((i) => i.startsWith("media_player.")) : ["fan", "ceiling_fan", "air_purifier"].includes(kind) ? pick((i) => i.startsWith("fan.")) : ["ac_split", "heat_pump"].includes(kind) ? pick((i) => i.startsWith("climate.")) : kind === "dehumidifier" ? pick((i) => i.startsWith("humidifier.")) : ["projector_screen", "projector_lift"].includes(kind) ? pick((i) => i.startsWith("cover.")) : null;
   const temp = pick((i, st) => i.startsWith("sensor.") && dc(st) === "temperature");
   const flag = ["washer", "washer_dryer", "dryer", "dishwasher", "microwave"].includes(kind)
     ? pick((i) => /^(input_boolean|binary_sensor)\./.test(i) && /(running|en_cours|marche|cycle)/.test(i)) : null;

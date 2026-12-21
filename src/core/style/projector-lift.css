@@ -1,0 +1,11 @@
+/* ---------- ascenseur de vidéoprojecteur (#1007) ---------- */
+.pl-move { transform: translateY(calc(var(--lp, 0) * 78px)); transition: transform .9s cubic-bezier(.4, 0, .2, 1); }
+.pl-arm { transform-origin: 0 6px; transform: scaleY(calc(1 + var(--lp, 0) * 13)); transition: transform .9s cubic-bezier(.4, 0, .2, 1); }
+.pl-beam { opacity: 0; transition: opacity .6s; }
+.k-projector_lift.beam-on .pl-beam { opacity: 1; animation: pl-flicker 3s ease-in-out infinite; }
+.k-projector_lift.beam-on .pl-lens { fill: #fff6c8; filter: drop-shadow(0 0 2.5px #fff2a8); }
+.k-projector_lift.st-lift_down .sc-led { fill: #4ade80; }
+.k-projector_lift.st-lift_lowering .sc-led, .k-projector_lift.st-lift_raising .sc-led { fill: #ffb300; animation: ac-pulse 1s ease-in-out infinite; }
+.k-projector_lift.st-unavailable .sc-led { fill: #6b7076; }
+@keyframes pl-flicker { 0%, 100% { opacity: 1; } 50% { opacity: .82; } }
+@media (prefers-reduced-motion: reduce) { .pl-move, .pl-arm { transition: none; } }

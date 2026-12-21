@@ -526,7 +526,16 @@
     "leak_dry": "Trocken",
     "leak_wet": "Leck!",
     "f_leak": "Wassermelder",
-    "f_show_leak": "Kachel Leck"
+    "f_show_leak": "Kachel Leck",
+    "projector_lift": "Beamer-Lift",
+    "lift_up": "Eingefahren",
+    "lift_down": "Ausgefahren",
+    "lift_lowering": "Fährt aus",
+    "lift_raising": "Fährt ein",
+    "lift_partial": "Teilweise",
+    "projector": "Beamer",
+    "f_projector": "Beamer (an = Lichtkegel)",
+    "f_show_position_slider": "Positionsregler anzeigen"
   },
   "aquarium": {
     "power": "Leistung",

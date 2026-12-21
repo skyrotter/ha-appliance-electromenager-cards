@@ -513,7 +513,16 @@
     "leak_dry": "Száraz",
     "leak_wet": "Szivárgás!",
     "f_leak": "Szivárgásérzékelő",
-    "f_show_leak": "Szivárgás csempe"
+    "f_show_leak": "Szivárgás csempe",
+    "projector_lift": "Projektorlift",
+    "lift_up": "Felhúzva",
+    "lift_down": "Leengedve",
+    "lift_lowering": "Ereszkedik",
+    "lift_raising": "Emelkedik",
+    "lift_partial": "Részben",
+    "projector": "Projektor",
+    "f_projector": "Projektor (be = fénysugár)",
+    "f_show_position_slider": "Pozíciócsúszka megjelenítése"
   },
   "aquarium": {
     "power": "Teljesítmény",

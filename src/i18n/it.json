@@ -478,7 +478,16 @@
     "leak_dry": "Asciutto",
     "leak_wet": "Perdita!",
     "f_leak": "Sensore di perdite",
-    "f_show_leak": "Riquadro perdita"
+    "f_show_leak": "Riquadro perdita",
+    "projector_lift": "Lift per proiettore",
+    "lift_up": "Sollevato",
+    "lift_down": "Abbassato",
+    "lift_lowering": "In discesa",
+    "lift_raising": "In salita",
+    "lift_partial": "A metà corsa",
+    "projector": "Proiettore",
+    "f_projector": "Proiettore (acceso = fascio di luce)",
+    "f_show_position_slider": "Mostra il cursore di posizione"
   },
   "aquarium": {
     "power": "Potenza",

@@ -595,7 +595,16 @@
     "leak_dry": "Seco",
     "leak_wet": "¡Fuga!",
     "f_leak": "Detector de fugas",
-    "f_show_leak": "Mosaico fuga"
+    "f_show_leak": "Mosaico fuga",
+    "projector_lift": "Elevador de proyector",
+    "lift_up": "Subido",
+    "lift_down": "Bajado",
+    "lift_lowering": "Bajando",
+    "lift_raising": "Subiendo",
+    "lift_partial": "A medio recorrido",
+    "projector": "Proyector",
+    "f_projector": "Proyector (encendido = haz de luz)",
+    "f_show_position_slider": "Mostrar el control de posición"
   },
   "aquarium": {
     "power": "Potencia",

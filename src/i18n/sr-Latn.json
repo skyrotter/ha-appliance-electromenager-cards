@@ -600,7 +600,16 @@
     "leak_dry": "Suvo",
     "leak_wet": "Curenje!",
     "f_leak": "Senzor curenja",
-    "f_show_leak": "Pločica curenja"
+    "f_show_leak": "Pločica curenja",
+    "projector_lift": "Lift projektora",
+    "lift_up": "Podignut",
+    "lift_down": "Spušten",
+    "lift_lowering": "Spušta se",
+    "lift_raising": "Podiže se",
+    "lift_partial": "Delimično",
+    "projector": "Projektor",
+    "f_projector": "Projektor (uključen = svetlosni snop)",
+    "f_show_position_slider": "Prikaži klizač položaja"
   },
   "aquarium": {
     "power": "Snaga",

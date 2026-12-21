@@ -2,7 +2,7 @@
 ApplianceCardBase.prototype._render = function (m) {
   const hass = this._hass, c = this._config, kind = this._kind;
   const $ = (i) => this.shadowRoot.getElementById(i);
-  const active = ["screen_open", "screen_opening", "screen_closing", "iron_heating", "iron_ready", "steaming", "grilling", "grill_ready", "fryer_heating", "fryer_ready", "running", "heating", "preheating", "cooling", "ignition", "filtering", "dosing", "in_use", "printing", "scanning", "producing", "low", "speed1", "speed2", "cooking", "brewing", "keep_warm", "screen_on", "online", "ac_dry", "ac_fan", "defrost", "pouring", "playing", "muted", "fan_1", "fan_2", "fan_3", "charging", "drying", "boiling", "toasting", "powered", "lit", "wv_cleaning", "wv_selfclean", "wv_drying", "ps_gaming", "mixing", "turbo"].includes(m.status);
+  const active = ["screen_open", "screen_opening", "screen_closing", "lift_down", "lift_lowering", "lift_raising", "lift_partial", "iron_heating", "iron_ready", "steaming", "grilling", "grill_ready", "fryer_heating", "fryer_ready", "running", "heating", "preheating", "cooling", "ignition", "filtering", "dosing", "in_use", "printing", "scanning", "producing", "low", "speed1", "speed2", "cooking", "brewing", "keep_warm", "screen_on", "online", "ac_dry", "ac_fan", "defrost", "pouring", "playing", "muted", "fan_1", "fan_2", "fan_3", "charging", "drying", "boiling", "toasting", "powered", "lit", "wv_cleaning", "wv_selfclean", "wv_drying", "ps_gaming", "mixing", "turbo"].includes(m.status);
   this._fetchCycle(active);
   // unload_entity (#967) : interrupteur « linge à étendre / vaisselle à ranger » allumé en fin de cycle → badge rouge et contour rouge,
   // un appui sur la carte l'éteint (voir base.js) ; unload_label remplace le texte. Compte comme une alerte pour hide_when_inactive.
@@ -28,6 +28,7 @@ ApplianceCardBase.prototype._render = function (m) {
   // dosing_pump : color = couleur du boîtier (n'importe quelle couleur CSS), pour repérer chaque produit (pH+, fer, potassium…)
   if (kind === "dosing_pump") { if (c.color) $("wrap").style.setProperty("--dp-color", String(c.color)); else $("wrap").style.removeProperty("--dp-color"); }
   if (kind === "projector_screen") $("wrap").style.setProperty("--sp", (m.scrPos ?? 0).toFixed(3));
+  if (kind === "projector_lift") { $("wrap").style.setProperty("--lp", (m.liftPos ?? 0).toFixed(3)); $("wrap").classList.toggle("beam-on", !!m.beam); }
   if (kind === "beer_tap") $("wrap").style.setProperty("--keg", ((m.keg ?? 70) / 100).toFixed(2));
   if (kind === "power_strip") {
     // fiche branchée : prises commandées (outlets), sinon toutes sauf la dernière ; LED allumée si la prise est active
@@ -693,6 +694,30 @@ ApplianceCardBase.prototype._render = function (m) {
       if (dom === "cover") hass.callService("cover", k === "stop" ? "stop_cover" : up ? "open_cover" : "close_cover", { entity_id: c.entity });
       else hass.callService(["switch", "input_boolean"].includes(dom) ? dom : "homeassistant", up ? "turn_on" : "turn_off", { entity_id: c.entity });
     }; });
+  } else if (kind === "projector_lift" && m.main && c.show_buttons !== false) {
+    // ascenseur (#1007) : descendre / stop / remonter (cover ou switch) et, sur un cover avec position, curseur set_cover_position
+    const cov = domainOf(c.entity) === "cover", inv = c.invert_position === true;
+    const sf = Number((m.main.attributes || {}).supported_features), canPos = cov && m.liftHasPos && (!Number.isFinite(sf) || (sf & 4) === 4);
+    const pct = Math.round((m.liftPos ?? 0) * 100), dis = m.status === "unavailable" ? " disabled" : "";
+    const bt = [["open", "mdi:arrow-down", "btn_open", true], ["stop", "mdi:stop", "btn_stop", cov], ["close", "mdi:arrow-up", "btn_close", true]].filter((b) => b[3]);
+    if (!this._plDrag) {
+      const slider = canPos && c.show_position_slider !== false ? `<label class="av-vol-row"><ha-icon icon="mdi:arrow-expand-vertical"></ha-icon><input class="av-vol pl-pos" type="range" min="0" max="100" step="1" value="${pct}" aria-label="${esc(tr(hass, "screen_position"))}"${dis}><span class="av-vol-v">${pct} %</span></label>` : "";
+      modesEl.innerHTML = slider + bt.map(([k, ic, lab]) => `<button class="mode-btn" data-act="${k}"${dis}><ha-icon icon="${ic}"></ha-icon>${esc(tr(hass, lab))}</button>`).join("");
+      modesEl.querySelectorAll("button").forEach((b) => { b.onclick = (ev) => {
+        ev.stopPropagation();
+        const k = b.dataset.act, dom = domainOf(c.entity), down = (k === "open") !== inv;
+        if (dom === "cover") hass.callService("cover", k === "stop" ? "stop_cover" : down ? "open_cover" : "close_cover", { entity_id: c.entity });
+        else hass.callService(["switch", "input_boolean"].includes(dom) ? dom : "homeassistant", down ? "turn_on" : "turn_off", { entity_id: c.entity });
+      }; });
+      const rg = modesEl.querySelector(".pl-pos");
+      if (rg) {
+        const lab = rg.nextElementSibling;
+        ["click", "pointerdown", "pointerup", "touchstart", "touchend", "mousedown", "mouseup"].forEach((e) => rg.addEventListener(e, (ev) => ev.stopPropagation()));
+        rg.oninput = () => { this._plDrag = true; lab.textContent = `${rg.value} %`; };
+        rg.onchange = () => { this._plDrag = false; const v = Number(rg.value); hass.callService("cover", "set_cover_position", { entity_id: c.entity, position: inv ? 100 - v : v }); };
+        rg.onblur = () => { this._plDrag = false; };
+      }
+    }
   } else modesEl.replaceChildren();
 
   // stats
@@ -736,6 +761,10 @@ ApplianceCardBase.prototype._render = function (m) {
     if (m.steamE) tile("mdi:weather-fog", stateText(hass, m.steamE), lb("steam"), c.steam);
   } else if (kind === "projector_screen") {
     if (m.scrHasPos) tile("mdi:arrow-expand-vertical", `${Math.round(m.scrPos * 100)} %`, lb("screen_position"), c.entity);
+  } else if (kind === "projector_lift") {
+    if (m.liftHasPos) tile("mdi:arrow-expand-vertical", `${Math.round(m.liftPos * 100)} %`, lb("screen_position"), c.entity);
+    const pj = c.projector && hass.states[c.projector];
+    if (pj) tile("mdi:projector", stateText(hass, pj), lb("projector"), c.projector, m.beam ? "on" : "");
   } else if (kind === "infrared_panel") {
     if (m.tempVal != null) tile("mdi:thermometer", `${fmtNum(hass, m.tempVal, 1, 0, tEntity)} ${m.tempUnit}`, lb("temperature"), tEntity);
   } else if (kind === "kettle") {

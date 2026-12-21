@@ -594,7 +594,16 @@
     "leak_dry": "Сухо",
     "leak_wet": "Протікання!",
     "f_leak": "Датчик протікання",
-    "f_show_leak": "Плитка протікання"
+    "f_show_leak": "Плитка протікання",
+    "projector_lift": "Ліфт проєктора",
+    "lift_up": "Піднято",
+    "lift_down": "Опущено",
+    "lift_lowering": "Опускається",
+    "lift_raising": "Піднімається",
+    "lift_partial": "Частково",
+    "projector": "Проєктор",
+    "f_projector": "Проєктор (увімкнено = промінь світла)",
+    "f_show_position_slider": "Показувати повзунок положення"
   },
   "aquarium": {
     "power": "Потужність",

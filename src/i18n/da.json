@@ -510,7 +510,16 @@
     "leak_dry": "Tør",
     "leak_wet": "Lækage!",
     "f_leak": "Lækagesensor",
-    "f_show_leak": "Felt lækage"
+    "f_show_leak": "Felt lækage",
+    "projector_lift": "Projektorlift",
+    "lift_up": "Hævet",
+    "lift_down": "Sænket",
+    "lift_lowering": "Sænkes",
+    "lift_raising": "Hæves",
+    "lift_partial": "Delvist",
+    "projector": "Projektor",
+    "f_projector": "Projektor (tændt = lysstråle)",
+    "f_show_position_slider": "Vis positionsskyder"
   },
   "aquarium": {
     "power": "Effekt",
