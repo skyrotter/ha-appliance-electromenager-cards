@@ -45,7 +45,15 @@ const autonotifyFill = (kind, cfg, hass) => {
   const dev = ["power", "switch", "energy", "entity"].map((k) => typeof cfg[k] === "string" && reg[cfg[k]] && reg[cfg[k]].device_id).find(Boolean);
   if (!dev) return cfg;
   const out = { ...cfg };
-  const mine = Object.values(reg).filter((e) => e && e.platform === "appliance_autonotify" && e.device_id === dev);
+  const an = Object.values(reg).filter((e) => e && e.platform === "appliance_autonotify");
+  let mine = an.filter((e) => e.device_id === dev);
+  // appareil suivi par une prise : AutoNotify lui crée son propre appareil, « connecté via » la prise (via_device_id).
+  // Rien sur l'appareil de la prise → on cherche dans ses appareils enfants, seulement s'il n'y en a qu'un avec des entités AutoNotify
+  if (!mine.length && hass.devices) {
+    const kids = new Set(Object.values(hass.devices).filter((d) => d && d.via_device_id === dev).map((d) => d.id));
+    const hit = [...new Set(an.filter((e) => kids.has(e.device_id)).map((e) => e.device_id))];
+    if (hit.length === 1) mine = an.filter((e) => e.device_id === hit[0]);
+  }
   for (const [k, [dom, key]] of Object.entries(AUTONOTIFY)) {
     if (cfg[k]) continue;
     const e = mine.find((x) => x.translation_key === key && String(x.entity_id).startsWith(dom + "."));
@@ -96,7 +104,7 @@ class ApplianceCardBase extends HTMLElement {
     }
     this._cfgIn = { ...config };
     this._config = autonotifyFill(this.constructor.kind, this._cfgIn, this._hass);
-    this._anSig = this._hass && this._hass.entities;
+    this._anSig = this._hass && this._hass.entities; this._anDev = this._hass && this._hass.devices;
     // options des lectures d'historique changées : on oublie ce qui a été lu (dernier cycle, durée de référence, période, durée d'utilisation)
     // et les lectures encore en cours pour l'ancienne config sont ignorées (jeton _fetchTok)
     const fsig = JSON.stringify(FETCH_KEYS.map((k) => config[k] ?? null));
@@ -121,8 +129,8 @@ class ApplianceCardBase extends HTMLElement {
   set hass(hass) {
     this._hass = hass;
     // registre des entités changé : entités AutoNotify apparues ou retirées → nouvelle config effective, carte reconstruite
-    if (this._cfgIn && hass && hass.entities !== this._anSig) {
-      this._anSig = hass.entities;
+    if (this._cfgIn && hass && (hass.entities !== this._anSig || hass.devices !== this._anDev)) {
+      this._anSig = hass.entities; this._anDev = hass.devices;
       const nc = autonotifyFill(this._kind, this._cfgIn, hass);
       if (nc.entity !== this._config.entity || nc.unload_entity !== this._config.unload_entity) { this.setConfig(this._cfgIn); return; }
     }
