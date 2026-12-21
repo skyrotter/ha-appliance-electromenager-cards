@@ -479,7 +479,16 @@
     "leak_dry": "Droog",
     "leak_wet": "Lek!",
     "f_leak": "Lekmelder",
-    "f_show_leak": "Tegel lek"
+    "f_show_leak": "Tegel lek",
+    "projector_lift": "Beamerlift",
+    "lift_up": "Opgeborgen",
+    "lift_down": "Neergelaten",
+    "lift_lowering": "Gaat omlaag",
+    "lift_raising": "Gaat omhoog",
+    "lift_partial": "Halverwege",
+    "projector": "Beamer",
+    "f_projector": "Beamer (aan = lichtbundel)",
+    "f_show_position_slider": "Positieschuif tonen"
   },
   "aquarium": {
     "power": "Vermogen",

@@ -600,7 +600,16 @@
     "leak_dry": "Seco",
     "leak_wet": "Vazamento!",
     "f_leak": "Sensor de vazamento",
-    "f_show_leak": "Bloco vazamento"
+    "f_show_leak": "Bloco vazamento",
+    "projector_lift": "Elevador de projetor",
+    "lift_up": "Recolhido",
+    "lift_down": "Abaixado",
+    "lift_lowering": "Descendo",
+    "lift_raising": "Subindo",
+    "lift_partial": "A meio curso",
+    "projector": "Projetor",
+    "f_projector": "Projetor (ligado = feixe de luz)",
+    "f_show_position_slider": "Mostrar o controle de posição"
   },
   "aquarium": {
     "power": "Potência",

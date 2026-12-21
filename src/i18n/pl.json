@@ -463,7 +463,16 @@
     "leak_dry": "Sucho",
     "leak_wet": "Wyciek!",
     "f_leak": "Czujnik zalania",
-    "f_show_leak": "Kafelek wycieku"
+    "f_show_leak": "Kafelek wycieku",
+    "projector_lift": "Winda projektora",
+    "lift_up": "Schowany",
+    "lift_down": "Opuszczony",
+    "lift_lowering": "Opuszczanie",
+    "lift_raising": "Podnoszenie",
+    "lift_partial": "Częściowo",
+    "projector": "Projektor",
+    "f_projector": "Projektor (włączony = wiązka światła)",
+    "f_show_position_slider": "Pokaż suwak pozycji"
   },
   "aquarium": {
     "power": "Moc",

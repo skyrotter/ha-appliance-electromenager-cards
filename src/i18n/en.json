@@ -600,7 +600,16 @@
     "leak_dry": "Dry",
     "leak_wet": "Leak!",
     "f_leak": "Leak sensor",
-    "f_show_leak": "Leak tile"
+    "f_show_leak": "Leak tile",
+    "projector_lift": "Projector lift",
+    "lift_up": "Raised",
+    "lift_down": "Lowered",
+    "lift_lowering": "Lowering",
+    "lift_raising": "Raising",
+    "lift_partial": "Part way",
+    "projector": "Projector",
+    "f_projector": "Projector (on = light beam)",
+    "f_show_position_slider": "Show the position slider"
   },
   "aquarium": {
     "power": "Power",

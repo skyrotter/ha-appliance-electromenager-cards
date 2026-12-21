@@ -435,7 +435,16 @@
     "leak_dry": "Tørr",
     "leak_wet": "Lekkasje!",
     "f_leak": "Lekkasjesensor",
-    "f_show_leak": "Flis lekkasje"
+    "f_show_leak": "Flis lekkasje",
+    "projector_lift": "Projektorheis",
+    "lift_up": "Hevet",
+    "lift_down": "Senket",
+    "lift_lowering": "Senkes",
+    "lift_raising": "Heves",
+    "lift_partial": "Delvis",
+    "projector": "Projektor",
+    "f_projector": "Projektor (på = lysstråle)",
+    "f_show_position_slider": "Vis posisjonsglidebryter"
   },
   "aquarium": {
     "power": "Effekt",

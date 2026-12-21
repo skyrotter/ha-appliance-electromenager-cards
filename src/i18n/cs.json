@@ -450,7 +450,16 @@
     "leak_dry": "Sucho",
     "leak_wet": "Únik!",
     "f_leak": "Detektor úniku vody",
-    "f_show_leak": "Dlaždice úniku"
+    "f_show_leak": "Dlaždice úniku",
+    "projector_lift": "Výtah projektoru",
+    "lift_up": "Zasunuto",
+    "lift_down": "Vysunuto",
+    "lift_lowering": "Vysouvá se",
+    "lift_raising": "Zasouvá se",
+    "lift_partial": "Částečně",
+    "projector": "Projektor",
+    "f_projector": "Projektor (zapnuto = světelný paprsek)",
+    "f_show_position_slider": "Zobrazit posuvník polohy"
   },
   "aquarium": {
     "power": "Výkon",

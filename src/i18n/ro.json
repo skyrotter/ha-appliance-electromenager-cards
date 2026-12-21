@@ -448,7 +448,16 @@
     "leak_dry": "Uscat",
     "leak_wet": "Scurgere!",
     "f_leak": "Senzor de inundație",
-    "f_show_leak": "Dală scurgere"
+    "f_show_leak": "Dală scurgere",
+    "projector_lift": "Lift pentru proiector",
+    "lift_up": "Ridicat",
+    "lift_down": "Coborât",
+    "lift_lowering": "Coboară",
+    "lift_raising": "Urcă",
+    "lift_partial": "Parțial",
+    "projector": "Proiector",
+    "f_projector": "Proiector (pornit = fascicul de lumină)",
+    "f_show_position_slider": "Afișează cursorul de poziție"
   },
   "aquarium": {
     "power": "Putere",
