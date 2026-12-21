@@ -90,6 +90,10 @@ svg{display:block;width:100%;max-width:calc(270px * var(--illus-scale,1));height
   // Photo détourée de l'APC Back-UPS 950 (230 × 300, fond transparent) : modèle « apc_bx950 »
   const IMG_APC950 = window.__acImg("ups",1);
 
+  // Photos détourées des Eaton 5SC (tour à écran) et 3S (multiprise), fond transparent : modèles « eaton_5sc » et « eaton_3s »
+  const IMG_5SC = window.__acImg("ups",2);
+  const IMG_3S = window.__acImg("ups",3);
+
   const SVG = (label, model) => `
 <svg viewBox="0 0 270 170" role="img" aria-label="${esc(label)}">
  <defs>
@@ -111,6 +115,20 @@ svg{display:block;width:100%;max-width:calc(270px * var(--illus-scale,1));height
   <!-- onduleur APC : photo détourée, le voyant « On Line » de la photo suit l'état (pas d'écran : textes cachés) -->
   <image href="${IMG_APC950}" x="62" y="18" width="103" height="134.4"/>
   <circle class="pwr" cx="93.9" cy="38.6" r="2.4"/>
+  <g style="display:none"><text id="uplcd">--</text><text id="uplcds">UPS</text>
+  <g id="upleds"><rect class="ld" x="0" y="0" width="1" height="1"/><rect class="ld" x="0" y="0" width="1" height="1"/><rect class="ld" x="0" y="0" width="1" height="1"/><rect class="ld" x="0" y="0" width="1" height="1"/><rect class="ld" x="0" y="0" width="1" height="1"/></g></g>
+ ` : model === 'eaton_5sc' ? `
+  <!-- onduleur Eaton 5SC : photo détourée, écran LCD bleu de la photo recouvert par le % de charge, bouton marche = voyant d'état -->
+  <image href="${IMG_5SC}" x="60" y="32" width="107.7" height="120"/>
+  <rect x="142.2" y="59.9" width="12.9" height="15.6" rx="1" class="lcdbg"/>
+  <text class="lcd" id="uplcd" x="148.7" y="69.2" style="font-size:6px">--</text>
+  <text class="lcds" id="uplcds" x="148.7" y="73.6" style="font-size:3px">UPS</text>
+  <circle class="pwr" cx="160.5" cy="61.1" r="2.6"/>
+  <g id="upleds" style="display:none"><rect class="ld" x="0" y="0" width="1" height="1"/><rect class="ld" x="0" y="0" width="1" height="1"/><rect class="ld" x="0" y="0" width="1" height="1"/><rect class="ld" x="0" y="0" width="1" height="1"/><rect class="ld" x="0" y="0" width="1" height="1"/></g>
+ ` : model === 'eaton_3s' ? `
+  <!-- onduleur Eaton 3S : photo détourée (multiprise), le voyant vert de la photo suit l'état (pas d'écran : textes cachés) -->
+  <image href="${IMG_3S}" x="54" y="52" width="120" height="100"/>
+  <circle class="pwr" cx="85.7" cy="107.2" r="2.2"/>
   <g style="display:none"><text id="uplcd">--</text><text id="uplcds">UPS</text>
   <g id="upleds"><rect class="ld" x="0" y="0" width="1" height="1"/><rect class="ld" x="0" y="0" width="1" height="1"/><rect class="ld" x="0" y="0" width="1" height="1"/><rect class="ld" x="0" y="0" width="1" height="1"/><rect class="ld" x="0" y="0" width="1" height="1"/></g></g>
  ` : model === 'cyberpower_vp1000' ? `

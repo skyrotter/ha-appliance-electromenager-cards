@@ -2679,7 +2679,8 @@
     "model_asustor_2bay": "NAS Asustor (2 baias)",
     "model_asustor_4bay": "NAS Asustor (4 baias)",
     "model_asustor_6bay": "NAS Asustor (6 baias)",
-    "model_synology_ds1525": "Synology DS1525+ (5 baias)"
+    "model_synology_ds1525": "Synology DS1525+ (5 baias)",
+    "model_wd_ex2_ultra": "WD My Cloud EX2 Ultra (2 baias)"
   },
   "tv_box": {
     "name": "Box de TV",
