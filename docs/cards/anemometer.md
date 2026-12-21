@@ -2,6 +2,8 @@
 
 `custom:appliance-anemometer-card`
 
+<p align="center"><img src="../1003-anemometer.gif" width="900" alt="Animated wind sensor card: compass rose, cup anemometer and ultrasonic station"></p>
+
 **Wind sensor** drawn in SVG, in your choice of three illustrations (`style`):
 
 - `compass` (default): **compass rose** with 8 or 16 directions (`rose_points`), a needle pointing into the wind and air streaks crossing the dial at the wind speed. The ring takes the Beaufort color.
