@@ -70,6 +70,8 @@ The rest of this page is only needed if the card flickers during a cycle.
 
 A washer pauses, soaks and heats in steps: its power can drop to a few watts for several minutes in the middle of a cycle. Reading raw power alone makes the card flicker between *Running* and *Standby*. This automation fixes that. It decides a cycle has **started** when power stays above 100 W for 30 s, and that it has **ended** when power stays below 20 W for 8 minutes.
 
+> **Without helper or automation: [Appliance AutoNotify](https://appliance-autonotify.rhizomatics.org.uk).** This integration (Marketplace) works out the cycle of each appliance, from its own integration or from the plug's power, and sends phone notifications. On the appliance's device it adds a *Running* `binary_sensor` and a *To unload* `switch` (see [below](#laundry-to-hang-out--dishes-to-put-away-unload_entity)). The washer, dryer, washer-dryer and dishwasher cards find them on their own, from the device of `power`, `switch` or `energy`: leave `entity` and `unload_entity` empty. A tap on the card turns *To unload* off and clears the notification on the phones; *Finished* on the phone turns the red outline off. `autonotify: false` stops the search.
+
 **1. Create the helper:** Settings → Devices & services → Helpers → Create helper → Toggle → name it `Washer running` (entity `input_boolean.washer_running`). Or in YAML:
 
 ```yaml
@@ -167,7 +169,7 @@ spin_power: 250
 
 Turn a helper on at the end of the cycle and the card shows that the machine must be emptied: red outline, red badge **Laundry to hang out** (washer), **Laundry to take out** (dryer, washer-dryer) or **Dishes to put away** (dishwasher). A tap on the card turns the helper off.
 
-- `unload_entity`: `input_boolean`, `switch` or `binary_sensor` (on = to empty). A `binary_sensor` is shown but can't be turned off by the card.
+- `unload_entity`: `input_boolean`, `switch` or `binary_sensor` (on = to empty). A `binary_sensor` is shown but can't be turned off by the card. Found on its own with Appliance AutoNotify (*To unload* switch), see [Cycle detection](#cycle-detection-stops-the-flicker).
 - `unload_label`: your own text for the badge.
 - `unload_tap` (default `true`): `false` keeps the usual tap (more-info) and leaves the helper to your automations.
 

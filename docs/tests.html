@@ -62,6 +62,20 @@ c=card('dryer',{entity:'sensor.d'},[mk('sensor.d','Refroidissement')]); ok('drye
 c=card('dishwasher',{entity:'sensor.d'},[mk('sensor.d','Séchage')]); ok('dishwasher drying phase',has(c,'ph-dry'),c.wrap.className);
 c=card('dishwasher',{entity:'sensor.d'},[mk('sensor.d','running')]); ok('dishwasher wash phase',has(c,'ph-wash'),c.wrap.className);
 // Home Connect: raw program keys start with "laundry_" (contains "dry"), the washer must stay in the wash phase
+// #1006 : entités Appliance AutoNotify (running, to_unload) trouvées sur l'appareil de la prise
+{const reg=(extra={})=>({'sensor.p':{entity_id:'sensor.p',device_id:'d1',platform:'tplink'},'binary_sensor.an_run':{entity_id:'binary_sensor.an_run',device_id:'d1',platform:'appliance_autonotify',translation_key:'running'},'switch.an_unload':{entity_id:'switch.an_unload',device_id:'d1',platform:'appliance_autonotify',translation_key:'to_unload'},'switch.other':{entity_id:'switch.other',device_id:'d2',platform:'appliance_autonotify',translation_key:'to_unload'},...extra});
+ const sts=()=>[mk('sensor.p',2,{unit_of_measurement:'W'}),mk('binary_sensor.an_run','off'),mk('switch.an_unload','on'),mk('switch.other','on')];
+ const mkc=(cfg)=>{const el=document.createElement('appliance-washer-card');el.setConfig({power:'sensor.p',...cfg});document.getElementById('g').appendChild(el);const h=hassOf(sts(),'fr');h.entities=reg();el.hass=h;return {el,h};};
+ let a=mkc({});
+ ok('washer AutoNotify: running and to_unload of the plug device found (#1006)',a.el._config.entity==='binary_sensor.an_run'&&a.el._config.unload_entity==='switch.an_unload'&&a.el.shadowRoot.querySelector('.ac-unload')!==null,JSON.stringify([a.el._config.entity,a.el._config.unload_entity]));
+ a.el.shadowRoot.querySelector('.ac-unload').click(); ok('washer AutoNotify: tap turns to_unload off (#1006)',JSON.stringify(a.h.calls[0])==='["switch","turn_off",{"entity_id":"switch.an_unload"}]',JSON.stringify(a.h.calls));
+ {const el=document.createElement('appliance-washer-card');el.setConfig({power:'sensor.p'});document.getElementById('g').appendChild(el);const h=hassOf([mk('sensor.p',2,{unit_of_measurement:'W'}),mk('binary_sensor.an_run','on'),mk('switch.an_unload','off')],'en');h.entities=reg();el.hass=h;
+  ok('washer AutoNotify: Running on shows the washer running (#1006)',el.shadowRoot.getElementById('wrap').classList.contains('st-running'),el.shadowRoot.getElementById('wrap').className);}
+ a=mkc({unload_entity:'input_boolean.u'}); ok('washer AutoNotify: unload_entity set by hand is kept (#1006)',a.el._config.unload_entity==='input_boolean.u'&&a.el._config.entity==='binary_sensor.an_run');
+ a=mkc({autonotify:false}); ok('washer AutoNotify: autonotify false, nothing filled (#1006)',!a.el._config.entity&&!a.el._config.unload_entity);
+ const el=document.createElement('appliance-washer-card');el.setConfig({power:'sensor.p'});document.getElementById('g').appendChild(el);const h=hassOf(sts(),'fr');h.entities={'sensor.p':{entity_id:'sensor.p',device_id:'d1',platform:'tplink'}};el.hass=h;
+ const h2={...h,entities:reg()};el.hass=h2; ok('washer AutoNotify: entities added later to the registry are picked up (#1006)',el._config.unload_entity==='switch.an_unload'&&el.shadowRoot.querySelector('.ac-unload')!==null);
+}
 // #967 : linge à étendre (unload_entity) et show_tiles: false
 {let c=card('washer',{power:'sensor.p',unload_entity:'input_boolean.u'},[mk('sensor.p',1,{unit_of_measurement:'W'}),mk('input_boolean.u','on')]);
  const hc=(c)=>c.sr.querySelector('ha-card');

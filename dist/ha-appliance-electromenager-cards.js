@@ -4881,6 +4881,25 @@ const priceEntity = (v) => (typeof v === "string" && /^[a-z_]+\.[a-z0-9_]+$/i.te
 // options dont dépendent les lectures d'historique / statistiques (_fetchCycle, _fetchPeriod, _fetchUsage) : si l'une change, on relit tout
 const FETCH_KEYS = ["entity", "power", "power_solar", "energy", "energy_solar", "threshold", "cycle_gap", "energy_period", "estimate", "last_cycle", "price_per_kwh", "usage_time", "show_usage_time", "show_sparklines"];
 const KINDS = {};
+// Appliance AutoNotify (#1006) : l'intégration appliance_autonotify ajoute à l'appareil un binary_sensor « en marche » (translation_key running)
+// et un switch « à vider » (to_unload, éteint quand on appuie sur « Terminé » sur le téléphone). Lave-linge, sèche-linge, lave-vaisselle :
+// sans entity / unload_entity réglés, on prend ceux de l'appareil de la prise (power, switch, energy). autonotify: false pour ne pas les chercher.
+const AUTONOTIFY_KINDS = ["washer", "dryer", "washer_dryer", "dishwasher"];
+const AUTONOTIFY = { entity: ["binary_sensor", "running"], unload_entity: ["switch", "to_unload"] };
+const autonotifyFill = (kind, cfg, hass) => {
+  const reg = hass && hass.entities;
+  if (!AUTONOTIFY_KINDS.includes(kind) || cfg.autonotify === false || !reg || Object.keys(AUTONOTIFY).every((k) => cfg[k])) return cfg;
+  const dev = ["power", "switch", "energy", "entity"].map((k) => typeof cfg[k] === "string" && reg[cfg[k]] && reg[cfg[k]].device_id).find(Boolean);
+  if (!dev) return cfg;
+  const out = { ...cfg };
+  const mine = Object.values(reg).filter((e) => e && e.platform === "appliance_autonotify" && e.device_id === dev);
+  for (const [k, [dom, key]] of Object.entries(AUTONOTIFY)) {
+    if (cfg[k]) continue;
+    const e = mine.find((x) => x.translation_key === key && String(x.entity_id).startsWith(dom + "."));
+    if (e) out[k] = e.entity_id;
+  }
+  return out;
+};
 const registerKind = (names, spec) => { [].concat(names).forEach((k) => { KINDS[k] = { ...(KINDS[k] || {}), ...spec }; }); };
 const ACTIVE_BASE_CARDS = new Set();
 if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
@@ -4922,7 +4941,9 @@ class ApplianceCardBase extends HTMLElement {
     if (!["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1"].some((f) => config[f]) && !(Array.isArray(config.outlets) && config.outlets.some((i) => typeof i === "string" && i))) {
       throw new Error(tr(undefined, "err_need_entity"));
     }
-    this._config = { ...config };
+    this._cfgIn = { ...config };
+    this._config = autonotifyFill(this.constructor.kind, this._cfgIn, this._hass);
+    this._anSig = this._hass && this._hass.entities;
     // options des lectures d'historique changées : on oublie ce qui a été lu (dernier cycle, durée de référence, période, durée d'utilisation)
     // et les lectures encore en cours pour l'ancienne config sont ignorées (jeton _fetchTok)
     const fsig = JSON.stringify(FETCH_KEYS.map((k) => config[k] ?? null));
@@ -4946,6 +4967,12 @@ class ApplianceCardBase extends HTMLElement {
 
   set hass(hass) {
     this._hass = hass;
+    // registre des entités changé : entités AutoNotify apparues ou retirées → nouvelle config effective, carte reconstruite
+    if (this._cfgIn && hass && hass.entities !== this._anSig) {
+      this._anSig = hass.entities;
+      const nc = autonotifyFill(this._kind, this._cfgIn, hass);
+      if (nc.entity !== this._config.entity || nc.unload_entity !== this._config.unload_entity) { this.setConfig(this._cfgIn); return; }
+    }
     if (this._config) this._update(false);
   }
 
