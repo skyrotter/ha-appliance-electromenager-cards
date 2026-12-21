@@ -153,6 +153,14 @@ c=card('dishwasher',{entity:'sensor.d'},[mk('sensor.d','running')]); ok('dishwas
  a=mkc({autonotify:false}); ok('washer AutoNotify: autonotify false, nothing filled (#1006)',!a.el._config.entity&&!a.el._config.unload_entity);
  const el=document.createElement('appliance-washer-card');el.setConfig({power:'sensor.p'});document.getElementById('g').appendChild(el);const h=hassOf(sts(),'fr');h.entities={'sensor.p':{entity_id:'sensor.p',device_id:'d1',platform:'tplink'}};el.hass=h;
  const h2={...h,entities:reg()};el.hass=h2; ok('washer AutoNotify: entities added later to the registry are picked up (#1006)',el._config.unload_entity==='switch.an_unload'&&el.shadowRoot.querySelector('.ac-unload')!==null);
+ // entités sur l'appareil propre d'AutoNotify, « connecté via » la prise ; deux appareils enfants → rien n'est choisi
+ {const R={'sensor.p':{entity_id:'sensor.p',device_id:'d1',platform:'tplink'},'binary_sensor.an_run':{entity_id:'binary_sensor.an_run',device_id:'w1',platform:'appliance_autonotify',translation_key:'running'},'switch.an_unload':{entity_id:'switch.an_unload',device_id:'w1',platform:'appliance_autonotify',translation_key:'to_unload'}};
+  const D={d1:{id:'d1'},w1:{id:'w1',via_device_id:'d1'},x:{id:'x',via_device_id:'d9'}};
+  const mkv=(reg,dev)=>{const el=document.createElement('appliance-washer-card');el.setConfig({power:'sensor.p'});document.getElementById('g').appendChild(el);const h=hassOf(sts(),'fr');h.entities=reg;h.devices=dev;el.hass=h;return {el,h};};
+  let v=mkv(R,D); ok('washer AutoNotify: entities on the device connected via the plug found (#1006)',v.el._config.entity==='binary_sensor.an_run'&&v.el._config.unload_entity==='switch.an_unload',JSON.stringify([v.el._config.entity,v.el._config.unload_entity]));
+  v=mkv({...R,'switch.an2':{entity_id:'switch.an2',device_id:'w2',platform:'appliance_autonotify',translation_key:'to_unload'}},{...D,w2:{id:'w2',via_device_id:'d1'}});
+  ok('washer AutoNotify: two child devices, nothing picked (#1006)',!v.el._config.entity&&!v.el._config.unload_entity);
+  v=mkv(R,{d1:{id:'d1'}}); v.el.hass={...v.h,devices:D}; ok('washer AutoNotify: device registry updated later is picked up (#1006)',v.el._config.unload_entity==='switch.an_unload');}
 }
 // #967 : linge à étendre (unload_entity) et show_tiles: false
 {let c=card('washer',{power:'sensor.p',unload_entity:'input_boolean.u'},[mk('sensor.p',1,{unit_of_measurement:'W'}),mk('input_boolean.u','on')]);
