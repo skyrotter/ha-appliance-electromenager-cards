@@ -4055,7 +4055,10 @@
     "f_radar_color": "Šema boja radara (1 do 8)",
     "f_radar_map_url": "URL osnovne mape (opciono, {z} {x} {y})",
     "f_animations": "Animacije",
-    "f_timezone": "Vremenska zona mesta (IANA, npr. Pacific/Tahiti)"
+    "f_timezone": "Vremenska zona mesta (IANA, npr. Pacific/Tahiti)",
+    "alert_yellow": "Žuto upozorenje",
+    "alert_orange": "Narandžasto upozorenje",
+    "alert_red": "Crveno upozorenje"
   },
   "chicken_coop": {
     "name": "Kokošinjac",

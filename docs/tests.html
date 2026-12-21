@@ -62,6 +62,15 @@ c=card('dryer',{entity:'sensor.d'},[mk('sensor.d','Refroidissement')]); ok('drye
 c=card('dishwasher',{entity:'sensor.d'},[mk('sensor.d','Séchage')]); ok('dishwasher drying phase',has(c,'ph-dry'),c.wrap.className);
 c=card('dishwasher',{entity:'sensor.d'},[mk('sensor.d','running')]); ok('dishwasher wash phase',has(c,'ph-wash'),c.wrap.className);
 // Home Connect: raw program keys start with "laundry_" (contains "dry"), the washer must stay in the wash phase
+// #1011 : vigilance météo, couleur du niveau et types de vigilance (capteur Météo-France)
+{const WA=(st,attrs,lang='fr')=>{const el=document.createElement('appliance-weather-card');el.setConfig({entity:'weather.t',entity_alert:'sensor.al',show_radar:false,show_hourly:false,show_daily:false,animations:false});document.getElementById('g').appendChild(el);el.hass=hassOf([mk('weather.t','rainy',{temperature:12}),mk('sensor.al',st,attrs)],lang);return el.shadowRoot.getElementById('wcalert');};
+ let al=WA('Jaune',{'Vent violent':'Vert','Orages':'Jaune','Pluie-inondation':'Orange','Canicule':'Vert',attribution:'Météo-France'});
+ ok('weather alert Jaune: yellow banner, not orange (#1011)',al.classList.contains('yellow')&&!al.classList.contains('red'),al.className);
+ ok('weather alert: lists non-green phenomena, most severe first (#1011)',al.textContent==='Vigilance jaune : Pluie-inondation, Orages',al.textContent);
+ al=WA('Rouge',{'Vagues-submersion':'Rouge'}); ok('weather alert Rouge: red banner (#1011)',al.classList.contains('red')&&/Vigilance rouge : Vagues-submersion/.test(al.textContent),al.textContent);
+ al=WA('Orange',{}); ok('weather alert Orange without attributes: orange banner, level text (#1011)',!al.classList.contains('red')&&!al.classList.contains('yellow')&&al.textContent==='Vigilance orange',al.textContent);
+ al=WA('Vert',{'Orages':'Vert'}); ok('weather alert Vert: hidden (#1011)',al.classList.contains('hide'));
+}
 // #1010 : ampoule couleur, forme de spot GU10 (shape: gu10)
 {let c=card('color-bulb',{entity:'light.l',shape:'gu10'},[mk('light.l','on',{rgb_color:[255,0,0],brightness:200,supported_color_modes:['rgb']})]);
  const svg=c.sr.querySelector('.stage svg');

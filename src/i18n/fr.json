@@ -4055,7 +4055,10 @@
     "f_radar_color": "Palette du radar (1 à 8)",
     "f_radar_map_url": "URL du fond de carte (facultatif, {z} {x} {y})",
     "f_animations": "Animations",
-    "f_timezone": "Fuseau horaire du lieu (IANA, ex. Pacific/Tahiti)"
+    "f_timezone": "Fuseau horaire du lieu (IANA, ex. Pacific/Tahiti)",
+    "alert_yellow": "Vigilance jaune",
+    "alert_orange": "Vigilance orange",
+    "alert_red": "Vigilance rouge"
   },
   "chicken_coop": {
     "name": "Poulailler",

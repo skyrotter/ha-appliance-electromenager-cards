@@ -7,6 +7,7 @@
 - **Animated sky**: sun with turning rays, moon and twinkling stars, drifting clouds, rain and heavy rain, snow, hail, storm with lightning flashes, fog, wind streaks. Day or night comes from `sun.sun` (or is calculated from your position).
 - **Now**: temperature, condition (translated by Home Assistant), high / low of the day and feels-like.
 - **Alert banner** (`entity_alert`): a `binary_sensor` (shown when `on`, text = its name or `headline` / `event` attribute) or a `sensor` such as the Météo-France weather alert (hidden when green / off).
+  The banner takes the colour of the warning: yellow, orange or red (Météo-France state `Jaune` / `Orange` / `Rouge`, or `severity` moderate / severe / extreme). With the Météo-France sensor it also lists the phenomena that are not green, most severe first: « Vigilance jaune : Orages, Pluie-inondation ».
 - **Rain in the next hour** (`entity_next_rain`): bars for the Météo-France *next rain* sensor (`1_hour_forecast`).
 - **Hourly forecast** (`hourly_count`, 12 by default) and **daily forecast** (`daily_count`, 5 by default) with icons, rain probability and a min / max bar, from `weather.get_forecasts`.
 - **Details**: wind with a direction arrow and gusts, humidity and dew point, UV index (attribute or `entity_uv`), pressure, visibility, cloud cover. A tile opens the more-info of the entity.

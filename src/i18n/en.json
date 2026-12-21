@@ -4055,7 +4055,10 @@
     "f_radar_color": "Radar color scheme (1 to 8)",
     "f_radar_map_url": "Base map URL (optional, {z} {x} {y})",
     "f_animations": "Animations",
-    "f_timezone": "Time zone of the place (IANA, e.g. Pacific/Tahiti)"
+    "f_timezone": "Time zone of the place (IANA, e.g. Pacific/Tahiti)",
+    "alert_yellow": "Yellow weather warning",
+    "alert_orange": "Orange weather warning",
+    "alert_red": "Red weather warning"
   },
   "chicken_coop": {
     "name": "Chicken coop",

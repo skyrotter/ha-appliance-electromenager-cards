@@ -146,7 +146,7 @@ ha-card{container-type:inline-size}
 .glass{background:var(--wc-glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--wc-line);border-radius:14px;margin-top:10px;padding:8px 10px;text-shadow:none}
 .glass .t{font-size:11px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;opacity:.8;margin-bottom:6px;text-shadow:0 1px 2px rgba(0,0,0,.25)}
 .alert{display:flex;align-items:center;gap:8px;background:rgba(255,152,0,.88);color:#1d1100;font-size:13px;font-weight:600;padding:7px 10px;border-radius:12px;margin-top:10px;cursor:pointer;text-shadow:none}
-.alert.red{background:rgba(229,57,53,.92);color:#fff}.alert.hide{display:none}
+.alert.red{background:rgba(229,57,53,.92);color:#fff}.alert.yellow{background:rgba(255,214,0,.9);color:#1d1600}.alert.hide{display:none}
 .alert svg{width:18px;height:18px;flex:0 0 auto}.alert span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hours{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin:0 -4px;padding:0 4px}.hours::-webkit-scrollbar{display:none}
 .hr{flex:0 0 auto;min-width:46px;text-align:center;font-size:12.5px;display:flex;flex-direction:column;align-items:center;gap:2px}
@@ -307,8 +307,20 @@ ha-card{container-type:inline-size}
       const a = s.attributes || {}, st = String(s.state).toLowerCase();
       // binary_sensor : « on » ; sensor Météo-France : couleur dans l'état (vert / jaune / orange / rouge) ou texte ; sinon tout état non vide hors « off / none / vert »
       if (/^(off|none|aucune|vert|green|0|ok|no)$/.test(st) || (!s.entity_id.startsWith('binary_sensor.') && st === '')) { el.classList.add('hide'); return; }
-      const txt = a.headline || a.event || a.message || a.description || (s.entity_id.startsWith('binary_sensor.') ? a.friendly_name : s.state) || this._t('alert');
-      el.classList.remove('hide'); el.classList.toggle('red', /rouge|red|extreme|severe/.test(st + ' ' + String(a.severity || '').toLowerCase()));
+      // niveau (#1011) : couleur de l'état (Météo-France : Jaune / Orange / Rouge) ou gravité CAP / Meteoalarm (moderate = jaune,
+      // severe = orange, extreme = rouge) ; inconnu : orange
+      const lv = `${st} ${String(a.severity || '').toLowerCase()} ${String(a.awareness_level || a.level || '').toLowerCase()}`;
+      const level = /rouge|\bred\b|extreme/.test(lv) ? 'red' : /orange|severe/.test(lv) ? 'orange' : /jaune|yellow|moderate|minor/.test(lv) ? 'yellow' : 'orange';
+      // types de vigilance (Météo-France : un attribut par phénomène, « Orages: Jaune ») : ceux qui ne sont pas au vert
+      const COL = /^(jaune|orange|rouge|yellow|red)$/i;
+      const types = Object.entries(a).filter(([k, v]) => COL.test(String(v).trim()) && !/^(friendly_name|icon|attribution|severity|level|awareness_level|unit_of_measurement)$/.test(k))
+        .sort((x, y) => ['rouge', 'red', 'orange', 'jaune', 'yellow'].indexOf(String(x[1]).toLowerCase()) - ['rouge', 'red', 'orange', 'jaune', 'yellow'].indexOf(String(y[1]).toLowerCase()))
+        .map(([k]) => k.replace(/_+/g, ' ').replace(/^./, (x) => x.toUpperCase()));
+      const own = a.headline || a.event || a.message || a.description;
+      const txt = own || (types.length || COL.test(st) ? `${this._t('alert_' + level)}${types.length ? ` : ${types.join(', ')}` : ''}` : '')
+        || (s.entity_id.startsWith('binary_sensor.') ? a.friendly_name : s.state) || this._t('alert');
+      el.classList.remove('hide'); el.classList.toggle('red', level === 'red'); el.classList.toggle('yellow', level === 'yellow');
+      el.title = String(txt);
       this._set('wcalert', `${alertIcon}<span>${esc(String(txt))}</span>`);
     }
 
