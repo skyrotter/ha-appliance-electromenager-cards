@@ -18,7 +18,7 @@ ha-card.person{--db-c:#ff5252;box-shadow:0 0 0 1px color-mix(in srgb,#ff5252 60%
 ha-card.package{--db-c:#ab47bc;box-shadow:0 0 0 1px color-mix(in srgb,#ab47bc 60%,transparent),0 0 16px color-mix(in srgb,#ab47bc 24%,transparent)}
 ha-card.motion{--db-c:var(--db-warn);box-shadow:0 0 0 1px color-mix(in srgb,var(--db-warn) 60%,transparent),0 0 16px color-mix(in srgb,var(--db-warn) 24%,transparent)}
 ha-card.unavailable{--db-c:#8a929a}
-.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px}
+.head{display:flex;flex-wrap:wrap;align-items:center;align-content:flex-start;justify-content:space-between;gap:4px 8px;min-height:var(--ac-head-min,0)}
 .title{flex:1 1 0;min-width:min(100%,8em);font-size:14px;line-height:1.3;font-weight:500;color:var(--primary-text-color);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:break-word}
 .badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:12px;background:color-mix(in srgb,var(--db-c) 20%,transparent);color:var(--db-c);white-space:nowrap}
 .stage{display:flex;align-items:stretch;gap:8px;margin-top:6px;cursor:pointer}

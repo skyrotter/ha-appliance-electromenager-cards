@@ -1883,7 +1883,8 @@
     "tile_size": "Tile text size (px, default 14)",
     "emitter_dhw": "Hot water tank",
     "entity_dhw_target": "Hot water setpoint (optional)",
-    "bulb_shape_a60": "Pear bulb (E27, default)"
+    "bulb_shape_a60": "Pear bulb (E27, default)",
+    "header_lines": "Header height (lines, to align a row of cards)"
   },
   "light": {
     "white_warm": "Warm white",

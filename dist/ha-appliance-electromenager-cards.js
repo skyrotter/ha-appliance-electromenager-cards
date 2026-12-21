@@ -7822,6 +7822,7 @@ function buildForm(kind) {
           { name: "title_size", selector: { number: { min: 10, max: 28, step: 1, mode: "box", unit_of_measurement: "px" } } },
           { name: "title_bold", selector: { boolean: {} } },
           { name: "tile_size", selector: { number: { min: 8, max: 32, step: 1, mode: "box", unit_of_measurement: "px" } } },
+          { name: "header_lines", selector: { number: { min: 1, max: 4, step: 1, mode: "box" } } },
           { name: "title_layout", selector: { select: { mode: "dropdown", options: [{ value: "inline", label: tr(null, "header_inline") }, { value: "stacked", label: tr(null, "header_stacked") }] } } },
           { name: "illustration_position", selector: { select: { mode: "dropdown", options: [{ value: "center", label: tr(null, "illus_pos_center") }, { value: "left", label: tr(null, "illus_pos_left") }, { value: "right", label: tr(null, "illus_pos_right") }] } } },
           ...(window.applianceTileFields ? window.applianceTileFields() : []), // absent tant que le morceau editor-labels n'est pas chargé
@@ -8198,7 +8199,7 @@ background: var(--ac-illus-bg, radial-gradient(circle at 50% 40%, rgba(127,127,1
 }
 .st-unavailable .illus { opacity: .5; filter: grayscale(1); }
 svg { width: 100%; height: 100%; display: block; overflow: visible; }
-.head { display: flex; gap: 8px; align-items: flex-start; min-width: 0; }
+.head { display: flex; gap: 8px; align-items: flex-start; min-width: 0; min-height: var(--ac-head-min, 0); }
 .info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .name { font-size: var(--ac-title-size, 14px); font-weight: var(--ac-title-weight, 500); color: var(--primary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .status { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--secondary-text-color); min-width: 0; }
@@ -10212,11 +10213,11 @@ console.info(`%c HA-APPLIANCE-CARDS %c v${VERSION} `,
   // Les cartes appelleraient des fonctions absentes (« Erreur de configuration », #990) : on le recharge à une adresse jamais vue.
   const freshHelpers = async () => {
     for (const d of [0, 800, 2500]) {
-      if (w.__acHelpers === "bd7a8d664930") return;
+      if (w.__acHelpers === "cf724ada7b6e") return;
       await new Promise((r) => setTimeout(r, d));
       try { await import(new URL(`cards/card-helpers.js?v=1.296.0&t=${Date.now()}`, base).href); } catch (e) { /* essai suivant */ }
     }
-    if (w.__acHelpers !== "bd7a8d664930") console.warn("ha-appliance-electromenager-cards: card-helpers.js is out of date, clear the browser cache");
+    if (w.__acHelpers !== "cf724ada7b6e") console.warn("ha-appliance-electromenager-cards: card-helpers.js is out of date, clear the browser cache");
   };
   const chunkPromises = new Map();
   const loadChunk = (name) => {

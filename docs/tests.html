@@ -62,6 +62,15 @@ c=card('dryer',{entity:'sensor.d'},[mk('sensor.d','Refroidissement')]); ok('drye
 c=card('dishwasher',{entity:'sensor.d'},[mk('sensor.d','Séchage')]); ok('dishwasher drying phase',has(c,'ph-dry'),c.wrap.className);
 c=card('dishwasher',{entity:'sensor.d'},[mk('sensor.d','running')]); ok('dishwasher wash phase',has(c,'ph-wash'),c.wrap.className);
 // Home Connect: raw program keys start with "laundry_" (contains "dry"), the washer must stay in the wash phase
+// #926 : header_lines réserve la hauteur de l'en-tête pour aligner les dessins d'une rangée de cartes
+{const T=(name,extra)=>{const c=card('trv',{entity:'climate.t',name,...extra},[mk('climate.t','heat',{hvac_action:'idle',temperature:20,current_temperature:20,hvac_modes:['off','heat']})]);c.el.style.display='block';c.el.style.width='190px';return c;};
+ const a=T('Bad',{header_lines:3}),b=T('Schlafzimmer Wandthermostat sehr lang',{header_lines:3}),n=T('Bad',{});
+ const top=(c)=>c.sr.querySelector('.head').getBoundingClientRect().height;
+ ok('header_lines: 3 gives the same header height to a short and a long title (#926)',Math.abs(top(a)-top(b))<0.5&&top(a)>=59,`${top(a)} ${top(b)}`);
+ ok('header_lines unset: header keeps its natural height (#926)',top(n)<top(a)-10,top(n));
+ ok('header_lines sets --ac-head-min on the card (#926)',/calc\(3 \*/.test(a.el.style.getPropertyValue('--ac-head-min')),a.el.style.getPropertyValue('--ac-head-min'));
+ [a,b,n].forEach((c)=>c.el.remove());
+}
 // #1011 : vigilance météo, couleur du niveau et types de vigilance (capteur Météo-France)
 {const WA=(st,attrs,lang='fr')=>{const el=document.createElement('appliance-weather-card');el.setConfig({entity:'weather.t',entity_alert:'sensor.al',show_radar:false,show_hourly:false,show_daily:false,animations:false});document.getElementById('g').appendChild(el);el.hass=hassOf([mk('weather.t','rainy',{temperature:12}),mk('sensor.al',st,attrs)],lang);return el.shadowRoot.getElementById('wcalert');};
  let al=WA('Jaune',{'Vent violent':'Vert','Orages':'Jaune','Pluie-inondation':'Orange','Canicule':'Vert',attribution:'Météo-France'});

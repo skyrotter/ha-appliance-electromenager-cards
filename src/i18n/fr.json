@@ -1883,7 +1883,8 @@
     "tile_size": "Taille du texte des tuiles (px, 14 par défaut)",
     "emitter_dhw": "Ballon d'eau chaude",
     "entity_dhw_target": "Consigne d'eau chaude (optionnelle)",
-    "bulb_shape_a60": "Ampoule poire (E27, par défaut)"
+    "bulb_shape_a60": "Ampoule poire (E27, par défaut)",
+    "header_lines": "Hauteur de l'en-tête (lignes, pour aligner une rangée de cartes)"
   },
   "light": {
     "white_warm": "Blanc chaud",

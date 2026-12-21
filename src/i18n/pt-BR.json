@@ -1883,7 +1883,8 @@
     "tile_size": "Tamanho do texto dos blocos (px, padrão 14)",
     "emitter_dhw": "Reservatório de água quente",
     "entity_dhw_target": "Setpoint da água quente (opcional)",
-    "bulb_shape_a60": "Lâmpada pera (E27, padrão)"
+    "bulb_shape_a60": "Lâmpada pera (E27, padrão)",
+    "header_lines": "Altura do cabeçalho (linhas, para alinhar uma fileira de cartões)"
   },
   "light": {
     "ceiling_globe": "Plafon globo",

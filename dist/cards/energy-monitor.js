@@ -20,7 +20,7 @@
   const CSS = `
 :host{display:block;height:100%}ha-card{height:100%;box-sizing:border-box;display:block;padding:10px 12px 12px;overflow:hidden;--em-c0:var(--appliance-ok-color,#43a047);--em-c1:#f9a825;--em-c2:var(--appliance-alert-color,#e53935);--em-c:var(--em-c0)}
 ha-card.lv1{--em-c:var(--em-c1)}ha-card.lv2{--em-c:var(--em-c2)}ha-card.na{--em-c:#8a929a}
-.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px}
+.head{display:flex;flex-wrap:wrap;align-items:center;align-content:flex-start;justify-content:space-between;gap:4px 8px;min-height:var(--ac-head-min,0)}
 .title{flex:1 1 0;min-width:min(100%,8em);font-size:14px;line-height:1.3;font-weight:500;color:var(--primary-text-color);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:break-word}
 .badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:12px;white-space:nowrap;background:color-mix(in srgb,var(--em-c) 22%,transparent);color:var(--em-c)}
 .hero{display:flex;justify-content:center;margin-top:4px}
