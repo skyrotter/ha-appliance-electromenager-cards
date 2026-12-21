@@ -3921,5 +3921,26 @@
     "f_show_voltage": "Напряжение (плитка)",
     "f_show_signal": "Сигнал (плитка)",
     "f_auto_entities": "Искать остальные датчики устройства"
+  },
+  "gateway": {
+    "name": "Шлюз умного дома",
+    "online": "В сети",
+    "offline": "Не в сети",
+    "unavailable": "Недоступно",
+    "update": "Обновление",
+    "devices": "Устройства",
+    "devices_offline": "Устройства не в сети",
+    "firmware": "Прошивка",
+    "restart": "Перезагрузить",
+    "restart_confirm": "Перезагрузить шлюз? Его устройства ненадолго станут недоступны.",
+    "f_model": "Модель шлюза",
+    "f_entity": "Сущность шлюза (binary_sensor подключения или любая сущность шлюза)",
+    "f_integration": "Интеграция (overkiz, hue, netatmo, zwave_js…; none — отключить)",
+    "f_entity_update": "Обновление прошивки (update)",
+    "f_entity_version": "Версия прошивки (sensor)",
+    "f_entity_devices": "Число устройств (sensor, необязательно)",
+    "f_entity_restart": "Перезагрузка (button)",
+    "f_color": "Цвет индикаторов",
+    "f_show_devices": "Показывать плитки устройств"
   }
 }

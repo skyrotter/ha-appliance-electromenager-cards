@@ -4399,5 +4399,26 @@
     "f_show_voltage": "Tensión (mosaico)",
     "f_show_signal": "Señal (mosaico)",
     "f_auto_entities": "Buscar los demás sensores del dispositivo"
+  },
+  "gateway": {
+    "name": "Pasarela domótica",
+    "online": "En línea",
+    "offline": "Sin conexión",
+    "unavailable": "No disponible",
+    "update": "Actualización",
+    "devices": "Dispositivos",
+    "devices_offline": "Dispositivos sin conexión",
+    "firmware": "Firmware",
+    "restart": "Reiniciar",
+    "restart_confirm": "¿Reiniciar la pasarela? Sus dispositivos no estarán disponibles durante unos instantes.",
+    "f_model": "Modelo de pasarela",
+    "f_entity": "Entidad de la pasarela (binary_sensor de conectividad, o cualquier entidad de la pasarela)",
+    "f_integration": "Integración (overkiz, hue, netatmo, zwave_js…; none para desactivar)",
+    "f_entity_update": "Actualización de firmware (update)",
+    "f_entity_version": "Versión de firmware (sensor)",
+    "f_entity_devices": "Número de dispositivos (sensor, opcional)",
+    "f_entity_restart": "Reiniciar (button)",
+    "f_color": "Color de los LED",
+    "f_show_devices": "Mostrar las casillas de dispositivos"
   }
 }

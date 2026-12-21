@@ -4645,5 +4645,26 @@
     "f_show_voltage": "Voltage (tile)",
     "f_show_signal": "Signal (tile)",
     "f_auto_entities": "Find the other sensors of the device"
+  },
+  "gateway": {
+    "name": "Home automation gateway",
+    "online": "Online",
+    "offline": "Offline",
+    "unavailable": "Unavailable",
+    "update": "Update",
+    "devices": "Devices",
+    "devices_offline": "Offline devices",
+    "firmware": "Firmware",
+    "restart": "Restart",
+    "restart_confirm": "Restart the gateway? Its devices will be briefly unavailable.",
+    "f_model": "Gateway model",
+    "f_entity": "Gateway entity (connectivity binary_sensor, or any entity of the gateway)",
+    "f_integration": "Integration (overkiz, hue, netatmo, zwave_js…; none to turn off)",
+    "f_entity_update": "Firmware update (update)",
+    "f_entity_version": "Firmware version (sensor)",
+    "f_entity_devices": "Devices count (sensor, optional)",
+    "f_entity_restart": "Restart (button)",
+    "f_color": "LED colour",
+    "f_show_devices": "Show the device tiles"
   }
 }

@@ -4645,5 +4645,26 @@
     "f_show_voltage": "Tensão (mosaico)",
     "f_show_signal": "Sinal (mosaico)",
     "f_auto_entities": "Encontrar os outros sensores do dispositivo"
+  },
+  "gateway": {
+    "name": "Gateway domótico",
+    "online": "Online",
+    "offline": "Offline",
+    "unavailable": "Indisponível",
+    "update": "Atualização",
+    "devices": "Dispositivos",
+    "devices_offline": "Dispositivos offline",
+    "firmware": "Firmware",
+    "restart": "Reiniciar",
+    "restart_confirm": "Reiniciar o gateway? Os seus dispositivos ficarão indisponíveis por instantes.",
+    "f_model": "Modelo do gateway",
+    "f_entity": "Entidade do gateway (binary_sensor de conectividade, ou qualquer entidade do gateway)",
+    "f_integration": "Integração (overkiz, hue, netatmo, zwave_js…; none para desativar)",
+    "f_entity_update": "Atualização de firmware (update)",
+    "f_entity_version": "Versão do firmware (sensor)",
+    "f_entity_devices": "Número de dispositivos (sensor, opcional)",
+    "f_entity_restart": "Reiniciar (button)",
+    "f_color": "Cor dos LED",
+    "f_show_devices": "Mostrar os mosaicos de dispositivos"
   }
 }

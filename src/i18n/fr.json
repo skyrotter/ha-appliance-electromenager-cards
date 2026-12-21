@@ -4645,5 +4645,26 @@
     "f_show_voltage": "Tension (tuile)",
     "f_show_signal": "Signal (tuile)",
     "f_auto_entities": "Trouver les autres capteurs de l'appareil"
+  },
+  "gateway": {
+    "name": "Passerelle domotique",
+    "online": "En ligne",
+    "offline": "Hors ligne",
+    "unavailable": "Indisponible",
+    "update": "Mise à jour",
+    "devices": "Appareils",
+    "devices_offline": "Appareils hors ligne",
+    "firmware": "Micrologiciel",
+    "restart": "Redémarrer",
+    "restart_confirm": "Redémarrer la passerelle ? Ses appareils seront brièvement indisponibles.",
+    "f_model": "Modèle de passerelle",
+    "f_entity": "Entité de la passerelle (binary_sensor de connectivité, ou toute entité de la passerelle)",
+    "f_integration": "Intégration (overkiz, hue, netatmo, zwave_js… ; none pour désactiver)",
+    "f_entity_update": "Mise à jour du micrologiciel (update)",
+    "f_entity_version": "Version du micrologiciel (sensor)",
+    "f_entity_devices": "Nombre d'appareils (sensor, facultatif)",
+    "f_entity_restart": "Redémarrer (button)",
+    "f_color": "Couleur des voyants",
+    "f_show_devices": "Afficher les tuiles des appareils"
   }
 }
