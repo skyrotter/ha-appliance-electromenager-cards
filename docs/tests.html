@@ -65,7 +65,7 @@ c=card('dishwasher',{entity:'sensor.d'},[mk('sensor.d','running')]); ok('dishwas
 // forum : NAS WD My Cloud EX2 Ultra, onduleurs Eaton 5SC et 3S (photos détourées)
 {let c=card('nas',{model:'wd_ex2_ultra',entity_drive_1:'sensor.d1',entity_drive_2:'sensor.d2'},[mk('sensor.d1','normal'),mk('sensor.d2','failing')]);
  const img=c.sr.querySelector('image.photo');
- ok('nas wd_ex2_ultra: photo, 2 bays, bar LEDs',!!img&&img.getAttribute('href').startsWith('data:image/webp')&&c.sr.querySelectorAll('.bay').length===2&&c.sr.querySelectorAll('rect.led.dk').length===2,c.sr.querySelectorAll('.bay').length);
+ ok('nas wd_ex2_ultra: photo, 2 bays, bar LEDs',!!img&&img.getAttribute('href').startsWith('data:image/webp')&&c.sr.querySelectorAll('.bay').length===2&&c.sr.querySelectorAll('rect.led.dk').length===2,c.sr.querySelectorAll('.bay').length); ok('nas wd_ex2_ultra: bays behind the front, no red bay or read beam, failing disk LED only',getComputedStyle(c.sr.querySelector('.bay[data-i="1"]')).display==='none'&&c.sr.querySelector('.beam').parentNode.style.display==='none');
  for(const m of ['eaton_5sc','eaton_3s']){c=card('ups',{model:m,entity:'sensor.u',entity_charge:'sensor.c'},[mk('sensor.u','OL'),mk('sensor.c',87,{unit_of_measurement:'%'})]);
   const im=c.sr.querySelector('svg image');
   ok(`ups ${m}: photo and status light`,!!im&&im.getAttribute('href').startsWith('data:image/webp')&&!!c.sr.querySelector('.pwr')&&!!c.sr.getElementById('uplcd'));}

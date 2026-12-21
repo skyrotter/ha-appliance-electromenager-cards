@@ -67,7 +67,7 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
 .beam{opacity:0}
 .busy .beam,.running .beam{opacity:calc(.25 + var(--act) * .75);animation:nsbeam calc(3.4s - var(--act) * 1.8s) ease-in-out infinite}
 @keyframes nsbeam{0%{transform:translateX(0)}50%{transform:translateX(var(--bw,100px))}100%{transform:translateX(0)}}
-.bay{fill:#ff3b30;opacity:0}
+.bay{fill:#ff3b30;opacity:0}.bay.cov{display:none}
 .bay.bad{animation:nsbay 1.2s ease-in-out infinite}
 @keyframes nsbay{50%{opacity:.38}}
 .bayhit{fill:transparent}
@@ -174,9 +174,10 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     synology_ds1525: { img: window.__acImg("nas",17), x: 12, y: 32, w: 200, h: 128.7, bays: [[31.3, 18.7], [52.7, 18.0], [73.3, 19.3], [95.3, 19.3], [117.3, 19.3]], by: 50.0, bh: 86.7,
       leds: [{x: 170.7, y: 62.0, m: "#2d2d2d"}, {x: 170.7, y: 70.0, m: "#2d2d2d"}, {x: 170.7, y: 78.0, m: "#2e2e2e"}, {x: 170.7, y: 85.3, m: "#303030"}, {x: 170.7, y: 93.3, m: "#2d2d2d"}], st: {x: 170.7, y: 54.0, m: "#2c2c2c"}, link: null, pwr: [160.0, 142.0, 4.0], col: '#b6e51d' },
     // wd_ex2_ultra : WD My Cloud EX2 Ultra : photo officielle détourée (2 baies derrière la façade, vue de face), voyants bleus en barrettes
-    // (alimentation, disques 1 et 2) de la photo masqués puis redessinés
+    // (alimentation, disques 1 et 2) de la photo masqués puis redessinés ; covered : baies cachées derrière la façade pleine, donc ni
+    // rectangle rouge sur la baie d'un disque en panne ni faisceau de lecture (seul le voyant du disque clignote en orange)
     wd_ex2_ultra: { img: window.__acImg("nas",18), x: 56, y: 22, w: 112.5, h: 150, bays: [[63.5, 48.8], [112.2, 48.8]], by: 37, bh: 120,
-      leds: [{x: 129.3, y: 130.6, m: "#252429"}, {x: 129.3, y: 136.4, m: "#252429"}], st: {x: 129.3, y: 124.6, m: "#252429"}, link: null, pwr: [123.9, 124.6, 2.6], col: '#3d8bff', bar: [4.4, 1.3, 0] },
+      leds: [{x: 129.3, y: 130.6, m: "#252429"}, {x: 129.3, y: 136.4, m: "#252429"}], st: {x: 129.3, y: 124.6, m: "#252429"}, link: null, pwr: [123.9, 124.6, 2.6], col: '#3d8bff', bar: [4.4, 1.3, 0], covered: true },
     // asustor_6bay : NAS Asustor (6 bays), photo détourée, LED vertes des disques ; voyants bleus de la façade
     asustor_6bay: { img: window.__acImg("nas",19), x: 14, y: 22, w: 200.0, h: 144.4, bays: [[93.9, 19.8], [114.8, 18.7], [134.7, 17.1], [152.3, 17.1], [169.9, 17.1], [188.1, 16.0]], by: 71.6, bh: 83.7,
       leds: [{x: 99.4, y: 74.3, m: "#7f7f7f"}, {x: 120.3, y: 74.3, m: "#5c5c5c"}, {x: 139.6, y: 74.3, m: "#555b59"}, {x: 158.4, y: 74.3, m: "#595959"}, {x: 176.5, y: 74.3, m: "#0e0e0e"}, {x: 193.6, y: 74.3, m: "#232323"}], st: {x: 63.6, y: 123.9, m: "#475175"}, link: {x: 63.6, y: 130.0, m: "#7887ae"}, pwr: [70.7, 41.8, 2.8], col: '#3ddc5a' },
@@ -230,8 +231,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
  <path class="flow d" d="M236 60 C 210 20 170 10 140 28"/>
  <path class="flow u" d="M140 28 C 170 10 210 20 236 60"/>
  <image class="photo" href="${M.img}" x="${M.x}" y="${M.y}" width="${M.w}" height="${M.h}"/>
- ${M.bays.map(([x, w], i) => `<rect class="bay" data-i="${i}" x="${x}" y="${M.by}" width="${w}" height="${M.bh}" rx="1.5"/>`).join('')}
- <g clip-path="url(#ns-bays)"><rect class="beam" x="${M.bays[0][0] - 13}" y="${M.by - 2}" width="26" height="${M.bh + 6}" fill="url(#ns-beam)" style="--bw:${(M.bays[M.bays.length - 1][0] + M.bays[M.bays.length - 1][1] - M.bays[0][0]).toFixed(1)}px"/></g>
+ ${M.bays.map(([x, w], i) => `<rect class="bay${M.covered ? ' cov' : ''}" data-i="${i}" x="${x}" y="${M.by}" width="${w}" height="${M.bh}" rx="1.5"/>`).join('')}
+ <g clip-path="url(#ns-bays)"${M.covered ? ' style="display:none"' : ''}><rect class="beam" x="${M.bays[0][0] - 13}" y="${M.by - 2}" width="26" height="${M.bh + 6}" fill="url(#ns-beam)" style="--bw:${(M.bays[M.bays.length - 1][0] + M.bays[M.bays.length - 1][1] - M.bays[0][0]).toFixed(1)}px"/></g>
  <g>${[M.st, ...(M.link ? [M.link] : []), ...M.leds].map((l) => ledEl('ledmask', l, `style="fill:${l.m}"`, true)).join('')}</g>
  ${ledEl('led st', M.st)}
  ${M.link ? ledEl('led lk', M.link) : ''}
