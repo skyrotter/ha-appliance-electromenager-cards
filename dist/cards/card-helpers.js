@@ -148,7 +148,7 @@
     select: 'mdi:format-list-bulleted', input_select: 'mdi:format-list-bulleted', number: 'mdi:ray-vertex', input_number: 'mdi:ray-vertex',
     button: 'mdi:gesture-tap-button', input_button: 'mdi:gesture-tap-button', script: 'mdi:script-text-play', scene: 'mdi:palette' };
   const XC_CSS = `
-.ac-xc{margin-top:8px;display:flex;flex-direction:column;gap:6px;min-width:0;cursor:default}
+.ac-xc{grid-column:1/-1;margin-top:8px;display:flex;flex-direction:column;gap:6px;min-width:0;cursor:default}
 .ac-xc .xc-body{display:flex;flex-wrap:wrap;gap:6px}
 .ac-xc .xc{box-sizing:border-box;display:inline-flex;align-items:center;gap:5px;min-height:32px;max-width:100%;min-width:0;padding:0 11px;border-radius:16px;border:0;
   background:var(--ac-tile-bg,rgba(127,127,127,.09));color:var(--primary-text-color);font:500 12.5px/1.2 var(--paper-font-body1_-_font-family,inherit);cursor:pointer}
@@ -642,4 +642,4 @@ ha-card.offline{--ac-off:var(--appliance-warn-color,#ffa000);outline:2px dashed 
   };
 })();
 
-window.__acHelpers="25d0061dc606";
+window.__acHelpers="24bfcdd7b06a";
