@@ -28,12 +28,12 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sd-ok:var(--appli
 .badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:12px;background:var(--secondary-background-color);color:var(--secondary-text-color);white-space:nowrap}
 .ok .badge{background:color-mix(in srgb,var(--sd-ok) 20%,transparent);color:var(--sd-ok)}
 .alarm .badge{background:color-mix(in srgb,var(--sd-alert) 22%,transparent);color:var(--sd-alert)}
-.co .badge,.low_battery .badge,.fault .badge{background:color-mix(in srgb,var(--sd-warn) 22%,transparent);color:var(--sd-warn)}
-.test .badge{background:color-mix(in srgb,var(--sd-cold) 22%,transparent);color:var(--sd-cold)}
+.co .badge,.mild .badge,.low_battery .badge,.fault .badge{background:color-mix(in srgb,var(--sd-warn) 22%,transparent);color:var(--sd-warn)}
+.test .badge,.warmup .badge{background:color-mix(in srgb,var(--sd-cold) 22%,transparent);color:var(--sd-cold)}
 ha-card.alarm{box-shadow:0 0 0 1px color-mix(in srgb,var(--sd-alert) 60%,transparent),0 0 22px color-mix(in srgb,var(--sd-alert) 30%,transparent)}
-ha-card.co{box-shadow:0 0 0 1px color-mix(in srgb,var(--sd-warn) 60%,transparent),0 0 22px color-mix(in srgb,var(--sd-warn) 25%,transparent)}
+ha-card.co,ha-card.mild{box-shadow:0 0 0 1px color-mix(in srgb,var(--sd-warn) 60%,transparent),0 0 22px color-mix(in srgb,var(--sd-warn) 25%,transparent)}
 .alert{display:none;margin-top:2px;font-size:11px;color:var(--sd-alert);font-weight:500;text-align:center}
-.alert.on{display:block}.co .alert,.fault .alert{color:var(--sd-warn)}
+.alert.on{display:block}.co .alert,.mild .alert,.fault .alert{color:var(--sd-warn)}.warmup .alert{color:var(--sd-cold)}
 svg{display:block;width:100%;max-width:calc(200px * var(--illus-scale,1));height:auto;margin:2px auto 0;cursor:pointer;overflow:visible}
 .ctl{display:flex;justify-content:center;gap:6px;margin-top:6px}.ctl.hide,.ctl button.hide{display:none}
 .ctl button{display:flex;align-items:center;gap:4px;border:0;border-radius:10px;padding:6px 14px;cursor:pointer;background:var(--secondary-background-color);color:var(--primary-text-color);font:500 12px/16px var(--paper-font-body1_-_font-family,Roboto,sans-serif)}
@@ -53,6 +53,8 @@ svg{display:block;width:100%;max-width:calc(200px * var(--illus-scale,1));height
 .ok .sd-led{animation:sdbeat 6s infinite}
 .alarm .sd-led,.co .sd-led,.test .sd-led{fill:#ff1744;animation:sdfast .5s infinite}
 .low_battery .sd-led,.fault .sd-led{fill:#ffa000;animation:sdbeat 3s infinite}
+.mild .sd-led{fill:#ffa000;animation:sdfast .8s infinite}.warmup .sd-led{fill:#29b6f6;animation:sdfast 1.6s infinite}
+.mild .sd-wave{animation:sdwave 1.8s ease-out infinite;stroke:var(--sd-warn)}.mild .sd-gas{animation:sdgas 3s ease-in-out infinite}
 .unavailable .sd-led{fill:#444}
 .sd-glow{opacity:0}.alarm .sd-glow,.co .sd-glow,.test .sd-glow{opacity:1;animation:sdfast .5s infinite}
 .sd-wave{fill:none;stroke:#ff5252;stroke-width:2.5;opacity:0;transform-box:view-box;transform-origin:100px 54px}
@@ -129,6 +131,23 @@ svg{display:block;width:100%;max-width:calc(200px * var(--illus-scale,1));height
       <circle class="sd-led" cx="124" cy="55" r="2.8"/>
       ${ICONS}`,
   };
+  // détecteur de gaz sur prise murale (type Shelly Gas, #1036) : plaque de prise, boîtier blanc, capteur rond grillagé,
+  // LED et bouton de test en bas ; le gaz (plus lourd que l'air pour le propane) s'accumule en bas
+  MODELS.plug = `<defs>${DEFS}
+      <linearGradient id="sdplug" x1="0" x2="1"><stop offset="0" stop-color="#d4d9df"/><stop offset=".3" stop-color="#ffffff"/><stop offset=".7" stop-color="#f3f5f7"/><stop offset="1" stop-color="#c3c9d0"/></linearGradient>
+      <pattern id="sdgrid" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.05" fill="#59616b"/></pattern></defs>
+      ${BACK.replace(/<rect x="0" y="0" width="200" height="12"[^>]*\/>/, '')}
+      <rect x="64" y="6" width="72" height="72" rx="8" fill="#e8ecf0" stroke="#c9d0d7"/>
+      <rect x="69" y="11" width="62" height="62" rx="6" fill="none" stroke="#d3d9df"/>
+      <rect x="70" y="16" width="60" height="96" rx="11" fill="url(#sdplug)" stroke="#b9c1c9"/>
+      <path d="M74 106 Q100 112 126 106" stroke="#c5ccd3" stroke-width="1" fill="none"/>
+      <circle cx="100" cy="50" r="19" fill="#eef1f4" stroke="#c2c9d1"/>
+      <circle cx="100" cy="50" r="15" fill="url(#sdgrid)"/>
+      <text class="sd-co" x="100" y="80" text-anchor="middle" font-size="8" font-weight="700" fill="#e65100" font-family="sans-serif">CO</text>
+      <circle class="sd-glow" cx="100" cy="90" r="13" fill="url(#sdglowg)"/>
+      <rect class="sd-btn" x="91" y="85" width="18" height="10" rx="5" fill="#e3e7eb" stroke="#c2c9d1" stroke-width=".8"/>
+      <circle class="sd-led" cx="100" cy="90" r="2.6"/>
+      ${ICONS}`;
   const SVG = (model, label) => `<svg viewBox="25 0 150 140" role="img" aria-label="${String(label).replace(/[&<>"]/g, '')}">${MODELS[model] || MODELS.cylinder}</svg>`;
 
   const TILES = [['since', 'mdi:clock-outline', 'show_since'], ['co_level', 'mdi:molecule-co', 'show_co'], ['battery', 'mdi:battery', 'show_battery'], ['temperature', 'mdi:thermometer', 'show_temperature'], ['level', 'mdi:gauge', 'show_level']];
@@ -143,6 +162,19 @@ svg{display:block;width:100%;max-width:calc(200px * var(--illus-scale,1));height
       const ids = Object.keys((hass && hass.states) || {}), dc = (i) => (hass.states[i].attributes || {}).device_class;
       const smoke = ids.find((i) => i.startsWith('binary_sensor.') && dc(i) === 'smoke') || ids.find((i) => /(smoke|fumee|fumée|rauch)/i.test(i)) || '';
       const dev = smoke.split('.')[1] || '\u0000';
+      // Shelly Gas (#1036) : binary_sensor gas + capteurs du même appareil (concentration ppm, niveau d'alarme, état du capteur, autotest)
+      const gas = !smoke && ids.find((i) => i.startsWith('binary_sensor.') && dc(i) === 'gas');
+      if (gas) {
+        const pre = gas.split('.')[1].replace(/_gas$/, ''), mine = ids.filter((i) => i.startsWith('sensor.' + pre));
+        const opt = (i) => (hass.states[i].attributes || {}).options || [], has = (w) => mine.find((i) => opt(i).includes(w)) || '';
+        return {
+          entity_smoke: gas, detector: 'gas', model: 'plug',
+          entity_level: mine.find((i) => /ppm/i.test((hass.states[i].attributes || {}).unit_of_measurement || '')) || '',
+          entity_alarm_state: has('heavy') || mine.find((i) => /alarm/.test(i)) || '',
+          entity_operation: has('warmup') || mine.find((i) => /operation|sensor_state/.test(i)) || '',
+          entity_test: has('running') || mine.find((i) => /self_test/.test(i)) || '',
+        };
+      }
       return {
         entity_smoke: smoke,
         entity_battery: ids.find((i) => i.startsWith('sensor.') && dc(i) === 'battery' && i.includes(dev.split('_')[0])) || '',
@@ -199,12 +231,18 @@ svg{display:block;width:100%;max-width:calc(200px * var(--illus-scale,1));height
     _compute() {
       const c = this._c;
       const sS = this._st(c.entity_smoke), coS = this._st(c.entity_co);
-      const smoke = this._on(sS, SMOKE_WORDS);
+      const smoke0 = this._on(sS, SMOKE_WORDS);
       // CO : binary_sensor, ou capteur en ppm comparé à co_threshold
       const coPpm = this._num(coS), coNumeric = !isNaN(coPpm) && !/^binary_sensor\./.test(c.entity_co || '');
       const co = coNumeric ? coPpm >= Number(c.co_threshold) : this._on(coS, ['co', 'carbon', 'monoxy', 'gas', 'gaz']);
-      const test = this._on(this._st(c.entity_test), ['test']) || /test/i.test(String(sS && sS.state));
-      const fault = this._on(this._st(c.entity_fault), ['fault', 'error', 'défaut', 'tamper', 'problem']);
+      // niveau d'alarme (Shelly Gas : none / mild / heavy / test) et état du capteur (normal / warmup / fault)
+      const aS = this._st(c.entity_alarm_state), av = this._ok(aS) ? String(aS.state).trim().toLowerCase() : '';
+      const oS = this._st(c.entity_operation), ov = this._ok(oS) ? String(oS.state).trim().toLowerCase() : '';
+      const heavy = /^(heavy|high|severe|alarm)$/.test(av), mild = /^(mild|low|light|warning|pre_?alarm)$/.test(av);
+      const warmup = /^(warm_?up|warming_?up|init|initiali[sz]ing|preheat(ing)?)$/.test(ov);
+      const test = this._on(this._st(c.entity_test), ['test', 'running', 'pending']) || /test/i.test(String(sS && sS.state)) || av === 'test';
+      const smoke = smoke0 || heavy;
+      const fault = this._on(this._st(c.entity_fault), ['fault', 'error', 'défaut', 'tamper', 'problem']) || /^(fault|error|failure|end_of_life)$/.test(ov);
       // batterie : capteur en %, ou binary_sensor battery (on = faible)
       const bS = this._st(c.entity_battery), bat = this._num(bS);
       const batBinary = !!bS && /^binary_sensor\./.test(c.entity_battery);
@@ -212,7 +250,7 @@ svg{display:block;width:100%;max-width:calc(200px * var(--illus-scale,1));height
       // hors ligne : tous les capteurs (fumée, CO) muets, ou une partie seulement (l'autre ne doit pas faire croire que tout va bien)
       const ids = [c.entity_smoke, c.entity_co].filter(Boolean), dead = !this._ok(sS) && !this._ok(coS);
       const off = dead ? ids : ids.filter((i) => isOffline(this._hass, i)), partial = !dead && off.length > 0;
-      const st = dead ? 'unavailable' : smoke ? 'alarm' : co ? 'co' : test ? 'test' : partial ? 'unavailable' : fault ? 'fault' : low ? 'low_battery' : 'ok';
+      const st = dead ? 'unavailable' : smoke ? 'alarm' : co ? 'co' : mild ? 'mild' : test ? 'test' : partial ? 'unavailable' : fault ? 'fault' : warmup ? 'warmup' : low ? 'low_battery' : 'ok';
       const vS = this._st(c.entity_valve), valveClosed = this._ok(vS) && /^(off|closed|closing)$/i.test(String(vS.state));
       return { st, sS, coS, coPpm, coNumeric, bS, bat, batBinary, low, valveClosed, off, partial };
     }
@@ -257,12 +295,14 @@ svg{display:block;width:100%;max-width:calc(200px * var(--illus-scale,1));height
       const al = r.getElementById('sdalert');
       al.textContent = st === 'alarm' ? this._t('alarm_at').replace('{t}', this._time(sS.last_changed))
         : st === 'co' ? (coNumeric ? this._t('co_ppm').replace('{n}', String(Math.round(coPpm))) : this._t('co_detected'))
-          : st === 'fault' ? this._t('fault_detail') : '';
+          : st === 'mild' ? (isNaN(this._num(this._st(c.entity_level))) ? this._t('mild_detail') : this._t('mild_ppm').replace('{n}', String(Math.round(this._num(this._st(c.entity_level))))))
+            : st === 'warmup' ? this._t('warmup_detail')
+              : st === 'fault' ? this._t('fault_detail') : '';
       if (offline && window.applianceOfflineAlert) window.applianceOfflineAlert(al, this._hass, off, { t: (k) => this._t(k), lang: this._lang(), names: partial, time: c.show_offline_time });
       al.classList.toggle('on', !!al.textContent);
 
       // « Tester » hors alarme, « Couper l'alarme » seulement pendant une alarme
-      const alarming = st === 'alarm' || st === 'co';
+      const alarming = st === 'alarm' || st === 'co' || st === 'mild';
       const bt = r.getElementById('sdtest'), bm = r.getElementById('sdmute');
       const bv = r.getElementById('sdvalve');
       bv.classList.toggle('hide', !c.entity_valve);
@@ -281,7 +321,7 @@ svg{display:block;width:100%;max-width:calc(200px * var(--illus-scale,1));height
         since: [c.entity_smoke, this._ok(sS) ? this._time(sS.last_changed) : '--', '', ''],
         co_level: [coNumeric || c.entity_co, coNumeric ? String(Math.round(coPpm)) : this._t(this._ok(coS) ? (st === 'co' ? 'co_detected_short' : 'ok') : 'unavailable'), coNumeric ? 'ppm' : '', st === 'co' ? 'bad' : ''],
         battery: [c.entity_battery, batBinary ? this._t(low ? 'low' : 'ok') : isNaN(bat) ? '--' : String(Math.round(bat)), batBinary ? '' : '%', low ? 'warn' : ''],
-        level: [c.entity_level, isNaN(this._num(lvS)) ? '--' : (Math.round(this._num(lvS) * 10) / 10).toLocaleString(window.applianceLocale(this._c, this._hass)), (lvS && lvS.attributes && lvS.attributes.unit_of_measurement) || '', st === 'alarm' ? 'bad' : ''],
+        level: [c.entity_level, isNaN(this._num(lvS)) ? '--' : (Math.round(this._num(lvS) * 10) / 10).toLocaleString(window.applianceLocale(this._c, this._hass)), (lvS && lvS.attributes && lvS.attributes.unit_of_measurement) || '', st === 'alarm' ? 'bad' : st === 'mild' ? 'warn' : ''],
         temperature: [c.entity_temperature, isNaN(tempV) ? '--' : (Math.round(tempV * 10) / 10).toLocaleString(window.applianceLocale(this._c, this._hass)), tc ? tc.unit : '°C', ''],
       };
       TILES.forEach(([k, , opt]) => {
@@ -316,7 +356,7 @@ svg{display:block;width:100%;max-width:calc(200px * var(--illus-scale,1));height
       this._form.data = this._c;
       this._form.schema = [
         { name: 'name', selector: { text: {} } },
-        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: 'cylinder', label: tr.model_cylinder }, { value: 'round', label: tr.model_round }] } } },
+        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: 'cylinder', label: tr.model_cylinder }, { value: 'round', label: tr.model_round }, { value: 'plug', label: tr.model_plug || T.en.model_plug }] } } },
         { name: 'detector', selector: { select: { mode: 'dropdown', options: [{ value: 'smoke', label: tr.name }, { value: 'gas', label: tr.gas_name || T.en.gas_name }] } } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
@@ -328,6 +368,8 @@ svg{display:block;width:100%;max-width:calc(200px * var(--illus-scale,1));height
         ent('entity_co', ['binary_sensor', 'sensor']),
         { name: 'co_threshold', default: 50, selector: { number: { min: 1, max: 1000, step: 1, mode: 'box', unit_of_measurement: 'ppm' } } },
         ent('entity_test', ['binary_sensor', 'sensor', 'input_boolean']),
+        ent('entity_alarm_state', 'sensor'),
+        ent('entity_operation', 'sensor'),
         ent('entity_test_button', ['button', 'input_button', 'script', 'switch']),
         ent('entity_silence', ['button', 'input_button', 'switch', 'siren', 'script', 'input_boolean']),
         ent('entity_siren', 'siren'),
