@@ -50,7 +50,8 @@ ha-card.unavailable{--db-c:#8a929a}
 .rwave{fill:none;stroke:var(--db-ring);stroke-width:2;opacity:0}
 .ringing .rwave{animation:dbwave 1.5s ease-out infinite}
 .rwave.w2{animation-delay:.75s!important}
-.bell-ico{transform-origin:55px 128px}
+.bell-ico{transform-origin:55px 128px;pointer-events:none}
+.bell-act .bell-hit{cursor:pointer}.bell-act .bell-hit:hover{fill:rgba(255,255,255,.08)}
 .ringing .bell-ico{animation:dbshake .35s ease-in-out infinite}
 .ir-led{fill:#ff3b30;opacity:0;transition:opacity .3s}.night .ir-led{opacity:.85}
 .cam-led{fill:#43a047}.ringing .cam-led{fill:var(--db-ring)}.person .cam-led{fill:#ff5252}.motion .cam-led{fill:var(--db-warn)}
@@ -109,6 +110,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     <circle class="rwave w2" cx="55" cy="128" r="20" style="transform-origin:55px 128px"/>
     <circle cx="55" cy="128" r="17" fill="#181d24"/>
     <circle class="btn-ring" cx="55" cy="128" r="16.5" style="transform-origin:55px 128px"/>
+    <circle class="bell-hit" cx="55" cy="128" r="21" fill="transparent"/>
     <path class="bell-ico" d="M55 119 c-3.2 0-5.5 2.4-5.5 5.6 v3.8 l-1.5 1.8 h14 l-1.5-1.8 v-3.8 c0-3.2-2.3-5.6-5.5-5.6 z M53.3 132 a1.8 1.8 0 0 0 3.4 0" fill="#dbe5f0"/>
     <!-- индикатор низкого заряда -->
     <g class="bat-warn" transform="translate(69 12)"><rect x="0" y="0" width="14" height="8" rx="1.5" fill="none" stroke="#db4437" stroke-width="1.4"/><rect x="14" y="2" width="2" height="4" fill="#db4437"/><rect x="2" y="2" width="3" height="4" fill="#db4437"/></g>
@@ -246,12 +248,28 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         const id = (k === 'last_ring' ? (this._c.entity_last_ring || this._c.entity_ring) : def && this._c[def[2]]);
         this._more(id);
       }));
+      // bouton rond de la sonnette (#1034) : action à lui (button_action), sans déclencher celle de l'illustration
+      const hit = root.querySelector('.bell-hit');
+      if (hit) {
+        const own = () => { const a = this._c.button_action; return a && (typeof a === 'string' ? a : a.action) && (a.action || a) !== 'none'; };
+        hit.addEventListener('pointerdown', (e) => { if (own()) e.stopPropagation(); });
+        hit.addEventListener('click', (e) => { if (!own()) return; e.stopPropagation(); this._bell(); });
+      }
       root.getElementById('dbctrls').addEventListener('click', (e) => {
         const b = e.target.closest('button'); if (!b) return;
         e.stopPropagation();
         this._cmd(b.dataset.k);
       });
       this._card = root.querySelector('ha-card'); this._built = true;
+    }
+
+    // action du bouton rond : confirmation comme pour la serrure (confirm_unlock), sauf ouverture d'une fiche ou d'une page
+    _bell() {
+      const c = this._c, b = typeof c.button_action === 'string' ? { action: c.button_action } : c.button_action;
+      // « toggle » / « more-info » sans entité : la serrure / gâche / portail (entity_lock), sinon la sonnette
+      const a0 = ['toggle', 'more-info'].includes(b.action) && !b.entity ? { ...b, entity: c.entity_lock || c.entity_ring || c.entity_camera } : b;
+      const ask = !a0.confirmation && c.confirm_unlock !== false && !['more-info', 'navigate', 'url', 'none'].includes(a0.action);
+      window.applianceRunAction(this, ask ? { ...a0, confirmation: { text: this._t('confirm_open') } } : a0);
     }
 
     _cmd(k) {
@@ -266,7 +284,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
           else h.callService(['switch', 'input_boolean'].includes(d) ? d : 'homeassistant', 'toggle', { entity_id: id });
         };
         if (c.confirm_unlock !== false && (d !== 'lock' || isLocked) && window.applianceConfirm) {
-          window.applianceConfirm(this, { action: 'toggle', confirmation: { text: this._t('confirm_unlock') } }, run);
+          window.applianceConfirm(this, { action: 'toggle', confirmation: { text: this._t(d === 'lock' ? 'confirm_unlock' : 'confirm_open') } }, run);
         } else run();
       } else if (k === 'chime' && c.entity_chime) {
         const d = c.entity_chime.split('.')[0];
@@ -293,7 +311,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 
       const bS = this._st(c.entity_battery), bBin = !!bS && /^binary_sensor\./.test(c.entity_battery), bat = !bBin ? this._num(c.entity_battery) : NaN;
       const lowBat = bBin ? this._on(c.entity_battery) : isFinite(bat) && bat < Number(c.battery_low);
-      card.className = `${st}${night ? ' night' : ''}${lowBat ? ' lowbat' : ''}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}`;
+      card.className = `${st}${c.button_action && (c.button_action.action || c.button_action) !== 'none' ? ' bell-act' : ''}${night ? ' night' : ''}${lowBat ? ' lowbat' : ''}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}`;
 
       r.getElementById('dbtitle').textContent = c.name || this._t('name');
       const badge = r.getElementById('dbbadge'); badge.textContent = this._t(st); badge.style.display = c.show_status === false ? 'none' : '';
@@ -314,10 +332,14 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 
       const lockS = this._st(c.entity_lock), chimeS = this._st(c.entity_chime), lightS = this._st(c.entity_light);
       const locked = lockS && String(lockS.state).toLowerCase() === 'locked';
+      // relais à impulsion (button, script) : pas d'état verrouillé / déverrouillé, bouton « Ouvrir » (libellé et icône réglables)
+      const pulse = /^(button|input_button|script)\./.test(c.entity_lock || '');
+      const lockLbl = String(c.lock_label || '').trim() || this._t(pulse ? 'btn_open' : locked ? 'btn_unlock' : 'btn_lock');
+      const lockIc = String(c.lock_icon || '').trim() || (pulse ? 'mdi:gate-open' : locked ? 'mdi:lock-open-outline' : 'mdi:lock');
       const chimeOn = this._on(c.entity_chime), lightOn = this._on(c.entity_light);
       const ctr = r.getElementById('dbctrls');
       const btns = [
-        c.entity_lock ? ['lock', locked ? 'mdi:lock-open-outline' : 'mdi:lock', this._t(locked ? 'btn_unlock' : 'btn_lock'), !locked] : null,
+        c.entity_lock ? ['lock', lockIc, lockLbl, !pulse && !locked] : null,
         c.entity_chime && /^(switch|input_boolean)\./.test(c.entity_chime) ? ['chime', chimeOn ? 'mdi:bell-ring-outline' : 'mdi:bell-off-outline', this._l('chime'), chimeOn] : null,
         c.entity_light ? ['light', lightOn ? 'mdi:flashlight' : 'mdi:flashlight-off', this._t('btn_light'), lightOn] : null,
       ].filter(Boolean);
@@ -338,7 +360,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         battery: [c.entity_battery, isFinite(bat) ? this._fmt(bat, 0) : this._ok(bS) ? this._t(lowBat ? 'low' : 'ok') : '--', isFinite(bat) ? '%' : '', lowBat ? 'bad' : ''],
         signal: [c.entity_signal, this._fmt(sigN, 0), isFinite(sigN) ? sigU : '', ''],
         chime: [c.entity_chime, this._ok(chimeS) ? (/^(switch|input_boolean)$/.test(c.entity_chime.split('.')[0]) ? this._t(chimeOn ? 'on' : 'off') : String(chimeS.state)) : '--', '', chimeOn ? 'on' : ''],
-        lock: [c.entity_lock, this._ok(lockS) ? this._t(locked ? 'locked' : 'unlocked') : '--', '', locked ? '' : 'warn'],
+        lock: [pulse ? '' : c.entity_lock, this._ok(lockS) ? this._t(locked ? 'locked' : 'unlocked') : '--', '', locked ? '' : 'warn'],
       };
       TILES.forEach(([k, defIc, , opt]) => {
         const el = r.querySelector(`.tile[data-k="${k}"]`), [show, val, unit, cls] = V[k];
@@ -396,6 +418,9 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         ...(window.applianceControlFields || []), // extra_controls (#1027)
         { type: 'grid', name: '', schema: [num('ring_duration', 5, 300, 5, 30, 's'), num('battery_low', 1, 50, 1, 20, '%')] },
         { name: 'confirm_unlock', selector: { boolean: {} }, default: true },
+        // grand bouton (serrure, gâche, portail) et bouton rond de la sonnette (#1034)
+        { type: 'grid', name: '', schema: [{ name: 'lock_label', selector: { text: {} } }, { name: 'lock_icon', selector: { icon: {} } }] },
+        { name: 'button_action', selector: { ui_action: { actions: ['toggle', 'perform-action', 'more-info', 'navigate', 'url', 'none'] } } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(this._hass),
