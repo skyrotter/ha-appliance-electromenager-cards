@@ -751,6 +751,18 @@ c=card('garland',{entity:'light.g'},[mk('light.g','off')]); ok('garland off',has
  c=card('smoke-detector',{entity_smoke:'binary_sensor.s',entity_test_button:'button.t'},[mk('binary_sensor.s','off'),mk('button.t','unknown')]);
  ok('smoke ok: test shown',vis(c,'sdtest')&&!vis(c,'sdmute')); c.sr.getElementById('sdtest').click(); ok('smoke test press',JSON.stringify(c.h.calls[0])==='["button","press",{"entity_id":"button.t"}]',JSON.stringify(c.h.calls));
  c=card('smoke-detector',{entity_smoke:'sensor.s'},[mk('sensor.s','Smoke detected')]); ok('smoke text state',/^alarm/.test(hc(c)),hc(c));
+ // #1036 Shelly Gas : modèle prise, niveau d'alarme (mild / heavy / test), état du capteur (warmup / fault), autotest, config de départ
+ {const G={entity_smoke:'binary_sensor.g',detector:'gas',model:'plug',entity_level:'sensor.ppm',entity_alarm_state:'sensor.al',entity_operation:'sensor.op',entity_test:'sensor.tst'};
+  const gs=(o={})=>[mk('binary_sensor.g',o.g??'off',{device_class:'gas'}),mk('sensor.ppm',o.ppm??0,{unit_of_measurement:'ppm'}),mk('sensor.al',o.al??'none',{options:['none','mild','heavy','test']}),mk('sensor.op',o.op??'normal',{options:['normal','warmup','fault']}),mk('sensor.tst',o.tst??'completed',{options:['not_completed','completed','running','pending']})];
+  c=card('smoke-detector',G,gs(),'fr'); ok('shelly gas: plug model, ok',/^ok/.test(hc(c))&&!!c.sr.querySelector('#sdplug')&&!c.sr.querySelector('#sdmesh'),hc(c));
+  c=card('smoke-detector',G,gs({al:'mild',ppm:2100}),'fr'); ok('shelly gas: mild -> pre-alarm with ppm',/^mild/.test(hc(c))&&bd(c)==='Pré-alarme'&&/2100 ppm/.test(al(c)),bd(c)+' | '+al(c));
+  c=card('smoke-detector',G,gs({al:'heavy',ppm:3400}),'fr'); ok('shelly gas: heavy -> alarm even if the binary sensor is still off',/^alarm/.test(hc(c))&&bd(c)==='Gaz !',bd(c));
+  c=card('smoke-detector',G,gs({op:'warmup'}),'fr'); ok('shelly gas: warmup',/^warmup/.test(hc(c))&&bd(c)==='Préchauffage'&&/préchauffage/.test(al(c)),bd(c)+' | '+al(c));
+  c=card('smoke-detector',G,gs({op:'fault'}),'fr'); ok('shelly gas: fault',/^fault/.test(hc(c)),hc(c));
+  c=card('smoke-detector',G,gs({tst:'running'}),'fr'); ok('shelly gas: self-test running -> test',/^test/.test(hc(c)),hc(c));
+  c=card('smoke-detector',G,gs({tst:'not_completed'}),'fr'); ok('shelly gas: self-test not_completed is not a test',/^ok/.test(hc(c)),hc(c));
+  const C=customElements.get('appliance-smoke-detector-card'), st=C.getStubConfig(hassOf([mk('binary_sensor.shellygas_ab12_gas','off',{device_class:'gas'}),mk('sensor.shellygas_ab12_concentration',0,{unit_of_measurement:'ppm'}),mk('sensor.shellygas_ab12_alarm_state','none',{options:['none','mild','heavy','test']}),mk('sensor.shellygas_ab12_operation','normal',{options:['normal','warmup','fault']}),mk('sensor.shellygas_ab12_self_test','completed',{options:['not_completed','completed','running','pending']})]));
+  ok('shelly gas: stub config finds the device entities',st.model==='plug'&&st.detector==='gas'&&st.entity_level==='sensor.shellygas_ab12_concentration'&&st.entity_alarm_state==='sensor.shellygas_ab12_alarm_state'&&st.entity_operation==='sensor.shellygas_ab12_operation'&&st.entity_test==='sensor.shellygas_ab12_self_test',JSON.stringify(st));}
  c=card('smoke-detector',{entity_smoke:'sensor.s'},[mk('sensor.s','no smoke')]); ok('smoke text "no smoke" -> ok',/^ok/.test(hc(c)),hc(c));
  c=card('smoke-detector',{entity_smoke:'binary_sensor.s',entity_co:'sensor.co'},[mk('binary_sensor.s','off'),mk('sensor.co',85,{unit_of_measurement:'ppm'})]);
  ok('smoke CO ppm above threshold',/^co/.test(hc(c))&&/85 ppm/.test(al(c)),hc(c)+' '+al(c));

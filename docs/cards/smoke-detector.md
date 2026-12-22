@@ -3,7 +3,8 @@
 `custom:appliance-smoke-detector-card`: a ceiling smoke detector, in two models picked with `model`:
 
 - `cylinder` (default): compact cylinder with a flared base, a square LED test button and a mesh band;
-- `round`: the classic flat round detector with vents.
+- `round`: the classic flat round detector with vents;
+- `plug`: a gas detector plugged into a wall socket (like the **Shelly Gas**), see below.
 
 Set `detector: gas` to use the same detector for natural gas (methane / LPG): the texts become **Gas!** / *Gas detected at {t}* and a gas cloud rises instead of smoke (`model: gas` also works and keeps the cylinder).
 
@@ -12,10 +13,12 @@ On alarm, smoke rises, the red LED flashes, sound waves come out of the detector
 | Option | What it does |
 |---|---|
 | `entity_smoke` | smoke sensor: `binary_sensor` (device class smoke) or a text sensor (`smoke`, `alarm`, `detected`, `fumée`… in every language; `no smoke`, `clear`, `ok` count as no alarm) |
-| `model` | `cylinder` (default) or `round` |
+| `model` | `cylinder` (default), `round` or `plug` |
 | `detector` | `smoke` (default) or `gas` |
 | `entity_co` | carbon monoxide: `binary_sensor`, or a `sensor` in ppm compared with `co_threshold` (50 ppm) |
-| `entity_test` | test mode sensor: the button presses in, blue waves |
+| `entity_test` | test mode sensor: the button presses in, blue waves (`on`, `test`, `running`, `pending`) |
+| `entity_alarm_state` | alarm level sensor: `mild` → orange **Pre-alarm** (with the ppm of `entity_level`), `heavy` → alarm, `test` → test |
+| `entity_operation` | sensor state: `warmup` → blue **Warming up** (readings not valid yet), `fault` → fault |
 | `entity_test_button` | **Test** button (`button`, `input_button`, `script`, `switch`), shown when there is no alarm |
 | `entity_siren` | siren (`siren`): used by the **Silence alarm** button when `entity_silence` is not set |
 | `entity_level` | gas concentration sensor (% LEL, ppm…), shown as a tile (`show_level`) |
@@ -59,3 +62,22 @@ entity_test_button: button.kitchen_gas_self_check
 ```
 
 [← All cards](../../README.md#the-cards)
+
+## Shelly Gas (wall plug)
+
+<p align="center"><img src="../1036-shelly-gas.gif" width="380" alt="Shelly Gas: warming up, self-test, pre-alarm at 2100 ppm, alarm at 3400 ppm"></p>
+
+`model: plug` with `detector: gas` draws a gas detector plugged into a wall socket. With the Shelly integration, the card added from the card picker finds the entities of the device on its own: the *Gas* `binary_sensor` and the concentration, alarm level, sensor state and self-test sensors.
+
+```yaml
+type: custom:appliance-smoke-detector-card
+model: plug
+detector: gas
+entity_smoke: binary_sensor.shellygas_gas
+entity_level: sensor.shellygas_concentration      # ppm
+entity_alarm_state: sensor.shellygas_alarm_state  # none / mild (≥ 1800 ppm) / heavy (≥ 3000 ppm) / test
+entity_operation: sensor.shellygas_operation      # normal / warmup / fault
+entity_test: sensor.shellygas_self_test           # running / pending = test
+```
+
+The entity names above are examples: use the ones of your device. A Shelly gas valve can be added with `entity_valve`.
