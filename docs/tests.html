@@ -3226,6 +3226,15 @@ for(const [k,el] of xtCards){let err='';const h2=hassOf([mk('sensor.xt',43,{unit
  try{el.hass=h2;}catch(e){err=e.message;} ok(`extra_tiles ${k}: re-render with the extra tile in place`,!err,err);}
 await Promise.resolve(); await Promise.resolve(); await new Promise(r=>setTimeout(r,50));
 for(const [k,el] of xtCards){const x=el.shadowRoot&&el.shadowRoot.querySelector('.tiles .tile.extra'); ok(`extra_tiles ${k}: extra tile still shown after a re-render`,!!x&&/XT/.test(x.textContent)&&/43/.test(x.textContent),x?x.textContent:'none'); el.remove();}
+// #1038 : extra_controls dans une carte à grille (robot en compact) : pleine largeur, le dessin garde sa taille
+await (async()=>{const tk=()=>new Promise(r=>setTimeout(r,30));
+ const mkr=async(x)=>{const el=document.createElement('appliance-robot-vacuum-solo-card');el.style.cssText='display:block;width:300px';el.setConfig({entity:'vacuum.r',layout:'compact',...x});document.getElementById('g').appendChild(el);
+  el.hass=hassOf([mk('vacuum.r','docked',{battery_level:80}),mk('input_boolean.k','on',{friendly_name:'Kitchen'}),mk('input_boolean.b','off',{friendly_name:'Bathroom'})],'en');await tk();return el;};
+ const a=await mkr({}), b=await mkr({extra_controls:[{entity:'input_boolean.k',name:'Kitchen'},{entity:'input_boolean.b',name:'Bathroom'}]});
+ const w=(el)=>el.shadowRoot.querySelector('.stats').getBoundingClientRect().width, xc=b.shadowRoot.querySelector('.ac-xc'), top=b.shadowRoot.querySelector('.top');
+ ok('extra_controls #1038: robot compact keeps the width of its tiles',Math.abs(w(a)-w(b))<1,w(a)+' vs '+w(b));
+ ok('extra_controls #1038: block spans the whole card width',!!xc&&Math.abs(xc.getBoundingClientRect().width-top.getBoundingClientRect().width)<1,xc&&xc.getBoundingClientRect().width+' / '+top.getBoundingClientRect().width);
+ a.remove(); b.remove();})();
 // extra_controls (#1027) : commandes compactes sous les tuiles, sur les cartes de base, autonomes, poubelles et climat de pièce
 {const tk=()=>new Promise(r=>setTimeout(r,20));
  const XS=()=>[mk('switch.dw','on'),mk('sensor.op','ready'),mk('switch.half','on',{friendly_name:'Half load'}),mk('switch.dry','off',{friendly_name:'Extra dry'}),
