@@ -3037,6 +3037,23 @@ for (const locale of ['pt','pt-BR']) {
  c=db({entity_camera:'camera.front'},[mk('camera.front','idle',{entity_picture:'/local/door.jpg'}),mk('binary_sensor.ring','off'),mk('binary_sensor.prs','on')]);
  ok('video-doorbell person state + snapshot img', cls(c)==='person'&&c.sr.getElementById('dbimg').getAttribute('src')==='/local/door.jpg', c.sr.querySelector('ha-card').className);
  c.el.remove();
+ // #1034 : portail par relais à impulsion (button) — bouton « Ouvrir », pas de tuile serrure, libellé / icône réglables, action du bouton rond
+ {const stg=[mk('binary_sensor.ring','off'),mk('button.gate','unknown')];
+  c=db({entity_lock:'button.gate'},stg,'fr'); let lb=c.sr.querySelector('#dbctrls button[data-k="lock"]');
+  ok('video-doorbell #1034: button entity shows Ouvrir + gate icon, no lock tile',lb.textContent.trim()==='Ouvrir'&&lb.querySelector('ha-icon').getAttribute('icon')==='mdi:gate-open'&&c.sr.querySelector('.tile[data-k="lock"]').classList.contains('hide'),lb.textContent);
+  lb.click(); let dlg=document.querySelector('dialog[role="alertdialog"]');
+  ok('video-doorbell #1034: open asks for confirmation',!!dlg&&/Ouvrir \?/.test(dlg.textContent)&&!c.h.calls.length,dlg?dlg.textContent:'no dialog');
+  if(dlg) [...dlg.querySelectorAll('button')].pop().click();
+  ok('video-doorbell #1034: confirmed -> button.press',c.h.calls.some(x=>x[0]==='button'&&x[1]==='press'&&x[2].entity_id==='button.gate'),JSON.stringify(c.h.calls));
+  c.el.remove();
+  c=db({entity_lock:'button.gate',lock_label:'Ouvrir le portail',lock_icon:'mdi:gate',button_action:{action:'toggle'},confirm_unlock:false,tap_action:{action:'navigate',navigation_path:'/x'}},stg,'fr'); lb=c.sr.querySelector('#dbctrls button[data-k="lock"]');
+  ok('video-doorbell #1034: lock_label + lock_icon',lb.textContent.trim()==='Ouvrir le portail'&&lb.querySelector('ha-icon').getAttribute('icon')==='mdi:gate',lb.textContent);
+  c.sr.querySelector('.bell-hit').dispatchEvent(new MouseEvent('click',{bubbles:true,composed:true}));
+  ok('video-doorbell #1034: round button runs button_action on the gate, not tap_action',c.h.calls.length===1&&c.h.calls[0][0]==='button'&&c.h.calls[0][2].entity_id==='button.gate'&&c.sr.querySelector('ha-card').classList.contains('bell-act'),JSON.stringify(c.h.calls));
+  c.el.remove();
+  c=db({},[mk('lock.door','locked')],'fr'); lb=c.sr.querySelector('#dbctrls button[data-k="lock"]');
+  ok('video-doorbell #1034: real lock unchanged (Ouvrir when locked, lock tile shown)',lb.querySelector('ha-icon').getAttribute('icon')==='mdi:lock-open-outline'&&!c.sr.querySelector('.tile[data-k="lock"]').classList.contains('hide'));
+  c.el.remove();}
 }
 // appliance-starlink-card (#917)
 await (async()=>{
