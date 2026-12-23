@@ -3290,6 +3290,13 @@ await (async()=>{const tk=()=>new Promise(r=>setTimeout(r,30));
    q.el.remove();}catch(e){ok(`extra_controls ${k}`,false,e.message);}}
  // éditeur visuel : champ commun
  ok('extra_controls: editor fields shared',Array.isArray(window.applianceControlFields)&&window.applianceControlFields.map(f=>f.name).join()==='extra_controls,extra_controls_collapsed');}
+// raspberry pi 500 / 500+ (#1040) : clavier dessiné, RGB sur le 500+, couleur des touches selon la chaleur, logo HA possible
+{const mkp=(cfg,st)=>{const e=document.createElement('appliance-raspberry-pi-card');e.setConfig({entity_cpu:'sensor.cpu',entity_cpu_temp:'sensor.t',...cfg});document.getElementById('g').appendChild(e);e.hass=hassOf(st,'en');return e;};
+ let e=mkp({model:'pi500_plus'},[mk('sensor.cpu',90),mk('sensor.t',80,{unit_of_measurement:'°C'})]), r=e.shadowRoot, card=r.querySelector('ha-card');
+ ok('raspberry pi 500+: keyboard with RGB keys, hot -> red keys, fast wave (#1040)',r.querySelector('.kb-plus')&&r.querySelectorAll('.kg').length===r.querySelectorAll('.key').length&&r.querySelectorAll('.key').length>70&&/hsl\(0 /.test(card.style.getPropertyValue('--kc'))&&parseFloat(card.style.getPropertyValue('--kw'))<1,card.style.getPropertyValue('--kc')+' '+card.style.getPropertyValue('--kw'));
+ e.remove(); e=mkp({model:'pi500',home_assistant:true},[mk('sensor.cpu',10),mk('sensor.t',40,{unit_of_measurement:'°C'})]); r=e.shadowRoot;
+ ok('raspberry pi 500: white keyboard without RGB, HA logo with home_assistant (#1040)',r.querySelector('.kb-500')&&!r.querySelector('.kg')&&r.querySelector('.halogo')&&r.querySelector('.ledg'));
+ e.remove();}
 // raspberry pi : disque en Go (#1028)
 {const G={unit_of_measurement:'GB'};
  const run=(cfg,st)=>{const e=document.createElement('appliance-raspberry-pi-card');e.setConfig({entity_cpu:'sensor.cpu',...cfg});document.getElementById('g').appendChild(e);e.hass=hassOf([mk('sensor.cpu',30),...st],'en');const t=e.shadowRoot.querySelector('.tile[data-k="disk"]');return {txt:t.querySelector('.v').textContent,bar:t.classList.contains('has-bar'),al:e.shadowRoot.getElementById('rpalert').textContent};};

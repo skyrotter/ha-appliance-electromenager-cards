@@ -85,6 +85,12 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
 .halogo{fill:none;stroke:var(--ha-ink,#18bcf2);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:opacity .6s}
 .halogo circle{fill:var(--ha-ink,#18bcf2);stroke:none}
 .off .halogo,.unavailable .halogo{opacity:.35}
+/* Pi 500 / 500+ : touches ; 500+ : rétroéclairage RGB (couleur selon la chaleur, vague plus rapide avec le CPU) */
+.kb-500 .key{fill:#fdfdfd;stroke:#c3c8cd;stroke-width:.6}
+.kb-plus .key{fill:#45494f;stroke:#2a2d31;stroke-width:.6}
+.kg{fill:var(--kc,#2f9bff);opacity:0;filter:blur(1.2px)}
+.idle .kg,.running .kg,.busy .kg,.hot .kg{opacity:.55;animation:rpkey var(--kw,2.4s) ease-in-out infinite}
+@keyframes rpkey{0%,100%{opacity:.25}50%{opacity:.95}}
 .noanim *{animation:none!important;transition:none!important}
 
 /* ---- compact ---- */
@@ -152,7 +158,47 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
  </g>
  <path class="uvb" d="M156 100 l-7 12 h5 l-2 10 l9 -14 h-5 l3 -8z"/>
 </svg>`;
-  const MODELS = { pi4: { pwr: '#ff3b30' }, ha_green: { pwr: '#f2f4f7', ha: true, name: 'Home Assistant Green' }, ha_yellow: { pwr: '#ff3b30', ha: true, name: 'Home Assistant Yellow' } };
+  // Raspberry Pi 500 / 500+ (#1040) : ordinateur dans un clavier, vu de dessus (ports à l'arrière, en haut du dessin).
+  // 500 : boîtier blanc et rouge, touches blanches ; 500+ : boîtier gris foncé, touches grises et rétroéclairage RGB par touche
+  // (vague plus rapide avec le CPU, couleur bleu → orange → rouge avec la température). Mêmes classes que la carte Pi 4.
+  const KB_ROWS = [[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2], [1.5, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.5], [1.75, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2.25],
+    [2.25, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2.75], [1.25, 1.25, 1.25, 6.25, 1.25, 1.25, 1.25, 1.25]];
+  const SVG_KB = (label, plus, ha) => {
+    const U = 16, X0 = 30, G = 1.6, keys = [];
+    // rangée de fonctions (Échap, F1…F12…), plus basse
+    for (let i = 0; i < 15; i++) keys.push([X0 + i * U, 52, U, 9, i]);
+    KB_ROWS.forEach((row, r) => { let x = X0; row.forEach((w) => { keys.push([x, 64 + r * 17, w * U, 15, Math.round((x - X0) / U)]); x += w * U; }); });
+    const key = ([x, y, w, h, col]) => `${plus ? `<rect class="kg" x="${(x + G / 2 - 1).toFixed(1)}" y="${y - 1}" width="${(w - G + 2).toFixed(1)}" height="${h + 2}" rx="3" style="animation-delay:${(-col * 0.11).toFixed(2)}s"/>` : ''}<rect class="key" x="${(x + G / 2).toFixed(1)}" y="${y}" width="${(w - G).toFixed(1)}" height="${h}" rx="2.4"/>`;
+    return `<svg viewBox="0 0 300 190" role="img" aria-label="${esc(label)}">
+ <defs>
+  <linearGradient id="rp-met" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3e7ea"/><stop offset="1" stop-color="#9aa3aa"/></linearGradient>
+  <radialGradient id="rp-glow"><stop offset="0" stop-color="#2f9bff" stop-opacity=".7"/><stop offset="1" stop-color="#2f9bff" stop-opacity="0"/></radialGradient>
+  <radialGradient id="rp-shadow"><stop offset="0" stop-color="#000" stop-opacity=".4"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+  <linearGradient id="rp-kb" x1="0" y1="0" x2="0" y2="1">${plus ? '<stop offset="0" stop-color="#3a3e43"/><stop offset="1" stop-color="#222528"/>' : '<stop offset="0" stop-color="#fbfbfb"/><stop offset="1" stop-color="#e4e6e8"/>'}</linearGradient>
+ </defs>
+ <ellipse cx="150" cy="176" rx="140" ry="8" fill="url(#rp-shadow)"/>
+ <ellipse class="glow" cx="150" cy="104" rx="140" ry="76" fill="url(#rp-glow)"/>
+ <path class="cable" d="M226 34 C 226 20 240 12 262 8"/>
+ <path class="pk d" d="M262 8 C 240 12 226 20 226 34"/>
+ <path class="pk u" d="M226 34 C 226 20 240 12 262 8"/>
+ <g class="heatw"><path d="M100 38 q-4 -6 0 -12 t0 -12"/><path d="M150 34 q-4 -6 0 -12 t0 -12"/><path d="M200 38 q-4 -6 0 -12 t0 -12"/></g>
+ <g class="board ${plus ? 'kb-plus' : 'kb-500'}">
+  <rect x="60" y="30" width="22" height="7" rx="1.5" fill="url(#rp-met)" stroke="#6f777d"/><rect x="88" y="30" width="22" height="7" rx="1.5" fill="url(#rp-met)" stroke="#6f777d"/>
+  <rect x="122" y="31" width="12" height="6" rx="1.5" fill="#23272b" stroke="#555"/><rect x="140" y="31" width="12" height="6" rx="1.5" fill="#23272b" stroke="#555"/>
+  <rect x="170" y="30" width="14" height="7" rx="1.5" fill="url(#rp-met)" stroke="#6f777d"/><rect x="190" y="30" width="14" height="7" rx="1.5" fill="url(#rp-met)" stroke="#6f777d"/>
+  <rect x="216" y="28" width="20" height="9" rx="1.5" fill="url(#rp-met)" stroke="#6f777d"/>
+  <rect x="16" y="36" width="268" height="136" rx="12" fill="${plus ? '#1a1c1f' : '#d9262f'}"/>
+  <rect x="16" y="34" width="268" height="130" rx="12" fill="url(#rp-kb)" stroke="${plus ? '#0f1012' : '#c9cdd1'}" stroke-width="1.2"/>
+  <circle class="elk" cx="220" cy="42" r="1.5"/><circle class="eac" cx="232" cy="42" r="1.5"/>
+  ${keys.map(key).join('')}
+  <circle class="ledr" cx="258" cy="46" r="2.2"/><circle class="ledg" cx="268" cy="46" r="2.2"/>
+  <text x="30" y="47" font-family="sans-serif" font-size="6.5" font-weight="700" fill="${plus ? '#8d949b' : '#d9262f'}" letter-spacing=".5">Raspberry Pi 500${plus ? '+' : ''}</text>
+  ${ha ? HALOGO(108, 44, 4.5, `style="--ha-ink:${plus ? '#18bcf2' : '#0f9bd7'}"`) : ''}
+ </g>
+ <path class="uvb" d="M153 88 l-7 12 h5 l-2 10 l9 -14 h-5 l3 -8z"/>
+</svg>`;
+  };
+  const MODELS = { pi4: { pwr: '#ff3b30' }, pi500: { pwr: '#ff3b30', kb: true }, pi500_plus: { pwr: '#ff3b30', kb: 'plus' }, ha_green: { pwr: '#f2f4f7', ha: true, name: 'Home Assistant Green' }, ha_yellow: { pwr: '#ff3b30', ha: true, name: 'Home Assistant Yellow' } };
   // entités update.* de l'intégration Supervisor, utilisées si elles existent et que la carte ne les fixe pas
   // unités de taille (disque en Go plutôt qu'en %)
   const SIZE = /^[kKMGT]i?B$/;
@@ -342,7 +388,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
       root.innerHTML = `<style>${CSS}</style><ha-card>
         <div class="head"><div class="title" id="rptitle"></div><div class="badge" id="rpbadge"></div></div>
-        ${(() => { const m = this._model(), lbl = this._c.name || MODELS[m].name || this._t('name'); return m === 'ha_green' ? SVG_GREEN(lbl) : m === 'ha_yellow' ? SVG_YELLOW(lbl) : SVG(lbl, this._isHa()); })()}
+        ${(() => { const m = this._model(), lbl = this._c.name || MODELS[m].name || this._t('name'); return m === 'ha_green' ? SVG_GREEN(lbl) : m === 'ha_yellow' ? SVG_YELLOW(lbl) : MODELS[m].kb ? SVG_KB(lbl, MODELS[m].kb === 'plus', this._isHa()) : SVG(lbl, this._isHa()); })()}
         <div class="alert" id="rpalert"></div>
         <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${esc(k)}"><div class="l"><ha-icon icon="${esc(ic)}"></ha-icon><span class="lbl"></span></div><div class="v"></div><div class="bar"><b></b></div></div>`).join('')}</div>
       </ha-card>`;
@@ -410,6 +456,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const heat = isNaN(tp.v) ? clamp(cpu / 100) * .6 : clamp((tt.toC(tp.v) - 40) / (tt.toC(this._tlim('temp_max', 80)) - 40));
       set('--cpu', on ? clamp(cpu / 100).toFixed(3) : 0); set('--heat', on ? heat.toFixed(3) : 0);
       set('--act', `${(1.2 - clamp(cpu / 100) * 1.05).toFixed(2)}s`);
+      // Pi 500+ : couleur des touches (bleu → orange → rouge avec la chaleur) et vitesse de la vague (CPU)
+      set('--kc', `hsl(${Math.round(210 - heat * 210)} 95% 58%)`); set('--kw', `${(2.6 - clamp(cpu / 100) * 2).toFixed(2)}s`);
       set('--net-d', nd.toFixed(2)); set('--net-u', nu.toFixed(2));
       set('--sd', `${(2.2 - nd * 1.8).toFixed(2)}s`); set('--su', `${(2.2 - nu * 1.8).toFixed(2)}s`);
 

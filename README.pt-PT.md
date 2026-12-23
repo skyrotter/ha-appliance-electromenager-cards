@@ -308,7 +308,7 @@ Clique num cartão para consultar as opções e os exemplos.
 | [Câmara de vigilância (deteções, modo noturno, fotografia própria)](docs/cards/camera.md) | `custom:appliance-camera-card` |
 | [Gravador NVR (LEDs animados, disco, CPU)](docs/cards/camera.md) | `custom:appliance-nvr-card` |
 | [Switch PoE (SSCPOE / Steamemo GPS208, GPS204V, GPS105S)](docs/cards/poe-switch.md) | `custom:appliance-poe-switch-card` |
-| [Raspberry Pi 4, Home Assistant Green / Yellow (CPU, temperatura, RAM, disco, rede, subtensão, versões HA)](docs/cards/raspberry-pi.md) | `custom:appliance-raspberry-pi-card` |
+| [Raspberry Pi 4 / 500 / 500+, Home Assistant Green / Yellow (CPU, temperatura, RAM, disco, rede, subtensão, versões HA)](docs/cards/raspberry-pi.md) | `custom:appliance-raspberry-pi-card` |
 | [Coordenador Zigbee](docs/cards/zigbee-coordinator.md) | `custom:appliance-zigbee-coordinator-card` |
 | [Gateway domótico (Somfy TaHoma / TaHoma switch, Philips Hue Bridge, Legrand Control with Netatmo, Bubendorff iDiamant, Aeotec Z-Stick 7)](docs/cards/gateway.md) | `custom:appliance-gateway-card` |
 | [Filtro de água (sob o lava-loiça, 1 a 3 cartuchos)](docs/cards/water-filter.md) | `custom:appliance-water-filter-card` |
