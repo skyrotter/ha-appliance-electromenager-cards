@@ -1028,6 +1028,10 @@
     "surface": "Montering (gulv eller væg)",
     "food_low": "Alarm for lavt foderniveau (%)",
     "entity_desiccant": "Tørremiddel (dage tilbage)",
+    "feed_amount": "Mængde pr. fodring (g, tekstentitet)",
+    "entity_feeding": "Fodring i gang",
+    "entity_planned": "Planlagt i dag (g)",
+    "entity_desiccant_reset": "Nulstil tørremiddel (knap)",
     "entity_last_feed": "Sidste måltid (tidsstempel)",
     "desiccant_low": "Tørremiddelalarm under (dage)",
     "show_desiccant": "Vis tørremiddel",
@@ -2831,7 +2835,10 @@
     "v_none": "Ingen",
     "v_normal": "Normal",
     "v_low": "Lav",
-    "v_empty": "Tom"
+    "v_empty": "Tom",
+    "schedule": "Fodringsplan",
+    "reset_desiccant": "Nulstil tørremiddel",
+    "confirm_desiccant": "Tørremiddel udskiftet? Nulstil tælleren?"
   },
   "heat_meter": {
     "name": "Varmemåler",

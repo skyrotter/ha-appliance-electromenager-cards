@@ -1028,6 +1028,10 @@
     "surface": "Installation (floor or wall)",
     "food_low": "Low hopper alert (%)",
     "entity_desiccant": "Desiccant (days left)",
+    "feed_amount": "Amount per feed (g, text entity)",
+    "entity_feeding": "Feeding in progress",
+    "entity_planned": "Planned today (g)",
+    "entity_desiccant_reset": "Desiccant reset (button)",
     "entity_last_feed": "Last meal (timestamp)",
     "desiccant_low": "Desiccant alert below (days)",
     "show_desiccant": "Show desiccant",
@@ -3069,7 +3073,10 @@
     "v_none": "None",
     "v_normal": "Normal",
     "v_low": "Low",
-    "v_empty": "Empty"
+    "v_empty": "Empty",
+    "schedule": "Feeding schedule",
+    "reset_desiccant": "Reset desiccant",
+    "confirm_desiccant": "Desiccant replaced? Reset the counter?"
   },
   "heat_meter": {
     "name": "Heat meter",

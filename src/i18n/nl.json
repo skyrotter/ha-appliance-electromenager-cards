@@ -1028,6 +1028,10 @@
     "surface": "Montage (vloer of muur)",
     "food_low": "Alarm bijna lege voorraadbak (%)",
     "entity_desiccant": "Droogmiddel (resterende dagen)",
+    "feed_amount": "Hoeveelheid per voeding (g, tekstentiteit)",
+    "entity_feeding": "Bezig met voeren",
+    "entity_planned": "Vandaag gepland (g)",
+    "entity_desiccant_reset": "Droogmiddel resetten (knop)",
     "entity_last_feed": "Laatste maaltijd (tijdstempel)",
     "desiccant_low": "Droogmiddelwaarschuwing onder (dagen)",
     "show_desiccant": "Droogmiddel tonen",
@@ -3838,7 +3842,10 @@
     "v_none": "Geen",
     "v_normal": "Normaal",
     "v_low": "Laag",
-    "v_empty": "Leeg"
+    "v_empty": "Leeg",
+    "schedule": "Voerschema",
+    "reset_desiccant": "Droogmiddel resetten",
+    "confirm_desiccant": "Droogmiddel vervangen? Teller resetten?"
   },
   "heat_meter": {
     "name": "Warmtemeter",

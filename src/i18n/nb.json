@@ -1028,6 +1028,10 @@
     "surface": "Montering (gulv eller vegg)",
     "food_low": "Varsel om lite i beholderen (%)",
     "entity_desiccant": "Tørkemiddel (dager igjen)",
+    "feed_amount": "Mengde per fôring (g, tekstentitet)",
+    "entity_feeding": "Fôring pågår",
+    "entity_planned": "Planlagt i dag (g)",
+    "entity_desiccant_reset": "Nullstill tørkemiddel (knapp)",
     "entity_last_feed": "Siste måltid (tidsstempel)",
     "desiccant_low": "Tørkemiddelvarsel under (dager)",
     "show_desiccant": "Vis tørkemiddel",
@@ -3775,7 +3779,10 @@
     "v_none": "Ingen",
     "v_normal": "Normal",
     "v_low": "Lav",
-    "v_empty": "Tom"
+    "v_empty": "Tom",
+    "schedule": "Fôringsplan",
+    "reset_desiccant": "Nullstill tørkemiddel",
+    "confirm_desiccant": "Tørkemiddel byttet? Nullstille telleren?"
   },
   "heat_meter": {
     "name": "Varmemåler",

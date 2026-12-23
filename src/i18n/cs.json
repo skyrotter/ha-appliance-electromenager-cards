@@ -1028,6 +1028,10 @@
     "surface": "Instalace (podlaha nebo stěna)",
     "food_low": "Upozornění na málo krmiva v zásobníku (%)",
     "entity_desiccant": "Vysoušedlo (zbývající dny)",
+    "feed_amount": "Množství na krmení (g, textová entita)",
+    "entity_feeding": "Probíhá krmení",
+    "entity_planned": "Naplánováno dnes (g)",
+    "entity_desiccant_reset": "Reset vysoušedla (tlačítko)",
     "entity_last_feed": "Poslední krmení (časová značka)",
     "desiccant_low": "Upozornění na vysoušedlo pod (dny)",
     "show_desiccant": "Zobrazit vysoušedlo",
@@ -3664,7 +3668,10 @@
     "v_none": "Žádné",
     "v_normal": "Normální",
     "v_low": "Nízký",
-    "v_empty": "Prázdný"
+    "v_empty": "Prázdný",
+    "schedule": "Plán krmení",
+    "reset_desiccant": "Resetovat vysoušedlo",
+    "confirm_desiccant": "Vysoušedlo vyměněno? Resetovat počítadlo?"
   },
   "heat_meter": {
     "name": "Měřič tepla",
