@@ -3290,6 +3290,18 @@ await (async()=>{const tk=()=>new Promise(r=>setTimeout(r,30));
    q.el.remove();}catch(e){ok(`extra_controls ${k}`,false,e.message);}}
  // éditeur visuel : champ commun
  ok('extra_controls: editor fields shared',Array.isArray(window.applianceControlFields)&&window.applianceControlFields.map(f=>f.name).join()==='extra_controls,extra_controls_collapsed');}
+// distributeur de croquettes PETKIT Fresh Element Solo (#1041)
+{const mkf=(cfg,st)=>{const e=document.createElement('appliance-pet-feeder-card');e.setConfig(cfg);document.getElementById('g').appendChild(e);e.hass=hassOf(st,'fr');return e;};
+ const P=(o={})=>[mk('button.petkit_solo_manual_feed','unknown'),mk('sensor.petkit_solo_food_level',o.lvl??'normal'),mk('sensor.petkit_solo_desiccant_left_days',o.des??20,{unit_of_measurement:'d'}),mk('sensor.petkit_solo_last_feed','2026-01-05T07:30:00+00:00',{device_class:'timestamp'}),mk('sensor.petkit_solo_times_dispensed',2)];
+ const stub=customElements.get('appliance-pet-feeder-card').getStubConfig(hassOf(P()));
+ ok('petkit solo: stub config finds the PetKit entities (#1041)',stub.model==='petkit_solo'&&stub.entity_feed==='button.petkit_solo_manual_feed'&&stub.entity_level==='sensor.petkit_solo_food_level'&&stub.entity_desiccant==='sensor.petkit_solo_desiccant_left_days'&&stub.entity_last_feed==='sensor.petkit_solo_last_feed'&&stub.entity_portions==='sensor.petkit_solo_times_dispensed',JSON.stringify(stub));
+ let e=mkf(stub,P()), r=e.shadowRoot, tx=()=>r.querySelector('.tiles').textContent.replace(/\s+/g,' ');
+ ok('petkit solo: drawing, text level, desiccant and last meal tiles (#1041)',!!r.querySelector('#pk-body')&&!r.querySelector('image')&&/Réserve\s*Normal/.test(tx())&&/Déshydratant\s*20\s*jours/.test(tx())&&/Dernier repas/.test(tx())&&+r.querySelector('.hopfood').getAttribute('height')>40,tx());
+ e.remove(); e=mkf(stub,P({lvl:'low',des:3})); r=e.shadowRoot;
+ ok('petkit solo: low food -> alert, desiccant below 5 days in red (#1041)',r.querySelector('ha-card').classList.contains('lowfood')&&r.querySelector('.tile[data-k="desiccant"]').classList.contains('bad')&&r.querySelector('.tile[data-k="level"]').textContent.includes('Bas'),r.querySelector('ha-card').className);
+ r.querySelector('#pfctrls button[data-k="feed"]').click();
+ ok('petkit solo: Feed presses the manual feed button and animates (#1041)',e._hass.calls.some(x=>x[0]==='button'&&x[1]==='press'&&x[2].entity_id==='button.petkit_solo_manual_feed')&&r.querySelector('ha-card').classList.contains('feeding'),JSON.stringify(e._hass.calls));
+ e.remove();}
 // raspberry pi 500 / 500+ (#1040) : clavier dessiné, RGB sur le 500+, couleur des touches selon la chaleur, logo HA possible
 {const mkp=(cfg,st)=>{const e=document.createElement('appliance-raspberry-pi-card');e.setConfig({entity_cpu:'sensor.cpu',entity_cpu_temp:'sensor.t',...cfg});document.getElementById('g').appendChild(e);e.hass=hassOf(st,'en');return e;};
  let e=mkp({model:'pi500_plus'},[mk('sensor.cpu',90),mk('sensor.t',80,{unit_of_measurement:'°C'})]), r=e.shadowRoot, card=r.querySelector('ha-card');

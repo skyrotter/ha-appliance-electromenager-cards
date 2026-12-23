@@ -1027,6 +1027,11 @@
     "image_background": "Dark background behind the photo",
     "surface": "Installation (floor or wall)",
     "food_low": "Low hopper alert (%)",
+    "entity_desiccant": "Desiccant (days left)",
+    "entity_last_feed": "Last meal (timestamp)",
+    "desiccant_low": "Desiccant alert below (days)",
+    "show_desiccant": "Show desiccant",
+    "show_last_feed": "Show last meal",
     "hopper_capacity": "Hopper capacity (g)",
     "daily_consumption": "Food eaten per day (g, optional)",
     "show_autonomy": "Show the autonomy",
@@ -3051,6 +3056,8 @@
     "mode": "Mode",
     "level": "Hopper",
     "autonomy": "Autonomy",
+    "desiccant": "Desiccant",
+    "last_feed": "Last meal",
     "refill": "Refill",
     "low_food": "Food running low",
     "days_short": "days",
@@ -3059,7 +3066,10 @@
     "v_manual": "Manual",
     "v_remote": "Remote",
     "v_unknown": "Unknown",
-    "v_none": "None"
+    "v_none": "None",
+    "v_normal": "Normal",
+    "v_low": "Low",
+    "v_empty": "Empty"
   },
   "heat_meter": {
     "name": "Heat meter",

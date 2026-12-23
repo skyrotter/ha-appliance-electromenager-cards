@@ -1060,6 +1060,11 @@
     "index_decimals": "Casas decimais do bloco Índice (m³)",
     "surface": "Instalação (piso ou parede)",
     "food_low": "Alerta de nível baixo no reservatório (%)",
+    "entity_desiccant": "Dessecante (dias restantes)",
+    "entity_last_feed": "Última refeição (data e hora)",
+    "desiccant_low": "Alerta de dessecante abaixo de (dias)",
+    "show_desiccant": "Mostrar dessecante",
+    "show_last_feed": "Mostrar última refeição",
     "hopper_capacity": "Capacidade do reservatório (g)",
     "daily_consumption": "Alimento consumido por dia (g, opcional)",
     "show_autonomy": "Mostrar autonomia",
@@ -3025,6 +3030,8 @@
     "mode": "Modo",
     "level": "Reservatório",
     "autonomy": "Autonomia",
+    "desiccant": "Dessecante",
+    "last_feed": "Última refeição",
     "refill": "Reabastecer",
     "low_food": "Pouco alimento",
     "days_short": "dias",
@@ -3033,7 +3040,10 @@
     "v_manual": "Manual",
     "v_remote": "Remoto",
     "v_unknown": "Desconhecido",
-    "v_none": "Nenhum"
+    "v_none": "Nenhum",
+    "v_normal": "Normal",
+    "v_low": "Baixo",
+    "v_empty": "Vazio"
   },
   "heat_meter": {
     "name": "Medidor de energia térmica",

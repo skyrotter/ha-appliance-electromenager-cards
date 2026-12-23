@@ -1027,6 +1027,11 @@
     "image_background": "Ciemne tło za zdjęciem",
     "surface": "Montaż (podłoga lub ściana)",
     "food_low": "Alarm niskiego poziomu w zasobniku (%)",
+    "entity_desiccant": "Pochłaniacz wilgoci (pozostałe dni)",
+    "entity_last_feed": "Ostatni posiłek (znacznik czasu)",
+    "desiccant_low": "Alert pochłaniacza poniżej (dni)",
+    "show_desiccant": "Pokaż pochłaniacz wilgoci",
+    "show_last_feed": "Pokaż ostatni posiłek",
     "hopper_capacity": "Pojemność zasobnika (g)",
     "daily_consumption": "Karma zjadana dziennie (g, opcjonalnie)",
     "show_autonomy": "Pokaż autonomię",
@@ -3646,6 +3651,8 @@
     "mode": "Tryb",
     "level": "Zasobnik",
     "autonomy": "Autonomia",
+    "desiccant": "Pochłaniacz wilgoci",
+    "last_feed": "Ostatni posiłek",
     "refill": "Uzupełnij",
     "low_food": "Kończy się karma",
     "days_short": "dni",
@@ -3654,7 +3661,10 @@
     "v_manual": "Ręcznie",
     "v_remote": "Zdalnie",
     "v_unknown": "Nieznane",
-    "v_none": "Brak"
+    "v_none": "Brak",
+    "v_normal": "Normalny",
+    "v_low": "Niski",
+    "v_empty": "Pusty"
   },
   "heat_meter": {
     "name": "Licznik ciepła",

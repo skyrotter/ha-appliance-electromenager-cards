@@ -1027,6 +1027,11 @@
     "image_background": "Tmavé pozadí za fotografií",
     "surface": "Instalace (podlaha nebo stěna)",
     "food_low": "Upozornění na málo krmiva v zásobníku (%)",
+    "entity_desiccant": "Vysoušedlo (zbývající dny)",
+    "entity_last_feed": "Poslední krmení (časová značka)",
+    "desiccant_low": "Upozornění na vysoušedlo pod (dny)",
+    "show_desiccant": "Zobrazit vysoušedlo",
+    "show_last_feed": "Zobrazit poslední krmení",
     "hopper_capacity": "Kapacita zásobníku (g)",
     "daily_consumption": "Snědené krmivo za den (g, volitelné)",
     "show_autonomy": "Zobrazit výdrž",
@@ -3646,6 +3651,8 @@
     "mode": "Režim",
     "level": "Zásobník",
     "autonomy": "Výdrž",
+    "desiccant": "Vysoušedlo",
+    "last_feed": "Poslední krmení",
     "refill": "Doplnit",
     "low_food": "Dochází krmivo",
     "days_short": "dní",
@@ -3654,7 +3661,10 @@
     "v_manual": "Ručně",
     "v_remote": "Na dálku",
     "v_unknown": "Neznámé",
-    "v_none": "Žádné"
+    "v_none": "Žádné",
+    "v_normal": "Normální",
+    "v_low": "Nízký",
+    "v_empty": "Prázdný"
   },
   "heat_meter": {
     "name": "Měřič tepla",

@@ -1027,6 +1027,11 @@
     "image_background": "Sfondo scuro dietro la foto",
     "surface": "Installazione (a terra o a parete)",
     "food_low": "Allarme tramoggia quasi vuota (%)",
+    "entity_desiccant": "Essiccante (giorni rimanenti)",
+    "entity_last_feed": "Ultimo pasto (data e ora)",
+    "desiccant_low": "Avviso essiccante sotto (giorni)",
+    "show_desiccant": "Mostra essiccante",
+    "show_last_feed": "Mostra ultimo pasto",
     "hopper_capacity": "Capacità della tramoggia (g)",
     "daily_consumption": "Cibo consumato al giorno (g, opzionale)",
     "show_autonomy": "Mostra l'autonomia",
@@ -3792,6 +3797,8 @@
     "mode": "Modalità",
     "level": "Tramoggia",
     "autonomy": "Autonomia",
+    "desiccant": "Essiccante",
+    "last_feed": "Ultimo pasto",
     "refill": "Riempimento",
     "low_food": "Cibo in esaurimento",
     "days_short": "giorni",
@@ -3800,7 +3807,10 @@
     "v_manual": "Manuale",
     "v_remote": "Da remoto",
     "v_unknown": "Sconosciuta",
-    "v_none": "Nessuna"
+    "v_none": "Nessuna",
+    "v_normal": "Normale",
+    "v_low": "Basso",
+    "v_empty": "Vuoto"
   },
   "heat_meter": {
     "name": "Contabilizzatore di calore",

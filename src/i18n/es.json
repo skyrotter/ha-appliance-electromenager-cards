@@ -1027,6 +1027,11 @@
     "image_background": "Fondo oscuro detrás de la foto",
     "surface": "Instalación (suelo o pared)",
     "food_low": "Alerta de tolva baja (%)",
+    "entity_desiccant": "Desecante (días restantes)",
+    "entity_last_feed": "Última comida (marca de tiempo)",
+    "desiccant_low": "Alerta de desecante por debajo de (días)",
+    "show_desiccant": "Mostrar desecante",
+    "show_last_feed": "Mostrar última comida",
     "hopper_capacity": "Capacidad de la tolva (g)",
     "daily_consumption": "Comida consumida al día (g, opcional)",
     "show_autonomy": "Mostrar la autonomía",
@@ -3051,6 +3056,8 @@
     "mode": "Modo",
     "level": "Tolva",
     "autonomy": "Autonomía",
+    "desiccant": "Desecante",
+    "last_feed": "Última comida",
     "refill": "Rellenar",
     "low_food": "Queda poca comida",
     "days_short": "días",
@@ -3059,7 +3066,10 @@
     "v_manual": "Manual",
     "v_remote": "Remota",
     "v_unknown": "Desconocida",
-    "v_none": "Ninguna"
+    "v_none": "Ninguna",
+    "v_normal": "Normal",
+    "v_low": "Bajo",
+    "v_empty": "Vacío"
   },
   "heat_meter": {
     "name": "Contador de calor",

@@ -1027,6 +1027,11 @@
     "image_background": "Fond sombre derrière la photo",
     "surface": "Installation (sol ou mur)",
     "food_low": "Alerte réserve basse (%)",
+    "entity_desiccant": "Déshydratant (jours restants)",
+    "entity_last_feed": "Dernier repas (horodatage)",
+    "desiccant_low": "Alerte déshydratant sous (jours)",
+    "show_desiccant": "Afficher le déshydratant",
+    "show_last_feed": "Afficher le dernier repas",
     "hopper_capacity": "Capacité du bac (g)",
     "daily_consumption": "Consommation par jour (g, facultatif)",
     "show_autonomy": "Afficher l'autonomie",
@@ -3051,6 +3056,8 @@
     "mode": "Mode",
     "level": "Réserve",
     "autonomy": "Autonomie",
+    "desiccant": "Déshydratant",
+    "last_feed": "Dernier repas",
     "refill": "Remplir",
     "low_food": "Réserve de croquettes basse",
     "days_short": "jours",
@@ -3059,7 +3066,10 @@
     "v_manual": "Manuel",
     "v_remote": "À distance",
     "v_unknown": "Inconnu",
-    "v_none": "Aucune"
+    "v_none": "Aucune",
+    "v_normal": "Normal",
+    "v_low": "Bas",
+    "v_empty": "Vide"
   },
   "heat_meter": {
     "name": "Compteur de chaleur",
