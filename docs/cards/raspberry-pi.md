@@ -35,6 +35,21 @@ entity_ram: sensor.system_monitor_memory_usage
 entity_disk: sensor.system_monitor_disk_usage
 ```
 
+### Raspberry Pi 500 / 500+
+
+<p align="center"><img src="../1040-raspberry-pi-500.gif" width="740" alt="Raspberry Pi 500+ and Raspberry Pi 500: idle, busy, overheating"></p>
+
+`model: pi500_plus` draws the **Raspberry Pi 500+**, the computer built into a mechanical keyboard: dark grey case, grey keys and a per-key RGB backlight. The backlight wave runs faster with the CPU load, and its colour goes from blue to orange to red with the temperature. `model: pi500` draws the **Raspberry Pi 500**: white keyboard on its red base, without backlight. On both, the ports are at the back: the Ethernet LEDs blink and packets run along the cable with the traffic, and the power and activity LEDs sit at the top right. `home_assistant: true` adds the Home Assistant logo and the version tiles.
+
+```yaml
+type: custom:appliance-raspberry-pi-card
+model: pi500_plus
+entity_cpu: sensor.system_monitor_processor_use
+entity_cpu_temp: sensor.system_monitor_processor_temperature
+entity_ram: sensor.system_monitor_memory_usage
+entity_disk: sensor.system_monitor_disk_usage
+```
+
 | Option | What it does |
 |---|---|
 | `entity` | optional on/off or connectivity entity (otherwise the card is « unavailable » when the CPU sensor is) |
@@ -44,7 +59,7 @@ entity_disk: sensor.system_monitor_disk_usage
 | `entity_data_down`, `entity_data_up` | total data received / sent |
 | `entity_uptime` | « Last boot » timestamp sensor or a duration |
 | `entity_power_status` | `binary_sensor` of the **Raspberry Pi Power Supply Checker** (on = undervoltage) |
-| `model` | `pi4` (default), `ha_green` (Home Assistant Green), `ha_yellow` (Home Assistant Yellow) |
+| `model` | `pi4` (default), `pi500` (Raspberry Pi 500), `pi500_plus` (Raspberry Pi 500+), `ha_green` (Home Assistant Green), `ha_yellow` (Home Assistant Yellow) |
 | `home_assistant` | `true`: Home Assistant logo on the Pi and the version tiles below. On by default with `ha_green` and `ha_yellow` |
 | `entity_update_core`, `entity_update_os`, `entity_update_supervisor` | `update` entities of the **Supervisor** integration. In Home Assistant mode, `update.home_assistant_core_update`, `update.home_assistant_operating_system_update` and `update.home_assistant_supervisor_update` are used when they exist |
 | `show_versions`, `update_alert` | version tiles (installed version, then `→ new version` in orange when an update is available) and the « Home Assistant update available » alert; both on by default |

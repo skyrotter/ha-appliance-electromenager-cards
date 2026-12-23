@@ -3354,6 +3354,8 @@
     "supervisor": "Supervisor",
     "update_available": "Dostupno ažuriranje Home Assistant-a",
     "model_pi4": "Raspberry Pi 4",
+    "model_pi500": "Raspberry Pi 500",
+    "model_pi500_plus": "Raspberry Pi 500+",
     "model_ha_green": "Home Assistant Green",
     "model_ha_yellow": "Home Assistant Yellow",
     "f_model": "Model",
