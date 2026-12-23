@@ -87,8 +87,10 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
 .off .halogo,.unavailable .halogo{opacity:.35}
 /* Pi 500 / 500+ : touches ; 500+ : rétroéclairage RGB (couleur selon la chaleur, vague plus rapide avec le CPU) */
 .kb-500 .key{fill:#fdfdfd;stroke:#c3c8cd;stroke-width:.6}
-.kb-plus .key{fill:#45494f;stroke:#2a2d31;stroke-width:.6}
-.kg{fill:var(--kc,#2f9bff);opacity:0;filter:blur(1.2px)}
+.kb-plus .key{fill:#ffffff;stroke:#cfd4d9;stroke-width:.5}
+/* 500+ (#1040) : boîtier et touches blancs, touches mécaniques plus hautes (flanc), lumière RGB qui passe entre et sous les touches */
+.kb-plus .kside{fill:#dfe3e7}
+.kg{fill:var(--kc,#2f9bff);opacity:0;filter:blur(1.8px)}
 .idle .kg,.running .kg,.busy .kg,.hot .kg{opacity:.55;animation:rpkey var(--kw,2.4s) ease-in-out infinite}
 @keyframes rpkey{0%,100%{opacity:.25}50%{opacity:.95}}
 .noanim *{animation:none!important;transition:none!important}
@@ -168,13 +170,13 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     // rangée de fonctions (Échap, F1…F12…), plus basse
     for (let i = 0; i < 15; i++) keys.push([X0 + i * U, 52, U, 9, i]);
     KB_ROWS.forEach((row, r) => { let x = X0; row.forEach((w) => { keys.push([x, 64 + r * 17, w * U, 15, Math.round((x - X0) / U)]); x += w * U; }); });
-    const key = ([x, y, w, h, col]) => `${plus ? `<rect class="kg" x="${(x + G / 2 - 1).toFixed(1)}" y="${y - 1}" width="${(w - G + 2).toFixed(1)}" height="${h + 2}" rx="3" style="animation-delay:${(-col * 0.11).toFixed(2)}s"/>` : ''}<rect class="key" x="${(x + G / 2).toFixed(1)}" y="${y}" width="${(w - G).toFixed(1)}" height="${h}" rx="2.4"/>`;
+    const key = ([x, y, w, h, col]) => `${plus ? `<rect class="kg" x="${(x + G / 2 - 1.6).toFixed(1)}" y="${y - 1}" width="${(w - G + 3.2).toFixed(1)}" height="${h + 3.4}" rx="3" style="animation-delay:${(-col * 0.11).toFixed(2)}s"/><rect class="kside" x="${(x + G / 2).toFixed(1)}" y="${y + 1.6}" width="${(w - G).toFixed(1)}" height="${h - 0.4}" rx="2.4"/>` : ''}<rect class="key" x="${(x + G / 2).toFixed(1)}" y="${y - (plus ? 0.6 : 0)}" width="${(w - G).toFixed(1)}" height="${h - (plus ? 1.2 : 0)}" rx="2.4"/>`;
     return `<svg viewBox="0 0 300 190" role="img" aria-label="${esc(label)}">
  <defs>
   <linearGradient id="rp-met" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3e7ea"/><stop offset="1" stop-color="#9aa3aa"/></linearGradient>
   <radialGradient id="rp-glow"><stop offset="0" stop-color="#2f9bff" stop-opacity=".7"/><stop offset="1" stop-color="#2f9bff" stop-opacity="0"/></radialGradient>
   <radialGradient id="rp-shadow"><stop offset="0" stop-color="#000" stop-opacity=".4"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
-  <linearGradient id="rp-kb" x1="0" y1="0" x2="0" y2="1">${plus ? '<stop offset="0" stop-color="#3a3e43"/><stop offset="1" stop-color="#222528"/>' : '<stop offset="0" stop-color="#fbfbfb"/><stop offset="1" stop-color="#e4e6e8"/>'}</linearGradient>
+  <linearGradient id="rp-kb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfbfb"/><stop offset="1" stop-color="#e4e6e8"/></linearGradient>
  </defs>
  <ellipse cx="150" cy="176" rx="140" ry="8" fill="url(#rp-shadow)"/>
  <ellipse class="glow" cx="150" cy="104" rx="140" ry="76" fill="url(#rp-glow)"/>
@@ -187,13 +189,13 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
   <rect x="122" y="31" width="12" height="6" rx="1.5" fill="#23272b" stroke="#555"/><rect x="140" y="31" width="12" height="6" rx="1.5" fill="#23272b" stroke="#555"/>
   <rect x="170" y="30" width="14" height="7" rx="1.5" fill="url(#rp-met)" stroke="#6f777d"/><rect x="190" y="30" width="14" height="7" rx="1.5" fill="url(#rp-met)" stroke="#6f777d"/>
   <rect x="216" y="28" width="20" height="9" rx="1.5" fill="url(#rp-met)" stroke="#6f777d"/>
-  <rect x="16" y="36" width="268" height="136" rx="12" fill="${plus ? '#1a1c1f' : '#d9262f'}"/>
-  <rect x="16" y="34" width="268" height="130" rx="12" fill="url(#rp-kb)" stroke="${plus ? '#0f1012' : '#c9cdd1'}" stroke-width="1.2"/>
+  <rect x="16" y="36" width="268" height="136" rx="12" fill="${plus ? '#d3d8dc' : '#d9262f'}"/>
+  <rect x="16" y="34" width="268" height="130" rx="12" fill="url(#rp-kb)" stroke="#c9cdd1" stroke-width="1.2"/>
   <circle class="elk" cx="220" cy="42" r="1.5"/><circle class="eac" cx="232" cy="42" r="1.5"/>
   ${keys.map(key).join('')}
   <circle class="ledr" cx="258" cy="46" r="2.2"/><circle class="ledg" cx="268" cy="46" r="2.2"/>
   <text x="30" y="47" font-family="sans-serif" font-size="6.5" font-weight="700" fill="${plus ? '#8d949b' : '#d9262f'}" letter-spacing=".5">Raspberry Pi 500${plus ? '+' : ''}</text>
-  ${ha ? HALOGO(108, 44, 4.5, `style="--ha-ink:${plus ? '#18bcf2' : '#0f9bd7'}"`) : ''}
+  ${ha ? HALOGO(108, 44, 4.5, `style="--ha-ink:#0f9bd7"`) : ''}
  </g>
  <path class="uvb" d="M153 88 l-7 12 h5 l-2 10 l9 -14 h-5 l3 -8z"/>
 </svg>`;
