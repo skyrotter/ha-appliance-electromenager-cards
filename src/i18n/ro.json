@@ -1904,7 +1904,13 @@
     "emitter_dhw": "Boiler de apă caldă",
     "entity_dhw_target": "Temperatura setată a apei calde (opțional)",
     "bulb_shape_a60": "Bec pară (E27, implicit)",
-    "header_lines": "Înălțimea antetului (linii, pentru a alinia un rând de carduri)"
+    "header_lines": "Înălțimea antetului (linii, pentru a alinia un rând de carduri)",
+    "gas_fireplace_model": "Tip de șemineu",
+    "fireplace_ventless": "Fără coș",
+    "fireplace_vented": "Cu coș",
+    "ignition_power": "Aprindere peste (W)",
+    "co_alert": "Alertă CO de la (ppm)",
+    "start_confirmation": "Confirmă înainte de aprindere"
   },
   "light": {
     "white_warm": "Alb cald",
@@ -4470,6 +4476,25 @@
     "overheat_alert": "Soba se supraîncălzește",
     "refill_alert": "E timpul să pui lemne",
     "door_open": "Ușă deschisă"
+  },
+  "gas_fireplace": {
+    "name": "Șemineu pe gaz",
+    "off": "Oprit",
+    "ignition": "Aprindere",
+    "burning": "Pornit",
+    "overheat": "Supraîncălzire",
+    "unavailable": "Indisponibil",
+    "temp": "Aer evacuat",
+    "flue": "Coș",
+    "room": "Cameră",
+    "power": "Putere",
+    "co": "CO",
+    "co_yes": "Detectat",
+    "start": "Aprinde",
+    "stop": "Oprește",
+    "start_confirm": "Aprinzi șemineul?",
+    "co_alert": "Alertă CO",
+    "overheat_alert": "Supraîncălzire"
   },
   "tankless_water_heater": {
     "name": "Încălzitor instant de apă",

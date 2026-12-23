@@ -1904,7 +1904,13 @@
     "emitter_dhw": "Zásobník teplé vody",
     "entity_dhw_target": "Nastavená teplota teplé vody (volitelné)",
     "bulb_shape_a60": "Klasická žárovka (E27, výchozí)",
-    "header_lines": "Výška záhlaví (řádky, pro zarovnání řady karet)"
+    "header_lines": "Výška záhlaví (řádky, pro zarovnání řady karet)",
+    "gas_fireplace_model": "Typ krbu",
+    "fireplace_ventless": "Bez odtahu",
+    "fireplace_vented": "S odtahem",
+    "ignition_power": "Zapalování nad (W)",
+    "co_alert": "Poplach CO od (ppm)",
+    "start_confirmation": "Potvrdit před zapálením"
   },
   "light": {
     "white_warm": "Teplá bílá",
@@ -4359,6 +4365,25 @@
     "overheat_alert": "Kamna se přehřívají",
     "refill_alert": "Čas přidat dřevo",
     "door_open": "Dvířka otevřena"
+  },
+  "gas_fireplace": {
+    "name": "Plynový krb",
+    "off": "Vypnuto",
+    "ignition": "Zapalování",
+    "burning": "Zapnuto",
+    "overheat": "Přehřátí",
+    "unavailable": "Nedostupné",
+    "temp": "Výstupní vzduch",
+    "flue": "Kouřovod",
+    "room": "Místnost",
+    "power": "Příkon",
+    "co": "CO",
+    "co_yes": "Zjištěno",
+    "start": "Zapálit",
+    "stop": "Vypnout",
+    "start_confirm": "Zapálit krb?",
+    "co_alert": "Poplach CO",
+    "overheat_alert": "Přehřátí"
   },
   "tankless_water_heater": {
     "name": "Průtokový ohřívač vody",

@@ -1904,7 +1904,13 @@
     "emitter_dhw": "Ballon d'eau chaude",
     "entity_dhw_target": "Consigne d'eau chaude (optionnelle)",
     "bulb_shape_a60": "Ampoule poire (E27, par défaut)",
-    "header_lines": "Hauteur de l'en-tête (lignes, pour aligner une rangée de cartes)"
+    "header_lines": "Hauteur de l'en-tête (lignes, pour aligner une rangée de cartes)",
+    "gas_fireplace_model": "Type de cheminée",
+    "fireplace_ventless": "Sans conduit",
+    "fireplace_vented": "Avec conduit",
+    "ignition_power": "Allumage au-dessus de (W)",
+    "co_alert": "Alerte CO à partir de (ppm)",
+    "start_confirmation": "Confirmer avant l'allumage"
   },
   "light": {
     "white_warm": "Blanc chaud",
@@ -4250,6 +4256,25 @@
     "overheat_alert": "Surchauffe du poêle",
     "refill_alert": "Il faut recharger du bois",
     "door_open": "Porte ouverte"
+  },
+  "gas_fireplace": {
+    "name": "Cheminée à gaz",
+    "off": "Arrêt",
+    "ignition": "Allumage",
+    "burning": "En marche",
+    "overheat": "Surchauffe",
+    "unavailable": "Indisponible",
+    "temp": "Air sortant",
+    "flue": "Conduit",
+    "room": "Pièce",
+    "power": "Puissance",
+    "co": "CO",
+    "co_yes": "Détecté",
+    "start": "Allumer",
+    "stop": "Éteindre",
+    "start_confirm": "Allumer la cheminée ?",
+    "co_alert": "Alerte CO",
+    "overheat_alert": "Surchauffe"
   },
   "tankless_water_heater": {
     "name": "Chauffe-eau instantané",

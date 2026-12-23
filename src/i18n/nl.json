@@ -1904,7 +1904,13 @@
     "emitter_dhw": "Warmwaterboiler",
     "entity_dhw_target": "Instelwaarde warm water (optioneel)",
     "bulb_shape_a60": "Peerlamp (E27, standaard)",
-    "header_lines": "Hoogte van de koptekst (regels, om een rij kaarten uit te lijnen)"
+    "header_lines": "Hoogte van de koptekst (regels, om een rij kaarten uit te lijnen)",
+    "gas_fireplace_model": "Type haard",
+    "fireplace_ventless": "Zonder rookkanaal",
+    "fireplace_vented": "Met rookkanaal",
+    "ignition_power": "Ontsteking boven (W)",
+    "co_alert": "CO-alarm vanaf (ppm)",
+    "start_confirmation": "Bevestigen voor aansteken"
   },
   "light": {
     "white_warm": "Warmwit",
@@ -3290,6 +3296,25 @@
     "overheat_alert": "Kachel oververhit",
     "refill_alert": "Tijd om hout bij te vullen",
     "door_open": "Deur open"
+  },
+  "gas_fireplace": {
+    "name": "Gashaard",
+    "off": "Uit",
+    "ignition": "Ontsteking",
+    "burning": "Aan",
+    "overheat": "Oververhit",
+    "unavailable": "Niet beschikbaar",
+    "temp": "Uitblaaslucht",
+    "flue": "Rookkanaal",
+    "room": "Kamer",
+    "power": "Vermogen",
+    "co": "CO",
+    "co_yes": "Gedetecteerd",
+    "start": "Aansteken",
+    "stop": "Uitzetten",
+    "start_confirm": "Haard aansteken?",
+    "co_alert": "CO-alarm",
+    "overheat_alert": "Oververhitting"
   },
   "tankless_water_heater": {
     "name": "Doorstromer",

@@ -1904,7 +1904,13 @@
     "emitter_dhw": "Бојлер топле воде",
     "entity_dhw_target": "Задата температура топле воде (опционо)",
     "bulb_shape_a60": "Сијалица крушка (E27, подразумевано)",
-    "header_lines": "Висина заглавља (редови, за поравнање низа картица)"
+    "header_lines": "Висина заглавља (редови, за поравнање низа картица)",
+    "gas_fireplace_model": "Тип камина",
+    "fireplace_ventless": "Без димњака",
+    "fireplace_vented": "Са димњаком",
+    "ignition_power": "Паљење изнад (W)",
+    "co_alert": "CO аларм од (ppm)",
+    "start_confirmation": "Потврди пре паљења"
   },
   "light": {
     "white_warm": "Топло бела",
@@ -4250,6 +4256,25 @@
     "overheat_alert": "Прегревање пећи",
     "refill_alert": "Време је да додате дрва",
     "door_open": "Врата отворена"
+  },
+  "gas_fireplace": {
+    "name": "Гасни камин",
+    "off": "Искључено",
+    "ignition": "Потпаљивање",
+    "burning": "Укључено",
+    "overheat": "Прегревање",
+    "unavailable": "Недоступно",
+    "temp": "Излазни ваздух",
+    "flue": "Димњак",
+    "room": "Собна",
+    "power": "Снага",
+    "co": "CO",
+    "co_yes": "Откривен",
+    "start": "Упали",
+    "stop": "Искључи",
+    "start_confirm": "Упалити камин?",
+    "co_alert": "CO аларм",
+    "overheat_alert": "Прегревање"
   },
   "tankless_water_heater": {
     "name": "Проточни бојлер",

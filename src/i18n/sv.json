@@ -1904,7 +1904,13 @@
     "emitter_dhw": "Varmvattenberedare",
     "entity_dhw_target": "Börvärde varmvatten (valfritt)",
     "bulb_shape_a60": "Päronlampa (E27, standard)",
-    "header_lines": "Rubrikhöjd (rader, för att linjera en rad kort)"
+    "header_lines": "Rubrikhöjd (rader, för att linjera en rad kort)",
+    "gas_fireplace_model": "Kamintyp",
+    "fireplace_ventless": "Utan rökkanal",
+    "fireplace_vented": "Med rökkanal",
+    "ignition_power": "Tändning över (W)",
+    "co_alert": "CO-larm från (ppm)",
+    "start_confirmation": "Bekräfta före tändning"
   },
   "light": {
     "white_warm": "Varmvit",
@@ -4250,6 +4256,25 @@
     "overheat_alert": "Kaminen överhettad",
     "refill_alert": "Dags att lägga in ved",
     "door_open": "Lucka öppen"
+  },
+  "gas_fireplace": {
+    "name": "Gaskamin",
+    "off": "Av",
+    "ignition": "Tändning",
+    "burning": "På",
+    "overheat": "Överhettning",
+    "unavailable": "Ej tillgänglig",
+    "temp": "Utblåsluft",
+    "flue": "Rökkanal",
+    "room": "Rum",
+    "power": "Effekt",
+    "co": "CO",
+    "co_yes": "Upptäckt",
+    "start": "Tänd",
+    "stop": "Stäng av",
+    "start_confirm": "Tända kaminen?",
+    "co_alert": "CO-larm",
+    "overheat_alert": "Överhettning"
   },
   "tankless_water_heater": {
     "name": "Genomströmningsberedare",

@@ -1904,7 +1904,13 @@
     "emitter_dhw": "Varmtvandsbeholder",
     "entity_dhw_target": "Måltemperatur for varmt vand (valgfri)",
     "bulb_shape_a60": "Pærelampe (E27, standard)",
-    "header_lines": "Overskriftens højde (linjer, til at justere en række kort)"
+    "header_lines": "Overskriftens højde (linjer, til at justere en række kort)",
+    "gas_fireplace_model": "Pejsetype",
+    "fireplace_ventless": "Uden aftræk",
+    "fireplace_vented": "Med aftræk",
+    "ignition_power": "Tænding over (W)",
+    "co_alert": "CO-alarm fra (ppm)",
+    "start_confirmation": "Bekræft før tænding"
   },
   "light": {
     "white_warm": "Varm hvid",
@@ -4359,6 +4365,25 @@
     "overheat_alert": "Ovnen overophedes",
     "refill_alert": "Tid til at lægge brænde på",
     "door_open": "Dør åben"
+  },
+  "gas_fireplace": {
+    "name": "Gaspejs",
+    "off": "Slukket",
+    "ignition": "Optænding",
+    "burning": "Tændt",
+    "overheat": "Overophedning",
+    "unavailable": "Utilgængelig",
+    "temp": "Udblæsningsluft",
+    "flue": "Aftræk",
+    "room": "Rum",
+    "power": "Effekt",
+    "co": "CO",
+    "co_yes": "Registreret",
+    "start": "Tænd",
+    "stop": "Sluk",
+    "start_confirm": "Tænde pejsen?",
+    "co_alert": "CO-alarm",
+    "overheat_alert": "Overophedning"
   },
   "tankless_water_heater": {
     "name": "Gennemstrømningsvandvarmer",

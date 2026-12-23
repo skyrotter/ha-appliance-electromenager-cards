@@ -1904,7 +1904,13 @@
     "emitter_dhw": "Zasobnik ciepłej wody",
     "entity_dhw_target": "Temperatura zadana ciepłej wody (opcjonalnie)",
     "bulb_shape_a60": "Żarówka gruszkowa (E27, domyślnie)",
-    "header_lines": "Wysokość nagłówka (linie, do wyrównania rzędu kart)"
+    "header_lines": "Wysokość nagłówka (linie, do wyrównania rzędu kart)",
+    "gas_fireplace_model": "Typ kominka",
+    "fireplace_ventless": "Bez przewodu spalinowego",
+    "fireplace_vented": "Z przewodem spalinowym",
+    "ignition_power": "Zapłon powyżej (W)",
+    "co_alert": "Alarm CO od (ppm)",
+    "start_confirmation": "Potwierdź przed rozpaleniem"
   },
   "light": {
     "white_warm": "Biały ciepły",
@@ -4359,6 +4365,25 @@
     "overheat_alert": "Piec się przegrzewa",
     "refill_alert": "Czas dołożyć drewna",
     "door_open": "Drzwiczki otwarte"
+  },
+  "gas_fireplace": {
+    "name": "Kominek gazowy",
+    "off": "Wyłączony",
+    "ignition": "Rozpałka",
+    "burning": "Włączony",
+    "overheat": "Przegrzanie",
+    "unavailable": "Niedostępny",
+    "temp": "Powietrze wylotowe",
+    "flue": "Przewód spalinowy",
+    "room": "Pokój",
+    "power": "Moc",
+    "co": "CO",
+    "co_yes": "Wykryto",
+    "start": "Rozpal",
+    "stop": "Wyłącz",
+    "start_confirm": "Rozpalić kominek?",
+    "co_alert": "Alarm CO",
+    "overheat_alert": "Przegrzanie"
   },
   "tankless_water_heater": {
     "name": "Przepływowy podgrzewacz wody",

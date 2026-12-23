@@ -1904,7 +1904,13 @@
     "emitter_dhw": "Depósito de agua caliente",
     "entity_dhw_target": "Consigna de agua caliente (opcional)",
     "bulb_shape_a60": "Bombilla de pera (E27, por defecto)",
-    "header_lines": "Altura del encabezado (líneas, para alinear una fila de tarjetas)"
+    "header_lines": "Altura del encabezado (líneas, para alinear una fila de tarjetas)",
+    "gas_fireplace_model": "Tipo de chimenea",
+    "fireplace_ventless": "Sin conducto",
+    "fireplace_vented": "Con conducto",
+    "ignition_power": "Encendido por encima de (W)",
+    "co_alert": "Alerta de CO desde (ppm)",
+    "start_confirmation": "Confirmar antes de encender"
   },
   "light": {
     "ceiling_globe": "Plafón globo",
@@ -4078,6 +4084,25 @@
     "overheat_alert": "Estufa sobrecalentada",
     "refill_alert": "Hay que añadir leña",
     "door_open": "Puerta abierta"
+  },
+  "gas_fireplace": {
+    "name": "Chimenea de gas",
+    "off": "Apagada",
+    "ignition": "Encendido",
+    "burning": "Encendida",
+    "overheat": "Sobrecalentamiento",
+    "unavailable": "No disponible",
+    "temp": "Aire de salida",
+    "flue": "Conducto",
+    "room": "Estancia",
+    "power": "Potencia",
+    "co": "CO",
+    "co_yes": "Detectado",
+    "start": "Encender",
+    "stop": "Apagar",
+    "start_confirm": "¿Encender la chimenea?",
+    "co_alert": "Alerta de CO",
+    "overheat_alert": "Sobrecalentamiento"
   },
   "tankless_water_heater": {
     "name": "Calentador instantáneo",
