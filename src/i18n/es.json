@@ -1028,6 +1028,10 @@
     "surface": "Instalación (suelo o pared)",
     "food_low": "Alerta de tolva baja (%)",
     "entity_desiccant": "Desecante (días restantes)",
+    "feed_amount": "Cantidad por ración (g, entidad de texto)",
+    "entity_feeding": "Dispensación en curso",
+    "entity_planned": "Total previsto hoy (g)",
+    "entity_desiccant_reset": "Restablecer desecante (botón)",
     "entity_last_feed": "Última comida (marca de tiempo)",
     "desiccant_low": "Alerta de desecante por debajo de (días)",
     "show_desiccant": "Mostrar desecante",
@@ -3069,7 +3073,10 @@
     "v_none": "Ninguna",
     "v_normal": "Normal",
     "v_low": "Bajo",
-    "v_empty": "Vacío"
+    "v_empty": "Vacío",
+    "schedule": "Horario de comidas",
+    "reset_desiccant": "Restablecer desecante",
+    "confirm_desiccant": "¿Desecante sustituido? ¿Restablecer el contador?"
   },
   "heat_meter": {
     "name": "Contador de calor",

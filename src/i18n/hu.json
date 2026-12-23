@@ -1856,6 +1856,10 @@
     "surface": "Telepítés (padló vagy fal)",
     "food_low": "Kevés eledel riasztás (%)",
     "entity_desiccant": "Nedvszívó (hátralévő napok)",
+    "feed_amount": "Mennyiség etetésenként (g, szöveges entitás)",
+    "entity_feeding": "Etetés folyamatban",
+    "entity_planned": "Mára tervezett (g)",
+    "entity_desiccant_reset": "Nedvszívó visszaállítása (gomb)",
     "entity_last_feed": "Utolsó etetés (időbélyeg)",
     "desiccant_low": "Nedvszívó riasztás ez alatt (nap)",
     "show_desiccant": "Nedvszívó megjelenítése",
@@ -3664,7 +3668,10 @@
     "v_none": "Nincs",
     "v_normal": "Normál",
     "v_low": "Alacsony",
-    "v_empty": "Üres"
+    "v_empty": "Üres",
+    "schedule": "Etetési ütemterv",
+    "reset_desiccant": "Nedvszívó visszaállítása",
+    "confirm_desiccant": "Nedvszívó kicserélve? Visszaállítja a számlálót?"
   },
   "heat_meter": {
     "name": "Hőmennyiségmérő",

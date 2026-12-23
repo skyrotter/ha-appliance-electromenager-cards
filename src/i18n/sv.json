@@ -1028,6 +1028,10 @@
     "surface": "Installation (golv eller vägg)",
     "food_low": "Larm för lite i behållaren (%)",
     "entity_desiccant": "Torkmedel (dagar kvar)",
+    "feed_amount": "Mängd per matning (g, textentitet)",
+    "entity_feeding": "Matning pågår",
+    "entity_planned": "Planerat idag (g)",
+    "entity_desiccant_reset": "Återställ torkmedel (knapp)",
     "entity_last_feed": "Senaste måltid (tidsstämpel)",
     "desiccant_low": "Torkmedelsvarning under (dagar)",
     "show_desiccant": "Visa torkmedel",
@@ -3069,7 +3073,10 @@
     "v_none": "Ingen",
     "v_normal": "Normal",
     "v_low": "Låg",
-    "v_empty": "Tom"
+    "v_empty": "Tom",
+    "schedule": "Matningsschema",
+    "reset_desiccant": "Återställ torkmedel",
+    "confirm_desiccant": "Torkmedel bytt? Återställa räknaren?"
   },
   "heat_meter": {
     "name": "Värmemätare",

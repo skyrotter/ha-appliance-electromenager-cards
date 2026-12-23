@@ -1028,6 +1028,10 @@
     "surface": "Installation (sol ou mur)",
     "food_low": "Alerte réserve basse (%)",
     "entity_desiccant": "Déshydratant (jours restants)",
+    "feed_amount": "Quantité par distribution (g, entité texte)",
+    "entity_feeding": "Distribution en cours",
+    "entity_planned": "Total planifié du jour (g)",
+    "entity_desiccant_reset": "Réinitialisation du déshydratant (bouton)",
     "entity_last_feed": "Dernier repas (horodatage)",
     "desiccant_low": "Alerte déshydratant sous (jours)",
     "show_desiccant": "Afficher le déshydratant",
@@ -3069,7 +3073,10 @@
     "v_none": "Aucune",
     "v_normal": "Normal",
     "v_low": "Bas",
-    "v_empty": "Vide"
+    "v_empty": "Vide",
+    "schedule": "Programme des repas",
+    "reset_desiccant": "Réinitialiser le déshydratant",
+    "confirm_desiccant": "Déshydratant remplacé ? Réinitialiser le compteur ?"
   },
   "heat_meter": {
     "name": "Compteur de chaleur",

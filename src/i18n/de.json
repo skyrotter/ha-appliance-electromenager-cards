@@ -1028,6 +1028,10 @@
     "surface": "Installation (Boden oder Wand)",
     "food_low": "Warnung Futterbehälter fast leer (%)",
     "entity_desiccant": "Trockenmittel (Resttage)",
+    "feed_amount": "Menge pro Fütterung (g, Text-Entität)",
+    "entity_feeding": "Fütterung läuft",
+    "entity_planned": "Heute geplant (g)",
+    "entity_desiccant_reset": "Trockenmittel zurücksetzen (Taste)",
     "entity_last_feed": "Letzte Mahlzeit (Zeitstempel)",
     "desiccant_low": "Trockenmittel-Warnung unter (Tage)",
     "show_desiccant": "Trockenmittel anzeigen",
@@ -2940,7 +2944,10 @@
     "v_none": "Keine",
     "v_normal": "Normal",
     "v_low": "Niedrig",
-    "v_empty": "Leer"
+    "v_empty": "Leer",
+    "schedule": "Fütterungsplan",
+    "reset_desiccant": "Trockenmittel zurücksetzen",
+    "confirm_desiccant": "Trockenmittel ersetzt? Zähler zurücksetzen?"
   },
   "heat_meter": {
     "name": "Wärmezähler",

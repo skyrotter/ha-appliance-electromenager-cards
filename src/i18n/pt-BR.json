@@ -1061,6 +1061,10 @@
     "surface": "Instalação (piso ou parede)",
     "food_low": "Alerta de nível baixo no reservatório (%)",
     "entity_desiccant": "Dessecante (dias restantes)",
+    "feed_amount": "Quantidade por refeição (g, entidade de texto)",
+    "entity_feeding": "Alimentação em andamento",
+    "entity_planned": "Total planejado hoje (g)",
+    "entity_desiccant_reset": "Redefinir dessecante (botão)",
     "entity_last_feed": "Última refeição (data e hora)",
     "desiccant_low": "Alerta de dessecante abaixo de (dias)",
     "show_desiccant": "Mostrar dessecante",
@@ -3043,7 +3047,10 @@
     "v_none": "Nenhum",
     "v_normal": "Normal",
     "v_low": "Baixo",
-    "v_empty": "Vazio"
+    "v_empty": "Vazio",
+    "schedule": "Programação das refeições",
+    "reset_desiccant": "Redefinir dessecante",
+    "confirm_desiccant": "Dessecante trocado? Redefinir o contador?"
   },
   "heat_meter": {
     "name": "Medidor de energia térmica",

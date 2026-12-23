@@ -1028,6 +1028,10 @@
     "surface": "Montaža (pod ili zid)",
     "food_low": "Upozorenje za nizak nivo hrane (%)",
     "entity_desiccant": "Sušač vlage (preostali dani)",
+    "feed_amount": "Količina po hranjenju (g, tekstualni entitet)",
+    "entity_feeding": "Hranjenje u toku",
+    "entity_planned": "Planirano danas (g)",
+    "entity_desiccant_reset": "Resetovanje sušača (dugme)",
     "entity_last_feed": "Poslednji obrok (vreme)",
     "desiccant_low": "Upozorenje za sušač ispod (dana)",
     "show_desiccant": "Prikaži sušač vlage",
@@ -3069,7 +3073,10 @@
     "v_none": "Nema",
     "v_normal": "Normalno",
     "v_low": "Nisko",
-    "v_empty": "Prazno"
+    "v_empty": "Prazno",
+    "schedule": "Raspored hranjenja",
+    "reset_desiccant": "Resetuj sušač vlage",
+    "confirm_desiccant": "Sušač zamenjen? Resetovati brojač?"
   },
   "heat_meter": {
     "name": "Kalorimetar",

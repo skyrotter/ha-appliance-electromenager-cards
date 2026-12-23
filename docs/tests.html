@@ -3296,11 +3296,35 @@ await (async()=>{const tk=()=>new Promise(r=>setTimeout(r,30));
  const stub=customElements.get('appliance-pet-feeder-card').getStubConfig(hassOf(P()));
  ok('petkit solo: stub config finds the PetKit entities (#1041)',stub.model==='petkit_solo'&&stub.entity_feed==='button.petkit_solo_manual_feed'&&stub.entity_level==='sensor.petkit_solo_food_level'&&stub.entity_desiccant==='sensor.petkit_solo_desiccant_left_days'&&stub.entity_last_feed==='sensor.petkit_solo_last_feed'&&stub.entity_portions==='sensor.petkit_solo_times_dispensed',JSON.stringify(stub));
  let e=mkf(stub,P()), r=e.shadowRoot, tx=()=>r.querySelector('.tiles').textContent.replace(/\s+/g,' ');
- ok('petkit solo: drawing, text level, desiccant and last meal tiles (#1041)',!!r.querySelector('#pk-body')&&!r.querySelector('image')&&/Réserve\s*Normal/.test(tx())&&/Déshydratant\s*20\s*jours/.test(tx())&&/Dernier repas/.test(tx())&&+r.querySelector('.hopfood').getAttribute('height')>40,tx());
+ ok('petkit solo: drawing, text level, desiccant and last meal tiles (#1041)',r.querySelectorAll('image').length===2&&/Réserve\s*Normal/.test(tx())&&/Déshydratant\s*20\s*jours/.test(tx())&&/Dernier repas/.test(tx())&&+r.querySelector('.hopfood').getAttribute('height')>40,tx());
  e.remove(); e=mkf(stub,P({lvl:'low',des:3})); r=e.shadowRoot;
  ok('petkit solo: low food -> alert, desiccant below 5 days in red (#1041)',r.querySelector('ha-card').classList.contains('lowfood')&&r.querySelector('.tile[data-k="desiccant"]').classList.contains('bad')&&r.querySelector('.tile[data-k="level"]').textContent.includes('Bas'),r.querySelector('ha-card').className);
  r.querySelector('#pfctrls button[data-k="feed"]').click();
  ok('petkit solo: Feed presses the manual feed button and animates (#1041)',e._hass.calls.some(x=>x[0]==='button'&&x[1]==='press'&&x[2].entity_id==='button.petkit_solo_manual_feed')&&r.querySelector('ha-card').classList.contains('feeding'),JSON.stringify(e._hass.calls));
+ e.remove();}
+// PETKIT Solo : entités réelles de l'intégration Jezza34000, entity_id en français (#1041)
+{const D=[['text.solo_alimentation_manuelle','0','manual_feed_single'],['binary_sensor.solo_alimentation','off','feeding'],['binary_sensor.solo_niveau_de_nourriture','off','food_level'],['sensor.solo_nombre_de_distributions','1','times_dispensed'],['sensor.solo_total_distribue','30','total_dispensed'],['sensor.solo_total_planifie','60','total_planned'],['sensor.solo_jours_restants_deshydratant','12','desiccant_left_days'],['button.solo_reinitialiser_le_deshydratant','unknown','reset_desiccant'],['switch.solo_feeding_schedule','on','feeding_schedule'],['switch.solo_securite_enfant','off','child_lock'],['switch.solo_voyant_lumineux','on','indicator_light'],['sensor.solo_erreur','No error','error_message']];
+ const H=(o={})=>{const h=hassOf(D.map(([i,v])=>mk(i,o[i]??v,/total_/.test(i)?{unit_of_measurement:'g'}:{})),'fr');h.entities={'sensor.litiere_erreur':{platform:'petkit',translation_key:'error_message',device_id:'d2'},...Object.fromEntries(D.map(([i,,k])=>[i,{entity_id:i,platform:'petkit',translation_key:k,device_id:'d1'}]))};return h;};
+ const stub=customElements.get('appliance-pet-feeder-card').getStubConfig(H());
+ ok('petkit solo: stub config by translation key, French entity ids (#1041)',Object.keys(stub).length===13&&stub.entity_feed==='text.solo_alimentation_manuelle'&&stub.entity_error==='sensor.solo_erreur'&&stub.entity_level==='binary_sensor.solo_niveau_de_nourriture',JSON.stringify(stub));
+ const e=document.createElement('appliance-pet-feeder-card');e.setConfig({...stub,feed_amount:20});document.getElementById('g').appendChild(e);e.hass=H();
+ const r=e.shadowRoot,cl=()=>r.querySelector('ha-card').classList,tile=k=>r.querySelector(`.tile[data-k="${k}"] .v`).textContent.replace(/\s+/g,' ');
+ ok('petkit solo: "No error" is not an error (#1041)',cl().contains('ready')&&!cl().contains('lowfood'),cl().value);
+ ok('petkit solo: dispensed / planned tile and bowl half full (#1041)',/30 \/ 60/.test(tile('weight'))&&r.querySelector('ha-card').style.getPropertyValue('--fill')==='0.500'&&tile('level')==='Normal',tile('weight')+'|'+tile('level'));
+ e.hass=H({'binary_sensor.solo_alimentation':'on'});
+ ok('petkit solo: entity_feeding on -> feeding (#1041)',cl().contains('feeding'),cl().value);
+ e.hass=H({'binary_sensor.solo_niveau_de_nourriture':'on'});
+ ok('petkit solo: food level problem -> low food (#1041)',cl().contains('lowfood')&&tile('level')==='Bas',cl().value);
+ e.hass=H({'sensor.solo_erreur':'Food jam'});
+ ok('petkit solo: a real error still shows (#1041)',cl().contains('error'),cl().value);
+ e.hass=H();const calls=e._hass.calls;
+ r.querySelector('#pfctrls button[data-k="feed"]').click();
+ ok('petkit solo: Feed writes the amount in the text entity (#1041)',calls.some(x=>x[0]==='text'&&x[1]==='set_value'&&x[2].entity_id==='text.solo_alimentation_manuelle'&&x[2].value==='20'),JSON.stringify(calls));
+ r.querySelector('#pfctrls button[data-k="schedule"]').click();
+ r.querySelector('#pfctrls button[data-k="desiccant"]').click();
+ const before=calls.some(x=>x[1]==='press'),dl=[...document.querySelectorAll('dialog[role="alertdialog"]')].pop();
+ if(dl)[...dl.querySelectorAll('button')].pop().click();
+ ok('petkit solo: schedule toggle, desiccant reset after confirmation (#1041)',!!dl&&!before&&calls.some(x=>x[1]==='toggle'&&x[2].entity_id==='switch.solo_feeding_schedule')&&calls.some(x=>x[0]==='button'&&x[1]==='press'&&x[2].entity_id==='button.solo_reinitialiser_le_deshydratant'),JSON.stringify(calls));
  e.remove();}
 // raspberry pi 500 / 500+ (#1040) : clavier dessiné, RGB sur le 500+, couleur des touches selon la chaleur, logo HA possible
 {const mkp=(cfg,st)=>{const e=document.createElement('appliance-raspberry-pi-card');e.setConfig({entity_cpu:'sensor.cpu',entity_cpu_temp:'sensor.t',...cfg});document.getElementById('g').appendChild(e);e.hass=hassOf(st,'en');return e;};

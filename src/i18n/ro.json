@@ -1028,6 +1028,10 @@
     "surface": "Montaj (pe podea sau pe perete)",
     "food_low": "Alertă buncăr aproape gol (%)",
     "entity_desiccant": "Desicant (zile rămase)",
+    "feed_amount": "Cantitate per porție (g, entitate text)",
+    "entity_feeding": "Hrănire în curs",
+    "entity_planned": "Total planificat azi (g)",
+    "entity_desiccant_reset": "Resetare desicant (buton)",
     "entity_last_feed": "Ultima masă (marcaj de timp)",
     "desiccant_low": "Alertă desicant sub (zile)",
     "show_desiccant": "Afișează desicantul",
@@ -3775,7 +3779,10 @@
     "v_none": "Niciuna",
     "v_normal": "Normal",
     "v_low": "Scăzut",
-    "v_empty": "Gol"
+    "v_empty": "Gol",
+    "schedule": "Program de hrănire",
+    "reset_desiccant": "Resetează desicantul",
+    "confirm_desiccant": "Desicant înlocuit? Resetezi contorul?"
   },
   "heat_meter": {
     "name": "Contor de căldură",

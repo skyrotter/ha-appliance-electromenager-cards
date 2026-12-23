@@ -1028,6 +1028,10 @@
     "surface": "Montaż (podłoga lub ściana)",
     "food_low": "Alarm niskiego poziomu w zasobniku (%)",
     "entity_desiccant": "Pochłaniacz wilgoci (pozostałe dni)",
+    "feed_amount": "Ilość na karmienie (g, encja tekstowa)",
+    "entity_feeding": "Karmienie w toku",
+    "entity_planned": "Zaplanowano na dziś (g)",
+    "entity_desiccant_reset": "Reset pochłaniacza (przycisk)",
     "entity_last_feed": "Ostatni posiłek (znacznik czasu)",
     "desiccant_low": "Alert pochłaniacza poniżej (dni)",
     "show_desiccant": "Pokaż pochłaniacz wilgoci",
@@ -3664,7 +3668,10 @@
     "v_none": "Brak",
     "v_normal": "Normalny",
     "v_low": "Niski",
-    "v_empty": "Pusty"
+    "v_empty": "Pusty",
+    "schedule": "Harmonogram karmienia",
+    "reset_desiccant": "Zresetuj pochłaniacz",
+    "confirm_desiccant": "Pochłaniacz wymieniony? Zresetować licznik?"
   },
   "heat_meter": {
     "name": "Licznik ciepła",

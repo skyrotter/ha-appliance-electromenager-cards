@@ -1028,6 +1028,10 @@
     "surface": "Installazione (a terra o a parete)",
     "food_low": "Allarme tramoggia quasi vuota (%)",
     "entity_desiccant": "Essiccante (giorni rimanenti)",
+    "feed_amount": "Quantità per erogazione (g, entità testo)",
+    "entity_feeding": "Erogazione in corso",
+    "entity_planned": "Totale previsto oggi (g)",
+    "entity_desiccant_reset": "Reimposta essiccante (pulsante)",
     "entity_last_feed": "Ultimo pasto (data e ora)",
     "desiccant_low": "Avviso essiccante sotto (giorni)",
     "show_desiccant": "Mostra essiccante",
@@ -3810,7 +3814,10 @@
     "v_none": "Nessuna",
     "v_normal": "Normale",
     "v_low": "Basso",
-    "v_empty": "Vuoto"
+    "v_empty": "Vuoto",
+    "schedule": "Programma pasti",
+    "reset_desiccant": "Reimposta essiccante",
+    "confirm_desiccant": "Essiccante sostituito? Reimpostare il contatore?"
   },
   "heat_meter": {
     "name": "Contabilizzatore di calore",
