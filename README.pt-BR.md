@@ -272,7 +272,7 @@ Clique em um cartão para consultar as opções e os exemplos.
 | [Mini PC (foto BMAX B9 Max)](docs/cards/mini-pc.md) | `custom:appliance-mini-pc-card` |
 | [NAS (foto Synology DS423+)](docs/cards/nas.md) | `custom:appliance-nas-card` |
 | [TV box (Freebox Player Pop, Freebox Player Devialet, Xiaomi TV Box S, NVIDIA Shield)](docs/cards/tv-box.md) | `custom:appliance-tv-box-card` |
-| [Roteador de Internet (Freebox Pop, SFR Box)](docs/cards/internet-box.md) | `custom:appliance-internet-box-card` |
+| [Roteador de Internet (Freebox Pop, SFR Box, BT Whole Home)](docs/cards/internet-box.md) | `custom:appliance-internet-box-card` |
 | [Antena Starlink (Standard, Mini, Actuated, Gen1)](docs/cards/starlink.md) | `custom:appliance-starlink-card` |
 | [Ar-condicionado portátil](docs/cards/portable-ac.md) | `custom:appliance-portable-ac-card` |
 | [Alimentador de animais (Aqara C1, PETKIT Solo)](docs/cards/pet-feeder.md) | `custom:appliance-pet-feeder-card` |

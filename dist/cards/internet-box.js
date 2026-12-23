@@ -1,6 +1,6 @@
 /* Carte « Box internet » — custom:appliance-internet-box-card
  * Photos détourées : Freebox Pop (model: freebox_pop), Freebox Ultra (freebox_ultra), Freebox Delta (freebox_delta), Freebox Révolution (freebox_revolution), SFR Box (model: sfr_box), Orange Livebox fibre (model: livebox), ASUS GT-BE98 (asus_gt_be98), ASUS RT-AC88U
- * (asus_rt_ac88u), ASUS RT-BE92U (asus_rt_be92u), ASUS RT-AC68U (asus_rt_ac68u), Xiaomi AX3000 NE (xiaomi_ax3000), TP-Link Deco M4 mesh (tplink_deco_m4), AVM FRITZ!Box 7590 / 7530 (fritzbox) et routeur générique à antennes dessiné (router), chacune avec son dessin SVG
+ * (asus_rt_ac88u), ASUS RT-BE92U (asus_rt_be92u), ASUS RT-AC68U (asus_rt_ac68u), Xiaomi AX3000 NE (xiaomi_ax3000), TP-Link Deco M4 mesh (tplink_deco_m4), BT Whole Home Wi-Fi (bt_whole_home), AVM FRITZ!Box 7590 / 7530 (fritzbox) et routeur générique à antennes dessiné (router), chacune avec son dessin SVG
  * vectoriel (illustration: svg) à la place de la photo.
  * Entités : état de la connexion (binary_sensor connectivity, sensor, device_tracker…), débit descendant / montant,
  * nombre d'appareils connectés, interrupteur Wi-Fi et bouton de redémarrage (tous facultatifs).
@@ -182,11 +182,23 @@
         <path d="M22 70 V430" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".55"/>
         <g fill="#6f757d" font-family="system-ui,-apple-system,sans-serif" font-weight="600"><text x="120" y="338" font-size="19" text-anchor="middle" letter-spacing=".5">tp-link</text></g>`,
     },
+    // disque BT Whole Home Wi-Fi blanc (091073) : photo détourée, voyant effacé de la photo et redessiné sous le disque (bleu en ligne, rouge hors ligne)
+    bt_whole_home: {
+      label: 'BT Whole Home Wi-Fi (mesh)', pw: 560, ph: 636, box: [95, 36, 111, 126], wave: [150, 33],
+      img: {"img": window.__acImg("internet-box",10)}.img,
+      led: `<ellipse class="ledglow bt" cx="341" cy="624" rx="52" ry="15" transform="rotate(-10 341 624)"/><path class="led bt" d="M311 624.5Q342 622.5 368 614L370 620Q342 629.5 311 631.5Z"/>`,
+      svg: `<defs><linearGradient id="ib-btdisc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe1e3"/></linearGradient></defs>
+        <rect x="52" y="572" width="130" height="30" rx="15" fill="#3a3c40"/>
+        <ellipse cx="280" cy="318" rx="277" ry="317" transform="rotate(-8.6 280 318)" fill="#cfd2d5"/>
+        <ellipse cx="288" cy="316" rx="266" ry="306" transform="rotate(-8.6 288 316)" fill="url(#ib-btdisc)" stroke="#8d9196" stroke-width="2"/>
+        <g fill="none" stroke="#d3d6d9" stroke-width="5" stroke-dasharray="7 9">${[250, 232, 214, 196, 178].map((r) => `<ellipse cx="290" cy="316" rx="${r}" ry="${(r * 1.15).toFixed(0)}" transform="rotate(-8.6 290 316)"/>`).join('')}</g>
+        <ellipse cx="336" cy="310" rx="32" ry="38" fill="none" stroke="#9da1a6" stroke-width="5"/><text x="336" y="322" text-anchor="middle" fill="#9da1a6" font-family="system-ui,sans-serif" font-weight="800" font-size="32">BT</text>`,
+    },
     // fritzbox : AVM FRITZ!Box 7590 / 7530 (AX), photo détourée (voyants éteints sur la photo) ; les voyants verts Power/DSL, WLAN et Fon/DECT
     // s'allument en ligne (WLAN selon le Wi-Fi), Power/DSL clignote et Info passe au rouge hors ligne
     fritzbox: {
       label: 'AVM FRITZ!Box 7590 / 7530', pw: 600, ph: 291, box: [62, 60, 176, 85.3], wave: [150, 58],
-      img: window.__acImg("internet-box",10),
+      img: window.__acImg("internet-box",11),
       led: `<ellipse class="fbl fbp" cx="254.6" cy="159.7" rx="15.1" ry="3.2" transform="rotate(140.2 254.6 159.7)"/><ellipse class="fbl fbw" cx="285.1" cy="168.3" rx="14.3" ry="3.3" transform="rotate(138.6 285.1 168.3)"/><ellipse class="fbl fbf" cx="315.8" cy="177.6" rx="14.3" ry="3.5" transform="rotate(137.9 315.8 177.6)"/><ellipse class="fbl fbc" cx="347.3" cy="187.1" rx="14.2" ry="3.6" transform="rotate(137.0 347.3 187.1)"/><ellipse class="fbl fbi" cx="379.2" cy="197.3" rx="15.3" ry="3.8" transform="rotate(137.1 379.2 197.3)"/>`,
       svg: `<defs><linearGradient id="ib-fztop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e7ea"/></linearGradient></defs>
         <path d="M30 168 L382 290 L420 288 L540 214 L540 228 L420 291 L380 291 L26 176 Z" fill="#3a3d42"/>
@@ -201,7 +213,7 @@
     },
     sfr_box: {
       label: 'SFR Box', pw: 139, ph: 205, box: [100, 28, 99, 146], wave: [150, 24],
-      img: window.__acImg("internet-box",11),
+      img: window.__acImg("internet-box",12),
       // fente lumineuse au-dessus de l'écran tactile
       led: `<rect class="ledglow" x="25" y="52" width="16" height="9" rx="4.5"/><rect class="led" x="28" y="55" width="10" height="2.6" rx="1.3"/>
             <rect class="wifitile" x="34" y="107" width="12" height="12" rx="2.5"/>`,
@@ -235,7 +247,7 @@
     const d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600), mi = Math.floor((sec % 3600) / 60);
     return d ? `${f(d, 'day')} ${f(h, 'hour')}` : h ? `${f(h, 'hour')} ${f(mi, 'minute')}` : f(mi, 'minute');
   };
-  const ALIAS = { revolution: 'freebox_revolution', freeboxrevolution: 'freebox_revolution', freeboxv6: 'freebox_revolution', fritz: 'fritzbox', fritzbox7590: 'fritzbox', fritzbox7530: 'fritzbox', avm: 'fritzbox', generic: 'router', antennas: 'router', routeur: 'router', rog: 'asus_gt_be98', gtbe98: 'asus_gt_be98', rapture: 'asus_gt_be98', ac88u: 'asus_rt_ac88u', rtac88u: 'asus_rt_ac88u', be92u: 'asus_rt_be92u', rtbe92u: 'asus_rt_be92u', xiaomi: 'xiaomi_ax3000', deco: 'tplink_deco_m4', decom4: 'tplink_deco_m4', tplink: 'tplink_deco_m4', tplinkdeco: 'tplink_deco_m4', m4: 'tplink_deco_m4', ax3000: 'xiaomi_ax3000', freebox: 'freebox_pop', pop: 'freebox_pop', delta: 'freebox_delta', freeboxdelta: 'freebox_delta', ultra: 'freebox_ultra', freeboxultra: 'freebox_ultra', free: 'freebox_pop', sfr: 'sfr_box', sfrbox: 'sfr_box', box8: 'sfr_box', sfrbox8: 'sfr_box', orange: 'livebox', livebox6: 'livebox', livebox7: 'livebox', livebox5: 'livebox', liveboxfibre: 'livebox' };
+  const ALIAS = { bt: 'bt_whole_home', btwholehome: 'bt_whole_home', revolution: 'freebox_revolution', freeboxrevolution: 'freebox_revolution', freeboxv6: 'freebox_revolution', fritz: 'fritzbox', fritzbox7590: 'fritzbox', fritzbox7530: 'fritzbox', avm: 'fritzbox', generic: 'router', antennas: 'router', routeur: 'router', rog: 'asus_gt_be98', gtbe98: 'asus_gt_be98', rapture: 'asus_gt_be98', ac88u: 'asus_rt_ac88u', rtac88u: 'asus_rt_ac88u', be92u: 'asus_rt_be92u', rtbe92u: 'asus_rt_be92u', xiaomi: 'xiaomi_ax3000', deco: 'tplink_deco_m4', decom4: 'tplink_deco_m4', tplink: 'tplink_deco_m4', tplinkdeco: 'tplink_deco_m4', m4: 'tplink_deco_m4', ax3000: 'xiaomi_ax3000', freebox: 'freebox_pop', pop: 'freebox_pop', delta: 'freebox_delta', freeboxdelta: 'freebox_delta', ultra: 'freebox_ultra', freeboxultra: 'freebox_ultra', free: 'freebox_pop', sfr: 'sfr_box', sfrbox: 'sfr_box', box8: 'sfr_box', sfrbox8: 'sfr_box', orange: 'livebox', livebox6: 'livebox', livebox7: 'livebox', livebox5: 'livebox', liveboxfibre: 'livebox' };
   const modelKey = (m) => { const k = String(m || '').toLowerCase(); if (MODELS[k]) return k; const n = k.replace(/[^a-z0-9]/g, ''); return ALIAS[n] || 'freebox_pop'; };
 
   const ON_RE = /^(on|online|connected|connect[ée]|home|up|true|ok|available|running|active|1)$/i;
@@ -283,6 +295,7 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
 .ledglow{fill:var(--ledc,#fff);opacity:0;filter:blur(3px);transition:opacity .6s}
 .led{fill:var(--ledc,#fff);opacity:0;filter:drop-shadow(0 0 3px var(--ledc,#fff));transition:opacity .6s,fill .4s}
 .online .led{--ledc:#f4fbff;opacity:1}.online .ledglow{--ledc:#7fd0ff;opacity:.85;animation:ibled 3.2s ease-in-out infinite}
+.online .led.bt,.online .ledglow.bt{--ledc:#2f9bff}
 .offline .led,.offline .ledglow{--ledc:#ff3b30;opacity:1;animation:ibblink 1.2s steps(2) infinite}
 .offline .ledglow{opacity:.8}
 @keyframes ibled{50%{opacity:.35}}

@@ -2,7 +2,7 @@
 
 `custom:appliance-internet-box-card`
 
-**Internet box** with a cut-out photo or a vector SVG drawing of your model (`model`): `freebox_pop` (Freebox Pop, default), `freebox_ultra` (Freebox Ultra, the light comes on around the round button), `freebox_delta` (Freebox Delta, the light comes on on the Wi-Fi symbol of the dome and its dot-matrix display shows the real time, in the Home Assistant time zone), `freebox_revolution` (Freebox Server Révolution, v6: its yellow display shows the real time on two lines, hours above minutes; aliases `revolution`, `freeboxv6`), `sfr_box` (SFR Box), `livebox` (Orange Livebox fibre, black fabric tower: the light comes on on the orange strip of its left edge; aliases `livebox6`, `livebox7`, `orange`), or a Wi-Fi router: `router` (generic router with four antennas, drawn), `asus_gt_be98` (ASUS ROG Rapture GT-BE98), `asus_rt_ac88u` (ASUS RT-AC88U), `asus_rt_be92u` (ASUS RT-BE92U), `asus_rt_ac68u` (ASUS RT-AC68U) and `xiaomi_ax3000` (Xiaomi Mesh System AX3000 NE, white tower) and `tplink_deco_m4` (TP-Link Deco M4 mesh unit, white cylinder with its black grille: the light ring on top comes on), or `fritzbox` (AVM FRITZ!Box 7590 / 7530: the green Power/DSL, WLAN and Fon/DECT LEDs come on when online, WLAN follows the Wi-Fi; offline, Power/DSL blinks and Info turns red). Without a main Wi-Fi switch (`entity_wifi`), the Wi-Fi counts as on as soon as one band switch is on. Choose the drawing with `illustration: svg` (default `photo`; `router` is always drawn, and the other routers use the generic drawing when `illustration: svg`).
+**Internet box** with a cut-out photo or a vector SVG drawing of your model (`model`): `freebox_pop` (Freebox Pop, default), `freebox_ultra` (Freebox Ultra, the light comes on around the round button), `freebox_delta` (Freebox Delta, the light comes on on the Wi-Fi symbol of the dome and its dot-matrix display shows the real time, in the Home Assistant time zone), `freebox_revolution` (Freebox Server Révolution, v6: its yellow display shows the real time on two lines, hours above minutes; aliases `revolution`, `freeboxv6`), `sfr_box` (SFR Box), `livebox` (Orange Livebox fibre, black fabric tower: the light comes on on the orange strip of its left edge; aliases `livebox6`, `livebox7`, `orange`), or a Wi-Fi router: `router` (generic router with four antennas, drawn), `asus_gt_be98` (ASUS ROG Rapture GT-BE98), `asus_rt_ac88u` (ASUS RT-AC88U), `asus_rt_be92u` (ASUS RT-BE92U), `asus_rt_ac68u` (ASUS RT-AC68U) and `xiaomi_ax3000` (Xiaomi Mesh System AX3000 NE, white tower) and `tplink_deco_m4` (TP-Link Deco M4 mesh unit, white cylinder with its black grille: the light ring on top comes on), `bt_whole_home` (BT Whole Home Wi-Fi white disc, 091073: the light under the disc is blue online and red offline, see below), or `fritzbox` (AVM FRITZ!Box 7590 / 7530: the green Power/DSL, WLAN and Fon/DECT LEDs come on when online, WLAN follows the Wi-Fi; offline, Power/DSL blinks and Info turns red). Without a main Wi-Fi switch (`entity_wifi`), the Wi-Fi counts as on as soon as one band switch is on. Choose the drawing with `illustration: svg` (default `photo`; `router` is always drawn, and the other routers use the generic drawing when `illustration: svg`).
 
 <p align="center"><img src="../internet-box-deco-m4.png" width="560" alt="TP-Link Deco M4 mesh, online and offline"></p>
 
@@ -61,6 +61,32 @@ illustration: svg
 entity: binary_sensor.sfr_box_wan
 entity_download: sensor.sfr_box_download
 entity_upload: sensor.sfr_box_upload
+```
+
+## BT Whole Home Wi-Fi discs
+
+<p align="center"><img src="../1042-bt-whole-home.gif" width="600" alt="Two BT Whole Home Wi-Fi discs, one goes offline"></p>
+
+Use one card per disc. We found no Home Assistant integration for these discs: the [Ping integration](https://www.home-assistant.io/integrations/ping/) gives an online / offline `binary_sensor` for the IP address of each disc (reserve these addresses in your router). Its round-trip time sensor, disabled by default, can go in `entity_ping`. Throughput and connected devices need entities from your router.
+
+```yaml
+type: horizontal-stack
+cards:
+  - type: custom:appliance-internet-box-card
+    model: bt_whole_home
+    name: Living room
+    entity: binary_sensor.disc_living_room
+    compact: true
+  - type: custom:appliance-internet-box-card
+    model: bt_whole_home
+    name: Landing
+    entity: binary_sensor.disc_landing
+    compact: true
+  - type: custom:appliance-internet-box-card
+    model: bt_whole_home
+    name: Bedroom
+    entity: binary_sensor.disc_bedroom
+    compact: true
 ```
 
 ## Extra tiles
