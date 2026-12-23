@@ -255,7 +255,7 @@ Klicke auf eine Karte für ihre Optionen und Beispiele.
 | [Mini-PC (Foto BMAX B9 Max)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/mini-pc.md) | `custom:appliance-mini-pc-card` |
 | [NAS (Foto Synology DS423+)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/nas.md) | `custom:appliance-nas-card` |
 | [TV-Box (Freebox Player Pop, Freebox Player Devialet, Xiaomi TV Box S, NVIDIA Shield)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/tv-box.md) | `custom:appliance-tv-box-card` |
-| [Internet-Box (Freebox Pop, SFR Box)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/internet-box.md) | `custom:appliance-internet-box-card` |
+| [Internet-Box (Freebox Pop, SFR Box, BT Whole Home)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/internet-box.md) | `custom:appliance-internet-box-card` |
 | [Starlink-Antenne (Standard, Mini, Actuated, Gen1)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/starlink.md) | `custom:appliance-starlink-card` |
 | [Smart-Home-Gateway (Somfy TaHoma / TaHoma switch, Philips Hue Bridge, Legrand Control with Netatmo, Bubendorff iDiamant, Aeotec Z-Stick 7)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/gateway.md) | `custom:appliance-gateway-card` |
 | [Mobiles Klimagerät](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/portable-ac.md) | `custom:appliance-portable-ac-card` |

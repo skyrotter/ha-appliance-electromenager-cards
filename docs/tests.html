@@ -3326,6 +3326,14 @@ await (async()=>{const tk=()=>new Promise(r=>setTimeout(r,30));
  if(dl)[...dl.querySelectorAll('button')].pop().click();
  ok('petkit solo: schedule toggle, desiccant reset after confirmation (#1041)',!!dl&&!before&&calls.some(x=>x[1]==='toggle'&&x[2].entity_id==='switch.solo_feeding_schedule')&&calls.some(x=>x[0]==='button'&&x[1]==='press'&&x[2].entity_id==='button.solo_reinitialiser_le_deshydratant'),JSON.stringify(calls));
  e.remove();}
+// box internet : disque BT Whole Home Wi-Fi (#1042)
+{const st=v=>[mk('binary_sensor.disc',v,{device_class:'connectivity'}),mk('sensor.disc_ping',7,{unit_of_measurement:'ms'})],C={model:'bt_whole_home',entity:'binary_sensor.disc',entity_ping:'sensor.disc_ping'};
+ let c=card('internet-box',C,st('on'),'en');const led=()=>getComputedStyle(c.sr.querySelector('.led.bt')).fill;
+ ok('internet-box: BT Whole Home disc photo, blue light online (#1042)',!!c.sr.querySelector('image.photo')&&c.sr.querySelector('ha-card').classList.contains('online')&&led()==='rgb(47, 155, 255)',led());
+ c.el.remove();c=card('internet-box',C,st('off'),'en');
+ ok('internet-box: BT Whole Home disc red light offline (#1042)',c.sr.querySelector('ha-card').classList.contains('offline')&&led()==='rgb(255, 59, 48)',led());
+ c.el.remove();c=card('internet-box',{...C,illustration:'svg'},st('on'),'en');
+ ok('internet-box: BT Whole Home disc svg drawing (#1042)',!c.sr.querySelector('image.photo')&&!!c.sr.querySelector('#ib-btdisc'),'');c.el.remove();}
 // raspberry pi 500 / 500+ (#1040) : clavier dessiné, RGB sur le 500+, couleur des touches selon la chaleur, logo HA possible
 {const mkp=(cfg,st)=>{const e=document.createElement('appliance-raspberry-pi-card');e.setConfig({entity_cpu:'sensor.cpu',entity_cpu_temp:'sensor.t',...cfg});document.getElementById('g').appendChild(e);e.hass=hassOf(st,'en');return e;};
  let e=mkp({model:'pi500_plus'},[mk('sensor.cpu',90),mk('sensor.t',80,{unit_of_measurement:'°C'})]), r=e.shadowRoot, card=r.querySelector('ha-card');
