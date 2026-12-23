@@ -1904,7 +1904,13 @@
     "emitter_dhw": "Бак горячей воды",
     "entity_dhw_target": "Уставка горячей воды (необязательно)",
     "bulb_shape_a60": "Грушевидная лампа (E27, по умолчанию)",
-    "header_lines": "Высота заголовка (строки, чтобы выровнять ряд карточек)"
+    "header_lines": "Высота заголовка (строки, чтобы выровнять ряд карточек)",
+    "gas_fireplace_model": "Тип камина",
+    "fireplace_ventless": "Без дымохода",
+    "fireplace_vented": "С дымоходом",
+    "ignition_power": "Розжиг выше (Вт)",
+    "co_alert": "Тревога CO от (ppm)",
+    "start_confirmation": "Подтверждать розжиг"
   },
   "light": {
     "white_warm": "Тёплый белый",
@@ -4359,6 +4365,25 @@
     "overheat_alert": "Печь перегревается",
     "refill_alert": "Пора добавить дров",
     "door_open": "Дверца открыта"
+  },
+  "gas_fireplace": {
+    "name": "Газовый камин",
+    "off": "Выкл",
+    "ignition": "Розжиг",
+    "burning": "Вкл",
+    "overheat": "Перегрев",
+    "unavailable": "Недоступно",
+    "temp": "Выходящий воздух",
+    "flue": "Дымоход",
+    "room": "Комната",
+    "power": "Мощность",
+    "co": "CO",
+    "co_yes": "Обнаружен",
+    "start": "Зажечь",
+    "stop": "Выключить",
+    "start_confirm": "Зажечь камин?",
+    "co_alert": "Тревога CO",
+    "overheat_alert": "Перегрев"
   },
   "tankless_water_heater": {
     "name": "Проточный водонагреватель",

@@ -1904,7 +1904,13 @@
     "emitter_dhw": "Serbatoio acqua calda",
     "entity_dhw_target": "Temperatura acqua calda impostata (opzionale)",
     "bulb_shape_a60": "Lampadina a pera (E27, predefinito)",
-    "header_lines": "Altezza dell'intestazione (righe, per allineare una fila di schede)"
+    "header_lines": "Altezza dell'intestazione (righe, per allineare una fila di schede)",
+    "gas_fireplace_model": "Tipo di camino",
+    "fireplace_ventless": "Senza canna fumaria",
+    "fireplace_vented": "Con canna fumaria",
+    "ignition_power": "Accensione sopra (W)",
+    "co_alert": "Allarme CO da (ppm)",
+    "start_confirmation": "Conferma prima di accendere"
   },
   "light": {
     "white_warm": "Bianco caldo",
@@ -3262,6 +3268,25 @@
     "overheat_alert": "Stufa surriscaldata",
     "refill_alert": "Aggiungere legna",
     "door_open": "Sportello aperto"
+  },
+  "gas_fireplace": {
+    "name": "Camino a gas",
+    "off": "Spento",
+    "ignition": "Accensione",
+    "burning": "Acceso",
+    "overheat": "Surriscaldamento",
+    "unavailable": "Non disponibile",
+    "temp": "Aria in uscita",
+    "flue": "Canna fumaria",
+    "room": "Stanza",
+    "power": "Potenza",
+    "co": "CO",
+    "co_yes": "Rilevato",
+    "start": "Accendi",
+    "stop": "Spegni",
+    "start_confirm": "Accendere il camino?",
+    "co_alert": "Allarme CO",
+    "overheat_alert": "Surriscaldamento"
   },
   "tankless_water_heater": {
     "name": "Scaldabagno istantaneo",

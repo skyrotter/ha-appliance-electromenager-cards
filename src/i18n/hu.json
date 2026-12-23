@@ -2732,7 +2732,13 @@
     "emitter_dhw": "Melegvíz-tároló",
     "entity_dhw_target": "Melegvíz célérték (nem kötelező)",
     "bulb_shape_a60": "Körte izzó (E27, alapértelmezett)",
-    "header_lines": "Fejléc magassága (sorok, kártyasor igazításához)"
+    "header_lines": "Fejléc magassága (sorok, kártyasor igazításához)",
+    "gas_fireplace_model": "Kandalló típusa",
+    "fireplace_ventless": "Kémény nélkül",
+    "fireplace_vented": "Kéménnyel",
+    "ignition_power": "Gyújtás e felett (W)",
+    "co_alert": "CO-riasztás ettől (ppm)",
+    "start_confirmation": "Megerősítés gyújtás előtt"
   },
   "htpc": {
     "f_switch": "A PC dugalja (kapcsoló)",
@@ -4359,6 +4365,25 @@
     "overheat_alert": "A kályha túlmelegszik",
     "refill_alert": "Ideje fát rakni",
     "door_open": "Nyitott ajtó"
+  },
+  "gas_fireplace": {
+    "name": "Gázkandalló",
+    "off": "Ki",
+    "ignition": "Gyújtás",
+    "burning": "Be",
+    "overheat": "Túlmelegedés",
+    "unavailable": "Nem elérhető",
+    "temp": "Kilépő levegő",
+    "flue": "Füstcső",
+    "room": "Szoba",
+    "power": "Teljesítmény",
+    "co": "CO",
+    "co_yes": "Észlelve",
+    "start": "Begyújtás",
+    "stop": "Kikapcsolás",
+    "start_confirm": "Begyújtod a kandallót?",
+    "co_alert": "CO-riasztás",
+    "overheat_alert": "Túlmelegedés"
   },
   "tankless_water_heater": {
     "name": "Átfolyós vízmelegítő",

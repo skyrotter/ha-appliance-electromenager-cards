@@ -1904,7 +1904,13 @@
     "emitter_dhw": "Warmwasserspeicher",
     "entity_dhw_target": "Warmwasser-Solltemperatur (optional)",
     "bulb_shape_a60": "Birnenform (E27, Standard)",
-    "header_lines": "Höhe der Kopfzeile (Zeilen, um eine Kartenreihe auszurichten)"
+    "header_lines": "Höhe der Kopfzeile (Zeilen, um eine Kartenreihe auszurichten)",
+    "gas_fireplace_model": "Kamintyp",
+    "fireplace_ventless": "Ohne Abzug",
+    "fireplace_vented": "Mit Abzug",
+    "ignition_power": "Zündung über (W)",
+    "co_alert": "CO-Alarm ab (ppm)",
+    "start_confirmation": "Vor dem Anzünden bestätigen"
   },
   "light": {
     "white_warm": "Warmweiß",
@@ -3588,6 +3594,25 @@
     "overheat_alert": "Ofen überhitzt",
     "refill_alert": "Holz nachlegen",
     "door_open": "Tür offen"
+  },
+  "gas_fireplace": {
+    "name": "Gaskamin",
+    "off": "Aus",
+    "ignition": "Zündung",
+    "burning": "Ein",
+    "overheat": "Überhitzung",
+    "unavailable": "Nicht verfügbar",
+    "temp": "Austrittsluft",
+    "flue": "Abgasrohr",
+    "room": "Raum",
+    "power": "Leistung",
+    "co": "CO",
+    "co_yes": "Erkannt",
+    "start": "Anzünden",
+    "stop": "Ausschalten",
+    "start_confirm": "Kamin anzünden?",
+    "co_alert": "CO-Alarm",
+    "overheat_alert": "Überhitzung"
   },
   "tankless_water_heater": {
     "name": "Durchlauferhitzer",

@@ -1904,7 +1904,13 @@
     "emitter_dhw": "Бак гарячої води",
     "entity_dhw_target": "Уставка гарячої води (необовʼязково)",
     "bulb_shape_a60": "Грушоподібна лампа (E27, за замовчуванням)",
-    "header_lines": "Висота заголовка (рядки, щоб вирівняти ряд карток)"
+    "header_lines": "Висота заголовка (рядки, щоб вирівняти ряд карток)",
+    "gas_fireplace_model": "Тип каміна",
+    "fireplace_ventless": "Без димоходу",
+    "fireplace_vented": "З димоходом",
+    "ignition_power": "Розпалювання вище (Вт)",
+    "co_alert": "Тривога CO від (ppm)",
+    "start_confirmation": "Підтверджувати розпалювання"
   },
   "light": {
     "ceiling_globe": "Стельовий світильник-куля",
@@ -4359,6 +4365,25 @@
     "overheat_alert": "Піч перегрівається",
     "refill_alert": "Час додати дров",
     "door_open": "Дверцята відчинені"
+  },
+  "gas_fireplace": {
+    "name": "Газовий камін",
+    "off": "Вимк",
+    "ignition": "Розпалювання",
+    "burning": "Увімк",
+    "overheat": "Перегрів",
+    "unavailable": "Недоступно",
+    "temp": "Вихідне повітря",
+    "flue": "Димохід",
+    "room": "Кімната",
+    "power": "Потужність",
+    "co": "CO",
+    "co_yes": "Виявлено",
+    "start": "Запалити",
+    "stop": "Вимкнути",
+    "start_confirm": "Запалити камін?",
+    "co_alert": "Тривога CO",
+    "overheat_alert": "Перегрів"
   },
   "tankless_water_heater": {
     "name": "Проточний водонагрівач",

@@ -1904,7 +1904,13 @@
     "emitter_dhw": "Hot water tank",
     "entity_dhw_target": "Hot water setpoint (optional)",
     "bulb_shape_a60": "Pear bulb (E27, default)",
-    "header_lines": "Header height (lines, to align a row of cards)"
+    "header_lines": "Header height (lines, to align a row of cards)",
+    "gas_fireplace_model": "Fireplace type",
+    "fireplace_ventless": "Ventless (no flue)",
+    "fireplace_vented": "Vented (with flue)",
+    "ignition_power": "Igniting above (W)",
+    "co_alert": "CO alert from (ppm)",
+    "start_confirmation": "Confirm before lighting"
   },
   "light": {
     "white_warm": "Warm white",
@@ -4250,6 +4256,25 @@
     "overheat_alert": "Stove overheating",
     "refill_alert": "Time to add wood",
     "door_open": "Door open"
+  },
+  "gas_fireplace": {
+    "name": "Gas fireplace",
+    "off": "Off",
+    "ignition": "Ignition",
+    "burning": "On",
+    "overheat": "Overheat",
+    "unavailable": "Unavailable",
+    "temp": "Outlet air",
+    "flue": "Flue",
+    "room": "Room",
+    "power": "Power",
+    "co": "CO",
+    "co_yes": "Detected",
+    "start": "Light",
+    "stop": "Turn off",
+    "start_confirm": "Light the fireplace?",
+    "co_alert": "CO alert",
+    "overheat_alert": "Overheating"
   },
   "tankless_water_heater": {
     "name": "Tankless water heater",

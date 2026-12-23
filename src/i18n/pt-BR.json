@@ -1904,7 +1904,13 @@
     "emitter_dhw": "Reservatório de água quente",
     "entity_dhw_target": "Setpoint da água quente (opcional)",
     "bulb_shape_a60": "Lâmpada pera (E27, padrão)",
-    "header_lines": "Altura do cabeçalho (linhas, para alinhar uma fileira de cartões)"
+    "header_lines": "Altura do cabeçalho (linhas, para alinhar uma fileira de cartões)",
+    "gas_fireplace_model": "Tipo de lareira",
+    "fireplace_ventless": "Sem duto",
+    "fireplace_vented": "Com duto",
+    "ignition_power": "Ignição acima de (W)",
+    "co_alert": "Alerta de CO a partir de (ppm)",
+    "start_confirmation": "Confirmar antes de acender"
   },
   "light": {
     "ceiling_globe": "Plafon globo",
@@ -4250,6 +4256,25 @@
     "overheat_alert": "Fogão superaquecido",
     "refill_alert": "Hora de pôr lenha",
     "door_open": "Porta aberta"
+  },
+  "gas_fireplace": {
+    "name": "Lareira a gás",
+    "off": "Desligada",
+    "ignition": "Ignição",
+    "burning": "Ligada",
+    "overheat": "Superaquecimento",
+    "unavailable": "Indisponível",
+    "temp": "Ar de saída",
+    "flue": "Duto",
+    "room": "Ambiente",
+    "power": "Potência",
+    "co": "CO",
+    "co_yes": "Detectado",
+    "start": "Acender",
+    "stop": "Desligar",
+    "start_confirm": "Acender a lareira?",
+    "co_alert": "Alerta de CO",
+    "overheat_alert": "Superaquecimento"
   },
   "tankless_water_heater": {
     "name": "Aquecedor de passagem",

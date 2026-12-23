@@ -228,6 +228,17 @@ images:
 
 **Poêle à bois** : `custom:appliance-wood-stove-card`, poêle à bois sur pied qui chauffe la pièce par l'air (sans circuit d'eau), pensé pour HWAM Smart Control mais générique : porte vitrée avec bûches et flammes, conduit et fumée. États : arrêt, allumage, combustion, braises, recharger (bûche qui clignote), surchauffe (halo rouge) ; la taille des flammes suit le niveau de combustion (boutons − / +), sinon la température du poêle. Porte ouverte : la porte s'entrouvre et une alerte s'affiche. Entités facultatives : phase (phases HWAM reconnues, `phase_map` pour les autres), température du poêle et de la pièce, niveau de combustion, recharge nécessaire, porte, surchauffe, réduit de nuit, bouton d'allumage (avec confirmation). Sans phase, l'état se déduit de la température (`burning_temp` 120 °C, `embers_temp` 50 °C). Options : voir le tableau en anglais.
 
+**Cheminée à gaz** : `custom:appliance-gas-fireplace-card`, cheminée au propane ou au gaz naturel avec manteau et bûches céramiques, `model: ventless` (sans conduit, par défaut) ou `vented` (avec conduit et fumées). États : arrêt, allumage (étincelles, quand `entity_power` atteint `ignition_power` W, 5 par défaut), en marche, surchauffe (`overheat_temp`), indisponible, plus une alerte CO (`entity_co`, seuil `co_alert` 50 ppm). `entity` (marche / arrêt ; sinon déduite de `entity_temp` au-dessus de `burning_temp`), `entity_room_temp`. Bouton Allumer / Éteindre sur `entity_switch` ou `entity`, avec confirmation à l'allumage (`start_confirmation: false` pour la retirer). L'alerte CO ne remplace pas un détecteur certifié.
+
+```yaml
+type: custom:appliance-gas-fireplace-card
+model: ventless
+entity: binary_sensor.cheminee
+entity_switch: switch.cheminee
+entity_power: sensor.prise_cheminee_puissance
+entity_temp: sensor.cheminee_temperature
+```
+
 **Ballon d'eau chaude : détecteur de fuite** (`leak`) : un détecteur de fuite posé à côté du ballon (Aqara ou tout `binary_sensor` de classe `moisture`). Sa pastille est dessinée au sol à côté du ballon ; en cas de fuite, une flaque s'étend, des gouttes tombent, le voyant clignote en rouge et la carte affiche l'alerte rouge « Fuite d'eau ! », même avec `hide_when_inactive`. Tuile **Fuite** (Sec / Fuite !), masquable avec `show_leak: false`. Voir [water-heater.md](cards/water-heater.md#leak-sensor-leak).
 
 **Chauffe-eau à cuve haute** (`model: tall_tank`) : cuve haute et étroite nord-américaine (40-80 gallons), arrivée d'eau froide et départ d'eau chaude sur le dessus, soupape de sécurité sur le côté, robinet de vidange et deux trappes d'éléments chauffants qui rougeoient en chauffe. Voir [water-heater.md](cards/water-heater.md#tall-tank-north-america).

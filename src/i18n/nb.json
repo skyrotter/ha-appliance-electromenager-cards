@@ -1904,7 +1904,13 @@
     "emitter_dhw": "Varmtvannsbereder",
     "entity_dhw_target": "Settpunkt for varmtvann (valgfri)",
     "bulb_shape_a60": "Pære (E27, standard)",
-    "header_lines": "Høyde på toppen (linjer, for å justere en rad med kort)"
+    "header_lines": "Høyde på toppen (linjer, for å justere en rad med kort)",
+    "gas_fireplace_model": "Peistype",
+    "fireplace_ventless": "Uten avtrekk",
+    "fireplace_vented": "Med avtrekk",
+    "ignition_power": "Tenning over (W)",
+    "co_alert": "CO-alarm fra (ppm)",
+    "start_confirmation": "Bekreft før tenning"
   },
   "light": {
     "white_warm": "Varmhvit",
@@ -4470,6 +4476,25 @@
     "overheat_alert": "Ovnen overopphetes",
     "refill_alert": "På tide å legge på ved",
     "door_open": "Døren er åpen"
+  },
+  "gas_fireplace": {
+    "name": "Gasspeis",
+    "off": "Av",
+    "ignition": "Tenning",
+    "burning": "På",
+    "overheat": "Overoppheting",
+    "unavailable": "Utilgjengelig",
+    "temp": "Utluft",
+    "flue": "Avtrekk",
+    "room": "Rom",
+    "power": "Effekt",
+    "co": "CO",
+    "co_yes": "Oppdaget",
+    "start": "Tenn",
+    "stop": "Slå av",
+    "start_confirm": "Tenne peisen?",
+    "co_alert": "CO-alarm",
+    "overheat_alert": "Overoppheting"
   },
   "tankless_water_heater": {
     "name": "Gjennomstrømningsbereder",
