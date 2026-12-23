@@ -39,7 +39,7 @@ entity_disk: sensor.system_monitor_disk_usage
 
 <p align="center"><img src="../1040-raspberry-pi-500.gif" width="740" alt="Raspberry Pi 500+ and Raspberry Pi 500: idle, busy, overheating"></p>
 
-`model: pi500_plus` draws the **Raspberry Pi 500+**, the computer built into a mechanical keyboard: dark grey case, grey keys and a per-key RGB backlight. The backlight wave runs faster with the CPU load, and its colour goes from blue to orange to red with the temperature. `model: pi500` draws the **Raspberry Pi 500**: white keyboard on its red base, without backlight. On both, the ports are at the back: the Ethernet LEDs blink and packets run along the cable with the traffic, and the power and activity LEDs sit at the top right. `home_assistant: true` adds the Home Assistant logo and the version tiles.
+`model: pi500_plus` draws the **Raspberry Pi 500+**, the computer built into a mechanical keyboard: white case, white mechanical keys and a per-key RGB backlight shining between and under the keys. The backlight wave runs faster with the CPU load, and its colour goes from blue to orange to red with the temperature. `model: pi500` draws the **Raspberry Pi 500**: white keyboard on its red base, without backlight. On both, the ports are at the back: the Ethernet LEDs blink and packets run along the cable with the traffic, and the power and activity LEDs sit at the top right. `home_assistant: true` adds the Home Assistant logo and the version tiles.
 
 ```yaml
 type: custom:appliance-raspberry-pi-card
