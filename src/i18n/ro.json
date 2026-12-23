@@ -1027,6 +1027,11 @@
     "image_background": "Fundal închis în spatele fotografiei",
     "surface": "Montaj (pe podea sau pe perete)",
     "food_low": "Alertă buncăr aproape gol (%)",
+    "entity_desiccant": "Desicant (zile rămase)",
+    "entity_last_feed": "Ultima masă (marcaj de timp)",
+    "desiccant_low": "Alertă desicant sub (zile)",
+    "show_desiccant": "Afișează desicantul",
+    "show_last_feed": "Afișează ultima masă",
     "hopper_capacity": "Capacitate buncăr (g)",
     "daily_consumption": "Hrană consumată pe zi (g, opțional)",
     "show_autonomy": "Afișează autonomia",
@@ -3757,6 +3762,8 @@
     "mode": "Mod",
     "level": "Buncăr",
     "autonomy": "Autonomie",
+    "desiccant": "Desicant",
+    "last_feed": "Ultima masă",
     "refill": "Reumple",
     "low_food": "Hrană pe sfârșite",
     "days_short": "zile",
@@ -3765,7 +3772,10 @@
     "v_manual": "Manual",
     "v_remote": "La distanță",
     "v_unknown": "Necunoscut",
-    "v_none": "Niciuna"
+    "v_none": "Niciuna",
+    "v_normal": "Normal",
+    "v_low": "Scăzut",
+    "v_empty": "Gol"
   },
   "heat_meter": {
     "name": "Contor de căldură",

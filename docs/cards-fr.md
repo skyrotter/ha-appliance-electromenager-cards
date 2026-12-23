@@ -552,7 +552,7 @@ entity_tank: binary_sensor.climatiseur_reservoir_plein
 entity_power: sensor.climatiseur_puissance
 ```
 
-**Distributeur de croquettes** : `custom:appliance-pet-feeder-card`, photo détourée de l'Aqara Smart Pet Feeder C1 (`model: aqara_c1`, Zigbee2MQTT). Croquettes qui tombent dans la gamelle pendant la distribution, tas qui grossit avec les portions du jour, écran rouge en erreur, cadenas sécurité enfant ; boutons Nourrir, LED, sécurité enfant, mode. Options : voir [pet-feeder.md](cards/pet-feeder.md).
+**Distributeur de croquettes** : `custom:appliance-pet-feeder-card`, photo détourée de l'Aqara Smart Pet Feeder C1 (`model: aqara_c1`, Zigbee2MQTT), ou dessin du **PETKIT Fresh Element Solo** (`model: petkit_solo` : réservoir transparent dont les croquettes suivent `entity_level`, y compris en texte `normal` / `low` / `empty`, tuiles **Déshydratant** `entity_desiccant` (rouge sous `desiccant_low` jours) et **Dernier repas** `entity_last_feed`, entités PetKit trouvées seules depuis le sélecteur de cartes). Croquettes qui tombent dans la gamelle pendant la distribution, tas qui grossit avec les portions du jour, écran rouge en erreur, cadenas sécurité enfant ; boutons Nourrir, LED, sécurité enfant, mode. Options : voir [pet-feeder.md](cards/pet-feeder.md).
 
 ```yaml
 type: custom:appliance-pet-feeder-card

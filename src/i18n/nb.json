@@ -1027,6 +1027,11 @@
     "image_background": "Mørk bakgrunn bak bildet",
     "surface": "Montering (gulv eller vegg)",
     "food_low": "Varsel om lite i beholderen (%)",
+    "entity_desiccant": "Tørkemiddel (dager igjen)",
+    "entity_last_feed": "Siste måltid (tidsstempel)",
+    "desiccant_low": "Tørkemiddelvarsel under (dager)",
+    "show_desiccant": "Vis tørkemiddel",
+    "show_last_feed": "Vis siste måltid",
     "hopper_capacity": "Beholderkapasitet (g)",
     "daily_consumption": "Mat spist per dag (g, valgfri)",
     "show_autonomy": "Vis rekkevidden",
@@ -3757,6 +3762,8 @@
     "mode": "Modus",
     "level": "Beholder",
     "autonomy": "Rekkevidde",
+    "desiccant": "Tørkemiddel",
+    "last_feed": "Siste måltid",
     "refill": "Fyll på",
     "low_food": "Lite mat igjen",
     "days_short": "dager",
@@ -3765,7 +3772,10 @@
     "v_manual": "Manuell",
     "v_remote": "Fjernstyrt",
     "v_unknown": "Ukjent",
-    "v_none": "Ingen"
+    "v_none": "Ingen",
+    "v_normal": "Normal",
+    "v_low": "Lav",
+    "v_empty": "Tom"
   },
   "heat_meter": {
     "name": "Varmemåler",

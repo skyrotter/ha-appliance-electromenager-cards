@@ -1027,6 +1027,11 @@
     "image_background": "Dunkler Hintergrund hinter dem Foto",
     "surface": "Installation (Boden oder Wand)",
     "food_low": "Warnung Futterbehälter fast leer (%)",
+    "entity_desiccant": "Trockenmittel (Resttage)",
+    "entity_last_feed": "Letzte Mahlzeit (Zeitstempel)",
+    "desiccant_low": "Trockenmittel-Warnung unter (Tage)",
+    "show_desiccant": "Trockenmittel anzeigen",
+    "show_last_feed": "Letzte Mahlzeit anzeigen",
     "hopper_capacity": "Fassungsvermögen des Futterbehälters (g)",
     "daily_consumption": "Gefressenes Futter pro Tag (g, optional)",
     "show_autonomy": "Reichweite anzeigen",
@@ -2922,6 +2927,8 @@
     "mode": "Modus",
     "level": "Futterbehälter",
     "autonomy": "Reichweite",
+    "desiccant": "Trockenmittel",
+    "last_feed": "Letzte Mahlzeit",
     "refill": "Nachfüllen",
     "low_food": "Futter wird knapp",
     "days_short": "Tage",
@@ -2930,7 +2937,10 @@
     "v_manual": "Manuell",
     "v_remote": "Fernbedienung",
     "v_unknown": "Unbekannt",
-    "v_none": "Keine"
+    "v_none": "Keine",
+    "v_normal": "Normal",
+    "v_low": "Niedrig",
+    "v_empty": "Leer"
   },
   "heat_meter": {
     "name": "Wärmezähler",

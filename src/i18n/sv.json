@@ -1027,6 +1027,11 @@
     "image_background": "Mörk bakgrund bakom fotot",
     "surface": "Installation (golv eller vägg)",
     "food_low": "Larm för lite i behållaren (%)",
+    "entity_desiccant": "Torkmedel (dagar kvar)",
+    "entity_last_feed": "Senaste måltid (tidsstämpel)",
+    "desiccant_low": "Torkmedelsvarning under (dagar)",
+    "show_desiccant": "Visa torkmedel",
+    "show_last_feed": "Visa senaste måltid",
     "hopper_capacity": "Behållarens kapacitet (g)",
     "daily_consumption": "Mat som äts per dag (g, valfri)",
     "show_autonomy": "Visa driftstid",
@@ -3051,6 +3056,8 @@
     "mode": "Läge",
     "level": "Behållare",
     "autonomy": "Räckvidd",
+    "desiccant": "Torkmedel",
+    "last_feed": "Senaste måltid",
     "refill": "Fyll på",
     "low_food": "Maten håller på att ta slut",
     "days_short": "dagar",
@@ -3059,7 +3066,10 @@
     "v_manual": "Manuell",
     "v_remote": "Fjärr",
     "v_unknown": "Okänd",
-    "v_none": "Ingen"
+    "v_none": "Ingen",
+    "v_normal": "Normal",
+    "v_low": "Låg",
+    "v_empty": "Tom"
   },
   "heat_meter": {
     "name": "Värmemätare",

@@ -275,7 +275,7 @@ Clique em um cartão para consultar as opções e os exemplos.
 | [Roteador de Internet (Freebox Pop, SFR Box)](docs/cards/internet-box.md) | `custom:appliance-internet-box-card` |
 | [Antena Starlink (Standard, Mini, Actuated, Gen1)](docs/cards/starlink.md) | `custom:appliance-starlink-card` |
 | [Ar-condicionado portátil](docs/cards/portable-ac.md) | `custom:appliance-portable-ac-card` |
-| [Alimentador de animais (Aqara C1)](docs/cards/pet-feeder.md) | `custom:appliance-pet-feeder-card` |
+| [Alimentador de animais (Aqara C1, PETKIT Solo)](docs/cards/pet-feeder.md) | `custom:appliance-pet-feeder-card` |
 | [Galinheiro](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/chicken-coop.md) | `custom:appliance-chicken-coop-card` |
 | [Caixa de areia automática (PETKIT Pura Max)](docs/cards/litter-box.md) | `custom:appliance-litter-box-card` |
 | [Lixeira (dias de coleta)](docs/cards/poubelle.md) | `custom:appliance-poubelle-card` |

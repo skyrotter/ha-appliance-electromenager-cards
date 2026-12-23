@@ -1027,6 +1027,11 @@
     "image_background": "Tamna pozadina iza fotografije",
     "surface": "Montaža (pod ili zid)",
     "food_low": "Upozorenje za nizak nivo hrane (%)",
+    "entity_desiccant": "Sušač vlage (preostali dani)",
+    "entity_last_feed": "Poslednji obrok (vreme)",
+    "desiccant_low": "Upozorenje za sušač ispod (dana)",
+    "show_desiccant": "Prikaži sušač vlage",
+    "show_last_feed": "Prikaži poslednji obrok",
     "hopper_capacity": "Kapacitet posude za hranu (g)",
     "daily_consumption": "Dnevna potrošnja hrane (g, opciono)",
     "show_autonomy": "Prikaži autonomiju",
@@ -3051,6 +3056,8 @@
     "mode": "Režim",
     "level": "Posuda",
     "autonomy": "Autonomija",
+    "desiccant": "Sušač vlage",
+    "last_feed": "Poslednji obrok",
     "refill": "Dopuni",
     "low_food": "Ponestaje hrane",
     "days_short": "dana",
@@ -3059,7 +3066,10 @@
     "v_manual": "Ručno",
     "v_remote": "Daljinski",
     "v_unknown": "Nepoznato",
-    "v_none": "Nema"
+    "v_none": "Nema",
+    "v_normal": "Normalno",
+    "v_low": "Nisko",
+    "v_empty": "Prazno"
   },
   "heat_meter": {
     "name": "Kalorimetar",

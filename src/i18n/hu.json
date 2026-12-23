@@ -1855,6 +1855,11 @@
     "image_background": "Sötét háttér a fotó mögött",
     "surface": "Telepítés (padló vagy fal)",
     "food_low": "Kevés eledel riasztás (%)",
+    "entity_desiccant": "Nedvszívó (hátralévő napok)",
+    "entity_last_feed": "Utolsó etetés (időbélyeg)",
+    "desiccant_low": "Nedvszívó riasztás ez alatt (nap)",
+    "show_desiccant": "Nedvszívó megjelenítése",
+    "show_last_feed": "Utolsó etetés megjelenítése",
     "hopper_capacity": "Tartály kapacitása (g)",
     "daily_consumption": "Napi elfogyasztott eledel (g, nem kötelező)",
     "show_autonomy": "Üzemidő megjelenítése",
@@ -3646,6 +3651,8 @@
     "mode": "Mód",
     "level": "Tartály",
     "autonomy": "Üzemidő",
+    "desiccant": "Nedvszívó",
+    "last_feed": "Utolsó etetés",
     "refill": "Újratöltés",
     "low_food": "Fogyóban az eledel",
     "days_short": "nap",
@@ -3654,7 +3661,10 @@
     "v_manual": "Kézi",
     "v_remote": "Távoli",
     "v_unknown": "Ismeretlen",
-    "v_none": "Nincs"
+    "v_none": "Nincs",
+    "v_normal": "Normál",
+    "v_low": "Alacsony",
+    "v_empty": "Üres"
   },
   "heat_meter": {
     "name": "Hőmennyiségmérő",

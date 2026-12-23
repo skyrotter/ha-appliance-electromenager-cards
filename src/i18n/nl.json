@@ -1027,6 +1027,11 @@
     "image_background": "Donkere achtergrond achter de foto",
     "surface": "Montage (vloer of muur)",
     "food_low": "Alarm bijna lege voorraadbak (%)",
+    "entity_desiccant": "Droogmiddel (resterende dagen)",
+    "entity_last_feed": "Laatste maaltijd (tijdstempel)",
+    "desiccant_low": "Droogmiddelwaarschuwing onder (dagen)",
+    "show_desiccant": "Droogmiddel tonen",
+    "show_last_feed": "Laatste maaltijd tonen",
     "hopper_capacity": "Inhoud voorraadbak (g)",
     "daily_consumption": "Gegeten voer per dag (g, optioneel)",
     "show_autonomy": "Autonomie tonen",
@@ -3820,6 +3825,8 @@
     "mode": "Modus",
     "level": "Voorraadbak",
     "autonomy": "Autonomie",
+    "desiccant": "Droogmiddel",
+    "last_feed": "Laatste maaltijd",
     "refill": "Bijvullen",
     "low_food": "Voer raakt op",
     "days_short": "dagen",
@@ -3828,7 +3835,10 @@
     "v_manual": "Handmatig",
     "v_remote": "Op afstand",
     "v_unknown": "Onbekend",
-    "v_none": "Geen"
+    "v_none": "Geen",
+    "v_normal": "Normaal",
+    "v_low": "Laag",
+    "v_empty": "Leeg"
   },
   "heat_meter": {
     "name": "Warmtemeter",
