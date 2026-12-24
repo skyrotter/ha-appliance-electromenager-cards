@@ -143,6 +143,10 @@ La lingua dell'interfaccia viene rilevata dalla lingua di Home Assistant. È pos
 
 Sulle card di lavatrice, asciugatrice, lavastoviglie e stufa a pellet, l'interruzione dell'alimentazione durante un ciclo o mentre la stufa è in funzione richiede una seconda conferma, se la funzione è attiva. Per una stufa a pellet, **non interrompere mai l'alimentazione durante il funzionamento o lo spegnimento**: la ventola deve poter evacuare i fumi.
 
+## 🤝 Funziona bene con
+
+**[Appliance AutoNotify](https://appliance-autonotify.rhizomatics.org.uk)**: rileva i cicli dei tuoi elettrodomestici e invia notifiche sul telefono, senza automazioni né YAML. Le card lavatrice, asciugatrice, lavasciuga e lavastoviglie trovano da sole le sue entità ([dettagli](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/washer-dryer-dishwasher.md#cycle-detection-stops-the-flicker)), e può creare una dashboard con queste card.
+
 ## Demo e test
 
 - [Demo interattiva](https://skyrotter.github.io/ha-appliance-electromenager-cards/docs/demo.html)

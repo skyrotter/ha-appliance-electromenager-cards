@@ -291,6 +291,10 @@ Klicke auf eine Karte für ihre Optionen und Beispiele.
 | [Trinkbrunnen für Haustiere](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/pet-fountain.md) | `custom:appliance-pet-fountain-card` |
 | [Allgemeines Gerät (eigenes Bild)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/generic.md) | `custom:appliance-generic-card` |
 
+## 🤝 Passt gut zu
+
+**[Appliance AutoNotify](https://appliance-autonotify.rhizomatics.org.uk)**: erkennt die Programme deiner Geräte und sendet Benachrichtigungen aufs Handy, ohne Automation und ohne YAML. Die Karten für Waschmaschine, Trockner, Waschtrockner und Geschirrspüler finden seine Entitäten von selbst ([Details](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/washer-dryer-dishwasher.md#cycle-detection-stops-the-flicker)), und es kann ein Dashboard mit diesen Karten erstellen.
+
 ## Dokumentation
 
 - [Konfiguration](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/configuration.md): allgemeine Optionen, Berechnung des Status, Modi, Theming, Sicherung des Ein/Aus-Schalters (Englisch).
