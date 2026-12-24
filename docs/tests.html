@@ -3359,6 +3359,13 @@ await (async()=>{const tk=()=>new Promise(r=>setTimeout(r,30));
  ok('gas fireplace: Turn off at once (#1048)',c.el._hass.calls.some(x=>x[1]==='turn_off'&&x[2].entity_id==='switch.f'),JSON.stringify(c.el._hass.calls));
  c.el.remove();const st=customElements.get('appliance-gas-fireplace-card').getStubConfig(hassOf([mk('binary_sensor.fireplace','off'),mk('switch.fireplace','off'),mk('sensor.fireplace_plug_power',0,{device_class:'power'}),mk('sensor.fireplace_temperature',20,{device_class:'temperature'})]));
  ok('gas fireplace: stub config (#1048)',st.entity==='binary_sensor.fireplace'&&st.entity_switch==='switch.fireplace'&&st.entity_power==='sensor.fireplace_plug_power'&&st.entity_temp==='sensor.fireplace_temperature',JSON.stringify(st));}
+// qualité de l'air : courbes des tuiles dessinées dès l'arrivée de l'historique (#1051)
+{const h=hassOf([mk('sensor.aqh',55,{unit_of_measurement:'%',device_class:'humidity'})],'en');let done;h.callWS=()=>new Promise(r=>{done=r;});
+ const e=document.createElement('appliance-air-quality-card');e.setConfig({entity_humidity:'sensor.aqh',show_chart:false});document.getElementById('g').appendChild(e);e.hass=h;
+ const line=()=>e.shadowRoot.querySelectorAll('.tile svg polyline').length,n0=line(),now=Date.now()/1000;
+ if(done)done({'sensor.aqh':Array.from({length:24},(_,i)=>({s:String(40+i%7),lu:now-(24-i)*3500}))});
+ await new Promise(r=>setTimeout(r,60));
+ ok('air quality: tile sparklines drawn as soon as the history arrives (#1051)',!!done&&n0===0&&line()===1,n0+' -> '+line());e.remove();}
 // raspberry pi 500 / 500+ (#1040) : clavier dessiné, RGB sur le 500+, couleur des touches selon la chaleur, logo HA possible
 {const mkp=(cfg,st)=>{const e=document.createElement('appliance-raspberry-pi-card');e.setConfig({entity_cpu:'sensor.cpu',entity_cpu_temp:'sensor.t',...cfg});document.getElementById('g').appendChild(e);e.hass=hassOf(st,'en');return e;};
  let e=mkp({model:'pi500_plus'},[mk('sensor.cpu',90),mk('sensor.t',80,{unit_of_measurement:'°C'})]), r=e.shadowRoot, card=r.querySelector('ha-card');

@@ -209,7 +209,8 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
           ids.forEach((id) => { out[id] = ((r && r[id]) || []).map((p) => ({ t: (p.lu ?? p.lc) * 1000, v: parseFloat(p.s) })).filter((p) => isFinite(p.v) && isFinite(p.t)); });
           this._hist = out;
         }).catch(() => { this._hist = null; })
-        .finally(() => { this._histBusy = false; if (this._hass) this._render(); });
+        // l'historique vient d'arriver : les courbes des tuiles, dessinées vides en attendant, sont à refaire (#1051)
+        .finally(() => { this._histBusy = false; this._spkCache = {}; if (this._hass) this._render(); });
     }
     _series(id) {
       const now = Date.now(), cur = this._num(this._st(id)), L = (this._live[id] = this._live[id] || []);
