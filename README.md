@@ -313,6 +313,10 @@ Click a card for its options and examples.
 | [Pet water fountain](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/pet-fountain.md) | `custom:appliance-pet-fountain-card` |
 | [Generic appliance (your own image)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/generic.md) | `custom:appliance-generic-card` |
 
+## 🤝 Works well with
+
+**[Appliance AutoNotify](https://appliance-autonotify.rhizomatics.org.uk)**: detects the cycles of your appliances and sends phone notifications, with no automation or YAML. The washer, dryer, washer-dryer and dishwasher cards find its entities on their own ([details](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/washer-dryer-dishwasher.md#cycle-detection-stops-the-flicker)), and it can build a dashboard with these cards.
+
 ## Documentation
 
 - [Configuration](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/configuration.md): common options, how the status is computed, modes, theming, power-button safety.

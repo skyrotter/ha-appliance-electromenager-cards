@@ -295,6 +295,10 @@ Pulsa una tarjeta para ver sus opciones y ejemplos (documentación en inglés).
 | [Fuente de agua para mascotas](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/pet-fountain.md) | `custom:appliance-pet-fountain-card` |
 | [Electrodoméstico genérico (tu propia imagen)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/generic.md) | `custom:appliance-generic-card` |
 
+## 🤝 Funciona bien con
+
+**[Appliance AutoNotify](https://appliance-autonotify.rhizomatics.org.uk)**: detecta los ciclos de tus electrodomésticos y envía notificaciones al móvil, sin automatizaciones ni YAML. Las tarjetas de lavadora, secadora, lavasecadora y lavavajillas encuentran sus entidades por sí solas ([detalles](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/washer-dryer-dishwasher.md#cycle-detection-stops-the-flicker)), y puede crear un panel con estas tarjetas.
+
 ## Documentación
 
 - [Configuración](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/configuration.md): opciones comunes, cómo se calcula el estado, modos, personalización de tema, seguridad del botón de encendido (en inglés).

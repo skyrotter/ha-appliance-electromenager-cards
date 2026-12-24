@@ -303,6 +303,10 @@ Clique sur une carte pour ses options et ses exemples (pages en anglais).
 | [Fontaine à eau pour animaux](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/pet-fountain.md) | `custom:appliance-pet-fountain-card` |
 | [Appareil générique (ta propre image)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/generic.md) | `custom:appliance-generic-card` |
 
+## 🤝 Fonctionne bien avec
+
+**[Appliance AutoNotify](https://appliance-autonotify.rhizomatics.org.uk)** : détecte les cycles de tes appareils et envoie des notifications sur ton téléphone, sans automatisation ni YAML. Les cartes lave-linge, sèche-linge, lave-linge séchant et lave-vaisselle trouvent ses entités toutes seules ([détails](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/washer-dryer-dishwasher.md#cycle-detection-stops-the-flicker)), et il peut créer un tableau de bord avec ces cartes.
+
 ## Documentation
 
 - [Configuration](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/configuration.md) : options communes, calcul de l'état, modes, thèmes, sécurité du bouton (en anglais).

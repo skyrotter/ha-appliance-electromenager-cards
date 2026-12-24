@@ -317,6 +317,10 @@ Clique num cartão para consultar as opções e os exemplos.
 | [Fonte de água para animais](docs/cards/pet-fountain.md) | `custom:appliance-pet-fountain-card` |
 | [Aparelho genérico (imagem própria)](docs/cards/generic.md) | `custom:appliance-generic-card` |
 
+## 🤝 Funciona bem com
+
+**[Appliance AutoNotify](https://appliance-autonotify.rhizomatics.org.uk)**: deteta os ciclos dos seus eletrodomésticos e envia notificações para o telemóvel, sem automações nem YAML. Os cartões de máquina de lavar, de secar, de lavar e secar e de lavar loiça encontram as entidades dele sozinhos ([detalhes](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/washer-dryer-dishwasher.md#cycle-detection-stops-the-flicker)), e pode criar um painel com estes cartões.
+
 ## Documentação
 
 - [Configuração](docs/configuration.md): opções comuns, cálculo do estado, modos, temas e segurança do botão de ligar/desligar.
