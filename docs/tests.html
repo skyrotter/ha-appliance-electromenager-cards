@@ -3366,6 +3366,11 @@ await (async()=>{const tk=()=>new Promise(r=>setTimeout(r,30));
  if(done)done({'sensor.aqh':Array.from({length:24},(_,i)=>({s:String(40+i%7),lu:now-(24-i)*3500}))});
  await new Promise(r=>setTimeout(r,60));
  ok('air quality: tile sparklines drawn as soon as the history arrives (#1051)',!!done&&n0===0&&line()===1,n0+' -> '+line());e.remove();}
+// NAS UGREEN DXP2800 (#1054)
+{const P={unit_of_measurement:'%'};let c=card('nas',{model:'ugreen_dxp2800',entity_cpu:'sensor.c',entity_drive_1:'binary_sensor.h1',entity_drive_2:'binary_sensor.h2'},[mk('sensor.c',10,P),mk('binary_sensor.h1','off'),mk('binary_sensor.h2','on')]);
+ ok('nas UGREEN DXP2800: photo, 2 bays, 2 disk LEDs + LAN, disk 2 problem lights bay 2 (#1054)',/^data:image\/webp|\.webp$/.test(c.sr.querySelector('image.photo').getAttribute('href'))&&c.sr.querySelectorAll('.bay').length===2&&c.sr.querySelectorAll('.led.dk').length===2&&!!c.sr.querySelector('.led.lk')&&c.sr.querySelector('.bay[data-i="1"]').classList.contains('bad')&&!c.sr.querySelector('.bay[data-i="0"]').classList.contains('bad'),c.sr.querySelector('image.photo')?.getAttribute('href').slice(0,60));
+ ok('nas UGREEN DXP2800: STATUS LED is a bar and the power button outline a rectangle (#1054)',c.sr.querySelector('.led.st').tagName==='rect'&&c.sr.querySelector('.pwr').tagName==='rect'&&c.sr.querySelector('.led.dk').tagName==='circle');
+ c=card('nas',{model:'ugreen_dh2300'},[]);ok('nas UGREEN DH2300: round LEDs and power button unchanged (#1054)',c.sr.querySelector('.led.st').tagName==='circle'&&c.sr.querySelector('.pwr').tagName==='circle');}
 // raspberry pi 500 / 500+ (#1040) : clavier dessiné, RGB sur le 500+, couleur des touches selon la chaleur, logo HA possible
 {const mkp=(cfg,st)=>{const e=document.createElement('appliance-raspberry-pi-card');e.setConfig({entity_cpu:'sensor.cpu',entity_cpu_temp:'sensor.t',...cfg});document.getElementById('g').appendChild(e);e.hass=hassOf(st,'en');return e;};
  let e=mkp({model:'pi500_plus'},[mk('sensor.cpu',90),mk('sensor.t',80,{unit_of_measurement:'°C'})]), r=e.shadowRoot, card=r.querySelector('ha-card');
