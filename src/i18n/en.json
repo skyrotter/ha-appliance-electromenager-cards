@@ -1910,7 +1910,12 @@
     "fireplace_vented": "Vented (with flue)",
     "ignition_power": "Igniting above (W)",
     "co_alert": "CO alert from (ppm)",
-    "start_confirmation": "Confirm before lighting"
+    "start_confirmation": "Confirm before lighting",
+    "entity_scene": "Scene / effect list",
+    "entity_music": "Music mode",
+    "entity_connectivity": "Connectivity sensor",
+    "show_effects": "Show the effect menu",
+    "show_effect": "Show the current effect"
   },
   "light": {
     "white_warm": "Warm white",
@@ -2962,6 +2967,22 @@
     "effect": "Effect",
     "none": "None",
     "next_effect": "Next effect",
+    "power": "Power",
+    "energy": "Energy"
+  },
+  "star_projector": {
+    "name": "Star projector",
+    "on": "On",
+    "off": "Off",
+    "unavailable": "Unavailable",
+    "offline": "Offline",
+    "turn_on": "Turn on",
+    "turn_off": "Turn off",
+    "brightness": "Brightness",
+    "effect": "Effect",
+    "none": "None",
+    "choose_effect": "Choose an effect",
+    "music": "Music mode",
     "power": "Power",
     "energy": "Energy"
   },

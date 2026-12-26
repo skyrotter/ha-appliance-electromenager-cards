@@ -1910,7 +1910,12 @@
     "fireplace_vented": "S odtahem",
     "ignition_power": "Zapalování nad (W)",
     "co_alert": "Poplach CO od (ppm)",
-    "start_confirmation": "Potvrdit před zapálením"
+    "start_confirmation": "Potvrdit před zapálením",
+    "entity_scene": "Seznam scén / efektů",
+    "entity_music": "Hudební režim",
+    "entity_connectivity": "Senzor připojení",
+    "show_effects": "Zobrazit nabídku efektů",
+    "show_effect": "Zobrazit aktuální efekt"
   },
   "light": {
     "white_warm": "Teplá bílá",
@@ -3557,6 +3562,22 @@
     "effect": "Efekt",
     "none": "Žádný",
     "next_effect": "Další efekt",
+    "power": "Výkon",
+    "energy": "Energie"
+  },
+  "star_projector": {
+    "name": "Hvězdný projektor",
+    "on": "Zapnuto",
+    "off": "Vypnuto",
+    "unavailable": "Nedostupné",
+    "offline": "Offline",
+    "turn_on": "Zapnout",
+    "turn_off": "Vypnout",
+    "brightness": "Jas",
+    "effect": "Efekt",
+    "none": "Žádný",
+    "choose_effect": "Vybrat efekt",
+    "music": "Hudební režim",
     "power": "Výkon",
     "energy": "Energie"
   },

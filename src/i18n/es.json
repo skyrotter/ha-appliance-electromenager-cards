@@ -1910,7 +1910,12 @@
     "fireplace_vented": "Con conducto",
     "ignition_power": "Encendido por encima de (W)",
     "co_alert": "Alerta de CO desde (ppm)",
-    "start_confirmation": "Confirmar antes de encender"
+    "start_confirmation": "Confirmar antes de encender",
+    "entity_scene": "Lista de escenas / efectos",
+    "entity_music": "Modo música",
+    "entity_connectivity": "Sensor de conectividad",
+    "show_effects": "Mostrar el menú de efectos",
+    "show_effect": "Mostrar el efecto actual"
   },
   "light": {
     "ceiling_globe": "Plafón globo",
@@ -2962,6 +2967,22 @@
     "effect": "Efecto",
     "none": "Ninguno",
     "next_effect": "Efecto siguiente",
+    "power": "Potencia",
+    "energy": "Energía"
+  },
+  "star_projector": {
+    "name": "Proyector de estrellas",
+    "on": "Encendida",
+    "off": "Apagada",
+    "unavailable": "No disponible",
+    "offline": "Sin conexión",
+    "turn_on": "Encender",
+    "turn_off": "Apagar",
+    "brightness": "Brillo",
+    "effect": "Efecto",
+    "none": "Ninguno",
+    "choose_effect": "Elegir un efecto",
+    "music": "Modo música",
     "power": "Potencia",
     "energy": "Energía"
   },

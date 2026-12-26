@@ -1910,7 +1910,12 @@
     "fireplace_vented": "Con canna fumaria",
     "ignition_power": "Accensione sopra (W)",
     "co_alert": "Allarme CO da (ppm)",
-    "start_confirmation": "Conferma prima di accendere"
+    "start_confirmation": "Conferma prima di accendere",
+    "entity_scene": "Elenco scene / effetti",
+    "entity_music": "Modalità musica",
+    "entity_connectivity": "Sensore di connettività",
+    "show_effects": "Mostra il menu degli effetti",
+    "show_effect": "Mostra l'effetto attuale"
   },
   "light": {
     "white_warm": "Bianco caldo",
@@ -3760,6 +3765,22 @@
     "effect": "Effetto",
     "none": "Nessuno",
     "next_effect": "Effetto successivo",
+    "power": "Potenza",
+    "energy": "Energia"
+  },
+  "star_projector": {
+    "name": "Proiettore di stelle",
+    "on": "Acceso",
+    "off": "Spento",
+    "unavailable": "Non disponibile",
+    "offline": "Offline",
+    "turn_on": "Accendi",
+    "turn_off": "Spegni",
+    "brightness": "Luminosità",
+    "effect": "Effetto",
+    "none": "Nessuno",
+    "choose_effect": "Scegli un effetto",
+    "music": "Modalità musica",
     "power": "Potenza",
     "energy": "Energia"
   },

@@ -209,6 +209,7 @@ Clique em um cartão para consultar as opções e os exemplos.
 | [Detector de vazamentos de água](docs/cards/leak-detector.md) | `custom:appliance-leak-detector-card` |
 | [Irrigação (zonas, bomba, chuva)](docs/cards/irrigation.md) | `custom:appliance-irrigation-card` |
 | [Fita LED (cor, brilho, efeito)](docs/cards/led-strip.md) | `custom:appliance-led-strip-card` |
+| [Projetor de estrelas / galáxia (Govee H6095 e outros)](docs/cards/star-projector.md) | `custom:appliance-star-projector-card` |
 | [Pluviômetro (intensidade, totais)](docs/cards/rain-gauge.md) | `custom:appliance-rain-gauge-card` |
 | [Monitor de plantas (Mi Flora: umidade, luz, fertilidade)](docs/cards/plant-monitor.md) | `custom:appliance-plant-monitor-card` |
 | [Umidificador (foto Smartmi ou desenho)](docs/cards/humidifier.md) | `custom:appliance-humidifier-card` |

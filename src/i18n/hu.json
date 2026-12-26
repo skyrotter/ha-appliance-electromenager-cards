@@ -2739,7 +2739,12 @@
     "fireplace_vented": "Kéménnyel",
     "ignition_power": "Gyújtás e felett (W)",
     "co_alert": "CO-riasztás ettől (ppm)",
-    "start_confirmation": "Megerősítés gyújtás előtt"
+    "start_confirmation": "Megerősítés gyújtás előtt",
+    "entity_scene": "Jelenetek / effektek listája",
+    "entity_music": "Zene mód",
+    "entity_connectivity": "Kapcsolatérzékelő",
+    "show_effects": "Effektmenü megjelenítése",
+    "show_effect": "Aktuális effekt megjelenítése"
   },
   "htpc": {
     "f_switch": "A PC dugalja (kapcsoló)",
@@ -3595,6 +3600,22 @@
     "effect": "Effekt",
     "none": "Nincs",
     "next_effect": "Következő effekt",
+    "power": "Teljesítmény",
+    "energy": "Energia"
+  },
+  "star_projector": {
+    "name": "Csillagprojektor",
+    "on": "Be",
+    "off": "Ki",
+    "unavailable": "Nem elérhető",
+    "offline": "Offline",
+    "turn_on": "Bekapcsolás",
+    "turn_off": "Kikapcsolás",
+    "brightness": "Fényerő",
+    "effect": "Effekt",
+    "none": "Nincs",
+    "choose_effect": "Effekt választása",
+    "music": "Zene mód",
     "power": "Teljesítmény",
     "energy": "Energia"
   },

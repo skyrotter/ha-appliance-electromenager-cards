@@ -84,6 +84,7 @@ Alcuni esempi (elenco completo con anteprime nel [README in inglese](README.md#t
 | Robot tagliaerba | `custom:appliance-robot-mower-solo-card` |
 | Caldaia a pellet | `custom:appliance-pellet-boiler-card` |
 | Caldaia a gas | `custom:appliance-gas-boiler-card` |
+| Proiettore di stelle / galassia (Govee H6095 e altri) | `custom:appliance-star-projector-card` |
 
 Le card funzionano sia con una semplice presa smart (sensore di potenza) sia con dispositivi integrati in Home Assistant che espongono stato, programma, tempo rimanente, avanzamento o sensore dello sportello.
 

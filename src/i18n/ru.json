@@ -1910,7 +1910,12 @@
     "fireplace_vented": "С дымоходом",
     "ignition_power": "Розжиг выше (Вт)",
     "co_alert": "Тревога CO от (ppm)",
-    "start_confirmation": "Подтверждать розжиг"
+    "start_confirmation": "Подтверждать розжиг",
+    "entity_scene": "Список сцен / эффектов",
+    "entity_music": "Режим музыки",
+    "entity_connectivity": "Датчик подключения",
+    "show_effects": "Показывать меню эффектов",
+    "show_effect": "Показывать текущий эффект"
   },
   "light": {
     "white_warm": "Тёплый белый",
@@ -2892,6 +2897,22 @@
     "effect": "Эффект",
     "none": "Нет",
     "next_effect": "Следующий эффект",
+    "power": "Мощность",
+    "energy": "Энергия"
+  },
+  "star_projector": {
+    "name": "Проектор звёздного неба",
+    "on": "Включена",
+    "off": "Выключена",
+    "unavailable": "Недоступно",
+    "offline": "Не в сети",
+    "turn_on": "Включить",
+    "turn_off": "Выключить",
+    "brightness": "Яркость",
+    "effect": "Эффект",
+    "none": "Нет",
+    "choose_effect": "Выбрать эффект",
+    "music": "Режим музыки",
     "power": "Мощность",
     "energy": "Энергия"
   },
