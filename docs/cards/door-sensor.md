@@ -4,7 +4,7 @@
 
 <p align="center"><img src="../door-sensor.gif" width="320" alt="Door sensor card"></p>
 
-Four models (`model`), same white PVC style:
+Five models (`model`):
 
 | `model` | Drawing |
 |---|---|
@@ -12,6 +12,7 @@ Four models (`model`), same white PVC style:
 | `service_door` | Service door, glazed door style: glass all the way down, thin PVC rail at the bottom |
 | `sliding_door` | Sliding door (patio door): a fixed leaf and a sliding leaf that slides in front of it, with a vertical handle |
 | `window` | Window: four panes (white PVC cross bars) and window handle |
+| `roof_window` | Roof window (Velux, Fakro…) with a simple opening sensor: anthracite frame in the slope of a tiled roof, centre-pivot sash |
 
 <p align="center"><img src="../door-sensor-models.png" width="640" alt="Front door, service door and window"></p>
 
@@ -24,6 +25,25 @@ A white PVC front door, service door or window seen in 3/4 view, with the openin
 - **Open**: the leaf swings inward and the room lights up behind it, orange LED.
 - **Left open**: after `open_alert_minutes` the LED blinks red, an alert outline pulses, waves leave the sensor and the line « Open for X min » appears.
 - **Battery** (optional): a `sensor` in % or a low-battery `binary_sensor`. A battery pictogram blinks below `battery_low`.
+
+## Roof window and rain
+
+<p align="center"><img src="../1061-roof-window-sensor.gif" width="720" alt="Roof window sensor: closed, open, left open, rain while open, closed again; next to the window model"></p>
+
+`model: roof_window` is for a roof window that you open by hand and that only has an opening sensor. For a motorised one (`cover`), use the [roof window card](shutters.md#roof-window).
+
+`entity_rain` (optional, `window` and `roof_window` models): a `binary_sensor`, a `sensor` above 0 (mm/h) or a `weather` entity. Rain falls on the drawing, and if the window is open the alert « It is raining, window open » appears at once, without waiting for `open_alert_minutes`.
+
+```yaml
+type: custom:appliance-door-sensor-card
+model: roof_window
+name: Bedroom Velux
+entity: binary_sensor.bedroom_velux_contact
+entity_battery: sensor.bedroom_velux_battery
+entity_rain: binary_sensor.rain        # optional
+```
+
+## Sensors and options
 
 **Several opening sensors**: `entities` adds extra opening sensors to the main `entity` (the handle, the second leaf of a sliding door, a shutter contact…). The door counts as **open as soon as one of them is open**; one chip per sensor (green closed, orange open, grey unavailable, click for its details) appears under the drawing. The "Open since" duration and the left-open alert follow the sensor that has been open the longest. Each extra sensor is an entity id or `{ entity, name }` to choose the chip label (otherwise its friendly name).
 
@@ -51,13 +71,13 @@ entities:
 
 ```yaml
 type: custom:appliance-door-sensor-card
-model: front_door                                   # front_door (default), service_door or window
+model: front_door                                   # front_door (default), service_door, sliding_door, window or roof_window
 entity: binary_sensor.front_door_contact
 entity_battery: sensor.front_door_contact_battery   # optional (% sensor or low-battery binary_sensor)
 open_alert_minutes: 5                               # 0 turns the "left open" alert off
 battery_low: 20                                     # %
 ```
 
-Options: `model`, `name`, `entities`, `side`, `labels`, `illustration_size`, `transparent`, `tap_action` / `hold_action`, `language`, `show_status`, `show_battery`, `show_since`, `animations`.
+Options: `model`, `name`, `entities`, `side`, `entity_rain`, `labels`, `illustration_size`, `transparent`, `tap_action` / `hold_action`, `language`, `show_status`, `show_battery`, `show_since`, `animations`.
 
 [← All cards](../../README.md#the-cards)
