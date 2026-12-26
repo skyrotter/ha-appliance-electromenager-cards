@@ -86,6 +86,7 @@ Alcuni esempi (elenco completo con anteprime nel [README in inglese](README.md#t
 | Caldaia a gas | `custom:appliance-gas-boiler-card` |
 | Proiettore di stelle / galassia (Govee H6095 e altri) | `custom:appliance-star-projector-card` |
 | Diffusore di profumo (Rituals Perfume Genie e altri) | `custom:appliance-perfume-diffuser-card` |
+| Trituratore di rifiuti alimentari (Dreame SF25 e altri) | `custom:appliance-food-recycler-card` |
 
 Le card funzionano sia con una semplice presa smart (sensore di potenza) sia con dispositivi integrati in Home Assistant che espongono stato, programma, tempo rimanente, avanzamento o sensore dello sportello.
 

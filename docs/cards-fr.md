@@ -139,6 +139,31 @@ entity_cartridge: binary_sensor.genie_cartridge
 entity_room_size: select.genie_room_size
 ```
 
+**Broyeur de déchets alimentaires** : `custom:appliance-food-recycler-card`, dessiné d'après le Dreame SF25 WiFi mais utilisable avec tout appareil du même genre, même derrière une simple prise mesurée (`entity_power` + `threshold`). Le grand hublot montre le broyage, le séchage, l'autonettoyage ou la poudre finie. Temps restant, filtre, programme, pause, ouverture du couvercle (avec confirmation si c'est chaud). Avec l'intégration HACS « Dreame SF25 Waste Disposer », les entités reconnues sont remplies à l'ajout de la carte. Toutes les options : [fiche en anglais](cards/food-recycler.md).
+
+```yaml
+type: custom:appliance-food-recycler-card
+name: Dreame SF25
+entity_status: sensor.sf25_status
+entity_running: binary_sensor.sf25_running
+entity_program: select.sf25_program
+entity_time: sensor.sf25_remaining_time
+entity_lid: binary_sensor.sf25_lid
+entity_error: sensor.sf25_error
+entity_temperature: sensor.sf25_temperature
+entity_humidity: sensor.sf25_humidity
+entity_filter: sensor.sf25_carbon_filter_life
+entity_filter_days: sensor.sf25_carbon_filter_remaining
+entity_power: sensor.sf25_power
+entity_energy: sensor.sf25_energy
+entity_pause: button.sf25_pause
+entity_resume: button.sf25_resume
+entity_wake: button.sf25_wake
+entity_open: button.sf25_open_lid
+entity_child_lock: switch.sf25_child_lock
+entity_silent: switch.sf25_silent_mode
+```
+
 **Guirlande LED** (`custom:appliance-garland-card`) : globes en festons sous une poutre de terrasse. Avec une entité `light` (ou une prise au-dessus de 1 W), la scène passe en nuit et les globes brillent en arc-en-ciel. Une couleur choisie sur la lumière (autre que le blanc chaud) sans effet les allume de cette couleur ; la luminosité règle le halo ; l'effet en cours s'affiche dans une tuile. `multicolor: false` utilise toujours la couleur de la lumière. Le bouton marche/arrêt pilote la lumière. Voir [plugs-piano-garland.md](cards/plugs-piano-garland.md).
 
 **Compteur d'eau** (`custom:appliance-water-meter-card`) : compteur laiton à cadran bleu, totalisateur m³ (noir) et litres (rouge), étoile de débit qui tourne selon le débit, eau qui circule dans les tuyaux. Tous les capteurs sont facultatifs : `entity_index` (m³, L, gal, ft³ convertis), `entity_flow` (L/min, L/h, m³/h, gal/min convertis ; **sans lui, le débit est calculé à partir de l'index**), `entity_today`, `entity_cost`, `entity_leak` (détecteur de fuite : une entité **ou une liste**, le bandeau nomme les sondes mouillées), `entity_temperature` et `entity_pressure` (tuiles ; pression sans conversion), `freeze_threshold` (alerte « Risque de gel » sous ce seuil en °C, 3 par défaut, 0 = désactivée), `entity_valve` (vanne d'arrêt : bouton Fermer / Ouvrir la vanne). Sans détecteur : « Fuite possible » si l'eau coule sans interruption plus de `leak_minutes` (60 min). Voir [water-meter.md](cards/water-meter.md).
