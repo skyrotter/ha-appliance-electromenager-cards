@@ -126,6 +126,19 @@ entity_scene: select.projecteur_etoiles_scene
 entity_music: switch.projecteur_etoiles_mode_musique
 ```
 
+**Diffuseur de parfum** : `custom:appliance-perfume-diffuser-card`, dessiné d'après le Rituals Perfume Genie 3.0 mais utilisable avec tout diffuseur qui s'allume et s'éteint dans Home Assistant. La brume suit l'intensité ; alertes parfum presque vide (`low_level`, 15 % par défaut), cartouche absente et batterie faible. Avec l'intégration officielle Rituals, les entités sont remplies toutes seules à l'ajout de la carte. Toutes les options : [fiche en anglais](cards/perfume-diffuser.md).
+
+```yaml
+type: custom:appliance-perfume-diffuser-card
+name: Perfume Genie
+entity: switch.genie
+entity_intensity: number.genie_perfume_amount
+entity_perfume: sensor.genie_perfume
+entity_level: sensor.genie_fill
+entity_cartridge: binary_sensor.genie_cartridge
+entity_room_size: select.genie_room_size
+```
+
 **Guirlande LED** (`custom:appliance-garland-card`) : globes en festons sous une poutre de terrasse. Avec une entité `light` (ou une prise au-dessus de 1 W), la scène passe en nuit et les globes brillent en arc-en-ciel. Une couleur choisie sur la lumière (autre que le blanc chaud) sans effet les allume de cette couleur ; la luminosité règle le halo ; l'effet en cours s'affiche dans une tuile. `multicolor: false` utilise toujours la couleur de la lumière. Le bouton marche/arrêt pilote la lumière. Voir [plugs-piano-garland.md](cards/plugs-piano-garland.md).
 
 **Compteur d'eau** (`custom:appliance-water-meter-card`) : compteur laiton à cadran bleu, totalisateur m³ (noir) et litres (rouge), étoile de débit qui tourne selon le débit, eau qui circule dans les tuyaux. Tous les capteurs sont facultatifs : `entity_index` (m³, L, gal, ft³ convertis), `entity_flow` (L/min, L/h, m³/h, gal/min convertis ; **sans lui, le débit est calculé à partir de l'index**), `entity_today`, `entity_cost`, `entity_leak` (détecteur de fuite : une entité **ou une liste**, le bandeau nomme les sondes mouillées), `entity_temperature` et `entity_pressure` (tuiles ; pression sans conversion), `freeze_threshold` (alerte « Risque de gel » sous ce seuil en °C, 3 par défaut, 0 = désactivée), `entity_valve` (vanne d'arrêt : bouton Fermer / Ouvrir la vanne). Sans détecteur : « Fuite possible » si l'eau coule sans interruption plus de `leak_minutes` (60 min). Voir [water-meter.md](cards/water-meter.md).
