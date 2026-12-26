@@ -1915,7 +1915,8 @@
     "entity_music": "Режим музыки",
     "entity_connectivity": "Датчик подключения",
     "show_effects": "Показывать меню эффектов",
-    "show_effect": "Показывать текущий эффект"
+    "show_effect": "Показывать текущий эффект",
+    "entity_diy_scene": "Своя сцена"
   },
   "light": {
     "white_warm": "Тёплый белый",
@@ -2914,7 +2915,8 @@
     "choose_effect": "Выбрать эффект",
     "music": "Режим музыки",
     "power": "Мощность",
-    "energy": "Энергия"
+    "energy": "Энергия",
+    "diy_scene": "Своя сцена"
   },
   "irrigation": {
     "name": "Автополив",

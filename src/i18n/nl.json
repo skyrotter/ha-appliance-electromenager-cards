@@ -1915,7 +1915,8 @@
     "entity_music": "Muziekmodus",
     "entity_connectivity": "Verbindingssensor",
     "show_effects": "Effectmenu tonen",
-    "show_effect": "Huidig effect tonen"
+    "show_effect": "Huidig effect tonen",
+    "entity_diy_scene": "Eigen scène"
   },
   "light": {
     "white_warm": "Warmwit",
@@ -3810,7 +3811,8 @@
     "choose_effect": "Kies een effect",
     "music": "Muziekmodus",
     "power": "Vermogen",
-    "energy": "Energie"
+    "energy": "Energie",
+    "diy_scene": "Eigen scène"
   },
   "irrigation": {
     "name": "Beregening",

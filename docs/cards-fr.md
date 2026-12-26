@@ -117,7 +117,7 @@ ink_yellow: sensor.mfc_j5955dw_yellow_ink_remaining
 
 **Piano numérique** (`custom:appliance-piano-card`) : au-dessus de 3 W l'écran s'allume, les touches jouent et des notes s'envolent ; veille entre 0,3 W et le seuil.
 
-**Projecteur d'étoiles / galaxie** : `custom:appliance-star-projector-card`, dessiné d'après le Govee H6095 mais utilisable avec tout projecteur vu comme une entité `light` (ou un simple `switch`). Allumé : faisceau, nuages colorés qui dérivent et étoiles qui scintillent, à la couleur et à la luminosité de la lampe ; éteint : fondu. Pendant un effet, la nébuleuse devient multicolore (la lampe n'indique pas ses vraies couleurs). Bouton marche / arrêt, luminosité, menu des effets (`entity_scene`, sinon les effets de la lampe), mode musique (`entity_music`, animation), hors ligne (`entity_connectivity`). `tiles_position: right` met les commandes à droite du projecteur. Voir [star-projector.md](cards/star-projector.md).
+**Projecteur d'étoiles / galaxie** : `custom:appliance-star-projector-card`, dessiné d'après le Govee H6095 mais utilisable avec tout projecteur vu comme une entité `light` (ou un simple `switch`). Allumé : faisceau, nuages colorés qui dérivent et étoiles qui scintillent, à la couleur et à la luminosité de la lampe ; éteint : fondu. Pendant un effet, la nébuleuse devient multicolore (la lampe n'indique pas ses vraies couleurs). Bouton marche / arrêt, luminosité, menu des effets (`entity_scene`, sinon les effets de la lampe), menu des scènes perso (`entity_diy_scene`), mode musique (`entity_music`, animation), hors ligne (`entity_connectivity`). `tiles_position: right` met les commandes à droite du projecteur. Voir [star-projector.md](cards/star-projector.md).
 
 ```yaml
 type: custom:appliance-star-projector-card

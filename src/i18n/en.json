@@ -1915,7 +1915,8 @@
     "entity_music": "Music mode",
     "entity_connectivity": "Connectivity sensor",
     "show_effects": "Show the effect menu",
-    "show_effect": "Show the current effect"
+    "show_effect": "Show the current effect",
+    "entity_diy_scene": "DIY scene"
   },
   "light": {
     "white_warm": "Warm white",
@@ -2984,7 +2985,8 @@
     "choose_effect": "Choose an effect",
     "music": "Music mode",
     "power": "Power",
-    "energy": "Energy"
+    "energy": "Energy",
+    "diy_scene": "DIY scene"
   },
   "irrigation": {
     "name": "Irrigation",

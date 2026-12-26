@@ -1915,7 +1915,8 @@
     "entity_music": "Modalità musica",
     "entity_connectivity": "Sensore di connettività",
     "show_effects": "Mostra il menu degli effetti",
-    "show_effect": "Mostra l'effetto attuale"
+    "show_effect": "Mostra l'effetto attuale",
+    "entity_diy_scene": "Scena personalizzata"
   },
   "light": {
     "white_warm": "Bianco caldo",
@@ -3782,7 +3783,8 @@
     "choose_effect": "Scegli un effetto",
     "music": "Modalità musica",
     "power": "Potenza",
-    "energy": "Energia"
+    "energy": "Energia",
+    "diy_scene": "Scena personalizzata"
   },
   "irrigation": {
     "name": "Irrigazione",

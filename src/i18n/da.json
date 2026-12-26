@@ -1915,7 +1915,8 @@
     "entity_music": "Musiktilstand",
     "entity_connectivity": "Forbindelsessensor",
     "show_effects": "Vis effektmenuen",
-    "show_effect": "Vis den aktuelle effekt"
+    "show_effect": "Vis den aktuelle effekt",
+    "entity_diy_scene": "Egen scene"
   },
   "light": {
     "white_warm": "Varm hvid",
@@ -3692,7 +3693,8 @@
     "choose_effect": "Vælg en effekt",
     "music": "Musiktilstand",
     "power": "Effekt",
-    "energy": "Energi"
+    "energy": "Energi",
+    "diy_scene": "Egen scene"
   },
   "irrigation": {
     "name": "Vanding",

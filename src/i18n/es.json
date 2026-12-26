@@ -1915,7 +1915,8 @@
     "entity_music": "Modo música",
     "entity_connectivity": "Sensor de conectividad",
     "show_effects": "Mostrar el menú de efectos",
-    "show_effect": "Mostrar el efecto actual"
+    "show_effect": "Mostrar el efecto actual",
+    "entity_diy_scene": "Escena personalizada"
   },
   "light": {
     "ceiling_globe": "Plafón globo",
@@ -2984,7 +2985,8 @@
     "choose_effect": "Elegir un efecto",
     "music": "Modo música",
     "power": "Potencia",
-    "energy": "Energía"
+    "energy": "Energía",
+    "diy_scene": "Escena personalizada"
   },
   "irrigation": {
     "name": "Riego",

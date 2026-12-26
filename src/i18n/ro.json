@@ -1915,7 +1915,8 @@
     "entity_music": "Mod muzică",
     "entity_connectivity": "Senzor de conectivitate",
     "show_effects": "Afișează meniul de efecte",
-    "show_effect": "Afișează efectul curent"
+    "show_effect": "Afișează efectul curent",
+    "entity_diy_scene": "Scenă personalizată"
   },
   "light": {
     "white_warm": "Alb cald",
@@ -3690,7 +3691,8 @@
     "choose_effect": "Alege un efect",
     "music": "Mod muzică",
     "power": "Putere",
-    "energy": "Energie"
+    "energy": "Energie",
+    "diy_scene": "Scenă personalizată"
   },
   "irrigation": {
     "name": "Irigații",

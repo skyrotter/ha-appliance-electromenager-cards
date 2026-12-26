@@ -1915,7 +1915,8 @@
     "entity_music": "Hudební režim",
     "entity_connectivity": "Senzor připojení",
     "show_effects": "Zobrazit nabídku efektů",
-    "show_effect": "Zobrazit aktuální efekt"
+    "show_effect": "Zobrazit aktuální efekt",
+    "entity_diy_scene": "Vlastní scéna"
   },
   "light": {
     "white_warm": "Teplá bílá",
@@ -3579,7 +3580,8 @@
     "choose_effect": "Vybrat efekt",
     "music": "Hudební režim",
     "power": "Výkon",
-    "energy": "Energie"
+    "energy": "Energie",
+    "diy_scene": "Vlastní scéna"
   },
   "irrigation": {
     "name": "Zavlažování",
