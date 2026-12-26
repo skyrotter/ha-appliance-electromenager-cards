@@ -219,6 +219,7 @@ Klicke auf eine Karte für ihre Optionen und Beispiele.
 | [LED-Lichterkette](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/plugs-piano-garland.md) | `custom:appliance-garland-card` |
 | [Sternen- / Galaxieprojektor (Govee H6095 und andere)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/star-projector.md) | `custom:appliance-star-projector-card` |
 | [Duftdiffusor (Rituals Perfume Genie und andere)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/perfume-diffuser.md) | `custom:appliance-perfume-diffuser-card` |
+| [Küchenabfall-Zerkleinerer (Dreame SF25 und andere)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/food-recycler.md) | `custom:appliance-food-recycler-card` |
 
 ### Rollläden und Jalousien
 
