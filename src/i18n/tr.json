@@ -1915,7 +1915,8 @@
     "entity_music": "Müzik modu",
     "entity_connectivity": "Bağlantı sensörü",
     "show_effects": "Efekt menüsünü göster",
-    "show_effect": "Geçerli efekti göster"
+    "show_effect": "Geçerli efekti göster",
+    "entity_diy_scene": "Özel sahne"
   },
   "light": {
     "white_warm": "Sıcak beyaz",
@@ -2984,7 +2985,8 @@
     "choose_effect": "Efekt seç",
     "music": "Müzik modu",
     "power": "Güç",
-    "energy": "Enerji"
+    "energy": "Enerji",
+    "diy_scene": "Özel sahne"
   },
   "irrigation": {
     "name": "Sulama",

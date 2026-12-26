@@ -2744,7 +2744,8 @@
     "entity_music": "Zene mód",
     "entity_connectivity": "Kapcsolatérzékelő",
     "show_effects": "Effektmenü megjelenítése",
-    "show_effect": "Aktuális effekt megjelenítése"
+    "show_effect": "Aktuális effekt megjelenítése",
+    "entity_diy_scene": "Egyéni jelenet"
   },
   "htpc": {
     "f_switch": "A PC dugalja (kapcsoló)",
@@ -3617,7 +3618,8 @@
     "choose_effect": "Effekt választása",
     "music": "Zene mód",
     "power": "Teljesítmény",
-    "energy": "Energia"
+    "energy": "Energia",
+    "diy_scene": "Egyéni jelenet"
   },
   "irrigation": {
     "name": "Öntözés",

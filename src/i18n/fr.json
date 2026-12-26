@@ -1915,7 +1915,8 @@
     "entity_music": "Mode musique",
     "entity_connectivity": "Capteur de connexion",
     "show_effects": "Afficher le menu des effets",
-    "show_effect": "Afficher l'effet en cours"
+    "show_effect": "Afficher l'effet en cours",
+    "entity_diy_scene": "Scène perso"
   },
   "light": {
     "white_warm": "Blanc chaud",
@@ -2984,7 +2985,8 @@
     "choose_effect": "Choisir un effet",
     "music": "Mode musique",
     "power": "Puissance",
-    "energy": "Énergie"
+    "energy": "Énergie",
+    "diy_scene": "Scène perso"
   },
   "irrigation": {
     "name": "Arrosage",

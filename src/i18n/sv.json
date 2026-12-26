@@ -1915,7 +1915,8 @@
     "entity_music": "Musikläge",
     "entity_connectivity": "Anslutningssensor",
     "show_effects": "Visa effektmenyn",
-    "show_effect": "Visa aktuell effekt"
+    "show_effect": "Visa aktuell effekt",
+    "entity_diy_scene": "Egen scen"
   },
   "light": {
     "white_warm": "Varmvit",
@@ -2984,7 +2985,8 @@
     "choose_effect": "Välj en effekt",
     "music": "Musikläge",
     "power": "Effekt",
-    "energy": "Energi"
+    "energy": "Energi",
+    "diy_scene": "Egen scen"
   },
   "irrigation": {
     "name": "Bevattning",

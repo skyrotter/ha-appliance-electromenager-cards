@@ -1915,7 +1915,8 @@
     "entity_music": "Режим музики",
     "entity_connectivity": "Датчик з’єднання",
     "show_effects": "Показувати меню ефектів",
-    "show_effect": "Показувати поточний ефект"
+    "show_effect": "Показувати поточний ефект",
+    "entity_diy_scene": "Власна сцена"
   },
   "light": {
     "ceiling_globe": "Стельовий світильник-куля",
@@ -2914,7 +2915,8 @@
     "choose_effect": "Вибрати ефект",
     "music": "Режим музики",
     "power": "Потужність",
-    "energy": "Енергія"
+    "energy": "Енергія",
+    "diy_scene": "Власна сцена"
   },
   "irrigation": {
     "name": "Зрошення",

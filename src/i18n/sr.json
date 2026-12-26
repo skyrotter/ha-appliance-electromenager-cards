@@ -1915,7 +1915,8 @@
     "entity_music": "Музички режим",
     "entity_connectivity": "Сензор везе",
     "show_effects": "Прикажи мени ефеката",
-    "show_effect": "Прикажи тренутни ефекат"
+    "show_effect": "Прикажи тренутни ефекат",
+    "entity_diy_scene": "Сопствена сцена"
   },
   "light": {
     "white_warm": "Топло бела",
@@ -2984,7 +2985,8 @@
     "choose_effect": "Изабери ефекат",
     "music": "Музички режим",
     "power": "Снага",
-    "energy": "Енергија"
+    "energy": "Енергија",
+    "diy_scene": "Сопствена сцена"
   },
   "irrigation": {
     "name": "Наводњавање",

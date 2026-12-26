@@ -3,7 +3,8 @@
  * Dessin : le projecteur, son faisceau, une nébuleuse (nuages tirés d'une vraie projection, teintés et animés) et des étoiles.
  * La nébuleuse prend la couleur de la lampe et suit sa luminosité ; pendant un effet elle devient multicolore (la lampe n'indique pas ses couleurs) ;
  * mode musique (entity_music) : elle pulse et la grille du haut-parleur s'illumine (animation, pas une mesure du son).
- * Commandes : marche / arrêt, luminosité, mode musique, menu des effets (entity_scene, sinon effect_list de la lampe).
+ * Commandes : marche / arrêt, luminosité, mode musique, menu des effets (entity_scene, sinon effect_list de la lampe),
+ * menu des scènes perso (entity_diy_scene).
  */
 (() => {
   const TAG = 'appliance-star-projector-card';
@@ -28,6 +29,7 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
 .ctl button.on{background:rgb(var(--sp-c));color:var(--sp-ink,#1b1b1b);box-shadow:0 0 12px rgba(var(--sp-c),.55)}
 .ctl button:disabled{opacity:.4;cursor:default}
 .ctl input{flex:1 1 auto;min-width:50px;max-width:180px;accent-color:rgb(var(--sp-c));cursor:pointer}
+.ctl output{flex:none;min-width:36px;text-align:right;font-size:12px;font-weight:600;color:var(--primary-text-color);font-variant-numeric:tabular-nums}
 .fxs{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:6px;color:var(--secondary-text-color);--mdc-icon-size:18px}
 .fxs select{flex:1 1 auto;min-width:0;max-width:260px;height:32px;border-radius:10px;border:1px solid color-mix(in srgb,var(--primary-text-color) 18%,transparent);padding:0 8px;background:var(--secondary-background-color,#2a2a2c);color:var(--primary-text-color);font:500 12px var(--paper-font-body1_-_font-family,Roboto,sans-serif);cursor:pointer;text-overflow:ellipsis}
 .fxs select:disabled{opacity:.5;cursor:default}
@@ -42,12 +44,18 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
 .tile .v small{font-size:10px;font-weight:400;color:var(--secondary-text-color);margin-left:2px}
 .tile.hide{display:none}
 /* tuiles à droite ou à gauche : les commandes se rangent avec elles, à côté du projecteur */
-:host([tiles-pos="right"]) ha-card.ac-tp>.ac-ill,:host([tiles-pos="left"]) ha-card.ac-tp>.ac-ill{grid-row:2/5}
+:host([tiles-pos="right"]) ha-card.ac-tp>.ac-ill,:host([tiles-pos="left"]) ha-card.ac-tp>.ac-ill{grid-row:2/6}
 :host([tiles-pos="right"]) ha-card.ac-tp>.ctl,:host([tiles-pos="right"]) ha-card.ac-tp>.fxs{grid-column:2}
 :host([tiles-pos="left"]) ha-card.ac-tp>.ctl,:host([tiles-pos="left"]) ha-card.ac-tp>.fxs{grid-column:1}
 :host([tiles-pos="right"]) ha-card.ac-tp>.ctl,:host([tiles-pos="left"]) ha-card.ac-tp>.ctl{grid-row:2}
 :host([tiles-pos="right"]) ha-card.ac-tp>.fxs,:host([tiles-pos="left"]) ha-card.ac-tp>.fxs{grid-row:3}
-:host([tiles-pos="right"]) ha-card.ac-tp>.ac-tl,:host([tiles-pos="left"]) ha-card.ac-tp>.ac-tl{grid-row:4;margin-top:6px;grid-template-columns:repeat(auto-fit,minmax(62px,1fr))}
+:host([tiles-pos="right"]) ha-card.ac-tp>.fxs.diy,:host([tiles-pos="left"]) ha-card.ac-tp>.fxs.diy{grid-row:4}
+:host([tiles-pos="right"]) ha-card.ac-tp>.ac-tl,:host([tiles-pos="left"]) ha-card.ac-tp>.ac-tl{grid-row:5;margin-top:6px;grid-template-columns:repeat(auto-fit,minmax(62px,1fr))}
+/* carte étroite : le curseur et son pourcentage passent sous les boutons au lieu de déborder */
+:host([tiles-pos="right"]) .ctl,:host([tiles-pos="left"]) .ctl{flex-wrap:wrap;gap:6px}
+:host([tiles-pos="right"]) .ctl button,:host([tiles-pos="left"]) .ctl button{padding:0 8px}
+:host([tiles-pos="right"]) .ctl input,:host([tiles-pos="left"]) .ctl input{order:2;flex-basis:50px}
+:host([tiles-pos="right"]) .ctl output,:host([tiles-pos="left"]) .ctl output{order:3}
 /* ---- illustration ---- */
 .proj{opacity:0;transition:opacity 1.8s ease}
 .on .proj{opacity:calc(.3 + var(--sp-b) * .7)}
@@ -81,7 +89,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 .compact svg{flex:1 1 0;min-height:40px;width:calc(100% * min(1,var(--illus-scale,1)));max-width:none;height:auto;margin-top:3px}
 .compact .ctl{margin-top:4px}.compact .ctl button{height:24px;font-size:10px;--mdc-icon-size:14px}
 .compact .tiles{margin-top:4px;gap:4px}.compact .tile{padding:2px 5px;border-radius:8px}.compact .tile .v{font-size:12px;line-height:15px}
-.compact .fxs{margin-top:4px}.compact .fxs select{height:24px;font-size:11px}
+.compact .ctl output{font-size:10px;min-width:30px}.compact .fxs{margin-top:4px}.compact .fxs select{height:24px;font-size:11px}
 `;
 
   // Dessin : repères 300 × 200. Étoiles : [x, y, rayon, retard, laser vert]
@@ -145,14 +153,14 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const entity = ids.find((i) => /^light\./.test(i) && /(star|galax|nebula|etoile|sternen|aurora).*(proj|light|lamp)|(proj|lamp).*(star|galax|nebula|etoile|sternen)|h609[0-9]/i.test(i)) || '';
       if (!entity) return { entity: ids.find((i) => /^light\./.test(i)) || '' };
       const base = entity.split('.')[1], has = (id) => (ids.includes(id) ? id : '');
-      const o = { entity, entity_scene: has(`select.${base}_scene`), entity_music: has(`switch.${base}_music_mode`), entity_connectivity: has(`binary_sensor.${base}_connectivity`) };
+      const o = { entity, entity_scene: has(`select.${base}_scene`), entity_diy_scene: has(`select.${base}_diy_scene`), entity_music: has(`switch.${base}_music_mode`), entity_connectivity: has(`binary_sensor.${base}_connectivity`) };
       return Object.fromEntries(Object.entries(o).filter(([, v]) => v));
     }
     setConfig(c) {
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       this._c = { show_status: true, show_controls: true, show_effects: true, show_brightness: true, show_effect: true, show_power: true, show_energy: true, ...c };
-      this._built = false;
+      this._built = false; this._pend = {};
       if (this._hass) this._render();
     }
     set hass(h) { const ch = this._c && window.applianceChanged(this, h, this._c); this._hass = h; if (ch && !this._dragging) this._render(); }
@@ -170,17 +178,17 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     _dom(id) { return String(id || '').split('.')[0]; }
     _toggle(id) { const d = this._dom(id); this._hass.callService(['light', 'switch', 'input_boolean'].includes(d) ? d : 'homeassistant', 'toggle', { entity_id: id }); }
 
-    // effets : entity_scene (select / input_select), sinon effect_list de la lampe
-    _effects() {
-      const c = this._c, s = this._st(c.entity_scene || c.entity), a = (s && s.attributes) || {};
-      const list = c.entity_scene ? a.options : a.effect_list, cur = c.entity_scene ? s && s.state : a.effect;
+    // menus : effets (entity_scene, sinon effect_list de la lampe) et scènes perso (entity_diy_scene)
+    _menu(kind) {
+      const c = this._c, id = kind === 'diy' ? c.entity_diy_scene : c.entity_scene, s = this._st(id || (kind === 'diy' ? '' : c.entity)), a = (s && s.attributes) || {};
+      const list = id ? a.options : a.effect_list, cur = id ? s && s.state : a.effect;
       return { list: Array.isArray(list) ? list.map(String) : [], cur: NOFX_RE.test(String(cur ?? '')) ? '' : String(cur) };
     }
-    _setEffect(v) {
-      const c = this._c; if (!v) return;
-      if (c.entity_scene) this._hass.callService(this._dom(c.entity_scene), 'select_option', { entity_id: c.entity_scene, option: v });
+    _choose(kind, v) {
+      const c = this._c, id = kind === 'diy' ? c.entity_diy_scene : c.entity_scene; if (!v) return;
+      if (id) this._hass.callService(this._dom(id), 'select_option', { entity_id: id, option: v });
       else this._hass.callService('light', 'turn_on', { entity_id: c.entity, effect: v });
-      this._pend = { v, t: Date.now() }; // choix affiché en attendant que Home Assistant suive
+      this._pend[kind] = { v, t: Date.now() }; // choix affiché en attendant que Home Assistant suive
     }
 
     _build() {
@@ -188,17 +196,19 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       root.innerHTML = `<style>${CSS}</style><ha-card>
         <div class="head"><div class="title" id="sptitle"></div><div class="badge" id="spbadge"></div></div>
         ${SVG(esc(c.name || this._t('name')))}
-        <div class="ctl" id="spctl"><button id="sppw" type="button"><ha-icon icon="mdi:power"></ha-icon></button><input id="spbr" class="hide" type="range" min="1" max="100" step="1" aria-label="${esc(this._t('brightness'))}"><button id="spmu" class="hide" type="button"><ha-icon icon="mdi:music"></ha-icon></button></div>
+        <div class="ctl" id="spctl"><button id="sppw" type="button"><ha-icon icon="mdi:power"></ha-icon></button><input id="spbr" class="hide" type="range" min="1" max="100" step="1" aria-label="${esc(this._t('brightness'))}"><output id="sppc" class="hide"></output><button id="spmu" class="hide" type="button"><ha-icon icon="mdi:music"></ha-icon></button></div>
         <label class="fxs hide" id="spfx"><ha-icon icon="mdi:creation"></ha-icon><select id="spsel" aria-label="${esc(this._t('effect'))}"></select></label>
+        <label class="fxs diy hide" id="spdiy"><ha-icon icon="mdi:palette"></ha-icon><select id="spdsel" aria-label="${esc(this._l('diy_scene'))}"></select></label>
         <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
       </ha-card>`;
       window.applianceBindIllus(this, root.querySelector('svg'), () => this._more(c.entity));
       root.getElementById('sppw').addEventListener('click', () => this._toggle(c.entity));
       root.getElementById('spmu').addEventListener('click', () => this._toggle(c.entity_music));
       const br = root.getElementById('spbr');
-      br.addEventListener('input', () => { this._dragging = true; });
+      br.addEventListener('input', () => { this._dragging = true; root.getElementById('sppc').textContent = `${br.value} %`; });
       br.addEventListener('change', () => { this._dragging = false; this._hass.callService('light', 'turn_on', { entity_id: c.entity, brightness_pct: Number(br.value) }); });
-      root.getElementById('spsel').addEventListener('change', (e) => this._setEffect(e.target.value));
+      root.getElementById('spsel').addEventListener('change', (e) => this._choose('fx', e.target.value));
+      root.getElementById('spdsel').addEventListener('change', (e) => this._choose('diy', e.target.value));
       const tgt = { brightness: c.entity, effect: c.entity_scene || c.entity, power: c.entity_power, energy: c.entity_energy };
       root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => this._more(tgt[el.dataset.k])));
       this._root = root; this._card = root.querySelector('ha-card'); this._built = true;
@@ -228,8 +238,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const isLight = this._dom(c.entity) === 'light';
       const dimmable = isLight && (Array.isArray(a.supported_color_modes) ? a.supported_color_modes.some((m) => m !== 'onoff') : a.brightness != null);
       const bri = a.brightness != null ? Math.max(0, Math.min(1, Number(a.brightness) / 255)) : 1;
-      const { list, cur } = this._effects(), mu = this._st(c.entity_music), music = !!mu && ON_RE.test(String(mu.state));
-      const fx = st === 'on' && !!cur && !c.color;
+      const { list, cur } = this._menu('fx'), diy = this._menu('diy'), mu = this._st(c.entity_music), music = !!mu && ON_RE.test(String(mu.state));
+      const fx = st === 'on' && !!(cur || diy.cur) && !c.color;
       card.className = `${st}${fx ? ' fx' : ''}${st === 'on' && music ? ' music' : ''}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}${card.classList.contains('ac-tp') ? ' ac-tp' : ''}`;
       // sans effet : trois nuances proches de la couleur de la lampe ; avec effet : trois teintes éloignées
       const col = st === 'on' || !this._last ? this._color(a) : this._last, base = fx && Math.max(...col) - Math.min(...col) < 40 ? [138, 107, 255] : col;
@@ -248,18 +258,21 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       pw.classList.toggle('on', st === 'on'); pw.setAttribute('aria-pressed', String(st === 'on')); pw.disabled = no;
       pw.title = this._t(st === 'on' ? 'turn_off' : 'turn_on'); pw.setAttribute('aria-label', pw.title);
       br.classList.toggle('hide', !dimmable); br.disabled = st !== 'on';
-      if (!this._dragging) br.value = String(Math.round(bri * 100));
+      const pc = r.getElementById('sppc'); pc.classList.toggle('hide', !dimmable || st !== 'on');
+      if (!this._dragging) { br.value = String(Math.round(bri * 100)); pc.textContent = `${br.value} %`; }
       mb.classList.toggle('hide', !mu); mb.classList.toggle('on', music); mb.setAttribute('aria-pressed', String(music)); mb.disabled = no || (!!mu && BAD_RE.test(String(mu.state)));
       mb.title = this._l('music'); mb.setAttribute('aria-label', mb.title);
-      const p = this._pend, shown = p && p.t > Date.now() - 5000 && p.v !== cur ? p.v : cur;
-      if (p && shown === cur) this._pend = null;
-      const sel = r.getElementById('spsel'), opts = list.filter((o) => !NOFX_RE.test(o) || o === cur), sig = JSON.stringify([opts, shown && !opts.includes(shown) ? shown : '']);
-      r.getElementById('spfx').classList.toggle('hide', c.show_controls === false || c.show_effects === false || !opts.length);
-      if (sel.dataset.sig !== sig) {
-        sel.dataset.sig = sig;
-        sel.innerHTML = `<option value="" disabled>${esc(this._t('choose_effect'))}</option>` + (shown && !opts.includes(shown) ? [shown, ...opts] : opts).map((o) => `<option value="${esc(o)}">${esc(o)}</option>`).join('');
-      }
-      sel.value = shown; sel.disabled = no;
+      [['fx', 'spfx', 'spsel', list, cur, this._t('choose_effect'), c.show_effects], ['diy', 'spdiy', 'spdsel', diy.list, diy.cur, this._l('diy_scene')]].forEach(([kind, box, id, all, now, hint, show]) => {
+        const p = this._pend[kind], shown = p && p.t > Date.now() - 5000 && p.v !== now ? p.v : now;
+        if (p && shown === now) this._pend[kind] = null;
+        const sel = r.getElementById(id), opts = shown && !all.includes(shown) ? [shown, ...all] : all, sig = JSON.stringify(opts);
+        r.getElementById(box).classList.toggle('hide', c.show_controls === false || show === false || !opts.length);
+        if (sel.dataset.sig !== sig) {
+          sel.dataset.sig = sig;
+          sel.innerHTML = `<option value="" disabled>${esc(hint)}</option>` + opts.map((o) => `<option value="${esc(o)}">${esc(o)}</option>`).join('');
+        }
+        sel.value = shown; sel.disabled = no;
+      });
 
       // tuiles
       const V = {
@@ -303,7 +316,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         ...window.applianceTileFields(this._hass),
         { name: 'extra_tiles', selector: { object: {} } },
         ...(window.applianceControlFields || []), // extra_controls (#1027)
-        ent('entity', ['light', 'switch', 'input_boolean']), ent('entity_scene', ['select', 'input_select']), ent('entity_music', ['switch', 'input_boolean']), ent('entity_connectivity', ['binary_sensor', 'device_tracker']),
+        ent('entity', ['light', 'switch', 'input_boolean']), ent('entity_scene', ['select', 'input_select']), ent('entity_diy_scene', ['select', 'input_select']), ent('entity_music', ['switch', 'input_boolean']), ent('entity_connectivity', ['binary_sensor', 'device_tracker']),
         { name: 'color', selector: { text: {} } },
         ent('entity_power', 'sensor'), ent('entity_energy', 'sensor'),
         ...window.applianceActionFields,

@@ -1915,7 +1915,8 @@
     "entity_music": "Musikkmodus",
     "entity_connectivity": "Tilkoblingssensor",
     "show_effects": "Vis effektmenyen",
-    "show_effect": "Vis gjeldende effekt"
+    "show_effect": "Vis gjeldende effekt",
+    "entity_diy_scene": "Egen scene"
   },
   "light": {
     "white_warm": "Varmhvit",
@@ -3728,7 +3729,8 @@
     "choose_effect": "Velg en effekt",
     "music": "Musikkmodus",
     "power": "Effekt",
-    "energy": "Energi"
+    "energy": "Energi",
+    "diy_scene": "Egen scene"
   },
   "irrigation": {
     "name": "Vanning",

@@ -1915,7 +1915,8 @@
     "entity_music": "Musikmodus",
     "entity_connectivity": "Verbindungssensor",
     "show_effects": "Effektmenü anzeigen",
-    "show_effect": "Aktuellen Effekt anzeigen"
+    "show_effect": "Aktuellen Effekt anzeigen",
+    "entity_diy_scene": "Eigene Szene"
   },
   "light": {
     "white_warm": "Warmweiß",
@@ -2893,7 +2894,8 @@
     "choose_effect": "Effekt wählen",
     "music": "Musikmodus",
     "power": "Leistung",
-    "energy": "Energie"
+    "energy": "Energie",
+    "diy_scene": "Eigene Szene"
   },
   "irrigation": {
     "name": "Bewässerung",

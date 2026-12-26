@@ -1915,7 +1915,8 @@
     "entity_music": "Tryb muzyczny",
     "entity_connectivity": "Czujnik łączności",
     "show_effects": "Pokaż menu efektów",
-    "show_effect": "Pokaż bieżący efekt"
+    "show_effect": "Pokaż bieżący efekt",
+    "entity_diy_scene": "Własna scena"
   },
   "light": {
     "white_warm": "Biały ciepły",
@@ -3579,7 +3580,8 @@
     "choose_effect": "Wybierz efekt",
     "music": "Tryb muzyczny",
     "power": "Moc",
-    "energy": "Energia"
+    "energy": "Energia",
+    "diy_scene": "Własna scena"
   },
   "irrigation": {
     "name": "Nawadnianie",

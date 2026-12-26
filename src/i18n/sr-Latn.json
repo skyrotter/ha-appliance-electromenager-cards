@@ -1915,7 +1915,8 @@
     "entity_music": "Muzički režim",
     "entity_connectivity": "Senzor veze",
     "show_effects": "Prikaži meni efekata",
-    "show_effect": "Prikaži trenutni efekat"
+    "show_effect": "Prikaži trenutni efekat",
+    "entity_diy_scene": "Sopstvena scena"
   },
   "light": {
     "white_warm": "Toplo bela",
@@ -2984,7 +2985,8 @@
     "choose_effect": "Izaberi efekat",
     "music": "Muzički režim",
     "power": "Snaga",
-    "energy": "Energija"
+    "energy": "Energija",
+    "diy_scene": "Sopstvena scena"
   },
   "irrigation": {
     "name": "Navodnjavanje",
