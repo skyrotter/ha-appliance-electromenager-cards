@@ -217,6 +217,7 @@ Pulsa una tarjeta para ver sus opciones y ejemplos (documentación en inglés).
 | [Plafón globo](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/lights.md) | `custom:appliance-ceiling-globe-card` |
 | [Árbol de Navidad](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/lights.md) | `custom:appliance-christmas-tree-card` |
 | [Guirnalda de luces LED](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/plugs-piano-garland.md) | `custom:appliance-garland-card` |
+| [Proyector de estrellas / galaxia (Govee H6095 y otros)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/star-projector.md) | `custom:appliance-star-projector-card` |
 
 ### Persianas y toldos
 

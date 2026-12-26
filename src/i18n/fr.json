@@ -1910,7 +1910,12 @@
     "fireplace_vented": "Avec conduit",
     "ignition_power": "Allumage au-dessus de (W)",
     "co_alert": "Alerte CO à partir de (ppm)",
-    "start_confirmation": "Confirmer avant l'allumage"
+    "start_confirmation": "Confirmer avant l'allumage",
+    "entity_scene": "Liste des scènes / effets",
+    "entity_music": "Mode musique",
+    "entity_connectivity": "Capteur de connexion",
+    "show_effects": "Afficher le menu des effets",
+    "show_effect": "Afficher l'effet en cours"
   },
   "light": {
     "white_warm": "Blanc chaud",
@@ -2962,6 +2967,22 @@
     "effect": "Effet",
     "none": "Aucun",
     "next_effect": "Effet suivant",
+    "power": "Puissance",
+    "energy": "Énergie"
+  },
+  "star_projector": {
+    "name": "Projecteur d'étoiles",
+    "on": "Allumé",
+    "off": "Éteint",
+    "unavailable": "Indisponible",
+    "offline": "Hors ligne",
+    "turn_on": "Allumer",
+    "turn_off": "Éteindre",
+    "brightness": "Luminosité",
+    "effect": "Effet",
+    "none": "Aucun",
+    "choose_effect": "Choisir un effet",
+    "music": "Mode musique",
     "power": "Puissance",
     "energy": "Énergie"
   },

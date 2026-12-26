@@ -1910,7 +1910,12 @@
     "fireplace_vented": "Met rookkanaal",
     "ignition_power": "Ontsteking boven (W)",
     "co_alert": "CO-alarm vanaf (ppm)",
-    "start_confirmation": "Bevestigen voor aansteken"
+    "start_confirmation": "Bevestigen voor aansteken",
+    "entity_scene": "Lijst met scènes / effecten",
+    "entity_music": "Muziekmodus",
+    "entity_connectivity": "Verbindingssensor",
+    "show_effects": "Effectmenu tonen",
+    "show_effect": "Huidig effect tonen"
   },
   "light": {
     "white_warm": "Warmwit",
@@ -3788,6 +3793,22 @@
     "effect": "Effect",
     "none": "Geen",
     "next_effect": "Volgend effect",
+    "power": "Vermogen",
+    "energy": "Energie"
+  },
+  "star_projector": {
+    "name": "Sterrenprojector",
+    "on": "Aan",
+    "off": "Uit",
+    "unavailable": "Niet beschikbaar",
+    "offline": "Offline",
+    "turn_on": "Inschakelen",
+    "turn_off": "Uitschakelen",
+    "brightness": "Helderheid",
+    "effect": "Effect",
+    "none": "Geen",
+    "choose_effect": "Kies een effect",
+    "music": "Muziekmodus",
     "power": "Vermogen",
     "energy": "Energie"
   },

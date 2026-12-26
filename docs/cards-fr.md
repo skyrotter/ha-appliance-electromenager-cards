@@ -117,6 +117,15 @@ ink_yellow: sensor.mfc_j5955dw_yellow_ink_remaining
 
 **Piano numérique** (`custom:appliance-piano-card`) : au-dessus de 3 W l'écran s'allume, les touches jouent et des notes s'envolent ; veille entre 0,3 W et le seuil.
 
+**Projecteur d'étoiles / galaxie** : `custom:appliance-star-projector-card`, dessiné d'après le Govee H6095 mais utilisable avec tout projecteur vu comme une entité `light` (ou un simple `switch`). Allumé : faisceau, nuages colorés qui dérivent et étoiles qui scintillent, à la couleur et à la luminosité de la lampe ; éteint : fondu. Pendant un effet, la nébuleuse devient multicolore (la lampe n'indique pas ses vraies couleurs). Bouton marche / arrêt, luminosité, menu des effets (`entity_scene`, sinon les effets de la lampe), mode musique (`entity_music`, animation), hors ligne (`entity_connectivity`). `tiles_position: right` met les commandes à droite du projecteur. Voir [star-projector.md](cards/star-projector.md).
+
+```yaml
+type: custom:appliance-star-projector-card
+entity: light.projecteur_etoiles
+entity_scene: select.projecteur_etoiles_scene
+entity_music: switch.projecteur_etoiles_mode_musique
+```
+
 **Guirlande LED** (`custom:appliance-garland-card`) : globes en festons sous une poutre de terrasse. Avec une entité `light` (ou une prise au-dessus de 1 W), la scène passe en nuit et les globes brillent en arc-en-ciel. Une couleur choisie sur la lumière (autre que le blanc chaud) sans effet les allume de cette couleur ; la luminosité règle le halo ; l'effet en cours s'affiche dans une tuile. `multicolor: false` utilise toujours la couleur de la lumière. Le bouton marche/arrêt pilote la lumière. Voir [plugs-piano-garland.md](cards/plugs-piano-garland.md).
 
 **Compteur d'eau** (`custom:appliance-water-meter-card`) : compteur laiton à cadran bleu, totalisateur m³ (noir) et litres (rouge), étoile de débit qui tourne selon le débit, eau qui circule dans les tuyaux. Tous les capteurs sont facultatifs : `entity_index` (m³, L, gal, ft³ convertis), `entity_flow` (L/min, L/h, m³/h, gal/min convertis ; **sans lui, le débit est calculé à partir de l'index**), `entity_today`, `entity_cost`, `entity_leak` (détecteur de fuite : une entité **ou une liste**, le bandeau nomme les sondes mouillées), `entity_temperature` et `entity_pressure` (tuiles ; pression sans conversion), `freeze_threshold` (alerte « Risque de gel » sous ce seuil en °C, 3 par défaut, 0 = désactivée), `entity_valve` (vanne d'arrêt : bouton Fermer / Ouvrir la vanne). Sans détecteur : « Fuite possible » si l'eau coule sans interruption plus de `leak_minutes` (60 min). Voir [water-meter.md](cards/water-meter.md).

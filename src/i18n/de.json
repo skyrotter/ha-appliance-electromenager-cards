@@ -1910,7 +1910,12 @@
     "fireplace_vented": "Mit Abzug",
     "ignition_power": "Zündung über (W)",
     "co_alert": "CO-Alarm ab (ppm)",
-    "start_confirmation": "Vor dem Anzünden bestätigen"
+    "start_confirmation": "Vor dem Anzünden bestätigen",
+    "entity_scene": "Szenen- / Effektliste",
+    "entity_music": "Musikmodus",
+    "entity_connectivity": "Verbindungssensor",
+    "show_effects": "Effektmenü anzeigen",
+    "show_effect": "Aktuellen Effekt anzeigen"
   },
   "light": {
     "white_warm": "Warmweiß",
@@ -2871,6 +2876,22 @@
     "effect": "Effekt",
     "none": "Keiner",
     "next_effect": "Nächster Effekt",
+    "power": "Leistung",
+    "energy": "Energie"
+  },
+  "star_projector": {
+    "name": "Sternenprojektor",
+    "on": "Ein",
+    "off": "Aus",
+    "unavailable": "Nicht verfügbar",
+    "offline": "Offline",
+    "turn_on": "Einschalten",
+    "turn_off": "Ausschalten",
+    "brightness": "Helligkeit",
+    "effect": "Effekt",
+    "none": "Keiner",
+    "choose_effect": "Effekt wählen",
+    "music": "Musikmodus",
     "power": "Leistung",
     "energy": "Energie"
   },

@@ -1910,7 +1910,12 @@
     "fireplace_vented": "З димоходом",
     "ignition_power": "Розпалювання вище (Вт)",
     "co_alert": "Тривога CO від (ppm)",
-    "start_confirmation": "Підтверджувати розпалювання"
+    "start_confirmation": "Підтверджувати розпалювання",
+    "entity_scene": "Список сцен / ефектів",
+    "entity_music": "Режим музики",
+    "entity_connectivity": "Датчик з’єднання",
+    "show_effects": "Показувати меню ефектів",
+    "show_effect": "Показувати поточний ефект"
   },
   "light": {
     "ceiling_globe": "Стельовий світильник-куля",
@@ -2892,6 +2897,22 @@
     "effect": "Ефект",
     "none": "Немає",
     "next_effect": "Наступний ефект",
+    "power": "Потужність",
+    "energy": "Енергія"
+  },
+  "star_projector": {
+    "name": "Проєктор зоряного неба",
+    "on": "Увімк.",
+    "off": "Вимк.",
+    "unavailable": "Недоступно",
+    "offline": "Не в мережі",
+    "turn_on": "Увімкнути",
+    "turn_off": "Вимкнути",
+    "brightness": "Яскравість",
+    "effect": "Ефект",
+    "none": "Немає",
+    "choose_effect": "Вибрати ефект",
+    "music": "Режим музики",
     "power": "Потужність",
     "energy": "Енергія"
   },

@@ -90,7 +90,7 @@
     energy: 'solar solar-house energy-monitor battery solarbank ev-charger tesla linky water-meter heat-meter gas-meter gas-cylinder electric-meter ups smart-plug simple-switch power-strip phone-charger tool-charger',
     water: 'pool-pump dosing-pump pool-robot jacuzzi inflatable-spa sauna aquarium reef-aquarium irrigation rain-gauge plant-monitor water-pump industrial-pump sump-pump rainwater-tank water-valve smart-tap water-softener water-filter robot-mower-solo',
     security: 'barrier sliding-gate swing-gate garage-door mailbox smart-lock door-sensor motion-sensor alarm-keypad smoke-detector leak-detector camera nvr video-doorbell',
-    lighting: 'light-bulb color-bulb filament-bulb pendant-light pendant-cluster desk-lamp floor-lamp chandelier garden-spotlight pool-spot ceiling-spot ceiling-globe christmas-tree garland led-strip hue-sync-box',
+    lighting: 'light-bulb color-bulb filament-bulb pendant-light pendant-cluster desk-lamp floor-lamp chandelier garden-spotlight pool-spot ceiling-spot ceiling-globe christmas-tree garland led-strip star-projector hue-sync-box',
     shutters: 'roller-shutter sliding-curtain venetian-blind swing-shutter pergola roof-window window awning double-awning',
     media: 'tv htpc projector-screen projector-lift av-receiver soundbar smart-speaker ps5 xbox-one switch2 tv-box piano elliptical exercise-bike rowing-machine treadmill',
     it: 'server-rack mini-pc nas internet-box starlink desktop-pc monitor laptop printer printer-3d raspberry-pi poe-switch zigbee-coordinator gateway wall-tablet',

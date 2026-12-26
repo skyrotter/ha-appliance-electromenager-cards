@@ -1910,7 +1910,12 @@
     "fireplace_vented": "Med rökkanal",
     "ignition_power": "Tändning över (W)",
     "co_alert": "CO-larm från (ppm)",
-    "start_confirmation": "Bekräfta före tändning"
+    "start_confirmation": "Bekräfta före tändning",
+    "entity_scene": "Lista över scener / effekter",
+    "entity_music": "Musikläge",
+    "entity_connectivity": "Anslutningssensor",
+    "show_effects": "Visa effektmenyn",
+    "show_effect": "Visa aktuell effekt"
   },
   "light": {
     "white_warm": "Varmvit",
@@ -2962,6 +2967,22 @@
     "effect": "Effekt",
     "none": "Ingen",
     "next_effect": "Nästa effekt",
+    "power": "Effekt",
+    "energy": "Energi"
+  },
+  "star_projector": {
+    "name": "Stjärnprojektor",
+    "on": "På",
+    "off": "Av",
+    "unavailable": "Otillgänglig",
+    "offline": "Offline",
+    "turn_on": "Slå på",
+    "turn_off": "Slå av",
+    "brightness": "Ljusstyrka",
+    "effect": "Effekt",
+    "none": "Ingen",
+    "choose_effect": "Välj en effekt",
+    "music": "Musikläge",
     "power": "Effekt",
     "energy": "Energi"
   },

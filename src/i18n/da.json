@@ -1910,7 +1910,12 @@
     "fireplace_vented": "Med aftræk",
     "ignition_power": "Tænding over (W)",
     "co_alert": "CO-alarm fra (ppm)",
-    "start_confirmation": "Bekræft før tænding"
+    "start_confirmation": "Bekræft før tænding",
+    "entity_scene": "Liste over scener / effekter",
+    "entity_music": "Musiktilstand",
+    "entity_connectivity": "Forbindelsessensor",
+    "show_effects": "Vis effektmenuen",
+    "show_effect": "Vis den aktuelle effekt"
   },
   "light": {
     "white_warm": "Varm hvid",
@@ -3670,6 +3675,22 @@
     "effect": "Effekt",
     "none": "Ingen",
     "next_effect": "Næste effekt",
+    "power": "Effekt",
+    "energy": "Energi"
+  },
+  "star_projector": {
+    "name": "Stjerneprojektor",
+    "on": "Tændt",
+    "off": "Slukket",
+    "unavailable": "Utilgængelig",
+    "offline": "Offline",
+    "turn_on": "Tænd",
+    "turn_off": "Sluk",
+    "brightness": "Lysstyrke",
+    "effect": "Effekt",
+    "none": "Ingen",
+    "choose_effect": "Vælg en effekt",
+    "music": "Musiktilstand",
     "power": "Effekt",
     "energy": "Energi"
   },

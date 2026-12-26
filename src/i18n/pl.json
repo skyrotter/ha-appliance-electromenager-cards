@@ -1910,7 +1910,12 @@
     "fireplace_vented": "Z przewodem spalinowym",
     "ignition_power": "Zapłon powyżej (W)",
     "co_alert": "Alarm CO od (ppm)",
-    "start_confirmation": "Potwierdź przed rozpaleniem"
+    "start_confirmation": "Potwierdź przed rozpaleniem",
+    "entity_scene": "Lista scen / efektów",
+    "entity_music": "Tryb muzyczny",
+    "entity_connectivity": "Czujnik łączności",
+    "show_effects": "Pokaż menu efektów",
+    "show_effect": "Pokaż bieżący efekt"
   },
   "light": {
     "white_warm": "Biały ciepły",
@@ -3557,6 +3562,22 @@
     "effect": "Efekt",
     "none": "Brak",
     "next_effect": "Następny efekt",
+    "power": "Moc",
+    "energy": "Energia"
+  },
+  "star_projector": {
+    "name": "Projektor gwiazd",
+    "on": "Włączona",
+    "off": "Wyłączona",
+    "unavailable": "Niedostępna",
+    "offline": "Offline",
+    "turn_on": "Włącz",
+    "turn_off": "Wyłącz",
+    "brightness": "Jasność",
+    "effect": "Efekt",
+    "none": "Brak",
+    "choose_effect": "Wybierz efekt",
+    "music": "Tryb muzyczny",
     "power": "Moc",
     "energy": "Energia"
   },

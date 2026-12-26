@@ -1910,7 +1910,12 @@
     "fireplace_vented": "Bacalı",
     "ignition_power": "Ateşleme eşiği (W)",
     "co_alert": "CO uyarı eşiği (ppm)",
-    "start_confirmation": "Yakmadan önce onayla"
+    "start_confirmation": "Yakmadan önce onayla",
+    "entity_scene": "Sahne / efekt listesi",
+    "entity_music": "Müzik modu",
+    "entity_connectivity": "Bağlantı sensörü",
+    "show_effects": "Efekt menüsünü göster",
+    "show_effect": "Geçerli efekti göster"
   },
   "light": {
     "white_warm": "Sıcak beyaz",
@@ -2962,6 +2967,22 @@
     "effect": "Efekt",
     "none": "Yok",
     "next_effect": "Sonraki efekt",
+    "power": "Güç",
+    "energy": "Enerji"
+  },
+  "star_projector": {
+    "name": "Yıldız projektörü",
+    "on": "Açık",
+    "off": "Kapalı",
+    "unavailable": "Kullanılamıyor",
+    "offline": "Çevrimdışı",
+    "turn_on": "Aç",
+    "turn_off": "Kapat",
+    "brightness": "Parlaklık",
+    "effect": "Efekt",
+    "none": "Yok",
+    "choose_effect": "Efekt seç",
+    "music": "Müzik modu",
     "power": "Güç",
     "energy": "Enerji"
   },

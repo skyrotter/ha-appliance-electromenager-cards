@@ -1910,7 +1910,12 @@
     "fireplace_vented": "Sa dimnjakom",
     "ignition_power": "Paljenje iznad (W)",
     "co_alert": "CO alarm od (ppm)",
-    "start_confirmation": "Potvrdi pre paljenja"
+    "start_confirmation": "Potvrdi pre paljenja",
+    "entity_scene": "Lista scena / efekata",
+    "entity_music": "Muzički režim",
+    "entity_connectivity": "Senzor veze",
+    "show_effects": "Prikaži meni efekata",
+    "show_effect": "Prikaži trenutni efekat"
   },
   "light": {
     "white_warm": "Toplo bela",
@@ -2962,6 +2967,22 @@
     "effect": "Efekat",
     "none": "Nema",
     "next_effect": "Sledeći efekat",
+    "power": "Snaga",
+    "energy": "Energija"
+  },
+  "star_projector": {
+    "name": "Zvezdani projektor",
+    "on": "Uključeno",
+    "off": "Isključeno",
+    "unavailable": "Nedostupno",
+    "offline": "Van mreže",
+    "turn_on": "Uključi",
+    "turn_off": "Isključi",
+    "brightness": "Osvetljenost",
+    "effect": "Efekat",
+    "none": "Nema",
+    "choose_effect": "Izaberi efekat",
+    "music": "Muzički režim",
     "power": "Snaga",
     "energy": "Energija"
   },

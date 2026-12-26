@@ -1910,7 +1910,12 @@
     "fireplace_vented": "Са димњаком",
     "ignition_power": "Паљење изнад (W)",
     "co_alert": "CO аларм од (ppm)",
-    "start_confirmation": "Потврди пре паљења"
+    "start_confirmation": "Потврди пре паљења",
+    "entity_scene": "Листа сцена / ефеката",
+    "entity_music": "Музички режим",
+    "entity_connectivity": "Сензор везе",
+    "show_effects": "Прикажи мени ефеката",
+    "show_effect": "Прикажи тренутни ефекат"
   },
   "light": {
     "white_warm": "Топло бела",
@@ -2962,6 +2967,22 @@
     "effect": "Ефекат",
     "none": "Нема",
     "next_effect": "Следећи ефекат",
+    "power": "Снага",
+    "energy": "Енергија"
+  },
+  "star_projector": {
+    "name": "Звездани пројектор",
+    "on": "Укључено",
+    "off": "Искључено",
+    "unavailable": "Недоступно",
+    "offline": "Ван мреже",
+    "turn_on": "Укључи",
+    "turn_off": "Искључи",
+    "brightness": "Осветљеност",
+    "effect": "Ефекат",
+    "none": "Нема",
+    "choose_effect": "Изабери ефекат",
+    "music": "Музички режим",
     "power": "Снага",
     "energy": "Енергија"
   },

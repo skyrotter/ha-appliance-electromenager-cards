@@ -1910,7 +1910,12 @@
     "fireplace_vented": "Cu coș",
     "ignition_power": "Aprindere peste (W)",
     "co_alert": "Alertă CO de la (ppm)",
-    "start_confirmation": "Confirmă înainte de aprindere"
+    "start_confirmation": "Confirmă înainte de aprindere",
+    "entity_scene": "Listă de scene / efecte",
+    "entity_music": "Mod muzică",
+    "entity_connectivity": "Senzor de conectivitate",
+    "show_effects": "Afișează meniul de efecte",
+    "show_effect": "Afișează efectul curent"
   },
   "light": {
     "white_warm": "Alb cald",
@@ -3668,6 +3673,22 @@
     "effect": "Efect",
     "none": "Niciunul",
     "next_effect": "Efectul următor",
+    "power": "Putere",
+    "energy": "Energie"
+  },
+  "star_projector": {
+    "name": "Proiector de stele",
+    "on": "Pornit",
+    "off": "Oprit",
+    "unavailable": "Indisponibil",
+    "offline": "Offline",
+    "turn_on": "Pornește",
+    "turn_off": "Oprește",
+    "brightness": "Luminozitate",
+    "effect": "Efect",
+    "none": "Niciunul",
+    "choose_effect": "Alege un efect",
+    "music": "Mod muzică",
     "power": "Putere",
     "energy": "Energie"
   },
