@@ -139,6 +139,16 @@ entity_cartridge: binary_sensor.genie_cartridge
 entity_room_size: select.genie_room_size
 ```
 
+**Détecteur d'ouverture de fenêtre de toit** : `custom:appliance-door-sensor-card` avec `model: roof_window`, pour un Velux ouvert à la main et équipé d'un simple détecteur (pour un Velux motorisé, prendre `custom:appliance-roof-window-card`). `entity_rain` (facultatif, aussi pour `model: window`) : capteur de pluie ou météo ; s'il pleut et que la fenêtre est ouverte, l'alerte s'affiche tout de suite. Toutes les options : [fiche en anglais](cards/door-sensor.md).
+
+```yaml
+type: custom:appliance-door-sensor-card
+model: roof_window
+name: Velux chambre
+entity: binary_sensor.velux_chambre_contact
+entity_rain: binary_sensor.pluie
+```
+
 **Broyeur de déchets alimentaires** : `custom:appliance-food-recycler-card`, dessiné d'après le Dreame SF25 WiFi mais utilisable avec tout appareil du même genre, même derrière une simple prise mesurée (`entity_power` + `threshold`). Le grand hublot montre le broyage, le séchage, l'autonettoyage ou la poudre finie. Temps restant, filtre, programme, pause, ouverture du couvercle (avec confirmation si c'est chaud). Avec l'intégration HACS « Dreame SF25 Waste Disposer », les entités reconnues sont remplies à l'ajout de la carte. Toutes les options : [fiche en anglais](cards/food-recycler.md).
 
 ```yaml
