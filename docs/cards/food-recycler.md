@@ -12,9 +12,9 @@ With the [Dreame SF25 Waste Disposer](https://github.com/maestrea76/HA-Dreame-SF
 
 All entities are optional, but the card needs at least `entity_status`, `entity_running` or `entity_power`.
 
-- `entity_status`: text sensor with the state. Words such as grinding, drying, cleaning, cooling, paused, finished, sleeping or error are recognised (also in French, partly in German)
+- `entity_status`: text sensor with the state. Words such as grinding, drying, cleaning, cooling, paused, finished, standby, sleeping (or suspended) or error are recognised (also in French, partly in German)
 - `entity_running`: `binary_sensor`, `on` = running
-- `entity_program`: `select` with the programs, shown as a menu. It also tells the phase when the state only says "running"
+- `entity_program`: `select` with the programs, shown as a menu. It also tells drying from self-cleaning when the state only says "working". The SF25 "grinding" program grinds, then dries, without telling which: the card then shows "Running" with both
 - `entity_power` and `threshold` (default `10` W): power tile. Without state or running sensor, the appliance is running above the threshold
 - `entity_time`: time left, shown under the window
 - `entity_error`, `entity_lid`: warnings (error, lid open)
