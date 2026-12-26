@@ -4,6 +4,8 @@
  * Dessin : l'appareil et, en grand, la vue par le hublot : morceaux et lames (broyage), poudre chaude et vapeur (séchage),
  * eau et bulles (autonettoyage), poudre et coche (terminé).
  * Phase : texte de entity_status, sinon entity_running (précisée par entity_program), sinon puissance.
+ * SF25 : suspended = éteint, standby = attend un programme, working = cycle en cours. Son programme « Broyage » broie puis sèche sans
+ * dire où il en est : la carte montre alors le dessin mixte « En cours » et non le broyage seul.
  */
 (() => {
   const TAG = 'appliance-food-recycler-card';
@@ -18,7 +20,7 @@
   const ACTIVE = ['grind', 'dry', 'clean', 'cool', 'run'];
   // texte d'état → phase ; l'ordre compte (« not_running » avant « running », « self_cleaning » avant « drying »)
   const PHASES = [['error', /error|fault|erreur|fehler/], ['done', /finish|complet|\bdone|termin|fertig/], ['pause', /paus/], ['clean', /clean|nettoy|wash|reinig/], ['cool', /cool|refroid|abkuhl/],
-    ['grind', /grind|shred|crush|mill|broy|compact|zerklein|mahl/], ['dry', /dry|sech|steril|heat|trock/], ['sleep', /sleep|sommeil|standby|veille/], ['idle', /idle|off|stop|arret|ready|pret|wait|not_running|inacti/], ['run', /run|work|process|^on$|cours|marche/]];
+    ['grind', /grind|shred|crush|mill|broy|compact|zerklein|mahl/], ['dry', /dry|sech|steril|heat|trock/], ['sleep', /sleep|sommeil|suspend/], ['idle', /idle|standby|veille|off|stop|arret|ready|pret|wait|not_running|inacti/], ['run', /run|work|process|^on$|cours|marche/]];
   const phaseOf = (v) => { const n = norm(v); return n ? (PHASES.find(([, re]) => re.test(n)) || [''])[0] : ''; };
 
   const CSS = `
@@ -178,7 +180,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const on = !dead(run) ? ON_RE.test(String(run.state)) : dead(st) && !c.entity_status && !c.entity_running && p > Number(c.threshold);
       if (!on && !ph && !dead(st) && dead(run)) ph = 'idle';
       if (on && ['', 'run', 'idle', 'sleep'].includes(ph)) ph = '';
-      if (on && !ph || ph === 'run') { const q = dead(prg) ? '' : phaseOf(prg.state); ph = ['grind', 'dry', 'clean', 'cool'].includes(q) ? q : 'run'; }
+      if (on && !ph || ph === 'run') { const q = dead(prg) ? '' : phaseOf(prg.state); ph = ['dry', 'clean', 'cool'].includes(q) ? q : 'run'; }
       if (!ph) ph = 'idle';
       const e = this._st(c.entity_error);
       if (e && !BAD_RE.test(String(e.state)) && !/^(0|ok|off|no|normal|no_?error|no_?fault|no error|aucune?)$/i.test(String(e.state))) ph = 'error';

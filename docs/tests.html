@@ -3443,6 +3443,9 @@ await (async()=>{const tk=()=>new Promise(r=>setTimeout(r,30));
  const ph={grinding:'grind',self_cleaning:'clean',cooling_down:'cool',paused:'pause','En séchage':'dry',not_running:'idle',Broyage:'grind',completed:'done',weird:'idle'},bad=[];
  for(const [k,v] of Object.entries(ph)){c.el.remove();c=card('food-recycler',C,S({s:k}));if(!H(c).contains('p-'+v))bad.push(k+'='+[...H(c)].join());}
  ok('food recycler: state texts -> phases (#1059)',!bad.length,bad.join(' | '));
+ {const X=[['suspended','off','stopped','p-sleep','En sommeil',1],['standby','off','stopped','p-idle','Veille',0],['working','on','grinding','p-run','En cours',0],['working','on','extended_drying','p-dry','Séchage',0],['working','off','grinding','p-run','En cours',0]],er=[];
+ for(const [s,r,p,k,l,w] of X){c.el.remove();c=card('food-recycler',C,S({s,r,p}));if(!H(c).contains(k)||g(c,'frbadge').textContent!==l||vis(B(c,'entity_wake'))!==!!w)er.push(`${s}/${p}: ${[...H(c)].join()} ${g(c,'frbadge').textContent}`);}
+ ok('food recycler: real SF25 states, suspended / standby / working (#1059)',!er.length,er.join(' | '));}
  c.el.remove();c=card('food-recycler',C,S({s:'working',r:'on',p:'self_cleaning'}));
  ok('food recycler: phase from the program when the state is vague (#1059)',H(c).contains('p-clean')&&g(c,'frsel').value==='self_cleaning'&&g(c,'frsel').options.length===3);
  g(c,'frsel').value='drying';g(c,'frsel').dispatchEvent(new Event('change'));B(c,'entity_pause').click();B(c,'entity_child_lock').click();
