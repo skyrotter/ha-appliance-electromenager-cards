@@ -386,6 +386,17 @@ entity_heat_level: number.couverture_niveau
 entity_auto_off: sensor.couverture_arret_auto
 ```
 
+**Batterie Deye SE-G5.1 Pro-B** (`custom:appliance-deye-pro-b-battery-card`) : modules rack dessinés et empilables (`count` de 1 à 8, deux colonnes au-delà de 4 ; `module_columns: 1` pour une seule pile), reliés par leurs câbles. Sur chaque module : la charge en % sur un écran (ajouté au dessin) et 5 LED, un voyant de santé vert / orange / rouge (`entity_health` : SOH en %, `binary_sensor` ou texte ; seuils `health_warn` 80 et `health_bad` 60) et l'interrupteur marche / arrêt (`entity_switch`, affichage seulement). `entity_module_soc`, `entity_health` et `entity_switch` acceptent un capteur par module, de haut en bas.
+
+```yaml
+type: custom:appliance-deye-pro-b-battery-card
+count: 2
+entity_soc: sensor.battery_soc
+entity_power: sensor.battery_power
+entity_health: sensor.battery_soh
+entity_switch: binary_sensor.battery_on
+```
+
 **Batterie solaire Anker Solix** (`custom:appliance-solarbank-card`) : par défaut (`style: photo`), photos détourées de la Solarbank, de ses batteries d'extension empilées et du Power Dock, avec un halo selon l'état et un reflet au sol ; le bandeau lumineux de la Solarbank sert de jauge de charge, les six voyants du Power Dock défilent quand le courant part vers la maison et des lignes de courant animées relient le nœud solaire, la batterie, le Power Dock et le nœud de sortie. `model: solarbank4` : Solarbank 4 Pro + BP5000, dont l'écran affiche en direct l'entrée solaire, la charge et la sortie (par défaut `solarbank3` : Solarbank 3 Pro + BP2700 ; `solarbank2` : Solarbank 2 Pro + BP1600). **Plusieurs Solarbank sur un même Power Dock** (`units:`, 1 à 4 unités, en YAML) : chaque unité a son modèle (`solarbank2`, `solarbank3`, `solarbank4`), ses batteries d'extension, sa jauge, son entrée solaire et son câble animé vers le Power Dock (bleu quand elle alimente, vert quand elle se recharge) ; une ligne par unité sous le dessin (`show_units`) et les tuiles affichent le total (somme des puissances, charge moyenne pondérée par la capacité), sauf si les entités du Power Dock sont renseignées. `style: illustration` : version dessinée, Solarbank 3 / 4 sur sa station **Power Dock**, avec jusqu'à 5 **batteries d'extension** empilées (`entity_expansion` ou `expansion`). Panneaux solaires à gauche, maison à droite ; chaque module se remplit du bas vers le haut selon la charge (vert, orange puis rouge sous `low_threshold`), le voyant de la station suit l'état (charge, alimente la maison, solaire direct, veille, défaut, hors ligne) et les flux s'animent sur les câbles : jaune des panneaux vers la batterie, bleu de la station vers la maison, plus vite quand la puissance monte (`max_power`). Toutes les entités sont facultatives (intégration Anker Solix) : `entity_soc`, `entity_solar`, `entity_output`, `entity_battery_power` (sinon solaire − sortie ; `invert_power` pour inverser le signe), `entity_home`, `entity_third_party`, `entity_daily_yield`, `entity_total_yield`, `entity_forecast`, `entity_capacity` ou `capacity_wh` (temps avant pleine / vide), `entity_mode`, `entity_savings`, `entity_co2`, `entity_error` (un code autre que 0 passe la carte en défaut) et `entity_cloud` (hors ligne = avertissement). Fiche : [docs/cards/solarbank.md](cards/solarbank.md).
 
 ```yaml
