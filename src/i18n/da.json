@@ -3662,6 +3662,7 @@
     "o2": "Ilt (O₂)",
     "pressure": "Tryk",
     "noise": "Støj",
+    "illuminance": "Belysningsstyrke",
     "more_sensors": "Yderligere sensorer"
   },
   "led_strip": {

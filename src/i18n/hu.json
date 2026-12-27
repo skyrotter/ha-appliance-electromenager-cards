@@ -3587,6 +3587,7 @@
     "o2": "Oxigén (O₂)",
     "pressure": "Nyomás",
     "noise": "Zaj",
+    "illuminance": "Megvilágítás",
     "more_sensors": "További érzékelők"
   },
   "led_strip": {

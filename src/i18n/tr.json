@@ -2655,6 +2655,7 @@
     "o2": "Oksijen (O₂)",
     "pressure": "Basınç",
     "noise": "Gürültü",
+    "illuminance": "Aydınlık seviyesi",
     "more_sensors": "Ek sensörler"
   },
   "mini_pc": {

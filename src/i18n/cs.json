@@ -3393,6 +3393,7 @@
     "o2": "Kyslík (O₂)",
     "pressure": "Tlak",
     "noise": "Hluk",
+    "illuminance": "Osvětlení",
     "more_sensors": "Další senzory"
   },
   "cat_flap": {

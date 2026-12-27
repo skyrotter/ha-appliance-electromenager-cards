@@ -31,6 +31,7 @@ An air quality monitor in one card. Every sensor is optional: only the ones you 
 | Temperature (°C) | 19 – 24 | 17 – 26 | else | far out of range |
 | Oxygen (%) *(tile only)* | 19.5 – 23.5 | 18 – 25 | else | far out of range |
 | Pressure (hPa) *(tile only)* | 1000 – 1026 | 985 – 1040 | else | far out of range |
+| Illuminance (lx) *(tile only)* | neutral (no default threshold) | — | — | — |
 
 For VOC, the thresholds adapt to the unit of the entity (ppb, µg/m³, mg/m³, ppm or index). CO (ppb), NO₂ / O₃ (ppb), radon (pCi/L), propane (ppm) and pressure (inHg, mmHg, kPa…) are converted too. Override any of them with `thresholds`.
 
@@ -42,7 +43,7 @@ entity_pm10: sensor.living_room_pm10
 entity_voc: sensor.living_room_tvoc
 entity_hcho: sensor.living_room_formaldehyde      # optional
 # also optional: entity_pm03, entity_pm1, entity_pm4, entity_nox, entity_co, entity_no2, entity_o3,
-#   entity_radon, entity_radon_long_term, entity_propane, entity_o2, entity_pressure, entity_noise
+#   entity_radon, entity_radon_long_term, entity_propane, entity_o2, entity_pressure, entity_noise, entity_illuminance
 entity_humidity: sensor.living_room_humidity
 entity_temperature: sensor.living_room_temperature
 thresholds:                                       # optional: [good→moderate, moderate→poor, poor→bad]

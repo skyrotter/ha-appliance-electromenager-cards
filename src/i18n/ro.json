@@ -3504,6 +3504,7 @@
     "o2": "Oxigen (O₂)",
     "pressure": "Presiune",
     "noise": "Zgomot",
+    "illuminance": "Iluminare",
     "more_sensors": "Senzori suplimentari"
   },
   "cat_flap": {

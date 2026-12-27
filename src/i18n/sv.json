@@ -2655,6 +2655,7 @@
     "o2": "Syre (O₂)",
     "pressure": "Tryck",
     "noise": "Buller",
+    "illuminance": "Belysning",
     "more_sensors": "Ytterligare sensorer"
   },
   "mini_pc": {

@@ -4284,6 +4284,7 @@
     "o2": "Sauerstoff (O₂)",
     "pressure": "Druck",
     "noise": "Lärm",
+    "illuminance": "Helligkeit",
     "more_sensors": "Weitere Sensoren"
   },
   "camera": {
