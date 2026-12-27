@@ -2585,6 +2585,7 @@
     "o2": "O₂",
     "pressure": "Тиск",
     "noise": "Шум",
+    "illuminance": "Освітленість",
     "more_sensors": "Додаткові датчики"
   },
   "mini_pc": {

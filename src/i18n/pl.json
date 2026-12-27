@@ -3481,6 +3481,7 @@
     "o2": "Tlen (O₂)",
     "pressure": "Ciśnienie",
     "noise": "Hałas",
+    "illuminance": "Natężenie światła",
     "more_sensors": "Dodatkowe czujniki"
   },
   "smart_tap": {

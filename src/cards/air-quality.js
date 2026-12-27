@@ -1,8 +1,8 @@
 /* Carte « Qualité de l'air » — custom:appliance-air-quality-card
  * Moniteur de qualité de l'air : CO₂, particules (PM0.3 à PM10), COV / TVOC, NOx, formaldéhyde, gaz (CO, NO₂, O₃, propane, O₂), radon, humidité, température,
- * pression, bruit (tout est facultatif).
+ * pression, bruit, luminosité (tout est facultatif).
  *   - Indicateur central : un visage dans un anneau qui passe de « Bon » à « Mauvais » selon le pire polluant (CO₂, PM, COV, NOx, gaz, radon…) ;
- *     l'humidité, la température, la pression, le bruit et l'O₂ sont colorés mais ne comptent pas dans l'indicateur. Particules en suspension qui s'agitent quand l'air se dégrade,
+ *     l'humidité, la température, la pression, le bruit, la luminosité et l'O₂ ne comptent pas dans l'indicateur. Particules en suspension qui s'agitent quand l'air se dégrade,
  *     étincelles quand il est bon.
  *   - Une tuile par mesure : valeur colorée selon des seuils, mini-courbe 24 h.
  *   - Courbe 24 h de la mesure choisie (un clic sur une tuile), avec les bandes de seuils colorées et une infobulle au survol.
@@ -39,8 +39,9 @@
     temperature: { opt: 'entity_temperature', icon: 'mdi:thermometer', unit: '°C', comfort: [19, 24, 17, 26] },
     pressure: { opt: 'entity_pressure', icon: 'mdi:gauge', unit: 'hPa', comfort: [1000, 1026, 985, 1040], cm: 30, d: 0 },
     noise: { opt: 'entity_noise', icon: 'mdi:volume-high', unit: 'dB', th: [45, 65, 80], d: 0 },
+    illuminance: { opt: 'entity_illuminance', icon: 'mdi:brightness-6', unit: 'lx', d: 0 },
   };
-  const ORDER = ['co2', 'pm03', 'pm1', 'pm25', 'pm4', 'pm10', 'voc', 'nox', 'hcho', 'co', 'no2', 'o3', 'radon', 'radon_long_term', 'propane', 'o2', 'humidity', 'temperature', 'pressure', 'noise'];
+  const ORDER = ['co2', 'pm03', 'pm1', 'pm25', 'pm4', 'pm10', 'voc', 'nox', 'hcho', 'co', 'no2', 'o3', 'radon', 'radon_long_term', 'propane', 'o2', 'humidity', 'temperature', 'pressure', 'noise', 'illuminance'];
   // seuils exprimés dans l'unité par défaut ci-dessus : facteur à appliquer quand l'entité utilise une autre unité (début de l'unité, en minuscules)
   const UCONV = { co: { ppb: 1000 }, no2: { ppb: 1 / 1.88 }, o3: { ppb: 1 / 1.96 }, radon: { 'pci': 1 / 37 }, radon_long_term: { 'pci': 1 / 37 }, propane: { ppm: 210 } };
   // pression : facteur vers l'hPa selon l'unité de l'entité
@@ -67,6 +68,9 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
 .tile .v{font-size:17px;line-height:22px;font-weight:700;color:var(--tc);white-space:nowrap}.tile .v small{font-size:10px;font-weight:500;color:var(--secondary-text-color);margin-left:3px}
 .tile svg{display:block;width:100%;height:22px;margin-top:2px}
 .tile.hide{display:none}
+.hero-extra{width:100%;max-width:146px;box-sizing:border-box}
+.hero-extra .tile{margin-top:8px}
+:host([no-tiles]) .hero-extra{display:none!important}
 .chart{margin-top:10px;background:var(--ac-tile-bg,rgba(127,127,127,.09));border-radius:12px;padding:8px 8px 4px;position:relative}
 .chart .ct{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;color:var(--secondary-text-color);padding:0 2px}.chart .ct b{font-size:12px;color:var(--primary-text-color);font-weight:600}
 .chart .cv{color:var(--tc);font-weight:700}
@@ -126,7 +130,7 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
       const ids = Object.keys((hass && hass.states) || {}), dc = (i) => (hass.states[i].attributes || {}).device_class;
       const f = (...cls) => ids.find((i) => i.startsWith('sensor.') && cls.includes(dc(i))) || '';
       const cfg = { entity_co2: f('carbon_dioxide'), entity_pm25: f('pm25'), entity_pm10: f('pm10'), entity_voc: f('volatile_organic_compounds', 'volatile_organic_compounds_parts'), entity_humidity: f('humidity'), entity_temperature: f('temperature') };
-      const opt = { entity_pm1: f('pm1'), entity_nox: f('nitrogen_oxide'), entity_no2: f('nitrogen_dioxide'), entity_o3: f('ozone'), entity_co: f('carbon_monoxide'), entity_pressure: f('atmospheric_pressure', 'pressure'), entity_noise: f('sound_pressure') };
+      const opt = { entity_pm1: f('pm1'), entity_nox: f('nitrogen_oxide'), entity_no2: f('nitrogen_dioxide'), entity_o3: f('ozone'), entity_co: f('carbon_monoxide'), entity_pressure: f('atmospheric_pressure', 'pressure'), entity_noise: f('sound_pressure'), entity_illuminance: f('illuminance') };
       for (const [k, v] of Object.entries(opt)) if (v) cfg[k] = v;
       return cfg;
     }
@@ -168,6 +172,7 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
     _th(k, s) {
       const o = this._c.thresholds && this._c.thresholds[k];
       if (Array.isArray(o) && o.length === 3 && o.every((x) => isFinite(Number(x)))) return o.map(Number);
+      if (!METRICS[k].th) return null;
       const u = String((s && s.attributes && s.attributes.unit_of_measurement) || '').toLowerCase();
       if (k === 'voc') return u.includes('µg') || u.includes('ug') || u.includes('mg') ? (u.includes('mg') ? [.3, 1, 3] : [300, 1000, 3000]) : u === 'ppm' ? [.22, .66, 2.2] : u === '' || u.includes('index') ? [100, 200, 300] : METRICS.voc.th;
       // formaldéhyde : seuils en µg/m³ convertis (mg/m³ ÷ 1000 ; 1 ppb ≈ 1,23 µg/m³)
@@ -194,7 +199,8 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
         const x = k === 'temperature' && this._isF(s) ? (v - 32) / 1.8 : v, [a, b, c, d] = k === 'pressure' ? this._cmf(k, s) : M.comfort, m = (M.cm || 8) / (k === 'pressure' ? (PFAC[u.toLowerCase().replace(/\s/g, '')] || 1) : 1);
         return x >= a && x <= b ? 0 : x >= c && x <= d ? 1 : (x < c - m || x > d + m) ? 3 : 2;
       }
-      return this._th(k, s).filter((t) => v >= t).length;
+      const th = this._th(k, s);
+      return th ? th.filter((t) => v >= t).length : 0;
     }
 
     // historique 24 h du recorder (toutes les entités en un appel, rafraîchi toutes les 10 min) + valeurs vues en direct
@@ -253,10 +259,11 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
 
     _build() {
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
+      const tileHtml = (k) => `<div class="tile hide" data-k="${k}" role="button" tabindex="0"><div class="l"><ha-icon icon="${METRICS[k].icon}"></ha-icon><span></span></div><div class="v"></div><svg viewBox="0 0 100 22" preserveAspectRatio="none"></svg></div>`;
       root.innerHTML = `<style>${CSS}</style><ha-card><div class="aq-wrap">
         <div class="head"><div class="title" id="aqtitle"></div><div class="badge" id="aqbadge"></div></div>
-        <div class="hero">${face(this._c.name || this._t('name'))}<div class="sub" id="aqsub"></div></div>
-        <div class="tiles">${ORDER.map((k) => `<div class="tile hide" data-k="${k}" role="button" tabindex="0"><div class="l"><ha-icon icon="${METRICS[k].icon}"></ha-icon><span></span></div><div class="v"></div><svg viewBox="0 0 100 22" preserveAspectRatio="none"></svg></div>`).join('')}</div>
+        <div class="hero">${face(this._c.name || this._t('name'))}<div class="sub" id="aqsub"></div><div class="hero-extra">${tileHtml('illuminance')}</div></div>
+        <div class="tiles">${ORDER.filter((k) => k !== 'illuminance').map(tileHtml).join('')}</div>
         <div class="chart hide" id="aqchart"><div class="ct"><b id="aqct"></b><span class="cv" id="aqcv"></span></div><div id="aqcc"></div></div>
       </div></ha-card>`;
       window.applianceBindIllus(this, root.querySelector('svg.face'), () => this._more(this._sel && this._c[METRICS[this._sel].opt]));
@@ -339,7 +346,7 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
       if (pts.length < 2) { cc.innerHTML = `<div class="msg">${esc(this._t(this._hist === null && this._histAt ? 'no_history' : 'loading'))}</div>`; return; }
       const cw = Math.round(cc.clientWidth || (this._card && this._card.clientWidth - 40) || 0);
       const now = Date.now(), t0 = now - 24 * 3600e3, W = Math.max(320, cw || 320), H = 115, L = 34, R = 6, Tp = 8, B = 20, iw = W - L - R, ih = H - Tp - B;
-      const vals = pts.map((p) => p.v), th = x.M.th ? this._th(x.k, x.s) : null;
+      const vals = pts.map((p) => p.v), th = this._th(x.k, x.s) || null;
       let lo = Math.min(...vals), hi = Math.max(...vals);
       if (th) { lo = Math.min(lo, 0); hi = Math.max(hi, th[0] * 1.15); } else { const m = (hi - lo) * .15 || 1; lo -= m; hi += m; }
       const X = (t) => L + (t - t0) / (now - t0) * iw, Y = (v) => Tp + (1 - (v - lo) / (hi - lo)) * ih;
@@ -422,7 +429,7 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
   window.customCards = window.customCards || [];
   window.customCards.push({
     type: TAG, name: `Appliance – ${T.en.name} / ${T.fr.name}`, names: Object.fromEntries(Object.keys(T).map((l) => [l, T[l].name])),
-    description: 'Qualité de l\'air : visage animé selon le pire polluant, CO₂, particules, COV, NOx, formaldéhyde, gaz, radon, humidité, température, pression, bruit, courbes 24 h.', preview: true,
+    description: 'Qualité de l\'air : visage animé selon le pire polluant, CO₂, particules, COV, NOx, formaldéhyde, gaz, radon, humidité, température, pression, bruit, luminosité, courbes 24 h.', preview: true,
     documentationURL: 'https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/air-quality.md',
   });
 })();

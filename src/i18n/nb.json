@@ -3674,6 +3674,7 @@
     "o2": "Oksygen (O₂)",
     "pressure": "Trykk",
     "noise": "Støy",
+    "illuminance": "Belysningsstyrke",
     "more_sensors": "Flere sensorer"
   },
   "thermo": {

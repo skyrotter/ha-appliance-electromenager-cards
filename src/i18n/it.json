@@ -3728,6 +3728,7 @@
     "o2": "Ossigeno (O₂)",
     "pressure": "Pressione",
     "noise": "Rumore",
+    "illuminance": "Illuminamento",
     "more_sensors": "Sensori aggiuntivi"
   },
   "thermo": {

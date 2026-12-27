@@ -2655,6 +2655,7 @@
     "o2": "Kiseonik (O₂)",
     "pressure": "Pritisak",
     "noise": "Buka",
+    "illuminance": "Osvetljenost",
     "more_sensors": "Dodatni senzori"
   },
   "mini_pc": {

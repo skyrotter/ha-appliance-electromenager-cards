@@ -2655,6 +2655,7 @@
     "o2": "O₂",
     "pressure": "Presión",
     "noise": "Ruido",
+    "illuminance": "Iluminancia",
     "more_sensors": "Sensores adicionales"
   },
   "mini_pc": {

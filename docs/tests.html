@@ -3496,6 +3496,28 @@ await (async()=>{const tk=()=>new Promise(r=>setTimeout(r,30));
  ok('raspberry pi disk in GB: entity_disk_total (#1028)',a.txt==='25%',a.txt);
  a=run({entity_disk:'sensor.d'},[mk('sensor.d',95.4,G)]);
  ok('raspberry pi disk in GB without total: size and unit, no bar, no alert (#1028)',/^95[.,]4GB$/.test(a.txt)&&!a.bar&&!/Disk/.test(a.al),a.txt+' '+a.al);}
+// qualité de l'air : capteur de luminosité (entity_illuminance) dans .hero-extra, neutre par défaut, seuils perso, traductions et show_tiles
+{const mkAq=(cfg,st)=>{const e=document.createElement('appliance-air-quality-card');e.setConfig(cfg);document.getElementById('g').appendChild(e);e.hass=hassOf(st,cfg.language||'en');return e;};
+ let e=mkAq({entity_co2:'sensor.aqc',entity_illuminance:'sensor.aql',language:'en'},[mk('sensor.aqc',500,{unit_of_measurement:'ppm',device_class:'carbon_dioxide'}),mk('sensor.aql',28,{unit_of_measurement:'lx',device_class:'illuminance'})]);
+ let r=e.shadowRoot,t=r.querySelector('.hero-extra .tile[data-k="illuminance"]');
+ ok('air quality illuminance: rendered in .hero-extra, keeps central face good',!!t&&!t.classList.contains('hide')&&t.querySelector('.l span').textContent==='Illuminance'&&/^28\s*lx$/.test(t.querySelector('.v').textContent)&&r.querySelector('ha-card').classList.contains('lv0'),t&&t.querySelector('.v').textContent);
+ t.click();
+ ok('air quality illuminance: click selects tile and updates chart title',t.classList.contains('sel')&&r.getElementById('aqct').textContent.startsWith('Illuminance'),r.getElementById('aqct').textContent);
+ e.remove();
+ e=mkAq({entity_illuminance:'sensor.aql',language:'ru'},[mk('sensor.aql',0,{unit_of_measurement:'lx'})]);
+ ok('air quality illuminance: Russian label',e.shadowRoot.querySelector('.hero-extra .tile[data-k="illuminance"] .l span').textContent==='Освещённость');
+ e.remove();
+ e=mkAq({entity_illuminance:'sensor.aql',language:'fr'},[mk('sensor.aql',120,{unit_of_measurement:'lx'})]);
+ ok('air quality illuminance: French label',e.shadowRoot.querySelector('.hero-extra .tile[data-k="illuminance"] .l span').textContent==='Luminosité');
+ e.remove();
+ e=mkAq({entity_illuminance:'sensor.aql',thresholds:{illuminance:[50,200,500]},language:'en'},[mk('sensor.aql',600,{unit_of_measurement:'lx'})]);
+ ok('air quality illuminance: custom thresholds color tile',e.shadowRoot.querySelector('.hero-extra .tile[data-k="illuminance"]').style.getPropertyValue('--tc')==='var(--aq-c3)');
+ e.remove();
+ const st=customElements.get('appliance-air-quality-card').getStubConfig(hassOf([mk('sensor.aql',42,{unit_of_measurement:'lx',device_class:'illuminance'})]));
+ ok('air quality illuminance: stub config detects illuminance sensor',st.entity_illuminance==='sensor.aql',JSON.stringify(st));
+ e=mkAq({entity_co2:'sensor.aqc',entity_illuminance:'sensor.aql',show_tiles:false,language:'en'},[mk('sensor.aqc',500,{unit_of_measurement:'ppm'}),mk('sensor.aql',28,{unit_of_measurement:'lx'})]);
+ ok('air quality illuminance: show_tiles false hides .hero-extra',getComputedStyle(e.shadowRoot.querySelector('.hero-extra')).display==='none');
+ e.remove();}
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;
