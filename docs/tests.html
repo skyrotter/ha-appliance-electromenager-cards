@@ -3536,6 +3536,20 @@ await (async()=>{const tk=()=>new Promise(r=>setTimeout(r,30));
   m[0].value='fort';m[0].dispatchEvent(new Event('change'));await w();const l=c.el._hass.calls.filter(x=>x[1]==='select_option');if(l.length!==1||l[0][0]!=='input_select'||l[0][2].option!=='fort')b2.push(k+' call');
   if(!/fort/.test(c.sr.querySelector('.extra[data-eid="input_select.m"] :is(.v,.val)')?.textContent))b2.push(k+' value');c.el.remove();}
  ok('extra_tiles: dropdown opens the options in the tile, only when asked (#1067)',!b2.length,b2.join(' ; '));}
+// robot tondeuse : modèle Navimow i105 en photo, progression, zone et erreur (#1072)
+{const N={entity:'lawn_mower.n',entity_battery:'sensor.b',entity_progress:'sensor.p',entity_zone:'sensor.z',entity_error:'sensor.e'},P={unit_of_measurement:'%'},bad=[];
+ const st=(s,p='unknown',z='unknown',e='none')=>[mk('lawn_mower.n',s),mk('sensor.b',90,P),mk('sensor.p',p,P),mk('sensor.z',z),mk('sensor.e',e)];
+ for(const layout of [undefined,'compact']) for(const model of ['navimow_i105','Segway Navimow i105E']){const c=card('robot-mower-solo',{...N,model,layout},st('mowing',42.4,'Jardin')),q=x=>c.sr.querySelector(x),S=()=>q('#stats').textContent,n=model+(layout||''),cs=x=>getComputedStyle(q(x));
+  if(!q('#svg.photo.mowing')||c.sr.querySelectorAll('#svg image').length!==2||[...c.sr.querySelectorAll('#svg image')].some(i=>!/^data:image\/webp/.test(i.getAttribute('href'))))bad.push(n+' photo');
+  if(cs('.wh').animationPlayState!=='running'||cs('.pclip').animationName==='none')bad.push(n+' mowing');
+  if(!/42 %/.test(S())||!/Progression/.test(S())||!/Jardin/.test(S())||q('#card').classList.contains('error'))bad.push(n+' tiles '+S());
+  c.el.hass=hassOf(st('docked'));if(cs('.wh').animationPlayState!=='paused'||cs('.pclip').animationName!=='none'||/Progression|Zone/.test(S())||!q('#svg.photo.docked'))bad.push(n+' docked '+S());
+  c.el.hass=hassOf(st('docked','unknown','unknown','Soulevée'));if(!q('#svg.photo.error')||q('#err').textContent!=='Soulevée'||!q('#card').classList.contains('error'))bad.push(n+' error');
+  c.el.hass=hassOf(st('mowing',50,'Jardin','Batterie faible'));if(!q('#svg.mowing')||q('#err').textContent!=='Batterie faible')bad.push(n+' error while mowing');c.el.remove();}
+ ok('robot mower: Navimow i105 photo, progress, zone and error (#1072)',!bad.length,bad.join(' ; '));
+ const d=card('robot-mower-solo',{entity:'lawn_mower.n'},st('mowing')),i=card('robot-mower-solo',{entity:'lawn_mower.n',model:'navimow_i105',image:'/local/x.png'},st('mowing')),u=card('robot-mower-solo',{entity:'lawn_mower.n',model:'default'},st('error'));
+ ok('robot mower: drawing by default, own image first (#1072)',!d.sr.querySelector('.photo,#svg image')&&!!d.sr.querySelector('.clip')&&i.sr.querySelectorAll('#svg image').length===1&&!i.sr.querySelector('.photo')&&!u.sr.querySelector('.photo')&&u.sr.getElementById('err').textContent==='Erreur');[d,i,u].forEach(x=>x.el.remove());
+ const f=customElements.get('appliance-robot-mower-solo-card').getConfigForm();ok('robot mower: new options in the editor (#1072)',['model','entity_progress','entity_zone','entity_error'].every(k=>{const s=f.schema.find(x=>x.name===k);return s&&f.computeLabel(s)&&!/^entity/i.test(f.computeLabel(s));}));}
 // devise des coûts : celle de Home Assistant, avec son symbole (#1071)
 {
  const all=['sliding-gate','swing-gate','barrier','garage-door','diesel-heater','fan-heater','gas-boiler','heated-blanket','inflatable-spa','jacuzzi','oil-furnace','portable-ac','water-pump','sauna','underfloor-heating','electric-meter','gas-meter','water-meter','pellet-boiler','ev-charger','water-valve','energy-monitor','tankless-water-heater','oven-hob','solarbank','aquarium','linky'];

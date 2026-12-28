@@ -736,7 +736,9 @@
     "returning": "Keert terug",
     "paused": "Gepauzeerd",
     "idle": "Inactief",
-    "error": "Fout"
+    "error": "Fout",
+    "progress": "Voortgang",
+    "zone": "Zone"
   },
   "pellet_boiler": {
     "name": "Pelletketel",

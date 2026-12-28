@@ -736,7 +736,9 @@
     "returning": "Vrací se",
     "paused": "Pozastaveno",
     "idle": "Nečinná",
-    "error": "Chyba"
+    "error": "Chyba",
+    "progress": "Průběh",
+    "zone": "Zóna"
   },
   "pellet_boiler": {
     "name": "Kotel na pelety",

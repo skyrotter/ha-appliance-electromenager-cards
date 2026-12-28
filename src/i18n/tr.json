@@ -736,7 +736,9 @@
     "returning": "Dönüyor",
     "paused": "Duraklatıldı",
     "idle": "Boşta",
-    "error": "Hata"
+    "error": "Hata",
+    "progress": "İlerleme",
+    "zone": "Bölge"
   },
   "pellet_boiler": {
     "name": "Pelet kazanı",

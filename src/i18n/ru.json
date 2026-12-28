@@ -736,7 +736,9 @@
     "returning": "Возврат",
     "paused": "Пауза",
     "idle": "Простой",
-    "error": "Ошибка"
+    "error": "Ошибка",
+    "progress": "Прогресс",
+    "zone": "Зона"
   },
   "pellet_boiler": {
     "name": "Пеллетный котёл",
