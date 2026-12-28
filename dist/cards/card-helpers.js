@@ -117,6 +117,7 @@
   };
   window.applianceChanged = (el, hass, cfg, ttl = 30000) => {
     const p = el._applianceSeen, now = Date.now();
+    if (window.applianceMenuOpen(el)) return false; // menu d'une tuile ouvert : la carte est redessinée à sa fermeture (#1067)
     if (el && el.hasAttribute && el.hasAttribute('tiles-pos')) Promise.resolve().then(() => window.applianceTilePos && window.applianceTilePos(el)); // tiles_position : réapplique après un rendu
     if (el && el.hasAttribute && el.hasAttribute('no-tiles')) Promise.resolve().then(() => window.applianceNoTiles && window.applianceNoTiles(el)); // show_tiles: false : réapplique après un rendu
     if (!p || p.cfg !== cfg) el._applianceIds = [...idsOf(cfg)];
@@ -294,7 +295,50 @@
     if (it.confirm === true) { xcRedraw(el); window.applianceConfirm(el, { action: 'toggle', confirmation: true }, run); } else run();
   };
   window.applianceControlFields = [{ name: 'extra_controls', selector: { object: {} } }, { name: 'extra_controls_collapsed', selector: { boolean: {} } }];
-  // extra_tiles : liste { entity, name, icon } rendue comme tuiles supplémentaires à la suite des autres (même style, un clic
+  // Menu déroulant dans une tuile (#1067) : liste native, transparente, posée sur toute la tuile (select, input_select).
+  // Tant qu'elle est ouverte la carte n'est pas redessinée, sinon elle se refermerait à chaque mise à jour ; 20 s au plus,
+  // car un navigateur ne signale pas toujours une liste refermée sans choix.
+  window.applianceMenuOpen = (el) => !!el && el._acDd > Date.now();
+  const ddRedraw = (card) => { card._acDd = 0; card._applianceSeen = null; card._lastKey = null; card.hass = card._hass; };
+  window.applianceTileMenu = (card, tile, id, hass, name) => {
+    const st = id && hass && hass.states[id], d = String(id).split('.')[0], opts = st && (st.attributes || {}).options;
+    if (!tile || !/^(input_)?select$/.test(d) || !Array.isArray(opts) || !opts.length || /^(unavailable|unknown)$/i.test(String(st.state))) return false;
+    const pend = card._acDdPend || (card._acDdPend = {}), p = pend[id];
+    if (p && (p.t < Date.now() - 5000 || p.v === st.state)) delete pend[id];
+    const cur = pend[id] ? pend[id].v : st.state; // choix affiché tout de suite, en attendant Home Assistant
+    const fmt = (v) => { try { return hass.formatEntityState ? hass.formatEntityState(st, v) : String(v); } catch (e) { return String(v); } };
+    const val = tile.querySelector('.v, .val'); if (val && cur !== st.state) val.textContent = fmt(cur);
+    const s = document.createElement('select'); s.className = 'ac-dd'; s.dataset.dd = id; s.setAttribute('aria-label', name || (st.attributes || {}).friendly_name || id);
+    s.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;cursor:pointer;font-size:16px;z-index:1'; // 16px : pas de zoom sur iPhone
+    s.append(...(opts.includes(cur) ? opts : [cur, ...opts]).map((o) => {
+      const e = document.createElement('option'); e.value = o; e.textContent = fmt(o); e.selected = o === cur;
+      e.style.cssText = 'color:var(--primary-text-color,#222);background:var(--card-background-color,#fff)'; return e;
+    }));
+    const arrow = document.createElement('span'); arrow.className = 'ac-dd-arrow'; arrow.setAttribute('aria-hidden', 'true');
+    arrow.style.cssText = 'display:inline-block;flex:none;box-sizing:border-box;width:.55em;height:.55em;margin-inline-start:.5em;vertical-align:.2em;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)';
+    tile.style.position = 'relative'; tile.style.cursor = 'pointer';
+    // le menu remplace l'ouverture de l'entité : la tuile n'est plus un bouton
+    ['role', 'tabindex', 'data-e'].forEach((x) => tile.removeAttribute(x));
+    ['click', 'pointerdown', 'pointerup', 'mousedown', 'touchstart', 'keydown'].forEach((t) => s.addEventListener(t, (ev) => ev.stopPropagation(), { passive: true }));
+    const hold = () => { card._acDd = Date.now() + 20000; };
+    let kbd = false; // choix au clavier : le focus est rendu au menu redessiné
+    s.addEventListener('pointerdown', () => { kbd = false; hold(); });
+    s.addEventListener('keydown', (ev) => { kbd = true; if (ev.key === 'Enter' || ev.key === ' ' || (ev.altKey && /^Arrow/.test(ev.key))) hold(); });
+    s.addEventListener('keyup', (ev) => { if (ev.key === 'Escape' && window.applianceMenuOpen(card)) ddRedraw(card); });
+    s.addEventListener('focus', () => { if (s.matches(':focus-visible')) { tile.style.outline = '2px solid var(--primary-color,#03a9f4)'; tile.style.outlineOffset = '2px'; } });
+    s.addEventListener('blur', () => { tile.style.outline = ''; if (s.isConnected && window.applianceMenuOpen(card)) ddRedraw(card); });
+    s.addEventListener('change', () => {
+      const v = s.value, h = card._hass || hass; pend[id] = { v, t: Date.now() };
+      h.callService(d, 'select_option', { entity_id: id, option: v });
+      ddRedraw(card);
+      if (kbd) setTimeout(() => { const n = [...card.shadowRoot.querySelectorAll('select.ac-dd')].find((x) => x.dataset.dd === id); if (n && !card.shadowRoot.activeElement) n.focus({ preventScroll: true }); }, 0);
+      // choix refusé par Home Assistant : la vraie valeur revient
+      setTimeout(() => { if (pend[id] && card.isConnected && !window.applianceMenuOpen(card)) ddRedraw(card); }, 5100);
+    });
+    (tile.querySelector('.lbl, .l') || tile).append(arrow); tile.append(s); // flèche à côté du libellé : la valeur garde toute la largeur
+    return true;
+  };
+  // extra_tiles : liste { entity, name, icon, dropdown } rendue comme tuiles supplémentaires à la suite des autres (même style, un clic
   // ouvre le more-info de l'entité, masquée si l'entité est absente ou indisponible). `card` fournit _more(id).
   window.applianceExtraTiles = (card, container, list, hass, cfg) => {
     if (!container) return;
@@ -326,6 +370,7 @@
       }
       el.addEventListener('click', (ev) => { ev.stopPropagation(); if (card._more) card._more(id); else if (card._moreInfo) card._moreInfo(id); else card.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: id }, bubbles: true, composed: true })); });
       container.appendChild(el);
+      if (item.dropdown === true) window.applianceTileMenu(card, el, id, hass, lbl.textContent); // menu dans la tuile (#1067)
     });
     // grille au nombre de colonnes fixé par la carte : recomptée avec les tuiles ajoutées
     const n = container.children.length;
@@ -660,4 +705,4 @@ ha-card.offline{--ac-off:var(--appliance-warn-color,#ffa000);outline:2px dashed 
   };
 })();
 
-window.__acHelpers="0ab1c37fedda";
+window.__acHelpers="1a06218252e4";

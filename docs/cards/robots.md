@@ -19,7 +19,7 @@ Every value tile can be hidden with its `show_…` option, and `language: fr|en|
 - `entity_area` (m²)
 - `entity_time` (duration: the sensor unit is used, seconds, minutes or hours; a text `H:MM:SS` works too; no unit = minutes)
 - `entity_status`
-- `entity_fan`: `select`, `number` or `sensor` shown in the suction tile instead of the global `fan_speed` of the robot, for example the suction power of the current room. A click on the tile opens it, so a `select` can be changed there
+- `entity_fan`: `select`, `number` or `sensor` shown in the suction tile instead of the global `fan_speed` of the robot, for example the suction power of the current room. With a `select` or `input_select`, a click opens its list of options in the tile, to change the suction without leaving the card; with a `number` or a `sensor`, it opens the entity
 - `entity_filter`
 - `entity_brush` (%)
 - `show_battery`
@@ -68,6 +68,17 @@ extra_tiles:
   - entity: sensor.robot_current_room
     name: Room
 ```
+
+Add `dropdown: true` to a `select` or `input_select` of `extra_tiles` to open its options in the tile:
+
+```yaml
+extra_tiles:
+  - entity: select.robot_cleaning_mode
+    name: Mode
+    dropdown: true
+```
+
+![Suction and cleaning mode changed from a menu in the tiles](../1067-tile-dropdown.gif)
 
 ## Compact layout and your own image
 

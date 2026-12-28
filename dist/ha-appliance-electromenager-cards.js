@@ -5529,6 +5529,7 @@ class ApplianceCardBase extends HTMLElement {
 
   _update(force) {
     const hass = this._hass;
+    if (window.applianceMenuOpen && window.applianceMenuOpen(this)) return; // menu d'une tuile ouvert (#1067)
     this._fetchPeriod();
     this._fetchUsage();
     this._fetchSparklines();
@@ -10281,11 +10282,11 @@ console.info(`%c HA-APPLIANCE-CARDS %c v${VERSION} `,
   // Les cartes appelleraient des fonctions absentes (« Erreur de configuration », #990) : on le recharge à une adresse jamais vue.
   const freshHelpers = async () => {
     for (const d of [0, 800, 2500]) {
-      if (w.__acHelpers === "0ab1c37fedda") return;
+      if (w.__acHelpers === "1a06218252e4") return;
       await new Promise((r) => setTimeout(r, d));
       try { await import(new URL(`cards/card-helpers.js?v=1.300.1&t=${Date.now()}`, base).href); } catch (e) { /* essai suivant */ }
     }
-    if (w.__acHelpers !== "0ab1c37fedda") console.warn("ha-appliance-electromenager-cards: card-helpers.js is out of date, clear the browser cache");
+    if (w.__acHelpers !== "1a06218252e4") console.warn("ha-appliance-electromenager-cards: card-helpers.js is out of date, clear the browser cache");
   };
   const chunkPromises = new Map();
   const loadChunk = (name) => {
