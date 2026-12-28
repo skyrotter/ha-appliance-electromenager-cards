@@ -29,6 +29,7 @@ class AppliancePelletBoilerCard extends HTMLElement {
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(),
+        { name: 'extra_tiles', selector: { object: {} } },
         { name: 'entity_status', selector: { entity: { domain: ['sensor', 'select', 'climate', 'switch', 'binary_sensor'] } } },
         { name: 'entity_power', selector: { entity: { domain: 'sensor', device_class: 'power' } } },
         { name: 'entity_energy', selector: { entity: { domain: 'sensor', device_class: 'energy' } } },
@@ -203,7 +204,7 @@ class AppliancePelletBoilerCard extends HTMLElement {
         <g clip-path="url(#sight)"><rect class="lvl" id="lvl" x="40" y="118" width="9" height="0" fill="#c9a066"/>${pellets(40, 74, 9, 44, 30).replace(/fill="#c9a066"|fill="#b38a50"/g, 'fill="rgba(0,0,0,.28)"')}</g>
         <rect x="40" y="74" width="9" height="44" rx="2" fill="none" stroke="#8a9096" stroke-width="1"/>
       </svg>
-      <div class="stats" id="stats"></div>
+      <div class="stats" id="stats" data-xt="tile"></div>
     </ha-card>`;
     window.applianceBindIllus(this, this.shadowRoot.getElementById('svg'), () => window.applianceMore(this, this._config.entity_status || this._config.entity_power));
     this._built = true;

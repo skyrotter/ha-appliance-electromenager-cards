@@ -19,6 +19,7 @@ Every value tile can be hidden with its `show_…` option, and `language: fr|en|
 - `entity_area` (m²)
 - `entity_time` (duration: the sensor unit is used, seconds, minutes or hours; a text `H:MM:SS` works too; no unit = minutes)
 - `entity_status`
+- `entity_fan`: `select`, `number` or `sensor` shown in the suction tile instead of the global `fan_speed` of the robot, for example the suction power of the current room. A click on the tile opens it, so a `select` can be changed there
 - `entity_filter`
 - `entity_brush` (%)
 - `show_battery`
@@ -52,6 +53,20 @@ type: custom:appliance-robot-vacuum-solo-card
 entity: vacuum.robot
 entity_area: sensor.robot_cleaned_area
 entity_time: sensor.robot_cleaning_time
+```
+
+`extra_tiles` adds your own entities after the tiles of both cards, in the same style:
+
+<p align="center"><img src="../1067-robot-vacuum-tiles.gif" width="720" alt="Robot vacuum card, compact and default layouts: the suction tile follows the room, with two extra tiles"></p>
+
+```yaml
+type: custom:appliance-robot-vacuum-solo-card
+entity: vacuum.robot
+layout: compact
+entity_fan: select.robot_room_suction
+extra_tiles:
+  - entity: sensor.robot_current_room
+    name: Room
 ```
 
 ## Compact layout and your own image
