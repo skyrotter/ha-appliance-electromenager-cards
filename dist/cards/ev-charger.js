@@ -44,6 +44,7 @@ class ApplianceEvChargerCard extends HTMLElement {
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(),
+        { name: 'extra_tiles', selector: { object: {} } },
         { name: 'entity_power', selector: { entity: { domain: 'sensor', device_class: 'power' } } },
         { name: 'entity_session_miles', selector: { entity: { domain: 'sensor', device_class: 'distance' } } },
         { name: 'entity_car_soc', selector: { entity: { domain: 'sensor' } } },
@@ -219,7 +220,7 @@ class ApplianceEvChargerCard extends HTMLElement {
           <g transform="translate(134 117)"><path class="spark" d="M0 -9 L2 -2 L9 0 L2 2 L0 9 L-2 2 L-9 0 L-2 -2 Z" style="transform-box:fill-box;transform-origin:center"/></g>
         </g>
       </svg>
-      <div class="stats" id="stats"></div>
+      <div class="stats" id="stats" data-xt="stat"></div>
     </ha-card>`;
     window.applianceBindIllus(this, this.shadowRoot.getElementById('svg'), () => window.applianceMore(this, this._config.entity_status || this._config.entity_power));
     this._built = true;
@@ -285,7 +286,7 @@ class ApplianceEvChargerCard extends HTMLElement {
           <text class="gtxt" x="41" y="13.4" id="gtxt"></text>
         </g>
       </svg>
-      <div class="stats" id="stats"></div>
+      <div class="stats" id="stats" data-xt="stat"></div>
     </ha-card>`;
     window.applianceBindIllus(this, this.shadowRoot.getElementById('svg'), () => window.applianceMore(this, this._config.entity_status || this._config.entity_power));
     this._built = true;

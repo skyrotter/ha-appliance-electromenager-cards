@@ -117,14 +117,14 @@
     const changed = !p || !hass || p.cfg !== cfg || due || p.set !== set || p.hass.entities !== hass.entities
       || el._applianceIds.some((i) => p.hass.states[i] !== hass.states[i]);
     if (changed && hass) el._applianceSeen = { hass, set, cfg, at: now };
-    // extra_tiles pour toutes les cartes autonomes : ajoutées après le rendu de la carte (microtâche) dans sa grille .tiles,
+    // extra_tiles pour toutes les cartes autonomes : ajoutées après le rendu de la carte (microtâche) dans sa grille .tiles, ou .stats marquée data-xt (#1067),
     // à chaque changement, ou si un rendu complet de la grille les a effacées
     // (config de la carte : celle passée ici, ou el._c quand la carte passe une liste d'entités suivies à la place)
-    const xc = cfg && Array.isArray(cfg.extra_tiles) ? cfg : el && el._c && Array.isArray(el._c.extra_tiles) ? el._c : null;
+    const xc = cfg && Array.isArray(cfg.extra_tiles) ? cfg : el && el._c && Array.isArray(el._c.extra_tiles) ? el._c : el && el._config && Array.isArray(el._config.extra_tiles) ? el._config : null;
     if (hass && xc && xc.extra_tiles.length && !el._acOwnExtra) {
       Promise.resolve().then(() => {
-        const box = el.shadowRoot && el.shadowRoot.querySelector('.tiles');
-        if (box && (changed || !box.querySelector('.tile.extra'))) window.applianceExtraTiles(el, box, xc.extra_tiles, el._hass || hass, xc);
+        const box = el.shadowRoot && (el.shadowRoot.querySelector('.tiles') || el.shadowRoot.querySelector('.stats[data-xt]'));
+        if (box && (changed || !box.querySelector('.extra'))) window.applianceExtraTiles(el, box, xc.extra_tiles, el._hass || hass, xc);
       });
     }
     // tile_sort : réordonne les tuiles après leur rendu et l'ajout des extra_tiles (deux microtâches : l'ajout des extra_tiles passe en premier)
@@ -290,7 +290,9 @@
   // ouvre le more-info de l'entité, masquée si l'entité est absente ou indisponible). `card` fournit _more(id).
   window.applianceExtraTiles = (card, container, list, hass, cfg) => {
     if (!container) return;
-    container.querySelectorAll('.tile.extra').forEach((el) => el.remove());
+    container.querySelectorAll('.extra').forEach((el) => el.remove());
+    // forme des tuiles, data-xt : tile (défaut), stat (robots, aquarium, batterie, borne) ou val (.tile à .val / .lbl, robots en disposition compacte)
+    const kind = container.dataset.xt || 'tile';
     if (!Array.isArray(list) || !hass) return;
     const loc = window.applianceLocale(cfg, hass);
     list.forEach((it) => {
@@ -298,7 +300,7 @@
       const id = item && item.entity, st = id && hass.states[id];
       if (!st || /^(unavailable|unknown)$/i.test(String(st.state))) return;
       const a = st.attributes || {}, n = Number(st.state), unit = a.unit_of_measurement || '';
-      const el = document.createElement('div'); el.className = 'tile extra'; el.dataset.eid = id; el.dataset.entity = id;
+      const el = document.createElement('div'); el.className = kind === 'stat' ? 'stat extra' : 'tile extra'; el.dataset.eid = id; el.dataset.entity = id;
       const l = document.createElement('div'); l.className = 'l';
       const ic = item.icon || a.icon;
       if (ic) { const i = document.createElement('ha-icon'); i.setAttribute('icon', ic); l.appendChild(i); }
@@ -308,10 +310,18 @@
         const small = document.createElement('small'); small.textContent = unit;
         v.replaceChildren(n.toLocaleString(loc, { maximumFractionDigits: 2 }), small);
       } else v.textContent = hass.formatEntityState ? hass.formatEntityState(st) : String(st.state);
-      el.append(l, v);
+      if (kind === 'tile') el.append(l, v);
+      else {
+        const small = v.querySelector('small'); if (small) small.replaceWith(` ${unit}`); // même écriture que les tuiles de ces cartes : « 80 % », sans icône
+        if (kind === 'val') { v.className = 'val'; el.append(v, lbl); } else { l.replaceChildren(lbl.textContent); el.append(v, l); }
+        el.style.cursor = 'pointer'; el.style.minWidth = '0'; el.style.overflowWrap = 'anywhere';
+      }
       el.addEventListener('click', (ev) => { ev.stopPropagation(); if (card._more) card._more(id); else if (card._moreInfo) card._moreInfo(id); else card.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: id }, bubbles: true, composed: true })); });
       container.appendChild(el);
     });
+    // grille au nombre de colonnes fixé par la carte : recomptée avec les tuiles ajoutées
+    const n = container.children.length;
+    if (kind === 'stat' && /^repeat\(\d+, *(1fr|minmax)/.test(container.style.gridTemplateColumns) && container.querySelector('.extra')) container.style.gridTemplateColumns = `repeat(${n > 4 ? Math.ceil(n / 2) : n}, minmax(0, 1fr))`;
   };
   // tile_sort : liste ordonnée de tuiles (nom affiché, clé interne data-k ou entité) ; les tuiles citées passent en premier dans cet ordre
   // (propriété CSS order, sans toucher au DOM), les autres gardent leur place à la suite. Concerne aussi les extra_tiles.

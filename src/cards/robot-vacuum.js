@@ -31,10 +31,12 @@ class ApplianceRobotVacuumCard extends HTMLElement {
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(),
+        { name: 'extra_tiles', selector: { object: {} } },
         { name: 'entity_battery', selector: { entity: { domain: 'sensor', device_class: 'battery' } } },
         { name: 'entity_area', selector: { entity: { domain: 'sensor' } } },
         { name: 'entity_time', selector: { entity: { domain: 'sensor' } } },
         { name: 'entity_status', selector: { entity: { domain: 'sensor' } } },
+        { name: 'entity_fan', selector: { entity: { domain: ['select', 'input_select', 'number', 'input_number', 'sensor'] } } },
         { name: 'entity_filter', selector: { entity: { domain: 'sensor' } } },
         { name: 'entity_brush', selector: { entity: { domain: 'sensor' } } },
         { type: 'grid', name: '', schema: [
@@ -81,6 +83,12 @@ class ApplianceRobotVacuumCard extends HTMLElement {
   }
 
   _st(id) { return id && this._hass && this._hass.states[id]; }
+  // valeur traduite par Home Assistant quand c'est possible, sinon état brut et unité
+  _txt(id) {
+    const s = this._st(id); if (!s || ['unavailable', 'unknown', ''].includes(s.state)) return '—';
+    try { if (this._hass.formatEntityState) return this._hass.formatEntityState(s); } catch (e) { /* ancienne version */ }
+    const u = (s.attributes || {}).unit_of_measurement; return u ? `${s.state} ${u}` : String(s.state);
+  }
   // durée en minutes : unité du capteur (s, min, h, j) ou texte H:MM:SS ; sans unité, la valeur est en minutes
   _minutes(id) {
     const s = this._st(id); if (!s || ['unavailable', 'unknown'].includes(s.state)) return null;
@@ -129,7 +137,9 @@ class ApplianceRobotVacuumCard extends HTMLElement {
     if (c.show_status && !compact) it.push([this._l('status'), this._t(emptying ? 'emptying' : st), c.entity_status || c.entity]);
     if (c.show_area) it.push([this._l('area'), area === null ? '—' : `${Math.round(area)} m²`, c.entity_area]);
     if (c.show_time) it.push([this._l('time'), time === null ? '—' : `${Math.round(time)} min`, c.entity_time]);
-    if (c.show_fan && a.fan_speed) it.push([this._l('fan'), String(a.fan_speed), c.entity]);
+    // aspiration : entity_fan (select, number, capteur) remplace la vitesse globale du robot ; un clic ouvre cette entité (#1067)
+    if (c.show_fan && c.entity_fan) it.push([this._l('fan'), this._txt(c.entity_fan), c.entity_fan]);
+    else if (c.show_fan && a.fan_speed) it.push([this._l('fan'), String(a.fan_speed), c.entity]);
     if (c.show_consumables) {
       const fl = this._num(c.entity_filter), br = this._num(c.entity_brush);
       if (fl !== null) it.push([this._l('filter'), `${Math.round(fl)} %`, c.entity_filter]);
@@ -257,10 +267,10 @@ class ApplianceRobotVacuumSoloCard extends ApplianceRobotVacuumCard {
       <div class="top"><div class="illus">${art}</div>
         <div class="head"><div class="name">${esc(this._config.name || this._t('name'))}</div>
           <div class="status"><span class="dot"></span><span id="cst"></span></div><span class="badge" id="err"></span></div>
-        <div class="stats" id="stats"></div></div>${btns}` : `
+        <div class="stats" id="stats" data-xt="val"></div></div>${btns}` : `
       <div class="title"><span>${esc(this._config.name || this._t('name'))}</span><span class="badge" id="err"></span></div>
       ${art}${btns}
-      <div class="stats" id="stats"></div>`}
+      <div class="stats" id="stats" data-xt="stat"></div>`}
     </ha-card>`;
     this.shadowRoot.querySelectorAll('.btn').forEach((b) => { b.onclick = () => this._call(b.dataset.a); });
     // .illus n'existe qu'en mode compact : sinon le dessin lui-même (#svg)

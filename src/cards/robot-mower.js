@@ -32,6 +32,7 @@ class ApplianceRobotMowerCard extends HTMLElement {
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(),
+        { name: 'extra_tiles', selector: { object: {} } },
         { name: 'entity_battery', selector: { entity: { domain: 'sensor', device_class: 'battery' } } },
         { name: 'entity_area', selector: { entity: { domain: 'sensor' } } },
         { name: 'entity_time', selector: { entity: { domain: 'sensor' } } },
@@ -221,10 +222,10 @@ class ApplianceRobotMowerSoloCard extends ApplianceRobotMowerCard {
       <div class="top"><div class="illus">${art}</div>
         <div class="head"><div class="name">${esc(this._config.name || this._t('name'))}</div>
           <div class="status"><span class="dot"></span><span id="cst"></span></div><span class="badge" id="err"></span></div>
-        <div class="stats" id="stats"></div></div>${btns}` : `
+        <div class="stats" id="stats" data-xt="val"></div></div>${btns}` : `
       <div class="title"><span>${esc(this._config.name || this._t('name'))}</span><span class="badge" id="err"></span></div>
       ${art}${btns}
-      <div class="stats" id="stats"></div>`}
+      <div class="stats" id="stats" data-xt="stat"></div>`}
     </ha-card>`;
     this.shadowRoot.querySelectorAll('.btn').forEach((b) => { b.onclick = () => this._call(b.dataset.a); });
     // .illus n'existe qu'en mode compact : sinon le dessin lui-même (#svg)

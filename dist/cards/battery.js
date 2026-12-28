@@ -47,6 +47,7 @@ class ApplianceBatteryCard extends HTMLElement {
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(),
+        { name: 'extra_tiles', selector: { object: {} } },
         // modèle photo (Marstek Venus E 3.0) et nombre d'unités côte à côte (plusieurs batteries sous un seul capteur de charge)
         { type: 'grid', name: '', schema: [
           { name: 'model', selector: { select: { mode: 'dropdown', options: MODELS.map((value) => ({ value, label: window.applianceEditorLabel('battery_model_' + value) })) } } },
@@ -323,7 +324,7 @@ class ApplianceBatteryCard extends HTMLElement {
         <path class="arrow" d="M${X[1] + 40} ${TOP + LID + 84} l-7 -9 h4 v-9 h6 v9 h4 z"/>`}
       </svg>
       <div class="status-line" id="statusline"></div>
-      <div class="stats" id="stats"></div>
+      <div class="stats" id="stats" data-xt="stat"></div>
     </ha-card>`;
     window.applianceBindIllus(this, this.shadowRoot.getElementById('svg'), () => { const e = this._eff(this._hass); window.applianceMore(this, e.entity_soc || e.entity_power || e.entity_discharge_power); });
     this._built = true;
