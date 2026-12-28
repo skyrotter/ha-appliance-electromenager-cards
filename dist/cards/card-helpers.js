@@ -40,6 +40,14 @@
     }
     try { return Intl.NumberFormat.supportedLocalesOf(l).length ? l : 'en'; } catch (e) { return 'en'; }
   };
+  // Devise des coûts (#1071) : option `currency` telle quelle, sinon le symbole de la devise de Home Assistant (CAD → $, PLN → zł…), sinon €.
+  // codes : true → un code écrit dans l'option (« USD ») devient aussi un symbole
+  window.applianceCurrency = (cfg, hass, codes) => {
+    const own = cfg && cfg.currency ? String(cfg.currency) : '', cur = own || (hass && hass.config && hass.config.currency);
+    if (own && !(codes && /^[A-Z]{3}$/.test(own))) return own;
+    try { return new Intl.NumberFormat(window.applianceLocale(cfg, hass), { style: 'currency', currency: cur, currencyDisplay: 'narrowSymbol' }).formatToParts(0).find((x) => x.type === 'currency').value; }
+    catch (e) { return cur || '€'; } // devise absente ou inconnue
+  };
   // Heure d'une date au format du profil HA (hass.locale.time_format : language / system / 12 / 24) ; extra = options Intl en plus (ex. weekday)
   window.applianceClock = (hass, date, locale, extra) => {
     const h = hass || document.querySelector('home-assistant')?.hass, tf = h && h.locale && h.locale.time_format;
@@ -652,4 +660,4 @@ ha-card.offline{--ac-off:var(--appliance-warn-color,#ffa000);outline:2px dashed 
   };
 })();
 
-window.__acHelpers="a5b3cb32d0d6";
+window.__acHelpers="0ab1c37fedda";

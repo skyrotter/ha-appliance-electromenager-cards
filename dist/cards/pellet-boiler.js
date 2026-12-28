@@ -286,7 +286,7 @@ class AppliancePelletBoilerCard extends HTMLElement {
     if (c.show_temps) { it.push([this._l('flow'), ft(dep), c.entity_flow_temp]); it.push([this._l('ret'), ft(ret), c.entity_return_temp]); }
     if (c.show_pellets) it.push([this._l('pellets'), f(lvl, 0, '%'), c.entity_pellet_level]);
     if (c.show_energy) it.push([this._l('energy'), f(e, 1, 'kWh'), c.entity_energy]);
-    if (c.show_cost && cost !== null) it.push([this._l('cost'), f(cost, 2, '€'), c.entity_cost || c.entity_energy]);
+    if (c.show_cost && cost !== null) it.push([this._l('cost'), f(cost, 2, window.applianceCurrency(c, this._hass)), c.entity_cost || c.entity_energy]);
     const stats = r.getElementById('stats');
     stats.style.gridTemplateColumns = `repeat(auto-fit, minmax(76px, 1fr))`;
     stats.innerHTML = it.map(([l, v, id]) => `<div class="tile"${window.applianceTileAttrs(id)}><div class="l">${esc(l)}</div><div class="v">${esc(v)}</div></div>`).join('');

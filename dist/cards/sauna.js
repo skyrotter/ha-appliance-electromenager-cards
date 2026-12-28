@@ -277,8 +277,8 @@ svg{display:block;width:100%;max-width:calc(250px * var(--illus-scale,1));height
       ctl.querySelectorAll('.sm').forEach((b) => b.classList.toggle('hide', d !== 'climate'));
 
       const energy = this._num(c.entity_energy), hum = this._num(c.entity_humidity);
-      let cost = this._num(c.entity_cost), costU = this._unit(c.entity_cost, c.currency || '€');
-      if (isNaN(cost) && c.price_per_kwh && !isNaN(energy) && Number.isFinite(window.appliancePrice(this._hass, c.price_per_kwh, this, c.entity_energy))) { cost = energy * window.appliancePrice(this._hass, c.price_per_kwh, this, c.entity_energy); costU = c.currency || '€'; }
+      let cost = this._num(c.entity_cost), costU = this._unit(c.entity_cost, window.applianceCurrency(c, this._hass));
+      if (isNaN(cost) && c.price_per_kwh && !isNaN(energy) && Number.isFinite(window.appliancePrice(this._hass, c.price_per_kwh, this, c.entity_energy))) { cost = energy * window.appliancePrice(this._hass, c.price_per_kwh, this, c.entity_energy); costU = window.applianceCurrency(c, this._hass); }
       const V = {
         temp: [!isNaN(temp), this._fmt(temp, 0), tc.unit],
         target: [!isNaN(target), this._fmt(target, 0), tc.unit],

@@ -223,15 +223,7 @@ class ApplianceLinkyCard extends HTMLElement {
     return /^wh$/i.test(u) ? v / 1000 : /^mwh$/i.test(u) ? v * 1000 : v;
   }
 
-  // symbole de la devise : option `currency`, sinon celle de Home Assistant (Intl), sinon €
-  _cur() {
-    const c = this._config, cur = this._hass && this._hass.config && this._hass.config.currency;
-    if (c.currency) return String(c.currency);
-    try {
-      const loc = window.applianceLocale ? window.applianceLocale(c, this._hass) : undefined;
-      return new Intl.NumberFormat(loc, { style: 'currency', currency: cur, currencyDisplay: 'narrowSymbol' }).formatToParts(0).find((x) => x.type === 'currency').value;
-    } catch (e) { return '€'; }
-  }
+  _cur() { return window.applianceCurrency(this._config, this._hass); }
 
   // Index de soutirage : liste « indexes » ([{ entity, name }] ou identifiants seuls), sinon HP / HC
   _indexes() {

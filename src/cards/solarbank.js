@@ -479,7 +479,7 @@ ha-card .unit.uchg .gauge,ha-card .unit.udis .gauge{animation:sbpulse 2.4s ease-
         cap: [c.entity_capacity || c.capacity_wh || (mu && K.cap !== null), K.cap === null ? '--' : K.cap >= 1000 ? this._fmt(K.cap / 1000, 2) : this._fmt(K.cap), K.cap === null ? '' : K.cap >= 1000 ? 'kWh' : 'Wh'],
         time: [K.cap && K.soc !== null && K.bp !== null, this._fmtH(K.hours), ''],
         mode: [c.entity_mode, this._ok(ms) ? ((this._hass.formatEntityState ? this._hass.formatEntityState(ms) : ms.state)) : '--', ''],
-        saving: [c.entity_savings, this._fmt(this._n(c.entity_savings), 2), this._unit(c.entity_savings, c.currency || '€')], co2: [c.entity_co2, this._fmt(this._n(c.entity_co2), 1), this._unit(c.entity_co2, 'kg')],
+        saving: [c.entity_savings, this._fmt(this._n(c.entity_savings), 2), this._unit(c.entity_savings, window.applianceCurrency(c, this._hass))], co2: [c.entity_co2, this._fmt(this._n(c.entity_co2), 1), this._unit(c.entity_co2, 'kg')],
       };
       TILES.forEach(([k, , , opt]) => {
         const el = r.querySelector(`.tile[data-k="${k}"]`), [has, val, unit] = V[k];

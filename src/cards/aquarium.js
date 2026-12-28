@@ -221,15 +221,7 @@ class ApplianceAquariumCard extends HTMLElement {
     return /^wh$/i.test(u) ? n / 1000 : u === 'MWh' ? n * 1000 : n;
   }
 
-  // symbole de la devise : option `currency`, sinon celle de Home Assistant (Intl), sinon €
-  _cur() {
-    const c = this._config, cur = this._hass && this._hass.config && this._hass.config.currency;
-    if (c.currency) return String(c.currency);
-    try {
-      const loc = window.applianceLocale ? window.applianceLocale(c, this._hass) : undefined;
-      return new Intl.NumberFormat(loc, { style: 'currency', currency: cur, currencyDisplay: 'narrowSymbol' }).formatToParts(0).find((x) => x.type === 'currency').value;
-    } catch (e) { return '€'; }
-  }
+  _cur() { return window.applianceCurrency(this._config, this._hass); }
 
   _update() {
     if (!this._built || !this._hass) return;

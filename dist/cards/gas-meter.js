@@ -262,7 +262,7 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
         flow: [c.entity_flow || c.entity_index, isNaN(flow) ? '--' : this._fmt(flow, 2), fu],
         today: [c.entity_today, this._fmt(this._num(c.entity_today), 2), this._unit(c.entity_today, iu)],
         index: [c.entity_index, this._fmt(idx, 3), iu],
-        cost: [c.entity_cost, this._fmt(this._num(c.entity_cost), 2), this._unit(c.entity_cost, '€')],
+        cost: [c.entity_cost, this._fmt(this._num(c.entity_cost), 2), this._unit(c.entity_cost, window.applianceCurrency(c, this._hass))],
       };
       TILES.forEach(([k, , opt]) => {
         const el = r.querySelector(`.tile[data-k="${k}"]`); const [show, val, unit] = V[k];

@@ -89,7 +89,7 @@ ha-card.on{--oh-c:#ff7043}
       const e = this._num(c.energy), eu = this._unit(c.energy, 'kWh'), kwh = fin(e) ? (/^\s*wh\s*$/i.test(eu) ? e / 1000 : /^\s*mwh\s*$/i.test(eu) ? e * 1000 : e) : NaN;
       const price = c.price_per_kwh != null && c.price_per_kwh !== '' ? window.appliancePrice(hass, c.price_per_kwh, this, c.energy || c.power) : NaN, cs = c.cost && hass.states[c.cost];
       const cost = cs && !/^(unavailable|unknown)$/i.test(String(cs.state)) ? parseFloat(String(cs.state).replace(',', '.')) : (fin(price) && fin(kwh) ? kwh * price : NaN);
-      const cur = c.currency || (hass.config && hass.config.currency) || '€', sym = ({ EUR: '€', USD: '$', GBP: '£', CHF: 'CHF' })[cur] || cur;
+      const sym = window.applianceCurrency(c, hass, true);
       const tile = (id, label, v, u, show) => { const el = r.getElementById(id); el.classList.toggle('hide', !show); el.innerHTML = `<div class="l">${esc(label)}</div><div class="v">${v}<small>${esc(u)}</small></div>`; };
       tile('oht1', this._t('power'), fin(watts) ? this._fmt(watts >= 10000 ? watts / 1000 : watts, watts >= 10000 ? 1 : 0) : '--', watts >= 10000 ? 'kW' : 'W', c.show_power !== false && !!c.power);
       tile('oht2', this._t('energy'), fin(kwh) ? this._fmt(kwh, kwh < 10 ? 2 : 1) : '--', 'kWh', c.show_energy !== false && !!c.energy);

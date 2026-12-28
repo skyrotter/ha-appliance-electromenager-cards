@@ -421,9 +421,9 @@ class ApplianceEvChargerCard extends HTMLElement {
     if (c.show_soc && soc !== null) it.push([this._l('soc'), f(soc, 0, '%'), this._socId()]);
     if (c.show_status) it.push([this._l('status'), this._t(st), c.entity_status || c.entity_power]);
     if (c.show_duration) it.push([this._l('duration'), dur || '—', c.entity_status || c.entity_power]);
-    // Devise : option `currency`, sinon l'unité du capteur de coût, sinon €.
+    // Devise : option `currency`, sinon l'unité du capteur de coût, sinon la devise de Home Assistant.
     const cs = c.entity_cost && this._hass.states[c.entity_cost];
-    const costU = c.currency || (cs && cs.attributes && cs.attributes.unit_of_measurement) || '€';
+    const costU = c.currency || (cs && cs.attributes && cs.attributes.unit_of_measurement) || window.applianceCurrency(c, this._hass);
     if (c.show_miles) it.push([this._l('miles'), f(miles, 1, 'mi'), c.entity_session_miles]);
     if (c.show_cost) it.push([this._l('cost'), f(cost, 2, costU), c.entity_cost || c.entity_session_energy]);
     if (c.show_climate && c.entity_climate && clim !== null) it.push([this._l('climate'), clim ? this._t(this._climMode() === 'heat' ? 'climate_heat' : 'climate_cool') : this._t('climate_off'), c.entity_climate]);

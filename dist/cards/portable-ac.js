@@ -182,7 +182,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
           <div class="tile hide" data-k="tank"><div class="l"><ha-icon icon="mdi:water"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>
           <div class="tile hide" data-k="power"><div class="l"><ha-icon icon="mdi:flash"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>
           <div class="tile hide" data-k="energy"><div class="l"><ha-icon icon="mdi:lightning-bolt-circle"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>
-          <div class="tile hide" data-k="cost"><div class="l"><ha-icon icon="mdi:currency-eur"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>
+          <div class="tile hide" data-k="cost"><div class="l"><ha-icon icon="mdi:cash"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>
         </div>
       </ha-card>`;
       this._card = root.querySelector('ha-card');
@@ -272,9 +272,9 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       // énergie du jour (kWh) et coût : capteur de coût, ou énergie × price_per_kwh (capteur en Wh / MWh converti en kWh)
       const en = this._num(c.entity_energy), eu = String(this._st(c.entity_energy)?.attributes?.unit_of_measurement || 'kWh').trim();
       const ekwh = /^wh$/i.test(eu) ? en / 1000 : /^mwh$/i.test(eu) ? en * 1000 : en;
-      let cost = this._num(c.entity_cost), costU = this._st(c.entity_cost)?.attributes?.unit_of_measurement || c.currency || '€';
+      let cost = this._num(c.entity_cost), costU = this._st(c.entity_cost)?.attributes?.unit_of_measurement || window.applianceCurrency(c, this._hass);
       const price = c.price_per_kwh ? window.appliancePrice(this._hass, c.price_per_kwh, this, c.entity_energy) : NaN;
-      if (isNaN(cost) && !isNaN(ekwh) && Number.isFinite(price)) { cost = ekwh * price; costU = c.currency || '€'; }
+      if (isNaN(cost) && !isNaN(ekwh) && Number.isFinite(price)) { cost = ekwh * price; costU = window.applianceCurrency(c, this._hass); }
       const V = {
         temperature: [isFinite(cur) && c.show_temperature !== false, this._fmt(cur, 1), u],
         target: [isFinite(tgt) && c.show_target !== false, this._fmt(tgt, tgt % 1 ? 1 : 0), u],

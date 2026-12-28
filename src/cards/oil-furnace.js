@@ -293,10 +293,10 @@ svg{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));height
 
       // tuiles
       const energy = this._num(c.entity_energy), used = this._num(c.entity_oil_used);
-      let cost = this._num(c.entity_cost), costU = this._unit(c.entity_cost, c.currency || '€');
+      let cost = this._num(c.entity_cost), costU = this._unit(c.entity_cost, window.applianceCurrency(c, this._hass));
       if (isNaN(cost) && !isNaN(used) && (c.price_per_gallon || c.price_per_liter)) {
         const uL = this._toL(used, String(this._unit(c.entity_oil_used, 'L')).trim());
-        cost = c.price_per_gallon ? (uL / GAL) * Number(c.price_per_gallon) : uL * Number(c.price_per_liter); costU = c.currency || '€';
+        cost = c.price_per_gallon ? (uL / GAL) * Number(c.price_per_gallon) : uL * Number(c.price_per_liter); costU = window.applianceCurrency(c, this._hass);
       }
       // niveau : pourcentage, et litres en plus quand on les connaît
       const vu = this._gal() ? 'gal' : 'L', vd = this._gal() ? 1 : 0;

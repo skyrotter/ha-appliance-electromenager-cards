@@ -3514,6 +3514,25 @@ await (async()=>{const tk=()=>new Promise(r=>setTimeout(r,30));
  ok('robot vacuum: entity_fan replaces the global suction, click opens it (#1067)',/turbo[^|]*@select\.f/.test(f1)&&!/standard/.test(f1)&&/—[^|]*@select\.f/.test(f2)&&/standard[^|]*@vacuum\.v/.test(f3)&&!/turbo|standard/.test(f4),[f1,f2,f3,f4].join(' ## '));
  const sc=['robot-vacuum-solo','robot-mower-solo','aquarium','battery','ev-charger','pellet-boiler'].filter(k=>{const f=customElements.get(`appliance-${k}-card`).getConfigForm;return !f||!f.call(customElements.get(`appliance-${k}-card`)).schema.some(x=>x.name==='extra_tiles');});
  ok('extra_tiles in the editors of these cards (#1067)',!sc.length,sc.join());}
+// devise des coûts : celle de Home Assistant, avec son symbole (#1071)
+{
+ const all=['sliding-gate','swing-gate','barrier','garage-door','diesel-heater','fan-heater','gas-boiler','heated-blanket','inflatable-spa','jacuzzi','oil-furnace','portable-ac','water-pump','sauna','underfloor-heating','electric-meter','gas-meter','water-meter','pellet-boiler','ev-charger','water-valve','energy-monitor','tankless-water-heater','oven-hob','solarbank','aquarium','linky'];
+ const deep=r=>[...r.querySelectorAll('*')].filter(e=>!/^(STYLE|SCRIPT)$/.test(e.tagName)).flatMap(e=>[...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.data)).join(' ');
+ const run=(k,cur,opt={},unit)=>{
+  const u=unit?{unit_of_measurement:unit}:{}, cfg={entity:'switch.x',entity_status:'switch.x',entity_power:'sensor.p',entity_energy:'sensor.e',entity_session_energy:'sensor.e',entity_cost:'sensor.c',entity_savings:'sensor.c',cost:'sensor.c',energy:'sensor.e',power:'sensor.p',show_cost:true,price_per_kwh:k==='tankless-water-heater'||k==='aquarium'||k==='linky'?0.5:undefined,...opt};
+  const st=[mk('switch.x','on'),mk('sensor.p',900,W),mk('sensor.e',3,{unit_of_measurement:'kWh',device_class:'energy'}),mk('sensor.c',1.5,u)];
+  const el=document.createElement(`appliance-${k}-card`); el.setConfig(cfg); document.getElementById('g').appendChild(el); const h=hassOf(st,'fr'); if(cur) h.config={currency:cur}; el.hass=h;
+  let s=deep(el.shadowRoot); if(k==='linky') for(let i=1;i<9;i++){el._page=i;el._renderLcd();s+=' '+deep(el.shadowRoot);} // l'écran Linky défile : toutes ses pages
+  el.remove(); return s;};
+ const bad=(f)=>all.filter(k=>{try{return !f(k);}catch(e){return true;}}).join(' ');
+ let b=bad(k=>{const s=run(k,'CAD');return s.includes('$')&&!s.includes('€')&&!s.includes('CAD');}); ok('currency: CAD of Home Assistant shown as $ on every cost card',!b,b);
+ b=bad(k=>run(k,'EUR').includes('€')&&!/\bEUR\b/.test(run(k,'EUR'))); ok('currency: EUR still shown as €',!b,b);
+ b=bad(k=>run(k,null).includes('€')); ok('currency: none set -> €',!b,b);
+ b=['jacuzzi','fan-heater','portable-ac','sauna','ev-charger','pellet-boiler','energy-monitor','tankless-water-heater'].filter(k=>!run(k,'CAD',{currency:'Fr.'}).includes('Fr.')).join(' '); ok('currency: option kept as written',!b,b);
+ b=['jacuzzi','gas-meter','water-meter','electric-meter','ev-charger','gas-boiler'].filter(k=>!run(k,'CAD',{},'kr').includes('kr')).join(' '); ok('currency: unit of the cost sensor first',!b,b);
+ const f=window.applianceCurrency, H=c=>({config:{currency:c},language:'fr',locale:{language:'fr'}});
+ ok('currency: symbols and unknown codes',f({},H('PLN'))==='zł'&&f({},H('GBP'))==='£'&&f({},H('CHF'))==='CHF'&&f({currency:'USD'},H('EUR'),true)==='$'&&f({currency:'USD'},H('EUR'))==='USD'&&f({},{})==='€'&&f({},H('??'))==='??',[f({},H('PLN')),f({},H('GBP')),f({},H('CHF')),f({},H('??'))].join('|'));
+}
 // raspberry pi 500 / 500+ (#1040) : clavier dessiné, RGB sur le 500+, couleur des touches selon la chaleur, logo HA possible
 {const mkp=(cfg,st)=>{const e=document.createElement('appliance-raspberry-pi-card');e.setConfig({entity_cpu:'sensor.cpu',entity_cpu_temp:'sensor.t',...cfg});document.getElementById('g').appendChild(e);e.hass=hassOf(st,'en');return e;};
  let e=mkp({model:'pi500_plus'},[mk('sensor.cpu',90),mk('sensor.t',80,{unit_of_measurement:'°C'})]), r=e.shadowRoot, card=r.querySelector('ha-card');
