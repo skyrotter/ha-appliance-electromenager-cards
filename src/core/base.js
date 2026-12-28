@@ -592,6 +592,7 @@ class ApplianceCardBase extends HTMLElement {
 
   _update(force) {
     const hass = this._hass;
+    if (window.applianceMenuOpen && window.applianceMenuOpen(this)) return; // menu d'une tuile ouvert (#1067)
     this._fetchPeriod();
     this._fetchUsage();
     this._fetchSparklines();

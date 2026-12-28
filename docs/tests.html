@@ -3511,9 +3511,31 @@ await (async()=>{const tk=()=>new Promise(r=>setTimeout(r,30));
  ok('extra_tiles on robots, aquarium, battery, EV charger and pellet boiler (#1067)',!bad.length,bad.join(' ; '));
  const F=(cfg,st)=>{const c=card('robot-vacuum-solo',{entity:'vacuum.v',...cfg},[mk('vacuum.v','cleaning',{fan_speed:'standard',battery_level:50}),...st]);const x=[...c.sr.querySelectorAll('#stats>*')].map(e=>e.textContent+'@'+(e.dataset.e||'')).join('|');c.el.remove();return x;};
  const f1=F({entity_fan:'select.f'},[mk('select.f','turbo',{options:['turbo','silent']})]),f2=F({entity_fan:'select.f',layout:'compact'},[mk('select.f','unavailable')]),f3=F({},[]),f4=F({entity_fan:'select.f',show_fan:false},[mk('select.f','turbo')]);
- ok('robot vacuum: entity_fan replaces the global suction, click opens it (#1067)',/turbo[^|]*@select\.f/.test(f1)&&!/standard/.test(f1)&&/—[^|]*@select\.f/.test(f2)&&/standard[^|]*@vacuum\.v/.test(f3)&&!/turbo|standard/.test(f4),[f1,f2,f3,f4].join(' ## '));
+ ok('robot vacuum: entity_fan replaces the global suction (#1067)',/turboAspiration/.test(f1)&&!/standard/.test(f1)&&/—[^|]*@select\.f/.test(f2)&&/standard[^|]*@vacuum\.v/.test(f3)&&!/turbo|standard/.test(f4),[f1,f2,f3,f4].join(' ## '));
  const sc=['robot-vacuum-solo','robot-mower-solo','aquarium','battery','ev-charger','pellet-boiler'].filter(k=>{const f=customElements.get(`appliance-${k}-card`).getConfigForm;return !f||!f.call(customElements.get(`appliance-${k}-card`)).schema.some(x=>x.name==='extra_tiles');});
  ok('extra_tiles in the editors of these cards (#1067)',!sc.length,sc.join());}
+// menu déroulant dans une tuile : entity_fan du robot, extra_tiles avec dropdown (#1067)
+{const w=()=>new Promise(r=>setTimeout(r,30)),O={options:['silent','turbo','max']},V=(b=80)=>mk('vacuum.v','cleaning',{battery_level:b,fan_speed:'standard'}),bad=[];
+ for(const layout of [undefined,'compact']){const c=card('robot-vacuum-solo',{entity:'vacuum.v',layout,entity_fan:'select.f'},[V(),mk('select.f','silent',O)]);await w();const q=()=>c.sr.querySelector('#stats select.ac-dd'),n=layout||'default';
+  let more='';c.el.addEventListener('hass-more-info',e=>{more+=e.detail.entityId;});
+  if(!q()||q().options.length!==3||q().value!=='silent'){bad.push(n+' menu');c.el.remove();continue;}
+  q().click();if(more)bad.push(n+' more-info '+more);
+  const s=q();s.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));c.el.hass=hassOf([V(41),mk('select.f','silent',O)]);await w();if(q()!==s||/41/.test(c.sr.getElementById('stats').textContent))bad.push(n+' redrawn while open');
+  s.focus();s.value='turbo';s.dispatchEvent(new Event('change'));await w();if(c.sr.activeElement)bad.push(n+' focus kept after a tap');const l=c.el._hass.calls;
+  if(l.length!==1||l[0][0]!=='select'||l[0][1]!=='select_option'||l[0][2].option!=='turbo'||l[0][2].entity_id!=='select.f')bad.push(n+' call '+JSON.stringify(l));
+  if(!/41/.test(c.sr.getElementById('stats').textContent)||q().value!=='turbo'||!/turbo/.test(q().parentElement.querySelector('.v,.val').textContent))bad.push(n+' after choice');
+  c.el.hass=hassOf([V(41),mk('select.f','max',O)]);await w();c.el.hass=hassOf([V(40),mk('select.f','turbo',O)]);await w();c.el.hass=hassOf([V(39),mk('select.f','max',O)]);await w();if(q().value!=='max')bad.push(n+' follows HA '+q().value);c.el.remove();}
+ {const c=card('robot-vacuum-solo',{entity:'vacuum.v',entity_fan:'select.f'},[V(),mk('select.f','silent',O)]);const s=c.sr.querySelector('select.ac-dd');s.focus();s.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown'}));s.value='turbo';s.dispatchEvent(new Event('change'));await w();const n=c.sr.querySelector('select.ac-dd');if(n===s||c.sr.activeElement!==n)bad.push('keyboard focus lost');c.el.remove();}
+ ok('robot vacuum: suction menu in the tile, kept open, calls select_option (#1067)',!bad.length,bad.join(' ; '));
+ const c2=card('robot-vacuum-solo',{entity:'vacuum.v',entity_fan:'number.f'},[V(),mk('number.f',3)]);const c3=card('robot-vacuum-solo',{entity:'vacuum.v',entity_fan:'select.f'},[V(),mk('select.f','unavailable',O)]);
+ ok('robot vacuum: no menu for a number or an unavailable select (#1067)',!c2.sr.querySelector('select.ac-dd')&&!!c2.sr.querySelector('[data-e="number.f"]')&&!c3.sr.querySelector('select.ac-dd'));c2.el.remove();c3.el.remove();
+ const b2=[];for(const [k,cfg,st] of [['washer',{entity:'switch.w',power:'sensor.p'},[mk('switch.w','on'),mk('sensor.p',120,W)]],['jacuzzi',{entity_power:'sensor.p'},[mk('sensor.p',120,W)]],['robot-mower-solo',{entity:'lawn_mower.v',layout:'compact'},[mk('lawn_mower.v','docked')]],['aquarium',{entity_temperature:'sensor.t'},[mk('sensor.t',25,T)]]]){
+  const c=card(k,{...cfg,extra_tiles:[{entity:'input_select.m',name:'Mode',dropdown:true},{entity:'select.n',name:'Autre'},{entity:'sensor.z',dropdown:true}]},[...st,mk('input_select.m','eco',{options:['eco','fort']}),mk('select.n','a',{options:['a','b']}),mk('sensor.z',5)]);await w();
+  const m=c.sr.querySelectorAll('select.ac-dd');if(m.length!==1||m[0].dataset.dd!=='input_select.m'||m[0].getAttribute('aria-label')!=='Mode'){b2.push(k+' '+m.length);c.el.remove();continue;}
+  let more='';c.el.addEventListener('hass-more-info',e=>{more+=e.detail.entityId;});m[0].click();c.sr.querySelector('.extra[data-eid="select.n"]').click();if(more!=='select.n')b2.push(k+' click '+more);
+  m[0].value='fort';m[0].dispatchEvent(new Event('change'));await w();const l=c.el._hass.calls.filter(x=>x[1]==='select_option');if(l.length!==1||l[0][0]!=='input_select'||l[0][2].option!=='fort')b2.push(k+' call');
+  if(!/fort/.test(c.sr.querySelector('.extra[data-eid="input_select.m"] :is(.v,.val)')?.textContent))b2.push(k+' value');c.el.remove();}
+ ok('extra_tiles: dropdown opens the options in the tile, only when asked (#1067)',!b2.length,b2.join(' ; '));}
 // devise des coûts : celle de Home Assistant, avec son symbole (#1071)
 {
  const all=['sliding-gate','swing-gate','barrier','garage-door','diesel-heater','fan-heater','gas-boiler','heated-blanket','inflatable-spa','jacuzzi','oil-furnace','portable-ac','water-pump','sauna','underfloor-heating','electric-meter','gas-meter','water-meter','pellet-boiler','ev-charger','water-valve','energy-monitor','tankless-water-heater','oven-hob','solarbank','aquarium','linky'];
