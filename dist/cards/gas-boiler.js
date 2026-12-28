@@ -383,8 +383,8 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
 
       // tuiles
       const energy = this._num(c.entity_energy), gas = this._num(c.entity_gas);
-      let cost = this._num(c.entity_cost), costU = this._unit(c.entity_cost, '€');
-      if (isNaN(cost) && c.price_per_unit && !isNaN(gas)) { cost = gas * Number(c.price_per_unit); costU = c.currency || '€'; }
+      let cost = this._num(c.entity_cost), costU = this._unit(c.entity_cost, window.applianceCurrency(c, this._hass));
+      if (isNaN(cost) && c.price_per_unit && !isNaN(gas)) { cost = gas * Number(c.price_per_unit); costU = window.applianceCurrency(c, this._hass); }
       const V = {
         power: [c.entity_power, isNaN(pw) ? '--' : (pw >= 1000 ? this._fmt(pw / 1000, 2) : this._fmt(pw, 0)), isNaN(pw) ? '' : (pw >= 1000 ? 'kW' : 'W')],
         energy: [c.entity_energy, this._fmt(energy, 2), this._unit(c.entity_energy, 'kWh')],

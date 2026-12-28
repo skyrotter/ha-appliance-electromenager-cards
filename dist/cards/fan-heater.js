@@ -215,8 +215,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const energy = this._num(c.entity_energy);
       // coût = énergie en kWh × prix (capteur en Wh / MWh converti)
       const eu = String(this._unit(c.entity_energy, 'kWh')).trim(), ekwh = /^wh$/i.test(eu) ? energy / 1000 : eu === 'MWh' ? energy * 1000 : energy;
-      let cost = this._num(c.entity_cost), costU = this._unit(c.entity_cost, c.currency || '€');
-      if (isNaN(cost) && c.price_per_kwh && !isNaN(ekwh) && Number.isFinite(window.appliancePrice(this._hass, c.price_per_kwh, this, c.entity_energy))) { cost = ekwh * window.appliancePrice(this._hass, c.price_per_kwh, this, c.entity_energy); costU = c.currency || '€'; }
+      let cost = this._num(c.entity_cost), costU = this._unit(c.entity_cost, window.applianceCurrency(c, this._hass));
+      if (isNaN(cost) && c.price_per_kwh && !isNaN(ekwh) && Number.isFinite(window.appliancePrice(this._hass, c.price_per_kwh, this, c.entity_energy))) { cost = ekwh * window.appliancePrice(this._hass, c.price_per_kwh, this, c.entity_energy); costU = window.applianceCurrency(c, this._hass); }
       const md = this._st(c.entity_mode);
       const modeTxt = this._ok(md) ? (isNaN(parseFloat(md.state)) ? String(md.state) : this._fmt(parseFloat(md.state), 0)) : (['fan', 'low', 'high'].includes(st) ? this._t(`mode_${st}`) : '--');
       const V = {

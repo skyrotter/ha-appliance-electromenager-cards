@@ -256,7 +256,7 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
         flow: [c.entity_flow || c.entity_index, isNaN(flow) ? '--' : this._fmt(flow, 1), 'L/min'],
         today: [c.entity_today, tv, tu],
         index: [c.entity_index, this._fmt(useL ? idx : idx / 1000, idd), useL ? 'L' : 'm³'],
-        cost: [c.entity_cost, this._fmt(cost, 2), this._unit(c.entity_cost, '€')],
+        cost: [c.entity_cost, this._fmt(cost, 2), this._unit(c.entity_cost, window.applianceCurrency(c, this._hass))],
         temperature: [c.entity_temperature, this._fmt(tempRaw, 1), this._unit(c.entity_temperature, '°C')],
         pressure: [c.entity_pressure, this._fmt(this._num(c.entity_pressure), pD), pU],
       };

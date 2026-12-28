@@ -262,7 +262,7 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
         power: [c.entity_power || c.entity_index, pv, pu],
         today: [c.entity_today, this._fmt(this._kwh(c.entity_today), 2), 'kWh'],
         index: [c.entity_index, this._fmt(idx, 1), 'kWh'],
-        cost: [c.entity_cost, this._fmt(this._num(c.entity_cost), 2), this._unit(c.entity_cost, '€')],
+        cost: [c.entity_cost, this._fmt(this._num(c.entity_cost), 2), this._unit(c.entity_cost, window.applianceCurrency(c, this._hass))],
         tariff: [c.entity_tariff, tariff ? String(tariff.state) : '--', ''],
         l1: [c.entity_power_l1, ...ph(c.entity_power_l1)], l2: [c.entity_power_l2, ...ph(c.entity_power_l2)], l3: [c.entity_power_l3, ...ph(c.entity_power_l3)],
         // compteur P1 : index par tarif (1 = plein, 2 = réduit), import / export, pointe du mois, tension, courant, batteries

@@ -366,7 +366,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       r.getElementById('ctl').classList.toggle('hide', c.show_buttons === false || !r.querySelectorAll('#ctl button:not(.hide)').length);
 
       // tuiles
-      const cur = c.currency || this._hass.config?.currency;
+      const cur = c.currency || this._hass.config?.currency ? window.applianceCurrency(c, this._hass) : '';
       const vol = this._fmtVol(this._liters(c.entity_volume)), tod = this._fmtVol(this._liters(c.entity_today)), tot = this._fmtVol(this._liters(c.entity_total));
       const rem = this._dur(this._secs(c.entity_remaining)), nxS = this._st(c.entity_next);
       const fl = x.flow, mo = this._num(this._st(c.entity_moisture)), pr = this._num(this._st(c.entity_pressure)), pw = window.applianceWatts ? window.applianceWatts(this._st(c.entity_power)) : NaN;

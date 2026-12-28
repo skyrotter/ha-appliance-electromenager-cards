@@ -233,7 +233,7 @@ svg{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));height
       const dsp = !isNaN(m.out) ? `${this._fmt(m.out, 0)}${m.tc.unit.replace('°', '')}` : m.st === 'heating' && !isNaN(m.power) ? `${(m.power / 1000).toFixed(m.power >= 9950 ? 0 : 1)}kW` : m.st === 'unavailable' ? '' : '--';
       r.getElementById('thdsp').textContent = dsp;
 
-      const cur = c.currency || (this._hass.config && this._hass.config.currency) || '€';
+      const cur = window.applianceCurrency(c, this._hass);
       const pw = isNaN(m.power) ? ['--', ''] : m.power >= 1000 ? [this._fmt(m.power / 1000, 2), 'kW'] : [this._fmt(m.power, m.power < 10 ? 1 : 0), 'W'];
       const pwEnt = c.entity_power || (m.stages.find((s) => s.id) || {}).id;
       const enEnt = c.entity_energy || N.map((i) => c[`stage_${i}_energy`]).find(Boolean);
