@@ -40,6 +40,10 @@ Every value tile can be hidden with its `show_…` option, and `language: fr|en|
 - `entity_blade` (%)
 - `entity_rain`
 - `entity_status`
+- `model`: `navimow_i105` shows an animated photo of the **Segway Navimow i105 / i105E** instead of the drawing (#1072)
+- `entity_progress` (%): progress of the mowing, hidden when the sensor is unknown
+- `entity_zone`: current zone, hidden when the sensor is unknown
+- `entity_error`: text of the error, shown in the red badge; `none` means no error
 - `show_battery`
 - `show_area`
 - `show_time`
@@ -79,6 +83,22 @@ extra_tiles:
 ```
 
 ![Suction and cleaning mode changed from a menu in the tiles](../1067-tile-dropdown.gif)
+
+## Segway Navimow i105
+
+<p align="center"><img src="../1072-navimow-i105.gif" width="720" alt="Navimow i105 mower card: mowing, rain, pause, return to the dock, docked and error"></p>
+
+```yaml
+type: custom:appliance-robot-mower-solo-card
+entity: lawn_mower.navimow_i105
+model: navimow_i105
+entity_battery: sensor.navimow_i105_battery
+entity_progress: sensor.navimow_i105_mowing_progress
+entity_zone: sensor.navimow_i105_mowing_zone
+entity_error: sensor.navimow_i105_error
+```
+
+The wheel turns while it mows or returns, grass flies while it mows, and the light ring is blue, orange (paused) or red (error).
 
 ## Compact layout and your own image
 

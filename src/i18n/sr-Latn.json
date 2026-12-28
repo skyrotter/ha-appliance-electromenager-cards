@@ -736,7 +736,9 @@
     "returning": "Vraća se",
     "paused": "Pauzirano",
     "idle": "Mirovanje",
-    "error": "Greška"
+    "error": "Greška",
+    "progress": "Napredak",
+    "zone": "Zona"
   },
   "pellet_boiler": {
     "name": "Kotao na pelet",

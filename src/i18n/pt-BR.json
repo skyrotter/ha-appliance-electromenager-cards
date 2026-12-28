@@ -736,7 +736,9 @@
     "returning": "Retornando",
     "paused": "Em pausa",
     "idle": "Inativo",
-    "error": "Erro"
+    "error": "Erro",
+    "progress": "Progresso",
+    "zone": "Zona"
   },
   "pellet_boiler": {
     "name": "Caldeira a pellets",

@@ -736,7 +736,9 @@
     "returning": "Kehrt zurück",
     "paused": "Pausiert",
     "idle": "Inaktiv",
-    "error": "Fehler"
+    "error": "Fehler",
+    "progress": "Fortschritt",
+    "zone": "Zone"
   },
   "pellet_boiler": {
     "name": "Pelletkessel",

@@ -736,7 +736,9 @@
     "returning": "På vei hjem",
     "paused": "Pause",
     "idle": "Inaktiv",
-    "error": "Feil"
+    "error": "Feil",
+    "progress": "Fremdrift",
+    "zone": "Sone"
   },
   "pellet_boiler": {
     "name": "Pelletskjel",

@@ -736,7 +736,9 @@
     "returning": "Powrót",
     "paused": "Wstrzymano",
     "idle": "Bezczynny",
-    "error": "Błąd"
+    "error": "Błąd",
+    "progress": "Postęp",
+    "zone": "Strefa"
   },
   "pellet_boiler": {
     "name": "Kocioł na pellet",

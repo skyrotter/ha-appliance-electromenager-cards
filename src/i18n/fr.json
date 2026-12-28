@@ -736,7 +736,9 @@
     "returning": "Retour base",
     "paused": "En pause",
     "idle": "Inactif",
-    "error": "Erreur"
+    "error": "Erreur",
+    "progress": "Progression",
+    "zone": "Zone"
   },
   "pellet_boiler": {
     "name": "Chaudière à granulés",

@@ -736,7 +736,9 @@
     "returning": "Returning",
     "paused": "Paused",
     "idle": "Idle",
-    "error": "Error"
+    "error": "Error",
+    "progress": "Progress",
+    "zone": "Zone"
   },
   "pellet_boiler": {
     "name": "Pellet boiler",

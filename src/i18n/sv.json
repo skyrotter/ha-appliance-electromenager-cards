@@ -736,7 +736,9 @@
     "returning": "Återvänder",
     "paused": "Pausad",
     "idle": "Inaktiv",
-    "error": "Fel"
+    "error": "Fel",
+    "progress": "Förlopp",
+    "zone": "Zon"
   },
   "pellet_boiler": {
     "name": "Pelletspanna",

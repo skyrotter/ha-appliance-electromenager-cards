@@ -736,7 +736,9 @@
     "returning": "Visszatérés",
     "paused": "Szüneteltetve",
     "idle": "Tétlen",
-    "error": "Hiba"
+    "error": "Hiba",
+    "progress": "Haladás",
+    "zone": "Zóna"
   },
   "pellet_boiler": {
     "name": "Pelletkazán",

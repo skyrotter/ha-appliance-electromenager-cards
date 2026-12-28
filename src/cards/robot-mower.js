@@ -11,6 +11,12 @@ window.customCards = window.customCards || [];
  * Compatible lawn_mower.* (recommandé) et vacuum.* (certaines intégrations de tondeuses)
  */
 const I18N_MOW = /*@i18n robot_mower*/{};
+// Modèles en photo détourée (option model) : img 640 x 498, disc = disque de la roue remis à plat, tyre / ring = tracés du pneu et de l'anneau lumineux
+const MODELS_MOW = {
+  navimow_i105: /*@asset navimow-i105-photo*/{}, // Segway Navimow i105 / i105E (#1072)
+};
+const modelOf = (c) => { const m = String(c.model || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^segway_/, ''); return MODELS_MOW[m] || MODELS_MOW[m.replace(/e$/, '')] || null; };
+const NO_ERR = /^(|none|no[ _]?error|ok|normal|0|unknown|unavailable)$/i;
 // Langue de Home Assistant (no / nn → nb), utilisée quand `language` n'est pas configuré
 const lang = (h, cfg) => window.applianceLang(I18N_MOW, cfg, h);
 const ICONS_MOW = {
@@ -28,6 +34,8 @@ class ApplianceRobotMowerCard extends HTMLElement {
       schema: [
         { name: 'entity', required: true, selector: { entity: { domain: ['lawn_mower', 'vacuum'] } } },
         { name: 'name', selector: { text: {} } },
+        { name: 'model', selector: { select: { mode: 'dropdown', options: [
+          { value: 'default', label: window.applianceEditorLabel('bulb_model_drawing') }, { value: 'navimow_i105', label: 'Segway Navimow i105 / i105E (photo)' }] } } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },
@@ -40,6 +48,9 @@ class ApplianceRobotMowerCard extends HTMLElement {
         { name: 'entity_blade', selector: { entity: { domain: 'sensor' } } },
         { name: 'entity_rain', selector: { entity: { domain: ['binary_sensor', 'sensor'] } } },
         { name: 'entity_status', selector: { entity: { domain: 'sensor' } } },
+        { name: 'entity_progress', selector: { entity: { domain: 'sensor' } } },
+        { name: 'entity_zone', selector: { entity: { domain: ['sensor', 'select', 'input_select'] } } },
+        { name: 'entity_error', selector: { entity: { domain: 'sensor' } } },
         { type: 'grid', name: '', schema: [
           { name: 'show_battery', selector: { boolean: {} }, default: true },
           { name: 'show_area', selector: { boolean: {} }, default: true },
@@ -55,7 +66,10 @@ class ApplianceRobotMowerCard extends HTMLElement {
         ...(window.applianceControlFields || []), // extra_controls (#1027)
         window.applianceLanguageField(I18N_MOW),
       ],
-      computeLabel: (s) => window.applianceEditorLabel(s.name),
+      computeLabel: (s) => {
+        const own = { entity_progress: 'progress', entity_zone: 'zone' }[s.name];
+        return own ? (I18N_MOW[lang()] || I18N_MOW.en)[own] || I18N_MOW.en[own] : window.applianceEditorLabel(s.name === 'model' ? 'mini_pc_model' : s.name);
+      },
     };
   }
 
@@ -97,6 +111,12 @@ class ApplianceRobotMowerCard extends HTMLElement {
     return /^(s|sec|secs|second|seconds|sek)$/.test(u) ? n / 60 : /^(h|hr|hrs|hour|hours|std)$/.test(u) ? n * 60 : /^(d|day|days|j|t)$/.test(u) ? n * 1440 : n;
   }
 
+  // valeur traduite par Home Assistant quand c'est possible, null si le capteur ne donne rien
+  _txt(id) {
+    const s = this._st(id); if (!s || ['unavailable', 'unknown', ''].includes(s.state)) return null;
+    try { return this._hass.formatEntityState ? this._hass.formatEntityState(s) : String(s.state); } catch (e) { return String(s.state); }
+  }
+
   _num(id) {
     const s = this._st(id); if (!s || ['unavailable', 'unknown'].includes(s.state)) return null;
     const n = parseFloat(s.state); return Number.isFinite(n) ? n : null;
@@ -111,12 +131,15 @@ class ApplianceRobotMowerCard extends HTMLElement {
     let st = e.state === 'cleaning' ? 'mowing' : e.state;
     if (!['mowing', 'docked', 'returning', 'paused', 'idle', 'error'].includes(st)) st = 'idle';
     if (st === 'docked' && /charg/.test(status)) st = 'charging';
+    // entity_error (#1072) : texte de l'erreur ; « none » = pas d'erreur. La tonte ou le retour en cours reste affiché, avec le badge
+    const errS = this._st(c.entity_error), errTxt = errS && !NO_ERR.test(String(errS.state).trim()) ? this._txt(c.entity_error) : '';
+    if (errTxt && !['mowing', 'returning'].includes(st)) st = 'error';
     const rainS = this._st(c.entity_rain);
     const raining = !!rainS && (rainS.state === 'on' || /rain|pluie|wet/i.test(rainS.state));
 
-    r.getElementById('svg').setAttribute('class', `${st}${st === 'charging' ? ' docked' : ''}${raining ? ' raining' : ''}`);
-    r.getElementById('card').classList.toggle('error', st === 'error');
-    r.getElementById('err').textContent = st === 'error' ? (a.error || this._t('error')) : '';
+    r.getElementById('svg').setAttribute('class', `${st}${st === 'charging' ? ' docked' : ''}${raining ? ' raining' : ''}${!c.image && modelOf(c) ? ' photo' : ''}`);
+    r.getElementById('card').classList.toggle('error', st === 'error' || !!errTxt);
+    r.getElementById('err').textContent = errTxt || (st === 'error' ? (a.error || this._t('error')) : '');
 
     const active = { mowing: 'start', paused: 'pause', returning: 'dock', docked: 'dock', charging: 'dock' }[st];
     r.querySelectorAll('.btn').forEach((b) => b.classList.toggle('on', b.dataset.a === active));
@@ -135,6 +158,9 @@ class ApplianceRobotMowerCard extends HTMLElement {
     if (compact) { r.getElementById('card').dataset.st = st; r.getElementById('cst').textContent = stTxt; }
     if (c.show_battery) it.push([this._l('battery'), batt === null ? '—' : `${Math.round(batt)} %`, c.entity_battery || c.entity]);
     if (c.show_status && !compact) it.push([this._l('status'), stTxt, c.entity_status || c.entity]);
+    const prog = this._num(c.entity_progress), zone = this._txt(c.entity_zone);
+    if (prog !== null) it.push([this._l('progress'), `${Math.round(prog)} %`, c.entity_progress]);
+    if (zone !== null) it.push([this._l('zone'), zone, c.entity_zone]);
     if (c.show_area && area !== null) it.push([this._l('area'), `${Math.round(area)} m²`, c.entity_area]);
     if (c.show_time && time !== null) it.push([this._l('time'), Math.round(time) >= 60 ? `${Math.floor(Math.round(time) / 60)}h${String(Math.round(time) % 60).padStart(2, '0')}` : `${Math.round(time)} min`, c.entity_time]);
     if (c.show_next && next) it.push([this._l('next'), next, c.entity_next_start]);
@@ -153,6 +179,31 @@ window.customCards = window.customCards || [];
  * type: custom:appliance-robot-mower-solo-card  (mêmes options que la carte complète)
  * ─────────────────────────────────────────────────────────────── */
 class ApplianceRobotMowerSoloCard extends ApplianceRobotMowerCard {
+  // modèle en photo : roue qui tourne, brins d'herbe, anneau lumineux coloré selon l'état. Mêmes classes d'état que le dessin
+  _photo(m, compact, rain) {
+    const herbs = Array.from({ length: 14 }, (_, i) =>
+      `<path class="pclip" d="M${130 + (i * 53) % 400} ${486 + (i * 17) % 22} q${i % 2 ? 6 : -6} -10 ${i % 3 ? 3 : -4} -22" stroke="${['#6cc457', '#3f9d35', '#8ad46f'][i % 3]}" style="--dx:${(i % 2 ? 1 : -1) * (24 + (i * 19) % 60)}px;--dy:${-(40 + (i * 23) % 70)}px;animation-delay:${(i * .13) % 1.1}s"/>`).join('');
+    return `<svg viewBox="${compact ? '42 0 184 132' : '0 0 240 132'}" id="svg" class="photo">
+        <defs><clipPath id="tyc"><path d="${m.tyre}"/></clipPath>
+          <radialGradient id="msh"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+          <linearGradient id="wlt" x1=".85" y1=".1" x2=".2" y2=".8"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient></defs>
+        <g class="rain">${rain}</g>
+        <g transform="translate(${compact ? 48 : 40} 5) scale(.248)">
+          <ellipse cx="330" cy="430" rx="330" ry="82" fill="url(#msh)"/>
+          <g class="body">
+            <image href="${m.img}" width="640" height="498"/>
+            <g clip-path="url(#tyc)"><g transform="translate(198.8 357.7) rotate(153.93) scale(.6427 1.1732)"><circle class="lug" r="113" pathLength="100"/></g></g>
+            <g transform="translate(198.8 357.7) rotate(153.93) scale(.6427 1.1732)"><g class="wh"><image href="${m.disc}" x="-100" y="-100" width="200" height="200" preserveAspectRatio="none"/></g></g>
+            <ellipse cx="198.8" cy="357.7" rx="64.3" ry="117.3" transform="rotate(153.93 198.8 357.7)" fill="url(#wlt)"/>
+            <path class="ring halo" d="${m.ring}"/><path class="ring" d="${m.ring}"/>
+          </g>
+          ${herbs}
+        </g>
+        <path class="ico bolt" d="M214 6 l-10 16 h7 l-3 13 l11 -17 h-7 z" fill="#ffd43b"/>
+        <path class="ico home" d="M214 8 l-12 11 h4 v10 h6 v-7 h4 v7 h6 v-10 h4 z" fill="#3fa9ff"/>
+        <path class="ico pz" d="M206 10 h5 v18 h-5z M216 10 h5 v18 h-5z" fill="#ffb300"/>
+      </svg>`;
+  }
   _build() {
     // langue de ce rendu : le premier hass ne reconstruit pas le DOM si elle n'a pas changé
     this._lng = lang(this._hass, this._config);
@@ -166,7 +217,8 @@ class ApplianceRobotMowerSoloCard extends ApplianceRobotMowerCard {
       `<line class="drop" x1="${14 + (i * 13) % 212}" y1="${-10 - (i * 9) % 30}" x2="${12 + (i * 13) % 212}" y2="${-2 - (i * 9) % 30}" style="animation-delay:${(i * .13) % 1}s"/>`).join('');
     const compact = this._config.layout === 'compact', img = String(this._config.image || '').trim();
     // option image : la photo de l'utilisateur remplace le dessin (mêmes classes d'état pour l'atténuer à l'arrêt)
-    const art = img ? `<svg viewBox="${compact ? '0 0 120 140' : '0 0 240 132'}" id="svg"><image class="uimg" href="${esc(img)}" width="${compact ? 120 : 240}" height="${compact ? 140 : 132}" preserveAspectRatio="xMidYMid meet"/></svg>` : `
+    const mod = img ? null : modelOf(this._config);
+    const art = mod ? this._photo(mod, compact, rain) : img ? `<svg viewBox="${compact ? '0 0 120 140' : '0 0 240 132'}" id="svg"><image class="uimg" href="${esc(img)}" width="${compact ? 120 : 240}" height="${compact ? 140 : 132}" preserveAspectRatio="xMidYMid meet"/></svg>` : `
       <svg viewBox="${compact ? '30 0 196 132' : '0 0 240 132'}" id="svg">
         <defs><linearGradient id="shell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f7f8"/><stop offset="1" stop-color="#b8bec4"/></linearGradient></defs>
         <g class="rain">${rain}</g>
@@ -209,6 +261,21 @@ class ApplianceRobotMowerSoloCard extends ApplianceRobotMowerCard {
       .ico { opacity:0; transition:opacity .4s; }
       .charging .bolt, .docked .bolt { opacity:1; animation:breathe 1.6s ease-in-out infinite; }
       .returning .home { opacity:1; animation:hop 1s ease-in-out infinite; } .paused .pz { opacity:1; }
+      /* modèle en photo */
+      .photo .body { transform-box:fill-box; transform-origin:50% 90%; } .photo.mowing .body { animation:pbounce .18s ease-in-out infinite alternate; }
+      .wh { transform-origin:0 0; animation:pspin 2.2s linear infinite paused; } .mowing .wh, .returning .wh { animation-play-state:running; }
+      .lug { fill:none; stroke:#8f1500; stroke-width:17; stroke-dasharray:1.6 3.4; opacity:0; transition:opacity .4s; }
+      .mowing .lug, .returning .lug { opacity:.42; animation:plug 2.2s linear infinite; }
+      .ring { fill:none; stroke:#3d8bff; stroke-width:6; stroke-linecap:round; stroke-linejoin:round; opacity:0; transition:opacity .4s, stroke .4s; }
+      .ring.halo { stroke-width:20; filter:blur(7px); }
+      .docked .ring, .charging .ring { opacity:.95; animation:breathe 2.4s ease-in-out infinite; } .mowing .ring, .returning .ring { opacity:.9; }
+      .paused .ring { stroke:#ff9800; opacity:1; } .error .ring { stroke:#ff3b30; opacity:1; animation:blink 1s infinite; }
+      .pclip { fill:none; stroke-width:5; stroke-linecap:round; opacity:0; transform-box:fill-box; transform-origin:center; } .mowing .pclip { animation:pfly 1.1s ease-out infinite; }
+      @keyframes pbounce { to { transform:translateY(-2.4px) } }
+      @keyframes pspin { to { transform:rotate(360deg) } }
+      @keyframes plug { to { stroke-dashoffset:-100 } }
+      @keyframes pfly { 0% { opacity:0; transform:translate(0,0) } 20% { opacity:1 } 100% { opacity:0; transform:translate(var(--dx),var(--dy)) rotate(200deg) } }
+      @media (prefers-reduced-motion:reduce) { .photo *, .photo.mowing .body { animation:none !important; } }
       @keyframes bounce { to { transform:translateY(-.6px) } }
       @keyframes shake { 0%,100% { transform:rotate(0) } 25% { transform:rotate(-2deg) } 75% { transform:rotate(2deg) } }
       @keyframes spin { to { transform:rotate(-360deg) } }

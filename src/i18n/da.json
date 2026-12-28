@@ -736,7 +736,9 @@
     "returning": "Vender hjem",
     "paused": "På pause",
     "idle": "Inaktiv",
-    "error": "Fejl"
+    "error": "Fejl",
+    "progress": "Fremskridt",
+    "zone": "Zone"
   },
   "pellet_boiler": {
     "name": "Pillefyr",

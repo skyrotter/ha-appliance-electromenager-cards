@@ -736,7 +736,9 @@
     "returning": "Revine la bază",
     "paused": "În pauză",
     "idle": "Inactiv",
-    "error": "Eroare"
+    "error": "Eroare",
+    "progress": "Progres",
+    "zone": "Zonă"
   },
   "pellet_boiler": {
     "name": "Cazan pe peleți",
