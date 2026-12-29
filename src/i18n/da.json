@@ -3612,6 +3612,7 @@
     "model_front_door": "Hoveddør",
     "model_service_door": "Bagdør",
     "model_window": "Vindue",
+    "model_double_window": "Vindue med to fløje",
     "model_roof_window": "Ovenlysvindue",
     "closed": "Lukket",
     "open": "Åben",

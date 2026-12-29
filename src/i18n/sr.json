@@ -2605,6 +2605,7 @@
     "model_front_door": "Улазна врата",
     "model_service_door": "Сервисна врата",
     "model_window": "Прозор",
+    "model_double_window": "Двокрилни прозор",
     "model_roof_window": "Кровни прозор",
     "closed": "Затворено",
     "open": "Отворено",

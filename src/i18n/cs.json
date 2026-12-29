@@ -3343,6 +3343,7 @@
     "model_front_door": "Vchodové dveře",
     "model_service_door": "Servisní dveře",
     "model_window": "Okno",
+    "model_double_window": "Dvoukřídlé okno",
     "model_roof_window": "Střešní okno",
     "closed": "Zavřeno",
     "open": "Otevřeno",

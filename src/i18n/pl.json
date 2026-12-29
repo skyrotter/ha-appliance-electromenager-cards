@@ -3431,6 +3431,7 @@
     "model_front_door": "Drzwi wejściowe",
     "model_service_door": "Drzwi techniczne",
     "model_window": "Okno",
+    "model_double_window": "Okno dwuskrzydłowe",
     "model_roof_window": "Okno dachowe",
     "closed": "Zamknięte",
     "open": "Otwarte",

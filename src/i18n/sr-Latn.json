@@ -2605,6 +2605,7 @@
     "model_front_door": "Ulazna vrata",
     "model_service_door": "Servisna vrata",
     "model_window": "Prozor",
+    "model_double_window": "Dvokrilni prozor",
     "model_roof_window": "Krovni prozor",
     "closed": "Zatvoreno",
     "open": "Otvoreno",

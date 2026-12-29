@@ -2605,6 +2605,7 @@
     "model_front_door": "Front door",
     "model_service_door": "Service door",
     "model_window": "Window",
+    "model_double_window": "Window, two leaves",
     "model_roof_window": "Roof window",
     "closed": "Closed",
     "open": "Open",

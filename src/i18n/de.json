@@ -4234,6 +4234,7 @@
     "model_front_door": "Haustür",
     "model_service_door": "Nebentür",
     "model_window": "Fenster",
+    "model_double_window": "Zweiflügeliges Fenster",
     "model_roof_window": "Dachfenster",
     "closed": "Geschlossen",
     "open": "Offen",
