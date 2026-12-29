@@ -3635,6 +3635,14 @@ await (async()=>{const tk=()=>new Promise(r=>setTimeout(r,30));
  let mi='';c.el.addEventListener('hass-more-info',e=>mi=e.detail.entityId);c.sr.querySelector('.cam-btn').click();ok('printer camera button opens the camera',mi==='camera.c',mi);
  c=pr({...C,model:'x1c',filament_color:'#123456',camera:undefined,ams:'sensor.a1'},S('running',50));ok('printer AMS with another model, filament_color wins, single tray as text',c.sr.querySelectorAll('.ams-s').length===1&&v(c,'--fil')==='#123456'&&!c.sr.querySelector('.cam-btn'),v(c,'--fil'));
  c=pr({model:'Bambu Lab P1S',entity:'sensor.s'},[mk('sensor.s','idle')]);ok('printer p1s alias without AMS: photo colours, no chip',!!c.sr.querySelector('.p3-p1s')&&!c.sr.querySelector('.ams')&&!c.sr.querySelector('.p1-sp.empty'));}
+// Creality K2 Pro and its CFS (drawing), Creality WebSocket integration: color_hex, selected, "processing", "self-testing"
+{const F=(n,t,h,sel)=>mk('sensor.f'+n,t?'Generic '+t:'unknown',{type:t,color_hex:h,selected:sel}),S=(st,pg)=>[mk('sensor.s',st),mk('sensor.pg',pg,{unit_of_measurement:'%'}),F(1,'PLA','#000000',0),F(2,'PLA','#ff1e1e',1),F(3,'','',0),F(4,'PETG','#1e8bff',0)];
+ const C={model:'k2pro_svg',entity:'sensor.s',progress:'sensor.pg',ams:[1,2,3,4].map(i=>'sensor.f'+i)},v=(c,k)=>c.wrap.style.getPropertyValue(k).toLowerCase();
+ let c=pr(C,S('printing',50));const sp=[...c.sr.querySelectorAll('.p1-sp')];
+ ok('printer k2 pro: drawing, bed and object at 50 %',has(c,'st-printing')&&!!c.sr.querySelector('.p3-k2pro .k2-bed')&&!c.sr.querySelector('.p3-k2pro image')&&v(c,'--pr')==='0.500'&&parseFloat(c.sr.querySelector('.objclip').getAttribute('height'))===16,c.wrap.className);
+ ok('printer k2 pro: CFS colours, selected and empty slots',v(c,'--ams2')==='#ff1e1e'&&v(c,'--ams4')==='#1e8bff'&&v(c,'--fil')==='#ff1e1e'&&sp.length===4&&sp[1].classList.contains('act')&&!sp[0].classList.contains('act')&&!sp[0].classList.contains('empty')&&sp[2].classList.contains('empty'),c.wrap.style.cssText);
+ ok('printer creality states: processing and self-testing heat',['processing','self-testing'].every(x=>has(pr(C,S(x,0)),'st-heating')));
+ c=pr({model:'Creality K2 Pro',entity:'sensor.s'},[mk('sensor.s','idle')]);ok('printer k2 pro alias without CFS',!!c.sr.querySelector('.p3-k2pro')&&!c.sr.querySelector('.ams')&&!c.sr.querySelector('.p1-sp.empty'));}
 // porte dessinée ouverte / fermée selon le capteur « door » (#1085)
 for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld-f','.ld-b'],['dryer','front','.ld-f','.ld-b'],['dryer','side','.ld-f','.ld-b'],['washer-dryer','front','.ld-f','.ld-b'],['dishwasher','front','.dw-f','.dw-b'],['dishwasher','side','.dw-f','.dw-b']]){
  const op=(c,s)=>{const e=c.sr.querySelector(s);if(!e)return'?';e.style.transition='none';return getComputedStyle(e).opacity;},tf=(c,s)=>{const e=c.sr.querySelector(s);e.style.transition='none';return getComputedStyle(e).transform;};

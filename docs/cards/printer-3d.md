@@ -27,7 +27,7 @@ bed_temperature: sensor.a1_bed_temperature
 program: sensor.a1_task_name
 power: sensor.printer_plug_power
 filament_color: "#ff8a1f"
-model: a1                   # optional: a1 / x1c / h2d / p1s / mk4 / mk3 / neptune4pro / kobrax (photo), x1c_svg / h2d_svg (drawing)
+model: a1                   # optional: a1 / x1c / h2d / p1s / mk4 / mk3 / neptune4pro / kobrax (photo), x1c_svg / h2d_svg / k2pro_svg (drawing)
 light: light.a1_chamber_light  # optional: toolhead light (A1 photo)
 ```
 
@@ -78,6 +78,34 @@ ams:
   - sensor.p1s_ams_1_tray_2
   - sensor.p1s_ams_1_tray_3
   - sensor.p1s_ams_1_tray_4
+```
+
+## Creality K2 Pro and CFS
+
+`model: k2pro_svg` draws the Creality K2 Pro with its CFS on top. The head stays at the top and sweeps while the bed goes down with `progress`, the nozzle glows, the chamber light follows `light`, the screen shows the progress, and the four spools take the colours of your CFS. An empty slot has no spool.
+
+![Creality K2 Pro: ready, heating, printing, paused, finished, failed](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/creality-k2-pro.webp)
+
+`ams` also takes the CFS slots of the [Creality WebSocket integration](https://github.com/3dg1luk43/ha_creality_ws): use the `…_slot_N_filament` sensors. The colour, the material and the selected slot are read from their attributes. The filament left is not one of them, so the card shows **Unknown**.
+
+```yaml
+type: custom:appliance-printer-3d-card
+name: Creality K2 Pro
+model: k2pro_svg
+entity: sensor.k2_print_status
+progress: sensor.k2_print_progress
+remaining: sensor.k2_print_time_left
+current_layer: sensor.k2_working_layer
+total_layers: sensor.k2_total_layers
+temperature: sensor.k2_nozzle_temperature
+bed_temperature: sensor.k2_bed_temperature
+light: light.k2_light
+camera: camera.k2_printer_camera
+ams:
+  - sensor.k2_cfs_box_1_slot_1_filament
+  - sensor.k2_cfs_box_1_slot_2_filament
+  - sensor.k2_cfs_box_1_slot_3_filament
+  - sensor.k2_cfs_box_1_slot_4_filament
 ```
 
 [← All cards](../../README.md#the-cards)

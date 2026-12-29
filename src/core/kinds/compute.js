@@ -59,14 +59,14 @@ ApplianceCardBase.prototype._compute = function () {
     if (m.zone2 != null) m.zone2 = m.T.conv(m.zone2, m.zone2Ent);
   }
   m.nozzles = kind === "printer_3d" ? this._nozzles() : [];
-  // bobines AMS (ha-bambulab) : couleur (#RRGGBB ou #RRGGBBAA), matière, reste en %, vide, active ; les noms d'attributs varient selon la version
+  // bobines AMS (ha-bambulab) ou CFS (Creality, ha_creality_ws : color_hex, selected) : couleur (#RRGGBB ou #RRGGBBAA), matière, reste en %, vide, active ; les noms d'attributs varient selon la version
   m.ams = kind === "printer_3d" ? this._amsIds().map((id) => {
     const st = hass.states[id], a = {}; Object.entries((st && st.attributes) || {}).forEach(([k, v]) => { a[k.toLowerCase().replace(/[^a-z]+/g, "_")] = v; });
-    const yes = (v) => v === true || /^(true|on|yes|1)$/i.test(String(v ?? "")), hex = String(a.color ?? a.tray_color ?? "").trim().match(/^#?([0-9a-f]{6})([0-9a-f]{2})?$/i);
+    const yes = (v) => v === true || /^(true|on|yes|1)$/i.test(String(v ?? "")), hex = String(a.color ?? a.tray_color ?? a.color_hex ?? "").trim().match(/^#?([0-9a-f]{6})([0-9a-f]{2})?$/i);
     const raw = st ? String(st.state).trim() : "", bad = !st || BAD.includes(raw.toLowerCase()), type = String(a.type ?? a.tray_type ?? "").trim();
     const empty = bad || yes(a.empty) || /^(empty|vide|leer|\?)?$/i.test(raw) || /^empty$/i.test(type), left = a.remaining_filament ?? a.remaining ?? a.remain;
     const pct = left == null || left === "" ? NaN : parseFloat(left);
-    return { id, empty, color: hex ? `#${hex[1]}` : null, type: type && type !== "?" ? type : raw, name: raw, pct: pct >= 0 && pct <= 100 ? pct : null, active: !empty && (yes(a.active) || yes(a.in_extruder) || yes(a.in_use)) };
+    return { id, empty, color: hex ? `#${hex[1]}` : null, type: type && type !== "?" ? type : raw, name: raw, pct: pct >= 0 && pct <= 100 ? pct : null, active: !empty && (yes(a.active) || yes(a.in_extruder) || yes(a.in_use) || yes(a.selected)) };
   }) : [];
   if (m.nozzles.length) {
     const t = m.nozzles.map((i) => num(S(i))).filter((v) => v != null);
@@ -216,7 +216,7 @@ ApplianceCardBase.prototype._compute = function () {
     if (/fail|error|erreur|[eé]chec/.test(raw)) m.status = "failed";
     else if (/paus/.test(raw)) m.status = "paused";
     else if (/finish|done|complete|termin|fini/.test(raw)) m.status = "finished";
-    else if (/prepar|heat|chauff|preheat|calibr|level|homing|init/.test(raw)) m.status = "heating";
+    else if (/prepar|heat|chauff|preheat|calibr|level|homing|init|^processing$|^self-testing$/.test(raw)) m.status = "heating";
     else if (/print|running|impression|en cours|busy|slicing/.test(raw)) m.status = "printing";
     else if (/offline|hors ligne/.test(raw)) m.status = "off";
     else if (/idle|ready|pr[eê]t|operational|standby/.test(raw)) m.status = powered ? "printing" : "ready";
