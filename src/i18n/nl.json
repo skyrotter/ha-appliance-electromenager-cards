@@ -625,7 +625,9 @@
     "f_current_layer": "Sensor huidige laag",
     "f_total_layers": "Sensor totaal aantal lagen",
     "f_ams": "AMS-spoelen (vak 1, 2, 3, 4…)",
-    "f_camera": "Camera"
+    "f_camera": "Camera",
+    "pages_printed": "Pagina's",
+    "f_page_counter": "Sensor van de paginateller"
   },
   "aquarium": {
     "power": "Vermogen",

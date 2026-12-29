@@ -625,7 +625,9 @@
     "f_current_layer": "Capteur de couche en cours",
     "f_total_layers": "Capteur du nombre de couches",
     "f_ams": "Bobines AMS (emplacements 1, 2, 3, 4…)",
-    "f_camera": "Caméra"
+    "f_camera": "Caméra",
+    "pages_printed": "Pages",
+    "f_page_counter": "Capteur du compteur de pages"
   },
   "aquarium": {
     "power": "Puissance",

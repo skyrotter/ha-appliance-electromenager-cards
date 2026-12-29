@@ -46,3 +46,15 @@
 .tk-k .et-tank.k, .tk-c .et-tank.c, .tk-m .et-tank.m, .tk-y .et-tank.y { opacity: 1; }
 .tl-k .et-tank.k, .tl-c .et-tank.c, .tl-m .et-tank.m, .tl-y .et-tank.y { animation: ink-low 1.2s ease-in-out infinite; }
 .no-anim .et-tank { animation: none !important; }
+
+/* HP Color LaserJet Pro 3202dw (#1088) : pas de cadre derrière la photo, feuille qui sort sur le bac du dessus, écran */
+.wrap.k-printer .illus:has(.hp3202) { background: var(--ac-illus-bg, none); }
+.hp-sheet { opacity: 0; transform-origin: 902px 290px; transform: translateY(-200px) scaleX(.94); }
+.k-printer.st-printing .hp-sheet { animation: hp-feed 4.2s ease-in-out infinite; }
+@keyframes hp-feed { 0% { opacity: 1; transform: translateY(-200px) scaleX(.94); } 68%, 88% { opacity: 1; transform: none; } 100% { opacity: 0; transform: none; } }
+.hp-prn, .hp-err { opacity: 0; transition: opacity .3s; } .k-printer.st-printing .hp-prn, .k-printer.st-failed .hp-err { opacity: 1; }
+.hp-prn path { fill-rule: evenodd; } .hp-bar { stroke-dasharray: 100 200; }
+.k-printer.st-printing .hp-bar { animation: hp-bar 4.2s ease-in-out infinite; }
+@keyframes hp-bar { 0% { stroke-dashoffset: 100; } 68%, 100% { stroke-dashoffset: 0; } }
+.k-printer.st-failed .hp-err { animation: ink-low 1.2s ease-in-out infinite; }
+.no-anim.k-printer .hp-sheet, .no-anim.k-printer .hp-bar, .no-anim.k-printer .hp-err { animation: none; } .no-anim.k-printer.st-printing .hp-sheet { opacity: 1; transform: none; }

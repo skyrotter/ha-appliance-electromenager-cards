@@ -625,7 +625,9 @@
     "f_current_layer": "Сензор тренутног слоја",
     "f_total_layers": "Сензор укупног броја слојева",
     "f_ams": "AMS калемови (места 1, 2, 3, 4…)",
-    "f_camera": "Камера"
+    "f_camera": "Камера",
+    "pages_printed": "Стране",
+    "f_page_counter": "Сензор бројача страна"
   },
   "aquarium": {
     "power": "Снага",

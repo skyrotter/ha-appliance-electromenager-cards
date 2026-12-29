@@ -625,7 +625,9 @@
     "f_current_layer": "Sensor för aktuellt lager",
     "f_total_layers": "Sensor för antal lager",
     "f_ams": "AMS-spolar (plats 1, 2, 3, 4…)",
-    "f_camera": "Kamera"
+    "f_camera": "Kamera",
+    "pages_printed": "Sidor",
+    "f_page_counter": "Sensor för sidräknare"
   },
   "aquarium": {
     "power": "Effekt",

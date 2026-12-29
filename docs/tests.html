@@ -3642,6 +3642,13 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const o=card(k,cf,st('on')),c=card(k,cf,st('off')),n=card(k,{view:v,power:'sensor.p'},[mk('sensor.p',0,W)]);
  ok(k+' '+v+': drawn door open when idle, warning kept',has(o,'door-open')&&op(o,b)==='1'&&/Porte ouverte/.test(o.txt()),op(o,b)+' '+o.txt());
  ok(k+' '+v+': drawn door closed, or no door sensor',op(c,b)==='0'&&op(n,b)==='0'&&!has(c,'door-open')&&tf(c,f)!==tf(o,f),tf(c,f)+' | '+tf(o,f));}
+// HP Color LaserJet Pro 3202dw et compteur de pages (#1088)
+{const C={model:'hp_3202dw',entity:'sensor.st',counter:'sensor.pg',ink_black:'sensor.k'},S=(s,n=12843)=>[mk('sensor.st',s),mk('sensor.pg',n,{unit_of_measurement:'pages'}),mk('sensor.k',64,{unit_of_measurement:'%'})],op=(c,s)=>{const e=c.sr.querySelector(s);e.style.transition='none';e.style.animation='none';return getComputedStyle(e).opacity;};
+ let c=card('printer',C,S('idle'));ok('hp 3202dw: photo, standby, toner bar, page counter',!!c.sr.querySelector('.hp3202 image')&&has(c,'st-standby')&&c.sr.querySelectorAll('.ink-row').length===1&&/12\s?843/.test(c.sr.textContent)&&/Pages/.test(c.sr.textContent),c.txt());
+ c=card('printer',C,S('printing'));ok('hp 3202dw: printing, translated state, screen',has(c,'st-printing')&&/Impression/.test(c.txt())&&op(c,'.hp-prn')==='1'&&op(c,'.hp-err')==='0',c.txt());
+ c=card('printer',C,S('stopped','unknown'));ok('hp 3202dw: stopped -> error screen, no page tile without a value',has(c,'st-failed')&&op(c,'.hp-err')==='1'&&!/Pages/.test(c.sr.textContent),c.txt());
+ c=card('printer',{model:'HP Color LaserJet Pro 3201dw',entity:'sensor.st'},S('idle'));ok('hp 3202dw: alias, no scanner beam',!!c.sr.querySelector('.hp3202')&&!c.sr.querySelector('.pr-scan'));
+ c=card('printer',{entity:'sensor.st',counter:'sensor.pg'},S('idle'));ok('printer page counter with the drawing',/Pages/.test(c.sr.textContent)&&/12\s?843/.test(c.sr.textContent));}
 // devise des coûts : celle de Home Assistant, avec son symbole (#1071)
 {
  const all=['sliding-gate','swing-gate','barrier','garage-door','diesel-heater','fan-heater','gas-boiler','heated-blanket','inflatable-spa','jacuzzi','oil-furnace','portable-ac','water-pump','sauna','underfloor-heating','electric-meter','gas-meter','water-meter','pellet-boiler','ev-charger','water-valve','energy-monitor','tankless-water-heater','oven-hob','solarbank','aquarium','linky'];

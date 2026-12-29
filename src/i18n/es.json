@@ -625,7 +625,9 @@
     "f_current_layer": "Sensor de capa actual",
     "f_total_layers": "Sensor de capas totales",
     "f_ams": "Bobinas AMS (ranuras 1, 2, 3, 4…)",
-    "f_camera": "Cámara"
+    "f_camera": "Cámara",
+    "pages_printed": "Páginas",
+    "f_page_counter": "Sensor del contador de páginas"
   },
   "aquarium": {
     "power": "Potencia",
