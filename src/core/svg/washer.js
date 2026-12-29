@@ -14,7 +14,7 @@ SVG.washer = () => `
   <circle cx="93" cy="21" r="8.2" fill="url(#ID-chrome)" stroke="#88919a" stroke-width=".6"/>
   <circle cx="93" cy="21" r="5.8" fill="#eff2f5" stroke="#b2b9c1" stroke-width=".6"/>
   <g class="knob"><line x1="93" y1="21" x2="93" y2="16.2" stroke="#4f5964" stroke-width="1.5" stroke-linecap="round"/></g>
-  ${porthole(60, 80, 28, `
+  ${portHole(60, 80, 28, `
     ${drumInside(60, 80, 28)}
     <g class="water"><path class="wave" d="M10 88q10-4 20 0t20 0t20 0t20 0t20 0t20 0v30H10z"/></g>
     <g class="foam">
@@ -22,6 +22,6 @@ SVG.washer = () => `
       <circle cx="70" cy="91" r="1.8"/><circle cx="77" cy="88" r="1.4"/><circle cx="56" cy="95" r="1.2"/>
     </g>`)}
   <rect x="20" y="72" width="5" height="16" rx="2" fill="url(#ID-chrome)" stroke="#8d959f" stroke-width=".4"/>
-  <rect x="95.5" y="74" width="4" height="12" rx="1.5" fill="#9aa3ad"/>
+  ${portDoor(60, 80, 28, 9)}
   <rect x="22" y="117" width="76" height="6" rx="2" fill="#000" opacity=".05"/>
 </g>`;

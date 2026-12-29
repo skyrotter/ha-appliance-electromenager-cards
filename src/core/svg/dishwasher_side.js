@@ -4,8 +4,19 @@ const DISHWASHER_SIDE = () => {
   // fenêtre de la cuve : polygone en perspective ; chaque zone du contenu est posée avec sa propre perspective locale
   const win = sidePoly(22, 38, 98, 114, "");
   const pts = win.match(/points="([^"]+)"/)[1];
+  // porte : façade autour de la fenêtre (dw-f), ou à plat devant la cuve (dw-b)
+  const face = sidePoly(14, 23, 106, 119.5, "").match(/points="([^"]+)"/)[1], P = (x, y) => sideMap(x, y).map((n) => n.toFixed(1)).join(" ");
+  const door = `<g class="dw-f dw-s"><g clip-path="url(#ID-dwd)"><polygon points="36,10 104,17 104,121 36,128" fill="url(#ID-inox)" stroke="#9aa2ab" stroke-width=".8"/><path d="M36.6 11v116" stroke="#fff" stroke-width="1" opacity=".8"/></g>
+  ${sidePlace(60, 28.5, `
+    <rect x="40" y="26" width="40" height="5" rx="2.5" fill="#7c848d"/>
+    <rect x="41" y="26" width="38" height="2.4" rx="1.2" fill="#2f353b" opacity=".6"/>`)}
+  ${sidePoly(22, 38, 98, 114, 'fill="url(#ID-gloss)"')}
+  ${sidePoly(22, 38, 98, 114, 'fill="none" stroke="#7e8790" stroke-width="1.2" stroke-linejoin="round"')}</g>
+<g class="dw-b dw-s"><path d="M${P(14.5, 119.5)}L${P(105.5, 119.5)}L117 124L50 134.5Z" fill="url(#ID-inox)" stroke="#8a929b" stroke-width=".6"/><path d="M50 134.5L117 124V127.5L50 138Z" fill="#8b939c"/><path d="M${P(14.5, 119.5)}L50 134.5V138L${P(14.5, 122.5)}Z" fill="#747c85"/>
+  <path d="M42.5 121.6L100.5 115.4L111.5 123.2L52 132.4Z" fill="#dfe3e7" stroke="#a7afb8" stroke-width=".5"/><path d="M69 122.4L79 121.2L84 125L73.5 126.6Z" fill="#59616a"/></g>`;
   return `
 <defs>${DEFS}<clipPath id="ID-winp"><polygon points="${pts}"/></clipPath>
+<clipPath id="ID-dwd"><path clip-rule="evenodd" d="M${face.replace(/ /g, "L")}ZM${pts.replace(/ /g, "L")}Z"/></clipPath>
 <linearGradient id="ID-tub" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b646d"/><stop offset="1" stop-color="#2c3238"/></linearGradient>
 <linearGradient id="ID-wside" x1="0" x2="1"><stop offset="0" stop-color="#a9b0b8"/><stop offset="1" stop-color="#cdd2d7"/></linearGradient></defs>
 ${sideBody(`
@@ -16,10 +27,7 @@ ${sideBody(`
     <circle class="led l4" cx="34" cy="15.5" r="1.4"/>
     <rect x="82" y="12.5" width="7" height="6" rx="1.5" fill="#3b424a" stroke="#58616b" stroke-width=".5"/>
     <rect x="92" y="12.5" width="7" height="6" rx="1.5" fill="#3b424a" stroke="#58616b" stroke-width=".5"/>`)}
-  ${sidePlace(60, 28.5, `
-    <rect x="40" y="26" width="40" height="5" rx="2.5" fill="#7c848d"/>
-    <rect x="41" y="26" width="38" height="2.4" rx="1.2" fill="#2f353b" opacity=".6"/>`)}
-  ${sidePoly(22, 38, 98, 114, 'fill="url(#ID-tub)" stroke-linejoin="round"')}
+  ${sidePoly(17, 24, 103, 119, 'fill="#8d959f"')}${sidePoly(19, 26, 101, 118, 'fill="url(#ID-tub)"')}
   <g clip-path="url(#ID-winp)">
     <g class="wash-light">${sidePoly(22, 38, 98, 114, 'fill="#8fd3ff" opacity=".18"')}</g>
     ${sidePlace(60, 52, `
@@ -41,7 +49,6 @@ ${sideBody(`
       <path d="M26 100h68M26 104h68" stroke="#aab2ba" stroke-width="1.1"/>
       <g class="arm arm-bot"><rect x="30" y="107" width="60" height="3" rx="1.5" fill="#9aa3ad"/></g><circle cx="60" cy="108.5" r="2.4" fill="#7d868f"/>`)}
   </g>
-  ${sidePoly(22, 38, 98, 114, 'fill="url(#ID-gloss)"')}
-  ${sidePoly(22, 38, 98, 114, 'fill="none" stroke="#7e8790" stroke-width="1.2" stroke-linejoin="round"')}`, { face: "#ID-inox", edge: "#9aa2ab", sideExtra: '<polygon points="6,114 36,121 36,128 6,121" fill="#2b3036"/>', faceExtra: '<polygon points="36,121 104,114 104,121 36,128" fill="#2b3036"/>' })}`;
+`, { face: "#ID-inox", edge: "#9aa2ab", sideExtra: '<polygon points="6,114 36,121 36,128 6,121" fill="#2b3036"/>', faceExtra: '<polygon points="36,121 104,114 104,121 36,128" fill="#2b3036"/>' + door })}`;
 };
 SVG.dishwasher = (c) => (c && c.view === "side" ? DISHWASHER_SIDE() : DISHWASHER_FRONT(c));

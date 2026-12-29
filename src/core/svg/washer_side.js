@@ -37,11 +37,12 @@ const sideBody = (inner, o = {}) => `
   ${o.faceExtra || ""}
 </g>`;
 // hublot en volume : le cadre de porte dépasse de la face avant (épaisseur visible à gauche), le tambour est en retrait
-const sidePorthole = (cx, cy, r, tag) => `
-<circle cx="${cx - 4.2}" cy="${cy + 0.6}" r="${r + 9}" fill="#aab2bb"/>
-<circle cx="${cx - 2.4}" cy="${cy + 0.3}" r="${r + 9}" fill="#c3cad1"/>
-${porthole(cx, cy, r, `<g transform="translate(-2.4 0)">${tag}</g>`)}
+const sidePorthole = (cx, cy, r, tag) => portHole(cx, cy, r, `<g transform="translate(-2.4 0)">${tag}</g>`) + `
 <ellipse cx="${cx + r * 0.35}" cy="${cy}" rx="${r * 0.5}" ry="${r * 0.95}" fill="none" stroke="#000" stroke-opacity=".1" stroke-width="2"/>`;
+// porte du hublot : hors du découpage de la face, car ouverte elle dépasse devant le côté de la machine
+const sideDoor = (cx, cy, r) => sidePlace(cx, cy, portDoor(cx, cy, r, 21, `
+<path d="${ringPath(cx - 4.2, cy + 0.6, r + 9, 0)}${ringPath(cx, cy, r, 0)}" fill-rule="evenodd" fill="#aab2bb"/>
+<path d="${ringPath(cx - 2.4, cy + 0.3, r + 9, 0)}${ringPath(cx, cy, r, 0)}" fill-rule="evenodd" fill="#c3cad1"/>`));
 // repères de programmes autour d'un bouton
 const knobTicks = (cx, cy) => Array.from({ length: 9 }, (_, i) => { const a = (-120 + i * 30) * Math.PI / 180, x1 = cx + Math.sin(a) * 9.8, y1 = cy - Math.cos(a) * 9.8, x2 = cx + Math.sin(a) * 11.6, y2 = cy - Math.cos(a) * 11.6; return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`; }).join("");
 
@@ -71,5 +72,5 @@ const WASHER_SIDE = () => `
         <circle cx="44" cy="90" r="2.2"/><circle cx="52" cy="92" r="1.6"/><circle cx="61" cy="89" r="2.6"/>
         <circle cx="70" cy="91" r="1.8"/><circle cx="77" cy="88" r="1.4"/><circle cx="56" cy="95" r="1.2"/>
       </g>`))}
-    ${sidePlace(60, 117, '<rect x="46" y="116" width="28" height="2.2" rx="1.1" fill="#c9d0d7"/>')}`)}`;
+    ${sidePlace(60, 117, '<rect x="46" y="116" width="28" height="2.2" rx="1.1" fill="#c9d0d7"/>')}`, { faceExtra: sideDoor(60, 80, 28) })}`;
 SVG.washer = (c) => (c && c.view === "side" ? WASHER_SIDE() : WASHER_FRONT(c));

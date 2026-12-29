@@ -28,3 +28,8 @@
 .k-washer_dryer.ph-dry .heat { opacity: 1; animation: ac-glow 2.2s ease-in-out infinite; }
 .heat { opacity: 0; transition: opacity .8s; }
 .k-dryer.ph-dry .heat { opacity: 1; animation: ac-glow 2.2s ease-in-out infinite; }
+
+/* porte du hublot (#1085) : .door-open vient du capteur « door » ; la face avant s'aplatit sur la charnière, puis la face intérieure se déplie de l'autre côté */
+.ld-f, .ld-b { transform-box: view-box; }
+.ld-f { transition: transform .35s ease-out .3s; } .ld-b { transform: scaleX(0); opacity: 0; transition: transform .3s ease-in, opacity 0s .3s; }
+.door-open .ld-f { transform: scaleX(0); transition: transform .35s ease-in; } .door-open .ld-b { transform: none; opacity: 1; transition: transform .3s ease-out .35s, opacity 0s .35s; }

@@ -1,5 +1,7 @@
+/* Porte rabattable (#1085) : dw-f = porte fermée (façade autour de la fenêtre), dw-b = porte ouverte à plat devant la cuve. */
 SVG.dishwasher = () => `
 <defs>${DEFS}<clipPath id="ID-win"><rect x="22" y="38" width="76" height="76" rx="4"/></clipPath>
+<clipPath id="ID-dwd"><path clip-rule="evenodd" d="M13 23H107V118H13ZM26 38H94a4 4 0 0 1 4 4V110a4 4 0 0 1 -4 4H26a4 4 0 0 1 -4 -4V42a4 4 0 0 1 4 -4Z"/></clipPath>
 <linearGradient id="ID-tub" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b646d"/><stop offset="1" stop-color="#2c3238"/></linearGradient></defs>
 <ellipse class="floorlight" cx="60" cy="135" rx="9" ry="2.2"/>
 <ellipse cx="60" cy="133" rx="50" ry="5" fill="url(#ID-shadow)"/>
@@ -12,9 +14,8 @@ SVG.dishwasher = () => `
   <circle class="led l4" cx="34" cy="15.5" r="1.4"/>
   <rect x="82" y="12.5" width="7" height="6" rx="1.5" fill="#3b424a" stroke="#58616b" stroke-width=".5"/>
   <rect x="92" y="12.5" width="7" height="6" rx="1.5" fill="#3b424a" stroke="#58616b" stroke-width=".5"/>
-  <rect x="40" y="26" width="40" height="5" rx="2.5" fill="#7c848d"/>
-  <rect x="41" y="26" width="38" height="2.4" rx="1.2" fill="#2f353b" opacity=".6"/>
-  <rect x="22" y="38" width="76" height="76" rx="4" fill="url(#ID-tub)"/>
+  <rect x="17" y="24" width="86" height="94" rx="3" fill="#8d959f"/><rect x="19" y="26" width="82" height="91" rx="3" fill="url(#ID-tub)"/>
+  <path d="M20.5 62v8M99.5 62v8M20.5 100v8M99.5 100v8" stroke="#aab2ba" stroke-width="1.2"/>
   <g clip-path="url(#ID-win)">
     <g class="wash-light"><rect x="22" y="38" width="76" height="76" fill="#8fd3ff" opacity=".18"/></g>
     <path d="M26 62h68M26 66h68" stroke="#aab2ba" stroke-width="1.1"/>
@@ -38,7 +39,12 @@ SVG.dishwasher = () => `
     </g>
     <g class="steam-in"><path d="M40 112q-4-10 2-18t0-16M60 112q-4-10 2-18t0-16M80 112q-4-10 2-18t0-16"/></g>
   </g>
-  <rect x="22" y="38" width="76" height="76" rx="4" fill="url(#ID-gloss)"/>
-  <rect x="22" y="38" width="76" height="76" rx="4" fill="none" stroke="#7e8790" stroke-width="1.2"/>
   <rect x="14" y="118" width="92" height="10" rx="2" fill="#2b3036"/>
+  <g class="dw-f"><g clip-path="url(#ID-dwd)"><rect x="14" y="8" width="92" height="120" rx="6" fill="url(#ID-inox)" stroke="#9aa2ab" stroke-width=".8"/></g>
+  <rect x="40" y="26" width="40" height="5" rx="2.5" fill="#7c848d"/>
+  <rect x="41" y="26" width="38" height="2.4" rx="1.2" fill="#2f353b" opacity=".6"/>
+    <rect x="22" y="38" width="76" height="76" rx="4" fill="url(#ID-gloss)"/>
+    <rect x="22" y="38" width="76" height="76" rx="4" fill="none" stroke="#7e8790" stroke-width="1.2"/></g>
+  <g class="dw-b"><path d="M15 118H105L112 131H8Z" fill="url(#ID-inox)" stroke="#8a929b" stroke-width=".6"/><path d="M8 131H112V134.5Q112 136 110.5 136H9.5Q8 136 8 134.5Z" fill="#8b939c"/>
+    <path d="M20 119.8H100L105 129H15Z" fill="#dfe3e7" stroke="#a7afb8" stroke-width=".5"/><path d="M48 122H62L63 127H47Z" fill="#59616a"/><path d="M66 122H73L74.4 127H66.8Z" fill="#7d868f"/></g>
 </g>`;

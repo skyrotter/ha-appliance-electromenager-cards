@@ -72,7 +72,7 @@
 })();
 (() => {
 "use strict";
-const VERSION = "1.301.0";
+const VERSION = "1.302.0";
 
 /* ------------------------------------------------------------------ */
 /* i18n — strings live in src/i18n/<lang>.json, inlined by build.js    */
@@ -128,15 +128,34 @@ const clothes = `
   <path d="M41 86 q5 -4 10 0 q-2 4 -6 4z" fill="#ff8fab"/>
 </g>`;
 
-const porthole = (cx, cy, inner, tag) => `
-<circle cx="${cx}" cy="${cy}" r="${inner + 9}" fill="#000" opacity=".08"/>
-<circle cx="${cx}" cy="${cy}" r="${inner + 7}" fill="url(#ID-chrome)"/>
-<circle cx="${cx}" cy="${cy}" r="${inner + 3}" fill="#2a2f35"/>
-<circle cx="${cx}" cy="${cy}" r="${inner}" fill="url(#ID-steel)"/>
+// Hublot en deux parties (#1085) : l'ouverture (joint, tambour), fixe, et la porte, qui pivote à gauche quand le capteur « door » est ouvert.
+// Porte = face avant (ld-f, vue fermée) puis face intérieure (ld-b, vue ouverte) : l'une s'aplatit sur la charnière, l'autre se déplie.
+const portHole = (cx, cy, r, tag) => `
+<circle cx="${cx}" cy="${cy}" r="${r + 6}" fill="#c9cfd5" stroke="#8d959f" stroke-width=".6"/>
+<circle cx="${cx}" cy="${cy}" r="${r + 3.5}" fill="#59616a"/>
+<circle cx="${cx}" cy="${cy}" r="${r + 1.6}" fill="none" stroke="#7d858e" stroke-width=".8"/>
+<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#ID-steel)"/>
 <g clip-path="url(#ID-win)">${tag}</g>
-<circle cx="${cx}" cy="${cy}" r="${inner}" fill="url(#ID-gloss)"/>
-<path d="M${cx - inner * 0.72} ${cy - inner * 0.42} a${inner * 0.85} ${inner * 0.85} 0 0 1 ${inner * 0.62} -${inner * 0.48}" stroke="#fff" stroke-opacity=".75" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-<circle cx="${cx}" cy="${cy}" r="${inner}" fill="none" stroke="#000" stroke-opacity=".25"/>`;
+<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#000" stroke-opacity=".25"/>`;
+const ringPath = (cx, cy, a, b) => [a, b].map((r) => `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`).join("");
+// under : ce qui se dessine sous la porte fermée (épaisseur en vue de côté) ; w : demi-largeur de la porte ouverte
+const portDoor = (cx, cy, r, w, under = "") => {
+  const h = cx - r - 7, x = h + 1 - w, k = w / (r + 7), b = w * .3 + 3;
+  const el = (dx, rx, ry, a) => `<ellipse cx="${(x + dx).toFixed(1)}" cy="${cy}" rx="${rx.toFixed(1)}" ry="${ry}" ${a}/>`;
+  return `<g class="ld-f" style="transform-origin:${h}px ${cy}px">${under}
+<path d="${ringPath(cx, cy, r + 9, r)}" fill-rule="evenodd" opacity=".08"/>
+<path d="${ringPath(cx, cy, r + 7, r)}" fill-rule="evenodd" fill="url(#ID-chrome)"/>
+<path d="${ringPath(cx, cy, r + 3, r)}" fill-rule="evenodd" fill="#2a2f35"/>
+<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#ID-gloss)"/>
+<path d="M${cx - r * 0.72} ${cy - r * 0.42} a${r * 0.85} ${r * 0.85} 0 0 1 ${r * 0.62} -${r * 0.48}" stroke="#fff" stroke-opacity=".75" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#000" stroke-opacity=".25"/>
+${under ? "" : `<rect x="${cx + 35.5}" y="${cy - 6}" width="4" height="12" rx="1.5" fill="#9aa3ad"/>`}</g>
+<g class="ld-b" style="transform-origin:${h}px ${cy}px">
+${el(-1.6, w, r + 8, 'fill="#8b939c"')}${el(0, w, r + 8, 'fill="url(#ID-chrome)" stroke="#88919a" stroke-width=".5"')}
+${el(0, (r + 4) * k, r + 4, 'fill="#eef1f4" stroke="#a9b1ba" stroke-width=".5"')}
+${el(0, r * k, r, 'fill="#59636d"')}${el(b * .5, r * k * .9, r * .88, 'fill="#9fb2c2" opacity=".75"')}${el(b, r * k * .72, r * .7, 'fill="#cfdde8" opacity=".8" stroke="#fff" stroke-opacity=".7" stroke-width=".6"')}
+<path d="M${(x + b - r * k * .4).toFixed(1)} ${cy - r * .35}q${(r * k * .15).toFixed(1)} ${-r * .2} ${(r * k * .5).toFixed(1)} ${-r * .24}" stroke="#fff" stroke-width="1.6" stroke-opacity=".85" fill="none" stroke-linecap="round"/></g>`;
+};
 
 const drumInside = (cx, cy, r) => `
 <g class="drum">
@@ -1149,8 +1168,10 @@ const pcTowerSvg = () => `
 <ellipse cx="60" cy="110.5" rx="24" ry="2.4" fill="url(#ID-shadow)"/>
 <g transform="translate(60 110) scale(1.3) translate(-100 -110)">${PC_TOWER}</g>`;
 
+/* Porte rabattable (#1085) : dw-f = porte fermée (façade autour de la fenêtre), dw-b = porte ouverte à plat devant la cuve. */
 SVG.dishwasher = () => `
 <defs>${DEFS}<clipPath id="ID-win"><rect x="22" y="38" width="76" height="76" rx="4"/></clipPath>
+<clipPath id="ID-dwd"><path clip-rule="evenodd" d="M13 23H107V118H13ZM26 38H94a4 4 0 0 1 4 4V110a4 4 0 0 1 -4 4H26a4 4 0 0 1 -4 -4V42a4 4 0 0 1 4 -4Z"/></clipPath>
 <linearGradient id="ID-tub" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b646d"/><stop offset="1" stop-color="#2c3238"/></linearGradient></defs>
 <ellipse class="floorlight" cx="60" cy="135" rx="9" ry="2.2"/>
 <ellipse cx="60" cy="133" rx="50" ry="5" fill="url(#ID-shadow)"/>
@@ -1163,9 +1184,8 @@ SVG.dishwasher = () => `
   <circle class="led l4" cx="34" cy="15.5" r="1.4"/>
   <rect x="82" y="12.5" width="7" height="6" rx="1.5" fill="#3b424a" stroke="#58616b" stroke-width=".5"/>
   <rect x="92" y="12.5" width="7" height="6" rx="1.5" fill="#3b424a" stroke="#58616b" stroke-width=".5"/>
-  <rect x="40" y="26" width="40" height="5" rx="2.5" fill="#7c848d"/>
-  <rect x="41" y="26" width="38" height="2.4" rx="1.2" fill="#2f353b" opacity=".6"/>
-  <rect x="22" y="38" width="76" height="76" rx="4" fill="url(#ID-tub)"/>
+  <rect x="17" y="24" width="86" height="94" rx="3" fill="#8d959f"/><rect x="19" y="26" width="82" height="91" rx="3" fill="url(#ID-tub)"/>
+  <path d="M20.5 62v8M99.5 62v8M20.5 100v8M99.5 100v8" stroke="#aab2ba" stroke-width="1.2"/>
   <g clip-path="url(#ID-win)">
     <g class="wash-light"><rect x="22" y="38" width="76" height="76" fill="#8fd3ff" opacity=".18"/></g>
     <path d="M26 62h68M26 66h68" stroke="#aab2ba" stroke-width="1.1"/>
@@ -1189,9 +1209,14 @@ SVG.dishwasher = () => `
     </g>
     <g class="steam-in"><path d="M40 112q-4-10 2-18t0-16M60 112q-4-10 2-18t0-16M80 112q-4-10 2-18t0-16"/></g>
   </g>
-  <rect x="22" y="38" width="76" height="76" rx="4" fill="url(#ID-gloss)"/>
-  <rect x="22" y="38" width="76" height="76" rx="4" fill="none" stroke="#7e8790" stroke-width="1.2"/>
   <rect x="14" y="118" width="92" height="10" rx="2" fill="#2b3036"/>
+  <g class="dw-f"><g clip-path="url(#ID-dwd)"><rect x="14" y="8" width="92" height="120" rx="6" fill="url(#ID-inox)" stroke="#9aa2ab" stroke-width=".8"/></g>
+  <rect x="40" y="26" width="40" height="5" rx="2.5" fill="#7c848d"/>
+  <rect x="41" y="26" width="38" height="2.4" rx="1.2" fill="#2f353b" opacity=".6"/>
+    <rect x="22" y="38" width="76" height="76" rx="4" fill="url(#ID-gloss)"/>
+    <rect x="22" y="38" width="76" height="76" rx="4" fill="none" stroke="#7e8790" stroke-width="1.2"/></g>
+  <g class="dw-b"><path d="M15 118H105L112 131H8Z" fill="url(#ID-inox)" stroke="#8a929b" stroke-width=".6"/><path d="M8 131H112V134.5Q112 136 110.5 136H9.5Q8 136 8 134.5Z" fill="#8b939c"/>
+    <path d="M20 119.8H100L105 129H15Z" fill="#dfe3e7" stroke="#a7afb8" stroke-width=".5"/><path d="M48 122H62L63 127H47Z" fill="#59616a"/><path d="M66 122H73L74.4 127H66.8Z" fill="#7d868f"/></g>
 </g>`;
 
 /* Lave-vaisselle vu de côté (option view: side) : voir washer_side.js. La fenêtre sur la cuve et tous ses calques animés sont conservés. */
@@ -1200,8 +1225,19 @@ const DISHWASHER_SIDE = () => {
   // fenêtre de la cuve : polygone en perspective ; chaque zone du contenu est posée avec sa propre perspective locale
   const win = sidePoly(22, 38, 98, 114, "");
   const pts = win.match(/points="([^"]+)"/)[1];
+  // porte : façade autour de la fenêtre (dw-f), ou à plat devant la cuve (dw-b)
+  const face = sidePoly(14, 23, 106, 119.5, "").match(/points="([^"]+)"/)[1], P = (x, y) => sideMap(x, y).map((n) => n.toFixed(1)).join(" ");
+  const door = `<g class="dw-f dw-s"><g clip-path="url(#ID-dwd)"><polygon points="36,10 104,17 104,121 36,128" fill="url(#ID-inox)" stroke="#9aa2ab" stroke-width=".8"/><path d="M36.6 11v116" stroke="#fff" stroke-width="1" opacity=".8"/></g>
+  ${sidePlace(60, 28.5, `
+    <rect x="40" y="26" width="40" height="5" rx="2.5" fill="#7c848d"/>
+    <rect x="41" y="26" width="38" height="2.4" rx="1.2" fill="#2f353b" opacity=".6"/>`)}
+  ${sidePoly(22, 38, 98, 114, 'fill="url(#ID-gloss)"')}
+  ${sidePoly(22, 38, 98, 114, 'fill="none" stroke="#7e8790" stroke-width="1.2" stroke-linejoin="round"')}</g>
+<g class="dw-b dw-s"><path d="M${P(14.5, 119.5)}L${P(105.5, 119.5)}L117 124L50 134.5Z" fill="url(#ID-inox)" stroke="#8a929b" stroke-width=".6"/><path d="M50 134.5L117 124V127.5L50 138Z" fill="#8b939c"/><path d="M${P(14.5, 119.5)}L50 134.5V138L${P(14.5, 122.5)}Z" fill="#747c85"/>
+  <path d="M42.5 121.6L100.5 115.4L111.5 123.2L52 132.4Z" fill="#dfe3e7" stroke="#a7afb8" stroke-width=".5"/><path d="M69 122.4L79 121.2L84 125L73.5 126.6Z" fill="#59616a"/></g>`;
   return `
 <defs>${DEFS}<clipPath id="ID-winp"><polygon points="${pts}"/></clipPath>
+<clipPath id="ID-dwd"><path clip-rule="evenodd" d="M${face.replace(/ /g, "L")}ZM${pts.replace(/ /g, "L")}Z"/></clipPath>
 <linearGradient id="ID-tub" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b646d"/><stop offset="1" stop-color="#2c3238"/></linearGradient>
 <linearGradient id="ID-wside" x1="0" x2="1"><stop offset="0" stop-color="#a9b0b8"/><stop offset="1" stop-color="#cdd2d7"/></linearGradient></defs>
 ${sideBody(`
@@ -1212,10 +1248,7 @@ ${sideBody(`
     <circle class="led l4" cx="34" cy="15.5" r="1.4"/>
     <rect x="82" y="12.5" width="7" height="6" rx="1.5" fill="#3b424a" stroke="#58616b" stroke-width=".5"/>
     <rect x="92" y="12.5" width="7" height="6" rx="1.5" fill="#3b424a" stroke="#58616b" stroke-width=".5"/>`)}
-  ${sidePlace(60, 28.5, `
-    <rect x="40" y="26" width="40" height="5" rx="2.5" fill="#7c848d"/>
-    <rect x="41" y="26" width="38" height="2.4" rx="1.2" fill="#2f353b" opacity=".6"/>`)}
-  ${sidePoly(22, 38, 98, 114, 'fill="url(#ID-tub)" stroke-linejoin="round"')}
+  ${sidePoly(17, 24, 103, 119, 'fill="#8d959f"')}${sidePoly(19, 26, 101, 118, 'fill="url(#ID-tub)"')}
   <g clip-path="url(#ID-winp)">
     <g class="wash-light">${sidePoly(22, 38, 98, 114, 'fill="#8fd3ff" opacity=".18"')}</g>
     ${sidePlace(60, 52, `
@@ -1237,8 +1270,7 @@ ${sideBody(`
       <path d="M26 100h68M26 104h68" stroke="#aab2ba" stroke-width="1.1"/>
       <g class="arm arm-bot"><rect x="30" y="107" width="60" height="3" rx="1.5" fill="#9aa3ad"/></g><circle cx="60" cy="108.5" r="2.4" fill="#7d868f"/>`)}
   </g>
-  ${sidePoly(22, 38, 98, 114, 'fill="url(#ID-gloss)"')}
-  ${sidePoly(22, 38, 98, 114, 'fill="none" stroke="#7e8790" stroke-width="1.2" stroke-linejoin="round"')}`, { face: "#ID-inox", edge: "#9aa2ab", sideExtra: '<polygon points="6,114 36,121 36,128 6,121" fill="#2b3036"/>', faceExtra: '<polygon points="36,121 104,114 104,121 36,128" fill="#2b3036"/>' })}`;
+`, { face: "#ID-inox", edge: "#9aa2ab", sideExtra: '<polygon points="6,114 36,121 36,128 6,121" fill="#2b3036"/>', faceExtra: '<polygon points="36,121 104,114 104,121 36,128" fill="#2b3036"/>' + door })}`;
 };
 SVG.dishwasher = (c) => (c && c.view === "side" ? DISHWASHER_SIDE() : DISHWASHER_FRONT(c));
 
@@ -1320,12 +1352,12 @@ SVG.dryer = () => `
   <rect x="80" y="15" width="8" height="5" rx="1.5" fill="#e7eaee" stroke="#aeb5bd" stroke-width=".6"/>
   <rect x="91" y="15" width="8" height="5" rx="1.5" fill="#e7eaee" stroke="#aeb5bd" stroke-width=".6"/>
   <rect x="80" y="23" width="19" height="5" rx="1.5" fill="#dfe3e8" stroke="#aeb5bd" stroke-width=".6"/>
-  ${porthole(60, 80, 29, `
+  ${portHole(60, 80, 29, `
     <rect x="20" y="40" width="80" height="80" fill="#3a4148" opacity=".25"/>
     ${drumInside(60, 80, 29)}
     <circle class="heat" cx="60" cy="80" r="29" fill="url(#ID-heat)"/>`)}
   <rect x="20" y="72" width="5" height="16" rx="2" fill="url(#ID-chrome)" stroke="#8d959f" stroke-width=".4"/>
-  <rect x="95.5" y="74" width="4" height="12" rx="1.5" fill="#9aa3ad"/>
+  ${portDoor(60, 80, 29, 9)}
   <rect x="22" y="114" width="76" height="9" rx="2" fill="#e3e7eb" stroke="#c3c9d0" stroke-width=".6"/>
   <path d="M28 116.5h64M28 118.5h64M28 120.5h64" stroke="#b7bec6" stroke-width=".6"/>
 </g>`;
@@ -1359,7 +1391,7 @@ ${sideBody(`
       <rect x="20" y="40" width="80" height="80" fill="#3a4148" opacity=".25"/>
       ${drumInside(60, 80, 29)}
       <circle class="heat" cx="60" cy="80" r="29" fill="url(#ID-heat)"/>`))}
-`, { shake: "shake-soft" })}`;
+`, { shake: "shake-soft", faceExtra: sideDoor(60, 80, 29) })}`;
 SVG.dryer = (c) => (c && c.view === "side" ? DRYER_SIDE() : DRYER_FRONT(c));
 
 /* Vélo elliptique (vue de côté) : volant d'inertie à l'avant, deux pédales qui décrivent une ellipse, deux bras mobiles en opposition */
@@ -4203,7 +4235,7 @@ SVG.washer = () => `
   <circle cx="93" cy="21" r="8.2" fill="url(#ID-chrome)" stroke="#88919a" stroke-width=".6"/>
   <circle cx="93" cy="21" r="5.8" fill="#eff2f5" stroke="#b2b9c1" stroke-width=".6"/>
   <g class="knob"><line x1="93" y1="21" x2="93" y2="16.2" stroke="#4f5964" stroke-width="1.5" stroke-linecap="round"/></g>
-  ${porthole(60, 80, 28, `
+  ${portHole(60, 80, 28, `
     ${drumInside(60, 80, 28)}
     <g class="water"><path class="wave" d="M10 88q10-4 20 0t20 0t20 0t20 0t20 0t20 0v30H10z"/></g>
     <g class="foam">
@@ -4211,7 +4243,7 @@ SVG.washer = () => `
       <circle cx="70" cy="91" r="1.8"/><circle cx="77" cy="88" r="1.4"/><circle cx="56" cy="95" r="1.2"/>
     </g>`)}
   <rect x="20" y="72" width="5" height="16" rx="2" fill="url(#ID-chrome)" stroke="#8d959f" stroke-width=".4"/>
-  <rect x="95.5" y="74" width="4" height="12" rx="1.5" fill="#9aa3ad"/>
+  ${portDoor(60, 80, 28, 9)}
   <rect x="22" y="117" width="76" height="6" rx="2" fill="#000" opacity=".05"/>
 </g>`;
 
@@ -4260,11 +4292,12 @@ const sideBody = (inner, o = {}) => `
   ${o.faceExtra || ""}
 </g>`;
 // hublot en volume : le cadre de porte dépasse de la face avant (épaisseur visible à gauche), le tambour est en retrait
-const sidePorthole = (cx, cy, r, tag) => `
-<circle cx="${cx - 4.2}" cy="${cy + 0.6}" r="${r + 9}" fill="#aab2bb"/>
-<circle cx="${cx - 2.4}" cy="${cy + 0.3}" r="${r + 9}" fill="#c3cad1"/>
-${porthole(cx, cy, r, `<g transform="translate(-2.4 0)">${tag}</g>`)}
+const sidePorthole = (cx, cy, r, tag) => portHole(cx, cy, r, `<g transform="translate(-2.4 0)">${tag}</g>`) + `
 <ellipse cx="${cx + r * 0.35}" cy="${cy}" rx="${r * 0.5}" ry="${r * 0.95}" fill="none" stroke="#000" stroke-opacity=".1" stroke-width="2"/>`;
+// porte du hublot : hors du découpage de la face, car ouverte elle dépasse devant le côté de la machine
+const sideDoor = (cx, cy, r) => sidePlace(cx, cy, portDoor(cx, cy, r, 21, `
+<path d="${ringPath(cx - 4.2, cy + 0.6, r + 9, 0)}${ringPath(cx, cy, r, 0)}" fill-rule="evenodd" fill="#aab2bb"/>
+<path d="${ringPath(cx - 2.4, cy + 0.3, r + 9, 0)}${ringPath(cx, cy, r, 0)}" fill-rule="evenodd" fill="#c3cad1"/>`));
 // repères de programmes autour d'un bouton
 const knobTicks = (cx, cy) => Array.from({ length: 9 }, (_, i) => { const a = (-120 + i * 30) * Math.PI / 180, x1 = cx + Math.sin(a) * 9.8, y1 = cy - Math.cos(a) * 9.8, x2 = cx + Math.sin(a) * 11.6, y2 = cy - Math.cos(a) * 11.6; return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`; }).join("");
 
@@ -4294,7 +4327,7 @@ const WASHER_SIDE = () => `
         <circle cx="44" cy="90" r="2.2"/><circle cx="52" cy="92" r="1.6"/><circle cx="61" cy="89" r="2.6"/>
         <circle cx="70" cy="91" r="1.8"/><circle cx="77" cy="88" r="1.4"/><circle cx="56" cy="95" r="1.2"/>
       </g>`))}
-    ${sidePlace(60, 117, '<rect x="46" y="116" width="28" height="2.2" rx="1.1" fill="#c9d0d7"/>')}`)}`;
+    ${sidePlace(60, 117, '<rect x="46" y="116" width="28" height="2.2" rx="1.1" fill="#c9d0d7"/>')}`, { faceExtra: sideDoor(60, 80, 28) })}`;
 SVG.washer = (c) => (c && c.view === "side" ? WASHER_SIDE() : WASHER_FRONT(c));
 
 /* Détecteur de fuite (option leak, #989) : pastille posée au sol à droite du ballon ; pendant une fuite, flaque qui s'étend,
@@ -8856,6 +8889,9 @@ margin-top: 1.5px !important;
 .k-washer_dryer.ph-dry .heat { opacity: 1; animation: ac-glow 2.2s ease-in-out infinite; }
 .heat { opacity: 0; transition: opacity .8s; }
 .k-dryer.ph-dry .heat { opacity: 1; animation: ac-glow 2.2s ease-in-out infinite; }
+.ld-f, .ld-b { transform-box: view-box; }
+.ld-f { transition: transform .35s ease-out .3s; } .ld-b { transform: scaleX(0); opacity: 0; transition: transform .3s ease-in, opacity 0s .3s; }
+.door-open .ld-f { transform: scaleX(0); transition: transform .35s ease-in; } .door-open .ld-b { transform: none; opacity: 1; transition: transform .3s ease-out .35s, opacity 0s .35s; }
 .floorlight { fill: #ff3b30; opacity: 0; transition: opacity .6s; filter: blur(1.5px); }
 .k-dishwasher.active .floorlight { opacity: .85; }
 .wash-light { opacity: 0; transition: opacity .6s; }
@@ -8879,6 +8915,11 @@ margin-top: 1.5px !important;
 @supports not (animation-delay: calc(sibling-index() * 0.1s)) {
 .steam-in path:nth-child(2) { animation-delay: .8s !important; } .steam-in path:nth-child(3) { animation-delay: 1.6s !important; }
 }
+.dw-f, .dw-b { transform-box: view-box; transform-origin: 60px 118px; }
+.dw-f { transition: transform .4s ease-out .3s; } .dw-b { transform: scaleY(0); opacity: 0; transition: transform .3s ease-in, opacity 0s .3s; }
+.door-open .dw-f { transform: scaleY(0); transition: transform .4s ease-in; } .door-open .dw-b { transform: none; opacity: 1; transition: transform .3s ease-out .4s, opacity 0s .4s; }
+.dw-s { transform-origin: 36px 119.5px; } .dw-f.dw-s { transform: skewY(-5deg) scaleY(1) skewY(5deg); }
+.dw-b.dw-s, .door-open .dw-f.dw-s { transform: skewY(-5deg) scaleY(0) skewY(5deg); } .door-open .dw-b.dw-s { transform: skewY(-5deg) scaleY(1) skewY(5deg); }
 .needle { transition: transform 1s ease; }
 .gauge-txt { font: 700 5px system-ui, sans-serif; fill: #4b545e; }
 .hw-out { font: 700 5.4px system-ui, sans-serif; fill: #c62828; }
@@ -10583,7 +10624,7 @@ console.info(`%c HA-APPLIANCE-CARDS %c v${VERSION} `,
   // navigateur) ; en cas d'échec définitif, le résultat n'est pas gardé : le prochain appel (carte affichée, retour sur l'onglet, réseau revenu) réessaie.
   const importRetry = (rel) => {
     const delays = [0, 800, 2500, 6000];
-    const attempt = (i) => new Promise((r) => setTimeout(r, delays[i])).then(() => import(new URL(`${rel}?v=1.301.0${i ? "&r=" + i : ""}`, base).href))
+    const attempt = (i) => new Promise((r) => setTimeout(r, delays[i])).then(() => import(new URL(`${rel}?v=1.302.0${i ? "&r=" + i : ""}`, base).href))
       .catch((e) => { if (i + 1 < delays.length) return attempt(i + 1); throw e; });
     return attempt(0);
   };
@@ -10593,7 +10634,7 @@ console.info(`%c HA-APPLIANCE-CARDS %c v${VERSION} `,
     for (const d of [0, 800, 2500]) {
       if (w.__acHelpers === "1a06218252e4") return;
       await new Promise((r) => setTimeout(r, d));
-      try { await import(new URL(`cards/card-helpers.js?v=1.301.0&t=${Date.now()}`, base).href); } catch (e) { /* essai suivant */ }
+      try { await import(new URL(`cards/card-helpers.js?v=1.302.0&t=${Date.now()}`, base).href); } catch (e) { /* essai suivant */ }
     }
     if (w.__acHelpers !== "1a06218252e4") console.warn("ha-appliance-electromenager-cards: card-helpers.js is out of date, clear the browser cache");
   };
