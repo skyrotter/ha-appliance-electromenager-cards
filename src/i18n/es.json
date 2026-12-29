@@ -618,7 +618,14 @@
     "bk_out": "Cajón fuera",
     "bk_wait": "En espera",
     "f_baskets": "Cestas (una por cajón)",
-    "f_bk_duration": "Tiempo de cocción ajustado"
+    "f_bk_duration": "Tiempo de cocción ajustado",
+    "layer": "Capa",
+    "ams_empty": "Hueco vacío",
+    "open_camera": "Cámara",
+    "f_current_layer": "Sensor de capa actual",
+    "f_total_layers": "Sensor de capas totales",
+    "f_ams": "Bobinas AMS (ranuras 1, 2, 3, 4…)",
+    "f_camera": "Cámara"
   },
   "aquarium": {
     "power": "Potencia",

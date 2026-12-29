@@ -618,7 +618,14 @@
     "bk_out": "Tiroir sorti",
     "bk_wait": "En attente",
     "f_baskets": "Bacs (un par tiroir)",
-    "f_bk_duration": "Durée de cuisson réglée"
+    "f_bk_duration": "Durée de cuisson réglée",
+    "layer": "Couche",
+    "ams_empty": "Emplacement vide",
+    "open_camera": "Caméra",
+    "f_current_layer": "Capteur de couche en cours",
+    "f_total_layers": "Capteur du nombre de couches",
+    "f_ams": "Bobines AMS (emplacements 1, 2, 3, 4…)",
+    "f_camera": "Caméra"
   },
   "aquarium": {
     "power": "Puissance",

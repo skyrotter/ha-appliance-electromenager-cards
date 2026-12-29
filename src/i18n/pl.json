@@ -618,7 +618,14 @@
     "bk_out": "Szuflada wysunięta",
     "bk_wait": "Oczekiwanie",
     "f_baskets": "Kosze (jeden na szufladę)",
-    "f_bk_duration": "Ustawiony czas gotowania"
+    "f_bk_duration": "Ustawiony czas gotowania",
+    "layer": "Warstwa",
+    "ams_empty": "Puste miejsce",
+    "open_camera": "Kamera",
+    "f_current_layer": "Czujnik bieżącej warstwy",
+    "f_total_layers": "Czujnik liczby warstw",
+    "f_ams": "Szpule AMS (miejsca 1, 2, 3, 4…)",
+    "f_camera": "Kamera"
   },
   "aquarium": {
     "power": "Moc",

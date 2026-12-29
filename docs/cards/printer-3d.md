@@ -27,7 +27,7 @@ bed_temperature: sensor.a1_bed_temperature
 program: sensor.a1_task_name
 power: sensor.printer_plug_power
 filament_color: "#ff8a1f"
-model: a1                   # optional: a1 / x1c / h2d / mk4 / mk3 / neptune4pro / kobrax (photo), x1c_svg / h2d_svg (drawing)
+model: a1                   # optional: a1 / x1c / h2d / p1s / mk4 / mk3 / neptune4pro / kobrax (photo), x1c_svg / h2d_svg (drawing)
 light: light.a1_chamber_light  # optional: toolhead light (A1 photo)
 ```
 
@@ -43,5 +43,41 @@ nozzle_temperatures:
   - sensor.u1_nozzle_3_temperature
 ```
 
+
+## Bambu Lab P1S, layers, AMS spools and camera
+
+`model: p1s` shows a photo of the Bambu Lab P1S with its AMS on top. The head sweeps at the top of the chamber while the bed goes down with `progress`, the chamber light follows `light`, and the four spools take the colours of your AMS.
+
+![Bambu Lab P1S: ready, heating, printing, finished](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/1081-bambu-p1s.gif)
+
+These options work with **every model**:
+
+| Option | What it does |
+|---|---|
+| `current_layer`, `total_layers` | layer tile, e.g. `45/210` (`total_layers` is optional) |
+| `ams` | list of AMS tray sensors: one chip per spool with its colour, material and % left. The active spool is outlined, and gives its colour to the printed part unless `filament_color` is set |
+| `camera` | button that opens the camera |
+
+With the Bambu Lab integration (ha-bambulab), the colour, the material, the empty state and the active spool are read from the attributes of each tray sensor.
+
+```yaml
+type: custom:appliance-printer-3d-card
+name: Bambu Lab P1S
+model: p1s
+entity: sensor.p1s_print_status
+progress: sensor.p1s_print_progress
+remaining: sensor.p1s_remaining_time
+current_layer: sensor.p1s_current_layer
+total_layers: sensor.p1s_total_layer_count
+temperature: sensor.p1s_nozzle_temperature
+bed_temperature: sensor.p1s_bed_temperature
+light: light.p1s_chamber_light
+camera: camera.p1s_camera
+ams:
+  - sensor.p1s_ams_1_tray_1
+  - sensor.p1s_ams_1_tray_2
+  - sensor.p1s_ams_1_tray_3
+  - sensor.p1s_ams_1_tray_4
+```
 
 [← All cards](../../README.md#the-cards)

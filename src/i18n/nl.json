@@ -618,7 +618,14 @@
     "bk_out": "Lade uitgenomen",
     "bk_wait": "Wacht",
     "f_baskets": "Manden (één per lade)",
-    "f_bk_duration": "Ingestelde kooktijd"
+    "f_bk_duration": "Ingestelde kooktijd",
+    "layer": "Laag",
+    "ams_empty": "Leeg vak",
+    "open_camera": "Camera",
+    "f_current_layer": "Sensor huidige laag",
+    "f_total_layers": "Sensor totaal aantal lagen",
+    "f_ams": "AMS-spoelen (vak 1, 2, 3, 4…)",
+    "f_camera": "Camera"
   },
   "aquarium": {
     "power": "Vermogen",

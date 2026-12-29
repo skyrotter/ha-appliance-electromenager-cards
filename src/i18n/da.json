@@ -618,7 +618,14 @@
     "bk_out": "Skuffe ude",
     "bk_wait": "Venter",
     "f_baskets": "Kurve (én pr. skuffe)",
-    "f_bk_duration": "Indstillet tilberedningstid"
+    "f_bk_duration": "Indstillet tilberedningstid",
+    "layer": "Lag",
+    "ams_empty": "Tom plads",
+    "open_camera": "Kamera",
+    "f_current_layer": "Sensor for aktuelt lag",
+    "f_total_layers": "Sensor for antal lag",
+    "f_ams": "AMS-spoler (plads 1, 2, 3, 4…)",
+    "f_camera": "Kamera"
   },
   "aquarium": {
     "power": "Effekt",

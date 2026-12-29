@@ -257,7 +257,14 @@ ApplianceCardBase.prototype._render = function (m) {
     clip.setAttribute("y", (cb - hh).toFixed(2)); clip.setAttribute("height", hh.toFixed(2));
     wrap.style.setProperty("--h-obj", hh.toFixed(2));
     wrap.style.setProperty("--pr", (frac ?? 1).toFixed(3)); // barre de progression sur l'écran (modèles en photo)
-    wrap.style.setProperty("--fil", c.filament_color || "#ff8a1f");
+    // couleur du filament : option, sinon bobine AMS active
+    const act = (m.ams || []).find((x) => x.active && x.color);
+    wrap.style.setProperty("--fil", c.filament_color || (act ? act.color : "#ff8a1f"));
+    // bobines de l'AMS sur la photo de la P1S (les quatre premières)
+    if ((m.ams || []).length) sr.querySelectorAll(".p1-sp").forEach((g, i) => {
+      const x = m.ams[i]; g.classList.toggle("empty", !x || x.empty || !x.color); g.classList.toggle("act", !!x && x.active);
+      if (x && x.color) wrap.style.setProperty(`--ams${i + 1}`, x.color);
+    });
   }
   if (FIT_KINDS.includes(kind)) {
     // durée d'un tour de pédalier (ou d'un coup de rame) : cadence si elle est fournie, sinon la puissance (max_power = effort maximal)
@@ -534,6 +541,13 @@ ApplianceCardBase.prototype._render = function (m) {
       rg.oninput = () => { rg.nextElementSibling.textContent = `${rg.value}°`; };
       rg.onchange = () => hass.callService(tdom, "set_value", { entity_id: c.target_temperature, value: Number(rg.value) });
     }
+  } else if (kind === "printer_3d" && (m.ams.length || c.camera)) {
+    // bobines AMS (clic = détail de la bobine) et bouton caméra
+    const cam = typeof c.camera === "string" && hass.states[c.camera] ? c.camera : "";
+    modesEl.innerHTML = (m.ams.length ? `<div class="ams">${m.ams.map((x, i) => `<div class="ams-s${x.empty ? " empty" : ""}${x.active ? " act" : ""}" data-entity="${esc(x.id)}" title="${esc(x.empty ? tr(hass, "ams_empty") : x.name)}" style="--c:${x.color || "transparent"}"><i></i><span><b>${esc(x.empty ? "—" : x.type)}</b>${x.empty ? `${i + 1}` : x.pct != null ? `${fmtNum(hass, x.pct, 0)} %` : `${i + 1}`}</span></div>`).join("")}</div>` : "")
+      + (cam ? `<button class="mode-btn cam-btn" data-cam><ha-icon icon="mdi:camera"></ha-icon>${esc(tr(hass, "open_camera"))}</button>` : "");
+    const cb = modesEl.querySelector("[data-cam]");
+    if (cb) cb.onclick = (ev) => { ev.stopPropagation(); this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId: cam }, bubbles: true, composed: true })); };
   } else if (kind === "printer" && m.ink) {
     // niveaux d'encre : une barre par couleur (noir, cyan, magenta, jaune), clic = historique de l'entité
     modesEl.innerHTML = `<div class="ink">${m.ink.map((i) => `<div class="ink-row ${i.k}${i.low ? " low" : ""}" data-entity="${esc(i.id)}"><span>${esc(c.labels && c.labels[i.key] ? String(c.labels[i.key]) : tr(hass, i.key))}</span><div class="ink-bar"><div class="ink-fill" style="width:${i.v ?? 0}%"></div></div><span class="ink-v">${i.v == null ? "—" : `${fmtNum(hass, i.v, 0)} %`}</span></div>`).join("")}</div>`;
@@ -850,6 +864,9 @@ ApplianceCardBase.prototype._render = function (m) {
     if (m.humidity != null) tile("mdi:water-percent", `${fmtNum(hass, m.humidity, 0, 0, c.humidity)} %`, lb("humidity"), c.humidity, m.alerts.includes("humid") ? "warn" : "");
   } else if (kind === "printer_3d") {
     if (m.progress != null) tile("mdi:progress-check", `${fmtNum(hass, m.progress, 0, 0, c.progress)} %`, lb("progress"), c.progress);
+    // couche en cours : « 45/210 »
+    const ly = c.current_layer ? num(hass.states[c.current_layer]) : null, lt = c.total_layers ? num(hass.states[c.total_layers]) : null;
+    if (c.current_layer && hass.states[c.current_layer]) tile("mdi:layers-triple", ly == null ? "—" : `${fmtNum(hass, ly, 0)}${lt ? `/${fmtNum(hass, lt, 0)}` : ""}`, lb("layer"), c.current_layer);
     if (m.nozzles && m.nozzles.length) {
       // une puce par buse : T0, T1, T2…
       m.nozzles.forEach((id, i) => {

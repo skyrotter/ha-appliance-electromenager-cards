@@ -3623,6 +3623,18 @@ await (async()=>{const tk=()=>new Promise(r=>setTimeout(r,30));
  c=card('printer',{model:'ET-2850',entity:'sensor.st'},S('idle'));ok('epson et2850: alias, photo tanks untouched without sensors (#1081)',!!c.sr.querySelector('.et2850')&&!/ tk-/.test(c.wrap.className),c.wrap.className);
  c=card('printer',{...C,status_message:'sensor.msg'},[...S('idle'),mk('sensor.msg','Load paper')]);ok('epson et2850: printer message (#1081)',/Load paper/.test((c.sr.querySelector('.alert-line')||{}).textContent||''));
  document.querySelectorAll('appliance-printer-card').forEach(e=>e.remove());}
+// Bambu Lab P1S, couches, bobines AMS, caméra (#1081)
+{const S=(st,pg,extra=[])=>[mk('sensor.s',st),mk('sensor.pg',pg,{unit_of_measurement:'%'}),mk('sensor.l',45),mk('sensor.lt',210),mk('camera.c','idle'),
+  mk('sensor.a1','Bambu PLA Basic',{color:'#FF6A13FF',type:'PLA',empty:false,active:true,remain:72}),mk('sensor.a2','Bambu PETG HF',{Color:'#00AE42FF',Type:'PETG',Empty:false,'In extruder':false,'Remaining Filament':-1}),mk('sensor.a3','Empty',{color:'#00000000',type:'Empty',empty:true}),mk('sensor.a4','unavailable'),...extra];
+ const C={model:'p1s',entity:'sensor.s',progress:'sensor.pg',current_layer:'sensor.l',total_layers:'sensor.lt',ams:['sensor.a1','sensor.a2','sensor.a3','sensor.a4'],camera:'camera.c'},v=(c,k)=>c.wrap.style.getPropertyValue(k);
+ let c=pr(C,S('running',50));const sp=[...c.sr.querySelectorAll('.p1-sp')],ch=[...c.sr.querySelectorAll('.ams-s')];
+ ok('printer p1s photo: bed, head, object at 50 %',has(c,'st-printing')&&c.sr.querySelectorAll('.p3-p1s image').length===4&&v(c,'--pr')==='0.500'&&parseFloat(c.sr.querySelector('.objclip').getAttribute('height'))===150,c.wrap.className);
+ ok('printer p1s: spool colours, active and empty trays',v(c,'--ams1')==='#FF6A13'&&v(c,'--ams2')==='#00AE42'&&v(c,'--fil')==='#FF6A13'&&sp[0].classList.contains('act')&&!sp[1].classList.contains('act')&&!sp[1].classList.contains('empty')&&sp[2].classList.contains('empty')&&sp[3].classList.contains('empty'),c.wrap.style.cssText);
+ ok('printer AMS chips: material and % left, none when unknown',ch.length===4&&/PLA\s*72\s*%/.test(ch[0].textContent)&&ch[0].classList.contains('act')&&/PETG/.test(ch[1].textContent)&&!/%/.test(ch[1].textContent)&&ch[2].classList.contains('empty')&&ch[3].classList.contains('empty'),ch.map(e=>e.textContent).join('|'));
+ ok('printer layer tile',/45\/210/.test(c.sr.textContent)&&/Couche/.test(c.sr.textContent));
+ let mi='';c.el.addEventListener('hass-more-info',e=>mi=e.detail.entityId);c.sr.querySelector('.cam-btn').click();ok('printer camera button opens the camera',mi==='camera.c',mi);
+ c=pr({...C,model:'x1c',filament_color:'#123456',camera:undefined,ams:'sensor.a1'},S('running',50));ok('printer AMS with another model, filament_color wins, single tray as text',c.sr.querySelectorAll('.ams-s').length===1&&v(c,'--fil')==='#123456'&&!c.sr.querySelector('.cam-btn'),v(c,'--fil'));
+ c=pr({model:'Bambu Lab P1S',entity:'sensor.s'},[mk('sensor.s','idle')]);ok('printer p1s alias without AMS: photo colours, no chip',!!c.sr.querySelector('.p3-p1s')&&!c.sr.querySelector('.ams')&&!c.sr.querySelector('.p1-sp.empty'));}
 // devise des coûts : celle de Home Assistant, avec son symbole (#1071)
 {
  const all=['sliding-gate','swing-gate','barrier','garage-door','diesel-heater','fan-heater','gas-boiler','heated-blanket','inflatable-spa','jacuzzi','oil-furnace','portable-ac','water-pump','sauna','underfloor-heating','electric-meter','gas-meter','water-meter','pellet-boiler','ev-charger','water-valve','energy-monitor','tankless-water-heater','oven-hob','solarbank','aquarium','linky'];
