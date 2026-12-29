@@ -4083,6 +4083,7 @@
     "f_entity_recording": "Registrazione (REC)",
     "f_entity_connected": "Connesso",
     "f_entity_video_loss": "Perdita video",
+    "f_entity_ptz": "PTZ in movimento / pattugliamento",
     "f_entity_blinded": "Telecamera accecata",
     "f_entity_bitrate": "Bitrate",
     "f_entity_channels_online": "Canali online",

@@ -1,6 +1,7 @@
 /* Cartes « Caméra » et « NVR » — custom:appliance-camera-card, custom:appliance-nvr-card
  * Caméra : photo détourée (modèles dome / bullet / turret / Blink Mini 2 / Blink Outdoor 4, ou votre propre image), cadre de visée avec point REC,
  * détections (mouvement, personne, animal, véhicule) qui allument un halo et des ondes de la couleur du type détecté,
+ * modèles UniFi Protect dessinés en SVG (blanc / noir) : infrarouges la nuit, reflet de la détection, PTZ qui tourne (entity_ptz),
  * mode nuit (scène bleutée, lune), mémoire libre de la carte SD ; un clic sur la caméra ouvre le flux vidéo (fiche de l'entité camera).
  * NVR : photo détourée de l'enregistreur, voyants PWR / HDD qui s'animent, mémoire et disque libres, puissance, énergie, uptime, CPU.
  */
@@ -14,6 +15,125 @@
   // voyants du NVR (PWR vert, HDD rouge), en % de la photo
   // Xiongmai : trois voyants Power / Alarm / Rec sous la façade (« x » = petits voyants ronds, allumés selon l'état)
   const LEDS = { nvr: [['pwr', 82.75, 25.7, ''], ['hdd', 89.96, 25.6, '']], xiongmai: [['pwr', 68.78, 76.12, ' x'], ['alarm', 72.57, 76.12, ' x'], ['rec', 76.38, 76.12, ' x']] };
+
+  /* ---- UniFi Protect cameras: drawings (no photo). One colour table, one drawing per shape ----
+   * hi..d: body from the lit side to the shaded side, seam: joints, rim: light on the outline, trim: dark front parts */
+  const UV_COLORS = {
+    white: { hi: '#ffffff', a: '#eceef0', b: '#d6dade', c: '#b0b6bc', d: '#838b93', seam: '#9aa1a8', rim: '#ffffff', trim: ['#5a5c5f', '#3a3c3e', '#232426'] },
+    black: { hi: '#75797d', a: '#54575a', b: '#3f4143', c: '#2c2e30', d: '#1b1c1e', seam: '#121314', rim: '#a9b0b6', trim: ['#5d6063', '#393b3d', '#1f2021'] },
+  };
+  const uvStops = (l) => l.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a == null ? '' : ` stop-opacity="${a}"`}/>`).join('');
+  const uvDefs = (C) => `<linearGradient id="ID-h">${uvStops([[0, C.c], [.1, C.b], [.32, C.hi], [.6, C.a], [.86, C.c], [1, C.d]])}</linearGradient>
+<linearGradient id="ID-v" x2="0" y2="1">${uvStops([[0, C.b], [.16, C.hi], [.45, C.a], [.72, C.b], [.9, C.c], [1, C.d]])}</linearGradient>
+<radialGradient id="ID-s" cx=".38" cy=".34" r=".72">${uvStops([[0, C.hi], [.36, C.a], [.64, C.b], [.86, C.c], [1, C.d]])}</radialGradient>
+<linearGradient id="ID-t" x2=".6" y2="1">${uvStops([[0, C.trim[0]], [.45, C.trim[1]], [1, C.trim[2]]])}</linearGradient>
+<radialGradient id="ID-g" cx=".4" cy=".28" r=".8">${uvStops([[0, '#3d4147'], [.4, '#1d1f22'], [1, '#060708']])}</radialGradient>
+<radialGradient id="ID-l" cx=".42" cy=".4" r=".62">${uvStops([[0, '#6f97ea'], [.28, '#2c4a94'], [.62, '#121d3f'], [1, '#05070d']])}</radialGradient>
+<linearGradient id="ID-gl" x2=".35" y2="1">${uvStops([[0, '#fff', .5], [.5, '#fff', .1], [1, '#fff', 0]])}</linearGradient>
+<radialGradient id="ID-i">${uvStops([[0, '#ffb3a1'], [.22, '#ff3b2a', .95], [.5, '#e0170c', .4], [1, '#e0170c', 0]])}</radialGradient>
+<linearGradient id="ID-r" x2="0" y2="1">${uvStops([[0, '#e4f0f3', 0], [.45, '#e4f0f3', .3], [1, '#f2fafc', .85]])}</linearGradient>
+<radialGradient id="ID-w">${uvStops([[0, '#fff'], [.4, '#eef3f7', .8], [1, '#c9d3dc', .28]])}</radialGradient>
+<radialGradient id="ID-b">${uvStops([[0, '#aebccb', .42], [.6, '#8193a6', .16], [1, '#8193a6', 0]])}</radialGradient>`;
+  // lens: barrel, rings, blue coated glass; .uv-tint takes the colour of the detection
+  const uvLens = (x, y, rx, ry = rx) => {
+    const e = (k, a) => `<ellipse cx="${x}" cy="${y}" rx="${+(rx * k).toFixed(2)}" ry="${+(ry * k).toFixed(2)}" ${a}/>`;
+    return `<g class="uv-lens">${e(1, 'fill="#0b0c0e" stroke="#4a4f55" stroke-width=".9"')}${e(.8, 'fill="#15171a" stroke="#2c3035" stroke-width=".8"')}${e(.6, 'fill="url(#ID-l)"')}${e(.36, 'fill="none" stroke="#8fb0f2" stroke-width=".5" stroke-opacity=".45"')}${e(.62, 'class="uv-tint"')}
+<ellipse class="uv-glint" cx="${+(x - rx * .2).toFixed(1)}" cy="${+(y - ry * .24).toFixed(1)}" rx="${+(rx * .13).toFixed(1)}" ry="${+(ry * .11).toFixed(1)}" fill="#fff" fill-opacity=".9"/></g>`;
+  };
+  // infrared LEDs behind the glass: only visible at night
+  const uvIr = (r, pts) => `<g class="uv-ir">${pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#ID-i)"/>`).join('')}</g>`;
+  const uvSvg = (w, h, C, body, cls = '') => `<svg class="uv${cls}" viewBox="0 0 ${w} ${h}" role="img"><defs>${uvDefs(C)}</defs><ellipse cx="${w / 2}" cy="${h / 2}" rx="${w / 2}" ry="${h / 2}" fill="url(#ID-b)"/>${body}</svg>`;
+
+  // turret (⌀100 x 95 mm): ball held by a collar that rises at the front, seen from the front, on a ceiling
+  const uvTurret = (C) => {
+    const collar = 'C160 97 141 58 100 58 C59 58 40 97 30 125';
+    return uvSvg(200, 186, C, `<clipPath id="ID-c"><circle cx="100" cy="106" r="70"/></clipPath>
+<circle cx="100" cy="106" r="70" fill="url(#ID-s)"/><g clip-path="url(#ID-c)"><path d="M170 129 ${collar}" fill="none" stroke="#000" stroke-opacity=".22" stroke-width="17"/><path d="M170 127 ${collar}" fill="none" stroke="#000" stroke-opacity=".38" stroke-width="8"/></g>
+<circle cx="100" cy="106" r="69.5" fill="none" stroke="${C.rim}" stroke-opacity=".28"/>
+<path d="M24 42 Q24 31 34 28 Q100 10 166 28 Q176 31 176 42 L176 104 Q176 121 170 125 ${collar} Q24 121 24 104 Z" fill="url(#ID-h)"/>
+<path d="M170 125 ${collar}" fill="none" stroke="${C.seam}" stroke-width="5.5" stroke-opacity=".55"/><path d="M171.5 122 C161 93 142 54.5 100 54.5 C58 54.5 39 93 28.5 122" fill="none" stroke="${C.rim}" stroke-width="1.6" stroke-opacity=".7"/>
+<path d="M24 44 Q24 34 34 31.5 Q100 13.5 166 31.5 Q176 34 176 44" fill="none" stroke="${C.seam}" stroke-opacity=".7"/><path d="M24.6 44 L24.6 104 Q24.6 118 29 122" fill="none" stroke="${C.rim}" stroke-opacity=".45" stroke-width="1.2"/>
+<path d="M97 71.5 h6 l-3 -4.5 Z" fill="${C.seam}" fill-opacity=".8"/>
+<circle class="uv-win" cx="100" cy="125" r="49" fill="url(#ID-g)" stroke="#000" stroke-opacity=".6"/>
+<path d="M58 106 A46 46 0 0 1 116 82 C104 92 84 104 74 128 A60 60 0 0 1 58 106Z" fill="url(#ID-gl)" opacity=".5"/><path d="M127 88.5 A46 46 0 0 1 146 124 Q136 128 126 124 A27 27 0 0 0 114 106 Q118 95 127 88.5Z" fill="url(#ID-gl)" opacity=".55"/>
+<circle cx="100" cy="88" r="1.2" fill="#000"/><circle cx="123" cy="158" r="1.2" fill="#000"/>
+${uvIr(9, [[66, 124], [134, 124], [78, 154], [122, 154]])}${uvLens(100, 129, 22)}<circle class="uv-blind" fill="url(#ID-w)" cx="100" cy="125" r="49"/>`);
+  };
+
+  // clear bubble with the camera head inside: x, y = centre of the opening, rx / ry = opening, h = depth
+  const uvBubble = (x, y, rx, ry, h) => {
+    const s = rx / 48, n = (v) => +v.toFixed(1), d = `M${x - rx} ${y} A${rx} ${ry} 0 0 1 ${x + rx} ${y} A${rx} ${h} 0 0 1 ${x - rx} ${y}Z`;
+    return `<clipPath id="ID-c"><path d="${d}"/></clipPath><path class="uv-win" d="${d}" fill="url(#ID-g)"/><g clip-path="url(#ID-c)">
+<ellipse cx="${x}" cy="${n(y + 4 * s)}" rx="${n(36 * s)}" ry="${n(34 * s)}" fill="#2b2e32"/><path d="M${n(x - 36 * s)} ${n(y - 4 * s)} Q${x} ${n(y - 28 * s)} ${n(x + 36 * s)} ${n(y - 4 * s)} L${n(x + 28 * s)} ${n(y + 24 * s)} Q${x} ${n(y + 38 * s)} ${n(x - 28 * s)} ${n(y + 24 * s)}Z" fill="#17191b" stroke="#454a50" stroke-width=".8"/>
+${uvIr(n(8 * s), [[n(x - 24 * s), n(y + 10 * s)], [n(x + 24 * s), n(y + 10 * s)]])}${uvLens(x, n(y + 9 * s), n(14.5 * s))}
+<path d="M${n(x - rx * .9)} ${n(y - 2 * s)} Q${n(x - rx * .78)} ${n(y - ry * .62)} ${n(x - rx * .28)} ${n(y - ry * .86)} Q${n(x - rx * .62)} ${n(y - ry * .1)} ${n(x - rx * .58)} ${n(y + h * .5)} Q${n(x - rx * .84)} ${n(y + h * .3)} ${n(x - rx * .9)} ${n(y - 2 * s)}Z" fill="url(#ID-gl)" opacity=".75"/><path d="M${n(x + rx * .5)} ${n(y - ry * .5)} Q${n(x + rx * .82)} ${n(y)} ${n(x + rx * .6)} ${n(y + h * .5)}" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="${n(3 * s)}" stroke-linecap="round"/>
+</g><path d="M${n(x - rx + 1.2)} ${y} A${n(rx - 1.2)} ${n(h - 1.2)} 0 0 0 ${n(x + rx - 1.2)} ${y}" fill="none" stroke="url(#ID-r)" stroke-width="2.4"/><path class="uv-blind" fill="url(#ID-w)" d="${d}"/>`;
+  };
+
+  // vandal-proof dome (⌀144.7 x 96.3 mm): wide bowl, dark ring around the bubble, screw recesses
+  const uvDome = (C) => {
+    const slot = (x, y, w, r) => `<g transform="translate(${x} ${y}) rotate(${r})"><ellipse rx="${w}" ry="9" fill="#000" fill-opacity=".5"/><path d="M0 -9 A${w} 9 0 0 1 0 9 A${w * .35} 9 0 0 0 0 -9Z" fill="${C.b}" fill-opacity=".7"/></g>`;
+    return uvSvg(210, 150, C, `<path id="ID-bowl" d="M10 38 C10 22 52 9 105 9 C158 9 200 22 200 38 C200 74 176 113 105 113 C34 113 10 74 10 38Z" fill="url(#ID-s)"/>
+<path d="M10.5 41 C10.5 25 52 12.5 105 12.5 C158 12.5 199.5 25 199.5 41" fill="none" stroke="${C.seam}" stroke-opacity=".65"/><path d="M11 43 C14 77 38 112 105 112 C172 112 196 77 199 43" fill="none" stroke="${C.rim}" stroke-opacity=".35" stroke-width="1.2"/>
+${slot(46, 46, 4.5, 16)}${slot(164, 46, 4.5, -16)}<circle cx="105" cy="40" r="2.6" fill="${C.c}" stroke="${C.seam}" stroke-width=".7"/><circle cx="105" cy="40" r="1" fill="#000"/><circle cx="70" cy="58" r=".9" fill="#000" fill-opacity=".7"/>
+<clipPath id="ID-cb"><use href="#ID-bowl"/></clipPath><g clip-path="url(#ID-cb)"><ellipse cx="105" cy="96" rx="59" ry="45" fill="#000" fill-opacity=".12"/><ellipse cx="105" cy="95" rx="55.5" ry="42" fill="url(#ID-t)"/></g>
+${uvBubble(105, 95, 48, 36, 47)}`);
+  };
+
+  // small dome (⌀63.6 x 68.2 mm): straight drum in three rings, large bubble
+  const uvDomeUltra = (C) => uvSvg(180, 184, C, `<path d="M16 42 C16 24 48 11 90 11 C132 11 164 24 164 42 L164 112 C164 134 132 150 90 150 C48 150 16 134 16 112Z" fill="url(#ID-h)"/>
+<path d="M13.5 52 C13.5 34 48 21 90 21 C132 21 166.5 34 166.5 52 L166.5 78 C166.5 60 132 47 90 47 C48 47 13.5 60 13.5 78Z" fill="url(#ID-h)" stroke="${C.seam}" stroke-opacity=".75" stroke-width=".9"/>
+<path d="M44 30.5 V56 M136 30.5 V56" stroke="${C.seam}" stroke-opacity=".6" stroke-width=".9"/><path d="M58 17.5 l11 -2.5" stroke="#000" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/><circle cx="90" cy="16" r="1.3" fill="#000" fill-opacity=".45"/>
+<path d="M16 112 A74 34 0 0 1 164 112 C164 134 132 150 90 150 C48 150 16 134 16 112Z" fill="${C.b}"/><path d="M16 112 A74 34 0 0 1 164 112" fill="none" stroke="${C.rim}" stroke-opacity=".6" stroke-width="1.4"/><ellipse cx="90" cy="112" rx="66" ry="30" fill="#0c0d0e" fill-opacity=".85"/>
+${uvBubble(90, 112, 63, 28, 64)}`);
+
+  // bullets, three-quarter view. o: front (x, rx, ry), body end, arm end, flange, light ring
+  const uvBullet = (C, o) => {
+    const { w, h, x, y, rx, ry, end, arm, fl, fr } = o, bx = x + 13, L = x - rx, R = x + rx, n = (v) => +v.toFixed(1);
+    const ribs = [-.62, -.28, .1, .46, .76].map((k) => `<path d="M${n(fl - 9 + 3 * Math.abs(k))} ${n(y + fr * k)} l12 ${n(3 * k)}" stroke="${C.seam}" stroke-opacity=".7" stroke-width="2.6" stroke-linecap="round"/>`).join('');
+    const E = (k, a) => `<ellipse cx="${n(x + (1 - k) * 2)}" cy="${y}" rx="${n(rx * k)}" ry="${n(ry * k)}" ${a}/>`;
+    return uvSvg(w, h, C, `<path d="M${fl} ${y - fr} C${fl + 15} ${y - fr} ${fl + 15} ${y + fr} ${fl} ${y + fr} L${fl - 13} ${n(y + fr * .97)} C${fl - 25} ${n(y + fr * .8)} ${fl - 25} ${n(y - fr * .8)} ${fl - 13} ${n(y - fr * .97)}Z" fill="url(#ID-v)"/><path d="M${fl} ${y - fr} C${fl - 11} ${y - fr} ${fl - 11} ${y + fr} ${fl} ${y + fr}" fill="none" stroke="${C.seam}" stroke-opacity=".8"/>${ribs}
+<path d="M${end - 14} ${n(y - ry * .5)} L${end + 6} ${n(y - ry * .44)} Q${end + 12} ${n(y - ry * .42)} ${end + 14} ${n(y - ry * .5)} L${arm} ${n(y - ry * .5)} C${arm + 9} ${n(y - ry * .5)} ${arm + 9} ${n(y + ry * .5)} ${arm} ${n(y + ry * .5)} L${end + 14} ${n(y + ry * .5)} Q${end + 6} ${n(y + ry * .5)} ${end + 2} ${n(y + ry * .38)} L${end - 14} ${n(y + ry * .5)}Z" fill="url(#ID-v)"/>
+<path d="M${arm} ${n(y - ry * .5)} C${arm + 9} ${n(y - ry * .5)} ${arm + 9} ${n(y + ry * .5)} ${arm} ${n(y + ry * .5)}" fill="none" stroke="#000" stroke-opacity=".3" stroke-width="1.6"/><path d="M${end + 3} ${n(y - ry * .44)} C${end + 13} ${n(y - ry * .2)} ${end + 13} ${n(y + ry * .2)} ${end + 3} ${n(y + ry * .4)}" fill="none" stroke="#000" stroke-opacity=".32" stroke-width="2.5"/>
+<path d="M${x} ${y - ry} C${n(x + (end - x) * .45)} ${n(y - ry * 1.06)} ${n(x + (end - x) * .72)} ${n(y - ry * .98)} ${n(end - 17)} ${n(y - ry * .78)} C${end - 4} ${n(y - ry * .6)} ${end} ${n(y - ry * .3)} ${end} ${y} C${end} ${n(y + ry * .3)} ${end - 4} ${n(y + ry * .6)} ${n(end - 17)} ${n(y + ry * .8)} C${n(x + (end - x) * .72)} ${n(y + ry)} ${n(x + (end - x) * .45)} ${n(y + ry * 1.06)} ${x} ${y + ry}Z" fill="url(#ID-v)"/>
+<path d="M${n(end - 19)} ${n(y - ry * .75)} C${end - 6} ${n(y - ry * .58)} ${end - 2} ${n(y - ry * .3)} ${end - 2} ${y} C${end - 2} ${n(y + ry * .3)} ${end - 6} ${n(y + ry * .58)} ${n(end - 19)} ${n(y + ry * .77)}" fill="none" stroke="${C.seam}" stroke-opacity=".45" stroke-width=".9"/>
+<path d="M${x} ${y - ry} L${bx} ${n(y - ry * 1.02)} A${rx} ${n(ry * 1.02)} 0 0 1 ${bx} ${n(y + ry * 1.02)} L${x} ${y + ry}Z" fill="url(#ID-t)"/><path d="M${bx} ${n(y - ry * 1.02)} A${rx} ${n(ry * 1.02)} 0 0 1 ${bx} ${n(y + ry * 1.02)}" fill="none" stroke="#000" stroke-opacity=".35"/>
+${E(1, 'fill="url(#ID-t)"')}${E(.985, `fill="none" stroke="${C.trim[0]}" stroke-width="1" stroke-opacity=".8"`)}${E(.86, 'fill="#08090a"')}${E(.8, 'class="uv-win" fill="url(#ID-g)"')}
+${o.ring ? E(.86, 'class="uv-ring" fill="none" stroke-width="2.8"') + E(.67, 'fill="#1f2225" stroke="#3b4046" stroke-width=".8"') : ''}
+<path d="M${n(x - rx * .5)} ${n(y - ry * .58)} Q${x} ${n(y - ry * .9)} ${n(x + rx * .48)} ${n(y - ry * .6)} L${n(x - rx * .1)} ${n(y + ry * .1)} L${n(x - rx * .7)} ${n(y + ry * .2)} Q${n(x - rx * .76)} ${n(y - ry * .3)} ${n(x - rx * .5)} ${n(y - ry * .58)}Z" fill="url(#ID-gl)" opacity=".42"/>
+<path d="M${n(L - 1.5)} ${n(y - ry * .32)} C${n(L + 2)} ${n(y - ry * .84)} ${n(x - rx * .42)} ${n(y - ry * 1.04)} ${x} ${n(y - ry * 1.03)} C${n(x + rx * .5)} ${n(y - ry * 1.02)} ${n(R - 1)} ${n(y - ry * .72)} ${n(R + .5)} ${n(y - ry * .28)} L${n(R - rx * .12)} ${n(y - ry * .28)} C${n(R - rx * .2)} ${n(y - ry * .66)} ${n(x + rx * .42)} ${n(y - ry * .88)} ${x} ${n(y - ry * .89)} C${n(x - rx * .4)} ${n(y - ry * .89)} ${n(L + rx * .22)} ${n(y - ry * .7)} ${n(L + rx * .13)} ${n(y - ry * .32)}Z" fill="url(#ID-t)" stroke="${C.trim[0]}" stroke-width=".8"/>
+<circle cx="${x}" cy="${n(y - ry * (o.ring ? .74 : .52))}" r="1.1" fill="#000"/><circle cx="${x}" cy="${n(y + ry * (o.ring ? .75 : .55))}" r="1.6" fill="#0a1a4a" stroke="#2a3350" stroke-width=".6"/>
+${uvIr(n(rx * .22), o.ring ? [[n(x - rx * .52), y], [n(x + rx * .52), y], [x, n(y - ry * .5)], [x, n(y + ry * .52)]] : [[n(x - rx * .54), n(y - ry * .22)], [n(x + rx * .54), n(y - ry * .22)], [n(x - rx * .5), n(y + ry * .34)], [n(x + rx * .5), n(y + ry * .34)]])}${uvLens(x, y, n(rx * o.lens), n(ry * o.lens))}${E(.8, 'class="uv-blind" fill="url(#ID-w)"')}`);
+  };
+
+  // PTZ (⌀107.2 x 230.2 mm with its mount): the ball turns under the column (.uv-pan) while entity_ptz says so
+  const uvPtz = (C) => uvSvg(120, 214, C, `<path d="M32 22 A38 38 0 0 1 88 22 L88 46 L32 46Z" fill="url(#ID-h)"/><path d="M32 22 Q60 30 88 22" fill="none" stroke="${C.seam}" stroke-opacity=".5" stroke-width=".8"/><path d="M32 45.5 H88 L91.5 53.5 V94 C91.5 108 93 120 96.5 128 Q60 137 23.5 128 C27 120 28.5 108 28.5 94 V53.5Z" fill="url(#ID-h)"/>
+<path d="M32 45.5 H88" stroke="#000" stroke-opacity=".5" stroke-width="1.2"/><path d="M28.5 53.5 H91.5" stroke="${C.seam}" stroke-opacity=".7" stroke-width=".8"/>
+<clipPath id="ID-c"><path d="M20 128 Q60 137 100 128 L120 128 V214 H0 V128Z"/></clipPath><clipPath id="ID-cb"><circle cx="60" cy="161" r="49"/></clipPath>
+<g clip-path="url(#ID-c)"><circle cx="60" cy="161" r="49" fill="url(#ID-s)"/><g clip-path="url(#ID-cb)"><g class="uv-pan">
+<path d="M34 108 V214 M86 108 V214" stroke="#000" stroke-opacity=".75" stroke-width="1.5"/><path d="M35.3 108 V214 M87.3 108 V214" stroke="${C.rim}" stroke-opacity=".4" stroke-width=".8"/>
+<circle cx="42" cy="142" r=".9" fill="#000"/><circle cx="78" cy="142" r=".9" fill="#000"/>
+<path class="uv-win" d="M36.5 156 C38 145 48 138.5 60 138.5 C72 138.5 82 145 83.5 156 V184 C82 198 73 204.5 60 204.5 C47 204.5 38 198 36.5 184Z" fill="url(#ID-g)" stroke="#000" stroke-opacity=".6"/>
+<path d="M39 151.5 C42.5 143.5 50 139.5 60 139.5 C70 139.5 77.5 143.5 81 151.5 Q60 147 39 151.5Z" fill="#f2f5f7"/>
+<circle cx="60" cy="174" r="21" fill="#1c1f22" stroke="#50565c" stroke-width="1"/><path d="M47 159 A20 20 0 0 1 68 155 L54 193 A20 20 0 0 1 42 166Z" fill="url(#ID-gl)" opacity=".4"/>
+${uvIr(6, [[45, 174], [75, 174]])}${uvLens(60, 164, 9)}${uvLens(60, 184.5, 7.5)}<path class="uv-blind" fill="url(#ID-w)" d="M36.5 156 C38 145 48 138.5 60 138.5 C72 138.5 82 145 83.5 156 V184 C82 198 73 204.5 60 204.5 C47 204.5 38 198 36.5 184Z"/></g></g>
+<circle cx="60" cy="161" r="48.5" fill="none" stroke="${C.rim}" stroke-opacity=".3"/><path clip-path="url(#ID-cb)" d="M12 130 Q60 140 108 130" fill="none" stroke="#000" stroke-opacity=".28" stroke-width="6"/></g>
+<path d="M23.5 128 Q60 137 96.5 128" fill="none" stroke="#000" stroke-opacity=".6" stroke-width="1.4"/>`, ' tall');
+
+  const UV_MODELS = {
+    unifi_g6_turret: ['UniFi G6 Turret', uvTurret],
+    unifi_g6_dome: ['UniFi G6 Dome', uvDome],
+    unifi_g6_bullet: ['UniFi G6 Bullet', (C) => uvBullet(C, { w: 236, h: 134, x: 52, y: 66, rx: 40, ry: 55, end: 160, arm: 188, fl: 214, fr: 40, lens: .34 })],
+    unifi_g6_ptz: ['UniFi G6 PTZ', uvPtz],
+    unifi_g6_pro_bullet: ['UniFi G6 Pro Bullet', (C) => uvBullet(C, { w: 246, h: 112, x: 44, y: 54, rx: 34, ry: 46, end: 148, arm: 196, fl: 226, fr: 31, lens: .52, ring: true })],
+    unifi_g5_dome_ultra: ['UniFi G5 Dome Ultra', uvDomeUltra],
+  };
+  let uvSeq = 0; // every drawing gets its own ids (ID- prefix)
+  // model: <key> or <key>_white is the white one, <key>_black the black one
+  const uvModel = (m) => {
+    const [, key, color] = /^(.*?)(?:_(white|black))?$/.exec(String(m ?? '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_'));
+    return Object.hasOwn(UV_MODELS, key) ? UV_MODELS[key][1](UV_COLORS[color || 'white']).replaceAll('ID-', `uv${++uvSeq}-`) : '';
+  };
 
   const CSS = `
 :host{display:block}:host{height:100%} ha-card{height:100%;box-sizing:border-box}
@@ -34,6 +154,20 @@ ha-card.motion,ha-card.person,ha-card.animal,ha-card.vehicle,ha-card.disk_low{bo
 .nvr .stage img{max-height:96px}
 .night .stage img{filter:brightness(.78) saturate(.8) drop-shadow(0 6px 8px rgba(0,0,0,.45))}
 .off .stage img,.unavailable .stage img{filter:grayscale(1) brightness(.6)}
+/* UniFi drawings */
+.stage .uv{display:block;height:calc(118px * var(--illus-scale,1));max-width:100%;overflow:visible;transition:filter .6s;filter:drop-shadow(0 6px 8px rgba(0,0,0,.45))}
+.stage .uv.tall{height:calc(140px * var(--illus-scale,1));margin:calc(-11px * var(--illus-scale,1)) 0}
+.night .stage .uv{filter:brightness(.82) saturate(.85) drop-shadow(0 6px 8px rgba(0,0,0,.45))}
+.offline .stage .uv{filter:grayscale(1) brightness(.6)}
+.uv-tint,.uv-blind,.uv-ir{opacity:0;transition:opacity .5s}.uv-tint{fill:var(--dc)}
+.motion .uv-tint,.person .uv-tint,.animal .uv-tint,.vehicle .uv-tint{opacity:.6}
+.night .uv-ir{opacity:1}.blinded .uv-blind{opacity:.9}
+.uv-ring{stroke:#3f86ff;filter:drop-shadow(0 0 2.5px #2f7bff)}
+.offline .uv-ring,.video_loss .uv-ring{stroke:#2a2d31;filter:none}.offline .uv-ir{opacity:0}
+.offline .uv-glint,.video_loss .uv-glint{opacity:.15}
+.uv-pan{transform-origin:60px 161px}.ptz .uv-pan{animation:cmpan 14s ease-in-out infinite}
+@keyframes cmpan{0%,8%,50%,58%,100%{transform:none}22%,36%{transform:translateX(-17px) scaleX(.84)}72%,86%{transform:translateX(17px) scaleX(.84)}}
+@media (prefers-reduced-motion:reduce){.uv *{animation:none!important;transition:none!important}}
 .glow{position:absolute;inset:12%;border-radius:50%;background:radial-gradient(circle,var(--dc) 0%,transparent 68%);opacity:0;filter:blur(18px);transition:opacity .5s;pointer-events:none}
 .motion .glow,.person .glow,.animal .glow,.vehicle .glow{opacity:.55;animation:cmglow 1.6s ease-in-out infinite alternate}
 @keyframes cmglow{from{opacity:.25}to{opacity:.65}}
@@ -88,6 +222,8 @@ ha-card.motion,ha-card.person,ha-card.animal,ha-card.vehicle,ha-card.disk_low{bo
 ha-card.compact{display:flex;flex-direction:column;padding:6px}
 .compact .head{flex:none;gap:4px}.compact .title{font-size:12px;line-height:16px}.compact .badge{font-size:10px;padding:0 6px}
 .compact .stage{flex:1 1 auto;min-height:0;max-width:none;margin-top:3px;border-radius:10px}.compact .stage img{max-height:90%}
+.compact .stage.dr{flex:1 1 calc(118px * var(--illus-scale,1));width:100%;padding:0}.compact .dr .ph{height:92%}.compact .stage.dr .uv{height:100%;margin:0}
+
 .compact .tiles{flex:none;gap:3px;margin-top:3px;grid-template-columns:repeat(auto-fit,minmax(60px,1fr))}.compact .tile{padding:2px 5px;border-radius:8px}.compact .tile .v{font-size:12px;line-height:15px;margin-top:0}
 `;
 
@@ -126,12 +262,13 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     _build() {
       const c = this._c, root = this.shadowRoot || this.attachShadow({ mode: 'open' }), im = this._img();
       const label = esc(c.name || this._t(this.constructor.NAME));
+      const drawing = !im.custom && this.constructor.DRAWING ? this.constructor.DRAWING(c).replace('<svg ', () => `<svg aria-label="${label}" `) : '';
       // les LED ne sont posées que sur la photo du NVR (leurs coordonnées sont celles de cette photo)
       const leds = this.constructor.HASLEDS && !im.custom ? (LEDS[this.constructor.IMGKEY(c)] || []).map(([k, x, y, x2]) => `<i class="led ${k}${x2}" style="left:${x}%;top:${y}%"></i>`).join('') : '';
       root.innerHTML = `<style>${CSS}</style><ha-card class="${this.constructor.CLS}">
         <div class="head"><div class="title" id="cmtitle"></div><div class="badge" id="cmbadge"></div></div>
-        <div class="stage"><div class="glow"></div><div class="wave"></div><div class="wave w2"></div>
-          <div class="ph"><img src="${esc(im.uri)}" alt="${label}">${leds}</div>
+        <div class="stage${drawing ? ' dr' : ''}"><div class="glow"></div><div class="wave"></div><div class="wave w2"></div>
+          <div class="ph">${drawing || `<img src="${esc(im.uri)}" alt="${label}">`}${leds}</div>
           <div class="vf"></div><div class="rec"><i></i>REC</div><div class="moon"><ha-icon icon="mdi:weather-night"></ha-icon></div>
           <div class="det"><ha-icon icon="mdi:motion-sensor" id="cmdi"></ha-icon><span id="cmdt"></span></div></div>
         <div class="tiles">${this.constructor.TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
@@ -161,6 +298,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     static get NAME() { return 'name_camera'; }
     static get CLS() { return 'cam'; }
     static IMGKEY(c) { return ['dome', 'bullet', 'turret', 'blink_mini2', 'blink_outdoor4'].includes(c.model) ? c.model : 'dome'; }
+    static DRAWING(c) { return uvModel(c.model); }
     static get TILES() { return [['motion', 'mdi:motion-sensor'], ['person', 'mdi:walk'], ['animal', 'mdi:paw'], ['vehicle', 'mdi:car'], ['recording', 'mdi:record-rec'], ['bitrate', 'mdi:chart-line'], ['sd', 'mdi:sd'], ['night', 'mdi:theme-light-dark']]; }
     static getConfigElement() { return document.createElement('appliance-camera-card-editor'); }
     static getStubConfig(hass) {
@@ -188,7 +326,9 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const nightS = this._st(c.entity_night), night = this._ok(nightS) && /^(on|night|nuit|true|ir|nachts?)$/i.test(String(nightS.state).trim());
       const st = !online ? 'offline' : vloss ? 'video_loss' : blind ? 'blinded' : det || 'idle';
       const recOn = c.entity_recording ? this._on(c.entity_recording) : true;
-      card.className = `cam ${st}${recOn ? '' : ' norec'}${night ? ' night' : ''}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}`;
+      // PTZ turning: any state but "off" / "stopped" (a patrol select shows the name of the running patrol)
+      const ptz = this._st(c.entity_ptz), turning = online && !vloss && this._ok(ptz) && !/^(off|false|no|0|idle|stop(ped)?|none|still|home|)$/i.test(String(ptz.state).trim());
+      card.className = `cam ${st}${recOn ? '' : ' norec'}${night ? ' night' : ''}${turning ? ' ptz' : ''}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}`;
       card.style.setProperty('--dc', COLORS[det] || '#ffa000');
       r.getElementById('cmtitle').textContent = c.name || this._t('name_camera');
       const badge = r.getElementById('cmbadge'); badge.textContent = this._t(st); badge.style.display = c.show_status === false ? 'none' : '';
@@ -303,8 +443,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
   }
   const ent = (name, domain) => ({ name, selector: { entity: domain ? { domain } : {} } });
   class ApplianceCameraCardEditor extends EditorBase {
-    top() { return [{ name: 'model', default: 'dome', selector: { select: { mode: 'dropdown', options: [{ value: 'dome', label: 'Dome' }, { value: 'bullet', label: 'Bullet' }, { value: 'turret', label: 'Turret' }, { value: 'blink_mini2', label: 'Blink Mini 2' }, { value: 'blink_outdoor4', label: 'Blink Outdoor 4' }] } } }]; }
-    entities() { return [ent('entity_camera', ['camera']), ent('entity_motion', ['binary_sensor', 'sensor', 'switch']), ent('entity_person', ['binary_sensor', 'sensor', 'switch']), ent('entity_animal', ['binary_sensor', 'sensor', 'switch']), ent('entity_vehicle', ['binary_sensor', 'sensor', 'switch']), ent('entity_recording', ['binary_sensor', 'sensor', 'switch']), ent('entity_connected', ['binary_sensor']), ent('entity_video_loss', ['binary_sensor']), ent('entity_blinded', ['binary_sensor']), ent('entity_bitrate', 'sensor'), ent('entity_sd', 'sensor'), ent('entity_night', ['switch', 'input_boolean', 'binary_sensor', 'select', 'sensor']), { name: 'sd_low', default: 10, selector: { number: { min: 0, max: 100, step: 1, mode: 'box', unit_of_measurement: '%' } } }]; }
+    top() { return [{ name: 'model', default: 'dome', selector: { select: { mode: 'dropdown', options: [{ value: 'dome', label: 'Dome' }, { value: 'bullet', label: 'Bullet' }, { value: 'turret', label: 'Turret' }, { value: 'blink_mini2', label: 'Blink Mini 2' }, { value: 'blink_outdoor4', label: 'Blink Outdoor 4' }, ...Object.entries(UV_MODELS).flatMap(([k, [label]]) => [{ value: k, label: `${label} (white)` }, { value: `${k}_black`, label: `${label} (black)` }])] } } }]; }
+    entities() { return [ent('entity_camera', ['camera']), ent('entity_motion', ['binary_sensor', 'sensor', 'switch']), ent('entity_person', ['binary_sensor', 'sensor', 'switch']), ent('entity_animal', ['binary_sensor', 'sensor', 'switch']), ent('entity_vehicle', ['binary_sensor', 'sensor', 'switch']), ent('entity_recording', ['binary_sensor', 'sensor', 'switch']), ent('entity_connected', ['binary_sensor']), ent('entity_video_loss', ['binary_sensor']), ent('entity_blinded', ['binary_sensor']), ent('entity_bitrate', 'sensor'), ent('entity_sd', 'sensor'), ent('entity_night', ['switch', 'input_boolean', 'binary_sensor', 'select', 'sensor']), ent('entity_ptz', ['binary_sensor', 'select', 'sensor', 'switch', 'input_boolean']), { name: 'sd_low', default: 10, selector: { number: { min: 0, max: 100, step: 1, mode: 'box', unit_of_measurement: '%' } } }]; }
     flags() { return ['show_motion', 'show_person', 'show_animal', 'show_vehicle', 'show_recording', 'show_bitrate', 'show_sd', 'show_night']; }
   }
   class ApplianceNvrCardEditor extends EditorBase {

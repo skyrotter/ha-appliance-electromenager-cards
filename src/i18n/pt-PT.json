@@ -3297,6 +3297,7 @@
     "f_entity_recording": "Gravação (REC)",
     "f_entity_connected": "Ligado",
     "f_entity_video_loss": "Perda de vídeo",
+    "f_entity_ptz": "PTZ em movimento / patrulha",
     "f_entity_blinded": "Câmara tapada",
     "f_entity_bitrate": "Débito",
     "f_entity_channels_online": "Canais online",

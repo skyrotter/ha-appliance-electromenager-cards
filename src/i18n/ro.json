@@ -4029,6 +4029,7 @@
     "f_entity_recording": "Înregistrare (REC)",
     "f_entity_connected": "Conectat",
     "f_entity_video_loss": "Pierdere video",
+    "f_entity_ptz": "PTZ în mișcare / patrulare",
     "f_entity_blinded": "Cameră orbită",
     "f_entity_bitrate": "Bitrate",
     "f_entity_channels_online": "Canale online",

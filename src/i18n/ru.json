@@ -3253,6 +3253,7 @@
     "f_entity_recording": "Запись (REC)",
     "f_entity_connected": "Подключено",
     "f_entity_video_loss": "Потеря видеосигнала",
+    "f_entity_ptz": "PTZ поворачивается / патруль",
     "f_entity_blinded": "Камера закрыта",
     "f_entity_bitrate": "Битрейт",
     "f_entity_channels_online": "Каналов в сети",

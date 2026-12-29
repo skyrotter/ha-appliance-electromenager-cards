@@ -3323,6 +3323,7 @@
     "f_entity_recording": "Recording (REC)",
     "f_entity_connected": "Connected",
     "f_entity_video_loss": "Video loss",
+    "f_entity_ptz": "PTZ turning / patrol",
     "f_entity_blinded": "Camera blinded",
     "f_entity_bitrate": "Bitrate",
     "f_entity_channels_online": "Channels online",

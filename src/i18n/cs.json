@@ -3918,6 +3918,7 @@
     "f_entity_recording": "Nahrávání (REC)",
     "f_entity_connected": "Připojeno",
     "f_entity_video_loss": "Ztráta videa",
+    "f_entity_ptz": "PTZ se otáčí / hlídka",
     "f_entity_blinded": "Kamera oslepena",
     "f_entity_bitrate": "Datový tok",
     "f_entity_channels_online": "Kanály online",

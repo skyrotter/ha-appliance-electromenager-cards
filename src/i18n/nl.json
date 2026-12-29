@@ -4111,6 +4111,7 @@
     "f_entity_recording": "Opname (REC)",
     "f_entity_connected": "Verbonden",
     "f_entity_video_loss": "Videoverlies",
+    "f_entity_ptz": "PTZ draait / patrouille",
     "f_entity_blinded": "Camera verblind",
     "f_entity_bitrate": "Bitrate",
     "f_entity_channels_online": "Kanalen online",

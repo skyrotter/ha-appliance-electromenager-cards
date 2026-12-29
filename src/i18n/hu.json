@@ -3918,6 +3918,7 @@
     "f_entity_recording": "Rögzítés (REC)",
     "f_entity_connected": "Csatlakoztatva",
     "f_entity_video_loss": "Videójel elvesztése",
+    "f_entity_ptz": "PTZ forog / járőrözés",
     "f_entity_blinded": "Kamera elvakítva",
     "f_entity_bitrate": "Bitráta",
     "f_entity_channels_online": "Online csatornák",

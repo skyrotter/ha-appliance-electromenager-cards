@@ -3918,6 +3918,7 @@
     "f_entity_recording": "Optagelse (REC)",
     "f_entity_connected": "Forbundet",
     "f_entity_video_loss": "Videotab",
+    "f_entity_ptz": "PTZ drejer / patrulje",
     "f_entity_blinded": "Kamera blændet",
     "f_entity_bitrate": "Bitrate",
     "f_entity_channels_online": "Kanaler online",

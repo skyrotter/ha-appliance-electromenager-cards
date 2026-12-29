@@ -1552,6 +1552,38 @@ for(const m of ['blink_mini2','blink_outdoor4','dome']){
 c=card('camera',{model:'blink_mini2',entity_camera:'camera.c'},[mk('camera.c','idle')]);
 {let got=null; c.el.addEventListener('hass-more-info',e=>{got=e.detail.entityId});
  const st=c.sr.querySelector('.stage,.illus,img')||c.sr.querySelector('ha-card'); (c.sr.querySelector('[class*="stage"]')||st).click(); ok('camera click opens live view (more-info camera.c)',got==='camera.c',String(got));}
+// UniFi Protect cameras: drawings, white and black, from one colour table
+{const B={entity_camera:'camera.demo',entity_motion:'binary_sensor.m',entity_person:'binary_sensor.p',entity_animal:'binary_sensor.a',entity_vehicle:'binary_sensor.v',entity_recording:'binary_sensor.r',entity_night:'switch.n',entity_blinded:'binary_sensor.b',entity_video_loss:'binary_sensor.l',entity_connected:'binary_sensor.o',entity_ptz:'select.ptz'};
+ const D={'camera.demo':'idle','binary_sensor.m':'off','binary_sensor.p':'off','binary_sensor.a':'off','binary_sensor.v':'off','binary_sensor.r':'on','switch.n':'off','binary_sensor.b':'off','binary_sensor.l':'off','binary_sensor.o':'on','select.ptz':'stop'};
+ const cam=(cfg,o={})=>{const c=card('camera',{...B,...cfg},Object.entries({...D,...o}).map(([k,v])=>mk(k,v)),'en');c.q=q=>c.sr.querySelector(q);c.cs=(q,p)=>getComputedStyle(c.q(q))[p];c.cls=()=>c.q('ha-card').className;return c;};
+ const noTr=c=>{const st=document.createElement('style');st.textContent='*{transition:none!important}';c.sr.append(st);return c;};
+ const UV=['unifi_g6_turret','unifi_g6_dome','unifi_g6_bullet','unifi_g6_ptz','unifi_g6_pro_bullet','unifi_g5_dome_ultra'],opts=[];
+ {const e=document.createElement('appliance-camera-card-editor');e.hass=hassOf([],'en');e.setConfig({});const S=e.querySelector('ha-form').schema;opts.push(...S.find(x=>x.name==='model').selector.select.options.map(o=>o.value));ok('camera editor: entity_ptz with a label',S.some(x=>x.name==='entity_ptz')&&/PTZ/.test(e.querySelector('ha-form').computeLabel({name:'entity_ptz'})));}
+ for(const m of UV){
+  for(const [k,body] of [[m,'#eceef0'],[m+'_white','#eceef0'],[m+'_black','#54575a']]){const c=cam({model:k,name:'Demo'});
+   ok('camera '+k+': drawing in its colour, no photo',c.q('.ph svg.uv')&&!c.q('.ph img')&&c.q('[id$="-h"] stop[stop-color="'+body+'"]')&&c.q('svg.uv').getAttribute('aria-label')==='Demo');
+   if(!k.endsWith('_white'))ok('camera editor lists '+k,opts.includes(k));}
+  let c=noTr(cam({model:m}));ok('camera '+m+' idle: infrared, tint and glare hidden',['.uv-ir','.uv-tint','.uv-blind'].every(q=>c.cs(q,'opacity')==='0'));
+  const ids=[...c.sr.querySelectorAll('svg.uv [id]')].map(e=>e.id),used=[...c.q('svg.uv').outerHTML.matchAll(/url\((?:&quot;|")?#([\w-]+)/g)].map(x=>x[1]);ok('camera '+m+': ids unique and all found',new Set(ids).size===ids.length&&used.every(i=>ids.includes(i)),used.filter(i=>!ids.includes(i)).join());
+  c=noTr(cam({model:m},{'switch.n':'on'}));ok('camera '+m+' night: infrared LEDs lit',c.cs('.uv-ir','opacity')==='1');
+  for(const [id,det,rgb] of [['m','motion','rgb(255, 160, 0)'],['p','person','rgb(255, 82, 82)'],['a','animal','rgb(179, 107, 255)'],['v','vehicle','rgb(66, 165, 245)']]){c=noTr(cam({model:m},{['binary_sensor.'+id]:'on'}));ok('camera '+m+' '+det+': colour in the lens',c.cs('.uv-tint','opacity')==='0.6'&&c.cs('.uv-tint','fill')===rgb,c.cs('.uv-tint','fill'));}
+  c=noTr(cam({model:m},{'binary_sensor.b':'on'}));ok('camera '+m+' blinded: glare over the glass',c.cs('.uv-blind','opacity')==='0.9');
+  c=noTr(cam({model:m},{'binary_sensor.l':'on'}));ok('camera '+m+' video lost: dull lens',c.cs('.uv-glint','opacity')==='0.15'&&/video_loss/.test(c.cls()));
+  c=noTr(cam({model:m},{'binary_sensor.o':'off','switch.n':'on'}));ok('camera '+m+' offline: grey, infrared off',/grayscale/.test(c.cs('svg.uv','filter'))&&c.cs('.uv-ir','opacity')==='0'&&/offline/.test(c.cls()));
+  c=cam({model:m},{'binary_sensor.r':'off'});ok('camera '+m+' not recording: no REC',c.cs('.rec','display')==='none');
+ }
+ const ring=o=>noTr(cam({model:'unifi_g6_pro_bullet'},o)).cs('.uv-ring','stroke');
+ ok('camera G6 Pro Bullet: blue ring online, dark offline and without video',ring()==='rgb(63, 134, 255)'&&ring({'binary_sensor.o':'off'})==='rgb(42, 45, 49)'&&ring({'binary_sensor.l':'on'})==='rgb(42, 45, 49)',ring());
+ const pan=(o,cfg={})=>cam({model:'unifi_g6_ptz',...cfg},o).cs('.uv-pan','animationName');
+ for(const v of ['stop','Stopped','off','idle','unavailable','unknown'])ok('camera PTZ '+v+': still',pan({'select.ptz':v})==='none');
+ for(const v of ['on','moving','Garden round'])ok('camera PTZ '+v+': turns',pan({'select.ptz':v})==='cmpan'||matchMedia('(prefers-reduced-motion: reduce)').matches);
+ ok('camera PTZ: still without entity_ptz, even with a detection',pan({'binary_sensor.p':'on','select.ptz':'on'},{entity_ptz:''})==='none');
+ ok('camera PTZ: still offline and with animations: false',pan({'select.ptz':'on','binary_sensor.o':'off'})==='none'&&pan({'select.ptz':'on'},{animations:false})==='none');
+ ok('camera: UniFi drawings have a reduced-motion rule',/prefers-reduced-motion:reduce\)\{\.uv \*\{animation:none!important/.test(cam({model:UV[0]}).q('style').textContent));
+ ok('camera: image replaces the drawing',cam({model:UV[0],image:'/local/demo.png'}).q('.ph img')?.getAttribute('src')==='/local/demo.png');
+ for(const m of ['dome','bullet','turret','blink_mini2','blink_outdoor4',undefined,'other'])ok('camera '+m+': still a photo',cam({model:m}).q('.ph img')&&!cam({model:m}).q('svg'));
+ {const c=cam({model:'UniFi G6 Turret Black'});ok('camera: model written as text',c.q('[id$="-h"] stop[stop-color="#54575a"]'));let got='';c.el.addEventListener('hass-more-info',e=>got=e.detail.entityId);c.q('.stage').click();ok('camera UniFi: click opens the live view',got==='camera.demo',got);}
+}
 // #849 : détecteur plafonnier (ceiling) + position
 c=card('motion-sensor',{model:'ceiling',entity:'binary_sensor.m'},[mk('binary_sensor.m','on',{device_class:'motion'})]);
 for(const pos of [undefined,'top','left','right']){

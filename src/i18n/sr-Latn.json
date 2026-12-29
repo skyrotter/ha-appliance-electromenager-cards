@@ -3323,6 +3323,7 @@
     "f_entity_recording": "Snimanje (REC)",
     "f_entity_connected": "Povezano",
     "f_entity_video_loss": "Gubitak videa",
+    "f_entity_ptz": "PTZ se okreće / patrola",
     "f_entity_blinded": "Kamera zaklonjena",
     "f_entity_bitrate": "Protok podataka",
     "f_entity_channels_online": "Kanali na mreži",
