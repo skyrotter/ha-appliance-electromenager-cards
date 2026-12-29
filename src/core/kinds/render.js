@@ -324,7 +324,7 @@ ApplianceCardBase.prototype._render = function (m) {
   let statusTxt = m.phase ? tr(hass, `ph_${m.phase}`) : tr(hass, m.status);
   if (kind === "monitor" && m.status === "screen_on") statusTxt = tr(hass, mnCount(c) > 1 ? "monitors_on" : "monitor_on");
   if (m.main && ["sensor", "input_select", "select"].includes(domainOf(c.entity)) &&
-      active && !["fridge", "water_heater", "printer_3d", "pool_pump", "wet_vacuum", "kettle"].includes(kind) && !(kind === "printer" && /^brother|mfc.?j5955|^epson|ecotank|et.?285/i.test(String(c.model || "")))) {
+      active && !["fridge", "water_heater", "printer_3d", "pool_pump", "wet_vacuum", "kettle"].includes(kind) && !(kind === "printer" && /^brother|mfc.?j5955|^epson|ecotank|et.?285|^hp|^320[12]/i.test(String(c.model || "")))) {
     const raw = String(m.main.state).toLowerCase();
     if (![...OFF_STATES, ...DONE_STATES, "on", "running", "run"].includes(raw)) statusTxt = stateText(hass, m.main);
   }
@@ -820,6 +820,10 @@ ApplianceCardBase.prototype._render = function (m) {
     if (m.tempVal != null) tile("mdi:thermometer-water", `${fmtNum(hass, m.tempVal, 0, 0, tEntity)} ${m.tempUnit}`, lb("water"), tEntity);
     if (m.targetVal != null) tile("mdi:target", `${fmtNum(hass, m.targetVal, 0, 0, c.target_temperature)} ${m.tempUnit}`, lb("target"), c.target_temperature);
     if (c.counter && hass.states[c.counter] && !BAD.includes(String(hass.states[c.counter].state).toLowerCase())) tile("mdi:counter", fmtUnit(hass, hass.states[c.counter], 0), lb("counter"), c.counter);
+  } else if (kind === "printer") {
+    // compteur de pages (#1088)
+    const pg = c.counter ? num(hass.states[c.counter]) : null;
+    if (pg != null) tile("mdi:file-document-multiple-outline", fmtNum(hass, pg, 0, 0, c.counter), lb("pages_printed"), c.counter);
   } else if (kind === "tool_charger") {
     if (m.batt != null) tile(m.status === "charging" ? "mdi:battery-charging" : "mdi:battery", `${fmtNum(hass, m.batt, 0, 0, c.battery_level)} %`, lb("battery"), c.battery_level);
   } else if (kind === "wine_cooler") {

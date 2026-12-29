@@ -625,7 +625,9 @@
     "f_current_layer": "Senzor strat curent",
     "f_total_layers": "Senzor număr total de straturi",
     "f_ams": "Role AMS (locurile 1, 2, 3, 4…)",
-    "f_camera": "Cameră"
+    "f_camera": "Cameră",
+    "pages_printed": "Pagini",
+    "f_page_counter": "Senzor contor de pagini"
   },
   "aquarium": {
     "power": "Putere",

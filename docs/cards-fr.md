@@ -102,6 +102,8 @@ hold_action:
 
 **Imprimante Brother MFC-J5955DW** : `model: brother_mfcj5955dw` affiche la photo détourée de la multifonction jet d'encre A3 avec les mêmes calques animés (écran, voyant vert, faisceau du scanner, feuille dans le bac) et, **pour ce modèle seulement**, quatre barres d'encre colorées. `entity` = capteur d'état de l'imprimante (`idle`, `sleep`, `printing`…, sans prise connectée), `ink_black`, `ink_cyan`, `ink_magenta`, `ink_yellow` = niveaux restants en %, `ink_low` = seuil d'encre faible (15 % par défaut : barre rouge qui clignote), `status_message` = message de l'imprimante affiché en alerte (ex. « Paper tray1 low »).
 
+**Imprimante HP Color LaserJet Pro 3202dw** : `model: hp_3202dw` affiche sa photo détourée : la feuille sort sur le bac du dessus et le petit écran montre l'impression en cours ou une erreur. `model: hp_3201dw` : même boîtier, bac et logo gris. Pour tous les modèles, `counter` (capteur du nombre de pages, ex. `…_impressions_completed` de l'intégration IPP) ajoute la tuile « Pages ».
+
 ```yaml
 type: custom:appliance-printer-card
 model: brother_mfcj5955dw

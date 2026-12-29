@@ -625,7 +625,9 @@
     "f_current_layer": "Senzor trenutnog sloja",
     "f_total_layers": "Senzor ukupnog broja slojeva",
     "f_ams": "AMS kalemovi (mesta 1, 2, 3, 4…)",
-    "f_camera": "Kamera"
+    "f_camera": "Kamera",
+    "pages_printed": "Strane",
+    "f_page_counter": "Senzor brojača strana"
   },
   "aquarium": {
     "power": "Snaga",

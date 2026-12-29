@@ -71,4 +71,26 @@ ink_yellow: sensor.epson_et_2850_series_yellow_ink
 ink_low: 15
 ```
 
+## HP Color LaserJet Pro 3202dw
+
+`model: hp_3202dw` shows a cut-out photo of the HP Color LaserJet Pro 3202dw (print only). The printed sheet comes out on the top tray, the small screen shows the print in progress or an error, and the power button lights up. `model: hp_3201dw` shows the 3201dw: same case, with a grey tray and logo instead of blue ones.
+
+![HP Color LaserJet Pro 3202dw: standby, printing, low toner, stopped](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/1088-hp-3202dw.gif)
+
+```yaml
+type: custom:appliance-printer-card
+name: HP Color LaserJet Pro 3202dw
+model: hp_3202dw
+entity: sensor.hp_color_laserjet_pro_3202
+counter: sensor.hp_color_laserjet_pro_3202_impressions_completed
+ink_black: sensor.hp_color_laserjet_pro_3202_black_cartridge
+ink_cyan: sensor.hp_color_laserjet_pro_3202_cyan_cartridge
+ink_magenta: sensor.hp_color_laserjet_pro_3202_magenta_cartridge
+ink_yellow: sensor.hp_color_laserjet_pro_3202_yellow_cartridge
+```
+
+## Page counter
+
+`counter` (every model): a sensor with the number of printed pages, shown in a **Pages** tile.
+
 [← All cards](../../README.md#the-cards)

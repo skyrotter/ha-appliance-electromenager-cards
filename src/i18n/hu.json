@@ -625,7 +625,9 @@
     "f_current_layer": "Aktuális réteg érzékelője",
     "f_total_layers": "Összes réteg érzékelője",
     "f_ams": "AMS-tekercsek (1., 2., 3., 4. hely…)",
-    "f_camera": "Kamera"
+    "f_camera": "Kamera",
+    "pages_printed": "Oldalak",
+    "f_page_counter": "Oldalszámláló érzékelője"
   },
   "aquarium": {
     "power": "Teljesítmény",

@@ -625,7 +625,9 @@
     "f_current_layer": "Current layer sensor",
     "f_total_layers": "Total layers sensor",
     "f_ams": "AMS spools (tray 1, 2, 3, 4…)",
-    "f_camera": "Camera"
+    "f_camera": "Camera",
+    "pages_printed": "Pages",
+    "f_page_counter": "Page counter sensor"
   },
   "aquarium": {
     "power": "Power",

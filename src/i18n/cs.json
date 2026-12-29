@@ -625,7 +625,9 @@
     "f_current_layer": "Senzor aktuální vrstvy",
     "f_total_layers": "Senzor celkového počtu vrstev",
     "f_ams": "Cívky AMS (pozice 1, 2, 3, 4…)",
-    "f_camera": "Kamera"
+    "f_camera": "Kamera",
+    "pages_printed": "Stránky",
+    "f_page_counter": "Senzor počítadla stránek"
   },
   "aquarium": {
     "power": "Výkon",

@@ -201,8 +201,8 @@ const DEF = {
     keys: ["radiateur", "radiator", "chauffage", "heater", "convecteur"] },
   // Imprimante / scanner (ex. Samsung C480W) sur prise connectée : état déduit de la puissance (impression, numérisation, veille)
   printer: { accent: "active", threshold: 100,
-    fields: ["entity", "power", "energy", "cost", "switch"],
-    keys: ["imprimante", "printer", "scanner", "multifonction", "samsung", "xpress", "c480", "laser", "drucker", "brother", "mfc", "epson", "ecotank"] },
+    fields: ["entity", "counter", "power", "energy", "cost", "switch"],
+    keys: ["imprimante", "printer", "scanner", "multifonction", "samsung", "xpress", "c480", "laser", "drucker", "brother", "mfc", "epson", "ecotank", "laserjet"] },
   printer_3d: { accent: "active", threshold: 40,
     fields: ["entity", "power", "energy", "cost", "progress", "remaining", "program", "current_layer", "total_layers", "temperature", "bed_temperature", "light", "switch"],
     keys: ["imprimante", "printer", "3d", "bambu", "prusa", "octoprint", "klipper", "moonraker"] },

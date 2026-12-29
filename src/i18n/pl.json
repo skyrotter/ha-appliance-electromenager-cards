@@ -625,7 +625,9 @@
     "f_current_layer": "Czujnik bieżącej warstwy",
     "f_total_layers": "Czujnik liczby warstw",
     "f_ams": "Szpule AMS (miejsca 1, 2, 3, 4…)",
-    "f_camera": "Kamera"
+    "f_camera": "Kamera",
+    "pages_printed": "Strony",
+    "f_page_counter": "Czujnik licznika stron"
   },
   "aquarium": {
     "power": "Moc",
