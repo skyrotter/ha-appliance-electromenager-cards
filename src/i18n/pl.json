@@ -358,6 +358,7 @@
     "f_remaining": "Czujnik pozostałego czasu",
     "f_progress": "Czujnik postępu (%)",
     "f_program": "Czujnik programu / fazy",
+    "f_phase": "Czujnik fazy cyklu",
     "f_door": "Czujnik drzwi",
     "f_switch": "Przełącznik do przełączania (opcjonalny)",
     "f_threshold": "Próg pracy (W)",

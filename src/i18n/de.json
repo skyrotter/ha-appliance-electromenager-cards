@@ -358,6 +358,7 @@
     "f_remaining": "Restzeitsensor",
     "f_progress": "Fortschrittssensor (%)",
     "f_program": "Programm-/Phasensensor",
+    "f_phase": "Sensor für die Programmphase",
     "f_door": "Türsensor",
     "f_switch": "Zu schaltender Schalter (optional)",
     "f_threshold": "Betriebsschwelle (W)",

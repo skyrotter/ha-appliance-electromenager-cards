@@ -358,6 +358,7 @@
     "f_remaining": "Sensor for gjenstående tid",
     "f_progress": "Fremdriftssensor (%)",
     "f_program": "Sensor for program / fase",
+    "f_phase": "Sensor for programfase",
     "f_door": "Dørsensor",
     "f_switch": "Bryter som slås av/på (valgfri)",
     "f_threshold": "Terskel for «i gang» (W)",

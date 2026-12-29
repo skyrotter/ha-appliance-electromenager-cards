@@ -308,11 +308,12 @@ ApplianceCardBase.prototype._render = function (m) {
     if (![...OFF_STATES, ...DONE_STATES, "on", "running", "run"].includes(raw)) statusTxt = stateText(hass, m.main);
   }
   if (kind === "kettle" && (m.kettleLifted || m.kettleForeign)) statusTxt = stateText(hass, m.main);
+  if (m.phaseText) statusTxt = m.phaseText; // capteur de phase (#1076) : son nom exact
   // state_labels : texte perso par état (clé = état calculé, ou phase du cycle), prioritaire sur la traduction
   const sl = c.state_labels && typeof c.state_labels === "object" ? c.state_labels : null;
   if (sl) {
     const k = m.phase && sl[m.phase] != null && sl[m.phase] !== "" ? m.phase : m.status;
-    if (sl[k] != null && sl[k] !== "") statusTxt = String(sl[k]);
+    if (!(m.phaseText && k !== m.phase) && sl[k] != null && sl[k] !== "") statusTxt = String(sl[k]);
   }
   this._unload = unload;
   if (unload) statusTxt = c.unload_label ? String(c.unload_label) : tr(hass, `unload_${kind}`);

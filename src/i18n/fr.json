@@ -358,6 +358,7 @@
     "f_remaining": "Capteur de temps restant",
     "f_progress": "Capteur de progression (%)",
     "f_program": "Capteur de programme / phase",
+    "f_phase": "Capteur de phase du cycle",
     "f_door": "Capteur de porte",
     "f_switch": "Interrupteur à piloter (optionnel)",
     "f_threshold": "Seuil de fonctionnement (W)",

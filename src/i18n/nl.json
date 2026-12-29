@@ -358,6 +358,7 @@
     "f_remaining": "Sensor resterende tijd",
     "f_progress": "Voortgangssensor (%)",
     "f_program": "Programma- / fasesensor",
+    "f_phase": "Sensor voor programmafase",
     "f_door": "Deursensor",
     "f_switch": "Schakelaar om te bedienen (optioneel)",
     "f_threshold": "Drempel voor 'bezig' (W)",

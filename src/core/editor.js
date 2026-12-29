@@ -22,6 +22,7 @@ const SEL = {
   remaining_2: { entity: { domain: "sensor" } },
   progress: { entity: { domain: "sensor" } },
   program: { entity: { domain: ["sensor", "select", "input_select"] } },
+  phase: { entity: { domain: ["sensor", "select", "input_select"] } },
   door: { entity: { domain: "binary_sensor" } },
   freezer_door: { entity: { domain: "binary_sensor" } },
   switch: { entity: { domain: ["switch", "input_boolean", "light"] } },
@@ -122,6 +123,7 @@ function buildForm(kind) {
       {
         type: "expandable", name: "", title: "Options", flatten: true, schema: [
           { name: "threshold", selector: { number: { min: 0, max: 3000, step: 1, mode: "box", unit_of_measurement: "W" } } },
+          ...(d.fields.includes("phase") ? [{ name: "phase_map", selector: { object: {} } }] : []),
           ...(["washer", "washer_dryer", "dishwasher"].includes(kind) ? [
             { name: "heating_power", selector: { number: { min: 100, max: 4000, step: 50, mode: "box", unit_of_measurement: "W" } } },
           ] : []),

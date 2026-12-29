@@ -766,6 +766,9 @@ ApplianceCardBase.prototype._compute = function () {
     } else if (!m.phase) {
       m.phase = "wash";
     }
+    // capteur de phase (#1076) : prioritaire sur la phase déduite ; nom non reconnu : son texte s'affiche, l'animation garde la phase déduite
+    const ph = c.phase ? phaseOf(hass, hass.states[c.phase], kind, c.phase_map) : null;
+    if (ph) { m.phaseText = ph.text; if (ph.key) m.phase = ph.key; }
   }
   // estimate : temps restant et progression d'après la durée habituelle des cycles (médiane), si aucun capteur ne les donne
   // typical_duration (minutes) : durée habituelle réglée à la main, prioritaire sur la médiane de l'historique (qui manque ou se trompe
