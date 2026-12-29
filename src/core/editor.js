@@ -409,7 +409,7 @@ function buildForm(kind) {
           ] : []),
           ...(kind === "printer" ? [
             { name: "model", selector: { select: { mode: "dropdown", options: [
-              { value: "", label: tr(null, "printer_drawing") }, { value: "samsung_c480", label: "Samsung Xpress C480W (photo)" }, { value: "brother_mfcj5955dw", label: "Brother MFC-J5955DW (photo)" }, { value: "brother_hl3270cdw", label: "Brother HL-L3270CDW (photo)" }, { value: "epson_et2850", label: "Epson EcoTank ET-2850 (photo)" }, { value: "hp_3202dw", label: "HP Color LaserJet Pro 3202dw (photo)" }] } } },
+              { value: "", label: tr(null, "printer_drawing") }, { value: "samsung_c480", label: "Samsung Xpress C480W (photo)" }, { value: "brother_mfcj5955dw", label: "Brother MFC-J5955DW (photo)" }, { value: "brother_hl3270cdw", label: "Brother HL-L3270CDW (photo)" }, { value: "epson_et2850", label: "Epson EcoTank ET-2850 (photo)" }, { value: "hp_3202dw", label: "HP Color LaserJet Pro 3202dw (photo)" }, { value: "hp_3201dw", label: "HP Color LaserJet Pro 3201dw (photo)" }] } } },
             // niveaux d'encre (tous les modèles), message d'état (Brother) et seuil d'encre faible
             ...["ink_black", "ink_cyan", "ink_magenta", "ink_yellow", "ink_color", "status_message"].map((name) => ({ name, selector: { entity: { domain: "sensor" } } })),
             { name: "ink_low", selector: { number: { min: 1, max: 100, step: 1, mode: "box", unit_of_measurement: "%" } } },

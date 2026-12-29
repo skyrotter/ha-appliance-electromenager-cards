@@ -2934,7 +2934,7 @@ Object.assign(PRINTER_ALIAS, { epson: "epson_et2850", ecotank: "epson_et2850", e
 const HP3202_SRC = window.__acImg("core-printer_hp3202",0);
 PRINTER_PHOTO.hp_3202dw = {
   w: 1726, h: 1440, x: 137, y: 85, sy: 116.5, slot: "440,296 1364,296 1398,520 388,520",
-  art: () => `<g class="hp3202"><image href="${HP3202_SRC}" x="137" y="85" width="1726" height="1440" preserveAspectRatio="none"/>
+  art: (grey) => `<g class="hp3202"><image${grey ? ' style="filter:grayscale(1)"' : ""} href="${HP3202_SRC}" x="137" y="85" width="1726" height="1440" preserveAspectRatio="none"/>
   <g clip-path="url(#ID-slot)"><g class="hp-sheet"><path d="M520 286H1284L1346 484H458Z" fill="#000" opacity=".35"/><path d="M526 280H1278L1336 474H468Z" fill="url(#ID-sheet)" stroke="#9aa2ab" stroke-width="3"/>
     <path d="M556 318H820M552 338H900M548 360H870" stroke="#8d949c" stroke-width="7" stroke-linecap="round"/><path d="M538 392H850M532 414H880M526 438H840" stroke="#b4bac1" stroke-width="7" stroke-linecap="round"/>
     <path d="M968 440L966 382H1020L1023 440Z" fill="#0a94cf"/><path d="M1042 440L1038 346H1092L1098 440Z" fill="#d3197c"/><path d="M1118 440L1111 364H1165L1174 440Z" fill="#f0c010"/><path d="M1194 440L1184 322H1236L1250 440Z" fill="#2b2f35"/></g></g>
@@ -2944,7 +2944,9 @@ PRINTER_PHOTO.hp_3202dw = {
   <path class="pr-lcd-off" d="M1484 306H1682L1690 391H1490Z" fill="#0b0e11"/>
   <ellipse class="pr-led" cx="258" cy="505" rx="62" ry="44" fill="url(#ID-led)"/></g>`,
 };
-Object.assign(PRINTER_ALIAS, { hp: "hp_3202dw", hp3202: "hp_3202dw", hp3202dw: "hp_3202dw", hp3202dn: "hp_3202dw", "3202dw": "hp_3202dw", "3202dn": "hp_3202dw", hp3201dw: "hp_3202dw", "3201dw": "hp_3202dw", hpcolorlaserjetpro3202: "hp_3202dw", hpcolorlaserjetpro3202dw: "hp_3202dw", hpcolorlaserjetpro3201dw: "hp_3202dw" });
+// 3201dw : même boîtier, bac et logo gris au lieu de bleus
+PRINTER_PHOTO.hp_3201dw = { ...PRINTER_PHOTO.hp_3202dw, art: () => PRINTER_PHOTO.hp_3202dw.art(true) };
+Object.assign(PRINTER_ALIAS, { hp: "hp_3202dw", hp3202: "hp_3202dw", hp3202dw: "hp_3202dw", hp3202dn: "hp_3202dw", "3202dw": "hp_3202dw", "3202dn": "hp_3202dw", hp3201dw: "hp_3201dw", hp3201dn: "hp_3201dw", "3201dw": "hp_3201dw", "3201dn": "hp_3201dw", hpcolorlaserjetpro3202: "hp_3202dw", hpcolorlaserjetpro3202dw: "hp_3202dw", hpcolorlaserjetpro3201dw: "hp_3201dw" });
 
 /* Ascenseur de vidéoprojecteur (#1007) : vue en coupe du faux plafond. Le moteur reste dans le plénum, le vidéoprojecteur descend
    sur un bras en ciseaux avec la trappe du plafond sous lui (au ras du plafond quand il est remonté).
@@ -8396,7 +8398,7 @@ function buildForm(kind) {
           ] : []),
           ...(kind === "printer" ? [
             { name: "model", selector: { select: { mode: "dropdown", options: [
-              { value: "", label: tr(null, "printer_drawing") }, { value: "samsung_c480", label: "Samsung Xpress C480W (photo)" }, { value: "brother_mfcj5955dw", label: "Brother MFC-J5955DW (photo)" }, { value: "brother_hl3270cdw", label: "Brother HL-L3270CDW (photo)" }, { value: "epson_et2850", label: "Epson EcoTank ET-2850 (photo)" }, { value: "hp_3202dw", label: "HP Color LaserJet Pro 3202dw (photo)" }] } } },
+              { value: "", label: tr(null, "printer_drawing") }, { value: "samsung_c480", label: "Samsung Xpress C480W (photo)" }, { value: "brother_mfcj5955dw", label: "Brother MFC-J5955DW (photo)" }, { value: "brother_hl3270cdw", label: "Brother HL-L3270CDW (photo)" }, { value: "epson_et2850", label: "Epson EcoTank ET-2850 (photo)" }, { value: "hp_3202dw", label: "HP Color LaserJet Pro 3202dw (photo)" }, { value: "hp_3201dw", label: "HP Color LaserJet Pro 3201dw (photo)" }] } } },
             // niveaux d'encre (tous les modèles), message d'état (Brother) et seuil d'encre faible
             ...["ink_black", "ink_cyan", "ink_magenta", "ink_yellow", "ink_color", "status_message"].map((name) => ({ name, selector: { entity: { domain: "sensor" } } })),
             { name: "ink_low", selector: { number: { min: 1, max: 100, step: 1, mode: "box", unit_of_measurement: "%" } } },

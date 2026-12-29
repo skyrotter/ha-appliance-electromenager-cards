@@ -3647,7 +3647,7 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  let c=card('printer',C,S('idle'));ok('hp 3202dw: photo, standby, toner bar, page counter',!!c.sr.querySelector('.hp3202 image')&&has(c,'st-standby')&&c.sr.querySelectorAll('.ink-row').length===1&&/12\s?843/.test(c.sr.textContent)&&/Pages/.test(c.sr.textContent),c.txt());
  c=card('printer',C,S('printing'));ok('hp 3202dw: printing, translated state, screen',has(c,'st-printing')&&/Impression/.test(c.txt())&&op(c,'.hp-prn')==='1'&&op(c,'.hp-err')==='0',c.txt());
  c=card('printer',C,S('stopped','unknown'));ok('hp 3202dw: stopped -> error screen, no page tile without a value',has(c,'st-failed')&&op(c,'.hp-err')==='1'&&!/Pages/.test(c.sr.textContent),c.txt());
- c=card('printer',{model:'HP Color LaserJet Pro 3201dw',entity:'sensor.st'},S('idle'));ok('hp 3202dw: alias, no scanner beam',!!c.sr.querySelector('.hp3202')&&!c.sr.querySelector('.pr-scan'));
+ c=card('printer',{model:'HP Color LaserJet Pro 3201dw',entity:'sensor.st'},S('idle'));ok('hp 3202dw: alias, grey 3201dw, no scanner beam',!!c.sr.querySelector('.hp3202')&&/grayscale/.test(c.sr.querySelector('.hp3202 image').getAttribute('style')||'')&&!c.sr.querySelector('.pr-scan'));
  c=card('printer',{entity:'sensor.st',counter:'sensor.pg'},S('idle'));ok('printer page counter with the drawing',/Pages/.test(c.sr.textContent)&&/12\s?843/.test(c.sr.textContent));}
 // devise des coûts : celle de Home Assistant, avec son symbole (#1071)
 {

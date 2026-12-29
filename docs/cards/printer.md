@@ -73,7 +73,7 @@ ink_low: 15
 
 ## HP Color LaserJet Pro 3202dw
 
-`model: hp_3202dw` shows a cut-out photo of the HP Color LaserJet Pro 3202dw (print only). The printed sheet comes out on the top tray, the small screen shows the print in progress or an error, and the power button lights up. `3201dw` uses the same photo.
+`model: hp_3202dw` shows a cut-out photo of the HP Color LaserJet Pro 3202dw (print only). The printed sheet comes out on the top tray, the small screen shows the print in progress or an error, and the power button lights up. `model: hp_3201dw` shows the 3201dw: same case, with a grey tray and logo instead of blue ones.
 
 ![HP Color LaserJet Pro 3202dw: standby, printing, low toner, stopped](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/1088-hp-3202dw.gif)
 
