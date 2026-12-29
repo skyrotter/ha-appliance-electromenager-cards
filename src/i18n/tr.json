@@ -627,7 +627,8 @@
     "f_ams": "AMS makaraları (yuva 1, 2, 3, 4…)",
     "f_camera": "Kamera",
     "pages_printed": "Sayfa",
-    "f_page_counter": "Sayfa sayacı sensörü"
+    "f_page_counter": "Sayfa sayacı sensörü",
+    "ams_unknown": "Bilinmiyor"
   },
   "aquarium": {
     "power": "Güç",

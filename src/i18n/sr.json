@@ -627,7 +627,8 @@
     "f_ams": "AMS калемови (места 1, 2, 3, 4…)",
     "f_camera": "Камера",
     "pages_printed": "Стране",
-    "f_page_counter": "Сензор бројача страна"
+    "f_page_counter": "Сензор бројача страна",
+    "ams_unknown": "Непознато"
   },
   "aquarium": {
     "power": "Снага",

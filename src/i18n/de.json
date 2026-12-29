@@ -627,7 +627,8 @@
     "f_ams": "AMS-Spulen (Platz 1, 2, 3, 4…)",
     "f_camera": "Kamera",
     "pages_printed": "Seiten",
-    "f_page_counter": "Sensor des Seitenzählers"
+    "f_page_counter": "Sensor des Seitenzählers",
+    "ams_unknown": "Unbekannt"
   },
   "aquarium": {
     "power": "Leistung",

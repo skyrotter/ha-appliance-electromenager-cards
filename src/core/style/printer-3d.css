@@ -103,7 +103,7 @@
 .p1-lamp { opacity: 0; mix-blend-mode: screen; transition: opacity .6s; } .k-printer_3d.lights-on .p1-lamp { opacity: .75; }
 .p1-sp > path:first-child { opacity: .84; transition: fill .6s; }
 .p1-wind { opacity: 0; } .p1-act { fill: none; stroke: #fff; stroke-width: 7; stroke-linejoin: round; opacity: 0; transition: opacity .4s; }
-.p1-sp.empty > * { opacity: 0; } .p1-sp.act .p1-act { opacity: .9; } .p1-sp.act .p1-wind { opacity: 1; }
+.p1-sp.empty > *, .p1-sp.empty > path:first-child { opacity: 0; } .p1-sp.act .p1-act { opacity: .9; } .p1-sp.act .p1-wind { opacity: 1; }
 .k-printer_3d.st-printing .p1-sp.act .p1-wind { animation: p1-wind .8s linear infinite; }
 @keyframes p1-wind { from { transform: translateY(0); } to { transform: translateY(16px); } }
 /* bobines AMS : une pastille par bobine (tous les modèles), la bobine active est entourée ; bouton caméra */

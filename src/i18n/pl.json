@@ -627,7 +627,8 @@
     "f_ams": "Szpule AMS (miejsca 1, 2, 3, 4…)",
     "f_camera": "Kamera",
     "pages_printed": "Strony",
-    "f_page_counter": "Czujnik licznika stron"
+    "f_page_counter": "Czujnik licznika stron",
+    "ams_unknown": "Nieznane"
   },
   "aquarium": {
     "power": "Moc",

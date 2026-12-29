@@ -627,7 +627,8 @@
     "f_ams": "AMS kalemovi (mesta 1, 2, 3, 4…)",
     "f_camera": "Kamera",
     "pages_printed": "Strane",
-    "f_page_counter": "Senzor brojača strana"
+    "f_page_counter": "Senzor brojača strana",
+    "ams_unknown": "Nepoznato"
   },
   "aquarium": {
     "power": "Snaga",

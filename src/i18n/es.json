@@ -627,7 +627,8 @@
     "f_ams": "Bobinas AMS (ranuras 1, 2, 3, 4…)",
     "f_camera": "Cámara",
     "pages_printed": "Páginas",
-    "f_page_counter": "Sensor del contador de páginas"
+    "f_page_counter": "Sensor del contador de páginas",
+    "ams_unknown": "Desconocido"
   },
   "aquarium": {
     "power": "Potencia",

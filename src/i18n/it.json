@@ -627,7 +627,8 @@
     "f_ams": "Bobine AMS (slot 1, 2, 3, 4…)",
     "f_camera": "Telecamera",
     "pages_printed": "Pagine",
-    "f_page_counter": "Sensore del contatore pagine"
+    "f_page_counter": "Sensore del contatore pagine",
+    "ams_unknown": "Sconosciuto"
   },
   "aquarium": {
     "power": "Potenza",
