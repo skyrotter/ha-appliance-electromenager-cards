@@ -3635,6 +3635,13 @@ await (async()=>{const tk=()=>new Promise(r=>setTimeout(r,30));
  let mi='';c.el.addEventListener('hass-more-info',e=>mi=e.detail.entityId);c.sr.querySelector('.cam-btn').click();ok('printer camera button opens the camera',mi==='camera.c',mi);
  c=pr({...C,model:'x1c',filament_color:'#123456',camera:undefined,ams:'sensor.a1'},S('running',50));ok('printer AMS with another model, filament_color wins, single tray as text',c.sr.querySelectorAll('.ams-s').length===1&&v(c,'--fil')==='#123456'&&!c.sr.querySelector('.cam-btn'),v(c,'--fil'));
  c=pr({model:'Bambu Lab P1S',entity:'sensor.s'},[mk('sensor.s','idle')]);ok('printer p1s alias without AMS: photo colours, no chip',!!c.sr.querySelector('.p3-p1s')&&!c.sr.querySelector('.ams')&&!c.sr.querySelector('.p1-sp.empty'));}
+// porte dessinée ouverte / fermée selon le capteur « door » (#1085)
+for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld-f','.ld-b'],['dryer','front','.ld-f','.ld-b'],['dryer','side','.ld-f','.ld-b'],['washer-dryer','front','.ld-f','.ld-b'],['dishwasher','front','.dw-f','.dw-b'],['dishwasher','side','.dw-f','.dw-b']]){
+ const op=(c,s)=>{const e=c.sr.querySelector(s);if(!e)return'?';e.style.transition='none';return getComputedStyle(e).opacity;},tf=(c,s)=>{const e=c.sr.querySelector(s);e.style.transition='none';return getComputedStyle(e).transform;};
+ const cf={view:v,power:'sensor.p',door:'binary_sensor.d'},st=(d)=>[mk('sensor.p',0,W),mk('binary_sensor.d',d)];
+ const o=card(k,cf,st('on')),c=card(k,cf,st('off')),n=card(k,{view:v,power:'sensor.p'},[mk('sensor.p',0,W)]);
+ ok(k+' '+v+': drawn door open when idle, warning kept',has(o,'door-open')&&op(o,b)==='1'&&/Porte ouverte/.test(o.txt()),op(o,b)+' '+o.txt());
+ ok(k+' '+v+': drawn door closed, or no door sensor',op(c,b)==='0'&&op(n,b)==='0'&&!has(c,'door-open')&&tf(c,f)!==tf(o,f),tf(c,f)+' | '+tf(o,f));}
 // devise des coûts : celle de Home Assistant, avec son symbole (#1071)
 {
  const all=['sliding-gate','swing-gate','barrier','garage-door','diesel-heater','fan-heater','gas-boiler','heated-blanket','inflatable-spa','jacuzzi','oil-furnace','portable-ac','water-pump','sauna','underfloor-heating','electric-meter','gas-meter','water-meter','pellet-boiler','ev-charger','water-valve','energy-monitor','tankless-water-heater','oven-hob','solarbank','aquarium','linky'];

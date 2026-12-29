@@ -145,6 +145,18 @@ energy: sensor.dryer_plug_energy_today
 
 
 
+### Door sensor
+
+With `door`, the red *Door open* warning is shown and the drawing follows the sensor, even when the appliance is idle or off: the porthole of the washer, the dryer and the washer-dryer swings open, and the door of the dishwasher folds down. It works with `view: front` and `view: side` (the washer-dryer only has a front view).
+
+![Doors opening and closing](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/1085-door-open.gif)
+
+```yaml
+type: custom:appliance-washer-card
+power: sensor.washer_plug_power
+door: binary_sensor.washer_door
+```
+
 ### Phase sensor
 
 Some integrations (WashData for example) have three separate sensors: the state, the program and the current phase. Give the last one to `phase` (washer, dryer, washer-dryer and dishwasher cards, also in the visual editor):

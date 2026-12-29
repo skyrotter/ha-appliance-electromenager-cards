@@ -27,5 +27,5 @@ ${sideBody(`
       <rect x="20" y="40" width="80" height="80" fill="#3a4148" opacity=".25"/>
       ${drumInside(60, 80, 29)}
       <circle class="heat" cx="60" cy="80" r="29" fill="url(#ID-heat)"/>`))}
-`, { shake: "shake-soft" })}`;
+`, { shake: "shake-soft", faceExtra: sideDoor(60, 80, 29) })}`;
 SVG.dryer = (c) => (c && c.view === "side" ? DRYER_SIDE() : DRYER_FRONT(c));

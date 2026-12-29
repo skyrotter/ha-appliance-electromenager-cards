@@ -34,15 +34,34 @@ const clothes = `
   <path d="M41 86 q5 -4 10 0 q-2 4 -6 4z" fill="#ff8fab"/>
 </g>`;
 
-const porthole = (cx, cy, inner, tag) => `
-<circle cx="${cx}" cy="${cy}" r="${inner + 9}" fill="#000" opacity=".08"/>
-<circle cx="${cx}" cy="${cy}" r="${inner + 7}" fill="url(#ID-chrome)"/>
-<circle cx="${cx}" cy="${cy}" r="${inner + 3}" fill="#2a2f35"/>
-<circle cx="${cx}" cy="${cy}" r="${inner}" fill="url(#ID-steel)"/>
+// Hublot en deux parties (#1085) : l'ouverture (joint, tambour), fixe, et la porte, qui pivote à gauche quand le capteur « door » est ouvert.
+// Porte = face avant (ld-f, vue fermée) puis face intérieure (ld-b, vue ouverte) : l'une s'aplatit sur la charnière, l'autre se déplie.
+const portHole = (cx, cy, r, tag) => `
+<circle cx="${cx}" cy="${cy}" r="${r + 6}" fill="#c9cfd5" stroke="#8d959f" stroke-width=".6"/>
+<circle cx="${cx}" cy="${cy}" r="${r + 3.5}" fill="#59616a"/>
+<circle cx="${cx}" cy="${cy}" r="${r + 1.6}" fill="none" stroke="#7d858e" stroke-width=".8"/>
+<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#ID-steel)"/>
 <g clip-path="url(#ID-win)">${tag}</g>
-<circle cx="${cx}" cy="${cy}" r="${inner}" fill="url(#ID-gloss)"/>
-<path d="M${cx - inner * 0.72} ${cy - inner * 0.42} a${inner * 0.85} ${inner * 0.85} 0 0 1 ${inner * 0.62} -${inner * 0.48}" stroke="#fff" stroke-opacity=".75" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-<circle cx="${cx}" cy="${cy}" r="${inner}" fill="none" stroke="#000" stroke-opacity=".25"/>`;
+<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#000" stroke-opacity=".25"/>`;
+const ringPath = (cx, cy, a, b) => [a, b].map((r) => `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`).join("");
+// under : ce qui se dessine sous la porte fermée (épaisseur en vue de côté) ; w : demi-largeur de la porte ouverte
+const portDoor = (cx, cy, r, w, under = "") => {
+  const h = cx - r - 7, x = h + 1 - w, k = w / (r + 7), b = w * .3 + 3;
+  const el = (dx, rx, ry, a) => `<ellipse cx="${(x + dx).toFixed(1)}" cy="${cy}" rx="${rx.toFixed(1)}" ry="${ry}" ${a}/>`;
+  return `<g class="ld-f" style="transform-origin:${h}px ${cy}px">${under}
+<path d="${ringPath(cx, cy, r + 9, r)}" fill-rule="evenodd" opacity=".08"/>
+<path d="${ringPath(cx, cy, r + 7, r)}" fill-rule="evenodd" fill="url(#ID-chrome)"/>
+<path d="${ringPath(cx, cy, r + 3, r)}" fill-rule="evenodd" fill="#2a2f35"/>
+<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#ID-gloss)"/>
+<path d="M${cx - r * 0.72} ${cy - r * 0.42} a${r * 0.85} ${r * 0.85} 0 0 1 ${r * 0.62} -${r * 0.48}" stroke="#fff" stroke-opacity=".75" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#000" stroke-opacity=".25"/>
+${under ? "" : `<rect x="${cx + 35.5}" y="${cy - 6}" width="4" height="12" rx="1.5" fill="#9aa3ad"/>`}</g>
+<g class="ld-b" style="transform-origin:${h}px ${cy}px">
+${el(-1.6, w, r + 8, 'fill="#8b939c"')}${el(0, w, r + 8, 'fill="url(#ID-chrome)" stroke="#88919a" stroke-width=".5"')}
+${el(0, (r + 4) * k, r + 4, 'fill="#eef1f4" stroke="#a9b1ba" stroke-width=".5"')}
+${el(0, r * k, r, 'fill="#59636d"')}${el(b * .5, r * k * .9, r * .88, 'fill="#9fb2c2" opacity=".75"')}${el(b, r * k * .72, r * .7, 'fill="#cfdde8" opacity=".8" stroke="#fff" stroke-opacity=".7" stroke-width=".6"')}
+<path d="M${(x + b - r * k * .4).toFixed(1)} ${cy - r * .35}q${(r * k * .15).toFixed(1)} ${-r * .2} ${(r * k * .5).toFixed(1)} ${-r * .24}" stroke="#fff" stroke-width="1.6" stroke-opacity=".85" fill="none" stroke-linecap="round"/></g>`;
+};
 
 const drumInside = (cx, cy, r) => `
 <g class="drum">

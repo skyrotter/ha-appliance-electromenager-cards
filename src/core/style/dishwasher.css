@@ -22,3 +22,9 @@
 @supports not (animation-delay: calc(sibling-index() * 0.1s)) {
   .steam-in path:nth-child(2) { animation-delay: .8s !important; } .steam-in path:nth-child(3) { animation-delay: 1.6s !important; }
 }
+/* porte rabattable (#1085) : .door-open vient du capteur « door » ; elle bascule vers le bas autour de sa charnière */
+.dw-f, .dw-b { transform-box: view-box; transform-origin: 60px 118px; }
+.dw-f { transition: transform .4s ease-out .3s; } .dw-b { transform: scaleY(0); opacity: 0; transition: transform .3s ease-in, opacity 0s .3s; }
+.door-open .dw-f { transform: scaleY(0); transition: transform .4s ease-in; } .door-open .dw-b { transform: none; opacity: 1; transition: transform .3s ease-out .4s, opacity 0s .4s; }
+.dw-s { transform-origin: 36px 119.5px; } .dw-f.dw-s { transform: skewY(-5deg) scaleY(1) skewY(5deg); }
+.dw-b.dw-s, .door-open .dw-f.dw-s { transform: skewY(-5deg) scaleY(0) skewY(5deg); } .door-open .dw-b.dw-s { transform: skewY(-5deg) scaleY(1) skewY(5deg); }

@@ -16,12 +16,12 @@ SVG.dryer = () => `
   <rect x="80" y="15" width="8" height="5" rx="1.5" fill="#e7eaee" stroke="#aeb5bd" stroke-width=".6"/>
   <rect x="91" y="15" width="8" height="5" rx="1.5" fill="#e7eaee" stroke="#aeb5bd" stroke-width=".6"/>
   <rect x="80" y="23" width="19" height="5" rx="1.5" fill="#dfe3e8" stroke="#aeb5bd" stroke-width=".6"/>
-  ${porthole(60, 80, 29, `
+  ${portHole(60, 80, 29, `
     <rect x="20" y="40" width="80" height="80" fill="#3a4148" opacity=".25"/>
     ${drumInside(60, 80, 29)}
     <circle class="heat" cx="60" cy="80" r="29" fill="url(#ID-heat)"/>`)}
   <rect x="20" y="72" width="5" height="16" rx="2" fill="url(#ID-chrome)" stroke="#8d959f" stroke-width=".4"/>
-  <rect x="95.5" y="74" width="4" height="12" rx="1.5" fill="#9aa3ad"/>
+  ${portDoor(60, 80, 29, 9)}
   <rect x="22" y="114" width="76" height="9" rx="2" fill="#e3e7eb" stroke="#c3c9d0" stroke-width=".6"/>
   <path d="M28 116.5h64M28 118.5h64M28 120.5h64" stroke="#b7bec6" stroke-width=".6"/>
 </g>`;
