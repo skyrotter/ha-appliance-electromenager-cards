@@ -156,6 +156,7 @@ Click a card for its options and examples.
 | [Anker Solix solar battery (Solarbank 2 / 3 / 4 + Power Dock)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/solarbank.md) | `custom:appliance-solarbank-card` |
 | [EV charger (wallbox + car)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/ev-charger.md) | `custom:appliance-ev-charger-card` |
 | [Tesla (electric car)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/tesla.md) | `custom:appliance-tesla-card` |
+| [Vehicle (electric, hybrid or combustion car; Volvo)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/vehicle.md) | `custom:appliance-vehicle-card` |
 | [Linky electricity meter](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/linky.md) | `custom:appliance-linky-card` |
 | [Water meter](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/water-meter.md) | `custom:appliance-water-meter-card` |
 | [Heat meter (district heating)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/heat-meter.md) | `custom:appliance-heat-meter-card` |
