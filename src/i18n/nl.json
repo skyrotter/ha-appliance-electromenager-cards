@@ -612,7 +612,13 @@
     "lift_partial": "Halverwege",
     "projector": "Beamer",
     "f_projector": "Beamer (aan = lichtbundel)",
-    "f_show_position_slider": "Positieschuif tonen"
+    "f_show_position_slider": "Positieschuif tonen",
+    "basket": "Mand",
+    "resume": "Hervatten",
+    "bk_out": "Lade uitgenomen",
+    "bk_wait": "Wacht",
+    "f_baskets": "Manden (één per lade)",
+    "f_bk_duration": "Ingestelde kooktijd"
   },
   "aquarium": {
     "power": "Vermogen",

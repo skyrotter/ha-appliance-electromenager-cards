@@ -113,7 +113,7 @@ Clique num cartão para consultar as opções e os exemplos.
 | [Arca congeladora](docs/cards/freezers.md) | `custom:appliance-chest-freezer-card` |
 | [Congelador vertical de gavetas](docs/cards/freezers.md) | `custom:appliance-drawer-freezer-card` |
 | [Placa elétrica](docs/cards/hob.md) | `custom:appliance-hob-card` |
-| [Fritadeira a ar (dois cestos)](docs/cards/air-fryer.md) | `custom:appliance-air-fryer-card` |
+| [Fritadeira a ar (dois cestos, lado a lado ou empilhados)](docs/cards/air-fryer.md) | `custom:appliance-air-fryer-card` |
 | [Máquina de café (filtro, cápsulas, espresso)](docs/cards/coffee-maker.md) | `custom:appliance-coffee-maker-card` |
 | [Chaleira](docs/cards/kettle-toaster.md) | `custom:appliance-kettle-card` |
 | [Torradeira](docs/cards/kettle-toaster.md) | `custom:appliance-toaster-card` |

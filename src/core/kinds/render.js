@@ -7,11 +7,11 @@ ApplianceCardBase.prototype._render = function (m) {
   // unload_entity (#967) : interrupteur « linge à étendre / vaisselle à ranger » allumé en fin de cycle → badge rouge et contour rouge,
   // un appui sur la carte l'éteint (voir base.js) ; unload_label remplace le texte. Compte comme une alerte pour hide_when_inactive.
   const unload = ["washer", "dryer", "washer_dryer", "dishwasher"].includes(kind) && !!c.unload_entity && isOn(hass.states[c.unload_entity]);
-  const hideWouldApply = this._applyHide(active, m.alerts.length > 0 || unload);
+  const hideWouldApply = this._applyHide(active, m.alerts.length > 0 || unload || (!!m.bk && ["paused", "bk_out", "bk_wait", "ready"].includes(m.status)));
   this._fit(active);
   $("wrap").className = [
     "wrap", c.layout === "split" ? "layout-split" : "", `k-${kind}`, `st-${m.status}`, `accent-${m.accent || this._def.accent}`,
-    active ? "active" : "", kind === "generic" && c.dim_when_off === false ? "no-dim" : "", m.dual ? "dual" : "", m.active2 ? "active2" : "", m.phase ? `ph-${m.phase}` : "",
+    active ? "active" : "", kind === "generic" && c.dim_when_off === false ? "no-dim" : "", m.dual ? "dual" : "", m.bk ? "has-bk" : "", m.active2 ? "active2" : "", m.phase ? `ph-${m.phase}` : "",
     m.alerts.length ? "alert" : "", isOn(m.door) ? "door-open" : "", m.leak ? "leak" : "", isOn(m.fdoor) ? "fz-open" : "",
     m.alerts.includes("too_warm") ? "warm" : "", m.alerts.includes("humid") ? "humid" : "", kind === "smart_plug" ? this._indClasses() : "", c.animations === false ? "no-anim" : c.animations === true ? "force-anim" : "", m.lights ? "lights-on" : "", kind === "ceiling_fan" && c.show_light === false ? "no-light" : "", m.solarHeat ? "solar-heat" : "", hideWouldApply ? "would-hide" : "", m.acMode ? `mode-${m.acMode}` : "", m.osc ? "osc" : "", m.vxDir ? `vx-${m.vxDir}` : kind === "vmc" ? "vx-extract" : "", m.vxSpeed ? `vx-s${m.vxSpeed}` : "",
   ].filter(Boolean).join(" ");
@@ -109,6 +109,14 @@ ApplianceCardBase.prototype._render = function (m) {
   const sr = this.shadowRoot;
   const lcdEl = sr.querySelector(".lcd");
   if (lcdEl) lcdEl.textContent = this._lcdText(m);
+  // friteuse : classes et ligne d'écran de chaque bac (sans baskets, la ligne 1 montre l'état de l'appareil)
+  if (kind === "air_fryer") {
+    [1, 2].forEach((n) => {
+      const g = sr.querySelector(`.af-b${n}`), x = m.bk && m.bk[n - 1], l = g && g.querySelector(".cs-lcd"); if (!g) return;
+      const cls = x ? basketClass(x.st) : ""; ["on", "done", "out", "hold"].forEach((k) => g.classList.toggle(k, k === cls));
+      if (l) l.textContent = m.bk ? (x && !["idle", "off", "unavailable"].includes(x.st) ? this._lcdText({ ...m, status: x.st, remaining: x.rem, tempVal: x.temp }) : "--:--") : n === 1 && !["off", "idle"].includes(m.status) ? this._lcdText(m) : "--:--";
+    });
+  }
   const lcd2o = sr.querySelector(".ovl2");
   if (lcd2o) lcd2o.textContent = m.status === "unavailable" ? "--" : m.active2 ? (m.temp2 != null ? `${Math.round(m.temp2)}°` : m.remaining2 ? lcdDuration(m.remaining2) : "ON") : "--";
   // split : l'humidité s'affiche sous la température sur l'écran (lcd_humidity: false pour la masquer)
@@ -719,6 +727,26 @@ ApplianceCardBase.prototype._render = function (m) {
         rg.onblur = () => { this._plDrag = false; };
       }
     }
+  } else if (m.bk) {
+    // un panneau par bac : état, temps restant, température, avancement et boutons (selon l'état)
+    const btn = (id, ic, k) => (id && hass.states[id] ? `<button class="mode-btn" data-press="${esc(id)}"${hass.states[id].state === "unavailable" ? " disabled" : ""}><ha-icon icon="${ic}"></ha-icon>${esc(tr(hass, k))}</button>` : "");
+    const html = m.bk.map((x, i) => {
+      const { b, st } = x, busy = ["cooking", "preheating", "bk_wait"].includes(st), n = (v) => `${fmtNum(hass, v, 0)}`;
+      const temp = x.temp != null && x.target != null && st !== "idle" ? `${n(x.temp)} → ${n(x.target)} ${x.unit}` : x.temp ?? x.target ?? null;
+      const acts = (busy ? btn(b.pause, "mdi:pause", "pause") : st === "paused" ? btn(b.resume, "mdi:play", "resume") : "") + (busy || ["paused", "bk_out", "ready"].includes(st) ? btn(b.stop, "mdi:stop", "btn_stop") : "");
+      const sl = c.state_labels && typeof c.state_labels === "object" ? c.state_labels[st] : null;
+      return `<div class="bk ${basketClass(st)}" data-entity="${esc(b.entity)}"><div class="bk-h"><b>${esc(b.name || `${tr(hass, "basket")} ${i + 1}`)}</b><span>${esc(sl || tr(hass, st))}</span></div>`
+        + (x.rem != null || temp != null ? `<div class="bk-v">${x.rem != null ? `<b>${esc(fmtDuration(x.rem))}</b>` : ""}${temp != null ? `<span>${esc(typeof temp === "string" ? temp : `${n(temp)} ${x.unit}`)}</span>` : ""}</div>` : "")
+        + (x.pct != null ? `<div class="bk-p"><i style="width:${x.pct.toFixed(1)}%"></i></div>` : "") + (acts ? `<div class="bk-a">${acts}</div>` : "") + "</div>";
+    }).join("");
+    if (this._bkHtml !== html || !modesEl.firstChild) { // inchangé : on garde les boutons (focus clavier)
+      this._bkHtml = html; modesEl.innerHTML = html;
+      modesEl.querySelectorAll("button").forEach((el) => { el.onclick = (ev) => {
+        ev.stopPropagation();
+        const id = el.dataset.press, d = domainOf(id);
+        this._hass.callService(d, ["button", "input_button"].includes(d) ? "press" : "turn_on", { entity_id: id });
+      }; });
+    }
   } else modesEl.replaceChildren();
 
   // stats
@@ -898,7 +926,7 @@ ApplianceCardBase.prototype._render = function (m) {
     if (kind === "ac_split" && m.humidity != null) tile("mdi:water-percent", `${fmtNum(hass, m.humidity, 0, 0, c.humidity || c.entity)} %`, lb("humidity"), c.humidity || c.entity);
     if (kind === "towel_dryer" && m.humidity != null) tile("mdi:water-percent", `${fmtNum(hass, m.humidity, 0, 0, c.humidity || c.entity)} %`, lb("humidity"), c.humidity || c.entity);
   }
-  if (m.remaining != null && m.remaining > 0 && active && kind !== "water_heater") tile("mdi:timer-sand", `${m.estimated ? "≈ " : ""}${fmtDuration(m.remaining)}`, lb("remaining"), c.remaining);
+  if (m.remaining != null && m.remaining > 0 && active && kind !== "water_heater" && !m.bk) tile("mdi:timer-sand", `${m.estimated ? "≈ " : ""}${fmtDuration(m.remaining)}`, lb("remaining"), c.remaining);
   else if (m.soon && active) tile("mdi:timer-sand-complete", tr(hass, "almost_done"), lb("remaining"), c.power);
   const solar = kind === "solar";
   const dual = kind === "water_heater" && (m.pwS || m.energyS);

@@ -4,14 +4,14 @@
 .k-air_fryer.st-finished .lcd { fill: #3ddc84; }
 .k-air_fryer.active .l1 { fill: #ff9a4a; animation: ac-pulse 1.6s ease-in-out infinite; }
 .af-coil { fill: none; stroke: #4a3a33; stroke-width: 1.1; stroke-linejoin: round; transition: stroke .6s; }
-.k-air_fryer.active .af-coil { stroke: #ff5a1f; filter: drop-shadow(0 0 1.5px #ff7a2e); animation: ac-pulse 1.6s ease-in-out infinite; }
+.k-air_fryer.active:not(.has-bk) .af-coil, .af-b.on .af-coil { stroke: #ff5a1f; filter: drop-shadow(0 0 1.5px #ff7a2e); animation: ac-pulse 1.6s ease-in-out infinite; }
 .af-air path { fill: none; stroke: #ffe2b8; stroke-width: 1; stroke-linecap: round; stroke-dasharray: 3 5; opacity: 0; transition: opacity .6s; }
-.k-air_fryer.active .af-air path { opacity: .75; animation: ac-flow .7s linear infinite; }
-.k-air_fryer.active .af-air path:nth-child(2) { animation-duration: .9s; animation-direction: reverse; }
+.k-air_fryer.active:not(.has-bk) .af-air path, .af-b.on .af-air path { opacity: .75; animation: ac-flow .7s linear infinite; }
+.k-air_fryer.active:not(.has-bk) .af-air path:nth-child(2), .af-b.on .af-air path:nth-child(2) { animation-duration: .9s; animation-direction: reverse; }
 .fries, .nuggets { transform-box: fill-box; transform-origin: 50% 100%; transition: filter 1s; }
-.k-air_fryer.active .fries { animation: af-toss 1.3s ease-in-out infinite; }
-.k-air_fryer.active .nuggets { animation: af-toss 1.3s ease-in-out infinite; animation-delay: -.65s; }
-.k-air_fryer.st-finished .fries, .k-air_fryer.st-finished .nuggets { filter: saturate(1.25) brightness(.88); }
+.k-air_fryer.active:not(.has-bk) .fries, .af-b.on .fries { animation: af-toss 1.3s ease-in-out infinite; }
+.k-air_fryer.active:not(.has-bk) .nuggets, .af-b.on .nuggets { animation: af-toss 1.3s ease-in-out infinite; animation-delay: -.65s; }
+.k-air_fryer.st-finished:not(.has-bk) .fries, .k-air_fryer.st-finished:not(.has-bk) .nuggets, .af-b.done .fries, .af-b.done .nuggets { filter: saturate(1.25) brightness(.88); }
 .af-steam path { fill: none; stroke: #cfd6dd; stroke-width: 2; stroke-linecap: round; opacity: 0; }
 .k-air_fryer.active .af-steam path { animation: ac-steam 2.4s ease-out infinite; }
 @supports (animation-delay: calc(sibling-index() * 0.1s)) {
@@ -20,3 +20,32 @@
 @supports not (animation-delay: calc(sibling-index() * 0.1s)) {
   .af-steam path:nth-child(2) { animation-delay: .8s !important; } .af-steam path:nth-child(3) { animation-delay: 1.6s !important; }
 }@keyframes af-toss { 0%, 100% { transform: translateY(0) rotate(0); } 30% { transform: translateY(-2.2px) rotate(-2deg); } 60% { transform: translateY(-.6px) rotate(1.5deg); } }
+/* bacs gérés séparément (option baskets) : .on = cuisson ou préchauffage, .done = terminé, .out = tiroir sorti, .hold = pause ou attente */
+.k-air_fryer.has-bk .ilight { opacity: 0; }
+.k-air_fryer.has-bk .af-b.on .ilight { opacity: .95; }
+.k-air_fryer.has-bk .modes { grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 8px; }
+.bk { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 9px 10px; border-radius: 12px; background: var(--ac-tile, rgba(127,127,127,.12)); cursor: pointer; }
+.bk-h { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 12.5px; }
+.bk-h b { font-weight: 600; white-space: nowrap; }
+.bk-h span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .75; }
+.bk.on .bk-h span { color: var(--ac-heat, #ff8a3d); opacity: 1; } .bk.done .bk-h span { color: #2fb86a; opacity: 1; }
+.bk-v { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 8px; font-size: 12.5px; }
+.bk-v b { font-size: 17px; font-weight: 600; }
+.bk-p { height: 4px; border-radius: 2px; background: rgba(127,127,127,.25); overflow: hidden; } .bk-p i { display: block; height: 100%; border-radius: 2px; background: var(--ac-heat, #ff8a3d); }
+.bk-a { display: flex; gap: 6px; } .bk-a .mode-btn { flex: 1; min-width: 0; min-height: 34px; background: rgba(127,127,127,.18); }
+/* Cosori Turbo Tower : photo et calques, sans le cadre gris derrière l'appareil */
+.wrap.k-air_fryer .illus:has(.cosori) { background: var(--ac-illus-bg, none); }
+.cs-dim { fill: #000; opacity: .5; transition: opacity .6s; } .k-air_fryer.active .cs-dim { opacity: 0; }
+.cs-hole { fill: #0b0c0e; opacity: 0; }
+.cs-drawer { transform-box: fill-box; transform-origin: 50% 40%; transition: transform .7s ease; }
+.af-b.out .cs-hole { opacity: .9; } .af-b.out .cs-drawer { transform: translateY(16px) scale(1.06); filter: drop-shadow(0 10px 9px rgba(0,0,0,.5)); }
+.cs-glow { opacity: 0; mix-blend-mode: multiply; transition: opacity .8s; } .cosori.dark .cs-glow { mix-blend-mode: screen; }
+.cs-seam { fill: none; stroke: #ff7a2e; stroke-width: 5; opacity: 0; filter: drop-shadow(0 0 7px #ff6a1f); transition: opacity .8s; }
+.k-air_fryer.active:not(.has-bk) .cs-glow, .af-b.on .cs-glow { opacity: .8; animation: cs-heat 2.4s ease-in-out infinite; }
+.k-air_fryer.active:not(.has-bk) .cs-seam, .af-b.on .cs-seam { opacity: .9; animation: cs-heat 2.4s ease-in-out infinite; }
+.af-b2 .cs-glow, .af-b2 .cs-seam { animation-delay: -1.2s !important; }
+.cs-ring { fill: none; stroke: #4c5157; stroke-width: 2.6; }
+.k-air_fryer.active:not(.has-bk) .cs-ring, .af-b.on .cs-ring { stroke: #ff8a3a; } .af-b.done .cs-ring { stroke: #3ddc84; } .af-b.hold .cs-ring, .af-b.out .cs-ring { stroke: #ffc53d; }
+.cs-n { font: 700 8px Arial, sans-serif; fill: #6b7178; } .cs-lcd { font: 700 17px "Courier New", monospace; fill: #4a5057; }
+.k-air_fryer.active:not(.has-bk) .cs-lcd, .af-b.on .cs-lcd { fill: #fff; } .af-b.done .cs-lcd { fill: #3ddc84; } .af-b.hold .cs-lcd, .af-b.out .cs-lcd { fill: #ffc53d; }
+@keyframes cs-heat { 0%, 100% { opacity: .5; } 50% { opacity: .9; } }

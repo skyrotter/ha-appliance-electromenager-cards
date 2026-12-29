@@ -66,6 +66,7 @@ ApplianceCardBase.prototype._compute = function () {
 
   const ref = main || sw;
   const mainIds = ["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1", "zone_2", "zone_3", "zone_4"].map((k) => c[k]).filter(Boolean)
+    .concat(kind === "air_fryer" ? basketList(c).map((b) => b.entity) : [])
     .concat(kind === "power_strip" && Array.isArray(c.outlets) ? c.outlets.filter((i) => typeof i === "string" && i) : []); // multiprise : les prises comptent
   // lave-linge / sèche-linge / lave-vaisselle : « none » (SmartThings job_state au repos) est un état valide = au repos, pas « indisponible »
   const noneIdle = ["washer", "washer_dryer", "dryer", "dishwasher"].includes(kind);
@@ -586,6 +587,21 @@ ApplianceCardBase.prototype._compute = function () {
     else m.status = base === "running" ? "brewing" : "idle";
   } else if (kind === "air_fryer") {
     m.status = base === "running" ? "cooking" : base === "standby" ? "idle" : base;
+    // bacs gérés séparément : l'état de la carte est celui du bac le plus « actif » ; la prise coupée l'emporte
+    const list = basketList(c);
+    if (list.length) {
+      m.bk = list.map((b) => {
+        const t = S(b.temperature), g = S(b.target_temperature), st = m.status === "off" && sw ? "off" : basketStatus(S(b.entity));
+        const run = ["cooking", "preheating", "bk_wait", "paused", "bk_out"].includes(st), rem = run ? parseRemaining(S(b.remaining)) : null, dur = parseRemaining(S(b.duration));
+        return { b, st, rem: rem > 0 ? rem : null, temp: num(t), target: run || st === "ready" ? num(g) : null, unit: (t || g)?.attributes?.unit_of_measurement || m.tempUnit,
+          pct: rem > 0 && dur > 0 ? Math.max(0, Math.min(100, (1 - rem / dur) * 100)) : null };
+      });
+      const best = ["cooking", "preheating", "bk_out", "paused", "bk_wait", "ready", "finished", "idle"].find((s) => m.bk.some((x) => x.st === s));
+      if (best) m.status = best;
+      // fin de la cuisson = celle du dernier bac
+      const last = m.bk.filter((x) => x.rem != null).sort((x, y) => y.rem - x.rem)[0];
+      if (last && !c.remaining) m.remaining = last.rem;
+    }
   } else if (kind === "thermomix") {
     // prise : éteint sous standby_threshold, veille (écran allumé) jusqu'à threshold, puis mixage / turbo / chauffe selon la puissance
     // (la résistance tire 600 à 1000 W, le moteur 20 à 80 W aux vitesses 1-4 et jusqu'à 500 W en turbo / vitesse 10)

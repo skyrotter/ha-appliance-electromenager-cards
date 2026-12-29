@@ -57,7 +57,7 @@ Alcuni esempi (elenco completo con anteprime nel [README in inglese](README.md#t
 | Ventola di estrazione / VMC | `custom:appliance-vmc-card` |
 | Piano cottura | `custom:appliance-hob-card` |
 | Radiatore elettrico | `custom:appliance-radiator-card` |
-| Friggitrice ad aria | `custom:appliance-air-fryer-card` |
+| Friggitrice ad aria (doppio cestello, affiancato o sovrapposto) | `custom:appliance-air-fryer-card` |
 | Macchina del caffè | `custom:appliance-coffee-maker-card` |
 | Bimby / Thermomix (TM6 / TM7) | `custom:appliance-thermomix-card` |
 | Cookeo (multicooker) | `custom:appliance-cookeo-card` |

@@ -98,6 +98,8 @@ ApplianceCardBase.prototype._lcdText = function (m) {
     return fmtClock(hass, new Date());
   }
   if (kind === "air_fryer") {
+    const hold = { paused: "PAUSE", bk_out: "OPEN", bk_wait: "HOLD", ready: "READY" }[m.status];
+    if (hold) return hold;
     if (m.status === "finished") return "End";
     if (active && m.remaining != null && m.remaining > 0) return lcdDuration(m.remaining, m.remaining < 60);
     if (active && m.tempVal != null) return `${Math.round(m.tempVal)}°`;
@@ -113,4 +115,4 @@ ApplianceCardBase.prototype._lcdText = function (m) {
   if (m.remaining != null && m.remaining > 0) return lcdDuration(m.remaining);
   return { wash: "WASH", rinse: "RINSE", spin: "SPIN", dry: "DRY", cool: "COOL", heat: "HEAT" }[m.phase] || "RUN";
 };
-
+

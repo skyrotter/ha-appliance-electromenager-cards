@@ -612,7 +612,13 @@
     "lift_partial": "Parțial",
     "projector": "Proiector",
     "f_projector": "Proiector (pornit = fascicul de lumină)",
-    "f_show_position_slider": "Afișează cursorul de poziție"
+    "f_show_position_slider": "Afișează cursorul de poziție",
+    "basket": "Coș",
+    "resume": "Reia",
+    "bk_out": "Sertar scos",
+    "bk_wait": "În așteptare",
+    "f_baskets": "Coșuri (unul pe sertar)",
+    "f_bk_duration": "Timp de gătire setat"
   },
   "aquarium": {
     "power": "Putere",

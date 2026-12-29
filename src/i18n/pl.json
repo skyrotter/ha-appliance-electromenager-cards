@@ -612,7 +612,13 @@
     "lift_partial": "Częściowo",
     "projector": "Projektor",
     "f_projector": "Projektor (włączony = wiązka światła)",
-    "f_show_position_slider": "Pokaż suwak pozycji"
+    "f_show_position_slider": "Pokaż suwak pozycji",
+    "basket": "Kosz",
+    "resume": "Wznów",
+    "bk_out": "Szuflada wysunięta",
+    "bk_wait": "Oczekiwanie",
+    "f_baskets": "Kosze (jeden na szufladę)",
+    "f_bk_duration": "Ustawiony czas gotowania"
   },
   "aquarium": {
     "power": "Moc",

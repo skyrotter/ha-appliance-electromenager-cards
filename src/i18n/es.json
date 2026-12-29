@@ -612,7 +612,13 @@
     "lift_partial": "A medio recorrido",
     "projector": "Proyector",
     "f_projector": "Proyector (encendido = haz de luz)",
-    "f_show_position_slider": "Mostrar el control de posición"
+    "f_show_position_slider": "Mostrar el control de posición",
+    "basket": "Cesta",
+    "resume": "Reanudar",
+    "bk_out": "Cajón fuera",
+    "bk_wait": "En espera",
+    "f_baskets": "Cestas (una por cajón)",
+    "f_bk_duration": "Tiempo de cocción ajustado"
   },
   "aquarium": {
     "power": "Potencia",

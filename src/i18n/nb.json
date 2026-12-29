@@ -612,7 +612,13 @@
     "lift_partial": "Delvis",
     "projector": "Projektor",
     "f_projector": "Projektor (på = lysstråle)",
-    "f_show_position_slider": "Vis posisjonsglidebryter"
+    "f_show_position_slider": "Vis posisjonsglidebryter",
+    "basket": "Kurv",
+    "resume": "Gjenoppta",
+    "bk_out": "Skuff ute",
+    "bk_wait": "Venter",
+    "f_baskets": "Kurver (én per skuff)",
+    "f_bk_duration": "Innstilt steketid"
   },
   "aquarium": {
     "power": "Effekt",

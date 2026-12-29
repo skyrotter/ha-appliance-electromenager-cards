@@ -1,4 +1,5 @@
-SVG.air_fryer = () => `
+// model: cosori_turbo_tower(_black) : deux bacs superposés, en photo (air_fryer_cosori.js) ; sinon le dessin à deux bacs côte à côte
+SVG.air_fryer = (c = {}) => (/^cosori_turbo_tower/.test(String(c.model || "")) ? SVG.air_fryer_cosori(c) : `
 <defs>${DEFS}<clipPath id="ID-w1"><rect x="14" y="58" width="39" height="31" rx="3"/></clipPath><clipPath id="ID-w2"><rect x="67" y="58" width="39" height="31" rx="3"/></clipPath>
 <linearGradient id="ID-cav" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f45"/><stop offset="1" stop-color="#15181b"/></linearGradient>
 <linearGradient id="ID-glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#272c32"/><stop offset="1" stop-color="#0b0d10"/></linearGradient>
@@ -27,7 +28,7 @@ ${lcd(46, 33, 28, 11)}
 <rect x="65.5" y="56.5" width="42" height="34" rx="4" fill="#15181b"/>
 <rect x="14" y="58" width="39" height="31" rx="3" fill="url(#ID-cav)"/>
 <rect x="67" y="58" width="39" height="31" rx="3" fill="url(#ID-cav)"/>
-<g clip-path="url(#ID-w1)">
+<g class="af-b af-b1" clip-path="url(#ID-w1)">
   <rect class="ilight" x="14" y="58" width="39" height="31" fill="url(#ID-warm)"/>
   <path class="af-coil" d="M16 61h3l1.8 2l1.8-2l1.8 2l1.8-2l1.8 2l1.8-2l1.8 2l1.8-2l1.8 2l1.8-2l1.8 2l1.8-2l1.8 2h3"/>
   <g class="af-air"><path d="M17 74q7-8 16-3t16-2"/><path d="M17 68q8 5 16 0t16 1"/></g>
@@ -42,7 +43,7 @@ ${lcd(46, 33, 28, 11)}
     <rect x="40" y="77.5" width="10" height="2.8" rx="1" fill="url(#ID-fry)" transform="rotate(-38 45 79)"/>
   </g>
 </g>
-<g clip-path="url(#ID-w2)">
+<g class="af-b af-b2" clip-path="url(#ID-w2)">
   <rect class="ilight" x="67" y="58" width="39" height="31" fill="url(#ID-warm)"/>
   <path class="af-coil" d="M69 61h3l1.8 2l1.8-2l1.8 2l1.8-2l1.8 2l1.8-2l1.8 2l1.8-2l1.8 2l1.8-2l1.8 2l1.8-2l1.8 2h3"/>
   <g class="af-air"><path d="M70 74q7-8 16-3t16-2"/><path d="M70 68q8 5 16 0t16 1"/></g>
@@ -64,4 +65,4 @@ ${lcd(46, 33, 28, 11)}
 <rect x="70" y="96" width="33" height="19" rx="4" fill="url(#ID-dark)" stroke="#05070a" stroke-width=".5"/>
 <path d="M20 98.5h27M73 98.5h27" stroke="#fff" stroke-opacity=".14" stroke-width="1" stroke-linecap="round"/>
 <rect x="29" y="105" width="9" height="2.2" rx="1.1" fill="#59616b"/><rect x="82" y="105" width="9" height="2.2" rx="1.1" fill="#59616b"/>
-<path d="M11 55l14-1M64 55l14-1" stroke="#fff" stroke-opacity=".5" stroke-width=".8" stroke-linecap="round"/>`;
+<path d="M11 55l14-1M64 55l14-1" stroke="#fff" stroke-opacity=".5" stroke-width=".8" stroke-linecap="round"/>`);

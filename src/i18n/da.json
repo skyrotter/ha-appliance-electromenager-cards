@@ -612,7 +612,13 @@
     "lift_partial": "Delvist",
     "projector": "Projektor",
     "f_projector": "Projektor (tændt = lysstråle)",
-    "f_show_position_slider": "Vis positionsskyder"
+    "f_show_position_slider": "Vis positionsskyder",
+    "basket": "Kurv",
+    "resume": "Genoptag",
+    "bk_out": "Skuffe ude",
+    "bk_wait": "Venter",
+    "f_baskets": "Kurve (én pr. skuffe)",
+    "f_bk_duration": "Indstillet tilberedningstid"
   },
   "aquarium": {
     "power": "Effekt",

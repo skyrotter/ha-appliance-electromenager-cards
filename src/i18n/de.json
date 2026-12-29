@@ -612,7 +612,13 @@
     "lift_partial": "Teilweise",
     "projector": "Beamer",
     "f_projector": "Beamer (an = Lichtkegel)",
-    "f_show_position_slider": "Positionsregler anzeigen"
+    "f_show_position_slider": "Positionsregler anzeigen",
+    "basket": "Korb",
+    "resume": "Fortsetzen",
+    "bk_out": "Schublade entnommen",
+    "bk_wait": "Wartet",
+    "f_baskets": "Körbe (einer pro Schublade)",
+    "f_bk_duration": "Eingestellte Garzeit"
   },
   "aquarium": {
     "power": "Leistung",

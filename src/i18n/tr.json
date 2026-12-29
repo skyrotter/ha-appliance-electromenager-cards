@@ -612,7 +612,13 @@
     "lift_partial": "Yarı açık",
     "projector": "Projektör",
     "f_projector": "Projektör (açık = ışık huzmesi)",
-    "f_show_position_slider": "Konum kaydırıcısını göster"
+    "f_show_position_slider": "Konum kaydırıcısını göster",
+    "basket": "Sepet",
+    "resume": "Devam et",
+    "bk_out": "Çekmece dışarıda",
+    "bk_wait": "Bekliyor",
+    "f_baskets": "Sepetler (çekmece başına bir)",
+    "f_bk_duration": "Ayarlanan pişirme süresi"
   },
   "aquarium": {
     "power": "Güç",

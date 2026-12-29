@@ -612,7 +612,13 @@
     "lift_partial": "Részben",
     "projector": "Projektor",
     "f_projector": "Projektor (be = fénysugár)",
-    "f_show_position_slider": "Pozíciócsúszka megjelenítése"
+    "f_show_position_slider": "Pozíciócsúszka megjelenítése",
+    "basket": "Kosár",
+    "resume": "Folytatás",
+    "bk_out": "Fiók kihúzva",
+    "bk_wait": "Várakozás",
+    "f_baskets": "Kosarak (fiókonként egy)",
+    "f_bk_duration": "Beállított sütési idő"
   },
   "aquarium": {
     "power": "Teljesítmény",
