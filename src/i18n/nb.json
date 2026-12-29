@@ -1958,7 +1958,8 @@
     "entity_connectivity": "Tilkoblingssensor",
     "show_effects": "Vis effektmenyen",
     "show_effect": "Vis gjeldende effekt",
-    "entity_diy_scene": "Egen scene"
+    "entity_diy_scene": "Egen scene",
+    "entity_temps": "Temperaturfølere (liste: entity, name, max)"
   },
   "light": {
     "white_warm": "Varmhvit",
@@ -2408,7 +2409,8 @@
     "overheating": "Overoppheting",
     "disk_full": "Disken er nesten full",
     "ram_full": "Minnet er fullt",
-    "d": "d"
+    "d": "d",
+    "model_rack_4u": "4U-rackserver (24 plasser)"
   },
   "nas": {
     "model_generic_1": "Generisk NAS (1 disksted)",

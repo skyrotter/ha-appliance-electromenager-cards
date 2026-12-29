@@ -361,6 +361,8 @@
       if (unit && st.state !== '' && Number.isFinite(n)) {
         const small = document.createElement('small'); small.textContent = unit;
         v.replaceChildren(n.toLocaleString(loc, { maximumFractionDigits: 2 }), small);
+      } else if (!unit && /^-?\d+\.\d{3,}$/.test(String(st.state)) && !Number.isInteger(((hass.entities || {})[id] || {}).display_precision)) {
+        v.textContent = n.toLocaleString(loc, { maximumFractionDigits: 2 }); // nombre sans unité à rallonge (load average, #1087) ; la précision réglée dans HA garde la priorité
       } else v.textContent = hass.formatEntityState ? hass.formatEntityState(st) : String(st.state);
       if (kind === 'tile') el.append(l, v);
       else {
@@ -705,4 +707,4 @@ ha-card.offline{--ac-off:var(--appliance-warn-color,#ffa000);outline:2px dashed 
   };
 })();
 
-window.__acHelpers="1a06218252e4";
+window.__acHelpers="5ddd38344d54";

@@ -1958,7 +1958,8 @@
     "entity_connectivity": "Verbindungssensor",
     "show_effects": "Effektmenü anzeigen",
     "show_effect": "Aktuellen Effekt anzeigen",
-    "entity_diy_scene": "Eigene Szene"
+    "entity_diy_scene": "Eigene Szene",
+    "entity_temps": "Temperaturfühler (Liste: entity, name, max)"
   },
   "light": {
     "white_warm": "Warmweiß",
@@ -2597,7 +2598,8 @@
     "overheating": "Überhitzung",
     "disk_full": "Festplatte fast voll",
     "ram_full": "Speicher ausgelastet",
-    "d": "T"
+    "d": "T",
+    "model_rack_4u": "4-HE-Rackserver (24 Schächte)"
   },
   "nas": {
     "model_generic_1": "Allgemeines NAS (1 Schacht)",

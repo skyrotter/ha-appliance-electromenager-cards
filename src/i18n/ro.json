@@ -1958,7 +1958,8 @@
     "entity_connectivity": "Senzor de conectivitate",
     "show_effects": "Afișează meniul de efecte",
     "show_effect": "Afișează efectul curent",
-    "entity_diy_scene": "Scenă personalizată"
+    "entity_diy_scene": "Scenă personalizată",
+    "entity_temps": "Sonde de temperatură (listă: entity, name, max)"
   },
   "light": {
     "white_warm": "Alb cald",
@@ -2408,7 +2409,8 @@
     "overheating": "Supraîncălzire",
     "disk_full": "Disc aproape plin",
     "ram_full": "Memorie saturată",
-    "d": "z"
+    "d": "z",
+    "model_rack_4u": "Server rack 4U (24 de locașuri)"
   },
   "nas": {
     "model_generic_1": "NAS generic (1 slot)",

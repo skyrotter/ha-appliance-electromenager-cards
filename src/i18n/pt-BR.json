@@ -1958,7 +1958,8 @@
     "entity_connectivity": "Sensor de conectividade",
     "show_effects": "Mostrar o menu de efeitos",
     "show_effect": "Mostrar o efeito atual",
-    "entity_diy_scene": "Cena personalizada"
+    "entity_diy_scene": "Cena personalizada",
+    "entity_temps": "Sondas de temperatura (lista: entity, name, max)"
   },
   "light": {
     "ceiling_globe": "Plafon globo",
@@ -2705,7 +2706,8 @@
     "disk_full": "Disco quase cheio",
     "ram_full": "Memória saturada",
     "d": "d",
-    "model_hp_prodesk_600_g3": "HP ProDesk 600 G3 Desktop Mini"
+    "model_hp_prodesk_600_g3": "HP ProDesk 600 G3 Desktop Mini",
+    "model_rack_4u": "Servidor rack 4U (24 baias)"
   },
   "nas": {
     "model_generic_1": "NAS genérico (1 baia)",

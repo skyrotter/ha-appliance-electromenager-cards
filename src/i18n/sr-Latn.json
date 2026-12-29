@@ -1958,7 +1958,8 @@
     "entity_connectivity": "Senzor povezanosti",
     "show_effects": "Prikaži meni efekata",
     "show_effect": "Prikaži trenutni efekat",
-    "entity_diy_scene": "DIY scena"
+    "entity_diy_scene": "DIY scena",
+    "entity_temps": "Sonde temperature (lista: entity, name, max)"
   },
   "light": {
     "white_warm": "Topla bela",
@@ -2731,7 +2732,8 @@
     "overheating": "Pregrevanje",
     "disk_full": "Disk skoro pun",
     "ram_full": "Memorija popunjena",
-    "d": "d"
+    "d": "d",
+    "model_rack_4u": "Rek server 4U (24 ležišta)"
   },
   "nas": {
     "model_generic_1": "Opšti NAS (ležišta: 1)",

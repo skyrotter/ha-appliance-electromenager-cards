@@ -1958,7 +1958,8 @@
     "entity_connectivity": "Sensore di connettività",
     "show_effects": "Mostra il menu degli effetti",
     "show_effect": "Mostra l'effetto attuale",
-    "entity_diy_scene": "Scena personalizzata"
+    "entity_diy_scene": "Scena personalizzata",
+    "entity_temps": "Sonde di temperatura (elenco: entity, name, max)"
   },
   "light": {
     "white_warm": "Bianco caldo",
@@ -2527,7 +2528,8 @@
     "overheating": "Surriscaldamento",
     "disk_full": "Disco quasi pieno",
     "ram_full": "Memoria satura",
-    "d": "g"
+    "d": "g",
+    "model_rack_4u": "Server rack 4U (24 vani)"
   },
   "nas": {
     "model_generic_1": "NAS generico (1 alloggiamento)",

@@ -1958,7 +1958,8 @@
     "entity_connectivity": "Сензор повезаности",
     "show_effects": "Прикажи мени ефеката",
     "show_effect": "Прикажи тренутни ефекат",
-    "entity_diy_scene": "DIY сцена"
+    "entity_diy_scene": "DIY сцена",
+    "entity_temps": "Сонде температуре (листа: entity, name, max)"
   },
   "light": {
     "white_warm": "Топла бела",
@@ -2731,7 +2732,8 @@
     "overheating": "Прегревање",
     "disk_full": "Диск скоро пун",
     "ram_full": "Меморија попуњена",
-    "d": "д"
+    "d": "д",
+    "model_rack_4u": "Рек сервер 4U (24 лежишта)"
   },
   "nas": {
     "model_generic_1": "Општи NAS (лежишта: 1)",

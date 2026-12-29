@@ -1958,7 +1958,8 @@
     "entity_connectivity": "Датчик подключения",
     "show_effects": "Показывать меню эффектов",
     "show_effect": "Показывать текущий эффект",
-    "entity_diy_scene": "Своя сцена"
+    "entity_diy_scene": "Своя сцена",
+    "entity_temps": "Датчики температуры (список: entity, name, max)"
   },
   "light": {
     "white_warm": "Тёплый белый",
@@ -2661,7 +2662,8 @@
     "overheating": "Перегрев",
     "disk_full": "Диск почти заполнен",
     "ram_full": "Память переполнена",
-    "d": "д"
+    "d": "д",
+    "model_rack_4u": "Стоечный сервер 4U (24 отсека)"
   },
   "nas": {
     "model_generic_1": "Обычный NAS (1 отсек)",

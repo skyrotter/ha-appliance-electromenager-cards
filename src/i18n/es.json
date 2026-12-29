@@ -1958,7 +1958,8 @@
     "entity_connectivity": "Sensor de conectividad",
     "show_effects": "Mostrar el menú de efectos",
     "show_effect": "Mostrar el efecto actual",
-    "entity_diy_scene": "Escena personalizada"
+    "entity_diy_scene": "Escena personalizada",
+    "entity_temps": "Sondas de temperatura (lista: entity, name, max)"
   },
   "light": {
     "ceiling_globe": "Plafón globo",
@@ -2731,7 +2732,8 @@
     "overheating": "Sobrecalentamiento",
     "disk_full": "Disco casi lleno",
     "ram_full": "Memoria saturada",
-    "d": "d"
+    "d": "d",
+    "model_rack_4u": "Servidor rack 4U (24 bahías)"
   },
   "nas": {
     "model_generic_1": "NAS genérico (1 bahía)",
