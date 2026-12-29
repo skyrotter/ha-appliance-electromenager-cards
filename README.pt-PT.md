@@ -294,6 +294,7 @@ Clique num cartão para consultar as opções e os exemplos.
 | [Carregador de telemóvel](docs/cards/plugs-piano-garland.md) | `custom:appliance-phone-charger-card` |
 | [Piano digital](docs/cards/plugs-piano-garland.md) | `custom:appliance-piano-card` |
 | [Impressora 3D](docs/cards/printer-3d.md) | `custom:appliance-printer-3d-card` |
+| [Gravadora a laser (xTool M2 e outras)](docs/cards/laser-engraver.md) | `custom:appliance-laser-engraver-card` |
 
 ### Robôs, ventoinhas e outros aparelhos
 

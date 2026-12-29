@@ -278,6 +278,7 @@ Klicke auf eine Karte für ihre Optionen und Beispiele.
 | [Handy-Ladegerät](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/plugs-piano-garland.md) | `custom:appliance-phone-charger-card` |
 | [Digitalpiano](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/plugs-piano-garland.md) | `custom:appliance-piano-card` |
 | [3D-Drucker](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/printer-3d.md) | `custom:appliance-printer-3d-card` |
+| [Lasergravierer (xTool M2 und andere)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/laser-engraver.md) | `custom:appliance-laser-engraver-card` |
 
 ### Roboter, Ventilatoren und mehr
 

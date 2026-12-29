@@ -50,6 +50,7 @@ Alcuni esempi (elenco completo con anteprime nel [README in inglese](README.md#t
 | Scaldabagno istantaneo | `custom:appliance-tankless-water-heater-card` |
 | Pompa per piscina | `custom:appliance-pool-pump-card` |
 | Stampante 3D | `custom:appliance-printer-3d-card` |
+| Incisore laser (xTool M2 e altri) | `custom:appliance-laser-engraver-card` |
 | Congelatore a pozzetto | `custom:appliance-chest-freezer-card` |
 | Congelatore verticale | `custom:appliance-drawer-freezer-card` |
 | Pannelli solari | `custom:appliance-solar-card` |
