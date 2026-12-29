@@ -22,13 +22,43 @@ switch: switch.xbox_plug              # optional: power button
 energy: sensor.xbox_plug_energy
 ```
 
+## Xbox Series X and Series S
+
+![Xbox Series X and Series S editions, off and gaming](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/xbox-series-x-s.webp)
+
+`model: series_x` draws an Xbox Series X standing upright (matt black tower, green showing through the round holes of its dished top grille, disc slot at the lower left) with its black controller in front, silhouette only, no logo. Same states and animations: in game, the grille glows green and the warm air rises from it.
+
+`model: series_s` draws an Xbox Series S (slim body, round black vent on the wide face, power button and ports on the narrow one, no disc slot), with the same states and animations; in game, a soft green light shows in the round vent (an effect of the card, the real console has no light there).
+
+The standard colours and the limited editions sold by Xbox each have their own value. The pattern of the special editions is only suggested, with simple shapes.
+
+| `model` | Console |
+|---|---|
+| `series_x` | Series X, black |
+| `series_x_white` | Series X all-digital, Robot White: no disc slot, no colour under the grille |
+| `series_x_galaxy` | Series X, Galaxy Black Special Edition: silver and green speckles, green back on the controller |
+| `series_x_halo` | Series X, Halo Infinite Limited Edition: stars, grey plates with gold lines, blue under the grille |
+| `series_x_25` | Series X25, 25th anniversary Limited Edition: see-through green |
+| `series_s` | Series S, Robot White |
+| `series_s_black` | Series S, Carbon Black |
+
+The Series X draws more in game, so gaming starts above **80 W** by default (`gaming_threshold`); the other thresholds do not change. This default comes from the averages [published by Microsoft](https://learn.microsoft.com/en-us/gaming/sustainability/global-platform-baselines), measured at the wall socket: 122 W in games (104 W for the lightest genre), 51 W in apps. A heavy app or a very light game can fall on the wrong side: adjust to the power you read. In rest mode, an energy-saving console draws less than the 2 W of `standby_threshold` and shows as off; if rest mode shows as on, raise `threshold` above the power you read in rest mode. The Series S keeps the default of **45 W**, between its averages on the same page: 61 W in games, 31 W in apps.
+
+```yaml
+type: custom:appliance-xbox-one-card
+model: series_x
+entity: media_player.xbox_series_x
+power: sensor.xbox_plug_power
+```
+
 | Option | Description |
 |---|---|
+| `model` | Xbox Series X or Series S and its colour: see the table above. Default: Xbox One S. |
 | `entity` | `media_player` of the Xbox integration: on, gaming and game title. |
 | `power` | Plug power: off, rest mode, on, gaming. |
 | `switch` | Plug switch: power button. Cutting the plug while the console is on or in rest mode (downloads, updates) needs two clicks. |
 | `threshold` | On above this power (W). Default 20. |
-| `gaming_threshold` | Gaming above this power (W), even without the integration. Default 45. |
+| `gaming_threshold` | Gaming above this power (W), even without the integration. Default 45 (80 for every Series X). |
 | `standby_threshold` | Rest mode above this power (W). Default 2. |
 | `confirm_off` | `false` to cut the plug in one click. Default `true`. |
 
