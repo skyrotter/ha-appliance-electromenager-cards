@@ -12,6 +12,8 @@ A rimless reef tank under **1 to 3 hanging LED fixtures** (`lights`): live rock,
 - **Heater**: the heater glows while it heats.
 - **Water parameters**: each value outside its range turns red, the card gets a red outline, the badge says « Check water (n) » and a red triangle blinks.
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_power`, `entity_energy`, `entity_temperature`, `entity_light`, `entity_ph`, `entity_orp`. Never filled by itself, because it can switch, open or restart something: `entity_feed`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 | Option | What it does |
 |---|---|
 | `lights` | number of LED fixtures drawn: 1, 2 or 3 (default 3) |

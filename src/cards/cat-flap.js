@@ -151,6 +151,12 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
   const TILES = [['inside', 'mdi:home', 'show_inside'], ['outside', 'mdi:tree', 'show_outside'], ['battery', 'mdi:battery', 'show_battery'], ['curfew', 'mdi:moon-waning-crescent', 'show_curfew'], ['since', 'mdi:clock-outline', 'show_since']];
 
   class ApplianceCatFlapCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        _: 'battery', entity_motion: 'binary_sensor@motion',
+      };
+    }
 
     // config exposée sous le nom standard : card-mod (findConfig) lit node.config / node._config
     get _config() { return this._c; }
@@ -389,6 +395,7 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
       this._form.hass = this._hass;
       this._form.data = this._c;
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         { name: 'pets', selector: { object: {} } },
         { name: 'labels', selector: { object: {} } },
@@ -410,6 +417,7 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_status'), bool('show_pets'), bool('show_buttons'), bool('show_inside'), bool('show_outside'), bool('show_battery'), bool('show_curfew'), bool('show_since'), bool('animations')] },
       ];
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => window.applianceEditorLabel(s.name, this._hass);
     }
   }

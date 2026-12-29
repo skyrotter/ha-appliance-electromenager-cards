@@ -10,6 +10,8 @@
 
 ## Options
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_battery`, `entity`, `entity_area`, `entity_time`, `entity_status`, `entity_filter`, `entity_brush` (robot vacuum solo); `entity_battery`, `entity`, `entity_area`, `entity_time`, `entity_next_start`, `entity_blade`, `entity_status`, `entity_error`, `entity_zone` (robot mower solo). What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 Every value tile can be hidden with its `show_…` option, and `language: fr|en|de|it|es|nb|nl|pl|ro|ru|sr|sr-Latn` forces the language.
 
 **Robot vacuum**

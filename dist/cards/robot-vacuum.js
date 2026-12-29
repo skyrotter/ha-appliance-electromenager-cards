@@ -20,11 +20,20 @@ const ICONS_VAC = {
 
 // Logique commune (états, services, stats) — le dessin est dans la carte « seule » ci-dessous
 class ApplianceRobotVacuumCard extends HTMLElement {
+  // option `device` (see core/device.js)
+  static get deviceRules() {
+    return {
+      _: 'battery', entity: 'vacuum', entity_area: 'sensor:cleaning_area|clean_area|stats_area!total|last|mower', entity_time: 'sensor:cleaning_time|clean_time|stats_time!total|last',
+      entity_status: 'sensor:status!dock|station|mqtt', entity_filter: 'sensor:filter_time_left|lifespan_filter|filter_remaining|filter_life|filter_left',
+      entity_brush: 'sensor:main_brush_time_left|lifespan_brush|main_brush_remaining|rolling_brush_life|main_brush_left',
+    };
+  }
   static getStubConfig(hass) { return { entity: Object.keys((hass && hass.states) || {}).find((i) => i.startsWith('vacuum.')) || '' }; }
 
   static getConfigForm() {
     return {
       schema: [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'entity', required: true, selector: { entity: { domain: 'vacuum' } } },
         { name: 'name', selector: { text: {} } },
         { name: 'labels', selector: { object: {} } },
@@ -54,13 +63,14 @@ class ApplianceRobotVacuumCard extends HTMLElement {
         ...(window.applianceControlFields || []), // extra_controls (#1027)
         window.applianceLanguageField(I18N_VAC),
       ],
+      computeHelper: (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help') : undefined),
       computeLabel: (s) => window.applianceEditorLabel(s.name),
     };
   }
 
   setConfig(config) {
     if (window.applianceSize) window.applianceSize(this, config);
-    if (!config.entity) throw new Error('entity (vacuum.xxx) requise');
+    if (!config.entity && !(config.device && config.device.length)) throw new Error('entity (vacuum.xxx) requise');
     this._config = { show_battery: true, show_area: true, show_time: true, show_fan: true, show_status: true,
       show_consumables: true, show_buttons: true, ...config };
     this._built = false; this._build();

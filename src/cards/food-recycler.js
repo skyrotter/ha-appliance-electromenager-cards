@@ -129,6 +129,14 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
   const BTNS = [['entity_wake', 'mdi:sleep-off'], ['entity_pause', 'mdi:pause'], ['entity_resume', 'mdi:play'], ['entity_open', 'mdi:package-up'], ['entity_child_lock', 'mdi:lock', 1], ['entity_silent', 'mdi:volume-off', 1]];
 
   class ApplianceFoodRecyclerCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        _: 'power energy temperature humidity', entity_status: 'sensor:status', entity_running: 'binary_sensor@running;binary_sensor:running', entity_program: 'select:program',
+        entity_time: 'sensor:remaining_time', entity_error: 'sensor:error', entity_lid: 'binary_sensor:lid', entity_filter: 'sensor:carbon_filter_pct',
+        entity_filter_days: 'sensor:carbon_filter_days', entity_child_lock: 'switch:child_lock+set', entity_silent: 'switch:silent_mode+set',
+      };
+    }
     static getConfigElement() { return document.createElement(TAG + '-editor'); }
     static getStubConfig(hass) {
       const all = (hass && hass.states) || {}, reg = (hass && hass.entities) || {}, mine = Object.keys(all).filter((i) => reg[i] && /^dreame_sf25/.test(reg[i].platform || ''));
@@ -289,6 +297,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const num = (name, min, max, unit) => ({ name, selector: { number: { min, max, step: 1, mode: 'box', unit_of_measurement: unit } } });
       this._form.hass = this._hass; this._form.data = { ...this._c };
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
@@ -306,6 +315,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       // libellés : ceux de la carte quand le nom d'option a un autre sens dans l'éditeur commun
       const L = T[window.applianceLang(T, this._c, this._hass)] || T.en, t = (k) => L[k] ?? T.en[k];
       const OWN = { entity_status: 'status', entity_running: 'st_run', entity_program: 'program', entity_lid: 'lid', entity_temperature: 'temperature', entity_filter: 'filter', entity_filter_days: 'f_days', filter_alert: 'f_filter_alert', entity_pause: 'pause', entity_resume: 'resume', entity_wake: 'wake', entity_open: 'open', entity_child_lock: 'child_lock', entity_silent: 'silent' };
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => { const x = TILES.find(([, , o]) => o === s.name); return x ? t('f_show').replace('{v}', t(x[0])) : s.name === 'show_remaining' ? t('f_show').replace('{v}', t('remaining')) : OWN[s.name] ? t(OWN[s.name]) : window.applianceEditorLabel(s.name, this._hass); };
     }
   }

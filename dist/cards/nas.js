@@ -294,6 +294,19 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
   };
 
   class ApplianceNasCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        entity_volume: 'sensor:volume_status+all+kids;unraid.sensor:array_state', entity_volume_used: 'sensor:volume_percentage_used|volume_usage+all+kids;unraid.sensor:array_usage',
+        entity_volume_free: 'sensor@data_size:volume_free|volume_size_free+all+kids', entity_cpu: 'sensor:cpu_total_load|cpu_usage',
+        entity_ram: 'sensor:memory_real_usage|memory_percent_used|memory_usage|ram_usage!container',
+        entity_temp: 'sensor@temperature:system_temp|system_temperature;sensor@temperature:cpu_temperature|cpu_temp;synology_dsm.sensor@temperature+one',
+        entity_net_down: 'sensor@data_rate:network_down|network_rx|if_receive_rate+kids', entity_net_up: 'sensor@data_rate:network_up|network_tx|if_transmit_rate+kids',
+        entity_uptime: 'sensor:uptime;sensor@uptime', entity_security: 'synology_dsm.binary_sensor:status', entity_update: 'synology_dsm.update:update!package;asustor.update:adm',
+        // the drives of a Synology are devices of their own, named "Drive 1", "Drive 2"…
+        ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8].flatMap((n) => [[`entity_drive_${n}`, `synology_dsm.sensor:disk_status!m_2~drive_${n}+kids`], [`entity_drive_${n}_temp`, `synology_dsm.sensor@temperature!m_2~drive_${n}+kids`]])),
+      };
+    }
     get _config() { return this._c; }
     static getConfigElement() { return document.createElement(TAG + '-editor'); }
     static getStubConfig(hass) {
@@ -529,6 +542,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       this._form.hass = this._hass;
       this._form.data = this._c;
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
@@ -551,6 +565,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
           bool('show_status'), bool('compact', false), bool('show_volume'), bool('show_free'), bool('show_cpu'), bool('show_ram'), bool('show_temp'), bool('show_disks'), bool('show_down'), bool('show_up'), bool('show_uptime'), bool('show_power'), bool('show_parity'), bool('show_flash'), bool('animations'),
         ] },
       ];
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => window.applianceEditorLabel(s.name === 'model' ? 'nas_model' : s.name, this._hass);
     }
   }

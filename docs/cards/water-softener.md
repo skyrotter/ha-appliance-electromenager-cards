@@ -17,6 +17,8 @@ In service with `entity_flow` at 0, nothing moves.
 
 The phase comes from the state of `entity` (a sensor, select, switch or binary sensor: `backwash`, `contre-lavage`, `brine`, `saumure`, `regeneration`, `rinse`, `rinçage`, `off`…). Without it, the card is in service when `entity_flow` is above 0.05 and in standby otherwise.
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_flow`, `entity_capacity`, `entity_salt`, `entity_salt_days`, `entity_today`, `entity_regen_days`, `entity_last_regen`, `entity`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 | Option | What it does |
 |---|---|
 | `model` | drawing: `culligan` (default), `generic` or `ecowater_evo` (cut-out photo of the EcoWater eVO Refiner Power: the screen lights up blue in service and orange during a regeneration, a halo follows the phase, red when the salt is low, salt gauge on the side). The old `custom:appliance-water-softener-generic-card` still works and is the same card with `model: generic` |

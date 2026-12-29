@@ -149,6 +149,14 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
   const Base = window.ApplianceStandaloneBase || HTMLElement;
 
   class ApplianceVideoDoorbellCard extends Base {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        _: 'battery signal', entity_camera: 'camera:live_view;camera!recording|package', entity_ring: 'event:ding|doorbell|ring|chime;event@doorbell;binary_sensor:ding|doorbell|ring|visitor',
+        entity_last_ring: 'sensor:last_ring|last_ding|last_doorbell_ring', entity_motion: 'binary_sensor@motion;binary_sensor:motion', entity_person: 'binary_sensor:person|person_detected!crossline|intrusion|linger|detections|tracking',
+        entity_package: 'binary_sensor:package|package_detected!crossline|intrusion|linger|detections|tracking', entity_charging: 'binary_sensor@battery_charging', entity_chime: 'switch:in_home_chime|chime+set', entity_light: 'light+one',
+      };
+    }
     get _config() { return this._c; }
     static getConfigElement() { return document.createElement(TAG + '-editor'); }
     static getStubConfig(hass) {

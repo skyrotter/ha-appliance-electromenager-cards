@@ -152,6 +152,12 @@ svg{display:block;width:100%;max-width:calc(250px * var(--illus-scale,1));height
   ];
 
   class ApplianceGasFireplaceCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        _: 'power', entity: 'binary_sensor:flame;climate;fan+one', entity_room_temp: 'sensor@temperature!target|set|flue+one', entity_co: 'binary_sensor@carbon_monoxide;sensor@carbon_monoxide',
+      };
+    }
     // config exposée sous le nom standard : card-mod (findConfig) lit node.config / node._config
     get _config() { return this._c; }
     static getConfigElement() { return document.createElement(TAG + '-editor'); }
@@ -304,6 +310,7 @@ svg{display:block;width:100%;max-width:calc(250px * var(--illus-scale,1));height
       this._form.hass = this._hass;
       this._form.data = this._c;
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         { name: 'model', selector: { select: { mode: 'dropdown', options: MODELS.map((value) => ({ value, label: L(`fireplace_${value}`) })) } } },
         { name: 'labels', selector: { object: {} } },
@@ -322,6 +329,7 @@ svg{display:block;width:100%;max-width:calc(250px * var(--illus-scale,1));height
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_status'), bool('show_controls'), ...TILES.map(([, , o]) => bool(o)), bool('animations')] },
       ];
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => L(s.name === 'model' ? 'gas_fireplace_model' : s.name);
     }
   }

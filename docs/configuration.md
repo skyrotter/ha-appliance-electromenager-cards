@@ -241,19 +241,32 @@ device:
 - **Several devices** can be combined: an appliance and its smart plug, or a boiler that Home Assistant splits into several devices. When two of them fit, the first in the list is used.
 - The search uses the key each integration gives its entities, then the device class, then the end of the entity ID. It does not depend on the language, except for entities found by their ID only.
 - Hidden and disabled entities are left out.
-- **`switch` is never filled**, nor the lock of the video doorbell. A button that cuts the power or opens a door is only shown when you ask for it.
+- Options that take a list (`ams`, NAS volumes, leak sensors, batteries…) get every entity that fits, in the order of the devices, then of the entity IDs.
+- **Nothing that cuts the power, opens, unlocks, sounds or restarts something is ever filled**: `switch`, the lock of the video doorbell, the valve of a meter, the open / stop buttons of a gate, restart and test buttons. Such a button is only shown when you ask for it. Child lock, chime, indicator light, quiet mode and light sync are harmless settings and are filled.
+- **The exception is a card about a switch, a lock, a cover or a valve**: there, that entity is what you want to see, so `entity` is filled when the device has exactly one. These cards are: smart plug, [simple switch](cards/simple-switch.md), [smart lock](cards/smart-lock.md), [barrier, gates and garage door](cards/access.md), [shutters, blinds, awnings, windows](cards/shutters.md), [sliding curtain](cards/sliding-curtain.md), [chicken coop](cards/chicken-coop.md) (`entity_door`), [projector screen](cards/projector-screen.md) and [lift](cards/projector-lift.md), [garden tap](cards/smart-tap.md), [water valve](cards/water-valve.md) and [perfume diffuser](cards/perfume-diffuser.md) (Rituals only).
+- A fridge, freezer or wine cooler that only reports the temperature it is **set to** shows that one.
 - If nothing suitable is found, the option stays empty: fill it in as before.
 
 | Card | Options found, besides power, energy and cost |
 |---|---|
-| Washer, washer-dryer, dryer, dishwasher | `entity`, `remaining`, `progress`, `phase`, `door`. Tested with the entity keys of LG ThinQ, Home Connect, SmartThings and Miele |
-| 3D printer | `entity`, `progress`, `remaining`, `program`, `current_layer`, `total_layers`, `temperature`, `bed_temperature`, `light`. Tested with the entity keys of Creality (`ha_creality_ws`), Bambu Lab and Moonraker |
-| TV, AV receiver, smart speaker, PS5, Xbox | `entity` (the `media_player`) |
-| Fans, air purifier, air conditioner, heat pump, radiator, dehumidifier, water heater, wet vacuum | `entity` |
-| [Video doorbell](cards/video-doorbell.md) | camera, ring, last ring, motion, person, package, battery, charging, signal, chime, light |
-| [Thermostat / radiator valve](cards/trv.md) | climate, window, humidity, battery, valve position, child lock |
-| [Gas boiler](cards/gas-boiler.md) | status, flame, gas, flow and return temperature, pressure, modulation, outdoor and hot water temperature |
+| Washer, washer-dryer, dryer, dishwasher | `entity`, `remaining`, `progress`, `program`, `phase`, `door` (LG ThinQ, Home Connect, SmartThings, Miele, Whirlpool, Matter) |
+| Oven, microwave | `entity`, `remaining`, `program`, `door`; oven also `temperature`, `target_temperature` and, with `cavities: 2`, `status_2`, `temperature_2`, `target_temperature_2`, `remaining_2`. The upper oven is cavity 1 |
+| [Cooktop](cards/hob.md), [range hood](cards/tv-range-hood.md), [air fryer](cards/air-fryer.md) | status, cooking zones `zone_1` to `zone_4`, fan speed, light, time and temperature |
+| Fridge, freezers, wine cooler | temperatures of each zone, doors |
+| [3D printer](cards/printer-3d.md) | `entity`, `progress`, `remaining`, `program`, layers, nozzle and bed temperatures, `light`, `camera`, `ams` (Creality `ha_creality_ws`, Bambu Lab, Moonraker, PrusaLink) |
+| [Printer](cards/printer.md) | status, page counter, ink and toner levels |
+| TV, AV receiver, smart speaker, PS5, Xbox, HTPC, TV box, soundbar | `entity` (the `media_player`), `picture_mode`, bass, treble |
+| Fans, air purifier, air conditioner, heat pump, radiator, humidifier, dehumidifier, water heater, stoves, spas, sauna | the main entity, temperatures, pressure, filters, levels |
+| Boilers and heat pumps | status, flame, flow and return temperature, pressure, modulation, outdoor and hot water temperature, pumps and valves |
+| Vacuums, mower, pool robot | `entity`, battery, area, time, status, consumables |
+| Solar, batteries, Solarbank, EV charger, UPS, electric, gas, water and heat meters | production, charge, power per phase, tariffs, index, flow |
+| Doors, motion, leaks, smoke, air quality, climate, weather, plants, scale | the sensors, by device class |
+| NAS, mini PC, Raspberry Pi, internet box, Starlink, Zigbee coordinator | load, memory, temperatures, network, uptime; volumes and drives of a Synology NAS |
+| Cameras, [video doorbell](cards/video-doorbell.md) | camera, motion, person, animal, vehicle, package, ring, last ring, battery, chime, light |
+| Pet feeder, fountain, litter box, food recycler, laser engraver, perfume diffuser | status, levels, errors, consumables |
 | Other appliances of the common list | power, energy, cost, temperature, humidity, battery… when the card has the option |
+
+The page of each card lists the options it fills. The option does not exist on the cards that are not about one device: [weather](cards/weather.md), [solar house](cards/solar-house.md), [energy monitor](cards/energy-monitor.md), [kitchen timer](cards/kitchen-timer.md), [waste bin](cards/poubelle.md), and on the [alarm keypad](cards/alarm-keypad.md), where choosing a device must not arm or disarm anything. [Tesla](cards/tesla.md), [toothbrush](cards/toothbrush.md), [anemometer](cards/anemometer.md) and [gateway](cards/gateway.md) have their own way of finding the entities.
 
 ## Several appliances of the same kind
 

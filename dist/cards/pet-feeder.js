@@ -154,6 +154,14 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
   };
 
   class AppliancePetFeederCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        entity_feeding: 'binary_sensor:feeding', entity_level: 'sensor:food_left|food_level;binary_sensor:food_level', entity_portions: 'sensor:times_dispensed',
+        entity_weight: 'sensor:total_dispensed', entity_planned: 'sensor:total_planned', entity_error: 'sensor:error_message', entity_desiccant: 'sensor:desiccant_left_days',
+        entity_last_feed: 'sensor:last_feeding', entity_child_lock: 'switch:child_lock+set', entity_led: 'switch:indicator_light+set',
+      };
+    }
     get _config() { return this._c; }
     static getConfigElement() { return document.createElement(TAG + '-editor'); }
     static getStubConfig(hass) {
@@ -389,6 +397,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       this._form.hass = this._hass;
       this._form.data = this._c;
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         { name: 'model', selector: { select: { mode: 'dropdown', options: Object.entries(MODELS).map(([value, m]) => ({ value, label: m.label })) } } },
         { name: 'labels', selector: { object: {} } },
@@ -410,6 +419,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_status'), bool('compact', false), bool('show_controls'), bool('show_portions'), bool('show_weight'), bool('show_serving'), bool('show_source'), bool('show_mode'), bool('show_level'), bool('show_autonomy'), bool('show_desiccant'), bool('show_last_feed'), bool('animations')] },
       ];
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => window.applianceEditorLabel(s.name === 'model' ? 'pet_feeder_model' : s.name, this._hass);
     }
   }

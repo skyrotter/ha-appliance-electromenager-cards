@@ -8,6 +8,8 @@ Two cards meant to sit side by side, both driven by the same `climate` entity (a
 
 **Outdoor unit** (`custom:appliance-heat-pump-card`): the fan spins behind its grille, the unit vibrates while the compressor runs, warm air waves come out when cooling, cold air waves when heating, steam rises during defrost. At target: the fan turns slowly.
 
+`device`: choose the device (or several) and the card finds the entities by itself: `power`, `energy`, `cost`, `temperature`, `humidity`, `entity` (ac split); `power`, `energy`, `cost`, `temperature`, `entity` (heat pump). Never filled by itself, because it can switch, open or restart something: `switch`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 - With a `climate` entity: `hvac_action` (cooling, heating, drying, fan, idle, defrosting) or, failing that, the HVAC mode.
 - With a power sensor only: running above `threshold` (60 W); set `hvac: cool` or `hvac: heat` (default `auto` = cooling May–September, heating otherwise).
 - `temperature` on the outdoor card can be an outdoor temperature sensor.

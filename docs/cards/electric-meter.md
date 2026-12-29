@@ -4,6 +4,8 @@
 
 Every sensor is optional:
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_cost`, `entity_power`, `entity_index`, `entity_today`, `entity_tariff`, `entity_peak`, `entity_avg`, `entity_import_t1`, `entity_import_t2`, `entity_export_t1`, `entity_export_t2`, `entity_export`, `entity_voltage`, `entity_current`, `entity_battery`, `entity_power_l1` to `entity_power_l3`, `entity_voltage_l1` to `entity_voltage_l3`, `entity_current_l1` to `entity_current_l3`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 | Option | What it does |
 |---|---|
 | `entity_power` | power; `W`, `kW`, `MW` are converted. **Without it, the power is derived from the index changes** |

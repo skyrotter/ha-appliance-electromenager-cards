@@ -20,6 +20,8 @@ Under the illustration: the ping and download throughput over the last 24 hours 
 
 ## Options
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_power`, `entity_energy`, `entity_connected`, `entity_obstructed`, `entity_heating`, `entity_sleep`, `entity_download_speed`, `entity_upload_speed`, `entity_ping`, `entity_ping_drop`, `entity_signal`, `entity_downloaded`, `entity_uploaded`, `entity_last_boot`, `entity_azimuth`, `entity_elevation`. Never filled by itself, because it can switch, open or restart something: `entity_restart`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 - `entity_connected` (connectivity binary sensor). Without it, the dish is connected as soon as the ping is readable
 - `entity_obstructed`, `entity_heating`, `entity_sleep` (binary sensors)
 - `entity_stowed` (switch: the Stow button), `entity_restart` (button: the Restart button)

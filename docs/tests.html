@@ -177,6 +177,183 @@ c=card('dishwasher',{entity:'sensor.d'},[mk('sensor.d','running')]); ok('dishwas
  r=dv('video-doorbell',{entity_ring:'event.d'},E('d',DB),DS); chk('doorbell without the option',r,{entity_ring:'event.d',entity_camera:undefined});
  chk('thermostat',dv('trv',{device:['z','s'],model:'nest'},{...E('z',[['climate.z'],['sensor.z_valve_position']]),...E('s',[['sensor.hum']])},[mk('climate.z','heat',{current_temperature:20,temperature:21}),mk('sensor.z_valve_position','30'),mk('sensor.hum','48',DC('humidity'))]),{entity:'climate.z',entity_valve_position:'sensor.z_valve_position',entity_humidity:'sensor.hum'});
  chk('boiler split into devices',dv('gas-boiler',{device:['z','s']},{...E('z',[['climate.z']]),...E('s',[['sensor.s_actual_heating_pump_modulation'],['sensor.s_actual_modulation'],['sensor.s_actual_supply_temperature'],['sensor.s_return_temperature'],['sensor.s_system_pressure'],['sensor.s_outdoor_temperature'],['binary_sensor.boiler_burner']])},[mk('climate.z','heat',{hvac_action:'heating'}),...['s_actual_heating_pump_modulation','s_actual_modulation','s_actual_supply_temperature','s_return_temperature','s_system_pressure','s_outdoor_temperature'].map(i=>mk('sensor.'+i,'1')),mk('binary_sensor.boiler_burner','on')]),{entity_status:'climate.z',entity_flame:'binary_sensor.boiler_burner',entity_flow_temp:'sensor.s_actual_supply_temperature',entity_return_temp:'sensor.s_return_temperature',entity_pressure:'sensor.s_system_pressure',entity_modulation:'sensor.s_actual_modulation',entity_outdoor_temp:'sensor.s_outdoor_temperature'});
+ // every card: the keys that a real integration gives (domain:translation_key, domain.entity_id, @device_class, ^n = nth attached device), "-" = must stay out (some of these are made up)
+ const FX={
+  'aquarium tplink': '_power=sensor.power@power _energy=sensor.energy@energy _temperature=sensor.temperature@temperature',
+  'linky teleinfo': '_power=sensor.apparent_power@apparent_power _hp=sensor:peak_index@energy _hc=sensor:off_peak_index@energy _tariff=sensor:current_tariff_period@enum',
+  'battery anker_solix': '_temperature=sensor:temperature@temperature _soc=sensor:state_of_charge@battery _power=sensor:battery_power_signed@power _charge_power=sensor:bat_charge_power@power _discharge_power=sensor:bat_discharge_power@power _soc_min=number:min_soc _soc_max=number:max_soc _mode=select:preset_usage_mode -sensor:energy_today@energy',
+  'deye-pro-b-battery sunsynk': '_soc=sensor:state_of_charge@battery',
+  'solarbank anker_solix': '_soc=sensor:state_of_charge@battery _solar=sensor:input_power@power _output=sensor:ac_to_home_load@power _battery_power=sensor:battery_power_signed@power _home=sensor:home_load_power@power _third_party=sensor:other_solar_power@power _daily_yield=sensor:daily_solar_production@energy _total_yield=sensor:total_output_energy@energy _forecast=sensor:solar_forecast_today@energy _capacity=number:battery_capacity@energy_storage _expansion=sensor:sub_package_num _mode=select:preset_usage_mode _savings=sensor:total_saved_money _co2=sensor:total_co2_saving _error=sensor:err_code _cloud=sensor:status_desc@enum _ac_socket=sensor:ac_socket@power -sensor:output_power_total@power -sensor:set_output_power@power -switch:ac_socket',
+  'ev-charger openevse': '_power=sensor:charging_power@power _status=sensor:status@enum _plugged=binary_sensor:vehicle@plug _car_soc=sensor:vehicle_soc@battery -sensor:wifi_status',
+  'robot-vacuum-solo roborock': '_battery=sensor.battery@battery entity=vacuum:roborock _area=sensor:cleaning_area _time=sensor:cleaning_time@duration _status=sensor:status@enum _filter=sensor:filter_time_left@duration _brush=sensor:main_brush_time_left@duration -sensor:total_cleaning_area -sensor:total_cleaning_time@duration -sensor:side_brush_time_left@duration -button:reset_main_brush_consumable',
+  'robot-mower-solo husqvarna_automower': '_battery=sensor.battery@battery entity=lawn_mower.dev _next_start=sensor:next_start_timestamp@timestamp _blade=sensor:cutting_blade_usage_time@duration _status=sensor:mode@enum _error=sensor:error@enum _zone=sensor:work_area@enum',
+  'pellet-boiler palazzetti': '_status=climate:palazzetti _return_temp=sensor:return_water_temperature',
+  'gas-boiler plugwise': '_power=sensor:electricity_consumed@power _energy=sensor:electricity_consumed_interval@energy _status=climate:plugwise _flame=binary_sensor:flame_state _gas=sensor:gas_consumed_cumulative@gas _flow_temp=sensor:water_temperature@temperature _return_temp=sensor:return_temperature@temperature _pressure=sensor:water_pressure@pressure _modulation=sensor:modulation_level _outdoor_temp=sensor:outdoor_temperature@temperature _hot_water_temp=sensor:dhw_temperature@temperature -sensor:electricity_produced@power',
+  'water-heat-pump weheat': '_energy=sensor:electricity_used@energy _status=sensor:heat_pump_state@enum _power=sensor:power_input@power _heat_power=sensor:power_output@power _cop=sensor:cop _flow_temp=sensor:water_outlet_temperature@temperature _return_temp=sensor:water_inlet_temperature@temperature _flow_rate=sensor:central_heating_flow_volume@volume_flow_rate _heat_energy=sensor:energy_output@energy -sensor:compressor_power@power',
+  'air-water-heat-pump melcloud': '_status=climate.dev _frequency=sensor:fan_frequency@frequency _demand=sensor:demand_percentage _outdoor_temp=sensor:outside_temperature@temperature _flow_temp=sensor:flow_temperature@temperature _return_temp=sensor:return_temperature@temperature _dhw_temp=sensor:tank_temperature@temperature _buffer_temp=sensor:mixing_tank_temperature@temperature _energy=sensor:energy_consumed@energy _pump_1=binary_sensor:water_pump_status@running _valve=binary_sensor:valve_3way_status _backup=binary_sensor:booster_heater_status@running _immersion=binary_sensor:immersion_heater_status@running _boiler=binary_sensor:boiler_status@running -sensor:energy_produced@power',
+  'oil-furnace opentherm_gw': '_status=climate.dev _flame=binary_sensor:flame@heat _temp=sensor:central_heating_temperature_n@temperature _room_temp=sensor:room_temperature@temperature _flue_temp=sensor:exhaust_temperature@temperature _pressure=sensor:central_heating_pressure@pressure _modulation=sensor:relative_mod_level _burner_hours=sensor:total_burner_hours@duration _burner_starts=sensor:total_burner_starts',
+  'hydro-fireplace palazzetti': '_status=climate:palazzetti _return_temp=sensor:return_water_temperature _dhw_temp=sensor:tank_water_temperature',
+  'wood-stove hase_iq': '_stove_phase=sensor:phase@enum _stove_temp=sensor.temperature@temperature _burn_level=sensor:performance',
+  'gas-fireplace intellifire': 'entity=binary_sensor:flame _room_temp=sensor.temperature@temperature',
+  'tankless-water-heater aosmith': '_energy=sensor:energy_usage@energy _outlet_temp=water_heater.dev',
+  'jacuzzi smarttub': '_status=climate:thermostat _temp=climate:thermostat _target_temp=climate:thermostat _light=light:light_zone',
+  'inflatable-spa hotspring': '_light=light:light_zone _ph=sensor.ph@ph _chlorine=sensor:freshwater_iq_chlorine',
+  'internet-box fritz': 'entity=binary_sensor:is_connected@connectivity _download=sensor:kb_s_received@data_rate _upload=sensor:kb_s_sent@data_rate _wan_ip=sensor:external_ip _uptime=sensor:connection_uptime@uptime _cpu_temp=sensor:cpu_temperature@temperature _data_received=sensor:gb_received@data_size _data_sent=sensor:gb_sent@data_size -sensor:max_kb_s_received@data_rate -sensor:link_kb_s_sent@data_rate -button:reboot@restart -switch:wi_fi_network',
+  'starlink starlink': '_power=sensor.power@power _energy=sensor.energy@energy _connected=binary_sensor.connectivity@connectivity _obstructed=binary_sensor:currently_obstructed@problem _heating=binary_sensor:heating _sleep=binary_sensor:power_save_idle _download_speed=sensor:downlink_throughput@data_rate _upload_speed=sensor:uplink_throughput@data_rate _ping=sensor:ping _ping_drop=sensor:ping_drop_rate _downloaded=sensor:download@data_size _uploaded=sensor:upload@data_size _last_boot=sensor:last_restart@timestamp -button:reboot@restart -switch:stowed',
+  'air-quality airthings': '_humidity=sensor.humidity@humidity _pm1=sensor.pm1@pm1 _pm25=sensor.pm25@pm25 _voc=sensor.volatile_organic_compounds_parts@volatile_organic_compounds_parts _temperature=sensor.temperature@temperature _radon=sensor.radon@radon _pressure=sensor.atmospheric_pressure@atmospheric_pressure _noise=sensor.sound_pressure@sound_pressure _illuminance=sensor.illuminance@illuminance',
+  'pet-feeder petkit': '_feeding=binary_sensor:feeding@running _level=sensor:food_left _portions=sensor:times_dispensed _weight=sensor:total_dispensed _planned=sensor:total_planned _error=sensor:error_message _desiccant=sensor:desiccant_left_days _child_lock=switch:child_lock _led=switch:indicator_light -switch:feeding_schedule -button:manual_feed',
+  'portable-ac midea_ac_lan': 'entity=climate:climate_zone1 _tank=binary_sensor:tank_full',
+  'sauna huum': '_humidity=sensor:measured_humidity@humidity entity=climate.dev _temp=climate.dev _target_temp=climate.dev',
+  'pool-robot roborock': '_battery=sensor.battery@battery entity=vacuum:roborock _status=sensor:status@enum',
+  'ups apcupsd': 'entity=sensor:status _charge=sensor.battery@battery _runtime=sensor:time_left@duration _load=sensor:load_capacity _input_voltage=sensor:line_voltage@voltage _output_voltage=sensor:output_voltage@voltage _battery_voltage=sensor:battery_voltage@voltage _nominal_power=sensor:nominal_output_power@power -sensor:nominal_battery_voltage@voltage',
+  'water-meter flo': '_temperature=sensor:water_temperature@temperature _flow=sensor:current_flow_rate@volume_flow_rate _today=sensor:daily_consumption@water _pressure=sensor:water_pressure@pressure -switch:shutoff_valve',
+  'gas-meter youless': '_index=sensor:total_gas_m3@gas -valve:gas_valve@gas',
+  'electric-meter p1_monitor': '_power=sensor:power_consumption@power _tariff=sensor:energy_tariff_period _import_t1=sensor:energy_consumption_low@energy _import_t2=sensor:energy_consumption_high@energy _export_t1=sensor:energy_production_low@energy _export_t2=sensor:energy_production_high@energy _power_l1=sensor:power_consumed_phase_l1@power _voltage_l1=sensor:voltage_phase_l1@voltage _current_l1=sensor:current_phase_l1@current _power_l2=sensor:power_consumed_phase_l2@power _voltage_l2=sensor:voltage_phase_l2@voltage _current_l2=sensor:current_phase_l2@current _power_l3=sensor:power_consumed_phase_l3@power _voltage_l3=sensor:voltage_phase_l3@voltage _current_l3=sensor:current_phase_l3@current -sensor:power_production@power -sensor:power_produced_phase_l1@power',
+  'smoke-detector matter': '_battery=sensor.battery@battery _temperature=sensor:outdoor_temperature@temperature _smoke=binary_sensor.smoke@smoke _test=binary_sensor:test_in_progress@running _fault=binary_sensor:hardware_fault@problem -siren:siren -button:self_test',
+  'pet-fountain petkit': '_battery=sensor:battery_level@battery entity=binary_sensor:water_pump_running@running _low_water=binary_sensor:lack_warning@problem _filter=sensor:filter_percent _drinking=binary_sensor:pet_detected@occupancy _mode=select:working_mode _light=light:light',
+  'soundbar sonos': 'entity=media_player.speaker@speaker _subwoofer_gain=number:sub_gain _bass=number:bass _treble=number:treble _rear=number:surround_level',
+  'mini-pc system_bridge': '_power=sensor:power_usage@power _cpu=sensor:load _ram=sensor:memory_used_percentage _net_down=sensor:network_download_rate@data_rate _net_up=sensor:network_upload_rate@data_rate _uptime=sensor:boot_time@timestamp -sensor:cpu_power_package@power -button:reboot@restart',
+  'raspberry-pi systemmonitor': '_cpu=sensor:processor_use _cpu_temp=sensor:processor_temperature@temperature _ram=sensor:memory_use_percent _ram_free=sensor:memory_free@data_size _disk=sensor:disk_use_percent _net_down=sensor:throughput_network_in@data_rate _net_up=sensor:throughput_network_out@data_rate _data_down=sensor:network_in@data_size _data_up=sensor:network_out@data_size _uptime=sensor.uptime@uptime',
+  'nas asustor': '_volume=sensor:volume_status _volume_used=sensor:volume_usage _cpu=sensor:cpu_usage _ram=sensor:memory_usage _uptime=sensor:uptime _update=update:adm',
+  'scale withings': '_weight=sensor.weight@weight _fat_ratio=sensor:fat_ratio _fat_mass=sensor:fat_mass@weight _muscle_mass=sensor:muscle_mass@weight _bone_mass=sensor:bone_mass@weight _heart_pulse=sensor:heart_pulse _weight_goal=sensor:weight_goal@weight -sensor:fat_mass_for_segments_left_arm@weight',
+  'thermo-heater osoenergy': '_power=sensor.power@power entity=water_heater.dev _temp=sensor:temperature_top@temperature _temp_bottom=sensor:temperature_low@temperature hot_water_volume=sensor:v40_min@volume',
+  'smart-tap gardena_bluetooth': '_battery=sensor.battery@battery _temperature=sensor:water_temperature@temperature entity=valve.water@water _flow=sensor:flow_statistics_current@volume_flow_rate _total=sensor:flow_statistics_overall@water _remaining=sensor:remaining_open_timestamp _duration=number:manual_watering_time@duration _pressure=sensor:tank_pressure@pressure _moisture=sensor.moisture@moisture -switch:other',
+  'water-valve watergate': '_temperature=sensor:water_temperature@temperature entity=valve.water@water _flow=sensor.volume_flow_rate@volume_flow_rate _total=sensor:water_meter_volume@water _pressure=sensor:water_pressure@pressure',
+  'water-softener ecowater_softener': '_flow=sensor.water_flow@volume_flow_rate _capacity=sensor.water_available@water _salt=sensor.salt_level_percentage _salt_days=sensor.days_until_out_of_salt _today=sensor.water_used_today@water _regen_days=sensor.days_since_last_recharge _last_regen=sensor.last_recharge_date@date entity=sensor.recharge_status',
+  'camera reolink': '_camera=camera:sub _motion=binary_sensor.motion@motion _person=binary_sensor:person@motion _animal=binary_sensor:pet@motion _vehicle=binary_sensor:vehicle@motion _sd=sensor:sd_storage _night=sensor:day_night_state@enum -binary_sensor:crossline_person -siren:siren',
+  'nvr unifiprotect': '_disk_used=sensor:storage_utilization',
+  'water-filter drop_connect': '_filter=sensor:cart1 _filter_2=sensor:cart2 _filter_3=sensor:cart3',
+  'irrigation hydrawise': '_rain=binary_sensor:rain_sensor@moisture _today=sensor:daily_total_water_use@water _next=sensor:next_cycle@timestamp -valve:zone@water -switch:manual_watering',
+  'perfume-diffuser rituals_perfume_genie': '_battery=sensor.battery@battery entity=switch:fan _intensity=number:perfume_amount _perfume=sensor:perfume _level=sensor:fill _cartridge=binary_sensor:cartridge _room_size=select:room_size_square_meter _charging=binary_sensor.battery_charging@battery_charging',
+  'food-recycler dreame_sf25': '_power=sensor:power@power _energy=sensor:energy@energy _temperature=sensor:temperature@temperature _humidity=sensor:humidity@humidity _status=sensor:status _running=binary_sensor:running@running _program=select:program _time=sensor:remaining_time@duration _error=sensor:error@enum _lid=binary_sensor:lid@opening _filter=sensor:carbon_filter_pct _filter_days=sensor:carbon_filter_days@duration _child_lock=switch:child_lock _silent=switch:silent_mode -switch:power -button:start',
+  'rain-gauge weatherflow_cloud': '_hour=sensor:precip_accum_last_1hr@precipitation _day=sensor:precip_accum_local_day@precipitation',
+  'bbq-thermometer meater': 'entity=sensor:internal@temperature _ambient=sensor:ambient@temperature _time=sensor:cook_time_remaining@timestamp',
+  'litter-box petkit': '_status=sensor:litter_state _occupied=binary_sensor:toilet_occupied@occupancy _error=sensor:error_message _waste_full=binary_sensor:waste_bin@problem _no_litter=binary_sensor:sand_lack@problem _litter_level=sensor:litter_level _litter_weight=sensor:litter_weight@weight _odor_days=sensor:odor_eliminator_n50_left_days _times_used=sensor:times_used _spray_liquid=sensor:purifier_liquid _last_cat=sensor:last_used_by _last_event=sensor:litter_last_event _light=light:light -switch:power -button:action_dump_litter',
+  'weather-station weatherflow_cloud': '_pressure=sensor:barometric_pressure@atmospheric_pressure _wind_speed=sensor.wind_speed@wind_speed _wind_bearing=sensor:wind_direction@wind_direction _temp_out=sensor:air_temperature@temperature _hum_out=sensor:relative_humidity@humidity _rain_day=sensor:precip_accum_local_day@precipitation',
+  'humidifier vesync': 'entity=humidifier:vesync@humidifier humidity=sensor.humidity@humidity temperature=sensor:current_temp@temperature low_water=binary_sensor:water_lacks@problem',
+  'zigbee-coordinator smlight': '_ethernet=binary_sensor:ethernet _temp_core=sensor:core_temperature@temperature _temp_zigbee=sensor:zigbee_temperature@temperature',
+  'wall-tablet fully_kiosk': '_battery=sensor.battery@battery _brightness=number:screen_brightness',
+  'breezer duco': '_humidity=sensor.humidity@humidity _status=fan:ventilation _outdoor_temp=sensor:outdoor_air_temperature@temperature _temp=sensor:supply_air_temperature@temperature _filter=binary_sensor:diagnostic_filter@problem',
+  'video-doorbell ring': '_battery=sensor.battery@battery _camera=camera:live_view _ring=event:ding _chime=switch:in_home_chime _light=light:light',
+  'laser-engraver xtool': '_status=sensor:status@enum _cover=binary_sensor:cover_open _alarm=binary_sensor:alarm _progress=sensor:task_progress _task_time=sensor:task_time _last_job=sensor:last_job_time _hours=sensor:working_time _sessions=sensor:session_count _ink_cyan=sensor:ink_cyan _ink_magenta=sensor:ink_magenta _ink_yellow=sensor:ink_yellow _ink_black=sensor:ink_black _light=light:fill_light _camera=camera:camera+camera:camera_closeup+camera:camera_deep -button:pause -button:cancel',
+  'trv tado': '_humidity=sensor.humidity@humidity entity=climate:tado _window=binary_sensor.window@window _child_lock=switch:child_lock',
+  'reef-aquarium esphome': '_power=sensor.power@power _temperature=sensor.temperature@temperature _ph=sensor.ph@ph _light=light.a+light.b -switch.return_pump',
+  'diesel-heater x': '_status=climate _power=sensor.power@power -switch.pump',
+  'foot-massager plug': '_power=sensor.power@power _energy=sensor:energy_today@energy -switch@outlet',
+  'hue-sync-box huesyncbox': '_sync=switch:light_sync _brightness=number:brightness _area=select:entertainment_area _intensity=select:intensity _mode=select:sync_mode _input=select:hdmi_input _led=select:led_indicator_mode -switch:power -sensor:hdmi1_status',
+  'door-sensor zha': 'entity=binary_sensor@door _battery=sensor.battery@battery -binary_sensor@tamper',
+  'motion-sensor hue': 'entity=binary_sensor@motion _battery=sensor.battery@battery _temperature=sensor.temperature@temperature _illuminance=sensor.illuminance@illuminance -switch.motion_sensor_enabled',
+  'barrier x': 'entity=cover _power=sensor.power@power -button.open -button.stop -switch.pedestrian',
+  'sliding-gate x': 'entity=cover _power=sensor.power@power -button.open -button.stop -switch.pedestrian',
+  'swing-gate x': 'entity=cover _power=sensor.power@power -button.open -button.stop -switch.pedestrian',
+  'garage-door x': 'entity=cover _power=sensor.power@power -button.open -button.stop -switch.pedestrian',
+  'water-pump x': 'entity=binary_sensor@running _power=sensor.power@power _flow=sensor.flow@volume_flow_rate _pressure=sensor.pressure@pressure _fault=binary_sensor@problem -switch.pump',
+  'industrial-pump x': 'entity=binary_sensor@running _power=sensor.power@power _flow=sensor.flow@volume_flow_rate _pressure=sensor.pressure@pressure _fault=binary_sensor@problem -switch.pump',
+  'sump-pump x': 'entity=binary_sensor@running _power=sensor.power@power _flow=sensor.flow@volume_flow_rate _pressure=sensor.pressure@pressure _fault=binary_sensor@problem -switch.pump',
+  'rainwater-tank x': '_distance=sensor.distance@distance _temp=sensor.temperature@temperature -switch.pump -valve.mains',
+  'underfloor-heating x': 'entity=climate _temp=climate _target_temp=climate _floor_temp=sensor.floor_temperature@temperature _power=sensor.power@power -switch.relay',
+  'light-bulb x': 'entity=light _power=sensor.power@power _energy=sensor:energy_today@energy -switch.auto_update',
+  'led-strip wled': 'entity=light:main -light:segment -switch:sync_send',
+  'star-projector x': 'entity=light -switch.laser',
+  'sliding-curtain x': 'entity=cover -button.stop',
+  'roller-shutter x': 'entity=cover _power=sensor.power@power -button.open -button.my_position',
+  'awning x': 'entity=cover _rain=binary_sensor:rain_sensor@moisture _wind=sensor.wind_speed@wind_speed _lux=sensor.illuminance@illuminance _temperature=sensor.temperature@temperature',
+  'roof-window velux': 'entity=cover@window _rain=binary_sensor:rain_sensor@moisture',
+  'room-climate x': '_temperature=sensor.temperature@temperature _humidity=sensor.humidity@humidity _climate=climate _window=binary_sensor@window -sensor:device_temperature@temperature',
+  'mailbox x': '_door=binary_sensor@door _battery=sensor.battery@battery',
+  'smart-lock x': 'entity=lock _battery=sensor.battery@battery _door=binary_sensor@door _battery_critical=binary_sensor@battery -button.unlatch',
+  'cat-flap surepetcare': '_battery=sensor.battery@battery -lock.locked_in -lock.locked_out',
+  'leak-detector x': '_leak=binary_sensor.a@moisture+binary_sensor.b@moisture _battery=sensor.battery@battery -siren.siren -valve.main',
+  'tv-box androidtv': 'entity=media_player _remote=remote',
+  'htpc kodi': 'entity=media_player',
+  'poe-switch omada': '_voltage=sensor.voltage@voltage -switch:poe -button:power_cycle',
+  'water-softener-generic ecowater': '_salt=sensor.salt_level_percentage -button.recharge_now',
+  'gas-cylinder x': '_battery=sensor.battery@battery',
+  'plant-monitor xiaomi_ble': '_moisture=sensor.moisture@moisture _conductivity=sensor.conductivity@conductivity _brightness=sensor.illuminance@illuminance _temperature=sensor.temperature@temperature',
+  'co2-monitor aranet': '_co2=sensor.carbon_dioxide@carbon_dioxide _pressure=sensor.pressure@pressure _temperature=sensor.temperature@temperature _humidity=sensor.humidity@humidity',
+  'barometer x': '_pressure=sensor.pressure@atmospheric_pressure _temperature=sensor.temperature@temperature',
+  'chicken-coop x': '_door=cover _temperature=sensor.temperature@temperature -button.open',
+  'fan-heater x': '_status=climate _temp=climate _target_temp=climate _power=sensor.power@power -switch.oscillation',
+  'heated-blanket x': '_status=climate -switch.preheat',
+  'simple-switch x': 'entity=switch@outlet _power=sensor.power@power -switch:child_lock -switch:led',
+  'heat-meter landisgyr': '_energy=sensor.heat_usage_gj@energy _water_volume=sensor.volume_usage@volume -sensor.heat_previous_year_gj@energy',
+  'oven-hob x': 'power=sensor.power@power energy=sensor:energy_today@energy -switch:power',
+  'dishwasher home_connect': 'entity=sensor:operation_state remaining=sensor:program_finish_time@timestamp progress=sensor:program_progress program=select:active_program door=sensor:door -switch:power -select:selected_program -button:start',
+  'dryer smartthings': 'entity=sensor:dryer_machine_state remaining=sensor:completion_time@timestamp phase=sensor:dryer_job_state power=sensor.power@power -switch',
+  'oven smartthings': 'entity=sensor:oven_machine_state temperature=sensor.temperature@temperature status_2=sensor:oven_machine_state_cavity_01 temperature_2=sensor:oven_temperature_cavity_01@temperature target_temperature=sensor:oven_setpoint@temperature program=sensor:oven_mode',
+  'oven electrolux': 'temperature=sensor:upperoven_display_temperature@temperature temperature_2=sensor:bottomoven_display_temperature@temperature remaining_2=sensor:bottomoven_time_left@duration -sensor:food_probe_temperature@temperature',
+  'oven lg_thinq': 'entity=sensor.r_upper_state:current_state_for_location status_2=sensor.r_lower_state:current_state_for_location target_temperature=number.r_upper_target:target_temperature_for_location target_temperature_2=number.r_lower_target:target_temperature_for_location remaining_2=sensor.r_lower_remaining:remain_for_location',
+  'hob lg_thinq': 'zone_1=sensor.h_left_front_power:power_level_for_location zone_4=sensor.h_right_rear_power:power_level_for_location -switch:operation_power',
+  'range-hood home_connect': 'speed=select:venting_level light=light:cooking_lighting entity=fan:air_conditioner -light:ambient_light',
+  'air-fryer vesync': 'entity=sensor:cook_status remaining=sensor:cook_end_time@timestamp temperature=sensor:current_temp@temperature',
+  'fridge home_connect': 'temperature=number:refrigerator_setpoint_temperature@temperature freezer_temperature=number:freezer_setpoint_temperature@temperature door=binary_sensor:refrigerator_door@door freezer_door=binary_sensor:freezer_door@door -switch:refrigerator_super_mode',
+  'wine-cooler liebherr': 'temperature=sensor:top_zone@temperature zone2_temperature=sensor:bottom_zone@temperature',
+  'chest-freezer midea': 'temperature=sensor:freezer_actual_temp@temperature door=binary_sensor:freezer_door@door',
+  'water-heater osoenergy': 'entity=water_heater hot_water_volume=sensor:v40_min@volume -sensor:tapping_capacity@energy',
+  'pellet-stove fumis': 'entity=climate power_level=number:power_level pellet_level=sensor:fuel_quantity -sensor:combustion_chamber_temperature@temperature -sensor:power_output@power',
+  'heat-pump melcloud': 'entity=climate temperature=sensor:room_temperature@temperature -sensor:outside_temperature@temperature',
+  'radiator tado': 'entity=climate window=binary_sensor@window -switch:child_lock',
+  'fan x': 'entity=fan',
+  'ceiling-fan x': 'entity=fan light=light',
+  'vmc duco': 'entity=fan:ventilation',
+  'air-purifier xiaomi_miio': 'entity=fan pm25=sensor.pm25@pm25 filter=sensor:filter_life_remaining -switch:child_lock',
+  'dehumidifier tuya': 'entity=humidifier tank_full=binary_sensor:tankfull@problem humidity=sensor:humidity@humidity',
+  'wet-vacuum roborock': 'entity=vacuum clean_water=binary_sensor:clean_box_empty dirty_water=binary_sensor:dirty_box_full',
+  'projector-screen x': 'entity=cover -button.my_position',
+  'garland x': 'entity=light',
+  'smart-plug tplink': 'entity=switch:state power=sensor.power@power voltage=sensor.voltage@voltage -switch:led -switch:auto_update_enabled',
+  'smart-plug strip': 'power=sensor.power@power -switch.outlet_1@outlet -switch.outlet_2@outlet',
+  'power-strip x': 'power=sensor:total_power@power -switch.outlet_1@outlet -switch.outlet_2@outlet',
+  'pool-pump neopool': 'ph=sensor.ph@ph orp=sensor:measure_rx -sensor:measure_cl -switch:filtration',
+  'dosing-pump x': 'ph=sensor.ph@ph -switch.pump',
+  'solar solarlog': 'power=sensor:power_ac@power energy=sensor:yield_day@energy -sensor:total_power@power -sensor:consumption_ac@power',
+  'solar tuya': 'power=sensor:total_pv_power@power -sensor:battery_power@power',
+  'printer brother': 'entity=sensor:printer_status counter=sensor:page_counter ink_black=sensor:black_toner_remaining ink_cyan=sensor:cyan_toner_remaining -sensor:black_drum_remaining_life',
+  'phone-charger mobile_app': 'entity=sensor.pocket_battery_state@enum entity_activity=sensor.pocket_activity battery_level=sensor.pocket_battery_level@battery',
+  'treadmill ftms': 'speed=sensor:speed_instant distance=sensor:distance_total heart_rate=sensor:heart_rate calories=sensor:energy_total incline=sensor:inclination usage_time=sensor:time_elapsed -sensor:power_instant@power',
+  'beer-tap lg_thinq': 'entity=sensor:current_state -sensor:beer_remain',
+  'printer-3d bambu_lab': 'entity=sensor:print_status ams=sensor.a1_tray_1:tray^1+sensor.a1_tray_2:tray^1+sensor.a1_tray_10:tray^1 camera=camera:camera nozzle_temperatures=sensor:left_nozzle_temp@temperature+sensor:right_nozzle_temp@temperature -sensor:target_nozzle_temp@temperature -button:stop -switch:power',
+  'nas synology_dsm': '_cpu=sensor:cpu_total_load _ram=sensor:memory_real_usage _temp=sensor.box_temperature@temperature _volume=sensor.box_volume_1_status:volume_status^1+sensor.box_volume_2_status:volume_status^2 _volume_used=sensor.box_volume_1_used:volume_percentage_used^1+sensor.box_volume_2_used:volume_percentage_used^2 _drive_1=sensor.box_drive_1_status:disk_status^3 _drive_1_temp=sensor.box_drive_1_temperature@temperature^3 _drive_2=sensor.box_drive_2_status:disk_status^4 _security=binary_sensor:status@safety -button.reboot@restart -button:shutdown',
+  'electric-meter homewizard': '_power=sensor.power@power _power_l1=sensor.power_phase_1:active_power_phase_w@power _power_l2=sensor.power_phase_2:active_power_phase_w@power _import_t1=sensor.energy_import_tariff_1:total_energy_import_tariff_kwh@energy _index=sensor:total_energy_import_kwh@energy -sensor:active_production_power_w@power',
+  'water-softener drop_connect': '_flow=sensor:current_flow_rate@volume_flow_rate _capacity=sensor:capacity_remaining@water _today=sensor:water_used_today@water -switch:water -switch:bypass',
+  'nas unraid': '_volume=sensor:array_state _volume_used=sensor:array_usage -binary_sensor:parity_valid@problem -button:parity_check_start_correct'
+ };
+ const real=(k)=>{const t=`appliance-${k}-card`;return window.__acHasReal(t)||customElements.get(t)}, rulesOf=(k)=>window.applianceDeviceRules(`appliance-${k}-card`,real(k)), fill=window.applianceDeviceFill;
+ const world=(txt)=>{const h={entities:{},states:{},devices:{d:{id:'d',name:'Box'}}},want={},never=[]; let n=0;
+  for(const tok of txt.split(' ')) {const [,opt,list]=/^(-|\w+=)(.*)$/.exec(tok);
+   const ids=list.split('+').map(x=>{const m=/^(\w+)(?:\.(\w+))?(?::(\w+))?(?:@(\w+))?(?:\^(\d+))?$/.exec(x), old=Object.values(h.entities).find(e=>e.src===x); if(old&&opt!=='-') return old.entity_id;
+    const id=`${m[1]}.${m[2]?m[2]:'e'+(++n)}`, dev=m[5]?'k'+m[5]:'d'; if(m[5]) h.devices[dev]={id:dev,via_device_id:'d'};
+    h.entities[id]={src:x,entity_id:id,device_id:dev,platform:'x',...(m[3]?{translation_key:m[3]}:{})}; h.states[id]=mk(id,'1',m[4]?{device_class:m[4]}:{}); return id;});
+   if(opt==='-') never.push(...ids); else want[opt.slice(0,-1).replace(/^_/,'entity_')]=ids.length>1?ids:ids[0];}
+  return {h,want,never};};
+ const TAGS=[...new Set(window.customCards.map(c=>c.type).concat('appliance-water-softener-generic-card'))]; // this one is not in the card picker
+ const flat=(v)=>[].concat(v||[]), same=(a,b)=>JSON.stringify(flat(a))===JSON.stringify(flat(b));
+ const bad=[],mine=[];
+ for(const [n,txt] of Object.entries(FX)) {const [k,pf]=n.split(' '), rules=rulesOf(k), {h,want,never}=world(txt); Object.values(h.entities).forEach(e=>e.platform=pf);
+  if(!rules) {bad.push(n+': no rules'); continue;}
+  const c=fill(rules,{device:'d'},h), all=Object.entries(c).filter(([o])=>o!=='device').flatMap(([,v])=>flat(v));
+  for(const [o,v] of Object.entries(want)) if(!same(c[o],v)) bad.push(`${n}: ${o}=${c[o]} instead of ${v}`);
+  for(const i of never) if(all.includes(i)) bad.push(`${n}: took ${i} ${h.entities[i].src}`);
+  // what is written by hand wins, false keeps an option empty
+  const u=fill(rules,{device:'d',...Object.fromEntries(Object.keys(rules).map(o=>[o,'sensor.mine']))},h), f=fill(rules,{device:'d',...Object.fromEntries(Object.keys(rules).map(o=>[o,false]))},h);
+  if(Object.keys(rules).some(o=>u[o]!=='sensor.mine'||f[o])) mine.push(n);}
+ ok('device: the entities of a real integration, card by card',!bad.length,bad.join(' ; ')); ok('device: written by hand or false, card by card',!mine.length,mine.join(' '));
+ // a device full of dangerous entities: only the cards about a switch, a lock, a cover or a valve take one, and only that one
+ {const E1={},S1={}; for(const d of ['switch','lock','cover','valve','button','input_button','siren','script','alarm_control_panel']) {const i=`${d}.main`; E1[i]={entity_id:i,device_id:'d',platform:'x'}; S1[i]=mk(i,'on');}
+  const got={}, tags=TAGS; for(const t of tags) {const k=t.replace(/^appliance-|-card$/g,''), r=rulesOf(k); if(!r) continue; const c=fill(r,{device:'d'},{entities:E1,states:S1,devices:{}}); for(const [o,v] of Object.entries(c)) if(o!=='device') (got[[].concat(v).join('+')]??=[]).push(k+'.'+o);}
+  {const no=tags.map(t=>t.replace(/^appliance-|-card$/g,'')).filter(k=>!rulesOf(k)).sort().join(' '); ok('device: every card about a device has it',no==='alarm-keypad anemometer card energy-monitor gateway kitchen-timer poubelle solar-house tesla toothbrush weather',no);}
+  const list=(x)=>(got[x]||[]).map(s=>s.replace(/\.entity$/,'')).sort().join(' ');
+  ok('device: switches',list('switch.main')==='simple-switch smart-plug',list('switch.main')); ok('device: locks',list('lock.main')==='smart-lock',list('lock.main')); ok('device: valves',list('valve.main')==='smart-tap water-valve',list('valve.main'));
+  ok('device: covers',list('cover.main')==='awning barrier chicken-coop.entity_door double-awning garage-door pergola projector-lift projector-screen roller-shutter roof-window sliding-curtain sliding-gate swing-gate swing-shutter venetian-blind window',list('cover.main'));
+  ok('device: never a button, a siren, a script or an alarm',!Object.keys(got).some(x=>/button|siren|script|alarm/.test(x)),Object.keys(got).join(' '));}
+ // every search is understood (a step that is not would be dropped in silence)
+ {const wrong=[]; for(const t of TAGS) {const r=rulesOf(t.replace(/^appliance-|-card$/g,'')); for(const [o,x] of Object.entries(r||{})) if(x&&window.applianceDeviceParse(x).length<x.split(';').length) wrong.push(t+' '+o);} ok('device: every search is valid',!wrong.length,wrong.join(' ; '));}
+ // a device alone is enough to configure every card
+ {const err=[]; for(const t of TAGS) {if(!rulesOf(t.replace(/^appliance-|-card$/g,''))) continue; try{document.createElement(t).setConfig({type:'custom:'+t,device:['d']});}catch(e){err.push(t+': '+e.message);}} ok('device: enough by itself in every card',!err.length,err.join(' ; '));}
+ // oven + hob: one device (a range) goes to both drawings, two devices do not, each side can have its own
+ {const reg=E('r',[['sensor.r_oven','oven_machine_state'],['sensor.r_w']]), st=[mk('sensor.r_oven','running'),mk('sensor.r_w','2000',DC('power'))], kids=(cfg)=>{const {el}=dv('oven-hob',cfg,reg,st); return ['oven','hob'].map(k=>[].concat(el.shadowRoot.querySelector(`appliance-${k}-card`)?._config?.device||[]).join('+')).join(' ');};
+  const a=kids({device:'r'}), b=kids({device:['r','p']}), c=kids({oven:{device:'r'},hob:{device:'p'}}); ok('device: oven + hob',a==='r r'&&b===' '&&c==='r p',[a,b,c].join(' / '));}
+ {let e=''; try{const el=document.createElement('appliance-breezer-card'); el.setConfig({device:'d'}); document.getElementById('g').appendChild(el); el.hass=hassOf([],'en');}catch(x){e=x.message;} ok('breezer: nothing known, no error',!e,e);}
  // visual editors: the field is there
  for(const k of ['washer','xbox-one']) {const f=customElements.get(`appliance-${k}-card`).getConfigForm(); ok('device: field in the editor of '+k,f.schema.some(x=>x.name==='device'&&x.selector.device.multiple)&&[f.computeLabel({name:'device'}),f.computeHelper({name:'device'})].every(x=>x&&!/device|help/.test(x))&&f.computeHelper({name:'device'}).length>40&&f.computeHelper({name:'power'})===undefined,f.computeLabel({name:'device'})+' / '+f.computeHelper({name:'device'}));}
 }

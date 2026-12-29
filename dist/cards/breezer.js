@@ -150,6 +150,14 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 
   const Base = window.ApplianceStandaloneBase || HTMLElement;
   class ApplianceBreezerCard extends Base {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        _: 'humidity energy', entity_power: 'sensor@power!heater+one', entity_status: 'fan;climate', entity_outdoor_temp: 'sensor@temperature:outdoor_air_temperature|outdoor_air|outside_temperature|outside_air_temperature',
+        entity_temp: 'sensor@temperature:supply_air_temperature|supply_air|supply_temperature!target', entity_co2: 'sensor@carbon_dioxide', entity_pm25: 'sensor@pm25',
+        entity_filter: 'binary_sensor:diagnostic_filter|air_filter_polluted',
+      };
+    }
     get _config() { return this._c; }
     static getConfigElement() { return document.createElement(TAG + '-editor'); }
     static getStubConfig(hass) {
@@ -189,7 +197,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const pw = this._watts(c.entity_power);
       const known = [c.entity_status, c.entity_switch, c.entity_power, c.entity_co2, c.entity_pm25, c.entity_temp, c.entity_heater, c.entity_damper]
         .some((i) => i && this._ok(this._st(i)));
-      if (!known) return { st: 'unavailable', on: false, heating: false, damperOpen: false, spdPct: 0, co2: NaN, pm25: NaN, filterPct: NaN, alerts: [] };
+      const tc = window.applianceTemp ? window.applianceTemp(this._hass, c) : { conv: (v) => v, toC: (v) => v, unit: '°C' };
+      if (!known) return { st: 'unavailable', on: false, heating: false, damperOpen: false, spdPct: 0, co2: NaN, pm25: NaN, filterPct: NaN, tIn: NaN, tOut: NaN, tc, alerts: [] };
 
       const rawSt = this._ok(s) ? String(s.state).toLowerCase().trim() : '';
       const isClim = s && /^climate\./.test(s.entity_id);
@@ -211,7 +220,6 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         else if (/^(on|open|opened|true|supply|fresh|outside|mixed)$/.test(dmpTxt)) damperOpen = true;
       }
 
-      const tc = window.applianceTemp ? window.applianceTemp(this._hass, c) : { conv: (v) => v, toC: (v) => v, unit: '°C' };
       const tIn = tc.conv(this._num(c.entity_temp), this._st(c.entity_temp));
       const tOut = tc.conv(this._num(c.entity_outdoor_temp), this._st(c.entity_outdoor_temp));
       const heatS = this._st(c.entity_heater);
@@ -371,6 +379,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const bool = (name, def = true) => ({ name, selector: { boolean: {} }, default: def });
       this._form.hass = this._hass; this._form.data = { ...this._c };
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         { name: 'labels', selector: { object: {} } },
         { name: 'icons', selector: { object: {} } },
@@ -400,6 +409,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('compact', false), bool('show_status'), bool('show_controls'), ...TILES.map(([, , , o]) => bool(o)), bool('animations')] },
       ];
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => {
         const l = window.applianceLang(T, this._c, this._hass);
         return T[l]?.[`f_${s.name}`] ?? T.en[`f_${s.name}`] ?? window.applianceEditorLabel(s.name, this._hass);

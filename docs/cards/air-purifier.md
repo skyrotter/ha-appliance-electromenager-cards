@@ -10,6 +10,8 @@ States:
 
 Alerts: **Poor air quality** when `pm25` is above `pm25_max` (35 µg/m³), **Replace the filter** when `filter` is at or below `filter_alert` (10 %), or when a replace-filter `binary_sensor` is on. The knob is then circled in orange.
 
+`device`: choose the device (or several) and the card finds the entities by itself: `power`, `energy`, `cost`, `entity`, `pm25`, `filter`. Never filled by itself, because it can switch, open or restart something: `switch`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 ```yaml
 type: custom:appliance-air-purifier-card
 name: FÖRNUFTIG

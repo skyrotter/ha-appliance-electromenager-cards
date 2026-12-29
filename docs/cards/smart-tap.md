@@ -8,6 +8,8 @@ A Zigbee / Wi-Fi garden tap valve (Sonoff SWV type): black box with a glowing ri
 
 Every entity is optional. Without `entity`, the tap counts as open when `entity_flow` is above `flow_threshold` (0.05 L/min).
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_battery`, `entity_signal`, `entity_temperature`, `entity_power`, `entity_cost`, `entity`, `entity_flow`, `entity_volume`, `entity_today`, `entity_total`, `entity_remaining`, `entity_duration`, `entity_next`, `entity_pressure`, `entity_leak`, `entity_fault`, `entity_rain`, `entity_moisture`. Here the main entity can be the valve or the switch of that device, since the card is about it. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 | Option | What it does |
 |---|---|
 | `entity` | the valve: `valve`, `switch`, `input_boolean`, `cover`, `light`. **Open / Close** button |

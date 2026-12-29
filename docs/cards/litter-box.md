@@ -14,6 +14,8 @@
 - **Inner light** (`entity_light`, a `light` or `switch`): a **Light** button turns it on or off, and when it is on the inside of the window is lit up on the photo.
 - The status sensor is read from its text: `idle`, `cleaning`, `paused`, `maintenance`, `emptying`, `leveling`, `deodorizing`, `error`, and `resetting_device` (the box recalibrating its position after the maintenance mode, shown as "Recalibrating")…
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_status`, `entity_occupied`, `entity_error`, `entity_waste_full`, `entity_no_litter`, `entity_litter_level`, `entity_litter_weight`, `entity_odor_days`, `entity_times_used`, `entity_spray_liquid`, `entity_last_cat`, `entity_last_event`, `entity_light`. Never filled by itself, because it can switch, open or restart something: `button_clean`, `button_pause`, `button_continue`, `button_deodorize`, `button_level`, `button_empty`, `button_maintenance`, `button_maintenance_exit`, `button_reset_n50`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 ```yaml
 type: custom:appliance-litter-box-card
 name: Litter box

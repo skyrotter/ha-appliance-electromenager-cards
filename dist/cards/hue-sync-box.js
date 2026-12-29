@@ -74,6 +74,13 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
   const SELECTS = [['entity_area', 'area'], ['entity_intensity', 'intensity'], ['entity_mode', 'mode'], ['entity_input', 'input'], ['entity_led', 'led']];
 
   class ApplianceHueSyncBoxCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        entity_sync: 'switch:light_sync+set', entity_brightness: 'number:brightness', entity_area: 'select:entertainment_area', entity_intensity: 'select:intensity', entity_mode: 'select:sync_mode',
+        entity_input: 'select:hdmi_input', entity_led: 'select:led_indicator_mode',
+      };
+    }
     get _config() { return this._c; } // nom standard lu par card-mod
     static getConfigElement() { return document.createElement(TAG + '-editor'); }
     static getStubConfig(hass) {
@@ -83,7 +90,7 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
     setConfig(c) {
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
-      if (!c.entity_power && !c.entity_sync && !c.entity_hdmi1) throw new Error('entity_power (or entity_sync) is required');
+      if (!c.entity_power && !c.entity_sync && !c.entity_hdmi1 && !(c.device && c.device.length)) throw new Error('entity_power (or entity_sync) is required');
       this._c = { model: 'top', show_status: true, show_buttons: true, show_selects: true, show_brightness: true, show_hdmi: true, ...c };
       this._built = false;
       if (this._hass) this._render();
@@ -210,6 +217,7 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
       this._form.hass = this._hass;
       this._form.data = this._c;
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: 'top', label: tr.model_top }, { value: 'ports', label: tr.model_ports }] } } },
         { name: 'labels', selector: { object: {} } },
@@ -226,6 +234,7 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_status'), bool('show_buttons'), bool('show_selects'), bool('show_brightness'), bool('show_hdmi'), bool('animations')] },
       ];
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => window.applianceEditorLabel(s.name === 'model' ? 'sync_box_model' : s.name, this._hass);
     }
   }

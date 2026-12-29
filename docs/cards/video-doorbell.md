@@ -4,7 +4,7 @@ Animated smart video doorbell with ringing LED halo and bell waves, camera snaps
 
 ## Choose the device
 
-`device`: choose the device (or several) and the card finds the entities below by itself. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_battery`, `entity_signal`, `entity_camera`, `entity_ring`, `entity_last_ring`, `entity_motion`, `entity_person`, `entity_package`, `entity_charging`, `entity_chime`, `entity_light`. Never filled by itself, because it can switch, open or restart something: `entity_lock`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
 
 ## Example configuration
 

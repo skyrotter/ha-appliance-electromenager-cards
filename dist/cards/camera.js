@@ -157,6 +157,16 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 
   /* ---------------- Caméra ---------------- */
   class ApplianceCameraCard extends Base {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        entity_camera: 'camera:live_view;camera!recording|package|snapshot|snapshots|thumbnail',
+        entity_motion: 'binary_sensor@motion:motion;binary_sensor@motion!person|vehicle|pet|animal|face|package|baggage|region|crossing|detection|pir+one',
+        entity_person: 'binary_sensor:person|person_detected!crossline|intrusion|linger|detections|tracking', entity_animal: 'binary_sensor:animal|pet|animal_detected!crossline|intrusion|linger|detections|tracking',
+        entity_vehicle: 'binary_sensor:vehicle|vehicle_detected!crossline|intrusion|linger|detections|tracking', entity_connected: 'binary_sensor@connectivity!broken+one', entity_sd: 'sensor:sd_storage',
+        entity_night: 'sensor:day_night_state;binary_sensor:is_dark',
+      };
+    }
     static get DEFAULTS() { return { model: 'dome', show_status: true }; }
     static get NAME() { return 'name_camera'; }
     static get CLS() { return 'cam'; }
@@ -207,6 +217,13 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 
   /* ---------------- NVR ---------------- */
   class ApplianceNvrCard extends Base {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        _: 'power energy', entity_disk_problem: 'binary_sensor@problem:disk_error|disk_full', entity_disk_used: 'sensor:storage_utilization|hdd_storage',
+        entity_archive_start: 'sensor:oldest_recording', entity_uptime: 'sensor:uptime;sensor@uptime', entity_cpu: 'sensor:cpu_utilization|cpu_usage',
+      };
+    }
     static get DEFAULTS() { return { disk_low: 10, cpu_high: 85, show_status: true }; }
     static get NAME() { return 'name_nvr'; }
     static get CLS() { return 'nvr'; }
@@ -285,6 +302,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       }
       this._form.hass = this._hass; this._form.data = { ...this._c };
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } }, { name: 'labels', selector: { object: {} } },
         ...this.top(),
         { name: 'image', selector: { text: {} } },
@@ -298,6 +316,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [{ name: 'show_status', selector: { boolean: {} }, default: true }, { name: 'compact', selector: { boolean: {} }, default: false }, { name: 'animations', selector: { boolean: {} }, default: true }, ...this.flags().map((name) => ({ name, selector: { boolean: {} }, default: true }))] },
       ];
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => { const l = window.applianceLang(T, this._c, this._hass), k = this.labelKey ? this.labelKey(s.name) : s.name; return T[l][`f_${k}`] ?? T.en[`f_${k}`] ?? window.applianceEditorLabel(s.name, this._hass); };
     }
   }

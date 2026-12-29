@@ -10,6 +10,8 @@ Four cards driven by a smart plug (`power`), with an optional `entity` and `swit
 
 ![Tower only and monitors cards](../monitors-pc-tower.gif)
 
+`device`: choose the device (or several) and the card finds the entities by itself: `power`, `energy`, `cost`, `temperature`, `humidity`, `entity` (towel dryer); `power`, `energy`, `cost`, `temperature` (server rack); `power`, `energy`, `cost` (desktop pc, monitor, laptop). Never filled by itself, because it can switch, open or restart something: `switch`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 ```yaml
 type: custom:appliance-towel-dryer-card
 power: sensor.towel_rail_power

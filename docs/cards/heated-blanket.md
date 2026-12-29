@@ -6,6 +6,8 @@
 
 Every entity is optional: a smart plug with a power sensor is enough for a conventional blanket (`entity_power` alone gives the state).
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_power`, `entity_energy`, `entity_cost`, `entity_status`, `entity_temp`, `entity_target_temp`. Never filled by itself, because it can switch, open or restart something: `entity_switch`, `entity_switch2`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 | Option | What it does |
 |---|---|
 | `entity_status` | status: `switch` / `input_boolean` (on / off), `climate` (`hvac_action`: heating, idle, off) or a text sensor. Used for the toggle button too, unless `entity_switch` is set |

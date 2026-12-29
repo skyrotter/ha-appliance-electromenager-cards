@@ -16,6 +16,8 @@ States: off, idle, running, very active (CPU above `cpu_busy` or high throughput
 
 ## Options
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_volume`, `entity_volume_used`, `entity_volume_free`, `entity_cpu`, `entity_ram`, `entity_temp`, `entity_net_down`, `entity_net_up`, `entity_uptime`, `entity_security`, `entity_update`, `entity_drive_1` to `entity_drive_8`, `entity_drive_1_temp` to `entity_drive_8_temp`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 Every value tile can be hidden with its `show_…` option, and `language: fr|en|de|it|es|nb|nl|pl|ro|ru|sr|sr-Latn` forces the language.
 
 - `entity` (optional on / off: ping, switch)

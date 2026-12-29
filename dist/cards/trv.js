@@ -393,6 +393,13 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
   const TILES = [['temperature', 'mdi:thermometer', 'show_temperature'], ['valve', 'mdi:valve', 'show_valve'], ['battery', 'mdi:battery', 'show_battery'], ['window', 'mdi:window-closed-variant', 'show_window'], ['child_lock', 'mdi:lock', 'show_child_lock']];
 
   class ApplianceTrvCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        _: 'humidity battery', entity: 'climate', entity_window: 'binary_sensor@window;binary_sensor:window|open_window',
+        entity_valve_position: 'sensor:valve_position|valve_opening|pi_heating_demand', entity_child_lock: 'switch/lock:child_lock+set',
+      };
+    }
 
     // config exposée sous le nom standard : card-mod (findConfig) lit node.config / node._config
     get _config() { return this._c; }

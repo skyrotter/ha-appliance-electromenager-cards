@@ -37,6 +37,8 @@ power: sensor.switch_plug_power
 
 ## Options
 
+`device`: choose the device (or several) and the card finds the entities by itself: `power`, `energy`, `cost`. Never filled by itself, because it can switch, open or restart something: `switch`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 ```yaml
 type: custom:appliance-switch2-card
 name: Switch 2

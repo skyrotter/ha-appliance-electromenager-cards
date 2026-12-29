@@ -10,6 +10,8 @@ Every entity is optional.
 
 ## Options
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_power`, `entity`, `entity_room_temp`, `entity_co`. Never filled by itself, because it can switch, open or restart something: `entity_switch`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 - `model`: `ventless` | `vented`
 - `entity`: fireplace on / off (binary_sensor, switch, climate…). Without it, the fireplace is on when `entity_temp` is above `burning_temp` (default 50 °C / 122 °F)
 - `entity_switch`: entity used by the **Light / Turn off** button (switch, climate, button, script…). Without it, the button uses `entity` when it can be controlled. A button or a script is pressed the same way to light and to turn off

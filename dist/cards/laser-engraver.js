@@ -127,6 +127,15 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
   const BTNS = [['entity_pause', 'pause', 'mdi:pause'], ['entity_resume', 'resume', 'mdi:play'], ['entity_cancel', 'cancel', 'mdi:stop'], ['entity_fan', 'fan', 'mdi:fan', 1], ['entity_light', 'light', 'mdi:lightbulb', 1]];
 
   class ApplianceLaserEngraverCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        _: 'power energy', entity_status: 'sensor:status', entity_cover: 'binary_sensor:cover_open', entity_alarm: 'binary_sensor:alarm', entity_fire: 'event:uv_fire_alarm',
+        entity_progress: 'sensor:task_progress|job_progress', entity_task_time: 'sensor:task_time', entity_last_job: 'sensor:last_job_time', entity_hours: 'sensor:working_time',
+        entity_sessions: 'sensor:session_count', entity_ink_cyan: 'sensor:ink_cyan|inkjet_ink_cyan', entity_ink_magenta: 'sensor:ink_magenta|inkjet_ink_magenta',
+        entity_ink_yellow: 'sensor:ink_yellow|inkjet_ink_yellow', entity_ink_black: 'sensor:ink_black|inkjet_ink_black', entity_light: 'light:fill_light|light;light+one', entity_camera: 'camera+all',
+      };
+    }
     static getConfigElement() { return document.createElement(TAG + '-editor'); }
     static getStubConfig(hass) {
       const all = (hass && hass.states) || {}, reg = (hass && hass.entities) || {}, mine = Object.keys(all).filter((i) => reg[i] && /xtool/.test(reg[i].platform || ''));
@@ -275,6 +284,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const BT = ['button', 'input_button', 'script'], SW = ['switch', 'input_boolean', 'light', 'fan'], shows = [...TILES.map(([k]) => k), 'ink'];
       this._form.hass = this._hass; this._form.data = { ...this._c, ...(typeof this._c.entity_camera === 'string' ? { entity_camera: [this._c.entity_camera] } : {}) };
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: '', label: t('m_drawing') }, { value: 'xtool_m2', label: 'xTool M2 (photo)' }] } } },
         { name: 'labels', selector: { object: {} } }, { name: 'state_labels', selector: { object: {} } },
@@ -292,6 +302,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         { type: 'grid', name: '', schema: [bool('compact', false), bool('show_status'), bool('show_controls'), ...shows.map((k) => bool(`show_${k}`)), bool('animations')] },
       ];
       const OWN = { model: 'f_model', entity_status: 'status', entity_cover: 'lid', entity_alarm: 'f_alarm', entity_fire: 'f_fire', entity_progress: 'progress', ink_alert: 'f_ink_alert', entity_pause: 'pause', entity_resume: 'resume', entity_cancel: 'cancel', entity_fan: 'fan', entity_light: 'light', entity_camera: 'camera', ...Object.fromEntries(TILES.map(([k]) => [`entity_${k}`, k])) };
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => {
         const sh = /^show_(.+)$/.exec(s.name || ''), ik = /^entity_ink_(\w+)$/.exec(s.name || '');
         return sh && shows.includes(sh[1]) ? t('f_show').replace('{v}', t(sh[1])) : ik ? `${t('ink')} ${INKS.find(([k]) => k === ik[1])[1]} (${ik[1]})` : OWN[s.name] ? t(OWN[s.name]) : window.applianceEditorLabel(s.name, this._hass);

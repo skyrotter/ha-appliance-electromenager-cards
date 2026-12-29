@@ -168,6 +168,14 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
   ];
 
   class ApplianceScaleCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        _: 'battery', entity_weight: 'sensor@weight:weight|weight_kg!goal|real|mass;sensor@weight!goal|real|mass|fat|muscle|bone|bodymass+one', entity_fat_ratio: 'sensor:fat_ratio',
+        entity_fat_mass: 'sensor:fat_mass', entity_muscle_mass: 'sensor:muscle_mass', entity_bone_mass: 'sensor:bone_mass', entity_hydration: 'sensor:hydration',
+        entity_visceral_fat: 'sensor:visceral_fat_index', entity_heart_pulse: 'sensor:heart_pulse|heart_rate', entity_weight_goal: 'sensor:weight_goal', entity_bmi: 'sensor:body_mass_index',
+      };
+    }
     get _config() { return this._c; }
     static getConfigElement() { return document.createElement(TAG + '-editor'); }
     static getStubConfig(hass) {
@@ -429,6 +437,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       this._form.hass = this._hass;
       this._form.data = this._c;
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
@@ -445,6 +454,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         // une case par tuile
         { type: 'grid', name: '', schema: TILES.map((t) => bool(t[3])) },
       ];
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => window.applianceEditorLabel(s.name, this._hass);
     }
   }

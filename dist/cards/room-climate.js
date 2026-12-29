@@ -631,6 +631,15 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
   };
 
   class ApplianceRoomClimateCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        _: 'humidity battery',
+        entity_temperature: 'sensor@temperature:temperature|temp|current_temperature|inside_temperature|room_temperature!target|max|min|chip|cpu|device|set|outdoor|outside;sensor@temperature!target|chip|cpu|device|outdoor|outside+one',
+        entity_climate: 'climate', entity_window: 'binary_sensor@window;binary_sensor:window|open_window', entity_valve_position: 'sensor:valve_position|valve_opening|pi_heating_demand',
+        entity_outdoor_temperature: 'sensor@temperature:outdoor_temperature|outside_temperature', entity_outdoor_humidity: 'sensor@humidity:outdoor_humidity|outside_humidity|humidity_outdoor',
+      };
+    }
 
     // config exposée sous le nom standard : card-mod (findConfig) lit node.config / node._config
 
@@ -1689,6 +1698,7 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
       this._form.data = d;
       const color = (name) => ({ name, selector: { color_rgb: {} } });
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { type: 'grid', name: '', schema: [sel('variant', STYLES.map((v) => [v, `st_${v}`])), { name: 'icon', selector: { icon: {} } }] },
         { name: 'name', selector: { text: {} } },
         ent('entity_temperature', 'sensor', 'temperature'), ent('entity_humidity', 'sensor', 'humidity'),
@@ -1719,6 +1729,7 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
         ...(window.applianceControlFields || []), // extra_controls (#1027)
         { type: 'grid', name: '', schema: [bool('show_status'), bool('show_humidity'), bool('show_outdoor'), bool('show_dew_point'), bool('show_valve'), bool('show_advice'), bool('show_graph'), bool('show_trend'), bool('animations'), { name: 'transparent', selector: { boolean: {} } }] },
       ];
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => window.applianceEditorLabel(s.name, this._hass);
     }
     _lang() { return window.applianceLang(T, this._c, this._hass); }

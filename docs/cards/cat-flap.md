@@ -16,6 +16,8 @@ Pets: `pets` is a list of entities (Sure Petcare pet `binary_sensor`, `device_tr
 
 Tiles: pets inside, pets outside, battery, curfew, last passage.
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_battery`, `entity_motion`. Never filled by itself, because it can switch, open or restart something: `entity`, `entity_locked_in`, `entity_locked_out`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 ```yaml
 type: custom:appliance-cat-flap-card
 name: Cat flap

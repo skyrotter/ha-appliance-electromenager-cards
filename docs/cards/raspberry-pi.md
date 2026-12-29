@@ -4,6 +4,8 @@
 
 A **Raspberry Pi 4 drawn in SVG** (top view), fed by the **System Monitor** integration (or Glances). The green ACT LED blinks faster with the CPU load, the processor glows from blue to red with the temperature, the Ethernet port blinks and packets run down / up the cable with the network rate. Heat rises above the board when it is busy or hot, and a bolt flashes on **undervoltage**. Tiles with a progress bar: CPU, temperature, RAM, disk.
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_cpu`, `entity_cpu_temp`, `entity_ram`, `entity_ram_free`, `entity_disk`, `entity_net_down`, `entity_net_up`, `entity_data_down`, `entity_data_up`, `entity_uptime`, `entity_power_status`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 ```yaml
 type: custom:appliance-raspberry-pi-card
 name: RPi4

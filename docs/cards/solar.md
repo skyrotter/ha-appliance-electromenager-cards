@@ -10,6 +10,8 @@ Just the sun, two panels on their aluminium frame and the inverter on its post (
 
 Tiles: production now, energy today, savings (`cost`) and % of peak.
 
+`device`: choose the device (or several) and the card finds the entities by itself: `power`, `energy`, `cost`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 ```yaml
 type: custom:appliance-solar-card
 power: sensor.solar_power

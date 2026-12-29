@@ -10,6 +10,8 @@ With the [xTool](https://github.com/thecodingdad/ha-xtool) integration (HACS), a
 
 ## Options
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_power`, `entity_energy`, `entity_status`, `entity_cover`, `entity_alarm`, `entity_fire`, `entity_progress`, `entity_task_time`, `entity_last_job`, `entity_hours`, `entity_sessions`, `entity_ink_cyan`, `entity_ink_magenta`, `entity_ink_yellow`, `entity_ink_black`, `entity_light`, `entity_camera`. Never filled by itself, because it can switch, open or restart something: `entity_pause`, `entity_resume`, `entity_cancel`, `entity_fan`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 All entities are optional, but the card needs at least `entity_status` or `entity_power`.
 
 - `model`: `xtool_m2` for the photo; leave empty for the drawing

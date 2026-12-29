@@ -212,6 +212,16 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
   ];
 
   class ApplianceGasBoilerCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        _: 'power energy', entity_status: 'climate;water_heater', entity_flame: 'binary_sensor:burner|boiler_burner|flame|boiler_flame|flame_active|flame_state|is_burning', entity_gas: 'sensor@gas',
+        entity_flow_temp: 'sensor:supply_temperature|flow_temperature|boiler_temperature|central_heating_temperature_n|water_temperature!target|max|min|set|return|hot|dhw|tank',
+        entity_return_temp: 'sensor:return_temperature|return_water_temperature', entity_pressure: 'sensor@pressure;sensor:system_pressure|water_pressure',
+        entity_modulation: 'sensor:modulation|modulation_level|relative_mod_level!pump|max', entity_outdoor_temp: 'sensor:outdoor_temperature|outside_temperature',
+        entity_hot_water_temp: 'sensor:dhw_temperature|hot_water_temperature|hot_water_temperature_n!target|set',
+      };
+    }
 
     // config exposée sous le nom standard : card-mod (findConfig) lit node.config / node._config
 

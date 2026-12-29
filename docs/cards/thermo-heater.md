@@ -8,6 +8,8 @@ Heat-pump water heater (Ariston Nuos type): cut-out photo with a cut-away of the
 
 Every entity is optional. **Modes**: `off`, `pause` (on but not heating), `green` (heat pump) and `boost` (electric element). The mode is read from the entity (`water_heater` operation mode, `select`…): `eco`, `heat_pump`, `green`, `auto`… count as Green; `performance`, `electric`, `boost`, `turbo`… as Boost. Without a recognised mode it is **deduced from the power**: above `boost_above` (1000 W) it is Boost, above `green_above` (150 W) Green, below that Pause. A Green mode drawing more than `boost_above` switches to Boost (the element is on).
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_power`, `entity_energy`, `entity`, `entity_temp`, `entity_temp_bottom`, `hot_water_level`, `hot_water_volume`, `entity_pump`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 | Option | What it does |
 |---|---|
 | `entity` | `water_heater`, `climate` or `switch`: state, operation mode, current and target temperature |

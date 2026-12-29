@@ -120,6 +120,15 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
     <circle class="led" id="lbled" cx="789" cy="397" r="11" fill="#2fd27a"/>`;
 
   class ApplianceLitterBoxCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        entity_status: 'sensor:litter_state|status_code', entity_occupied: 'binary_sensor:toilet_occupied', entity_error: 'sensor:error_message', entity_waste_full: 'binary_sensor:waste_bin',
+        entity_no_litter: 'binary_sensor:sand_lack', entity_litter_level: 'sensor:litter_level', entity_litter_weight: 'sensor:litter_weight',
+        entity_odor_days: 'sensor:odor_eliminator_n50_left_days', entity_times_used: 'sensor:times_used', entity_spray_liquid: 'sensor:purifier_liquid', entity_last_cat: 'sensor:last_used_by',
+        entity_last_event: 'sensor:litter_last_event', entity_light: 'light+one',
+      };
+    }
     get _config() { return this._c; }
     static getConfigElement() { return document.createElement(TAG + '-editor'); }
     static getStubConfig(hass) {
@@ -271,6 +280,7 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
       this._form.hass = this._hass; this._form.data = { ...this._c };
       const btn = ['button', 'input_button', 'script'];
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
@@ -291,6 +301,7 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_status'), bool('show_buttons'), ...TILES.map(([k]) => bool(`show_${k}`)), bool('animations')] },
       ];
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => tr[`f_${s.name}`] || window.applianceEditorLabel(s.name, this._hass);
     }
   }

@@ -30,6 +30,8 @@ With a `light` entity the card shows **On / Off** (and **Colour** on the colour 
 
 ## Options
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_power`, `entity_energy`, `entity`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 - `entity` (light, switch or input_boolean)
 - `entity_power`, `entity_energy`
 - `entity_bulb` (optional, a `light`): **two devices on one card**. `entity` (a relay, a switch or a light) keeps the on / off buttons, the status, the tap action and the power / energy tiles, while `entity_bulb` (the smart bulb behind it) provides the **brightness** (slider and tile), the **colour** (glow, colour button and palette) and receives the brightness and colour commands. Without it, everything comes from `entity`

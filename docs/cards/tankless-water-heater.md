@@ -10,6 +10,8 @@ Every entity is optional. Made for a power monitor with one channel per circuit 
 
 ## Options
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_power`, `entity_energy`, `entity_outlet_temp`, `entity_flow`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 Every value tile can be hidden with its `show_…` option, and `language` forces the language. Temperatures follow `temperature_unit: C|F`, otherwise the unit of Home Assistant.
 
 - `stage_1_power` … `stage_4_power`: power of each stage (W or kW)

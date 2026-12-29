@@ -8,6 +8,8 @@ A motorised ball-valve actuator (Tuya / Zigbee / Wi-Fi) clamped on a brass valve
 
 Every entity is optional. Without `entity`, the valve counts as open when `entity_flow` is above `flow_threshold`.
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_battery`, `entity_signal`, `entity_temperature`, `entity_power`, `entity_cost`, `entity`, `entity_flow`, `entity_volume`, `entity_today`, `entity_total`, `entity_remaining`, `entity_duration`, `entity_next`, `entity_pressure`, `entity_leak`, `entity_fault`, `entity_position`. Here the main entity can be the valve or the switch of that device, since the card is about it. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 | Option | What it does |
 |---|---|
 | `entity` | the valve: `valve`, `switch`, `input_boolean`, `cover`, `light`. **Open** and **Close** buttons; `opening` / `closing` states are shown. A `current_position` attribute drives the lever |

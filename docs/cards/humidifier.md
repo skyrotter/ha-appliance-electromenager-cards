@@ -26,6 +26,8 @@ Both share the same animated layers: the LCD is redrawn with the real values (hu
 
 ## Options
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity`, `humidity`, `temperature`, `water_level`, `low_water`. Never filled by itself, because it can switch, open or restart something: `switch`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 | Option | What it does |
 |---|---|
 | `entity` | the `humidifier` entity (or a `switch`, `fan`, `input_boolean`): on / off. With a `humidifier` entity, the current humidity, the target, the min / max, the mode and the available modes are read from it |

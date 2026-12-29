@@ -13,6 +13,8 @@ Two ways to feed it, together or apart:
 - **An integration** (status entity): `entity` can be a `vacuum` entity (`cleaning`, `docked`, `error`…) or a sensor / select whose state contains `cleaning`, `self_cleaning`, `drying`, `charging`, `charged` (French, German and Dutch words are understood too). It wins over the plug.
 - **A smart plug on the dock** (`power`): above `selfclean_threshold` (**60 W** by default) = self-cleaning, above `threshold` (**3 W**) = charging, otherwise charged (battery full) or off the dock. Hot-air drying draws about as much as self-cleaning, so drying is only shown with a status entity.
 
+`device`: choose the device (or several) and the card finds the entities by itself: `power`, `energy`, `cost`, `battery_level`, `entity`, `clean_water`, `dirty_water`. Never filled by itself, because it can switch, open or restart something: `switch`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 ```yaml
 type: custom:appliance-wet-vacuum-card
 entity: sensor.floor_washer_status      # optional: vacuum.* or a status sensor
