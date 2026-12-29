@@ -145,9 +145,32 @@ energy: sensor.dryer_plug_energy_today
 
 
 
+### Phase sensor
+
+Some integrations (WashData for example) have three separate sensors: the state, the program and the current phase. Give the last one to `phase` (washer, dryer, washer-dryer and dishwasher cards, also in the visual editor):
+
+```yaml
+type: custom:appliance-dishwasher-card
+entity: sensor.dishwasher_state
+program: sensor.dishwasher_program
+phase: sensor.dishwasher_phase
+phase_map:                        # optional
+  Regeneration: rinse
+```
+
+<p align="center"><img src="../1076-program-phase.gif" width="720" alt="Dishwasher and washer cards following a phase sensor: washing, rinsing, spinning, drying"></p>
+
+- The header shows the exact name of the phase, then the program: *Zeolith-Trocknung · Eco 50 °C*.
+- The animation follows the phase. It is recognised by keywords in the 20 languages of the cards (*rinse*, *Klarspülen*, *séchage*…). The display of the drawing keeps the remaining time when it is known, otherwise it shows the phase.
+- `phase_map` links a name to `wash`, `rinse`, `spin`, `dry`, `cool` or `heat` when it is not recognised, or to change the animation. Upper and lower case do not matter.
+- An unknown name is still shown in the header, and the animation follows the automatic detection below.
+- The state of the appliance comes first: when it is paused, finished, idle or off, the phase is ignored. `state_labels` can still rename a phase.
+
+A dishwasher has no spin or cooling animation, and a dryer only has drying and cooling.
+
 ### Automatic cycle phase detection from power draw (washer and dishwasher)
 
-When the appliance has no smart integration that reports its program, the card infers the cycle phase from the live power. A phase given by a status or program entity (for example Home Connect) always takes priority. This applies to **washers and dishwashers only**: a dryer shows *Drying* while it runs.
+When the appliance has no smart integration that reports its program, the card infers the cycle phase from the live power. A phase given by `phase`, or by a status or program entity (for example Home Connect) always takes priority. This applies to **washers and dishwashers only**: a dryer shows *Drying* while it runs.
 
 - **Heating (`heat`)**: power ≥ `heating_power` (default `1000` W). The heating element is on (steam and a warm glow on the dishwasher).
 - **Spinning (`spin`)**: on washers, power ≥ `spin_power` (default `200` W).

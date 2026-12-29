@@ -194,6 +194,7 @@ extra_controls:
 | `remaining` | washer, dryer, dishwasher, oven, microwave, air fryer — minutes, `H:MM[:SS]`, or a timestamp of the end |
 | `progress` | washer, dryer, dishwasher — % |
 | `program` | washer, dryer, dishwasher, oven, microwave, air fryer |
+| `phase`, `phase_map` | washer, dryer, washer-dryer, dishwasher: current phase of the cycle, see [Phase sensor](cards/washer-dryer-dishwasher.md#phase-sensor) (#1076) |
 | `door` | all except water heater (`binary_sensor`, `on` = open) |
 | `temperature`, `target_temperature` | water heater, oven, fridge (`temperature` only) |
 | `freezer_temperature`, `freezer_door` | fridge |
@@ -218,7 +219,7 @@ extra_controls:
 3. `entity`/`switch` is a plug that is on → the **power sensor** decides (above `threshold` = running, otherwise standby).
 4. Power only → above `threshold` = running.
 
-**Phases** (washer, dryer, dishwasher): if the status entity or `program` contains *wash/lavage*, *rinse/rinçage*, *spin/essorage*, *dry/séchage* or *cool/refroidissement*, the illustration and LCD follow that phase (water, foam, fast spin…). Otherwise the default phase is used.
+**Phases** (washer, dryer, dishwasher): if the status entity or `program` contains *wash/lavage*, *rinse/rinçage*, *spin/essorage*, *dry/séchage* or *cool/refroidissement*, the illustration and LCD follow that phase (water, foam, fast spin…). Otherwise the default phase is used. When your integration has a separate phase sensor, give it to `phase`: it takes priority, see [Phase sensor](cards/washer-dryer-dishwasher.md#phase-sensor).
 
 **Detecting the state without the power sensor**: when `entity` is a `binary_sensor` or an `input_boolean`, its state wins over the power sensor on the **laptop and desktop PC** cards (since 1.23.1). Useful when a charging automation cuts the plug while the machine is still running: a `ping` binary sensor then reports the real state, and the power tile keeps showing the plug's consumption. In that case do not set `switch:` to that plug — a plug reported `off` forces the off state.
 

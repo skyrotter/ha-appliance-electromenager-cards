@@ -1,7 +1,7 @@
 /* ------------------------------------------------------------------ */
 /* Appliance definitions                                               */
 /* ------------------------------------------------------------------ */
-const CYCLE_FIELDS = ["entity", "power", "energy", "cost", "remaining", "progress", "program", "door", "switch"];
+const CYCLE_FIELDS = ["entity", "power", "energy", "cost", "remaining", "progress", "program", "phase", "door", "switch"];
 const DEF = {
   washer: { accent: "active", threshold: 10, heating_power: 1000, spin_power: 200, fields: CYCLE_FIELDS,
     keys: ["lave_linge", "lavelinge", "washing_machine", "washer", "machine_a_laver"] },

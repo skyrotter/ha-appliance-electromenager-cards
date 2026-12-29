@@ -326,6 +326,7 @@
     "f_remaining": "Sensor do tempo restante",
     "f_progress": "Sensor de progresso (%)",
     "f_program": "Sensor de programa / fase",
+    "f_phase": "Sensor da fase do ciclo",
     "f_door": "Sensor da porta",
     "f_switch": "Interruptor a acionar (opcional)",
     "f_threshold": "Limiar de funcionamento (W)",

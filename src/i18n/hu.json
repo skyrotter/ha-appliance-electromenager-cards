@@ -358,6 +358,7 @@
     "f_remaining": "Hátralévő idő szenzor",
     "f_progress": "Haladás szenzor (%)",
     "f_program": "Program / fázis szenzor",
+    "f_phase": "Ciklusfázis érzékelője",
     "f_door": "Ajtó szenzor",
     "f_switch": "Kapcsoló (opcionális)",
     "f_threshold": "Futási küszöb (W)",

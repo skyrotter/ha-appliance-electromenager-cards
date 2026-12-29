@@ -212,6 +212,34 @@ function fmtClock(hass, date) {
   }
   catch (e) { return `${date.getHours()}:${String(date.getMinutes()).padStart(2, "0")}`; }
 }
+// phase d'un cycle de lavage donnée par un capteur (option phase, #1076) : mots des 20 langues, sans accents ; « ^ » = en début de mot
+const PHASE_RX = [
+  ["cool", "cool|refroid|abkuhl|nachkuhl|^kuhl|knitterschutz|anti.?(froiss|crease|wrinkl)|wrinkle|afkoel|^koel|(av|ned|af)kjol|(av|ned|af)kol|^kylning|^kyler|enfri|raffredd|arrefec|resfri|racir|chlodz|schladz|chlaz|^hut|^hul|^kjol|^sval|остыв|остиг|охлажд|охолод|хладен|хлађ|hlad|sogut"],
+  ["rinse", "rins|rinc|klarspul|nachspul|zwischenspul|spoel|skolj|skyl|aclar|enjuag|risciacqu|enxag|clat(ir|es)|oblit|plukan|plucze|machan|oplach|полоск|ополіск|испира|ispira|durula"],
+  ["spin", "spin|essor|centrif|schleud|slyng|sentrifug|zentrif|zdim|odstred|wirow|stoarc|отжим|віджим|вiджим|центриф|sikma"],
+  ["dry", "^dry|zeolit|^sech|^seca|trockn|trocken|torr|^tork|^drog|^droog|asciug|^usca|szarit|^suse|^susi|^susz|osusz|суш|kurut"],
+  ["heat", "heat|chauff|heiz|erwarm|opvarm|oppvarm|uppvarm|^varm|verwarm|calent|calef|riscald|aquec|incalz|podgrz|grzan|ohrev|ohriv|zahriv|melegit|^futes|нагрев|нагрів|загрев|підігрів|подогрев|grejan|zagrev|греја|isit"],
+  ["wash", "wash|^lav|prelav|wasch|hauptspul|vorspul|^spul|^was|hoofdwas|vask|tvatt|^disk|^pran|^pier|^myc|^myt|^myj|mosas|mosog|spalar|yika|стир|мытье|моик|^мит|^пран|прањ|soak|trempage|einweich"],
+].map(([k, rx]) => [k, new RegExp(rx.replace(/\^/g, "(?:^|[^\\p{L}])"), "u")]);
+const PHASE_KEYS = PHASE_RX.map(([k]) => k);
+const plainTxt = (s) => String(s ?? "").toLowerCase().replace(/ł/g, "l").replace(/ø/g, "o").replace(/ı/g, "i").replace(/đ/g, "d").replace(/æ/g, "ae").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+// → { text, key } : texte du capteur (traduit par Home Assistant) et phase interne (null si le nom n'est pas reconnu) ; null si le capteur ne donne pas de phase
+function phaseOf(hass, st, kind, map) {
+  if (!st || /^(|-+|—|none|unknown|unavailable|idle|off|no[_ ]?phase|inactive)$/i.test(String(st.state).trim())) return null;
+  const text = stateText(hass, st), raw = [st.state, text].map(plainTxt);
+  let key = null;
+  if (map && typeof map === "object") {
+    const e = Object.entries(map).find(([k]) => raw.includes(plainTxt(k)));
+    if (e && PHASE_KEYS.includes(plainTxt(e[1]))) key = plainTxt(e[1]);
+  }
+  // en allemand « Spülen » est un rinçage au lave-linge, un lavage au lave-vaisselle
+  if (!key && kind !== "dishwasher" && raw.some((r) => /(^|[^\p{L}])spul/u.test(r))) key = "rinse";
+  if (!key) { const e = PHASE_RX.find(([, rx]) => raw.some((r) => rx.test(r))); key = e ? e[0] : null; }
+  // phases que le dessin de l'appareil sait montrer
+  if (key && kind === "dryer") key = key === "cool" ? "cool" : "dry";
+  if (key && kind === "dishwasher") key = key === "cool" ? "dry" : key === "spin" ? null : key;
+  return { text, key };
+}
 function stateText(hass, st) {
   if (!st) return "";
   try { if (hass.formatEntityState) return hass.formatEntityState(st); } catch (e) { /* ignore */ }

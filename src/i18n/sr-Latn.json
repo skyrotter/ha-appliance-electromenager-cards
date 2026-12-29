@@ -358,6 +358,7 @@
     "f_remaining": "Senzor preostalog vremena",
     "f_progress": "Senzor napretka (%)",
     "f_program": "Senzor programa / faze",
+    "f_phase": "Senzor faze ciklusa",
     "f_door": "Senzor vrata",
     "f_switch": "Prekidač za uključivanje/isključivanje (opciono)",
     "f_threshold": "Prag rada (W)",

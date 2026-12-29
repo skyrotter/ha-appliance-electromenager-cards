@@ -358,6 +358,7 @@
     "f_remaining": "Kalan süre sensörü",
     "f_progress": "İlerleme sensörü (%)",
     "f_program": "Program / aşama sensörü",
+    "f_phase": "Döngü aşaması sensörü",
     "f_door": "Kapak sensörü",
     "f_switch": "Kontrol anahtarı (isteğe bağlı)",
     "f_threshold": "Çalışma eşiği (W)",

@@ -358,6 +358,7 @@
     "f_remaining": "Senzor timp rămas",
     "f_progress": "Senzor de progres (%)",
     "f_program": "Senzor program / fază",
+    "f_phase": "Senzor pentru faza ciclului",
     "f_door": "Senzor de ușă",
     "f_switch": "Comutator de controlat (opțional)",
     "f_threshold": "Prag de funcționare (W)",
