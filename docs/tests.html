@@ -3612,6 +3612,17 @@ await (async()=>{const tk=()=>new Promise(r=>setTimeout(r,30));
  c.el.remove();const hh=hassOf(['sensor.m_status','binary_sensor.m_cover_open','binary_sensor.m_alarm','event.m_job','event.m_fire_warning','sensor.m_task_time','sensor.m_last_job_time','sensor.m_working_seconds','sensor.m_session_count','sensor.m_ink_cyan','button.m_pause_job','button.m_cancel_job','switch.m_smoking_fan','light.m_fill_light','camera.m_overview'].map(i=>mk(i,'x')));
  hh.entities=Object.fromEntries(Object.keys(hh.states).map(i=>[i,{platform:'xtool',device_id:'d'}]));hh.devices={d:{model:'xTool M2'}};const st=customElements.get('appliance-laser-engraver-card').getStubConfig(hh);
  ok('laser engraver: stub config from the xTool integration (#1080)',st.model==='xtool_m2'&&st.entity_status==='sensor.m_status'&&st.entity_cover==='binary_sensor.m_cover_open'&&st.entity_fire==='event.m_fire_warning'&&st.entity_last_job==='sensor.m_last_job_time'&&st.entity_hours==='sensor.m_working_seconds'&&st.entity_cancel==='button.m_cancel_job'&&st.entity_fan==='switch.m_smoking_fan'&&st.entity_camera[0]==='camera.m_overview',JSON.stringify(st));}
+// Epson EcoTank ET-2850 : réservoirs, IPP (#1081)
+{const C={model:'epson_et2850',entity:'sensor.st',ink_black:'sensor.k',ink_cyan:'sensor.c',ink_magenta:'sensor.m',ink_yellow:'sensor.y'},P={unit_of_measurement:'%'};
+ const S=(st,k=80,y='30')=>[mk('sensor.st',st),mk('sensor.k',k,P),mk('sensor.c',55,P),mk('sensor.m',42,P),mk('sensor.y',y,P)],w=c=>c.wrap.classList;
+ let c=card('printer',C,S('idle'));
+ ok('epson et2850: photo, tanks follow the ink sensors (#1081)',w(c).contains('st-standby')&&c.sr.querySelectorAll('.et2850 image').length===2&&c.sr.querySelectorAll('.et-tank').length===4&&['k','c','m','y'].every(k=>w(c).contains('tk-'+k))&&c.wrap.style.getPropertyValue('--ink-k')==='0.800'&&!w(c).contains('tl-k'),c.wrap.className+c.wrap.style.cssText);
+ c=card('printer',C,S('printing'));ok('epson et2850: printing (#1081)',w(c).contains('st-printing'),c.wrap.className);
+ c=card('printer',C,S('stopped'));ok('epson et2850: IPP stopped -> error (#1081)',w(c).contains('st-failed'),c.wrap.className);
+ c=card('printer',C,S('idle',6,'unavailable'));ok('epson et2850: low ink blinks, no level without a value (#1081)',w(c).contains('tl-k')&&!w(c).contains('tk-y')&&w(c).contains('tk-c'),c.wrap.className);
+ c=card('printer',{model:'ET-2850',entity:'sensor.st'},S('idle'));ok('epson et2850: alias, photo tanks untouched without sensors (#1081)',!!c.sr.querySelector('.et2850')&&!/ tk-/.test(c.wrap.className),c.wrap.className);
+ c=card('printer',{...C,status_message:'sensor.msg'},[...S('idle'),mk('sensor.msg','Load paper')]);ok('epson et2850: printer message (#1081)',/Load paper/.test((c.sr.querySelector('.alert-line')||{}).textContent||''));
+ document.querySelectorAll('appliance-printer-card').forEach(e=>e.remove());}
 // devise des coûts : celle de Home Assistant, avec son symbole (#1071)
 {
  const all=['sliding-gate','swing-gate','barrier','garage-door','diesel-heater','fan-heater','gas-boiler','heated-blanket','inflatable-spa','jacuzzi','oil-furnace','portable-ac','water-pump','sauna','underfloor-heating','electric-meter','gas-meter','water-meter','pellet-boiler','ev-charger','water-valve','energy-monitor','tankless-water-heater','oven-hob','solarbank','aquarium','linky'];
