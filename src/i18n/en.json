@@ -627,7 +627,8 @@
     "f_ams": "AMS spools (tray 1, 2, 3, 4…)",
     "f_camera": "Camera",
     "pages_printed": "Pages",
-    "f_page_counter": "Page counter sensor"
+    "f_page_counter": "Page counter sensor",
+    "ams_unknown": "Unknown"
   },
   "aquarium": {
     "power": "Power",

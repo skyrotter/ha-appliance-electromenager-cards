@@ -627,7 +627,8 @@
     "f_ams": "Катушки AMS (слоты 1, 2, 3, 4…)",
     "f_camera": "Камера",
     "pages_printed": "Страницы",
-    "f_page_counter": "Датчик счётчика страниц"
+    "f_page_counter": "Датчик счётчика страниц",
+    "ams_unknown": "Неизвестно"
   },
   "aquarium": {
     "power": "Мощность",

@@ -627,7 +627,8 @@
     "f_ams": "Bobines AMS (emplacements 1, 2, 3, 4…)",
     "f_camera": "Caméra",
     "pages_printed": "Pages",
-    "f_page_counter": "Capteur du compteur de pages"
+    "f_page_counter": "Capteur du compteur de pages",
+    "ams_unknown": "Inconnu"
   },
   "aquarium": {
     "power": "Puissance",

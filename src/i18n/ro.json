@@ -627,7 +627,8 @@
     "f_ams": "Role AMS (locurile 1, 2, 3, 4…)",
     "f_camera": "Cameră",
     "pages_printed": "Pagini",
-    "f_page_counter": "Senzor contor de pagini"
+    "f_page_counter": "Senzor contor de pagini",
+    "ams_unknown": "Necunoscut"
   },
   "aquarium": {
     "power": "Putere",

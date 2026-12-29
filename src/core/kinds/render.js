@@ -544,7 +544,7 @@ ApplianceCardBase.prototype._render = function (m) {
   } else if (kind === "printer_3d" && (m.ams.length || c.camera)) {
     // bobines AMS (clic = détail de la bobine) et bouton caméra
     const cam = typeof c.camera === "string" && hass.states[c.camera] ? c.camera : "";
-    modesEl.innerHTML = (m.ams.length ? `<div class="ams">${m.ams.map((x, i) => `<div class="ams-s${x.empty ? " empty" : ""}${x.active ? " act" : ""}" data-entity="${esc(x.id)}" title="${esc(x.empty ? tr(hass, "ams_empty") : x.name)}" style="--c:${x.color || "transparent"}"><i></i><span><b>${esc(x.empty ? "—" : x.type)}</b>${x.empty ? `${i + 1}` : x.pct != null ? `${fmtNum(hass, x.pct, 0)} %` : `${i + 1}`}</span></div>`).join("")}</div>` : "")
+    modesEl.innerHTML = (m.ams.length ? `<div class="ams">${m.ams.map((x, i) => `<div class="ams-s${x.empty ? " empty" : ""}${x.active ? " act" : ""}" data-entity="${esc(x.id)}" title="${esc(x.empty ? tr(hass, "ams_empty") : x.name)}" style="--c:${x.color || "transparent"}"><i></i><span><b>${esc(x.empty ? "—" : x.type)}</b>${x.empty ? `${i + 1}` : x.pct != null ? `${fmtNum(hass, x.pct, 0)} %` : esc(tr(hass, "ams_unknown"))}</span></div>`).join("")}</div>` : "")
       + (cam ? `<button class="mode-btn cam-btn" data-cam><ha-icon icon="mdi:camera"></ha-icon>${esc(tr(hass, "open_camera"))}</button>` : "");
     const cb = modesEl.querySelector("[data-cam]");
     if (cb) cb.onclick = (ev) => { ev.stopPropagation(); this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId: cam }, bubbles: true, composed: true })); };

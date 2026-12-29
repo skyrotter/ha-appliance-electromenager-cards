@@ -627,7 +627,8 @@
     "f_ams": "AMS-spoler (plass 1, 2, 3, 4…)",
     "f_camera": "Kamera",
     "pages_printed": "Sider",
-    "f_page_counter": "Sensor for sideteller"
+    "f_page_counter": "Sensor for sideteller",
+    "ams_unknown": "Ukjent"
   },
   "aquarium": {
     "power": "Effekt",
