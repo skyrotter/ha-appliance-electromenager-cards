@@ -9173,6 +9173,7 @@ margin-top: 1.5px !important;
 .bk-v b { font-size: 17px; font-weight: 600; }
 .bk-p { height: 4px; border-radius: 2px; background: rgba(127,127,127,.25); overflow: hidden; } .bk-p i { display: block; height: 100%; border-radius: 2px; background: var(--ac-heat, #ff8a3d); }
 .bk-a { display: flex; gap: 6px; } .bk-a .mode-btn { flex: 1; min-width: 0; min-height: 34px; background: rgba(127,127,127,.18); }
+.wrap.k-air_fryer .illus:has(.cosori) { background: var(--ac-illus-bg, none); }
 .cs-dim { fill: #000; opacity: .5; transition: opacity .6s; } .k-air_fryer.active .cs-dim { opacity: 0; }
 .cs-hole { fill: #0b0c0e; opacity: 0; }
 .cs-drawer { transform-box: fill-box; transform-origin: 50% 40%; transition: transform .7s ease; }
