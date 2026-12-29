@@ -2133,6 +2133,8 @@
     "model_t6": "Honeywell Home T6 termostat",
     "model_bht6000": "Tuya BHT6000 termostat (yuvarlak, siyah ekran)",
     "model_vitotrol": "Viessmann Vitotrol 200 termostat",
+    "model_easycontrol": "Bosch EasyControl CT200 termostat (siyah)",
+    "model_easycontrol_white": "Bosch EasyControl CT200 termostat (beyaz)",
     "model_atlantic_io": "Atlantic io termostat (kare, Zone Control)",
     "model_atlantic_io2": "Atlantic io termostat (dikey, kadran)",
     "model_classic": "Termostatik vana (klasik)",

@@ -2133,6 +2133,8 @@
     "model_t6": "Termostat Honeywell Home T6",
     "model_bht6000": "Termostat Tuya BHT6000 (kulatý, černý displej)",
     "model_vitotrol": "Termostat Viessmann Vitotrol 200",
+    "model_easycontrol": "Termostat Bosch EasyControl CT200 (černý)",
+    "model_easycontrol_white": "Termostat Bosch EasyControl CT200 (bílý)",
     "model_atlantic_io": "Termostat Atlantic io (čtvercový, Zone Control)",
     "model_atlantic_io2": "Termostat Atlantic io (svislý, kolečko)",
     "model_classic": "Radiátorová hlavice (klasická)",

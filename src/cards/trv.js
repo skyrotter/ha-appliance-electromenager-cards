@@ -84,6 +84,36 @@
       ${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<rect x="${-221 + i * 30}" y="98" width="15" height="${ny - 62}" rx="7" fill="#000" opacity=".055"/><path d="M${-205 + i * 30} 106 V${ny + 28}" stroke="#fff" stroke-width="2" opacity=".7"/>`).join('')}
       <g class="tv-rise" fill="none" stroke="#ff8a00" stroke-width="7" stroke-linecap="round">${[0, 1, 2, 3].map((i) => `<path class="tv-r" style="animation-delay:${-i * 0.7}s" d="M${-204 + i * 55} 44 q-11 -13 0 -26 q11 -13 0 -26"/>`).join('')}</g>
     </g>`;
+  // Bosch EasyControl CT200: portrait glass panel (103 x 153 mm), black or white, with a small round screen, light rings around it and two
+  // proximity sensors below. The screen is drawn a little larger than on the device, so that it can be read on a card.
+  // On the device the arc shows how hard the boiler works, which a climate entity does not tell: here it follows the target (min_temp to max_temp).
+  const EASYCONTROL = (white) => ({ w: 300, h: 446, mw: 200, big: 'current', nodeg: true, dec: true, split: [170, 150], glow: [150, 223, 215, 285], svg: () => `
+      <defs><linearGradient id="tvezrim" x1="0" y1="0" x2="1" y2="1">${white ? '<stop offset="0" stop-color="#e2e4e6"/><stop offset=".5" stop-color="#a9adb1"/><stop offset="1" stop-color="#c9ccd0"/>' : '<stop offset="0" stop-color="#8b8f94"/><stop offset=".5" stop-color="#4c5055"/><stop offset="1" stop-color="#6d7277"/>'}</linearGradient>
+        <linearGradient id="tvezg" x1="0" y1="0" x2=".5" y2="1">${white ? '<stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e9ebed"/>' : '<stop offset="0" stop-color="#2b2d30"/><stop offset=".55" stop-color="#1a1b1d"/><stop offset="1" stop-color="#121315"/>'}</linearGradient>
+        <linearGradient id="tvezsh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="${white ? '.7' : '.11'}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+        <radialGradient id="tvezs" cx=".5" cy=".4" r=".65"><stop offset="0" stop-color="#1d1e20"/><stop offset="1" stop-color="#0b0c0d"/></radialGradient>
+        <clipPath id="tvezc"><rect x="5" y="5" width="290" height="436" rx="25"/></clipPath></defs>
+      <rect x="6" y="12" width="288" height="438" rx="30" fill="#000" opacity=".3" filter="url(#tvsoft)"/>
+      <rect width="300" height="446" rx="30" fill="url(#tvezrim)"/>
+      <rect x="5" y="5" width="290" height="436" rx="25" fill="url(#tvezg)"/>
+      <path clip-path="url(#tvezc)" d="M0 0H232L52 446H0Z" fill="url(#tvezsh)"/>
+      <text x="150" y="65" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" letter-spacing=".6" fill="${white ? '#7c8085' : '#f2f3f4'}">BOSCH</text>
+      <g fill="none" stroke="${white ? '#8f9499' : '#9aa0a6'}"><circle cx="150" cy="221" r="84" stroke-width="3.4" opacity=".55"/><circle cx="150" cy="221" r="90" stroke-width="1.8" opacity=".45"/><circle cx="150" cy="221" r="96" stroke-width="1.2" opacity=".35"/><circle cx="150" cy="221" r="102" stroke-width=".8" opacity=".25"/></g>
+      <g class="tv-nestheat" fill="none" stroke="#ff7a1a"><circle cx="150" cy="221" r="84" stroke-width="3.4"/><circle cx="150" cy="221" r="90" stroke-width="1.8" opacity=".7"/><circle cx="150" cy="221" r="96" stroke-width="1.2" opacity=".5"/><circle cx="150" cy="221" r="102" stroke-width=".8" opacity=".35"/></g>
+      <circle cx="150" cy="221" r="79" fill="url(#tvezs)"/>
+      <path d="${EZ_ARC}" fill="none" stroke="#3a3c3f" stroke-width="5.5" stroke-linecap="round"/>
+      <path class="tv-ezarc" id="tvarc" d="${EZ_ARC}" fill="none" stroke-width="5.5" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/>
+      <text class="tv-txt tv-big" id="tvbig" x="150" y="234" text-anchor="middle" font-size="50" font-weight="700" letter-spacing="-1.5">--</text>
+      <text class="tv-txt" id="tvunit" x="173" y="212" font-size="14">°C</text>
+      <text class="tv-txt tv-big" id="tvdec" x="173" y="234" font-size="22" font-weight="700"></text>
+      <text class="tv-txt tv-ezset" id="tvsmall" x="225" y="224" text-anchor="end" font-size="14.5">--</text>
+      ${FLAME(196, 230, 21, '#e8362c')}
+      ${SNOW(150, 176, 18, '#7cc4ff')}
+      <g class="tv-ezlost" fill="none" stroke="#c4c8cc" stroke-width="2.6" stroke-linecap="round"><path d="M138 171a17 17 0 0 1 24 0M143 177a10 10 0 0 1 14 0"/><circle cx="150" cy="183" r="1.6" fill="#c4c8cc"/><path d="M139 186L161 165" stroke="#ff4a3d"/></g>
+      <g fill="#6a6e72"><circle cx="134" cy="286" r="2.6" fill="#fff"/><circle cx="142" cy="286" r="2.6"/><circle cx="150" cy="286" r="2.6"/><circle cx="158" cy="286" r="2.6"/><circle cx="166" cy="286" r="2.6"/></g>
+      <g fill="${white ? '#17181a' : '#303236'}" stroke="${white ? '#c5c8cb' : '#0c0d0e'}"><circle cx="137" cy="397" r="8"/><circle cx="163" cy="397" r="8"/></g>
+      <g fill="#fff" opacity=".22"><circle cx="134.5" cy="394" r="2"/><circle cx="160.5" cy="394" r="2"/></g>
+      <g display="none"><text id="tvmode"></text><g id="tvhum"><text id="tvhumt"></text></g></g>` });
   const MODELS = {
     // tête thermostatique Tado X : écran rond (centre 176,159, rayon 100)
     trv: { w: 357, h: 274, big: 'target', glow: [188, 155, 150, 156], svg: () => `
@@ -247,6 +277,8 @@
       <text class="tv-txt" id="tvsmall" x="150" y="192" text-anchor="middle" font-size="15" opacity=".8">--</text>
       <text class="tv-txt" id="tvclock" x="150" y="213" text-anchor="middle" font-size="13" opacity=".6" letter-spacing="1"></text>
       ${SNOW(114, 128, 16, '#7cc4ff')}` },
+    easycontrol: EASYCONTROL(false),
+    easycontrol_white: EASYCONTROL(true),
     // Sonoff TRVZB (Gen1) : chiffres blancs à 7 segments sous le plastique ; flamme en chauffe, horloge en mode auto, réseau
     sonoff_trvzb: { w: 252, h: 403, mw: 130, big: 'target', nodeg: true, dec: true, seg: true, smart: true, rad: [126, 403], glow: [126, 200, 150, 215], svg: () => `
       <defs><filter id="tvsegf" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="0" stdDeviation="2.4" flood-color="#3c444d" flood-opacity=".8"/></filter><filter id="tvsegb" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="11"/></filter></defs>
@@ -270,6 +302,8 @@
       <path d="M146 262 v-5 M153 262 v-11 M160 262 v-18" stroke="#ddd" stroke-width="3.6" stroke-linecap="round"/>
       ${SNOW(122, 252, 18, '#7cc4ff')}` },
   };
+  // EasyControl: arc over the top of the round screen, from 12° above the left to 12° above the right, radius 70
+  const EZ_ARC = 'M81.5 206.4A70 70 0 0 1 218.5 206.4';
   // arc du Nest : 270°, de 135° (bas gauche) à 45° (bas droite), rayon 150
   const ARC = (() => { const c = 199, r = 150, a0 = 135 * Math.PI / 180, a1 = 405 * Math.PI / 180, p = (a) => `${(c + r * Math.cos(a)).toFixed(1)} ${(c + r * Math.sin(a)).toFixed(1)}`; return `M${p(a0)} A${r} ${r} 0 1 1 ${p(a1)}`; })();
 
@@ -333,6 +367,11 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
 .tv-hit{pointer-events:stroke;cursor:grab;touch-action:none}.tv-hit.drag{cursor:grabbing}
 .tv-arc{stroke:#2b9af9;transition:stroke-dasharray .6s}.dragging .tv-arc{transition:none}.heating .tv-arc{stroke:#fff}
 .off .tv-arc{stroke:#555}
+/* Bosch EasyControl: target arc and target, red while the boiler heats as on the device; crossed-out Wi-Fi when the thermostat does not answer */
+.tv-ezarc{stroke:#a4a9ae;transition:stroke-dasharray .6s,stroke .4s}.heating .tv-ezarc{stroke:#e8362c}.off .tv-ezarc{stroke:#55595d}.unavailable .tv-ezarc{opacity:0}
+.tv-ezset{fill:#b9bdc2}.heating .tv-ezset{fill:#ff5247}
+.tv-ezlost{opacity:0}.unavailable .tv-ezlost{opacity:1}
+@media (prefers-reduced-motion:reduce){.easycontrol svg *,.easycontrol_white svg *{animation:none!important;transition:none!important}}
 /* LED (Shelly) et anneaux lumineux (Netatmo 1re génération) */
 .tv-led{fill:#3d8bff;opacity:.85;transition:fill .4s,opacity .4s}
 .heating .tv-led{fill:#ff8a00;opacity:1;animation:tvbreathe 2.4s ease-in-out infinite}
@@ -555,7 +594,7 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
     _render() {
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card, k = this._compute(), u = this._unit();
-      card.className = `${k.st}${c.animations === false ? ' noanim' : ''}${this._drag ? ' dragging' : ''}${k.locked ? ' locked' : ''}${k.cs && k.cs.state === 'auto' ? ' auto' : ''}`;
+      card.className = `${k.st}${/^easycontrol/.test(this._model()) ? ` ${this._model()}` : ''}${c.animations === false ? ' noanim' : ''}${this._drag ? ' dragging' : ''}${k.locked ? ' locked' : ''}${k.cs && k.cs.state === 'auto' ? ' auto' : ''}`;
       card.style.setProperty('--tv-open', String(fin(k.valve) ? Math.max(0, Math.min(1, k.valve / 100)) : 1));
       this._checkCold(k);
       // en-tête : nom (défaut), icône seule ou les deux (header: name / icon / both, icône au choix avec icon)
@@ -591,6 +630,14 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
       const sg = r.getElementById('tvseg');
       if (sg && sg.dataset.v !== bigEl.textContent) { sg.dataset.v = bigEl.textContent; sg.innerHTML = segs(bigEl.textContent); }
       const unitEl = r.getElementById('tvunit'); if (unitEl) unitEl.setAttribute('display', /\d/.test(bigEl.textContent) ? '' : 'none');
+      // EasyControl: whole degrees in large digits, the unit and the tenths stacked beside them; « -- » and « OFF » stay centred
+      const dc = r.getElementById('tvdec');
+      if (dc) {
+        const [whole, tenths] = bigEl.textContent.split(/[.,]/);
+        bigEl.textContent = whole; dc.textContent = tenths || '';
+        bigEl.setAttribute('x', String(M.split[tenths ? 0 : 1])); bigEl.setAttribute('text-anchor', tenths ? 'end' : 'middle');
+        if (unitEl) unitEl.textContent = u;
+      }
       // écran étroit (photo) : « 21,5° » est resserré dans la largeur des chiffres d'origine
       if (M.fit && bigEl.textContent.length > M.fit[0]) { bigEl.setAttribute('textLength', String(M.fit[1])); bigEl.setAttribute('lengthAdjust', 'spacingAndGlyphs'); } else bigEl.removeAttribute('textLength');
       const dte = r.getElementById('tvdate');
@@ -599,6 +646,7 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
       if (clk) clk.textContent = window.applianceClock(this._hass, new Date(), this._lang());
       r.getElementById('tvsmall').textContent = k.dead ? '' : M.smart ? (bigTarget ? now : k.off ? 'OFF' : tgt).replace(/°$/, '')
         : model === 't6' ? `${this._l('target')} : ${k.off ? 'OFF' : tgt}`
+        : dc ? (bigTarget ? now : k.off ? 'OFF' : tgt).replace(/°$/, '')
         : model === 'bht6000' ? (bigTarget ? now : `SET ${k.off ? 'OFF' : tgt}`)
         : bigTarget ? now : k.off ? 'OFF' : tgt;
       // Nest : arc de consigne (entre min_temp et max_temp) et mention « CHAUFFE »

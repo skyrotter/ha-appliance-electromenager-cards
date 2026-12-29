@@ -2133,6 +2133,8 @@
     "model_t6": "Termóstato Honeywell Home T6",
     "model_bht6000": "Termóstato Tuya BHT6000 (redondo, ecrã preto)",
     "model_vitotrol": "Termóstato Viessmann Vitotrol 200",
+    "model_easycontrol": "Termóstato Bosch EasyControl CT200 (preto)",
+    "model_easycontrol_white": "Termóstato Bosch EasyControl CT200 (branco)",
     "model_atlantic_io": "Termóstato Atlantic io (quadrado, Zone Control)",
     "model_atlantic_io2": "Termóstato Atlantic io (vertical, mostrador)",
     "model_classic": "Válvula do radiador (clássica)",

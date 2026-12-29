@@ -670,6 +670,12 @@ c=card('garland',{entity:'light.g'},[mk('light.g','off')]); ok('garland off',has
  c=card('trv',{entity:'climate.t',model:'tado'},[CL('heat','idle')]); ok('thermostat tado wall: photo and live screen',!!c.sr.querySelector('svg image')&&c.sr.getElementById('tvbig').textContent==='19,5°');
  c=card('trv',{entity:'climate.t',model:'bht6000'},[CL('heat','idle')]);
  ok('thermostat bht6000: drawn (no photo), current big, SET target, clock',!c.sr.querySelector('svg image')&&c.sr.getElementById('tvbig').textContent==='19,5'&&c.sr.getElementById('tvsmall').textContent==='SET 20,5°'&&/\d{2}:\d{2}/.test(c.sr.getElementById('tvclock').textContent),c.sr.getElementById('tvsmall').textContent);
+ for(const m of ['easycontrol','easycontrol_white']){
+  c=card('trv',{entity:'climate.t',model:m},[CL('heat','heating',{current_temperature:19.4,temperature:21,min_temp:5,max_temp:30})]); const g=(i)=>c.sr.getElementById(i);
+  ok('thermostat '+m+': drawn, tenths beside the measured temperature, target on the right',!c.sr.querySelector('svg image')&&g('tvbig').textContent==='19'&&g('tvdec').textContent==='4'&&/^21[.,]0$/.test(g('tvsmall').textContent)&&/heating/.test(tv(c).className),g('tvbig').textContent+' '+g('tvdec').textContent+' '+g('tvsmall').textContent);
+  ok('thermostat '+m+': arc follows the target',g('tvarc').getAttribute('stroke-dasharray')==='64.0 100',g('tvarc').getAttribute('stroke-dasharray'));
+  c=card('trv',{entity:'climate.t',model:m},[mk('climate.t','unavailable')]);
+  ok('thermostat '+m+': unavailable shows the lost connection, no tenths',/unavailable/.test(tv(c).className)&&g('tvdec').textContent===''&&getComputedStyle(c.sr.querySelector('.tv-ezlost')).display!=='none',tv(c).className+' '+g('tvdec').textContent);}
  c=card('trv',{entity:'climate.t',model:'unknown'},[CL('heat','idle')]); ok('unknown model falls back to the valve',c.sr.getElementById('tvbig').textContent==='20,5°');
  c=card('trv',{entity:'climate.t',model:'tado'},[mk('climate.t','unknown',{current_temperature:17,temperature:15,min_temp:5,max_temp:35,target_temp_step:0.5})]);
  ok('thermostat with unknown state but temperatures (Tuya BHT6000) stays usable',!/unavailable/.test(tv(c).className)&&c.sr.getElementById('tvbig').textContent==='17°'&&!c.sr.getElementById('tvp').disabled,tv(c).className+' '+c.sr.getElementById('tvbig').textContent);
