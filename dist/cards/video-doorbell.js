@@ -397,6 +397,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       this._form.hass = this._hass; this._form.data = { ...this._c };
       this._form.schema = [
         { name: 'name', selector: { text: {} } },
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'labels', selector: { object: {} } },
         { name: 'icons', selector: { object: {} } },
         ent('entity_camera', ['camera']),
@@ -428,6 +429,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('compact', false), bool('show_status'), bool('show_snapshot'), bool('show_controls'), ...TILES.map(([, , , o]) => bool(o)), bool('animations')] },
       ];
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => {
         const l = window.applianceLang(T, this._c, this._hass);
         return T[l]?.[`f_${s.name}`] ?? T.en[`f_${s.name}`] ?? window.applianceEditorLabel(s.name, this._hass);

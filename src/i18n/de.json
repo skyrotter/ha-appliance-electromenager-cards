@@ -341,6 +341,8 @@
     "toggle": "Ein/Aus",
     "confirm_off": "Zyklus läuft – erneut klicken zum Abschalten",
     "confirm_off_pc": "Computer läuft – erneut klicken zum Abschalten",
+    "f_device": "Gerät",
+    "f_device_help": "Findet die Entitäten automatisch. Mehrere Geräte sind möglich. Unten ausgefüllte Optionen haben immer Vorrang.",
     "f_name": "Name",
     "f_labels": "Eigene Kachelbeschriftungen (Schlüssel: Text)",
     "f_entity": "Status-Entität (switch, sensor, input_select…)",
@@ -1032,6 +1034,8 @@
     "wall_hot": "Wand zu heiß"
   },
   "editor": {
+    "device": "Gerät",
+    "device_help": "Findet die Entitäten automatisch. Mehrere Geräte sind möglich. Unten ausgefüllte Optionen haben immer Vorrang.",
     "show_tiles": "Kacheln anzeigen",
     "unload_entity": "Schalter „Ausräumen“ (am Zyklusende eingeschaltet)",
     "unload_label": "Text des Badges „Ausräumen“ (Standard: Wäsche aufhängen…)",

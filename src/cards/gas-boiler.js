@@ -432,6 +432,7 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
       this._form.data = this._c;
       this._form.schema = [
         { name: 'name', selector: { text: {} } },
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: '', label: 'Dessin / Drawing' }, { value: 'vaillant_ecotec_plus', label: 'Vaillant ecoTEC plus (photo)' }] } } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
@@ -460,6 +461,7 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
           { name: 'animations', selector: { boolean: {} }, default: true },
         ] },
       ];
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => window.applianceEditorLabel(s.name, this._hass);
     }
   }

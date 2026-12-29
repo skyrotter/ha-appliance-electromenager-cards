@@ -99,11 +99,12 @@ class ApplianceCardBase extends HTMLElement {
       if (this._hass && this._config) this._update(true);
     }, { once: true });
     // multiprise : les prises commandées (outlets) suffisent, sans entité globale (ex. Lidl TS011F, un switch par prise)
-    if (!["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1"].some((f) => config[f]) && !(Array.isArray(config.outlets) && config.outlets.some((i) => typeof i === "string" && i)) && !basketList(config).length) {
+    if (!dvIds(config).length && !["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1"].some((f) => config[f]) && !(Array.isArray(config.outlets) && config.outlets.some((i) => typeof i === "string" && i)) && !basketList(config).length) {
       throw new Error(tr(undefined, "err_need_entity"));
     }
     this._cfgIn = { ...config };
-    this._config = autonotifyFill(this.constructor.kind, this._cfgIn, this._hass);
+    this._dv = deviceFill(deviceRules(this.constructor.kind), this._cfgIn, this._hass || dvPage());
+    this._config = autonotifyFill(this.constructor.kind, this._dv.cfg, this._hass);
     this._anSig = this._hass && this._hass.entities; this._anDev = this._hass && this._hass.devices;
     // options des lectures d'historique changées : on oublie ce qui a été lu (dernier cycle, durée de référence, période, durée d'utilisation)
     // et les lectures encore en cours pour l'ancienne config sont ignorées (jeton _fetchTok)
@@ -129,10 +130,13 @@ class ApplianceCardBase extends HTMLElement {
   set hass(hass) {
     this._hass = hass;
     // registre des entités changé : entités AutoNotify apparues ou retirées → nouvelle config effective, carte reconstruite
-    if (this._cfgIn && hass && (hass.entities !== this._anSig || hass.devices !== this._anDev)) {
+    // (ou, avec l'option device, entités de l'appareil trouvées, retirées ou enfin disponibles)
+    const stale = deviceStale(this._dv, hass);
+    if (this._cfgIn && hass && (stale || hass.entities !== this._anSig || hass.devices !== this._anDev)) {
       this._anSig = hass.entities; this._anDev = hass.devices;
-      const nc = autonotifyFill(this._kind, this._cfgIn, hass);
-      if (nc.entity !== this._config.entity || nc.unload_entity !== this._config.unload_entity) { this.setConfig(this._cfgIn); return; }
+      if (stale) this._dv = deviceFill(deviceRules(this._kind), this._cfgIn, hass);
+      const nc = autonotifyFill(this._kind, this._dv.cfg, hass);
+      if (nc.entity !== this._config.entity || nc.unload_entity !== this._config.unload_entity || (stale && JSON.stringify(nc) !== JSON.stringify(this._config))) { this.setConfig(this._cfgIn); return; }
     }
     if (this._config) this._update(false);
   }

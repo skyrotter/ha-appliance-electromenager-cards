@@ -324,6 +324,7 @@
             this._subForm = f;
             this._sub.schema = hoist(f.schema);
             this._sub.computeLabel = f.computeLabel;
+            this._sub.computeHelper = f.computeHelper;
             this._sub.addEventListener('value-changed', (e) => {
               e.stopPropagation();
               this._fire(wrap(this._config.appliance, e.detail.value));

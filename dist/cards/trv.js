@@ -790,6 +790,7 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
       this._form.hass = this._hass;
       this._form.data = this._c;
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         ent('entity', 'climate'),
         { name: 'model', selector: { select: { mode: 'dropdown', options: Object.keys(MODELS).map((value) => ({ value, label: ({ ...T.en, ...T[lang] })['model_' + value] || T.en['model_' + value] || value })) } } },
         { name: 'name', selector: { text: {} } },
@@ -809,6 +810,7 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
         { type: 'grid', name: '', schema: [bool('show_status'), bool('show_hvac_modes'), { name: 'show_presets', selector: { boolean: {} } }, bool('show_temperature'), bool('show_valve'), bool('show_battery'), bool('show_window'), bool('show_humidity'), bool('show_child_lock'), bool('show_radiator'), { name: 'minimal', selector: { boolean: {} } }, bool('animations')] },
       ];
       // « model » : libellé propre à la carte (le libellé partagé de l'éditeur parle d'un modèle de détecteur)
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => (s.name === 'model' ? ({ ...T.en, ...T[lang] }).model || T.en.model : window.applianceEditorLabel(s.name, this._hass));
     }
   }

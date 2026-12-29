@@ -2,6 +2,10 @@
 
 Animated smart video doorbell with ringing LED halo and bell waves, camera snapshot viewport (or animated porch SVG scene), visitor / motion / package detections, last ring time, battery & Wi-Fi tiles, lock/chime/light controls, `extra_tiles`, and `icons`.
 
+## Choose the device
+
+`device`: choose the device (or several) and the card finds the entities below by itself. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 ## Example configuration
 
 ```yaml

@@ -43,6 +43,7 @@ const CORE_FILES = [
   "core/svg/*.js",         // SVG.<kind> = illustration, one file per kind
   "core/definitions.js",   // DEF: what each kind shows and needs
   "core/helpers.js",       // state parsing and formatting
+  "core/device.js",        // option device: entities found from the device
   "core/base.js",          // ApplianceCardBase
   "core/kinds/*.js",       // Per-kind compute, LCD and render handlers
   "core/editor.js",        // visual editor schema, stub config
@@ -415,6 +416,7 @@ const loader = `
     };
     const acDefine = function (tag, cls, opts) {
       const k = String(tag || "").toLowerCase();
+      if (w.applianceDeviceWrap) w.applianceDeviceWrap(k, cls); // option device
       if (STUBS.has(k)) {
         const implTag = \`ac-impl-\${k}\`;
         if (!origGet(implTag)) origDefine(implTag, cls, opts);

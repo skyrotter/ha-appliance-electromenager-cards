@@ -341,6 +341,8 @@
     "toggle": "Allumer/éteindre",
     "confirm_off": "Cycle en cours – cliquer encore pour couper",
     "confirm_off_pc": "Ordinateur allumé – cliquer encore pour couper",
+    "f_device": "Appareil",
+    "f_device_help": "Trouve les entités à votre place. Vous pouvez choisir plusieurs appareils. Les options remplies ci-dessous restent prioritaires.",
     "f_name": "Nom",
     "f_labels": "Libellés perso des tuiles (clé : texte)",
     "f_entity": "Entité d'état (switch, sensor, input_select…)",
@@ -1032,6 +1034,8 @@
     "water_hot": "Eau trop chaude"
   },
   "editor": {
+    "device": "Appareil",
+    "device_help": "Trouve les entités à votre place. Vous pouvez choisir plusieurs appareils. Les options remplies ci-dessous restent prioritaires.",
     "show_tiles": "Afficher les tuiles",
     "unload_entity": "Interrupteur « à vider » (allumé en fin de cycle)",
     "unload_label": "Texte du badge « à vider » (par défaut : Linge à étendre…)",

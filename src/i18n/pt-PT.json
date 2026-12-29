@@ -309,6 +309,8 @@
     "toggle": "Ligar/desligar",
     "confirm_off": "Ciclo em curso – clique novamente para cortar a alimentação",
     "confirm_off_pc": "Computador ligado – clique novamente para cortar a alimentação",
+    "f_device": "Dispositivo",
+    "f_device_help": "Encontra as entidades por si. Pode escolher vários dispositivos. As opções preenchidas abaixo têm sempre prioridade.",
     "f_name": "Nome",
     "f_labels": "Rótulos personalizados dos blocos (chave: texto)",
     "f_entity": "Entidade de estado (switch, sensor, input_select…)",
@@ -1032,6 +1034,8 @@
     "water_hot": "Água demasiado quente"
   },
   "editor": {
+    "device": "Dispositivo",
+    "device_help": "Encontra as entidades por si. Pode escolher vários dispositivos. As opções preenchidas abaixo têm sempre prioridade.",
     "show_tiles": "Mostrar os mosaicos",
     "unload_entity": "Interruptor \"para esvaziar\" (ligado no fim do ciclo)",
     "unload_label": "Texto do distintivo \"para esvaziar\" (predefinição: Roupa para estender…)",

@@ -22,6 +22,7 @@ Shared visual editor labels follow Home Assistant's language; card-specific edit
 | Option | Description |
 |---|---|
 | `entity` | Status entity: `switch`, `input_boolean`, `binary_sensor`, `sensor`, `input_select`, `water_heater`… |
+| `device` | Device, or list of devices, whose entities the card finds by itself. See [Choose the device](#choose-the-device) |
 | `power` | Power sensor (W or kW) |
 | `current`, `voltage` | Smart plug only: current (A) and voltage (V) sensors, shown as two extra tiles after the power. Units come from the entity (A, mA, V…) |
 | `energy` | Energy sensor (Wh, kWh or MWh, shown in kWh) — e.g. today's consumption |
@@ -224,6 +225,35 @@ extra_controls:
 **Detecting the state without the power sensor**: when `entity` is a `binary_sensor` or an `input_boolean`, its state wins over the power sensor on the **laptop and desktop PC** cards (since 1.23.1). Useful when a charging automation cuts the plug while the machine is still running: a `ping` binary sensor then reports the real state, and the power tile keeps showing the plug's consumption. In that case do not set `switch:` to that plug — a plug reported `off` forces the off state.
 
 Tip: for washers, a cycle-detection automation driving an `input_boolean` is more reliable than raw power (soaking phases drop to a few watts). Ready-to-use example below.
+
+## Choose the device
+
+Instead of picking entities one by one, choose the device in the visual editor. The card finds the status, power, energy, remaining time and so on by itself.
+
+```yaml
+type: custom:appliance-washer-card
+device:
+  - 1a2b3c4d5e6f      # the washing machine
+  - 6f5e4d3c2b1a      # its smart plug
+```
+
+- **What you fill in always wins.** Only the options left empty are filled. Set one to `false` to keep it empty (`energy: false`).
+- **Several devices** can be combined: an appliance and its smart plug, or a boiler that Home Assistant splits into several devices. When two of them fit, the first in the list is used.
+- The search uses the key each integration gives its entities, then the device class, then the end of the entity ID. It does not depend on the language, except for entities found by their ID only.
+- Hidden and disabled entities are left out.
+- **`switch` is never filled**, nor the lock of the video doorbell. A button that cuts the power or opens a door is only shown when you ask for it.
+- If nothing suitable is found, the option stays empty: fill it in as before.
+
+| Card | Options found, besides power, energy and cost |
+|---|---|
+| Washer, washer-dryer, dryer, dishwasher | `entity`, `remaining`, `progress`, `phase`, `door`. Tested with the entity keys of LG ThinQ, Home Connect, SmartThings and Miele |
+| 3D printer | `entity`, `progress`, `remaining`, `program`, `current_layer`, `total_layers`, `temperature`, `bed_temperature`, `light`. Tested with the entity keys of Creality (`ha_creality_ws`), Bambu Lab and Moonraker |
+| TV, AV receiver, smart speaker, PS5, Xbox | `entity` (the `media_player`) |
+| Fans, air purifier, air conditioner, heat pump, radiator, dehumidifier, water heater, wet vacuum | `entity` |
+| [Video doorbell](cards/video-doorbell.md) | camera, ring, last ring, motion, person, package, battery, charging, signal, chime, light |
+| [Thermostat / radiator valve](cards/trv.md) | climate, window, humidity, battery, valve position, child lock |
+| [Gas boiler](cards/gas-boiler.md) | status, flame, gas, flow and return temperature, pressure, modulation, outdoor and hot water temperature |
+| Other appliances of the common list | power, energy, cost, temperature, humidity, battery… when the card has the option |
 
 ## Several appliances of the same kind
 
