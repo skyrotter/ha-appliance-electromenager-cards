@@ -241,6 +241,8 @@
     "printing": "Štampanje",
     "paused": "Pauzirano",
     "failed": "Neuspešno",
+    "self_test": "Samotestiranje",
+    "stopped": "Zaustavljeno",
     "progress": "Napredak",
     "nozzle": "Mlaznica",
     "bed": "Podloga",

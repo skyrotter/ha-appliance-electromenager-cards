@@ -241,6 +241,8 @@
     "printing": "Se printează",
     "paused": "În pauză",
     "failed": "Eșuat",
+    "self_test": "Autotest",
+    "stopped": "Oprită",
     "progress": "Progres",
     "nozzle": "Duză",
     "bed": "Platformă",

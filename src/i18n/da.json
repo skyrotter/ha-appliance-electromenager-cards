@@ -241,6 +241,8 @@
     "printing": "Printer",
     "paused": "På pause",
     "failed": "Fejlet",
+    "self_test": "Selvtest",
+    "stopped": "Stoppet",
     "progress": "Fremskridt",
     "nozzle": "Dyse",
     "bed": "Plade",

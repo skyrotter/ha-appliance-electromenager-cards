@@ -241,6 +241,8 @@
     "printing": "Impression",
     "paused": "En pause",
     "failed": "Échec",
+    "self_test": "Autotest",
+    "stopped": "Arrêtée",
     "progress": "Progression",
     "nozzle": "Buse",
     "bed": "Plateau",

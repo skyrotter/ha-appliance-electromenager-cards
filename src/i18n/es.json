@@ -241,6 +241,8 @@
     "printing": "Imprimiendo",
     "paused": "En pausa",
     "failed": "Fallo",
+    "self_test": "Autocomprobación",
+    "stopped": "Detenida",
     "progress": "Progreso",
     "nozzle": "Boquilla",
     "bed": "Cama",

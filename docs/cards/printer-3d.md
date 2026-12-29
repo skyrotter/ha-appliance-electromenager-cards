@@ -27,7 +27,7 @@ bed_temperature: sensor.a1_bed_temperature
 program: sensor.a1_task_name
 power: sensor.printer_plug_power
 filament_color: "#ff8a1f"
-model: a1                   # optional: a1 / x1c / h2d / p1s / mk4 / mk3 / neptune4pro / kobrax (photo), x1c_svg / h2d_svg / k2pro_svg (drawing)
+model: a1                   # optional: a1 / x1c / h2d / p1s / mk4 / mk3 / neptune4pro / kobrax (photo), x1c_svg / h2d_svg / k2pro_svg (drawing), other Creality printers: see below
 light: light.a1_chamber_light  # optional: toolhead light (A1 photo)
 ```
 
@@ -82,9 +82,9 @@ ams:
 
 ## Creality K2 Pro and CFS
 
-`model: k2pro_svg` draws the Creality K2 Pro with its CFS on top. The head stays at the top and sweeps while the bed goes down with `progress`, the nozzle glows, the chamber light follows `light`, the screen shows the progress, and the four spools take the colours of your CFS. An empty slot has no spool.
+`model: k2pro_svg` draws the Creality K2 Pro with its CFS on top. The head stays at the top and sweeps while the bed goes down with `progress`, the nozzle glows, the chamber light follows `light`, the screen shows the progress in a frame that takes the colour of the state, and the four spools take the colours of your CFS. An empty slot has no spool.
 
-![Creality K2 Pro: ready, heating, printing, paused, finished, failed](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/creality-k2-pro.webp)
+![Creality K2 Pro: ready, heating, self-test, printing, paused, stopped, finished, failed](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/creality-k2-pro.webp)
 
 `ams` also takes the CFS slots of the [Creality WebSocket integration](https://github.com/3dg1luk43/ha_creality_ws): use the `…_slot_N_filament` sensors. The colour, the material and the selected slot are read from their attributes. The filament left is not one of them, so the card shows **Unknown**.
 
@@ -92,20 +92,55 @@ ams:
 type: custom:appliance-printer-3d-card
 name: Creality K2 Pro
 model: k2pro_svg
-entity: sensor.k2_print_status
-progress: sensor.k2_print_progress
-remaining: sensor.k2_print_time_left
-current_layer: sensor.k2_working_layer
-total_layers: sensor.k2_total_layers
-temperature: sensor.k2_nozzle_temperature
-bed_temperature: sensor.k2_bed_temperature
-light: light.k2_light
-camera: camera.k2_printer_camera
+entity: sensor.workshop_printer_print_status
+progress: sensor.workshop_printer_print_progress
+remaining: sensor.workshop_printer_print_time_left
+current_layer: sensor.workshop_printer_working_layer
+total_layers: sensor.workshop_printer_total_layers
+temperature: sensor.workshop_printer_nozzle_temperature
+bed_temperature: sensor.workshop_printer_bed_temperature
+light: light.workshop_printer_light
+camera: camera.workshop_printer_printer_camera
 ams:
-  - sensor.k2_cfs_box_1_slot_1_filament
-  - sensor.k2_cfs_box_1_slot_2_filament
-  - sensor.k2_cfs_box_1_slot_3_filament
-  - sensor.k2_cfs_box_1_slot_4_filament
+  - sensor.workshop_printer_cfs_box_1_slot_1_filament
+  - sensor.workshop_printer_cfs_box_1_slot_2_filament
+  - sensor.workshop_printer_cfs_box_1_slot_3_filament
+  - sensor.workshop_printer_cfs_box_1_slot_4_filament
 ```
+
+## Other Creality printers
+
+Each of these is drawn to the proportions of the real printer. The enclosed ones lower the bed as the part grows. The open ones move the bed front to back, sweep the head and raise the gantry.
+
+![Creality range, printing](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/creality-range.webp)
+
+| Printer | `model` | Home Assistant integration |
+|---|---|---|
+| K2 | `k2_svg` (with CFS), `k2_solo_svg` | Creality WebSocket |
+| K2 Pro | `k2pro_svg` (with CFS), `k2pro_solo_svg` | Creality WebSocket |
+| K2 Plus | `k2plus_svg` (with CFS), `k2plus_solo_svg` | Creality WebSocket |
+| Ender-3 V3, V3 Plus, V3 KE | `ender3v3_svg`, `ender3v3plus_svg`, `ender3v3ke_svg` | Creality WebSocket |
+
+The [Moonraker integration](https://github.com/marcolivierarsenault/moonraker-home-assistant) names no Creality printer. It works with any printer whose Moonraker it can reach.
+
+Models with a multi-colour unit take the colours of `ams`; the others use `filament_color`. The Ender printers have no lamp of their own, so one is drawn only when `light` is set.
+
+### What each state looks like
+
+| State | Drawing |
+|---|---|
+| `idle`, `standby`, `ready` | Blue screen frame, nothing on the bed, lamp off |
+| `processing`, `startup` | Orange: head parked, nozzle glows red, heat rises from the bed |
+| `self-testing` | Violet: head sweeps slowly from side to side, nothing is hot |
+| `printing` | Cyan: head and bed move, nozzle glows, the part grows |
+| `paused` | Amber: everything stops where it is, nozzle glow off |
+| `stopped`, `cancelled` | Grey: head parked, the unfinished part stays on the bed |
+| `completed`, `complete` | Green: whole part, head out of the way |
+| `error`, `shutdown` | Red: the part has come loose; the chamber turns red on the enclosed printers |
+| `off` | Dark, screen off |
+| `unknown` | Grey and faded, with a question mark |
+| `unavailable` | Grey and faded, with a crossed-out signal |
+
+States on the same line mean the same thing for the printer. The display of the CFS follows the state too: green while the printer works, red on an error.
 
 [← All cards](../../README.md#the-cards)

@@ -213,10 +213,13 @@ ApplianceCardBase.prototype._compute = function () {
     }
   } else if (kind === "printer_3d") {
     const raw = main ? `${main.state}`.toLowerCase() : "";
-    if (/fail|error|erreur|[eé]chec/.test(raw)) m.status = "failed";
+    if (/fail|error|erreur|[eé]chec|^shutdown$/.test(raw)) m.status = "failed"; // « shutdown » : Klipper arrêté sur défaut
     else if (/paus/.test(raw)) m.status = "paused";
     else if (/finish|done|complete|termin|fini/.test(raw)) m.status = "finished";
-    else if (/prepar|heat|chauff|preheat|calibr|level|homing|init|^processing$|^self-testing$/.test(raw)) m.status = "heating";
+    else if (/prepar|heat|chauff|preheat|calibr|level|homing|init|^startup$|^processing$/.test(raw)) m.status = "heating";
+    // Creality (ha_creality_ws) : autotest ; travail arrêté (« stopped », ou « cancelled » de Moonraker), à ne pas confondre avec prêt ou en cours
+    else if (raw === "self-testing") m.status = "self_test";
+    else if (/^(stopped|cancell?ed)$/.test(raw)) m.status = "stopped";
     else if (/print|running|impression|en cours|busy|slicing/.test(raw)) m.status = "printing";
     else if (/offline|hors ligne/.test(raw)) m.status = "off";
     else if (/idle|ready|pr[eê]t|operational|standby/.test(raw)) m.status = powered ? "printing" : "ready";
@@ -224,7 +227,7 @@ ApplianceCardBase.prototype._compute = function () {
     else if (base === "standby" || base === "idle") m.status = main || sw ? "ready" : "off";
     else m.status = base;
     // lampe de la tête : l'entité light si elle est configurée, sinon allumée pendant la chauffe et l'impression
-    m.lights = m.light ? isOn(m.light) : (m.status === "printing" || m.status === "heating");
+    m.lights = m.light ? isOn(m.light) : ["printing", "heating", "self_test"].includes(m.status);
   } else if (kind === "radiator") {
     const isClimate = main && domainOf(c.entity) === "climate";
     const act = isClimate ? String(main.attributes.hvac_action || "").toLowerCase() : "";

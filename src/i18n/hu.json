@@ -241,6 +241,8 @@
     "printing": "Nyomtatás",
     "paused": "Szüneteltetve",
     "failed": "Sikertelen",
+    "self_test": "Önteszt",
+    "stopped": "Leállítva",
     "progress": "Haladás",
     "nozzle": "Fúvóka",
     "bed": "Ágy",

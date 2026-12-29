@@ -241,6 +241,8 @@
     "printing": "Skriver ut",
     "paused": "Pausad",
     "failed": "Fel",
+    "self_test": "Självtest",
+    "stopped": "Stoppad",
     "progress": "Förlopp",
     "nozzle": "Munstycke",
     "bed": "Bädd",

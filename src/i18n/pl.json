@@ -241,6 +241,8 @@
     "printing": "Drukowanie",
     "paused": "Wstrzymano",
     "failed": "Niepowodzenie",
+    "self_test": "Autotest",
+    "stopped": "Zatrzymano",
     "progress": "Postęp",
     "nozzle": "Dysza",
     "bed": "Stół",

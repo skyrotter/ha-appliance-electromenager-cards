@@ -241,6 +241,8 @@
     "printing": "Skriver ut",
     "paused": "Pause",
     "failed": "Feilet",
+    "self_test": "Selvtest",
+    "stopped": "Stoppet",
     "progress": "Fremdrift",
     "nozzle": "Dyse",
     "bed": "Plate",

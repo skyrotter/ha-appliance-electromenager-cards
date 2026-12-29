@@ -220,6 +220,8 @@
     "printing": "A imprimir",
     "paused": "Em pausa",
     "failed": "Falhou",
+    "self_test": "Autoteste",
+    "stopped": "Interrompida",
     "progress": "Progresso",
     "nozzle": "Bico",
     "bed": "Mesa",
