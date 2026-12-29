@@ -2215,6 +2215,16 @@ ok('applianceNum / applianceWatts',window.applianceNum(mk('sensor.x','1,5'))===1
  ok('gas boiler drawing: temperatures on the pipes',c.sr.getElementById('wth').textContent==='52°'&&c.sr.getElementById('wtc').textContent==='13°',c.sr.getElementById('wth').textContent);
  c.el.remove(); c=card('gas-boiler',{entity_status:'climate.gb'},gs('on'),'en');
  ok('gas boiler: water tiles hidden without entities',tv(c,'hot_water')==='hidden'&&tv(c,'circulation')==='hidden'&&!/\bcirc\b/.test(cl()));
+ // Greenstar 4000 drawing: combi with a thermostat (hvac_action) and a burner sensor
+ const wg=(act,burner,flow,cfg={})=>{c.el.remove(); c=card('gas-boiler',{model:'worcester_greenstar_4000',entity_status:'climate.gb',entity_flame:'binary_sensor.burner',entity_flow_temp:'sensor.flow',entity_pressure:'sensor.bar',entity_modulation:'sensor.mod',...cfg},[mk('climate.gb','heat',{hvac_action:act}),mk('binary_sensor.burner',burner),mk('sensor.flow',flow,{unit_of_measurement:'°C'}),mk('sensor.bar',1.6,{unit_of_measurement:'bar'}),mk('sensor.mod',burner==='on'?40:0,{unit_of_measurement:'%'}),mk('water_heater.gb','high_demand')],'en'); return cl().split(' ');};
+ const op=(q)=>+getComputedStyle(c.sr.querySelector(q)).opacity;
+ let k=wg('heating','on',55.4);
+ ok('gas boiler Greenstar 4000: heating with the burner on -> flame, temperature and pressure on the panel',k.includes('heating')&&k.includes('burning')&&c.sr.getElementById('wg-val').textContent==='55°'&&c.sr.getElementById('wg-mark').getAttribute('transform')==='translate(7.20 0)'&&op('.wg-ch')>0&&op('.dash.dhw')===0,cl());
+ k=wg('idle','on',60); ok('gas boiler Greenstar 4000: burner on, thermostat idle -> hot water, only the tap pipes move',k.includes('dhw')&&k.includes('burning')&&op('.dash.dhw')>0&&op('.wg-ch')===0,cl());
+ k=wg('idle','off',61); ok('gas boiler Greenstar 4000: burner off with a warm flow -> no flame',k.includes('standby')&&!k.includes('burning'),cl());
+ k=wg('heating','off',55); ok('gas boiler Greenstar 4000: heat asked for but burner off -> no flame',k.includes('heating')&&!k.includes('burning')&&k.includes('pump'),cl());
+ k=wg('idle','off',45,{entity_status:'water_heater.gb'}); ok('gas boiler Greenstar 4000: water heater mode high_demand alone -> standby',k.includes('standby')&&!k.includes('burning'),cl());
+ k=wg('idle','on',60,{model:undefined}); ok('gas boiler: the other models keep their reading of burner on + idle (heating)',k.includes('heating')&&k.includes('burning')&&!!c.sr.getElementById('needle'),cl());
  c.el.remove();}
 const gb=card('gas-boiler',{entity_power:'sensor.p'},[mk('sensor.p',1500,{unit_of_measurement:'W'})],'de'); ok('gas boiler numbers follow the HA language (de: 1,5 kW)',/1,5\s*kW/.test(gb.sr.textContent.replace(/<[^>]+>/g,'')),gb.sr.textContent.replace(/\s+/g,' ').slice(-200)); gb.el.remove();
 }
