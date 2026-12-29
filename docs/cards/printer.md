@@ -24,7 +24,7 @@ scan_threshold: 45    # scanning (W)
 
 ## Brother MFC-J5955DW: ink levels, status and message
 
-`model: brother_mfcj5955dw` shows a cut-out photo of the Brother MFC-J5955DW (A3 inkjet multifunction) with the same animated layers (screen, green LED, scanner beam, sheet in the output tray). The **ink bars work with every model** (drawing, Samsung, Brother); `status_message` is for the Brother only.
+`model: brother_mfcj5955dw` shows a cut-out photo of the Brother MFC-J5955DW (A3 inkjet multifunction) with the same animated layers (screen, green LED, scanner beam, sheet in the output tray). The **ink bars work with every model** (drawing, Samsung, Brother); `status_message` works with the Brother and the Epson ET-2850.
 
 ![Brother MFC-J5955DW: standby, printing, scanning, low ink and message, paper jam](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/printer-brother.gif)
 
@@ -48,6 +48,26 @@ ink_black: sensor.mfc_j5955dw_black_ink_remaining
 ink_cyan: sensor.mfc_j5955dw_cyan_ink_remaining
 ink_magenta: sensor.mfc_j5955dw_magenta_ink_remaining
 ink_yellow: sensor.mfc_j5955dw_yellow_ink_remaining
+ink_low: 15
+```
+
+## Epson EcoTank ET-2850: ink tanks
+
+`model: epson_et2850` shows a cut-out photo of the white Epson EcoTank ET-2850 (sold as ET-2856 in some countries). The four tanks on the front follow the ink sensors and blink when the ink is low, the printed sheet comes out on the tray, and the power button ring, the screen and the scanner beam follow the state.
+
+![Epson EcoTank ET-2850: standby, printing, scanning, low ink, stopped](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/1081-epson-et2850.gif)
+
+With the Internet Printing Protocol (IPP) integration, use the printer sensor as `entity` and the four ink sensors. The IPP state `stopped` means that the printer needs attention (paper, ink, cover…) and is shown as an error, with every model.
+
+```yaml
+type: custom:appliance-printer-card
+name: Epson ET-2850
+model: epson_et2850
+entity: sensor.epson_et_2850_series
+ink_black: sensor.epson_et_2850_series_black_ink
+ink_cyan: sensor.epson_et_2850_series_cyan_ink
+ink_magenta: sensor.epson_et_2850_series_magenta_ink
+ink_yellow: sensor.epson_et_2850_series_yellow_ink
 ink_low: 15
 ```
 

@@ -40,7 +40,7 @@ const prLayers = (g, art) => {
   <circle class="pr-led${g.ledg ? " g" : ""}" cx="${lx}" cy="${ly}" r="${(lr * 1.8).toFixed(1)}" fill="url(#ID-led${g.ledg ? "g" : ""})"/>`;
 };
 SVG.printer = (c = {}) => {
-  const k0 = String((c && c.model) || "").toLowerCase().replace(/[^a-z0-9]/g, ""), g = PRINTER_PHOTO[PRINTER_ALIAS[k0] || k0];
+  const k0 = String((c && c.model) || "").toLowerCase().replace(/[^a-z0-9]/g, ""), g = PRINTER_PHOTO[(c && c.model) || ""] || PRINTER_PHOTO[PRINTER_ALIAS[k0] || k0];
   const defs = `<defs>${DEFS}
 <clipPath id="ID-slot"><polygon points="${(g || PRINTER_DRAWN).slot}"/></clipPath>
 <radialGradient id="ID-led"><stop offset="0" stop-color="#8fd0ff"/><stop offset=".45" stop-color="#38a8ff" stop-opacity=".7"/><stop offset="1" stop-color="#38a8ff" stop-opacity="0"/></radialGradient>
@@ -52,8 +52,8 @@ SVG.printer = (c = {}) => {
 </defs>`;
   if (g) {
     const s = 112 / g.w;
-    return `${defs}<ellipse cx="60" cy="122.5" rx="48" ry="4" fill="url(#ID-shadow)"/>
-<g transform="translate(${(60 - g.w * s / 2).toFixed(2)} ${(70 - g.h * s / 2).toFixed(2)}) scale(${s.toFixed(4)}) translate(${-g.x} ${-g.y})">${prLayers(g, `<image href="${g.img}" x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}"/>`)}
+    return `${defs}<ellipse cx="60" cy="${g.sy || 122.5}" rx="48" ry="4" fill="url(#ID-shadow)"/>
+<g transform="translate(${(60 - g.w * s / 2).toFixed(2)} ${(70 - g.h * s / 2).toFixed(2)}) scale(${s.toFixed(4)}) translate(${-g.x} ${-g.y})">${g.art ? g.art() : prLayers(g, `<image href="${g.img}" x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}"/>`)}
 </g>`;
   }
   return `${defs}<ellipse cx="60" cy="124" rx="50" ry="4" fill="url(#ID-shadow)"/>

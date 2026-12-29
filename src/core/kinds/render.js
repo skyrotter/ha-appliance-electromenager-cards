@@ -29,6 +29,12 @@ ApplianceCardBase.prototype._render = function (m) {
   if (kind === "dosing_pump") { if (c.color) $("wrap").style.setProperty("--dp-color", String(c.color)); else $("wrap").style.removeProperty("--dp-color"); }
   if (kind === "projector_screen") $("wrap").style.setProperty("--sp", (m.scrPos ?? 0).toFixed(3));
   if (kind === "projector_lift") { $("wrap").style.setProperty("--lp", (m.liftPos ?? 0).toFixed(3)); $("wrap").classList.toggle("beam-on", !!m.beam); }
+  // réservoirs de l'imprimante (Epson ET-2850) : niveau de chaque encre ; sans capteur, la photo reste telle quelle
+  if (kind === "printer") for (const k of ["k", "c", "m", "y"]) {
+    const i = (m.ink || []).find((x) => x.k === k), w = $("wrap");
+    w.classList.toggle(`tk-${k}`, !!i && i.v != null); w.classList.toggle(`tl-${k}`, !!i && i.low);
+    if (i && i.v != null) w.style.setProperty(`--ink-${k}`, (i.v / 100).toFixed(3));
+  }
   if (kind === "beer_tap") $("wrap").style.setProperty("--keg", ((m.keg ?? 70) / 100).toFixed(2));
   if (kind === "power_strip") {
     // fiche branchée : prises commandées (outlets), sinon toutes sauf la dernière ; LED allumée si la prise est active
@@ -311,7 +317,7 @@ ApplianceCardBase.prototype._render = function (m) {
   let statusTxt = m.phase ? tr(hass, `ph_${m.phase}`) : tr(hass, m.status);
   if (kind === "monitor" && m.status === "screen_on") statusTxt = tr(hass, mnCount(c) > 1 ? "monitors_on" : "monitor_on");
   if (m.main && ["sensor", "input_select", "select"].includes(domainOf(c.entity)) &&
-      active && !["fridge", "water_heater", "printer_3d", "pool_pump", "wet_vacuum", "kettle"].includes(kind) && !(kind === "printer" && /^brother|mfc.?j5955/i.test(String(c.model || "")))) {
+      active && !["fridge", "water_heater", "printer_3d", "pool_pump", "wet_vacuum", "kettle"].includes(kind) && !(kind === "printer" && /^brother|mfc.?j5955|^epson|ecotank|et.?285/i.test(String(c.model || "")))) {
     const raw = String(m.main.state).toLowerCase();
     if (![...OFF_STATES, ...DONE_STATES, "on", "running", "run"].includes(raw)) statusTxt = stateText(hass, m.main);
   }

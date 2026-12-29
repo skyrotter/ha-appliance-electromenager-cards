@@ -174,7 +174,8 @@ ApplianceCardBase.prototype._compute = function () {
     // >= standby_threshold (1 W) = veille ; une entité d'état texte (IPP...) prime si elle le dit explicitement
     const raw = main && !["switch", "light", "input_boolean", "binary_sensor"].includes(domainOf(c.entity)) ? String(main.state).toLowerCase() : "";
     if (base === "unavailable" || base === "off" || (sw && !isOn(sw))) m.status = base === "unavailable" ? base : "off";
-    else if (/error|erreur|jam|bourrage|fault|d[eé]faut/.test(raw)) m.status = "failed";
+    // « stopped » (IPP) : l'imprimante attend une intervention (papier, encre, capot…)
+    else if (/error|erreur|jam|bourrage|fault|d[eé]faut|^stopped$/.test(raw)) m.status = "failed";
     else if (/scan|num[eé]ris/.test(raw)) m.status = "scanning";
     else if (/print|impress|processing|busy/.test(raw)) m.status = "printing";
     else if (watts !== null) m.status = watts > (c.print_threshold ?? c.threshold ?? 100) ? "printing" : watts > (c.scan_threshold ?? 45) ? "scanning" : watts >= (c.standby_threshold ?? 1) ? "standby" : "off";
@@ -196,8 +197,8 @@ ApplianceCardBase.prototype._compute = function () {
         if (m.ink.some((i) => i.low) && m.status !== "unavailable") m.alerts.push("ink_low");
       }
     }
-    // Brother MFC-J5955DW : message de l'imprimante (alerte)
-    if (/^brother|mfc.?j5955/i.test(String(c.model || ""))) {
+    // Brother MFC-J5955DW, Epson ET-2850 : message de l'imprimante (alerte)
+    if (/^brother|mfc.?j5955|^epson|ecotank|et.?285/i.test(String(c.model || ""))) {
       const msg = c.status_message ? S(c.status_message) : null, mt = msg ? String(msg.state).trim() : "";
       if (mt && !BAD.includes(mt.toLowerCase()) && !/^(ok|ready|idle|waiting|sleep|none|no error|aucun|pr[eê]te?|normal|(en )?espera|listo|lista|reposo|inactiv[oa]|ninguno|sin errores?|bereit|leerlauf|in attesa|pronto|inattiv[oa]|em espera|pronta)$/i.test(mt)) m.alerts.push(mt);
     }

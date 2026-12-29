@@ -32,3 +32,17 @@
 .ink-row.low .ink-fill { animation: ink-low 1.2s ease-in-out infinite; }
 .no-anim .ink-row.low .ink-fill { animation: none; }
 @keyframes ink-low { 50% { opacity: .35; } }
+
+/* Epson ET-2850 (#1081) : pas de cadre derrière la photo, feuille imprimée qui sort, réservoirs qui suivent les capteurs d'encre */
+.wrap.k-printer .illus:has(.et2850) { background: var(--ac-illus-bg, none); }
+.et-sheet { opacity: 0; transform-origin: 716px 1000px; transform: translateY(-232px) scaleX(.85); }
+.k-printer.st-printing .et-sheet { animation: et-feed 4.2s ease-in-out infinite; }
+@keyframes et-feed { 0% { opacity: 1; transform: translateY(-232px) scaleX(.85); } 72%, 88% { opacity: 1; transform: none; } 100% { opacity: 0; transform: none; } }
+.no-anim.k-printer.st-printing .et-sheet { animation: none; opacity: 1; transform: none; }
+.et-tank { opacity: 0; transition: opacity .5s; }
+.et-ink { transform-box: fill-box; transform-origin: 50% 100%; transition: transform .8s; }
+.et-tank.k .et-ink { fill: #17181b; transform: scaleY(var(--ink-k, 0)); } .et-tank.c .et-ink { fill: #0a94cf; transform: scaleY(var(--ink-c, 0)); }
+.et-tank.m .et-ink { fill: #d3197c; transform: scaleY(var(--ink-m, 0)); } .et-tank.y .et-ink { fill: #f0c010; transform: scaleY(var(--ink-y, 0)); }
+.tk-k .et-tank.k, .tk-c .et-tank.c, .tk-m .et-tank.m, .tk-y .et-tank.y { opacity: 1; }
+.tl-k .et-tank.k, .tl-c .et-tank.c, .tl-m .et-tank.m, .tl-y .et-tank.y { animation: ink-low 1.2s ease-in-out infinite; }
+.no-anim .et-tank { animation: none !important; }
