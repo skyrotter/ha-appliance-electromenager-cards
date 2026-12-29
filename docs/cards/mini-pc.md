@@ -10,19 +10,23 @@
 
 States: off, idle (CPU below 8 %), running, busy (CPU above `cpu_busy`), overheating (CPU temperature above `temp_max`) and unavailable. `entity` is optional: a ping `binary_sensor`, a `switch` or a `device_tracker` gives on / off. Alerts: overheating, disk almost full (`disk_max`), memory saturated (`ram_max`).
 
+![4U rack server: idle, running, busy, volume almost full](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/1087-rack-4u.gif)
+
 ## Options
 
-- `model`: `bmax_b9` (default, BMAX B9 Max), `dell_optiplex_7060_micro` (Dell OptiPlex 7060 Micro, 1-litre PC standing up, three-quarter photo, round power button at the top that glows white when on, drive LED below), `home_assistant_green`, `intel_nuc` (Intel NUC 7, square box seen from three quarters, square power button at the front that glows blue when on), `minisforum_x1` (Minisforum X1, photo with the blue power button at the front), `lenovo_m715q` (Lenovo ThinkCentre M715q Tiny, three-quarter photo, round power button at the top that glows blue when on), `lenovo_m720s` (Lenovo ThinkCentre M720s SFF, slim tower, round power button at the top of the front), `lenovo_m920q` (Lenovo ThinkCentre M920q Tiny, 1-litre PC), `hp_prodesk_600_g3` (HP ProDesk 600 G3 Desktop Mini, front view, power button at the right and drive LED next to it) or `mac_mini` (Mac mini, front view: only the status LED, no button) (Home Assistant Green: translucent case on a finned heat sink, no button, a small LED at the front corner lights up when it runs). Same entities and tiles for both.
+- `model`: `bmax_b9` (default, BMAX B9 Max), `dell_optiplex_7060_micro` (Dell OptiPlex 7060 Micro, 1-litre PC standing up, three-quarter photo, round power button at the top that glows white when on, drive LED below), `home_assistant_green`, `intel_nuc` (Intel NUC 7, square box seen from three quarters, square power button at the front that glows blue when on), `minisforum_x1` (Minisforum X1, photo with the blue power button at the front), `lenovo_m715q` (Lenovo ThinkCentre M715q Tiny, three-quarter photo, round power button at the top that glows blue when on), `lenovo_m720s` (Lenovo ThinkCentre M720s SFF, slim tower, round power button at the top of the front), `lenovo_m920q` (Lenovo ThinkCentre M920q Tiny, 1-litre PC), `hp_prodesk_600_g3` (HP ProDesk 600 G3 Desktop Mini, front view, power button at the right and drive LED next to it) `rack_4u` (4U rack server with 24 disk bays, whose LEDs blink faster with the CPU load) or `mac_mini` (Mac mini, front view: only the status LED, no button) (Home Assistant Green: translucent case on a finned heat sink, no button, a small LED at the front corner lights up when it runs). Same entities and tiles for both.
 
 Every value tile can be hidden with its `show_…` option, and `language: fr|en|de|it|es|nb|nl|pl|ro|ru|sr|sr-Latn` forces the language.
 
 - `entity` (optional on / off: ping, switch, device_tracker)
 - `entity_cpu` (%), `entity_cpu_temp`, `entity_ram` (%), `entity_disk` (%)
+- `entity_disk` also accepts **a list of volumes** (`sensor.x` or `{ entity, name }`): one bar per volume instead of the disk tile; the gauge and the `disk_max` alert follow the fullest one
+- `entity_temps`: a list of temperature probes (`sensor.x` or `{ entity, name, max }`), shown below the tiles with the hottest one outlined. `max` is optional: above it, the probe turns red and an alert is shown
 - `entity_net_down`, `entity_net_up` (any unit: B/s, kB/s, MiB/s, Mbit/s…, shown with an automatic prefix)
 - `entity_uptime` (a "Last boot" timestamp or a duration in s, min, h or d)
 - `entity_power` (W, smart plug)
 - `entity_energy` (kWh: energy used, e.g. today's counter of the smart plug; shown in the sensor's unit)
-- `extra_tiles`: a list of `{ entity, name, icon }` shown as extra tiles after the others, in the same style. `name` and `icon` are optional (default: the friendly name and the icon of the entity); a plain entity id is also accepted. Tap opens the entity's more-info; a tile whose entity is missing or `unavailable` is hidden. Example: `extra_tiles: [{ entity: sensor.proxmox_last_backup, name: Last backup, icon: mdi:backup-restore }]`
+- `extra_tiles`: a list of `{ entity, name, icon }` shown as extra tiles after the others, in the same style. `name` and `icon` are optional (default: the friendly name and the icon of the entity); a plain entity id is also accepted. Tap opens the entity's more-info; a tile whose entity is missing or `unavailable` is hidden. A long number without a unit (load average) is rounded to 2 decimals, unless you set a display precision in Home Assistant. Example: `extra_tiles: [{ entity: sensor.proxmox_last_backup, name: Last backup, icon: mdi:backup-restore }]`
 - `cpu_busy` (default 70 %), `temp_max` (default 85 °C; entered in the display unit, °C or °F from `temperature_unit` or Home Assistant, the default is converted), `ram_max` (default 90 %), `disk_max` (default 90 %), `temperature_unit`
 - `animations` (default true)
 - `compact: true` (small fixed slots: smaller title, tiles and buttons, the illustration takes the remaining height), `transparent: true` (no card background), `illustration_size` (%)
@@ -48,6 +52,28 @@ extra_tiles:
   - { entity: sensor.node_pve_running_containers, name: LXC, icon: mdi:cube-outline }
   - { entity: sensor.proxmox_nvme_temperature, name: NVMe, icon: mdi:harddisk }
   - { entity: sensor.disk_pve_data_used_percentage, name: Data volume, icon: mdi:harddisk }
+```
+
+## Example (4U rack: Proxmox VE, IPMI, Glances)
+
+```yaml
+type: custom:appliance-mini-pc-card
+model: rack_4u
+name: Proxmox storage
+entity_cpu: sensor.pve_cpu_used
+entity_cpu_temp: sensor.ipmi_cpu_temp
+entity_ram: sensor.pve_memory_used_percentage
+entity_disk:
+  - { entity: sensor.homenas_data_used_percentage, name: HomeNAS }
+  - { entity: sensor.ssd_data_used_percentage, name: SSD-DATA }
+  - { entity: sensor.ssd_cache_used_percentage, name: SSD-CACHE }
+entity_temps:
+  - { entity: sensor.ipmi_system_temp, name: System }
+  - { entity: sensor.ipmi_pch_temp, name: PCH, max: 80 }
+  - { entity: sensor.ipmi_vrm_cpu_temp, name: VRM CPU, max: 90 }
+extra_tiles:
+  - { entity: sensor.ipmi_fan1, name: FAN1, icon: mdi:fan }
+  - { entity: sensor.pve_load_average, name: Load avg, icon: mdi:gauge }
 ```
 
 ## Example (System Monitor)

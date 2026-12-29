@@ -1958,7 +1958,8 @@
     "entity_connectivity": "Bağlantı sensörü",
     "show_effects": "Efekt menüsünü göster",
     "show_effect": "Geçerli efekti göster",
-    "entity_diy_scene": "Özel sahne"
+    "entity_diy_scene": "Özel sahne",
+    "entity_temps": "Sıcaklık sensörleri (liste: entity, name, max)"
   },
   "light": {
     "white_warm": "Sıcak beyaz",
@@ -2731,7 +2732,8 @@
     "overheating": "Aşırı ısınıyor",
     "disk_full": "Disk neredeyse dolu",
     "ram_full": "Bellek dolu",
-    "d": "g"
+    "d": "g",
+    "model_rack_4u": "4U raf sunucusu (24 yuva)"
   },
   "nas": {
     "model_generic_1": "Genel NAS (1 yuva)",

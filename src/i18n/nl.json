@@ -1958,7 +1958,8 @@
     "entity_connectivity": "Verbindingssensor",
     "show_effects": "Effectmenu tonen",
     "show_effect": "Huidig effect tonen",
-    "entity_diy_scene": "Eigen scène"
+    "entity_diy_scene": "Eigen scène",
+    "entity_temps": "Temperatuursensoren (lijst: entity, name, max)"
   },
   "light": {
     "white_warm": "Warmwit",
@@ -2527,7 +2528,8 @@
     "overheating": "Oververhitting",
     "disk_full": "Schijf bijna vol",
     "ram_full": "Geheugen vol",
-    "d": "d"
+    "d": "d",
+    "model_rack_4u": "4U-rackserver (24 bays)"
   },
   "nas": {
     "model_generic_1": "Generieke NAS (1 bay)",

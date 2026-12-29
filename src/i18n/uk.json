@@ -1958,7 +1958,8 @@
     "entity_connectivity": "Датчик з’єднання",
     "show_effects": "Показувати меню ефектів",
     "show_effect": "Показувати поточний ефект",
-    "entity_diy_scene": "Власна сцена"
+    "entity_diy_scene": "Власна сцена",
+    "entity_temps": "Датчики температури (список: entity, name, max)"
   },
   "light": {
     "ceiling_globe": "Стельовий світильник-куля",
@@ -2661,7 +2662,8 @@
     "overheating": "Перегрів",
     "disk_full": "Диск майже повний",
     "ram_full": "Пам'ять переповнена",
-    "d": "д"
+    "d": "д",
+    "model_rack_4u": "Стійковий сервер 4U (24 відсіки)"
   },
   "nas": {
     "model_generic_1": "Універсальний NAS (1 відсік)",

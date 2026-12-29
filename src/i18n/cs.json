@@ -1958,7 +1958,8 @@
     "entity_connectivity": "Senzor připojení",
     "show_effects": "Zobrazit nabídku efektů",
     "show_effect": "Zobrazit aktuální efekt",
-    "entity_diy_scene": "Vlastní scéna"
+    "entity_diy_scene": "Vlastní scéna",
+    "entity_temps": "Teplotní čidla (seznam: entity, name, max)"
   },
   "light": {
     "white_warm": "Teplá bílá",
@@ -2408,7 +2409,8 @@
     "overheating": "Přehřívání",
     "disk_full": "Disk téměř plný",
     "ram_full": "Paměť je plná",
-    "d": "d"
+    "d": "d",
+    "model_rack_4u": "Rackový server 4U (24 pozic)"
   },
   "nas": {
     "model_generic_1": "Obecné NAS (1 pozice)",

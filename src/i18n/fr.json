@@ -1958,7 +1958,8 @@
     "entity_connectivity": "Capteur de connexion",
     "show_effects": "Afficher le menu des effets",
     "show_effect": "Afficher l'effet en cours",
-    "entity_diy_scene": "Scène perso"
+    "entity_diy_scene": "Scène perso",
+    "entity_temps": "Sondes de température (liste : entity, name, max)"
   },
   "light": {
     "white_warm": "Blanc chaud",
@@ -2731,7 +2732,8 @@
     "overheating": "Surchauffe",
     "disk_full": "Disque presque plein",
     "ram_full": "Mémoire saturée",
-    "d": "j"
+    "d": "j",
+    "model_rack_4u": "Serveur rack 4U (24 baies)"
   },
   "nas": {
     "model_generic_1": "NAS générique (1 baie)",

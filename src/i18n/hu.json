@@ -1553,7 +1553,8 @@
     "overheating": "Túlmelegedés",
     "disk_full": "Lemez majdnem tele",
     "ram_full": "Memória telített",
-    "d": "n"
+    "d": "n",
+    "model_rack_4u": "4U rackszerver (24 rekesz)"
   },
   "nas": {
     "model_generic_1": "Általános NAS (1 helyes)",
@@ -2787,7 +2788,8 @@
     "entity_connectivity": "Kapcsolatérzékelő",
     "show_effects": "Effektmenü megjelenítése",
     "show_effect": "Aktuális effekt megjelenítése",
-    "entity_diy_scene": "Egyéni jelenet"
+    "entity_diy_scene": "Egyéni jelenet",
+    "entity_temps": "Hőmérséklet-érzékelők (lista: entity, name, max)"
   },
   "htpc": {
     "f_switch": "A PC dugalja (kapcsoló)",
