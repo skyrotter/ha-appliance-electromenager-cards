@@ -612,7 +612,13 @@
     "lift_partial": "На пола пута",
     "projector": "Пројектор",
     "f_projector": "Пројектор (укључено = светлосни сноп)",
-    "f_show_position_slider": "Прикажи клизач положаја"
+    "f_show_position_slider": "Прикажи клизач положаја",
+    "basket": "Корпа",
+    "resume": "Настави",
+    "bk_out": "Фиока извучена",
+    "bk_wait": "Чека",
+    "f_baskets": "Корпе (једна по фиоци)",
+    "f_bk_duration": "Подешено време кувања"
   },
   "aquarium": {
     "power": "Снага",

@@ -612,7 +612,13 @@
     "lift_partial": "Částečně",
     "projector": "Projektor",
     "f_projector": "Projektor (zapnuto = světelný paprsek)",
-    "f_show_position_slider": "Zobrazit posuvník polohy"
+    "f_show_position_slider": "Zobrazit posuvník polohy",
+    "basket": "Koš",
+    "resume": "Pokračovat",
+    "bk_out": "Zásuvka vysunutá",
+    "bk_wait": "Čekání",
+    "f_baskets": "Koše (jeden na zásuvku)",
+    "f_bk_duration": "Nastavená doba vaření"
   },
   "aquarium": {
     "power": "Výkon",

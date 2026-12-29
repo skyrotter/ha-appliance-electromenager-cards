@@ -612,7 +612,13 @@
     "lift_partial": "Na pola puta",
     "projector": "Projektor",
     "f_projector": "Projektor (uključeno = svetlosni snop)",
-    "f_show_position_slider": "Prikaži klizač položaja"
+    "f_show_position_slider": "Prikaži klizač položaja",
+    "basket": "Korpa",
+    "resume": "Nastavi",
+    "bk_out": "Fioka izvučena",
+    "bk_wait": "Čeka",
+    "f_baskets": "Korpe (jedna po fioci)",
+    "f_bk_duration": "Podešeno vreme kuvanja"
   },
   "aquarium": {
     "power": "Snaga",

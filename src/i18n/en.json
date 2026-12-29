@@ -612,7 +612,13 @@
     "lift_partial": "Part way",
     "projector": "Projector",
     "f_projector": "Projector (on = light beam)",
-    "f_show_position_slider": "Show the position slider"
+    "f_show_position_slider": "Show the position slider",
+    "basket": "Basket",
+    "resume": "Resume",
+    "bk_out": "Drawer out",
+    "bk_wait": "Waiting",
+    "f_baskets": "Baskets (one per drawer)",
+    "f_bk_duration": "Cooking time set"
   },
   "aquarium": {
     "power": "Power",

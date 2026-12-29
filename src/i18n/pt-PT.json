@@ -612,7 +612,13 @@
     "lift_partial": "A meio curso",
     "projector": "Projetor",
     "f_projector": "Projetor (ligado = feixe de luz)",
-    "f_show_position_slider": "Mostrar o controlo de posição"
+    "f_show_position_slider": "Mostrar o controlo de posição",
+    "basket": "Cesto",
+    "resume": "Retomar",
+    "bk_out": "Gaveta retirada",
+    "bk_wait": "Em espera",
+    "f_baskets": "Cestos (um por gaveta)",
+    "f_bk_duration": "Tempo de cozedura definido"
   },
   "aquarium": {
     "power": "Potência",

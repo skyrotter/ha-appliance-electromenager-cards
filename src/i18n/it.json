@@ -612,7 +612,13 @@
     "lift_partial": "A metà corsa",
     "projector": "Proiettore",
     "f_projector": "Proiettore (acceso = fascio di luce)",
-    "f_show_position_slider": "Mostra il cursore di posizione"
+    "f_show_position_slider": "Mostra il cursore di posizione",
+    "basket": "Cestello",
+    "resume": "Riprendi",
+    "bk_out": "Cassetto estratto",
+    "bk_wait": "In attesa",
+    "f_baskets": "Cestelli (uno per cassetto)",
+    "f_bk_duration": "Tempo di cottura impostato"
   },
   "aquarium": {
     "power": "Potenza",

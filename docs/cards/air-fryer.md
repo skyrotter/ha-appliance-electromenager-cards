@@ -17,5 +17,40 @@ cost: sensor.airfryer_cost_today
 # remaining: sensor.airfryer_remaining   # optional
 ```
 
+## Two baskets managed separately
+
+<p align="center"><img src="../air-fryer-baskets.gif" width="760" alt="Cosori Turbo Tower air fryer: each stacked basket has its own state, remaining time, temperature and buttons"></p>
+
+`baskets` gives each basket its own state, remaining time, temperatures and buttons. `model: cosori_turbo_tower` replaces the drawing with the photo of the **Cosori Turbo Tower Pro Smart** (stacked baskets, white with black handles; `cosori_turbo_tower_black` for the black and gold one).
+
+```yaml
+type: custom:appliance-air-fryer-card
+model: cosori_turbo_tower          # optional: without it, the drawing with side-by-side baskets
+baskets:
+  - entity: sensor.air_fryer_basket_1_cooking_status
+    remaining: sensor.air_fryer_basket_1_cooking_end
+    temperature: sensor.air_fryer_basket_1_current_temperature
+    target_temperature: sensor.air_fryer_basket_1_cooking_set_temperature
+    duration: sensor.air_fryer_basket_1_cooking_set_time
+    pause: button.air_fryer_basket_1_pause_cooking
+    resume: button.air_fryer_basket_1_resume_cooking
+    stop: button.air_fryer_basket_1_stop_cooking
+  - entity: sensor.air_fryer_basket_2_cooking_status
+    # same options for basket 2
+```
+
+| Option of a basket | |
+|---|---|
+| `entity` | **Required.** State of the basket. The states of the official VeSync integration are recognised (`cooking`, `heating`, `ready`, `hold`, `cooking_stop`, `cooking_end`, `pull_out`, `standby`…), and most usual words |
+| `name` | Name of the basket (default: Basket 1, Basket 2) |
+| `remaining` | Remaining time: minutes, seconds, `H:MM:SS` or the time the cooking ends |
+| `temperature`, `target_temperature` | Current and set temperature |
+| `duration` | Cooking time set: adds a progress bar when `remaining` is known |
+| `pause`, `resume`, `stop` | `button`, `input_button` or `script`. Each button only shows when it makes sense |
+
+- Only the basket that cooks glows. A drawer pulled out moves forward on the photo; a finished basket turns green on the display.
+- The title of the card shows the most active basket, and the end time of the last one. With `switch`, the plug being off wins.
+- `baskets` is a list of one or two items: the first one is the top (or left) basket. It is also in the visual editor.
+- The `model` also works with a simple smart plug, without `baskets`: both baskets then light up together.
 
 [← All cards](../../README.md#the-cards)

@@ -612,7 +612,13 @@
     "lift_partial": "Delvis",
     "projector": "Projektor",
     "f_projector": "Projektor (på = ljusstråle)",
-    "f_show_position_slider": "Visa positionsreglage"
+    "f_show_position_slider": "Visa positionsreglage",
+    "basket": "Korg",
+    "resume": "Återuppta",
+    "bk_out": "Låda utdragen",
+    "bk_wait": "Väntar",
+    "f_baskets": "Korgar (en per låda)",
+    "f_bk_duration": "Inställd tillagningstid"
   },
   "aquarium": {
     "power": "Effekt",

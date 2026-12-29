@@ -612,7 +612,13 @@
     "lift_partial": "À mi-course",
     "projector": "Vidéoprojecteur",
     "f_projector": "Vidéoprojecteur (allumé = faisceau)",
-    "f_show_position_slider": "Afficher le curseur de position"
+    "f_show_position_slider": "Afficher le curseur de position",
+    "basket": "Bac",
+    "resume": "Reprendre",
+    "bk_out": "Tiroir sorti",
+    "bk_wait": "En attente",
+    "f_baskets": "Bacs (un par tiroir)",
+    "f_bk_duration": "Durée de cuisson réglée"
   },
   "aquarium": {
     "power": "Puissance",

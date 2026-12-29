@@ -245,4 +245,16 @@ function stateText(hass, st) {
   try { if (hass.formatEntityState) return hass.formatEntityState(st); } catch (e) { /* ignore */ }
   return st.state;
 }
+// friteuse à deux bacs (option baskets) : état de chaque bac d'après son capteur (VeSync : cooking, cooking_stop, pull_out, hold…)
+const basketStatus = (st) => {
+  const s = String(st ? st.state : "unavailable").trim().toLowerCase().replace(/[\s-]+/g, "_");
+  return BAD.includes(s) ? "unavailable" : /pull|drawer|tiroir|^open/.test(s) ? "bk_out" : /preheat_?(end|done|complete)/.test(s) ? "ready"
+    : /paus|cook(ing)?_?stop|preheat(ing)?_?stop/.test(s) ? "paused" : DONE_STATES.includes(s) || /cook(ing)?_?(end|done|complete|finish)|^finish|^complet|^termin|^done/.test(s) ? "finished"
+    : /^hold|appoint|schedul|delay|wait|attente/.test(s) ? "bk_wait" : /pre_?heat|^heating|chauff/.test(s) ? "preheating"
+    : /^(ready|pr[eê]t)$/.test(s) ? "ready" : OFF_STATES.includes(s) ? "idle" : "cooking";
+};
+const basketList = (c) => (Array.isArray(c.baskets) ? c.baskets : []).map((b) => (typeof b === "string" ? { entity: b } : b)).filter((b) => b && typeof b.entity === "string" && b.entity).slice(0, 2);
+const BASKET_KEYS = ["entity", "remaining", "temperature", "target_temperature", "duration", "pause", "resume", "stop"];
+const basketIds = (c) => basketList(c).flatMap((b) => BASKET_KEYS.map((k) => b[k])).filter((i) => typeof i === "string" && i);
+const basketClass = (s) => ({ cooking: "on", preheating: "on", finished: "done", bk_out: "out", paused: "hold", bk_wait: "hold", ready: "hold" }[s] || "");
 const isOn = (st) => !!st && String(st.state).toLowerCase() === "on";
