@@ -2684,6 +2684,9 @@ ok('no page errors',__errors.length===0,__errors.join('; '));
   const all={off:pic('off',{}),on:pic('on',A),'app playing':pic('playing',A),'app paused':pic('paused',A),'game playing':pic('playing',{...G,media_title:'Forza'}),'game paused':pic('paused',{...G,media_title:'Forza'}),unavailable:pic('unavailable',{})};
   ok('xbox '+(model||'one s')+': a different drawing for each state',new Set(Object.values(all).map(x=>x.sig)).size===7,Object.entries(all).map(([n,x])=>n+' '+x.k.wrap.className).join(' / '));
   ok('xbox '+(model||'one s')+': paused game keeps its title, playing app says so',/En pause · Forza/.test(all['game paused'].k.txt())&&/Lecture|En lecture/.test(all['app playing'].k.txt()),all['game paused'].k.txt()+' / '+all['app playing'].k.txt());}
+ // the console keeps the same size in every state
+ for(const model of ['series_x','series_s']){const vb=[['off',{}],['on',A],['playing',G],['paused',G],['unavailable',{}]].map(([s,a])=>card('xbox-one',{entity:'media_player.x',model},[mk('media_player.x',s,a)]).sr.querySelector('.illus svg').getAttribute('viewBox'));
+  ok('xbox '+model+': same size in every state',new Set(vb).size===1&&vb[0]!=='0 0 120 140',vb.join(' / '));}
  // Xbox Series X: model: series_x, gaming from 80 W, same states
  c=xb(130,'off',{},{model:'series_x'}); ok('series x: drawing (green grille), own name, gaming at 130 W',c.sr.querySelectorAll('.xb-grn ellipse').length>20&&has(c,'st-ps_gaming')&&/Xbox Series X/.test(c.txt()),c.txt());
  c=xb(60,'off',{},{model:'series_x'}); ok('series x: 60 W = on, not gaming',has(c,'st-screen_on'),c.wrap.className);

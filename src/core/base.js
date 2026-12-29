@@ -243,7 +243,8 @@ class ApplianceCardBase extends HTMLElement {
       if (!body || !all || all.x2 - all.x1 < 4 || all.y2 - all.y1 < 4) return;
       this._fitBox = { body, all };
     }
-    const u = fxOn ? this._fitBox.all : this._fitBox.body, bw = u.x2 - u.x1, bh = u.y2 - u.y1, pad = Math.max(bw, bh) * 0.06;
+    // Xbox Series X and S stand upright: one frame for every state, so that the console keeps its size when it is switched off
+    const u = fxOn || (this._kind === "xbox_one" && xsModel(this._config)) ? this._fitBox.all : this._fitBox.body, bw = u.x2 - u.x1, bh = u.y2 - u.y1, pad = Math.max(bw, bh) * 0.06;
     const w = bw + 2 * pad, h = bh + 2 * pad;
     sv.setAttribute("viewBox", `${(u.x1 - pad).toFixed(1)} ${(u.y1 - pad).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`);
     il.style.aspectRatio = `${w.toFixed(1)} / ${h.toFixed(1)}`;
