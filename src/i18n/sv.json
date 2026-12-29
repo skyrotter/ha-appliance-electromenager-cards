@@ -2605,6 +2605,7 @@
     "model_front_door": "Ytterdörr",
     "model_service_door": "Sidodörr",
     "model_window": "Fönster",
+    "model_double_window": "Fönster med två bågar",
     "model_roof_window": "Takfönster",
     "closed": "Stängd",
     "open": "Öppen",

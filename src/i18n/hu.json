@@ -3537,6 +3537,7 @@
     "model_front_door": "Bejárati ajtó",
     "model_service_door": "Szolgálati ajtó",
     "model_window": "Ablak",
+    "model_double_window": "Kétszárnyú ablak",
     "model_roof_window": "Tetőablak",
     "closed": "Zárva",
     "open": "Nyitva",

@@ -139,6 +139,18 @@ entity_cartridge: binary_sensor.genie_cartridge
 entity_room_size: select.genie_room_size
 ```
 
+**Détecteur d'ouverture de fenêtre à deux vantaux** : `custom:appliance-door-sensor-card` avec `model: double_window`. Un seul détecteur ouvre les deux vantaux ; avec un détecteur par vantail, `side: left` ou `side: right` dit lequel chacun surveille.
+
+```yaml
+type: custom:appliance-door-sensor-card
+model: double_window
+entity: binary_sensor.fenetre_gauche
+side: left
+entities:
+  - entity: binary_sensor.fenetre_droite
+    side: right
+```
+
 **Détecteur d'ouverture de fenêtre de toit** : `custom:appliance-door-sensor-card` avec `model: roof_window`, pour un Velux ouvert à la main et équipé d'un simple détecteur (pour un Velux motorisé, prendre `custom:appliance-roof-window-card`). `entity_rain` (facultatif, aussi pour `model: window`) : capteur de pluie ou météo ; s'il pleut et que la fenêtre est ouverte, l'alerte s'affiche tout de suite. Toutes les options : [fiche en anglais](cards/door-sensor.md).
 
 ```yaml

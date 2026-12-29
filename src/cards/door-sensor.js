@@ -6,6 +6,7 @@
  * Batterie facultative (capteur % ou binary_sensor « pile faible ») : tuile + pictogramme qui clignote sous le seuil.
  * Capteurs d'ouverture supplémentaires (entities : poignée, deuxième vantail, volet…) : la porte est ouverte dès que l'un d'eux l'est ; une pastille par capteur.
  * Porte coulissante : side (left / right) sur chaque capteur dit quel vantail il surveille ; les deux ouverts, chacun glisse à moitié.
+ * Fenêtre à deux vantaux (model: double_window, #1061) : vue presque de face ; mêmes côtés side, un seul capteur sans côté ouvre les deux.
  * Fenêtre de toit (model: roof_window, #1061) : posée dans la pente (G.p), vue de l'extérieur, battant pivotant sur son axe central.
  * entity_rain (fenêtre et fenêtre de toit) : gouttes, et alerte immédiate si la fenêtre est ouverte sous la pluie.
  * Tuiles : batterie, durée depuis le dernier changement.
@@ -43,7 +44,7 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
 /* ---- illustration : halo, voyant, contour d'alerte, ondes ---- */
 .halo{fill:url(#dshalo);opacity:.3;transition:opacity .5s}.open .halo{opacity:.4}.left_open .halo{animation:dspulse 1.1s ease-in-out infinite}
 .unavailable .halo,.unknown .halo{opacity:0}
-.led{fill:var(--ds-c);filter:drop-shadow(0 0 3px var(--ds-c))}.left_open .led{animation:dsblink .7s steps(2,jump-none) infinite}
+.led{fill:var(--ds-c);filter:drop-shadow(0 0 3px var(--ds-c))}.led.shut{fill:var(--ds-ok);filter:drop-shadow(0 0 3px var(--ds-ok));animation:none!important}.left_open .led{animation:dsblink .7s steps(2,jump-none) infinite}
 .contour{fill:none;stroke:var(--ds-alert);stroke-width:2;opacity:0}.left_open .contour,.rain_open .contour{animation:dspulse 1.1s ease-in-out infinite}
 .wave{fill:none;stroke:var(--ds-alert);stroke-width:2;stroke-linecap:round;opacity:0}
 .left_open .wave,.rain_open .wave{animation:dswave 1.1s ease-in-out infinite}.wave.w2{animation-delay:.25s!important}
@@ -58,10 +59,10 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
 `;
 
   // ---- scène 3D : rotation de 30° autour de l'axe vertical de la porte, puis perspective douce ----
-  const TH = 30 * Math.PI / 180, cT = Math.cos(TH), sT = Math.sin(TH), F = 420, OX = 118, OY = 94;
+  const TH = 30, F = 420, OX = 118, OY = 94;
   const D = 16, TK = 5, Z0 = 3; // profondeur de l'embrasure, épaisseur du battant, retrait
-  const G = { ow: 100, oh: 160, cp: 1, sp: 0 }; // cp / sp : cosinus et sinus de la pente du toit (0 pour un mur) ; dimensions de l'ouverture du modèle affiché (posées par _use avant tout dessin)
-  const turn = (x, y, z) => { const Y = y * G.cp + z * G.sp, Z = z * G.cp - y * G.sp; return [x * cT - Z * sT, Y, x * sT + Z * cT]; }; // pente, puis rotation de 30°
+  const G = { ow: 100, oh: 160, cp: 1, sp: 0, ct: 1, st: 0 }; // ct / st : angle de vue (30°, ou view du modèle) ; cp / sp : cosinus et sinus de la pente du toit (0 pour un mur) ; dimensions de l'ouverture du modèle affiché (posées par _use avant tout dessin)
+  const turn = (x, y, z) => { const Y = y * G.cp + z * G.sp, Z = z * G.cp - y * G.sp; return [x * G.ct - Z * G.st, Y, x * G.st + Z * G.ct]; }; // pente, puis rotation
   const rot = (x, y, z) => turn(x - G.ow / 2, y - G.oh / 2, z);
   const pr = (x, y, z) => { const [a, b, c] = rot(x, y, z), s = F / (F + c); return [OX + a * s, OY + b * s]; };
   const vis = (n, p) => { const r = rot(...p), nr = turn(...n); return nr[0] * -r[0] + nr[1] * -r[1] + nr[2] * (-F - r[2]) > 0; };
@@ -95,6 +96,8 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
       g += poly(R(.465, .10, .535, .90), '#eef0f3', 'stroke="#b4bac1" stroke-width=".7"') + poly(R(.13, .465, .87, .535), '#eef0f3', 'stroke="#b4bac1" stroke-width=".7"');   // croisillon PVC : traverse horizontale et montant vertical
       g += poly(R(.855, .44, .935, .56), '#dfe2e6', 'stroke="#9aa3ad" stroke-width=".7"') + poly(R(.875, .42, .915, .62), '#c9ced4', 'stroke="#7d858d" stroke-width=".8"') + poly(R(.885, .42, .905, .50), '#e8ecf0', 'opacity=".8"');   // poignée de fenêtre
       return g; } },
+    // fenêtre à deux vantaux : battants symétriques, charnières sur les côtés, poignée sur le vantail droit
+    double_window: { ow: 132, oh: 122, floor: false, double: true, view: 14, nameKey: 'name_window' },
     // fenêtre de toit : cadre gris anthracite dans la pente, battant pivotant sur son axe central (le haut rentre, le bas sort)
     roof_window: { ow: 84, oh: 112, floor: false, roof: true, pitch: 28, nameKey: 'name_roof_window' },
   };
@@ -172,10 +175,29 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
     return `<g clip-path="url(#dsclip)">${g}${roofSash(a, M)}</g>`;
   };
 
+  // ---- fenêtre à deux vantaux ---- a : ouverture du vantail droit, b : du gauche (0 à 1) ; w : vantaux surveillés { left, right }, chacun avec son aimant
+  const doubleScene = (a, M, b, w) => {
+    const OW = M.ow, OH = M.oh, W = OW / 2 - 1, H = OH - 2;
+    const leaf = (o, d) => { // d : 1 = droit (charnière à droite), -1 = gauche
+      const A = o * 64 * Math.PI / 180, ca = Math.cos(A), sa = Math.sin(A);
+      const X = (t) => (d > 0 ? OW - 1 - t : 1 + t);
+      const dp = (u, v, e = 0) => [X(u * W * ca - e * sa), 1 + v * H, Z0 + u * W * sa + e * ca];
+      const R = (u0, v0, u1, v1) => [dp(u0, v0), dp(u1, v0), dp(u1, v1), dp(u0, v1)];
+      let g = '';
+      [[[dp(0, 0), dp(1, 0), dp(1, 0, TK), dp(0, 0, TK)], [0, -1, 0], '#dfe3e8'], [[dp(0, 1), dp(0, 1, TK), dp(1, 1, TK), dp(1, 1)], [0, 1, 0], '#cfd4da'],
+        [[dp(1, 0), dp(1, 1), dp(1, 1, TK), dp(1, 0, TK)], [-d * ca, 0, sa], '#cdd2d8']].forEach(([P, n, f]) => { if (vis(n, P[0])) g += poly(P, f, 'stroke="#b4bac1" stroke-width=".6"'); });
+      g += poly(R(0, 0, 1, 1), 'url(#dspvc)', EDGE) + poly(R(.09, .06, .91, .94), '#e3e6ea', EDGE) + poly(R(.15, .09, .85, .91), 'url(#dsglass)', 'stroke="#8d949b" stroke-width=".7"') + GLINT(dp, .15, .09, .85, .91);
+      if (d > 0) g += poly(R(.915, .44, .985, .56), '#dfe2e6', 'stroke="#9aa3ad" stroke-width=".7"') + poly(R(.93, .47, .97, .64), '#c9ced4', 'stroke="#7d858d" stroke-width=".8"') + poly(R(.94, .47, .955, .56), '#e8ecf0', 'opacity=".8"');
+      return g + (w[d > 0 ? 'right' : 'left'] ? poly(R(.73, .004, .96, .026), '#cfd4da', 'stroke="#7d858d" stroke-width=".6"') : '');
+    };
+    return `<g clip-path="url(#dsclip)">${poly([[0, 0, D], [OW, 0, D], [OW, OH, D], [0, OH, D]], 'url(#dsroom)')}${reveals(OW, OH)}${leaf(a, 1)}${leaf(b, -1)}</g>`;
+  };
+
   // décor dynamique (dépend de l'angle a de 0 à 1) : pièce vue par l'ouverture, embrasures, battant. Charnière à droite, ouverture vers l'intérieur.
   const scene = (a, M, b = 0, both = false) => {
     if (M.slide) return slideScene(a, M, b, both);
     if (M.roof) return roofScene(a, M);
+    if (M.double) return doubleScene(a, M, b, both);
     const OW = M.ow, OH = M.oh, WD = OW - 2, HD = OH - 2;
     const A = a * 70 * Math.PI / 180, ca = Math.cos(A), sa = Math.sin(A);
     const dp = (u, v, e = 0) => [OW - (1 + u * WD * ca - e * sa), 1 + v * HD, Z0 + u * WD * sa + e * ca]; // u : 0 charnière → 1 bord libre ; e : épaisseur
@@ -202,14 +224,18 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
 
   // décor fixe : cadre PVC (cache la charnière quand le battant s'ouvre), capteur, voyant, pile, contour d'alerte, ondes
   const FR = (x0, y0, x1, y1) => [[x0, y0, 0], [x1, y0, 0], [x1, y1, 0], [x0, y1, 0]];
-  const frame = (M) => {
+  const frame = (M, w) => {
     const OW = M.ow, OH = M.oh;
     let g = [FR(-9, -9, OW + 9, 0), FR(-9, 0, 0, OH), FR(OW, 0, OW + 9, OH), FR(-9, OH, OW + 9, OH + 8)].map((P) => poly(P, M.roof ? '#444a51' : '#f3f5f7', M.roof ? DK : EDGE)).join('');
     if (!M.roof) g += poly(FR(-9, OH + 8, OW + 9, OH + 12), '#d9dde2', 'stroke="#b4bac1" stroke-width=".6"');
-    const sx = M.roof ? OW - 21 : 2; // capteur au-dessus de son aimant
-    g += poly([[sx, -7.5, 0], [sx + 14, -7.5, 0], [sx + 14, -1.8, 0], [sx, -1.8, 0]], '#fff', 'stroke="#8d949b" stroke-width=".8"');
-    const lp = pr(sx + 7, -4.6, 0), wp = pr(sx + 14, -5, 0);
-    g += `<circle class="led" cx="${lp[0].toFixed(1)}" cy="${lp[1].toFixed(1)}" r="1.8"/>`;
+    // capteur au-dessus de son aimant ; fenêtre à deux vantaux : un par vantail surveillé
+    const sxs = M.double ? [...(w.left ? [['left', OW / 2 - 17]] : []), ...(w.right ? [['right', OW / 2 + 3]] : [])] : [['', M.roof ? OW - 21 : 2]], sx = sxs[sxs.length - 1][1];
+    sxs.forEach(([d, x]) => {
+      const lp = pr(x + 7, -4.6, 0);
+      g += poly([[x, -7.5, 0], [x + 14, -7.5, 0], [x + 14, -1.8, 0], [x, -1.8, 0]], '#fff', 'stroke="#8d949b" stroke-width=".8"')
+        + `<circle class="led" data-leaf="${d}" cx="${lp[0].toFixed(1)}" cy="${lp[1].toFixed(1)}" r="1.8"/>`;
+    });
+    const wp = pr(sx + 14, -5, 0);
     g += `<polygon class="contour" points="${pts(FR(-13, -13, OW + 13, OH + 16))}"/>`;
     g += `<g transform="translate(${(wp[0] + 6).toFixed(1)} ${(wp[1] - 3).toFixed(1)})"><path class="wave" d="M0 0 q9 7 0 14"/><path class="wave w2" d="M7 -4 q14 11 0 22"/></g>`;
     g += `<g class="bat" transform="translate(206 6)"><rect x="0" y="0" width="22" height="12" rx="2" fill="none" stroke="#ffa000" stroke-width="2"/><rect x="22" y="3" width="3" height="6" fill="#ffa000"/><path d="M3 3h4v6H3z" fill="#ffa000"/></g>`;
@@ -223,7 +249,7 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
     ${M.roof ? `<clipPath id="dsfclip"><polygon points="${pts([[-60, M.oh / 2, 0], [M.ow + 60, M.oh / 2, 0]])} 300,260 -60,260"/></clipPath>` : ''}
     <clipPath id="dsclip"><polygon points="${pts([[0, 0, 0], [M.ow, 0, 0], [M.ow, M.oh, 0], [0, M.oh, 0]])}"/></clipPath></defs>`;
 
-  const RAIN_MODELS = ['window', 'roof_window'];
+  const RAIN_MODELS = ['window', 'double_window', 'roof_window'];
   const RAIN = [[28, 30], [58, 84], [84, 22], [104, 122], [132, 56], [150, 150], [172, 30], [196, 98], [214, 48], [40, 140], [76, 168], [186, 160], [18, 88], [120, 14]]
     .map(([x, y], i) => `<line x1="${x}" y1="${y}" x2="${x - 3}" y2="${y + 12}" style="animation-delay:-${(i * 0.37 % 0.9).toFixed(2)}s"/>`).join('');
 
@@ -256,7 +282,11 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
       });
       return out;
     }
-    _use() { const M = MODELS[this._c.model] || MODELS.front_door; const p = (M.pitch || 0) * Math.PI / 180; G.ow = M.ow; G.oh = M.oh; G.cp = Math.cos(p); G.sp = Math.sin(p); return M; }
+    // vantaux surveillés d'un modèle à deux vantaux : le capteur principal sans côté compte pour le droit dès qu'un autre a un côté
+    _sided(sensors) { const M = MODELS[this._c.model] || {}; return !!(M.slide || M.double) && sensors.some((x) => x.side); }
+    _sideOf(x, i) { return x.side || (i ? '' : 'right'); }
+    _watched() { const l = this._sensors(), s = this._sided(l), has = (d) => l.some((x, i) => this._sideOf(x, i) === d); return { left: s && has('left'), right: !s || has('right') }; }
+    _use() { const M = MODELS[this._c.model] || MODELS.front_door; const p = (M.pitch || 0) * Math.PI / 180; G.ow = M.ow; G.oh = M.oh; G.cp = Math.cos(p); G.sp = Math.sin(p); const v = (M.view || TH) * Math.PI / 180; G.ct = Math.cos(v); G.st = Math.sin(v); return M; }
     set hass(h) { const ch = this._c && window.applianceChanged(this, h, this._c); this._hass = h; if (ch) this._render(); }
     getCardSize() { return 5; }
     getGridOptions() { return { columns: 6, min_columns: 3, rows: 'auto', min_rows: 1 }; }
@@ -283,7 +313,7 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
         <div class="head"><div class="title" id="dstitle"></div><div class="badge" id="dsbadge"></div></div>
         <svg viewBox="0 0 240 200" role="img" aria-label="${(this._c.name || this._t(M.nameKey)).replace(/"/g, '')}">${defs(M)}
           <ellipse class="halo" cx="120" cy="96" rx="116" ry="100"/>${M.floor ? '<ellipse cx="120" cy="184" rx="86" ry="6" fill="#000" fill-opacity=".28"/>' : ''}
-          ${M.roof ? `<g>${roofTiles(M)}</g>` : ''}<g id="dsscene"></g><g>${frame(M)}</g>${M.roof ? '<g id="dsfront" clip-path="url(#dsfclip)" opacity=".999"></g>' : ''}${RAIN_MODELS.includes(this._c.model) ? `<g class="rain" id="dsrain">${RAIN}</g>` : ''}</svg>
+          ${M.roof ? `<g>${roofTiles(M)}</g>` : ''}<g id="dsscene"></g><g>${frame(M, this._watched())}</g>${M.roof ? '<g id="dsfront" clip-path="url(#dsfclip)" opacity=".999"></g>' : ''}${RAIN_MODELS.includes(this._c.model) ? `<g class="rain" id="dsrain">${RAIN}</g>` : ''}</svg>
         <div class="chips" id="dschips"></div>
         <div class="alert" id="dsalert"><ha-icon icon="mdi:clock-alert-outline"></ha-icon><span></span></div>
         <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
@@ -300,7 +330,7 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
       const key = `${target}|${tb}|${both}`;
       if (this._tgt === key && this._a != null) return;
       this._tgt = key;
-      const draw = () => { const M = this._use(), f = this._root.getElementById('dsfront'); this._scene.innerHTML = scene(this._a, M, this._b, both); if (f) f.innerHTML = roofSash(this._a, M); };
+      const draw = () => { const M = this._use(), f = this._root.getElementById('dsfront'); this._scene.innerHTML = scene(this._a, M, this._b, M.double ? this._watched() : both); if (f) f.innerHTML = roofSash(this._a, M); };
       cancelAnimationFrame(this._raf);
       if (this._a == null || this._c.animations === false || matchMedia('(prefers-reduced-motion: reduce)').matches) { this._a = target; this._b = tb; draw(); return; }
       const from = this._a, fb = this._b || 0, t0 = performance.now(), dur = 900, ease = (x) => (x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
@@ -340,10 +370,12 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
       al.querySelector('span').textContent = wet ? this._t('rain_open') : left ? this._t('open_for').replace('{time}', this._dur(s)) : '';
       // porte coulissante avec côtés : chaque capteur fait glisser son vantail (le principal sans côté : le droit) ; les capteurs sans côté ne bougent rien.
       // sans aucun côté : le vantail droit s'ouvre dès qu'un capteur est ouvert
-      const sided = (MODELS[c.model] || {}).slide && sensors.some((x) => x.side), sideOf = (x, i) => x.side || (i ? '' : 'right');
+      // fenêtre à deux vantaux : pareil, mais sans aucun côté les deux s'ouvrent ensemble
+      const sided = this._sided(sensors), sideOf = this._sideOf, double = !!(MODELS[c.model] || {}).double;
       const leaf = (d) => sensors.some((x, i) => sideOf(x, i) === d && openOf(x));
+      r.querySelectorAll('.led').forEach((el) => el.classList.toggle('shut', sided && double && isOpen && !leaf(el.dataset.leaf))); // voyant vert sur le vantail resté fermé
       if (sided) this._swing(leaf('right') ? 1 : 0, leaf('left') ? 1 : 0, sensors.some((x, i) => sideOf(x, i) === 'left'));
-      else this._swing(isOpen ? 1 : 0);
+      else this._swing(isOpen ? 1 : 0, double && isOpen ? 1 : 0);
       // pastilles : une par capteur dès qu'il y en a plusieurs
       const chips = r.getElementById('dschips'), many = sensors.length > 1;
       const key = many ? sensors.map((x) => `${x.id}|${openOf(x) ? 1 : this._ok(x.st) ? 0 : 2}|${x.name || (x.st && x.st.attributes && x.st.attributes.friendly_name) || x.id}`).join(';') : '';
@@ -399,16 +431,16 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
       const bool = (name) => ({ name, selector: { boolean: {} }, default: true });
       const tr = { ...T.en, ...T[window.applianceLang(T, null, this._hass)] }; // repli par clé sur l'anglais
       this._form.hass = this._hass;
-      const extra = this._extra(), slide = this._c.model === 'sliding_door';
+      const extra = this._extra(), double = this._c.model === 'double_window', slide = double || this._c.model === 'sliding_door';
       const leafSel = { select: { mode: 'dropdown', options: [{ value: 'left', label: tr.leaf_left }, { value: 'right', label: tr.leaf_right }] } };
       this._form.data = { ...this._c, ...(this._c.entities ? { entities: extra.map((x) => x.entity) } : {}), ...(slide ? Object.fromEntries(extra.map((x) => [`side:${x.entity}`, x.side])) : {}) };
       this._form.schema = [
         { name: 'name', selector: { text: {} } },
-        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: 'front_door', label: tr.model_front_door }, { value: 'service_door', label: tr.model_service_door }, { value: 'sliding_door', label: tr.model_sliding_door }, { value: 'window', label: tr.model_window }, { value: 'roof_window', label: tr.model_roof_window }] } } },
+        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: 'front_door', label: tr.model_front_door }, { value: 'service_door', label: tr.model_service_door }, { value: 'sliding_door', label: tr.model_sliding_door }, { value: 'window', label: tr.model_window }, { value: 'double_window', label: tr.model_double_window }, { value: 'roof_window', label: tr.model_roof_window }] } } },
         { name: 'entity', required: true, selector: { entity: { domain: 'binary_sensor' } } },
         { name: 'entities', selector: { entity: { domain: 'binary_sensor', multiple: true } } },
-        // porte coulissante à plusieurs capteurs : le vantail que surveille chacun
-        ...(slide && extra.length ? [{ name: 'side', selector: leafSel }, ...extra.map((x) => ({ name: `side:${x.entity}`, selector: leafSel }))] : []),
+        // porte coulissante à plusieurs capteurs, fenêtre à deux vantaux : le vantail que surveille chacun
+        ...(slide && (extra.length || double) ? [{ name: 'side', selector: leafSel }, ...extra.map((x) => ({ name: `side:${x.entity}`, selector: leafSel }))] : []),
         { name: 'entity_battery', selector: { entity: { domain: ['sensor', 'binary_sensor'] } } },
         { name: 'battery_low', default: 20, selector: { number: { min: 1, max: 100, step: 1, mode: 'box', unit_of_measurement: '%' } } },
         { name: 'open_alert_minutes', default: 5, selector: { number: { min: 0, max: 1440, step: 1, mode: 'box', unit_of_measurement: 'min' } } },

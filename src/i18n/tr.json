@@ -2605,6 +2605,7 @@
     "model_front_door": "Ön kapı",
     "model_service_door": "Servis kapısı",
     "model_window": "Pencere",
+    "model_double_window": "Çift kanatlı pencere",
     "model_roof_window": "Çatı penceresi",
     "closed": "Kapalı",
     "open": "Açık",

@@ -2605,6 +2605,7 @@
     "model_front_door": "Puerta principal",
     "model_service_door": "Puerta de servicio",
     "model_window": "Ventana",
+    "model_double_window": "Ventana de dos hojas",
     "model_roof_window": "Ventana de tejado",
     "closed": "Cerrada",
     "open": "Abierta",

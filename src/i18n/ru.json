@@ -2535,6 +2535,7 @@
     "model_front_door": "Входная дверь",
     "model_service_door": "Техническая дверь",
     "model_window": "Окно",
+    "model_double_window": "Двустворчатое окно",
     "model_roof_window": "Мансардное окно",
     "closed": "Закрыто",
     "open": "Открыто",

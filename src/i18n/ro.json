@@ -3454,6 +3454,7 @@
     "model_front_door": "Ușă de intrare",
     "model_service_door": "Ușă de serviciu",
     "model_window": "Fereastră",
+    "model_double_window": "Fereastră cu două canaturi",
     "model_roof_window": "Fereastră de mansardă",
     "closed": "Închis",
     "open": "Deschis",

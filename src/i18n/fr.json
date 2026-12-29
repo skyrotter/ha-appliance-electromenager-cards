@@ -2605,6 +2605,7 @@
     "model_front_door": "Porte d'entrée",
     "model_service_door": "Porte de service",
     "model_window": "Fenêtre",
+    "model_double_window": "Fenêtre à deux vantaux",
     "model_roof_window": "Fenêtre de toit",
     "closed": "Fermée",
     "open": "Ouverte",

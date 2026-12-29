@@ -3678,6 +3678,7 @@
     "model_front_door": "Porta d'ingresso",
     "model_service_door": "Porta di servizio",
     "model_window": "Finestra",
+    "model_double_window": "Finestra a due ante",
     "model_roof_window": "Finestra da tetto",
     "closed": "Chiusa",
     "open": "Aperta",

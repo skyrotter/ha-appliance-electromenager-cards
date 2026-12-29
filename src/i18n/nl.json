@@ -3706,6 +3706,7 @@
     "model_front_door": "Voordeur",
     "model_service_door": "Dienstdeur",
     "model_window": "Raam",
+    "model_double_window": "Raam met twee vleugels",
     "model_roof_window": "Dakraam",
     "closed": "Dicht",
     "open": "Open",

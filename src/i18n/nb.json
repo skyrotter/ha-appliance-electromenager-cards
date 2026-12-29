@@ -3624,6 +3624,7 @@
     "model_front_door": "Inngangsdør",
     "model_service_door": "Bakdør",
     "model_window": "Vindu",
+    "model_double_window": "Vindu med to rammer",
     "model_roof_window": "Takvindu",
     "closed": "Lukket",
     "open": "Åpen",
