@@ -161,6 +161,34 @@ entity: binary_sensor.velux_chambre_contact
 entity_rain: binary_sensor.pluie
 ```
 
+**Graveur laser** : `custom:appliance-laser-engraver-card`, avec la photo animée de la xTool M2 (`model: xtool_m2`) ou un dessin pour les autres machines. Capot ouvert ou fermé, cadrage, gravure ligne par ligne, cadre rouge clignotant en cas de feu (`entity_fire`) ou d'alarme. Durées, sessions, niveaux d'encre, pause, reprise, annulation (avec confirmation), extraction, éclairage et caméras. L'avancement réel n'est affiché qu'avec `entity_progress`. Garde une notification Home Assistant pour l'alerte feu : la carte n'est visible que tableau de bord ouvert. [Toutes les options](cards/laser-engraver.md)
+
+```yaml
+type: custom:appliance-laser-engraver-card
+name: xTool M2
+model: xtool_m2
+entity_status: sensor.xtool_m2_status
+entity_cover: binary_sensor.xtool_m2_cover_open
+entity_alarm: binary_sensor.xtool_m2_alarm
+entity_fire: event.xtool_m2_fire_warning
+entity_task_time: sensor.xtool_m2_task_time
+entity_last_job: sensor.xtool_m2_last_job_time
+entity_hours: sensor.xtool_m2_working_seconds
+entity_sessions: sensor.xtool_m2_session_count
+entity_ink_cyan: sensor.xtool_m2_ink_cyan
+entity_ink_magenta: sensor.xtool_m2_ink_magenta
+entity_ink_yellow: sensor.xtool_m2_ink_yellow
+entity_ink_black: sensor.xtool_m2_ink_black
+entity_pause: button.xtool_m2_pause_job
+entity_resume: button.xtool_m2_resume_job
+entity_cancel: button.xtool_m2_cancel_job
+entity_fan: switch.xtool_m2_smoking_fan
+entity_light: light.xtool_m2_fill_light
+entity_camera:
+  - camera.xtool_m2_overview
+  - camera.xtool_m2_close_up
+```
+
 **Broyeur de déchets alimentaires** : `custom:appliance-food-recycler-card`, dessiné d'après le Dreame SF25 WiFi mais utilisable avec tout appareil du même genre, même derrière une simple prise mesurée (`entity_power` + `threshold`). Le grand hublot montre le broyage, le séchage, l'autonettoyage ou la poudre finie. Temps restant, filtre, programme, pause, ouverture du couvercle (avec confirmation si c'est chaud). Avec l'intégration HACS « Dreame SF25 Waste Disposer », les entités reconnues sont remplies à l'ajout de la carte. Toutes les options : [fiche en anglais](cards/food-recycler.md).
 
 ```yaml
