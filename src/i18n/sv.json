@@ -618,7 +618,14 @@
     "bk_out": "Låda utdragen",
     "bk_wait": "Väntar",
     "f_baskets": "Korgar (en per låda)",
-    "f_bk_duration": "Inställd tillagningstid"
+    "f_bk_duration": "Inställd tillagningstid",
+    "layer": "Lager",
+    "ams_empty": "Tom plats",
+    "open_camera": "Kamera",
+    "f_current_layer": "Sensor för aktuellt lager",
+    "f_total_layers": "Sensor för antal lager",
+    "f_ams": "AMS-spolar (plats 1, 2, 3, 4…)",
+    "f_camera": "Kamera"
   },
   "aquarium": {
     "power": "Effekt",

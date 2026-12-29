@@ -87,3 +87,29 @@
 .k-printer_3d.st-printing .p3-lamp-svg, .k-printer_3d.st-heating .p3-lamp-svg, .k-printer_3d.st-paused .p3-lamp-svg { opacity: .8; }
 .ams-side rect:last-child { transition: opacity .4s; }
 .k-printer_3d.st-printing .ams-side rect:last-child { animation: ac-pulse 2.4s ease-in-out infinite; }
+
+/* Bambu Lab P1S (#1081) : pas de cadre derrière la photo ; tête en haut qui balaie, plateau qui descend, bobines AMS */
+.wrap.k-printer_3d .illus:has(.p3-p1s) { background: var(--ac-illus-bg, none); }
+.p1-bed { transition: transform 1.4s ease; } .p1-head { transition: transform 1s ease; }
+.k-printer_3d.st-heating .p1-bed, .k-printer_3d.st-printing .p1-bed, .k-printer_3d.st-paused .p1-bed, .k-printer_3d.st-failed .p1-bed { transform: translateY(calc(var(--pr, 0) * 300px - 377px)); }
+.k-printer_3d.st-heating .p1-head { transform: translateX(-121px); }
+.k-printer_3d.st-printing .p1-head, .k-printer_3d.st-paused .p1-head { animation: p1-x 1.1s ease-in-out infinite alternate; }
+.k-printer_3d.st-paused .p1-head { animation-play-state: paused; }
+@keyframes p1-x { from { transform: translateX(-168px); } to { transform: translateX(-74px); } }
+.k-printer_3d.indeterminate.st-printing .p1-bed { transition: none; animation: p1-down 14s linear infinite; }
+@keyframes p1-down { from { transform: translateY(-377px); } to { transform: translateY(-77px); } }
+.k-printer_3d.indeterminate .p3-p1s .objclip { y: 940px; height: 300px; }
+.p3-p1s .bedheat path { stroke-width: 14; }
+.p1-lamp { opacity: 0; mix-blend-mode: screen; transition: opacity .6s; } .k-printer_3d.lights-on .p1-lamp { opacity: .75; }
+.p1-sp > path:first-child { opacity: .84; transition: fill .6s; }
+.p1-wind { opacity: 0; } .p1-act { fill: none; stroke: #fff; stroke-width: 7; stroke-linejoin: round; opacity: 0; transition: opacity .4s; }
+.p1-sp.empty > * { opacity: 0; } .p1-sp.act .p1-act { opacity: .9; } .p1-sp.act .p1-wind { opacity: 1; }
+.k-printer_3d.st-printing .p1-sp.act .p1-wind { animation: p1-wind .8s linear infinite; }
+@keyframes p1-wind { from { transform: translateY(0); } to { transform: translateY(16px); } }
+/* bobines AMS : une pastille par bobine (tous les modèles), la bobine active est entourée ; bouton caméra */
+.ams { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(68px, 1fr)); gap: 6px; }
+.ams-s { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 5px 7px; border-radius: 10px; border: 1.5px solid transparent; background: rgba(127,127,127,.12); cursor: pointer; font-size: 11px; color: var(--secondary-text-color); }
+.ams-s i { flex: none; width: 16px; height: 16px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1.5px rgba(127,127,127,.55), inset 0 0 0 5px var(--c), inset 0 0 0 6px rgba(127,127,127,.5); }
+.ams-s span { min-width: 0; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ams-s b { display: block; font-weight: 600; color: var(--primary-text-color); }
+.ams-s.act { border-color: var(--ac-active, var(--primary-color, #03a9f4)); } .ams-s.empty { opacity: .5; } .ams-s.empty i { background: none; box-shadow: inset 0 0 0 1.5px rgba(127,127,127,.7); }
+.k-printer_3d .modes .cam-btn { grid-column: 1 / -1; }

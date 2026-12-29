@@ -618,7 +618,14 @@
     "bk_out": "Cassetto estratto",
     "bk_wait": "In attesa",
     "f_baskets": "Cestelli (uno per cassetto)",
-    "f_bk_duration": "Tempo di cottura impostato"
+    "f_bk_duration": "Tempo di cottura impostato",
+    "layer": "Strato",
+    "ams_empty": "Slot vuoto",
+    "open_camera": "Telecamera",
+    "f_current_layer": "Sensore strato attuale",
+    "f_total_layers": "Sensore strati totali",
+    "f_ams": "Bobine AMS (slot 1, 2, 3, 4…)",
+    "f_camera": "Telecamera"
   },
   "aquarium": {
     "power": "Potenza",

@@ -618,7 +618,14 @@
     "bk_out": "Gaveta retirada",
     "bk_wait": "Em espera",
     "f_baskets": "Cestos (um por gaveta)",
-    "f_bk_duration": "Tempo de cozedura definido"
+    "f_bk_duration": "Tempo de cozedura definido",
+    "layer": "Camada",
+    "ams_empty": "Ranhura vazia",
+    "open_camera": "Câmara",
+    "f_current_layer": "Sensor da camada atual",
+    "f_total_layers": "Sensor do total de camadas",
+    "f_ams": "Bobinas AMS (ranhuras 1, 2, 3, 4…)",
+    "f_camera": "Câmara"
   },
   "aquarium": {
     "power": "Potência",

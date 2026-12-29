@@ -204,7 +204,7 @@ const DEF = {
     fields: ["entity", "power", "energy", "cost", "switch"],
     keys: ["imprimante", "printer", "scanner", "multifonction", "samsung", "xpress", "c480", "laser", "drucker", "brother", "mfc", "epson", "ecotank"] },
   printer_3d: { accent: "active", threshold: 40,
-    fields: ["entity", "power", "energy", "cost", "progress", "remaining", "program", "temperature", "bed_temperature", "light", "switch"],
+    fields: ["entity", "power", "energy", "cost", "progress", "remaining", "program", "current_layer", "total_layers", "temperature", "bed_temperature", "light", "switch"],
     keys: ["imprimante", "printer", "3d", "bambu", "prusa", "octoprint", "klipper", "moonraker"] },
   // appareils de fitness sur prise connectée (W) : vélo elliptique, vélo d'appartement, rameur.
   // En marche au-dessus de threshold ; capteurs optionnels (vitesse, cadence, distance, cœur, calories)

@@ -618,7 +618,14 @@
     "bk_out": "Schublade entnommen",
     "bk_wait": "Wartet",
     "f_baskets": "Körbe (einer pro Schublade)",
-    "f_bk_duration": "Eingestellte Garzeit"
+    "f_bk_duration": "Eingestellte Garzeit",
+    "layer": "Schicht",
+    "ams_empty": "Leerer Platz",
+    "open_camera": "Kamera",
+    "f_current_layer": "Sensor aktuelle Schicht",
+    "f_total_layers": "Sensor Gesamtschichten",
+    "f_ams": "AMS-Spulen (Platz 1, 2, 3, 4…)",
+    "f_camera": "Kamera"
   },
   "aquarium": {
     "power": "Leistung",

@@ -618,7 +618,14 @@
     "bk_out": "Fioka izvučena",
     "bk_wait": "Čeka",
     "f_baskets": "Korpe (jedna po fioci)",
-    "f_bk_duration": "Podešeno vreme kuvanja"
+    "f_bk_duration": "Podešeno vreme kuvanja",
+    "layer": "Sloj",
+    "ams_empty": "Prazno mesto",
+    "open_camera": "Kamera",
+    "f_current_layer": "Senzor trenutnog sloja",
+    "f_total_layers": "Senzor ukupnog broja slojeva",
+    "f_ams": "AMS kalemovi (mesta 1, 2, 3, 4…)",
+    "f_camera": "Kamera"
   },
   "aquarium": {
     "power": "Snaga",

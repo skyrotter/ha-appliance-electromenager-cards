@@ -618,7 +618,14 @@
     "bk_out": "Zásuvka vysunutá",
     "bk_wait": "Čekání",
     "f_baskets": "Koše (jeden na zásuvku)",
-    "f_bk_duration": "Nastavená doba vaření"
+    "f_bk_duration": "Nastavená doba vaření",
+    "layer": "Vrstva",
+    "ams_empty": "Prázdná pozice",
+    "open_camera": "Kamera",
+    "f_current_layer": "Senzor aktuální vrstvy",
+    "f_total_layers": "Senzor celkového počtu vrstev",
+    "f_ams": "Cívky AMS (pozice 1, 2, 3, 4…)",
+    "f_camera": "Kamera"
   },
   "aquarium": {
     "power": "Výkon",

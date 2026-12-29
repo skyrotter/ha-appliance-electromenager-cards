@@ -618,7 +618,14 @@
     "bk_out": "Çekmece dışarıda",
     "bk_wait": "Bekliyor",
     "f_baskets": "Sepetler (çekmece başına bir)",
-    "f_bk_duration": "Ayarlanan pişirme süresi"
+    "f_bk_duration": "Ayarlanan pişirme süresi",
+    "layer": "Katman",
+    "ams_empty": "Boş yuva",
+    "open_camera": "Kamera",
+    "f_current_layer": "Geçerli katman sensörü",
+    "f_total_layers": "Toplam katman sensörü",
+    "f_ams": "AMS makaraları (yuva 1, 2, 3, 4…)",
+    "f_camera": "Kamera"
   },
   "aquarium": {
     "power": "Güç",
