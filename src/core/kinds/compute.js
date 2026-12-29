@@ -466,6 +466,8 @@ ApplianceCardBase.prototype._compute = function () {
     else if (mpOk) m.status = playing ? "ps_gaming" : ["on", "idle", "playing", "paused", "buffering"].includes(ms) ? "screen_on" : "off";
     else m.status = base === "unavailable" ? "unavailable" : base === "running" ? "screen_on" : base === "standby" ? restSt : "off";
     m.game = m.status === "ps_gaming" && playing ? main.attributes.media_title || null : null;
+    // the Xbox integration also says whether the game or the app is playing or paused: a mark over the controller shows it
+    m.xbMedia = xb && mpOk && ["screen_on", "ps_gaming"].includes(m.status) && ["playing", "paused"].includes(ms) ? ms : "";
   } else if (kind === "desktop_pc" || kind === "laptop" || kind === "monitor") {
     if (base === "off" || base === "unavailable") m.status = base;
     else if (explicitState) m.status = base === "running" ? "screen_on" : powered ? "standby" : "off";

@@ -27,6 +27,8 @@ const xsDots = (n, w, h, seed) => {
   for (let i = 0; i < n; i++) d += `M${(next() * w).toFixed(1)} ${(next() * h).toFixed(1)}h0`;
   return d;
 };
+// play / pause mark over the controller (state of the Xbox integration), hidden otherwise
+const XB_MARK = `<g class="xb-mark"><circle class="xb-m-disc" cx="60" cy="60" r="10.5"/><path class="xb-m-play" d="M56.6 54L66.4 60L56.6 66Z"/><path class="xb-m-pause" d="M55.4 54.4h3.4v11.2h-3.4ZM61.2 54.4h3.4v11.2h-3.4Z"/></g>`;
 // controller, drawn at the One S controller's place
 const xsPad = (p) => `<g class="xb-pad xb-sx">
   <path d="M44.6 77C46 73.6 51 73 54 73.6H66C69 73 74 73.6 75.4 77Z" fill="${p.u}" stroke="${p.e}" stroke-width=".4"/>
@@ -95,7 +97,7 @@ const xsSlim = (k) => `
 const XBOX_ONE_DRAW = SVG.xbox_one;
 SVG.xbox_one = (c = {}) => {
   const m = xsModel(c);
-  if (!m) return XBOX_ONE_DRAW(c);
+  if (!m) return XBOX_ONE_DRAW(c) + XB_MARK;
   const k = XS_EDITIONS[m], slim = m[0] === "s", glow = k.v || "#3fc23f", top = slim ? 32 : 22;
   const lin = (id, [a, b]) => `<linearGradient id="ID-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
   const rad = (id, col, o) => `<radialGradient id="ID-${id}"><stop offset="0" stop-color="${col}" stop-opacity="${o}"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient>`;
@@ -116,5 +118,5 @@ ${slim ? `<g transform="${XS_VENT}"><ellipse class="xb-top" cx="17.2" cy="27.7" 
 </g>
 <path class="xb-cable" d="${slim ? "M57.4 119.6C57 130 63 127 65 114C67 102 81 98 85 106" : "M53.6 125C56 137 66 128 69 114C72 101 87 98 91 106"}" fill="none" stroke="#6b747d" stroke-width="1.1" stroke-linecap="round"/>
 <ellipse cx="${slim ? 85 : 91}" cy="133" rx="25" ry="2.2" fill="url(#ID-shadow)"/>
-<g transform="translate(${slim ? 25 : 31} 31)"${k.o || k.l ? ` style="${k.o ? `--xo:${k.o};` : ""}${k.l ? `--xl:${k.l}` : ""}"` : ""}>${xsPad(k.pad)}</g>`;
+<g transform="translate(${slim ? 25 : 31} 31)"${k.o || k.l ? ` style="${k.o ? `--xo:${k.o};` : ""}${k.l ? `--xl:${k.l}` : ""}"` : ""}>${xsPad(k.pad)}${XB_MARK}</g>`;
 };

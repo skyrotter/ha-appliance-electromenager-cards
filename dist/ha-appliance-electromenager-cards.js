@@ -4683,6 +4683,8 @@ const xsDots = (n, w, h, seed) => {
   for (let i = 0; i < n; i++) d += `M${(next() * w).toFixed(1)} ${(next() * h).toFixed(1)}h0`;
   return d;
 };
+// play / pause mark over the controller (state of the Xbox integration), hidden otherwise
+const XB_MARK = `<g class="xb-mark"><circle class="xb-m-disc" cx="60" cy="60" r="10.5"/><path class="xb-m-play" d="M56.6 54L66.4 60L56.6 66Z"/><path class="xb-m-pause" d="M55.4 54.4h3.4v11.2h-3.4ZM61.2 54.4h3.4v11.2h-3.4Z"/></g>`;
 // controller, drawn at the One S controller's place
 const xsPad = (p) => `<g class="xb-pad xb-sx">
   <path d="M44.6 77C46 73.6 51 73 54 73.6H66C69 73 74 73.6 75.4 77Z" fill="${p.u}" stroke="${p.e}" stroke-width=".4"/>
@@ -4751,7 +4753,7 @@ const xsSlim = (k) => `
 const XBOX_ONE_DRAW = SVG.xbox_one;
 SVG.xbox_one = (c = {}) => {
   const m = xsModel(c);
-  if (!m) return XBOX_ONE_DRAW(c);
+  if (!m) return XBOX_ONE_DRAW(c) + XB_MARK;
   const k = XS_EDITIONS[m], slim = m[0] === "s", glow = k.v || "#3fc23f", top = slim ? 32 : 22;
   const lin = (id, [a, b]) => `<linearGradient id="ID-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
   const rad = (id, col, o) => `<radialGradient id="ID-${id}"><stop offset="0" stop-color="${col}" stop-opacity="${o}"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient>`;
@@ -4772,7 +4774,7 @@ ${slim ? `<g transform="${XS_VENT}"><ellipse class="xb-top" cx="17.2" cy="27.7" 
 </g>
 <path class="xb-cable" d="${slim ? "M57.4 119.6C57 130 63 127 65 114C67 102 81 98 85 106" : "M53.6 125C56 137 66 128 69 114C72 101 87 98 91 106"}" fill="none" stroke="#6b747d" stroke-width="1.1" stroke-linecap="round"/>
 <ellipse cx="${slim ? 85 : 91}" cy="133" rx="25" ry="2.2" fill="url(#ID-shadow)"/>
-<g transform="translate(${slim ? 25 : 31} 31)"${k.o || k.l ? ` style="${k.o ? `--xo:${k.o};` : ""}${k.l ? `--xl:${k.l}` : ""}"` : ""}>${xsPad(k.pad)}</g>`;
+<g transform="translate(${slim ? 25 : 31} 31)"${k.o || k.l ? ` style="${k.o ? `--xo:${k.o};` : ""}${k.l ? `--xl:${k.l}` : ""}"` : ""}>${xsPad(k.pad)}${XB_MARK}</g>`;
 };
 
 /* ------------------------------------------------------------------ */
@@ -6587,6 +6589,8 @@ ApplianceCardBase.prototype._compute = function () {
     else if (mpOk) m.status = playing ? "ps_gaming" : ["on", "idle", "playing", "paused", "buffering"].includes(ms) ? "screen_on" : "off";
     else m.status = base === "unavailable" ? "unavailable" : base === "running" ? "screen_on" : base === "standby" ? restSt : "off";
     m.game = m.status === "ps_gaming" && playing ? main.attributes.media_title || null : null;
+    // the Xbox integration also says whether the game or the app is playing or paused: a mark over the controller shows it
+    m.xbMedia = xb && mpOk && ["screen_on", "ps_gaming"].includes(m.status) && ["playing", "paused"].includes(ms) ? ms : "";
   } else if (kind === "desktop_pc" || kind === "laptop" || kind === "monitor") {
     if (base === "off" || base === "unavailable") m.status = base;
     else if (explicitState) m.status = base === "running" ? "screen_on" : powered ? "standby" : "off";
@@ -7064,7 +7068,7 @@ ApplianceCardBase.prototype._render = function (m) {
     "wrap", c.layout === "split" ? "layout-split" : "", `k-${kind}`, `st-${m.status}`, `accent-${m.accent || this._def.accent}`,
     active ? "active" : "", kind === "generic" && c.dim_when_off === false ? "no-dim" : "", m.dual ? "dual" : "", m.bk ? "has-bk" : "", m.active2 ? "active2" : "", m.phase ? `ph-${m.phase}` : "",
     m.alerts.length ? "alert" : "", isOn(m.door) ? "door-open" : "", m.leak ? "leak" : "", isOn(m.fdoor) ? "fz-open" : "",
-    m.alerts.includes("too_warm") ? "warm" : "", m.alerts.includes("humid") ? "humid" : "", kind === "smart_plug" ? this._indClasses() : "", c.animations === false ? "no-anim" : c.animations === true ? "force-anim" : "", m.lights ? "lights-on" : "", kind === "ceiling_fan" && c.show_light === false ? "no-light" : "", m.solarHeat ? "solar-heat" : "", hideWouldApply ? "would-hide" : "", m.acMode ? `mode-${m.acMode}` : "", m.osc ? "osc" : "", m.vxDir ? `vx-${m.vxDir}` : kind === "vmc" ? "vx-extract" : "", m.vxSpeed ? `vx-s${m.vxSpeed}` : "",
+    m.alerts.includes("too_warm") ? "warm" : "", m.alerts.includes("humid") ? "humid" : "", kind === "smart_plug" ? this._indClasses() : "", c.animations === false ? "no-anim" : c.animations === true ? "force-anim" : "", m.lights ? "lights-on" : "", kind === "ceiling_fan" && c.show_light === false ? "no-light" : "", m.solarHeat ? "solar-heat" : "", hideWouldApply ? "would-hide" : "", m.acMode ? `mode-${m.acMode}` : "", m.osc ? "osc" : "", m.xbMedia ? `xb-${m.xbMedia}` : "", m.vxDir ? `vx-${m.vxDir}` : kind === "vmc" ? "vx-extract" : "", m.vxSpeed ? `vx-s${m.vxSpeed}` : "",
   ].filter(Boolean).join(" ");
 
   // illustration dynamic parts
@@ -7380,6 +7384,7 @@ ApplianceCardBase.prototype._render = function (m) {
     if (![...OFF_STATES, ...DONE_STATES, "on", "running", "run"].includes(raw)) statusTxt = stateText(hass, m.main);
   }
   if (kind === "kettle" && (m.kettleLifted || m.kettleForeign)) statusTxt = stateText(hass, m.main);
+  if (m.xbMedia === "paused" || (m.xbMedia && m.status === "screen_on")) statusTxt = tr(hass, m.xbMedia);
   if (m.phaseText) statusTxt = m.phaseText; // capteur de phase (#1076) : son nom exact
   // state_labels : texte perso par état (clé = état calculé, ou phase du cycle), prioritaire sur la traduction
   const sl = c.state_labels && typeof c.state_labels === "object" ? c.state_labels : null;
@@ -10539,6 +10544,12 @@ fill: var(--ac-alert, #ff3b30) !important;
 .xb-btn circle { opacity: .75; }
 .k-xbox_one.st-ps_gaming .xb-btn circle { animation: xb-press 1.2s steps(1) infinite; }
 .xb-btn circle:nth-child(2) { animation-delay: .3s !important; } .xb-btn circle:nth-child(3) { animation-delay: .6s !important; } .xb-btn circle:nth-child(4) { animation-delay: .9s !important; }
+.xb-mark { opacity: 0; transition: opacity .4s; } .xb-playing .xb-mark, .xb-paused .xb-mark { opacity: 1; }
+.xb-m-disc { fill: #2f9e3a; } .xb-paused .xb-m-disc { fill: #f0a030; } .xb-m-play { fill: #fff; opacity: 0; } .xb-m-pause { fill: #1b1408; opacity: 0; }
+.xb-playing .xb-m-play, .xb-paused .xb-m-pause { opacity: 1; }
+.k-xbox_one.xb-paused .xb-pad, .k-xbox_one.xb-paused .xb-btn circle, .k-xbox_one.xb-paused .xb-amb, .k-xbox_one.xb-paused .xb-top { animation: none; }
+.k-xbox_one.st-ps_gaming.xb-paused .xb-amb, .k-xbox_one.st-ps_gaming.xb-paused .xb-top { opacity: .35; } .k-xbox_one.xb-paused .xb-grn { filter: none; }
+.k-xbox_one.xb-paused .xb-air { opacity: .5; } .k-xbox_one.xb-paused .xb-air path { stroke: #9aa7b4; animation-duration: 3.4s; }
 @keyframes xb-play { 0%, 100% { transform: translate(0, -2px) rotate(-2.5deg); } 25% { transform: translate(-1px, -3px) rotate(2deg); } 50% { transform: translate(.6px, -1.6px) rotate(-1deg); } 75% { transform: translate(-.4px, -3px) rotate(2.5deg); } }
 @keyframes xb-press { 0% { opacity: 1; filter: drop-shadow(0 0 1.6px #fff); } 25%, 100% { opacity: .75; filter: none; } }
 .k-thermomix { --tmx-led1: #7dff5a; --tmx-led2: #2fd600; }

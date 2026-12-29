@@ -7,6 +7,7 @@ States and animations:
 - **Rest mode** (instant-on): the power button breathes in orange, the controller charges (cable plugged in).
 - **On**: the buttons of the console and of the controller light up, a little warm air comes out of the top vents.
 - **Gaming**: green glow around the console, more warm air, the controller moves and its buttons light up. With the Xbox integration, the status shows the game: "Gaming · Forza Horizon 5".
+- **Playing / Paused** (Xbox integration): a green play mark or an orange pause mark over the controller, for games and apps. While paused the controller rests and the glow and the warm air calm down: "Paused · Forza Horizon 5".
 
 Two sources, together or apart:
 - **A smart plug** (`power`): on above `threshold` (**20 W**), gaming above `gaming_threshold` (**45 W**), rest mode between `standby_threshold` (**2 W**) and `threshold`, off below. The plug wins over the integration.

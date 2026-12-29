@@ -2678,6 +2678,12 @@ ok('no page errors',__errors.length===0,__errors.join('; '));
  c=xb(70,'off',{},{gaming_threshold:80}); ok('xbox-one gaming_threshold',has(c,'st-screen_on'),c.wrap.className);
  c=card('xbox-one',{entity:'media_player.x'},[mk('media_player.x','playing',A)]); ok('xbox-one integration only, video app -> on',has(c,'st-screen_on'),c.wrap.className);
  c=card('xbox-one',{entity:'media_player.x'},[mk('media_player.x','on',{...G,media_title:'Halo'})]); ok('xbox-one integration only, game',has(c,'st-ps_gaming')&&/Halo/.test(c.txt()),c.txt());
+ // every state of the Xbox integration changes the drawing, on each shape: off, on, playing, paused, unavailable
+ for(const model of [undefined,'series_x','series_s']){const pic=(ms,a)=>{const k=card('xbox-one',{entity:'media_player.x',model,animations:false},[mk('media_player.x',ms,a)]);
+   const o=(q)=>[...k.sr.querySelectorAll('.illus '+q)].map(e=>{const s=k.sr.host.ownerDocument.defaultView.getComputedStyle(e);return s.opacity+s.fill+s.filter}).join(); return {k,sig:['.xb-pwr','.xb-guide','.xb-air','.xb-amb','.xb-mark','.xb-m-play','.xb-m-pause'].map(o).join('|')+k.wrap.className.replace(/(^| )(accent-\S+|active)/g,'')};};
+  const all={off:pic('off',{}),on:pic('on',A),'app playing':pic('playing',A),'app paused':pic('paused',A),'game playing':pic('playing',{...G,media_title:'Forza'}),'game paused':pic('paused',{...G,media_title:'Forza'}),unavailable:pic('unavailable',{})};
+  ok('xbox '+(model||'one s')+': a different drawing for each state',new Set(Object.values(all).map(x=>x.sig)).size===7,Object.entries(all).map(([n,x])=>n+' '+x.k.wrap.className).join(' / '));
+  ok('xbox '+(model||'one s')+': paused game keeps its title, playing app says so',/En pause · Forza/.test(all['game paused'].k.txt())&&/Lecture|En lecture/.test(all['app playing'].k.txt()),all['game paused'].k.txt()+' / '+all['app playing'].k.txt());}
  // Xbox Series X: model: series_x, gaming from 80 W, same states
  c=xb(130,'off',{},{model:'series_x'}); ok('series x: drawing (green grille), own name, gaming at 130 W',c.sr.querySelectorAll('.xb-grn ellipse').length>20&&has(c,'st-ps_gaming')&&/Xbox Series X/.test(c.txt()),c.txt());
  c=xb(60,'off',{},{model:'series_x'}); ok('series x: 60 W = on, not gaming',has(c,'st-screen_on'),c.wrap.className);
