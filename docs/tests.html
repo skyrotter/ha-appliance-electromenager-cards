@@ -2687,12 +2687,12 @@ ok('no page errors',__errors.length===0,__errors.join('; '));
  {const seen=new Set();
  for(const [m,disc,grn,front] of [['series_x',1,'#3fc23f','#535357'],['series_x_white',0,null,'#fbfbfb'],['series_x_galaxy',1,'#3fc23f','#454646'],['series_x_halo',1,'#00a6e0','#202022'],['series_x_25',1,'#a4dd65','#366315'],['series_s',0,null,'#f3f3f4'],['series_s_black',0,null,'#535357']]){
   c=xb(70,'off',{},{model:m}); const s=/^series_s/.test(m), q=(x)=>c.sr.querySelector('.xb-body '+x), g=q('.xb-grn');
-  ok(m+': own shape, disc slot, grille and front colour',!!q('circle[r="22"]')===s&&!!q('rect[height="40"]')===!!disc&&(g?g.getAttribute('fill'):null)===grn&&c.sr.querySelector('[id$="-sxf"] stop').getAttribute('stop-color')===front,c.wrap.className);
+  ok(m+': own shape, disc slot, grille and front colour',!!q('ellipse[ry="22.2"]')===s&&!!q('rect[height="40"]')===!!disc&&(g?g.getAttribute('fill'):null)===grn&&c.sr.querySelector('[id$="-sxf"] stop').getAttribute('stop-color')===front,c.wrap.className);
   ok(m+': name, 70 W = '+(s?'gaming':'on'),has(c,s?'st-ps_gaming':'st-screen_on')&&(s?/Xbox Series S/:/Xbox Series X/).test(c.txt()),c.txt());
   ok(m+': power button, warm air, controller, cable',['xb-pwr','xb-air','xb-pad','xb-guide','xb-btn','xb-cable','xb-amb'].every(k=>c.sr.querySelector('.'+k)),c.wrap.className);
   seen.add(c.sr.querySelector('.illus').innerHTML.replace(/[\w-]*-(?=sx|xb|shadow)/g,''));
  } ok('xbox series: seven different drawings',seen.size===7,seen.size);}
- c=xb(32,'off',{},{model:'Xbox Series S'}); ok('series s: alias, 32 W = on',has(c,'st-screen_on')&&!!c.sr.querySelector('.xb-body circle[r="22"]'),c.wrap.className);
+ c=xb(32,'off',{},{model:'Xbox Series S'}); ok('series s: alias, 32 W = on',has(c,'st-screen_on')&&!!c.sr.querySelector('.xb-body ellipse[ry="22.2"]'),c.wrap.className);
  c=xb(11,'off',{},{model:'series_s_black'}); ok('series s: rest mode',has(c,'st-ps_rest'),c.wrap.className);
  c=xb(60,'off'); ok('xbox-one without model: One S drawing and threshold',!c.sr.querySelector('.xb-grn')&&has(c,'st-ps_gaming')&&/Xbox One/.test(c.txt()),c.txt());
  c=xb(10,'off'); c.sr.querySelector('.toggle').click(); {const n=c.h.calls.length; c.sr.querySelector('.toggle').click(); ok('xbox-one rest mode: cut needs two clicks',n===0&&c.h.calls.length===1,JSON.stringify(c.h.calls));}

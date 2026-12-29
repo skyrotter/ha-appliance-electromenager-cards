@@ -28,7 +28,7 @@ energy: sensor.xbox_plug_energy
 
 `model: series_x` draws an Xbox Series X standing upright (matt black tower, green showing through the round holes of its dished top grille, disc slot at the lower left) with its black controller in front, silhouette only, no logo. Same states and animations: in game, the grille glows green and the warm air rises from it.
 
-`model: series_s` draws an Xbox Series S (slim body, round black vent on the wide face, power button and ports on the narrow one, no disc slot), with the same states and animations; in game, a soft green light shows in the round vent (an effect of the card, the real console has no light there).
+`model: series_s` draws an Xbox Series S (slim body turned like the official pictures: round black vent on the large face, power button and ports on the front, no disc slot), with the same states and animations; in game, a soft green light shows in the round vent (an effect of the card, the real console has no light there).
 
 The standard colours and the limited editions sold by Xbox each have their own value. The pattern of the special editions is only suggested, with simple shapes.
 

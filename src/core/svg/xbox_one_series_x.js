@@ -1,6 +1,6 @@
 /* Xbox Series X and Series S (xbox_one card, option model: see xsModel): one drawing for each shape, one colour table for every edition.
    Series X: upright tower, square in plan, twice as high as wide, dished top grille of round holes; power button, disc slot (except the
-   all-digital one) and ports on the front. Series S: slim body, round black vent on the wide face; power button and ports on the narrow face.
+   all-digital one) and ports on the front. Series S: slim body, turned like the official pictures; round black vent on the large face, power button and ports on the front.
    Same animated classes as the One S (xb-pwr, xb-air, xb-amb, xb-cable, xb-pad, xb-guide, xb-btn), plus xb-grn (colour seen through the
    grille) and xb-top (glow over it while gaming). Colours measured on the official pictures. Silhouettes only: no logo, and the patterns of
    the special editions are only suggested with simple shapes of our own. */
@@ -76,25 +76,27 @@ const xsTower = (k) => {
   ${btn(53.6, 119, .95)}
   <rect x="52.6" y="122" width="2" height="4.4" rx=".3" fill="#050608" stroke="${k.e}" stroke-width=".3"/>`;
 };
-// Series S: wide face x 4-52, y 42-130; narrow face 18 right, 8 up
+// Series S, turned so that both faces are narrow: vent face x 12-47, front x 47-61.4, near edge y 42-130 (real console: 65 x 151 x 275 mm).
+// XS_VENT and the two matrices below place flat shapes on the vent face, the top and the front.
+const XS_VENT = "matrix(1 .2257 0 1 12 34.1)";
 const xsSlim = (k) => `
-  <path d="M52 42L70 34V122L52 130Z" fill="url(#ID-sxs)"/>
-  <path d="M4 42L22 34H70L52 42Z" fill="url(#ID-sxt)"/>
-  <rect x="1.5" y="1.5" width="45" height="17" fill="url(#ID-sxh)" transform="matrix(1 0 -.9 .4 22 34)"/>
-  <rect x="4" y="42" width="48" height="88" fill="url(#ID-sxf)"/>
-  <circle cx="28" cy="69.5" r="22" fill="#2f2f30"/><circle cx="28" cy="69.5" r="21.2" fill="url(#ID-sxv)"/>
-  <circle cx="28" cy="69.5" r="21.8" fill="none" stroke="${k.disc ? "#18181a" : "#1f1f20"}" stroke-width=".5"/>
-  <path d="M4 42L22 34H70V122L52 130H4Z" fill="none" stroke="${k.e}" stroke-width=".5" stroke-linejoin="round"/>
-  <path d="M4.2 42.2H52L69.8 34.3M52 42V129.8" fill="none" stroke="${k.h}" stroke-width=".45" stroke-linejoin="round"/>
-  <g transform="matrix(.87 -.388 0 1 52 42)">
-    <circle cx="5.4" cy="7.6" r="2.7" fill="#17181b" stroke="${k.e}" stroke-width=".35"/><circle class="xb-pwr" cx="5.4" cy="7.6" r="1.8"/>
-    <circle cx="15" cy="74.6" r="1.1" fill="#17181b" stroke="${k.e}" stroke-width=".3"/><rect x="14" y="78" width="2" height="4.6" rx=".3" fill="#050608" stroke="${k.e}" stroke-width=".3"/>
+  <path d="M47 42L61.4 38.6V126.6L47 130Z" fill="url(#ID-sxs)"/>
+  <path d="M12 34.1L26.4 30.7L61.4 38.6L47 42Z" fill="url(#ID-sxt)"/>
+  <rect x=".9" y=".9" width="33.2" height="12.6" fill="url(#ID-sxh)" transform="matrix(1 .2257 1 -.236 12 34.1)"/>
+  <path d="M12 34.1L47 42V130L12 122.1Z" fill="url(#ID-sxf)"/>
+  <g transform="${XS_VENT}"><ellipse cx="17.2" cy="27.7" rx="16.1" ry="22.2" fill="#2f2f30"/><ellipse cx="17.2" cy="27.7" rx="15.5" ry="21.4" fill="url(#ID-sxv)"/>
+    <ellipse cx="17.2" cy="27.7" rx="15.9" ry="22" fill="none" stroke="${k.disc ? "#18181a" : "#1f1f20"}" stroke-width=".5"/></g>
+  <path d="M12 34.1L26.4 30.7L61.4 38.6V126.6L47 130L12 122.1Z" fill="none" stroke="${k.e}" stroke-width=".5" stroke-linejoin="round"/>
+  <path d="M12.2 34.3L47 42.1L61.2 38.8M47 42V129.8" fill="none" stroke="${k.h}" stroke-width=".45" stroke-linejoin="round"/>
+  <g transform="matrix(.692 -.163 0 1 47 42)">
+    <circle cx="6" cy="7.4" r="2.7" fill="#17181b" stroke="${k.e}" stroke-width=".35"/><circle class="xb-pwr" cx="6" cy="7.4" r="1.8"/>
+    <circle cx="15.1" cy="74.4" r="1.1" fill="#17181b" stroke="${k.e}" stroke-width=".3"/><rect x="14.1" y="77.8" width="2" height="4.8" rx=".3" fill="#050608" stroke="${k.e}" stroke-width=".3"/>
   </g>`;
 const XBOX_ONE_DRAW = SVG.xbox_one;
 SVG.xbox_one = (c = {}) => {
   const m = xsModel(c);
   if (!m) return XBOX_ONE_DRAW(c);
-  const k = XS_EDITIONS[m], slim = m[0] === "s", glow = k.v || "#3fc23f", top = slim ? 36 : 22;
+  const k = XS_EDITIONS[m], slim = m[0] === "s", glow = k.v || "#3fc23f", top = slim ? 32 : 22;
   const lin = (id, [a, b]) => `<linearGradient id="ID-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
   const rad = (id, col, o) => `<radialGradient id="ID-${id}"><stop offset="0" stop-color="${col}" stop-opacity="${o}"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient>`;
   return `
@@ -103,16 +105,16 @@ ${lin("sxf", k.f)}${lin("sxs", k.s)}${lin("sxt", [k.t[1], k.t[0]])}${lin("sxp", 
 ${k.clear ? `<filter id="ID-sxb" x="-.05" y="-.05" width="1.1" height="1.1"><feGaussianBlur stdDeviation=".55"/></filter>` : ""}${rad("xbamb", glow, .55)}${rad("sxg", glow, .6)}${rad("sxd", "#000", k.disc ? .5 : .16)}
 <pattern id="ID-sxv" width="1.7" height="1.7" patternUnits="userSpaceOnUse"><circle cx=".85" cy=".85" r=".55" fill="#0b0b0c"/></pattern>
 <pattern id="ID-sxh" width="1.8" height="1.8" patternUnits="userSpaceOnUse"><circle cx=".9" cy=".9" r=".5" fill="#000" opacity="${k.disc ? .7 : .28}"/></pattern></defs>
-<ellipse class="xb-amb" cx="${slim ? 38 : 44}" cy="${slim ? 78 : 68}" rx="52" ry="${slim ? 60 : 68}" fill="url(#ID-xbamb)"/>
-<path d="${slim ? "M2 131L52 126L78 117L76 124L56 134Z" : "M4 131L58 126L80 112L78 120L62 134Z"}" fill="#000" opacity=".12"/>
-<ellipse cx="${slim ? 32 : 38}" cy="130.6" rx="33" ry="3" fill="url(#ID-shadow)"/>
+<ellipse class="xb-amb" cx="${slim ? 37 : 44}" cy="${slim ? 79 : 68}" rx="${slim ? 44 : 52}" ry="${slim ? 60 : 68}" fill="url(#ID-xbamb)"/>
+<path d="${slim ? "M12 123L47 129L61 126L76 118L74 125L52 133.4Z" : "M4 131L58 126L80 112L78 120L62 134Z"}" fill="#000" opacity=".12"/>
+<ellipse cx="38" cy="130.6" rx="${slim ? 25 : 33}" ry="3" fill="url(#ID-shadow)"/>
 <g class="xb-body xb-sx"${k.o ? ` style="--xo:${k.o}${k.l ? `;--xl:${k.l}` : ""}"` : k.l ? ` style="--xl:${k.l}"` : ""}>${slim ? xsSlim(k) : xsTower(k)}
 </g>
-${slim ? `<circle class="xb-top" cx="28" cy="69.5" r="21" fill="url(#ID-sxg)"/>` : k.v ? `<ellipse class="xb-top" cx="41" cy="22" rx="34" ry="15" fill="url(#ID-sxg)"/>` : ""}
+${slim ? `<g transform="${XS_VENT}"><ellipse class="xb-top" cx="17.2" cy="27.7" rx="15.4" ry="21.2" fill="url(#ID-sxg)"/></g>` : k.v ? `<ellipse class="xb-top" cx="41" cy="22" rx="34" ry="15" fill="url(#ID-sxg)"/>` : ""}
 <g class="xb-air" fill="none" stroke-width="1.3" stroke-linecap="round">
   ${[30, 42, 54].map((x, i) => `<path d="M${slim ? x - 4 : x} ${top - 3 - i}q-2.5-3 0-6t0-6"/>`).join("")}
 </g>
-<path class="xb-cable" d="${slim ? "M65 118C65 129 71 126 73 113C75 101 90 98 94 106" : "M53.6 125C56 137 66 128 69 114C72 101 87 98 91 106"}" fill="none" stroke="#6b747d" stroke-width="1.1" stroke-linecap="round"/>
-<ellipse cx="${slim ? 94 : 91}" cy="133" rx="25" ry="2.2" fill="url(#ID-shadow)"/>
-<g transform="translate(${slim ? 34 : 31} 31)"${k.o || k.l ? ` style="${k.o ? `--xo:${k.o};` : ""}${k.l ? `--xl:${k.l}` : ""}"` : ""}>${xsPad(k.pad)}</g>`;
+<path class="xb-cable" d="${slim ? "M57.4 119.6C57 130 63 127 65 114C67 102 81 98 85 106" : "M53.6 125C56 137 66 128 69 114C72 101 87 98 91 106"}" fill="none" stroke="#6b747d" stroke-width="1.1" stroke-linecap="round"/>
+<ellipse cx="${slim ? 85 : 91}" cy="133" rx="25" ry="2.2" fill="url(#ID-shadow)"/>
+<g transform="translate(${slim ? 25 : 31} 31)"${k.o || k.l ? ` style="${k.o ? `--xo:${k.o};` : ""}${k.l ? `--xl:${k.l}` : ""}"` : ""}>${xsPad(k.pad)}</g>`;
 };
