@@ -27,6 +27,8 @@ energy: sensor.xbox_plug_energy
 
 ![Xbox Series X and Series S editions, off and gaming](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/xbox-series-x-s.webp)
 
+![Xbox Series X, Series S and One S: off, gaming, paused](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/1096-xbox-series.gif)
+
 `model: series_x` draws an Xbox Series X standing upright (matt black tower, green showing through the round holes of its dished top grille, disc slot at the lower left) with its black controller in front, silhouette only, no logo. Same states and animations: in game, the grille glows green and the warm air rises from it.
 
 `model: series_s` draws an Xbox Series S (slim body turned like the official pictures: round black vent on the large face, power button and ports on the front, no disc slot), with the same states and animations; in game, a soft green light shows in the round vent (an effect of the card, the real console has no light there).
