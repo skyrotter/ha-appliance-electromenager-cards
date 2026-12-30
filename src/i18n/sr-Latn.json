@@ -678,7 +678,17 @@
     "f_ams_drying_time": "Senzori preostalog vremena sušenja",
     "attention": "Potrebna pažnja",
     "busy": "Zauzet",
-    "f_ams_active": "Senzori aktivnog kalema ili alata (istim redom kao kalemovi)"
+    "f_ams_active": "Senzori aktivnog kalema ili alata (istim redom kao kalemovi)",
+    "f_ams_colors": "Senzori boje kalemova (istim redom kao kalemovi)",
+    "f_ams_connected": "Senzor povezanosti AMS ili CANVAS jedinice",
+    "uv_led": "UV LED",
+    "vat": "Kada",
+    "release_film": "FEP folija",
+    "film_worn": "FEP folija istrošena",
+    "f_release_film": "Senzor upotrebe FEP folije (smola)",
+    "f_release_film_max": "Senzor granice FEP folije (smola)",
+    "f_vat_target": "Senzor ciljne temperature kade (smola)",
+    "f_vat_heating": "Senzor grejanja kade (smola)"
   },
   "aquarium": {
     "power": "Snaga",

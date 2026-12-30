@@ -23,42 +23,56 @@ const P3_STAGE = {
   "": "idle printing active_arc_fitting filament_loaded offline unavailable",
 };
 const P3_KIND = Object.fromEntries(Object.entries(P3_STAGE).flatMap(([k, v]) => v.split(" ").map((s) => [s, k])));
-const P3_FAULT = ["runout", "cover", "ntemp", "btemp", "skip", "ams", "hfan", "ctemp", "blob", "cutter", "layer", "clog", "fault"];
+const P3_FAULT = ["runout", "cover", "ntemp", "btemp", "skip", "ams", "hfan", "ctemp", "blob", "cutter", "layer", "clog", "fault", "jam"];
 const p3Stage = (st) => { const s = String(st ? st.state : "").trim().toLowerCase(); return P3_KIND[s] ?? (!s ? "" : /^paus/.test(s) ? "fault" : "work"); };
-const P3_LISTS = ["fans", "ams_active", "ams_humidity", "ams_temperature", "ams_drying", "ams_drying_time"], P3_ONE = ["stage", "filament_status", "top_cover", "print_error", "hms", "online", "bed_light"];
+const P3_LISTS = ["fans", "ams_active", "ams_humidity", "ams_temperature", "ams_drying", "ams_drying_time", "ams_colors"], P3_ONE = ["stage", "filament_status", "top_cover", "print_error", "hms", "online", "bed_light", "ams_connected", "release_film", "release_film_max", "vat_target", "vat_heating"];
 const p3List = (v) => (Array.isArray(v) ? v : v ? [v] : []).filter((i) => typeof i === "string" && i);
 const p3Ids = (c) => [...P3_ONE, ...P3_LISTS].flatMap((k) => p3List(c[k]));
 // which fan is it: translation_key of the integration, else the entity id, else its place in the list
 const P3_FANS = [["aux2", /right_aux|aux(iliary)?_?(fan_?)?2|second/], ["aux", /aux/], ["exhaust", /exhaust|chamber/], ["hotend", /heat_?break|hot_?end/], ["part", /part|cooling|print_fan|fan_print/]];
+const P3_FANS_EG = [["part", /model_?fan/], ["exhaust", /box_?fan|enclosure/], ...P3_FANS];
 // spools or tools whose sensors only give the material (PrusaLink, Prusa Connect): `ams_active` says which one is in use, in the order of `ams`, and `filament_color` may list one colour each
 const p3Colors = (c) => String(c.filament_color || "").split(/,(?![^(]*\))/).map((x) => x.trim());
 const p3Slots = (hass, c, m) => {
-  const on = p3List(c.ams_active), col = p3Colors(c), drawn = prModel(c.model);
+  const on = p3List(c.ams_active), col = p3Colors(c), drawn = prModel(c.model) || egOn(hass, c);
+  egSlots(hass, c, m);
   m.ams.forEach((x, i) => {
     if (drawn && /^-+$/.test(x.type)) x.empty = true;
     if (!x.color && (col.length > 1 || drawn)) x.color = col[i] || "#b4bbc2";
     x.plain = drawn && x.pct == null; // no remaining length there: the number of the slot instead
-    if (on.length && !x.empty) x.active = isOn(hass.states[on[i]]);
+    if (on.length && !x.empty && !x.active) x.active = isOn(hass.states[on[i]]);
   });
 };
+// resin printers have no nozzle and no bed: `temperature` is that of the UV LED and `bed_temperature` that of the vat
+const rsOn = (c) => rsModel(c.model) || !!(c.release_film || c.release_film_max || c.vat_target || c.vat_heating);
 const p3Extra = (hass, c, m) => {
   const S = (i) => (i ? hass.states[i] : undefined), bad = (st) => !st || BAD.includes(String(st.state).toLowerCase()), low = (st) => (st ? String(st.state).toLowerCase() : "");
   // the filament sensor says more than "changing filament": it wins when it has something to say
-  const none = prModel(c.model) && low(S(c.stage)) === "unknown", a = none ? "" : p3Stage(S(c.stage)), b = p3Stage(S(c.filament_status)), fil = b && b !== "what" && !P3_FAULT.includes(a) && a !== "pause";
+  const none = (prModel(c.model) || egOn(hass, c)) && low(S(c.stage)) === "unknown", a = m.eg ? m.eg.stage : none ? "" : p3Stage(S(c.stage)), b = p3Stage(S(c.filament_status)), fil = b && b !== "what" && !P3_FAULT.includes(a) && a !== "pause";
   m.offline = (!!c.online && low(S(c.online)) === "off") || low(m.main) === "offline" || low(S(c.stage)) === "offline";
   if (m.offline) { m.status = "off"; m.lights = false; }
   const quiet = m.status === "off" || m.status === "unavailable";
-  m.stage = quiet ? "" : fil ? b : a || (b === "what" ? b : ""); m.stageEnt = m.stage ? S(fil || !a ? c.filament_status : c.stage) : null; m.stageFault = P3_FAULT.includes(m.stage);
+  m.stage = quiet ? "" : fil ? b : a || (b === "what" ? b : ""); m.stageEnt = m.stage ? S(fil || !a ? c.filament_status : c.stage) : null; if (m.eg && !fil && a) { m.stageEnt = null; m.stageText = m.eg.st ? egWords(hass, m.eg.st) : ""; } m.stageFault = P3_FAULT.includes(m.stage);
   m.cover = S(c.top_cover); m.bedLight = !quiet && isOn(S(c.bed_light));
   if (isOn(m.cover)) m.alerts.push("top_cover_open");
-  if (!m.offline && isOn(S(c.print_error))) m.alerts.push("print_error");
+  const err = S(c.print_error);
+  if (!m.offline && isOn(err)) m.alerts.push("print_error");
+  // Elegoo: a sensor with the reason, in its own words
+  else if (!m.offline && err && egOn(hass, c) && !bad(err) && !/^(ok|none|off|normal)$/.test(low(err))) { m.alerts.push(egWords(hass, err)); m.egErr = true; }
+  m.amsLost = low(S(c.ams_connected)) === "off";
   if (!m.offline && isOn(S(c.hms))) m.alerts.push("hms_error");
   // drawn Prusa printers: no "heating" state there, so a hot nozzle and a warm bed show by themselves (above 50 and 40 °C)
-  const warm = (v, u, t) => v != null && toDegC(v, u) > t, bed = S(c.bed_temperature), pru = !quiet && prModel(c.model);
+  const warm = (v, u, t) => v != null && toDegC(v, u) > t, bed = S(c.bed_temperature), pru = !quiet && (prModel(c.model) || egModel(c.model));
   m.hotNozzle = pru && warm(m.tempVal, m.tempUnit, 50); m.hotBed = pru && warm(num(bed), (bed && bed.attributes.unit_of_measurement) || m.tempUnit, 40);
+  // resin printers: a warm vat, and the use of the release film against its limit (low from 80 %). No light of their own unless a sensor says so
+  if (rsModel(c.model) && !c.light) m.lights = false;
+  m.vatHeat = !quiet && isOn(S(c.vat_heating));
+  const film = num(S(c.release_film)), top = num(S(c.release_film_max));
+  m.film = film == null || !(top > 0) || quiet ? "" : film >= top ? "worn" : film >= top * .8 ? "low" : "ok";
+  if (m.film === "worn") m.alerts.push("film_worn");
   const free = ["part", "aux", "aux2", "exhaust", "hotend"];
   m.fans = p3List(c.fans).map((id) => {
-    const st = S(id), e = hass.entities && hass.entities[id], role = (P3_FANS.find(([, rx]) => rx.test(`${(e && e.translation_key) || ""} ${id.split(".")[1]}`)) || [])[0];
+    const st = S(id), e = hass.entities && hass.entities[id], role = ((egOn(hass, c) ? P3_FANS_EG : P3_FANS).find(([, rx]) => rx.test(`${(e && e.translation_key) || ""} ${id.split(".")[1]}`)) || [])[0];
     const v = bad(st) ? null : domainOf(id) === "fan" ? (isOn(st) ? Number(st.attributes.percentage ?? 100) : 0) : num(st);
     return { id, role: free.includes(role) ? free.splice(free.indexOf(role), 1)[0] : null, v, u: (domainOf(id) !== "fan" && st && /rpm/i.test(String(st.attributes.unit_of_measurement)) && "RPM") || "%", on: !quiet && v > 0 };
   });
@@ -69,7 +83,7 @@ const p3Extra = (hass, c, m) => {
   if (m.humLv > 3 && !quiet) m.alerts.push("ams_humid");
   m.amsDry = !quiet && p3List(c.ams_drying).some((id) => isOn(S(id)));
 };
-const p3Classes = (m) => [m.offline ? "is-offline" : "", m.stage ? `sg-on sg-${m.stage}` : "", m.stageFault ? "sg-bad" : "", isOn(m.cover) ? "lid-open" : "", m.bedLight ? "bedlight-on" : "", m.alerts.includes("print_error") ? "p3-err" : "", m.alerts.includes("hms_error") ? "p3-hms" : "", m.humLv ? `hum-${m.humLv}` : "", m.amsDry ? "ams-dry" : "", m.hotNozzle ? "hot-nozzle" : "", m.hotBed ? "hot-bed" : ""].filter(Boolean).join(" ");
+const p3Classes = (m) => [m.offline ? "is-offline" : "", m.stage ? `sg-on sg-${m.stage}` : "", m.stageFault ? "sg-bad" : "", isOn(m.cover) ? "lid-open" : "", m.bedLight ? "bedlight-on" : "", m.alerts.includes("print_error") || m.egErr ? "p3-err" : "", m.alerts.includes("hms_error") ? "p3-hms" : "", m.humLv ? `hum-${m.humLv}` : "", m.amsDry ? "ams-dry" : "", m.amsLost ? "ams-lost" : "", m.hotNozzle ? "hot-nozzle" : "", m.hotBed ? "hot-bed" : "", m.vatHeat ? "vat-heat" : "", m.film ? `film-${m.film}` : ""].filter(Boolean).join(" ");
 const p3Fans = (sr, m) => {
   const N = { part: "1", aux: "2", aux2: "3", exhaust: "4", hotend: "5" };
   sr.querySelectorAll(".pd-fan").forEach((g) => { const r = g.dataset.fan, on = r === "0" ? m.fans.some((f) => f.on) : m.fans.some((f) => f.on && N[f.role] === r); g.classList.toggle("on", on); });

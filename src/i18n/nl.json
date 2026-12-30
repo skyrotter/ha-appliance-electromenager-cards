@@ -678,7 +678,17 @@
     "f_ams_drying_time": "Sensoren resterende droogtijd",
     "attention": "Aandacht nodig",
     "busy": "Bezig",
-    "f_ams_active": "Sensoren actieve spoel of tool (zelfde volgorde als de spoelen)"
+    "f_ams_active": "Sensoren actieve spoel of tool (zelfde volgorde als de spoelen)",
+    "f_ams_colors": "Sensoren kleur van de spoelen (zelfde volgorde als de spoelen)",
+    "f_ams_connected": "Sensor AMS of CANVAS verbonden",
+    "uv_led": "Uv-led",
+    "vat": "Harsbak",
+    "release_film": "FEP-folie",
+    "film_worn": "FEP-folie versleten",
+    "f_release_film": "Sensor gebruik van de FEP-folie (hars)",
+    "f_release_film_max": "Sensor limiet van de FEP-folie (hars)",
+    "f_vat_target": "Sensor doeltemperatuur van de harsbak",
+    "f_vat_heating": "Sensor verwarming van de harsbak"
   },
   "aquarium": {
     "power": "Vermogen",

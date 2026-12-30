@@ -678,7 +678,17 @@
     "f_ams_drying_time": "Sensori tempo di essiccazione rimanente",
     "attention": "Richiede attenzione",
     "busy": "Occupata",
-    "f_ams_active": "Sensori bobina o utensile attivo (stesso ordine delle bobine)"
+    "f_ams_active": "Sensori bobina o utensile attivo (stesso ordine delle bobine)",
+    "f_ams_colors": "Sensori colore delle bobine (stesso ordine delle bobine)",
+    "f_ams_connected": "Sensore AMS o CANVAS collegato",
+    "uv_led": "LED UV",
+    "vat": "Vasca",
+    "release_film": "Pellicola FEP",
+    "film_worn": "Pellicola FEP usurata",
+    "f_release_film": "Sensore di utilizzo della pellicola FEP (resina)",
+    "f_release_film_max": "Sensore del limite della pellicola FEP (resina)",
+    "f_vat_target": "Sensore temperatura obiettivo della vasca (resina)",
+    "f_vat_heating": "Sensore riscaldamento della vasca (resina)"
   },
   "aquarium": {
     "power": "Potenza",
