@@ -241,6 +241,8 @@
     "printing": "Tiskne",
     "paused": "Pozastaveno",
     "failed": "Selhalo",
+    "self_test": "Autotest",
+    "stopped": "Zastaveno",
     "progress": "Průběh",
     "nozzle": "Tryska",
     "bed": "Podložka",

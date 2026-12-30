@@ -241,6 +241,8 @@
     "printing": "Stampa in corso",
     "paused": "In pausa",
     "failed": "Non riuscita",
+    "self_test": "Autotest",
+    "stopped": "Interrotta",
     "progress": "Avanzamento",
     "nozzle": "Ugello",
     "bed": "Piano",

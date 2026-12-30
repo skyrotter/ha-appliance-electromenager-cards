@@ -241,6 +241,8 @@
     "printing": "Yazdırıyor",
     "paused": "Duraklatıldı",
     "failed": "Başarısız",
+    "self_test": "Kendi kendine test",
+    "stopped": "Durduruldu",
     "progress": "İlerleme",
     "nozzle": "Nozul",
     "bed": "Tabla",

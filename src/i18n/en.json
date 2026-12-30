@@ -241,6 +241,8 @@
     "printing": "Printing",
     "paused": "Paused",
     "failed": "Failed",
+    "self_test": "Self-test",
+    "stopped": "Stopped",
     "progress": "Progress",
     "nozzle": "Nozzle",
     "bed": "Bed",

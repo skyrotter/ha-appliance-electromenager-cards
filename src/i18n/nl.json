@@ -241,6 +241,8 @@
     "printing": "Aan het printen",
     "paused": "Gepauzeerd",
     "failed": "Mislukt",
+    "self_test": "Zelftest",
+    "stopped": "Gestopt",
     "progress": "Voortgang",
     "nozzle": "Spuitmond",
     "bed": "Bed",

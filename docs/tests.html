@@ -3677,6 +3677,74 @@ await (async()=>{const tk=()=>new Promise(r=>setTimeout(r,30));
  let mi='';c.el.addEventListener('hass-more-info',e=>mi=e.detail.entityId);c.sr.querySelector('.cam-btn').click();ok('printer camera button opens the camera',mi==='camera.c',mi);
  c=pr({...C,model:'x1c',filament_color:'#123456',camera:undefined,ams:'sensor.a1'},S('running',50));ok('printer AMS with another model, filament_color wins, single tray as text',c.sr.querySelectorAll('.ams-s').length===1&&v(c,'--fil')==='#123456'&&!c.sr.querySelector('.cam-btn'),v(c,'--fil'));
  c=pr({model:'Bambu Lab P1S',entity:'sensor.s'},[mk('sensor.s','idle')]);ok('printer p1s alias without AMS: photo colours, no chip',!!c.sr.querySelector('.p3-p1s')&&!c.sr.querySelector('.ams')&&!c.sr.querySelector('.p1-sp.empty'));}
+// Creality K2 Pro and its CFS (drawing), Creality WebSocket integration: color_hex, selected, "processing", "self-testing"
+{const F=(n,t,h,sel)=>mk('sensor.f'+n,t?'Generic '+t:'unknown',{type:t,color_hex:h,selected:sel}),S=(st,pg)=>[mk('sensor.s',st),mk('sensor.pg',pg,{unit_of_measurement:'%'}),F(1,'PLA','#000000',0),F(2,'PLA','#ff1e1e',1),F(3,'','',0),F(4,'PETG','#1e8bff',0)];
+ const C={model:'k2pro_svg',entity:'sensor.s',progress:'sensor.pg',ams:[1,2,3,4].map(i=>'sensor.f'+i)},v=(c,k)=>c.wrap.style.getPropertyValue(k).toLowerCase();
+ let c=pr(C,S('printing',50));const sp=[...c.sr.querySelectorAll('.p1-sp')];
+ ok('printer k2 pro: drawing, bed and object at 50 %',has(c,'st-printing')&&!!c.sr.querySelector('.cr-k2.cr-cfs .pd-zbed')&&!c.sr.querySelector('.cr-k2 image')&&v(c,'--pr')==='0.500'&&parseFloat(c.sr.querySelector('.objclip').getAttribute('height'))===16,c.wrap.className);
+ ok('printer k2 pro: CFS colours, selected and empty slots',v(c,'--ams2')==='#ff1e1e'&&v(c,'--ams4')==='#1e8bff'&&v(c,'--fil')==='#ff1e1e'&&sp.length===4&&sp[1].classList.contains('act')&&!sp[0].classList.contains('act')&&!sp[0].classList.contains('empty')&&sp[2].classList.contains('empty'),c.wrap.style.cssText);
+ ok('printer creality states: processing and self-testing heat',['processing','self-testing'].every(x=>has(pr(C,S(x,0)),'st-heating')));
+ c=pr({model:'Creality K2 Pro',entity:'sensor.s'},[mk('sensor.s','idle')]);ok('printer k2 pro alias without CFS',!!c.sr.querySelector('.cr-k2.cr-cfs')&&!c.sr.querySelector('.ams')&&!c.sr.querySelector('.p1-sp.empty'));}
+// Creality range (drawings): every state of the two integrations (ha_creality_ws 0.9.10: PRINT_STATES; moonraker 1.16.0: PRINTSTATES, PRINTERSTATES) must change the drawing itself.
+// The picture is really drawn (SVG with its computed styles, on a canvas), without its text and without animation, then compared pixel by pixel.
+{const STOP=['stop-color','stop-opacity'],PROPS=['fill','stroke','stroke-width','opacity','transform','transform-origin','transform-box','filter','clip-path','mix-blend-mode','x','y','width','height'];
+ const W=120,HH=140,draw=async(c)=>{const o=c.sr.querySelector('.illus svg'),q=o.cloneNode(true),a=[o,...o.querySelectorAll('*')],b=[q,...q.querySelectorAll('*')];
+  a.forEach((e)=>{e.style.transition='none';e.style.animation='none';});
+  a.forEach((e,i)=>{const t=e.tagName;if(!i||/^(defs|text|linearGradient|radialGradient|clipPath|pattern)$/.test(t))return;const cs=getComputedStyle(e);b[i].setAttribute('style',(t==='stop'?STOP:t==='g'?PROPS.slice(0,-4):PROPS).map(p=>`${p}:${cs.getPropertyValue(p)}`).join(';'));});
+  const il=getComputedStyle(c.sr.querySelector('.illus'));q.style.setProperty('opacity',il.opacity,'important');q.style.setProperty('filter',il.filter,'important');
+  q.querySelectorAll('text').forEach((e)=>e.remove());q.setAttribute('xmlns','http://www.w3.org/2000/svg');q.setAttribute('width',W);q.setAttribute('height',HH);
+  const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(q));await im.decode();
+  const cv=document.createElement('canvas');cv.width=W;cv.height=HH;const x=cv.getContext('2d',{willReadFrequently:true});x.fillStyle='#1c1c1c';x.fillRect(0,0,W,HH);x.drawImage(im,0,0,W,HH);return x.getImageData(0,0,W,HH).data;};
+ const diff=(a,b)=>{let n=0;for(let i=0;i<a.length;i+=4)if(Math.max(Math.abs(a[i]-b[i]),Math.abs(a[i+1]-b[i+1]),Math.abs(a[i+2]-b[i+2]))>24)n++;return n;};
+ // one line per look; the states of a line mean the same thing, so they share it on purpose
+ const LOOK=[['idle','standby','ready'],['processing','startup'],['self-testing'],['printing'],['paused'],['stopped','cancelled'],['completed','complete'],['error','shutdown'],['off'],['unknown'],['unavailable']];
+ const M=['k2_svg','k2_solo_svg','k2pro_svg','k2pro_solo_svg','k2plus_svg','k2plus_solo_svg','ender3v3_svg','ender3v3plus_svg','ender3v3ke_svg'];
+ // the printer never changes shape, size or place: same frame, same box for every part that does not move, same size for the head, the gantry and the bed
+ const MOVE='.pd-x,.pd-gantry,.pd-zbed,.pd-bed,.pd-reel,.cr-feed,.cr-reach,.object,.bedheat,.p3-bar-fill,.pd-lost,defs',far=(x,y)=>x.length!==y.length?99:Math.max(...x.map((v,i)=>Math.abs(v-y[i])));
+ const boxes=(c)=>{const o=c.sr.querySelector('.illus svg'),r=o.getBoundingClientRect();
+  return {frame:`${o.getAttribute('viewBox')} | ${r.width.toFixed(2)} ${r.height.toFixed(2)}`,still:[...o.querySelectorAll('rect,path,circle,ellipse')].filter(e=>!e.closest(MOVE)).map(e=>{const b=e.getBoundingClientRect();return [b.x-r.x,b.y-r.y,b.width,b.height];}).flat(),
+   parts:[...o.querySelectorAll('.pd-x>rect,.pd-x>g>path,.pd-gantry>rect,.pd-zbed>rect,.pd-bed>rect')].map(e=>{const b=e.getBoundingClientRect();return [b.width,b.height];}).flat()};};
+ const one=async(model,s,pg)=>{const c=pr({model,entity:'sensor.s',progress:'sensor.pg',animations:false},[mk('sensor.s',s),mk('sensor.pg',pg,{unit_of_measurement:'%'})]);const d=await draw(c),b=boxes(c);c.el.remove();return {d,b};};
+ for(const model of M){let low=1e9,pair='',same='',bad='',ref=null;
+  for(const pg of [0,45]){const P=[];for(const l of LOOK){const o=await one(model,l[0],pg);P.push(o.d);ref=ref||o.b;
+    if(o.b.frame!==ref.frame||far(o.b.still,ref.still)>.02||far(o.b.parts,ref.parts)>.02)bad+=` ${l[0]} at ${pg} %`;}
+   for(let i=0;i<P.length;i++)for(let j=0;j<i;j++){const n=diff(P[i],P[j]);if(n<low){low=n;pair=`${LOOK[j][0]} / ${LOOK[i][0]} at ${pg} %`;}}
+   if(pg)for(let i=0;i<P.length;i++)for(const s of LOOK[i].slice(1))if(diff(P[i],(await one(model,s,pg)).d))same+=` ${s}`;}
+  ok(`printer ${model}: every state draws another picture`,low>=40,`${low} pixels: ${pair}`);
+  ok(`printer ${model}: states that mean the same share one picture`,!same,same);
+  ok(`printer ${model}: same frame, body and part sizes in every state`,!bad&&ref.still.length>60&&ref.parts.length>3&&/^0 0 120 140/.test(ref.frame),bad||ref.frame);
+ }
+ // the whole card keeps its height too, with every sensor set: the progress line and the end time are only filled while printing
+ {const U={unit_of_measurement:'min'},T={unit_of_measurement:'°C'},cfg={entity:'sensor.s',progress:'sensor.pg',remaining:'sensor.r',current_layer:'sensor.l',total_layers:'sensor.t',temperature:'sensor.n',bed_temperature:'sensor.b',animations:false};
+  for(const model of [...M,'x1c'])for(const x of [{},{progress_position:'top'},{layout:'split'}]){const H=new Map();
+   for(const s of LOOK.flat()){const on=/printing|processing|startup|self/.test(s),no=/^un|off/.test(s),c=pr({...cfg,...x,model},[mk('sensor.s',s),mk('sensor.pg',no?s:45,{unit_of_measurement:'%'}),mk('sensor.r',no?s:on?50:0,U),mk('sensor.l',no?s:12),mk('sensor.t',200),mk('sensor.n',no?s:210,T),mk('sensor.b',no?s:60,T)]),h=c.sr.querySelector('ha-card').getBoundingClientRect().height.toFixed(1);c.el.remove();H.set(h,(H.get(h)||'')+' '+s);}
+   ok(`printer ${model}: card height is the same in every state ${JSON.stringify(x)}`,H.size===1&&[...H.keys()][0]>100,JSON.stringify([...H]));}}
+ // labels, classes, screens
+ const S=(st,pg,x=[])=>[mk('sensor.s',st),mk('sensor.pg',pg,{unit_of_measurement:'%'}),...x],C={entity:'sensor.s',progress:'sensor.pg'},lcd=(c)=>c.sr.querySelector('.lcd').textContent;
+ for(const [s,k,l] of [['idle','ready','READY'],['processing','heating','HEAT'],['self-testing','self_test','TEST'],['printing','printing','45%'],['paused','paused','PAUSE'],['stopped','stopped','STOP'],['cancelled','stopped','STOP'],['complete','finished','DONE'],['completed','finished','DONE'],['error','failed','ERROR'],['shutdown','failed','ERROR'],['startup','heating','HEAT'],['off','off','OFF'],['unknown','unavailable','- - -'],['unavailable','unavailable','- - -']]){const c=pr({...C,model:'k2_svg'},S(s,45));ok(`printer creality ${s}: ${k}`,has(c,'st-'+k)&&lcd(c)===l,c.wrap.className+' '+lcd(c));}
+ let c=pr({...C,model:'k2_svg'},S('stopped',45),'en');ok('printer unknown and unavailable: own labels, own mark, other drawings unchanged',(()=>{const u=(model,s,cfg={})=>{const x=pr({...C,model,...cfg},S(s,45),'en');return (/Unknown/.test(x.txt())?'U':'')+(/Unavailable/.test(x.txt())?'A':'')+(/Mine/.test(x.txt())?'M':'')+(has(x,'is-unknown')?'?':'');};return M.every(m=>u(m,'unknown')==='U?'&&u(m,'unavailable')==='A')&&u('x1c_svg','unknown')==='A'&&u('x1c_svg','unavailable')==='A'&&u('k2_svg','unknown',{state_labels:{unknown:'Mine'}})==='M?';})());ok('printer stopped: label',/Stopped/.test(c.txt()),c.txt());c=pr({...C,model:'k2_svg'},S('self-testing',0),'en');ok('printer self-test: label, active, other drawings keep the heating look',/Self-test/.test(c.txt())&&has(c,'active')&&has(c,'st-heating'),c.txt());
+ const AL=[['Creality K2 Combo','.cr-k2.cr-cfs'],['Creality K2 Pro Combo','.cr-k2.cr-cfs'],['K2 Plus','.cr-k2.cr-cfs'],['Creality Ender-3 V3','.cr-v3'],['Creality Ender-3 V3 KE','.cr-ke']];
+ for(const [m,q] of AL)ok('printer creality alias '+m,!!pr({...C,model:m},S('idle',0)).sr.querySelector(q));
+ // same machine with and without the CFS: same proportions as the real printer (mm, without the feet); the text fits the screen, which is drawn to scale on the K2 and K2 Plus
+ const shell=(m)=>{const b=pr({...C,model:m},S('idle',0)).sr.querySelector('.p3-pd > .cr-body, .p3-pd > rect[rx="30"]').getBoundingClientRect();return b.width/b.height;};
+ for(const [m,w,h] of [['k2',404,537],['k2pro',445,573],['k2plus',495,627]])ok(`printer ${m}: real proportions with and without the CFS`,Math.abs(shell(m+'_svg')-w/h)<.01&&Math.abs(shell(m+'_solo_svg')-w/h)<.01,shell(m+'_svg')+' '+shell(m+'_solo_svg'));
+ for(const m of ['k2_svg','k2pro_svg','k2plus_svg']){const x=pr({...C,model:m},S('idle',0)),t=x.sr.querySelector('.pd-lcd'),k=Number(x.sr.querySelector('.p3-pd').getAttribute('transform').match(/scale\(([\d.]+)/)[1]),f=parseFloat(getComputedStyle(t).fontSize)*k,b=x.sr.querySelector('.pd-scr').getBoundingClientRect(),q=t.getBoundingClientRect();ok(`printer ${m}: READY can be read and fits its screen`,(m==='k2pro_svg'?f>6.3&&f<6.5:f>4.1&&f<6)&&q.left>b.left&&q.right<b.right,`${f} ${q.width} ${b.width}`);}
+ ok('printer unknown model: default drawing',['constructor','Ender-3 V3 XYZ'].every(m=>!pr({...C,model:m},S('idle',0)).sr.querySelector('.p3-pd')));
+ // colours of the trays, empty tray, lamp, camera
+ const F=(n,t,h,sel)=>mk('sensor.f'+n,t?'Generic '+t:'unknown',{type:t,color_hex:h,selected:sel}),A=[F(1,'PLA','#101010',0),F(2,'PLA','#ff1e1e',1),F(3,'','',0),F(4,'PETG','#1e8bff',0)],ams=[1,2,3,4].map(i=>'sensor.f'+i);
+ const TR=['k2_svg','k2pro_svg','k2plus_svg'];
+ for(const model of TR){c=pr({...C,model,ams},S('printing',45,A));const sp=[...c.sr.querySelectorAll('.p1-sp')],f=(i)=>getComputedStyle(sp[i].querySelector('path')).fill;sp.forEach(e=>e.querySelector('path').style.transition='none');
+  ok(`printer ${model}: four trays in order, active and empty`,sp.length===4&&f(0)==='rgb(16, 16, 16)'&&f(1)==='rgb(255, 30, 30)'&&f(3)==='rgb(30, 139, 255)'&&sp[1].classList.contains('act')&&sp[2].classList.contains('empty'),sp.map((e,i)=>f(i)).join());
+  const no=[...c.sr.querySelectorAll('.cr-slot')].map(e=>getComputedStyle(e).opacity).join();ok(`printer ${model}: the CFS display shows the loaded slot`,no==='0,1,0,0',no);}
+ const lit=(cfg,st)=>{const x=pr({...C,...cfg},S(st,45,[mk('light.k',cfg.lamp||'on'),mk('camera.c','idle')]));const e=x.sr.querySelector('.p1-lamp');if(!e)return null;e.style.transition='none';return Number(getComputedStyle(e).opacity);};
+ ok('printer lamp: follows light, on by itself while printing, none on an Ender without light',lit({model:'k2_svg',light:'light.k'},'idle')>0&&lit({model:'k2_svg',light:'light.k',lamp:'off'},'printing')===0&&lit({model:'k2pro_svg'},'printing')>0&&lit({model:'ender3v3_svg'},'printing')===null&&lit({model:'ender3v3_svg',light:'light.k'},'idle')>0);
+ // movements: bed front to back on the open printers, down on the enclosed ones; nothing moves with animations: false
+ const an=(c,q)=>{const e=c.sr.querySelector(q);return e?getComputedStyle(e).animationName:'';},ty=(c,q)=>{const e=c.sr.querySelector(q);e.style.transition='none';return new DOMMatrix(getComputedStyle(e).transform).f;};
+ const on=pr({...C,model:'ender3v3ke_svg',animations:true},S('printing',45)),of=pr({...C,model:'ender3v3ke_svg',animations:false},S('printing',45));
+ ok('printer open: bed and head move, stopped by animations: false',an(on,'.pd-bed')==='pd-y'&&an(on,'.pd-x')==='pd-x'&&[...of.sr.querySelectorAll('.p3-pd *')].every(e=>getComputedStyle(e).animationName==='none'&&/^(0s(, )?)+$/.test(getComputedStyle(e).transitionDuration)),an(on,'.pd-bed'));
+ const g=(m,q,p)=>ty(pr({...C,model:m,animations:false},S('printing',p)),q);
+ ok('printer open: gantry rises with progress',g('ender3v3ke_svg','.pd-gantry',80)<g('ender3v3ke_svg','.pd-gantry',20));ok('printer enclosed: bed goes down with progress',g('k2pro_svg','.pd-zbed',80)>g('k2pro_svg','.pd-zbed',20)&&!pr({...C,model:'k2pro_svg'},S('printing',20)).sr.querySelector('.pd-gantry'));
+ document.querySelectorAll('appliance-printer-3d-card').forEach(e=>e.remove());}
 // porte dessinée ouverte / fermée selon le capteur « door » (#1085)
 for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld-f','.ld-b'],['dryer','front','.ld-f','.ld-b'],['dryer','side','.ld-f','.ld-b'],['washer-dryer','front','.ld-f','.ld-b'],['dishwasher','front','.dw-f','.dw-b'],['dishwasher','side','.dw-f','.dw-b']]){
  const op=(c,s)=>{const e=c.sr.querySelector(s);if(!e)return'?';e.style.transition='none';return getComputedStyle(e).opacity;},tf=(c,s)=>{const e=c.sr.querySelector(s);e.style.transition='none';return getComputedStyle(e).transform;};
