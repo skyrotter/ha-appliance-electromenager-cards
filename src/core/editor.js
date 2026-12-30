@@ -25,7 +25,7 @@ const SEL = {
   phase: { entity: { domain: ["sensor", "select", "input_select"] } },
   door: { entity: { domain: "binary_sensor" } },
   // imprimante 3D : étape, filament, capots, erreurs, connexion, lampe du plateau
-  stage: { entity: { domain: "sensor" } }, filament_status: { entity: { domain: "sensor" } }, top_cover: { entity: { domain: "binary_sensor" } }, print_error: { entity: { domain: "binary_sensor" } }, hms: { entity: { domain: "binary_sensor" } },
+  stage: { entity: { domain: "sensor" } }, filament_status: { entity: { domain: "sensor" } }, top_cover: { entity: { domain: "binary_sensor" } }, print_error: { entity: { domain: ["binary_sensor", "sensor"] } }, ams_connected: { entity: { domain: "binary_sensor" } }, hms: { entity: { domain: "binary_sensor" } },
   online: { entity: { domain: "binary_sensor" } }, bed_light: { entity: { domain: ["light", "switch"] } },
   freezer_door: { entity: { domain: "binary_sensor" } },
   switch: { entity: { domain: ["switch", "input_boolean", "light"] } },
@@ -226,6 +226,13 @@ function buildForm(kind) {
               { value: "k2pro_svg", label: "Creality K2 Pro + CFS (SVG)" }, { value: "k2pro_solo_svg", label: "Creality K2 Pro (SVG)" },
               { value: "k2plus_svg", label: "Creality K2 Plus + CFS (SVG)" }, { value: "k2plus_solo_svg", label: "Creality K2 Plus (SVG)" },
               { value: "ender3v3_svg", label: "Creality Ender-3 V3 (SVG)" }, { value: "ender3v3plus_svg", label: "Creality Ender-3 V3 Plus (SVG)" }, { value: "ender3v3ke_svg", label: "Creality Ender-3 V3 KE (SVG)" },
+              { value: "centauricarbon_svg", label: "Elegoo Centauri Carbon (SVG)" }, { value: "centauricarbon_canvas_svg", label: "Elegoo Centauri Carbon + CANVAS (SVG)" },
+              { value: "centauricarbon2_svg", label: "Elegoo Centauri Carbon 2 (SVG)" }, { value: "centauricarbon2_combo_svg", label: "Elegoo Centauri Carbon 2 Combo, CANVAS (SVG)" },
+              { value: "neptune4_svg", label: "Elegoo Neptune 4 (SVG)" }, { value: "neptune4pro_svg", label: "Elegoo Neptune 4 Pro (SVG)" }, { value: "neptune4plus_svg", label: "Elegoo Neptune 4 Plus (SVG)" },
+              { value: "mars5_svg", label: "Elegoo Mars 5 (SVG)" }, { value: "mars5ultra_svg", label: "Elegoo Mars 5 Ultra (SVG)" }, { value: "saturn4_svg", label: "Elegoo Saturn 4 (SVG)" },
+              { value: "saturn4ultra_svg", label: "Elegoo Saturn 4 Ultra (SVG)" }, { value: "saturn4ultra16k_svg", label: "Elegoo Saturn 4 Ultra 16K (SVG)" },
+              { value: "mars3_svg", label: "Elegoo Mars 3 (SVG)" }, { value: "mars4ultra_svg", label: "Elegoo Mars 4 Ultra (SVG)" }, { value: "saturn2_svg", label: "Elegoo Saturn 2 (SVG)" }, { value: "saturn3ultra_svg", label: "Elegoo Saturn 3 Ultra (SVG)" },
+              { value: "jupiter_svg", label: "Elegoo Jupiter (SVG)" }, { value: "jupiterse_svg", label: "Elegoo Jupiter SE (SVG)" }, { value: "jupiter2_svg", label: "Elegoo Jupiter 2 (SVG)" },
               { value: "mk4", label: "Prusa MK4 / MK4S" }, { value: "mk3", label: "Prusa i3 MK3 / MK3S+" },
               { value: "mk4s_svg", label: "Prusa MK4S (SVG)" }, { value: "mk39s_svg", label: "Prusa MK3.9S (SVG)" }, { value: "mk39_svg", label: "Prusa MK3.9 (SVG)" },
               { value: "mk35s_svg", label: "Prusa MK3.5S (SVG)" }, { value: "mini_svg", label: "Prusa MINI+ (SVG)" }, { value: "coreone_svg", label: "Prusa CORE One (SVG)" },
@@ -239,10 +246,12 @@ function buildForm(kind) {
             // ams_model : AMS dessiné avec les imprimantes Bambu Lab ; vide = celui vendu avec l'imprimante, dès que des bobines sont choisies
             { name: "ams_model", selector: { select: { mode: "dropdown", options: [{ value: "", label: tr(null, "ams_auto") }, { value: "none", label: tr(null, "ams_none") }, { value: "ams", label: "AMS" }, { value: "ams2pro", label: "AMS 2 Pro" }, { value: "ams2pro_ht", label: "AMS 2 Pro + AMS HT" },
               { value: "ams_ht", label: "AMS HT" }, { value: "ams_lite", label: "AMS lite" }, { value: "ams3p", label: "AMS 3P" }, { value: "ams3h", label: "AMS 3H" }, { value: "mmu3", label: "Prusa MMU3" }] } } },
-            { name: "ams_active", selector: { entity: { multiple: true, domain: "binary_sensor" } } },
+            { name: "ams_active", selector: { entity: { multiple: true, domain: ["binary_sensor", "sensor"] } } }, { name: "ams_colors", selector: { entity: { multiple: true, domain: "sensor" } } },
             { name: "ams_humidity", selector: { entity: { multiple: true, domain: "sensor" } } }, { name: "ams_temperature", selector: { entity: { multiple: true, domain: "sensor" } } },
             { name: "ams_drying", selector: { entity: { multiple: true, domain: "binary_sensor" } } }, { name: "ams_drying_time", selector: { entity: { multiple: true, domain: "sensor" } } },
             { name: "fans", selector: { entity: { multiple: true, domain: ["fan", "sensor"] } } },
+            // resin printers
+            { name: "release_film", selector: { entity: { domain: "sensor" } } }, { name: "release_film_max", selector: { entity: { domain: "sensor" } } }, { name: "vat_target", selector: { entity: { domain: "sensor" } } }, { name: "vat_heating", selector: { entity: { domain: "binary_sensor" } } },
           ] : []),
           ...(["radiator", "towel_dryer", "ac_split"].includes(kind) ? [
             { name: "lcd_value", selector: { select: { mode: "dropdown", options: [

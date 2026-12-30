@@ -342,6 +342,7 @@ ApplianceCardBase.prototype._render = function (m) {
     if (![...OFF_STATES, ...DONE_STATES, "on", "running", "run"].includes(raw)) statusTxt = stateText(hass, m.main);
   }
   if (kind === "kettle" && (m.kettleLifted || m.kettleForeign)) statusTxt = stateText(hass, m.main);
+  if (m.stageText) statusTxt = m.stageText; // Elegoo: what it is doing, in the words of the integration
   if (unknown) statusTxt = tr(hass, "ams_unknown");
   if (m.xbMedia === "paused" || (m.xbMedia && m.status === "screen_on")) statusTxt = tr(hass, m.xbMedia);
   if (m.phaseText) statusTxt = m.phaseText; // capteur de phase (#1076) : son nom exact
@@ -407,6 +408,9 @@ ApplianceCardBase.prototype._render = function (m) {
   const stHtml = c.show_state === false && !unload ? "" : `<span class="dot"></span><span>${esc(statusTxt)}${prog && prog !== statusTxt ? ` · ${esc(prog)}` : ""}</span>`;
   // 3D printer: the lines and tiles of the configured sensors keep their place, so the card has the same height in every state
   const keep = kind === "printer_3d";
+  // and one line under the name for the end time or an alert, whichever there is, once a sensor for one of them is set
+  const line = keep && (alertTxt || c.remaining || c.print_error || c.hms || c.top_cover || c.ams_humidity || c.release_film_max)
+    ? alertTxt ? `<div class="alert-line"><ha-icon icon="mdi:alert-circle-outline"></ha-icon><span>${esc(alertTxt)}${sub ? ` · ${esc(sub)}` : ""}</span></div>` : `<div class="sub">${esc(sub) || "&nbsp;"}</div>` : "";
   if (c.layout === "split") {
     $("info").innerHTML = `
       <div style="display:flex;align-items:center;justify-content:space-between;width:100%;gap:4px;">
@@ -414,14 +418,14 @@ ApplianceCardBase.prototype._render = function (m) {
         ${frPill}
       </div>
       ${stHtml ? `<div class="status">${stHtml}</div>` : ""}
-      ${alertTxt ? `<div class="alert-line"><ha-icon icon="mdi:alert-circle-outline"></ha-icon>${esc(alertTxt)}</div>` : ""}
-      ${sub ? `<div class="sub${subMute ? " sub-mute" : ""}">${esc(sub)}</div>` : keep && c.remaining ? '<div class="sub">&nbsp;</div>' : ""}`;
+      ${keep ? line : `${alertTxt ? `<div class="alert-line"><ha-icon icon="mdi:alert-circle-outline"></ha-icon>${esc(alertTxt)}</div>` : ""}
+      ${sub ? `<div class="sub${subMute ? " sub-mute" : ""}">${esc(sub)}</div>` : ""}`}`;
   } else {
     $("info").innerHTML = `
       <div class="name">${esc(name)}</div>
       ${stHtml || frPill ? `<div class="status">${stHtml}${frPill}</div>` : ""}
-      ${alertTxt ? `<div class="alert-line"><ha-icon icon="mdi:alert-circle-outline"></ha-icon>${esc(alertTxt)}</div>` : ""}
-      ${sub ? `<div class="sub${subMute ? " sub-mute" : ""}">${esc(sub)}</div>` : keep && c.remaining ? '<div class="sub">&nbsp;</div>' : ""}`;
+      ${keep ? line : `${alertTxt ? `<div class="alert-line"><ha-icon icon="mdi:alert-circle-outline"></ha-icon>${esc(alertTxt)}</div>` : ""}
+      ${sub ? `<div class="sub${subMute ? " sub-mute" : ""}">${esc(sub)}</div>` : ""}`}`;
   }
 
   const swId = c.switch || (kind === "dehumidifier" && domainOf(c.entity) === "humidifier" ? c.entity : null)
@@ -466,6 +470,7 @@ ApplianceCardBase.prototype._render = function (m) {
   // progress bar
   let pct = null;
   if (active && m.progress != null) pct = m.progress;
+  else if (m.eg && ["paused", "attention"].includes(m.status)) pct = m.progress; // Elegoo: a print that waits keeps its bar, in a calm colour (printer-3d.css)
   else if (["tool_charger", "phone_charger", "wet_vacuum"].includes(kind) && m.status === "charging" && m.batt != null) pct = m.batt;
   else if (kind === "kettle" && m.status === "boiling" && m.tempVal != null) pct = ((toDegC(m.tempVal, m.tempUnit) - 15) / 85) * 100; // de 15 à 100 °C
   else if ((kind === "oven" && m.status === "preheating") || (kind === "water_heater" && m.status !== "off")) {
@@ -900,8 +905,10 @@ ApplianceCardBase.prototype._render = function (m) {
         const v = num(hass.states[id]);
         tile("mdi:printer-3d-nozzle-heat", v != null ? `${fmtNum(hass, v, 0, 0, id)} ${m.tempUnit}` : "—", `T${i}`, id, "", "nozzle");
       });
-    } else if (m.tempVal != null || c.temperature) tile("mdi:printer-3d-nozzle-heat", m.tempVal == null ? "—" : `${fmtNum(hass, m.tempVal, 0, 0, tEntity)} ${m.tempUnit}`, lb("nozzle"), tEntity);
-    if (m.bedTemp != null || c.bed_temperature) tile("mdi:heat-wave", m.bedTemp == null ? "—" : `${fmtNum(hass, m.bedTemp, 0, 0, c.bed_temperature)} ${m.tempUnit}`, lb("bed"), c.bed_temperature);
+    } else if (m.tempVal != null || c.temperature) tile("mdi:printer-3d-nozzle-heat", m.tempVal == null ? "—" : `${fmtNum(hass, m.tempVal, 0, 0, tEntity)} ${m.tempUnit}`, lb(rsOn(c) ? "uv_led" : "nozzle"), tEntity);
+    const vt = c.vat_target ? num(hass.states[c.vat_target]) : null;
+    if (m.bedTemp != null || c.bed_temperature) tile("mdi:heat-wave", m.bedTemp == null ? "—" : `${fmtNum(hass, m.bedTemp, 0, 0, c.bed_temperature)}${vt == null ? "" : `/${fmtNum(hass, vt, 0, 0, c.vat_target)}`} ${m.tempUnit}`, lb(rsOn(c) ? "vat" : "bed"), c.bed_temperature, m.vatHeat ? "hot" : "");
+    if (c.release_film) { const f = num(hass.states[c.release_film]), fm = num(hass.states[c.release_film_max]); tile("mdi:layers-outline", f == null ? "—" : `${fmtNum(hass, f, 0)}${fm ? `/${fmtNum(hass, fm, 0)}` : ""}`, lb("release_film"), c.release_film, m.film === "low" || m.film === "worn" ? "warn" : ""); }
   } else if (kind === "tv") {
     // télé / vidéoprojecteur : source, volume (media_player), heures de lampe, mode d'image, température
     const pj = tvProjector(c), on = m.status === "screen_on";

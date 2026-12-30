@@ -691,7 +691,17 @@
     "f_ams_drying_time": "Kalan kurutma süresi sensörleri",
     "attention": "İlgi gerekiyor",
     "busy": "Meşgul",
-    "f_ams_active": "Etkin makara veya takım sensörleri (makaralarla aynı sırada)"
+    "f_ams_active": "Etkin makara veya takım sensörleri (makaralarla aynı sırada)",
+    "f_ams_colors": "Makara rengi sensörleri (makaralarla aynı sırada)",
+    "f_ams_connected": "AMS veya CANVAS bağlı sensörü",
+    "uv_led": "UV LED",
+    "vat": "Reçine tankı",
+    "release_film": "FEP film",
+    "film_worn": "FEP film aşınmış",
+    "f_release_film": "FEP film kullanım sensörü (reçine)",
+    "f_release_film_max": "FEP film sınır sensörü (reçine)",
+    "f_vat_target": "Reçine tankı hedef sıcaklık sensörü",
+    "f_vat_heating": "Reçine tankı ısıtma sensörü"
   },
   "aquarium": {
     "power": "Güç",

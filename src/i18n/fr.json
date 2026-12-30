@@ -691,7 +691,17 @@
     "f_ams_drying_time": "Capteurs du temps de séchage restant",
     "attention": "Intervention requise",
     "busy": "Occupée",
-    "f_ams_active": "Capteurs de bobine ou d'outil actif (même ordre que les bobines)"
+    "f_ams_active": "Capteurs de bobine ou d'outil actif (même ordre que les bobines)",
+    "f_ams_colors": "Capteurs de couleur des bobines (même ordre que les bobines)",
+    "f_ams_connected": "Capteur AMS ou CANVAS connecté",
+    "uv_led": "LED UV",
+    "vat": "Bac",
+    "release_film": "Film FEP",
+    "film_worn": "Film FEP usé",
+    "f_release_film": "Capteur d'usure du film FEP (résine)",
+    "f_release_film_max": "Capteur de limite du film FEP (résine)",
+    "f_vat_target": "Capteur de température cible du bac (résine)",
+    "f_vat_heating": "Capteur de chauffe du bac (résine)"
   },
   "aquarium": {
     "power": "Puissance",

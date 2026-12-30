@@ -29,6 +29,7 @@ ApplianceCardBase.prototype._lcdText = function (m) {
     return m.watts >= 1000 ? `${(m.watts / 1000).toFixed(m.watts >= 10000 ? 0 : 1)}kW` : `${Math.round(m.watts)}W`;
   }
   if (kind === "printer_3d") {
+    if (m.eg && EG_LCD[m.stage]) return EG_LCD[m.stage];
     if (m.status === "printing") return m.progress != null ? `${Math.round(m.progress)}%` : m.remaining ? lcdDuration(m.remaining) : "PRINT";
     if (m.status === "heating") return m.tempVal != null ? `${Math.round(m.tempVal)}°` : "HEAT";
     if (m.status === "self_test") return "TEST";

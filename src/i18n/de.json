@@ -691,7 +691,17 @@
     "f_ams_drying_time": "Sensoren Resttrocknungszeit",
     "attention": "Eingriff nötig",
     "busy": "Beschäftigt",
-    "f_ams_active": "Sensoren aktive Spule oder aktives Werkzeug (Reihenfolge wie die Spulen)"
+    "f_ams_active": "Sensoren aktive Spule oder aktives Werkzeug (Reihenfolge wie die Spulen)",
+    "f_ams_colors": "Sensoren Spulenfarbe (Reihenfolge wie die Spulen)",
+    "f_ams_connected": "Sensor AMS oder CANVAS verbunden",
+    "uv_led": "UV-LED",
+    "vat": "Harzwanne",
+    "release_film": "Trennfolie",
+    "film_worn": "Trennfolie verbraucht",
+    "f_release_film": "Sensor Nutzung der Trennfolie (Harz)",
+    "f_release_film_max": "Sensor Grenze der Trennfolie (Harz)",
+    "f_vat_target": "Sensor Zieltemperatur der Harzwanne",
+    "f_vat_heating": "Sensor Heizung der Harzwanne"
   },
   "aquarium": {
     "power": "Leistung",

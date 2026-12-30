@@ -102,20 +102,22 @@ const DV_KINDS = {
   printer_3d: {
     // Moonraker has both: printer_state is the firmware (ready), current_print_state is the print
     entity: "sensor:print_status|print_state|current_print_state;sensor:printer_state;prusa_connect.sensor:state",
-    progress: "sensor:print_progress|progress", remaining: "sensor:remaining_time|print_left_time|print_time_left|time_left|print_finish!drying|slicer;prusa_connect.sensor:time_remaining",
+    progress: "sensor:print_progress|progress;elegoo_printer.sensor:percent_complete", remaining: "sensor:remaining_time|print_left_time|print_time_left|time_left|print_finish!drying|slicer;prusa_connect.sensor:time_remaining;elegoo_printer.sensor:remaining_print_time",
     program: "sensor:stage|current_stage|print_stage", // never the name of the print or of its file
     current_layer: "sensor:current_layer|working_layer", total_layers: "sensor:total_layers|total_layer|total_layer_count",
-    temperature: "sensor:nozzle_temperature|nozzle_temp|extruder_temperature!target|max|min",
-    bed_temperature: "sensor:bed_temperature|bed_temp|heatbed_temperature!target|max|min",
-    light: "light:chamber_light|light;light+one",
+    temperature: "sensor:nozzle_temperature|nozzle_temp|extruder_temperature!target|max|min;elegoo_printer.sensor:uv_led_temp", // resin printers: UV LED and vat
+    bed_temperature: "sensor:bed_temperature|bed_temp|heatbed_temperature!target|max|min;elegoo_printer.sensor:vat_temp!target",
+    light: "light:chamber_light|light;light+one;elegoo_printer.binary_sensor:chamber_light",
     nozzle_temperatures: "sensor:left_nozzle_temp|right_nozzle_temp!target+many;sensor:extruder[0-9]*_temperature!target|max|min+many",
-    ams: "sensor:tray|cfs_slot_filament+all+kids;prusa_connect.sensor:material|slot_material+all",
-    ams_active: "prusa_connect.binary_sensor:active|slot_active+all",
+    ams: "sensor:tray|cfs_slot_filament+all+kids;prusa_connect.sensor:material|slot_material+all;elegoo_printer.sensor:a[1-4]_attributes+all",
+    ams_active: "prusa_connect.binary_sensor:active|slot_active+all;elegoo_printer.sensor:active_tray_id+all",
+    ams_colors: "elegoo_printer.sensor:a[1-4]_color+all", ams_connected: "elegoo_printer.binary_sensor:canvas_connected",
+    release_film: "elegoo_printer.sensor:release_film", release_film_max: "elegoo_printer.sensor:release_film_max", vat_target: "elegoo_printer.sensor:target_vat_temp", vat_heating: "elegoo_printer.binary_sensor:vat_heating",
     camera: "camera:printer_camera|camera|p1p_camera!preview|thumbnail;camera!preview|thumbnail+one",
     // where each thing happens on the drawing
-    stage: "bambu_lab.sensor:stage;prusa_connect.sensor:feeder_command", filament_status: "bambu_lab.sensor:filament_change_status", door: "binary_sensor:door_open", top_cover: "binary_sensor:top_cover_open",
-    print_error: "binary_sensor:print_error", hms: "binary_sensor:hms_errors", online: "bambu_lab.binary_sensor:online;prusa_connect.binary_sensor@connectivity", bed_light: "light:heatbed_light",
-    fans: "bambu_lab.fan:part_fan|left_aux_fan|right_aux_fan|exhaust_fan|chamber_fan+all;bambu_lab.sensor:heatbreak_fan_speed+all;prusalink.sensor:fan_hotend|fan_print+all",
+    stage: "bambu_lab.sensor:stage;prusa_connect.sensor:feeder_command;elegoo_printer.sensor:current_status", filament_status: "bambu_lab.sensor:filament_change_status", door: "binary_sensor:door_open", top_cover: "binary_sensor:top_cover_open",
+    print_error: "binary_sensor:print_error;elegoo_printer.sensor:print_error", hms: "binary_sensor:hms_errors", online: "bambu_lab.binary_sensor:online;prusa_connect.binary_sensor@connectivity", bed_light: "light:heatbed_light",
+    fans: "bambu_lab.fan:part_fan|left_aux_fan|right_aux_fan|exhaust_fan|chamber_fan+all;bambu_lab.sensor:heatbreak_fan_speed+all;prusalink.sensor:fan_hotend|fan_print+all;elegoo_printer.fan:model_fan|auxiliary_fan|enclosure_fan+all",
     ams_humidity: "bambu_lab.sensor:humidity_index+all+kids", ams_temperature: "bambu_lab.sensor:ams_temp+all+kids",
     ams_drying: "bambu_lab.binary_sensor:drying+all+kids", ams_drying_time: "bambu_lab.sensor:remaining_drying_time+all+kids",
   },

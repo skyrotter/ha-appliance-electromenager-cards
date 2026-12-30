@@ -691,7 +691,17 @@
     "f_ams_drying_time": "Remaining drying time sensors",
     "attention": "Needs attention",
     "busy": "Busy",
-    "f_ams_active": "Active spool or tool sensors (same order as the spools)"
+    "f_ams_active": "Active spool or tool sensors (same order as the spools)",
+    "f_ams_colors": "Spool colour sensors (same order as the spools)",
+    "f_ams_connected": "AMS or CANVAS connected sensor",
+    "uv_led": "UV LED",
+    "vat": "Vat",
+    "release_film": "Release film",
+    "film_worn": "Release film worn",
+    "f_release_film": "Release film use sensor (resin)",
+    "f_release_film_max": "Release film limit sensor (resin)",
+    "f_vat_target": "Vat target temperature sensor (resin)",
+    "f_vat_heating": "Vat heating sensor (resin)"
   },
   "aquarium": {
     "power": "Power",

@@ -691,7 +691,17 @@
     "f_ams_drying_time": "Sensores do tempo de secagem restante",
     "attention": "Requer atenção",
     "busy": "Ocupada",
-    "f_ams_active": "Sensores de bobina ou ferramenta ativa (mesma ordem das bobinas)"
+    "f_ams_active": "Sensores de bobina ou ferramenta ativa (mesma ordem das bobinas)",
+    "f_ams_colors": "Sensores de cor das bobinas (mesma ordem das bobinas)",
+    "f_ams_connected": "Sensor de AMS ou CANVAS ligado",
+    "uv_led": "LED UV",
+    "vat": "Tina",
+    "release_film": "Película FEP",
+    "film_worn": "Película FEP gasta",
+    "f_release_film": "Sensor de utilização da película FEP (resina)",
+    "f_release_film_max": "Sensor de limite da película FEP (resina)",
+    "f_vat_target": "Sensor de temperatura alvo da tina (resina)",
+    "f_vat_heating": "Sensor de aquecimento da tina (resina)"
   },
   "aquarium": {
     "power": "Potência",

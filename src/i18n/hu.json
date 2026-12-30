@@ -691,7 +691,17 @@
     "f_ams_drying_time": "Hátralévő szárítási idő érzékelői",
     "attention": "Beavatkozás szükséges",
     "busy": "Elfoglalt",
-    "f_ams_active": "Aktív tekercs vagy szerszám érzékelői (a tekercsek sorrendjében)"
+    "f_ams_active": "Aktív tekercs vagy szerszám érzékelői (a tekercsek sorrendjében)",
+    "f_ams_colors": "Tekercsek színének érzékelői (a tekercsek sorrendjében)",
+    "f_ams_connected": "AMS vagy CANVAS csatlakozás érzékelője",
+    "uv_led": "UV LED",
+    "vat": "Gyantatál",
+    "release_film": "FEP fólia",
+    "film_worn": "FEP fólia elhasználódott",
+    "f_release_film": "FEP fólia használata érzékelő (gyanta)",
+    "f_release_film_max": "FEP fólia határértéke érzékelő (gyanta)",
+    "f_vat_target": "Gyantatál célhőmérséklete érzékelő",
+    "f_vat_heating": "Gyantatál fűtése érzékelő"
   },
   "aquarium": {
     "power": "Teljesítmény",
