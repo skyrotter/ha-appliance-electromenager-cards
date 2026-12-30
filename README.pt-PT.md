@@ -278,7 +278,7 @@ Clique num cartão para consultar as opções e os exemplos.
 | [Cookeo (multicooker)](docs/cards/cookeo.md) | `custom:appliance-cookeo-card` |
 | [Bastidor de servidores (homelab)](docs/cards/towel-rack-pc-laptop.md) | `custom:appliance-server-rack-card` |
 | [UPS (NUT)](docs/cards/ups.md) | `custom:appliance-ups-card` |
-| [Mini PC (fotografia BMAX B9 Max)](docs/cards/mini-pc.md) | `custom:appliance-mini-pc-card` |
+| [Mini PC (fotografia BMAX B9 Max, Raspberry Pi)](docs/cards/mini-pc.md) | `custom:appliance-mini-pc-card` |
 | [NAS (fotografia Synology DS423+)](docs/cards/nas.md) | `custom:appliance-nas-card` |
 | [Box de TV (Freebox Player Pop, Freebox Player Devialet, Xiaomi TV Box S, NVIDIA Shield, UniFi Viewport)](docs/cards/tv-box.md) | `custom:appliance-tv-box-card` |
 | [Router de Internet (Freebox Pop, SFR Box, BT Whole Home)](docs/cards/internet-box.md) | `custom:appliance-internet-box-card` |
@@ -318,7 +318,7 @@ Clique num cartão para consultar as opções e os exemplos.
 | [Câmara de vigilância (deteções, modo noturno, fotografia própria)](docs/cards/camera.md) | `custom:appliance-camera-card` |
 | [Gravador NVR (LEDs animados, disco, CPU)](docs/cards/camera.md) | `custom:appliance-nvr-card` |
 | [Switch PoE (SSCPOE / Steamemo GPS208, GPS204V, GPS105S)](docs/cards/poe-switch.md) | `custom:appliance-poe-switch-card` |
-| [Raspberry Pi 4 / 500 / 500+, Home Assistant Green / Yellow (CPU, temperatura, RAM, disco, rede, subtensão, versões HA)](docs/cards/raspberry-pi.md) | `custom:appliance-raspberry-pi-card` |
+| [Raspberry Pi 3 / 4 / 500 / 500+, Zero 2 W, Home Assistant Green / Yellow (CPU, temperatura, RAM, disco, rede, subtensão, versões HA)](docs/cards/raspberry-pi.md) | `custom:appliance-raspberry-pi-card` |
 | [Coordenador Zigbee](docs/cards/zigbee-coordinator.md) | `custom:appliance-zigbee-coordinator-card` |
 | [Gateway domótico (Somfy TaHoma / TaHoma switch, Philips Hue Bridge, Legrand Control with Netatmo, Bubendorff iDiamant, Aeotec Z-Stick 7)](docs/cards/gateway.md) | `custom:appliance-gateway-card` |
 | [Filtro de água (sob o lava-loiça, 1 a 3 cartuchos)](docs/cards/water-filter.md) | `custom:appliance-water-filter-card` |

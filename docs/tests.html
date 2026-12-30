@@ -4909,6 +4909,41 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  e.remove(); e=mkp({model:'pi500',home_assistant:true},[mk('sensor.cpu',10),mk('sensor.t',40,{unit_of_measurement:'°C'})]); r=e.shadowRoot;
  ok('raspberry pi 500: white keyboard without RGB, HA logo with home_assistant (#1040)',r.querySelector('.kb-500')&&!r.querySelector('.kg')&&r.querySelector('.halogo')&&r.querySelector('.ledg'));
  e.remove();}
+// raspberry pi 3 model B, 3 model B+, zero 2 W: own boards, lights in place, every state different without movement, words fit, other models untouched
+{const P=(model,cfg={},cpu=35,t=52,o={})=>{const e=document.createElement('appliance-raspberry-pi-card');e.setConfig({model,animations:false,entity:'binary_sensor.p',entity_cpu:'sensor.cpu',entity_cpu_temp:'sensor.t',entity_net_down:'sensor.dn',entity_net_up:'sensor.up',entity_power_status:'binary_sensor.uv',...cfg});e.style.width='340px';document.getElementById('g').appendChild(e);e.set=(cpu,t,o={})=>{e.hass=hassOf([mk('sensor.cpu',cpu,{unit_of_measurement:'%'}),mk('sensor.t',t,{unit_of_measurement:'°C'}),mk('sensor.dn',o.dn??0,{unit_of_measurement:'Mbit/s'}),mk('sensor.up',o.up??0,{unit_of_measurement:'Mbit/s'}),mk('binary_sensor.uv',o.uv||'off'),mk('binary_sensor.p',o.p||'on'),mk('sensor.f',4000,{unit_of_measurement:'rpm'})],'en')};e.set(cpu,t,o);e.q=s=>e.shadowRoot.querySelector(s);e.qa=s=>[...e.shadowRoot.querySelectorAll(s)];return e;};
+ const look=e=>e.qa('.board,.glow,#rp-glow stop,.ledr,.ledg,.actg,.elk,.eac,.pk,.wf path,.uvb').map(x=>{const c=getComputedStyle(x);return [c.fill,(+c.opacity).toFixed(2),c.filter,c.display,c.stopColor].join()}).join('|');
+ const ST={idle:[3,41],running:[35,52],busy:[88,66],hot:[97,83],'under-voltage':[35,52,{uv:'on'}],download:[35,52,{dn:20}],upload:[35,52,{up:20}],off:[0,30,{p:'off'}],unavailable:['unavailable','unavailable',{p:'unavailable'}]};
+ for(const [m,chip,red,jack] of [['pi3','BCM2837',1,1],['pi3_plus','BCM2837B0',1,1],['pi_zero_2w','RP3A0-AU',0,0]]){
+  const e=P(m),txt=e.qa('svg text').map(x=>x.textContent);
+  ok('raspberry pi '+m+': own board, its lights and sockets only',txt.includes(chip)&&e.qa('.ledg').length===1&&e.qa('.ledr').length===red&&e.qa('.elk').length===jack&&e.qa('.eac').length===jack&&e.qa('.cable').length===jack&&e.qa('.wf').length===(jack?0:2)&&!e.q('.led5')&&!e.q('.rotor5')&&!e.q('.halogo'),txt.join());
+  const ids=e.qa('svg [id]').map(x=>x.id),used=[...e.q('svg').outerHTML.matchAll(/url\((?:&quot;|")?#([\w-]+)/g)].map(x=>x[1]);ok('raspberry pi '+m+': every gradient exists, no invalid number',used.every(i=>ids.includes(i))&&!/NaN|undefined/.test(e.q('svg').outerHTML),used.filter(i=>!ids.includes(i)).join());
+  const seen={},place=new Set(),L={};for(const k in ST){e.set(...ST[k]);const l=look(e);(seen[l]??=[]).push(k);L[k]=l;const b=e.q('.board').getBoundingClientRect(),v=e.q('svg').getBoundingClientRect();place.add([b.x-v.x,b.y-v.y,b.width,b.height].map(n=>n.toFixed(1)).join());}
+  ok('raspberry pi '+m+': nine states, nine pictures, also without movement',Object.keys(seen).length===Object.keys(ST).length,Object.values(seen).filter(a=>a.length>1).join(' / '));
+  ok('raspberry pi '+m+': the board keeps its size and place',place.size===1,[...place].join(' / '));
+  e.set(...ST.hot);ok('raspberry pi '+m+': red glow when overheating',getComputedStyle(e.q('#rp-glow stop')).stopColor==='rgb(255, 59, 48)');
+  e.set(...ST.off);const led=getComputedStyle(e.q('.ledg')).fill;e.set(...ST.running);ok('raspberry pi '+m+': green activity light, dark when off',getComputedStyle(e.q('.ledg')).fill==='rgb(93, 242, 138)'&&led!=='rgb(93, 242, 138)'&&(!red||getComputedStyle(e.q('.ledr')).fill==='rgb(255, 59, 48)'),led);
+  // words: free room on the board in mm, [left, right] or the greatest length
+  const R=jack?{BROADCOM:[21.2,32.6],BCM2837:[21.2,32.6],BCM2837B0:[21.2,32.6],LAN7515:[57,66],LAN9514:[55.4,64.2],'Raspberry Pi 3 Model B':[17.1,58.9],'Raspberry Pi 3 Model B+':[17.1,58.9],HDMI:[24,42.8],USB:3.2,ACT:3.4,PWR:3.4}:{'Raspberry Pi':[19.8,34.8],'RP3A0-AU':[19.8,34.8],GPIO:[36,44.6],USB:[34.6,39.4],'PWR IN':5.8},U=jack?2.8:3.9,free=.7/U,off=[],V=e.q('svg').getBoundingClientRect();
+  for(const x of e.qa('svg text')){const r=R[x.textContent],b=x.getBoundingClientRect(),x0=((b.x-V.x)*300/V.width-(jack?28:23))/U,w=b.width*300/V.width/U,h=b.height*300/V.width/U;if(r&&(Array.isArray(r)?x0-r[0]<free||r[1]-x0-w<free:r-Math.max(w,h)<2*free))off.push(x.textContent+' '+x0.toFixed(1)+' + '+w.toFixed(1)+' x '+h.toFixed(1));}
+  ok('raspberry pi '+m+': the words fit',!off.length&&txt.filter(x=>R[x]).length>=5,off.join());
+  e.remove();const f=P(m,{active_cooler:true,entity_fan:'sensor.f',home_assistant:true});ok('raspberry pi '+m+': no fan drawn, fan tile and Home Assistant logo there',!f.q('.rotor5')&&/4.?000/.test(f.q('.tile[data-k=fan]').textContent)&&!!f.q('.halogo'));
+  f.setConfig({model:m,entity_cpu:'sensor.cpu'});f.hass=hassOf([mk('sensor.cpu',90)],'en');ok('raspberry pi '+m+': moves by default',getComputedStyle(f.q('.ledg')).animationName==='rpblink'&&getComputedStyle(f.q('.glint')).animationName==='rpglintz');f.remove();}
+ for(const m of [undefined,'pi4','pi5','pi500','pi500_plus','ha_green','ha_yellow']){const e=P(m);ok('raspberry pi '+(m||'default')+': nothing of the Pi 3 and Zero 2 W',!e.q('.actg')&&!e.q('.wf')&&!/rpwave|actg/.test(e.q('style').textContent)&&(m||/Raspberry Pi 4 B/.test(e.q('svg').textContent)));e.remove();}}
+// #1112: Raspberry Pi boards in the Mini PC card (issue #1112), same drawing as the Raspberry Pi card
+{const P=(tag,cfg,cpu=35,t=52,o={})=>{const e=document.createElement(tag);e.setConfig({animations:false,entity:'binary_sensor.p',entity_cpu:'sensor.cpu',entity_cpu_temp:'sensor.t',entity_disk:'sensor.d',entity_net_down:'sensor.dn',entity_net_up:'sensor.up',...cfg});e.style.width='340px';document.getElementById('g').appendChild(e);e.set=(cpu,t,o={})=>{e.hass=hassOf([mk('sensor.cpu',cpu,{unit_of_measurement:'%'}),mk('sensor.t',t,{unit_of_measurement:'°C'}),mk('sensor.d',o.d??40,{unit_of_measurement:'%'}),mk('sensor.dn',o.dn??0,{unit_of_measurement:'Mbit/s'}),mk('sensor.up',o.up??0,{unit_of_measurement:'Mbit/s'}),mk('binary_sensor.p',o.p||'on')],'en')};e.set(cpu,t,o);e.q=s=>e.shadowRoot.querySelector(s);e.qa=s=>[...e.shadowRoot.querySelectorAll(s)];return e;};
+ const look=e=>e.qa('.board,.glow,#rp-glow stop,.ledr,.ledg,.led5,.actg,.elk,.pk,.wf path,.gauges,.gf').map(x=>{const c=getComputedStyle(x);return [c.fill,(+c.opacity).toFixed(2),c.filter,c.stopColor,c.transform].join()}).join('|');
+ const ST={idle:[3,41],running:[35,52],busy:[88,66],hot:[97,92],'disk full':[35,52,{d:95}],download:[35,52,{dn:20}],upload:[35,52,{up:20}],off:[0,30,{p:'off'}],unavailable:['unavailable','unavailable',{p:'unavailable'}]};
+ for(const m of ['pi4','pi5','pi3','pi3_plus','pi_zero_2w']){
+  const e=P('appliance-mini-pc-card',{model:m}),r=P('appliance-raspberry-pi-card',{model:m}),jack=m!=='pi_zero_2w';
+  ok('#1112 mini-pc '+m+': the board of the Raspberry Pi card, no photo, no power ring, no vents',e.q('.board').outerHTML===r.q('.board').outerHTML&&!e.q('image')&&!e.q('.pwr')&&!e.q('.air')&&!e.q('.rotor5')&&e.qa('.cable').length===(jack?1:0)&&e.qa('.wf').length===(jack?0:2)&&e.qa('.gb').length===3);r.remove();
+  const ids=e.qa('svg [id]').map(x=>x.id),used=[...e.q('svg').outerHTML.matchAll(/url\((?:&quot;|")?#([\w-]+)/g)].map(x=>x[1]);ok('#1112 mini-pc '+m+': every gradient exists once',used.every(i=>ids.includes(i))&&new Set(ids).size===ids.length&&!/NaN|undefined/.test(e.q('svg').outerHTML),used.filter(i=>!ids.includes(i)).join());
+  const seen={},place=new Set();for(const k in ST){e.set(...ST[k]);(seen[look(e)]??=[]).push(k);const b=e.q('.board').getBoundingClientRect(),v=e.q('svg').getBoundingClientRect(),g=e.q('.gb').getBoundingClientRect();place.add([b.x-v.x,b.y-v.y,b.width,b.height].map(n=>n.toFixed(1)).join());if(b.right>g.left)place.add('over the gauges');}
+  ok('#1112 mini-pc '+m+': nine states, nine pictures, also without movement',Object.keys(seen).length===Object.keys(ST).length,Object.values(seen).filter(a=>a.length>1).join(' / '));
+  ok('#1112 mini-pc '+m+': the board keeps its size and place, left of the gauges',place.size===1,[...place].join(' / '));
+  e.set(...ST.hot);ok('#1112 mini-pc '+m+': red processor when overheating',getComputedStyle(e.q('#rp-glow stop')).stopColor==='rgb(255, 59, 48)'&&e.q('ha-card').style.getPropertyValue('--heat')==='1.000');
+  e.set(...ST.running);ok('#1112 mini-pc '+m+': green activity light, faster with the load',getComputedStyle(e.q('.ledg,.led5')).fill==='rgb(93, 242, 138)'&&e.q('ha-card').style.getPropertyValue('--act')==='0.83s',e.q('ha-card').style.getPropertyValue('--act'));e.remove();}
+ for(const m of [undefined,'rack_4u','home_assistant_green']){const e=P('appliance-mini-pc-card',{model:m});ok('#1112 mini-pc '+(m||'default')+': photo as before, nothing of the boards',!!e.q('image.photo')&&!e.q('.board')&&!/rpglow|CSS_BOARD/.test(e.q('style').textContent)&&!/\$\{/.test(e.q('svg').outerHTML));e.remove();}
+ const sel=document.createElement('appliance-mini-pc-card-editor');sel.setConfig({});sel.hass=hassOf([],'en');sel.setConfig({});const o=sel._form.schema.find(x=>x.name==='model').selector.select.options;ok('#1112 mini-pc editor: the five boards by name',['Raspberry Pi 4','Raspberry Pi 5','Raspberry Pi 3 Model B','Raspberry Pi 3 Model B+','Raspberry Pi Zero 2 W'].every(n=>o.some(x=>x.label===n)),JSON.stringify(o));}
 // raspberry pi : disque en Go (#1028)
 {const G={unit_of_measurement:'GB'};
  const run=(cfg,st)=>{const e=document.createElement('appliance-raspberry-pi-card');e.setConfig({entity_cpu:'sensor.cpu',...cfg});document.getElementById('g').appendChild(e);e.hass=hassOf([mk('sensor.cpu',30),...st],'en');const t=e.shadowRoot.querySelector('.tile[data-k="disk"]');return {txt:t.querySelector('.v').textContent,bar:t.classList.contains('has-bar'),al:e.shadowRoot.getElementById('rpalert').textContent};};
@@ -4942,6 +4977,62 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  e=mkAq({entity_co2:'sensor.aqc',entity_illuminance:'sensor.aql',show_tiles:false,language:'en'},[mk('sensor.aqc',500,{unit_of_measurement:'ppm'}),mk('sensor.aql',28,{unit_of_measurement:'lx'})]);
  ok('air quality illuminance: show_tiles false hides .hero-extra',getComputedStyle(e.shadowRoot.querySelector('.hero-extra')).display==='none');
  e.remove();}
+// gas cylinder: US cylinders and tanks, units (#1117)
+{const UP=['20lb','24gal','48gal','100gal'],TK=['320gal','500gal','1000gal'],UG=TK.map(s=>s+'_underground'),ALL=[...UP,...TK,...UG],U=u=>({unit_of_measurement:u});
+ const G=(cfg,v=50,u='%',w=300)=>{const e=document.createElement('appliance-gas-cylinder-card');e.style.width=w+'px';e.setConfig({entity:'sensor.g',name:'Tank',...cfg});document.getElementById('g').appendChild(e);e.hass=hassOf([mk('sensor.g',v,U(u)),mk('sensor.r',25,U('gal'))],'en');return e;};
+ const q=(e,s)=>e.shadowRoot.querySelector(s),left=e=>q(e,'.tile[data-k="remaining"] .v').textContent,lvl=e=>q(e,'.tile[data-k="level"] .v').textContent,val=(cfg,v,u)=>{const e=G(cfg,v,u),t=left(e)+' '+lvl(e);e.remove();return t;};
+ const eq=(n,cfg,v,u,want)=>{const t=val(cfg,v,u);ok('propane '+n+': '+want,t===want,t);};
+ eq('11 kg as before',{cylinder_size:11},50,'%','5.5kg 50%');
+ eq('11 kg in lb',{cylinder_size:11,unit:'lb'},50,'%','12.1lb 50%');
+ eq('11 kg in gallons',{cylinder_size:11,unit:'gal'},50,'%','2.89gal 50%');
+ eq('11 kg in litres',{cylinder_size:11,unit:'L'},50,'%','10.9L 50%');
+ eq('20 lb, half full',{cylinder_size:'20lb'},50,'%','10lb 50%');
+ eq('24 gal is a 100 lb cylinder',{cylinder_size:'24gal',unit:'lb'},100,'%','100lb 100%');
+ eq('24 gal full',{cylinder_size:'24gal'},100,'%','23.8gal 100%');
+ eq('48 gal is a 200 lb cylinder',{cylinder_size:'48gal',unit:'lb'},100,'%','200lb 100%');
+ eq('100 gal is a 420 lb cylinder',{cylinder_size:'100gal',unit:'lb'},100,'%','420lb 100%');
+ eq('100 gal full',{cylinder_size:'100gal'},100,'%','100gal 100%');
+ eq('500 gal at 80 % of the water capacity',{cylinder_size:'500gal'},80,'%','400gal 80%');
+ eq('500 gal at 80 % in lb',{cylinder_size:'500gal',unit:'lb'},80,'%','1,680lb 80%');
+ eq('320 gal below ground at 45 %',{cylinder_size:'320gal_underground'},45,'%','144gal 45%');
+ eq('sensor in gallons',{cylinder_size:'500gal'},225,'gal','225gal 45%');
+ eq('sensor in litres',{cylinder_size:'500gal'},946.352946,'L','250gal 50%');
+ eq('sensor in lb',{cylinder_size:'1000gal'},2100,'lb','500gal 50%');
+ eq('sensor in gallons on a kg cylinder',{cylinder_size:11},2,'gal','3.81kg 35%');
+ eq('capacity in kg by default',{cylinder_size:11,capacity:13},50,'%','6.5kg 50%');
+ eq('capacity in the chosen unit',{cylinder_size:11,capacity:30,unit:'lb'},50,'%','15lb 50%');
+ eq('capacity of another tank in gallons',{cylinder_size:'320gal',capacity:250},40,'%','100gal 40%');
+ eq('entity_remaining in gallons',{cylinder_size:'100gal',entity:undefined,entity_remaining:'sensor.r'},0,'%','25gal 25%');
+ {const e=document.createElement('appliance-gas-cylinder-card');e.setConfig({entity:'sensor.g',cylinder_size:11});document.getElementById('g').appendChild(e);const h=hassOf([mk('sensor.g',50,U('%'))],'en');h.config={...h.config,unit_system:{mass:'lb',volume:'gal'}};e.hass=h;ok('propane: a US Home Assistant does not change an existing card',left(e)==='5.5kg',left(e));e.remove();}
+ const old=G({cylinder_size:33},50),box=e=>{const b=e.getBoundingClientRect(),s=q(e,'svg').getBoundingClientRect();return [b.width,b.height,s.width,s.height].map(x=>Math.round(x*10)/10).join()},ref=box(old);
+ ok('propane: kg cylinders contain nothing of the US drawings',!old.shadowRoot.innerHTML.includes('gcbubus')&&!q(old,'.dial,.grass,.tank'));old.remove();
+ const S={ok:60,low:18,critical:7,empty:1,unavailable:'unavailable',unknown:'unknown'},shapes=new Set();
+ for(const s of ALL){const looks={},boxes=new Set(),place=new Set();let words='',inside='';
+  for(const st in S){const e=G({cylinder_size:s,animations:false},S[st]),svg=q(e,'svg'),liq=q(e,'#gcliq'),nd=q(e,'.needle'),a=svg.getBoundingClientRect(),b=q(e,'.tank').getBoundingClientRect();
+   looks[st]=[getComputedStyle(svg).filter,getComputedStyle(liq).opacity==='0'?'-':liq.style.transform+getComputedStyle(q(e,'.fl')).fill,nd?getComputedStyle(nd).display==='none'?'none':nd.style.transform:''].join('|');
+   boxes.add(box(e));place.add([b.x-a.x,b.y-a.y,b.width,b.height].map(x=>x.toFixed(1)).join());
+   if(st==='ok'){const t=q(e,'.tank').getBBox();shapes.add((t.width/t.height).toFixed(2)+/_/.test(s));if(t.x<0||t.y<0||t.x+t.width>200||t.y+t.height>250)inside='tank';
+    const p=q(e,'.lab'),l=p.getBBox(),r=p.previousElementSibling.getBBox();if(l.width>r.width-1.4||l.height>r.height+3)words+=`${l.width}/${r.width} `;
+    if(q(e,'#gcclip path').getAttribute('d')!==q(e,'.tank').getAttribute('d'))inside+='clip';}
+   if((st==='unavailable'||st==='unknown')&&left(e)!=='--'+(s==='20lb'?'lb':'gal'))inside+=st+left(e);e.remove();}
+  ok(`propane ${s}: ok, low, critical, empty and unavailable look different`,new Set(Object.values(looks)).size===5&&looks.unknown===looks.unavailable,JSON.stringify(looks));
+  ok(`propane ${s}: card and tank keep size and place, as large as a kg cylinder`,boxes.size===1&&place.size===1&&[...boxes][0]===ref,[...boxes].join(' ; ')+' ref '+ref+' '+[...place]);
+  ok(`propane ${s}: label fits, tank inside the picture, liquid cut at its outline`,!words&&!inside,words+inside);}
+ ok('propane: every size has its own proportions',shapes.size===ALL.length,[...shapes].join());
+ // level in a lying tank: compared with the volume added up slice by slice (cylinder and two half spheres, sizes in inches)
+ for(const [s,d,l] of [['320gal',30,115],['500gal',41,104.5],['1000gal',41,188.5]]){const r=d/2,vol=h=>{let v=0;const N=4000;for(let i=0;i<N;i++){const y=(i+.5)*h/N-r,c2=r*r-y*y;v+=(2*Math.sqrt(c2)*(l-d)+Math.PI*c2)*h/N}return v};
+  let bad='';for(const p of [5,20,50,80,95]){const e=G({cylinder_size:s},p),H=q(e,'.tank').getBBox().height,y=parseFloat(q(e,'#gcliq').style.transform.slice(11)),share=vol((1-y/H)*d)/vol(d)*100;if(Math.abs(share-p)>.35)bad+=`${p}:${share.toFixed(2)} `;e.remove();}
+  ok(`propane ${s}: the drawn height holds the volume shown`,!bad,bad);
+  ok(`propane ${s}: volume of the drawn shape matches its name`,Math.abs(vol(d)/231/parseInt(s)-1)<.04,vol(d)/231);}
+ {const e=G({cylinder_size:'500gal'},75);ok('propane: the needle of the dial follows the level',q(e,'#gcneedle').style.transform==='rotate(67.5deg)',q(e,'#gcneedle').style.transform);
+  const f=[...e.shadowRoot.querySelectorAll('.dial text')].map(t=>t.getBBox()),hit=f.some((a,i)=>f.some((b,j)=>j>i&&a.x<b.x+b.width&&b.x<a.x+a.width&&a.y+2<b.y+b.height-2&&b.y+2<a.y+a.height-2)),out=f.some(b=>[[b.x,b.y+3],[b.x+b.width,b.y+3],[b.x,b.y+b.height-3],[b.x+b.width,b.y+b.height-3]].some(([x,y])=>Math.hypot(x-100,y-54)>43));ok('propane: numbers on the dial do not touch each other or the rim',!hit&&!out,hit+' '+out);e.remove();}
+ for(const s of UG){const e=G({cylinder_size:s}),t=q(e,'.tank').getBBox(),g=q(e,'.grass').getBBox();ok(`propane ${s}: the tank lies under the ground line`,t.y>g.y+g.height&&t.y+t.height<248,t.y+' '+(g.y+g.height));e.remove();}
+ {const e=G({cylinder_size:'500gal'},50),x=G({cylinder_size:'500gal',animations:false},50),still=matchMedia('(prefers-reduced-motion:reduce)').matches;ok('propane: waves and bubbles, still with animations: false',(still||getComputedStyle(q(e,'.bub')).animationName==='gcbubus')&&getComputedStyle(q(x,'.bub')).animationName==='none'&&getComputedStyle(q(x,'.wave')).animationName==='none');e.remove();x.remove();}
+ {const c=(s,k)=>{const e=G({cylinder_size:s,cylinder_color:k}),v=q(e,'ha-card').style.getPropertyValue('--gc-body');e.remove();return v};ok('propane: colours',c('500gal')==='#e6eaec'&&c('500gal_underground')==='#2f7565'&&c('500gal_underground','white')==='#e6eaec'&&c('48gal','red')==='#c43c2f'&&c(11)==='#8d949b',[c('500gal'),c('500gal_underground'),c(11)].join());}
+ {const e=G({cylinder_size:'1000gal',gas_label:'LIQUEFIED PETROLEUM GAS'}),p=q(e,'.lab');ok('propane: a long label stays on its plate',p.getBBox().width<60.6&&p.textContent.length===23,p.getBBox().width);e.remove();}
+ {const ed=document.createElement('appliance-gas-cylinder-card-editor');document.body.appendChild(ed);ed.hass=hassOf([],'en');const f=(c,n)=>{ed.setConfig(c);return ed._form.schema.flatMap(x=>x.schema||[x]).find(x=>x.name===n)};
+  ok('propane: editor lists the sizes and units',f({},'cylinder_size').selector.select.options.map(o=>o.value).join()===['5','11','33',...ALL].join()&&f({},'unit').default==='kg'&&f({cylinder_size:'500gal'},'unit').default==='gal'&&f({unit:'lb'},'capacity').selector.number.unit_of_measurement==='lb'&&f({},'capacity').selector.number.max===100,f({},'cylinder_size').selector.select.options.map(o=>o.label).join());ed.remove();}
+}
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;
