@@ -3610,6 +3610,28 @@ await (async()=>{const tk=()=>new Promise(r=>setTimeout(r,30));
   m[0].value='fort';m[0].dispatchEvent(new Event('change'));await w();const l=c.el._hass.calls.filter(x=>x[1]==='select_option');if(l.length!==1||l[0][0]!=='input_select'||l[0][2].option!=='fort')b2.push(k+' call');
   if(!/fort/.test(c.sr.querySelector('.extra[data-eid="input_select.m"] :is(.v,.val)')?.textContent))b2.push(k+' value');c.el.remove();}
  ok('extra_tiles: dropdown opens the options in the tile, only when asked (#1067)',!b2.length,b2.join(' ; '));}
+// Aspirateurs Roborock : transitions sans reconstruire le dessin, dans les deux dispositions.
+{const base={entity:'vacuum.r',entity_status:'sensor.s',entity_charging:'binary_sensor.c',entity_emptying:'switch.bin'};
+ const states=(s,status='none',charge='off',bin='off')=>[mk('vacuum.r',s,{battery_level:46}),mk('sensor.s',status),mk('binary_sensor.c',charge),mk('switch.bin',bin)];
+ const models=['roborock_s7_white','roborock_s7_black','roborock_s8_white','roborock_s8_black','roborock_qrevo_curv','roborock_saros_10r'];
+ for(const layout of ['default','compact'])for(const model of models){
+  const c=card('robot-vacuum-solo',{...base,layout,model},states('idle'),'en'),q=s=>c.sr.querySelector(s),svg=q('#svg'),bad=[];
+  for(const [key,data] of [['idle',states('idle')],['cleaning',states('cleaning')],['charging',states('docked','none','on')],['docked',states('docked','charging')],['emptying',states('docked','charging','on','on')],['paused',states('paused')],['returning',states('idle','docking')],['error',states('error','dust_collection','on','on')],['unavailable',states('unavailable','charging','on')],['unknown',states('unknown')],['unavailable',[]],['cleaning',states('idle','spot_cleaning')]]){
+   c.el.hass=hassOf(data,'en');
+   const icons=[...svg.querySelectorAll('.rr-sign path')].filter(p=>getComputedStyle(p).display!=='none');
+   if(svg!==q('#svg')||!svg.matches('.roborock.'+key)||icons.length!==1||!icons[0].matches('.rr-'+key))bad.push(key+' icon');
+   if(!q(layout==='compact'?'#cst':'#stats').textContent.toLowerCase().includes(key))bad.push(key+' label');
+   if((q('#rr-level').style.display==='none')!==['unknown','unavailable'].includes(key))bad.push(key+' battery');
+   if(matchMedia('(prefers-reduced-motion:no-preference)').matches && (getComputedStyle(q('.rr-brush')).animationName==='spin')!==(key==='cleaning'))bad.push(key+' brush');
+  }
+  ok(model+' '+layout+' states',!bad.length,bad.join(', '));c.el.remove();
+ }
+ const model=models[0],solo=(extra,status)=>card('robot-vacuum-solo',{entity:base.entity,entity_status:base.entity_status,model,...extra},states('docked',status),'en');
+ const a=solo({},'charging'),b=solo({},'dust_collection'),d=solo({model:'constructor'}),i=solo({image:'/local/r.png'});
+ ok('Roborock: status sensor, custom image and generic fallback',!!(a.sr.querySelector('.roborock.charging')&&b.sr.querySelector('.roborock.emptying')&&d.sr.querySelector('.bot')&&i.sr.querySelector('image.uimg')&&!i.sr.querySelector('.rr-sign')));
+ for(const c of [a,b,d,i])c.el.remove();
+}
+
 // robot tondeuse : modèle Navimow i105 en photo, progression, zone et erreur (#1072)
 {const N={entity:'lawn_mower.n',entity_battery:'sensor.b',entity_progress:'sensor.p',entity_zone:'sensor.z',entity_error:'sensor.e'},P={unit_of_measurement:'%'},bad=[];
  const st=(s,p='unknown',z='unknown',e='none')=>[mk('lawn_mower.n',s),mk('sensor.b',90,P),mk('sensor.p',p,P),mk('sensor.z',z),mk('sensor.e',e)];

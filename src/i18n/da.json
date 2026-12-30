@@ -775,6 +775,8 @@
     "charger_image": "Billede af laderen (URL eller /local/-fil, set forfra, gennemsigtig baggrund)"
   },
   "robot_vacuum": {
+    "unknown": "Ukendt",
+    "unavailable": "Utilgængelig",
     "name": "Robotstøvsuger",
     "battery": "Batteri",
     "area": "Areal",

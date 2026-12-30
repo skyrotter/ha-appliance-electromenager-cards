@@ -775,6 +775,8 @@
     "charger_image": "Imagen del cargador (URL o archivo /local/, vista frontal, fondo transparente)"
   },
   "robot_vacuum": {
+    "unknown": "Desconocido",
+    "unavailable": "No disponible",
     "name": "Robot aspirador",
     "battery": "Batería",
     "area": "Superficie",

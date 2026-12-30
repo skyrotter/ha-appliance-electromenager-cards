@@ -30,6 +30,33 @@ Every value tile can be hidden with its `show_…` option, and `language: fr|en|
 - `show_consumables`
 - `show_buttons`
 
+### Roborock
+
+For a top view, choose a model in the editor or set `model` in YAML. Both layouts support these drawings. Leave the model blank for the original illustration. A custom `image` always takes precedence.
+
+| Model | White | Black |
+| --- | --- | --- |
+| S7 | `roborock_s7_white` | `roborock_s7_black` |
+| S8 | `roborock_s8_white` | `roborock_s8_black` |
+| Qrevo Curv | `roborock_qrevo_curv` | |
+| Saros 10R | | `roborock_saros_10r` |
+
+![Roborock vacuum illustrations in eight states](../roborock-vacuums.webp)
+
+Example with optional entities from the [Roborock integration](https://www.home-assistant.io/integrations/roborock/). Replace the example IDs with your own. Omit any sensors that your model does not provide.
+
+```yaml
+type: custom:appliance-robot-vacuum-solo-card
+entity: vacuum.qrevo_curv
+model: roborock_qrevo_curv
+entity_battery: sensor.qrevo_curv_battery
+entity_status: sensor.qrevo_curv_status
+entity_charging: binary_sensor.qrevo_curv_charging
+entity_emptying: switch.qrevo_curv_dust_emptying
+```
+
+The outer ring shows the battery percentage when available. The side brush spins while cleaning. The badge distinguishes idle, cleaning, returning, paused, docked, charging, emptying, error, unknown and unavailable. The card reads the optional charging and dust emptying entities without operating them. A reading of `on` or `off` takes priority over the corresponding status text.
+
 **Robot mower**
 
 - `entity` (`lawn_mower.*` or `vacuum.*`, required)

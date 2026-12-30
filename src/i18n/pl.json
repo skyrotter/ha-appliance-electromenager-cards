@@ -775,6 +775,8 @@
     "charger_image": "Obraz ładowarki (URL lub plik /local/, widok z przodu, przezroczyste tło)"
   },
   "robot_vacuum": {
+    "unknown": "Nieznany",
+    "unavailable": "Niedostępny",
     "name": "Robot sprzątający",
     "battery": "Bateria",
     "area": "Powierzchnia",

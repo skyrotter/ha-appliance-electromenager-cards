@@ -775,6 +775,8 @@
     "charger_image": "Obrázek nabíječky (URL nebo soubor /local/, pohled zepředu, průhledné pozadí)"
   },
   "robot_vacuum": {
+    "unknown": "Neznámé",
+    "unavailable": "Nedostupné",
     "name": "Robotický vysavač",
     "battery": "Baterie",
     "area": "Plocha",

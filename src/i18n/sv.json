@@ -775,6 +775,8 @@
     "charger_image": "Laddarbild (URL eller /local/-fil, framifrån, genomskinlig bakgrund)"
   },
   "robot_vacuum": {
+    "unknown": "Okänd",
+    "unavailable": "Otillgänglig",
     "name": "Robotdammsugare",
     "battery": "Batteri",
     "area": "Yta",

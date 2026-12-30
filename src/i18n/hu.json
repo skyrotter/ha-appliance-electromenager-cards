@@ -775,6 +775,8 @@
     "charger_image": "Töltő képe (URL vagy /local/ fájl, elölnézet, átlátszó háttér)"
   },
   "robot_vacuum": {
+    "unknown": "Ismeretlen",
+    "unavailable": "Nem elérhető",
     "name": "Robotporszívó",
     "battery": "Akkumulátor",
     "area": "Terület",

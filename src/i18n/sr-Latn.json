@@ -775,6 +775,8 @@
     "charger_image": "Slika punjača (URL ili /local/ datoteka, pogled spreda, providna pozadina)"
   },
   "robot_vacuum": {
+    "unknown": "Nepoznato",
+    "unavailable": "Nedostupno",
     "name": "Robot usisivač",
     "battery": "Baterija",
     "area": "Površina",

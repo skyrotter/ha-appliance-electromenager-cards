@@ -775,6 +775,8 @@
     "charger_image": "Imaginea stației de încărcare (URL sau fișier /local/, vedere din față, fundal transparent)"
   },
   "robot_vacuum": {
+    "unknown": "Necunoscut",
+    "unavailable": "Indisponibil",
     "name": "Robot aspirator",
     "battery": "Baterie",
     "area": "Suprafață",

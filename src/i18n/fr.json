@@ -775,6 +775,8 @@
     "charger_image": "Image de la borne (URL ou fichier /local/, vue de face, fond transparent)"
   },
   "robot_vacuum": {
+    "unknown": "Inconnu",
+    "unavailable": "Indisponible",
     "name": "Robot aspirateur",
     "battery": "Batterie",
     "area": "Surface",

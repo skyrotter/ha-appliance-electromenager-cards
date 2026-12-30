@@ -775,6 +775,8 @@
     "charger_image": "Charger image (URL or /local/ file, front view, transparent background)"
   },
   "robot_vacuum": {
+    "unknown": "Unknown",
+    "unavailable": "Unavailable",
     "name": "Robot vacuum",
     "battery": "Battery",
     "area": "Area",
