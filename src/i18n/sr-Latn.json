@@ -775,6 +775,11 @@
     "charger_image": "Slika punjača (URL ili /local/ datoteka, pogled spreda, providna pozadina)"
   },
   "robot_vacuum": {
+    "unknown": "Nepoznato",
+    "unavailable": "Nedostupno",
+    "mop": "Krpa postavljena",
+    "washing_mop": "Pranje krpe",
+    "drying_mop": "Sušenje krpe",
     "name": "Robot usisivač",
     "battery": "Baterija",
     "area": "Površina",

@@ -775,6 +775,11 @@
     "charger_image": "Afbeelding van de lader (URL of /local/-bestand, vooraanzicht, transparante achtergrond)"
   },
   "robot_vacuum": {
+    "unknown": "Onbekend",
+    "unavailable": "Niet beschikbaar",
+    "mop": "Dweil bevestigd",
+    "washing_mop": "Dweil wassen",
+    "drying_mop": "Dweil drogen",
     "name": "Robotstofzuiger",
     "battery": "Batterij",
     "area": "Oppervlakte",

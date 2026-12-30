@@ -775,6 +775,11 @@
     "charger_image": "Laddarbild (URL eller /local/-fil, framifrån, genomskinlig bakgrund)"
   },
   "robot_vacuum": {
+    "unknown": "Okänd",
+    "unavailable": "Otillgänglig",
+    "mop": "Mopp monterad",
+    "washing_mop": "Tvättar moppen",
+    "drying_mop": "Torkar moppen",
     "name": "Robotdammsugare",
     "battery": "Batteri",
     "area": "Yta",

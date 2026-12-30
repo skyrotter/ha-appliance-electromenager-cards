@@ -30,6 +30,32 @@ Every value tile can be hidden with its `show_…` option, and `language: fr|en|
 - `show_consumables`
 - `show_buttons`
 
+### ECOVACS DEEBOT
+
+Choose a model in the visual editor or use a value below. Both layouts support the top view. A custom `image` takes priority. Leave `model` unset to keep the original drawing.
+
+| Vacuum | Model |
+| --- | --- |
+| DEEBOT N8 | `deebot_n8` |
+| DEEBOT OZMO T8 AIVI | `deebot_t8_aivi` |
+| DEEBOT T9 | `deebot_t9` |
+| DEEBOT X1 OMNI | `deebot_x1_omni` |
+
+![DEEBOT vacuums in eight states](../ecovacs-deebot.webp)
+
+Example with optional entities from the [Ecovacs integration](https://www.home-assistant.io/integrations/ecovacs/). Use your own entity IDs and leave out any sensors your robot does not provide.
+
+```yaml
+type: custom:appliance-robot-vacuum-solo-card
+model: deebot_x1_omni
+entity: vacuum.deebot_x1_omni
+entity_battery: sensor.deebot_x1_omni_battery_level
+entity_status: sensor.deebot_x1_omni_station_state
+entity_mop: binary_sensor.deebot_x1_omni_mop_attached
+```
+
+The blue drop means the mop is attached. The outer arc shows the battery level when available. The side brushes turn while cleaning. When the robot is idle or docked, the station state can indicate dust emptying, mop washing or mop drying. A status of `charging` also shows a charging badge. Without that signal a docked vacuum shows as docked. The card only reads the station and mop entities.
+
 **Robot mower**
 
 - `entity` (`lawn_mower.*` or `vacuum.*`, required)

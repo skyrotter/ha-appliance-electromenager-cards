@@ -3610,6 +3610,29 @@ await (async()=>{const tk=()=>new Promise(r=>setTimeout(r,30));
   m[0].value='fort';m[0].dispatchEvent(new Event('change'));await w();const l=c.el._hass.calls.filter(x=>x[1]==='select_option');if(l.length!==1||l[0][0]!=='input_select'||l[0][2].option!=='fort')b2.push(k+' call');
   if(!/fort/.test(c.sr.querySelector('.extra[data-eid="input_select.m"] :is(.v,.val)')?.textContent))b2.push(k+' value');c.el.remove();}
  ok('extra_tiles: dropdown opens the options in the tile, only when asked (#1067)',!b2.length,b2.join(' ; '));}
+// DEEBOT : états du robot, de la station et de la serpillière.
+{const base={entity:'vacuum.d',entity_status:'sensor.station',entity_mop:'binary_sensor.mop'};
+ const states=(s,status='idle',mop='off')=>[mk('vacuum.d',s,{battery_level:46}),mk('sensor.station',status),mk('binary_sensor.mop',mop)];
+ for(const layout of ['default','compact'])for(const model of ['deebot_n8','deebot_t8_aivi','deebot_t9','deebot_x1_omni']){
+  const c=card('robot-vacuum-solo',{...base,layout,model},states('idle'),'en'),q=s=>c.sr.querySelector(s),svg=q('#svg'),bad=[];
+  const check=(key,data,mop=false)=>{
+   c.el.hass=hassOf(data,'en');
+   const icons=[...svg.querySelectorAll('.db-sign path')].filter(p=>getComputedStyle(p).display!=='none');
+   if(svg!==q('#svg')||!svg.matches('.deebot.'+key)||icons.length!==1||!icons[0].matches('.db-'+key))bad.push(key+' icon');
+   if(!q(layout==='compact'?'#cst':'#stats').textContent.toLowerCase().includes(key.replace('_',' ')))bad.push(key+' label');
+   if((q('#db-level').style.display==='none')!==['unknown','unavailable'].includes(key))bad.push(key+' battery');
+   if((getComputedStyle(q('.db-mop')).display!=='none')!==mop)bad.push(key+' mop');
+   if(matchMedia('(prefers-reduced-motion:no-preference)').matches && (getComputedStyle(q('.db-brush')).animationName==='spin')!==(key==='cleaning'))bad.push(key+' brush');
+  };
+  for(const key of ['idle','cleaning','paused','returning','docked','error','unknown','unavailable'])check(key,states(key));
+  for(const key of ['charging','washing_mop','drying_mop','emptying'])check(key,states('docked',key==='emptying'?'emptying_dustbin':key,'on'),true);
+  check('cleaning',states('cleaning','washing_mop','on'),true);check('error',states('error','drying_mop'));check('unavailable',states('unavailable','washing_mop','on'));check('unavailable',[]);
+  ok(model+' '+layout+' states',!bad.length,bad.join(', '));c.el.remove();
+ }
+ const a=card('robot-vacuum-solo',{...base,model:'deebot_x1_omni',image:'/local/v.png'},states('cleaning')),b=card('robot-vacuum-solo',{...base,model:'constructor'},states('idle'));
+ ok('DEEBOT: custom image and generic fallback',!!(a.sr.querySelector('image.uimg')&&!a.sr.querySelector('.db-sign')&&b.sr.querySelector('.bot')));a.el.remove();b.el.remove();
+}
+
 // robot tondeuse : modèle Navimow i105 en photo, progression, zone et erreur (#1072)
 {const N={entity:'lawn_mower.n',entity_battery:'sensor.b',entity_progress:'sensor.p',entity_zone:'sensor.z',entity_error:'sensor.e'},P={unit_of_measurement:'%'},bad=[];
  const st=(s,p='unknown',z='unknown',e='none')=>[mk('lawn_mower.n',s),mk('sensor.b',90,P),mk('sensor.p',p,P),mk('sensor.z',z),mk('sensor.e',e)];

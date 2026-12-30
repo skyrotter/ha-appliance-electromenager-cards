@@ -775,6 +775,11 @@
     "charger_image": "Imaginea stației de încărcare (URL sau fișier /local/, vedere din față, fundal transparent)"
   },
   "robot_vacuum": {
+    "unknown": "Necunoscut",
+    "unavailable": "Indisponibil",
+    "mop": "Mop montat",
+    "washing_mop": "Spălare mop",
+    "drying_mop": "Uscare mop",
     "name": "Robot aspirator",
     "battery": "Baterie",
     "area": "Suprafață",

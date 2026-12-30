@@ -775,6 +775,11 @@
     "charger_image": "Billede af laderen (URL eller /local/-fil, set forfra, gennemsigtig baggrund)"
   },
   "robot_vacuum": {
+    "unknown": "Ukendt",
+    "unavailable": "Utilgængelig",
+    "mop": "Moppe monteret",
+    "washing_mop": "Vasker moppe",
+    "drying_mop": "Tørrer moppe",
     "name": "Robotstøvsuger",
     "battery": "Batteri",
     "area": "Areal",

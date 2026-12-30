@@ -775,6 +775,11 @@
     "charger_image": "Image de la borne (URL ou fichier /local/, vue de face, fond transparent)"
   },
   "robot_vacuum": {
+    "unknown": "Inconnu",
+    "unavailable": "Indisponible",
+    "mop": "Serpillière fixée",
+    "washing_mop": "Lavage de la serpillière",
+    "drying_mop": "Séchage de la serpillière",
     "name": "Robot aspirateur",
     "battery": "Batterie",
     "area": "Surface",
