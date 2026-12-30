@@ -24,6 +24,9 @@ const SEL = {
   program: { entity: { domain: ["sensor", "select", "input_select"] } },
   phase: { entity: { domain: ["sensor", "select", "input_select"] } },
   door: { entity: { domain: "binary_sensor" } },
+  // imprimante 3D : étape, filament, capots, erreurs, connexion, lampe du plateau
+  stage: { entity: { domain: "sensor" } }, filament_status: { entity: { domain: "sensor" } }, top_cover: { entity: { domain: "binary_sensor" } }, print_error: { entity: { domain: "binary_sensor" } }, hms: { entity: { domain: "binary_sensor" } },
+  online: { entity: { domain: "binary_sensor" } }, bed_light: { entity: { domain: ["light", "switch"] } },
   freezer_door: { entity: { domain: "binary_sensor" } },
   switch: { entity: { domain: ["switch", "input_boolean", "light"] } },
   switch_low: { entity: { domain: ["switch", "input_boolean", "light", "fan"] } },
@@ -215,6 +218,10 @@ function buildForm(kind) {
               { value: "", label: tr(null, "printer_drawing") }, { value: "neptune4pro", label: "Elegoo Neptune 4 Pro" }, { value: "kobrax", label: "Anycubic Kobra X" }, { value: "a1", label: "Bambu Lab A1" },
               { value: "p1s", label: "Bambu Lab P1S + AMS (photo)" }, { value: "x1c", label: "Bambu Lab X1 Carbon (photo)" }, { value: "x1c_svg", label: "Bambu Lab X1 Carbon (SVG)" },
               { value: "h2d", label: "Bambu Lab H2D (photo)" }, { value: "h2d_svg", label: "Bambu Lab H2D (SVG)" },
+              { value: "a1_front_svg", label: "Bambu Lab A1, front (SVG)" }, { value: "p1s_front_svg", label: "Bambu Lab P1S, front (SVG)" }, { value: "x1c_front_svg", label: "Bambu Lab X1 Carbon, front (SVG)" }, { value: "h2d_front_svg", label: "Bambu Lab H2D, front (SVG)" },
+              { value: "a1mini_svg", label: "Bambu Lab A1 mini (SVG)" }, { value: "a2l_svg", label: "Bambu Lab A2L (SVG)" }, { value: "p1p_svg", label: "Bambu Lab P1P (SVG)" }, { value: "p2s_svg", label: "Bambu Lab P2S (SVG)" },
+              { value: "x1e_svg", label: "Bambu Lab X1E (SVG)" }, { value: "x2d_svg", label: "Bambu Lab X2D (SVG)" }, { value: "h2s_svg", label: "Bambu Lab H2S (SVG)" }, { value: "h2c_svg", label: "Bambu Lab H2C (SVG)" },
+              { value: "h2dpro_svg", label: "Bambu Lab H2D Pro (SVG)" }, { value: "p3c_svg", label: "Bambu Lab P3C (SVG)" }, { value: "h3c_svg", label: "Bambu Lab H3C (SVG)" },
               { value: "k2_svg", label: "Creality K2 + CFS (SVG)" }, { value: "k2_solo_svg", label: "Creality K2 (SVG)" },
               { value: "k2pro_svg", label: "Creality K2 Pro + CFS (SVG)" }, { value: "k2pro_solo_svg", label: "Creality K2 Pro (SVG)" },
               { value: "k2plus_svg", label: "Creality K2 Plus + CFS (SVG)" }, { value: "k2plus_solo_svg", label: "Creality K2 Plus (SVG)" },
@@ -223,6 +230,12 @@ function buildForm(kind) {
             { name: "nozzle_temperatures", selector: { entity: { multiple: true, domain: "sensor" } } },
             { name: "filament_color", selector: { text: {} } },
             { name: "ams", selector: { entity: { multiple: true, domain: "sensor" } } }, { name: "camera", selector: { entity: { domain: "camera" } } },
+            // ams_model : AMS dessiné avec les imprimantes Bambu Lab ; vide = celui vendu avec l'imprimante, dès que des bobines sont choisies
+            { name: "ams_model", selector: { select: { mode: "dropdown", options: [{ value: "", label: tr(null, "ams_auto") }, { value: "none", label: tr(null, "ams_none") }, { value: "ams", label: "AMS" }, { value: "ams2pro", label: "AMS 2 Pro" }, { value: "ams2pro_ht", label: "AMS 2 Pro + AMS HT" },
+              { value: "ams_ht", label: "AMS HT" }, { value: "ams_lite", label: "AMS lite" }, { value: "ams3p", label: "AMS 3P" }, { value: "ams3h", label: "AMS 3H" }] } } },
+            { name: "ams_humidity", selector: { entity: { multiple: true, domain: "sensor" } } }, { name: "ams_temperature", selector: { entity: { multiple: true, domain: "sensor" } } },
+            { name: "ams_drying", selector: { entity: { multiple: true, domain: "binary_sensor" } } }, { name: "ams_drying_time", selector: { entity: { multiple: true, domain: "sensor" } } },
+            { name: "fans", selector: { entity: { multiple: true, domain: ["fan", "sensor"] } } },
           ] : []),
           ...(["radiator", "towel_dryer", "ac_split"].includes(kind) ? [
             { name: "lcd_value", selector: { select: { mode: "dropdown", options: [

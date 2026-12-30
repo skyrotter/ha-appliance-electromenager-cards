@@ -5,7 +5,7 @@
 // A field with `only` (one integration or a list) belongs to these integrations: with a device from another one it is hidden, unless it is already set.
 // Without a device the form of the card is left as it is.
 // The texts and the fields of a section are worked out when ha-form draws, so a new state never replaces the schema: the open section and the focus stay.
-const DV_VARIANT = /^(model|style|finish|variant|illustration|shape)$|_(model|color)$/;
+const DV_VARIANT = /^(model|style|finish|variant|illustration|shape)$|^(?!ams_).*_(model|color)$/;
 const dvLayout = (base, rules, ctx) => {
   const top = {}, look = [], fields = [], ents = [], rest = [], last = [];
   let options;

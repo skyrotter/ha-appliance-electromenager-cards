@@ -17,7 +17,7 @@ An open-frame, bed-slinger style printer (Bambu Lab A1, Prusa MK, Ender…). The
 
 - If you set `switch:`, cutting power while printing or paused needs a second click.
 
-`device`: choose the device (or several) and the card finds the entities by itself: `power`, `energy`, `cost`, `temperature`, `entity`, `progress`, `remaining`, `program` (the current stage, never the name of the print), `current_layer`, `total_layers`, `bed_temperature`, `light`, `nozzle_temperatures`, `ams`, `camera`. Never filled by itself, because it can switch, open or restart something: `switch`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+`device`: choose the device (or several) and the card finds the entities by itself: `power`, `energy`, `cost`, `temperature`, `entity`, `progress`, `remaining`, `program` (the current stage, never the name of the print), `current_layer`, `total_layers`, `bed_temperature`, `light`, `nozzle_temperatures`, `ams`, `camera`, and for Bambu Lab `stage`, `filament_status`, `door`, `top_cover`, `print_error`, `hms`, `online`, `bed_light`, `fans`, `ams_humidity`, `ams_temperature`, `ams_drying`, `ams_drying_time`. Never filled by itself, because it can switch, open or restart something: `switch`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
 
 ```yaml
 type: custom:appliance-printer-3d-card
@@ -29,7 +29,7 @@ bed_temperature: sensor.a1_bed_temperature
 program: sensor.a1_task_name
 power: sensor.printer_plug_power
 filament_color: "#ff8a1f"
-model: a1                   # optional: a1 / x1c / h2d / p1s / mk4 / mk3 / neptune4pro / kobrax (photo), x1c_svg / h2d_svg / k2pro_svg (drawing), other Creality printers: see below
+model: a1                   # optional: a1 / x1c / h2d / p1s / mk4 / mk3 / neptune4pro / kobrax (photo), x1c_svg / h2d_svg / k2pro_svg (drawing), other Bambu Lab and Creality printers: see below
 light: light.a1_chamber_light  # optional: toolhead light (A1 photo)
 ```
 
@@ -81,6 +81,90 @@ ams:
   - sensor.p1s_ams_1_tray_3
   - sensor.p1s_ams_1_tray_4
 ```
+
+## Other Bambu Lab printers
+
+Fifteen more drawings, seen from the front to the proportions of the real ones, with their AMS. They follow the [Bambu Lab integration](https://github.com/greghesp/ha-bambulab) (ha-bambulab). Four of them are front views of models the card already has: X1 Carbon, P1S, A1 and H2D. The older drawings keep their names (`x1c_svg`, `p1s_svg`, `a1_svg`, `h2d_svg`...) and do not change. On the enclosed printers the bed goes down as the part grows. On the A1 mini, the A1 and the A2L the arm goes up.
+
+![Bambu Lab range, printing](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/bambu-range.webp)
+
+| Printer | `model` | AMS drawn when `ams` is set |
+|---|---|---|
+| P1P, P1S | `p1p_svg`, `p1s_front_svg` | AMS |
+| P2S | `p2s_svg` | AMS 2 Pro |
+| P3C | `p3c_svg` | AMS 3P (7 spools) |
+| X1 Carbon, X1E | `x1c_front_svg`, `x1e_svg` | AMS |
+| X2D | `x2d_svg` | AMS 2 Pro |
+| H2S, H2C, H2D | `h2s_svg`, `h2c_svg`, `h2d_front_svg` | AMS 2 Pro |
+| H2D Pro | `h2dpro_svg` | AMS 2 Pro and AMS HT (the fifth spool) |
+| H3C | `h3c_svg` | AMS 3H (9 spools) |
+| A1 mini, A1, A2L | `a1mini_svg`, `a1_front_svg`, `a2l_svg` | AMS lite |
+
+`ams_model` chooses another unit: `ams`, `ams2pro`, `ams2pro_ht`, `ams_ht`, `ams_lite`, `ams3p`, `ams3h`, or `none` for the printer alone.
+
+These options work with **every model**. A printer without a place for one of them shows a small round mark in a corner instead.
+
+| Option | Entity of the integration | In the drawing |
+|---|---|---|
+| `light`, `bed_light` | chamber light, heatbed light | the chamber, the bar below the bed (H models) |
+| `door`, `top_cover` | door, top cover | the door swings open, the cover lifts (H2 models) |
+| `fans` | part, auxiliary, chamber and heatbreak fans | each fan that runs blows air at its own place |
+| `stage` | current stage | what the printer is doing: levelling, scanning, homing, cleaning the nozzle... or why it paused |
+| `filament_status` | filament change status | loading, unloading or changing filament |
+| `print_error`, `hms` | print error, HMS errors | red or orange mark |
+| `online` | online | dark, with a crossed-out signal |
+| `ams_humidity` | humidity index or humidity | a drop on the AMS that fills up, green to red. It is an addition: the real units have no such light |
+| `ams_drying` | drying | the inside of the AMS glows and warm air rises |
+| `ams_temperature`, `ams_drying_time` | AMS temperature, drying time left | tile only |
+
+```yaml
+type: custom:appliance-printer-3d-card
+name: Bambu Lab P2S
+model: p2s_svg
+entity: sensor.p2s_print_status
+progress: sensor.p2s_print_progress
+remaining: sensor.p2s_remaining_time
+stage: sensor.p2s_current_stage
+light: light.p2s_chamber_light
+door: binary_sensor.p2s_door
+hms: binary_sensor.p2s_hms_errors
+fans:
+  - fan.p2s_part_cooling_fan
+  - fan.p2s_auxiliary_fan
+  - fan.p2s_chamber_fan
+ams_humidity: sensor.p2s_ams_1_humidity_index
+ams_drying: binary_sensor.p2s_ams_1_drying
+ams:
+  - sensor.p2s_ams_1_tray_1
+  - sensor.p2s_ams_1_tray_2
+  - sensor.p2s_ams_1_tray_3
+  - sensor.p2s_ams_1_tray_4
+```
+
+The entity names above are examples: yours follow the name of your printer and the language of Home Assistant.
+
+### Bambu Lab: what each state looks like
+
+![Bambu Lab P2S: ready, heating, printing, paused, finished, failed, door open and drying, off](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/bambu-states.webp)
+
+| State | Drawing |
+|---|---|
+| `idle` | READY in blue on the screen, nothing on the bed |
+| `prepare`, `init` | Orange: HEAT on the screen, the nozzle glows red, heat rises from the bed |
+| `running`, `slicing` | Cyan: progress on the screen, the head moves, the nozzle glows, the part grows |
+| `pause` | Amber: PAUSE on the screen, everything stops where it is |
+| `finish` | Green: DONE on the screen, whole part, head out of the way |
+| `failed` | Red: ERROR on the screen, the part has come loose, the chamber turns red on the enclosed printers |
+| `offline` | Dark, screen off, crossed-out signal |
+| `off` | Dark, screen off |
+| `unknown` | Grey and faded, with a question mark |
+| `unavailable` | Grey and faded, with a crossed-out signal |
+
+States on the same line look the same. The printer never changes its size or place. The card keeps its height too, except for the line of text that an alert adds under the name (door open, print error, damp spools).
+
+On the P3C and H3C the tool of the active spool leaves its rack and sits in the head.
+
+Some details are estimates: how deep the chamber of the H2S, H2C and X2D is, the sizes of the P3C, H3C and their AMS (measured on photos), and which spool belongs to which tool.
 
 ## Creality K2 Pro and CFS
 

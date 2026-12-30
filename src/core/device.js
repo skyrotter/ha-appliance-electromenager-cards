@@ -111,6 +111,12 @@ const DV_KINDS = {
     nozzle_temperatures: "sensor:left_nozzle_temp|right_nozzle_temp!target+many;sensor:extruder[0-9]*_temperature!target|max|min+many",
     ams: "sensor:tray|cfs_slot_filament+all+kids",
     camera: "camera:printer_camera|camera|p1p_camera!preview|thumbnail;camera!preview|thumbnail+one",
+    // Bambu Lab: where each thing happens on the drawing
+    stage: "bambu_lab.sensor:stage", filament_status: "bambu_lab.sensor:filament_change_status", door: "binary_sensor:door_open", top_cover: "binary_sensor:top_cover_open",
+    print_error: "binary_sensor:print_error", hms: "binary_sensor:hms_errors", online: "bambu_lab.binary_sensor:online", bed_light: "light:heatbed_light",
+    fans: "bambu_lab.fan:part_fan|left_aux_fan|right_aux_fan|exhaust_fan|chamber_fan+all;bambu_lab.sensor:heatbreak_fan_speed+all",
+    ams_humidity: "bambu_lab.sensor:humidity_index+all+kids", ams_temperature: "bambu_lab.sensor:ams_temp+all+kids",
+    ams_drying: "bambu_lab.binary_sensor:drying+all+kids", ams_drying_time: "bambu_lab.sensor:remaining_drying_time+all+kids",
   },
 };
 const dvParsed = new Map();
