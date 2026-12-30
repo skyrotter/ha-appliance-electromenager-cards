@@ -34,7 +34,9 @@
 .k-tv.st-screen_on.ambi-on .tv-ambi { opacity: var(--ambi, 1); }
 .tv-boot .tv-ambi { transition: opacity 1.4s 1.8s; }
 .tv-am { opacity: 0; } .tv-am0 { opacity: 1; }
-.tv-am-own { color: var(--ambi-c, #ffd9a0); }
+.tv-am-own { fill: var(--ambi-c, #ffd9a0); transition: fill .9s; }
+/* le cadre arrondi derrière le dessin couperait le halo en deux */
+.k-tv.st-screen_on.ambi-on .illus { background: none; }
 .k-tv.ambi-on.st-screen_on .tv-ambi:not(.own) .tv-am { animation: tv-ambi 12s ease-in-out infinite; }
 .k-tv.ambi-on.st-screen_on .tv-ambi:not(.own) .tv-am1 { animation-delay: -8s; }
 .k-tv.ambi-on.st-screen_on .tv-ambi:not(.own) .tv-am2 { animation-delay: -4s; }
