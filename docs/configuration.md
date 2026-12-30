@@ -239,9 +239,10 @@ device:
 
 ![Visual editor with a device chosen](device-option.webp)
 
-Once a device is chosen, the editor only shows the name, the model or colour (if the card has one), the device and two closed sections:
+Once a device is chosen, the editor only shows the name, the model or colour (if the card has one), the device and three closed sections:
 
-- **Found on the device: 9 of 12** shows, under each field, the entity that was found and its current state, or "Not found on this device". The fields themselves stay empty: the card uses what was found. Choose an entity only to replace it, and clear the field to go back to the device.
+- **Found on the device: 9 of 12** shows, in each field, the entity that was found, and its current state under it. Nothing is written in the configuration: the card uses what was found. Choose an entity only to replace it, and clear the field to go back to the device.
+- **Not on this device (3)** holds the fields for which nothing was found. They are optional. This section is left out if everything was found; if nothing was, all the fields are in the first one.
 - **Options** holds everything else, including the entities that are never filled by themselves (`switch`…) and the custom tile labels.
 
 Without a device, the editor shows all the fields as before.
