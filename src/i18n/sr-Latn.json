@@ -2036,6 +2036,8 @@
     "finish_chrome": "Hrom",
     "finish_brass": "Polirani mesing",
     "finish_nickel": "Satenirani nikl",
+    "finish_steel": "Satenirani nerđajući čelik",
+    "finish_bronze": "Tamna bronza",
     "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)"
   },
   "light": {

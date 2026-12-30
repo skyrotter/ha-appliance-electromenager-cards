@@ -4244,6 +4244,35 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  {const ed=document.createElement('appliance-gas-cylinder-card-editor');document.body.appendChild(ed);ed.hass=hassOf([],'en');const f=(c,n)=>{ed.setConfig(c);return ed._form.schema.flatMap(x=>x.schema||[x]).find(x=>x.name===n)};
   ok('propane: editor lists the sizes and units',f({},'cylinder_size').selector.select.options.map(o=>o.value).join()===['5','11','33',...ALL].join()&&f({},'unit').default==='kg'&&f({cylinder_size:'500gal'},'unit').default==='gal'&&f({unit:'lb'},'capacity').selector.number.unit_of_measurement==='lb'&&f({},'capacity').selector.number.max===100,f({},'cylinder_size').selector.select.options.map(o=>o.label).join());ed.remove();}
 }
+// more smart locks drawn as SVG (Salto, Aqara, eufy): sides, states, words, nothing new unlocks
+{const O='outside',N='inside',B='both',M={salto_xs4_original:[['steel','brass','bronze','black']],salto_xs4_one:[['steel','brass','bronze','black']],aqara_u50:[['black']],aqara_u100:[['silver'],O,N],aqara_u200:[['silver','black'],B,O,N],aqara_u200_lite:[['white']],aqara_u300:[['black']],aqara_u400:[['black']],
+   eufy_c210:[['black'],O,N,B],eufy_c220:[['black','nickel'],O,N,B],eufy_c30:[['black'],O,N,B],eufy_c33:[['black','nickel']],eufy_touch:[['black'],O,N,B],eufy_s330:[['black'],O,N,B],eufy_familock:[['black']],eufy_e110:[['black'],B,O,N],eufy_e130:[['silver'],B,O,N]},
+  LEVER=['salto_xs4_original','salto_xs4_one','aqara_u300','eufy_c33'],SS=['locked','unlocked','locking','unlocking','opening','open','jammed','unknown','unavailable'],
+  lk=(cfg,s,b=80,at={})=>card('smart-lock',{entity:'lock.t',entity_battery:'sensor.t',animations:false,...cfg},[mk('lock.t',s,at),mk('sensor.t',b,{unit_of_measurement:'%',device_class:'battery'})]),
+  look=(c)=>{const q=(s,...p)=>[...c.sr.querySelectorAll('svg '+s)].map(e=>p.map(k=>getComputedStyle(e)[k]).join()).join();return [q('.slv-turn,.slv-lever','transform'),q('.slv-led','fill','opacity'),q('.slv-glow,.slv-key,.sl-warn,.sl-aura','opacity'),q('.slv-arr','stroke'),getComputedStyle(c.sr.querySelector('svg')).filter].join('|');},
+  html=(cfg,s='locked')=>{const c=lk(cfg,s),h=c.sr.querySelector('svg').innerHTML;c.el.remove();return h;};
+ for(const [model,[fins,...sides]] of Object.entries(M)){
+  for(const side of sides.length?sides:[undefined]){const at=side?' '+side:'';
+   const seen={},same=new Set();for(const s of SS){const c=lk({model,side},s);(seen[look(c)]??=[]).push(s);same.add(c.sr.querySelector('svg').innerHTML);c.el.remove();}
+   ok(`smart lock ${model}${at}: nine states, nine pictures without movement, same size and place`,Object.keys(seen).length===9&&same.size===1,same.size+' '+JSON.stringify(Object.values(seen).filter(x=>x.length>1)));
+   const c=lk({model,side},'locked'),svg=c.sr.querySelector('svg'),bad=[],ids=[...svg.querySelectorAll('[id]')].map(x=>x.id),miss=[...svg.innerHTML.matchAll(/url\(#([\w-]+)\)/g)].map(x=>x[1]).filter(x=>!ids.includes(x));
+   // free width per word (to the edge of the plate, the next key or the light) and per key; the keypads of the E110 and E130 are enlarged when shown alone
+   const wide=side===O?{eufy_c210:23.2,eufy_s330:40,eufy_e110:40,eufy_e130:40}[model]:undefined,room={SALTO:14.2,Aqara:/u50|u100|u400/.test(model)?40:24,eufy:wide??20,SECURITY:24},key=/u50|u100/.test(model)?20:side===O?{eufy_e110:19.4,eufy_e130:15.7}[model]??8:8;
+   svg.querySelectorAll('.slv text').forEach(t=>{const w=t.getBBox().width*t.getScreenCTM().a/svg.getScreenCTM().a,r=room[t.textContent]??key;if(w+1.4>r)bad.push(t.textContent+' '+w.toFixed(1)+'/'+r);});
+   ok(`smart lock ${model}${at}: words fit, every fill exists`,!bad.length&&!miss.length,bad.concat(miss).join());
+   // nothing leaves the picture, also with the lever down
+   const o=lk({model,side},'open'),v=o.sr.querySelector('svg').getBoundingClientRect(),k=v.height/180,r=[...o.sr.querySelectorAll('.slv rect,.slv path,.slv circle')].filter(e=>!e.closest('defs')).map(e=>e.getBoundingClientRect());
+   const box=[Math.min(...r.map(x=>x.left-v.left)),Math.min(...r.map(x=>x.top-v.top)),Math.max(...r.map(x=>x.right-v.left)),Math.max(...r.map(x=>x.bottom-v.top))].map(x=>x/k);
+   ok(`smart lock ${model}${at}: stays inside the picture`,box[0]>=43&&box[1]>=5&&box[2]<=226&&box[3]<=184,box.map(x=>x.toFixed(0)).join());o.el.remove();
+   let more=0;c.el.addEventListener('hass-more-info',()=>more++);svg.dispatchEvent(new MouseEvent('click',{bubbles:true}));svg.querySelector('.slv-key,.slv-turn,.slv-lever').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+   ok(`smart lock ${model}${at}: tapping the drawing and its keys opens the details and calls nothing`,more===2&&!c.h.calls.length,more+' '+JSON.stringify(c.h.calls));c.el.remove();}
+  const f=new Set([...fins,undefined,'pink'].map(finish=>html({model,finish})));ok(`smart lock ${model}: ${fins.length} finishes, unknown one falls back to the first`,f.size===fins.length,f.size);
+  if(sides.length){const h=sides.map(side=>html({model,side}));ok(`smart lock ${model}: sides differ, ${sides[0]} is the default`,new Set(h).size===sides.length&&html({model})===h[0]&&html({model,side:'nope'})===h[0]);}
+  if(LEVER.includes(model)){const m=(s)=>{const c=lk({model},s),x=new DOMMatrix(getComputedStyle(c.sr.querySelector('.slv-lever')).transform).b;c.el.remove();return x;};ok(`smart lock ${model}: the lever goes down to open and stays put for locking`,m('open')>.2&&m('locking')===0&&m('locked')===0&&m('unlocked')===0,m('open'));}}
+ const ed=(cfg)=>{const e=document.createElement('appliance-smart-lock-card-editor');e.hass=hassOf([],'en');e.setConfig(cfg);document.getElementById('g').appendChild(e);const s=e.querySelector('ha-form').schema.flatMap(x=>x.schema?[x,...x.schema]:[x]);e.remove();return s;};
+ const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
+ let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
+ s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

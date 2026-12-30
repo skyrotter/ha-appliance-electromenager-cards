@@ -1,7 +1,7 @@
 /* Carte « Serrure connectée » — custom:appliance-smart-lock-card
  * Serrure motorisée posée sur le cylindre, côté intérieur de la porte. Trois modèles en photo (option model) :
  * nuki_3_pro, nuki_pro_5 (5e génération) ou yale_linus, photos détourées, sur un halo de la couleur de l'état.
- * et des modèles dessinés en SVG, vus de face (DRAWN : Yale, August, Tedee, Schlage, SwitchBot), avec l'option finish.
+ * et des modèles dessinés en SVG, vus de face (DRAWN : Yale, August, Tedee, Schlage, SwitchBot, Salto, Aqara, eufy), avec l'option finish.
  * Entité lock : verrouillée / déverrouillée / ouverte (pêne tiré) / en cours / bloquée. Les reflets du bouton tournent,
  * l'anneau LED prend la couleur de l'état, des ondes partent du bouton à l'ouverture, l'anse du cadenas se lève ;
  * blocage : la serrure tremble.
@@ -116,6 +116,10 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
 /* Tedee: the light is off at rest, and shows a low battery in red */
 .locked .slv.off,.unlocked .slv.off,.open .slv.off{--slv-l:transparent}.locked.lowbat .slv.td,.unlocked.lowbat .slv.td,.open.lowbat .slv.td{--slv-l:#f5352c}
 .locked .slv.cx,.unlocked .slv.cx,.open .slv.cx{--slv-o:.85}
+/* sal: the lever only opens, it does not lock (Salto, Aqara U300, eufy C33); low: a long lever that turns less, to stay in the picture; na: a side without a moving part. Both have no arrow */
+.locking .slv.sal{--slv-lift:0deg}.open .slv.sal{--slv-lift:33deg}.open .slv.low{--slv-lift:20deg}.locking .slv.sal .slv-lever{animation:none}.opening .slv.sal .slv-lever{animation-name:slvpull}
+.slv.sal{--slv-end:33deg}.slv.low{--slv-end:20deg}.slv.sal~.slv-arr,.slv.na~.slv-arr{display:none}
+@keyframes slvpull{from{transform:none}70%,to{transform:rotate(var(--slv-end))}}
 /* SwitchBot: green once locked or unlocked, red for a jam or a low battery */
 .locked .slv.sb,.unlocked .slv.sb,.open .slv.sb{--slv-l:#2fce54}.locked.lowbat .slv.sb,.unlocked.lowbat .slv.sb,.open.lowbat .slv.sb,.jammed .slv.sb{--slv-l:#f5352c}
 .slv-ringled{fill:none;stroke:var(--slv-l);transition:stroke .4s}
@@ -186,6 +190,9 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
     brass: { h: '#fff3c4', a: '#ecd48c', b: '#d6b45e', c: '#9b7626', d: '#4f390d', t: '#7a5c1c' },
     nickel: { h: '#dedad4', a: '#b9b4ad', b: '#9d9891', c: '#6f6b65', d: '#3a3734', t: '#57534e' },
   };
+  FIN.steel = { h: '#eceded', a: '#c9cbcc', b: '#b1b3b5', c: '#85888b', d: '#3f4245', t: '#6f7276' };
+  FIN.bronze = { h: '#8a7460', a: '#5f4d3f', b: '#4a3b30', c: '#2f251e', d: '#120d0a', t: '#8a7460' };
+  FIN.champagne = { h: '#ece8dc', a: '#cbc6b8', b: '#b3ae9f', c: '#87826f', d: '#3f3c33', t: '#69655a' }; // nickel as eufy sells it
   const FONT = `font-family="'Helvetica Neue',Arial,sans-serif" text-rendering="geometricPrecision"`;
   const stops = (l) => l.map(([o, c, op]) => `<stop offset="${o}" stop-color="${c}"${op != null ? ` stop-opacity="${op}"` : ''}/>`).join('');
   const lin = (id, l, v = 'x1="0" y1="0" x2="1" y2="0"') => `<linearGradient id="slv-${id}" ${v}>${stops(l)}</linearGradient>`;
@@ -343,6 +350,182 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
     ${at(120, 125.6, `<circle r="34" fill="url(#slv-r)" stroke="${f.d}" stroke-width=".6"/>${turn(mill(32.4, f.d))}<circle r="28.4" fill="none" stroke="${f.d}" stroke-width="2.4"/><circle r="28.4" fill="none" stroke="#9a9da0" stroke-opacity=".55" stroke-width="1.3"/><circle r="27.2" fill="url(#slv-k)"/>
       <g class="slv-ringled"><circle class="slv-glow" r="28.4" stroke-width="6"/><circle r="28.4" stroke-width="1.7"/></g>${turn('<circle cy="-21.4" r="2" fill="#ee8a5a"/>')}`)}`;
 
+  // shared by the locks with keys: rows of keys, drawn once dim and once lit (class slv-key)
+  const keypad = (rows, xs, ys, size, dim, lit, extra = () => '') => {
+    const all = (fill) => rows.map((l, y) => l.map((n, x) => (n ? `<text x="${xs[x]}" y="${(ys[y] + size * .36).toFixed(2)}" text-anchor="middle" ${FONT} font-size="${size}" fill="${fill}">${n}</text>` : '')).join('')).join('') + extra(fill);
+    return `${all(dim)}<g class="slv-key slv-kc">${all(lit)}</g>`;
+  };
+  const N3 = [['1', '2', '3'], ['4', '5', '6'], ['7', '8', '9']];
+  // small signs on keys, around 0 0
+  const I = {
+    lock: (c) => `<path d="M-1.4 -.5 V-1.5 A1.4 1.4 0 0 1 1.4 -1.5 V-.5" fill="none" stroke="${c}" stroke-width=".6"/><rect x="-2.1" y="-.5" width="4.2" height="3" rx=".5" fill="${c}"/>`,
+    open: (c) => `<path d="M-1.9 -.5 V-1.7 A1.3 1.3 0 0 1 .7 -1.7" fill="none" stroke="${c}" stroke-width=".5"/><rect x="-1.6" y="-.5" width="4.2" height="3.2" rx=".5" fill="none" stroke="${c}" stroke-width=".5"/><circle cx=".5" cy="1.1" r=".45" fill="${c}"/>`,
+    shield: (c) => `<path d="M0 -2.7 L2.3 -1.9 V.4 Q2.2 2 0 2.8 Q-2.2 2 -2.3 .4 V-1.9Z M-1.1 0 L-.2 .9 L1.3 -.9" fill="${c}" fill-opacity=".85" stroke="#0b0c0e" stroke-width=".45"/>`,
+    del: (c) => `<path d="M-2.8 0 L-1.2 -1.9 H2.6 V1.9 H-1.2Z" fill="${c}" fill-opacity=".85"/><path d="M-.2 -.8 L1.4 .8 M1.4 -.8 L-.2 .8" stroke="#0b0c0e" stroke-width=".5"/>`,
+    home: (c) => `<path d="M-2.4 0 L0 -2.3 L2.4 0 M-1.6 -.6 V2.2 H1.6 V-.6" fill="none" stroke="${c}" stroke-width=".55" stroke-linejoin="round"/>`,
+    tick: (c) => `<path d="M-1.9 .1 L-.5 1.6 L2 -1.5" fill="none" stroke="${c}" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round"/>`,
+    back: (c) => `<path d="M1.1 -1.8 L-1.1 0 L1.1 1.8" fill="none" stroke="${c}" stroke-width=".6" stroke-linecap="round" stroke-linejoin="round"/>`,
+    wave: (c) => `<circle r=".8" fill="${c}"/><path d="M-1.7 -1.5 A2.3 2.3 0 0 0 -1.7 1.5 M1.7 -1.5 A2.3 2.3 0 0 1 1.7 1.5 M-3 -2.6 A4 4 0 0 0 -3 2.6 M3 -2.6 A4 4 0 0 1 3 2.6" fill="none" stroke="${c}" stroke-width=".65" stroke-linecap="round"/>`,
+    // lines of a fingerprint in a circle of radius 5
+    print: (c) => `<path d="M-3.6 1.6 A3.9 3.9 0 1 1 3.7 1.2 M-2.6 2.8 Q-3 .8 -2.5 -.4 A2.6 2.6 0 0 1 2.6 .1 Q2.7 1.8 2.2 3 M-1.3 3.6 Q-1.7 1.6 -1.3 .2 A1.35 1.35 0 0 1 1.3 .3 Q1.5 2.2 .8 3.9 M0 .2 V3.4" fill="none" stroke="${c}" stroke-width=".5" stroke-linecap="round"/>`,
+  };
+
+  // Salto XS4 Original+ (282 x 40 mm, round ends) and XS4 One (285 x 42 mm, square): black reader at the top, tubular lever on a round rose
+  const salto = (one) => (f) => {
+    const W = one ? 22.9 : 22, X = one ? 77.4 : 78, c = X + W / 2, Y = 10.5, ry = Y + (one ? 68 : 66.5), dk = f === FIN.black || f === FIN.bronze;
+    const wave = at(c, Y + (one ? 19.5 : 24.6), I.wave('#d5d7d9'));
+    const name = (y) => `<text transform="translate(${c} ${Y + y}) scale(.29)" text-anchor="middle" ${FONT} font-size="10" font-weight="700" fill="#e3e5e6">SALTO</text><path d="M${c - 2.4} ${Y + y + 5} h.01 M${c} ${Y + y + 5} h.01 M${c + 2.4} ${Y + y + 5} h.01" stroke="#000" stroke-width="1" stroke-linecap="round"/>`;
+    const reader = one
+      ? `<path d="M${X} ${Y + 39.2} V${Y + 3} A3 3 0 0 1 ${X + 3} ${Y} H${X + W - 3} A3 3 0 0 1 ${X + W} ${Y + 3} V${Y + 39.2}Z" fill="url(#slv-cp)" stroke="#000" stroke-width=".4"/><path d="M${X + 2.6} ${Y + 38.6} V${Y + 4.4} Q${X + 2.6} ${Y + 2.6} ${X + 4.4} ${Y + 2.6} H${X + W - 4.4} Q${X + W - 2.6} ${Y + 2.6} ${X + W - 2.6} ${Y + 4.4} V${Y + 38.6}" fill="#1d1e20" fill-opacity=".75" stroke="#55585c" stroke-opacity=".45" stroke-width=".35"/>
+        <path d="M${X + .9} ${Y + 7.4} V${Y + 3.4} A2.5 2.5 0 0 1 ${X + 3.4} ${Y + .9} H${X + W - 3.4} A2.5 2.5 0 0 1 ${X + W - .9} ${Y + 3.4} V${Y + 7.4} H${X + W - 2.7} V${Y + 4.4} Q${X + W - 2.7} ${Y + 2.7} ${X + W - 4.4} ${Y + 2.7} H${X + 4.4} Q${X + 2.7} ${Y + 2.7} ${X + 2.7} ${Y + 4.4} V${Y + 7.4}Z" fill="#33363a"/>
+        ${led(`<path d="M${X + .9} ${Y + 7.4} V${Y + 3.4} A2.5 2.5 0 0 1 ${X + 3.4} ${Y + .9} H${X + W - 3.4} A2.5 2.5 0 0 1 ${X + W - .9} ${Y + 3.4} V${Y + 7.4} H${X + W - 2.7} V${Y + 4.4} Q${X + W - 2.7} ${Y + 2.7} ${X + W - 4.4} ${Y + 2.7} H${X + 4.4} Q${X + 2.7} ${Y + 2.7} ${X + 2.7} ${Y + 4.4} V${Y + 7.4}Z"/>`, `<rect x="${X - 1.6}" y="${Y - 1.6}" width="${W + 3.2}" height="6.4" rx="3.2"/>`)}${wave}${name(31.6)}`
+      : `${rrect(X + 1.9, Y + 1.7, W - 3.8, 49.6, 9.1, `fill="${f.d}" fill-opacity=".7"`)}${rrect(X + 2.4, Y + 2.1, W - 4.8, 48.6, 8.6, 'fill="url(#slv-cp)" stroke="#000" stroke-width=".4"')}${rrect(X + 3.9, Y + 3.8, W - 7.8, 45.2, 7.1, 'fill="#1d1e20" fill-opacity=".7" stroke="#5a5d61" stroke-opacity=".4" stroke-width=".35"')}
+        <rect x="${c - .65}" y="${Y + 6.6}" width="1.3" height="6" rx=".5" fill="#060707"/>${led(`<rect x="${c - .65}" y="${Y + 6.6}" width="1.3" height="6" rx=".5"/>`, `<rect x="${c - 2.6}" y="${Y + 4.8}" width="5.2" height="9.6" rx="2.6"/>`)}${wave}${name(39)}`;
+    const L = one ? 69 : 73;
+    return `${lin('pl', [[0, f.d], [.04, f.c], [.1, f.h], [.2, f.a], [.62, f.b], [.9, f.a], [.96, f.c], [1, f.d]])}${lin('ps', [[0, f.h, .18], [.4, f.d, .12], [.55, f.h, .1], [.85, f.d, .06], [1, f.d, .2]], DOWN)}
+    ${lin('cp', [[0, '#121314'], [.1, '#4a4c50'], [.22, '#2b2c2f'], [.8, '#222326'], [.93, '#3a3c40'], [1, '#0d0e0f']])}${rad('rs', [[0, f.b], [.62, f.a], [.8, f.h], [1, f.c]])}
+    ${lin('lv', [[0, f.c], [.1, f.a], [.26, f.h], [.42, f.a], [.62, f.b], [.78, f.c], [.9, dk ? f.c : f.d, dk ? 1 : .75], [1, f.b]], DOWN)}${lin('le', [[0, f.d, 0], [.7, f.d, 0], [.9, f.d, .22], [1, f.d, .5]])}</defs>
+    ${rrect(X, Y, W, 155, one ? 2.6 : 11, `fill="url(#slv-pl)" stroke="${f.d}" stroke-width=".5"`)}${rrect(X, Y, W, 155, one ? 2.6 : 11, 'fill="url(#slv-ps)"')}${rrect(X + .8, Y + .8, W - 1.6, 153.4, one ? 2 : 10.2, `fill="none" stroke="${f.h}" stroke-opacity=".5" stroke-width=".5"`)}
+    ${reader}<ellipse cx="${c + .8}" cy="${ry + 1.8}" rx="9.3" ry="9.2" fill="#000" fill-opacity=".26"/>
+    ${at(c, ry, `<circle r="8.7" fill="url(#slv-rs)" stroke="${f.d}" stroke-width=".5"/><circle r="6.7" fill="${f.c}" stroke="${f.d}" stroke-opacity=".6" stroke-width=".5"/><g class="slv-lever"><path d="M${L - 6} -5.6 Q${L - 2} -7 ${L} -4.6" fill="${f.b}" stroke="${f.d}" stroke-width=".4"/>
+      <path d="M0 -5.7 H${L - 5.9} A5.9 5.7 0 0 1 ${L - 5.9} 5.7 H0 A5.7 5.7 0 0 1 0 -5.7Z" fill="url(#slv-lv)" stroke="${f.d}" stroke-width=".45"/><path d="M0 -5.7 H${L - 5.9} A5.9 5.7 0 0 1 ${L - 5.9} 5.7 H0 A5.7 5.7 0 0 1 0 -5.7Z" fill="url(#slv-le)"/><path d="M-3.2 -3.2 A4.6 4.6 0 0 0 -3.2 3.4" fill="none" stroke="${f.d}" stroke-opacity=".45" stroke-width=".6"/></g>`)}`;
+  };
+
+  // Aqara U200: lock 62.3 x 152.5 mm for the inside, keypad 42.7 x 146 mm for the outside
+  const aqaraU200 = (f, side) => {
+    const wh = f === FIN.white, shell = wh ? '#c9cbcd' : '#141517', knob = wh ? FIN.white : FIN.black, ink = wh ? '#8a8d91' : f === FIN.black ? '#7b7e82' : '#5d6064';
+    const body = (x) => at(x, 12.5, `${rrect(-31, 0, 62, 152, 31, `fill="${shell}" stroke="${wh ? '#8f9295' : '#000'}" stroke-width=".5"`)}${rrect(-29.4, 1.6, 58.8, 148.8, 29.4, `fill="url(#slv-fp)" stroke="${f.d}" stroke-opacity=".7" stroke-width=".4"`)}${rrect(-28.7, 2.3, 57.4, 147.4, 28.7, `fill="none" stroke="${f.h}" stroke-opacity=".5" stroke-width=".5"`)}
+      <circle cy="31" r="25.4" fill="${wh ? '#a9acaf' : '#060707'}" fill-opacity=".85"/>${at(0, 30.4, turn(`<circle r="24.6" fill="url(#slv-kn)" stroke="${knob.d}" stroke-width=".5"/><g clip-path="url(#slv-kk)"><path d="M-9.6 -26 V26 H-26 V-26Z" fill="url(#slv-k1)"/><path d="M9.6 -26 V26 H26 V-26Z" fill="url(#slv-k2)"/>
+        <path d="M-9.6 -23 Q-7.4 0 -9.6 23 L9.6 23 Q7.4 0 9.6 -23Z" fill="url(#slv-gr)" stroke="${knob.d}" stroke-width=".5"/></g><circle r="24.2" fill="none" stroke="${knob.h}" stroke-opacity=".35" stroke-width=".5"/>`))}
+      <circle cy="136" r="1.3" fill="${f.c}"/>${led('<circle cy="136" r="1.3"/>', '<circle cy="136" r="4.4"/>')}`);
+    const num = (c) => ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'].map((n, i) => `<text x="${i % 2 ? 8.4 : -8.4}" y="${(18.6 + (i >> 1) * 15.3 + 2.9).toFixed(1)}" text-anchor="middle" ${FONT} font-size="8.2" fill="${c}">${n}</text>`).join('') + at(-8.4, 95.1, `<g transform="scale(1.25)">${I.lock(c)}</g>`) + at(8.4, 95.1, `<g transform="scale(1.35)">${I.tick(c)}</g>`);
+    const pad = (x) => at(x, 15.5, `${rrect(-21.3, 0, 42.6, 146, 21.3, 'fill="url(#slv-sh)" stroke="#000" stroke-width=".5"')}${rrect(-19.7, 1.7, 39.4, 111, 19.7, `fill="url(#slv-fq)" stroke="${f.d}" stroke-opacity=".7" stroke-width=".4"`)}
+      <circle cy="7.6" r="1" fill="${f.c}"/>${led('<circle cy="7.6" r="1"/>', '<circle cy="7.6" r="3.4"/>')}${[0, 1, 2, 3, 4, 5].map((r) => [-8.4, 8.4].map((k) => `<circle cx="${k + .3}" cy="${(19.3 + r * 15.3).toFixed(1)}" r="6.7" fill="#000" fill-opacity=".45"/><circle cx="${k}" cy="${(18.6 + r * 15.3).toFixed(1)}" r="6.3" fill="url(#slv-bt)" stroke="#060707" stroke-width=".4"/>`).join('')).join('')}
+      ${num('#b9bcbf')}<g class="slv-key slv-kc">${num('#fff')}</g><text transform="translate(0 107.6) scale(.52)" text-anchor="middle" ${FONT} font-size="10" fill="${ink}">Aqara</text>
+      <circle cy="129" r="7.4" fill="#0a0b0c"/><circle cy="129" r="6.6" fill="url(#slv-bt)" stroke="#4d5054" stroke-width=".5"/>`);
+    return `${lin('fp', [[0, f.h], [.18, f.a], [.6, f.b], [1, f.c]], 'x1=".2" y1="0" x2=".9" y2="1"')}${lin('fq', [[0, f.a], [.5, f.h], [1, f.b]], DIAG)}${lin('sh', [[0, '#0c0d0e'], [.12, '#3b3d40'], [.5, '#292a2c'], [.9, '#36383b'], [1, '#0a0b0c']])}
+    ${rad('kn', [[0, knob.a], [.8, knob.b], [1, knob.c]], 'cx=".4" cy=".35" r=".75"')}${lin('k1', [[0, knob.a], [.6, knob.b], [1, knob.c]])}${lin('k2', [[0, knob.d, .8], [.35, knob.c], [1, knob.a]])}${lin('gr', [[0, knob.h], [.12, knob.a], [.55, knob.b], [.88, knob.c], [1, knob.h, .6]])}
+    ${rad('bt', [[0, '#3c3e42'], [.75, '#232427'], [1, '#141516']], 'cx=".4" cy=".3" r=".8"')}<clipPath id="slv-kk"><circle r="24.4"/></clipPath></defs>
+    ${side === 'outside' ? pad(120) : side === 'inside' ? body(120) : body(97) + pad(165)}`;
+  };
+
+  // eufy deadbolts. Seen from outside: C220 (fingerprint reader) and C210 with a key cylinder below the keypad; inside: battery cover above the thumb turn
+  const eufyIn = (f, x, y, k) => at(x, y, `<g transform="scale(${k})">${rrect(-34, 0, 68, 155, 2.6, `fill="url(#slv-ib)" stroke="${f.d}" stroke-width=".6"`)}${rrect(-33.2, .8, 66.4, 153.4, 2, `fill="none" stroke="${f.h}" stroke-opacity=".45" stroke-width=".5"`)}
+      <path d="M-31 1.2 H31.6 Q32.6 1.2 32.6 2.4 V82.4 H-26.4 Q-31 82.4 -31 77.8Z" fill="url(#slv-gl)" stroke="#000" stroke-width=".5"/><path d="M4 1.6 H32.2 V82 H22Z" fill="#fff" fill-opacity=".045"/>
+      <text transform="translate(0 15.4) scale(.82)" text-anchor="middle" ${FONT} font-size="10" fill="#c9cbcd">eufy</text><text transform="translate(0 20.4) scale(.3)" text-anchor="middle" ${FONT} font-size="10" fill="#a9acaf" letter-spacing=".6">SECURITY</text>
+      ${at(0, 89, `<g transform="scale(1.1)">${I.open(f.t)}</g>`)}<circle cx=".8" cy="112.4" r="18.4" fill="#000" fill-opacity=".3"/>${at(0, 111, turn(`<circle r="17.8" fill="url(#slv-tk)" stroke="${f.d}" stroke-width=".6"/><path d="M-5.6 -11.6 Q-5.6 -16 0 -16 Q5.6 -16 5.6 -11.6 V11.6 Q5.6 16 0 16 Q-5.6 16 -5.6 11.6Z" fill="url(#slv-tg)" stroke="${f.d}" stroke-width=".6"/><path d="M1.4 -14.6 Q1.9 0 1.4 14.6" fill="none" stroke="${f.d}" stroke-opacity=".6" stroke-width=".6"/>`))}
+      <circle cy="143.6" r="4.6" fill="${f.c}" stroke="${f.d}" stroke-opacity=".6" stroke-width=".5"/></g>`);
+  const eufyDefs = (f) => `${lin('ib', [[0, f.c], [.06, f.a], [.5, f.b], [.95, f.a], [1, f.c]])}${lin('gl', [[0, '#1e1f21'], [.5, '#101112'], [1, '#050506']], DIAG)}${rad('tk', [[0, f.a], [.7, f.b], [1, f.c]], 'cx=".4" cy=".32" r=".8"')}${lin('tg', [[0, f.h], [.14, f.a], [.6, f.b], [1, f.c]])}`;
+  const eufyC2 = (finger) => (f, side) => {
+    const w = 33, p = finger ? [29, 38, 47.2, 56.4] : [22.5, 34, 45.6, 57.2], xs = [-15.4, 0, 15.4], ys = p.map((v) => v * 1.55), size = finger ? 7 : 7.8, y4 = ys[3];
+    const out = (x, y, k) => at(x, y, `<g transform="scale(${k})"><path d="M-31.2 4 Q-31.2 0 -27.2 0 H27.2 Q31.2 0 31.2 4 V92 Q31.4 100 32.4 103.4 Q33 105.4 33 107.6 V151 Q33 155 29 155 H-29 Q-33 155 -33 151 V107.6 Q-33 105.4 -32.4 103.4 Q-31.4 100 -31.2 92Z" fill="url(#slv-ob)" stroke="${f.d}" stroke-width=".6"/>
+      <path d="M-30.6 96 Q0 100 30.6 96 Q31 100.4 32.2 104.2 Q0 109.4 -32.2 104.2 Q-31 100.4 -30.6 96Z" fill="url(#slv-lg)"/><path d="M-32.4 107.4 Q0 111.6 32.4 107.4" fill="none" stroke="${f.h}" stroke-opacity=".8" stroke-width=".9"/><path d="M-30.2 3.6 V92 M30.2 3.6 V92" stroke="${f.h}" stroke-opacity=".4" stroke-width=".5"/>
+      ${rrect(-28.4, 3, 56.8, 92.4, 2.4, 'fill="url(#slv-gl)" stroke="#000" stroke-width=".6"')}<path d="M6 3.4 H28 V95 H18Z" fill="#fff" fill-opacity=".035"/>
+      ${finger ? `<circle cy="15.6" r="8.2" fill="#050506" stroke="#45484c" stroke-width="1.1"/><circle cy="15.6" r="6.2" fill="#15527c"/>${at(0, 15.8, `<g transform="scale(1.16)">${I.print('#4db4ee')}</g>`)}` : ''}
+      <text transform="translate(0 ${finger ? 33.2 : 16.4}) scale(${finger ? .72 : .86})" text-anchor="middle" ${FONT} font-size="10" fill="#e3e5e6">eufy</text><text transform="translate(0 ${finger ? 37.6 : 21.6}) scale(.27)" text-anchor="middle" ${FONT} font-size="10" fill="#c3c6c9" letter-spacing=".6">SECURITY</text>
+      <circle cx="16.6" cy="15.2" r="1.9" fill="none" stroke="#2b2d30" stroke-width="1"/>${led('<path d="M16.6 12.8 A2.4 2.4 0 1 1 16.59 12.8Z M16.6 13.9 A1.3 1.3 0 1 0 16.61 13.9Z" fill-rule="evenodd"/>', '<circle cx="16.6" cy="15.2" r="5"/>')}
+      ${keypad([...N3, ['', '0', '']], xs, ys, size, '#7d8186', '#fff', (c) => at(xs[0], y4, I.del(c)) + at(xs[2], y4, I.shield(c)))}
+      <circle cx=".5" cy="131.4" r="8.4" fill="#000" fill-opacity=".3"/><circle cy="130.6" r="7.8" fill="url(#slv-cy)" stroke="${f.d}" stroke-width=".6"/><circle cy="130.6" r="5.4" fill="none" stroke="${f.d}" stroke-opacity=".6" stroke-width=".5"/><path d="M-1.2 125.4 h2.4 v4.6 l-.8 1 .8 4 h-2.4 l.8 -4 -.8 -1Z" fill="#050506"/></g>`);
+    return `${eufyDefs(f)}${lin('ob', [[0, f.c], [.05, f.a], [.5, f.b], [.95, f.a], [1, f.c]])}${lin('lg', [[0, f.d, .75], [.35, f.b], [.75, f.h], [1, f.a]], DOWN)}${rad('cy', [[0, f.h], [.6, f.a], [1, f.c]], 'cx=".38" cy=".3" r=".85"')}</defs>
+    ${side === 'inside' ? eufyIn(f, 120, 11, 1) : side === 'both' ? out(84, 32, .86) + eufyIn(f, 156, 11, 1) : out(120, 11, 1)}`;
+  };
+
+  // light in the shape of a small padlock: the lock sign on the keypad shows the state
+  const lockLed = (x, y, k) => at(x, y, `<g transform="scale(${k})">${led('<path d="M-1.9 -.6 V-1.6 A1.9 1.9 0 0 1 1.9 -1.6 V-.6 H2.2 V2.6 H-2.2 V-.6Z M-1.1 -.6 H1.1 V-1.6 A1.1 1.1 0 0 0 -1.1 -1.6Z" fill-rule="evenodd"/>', '<circle r="4.6"/>')}</g>`);
+  const ringLed = (r, w, glow) => led(`<path d="M0 ${-r - w} A${r + w} ${r + w} 0 1 1 -.01 ${-r - w}Z M0 ${-r} A${r} ${r} 0 1 0 .01 ${-r}Z" fill-rule="evenodd"/>`, `<path d="M0 ${-glow} A${glow} ${glow} 0 1 1 -.01 ${-glow}Z M0 ${-r * .8} A${r * .8} ${r * .8} 0 1 0 .01 ${-r * .8}Z" fill-rule="evenodd"/>`);
+
+  // Aqara U100 (fingerprint reader on the keypad) and U50, 135.8 x 74.8 mm: keypad above a plain field with the name; inside of the U100 with its thumb turn
+  const aqaraU1 = (u100) => (f, side) => {
+    const xs = [-23.6, 0, 23.6], ys = [18.6, 38.2, 57.6, 77];
+    const out = (x) => at(x, 13, `${rrect(-41.5, 0, 83, 151, 4, `fill="url(#slv-ob)" stroke="${f.d}" stroke-width=".7"`)}${rrect(-40.4, 1.1, 80.8, 148.8, 3.2, `fill="url(#slv-lo)" stroke="${f.h}" stroke-opacity=".45" stroke-width=".5"`)}
+      <path d="M-40.4 92.6 V4.4 A3.3 3.3 0 0 1 -37.1 1.1 H37.1 A3.3 3.3 0 0 1 40.4 4.4 V92.6Z" fill="url(#slv-gl)"/><path d="M-40.4 92.8 H40.4" stroke="#000" stroke-opacity=".7" stroke-width=".6"/><path d="M-40.4 93.4 H40.4" stroke="${f.h}" stroke-opacity=".6" stroke-width=".5"/>
+      ${keypad([...N3, ['0', '', '']], xs, ys, 9.6, '#b4b7ba', '#fff', (c) => (u100 ? '' : at(0, 77.4, `<g transform="scale(1.3)">${I.home(c)}</g>`)) + at(23.6, 77.2, `<g transform="scale(1.3)">${I.lock(c)}</g>`))}${lockLed(23.6, 77.2, 1.3)}
+      ${u100 ? '<circle cy="77" r="8.4" fill="#0a0b0c"/><circle cy="77" r="7.6" fill="url(#slv-gl)" stroke="#5a5d61" stroke-width=".5"/>' : ''}<text transform="translate(0 139) scale(.8)" text-anchor="middle" ${FONT} font-size="10" fill="${f.t}">Aqara</text>`);
+    const inn = (x) => at(x, 13, `${rrect(-41.5, 0, 83, 151, 3, `fill="url(#slv-lo)" stroke="${f.d}" stroke-width=".7"`)}${rrect(-40.4, 1.1, 80.8, 148.8, 2.4, `fill="none" stroke="${f.h}" stroke-opacity=".7" stroke-width=".6"`)}
+      <path d="M-32 114 A32 32 0 0 1 32 114" fill="none" stroke="${f.d}" stroke-opacity=".7" stroke-width=".7" stroke-dasharray=".1 2.3" stroke-linecap="round"/>${at(0, 80.4, I.open(f.d))}${at(-32.6, 118.4, I.lock(f.d))}${at(32.6, 118.4, I.lock(f.d))}
+      <circle cx="1" cy="116" r="27" fill="#000" fill-opacity=".25"/>${at(0, 114.4, `<circle r="26.4" fill="url(#slv-tr)" stroke="${f.d}" stroke-width=".7"/>${turn(`<circle r="25" fill="url(#slv-tk)"/><path d="M-6 -24.2 Q-12 0 -6 24.2 L-14 20.6 Q-20 0 -14 -20.6Z" fill="${f.d}" fill-opacity=".22"/><path d="M6 -24.2 Q12 0 6 24.2 L14 20.6 Q20 0 14 -20.6Z" fill="${f.d}" fill-opacity=".34"/>
+        <path d="M-5.6 -23.4 Q0 -25.6 5.6 -23.4 Q8.6 0 5.6 23.4 Q0 25.6 -5.6 23.4 Q-8.6 0 -5.6 -23.4Z" fill="url(#slv-tg)" stroke="${f.d}" stroke-width=".6"/>`)}`)}`);
+    return `${eufyDefs(f)}${lin('ob', [[0, f.c], [.03, f.a], [.97, f.a], [1, f.c]])}${lin('lo', [[0, f.h], [.3, f.a], [.75, f.b], [1, f.c]], DIAG)}${lin('tr', [[0, f.h], [.5, f.b], [1, f.c]], DIAG)}</defs>
+    ${side === 'inside' ? inn(120) : out(120)}`;
+  };
+
+  // Aqara U400: outside 167 x 76 mm. Keypad, fingerprint ring and a status sign beside it, name on the lower field
+  const aqaraU400 = (f) => `${eufyDefs(f)}${lin('ob', [[0, f.d], [.04, f.a], [.5, f.b], [.96, f.a], [1, f.d]])}</defs>${at(120, 11, `${rrect(-35.6, 0, 71.2, 155, 9, `fill="url(#slv-ob)" stroke="${f.d}" stroke-width=".7"`)}
+    <path d="M-34.4 106.6 V9.2 A8 8 0 0 1 -26.4 1.2 H26.4 A8 8 0 0 1 34.4 9.2 V106.6Z" fill="url(#slv-gl)"/>${rrect(-34.4, 1.2, 68.8, 152.6, 8, `fill="none" stroke="${f.h}" stroke-opacity=".5" stroke-width=".5"`)}<path d="M-34.4 107 H34.4" stroke="#000" stroke-width=".7"/><path d="M-34.4 107.7 H34.4" stroke="${f.h}" stroke-opacity=".4" stroke-width=".5"/>
+    ${keypad([...N3, ['', '0', '']], [-18.4, 0, 18.4], [33, 47.4, 61.6, 75.8], 7.8, '#b4b7ba', '#fff', (c) => at(-18.4, 75.8, `<g transform="scale(1.3)">${I.back(c)}</g>`) + at(18.4, 75.8, `<g transform="scale(1.15)">${I.lock(c)}</g>`))}
+    <circle cy="93.6" r="7.4" fill="#0b0c0d" stroke="#8b8e92" stroke-width=".9"/><circle cx="-18.4" cy="93.6" r="1" fill="#2c2e31"/>${lockLed(-18.4, 93.4, 1.25)}
+    <text transform="translate(0 131.6) scale(.76)" text-anchor="middle" ${FONT} font-size="10" fill="${f.t}">Aqara</text>`)}`;
+
+  // Aqara U300: outside 140 x 76 mm with a lever that has the fingerprint reader in its hub
+  const aqaraU300 = (f) => `${eufyDefs(f)}${lin('ob', [[0, f.c], [.1, f.a], [.6, f.b], [1, f.c]])}${rad('ro', [[0, f.c], [.7, f.b], [.94, f.a], [1, f.c]])}${lin('lv', [[0, f.h], [.1, f.a], [.55, f.b], [.9, f.c], [1, f.d]], DOWN)}</defs>
+    ${at(86, 24, `${rrect(-36.6, 0, 73.2, 135, 36.6, `fill="url(#slv-ob)" stroke="${f.d}" stroke-width=".7"`)}${rrect(-35.4, 1.2, 70.8, 132.6, 35.4, `fill="none" stroke="${f.h}" stroke-opacity=".45" stroke-width=".6"`)}<circle cy="36" r="32.6" fill="url(#slv-gl)" stroke="#000" stroke-width=".6"/><path d="M-26 20 A30.6 30.6 0 0 1 14 9" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="1.2"/>
+    <text transform="translate(0 15.8) scale(.68)" text-anchor="middle" ${FONT} font-size="10" fill="#d9dbdd">Aqara</text>${keypad([...N3, ['', '0', '']], [-14.4, 0, 14.4], [23.4, 33.8, 44.2, 54.6], 7.4, '#a5a8ac', '#fff', (c) => at(-14.4, 54.6, `<g transform="scale(1.2)">${I.back(c)}</g>`) + at(14.4, 54.6, `<g transform="scale(1.1)">${I.tick(c)}</g>`))}
+    <circle cx="1" cy="101.6" r="27" fill="#000" fill-opacity=".3"/><circle cy="100" r="26.6" fill="url(#slv-ro)" stroke="${f.d}" stroke-width=".5"/>${at(0, 100, `<g class="slv-lever"><path d="M0 -13 H106 A13 13 0 0 1 106 13 H0 A13 13 0 0 1 0 -13Z" fill="url(#slv-lv)" stroke="${f.d}" stroke-width=".6"/><path d="M12 -13 Q25 -10 25 0 Q25 10 12 13" fill="none" stroke="${f.d}" stroke-width=".7"/><path d="M4 -11.4 H105 Q114 -11 116.6 -3" fill="none" stroke="${f.h}" stroke-opacity=".6" stroke-width=".7"/>
+      <circle r="7.6" fill="#060707" stroke="${f.h}" stroke-opacity=".5" stroke-width=".5"/><circle r="5.4" fill="#1b1d20"/>${ringLed(6, 1.1, 10)}</g>`)}`)}`;
+
+  // eufy Smart Lock Touch and Touch & Wi-Fi, S230, S231: one look. Glass front with fingerprint reader, keys and a turned cap over the key hole
+  const eufyTouch = (f, side) => {
+    const out = (x, y, k) => at(x, y, `<g transform="scale(${k})">${rrect(-34, 0, 68, 155, 3.4, `fill="url(#slv-ob)" stroke="${f.d}" stroke-width=".6"`)}${rrect(-29.4, 1.8, 58.8, 151.4, 2, `fill="url(#slv-gl)" stroke="${f.h}" stroke-opacity=".55" stroke-width=".6"`)}<path d="M8 2.4 H28.8 V152.4 H-12Z" fill="#fff" fill-opacity=".035"/>
+      <circle cy="18" r="9.4" fill="#0a1626"/><circle cy="18" r="8.4" fill="none" stroke="#2f7de8" stroke-width="1.5"/>${at(0, 18.2, `<g transform="scale(1.3)">${I.print('#4e86c4')}</g>`)}
+      <circle cx="18.4" cy="18" r="2" fill="none" stroke="#5b5e62" stroke-width=".7"/>${at(18.4, 18, ringLed(1.5, 1, 5.4))}<text transform="translate(0 38) scale(.8)" text-anchor="middle" ${FONT} font-size="10" fill="#a9acb0">eufy</text><text transform="translate(0 42.8) scale(.28)" text-anchor="middle" ${FONT} font-size="10" fill="#94979b" letter-spacing=".6">SECURITY</text>
+      ${keypad([...N3, ['', '0', '']], [-17, 0, 17], [52.6, 66.4, 80.2, 93.8], 8.4, '#8b8e93', '#fff', (c) => at(-17, 93.8, `<g transform="scale(1.3)">${I.lock(c)}</g>`) + at(17, 93.8, `<g transform="scale(1.3)">${I.home(c)}</g>`))}
+      <circle cx=".8" cy="127" r="19.4" fill="#000" fill-opacity=".6"/><circle cy="126" r="19" fill="url(#slv-cd)" stroke="#000" stroke-width=".6"/><path d="M0 126 L-9 109.4 A18.8 18.8 0 0 1 3 107.4Z M0 126 L9 142.6 A18.8 18.8 0 0 1 -3 144.6Z" fill="#fff" fill-opacity=".13"/><path d="M0 126 L18.4 122 A18.8 18.8 0 0 1 17 134Z M0 126 L-18.4 130 A18.8 18.8 0 0 1 -17 118Z" fill="#000" fill-opacity=".25"/><circle cy="126" r="18" fill="none" stroke="#85888c" stroke-opacity=".5" stroke-width=".5"/></g>`);
+    return `${eufyDefs(f)}${lin('ob', [[0, f.d], [.02, f.h], [.05, f.b], [.95, f.a], [.98, f.h], [1, f.d]])}${rad('cd', [[0, '#5b5e62'], [.5, '#37393c'], [1, '#232427']])}</defs>
+    ${side === 'inside' ? eufyIn(f, 120, 11, 1) : side === 'both' ? out(84, 32, .86) + eufyIn(f, 156, 11, 1) : out(120, 11, 1)}`;
+  };
+
+  // eufy S330: camera at the top, keys, bell button with a ring of light
+  const bell = (c, k) => `<g transform="scale(${k})"><path d="M-2.6 1.7 Q-1.8 1 -1.8 -.4 A1.8 1.9 0 0 1 1.8 -.4 Q1.8 1 2.6 1.7Z M-.8 2.3 H.8 Q.6 3.1 0 3.1 Q-.6 3.1 -.8 2.3Z" fill="${c}"/></g>`;
+  const lens = (r) => { const c = (k, more) => `<circle r="${(r * k).toFixed(1)}" ${more}/>`; return `${c(1, 'fill="#08090a" stroke="#4a4c50" stroke-width=".7"')}${c(.72, 'fill="#15171a" stroke="#2c2e32" stroke-width=".8"')}${c(.46, 'fill="#0a0d14" stroke="#3a3d42" stroke-width=".7"')}${c(.2, 'fill="#1e3f72"')}<circle cx="-1.8" cy="-2" r="1.1" fill="#b9d2f4"/>`; };
+  const eufyS330 = (f, side) => {
+    const out = (x, y, k) => at(x, y, `<g transform="scale(${k})">${rrect(-31, 0, 62, 155, 3, `fill="url(#slv-ob)" stroke="${f.d}" stroke-width=".6"`)}<path d="M-30.6 43 V4 Q-30.6 .4 -27 .4 H27 Q30.6 .4 30.6 4 V43Z" fill="url(#slv-tp)"/><path d="M-30.6 43.2 H30.6" stroke="#000" stroke-width=".7"/><path d="M-30.6 137.4 H30.6 V152 Q30.6 154.6 28 154.6 H-28 Q-30.6 154.6 -30.6 152Z" fill="#000" fill-opacity=".4"/>
+      ${at(0, 25.4, lens(14.4))}<circle cy="14.8" r="1.4" fill="none" stroke="#3aa5e6" stroke-width=".7"/><text transform="translate(0 53.6) scale(.86)" text-anchor="middle" ${FONT} font-size="10" fill="#d9dbdd">eufy</text><text transform="translate(0 58.6) scale(.29)" text-anchor="middle" ${FONT} font-size="10" fill="#c3c6c9" letter-spacing=".6">SECURITY</text>
+      ${keypad([...N3, ['', '0', '']], [-14, 0, 14], [67.4, 78.4, 89.4, 100.4], 7.6, '#a5a8ac', '#fff', (c) => at(-14, 100.4, I.del(c)) + at(14, 100.4, I.shield(c)))}<circle cy="121" r="14.6" fill="#0b0c0d"/><circle cy="121" r="12.8" fill="url(#slv-gl)"/><circle cy="121" r="13.6" fill="none" stroke="#33363a" stroke-width="1.5"/>${at(0, 121, ringLed(12.8, 1.6, 17) + bell('#d9dbdd', 1.05))}</g>`);
+    return `${eufyDefs(f)}${lin('ob', [[0, f.d], [.05, f.a], [.5, f.b], [.95, f.a], [1, f.d]])}${lin('tp', [[0, '#3f4145'], [.08, '#7d8084'], [.4, '#5b5e62'], [.92, '#6e7175'], [1, '#3a3c40']])}</defs>
+    ${side === 'inside' ? eufyIn(f, 120, 11, 1) : side === 'both' ? out(84, 25, .9) + eufyIn(f, 156, 11, 1) : out(120, 11, 1)}`;
+  };
+
+  // eufy FamiLock S3 and E34: the same outside, with the strip of light of the palm reader at the top
+  const eufyFami = (f) => `${eufyDefs(f)}${lin('ob', [[0, f.d], [.05, f.b], [.5, f.c], [.95, f.b], [1, f.d]])}</defs>${at(120, 11, `${rrect(-31, 0, 62, 155, 2.6, `fill="url(#slv-ob)" stroke="${f.d}" stroke-width=".6"`)}<path d="M-28.6 11.6 L-26.4 1.6 H26.4 L28.6 11.6Z" fill="#0a0a10" stroke="#d6d0ff" stroke-width="1.1" stroke-linejoin="round"/>
+    ${at(0, 26.6, lens(11))}<circle cx="-18" cy="26.6" r=".9" fill="#4d5054"/><circle cx="18" cy="26.6" r=".6" fill="#000"/><path d="M-31 42 H31 M-31 58.4 H31" stroke="#000" stroke-width=".7"/><path d="M-31 42.7 H31 M-31 59.1 H31" stroke="${f.h}" stroke-opacity=".35" stroke-width=".5"/>
+    ${keypad([...N3, ['0', '', '']], [-15.4, 0, 15.4], [68.6, 82.6, 96.6, 110.6], 8.4, '#a5a8ac', '#fff', (c) => `<text transform="translate(0 112.6) scale(.64)" text-anchor="middle" ${FONT} font-size="10" fill="${c}">eufy</text>`)}${at(15.4, 110.6, `<g transform="scale(1.2)">${I.shield('#2f9ae0')}</g>`)}
+    <circle cy="134.6" r="14.4" fill="#0b0c0d"/><circle cy="134.6" r="13.7" fill="none" stroke="#2a2d31" stroke-width="1.4"/>${at(0, 134.6, ringLed(13, 1.4, 17) + bell('#7f8286', 1.2))}`)}`;
+
+  // eufy C30: round keys and a large ring around the key cylinder
+  const eufyC30 = (f, side) => {
+    const xs = [-20.6, 0, 20.6], ys = [14, 31.4, 48.8, 66.2], t = (c) => [...N3, ['0', '', '']].map((l, y) => l.map((n, x) => (n ? `<text x="${xs[x]}" y="${(ys[y] + 2.9).toFixed(1)}" text-anchor="middle" ${FONT} font-size="8.2" fill="${c}">${n}</text>` : '')).join('')).join('') + `<text transform="translate(0 68.4) scale(.6)" text-anchor="middle" ${FONT} font-size="10" fill="${c}">eufy</text>`;
+    const out = (x, y, k) => at(x, y, `<g transform="scale(${k})">${rrect(-42, 0, 84, 155, 2.6, `fill="url(#slv-ob)" stroke="${f.d}" stroke-width=".6"`)}${rrect(-41, 1, 82, 153, 2, `fill="none" stroke="${f.h}" stroke-opacity=".4" stroke-width=".5"`)}
+      ${ys.map((v, y) => xs.map((u, x) => (y === 3 && x === 1 ? '' : `<circle cx="${u}" cy="${v + .5}" r="8.1" fill="#000" fill-opacity=".5"/><circle cx="${u}" cy="${v}" r="7.6" fill="url(#slv-bt)" stroke="#000" stroke-width=".5"/>`)).join('')).join('')}
+      ${t('#c3c6c9')}<g class="slv-key slv-kc">${t('#fff')}</g>${at(20.6, 66.2, `<g transform="scale(1.25)">${I.shield('#c3c6c9')}</g>${ringLed(6.2, 1.1, 10)}`)}
+      <circle cx="1" cy="115.6" r="34" fill="#000" fill-opacity=".4"/><circle cy="114" r="33.6" fill="url(#slv-r1)" stroke="#000" stroke-width=".6"/><circle cy="114" r="29.6" fill="none" stroke="${f.h}" stroke-opacity=".4" stroke-width=".7"/><circle cy="114" r="12.4" fill="url(#slv-r1)" stroke="#000" stroke-width=".6"/><circle cy="114" r="8.4" fill="url(#slv-cy)" stroke="#1b1c1e" stroke-width=".6"/><path d="M-1.3 108.6 h2.6 v4.8 l-.9 1.1 .9 4.2 h-2.6 l.9 -4.2 -.9 -1.1Z" fill="#050506"/></g>`);
+    return `${eufyDefs(f)}${lin('ob', [[0, f.d], [.05, f.a], [.5, f.b], [.95, f.a], [1, f.d]])}${rad('bt', [[0, '#34363a'], [.75, '#1c1d1f'], [1, '#101113']], 'cx=".4" cy=".3" r=".8"')}${lin('r1', [[0, f.a], [.5, f.c], [1, f.b]], DIAG)}${rad('cy', [[0, '#9a9da1'], [.6, '#6a6d71'], [1, '#3a3c40']], 'cx=".38" cy=".3" r=".85"')}</defs>
+    ${side === 'inside' ? eufyIn(f, 120, 11, 1) : side === 'both' ? out(82, 43, .79) + eufyIn(f, 157, 11, 1) : out(120, 11, 1)}`;
+  };
+
+  // eufy C33: keypad above a lever that has the fingerprint reader in its hub
+  const eufyC33 = (f) => `${eufyDefs(f)}${lin('ob', [[0, f.c], [.05, f.a], [.5, f.b], [.95, f.a], [1, f.c]])}${lin('lg', [[0, f.d, .75], [.35, f.b], [.75, f.h], [1, f.a]], DOWN)}${lin('lv', [[0, f.h], [.1, f.a], [.55, f.b], [.9, f.c], [1, f.d]], DOWN)}${rad('ro', [[0, f.c], [.7, f.b], [1, f.c]])}</defs>${at(158, 17, `<path d="M-31.4 4 Q-31.4 0 -27.4 0 H27.4 Q31.4 0 31.4 4 V72 Q31.6 80 32.8 84 Q33.4 86 33.4 88 V143 Q33.4 147 29.4 147 H-29.4 Q-33.4 147 -33.4 143 V88 Q-33.4 86 -32.8 84 Q-31.6 80 -31.4 72Z" fill="url(#slv-ob)" stroke="${f.d}" stroke-width=".6"/>
+    <path d="M-30.8 76 Q0 79.6 30.8 76 Q31.4 80.4 32.6 84.4 Q0 89 -32.6 84.4 Q-31.4 80.4 -30.8 76Z" fill="url(#slv-lg)"/>${rrect(-27.6, 4, 55.2, 70, 3, 'fill="url(#slv-gl)" stroke="#000" stroke-width=".6"')}
+    ${keypad([...N3, ['0', '', '']], [-14.6, 0, 14.6], [16, 31.6, 47.2, 62.8], 8, '#9a9da2', '#fff', (c) => `<text transform="translate(0 65) scale(.62)" text-anchor="middle" ${FONT} font-size="10" fill="${c}">eufy</text>` + at(14.6, 62.8, I.shield(c)))}
+    <circle cx="1" cy="115.4" r="19" fill="#000" fill-opacity=".3"/><circle cy="114" r="18.6" fill="url(#slv-ro)" stroke="${f.d}" stroke-width=".5"/>${at(0, 114, `<g transform="scale(-1 1)"><g class="slv-lever"><path d="M0 -12 H17 Q22 -12 26 -10.6 H94 A10.8 10.8 0 0 1 94 11 H26 Q22 12 17 12 H0 A12 12 0 0 1 0 -12Z" fill="url(#slv-lv)" stroke="${f.d}" stroke-width=".6"/><path d="M4 -10.4 H16 Q22 -10.4 26 -9.2 H93 Q100 -9 102 -3" fill="none" stroke="${f.h}" stroke-opacity=".6" stroke-width=".7"/>
+      <circle r="7.6" fill="#0a1626" stroke="${f.d}" stroke-width=".5"/><circle r="5.8" fill="#15527c"/><g transform="scale(1.05)">${I.print('#4db4ee')}</g>${ringLed(6.2, 1.2, 10.4)}</g></g>`)}`)}`;
+
+  // eufy Retrofit E110 and E130: body with thumb turn for the inside, small keypad for the outside
+  const eufyRetro = (e130) => (f, side) => {
+    const g = e130 ? { ...FIN.silver, b: '#aeb1b5', a: '#c3c6c9' } : FIN.black, ink = e130 ? '#7b7e83' : '#c9cbcd';
+    const words = (y, k, c) => `<text transform="translate(0 ${y}) scale(${k})" text-anchor="middle" ${FONT} font-size="10" fill="${c}">eufy</text><text transform="translate(0 ${(y + k * 5.8).toFixed(1)}) scale(${(k * .35).toFixed(2)})" text-anchor="middle" ${FONT} font-size="10" fill="${c}" letter-spacing=".6">SECURITY</text>`;
+    const body = (x) => at(x, 11, `${rrect(-31.5, 0, 63, 155, 4.4, `fill="url(#slv-ib)" stroke="${f.d}" stroke-width=".6"`)}<path d="M-30.6 86.4 V5 Q-30.6 .9 -26.5 .9 H26.5 Q30.6 .9 30.6 5 V86.4Z" fill="url(#slv-${e130 ? 'cv' : 'gl'})" stroke="${f.d}" stroke-width=".5"/>
+      ${words(14.6, .76, ink)}<circle cy="25.8" r="1.7" fill="none" stroke="${f.c}" stroke-width=".8"/>${at(0, 25.8, ringLed(1.3, 1, 5))}${at(0, 93.4, I.open(f.t))}
+      <circle cx=".8" cy="123.4" r="24" fill="#000" fill-opacity=".3"/>${at(0, 122, turn(`<circle r="23.4" fill="url(#slv-tk)" stroke="${f.d}" stroke-width=".7"/><path d="M-7 -21 Q0 -23.2 7 -21 V21 Q0 23.2 -7 21Z" fill="url(#slv-tg)" stroke="${f.d}" stroke-width=".6"/><path d="M1.8 -21.6 V21.6" stroke="${f.d}" stroke-opacity=".55" stroke-width=".6"/>`))}`);
+    const H = e130 ? 104 : 84, ys = e130 ? [48, 62.4, 76.8, 91.2] : [29, 43, 57, 71], xs = [-13.6, 0, 13.6];
+    const t = (c) => [...N3, ['', '0', '']].map((l, y) => l.map((n, i) => (n ? `<text x="${xs[i]}" y="${(ys[y] + 2.4).toFixed(1)}" text-anchor="middle" ${FONT} font-size="6.8" fill="${c}">${n}</text>` : '')).join('')).join('') + at(xs[0], ys[3], I.lock(c)) + at(xs[2], ys[3], I.open(c));
+    const pad = (x, y, k) => at(x, y, `<g transform="scale(${k})">${rrect(-24, 0, 48, H, 3.4, `fill="url(#slv-kb)" stroke="${f.d}" stroke-width=".6"`)}${rrect(-23.1, .9, 46.2, H - 1.8, 2.8, `fill="none" stroke="${f.h}" stroke-opacity=".5" stroke-width=".5"`)}
+      ${e130 ? `<circle cy="17" r="9.6" fill="#a9cdf0" stroke="#4d9be6" stroke-width="1.2"/>${at(0, 17.2, `<g transform="scale(1.45)">${I.print('#2f78c4')}</g>`)}<circle cx="16" cy="17" r="1.4" fill="none" stroke="${g.d}" stroke-width=".5"/>${at(16, 17, ringLed(1, .9, 4))}` : `<circle cy="18.6" r="1.4" fill="none" stroke="#4d5054" stroke-width=".6"/>${at(0, 18.6, ringLed(1, .9, 4))}`}
+      ${e130 ? words(35.6, .62, '#6a6d72') : words(10.4, .62, '#c9cbcd')}
+      ${ys.map((v) => xs.map((u) => `<circle cx="${u}" cy="${v + .4}" r="5.7" fill="#000" fill-opacity=".35"/><circle cx="${u}" cy="${v}" r="5.4" fill="url(#slv-bt)" stroke="${g.d}" stroke-opacity=".7" stroke-width=".4"/>`).join('')).join('')}${t(e130 ? '#f1f2f3' : '#c3c6c9')}<g class="slv-key slv-kc">${t(e130 ? '#1668c4' : '#fff')}</g></g>`);
+    return `${eufyDefs(f)}${lin('cv', [[0, '#e4e5e7'], [.5, '#d2d4d6'], [1, '#bdc0c3']], DIAG)}${lin('kb', [[0, g.c], [.06, g.a], [.5, g.b], [1, g.c]])}${rad('bt', e130 ? [[0, '#9da1a6'], [1, '#83878c']] : [[0, '#3c3e42'], [.75, '#232427'], [1, '#141516']], 'cx=".4" cy=".3" r=".8"')}</defs>
+    ${side === 'outside' ? pad(120, e130 ? 13 : 11, e130 ? 1.46 : 1.8) : side === 'inside' ? body(120) : body(97) + pad(166, 166 - H, 1)}`;
+  };
+
   // turn: turning part [cx, cy, r]; a: its angles [locked, unlocked]; fin: finishes really sold, the first is the default
   const DRAWN = {
     yale_linus_l2: { name: 'Yale Linus L2', fin: ['black', 'silver'], turn: [120, 39.6, 26], a: [0, -90], led: 'none', w: 27, art: linusL2 },
@@ -359,12 +542,37 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
     switchbot_lock: { name: 'SwitchBot Lock', fin: ['black', 'silver'], turn: [120, 123.6, 34], a: [0, -90], led: 'sb', w: 40, art: sbLock },
     switchbot_lock_pro: { name: 'SwitchBot Lock Pro', fin: ['black', 'silver'], turn: [120, 125.6, 31], a: [0, -90], led: 'sb', w: 38, art: sbPro },
     switchbot_lock_ultra: { name: 'SwitchBot Lock Ultra', fin: ['black', 'silver'], turn: [120, 125.6, 35], a: [0, -90], led: 'sbu', w: 40, art: sbUltra },
+    salto_xs4_original: { name: 'Salto XS4 Original+', fin: ['steel', 'brass', 'bronze', 'black'], turn: [89, 77, 70], a: [0, 0], led: 'rg cx sal', w: 15, sx: 89, wave: 26, art: salto(false) },
+    salto_xs4_one: { name: 'Salto XS4 One', fin: ['steel', 'brass', 'bronze', 'black'], turn: [88.9, 78.5, 70], a: [0, 0], led: 'rg cx sal', w: 15, sx: 88.9, wave: 26, art: salto(true) },
+    aqara_u50: { name: 'Aqara Smart Lock U50', fin: ['black'], turn: [120, 88, 44], a: [0, 0], led: 'rg cx na', w: 43, art: aqaraU1(false) },
+    aqara_u100: { name: 'Aqara Smart Lock U100', fin: ['silver'], a: [0, -90], led: 'rg cx', art: aqaraU1(true), sides: { outside: { turn: [120, 88, 44], w: 43, led: 'rg cx na' }, inside: { turn: [120, 127.4, 28], w: 43 } } },
+    aqara_u200: { name: 'Aqara Smart Lock U200', fin: ['silver', 'black'], a: [0, -90], led: 'rg cx', art: aqaraU200, sides: {
+      both: { turn: [97, 42.9, 26], w: 58 }, outside: { turn: [120, 88, 40], w: 23, led: 'rg cx na' }, inside: { turn: [120, 42.9, 26], w: 32 } } },
+    aqara_u200_lite: { name: 'Aqara Smart Lock U200 Lite', fin: ['white'], turn: [120, 42.9, 26], a: [0, -90], led: 'rg cx', w: 32, art: (f) => aqaraU200(f, 'inside') },
+    aqara_u300: { name: 'Aqara Smart Lock U300', fin: ['black'], turn: [86, 124, 70], a: [0, 0], led: 'rg cx sal low', w: 34, sx: 86, wave: 30, art: aqaraU300 },
+    aqara_u400: { name: 'Aqara Smart Lock U400', fin: ['black'], turn: [120, 88, 44], a: [0, 0], led: 'rg cx na', w: 37, art: aqaraU400 },
+    eufy_c210: { name: 'eufy Smart Lock C210', fin: ['black'], a: [0, -90], led: 'rg cx', art: eufyC2(false), sides: {
+      outside: { turn: [120, 90, 44], w: 34, led: 'rg cx na' }, inside: { turn: [120, 122, 19], w: 35 }, both: { turn: [156, 122, 19], w: 70 } } },
+    eufy_c220: { name: 'eufy Smart Lock C220', fin: ['black', 'nickel'], tone: { nickel: 'champagne' }, a: [0, -90], led: 'rg cx', art: eufyC2(true), sides: {
+      outside: { turn: [120, 90, 44], w: 34, led: 'rg cx na' }, inside: { turn: [120, 122, 19], w: 35 }, both: { turn: [156, 122, 19], w: 70 } } },
+    eufy_c30: { name: 'eufy Smart Lock C30', fin: ['black'], a: [0, -90], led: 'rg cx', art: eufyC30, sides: {
+      outside: { turn: [120, 90, 44], w: 43, led: 'rg cx na' }, inside: { turn: [120, 122, 19], w: 35 }, both: { turn: [157, 122, 19], w: 70 } } },
+    eufy_c33: { name: 'eufy Smart Lock C33', fin: ['black', 'nickel'], tone: { nickel: 'champagne' }, turn: [158, 131, 70], a: [0, 0], led: 'rg cx sal low', w: 34, sx: 158, wave: 26, art: eufyC33 },
+    eufy_touch: { name: 'eufy Smart Lock Touch / S230 / S231', fin: ['black'], a: [0, -90], led: 'rg cx', art: eufyTouch, sides: {
+      outside: { turn: [120, 90, 44], w: 35, led: 'rg cx na' }, inside: { turn: [120, 122, 19], w: 35 }, both: { turn: [156, 122, 19], w: 70 } } },
+    eufy_s330: { name: 'eufy Video Smart Lock S330', fin: ['black'], a: [0, -90], led: 'rg cx', art: eufyS330, sides: {
+      outside: { turn: [120, 90, 44], w: 32, led: 'rg cx na' }, inside: { turn: [120, 122, 19], w: 35 }, both: { turn: [156, 122, 19], w: 70 } } },
+    eufy_familock: { name: 'eufy FamiLock S3 / E34', fin: ['black'], turn: [120, 90, 44], a: [0, 0], led: 'rg cx na', w: 32, art: eufyFami },
+    eufy_e110: { name: 'eufy Retrofit Smart Lock E110', fin: ['black'], a: [0, -90], led: 'rg cx', art: eufyRetro(false), sides: {
+      both: { turn: [97, 133, 24], w: 60 }, outside: { turn: [120, 88, 44], w: 38, led: 'rg cx na' }, inside: { turn: [120, 133, 24], w: 33 } } },
+    eufy_e130: { name: 'eufy Retrofit Smart Lock E130', fin: ['silver'], a: [0, -90], led: 'rg cx', art: eufyRetro(true), sides: {
+      both: { turn: [97, 133, 24], w: 60 }, outside: { turn: [120, 88, 44], w: 38, led: 'rg cx na' }, inside: { turn: [120, 133, 24], w: 33 } } },
   };
   const isDrawn = (m) => Object.prototype.hasOwnProperty.call(DRAWN, m);
   // around the lock: the halo, the waves and the signs (padlock, door, jam, battery) are those of the photo models
   const drawnSVG = (M, label, finish, side) => {
     const show = M.sides && (Object.prototype.hasOwnProperty.call(M.sides, side) ? side : Object.keys(M.sides)[0]), D = show ? { ...M, ...M.sides[show] } : M;
-    const f = FIN[D.fin.includes(finish) ? finish : D.fin[0]], [cx, cy, r] = D.turn, q = r + 7, arc = (D.arc || 45) * Math.PI / 180, n = (v) => v.toFixed(1), p = (a, l = 0, t = 0) => `${n(cx + q * Math.cos(a) + l * Math.cos(t))} ${n(cy + q * Math.sin(a) + l * Math.sin(t))}`;
+    const fin = D.fin.includes(finish) ? finish : D.fin[0], f = FIN[(D.tone && D.tone[fin]) || fin], [cx, cy, r] = D.turn, q = r + 7, arc = (D.arc || 45) * Math.PI / 180, n = (v) => v.toFixed(1), p = (a, l = 0, t = 0) => `${n(cx + q * Math.cos(a) + l * Math.cos(t))} ${n(cy + q * Math.sin(a) + l * Math.sin(t))}`;
     // arrow head at the end a of the arc, e: 1 at the bottom, -1 at the top
     const head = (cls, e) => { const a = e * arc, back = a - e * Math.PI / 2; return `<path class="${cls}" d="M${p(a, 6.4, back - Math.PI / 4)} L${p(a)} L${p(a, 6.4, back + Math.PI / 4)}"/>`; };
     return `<svg class="slv-stage" viewBox="0 0 240 180" role="img" aria-label="${esc(label)}"><defs>${DEFS}</defs>
@@ -641,7 +849,7 @@ ${SIGNS}
   window.customCards = window.customCards || [];
   window.customCards.push({
     type: TAG, name: `Appliance – ${T.en.name} / ${T.fr.name}`, names: Object.fromEntries(Object.keys(T).map((l) => [l, T[l].name])),
-    description: 'Serrure connectée animée (Nuki, Yale, August, Tedee, Schlage, SwitchBot) : verrouiller, déverrouiller, ouvrir, Lock \'n\' Go, batterie, porte.', preview: true,
+    description: 'Serrure connectée animée (Nuki, Yale, August, Tedee, Schlage, SwitchBot, Salto, Aqara, eufy) : verrouiller, déverrouiller, ouvrir, Lock \'n\' Go, batterie, porte.', preview: true,
     documentationURL: 'https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/smart-lock.md',
   });
 })();

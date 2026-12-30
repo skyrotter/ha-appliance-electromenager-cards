@@ -2036,6 +2036,8 @@
     "finish_chrome": "Chrom",
     "finish_brass": "Polerowany mosiądz",
     "finish_nickel": "Satynowy nikiel",
+    "finish_steel": "Satynowa stal nierdzewna",
+    "finish_bronze": "Ciemny brąz",
     "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (zdjęcie)"
   },
   "light": {

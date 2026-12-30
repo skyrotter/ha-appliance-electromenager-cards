@@ -2036,6 +2036,8 @@
     "finish_chrome": "Chrom",
     "finish_brass": "Leštěná mosaz",
     "finish_nickel": "Saténový nikl",
+    "finish_steel": "Matná nerezová ocel",
+    "finish_bronze": "Tmavý bronz",
     "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)"
   },
   "light": {
