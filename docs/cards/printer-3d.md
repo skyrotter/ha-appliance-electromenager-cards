@@ -9,7 +9,7 @@ An open-frame, bed-slinger style printer (Bambu Lab A1, Prusa MK, Ender…). The
 - **Printer photo** (`model`, "Printer" in the visual editor): `neptune4pro` (Elegoo Neptune 4 Pro), `kobrax` (Anycubic Kobra X) or `a1` (Bambu Lab A1) shows a photo of that printer instead of the drawing, with the same states: the nozzle glows (red while heating, yellow while printing), heat rises from the bed, the part grows on the bed with `progress` and a bright dot sweeps its top layer, the screen goes dark when off and flashes red on error. Leave empty for the drawing.
 ![Bambu Lab X1 Carbon and H2D, photo and SVG versions](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/printer-3d-bambu-x1c-h2d.gif)
 
-- **Prusa MK4 / MK4S and Prusa i3 MK3 / MK3S+** (`model: mk4` / `mk3`, photo): same layers as the A1 photo (nozzle glow, heat rising from the bed, the part growing with `progress`, a sweeping light, the screen going dark when off and red on error) and a progress bar on the printer screen. Works with PrusaLink (`entity` = the printer status sensor).
+- **Prusa MK4 / MK4S and Prusa i3 MK3 / MK3S+** (`model: mk4` / `mk3`, photo): same layers as the A1 photo (nozzle glow, heat rising from the bed, the part growing with `progress`, a sweeping light, the screen going dark when off and red on error) and a progress bar on the printer screen, which also shows an hourglass on `busy` and a yellow warning triangle on `attention`. Works with PrusaLink (`entity` = the printer status sensor).
 - **Bambu Lab X1 Carbon and H2D** (`model: x1c` / `h2d`, photo; `x1c_svg` / `h2d_svg`, drawing): the photo versions have the same layers as the A1 (nozzle glow, heat rising from the bed, the part growing with `progress`, a sweeping light on its top, chamber light beam, progress bar on the touchscreen). The drawn versions show the closed chamber with the AMS on top: the active spool (colour of `filament_color`) scrolls while printing, the gantry rises with the part, the chamber light turns on and the touchscreen shows the progress.
 - **Bambu Lab A1 photo** extras: the toolhead ring spins while printing and glows by state (yellow, orange heating, green done, red error), the hotend block glows while heating, the screen shows a progress bar, and the toolhead light casts a beam on the bed. Set `light` to your light entity (e.g. `light.a1_chamber_light`); without it the light is on while heating and printing.
 
@@ -27,7 +27,7 @@ bed_temperature: sensor.a1_bed_temperature
 program: sensor.a1_task_name
 power: sensor.printer_plug_power
 filament_color: "#ff8a1f"
-model: a1                   # optional: a1 / x1c / h2d / p1s / mk4 / mk3 / neptune4pro / kobrax (photo), x1c_svg / h2d_svg / k2pro_svg (drawing), other Bambu Lab and Creality printers: see below
+model: a1                   # optional: a1 / x1c / h2d / p1s / mk4 / mk3 / neptune4pro / kobrax (photo), x1c_svg / h2d_svg / k2pro_svg (drawing), other Bambu Lab, Prusa and Creality printers: see below
 light: light.a1_chamber_light  # optional: toolhead light (A1 photo)
 ```
 
@@ -163,6 +163,79 @@ States on the same line look the same. The printer never changes its size or pla
 On the P3C and H3C the tool of the active spool leaves its rack and sits in the head.
 
 Some details are estimates: how deep the chamber of the H2S, H2C and X2D is, the sizes of the P3C, H3C and their AMS (measured on photos), and which spool belongs to which tool.
+
+## Prusa printers, drawn
+
+Seen from the front, to the proportions of the real ones. The photo models `mk4` and `mk3` are still there.
+
+![Prusa range, printing](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/prusa-range.webp)
+
+| Printer | `model` |
+|---|---|
+| MK4S, MK3.9S, MK3.9 | `mk4s_svg`, `mk39s_svg`, `mk39_svg` |
+| MK3.5S | `mk35s_svg` |
+| MINI+ | `mini_svg` |
+| CORE One, CORE One+ (Gen 2), CORE One L+ | `coreone_svg`, `coreoneplus_svg`, `coreonelplus_svg` |
+| CORE One+ (Gen 2) with INDX, eight or four tools | `coreoneplus_indx_svg`, `coreoneplus_indx4_svg` (`ams` with one to eight entries sets the number of tools) |
+| CORE One L+ with INDX, eight or four tools | `coreonelplus_indx_svg`, `coreonelplus_indx4_svg` (same) |
+| XL with one, two or five toolheads | `xl_svg`, `xl2_svg`, `xl5_svg` (`ams` with one to five entries sets the number of tools) |
+| XL+ with one, two or five toolheads | `xlplus_svg`, `xlplus2_svg`, `xlplus5_svg` (same) |
+
+They follow [PrusaLink](https://www.home-assistant.io/integrations/prusalink/), which is part of Home Assistant, and the [Prusa Connect integration](https://github.com/prusa3d/prusa-connect-homeassistant) by Prusa, a custom repository in HACS for on-premise Prusa Connect. Both report the same nine states:
+
+![Prusa CORE One: idle, ready, busy, printing, paused, finished, stopped, error, attention](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/prusa-states.webp)
+
+| State | Screen | Printer | Light bar of the CORE One models |
+|---|---|---|---|
+| `idle` | IDLE and the menu | empty bed | off |
+| `ready` | READY with a tick, green | empty bed | off |
+| `busy` | BUSY with an hourglass, pale blue | the head moves, nothing is printed | off |
+| `printing` | progress, cyan | the head moves, the nozzle glows, the part grows | blue |
+| `paused` | PAUSE, amber | everything stops where it is | yellow, pulsing |
+| `finished` | DONE, green | whole part, head at the side | green |
+| `stopped` | STOP, white | unfinished part, head at the side | off |
+| `error` | ERROR on the red screen | the part has come loose | red, fast |
+| `attention` | CHECK with a yellow triangle | unfinished part, head at the side | yellow, pulsing |
+
+The colours of the light bar are those of the printer's own firmware.
+
+| Option | Entity | In the drawing |
+|---|---|---|
+| `temperature`, `bed_temperature` | nozzle and bed temperature | the nozzle glows above 50 °C, the bed above 40 °C |
+| `fans` | hotend fan, print fan (RPM) | air at the head, tiles in RPM |
+| `online` | Prusa Connect: connected | dark, with a crossed-out signal |
+| `stage` | Prusa Connect: MMU command in progress | a mark in a corner, the command in the status line |
+| `ams` | Prusa Connect: material of each tool or MMU slot, in order | the spools of the XL and of the INDX versions, the tubes of the MMU3; `---` is an empty slot |
+| `ams_active` | Prusa Connect: active sensor of each tool or slot, in the same order | XL and INDX: the tool leaves its dock and hangs on the head. MMU3: the selector stands above the slot |
+| `ams_model` | none | `mmu3` draws the MMU3 on an MK model; it is also drawn when `ams` lists more than one slot. `none` leaves it out |
+
+Prusa printers do not report the colour of a spool. `filament_color` takes one colour, or a list with one colour for each entry of `ams`. Without a list the spools are grey.
+
+The CORE One is sold in black with orange only; the oak Signature edition is not drawn, because no straight front photo of it was found. The XL with two toolheads has both spools on the left, as on the photo of the maker. With three or four toolheads the XL and XL+ keep the spacing of the five toolhead version, because no photo of those was found. Which spool feeds which tool is a choice of the drawing.
+
+```yaml
+type: custom:appliance-printer-3d-card
+name: Prusa XL
+model: xl5_svg
+entity: sensor.workshop_xl_state
+progress: sensor.workshop_xl_progress
+bed_temperature: sensor.workshop_xl_bed_temperature
+filament_color: "#fa6831, #2f7fd6, #33a852, #e8e8e4, #8a3fb8"
+ams:
+  - sensor.workshop_xl_tool_1_material
+  - sensor.workshop_xl_tool_2_material
+  - sensor.workshop_xl_tool_3_material
+  - sensor.workshop_xl_tool_4_material
+  - sensor.workshop_xl_tool_5_material
+ams_active:
+  - binary_sensor.workshop_xl_tool_1_active
+  - binary_sensor.workshop_xl_tool_2_active
+  - binary_sensor.workshop_xl_tool_3_active
+  - binary_sensor.workshop_xl_tool_4_active
+  - binary_sensor.workshop_xl_tool_5_active
+```
+
+The entity names above are examples: pick yours in the visual editor.
 
 ## Creality K2 Pro and CFS
 

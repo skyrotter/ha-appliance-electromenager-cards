@@ -675,7 +675,10 @@
     "f_ams_humidity": "AMS-vochtigheidssensoren (% of index)",
     "f_ams_temperature": "AMS-temperatuursensoren",
     "f_ams_drying": "AMS-droogsensoren",
-    "f_ams_drying_time": "Sensoren resterende droogtijd"
+    "f_ams_drying_time": "Sensoren resterende droogtijd",
+    "attention": "Aandacht nodig",
+    "busy": "Bezig",
+    "f_ams_active": "Sensoren actieve spoel of tool (zelfde volgorde als de spoelen)"
   },
   "aquarium": {
     "power": "Vermogen",

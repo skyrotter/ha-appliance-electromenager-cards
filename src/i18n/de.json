@@ -675,7 +675,10 @@
     "f_ams_humidity": "AMS-Feuchtesensoren (% oder Index)",
     "f_ams_temperature": "AMS-Temperatursensoren",
     "f_ams_drying": "AMS-Trocknungssensoren",
-    "f_ams_drying_time": "Sensoren Resttrocknungszeit"
+    "f_ams_drying_time": "Sensoren Resttrocknungszeit",
+    "attention": "Eingriff nötig",
+    "busy": "Beschäftigt",
+    "f_ams_active": "Sensoren aktive Spule oder aktives Werkzeug (Reihenfolge wie die Spulen)"
   },
   "aquarium": {
     "power": "Leistung",

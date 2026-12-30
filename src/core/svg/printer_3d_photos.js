@@ -39,6 +39,8 @@ SVG.printer_3d = (c) => {
     extra += `<g transform="matrix(${a} ${b} ${cc} ${d} ${e} ${f})" class="p3-bar"><rect x=".07" y=".66" width=".86" height=".26" rx=".03" fill="#0b0d10" opacity=".82"/>
 <rect x=".14" y=".76" width=".72" height=".07" rx=".03" fill="#3a3f47"/>
 <rect class="p3-bar-fill" x=".14" y=".76" width=".72" height=".07" rx=".03" fill="#3ddc84"/></g>`;
+    // on the screen: hourglass (busy) and warning triangle (attention), hidden in every other state
+    if (g.note) { const q = (Math.hypot(cc, d) / Math.hypot(a, b) * 0.36).toFixed(3); extra += `<g transform="matrix(${a} ${b} ${cc} ${d} ${e} ${f})"><g class="p3-busy"><rect width="1" height="1" rx=".05" fill="#0d2238"/><path transform="translate(.5 .5) scale(${q} .36)" d="M-.75 -1H.75M-.75 1H.75M-.55 -1C-.55 -.1 .55 .1 .55 1H-.55C-.55 .1 .55 -.1 .55 -1Z" fill="#a9ccff" fill-opacity=".35" stroke="#a9ccff" stroke-width=".26" stroke-linejoin="round"/></g><g class="p3-att"><rect width="1" height="1" rx=".05" fill="#ffd400"/><g transform="translate(.5 .5) scale(${q} .36)"><path d="M0 -1L1.15 1H-1.15Z" fill="#17191b" stroke="#17191b" stroke-width=".2" stroke-linejoin="round"/><path d="M0 -.35V.3M0 .66V.7" stroke="#ffd400" stroke-width=".28" stroke-linecap="round"/></g></g></g>`; }
   }
   return `<defs>${DEFS}${dx}
 <linearGradient id="ID-fil" x1="0" x2="1"><stop offset="0" style="stop-color:var(--fil)" stop-opacity=".75"/><stop offset=".45" style="stop-color:var(--fil)"/><stop offset="1" style="stop-color:var(--fil)" stop-opacity=".7"/></linearGradient>

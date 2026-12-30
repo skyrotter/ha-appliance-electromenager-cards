@@ -675,7 +675,10 @@
     "f_ams_humidity": "Capteurs d'humidité AMS (% ou indice)",
     "f_ams_temperature": "Capteurs de température AMS",
     "f_ams_drying": "Capteurs de séchage AMS",
-    "f_ams_drying_time": "Capteurs du temps de séchage restant"
+    "f_ams_drying_time": "Capteurs du temps de séchage restant",
+    "attention": "Intervention requise",
+    "busy": "Occupée",
+    "f_ams_active": "Capteurs de bobine ou d'outil actif (même ordre que les bobines)"
   },
   "aquarium": {
     "power": "Puissance",

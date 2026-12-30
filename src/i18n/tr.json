@@ -675,7 +675,10 @@
     "f_ams_humidity": "AMS nem sensörleri (% veya endeks)",
     "f_ams_temperature": "AMS sıcaklık sensörleri",
     "f_ams_drying": "AMS kurutma sensörleri",
-    "f_ams_drying_time": "Kalan kurutma süresi sensörleri"
+    "f_ams_drying_time": "Kalan kurutma süresi sensörleri",
+    "attention": "İlgi gerekiyor",
+    "busy": "Meşgul",
+    "f_ams_active": "Etkin makara veya takım sensörleri (makaralarla aynı sırada)"
   },
   "aquarium": {
     "power": "Güç",
