@@ -14,6 +14,7 @@ Animated card for bin collection days: the bin fills up over the days, shakes th
 | Full (≥ 60 %) | end of the cycle | flies 🪰 and smells, bags wobble |
 | **Tonight** | the day before pickup | the bin shakes, red border |
 | **Pickup** | pickup day, before the truck | the bin hops |
+| **Out** | from the day before until the truck, when `entity_out` is on | the bin rolls to the kerb and stays still, lid closed, blue border |
 | **Emptied** | pickup day, after the truck | sparkles ✨, green border |
 
 - 10 colours: `grey`, `black`, `yellow`, `green`, `blue`, `brown`, `red`, `purple`, `burgundy`, `lime`
@@ -209,6 +210,37 @@ hold_action:
 ```
 Without `tap_action`, a tap opens the more-info window of `entity`, if there is one.
 
+### Bin already put out
+With `entity_out`, the card shows **Out** instead of the reminder, from the day before until the truck comes (`hour`). Nothing changes on the other days. A tap can mark the bin as out:
+```yaml
+type: custom:appliance-poubelle-card
+bin: yellow
+days: [tuesday]
+entity_out: input_boolean.yellow_bin_out
+tap_action:
+  action: perform-action
+  perform_action: input_boolean.toggle
+  target:
+    entity_id: input_boolean.yellow_bin_out
+```
+![Bin put out: it rolls to the kerb](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/1095-bin-out.gif)
+
+The card does not reset the entity. If it stays on, the bin shows as already out before the next pickup, so turn it off after each one:
+```yaml
+automation:
+  - alias: Reset the yellow bin
+    triggers:
+      - trigger: time
+        at: "12:00:00"        # after the truck
+    conditions:
+      - condition: time
+        weekday: [tue]        # pickup day
+    actions:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.yellow_bin_out
+```
+
 ### Two cards side by side (sections view)
 ```yaml
 type: grid
@@ -250,6 +282,8 @@ cards:
 | `workday_calendar` | entity | auto | Calendar of the Workday integration (for `next_work_day`) |
 | `holiday_dates` | list | — | Extra dates treated as holidays, e.g. `["2026-12-24"]` |
 | `entity` | entity | — | Source of the next pickup (see below). Click opens more-info, unless `tap_action` is set |
+| `entity_out` | entity | — | Tells that the bin has been put out (`input_boolean`, `binary_sensor`, `switch`…). Not used with `container: hazardous` |
+| `out_state` | text / list | `on` | State(s) of `entity_out` meaning “out”, e.g. `not_home` for a Bluetooth tag |
 | `tap_action` / `hold_action` | action | more-info of `entity` / — | Action on tap / long press (0.5 s) anywhere on the card: `more-info`, `toggle`, `navigate`, `url`, `perform-action`, `none` |
 | `confirm_action` / `confirm_text` | boolean / text | `false` / — | Ask for confirmation before the action, with an optional message |
 | `hour` | number | `9` (`18` for hazardous) | Time the truck comes (decimals allowed: `6.5` = 6:30) |
@@ -278,7 +312,7 @@ cards:
 - `input_datetime` (with a date)
 
 ### Styling with card-mod / themes
-CSS variables: `--poubelle-card-background`, `--poubelle-card-border-color`, `--poubelle-card-text-color`, `--poubelle-card-secondary-color`. State classes on `ha-card`: `veille` (tonight), `jour` (pickup), `videe` (emptied), `plein` (full).
+CSS variables: `--poubelle-card-background`, `--poubelle-card-border-color`, `--poubelle-card-text-color`, `--poubelle-card-secondary-color`. State classes on `ha-card`: `veille` (tonight), `jour` (pickup), `sortie` (out), `videe` (emptied), `plein` (full).
 
 ## 🌍 Translations
 

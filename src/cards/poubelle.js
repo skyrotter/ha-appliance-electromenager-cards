@@ -550,6 +550,10 @@ class PoubelleCardEditor extends HTMLElement {
       if (mode !== 'none') s.push({ name: 'holiday_calendar', selector: { entity: { filter: { domain: 'calendar', integration: 'holiday' } } } });
       if (mode === 'next_work_day') s.push({ name: 'workday_calendar', selector: { entity: { filter: { domain: 'calendar', integration: 'workday' } } } });
     }
+    if (c.container !== 'hazardous') {
+      s.push({ name: 'entity_out', selector: { entity: {} } }); // poubelle déjà sortie (#1095)
+      if (c.entity_out) s.push({ name: 'out_state', selector: { text: {} } });
+    }
     s.push(
       ...window.applianceActionFields,
       ...(window.applianceControlFields || []), // extra_controls (#1027)
@@ -619,7 +623,7 @@ customElements.define(`${TAG}-editor`, PoubelleCardEditor);
 // Set by the release workflow from the release tag (v2.1.0 -> '2.1.0'); don't edit by hand.
 const CONTENT_ALIASES = { ordures: 'rubbish', recyclables: 'recycling', verre: 'glass', papier: 'paper', biodechets: 'organics' };
 /* internal state → CSS class (French class names kept so existing card-mod styles still apply) */
-const STATE_CLASS = { eve: 'veille', today: 'jour', emptied: 'videe', unknown: '', '': '' };
+const STATE_CLASS = { eve: 'veille', today: 'jour', emptied: 'videe', out: 'sortie', unknown: '', '': '' };
 
 class PoubelleCard extends HTMLElement {
   static getStubConfig() { return { bin: 'yellow', days: [1], hour: 9 }; }
@@ -662,7 +666,8 @@ class PoubelleCard extends HTMLElement {
     const e = this._c && this._c.entity;
     if (e && (!old || old.states[e] !== h.states[e])) this._loadCal(true);
     if (!old || old.entities !== h.entities) this._loadHolidays();
-    if (!old || (e && old.states[e] !== h.states[e]) || (old.locale?.language !== h.locale?.language)) this._render();
+    const o = this._c && this._c.entity_out;
+    if (!old || (e && old.states[e] !== h.states[e]) || (o && old.states[o] !== h.states[o]) || (old.locale?.language !== h.locale?.language)) this._render();
     // extra_controls (#1027) : cette carte ne passe pas par applianceChanged (rien n'est redessiné si les commandes n'ont pas changé)
     if (window.applianceExtraControls) window.applianceExtraControls(this, this._c, h);
   }
@@ -763,15 +768,16 @@ class PoubelleCard extends HTMLElement {
       // fond du thème (souvent clair) : textes des badges mélangés à la couleur de texte du thème, lisibles en clair comme en sombre
       // (préfixe ha-card : passe devant les règles .pill plus bas)
       + 'ha-card .pill{color:var(--poubelle-card-secondary-color,var(--secondary-text-color))}'
-      + 'ha-card .pill.veille{color:color-mix(in srgb,#ff5a4e 65%,var(--primary-text-color))}ha-card .pill.jour{color:color-mix(in srgb,#3d7bff 65%,var(--primary-text-color))}ha-card .pill.videe{color:color-mix(in srgb,#3a9b3e 65%,var(--primary-text-color))}' : ''}
+      + 'ha-card .pill.veille{color:color-mix(in srgb,#ff5a4e 65%,var(--primary-text-color))}ha-card .pill.jour,ha-card .pill.sortie{color:color-mix(in srgb,#3d7bff 65%,var(--primary-text-color))}ha-card .pill.videe{color:color-mix(in srgb,#3a9b3e 65%,var(--primary-text-color))}' : ''}
     ha-card.clickable{cursor:pointer}
     @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
     .card.veille{border-color:rgba(255,90,78,.55);box-shadow:0 0 0 1px rgba(255,90,78,.25),0 10px 34px rgba(255,90,78,.18)}
+    .card.sortie{border-color:rgba(61,123,255,.6);box-shadow:0 0 0 1px rgba(61,123,255,.25),0 10px 34px rgba(61,123,255,.18)}
     .card.videe{border-color:rgba(76,175,80,.5);box-shadow:0 10px 34px rgba(76,175,80,.16)}
     .head{width:100%;display:flex;justify-content:space-between;align-items:center;gap:6px}
     .name{font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .pill{font-weight:600;font-size:11px;padding:4px 8px;border-radius:999px;background:rgba(127,127,127,.14);color:var(--poubelle-card-secondary-color,#9aa3b8);white-space:nowrap}
-    .pill.veille{background:rgba(255,90,78,.18);color:#ffb3ad}.pill.jour{background:rgba(111,168,255,.18);color:#bcd4ff}.pill.videe{background:rgba(76,175,80,.18);color:#a8e0aa}
+    .pill.veille{background:rgba(255,90,78,.18);color:#ffb3ad}.pill.jour{background:rgba(111,168,255,.18);color:#bcd4ff}.pill.sortie{background:rgba(111,168,255,.18);color:#bcd4ff}.pill.videe{background:rgba(76,175,80,.18);color:#a8e0aa}
     .scaler{width:${W * s}px;height:${(HT + hr) * s}px;position:relative}
     .stage-wrap{position:absolute;left:0;top:${-(70 - hr) * s}px;transform:scale(${s});transform-origin:0 0;width:${W}px;height:${HT + 70}px}
     /* ---- la poubelle ---- */
@@ -804,6 +810,14 @@ class PoubelleCard extends HTMLElement {
     .place{font-size:12px;text-align:center;color:var(--poubelle-card-secondary-color,${c.theme_background ? 'var(--secondary-text-color)' : '#9aa3b8'});overflow-wrap:anywhere}.place[hidden]{display:none}
     .custom{position:absolute;left:0;bottom:0;width:150px;height:253px;object-fit:contain;object-position:50% 100%;z-index:2;filter:drop-shadow(0 14px 16px rgba(0,0,0,.45))}
     .shadow{position:absolute;left:10px;right:10px;bottom:-8px;height:14px;border-radius:50%;background:rgba(0,0,0,.45);filter:blur(6px);z-index:0}
+    /* poubelle sortie (#1095) : elle roule jusqu'au trottoir et y reste, immobile */
+    .curb{position:absolute;left:-26px;right:-26px;bottom:-15px;height:17px;border-radius:4px 4px 2px 2px;z-index:0;opacity:0;transition:opacity .6s;
+      background:linear-gradient(180deg,#b9bec9 0 32%,#8d93a1 32% 100%);-webkit-mask:repeating-linear-gradient(90deg,#000 0 48px,rgba(0,0,0,.55) 48px 50px);mask:repeating-linear-gradient(90deg,#000 0 48px,rgba(0,0,0,.55) 48px 50px)}
+    .card.sortie .curb{opacity:1}
+    .card.sortie .shadow{bottom:-3px;height:9px}
+    .card.sortie .trash{opacity:0}.card.sortie .status{margin-top:4px}
+    .card.sortie .bin{transform-origin:88% 100%;animation:rollout 1.3s cubic-bezier(.3,.8,.4,1) both}
+    @keyframes rollout{0%{transform:translateX(-70px) rotate(0)}18%{transform:translateX(-62px) rotate(9deg)}78%{transform:translateX(-4px) rotate(9deg)}100%{transform:none}}
     .card.veille .bin{animation:shake 1.8s ease-in-out infinite}
     .card.jour .bin{animation:hop 1.1s ease-in-out infinite}
     .card.plein .trash{animation:wobble 2.6s ease-in-out infinite}
@@ -841,7 +855,7 @@ class PoubelleCard extends HTMLElement {
     </style>
     <ha-card class="card${this._clickable() ? ' clickable' : ''}"><div class="head"><span class="name"></span><span class="pill"></span></div>
      <div class="scaler"><div class="stage-wrap"><div class="stage${this._bag || this._bulky || img ? ' bagmode' : ''}${haz ? ' hazmode' : ''}">
-      <div class="fx">${PB_FX_FLY}${PB_FX_STINK}</div>${PB_FX_SPARK}<div class="shadow"></div>
+      <div class="fx">${PB_FX_FLY}${PB_FX_STINK}</div>${PB_FX_SPARK}<div class="curb"></div><div class="shadow"></div>
       <div class="bin">${img ? `<img class="custom" src="${img.replace(/["<>]/g, '')}" alt="">` : haz ? pbHazSvg(color) : this._bulky ? PB_BULKY_SVG : this._bag ? pbBagSvg(bagCol, bagOp, content) : `<div class="trash">${content}</div>
        <img class="body" src="${bodyImg}" alt=""><div class="lift"></div><div class="paint"></div><img class="lid" src="${PB_IMG[B.img].lid}" alt="">`}</div>
      </div></div></div>
@@ -907,6 +921,14 @@ class PoubelleCard extends HTMLElement {
     const tf = String(this._hass?.locale?.time_format ?? ''); // 12 / 24 h choice of the HA profile
     const tm = d => d.toLocaleTimeString(safeLocale(locale), { hour: 'numeric', minute: '2-digit', ...(tf === '12' || tf === '24' ? { hourCycle: tf === '12' ? 'h12' : 'h23' } : {}) });
     return [x.start && (x.end && x.end > x.start ? `${tm(x.start)} – ${tm(x.end)}` : tm(x.start)), x.place].filter(Boolean).join(' · ');
+  }
+
+  /* Bin already put out? (entity_out, #1095): only means something from the day before until the truck comes */
+  _isOut() {
+    const c = this._c, st = c.entity_out && !this._haz && this._hass?.states?.[c.entity_out];
+    if (!st) return false;
+    const norm = v => (v === true ? 'on' : v === false ? 'off' : String(v).trim().toLowerCase()); // YAML: on / off can be read as booleans
+    return [].concat(isEmpty(c.out_state) ? 'on' : c.out_state).map(norm).includes(norm(st.state));
   }
 
   /* Card state: { state: ''|'eve'|'today'|'emptied'|'unknown', n, fill, moved } */
@@ -978,8 +1000,10 @@ class PoubelleCard extends HTMLElement {
       if (state !== 'today') pill = t(lang, `card.hazardous_${state}`);
       text = t(lang, `card.hazardous_${state}_txt`);
     }
-    const cls = STATE_CLASS[state] ?? '';
-    q('ha-card').className = 'card ' + cls + (fill >= 0.6 && state !== 'emptied' && !this._haz ? ' plein' : '') + (this._clickable() ? ' clickable' : '');
+    const out = (state === 'eve' || state === 'today') && this._isOut();
+    if (out) { pill = t(lang, 'card.out'); text = t(lang, 'card.out_txt'); }
+    const cls = STATE_CLASS[out ? 'out' : state] ?? '';
+    q('ha-card').className = 'card ' + cls + (fill >= 0.6 && state !== 'emptied' && !out && !this._haz ? ' plein' : '') + (this._clickable() ? ' clickable' : '');
     q('.name').textContent = this._c.name || (this._haz ? t(lang, 'card.hazardous') : this._bulky ? t(lang, 'card.bulky') : t(lang, `card.${this._bag ? 'bag' : 'bin'}.${this._bin}`));
     const p = q('.pill'); p.className = 'pill ' + cls; p.textContent = pill;
     q('.status').textContent = moved && state !== 'emptied' ? `${text} · ${t(lang, 'card.moved')}` : text;
@@ -1007,8 +1031,9 @@ class PoubelleCard extends HTMLElement {
       q('.bagg').style.transform = `scale(${(0.82 + 0.18 * f).toFixed(3)}, ${(0.38 + 0.62 * f).toFixed(3)})`;
       return;
     }
-    q('.trash').style.transform = `translateY(${86 - peek}px)`;
-    q('.lid').style.transform = f > 0.25 ? `translateY(${-peek * 0.85}px) rotate(${-f * 26}deg)` : 'none';
+    // put out: lid closed, ready for the truck
+    q('.trash').style.transform = `translateY(${out ? 86 : 86 - peek}px)`;
+    q('.lid').style.transform = !out && f > 0.25 ? `translateY(${-peek * 0.85}px) rotate(${-f * 26}deg)` : 'none';
   }
 }
 

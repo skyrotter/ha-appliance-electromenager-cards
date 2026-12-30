@@ -432,6 +432,8 @@
     "switch1": "Nintendo Switch",
     "switch_oled": "Nintendo Switch OLED",
     "ps4": "PlayStation 4",
+    "xbox_series_x": "Xbox Series X",
+    "xbox_series_s": "Xbox Series S",
     "ps_rest": "Режим покоя",
     "ps_gaming": "Игра",
     "switch2": "Nintendo Switch 2",
@@ -630,7 +632,10 @@
     "f_camera": "Камера",
     "pages_printed": "Страницы",
     "f_page_counter": "Датчик счётчика страниц",
-    "ams_unknown": "Неизвестно"
+    "ams_unknown": "Неизвестно",
+    "f_ambilight": "Сущность Ambilight (свет за телевизором)",
+    "f_ambilight_sides": "Стороны Ambilight",
+    "f_ambilight_mode": "Цвета Ambilight"
   },
   "aquarium": {
     "power": "Мощность",
@@ -2135,6 +2140,8 @@
     "model_t6": "Термостат Honeywell Home T6",
     "model_bht6000": "Термостат Tuya BHT6000 (круглый, чёрный экран)",
     "model_vitotrol": "Термостат Viessmann Vitotrol 200",
+    "model_easycontrol": "Термостат Bosch EasyControl CT200 (чёрный)",
+    "model_easycontrol_white": "Термостат Bosch EasyControl CT200 (белый)",
     "model_atlantic_io": "Термостат Atlantic io (квадратный, Zone Control)",
     "model_atlantic_io2": "Термостат Atlantic io (вертикальный, поворотный)",
     "model_classic": "Термоголовка (классическая)",
@@ -2665,7 +2672,11 @@
     "disk_full": "Диск почти заполнен",
     "ram_full": "Память переполнена",
     "d": "д",
-    "model_rack_4u": "Стоечный сервер 4U (24 отсека)"
+    "model_rack_4u": "Стоечный сервер 4U (24 отсека)",
+    "space_used": "занято {v}",
+    "space_free": "свободно {v}",
+    "space_total": "всего {v}",
+    "byte": "B"
   },
   "nas": {
     "model_generic_1": "Обычный NAS (1 отсек)",
@@ -3837,7 +3848,9 @@
       "unknown": "Дата неизвестна",
       "moved": "перенесён (праздничный день)",
       "warn_no_holiday_calendar": "Календарь праздников не найден: добавьте интеграцию Holiday",
-      "warn_no_workday_calendar": "Календарь рабочих дней не найден: добавьте интеграцию Workday"
+      "warn_no_workday_calendar": "Календарь рабочих дней не найден: добавьте интеграцию Workday",
+      "out": "Выставлен",
+      "out_txt": "Выставлен, готов к вывозу ✅"
     },
     "editor": {
       "labels": {
@@ -3867,7 +3880,9 @@
         "show_status": "Текст статуса",
         "theme_background": "Фон темы HA",
         "full_color": "Полностью окрашенный контейнер",
-        "language": "Язык"
+        "language": "Язык",
+        "entity_out": "Объект «бак выставлен»",
+        "out_state": "Состояние «выставлен» (по умолчанию: on)"
       },
       "helpers": {
         "entity": "Датчик, календарь или input_datetime со следующим вывозом. Оставьте пустым, чтобы использовать расписание ниже.",
@@ -3878,7 +3893,8 @@
         "holiday_calendar": "Календарь интеграции Holiday. Если пусто, находится автоматически.",
         "workday_calendar": "Календарь интеграции Workday, используется для «следующего рабочего дня». Если пусто, находится автоматически.",
         "hour": "Время приезда мусоровоза; после него контейнер показывается как опорожнённый.",
-        "interval": "Используется только с сущностью-датчиком для оценки заполненности."
+        "interval": "Используется только с сущностью-датчиком для оценки заполненности.",
+        "entity_out": "Выключатель, input_boolean или датчик: когда активен, карточка показывает «Выставлен» с кануна вывоза до приезда машины."
       },
       "options": {
         "container": {
@@ -4911,6 +4927,40 @@
     "f_alarm": "Тревога (бинарный датчик)",
     "f_fire": "Пожарная тревога (событие или бинарный датчик)",
     "f_ink_alert": "Предупреждать о чернилах ниже",
+    "f_show": "Показывать: {v}"
+  },
+  "heat_recovery": {
+    "name": "Вентиляция с рекуперацией",
+    "boost": "Турбо",
+    "bypass": "Байпас",
+    "defrost": "Оттаивание",
+    "outdoor": "Наружный",
+    "supply": "Приточный",
+    "extract": "Вытяжной",
+    "exhaust": "Выбросной",
+    "efficiency": "КПД",
+    "supply_fan": "Приточный вент.",
+    "extract_fan": "Вытяжной вент.",
+    "filter_ok": "ОК",
+    "filter_bad": "Заменить",
+    "fault": "Неисправность",
+    "mode": "Режим",
+    "speed": "Скорость",
+    "on_off": "Вкл. / выкл.",
+    "f_entity": "Установка (fan, climate, выключатель, состояние…)",
+    "f_fan_max": "Максимум вентиляторов (в единицах датчика)",
+    "f_labels": "Название каждого потока воздуха",
+    "f_temp": "Температура: {v}",
+    "off": "Выключен",
+    "run": "Работает",
+    "co2": "CO₂",
+    "f_filter_alert": "Оповещение о фильтре ниже",
+    "unavailable": "Недоступно",
+    "humidity": "Влажность",
+    "filter": "Фильтр",
+    "filter_low": "Замените фильтр",
+    "power": "Мощность",
+    "energy": "Энергия",
     "f_show": "Показывать: {v}"
   }
 }

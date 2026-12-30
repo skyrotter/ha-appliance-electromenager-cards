@@ -432,6 +432,8 @@
     "switch1": "Nintendo Switch",
     "switch_oled": "Nintendo Switch OLED",
     "ps4": "PlayStation 4",
+    "xbox_series_x": "Xbox Series X",
+    "xbox_series_s": "Xbox Series S",
     "ps_rest": "Klidový režim",
     "ps_gaming": "Hraje se",
     "switch2": "Nintendo Switch 2",
@@ -630,7 +632,10 @@
     "f_camera": "Kamera",
     "pages_printed": "Stránky",
     "f_page_counter": "Senzor počítadla stránek",
-    "ams_unknown": "Neznámé"
+    "ams_unknown": "Neznámé",
+    "f_ambilight": "Entita Ambilight (světlo za televizí)",
+    "f_ambilight_sides": "Strany Ambilight",
+    "f_ambilight_mode": "Barvy Ambilight"
   },
   "aquarium": {
     "power": "Výkon",
@@ -2135,6 +2140,8 @@
     "model_t6": "Termostat Honeywell Home T6",
     "model_bht6000": "Termostat Tuya BHT6000 (kulatý, černý displej)",
     "model_vitotrol": "Termostat Viessmann Vitotrol 200",
+    "model_easycontrol": "Termostat Bosch EasyControl CT200 (černý)",
+    "model_easycontrol_white": "Termostat Bosch EasyControl CT200 (bílý)",
     "model_atlantic_io": "Termostat Atlantic io (čtvercový, Zone Control)",
     "model_atlantic_io2": "Termostat Atlantic io (svislý, kolečko)",
     "model_classic": "Radiátorová hlavice (klasická)",
@@ -2412,7 +2419,11 @@
     "disk_full": "Disk téměř plný",
     "ram_full": "Paměť je plná",
     "d": "d",
-    "model_rack_4u": "Rackový server 4U (24 pozic)"
+    "model_rack_4u": "Rackový server 4U (24 pozic)",
+    "space_used": "využito {v}",
+    "space_free": "volno {v}",
+    "space_total": "celkem {v}",
+    "byte": "B"
   },
   "nas": {
     "model_generic_1": "Obecné NAS (1 pozice)",
@@ -2807,7 +2818,9 @@
       "unknown": "Neznámé datum",
       "moved": "posunuto (státní svátek)",
       "warn_no_holiday_calendar": "Nenalezen kalendář svátků: přidej integraci Holiday",
-      "warn_no_workday_calendar": "Nenalezen kalendář pracovních dnů: přidej integraci Workday"
+      "warn_no_workday_calendar": "Nenalezen kalendář pracovních dnů: přidej integraci Workday",
+      "out": "Venku",
+      "out_txt": "Venku, připraveno k odvozu ✅"
     },
     "editor": {
       "labels": {
@@ -2837,7 +2850,9 @@
         "show_status": "Text stavu",
         "theme_background": "Pozadí motivu HA",
         "full_color": "Celá popelnice barevná",
-        "language": "Jazyk"
+        "language": "Jazyk",
+        "entity_out": "Entita „popelnice je venku“",
+        "out_state": "Stav znamenající „venku“ (výchozí: on)"
       },
       "helpers": {
         "entity": "Senzor, kalendář nebo input_datetime s dalším svozem. Nech prázdné pro použití plánu níže.",
@@ -2848,7 +2863,8 @@
         "holiday_calendar": "Kalendář z integrace Holiday. Pokud je prázdné, najde se automaticky.",
         "workday_calendar": "Kalendář z integrace Workday, používaný volbou „další pracovní den“. Pokud je prázdné, najde se automaticky.",
         "hour": "Čas, kdy přijede popelářské auto; poté se nádoba zobrazí jako vyvezená.",
-        "interval": "Používá se jen se senzorem, k odhadu naplnění."
+        "interval": "Používá se jen se senzorem, k odhadu naplnění.",
+        "entity_out": "Spínač, input_boolean nebo senzor: když je aktivní, karta ukazuje „Venku“ ode dne před svozem do příjezdu vozu."
       },
       "options": {
         "container": {
@@ -4911,6 +4927,40 @@
     "f_alarm": "Alarm (binární senzor)",
     "f_fire": "Požární výstraha (událost nebo binární senzor)",
     "f_ink_alert": "Upozornění na inkoust pod",
+    "f_show": "Zobrazit: {v}"
+  },
+  "heat_recovery": {
+    "name": "Rekuperace",
+    "boost": "Boost",
+    "bypass": "Bypass",
+    "defrost": "Odmrazování",
+    "outdoor": "Venkovní vzduch",
+    "supply": "Přívod",
+    "extract": "Odtah",
+    "exhaust": "Odpadní vzduch",
+    "efficiency": "Účinnost",
+    "supply_fan": "Přívodní vent.",
+    "extract_fan": "Odtahový vent.",
+    "filter_ok": "OK",
+    "filter_bad": "Vyměnit",
+    "fault": "Porucha",
+    "mode": "Režim",
+    "speed": "Rychlost",
+    "on_off": "Zapnout / vypnout",
+    "f_entity": "Jednotka (fan, climate, spínač, stav…)",
+    "f_fan_max": "Nejvyšší hodnota ventilátorů (v jednotce senzoru)",
+    "f_labels": "Název každého proudu vzduchu",
+    "f_temp": "Teplota: {v}",
+    "off": "Vypnuto",
+    "run": "Běží",
+    "co2": "CO₂",
+    "f_filter_alert": "Upozornění na filtr pod",
+    "unavailable": "Nedostupné",
+    "humidity": "Vlhkost",
+    "filter": "Filtr",
+    "filter_low": "Vyměňte filtr",
+    "power": "Výkon",
+    "energy": "Energie",
     "f_show": "Zobrazit: {v}"
   }
 }

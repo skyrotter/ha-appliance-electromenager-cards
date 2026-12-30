@@ -12,6 +12,8 @@ States: off, idle (CPU below 8 %), running, busy (CPU above `cpu_busy`), overhea
 
 ![4U rack server: idle, running, busy, volume almost full](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/1087-rack-4u.gif)
 
+![Used and free space below each volume](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/1087-storage-space.gif)
+
 ## Options
 
 - `model`: `bmax_b9` (default, BMAX B9 Max), `dell_optiplex_7060_micro` (Dell OptiPlex 7060 Micro, 1-litre PC standing up, three-quarter photo, round power button at the top that glows white when on, drive LED below), `home_assistant_green`, `intel_nuc` (Intel NUC 7, square box seen from three quarters, square power button at the front that glows blue when on), `minisforum_x1` (Minisforum X1, photo with the blue power button at the front), `lenovo_m715q` (Lenovo ThinkCentre M715q Tiny, three-quarter photo, round power button at the top that glows blue when on), `lenovo_m720s` (Lenovo ThinkCentre M720s SFF, slim tower, round power button at the top of the front), `lenovo_m920q` (Lenovo ThinkCentre M920q Tiny, 1-litre PC), `hp_prodesk_600_g3` (HP ProDesk 600 G3 Desktop Mini, front view, power button at the right and drive LED next to it) `rack_4u` (4U rack server with 24 disk bays, whose LEDs blink faster with the CPU load) or `mac_mini` (Mac mini, front view: only the status LED, no button) (Home Assistant Green: translucent case on a finned heat sink, no button, a small LED at the front corner lights up when it runs). Same entities and tiles for both.
@@ -21,6 +23,7 @@ Every value tile can be hidden with its `show_…` option, and `language: fr|en|
 - `entity` (optional on / off: ping, switch, device_tracker)
 - `entity_cpu` (%), `entity_cpu_temp`, `entity_ram` (%), `entity_disk` (%)
 - `entity_disk` also accepts **a list of volumes** (`sensor.x` or `{ entity, name }`): one bar per volume instead of the disk tile; the gauge and the `disk_max` alert follow the fullest one
+- each volume also accepts `used`, `available` and `total` (size sensors, all optional): a line below the bar shows the space, e.g. "31.6 TiB used · 11 TiB free". Two of them are enough, the third is computed. Sizes are converted automatically and keep the family of the sensor (GiB → TiB, GB → TB). Without a working `entity` (%), the percentage is computed from the sizes
 - `entity_temps`: a list of temperature probes (`sensor.x` or `{ entity, name, max }`), shown below the tiles with the hottest one outlined. `max` is optional: above it, the probe turns red and an alert is shown
 - `entity_net_down`, `entity_net_up` (any unit: B/s, kB/s, MiB/s, Mbit/s…, shown with an automatic prefix)
 - `entity_uptime` (a "Last boot" timestamp or a duration in s, min, h or d)
@@ -64,7 +67,10 @@ entity_cpu: sensor.pve_cpu_used
 entity_cpu_temp: sensor.ipmi_cpu_temp
 entity_ram: sensor.pve_memory_used_percentage
 entity_disk:
-  - { entity: sensor.homenas_data_used_percentage, name: HomeNAS }
+  - entity: sensor.homenas_data_used_percentage
+    name: HomeNAS
+    used: sensor.homenas_data_used_storage
+    available: sensor.homenas_data_available_storage
   - { entity: sensor.ssd_data_used_percentage, name: SSD-DATA }
   - { entity: sensor.ssd_cache_used_percentage, name: SSD-CACHE }
 entity_temps:
