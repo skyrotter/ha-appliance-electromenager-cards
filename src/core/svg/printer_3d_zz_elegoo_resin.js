@@ -25,7 +25,7 @@ const rsScreen = (x, y, w, h, wide, f) => {
   return `<g class="np-on"><path class="rs-th" d="M${x + 5} ${y + 2}v7" stroke-width="4" stroke-linecap="round"/><path d="M${x + 12} ${y + 6}h9" stroke="#c9ccd0" stroke-width="3"/><path d="M${x + w - 9} ${y + 4}h7l-3.5 5Z" fill="#8b9096"/></g>
 <g class="np-menu">${wide ? T(0, 0) + T(1, 0) + T(0, 1, w) + at(C(0, 0), tool) + at(C(1, 0), gear) + at([x + tw * .5, C(0, 1)[1] + th * .08], print) + label(C(0, 0), 7) + label(C(1, 0), 9) + `<path d="M${x + w * .52} ${C(0, 1)[1] + th * .08}h16" stroke="#c9ccd0" stroke-width="2.4" stroke-linecap="round"/>`
     : T(0, 0) + T(1, 0) + T(0, 1) + T(1, 1) + at(C(0, 0), print) + at(C(1, 0), tool) + at(C(0, 1), gear) + at(C(1, 1), info) + [[0, 0, 6], [1, 0, 6], [0, 1, 8], [1, 1, 10]].map(([i, j, ww]) => label(C(i, j), ww)).join("")}</g>
-<g class="bf-txt rs-w" style="--lf:${f}px"><text class="lcd pd-lcd" x="${x + w / 2}" y="${y + h * .5}" text-anchor="middle" dominant-baseline="central" fill="#7ec8e3">OFF</text></g>
+<g class="bf-txt rs-w" style="--lf:${f}px"><text class="lcd pd-lcd" text-rendering="geometricPrecision" x="${x + w / 2}" y="${y + h * .5}" text-anchor="middle" dominant-baseline="central" fill="#7ec8e3">OFF</text></g>
 <g class="p3-bar"><rect x="${x + 3}" y="${y + h * .74}" width="${w - 6}" height="9" rx="4.5" fill="#3a3f47"/><rect class="p3-bar-fill" x="${x + 3}" y="${y + h * .74}" width="${w - 6}" height="9" rx="4.5" fill="#3ddc84"/></g>`;
 };
 /* name plate on the left of the base, read from top to bottom. x, y: its upper left corner, w, h; b: colour of its edge */
@@ -56,7 +56,7 @@ ${rsFx(511, 350, 440, 502, t.wide)}
 <path d="M290 520H435V655L375 682L290 712Z" fill="url(#ID-rsl)"/><path d="M502 520H736V707L502 641Z" fill="url(#ID-rsr)"/><path d="M435 520H462V668L435 655Z" fill="#7f7f85"/><path d="M462 520H472V672L462 668Z" fill="#a9a9af"/><path d="M472 510H502V641L472 672Z" fill="#141416"/>
 <path d="M290 712L375 682L435 655L462 668L472 672L465 693L338 729L290 742Z" fill="#5c5c61"/><path d="M290 722L338 709L472 672L716 720L736 725V740L716 738L465 693L338 729L290 742Z" fill="#434347"/><path d="M472 672L502 641L736 707V725L716 720Z" fill="#4a4a4f"/><path d="M290 736L338 729L465 693L716 738L736 741L728 744H299Z" fill="#232326"/><path d="M290 712L375 682L435 655M502 641L736 707" fill="none" stroke="#a5a5ab" stroke-opacity=".5" stroke-width="1.6"/><path d="M291 520V735M735 520V734" stroke="#2b2b2f" stroke-width="2"/>
 ${rsPlate(305, 527, 47, 174, t.lab, 22, t.lab === "#fff" ? "#a5a5aa" : "#8d8d93")}
-<path d="M627 527H709Q716 527 716 534V702Q716 711 707 708L627 682Q620 680 620 673V534Q620 527 627 527Z" fill="url(#ID-rsglass)"/><path class="pd-scr rs-scr" d="M627 529H709Q714 529 714 534V702Q714 708 708 706L628 680Q622 678 622 672V534Q622 529 627 529Z" stroke-width="3"/>${rsScreen(631, 540, 75, 124, t.wide, 23)}
+<path d="M627 527H709Q716 527 716 534V702Q716 711 707 708L627 682Q620 680 620 673V534Q620 527 627 527Z" fill="url(#ID-rsglass)"/><path class="pd-scr rs-scr" d="M627 529H709Q714 529 714 534V702Q714 708 708 706L628 680Q622 678 622 672V534Q622 529 627 529Z" stroke-width="3"/>${rsScreen(631, 540, 75, 124, t.wide, 21)}
 <rect class="pd-err" x="291" y="10" width="444" height="500" rx="10"/>`,
     RS_DEFS + bfGrad("rsl", "h", t.b1) + bfGrad("rsr", "h", t.b2) + `<clipPath id="ID-rslid"><path d="M305 9H712L736 28V512H290V28Z"/></clipPath>` + pdClip("rsair", 312, 150, 406, 292));
 };
@@ -86,7 +86,7 @@ ${rsFx(516, 360, 428, 488, t.wide)}
 <path d="M294 501H553V690L300 731Q294 728 294 720Z" fill="url(#ID-rsl)"/><path d="M294 501H303V729L298 727Q294 724 294 718Z" fill="#000" fill-opacity=".34"/><path d="M676 501H729V712L676 690Z" fill="url(#ID-rsr)"/><path d="M300 731L553 690H676L729 712V724Q729 738 716 738H308Q303 737 300 731Z" fill="${t.foot}"/><path d="M300 731L553 690H676L729 712" fill="none" stroke="#fff" stroke-opacity=".24" stroke-width="2"/><path d="M300 733Q304 738 310 738H714Q729 738 729 724" fill="none" stroke="#0e0e10" stroke-width="2.6"/>
 <path d="M553 501H676V680Q676 688 668 688H561Q553 688 553 680Z" fill="url(#ID-rsglass)"/><path d="M553 501V680Q553 688 561 688H668Q676 688 676 680V501" fill="none" stroke="#f4f4f6" stroke-width="3"/>
 ${rsPlate(323, 518, 49, 160, t.lab, 7, t.lab === "#fff" ? "#a5a5aa" : "#9a9aa0")}
-<rect class="pd-scr rs-scr" x="561" y="507" width="107" height="173" rx="6" stroke-width="3"/>${rsScreen(570, 516, 89, 140, t.wide, 28)}
+<rect class="pd-scr rs-scr" x="561" y="507" width="107" height="173" rx="6" stroke-width="3"/>${rsScreen(570, 516, 89, 140, t.wide, 25)}
 <rect class="pd-err" x="296" y="4" width="431" height="494" rx="10"/>`,
     RS_DEFS + bfGrad("rsl", "h", t.b3) + bfGrad("rsr", "h", t.b4) + bfGrad("rstop", "v", [[0, "#fff", .16], [.45, "#fff", .4], [1, "#fff", t.wide ? .3 : .74]]) + pdClip("rslid", 296, 4, 431, 496, 9) + pdClip("rsair", 306, 150, 410, 279));
 };
