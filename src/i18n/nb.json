@@ -675,7 +675,10 @@
     "f_ams_humidity": "AMS-fuktsensorer (% eller indeks)",
     "f_ams_temperature": "AMS-temperatursensorer",
     "f_ams_drying": "AMS-tørkesensorer",
-    "f_ams_drying_time": "Sensorer for gjenværende tørketid"
+    "f_ams_drying_time": "Sensorer for gjenværende tørketid",
+    "attention": "Krever tilsyn",
+    "busy": "Opptatt",
+    "f_ams_active": "Sensorer for aktiv spole eller verktøy (samme rekkefølge som spolene)"
   },
   "aquarium": {
     "power": "Effekt",

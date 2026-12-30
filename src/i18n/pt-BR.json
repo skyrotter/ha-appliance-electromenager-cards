@@ -675,7 +675,10 @@
     "f_ams_humidity": "Sensores de umidade do AMS (% ou índice)",
     "f_ams_temperature": "Sensores de temperatura do AMS",
     "f_ams_drying": "Sensores de secagem do AMS",
-    "f_ams_drying_time": "Sensores de tempo de secagem restante"
+    "f_ams_drying_time": "Sensores de tempo de secagem restante",
+    "attention": "Requer atenção",
+    "busy": "Ocupada",
+    "f_ams_active": "Sensores de carretel ou ferramenta ativa (mesma ordem dos carretéis)"
   },
   "aquarium": {
     "power": "Potência",

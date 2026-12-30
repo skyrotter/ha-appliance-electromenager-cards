@@ -675,7 +675,10 @@
     "f_ams_humidity": "Sensori umidità AMS (% o indice)",
     "f_ams_temperature": "Sensori temperatura AMS",
     "f_ams_drying": "Sensori essiccazione AMS",
-    "f_ams_drying_time": "Sensori tempo di essiccazione rimanente"
+    "f_ams_drying_time": "Sensori tempo di essiccazione rimanente",
+    "attention": "Richiede attenzione",
+    "busy": "Occupata",
+    "f_ams_active": "Sensori bobina o utensile attivo (stesso ordine delle bobine)"
   },
   "aquarium": {
     "power": "Potenza",

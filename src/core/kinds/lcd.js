@@ -34,6 +34,9 @@ ApplianceCardBase.prototype._lcdText = function (m) {
     if (m.status === "self_test") return "TEST";
     if (m.status === "paused") return "PAUSE";
     if (m.status === "stopped") return "STOP";
+    if (m.status === "busy") return "BUSY";
+    if (m.status === "attention") return "CHECK";
+    if (m.status === "idle") return "IDLE";
     if (m.status === "finished") return "DONE";
     if (m.status === "failed") return "ERROR";
     if (m.status === "ready") return "READY";

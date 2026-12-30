@@ -270,7 +270,7 @@ ApplianceCardBase.prototype._render = function (m) {
     wrap.style.setProperty("--pr", (frac ?? 1).toFixed(3)); // barre de progression sur l'écran (modèles en photo)
     // couleur du filament : option, sinon bobine AMS active
     const act = (m.ams || []).find((x) => x.active && x.color);
-    wrap.style.setProperty("--fil", c.filament_color || (act ? act.color : "#ff8a1f"));
+    wrap.style.setProperty("--fil", p3Colors(c).length > 1 ? (act ? act.color : p3Colors(c)[0]) : c.filament_color || (act ? act.color : "#ff8a1f"));
     // bobines de l'AMS sur la photo de la P1S (les quatre premières)
     if ((m.ams || []).length) sr.querySelectorAll(".p1-sp").forEach((g, n) => {
       const i = (Number((g.getAttribute("class").match(/p1-sp(\d+)/) || [])[1]) || n + 1) - 1; // numéro de l'emplacement, quel que soit l'ordre du dessin
@@ -564,7 +564,7 @@ ApplianceCardBase.prototype._render = function (m) {
   } else if (kind === "printer_3d" && (m.ams.length || c.camera)) {
     // bobines AMS (clic = détail de la bobine) et bouton caméra
     const cam = typeof c.camera === "string" && hass.states[c.camera] ? c.camera : "";
-    modesEl.innerHTML = (m.ams.length ? `<div class="ams">${m.ams.map((x, i) => `<div class="ams-s${x.empty ? " empty" : ""}${x.active ? " act" : ""}" data-entity="${esc(x.id)}" title="${esc(x.empty ? tr(hass, "ams_empty") : x.name)}" style="--c:${x.color || "transparent"}"><i></i><span><b>${esc(x.empty ? "—" : x.type)}</b>${x.empty ? `${i + 1}` : x.pct != null ? `${fmtNum(hass, x.pct, 0)} %` : esc(tr(hass, "ams_unknown"))}</span></div>`).join("")}</div>` : "")
+    modesEl.innerHTML = (m.ams.length ? `<div class="ams">${m.ams.map((x, i) => `<div class="ams-s${x.empty ? " empty" : ""}${x.active ? " act" : ""}" data-entity="${esc(x.id)}" title="${esc(x.empty ? tr(hass, "ams_empty") : x.name)}" style="--c:${x.color || "transparent"}"><i></i><span><b>${esc(x.empty ? "—" : x.type)}</b>${x.empty || x.plain ? `${i + 1}` : x.pct != null ? `${fmtNum(hass, x.pct, 0)} %` : esc(tr(hass, "ams_unknown"))}</span></div>`).join("")}</div>` : "")
       + (cam ? `<button class="mode-btn cam-btn" data-cam><ha-icon icon="mdi:camera"></ha-icon>${esc(tr(hass, "open_camera"))}</button>` : "");
     const cb = modesEl.querySelector("[data-cam]");
     if (cb) cb.onclick = (ev) => { ev.stopPropagation(); this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId: cam }, bubbles: true, composed: true })); };
@@ -977,7 +977,7 @@ ApplianceCardBase.prototype._render = function (m) {
     if (kind === "towel_dryer" && m.humidity != null) tile("mdi:water-percent", `${fmtNum(hass, m.humidity, 0, 0, c.humidity || c.entity)} %`, lb("humidity"), c.humidity || c.entity);
   }
   if (kind === "printer_3d") {
-    m.fans.forEach((f) => tile("mdi:fan", f.v == null ? "—" : `${fmtNum(hass, f.v, 0, 0, f.id)} %`, lb(`fan_${f.role}`), f.id));
+    m.fans.forEach((f) => tile("mdi:fan", f.v == null ? "—" : `${fmtNum(hass, f.v, 0, 0, f.id)} ${f.u}`, lb(`fan_${f.role}`), f.id));
     m.amsHum.forEach((h) => tile("mdi:water-percent", h.v == null ? "—" : `${fmtNum(hass, h.v, 0, 0, h.id)}${h.pct ? " %" : " / 5"}`, lb("ams_humidity"), h.id, h.lv > 3 ? "warn" : ""));
     p3List(c.ams_temperature).forEach((id) => { const v = num(hass.states[id]); tile("mdi:thermometer", v == null ? "—" : `${fmtNum(hass, v, 0, 0, id)} ${m.tempUnit}`, lb("ams_temperature"), id); });
     p3List(c.ams_drying_time).forEach((id) => { const v = m.amsDry ? parseRemaining(hass.states[id]) : null; tile("mdi:hair-dryer", v > 0 ? fmtDuration(v) : "—", lb("ams_drying_time"), id); });
