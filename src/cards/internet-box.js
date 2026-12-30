@@ -695,7 +695,7 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
 .online .led.bt,.online .ledglow.bt{--ledc:#2f9bff}
 .online .led.breath{animation:ibled 3.2s ease-in-out infinite}
 .lcd,.lcdx{opacity:0;transition:opacity .6s}.online .lcd{opacity:1}
-.lcdi{fill:#4db2ff}.lcdv{fill:#fff;font-family:system-ui,-apple-system,sans-serif;font-weight:700}
+.lcdi{fill:#4db2ff}.lcdv{fill:#fff;font-family:'Helvetica Neue',Arial,sans-serif;font-weight:700}
 .lcdx{fill:#ff3b30}.offline .lcdx{opacity:1;animation:ibblink 1.2s steps(2) infinite}
 .bld{fill:var(--secondary-text-color);opacity:.2}.beam{fill:var(--wifi);opacity:0}.online .beam{opacity:.14}
 .linkv{fill:var(--primary-text-color);font:600 15px/1 system-ui,-apple-system,sans-serif;text-anchor:middle}
@@ -780,7 +780,7 @@ ${UF.css}${UF.panelCss}.udp{margin-top:8px;padding:8px 10px;border-radius:12px;b
 .umr .rt.u{fill:#7c8cff}.umr .rt.d{fill:#22b8ff}.online .umr .rt{animation:ibled var(--spd) ease-in-out infinite}.ufs .umr .row{opacity:.28}.ufs .umr .gen{display:none}.ufs .stick :is(.row,.sep,.sp1){opacity:0}.umr .ledglow{filter:blur(1.4px)}.mastb{display:none}.nobars:not(.w-wan,.w-wifiwan) .mastb{display:inline}.stick .mast path{stroke-width:2.2}:is(.nobars,.w-wan,.w-wifiwan) .stick:not(.mono) .gen{display:none}.bare .stick .mv{transform:translateY(18px)}.bare .stick.mono .mv{transform:translateY(30px)}.bare .sep{display:none}.mono{--dn:#fff}.mono .mast{--dn:#fff}.mono .lcdi,.mono .rt{fill:#fff}:is(.g3,.g4) .mono{--gc:#fff}.umsh{fill:#000;opacity:.5;filter:blur(1.5px)}.umsh.soft{opacity:.2;filter:blur(4.5px)}.unavailable .umr .mini{opacity:.25}.unavailable .umr .photo{filter:grayscale(.5) brightness(.8)}
 .uf.nodev .dev{fill:var(--secondary-text-color);opacity:.3;animation:none}.ufs .linkcut,.ufs .lcdx,.ufs .lcd{display:none}
 /* rack gateways: the front of the device, its ports as on the PoE switch card */
-svg.desk{max-width:calc(560px * var(--illus-scale,1))}.unavailable svg.desk{filter:grayscale(.8) opacity(.6)}.desk .port .led{opacity:1;animation:none;transition:fill .3s}.desk .num{font-family:system-ui,-apple-system,sans-serif;text-anchor:middle}
+svg.desk{max-width:calc(560px * var(--illus-scale,1))}.unavailable svg.desk{filter:grayscale(.8) opacity(.6)}.desk .port .led{opacity:1;animation:none;transition:fill .3s}.desk .num{font-family:'Helvetica Neue',Arial,sans-serif;text-anchor:middle}
 .desk :is(.plug,.selr){opacity:0;transition:opacity .3s}.desk .shut{display:none}.desk .adm0 .shut{display:inline}.desk .up .plug,.desk .sel .selr{opacity:1}.selr{fill:none;stroke:var(--primary-color,#03a9f4);stroke-width:.9}
 ${UFR.css}
 ${AIR.css}${UFR.dead}.dead .ufd *,.dead .desk .port .led{opacity:0!important;animation:none!important}
