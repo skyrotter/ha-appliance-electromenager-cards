@@ -678,7 +678,17 @@
     "f_ams_drying_time": "Sensorer for gjenværende tørketid",
     "attention": "Krever tilsyn",
     "busy": "Opptatt",
-    "f_ams_active": "Sensorer for aktiv spole eller verktøy (samme rekkefølge som spolene)"
+    "f_ams_active": "Sensorer for aktiv spole eller verktøy (samme rekkefølge som spolene)",
+    "f_ams_colors": "Sensorer for spolenes farge (samme rekkefølge som spolene)",
+    "f_ams_connected": "Sensor for AMS eller CANVAS tilkoblet",
+    "uv_led": "UV-LED",
+    "vat": "Resinkar",
+    "release_film": "FEP-film",
+    "film_worn": "FEP-film utslitt",
+    "f_release_film": "Sensor for bruk av FEP-film (resin)",
+    "f_release_film_max": "Sensor for grense for FEP-film (resin)",
+    "f_vat_target": "Sensor for måltemperatur i resinkar",
+    "f_vat_heating": "Sensor for oppvarming av resinkar"
   },
   "aquarium": {
     "power": "Effekt",

@@ -27,7 +27,7 @@ bed_temperature: sensor.a1_bed_temperature
 program: sensor.a1_task_name
 power: sensor.printer_plug_power
 filament_color: "#ff8a1f"
-model: a1                   # optional: a1 / x1c / h2d / p1s / mk4 / mk3 / neptune4pro / kobrax (photo), x1c_svg / h2d_svg / k2pro_svg (drawing), other Bambu Lab, Prusa and Creality printers: see below
+model: a1                   # optional: a1 / x1c / h2d / p1s / mk4 / mk3 / neptune4pro / kobrax (photo), x1c_svg / h2d_svg / k2pro_svg (drawing), other Bambu Lab, Prusa, Elegoo and Creality printers: see below
 light: light.a1_chamber_light  # optional: toolhead light (A1 photo)
 ```
 
@@ -233,6 +233,218 @@ ams_active:
   - binary_sensor.workshop_xl_tool_3_active
   - binary_sensor.workshop_xl_tool_4_active
   - binary_sensor.workshop_xl_tool_5_active
+```
+
+The entity names above are examples: pick yours in the visual editor.
+
+## Elegoo printers, drawn
+
+Seen from the front, to the proportions of the real ones. `neptune4pro` is still the photo of that printer; its drawing is `neptune4pro_svg`.
+
+![Elegoo Centauri Carbon and Centauri Carbon 2, with one spool and with CANVAS](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/elegoo-range.webp)
+
+| Printer | `model` |
+|---|---|
+| Centauri Carbon | `centauricarbon_svg` |
+| Centauri Carbon with CANVAS | `centauricarbon_canvas_svg` |
+| Centauri Carbon 2 | `centauricarbon2_svg` |
+| Centauri Carbon 2 Combo (CANVAS and hood) | `centauricarbon2_combo_svg` |
+| Neptune 4 | `neptune4_svg` |
+| Neptune 4 Pro | `neptune4pro_svg` |
+| Neptune 4 Plus | `neptune4plus_svg` |
+| Mars 5, Mars 5 Ultra, Saturn 4, Saturn 4 Ultra, Saturn 4 Ultra 16K and seven other resin printers | see [below](#resin-printers-mars-saturn-and-jupiter) |
+
+The card keeps its height in every state. While a print waits, the progress bar stays at its value in a calm colour.
+
+### Centauri Carbon and Centauri Carbon 2
+
+They follow the [Elegoo printers integration](https://github.com/danielcherubini/elegoo-homeassistant), a custom repository in HACS. It has two sensors, print status and current status. Set one as `entity` and the other as `stage`, in any order: the one that says more is shown. With print status alone the card works too.
+
+![Elegoo Centauri Carbon 2: idle, homing, leveling, printing, pausing, paused, resonance testing, filament unloading, unload fault, stopped, complete, error](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/elegoo-states.webp)
+
+| Print status | Screen | Drawing |
+|---|---|---|
+| `idle` | READY | empty bed, dark chamber |
+| `printing`, `print_started` | progress | the head moves, the nozzle glows, the part grows |
+| `homing_completed`, `auto_leveling_completed`, `preheating_completed`, `resonance_testing_completed` | progress | the same: the printer keeps one of these for the rest of the print |
+| `preheating` | HEAT | hot nozzle, warm bed |
+| `homing`, `leveling`, `printers_checking`, `file_checking` | HOME, LEVEL, CHECK, FILE | a mark for each; the bed is probed, the head travels or waits |
+| `loading`, `auto_feeding`, `filament_unloading` | LOAD, UNLOAD | filament goes in or out at the head |
+| `resonance_testing` | SHAKE | the head shakes |
+| `pausing`, `paused`, `resuming` | PAUSE, RESUME | marks for the two passages, the print waits |
+| `stopping`, `stopped`, `complete`, `error` | STOP, DONE, ERROR | unfinished part, finished part, loose part and red screen |
+| `recovery`, `printing_recovery` | RESUME | a circular arrow |
+| `filament_unload_paused`, `filament_unload_abnormal` | UNLOAD, JAM | paused; or a fault, in red |
+| `dropping`, `lifting` | progress | resin printers: see [below](#resin-printers-mars-saturn-and-jupiter) |
+| `unrecognized` | progress or ? | printing when there is progress, else a question mark |
+
+| Current status | Screen | Drawing |
+|---|---|---|
+| `idle`, `printing`, `homing`, `leveling`, `stopping`, `stopped`, `recovery` | as above | as above |
+| `file_transferring` | FILE | a sheet with an arrow |
+| `loading_unloading` | SWAP | two arrows |
+| `input_shaping`, `pid_tuning`, `devices_testing` | SHAKE, PID, CHECK | the head shakes; nozzle and bed heat in turns; a tick |
+| `exposure_testing` | UV | light under the head |
+
+The status line uses the words of the integration, in your language. When one sensor says complete or stopped and the other says printing with progress between 1 and 99 %, the card shows a print. These rules are used only for an Elegoo model or an entity of this integration.
+
+| Option | Entity | In the drawing |
+|---|---|---|
+| `temperature`, `bed_temperature` | nozzle and bed temperature | the nozzle glows above 50 °C, the bed above 40 °C |
+| `light` | chamber light | the light bar and the chamber |
+| `fans` | model fan, auxiliary fan, enclosure fan | air at the nozzle, from the left wall and at the rear grille |
+| `print_error` | print error, or the reason of the error | a warning sign, the reason under the name |
+| `ams` | CANVAS: material of the four slots, in order | the four spools and their tubes; empty when the integration says so |
+| `ams_colors` | CANVAS: colour of the four slots, same order | their colours |
+| `ams_active` | CANVAS: active slot (one sensor, `00` to `03`) | a frame around the spool, its colour for the print |
+| `ams_connected` | CANVAS: connected | spools dimmed, a pulled plug |
+| `ams_model` | none | CANVAS is also drawn when `ams` lists more than one slot; `none` leaves it out |
+
+No straight front photo of a Centauri Carbon with CANVAS was found: it is put together from the front photos of the printer and of the Centauri Carbon 2 Combo, and the way of the tubes from a photo at an angle.
+
+```yaml
+type: custom:appliance-printer-3d-card
+name: Centauri Carbon 2
+model: centauricarbon2_combo_svg
+entity: sensor.workshop_centauri_print_status
+stage: sensor.workshop_centauri_current_status
+progress: sensor.workshop_centauri_percent_complete
+temperature: sensor.workshop_centauri_nozzle_temperature
+bed_temperature: sensor.workshop_centauri_bed_temperature
+light: light.workshop_centauri_chamber_light
+print_error: sensor.workshop_centauri_print_error
+fans:
+  - fan.workshop_centauri_model_fan
+  - fan.workshop_centauri_auxiliary_fan
+  - fan.workshop_centauri_enclosure_fan
+ams:
+  - sensor.workshop_centauri_slot_1_material
+  - sensor.workshop_centauri_slot_2_material
+  - sensor.workshop_centauri_slot_3_material
+  - sensor.workshop_centauri_slot_4_material
+ams_colors:
+  - sensor.workshop_centauri_slot_1_color
+  - sensor.workshop_centauri_slot_2_color
+  - sensor.workshop_centauri_slot_3_color
+  - sensor.workshop_centauri_slot_4_color
+ams_active:
+  - sensor.workshop_centauri_active_slot
+ams_connected: binary_sensor.workshop_centauri_canvas_connected
+```
+
+### Neptune 4, Neptune 4 Pro and Neptune 4 Plus
+
+![Elegoo Neptune 4, Neptune 4 Pro and Neptune 4 Plus while printing; Neptune 4 Pro paused, complete and with an error](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/elegoo-neptune.webp)
+
+They run Klipper: use the [Moonraker integration](https://github.com/marcolivierarsenault/moonraker-home-assistant). Set its print state as `entity`.
+
+The frame and the base of the plain Neptune 4 are taken from the Neptune 4 Pro: no sharp straight front photo of the plain one was found.
+
+| Print state | Screen | Drawing |
+|---|---|---|
+| `standby` | READY and the four keys | the printer at rest |
+| `printing` | progress | the head moves, the nozzle glows, the part grows |
+| `paused` | PAUSE | the print waits, nothing moves |
+| `complete` | DONE, green | finished part, head at the side |
+| `cancelled` | STOP | unfinished part, head at the side |
+| `error` | ERROR on a red screen | the part has come loose |
+
+| Option | Entity | In the drawing |
+|---|---|---|
+| `temperature`, `bed_temperature` | nozzle and bed temperature | the nozzle glows above 50 °C, the bed above 40 °C |
+| `fans` | fan at the nozzle, then the four fans behind the beam, in this order | air at the nozzle, and from the bar behind the beam |
+| `light` | a light of the printer | a lamp under the top beam, drawn only with this option |
+
+```yaml
+type: custom:appliance-printer-3d-card
+name: Neptune 4 Pro
+model: neptune4pro_svg
+entity: sensor.workshop_neptune_current_print_state
+progress: sensor.workshop_neptune_progress
+temperature: sensor.workshop_neptune_extruder_temperature
+bed_temperature: sensor.workshop_neptune_bed_temperature
+fans:
+  - sensor.workshop_neptune_fan_speed
+```
+
+The entity names above are examples: pick yours in the visual editor.
+
+### Resin printers: Mars, Saturn and Jupiter
+
+![Twelve Elegoo resin printers while printing](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/elegoo-resin.webp)
+
+They follow the [Elegoo printers integration](https://github.com/danielcherubini/elegoo-homeassistant) too. How well it supports each printer is its own statement:
+
+| Printer | `model` | In the integration |
+|---|---|---|
+| Mars 5 | `mars5_svg` | supported |
+| Mars 5 Ultra | `mars5ultra_svg` | supported |
+| Saturn 4 | `saturn4_svg` | supported |
+| Saturn 4 Ultra | `saturn4ultra_svg` | supported |
+| Saturn 4 Ultra 16K | `saturn4ultra16k_svg` | supported, with the vat heater |
+| Mars 3 | `mars3_svg` | beta |
+| Mars 4 Ultra | `mars4ultra_svg` | beta |
+| Saturn 2 | `saturn2_svg` | beta |
+| Saturn 3 Ultra | `saturn3ultra_svg` | beta |
+| Jupiter | `jupiter_svg` | beta |
+| Jupiter SE | `jupiterse_svg` | beta |
+| Jupiter 2 | `jupiter2_svg` | limited, see below |
+
+![Elegoo Saturn 4 Ultra: idle, printing, lifting, dropping, exposure testing, file checking, paused, stopped, complete, recovery, error, unavailable](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/elegoo-resin-states.webp)
+
+The lid is see-through on all of them, so the plate and the part that hangs from it move behind it. The outline never changes.
+
+| Print status or current status | Screen | Drawing |
+|---|---|---|
+| `idle` | menu | plate at the top, no part |
+| `printing` | progress | a layer cures: UV light under the plate, higher with the progress |
+| `lifting` | progress | the plate goes up, resin drips |
+| `dropping` | progress | the plate goes down to the film |
+| `homing`, `leveling` | HOME, LEVEL | the plate travels down; it meets the film |
+| `file_checking`, `file_transferring` | FILE | a sheet with a tick, or with an arrow |
+| `loading`, `preheating` | LOAD, HEAT | an arrow; warm air above the vat |
+| `devices_testing`, `exposure_testing` | CHECK, UV | the plate moves a little at the top; UV light with the plate away |
+| `pausing`, `paused` | PAUSE | the plate goes up, then waits above the vat |
+| `stopping`, `stopped` | STOP | the same, then an unfinished part at the top |
+| `recovery`, `printing_recovery` | RESUME | the plate goes back down |
+| `complete` | DONE, green | finished part at the top |
+| `error` | ERROR, red | the part has come off, red lid, a warning sign |
+| `unavailable` | none | dimmed, no connection |
+
+| Option | Entity | In the card |
+|---|---|---|
+| `temperature` | UV LED temperature | tile "UV LED"; above 50 °C a warm glow under the vat |
+| `release_film`, `release_film_max` | release film use and its limit | tile with both numbers; a line on the film, orange from 80 %, red with an alert at the limit |
+| `bed_temperature`, `vat_target` | vat temperature and target (Saturn 4 Ultra 16K, Jupiter 2) | tile "Vat" with both |
+| `vat_heating` | vat heating (same two) | warm air above the vat |
+| `current_layer`, `total_layers`, `remaining`, `progress` | layer, time and progress | tiles, and the height of the plate |
+| `print_error` | print error, or its reason | a warning sign, the reason under the name |
+| `light` | chamber light (Jupiter 2 only, a binary sensor) | the lamp behind the window |
+| `camera` | camera | the video of the printer, as for the other printers |
+| `filament_color` | none | colour of the resin |
+
+These printers have no nozzle, no heated bed and no fan sensors, and only the Jupiter 2 reports a light: without that sensor the drawing leaves it off.
+
+Jupiter 2: the integration reads it over Wi-Fi only. It gives no error codes, and its light can be read but not switched. Some firmware versions stop answering when a print is started, paused or stopped from Home Assistant; read the notes of the integration before you use its buttons.
+
+```yaml
+type: custom:appliance-printer-3d-card
+name: Saturn 4 Ultra 16K
+model: saturn4ultra16k_svg
+entity: sensor.workshop_saturn_print_status
+stage: sensor.workshop_saturn_current_status
+progress: sensor.workshop_saturn_percent_complete
+remaining: sensor.workshop_saturn_remaining_print_time
+current_layer: sensor.workshop_saturn_current_layer
+total_layers: sensor.workshop_saturn_total_layers
+temperature: sensor.workshop_saturn_uv_led_temperature
+release_film: sensor.workshop_saturn_release_film
+release_film_max: sensor.workshop_saturn_release_film_max
+bed_temperature: sensor.workshop_saturn_vat_temperature
+vat_target: sensor.workshop_saturn_vat_target_temperature
+vat_heating: binary_sensor.workshop_saturn_vat_heating
+print_error: sensor.workshop_saturn_print_error
+filament_color: "#c9ced4"
 ```
 
 The entity names above are examples: pick yours in the visual editor.

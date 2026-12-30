@@ -678,7 +678,17 @@
     "f_ams_drying_time": "Senzori timp de uscare rămas",
     "attention": "Necesită atenție",
     "busy": "Ocupată",
-    "f_ams_active": "Senzori bobină sau unealtă activă (aceeași ordine ca bobinele)"
+    "f_ams_active": "Senzori bobină sau unealtă activă (aceeași ordine ca bobinele)",
+    "f_ams_colors": "Senzori culoare bobine (aceeași ordine ca bobinele)",
+    "f_ams_connected": "Senzor AMS sau CANVAS conectat",
+    "uv_led": "LED UV",
+    "vat": "Cuvă",
+    "release_film": "Folie FEP",
+    "film_worn": "Folie FEP uzată",
+    "f_release_film": "Senzor utilizare folie FEP (rășină)",
+    "f_release_film_max": "Senzor limită folie FEP (rășină)",
+    "f_vat_target": "Senzor temperatură țintă a cuvei (rășină)",
+    "f_vat_heating": "Senzor încălzire a cuvei (rășină)"
   },
   "aquarium": {
     "power": "Putere",

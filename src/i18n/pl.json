@@ -678,7 +678,17 @@
     "f_ams_drying_time": "Czujniki pozostałego czasu suszenia",
     "attention": "Wymaga uwagi",
     "busy": "Zajęta",
-    "f_ams_active": "Czujniki aktywnej szpuli lub narzędzia (kolejność jak szpule)"
+    "f_ams_active": "Czujniki aktywnej szpuli lub narzędzia (kolejność jak szpule)",
+    "f_ams_colors": "Czujniki koloru szpul (kolejność jak szpule)",
+    "f_ams_connected": "Czujnik połączenia AMS lub CANVAS",
+    "uv_led": "Dioda UV",
+    "vat": "Zbiornik",
+    "release_film": "Folia FEP",
+    "film_worn": "Folia FEP zużyta",
+    "f_release_film": "Czujnik zużycia folii FEP (żywica)",
+    "f_release_film_max": "Czujnik limitu folii FEP (żywica)",
+    "f_vat_target": "Czujnik temperatury docelowej zbiornika (żywica)",
+    "f_vat_heating": "Czujnik podgrzewania zbiornika (żywica)"
   },
   "aquarium": {
     "power": "Moc",

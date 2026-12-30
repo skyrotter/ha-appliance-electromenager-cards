@@ -678,7 +678,17 @@
     "f_ams_drying_time": "Sensores de tempo de secagem restante",
     "attention": "Requer atenção",
     "busy": "Ocupada",
-    "f_ams_active": "Sensores de carretel ou ferramenta ativa (mesma ordem dos carretéis)"
+    "f_ams_active": "Sensores de carretel ou ferramenta ativa (mesma ordem dos carretéis)",
+    "f_ams_colors": "Sensores de cor dos carretéis (mesma ordem dos carretéis)",
+    "f_ams_connected": "Sensor de AMS ou CANVAS conectado",
+    "uv_led": "LED UV",
+    "vat": "Tanque",
+    "release_film": "Película FEP",
+    "film_worn": "Película FEP gasta",
+    "f_release_film": "Sensor de uso da película FEP (resina)",
+    "f_release_film_max": "Sensor de limite da película FEP (resina)",
+    "f_vat_target": "Sensor de temperatura alvo do tanque (resina)",
+    "f_vat_heating": "Sensor de aquecimento do tanque (resina)"
   },
   "aquarium": {
     "power": "Potência",

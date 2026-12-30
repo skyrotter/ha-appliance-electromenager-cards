@@ -117,6 +117,9 @@ function parseRemaining(st) {
   }
   const m = v.match(/^(\d+):(\d{2})(?::(\d{2}))?$/);
   if (m) return (+m[1]) * 60 + (+m[2]) + (m[3] ? +m[3] / 60 : 0);
+  // « 1h 2m », « 45m »
+  const t = v.trim().match(/^(?=\d)(?:(\d+)\s?d\s*)?(?:(\d+)\s?h\s*)?(?:(\d+)\s?m(?:in)?\s*)?(?:(\d+)\s?s)?$/i);
+  if (t && /[a-z]/i.test(v)) return (+t[1] || 0) * 1440 + (+t[2] || 0) * 60 + (+t[3] || 0) + (+t[4] || 0) / 60;
   const n = parseFloat(v);
   if (!Number.isFinite(n)) return null;
   const u = String(a.unit_of_measurement || "min").toLowerCase();

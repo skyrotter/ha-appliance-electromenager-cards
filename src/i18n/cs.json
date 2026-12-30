@@ -678,7 +678,17 @@
     "f_ams_drying_time": "Senzory zbývající doby sušení",
     "attention": "Vyžaduje pozornost",
     "busy": "Zaneprázdněná",
-    "f_ams_active": "Senzory aktivní cívky nebo nástroje (stejné pořadí jako cívky)"
+    "f_ams_active": "Senzory aktivní cívky nebo nástroje (stejné pořadí jako cívky)",
+    "f_ams_colors": "Senzory barvy cívek (stejné pořadí jako cívky)",
+    "f_ams_connected": "Senzor připojení AMS nebo CANVAS",
+    "uv_led": "UV LED",
+    "vat": "Vanička",
+    "release_film": "FEP fólie",
+    "film_worn": "FEP fólie opotřebená",
+    "f_release_film": "Senzor využití FEP fólie (pryskyřice)",
+    "f_release_film_max": "Senzor limitu FEP fólie (pryskyřice)",
+    "f_vat_target": "Senzor cílové teploty vaničky (pryskyřice)",
+    "f_vat_heating": "Senzor ohřevu vaničky (pryskyřice)"
   },
   "aquarium": {
     "power": "Výkon",
