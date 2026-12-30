@@ -4114,7 +4114,7 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  e=mkAq({entity_co2:'sensor.aqc',entity_illuminance:'sensor.aql',show_tiles:false,language:'en'},[mk('sensor.aqc',500,{unit_of_measurement:'ppm'}),mk('sensor.aql',28,{unit_of_measurement:'lx'})]);
  ok('air quality illuminance: show_tiles false hides .hero-extra',getComputedStyle(e.shadowRoot.querySelector('.hero-extra')).display==='none');
  e.remove();}
-// EV charger: drawn wall chargers (Ohme, zappi, Pod Point, Tesla, Wallbox)
+// EV charger: drawn wall chargers (Ohme, zappi, Pod Point, Tesla, Wallbox, Octopus)
 {const mkEv=(cfg,st)=>{const e=document.createElement('appliance-ev-charger-card');e.setConfig({entity_status:'sensor.evs',entity_power:'sensor.evp',animations:false,language:'en',...cfg});document.getElementById('g').appendChild(e);e.hass=hassOf(st,'en');return e;};
  const evSt=(s,w=0)=>[mk('sensor.evs',s),mk('sensor.evp',w,{unit_of_measurement:'W'})];
  // the states each integration reports, one line per picture
@@ -4124,9 +4124,10 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
    ['Paused','Charge stopping','Finishing','Charging stopped','Session stopped'],['Charging'],['Importing'],['Boosting'],['Completed','EV is full'],['EV preconditioning'],['Phase switching in progress','Restarting'],['Zappi locked'],FAULTS],
   pod:[['available','idle'],['pending'],['charging'],['charge-override'],['suspended-ev'],['suspended-evse'],['waiting-for-schedule'],['connected-waiting-for-schedule'],['out-of-service']],
   tesla:[['booting'],['not_connected'],['connected','ready'],['negotiating'],['error'],['charging_finished'],['waiting_car'],['charging_reduced'],['charging']],
-  wallbox:[['Charging'],['Discharging'],['Paused'],['Scheduled'],['Waiting for car demand','Waiting'],['Disconnected'],['Error'],['Ready'],['Locked'],['Locked, car connected'],['Updating'],['Waiting in queue by Power Sharing','Waiting in queue by Power Boost'],['Waiting MID failed','Waiting MID safety margin exceeded'],['Waiting in queue by Eco-Smart']]};
+  wallbox:[['Charging'],['Discharging'],['Paused'],['Scheduled'],['Waiting for car demand','Waiting'],['Disconnected'],['Error'],['Ready'],['Locked'],['Locked, car connected'],['Updating'],['Waiting in queue by Power Sharing','Waiting in queue by Power Boost'],['Waiting MID failed','Waiting MID safety margin exceeded'],['Waiting in queue by Eco-Smart']],
+  octopus:[['AUTHENTICATION_PENDING'],['AUTHENTICATION_FAILED'],['AUTHENTICATION_COMPLETE'],['TEST_CHARGE_IN_PROGRESS'],['TEST_CHARGE_FAILED'],['SMART_CONTROL_NOT_AVAILABLE','TEST_CHARGE_NOT_AVAILABLE'],['SETUP_COMPLETE'],['SMART_CONTROL_CAPABLE'],['SMART_CONTROL_IN_PROGRESS'],['BOOSTING'],['SMART_CONTROL_OFF'],['LOST_CONNECTION'],['RETIRED']]};
  const M={ohme:['ohme_epod','ohme_home_pro'],zappi:['zappi','zappi_black','zappi_tethered','zappi_tethered_black'],pod:['pod_point_solo_3','pod_point_solo_3_tethered'],
-  tesla:['','_black','_silver','_blue','_red'].map((x)=>'tesla_wall_connector'+x),wallbox:['wallbox_pulsar_plus','wallbox_pulsar_plus_white','wallbox_copper_sb','wallbox_commander_2']};
+  tesla:['','_black','_silver','_blue','_red'].map((x)=>'tesla_wall_connector'+x),wallbox:['wallbox_pulsar_plus','wallbox_pulsar_plus_white','wallbox_copper_sb','wallbox_commander_2'],octopus:['octopus_charge','octopus_charge_tethered']};
  // what can be seen without movement: colour, opacity and drawing of every part
  const look=(e)=>[...e.shadowRoot.querySelectorAll('.evx *,.evb,.evb *,.plugged-cable,.flow')].map((n)=>{const c=getComputedStyle(n);return c.display==='none'?'-':[c.fill,c.stroke,c.opacity,c.strokeDasharray,n.getAttribute('d')||'',n.children.length?'':n.textContent].join()}).join('|');
  const place=(e)=>{const g=e.shadowRoot.querySelector('.evx'),b=g.querySelector('.body').getBBox();return [e.shadowRoot.getElementById('svg').getAttribute('viewBox'),g.getAttribute('transform'),b.x,b.y,b.width,b.height,e.shadowRoot.querySelector('.evb').getAttribute('transform')].join()};
@@ -4134,7 +4135,7 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  for(const f in M)for(const m of M[f]){
   const groups=[...T[f],['unavailable','unknown']],seen=new Map();let e=mkEv({charger_model:m},evSt(groups[0][0])),p0=place(e);
   // widest numbers and Verdana: every word stays inside its own surface, 0.7 px clear on each side
-  for(const g of groups){let first='';for(const s of g){e.hass=hassOf(evSt(s,/charg|import|boost/i.test(s)?22000:0),'en');const l=look(e);if(!first){first=l;if(seen.has(l))badDiff.push(`${m}: ${s} = ${seen.get(l)}`);seen.set(l,s);}else if(l!==first)badSame.push(`${m}: ${s}`);
+  for(const g of groups){let first='';for(const s of g){e.hass=hassOf(evSt(s,(f==='octopus'?/^BOOSTING/:/charg|import|boost/i).test(s)?22000:0),'en');const l=look(e);if(!first){first=l;if(seen.has(l))badDiff.push(`${m}: ${s} = ${seen.get(l)}`);seen.set(l,s);}else if(l!==first)badSame.push(`${m}: ${s}`);
    if(place(e)!==p0)badPlace.push(`${m}: ${s}`);if(e.shadowRoot.getElementById('svg').getAnimations({subtree:true}).length)badAnim.push(`${m}: ${s}`);}}
   e.hass=hassOf(evSt(f==='ohme'?'charging':'Charging',22000),'en');
   const px=e.shadowRoot.querySelector('.evx').getScreenCTM().a,box=(q)=>{const n=e.shadowRoot.querySelector(q);return n?n.getBBox():null};
@@ -4151,6 +4152,14 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  ok('EV charger drawn: status tile in the words of the integration',[...r.querySelectorAll('.stat .v')].some((v)=>v.textContent==='Charging'),r.getElementById('stats').textContent);
  e.hass=hassOf(evSt('Something new',0),'en'); ok('EV charger drawn: a state that is not in the list falls back to the words of the card',r.getElementById('svg').dataset.k==='idle',r.getElementById('svg').dataset.k);
  e.remove();
+ // Octopus Charge: its states do not say whether power flows, entity_power does
+ {const x=mkEv({charger_model:'octopus_charge'},evSt('SMART_CONTROL_IN_PROGRESS',0)),v=x.shadowRoot.getElementById('svg'),at=(s,w)=>{x.hass=hassOf(evSt(s,w),'en');return ['charging','plugged','disconnected'].find((k)=>v.classList.contains(k))+v.style.getPropertyValue('--lc')};
+  const a=[at('SMART_CONTROL_IN_PROGRESS',0),at('SMART_CONTROL_IN_PROGRESS',7200),at('BOOSTING',0),at('SMART_CONTROL_OFF',7200),at('SMART_CONTROL_OFF',0)],seen=T.octopus.map(([s])=>{at(s,7200);return look(x)});x.remove();
+  const y=mkEv({charger_model:'octopus_charge',entity_power:''},evSt('SMART_CONTROL_IN_PROGRESS')),b=y.shadowRoot.getElementById('svg').getAttribute('class');y.remove();
+  const z=mkEv({charger_model:'octopus_charge_tethered',entity_plugged:'binary_sensor.evc'},[...evSt('LOST_CONNECTION'),mk('binary_sensor.evc','on')]),d=z.shadowRoot.getElementById('svg').dataset.k;z.remove();
+  ok('EV charger Octopus: energy flows only when the power says so',a.join()==='plugged#ffffff,charging#2be86a,plugged#ffffff,charging#2be86a,disconnected#a35cff'&&/plugged/.test(b)&&!/charging/.test(b),a.join()+' '+b);
+  ok('EV charger Octopus: the signs stay while power flows (only the two failures, and the two states without a sign, look alike then)',new Set(seen).size===T.octopus.length-2,new Set(seen).size);
+  ok('EV charger Octopus: entity_plugged puts the cable in the car when the connection is lost',d==='offline_car',d);}
  e=mkEv({charger_model:'tesla_wall_connector',entity_plugged:'binary_sensor.evc'},[...evSt('error'),mk('binary_sensor.evc','on')]); ok('EV charger drawn: entity_plugged puts the cable in the car during a fault',e.shadowRoot.getElementById('svg').classList.contains('plugged')&&e.shadowRoot.getElementById('svg').dataset.k==='error'); e.remove();
  e=mkEv({charger_model:'ohme_epod',entity_status:''},[mk('sensor.evp',7000,{unit_of_measurement:'W'})]); let k1=e.shadowRoot.getElementById('svg').dataset.k; e.hass=hassOf([mk('sensor.evp','unavailable')],'en'); ok('EV charger drawn: works from the power alone',k1==='charging'&&e.shadowRoot.getElementById('svg').dataset.k==='off',k1); e.remove();
  e=mkEv({charger_model:'wallbox_copper_sb',car_model:'tesla_y'},evSt('Charging',7200)); ok('EV charger drawn: also beside a photo car',!!e.shadowRoot.querySelector('svg.photo .evx')&&!e.shadowRoot.querySelector('.hang')); e.remove();

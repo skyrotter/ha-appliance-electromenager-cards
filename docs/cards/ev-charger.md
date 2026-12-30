@@ -34,7 +34,7 @@ Cut-out photos of real cars on a Legrand Green'up pedestal, with the same animat
 
 Real chargers, drawn from the front. Choose one with `charger_model` and give `entity_status` the status sensor of its integration. They work with the drawn car, `car_image` and the photo cars (`car_model`).
 
-<p align="center"><img src="../ev-chargers.webp" width="720" alt="Ohme, zappi, Pod Point, Tesla and Wallbox chargers while charging"></p>
+<p align="center"><img src="../ev-chargers.webp" width="720" alt="Ohme, zappi, Pod Point, Tesla, Wallbox and Octopus chargers while charging"></p>
 
 | `charger_model` | Charger | Integration |
 |---|---|---|
@@ -48,10 +48,11 @@ Real chargers, drawn from the front. Choose one with `charger_model` and give `e
 | `wallbox_pulsar_plus`, `wallbox_pulsar_plus_white` | Wallbox Pulsar Plus, black or white | [Wallbox](https://www.home-assistant.io/integrations/wallbox/) |
 | `wallbox_copper_sb` | Wallbox Copper SB (socket) | same |
 | `wallbox_commander_2` | Wallbox Commander 2 | same |
+| `octopus_charge`, `octopus_charge_tethered` | Octopus Charge (Octopus Energy, UK), socket or fixed cable | [Octopus Energy](https://github.com/BottlecapDave/HomeAssistant-OctopusEnergy) (HACS), see [below](#octopus-charge) |
 
 Every state of the integration has its own picture, also without movement: the light of the charger, the cable (in the car or on the charger), the energy in the cable, the screen if there is one, and a small sign beside the charger. States with the same meaning share a picture. `unavailable` and `unknown` make the charger pale, with a question mark. The charger keeps its size and place.
 
-<p align="center"><img src="../ev-chargers-states.webp" width="720" alt="Every state of the Ohme Home Pro and the Tesla Wall Connector"></p>
+<p align="center"><img src="../ev-chargers-states.webp" width="720" alt="Every state of the Ohme Home Pro, the Tesla Wall Connector and the Octopus Charge"></p>
 
 | Integration | State | Light | Sign |
 |---|---|---|---|
@@ -106,6 +107,19 @@ Every state of the integration has its own picture, also without movement: the l
 | | `Updating` | white, flashing (Copper SB and Commander 2: green) | round arrow |
 | | `Waiting MID failed`, `Waiting MID safety margin exceeded` | orange, flashing | meter |
 | | `Error` | red | ! |
+| **Octopus** | `AUTHENTICATION_PENDING` | white, flashing | two arrows |
+| | `AUTHENTICATION_COMPLETE` | white, flashing | hourglass |
+| | `AUTHENTICATION_FAILED` | white, flashing | ! |
+| | `TEST_CHARGE_IN_PROGRESS` | white | meter |
+| | `TEST_CHARGE_FAILED` | purple | ! |
+| | `SETUP_COMPLETE` | purple | tick |
+| | `SMART_CONTROL_NOT_AVAILABLE`, `TEST_CHARGE_NOT_AVAILABLE` | purple | |
+| | `SMART_CONTROL_CAPABLE` | white | |
+| | `SMART_CONTROL_IN_PROGRESS` | white; green once power flows | clock |
+| | `BOOSTING` | green | arrows up |
+| | `SMART_CONTROL_OFF` | purple | pause |
+| | `LOST_CONNECTION` | amber, flashing when `entity_plugged` is on | no signal |
+| | `RETIRED` | off | cross |
 
 - The light colours follow the makers' manuals where these name them.
 - When a state does not say whether the cable is in the car (a fault, for example), `entity_plugged` decides.
@@ -154,6 +168,25 @@ charger_model: wallbox_pulsar_plus
 entity_status: sensor.my_wallbox_status_description
 entity_power: sensor.my_wallbox_charging_power
 max_power: 7400
+```
+
+### Octopus Charge
+
+`entity_status` is the **Intelligent State** sensor of the Octopus Energy integration, for homes on Intelligent Octopus Go. It says what Octopus's smart control does, not whether the car is charging: `SMART_CONTROL_IN_PROGRESS` means « scheduled or charging ». So on this model:
+
+- `entity_power` decides whether energy flows (above 50 W), in every state. Take a meter or a clamp on the charger's circuit: the integration has no sensor for the live power of the charger.
+- Without `entity_power`, `SMART_CONTROL_IN_PROGRESS` shows the plugged-in car with a clock, and only `BOOSTING` shows energy.
+- `entity_plugged` puts the cable in the car or on the wall, where you have such a sensor.
+- The light follows Octopus's own list: purple standby, white with the car connected, green charging, amber offline.
+- The **Is dispatching** sensor tells when Octopus has planned a charge, not what the charger does. Do not use it for `entity_plugged`.
+
+```yaml
+# Octopus Charge
+type: custom:appliance-ev-charger-card
+name: Octopus Charge
+charger_model: octopus_charge
+entity_status: sensor.octopus_energy_my_charger_intelligent_state
+entity_power: sensor.my_charger_circuit_power
 ```
 
 The entity names are examples: take the ones of your own integration.

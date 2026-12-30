@@ -51,10 +51,13 @@ const KIND = {
   // wallbox (built in): sensor « Status description »
   wallbox: evWords({ idle: 'ready', dark: 'disconnected', wait: 'waiting|waiting for car demand', sched: 'scheduled', paused: 'paused', charging: 'charging', discharging: 'discharging', locked: 'locked', locked_car: 'locked, car connected', update: 'updating', error: 'error',
     queue: 'waiting in queue by power sharing|waiting in queue by power boost', sun: 'waiting in queue by eco smart', meter: 'waiting mid failed|waiting mid safety margin exceeded' }),
+  // octopus_energy (community, BottlecapDave): « Intelligent State ». It says what the smart control does, not whether power flows
+  octopus: evWords({ auth: 'authentication pending', setup: 'authentication complete', auth_error: 'authentication failed', test: 'test charge in progress', test_error: 'test charge failed', live: 'setup complete',
+    idle: 'smart control not available|test charge not available', plugged: 'smart control capable', sched: 'smart control in progress', boost: 'boosting', smart_off: 'smart control off', offline: 'lost connection', retired: 'retired' }),
 };
 // scene for a kind: cable to the car, energy flowing, car full; everything else is « unplugged »
 const KIND_ST = { charging: 'charging', grid: 'charging', boost: 'charging', reduced: 'charging', discharging: 'charging', done: 'done',
-  ...Object.fromEntries(['plugged', 'approval', 'paused', 'wait', 'sun', 'sched', 'queue', 'warm', 'talk', 'meter', 'locked_car'].map((k) => [k, 'plugged'])) };
+  ...Object.fromEntries(['plugged', 'approval', 'paused', 'wait', 'sun', 'sched', 'queue', 'warm', 'talk', 'meter', 'locked_car', 'test', 'offline_car'].map((k) => [k, 'plugged'])) };
 const LED = {
   ohme_epod: { idle: ['#1fe36b', 's'], plugged: ['#1fe36b', 'l'], approval: ['#b56bff', 'm'], charging: ['#2f7bff', 'm'], paused: ['#ffffff', 'b'], done: ['#1fe36b', 'b'], sched: ['#2f7bff', 's'], error: ['#ff3b30', 'l'], '*': ['#2f7bff', 's'] },
   ohme_home_pro: { idle: ['', 'o'], done: ['', 'o'], charging: ['#22d94a', 'p'], sched: ['#2f7bff', 's'], error: ['#ff3b30', 's'], '*': ['#22d94a', 's'] },
@@ -62,6 +65,7 @@ const LED = {
   pod: { idle: ['#3b8dff', 's'], plugged: ['#3b8dff', 's'], charging: ['#19e052', 's'], boost: ['#19e052', 's'], done: ['#19e052', 'b'], wait: ['#19e052', 'b'], update: ['#ffffff', 'b'], error: ['#ff3b30', 'b'], '*': ['#ffd21f', 's'] },
   tesla: { idle: ['#25e060', 'top'], done: ['#25e060', 'top'], charging: ['#25e060', 'm'], reduced: ['#25e060', 'red'], error: ['#ff3b30', 'err'], boot: ['#25e060', 'all'], '*': ['#4a5cff', 'blue'], talk: ['#4a5cff', 'blink'] },
   wallbox: { idle: ['#2fd36a', 's'], dark: ['', 'o'], charging: ['#2a4dff', 'p'], discharging: ['#2a4dff', 'p'], locked: ['#ffd21f', 's'], locked_car: ['#ffd21f', 's'], update: ['#ffffff', 'b'], error: ['#ff3b30', 's'], meter: ['#ff9226', 'b'], sched: ['#2fe0d2', 'b'], queue: ['#2fe0d2', 'b'], sun: ['#2fe0d2', 'b'], '*': ['#2fe0d2', 's'] },
+  octopus: { idle: ['#a35cff', 's'], charging: ['#2be86a', 's'], auth: ['#ffffff', 'b'], setup: ['#ffffff', 'b'], auth_error: ['#ffffff', 'b'], offline: ['#ffa31a', 's'], offline_car: ['#ffa31a', 'b'], retired: ['', 'o'], '*': ['#ffffff', 's'] },
 };
 LED.wallbox_green = { ...LED.wallbox, update: ['#2fd36a', 'b'] }; // Copper SB and Commander 2: green while updating
 // small signs, ±6: on the screens of the chargers that have one, and in the badge beside the charger
@@ -77,7 +81,9 @@ const SIGN = {
   charging: '<path d="M1.2 -5L-3 .8H0L-1.2 5L3 -.8H0Z" fill="currentColor" stroke-width=".8"/>', plugged: '<path d="M-1.8 -5V-2.4M1.8 -5V-2.4M-3.6 -2.4H3.6V-.6A3.6 3.6 0 0 1 -3.6 -.6ZM0 3V5.2"/>',
   idle: '<path d="M-1.8 -5V-2.4M1.8 -5V-2.4M-3.6 -2.4H3.6V-.6A3.6 3.6 0 0 1 -3.6 -.6ZM0 3V5.2M-5 -4.6L5 4.6"/>',
 };
-Object.assign(SIGN, { locked_car: SIGN.locked, sched_idle: SIGN.sched, boot: SIGN.update, grid: SIGN.charging });
+Object.assign(SIGN, { auth: SIGN.talk, setup: SIGN.wait, auth_error: SIGN.error, test_error: SIGN.error, test: SIGN.meter, live: SIGN.done, smart_off: SIGN.paused, retired: '<path d="M-3.4 -3.4L3.4 3.4M3.4 -3.4L-3.4 3.4"/>',
+  offline: '<path d="M-4.8 -1.2A6.8 6.8 0 0 1 4.8 -1.2M-2.6 1.4A3.6 3.6 0 0 1 2.6 1.4M0 4V4.1M-4 -4.6L4.4 4.2"/>' });
+Object.assign(SIGN, { offline_car: SIGN.offline, locked_car: SIGN.locked, sched_idle: SIGN.sched, boot: SIGN.update, grid: SIGN.charging });
 const NO_BADGE = ['idle', 'dark', 'plugged', 'charging', 'grid']; // the light, the cable and the moving energy say it
 const sign = (k, x, y, s, extra = '') => `<g transform="translate(${x} ${y}) scale(${s})" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"${extra}>${SIGN[k] || ''}</g>`;
 const evGrad = (id, stops, dir = 'x1="0" y1="0" x2="0" y2="1"') => `<linearGradient id="evx-${id}" ${dir}>${stops.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a == null ? '' : ` stop-opacity="${a}"`}/>`).join('')}</linearGradient>`;
@@ -210,6 +216,25 @@ Object.assign(CHARGERS, { wallbox_pulsar_plus: { label: 'Wallbox Pulsar Plus, bl
       ${evText('wallbox', 110.5, 137.5, 10.5, 38, '#2fc4a7', ' font-weight="700"')}`,
     front: `<g class="away">${evPlug(172, 178, false, .75)}</g>` }) },
 });
+// Octopus Charge: flat pill behind smoked glass, name in two weights, one light; socket on the right, or a fixed cable with its holder on the wall
+const octopus = (tethered) => {
+  const W = tethered ? 240 : 276, y = tethered ? 59.5 : 61, [a, b, c, base, size] = tethered ? [45, 128, 197, 84, 24] : [26, 96, 152, 82, 19.5], [lx, ly, lw] = tethered ? [120, 32, 22] : [143, 27, 24];
+  const word = (t, x1, x2, more) => evText(t, (x1 + x2) / 2, base, size, x2 - x1, '#1f1c20', more), pill = (g, r) => `M${g + r} ${g}H${W - g - r}A${r} ${75 - g} 0 0 1 ${W - g - r} ${150 - g}H${g + r}A${r} ${75 - g} 0 0 1 ${g + r} ${g}Z`;
+  return { kind: 'octopus', led: 'octopus', metered: true, W, H: 150, hook: tethered ? [99, 166] : [212, 194], tethered, draw: () => ({
+    defs: evGrad('oc', [[0, '#a39c9b'], [.5, '#746f71'], [1, '#918b8b']]) + evGrad('ou', [[0, '#3f3a3c'], [.35, '#2a2628'], [1, '#383336']]) + evGrad('ol', [[0, '#77757c'], [1, '#5b5960']]) + evGrad('oh', [[0, '#5b5759'], [1, '#353234']]),
+    back: tethered ? `<rect x="83" y="146" width="72" height="11" rx="2" fill="#2c2a2c"/><rect x="90" y="150" width="18" height="16" rx="3" fill="#1c1d1f"/>
+      <g class="away">${evCable('M99 162C99 236 104 300 158 302')}<g fill="none" stroke="#24272b" stroke-width="13"><circle cx="160" cy="240" r="62"/><circle cx="160" cy="240" r="51"/></g><g fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="3"><circle cx="160" cy="240" r="64"/><circle cx="160" cy="240" r="53"/></g></g>
+      <path d="M136 192C136 176 146 168 160 168S184 176 184 192V212C184 224 174 230 160 230S136 224 136 212Z" fill="url(#evx-oh)" stroke="#7c7678" stroke-width="1.2"/><ellipse cx="160" cy="211" rx="19" ry="13" fill="#0c0c0d"/>` : '<rect x="112" y="146" width="42" height="7" rx="2" fill="#2c2a2c"/>',
+    body: `<path d="${pill(1, 71)}" fill="url(#evx-oc)"/><path d="${pill(4, 69)}" fill="url(#evx-ol)"/>
+      <path d="M${73} 4H${W - 73}A69 71 0 0 1 ${W - 5.5} ${y}H5.5A69 71 0 0 1 73 4Z" fill="url(#evx-ou)"/>
+      <path d="${pill(4, 69)}" fill="none" stroke="#151315" stroke-opacity=".8" stroke-width="1.5"/>
+      <path d="M72 9H${W - 72}M14 64C17 36 36 14 64 10" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2.2" stroke-linecap="round"/><path d="M${W - 64} 10C${W - 36} 14 ${W - 17} 36 ${W - 14} 64" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="2.2" stroke-linecap="round"/>
+      ${word('octopus', a, b - 1, ' font-weight="700"')}${word('energy', b + 1, c, '')}
+      <rect x="${lx - lw / 2 - 1}" y="${ly - 3}" width="${lw + 2}" height="6" rx="2" fill="#1b181a"/><rect class="lx" x="${lx - lw / 2}" y="${ly - 2.2}" width="${lw}" height="4.4" rx="1.5"/>
+      ${tethered ? '' : `<circle cx="212" cy="76" r="49" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1.6"/><g class="away">${evLid(212, 76, 38.5, '#1d1e22', '#0d0d0f')}</g><g class="on">${evSocket(212, 76, 38.5)}</g>`}`,
+    front: tethered ? `<g class="away">${evPlug(160, 214, false, .800)}<path d="M136 210V192C136 176 146 168 160 168S184 176 184 192V210C176 201 144 201 136 210Z" fill="url(#evx-oh)" stroke="#7c7678" stroke-width="1.2"/></g>` : `<g class="on">${evPlug(212, 76)}</g>` }) };
+};
+Object.assign(CHARGERS, { octopus_charge: { label: 'Octopus Charge', ...octopus(false) }, octopus_charge_tethered: { label: 'Octopus Charge, tethered', ...octopus(true) } });
 const EV_DEFS = evGrad('plb', [[0, '#17191b'], [.35, '#34383c'], [.7, '#1d2022'], [1, '#0c0d0e']], 'x1="0" y1="0" x2="1" y2="0"') + evGrad('plw', [[0, '#c9ccce'], [.3, '#fff'], [.75, '#eceeef'], [1, '#b7babd']], 'x1="0" y1="0" x2="1" y2="0"');
 const EVX_CSS = `
       .evx .body > path:first-child { filter:drop-shadow(0 6px 7px rgba(0,0,0,.38)); }
@@ -522,13 +547,13 @@ class ApplianceEvChargerCard extends HTMLElement {
     if (!s || !this._kind()) return this._t(st);
     try { return this._hass.formatEntityState ? this._hass.formatEntityState(s) : String(s.state); } catch (e) { return String(s.state); }
   }
-  _drawnUpdate(svg, kind, w) {
-    const m = this._dm, L = LED[m.led], [col, mode] = kind === 'off' ? ['', 'o'] : L[kind] || L['*'], flow = KIND_ST[kind] === 'charging', set = (q, v) => svg.querySelectorAll(q).forEach((e) => { if (e.innerHTML !== v) e.innerHTML = v; });
+  _drawnUpdate(svg, kind, w, lamp = kind) {
+    const m = this._dm, L = LED[m.led], [col, mode] = kind === 'off' ? ['', 'o'] : L[lamp] || L['*'], flow = KIND_ST[kind] === 'charging', set = (q, v) => svg.querySelectorAll(q).forEach((e) => { if (e.innerHTML !== v) e.innerHTML = v; });
     svg.classList.add('evxs'); svg.classList.toggle('noanim', this._config.animations === false);
     svg.dataset.k = kind; svg.dataset.l = mode;
     if (col) svg.style.setProperty('--lc', col); else svg.style.removeProperty('--lc');
     if (m.unlit) svg.style.setProperty('--lu', m.unlit);
-    svg.style.setProperty('--bc', { off: '#9aa2ab', error: '#ff5a4f', done: '#4ade80', meter: '#ffa53d' }[kind] || col || '#c7d0da');
+    svg.style.setProperty('--bc', { off: '#9aa2ab', error: '#ff5a4f', auth_error: '#ff5a4f', test_error: '#ff5a4f', done: '#4ade80', meter: '#ffa53d' }[kind] || col || '#c7d0da');
     set('.evbs', NO_BADGE.includes(kind) ? '' : sign(kind, 0, 0, .82));
     svg.querySelector('.evb').style.display = NO_BADGE.includes(kind) ? 'none' : '';
     if (m.at) { const [x, y, k] = flow ? m.atC : m.at; set('.sign', kind === 'off' ? '' : sign(kind === 'dark' ? 'idle' : kind, x, y, k)); set('.kw', flow ? ((w || 0) / 1000).toFixed(1) : ''); set('.kwu', flow ? 'kW' : ''); }
@@ -626,11 +651,14 @@ class ApplianceEvChargerCard extends HTMLElement {
     let st = this._status(w || 0);
     const dm = this._dm, kd = dm ? this._kind() : null;
     if (kd) st = KIND_ST[kd] || 'disconnected';
+    // states that do not say whether power flows: entity_power decides; without it only a boost counts as charging
+    const metered = dm && dm.metered && kd && kd !== 'off';
+    if (metered) st = (w === null ? kd === 'boost' : w > 50) ? 'charging' : KIND_ST[kd] ? 'plugged' : 'disconnected';
     const pl = this._flag(c.entity_plugged), clim = this._flag(c.entity_climate), doors = this._flag(c.entity_doors);
     if (pl === true && st === 'disconnected') st = 'plugged'; else if (pl === false && st !== 'charging') st = 'disconnected';
     // drawn charger: its own state; entity_plugged only says whether the cable is in the car
     let kind = kd || (st === 'disconnected' ? 'idle' : st);
-    if (pl === true) kind = { idle: 'plugged', dark: 'plugged', sched_idle: 'sched', locked: 'locked_car' }[kind] || kind;
+    if (pl === true) kind = { idle: 'plugged', dark: 'plugged', sched_idle: 'sched', locked: 'locked_car', offline: 'offline_car' }[kind] || kind;
     else if (pl === false) kind = { plugged: 'idle', sched: 'sched_idle', locked_car: 'locked' }[kind] || kind;
 
     const svg = r.getElementById('svg');
@@ -646,7 +674,7 @@ class ApplianceEvChargerCard extends HTMLElement {
     svg.style.setProperty('--sp', `${(1.6 - ratio * 1.2).toFixed(2)}s`);
     const scrEl = r.getElementById('scr'); if (scrEl) scrEl.textContent = st === 'charging' ? `${((w || 0) / 1000).toFixed(1)} kW` : this._t(st).toUpperCase().slice(0, 9);
 
-    if (dm) this._drawnUpdate(svg, kind, w);
+    if (dm) this._drawnUpdate(svg, kind, w, !metered ? kind : st === 'charging' ? st : LED[dm.led][kind] ? kind : st === 'disconnected' ? 'idle' : '*');
 
     // Jauge voiture
     const pct = soc === null ? 0 : Math.max(0, Math.min(100, soc));
