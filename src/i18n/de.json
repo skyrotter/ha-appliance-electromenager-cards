@@ -675,7 +675,20 @@
     "f_ams_humidity": "AMS-Feuchtesensoren (% oder Index)",
     "f_ams_temperature": "AMS-Temperatursensoren",
     "f_ams_drying": "AMS-Trocknungssensoren",
-    "f_ams_drying_time": "Sensoren Resttrocknungszeit"
+    "f_ams_drying_time": "Sensoren Resttrocknungszeit",
+    "attention": "Eingriff nötig",
+    "busy": "Beschäftigt",
+    "f_ams_active": "Sensoren aktive Spule oder aktives Werkzeug (Reihenfolge wie die Spulen)",
+    "f_ams_colors": "Sensoren Spulenfarbe (Reihenfolge wie die Spulen)",
+    "f_ams_connected": "Sensor AMS oder CANVAS verbunden",
+    "uv_led": "UV-LED",
+    "vat": "Harzwanne",
+    "release_film": "Trennfolie",
+    "film_worn": "Trennfolie verbraucht",
+    "f_release_film": "Sensor Nutzung der Trennfolie (Harz)",
+    "f_release_film_max": "Sensor Grenze der Trennfolie (Harz)",
+    "f_vat_target": "Sensor Zieltemperatur der Harzwanne",
+    "f_vat_heating": "Sensor Heizung der Harzwanne"
   },
   "aquarium": {
     "power": "Leistung",
@@ -2012,7 +2025,14 @@
     "vehicle_controls": "Angezeigte Tasten (Entriegeln: Schloss von Hand auswählen)",
     "vehicle_confirm": "Zweimal tippen zum Entriegeln oder Motorstart",
     "vehicle_tiles": "Angezeigte Kacheln",
-    "active_cooler": "Aktiver Kühler montiert (Raspberry Pi 5)"
+    "active_cooler": "Aktiver Kühler montiert (Raspberry Pi 5)",
+    "mantel_finish": "Farbe der Kaminverkleidung",
+    "finish_white": "Weiß",
+    "finish_walnut": "Nussbaum",
+    "finish_oak": "Eiche",
+    "finish_gray": "Grau",
+    "finish_black": "Schwarz",
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (Foto)"
   },
   "light": {
     "white_warm": "Warmweiß",

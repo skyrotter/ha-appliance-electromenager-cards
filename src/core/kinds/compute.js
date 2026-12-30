@@ -68,6 +68,7 @@ ApplianceCardBase.prototype._compute = function () {
     const pct = left == null || left === "" ? NaN : parseFloat(left);
     return { id, empty, color: hex ? `#${hex[1]}` : null, type: type && type !== "?" ? type : raw, name: raw, pct: pct >= 0 && pct <= 100 ? pct : null, active: !empty && (yes(a.active) || yes(a.in_extruder) || yes(a.in_use) || yes(a.selected)) };
   }) : [];
+  if (m.ams.length) p3Slots(hass, c, m);
   if (m.nozzles.length) {
     const t = m.nozzles.map((i) => num(S(i))).filter((v) => v != null);
     if (t.length) m.tempVal = Math.max(...t);
@@ -80,7 +81,7 @@ ApplianceCardBase.prototype._compute = function () {
   // lave-linge / sèche-linge / lave-vaisselle : « none » (SmartThings job_state au repos) est un état valide = au repos, pas « indisponible »
   const noneIdle = ["washer", "washer_dryer", "dryer", "dishwasher"].includes(kind);
   const usable = mainIds.some((i) => hass.states[i] && (!BAD.includes(String(hass.states[i].state).toLowerCase()) || (noneIdle && String(hass.states[i].state).toLowerCase() === "none")));
-  if (!usable) { m.status = "unavailable"; if (kind === "printer_3d") p3Extra(hass, c, m); return m; }
+  if (!usable && !(kind === "printer_3d" && main && String(main.state).toLowerCase() === "unknown" && egState(hass, c, m.progress))) { m.status = "unavailable"; if (kind === "printer_3d") p3Extra(hass, c, m); return m; }
   let base = null;
   if (ref) {
     const s = String(ref.state).toLowerCase();
@@ -213,12 +214,16 @@ ApplianceCardBase.prototype._compute = function () {
     }
   } else if (kind === "printer_3d") {
     const raw = main ? `${main.state}`.toLowerCase() : "";
-    if (/fail|error|erreur|[eé]chec|^shutdown$/.test(raw)) m.status = "failed"; // « shutdown » : Klipper arrêté sur défaut
+    m.eg = egState(hass, c, m.progress); // Elegoo: its own table (printer_3d_elegoo.js)
+    if (m.eg) m.status = m.eg.status;
+    else if (/fail|error|erreur|[eé]chec|^shutdown$/.test(raw)) m.status = "failed"; // « shutdown » : Klipper arrêté sur défaut
     else if (/paus/.test(raw)) m.status = "paused";
     else if (/finish|done|complete|termin|fini/.test(raw)) m.status = "finished";
     else if (/prepar|heat|chauff|preheat|calibr|level|homing|init|^startup$|^processing$/.test(raw)) m.status = "heating";
     // Creality (ha_creality_ws) : autotest ; travail arrêté (« stopped », ou « cancelled » de Moonraker), à ne pas confondre avec prêt ou en cours
     else if (raw === "self-testing") m.status = "self_test";
+    // drawn Prusa printers (PrusaLink, Prusa Connect): "busy" is not a print, "attention" waits for someone, "idle" is not yet "ready" (set on the printer for the next job); the MK4 and MK3 photos show "busy" and "attention" too
+    else if ((prModel(c.model) && /^(busy|attention|idle)$/.test(raw)) || (prPhoto(c.model) && /^(busy|attention)$/.test(raw))) m.status = raw;
     else if (/^(stopped|cancell?ed)$/.test(raw)) m.status = "stopped";
     else if (/print|running|impression|en cours|busy|slicing/.test(raw)) m.status = "printing";
     else if (/offline|hors ligne/.test(raw)) m.status = "off";

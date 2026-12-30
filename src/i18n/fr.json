@@ -675,7 +675,20 @@
     "f_ams_humidity": "Capteurs d'humidité AMS (% ou indice)",
     "f_ams_temperature": "Capteurs de température AMS",
     "f_ams_drying": "Capteurs de séchage AMS",
-    "f_ams_drying_time": "Capteurs du temps de séchage restant"
+    "f_ams_drying_time": "Capteurs du temps de séchage restant",
+    "attention": "Intervention requise",
+    "busy": "Occupée",
+    "f_ams_active": "Capteurs de bobine ou d'outil actif (même ordre que les bobines)",
+    "f_ams_colors": "Capteurs de couleur des bobines (même ordre que les bobines)",
+    "f_ams_connected": "Capteur AMS ou CANVAS connecté",
+    "uv_led": "LED UV",
+    "vat": "Bac",
+    "release_film": "Film FEP",
+    "film_worn": "Film FEP usé",
+    "f_release_film": "Capteur d'usure du film FEP (résine)",
+    "f_release_film_max": "Capteur de limite du film FEP (résine)",
+    "f_vat_target": "Capteur de température cible du bac (résine)",
+    "f_vat_heating": "Capteur de chauffe du bac (résine)"
   },
   "aquarium": {
     "power": "Puissance",
@@ -2012,7 +2025,14 @@
     "vehicle_controls": "Boutons à afficher (Déverrouiller : serrure à choisir à la main)",
     "vehicle_confirm": "Deux appuis pour déverrouiller ou démarrer le moteur",
     "vehicle_tiles": "Tuiles à afficher",
-    "active_cooler": "Refroidisseur actif installé (Raspberry Pi 5)"
+    "active_cooler": "Refroidisseur actif installé (Raspberry Pi 5)",
+    "mantel_finish": "Finition du manteau",
+    "finish_white": "Blanc",
+    "finish_walnut": "Noyer",
+    "finish_oak": "Chêne",
+    "finish_gray": "Gris",
+    "finish_black": "Noir",
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (photo)"
   },
   "light": {
     "white_warm": "Blanc chaud",

@@ -675,7 +675,20 @@
     "f_ams_humidity": "AMS humidity sensors (% or index)",
     "f_ams_temperature": "AMS temperature sensors",
     "f_ams_drying": "AMS drying sensors",
-    "f_ams_drying_time": "Remaining drying time sensors"
+    "f_ams_drying_time": "Remaining drying time sensors",
+    "attention": "Needs attention",
+    "busy": "Busy",
+    "f_ams_active": "Active spool or tool sensors (same order as the spools)",
+    "f_ams_colors": "Spool colour sensors (same order as the spools)",
+    "f_ams_connected": "AMS or CANVAS connected sensor",
+    "uv_led": "UV LED",
+    "vat": "Vat",
+    "release_film": "Release film",
+    "film_worn": "Release film worn",
+    "f_release_film": "Release film use sensor (resin)",
+    "f_release_film_max": "Release film limit sensor (resin)",
+    "f_vat_target": "Vat target temperature sensor (resin)",
+    "f_vat_heating": "Vat heating sensor (resin)"
   },
   "aquarium": {
     "power": "Power",
@@ -2012,7 +2025,14 @@
     "vehicle_controls": "Buttons to show (Unlock needs the lock entity set by hand)",
     "vehicle_confirm": "Two taps to unlock or start the engine",
     "vehicle_tiles": "Tiles to show",
-    "active_cooler": "Active Cooler fitted (Raspberry Pi 5)"
+    "active_cooler": "Active Cooler fitted (Raspberry Pi 5)",
+    "mantel_finish": "Mantel finish",
+    "finish_white": "White",
+    "finish_walnut": "Walnut",
+    "finish_oak": "Oak",
+    "finish_gray": "Gray",
+    "finish_black": "Black",
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (photo)"
   },
   "light": {
     "white_warm": "Warm white",

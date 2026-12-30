@@ -675,7 +675,20 @@
     "f_ams_humidity": "AMS páratartalom-érzékelők (% vagy index)",
     "f_ams_temperature": "AMS hőmérséklet-érzékelők",
     "f_ams_drying": "AMS szárításérzékelők",
-    "f_ams_drying_time": "Hátralévő szárítási idő érzékelői"
+    "f_ams_drying_time": "Hátralévő szárítási idő érzékelői",
+    "attention": "Beavatkozás szükséges",
+    "busy": "Elfoglalt",
+    "f_ams_active": "Aktív tekercs vagy szerszám érzékelői (a tekercsek sorrendjében)",
+    "f_ams_colors": "Tekercsek színének érzékelői (a tekercsek sorrendjében)",
+    "f_ams_connected": "AMS vagy CANVAS csatlakozás érzékelője",
+    "uv_led": "UV LED",
+    "vat": "Gyantatál",
+    "release_film": "FEP fólia",
+    "film_worn": "FEP fólia elhasználódott",
+    "f_release_film": "FEP fólia használata érzékelő (gyanta)",
+    "f_release_film_max": "FEP fólia határértéke érzékelő (gyanta)",
+    "f_vat_target": "Gyantatál célhőmérséklete érzékelő",
+    "f_vat_heating": "Gyantatál fűtése érzékelő"
   },
   "aquarium": {
     "power": "Teljesítmény",
@@ -2848,7 +2861,14 @@
     "vehicle_controls": "Megjelenő gombok (Nyitás: a zárat kézzel add meg)",
     "vehicle_confirm": "Két koppintás a nyitáshoz vagy motorindításhoz",
     "vehicle_tiles": "Megjelenő csempék",
-    "active_cooler": "Aktív hűtő felszerelve (Raspberry Pi 5)"
+    "active_cooler": "Aktív hűtő felszerelve (Raspberry Pi 5)",
+    "mantel_finish": "Kandallókeret színe",
+    "finish_white": "Fehér",
+    "finish_walnut": "Dió",
+    "finish_oak": "Tölgy",
+    "finish_gray": "Szürke",
+    "finish_black": "Fekete",
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (fotó)"
   },
   "htpc": {
     "f_switch": "A PC dugalja (kapcsoló)",

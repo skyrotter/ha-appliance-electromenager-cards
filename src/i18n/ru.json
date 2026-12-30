@@ -675,7 +675,20 @@
     "f_ams_humidity": "Датчики влажности AMS (% или индекс)",
     "f_ams_temperature": "Датчики температуры AMS",
     "f_ams_drying": "Датчики сушки AMS",
-    "f_ams_drying_time": "Датчики оставшегося времени сушки"
+    "f_ams_drying_time": "Датчики оставшегося времени сушки",
+    "attention": "Требует внимания",
+    "busy": "Занят",
+    "f_ams_active": "Датчики активной катушки или инструмента (в порядке катушек)",
+    "f_ams_colors": "Датчики цвета катушек (в порядке катушек)",
+    "f_ams_connected": "Датчик подключения AMS или CANVAS",
+    "uv_led": "УФ-светодиод",
+    "vat": "Ванна",
+    "release_film": "Плёнка FEP",
+    "film_worn": "Плёнка FEP изношена",
+    "f_release_film": "Датчик износа плёнки FEP (смола)",
+    "f_release_film_max": "Датчик предела плёнки FEP (смола)",
+    "f_vat_target": "Датчик целевой температуры ванны (смола)",
+    "f_vat_heating": "Датчик нагрева ванны (смола)"
   },
   "aquarium": {
     "power": "Мощность",
@@ -2012,7 +2025,14 @@
     "vehicle_controls": "Показывать кнопки (Отпереть: замок укажите вручную)",
     "vehicle_confirm": "Два нажатия, чтобы отпереть или запустить двигатель",
     "vehicle_tiles": "Показывать плитки",
-    "active_cooler": "Установлен активный кулер (Raspberry Pi 5)"
+    "active_cooler": "Установлен активный кулер (Raspberry Pi 5)",
+    "mantel_finish": "Отделка портала",
+    "finish_white": "Белый",
+    "finish_walnut": "Орех",
+    "finish_oak": "Дуб",
+    "finish_gray": "Серый",
+    "finish_black": "Чёрный",
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (фото)"
   },
   "light": {
     "white_warm": "Тёплый белый",

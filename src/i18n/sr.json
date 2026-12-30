@@ -675,7 +675,20 @@
     "f_ams_humidity": "Сензори влажности AMS (% или индекс)",
     "f_ams_temperature": "Сензори температуре AMS",
     "f_ams_drying": "Сензори сушења AMS",
-    "f_ams_drying_time": "Сензори преосталог времена сушења"
+    "f_ams_drying_time": "Сензори преосталог времена сушења",
+    "attention": "Потребна пажња",
+    "busy": "Заузет",
+    "f_ams_active": "Сензори активног калема или алата (истим редом као калемови)",
+    "f_ams_colors": "Сензори боје калемова (истим редом као калемови)",
+    "f_ams_connected": "Сензор повезаности AMS или CANVAS јединице",
+    "uv_led": "УВ ЛЕД",
+    "vat": "Када",
+    "release_film": "FEP фолија",
+    "film_worn": "FEP фолија истрошена",
+    "f_release_film": "Сензор употребе FEP фолије (смола)",
+    "f_release_film_max": "Сензор границе FEP фолије (смола)",
+    "f_vat_target": "Сензор циљне температуре каде (смола)",
+    "f_vat_heating": "Сензор грејања каде (смола)"
   },
   "aquarium": {
     "power": "Снага",
@@ -2012,7 +2025,14 @@
     "vehicle_controls": "Приказана дугмад (Откључај: браву изаберите ручно)",
     "vehicle_confirm": "Два додира за откључавање или покретање мотора",
     "vehicle_tiles": "Приказане плочице",
-    "active_cooler": "Уграђен активни хладњак (Raspberry Pi 5)"
+    "active_cooler": "Уграђен активни хладњак (Raspberry Pi 5)",
+    "mantel_finish": "Завршна обрада камина",
+    "finish_white": "Бела",
+    "finish_walnut": "Орах",
+    "finish_oak": "Храст",
+    "finish_gray": "Сива",
+    "finish_black": "Црна",
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (фото)"
   },
   "light": {
     "white_warm": "Топла бела",

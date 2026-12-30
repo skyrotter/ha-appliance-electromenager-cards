@@ -675,7 +675,20 @@
     "f_ams_humidity": "Czujniki wilgotności AMS (% lub indeks)",
     "f_ams_temperature": "Czujniki temperatury AMS",
     "f_ams_drying": "Czujniki suszenia AMS",
-    "f_ams_drying_time": "Czujniki pozostałego czasu suszenia"
+    "f_ams_drying_time": "Czujniki pozostałego czasu suszenia",
+    "attention": "Wymaga uwagi",
+    "busy": "Zajęta",
+    "f_ams_active": "Czujniki aktywnej szpuli lub narzędzia (kolejność jak szpule)",
+    "f_ams_colors": "Czujniki koloru szpul (kolejność jak szpule)",
+    "f_ams_connected": "Czujnik połączenia AMS lub CANVAS",
+    "uv_led": "Dioda UV",
+    "vat": "Zbiornik",
+    "release_film": "Folia FEP",
+    "film_worn": "Folia FEP zużyta",
+    "f_release_film": "Czujnik zużycia folii FEP (żywica)",
+    "f_release_film_max": "Czujnik limitu folii FEP (żywica)",
+    "f_vat_target": "Czujnik temperatury docelowej zbiornika (żywica)",
+    "f_vat_heating": "Czujnik podgrzewania zbiornika (żywica)"
   },
   "aquarium": {
     "power": "Moc",
@@ -2012,7 +2025,14 @@
     "vehicle_controls": "Widoczne przyciski (Odblokuj: zamek wybierz ręcznie)",
     "vehicle_confirm": "Dwa dotknięcia, by odblokować lub uruchomić silnik",
     "vehicle_tiles": "Widoczne kafelki",
-    "active_cooler": "Zamontowane aktywne chłodzenie (Raspberry Pi 5)"
+    "active_cooler": "Zamontowane aktywne chłodzenie (Raspberry Pi 5)",
+    "mantel_finish": "Wykończenie obudowy kominka",
+    "finish_white": "Biały",
+    "finish_walnut": "Orzech",
+    "finish_oak": "Dąb",
+    "finish_gray": "Szary",
+    "finish_black": "Czarny",
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (zdjęcie)"
   },
   "light": {
     "white_warm": "Biały ciepły",

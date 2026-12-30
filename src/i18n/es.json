@@ -675,7 +675,20 @@
     "f_ams_humidity": "Sensores de humedad AMS (% o índice)",
     "f_ams_temperature": "Sensores de temperatura AMS",
     "f_ams_drying": "Sensores de secado AMS",
-    "f_ams_drying_time": "Sensores de tiempo de secado restante"
+    "f_ams_drying_time": "Sensores de tiempo de secado restante",
+    "attention": "Requiere atención",
+    "busy": "Ocupada",
+    "f_ams_active": "Sensores de bobina o herramienta activa (mismo orden que las bobinas)",
+    "f_ams_colors": "Sensores de color de las bobinas (mismo orden que las bobinas)",
+    "f_ams_connected": "Sensor de AMS o CANVAS conectado",
+    "uv_led": "LED UV",
+    "vat": "Cubeta",
+    "release_film": "Película FEP",
+    "film_worn": "Película FEP gastada",
+    "f_release_film": "Sensor de uso de la película FEP (resina)",
+    "f_release_film_max": "Sensor de límite de la película FEP (resina)",
+    "f_vat_target": "Sensor de temperatura objetivo de la cubeta (resina)",
+    "f_vat_heating": "Sensor de calefacción de la cubeta (resina)"
   },
   "aquarium": {
     "power": "Potencia",
@@ -2012,7 +2025,14 @@
     "vehicle_controls": "Botones visibles (Desbloquear: elige la cerradura a mano)",
     "vehicle_confirm": "Dos toques para desbloquear o arrancar el motor",
     "vehicle_tiles": "Mosaicos visibles",
-    "active_cooler": "Refrigerador activo instalado (Raspberry Pi 5)"
+    "active_cooler": "Refrigerador activo instalado (Raspberry Pi 5)",
+    "mantel_finish": "Acabado de la repisa",
+    "finish_white": "Blanco",
+    "finish_walnut": "Nogal",
+    "finish_oak": "Roble",
+    "finish_gray": "Gris",
+    "finish_black": "Negro",
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)"
   },
   "light": {
     "ceiling_globe": "Plafón globo",

@@ -675,7 +675,20 @@
     "f_ams_humidity": "Sensores de umidade do AMS (% ou índice)",
     "f_ams_temperature": "Sensores de temperatura do AMS",
     "f_ams_drying": "Sensores de secagem do AMS",
-    "f_ams_drying_time": "Sensores de tempo de secagem restante"
+    "f_ams_drying_time": "Sensores de tempo de secagem restante",
+    "attention": "Requer atenção",
+    "busy": "Ocupada",
+    "f_ams_active": "Sensores de carretel ou ferramenta ativa (mesma ordem dos carretéis)",
+    "f_ams_colors": "Sensores de cor dos carretéis (mesma ordem dos carretéis)",
+    "f_ams_connected": "Sensor de AMS ou CANVAS conectado",
+    "uv_led": "LED UV",
+    "vat": "Tanque",
+    "release_film": "Película FEP",
+    "film_worn": "Película FEP gasta",
+    "f_release_film": "Sensor de uso da película FEP (resina)",
+    "f_release_film_max": "Sensor de limite da película FEP (resina)",
+    "f_vat_target": "Sensor de temperatura alvo do tanque (resina)",
+    "f_vat_heating": "Sensor de aquecimento do tanque (resina)"
   },
   "aquarium": {
     "power": "Potência",
@@ -2012,7 +2025,14 @@
     "vehicle_controls": "Botões a mostrar (Destrancar: escolha a fechadura à mão)",
     "vehicle_confirm": "Dois toques para destrancar ou ligar o motor",
     "vehicle_tiles": "Blocos a mostrar",
-    "active_cooler": "Cooler ativo instalado (Raspberry Pi 5)"
+    "active_cooler": "Cooler ativo instalado (Raspberry Pi 5)",
+    "mantel_finish": "Acabamento da moldura",
+    "finish_white": "Branco",
+    "finish_walnut": "Nogueira",
+    "finish_oak": "Carvalho",
+    "finish_gray": "Cinza",
+    "finish_black": "Preto",
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)"
   },
   "light": {
     "ceiling_globe": "Plafon globo",

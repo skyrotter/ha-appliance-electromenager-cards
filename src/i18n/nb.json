@@ -675,7 +675,20 @@
     "f_ams_humidity": "AMS-fuktsensorer (% eller indeks)",
     "f_ams_temperature": "AMS-temperatursensorer",
     "f_ams_drying": "AMS-tørkesensorer",
-    "f_ams_drying_time": "Sensorer for gjenværende tørketid"
+    "f_ams_drying_time": "Sensorer for gjenværende tørketid",
+    "attention": "Krever tilsyn",
+    "busy": "Opptatt",
+    "f_ams_active": "Sensorer for aktiv spole eller verktøy (samme rekkefølge som spolene)",
+    "f_ams_colors": "Sensorer for spolenes farge (samme rekkefølge som spolene)",
+    "f_ams_connected": "Sensor for AMS eller CANVAS tilkoblet",
+    "uv_led": "UV-LED",
+    "vat": "Resinkar",
+    "release_film": "FEP-film",
+    "film_worn": "FEP-film utslitt",
+    "f_release_film": "Sensor for bruk av FEP-film (resin)",
+    "f_release_film_max": "Sensor for grense for FEP-film (resin)",
+    "f_vat_target": "Sensor for måltemperatur i resinkar",
+    "f_vat_heating": "Sensor for oppvarming av resinkar"
   },
   "aquarium": {
     "power": "Effekt",
@@ -2012,7 +2025,14 @@
     "vehicle_controls": "Knapper som vises (Lås opp: velg låsen selv)",
     "vehicle_confirm": "To trykk for å låse opp eller starte motoren",
     "vehicle_tiles": "Fliser som vises",
-    "active_cooler": "Aktiv kjøler montert (Raspberry Pi 5)"
+    "active_cooler": "Aktiv kjøler montert (Raspberry Pi 5)",
+    "mantel_finish": "Finish på peisomramming",
+    "finish_white": "Hvit",
+    "finish_walnut": "Valnøtt",
+    "finish_oak": "Eik",
+    "finish_gray": "Grå",
+    "finish_black": "Svart",
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)"
   },
   "light": {
     "white_warm": "Varmhvit",

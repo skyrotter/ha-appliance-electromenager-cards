@@ -675,7 +675,20 @@
     "f_ams_humidity": "Senzori de umiditate AMS (% sau indice)",
     "f_ams_temperature": "Senzori de temperatură AMS",
     "f_ams_drying": "Senzori de uscare AMS",
-    "f_ams_drying_time": "Senzori timp de uscare rămas"
+    "f_ams_drying_time": "Senzori timp de uscare rămas",
+    "attention": "Necesită atenție",
+    "busy": "Ocupată",
+    "f_ams_active": "Senzori bobină sau unealtă activă (aceeași ordine ca bobinele)",
+    "f_ams_colors": "Senzori culoare bobine (aceeași ordine ca bobinele)",
+    "f_ams_connected": "Senzor AMS sau CANVAS conectat",
+    "uv_led": "LED UV",
+    "vat": "Cuvă",
+    "release_film": "Folie FEP",
+    "film_worn": "Folie FEP uzată",
+    "f_release_film": "Senzor utilizare folie FEP (rășină)",
+    "f_release_film_max": "Senzor limită folie FEP (rășină)",
+    "f_vat_target": "Senzor temperatură țintă a cuvei (rășină)",
+    "f_vat_heating": "Senzor încălzire a cuvei (rășină)"
   },
   "aquarium": {
     "power": "Putere",
@@ -2012,7 +2025,14 @@
     "vehicle_controls": "Butoane afișate (Descuie: alege încuietoarea manual)",
     "vehicle_confirm": "Două atingeri pentru descuiere sau pornirea motorului",
     "vehicle_tiles": "Dale afișate",
-    "active_cooler": "Răcitor activ montat (Raspberry Pi 5)"
+    "active_cooler": "Răcitor activ montat (Raspberry Pi 5)",
+    "mantel_finish": "Finisajul șemineului",
+    "finish_white": "Alb",
+    "finish_walnut": "Nuc",
+    "finish_oak": "Stejar",
+    "finish_gray": "Gri",
+    "finish_black": "Negru",
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)"
   },
   "light": {
     "white_warm": "Alb cald",
