@@ -2035,7 +2035,14 @@
     "show_effect": "Aktuellen Effekt anzeigen",
     "entity_diy_scene": "Eigene Szene",
     "entity_temps": "Temperaturfühler (Liste: entity, name, max)",
-    "active_cooler": "Aktiver Kühler montiert (Raspberry Pi 5)"
+    "active_cooler": "Aktiver Kühler montiert (Raspberry Pi 5)",
+    "mantel_finish": "Farbe der Kaminverkleidung",
+    "finish_white": "Weiß",
+    "finish_walnut": "Nussbaum",
+    "finish_oak": "Eiche",
+    "finish_gray": "Grau",
+    "finish_black": "Schwarz",
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (Foto)"
   },
   "light": {
     "white_warm": "Warmweiß",

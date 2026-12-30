@@ -2035,7 +2035,14 @@
     "show_effect": "Vis gjeldende effekt",
     "entity_diy_scene": "Egen scene",
     "entity_temps": "Temperaturfølere (liste: entity, name, max)",
-    "active_cooler": "Aktiv kjøler montert (Raspberry Pi 5)"
+    "active_cooler": "Aktiv kjøler montert (Raspberry Pi 5)",
+    "mantel_finish": "Finish på peisomramming",
+    "finish_white": "Hvit",
+    "finish_walnut": "Valnøtt",
+    "finish_oak": "Eik",
+    "finish_gray": "Grå",
+    "finish_black": "Svart",
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)"
   },
   "light": {
     "white_warm": "Varmhvit",

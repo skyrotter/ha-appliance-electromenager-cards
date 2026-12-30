@@ -2035,7 +2035,14 @@
     "show_effect": "Prikaži trenutni efekat",
     "entity_diy_scene": "DIY scena",
     "entity_temps": "Sonde temperature (lista: entity, name, max)",
-    "active_cooler": "Ugrađen aktivni hladnjak (Raspberry Pi 5)"
+    "active_cooler": "Ugrađen aktivni hladnjak (Raspberry Pi 5)",
+    "mantel_finish": "Završna obrada kamina",
+    "finish_white": "Bela",
+    "finish_walnut": "Orah",
+    "finish_oak": "Hrast",
+    "finish_gray": "Siva",
+    "finish_black": "Crna",
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)"
   },
   "light": {
     "white_warm": "Topla bela",

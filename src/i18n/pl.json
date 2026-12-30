@@ -2035,7 +2035,14 @@
     "show_effect": "Pokaż bieżący efekt",
     "entity_diy_scene": "Własna scena",
     "entity_temps": "Czujniki temperatury (lista: entity, name, max)",
-    "active_cooler": "Zamontowane aktywne chłodzenie (Raspberry Pi 5)"
+    "active_cooler": "Zamontowane aktywne chłodzenie (Raspberry Pi 5)",
+    "mantel_finish": "Wykończenie obudowy kominka",
+    "finish_white": "Biały",
+    "finish_walnut": "Orzech",
+    "finish_oak": "Dąb",
+    "finish_gray": "Szary",
+    "finish_black": "Czarny",
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (zdjęcie)"
   },
   "light": {
     "white_warm": "Biały ciepły",

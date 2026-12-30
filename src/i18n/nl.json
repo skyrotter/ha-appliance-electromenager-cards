@@ -2035,7 +2035,14 @@
     "show_effect": "Huidig effect tonen",
     "entity_diy_scene": "Eigen scène",
     "entity_temps": "Temperatuursensoren (lijst: entity, name, max)",
-    "active_cooler": "Actieve koeler gemonteerd (Raspberry Pi 5)"
+    "active_cooler": "Actieve koeler gemonteerd (Raspberry Pi 5)",
+    "mantel_finish": "Afwerking van de schouw",
+    "finish_white": "Wit",
+    "finish_walnut": "Notenhout",
+    "finish_oak": "Eiken",
+    "finish_gray": "Grijs",
+    "finish_black": "Zwart",
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)"
   },
   "light": {
     "white_warm": "Warmwit",

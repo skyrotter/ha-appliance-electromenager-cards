@@ -2035,7 +2035,14 @@
     "show_effect": "Показувати поточний ефект",
     "entity_diy_scene": "Власна сцена",
     "entity_temps": "Датчики температури (список: entity, name, max)",
-    "active_cooler": "Встановлено активний кулер (Raspberry Pi 5)"
+    "active_cooler": "Встановлено активний кулер (Raspberry Pi 5)",
+    "mantel_finish": "Оздоблення порталу",
+    "finish_white": "Білий",
+    "finish_walnut": "Горіх",
+    "finish_oak": "Дуб",
+    "finish_gray": "Сірий",
+    "finish_black": "Чорний",
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (фото)"
   },
   "light": {
     "ceiling_globe": "Стельовий світильник-куля",

@@ -2035,7 +2035,14 @@
     "show_effect": "Geçerli efekti göster",
     "entity_diy_scene": "Özel sahne",
     "entity_temps": "Sıcaklık sensörleri (liste: entity, name, max)",
-    "active_cooler": "Aktif soğutucu takılı (Raspberry Pi 5)"
+    "active_cooler": "Aktif soğutucu takılı (Raspberry Pi 5)",
+    "mantel_finish": "Şömine çerçevesi rengi",
+    "finish_white": "Beyaz",
+    "finish_walnut": "Ceviz",
+    "finish_oak": "Meşe",
+    "finish_gray": "Gri",
+    "finish_black": "Siyah",
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (fotoğraf)"
   },
   "light": {
     "white_warm": "Sıcak beyaz",

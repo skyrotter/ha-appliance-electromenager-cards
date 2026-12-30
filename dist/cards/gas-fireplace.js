@@ -1,6 +1,7 @@
 /* Carte « Cheminée à gaz » — custom:appliance-gas-fireplace-card
  * Cheminée au gaz (propane ou gaz naturel) avec manteau et bûches céramiques. `model: ventless` (sans conduit, par défaut :
- * l'air chaud sort dans la pièce) ou `vented` (conduit d'évacuation, fumées). Tout est facultatif.
+ * l'air chaud sort dans la pièce), `vented` (conduit d'évacuation, fumées) ou `duluth_fdi32r` (photo, sans conduit).
+ * `finish` : couleur du manteau des modèles dessinés. Tout est facultatif.
  * États : off, ignition (entity_power ≥ ignition_power : l'allumeur consomme), burning, overheat (overheat_temp), unavailable ;
  * l'alerte CO (entity_co) passe devant tout. Sans `entity`, la marche se déduit de la température (burning_temp).
  * Bouton Allumer / Éteindre : entity_switch, sinon entity si elle est pilotable ; l'allumage demande confirmation.
@@ -12,8 +13,18 @@
   const T = {"en":{"name":"Gas fireplace","off":"Off","ignition":"Ignition","burning":"On","overheat":"Overheat","unavailable":"Unavailable","temp":"Outlet air","flue":"Flue","room":"Room","power":"Power","co":"CO","co_yes":"Detected","start":"Light","stop":"Turn off","start_confirm":"Light the fireplace?","co_alert":"CO alert","overheat_alert":"Overheating"},"cs":{"name":"Plynový krb","off":"Vypnuto","ignition":"Zapalování","burning":"Zapnuto","overheat":"Přehřátí","unavailable":"Nedostupné","temp":"Výstupní vzduch","flue":"Kouřovod","room":"Místnost","power":"Příkon","co":"CO","co_yes":"Zjištěno","start":"Zapálit","stop":"Vypnout","start_confirm":"Zapálit krb?","co_alert":"Poplach CO","overheat_alert":"Přehřátí"},"da":{"name":"Gaspejs","off":"Slukket","ignition":"Optænding","burning":"Tændt","overheat":"Overophedning","unavailable":"Utilgængelig","temp":"Udblæsningsluft","flue":"Aftræk","room":"Rum","power":"Effekt","co":"CO","co_yes":"Registreret","start":"Tænd","stop":"Sluk","start_confirm":"Tænde pejsen?","co_alert":"CO-alarm","overheat_alert":"Overophedning"},"de":{"name":"Gaskamin","off":"Aus","ignition":"Zündung","burning":"Ein","overheat":"Überhitzung","unavailable":"Nicht verfügbar","temp":"Austrittsluft","flue":"Abgasrohr","room":"Raum","power":"Leistung","co":"CO","co_yes":"Erkannt","start":"Anzünden","stop":"Ausschalten","start_confirm":"Kamin anzünden?","co_alert":"CO-Alarm","overheat_alert":"Überhitzung"},"es":{"name":"Chimenea de gas","off":"Apagada","ignition":"Encendido","burning":"Encendida","overheat":"Sobrecalentamiento","unavailable":"No disponible","temp":"Aire de salida","flue":"Conducto","room":"Estancia","power":"Potencia","co":"CO","co_yes":"Detectado","start":"Encender","stop":"Apagar","start_confirm":"¿Encender la chimenea?","co_alert":"Alerta de CO","overheat_alert":"Sobrecalentamiento"},"fr":{"name":"Cheminée à gaz","off":"Arrêt","ignition":"Allumage","burning":"En marche","overheat":"Surchauffe","unavailable":"Indisponible","temp":"Air sortant","flue":"Conduit","room":"Pièce","power":"Puissance","co":"CO","co_yes":"Détecté","start":"Allumer","stop":"Éteindre","start_confirm":"Allumer la cheminée ?","co_alert":"Alerte CO","overheat_alert":"Surchauffe"},"hu":{"name":"Gázkandalló","off":"Ki","ignition":"Gyújtás","burning":"Be","overheat":"Túlmelegedés","unavailable":"Nem elérhető","temp":"Kilépő levegő","flue":"Füstcső","room":"Szoba","power":"Teljesítmény","co":"CO","co_yes":"Észlelve","start":"Begyújtás","stop":"Kikapcsolás","start_confirm":"Begyújtod a kandallót?","co_alert":"CO-riasztás","overheat_alert":"Túlmelegedés"},"it":{"name":"Camino a gas","off":"Spento","ignition":"Accensione","burning":"Acceso","overheat":"Surriscaldamento","unavailable":"Non disponibile","temp":"Aria in uscita","flue":"Canna fumaria","room":"Stanza","power":"Potenza","co":"CO","co_yes":"Rilevato","start":"Accendi","stop":"Spegni","start_confirm":"Accendere il camino?","co_alert":"Allarme CO","overheat_alert":"Surriscaldamento"},"nb":{"name":"Gasspeis","off":"Av","ignition":"Tenning","burning":"På","overheat":"Overoppheting","unavailable":"Utilgjengelig","temp":"Utluft","flue":"Avtrekk","room":"Rom","power":"Effekt","co":"CO","co_yes":"Oppdaget","start":"Tenn","stop":"Slå av","start_confirm":"Tenne peisen?","co_alert":"CO-alarm","overheat_alert":"Overoppheting"},"nl":{"name":"Gashaard","off":"Uit","ignition":"Ontsteking","burning":"Aan","overheat":"Oververhit","unavailable":"Niet beschikbaar","temp":"Uitblaaslucht","flue":"Rookkanaal","room":"Kamer","power":"Vermogen","co":"CO","co_yes":"Gedetecteerd","start":"Aansteken","stop":"Uitzetten","start_confirm":"Haard aansteken?","co_alert":"CO-alarm","overheat_alert":"Oververhitting"},"pl":{"name":"Kominek gazowy","off":"Wyłączony","ignition":"Rozpałka","burning":"Włączony","overheat":"Przegrzanie","unavailable":"Niedostępny","temp":"Powietrze wylotowe","flue":"Przewód spalinowy","room":"Pokój","power":"Moc","co":"CO","co_yes":"Wykryto","start":"Rozpal","stop":"Wyłącz","start_confirm":"Rozpalić kominek?","co_alert":"Alarm CO","overheat_alert":"Przegrzanie"},"pt-BR":{"name":"Lareira a gás","off":"Desligada","ignition":"Ignição","burning":"Ligada","overheat":"Superaquecimento","unavailable":"Indisponível","temp":"Ar de saída","flue":"Duto","room":"Ambiente","power":"Potência","co":"CO","co_yes":"Detectado","start":"Acender","stop":"Desligar","start_confirm":"Acender a lareira?","co_alert":"Alerta de CO","overheat_alert":"Superaquecimento"},"pt-PT":{"name":"Lareira a gás","off":"Desligada","ignition":"Ignição","burning":"Ligada","overheat":"Sobreaquecimento","unavailable":"Indisponível","temp":"Ar de saída","flue":"Conduta","room":"Divisão","power":"Potência","co":"CO","co_yes":"Detetado","start":"Acender","stop":"Desligar","start_confirm":"Acender a lareira?","co_alert":"Alerta de CO","overheat_alert":"Sobreaquecimento"},"ro":{"name":"Șemineu pe gaz","off":"Oprit","ignition":"Aprindere","burning":"Pornit","overheat":"Supraîncălzire","unavailable":"Indisponibil","temp":"Aer evacuat","flue":"Coș","room":"Cameră","power":"Putere","co":"CO","co_yes":"Detectat","start":"Aprinde","stop":"Oprește","start_confirm":"Aprinzi șemineul?","co_alert":"Alertă CO","overheat_alert":"Supraîncălzire"},"ru":{"name":"Газовый камин","off":"Выкл","ignition":"Розжиг","burning":"Вкл","overheat":"Перегрев","unavailable":"Недоступно","temp":"Выходящий воздух","flue":"Дымоход","room":"Комната","power":"Мощность","co":"CO","co_yes":"Обнаружен","start":"Зажечь","stop":"Выключить","start_confirm":"Зажечь камин?","co_alert":"Тревога CO","overheat_alert":"Перегрев"},"sr":{"name":"Гасни камин","off":"Искључено","ignition":"Паљење","burning":"Укључено","overheat":"Прегревање","unavailable":"Недоступно","temp":"Излазни ваздух","flue":"Димњак","room":"Просторија","power":"Снага","co":"CO","co_yes":"Откривено","start":"Упали","stop":"Искључи","start_confirm":"Упалити камин?","co_alert":"CO упозорење","overheat_alert":"Прегревање"},"sr-Latn":{"name":"Gasni kamin","off":"Isključeno","ignition":"Paljenje","burning":"Uključeno","overheat":"Pregrevanje","unavailable":"Nedostupno","temp":"Izlazni vazduh","flue":"Dimnjak","room":"Prostorija","power":"Snaga","co":"CO","co_yes":"Otkriveno","start":"Upali","stop":"Isključi","start_confirm":"Upaliti kamin?","co_alert":"CO upozorenje","overheat_alert":"Pregrevanje"},"sv":{"name":"Gaskamin","off":"Av","ignition":"Tändning","burning":"På","overheat":"Överhettning","unavailable":"Ej tillgänglig","temp":"Utblåsluft","flue":"Rökkanal","room":"Rum","power":"Effekt","co":"CO","co_yes":"Upptäckt","start":"Tänd","stop":"Stäng av","start_confirm":"Tända kaminen?","co_alert":"CO-larm","overheat_alert":"Överhettning"},"tr":{"name":"Doğalgaz şöminesi","off":"Kapalı","ignition":"Ateşleniyor","burning":"Açık","overheat":"Aşırı ısınma","unavailable":"Kullanılamıyor","temp":"Çıkış havası","flue":"Baca","room":"Oda","power":"Güç","co":"CO","co_yes":"Algılandı","start":"Yak","stop":"Kapat","start_confirm":"Şömine yakılsın mı?","co_alert":"CO uyarısı","overheat_alert":"Aşırı ısınıyor"},"uk":{"name":"Газовий камін","off":"Вимк","ignition":"Розпалювання","burning":"Увімк","overheat":"Перегрів","unavailable":"Недоступно","temp":"Вихідне повітря","flue":"Димохід","room":"Кімната","power":"Потужність","co":"CO","co_yes":"Виявлено","start":"Запалити","stop":"Вимкнути","start_confirm":"Запалити камін?","co_alert":"Тривога CO","overheat_alert":"Перегрів"}};
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); // texte → HTML sûr
   const ON = /^(on|true|open|problem|detected|1|yes|active|running|heat|heating|auto|burning)$/i;
-  const MODELS = ['ventless', 'vented'];
-  const modelKey = (m) => (/^vented$/i.test(String(m || '')) ? 'vented' : 'ventless');
+  const MODELS = ['ventless', 'vented', 'duluth_fdi32r'];
+  const PHOTO = {"off": window.__acImg("gas-fireplace",0), "lit": window.__acImg("gas-fireplace",1), "f0": window.__acImg("gas-fireplace",2), "f1": window.__acImg("gas-fireplace",3), "f2": window.__acImg("gas-fireplace",4), "f3": window.__acImg("gas-fireplace",5)}; // off : cheminée éteinte ; lit : foyer allumé sans ses flammes ; f0-f3 : flammes
+  // finitions du manteau dessiné : bois (haut, bas), tablette (haut, bas), filets
+  const FINISHES = {
+    white: ['#fbf8f2', '#ddd6ca', '#ffffff', '#cfc7b9', '#bdb4a5'],
+    walnut: ['#7a4a2e', '#4e2c1a', '#8b5636', '#4a2917', '#35190c'],
+    oak: ['#d3a56c', '#ab7b45', '#e0b57e', '#a27340', '#8a5f32'],
+    gray: ['#a9aeb2', '#7f858a', '#bcc1c5', '#787e83', '#666c71'],
+    black: ['#3b3d40', '#232527', '#4a4d50', '#1f2123', '#5a5d61'],
+  };
+  const finishKey = (f) => { const k = String(f || '').toLowerCase(); return k === 'grey' ? 'gray' : Object.prototype.hasOwnProperty.call(FINISHES, k) ? k : 'white'; };
+  const modelKey = (m) => MODELS.find((k) => k === String(m || '').toLowerCase()) || 'ventless';
   const ACT = /^(switch|input_boolean|light|fan|climate|button|input_button|script)\./; // domaines pilotables
 
   const CSS = `
@@ -73,6 +84,14 @@ svg{display:block;width:100%;max-width:calc(250px * var(--illus-scale,1));height
 @keyframes gfrise{0%{opacity:0;transform:translate(0,5px) scale(.4)}25%{opacity:.5}100%{opacity:0;transform:translate(9px,-13px) scale(1.6)}}
 .hot{opacity:0}.overheat .hot,.co .hot{opacity:.55;animation:gfblink .9s ease-in-out infinite alternate}
 @keyframes gfblink{to{opacity:.15}}
+/* modèle photo : foyer allumé en fondu, vraies flammes de la photo animées par-dessus */
+.lit{opacity:0;transition:opacity 1s}.burning .lit,.overheat .lit{opacity:1;animation:gflit 1.3s ease-in-out infinite alternate}.ignition .lit{opacity:.35}
+@keyframes gflit{0%{opacity:1}35%{opacity:.88}70%{opacity:.97}100%{opacity:.84}}
+.pf{mix-blend-mode:screen;transform-box:fill-box;transform-origin:50% 100%}
+.burning .pf,.overheat .pf,.ignition .pf{animation:gfpf .62s ease-in-out infinite alternate}
+.pf.b{animation-duration:.47s!important;animation-delay:-.21s!important}.pf.c{animation-duration:.8s!important;animation-delay:-.5s!important}
+@keyframes gfpf{0%{transform:scale(1,.82) skewX(3deg)}40%{transform:scale(.97,1.12) skewX(-2deg)}70%{transform:scale(1.02,.94) skewX(2deg)}100%{transform:scale(.96,1.24) skewX(-4deg)}}
+.unavailable .body{opacity:.55}
 .noanim *{animation:none!important}
 `;
 
@@ -86,11 +105,37 @@ svg{display:block;width:100%;max-width:calc(250px * var(--illus-scale,1));height
     for (let r = 0; r < 7; r++) for (let i = -1; i < 7; i++) s += `<rect x="${(82 + i * 17 + (r % 2 ? 8.5 : 0)).toFixed(1)}" y="${88 + r * 9}" width="16" height="8" rx=".8" fill="${(i + r) % 3 ? '#4a3a33' : '#54423a'}"/>`;
     return s;
   };
-  const SVG = (label, model) => `
+  // modèle photo : image() place un cadre exprimé en pixels de la photo redressée
+  const PSVG = (label) => {
+    const K = 248 / 1274, box = (x, y, X, Y) => `x="${(6 + (x - 90) * K).toFixed(2)}" y="${(8 + (y - 212) * K).toFixed(2)}" width="${((X - x) * K).toFixed(2)}" height="${((Y - y) * K).toFixed(2)}"`;
+    const im = (src, b, cls) => `<image class="${cls}" href="${src}" ${box(...b)} preserveAspectRatio="none"/>`;
+    const F = [[682, 750, 893, 846], [682, 697, 788, 768], [882, 664, 928, 750], [592, 764, 653, 850]];
+    return `
+<svg viewBox="0 -14 260 222" role="img" aria-label="${esc(label)}">
+ <defs>
+  <radialGradient id="gfpg"><stop offset="0" stop-color="#ffb04a" stop-opacity=".7"/><stop offset=".5" stop-color="#ff7a2a" stop-opacity=".25"/><stop offset="1" stop-color="#ff6a1f" stop-opacity="0"/></radialGradient>
+  <radialGradient id="gfhot"><stop offset="0" stop-color="#ff3b1f" stop-opacity=".9"/><stop offset="1" stop-color="#ff3b1f" stop-opacity="0"/></radialGradient>
+ </defs>
+ <ellipse cx="131" cy="203" rx="122" ry="4" fill="#000" opacity=".2"/>
+ <image class="photo body" href="${PHOTO.off}" x="6" y="8" width="248" height="197.38"/>
+ ${im(PHOTO.lit, [364, 474, 1136, 1056], 'lit')}
+ <ellipse class="glow" cx="139" cy="122" rx="52" ry="30" fill="url(#gfpg)"/>
+ <g class="flames">
+  ${im(PHOTO.f1, F[1], 'pf c')}${im(PHOTO.f2, F[2], 'pf b')}
+  <g transform="translate(283.6 0) scale(-1 1)" opacity=".55">${im(PHOTO.f0, F[0], 'pf c')}</g>
+  ${im(PHOTO.f0, F[0], 'pf')}
+ </g>
+ <g class="blue">${im(PHOTO.f3, F[3], 'pf b')}</g>
+ <path class="spark" d="M136 131l3 -4l-1.500 -1l3.500 -4M133 127l-3 -2M141 130l4 -1"/>
+ <g class="warm" transform="translate(0 -37)"><path class="shim" d="M76 44q3.500 -4 0 -9q-3.500 -4 0 -9"/><path class="shim" d="M112 44q3.500 -4 0 -9q-3.500 -4 0 -9"/><path class="shim" d="M148 44q3.500 -4 0 -9q-3.500 -4 0 -9"/><path class="shim" d="M184 44q3.500 -4 0 -9q-3.500 -4 0 -9"/></g>
+ <ellipse class="hot" cx="131" cy="114" rx="100" ry="76" fill="url(#gfhot)"/>
+</svg>`;
+  };
+  const SVG = (label, model, finish) => { const W = FINISHES[finish]; return `
 <svg viewBox="0 0 260 204" role="img" aria-label="${esc(label)}">
  <defs>
-  <linearGradient id="gfwood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf8f2"/><stop offset="1" stop-color="#ddd6ca"/></linearGradient>
-  <linearGradient id="gfshelf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfc7b9"/></linearGradient>
+  <linearGradient id="gfwood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${W[0]}"/><stop offset="1" stop-color="${W[1]}"/></linearGradient>
+  <linearGradient id="gfshelf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${W[2]}"/><stop offset="1" stop-color="${W[3]}"/></linearGradient>
   <linearGradient id="gfmet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3c4146"/><stop offset="1" stop-color="#1b1e21"/></linearGradient>
   <linearGradient id="gfpipe" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7d858d"/><stop offset=".4" stop-color="#dfe4e8"/><stop offset="1" stop-color="#6b737b"/></linearGradient>
   <linearGradient id="gflog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9b8069"/><stop offset=".55" stop-color="#6d543f"/><stop offset="1" stop-color="#3d2d21"/></linearGradient>
@@ -106,12 +151,12 @@ svg{display:block;width:100%;max-width:calc(250px * var(--illus-scale,1));height
  <g class="vent"><rect x="117" y="14" width="26" height="36" fill="url(#gfpipe)"/><rect x="114" y="29" width="32" height="4" rx="1.5" fill="url(#gfpipe)"/><ellipse cx="130" cy="14" rx="13" ry="3.2" fill="#33383d"/>
  <g fill="#c9ced4"><circle class="puff" cx="130" cy="10" r="4.5"/><circle class="puff" cx="126" cy="10" r="3.8"/><circle class="puff" cx="135" cy="10" r="4"/></g></g>` : ''}
  <!-- manteau : tablette, fronton, piliers, socle -->
- <rect x="38" y="58" width="184" height="134" fill="url(#gfwood)" stroke="#bdb4a5" stroke-width=".8"/>
- <path d="M22 46H238V52Q230 54 226 60H34Q30 54 22 52Z" fill="url(#gfshelf)" stroke="#b5ac9c" stroke-width=".8"/>
- <rect x="68" y="63" width="124" height="9" rx="1.5" fill="none" stroke="#c9c0b1" stroke-width="1.2"/>
- <g fill="url(#gfwood)" stroke="#bdb4a5" stroke-width=".8"><rect x="40" y="60" width="24" height="128"/><rect x="196" y="60" width="24" height="128"/></g>
- <g fill="none" stroke="#c4bbab" stroke-width="1.2"><rect x="45" y="72" width="14" height="104" rx="1.5"/><rect x="201" y="72" width="14" height="104" rx="1.5"/></g>
- <rect x="30" y="186" width="200" height="9" rx="1.5" fill="url(#gfshelf)" stroke="#b5ac9c" stroke-width=".8"/>
+ <rect x="38" y="58" width="184" height="134" fill="url(#gfwood)" stroke="${W[4]}" stroke-width=".8"/>
+ <path d="M22 46H238V52Q230 54 226 60H34Q30 54 22 52Z" fill="url(#gfshelf)" stroke="${W[4]}" stroke-width=".8"/>
+ <rect x="68" y="63" width="124" height="9" rx="1.5" fill="none" stroke="${W[4]}" stroke-width="1.2"/>
+ <g fill="url(#gfwood)" stroke="${W[4]}" stroke-width=".8"><rect x="40" y="60" width="24" height="128"/><rect x="196" y="60" width="24" height="128"/></g>
+ <g fill="none" stroke="${W[4]}" stroke-width="1.2"><rect x="45" y="72" width="14" height="104" rx="1.5"/><rect x="201" y="72" width="14" height="104" rx="1.5"/></g>
+ <rect x="30" y="186" width="200" height="9" rx="1.5" fill="url(#gfshelf)" stroke="${W[4]}" stroke-width=".8"/>
  <!-- insert métallique, grilles haute et basse -->
  <rect x="70" y="75" width="120" height="111" fill="url(#gfmet)"/>
  <g stroke="#0c0e10" stroke-width="1.6" stroke-linecap="round"><path d="M78 79H182M78 82.5H182M78 164H182M78 168H182M78 172H182"/></g>
@@ -142,7 +187,7 @@ svg{display:block;width:100%;max-width:calc(250px * var(--illus-scale,1));height
  ${model === 'ventless' ? `<!-- sans conduit : l'air chaud sort par la grille du haut dans la pièce -->
  <g class="warm"><path class="shim" d="M92 44q3.500 -4 0 -9q-3.500 -4 0 -9"/><path class="shim" d="M117 44q3.500 -4 0 -9q-3.500 -4 0 -9"/><path class="shim" d="M143 44q3.500 -4 0 -9q-3.500 -4 0 -9"/><path class="shim" d="M168 44q3.500 -4 0 -9q-3.500 -4 0 -9"/></g>` : ''}
  <ellipse class="hot" cx="130" cy="120" rx="96" ry="72" fill="url(#gfhot)"/>
-</svg>`;
+</svg>`; };
 
   const TILES = [
     ['temp', 'mdi:thermometer-high', 'show_temp', 'entity_temp'],
@@ -223,7 +268,7 @@ svg{display:block;width:100%;max-width:calc(250px * var(--illus-scale,1));height
       const c = this._c; this._model = modelKey(c.model);
       root.innerHTML = `<style>${CSS}</style><ha-card><div class="wrap">
         <div class="head"><div class="title" id="gftitle"></div><div class="badge" id="gfbadge"></div></div>
-        ${SVG(c.name || this._t('name'), this._model)}
+        ${this._model === 'duluth_fdi32r' ? PSVG(c.name || this._t('name')) : SVG(c.name || this._t('name'), this._model, finishKey(c.finish))}
         <div class="alert" id="gfalert"></div>
         <div class="ctl" id="gfctl"><button type="button" id="gfrun"><ha-icon></ha-icon><span></span></button></div>
         <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
@@ -313,6 +358,8 @@ svg{display:block;width:100%;max-width:calc(250px * var(--illus-scale,1));height
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         { name: 'model', selector: { select: { mode: 'dropdown', options: MODELS.map((value) => ({ value, label: L(`fireplace_${value}`) })) } } },
+        // finition : modèles dessinés seulement
+        ...(modelKey(this._c.model) === 'duluth_fdi32r' ? [] : [{ name: 'finish', selector: { select: { mode: 'dropdown', options: Object.keys(FINISHES).map((value) => ({ value, label: L(`finish_${value}`) })) } } }]),
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },
@@ -330,7 +377,7 @@ svg{display:block;width:100%;max-width:calc(250px * var(--illus-scale,1));height
         { type: 'grid', name: '', schema: [bool('show_status'), bool('show_controls'), ...TILES.map(([, , o]) => bool(o)), bool('animations')] },
       ];
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
-      this._form.computeLabel = (s) => L(s.name === 'model' ? 'gas_fireplace_model' : s.name);
+      this._form.computeLabel = (s) => L(s.name === 'model' ? 'gas_fireplace_model' : s.name === 'finish' ? 'mantel_finish' : s.name);
     }
   }
   (window.__acDefine||customElements.define.bind(customElements))(TAG + '-editor', ApplianceGasFireplaceCardEditor);

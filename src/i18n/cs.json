@@ -2035,7 +2035,14 @@
     "show_effect": "Zobrazit aktuální efekt",
     "entity_diy_scene": "Vlastní scéna",
     "entity_temps": "Teplotní čidla (seznam: entity, name, max)",
-    "active_cooler": "Namontovaný aktivní chladič (Raspberry Pi 5)"
+    "active_cooler": "Namontovaný aktivní chladič (Raspberry Pi 5)",
+    "mantel_finish": "Povrch krbové římsy",
+    "finish_white": "Bílá",
+    "finish_walnut": "Ořech",
+    "finish_oak": "Dub",
+    "finish_gray": "Šedá",
+    "finish_black": "Černá",
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)"
   },
   "light": {
     "white_warm": "Teplá bílá",

@@ -2035,7 +2035,14 @@
     "show_effect": "Mostrar o efeito atual",
     "entity_diy_scene": "Cena personalizada",
     "entity_temps": "Sondas de temperatura (lista: entity, name, max)",
-    "active_cooler": "Cooler ativo instalado (Raspberry Pi 5)"
+    "active_cooler": "Cooler ativo instalado (Raspberry Pi 5)",
+    "mantel_finish": "Acabamento da moldura",
+    "finish_white": "Branco",
+    "finish_walnut": "Nogueira",
+    "finish_oak": "Carvalho",
+    "finish_gray": "Cinza",
+    "finish_black": "Preto",
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)"
   },
   "light": {
     "ceiling_globe": "Plafon globo",
