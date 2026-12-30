@@ -18,7 +18,7 @@ States: off, idle (CPU below 8 %), running, busy (CPU above `cpu_busy`), overhea
 
 `device`: choose the device (or several) and the card finds the entities by itself: `entity_energy`, `entity_power`, `entity`, `entity_cpu`, `entity_cpu_temp`, `entity_ram`, `entity_disk`, `entity_net_down`, `entity_net_up`, `entity_uptime`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
 
-- `model`: `bmax_b9` (default, BMAX B9 Max), `dell_optiplex_7060_micro` (Dell OptiPlex 7060 Micro, 1-litre PC standing up, three-quarter photo, round power button at the top that glows white when on, drive LED below), `home_assistant_green`, `intel_nuc` (Intel NUC 7, square box seen from three quarters, square power button at the front that glows blue when on), `minisforum_x1` (Minisforum X1, photo with the blue power button at the front), `lenovo_m715q` (Lenovo ThinkCentre M715q Tiny, three-quarter photo, round power button at the top that glows blue when on), `lenovo_m720s` (Lenovo ThinkCentre M720s SFF, slim tower, round power button at the top of the front), `lenovo_m920q` (Lenovo ThinkCentre M920q Tiny, 1-litre PC), `hp_prodesk_600_g3` (HP ProDesk 600 G3 Desktop Mini, front view, power button at the right and drive LED next to it) `rack_4u` (4U rack server with 24 disk bays, whose LEDs blink faster with the CPU load) or `mac_mini` (Mac mini, front view: only the status LED, no button) (Home Assistant Green: translucent case on a finned heat sink, no button, a small LED at the front corner lights up when it runs). Same entities and tiles for both.
+- `model`: `bmax_b9` (default, BMAX B9 Max), `pi4`, `pi5`, `pi3`, `pi3_plus`, `pi_zero_2w` ([Raspberry Pi](#raspberry-pi) boards), `dell_optiplex_7060_micro` (Dell OptiPlex 7060 Micro, 1-litre PC standing up, three-quarter photo, round power button at the top that glows white when on, drive LED below), `home_assistant_green`, `intel_nuc` (Intel NUC 7, square box seen from three quarters, square power button at the front that glows blue when on), `minisforum_x1` (Minisforum X1, photo with the blue power button at the front), `lenovo_m715q` (Lenovo ThinkCentre M715q Tiny, three-quarter photo, round power button at the top that glows blue when on), `lenovo_m720s` (Lenovo ThinkCentre M720s SFF, slim tower, round power button at the top of the front), `lenovo_m920q` (Lenovo ThinkCentre M920q Tiny, 1-litre PC), `hp_prodesk_600_g3` (HP ProDesk 600 G3 Desktop Mini, front view, power button at the right and drive LED next to it) `rack_4u` (4U rack server with 24 disk bays, whose LEDs blink faster with the CPU load) or `mac_mini` (Mac mini, front view: only the status LED, no button) (Home Assistant Green: translucent case on a finned heat sink, no button, a small LED at the front corner lights up when it runs). Same entities and tiles for both.
 
 Every value tile can be hidden with its `show_…` option, and `language: fr|en|de|it|es|nb|nl|pl|ro|ru|sr|sr-Latn` forces the language.
 
@@ -36,6 +36,38 @@ Every value tile can be hidden with its `show_…` option, and `language: fr|en|
 - `animations` (default true)
 - `compact: true` (small fixed slots: smaller title, tiles and buttons, the illustration takes the remaining height), `transparent: true` (no card background), `illustration_size` (%)
 - One checkbox per tile in the visual editor: `show_status`, `show_cpu`, `show_temp`, `show_ram`, `show_disk`, `show_down`, `show_up`, `show_uptime`, `show_power`, `show_energy` (`show_network: false` hides both network tiles)
+
+## Raspberry Pi
+
+![Mini PC card with a Raspberry Pi 4, 5, 3 Model B, 3 Model B+ and Zero 2 W](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/1112-mini-pc-raspberry-pi.webp)
+
+`model: pi4`, `pi5`, `pi3` (3 Model B), `pi3_plus` (3 Model B+) and `pi_zero_2w` (Zero 2 W) draw a Raspberry Pi board seen from above in place of the photo, with the same gauges, tiles and entities as the other models.
+
+| State | On the board |
+|---|---|
+| idle, running | green activity light, faster with the CPU load; the processor turns bluer as it warms up |
+| busy (`cpu_busy`) | orange processor, warm air rises |
+| overheating (`temp_max`) | red processor, red warm air, red CPU gauge |
+| disk almost full, memory saturated | red gauge |
+| network traffic | lights of the Ethernet socket, packets on the cable to the globe. The Zero 2 W has no such socket: radio waves at its antenna, blue = received, green = sent |
+| off | dark, lights out (Pi 5: red light) |
+| unavailable, unknown | pale, without colour |
+
+A bare board has no vents, no power button that glows and no drive bays: the lights on the board take their place, and the storage shows in the third gauge.
+
+The [Raspberry Pi card](raspberry-pi.md) uses the same drawings and shows more of a Raspberry Pi: undervoltage, the Active Cooler and fan speed of the Pi 5, and the Home Assistant versions.
+
+```yaml
+type: custom:appliance-mini-pc-card
+model: pi5
+name: Media server
+entity_cpu: sensor.media_pi_cpu_usage
+entity_cpu_temp: sensor.media_pi_cpu_temperature
+entity_ram: sensor.media_pi_memory_usage
+entity_disk: sensor.media_pi_disk_usage
+entity_net_down: sensor.media_pi_network_in
+entity_net_up: sensor.media_pi_network_out
+```
 
 ## Example (Proxmox VE, integration from HACS)
 

@@ -88,7 +88,20 @@
       air: ['M78 62 C 68 60 58 64 48 60', 'M66 71 C 56 69 46 73 36 69', 'M54 80 C 44 78 34 82 24 78', 'M42 89 C 32 87 22 91 12 87'],
       pwr: [26.1, 134.8, 2.2], green: [20.9, 122.5],
       bays: [[79.4, 108.5], [126.3, 108.3], [172.2, 108.1], [217.8, 108.2], [81.2, 119.7], [126.5, 119.3], [170.4, 119.2], [214.6, 118.7], [82.6, 129.7], [126.3, 129.2], [87, 156.2], [126.4, 155.7], [165.2, 155.3]] },
+    // Raspberry Pi (#1112): the drawings of the Raspberry Pi card (PI below), with their own lights; only the network cable is given here (none on the Zero 2 W: radio waves)
+    pi4: { pi: 'pi4', cable: 'M228 71 C 246 71 248 18 222 13', cableRev: 'M222 13 C 248 18 246 71 228 71' },
+    pi5: { pi: 'pi5', cable: 'M226 144 C 252 144 250 20 222 13', cableRev: 'M222 13 C 250 20 252 144 226 144' },
+    pi3: { pi: 'pi3', cable: 'M226 144 C 252 144 250 20 222 13', cableRev: 'M222 13 C 250 20 252 144 226 144' },
+    pi3_plus: { pi: 'pi3_plus', cable: 'M226 144 C 252 144 250 20 222 13', cableRev: 'M222 13 C 250 20 252 144 226 144' },
+    pi_zero_2w: { pi: 'pi_zero_2w' },
   };
+  // Raspberry Pi boards: drawing and style shared with src/cards/raspberry-pi.js, put in by build.js
+  const PI = (() => {
+/*@part raspberry-pi boards*/
+    // the scene inside the <svg>, without the cable of the other card
+    const scene = (s) => s.replace(/^\s*<svg[^>]*>|<\/svg>\s*$/g, '').replace(/<path class="(?:cable|pk [du])"[^>]*\/>/g, '');
+    return { css: CSS_BOARD + CSS_SMALL, pi4: () => scene(SVG('', false)) + '<ellipse class="glow" cx="136" cy="92" rx="46" ry="46" fill="url(#rp-glow)" pointer-events="none"/>', pi5: () => scene(SVG_PI5('', false, false)), pi3: () => scene(SVG_PI3('', false, false)), pi3_plus: () => scene(SVG_PI3('', false, true)), pi_zero_2w: () => scene(SVG_ZERO2('', false)) };
+  })();
   // liste de capteurs : 'sensor.x', ['sensor.x', …] ou [{ entity, name, max }]
   const asList = (v) => (Array.isArray(v) ? v : v ? [v] : []).map((x) => (typeof x === 'string' ? { entity: x } : x)).filter((x) => x && typeof x.entity === 'string' && x.entity);
   // volumes de stockage : comme asList, avec l'espace facultatif (used, available, total) ; sans capteur en %, le premier capteur d'espace sert de repère
@@ -210,34 +223,13 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 .compact > svg{flex:1 1 0;min-height:40px;width:calc(100% * min(1, var(--illus-scale,1)));max-width:none;height:auto;margin-top:3px}
 `;
 
-  /* Photo de 360 × 238 px réduite à 220 de large, posée en (30, 26) : px photo × 0,611 + décalage */
-  const SVG = (label, M) => `
-<svg viewBox="0 0 300 180" role="img" aria-label="${esc(label)}">
- <defs>
-  <radialGradient id="mp-aura"><stop offset="0" stop-color="#2f9bff" stop-opacity=".55"/><stop offset="1" stop-color="#2f9bff" stop-opacity="0"/></radialGradient>
-  <radialGradient id="mp-shadow"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
-  <linearGradient id="mp-glint" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-  <linearGradient id="mp-gcpu" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#00b3ff"/><stop offset="1" stop-color="#7c4dff"/></linearGradient>
+  // parts of the scene shared by the photos and the Raspberry Pi boards
+  const GAUGE_DEFS = `  <linearGradient id="mp-gcpu" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#00b3ff"/><stop offset="1" stop-color="#7c4dff"/></linearGradient>
   <linearGradient id="mp-gram" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#00e5a0"/><stop offset="1" stop-color="#00b3ff"/></linearGradient>
-  <linearGradient id="mp-gdsk" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffc400"/><stop offset="1" stop-color="#ff6d00"/></linearGradient>
-  <mask id="mp-sil" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="180"><image href="${M.img}" x="${M.x}" y="${M.y}" width="${M.w}" height="${M.h}"/></mask>
-  <clipPath id="mp-gclip"><rect x="252" y="40" width="9" height="80" rx="4.5"/><rect x="268" y="40" width="9" height="80" rx="4.5"/><rect x="284" y="40" width="9" height="80" rx="4.5"/></clipPath>
- </defs>
- <ellipse class="aura" cx="${M.aura[0]}" cy="${M.aura[1]}" rx="${M.aura[2]}" ry="${M.aura[3]}" fill="url(#mp-aura)"/>
- <ellipse cx="${M.shadow[0]}" cy="${M.shadow[1]}" rx="${M.shadow[2]}" ry="${M.shadow[3]}" fill="url(#mp-shadow)"/>
- <!-- câble réseau vers Internet -->
- <path class="cable" d="${M.cable}"/>
- <path class="pk d" d="${M.cableRev}"/>
- <path class="pk u" d="${M.cable}"/>
- <g class="globe"><circle cx="214" cy="12" r="7"/><ellipse cx="214" cy="12" rx="3" ry="7"/><path d="M207 12 H221 M208.5 8 H219.5 M208.5 16 H219.5"/></g>
- <g class="heat">${M.heat.map((d) => `<path d="${d}"/>`).join('')}</g>
- <g class="air">${M.air.map((d) => `<path d="${d}"/>`).join('')}</g>
- <image class="photo" href="${M.img}" x="${M.x}" y="${M.y}" width="${M.w}" height="${M.h}"/>
- <g mask="url(#mp-sil)"><g transform="skewX(-20)"><rect class="glint" x="0" y="0" width="70" height="180" fill="url(#mp-glint)"/></g></g>
- ${M.pwr ? `<circle class="pwr" cx="${M.pwr[0]}" cy="${M.pwr[1]}" r="${M.pwr[2]}"${M.pwrColor ? ` style="--mp-blue:${M.pwrColor}"` : ''}/>` : ''}
- ${M.led ? `<circle class="led" cx="${M.led[0]}" cy="${M.led[1]}" r="1.1"/>` : ''}${M.green ? `<circle class="grn" cx="${M.green[0]}" cy="${M.green[1]}" r="1"/>` : ''}
- ${(M.bays || []).map(([x, y], i) => `<ellipse class="bay" cx="${x}" cy="${y}" rx=".8" ry="1.1" style="animation-delay:-${((i * 0.77) % 2.8).toFixed(2)}s"/>`).join('')}
- <!-- jauges -->
+  <linearGradient id="mp-gdsk" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffc400"/><stop offset="1" stop-color="#ff6d00"/></linearGradient>`;
+  const GAUGE_CLIP = `  <clipPath id="mp-gclip"><rect x="252" y="40" width="9" height="80" rx="4.5"/><rect x="268" y="40" width="9" height="80" rx="4.5"/><rect x="284" y="40" width="9" height="80" rx="4.5"/></clipPath>`;
+  const GLOBE = ` <g class="globe"><circle cx="214" cy="12" r="7"/><ellipse cx="214" cy="12" rx="3" ry="7"/><path d="M207 12 H221 M208.5 8 H219.5 M208.5 16 H219.5"/></g>`;
+  const GAUGES = ` <!-- jauges -->
  <g class="gauges">
   <g class="g-cpu"><rect class="gb" x="252" y="40" width="9" height="80" rx="4.5"/><rect class="gf" x="252" y="40" width="9" height="80" rx="4.5"/></g>
   <g class="g-ram"><rect class="gb" x="268" y="40" width="9" height="80" rx="4.5"/><rect class="gf" x="268" y="40" width="9" height="80" rx="4.5"/></g>
@@ -245,7 +237,47 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
   <g clip-path="url(#mp-gclip)"><rect class="gscan" x="250" y="118" width="42" height="3"/></g>
   <text class="gl" x="256.5" y="130">CPU</text><text class="gl" x="272.5" y="130">RAM</text><text class="gl" x="288.5" y="130">SSD</text>
   <text class="gv" id="mp-vcpu" x="256.5" y="36">--</text><text class="gv" id="mp-vram" x="272.5" y="36">--</text><text class="gv" id="mp-vdsk" x="288.5" y="36">--</text>
- </g>
+ </g>`;
+
+  /* Photo de 360 × 238 px réduite à 220 de large, posée en (30, 26) : px photo × 0,611 + décalage */
+  const SVG = (label, M) => `
+<svg viewBox="0 0 300 180" role="img" aria-label="${esc(label)}">
+ <defs>
+  <radialGradient id="mp-aura"><stop offset="0" stop-color="#2f9bff" stop-opacity=".55"/><stop offset="1" stop-color="#2f9bff" stop-opacity="0"/></radialGradient>
+  <radialGradient id="mp-shadow"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+  <linearGradient id="mp-glint" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+${GAUGE_DEFS}
+  <mask id="mp-sil" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="180"><image href="${M.img}" x="${M.x}" y="${M.y}" width="${M.w}" height="${M.h}"/></mask>
+${GAUGE_CLIP}
+ </defs>
+ <ellipse class="aura" cx="${M.aura[0]}" cy="${M.aura[1]}" rx="${M.aura[2]}" ry="${M.aura[3]}" fill="url(#mp-aura)"/>
+ <ellipse cx="${M.shadow[0]}" cy="${M.shadow[1]}" rx="${M.shadow[2]}" ry="${M.shadow[3]}" fill="url(#mp-shadow)"/>
+ <!-- câble réseau vers Internet -->
+ <path class="cable" d="${M.cable}"/>
+ <path class="pk d" d="${M.cableRev}"/>
+ <path class="pk u" d="${M.cable}"/>
+${GLOBE}
+ <g class="heat">${M.heat.map((d) => `<path d="${d}"/>`).join('')}</g>
+ <g class="air">${M.air.map((d) => `<path d="${d}"/>`).join('')}</g>
+ <image class="photo" href="${M.img}" x="${M.x}" y="${M.y}" width="${M.w}" height="${M.h}"/>
+ <g mask="url(#mp-sil)"><g transform="skewX(-20)"><rect class="glint" x="0" y="0" width="70" height="180" fill="url(#mp-glint)"/></g></g>
+ ${M.pwr ? `<circle class="pwr" cx="${M.pwr[0]}" cy="${M.pwr[1]}" r="${M.pwr[2]}"${M.pwrColor ? ` style="--mp-blue:${M.pwrColor}"` : ''}/>` : ''}
+ ${M.led ? `<circle class="led" cx="${M.led[0]}" cy="${M.led[1]}" r="1.1"/>` : ''}${M.green ? `<circle class="grn" cx="${M.green[0]}" cy="${M.green[1]}" r="1"/>` : ''}
+ ${(M.bays || []).map(([x, y], i) => `<ellipse class="bay" cx="${x}" cy="${y}" rx=".8" ry="1.1" style="animation-delay:-${((i * 0.77) % 2.8).toFixed(2)}s"/>`).join('')}
+${GAUGES}
+</svg>`;
+
+  // Raspberry Pi: the board in place of the photo. Its lights replace the power ring, and it has no vents, so no air streams.
+  const SVG_PI = (label, M) => `
+<svg viewBox="0 0 300 180" role="img" aria-label="${esc(label)}">
+ <defs>
+${GAUGE_DEFS}
+${GAUGE_CLIP}
+ </defs>
+ <g transform="translate(-8 18) scale(.86)">${PI[M.pi]()}</g>
+ ${M.cable ? `<path class="cable" d="${M.cable}"/><path class="pk d" d="${M.cableRev}"/><path class="pk u" d="${M.cable}"/>` : ''}
+${GLOBE}
+${GAUGES}
 </svg>`;
 
   const TILES = [
@@ -367,9 +399,10 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 
     _build() {
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
-      root.innerHTML = `<style>${CSS}</style><ha-card>
+      const M = modelOf(this._c);
+      root.innerHTML = `<style>${CSS}${M.pi ? PI.css : ''}</style><ha-card>
         <div class="head"><div class="title" id="mptitle"></div><div class="badge" id="mpbadge"></div></div>
-        ${SVG(this._c.name || this._t('name'), modelOf(this._c))}
+        ${(M.pi ? SVG_PI : SVG)(this._c.name || this._t('name'), M)}
         <div class="alert" id="mpalert"></div>
         <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${esc(k)}"><div class="l"><ha-icon icon="${esc(ic)}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
         <div class="vols"></div><div class="temps"></div>
@@ -439,6 +472,11 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       set('--spd', `${(2.4 - clamp(cpu / 100) * 1.9).toFixed(2)}s`);
       set('--net-d', nd.toFixed(2)); set('--net-u', nu.toFixed(2));
       set('--sd', `${(2.2 - nd * 1.8).toFixed(2)}s`); set('--su', `${(2.2 - nu * 1.8).toFixed(2)}s`);
+      if (modelOf(c).pi) { // Raspberry Pi: pace of the activity light and colour of the processor, as on the Raspberry Pi card (40 °C = cold, temp_max = hot)
+        const tt = window.applianceTemp ? window.applianceTemp(this._hass, c) : { toC: (v) => v }, max = tt.toC(this._tlim('temp_max', 85));
+        const heat = isNaN(tp.v) ? clamp(cpu / 100) * 0.6 : clamp((tt.toC(tp.v) - 40) / (max - 40));
+        set('--act', `${(1.2 - clamp(cpu / 100) * 1.05).toFixed(2)}s`); set('--heat', on ? heat.toFixed(3) : 0);
+      }
       const pct = (v) => (isNaN(v) ? '--' : `${Math.round(v)}`);
       r.getElementById('mp-vcpu').textContent = pct(cpu); r.getElementById('mp-vram').textContent = pct(ram); r.getElementById('mp-vdsk').textContent = pct(dsk);
       r.querySelector('.g-ram .gf').classList.toggle('bad', alerts.includes('ram_full'));

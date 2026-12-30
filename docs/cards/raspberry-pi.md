@@ -38,6 +38,47 @@ entity_ram: sensor.system_monitor_memory_usage
 entity_disk: sensor.system_monitor_disk_usage
 ```
 
+### Raspberry Pi 3 and Zero 2 W
+
+<p align="center"><img src="../raspberry-pi-3-zero-2.webp" width="900" alt="Raspberry Pi 3 Model B, 3 Model B+ and Zero 2 W, seen from above"></p>
+
+Three more boards, drawn to the measurements in Raspberry Pi's mechanical drawings. Same tiles and entities as the Pi 4. All the boards are also models of the [Mini PC card](mini-pc.md#raspberry-pi).
+
+| `model` | Board | What to know it by |
+|---|---|---|
+| `pi3` | Raspberry Pi 3 Model B | black processor, small white antenna at the left edge |
+| `pi3_plus` | Raspberry Pi 3 Model B+ | metal lid on the processor, metal cover over the radio, four extra pins for Power over Ethernet |
+| `pi_zero_2w` | Raspberry Pi Zero 2 W | small board as it is sold: gold pads without a pin header, two micro-USB sockets, one mini-HDMI. It fills the card, so it is drawn larger than the Pi 3 |
+
+What the board shows:
+
+| State | Raspberry Pi 3 Model B, 3 Model B+ | Raspberry Pi Zero 2 W |
+|---|---|---|
+| idle (CPU below 8 %) | green ACT light blinks slowly, red PWR light on, faint blue processor | green light blinks slowly, faint blue processor |
+| running | ACT blinks faster and shines wider with the CPU load, processor bluer with the temperature | same, with its one light |
+| busy (`cpu_busy`) | orange processor, warm air rises | same |
+| overheating (`temp_max`) | red processor that pulses, red warm air | same |
+| undervoltage (`entity_power_status`) | orange bolt beside the power socket, red PWR light flickers | orange bolt below the power socket (this board has no red light) |
+| network traffic | socket lights on, blue (received) and green (sent) packets on the cable | radio waves at the antenna, blue = received, green = sent (this board has no Ethernet socket) |
+| off | dark, lights out | same |
+| unavailable, unknown | pale, without colour | same |
+
+These boards have no fan: `active_cooler` draws nothing on them, and `entity_fan` only adds the **Fan** tile, for a fan of your own. `home_assistant: true` puts the logo on the board (Zero 2 W: on the metal cover) and adds the version tiles.
+
+<p align="center"><img src="../raspberry-pi-3-zero-2-states.webp" width="900" alt="Raspberry Pi 3 Model B+ and Zero 2 W in every state"></p>
+
+```yaml
+type: custom:appliance-raspberry-pi-card
+model: pi_zero_2w
+name: Garden camera
+entity_cpu: sensor.garden_pi_cpu_usage
+entity_cpu_temp: sensor.garden_pi_cpu_temperature
+entity_ram: sensor.garden_pi_memory_usage
+entity_disk: sensor.garden_pi_disk_usage
+entity_net_down: sensor.garden_pi_network_in
+entity_net_up: sensor.garden_pi_network_out
+```
+
 ### Home Assistant server
 
 <p align="center"><img src="../1004-home-assistant.gif" width="900" alt="Raspberry Pi with Home Assistant OS, Home Assistant Green and Home Assistant Yellow"></p>
@@ -79,7 +120,7 @@ entity_disk: sensor.system_monitor_disk_usage
 | `entity_power_status` | `binary_sensor` of the **Raspberry Pi Power Supply Checker** (on = undervoltage) |
 | `active_cooler` | Raspberry Pi 5: `true` draws the official Active Cooler |
 | `entity_fan` | fan speed (%, rpm, or a `fan`): **Fan** tile, and speed of the drawn fan (8000 rpm = full speed). `show_fan: false` hides the tile |
-| `model` | `pi4` (default), `pi5` (Raspberry Pi 5), `pi500` (Raspberry Pi 500), `pi500_plus` (Raspberry Pi 500+), `ha_green` (Home Assistant Green), `ha_yellow` (Home Assistant Yellow) |
+| `model` | `pi4` (default), `pi5` (Raspberry Pi 5), `pi3` (Raspberry Pi 3 Model B), `pi3_plus` (Raspberry Pi 3 Model B+), `pi_zero_2w` (Raspberry Pi Zero 2 W), `pi500` (Raspberry Pi 500), `pi500_plus` (Raspberry Pi 500+), `ha_green` (Home Assistant Green), `ha_yellow` (Home Assistant Yellow) |
 | `home_assistant` | `true`: Home Assistant logo on the Pi and the version tiles below. On by default with `ha_green` and `ha_yellow` |
 | `entity_update_core`, `entity_update_os`, `entity_update_supervisor` | `update` entities of the **Supervisor** integration. In Home Assistant mode, `update.home_assistant_core_update`, `update.home_assistant_operating_system_update` and `update.home_assistant_supervisor_update` are used when they exist |
 | `show_versions`, `update_alert` | version tiles (installed version, then `→ new version` in orange when an update is available) and the « Home Assistant update available » alert; both on by default |
