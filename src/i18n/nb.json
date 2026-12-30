@@ -647,7 +647,35 @@
     "f_screen": "På skjermen",
     "f_source_icons": "Egne logoer (kilde, app eller kanal: bilde eller ikon)",
     "f_show_navigation": "Vis navigasjonstaster",
-    "f_shortcuts": "Snarveier (kanaler, apper, kilder, handlinger)"
+    "f_shortcuts": "Snarveier (kanaler, apper, kilder, handlinger)",
+    "top_cover_open": "Topplokk åpent",
+    "print_error": "Utskriftsfeil",
+    "hms_error": "Skrivermelding (HMS)",
+    "ams_humid": "Fuktige spoler",
+    "printer_offline": "Frakoblet",
+    "fan_part": "Emnevifte",
+    "fan_aux": "Sidevifte",
+    "fan_aux2": "Sidevifte 2",
+    "fan_exhaust": "Kammervifte",
+    "fan_hotend": "Hotend-vifte",
+    "ams_humidity": "AMS-fuktighet",
+    "ams_temperature": "AMS-temperatur",
+    "ams_drying_time": "Tørking igjen",
+    "ams_auto": "Som solgt med skriveren",
+    "ams_none": "Uten AMS",
+    "f_stage": "Sensor for gjeldende trinn",
+    "f_filament_status": "Sensor for filamentbytte",
+    "f_top_cover": "Sensor for topplokk",
+    "f_print_error": "Sensor for utskriftsfeil",
+    "f_hms": "Sensor for HMS-feil",
+    "f_online": "Tilkoblingssensor",
+    "f_bed_light": "Lys på skriveplate",
+    "f_fans": "Vifter (emne, side, kammer…)",
+    "f_ams_model": "AMS i tegningen",
+    "f_ams_humidity": "AMS-fuktsensorer (% eller indeks)",
+    "f_ams_temperature": "AMS-temperatursensorer",
+    "f_ams_drying": "AMS-tørkesensorer",
+    "f_ams_drying_time": "Sensorer for gjenværende tørketid"
   },
   "aquarium": {
     "power": "Effekt",
@@ -1983,7 +2011,8 @@
     "vehicle_range_max": "Rekkevidde ved full stolpe",
     "vehicle_controls": "Knapper som vises (Lås opp: velg låsen selv)",
     "vehicle_confirm": "To trykk for å låse opp eller starte motoren",
-    "vehicle_tiles": "Fliser som vises"
+    "vehicle_tiles": "Fliser som vises",
+    "active_cooler": "Aktiv kjøler montert (Raspberry Pi 5)"
   },
   "light": {
     "white_warm": "Varmhvit",
@@ -4260,7 +4289,9 @@
     "f_update_alert": "Varsle når en oppdatering er tilgjengelig",
     "f_entity_update_core": "Oppdatering av Home Assistant Core",
     "f_entity_update_os": "Oppdatering av Home Assistant OS",
-    "f_entity_update_supervisor": "Oppdatering av Supervisor"
+    "f_entity_update_supervisor": "Oppdatering av Supervisor",
+    "fan": "Vifte",
+    "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
     "name": "Zigbee-koordinator",

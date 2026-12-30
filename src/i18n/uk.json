@@ -647,7 +647,35 @@
     "f_screen": "На екрані",
     "f_source_icons": "Власні логотипи (джерело, застосунок або канал: зображення або значок)",
     "f_show_navigation": "Показувати кнопки навігації",
-    "f_shortcuts": "Ярлики (канали, застосунки, джерела, дії)"
+    "f_shortcuts": "Ярлики (канали, застосунки, джерела, дії)",
+    "top_cover_open": "Верхню кришку відкрито",
+    "print_error": "Помилка друку",
+    "hms_error": "Повідомлення принтера (HMS)",
+    "ams_humid": "Котушки вологі",
+    "printer_offline": "Не в мережі",
+    "fan_part": "Обдув деталі",
+    "fan_aux": "Бічний вентилятор",
+    "fan_aux2": "Бічний вентилятор 2",
+    "fan_exhaust": "Вентилятор камери",
+    "fan_hotend": "Вентилятор хотенда",
+    "ams_humidity": "Вологість AMS",
+    "ams_temperature": "Температура AMS",
+    "ams_drying_time": "Залишилось сушити",
+    "ams_auto": "Як у комплекті з принтером",
+    "ams_none": "Без AMS",
+    "f_stage": "Датчик поточного етапу",
+    "f_filament_status": "Датчик заміни філаменту",
+    "f_top_cover": "Датчик верхньої кришки",
+    "f_print_error": "Датчик помилки друку",
+    "f_hms": "Датчик помилок HMS",
+    "f_online": "Датчик підключення",
+    "f_bed_light": "Підсвітка столу",
+    "f_fans": "Вентилятори (деталь, бічний, камера…)",
+    "f_ams_model": "AMS на малюнку",
+    "f_ams_humidity": "Датчики вологості AMS (% або індекс)",
+    "f_ams_temperature": "Датчики температури AMS",
+    "f_ams_drying": "Датчики сушіння AMS",
+    "f_ams_drying_time": "Датчики часу сушіння, що залишився"
   },
   "aquarium": {
     "power": "Потужність",
@@ -1983,7 +2011,8 @@
     "vehicle_range_max": "Запас ходу при повній шкалі",
     "vehicle_controls": "Показувати кнопки (Відімкнути: замок укажіть вручну)",
     "vehicle_confirm": "Два натискання, щоб відімкнути або запустити двигун",
-    "vehicle_tiles": "Показувати плитки"
+    "vehicle_tiles": "Показувати плитки",
+    "active_cooler": "Встановлено активний кулер (Raspberry Pi 5)"
   },
   "light": {
     "ceiling_globe": "Стельовий світильник-куля",
@@ -3479,7 +3508,9 @@
     "f_update_alert": "Сповіщати про доступне оновлення",
     "f_entity_update_core": "Оновлення Home Assistant Core",
     "f_entity_update_os": "Оновлення Home Assistant OS",
-    "f_entity_update_supervisor": "Оновлення Supervisor"
+    "f_entity_update_supervisor": "Оновлення Supervisor",
+    "fan": "Вентилятор",
+    "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
     "name": "Координатор Zigbee",

@@ -647,7 +647,35 @@
     "f_screen": "Na obrazovce",
     "f_source_icons": "Vlastní loga (zdroj, aplikace nebo kanál: obrázek nebo ikona)",
     "f_show_navigation": "Zobrazit navigační klávesy",
-    "f_shortcuts": "Zkratky (kanály, aplikace, zdroje, akce)"
+    "f_shortcuts": "Zkratky (kanály, aplikace, zdroje, akce)",
+    "top_cover_open": "Horní kryt otevřený",
+    "print_error": "Chyba tisku",
+    "hms_error": "Hlášení tiskárny (HMS)",
+    "ams_humid": "Vlhké cívky",
+    "printer_offline": "Offline",
+    "fan_part": "Ventilátor výtisku",
+    "fan_aux": "Boční ventilátor",
+    "fan_aux2": "Boční ventilátor 2",
+    "fan_exhaust": "Ventilátor komory",
+    "fan_hotend": "Ventilátor hotendu",
+    "ams_humidity": "Vlhkost AMS",
+    "ams_temperature": "Teplota AMS",
+    "ams_drying_time": "Zbývá sušení",
+    "ams_auto": "Dodávané s tiskárnou",
+    "ams_none": "Bez AMS",
+    "f_stage": "Senzor aktuální fáze",
+    "f_filament_status": "Senzor výměny filamentu",
+    "f_top_cover": "Senzor horního krytu",
+    "f_print_error": "Senzor chyby tisku",
+    "f_hms": "Senzor chyb HMS",
+    "f_online": "Senzor připojení",
+    "f_bed_light": "Osvětlení podložky",
+    "f_fans": "Ventilátory (výtisk, boční, komora…)",
+    "f_ams_model": "AMS v kresbě",
+    "f_ams_humidity": "Senzory vlhkosti AMS (% nebo index)",
+    "f_ams_temperature": "Senzory teploty AMS",
+    "f_ams_drying": "Senzory sušení AMS",
+    "f_ams_drying_time": "Senzory zbývající doby sušení"
   },
   "aquarium": {
     "power": "Výkon",
@@ -1983,7 +2011,8 @@
     "vehicle_range_max": "Dojezd při plném pruhu",
     "vehicle_controls": "Zobrazená tlačítka (Odemknout: zámek vyberte ručně)",
     "vehicle_confirm": "Dvě klepnutí pro odemknutí nebo nastartování",
-    "vehicle_tiles": "Zobrazené dlaždice"
+    "vehicle_tiles": "Zobrazené dlaždice",
+    "active_cooler": "Namontovaný aktivní chladič (Raspberry Pi 5)"
   },
   "light": {
     "white_warm": "Teplá bílá",
@@ -4149,7 +4178,9 @@
     "f_update_alert": "Upozornit na dostupnou aktualizaci",
     "f_entity_update_core": "Aktualizace Home Assistant Core",
     "f_entity_update_os": "Aktualizace Home Assistant OS",
-    "f_entity_update_supervisor": "Aktualizace Supervisoru"
+    "f_entity_update_supervisor": "Aktualizace Supervisoru",
+    "fan": "Ventilátor",
+    "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
     "name": "Koordinátor Zigbee",

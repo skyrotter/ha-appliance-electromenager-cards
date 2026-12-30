@@ -647,7 +647,35 @@
     "f_screen": "Auf dem Bildschirm",
     "f_source_icons": "Eigene Logos (Quelle, App oder Sender: Bild oder Symbol)",
     "f_show_navigation": "Navigationstasten anzeigen",
-    "f_shortcuts": "Schnellzugriffe (Sender, Apps, Quellen, Aktionen)"
+    "f_shortcuts": "Schnellzugriffe (Sender, Apps, Quellen, Aktionen)",
+    "top_cover_open": "Obere Abdeckung offen",
+    "print_error": "Druckfehler",
+    "hms_error": "Druckermeldung (HMS)",
+    "ams_humid": "Feuchte Spulen",
+    "printer_offline": "Offline",
+    "fan_part": "Bauteillüfter",
+    "fan_aux": "Seitenlüfter",
+    "fan_aux2": "Seitenlüfter 2",
+    "fan_exhaust": "Kammerlüfter",
+    "fan_hotend": "Hotend-Lüfter",
+    "ams_humidity": "AMS-Feuchte",
+    "ams_temperature": "AMS-Temperatur",
+    "ams_drying_time": "Trocknung noch",
+    "ams_auto": "Wie mit dem Drucker verkauft",
+    "ams_none": "Ohne AMS",
+    "f_stage": "Sensor aktuelle Phase",
+    "f_filament_status": "Sensor Filamentwechsel",
+    "f_top_cover": "Sensor obere Abdeckung",
+    "f_print_error": "Sensor Druckfehler",
+    "f_hms": "Sensor HMS-Fehler",
+    "f_online": "Online-Sensor",
+    "f_bed_light": "Druckbettlicht",
+    "f_fans": "Lüfter (Bauteil, Seite, Kammer…)",
+    "f_ams_model": "AMS in der Zeichnung",
+    "f_ams_humidity": "AMS-Feuchtesensoren (% oder Index)",
+    "f_ams_temperature": "AMS-Temperatursensoren",
+    "f_ams_drying": "AMS-Trocknungssensoren",
+    "f_ams_drying_time": "Sensoren Resttrocknungszeit"
   },
   "aquarium": {
     "power": "Leistung",
@@ -1983,7 +2011,8 @@
     "vehicle_range_max": "Reichweite bei vollem Balken",
     "vehicle_controls": "Angezeigte Tasten (Entriegeln: Schloss von Hand auswählen)",
     "vehicle_confirm": "Zweimal tippen zum Entriegeln oder Motorstart",
-    "vehicle_tiles": "Angezeigte Kacheln"
+    "vehicle_tiles": "Angezeigte Kacheln",
+    "active_cooler": "Aktiver Kühler montiert (Raspberry Pi 5)"
   },
   "light": {
     "white_warm": "Warmweiß",
@@ -4624,7 +4653,9 @@
     "f_update_alert": "Warnung bei verfügbarem Update",
     "f_entity_update_core": "Update Home Assistant Core",
     "f_entity_update_os": "Update Home Assistant OS",
-    "f_entity_update_supervisor": "Update Supervisor"
+    "f_entity_update_supervisor": "Update Supervisor",
+    "fan": "Lüfter",
+    "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
     "name": "Zigbee-Koordinator",

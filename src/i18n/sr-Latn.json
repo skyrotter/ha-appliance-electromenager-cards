@@ -647,7 +647,35 @@
     "f_screen": "Na ekranu",
     "f_source_icons": "Sopstveni logotipi (izvor, aplikacija ili kanal: slika ili ikona)",
     "f_show_navigation": "Prikaži tastere za navigaciju",
-    "f_shortcuts": "Prečice (kanali, aplikacije, izvori, akcije)"
+    "f_shortcuts": "Prečice (kanali, aplikacije, izvori, akcije)",
+    "top_cover_open": "Gornji poklopac otvoren",
+    "print_error": "Greška štampe",
+    "hms_error": "Poruka štampača (HMS)",
+    "ams_humid": "Vlažni kalemovi",
+    "printer_offline": "Van mreže",
+    "fan_part": "Ventilator komada",
+    "fan_aux": "Bočni ventilator",
+    "fan_aux2": "Bočni ventilator 2",
+    "fan_exhaust": "Ventilator komore",
+    "fan_hotend": "Ventilator hotenda",
+    "ams_humidity": "Vlažnost AMS",
+    "ams_temperature": "Temperatura AMS",
+    "ams_drying_time": "Preostalo sušenje",
+    "ams_auto": "Kao u kompletu sa štampačem",
+    "ams_none": "Bez AMS",
+    "f_stage": "Senzor trenutne faze",
+    "f_filament_status": "Senzor promene filamenta",
+    "f_top_cover": "Senzor gornjeg poklopca",
+    "f_print_error": "Senzor greške štampe",
+    "f_hms": "Senzor HMS grešaka",
+    "f_online": "Senzor veze",
+    "f_bed_light": "Svetlo ploče",
+    "f_fans": "Ventilatori (komad, bočni, komora…)",
+    "f_ams_model": "AMS na crtežu",
+    "f_ams_humidity": "Senzori vlažnosti AMS (% ili indeks)",
+    "f_ams_temperature": "Senzori temperature AMS",
+    "f_ams_drying": "Senzori sušenja AMS",
+    "f_ams_drying_time": "Senzori preostalog vremena sušenja"
   },
   "aquarium": {
     "power": "Snaga",
@@ -1983,7 +2011,8 @@
     "vehicle_range_max": "Domet pune trake",
     "vehicle_controls": "Prikazana dugmad (Otključaj: bravu izaberite ručno)",
     "vehicle_confirm": "Dva dodira za otključavanje ili pokretanje motora",
-    "vehicle_tiles": "Prikazane pločice"
+    "vehicle_tiles": "Prikazane pločice",
+    "active_cooler": "Ugrađen aktivni hladnjak (Raspberry Pi 5)"
   },
   "light": {
     "white_warm": "Topla bela",
@@ -3549,7 +3578,9 @@
     "f_update_alert": "Upozori kada je dostupno ažuriranje",
     "f_entity_update_core": "Ažuriranje za Home Assistant Core",
     "f_entity_update_os": "Ažuriranje za Home Assistant OS",
-    "f_entity_update_supervisor": "Ažuriranje za Supervisor"
+    "f_entity_update_supervisor": "Ažuriranje za Supervisor",
+    "fan": "Ventilator",
+    "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
     "name": "Zigbee koordinator",

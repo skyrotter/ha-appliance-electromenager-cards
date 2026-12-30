@@ -647,7 +647,35 @@
     "f_screen": "À l'écran",
     "f_source_icons": "Tes logos (source, appli ou chaîne : image ou icône)",
     "f_show_navigation": "Afficher le pavé de navigation",
-    "f_shortcuts": "Raccourcis (chaînes, applis, sources, actions)"
+    "f_shortcuts": "Raccourcis (chaînes, applis, sources, actions)",
+    "top_cover_open": "Capot supérieur ouvert",
+    "print_error": "Erreur d'impression",
+    "hms_error": "Message de l'imprimante (HMS)",
+    "ams_humid": "Bobines humides",
+    "printer_offline": "Hors ligne",
+    "fan_part": "Ventilateur de pièce",
+    "fan_aux": "Ventilateur latéral",
+    "fan_aux2": "Ventilateur latéral 2",
+    "fan_exhaust": "Ventilateur de chambre",
+    "fan_hotend": "Ventilateur de tête",
+    "ams_humidity": "Humidité AMS",
+    "ams_temperature": "Température AMS",
+    "ams_drying_time": "Séchage restant",
+    "ams_auto": "Celui vendu avec l'imprimante",
+    "ams_none": "Sans AMS",
+    "f_stage": "Capteur d'étape en cours",
+    "f_filament_status": "Capteur de changement de filament",
+    "f_top_cover": "Capteur du capot supérieur",
+    "f_print_error": "Capteur d'erreur d'impression",
+    "f_hms": "Capteur d'erreurs HMS",
+    "f_online": "Capteur en ligne",
+    "f_bed_light": "Lampe du plateau",
+    "f_fans": "Ventilateurs (pièce, latéral, chambre…)",
+    "f_ams_model": "AMS du dessin",
+    "f_ams_humidity": "Capteurs d'humidité AMS (% ou indice)",
+    "f_ams_temperature": "Capteurs de température AMS",
+    "f_ams_drying": "Capteurs de séchage AMS",
+    "f_ams_drying_time": "Capteurs du temps de séchage restant"
   },
   "aquarium": {
     "power": "Puissance",
@@ -1983,7 +2011,8 @@
     "vehicle_range_max": "Autonomie correspondant à la barre pleine",
     "vehicle_controls": "Boutons à afficher (Déverrouiller : serrure à choisir à la main)",
     "vehicle_confirm": "Deux appuis pour déverrouiller ou démarrer le moteur",
-    "vehicle_tiles": "Tuiles à afficher"
+    "vehicle_tiles": "Tuiles à afficher",
+    "active_cooler": "Refroidisseur actif installé (Raspberry Pi 5)"
   },
   "light": {
     "white_warm": "Blanc chaud",
@@ -3549,7 +3578,9 @@
     "f_update_alert": "Alerte quand une mise à jour est disponible",
     "f_entity_update_core": "Mise à jour de Home Assistant Core",
     "f_entity_update_os": "Mise à jour de Home Assistant OS",
-    "f_entity_update_supervisor": "Mise à jour du Supervisor"
+    "f_entity_update_supervisor": "Mise à jour du Supervisor",
+    "fan": "Ventilateur",
+    "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
     "name": "Coordinateur Zigbee",

@@ -647,7 +647,35 @@
     "f_screen": "På skärmen",
     "f_source_icons": "Egna logotyper (källa, app eller kanal: bild eller ikon)",
     "f_show_navigation": "Visa navigeringsknappar",
-    "f_shortcuts": "Genvägar (kanaler, appar, källor, åtgärder)"
+    "f_shortcuts": "Genvägar (kanaler, appar, källor, åtgärder)",
+    "top_cover_open": "Topplocket öppet",
+    "print_error": "Utskriftsfel",
+    "hms_error": "Skrivarmeddelande (HMS)",
+    "ams_humid": "Fuktiga spolar",
+    "printer_offline": "Offline",
+    "fan_part": "Detaljfläkt",
+    "fan_aux": "Sidofläkt",
+    "fan_aux2": "Sidofläkt 2",
+    "fan_exhaust": "Kammarfläkt",
+    "fan_hotend": "Hotendfläkt",
+    "ams_humidity": "AMS-fuktighet",
+    "ams_temperature": "AMS-temperatur",
+    "ams_drying_time": "Torkning kvar",
+    "ams_auto": "Som den säljs med skrivaren",
+    "ams_none": "Utan AMS",
+    "f_stage": "Sensor för aktuellt steg",
+    "f_filament_status": "Sensor för filamentbyte",
+    "f_top_cover": "Sensor för topplock",
+    "f_print_error": "Sensor för utskriftsfel",
+    "f_hms": "Sensor för HMS-fel",
+    "f_online": "Onlinesensor",
+    "f_bed_light": "Bäddbelysning",
+    "f_fans": "Fläktar (detalj, sida, kammare…)",
+    "f_ams_model": "AMS i ritningen",
+    "f_ams_humidity": "AMS-fuktsensorer (% eller index)",
+    "f_ams_temperature": "AMS-temperatursensorer",
+    "f_ams_drying": "AMS-torksensorer",
+    "f_ams_drying_time": "Sensorer för återstående torktid"
   },
   "aquarium": {
     "power": "Effekt",
@@ -1983,7 +2011,8 @@
     "vehicle_range_max": "Räckvidd vid full stapel",
     "vehicle_controls": "Knappar som visas (Lås upp: välj låset själv)",
     "vehicle_confirm": "Två tryck för att låsa upp eller starta motorn",
-    "vehicle_tiles": "Rutor som visas"
+    "vehicle_tiles": "Rutor som visas",
+    "active_cooler": "Aktiv kylare monterad (Raspberry Pi 5)"
   },
   "light": {
     "white_warm": "Varmvit",
@@ -3549,7 +3578,9 @@
     "f_update_alert": "Varning när en uppdatering finns",
     "f_entity_update_core": "Home Assistant Core-uppdatering",
     "f_entity_update_os": "Home Assistant OS-uppdatering",
-    "f_entity_update_supervisor": "Supervisor-uppdatering"
+    "f_entity_update_supervisor": "Supervisor-uppdatering",
+    "fan": "Fläkt",
+    "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
     "name": "Zigbee-koordinator",

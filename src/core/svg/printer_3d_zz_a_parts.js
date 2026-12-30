@@ -26,7 +26,7 @@ const PD_DEFS = `${PD_BASE}<linearGradient id="ID-pdwhite" x1="0" y1="0" x2="1" 
 <linearGradient id="ID-pddark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a5057"/><stop offset="1" stop-color="#23272b"/></linearGradient>
 <linearGradient id="ID-pdcone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#e8f0ff" stop-opacity="0"/></linearGradient>
 <clipPath id="ID-obj"><rect class="objclip" data-b="114" data-h="32" x="40" y="114" width="40" height="0"/></clipPath>`;
-const pdFil = (i) => (i ? `var(--ams${i}, ${["var(--fil)", "#2fb34a", "#c04be0", "#2f6fd6"][i - 1]})` : "var(--fil)");
+const pdFil = (i) => (i ? `var(--ams${i}, ${["var(--fil)", "#2fb34a", "#c04be0", "#2f6fd6"][i - 1] || "#8d949b"})` : "var(--fil)");
 // the part being printed, on a grid of its own (base at 60, 114; 28 wide, 32 high), placed at (cx, y) and enlarged k times; heat rises from the bed
 const pdPart = (cx, y, k) => `<g transform="translate(${cx} ${y}) scale(${k}) translate(-60 -114)">
 <g class="bedheat"><path d="M45 112q-2-3 0-6t0-6"/><path d="M55 112q-2-3 0-6t0-6"/><path d="M65 112q-2-3 0-6t0-6"/><path d="M75 112q-2-3 0-6t0-6"/></g>
