@@ -635,7 +635,19 @@
     "ams_unknown": "Onbekend",
     "f_ambilight": "Ambilight-entiteit (licht achter de tv)",
     "f_ambilight_sides": "Ambilight-zijden",
-    "f_ambilight_mode": "Ambilight-kleuren"
+    "f_ambilight_mode": "Ambilight-kleuren",
+    "nav_up": "Omhoog",
+    "nav_down": "Omlaag",
+    "nav_left": "Links",
+    "nav_right": "Rechts",
+    "nav_ok": "OK",
+    "nav_back": "Terug",
+    "nav_home": "Startscherm",
+    "f_entity_remote": "Afstandsbediening-entiteit (navigatietoetsen)",
+    "f_screen": "Op het scherm",
+    "f_source_icons": "Eigen logo's (bron, app of zender: afbeelding of pictogram)",
+    "f_show_navigation": "Navigatietoetsen tonen",
+    "f_shortcuts": "Snelkoppelingen (zenders, apps, bronnen, acties)"
   },
   "aquarium": {
     "power": "Vermogen",

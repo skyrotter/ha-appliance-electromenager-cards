@@ -635,7 +635,19 @@
     "ams_unknown": "Necunoscut",
     "f_ambilight": "Entitate Ambilight (lumină în spatele televizorului)",
     "f_ambilight_sides": "Laturi Ambilight",
-    "f_ambilight_mode": "Culori Ambilight"
+    "f_ambilight_mode": "Culori Ambilight",
+    "nav_up": "Sus",
+    "nav_down": "Jos",
+    "nav_left": "Stânga",
+    "nav_right": "Dreapta",
+    "nav_ok": "OK",
+    "nav_back": "Înapoi",
+    "nav_home": "Acasă",
+    "f_entity_remote": "Entitate telecomandă (taste de navigare)",
+    "f_screen": "Pe ecran",
+    "f_source_icons": "Siglele tale (sursă, aplicație sau canal: imagine sau pictogramă)",
+    "f_show_navigation": "Afișează tastele de navigare",
+    "f_shortcuts": "Scurtături (canale, aplicații, surse, acțiuni)"
   },
   "aquarium": {
     "power": "Putere",

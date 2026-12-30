@@ -635,7 +635,19 @@
     "ams_unknown": "Nieznane",
     "f_ambilight": "Encja Ambilight (światło za telewizorem)",
     "f_ambilight_sides": "Boki Ambilight",
-    "f_ambilight_mode": "Kolory Ambilight"
+    "f_ambilight_mode": "Kolory Ambilight",
+    "nav_up": "Góra",
+    "nav_down": "Dół",
+    "nav_left": "Lewo",
+    "nav_right": "Prawo",
+    "nav_ok": "OK",
+    "nav_back": "Wstecz",
+    "nav_home": "Ekran główny",
+    "f_entity_remote": "Encja pilota (klawisze nawigacji)",
+    "f_screen": "Na ekranie",
+    "f_source_icons": "Własne logo (źródło, aplikacja lub kanał: obraz lub ikona)",
+    "f_show_navigation": "Pokaż klawisze nawigacji",
+    "f_shortcuts": "Skróty (kanały, aplikacje, źródła, akcje)"
   },
   "aquarium": {
     "power": "Moc",

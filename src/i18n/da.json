@@ -635,7 +635,19 @@
     "ams_unknown": "Ukendt",
     "f_ambilight": "Ambilight-entitet (lys bag tv'et)",
     "f_ambilight_sides": "Ambilight-sider",
-    "f_ambilight_mode": "Ambilight-farver"
+    "f_ambilight_mode": "Ambilight-farver",
+    "nav_up": "Op",
+    "nav_down": "Ned",
+    "nav_left": "Venstre",
+    "nav_right": "Højre",
+    "nav_ok": "OK",
+    "nav_back": "Tilbage",
+    "nav_home": "Hjem",
+    "f_entity_remote": "Fjernbetjeningsenhed (navigationstaster)",
+    "f_screen": "På skærmen",
+    "f_source_icons": "Egne logoer (kilde, app eller kanal: billede eller ikon)",
+    "f_show_navigation": "Vis navigationstaster",
+    "f_shortcuts": "Genveje (kanaler, apps, kilder, handlinger)"
   },
   "aquarium": {
     "power": "Effekt",

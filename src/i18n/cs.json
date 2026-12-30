@@ -635,7 +635,19 @@
     "ams_unknown": "Neznámé",
     "f_ambilight": "Entita Ambilight (světlo za televizí)",
     "f_ambilight_sides": "Strany Ambilight",
-    "f_ambilight_mode": "Barvy Ambilight"
+    "f_ambilight_mode": "Barvy Ambilight",
+    "nav_up": "Nahoru",
+    "nav_down": "Dolů",
+    "nav_left": "Doleva",
+    "nav_right": "Doprava",
+    "nav_ok": "OK",
+    "nav_back": "Zpět",
+    "nav_home": "Domů",
+    "f_entity_remote": "Entita ovladače (navigační klávesy)",
+    "f_screen": "Na obrazovce",
+    "f_source_icons": "Vlastní loga (zdroj, aplikace nebo kanál: obrázek nebo ikona)",
+    "f_show_navigation": "Zobrazit navigační klávesy",
+    "f_shortcuts": "Zkratky (kanály, aplikace, zdroje, akce)"
   },
   "aquarium": {
     "power": "Výkon",

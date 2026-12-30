@@ -58,6 +58,7 @@ const SEL = {
   lamp_hours: { entity: { domain: ["sensor", "number", "input_number"] } },
   picture_mode: { entity: { domain: ["select", "input_select", "sensor"] } },
   light: { entity: { domain: ["light", "switch", "binary_sensor", "input_boolean"] } },
+  entity_remote: { entity: { domain: "remote" } },
   ambilight: { entity: { domain: ["light", "switch", "binary_sensor", "input_boolean"] } },
   zone2_temperature: { entity: { domain: ["sensor", "input_number"], device_class: "temperature" } },
   battery_level: { entity: { domain: ["sensor", "number", "input_number"] } },
@@ -310,6 +311,12 @@ function buildForm(kind) {
               { value: "projector_compact", label: "Vidéoprojecteur compact laser / Compact laser projector" }] } } },
             { name: "style", selector: { select: { mode: "dropdown", options: [
               { value: "wall", label: "Murale / Wall-mounted" }, { value: "stand", label: "Pied central / Center stand" }, { value: "feet", label: "Deux pieds / Two feet" }] } } },
+            // source à l'écran, pavé de navigation, raccourcis (#1093)
+            { name: "screen", selector: { select: { mode: "dropdown", options: [
+              { value: "home", label: "Accueil animé / Animated home screen" }, { value: "source", label: "Source, appli ou chaîne / Source, app or channel" }] } } },
+            { name: "source_icons", selector: { object: {} } },
+            { name: "show_navigation", selector: { boolean: {} }, default: false },
+            { name: "shortcuts", selector: { object: {} } },
             // Ambilight (#1100) : côtés éclairés, couleurs de l'écran ou couleur de l'entité
             { name: "ambilight_sides", selector: { select: { mode: "dropdown", options: [
               { value: "3", label: "3 : gauche, haut, droite / left, top, right" }, { value: "4", label: "4 : + bas / + bottom" }] } } },

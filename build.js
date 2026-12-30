@@ -44,6 +44,7 @@ const CORE_FILES = [
   "core/definitions.js",   // DEF: what each kind shows and needs
   "core/helpers.js",       // state parsing and formatting
   "core/base.js",          // ApplianceCardBase
+  "core/tv-remote.js",     // télé : source à l'écran, pavé, raccourcis (#1093)
   "core/kinds/*.js",       // Per-kind compute, LCD and render handlers
   "core/editor.js",        // visual editor schema, stub config
   "core/style.js",         // STYLE, built from CSS_FILES

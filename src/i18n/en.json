@@ -635,7 +635,19 @@
     "ams_unknown": "Unknown",
     "f_ambilight": "Ambilight entity (light behind the TV)",
     "f_ambilight_sides": "Ambilight sides",
-    "f_ambilight_mode": "Ambilight colours"
+    "f_ambilight_mode": "Ambilight colours",
+    "nav_up": "Up",
+    "nav_down": "Down",
+    "nav_left": "Left",
+    "nav_right": "Right",
+    "nav_ok": "OK",
+    "nav_back": "Back",
+    "nav_home": "Home",
+    "f_entity_remote": "Remote entity (navigation keys)",
+    "f_screen": "On the screen",
+    "f_source_icons": "Your own logos (source, app or channel: image or icon)",
+    "f_show_navigation": "Show the navigation pad",
+    "f_shortcuts": "Shortcuts (channels, apps, sources, actions)"
   },
   "aquarium": {
     "power": "Power",

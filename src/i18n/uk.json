@@ -635,7 +635,19 @@
     "ams_unknown": "Невідомо",
     "f_ambilight": "Сутність Ambilight (світло за телевізором)",
     "f_ambilight_sides": "Сторони Ambilight",
-    "f_ambilight_mode": "Кольори Ambilight"
+    "f_ambilight_mode": "Кольори Ambilight",
+    "nav_up": "Вгору",
+    "nav_down": "Вниз",
+    "nav_left": "Ліворуч",
+    "nav_right": "Праворуч",
+    "nav_ok": "OK",
+    "nav_back": "Назад",
+    "nav_home": "Додому",
+    "f_entity_remote": "Сутність пульта (кнопки навігації)",
+    "f_screen": "На екрані",
+    "f_source_icons": "Власні логотипи (джерело, застосунок або канал: зображення або значок)",
+    "f_show_navigation": "Показувати кнопки навігації",
+    "f_shortcuts": "Ярлики (канали, застосунки, джерела, дії)"
   },
   "aquarium": {
     "power": "Потужність",

@@ -635,7 +635,19 @@
     "ams_unknown": "Ismeretlen",
     "f_ambilight": "Ambilight entitás (fény a tévé mögött)",
     "f_ambilight_sides": "Ambilight oldalak",
-    "f_ambilight_mode": "Ambilight színek"
+    "f_ambilight_mode": "Ambilight színek",
+    "nav_up": "Fel",
+    "nav_down": "Le",
+    "nav_left": "Balra",
+    "nav_right": "Jobbra",
+    "nav_ok": "OK",
+    "nav_back": "Vissza",
+    "nav_home": "Kezdőlap",
+    "f_entity_remote": "Távirányító entitás (navigációs gombok)",
+    "f_screen": "A képernyőn",
+    "f_source_icons": "Saját logók (forrás, alkalmazás vagy csatorna: kép vagy ikon)",
+    "f_show_navigation": "Navigációs gombok megjelenítése",
+    "f_shortcuts": "Gyorsgombok (csatornák, alkalmazások, források, műveletek)"
   },
   "aquarium": {
     "power": "Teljesítmény",
