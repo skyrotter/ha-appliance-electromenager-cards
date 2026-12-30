@@ -3930,6 +3930,14 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const o=card(k,cf,st('on')),c=card(k,cf,st('off')),n=card(k,{view:v,power:'sensor.p'},[mk('sensor.p',0,W)]);
  ok(k+' '+v+': drawn door open when idle, warning kept',has(o,'door-open')&&op(o,b)==='1'&&/Porte ouverte/.test(o.txt()),op(o,b)+' '+o.txt());
  ok(k+' '+v+': drawn door closed, or no door sensor',op(c,b)==='0'&&op(n,b)==='0'&&!has(c,'door-open')&&tf(c,f)!==tf(o,f),tf(c,f)+' | '+tf(o,f));}
+// drawn 3D printers: the longest words fit on the screen of every model in the editor on a card 400 px wide, with at least 0.7 px on each side, in the font of the card and in Arial (the CI has the same letter widths); a Bambu Lab also with the units that make its picture smallest.
+// K2 and K2 Plus with the CFS: READY has to stay readable (4.1 px, tested above), so less space there; the K2 Pro keeps its size (tested above) and has a font of its own, so there only: inside the screen
+{const M=[],find=(o)=>{if(!o||typeof o!=='object')return;if(/_svg$/.test(o.value||''))M.push([o.value],...(/^Bambu/.test(o.label)?[[o.value,'amslite'],[o.value,'ams3h']]:[]));Object.values(o).forEach(find);};find(customElements.get('appliance-printer-3d-card').getConfigForm().schema);
+ let n=0,bad='';for(const [model,ams_model] of M){const st=(s)=>[mk('sensor.s',s)],c=pr({model,ams_model,entity:'sensor.s',animations:false},st('error'),'en'),q=(k)=>c.sr.querySelector(k),t=q('.pd-lcd'),b=q('.pd-scr');if(!t||!b){c.el.remove();continue;}n++;c.el.style.cssText='display:block;width:400px';
+  for(const s of ['error','paused','attention','recovery','filament_unloading']){c.el.hass=hassOf(st(s),'en');
+   for(const font of /^k2pro/.test(model)?['']:['','Arial']){t.style.setProperty('font-family',font,'important');const a=t.getBoundingClientRect(),r=b.getBoundingClientRect(),free=Math.min(a.left-r.left,r.right-a.right);if(!(free>=(/^k2pro/.test(model)?0:/^k2(plus)?_svg$/.test(model)?.25:.7)))bad+=` ${model} ${t.textContent} ${font} ${free.toFixed(2)}`;}}
+  c.el.remove();}
+ ok(`printer screens: every word fits, ${n} drawings`,n>=91&&!bad,bad);}
 // HP Color LaserJet Pro 3202dw et compteur de pages (#1088)
 {const C={model:'hp_3202dw',entity:'sensor.st',counter:'sensor.pg',ink_black:'sensor.k'},S=(s,n=12843)=>[mk('sensor.st',s),mk('sensor.pg',n,{unit_of_measurement:'pages'}),mk('sensor.k',64,{unit_of_measurement:'%'})],op=(c,s)=>{const e=c.sr.querySelector(s);e.style.transition='none';e.style.animation='none';return getComputedStyle(e).opacity;};
  let c=card('printer',C,S('idle'));ok('hp 3202dw: photo, standby, toner bar, page counter',!!c.sr.querySelector('.hp3202 image')&&has(c,'st-standby')&&c.sr.querySelectorAll('.ink-row').length===1&&/12\s?843/.test(c.sr.textContent)&&/Pages/.test(c.sr.textContent),c.txt());
