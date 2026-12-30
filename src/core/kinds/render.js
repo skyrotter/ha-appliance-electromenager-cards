@@ -35,6 +35,7 @@ ApplianceCardBase.prototype._render = function (m) {
     const rgb = Array.isArray(a.rgb_color) && a.rgb_color.length >= 3 ? a.rgb_color.slice(0, 3).map(Number) : null;
     if (rgb && rgb.every(Number.isFinite)) w.style.setProperty("--ambi-c", `rgb(${rgb.join(",")})`); else w.style.removeProperty("--ambi-c");
   }
+  if (kind === "tv") this._tvScreen(m); // source à l'écran (#1093)
   // dosing_pump : color = couleur du boîtier (n'importe quelle couleur CSS), pour repérer chaque produit (pH+, fer, potassium…)
   if (kind === "dosing_pump") { if (c.color) $("wrap").style.setProperty("--dp-color", String(c.color)); else $("wrap").style.removeProperty("--dp-color"); }
   if (kind === "projector_screen") $("wrap").style.setProperty("--sp", (m.scrPos ?? 0).toFixed(3));
@@ -673,14 +674,14 @@ ApplianceCardBase.prototype._render = function (m) {
         rg.onblur = () => { this._avDrag = false; };
       }
     }
-  } else if (kind === "tv" && (c.show_controls ?? tvProjector(c)) && domainOf(c.entity) === "media_player" && hass.states[c.entity]) {
+  } else if (kind === "tv" && ((c.show_controls ?? tvProjector(c)) || c.show_navigation === true || tvShortcuts(c).length) && domainOf(c.entity) === "media_player" && hass.states[c.entity]) {
     // télé / vidéoprojecteur, en 2 rangées : marche / arrêt (vert), chaîne +, chaîne −, lecture / pause (bleu en pause) ;
     // sourdine (rouge), volume +, volume −, source (fenêtre de choix avec icônes)
     const a = hass.states[c.entity].attributes || {}, sf = Number(a.supported_features);
     // MediaPlayerEntityFeature : PAUSE 1, VOLUME_SET 4, VOLUME_MUTE 8, PREVIOUS_TRACK 16, NEXT_TRACK 32, TURN_ON 128, TURN_OFF 256, VOLUME_STEP 1024, SELECT_SOURCE 2048, PLAY 16384
     const has = (bit) => !Number.isFinite(sf) || (sf & bit) !== 0;
     const off = m.status !== "screen_on", muted = !!a.is_volume_muted, vol = has(4) || has(1024), pp = this._playState(hass.states[c.entity]);
-    const btns = [
+    const btns = !(c.show_controls ?? tvProjector(c)) ? [] : [
       has(128) || has(256) ? ["power", "mdi:power", "toggle", !off] : null,
       has(32) ? ["ch_up", "mdi:chevron-up", "channel_up", null] : null,
       has(16) ? ["ch_down", "mdi:chevron-down", "channel_down", null] : null,
@@ -690,11 +691,13 @@ ApplianceCardBase.prototype._render = function (m) {
       vol ? ["vol_down", "mdi:volume-minus", "volume_down", null] : null,
       has(2048) && Array.isArray(a.source_list) && a.source_list.length > 1 ? ["source_menu", "mdi:video-input-hdmi", "source_select", null] : null,
     ].filter(Boolean);
-    modesEl.innerHTML = btns.map(([k, icon, lbl, on]) => {
+    const html = btns.map(([k, icon, lbl, on]) => {
       const dis = m.status === "unavailable" || (off && k !== "power");
       return `<button class="mode-btn sp-btn ${on ? "on" : ""}" data-sp="${k}" title="${esc(tr(hass, lbl))}" aria-label="${esc(tr(hass, lbl))}"${on != null ? ` aria-pressed="${on}"` : ""}${dis ? " disabled" : ""}><ha-icon icon="${icon}"></ha-icon></button>`;
-    }).join("");
-    modesEl.querySelectorAll("button").forEach((b) => { b.onclick = (ev) => { ev.stopPropagation(); this._press(b); this._spkCmd(b.dataset.sp); }; });
+    }).join("") + this._tvPadHtml(off, m.status === "unavailable");
+    // inchangé : on garde les boutons (images des raccourcis, focus clavier)
+    if (this._tvHtml !== html || !modesEl.firstChild) { this._tvHtml = html; modesEl.innerHTML = html; tvPicGuard(modesEl); }
+    modesEl.querySelectorAll("button").forEach((b) => { b.onclick = (ev) => { ev.stopPropagation(); this._press(b); if (b.dataset.nav) this._tvKey(b.dataset.nav); else if (b.dataset.sc) this._tvShortcut(tvShortcuts(this._config)[b.dataset.sc]); else this._spkCmd(b.dataset.sp); }; });
   } else if (kind === "dosing_pump" && c.dose_timer) {
     // doseuse programmée (aquarium) : bouton Timer, clic = bascule, allumé = distribue selon l'intervalle prévu
     const id = c.dose_timer, st = hass.states[id], on = isOn(st), name = tr(hass, "dose_timer");

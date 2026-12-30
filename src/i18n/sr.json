@@ -635,7 +635,19 @@
     "ams_unknown": "Непознато",
     "f_ambilight": "Ентитет Ambilight (светло иза телевизора)",
     "f_ambilight_sides": "Стране Ambilight",
-    "f_ambilight_mode": "Боје Ambilight"
+    "f_ambilight_mode": "Боје Ambilight",
+    "nav_up": "Горе",
+    "nav_down": "Доле",
+    "nav_left": "Лево",
+    "nav_right": "Десно",
+    "nav_ok": "OK",
+    "nav_back": "Назад",
+    "nav_home": "Почетна",
+    "f_entity_remote": "Ентитет даљинског (тастери за навигацију)",
+    "f_screen": "На екрану",
+    "f_source_icons": "Сопствени логотипи (извор, апликација или канал: слика или икона)",
+    "f_show_navigation": "Прикажи тастере за навигацију",
+    "f_shortcuts": "Пречице (канали, апликације, извори, акције)"
   },
   "aquarium": {
     "power": "Снага",

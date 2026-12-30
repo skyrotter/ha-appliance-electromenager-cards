@@ -102,7 +102,7 @@ const DEF = {
     fields: ["entity", "power", "energy", "cost", "switch", "light"],
     keys: ["enceinte", "speaker", "echo", "alexa", "nest", "google_home", "home_mini", "sonos", "symfonisk", "homepod"] },
   tv: { accent: "active", threshold: 25,
-    fields: ["entity", "power", "energy", "cost", "usage_time", "ambilight", "lamp_hours", "picture_mode", "temperature", "switch"],
+    fields: ["entity", "power", "energy", "cost", "usage_time", "ambilight", "entity_remote", "lamp_hours", "picture_mode", "temperature", "switch"],
     keys: ["tv", "tele", "television", "televiseur", "bravia", "webos", "android_tv", "tizen", "salon_tv", "projecteur", "videoprojecteur", "projector", "beamer"] },
   range_hood: { accent: "active", threshold: 40,
     fields: ["entity", "power", "energy", "cost", "speed", "light", "switch"],

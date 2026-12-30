@@ -635,7 +635,19 @@
     "ams_unknown": "Nepoznato",
     "f_ambilight": "Entitet Ambilight (svetlo iza televizora)",
     "f_ambilight_sides": "Strane Ambilight",
-    "f_ambilight_mode": "Boje Ambilight"
+    "f_ambilight_mode": "Boje Ambilight",
+    "nav_up": "Gore",
+    "nav_down": "Dole",
+    "nav_left": "Levo",
+    "nav_right": "Desno",
+    "nav_ok": "OK",
+    "nav_back": "Nazad",
+    "nav_home": "Početna",
+    "f_entity_remote": "Entitet daljinskog (tasteri za navigaciju)",
+    "f_screen": "Na ekranu",
+    "f_source_icons": "Sopstveni logotipi (izvor, aplikacija ili kanal: slika ili ikona)",
+    "f_show_navigation": "Prikaži tastere za navigaciju",
+    "f_shortcuts": "Prečice (kanali, aplikacije, izvori, akcije)"
   },
   "aquarium": {
     "power": "Snaga",

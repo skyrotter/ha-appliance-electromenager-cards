@@ -635,7 +635,19 @@
     "ams_unknown": "Bilinmiyor",
     "f_ambilight": "Ambilight varlığı (TV arkasındaki ışık)",
     "f_ambilight_sides": "Ambilight kenarları",
-    "f_ambilight_mode": "Ambilight renkleri"
+    "f_ambilight_mode": "Ambilight renkleri",
+    "nav_up": "Yukarı",
+    "nav_down": "Aşağı",
+    "nav_left": "Sol",
+    "nav_right": "Sağ",
+    "nav_ok": "Tamam",
+    "nav_back": "Geri",
+    "nav_home": "Ana ekran",
+    "f_entity_remote": "Kumanda varlığı (gezinme tuşları)",
+    "f_screen": "Ekranda",
+    "f_source_icons": "Kendi logoların (kaynak, uygulama veya kanal: resim veya simge)",
+    "f_show_navigation": "Gezinme tuşlarını göster",
+    "f_shortcuts": "Kısayollar (kanallar, uygulamalar, kaynaklar, eylemler)"
   },
   "aquarium": {
     "power": "Güç",

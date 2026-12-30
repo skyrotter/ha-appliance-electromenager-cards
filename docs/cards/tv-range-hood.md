@@ -17,6 +17,43 @@ power: sensor.tv_plug_power
 energy: sensor.tv_plug_energy_today
 ```
 
+**Source on the screen, navigation pad and shortcuts** (all optional), to use the card as a remote control:
+
+![TV card as a remote: source on the screen, shortcuts and navigation pad](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/1093-tv-remote.gif)
+
+```yaml
+type: custom:appliance-tv-card
+entity: media_player.living_room_tv
+show_controls: true
+screen: source                   # icon or logo of the source instead of the animated home screen
+source_icons:                    # your own logos: source, app or channel name
+  RMC Mecanic: /local/logos/rmc.png
+  Prime Video: mdi:movie-play
+show_navigation: true            # up, down, left, right, OK, back, home
+shortcuts:
+  - { name: Netflix, app: "3201907018807" }
+  - { name: HDMI 1, source: HDMI 1 }
+  - { name: RMC, channel: "4123", image: /local/logos/rmc.png }
+  - name: Movie night
+    icon: mdi:popcorn
+    tap_action: { action: perform-action, perform_action: script.movie_night }
+```
+
+| Option | Description |
+|---|---|
+| `screen` | `home` (default) or `source`: the source, app or channel in use, in large on the screen. Your logo first, then for live TV the picture given by the integration, then an icon |
+| `source_icons` | `name: image or icon`. Case, accents and spaces do not matter. Also used in the source window and by the shortcuts. No channel logo comes with the card: put yours in `/config/www/` (`/local/…`) |
+| `show_navigation` | Navigation pad. Hidden if the card knows no way to send keys to the TV |
+| `entity_remote` | `remote` entity that receives the keys. Without it, the one of the same device is used |
+| `keys` | Replaces a key: `keys: { home: KEY_SMART }` (`up`, `down`, `left`, `right`, `ok`, `back`, `home`), or an action instead of a text |
+| `shortcuts` | Round buttons: `name`, `image` or `icon`, `color`, and one of `channel`, `app`, `source` or `tap_action` (any action). `source` with `channel` changes the source first, then the channel 1.5 s later: keep the page open |
+| `shortcut_colors` | `false`: no colour on the icons of the shortcuts |
+| `channel_mode`, `channel_delay` | `channel` (the integration tunes the channel) or `keys` (digits sent one after the other in a single call, `channel_delay` ms apart, default 800). Default: `keys` with SamsungTV Smart, `channel` otherwise |
+
+With one of `screen: source`, `show_navigation` or `shortcuts`, the TV is larger and centred above the tiles. `tiles_position` or `illustration_position` puts it elsewhere.
+
+Keys are known for Samsung (official integration and **SamsungTV Smart** from HACS, which uses `play_media` with `send_key`), LG webOS, Android TV Remote, Android Debug Bridge, Sony Bravia, Philips, Roku and Apple TV.
+
 **Ambilight** (optional): a moving multi-colour glow behind the TV, in step with the animated screen. It shows only when the TV is on and the light is on. It suits a Philips Ambilight as well as a Hue, Govee or WLED strip.
 
 ![TV card with Ambilight](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/1100-tv-ambilight.gif)

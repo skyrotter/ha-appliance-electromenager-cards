@@ -635,7 +635,19 @@
     "ams_unknown": "Okänt",
     "f_ambilight": "Ambilight-entitet (ljus bakom tv:n)",
     "f_ambilight_sides": "Ambilight-sidor",
-    "f_ambilight_mode": "Ambilight-färger"
+    "f_ambilight_mode": "Ambilight-färger",
+    "nav_up": "Upp",
+    "nav_down": "Ner",
+    "nav_left": "Vänster",
+    "nav_right": "Höger",
+    "nav_ok": "OK",
+    "nav_back": "Tillbaka",
+    "nav_home": "Hem",
+    "f_entity_remote": "Fjärrkontrollentitet (navigeringsknappar)",
+    "f_screen": "På skärmen",
+    "f_source_icons": "Egna logotyper (källa, app eller kanal: bild eller ikon)",
+    "f_show_navigation": "Visa navigeringsknappar",
+    "f_shortcuts": "Genvägar (kanaler, appar, källor, åtgärder)"
   },
   "aquarium": {
     "power": "Effekt",
