@@ -109,12 +109,13 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
 .slv-turn{transform:rotate(calc(var(--slv-a) + var(--slv-k)*var(--slv-b)));transition:transform 1.2s cubic-bezier(.45,0,.25,1)}
 .locking .slv-turn{animation:slvlock 1.8s cubic-bezier(.45,0,.25,1) infinite}.unlocking .slv-turn{animation:slvunlock 1.8s cubic-bezier(.45,0,.25,1) infinite}.opening .slv-turn{animation:slvopen 1.8s cubic-bezier(.45,0,.25,1) infinite}
 .slv-led{fill:var(--slv-l);opacity:var(--slv-o);transition:opacity .4s,fill .4s}.slv-glow{opacity:.35}
-/* red locks and jams, green unlocks (Yale, August, Tedee); bright while it moves; August: faint afterwards */
+/* red locks and jams, green unlocks (Yale, August, Tedee); bright while it moves; August and Yale: faint afterwards */
 .slv.rg{--slv-o:.6}.locked .slv.rg,.locking .slv.rg,.jammed .slv.rg{--slv-l:#f5352c}.unlocked .slv.rg,.unlocking .slv.rg,.open .slv.rg,.opening .slv.rg{--slv-l:#2fce54}
 .slv.rg .slv-glow{opacity:0}.locking .slv.rg,.unlocking .slv.rg,.opening .slv.rg,.jammed .slv.rg{--slv-o:1}
 .locking .slv.rg .slv-glow,.unlocking .slv.rg .slv-glow,.opening .slv.rg .slv-glow,.jammed .slv.rg .slv-glow{opacity:.4}
-/* Tedee and Yale: the light is off at rest; Tedee shows a low battery in red */
+/* Tedee: the light is off at rest, and shows a low battery in red */
 .locked .slv.off,.unlocked .slv.off,.open .slv.off{--slv-l:transparent}.locked.lowbat .slv.td,.unlocked.lowbat .slv.td,.open.lowbat .slv.td{--slv-l:#f5352c}
+.locked .slv.cx,.unlocked .slv.cx,.open .slv.cx{--slv-o:.85}
 /* SwitchBot: green once locked or unlocked, red for a jam or a low battery */
 .locked .slv.sb,.unlocked .slv.sb,.open .slv.sb{--slv-l:#2fce54}.locked.lowbat .slv.sb,.unlocked.lowbat .slv.sb,.open.lowbat .slv.sb,.jammed .slv.sb{--slv-l:#f5352c}
 .slv-ringled{fill:none;stroke:var(--slv-l);transition:stroke .4s}
@@ -126,10 +127,15 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
 .slv-ok{fill:none;stroke:#1a9be6;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}.slv-no{fill:none;stroke:#f0322b;stroke-width:1.3;stroke-linecap:round}.slv-low{fill:#f0322b;fill-rule:evenodd}
 .locking .slv-key,.unlocking .slv-key,.opening .slv-key{opacity:1}.unlocked .slv-ok,.unlocking .slv-ok,.open .slv-ok,.opening .slv-ok,.jammed .slv-no,.lowbat .slv-low{opacity:1}
 .unlocking .slv-ok,.opening .slv-ok,.jammed .slv-no{animation:slblink .8s infinite}
+/* Yale Keyless Connected: digits bright while it moves, blinking for a jam */
+.jammed .slv-kc{opacity:1;animation:slblink .5s infinite}
 /* Yale Conexis: the handle goes up to lock and down to open the door */
 .slv-lever{transform:rotate(var(--slv-lift));transition:transform .8s cubic-bezier(.45,0,.25,1)}.locking .slv{--slv-lift:-16deg}.opening .slv{--slv-lift:14deg}.open .slv{--slv-lift:26deg}
+.locking .slv-lever{animation:slvlift 1.8s ease-in-out infinite}.opening .slv-lever{animation:slvpress 1.8s ease-in-out infinite}
 .slv-arr{opacity:0;fill:none;stroke:var(--sl-c);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:opacity .3s}.locking .slv-arr,.unlocking .slv-arr,.opening .slv-arr{opacity:1}
 .locking .slv-up,.unlocking .slv-dn,.opening .slv-dn{opacity:0}
+@keyframes slvlift{from,85%,to{transform:none}30%,55%{transform:rotate(-16deg)}}
+@keyframes slvpress{from{transform:none}70%,to{transform:rotate(26deg)}}
 @keyframes slvlock{from{transform:rotate(calc(var(--slv-a) + var(--slv-b)))}70%,to{transform:rotate(var(--slv-a))}}
 @keyframes slvunlock{from{transform:rotate(var(--slv-a))}70%,to{transform:rotate(calc(var(--slv-a) + var(--slv-b)))}}
 @keyframes slvopen{from{transform:rotate(calc(var(--slv-a) + var(--slv-b)))}70%,to{transform:rotate(calc(var(--slv-a) + 1.5*var(--slv-b)))}}
@@ -207,25 +213,48 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
     <circle cx="120" cy="139.8" r="9.9" fill="${f.b}" fill-opacity=".45" stroke="${f.d}" stroke-width="1.1" stroke-opacity=".85"/><circle cx="120" cy="139.8" r="9" fill="none" stroke="${f.h}" stroke-opacity=".35" stroke-width=".4"/>
     <text x="120" y="142.5" text-anchor="middle" ${FONT} font-size="6" font-weight="700" fill="${f.d}" fill-opacity=".8">Yale</text><text x="120.25" y="142.75" text-anchor="middle" aria-hidden="true" ${FONT} font-size="6" font-weight="700" fill="${f.h}" fill-opacity=".28">Yale</text>`;
 
-  // Yale Conexis L1 / L2: both sides of the handle, inside (thumb turn, battery cover) on the left, outside on the right
-  const conexis = (f) => {
-    const shine = f === FIN.chrome || f === FIN.brass, cap = (x, y, h, w) => `<path d="M${x} ${y + 3.4} Q${x} ${y + 1.6} ${x + 1.8} ${y + 1.1} Q${x + w / 2} ${y - 1.1} ${x + w - 1.8} ${y + 1.1} Q${x + w} ${y + 1.6} ${x + w} ${y + 3.4} V${y + h - 1} Q${x + w / 2} ${y + h + 1.6} ${x} ${y + h - 1}Z" fill="url(#slv-cap)" stroke="#000" stroke-width=".35"/>
-      <circle cx="${x + w / 2}" cy="${y + 7}" r="3.5" fill="#9b9ea1"/><text transform="translate(${x + w / 2} ${y + 7.75}) scale(.2)" text-anchor="middle" ${FONT} font-size="10" font-weight="700" fill="#1b1c1e">Yale</text>
-      ${led(`<circle cx="${x + w / 2}" cy="${y + h - 5}" r="1.5"/>`, `<circle cx="${x + w / 2}" cy="${y + h - 5}" r="4.6"/>`)}`;
-    const lever = `<path d="M6.5 6.1 H50 Q56.4 6.1 56.4 .4 Q56.4 -5.6 50 -5.6 L6.5 -6.6 Q-6.4 -6.8 -6.4 -.2 Q-6.4 6.1 6.5 6.1Z" fill="url(#slv-lv)" stroke="${f.d}" stroke-width=".5"/>
-      <path d="M0 -4.6 Q-3.6 -.2 0 4.4" fill="none" stroke="${f.d}" stroke-opacity="${shine ? .75 : .4}" stroke-width=".9"/><path d="M2 -4.9 L50 -4 Q54.6 -4 54.8 0" fill="none" stroke="${f.h}" stroke-opacity=".8" stroke-width=".9" stroke-linecap="round"/>`;
-    return `${lin('pl', shine ? [[0, f.d], [.07, f.h], [.17, f.c], [.24, f.a], [.7, f.a], [.82, f.b], [.9, f.h], [.95, f.c], [1, f.d]] : [[0, f.c], [.1, f.h], [.24, f.a], [.7, f.b], [.92, f.a], [1, f.c]])}
-    ${lin('lv', shine ? [[0, f.d], [.12, f.h], [.3, f.a], [.62, f.a], [.8, f.b], [.9, f.c], [1, f.d]] : [[0, f.c], [.18, f.h], [.4, f.a], [.8, f.b], [1, f.c]], DOWN)}
-    ${lin('cap', [[0, '#17181a'], [.12, '#4a4c50'], [.3, '#2c2d30'], [.8, '#222326'], [1, '#101113']])}${rad('th', [[0, f.h], [.5, f.a], [1, f.c]], 'cx=".38" cy=".32" r=".8"')}</defs>
-    ${rrect(94.6, 13, 19.2, 152.6, 5, `fill="#101113"`)}
-    <path d="M94 33 H110 V68 C110 74 107.4 76 107.4 84 V93 C107.4 101 110 104 110 110 H94Z" fill="url(#slv-pl)" stroke="${f.d}" stroke-width=".5"/>
-    ${cap(94, 10, 33, 16)}
-    <path d="M94 109.5 Q102 106.4 110 109.5 V161 Q110 164.4 102 164.8 Q94 164.4 94 161Z" fill="url(#slv-cap)" stroke="#000" stroke-width=".35"/><path d="M99.4 112.4 h5.2 M99.4 114 h5.2" stroke="#000" stroke-width=".7"/><circle cx="102" cy="160.4" r="1.1" fill="#08090a" stroke="#4a4c50" stroke-width=".3"/>
-    ${at(102, 99.4, turn(`<circle r="7" fill="${f.d}"/><path d="${Array.from({ length: 12 }, (_, i) => { const a = i * 30 * Math.PI / 180, b = a + .32; return `M${(6.9 * Math.cos(a - .1)).toFixed(2)} ${(6.9 * Math.sin(a - .1)).toFixed(2)} L${(6.9 * Math.cos(b)).toFixed(2)} ${(6.9 * Math.sin(b)).toFixed(2)}`; }).join(' ')}" stroke="${f.a}" stroke-width="1.3"/><circle r="6" fill="url(#slv-th)" stroke="${f.d}" stroke-width=".4"/>
-      ${rrect(-1.5, -5.5, 3, 11, 1.4, `fill="${f.b}" stroke="${f.d}" stroke-width=".5"`)}<circle cy="-3.9" r=".7" fill="${f.d}"/>`))}
-    <path d="M131 12 Q131 8.6 139 8.5 Q147 8.6 147 12 V132 Q147 134.4 139 134.6 Q131 134.4 131 132Z" fill="url(#slv-pl)" stroke="${f.d}" stroke-width=".5"/>
-    ${cap(131, 8.5, 30, 16)}<path d="M135.4 134.7 h2 v1.3 h-2z M140.6 134.7 h2 v1.3 h-2z" fill="${f.c}"/>
-    ${at(102, 61, `<g transform="scale(-1 1)"><g class="slv-lever">${lever}</g></g>`)}${at(139, 61, `<g class="slv-lever">${lever}</g>`)}`;
+  // Yale Conexis L1 / L2: outside plate 270 x 35 mm with a lever of 120 mm, inside plate 368 mm. Drawn in units of the outside plate (20.4 x 156)
+  const conexis = (f, side) => {
+    const shine = f === FIN.chrome || f === FIN.brass, W = 20.4;
+    const plate = (y0, y1, fill, more = '') => `<path d="M0 ${y0 + 4} Q0 ${y0 + 2.6} 1.6 ${y0 + 1.9} Q10.2 ${y0 - 1.9} 18.8 ${y0 + 1.9} Q20.4 ${y0 + 2.6} 20.4 ${y0 + 4} V${y1 - 4} Q20.4 ${y1 - 2.6} 18.8 ${y1 - 1.9} Q10.2 ${y1 + 1.9} 1.6 ${y1 - 1.9} Q0 ${y1 - 2.6} 0 ${y1 - 4}Z" fill="${fill}" ${more}/>`;
+    // black cover at the top with the Yale badge and the light
+    const cap = (h) => `<path d="M.7 4.2 Q.7 3 2 2.4 Q10.2 -1 18.4 2.4 Q19.7 3 19.7 4.2 V${h - 2.6} Q19.7 ${h - 1.5} 18.6 ${h - 1.1} Q10.2 ${h + 1.1} 1.8 ${h - 1.1} Q.7 ${h - 1.5} .7 ${h - 2.6}Z" fill="url(#slv-cap)" stroke="#000" stroke-width=".4"/>
+      <circle cx="10.2" cy="9.4" r="4" fill="url(#slv-bd)"/><text transform="translate(10.2 10.25) scale(.235)" text-anchor="middle" ${FONT} font-size="10" font-weight="700" fill="#2b2c2f">Yale</text>
+      <circle cx="10.2" cy="${h - 5.6}" r="1.6" fill="#08090a"/>${led(`<circle cx="10.2" cy="${h - 5.6}" r="1.6"/>`, `<circle cx="10.2" cy="${h - 5.6}" r="4.8"/>`)}`;
+    // round base and straight lever with a rounded end; they turn together around the base
+    const lever = `<ellipse cx="-1.4" cy="1.8" rx="7.6" ry="7.4" fill="#000" fill-opacity=".28"/><g class="slv-lever"><path d="M2 -7.2 H-1 A7.2 7.2 0 0 0 -1 7.2 H2Z" fill="url(#slv-bs)" stroke="${f.d}" stroke-opacity=".7" stroke-width=".4"/>
+      <path d="M1.4 -7.1 H60.4 Q67.4 -7.1 67.4 -.6 V1 Q67.4 7.3 60.4 7.3 H1.4 Q-1.8 7.3 -1.8 3.8 V-3.4 Q-1.8 -7.1 1.4 -7.1Z" fill="url(#slv-lv)" stroke="${f.d}" stroke-width=".45"/>
+      <path d="M46 -7 H60.4 Q67.2 -7 67.2 -.6 V1 Q67.2 7.1 60.4 7.1 H46Z" fill="url(#slv-le)"/><path d="M1.6 -5.6 Q-.5 -5.4 -.5 -3 V3.4 Q-.5 5.7 1.6 5.9" fill="none" stroke="${f.d}" stroke-opacity="${shine ? .85 : .35}" stroke-width="${shine ? 1 : .8}" stroke-linecap="round"/>
+      ${shine ? `<path d="M1.4 -6.2 H20 L34 -5.6 H1.8Z M1.6 6.7 H36 L22 6 H1.8Z" fill="${f.d}" fill-opacity=".75"/>` : ""}<path d="M3 -5.2 H60 Q65 -5.2 65.4 -.8" fill="none" stroke="${f.h}" stroke-opacity=".8" stroke-width=".8" stroke-linecap="round"/></g>`;
+    const outside = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M5.6 156 h2.6 v1.6 h-2.6z M12.2 156 h2.6 v1.6 h-2.6z" fill="${f.c}" stroke="${f.d}" stroke-width=".3"/>${plate(0, 156, "url(#slv-pl)", `stroke="${f.d}" stroke-width=".5"`)}${plate(0, 156, "url(#slv-ps)")}
+      ${cap(38.4)}<path d="M1.4 40 Q10.2 42.2 19 40" fill="none" stroke="${f.h}" stroke-opacity=".8" stroke-width=".6"/>${at(10.2, 66, lever)}</g>`;
+    // inside: 368 mm on the same scale is 212.6 units high
+    const inside = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})">${plate(0, 212.6, "url(#slv-pl)", `stroke="${f.d}" stroke-width=".5"`)}
+      <path d="M4.4 76 H16 C16 88 13.8 92 13.8 100 V108 H6.6 V100 C6.6 92 4.4 88 4.4 76Z" fill="url(#slv-rc)" stroke="${f.d}" stroke-opacity=".4" stroke-width=".4"/>
+      <path d="M.7 138.4 Q10.2 131.6 19.7 138.4 V208.4 Q19.7 209.8 18.4 210.4 Q10.2 213.8 2 210.4 Q.7 209.8 .7 208.4Z" fill="url(#slv-cap)" stroke="#000" stroke-width=".4"/><path d="M6.6 141.4 h7.2 M6.6 143.6 h7.2" stroke="#000" stroke-opacity=".8" stroke-width=".9"/><path d="M1.6 138.2 Q10.2 132.6 18.8 138.2" fill="none" stroke="#6d7074" stroke-width=".5" stroke-opacity=".8"/>
+      <circle cx="10.6" cy="122.4" r="8.8" fill="#000" fill-opacity=".25"/>${at(10.2, 121.4, turn(`<circle r="8.4" fill="url(#slv-th)" stroke="${f.d}" stroke-width=".6"/><circle r="6.9" fill="none" stroke="${f.d}" stroke-opacity=".3" stroke-width=".5"/>${rrect(-2, -7.6, 4, 15.2, 2, `fill="url(#slv-tb)" stroke="${f.d}" stroke-width=".5"`)}<circle cy="-5.4" r=".9" fill="${f.d}"/>`))}
+      ${cap(46.2)}<path d="M1.4 47.8 Q10.2 50 19 47.8" fill="none" stroke="${f.h}" stroke-opacity=".8" stroke-width=".6"/>${at(10.2, 68, `<g transform="scale(-1 1)">${lever}</g>`)}</g>`;
+    return `${lin("pl", shine ? [[0, f.d], [.03, f.a], [.09, f.h], [.13, f.c], [.17, f.a], [.5, f.a], [.8, f.b], [.88, f.h], [.93, f.a], [.96, f.c], [1, f.d]] : [[0, f.c], [.05, f.h], [.14, f.a], [.6, f.b], [.9, f.a], [.95, f.h], [1, f.c]])}
+    ${lin("ps", [[0, f.d, 0], [.36, f.d, 0], [.47, f.d, .16], [.56, f.d, 0], [.8, f.h, .22], [1, f.d, .14]], DOWN)}${lin("lv", shine ? [[0, f.d], [.07, f.h], [.16, f.a], [.6, f.a], [.84, f.b], [.94, f.h], [1, f.d]] : [[0, f.b], [.12, f.h], [.32, f.a], [.75, f.b], [1, f.c]], DOWN)}
+    ${lin("le", [[0, f.c, 0], [.55, f.c, .1], [.85, f.c, .5], [1, f.h, .25]])}${lin("bs", [[0, f.c], [.3, f.b], [.7, f.a], [1, f.d]])}${lin("rc", [[0, f.d, .55], [.35, f.c, .5], [1, f.h, .35]], DOWN)}${lin("tb", [[0, f.h], [.5, f.a], [1, f.c]])}
+    ${lin("cap", [[0, "#1b1c1e"], [.07, "#55575b"], [.16, "#333438"], [.55, "#2a2b2e"], [.9, "#232427"], [.95, "#3c3e42"], [1, "#121315"]])}${rad("bd", [[0, "#b4b6b9"], [1, "#8c8f93"]])}${rad("th", [[0, f.h], [.5, f.a], [1, f.c]], 'cx=".38" cy=".32" r=".8"')}</defs>
+    ${side === "inside" ? inside(140, 9, .738) : side === "both" ? inside(102 - 6, 9, .738) + outside(131, 9, .738) : outside(81.2, 9, 1)}`;
+  };
+
+  // Yale Keyless Connected: front 64 x 153 mm. Black touch keypad with card reader, large round turn below with a wide grip
+  const keyless = (f) => {
+    const shine = f === FIN.chrome || f === FIN.brass, dk = f === FIN.black, rows = ['123', '456', '789', '*0#'], cols = [103.6, 120, 136.4];
+    const keys = (fill) => rows.map((l, y) => [...l].map((n, x) => `<text x="${cols[x]}" y="${(n === '*' ? 52.6 : 49.8) + y * 12.5}" text-anchor="middle" ${FONT} font-size="${n === '*' ? 9 : 6.8}" fill="${fill}">${n}</text>`).join('')).join('') + `<rect x="116.4" y="63.5" width="7.2" height="4.2" rx=".7" fill="none" stroke="${fill}" stroke-width=".5"/><path d="M117.6 65 h4.8 M117.6 66.2 h3" stroke="${fill}" stroke-width=".5"/>`;
+    return `${lin('o', shine ? [[0, f.d], [.04, f.b], [.09, f.h], [.13, f.b], [.18, f.a], [.8, f.a], [.88, f.h], [.93, f.c], [.97, f.b], [1, f.d]] : [[0, f.d], [.05, f.b], [.1, f.h], [.18, f.a], [.6, f.b], [.9, f.a], [.95, f.h], [1, f.d]])}${lin('os', [[0, f.d, .6], [.05, f.h, .5], [.1, f.d, shine ? .55 : .25], [.16, f.d, 0], [.86, f.d, 0], [.95, f.d, shine ? .45 : .25], [1, f.h, .3]], DOWN)}
+    ${lin('kp', [[0, '#1d1f24'], [.4, '#0c0d10'], [1, '#050507']], DIAG)}${rad('bd', [[0, '#c4c6c9'], [1, '#9a9da1']])}${lin('r1', shine ? [[0, f.h], [.2, f.d], [.34, f.a], [.55, f.h], [.72, f.c], [.86, f.h], [1, f.d]] : [[0, f.h], [.4, f.b], [1, f.d]], DIAG)}
+    ${lin('r2', shine ? [[0, f.c], [.14, f.h], [.24, f.d], [.3, f.a], [.7, f.a], [.76, f.d], [.86, f.h], [1, f.c]] : [[0, f.c], [.2, f.h], [.45, f.b], [.8, f.a], [1, f.c]])}${lin('gp', [[0, f.d], [.08, f.h], [.2, f.a], [.7, f.b], [.92, f.c], [1, f.d]])}${lin('ge', [[0, f.h, .7], [.2, f.h, 0], [.75, f.d, 0], [1, f.d, .4]], DOWN)}<clipPath id="slv-kk"><circle r="22.2"/></clipPath></defs>
+    ${rrect(87.6, 11, 64.8, 153, 18.4, 'fill="#0d0e10"')}${rrect(89, 12.6, 62, 150.6, 17.4, `fill="url(#slv-o)" stroke="${f.d}" stroke-width=".5"`)}${rrect(89, 12.6, 62, 150.6, 17.4, 'fill="url(#slv-os)"')}
+    ${rrect(94.2, 24, 51.6, 77.8, 13, `fill="${f.d}" fill-opacity=".55"`)}${rrect(94.6, 24.4, 50.8, 77, 12.6, `fill="none" stroke="${f.h}" stroke-opacity="${dk ? .45 : .9}" stroke-width=".9"`)}${rrect(95.6, 25.6, 48.8, 74.6, 11.8, 'fill="url(#slv-kp)" stroke="#000" stroke-width=".5"')}
+    <path d="M97 60 V37 Q97 27 107 27 H122 Q104 34 97 60Z" fill="#fff" fill-opacity=".05"/><circle cx="120" cy="35.6" r="6" fill="url(#slv-bd)"/><text transform="translate(120 36.95) scale(.38)" text-anchor="middle" ${FONT} font-size="10" font-weight="700" fill="#17181a">Yale</text>
+    ${keys('#8790de')}<g class="slv-key slv-kc">${keys('#dfe4ff')}</g>
+    <path d="M93.6 122 Q99 106 120 105.2 Q141 106 146.4 122" fill="none" stroke="${f.h}" stroke-opacity="${dk ? .4 : .85}" stroke-width="1.5"/><path d="M94.4 124.4 Q100 108.2 120 107.4 Q140 108.2 145.6 124.4" fill="none" stroke="${f.d}" stroke-opacity=".45" stroke-width="1.1"/>
+    <circle cx="121" cy="132.4" r="25.6" fill="#000" fill-opacity=".28"/>${at(120, 130.4, `<circle r="24.8" fill="url(#slv-r1)" stroke="${f.d}" stroke-width=".6"/><circle r="22.6" fill="${f.d}"/>${turn(`<circle r="22.2" fill="url(#slv-r2)"/><g clip-path="url(#slv-kk)"><path d="M-8.6 -23 Q-12.4 0 -8.6 23 H-13.6 Q-17 0 -13.6 -23Z M8.6 -23 Q12.4 0 8.6 23 H13.6 Q17 0 13.6 -23Z" fill="${f.d}" fill-opacity="${shine ? .3 : .22}"/>
+      <path d="M-6.8 -19.6 Q0 -21.4 6.8 -19.6 Q10.6 0 7.4 19.4 Q0 22.2 -7.4 19.4 Q-10.6 0 -6.8 -19.6Z" fill="url(#slv-gp)" stroke="${f.d}" stroke-width=".6"/><path d="M-6.8 -19.6 Q0 -21.4 6.8 -19.6 Q10.6 0 7.4 19.4 Q0 22.2 -7.4 19.4 Q-10.6 0 -6.8 -19.6Z" fill="url(#slv-ge)"/></g>`)}`)}`;
   };
 
   // August Wi-Fi Smart Lock, 4th generation: diameter 72 mm. The grip with its peak turns, the face keeps its lit badge
@@ -317,7 +346,10 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
   // turn: turning part [cx, cy, r]; a: its angles [locked, unlocked]; fin: finishes really sold, the first is the default
   const DRAWN = {
     yale_linus_l2: { name: 'Yale Linus L2', fin: ['black', 'silver'], turn: [120, 39.6, 26], a: [0, -90], led: 'none', w: 27, art: linusL2 },
-    yale_conexis: { name: 'Yale Conexis L1 / L2', fin: ['chrome', 'brass', 'nickel', 'black', 'white'], turn: [102, 99.4, 9], a: [0, -90], led: 'rg off', w: 50, art: conexis },
+    // sides: what can be shown, the first is the default; arc: half the angle of the arrow, up: the arrow points up to lock
+    yale_conexis: { name: 'Yale Conexis L1 / L2', fin: ['chrome', 'brass', 'nickel', 'black', 'white'], a: [0, -90], led: 'rg cx', art: conexis, sides: {
+      outside: { turn: [91.4, 75, 70], w: 14, sx: 91.4, arc: 20, up: true, wave: 26 }, inside: { turn: [147.5, 98.6, 9], w: 12, sx: 147.5 }, both: { turn: [103.5, 98.6, 9], w: 44 } } },
+    yale_keyless_connected: { name: 'Yale Keyless Connected', fin: ['chrome', 'brass', 'nickel', 'black'], turn: [120, 130.4, 26], a: [0, -90], led: 'kc', w: 32, art: keyless },
     august_wifi: { name: 'August Wi-Fi Smart Lock (4th gen.)', fin: ['silver', 'black'], turn: [120, 95, 66], a: [90, 0], led: 'rg', w: 40, art: augustWifi },
     august_pro: { name: 'August Smart Lock Pro (3rd gen.)', fin: ['silver', 'gray'], turn: [120, 93, 74], a: [90, 0], led: 'rg', w: 40, art: augustPro },
     tedee_go: { name: 'Tedee GO', fin: ['silver', 'black'], turn: [120, 92, 70], a: [0, -90], led: 'rg off td', w: 40, art: tedee(70, 11) },
@@ -330,20 +362,23 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
   };
   const isDrawn = (m) => Object.prototype.hasOwnProperty.call(DRAWN, m);
   // around the lock: the halo, the waves and the signs (padlock, door, jam, battery) are those of the photo models
-  const drawnSVG = (D, label, finish) => {
-    const f = FIN[D.fin.includes(finish) ? finish : D.fin[0]], [cx, cy, r] = D.turn, q = r + 7, c = q * Math.SQRT1_2, n = (v) => v.toFixed(1), x = cx + c;
+  const drawnSVG = (M, label, finish, side) => {
+    const show = M.sides && (Object.prototype.hasOwnProperty.call(M.sides, side) ? side : Object.keys(M.sides)[0]), D = show ? { ...M, ...M.sides[show] } : M;
+    const f = FIN[D.fin.includes(finish) ? finish : D.fin[0]], [cx, cy, r] = D.turn, q = r + 7, arc = (D.arc || 45) * Math.PI / 180, n = (v) => v.toFixed(1), p = (a, l = 0, t = 0) => `${n(cx + q * Math.cos(a) + l * Math.cos(t))} ${n(cy + q * Math.sin(a) + l * Math.sin(t))}`;
+    // arrow head at the end a of the arc, e: 1 at the bottom, -1 at the top
+    const head = (cls, e) => { const a = e * arc, back = a - e * Math.PI / 2; return `<path class="${cls}" d="M${p(a, 6.4, back - Math.PI / 4)} L${p(a)} L${p(a, 6.4, back + Math.PI / 4)}"/>`; };
     return `<svg class="slv-stage" viewBox="0 0 240 180" role="img" aria-label="${esc(label)}"><defs>${DEFS}</defs>
-      <ellipse class="sl-aura" cx="120" cy="94" rx="${D.w + 60}" ry="98" fill="url(#slaurag)"/>
-      <ellipse cx="120" cy="170" rx="${D.w}" ry="4" fill="#000" fill-opacity=".16"/>
-      ${['', ' w2', ' w3'].map((w) => `<circle class="sl-wave${w}" cx="${cx}" cy="${cy}" r="${Math.min(r, 44)}"/>`).join('')}
-      <g class="sl-dev"><g class="slv ${D.led}" style="--slv-a:${D.a[0]}deg;--slv-b:${D.a[1] - D.a[0]}deg"><defs>${D.art(f)}</g>
-        <g class="slv-arr"><path d="M${n(x)} ${n(cy - c)} A${q} ${q} 0 0 1 ${n(x)} ${n(cy + c)}"/><path class="slv-up" d="M${n(x + 6.4)} ${n(cy - c - .3)} H${n(x)} V${n(cy - c + 6.4)}"/><path class="slv-dn" d="M${n(x + 6.4)} ${n(cy + c + .3)} H${n(x)} V${n(cy + c - 6.4)}"/></g>
+      <ellipse class="sl-aura" cx="120" cy="94" rx="${D.sx ? 86 : D.w + 60}" ry="98" fill="url(#slaurag)"/>
+      <ellipse cx="${D.sx || 120}" cy="170" rx="${D.w}" ry="4" fill="#000" fill-opacity=".16"/>
+      ${['', ' w2', ' w3'].map((w) => `<circle class="sl-wave${w}" cx="${cx}" cy="${cy}" r="${D.wave || Math.min(r, 44)}"/>`).join('')}
+      <g class="sl-dev"><g class="slv ${D.led}" style="--slv-a:${D.a[0]}deg;--slv-b:${D.a[1] - D.a[0]}deg"><defs>${D.art(f, show)}</g>
+        <g class="slv-arr"><path d="M${p(-arc)} A${q} ${q} 0 0 1 ${p(arc)}"/>${head(D.up ? 'slv-dn' : 'slv-up', -1)}${head(D.up ? 'slv-up' : 'slv-dn', 1)}</g>
       </g>
 ${SIGNS}
     </svg>`;
   };
-  const SVG = (model0, label, finish) => {
-    if (isDrawn(model0)) return drawnSVG(DRAWN[model0], label, finish);
+  const SVG = (model0, label, finish, side) => {
+    if (isDrawn(model0)) return drawnSVG(DRAWN[model0], label, finish, side);
     // modèle limité aux modèles connus (sinon défaut) et identifiant réduit à [a-z0-9_-] : il sert dans les id / url(#…) du SVG
     const model = Object.prototype.hasOwnProperty.call(MODELS, model0) ? String(model0).toLowerCase().replace(/[^a-z0-9_-]/g, '_') : 'nuki_3_pro';
     const M = MODELS[model] || MODELS.nuki_3_pro, [rx0, ry0, rrx, rry] = M.ring, [dx, dy, drx, dry] = M.disc;
@@ -439,7 +474,7 @@ ${SIGNS}
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
       root.innerHTML = `<style>${CSS}${isDrawn(this._c.model) ? CSS_DRAWN : ''}</style><ha-card><div class="idbar"></div>
         <div class="head"><div class="title"><span class="iddot"></span><span id="sltitle"></span></div><div class="badge" id="slbadge"></div></div>
-        ${SVG(this._c.model, this._c.name || this._t('name'), this._c.finish)}
+        ${SVG(this._c.model, this._c.name || this._t('name'), this._c.finish, this._c.side)}
         <div class="alert" id="slalert"></div>
         <div class="ctl" id="slctl">
           <button data-a="lock"><ha-icon icon="mdi:lock"></ha-icon><span></span></button>
@@ -571,6 +606,7 @@ ${SIGNS}
         { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: 'nuki_3_pro', label: tr.model_nuki_3_pro }, { value: 'nuki_pro_5', label: tr.model_nuki_pro_5 }, { value: 'yale_linus', label: tr.model_yale_linus },
           ...Object.entries(DRAWN).map(([value, D]) => ({ value, label: D.name }))] } } }, // brand and model names: not translated
         ...(isDrawn(this._c.model) ? [{ name: 'finish', selector: { select: { mode: 'dropdown', options: DRAWN[this._c.model].fin.map((v) => ({ value: v, label: window.applianceEditorLabel(`finish_${v}`, this._hass) })) } } }] : []),
+        ...(isDrawn(this._c.model) && DRAWN[this._c.model].sides ? [{ name: 'side', selector: { select: { mode: 'dropdown', options: Object.keys(DRAWN[this._c.model].sides).map((v) => ({ value: v, label: window.applianceEditorLabel(`lock_side_${v}`, this._hass) })) } } }] : []),
         { name: 'color', selector: { color_rgb: {} } },
         { name: 'color_locked', selector: { color_rgb: {} } },
         { name: 'color_unlocked', selector: { color_rgb: {} } },
@@ -597,7 +633,7 @@ ${SIGNS}
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('confirm_open'), bool('show_status'), bool('show_buttons'), bool('show_battery'), bool('show_door'), bool('show_since'), bool('animations')] },
       ];
-      this._form.computeLabel = (s) => window.applianceEditorLabel(s.name === 'model' ? 'lock_model' : s.name === 'finish' ? 'lock_finish' : s.name, this._hass);
+      this._form.computeLabel = (s) => window.applianceEditorLabel(s.name === 'model' ? 'lock_model' : s.name === 'finish' ? 'lock_finish' : s.name === 'side' ? 'lock_side' : s.name, this._hass);
     }
   }
   (window.__acDefine||customElements.define.bind(customElements))(TAG + '-editor', ApplianceSmartLockCardEditor);
