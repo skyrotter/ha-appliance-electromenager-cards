@@ -103,7 +103,7 @@ const DV_KINDS = {
     // Moonraker has both: printer_state is the firmware (ready), current_print_state is the print
     entity: "sensor:print_status|print_state|current_print_state;sensor:printer_state",
     progress: "sensor:print_progress|progress", remaining: "sensor:remaining_time|print_left_time|print_time_left|time_left|print_finish!drying|slicer",
-    program: "sensor:subtask_name|task_name|filename",
+    program: "sensor:stage|current_stage|print_stage", // never the name of the print or of its file
     current_layer: "sensor:current_layer|working_layer", total_layers: "sensor:total_layers|total_layer|total_layer_count",
     temperature: "sensor:nozzle_temperature|nozzle_temp|extruder_temperature!target|max|min",
     bed_temperature: "sensor:bed_temperature|bed_temp|heatbed_temperature!target|max|min",
