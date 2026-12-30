@@ -33,3 +33,28 @@
 .ld-f, .ld-b { transform-box: view-box; }
 .ld-f { transition: transform .35s ease-out .3s; } .ld-b { transform: scaleX(0); opacity: 0; transition: transform .3s ease-in, opacity 0s .3s; }
 .door-open .ld-f { transform: scaleX(0); transition: transform .35s ease-in; } .door-open .ld-b { transform: none; opacity: 1; transition: transform .3s ease-out .35s, opacity 0s .35s; }
+
+/* LG ThinQ washers: classes set from LG_WASH (compute.js), after the phases so that they win */
+.wm-rock .drum { animation: wm-rock 3.6s ease-in-out infinite; }
+.wm-steam .drum { animation: ac-tumble 7s ease-in-out infinite; }
+.wm-soak .drum, .wm-hold .drum, .wm-drain .drum, .wm-soak .foam circle, .wm-hold .wave { animation: none; }
+.wm-soak .wave { animation-duration: 8s; }
+.wm-fill .water { opacity: 1; transform: translateY(6px); } .wm-fill .wave { animation-play-state: running; }
+.wm-drain .water { animation: wm-drain 5s ease-in-out infinite; }
+.wm-rock .l1, .wm-dose .l1, .wm-steam .l1 { fill: var(--ac-lcd); }
+.wm-dose .l1, .wm-dose .dose { animation: ac-pulse 1.6s ease-in-out infinite; } .wm-fill .l1, .wm-fill .dose { animation-duration: .8s; }
+.wm-dose .dose path { stroke: var(--ac-lcd); } .wm-dose .dose path + path { fill: var(--ac-lcd); opacity: 1; }
+.stm path, .frz { opacity: 0; }
+.wm-steam .stm path { animation: ac-steam 3s ease-out infinite; } .wm-steam .stm path:nth-child(2) { animation-delay: -1s; } .wm-steam .stm path:nth-child(3) { animation-delay: -2s; }
+.wm-frost .frz { opacity: .9; } .wm-frost.active .frz { animation: ac-pulse 2.4s ease-in-out infinite; }
+.drum-empty .lgs5 .clothes { opacity: 0; }
+.wm-soil .water path { fill: #9a7b4f; } .wm-pre .water { transform: translateY(6px); }
+.wm-heat .heat, .wm-hot .heat, .wm-grid .heat { opacity: 1; } .wm-heat .heat { animation: ac-glow 2.2s ease-in-out infinite; } .wm-grid .drum { animation: ac-tumble 3.4s ease-in-out infinite; }
+.wm-night .lgs5 .heat { opacity: .4; animation: none; } .wm-sleep .lgs5 .lcd { opacity: .35; } .wm-shoes .lgs5 .clothes, .lgshoe { opacity: 0; } .wm-shoes .lgshoe { opacity: 1; }
+.k-dryer.st-error .lcd, .k-washer.st-error .lcd, .k-washer_dryer.st-error .lcd { fill: var(--ac-alert) !important; }
+/* paused or in error: everything stops where it was */
+.k-dryer.st-paused .shake-soft, .k-dryer.st-paused .shake-soft *, .k-dryer.st-error .shake-soft, .k-dryer.st-error .shake-soft *,
+.k-washer.st-paused .shake, .k-washer.st-paused .shake *, .k-washer_dryer.st-paused .shake, .k-washer_dryer.st-paused .shake *,
+.k-washer.st-error .shake, .k-washer.st-error .shake *, .k-washer_dryer.st-error .shake, .k-washer_dryer.st-error .shake * { animation-play-state: paused; }
+@keyframes wm-rock { 0%,100% { transform: rotate(-24deg); } 50% { transform: rotate(24deg); } }
+@keyframes wm-drain { 0%,10% { transform: translateY(0); } 80%,100% { transform: translateY(22px); } }

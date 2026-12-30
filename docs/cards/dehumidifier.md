@@ -35,4 +35,6 @@ humidity_max: 70                         # optional: "High humidity" alert above
 
 Every tile opens the more-info dialog of its entity.
 
+**LG**: `model: lg_…` draws the LG PuriCare dehumidifiers, with every state of LG ThinQ and SmartThinQ: see [LG air care and vacuums](lg-air-care.md).
+
 [← All cards](../../README.md#the-cards)

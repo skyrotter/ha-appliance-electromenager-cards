@@ -30,6 +30,8 @@ Every value tile can be hidden with its `show_…` option, and `language: fr|en|
 - `show_consumables`
 - `show_buttons`
 
+**LG**: `model: lg_…` draws the LG robot vacuums, from above and with their station, with every state of LG ThinQ: see [LG air care and vacuums](lg-air-care.md).
+
 **Robot mower**
 
 - `entity` (`lawn_mower.*` or `vacuum.*`, required)

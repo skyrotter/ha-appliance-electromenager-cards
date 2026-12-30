@@ -1,0 +1,2 @@
+/* LG drawings, built as dist/assets/lg.js and called once by lgArt (src/core/kinds/lg.js). The files of this folder follow each other in alphabetical order in one function; `core` holds what they use of the main file. */
+const { ApplianceCardBase, SVG, DEFS, ringPath, esc, tr, stateText, lgAirOf, lgLaundry, lgOnWall, lgLampList, lgWordOf, lgNoteOf, LG_AFAN, LG_CLAMPS, LG_CSTEP, LG_FX, LG_WASHERS, LG_DRYERS, LG_KITCHEN, LG_TV, LG_CARE, LG_OWN } = core;
