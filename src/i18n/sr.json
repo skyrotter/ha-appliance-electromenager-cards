@@ -2020,7 +2020,14 @@
     "show_effect": "Прикажи тренутни ефекат",
     "entity_diy_scene": "DIY сцена",
     "entity_temps": "Сонде температуре (листа: entity, name, max)",
-    "active_cooler": "Уграђен активни хладњак (Raspberry Pi 5)"
+    "active_cooler": "Уграђен активни хладњак (Raspberry Pi 5)",
+    "mantel_finish": "Завршна обрада камина",
+    "finish_white": "Бела",
+    "finish_walnut": "Орах",
+    "finish_oak": "Храст",
+    "finish_gray": "Сива",
+    "finish_black": "Црна",
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (фото)"
   },
   "light": {
     "white_warm": "Топла бела",

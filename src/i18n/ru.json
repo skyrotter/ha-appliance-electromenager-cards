@@ -2020,7 +2020,14 @@
     "show_effect": "Показывать текущий эффект",
     "entity_diy_scene": "Своя сцена",
     "entity_temps": "Датчики температуры (список: entity, name, max)",
-    "active_cooler": "Установлен активный кулер (Raspberry Pi 5)"
+    "active_cooler": "Установлен активный кулер (Raspberry Pi 5)",
+    "mantel_finish": "Отделка портала",
+    "finish_white": "Белый",
+    "finish_walnut": "Орех",
+    "finish_oak": "Дуб",
+    "finish_gray": "Серый",
+    "finish_black": "Чёрный",
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (фото)"
   },
   "light": {
     "white_warm": "Тёплый белый",

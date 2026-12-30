@@ -2856,7 +2856,14 @@
     "show_effect": "Aktuális effekt megjelenítése",
     "entity_diy_scene": "Egyéni jelenet",
     "entity_temps": "Hőmérséklet-érzékelők (lista: entity, name, max)",
-    "active_cooler": "Aktív hűtő felszerelve (Raspberry Pi 5)"
+    "active_cooler": "Aktív hűtő felszerelve (Raspberry Pi 5)",
+    "mantel_finish": "Kandallókeret színe",
+    "finish_white": "Fehér",
+    "finish_walnut": "Dió",
+    "finish_oak": "Tölgy",
+    "finish_gray": "Szürke",
+    "finish_black": "Fekete",
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (fotó)"
   },
   "htpc": {
     "f_switch": "A PC dugalja (kapcsoló)",

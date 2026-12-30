@@ -4032,6 +4032,19 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  c=TV({shortcuts:S},{},'on','samsungtv'); c.all('.tv-scb')[0].click(); ok('#1093 shortcuts: channel type for the other integrations',/"channel","media_content_id":"4123"/.test(c.last()),c.last());
  c=TV({shortcuts:[{channel:12,source:'TV',name:'M6'}]},{source:'Plex'},'on','webostv'); c.q('.tv-scb').click(); const f=c.h.calls.length; await new Promise(r=>setTimeout(r,1700)); ok('#1093 shortcuts: source first, then the channel',f===1&&/select_source/.test(JSON.stringify(c.h.calls[0]))&&/"channel","media_content_id":"12"/.test(c.last()),JSON.stringify(c.h.calls));
  {const n=c.q('.tv-scb');c.e.hass={...c.h,states:{...c.h.states}};ok('#1093 buttons kept between two renders',n===c.q('.tv-scb'));} document.querySelectorAll('#g > appliance-tv-card').forEach(e=>e.remove());}
+// cheminée à gaz : modèle photo et finitions du manteau (#1048)
+{
+ const F=(o,s='on')=>card('gas-fireplace',{entity:'binary_sensor.f',...o},[mk('binary_sensor.f',s)]),K=(c)=>c.sr.querySelector('ha-card').className,G=(c)=>c.sr.querySelector('#gfwood stop').getAttribute('stop-color');
+ let c=F({model:'duluth_fdi32r'});
+ if(window.applianceLoadAsset)await window.applianceLoadAsset('gas-fireplace');await new Promise(r=>setTimeout(r,50));
+ ok('gas fireplace: photo model, lit firebox and photo flames (#1048)',/^burning duluth_fdi32r/.test(K(c))&&[...c.sr.querySelectorAll('svg image')].length===7&&[...c.sr.querySelectorAll('svg image')].every(i=>/^data:image\/webp/.test(i.getAttribute('href'))),K(c));
+ c.el.remove();c=F({model:'duluth_fdi32r',animations:false},'off');
+ ok('gas fireplace: photo model off (#1048)',/^off duluth_fdi32r noanim/.test(K(c))&&getComputedStyle(c.sr.querySelector('.photo')).opacity==='1',K(c));
+ c.el.remove();c=F({});const w=G(c);c.el.remove();c=F({finish:'walnut'});const n=G(c);c.el.remove();c=F({finish:'constructor'});const z=G(c);c.el.remove();
+ ok('gas fireplace: mantel finish, white by default (#1048)',w==='#fbf8f2'&&n==='#7a4a2e'&&z===w,[w,n,z].join());
+ const e=document.createElement('appliance-gas-fireplace-card-editor');e.setConfig({finish:'oak'});const a=e._form.schema.some(x=>x.name==='finish');e.setConfig({model:'duluth_fdi32r'});
+ ok('gas fireplace editor: finish only for the drawn models (#1048)',a&&!e._form.schema.some(x=>x.name==='finish'),String(a));
+}
 // devise des coûts : celle de Home Assistant, avec son symbole (#1071)
 {
  const all=['sliding-gate','swing-gate','barrier','garage-door','diesel-heater','fan-heater','gas-boiler','heated-blanket','inflatable-spa','jacuzzi','oil-furnace','portable-ac','water-pump','sauna','underfloor-heating','electric-meter','gas-meter','water-meter','pellet-boiler','ev-charger','water-valve','energy-monitor','tankless-water-heater','oven-hob','solarbank','aquarium','linky'];

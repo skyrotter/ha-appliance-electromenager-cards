@@ -2020,7 +2020,14 @@
     "show_effect": "Vis den aktuelle effekt",
     "entity_diy_scene": "Egen scene",
     "entity_temps": "Temperaturfølere (liste: entity, name, max)",
-    "active_cooler": "Aktiv køler monteret (Raspberry Pi 5)"
+    "active_cooler": "Aktiv køler monteret (Raspberry Pi 5)",
+    "mantel_finish": "Kaminomramningens finish",
+    "finish_white": "Hvid",
+    "finish_walnut": "Valnød",
+    "finish_oak": "Eg",
+    "finish_gray": "Grå",
+    "finish_black": "Sort",
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)"
   },
   "light": {
     "white_warm": "Varm hvid",
