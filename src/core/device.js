@@ -175,13 +175,15 @@ const dvOwn = (cls) => {
   return _ || Object.keys(r).length ? { ...Object.fromEntries((_ || "").split(" ").filter(Boolean).map((k) => ["entity_" + k, "$" + k])), ...r } : null;
 };
 window.applianceDeviceWrap = (tag, cls) => {
+  if (/-editor$/.test(tag)) { if (cls && cls.prototype && cls.prototype._draw) deviceEditor(cls.prototype); return; }
   const rules = dvOwn(cls), P = cls && cls.prototype;
   if (!rules || !P || Object.prototype.hasOwnProperty.call(P, "_dvWrapped")) return;
   let o = P, d;
   while (o && !(d = Object.getOwnPropertyDescriptor(o, "hass"))) o = Object.getPrototypeOf(o);
   if (!d || !d.set) return;
-  const setConfig = P.setConfig;
+  const setConfig = P.setConfig, form = cls.getConfigForm;
   P._dvWrapped = true;
+  if (form) cls.getConfigForm = function () { return deviceForm(form.call(this), rules); };
   P.setConfig = function (c) {
     if (this._dvOn) return setConfig.call(this, c); // a card that extends another one: already completed
     this._dvIn = c; this._dv = deviceFill(rules, c, this._hass || dvPage()); this._dvOn = true;

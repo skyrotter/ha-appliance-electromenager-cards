@@ -237,6 +237,15 @@ device:
   - 6f5e4d3c2b1a      # its smart plug
 ```
 
+![Visual editor with a device chosen](device-option.webp)
+
+Once a device is chosen, the editor only shows the name, the model or colour (if the card has one), the device and two closed sections:
+
+- **Found on the device: 9 of 12** shows, under each field, the entity that was found and its current state, or "Not found on this device". The fields themselves stay empty: the card uses what was found. Choose an entity only to replace it, and clear the field to go back to the device.
+- **Options** holds everything else, including the entities that are never filled by themselves (`switch`…) and the custom tile labels.
+
+Without a device, the editor shows all the fields as before.
+
 - **What you fill in always wins.** Only the options left empty are filled. Set one to `false` to keep it empty (`energy: false`).
 - **Several devices** can be combined: an appliance and its smart plug, or a boiler that Home Assistant splits into several devices. When two of them fit, the first in the list is used.
 - The search uses the key each integration gives its entities, then the device class, then the end of the entity ID. It does not depend on the language, except for entities found by their ID only.

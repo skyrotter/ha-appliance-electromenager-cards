@@ -104,6 +104,7 @@
   // champs « variante » d'un appareil (style de frigo, modèle d'enceinte, finition…) : affichés juste sous le type d'appareil
   const VARIANTS = ['model', 'style', 'finish', 'variant', 'illustration'];
   const hoist = (schema) => {
+    if (schema.some((it) => it && it.dv)) return schema; // option device: already in order
     const picked = [];
     const walk = (list) => list.filter((it) => { if (it && it.name && VARIANTS.includes(it.name) && it.selector) { picked.push(it); return false; } return true; })
       .map((it) => (it && Array.isArray(it.schema) ? { ...it, schema: walk(it.schema) } : it))
@@ -321,16 +322,15 @@
           const applyForm = (f) => {
             if (!f || !f.schema) return;
             this._sub = document.createElement('ha-form');
-            this._subForm = f;
-            this._sub.schema = hoist(f.schema);
+            this._subForm = f; this._subSchema = null;
+            this._sub.hass = this._hass;
+            this._subData();
             this._sub.computeLabel = f.computeLabel;
             this._sub.computeHelper = f.computeHelper;
             this._sub.addEventListener('value-changed', (e) => {
               e.stopPropagation();
               this._fire(wrap(this._config.appliance, e.detail.value));
             });
-            this._sub.hass = this._hass;
-            this._sub.data = inner(this._config);
             this.appendChild(this._sub);
             if (this._opt && this._opt.parentNode) this.appendChild(this._opt.parentNode);
           };
@@ -344,7 +344,7 @@
       }
       if (this._sub) {
         this._sub.hass = this._hass;
-        if (this._subForm) this._sub.data = inner(this._config);
+        if (this._subForm) this._subData();
         else {
           this._sub.setConfig(inner(this._config));
           // éditeur dédié : variantes (style, modèle, finition…) remontées en tête de son formulaire
@@ -354,6 +354,11 @@
         // réglages du sélecteur (propres au navigateur) : en bas de l'éditeur
         if (this._opt && this._opt.parentNode) this.appendChild(this._opt.parentNode);
       }
+    }
+    _subData() {
+      const c = inner(this._config), f = this._subForm, s = f.schemaFor ? f.schemaFor(c, this._sub) : f.schema; // with a device the form changes
+      if (this._subSchema !== s) { this._subSchema = s; this._sub.schema = hoist(s); }
+      this._sub.data = c;
     }
     _fire(config) {
       this._config = config;
