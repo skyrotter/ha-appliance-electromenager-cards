@@ -688,7 +688,10 @@
     "f_ams_humidity": "Senzori de umiditate AMS (% sau indice)",
     "f_ams_temperature": "Senzori de temperatură AMS",
     "f_ams_drying": "Senzori de uscare AMS",
-    "f_ams_drying_time": "Senzori timp de uscare rămas"
+    "f_ams_drying_time": "Senzori timp de uscare rămas",
+    "attention": "Necesită atenție",
+    "busy": "Ocupată",
+    "f_ams_active": "Senzori bobină sau unealtă activă (aceeași ordine ca bobinele)"
   },
   "aquarium": {
     "power": "Putere",

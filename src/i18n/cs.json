@@ -688,7 +688,10 @@
     "f_ams_humidity": "Senzory vlhkosti AMS (% nebo index)",
     "f_ams_temperature": "Senzory teploty AMS",
     "f_ams_drying": "Senzory sušení AMS",
-    "f_ams_drying_time": "Senzory zbývající doby sušení"
+    "f_ams_drying_time": "Senzory zbývající doby sušení",
+    "attention": "Vyžaduje pozornost",
+    "busy": "Zaneprázdněná",
+    "f_ams_active": "Senzory aktivní cívky nebo nástroje (stejné pořadí jako cívky)"
   },
   "aquarium": {
     "power": "Výkon",

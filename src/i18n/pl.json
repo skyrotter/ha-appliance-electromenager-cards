@@ -688,7 +688,10 @@
     "f_ams_humidity": "Czujniki wilgotności AMS (% lub indeks)",
     "f_ams_temperature": "Czujniki temperatury AMS",
     "f_ams_drying": "Czujniki suszenia AMS",
-    "f_ams_drying_time": "Czujniki pozostałego czasu suszenia"
+    "f_ams_drying_time": "Czujniki pozostałego czasu suszenia",
+    "attention": "Wymaga uwagi",
+    "busy": "Zajęta",
+    "f_ams_active": "Czujniki aktywnej szpuli lub narzędzia (kolejność jak szpule)"
   },
   "aquarium": {
     "power": "Moc",

@@ -263,7 +263,7 @@ Without a device, the editor shows all the fields as before.
 | Oven, microwave | `entity`, `remaining`, `program`, `door`; oven also `temperature`, `target_temperature` and, with `cavities: 2`, `status_2`, `temperature_2`, `target_temperature_2`, `remaining_2`. The upper oven is cavity 1 |
 | [Cooktop](cards/hob.md), [range hood](cards/tv-range-hood.md), [air fryer](cards/air-fryer.md) | status, cooking zones `zone_1` to `zone_4`, fan speed, light, time and temperature |
 | Fridge, freezers, wine cooler | temperatures of each zone, doors |
-| [3D printer](cards/printer-3d.md) | `entity`, `progress`, `remaining`, `program` (the current stage, never the name of the print), layers, nozzle and bed temperatures, `light`, `camera`, `ams` (Creality `ha_creality_ws`, Bambu Lab, Moonraker, PrusaLink) |
+| [3D printer](cards/printer-3d.md) | `entity`, `progress`, `remaining`, `program` (the current stage, never the name of the print), layers, nozzle and bed temperatures, `light`, `camera`, `ams` (Creality `ha_creality_ws`, Bambu Lab, Moonraker, PrusaLink, Prusa Connect) |
 | [Printer](cards/printer.md) | status, page counter, ink and toner levels |
 | TV, AV receiver, smart speaker, PS5, Xbox, HTPC, TV box, soundbar | `entity` (the `media_player`), `picture_mode`, bass, treble |
 | Fans, air purifier, air conditioner, heat pump, radiator, humidifier, dehumidifier, water heater, stoves, spas, sauna | the main entity, temperatures, pressure, filters, levels |

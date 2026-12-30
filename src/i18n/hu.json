@@ -688,7 +688,10 @@
     "f_ams_humidity": "AMS páratartalom-érzékelők (% vagy index)",
     "f_ams_temperature": "AMS hőmérséklet-érzékelők",
     "f_ams_drying": "AMS szárításérzékelők",
-    "f_ams_drying_time": "Hátralévő szárítási idő érzékelői"
+    "f_ams_drying_time": "Hátralévő szárítási idő érzékelői",
+    "attention": "Beavatkozás szükséges",
+    "busy": "Elfoglalt",
+    "f_ams_active": "Aktív tekercs vagy szerszám érzékelői (a tekercsek sorrendjében)"
   },
   "aquarium": {
     "power": "Teljesítmény",

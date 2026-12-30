@@ -101,20 +101,21 @@ const DV_KINDS = {
   elliptical: DV_FIT, exercise_bike: DV_FIT, rowing_machine: DV_FIT, treadmill: { ...DV_FIT, incline: "sensor:inclination" },
   printer_3d: {
     // Moonraker has both: printer_state is the firmware (ready), current_print_state is the print
-    entity: "sensor:print_status|print_state|current_print_state;sensor:printer_state",
-    progress: "sensor:print_progress|progress", remaining: "sensor:remaining_time|print_left_time|print_time_left|time_left|print_finish!drying|slicer",
+    entity: "sensor:print_status|print_state|current_print_state;sensor:printer_state;prusa_connect.sensor:state",
+    progress: "sensor:print_progress|progress", remaining: "sensor:remaining_time|print_left_time|print_time_left|time_left|print_finish!drying|slicer;prusa_connect.sensor:time_remaining",
     program: "sensor:stage|current_stage|print_stage", // never the name of the print or of its file
     current_layer: "sensor:current_layer|working_layer", total_layers: "sensor:total_layers|total_layer|total_layer_count",
     temperature: "sensor:nozzle_temperature|nozzle_temp|extruder_temperature!target|max|min",
     bed_temperature: "sensor:bed_temperature|bed_temp|heatbed_temperature!target|max|min",
     light: "light:chamber_light|light;light+one",
     nozzle_temperatures: "sensor:left_nozzle_temp|right_nozzle_temp!target+many;sensor:extruder[0-9]*_temperature!target|max|min+many",
-    ams: "sensor:tray|cfs_slot_filament+all+kids",
+    ams: "sensor:tray|cfs_slot_filament+all+kids;prusa_connect.sensor:material|slot_material+all",
+    ams_active: "prusa_connect.binary_sensor:active|slot_active+all",
     camera: "camera:printer_camera|camera|p1p_camera!preview|thumbnail;camera!preview|thumbnail+one",
-    // Bambu Lab: where each thing happens on the drawing
-    stage: "bambu_lab.sensor:stage", filament_status: "bambu_lab.sensor:filament_change_status", door: "binary_sensor:door_open", top_cover: "binary_sensor:top_cover_open",
-    print_error: "binary_sensor:print_error", hms: "binary_sensor:hms_errors", online: "bambu_lab.binary_sensor:online", bed_light: "light:heatbed_light",
-    fans: "bambu_lab.fan:part_fan|left_aux_fan|right_aux_fan|exhaust_fan|chamber_fan+all;bambu_lab.sensor:heatbreak_fan_speed+all",
+    // where each thing happens on the drawing
+    stage: "bambu_lab.sensor:stage;prusa_connect.sensor:feeder_command", filament_status: "bambu_lab.sensor:filament_change_status", door: "binary_sensor:door_open", top_cover: "binary_sensor:top_cover_open",
+    print_error: "binary_sensor:print_error", hms: "binary_sensor:hms_errors", online: "bambu_lab.binary_sensor:online;prusa_connect.binary_sensor@connectivity", bed_light: "light:heatbed_light",
+    fans: "bambu_lab.fan:part_fan|left_aux_fan|right_aux_fan|exhaust_fan|chamber_fan+all;bambu_lab.sensor:heatbreak_fan_speed+all;prusalink.sensor:fan_hotend|fan_print+all",
     ams_humidity: "bambu_lab.sensor:humidity_index+all+kids", ams_temperature: "bambu_lab.sensor:ams_temp+all+kids",
     ams_drying: "bambu_lab.binary_sensor:drying+all+kids", ams_drying_time: "bambu_lab.sensor:remaining_drying_time+all+kids",
   },

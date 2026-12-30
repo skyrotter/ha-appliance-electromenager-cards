@@ -688,7 +688,10 @@
     "f_ams_humidity": "Senzori vlažnosti AMS (% ili indeks)",
     "f_ams_temperature": "Senzori temperature AMS",
     "f_ams_drying": "Senzori sušenja AMS",
-    "f_ams_drying_time": "Senzori preostalog vremena sušenja"
+    "f_ams_drying_time": "Senzori preostalog vremena sušenja",
+    "attention": "Potrebna pažnja",
+    "busy": "Zauzet",
+    "f_ams_active": "Senzori aktivnog kalema ili alata (istim redom kao kalemovi)"
   },
   "aquarium": {
     "power": "Snaga",
