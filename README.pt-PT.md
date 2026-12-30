@@ -265,7 +265,7 @@ Clique num cartão para consultar as opções e os exemplos.
 | [Soundbar + subwoofer (Bose)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/soundbar.md) | `custom:appliance-soundbar-card` |
 | [Coluna inteligente (Echo, Nest, Sonos, Devialet, HomePod)](docs/cards/smart-speaker.md) | `custom:appliance-smart-speaker-card` |
 | [PlayStation 5 / PlayStation 4](docs/cards/ps5.md) | `custom:appliance-ps5-card` |
-| [Xbox One](docs/cards/xbox-one.md) | `custom:appliance-xbox-one-card` |
+| [Xbox One / Xbox Series X / Series S](docs/cards/xbox-one.md) | `custom:appliance-xbox-one-card` |
 | [Nintendo Switch 2 / Switch / Switch OLED](docs/cards/switch2.md) | `custom:appliance-switch2-card` |
 | [Bicicleta elíptica](docs/cards/fitness.md) | `custom:appliance-elliptical-card` |
 | [Bicicleta estática](docs/cards/fitness.md) | `custom:appliance-exercise-bike-card` |

@@ -458,7 +458,7 @@ ApplianceCardBase.prototype._compute = function () {
     const sw2 = kind === "switch2", restSt = sw2 ? "sw_sleep" : "ps_rest";
     // Xbox One (S) : même lecture que la PS5 ; l'intégration Xbox laisse l'état à « on » pendant un jeu et le signale par
     // media_content_type « game » (une appli vidéo est « playing » avec le type « app »)
-    const xb = kind === "xbox_one", gameW = sw2 ? (isSwitch1(c) ? 9 : 18) : xb ? 45 : isPs4(c) ? 75 : 100, restW = sw2 ? (isSwitch1(c) ? 0.3 : 0.5) : xb ? 2 : 0.8;
+    const xb = kind === "xbox_one", gameW = sw2 ? (isSwitch1(c) ? 9 : 18) : xb ? (isSeriesX(c) ? 80 : 45) : isPs4(c) ? 75 : 100, restW = sw2 ? (isSwitch1(c) ? 0.3 : 0.5) : xb ? 2 : 0.8;
     const isMp = main && domainOf(c.entity) === "media_player", ms = isMp ? String(main.state).toLowerCase() : "";
     const mpOk = isMp && !BAD.includes(ms), playing = mpOk && (xb ? ["on", "playing", "paused"].includes(ms) && main.attributes.media_content_type === "game" : ms === "playing");
     if (sw && String(sw.state).toLowerCase() === "off") m.status = "off";
@@ -466,6 +466,8 @@ ApplianceCardBase.prototype._compute = function () {
     else if (mpOk) m.status = playing ? "ps_gaming" : ["on", "idle", "playing", "paused", "buffering"].includes(ms) ? "screen_on" : "off";
     else m.status = base === "unavailable" ? "unavailable" : base === "running" ? "screen_on" : base === "standby" ? restSt : "off";
     m.game = m.status === "ps_gaming" && playing ? main.attributes.media_title || null : null;
+    // the Xbox integration also says whether the game or the app is playing or paused: a mark over the controller shows it
+    m.xbMedia = xb && mpOk && ["screen_on", "ps_gaming"].includes(m.status) && ["playing", "paused"].includes(ms) ? ms : "";
   } else if (kind === "desktop_pc" || kind === "laptop" || kind === "monitor") {
     if (base === "off" || base === "unavailable") m.status = base;
     else if (explicitState) m.status = base === "running" ? "screen_on" : powered ? "standby" : "off";

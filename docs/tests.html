@@ -2694,6 +2694,32 @@ ok('no page errors',__errors.length===0,__errors.join('; '));
  c=xb(70,'off',{},{gaming_threshold:80}); ok('xbox-one gaming_threshold',has(c,'st-screen_on'),c.wrap.className);
  c=card('xbox-one',{entity:'media_player.x'},[mk('media_player.x','playing',A)]); ok('xbox-one integration only, video app -> on',has(c,'st-screen_on'),c.wrap.className);
  c=card('xbox-one',{entity:'media_player.x'},[mk('media_player.x','on',{...G,media_title:'Halo'})]); ok('xbox-one integration only, game',has(c,'st-ps_gaming')&&/Halo/.test(c.txt()),c.txt());
+ // every state of the Xbox integration changes the drawing, on each shape: off, on, playing, paused, unavailable
+ for(const model of [undefined,'series_x','series_s']){const pic=(ms,a)=>{const k=card('xbox-one',{entity:'media_player.x',model,animations:false},[mk('media_player.x',ms,a)]);
+   const o=(q)=>[...k.sr.querySelectorAll('.illus '+q)].map(e=>{const s=k.sr.host.ownerDocument.defaultView.getComputedStyle(e);return s.opacity+s.fill+s.filter}).join(); return {k,sig:['.xb-pwr','.xb-guide','.xb-air','.xb-amb','.xb-mark','.xb-m-play','.xb-m-pause'].map(o).join('|')+k.wrap.className.replace(/(^| )(accent-\S+|active)/g,'')};};
+  const all={off:pic('off',{}),on:pic('on',A),'app playing':pic('playing',A),'app paused':pic('paused',A),'game playing':pic('playing',{...G,media_title:'Forza'}),'game paused':pic('paused',{...G,media_title:'Forza'}),unavailable:pic('unavailable',{})};
+  ok('xbox '+(model||'one s')+': a different drawing for each state',new Set(Object.values(all).map(x=>x.sig)).size===7,Object.entries(all).map(([n,x])=>n+' '+x.k.wrap.className).join(' / '));
+  ok('xbox '+(model||'one s')+': paused game keeps its title, playing app says so',/En pause · Forza/.test(all['game paused'].k.txt())&&/Lecture|En lecture/.test(all['app playing'].k.txt()),all['game paused'].k.txt()+' / '+all['app playing'].k.txt());}
+ // the console keeps the same size in every state
+ for(const model of ['series_x','series_s']){const vb=[['off',{}],['on',A],['playing',G],['paused',G],['unavailable',{}]].map(([s,a])=>card('xbox-one',{entity:'media_player.x',model},[mk('media_player.x',s,a)]).sr.querySelector('.illus svg').getAttribute('viewBox'));
+  ok('xbox '+model+': same size in every state',new Set(vb).size===1&&vb[0]!=='0 0 120 140',vb.join(' / '));}
+ // Xbox Series X: model: series_x, gaming from 80 W, same states
+ c=xb(130,'off',{},{model:'series_x'}); ok('series x: drawing (green grille), own name, gaming at 130 W',c.sr.querySelectorAll('.xb-grn ellipse').length>20&&has(c,'st-ps_gaming')&&/Xbox Series X/.test(c.txt()),c.txt());
+ c=xb(60,'off',{},{model:'series_x'}); ok('series x: 60 W = on, not gaming',has(c,'st-screen_on'),c.wrap.className);
+ c=xb(60,'on',G,{model:'series_x'}); ok('series x: game from the integration at 60 W -> gaming + title',has(c,'st-ps_gaming')&&/En jeu · Forza/.test(c.txt()),c.txt());
+ c=xb(11,'off',{},{model:'Xbox Series X'}); ok('series x: alias, rest mode',has(c,'st-ps_rest')&&/Xbox Series X/.test(c.txt()),c.txt());
+ // every colour and edition: [model, disc slot, colour under the grille, first colour of the front]
+ {const seen=new Set();
+ for(const [m,disc,grn,front] of [['series_x',1,'#3fc23f','#535357'],['series_x_white',0,null,'#fbfbfb'],['series_x_galaxy',1,'#3fc23f','#454646'],['series_x_halo',1,'#00a6e0','#202022'],['series_x_25',1,'#a4dd65','#366315'],['series_s',0,null,'#f3f3f4'],['series_s_black',0,null,'#535357']]){
+  c=xb(70,'off',{},{model:m}); const s=/^series_s/.test(m), q=(x)=>c.sr.querySelector('.xb-body '+x), g=q('.xb-grn');
+  ok(m+': own shape, disc slot, grille and front colour',!!q('ellipse[ry="22.2"]')===s&&!!q('rect[height="40"]')===!!disc&&(g?g.getAttribute('fill'):null)===grn&&c.sr.querySelector('[id$="-sxf"] stop').getAttribute('stop-color')===front,c.wrap.className);
+  ok(m+': name, 70 W = '+(s?'gaming':'on'),has(c,s?'st-ps_gaming':'st-screen_on')&&(s?/Xbox Series S/:/Xbox Series X/).test(c.txt()),c.txt());
+  ok(m+': power button, warm air, controller, cable',['xb-pwr','xb-air','xb-pad','xb-guide','xb-btn','xb-cable','xb-amb'].every(k=>c.sr.querySelector('.'+k)),c.wrap.className);
+  seen.add(c.sr.querySelector('.illus').innerHTML.replace(/[\w-]*-(?=sx|xb|shadow)/g,''));
+ } ok('xbox series: seven different drawings',seen.size===7,seen.size);}
+ c=xb(32,'off',{},{model:'Xbox Series S'}); ok('series s: alias, 32 W = on',has(c,'st-screen_on')&&!!c.sr.querySelector('.xb-body ellipse[ry="22.2"]'),c.wrap.className);
+ c=xb(11,'off',{},{model:'series_s_black'}); ok('series s: rest mode',has(c,'st-ps_rest'),c.wrap.className);
+ c=xb(60,'off'); ok('xbox-one without model: One S drawing and threshold',!c.sr.querySelector('.xb-grn')&&has(c,'st-ps_gaming')&&/Xbox One/.test(c.txt()),c.txt());
  c=xb(10,'off'); c.sr.querySelector('.toggle').click(); {const n=c.h.calls.length; c.sr.querySelector('.toggle').click(); ok('xbox-one rest mode: cut needs two clicks',n===0&&c.h.calls.length===1,JSON.stringify(c.h.calls));}
  const sw=(w,cfg={})=>card('switch2',{power:'sensor.p',...cfg},[mk('sensor.p',w,W)]), M={model:'switch'};
  c=sw(11,M); ok('switch (first): drawing, own name, gaming at 11 W',!!c.sr.querySelector('.sw1')&&!c.sr.querySelector('.illus image')&&has(c,'st-ps_gaming')&&/Nintendo Switch(?! 2)/.test(c.txt()),c.txt());
