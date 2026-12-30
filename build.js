@@ -19,6 +19,8 @@
  *   /*@i18n <section>*\/{}    that section of every src/i18n/<lang>.json,
  *                             giving { en: {...}, fr: {...}, ... } (substituted
  *                             independently in the main file and in each chunk)
+ *   /*@part <card> <part>*\/  the lines between "// @begin <part>" and "// @end <part>" of
+ *                             src/cards/<card>.js, so that two cards can share one drawing
  *
  * English (en.json) is the reference: missing keys in other languages fall
  * back to English at runtime and are reported as warnings.
@@ -149,9 +151,15 @@ core = core.replace(/\/\*@lazy ([\w-]+)\*\/''/g, (_, n) => {
 const chunkNames = CARD_FILES.map((f) => path.basename(f, ".js"));
 // /*@asset nom*/{} : insère src/assets/<nom>.json tel quel (photos détourées en base64 pour les cartes en photo)
 const substituteAssets = (text) => text.replace(/\/\*@asset ([\w-]+)\*\/\{\}/g, (_, n) => fs.readFileSync(path.join(SRC, "assets", `${n}.json`), "utf8").trim());
+// /*@part card part*/: lines shared by two cards, kept in one of them (the Raspberry Pi boards, also used by the Mini PC card)
+const substituteParts = (text) => text.replace(/\/\*@part ([\w-]+) ([\w-]+)\*\//g, (_, card, part) => {
+  const found = [...load(`cards/${card}.js`).matchAll(new RegExp(`// @begin ${part}\\n([\\s\\S]*?)\\n[ \\t]*// @end ${part}\\n`, "g"))].map((m) => m[1]);
+  if (!found.length) throw new Error(`part "${part}" not found in src/cards/${card}.js`);
+  return found.join("\n");
+});
 const chunks = Object.fromEntries(CARD_FILES.map((f) => {
   const name = path.basename(f, ".js");
-  let code = extractBase64Assets(substituteAssets(substituteI18n(load(f))), name);
+  let code = extractBase64Assets(substituteAssets(substituteI18n(substituteParts(load(f)))), name);
   if (name !== "card-helpers" && name !== "editor-labels" && name !== "picker") {
     code = code.replace(/\bcustomElements\.get\(/g, "(window.__acHasReal||customElements.get.bind(customElements))(");
     // define passe directement par le chargeur : une autre extension qui enveloppe customElements.define en sautant les balises
