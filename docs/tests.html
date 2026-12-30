@@ -4114,6 +4114,50 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  e=mkAq({entity_co2:'sensor.aqc',entity_illuminance:'sensor.aql',show_tiles:false,language:'en'},[mk('sensor.aqc',500,{unit_of_measurement:'ppm'}),mk('sensor.aql',28,{unit_of_measurement:'lx'})]);
  ok('air quality illuminance: show_tiles false hides .hero-extra',getComputedStyle(e.shadowRoot.querySelector('.hero-extra')).display==='none');
  e.remove();}
+// EV charger: drawn wall chargers (Ohme, zappi, Pod Point, Tesla, Wallbox)
+{const mkEv=(cfg,st)=>{const e=document.createElement('appliance-ev-charger-card');e.setConfig({entity_status:'sensor.evs',entity_power:'sensor.evp',animations:false,language:'en',...cfg});document.getElementById('g').appendChild(e);e.hass=hassOf(st,'en');return e;};
+ const evSt=(s,w=0)=>[mk('sensor.evs',s),mk('sensor.evp',w,{unit_of_measurement:'W'})];
+ // the states each integration reports, one line per picture
+ const FAULTS=['Fault','EV vent','Check RCD','Wrong cable','Charging error (pilot signal)','Lock fault','Charging error (output)','PE fault','Communications error','Self test failed','Contactor fault','RCD tripped','Overload','Voltage fault','Voltage error','Wrong phase rotation','Wrong hardware detected','Charging blocked','Master lost','Grid CT lost','Not operative'];
+ const T={ohme:[['unplugged'],['plugged_in'],['pending_approval'],['charging'],['paused'],['finished']],
+  zappi:[['Disconnected','EV disconnected','EV Disconnected'],['EV Connected','Surplus available','EV ready to charge'],['Waiting for EV','EV is preventing charging'],['Waiting for surplus'],['Waiting','Waiting for schedule','Smart charge delay'],['Waiting for limit','Waiting for temperature'],
+   ['Paused','Charge stopping','Finishing','Charging stopped','Session stopped'],['Charging'],['Importing'],['Boosting'],['Completed','EV is full'],['EV preconditioning'],['Phase switching in progress','Restarting'],['Zappi locked'],FAULTS],
+  pod:[['available','idle'],['pending'],['charging'],['charge-override'],['suspended-ev'],['suspended-evse'],['waiting-for-schedule'],['connected-waiting-for-schedule'],['out-of-service']],
+  tesla:[['booting'],['not_connected'],['connected','ready'],['negotiating'],['error'],['charging_finished'],['waiting_car'],['charging_reduced'],['charging']],
+  wallbox:[['Charging'],['Discharging'],['Paused'],['Scheduled'],['Waiting for car demand','Waiting'],['Disconnected'],['Error'],['Ready'],['Locked'],['Locked, car connected'],['Updating'],['Waiting in queue by Power Sharing','Waiting in queue by Power Boost'],['Waiting MID failed','Waiting MID safety margin exceeded'],['Waiting in queue by Eco-Smart']]};
+ const M={ohme:['ohme_epod','ohme_home_pro'],zappi:['zappi','zappi_black','zappi_tethered','zappi_tethered_black'],pod:['pod_point_solo_3','pod_point_solo_3_tethered'],
+  tesla:['','_black','_silver','_blue','_red'].map((x)=>'tesla_wall_connector'+x),wallbox:['wallbox_pulsar_plus','wallbox_pulsar_plus_white','wallbox_copper_sb','wallbox_commander_2']};
+ // what can be seen without movement: colour, opacity and drawing of every part
+ const look=(e)=>[...e.shadowRoot.querySelectorAll('.evx *,.evb,.evb *,.plugged-cable,.flow')].map((n)=>{const c=getComputedStyle(n);return c.display==='none'?'-':[c.fill,c.stroke,c.opacity,c.strokeDasharray,n.getAttribute('d')||'',n.children.length?'':n.textContent].join()}).join('|');
+ const place=(e)=>{const g=e.shadowRoot.querySelector('.evx'),b=g.querySelector('.body').getBBox();return [e.shadowRoot.getElementById('svg').getAttribute('viewBox'),g.getAttribute('transform'),b.x,b.y,b.width,b.height,e.shadowRoot.querySelector('.evb').getAttribute('transform')].join()};
+ const badSame=[],badDiff=[],badPlace=[],badWords=[],badAnim=[];
+ for(const f in M)for(const m of M[f]){
+  const groups=[...T[f],['unavailable','unknown']],seen=new Map();let e=mkEv({charger_model:m},evSt(groups[0][0])),p0=place(e);
+  // widest numbers and Verdana: every word stays inside its own surface, 0.7 px clear on each side
+  for(const g of groups){let first='';for(const s of g){e.hass=hassOf(evSt(s,/charg|import|boost/i.test(s)?22000:0),'en');const l=look(e);if(!first){first=l;if(seen.has(l))badDiff.push(`${m}: ${s} = ${seen.get(l)}`);seen.set(l,s);}else if(l!==first)badSame.push(`${m}: ${s}`);
+   if(place(e)!==p0)badPlace.push(`${m}: ${s}`);if(e.shadowRoot.getElementById('svg').getAnimations({subtree:true}).length)badAnim.push(`${m}: ${s}`);}}
+  e.hass=hassOf(evSt(f==='ohme'?'charging':'Charging',22000),'en');
+  const px=e.shadowRoot.querySelector('.evx').getScreenCTM().a,box=(q)=>{const n=e.shadowRoot.querySelector(q);return n?n.getBBox():null};
+  for(const font of ['','Verdana'])for(const t of e.shadowRoot.querySelectorAll('.evx text')){if(!t.textContent)continue;t.style.fontFamily=font;const b=t.getBBox(),k=t.classList.contains('kw')||t.classList.contains('kwu'),o=k?{ohme_home_pro:[92,135.5],wallbox_commander_2:[88,133]}[m]||[131,169]:null,W=e.shadowRoot.querySelector('.evx .body>path').getBBox();
+   if(o?(b.x-o[0])*px<.7||(o[1]-b.x-b.width)*px<.7:t.textContent==='zappi'?b.width>112:(b.x-W.x)*px<.7||(W.x+W.width-b.x-b.width)*px<.7)badWords.push(`${m}: ${t.textContent} ${font} ${b.x.toFixed(1)}+${b.width.toFixed(1)}`);}
+  e.remove();}
+ ok('EV charger drawn: every state of the integration has its own picture, also without movement',!badDiff.length,badDiff.join(' · '));
+ ok('EV charger drawn: states that mean the same share a picture',!badSame.length,badSame.join(' · '));
+ ok('EV charger drawn: the charger keeps its size, shape and place in every state',!badPlace.length,badPlace.slice(0,6).join(' · '));
+ ok('EV charger drawn: words stay inside, also in Verdana',!badWords.length,badWords.join(' · '));
+ ok('EV charger drawn: animations: false stops all movement',!badAnim.length,badAnim.slice(0,6).join(' · '));
+ let e=mkEv({charger_model:'zappi',animations:undefined},evSt('Charging',7200)),r=e.shadowRoot;
+ ok('EV charger drawn: moves while charging, with a rule for prefers-reduced-motion',r.getElementById('svg').getAnimations({subtree:true}).length>0&&/prefers-reduced-motion: reduce\) \{ \.evxs/.test(r.querySelector('style').textContent));
+ ok('EV charger drawn: status tile in the words of the integration',[...r.querySelectorAll('.stat .v')].some((v)=>v.textContent==='Charging'),r.getElementById('stats').textContent);
+ e.hass=hassOf(evSt('Something new',0),'en'); ok('EV charger drawn: a state that is not in the list falls back to the words of the card',r.getElementById('svg').dataset.k==='idle',r.getElementById('svg').dataset.k);
+ e.remove();
+ e=mkEv({charger_model:'tesla_wall_connector',entity_plugged:'binary_sensor.evc'},[...evSt('error'),mk('binary_sensor.evc','on')]); ok('EV charger drawn: entity_plugged puts the cable in the car during a fault',e.shadowRoot.getElementById('svg').classList.contains('plugged')&&e.shadowRoot.getElementById('svg').dataset.k==='error'); e.remove();
+ e=mkEv({charger_model:'ohme_epod',entity_status:''},[mk('sensor.evp',7000,{unit_of_measurement:'W'})]); let k1=e.shadowRoot.getElementById('svg').dataset.k; e.hass=hassOf([mk('sensor.evp','unavailable')],'en'); ok('EV charger drawn: works from the power alone',k1==='charging'&&e.shadowRoot.getElementById('svg').dataset.k==='off',k1); e.remove();
+ e=mkEv({charger_model:'wallbox_copper_sb',car_model:'tesla_y'},evSt('Charging',7200)); ok('EV charger drawn: also beside a photo car',!!e.shadowRoot.querySelector('svg.photo .evx')&&!e.shadowRoot.querySelector('.hang')); e.remove();
+ e=mkEv({charger_model:'zappi',charger_image:'data:image/gif;base64,R0lGODlhAQABAAAAACw='},evSt('Charging',7200)); ok('EV charger drawn: charger_image keeps priority',!e.shadowRoot.querySelector('.evx')&&!!e.shadowRoot.querySelector('.cimg')); e.remove();
+ const old=[undefined,'green_up','green_up_wall','schneider','keba_p30','wallbox','constructor'].flatMap((charger_model)=>['generic','zoe'].map((car_model)=>{const x=mkEv({charger_model,car_model},evSt('charging',7200)),h=x.shadowRoot.innerHTML;x.remove();return /evx|data-k|noanim/.test(h)?`${charger_model} ${car_model}`:''})).filter(Boolean);
+ ok('EV charger: the existing chargers contain nothing of the drawn ones',!old.length,old.join(' · '));
+ const F=JSON.stringify(customElements.get('appliance-ev-charger-card').getConfigForm()); ok('EV charger drawn: every model is in the visual editor',Object.values(M).flat().every((m)=>F.includes(`"value":"${m}"`)));}
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

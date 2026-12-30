@@ -29,6 +29,213 @@ const I18N_EV = {"en":{"name":"EV charger","power":"Power","energy":"Session","s
 // Langue de Home Assistant (no / nn → nb), utilisée quand `language` n'est pas configuré
 const lang = (h, cfg) => window.applianceLang(I18N_EV, cfg, h);
 
+/* Drawn wall chargers (`charger_model`), seen straight from the front. Every drawing is in millimetres: W × H is the size of the front.
+   hook = where the cable to the car starts; tethered = the cable is part of the charger. Nothing here is a photo.
+   kind = what the charger is doing (KIND, one table per integration); LED = the maker's light for it: [colour, mode].
+   Modes: s steady, b flashing, p fading, m moving, l only the last segment, o off. */
+const EV_FONT = `font-family="'Helvetica Neue',Arial,sans-serif"`;
+const evWords = (list) => Object.fromEntries(Object.entries(list).flatMap(([k, v]) => v.split('|').map((s) => [s, k])));
+const KIND = {
+  // ohme (built in): sensor « status »
+  ohme: evWords({ idle: 'unplugged', plugged: 'plugged in', approval: 'pending approval', charging: 'charging', paused: 'paused', done: 'finished' }),
+  // myenergi (community, CJNE/ha-myenergi): « Status », « Charger status », « Status detailed » and « EV status »
+  zappi: evWords({ idle: 'disconnected|ev disconnected', plugged: 'ev connected|surplus available|ev ready to charge', wait: 'waiting for ev|ev is preventing charging',
+    sun: 'waiting for surplus', sched: 'waiting|waiting for schedule|smart charge delay', queue: 'waiting for limit|waiting for temperature',
+    paused: 'paused|charge stopping|finishing|charging stopped|session stopped', charging: 'charging', grid: 'importing', boost: 'boosting', done: 'completed|ev is full',
+    warm: 'ev preconditioning', update: 'phase switching in progress|restarting', locked: 'zappi locked',
+    error: 'fault|ev vent|check rcd|wrong cable|charging error (pilot signal)|lock fault|charging error (output)|pe fault|communications error|self test failed|contactor fault|rcd tripped|overload|voltage fault|voltage error|wrong phase rotation|wrong hardware detected|charging blocked|master lost|grid ct lost|not operative' }),
+  // pod_point (community): sensor « Status »
+  pod: evWords({ idle: 'available|idle', charging: 'charging', boost: 'charge override', done: 'suspended ev', paused: 'suspended evse', plugged: 'pending', sched_idle: 'waiting for schedule', sched: 'connected waiting for schedule', error: 'out of service' }),
+  // tesla_wall_connector (built in): sensor « Status »
+  tesla: evWords({ boot: 'booting', idle: 'not connected', plugged: 'connected|ready', talk: 'negotiating', wait: 'waiting car', charging: 'charging', reduced: 'charging reduced', done: 'charging finished', error: 'error' }),
+  // wallbox (built in): sensor « Status description »
+  wallbox: evWords({ idle: 'ready', dark: 'disconnected', wait: 'waiting|waiting for car demand', sched: 'scheduled', paused: 'paused', charging: 'charging', discharging: 'discharging', locked: 'locked', locked_car: 'locked, car connected', update: 'updating', error: 'error',
+    queue: 'waiting in queue by power sharing|waiting in queue by power boost', sun: 'waiting in queue by eco smart', meter: 'waiting mid failed|waiting mid safety margin exceeded' }),
+};
+// scene for a kind: cable to the car, energy flowing, car full; everything else is « unplugged »
+const KIND_ST = { charging: 'charging', grid: 'charging', boost: 'charging', reduced: 'charging', discharging: 'charging', done: 'done',
+  ...Object.fromEntries(['plugged', 'approval', 'paused', 'wait', 'sun', 'sched', 'queue', 'warm', 'talk', 'meter', 'locked_car'].map((k) => [k, 'plugged'])) };
+const LED = {
+  ohme_epod: { idle: ['#1fe36b', 's'], plugged: ['#1fe36b', 'l'], approval: ['#b56bff', 'm'], charging: ['#2f7bff', 'm'], paused: ['#ffffff', 'b'], done: ['#1fe36b', 'b'], sched: ['#2f7bff', 's'], error: ['#ff3b30', 'l'], '*': ['#2f7bff', 's'] },
+  ohme_home_pro: { idle: ['', 'o'], done: ['', 'o'], charging: ['#22d94a', 'p'], sched: ['#2f7bff', 's'], error: ['#ff3b30', 's'], '*': ['#22d94a', 's'] },
+  zappi: { idle: ['', 'o'], charging: ['#36e05c', 'p'], grid: ['#ffffff', 'p'], boost: ['#ffffff', 'p'], done: ['#3d8bff', 's'], error: ['#ff3b30', 'b'], '*': ['#ff4fa8', 's'] },
+  pod: { idle: ['#3b8dff', 's'], plugged: ['#3b8dff', 's'], charging: ['#19e052', 's'], boost: ['#19e052', 's'], done: ['#19e052', 'b'], wait: ['#19e052', 'b'], update: ['#ffffff', 'b'], error: ['#ff3b30', 'b'], '*': ['#ffd21f', 's'] },
+  tesla: { idle: ['#25e060', 'top'], done: ['#25e060', 'top'], charging: ['#25e060', 'm'], reduced: ['#25e060', 'red'], error: ['#ff3b30', 'err'], boot: ['#25e060', 'all'], '*': ['#4a5cff', 'blue'], talk: ['#4a5cff', 'blink'] },
+  wallbox: { idle: ['#2fd36a', 's'], dark: ['', 'o'], charging: ['#2a4dff', 'p'], discharging: ['#2a4dff', 'p'], locked: ['#ffd21f', 's'], locked_car: ['#ffd21f', 's'], update: ['#ffffff', 'b'], error: ['#ff3b30', 's'], meter: ['#ff9226', 'b'], sched: ['#2fe0d2', 'b'], queue: ['#2fe0d2', 'b'], sun: ['#2fe0d2', 'b'], '*': ['#2fe0d2', 's'] },
+};
+LED.wallbox_green = { ...LED.wallbox, update: ['#2fd36a', 'b'] }; // Copper SB and Commander 2: green while updating
+// small signs, ±6: on the screens of the chargers that have one, and in the badge beside the charger
+const SIGN = {
+  sched: '<circle r="5"/><path d="M0 -3V.3L2.3 1.8"/>', paused: '<path d="M-2.2 -3.6V3.6M2.2 -3.6V3.6" stroke-width="2.2"/>', done: '<path d="M-4.2 .2L-1.3 3.2L4.3 -3.2"/>',
+  locked: '<rect x="-3.8" y="-.8" width="7.6" height="5.6" rx="1.1" fill="currentColor"/><path d="M-2.4 -.8V-2.5A2.4 2.4 0 0 1 2.4 -2.5V-.8"/>',
+  sun: '<circle r="2.2"/><path d="M0 -5.2V-3.9M0 5.2V3.9M-5.2 0H-3.9M5.2 0H3.9M-3.7 -3.7L-2.8 -2.8M3.7 3.7L2.8 2.8M-3.7 3.7L-2.8 2.8M3.7 -3.7L2.8 -2.8"/>',
+  queue: '<path d="M-3.8 4V1.6M0 4V-1M3.8 4V-4" stroke-width="2"/>', wait: '<path d="M-3.4 -4.8H3.4M-3.4 4.8H3.4M-2.7 -4.8C-2.7 -1 2.7 1 2.7 4.8M2.7 -4.8C2.7 -1 -2.7 1 -2.7 4.8"/>',
+  approval: '<rect x="-3" y="-5" width="6" height="10" rx="1.3"/><path d="M-1.4 .2L-.3 1.3L1.5 -1.1"/>', boost: '<path d="M-3.4 .2L0 -3.2L3.4 .2M-3.4 4L0 .6L3.4 4"/>', reduced: '<path d="M-3.4 -.2L0 3.2L3.4 -.2M-3.4 -4L0 -.6L3.4 -4"/>',
+  discharging: '<path d="M4.6 0H-4M-.9 -3.2L-4.2 0L-.9 3.2"/>', warm: '<path d="M-1.4 1V-3.6A1.4 1.4 0 0 1 1.4 -3.6V1A2.4 2.4 0 1 1 -1.4 1Z"/><path d="M0 2.8V-1.6M3.6 -3.8H4.8M3.6 -1.4H4.8"/>',
+  update: '<path d="M4 -2.2A4.6 4.6 0 1 0 4.6 .8M4.5 -5V-1.8H1.3"/>', talk: '<path d="M-4.4 -2H4M1.7 -4.3L4.2 -2L1.7 .3M4.4 2.6H-4M-1.7 .3L-4.2 2.6L-1.7 4.9"/>',
+  meter: '<path d="M-4.6 3A5 5 0 1 1 4.6 3M0 1.4L2.4 -1.8"/>', error: '<path d="M0 -4.4V1M0 4V4.1" stroke-width="2"/>', off: '<path d="M-2.4 -2.2A2.5 2.5 0 1 1 0 .8V1.6M0 4.3V4.4"/>',
+  charging: '<path d="M1.2 -5L-3 .8H0L-1.2 5L3 -.8H0Z" fill="currentColor" stroke-width=".8"/>', plugged: '<path d="M-1.8 -5V-2.4M1.8 -5V-2.4M-3.6 -2.4H3.6V-.6A3.6 3.6 0 0 1 -3.6 -.6ZM0 3V5.2"/>',
+  idle: '<path d="M-1.8 -5V-2.4M1.8 -5V-2.4M-3.6 -2.4H3.6V-.6A3.6 3.6 0 0 1 -3.6 -.6ZM0 3V5.2M-5 -4.6L5 4.6"/>',
+};
+Object.assign(SIGN, { locked_car: SIGN.locked, sched_idle: SIGN.sched, boot: SIGN.update, grid: SIGN.charging });
+const NO_BADGE = ['idle', 'dark', 'plugged', 'charging', 'grid']; // the light, the cable and the moving energy say it
+const sign = (k, x, y, s, extra = '') => `<g transform="translate(${x} ${y}) scale(${s})" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"${extra}>${SIGN[k] || ''}</g>`;
+const evGrad = (id, stops, dir = 'x1="0" y1="0" x2="0" y2="1"') => `<linearGradient id="evx-${id}" ${dir}>${stops.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a == null ? '' : ` stop-opacity="${a}"`}/>`).join('')}</linearGradient>`;
+const evText = (t, x, y, size, len, fill, more = '') => `<text ${EV_FONT} x="${x}" y="${y}" font-size="${size}" text-anchor="middle" textLength="${len}" lengthAdjust="spacingAndGlyphs" fill="${fill}"${more}>${t}</text>`;
+// cable of the charger itself (16 mm), and a plug seen from the front, handle down
+const evCable = (d) => `<path class="evc" d="${d}"/><path class="evch" d="${d}"/>`;
+const evPlug = (x, y, white = false, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-31 -8C-31 -30 -18 -36 0 -36S31 -30 31 -8C31 12 24 26 21 44L18 92H-18L-21 44C-24 26 -31 12 -31 -8Z" fill="url(#evx-${white ? 'plw' : 'plb'})" stroke="${white ? '#b9bdc1' : '#0a0b0c'}" stroke-width="1.4"/>
+  <rect x="-13" y="-38" width="26" height="13" rx="6" fill="${white ? '#a49f9d' : '#3a3d41'}"/><path d="M-22 -14C-21 10 -15 24 -13 44L-12 84" fill="none" stroke="#fff" stroke-opacity="${white ? .9 : .16}" stroke-width="4" stroke-linecap="round"/>
+  <path d="M-20 88H20L17 98H-17Z" fill="#33363a"/><path d="M-11 98H11L9 118H-9Z" fill="#26282b"/><path d="M-10 103H10M-9.6 108H9.6M-9.2 113H9.2" stroke="#4a4d52" stroke-width="1.6"/></g>`;
+// round lid of a socket, hinge on top
+const evLid = (x, y, r, c, c2) => `<circle cx="${x}" cy="${y}" r="${r * 1.2}" fill="${c2}"/><path d="M${x - r * .4} ${y - r * 1.14}H${x + r * .4}V${y - r * .9}A${r} ${r} 0 0 1 ${x + r * .4} ${y + r * .9}V${y + r * 1.12}H${x - r * .4}V${y + r * .9}A${r} ${r} 0 0 1 ${x - r * .4} ${y - r * .9}Z" fill="${c}" stroke="#000" stroke-opacity=".55" stroke-width="1.6"/>
+  <path d="M${x - r * .93} ${y - r * .2}A${r * .95} ${r * .95} 0 0 1 ${x - r * .4} ${y - r * .84}" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1.6"/>`;
+// open socket behind a plug
+const evSocket = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r * 1.2}" fill="#101214"/><circle cx="${x}" cy="${y}" r="${r}" fill="#050607" stroke="#2c2f33" stroke-width="2"/>`;
+const CHARGERS = {
+  // Ohme ePod: socket, three touch buttons, light strip of eight
+  ohme_epod: { label: 'Ohme ePod', kind: 'ohme', led: 'ohme_epod', W: 150, H: 226, hook: [74.6, 277], draw: () => ({
+    defs: evGrad('eb', [[0, '#17191b'], [.5, '#202427'], [1, '#2d3235']]) + evGrad('eg', [[0, '#0b0d0f'], [.3, '#000'], [1, '#050708']]) + evGrad('el', [[0, '#24282b'], [1, '#101315']], 'x1="0" y1="0" x2="1" y2="1"'),
+    body: `<path d="M31 2C60 -.6 90 -.6 119 2C135 3 143 12 144.5 27C149 90 151 140 149 196C148.5 215 139 223.5 122 225C90 227 60 227 28 225C11 223.5 1.5 215 1 196C-1 140 1 90 5.5 27C7 12 15 3 31 2Z" fill="url(#evx-eb)" stroke="#4d5358" stroke-width="1.2"/>
+      <path d="M31 2.8C60 .2 90 .2 119 2.8C134 4 142 12 143.6 26" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.3"/>
+      ${[[16, 16.5], [134, 16.5], [15, 210], [135, 210]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="6" fill="#33383b" stroke="#07090a" stroke-width="1"/><path d="M${x - 4.4} ${y - 2}A5 5 0 0 1 ${x + 2} ${y - 4.5}" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width=".9"/>`).join('')}
+      <path d="M46 9.5C64 8 86 8 104 9.5C124 11 131 24 134 46C139 92 140 140 138 178C136 203 126 213 104 214.5C86 216 64 216 46 214.5C24 213 14 203 12 178C10 140 11 92 16 46C19 24 26 11 46 9.5Z" fill="url(#evx-eg)" stroke="#6a7074" stroke-opacity=".75" stroke-width="1"/>
+      <path d="M46 11C64 9.6 86 9.6 104 11C122 13 129 26 132 46C116 34 58 30 19 66C20 40 24 13 46 11Z" fill="#fff" opacity=".05"/>
+      ${evText('Ohme', 75.5, 43, 27, 76, '#fff', ' font-weight="500"')}
+      ${[[43, '<path d="M-1.5 -2.2L2.2 0L-1.5 2.2Z"/>'], [75.6, '<path d="M-1.3 -2V2M1.3 -2V2"/>'], [108, '<rect x="-1.9" y="-1.9" width="3.8" height="3.8" rx=".6"/>']].map(([x, i]) => `<g class="btn" transform="translate(${x} 61)"><circle r="5.8" fill="#2350b4"/><g fill="none" stroke="#cfe0ff" stroke-width=".8">${i}</g></g>`).join('')}
+      <rect x="38" y="76.5" width="75" height="4.6" rx="2.3" fill="#1a1e21"/>
+      <g class="led">${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<rect class="lx sg s${i}" x="${(38.8 + i * 9.2).toFixed(1)}" y="77.2" width="8.9" height="3.2" rx="${i % 7 ? .4 : 1.5}"/>`).join('')}</g>
+      <g class="away">${evLid(74.6, 159, 41, 'url(#evx-el)', '#16191b')}</g><g class="on">${evSocket(74.6, 159, 40)}</g>`,
+    front: `<g class="on">${evPlug(74.6, 159)}</g>` }) },
+  // Ohme Home Pro: display, two light strips, fixed cable
+  ohme_home_pro: { label: 'Ohme Home Pro', kind: 'ohme', led: 'ohme_home_pro', W: 200, H: 170, hook: [60, 178], tethered: true, draw: () => ({
+    defs: evGrad('hb', [[0, '#3a3e43'], [.25, '#1b1d20'], [1, '#0c0d0f']]) + evGrad('hg', [[0, '#121315'], [.4, '#020203'], [1, '#08090a']]) + evGrad('hs', [[0, '#1c39ff'], [1, '#0715c4']]),
+    back: `<g class="away">${evCable('M60 160C58 250 58 300 98 300C124 300 132 294 132 274')}</g><rect x="51" y="160" width="18" height="17" rx="4" fill="#202327"/><path d="M52 166H68M52 171H68" stroke="#4a4d52" stroke-width="1.6"/>`,
+    body: `<path d="M48 4C80 -1 120 -1 152 4C176 8 186 22 191 46C197 78 200 104 200 128C200 152 188 162 164 165.5C122 171 78 171 36 165.5C12 162 0 152 0 128C0 104 3 78 9 46C14 22 24 8 48 4Z" fill="url(#evx-hb)" stroke="#565c63" stroke-width="1.3"/>
+      <path d="M50 8.5C82 4 118 4 150 8.5C172 12 181 25 185.5 48C191 78 193.5 104 193.5 127C193.5 148 184 156.5 162 160C122 165 78 165 38 160C16 156.5 6.5 148 6.5 127C6.5 104 9 78 14.5 48C19 25 28 12 50 8.5Z" fill="url(#evx-hg)" stroke="#5c6167" stroke-opacity=".55" stroke-width="1"/>
+      <path d="M50 10C82 5.5 118 5.5 150 10C168 13 178 24 183 44C140 26 70 24 14 66C16 40 24 14 50 10Z" fill="#fff" opacity=".055"/>
+      ${[37, 163].map((x) => `<rect x="${x - 2.9}" y="37.5" width="5.8" height="60" rx="2.9" fill="#23272b"/><rect class="lx" x="${x - 2.3}" y="38" width="4.6" height="59" rx="2.3"/>`).join('')}
+      <rect x="62" y="43" width="77" height="49.5" rx="1.5" fill="#0a0c14"/>
+      <g class="scr-on"><rect x="63.5" y="44.5" width="74" height="46.5" fill="url(#evx-hs)"/><rect x="65.5" y="54" width="70" height="26" fill="#0a16b0" opacity=".55"/><path d="M68 49.3H104M121 49.3H133" stroke="#dfe6ff" stroke-width="2.2" stroke-opacity=".8"/>
+        <path d="M68.5 85.8H84M93 85.8H109M117 85.8H132" stroke="#dfe6ff" stroke-width="1.8" stroke-opacity=".65"/><path d="M88.5 83V88.5M113 83V88.5" stroke="#dfe6ff" stroke-width=".5" stroke-opacity=".6"/>
+        <g class="sign" color="#fff"></g><text class="kw" ${EV_FONT} x="116" y="71.5" font-size="13" font-weight="600" text-anchor="middle" fill="#fff"></text><text class="kwu" ${EV_FONT} x="116" y="78.5" font-size="5.5" text-anchor="middle" fill="#cdd8ff">kW</text></g>
+      ${[67.5, 101, 134.6].map((x) => `<circle class="btn" cx="${x}" cy="104" r="5" fill="#1d3fd8"/>`).join('')}
+      ${evText('Ohme', 101, 143, 23, 64, '#fff', ' font-weight="500"')}`,
+    front: `<g class="away">${evPlug(132, 194, false, .7)}</g>` }), at: [101, 67, 1.9], atC: [80, 67, 1.5] },
+};
+// myenergi zappi: the dome with the waist, grey panel with display, four keys and the flash that lights up; socket or fixed cable, white or black
+const zappi = (black, tethered) => ({ kind: 'zappi', led: 'zappi', unlit: '#c3c8c8', W: 282, H: 439, hook: tethered ? [98, 446] : [138, 398], tethered, badge: [262, 0], at: [138, 122, 1.7], atC: [119, 124, 1.35], draw: () => {
+  const edge = black ? '#8f8b8a' : '#9d9897', ink = black ? '#6d7276' : '#7d8286', face = black ? ['#4a4c4e', '#2b2c2e', '#232425'] : ['#ffffff', '#f4f5f5', '#d9dcdd'];
+  return {
+    defs: evGrad('zb', [[0, face[0]], [.3, face[1]], [1, face[2]]]) + evGrad('zp', [[0, '#a7abab'], [.45, '#8d9292'], [1, '#737878']]) + evGrad('zr', black ? [[0, '#0d0e0f'], [1, '#2b2d2f']] : [[0, '#b4b9bb'], [1, '#f1f2f2']]) + evGrad('zl', [[0, '#a9b9d6'], [1, '#8296bb']]) + evGrad('zk', [[0, '#a49f9d'], [1, '#7f7a78']]),
+    back: tethered ? `<g class="away">${evCable('M98 428C96 520 134 560 190 552C262 540 268 430 266 330')}${evCable('M16 330C14 470 26 640 88 640C140 640 146 560 148 452')}</g><rect x="87" y="420" width="22" height="44" rx="5" fill="#2b2e31"/><path d="M87 434H109M87 443H109M87 452H109" stroke="#55595e" stroke-width="2"/>` : '',
+    body: `<path d="M141 1.5C223 1.5 280.5 54 280.5 128C280.5 166 272 190 272 232C272 282 279.5 330 279.5 378C279.5 390 274 397 263 402L158 434.5C146 438.5 136 438.5 124 434.5L19 402C8 397 2.5 390 2.5 378C2.5 330 10 282 10 232C10 190 1.5 166 1.5 128C1.5 54 59 1.5 141 1.5Z" fill="url(#evx-zb)" stroke="${edge}" stroke-width="5"/>
+      <path d="M141 9C216 9 272 58 272 128" fill="none" stroke="#fff" stroke-opacity="${black ? .22 : .9}" stroke-width="3"/><path d="M56 34C98 8 184 8 226 34C198 30 172 34 141 34S84 30 56 34Z" fill="#fff" opacity="${black ? .13 : .8}"/>
+      <path d="M80 300C76 316 72 322 70 330C70 350 74 362 82 367L132 388C137 390 145 390 150 388L200 367C208 362 212 350 211 330C208 322 202 316 198 300Z" fill="url(#evx-zr)"/>
+      <path d="M138 61C184 61 214 92 214 138C214 190 199 250 196 306C195.5 315 191 319 184 320.5L146 329C141 330 136 330 131 329L93 320.5C86 319 81.5 315 81 306C78 250 62 190 62 138C62 92 92 61 138 61Z" fill="url(#evx-zp)" stroke="${black ? '#1a1b1c' : '#c9cdce'}" stroke-width="2.5"/>
+      ${evText('myenergi', 138, 93, 12, 47, '#eef0f0')}
+      <rect x="104" y="100" width="68" height="40" rx="4" fill="#23272d"/><g class="scr-on"><rect x="107" y="103" width="62" height="34" rx="1.5" fill="url(#evx-zl)"/>
+        <g fill="none" stroke="#24324f" stroke-width=".9"><path d="M112 111L114.5 105.5L117 111M112.5 109.5H116.5M135.5 108.5L138 106L140.5 108.5V111.5H135.5Z"/><circle cx="162" cy="108.5" r="1.6"/><path d="M162 105V106M162 111V112M158.5 108.5H159.5M164.5 108.5H165.5M120 108.5H132M144 108.5H156" stroke-dasharray="1.5 1.2"/></g>
+        <g class="sign" color="#15203a"></g><text class="kw" ${EV_FONT} x="147" y="128" font-size="11" font-weight="700" text-anchor="middle" fill="#15203a"></text><text class="kwu" ${EV_FONT} x="147" y="135" font-size="5.5" text-anchor="middle" fill="#15203a">kW</text></g>
+      ${[['M-3.5 -2.6H3.5M-3.5 0H3.5M-3.5 2.6H3.5', 107], ['M-3.2 1.8L0 -2L3.2 1.8', 127.7], ['M-3.2 -1.8L0 2L3.2 -1.8', 148.3], ['M-3.6 0H3.6M0 -3.6V3.6', 169]].map(([i, x]) => `<g transform="translate(${x} 162)"><circle r="8.3" fill="#e9ebea"/><path d="${i}" fill="none" stroke="#7b8080" stroke-width="1.9"/></g>`).join('')}
+      <path class="ls" d="M147 183L126 201H139L130 216L151 198H138Z" fill="none" stroke-width="3.2" stroke-linejoin="round"/>
+      ${tethered ? '<circle cx="138" cy="277" r="50" fill="url(#evx-zk)"/><circle cx="138" cy="280" r="42" fill="#6d6866"/><circle cx="138" cy="281" r="33" fill="#17191b"/><circle cx="138" cy="281" r="26" fill="#0a0b0c" stroke="#3a3d40" stroke-width="2"/>'
+        : `<path d="M116 231H160L180 246C190 262 192 296 180 312L160 328H116L96 312C84 296 86 262 96 246Z" fill="url(#evx-zk)"/><g class="away">${evLid(138, 280, 38, '#8f8a88', '#99938f')}</g><g class="on">${evSocket(138, 280, 37)}</g>`}
+      <g transform="translate(247 298) rotate(-90)">${evText('zappi', 0, 0, 38, 108, ink)}</g>`,
+    front: tethered ? `<g class="away">${evPlug(138, 292, !black, 1.34)}</g>` : `<g class="on">${evPlug(138, 280)}</g>` };
+} });
+Object.assign(CHARGERS, { zappi: { label: 'myenergi zappi', ...zappi(false, false) }, zappi_black: { label: 'myenergi zappi, black', ...zappi(true, false) }, zappi_tethered: { label: 'myenergi zappi, tethered', ...zappi(false, true) }, zappi_tethered_black: { label: 'myenergi zappi, tethered, black', ...zappi(true, true) } });
+// Pod Point Solo 3 / 3S: egg with a black panel, one light above the name; socket or fixed cable wound round the body
+const POD_EGG = (g) => `M145 ${-g}C${234 + g} ${-g} ${289 + g} 62 ${289 + g} 148C${289 + g} 236 ${214 + g * .7} ${329 + g} 145 ${329 + g}S${1 - g} 236 ${1 - g} 148C${1 - g} 62 ${56 - g} ${-g} 145 ${-g}Z`;
+const pod = (tethered) => ({ kind: 'pod', led: 'pod', W: 290, H: 330, hook: tethered ? [120, 338] : [145, 393], tethered, badge: [262, -4], draw: () => ({
+    defs: evGrad('pb', [[0, '#4a5262'], [.35, '#363d4b'], [.75, '#2b313d'], [1, '#3b4352']]) + evGrad('pp', [[0, '#0b0c10'], [.55, '#14161c'], [.62, '#1c1f27'], [.7, '#0e1014'], [1, '#07080a']]) + evGrad('pe', [[0, '#8590a6'], [.4, '#4b5366'], [1, '#6a7489']]),
+    back: tethered ? `<rect x="110" y="318" width="20" height="22" rx="4" fill="#24272b"/><g class="away"><path d="${POD_EGG(9)}" fill="none" stroke="#24272b" stroke-width="15"/><path d="${POD_EGG(12)}" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="2.5"/>${evCable('M112 334C140 366 200 362 206 326')}${evCable('M268 50C284 62 294 78 302 94')}</g>` : '',
+    body: `<path d="${POD_EGG(0)}" fill="url(#evx-pb)" stroke="url(#evx-pe)" stroke-width="2"/>
+      <path d="M36 74C62 24 104 9 145 9S228 24 254 74C226 38 186 26 145 26S64 38 36 74Z" fill="#fff" opacity=".1"/>
+      ${tethered ? '' : '<path d="M145 28C206 28 240 78 240 150C240 214 222 278 204 312C188 324 168 327 145 327S102 324 86 312C68 278 50 214 50 150C50 78 84 28 145 28Z" fill="#262c38" stroke="#566079" stroke-opacity=".7" stroke-width="1.5"/>'}
+      <path d="M145 42C202 42 229 88 229 148C229 206 212 262 198 300C194 312 184 318 172 319H118C106 318 96 312 92 300C78 262 61 206 61 148C61 88 88 42 145 42Z" fill="url(#evx-pp)" stroke="#5b657c" stroke-opacity=".75" stroke-width="1.5"/>
+      <rect x="136" y="60.5" width="18" height="7.5" rx="3.7" fill="#20242c"/><rect class="lx" x="137" y="61" width="16" height="6.5" rx="3.2"/>
+      ${evText('pod', 145, 103, 29, 52, 'none', ' font-weight="700" stroke="#f2f4f7" stroke-width="1.3"')}
+      ${tethered ? '' : `<path d="M116 222H174L190 236C199 254 199 296 190 306H100C91 296 91 254 100 236Z" fill="#090a0d" stroke="#2c313c" stroke-width="1.5"/><g class="away">${evLid(145, 274, 39, '#131519', '#0c0d10')}</g><g class="on">${evSocket(145, 274, 38)}</g>`}`,
+    front: tethered ? `<g class="away"><g transform="rotate(-20 306 100)">${evPlug(306, 218, false, 1.06).replace('scale(', 'rotate(180) scale(')}</g></g>` : `<g class="on">${evPlug(145, 274)}</g>` }) });
+Object.assign(CHARGERS, { pod_point_solo_3: { label: 'Pod Point Solo 3 / 3S', ...pod(false) }, pod_point_solo_3_tethered: { label: 'Pod Point Solo 3 / 3S, tethered', ...pod(true) } });
+// Tesla Wall Connector, 3rd generation: glass front, light bar behind it; white, or one of Tesla's four coloured fronts
+const tesla = (a, b, c, word, rim) => ({ kind: 'tesla', led: 'tesla', W: 155, H: 345, hook: [77.5, 352], tethered: true, badge: [168, 0], draw: () => ({
+    defs: evGrad('tf', [[0, a], [.32, b], [.5, a], [.68, b], [1, c]], 'x1="0" y1="0" x2="1" y2="0"') + evGrad('tv', [[0, '#fff', .3], [.4, '#fff', 0], [1, '#000', .16]]),
+    back: `<path d="M20 60H135L141 300H14Z" fill="#1b1d1f"/><rect x="68" y="330" width="19" height="24" rx="3" fill="#1b1d1f"/><g class="away">${evCable('M77.5 346C74 470 100 520 136 516C176 510 180 420 185 312')}</g><path d="M138 168H158C166 172 168 184 166 206H138Z" fill="#232629" stroke="#44484d" stroke-width="1"/>`,
+    body: `<path d="M23 7C58 .5 97 .5 132 7C142 9 147 15 148 26C151 58 154 88 154 116C154 176 147 250 138 322C137 331 133 335 125 336.5L84 344C80 344.7 75 344.7 71 344L30 336.5C22 335 18 331 17 322C8 250 1 176 1 116C1 88 4 58 7 26C8 15 13 9 23 7Z" fill="url(#evx-tf)" stroke="${rim}" stroke-width="1.6"/>
+      <path d="M23 7C58 .5 97 .5 132 7C142 9 147 15 148 26C151 58 154 88 154 116C154 176 147 250 138 322C137 331 133 335 125 336.5L84 344C80 344.7 75 344.7 71 344L30 336.5C22 335 18 331 17 322C8 250 1 176 1 116C1 88 4 58 7 26C8 15 13 9 23 7Z" fill="url(#evx-tv)"/>
+      <path d="M14 26C15 18 18 14 26 12.5C60 7 95 7 129 12.5" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/>
+      ${evText('TESLA', 77.5, 69, 14, 66, word, ' font-weight="700"')}
+      <g>${[0, 1, 2, 3, 4].map((i) => `<rect class="tl tg g${i}" x="75.3" y="${213 + i * 20}" width="4.4" height="13" rx="2.2"/>`).join('')}<rect class="tl tb" x="75.3" y="243" width="4.4" height="9" rx="2.2"/><rect class="tl tr" x="75.3" y="213" width="4.4" height="13" rx="2.2"/></g>`,
+    front: `<g class="away"><g transform="rotate(-9 158 190)">${evPlug(164, 212, false, .9)}</g></g>` }) });
+Object.assign(CHARGERS, Object.fromEntries([['', '', ['#f7f7f6', '#fdfdfd', '#dedddc', '#8b8d90', '#b4b6b8']], ['_black', ', black front', ['#17181a', '#2c2e31', '#0c0d0e', '#a9adb2', '#5a5e63']], ['_silver', ', midnight silver front', ['#4b5056', '#6d737a', '#363a3f', '#d3d7db', '#7d838a']],
+  ['_blue', ', deep blue front', ['#14377f', '#2a57b4', '#0c2358', '#d3dcef', '#5576b8']], ['_red', ', red front', ['#9c0f1c', '#cf2333', '#6d0912', '#f3d6d8', '#c4545e']]].map(([k, l, c]) => ['tesla_wall_connector' + k, { label: 'Tesla Wall Connector (Gen 3)' + l, ...tesla(...c) }])));
+// Wallbox Pulsar Plus: rounded square with a ring of light; white or black, fixed cable
+const pulsar = (white) => ({ kind: 'wallbox', led: 'wallbox', W: 163, H: 166, hook: [116, 176], tethered: true, unlit: white ? '#c4c9cc' : '', draw: () => ({
+    defs: evGrad('ub', white ? [[0, '#fff'], [.5, '#f1f2f3'], [1, '#cfd2d4']] : [[0, '#34373a'], [.3, '#17181a'], [1, '#08090a']]) + evGrad('ug', white ? [[0, '#fafbfb'], [1, '#e2e4e5']] : [[0, '#1b1d1f'], [.45, '#060708'], [1, '#0e0f10']]),
+    back: `<g class="away">${evCable('M116 160C118 232 118 275 82 275C54 275 46 270 46 254')}</g><rect x="106" y="154" width="20" height="20" rx="4" fill="#232629"/><path d="M106 161H126M106 167H126" stroke="#4d5156" stroke-width="1.6"/>`,
+    body: `<path d="M46 3.5C68 -.6 95 -.6 117 3.5C140 8 151 20 156 42C160 62 162.5 84 161.5 106C160.5 132 154 148 142 155C134 159.5 122 160.5 110 161.5L98 165H65L53 161.5C41 160.5 29 159.5 21 155C9 148 2.5 132 1.5 106C.5 84 3 62 7 42C12 20 23 8 46 3.5Z" fill="url(#evx-ub)" stroke="${white ? '#a9adb0' : '#565b60'}" stroke-width="1.3"/>
+      <path d="M18 42C23 25 31 16 48 12.5C70 8 93 8 115 12.5C132 16 140 25 145 42" fill="none" stroke="#fff" stroke-opacity="${white ? .95 : .28}" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M46 23C68 19.5 95 19.5 117 23C131 25.5 137 33 139 46C142 66 142.5 88 140.5 110C139 126 132 134 118 137C94 141 69 141 45 137C31 134 24 126 22.5 110C20.5 88 21 66 24 46C26 33 32 25.5 46 23Z" fill="${white ? '#dfe2e3' : '#0a0b0c'}" stroke="${white ? '#b9bdc0' : '#33373b'}" stroke-width="1"/>
+      <path d="M48 26C69 23 94 23 115 26C129 28.5 134 35 136 48C138.5 67 139 87 137.5 108C136 123 130 131 117 133.5C94 137 69 137 46 133.5C33 131 27 123 25.5 108C24 87 24.5 67 27 48C29 35 34 28.5 48 26Z" fill="url(#evx-ug)"/><path class="ls" d="M48 26C69 23 94 23 115 26C129 28.5 134 35 136 48C138.5 67 139 87 137.5 108C136 123 130 131 117 133.5C94 137 69 137 46 133.5C33 131 27 123 25.5 108C24 87 24.5 67 27 48C29 35 34 28.5 48 26Z" fill="none" stroke-width="3.6"/>
+      <path d="M48 29C69 26 94 26 115 29C126 31 131 37 133 49C106 40 62 44 28 74C28 64 29 56 30 49C32 37 37 31 48 29Z" fill="#fff" opacity="${white ? .5 : .06}"/>
+      <path d="M69 27.5H94L92 35.5H71Z" fill="#aeb3b7"/>${evText('PLUS', 81.5, 33.7, 5.5, 16, '#1b1d1f', ' font-weight="700"')}
+      ${evText('wallbox', 81.5, 88, 21, 80, '#2fc4a7', ' font-weight="700"')}`,
+    front: `<g class="away">${evPlug(46, 184, false, .6)}</g>` }) });
+Object.assign(CHARGERS, { wallbox_pulsar_plus: { label: 'Wallbox Pulsar Plus, black', ...pulsar(false) }, wallbox_pulsar_plus_white: { label: 'Wallbox Pulsar Plus, white', ...pulsar(true) },
+  // Wallbox Copper SB: two large and two small corners, socket low on the right, one light at the top
+  wallbox_copper_sb: { label: 'Wallbox Copper SB', kind: 'wallbox', led: 'wallbox_green', W: 192, H: 260, hook: [122, 322], draw: () => ({
+    defs: evGrad('cu', [[0, '#54565a'], [1, '#2f3134']]) + evGrad('cl', [[0, '#101112'], [1, '#040505']]) + evGrad('ck', [[0, '#2e3134'], [1, '#0d0e10']], 'x1="0" y1="0" x2="1" y2="1"'),
+    body: `<path d="M12 1H153C175 1 191 17 191 39V248C191 255 187 259 180 259H39C17 259 1 243 1 221V12C1 5 5 1 12 1Z" fill="#0b0c0d" stroke="#5a5f64" stroke-width="1.6"/>
+      <path d="M12 4H153C173 4 188 19 188 39V97H4V12C4 7 7 4 12 4Z" fill="url(#evx-cu)"/><path d="M4 97H188V247C188 253 185 256 179 256H39C19 256 4 241 4 221Z" fill="url(#evx-cl)"/><path d="M4 97H188" stroke="#74787d" stroke-opacity=".6" stroke-width=".8"/>
+      <circle cx="127" cy="14" r="4.2" fill="#1c1e20"/><circle class="lx" cx="127" cy="14" r="3.7"/>
+      ${evText('wallbox', 96, 77, 21, 80, '#2fc4a7', ' font-weight="700"')}
+      <path d="M150 132.5H140C138.5 132.5 138 133 138 134.5V140C138 141.5 138.5 142 140 142H149C150.5 142 151 141.5 151 140V136M149 131.5C151 131.5 152.5 133 152.5 135" fill="none" stroke="#8a9096" stroke-width="1.1"/>
+      <path d="M84 163H160C164 163 166 165 166 169V238C166 243 163 246 158 246H86C81 246 78 243 78 238V169C78 165 80 163 84 163Z" fill="url(#evx-ck)" stroke="#3b3f44" stroke-width="1"/><path d="M79 164L104 164L104 176C96 178 88 184 84 192ZM165 164L140 164L140 176C148 178 156 184 160 192Z" fill="#6b7075" opacity=".55"/>
+      <g class="away">${evLid(122, 206, 37, 'url(#evx-ck)', '#0c0d0f')}</g><g class="on">${evSocket(122, 206, 37)}</g>`,
+    front: `<g class="on">${evPlug(122, 206)}</g>` }) },
+  // Wallbox Commander 2: 7 inch touch screen, small light top right, fixed cable
+  wallbox_commander_2: { label: 'Wallbox Commander 2', kind: 'wallbox', led: 'wallbox_green', W: 221, H: 152, hook: [110, 164], tethered: true, at: [110.5, 74, 2.6], atC: [110.5, 60, 1], draw: () => ({
+    defs: evGrad('mr', [[0, '#e6e8ea'], [.5, '#85898d'], [1, '#c6c9cc']]) + evGrad('mu', [[0, '#4a4b4b'], [1, '#333434']]),
+    back: `<g class="away">${evCable('M110 148C108 240 106 294 142 294C166 294 172 284 172 262')}</g><rect x="99" y="146" width="22" height="16" rx="4" fill="#232629"/>`,
+    body: `<path d="M34 5C82 -1 139 -1 187 5C203 7 211 14 214 30C221 62 221 90 214 122C211 138 203 145 187 147C139 153 82 153 34 147C18 145 10 138 7 122C0 90 0 62 7 30C10 14 18 7 34 5Z" fill="#0a0b0b" stroke="url(#evx-mr)" stroke-width="3.2"/>
+      <path d="M35 8C83 2 138 2 186 8C200 10 208 16 211 31C214 45 215.5 58 215.5 70H5.5C5.5 58 7 45 10 31C13 16 21 10 35 8Z" fill="url(#evx-mu)"/>
+      <circle cx="186" cy="22" r="3" fill="#1c1e20"/><circle class="lx" cx="186" cy="22" r="2.6"/>
+      <rect x="32" y="33" width="156" height="87" rx="2" fill="#15181a"/>
+      <g class="scr-on"><rect x="33" y="34" width="154" height="85" rx="1.5" fill="#fbfcfc"/>${evText('wallbox', 110.5, 42.5, 8, 27, '#2fc4a7', ' font-weight="700"')}<path d="M36.5 38.5C39 36.2 42 36.2 44.5 38.5M38.2 40.3C39.7 39 41.3 39 42.8 40.3" fill="none" stroke="#a5abb0" stroke-width=".9"/><circle cx="181" cy="40" r="3.2" fill="none" stroke="#a5abb0" stroke-width=".8"/>
+        <circle cx="110.5" cy="74" r="28.5" fill="none" stroke="#c9d3d4" stroke-width="3" stroke-dasharray=".8 1.2"/><path class="ls nog" d="M110.5 45.5A28.5 28.5 0 1 0 137.3 83.7" fill="none" stroke-width="3"/><circle class="disc" cx="110.5" cy="74" r="24.5"/>
+        <g class="sign" color="#fff"></g><text class="kw" ${EV_FONT} x="110.5" y="81.5" font-size="15.5" font-weight="600" text-anchor="middle" fill="#fff"></text><text class="kwu" ${EV_FONT} x="110.5" y="91" font-size="7" text-anchor="middle" fill="#fff"></text>
+        ${[[80, 104], [97, 109.5], [124, 109.5], [141, 104]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="5" fill="${i ? '#2fc4a7' : '#b9bfc3'}"/>`).join('')}${sign('charging', 80, 104, .001)}<g color="#fff">${sign('locked', 97, 109.5, .5)}${sign('sched', 124, 109.5, .5)}${sign('queue', 141, 104, .5)}${sign('discharging', 80, 104, .5)}</g></g>
+      ${evText('wallbox', 110.5, 137.5, 10.5, 38, '#2fc4a7', ' font-weight="700"')}`,
+    front: `<g class="away">${evPlug(172, 178, false, .75)}</g>` }) },
+});
+const EV_DEFS = evGrad('plb', [[0, '#17191b'], [.35, '#34383c'], [.7, '#1d2022'], [1, '#0c0d0e']], 'x1="0" y1="0" x2="1" y2="0"') + evGrad('plw', [[0, '#c9ccce'], [.3, '#fff'], [.75, '#eceeef'], [1, '#b7babd']], 'x1="0" y1="0" x2="1" y2="0"');
+const EVX_CSS = `
+      .evx .body > path:first-child { filter:drop-shadow(0 6px 7px rgba(0,0,0,.38)); }
+      .evc { fill:none; stroke:#24272b; stroke-width:15; stroke-linecap:round; } .evch { fill:none; stroke:#fff; stroke-opacity:.2; stroke-width:4; stroke-linecap:round; }
+      .evx .on, .evx .away { transition:opacity .4s; } .disconnected .evx .on, .evxs:not(.disconnected) .evx .away { opacity:0; }
+      .evxs .cable { stroke-width:5; stroke:#24272b; filter:drop-shadow(0 0 .6px rgba(255,255,255,.5)); }
+      .lx { fill:var(--lc,#2b3036); filter:drop-shadow(0 0 5px var(--lc,transparent)); }
+      .ls { stroke:var(--lc,var(--lu,#2b3036)); filter:drop-shadow(0 0 5px var(--lc,transparent)); }
+      [data-l="l"] .sg:not(.s7) { fill:#2b3036; filter:none; }
+      [data-l="b"] .led, [data-l="b"] .lx:not(.sg), [data-l="b"] .ls { animation:evxb 1.4s steps(1,end) infinite; }
+      [data-l="p"] .lx, [data-l="p"] .ls { animation:evxp var(--sp,2s) ease-in-out infinite; }
+      [data-l="m"] .sg { animation:evxm 1.6s linear infinite; } ${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `[data-l="m"] .s${i} { opacity:${(.3 + i * .1).toFixed(1)}; animation-delay:${(i * .16 - 1.6).toFixed(2)}s; }`).join(' ')}
+      .disc { fill:var(--lc,#aab2b8); }
+      .tl { opacity:0; } [data-l="top"] .g0, [data-l="m"] .tg, [data-l="red"] .tg, [data-l="all"] .tg { fill:#3df07a; opacity:1; filter:drop-shadow(0 0 3px #12c94d) drop-shadow(0 0 6px #12c94d) drop-shadow(0 0 10px #12c94d); }
+      [data-l="blue"] .tb, [data-l="blink"] .tb, [data-l="all"] .tb { fill:#6f7dff; opacity:1; filter:drop-shadow(0 0 3px #3347ff) drop-shadow(0 0 6px #3347ff) drop-shadow(0 0 10px #3347ff); }
+      [data-l="err"] .tr, [data-l="red"] .tr, [data-l="all"] .tr { fill:#ff5a4f; opacity:1; filter:drop-shadow(0 0 3px #ff2418) drop-shadow(0 0 6px #ff2418) drop-shadow(0 0 10px #ff2418); }
+      [data-l="blink"] .tb, [data-l="err"] .tr, [data-l="red"] .tr { animation:evxb 1.4s steps(1,end) infinite; }
+      [data-l="m"] .tg, [data-l="red"] .tg { animation:evxm 1.5s linear infinite; } ${[0, 1, 2, 3, 4].map((i) => `.tl.g${i} { animation-delay:${(i * .2 - 1.5).toFixed(1)}s !important; }`).join(' ')}
+      .evb circle { fill:rgba(18,22,28,.86); stroke:var(--bc); stroke-width:1.1; } .evb { color:var(--bc); }
+      [data-k="off"] .evx { opacity:.62; } [data-k="off"] .evx .btn { fill:#3a4048; opacity:.4; } [data-k="off"] .scr-on { display:none; }
+      [data-k="discharging"] .flow { stroke:#ffb74d; animation-direction:reverse !important; } [data-k="reduced"] .flow { stroke-dasharray:2 20; }
+      @keyframes evxb { 0%,100% { opacity:1; } 50% { opacity:.12; } } @keyframes evxp { 50% { opacity:.35; } } @keyframes evxm { 0%,60%,100% { opacity:.25; } 25% { opacity:1; } }
+      .noanim, .noanim * { animation:none !important; transition:none !important; } .noanim.charging .spark { opacity:.9; }
+      @media (prefers-reduced-motion: reduce) { .evxs, .evxs * { animation:none !important; transition:none !important; } }
+`;
+
 class ApplianceEvChargerCard extends HTMLElement {
   static getStubConfig(hass) {
     // borne : puissance dont le nom évoque une borne / wallbox
@@ -51,7 +258,7 @@ class ApplianceEvChargerCard extends HTMLElement {
         { name: 'entity_status', selector: { entity: { domain: ['sensor', 'binary_sensor', 'select'] } } },
         { name: 'entity_cost', selector: { entity: { domain: 'sensor' } } },
         { name: 'car_model', selector: { select: { mode: 'dropdown', options: [{ value: 'generic', label: 'Voiture de profil (dessin) / Drawn car' }, { value: 'zoe', label: 'Renault Zoé (photo)' }, { value: 'id3', label: 'Volkswagen ID.3 (photo)' }, { value: 'scenic', label: 'Renault Scénic E-Tech (photo)' }, { value: 'puma', label: 'Ford Puma Gen-E jaune (photo)' }, { value: 'megane', label: 'Renault Mégane E-Tech (photo)' }, { value: 'tesla_y', label: 'Tesla Model Y blanche (photo) / White' }] } } },
-        { name: 'charger_model', selector: { select: { mode: 'dropdown', options: [{ value: 'green_up', label: "Legrand Green'up sur pied (photo) / Pedestal" }, { value: 'schneider', label: 'Schneider Charge murale (photo) / Wall box' }, { value: 'keba_p30', label: 'KEBA KeContact P30 PV Edition (photo) / Wall box' }, { value: 'green_up_wall', label: "Legrand Green'up prise murale (photo) / Wall socket" }, { value: 'wallbox', label: 'Wallbox murale (dessin) / Drawn wallbox' }] } } },
+        { name: 'charger_model', selector: { select: { mode: 'dropdown', options: [{ value: 'green_up', label: "Legrand Green'up sur pied (photo) / Pedestal" }, { value: 'schneider', label: 'Schneider Charge murale (photo) / Wall box' }, { value: 'keba_p30', label: 'KEBA KeContact P30 PV Edition (photo) / Wall box' }, { value: 'green_up_wall', label: "Legrand Green'up prise murale (photo) / Wall socket" }, { value: 'wallbox', label: 'Wallbox murale (dessin) / Drawn wallbox' }, ...Object.keys(CHARGERS).map((value) => ({ value, label: CHARGERS[value].label }))] } } },
         { name: 'entity_plugged', selector: { entity: { domain: ['binary_sensor', 'switch', 'sensor'] } } },
         { name: 'entity_climate', selector: { entity: { domain: ['climate', 'binary_sensor', 'switch', 'sensor'] } } },
         { name: 'entity_doors', selector: { entity: { domain: ['binary_sensor', 'cover', 'sensor'], multiple: true } } },
@@ -156,12 +363,13 @@ class ApplianceEvChargerCard extends HTMLElement {
     const car = esc(this._config.car_color);
     // charger_model (photo intégrée de la borne) aussi avec la voiture dessinée ou car_image ; charger_image reste prioritaire
     const cm = this._config.charger_model, chImg = this._config.charger_image || (['green_up', 'green_up_wall', 'schneider', 'keba_p30'].includes(cm) ? PHOTO[cm].img : '');
-    const f1 = (n) => n.toFixed(1), cable = 'M44 112 C 44 168, 112 170, 134 118';
+    const dm = this._drawn(50, 112, 88, 124); // one of CHARGERS, else null
+    const f1 = (n) => n.toFixed(1), cable = dm ? `M${f1(dm.hook[0])} ${f1(dm.hook[1])} C ${f1(dm.hook[0])} 170, 112 174, 134 118` : 'M44 112 C 44 168, 112 170, 134 118';
     this.shadowRoot.innerHTML = `
-    <style>${this._css()}</style>
+    <style>${this._css()}${dm ? EVX_CSS : ''}</style>
     <ha-card>
       <div class="title">${esc(this._config.name || this._t('name'))}</div>
-      <svg viewBox="0 ${f1(-Math.max(0, 106 * (this._chK() - 1)))} 340 ${f1(172 + Math.max(0, 106 * (this._chK() - 1)))}" id="svg">
+      <svg viewBox="${dm ? `0 ${f1(Math.min(0, dm.top - 6))} 340 ${f1(172 - Math.min(0, dm.top - 6))}` : `0 ${f1(-Math.max(0, 106 * (this._chK() - 1)))} 340 ${f1(172 + Math.max(0, 106 * (this._chK() - 1)))}`}" id="svg">
         <defs>
           <linearGradient id="wb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#40454d"/><stop offset="1" stop-color="#16191d"/></linearGradient>
           <linearGradient id="carb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${car}"/><stop offset="1" stop-color="${car}" stop-opacity=".75"/></linearGradient>
@@ -171,15 +379,15 @@ class ApplianceEvChargerCard extends HTMLElement {
         <!-- Wallbox : image perso (charger_image) ou dessin -->
         ${chImg
           ? `<image class="cimg" href="${esc(chImg)}" x="${f1(44 - 32 * this._chK())}" y="${f1(112 - 106 * this._chK())}" width="${f1(64 * this._chK())}" height="${f1(106 * this._chK())}" preserveAspectRatio="xMidYMax meet"/><text id="scr" style="display:none"></text>`
-          : `        <rect x="12" y="6" width="64" height="106" rx="14" fill="url(#wb)"/>
+          : dm ? dm.svg : `        <rect x="12" y="6" width="64" height="106" rx="14" fill="url(#wb)"/>
         <rect x="18" y="12" width="52" height="94" rx="10" fill="#2c3036" stroke="rgba(255,255,255,.08)"/>
         <rect class="ledbar" x="41" y="22" width="6" height="44" rx="3"/>
         <rect class="scr" x="25" y="76" width="38" height="16" rx="3"/>
         <text class="scrtxt" x="44" y="87" id="scr"></text>
         <rect x="36" y="104" width="16" height="10" rx="3" fill="#111"/>`}
         <!-- Câble rangé (débranché) -->
-        <path class="hang cable" d="M44 112 C 44 150, 92 150, 84 110"/>
-        <rect class="hang" x="78" y="96" width="12" height="16" rx="3" fill="#2a2a2a"/>
+        ${dm ? '' : `<path class="hang cable" d="M44 112 C 44 150, 92 150, 84 110"/>
+        <rect class="hang" x="78" y="96" width="12" height="16" rx="3" fill="#2a2a2a"/>`}
 
         <!-- Voiture de profil (avant à droite) -->
         <ellipse cx="228" cy="160" rx="108" ry="5" fill="rgba(0,0,0,.18)"/>
@@ -228,33 +436,33 @@ class ApplianceEvChargerCard extends HTMLElement {
 
   // Scène « photo » : borne Legrand Green'up sur pied (ou wallbox dessinée) + Renault Zoé / Volkswagen ID.3 en photo détourée
   _buildPhoto() {
-    const c = this._config, car = PHOTO[c.car_model];
+    const c = this._config, car = PHOTO[c.car_model], dm = this._drawn(46, 144, 76, 98);
     // charger_image : image perso de la borne (PNG / WebP détouré, vue de face) à la place des photos intégrées ; voyant d'état en haut de l'image
     const ch = c.charger_image ? { img: esc(c.charger_image), box: [12, 40, 64, 106], custom: true, hook: [.5, .96] }
-      : c.charger_model === 'wallbox' ? null : c.charger_model === 'schneider' ? PHOTO.schneider : c.charger_model === 'keba_p30' ? PHOTO.keba_p30 : c.charger_model === 'green_up_wall' ? PHOTO.green_up_wall : PHOTO.green_up;
+      : dm ? { box: [dm.x, dm.top, dm.w, dm.h], wall: true, hook: [0, 0] } : c.charger_model === 'wallbox' ? null : c.charger_model === 'schneider' ? PHOTO.schneider : c.charger_model === 'keba_p30' ? PHOTO.keba_p30 : c.charger_model === 'green_up_wall' ? PHOTO.green_up_wall : PHOTO.green_up;
     const [cx, cy, cw, chh] = car.box, port = [cx + car.port[0] * cw, cy + car.port[1] * chh];
     // départ du câble : prise de la borne (pied : au pied du voyant ; wallbox dessinée : sous le boîtier)
-    const [bx, by, bw, bh] = ch ? ch.box : [12, 40, 64, 106], kk = ch ? this._chK() : 1;
+    const [bx, by, bw, bh] = ch ? ch.box : [12, 40, 64, 106], kk = ch && !dm ? this._chK() : 1;
     // zoom de la borne (charger_image_scale) : la boîte grandit autour de son centre, ancrée en bas
     const [px, py, pw, ph] = [bx + bw / 2 - (bw * kk) / 2, by + bh - bh * kk, bw * kk, bh * kk];
-    const hook = ch ? [px + ch.hook[0] * pw, py + ch.hook[1] * ph] : [px + 32, py + 106 - 2];
+    const hook = dm ? dm.hook : ch ? [px + ch.hook[0] * pw, py + ch.hook[1] * ph] : [px + 32, py + 106 - 2];
     const f = (n) => n.toFixed(1);
     const cable = car.rear
       ? `M${f(hook[0])} ${f(hook[1])} C ${f(hook[0])} 170, 190 188, ${f(cx + cw * .96)} 168`
       : `M${f(hook[0])} ${f(hook[1])} C ${f(hook[0])} ${f(hook[1] + 92)}, ${f(port[0] - 46)} ${f(port[1] + 74)}, ${f(port[0])} ${f(port[1])}`;
     const hang = `M${f(hook[0])} ${f(hook[1])} C ${f(hook[0])} ${f(hook[1] + 36)}, ${f(hook[0] + 20)} ${f(hook[1] + 36)}, ${f(hook[0] + 16)} ${f(hook[1] + 8)}`;
     // borne Schneider : anneau autour de la prise (vert = disponible, bleu qui respire = en charge) ; Green'up : rectangle du voyant
-    const lamp = !ch || ch.custom || (ch.wall && !ch.ring && !ch.lamp) ? '' : ch.wall && ch.ring
+    const lamp = !ch || dm || ch.custom || (ch.wall && !ch.ring && !ch.lamp) ? '' : ch.wall && ch.ring
       ? (() => { const rx = px + ch.ring[0] * pw, ry = py + ch.ring[1] * ph, rr = ch.ring[2] * pw; return `<path class="ring" d="M${f(rx - rr)} ${f(ry)}A${f(rr)} ${f(rr)} 0 0 0 ${f(rx + rr)} ${f(ry)}"/>`; })()
       : `<rect class="lamp" x="${f(px + ch.lamp[0] * pw)}" y="${f(py + ch.lamp[1] * ph)}" width="${f(ch.lamp[2] * pw)}" height="${f(ch.lamp[3] * ph)}" rx="3"/>`;
-    const post = ch
+    const post = dm ? dm.svg : ch
       ? `<image${ch.custom ? ' class="cimg" preserveAspectRatio="xMidYMax meet"' : ''} href="${ch.img}" x="${px}" y="${py}" width="${pw}" height="${ph}"/>${lamp}`
       : `<rect x="12" y="40" width="64" height="106" rx="14" fill="url(#wb)"/><rect x="18" y="46" width="52" height="94" rx="10" fill="#2c3036" stroke="rgba(255,255,255,.08)"/><rect class="ledbar" x="41" y="56" width="6" height="44" rx="3"/><rect class="scr" x="25" y="110" width="38" height="16" rx="3"/><text class="scrtxt" x="44" y="121" id="scr"></text>`;
     const wx = cx + cw * .5, wy = cy + 2;
     // jauge de batterie : sur la voiture, ou juste au-dessus de la borne murale (Schneider)
     const gx = ch && ch.wall ? px + pw / 2 - 43 : cx + cw * (car.gauge ? car.gauge[0] : .30), gy = ch && ch.wall ? py - 26 : cy + chh * (car.gauge ? car.gauge[1] : .66);
     this.shadowRoot.innerHTML = `
-    <style>${this._css()}</style>
+    <style>${this._css()}${dm ? EVX_CSS : ''}</style>
     <ha-card>
       <div class="title">${esc(c.name || this._t('name'))}</div>
       <svg viewBox="0 ${f(-Math.max(0, 30 - py))} 340 ${f(190 + Math.max(0, 30 - py))}" id="svg" class="photo">
@@ -265,7 +473,7 @@ class ApplianceEvChargerCard extends HTMLElement {
         <image class="carimg" href="${car.img}" x="${cx}" y="${cy}" width="${cw}" height="${chh}"/>
         ${post}
         ${ch ? '<text id="scr" style="display:none"></text>' : ''}
-        <g class="hang"><path class="tcableo" d="${hang}"/><path class="tcable" d="${hang}"/></g>
+        ${dm ? '' : `<g class="hang"><path class="tcableo" d="${hang}"/><path class="tcable" d="${hang}"/></g>`}
         ${car.rear ? '' : `<g class="plugged-cable"><path class="tcableo" d="${cable}"/><path class="tcable" d="${cable}"/><path class="flow" d="${cable}"/><rect x="${f(port[0] - 6)}" y="${f(port[1] - 6)}" width="12" height="12" rx="3" fill="#2a2a2a"/><g transform="translate(${f(port[0])} ${f(port[1])})"><path class="spark" d="M0 -9 L2 -2 L9 0 L2 2 L0 9 L-2 2 L-9 0 L-2 -2 Z" style="transform-box:fill-box;transform-origin:center"/></g></g>`}
         <!-- Climatisation : ondes au-dessus du toit + pastille -->
         <g class="clim-g">
@@ -292,6 +500,39 @@ class ApplianceEvChargerCard extends HTMLElement {
     this._built = true;
   }
 
+  // charger_model in CHARGERS: the drawing, its place in the scene and the start of its cable. cx / bottom: where it stands, mw × mh: room it may take
+  _drawn(cx, bottom, mw, mh) {
+    const c = this._config, m = !c.charger_image && Object.hasOwn(CHARGERS, c.charger_model) ? CHARGERS[c.charger_model] : null;
+    this._dm = m;
+    if (!m) return null;
+    const s = Math.min(mw / m.W, mh / m.H) * this._chK(), w = m.W * s, h = m.H * s, x = cx - w / 2, top = bottom - h, d = m.draw(), f = (n) => +n.toFixed(3), b = m.badge || [m.W, 0];
+    return { x, top, w, h, hook: [x + m.hook[0] * s, top + m.hook[1] * s],
+      svg: `<g class="evx" transform="translate(${f(x)} ${f(top)}) scale(${f(s)})"><defs>${EV_DEFS}${d.defs}</defs><g class="back">${d.back || ''}</g><g class="body">${d.body}</g>${d.front || ''}</g>
+        <g class="evb" transform="translate(${f(x + b[0] * s + 9)} ${f(top + b[1] * s + 8)})"><circle r="7.6"/><g class="evbs"></g></g>` };
+  }
+  // what the drawn charger is doing: the state of entity_status in the integration's own list, null = not in that list
+  _kind() {
+    const c = this._config, S = this._hass.states, s = S[c.entity_status], p = S[c.entity_power], gone = (e) => ['unavailable', 'unknown'].includes(String(e.state).toLowerCase());
+    if (!s) return p && gone(p) ? 'off' : null;
+    return gone(s) ? 'off' : KIND[this._dm.kind][String(s.state).trim().toLowerCase().replace(/[-_\s]+/g, ' ')] || null;
+  }
+  // status tile of a drawn charger: the integration's own words, translated by Home Assistant
+  _stText(st) {
+    const s = this._hass.states[this._config.entity_status];
+    if (!s || !this._kind()) return this._t(st);
+    try { return this._hass.formatEntityState ? this._hass.formatEntityState(s) : String(s.state); } catch (e) { return String(s.state); }
+  }
+  _drawnUpdate(svg, kind, w) {
+    const m = this._dm, L = LED[m.led], [col, mode] = kind === 'off' ? ['', 'o'] : L[kind] || L['*'], flow = KIND_ST[kind] === 'charging', set = (q, v) => svg.querySelectorAll(q).forEach((e) => { if (e.innerHTML !== v) e.innerHTML = v; });
+    svg.classList.add('evxs'); svg.classList.toggle('noanim', this._config.animations === false);
+    svg.dataset.k = kind; svg.dataset.l = mode;
+    if (col) svg.style.setProperty('--lc', col); else svg.style.removeProperty('--lc');
+    if (m.unlit) svg.style.setProperty('--lu', m.unlit);
+    svg.style.setProperty('--bc', { off: '#9aa2ab', error: '#ff5a4f', done: '#4ade80', meter: '#ffa53d' }[kind] || col || '#c7d0da');
+    set('.evbs', NO_BADGE.includes(kind) ? '' : sign(kind, 0, 0, .82));
+    svg.querySelector('.evb').style.display = NO_BADGE.includes(kind) ? 'none' : '';
+    if (m.at) { const [x, y, k] = flow ? m.atC : m.at; set('.sign', kind === 'off' ? '' : sign(kind === 'dark' ? 'idle' : kind, x, y, k)); set('.kw', flow ? ((w || 0) / 1000).toFixed(1) : ''); set('.kwu', flow ? 'kW' : ''); }
+  }
   // charger_image_scale (%, 50–300) : zoom de la borne, ancré en bas au centre
   _chK() { const n = Number(this._config.charger_image_scale); return n > 0 ? Math.min(3, Math.max(0.5, n / 100)) : 1; }
   // valeur de car_image_entity (« Tesla Model Y »…) → clé de la table (insensible à la casse et aux espaces) ; undefined si aucune ne correspond
@@ -383,8 +624,14 @@ class ApplianceEvChargerCard extends HTMLElement {
     let miles = this._num(c.entity_session_miles);
     if (cost === null && energy !== null && c.price_per_kwh && Number.isFinite(window.appliancePrice(this._hass, c.price_per_kwh, this, c.entity_session_energy))) cost = energy * window.appliancePrice(this._hass, c.price_per_kwh, this, c.entity_session_energy);
     let st = this._status(w || 0);
+    const dm = this._dm, kd = dm ? this._kind() : null;
+    if (kd) st = KIND_ST[kd] || 'disconnected';
     const pl = this._flag(c.entity_plugged), clim = this._flag(c.entity_climate), doors = this._flag(c.entity_doors);
     if (pl === true && st === 'disconnected') st = 'plugged'; else if (pl === false && st !== 'charging') st = 'disconnected';
+    // drawn charger: its own state; entity_plugged only says whether the cable is in the car
+    let kind = kd || (st === 'disconnected' ? 'idle' : st);
+    if (pl === true) kind = { idle: 'plugged', dark: 'plugged', sched_idle: 'sched', locked: 'locked_car' }[kind] || kind;
+    else if (pl === false) kind = { plugged: 'idle', sched: 'sched_idle', locked_car: 'locked' }[kind] || kind;
 
     const svg = r.getElementById('svg');
     svg.classList.remove('charging', 'plugged', 'done', 'disconnected', 'clim', 'doors'); svg.classList.add(st);
@@ -398,6 +645,8 @@ class ApplianceEvChargerCard extends HTMLElement {
     const ratio = Math.min((w || 0) / c.max_power, 1);
     svg.style.setProperty('--sp', `${(1.6 - ratio * 1.2).toFixed(2)}s`);
     const scrEl = r.getElementById('scr'); if (scrEl) scrEl.textContent = st === 'charging' ? `${((w || 0) / 1000).toFixed(1)} kW` : this._t(st).toUpperCase().slice(0, 9);
+
+    if (dm) this._drawnUpdate(svg, kind, w);
 
     // Jauge voiture
     const pct = soc === null ? 0 : Math.max(0, Math.min(100, soc));
@@ -419,7 +668,7 @@ class ApplianceEvChargerCard extends HTMLElement {
     if (c.show_power) it.push([this._l('power'), w === null ? '—' : w >= 1000 ? `${(w / 1000).toFixed(1)} kW` : `${Math.round(w)} W`, c.entity_power]);
     if (c.show_energy) it.push([this._l('energy'), f(energy, 1, 'kWh'), c.entity_session_energy]);
     if (c.show_soc && soc !== null) it.push([this._l('soc'), f(soc, 0, '%'), this._socId()]);
-    if (c.show_status) it.push([this._l('status'), this._t(st), c.entity_status || c.entity_power]);
+    if (c.show_status) it.push([this._l('status'), dm ? this._stText(st) : this._t(st), c.entity_status || c.entity_power]);
     if (c.show_duration) it.push([this._l('duration'), dur || '—', c.entity_status || c.entity_power]);
     // Devise : option `currency`, sinon l'unité du capteur de coût, sinon la devise de Home Assistant.
     const cs = c.entity_cost && this._hass.states[c.entity_cost];
