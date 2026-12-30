@@ -40,6 +40,8 @@ entity_night: switch.garden_ir
 
 ![Six UniFi Protect cameras in white and black](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/unifi-cameras.webp)
 
+![UniFi Protect cameras: day, person detected, night](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/1097-unifi-cameras.gif)
+
 These models are animated drawings, not photos. Each one comes in the two colours it is sold in: the plain name is white, `_black` is black.
 
 | Camera | White | Black |
