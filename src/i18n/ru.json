@@ -2006,7 +2006,8 @@
     "show_effects": "Показывать меню эффектов",
     "show_effect": "Показывать текущий эффект",
     "entity_diy_scene": "Своя сцена",
-    "entity_temps": "Датчики температуры (список: entity, name, max)"
+    "entity_temps": "Датчики температуры (список: entity, name, max)",
+    "active_cooler": "Установлен активный кулер (Raspberry Pi 5)"
   },
   "light": {
     "white_warm": "Тёплый белый",
@@ -3502,7 +3503,9 @@
     "f_update_alert": "Уведомлять о доступном обновлении",
     "f_entity_update_core": "Обновление Home Assistant Core",
     "f_entity_update_os": "Обновление Home Assistant OS",
-    "f_entity_update_supervisor": "Обновление Supervisor"
+    "f_entity_update_supervisor": "Обновление Supervisor",
+    "fan": "Вентилятор",
+    "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
     "name": "Координатор Zigbee",

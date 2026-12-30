@@ -2006,7 +2006,8 @@
     "show_effects": "Afișează meniul de efecte",
     "show_effect": "Afișează efectul curent",
     "entity_diy_scene": "Scenă personalizată",
-    "entity_temps": "Sonde de temperatură (listă: entity, name, max)"
+    "entity_temps": "Sonde de temperatură (listă: entity, name, max)",
+    "active_cooler": "Răcitor activ montat (Raspberry Pi 5)"
   },
   "light": {
     "white_warm": "Alb cald",
@@ -4283,7 +4284,9 @@
     "f_update_alert": "Alertă când o actualizare este disponibilă",
     "f_entity_update_core": "Actualizare Home Assistant Core",
     "f_entity_update_os": "Actualizare Home Assistant OS",
-    "f_entity_update_supervisor": "Actualizare Supervisor"
+    "f_entity_update_supervisor": "Actualizare Supervisor",
+    "fan": "Ventilator",
+    "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
     "name": "Coordonator Zigbee",
