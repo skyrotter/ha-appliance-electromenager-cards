@@ -2733,7 +2733,11 @@
     "disk_full": "Disk almost full",
     "ram_full": "Memory saturated",
     "d": "d",
-    "model_rack_4u": "4U rack server (24 bays)"
+    "model_rack_4u": "4U rack server (24 bays)",
+    "space_used": "{v} used",
+    "space_free": "{v} free",
+    "space_total": "{v} total",
+    "byte": "B"
   },
   "nas": {
     "model_generic_1": "Generic NAS (1 bay)",

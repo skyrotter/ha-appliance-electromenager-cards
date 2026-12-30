@@ -2733,7 +2733,11 @@
     "disk_full": "Disk neredeyse dolu",
     "ram_full": "Bellek dolu",
     "d": "g",
-    "model_rack_4u": "4U raf sunucusu (24 yuva)"
+    "model_rack_4u": "4U raf sunucusu (24 yuva)",
+    "space_used": "{v} kullanılan",
+    "space_free": "{v} boş",
+    "space_total": "{v} toplam",
+    "byte": "B"
   },
   "nas": {
     "model_generic_1": "Genel NAS (1 yuva)",

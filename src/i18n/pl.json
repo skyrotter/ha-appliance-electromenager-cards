@@ -2410,7 +2410,11 @@
     "disk_full": "Dysk prawie pełny",
     "ram_full": "Pamięć przepełniona",
     "d": "d",
-    "model_rack_4u": "Serwer rack 4U (24 zatoki)"
+    "model_rack_4u": "Serwer rack 4U (24 zatoki)",
+    "space_used": "zajęte {v}",
+    "space_free": "wolne {v}",
+    "space_total": "łącznie {v}",
+    "byte": "B"
   },
   "nas": {
     "model_generic_1": "Ogólny NAS (1 zatoka)",

@@ -2410,7 +2410,11 @@
     "disk_full": "Disc aproape plin",
     "ram_full": "Memorie saturată",
     "d": "z",
-    "model_rack_4u": "Server rack 4U (24 de locașuri)"
+    "model_rack_4u": "Server rack 4U (24 de locașuri)",
+    "space_used": "{v} utilizați",
+    "space_free": "{v} liberi",
+    "space_total": "{v} în total",
+    "byte": "B"
   },
   "nas": {
     "model_generic_1": "NAS generic (1 slot)",

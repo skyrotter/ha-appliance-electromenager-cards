@@ -2529,7 +2529,11 @@
     "disk_full": "Disco quasi pieno",
     "ram_full": "Memoria satura",
     "d": "g",
-    "model_rack_4u": "Server rack 4U (24 vani)"
+    "model_rack_4u": "Server rack 4U (24 vani)",
+    "space_used": "{v} usati",
+    "space_free": "{v} liberi",
+    "space_total": "{v} totali",
+    "byte": "B"
   },
   "nas": {
     "model_generic_1": "NAS generico (1 alloggiamento)",

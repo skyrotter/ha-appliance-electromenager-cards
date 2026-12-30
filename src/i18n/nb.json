@@ -2410,7 +2410,11 @@
     "disk_full": "Disken er nesten full",
     "ram_full": "Minnet er fullt",
     "d": "d",
-    "model_rack_4u": "4U-rackserver (24 plasser)"
+    "model_rack_4u": "4U-rackserver (24 plasser)",
+    "space_used": "{v} brukt",
+    "space_free": "{v} ledig",
+    "space_total": "{v} totalt",
+    "byte": "B"
   },
   "nas": {
     "model_generic_1": "Generisk NAS (1 disksted)",

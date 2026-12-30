@@ -2707,7 +2707,11 @@
     "ram_full": "Memória saturada",
     "d": "d",
     "model_hp_prodesk_600_g3": "HP ProDesk 600 G3 Desktop Mini",
-    "model_rack_4u": "Servidor rack 4U (24 baias)"
+    "model_rack_4u": "Servidor rack 4U (24 baias)",
+    "space_used": "{v} usados",
+    "space_free": "{v} livres",
+    "space_total": "{v} no total",
+    "byte": "B"
   },
   "nas": {
     "model_generic_1": "NAS genérico (1 baia)",
