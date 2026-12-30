@@ -4013,7 +4013,9 @@
         "red": "Poubelle rouge",
         "purple": "Poubelle violette",
         "burgundy": "Poubelle bordeaux",
-        "lime": "Poubelle vert citron"
+        "lime": "Poubelle vert citron",
+        "orange": "Poubelle orange",
+        "pink": "Poubelle rose"
       },
       "bag": {
         "grey": "Sac gris",
@@ -4025,7 +4027,9 @@
         "red": "Sac rouge",
         "purple": "Sac violet",
         "burgundy": "Sac bordeaux",
-        "lime": "Sac vert citron"
+        "lime": "Sac vert citron",
+        "orange": "Sac orange",
+        "pink": "Sac rose"
       },
       "bulky": "Encombrants",
       "hazardous": "Déchets dangereux",
@@ -4081,7 +4085,8 @@
         "full_color": "Bac entièrement coloré",
         "language": "Langue",
         "entity_out": "Entité « poubelle sortie »",
-        "out_state": "État qui veut dire « sortie » (on par défaut)"
+        "out_state": "État qui veut dire « sortie » (on par défaut)",
+        "body_color": "Couleur du corps"
       },
       "helpers": {
         "entity": "Capteur, calendrier ou input_datetime donnant la prochaine collecte. Laisser vide pour utiliser le planning ci-dessous.",
@@ -4100,7 +4105,11 @@
           "wheelie_bin": "Conteneur à roulettes",
           "bag": "Sac poubelle",
           "bulky": "Encombrants",
-          "hazardous": "Déchets dangereux"
+          "hazardous": "Déchets dangereux",
+          "uk_bin": "Bac britannique (240 l)",
+          "uk_bin_slim": "Bac britannique étroit (140 l)",
+          "food_caddy": "Seau à biodéchets",
+          "recycling_box": "Caisse de tri"
         },
         "weeks": {
           "all": "Toutes les semaines",

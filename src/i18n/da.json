@@ -3233,7 +3233,9 @@
         "red": "Rød beholder",
         "purple": "Lilla beholder",
         "burgundy": "Bordeaux beholder",
-        "lime": "Limegrøn beholder"
+        "lime": "Limegrøn beholder",
+        "orange": "Orange beholder",
+        "pink": "Lyserød beholder"
       },
       "bag": {
         "grey": "Grå sæk",
@@ -3245,7 +3247,9 @@
         "red": "Rød sæk",
         "purple": "Lilla sæk",
         "burgundy": "Bordeaux sæk",
-        "lime": "Limegrøn sæk"
+        "lime": "Limegrøn sæk",
+        "orange": "Orange sæk",
+        "pink": "Lyserød sæk"
       },
       "bulky": "Storskrald",
       "hazardous": "Farligt affald",
@@ -3301,7 +3305,8 @@
         "full_color": "Helt farvet beholder",
         "language": "Sprog",
         "entity_out": "Enhed for „spanden er sat ud“",
-        "out_state": "Tilstand der betyder „sat ud“ (standard: on)"
+        "out_state": "Tilstand der betyder „sat ud“ (standard: on)",
+        "body_color": "Beholderens farve"
       },
       "helpers": {
         "entity": "Sensor, kalender eller input_datetime med næste afhentning. Lad stå tomt for at bruge planen nedenfor.",
@@ -3320,7 +3325,11 @@
           "wheelie_bin": "Skraldespand med hjul",
           "bag": "Affaldssæk",
           "bulky": "Storskrald",
-          "hazardous": "Farligt affald"
+          "hazardous": "Farligt affald",
+          "uk_bin": "Britisk affaldsbeholder (240 l)",
+          "uk_bin_slim": "Britisk affaldsbeholder, smal (140 l)",
+          "food_caddy": "Madaffaldsspand",
+          "recycling_box": "Genbrugskasse"
         },
         "weeks": {
           "all": "Hver uge",

@@ -80,16 +80,22 @@ const BIN_ALIASES = table({
   purple: ['violet', 'violette', 'mauve'],
   burgundy: ['maroon', 'bordeaux'],
   lime: ['lime_green', 'lime-green', 'citron_vert', 'vert_clair'],
+  orange: [],
+  pink: ['rose'],
 });
-const BINS = ['grey', 'black', 'yellow', 'green', 'blue', 'brown', 'red', 'purple', 'burgundy', 'lime'];
+const BINS = ['grey', 'black', 'yellow', 'green', 'blue', 'brown', 'red', 'purple', 'burgundy', 'lime', 'orange', 'pink'];
 
 const CONTAINER_ALIASES = table({
   wheelie_bin: ['bac', 'bin', 'wheelie', 'conteneur'],
   bag: ['bags', 'sac', 'sacs'],
   bulky: ['bulky_waste', 'encombrants', 'encombrant'],
   hazardous: ['hazardous_waste', 'hazmat', 'dangereux', 'dechets_dangereux', 'déchets_dangereux', 'schadstoff', 'schadstoffmobil'],
+  uk_bin: ['uk_wheelie_bin', 'uk_bin_240'],
+  uk_bin_slim: ['uk_wheelie_bin_slim', 'uk_bin_140'],
+  food_caddy: ['caddy', 'food_waste_caddy'],
+  recycling_box: ['box', 'kerbside_box'],
 });
-const CONTAINERS = ['wheelie_bin', 'bag', 'bulky', 'hazardous'];
+const CONTAINERS = ['wheelie_bin', 'bag', 'bulky', 'hazardous', 'uk_bin', 'uk_bin_slim', 'food_caddy', 'recycling_box'];
 
 const WEEKS_ALIASES = table({
   all: ['every', 'toutes', 'toute', 'tous'],
@@ -355,6 +361,8 @@ const PB_BINS = {
   purple: { img: 'yellow', color: '#ab47bc', content: 'glass', paint: '#7b2fa8', lid: 'hue-rotate(-140deg) saturate(1.2) brightness(.7)' },
   burgundy: { img: 'yellow', color: '#b0415a', content: 'organics', paint: '#7a1f35', paintBody: 'brightness(.55)', lid: 'hue-rotate(-75deg) saturate(1.5) brightness(.45)' },
   lime: { img: 'yellow', color: '#9ccc3c', content: 'organics', paint: '#8cc63f', lid: 'hue-rotate(40deg) saturate(1.1) brightness(1)' },
+  orange: { img: 'yellow', color: '#fb8c00', content: 'recycling', paint: '#ef6c00', lid: 'hue-rotate(-20deg) saturate(1.5) brightness(.88)' },
+  pink: { img: 'yellow', color: '#ec6fa5', content: 'rubbish', paint: '#c9789c', lid: 'hue-rotate(-75deg) saturate(1) brightness(.92)' },
 };
 /* proportions des images de corps (largeur / hauteur), pour caler la peinture de full_color */
 const PB_BODY_RATIO = { grey: '190/295', yellow: '190/291' };
@@ -366,6 +374,7 @@ const PB_BAG_COLORS = {
   grey: ['#5b6270', 1], black: ['#1f2328', 1], yellow: ['#f5c518', .7], green: ['#2f9e44', .9],
   blue: ['#2f6fd6', .85], brown: ['#7a4a26', 1], red: ['#d32f2f', .92],
   purple: ['#7b2fa8', .9], burgundy: ['#7a1f35', 1], lime: ['#8cc63f', .85],
+  orange: ['#ef6c00', .85], pink: ['#e06a9f', .9],
 };
 /* sac noué vu de face, dans le même cadre 150 × 253 que la poubelle ; le contenu se devine dans un sac translucide */
 const pbBagSvg = (col, op, content) => `<svg class="bagsvg" viewBox="0 0 150 253" aria-hidden="true">
@@ -459,6 +468,131 @@ const pbHazSvg = col => `<svg class="hazsvg" viewBox="0 0 ${PB_HAZ_W} ${PB_HAZ_H
  <g class="hzi"><rect x="175" y="147" width="8" height="15" rx="1.500" fill="#1f2328"/><rect x="175" y="147" width="8" height="5" fill="#c98a3a"/><rect x="177.500" y="145" width="3" height="2" fill="#cfd6dd"/><rect x="185" y="147" width="8" height="15" rx="1.500" fill="#2e7d32"/><rect x="185" y="147" width="8" height="4" fill="#cfd6dd"/><rect x="187.500" y="145" width="3" height="2" fill="#cfd6dd"/></g>
  </svg>`;
 
+/* ---- UK containers, seen straight from the front (measurements of the makers and councils, in mm):
+   two-wheeled bins to EN 840 (240 l: 580 wide, 1100 high; 140 l: 480 wide), 23 l food caddy (320 × 405, 630 with the handle up)
+   and 55 l kerbside box (590 × 375 with its lid). Frame: w × 253; top: upper edge of the container;
+   lift: how far the front edge of the lid rises when full; hide: how far the contents go down when empty ---- */
+const PB_UK = {
+  uk_bin: { w: 150, top: 0, wheels: true, half: 66.7, foot: 49.5, lift: 54, hide: 66 },
+  uk_bin_slim: { w: 150, top: 0, wheels: true, slim: true, half: 55.2, foot: 41, lift: 54, hide: 66 },
+  food_caddy: { w: 150, top: 91, content: 'organics', lift: 44, hide: 60 },
+  recycling_box: { w: 220, top: 118, content: 'recycling', open: true, lift: 0, hide: 90 },
+};
+const PB_UK_COLORS = {
+  grey: '#585f67', black: '#2b2e33', yellow: '#f0b90b', green: '#2c6e3f', blue: '#1f62b0', brown: '#6a4430',
+  red: '#c42b2b', purple: '#6d3294', burgundy: '#74203a', lime: '#7db63a', orange: '#ec7a17', pink: '#df6a9f',
+};
+/* light and shade over the plain colour, the same for every colour */
+const PB_UK_DEFS = `<defs>
+  <linearGradient id="uksh" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".3"/><stop offset=".07" stop-color="#fff" stop-opacity=".2"/><stop offset=".17" stop-color="#fff" stop-opacity=".11"/><stop offset=".36" stop-color="#fff" stop-opacity=".045"/><stop offset=".52" stop-color="#808080" stop-opacity=".02"/><stop offset=".7" stop-color="#000" stop-opacity=".07"/><stop offset=".86" stop-color="#000" stop-opacity=".17"/><stop offset=".95" stop-color="#000" stop-opacity=".3"/><stop offset="1" stop-color="#000" stop-opacity=".46"/></linearGradient>
+  <linearGradient id="uksv" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".34"/><stop offset=".07" stop-color="#000" stop-opacity="0"/><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
+  <linearGradient id="ukrim" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".22" stop-color="#fff" stop-opacity=".12"/><stop offset=".7" stop-color="#000" stop-opacity=".04"/><stop offset="1" stop-color="#000" stop-opacity=".36"/></linearGradient>
+  <linearGradient id="uktop" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".5" stop-color="#fff" stop-opacity=".14"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></linearGradient>
+  <linearGradient id="ukund" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".34"/><stop offset="1" stop-color="#000" stop-opacity=".72"/></linearGradient>
+  <linearGradient id="ukrec" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".3"/><stop offset=".12" stop-color="#000" stop-opacity=".08"/><stop offset=".86" stop-color="#fff" stop-opacity=".03"/><stop offset="1" stop-color="#fff" stop-opacity=".16"/></linearGradient>
+  <linearGradient id="uktyre" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#0c0d0f"/><stop offset=".4" stop-color="#41454b"/><stop offset="1" stop-color="#0c0d0f"/></linearGradient>
+ </defs>`;
+/* one shape, painted: plain colour, then its shades */
+const pbUkPart = (d, col, ...shades) => `<path d="${d}" fill="${col}"/>` + shades.map(x => `<path d="${d}" fill="url(#${x})"/>`).join('');
+const pbUkBox = (x, y, w, h, r) => `M${x + r} ${y}h${w - 2 * r}q${r} 0 ${r} ${r}v${h - 2 * r}q0 ${r} ${-r} ${r}h${-(w - 2 * r)}q${-r} 0 ${-r} ${-r}v${-(h - 2 * r)}q0 ${-r} ${r} ${-r}z`;
+
+const pbUkWheelie = (u, lid, body, content) => {
+  const c = 75, H = u.half, F = u.foot, T = H * .87, R = n => +n.toFixed(1);
+  const wheel = s => {
+    const x = s < 0 ? c - H - .6 : c + H - 9.6;
+    return `<path d="M${R(c + s * (F - 4))} 226H${R(s < 0 ? x + 9 : x)}v5H${R(c + s * (F - 4))}z" fill="#9aa1a9"/><path d="M${R(c + s * (F - 4))} 229.4H${R(s < 0 ? x + 9 : x)}v1.6H${R(c + s * (F - 4))}z" fill="#4c5157"/>
+   <rect x="${R(x)}" y="206" width="10.2" height="46.5" rx="3.6" fill="url(#uktyre)"/><path d="M${R(x + 1)} 213h8.2M${R(x + .4)} 219h9.4M${R(x + .4)} 225h9.4M${R(x + .4)} 231h9.4M${R(x + .4)} 237h9.4M${R(x + 1)} 243h8.2" stroke="#000" stroke-opacity=".55" stroke-width="1"/>`;
+  };
+  // pockets of the comb under the rim, where the lorry takes the bin
+  const comb = (u.slim ? [-.72, -.26, .26, .72] : [-.8, -.44, 0, .44, .8]).map(k => { const x = R(c + k * T); return `<path d="M${x - 4.6} 31h9.2l-3.4 ${u.slim ? 10 : 8}h-2.4z" fill="#000" fill-opacity=".34"/><path d="M${x + 4.6} 31l-3.4 ${u.slim ? 10 : 8}" stroke="#fff" stroke-opacity=".22" stroke-width=".8"/>`; }).join('');
+  const L = H * .9, D = H * .66;
+  return `${wheel(-1)}${wheel(1)}
+  ${pbUkPart(pbUkBox(R(c - H * .97), 8.6, R(H * 1.94), 11, 2.4), body, 'ukrim')}${[-1, 1].map(k => `<path d="M${R(c + k * H * .97 - k * 3)} 10.4v7" stroke="#000" stroke-opacity=".45" stroke-width="1.4"/>`).join('')}
+  <g class="ukin">${pbUkPart(pbUkBox(R(c - L), 18 - u.lift, R(2 * L), u.lift + 4, 3), lid, 'ukund')}<path d="M${R(c - L + 7)} ${22 - u.lift}V20M${R(c + L - 7)} ${22 - u.lift}V20" stroke="#fff" stroke-opacity=".14" stroke-width="1.4"/></g>
+  <g class="ukt"><svg x="${R(c - H * .8)}" y="-37" width="${R(H * 1.6)}" height="66" overflow="visible" preserveAspectRatio="none">${content}</svg></g>
+  <g class="ukbody">
+   ${pbUkPart(`M${R(c - T)} 28L${R(c - F)} 246q.4 6 6 6H${R(c + F - 6)}q5.6 0 6-6L${R(c + T)} 28z`, body, 'uksh', 'uksv')}
+   ${u.slim ? `<path d="M${R(c - F * .62)} 40L${R(c - F * .56)} 250M${R(c + F * .62)} 40L${R(c + F * .56)} 250" stroke="#000" stroke-opacity=".28" stroke-width="1.6"/><path d="M${R(c - F * .62 + 1.6)} 40L${R(c - F * .56 + 1.6)} 250M${R(c + F * .62 + 1.6)} 40L${R(c + F * .56 + 1.6)} 250" stroke="#fff" stroke-opacity=".16" stroke-width="1.1"/>`
+    : `${`<path d="M50 251V142q0-9 9-9h32q9 0 9 9V251z" fill="url(#ukrec)"/>`}<path d="M50 251V142q0-9 9-9h32q9 0 9 9" fill="none" stroke="#000" stroke-opacity=".3" stroke-width="1.5"/><path d="M48.4 251V141q0-9.6 9.6-9.6h34q9.6 0 9.6 9.6V251" fill="none" stroke="#fff" stroke-opacity=".15" stroke-width="1.1"/>`}
+   ${comb}
+   <path d="M${R(c - F + 5)} 249.6H${R(c + F - 5)}" stroke="#fff" stroke-opacity=".12" stroke-width="1.2"/>
+   ${pbUkPart(pbUkBox(R(c - H), 17, R(2 * H), 14.4, 3), body, 'uksh', 'ukrim')}
+   <path d="M${R(c - H + 2)} 26.4H${R(c + H - 2)}" stroke="#000" stroke-opacity=".28" stroke-width="1"/><path d="M${R(c - H + 2)} 27.5H${R(c + H - 2)}" stroke="#fff" stroke-opacity=".14" stroke-width=".9"/>
+  </g>
+  <g class="uklid">
+   <g class="ukdome">${pbUkPart(`M${R(c - D - 5)} 9L${R(c - D)} 2.2q1-2.2 3.6-2.2H${R(c + D - 3.6)}q2.6 0 3.6 2.2L${R(c + D + 5)} 9z`, lid, 'uksh', 'uktop')}</g>
+   ${pbUkPart(`M${R(c - L)} 18.4V12q0-5 5-5H${R(c + L - 5)}q5 0 5 5v6.4z`, lid, 'uksh', 'uktop')}
+   <path d="M${R(c - L)} 16.6H${R(c + L)}v2.4H${R(c - L)}z" fill="#000" fill-opacity=".3"/>
+   ${[-1, 1].map(s => pbUkPart(pbUkBox(R(c + s * L * .78 - 7), u.slim ? 3.4 : 4.4, 14, u.slim ? 12 : 10.4, 2.6), lid, 'uktop') + `<path d="M${R(c + s * L * .78 - 4)} ${u.slim ? 12.6 : 12.2}h8" stroke="#000" stroke-opacity=".42" stroke-width="2.2" stroke-linecap="round"/>`).join('')}
+  </g>`;
+};
+
+const pbUkCaddy = (u, lid, body, content) => {
+  const arm = 'M9.6 116V40q0-9.4 9.4-9.4h112q9.4 0 9.4 9.4v76h-6V41q0-4.4-4.4-4.4H20q-4.4 0-4.4 4.4v75z';
+  return `<g class="ukhand">${pbUkPart(arm, body, 'ukrim')}<path d="M48 30.6h54v6.4H48z" fill="#000" fill-opacity=".22"/><path d="M52 32v3.6M58 32v3.6M64 32v3.6M70 32v3.6M76 32v3.6M82 32v3.6M88 32v3.6M94 32v3.6M99 32v3.6" stroke="#fff" stroke-opacity=".2" stroke-width="1"/></g>
+  <g class="ukin">${pbUkPart(pbUkBox(17, 104 - u.lift, 116, u.lift + 4, 4), lid, 'ukund')}<path d="M25 ${109 - u.lift}V106M125 ${109 - u.lift}V106" stroke="#fff" stroke-opacity=".14" stroke-width="1.4"/></g>
+  <g class="ukt"><svg x="24" y="60" width="102" height="62" overflow="visible">${content}</svg></g>
+  <g class="ukbody">
+   ${pbUkPart('M19 118L28.5 243q.7 9 9.5 9h74q8.8 0 9.5-9L131 118z', body, 'uksh', 'uksv')}
+   <path d="M30.6 236Q75 239.5 119.4 236" fill="none" stroke="#000" stroke-opacity=".24" stroke-width="1.3"/><path d="M30.6 237.4Q75 240.9 119.4 237.4" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="1"/>
+   <path d="M37 130L45 230" stroke="#fff" stroke-opacity=".12" stroke-width="5" stroke-linecap="round"/>
+   ${pbUkPart('M11 108q0-5 5-5h118q5 0 5 5v13q0 4-4 4h-22l-4-5H41l-4 5H15q-4 0-4-4z', body, 'uksh', 'ukrim')}
+   <path d="M13 111H137" stroke="#000" stroke-opacity=".25" stroke-width="1"/>
+  </g>
+  <g class="uklid">
+   <g class="ukdome">${pbUkPart('M27 95l3.5-3q1.5-1.2 4-1.2h81q2.5 0 4 1.2l3.5 3z', lid, 'uksh', 'uktop')}</g>
+   ${pbUkPart('M14 106v-6q0-6 6-6h110q6 0 6 6v6z', lid, 'uksh', 'uktop')}
+   <path d="M14 104.2H136v2.4H14z" fill="#000" fill-opacity=".3"/>
+   ${pbUkPart(pbUkBox(60, 97.5, 30, 13.5, 3), lid, 'ukrim')}<path d="M66 107h18" stroke="#000" stroke-opacity=".4" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  ${[12.6, 137.4].map(x => `<circle cx="${x}" cy="115" r="6" fill="${body}"/><circle cx="${x}" cy="115" r="6" fill="url(#uktop)"/><circle cx="${x}" cy="115" r="2.3" fill="#000" fill-opacity=".4"/>`).join('')}`;
+};
+
+const pbUkCrate = (u, lid, body, content) => `
+  <g class="ukt"><svg x="24" y="54" width="172" height="92" overflow="visible">${content}</svg></g>
+  <g class="ukbody">
+   ${pbUkPart('M16 130L27.5 244q.8 8 8.5 8H184q7.7 0 8.5-8L204 130z', body, 'uksh', 'uksv')}
+   <path d="M29 240H191" stroke="#000" stroke-opacity=".22" stroke-width="1.4"/><path d="M29 241.4H191" stroke="#fff" stroke-opacity=".12" stroke-width="1"/>
+   <path d="M34 142L42 232" stroke="#fff" stroke-opacity=".1" stroke-width="6" stroke-linecap="round"/>
+   <path d="M4.5 134h13l1.5 12h-9q-4 0-4.6-4zM215.5 134h-13l-1.5 12h9q4 0 4.6-4z" fill="${body}"/><path d="M4.5 134h13l1.5 12h-9q-4 0-4.6-4zM215.5 134h-13l-1.5 12h9q4 0 4.6-4z" fill="#000" fill-opacity=".34"/>
+   ${pbUkPart(pbUkBox(4, 121, 212, 14, 5), body, 'uksh', 'ukrim')}
+   <path d="M7 129.5H213" stroke="#000" stroke-opacity=".26" stroke-width="1"/><path d="M7 130.6H213" stroke="#fff" stroke-opacity=".13" stroke-width=".9"/>
+  </g>
+  <g class="ukcover">
+   ${pbUkPart('M20 119l4-3.6q1.5-1.4 4-1.4H192q2.5 0 4 1.4l4 3.6z', lid, 'uktop')}
+   ${pbUkPart('M2 130v-7q0-5 5-5H213q5 0 5 5v7q0 3-3 3H5q-3 0-3-3z', lid, 'uksh', 'ukrim')}
+   ${[82, 126].map(x => pbUkPart(pbUkBox(x, 121, 12, 15, 2), body, 'uktop') + `<path d="M${x + 3} 131.5h6" stroke="#000" stroke-opacity=".45" stroke-width="1.6" stroke-linecap="round"/>`).join('')}
+  </g>`;
+
+const pbUkSvg = (u, [lid, body], content) => `<svg class="uksvg" viewBox="0 0 ${u.w} 253" aria-hidden="true">${PB_UK_DEFS}${(u.wheels ? pbUkWheelie : u.open ? pbUkCrate : pbUkCaddy)(u, lid, body, content)}</svg>`;
+
+/* small marks beside the container: a moon the evening before, the amber beacon of the lorry on the day */
+const PB_UK_MARKS = `<svg class="ukmark ukmoon" viewBox="0 0 34 34" aria-hidden="true"><path d="M21 4A13 13 0 1 0 30 22A11 11 0 0 1 21 4z" fill="#ffd766" stroke="#b98a12" stroke-width=".8"/><path d="M27 6l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1z" fill="#ffe79a" stroke="#b98a12" stroke-width=".5"/></svg>
+      <svg class="ukmark ukbeacon" viewBox="0 0 34 34" aria-hidden="true"><circle class="ukglow" cx="17" cy="17" r="16" fill="#ffa000"/><path d="M9.5 24v-7a7.5 7.5 0 0 1 15 0v7z" fill="#ff9100"/><path d="M12 22v-5a5 5 0 0 1 4-4.9" fill="none" stroke="#ffe0a3" stroke-width="2" stroke-linecap="round"/><rect x="7" y="24" width="20" height="5" rx="1.5" fill="#30343a" stroke="#6b7178" stroke-width=".7"/></svg>`;
+
+/* styles of the UK containers only. What tells two states apart is there without movement too (reduced motion, animations: false) */
+const pbUkCss = (u, bodyF, lidF) => `
+    .uksvg{position:absolute;left:0;bottom:0;width:${u.w}px;height:253px;z-index:2;overflow:visible;filter:drop-shadow(0 10px 12px rgba(0,0,0,.4));transition:filter .6s,opacity .6s}
+    .ukt,.uklid,.ukin,.ukdome,.ukhand,.ukcover{transition:transform 1.1s cubic-bezier(.3,1.4,.5,1),opacity .5s}
+    .ukt{transform:translateY(${u.hide}px)}
+    .ukin{transform:scaleY(0);transform-origin:0 ${u.top + 18}px;transition-timing-function:cubic-bezier(.3,1,.5,1)}
+    .ukdome{transform-origin:0 ${u.top + 9}px}
+    .ukhand{transform-origin:0 115px;transform:scaleY(-.9)}
+    .card.sortie .ukhand{transform:none}
+    .ukcover{opacity:0;transform:translateY(-46px)}
+    .card.sortie .ukcover{opacity:1;transform:none}
+    .ukmode .shadow{left:${u.slim ? 24 : 14}px;right:${u.slim ? 24 : 14}px}
+    ${bodyF ? `.ukbody{filter:${bodyF}}` : ''}${lidF ? `.uklid,.ukin,.ukcover{filter:${lidF}}` : ''}
+    .ukmode .fx{left:${(u.w - 190) / 2}px;right:auto;width:190px;top:${u.top - 95}px}
+    .f1{transform:translate(40px,60px)}.f2{transform:translate(150px,40px)}.f3{transform:translate(110px,30px)}.ukmode .stink{opacity:.55}
+    .ukmode .spark{margin-top:${u.top * .8}px;opacity:0}.card.videe .ukmode .spark{opacity:.9}
+    .ukmark{position:absolute;left:${u.w - (u.w > 150 ? 34 : 6)}px;top:${u.top ? u.top - (u.open ? 100 : 66) : -44}px;width:34px;height:34px;z-index:4;opacity:0;transition:opacity .6s;pointer-events:none}
+    .card.veille .ukmoon,.card.jour .ukbeacon{opacity:1}
+    .ukglow{opacity:.35}.card.jour .ukglow{animation:beacon 1s ease-in-out infinite}
+    .card.plein .ukt svg{transform-box:fill-box;transform-origin:50% 100%;animation:wobble 2.6s ease-in-out infinite}
+    .card.inconnu .uksvg{filter:grayscale(1);opacity:.5}
+    ${u.wheels ? '' : '.card.sortie .bin{animation-name:ukcarry}@keyframes ukcarry{0%{transform:translate(-70px,0)}22%{transform:translate(-58px,-16px)}80%{transform:translate(-3px,-14px)}100%{transform:none}}'}`;
+
 /* ---- contenu qui dépasse quand c'est plein ---- */
 const PB_CONTENT = {
   rubbish: `<svg viewBox="0 0 130 70" width="100%" height="100%" aria-hidden="true">
@@ -530,6 +664,7 @@ class PoubelleCardEditor extends HTMLElement {
       { name: 'bin', required: true, selector: sel(BINS.map(b => ({ value: b, label: t(lang, `card.bin.${b}`) }))) },
       { name: 'name', selector: { text: {} } },
       { name: 'container', selector: sel(opt('container', CONTAINERS)) },
+      ...(PB_UK[c.container] ? [{ name: 'body_color', selector: { select: { mode: 'dropdown', custom_value: true, options: BINS.map(b => ({ value: b, label: t(lang, `card.bin.${b}`) })) } } }] : []),
       { name: 'image', selector: { text: {} } },
       { name: 'entity', selector: { entity: { filter: { domain: ['sensor', 'calendar', 'input_datetime'] } } } },
     ];
@@ -648,6 +783,7 @@ class PoubelleCard extends HTMLElement {
     this._bag = c.container === 'bag';
     this._bulky = c.container === 'bulky';
     this._haz = c.container === 'hazardous';
+    this._uk = PB_UK[c.container];
     // the truck stays for part of the day and only comes once or twice a year
     this._c = Object.assign({ hour: this._haz ? 18 : 9, interval: this._haz ? 182 : 7, scale: 0.62, headroom: this._haz ? 15 : 70, language: 'auto' }, c);
     if (this._haz && !c.entity) rule.hour = Number(this._c.hour);
@@ -740,7 +876,7 @@ class PoubelleCard extends HTMLElement {
   _build() {
     const c = this._c, s = Number(c.scale), hr = Number(c.headroom ?? 70), B = PB_BINS[this._bin];
     const color = cssSafe(c.color) || B.color;
-    const content = PB_CONTENT[CONTENT_ALIASES[c.content] || c.content] || PB_CONTENT[B.content];
+    const content = PB_CONTENT[CONTENT_ALIASES[c.content] || c.content] || PB_CONTENT[this._uk?.content || B.content];
     // full_color : tout le bac prend la couleur (et pas seulement le couvercle). Une couche de la couleur,
     // découpée à la forme du corps, colorise le gris en gardant ses ombres et ses reflets (mix-blend-mode: color).
     const img = String(c.image || '').trim();
@@ -750,16 +886,17 @@ class PoubelleCard extends HTMLElement {
     const bodyImg = real || PB_IMG[B.img].body;
     // Tant que l'image réelle n'est pas là, le masque CSS (url dans <style>, jamais remplacé par le chargeur) serait le pixel opaque de
     // substitution et peindrait tout le rectangle du bac : pas de peinture, puis on reconstruit une fois le groupe chargé.
-    const pending = /#ac:/.test(bodyImg);
+    const uk = !img && this._uk;
+    const pending = !uk && /#ac:/.test(bodyImg);
     if (pending && !this._acTried) {
       this._acTried = true;
       Promise.resolve(window.applianceLoadAsset && window.applianceLoadAsset('poubelle')).then(() => { if (this.isConnected) this._build(); });
     }
-    const paint = c.full_color && !pending && !this._bag && !this._bulky && !this._haz && !img ? (cssSafe(c.body_color) || B.paint || '') : '';
+    const paint = c.full_color && !pending && !this._bag && !this._bulky && !this._haz && !uk && !img ? (cssSafe(c.body_color) || B.paint || '') : '';
     // dark colours (burgundy) darken the grey body under the paint, which only sets hue and saturation
     const bodyF = cssSafe(c.body_filter) || (paint && !cssSafe(c.body_color) && B.paintBody) || B.body || '', lidF = cssSafe(c.lid_filter) || B.lid || '';
     const [bagCol, bagOp] = PB_BAG_COLORS[this._bin];
-    const haz = this._haz && !img, W = haz ? PB_HAZ_W : 150, HT = haz ? PB_HAZ_H : 253;
+    const haz = this._haz && !img, W = haz ? PB_HAZ_W : uk ? uk.w : 150, HT = haz ? PB_HAZ_H : 253;
     if (!this.shadowRoot) this.attachShadow({ mode: 'open' });
     this.shadowRoot.innerHTML = `<style>
     :host{display:block}
@@ -848,16 +985,18 @@ class PoubelleCard extends HTMLElement {
     .meter-top{display:flex;justify-content:space-between;color:var(--poubelle-card-secondary-color,#9aa3b8);font-size:11px;font-variant-numeric:tabular-nums}
     .bar{height:6px;border-radius:99px;background:rgba(127,127,127,.14);overflow:hidden}
     .bar i{display:block;height:100%;border-radius:99px;transition:width 1.1s ease;background:${color}}
+    ${uk ? pbUkCss(uk, cssSafe(c.body_filter), cssSafe(c.lid_filter)) : ''}
     ${c.show_meter === false ? '.meter{display:none}' : ''}
     ${c.show_status === false ? '.status,.place{display:none}' : ''}
     ${c.compact ? 'ha-card{padding:8px 10px 10px;gap:4px}.status{font-size:12px}' : ''}
     @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+    ${c.animations === false ? '*,*::before,*::after{animation:none!important;transition:none!important}' : ''}
     </style>
     <ha-card class="card${this._clickable() ? ' clickable' : ''}"><div class="head"><span class="name"></span><span class="pill"></span></div>
-     <div class="scaler"><div class="stage-wrap"><div class="stage${this._bag || this._bulky || img ? ' bagmode' : ''}${haz ? ' hazmode' : ''}">
+     <div class="scaler"><div class="stage-wrap"><div class="stage${this._bag || this._bulky || img ? ' bagmode' : ''}${haz ? ' hazmode' : ''}${uk ? ' ukmode' : ''}">
       <div class="fx">${PB_FX_FLY}${PB_FX_STINK}</div>${PB_FX_SPARK}<div class="curb"></div><div class="shadow"></div>
-      <div class="bin">${img ? `<img class="custom" src="${img.replace(/["<>]/g, '')}" alt="">` : haz ? pbHazSvg(color) : this._bulky ? PB_BULKY_SVG : this._bag ? pbBagSvg(bagCol, bagOp, content) : `<div class="trash">${content}</div>
-       <img class="body" src="${bodyImg}" alt=""><div class="lift"></div><div class="paint"></div><img class="lid" src="${PB_IMG[B.img].lid}" alt="">`}</div>
+      <div class="bin">${img ? `<img class="custom" src="${img.replace(/["<>]/g, '')}" alt="">` : haz ? pbHazSvg(color) : uk ? pbUkSvg(uk, this._ukColors(), content) : this._bulky ? PB_BULKY_SVG : this._bag ? pbBagSvg(bagCol, bagOp, content) : `<div class="trash">${content}</div>
+       <img class="body" src="${bodyImg}" alt=""><div class="lift"></div><div class="paint"></div><img class="lid" src="${PB_IMG[B.img].lid}" alt="">`}</div>${uk ? PB_UK_MARKS : ''}
      </div></div></div>
      <div class="status"></div><div class="place" hidden></div><div class="warn" hidden></div>
      <div class="meter"><div class="meter-top"><span class="ml"></span><span class="pct"></span></div><div class="bar"><i></i></div></div>
@@ -869,6 +1008,13 @@ class PoubelleCard extends HTMLElement {
     if (this._hass && window.applianceExtraControls) window.applianceExtraControls(this, this._c, this._hass);
   }
   /* Does a tap or a hold do something? (hand cursor) */
+  /* UK containers: [lid, body]. `bin` is the lid and `body_color` the body (a name of `bin` or a CSS colour) */
+  _ukColors() {
+    const c = this._c, own = PB_UK_COLORS[this._bin], b = cssSafe(c.body_color), body = b && (PB_UK_COLORS[normBin(b)] || b);
+    if (this._uk.wheels) return [own, body || (c.full_color || this._bin === 'black' ? own : PB_UK_COLORS.grey)];
+    return body ? [own, body] : [this._uk.open ? PB_UK_COLORS.black : own, own];
+  }
+
   _clickable() {
     const c = this._c, on = a => !!a && (typeof a === 'string' ? a : a.action) !== 'none';
     return on(c.hold_action) || (c.tap_action ? on(c.tap_action) : !!c.entity);
@@ -1003,8 +1149,8 @@ class PoubelleCard extends HTMLElement {
     const out = (state === 'eve' || state === 'today') && this._isOut();
     if (out) { pill = t(lang, 'card.out'); text = t(lang, 'card.out_txt'); }
     const cls = STATE_CLASS[out ? 'out' : state] ?? '';
-    q('ha-card').className = 'card ' + cls + (fill >= 0.6 && state !== 'emptied' && !out && !this._haz ? ' plein' : '') + (this._clickable() ? ' clickable' : '');
-    q('.name').textContent = this._c.name || (this._haz ? t(lang, 'card.hazardous') : this._bulky ? t(lang, 'card.bulky') : t(lang, `card.${this._bag ? 'bag' : 'bin'}.${this._bin}`));
+    q('ha-card').className = 'card ' + cls + (fill >= 0.6 && state !== 'emptied' && !out && !this._haz ? ' plein' : '') + (this._uk && state === 'unknown' ? ' inconnu' : '') + (this._clickable() ? ' clickable' : '');
+    q('.name').textContent = this._c.name || (this._haz ? t(lang, 'card.hazardous') : this._bulky ? t(lang, 'card.bulky') : this._uk && !this._uk.wheels ? t(lang, `editor.options.container.${this._c.container}`) : t(lang, `card.${this._bag ? 'bag' : 'bin'}.${this._bin}`));
     const p = q('.pill'); p.className = 'pill ' + cls; p.textContent = pill;
     q('.status').textContent = moved && state !== 'emptied' ? `${text} · ${t(lang, 'card.moved')}` : text;
     const place = this._haz && n != null && state !== 'emptied' ? this._stopText(n, dateLocale) : '', pe = q('.place');
@@ -1019,6 +1165,15 @@ class PoubelleCard extends HTMLElement {
       // the things to bring gather in front of the truck as the date gets closer
       const items = r.querySelectorAll('.hzi');
       items.forEach((g, i) => g.classList.toggle('off', f < (i + 1) / items.length - 0.02));
+      return;
+    }
+    if (this._uk) {
+      // the lid turns on its hinge at the back: seen from the front its edge rises and its inside shows, with the contents before it
+      const k = !out && f > 0.25 ? f : 0, u = this._uk, set = (x, v) => { const e = q(x); if (e) e.style.transform = v; };
+      set('.ukt', `translateY(${out ? u.hide : ((1 - f) ** 1.6 * u.hide).toFixed(1)}px)`);
+      set('.uklid', k ? `translateY(${(-k * u.lift).toFixed(1)}px)` : 'none');
+      set('.ukin', `scaleY(${k.toFixed(3)})`);
+      set('.ukdome', `scaleY(${(1 - Math.min(1, k * 1.6)).toFixed(3)})`);
       return;
     }
     if (this._bulky) {

@@ -3974,6 +3974,27 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  c.el.hass=hassOf([mk('sensor.n',1),mk('input_boolean.o','on')],'fr'); ok('#1095 follows the entity live',K(c).contains('sortie'),String(K(c)));
  c=N(1,'not_home',{out_state:'not_home'}); const c3=N(1,'on',{out_state:true}),c4=N(1,'on',{out_state:'not_home'}); ok('#1095 out_state',K(c).contains('sortie')&&K(c3).contains('sortie')&&K(c4).contains('veille'),String(K(c)));
  c=N(1,'on',{container:'hazardous'}); ok('#1095 hazardous truck: ignored',!K(c).contains('sortie'),String(K(c)));}
+// UK bins, food caddy and recycling box
+{const S={normal:[8],full:[4],tonight:[1],today:[0,{hour:23.99}],out:[1,{entity_out:'input_boolean.o'}],emptied:[0,{hour:0}],unknown:['unavailable']},UK=['uk_bin','uk_bin_slim','food_caddy','recycling_box'];
+ const P=(cfg,[n,x]=S.normal,lang='en')=>card('poubelle',{bin:'blue',entity:'sensor.n',interval:14,animations:false,...x,...cfg},[mk('sensor.n',n),mk('input_boolean.o','on')],lang),kill=c=>c.el.remove();
+ const CS=(c,q)=>{const e=c.sr.querySelector(q);return e?getComputedStyle(e):{}},fills=c=>['.uklid,.ukcover','.ukbody'].map(q=>c.sr.querySelector(q).querySelector(q[4]==='i'&&!c.sr.querySelector('.ukcover')?'.ukdome path':'path').getAttribute('fill')).join();
+ const look=c=>[['.ukt','transform'],['.uklid','transform'],['.ukin','transform'],['.ukhand','transform'],['.ukcover','opacity'],['.curb','opacity'],['.ukmoon','opacity'],['.ukbeacon','opacity'],['.fx','opacity'],['.spark','opacity'],['.uksvg','opacity'],['.uksvg','filter']].map(([q,p])=>CS(c,q)[p]??'').join('|');
+ const box=(c,q)=>{const r=c.sr.querySelector(q).getBoundingClientRect(),o=c.sr.querySelector('ha-card').getBoundingClientRect();return [r.left-o.left,r.top-o.top,r.width,r.height].map(v=>v.toFixed(1)).join()};
+ for(const container of UK){const looks={},sizes=new Set();
+  for(const s in S){const c=P({container},S[s]);looks[look(c)]=(looks[look(c)]||'')+s+' ';sizes.add(box(c,'.uksvg')+' '+box(c,'.ukbody'));kill(c);}
+  ok(`UK ${container}: the seven states all look different, without movement too`,Object.keys(looks).length===7,Object.values(looks).join('/'));
+  ok(`UK ${container}: same size and place in every state`,sizes.size===1,[...sizes].join(' / '));}
+ let c=P({container:'uk_bin'}),d=P({container:'uk_bin_slim'});ok('UK bins: the 140 l is narrower and as high',c.sr.querySelector('.ukbody').getBBox().width>d.sr.querySelector('.ukbody').getBBox().width*1.15&&Math.abs(c.sr.querySelector('.ukbody').getBBox().height-d.sr.querySelector('.ukbody').getBBox().height)<1);kill(c);kill(d);
+ const F=cfg=>{const x=P(cfg),r=fills(x);kill(x);return r},grey='#585f67',blue='#1f62b0',green='#2c6e3f',black='#2b2e33';
+ ok('UK bin: lid from bin, grey body',F({container:'uk_bin'})===blue+','+grey,F({container:'uk_bin'}));
+ ok('UK bin: full_color, body_color by name and as CSS colour',F({container:'uk_bin',full_color:true})===blue+','+blue&&F({container:'uk_bin',body_color:'green'})===blue+','+green&&F({container:'uk_bin',body_color:'#123456'})===blue+',#123456',F({container:'uk_bin',body_color:'green'}));
+ ok('UK caddy: one colour, or a lid of its own',F({container:'food_caddy'})===blue+','+blue&&F({container:'food_caddy',body_color:'black'})===blue+','+black,F({container:'food_caddy'}));
+ ok('UK box: black lid, or a lid of its own',F({container:'recycling_box'})===black+','+blue&&F({container:'recycling_box',body_color:'green'})===blue+','+green,F({container:'recycling_box'}));
+ c=P({container:'caddy'},S.normal,'fr');d=P({container:'box',bin:'orange',name:'Glass'});ok('UK caddy and box: names, aliases',c.sr.querySelector('.name').textContent==='Seau à biodéchets'&&d.sr.querySelector('.name').textContent==='Glass'&&!!d.sr.querySelector('.ukcover'),c.sr.querySelector('.name').textContent);kill(c);kill(d);
+ c=P({container:'uk_bin',animations:undefined},S.today);d=P({container:'uk_bin'},S.today);ok('UK bin: moves on pickup day, still with animations: false',(CS(c,'.bin').animationName==='hop'||matchMedia('(prefers-reduced-motion:reduce)').matches)&&CS(d,'.bin').animationName==='none',CS(c,'.bin').animationName+' '+CS(d,'.bin').animationName);kill(c);kill(d);
+ for(const container of [undefined,'bag','bulky','hazardous']){c=P({container,animations:undefined},S.unknown);ok('UK bins: nothing of them in '+(container||'the standard bin'),!/uk(svg|mode|mark|bin|lid)|inconnu/.test(c.sr.innerHTML)&&!c.sr.querySelector('ha-card').classList.contains('inconnu'));kill(c);}
+ const ed=document.createElement('appliance-poubelle-card-editor');document.body.appendChild(ed);const has=container=>{ed.setConfig({bin:'blue',days:[1],container});return ed._schema('en','en').some(x=>x.name==='body_color')};ed.hass=hassOf([],'en');
+ ok('UK bins: body colour in the editor, only for them',UK.every(has)&&!has('bag')&&!has(undefined));ed.remove();}
 // VMC double flux (#1098)
 {const Tm=(id,v,u='°C')=>mk(id,v,{unit_of_measurement:u,device_class:'temperature'}),K=c=>c.sr.querySelector('ha-card').classList,E=(c,i)=>c.sr.getElementById(i),TL=(c,k)=>c.sr.querySelector(`.tile[data-k=${k}]`),CH=(c,k)=>c.sr.querySelector(`[data-c=${k}]`);
  const A={entity_outdoor_temp:'sensor.o',entity_supply_temp:'sensor.s',entity_extract_temp:'sensor.e',entity_exhaust_temp:'sensor.x'},S=(o=2,s=18,e=22,x=6,...m)=>[Tm('sensor.o',o),Tm('sensor.s',s),Tm('sensor.e',e),Tm('sensor.x',x),...m];

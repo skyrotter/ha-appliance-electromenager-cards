@@ -2845,7 +2845,9 @@
         "red": "Červená popelnice",
         "purple": "Fialová popelnice",
         "burgundy": "Vínová popelnice",
-        "lime": "Limetková popelnice"
+        "lime": "Limetková popelnice",
+        "orange": "Oranžová popelnice",
+        "pink": "Růžová popelnice"
       },
       "bag": {
         "grey": "Šedý pytel",
@@ -2857,7 +2859,9 @@
         "red": "Červený pytel",
         "purple": "Fialový pytel",
         "burgundy": "Vínový pytel",
-        "lime": "Limetkový pytel"
+        "lime": "Limetkový pytel",
+        "orange": "Oranžový pytel",
+        "pink": "Růžový pytel"
       },
       "bulky": "Objemný odpad",
       "hazardous": "Nebezpečný odpad",
@@ -2913,7 +2917,8 @@
         "full_color": "Celá popelnice barevná",
         "language": "Jazyk",
         "entity_out": "Entita „popelnice je venku“",
-        "out_state": "Stav znamenající „venku“ (výchozí: on)"
+        "out_state": "Stav znamenající „venku“ (výchozí: on)",
+        "body_color": "Barva nádoby"
       },
       "helpers": {
         "entity": "Senzor, kalendář nebo input_datetime s dalším svozem. Nech prázdné pro použití plánu níže.",
@@ -2932,7 +2937,11 @@
           "wheelie_bin": "Popelnice na kolečkách",
           "bag": "Pytel na odpadky",
           "bulky": "Objemný odpad",
-          "hazardous": "Nebezpečný odpad"
+          "hazardous": "Nebezpečný odpad",
+          "uk_bin": "Britská popelnice (240 l)",
+          "uk_bin_slim": "Britská popelnice, úzká (140 l)",
+          "food_caddy": "Kbelík na zbytky jídla",
+          "recycling_box": "Box na tříděný odpad"
         },
         "weeks": {
           "all": "Každý týden",

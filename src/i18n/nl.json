@@ -3134,7 +3134,9 @@
         "red": "Rode container",
         "purple": "Paarse container",
         "burgundy": "Bordeauxrode container",
-        "lime": "Limoengroene container"
+        "lime": "Limoengroene container",
+        "orange": "Oranje container",
+        "pink": "Roze container"
       },
       "bag": {
         "grey": "Grijze zak",
@@ -3146,7 +3148,9 @@
         "red": "Rode zak",
         "purple": "Paarse zak",
         "burgundy": "Bordeauxrode zak",
-        "lime": "Limoengroene zak"
+        "lime": "Limoengroene zak",
+        "orange": "Oranje zak",
+        "pink": "Roze zak"
       },
       "bulky": "Grofvuil",
       "hazardous": "Chemokar",
@@ -3202,7 +3206,8 @@
         "full_color": "Volledig gekleurde container",
         "language": "Taal",
         "entity_out": "Entiteit ‘bak staat buiten’",
-        "out_state": "Status die ‘buiten’ betekent (standaard: on)"
+        "out_state": "Status die ‘buiten’ betekent (standaard: on)",
+        "body_color": "Kleur van de bak"
       },
       "helpers": {
         "entity": "Sensor, kalender of input_datetime met de volgende ophaling. Laat leeg om de planning hieronder te gebruiken.",
@@ -3221,7 +3226,11 @@
           "wheelie_bin": "Kliko",
           "bag": "Vuilniszak",
           "bulky": "Grofvuil",
-          "hazardous": "Chemokar"
+          "hazardous": "Chemokar",
+          "uk_bin": "Britse kliko (240 l)",
+          "uk_bin_slim": "Britse kliko, smal (140 l)",
+          "food_caddy": "Gft-emmer",
+          "recycling_box": "Recyclingbak"
         },
         "weeks": {
           "all": "Elke week",

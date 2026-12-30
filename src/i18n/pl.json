@@ -2933,7 +2933,9 @@
         "red": "Czerwony pojemnik",
         "purple": "Fioletowy pojemnik",
         "burgundy": "Bordowy pojemnik",
-        "lime": "Limonkowy pojemnik"
+        "lime": "Limonkowy pojemnik",
+        "orange": "Pomarańczowy pojemnik",
+        "pink": "Różowy pojemnik"
       },
       "bag": {
         "grey": "Szary worek",
@@ -2945,7 +2947,9 @@
         "red": "Czerwony worek",
         "purple": "Fioletowy worek",
         "burgundy": "Bordowy worek",
-        "lime": "Limonkowy worek"
+        "lime": "Limonkowy worek",
+        "orange": "Pomarańczowy worek",
+        "pink": "Różowy worek"
       },
       "bulky": "Odpady wielkogabarytowe",
       "hazardous": "Odpady niebezpieczne",
@@ -3001,7 +3005,8 @@
         "full_color": "Cały pojemnik w kolorze",
         "language": "Język",
         "entity_out": "Encja „kosz wystawiony”",
-        "out_state": "Stan oznaczający „wystawiony” (domyślnie: on)"
+        "out_state": "Stan oznaczający „wystawiony” (domyślnie: on)",
+        "body_color": "Kolor korpusu"
       },
       "helpers": {
         "entity": "Czujnik, kalendarz lub input_datetime z następnym odbiorem. Zostaw puste, aby użyć harmonogramu poniżej.",
@@ -3020,7 +3025,11 @@
           "wheelie_bin": "Pojemnik na kółkach",
           "bag": "Worek na śmieci",
           "bulky": "Odpady wielkogabarytowe",
-          "hazardous": "Odpady niebezpieczne"
+          "hazardous": "Odpady niebezpieczne",
+          "uk_bin": "Brytyjski pojemnik (240 l)",
+          "uk_bin_slim": "Brytyjski pojemnik, wąski (140 l)",
+          "food_caddy": "Wiaderko na resztki jedzenia",
+          "recycling_box": "Skrzynka na surowce wtórne"
         },
         "weeks": {
           "all": "Co tydzień",

@@ -3948,7 +3948,9 @@
         "red": "Cubo rojo",
         "purple": "Cubo morado",
         "burgundy": "Cubo burdeos",
-        "lime": "Cubo verde lima"
+        "lime": "Cubo verde lima",
+        "orange": "Cubo naranja",
+        "pink": "Cubo rosa"
       },
       "bag": {
         "grey": "Bolsa gris",
@@ -3960,7 +3962,9 @@
         "red": "Bolsa roja",
         "purple": "Bolsa morada",
         "burgundy": "Bolsa burdeos",
-        "lime": "Bolsa verde lima"
+        "lime": "Bolsa verde lima",
+        "orange": "Bolsa naranja",
+        "pink": "Bolsa rosa"
       },
       "bulky": "Voluminosos",
       "hazardous": "Residuos peligrosos",
@@ -4016,7 +4020,8 @@
         "full_color": "Cubo totalmente coloreado",
         "language": "Idioma",
         "entity_out": "Entidad «cubo fuera»",
-        "out_state": "Estado que significa «fuera» (por defecto: on)"
+        "out_state": "Estado que significa «fuera» (por defecto: on)",
+        "body_color": "Color del cuerpo"
       },
       "helpers": {
         "entity": "Sensor, calendario o input_datetime con la próxima recogida. Déjalo vacío para usar la programación de abajo.",
@@ -4035,7 +4040,11 @@
           "wheelie_bin": "Contenedor con ruedas",
           "bag": "Bolsa de basura",
           "bulky": "Voluminosos",
-          "hazardous": "Residuos peligrosos"
+          "hazardous": "Residuos peligrosos",
+          "uk_bin": "Contenedor británico (240 l)",
+          "uk_bin_slim": "Contenedor británico estrecho (140 l)",
+          "food_caddy": "Cubo de restos de comida",
+          "recycling_box": "Caja de reciclaje"
         },
         "weeks": {
           "all": "Cada semana",
