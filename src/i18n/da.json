@@ -3197,7 +3197,9 @@
       "unknown": "Ukendt dato",
       "moved": "flyttet (helligdag)",
       "warn_no_holiday_calendar": "Ingen helligdagskalender fundet: tilføj integrationen Holiday",
-      "warn_no_workday_calendar": "Ingen arbejdsdagskalender fundet: tilføj integrationen Workday"
+      "warn_no_workday_calendar": "Ingen arbejdsdagskalender fundet: tilføj integrationen Workday",
+      "out": "Sat ud",
+      "out_txt": "Sat ud, klar til afhentning ✅"
     },
     "editor": {
       "labels": {
@@ -3227,7 +3229,9 @@
         "show_status": "Statustekst",
         "theme_background": "HA-temabaggrund",
         "full_color": "Helt farvet beholder",
-        "language": "Sprog"
+        "language": "Sprog",
+        "entity_out": "Enhed for „spanden er sat ud“",
+        "out_state": "Tilstand der betyder „sat ud“ (standard: on)"
       },
       "helpers": {
         "entity": "Sensor, kalender eller input_datetime med næste afhentning. Lad stå tomt for at bruge planen nedenfor.",
@@ -3238,7 +3242,8 @@
         "holiday_calendar": "Kalender fra integrationen Holiday. Findes automatisk, hvis tom.",
         "workday_calendar": "Kalender fra integrationen Workday, bruges af \"næste arbejdsdag\". Findes automatisk, hvis tom.",
         "hour": "Tidspunktet, hvor renovationsbilen kommer; derefter vises beholderen som tømt.",
-        "interval": "Bruges kun med en sensor-entitet til at estimere fyldningsgraden."
+        "interval": "Bruges kun med en sensor-entitet til at estimere fyldningsgraden.",
+        "entity_out": "Kontakt, input_boolean eller sensor: når den er aktiv, viser kortet „Sat ud“ fra dagen før, til bilen kommer."
       },
       "options": {
         "container": {

@@ -3909,7 +3909,9 @@
       "unknown": "Data desconhecida",
       "moved": "adiada (feriado)",
       "warn_no_holiday_calendar": "Nenhum calendário de feriados encontrado: adicione a integração Holiday",
-      "warn_no_workday_calendar": "Nenhum calendário de dias úteis encontrado: adicione a integração Workday"
+      "warn_no_workday_calendar": "Nenhum calendário de dias úteis encontrado: adicione a integração Workday",
+      "out": "Na rua",
+      "out_txt": "Na rua, pronto para a recolha ✅"
     },
     "editor": {
       "labels": {
@@ -3939,7 +3941,9 @@
         "show_status": "Texto de estado",
         "theme_background": "Fundo do tema do HA",
         "full_color": "Contentor totalmente colorido",
-        "language": "Idioma"
+        "language": "Idioma",
+        "entity_out": "Entidade «contentor na rua»",
+        "out_state": "Estado que significa «na rua» (predefinição: on)"
       },
       "helpers": {
         "entity": "Sensor, calendário ou input_datetime com a próxima recolha. Deixe vazio para usar o horário abaixo.",
@@ -3950,7 +3954,8 @@
         "holiday_calendar": "Calendário da integração Holiday. Encontrado automaticamente se vazio.",
         "workday_calendar": "Calendário da integração Workday, usado por «próximo dia útil». Encontrado automaticamente se vazio.",
         "hour": "Hora a que o camião passa; depois dela, o contentor aparece como esvaziado.",
-        "interval": "Usado apenas com uma entidade sensor, para estimar o nível de enchimento."
+        "interval": "Usado apenas com uma entidade sensor, para estimar o nível de enchimento.",
+        "entity_out": "Interruptor, input_boolean ou sensor: quando ativo, o cartão mostra «Na rua» desde a véspera até o camião passar."
       },
       "options": {
         "container": {

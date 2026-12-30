@@ -2979,7 +2979,9 @@
       "unknown": "Ukjent dato",
       "moved": "flyttet (helligdag)",
       "warn_no_holiday_calendar": "Ingen helligdagskalender funnet: legg til integrasjonen Holiday",
-      "warn_no_workday_calendar": "Ingen arbeidsdagskalender funnet: legg til integrasjonen Workday"
+      "warn_no_workday_calendar": "Ingen arbeidsdagskalender funnet: legg til integrasjonen Workday",
+      "out": "Satt ut",
+      "out_txt": "Satt ut, klar for henting ✅"
     },
     "editor": {
       "labels": {
@@ -3009,7 +3011,9 @@
         "show_status": "Statustekst",
         "theme_background": "HA-temabakgrunn",
         "full_color": "Helt farget beholder",
-        "language": "Språk"
+        "language": "Språk",
+        "entity_out": "Enhet for «dunken er satt ut»",
+        "out_state": "Tilstand som betyr «satt ut» (standard: on)"
       },
       "helpers": {
         "entity": "Sensor, kalender eller input_datetime med neste henting. La stå tomt for å bruke planen nedenfor.",
@@ -3020,7 +3024,8 @@
         "holiday_calendar": "Kalender fra integrasjonen Holiday. Finnes automatisk hvis tom.",
         "workday_calendar": "Kalender fra integrasjonen Workday, brukt av «neste arbeidsdag». Finnes automatisk hvis tom.",
         "hour": "Tidspunktet renovasjonsbilen kommer; etter det vises beholderen som tømt.",
-        "interval": "Brukes bare med en sensor-entitet, for å anslå fyllingsgraden."
+        "interval": "Brukes bare med en sensor-entitet, for å anslå fyllingsgraden.",
+        "entity_out": "Bryter, input_boolean eller sensor: når den er aktiv, viser kortet «Satt ut» fra dagen før til bilen kommer."
       },
       "options": {
         "container": {

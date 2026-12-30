@@ -3077,7 +3077,9 @@
       "unknown": "Ismeretlen dátum",
       "moved": "áthelyezve (munkaszüneti nap)",
       "warn_no_holiday_calendar": "Nem található ünnepnapi naptár: add hozzá a Holiday integrációt",
-      "warn_no_workday_calendar": "Nem található munkanapi naptár: add hozzá a Workday integrációt"
+      "warn_no_workday_calendar": "Nem található munkanapi naptár: add hozzá a Workday integrációt",
+      "out": "Kint",
+      "out_txt": "Kint van, elszállításra kész ✅"
     },
     "editor": {
       "labels": {
@@ -3107,7 +3109,9 @@
         "show_status": "Állapotszöveg",
         "theme_background": "HA-téma háttere",
         "full_color": "Teljesen színes kuka",
-        "language": "Nyelv"
+        "language": "Nyelv",
+        "entity_out": "„A kuka kint van” entitás",
+        "out_state": "A „kint” jelentésű állapot (alapértelmezett: on)"
       },
       "helpers": {
         "entity": "Érzékelő, naptár vagy input_datetime a következő szállítással. Hagyd üresen az alábbi ütemezés használatához.",
@@ -3118,7 +3122,8 @@
         "holiday_calendar": "A Holiday integráció naptára. Üresen hagyva automatikusan megkeresi.",
         "workday_calendar": "A Workday integráció naptára, a „következő munkanap” használja. Üresen hagyva automatikusan megkeresi.",
         "hour": "Az idő, amikor a szemetesautó jön; utána a kuka kiürítettként jelenik meg.",
-        "interval": "Csak érzékelő entitással használatos, a telítettség becsléséhez."
+        "interval": "Csak érzékelő entitással használatos, a telítettség becsléséhez.",
+        "entity_out": "Kapcsoló, input_boolean vagy érzékelő: ha aktív, a kártya az előző naptól az autó érkezéséig a „Kint” állapotot mutatja."
       },
       "options": {
         "container": {

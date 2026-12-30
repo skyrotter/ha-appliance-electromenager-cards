@@ -2809,7 +2809,9 @@
       "unknown": "Neznámé datum",
       "moved": "posunuto (státní svátek)",
       "warn_no_holiday_calendar": "Nenalezen kalendář svátků: přidej integraci Holiday",
-      "warn_no_workday_calendar": "Nenalezen kalendář pracovních dnů: přidej integraci Workday"
+      "warn_no_workday_calendar": "Nenalezen kalendář pracovních dnů: přidej integraci Workday",
+      "out": "Venku",
+      "out_txt": "Venku, připraveno k odvozu ✅"
     },
     "editor": {
       "labels": {
@@ -2839,7 +2841,9 @@
         "show_status": "Text stavu",
         "theme_background": "Pozadí motivu HA",
         "full_color": "Celá popelnice barevná",
-        "language": "Jazyk"
+        "language": "Jazyk",
+        "entity_out": "Entita „popelnice je venku“",
+        "out_state": "Stav znamenající „venku“ (výchozí: on)"
       },
       "helpers": {
         "entity": "Senzor, kalendář nebo input_datetime s dalším svozem. Nech prázdné pro použití plánu níže.",
@@ -2850,7 +2854,8 @@
         "holiday_calendar": "Kalendář z integrace Holiday. Pokud je prázdné, najde se automaticky.",
         "workday_calendar": "Kalendář z integrace Workday, používaný volbou „další pracovní den“. Pokud je prázdné, najde se automaticky.",
         "hour": "Čas, kdy přijede popelářské auto; poté se nádoba zobrazí jako vyvezená.",
-        "interval": "Používá se jen se senzorem, k odhadu naplnění."
+        "interval": "Používá se jen se senzorem, k odhadu naplnění.",
+        "entity_out": "Spínač, input_boolean nebo senzor: když je aktivní, karta ukazuje „Venku“ ode dne před svozem do příjezdu vozu."
       },
       "options": {
         "container": {

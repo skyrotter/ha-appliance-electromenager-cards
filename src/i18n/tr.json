@@ -3974,7 +3974,9 @@
       "unknown": "Tarih bilinmiyor",
       "moved": "kaydırıldı (resmi tatil)",
       "warn_no_holiday_calendar": "Tatil takvimi bulunamadı: Holiday entegrasyonunu ekleyin",
-      "warn_no_workday_calendar": "İş günü takvimi bulunamadı: Workday entegrasyonunu ekleyin"
+      "warn_no_workday_calendar": "İş günü takvimi bulunamadı: Workday entegrasyonunu ekleyin",
+      "out": "Dışarıda",
+      "out_txt": "Dışarıda, toplanmaya hazır ✅"
     },
     "editor": {
       "labels": {
@@ -4004,7 +4006,9 @@
         "show_status": "Durum metni",
         "theme_background": "HA tema arka planı",
         "full_color": "Tamamen renkli kutu",
-        "language": "Dil"
+        "language": "Dil",
+        "entity_out": "“Çöp kutusu dışarıda” varlığı",
+        "out_state": "“Dışarıda” anlamına gelen durum (varsayılan: on)"
       },
       "helpers": {
         "entity": "Sonraki toplamayı veren sensor, calendar veya input_datetime. Aşağıdaki programı kullanmak için boş bırakın.",
@@ -4015,7 +4019,8 @@
         "holiday_calendar": "Holiday entegrasyonundan takvim. Boş bırakılırsa otomatik bulunur.",
         "workday_calendar": "“sonraki iş günü” için Workday entegrasyonundan takvim. Boş bırakılırsa otomatik bulunur.",
         "hour": "Kamyonun geldiği saat; sonrasında kutu boşaltılmış olarak gösterilir.",
-        "interval": "Doluluk seviyesini tahmin etmek için yalnızca sensör varlığıyla kullanılır."
+        "interval": "Doluluk seviyesini tahmin etmek için yalnızca sensör varlığıyla kullanılır.",
+        "entity_out": "Anahtar, input_boolean veya sensör: etkinken kart, önceki günden kamyon gelene kadar “Dışarıda” gösterir."
       },
       "options": {
         "container": {

@@ -3974,7 +3974,9 @@
       "unknown": "Date inconnue",
       "moved": "décalée (jour férié)",
       "warn_no_holiday_calendar": "Aucun calendrier de jours fériés : ajoute l'intégration Holiday",
-      "warn_no_workday_calendar": "Aucun calendrier de jours ouvrés : ajoute l'intégration Workday"
+      "warn_no_workday_calendar": "Aucun calendrier de jours ouvrés : ajoute l'intégration Workday",
+      "out": "Sortie",
+      "out_txt": "Sortie, prête pour le ramassage ✅"
     },
     "editor": {
       "labels": {
@@ -4004,7 +4006,9 @@
         "show_status": "Texte de statut",
         "theme_background": "Fond du thème HA",
         "full_color": "Bac entièrement coloré",
-        "language": "Langue"
+        "language": "Langue",
+        "entity_out": "Entité « poubelle sortie »",
+        "out_state": "État qui veut dire « sortie » (on par défaut)"
       },
       "helpers": {
         "entity": "Capteur, calendrier ou input_datetime donnant la prochaine collecte. Laisser vide pour utiliser le planning ci-dessous.",
@@ -4015,7 +4019,8 @@
         "holiday_calendar": "Calendrier de l'intégration Holiday. Trouvé automatiquement si vide.",
         "workday_calendar": "Calendrier de l'intégration Workday, utilisé par « jour ouvré suivant ». Trouvé automatiquement si vide.",
         "hour": "Heure de passage du camion ; ensuite la poubelle apparaît vidée.",
-        "interval": "Utilisé seulement avec une entité capteur, pour estimer le remplissage."
+        "interval": "Utilisé seulement avec une entité capteur, pour estimer le remplissage.",
+        "entity_out": "Interrupteur, input_boolean ou capteur : quand il est actif, la carte affiche « Sortie » de la veille jusqu'au passage du camion."
       },
       "options": {
         "container": {

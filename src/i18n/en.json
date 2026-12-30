@@ -3974,7 +3974,9 @@
       "unknown": "Unknown date",
       "moved": "moved (public holiday)",
       "warn_no_holiday_calendar": "No holiday calendar found: add the Holiday integration",
-      "warn_no_workday_calendar": "No workday calendar found: add the Workday integration"
+      "warn_no_workday_calendar": "No workday calendar found: add the Workday integration",
+      "out": "Out",
+      "out_txt": "Out, ready for pickup ✅"
     },
     "editor": {
       "labels": {
@@ -4004,7 +4006,9 @@
         "show_status": "Status text",
         "theme_background": "HA theme background",
         "full_color": "Fully coloured bin",
-        "language": "Language"
+        "language": "Language",
+        "entity_out": "“Bin is out” entity",
+        "out_state": "State meaning “out” (default: on)"
       },
       "helpers": {
         "entity": "Sensor, calendar or input_datetime giving the next pickup. Leave empty to use the schedule below.",
@@ -4015,7 +4019,8 @@
         "holiday_calendar": "Calendar from the Holiday integration. Found automatically if left empty.",
         "workday_calendar": "Calendar from the Workday integration, used by “next work day”. Found automatically if left empty.",
         "hour": "Time the truck comes; after it the bin shows as emptied.",
-        "interval": "Only used with a sensor entity, to estimate the fill level."
+        "interval": "Only used with a sensor entity, to estimate the fill level.",
+        "entity_out": "Switch, input_boolean or sensor: when active, the card shows “Out” from the day before until the truck comes."
       },
       "options": {
         "container": {

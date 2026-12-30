@@ -3676,6 +3676,16 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  ok('#1087 mini-pc space: decimal units kept, % computed without its sensor',c.s[0]==='750 Go utilisés · 250 Go libres'&&/^75/.test(c.b[0])&&/^74/.test(c.b[1])&&c.sr.getElementById('mp-vdsk').textContent==='75',c.s.join('|')+' '+c.b.join('|'));
  c=L({entity:'sensor.p',used:'sensor.u',available:'sensor.a'});
  ok('#1087 mini-pc space: a single volume with space gets its bar',c.s.join()===w&&c.sr.querySelector('.tile[data-k=disk]').classList.contains('hide'),c.s.join('|'));}
+// poubelle : déjà sortie (entity_out), de la veille au passage du camion seulement (#1095)
+{const N=(d,v='on',cfg={})=>card('poubelle',{bin:'yellow',entity:'sensor.n',hour:23.99,entity_out:'input_boolean.o',...cfg},[mk('sensor.n',d),mk('input_boolean.o',v)]),K=c=>c.sr.querySelector('ha-card').classList,T=c=>c.sr.querySelector('.pill').textContent+'|'+c.sr.querySelector('.status').textContent;
+ let c=N(1); ok('#1095 bin out the day before: text, class, lid closed',K(c).contains('sortie')&&!K(c).contains('veille')&&!K(c).contains('plein')&&T(c)==='Sortie|Sortie, prête pour le ramassage ✅'&&c.sr.querySelector('.lid').style.transform==='none',T(c)+' '+K(c));
+ c=N(0); ok('#1095 bin out on pickup day',K(c).contains('sortie')&&!K(c).contains('jour'),String(K(c)));
+ c=N(0,'on',{hour:0}); ok('#1095 after the truck: emptied wins',K(c).contains('videe')&&!K(c).contains('sortie'),String(K(c)));
+ c=N(4); ok('#1095 left on: nothing on the other days',!K(c).contains('sortie')&&!/Sortie/.test(T(c)),T(c));
+ c=N(1,'off'); const c2=N(1,'unavailable'); ok('#1095 off / unavailable: still to put out',K(c).contains('veille')&&K(c2).contains('veille'),T(c));
+ c.el.hass=hassOf([mk('sensor.n',1),mk('input_boolean.o','on')],'fr'); ok('#1095 follows the entity live',K(c).contains('sortie'),String(K(c)));
+ c=N(1,'not_home',{out_state:'not_home'}); const c3=N(1,'on',{out_state:true}),c4=N(1,'on',{out_state:'not_home'}); ok('#1095 out_state',K(c).contains('sortie')&&K(c3).contains('sortie')&&K(c4).contains('veille'),String(K(c)));
+ c=N(1,'on',{container:'hazardous'}); ok('#1095 hazardous truck: ignored',!K(c).contains('sortie'),String(K(c)));}
 // devise des coûts : celle de Home Assistant, avec son symbole (#1071)
 {
  const all=['sliding-gate','swing-gate','barrier','garage-door','diesel-heater','fan-heater','gas-boiler','heated-blanket','inflatable-spa','jacuzzi','oil-furnace','portable-ac','water-pump','sauna','underfloor-heating','electric-meter','gas-meter','water-meter','pellet-boiler','ev-charger','water-valve','energy-monitor','tankless-water-heater','oven-hob','solarbank','aquarium','linky'];
