@@ -15,7 +15,7 @@ ApplianceCardBase.prototype._render = function (m) {
     "wrap", c.layout === "split" ? "layout-split" : "", `k-${kind}`, `st-${m.status}`, m.status === "self_test" ? "st-heating" : "", unknown ? "is-unknown" : "", `accent-${m.accent || this._def.accent}`,
     active ? "active" : "", kind === "generic" && c.dim_when_off === false ? "no-dim" : "", m.dual ? "dual" : "", m.bk ? "has-bk" : "", m.active2 ? "active2" : "", m.phase ? `ph-${m.phase}` : "",
     m.alerts.length ? "alert" : "", isOn(m.door) ? "door-open" : "", m.leak ? "leak" : "", isOn(m.fdoor) ? "fz-open" : "",
-    m.alerts.includes("too_warm") ? "warm" : "", m.alerts.includes("humid") ? "humid" : "", kind === "smart_plug" ? this._indClasses() : "", c.animations === false ? "no-anim" : c.animations === true ? "force-anim" : "", m.lights ? "lights-on" : "", kind === "ceiling_fan" && c.show_light === false ? "no-light" : "", m.solarHeat ? "solar-heat" : "", hideWouldApply ? "would-hide" : "", m.acMode ? `mode-${m.acMode}` : "", m.osc ? "osc" : "", m.xbMedia ? `xb-${m.xbMedia}` : "", m.vxDir ? `vx-${m.vxDir}` : kind === "vmc" ? "vx-extract" : "", m.vxSpeed ? `vx-s${m.vxSpeed}` : "",
+    m.alerts.includes("too_warm") ? "warm" : "", m.alerts.includes("humid") ? "humid" : "", kind === "smart_plug" ? this._indClasses() : "", c.animations === false ? "no-anim" : c.animations === true ? "force-anim" : "", m.lights ? "lights-on" : "", kind === "ceiling_fan" && c.show_light === false ? "no-light" : "", m.solarHeat ? "solar-heat" : "", hideWouldApply ? "would-hide" : "", m.acMode ? `mode-${m.acMode}` : "", m.osc ? "osc" : "", m.xbMedia ? `xb-${m.xbMedia}` : "", m.vxDir ? `vx-${m.vxDir}` : kind === "vmc" ? "vx-extract" : "", m.vxSpeed ? `vx-s${m.vxSpeed}` : "", kind === "printer_3d" ? p3Classes(m) : "",
   ].filter(Boolean).join(" ");
 
   // illustration dynamic parts
@@ -272,10 +272,12 @@ ApplianceCardBase.prototype._render = function (m) {
     const act = (m.ams || []).find((x) => x.active && x.color);
     wrap.style.setProperty("--fil", c.filament_color || (act ? act.color : "#ff8a1f"));
     // bobines de l'AMS sur la photo de la P1S (les quatre premières)
-    if ((m.ams || []).length) sr.querySelectorAll(".p1-sp").forEach((g, i) => {
+    if ((m.ams || []).length) sr.querySelectorAll(".p1-sp").forEach((g, n) => {
+      const i = (Number((g.getAttribute("class").match(/p1-sp(\d+)/) || [])[1]) || n + 1) - 1; // numéro de l'emplacement, quel que soit l'ordre du dessin
       const x = m.ams[i]; g.classList.toggle("empty", !x || x.empty || !x.color); g.classList.toggle("act", !!x && x.active);
       if (x && x.color) wrap.style.setProperty(`--ams${i + 1}`, x.color);
     });
+    p3Fans(sr, m);
   }
   if (FIT_KINDS.includes(kind)) {
     // durée d'un tour de pédalier (ou d'un coup de rame) : cadence si elle est fournie, sinon la puissance (max_power = effort maximal)
@@ -343,6 +345,7 @@ ApplianceCardBase.prototype._render = function (m) {
   if (unknown) statusTxt = tr(hass, "ams_unknown");
   if (m.xbMedia === "paused" || (m.xbMedia && m.status === "screen_on")) statusTxt = tr(hass, m.xbMedia);
   if (m.phaseText) statusTxt = m.phaseText; // capteur de phase (#1076) : son nom exact
+  if (m.offline && !m.phaseText) statusTxt = tr(hass, "printer_offline");
   // state_labels : texte perso par état (clé = état calculé, ou phase du cycle), prioritaire sur la traduction
   const sl = c.state_labels && typeof c.state_labels === "object" ? c.state_labels : null;
   if (sl) {
@@ -364,6 +367,7 @@ ApplianceCardBase.prototype._render = function (m) {
   if ((kind === "ps5" || kind === "xbox_one") && m.game) statusTxt += ` · ${m.game}`;
   const spOn = kind === "smart_speaker" && ["playing", "paused", "muted"].includes(m.status);
   if (spOn && m.app) statusTxt += ` · ${m.app}`;
+  if (m.stageEnt) statusTxt += ` · ${stateText(hass, m.stageEnt).replace(/_/g, " ")}`; // imprimante 3D : étape en cours
   if (m.solarHeat && active) statusTxt += ` · ${tr(hass, "solar_surplus")}`;
   const prog = m.program && active && !BAD.includes(String(m.program.state).toLowerCase()) ? stateText(hass, m.program) : "";
   let sub = "";
@@ -971,6 +975,12 @@ ApplianceCardBase.prototype._render = function (m) {
     if (kind === "water_heater" && c.leak && c.show_leak !== false && hass.states[c.leak]) tile(m.leak ? "mdi:water-alert" : "mdi:water-check-outline", tr(hass, m.leak ? "leak_wet" : "leak_dry"), lb("leak"), c.leak, m.leak ? "warn" : "");
     if (kind === "ac_split" && m.humidity != null) tile("mdi:water-percent", `${fmtNum(hass, m.humidity, 0, 0, c.humidity || c.entity)} %`, lb("humidity"), c.humidity || c.entity);
     if (kind === "towel_dryer" && m.humidity != null) tile("mdi:water-percent", `${fmtNum(hass, m.humidity, 0, 0, c.humidity || c.entity)} %`, lb("humidity"), c.humidity || c.entity);
+  }
+  if (kind === "printer_3d") {
+    m.fans.forEach((f) => tile("mdi:fan", f.v == null ? "—" : `${fmtNum(hass, f.v, 0, 0, f.id)} %`, lb(`fan_${f.role}`), f.id));
+    m.amsHum.forEach((h) => tile("mdi:water-percent", h.v == null ? "—" : `${fmtNum(hass, h.v, 0, 0, h.id)}${h.pct ? " %" : " / 5"}`, lb("ams_humidity"), h.id, h.lv > 3 ? "warn" : ""));
+    p3List(c.ams_temperature).forEach((id) => { const v = num(hass.states[id]); tile("mdi:thermometer", v == null ? "—" : `${fmtNum(hass, v, 0, 0, id)} ${m.tempUnit}`, lb("ams_temperature"), id); });
+    p3List(c.ams_drying_time).forEach((id) => { const v = m.amsDry ? parseRemaining(hass.states[id]) : null; tile("mdi:hair-dryer", v > 0 ? fmtDuration(v) : "—", lb("ams_drying_time"), id); });
   }
   if (m.remaining != null && m.remaining > 0 && active && kind !== "water_heater" && !m.bk) tile("mdi:timer-sand", `${m.estimated ? "≈ " : ""}${fmtDuration(m.remaining)}`, lb("remaining"), c.remaining);
   else if (kind === "printer_3d" && c.remaining) tile("mdi:timer-sand", "—", lb("remaining"), c.remaining);
