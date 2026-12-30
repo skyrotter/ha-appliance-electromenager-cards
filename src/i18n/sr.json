@@ -628,7 +628,10 @@
     "f_camera": "Камера",
     "pages_printed": "Стране",
     "f_page_counter": "Сензор бројача страна",
-    "ams_unknown": "Непознато"
+    "ams_unknown": "Непознато",
+    "f_ambilight": "Ентитет Ambilight (светло иза телевизора)",
+    "f_ambilight_sides": "Стране Ambilight",
+    "f_ambilight_mode": "Боје Ambilight"
   },
   "aquarium": {
     "power": "Снага",

@@ -3710,6 +3710,17 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  c.el.remove();c=card('heat-recovery',{entity:'climate.v',entity_mode:'select.m',entity_defrost:'binary_sensor.d'},[mk('climate.v','fan_only',{fan_modes:['low','high'],fan_mode:'low'}),mk('select.m','Eco',{options:['Eco','Party']}),mk('binary_sensor.d','on')]); const s2=[...c.sr.querySelectorAll('#hrctl select')];
  ok('#1098 hrv: climate fan modes and mode select, defrost',s2.length===2&&s2[0].value==='low'&&s2[1].value==='Eco'&&K(c).contains('s-defrost'),s2.map(e=>e.value).join()+K(c));
  s2[1].value='Party'; s2[1].dispatchEvent(new Event('change',{bubbles:true})); ok('#1098 hrv: mode select service',/"select","select_option",\{"entity_id":"select.m","option":"Party"/.test(calls(c)),calls(c)); c.el.remove();}
+// télé : Ambilight (#1100)
+{const TV=(st,l,cfg={},a={})=>card('tv',{entity:'media_player.tv',ambilight:'light.a',...cfg},[mk('media_player.tv',st),mk('light.a',l,a)]),V=(c,k)=>c.wrap.style.getPropertyValue(k),G=c=>c.sr.querySelector('.tv-ambi'),op=c=>{G(c).style.transition='none';return +getComputedStyle(G(c)).opacity;};
+ let c=TV('on','on',{},{brightness:255}); ok('#1100 ambilight on: glow, 3 sides, 3 colour sets',has(c,'ambi-on')&&op(c)===1&&G(c).querySelectorAll('.tv-am').length===3&&G(c).querySelectorAll('.tv-am0 ellipse').length===10,c.wrap.className+op(c));
+ ok('#1100 ambilight: drawn behind the TV',!!(G(c).compareDocumentPosition(c.sr.querySelector('.tv-content'))&4));
+ c=TV('on','off'); const o1=op(c); c=TV('standby','on'); const o2=op(c); c=TV('off','on'); const o3=op(c); c=TV('on','unavailable'); const o4=op(c); ok('#1100 ambilight off / TV standby / TV off / unavailable: no glow',o1===0&&o2===0&&o3===0&&o4===0,[o1,o2,o3,o4].join());
+ c=TV('on','on',{ambilight_sides:4,style:'stand'},{brightness:51}); ok('#1100 ambilight: 4 sides, follows the brightness',G(c).querySelectorAll('.tv-am0 ellipse').length===14&&V(c,'--ambi')==='0.48',V(c,'--ambi'));
+ c=TV('on','on',{ambilight_mode:'light'},{rgb_color:[10,200,30]}); ok('#1100 ambilight: colour of the light',G(c).querySelectorAll('.tv-am').length===1&&V(c,'--ambi-c')==='rgb(10,200,30)'&&getComputedStyle(G(c).querySelector('stop')).stopColor==='rgb(10, 200, 30)',getComputedStyle(G(c).querySelector('stop')).stopColor);
+ c=card('tv',{entity:'media_player.tv',ambilight:true},[mk('media_player.tv','on')]); ok('#1100 ambilight: true = on with the TV',has(c,'ambi-on')&&op(c)===1);
+ c=card('tv',{entity:'media_player.tv'},[mk('media_player.tv','on')]); ok('#1100 no option: nothing changes',!G(c)&&!has(c,'ambi-on'));
+ c=card('tv',{entity:'media_player.tv',model:'projector',ambilight:true},[mk('media_player.tv','on')]); ok('#1100 projector: no ambilight',!G(c));
+ c=TV('on','off'); c.el.hass=hassOf([mk('media_player.tv','on'),mk('light.a','on')],'fr'); ok('#1100 ambilight follows the entity live',c.sr.getElementById('wrap').classList.contains('ambi-on'));}
 // devise des coûts : celle de Home Assistant, avec son symbole (#1071)
 {
  const all=['sliding-gate','swing-gate','barrier','garage-door','diesel-heater','fan-heater','gas-boiler','heated-blanket','inflatable-spa','jacuzzi','oil-furnace','portable-ac','water-pump','sauna','underfloor-heating','electric-meter','gas-meter','water-meter','pellet-boiler','ev-charger','water-valve','energy-monitor','tankless-water-heater','oven-hob','solarbank','aquarium','linky'];

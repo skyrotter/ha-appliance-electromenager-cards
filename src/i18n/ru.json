@@ -628,7 +628,10 @@
     "f_camera": "Камера",
     "pages_printed": "Страницы",
     "f_page_counter": "Датчик счётчика страниц",
-    "ams_unknown": "Неизвестно"
+    "ams_unknown": "Неизвестно",
+    "f_ambilight": "Сущность Ambilight (свет за телевизором)",
+    "f_ambilight_sides": "Стороны Ambilight",
+    "f_ambilight_mode": "Цвета Ambilight"
   },
   "aquarium": {
     "power": "Мощность",

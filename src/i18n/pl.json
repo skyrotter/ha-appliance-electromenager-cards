@@ -628,7 +628,10 @@
     "f_camera": "Kamera",
     "pages_printed": "Strony",
     "f_page_counter": "Czujnik licznika stron",
-    "ams_unknown": "Nieznane"
+    "ams_unknown": "Nieznane",
+    "f_ambilight": "Encja Ambilight (światło za telewizorem)",
+    "f_ambilight_sides": "Boki Ambilight",
+    "f_ambilight_mode": "Kolory Ambilight"
   },
   "aquarium": {
     "power": "Moc",

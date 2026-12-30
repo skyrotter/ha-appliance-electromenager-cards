@@ -628,7 +628,10 @@
     "f_camera": "Telecamera",
     "pages_printed": "Pagine",
     "f_page_counter": "Sensore del contatore pagine",
-    "ams_unknown": "Sconosciuto"
+    "ams_unknown": "Sconosciuto",
+    "f_ambilight": "Entità Ambilight (luce dietro la TV)",
+    "f_ambilight_sides": "Lati dell'Ambilight",
+    "f_ambilight_mode": "Colori dell'Ambilight"
   },
   "aquarium": {
     "power": "Potenza",

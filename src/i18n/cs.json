@@ -628,7 +628,10 @@
     "f_camera": "Kamera",
     "pages_printed": "Stránky",
     "f_page_counter": "Senzor počítadla stránek",
-    "ams_unknown": "Neznámé"
+    "ams_unknown": "Neznámé",
+    "f_ambilight": "Entita Ambilight (světlo za televizí)",
+    "f_ambilight_sides": "Strany Ambilight",
+    "f_ambilight_mode": "Barvy Ambilight"
   },
   "aquarium": {
     "power": "Výkon",

@@ -628,7 +628,10 @@
     "f_camera": "Camera",
     "pages_printed": "Pages",
     "f_page_counter": "Page counter sensor",
-    "ams_unknown": "Unknown"
+    "ams_unknown": "Unknown",
+    "f_ambilight": "Ambilight entity (light behind the TV)",
+    "f_ambilight_sides": "Ambilight sides",
+    "f_ambilight_mode": "Ambilight colours"
   },
   "aquarium": {
     "power": "Power",

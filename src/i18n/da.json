@@ -628,7 +628,10 @@
     "f_camera": "Kamera",
     "pages_printed": "Sider",
     "f_page_counter": "Sensor for sidetæller",
-    "ams_unknown": "Ukendt"
+    "ams_unknown": "Ukendt",
+    "f_ambilight": "Ambilight-entitet (lys bag tv'et)",
+    "f_ambilight_sides": "Ambilight-sider",
+    "f_ambilight_mode": "Ambilight-farver"
   },
   "aquarium": {
     "power": "Effekt",

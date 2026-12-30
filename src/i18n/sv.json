@@ -628,7 +628,10 @@
     "f_camera": "Kamera",
     "pages_printed": "Sidor",
     "f_page_counter": "Sensor för sidräknare",
-    "ams_unknown": "Okänt"
+    "ams_unknown": "Okänt",
+    "f_ambilight": "Ambilight-entitet (ljus bakom tv:n)",
+    "f_ambilight_sides": "Ambilight-sidor",
+    "f_ambilight_mode": "Ambilight-färger"
   },
   "aquarium": {
     "power": "Effekt",

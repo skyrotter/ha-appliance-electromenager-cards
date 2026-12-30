@@ -628,7 +628,10 @@
     "f_camera": "Kamera",
     "pages_printed": "Seiten",
     "f_page_counter": "Sensor des Seitenzählers",
-    "ams_unknown": "Unbekannt"
+    "ams_unknown": "Unbekannt",
+    "f_ambilight": "Ambilight-Entität (Licht hinter dem Fernseher)",
+    "f_ambilight_sides": "Ambilight-Seiten",
+    "f_ambilight_mode": "Ambilight-Farben"
   },
   "aquarium": {
     "power": "Leistung",

@@ -15,6 +15,27 @@ const TV_STAND = {
 <path d="M107 102l5 5.6q.8 1-.5 1h-10.5q-1.5 0-2-1l-3.5-5.6z" fill="#0b0d10" stroke="#2c3138" stroke-width=".5"/>`,
 };
 
+/* Ambilight (#1100) : taches de lumière floues derrière la télé, sur 3 côtés ou 4 (ambilight_sides). Trois jeux de couleurs, repris de l'écran
+ * animé, se fondent l'un dans l'autre au rythme de la rangée de tuiles ; ambilight_mode: light = un seul jeu, à la couleur de l'entité.
+ * Dégradés radiaux plutôt qu'un filtre de flou : bien moins lourd sur une tablette murale. */
+const AMBI_SPOTS = [[1, 88], [1, 66], [3, 46], [22, 37], [45, 35], [75, 35], [98, 37], [117, 46], [119, 66], [119, 88], [100, 102], [73, 104], [47, 104], [20, 102]];
+const AMBI_COLORS = [
+  ["#e85d75", "#2aa7c9", "#1b8fb3", "#1fa0c4", "#4f6fe0", "#7a4fe0", "#ffb35c", "#ff9a4a", "#a55cd6", "#5b7cfa", "#5b7cfa", "#f2b84b", "#3fb6a8", "#e85d75"],
+  ["#3fb6a8", "#3f7be8", "#5b54e0", "#7a4fe0", "#c04fd0", "#ff7f8f", "#ff9a4a", "#ffc65c", "#4fb36b", "#a55cd6", "#a55cd6", "#5b7cfa", "#f2b84b", "#3fb6a8"],
+  ["#f2b84b", "#a55cd6", "#7a4fe0", "#2aa7c9", "#38c1e0", "#5b7cfa", "#c04fd0", "#ff7f8f", "#e8834a", "#4fb36b", "#e8834a", "#4fb36b", "#a55cd6", "#f2b84b"],
+];
+const tvAmbi = (c) => {
+  if (!c || !c.ambilight) return "";
+  const spots = String(c.ambilight_sides) === "4" ? AMBI_SPOTS : AMBI_SPOTS.slice(0, 10), own = c.ambilight_mode === "light";
+  const sets = own ? [spots.map(() => "own")] : AMBI_COLORS.map((l) => l.slice(0, spots.length));
+  const id = (col) => `ID-am${col.replace("#", "")}`;
+  const defs = [...new Set(sets.flat())].map((col) => `<radialGradient id="${id(col)}"${col === "own" ? ' class="tv-am-own"' : ` style="color:${col}"`}><stop offset="0" stop-color="currentColor" stop-opacity=".95"/><stop offset=".45" stop-color="currentColor" stop-opacity=".5"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient>`).join("");
+  return `<g class="tv-ambi${own ? " own" : ""}"><defs>${defs}</defs>${sets.map((l, i) => `<g class="tv-am tv-am${i}">${l.map((col, j) => {
+    const [x, y] = spots[j], side = x < 10 || x > 110;
+    return `<ellipse cx="${x}" cy="${y}" rx="${side ? 19 : 24}" ry="${side ? 21 : 19}" fill="url(#${id(col)})"/>`;
+  }).join("")}</g>`).join("")}</g>`;
+};
+
 SVG.tv = (c) => `
 <defs>${DEFS}<clipPath id="ID-scr"><rect x="4" y="38" width="112" height="63" rx="1"/></clipPath>
 <linearGradient id="ID-off" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b2027"/><stop offset=".6" stop-color="#0a0c0f"/><stop offset="1" stop-color="#14181d"/></linearGradient>
@@ -22,6 +43,7 @@ SVG.tv = (c) => `
 <linearGradient id="ID-fade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0f1420" stop-opacity=".95"/><stop offset=".6" stop-color="#0f1420" stop-opacity="0"/></linearGradient>
 <linearGradient id="ID-tvgloss" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".7" stop-color="#fff" stop-opacity="0"/></linearGradient>
 <linearGradient id="ID-logo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38e1ff"/><stop offset="1" stop-color="#8a5cff"/></linearGradient></defs>
+${tvAmbi(c)}
 ${TV_STAND[tvStyle(c)]}
 <rect x="2.5" y="36.5" width="115" height="66" rx="2" fill="#0b0d10" stroke="#2c3138" stroke-width=".7"/>
 <rect x="4" y="38" width="112" height="63" rx="1" fill="url(#ID-off)"/>
