@@ -241,6 +241,8 @@
     "printing": "Impression",
     "paused": "En pause",
     "failed": "Échec",
+    "self_test": "Autotest",
+    "stopped": "Arrêtée",
     "progress": "Progression",
     "nozzle": "Buse",
     "bed": "Plateau",
@@ -444,6 +446,8 @@
     "switch1": "Nintendo Switch",
     "switch_oled": "Nintendo Switch OLED",
     "ps4": "PlayStation 4",
+    "xbox_series_x": "Xbox Series X",
+    "xbox_series_s": "Xbox Series S",
     "ps_rest": "Mode repos",
     "ps_gaming": "En jeu",
     "switch2": "Nintendo Switch 2",
@@ -641,7 +645,22 @@
     "f_camera": "Caméra",
     "pages_printed": "Pages",
     "f_page_counter": "Capteur du compteur de pages",
-    "ams_unknown": "Inconnu"
+    "ams_unknown": "Inconnu",
+    "f_ambilight": "Entité Ambilight (lumière derrière la télé)",
+    "f_ambilight_sides": "Côtés de l'Ambilight",
+    "f_ambilight_mode": "Couleurs de l'Ambilight",
+    "nav_up": "Haut",
+    "nav_down": "Bas",
+    "nav_left": "Gauche",
+    "nav_right": "Droite",
+    "nav_ok": "OK",
+    "nav_back": "Retour",
+    "nav_home": "Accueil",
+    "f_entity_remote": "Entité télécommande (touches de navigation)",
+    "f_screen": "À l'écran",
+    "f_source_icons": "Tes logos (source, appli ou chaîne : image ou icône)",
+    "f_show_navigation": "Afficher le pavé de navigation",
+    "f_shortcuts": "Raccourcis (chaînes, applis, sources, actions)"
   },
   "aquarium": {
     "power": "Puissance",
@@ -2148,6 +2167,8 @@
     "model_t6": "Thermostat Honeywell Home T6",
     "model_bht6000": "Thermostat Tuya BHT6000 (rond, écran noir)",
     "model_vitotrol": "Thermostat Viessmann Vitotrol 200",
+    "model_easycontrol": "Thermostat Bosch EasyControl CT200 (noir)",
+    "model_easycontrol_white": "Thermostat Bosch EasyControl CT200 (blanc)",
     "model_atlantic_io": "Thermostat Atlantic io (carré, Zone Control)",
     "model_atlantic_io2": "Thermostat Atlantic io (vertical, molette)",
     "model_classic": "Tête thermostatique (classique)",
@@ -2748,7 +2769,11 @@
     "disk_full": "Disque presque plein",
     "ram_full": "Mémoire saturée",
     "d": "j",
-    "model_rack_4u": "Serveur rack 4U (24 baies)"
+    "model_rack_4u": "Serveur rack 4U (24 baies)",
+    "space_used": "{v} utilisés",
+    "space_free": "{v} libres",
+    "space_total": "{v} au total",
+    "byte": "o"
   },
   "nas": {
     "model_generic_1": "NAS générique (1 baie)",
@@ -3338,6 +3363,7 @@
     "f_entity_recording": "Enregistrement (REC)",
     "f_entity_connected": "Connecté",
     "f_entity_video_loss": "Perte de vidéo",
+    "f_entity_ptz": "PTZ en rotation / patrouille",
     "f_entity_blinded": "Caméra masquée",
     "f_entity_bitrate": "Débit",
     "f_entity_channels_online": "Canaux en ligne",
@@ -3985,7 +4011,9 @@
       "unknown": "Date inconnue",
       "moved": "décalée (jour férié)",
       "warn_no_holiday_calendar": "Aucun calendrier de jours fériés : ajoute l'intégration Holiday",
-      "warn_no_workday_calendar": "Aucun calendrier de jours ouvrés : ajoute l'intégration Workday"
+      "warn_no_workday_calendar": "Aucun calendrier de jours ouvrés : ajoute l'intégration Workday",
+      "out": "Sortie",
+      "out_txt": "Sortie, prête pour le ramassage ✅"
     },
     "editor": {
       "labels": {
@@ -4015,7 +4043,9 @@
         "show_status": "Texte de statut",
         "theme_background": "Fond du thème HA",
         "full_color": "Bac entièrement coloré",
-        "language": "Langue"
+        "language": "Langue",
+        "entity_out": "Entité « poubelle sortie »",
+        "out_state": "État qui veut dire « sortie » (on par défaut)"
       },
       "helpers": {
         "entity": "Capteur, calendrier ou input_datetime donnant la prochaine collecte. Laisser vide pour utiliser le planning ci-dessous.",
@@ -4026,7 +4056,8 @@
         "holiday_calendar": "Calendrier de l'intégration Holiday. Trouvé automatiquement si vide.",
         "workday_calendar": "Calendrier de l'intégration Workday, utilisé par « jour ouvré suivant ». Trouvé automatiquement si vide.",
         "hour": "Heure de passage du camion ; ensuite la poubelle apparaît vidée.",
-        "interval": "Utilisé seulement avec une entité capteur, pour estimer le remplissage."
+        "interval": "Utilisé seulement avec une entité capteur, pour estimer le remplissage.",
+        "entity_out": "Interrupteur, input_boolean ou capteur : quand il est actif, la carte affiche « Sortie » de la veille jusqu'au passage du camion."
       },
       "options": {
         "container": {
@@ -4924,6 +4955,40 @@
     "f_alarm": "Alarme (capteur binaire)",
     "f_fire": "Alerte feu (événement ou capteur binaire)",
     "f_ink_alert": "Alerte encre sous",
+    "f_show": "Afficher : {v}"
+  },
+  "heat_recovery": {
+    "name": "VMC double flux",
+    "boost": "Boost",
+    "bypass": "Bypass",
+    "defrost": "Dégivrage",
+    "outdoor": "Air neuf",
+    "supply": "Air soufflé",
+    "extract": "Air extrait",
+    "exhaust": "Air rejeté",
+    "efficiency": "Rendement",
+    "supply_fan": "Ventil. soufflage",
+    "extract_fan": "Ventil. extraction",
+    "filter_ok": "OK",
+    "filter_bad": "À changer",
+    "fault": "Défaut",
+    "mode": "Mode",
+    "speed": "Vitesse",
+    "on_off": "Marche / arrêt",
+    "f_entity": "Centrale (fan, climate, interrupteur, état…)",
+    "f_fan_max": "Valeur maximale des ventilateurs (unité du capteur)",
+    "f_labels": "Nom de chaque flux d'air",
+    "f_temp": "Température : {v}",
+    "off": "Éteint",
+    "run": "En marche",
+    "co2": "CO₂",
+    "f_filter_alert": "Alerte filtre en dessous de",
+    "unavailable": "Indisponible",
+    "humidity": "Humidité",
+    "filter": "Filtre",
+    "filter_low": "Remplacer le filtre",
+    "power": "Puissance",
+    "energy": "Énergie",
     "f_show": "Afficher : {v}"
   }
 }

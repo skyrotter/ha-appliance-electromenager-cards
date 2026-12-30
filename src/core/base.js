@@ -26,7 +26,7 @@ const USAGE_ON = ["on", "playing", "paused", "idle", "buffering", "home"];
 const POOL_CTL = [["switch_ph_plus", "mdi:plus-circle-outline", "pool_ph_plus"], ["switch_ph_minus", "mdi:minus-circle-outline", "pool_ph_minus"],
   ["switch_electrolysis", "mdi:flash", "electrolysis"], ["switch_heat_pump", "mdi:heat-pump", "pool_heat_pump"], ["switch_shower", "mdi:shower-head", "shower"]];
 // appareils larges et plats dont la zone d'illustration s'ajuste au dessin : sélecteur des calques d'effets animés
-const AUTOFIT = { ac_split: ".ac-warm,.ac-waves,.ac-air,.ac-drops", av_receiver: ".av-waves,.av-notes,.av-ring", switch2: ".sw-air,.sw-amb", xbox_one: ".xb-air,.xb-amb" };
+const AUTOFIT = { ac_split: ".ac-warm,.ac-waves,.ac-air,.ac-drops", av_receiver: ".av-waves,.av-notes,.av-ring", switch2: ".sw-air,.sw-amb", xbox_one: ".xb-air,.xb-amb,.xb-top" };
 // température ramenée en °C d'après son unité (°F → °C), pour la comparer aux seuils écrits en °C
 const toDegC = (v, unit) => (v == null || !Number.isFinite(v) ? v : /^\s*°?\s*F\s*$/i.test(String(unit || "")) ? (v - 32) / 1.8 : v);
 // price_per_kwh : entité (sensor.tarif, input_number.prix…) ou nombre, éventuellement en texte (« 0.25 », « 0,25 »)
@@ -210,6 +210,7 @@ class ApplianceCardBase extends HTMLElement {
       "status_message", "counter", "button_on", "button_off", "sun_entity", "unload_entity", "leak", "projector", "current_layer", "total_layers"].map((k) => c[k])
       .concat(this._kind === "solar" && !c.sun_entity ? ["sun.sun"] : []).concat(priceEntity(c.price_per_kwh) ? [priceEntity(c.price_per_kwh)] : []).concat(typeof c.tank_volume === "string" ? [c.tank_volume] : []).filter(Boolean).concat(this._nozzles()).concat(this._amsIds()).concat(Array.isArray(c.outlets) ? c.outlets.filter((i) => typeof i === "string" && i) : [])
       .concat(this._kind === "air_fryer" ? basketIds(c) : [])
+      .concat(typeof c.ambilight === "string" && c.ambilight ? [c.ambilight] : [])
       .concat(typeof c.ring_light === "string" && c.ring_light ? [c.ring_light] : [])
       .concat(Array.isArray(c.images) ? c.images.map((i) => i && typeof i.entity === "string" && i.entity).filter(Boolean) : [])
       .concat(Array.isArray(c.extra_tiles) ? c.extra_tiles.map((it) => (typeof it === "string" ? it : it && typeof it.entity === "string" ? it.entity : null)).filter(Boolean) : [])
@@ -247,7 +248,8 @@ class ApplianceCardBase extends HTMLElement {
       if (!body || !all || all.x2 - all.x1 < 4 || all.y2 - all.y1 < 4) return;
       this._fitBox = { body, all };
     }
-    const u = fxOn ? this._fitBox.all : this._fitBox.body, bw = u.x2 - u.x1, bh = u.y2 - u.y1, pad = Math.max(bw, bh) * 0.06;
+    // Xbox Series X and S stand upright: one frame for every state, so that the console keeps its size when it is switched off
+    const u = fxOn || (this._kind === "xbox_one" && xsModel(this._config)) ? this._fitBox.all : this._fitBox.body, bw = u.x2 - u.x1, bh = u.y2 - u.y1, pad = Math.max(bw, bh) * 0.06;
     const w = bw + 2 * pad, h = bh + 2 * pad;
     sv.setAttribute("viewBox", `${(u.x1 - pad).toFixed(1)} ${(u.y1 - pad).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`);
     il.style.aspectRatio = `${w.toFixed(1)} / ${h.toFixed(1)}`;
@@ -776,7 +778,7 @@ class ApplianceCardBase extends HTMLElement {
       .tile.cur .ic i { background: #fff; color: #1e88e5; border-color: #fff; }
       .ck { position: absolute; top: 5px; right: 5px; width: 18px; height: 18px; border-radius: 50%; background: #fff; color: #1e88e5; display: flex; align-items: center; justify-content: center; --mdc-icon-size: 14px; }
       .on { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; opacity: .95; }
-      .ic { position: relative; display: flex; --mdc-icon-size: 30px; }
+      .ic { position: relative; display: flex; --mdc-icon-size: 30px; } .ic img { width: 34px; height: 30px; object-fit: contain; }
       .ic i { position: absolute; right: -9px; bottom: -5px; font-style: normal; font-weight: 600; font-size: 12px; line-height: 16px; padding: 0 4px; border-radius: 8px; background: var(--card-background-color, #fff); color: var(--primary-text-color, #212121); border: 1px solid rgba(127,127,127,.45); }
       .lb { font-size: 13px; line-height: 1.2; text-align: center; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-word; }
       @keyframes fi { from { opacity: 0; } } @keyframes up { from { transform: translateY(40px); opacity: 0; } }
@@ -786,9 +788,10 @@ class ApplianceCardBase extends HTMLElement {
       <div class="sheet">
         <div class="hd"><div class="tt"><b>${esc(tr(hass, "source_select"))}</b><span>${esc(title)}</span></div>
           <button class="x" aria-label="${esc(tr(hass, "close_dialog"))}"><ha-icon icon="mdi:close"></ha-icon></button></div>
-        ${groups.map(([k, arr]) => `${groups.length > 1 ? `<div class="sec">${esc(tr(hass, k))}</div>` : ""}<div class="grid">${arr.map((i) => `<button class="tile${i.cur ? " cur" : ""}"${i.cur ? ' aria-current="true"' : ""} data-n="${esc(i.name)}">${i.cur ? '<span class="ck"><ha-icon icon="mdi:check"></ha-icon></span>' : ""}<span class="ic"><ha-icon icon="${i.icon}"></ha-icon>${i.badge ? `<i>${esc(i.badge)}</i>` : ""}</span><span class="lb">${esc(i.name)}</span>${i.cur ? `<span class="on">${esc(tr(hass, "source_active"))}</span>` : ""}</button>`).join("")}</div>`).join("")}
+        ${groups.map(([k, arr]) => `${groups.length > 1 ? `<div class="sec">${esc(tr(hass, k))}</div>` : ""}<div class="grid">${arr.map((i) => `<button class="tile${i.cur ? " cur" : ""}"${i.cur ? ' aria-current="true"' : ""} data-n="${esc(i.name)}">${i.cur ? '<span class="ck"><ha-icon icon="mdi:check"></ha-icon></span>' : ""}<span class="ic">${tvPic(tvLogo(c, i.name), i.icon)}${i.badge ? `<i>${esc(i.badge)}</i>` : ""}</span><span class="lb">${esc(i.name)}</span>${i.cur ? `<span class="on">${esc(tr(hass, "source_active"))}</span>` : ""}</button>`).join("")}</div>`).join("")}
       </div>
     </dialog>`;
+    tvPicGuard(root);
     const dlg = root.querySelector("dialog");
     const close = () => this._closeSourcePopup();
     dlg.addEventListener("close", close);

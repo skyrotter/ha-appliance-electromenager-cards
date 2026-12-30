@@ -3,6 +3,14 @@
 .xb-pwr { fill: #aab2ba; transition: fill .4s; } .xb-guide { fill: #8d969f; transition: fill .4s; }
 .k-xbox_one.st-ps_rest .xb-pwr { fill: #ff9d2e; animation: ac-pulse 3.2s ease-in-out infinite; }
 .k-xbox_one.active .xb-pwr, .k-xbox_one.active .xb-guide { fill: #fff; stroke: #4cc94c; stroke-width: .5; filter: drop-shadow(0 0 1.8px #4cc94c); }
+/* Series X and S: button colours of the edition (--xo off, --xl lit); the layer under the grille is only paint, dim when off, bright in play */
+.xb-sx .xb-pwr, .xb-sx .xb-guide { fill: var(--xo, #5d6268); } .xb-pad.xb-sx .xb-guide { fill: var(--xo, #6b7076); }
+.k-xbox_one.active .xb-sx .xb-pwr, .k-xbox_one.active .xb-sx .xb-guide { fill: var(--xl, #fff); }
+.xb-grn { opacity: .5; transition: opacity .6s; }
+.k-xbox_one.active .xb-grn { opacity: .85; }
+.k-xbox_one.st-ps_gaming .xb-grn { opacity: 1; filter: brightness(1.45); }
+.xb-top { opacity: 0; transition: opacity .8s; }
+.k-xbox_one.st-ps_gaming .xb-top { opacity: 1; animation: ps-amb 3.6s ease-in-out infinite; }
 /* air chaud par les ouïes du dessus : léger allumée, plus franc en jeu */
 .xb-air { opacity: 0; } .xb-air path { stroke: #9aa7b4; }
 .k-xbox_one.st-screen_on .xb-air { opacity: .5; } .k-xbox_one.st-ps_gaming .xb-air { opacity: 1; } .k-xbox_one.st-ps_gaming .xb-air path { stroke: #ffab70; }
@@ -19,5 +27,12 @@
 .xb-btn circle { opacity: .75; }
 .k-xbox_one.st-ps_gaming .xb-btn circle { animation: xb-press 1.2s steps(1) infinite; }
 .xb-btn circle:nth-child(2) { animation-delay: .3s !important; } .xb-btn circle:nth-child(3) { animation-delay: .6s !important; } .xb-btn circle:nth-child(4) { animation-delay: .9s !important; }
+/* play / pause mark; paused: the controller rests, the glow and the warm air calm down */
+.xb-mark { opacity: 0; transition: opacity .4s; } .xb-playing .xb-mark, .xb-paused .xb-mark { opacity: 1; }
+.xb-m-disc { fill: #2f9e3a; } .xb-paused .xb-m-disc { fill: #f0a030; } .xb-m-play { fill: #fff; opacity: 0; } .xb-m-pause { fill: #1b1408; opacity: 0; }
+.xb-playing .xb-m-play, .xb-paused .xb-m-pause { opacity: 1; }
+.k-xbox_one.xb-paused .xb-pad, .k-xbox_one.xb-paused .xb-btn circle, .k-xbox_one.xb-paused .xb-amb, .k-xbox_one.xb-paused .xb-top { animation: none; }
+.k-xbox_one.st-ps_gaming.xb-paused .xb-amb, .k-xbox_one.st-ps_gaming.xb-paused .xb-top { opacity: .35; } .k-xbox_one.xb-paused .xb-grn { filter: none; }
+.k-xbox_one.xb-paused .xb-air { opacity: .5; } .k-xbox_one.xb-paused .xb-air path { stroke: #9aa7b4; animation-duration: 3.4s; }
 @keyframes xb-play { 0%, 100% { transform: translate(0, -2px) rotate(-2.5deg); } 25% { transform: translate(-1px, -3px) rotate(2deg); } 50% { transform: translate(.6px, -1.6px) rotate(-1deg); } 75% { transform: translate(-.4px, -3px) rotate(2.5deg); } }
 @keyframes xb-press { 0% { opacity: 1; filter: drop-shadow(0 0 1.6px #fff); } 25%, 100% { opacity: .75; filter: none; } }

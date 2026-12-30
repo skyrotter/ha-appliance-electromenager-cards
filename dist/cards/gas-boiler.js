@@ -84,6 +84,26 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
 .noanim .pv-d,.noanim .pv-sp{animation:none!important}
 .needle{transform-origin:172px 66px;transition:transform .8s}
 .off .body-shade{opacity:.55}
+
+/* ---- Worcester Bosch Greenstar 4000 (drawing) ---- */
+.greenstar svg{max-width:calc(100% * var(--illus-scale,.68))}
+.wg-scr{transition:opacity .4s}.off .wg-scr{opacity:0}.off .wg-key{opacity:.25}
+.wg-burn{fill:#39424d;transition:fill .4s}.burning .wg-burn{fill:#ff9d3c}
+.wg-halo,.wg-heat,.wg-tap,.wg-warn{opacity:0;transition:opacity .4s}
+.burning .wg-halo{opacity:.9}
+.heating .wg-heat,.dhw .wg-tap{opacity:1}.alarm .wg-warn{opacity:1;animation:blink .8s steps(2) infinite}
+.alarm .wg-val{opacity:0}.standby .wg-val{opacity:.8}
+.wg-glow{opacity:0;transition:opacity .8s;transform-box:fill-box;transform-origin:50% 100%}
+.burning .wg-glow{opacity:calc(.45 + .55*var(--mod));transform:scaleY(calc(.6 + .4*var(--mod)))}
+.wg-fl{opacity:0;transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(.1);transition:opacity .6s}
+.burning .wg-fl{opacity:.85;transform:scaleY(calc(.4 + .6*var(--mod)));animation:wgfl .9s ease-in-out infinite alternate}
+.burning .wg-fl:nth-child(even){animation-duration:.7s;animation-delay:-.3s}.burning .wg-fl:nth-child(3n){animation-duration:1.1s;animation-delay:-.6s}
+@keyframes wgfl{to{transform:scaleY(calc(.33 + .5*var(--mod))) scaleX(1.08)}}
+.pump:not(.dhw) .wg-ch{opacity:.9}
+.alarm .wg-rim{stroke:#ff4a3d;stroke-width:1.1}
+.greenstar .puff{animation-name:wgrise}
+@keyframes wgrise{0%{opacity:0;transform:translate(0,4px) scale(.5)}25%{opacity:.8}100%{opacity:0;transform:translate(6px,-20px) scale(1.5)}}
+@media (prefers-reduced-motion:reduce){.greenstar svg *{animation:none!important}}
 `;
 
   const SVG = `
@@ -194,6 +214,82 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
  </g>
 </svg>`.replace('__IMG__', '');
 
+  /* ---- Worcester Bosch Greenstar 4000 ----
+   * Original drawing, front view, 0.375 unit per mm (case 400 x 724 mm). The case is closed: firing is told by the flame light at the top
+   * of the round panel (as on the real one) and by a soft glow showing through the case, sized by the modulation.
+   * Pipes, left to right: heating flow, hot water, gas, cold water, heating return. */
+  const GREENSTAR = `
+<svg viewBox="0 0 190 364" role="img" aria-label="Worcester Bosch Greenstar 4000">
+ <defs>
+  <linearGradient id="wg-case" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f6f7f8"/><stop offset="1" stop-color="#dfe3e7"/></linearGradient>
+  <linearGradient id="wg-edge" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8b949e" stop-opacity=".3"/><stop offset=".05" stop-color="#fff" stop-opacity="0"/><stop offset=".94" stop-color="#8b949e" stop-opacity="0"/><stop offset="1" stop-color="#7a838d" stop-opacity=".4"/></linearGradient>
+  <linearGradient id="wg-flue" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b9c0c7"/><stop offset=".3" stop-color="#fcfdfd"/><stop offset=".65" stop-color="#e6e9ec"/><stop offset="1" stop-color="#a3abb3"/></linearGradient>
+  <linearGradient id="wg-tube" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".32"/><stop offset=".3" stop-color="#fff" stop-opacity=".38"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".36"/></linearGradient>
+  <linearGradient id="wg-brass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a642a"/><stop offset=".35" stop-color="#f0d08c"/><stop offset="1" stop-color="#87602a"/></linearGradient>
+  <linearGradient id="wg-ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fdfdfe"/><stop offset=".35" stop-color="#9aa2ab"/><stop offset=".6" stop-color="#eceff1"/><stop offset="1" stop-color="#7f8891"/></linearGradient>
+  <radialGradient id="wg-disc" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="#262c33"/><stop offset=".5" stop-color="#0c0f13"/><stop offset="1" stop-color="#040506"/></radialGradient>
+  <radialGradient id="wg-lcd" cx=".5" cy=".52" r=".62"><stop offset="0" stop-color="#1f7fd0"/><stop offset=".6" stop-color="#0c3a66"/><stop offset="1" stop-color="#050b12"/></radialGradient>
+  <radialGradient id="wg-glw" cx=".5" cy=".58" r=".42"><stop offset="0" stop-color="#3f9dff" stop-opacity=".62"/><stop offset=".45" stop-color="#5fb0ff" stop-opacity=".26"/><stop offset="1" stop-color="#8cc8ff" stop-opacity="0"/></radialGradient>
+  <linearGradient id="wg-flm" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#1c5dff" stop-opacity="0"/><stop offset=".22" stop-color="#1f66ff" stop-opacity=".5"/><stop offset=".6" stop-color="#45a6ff" stop-opacity=".42"/><stop offset="1" stop-color="#9ad8ff" stop-opacity=".05"/></linearGradient>
+  <radialGradient id="wg-hal"><stop offset="0" stop-color="#ff8a1f" stop-opacity=".85"/><stop offset="1" stop-color="#ff8a1f" stop-opacity="0"/></radialGradient>
+  <radialGradient id="wg-puff"><stop offset="0" stop-color="#b9c4d0" stop-opacity=".9"/><stop offset="1" stop-color="#b9c4d0" stop-opacity="0"/></radialGradient>
+ </defs>
+ <!-- flue: concentric, centred on top -->
+ <ellipse cx="95" cy="27" rx="18.7" ry="3.4" fill="#eef1f3" stroke="#98a1aa" stroke-width=".7"/><ellipse cx="95" cy="27" rx="11.2" ry="2" fill="#3a424b"/>
+ <g fill="url(#wg-puff)"><circle class="puff" cx="95" cy="22" r="8"/><circle class="puff" cx="91" cy="22" r="7"/><circle class="puff" cx="99" cy="22" r="7.5"/></g>
+ <path d="M76.3 27A18.7 3.4 0 0 0 113.7 27V46H76.3Z" fill="url(#wg-flue)" stroke="#98a1aa" stroke-width=".6"/>
+ <rect x="73.5" y="42" width="43" height="8.5" rx="1.6" fill="url(#wg-flue)" stroke="#8d96a0" stroke-width=".6"/><path d="M74 45.6H116" stroke="#8d96a0" stroke-width=".5" opacity=".7"/>
+ <!-- pipes -->
+ <g>
+  <rect x="39.8" y="322" width="8.3" height="31" style="fill:var(--gb-flowc,#e5533d)"/><rect x="39.8" y="322" width="8.3" height="31" fill="url(#wg-tube)"/><rect x="38.1" y="324" width="11.7" height="6" rx="1" fill="url(#wg-brass)"/>
+  <rect x="63.2" y="322" width="5.7" height="31" style="fill:#f0883e"/><rect x="63.2" y="322" width="5.7" height="31" fill="url(#wg-tube)"/><rect x="61.5" y="324" width="9.1" height="6" rx="1" fill="url(#wg-brass)"/>
+  <rect x="86.9" y="322" width="8.3" height="31" style="fill:#f5c518"/><rect x="86.9" y="322" width="8.3" height="31" fill="url(#wg-tube)"/><rect x="85.1" y="324" width="11.7" height="6" rx="1" fill="url(#wg-brass)"/>
+  <rect x="117.4" y="322" width="5.7" height="31" style="fill:#3b8fe8"/><rect x="117.4" y="322" width="5.7" height="31" fill="url(#wg-tube)"/><rect x="115.7" y="324" width="9.1" height="6" rx="1" fill="url(#wg-brass)"/>
+  <rect x="133.9" y="322" width="8.3" height="31" style="fill:var(--gb-retc,#3b8fe8)"/><rect x="133.9" y="322" width="8.3" height="31" fill="url(#wg-tube)"/><rect x="132.2" y="324" width="11.7" height="6" rx="1" fill="url(#wg-brass)"/>
+ </g>
+ <g stroke="#fff" stroke-width="2.2" stroke-linecap="round" fill="none">
+  <path class="dash wg-ch down" d="M43.9 333V351"/><path class="dash dhw down" d="M66 333V351"/><path class="dash gas up" d="M91 333V351"/>
+  <path class="dash dhw up" d="M120.2 333V351"/><path class="dash wg-ch up" d="M138 333V351"/>
+ </g>
+ <!-- hot water circulation: bridge between hot and cold, in front of the gas pipe -->
+ <g class="circloop" fill="none"><path d="M68 341H118.2" stroke="#9a4f1c" stroke-width="5.6"/><path d="M68 341H118.2" stroke="#f0883e" stroke-width="4.6"/></g>
+ <path class="dash circ down" d="M70 341H116.5" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+ <text class="wtxt hot" id="wth" x="66" y="362"></text><text class="wtxt cold" id="wtc" x="120.2" y="362"></text>
+ <!-- case -->
+ <rect x="21.5" y="53" width="150" height="271" rx="9" fill="#000" opacity=".16"/>
+ <rect x="20" y="50" width="150" height="271.5" rx="9" fill="url(#wg-case)" stroke="#a9b1ba" stroke-width=".9"/>
+ <rect x="20" y="50" width="150" height="271.5" rx="9" fill="url(#wg-edge)"/>
+ <rect x="22.2" y="52.2" width="145.6" height="267.1" rx="7.4" fill="none" stroke="#fff" opacity=".9"/>
+ <text x="95" y="101" text-anchor="middle" fill="#3b434c" font-family="Roboto,Arial,sans-serif" font-weight="700" font-size="5.4" letter-spacing=".25">WORCESTER</text>
+ <!-- burner glow through the closed case -->
+ <ellipse class="wg-glow" cx="95" cy="188" rx="82" ry="58" fill="url(#wg-glw)"/>
+ <g fill="url(#wg-flm)"><path class="wg-fl" d="M61 216C55 216 55 203.4 60 186C62 197.4 67 201 66 209.4C65.5 214.2 64 216 61 216Z"/><path class="wg-fl" d="M74.5 216C68 216 68 198.8 73.5 175C75.5 190.6 81 195.5 80 207C79.5 213.5 77.8 216 74.5 216Z"/><path class="wg-fl" d="M88 216C81.3 216 81.3 195 87 166C89 185 94.8 191 93.8 205C93.3 213 91.4 216 88 216Z"/><path class="wg-fl" d="M102 216C95.3 216 95.3 195.8 101 168C103 186.2 108.8 192 107.8 205.4C107.3 213.1 105.4 216 102 216Z"/><path class="wg-fl" d="M115.5 216C109 216 109 199.2 114.5 176C116.5 191.2 122 196 121 207.2C120.5 213.6 118.8 216 115.5 216Z"/><path class="wg-fl" d="M129 216C123 216 123 203.8 128 187C130 198 135 201.5 134 209.6C133.5 214.3 132 216 129 216Z"/></g>
+ <!-- round control panel -->
+ <circle cx="95.8" cy="267.4" r="28" fill="#000" opacity=".14"/>
+ <circle cx="95" cy="265.8" r="27.5" fill="url(#wg-ring)" stroke="#8a939c" stroke-width=".5"/>
+ <g fill="none" stroke="#5f6872" stroke-width=".45" opacity=".7"><circle cx="95" cy="265.8" r="26.2"/><circle cx="95" cy="265.8" r="25"/><circle cx="95" cy="265.8" r="23.8"/></g>
+ <circle class="wg-rim" cx="95" cy="265.8" r="22.6" fill="url(#wg-disc)" stroke="#e8ebee" stroke-width=".5"/>
+ <circle class="wg-halo" cx="95" cy="249.6" r="7" fill="url(#wg-hal)"/>
+ <path class="wg-burn" d="M95.3 245.6c.4 1.9 2.7 2.9 2.7 5.2a3 3 0 0 1-6 0c0-1.3.7-2.1 1.3-2.9.2.7.5 1 .9 1.2-.1-1.3.2-2.5 1.1-3.5z"/>
+ <!-- touch keys: heating, hot water, up / down, menu, ok, back -->
+ <g class="wg-key" fill="none" stroke="#dfe5ea" stroke-width=".65" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M77.1 260.4h4.8v3.4h-4.8zM78.7 260.4v3.4M80.3 260.4v3.4"/>
+  <path d="M77.2 268.7h2.6q1.3 0 1.3 1.3v.6M78.7 268.7v-1.1M77.8 267.6h1.8M81.1 272v.6"/>
+  <path d="M109 262.7l1.7-1.8 1.7 1.8M109 269l1.7 1.8 1.7-1.8"/>
+  <path d="M86.4 278.9h3.2M86.4 280.1h3.2M86.4 281.3h3.2M93.6 280.2l1.1 1.2 2-2.5M103.6 281.2v-1.4h-3.2M101.5 278.7l-1.1 1.1 1.1 1.1"/>
+ </g>
+ <rect x="83.5" y="255.6" width="23" height="19.4" rx="1" fill="#020406" stroke="#1d242c" stroke-width=".4"/>
+ <g class="wg-scr">
+  <rect x="84" y="256.1" width="22" height="18.4" rx=".7" fill="url(#wg-lcd)"/>
+  <text id="pv-time" x="105" y="259.5" text-anchor="end" fill="#e8f2fb" font-family="Roboto,Arial,sans-serif" font-size="2.9">--:--</text>
+  <g class="wg-heat" fill="none" stroke="#ffb27a" stroke-width=".6" stroke-linecap="round"><path d="M85.2 257.2h3.9v2.5h-3.9zM86.5 257.2v2.5M87.8 257.2v2.5"/></g>
+  <g class="wg-tap" fill="none" stroke="#8fd0ff" stroke-width=".65" stroke-linecap="round"><path d="M85.2 257.9h2q1.1 0 1.1 1M86.3 257.9v-.9M85.6 257h1.4M88.3 259.7v.3"/></g>
+  <text class="wg-val" id="wg-val" x="95.4" y="269" text-anchor="middle" fill="#fff" font-family="Roboto,Arial,sans-serif" font-weight="600" font-size="9.4">--</text>
+  <g class="wg-warn"><path d="M95 260.7L100 269.3H90Z" fill="#ff4a3d" stroke="#ff4a3d" stroke-linejoin="round"/><path d="M95 263.5v2.9M95 268v.1" stroke="#fff" stroke-linecap="round"/></g>
+  <g id="wg-press" transform="translate(86 271.3)" style="display:none"><rect width="18" height="1.3" rx=".6" fill="#e0a32a"/><rect id="wg-ok" width="7" height="1.3" fill="#3fc25b"/><path id="wg-mark" d="M0-.3L-1-1.7H1ZM-.25-.5h.5v2h-.5z" fill="#fff"/></g>
+ </g>
+</svg>`;
+
   const TILES = [
     ['power', 'mdi:flash', 'show_power'],
     ['energy', 'mdi:lightning-bolt-circle', 'show_energy'],
@@ -263,7 +359,7 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
       root.innerHTML = `<style>${CSS}</style><ha-card><div class="wrap">
         <div class="head"><div class="title" id="title"></div><div class="badge" id="badge"></div></div>
-        ${this._photo() ? VAILLANT : SVG}
+        ${this._photo() ? VAILLANT : this._greenstar() ? GREENSTAR : SVG}
         <div class="alert" id="alert"></div>
         <div class="tiles" id="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
       </div></ha-card>`;
@@ -282,6 +378,7 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
     }
 
     _photo() { return this._c && this._c.model === 'vaillant_ecotec_plus'; }
+    _greenstar() { return !!this._c && this._c.model === 'worcester_greenstar_4000'; }
     disconnectedCallback() { clearInterval(this._tm); }
     // heure affichée sur l'écran de la chaudière (modèle photo)
     _tick() {
@@ -318,8 +415,13 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
       else if (!isNaN(pw)) st = pw > c.threshold ? 'heating' : (pw > c.off_threshold ? 'standby' : 'off');
       else st = 'standby';
       if (flame === false && (st === 'heating' || st === 'dhw') && /standby|idle|veille/.test(txt)) st = 'standby';
-      const burning = st === 'heating' || st === 'dhw';
+      let burning = st === 'heating' || st === 'dhw';
       const pump = burning || (!isNaN(pw) && pw > c.threshold);
+      // Greenstar 4000 (combi): burner on while the thermostat is not asking for heat = hot water at the tap; burner off = no flame, even if heat is asked for
+      if (this._greenstar() && flameEnt) {
+        if (flame && st === 'heating' && act && !/^(pre)?heating$/.test(act)) st = 'dhw';
+        if (flameEnt.state === 'off') burning = false;
+      }
       return { st, burning, pump, pw };
     }
 
@@ -341,6 +443,20 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
       this._tick();
     }
 
+    // Greenstar 4000: round control panel (flow temperature, pressure strip 0-4 bar with its green zone)
+    _renderGreenstar({ st, flow, press }) {
+      const c = this._c, $ = (id) => this._root.getElementById(id);
+      $('wg-val').textContent = st === 'off' || isNaN(flow) ? '--' : `${Math.round(flow)}°`;
+      const has = !!c.entity_pressure && !isNaN(press) && c.show_pressure !== false, x = (p) => Math.max(0, Math.min(4, p)) / 4 * 18;
+      $('wg-press').style.display = has ? '' : 'none';
+      if (has) {
+        const a = x(c.pressure_min), b = Math.max(a, x(c.pressure_max));
+        $('wg-ok').setAttribute('x', a.toFixed(2)); $('wg-ok').setAttribute('width', (b - a).toFixed(2));
+        $('wg-mark').setAttribute('transform', `translate(${x(press).toFixed(2)} 0)`);
+      }
+      this._tick();
+    }
+
     _render() {
       if (!this._built) this._build();
       const c = this._c, h = this._hass, card = this._card, r = this._root;
@@ -355,7 +471,7 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
       // pompe de circulation eau chaude : interrupteur (on) ou capteur de puissance au-dessus de circulator_threshold (2 W par défaut)
       const cs = this._st(c.entity_circulator), cw = this._watts(c.entity_circulator);
       const circ = !!cs && (/^(on|true|running|heat|heating)$/i.test(String(cs.state)) || (!isNaN(cw) && cw > Number(c.circulator_threshold ?? 2)));
-      card.className = `${st} ${burning ? 'burning' : ''} ${pump ? 'pump' : ''} ${circ ? 'circ' : ''} ${c.animations === false ? 'noanim' : ''} ${this._photo() ? 'photo' : ''}`;
+      card.className = `${st} ${burning ? 'burning' : ''} ${pump ? 'pump' : ''} ${circ ? 'circ' : ''} ${c.animations === false ? 'noanim' : ''} ${this._photo() ? 'photo' : this._greenstar() ? 'greenstar' : ''}`;
       const hotW = tv(c.entity_hot_water_temp), coldW = tv(c.entity_cold_water_temp), circT = tv(c.entity_circulation_temp);
       const deg = (v) => `${this._fmt(v, 1)} ${tc.unit}`, showW = c.show_water_temps !== false;
       const wth = r.getElementById('wth'); if (wth) { wth.textContent = showW && !isNaN(hotW) ? `${Math.round(hotW)}°` : ''; r.getElementById('wtc').textContent = showW && !isNaN(coldW) ? `${Math.round(coldW)}°` : ''; }
@@ -372,6 +488,7 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
       r.getElementById('title').textContent = c.name || this._t('name');
       const badge = r.getElementById('badge'); badge.textContent = this._t(st); badge.style.display = c.show_status === false ? 'none' : '';
       if (this._photo()) this._renderPhoto({ st, burning, flow, press, mod, tc });
+      else if (this._greenstar()) this._renderGreenstar({ st, flow, press });
       else {
       const dsp = !isNaN(flow) && st !== 'off' ? `${Math.round(flow)}°` : (st === 'off' ? 'OFF' : st === 'alarm' ? 'Err' : st === 'dhw' ? 'ECS' : st === 'heating' ? 'CH' : '--');
       r.getElementById('dsp').textContent = dsp;
@@ -443,7 +560,7 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
       this._form.schema = [
         { name: 'name', selector: { text: {} } },
         { name: 'device', selector: { device: { multiple: true } } },
-        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: '', label: 'Dessin / Drawing' }, { value: 'vaillant_ecotec_plus', label: 'Vaillant ecoTEC plus (photo)' }] } } },
+        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: '', label: 'Dessin / Drawing' }, { value: 'vaillant_ecotec_plus', label: 'Vaillant ecoTEC plus (photo)' }, { value: 'worcester_greenstar_4000', label: 'Worcester Bosch Greenstar 4000 (drawing)' }] } } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },

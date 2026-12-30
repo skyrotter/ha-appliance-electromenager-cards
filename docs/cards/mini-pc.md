@@ -12,6 +12,8 @@ States: off, idle (CPU below 8 %), running, busy (CPU above `cpu_busy`), overhea
 
 ![4U rack server: idle, running, busy, volume almost full](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/1087-rack-4u.gif)
 
+![Used and free space below each volume](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/1087-storage-space.gif)
+
 ## Options
 
 `device`: choose the device (or several) and the card finds the entities by itself: `entity_energy`, `entity_power`, `entity`, `entity_cpu`, `entity_cpu_temp`, `entity_ram`, `entity_disk`, `entity_net_down`, `entity_net_up`, `entity_uptime`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
@@ -23,6 +25,7 @@ Every value tile can be hidden with its `show_…` option, and `language: fr|en|
 - `entity` (optional on / off: ping, switch, device_tracker)
 - `entity_cpu` (%), `entity_cpu_temp`, `entity_ram` (%), `entity_disk` (%)
 - `entity_disk` also accepts **a list of volumes** (`sensor.x` or `{ entity, name }`): one bar per volume instead of the disk tile; the gauge and the `disk_max` alert follow the fullest one
+- each volume also accepts `used`, `available` and `total` (size sensors, all optional): a line below the bar shows the space, e.g. "31.6 TiB used · 11 TiB free". Two of them are enough, the third is computed. Sizes are converted automatically and keep the family of the sensor (GiB → TiB, GB → TB). Without a working `entity` (%), the percentage is computed from the sizes
 - `entity_temps`: a list of temperature probes (`sensor.x` or `{ entity, name, max }`), shown below the tiles with the hottest one outlined. `max` is optional: above it, the probe turns red and an alert is shown
 - `entity_net_down`, `entity_net_up` (any unit: B/s, kB/s, MiB/s, Mbit/s…, shown with an automatic prefix)
 - `entity_uptime` (a "Last boot" timestamp or a duration in s, min, h or d)
@@ -66,7 +69,10 @@ entity_cpu: sensor.pve_cpu_used
 entity_cpu_temp: sensor.ipmi_cpu_temp
 entity_ram: sensor.pve_memory_used_percentage
 entity_disk:
-  - { entity: sensor.homenas_data_used_percentage, name: HomeNAS }
+  - entity: sensor.homenas_data_used_percentage
+    name: HomeNAS
+    used: sensor.homenas_data_used_storage
+    available: sensor.homenas_data_available_storage
   - { entity: sensor.ssd_data_used_percentage, name: SSD-DATA }
   - { entity: sensor.ssd_cache_used_percentage, name: SSD-CACHE }
 entity_temps:

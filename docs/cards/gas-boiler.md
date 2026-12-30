@@ -68,4 +68,30 @@ entity_circulator: switch.hot_water_circulation_pump       # optional
 entity_circulation_temp: sensor.circulation_return_temperature  # optional
 ```
 
+## Worcester Bosch Greenstar 4000 (drawing)
+
+`model: worcester_greenstar_4000` draws the UK combi boiler to scale (case 400 × 724 mm): plain white closed case, round black control panel, flue on top, five pipes below.
+
+![Worcester Bosch Greenstar 4000: heating, hot water, standby, fault, off](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/worcester-greenstar-4000.webp)
+
+- **Round panel**: the flame light at the top is lit while the burner runs. The screen shows the flow temperature, the time, a radiator (heating) or a tap (hot water), and the water pressure on a 0–4 bar strip whose green part goes from `pressure_min` to `pressure_max`. On a fault it shows a warning sign and a red rim.
+- **Burner**: the real case has no window, so a soft blue glow shows through it, sized by the modulation.
+- **Pipes**, left to right: heating flow, hot water, gas, cold water, heating return. The heating pipes move while heating, the hot and cold water pipes in hot water mode, the gas pipe while the burner runs.
+- **Flue**: a condensation plume rises while the burner runs.
+
+With a thermostat as `entity_status` (climate with `hvac_action`) and a burner sensor as `entity_flame`, this model reads a combi boiler: burner on while the thermostat does not ask for heat = hot water; burner off = no flame, even if the flow is still warm or heat is asked for. Do not use a `water_heater` entity as `entity_status`: its state is a mode (`eco`, `high_demand`…), not proof that water is running.
+
+```yaml
+type: custom:appliance-gas-boiler-card
+model: worcester_greenstar_4000
+entity_status: climate.living_room_thermostat
+entity_flame: binary_sensor.boiler_burner
+entity_flow_temp: sensor.boiler_flow_temperature
+entity_pressure: sensor.boiler_water_pressure
+entity_modulation: sensor.boiler_modulation
+entity_outdoor_temp: sensor.outdoor_temperature
+entity_gas: sensor.boiler_gas_today    # optional
+entity_cost: sensor.boiler_cost_today  # optional
+```
+
 [← All cards](../../README.md#the-cards)

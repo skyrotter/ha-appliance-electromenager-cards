@@ -2,18 +2,20 @@
 ApplianceCardBase.prototype._render = function (m) {
   const hass = this._hass, c = this._config, kind = this._kind;
   const $ = (i) => this.shadowRoot.getElementById(i);
-  const active = ["screen_open", "screen_opening", "screen_closing", "lift_down", "lift_lowering", "lift_raising", "lift_partial", "iron_heating", "iron_ready", "steaming", "grilling", "grill_ready", "fryer_heating", "fryer_ready", "running", "heating", "preheating", "cooling", "ignition", "filtering", "dosing", "in_use", "printing", "scanning", "producing", "low", "speed1", "speed2", "cooking", "brewing", "keep_warm", "screen_on", "online", "ac_dry", "ac_fan", "defrost", "pouring", "playing", "muted", "fan_1", "fan_2", "fan_3", "charging", "drying", "boiling", "toasting", "powered", "lit", "wv_cleaning", "wv_selfclean", "wv_drying", "ps_gaming", "mixing", "turbo"].includes(m.status);
+  const active = ["screen_open", "screen_opening", "screen_closing", "lift_down", "lift_lowering", "lift_raising", "lift_partial", "iron_heating", "iron_ready", "steaming", "grilling", "grill_ready", "fryer_heating", "fryer_ready", "running", "heating", "preheating", "cooling", "ignition", "filtering", "dosing", "in_use", "printing", "scanning", "producing", "low", "speed1", "speed2", "cooking", "brewing", "keep_warm", "screen_on", "online", "ac_dry", "ac_fan", "defrost", "pouring", "playing", "muted", "fan_1", "fan_2", "fan_3", "charging", "drying", "boiling", "toasting", "powered", "lit", "wv_cleaning", "wv_selfclean", "wv_drying", "ps_gaming", "mixing", "turbo", "self_test"].includes(m.status);
   this._fetchCycle(active);
   // unload_entity (#967) : interrupteur « linge à étendre / vaisselle à ranger » allumé en fin de cycle → badge rouge et contour rouge,
   // un appui sur la carte l'éteint (voir base.js) ; unload_label remplace le texte. Compte comme une alerte pour hide_when_inactive.
   const unload = ["washer", "dryer", "washer_dryer", "dishwasher"].includes(kind) && !!c.unload_entity && isOn(hass.states[c.unload_entity]);
   const hideWouldApply = this._applyHide(active, m.alerts.length > 0 || unload || (!!m.bk && ["paused", "bk_out", "bk_wait", "ready"].includes(m.status)));
   this._fit(active);
+  // imprimantes 3D dessinées avec le repère « ? » : « unknown » (état annoncé par l'intégration) se distingue de « unavailable »
+  const unknown = kind === "printer_3d" && m.status === "unavailable" && !!m.main && String(m.main.state).toLowerCase() === "unknown" && !!this.shadowRoot.querySelector(".pd-unk");
   $("wrap").className = [
-    "wrap", c.layout === "split" ? "layout-split" : "", `k-${kind}`, `st-${m.status}`, `accent-${m.accent || this._def.accent}`,
+    "wrap", c.layout === "split" ? "layout-split" : "", `k-${kind}`, `st-${m.status}`, m.status === "self_test" ? "st-heating" : "", unknown ? "is-unknown" : "", `accent-${m.accent || this._def.accent}`,
     active ? "active" : "", kind === "generic" && c.dim_when_off === false ? "no-dim" : "", m.dual ? "dual" : "", m.bk ? "has-bk" : "", m.active2 ? "active2" : "", m.phase ? `ph-${m.phase}` : "",
     m.alerts.length ? "alert" : "", isOn(m.door) ? "door-open" : "", m.leak ? "leak" : "", isOn(m.fdoor) ? "fz-open" : "",
-    m.alerts.includes("too_warm") ? "warm" : "", m.alerts.includes("humid") ? "humid" : "", kind === "smart_plug" ? this._indClasses() : "", c.animations === false ? "no-anim" : c.animations === true ? "force-anim" : "", m.lights ? "lights-on" : "", kind === "ceiling_fan" && c.show_light === false ? "no-light" : "", m.solarHeat ? "solar-heat" : "", hideWouldApply ? "would-hide" : "", m.acMode ? `mode-${m.acMode}` : "", m.osc ? "osc" : "", m.vxDir ? `vx-${m.vxDir}` : kind === "vmc" ? "vx-extract" : "", m.vxSpeed ? `vx-s${m.vxSpeed}` : "",
+    m.alerts.includes("too_warm") ? "warm" : "", m.alerts.includes("humid") ? "humid" : "", kind === "smart_plug" ? this._indClasses() : "", c.animations === false ? "no-anim" : c.animations === true ? "force-anim" : "", m.lights ? "lights-on" : "", kind === "ceiling_fan" && c.show_light === false ? "no-light" : "", m.solarHeat ? "solar-heat" : "", hideWouldApply ? "would-hide" : "", m.acMode ? `mode-${m.acMode}` : "", m.osc ? "osc" : "", m.xbMedia ? `xb-${m.xbMedia}` : "", m.vxDir ? `vx-${m.vxDir}` : kind === "vmc" ? "vx-extract" : "", m.vxSpeed ? `vx-s${m.vxSpeed}` : "",
   ].filter(Boolean).join(" ");
 
   // illustration dynamic parts
@@ -25,6 +27,15 @@ ApplianceCardBase.prototype._render = function (m) {
     if (lt && !["unavailable", "unknown"].includes(String(lt.state))) $("wrap").style.setProperty("--lum", (isOn(lt) ? Math.max(.25, lt.attributes && lt.attributes.brightness != null ? Number(lt.attributes.brightness) / 255 : 1) : 0).toFixed(2));
     else $("wrap").style.removeProperty("--lum");
   }
+  // Ambilight (#1100) : entité light / switch, ou true = allumé avec la télé ; la lueur suit la luminosité et, en mode « light », la couleur
+  if (kind === "tv" && c.ambilight) {
+    const al = typeof c.ambilight === "string" ? hass.states[c.ambilight] : null, a = (al && al.attributes) || {}, w = $("wrap");
+    w.classList.toggle("ambi-on", c.ambilight === true || (!!al && isOn(al)));
+    w.style.setProperty("--ambi", (a.brightness != null && Number.isFinite(Number(a.brightness)) ? .35 + .65 * Math.min(1, Number(a.brightness) / 255) : 1).toFixed(2));
+    const rgb = Array.isArray(a.rgb_color) && a.rgb_color.length >= 3 ? a.rgb_color.slice(0, 3).map(Number) : null;
+    if (rgb && rgb.every(Number.isFinite)) w.style.setProperty("--ambi-c", `rgb(${rgb.join(",")})`); else w.style.removeProperty("--ambi-c");
+  }
+  if (kind === "tv") this._tvScreen(m); // source à l'écran (#1093)
   // dosing_pump : color = couleur du boîtier (n'importe quelle couleur CSS), pour repérer chaque produit (pH+, fer, potassium…)
   if (kind === "dosing_pump") { if (c.color) $("wrap").style.setProperty("--dp-color", String(c.color)); else $("wrap").style.removeProperty("--dp-color"); }
   if (kind === "projector_screen") $("wrap").style.setProperty("--sp", (m.scrPos ?? 0).toFixed(3));
@@ -320,7 +331,7 @@ ApplianceCardBase.prototype._render = function (m) {
   }
 
   // name + status
-  const name = c.name || tr(hass, kind === "monitor" && mnCount(c) > 1 ? "monitors" : kind === "desktop_pc" && pcStyle(c) === "tower" ? "pc_tower" : kind === "switch2" && isSwitch1(c) ? (isSwitchOled(c) ? "switch_oled" : "switch1") : kind === "ps5" && isPs4(c) ? "ps4" : kind);
+  const name = c.name || tr(hass, kind === "monitor" && mnCount(c) > 1 ? "monitors" : kind === "desktop_pc" && pcStyle(c) === "tower" ? "pc_tower" : kind === "switch2" && isSwitch1(c) ? (isSwitchOled(c) ? "switch_oled" : "switch1") : kind === "ps5" && isPs4(c) ? "ps4" : kind === "xbox_one" && xsModel(c) ? (isSeriesX(c) ? "xbox_series_x" : "xbox_series_s") : kind);
   let statusTxt = m.phase ? tr(hass, `ph_${m.phase}`) : tr(hass, m.status);
   if (kind === "monitor" && m.status === "screen_on") statusTxt = tr(hass, mnCount(c) > 1 ? "monitors_on" : "monitor_on");
   if (m.main && ["sensor", "input_select", "select"].includes(domainOf(c.entity)) &&
@@ -329,11 +340,13 @@ ApplianceCardBase.prototype._render = function (m) {
     if (![...OFF_STATES, ...DONE_STATES, "on", "running", "run"].includes(raw)) statusTxt = stateText(hass, m.main);
   }
   if (kind === "kettle" && (m.kettleLifted || m.kettleForeign)) statusTxt = stateText(hass, m.main);
+  if (unknown) statusTxt = tr(hass, "ams_unknown");
+  if (m.xbMedia === "paused" || (m.xbMedia && m.status === "screen_on")) statusTxt = tr(hass, m.xbMedia);
   if (m.phaseText) statusTxt = m.phaseText; // capteur de phase (#1076) : son nom exact
   // state_labels : texte perso par état (clé = état calculé, ou phase du cycle), prioritaire sur la traduction
   const sl = c.state_labels && typeof c.state_labels === "object" ? c.state_labels : null;
   if (sl) {
-    const k = m.phase && sl[m.phase] != null && sl[m.phase] !== "" ? m.phase : m.status;
+    const k = m.phase && sl[m.phase] != null && sl[m.phase] !== "" ? m.phase : unknown ? "unknown" : m.status;
     if (!(m.phaseText && k !== m.phase) && sl[k] != null && sl[k] !== "") statusTxt = String(sl[k]);
   }
   this._unload = unload;
@@ -388,6 +401,8 @@ ApplianceCardBase.prototype._render = function (m) {
   }
   // show_state: false masque le point et le texte d'état (la pastille de température du frigo reste)
   const stHtml = c.show_state === false && !unload ? "" : `<span class="dot"></span><span>${esc(statusTxt)}${prog && prog !== statusTxt ? ` · ${esc(prog)}` : ""}</span>`;
+  // 3D printer: the lines and tiles of the configured sensors keep their place, so the card has the same height in every state
+  const keep = kind === "printer_3d";
   if (c.layout === "split") {
     $("info").innerHTML = `
       <div style="display:flex;align-items:center;justify-content:space-between;width:100%;gap:4px;">
@@ -396,13 +411,13 @@ ApplianceCardBase.prototype._render = function (m) {
       </div>
       ${stHtml ? `<div class="status">${stHtml}</div>` : ""}
       ${alertTxt ? `<div class="alert-line"><ha-icon icon="mdi:alert-circle-outline"></ha-icon>${esc(alertTxt)}</div>` : ""}
-      ${sub ? `<div class="sub${subMute ? " sub-mute" : ""}">${esc(sub)}</div>` : ""}`;
+      ${sub ? `<div class="sub${subMute ? " sub-mute" : ""}">${esc(sub)}</div>` : keep && c.remaining ? '<div class="sub">&nbsp;</div>' : ""}`;
   } else {
     $("info").innerHTML = `
       <div class="name">${esc(name)}</div>
       ${stHtml || frPill ? `<div class="status">${stHtml}${frPill}</div>` : ""}
       ${alertTxt ? `<div class="alert-line"><ha-icon icon="mdi:alert-circle-outline"></ha-icon>${esc(alertTxt)}</div>` : ""}
-      ${sub ? `<div class="sub${subMute ? " sub-mute" : ""}">${esc(sub)}</div>` : ""}`;
+      ${sub ? `<div class="sub${subMute ? " sub-mute" : ""}">${esc(sub)}</div>` : keep && c.remaining ? '<div class="sub">&nbsp;</div>' : ""}`;
   }
 
   const swId = c.switch || (kind === "dehumidifier" && domainOf(c.entity) === "humidifier" ? c.entity : null)
@@ -459,9 +474,10 @@ ApplianceCardBase.prototype._render = function (m) {
   if (pct != null && Number.isFinite(pct)) {
     pct = Math.max(0, Math.min(100, pct));
     if (c.progress_reverse) pct = 100 - pct; // compte à rebours : la barre part pleine et se vide (vide à 100 %)
-    $("bar").style.display = "";
+    $("bar").style.display = $("bar").style.visibility = "";
     $("barfill").style.width = `${pct}%`;
-  } else $("bar").style.display = "none";
+  } else if (keep && c.progress) { $("bar").style.display = ""; $("bar").style.visibility = "hidden"; }
+  else $("bar").style.display = "none";
   // la ligne de la barre n'existe dans la grille que si la barre est affichée (sinon un écart vide resterait)
   this.toggleAttribute("progress-top", c.progress_position === "top" && c.layout !== "split" && $("bar").style.display !== "none");
 
@@ -658,14 +674,14 @@ ApplianceCardBase.prototype._render = function (m) {
         rg.onblur = () => { this._avDrag = false; };
       }
     }
-  } else if (kind === "tv" && (c.show_controls ?? tvProjector(c)) && domainOf(c.entity) === "media_player" && hass.states[c.entity]) {
+  } else if (kind === "tv" && ((c.show_controls ?? tvProjector(c)) || c.show_navigation === true || tvShortcuts(c).length) && domainOf(c.entity) === "media_player" && hass.states[c.entity]) {
     // télé / vidéoprojecteur, en 2 rangées : marche / arrêt (vert), chaîne +, chaîne −, lecture / pause (bleu en pause) ;
     // sourdine (rouge), volume +, volume −, source (fenêtre de choix avec icônes)
     const a = hass.states[c.entity].attributes || {}, sf = Number(a.supported_features);
     // MediaPlayerEntityFeature : PAUSE 1, VOLUME_SET 4, VOLUME_MUTE 8, PREVIOUS_TRACK 16, NEXT_TRACK 32, TURN_ON 128, TURN_OFF 256, VOLUME_STEP 1024, SELECT_SOURCE 2048, PLAY 16384
     const has = (bit) => !Number.isFinite(sf) || (sf & bit) !== 0;
     const off = m.status !== "screen_on", muted = !!a.is_volume_muted, vol = has(4) || has(1024), pp = this._playState(hass.states[c.entity]);
-    const btns = [
+    const btns = !(c.show_controls ?? tvProjector(c)) ? [] : [
       has(128) || has(256) ? ["power", "mdi:power", "toggle", !off] : null,
       has(32) ? ["ch_up", "mdi:chevron-up", "channel_up", null] : null,
       has(16) ? ["ch_down", "mdi:chevron-down", "channel_down", null] : null,
@@ -675,11 +691,13 @@ ApplianceCardBase.prototype._render = function (m) {
       vol ? ["vol_down", "mdi:volume-minus", "volume_down", null] : null,
       has(2048) && Array.isArray(a.source_list) && a.source_list.length > 1 ? ["source_menu", "mdi:video-input-hdmi", "source_select", null] : null,
     ].filter(Boolean);
-    modesEl.innerHTML = btns.map(([k, icon, lbl, on]) => {
+    const html = btns.map(([k, icon, lbl, on]) => {
       const dis = m.status === "unavailable" || (off && k !== "power");
       return `<button class="mode-btn sp-btn ${on ? "on" : ""}" data-sp="${k}" title="${esc(tr(hass, lbl))}" aria-label="${esc(tr(hass, lbl))}"${on != null ? ` aria-pressed="${on}"` : ""}${dis ? " disabled" : ""}><ha-icon icon="${icon}"></ha-icon></button>`;
-    }).join("");
-    modesEl.querySelectorAll("button").forEach((b) => { b.onclick = (ev) => { ev.stopPropagation(); this._press(b); this._spkCmd(b.dataset.sp); }; });
+    }).join("") + this._tvPadHtml(off, m.status === "unavailable");
+    // inchangé : on garde les boutons (images des raccourcis, focus clavier)
+    if (this._tvHtml !== html || !modesEl.firstChild) { this._tvHtml = html; modesEl.innerHTML = html; tvPicGuard(modesEl); }
+    modesEl.querySelectorAll("button").forEach((b) => { b.onclick = (ev) => { ev.stopPropagation(); this._press(b); if (b.dataset.nav) this._tvKey(b.dataset.nav); else if (b.dataset.sc) this._tvShortcut(tvShortcuts(this._config)[b.dataset.sc]); else this._spkCmd(b.dataset.sp); }; });
   } else if (kind === "dosing_pump" && c.dose_timer) {
     // doseuse programmée (aquarium) : bouton Timer, clic = bascule, allumé = distribue selon l'intervalle prévu
     const id = c.dose_timer, st = hass.states[id], on = isOn(st), name = tr(hass, "dose_timer");
@@ -867,7 +885,8 @@ ApplianceCardBase.prototype._render = function (m) {
     if (m.vxDir || m.vxState) tile(m.vxDir === "supply" ? "mdi:arrow-up-bold-box-outline" : "mdi:arrow-down-bold-box-outline", m.vxSpeed ? `${m.vxState} · ${m.vxSpeed}` : m.vxState, lb("direction"), c.direction);
     if (m.humidity != null) tile("mdi:water-percent", `${fmtNum(hass, m.humidity, 0, 0, c.humidity)} %`, lb("humidity"), c.humidity, m.alerts.includes("humid") ? "warn" : "");
   } else if (kind === "printer_3d") {
-    if (m.progress != null) tile("mdi:progress-check", `${fmtNum(hass, m.progress, 0, 0, c.progress)} %`, lb("progress"), c.progress);
+    // no value: "—", the tile stays (same height in every state)
+    if (m.progress != null || c.progress) tile("mdi:progress-check", m.progress == null ? "—" : `${fmtNum(hass, m.progress, 0, 0, c.progress)} %`, lb("progress"), c.progress);
     // couche en cours : « 45/210 »
     const ly = c.current_layer ? num(hass.states[c.current_layer]) : null, lt = c.total_layers ? num(hass.states[c.total_layers]) : null;
     if (c.current_layer && hass.states[c.current_layer]) tile("mdi:layers-triple", ly == null ? "—" : `${fmtNum(hass, ly, 0)}${lt ? `/${fmtNum(hass, lt, 0)}` : ""}`, lb("layer"), c.current_layer);
@@ -877,8 +896,8 @@ ApplianceCardBase.prototype._render = function (m) {
         const v = num(hass.states[id]);
         tile("mdi:printer-3d-nozzle-heat", v != null ? `${fmtNum(hass, v, 0, 0, id)} ${m.tempUnit}` : "—", `T${i}`, id, "", "nozzle");
       });
-    } else if (m.tempVal != null) tile("mdi:printer-3d-nozzle-heat", `${fmtNum(hass, m.tempVal, 0, 0, tEntity)} ${m.tempUnit}`, lb("nozzle"), tEntity);
-    if (m.bedTemp != null) tile("mdi:heat-wave", `${fmtNum(hass, m.bedTemp, 0, 0, c.bed_temperature)} ${m.tempUnit}`, lb("bed"), c.bed_temperature);
+    } else if (m.tempVal != null || c.temperature) tile("mdi:printer-3d-nozzle-heat", m.tempVal == null ? "—" : `${fmtNum(hass, m.tempVal, 0, 0, tEntity)} ${m.tempUnit}`, lb("nozzle"), tEntity);
+    if (m.bedTemp != null || c.bed_temperature) tile("mdi:heat-wave", m.bedTemp == null ? "—" : `${fmtNum(hass, m.bedTemp, 0, 0, c.bed_temperature)} ${m.tempUnit}`, lb("bed"), c.bed_temperature);
   } else if (kind === "tv") {
     // télé / vidéoprojecteur : source, volume (media_player), heures de lampe, mode d'image, température
     const pj = tvProjector(c), on = m.status === "screen_on";
@@ -954,6 +973,7 @@ ApplianceCardBase.prototype._render = function (m) {
     if (kind === "towel_dryer" && m.humidity != null) tile("mdi:water-percent", `${fmtNum(hass, m.humidity, 0, 0, c.humidity || c.entity)} %`, lb("humidity"), c.humidity || c.entity);
   }
   if (m.remaining != null && m.remaining > 0 && active && kind !== "water_heater" && !m.bk) tile("mdi:timer-sand", `${m.estimated ? "≈ " : ""}${fmtDuration(m.remaining)}`, lb("remaining"), c.remaining);
+  else if (kind === "printer_3d" && c.remaining) tile("mdi:timer-sand", "—", lb("remaining"), c.remaining);
   else if (m.soon && active) tile("mdi:timer-sand-complete", tr(hass, "almost_done"), lb("remaining"), c.power);
   const solar = kind === "solar";
   const dual = kind === "water_heater" && (m.pwS || m.energyS);

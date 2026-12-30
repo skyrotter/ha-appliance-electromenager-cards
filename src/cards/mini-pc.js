@@ -91,6 +91,9 @@
   };
   // liste de capteurs : 'sensor.x', ['sensor.x', …] ou [{ entity, name, max }]
   const asList = (v) => (Array.isArray(v) ? v : v ? [v] : []).map((x) => (typeof x === 'string' ? { entity: x } : x)).filter((x) => x && typeof x.entity === 'string' && x.entity);
+  // volumes de stockage : comme asList, avec l'espace facultatif (used, available, total) ; sans capteur en %, le premier capteur d'espace sert de repère
+  const asVols = (v) => (Array.isArray(v) ? v : v ? [v] : []).map((x) => (typeof x === 'string' ? { entity: x } : x)).filter((x) => x && typeof x === 'object')
+    .map((x) => ({ ...x, pct: x.entity, entity: x.entity || x.used || x.available || x.total, space: !!(x.used || x.available || x.total) })).filter((x) => typeof x.entity === 'string');
   const modelOf = (c) => MODELS[c && c.model] || MODELS.bmax_b9;
 
   const CSS = `
@@ -182,7 +185,8 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
 @keyframes mpbay{0%,54%,66%,78%{opacity:1}48%,60%,72%{opacity:.2}}
 /* plusieurs volumes : une barre par volume ; plusieurs sondes : une pastille par sonde, la plus chaude entourée */
 .vols{display:grid;gap:5px;margin-top:8px}.vols:empty,.temps:empty{display:none}
-.vol{display:grid;grid-template-columns:minmax(0,34%) 1fr 40px;align-items:center;gap:8px;font-size:12px;color:var(--secondary-text-color);cursor:pointer}
+.vol{display:grid;grid-template-columns:minmax(0,34%) 1fr 40px;align-items:center;gap:1px 8px;font-size:12px;color:var(--secondary-text-color);cursor:pointer}
+.vol small{grid-column:1/-1;text-align:right;font-size:.88em;line-height:1.3}
 .vol span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vol b{text-align:right;font-weight:600;color:var(--primary-text-color)}
 .vb{height:7px;border-radius:4px;background:rgba(127,127,127,.2);overflow:hidden}.vb i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#ffc400,#ff6d00);transition:width .8s}
 .vol.bad b,.tp.bad b{color:var(--mp-alert)}.vol.bad .vb i{background:#ff3b30}
@@ -279,6 +283,21 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     return (v * mul * bits) / 1e6;
   };
 
+  // taille → octets, avec la famille de l'unité (décimale : GB, binaire : GiB) ; unité inconnue : valeur et unité gardées telles quelles
+  const POW = ['', 'k', 'M', 'G', 'T', 'P', 'E'];
+  const toSize = (v, unit) => {
+    const u = String(unit || '').replace(/\s/g, ''), m = u.match(/^([kKMGTPE]?)(i?)(?:B|o|bytes?)$/);
+    if (isNaN(v)) return null;
+    return m ? { v: v * (m[2] ? 1024 : 1000) ** POW.indexOf(m[1].replace('K', 'k')), fam: m[2] || (m[1] ? 'd' : '') } : { v, raw: u };
+  };
+  const fmtSize = (v, fam, raw, loc, byte) => {
+    const n = (x) => x.toLocaleString(loc, { maximumFractionDigits: x < 100 ? 1 : 0 });
+    if (raw != null) return `${n(v)} ${raw}`.trim();
+    const k = fam === 'd' ? 1000 : 1024; let i = 0;
+    while (v >= k && i < POW.length - 1) { v /= k; i++; }
+    return `${n(v)} ${i && k === 1024 ? `${POW[i].toUpperCase()}i` : POW[i]}${byte}`;
+  };
+
   class ApplianceMiniPcCard extends HTMLElement {
     // option `device` (see core/device.js)
     static get deviceRules() {
@@ -358,16 +377,28 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       ['.vols', '.temps'].forEach((q) => root.querySelector(q).addEventListener('click', (ev) => { const el = ev.target.closest('[data-id]'); if (el) this._more(el.dataset.id); }));
       window.applianceBindIllus(this, root.querySelector('svg'), () => this._more(this._c.entity || this._c.entity_cpu));
       root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => {
-        const t = TILES.find((x) => x[0] === el.dataset.k); this._more(t[0] === 'disk' ? (asList(this._c.entity_disk)[0] || {}).entity : this._c[t[3]]);
+        const t = TILES.find((x) => x[0] === el.dataset.k); this._more(t[0] === 'disk' ? (asVols(this._c.entity_disk)[0] || {}).entity : this._c[t[3]]);
       }));
       this._root = root; this._card = root.querySelector('ha-card'); this._built = true;
     }
 
+    // espace d'un volume : deux valeurs suffisent, la troisième est calculée
+    _space(x) {
+      const g = (id) => (typeof id === 'string' && id ? toSize(this._num(id), this._unit(id)) : null);
+      let u = g(x.used), a = g(x.available), t = g(x.total);
+      const ref = u || a || t; if (!ref) return { pct: NaN, text: '' };
+      const calc = (p, q, f) => { if (!p || !q || p.raw !== q.raw) return null; const v = f(p.v, q.v); return v >= 0 ? { v, raw: p.raw } : null; };
+      t = t || calc(u, a, (p, q) => p + q); u = u || calc(t, a, (p, q) => p - q); a = a || calc(t, u, (p, q) => p - q);
+      const fam = ([u, a, t].find((y) => y && y.fam) || {}).fam || '', loc = window.applianceLocale(this._c, this._hass);
+      const w = (k, y) => this._t(k).replace('{v}', fmtSize(y.v, fam, y.raw, loc, this._t('byte')));
+      const text = [u && w('space_used', u), a && w('space_free', a)].filter(Boolean).join(' · ') || w('space_total', t);
+      return { pct: u && t && t.v > 0 && u.raw === t.raw ? (u.v / t.v) * 100 : NaN, text };
+    }
     _compute() {
       const c = this._c, s = this._st(c.entity);
       const cpu = this._num(c.entity_cpu), ram = this._num(c.entity_ram), name = (x) => { const s2 = this._st(x.entity); return String(x.name || (s2 && s2.attributes && s2.attributes.friendly_name) || x.entity); };
       // volumes : la jauge et l'alerte suivent le plus rempli
-      const vols = asList(c.entity_disk).map((x) => ({ ...x, name: name(x), v: this._num(x.entity) })), full = vols.filter((x) => !isNaN(x.v)).sort((a, b) => b.v - a.v)[0], dsk = full ? full.v : NaN;
+      const vols = asVols(c.entity_disk).map((x) => { const sp = this._space(x), v = this._num(x.pct); return { ...x, name: name(x), v: isNaN(v) ? sp.pct : v, text: sp.text }; }), full = vols.filter((x) => !isNaN(x.v)).sort((a, b) => b.v - a.v)[0], dsk = full ? full.v : NaN;
       // sondes : seuil propre à chacune (max, facultatif, dans l'unité d'affichage)
       const temps = asList(c.entity_temps).map((x) => { const t = this._temp(x.entity); return { ...x, name: name(x), v: t.v, unit: t.unit, bad: Number(x.max) > 0 && t.v >= Number(x.max) }; }).filter((x) => !isNaN(x.v));
       const tp = this._temp(c.entity_cpu_temp), pw = this._watts(c.entity_power);
@@ -395,7 +426,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     _render() {
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card;
-      const { st, cpu, ram, dsk, tp, pw, alerts, vols, full, temps } = this._compute(), multi = vols.length > 1;
+      const { st, cpu, ram, dsk, tp, pw, alerts, vols, full, temps } = this._compute(), multi = vols.length > 1, bars = multi || vols.some((x) => x.space);
       const on = st !== 'off' && st !== 'unavailable';
       const clamp = (x) => Math.max(0, Math.min(1, isNaN(x) ? 0 : x));
       // débits en Mbit/s, intensité sur une échelle log (1 kbit/s → 0, 1 Gbit/s → 1)
@@ -427,13 +458,13 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const bad = { temp: st === 'hot', ram: alerts.includes('ram_full'), disk: alerts.includes('disk_full') };
       TILES.forEach(([k, , opt, ent]) => {
         const el = r.querySelector(`.tile[data-k="${k}"]`), [val, unit] = V[k];
-        el.classList.toggle('hide', !c[ent] || c[opt] === false || (k === 'disk' && multi) || (c.show_network === false && (k === 'down' || k === 'up')));
+        el.classList.toggle('hide', !c[ent] || c[opt] === false || (k === 'disk' && bars) || (c.show_network === false && (k === 'down' || k === 'up')));
         el.classList.toggle('bad', !!bad[k]);
         el.querySelector('.lbl').textContent = this._l(k);
         const small = document.createElement('small'); small.textContent = unit ?? '';
         el.querySelector('.v').replaceChildren(String(val ?? ''), small);
       });
-      r.querySelector('.vols').innerHTML = multi && c.show_disk !== false ? vols.map((x) => `<div class="vol${x.v >= Number(c.disk_max) ? ' bad' : ''}" data-id="${esc(x.entity)}" title="${esc(x.name)}"><span>${esc(x.name)}</span><div class="vb"><i style="width:${(clamp(x.v / 100) * 100).toFixed(1)}%"></i></div><b>${isNaN(x.v) ? '--' : `${this._fmt(x.v, 0)} %`}</b></div>`).join('') : '';
+      r.querySelector('.vols').innerHTML = bars && c.show_disk !== false ? vols.map((x) => `<div class="vol${x.v >= Number(c.disk_max) ? ' bad' : ''}" data-id="${esc(x.entity)}" title="${esc(x.name)}"><span>${esc(x.name)}</span><div class="vb"><i style="width:${(clamp(x.v / 100) * 100).toFixed(1)}%"></i></div><b>${isNaN(x.v) ? '--' : `${this._fmt(x.v, 0)} %`}</b>${x.text ? `<small>${esc(x.text)}</small>` : ''}</div>`).join('') : '';
       const top = temps.length > 1 ? temps.reduce((a, b) => (b.v > a.v ? b : a)) : null;
       r.querySelector('.temps').innerHTML = c.show_temp !== false ? temps.map((x) => `<div class="tp${x.bad ? ' bad' : x === top ? ' top' : ''}" data-id="${esc(x.entity)}" title="${esc(x.name)}"><span>${esc(x.name)}</span><b>${this._fmt(x.v, 0)}°</b></div>`).join('') : '';
       window.applianceExtraTiles(this, r.querySelector('.tiles'), c.extra_tiles, this._hass, c);
@@ -472,8 +503,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         ...window.applianceTileFields(this._hass),
         { name: 'model', selector: { select: { mode: 'dropdown', options: Object.keys(MODELS).map((value) => ({ value, label: tr[`model_${value}`] || T.en[`model_${value}`] || value })) } } },
         ent('entity'), ent('entity_cpu', 'sensor'), ent('entity_cpu_temp', 'sensor'), ent('entity_ram', 'sensor'),
-        // un ou plusieurs volumes ; avec des noms ({ entity, name }), la liste s'édite en YAML
-        { name: 'entity_disk', selector: Array.isArray(this._c.entity_disk) && this._c.entity_disk.some((x) => typeof x !== 'string') ? { object: {} } : { entity: { domain: 'sensor', multiple: true } } },
+        // un ou plusieurs volumes ; avec des noms ou l'espace ({ entity, name, used, available, total }), la liste s'édite en YAML
+        { name: 'entity_disk', selector: [].concat(this._c.entity_disk || []).some((x) => typeof x !== 'string') ? { object: {} } : { entity: { domain: 'sensor', multiple: true } } },
         { name: 'entity_temps', selector: { object: {} } },
         ent('entity_net_down', 'sensor'), ent('entity_net_up', 'sensor'), ent('entity_uptime', 'sensor'), ent('entity_power', 'sensor'), ent('entity_energy', 'sensor'),
         { name: 'extra_tiles', selector: { object: {} } },

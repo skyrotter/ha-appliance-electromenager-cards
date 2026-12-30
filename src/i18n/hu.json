@@ -241,6 +241,8 @@
     "printing": "Nyomtatás",
     "paused": "Szüneteltetve",
     "failed": "Sikertelen",
+    "self_test": "Önteszt",
+    "stopped": "Leállítva",
     "progress": "Haladás",
     "nozzle": "Fúvóka",
     "bed": "Ágy",
@@ -443,6 +445,8 @@
     "switch1": "Nintendo Switch",
     "switch_oled": "Nintendo Switch OLED",
     "ps4": "PlayStation 4",
+    "xbox_series_x": "Xbox Series X",
+    "xbox_series_s": "Xbox Series S",
     "ps_rest": "Pihenő mód",
     "ps_gaming": "Játék",
     "switch2": "Nintendo Switch 2",
@@ -641,7 +645,22 @@
     "f_camera": "Kamera",
     "pages_printed": "Oldalak",
     "f_page_counter": "Oldalszámláló érzékelője",
-    "ams_unknown": "Ismeretlen"
+    "ams_unknown": "Ismeretlen",
+    "f_ambilight": "Ambilight entitás (fény a tévé mögött)",
+    "f_ambilight_sides": "Ambilight oldalak",
+    "f_ambilight_mode": "Ambilight színek",
+    "nav_up": "Fel",
+    "nav_down": "Le",
+    "nav_left": "Balra",
+    "nav_right": "Jobbra",
+    "nav_ok": "OK",
+    "nav_back": "Vissza",
+    "nav_home": "Kezdőlap",
+    "f_entity_remote": "Távirányító entitás (navigációs gombok)",
+    "f_screen": "A képernyőn",
+    "f_source_icons": "Saját logók (forrás, alkalmazás vagy csatorna: kép vagy ikon)",
+    "f_show_navigation": "Navigációs gombok megjelenítése",
+    "f_shortcuts": "Gyorsgombok (csatornák, alkalmazások, források, műveletek)"
   },
   "aquarium": {
     "power": "Teljesítmény",
@@ -1216,6 +1235,8 @@
     "model_t6": "Honeywell Home T6 termosztát",
     "model_bht6000": "Tuya BHT6000 termosztát (kerek, fekete kijelző)",
     "model_vitotrol": "Viessmann Vitotrol 200 termosztát",
+    "model_easycontrol": "Bosch EasyControl CT200 termosztát (fekete)",
+    "model_easycontrol_white": "Bosch EasyControl CT200 termosztát (fehér)",
     "model_atlantic_io": "Atlantic io termosztát (négyzet, Zone Control)",
     "model_atlantic_io2": "Atlantic io termosztát (függőleges, tárcsa)",
     "model_classic": "Radiátorszelep (klasszikus)",
@@ -1567,7 +1588,11 @@
     "disk_full": "Lemez majdnem tele",
     "ram_full": "Memória telített",
     "d": "n",
-    "model_rack_4u": "4U rackszerver (24 rekesz)"
+    "model_rack_4u": "4U rackszerver (24 rekesz)",
+    "space_used": "{v} foglalt",
+    "space_free": "{v} szabad",
+    "space_total": "{v} összesen",
+    "byte": "B"
   },
   "nas": {
     "model_generic_1": "Általános NAS (1 helyes)",
@@ -3088,7 +3113,9 @@
       "unknown": "Ismeretlen dátum",
       "moved": "áthelyezve (munkaszüneti nap)",
       "warn_no_holiday_calendar": "Nem található ünnepnapi naptár: add hozzá a Holiday integrációt",
-      "warn_no_workday_calendar": "Nem található munkanapi naptár: add hozzá a Workday integrációt"
+      "warn_no_workday_calendar": "Nem található munkanapi naptár: add hozzá a Workday integrációt",
+      "out": "Kint",
+      "out_txt": "Kint van, elszállításra kész ✅"
     },
     "editor": {
       "labels": {
@@ -3118,7 +3145,9 @@
         "show_status": "Állapotszöveg",
         "theme_background": "HA-téma háttere",
         "full_color": "Teljesen színes kuka",
-        "language": "Nyelv"
+        "language": "Nyelv",
+        "entity_out": "„A kuka kint van” entitás",
+        "out_state": "A „kint” jelentésű állapot (alapértelmezett: on)"
       },
       "helpers": {
         "entity": "Érzékelő, naptár vagy input_datetime a következő szállítással. Hagyd üresen az alábbi ütemezés használatához.",
@@ -3129,7 +3158,8 @@
         "holiday_calendar": "A Holiday integráció naptára. Üresen hagyva automatikusan megkeresi.",
         "workday_calendar": "A Workday integráció naptára, a „következő munkanap” használja. Üresen hagyva automatikusan megkeresi.",
         "hour": "Az idő, amikor a szemetesautó jön; utána a kuka kiürítettként jelenik meg.",
-        "interval": "Csak érzékelő entitással használatos, a telítettség becsléséhez."
+        "interval": "Csak érzékelő entitással használatos, a telítettség becsléséhez.",
+        "entity_out": "Kapcsoló, input_boolean vagy érzékelő: ha aktív, a kártya az előző naptól az autó érkezéséig a „Kint” állapotot mutatja."
       },
       "options": {
         "container": {
@@ -3933,6 +3963,7 @@
     "f_entity_recording": "Rögzítés (REC)",
     "f_entity_connected": "Csatlakoztatva",
     "f_entity_video_loss": "Videójel elvesztése",
+    "f_entity_ptz": "PTZ forog / járőrözés",
     "f_entity_blinded": "Kamera elvakítva",
     "f_entity_bitrate": "Bitráta",
     "f_entity_channels_online": "Online csatornák",
@@ -4924,6 +4955,40 @@
     "f_alarm": "Riasztás (bináris érzékelő)",
     "f_fire": "Tűzriasztás (esemény vagy bináris érzékelő)",
     "f_ink_alert": "Tintafigyelmeztetés ez alatt",
+    "f_show": "Megjelenítés: {v}"
+  },
+  "heat_recovery": {
+    "name": "Hővisszanyerős szellőztető",
+    "boost": "Boost",
+    "bypass": "Bypass",
+    "defrost": "Leolvasztás",
+    "outdoor": "Külső levegő",
+    "supply": "Befújt levegő",
+    "extract": "Elszívott levegő",
+    "exhaust": "Kidobott levegő",
+    "efficiency": "Hatásfok",
+    "supply_fan": "Befúvó vent.",
+    "extract_fan": "Elszívó vent.",
+    "filter_ok": "OK",
+    "filter_bad": "Cserélendő",
+    "fault": "Hiba",
+    "mode": "Mód",
+    "speed": "Fokozat",
+    "on_off": "Be / ki",
+    "f_entity": "Szellőztető egység (fan, climate, kapcsoló, állapot…)",
+    "f_fan_max": "A ventilátorok legnagyobb értéke (az érzékelő mértékegységében)",
+    "f_labels": "Az egyes légáramok neve",
+    "f_temp": "Hőmérséklet: {v}",
+    "off": "Ki",
+    "run": "Fut",
+    "co2": "CO₂",
+    "f_filter_alert": "Szűrő riasztás alatt",
+    "unavailable": "Nem elérhető",
+    "humidity": "Páratartalom",
+    "filter": "Szűrő",
+    "filter_low": "Cseréld a szűrőt",
+    "power": "Teljesítmény",
+    "energy": "Energia",
     "f_show": "Megjelenítés: {v}"
   }
 }

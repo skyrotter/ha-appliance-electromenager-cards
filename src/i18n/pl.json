@@ -241,6 +241,8 @@
     "printing": "Drukowanie",
     "paused": "Wstrzymano",
     "failed": "Niepowodzenie",
+    "self_test": "Autotest",
+    "stopped": "Zatrzymano",
     "progress": "Postęp",
     "nozzle": "Dysza",
     "bed": "Stół",
@@ -443,6 +445,8 @@
     "switch1": "Nintendo Switch",
     "switch_oled": "Nintendo Switch OLED",
     "ps4": "PlayStation 4",
+    "xbox_series_x": "Xbox Series X",
+    "xbox_series_s": "Xbox Series S",
     "ps_rest": "Tryb spoczynku",
     "ps_gaming": "Granie",
     "switch2": "Nintendo Switch 2",
@@ -641,7 +645,22 @@
     "f_camera": "Kamera",
     "pages_printed": "Strony",
     "f_page_counter": "Czujnik licznika stron",
-    "ams_unknown": "Nieznane"
+    "ams_unknown": "Nieznane",
+    "f_ambilight": "Encja Ambilight (światło za telewizorem)",
+    "f_ambilight_sides": "Boki Ambilight",
+    "f_ambilight_mode": "Kolory Ambilight",
+    "nav_up": "Góra",
+    "nav_down": "Dół",
+    "nav_left": "Lewo",
+    "nav_right": "Prawo",
+    "nav_ok": "OK",
+    "nav_back": "Wstecz",
+    "nav_home": "Ekran główny",
+    "f_entity_remote": "Encja pilota (klawisze nawigacji)",
+    "f_screen": "Na ekranie",
+    "f_source_icons": "Własne logo (źródło, aplikacja lub kanał: obraz lub ikona)",
+    "f_show_navigation": "Pokaż klawisze nawigacji",
+    "f_shortcuts": "Skróty (kanały, aplikacje, źródła, akcje)"
   },
   "aquarium": {
     "power": "Moc",
@@ -2148,6 +2167,8 @@
     "model_t6": "Termostat Honeywell Home T6",
     "model_bht6000": "Termostat Tuya BHT6000 (okrągły, czarny ekran)",
     "model_vitotrol": "Termostat Viessmann Vitotrol 200",
+    "model_easycontrol": "Termostat Bosch EasyControl CT200 (czarny)",
+    "model_easycontrol_white": "Termostat Bosch EasyControl CT200 (biały)",
     "model_atlantic_io": "Termostat Atlantic io (kwadratowy, Zone Control)",
     "model_atlantic_io2": "Termostat Atlantic io (pionowy, pokrętło)",
     "model_classic": "Zawór grzejnikowy (klasyczny)",
@@ -2425,7 +2446,11 @@
     "disk_full": "Dysk prawie pełny",
     "ram_full": "Pamięć przepełniona",
     "d": "d",
-    "model_rack_4u": "Serwer rack 4U (24 zatoki)"
+    "model_rack_4u": "Serwer rack 4U (24 zatoki)",
+    "space_used": "zajęte {v}",
+    "space_free": "wolne {v}",
+    "space_total": "łącznie {v}",
+    "byte": "B"
   },
   "nas": {
     "model_generic_1": "Ogólny NAS (1 zatoka)",
@@ -2908,7 +2933,9 @@
       "unknown": "Nieznana data",
       "moved": "przesunięty (święto)",
       "warn_no_holiday_calendar": "Nie znaleziono kalendarza świąt: dodaj integrację Holiday",
-      "warn_no_workday_calendar": "Nie znaleziono kalendarza dni roboczych: dodaj integrację Workday"
+      "warn_no_workday_calendar": "Nie znaleziono kalendarza dni roboczych: dodaj integrację Workday",
+      "out": "Wystawiony",
+      "out_txt": "Wystawiony, gotowy do odbioru ✅"
     },
     "editor": {
       "labels": {
@@ -2938,7 +2965,9 @@
         "show_status": "Tekst statusu",
         "theme_background": "Tło motywu HA",
         "full_color": "Cały pojemnik w kolorze",
-        "language": "Język"
+        "language": "Język",
+        "entity_out": "Encja „kosz wystawiony”",
+        "out_state": "Stan oznaczający „wystawiony” (domyślnie: on)"
       },
       "helpers": {
         "entity": "Czujnik, kalendarz lub input_datetime z następnym odbiorem. Zostaw puste, aby użyć harmonogramu poniżej.",
@@ -2949,7 +2978,8 @@
         "holiday_calendar": "Kalendarz z integracji Holiday. Znajdowany automatycznie, jeśli puste.",
         "workday_calendar": "Kalendarz z integracji Workday, używany przez „następny dzień roboczy”. Znajdowany automatycznie, jeśli puste.",
         "hour": "Godzina przyjazdu śmieciarki; po niej pojemnik jest pokazany jako opróżniony.",
-        "interval": "Używane tylko z encją czujnika, do oszacowania poziomu napełnienia."
+        "interval": "Używane tylko z encją czujnika, do oszacowania poziomu napełnienia.",
+        "entity_out": "Przełącznik, input_boolean lub czujnik: gdy jest aktywny, karta pokazuje „Wystawiony” od dnia poprzedniego do przyjazdu śmieciarki."
       },
       "options": {
         "container": {
@@ -3933,6 +3963,7 @@
     "f_entity_recording": "Nagrywanie (REC)",
     "f_entity_connected": "Połączony",
     "f_entity_video_loss": "Utrata wideo",
+    "f_entity_ptz": "PTZ obraca się / patrol",
     "f_entity_blinded": "Kamera zasłonięta",
     "f_entity_bitrate": "Przepływność",
     "f_entity_channels_online": "Kanały online",
@@ -4924,6 +4955,40 @@
     "f_alarm": "Alarm (czujnik binarny)",
     "f_fire": "Alarm pożarowy (zdarzenie lub czujnik binarny)",
     "f_ink_alert": "Ostrzeżenie o tuszu poniżej",
+    "f_show": "Pokaż: {v}"
+  },
+  "heat_recovery": {
+    "name": "Rekuperator",
+    "boost": "Boost",
+    "bypass": "Bypass",
+    "defrost": "Odszranianie",
+    "outdoor": "Czerpnia",
+    "supply": "Nawiew",
+    "extract": "Wywiew",
+    "exhaust": "Wyrzutnia",
+    "efficiency": "Sprawność",
+    "supply_fan": "Went. nawiewu",
+    "extract_fan": "Went. wywiewu",
+    "filter_ok": "OK",
+    "filter_bad": "Do wymiany",
+    "fault": "Usterka",
+    "mode": "Tryb",
+    "speed": "Bieg",
+    "on_off": "Włącz / wyłącz",
+    "f_entity": "Centrala (fan, climate, przełącznik, stan…)",
+    "f_fan_max": "Maksymalna wartość wentylatorów (w jednostce czujnika)",
+    "f_labels": "Nazwa każdego strumienia powietrza",
+    "f_temp": "Temperatura: {v}",
+    "off": "Wył.",
+    "run": "Pracuje",
+    "co2": "CO₂",
+    "f_filter_alert": "Alarm filtra poniżej",
+    "unavailable": "Niedostępna",
+    "humidity": "Wilgotność",
+    "filter": "Filtr",
+    "filter_low": "Wymień filtr",
+    "power": "Moc",
+    "energy": "Energia",
     "f_show": "Pokaż: {v}"
   }
 }

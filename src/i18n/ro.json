@@ -241,6 +241,8 @@
     "printing": "Se printează",
     "paused": "În pauză",
     "failed": "Eșuat",
+    "self_test": "Autotest",
+    "stopped": "Oprită",
     "progress": "Progres",
     "nozzle": "Duză",
     "bed": "Platformă",
@@ -443,6 +445,8 @@
     "switch1": "Nintendo Switch",
     "switch_oled": "Nintendo Switch OLED",
     "ps4": "PlayStation 4",
+    "xbox_series_x": "Xbox Series X",
+    "xbox_series_s": "Xbox Series S",
     "ps_rest": "Mod repaus",
     "ps_gaming": "În joc",
     "switch2": "Nintendo Switch 2",
@@ -641,7 +645,22 @@
     "f_camera": "Cameră",
     "pages_printed": "Pagini",
     "f_page_counter": "Senzor contor de pagini",
-    "ams_unknown": "Necunoscut"
+    "ams_unknown": "Necunoscut",
+    "f_ambilight": "Entitate Ambilight (lumină în spatele televizorului)",
+    "f_ambilight_sides": "Laturi Ambilight",
+    "f_ambilight_mode": "Culori Ambilight",
+    "nav_up": "Sus",
+    "nav_down": "Jos",
+    "nav_left": "Stânga",
+    "nav_right": "Dreapta",
+    "nav_ok": "OK",
+    "nav_back": "Înapoi",
+    "nav_home": "Acasă",
+    "f_entity_remote": "Entitate telecomandă (taste de navigare)",
+    "f_screen": "Pe ecran",
+    "f_source_icons": "Siglele tale (sursă, aplicație sau canal: imagine sau pictogramă)",
+    "f_show_navigation": "Afișează tastele de navigare",
+    "f_shortcuts": "Scurtături (canale, aplicații, surse, acțiuni)"
   },
   "aquarium": {
     "power": "Putere",
@@ -2148,6 +2167,8 @@
     "model_t6": "Termostat Honeywell Home T6",
     "model_bht6000": "Termostat Tuya BHT6000 (rotund, ecran negru)",
     "model_vitotrol": "Termostat Viessmann Vitotrol 200",
+    "model_easycontrol": "Termostat Bosch EasyControl CT200 (negru)",
+    "model_easycontrol_white": "Termostat Bosch EasyControl CT200 (alb)",
     "model_atlantic_io": "Termostat Atlantic io (pătrat, Zone Control)",
     "model_atlantic_io2": "Termostat Atlantic io (vertical, rotativ)",
     "model_classic": "Cap termostatic (clasic)",
@@ -2425,7 +2446,11 @@
     "disk_full": "Disc aproape plin",
     "ram_full": "Memorie saturată",
     "d": "z",
-    "model_rack_4u": "Server rack 4U (24 de locașuri)"
+    "model_rack_4u": "Server rack 4U (24 de locașuri)",
+    "space_used": "{v} utilizați",
+    "space_free": "{v} liberi",
+    "space_total": "{v} în total",
+    "byte": "B"
   },
   "nas": {
     "model_generic_1": "NAS generic (1 slot)",
@@ -2820,7 +2845,9 @@
       "unknown": "Dată necunoscută",
       "moved": "mutat (sărbătoare legală)",
       "warn_no_holiday_calendar": "Niciun calendar de sărbători găsit: adaugă integrarea Holiday",
-      "warn_no_workday_calendar": "Niciun calendar de zile lucrătoare găsit: adaugă integrarea Workday"
+      "warn_no_workday_calendar": "Niciun calendar de zile lucrătoare găsit: adaugă integrarea Workday",
+      "out": "Scos",
+      "out_txt": "Scos, gata de ridicare ✅"
     },
     "editor": {
       "labels": {
@@ -2850,7 +2877,9 @@
         "show_status": "Text de stare",
         "theme_background": "Fundalul temei HA",
         "full_color": "Container colorat integral",
-        "language": "Limbă"
+        "language": "Limbă",
+        "entity_out": "Entitate „pubela este scoasă”",
+        "out_state": "Stare care înseamnă „scos” (implicit: on)"
       },
       "helpers": {
         "entity": "Senzor, calendar sau input_datetime cu următoarea ridicare. Lasă gol pentru a folosi programul de mai jos.",
@@ -2861,7 +2890,8 @@
         "holiday_calendar": "Calendar din integrarea Holiday. Găsit automat dacă rămâne gol.",
         "workday_calendar": "Calendar din integrarea Workday, folosit de „următoarea zi lucrătoare”. Găsit automat dacă rămâne gol.",
         "hour": "Ora la care vine camionul; după aceasta, containerul apare ca golit.",
-        "interval": "Folosit doar cu o entitate senzor, pentru a estima nivelul de umplere."
+        "interval": "Folosit doar cu o entitate senzor, pentru a estima nivelul de umplere.",
+        "entity_out": "Întrerupător, input_boolean sau senzor: când este activ, cardul arată „Scos” din ziua precedentă până vine camionul."
       },
       "options": {
         "container": {
@@ -4044,6 +4074,7 @@
     "f_entity_recording": "Înregistrare (REC)",
     "f_entity_connected": "Conectat",
     "f_entity_video_loss": "Pierdere video",
+    "f_entity_ptz": "PTZ în mișcare / patrulare",
     "f_entity_blinded": "Cameră orbită",
     "f_entity_bitrate": "Bitrate",
     "f_entity_channels_online": "Canale online",
@@ -4924,6 +4955,40 @@
     "f_alarm": "Alarmă (senzor binar)",
     "f_fire": "Alertă de foc (eveniment sau senzor binar)",
     "f_ink_alert": "Alertă cerneală sub",
+    "f_show": "Afișează: {v}"
+  },
+  "heat_recovery": {
+    "name": "Ventilație cu recuperare de căldură",
+    "boost": "Boost",
+    "bypass": "Bypass",
+    "defrost": "Dezghețare",
+    "outdoor": "Aer exterior",
+    "supply": "Aer introdus",
+    "extract": "Aer extras",
+    "exhaust": "Aer evacuat",
+    "efficiency": "Randament",
+    "supply_fan": "Vent. introducere",
+    "extract_fan": "Vent. extracție",
+    "filter_ok": "OK",
+    "filter_bad": "De schimbat",
+    "fault": "Defect",
+    "mode": "Mod",
+    "speed": "Viteză",
+    "on_off": "Pornit / oprit",
+    "f_entity": "Unitate de ventilație (fan, climate, întrerupător, stare…)",
+    "f_fan_max": "Valoarea maximă a ventilatoarelor (în unitatea senzorului)",
+    "f_labels": "Numele fiecărui flux de aer",
+    "f_temp": "Temperatură: {v}",
+    "off": "Oprit",
+    "run": "Pornit",
+    "co2": "CO₂",
+    "f_filter_alert": "Alertă filtru sub",
+    "unavailable": "Indisponibil",
+    "humidity": "Umiditate",
+    "filter": "Filtru",
+    "filter_low": "Înlocuiți filtrul",
+    "power": "Putere",
+    "energy": "Energie",
     "f_show": "Afișează: {v}"
   }
 }
