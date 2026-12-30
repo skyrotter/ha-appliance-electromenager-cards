@@ -114,6 +114,8 @@ Each of these is drawn to the proportions of the real printer. The enclosed ones
 
 ![Creality range, printing](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/creality-range.webp)
 
+![Creality range: heating, printing, finished](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/1092-creality-printers.gif)
+
 | Printer | `model` | Home Assistant integration |
 |---|---|---|
 | K2 | `k2_svg` (with CFS), `k2_solo_svg` | Creality WebSocket |
