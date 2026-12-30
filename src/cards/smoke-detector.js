@@ -11,6 +11,8 @@
 
   const T = /*@i18n smoke_detector*/{};
 
+  /*@part unifi-sense*/
+
   // états reconnus : on / off des binary_sensor, et textes des capteurs (toutes langues des traductions)
   const ON_RE = /^(on|true|yes|1|detected|alarm|alarming|triggered|fire|smoke|emergency|active|gas|leak)$/i;
   const OFF_RE = /^(off|false|no|0|clear|idle|ok|normal|none|safe|not_detected|no_smoke|inactive|standby)$/i;
@@ -80,7 +82,7 @@ svg{display:block;width:100%;max-width:calc(200px * var(--illus-scale,1));height
 @keyframes sdsmoke{0%{opacity:0;transform:translate(0,40px) scale(.6)}25%{opacity:.85}100%{opacity:0;transform:translate(0,-8px) scale(1.4)}}
 @keyframes sdpress{0%,100%{transform:scale(1)}30%{transform:scale(.85)}}
 @keyframes sdgas{0%,100%{opacity:0;transform:translateY(20px)}50%{opacity:.6;transform:translateY(0)}}
-` + (window.applianceOfflineCss || '');
+` + USP.css + (window.applianceOfflineCss || '');
 
   /* éléments communs aux deux modèles : plafond, fumée, gaz, ondes, pictogrammes pile / défaut */
   const DEFS = `<linearGradient id="sdceil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4252"/><stop offset="1" stop-color="#262c38"/></linearGradient>
@@ -230,7 +232,9 @@ svg{display:block;width:100%;max-width:calc(200px * var(--illus-scale,1));height
 
     _compute() {
       const c = this._c;
-      const sS = this._st(c.entity_smoke), coS = this._st(c.entity_co);
+      // UniFi: one event (or text) entity says smoke or co
+      const usp = USP.has(c.model), sS = usp ? USP.calm(this._st(c.entity_smoke), c.entity_smoke) : this._st(c.entity_smoke), isCo = usp && !!sS && /^co$/i.test(sS.state);
+      const coS = usp ? USP.calm(this._st(c.entity_co), c.entity_co) || (sS && { ...sS, state: isCo ? 'on' : this._ok(sS) ? 'off' : sS.state }) : this._st(c.entity_co);
       const smoke0 = this._on(sS, SMOKE_WORDS);
       // CO : binary_sensor, ou capteur en ppm comparé à co_threshold
       const coPpm = this._num(coS), coNumeric = !isNaN(coPpm) && !/^binary_sensor\./.test(c.entity_co || '');
@@ -255,11 +259,13 @@ svg{display:block;width:100%;max-width:calc(200px * var(--illus-scale,1));height
       return { st, sS, coS, coPpm, coNumeric, bS, bat, batBinary, low, valveClosed, off, partial };
     }
 
+    _title() { return this._c.name || (USP.has(this._c.model) ? USP.title(this._c.model) : this._t('name')); }
+
     _build() {
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
       root.innerHTML = `<style>${CSS}</style><ha-card>
         <div class="head"><div class="title" id="sdtitle"></div><div class="badge" id="sdbadge"></div></div>
-        ${SVG(this._c.model, this._c.name || this._t('name'))}
+        ${USP.has(this._c.model) ? USP.svg(this._title()) : SVG(this._c.model, this._c.name || this._t('name'))}
         <div class="alert" id="sdalert"></div>
         <div class="ctl" id="sdctl"><button id="sdvalve"><ha-icon icon="mdi:valve"></ha-icon><span></span></button><button id="sdtest"><ha-icon icon="mdi:gesture-tap-button"></ha-icon><span></span></button><button class="red" id="sdmute"><ha-icon icon="mdi:volume-off"></ha-icon><span></span></button></div>
         <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
@@ -287,7 +293,8 @@ svg{display:block;width:100%;max-width:calc(200px * var(--illus-scale,1));height
       const { st, sS, coS, coPpm, coNumeric, bS, bat, batBinary, low, valveClosed, off, partial } = this._compute();
       const offline = st === 'unavailable' && off.length > 0;
       card.className = st + (offline ? ' offline' : '') + (offline && partial ? ' partial' : '') + (c.detector === 'gas' ? ' gas' : '') + (c.animations === false ? ' noanim' : '');
-      r.getElementById('sdtitle').textContent = c.name || this._t('name');
+      r.getElementById('sdtitle').textContent = this._title();
+      if (USP.has(c.model)) USP.draw(this, [[c.entity_smoke, 'smoke'], [c.entity_co, 'co'], [c.entity_battery, 'battery'], ...(Array.isArray(c.indicators) ? c.indicators : []).map((id) => [id])]);
       const badge = r.getElementById('sdbadge');
       badge.textContent = this._t(st);
       badge.style.display = c.show_status === false ? 'none' : '';
@@ -356,7 +363,8 @@ svg{display:block;width:100%;max-width:calc(200px * var(--illus-scale,1));height
       this._form.data = this._c;
       this._form.schema = [
         { name: 'name', selector: { text: {} } },
-        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: 'cylinder', label: tr.model_cylinder }, { value: 'round', label: tr.model_round }, { value: 'plug', label: tr.model_plug || T.en.model_plug }] } } },
+        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: 'cylinder', label: tr.model_cylinder }, { value: 'round', label: tr.model_round }, { value: 'plug', label: tr.model_plug || T.en.model_plug }, ...USP.options('unifi_smoke_co')] } } },
+        ...(USP.has(this._c.model) ? [{ name: 'indicators', selector: { entity: { multiple: true } } }] : []),
         { name: 'detector', selector: { select: { mode: 'dropdown', options: [{ value: 'smoke', label: tr.name }, { value: 'gas', label: tr.gas_name || T.en.gas_name }] } } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },

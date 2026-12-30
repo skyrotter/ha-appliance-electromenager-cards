@@ -16,6 +16,8 @@
 
   const T = /*@i18n motion_sensor*/{};
 
+  /*@part unifi-sense*/
+
   const CSS = `
 :host{display:block;height:100%} ha-card{height:100%;box-sizing:border-box}
 ha-card{position:relative;display:block;padding:10px 12px 12px;overflow:hidden;--ms-ok:var(--appliance-ok-color,#43a047);--ms-alert:var(--appliance-alert-color,#e53935);--ms-cold:var(--appliance-cold-color,#4a90d9);--ms-c:var(--ms-ok)}
@@ -52,7 +54,7 @@ ha-card{--p:4.8s}ha-card.motion{--p:1.15s}ha-card.recent{--p:6s}
 @keyframes mspulse{0%,100%{opacity:.35}50%{opacity:.9}}
 @keyframes msblink{50%{opacity:.2}}
 @keyframes mslens{0%,100%{opacity:.2}50%{opacity:.55}}
-`;
+` + USP.css;
 
   // ---- décor fixe : pièce, déco, détecteur ----
   const wl = (x, f) => { const t = 16 + x * 20 / 84, b = 186 - x * 16 / 84; return t + f * (b - t); };      // mur de gauche : x, fraction de hauteur → y
@@ -204,10 +206,10 @@ ha-card{--p:4.8s}ha-card.motion{--p:1.15s}ha-card.recent{--p:6s}
 
     _build() {
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' }), pos = this._c.position, M = placed(MODELS[this._c.model === 'ceiling' ? 'ceiling_' + ({ left: 'right', right: 'left' }[pos] || 'top') : this._c.model] || null, this._c.model === 'room' ? '' : pos);
-      this._photo = !!M;
+      const usp = USP.has(this._c.model); this._photo = !!M || usp;
       root.innerHTML = `<style>${CSS}</style><ha-card>
         <div class="head"><div class="title" id="mstitle"></div><div class="badge" id="msbadge"></div></div>
-        <svg viewBox="0 0 240 200" role="img" aria-label="${(this._c.name || this._t('name')).replace(/"/g, '')}">${SCENE}${M ? bgImage(this._c.background_image) + photoScene(M) : room()}</svg>
+        ${usp ? USP.svg(this._c.name || USP.title(this._c.model)) : `<svg viewBox="0 0 240 200" role="img" aria-label="${(this._c.name || this._t('name')).replace(/"/g, '')}">${SCENE}${M ? bgImage(this._c.background_image) + photoScene(M) : room()}</svg>`}
         <div class="line" id="msline"></div>
         <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
       </ha-card>`;
@@ -246,14 +248,17 @@ ha-card{--p:4.8s}ha-card.motion{--p:1.15s}ha-card.recent{--p:6s}
       const raw = s ? String(s.state).toLowerCase() : 'unavailable', alive = this._ok(s), on = alive && /^(on|detected|motion|true|home)$/.test(raw);
       const mins = alive ? (Date.now() - Date.parse(s.last_changed)) / 60000 : 0;
       const recent = alive && !on && Number(c.recent_motion_minutes) > 0 && mins < Number(c.recent_motion_minutes);
-      const st = !alive ? (raw === 'unknown' ? 'unknown' : 'unavailable') : on ? 'motion' : recent ? 'recent' : 'clear';
+      const usp = USP.has(c.model), glass = usp && (/glass_?break/.test(`${c.entity} ${((this._hass.entities || {})[c.entity] || {}).translation_key || ''}`) || (c.model === 'unifi_glass_break' && !((s && s.attributes) || {}).device_class)); // the entity of the glass break sensor says « broken », not « motion »
+      const st = !alive ? (raw === 'unknown' ? 'unknown' : 'unavailable') : on ? 'motion' : recent && !glass ? 'recent' : 'clear';
       const bS = this._st(c.entity_battery), bin = !!bS && /^binary_sensor\./.test(c.entity_battery), bat = !bin ? this._num(bS) : NaN;
       const low = bin ? this._ok(bS) && /^(on|true|low)$/i.test(bS.state) : isFinite(bat) && bat < Number(c.battery_low);
       card.className = `${st}${low ? ' lowbat' : ''}${c.animations === false ? ' noanim' : ''}`;
-      r.getElementById('mstitle').textContent = c.name || this._t('name');
-      const badge = r.getElementById('msbadge'); badge.textContent = this._t(st); badge.style.display = c.show_status === false ? 'none' : '';
-      r.getElementById('msline').textContent = st === 'motion' ? this._t('motion_for').replace('{time}', this._dur(s)) : st === 'recent' ? this._t('last_motion').replace('{time}', this._dur(s)) : '';
+      r.getElementById('mstitle').textContent = c.name || (usp ? USP.title(c.model) : this._t('name'));
+      const badge = r.getElementById('msbadge'); badge.textContent = this._t(glass && alive ? (on ? 'glass_break' : 'ok') : st); badge.style.display = c.show_status === false ? 'none' : '';
+      r.getElementById('msline').hidden = glass;
+      r.getElementById('msline').textContent = glass ? '' : st === 'motion' ? this._t('motion_for').replace('{time}', this._dur(s)) : st === 'recent' ? this._t('last_motion').replace('{time}', this._dur(s)) : '';
       if (on !== this._motion) { this._motion = on; if (on) this._play(); else setTimeout(() => { if (!this._motion) this._stop(); }, 450); }
+      if (usp) USP.draw(this, [[c.entity, glass ? 'glass' : 'motion'], [c.entity_battery, 'battery'], ...(Array.isArray(c.indicators) ? c.indicators : []).map((id) => [id])]);
       // les tuiles : batterie, durée, luminosité, température
       const lS = this._st(c.entity_illuminance), tS = this._st(c.entity_temperature);
       const fmt = (x, n) => { try { return new Intl.NumberFormat(this._lang(), { maximumFractionDigits: n }).format(x); } catch (e) { return String(x); } };
@@ -295,9 +300,10 @@ ha-card{--p:4.8s}ha-card.motion{--p:1.15s}ha-card.recent{--p:6s}
       this._form.data = this._c;
       this._form.schema = [
         { name: 'name', selector: { text: {} } },
-        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: 'room', label: tr.model_room }, { value: 'aqara', label: tr.model_aqara }, { value: 'luminea', label: tr.model_luminea }, { value: 'wall', label: tr.model_wall }, { value: 'radar', label: tr.model_radar }, { value: 'ceiling', label: tr.model_ceiling }] } } },
+        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: 'room', label: tr.model_room }, { value: 'aqara', label: tr.model_aqara }, { value: 'luminea', label: tr.model_luminea }, { value: 'wall', label: tr.model_wall }, { value: 'radar', label: tr.model_radar }, { value: 'ceiling', label: tr.model_ceiling }, ...USP.options('unifi_motion', 'unifi_glass_break', 'unifi_sense')] } } },
         ...(['ceiling', 'aqara', 'luminea', 'wall', 'radar'].includes(this._c.model) ? [{ name: 'position', default: 'top', selector: { select: { mode: 'dropdown', options: [{ value: 'top', label: 'Dessus / Top' }, { value: 'left', label: 'Gauche / Left' }, { value: 'right', label: 'Droite / Right' }] } } }] : []),
         { name: 'entity', required: true, selector: { entity: { domain: 'binary_sensor' } } },
+        ...(USP.has(this._c.model) ? [{ name: 'indicators', selector: { entity: { multiple: true } } }] : []),
         { name: 'entity_battery', selector: { entity: { domain: ['sensor', 'binary_sensor'] } } },
         { name: 'battery_low', default: 20, selector: { number: { min: 1, max: 100, step: 1, mode: 'box', unit_of_measurement: '%' } } },
         { name: 'entity_illuminance', selector: { entity: { domain: 'sensor' } } },

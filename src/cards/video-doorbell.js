@@ -1,6 +1,7 @@
 /* Carte « Sonnette vidéo » — custom:appliance-video-doorbell-card
  * Умный видеодомофон / дверной звонок: последнее нажатие, движение/посетитель/посылка, заряд батареи,
  * Wi-Fi сигнал, управление звонком/замком/подсветкой и живой снимок с камеры (или анимированная сцена крыльца).
+ * UniFi models (unifi_…): own drawings where every state Home Assistant reports has its own mark (detections, indicators, entity_message, entity_privacy).
  */
 (() => {
   const TAG = 'appliance-video-doorbell-card';
@@ -85,6 +86,36 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 @keyframes dbping{from{opacity:.6;transform:scale(.97)}to{opacity:1;transform:scale(1.04)}}
 @keyframes dbwave{0%{opacity:.8;transform:scale(.75)}100%{opacity:0;transform:scale(1.85)}}
 @keyframes dbshake{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+/* UniFi models: doorbell, marks, camera picture side by side; nothing changes size or place with a state */
+.uv{--uh:168}.uv.compact{--uh:150}.uv:has(.unit.alone){--uh:212}.uv.compact:has(.unit.alone){--uh:168}
+.unit.uvp,.unit.uvp.alone{position:relative;margin:0;align-self:center;flex:0 0 auto;width:calc(var(--uh) * var(--vw) / 175 * 1px * var(--illus-scale,1))}.stage:has(.uvp.alone){justify-content:center}.uv .stage{gap:6px}
+.uv .viewport{align-self:center;height:calc((var(--uh) - 12) * 1px * var(--illus-scale,1));min-height:0}.uv .viewport img,.uv .viewport svg.scene{max-height:none}
+.uvp .sc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.unavailable .uvp .uvb{filter:grayscale(1) opacity(.5)}
+.uv .head{flex-wrap:nowrap}.uv .title{display:block;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.uv .badge{max-width:64%;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;flex:none}.uv .det{max-width:calc(100% - 16px);box-sizing:border-box}.uv .det span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.uv .det ha-icon{flex:none}.uv.hit .lastov,.uv.privacy .lastov{visibility:hidden}
+ha-card.uv.hit,ha-card.uv.ringing,ha-card.uv.person,ha-card.uv.package,ha-card.uv.motion{--db-c:var(--dc);box-shadow:0 0 0 1px color-mix(in srgb,var(--dc) 60%,transparent),0 0 16px color-mix(in srgb,var(--dc) 24%,transparent)}
+.uv.hit .det,.uv.privacy .det{display:flex}.uv.hit .vf{--c:var(--db-c)}.uv.privacy{--db-c:#7d8995}.uv.privacy .live,.uv.nocam .live{display:none}.uv.nocam:not(.hit,.privacy) .badge{--db-c:#7d8995}.uv.camq:not(.hit,.privacy) .badge{--db-c:#c98500}.uv.privacy .viewport img{filter:brightness(.15)}
+.uv-tint,.uv-see,.uv-ir,.uv-shut,.uv-press,.uv-fp,.uv-under{opacity:0;transition:opacity .4s}.uv-tint{fill:var(--dc)}.uv-see{fill:none;stroke:var(--dc);stroke-width:2.4}.uv.hit:not(.ringing,.nfc,.fp_ok,.fp_bad) .uv-tint{opacity:.5}.uv.hit:not(.ringing,.nfc,.fp_ok,.fp_bad) .uv-see{opacity:1}
+.uv-ring{fill:none;stroke:var(--rl);filter:drop-shadow(0 0 1.4px var(--rl))}.uv-bar{fill:#e8ebee}.night .uv-bar{fill:#fff;filter:drop-shadow(0 0 2px #fff)}.unavailable .uv-ring,.sled-off .uv-ring{stroke:#4b4e52;filter:none}.unavailable .uv-bar{fill:#77797c}.sled-on .uv-under{opacity:.8}
+.sled-unavailable .uv-ring,.sled-unknown .uv-ring{stroke:#8b9299;filter:none}
+.uv-press{fill:none;stroke:var(--dc);stroke-width:3.2;filter:drop-shadow(0 0 3px var(--dc))}.uv.ringing .uv-press,.uv.nfc .uv-press,.uv.fp_ok .uv-press,.uv.fp_bad .uv-press{opacity:1}
+.uv-nfc{fill:none;stroke:#8d8f92;stroke-width:.9;stroke-linecap:round;stroke-linejoin:round;opacity:.5}.uv-nfc.hid{opacity:0}.uv.nfc .uv-nfc{stroke:#3df5dc;stroke-width:1.5;opacity:1;filter:drop-shadow(0 0 2px #00e5c8)}.uv-fp{fill:var(--dc);stroke:var(--dc);filter:drop-shadow(0 0 2px var(--dc))}.uv.fp_ok .uv-fp,.uv.fp_bad .uv-fp{opacity:1}
+.night .uv-ir,.ir-m-on .uv-ir{opacity:1}.ir-m-off .uv-ir,.ir-m-auto_filter_only .uv-ir,.ir-m-custom_filter_only .uv-ir,.privacy .uv-ir,.unavailable .uv-ir{opacity:0}.privacy .uv-shut{opacity:1}.unavailable .uv-glint{opacity:.3}
+.uvb .rwave{stroke-width:1.4}.nov circle{fill:#15181c;fill-opacity:.88;stroke:#8d959c;stroke-width:.7}.unavailable .uv-scr{opacity:.35;filter:grayscale(1)}
+.marks{display:grid;flex:none;grid-auto-flow:column;grid-template-rows:repeat(auto-fill,calc(17px * var(--illus-scale,1)));gap:4px;align-content:center;height:calc((var(--uh) - 12) * 1px * var(--illus-scale,1));align-self:center;margin:0 -1px}.marks:empty{display:none}
+.um{display:block;width:calc(17px * var(--illus-scale,1));height:calc(17px * var(--illus-scale,1));cursor:pointer;color:#fff}.marks.many{grid-template-rows:repeat(auto-fill,calc(14px * var(--illus-scale,1)));gap:3px}.many .um{width:calc(14px * var(--illus-scale,1));height:calc(14px * var(--illus-scale,1))}
+.unavailable .um{filter:none}.um .bx{fill:#5c636b}.um .ic{fill:currentColor;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.88}.um .ic [fill="none"]{fill:none}.um .ic>path:not([fill]),.um .ic [stroke-width="2.2"]{stroke-width:1.9}
+.um[class*=" f-"] .bx,.um.now .bx{fill:var(--mc);stroke:#fff;stroke-width:1.4}.um.now .ic{opacity:1}.um.now{filter:drop-shadow(0 0 2.5px var(--mc))}
+.um.off .bx{fill:#3f444a}.um.off .ic{color:#8c949b;opacity:.75}.um .cut{fill:none;stroke:#ff6b60;stroke-width:2.2;stroke-linecap:round}
+.um.unavailable .bx{fill:#2c2326;stroke:#ff5a4d;stroke-width:1.5}.um.unknown .bx{fill:#2f2a1c;stroke:#ffc107;stroke-width:1.5}.um.unavailable .ic,.um.unknown .ic{opacity:.28}.um .na,.nov .na{fill:none;stroke:#ff5a4d;stroke-width:2.6;stroke-linecap:round}.um .unk,.nov .unk{fill:none;stroke:#ffc107;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.um .sw.on{fill:#69f08a;stroke:#23282d;stroke-width:1}.um .sw.unavailable{fill:#2c2326;stroke:#ff5a4d;stroke-width:1.2}.um .sw.unknown{fill:#2f2a1c;stroke:#ffc107;stroke-width:1.2}.um .sg{fill:none;stroke:#ff8a80;stroke-width:3;stroke-linecap:round}.um .sw.unknown+.sg{stroke:#ffd54f;stroke-width:2.2}
+.um .red{fill:none;stroke:#ff6b60}.um .violet{fill:none;stroke:#c9a5ff}.um .cyan{fill:none;stroke:#7fe9f5}.um .amber{fill:#ffc947;stroke:#ffc947}.um .hand{fill:none;stroke:#33393f}.um .gold{fill:#ffd54f;stroke:#ffd54f}.um .hole{fill:#5c636b;stroke:none}.m-rec .ic{color:#aeb6bd}.m-rec .dot{fill:none;stroke-width:1.2}.m-rec.v-on .bx{fill:#4a2526}.m-rec.v-on .ic{color:#ff5247;opacity:1}.m-rec.v-on .dot{fill:#ff5247;stroke:none;animation:dbblink 1.8s ease-in-out infinite}.m-recording_mode .dot{fill:#ff5247;stroke:none}.m-recording_mode.off .dot{fill:#8c949b}
+.m-night.v-on .bx{fill:#27325c}.m-night.v-on .ic{color:#cfd8ff;opacity:1}.m-privacy.v-on .bx{fill:#3a4a5a}.m-status_light.v-on .ic{color:#8fd0ff;opacity:1}.m-color_night_vision circle{stroke:none;opacity:.9}.m-color_night_vision.v-on .r{fill:#ff5a5a}.m-color_night_vision.v-on .g{fill:#4bd06a}.m-color_night_vision.v-on .b{fill:#4a90ff}.m-speaker.v-playing .bx{fill:#1f5f46}.m-speaker.v-playing .ic{opacity:1}
+/* intercoms */
+.uv-bar.ic{fill:#cdcfd1}.night .uv-bar.ic{fill:#fff}.unavailable .uv-bar.ic{fill:#77797c}.uv-bell.lit,.uv-key,.uv-nfc.lit{filter:drop-shadow(0 0 .5px #fff)}.uv-nfc.lit{stroke:#eceff1;stroke-width:.26;opacity:.95}.uv-nfc.lit text{fill:#eceff1;stroke:none}.unavailable .uv-bell.lit,.unavailable .uv-key,.unavailable .uv-nfc.lit{opacity:.35}
+.uv-by{fill:none;stroke:var(--dc);stroke-width:1.5;opacity:0;transition:opacity .4s;filter:drop-shadow(0 0 2px var(--dc))}.by-nfc .uv-by.nf,.by-pin .uv-by.pn,.by-face .uv-by.fc{opacity:1}.uv-press.ic{stroke-width:1.7}.uv.hit.onscr.onscr .uv-tint,.uv.hit.onscr.onscr .uv-see{opacity:0}.shut .uv-shut{opacity:1}.shut .uv-ir{opacity:0}
+.ic-halo{animation:dbblink 1.8s ease-in-out infinite}.um .green{fill:none;stroke:#7dff8a;stroke-width:2.2}.um .amber2{fill:none;stroke:#ffc947}
+.mv{animation:dbmv 1s steps(2) infinite}@keyframes dbmv{50%{opacity:.4}}
+@media (prefers-reduced-motion:reduce){.uvp *,.um *{animation:none!important}}
 `;
 
   const UNIT_SVG = (label) => `<svg viewBox="0 0 110 180" role="img" aria-label="${esc(label)}"><defs>
@@ -115,6 +146,310 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     <!-- индикатор низкого заряда -->
     <g class="bat-warn" transform="translate(69 12)"><rect x="0" y="0" width="14" height="8" rx="1.5" fill="none" stroke="#db4437" stroke-width="1.4"/><rect x="14" y="2" width="2" height="4" fill="#db4437"/><rect x="2" y="2" width="3" height="4" fill="#db4437"/></g>
   </svg>`;
+
+  /* UniFi Protect doorbells (model: unifi_…): own drawings, straight from the front, proportions from Ubiquiti's tech specs and places of the parts from
+   * its product photos. Doorbell, marks and camera picture stand side by side; every state Home Assistant reports has its own mark or part. */
+  // every detection and event, first = most urgent: [colour, icon, 'a' = heard, 'A' = alarm that was heard]
+  const DETS = {
+    ringing: ['#29b6f6', 'mdi:bell-ring'], smoke: ['#ff7043', 'mdi:fire', 'A'], co: ['#d81b60', 'mdi:molecule-co', 'A'], glass_break: ['#4dd0e1', 'mdi:glass-fragile', 'A'], siren: ['#ff1744', 'mdi:alarm-light', 'A'], car_alarm: ['#ff6d00', 'mdi:car-emergency', 'A'],
+    fp_bad: ['#ff5252', 'mdi:fingerprint-off'], fp_ok: ['#43a047', 'mdi:fingerprint'], nfc: ['#00bfa5', 'mdi:nfc-variant'],
+    // intercoms (UniFi Access): door access, calls, emergencies
+    access_denied: ['#ff3d3d', 'mdi:lock-alert'], access_incomplete: ['#ef8a00', 'mdi:lock-question'], access_entry: ['#2ea043', 'mdi:login'], access_exit: ['#1e88c9', 'mdi:logout'], access_granted: ['#43a047', 'mdi:lock-open-check'],
+    call_unlocked: ['#43a047', 'mdi:lock-open-variant'], accepted: ['#2e9e57', 'mdi:phone-check'], answered_elsewhere: ['#00897b', 'mdi:phone-forward'], rejected: ['#e53935', 'mdi:phone-remove'], missed: ['#f4511e', 'mdi:phone-missed'], canceled: ['#8d6e63', 'mdi:phone-cancel'],
+    timeout: ['#c98500', 'mdi:phone-clock'], expired: ['#a1662f', 'mdi:timer-sand-complete'], ended: ['#607d8b', 'mdi:phone-hangup'], call_unknown: ['#78909c', 'mdi:phone-alert'], call_active: ['#29a35a', 'mdi:phone-in-talk'], call: ['#607d8b', 'mdi:phone'], access: ['#607d8b', 'mdi:card-account-details'],
+    lockdown: ['#d50000', 'mdi:shield-lock'], evacuation: ['#f57c00', 'mdi:exit-run'],
+    person: ['#ff5252', 'mdi:walk'], face: ['#ff80ab', 'mdi:face-recognition'], package: ['#b9793a', 'mdi:package-variant-closed'], animal: ['#b36bff', 'mdi:paw'], pet: ['#7e57c2', 'mdi:dog-side'], vehicle: ['#42a5f5', 'mdi:car'], car: ['#0288d1', 'mdi:car-side'],
+    license_plate: ['#5c6bc0', 'mdi:card-text-outline'],
+    baby_cry: ['#ec7fa9', 'mdi:cradle', 'a'], bark: ['#a1887f', 'mdi:dog', 'a'], speaking: ['#66bb6a', 'mdi:account-voice', 'a'], car_horn: ['#c0a000', 'mdi:bugle', 'a'],
+    object: ['#90a4ae', 'mdi:eye'], sound: ['#26a69a', 'mdi:volume-high', 'a'], motion: ['#ffa000', 'mdi:motion-sensor'],
+    lk_jammed: ['#ff3d3d', 'mdi:lock-alert'], lk_open: ['#1e88c9', 'mdi:door-open'], lk_opening: ['#3d9bd6', 'mdi:door-open'], lk_unlocked: ['#43a047', 'mdi:lock-open-variant'], lk_unlocking: ['#7cb342', 'mdi:lock-clock'], lk_locking: ['#8a9a5b', 'mdi:lock-clock'],
+  };
+  const DET_KEYS = { smoke_alarm: 'smoke', co_alarm: 'co', barking: 'bark', audio_object: 'sound', speak: 'speaking', carbon_monoxide: 'co', smart_detection: 'object', sound_detection: 'sound', motion_detection: 'motion', scanned: 'nfc', identified: 'fp_ok', not_identified: 'fp_bad', fingerprint: 'fp_ok', ring: 'ringing', doorbell: 'ringing' };
+  // intercoms: names of the events in unifi_access (core and HACS), Insights, Advanced UniFi Access Directory and Family Router
+  const IC_KEYS = { doorbell_event: 'ringing', doorbell_status: 'ringing', access_doorbell: 'ringing', unifi_access_doorbell_start: 'ringing', unifi_access_doorbell_stop: 'ended', access_event: 'access', access_result: 'access', popup_event: 'access',
+    unifi_access_entry: 'access_entry', unifi_access_exit: 'access_exit', unifi_access_access: 'access_granted', granted: 'access_granted', denied: 'access_denied', unlocked: 'call_unlocked', unknown: 'call_unknown', call_result: 'call' };
+  const isCall = (t) => t === 'ringing' || /^(call|access)_|^(accepted|answered_elsewhere|rejected|missed|canceled|timeout|expired|ended)$/.test(t), onScreen = (t) => isCall(t) || /^(lockdown|evacuation)$|^lk_/.test(t);
+  const list = (v) => (Array.isArray(v) ? v : v ? [v] : []).filter((i) => typeof i === 'string');
+  const dark = 'fill="none" stroke="#10141a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"', line = 'fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"';
+  const noise = `<g class="mv" ${line}><path d="M12 -9 Q17 -4 12 1"/><path d="M16 -13 Q24 -4 16 5"/></g>`;
+  const FIGS = {
+    motion: `<circle cx="9" cy="0" r="7"/><path d="M-3 -6 H-13 M-1 0 H-18 M-3 6 H-11" ${line}/>`,
+    person: '<circle cx="0" cy="-13" r="5.5"/><path d="M-5 -6 H4 Q7 -6 8 -3 L11 5 L8 7 L4 0 V6 L9 18 H4 L0 9 L-5 18 H-10 L-5 6 V0 L-8 7 L-11 5 L-8 -3 Q-7 -6 -5 -6Z"/>',
+    face: `<path d="M-9 -10 Q0 -19 9 -10 V3 Q8 13 0 15 Q-8 13 -9 3Z"/><path d="M-4 -3 v2 M4 -3 v2 M-4 6 Q0 9 4 6" ${dark}/><path d="M-18 -11 V-18 H-11 M11 -18 H18 V-11 M18 11 V18 H11 M-11 18 H-18 V11" ${line}/>`,
+    animal: '<path d="M-9 -16 L-4 -10 H4 L9 -16 L11 -4 Q11 3 5 7 L0 14 L-5 7 Q-11 3 -11 -4Z"/><circle cx="-4.5" cy="-3" r="1.6" fill="#10141a"/><circle cx="4.5" cy="-3" r="1.6" fill="#10141a"/><path d="M-2.5 9 H2.5 L0 13Z" fill="#10141a"/>',
+    pet: '<path d="M-17 -4 L-12 -14 L-8 -10 L-3 -8 V-3 L8 -2 Q12 -2 13 -8 L16 -7 Q16 0 13 3 V17 H9 V8 L-2 7 V17 H-6 V3 L-9 -2Z"/>',
+    vehicle: '<path d="M-19 -10 H5 V-4 H12 L18 3 V10 H-19Z"/><path d="M8 -1 H11 L15 3 H8Z" fill="#10141a"/><circle cx="-10" cy="11" r="4.6" stroke="#10141a" stroke-width="1.6"/><circle cx="10" cy="11" r="4.6" stroke="#10141a" stroke-width="1.6"/>',
+    car: '<path d="M-19 8 V1 L-12 -1 L-7 -9 H6 L12 -1 L19 1 V8Z"/><path d="M-9 -1 L-5.5 -6.5 H-1 V-1Z M1.5 -1 V-6.5 H5 L9 -1Z" fill="#10141a"/><circle cx="-10" cy="9" r="4.6" stroke="#10141a" stroke-width="1.6"/><circle cx="10" cy="9" r="4.6" stroke="#10141a" stroke-width="1.6"/>',
+    license_plate: `<rect x="-19" y="-9" width="38" height="18" rx="3"/><path d="M-13 -4 V4 M-9 -4 V4 H-5 M-1 -4 H4 V0 H-1 V4 M8 -4 V4 M12 -4 V4" ${dark}/>`,
+    package: `<path d="M-16 -8 L0 -16 L16 -8 V9 L0 17 L-16 9Z"/><path d="M-16 -8 L0 0 L16 -8 M0 0 V17 M-8 -12 L8 -4 V2" ${dark}/>`,
+    object: `<path d="M-14 -7 L0 -15 L14 -7 V8 L0 16 L-14 8Z M-14 -7 L0 1 L14 -7 M0 1 V16" ${line} stroke-dasharray="4 3.4"/>`,
+    smoke: `<path d="M0 17 C-13 17 -13 4 -6 -3 C-5 1 -3 2 -1 1 C-4 -7 1 -12 5 -14 C4 -7 13 -2 11 8 C10 14 6 17 0 17Z"/><path d="M0 15 C-5 13 -4 8 0 4 C4 8 5 13 0 15Z" fill="#ffe08a"/><path class="mv" d="M-13 -4 Q-17 -9 -13 -13 T-13 -20" ${line}/>`,
+    co: `<circle cx="-7" cy="0" r="9"/><circle cx="9" cy="2" r="7" fill="none" stroke="currentColor" stroke-width="3.4"/><g class="mv" ${line}><path d="M-10 -14 Q-6 -18 -2 -14 T6 -14"/><path d="M-10 15 Q-6 11 -2 15 T6 15"/></g>`,
+    glass_break: `<rect x="-15" y="-17" width="30" height="34" rx="1.5" fill-opacity=".45" stroke="currentColor" stroke-width="2"/><path class="mv" d="M-1 -1 L-13 -9 M-1 -1 L3 -15 M-1 -1 L13 -4 M-1 -1 L8 14 M-1 -1 L-8 15 M-7 -5 L1 -8 L6 -3 L4 6 L-4 7Z" fill="none" stroke="#fff" stroke-width="1.6"/>`,
+    siren: `<path d="M-8 9 V-1 A8 8 0 0 1 8 -1 V9Z"/><rect x="-13" y="10" width="26" height="6" rx="1.5"/><path class="mv" d="M0 -13 V-18 M-10 -9 L-14 -13 M10 -9 L14 -13 M-13 1 H-18 M13 1 H18" ${line}/>`,
+    car_alarm: `<g transform="translate(0 5) scale(.84)"><path d="M-19 8 V1 L-12 -1 L-7 -9 H6 L12 -1 L19 1 V8Z"/><circle cx="-10" cy="9" r="4.6" stroke="#10141a" stroke-width="1.6"/><circle cx="10" cy="9" r="4.6" stroke="#10141a" stroke-width="1.6"/></g><path class="mv" d="M0 -8 V-17 M-9 -7 L-14 -14 M9 -7 L14 -14" ${line}/>`,
+    baby_cry: `<circle cx="0" cy="0" r="14"/><path d="M-8 -4 L-3 -2 M8 -4 L3 -2 M0 -14 Q5 -17 3 -12" ${dark}/><ellipse cx="0" cy="6" rx="4.5" ry="4" fill="#10141a"/><path class="mv" d="M-7 1 v6 M7 1 v6" fill="none" stroke="#9fdcff" stroke-width="3" stroke-linecap="round"/>`,
+    bark: `<path d="M-15 14 V-3 L-18 -10 L-10 -14 L-3 -11 L7 -7 L6 -2 L-1 0 L6 4 L4 8 L-3 7 V14Z"/><circle cx="-6" cy="-7" r="1.6" fill="#10141a"/>${noise}`,
+    speaking: '<circle cx="-9" cy="-5" r="6"/><path d="M-19 15 Q-19 3 -9 3 Q1 3 1 15Z"/><g class="mv"><path d="M0 -17 H18 V-4 H8 L3 1 V-4 H0Z"/><path d="M4 -10.5 h2 M8.5 -10.5 h2 M13 -10.5 h2" fill="none" stroke="#10141a" stroke-width="2.4"/></g>',
+    car_horn: `<path d="M-18 -3 H-8 L6 -11 V11 L-8 3 H-18Z"/><circle cx="-14" cy="8" r="5" fill="none" stroke="currentColor" stroke-width="2.4"/>${noise}`,
+    sound: `<g class="mv" ${line} stroke-width="3.4"><path d="M-15 -3 V3 M-9 -9 V9 M-3 -15 V15 M3 -7 V7 M9 -12 V12 M15 -4 V4"/></g>`,
+  };
+  Object.assign(FIGS, {
+    fp: `<path d="M-11 8 Q-13.5 1 -12 -4 Q-9.6 -14 0 -14 Q9.6 -14 12 -4 Q13 1 12 6 M-6.4 12 Q-8.6 4 -6.8 -2 Q-5 -8.4 0 -8.4 Q5.6 -8.4 6.8 -1 Q7.4 5 6 11 M-.6 15 Q-2.4 5 0 -2.6" ${line} stroke-width="2.8"/>`,
+    ringing: `<path d="M-10 9 Q-7 5 -7 -2 Q-7 -11 0 -11 Q7 -11 7 -2 Q7 5 10 9Z"/><path d="M-3.4 12 Q0 16 3.4 12Z"/><g class="mv" ${line}><path d="M-13 -9 Q-17 -3 -13 3"/><path d="M13 -9 Q17 -3 13 3"/></g>`,
+    nfc: `<rect x="-18" y="-7" width="22" height="16" rx="2.4"/><path d="M-14 -2 H0 M-14 4.5 H-7" ${dark}/>${noise}`,
+    fp_ok: `<path d="M-9 8 Q-11 2 -10 -3 Q-8 -12 0 -12 Q8 -12 10 -3 M-5 11 Q-7 4 -5.6 -2 Q-4 -7 0 -7 Q4.6 -7 5.6 -1 M-.6 12 Q-2 4 0 -2" ${line}/><path d="M2 9 L6 13.5 L15 3" fill="none" stroke="#7dff8a" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>`,
+    fp_bad: `<path d="M-9 8 Q-11 2 -10 -3 Q-8 -12 0 -12 Q8 -12 10 -3 M-5 11 Q-7 4 -5.6 -2 Q-4 -7 0 -7 Q4.6 -7 5.6 -1 M-.6 12 Q-2 4 0 -2" ${line}/><path class="mv" d="M4 4 L14 14 M14 4 L4 14" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/>`,
+  });
+  const HS = '<path d="M-14 -12Q-11 -16 -8 -13L-4 -8Q-3 -6 -5 -4L-7 -2Q-3 5 4 8L6 6Q8 4 10 5L14 9Q17 12 13 15Q7 19 -4 10Q-17 -1 -14 -12Z"/>', HU = '<path d="M-17 7Q-17 -3 0 -3Q17 -3 17 7V10Q17 12 15 12L9 11Q7 10.5 7 8.5V5Q0 3 -7 5V8.5Q-7 10.5 -9 11L-15 12Q-17 12 -17 10Z"/>';
+  const LC = '<rect x="-11" y="-2" width="22" height="17" rx="2.6"/><path d="M-6.4 -2V-8A6.4 6.4 0 0 1 6.4 -8V-2" fill="none" stroke="currentColor" stroke-width="3.2"/>', LO = '<rect x="-11" y="-2" width="22" height="17" rx="2.6"/><path d="M-6.4 -2V-10A6.4 6.4 0 0 1 5.6 -12.4" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>';
+  const top = (d, w = 3) => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`, GATE = (x) => `<path d="M-17 15V-13M17 15V-13" ${line}/><path d="${x}" ${line}/>`;
+  Object.assign(FIGS, { // intercoms
+    call: HS, call_active: HS + `<g class="mv">${top('M2 -8Q7.4 -7.6 7.8 -2M3 -15Q14.4 -14 15 -2')}</g>`, accepted: HS + top('M2 -8L6.4 -3.6L15.4 -14', 3.6), answered_elsewhere: HS + top('M1 -8L8.4 -15.4L15.8 -8M3.6 -9V-1.6H13.2V-9', 2.4),
+    call_unlocked: HS + `<rect x="2.6" y="-8.4" width="12" height="8.6" rx="1.4"/>${top('M5.2 -9V-12.6A3.4 3.4 0 0 1 11.6 -14', 2.2)}`, rejected: HU + top('M-5 -17L5 -8M5 -17L-5 -8', 3.6), missed: HU + top('M-13 -15L0 -6.6L13 -16M5.6 -16.6H13.6V-9', 3), canceled: HS + top('M4 -14L14 -4M14 -14L4 -4', 3.4),
+    timeout: HS + `<circle cx="9" cy="-8.4" r="6.8" fill="none" stroke="currentColor" stroke-width="2.4"/>${top('M9 -12V-8.2H12', 2)}`, expired: HS + top('M4 -16H14M4 -1H14M5 -16Q5 -11 9 -8.5Q13 -6 13 -1M13 -16Q13 -11 9 -8.5Q5 -6 5 -1', 2.2), ended: HU,
+    call_unknown: HS + `<path transform="translate(9 -9) scale(1.6)" d="M-2.4 -2.4Q-2.4 -5 0 -5Q2.6 -5 2.6 -2.6Q2.6 -.8 0 .4V1.6M0 4.2v.3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>`,
+    access: `<rect x="-17" y="-11.4" width="34" height="23" rx="3"/><circle cx="-8.4" cy="-3.4" r="3.4" fill="#10141a"/><path d="M-14 6.6Q-14 1 -8.4 1T-2.8 6.6Z" fill="#10141a"/><path d="M2 -4H12M2 1H12M2 6H8" ${dark}/>`,
+    access_granted: LO + `<path d="M-5.6 6.4L-1.6 10.4L6 2.4" fill="none" stroke="#10141a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`, access_denied: LC + '<path d="M-4.6 2L4.6 11M4.6 2L-4.6 11" fill="none" stroke="#10141a" stroke-width="3" stroke-linecap="round"/>',
+    access_incomplete: LC + '<path d="M-5.6 6.6h.1M0 6.6h.1M5.6 6.6h.1" fill="none" stroke="#10141a" stroke-width="3.6" stroke-linecap="round"/>', access_entry: top('M-1 -16H14V16H-1', 3) + top('M-17 0H4M-3.6 -7.4L4.6 0L-3.6 7.4', 3.4), access_exit: top('M1 -16H-14V16H1', 3) + top('M-5 0H16M8.6 -7.4L16.8 0L8.6 7.4', 3.4),
+    lockdown: '<path d="M0 -17L15 -11.4V-1Q15 11 0 17Q-15 11 -15 -1V-11.4Z"/><rect x="-6.4" y="-2" width="12.8" height="10" rx="1.6" fill="#10141a"/><path d="M-3.8 -2V-5A3.8 3.8 0 0 1 3.8 -5V-2" fill="none" stroke="#10141a" stroke-width="2.2"/>',
+    evacuation: '<circle cx="1" cy="-13.4" r="3.6"/>' + top('M-2 -7L-8 -4L-11 2M-2 -7Q2 -7 3 -4L6 -1H11M-1 -6L-4 4L3 8L2 16M-4 5L-7 11L-14 12', 3.4) + top('M11 -14H17V14', 2.2),
+    lk_locked: LC, lk_unlocked: LO, lk_jammed: LC + '<path d="M0 1.4V7M0 11v.1" fill="none" stroke="#10141a" stroke-width="3.2" stroke-linecap="round"/>', lk_unlocking: `<g transform="translate(-4 1.4) scale(.84)">${LO}</g><g class="mv">${top('M10 -8Q16 -2 10 4M7 -8.6L10 -8L10.6 -11', 2.2)}</g>`, lk_locking: `<g transform="translate(-4 1.4) scale(.84)">${LC}</g><g class="mv">${top('M10 -8Q16 -2 10 4M13 4.8L10 4L9.4 7', 2.2)}</g>`,
+    lk_open: top('M-12 16V-16H12V16M-16 16H16', 2.4) + '<path d="M-12 -16L3 -11V19L-12 16Z"/><circle cx="-.4" cy="3" r="1.5" fill="#10141a"/>', lk_opening: top('M-12 16V-16H12V16M-16 16H16', 2.4) + `<path d="M-12 -16L-3 -12.4V18L-12 16Z"/><g class="mv">${top('M0 0H8M5 -3.4L8.4 0L5 3.4', 2.2)}</g>`,
+    door_off: `<rect x="-11" y="-16" width="22" height="32" rx="1.4"/><circle cx="6" cy="1" r="2" fill="#10141a"/><path d="M-7 -12H7V-4H-7Z" ${dark}/>`, door_on: top('M-12 16V-16H12V16M-16 16H16', 2.4) + '<path d="M-12 -16L3 -11V19L-12 16Z"/><circle cx="-.4" cy="3" r="1.5" fill="#10141a"/>',
+    cv_closed: GATE('M-12 13V-10M-6 13V-10M0 13V-10M6 13V-10M12 13V-10M-14 -6H14M-14 9H14'), cv_open: GATE('M-12 13V-10M-14 9H-10M-14 -6H-10'), cv_opening: GATE('M-12 13V-10M-7 13V-10M-14 -6H-5M-14 9H-5') + `<g class="mv">${top('M13 2H0M5 -3L0 2L5 7', 2.6)}</g>`, cv_closing: GATE('M-12 13V-10M-7 13V-10M-2 13V-10M-14 -6H0M-14 9H0') + `<g class="mv">${top('M4 1.5H13M9.4 -3L14 1.5L9.4 6', 2.8)}</g>`,
+  });
+  const qmark = 'M-2.4 -2.4 Q-2.4 -5 0 -5 Q2.6 -5 2.6 -2.6 Q2.6 -.8 0 .4 V1.6 M0 4.2 v.3';
+  const at = (x, y, s, k = 1) => `<g transform="translate(${x} ${y})${k === 1 ? '' : ` scale(${k})`}">${s}</g>`;
+  const miss = (s) => (s === 'unavailable' ? '<path d="M-4 -4L4 4M4 -4L-4 4" fill="none" stroke="#ff5a4d" stroke-width="2.2" stroke-linecap="round"/>' : `<path d="${qmark}" fill="none" stroke="#ffc107" stroke-width="1.7" stroke-linecap="round"/>`);
+  const lost = (s) => s === 'unavailable' || s === 'unknown';
+  const off = (s) => /^(off|none|never)$/.test(s);
+  // covers and colours: [name, body colour, material]. The colours are the ones of the maker's product photos
+  const UV_FIN = {
+    white: ['White', '#e4e5e7'], black: ['Black', '#2b2b2d'], dark_grey: ['Dark grey', '#434345'], cover_white: ['White cover', '#e6e6e8'], cover_black: ['Black cover', '#4b4d50'], cover_silver: ['Silver cover', '#8e9093'],
+    cover_brick: ['Brick cover', '#bd5a40', 'brick'], cover_concrete: ['Concrete cover', '#a7a9ab', 'concrete'], cover_fabric: ['Fabric cover', '#5a5c60', 'fabric'], cover_wood: ['Wood cover', '#5d4535', 'wood'],
+  };
+  const PRO_COVERS = ['cover_white', 'cover_silver', 'cover_brick', 'cover_concrete', 'cover_wood'];
+  // Every doorbell is drawn straight from the front, 160 high. w = width (from width and height in the tech specs), cw = with a cover.
+  // Places of the parts, measured on the product photos: across as a share of the width, down as a share of the height.
+  // lens [down, radius], btn [down, radius] of the light ring, light = its colour, scr screen [left, right, top, bottom]
+  const UV_BELLS = {
+    unifi_doorbell_lite: { n: 'UniFi Doorbell Lite', f: ['white', 'black'], k: 'lite', w: 46.7, lens: [.104, .1165], btn: [.496, .36] },
+    unifi_g4_doorbell_pro: { n: 'UniFi G4 Doorbell Pro (also PoE Kit)', f: ['white', 'black', ...PRO_COVERS], k: 'pro', w: 51.5, cw: 53.7, lens: [.1636, .291], btn: [.449, .2415], lw: .039, light: '#1a9dff', scr: [.274, .726, .607, .752] },
+    unifi_g4_doorbell: { n: 'UniFi G4 Doorbell', f: ['white', 'cover_black', 'cover_silver', 'cover_brick', 'cover_concrete', 'cover_fabric', 'cover_wood'], k: 'g4', w: 63.3, cw: 64.8, lens: [.182, .2655], btn: [.466, .263], lw: .024, light: '#f4f8fb', scr: [.193, .774, .681, .792] },
+    unifi_g6_entry: { n: 'UniFi G6 Entry', f: ['dark_grey'], k: 'g6', w: 40.9, lens: [.174, .312], btn: [.709, .294], lw: .036, light: '#7488f4' },
+    unifi_g6_pro_entry: { n: 'UniFi G6 Pro Entry', f: ['dark_grey'], k: 'g6p', w: 35.9, lens: [.1736, .402], btn: [.768, .2645], lw: .03, light: '#5f97ff', scr: [.132, .87, .311, .612] },
+    unifi_g3_intercom: { n: 'UniFi G3 Intercom', f: ['dark_grey'], c: '#35383b', k: 'ic', g3: true, w: 55.5, lens: [.0669, .0542], btn: [.9569, .1334], scr: [.117, .883, .149, .6314] },
+    unifi_intercom: { n: 'UniFi Intercom', f: ['dark_grey'], c: '#35383b', k: 'ic', w: 55.5, lens: [.0669, .0542], btn: [.9569, .1334], scr: [.117, .883, .149, .6314] },
+  };
+  const n1 = (v) => +v.toFixed(1), n2 = (v) => +v.toFixed(2);
+  const mix = (a, b, k) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
+  const lit = (c, k) => mix(c, '#ffffff', k), dim = (c, k) => mix(c, '#000000', k);
+  // small spots at places that look random but are the same every time
+  const specks = (n, w, h, draw) => { let s = 7, o = ''; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < n; i++) o += draw(n2(r() * w), n2(r() * h), r(), r()); return o; };
+  const UV_STUFF = { // material: [width, height, drawing] of a repeating piece
+    brick: [31, 37, () => specks(70, 31, 37, (x, y, a, b) => `<circle cx="${x}" cy="${y}" r="${n2(.14 + a * a * .5)}" fill="${b < .7 ? '#7c3324' : '#e08a6c'}" fill-opacity="${n2(.3 + b * .4)}"/>`)],
+    concrete: [47, 59, () => specks(26, 47, 59, (x, y, a, b) => [0, -47, 47].flatMap((i) => [0, -59, 59].map((j) => [+x + i, +y + j, 4 + a * 8, 3 + b * 6])).filter(([p, r, v, w]) => p + v > 0 && p - v < 47 && r + w > 0 && r - w < 59).map(([p, r, v, w]) => `<ellipse cx="${n2(p)}" cy="${n2(r)}" rx="${n2(v)}" ry="${n2(w)}" fill="url(#ID-q${a < .5 ? 1 : 2})"/>`).join('')) + specks(60, 47, 59, (x, y, a, b) => `<circle cx="${x}" cy="${y}" r="${n2(.12 + a * a * .42)}" fill="${b < .6 ? '#5e6164' : '#dcdedf'}" fill-opacity=".5"/>`)],
+    fabric: [6.4, 3.6, () => '<path d="M0 .9H6.4M0 2.7H6.4" stroke="#2f3135" stroke-width=".5" stroke-opacity=".8"/><path d="M.3 .3H2.6M3.5 .3H5.9M-1 2.1H1M1.9 2.1H4.2M5.1 2.1H7.4" stroke="#92959a" stroke-width=".7" stroke-linecap="round" stroke-opacity=".75"/><path d="M4.4 .3H5.2M1.9 2.1H2.6" stroke="#c4c6c9" stroke-width=".5" stroke-linecap="round" stroke-opacity=".7"/>'],
+    wood: [70, 160, () => specks(46, 70, 1, (x, y, a, b) => `<path d="M${x} 0C${n2(x + (a - .5) * 3)} 50 ${n2(x + (b - .5) * 4)} 110 ${n2(x + (a - b) * 2)} 160" fill="none" stroke="${b < .62 ? '#2e2017' : '#8d6b52'}" stroke-width="${n2(.2 + a * .7)}" stroke-opacity="${n2(.18 + b * .35)}"/>`) + specks(26, 70, 160, (x, y, a) => `<path d="M${x} ${y}v${n2(2 + a * 7)}" stroke="#20160f" stroke-width=".35" stroke-opacity=".6"/>`)],
+  };
+  let uvSeq = 0; // every drawing gets its own ids (ID- prefix)
+  const UV_SVG = (label, S, finish) => {
+    const id = S.f.includes(finish) ? finish : S.f[0], [, c, stuff] = S.c ? ['', S.c] : UV_FIN[id], cover = id.startsWith('cover_'), white = id === 'white', W = id === 'cover_fabric' ? 68.6 : (cover && S.cw) || S.w, k = S.k, O = 6, Y = (f) => n2(5 + 160 * f);
+    // the doorbell under a cover keeps its real size: its parts are placed a little closer to the middle
+    const [sx, s0, s1] = !cover ? [1, 0, 1] : k === 'pro' ? [.938, .0152, .9706] : id === 'cover_fabric' ? [.867, .0317, .939] : [.955, .016, .9777], X = (x) => n2(O + W * (.5 + (x - .5) * sx)), Xo = (x) => n2(O + W * x), y = (f) => Y(s0 + s1 * f), q = (r) => n2(r * W * sx), cx = n2(O + W / 2), [lf, lr] = S.lens, [bf, br] = S.btn;
+    const C = (x, yy, r, a) => `<circle cx="${n2(x)}" cy="${n2(yy)}" r="${n2(r)}" ${a}/>`, R = (x0, x1, y0, y1, r, a) => `<rect x="${n2(x0)}" y="${n2(y0)}" width="${n2(x1 - x0)}" height="${n2(y1 - y0)}" rx="${n2(Math.min(r, (x1 - x0) / 2, (y1 - y0) / 2))}" ${a}/>`, u = (g) => `fill="url(#ID-${g})"`;
+    // rectangle with its own corner radius at the top and at the bottom
+    const RR = (x0, x1, y0, y1, a, b) => `M${n2(x0)} ${n2(y0 + a)}Q${n2(x0)} ${n2(y0)} ${n2(x0 + a)} ${n2(y0)}H${n2(x1 - a)}Q${n2(x1)} ${n2(y0)} ${n2(x1)} ${n2(y0 + a)}V${n2(y1 - b)}Q${n2(x1)} ${n2(y1)} ${n2(x1 - b)} ${n2(y1)}H${n2(x0 + b)}Q${n2(x0)} ${n2(y1)} ${n2(x0)} ${n2(y1 - b)}Z`;
+    const G = (g, stops, way = '') => `<linearGradient id="ID-${g}" ${way || 'x2="0" y2="1"'}>${stops.map(([o, s, a]) => `<stop offset="${o}" stop-color="${s}"${a === undefined ? '' : ` stop-opacity="${a}"`}/>`).join('')}</linearGradient>`, RG = (g, stops, at = '') => G(g, stops, ' ').replaceAll('linearGradient', 'radialGradient').replace(' >', `${at}>`);
+    const holes = (cols, rows, x0, x1, f0, f1, r, odd) => { let s = ''; for (let j = 0; j < rows; j++) for (let i = 0; i < cols - (odd && j % 2 ? 1 : 0); i++) { const x = X(x0 + (x1 - x0) * (i + (odd && j % 2 ? .5 : 0)) / (cols - 1)), v = y(rows > 1 ? f0 + (f1 - f0) * j / (rows - 1) : f0); s += C(x, v, r, ''); } return s; };
+    const BR = { lite: .18, pro: .21, g4: id === 'cover_fabric' ? .2 : .165, g6: .138, g6p: .138, ic: .012 }[k] * W, x0 = O, x1 = O + W, outline = RR(x0, x1, 5, 165, BR, BR);
+    // front face above the bevelled lower edge: the sides run in from « down », the edge is flat between a and b at « flat »
+    const front = (down, flat, a) => `M${n2(x0)} ${n2(5 + BR)}Q${n2(x0)} 5 ${n2(x0 + BR)} 5H${n2(x1 - BR)}Q${n2(x1)} 5 ${n2(x1)} ${n2(5 + BR)}V${Y(down)}C${n2(x1)} ${Y(down + (flat - down) * .62)} ${Xo(1 - a * .62)} ${Y(flat)} ${Xo(1 - a)} ${Y(flat)}H${Xo(a)}C${Xo(a * .62)} ${Y(flat)} ${n2(x0)} ${Y(down + (flat - down) * .62)} ${n2(x0)} ${Y(down)}Z`;
+    const metal = k[1] === '6';
+    let defs = G('b', k === 'ic' ? [[0, dim(c, .22)], [.012, lit(c, .16)], [.035, lit(c, .02)], [.5, c], [.965, dim(c, .04)], [.988, lit(c, .1)], [1, dim(c, .3)]] : white ? [[0, '#c3c5c7'], [.03, '#f4f5f5'], [.14, '#ebecec'], [.5, '#e8e9ea'], [.86, '#e2e3e5'], [.97, '#dadbdd'], [1, '#aeb0b3']] : [[0, dim(c, .3)], [.035, lit(c, .2)], [.12, lit(c, .06)], [.5, c], [.88, dim(c, .05)], [.965, dim(c, .02)], [1, dim(c, .34)]], ' ') + G('v', [[0, '#fff', k === 'ic' ? .07 : .22], [.12, '#fff', k === 'ic' ? .02 : .04], [.7, '#000', 0], [1, '#000', white ? .08 : .16]]) + G('m', [[0, lit(c, .2)], [1, dim(c, .12)]])
+      + `<filter id="ID-s" x="-40%" y="-10%" width="180%" height="125%"><feGaussianBlur stdDeviation="2.1"/></filter><filter id="ID-f" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation=".7"/></filter><filter id="ID-gl" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation=".28"/></filter>`
+      + (stuff === 'concrete' ? RG('q1', [[0, '#fff', .2], [1, '#fff', 0]]) + RG('q2', [[0, '#4d5053', .22], [1, '#4d5053', 0]]) : '') + (stuff ? `<pattern id="ID-p" width="${UV_STUFF[stuff][0]}" height="${UV_STUFF[stuff][1]}" patternUnits="userSpaceOnUse">${UV_STUFF[stuff][2]()}</pattern>` : '');
+    const skin = (d) => `<path d="${d}" ${u('b')}/>${stuff ? `<path d="${d}" ${u('p')}/>` : ''}<path d="${d}" ${u('v')}/>`;
+    // glass eye: nearly black, coloured sheen of the coating in the upper half, soft window light, a faint warm spot of the sensor
+    const eye = (x, v, r, hue, spot) => { defs += RG('e', [[0, hue, .95], [.45, hue, .5], [1, hue, 0]], ' cx=".5" cy=".3" r=".62"') + RG('er', [[0, '#0c0d13'], [.7, '#07080c'], [.9, '#13151b'], [1, '#050608']]);
+      return C(x, v, r, u('er')) + C(x, v, r, u('e')) + C(x, v, r * .5, `fill="#05060a" fill-opacity=".45" stroke="${lit(hue, .25)}" stroke-opacity=".35" stroke-width="${n2(r * .05)}"`) + C(x, v + r * .1, r * .13, `fill="${spot}" fill-opacity=".7"`)
+        + `<ellipse class="uv-glint" cx="${n2(x)}" cy="${n2(v - r * .46)}" rx="${n2(r * .42)}" ry="${n2(r * .17)}" fill="#fff" fill-opacity=".62" filter="url(#ID-gl)"/>` + C(x - r * .2, v - r * .12, r * .06, 'class="uv-glint" fill="#fff" fill-opacity=".85"') + C(x + r * .3, v + r * .5, r * .05, 'class="uv-glint" fill="#fff" fill-opacity=".5"'); };
+    const cap = (r, a, b) => { defs += G('k', [[0, lit(a, .16)], [.5, a], [1, b]], 'x2=".6" y2="1"'); return C(cx, y(bf), r, u('k')) + C(cx, y(bf), r - .35, `fill="none" stroke="${lit(a, .4)}" stroke-opacity=".5" stroke-width=".5"`); };
+    const bell = (s, col) => `<g transform="translate(${cx} ${y(bf)}) scale(${s})" class="uv-bell"><path d="M-5.4 3.4C-3.9 2-3.9.6-3.9-1.2C-3.9-3.9-2.2-5.4 0-5.4S3.9-3.9 3.9-1.2C3.9.6 3.9 2 5.4 3.4Z" fill="none" stroke="${col}" stroke-width="1.2" stroke-linejoin="round"/><path d="M-1.7 5.3Q0 6.7 1.7 5.3" fill="none" stroke="${col}" stroke-width="1.2" stroke-linecap="round"/></g>`;
+    let face = '', knob = '', ir = '', ring = '', tag = '', finger = '';
+    const led = (x, f, r = 1.15) => C(x, y(f), r * 2.1, 'fill="#ff2a1f" fill-opacity=".35"') + C(x, y(f), r, 'fill="#ff5a48"');
+    if (k === 'lite') { // dark strip at the top behind the camera, tall button with a pyramid pattern
+      const rim = white ? '#4a4c4f' : '#17181a', cc = white ? '#e3e4e6' : '#3b3c3f';
+      defs += `<clipPath id="ID-c"><path d="${outline}"/></clipPath>` + G('t', white ? [[0, '#6a6c6f'], [.3, '#535558'], [1, '#47494c']] : [[0, '#3f4043'], [1, '#2d2e30']]) + G('w', white ? [[0, '#f2f3f3'], [.45, '#e6e7e8'], [.8, '#b4b6b9'], [1, '#8b8d90']] : [[0, '#5b5d61'], [.4, '#3a3b3e'], [1, '#1b1c1e']], 'x2=".45" y2="1"') + RG('lr', [[0, '#121317'], [.8, '#24262b'], [1, '#090a0c']])
+        + `<pattern id="ID-d" width="${n2(W * .0635)}" height="${n2(W * .111)}" patternUnits="userSpaceOnUse">${[[.5, .25], [0, .75], [1, .75]].map(([a, b]) => { const w = W * .0635, h = W * .111, px = a * w, py = b * h, hex = (k, dx, dy) => `M${n2(px + dx)} ${n2(py - h * .24 * k + dy)}l${n2(w * .46 * k)} ${n2(h * .12 * k)}v${n2(h * .24 * k)}l${n2(-w * .46 * k)} ${n2(h * .12 * k)}l${n2(-w * .46 * k)} ${n2(-h * .12 * k)}v${n2(-h * .24 * k)}z`; return `<path d="${hex(1, 0, 0)}" fill="${white ? '#d2d4d6' : '#28292b'}"/><path d="${hex(.8, -.1, -.14)}" fill="${white ? '#f6f7f7' : '#4b4c50'}"/><path d="${hex(.42, .06, .08)}" fill="${white ? '#e6e7e8' : '#38393c'}"/>`; }).join('')}</pattern>`;
+      face = skin(outline) + `<g clip-path="url(#ID-c)"><path d="M${n2(x0)} 5H${n2(x1)}V${Y(.076)}H${n2(x0)}Z" ${u('t')}/><path d="M${n2(x0)} ${Y(.077)}H${n2(x1)}" stroke="${white ? '#fff' : '#4d4f52'}" stroke-width=".5" stroke-opacity=".8"/></g><path d="${RR(x0 + .75, x1 - .75, 5.75, 164.25, BR - .75, BR - .75)}" fill="none" stroke="${dim(c, .22)}" stroke-width=".35" stroke-opacity=".45"/>`
+        + C(X(.175), Y(.1055), q(.017), 'fill="#0a0b0c"') + C(X(.821), Y(.1055), q(.017), 'fill="#0a0b0c"') + R(X(.1815), X(.817), Y(.236), Y(.768), q(.11), 'fill="#000" fill-opacity=".34" filter="url(#ID-f)"');
+      const r1 = [X(.1815), X(.817), Y(.234), Y(.758)];
+      knob = R(...r1, q(.106), `fill="${rim}"`) + R(r1[0] + .55, r1[1] - .55, r1[2] + .55, r1[3] - .55, q(.095), u('w')) + R(X(.227), X(.773), Y(.246), Y(.746), q(.06), `fill="${cc}"`) + R(X(.227), X(.773), Y(.246), Y(.746), q(.06), u('d')) + R(X(.227), X(.773), Y(.246), Y(.746), q(.06), u('v'));
+      face += C(cx, Y(lf), q(.148), `fill="${white ? '#f4f5f5' : '#1b1c1e'}" stroke="${white ? '#a4a6a9' : '#515357'}" stroke-width=".45"`) + C(cx, Y(lf), q(.1165), u('lr')) + eye(cx, Y(lf), q(.096), '#3a55d6', '#c0504a');
+      ir = led(X(.19), .045) + led(X(.82), .045); ring = R(r1[0] - .4, r1[1] + .4, r1[2] - .4, r1[3] + .4, q(.115), 'class="uv-press"');
+      tag = `<ellipse class="uv-under" cx="${cx}" cy="166.5" rx="${n2(W * .3)}" ry="2.4" fill="#e9f4ff" filter="url(#ID-f)"/>`;
+    } else if (k === 'pro') { // glass panel with camera, button, display and speaker slot; fingerprint sensor below
+      const dark = !white, P = cover ? [.069, .935, .025, .82] : [.0495, .9505, .017, .822], pw = [Xo(P[0]), Xo(P[1]), Y(P[2]), Y(P[3])], pl = RR(...pw, W * .165, W * .22), fr = front(.884, .955, .22);
+      defs += G('g', dark ? [[0, '#26272a'], [.35, '#17181a'], [1, '#101113']] : [[0, '#fbfbfb'], [.6, '#f1f2f2'], [1, '#e9eaeb']], 'x2=".35" y2="1"') + G('x', [[0, '#fff', dark ? .17 : .7], [1, '#fff', dark ? .03 : .1]]) + `<clipPath id="ID-c"><path d="${pl}"/></clipPath>` + RG('lr', [[0, '#1c1e22'], [.7, '#101215'], [1, '#07080a']]) + G('lw', white ? [[0, '#4d5a5e'], [.66, '#3c474a'], [.67, '#1d2123'], [1, '#17191a']] : [[0, '#25272a'], [1, '#121315']], 'x2=".8" y2="1"');
+      const scr = S.scr;
+      face = `<path d="${outline}" fill="${cover ? dim(c, stuff ? .2 : .14) : white ? '#c6c7c9' : '#4f4f50'}"/><path d="${outline}" ${u('v')}/>${skin(fr)}`
+        + `<path d="${pl}" fill="#000" fill-opacity=".25" transform="translate(0 .7)" filter="url(#ID-f)"/><path d="${pl}" ${u('g')}/><g clip-path="url(#ID-c)"><path d="M${pw[0]} ${pw[2]}H${X(.82)}L${X(.53)} ${y(.33)}L${X(.25)} ${y(.55)}L${pw[0]} ${y(.7)}Z" ${u('x')}/></g><path d="${pl}" fill="none" stroke="${dark ? '#5b5d61' : '#a9abad'}" stroke-width=".55"/>`
+        + C(cx, y(lf), q(.291), u('lw') + ` stroke="${white ? '#8d9698' : '#3b3d41'}" stroke-width=".5"`) + C(cx, y(lf), q(.245), 'fill="none" stroke="#000" stroke-opacity=".3" stroke-width=".4"') + C(cx, y(lf), q(.1305), (white ? 'fill="#3f4d55"' : u('lr')) + ' stroke="#20262a" stroke-width=".5"') + eye(cx, y(lf), q(.1), '#5d8fb0', '#8fb4c8')
+        + C(cx, y(.235), .55, 'fill="#000" stroke="#555" stroke-width=".2"') + [.202, .797].map((x) => C(X(x), y(.255), .75, `fill="${dark ? '#000' : '#55595c'}"`)).join('')
+        + [.332, .665].map((x) => C(X(x), y(.2853), q(.0687), dark ? 'fill="#0b0c0d" stroke="#33353a" stroke-width=".35"' : 'fill="#23272a" stroke="#777" stroke-width=".3"') + (dark ? R(X(x) - q(.029), X(x) + q(.029), y(.2853) - q(.029), y(.2853) + q(.029), .3, 'fill="#1d1f22"') : '')).join('') + R(X(.431), X(.562), y(.2853) - q(.039), y(.2853) + q(.041), .5, dark ? 'fill="#0b0c0d" stroke="#33353a" stroke-width=".35"' : 'fill="#23272a"')
+        + R(X(scr[0]), X(scr[1]), y(scr[2]), y(scr[3]), q(.069), 'fill="#050608"') + R(X(.324), X(.676), y(.783), y(.795), q(.017), `fill="${dark ? '#020202' : '#3c3f42'}"`) + `<path d="M${X(.33)} ${y(.7965)}H${X(.67)}" stroke="#fff" stroke-opacity="${dark ? .16 : .9}" stroke-width=".35"/>`
+        + (cover ? R(Xo(.29), Xo(.71), Y(.848), Y(.925), W * .043, `fill="#161719" stroke="${dim(c, .35)}" stroke-width=".5"`) : '');
+      const F = cover ? [Xo(.342), Xo(.658), Y(.859), Y(.914)] : [Xo(.332), Xo(.668), Y(.863), Y(.921)], fc = dark ? '#66696e' : '#a7a9ac', mx = (F[0] + F[1]) / 2, my = (F[2] + F[3]) / 2;
+      finger = R(...F, W * .047, `fill="${cover ? '#1b1c1f' : dark ? '#242528' : '#eceded'}" stroke="${fc}" stroke-width=".5"`) + R(...F, W * .047, 'class="uv-fp"');
+      face += R(Xo(cover ? .25 : .233), Xo(cover ? .75 : .766), Y(cover ? .962 : .961), Y(cover ? .981 : .986), 1.2, `fill="${cover ? '#0d0e0f' : dark ? '#141517' : '#b9bbbe'}" stroke="${cover ? dim(c, .4) : dark ? '#6a6b6d' : '#8f9193'}" stroke-width=".35"`) + (cover ? '' : R(cx - W * .0095, cx + W * .0095, Y(.961), Y(.986), 0, `fill="${dark ? '#4f4f50' : '#c6c7c9'}"`));
+      face += finger; knob = C(cx, y(bf), q(.262), `fill="${dark ? '#0c0d0e' : '#d3e9f7'}"`) + cap(q(.2157), dark ? '#4d5055' : '#f4f5f5', dark ? '#2b2d30' : '#dcdedf');
+      ir = led(X(.332), .2853, 1.5) + led(X(.665), .2853, 1.5);
+    } else if (k === 'g4') { // pillow-shaped body, one sheet of black glass, three rows of speaker holes
+      const gl = cover ? (id === 'cover_fabric' ? [Xo(.215), Xo(.785), Y(.08), Y(.80)] : [Xo(.165), Xo(.835), Y(.056), Y(.838)]) : [Xo(.1345), Xo(.864), Y(.041), Y(.855)], gr = W * .05, scr = S.scr;
+      defs += G('g', [[0, '#101113'], [.4, '#060607'], [1, '#040405']]) + G('x', [[0, '#fff', .16], [1, '#fff', .13]]) + `<clipPath id="ID-c">${R(...gl, gr, '')}</clipPath>` + RG('lr', [[0, '#0b0c10'], [.75, '#1a1b20'], [1, '#050607']]);
+      face = skin(outline) + (cover ? '' : `<path d="${RR(x0 + 2.4, x1 - 2.4, 7.4, 162.6, BR - 2.4, BR - 2.4)}" fill="#fff" fill-opacity=".35" filter="url(#ID-f)"/>`)
+        + (cover ? id === 'cover_fabric' ? R(gl[0] - 1, gl[1] + 1, gl[2] - 1, gl[3] + 1, gr + 1, 'fill="#1b1c1e"') : R(gl[0] - W * .034, gl[1] + W * .034, gl[2] - W * .034, gl[3] + W * .034, gr + W * .03, `fill="${dim(c, .42)}"`) + R(gl[0] - W * .022, gl[1] + W * .034, gl[2] - W * .022, gl[3] + W * .034, gr + W * .024, `fill="${dim(c, .3)}"`) + `<path d="M${n2(gl[0])} ${n2(gl[3] + W * .034)}H${n2(gl[1])}" stroke="${lit(c, .35)}" stroke-width=".7" stroke-opacity=".8"/>` : R(gl[0] - .5, gl[1] + .5, gl[2] - .5, gl[3] + .5, gr + .5, 'fill="#8f9193"'))
+        + R(...gl, gr, u('g')) + `<g clip-path="url(#ID-c)"><path d="M${X(.155)} ${gl[2]}H${gl[1]}V${gl[3]}H${X(.775)}Z" ${u('x')}/></g>${R(gl[0] + .3, gl[1] - .3, gl[2] + .3, gl[3] - .3, gr, 'fill="none" stroke="#fff" stroke-opacity=".14" stroke-width=".4"')}`
+        + C(cx, y(lf), q(lr), 'fill="#1a1b1d" stroke="#2b2d31" stroke-width=".4"') + C(cx, y(lf), q(.148), u('lr') + ' stroke="#3e4147" stroke-width=".5"') + C(cx, y(lf), q(.103), 'fill="#08090c" stroke="#25272d" stroke-width=".5"') + eye(cx, y(lf), q(.078), '#8f6fd0', '#d9c6f2')
+        + [.281, .7155].map((x) => C(X(x), y(.286), .75, 'fill="#000" stroke="#4a4d52" stroke-width=".25"')).join('') + C(cx, y(.28), .6, 'fill="#2c2e33"') + R(X(scr[0]), X(scr[1]), y(scr[2]), y(scr[3]), 1, 'fill="#101113"')
+        + (id === 'cover_fabric' ? '' : `<g fill="${white ? '#54575b' : '#0d0e0f'}">${holes(16, 3, .25, .75, .886, .903, q(.0085), true)}</g>`)
+        + (cover ? R(Xo(.22), Xo(.78), Y(.957), 165, 1.4, 'fill="#dcdddf"') + R(Xo(.27), Xo(.73), Y(.968), Y(.99), 1.2, 'fill="#4c5054"') + `<path d="M${Xo(.22)} ${Y(.957)}H${Xo(.78)}" stroke="#000" stroke-opacity=".45" stroke-width=".7"/>` : R(Xo(.262), Xo(.736), Y(.966), Y(.995), 1.7, 'fill="#c3c5c8"') + R(Xo(.279), Xo(.719), Y(.9685), Y(.9925), 1.4, 'fill="#232528"') + `<path d="M${Xo(.3)} ${Y(.973)}H${Xo(.6)}" stroke="#fff" stroke-opacity=".35" stroke-width=".5"/>`);
+      knob = cap(q(.252), '#2c2d30', '#3a3c40'); ir = led(X(.5), .3, 1.3);
+    } else if (k === 'ic') { // intercom: floodlight, speakers and camera at the top, touchscreen and NFC sign behind one glass, lit keys, doorbell button
+      const gl = [X(.0175), X(.9825), Y(.0945), Y(.7225)], sc = [X(S.scr[0]), X(S.scr[1]), Y(S.scr[2]), Y(S.scr[3])], sw = sc[1] - sc[0], sh = sc[3] - sc[2], P = (a, b) => `${n2(sc[0] + sw * a)} ${n2(sc[2] + sh * b)}`, kx = [.2362, .5, .7638], ky = [.7483, .7985, .8488, .899];
+      defs += G('g', [[0, '#272b2d'], [.5, '#222627'], [1, '#1e2122']]) + G('x', [[0, '#fff', .085], [1, '#fff', .03]], 'x2=".4" y2="1"') + `<clipPath id="ID-c">${R(...sc, 0, '')}</clipPath><clipPath id="ID-h">${R(...gl, .5, '')}</clipPath>` + G('t', [[0, '#262f7c', .9], [.26, '#141f5e', .85], [.6, '#0b1542', .8], [1, '#060a22', .35]], 'x1=".75" y1="0" x2=".3" y2="1"') + G('t2', [[0, '#5a58b8', .0], [.5, '#5f5cc0', .4], [1, '#2b2f86', 0]], 'x1="1" y1="0" x2="0" y2="1"')
+        + RG('lr', [[0, '#1c1e20'], [.6, '#2a2d2f'], [.9, '#33373a'], [1, '#222527']]) + G('k', [[0, '#4d5154'], [.5, '#3c4043'], [1, '#303336']]) + G('fl', [[0, '#000', .22], [.16, '#000', .02], [.8, '#fff', .1], [1, '#000', .12]]) + `<filter id="ID-w" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.3"/></filter>`;
+      const slots = (x) => [0, 1, 2].flatMap((j) => Array.from({ length: j === 1 ? 6 : 5 }, (_, i) => R(X(x + (i - (j === 1 ? 2.5 : 2)) * .0353) - .58, X(x + (i - (j === 1 ? 2.5 : 2)) * .0353) + .58, Y([.0605, .0669, .0731][j]) - .24, Y([.0605, .0669, .0731][j]) + .24, .24, ''))).join('');
+      face = skin(outline) + `<path d="M${n2(x0 + .5)} 5.35H${n2(x1 - .5)}" stroke="#7b7f82" stroke-opacity=".55" stroke-width=".3"/>` + R(X(.0145), X(.9855), Y(.0036), Y(.0415), .7, 'fill="#1c1e20"') + R(X(.0175), X(.9825), Y(.0059), Y(.0392), .35, 'class="uv-bar ic"') + R(X(.0175), X(.9825), Y(.0059), Y(.0392), .35, u('fl'))
+        + `<g fill="#0c0d0e">${slots(.215)}${slots(.786)}</g>` + C(X(.6115), Y(.0669), .42, 'fill="#17191a" stroke="#0c0d0e" stroke-width=".18"')
+        + C(cx, Y(lf), q(lr), u('lr') + ' stroke="#131415" stroke-width=".28"') + C(cx, Y(lf), q(.0275), 'fill="#141618" stroke="#4b4f52" stroke-width=".25"') + eye(cx, Y(lf), q(.0235), '#6f8794', '#8d9aa2')
+        + R(...gl, .5, u('g')) + R(sc[0], sc[1], sc[2], sc[3], 0, 'fill="#030409"')
+        + `<g clip-path="url(#ID-c)"><g filter="url(#ID-w)"><path d="M${P(.2, .9)}C${P(.32, .74)} ${P(.16, .6)} ${P(.21, .43)}C${P(.27, .25)} ${P(.44, .16)} ${P(.6, .155)}C${P(.8, .165)} ${P(.89, .33)} ${P(.84, .44)}C${P(.79, .56)} ${P(.62, .58)} ${P(.58, .71)}C${P(.54, .84)} ${P(.5, .96)} ${P(.4, .97)}C${P(.3, .98)} ${P(.18, .96)} ${P(.2, .9)}Z" ${u('t')}/><path d="M${P(.72, .2)}C${P(.88, .32)} ${P(.86, .46)} ${P(.66, .56)}C${P(.8, .42)} ${P(.8, .3)} ${P(.6, .16)}Z" fill="#2f44b4" fill-opacity=".42"/><path d="M${P(.56, .4)}C${P(.42, .46)} ${P(.34, .54)} ${P(.36, .62)}C${P(.42, .52)} ${P(.5, .47)} ${P(.56, .4)}Z" ${u('t2')}/></g></g>`
+        + `<g clip-path="url(#ID-h)"><path d="M${gl[0]} ${gl[2]}H${X(.837)}L${X(.0175)} ${Y(.711)}Z" ${u('x')}/></g>` + R(...gl, .5, 'fill="none" stroke="#0f1112" stroke-width=".4"') + `<path d="M${n2(gl[0] + .4)} ${n2(gl[3] + .28)}H${n2(gl[1] - .4)}" stroke="#5a5e61" stroke-opacity=".5" stroke-width=".22"/>`
+        + R(X(.185), X(.24), Y(.1095), Y(.1225), .3, 'fill="#fff" fill-opacity=".035"') + [.149, .854].map((x) => R(X(x) - .5, X(x) + .5, Y(.6545) - .12, Y(.6545) + .12, .1, 'fill="#0a0b0c"')).join('');
+      knob = ky.map((f, j) => kx.map((x, i) => { const n = j * 3 + i, X1 = X(x), Y1 = Y(f), r = q(.0586), t = n === 9 ? '<path d="M-1.75 0L-.65 -1.1H1.6V1.1H-.65ZM-.2 -.5L.9 .5M.9 -.5L-.2 .5" fill="none" stroke="#f3f5f6" stroke-width=".38" stroke-linejoin="round" stroke-linecap="round"/>' : n === 11 ? '<path d="M1.5 -1V.45H-1.35M-.5 -.45L-1.45 .45L-.5 1.35" fill="none" stroke="#f3f5f6" stroke-width=".42" stroke-linecap="round" stroke-linejoin="round"/>' : `<text y="1.55" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="4.35" fill="#f3f5f6">${n === 10 ? 0 : n + 1}</text>`;
+        return C(X1, Y1 + .22, r + .22, 'fill="#101213" fill-opacity=".75"') + C(X1, Y1, r, u('k')) + C(X1, Y1, r - .12, 'fill="none" stroke="#7a7f83" stroke-opacity=".35" stroke-width=".2"') + `<g class="uv-key" transform="translate(${X1} ${Y1})">${t}</g>`; }).join('')).join('');
+      const pill = [X(.3666), X(.6334), Y(.9298), Y(.984)];
+      knob += R(pill[0] - .22, pill[1] + .22, pill[2], pill[3] + .44, 4.6, 'fill="#101213" fill-opacity=".75"') + R(...pill, 4.35, u('k')) + R(pill[0] + .12, pill[1] - .12, pill[2] + .12, pill[3] - .12, 4.2, 'fill="none" stroke="#7a7f83" stroke-opacity=".35" stroke-width=".2"') + bell(.37, '#f3f5f6').replace('class="uv-bell"', 'class="uv-bell lit"');
+      ring = R(pill[0] - .5, pill[1] + .5, pill[2] - .5, pill[3] + .5, 4.8, 'class="uv-press ic"'); ir = led(X(.463), lf, .5) + led(X(.537), lf, .5);
+      tag = `<g class="uv-nfc lit" transform="translate(${cx} ${Y(.677)}) "><text y=".56" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="1.56">NFC</text><path d="M-1.95 -.62Q-2.35 0-1.95 .62M-2.42 -.92Q-3 0-2.42 .92M1.95 -.62Q2.35 0 1.95 .62M2.42 -.92Q3 0 2.42 .92"/></g>` + R(X(.36), X(.64), Y(.65), Y(.704), 4, 'class="uv-by nf"') + R(X(.155), X(.845), Y(.724), Y(.9225), 4.6, 'class="uv-by pn"') + C(cx, Y(lf), q(lr) + 1, 'class="uv-by fc"');
+    } else { // G6: aluminium body, light slot at the top, bulging lens, speaker, bevelled lower edge
+      const pro = k === 'g6p', T = pro ? [.32, .68, .014, .047, .352, .65, .0225, .0385] : [.302, .698, .018, .06, .335, .662, .03, .0554], P = pro ? [.023, .977, .0625, .657] : [.028, .974, .078, .82], pw = [X(P[0]), X(P[1]), Y(P[2]), Y(P[3])], pr = W * .086, scr = S.scr, fr = pro ? front(.952, .978, .2) : front(.939, .973, .2);
+      defs += G('g', pro ? [[0, '#38393b'], [.5, '#27282a'], [1, '#1b1c1e']] : [[0, '#454547'], [.6, '#3e3e40'], [1, '#39393b']], 'x2=".5" y2="1"') + G('x', [[0, '#fff', pro ? .2 : .07], [1, '#fff', .02]]) + `<clipPath id="ID-c">${R(...pw, pr, '')}</clipPath>` + RG('lr', [[0, '#17181b'], [.45, '#0c0d0f'], [.8, '#25272a'], [.93, '#0e0f11'], [1, '#3a3c40']]) + RG('ld', [[0, '#0d0e11'], [.7, '#15161a'], [1, '#2c2e33']]) + G('w', [[0, '#fff', .8], [1, '#fff', .05]]);
+      face = `<path d="${outline}" fill="#4c4c4e"/><path d="${outline}" ${u('v')}/>${skin(fr)}` + R(X(T[0]), X(T[1]), Y(T[2]), Y(T[3]), W, 'fill="#141415" stroke="#5a5b5d" stroke-width=".35"') + R(X(T[4]), X(T[5]), Y(T[6]), Y(T[7]), W, 'class="uv-bar"')
+        + (pro ? [.134, .866] : [.145, .853]).map((x) => C(X(x), Y(pro ? .031 : .0405), .65, 'fill="#0b0b0c"')).join('')
+        + R(...pw, pr, u('g')) + `<g clip-path="url(#ID-c)"><path d="M${pw[0]} ${pw[2]}H${pro ? X(.8) : pw[1]}L${pw[0]} ${Y(pro ? .56 : .6)}Z" ${u('x')}/></g>` + R(...pw, pr, 'fill="none" stroke="#1d1e1f" stroke-width=".6"') + R(pw[0] - .5, pw[1] + .5, pw[2] - .5, pw[3] + .5, pr + .5, 'fill="none" stroke="#7a7b7d" stroke-opacity=".45" stroke-width=".35"')
+        + C(cx, Y(lf) + .7, q(lr) + .3, 'fill="#000" fill-opacity=".45" filter="url(#ID-f)"') + C(cx, Y(lf), q(lr), u('lr') + ' stroke="#606266" stroke-width=".4"') + C(cx, Y(lf), q(pro ? .2145 : .19), u('ld') + ' stroke="#000" stroke-width=".4"') + eye(cx, Y(lf), q(pro ? .153 : .108), '#6d7688', '#7c2a2c')
+        // reflection of the sky on the bulging glass
+        + `<path class="uv-glint" filter="url(#ID-gl)" d="M${n2(cx - q(lr) * .7)} ${n2(Y(lf) - q(lr) * .3)}A${n2(q(lr) * .76)} ${n2(q(lr) * .76)} 0 0 1 ${n2(cx + q(lr) * .7)} ${n2(Y(lf) - q(lr) * .3)}Q${cx} ${n2(Y(lf) - q(lr) * .62)} ${n2(cx - q(lr) * .7)} ${n2(Y(lf) - q(lr) * .3)}Z" ${u('w')}/>` + (pro ? C(X(.77), Y(lf), .55, 'fill="#8b2a2a"') : C(cx, Y(.219), .5, 'fill="#3b1518"'))
+        + `<g fill="#0c0c0d">${pro ? holes(11, 5, .119, .879, .883, .953, q(.027)) : holes(9, 5, .167, .833, .853, .94, q(.029))}</g>` + R(Xo(.269), Xo(.731), Y(pro ? .985 : .981), Y(pro ? .992 : .99), .6, 'fill="#1a1b1c"') + R(cx - .5, cx + .5, Y(.98), Y(.993), 0, 'fill="#5c5d5e"')
+        + (pro ? R(X(scr[0]), X(scr[1]), Y(scr[2]), Y(scr[3]), 1, 'fill="#05060d"') : R(X(.29), X(.709), Y(.548), Y(.6), W, 'fill="#2c2d2e" stroke="#67686a" stroke-width=".35"') + R(X(.3), X(.47), Y(.5515), Y(.5965), W, 'fill="#7d7f82" fill-opacity=".55"'));
+      tag = `<g class="uv-nfc${pro ? ' hid' : ''}" transform="translate(${cx} ${Y(pro ? .637 : .449)}) scale(.72)"><path d="M-3.6 2.4V-2.4L-1.2 2.4V-2.4M.2 2.4V-2.4H2.3M.2 0H2M5.3 -2.1Q3.2 -2.4 3.2 0T5.3 2.1M-5.6 -2.6Q-7.4 0-5.6 2.6M-7.5 -3.8Q-10.2 0-7.5 3.8M7.3 -2.6Q9.1 0 7.3 2.6M9.2 -3.8Q11.9 0 9.2 3.8"/></g>`;
+      knob = C(cx, y(bf), q(br) + 1.5, 'fill="#2b2c2e"') + cap(q(br) - 1, '#454648', '#38393b') + bell(pro ? .5 : .6, '#7e8084'); ir = pro ? led(X(.195), .272, 1.1) + led(X(.805), .272, 1.1) : led(X(.4), .574, 1.3) + led(X(.6), .574, 1.3);
+    }
+    if (!ring) ring = C(cx, y(bf), q(br), `class="uv-ring" style="--rl:${S.light};stroke-width:${n2(W * S.lw)}"`) + C(cx, y(bf), q(br), 'class="uv-press"');
+    const L = C(cx, y(lf), q(lr) * (k === 'lite' ? .9 : k === 'ic' ? 1 : .62), 'class="uv-tint"') + C(cx, y(lf), q(lr) + (k === 'lite' ? 2.4 : k === 'ic' ? 1.5 : .4), 'class="uv-see"')
+      + `<g class="uv-shut">${C(cx, y(lf), q(lr) + (k === 'lite' || k === 'ic' ? 1.6 : .2), 'fill="#191b1e" stroke="#7d848b" stroke-width=".7"')}<path d="M${n2(cx - q(lr) * .6)} ${n2(y(lf) - q(lr) * .6)}L${n2(cx + q(lr) * .6)} ${n2(y(lf) + q(lr) * .6)}" stroke="#d5dadf" stroke-width="1.7" stroke-linecap="round"/></g>`;
+    const wr = k === 'lite' ? 14 : q(br), html = `<svg class="uvb" viewBox="0 0 ${n1(W + 12)} 175" role="img" text-rendering="geometricPrecision" aria-label="${esc(label)}"><defs>${defs}</defs><path d="${outline}" transform="translate(0 2.6)" fill="#000" fill-opacity=".42" filter="url(#ID-s)"/>
+<g class="uv-body">${face}${knob}</g><path d="${outline}" fill="none" stroke="${white ? '#9a9c9f' : id === 'black' || metal ? '#6f7072' : dim(c, .3)}" stroke-opacity=".7" stroke-width=".4"/>${tag}<g class="uv-ir">${ir}</g>${L}${ring}<circle class="bell-hit" cx="${cx}" cy="${y(bf)}" r="${n2(Math.max(wr, 14))}" fill="transparent"/>
+<g class="uv-wv">${[0, 1].map((i) => C(cx, y(bf), wr, `class="rwave${i ? ' w2' : ''}" style="transform-origin:${cx}px ${y(bf)}px"`)).join('')}</g></svg>`;
+    return { svg: html.replaceAll('ID-', `uv${++uvSeq}-`), lens: [cx, y(lf), q(lr)], w: W + 12, scr: S.scr && [X(S.scr[0]), X(S.scr[1]), y(S.scr[2]), y(S.scr[3])] };
+  };
+  // what the screen shows. The integration gives the text; « Default Message (…) », the two built-in messages and pictures have their own drawing
+  const msgKind = (m) => (/^default( message)?\b|^welcome$/i.test(m) ? 'default' : /leave.{0,3}package/i.test(m) ? 'parcel' : /do.{0,3}not.{0,3}disturb/i.test(m) ? 'quiet' : /^image\b|\.(gif|png|jpe?g|webp)$/i.test(m) ? 'image' : 'text');
+  const SCREENS = {
+    default: '<path d="M-6 1 L0 -5 L6 1 V6.5 H-6Z" fill="none" stroke="#8fc1ff" stroke-width="1.5" stroke-linejoin="round"/><path d="M-1.6 6.5 V2.4 H1.6 V6.5" fill="none" stroke="#8fc1ff" stroke-width="1.3"/>',
+    parcel: '<path d="M-6 -1 H6 V6.5 H-6Z M-6 -1 L-3.6 -4 H3.6 L6 -1 M0 -4 V2" fill="#c98d4e" stroke="#5d3c1c" stroke-width=".9" stroke-linejoin="round"/>',
+    quiet: '<circle r="6.4" fill="#e5453b"/><rect x="-4" y="-1.3" width="8" height="2.6" rx=".6" fill="#fff"/>',
+    image: '<rect x="-7" y="-5.4" width="14" height="11" rx="1.4" fill="#2b6f8f"/><circle cx="3" cy="-2" r="1.6" fill="#ffd54f"/><path d="M-7 5.6 L-2.6 -1 L.6 3 L2.6 .8 L7 5.6Z" fill="#6fce7c"/>',
+    text: '<path d="M-7 -5 H7 V3.4 H-1 L-4 6.6 V3.4 H-7Z" fill="#fff" fill-opacity=".92"/><path d="M-4.6 -2.4 H4.6 M-4.6 .6 H2" stroke="#24407a" stroke-width="1.2"/>',
+  };
+  // width of a line of bold text in units of its size, a little too wide rather than too narrow
+  const ems = (v) => Math.max(2.2, [...String(v)].reduce((n, c) => n + (/[mwMW@%…]/.test(c) ? 1.1 : /[iljtfrI.,:;'!|() ]/.test(c) ? .45 : /[a-z]/.test(c) ? .7 : .86), 0));
+  // an intercom's screen: home page, or what is going on now. No clock, place or weather: Home Assistant does not say what the real one shows
+  const IC_SCREEN = (D, S, o) => {
+    const [x0, x1, y0, y1] = D.scr, w = x1 - x0, h = y1 - y0, px = (a) => n2(x0 + w * a), py = (b) => n2(y0 + h * b), T = (a, b, z, t, at = '') => `<text x="${px(a)}" y="${py(b)}" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="${z}" fill="#f2f4f8" ${at}>${esc(t)}</text>`;
+    if (o.on) {
+      const [col] = DETS[o.on], rows = [''], room = w - 4; for (const p of String(o.say).split(/\s+/)) { const c = rows[rows.length - 1]; if (c && (c + ' ' + p).length > 13) rows.push(p); else rows[rows.length - 1] = c ? c + ' ' + p : p; }
+      const l = rows.slice(0, 3), z = Math.min(5.4, ...l.map((c) => room / ems(c))), who = o.who ? T(.5, .93, Math.min(4, room / ems(o.who)).toFixed(2), o.who, 'fill-opacity=".85"') : '';
+      return `<g class="uv-scr"><rect x="${x0}" y="${y0}" width="${n2(w)}" height="${n2(h)}" fill="${col}" fill-opacity=".2"/><circle class="ic-halo" cx="${px(.5)}" cy="${py(.36)}" r="15.4" fill="${col}" fill-opacity=".3"/><circle cx="${px(.5)}" cy="${py(.36)}" r="12.4" fill="${col}"/><g transform="translate(${px(.5)} ${py(.36)}) scale(.46)" fill="#fff" color="#fff">${FIGS[o.on]}</g>${l.map((c, i) => `<text x="${px(.5)}" y="${n2(y0 + h * .73 + (i - (l.length - 1) / 2) * z * 1.14)}" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="${z.toFixed(2)}" fill="#fff">${esc(c)}</text>`).join('')}${who}</g>`;
+    }
+    const box = (a, b, c, d, r) => `<rect x="${px(a)}" y="${py(c)}" width="${n2(w * (b - a))}" height="${n2(h * (d - c))}" rx="${r}" fill="#fff" fill-opacity=".055" stroke="#cfd6e4" stroke-opacity=".3" stroke-width=".18"/>`, ic = (a, b, k, d) => `<g transform="translate(${px(a)} ${py(b)}) scale(${k})">${d}</g>`;
+    const qr = '<path d="M-4.6 -4.6H-.8V-.8H-4.6ZM.8 -4.6H4.6V-.8H.8ZM-4.6 .8H-.8V4.6H-4.6Z" fill="none" stroke="currentColor" stroke-width="1"/><path d="M-3.2 -3.2h1v1h-1zM2.2 -3.2h1v1h-1zM-3.2 2.2h1v1h-1zM.8 .8h1.4v1.4H.8zM3.4 .8h1.2v1.2H3.4zM2.2 2.4h1.4v1.2H2.2zM.8 3.6h1v1h-1zM3.8 3.8h.9v.9h-.9z" fill="currentColor"/>', pins = [-3.4, 0, 3.4].flatMap((a) => [-3.4, 0, 3.4].map((b) => `<circle cx="${a}" cy="${b}" r="1.35"/>`)).join('');
+    return '<g class="uv-scr">' + (S.g3
+      ? T(.5, .252, 3.15, 'Welcome', 'font-weight="600"') + ic(.94, .035, .2, '<path d="M0 -5.6V5.6M-5.6 0H5.6M-4 -4L4 4M4 -4L-4 4" stroke="#eef1f5" stroke-width="2.4"/><circle r="4" fill="#eef1f5"/><circle r="1.7" fill="#0b0c10"/>')
+        + [[.029, .328, 'Directory', '<path d="M-3.6 -4.6H4.4V4.6H-3.6Z" fill="#d5d8dc"/><path d="M-4.6 -2.8H-2.8M-4.6 0H-2.8M-4.6 2.8H-2.8" stroke="#d5d8dc" stroke-width="1"/><circle cx=".5" cy="-1.3" r="1.5" fill="#17191d"/><path d="M-2.2 3Q-2.2 .8 .5 .8T3.2 3Z" fill="#17191d"/>'], [.35, .65, 'QR Code Scan', `<g color="#d5d8dc">${qr}</g>`], [.669, .971, 'Door PIN', `<g fill="#d5d8dc">${pins}</g>`]].map(([a, b, t, d]) => box(a, b, .84, .98, 2) + ic((a + b) / 2, .893, .32, d) + T((a + b) / 2, .957, 1.5, t)).join('')
+      : T(.5, .248, 3.6, 'Welcome', 'font-weight="600" fill-opacity=".85"') + ic(.935, .038, .3, '<g fill="#4c4f56"><circle cx="-1" cy="-2.6" r="2"/><path d="M-4.6 3.6Q-4.6 .2 -1 .2T2.6 3.6Z"/><circle cx="3" cy="2.6" r="2.1"/></g>')
+        + box(.032, .487, .615, .806, 1.7) + box(.509, .965, .615, .806, 1.7) + ic(.26, .686, .5, '<circle r="5.6" fill="#2f6fe0"/><circle cx="-1.5" cy="-1.8" r="1.5" fill="#fff"/><path d="M-4 2.8Q-4 .4 -1.5 .4T1 2.8Z" fill="#fff"/><path d="M1.6 -2H4M1.6 .2H4M2 2.4H4" stroke="#fff" stroke-width=".9"/>') + ic(.737, .686, .5, `<rect x="-5" y="-5" width="10" height="10" rx="2" fill="#2f6fe0"/><g color="#fff" transform="scale(.66)">${qr}</g>`)
+        + T(.26, .769, 1.75, 'Directory', 'font-weight="600"') + T(.737, .769, 1.75, 'Scan QR Code', 'font-weight="600"') + T(.5, .869, 2, 'Enter PIN to Unlock', 'font-weight="600"')
+        + `<g fill="none" stroke="#7c8087" stroke-width=".9">${ic(.27, .937, .27, pins)}${ic(.42, .937, .27, '<path d="M-4.6 -4H4.6V4H-4.6ZM-3 -2H3"/>')}${ic(.574, .937, .27, '<path d="M-2.8 -4.6H2.8V4.6H-2.8ZM-1 -4V-3H1V-4"/>')}${ic(.725, .937, .27, '<path d="M-1.6 -4.6H4V4.6H-1.6ZM-2 -3.6H-4.6V3.6H-2"/>')}</g>`) + '</g>';
+  };
+  // on the doorbell itself: its display, and the lens when the camera says nothing
+  const UV_SCENE = (D, S, o) => {
+    let s = '';
+    if (S.k === 'ic') s = IC_SCREEN(D, S, o); else if (D.scr) {
+      const [x0, x1, y0, y1] = D.scr, w = x1 - x0, h = y1 - y0, x = (x0 + x1) / 2, tall = S.k === 'g6p', own = o.msg !== undefined, kind = own ? msgKind(o.msg) : 'default', t = !own ? 'WELCOME' : kind === 'default' ? (/\((.+)\)$/.exec(o.msg) || [0, 'WELCOME'])[1] : o.msg;
+      const words = (v, y, size, room, col = '#eaf2ff') => { const c = String(v).length > 13 ? String(v).slice(0, 12) + '…' : String(v); return `<text x="${n1(x)}" y="${n1(y)}" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="600" font-size="${Math.min(size, room / ems(c)).toFixed(1)}" fill="${col}">${esc(c)}</text>`; };
+      // a message in lines of about ten letters, the last one cut short
+      const rows = (v, y, size, room, max) => { const l = ['']; for (const p of String(v).split(/\s+/)) { const c = l[l.length - 1]; if (c && (c + ' ' + p).length > 11) l.push(p); else l[l.length - 1] = c ? c + ' ' + p : p; } if (l.length > max) l.splice(max - 1, l.length, l[max - 1] + '…'); const k = Math.min(size, ...l.map((c) => room / ems(c.length > 13 ? c.slice(0, 12) + '…' : c))); return l.map((c, i) => words(c, y + (i - (l.length - 1) / 2) * k * 1.12, k, room)).join(''); };
+      s += '<g class="uv-scr">';
+      if (tall) s += `<rect x="${x0}" y="${y0}" width="${n1(w)}" height="${n1(h)}" rx="1" fill="#05060e"/><path d="M${n1(x0 + w * .34)} ${n1(y0 + h * .44)}C${n1(x0 + w * .44)} ${n1(y0 + h * .2)} ${x1} ${n1(y0 + h * .2)} ${n1(x1 - .4)} ${n1(y0 + h * .4)}C${n1(x1 - 1)} ${n1(y0 + h * .56)} ${n1(x0 + w * .7)} ${n1(y0 + h * .56)} ${n1(x0 + w * .62)} ${n1(y1 - h * .24)}H${n1(x0 + w * .1)}C${n1(x0 + w * .3)} ${n1(y0 + h * .68)} ${n1(x0 + w * .26)} ${n1(y0 + h * .6)} ${n1(x0 + w * .34)} ${n1(y0 + h * .44)}Z" fill="#26246e" fill-opacity=".5"/>`
+        + [[x0 + 1.2, 'M-2 -2h1.6v1.6h-1.6zM.4 -2h1.6v1.6h-1.6zM-2 .4h1.6v1.6h-1.6zM.6 .6h.6M1.6 1.6h.4'], [x + .5, 'M-1.6 -1.6h.1M0 -1.6h.1M1.6 -1.6h.1M-1.6 0h.1M0 0h.1M1.6 0h.1M0 1.6h.1']].map(([a, d]) => `<rect x="${n1(a)}" y="${n1(y1 - h * .24)}" width="${n1(w / 2 - 1.7)}" height="${n1(h * .21)}" rx="1.2" fill="#8f93ff" fill-opacity=".16"/><path transform="translate(${n1(a + w / 4 - .85)} ${n1(y1 - h * .135)})" d="${d}" fill="none" stroke="#dfe8ff" stroke-width=".7" stroke-linecap="round" stroke-opacity=".9"/>`).join('');
+      const room = w - 2, low = tall ? y0 + h * .56 : y1 - h * .22, mid = tall ? y0 + h * .24 : y0 + h * .28, z = tall ? .95 : .72;
+      if (own && (lost(o.msg) || !o.msg)) s += at(n1(x), n1(tall ? y0 + h * .38 : y0 + h / 2), miss(o.msg || 'unknown'), .95);
+      else if (kind === 'default') s += tall ? words(t[0] + t.slice(1).toLowerCase(), y0 + h * .27, 4.1, room) : S.k === 'pro' ? `<g fill="#1d5cff">${[[2.6, 4.4, .9], [5, 3, .6], [6.2, 5.2, 1.1, 1], [9, 3.6, .7], [15.6, 3, .9], [18.4, 5.6, 1.3], [20.2, 4.4, .7, 1], [2.4, 18.4, 1.2], [5.6, 20.4, 1.2, 1], [8.6, 19.4, 1.2, 1], [7, 17.4, .6], [12.6, 18, .8], [15, 20.2, .7], [17.6, 18.6, 1.3], [20.4, 17.6, .6, 1], [1.8, 8.4, .5], [21.2, 9, .5]].map(([a, b, r, c]) => `<circle cx="${n1(x0 + a * w / 23.3)}" cy="${n1(y0 + b * h / 23.2)}" r="${r}"${c ? ' fill="#36c6ff"' : ''}/>`).join('')}</g>${words(t, y0 + h / 2 + 1.3, 3.5, room - 1)}`: words(t, y0 + h / 2 + 1.5, 4.1, room);
+      else s += `<g class="sc-${kind}">${tall || w < 30 ? at(n1(x), n1(mid), SCREENS[kind], n1(z)) + rows(t, low, tall ? 4.6 : 3.5, room, 3) : at(n1(x0 + 7), n1(y0 + h / 2 - .6), SCREENS[kind], .8) + `<g transform="translate(6.5 0)">${rows(t, y0 + h / 2 + 1.6, 4.8, w - 14, 3)}</g>`}</g>`;
+      s += '</g>';
+    }
+    if (lost(o.ent.camera)) s += `<g class="nov"><circle cx="${D.lens[0]}" cy="${D.lens[1]}" r="${n1(Math.max(6.5, D.lens[2] * .8))}"/>${at(D.lens[0], D.lens[1], o.ent.camera === 'unavailable' ? '<path class="na" d="M-4 -4L4 4M4 -4L-4 4"/>' : `<path class="unk" d="${qmark}"/>`, n1(Math.max(1, D.lens[2] / 11)))}</g>`;
+    return s;
+  };
+  // the marks beside the doorbell: one box for each thing Home Assistant reports, always at the same place
+  // [setting: drawing]. A setting that is off is grey and struck out
+  const MARKS = {
+    rec: '<circle r="7.6" fill="none"/><circle class="dot" r="4.2"/>', night: '<path class="moon" d="M2.6 -7.2A7.4 7.4 0 1 0 7.4 2.8A6.2 6.2 0 0 1 2.6 -7.2Z"/>', sun: '<circle r="3.4" fill="none"/><path d="M0 -6V-7.8M0 6V7.8M-6 0H-7.8M6 0H7.8M-4.3 -4.3L-5.6 -5.6M4.3 -4.3L5.6 -5.6M-4.3 4.3L-5.6 5.6M4.3 4.3L5.6 5.6"/>',
+    privacy: '<path d="M-8.2 0Q0 -8.6 8.2 0Q0 8.6 -8.2 0Z" fill="none"/><circle r="2.8"/>', speaker: '<rect x="-7" y="-7.6" width="8.4" height="15.2" rx="1.8" fill="none"/><circle cx="-2.8" cy="2.4" r="2.4" fill="none"/><circle cx="-2.8" cy="-4" r=".9"/>',
+    chime_type: '<path d="M-6.6 4.2Q-4.9 2.4 -4.9 -1.4Q-4.9 -7 0 -7Q4.9 -7 4.9 -1.4Q4.9 2.4 6.6 4.2Z" fill="none"/>',
+    overlay_show_name: '<rect x="-8.4" y="-5" width="16.8" height="10" rx="2" fill="none"/><path d="M-5.4 2.4V-2.4L-2 2.4V-2.4M.8 0H5.6M.8 2.4H4"/>', overlay_show_date: '<rect x="-7.4" y="-6.4" width="14.8" height="13.6" rx="2" fill="none"/><path d="M-7.4 -2.4H7.4M-3.6 -8V-5.4M3.6 -8V-5.4M-3.6 1H-3.5M0 1H.1M3.6 1H3.7M-3.6 4H-3.5M0 4H.1"/>',
+    overlay_show_logo: '<rect x="-7.4" y="-7.4" width="14.8" height="14.8" rx="3.4" fill="none"/><path d="M-3.8 3.6L0 -3.8L3.8 3.6Z"/>', overlay_show_nerd_mode: '<path d="M-7.6 7.4H7.6M-5.4 4.4V0M-1.8 4.4V-6.6M1.8 4.4V-2.6M5.4 4.4V-7"/>',
+    tracking_person: '<path d="M-7.6 -4V-7.6H-4M4 -7.6H7.6V-4M7.6 4V7.6H4M-4 7.6H-7.6V4"/><circle cx="0" cy="-2.4" r="2"/><path d="M-3.4 5Q-3.4 .8 0 .8T3.4 5Z"/>', ssh_enabled: '<rect x="-8" y="-6.8" width="16" height="13.6" rx="2" fill="none"/><path d="M-4.8 -3L-1.6 0L-4.8 3M.8 3.2H5"/>',
+    hdr_mode: '<path d="M0 -6.6A6.6 6.6 0 0 0 0 6.6Z"/><circle r="6.6" fill="none"/>', high_fps: '<path d="M-7.4 5.4A8 8 0 1 1 7.4 5.4M0 3L4 -3" fill="none"/><circle cx="0" cy="3" r="1.4"/>', status_light: '<circle cx="0" cy="1" r="3.6"/><path d="M0 -5V-7.6M5 -2.6L7 -4.2M-5 -2.6L-7 -4.2M5.8 3L8 3.8M-5.8 3L-8 3.8"/>',
+    color_night_vision: '<circle class="r" cy="-3.2" r="4.4"/><circle class="g" cx="-3.4" cy="2.8" r="4.4"/><circle class="b" cx="3.4" cy="2.8" r="4.4"/>', system_sounds: '<path d="M-7.4 -2.6H-4.6L0 -6.4V6.4L-4.6 2.6H-7.4Z"/><path d="M3 -3.4Q5.2 0 3 3.4M5.6 -5.8Q9.4 0 5.6 5.8" fill="none"/>',
+    recording_mode: '', infrared_mode: '<path d="M-7.6 1V-2.6A4 4 0 0 1 .4 -2.6V1ZM-5.4 1V5M-1.8 1V7"/>', other: '<circle r="3" fill="none"/><path d="M0 -4.6V-7.4M0 4.6V7.4M-4.6 0H-7.4M4.6 0H7.4M-3.3 -3.3L-5.2 -5.2M3.3 -3.3L5.2 -5.2M-3.3 3.3L-5.2 5.2M3.3 3.3L5.2 5.2"/>',
+  };
+  const P0 = '<rect x="-8.6" y="-1" width="9.4" height="7.8" rx="1.5"/><path d="M-6.6 -1V-3.6A2.7 2.7 0 0 1 -1.2 -3.6V-1" fill="none"/>', P1 = '<rect x="-8.6" y="-1" width="9.4" height="7.8" rx="1.5"/><path d="M-6.6 -1V-4.8A2.7 2.7 0 0 1 -1.5 -5.9" fill="none"/>', PIN = '<path d="M2.8 -7.4H8.4M5.6 -7.4V-1.4M3 -1.4H8.2M5.6 -1.4V4.4" class="amber2"/>', TICK = '<circle cx="5.4" cy="-3" r="3.7" fill="none"/><path d="M5.4 -5V-2.8H7"/>', FACE = '<path d="M-9 -4.8Q-5 -8.6 -1 -4.8V.8Q-1.6 5.4 -5 6.6Q-8.4 5.4 -9 .8Z" fill="none"/><path d="M-6.7 -1.8v.4M-3.3 -1.8v.4M-6.5 2.4Q-5 3.6 -3.5 2.4"/>', CARD = '<rect x="-8.4" y="-3" width="11" height="8.4" rx="1.5" fill="none"/>', NUM = 'M-8 7V-7H-1V7M-6 -4H-5.9M-3.2 -4H-3.1M-6 -.6H-5.9M-3.2 -.6H-3.1M-5.4 7V3.4H-3.6V7';
+  Object.assign(MARKS, { // intercoms: door rule, ways to open, who is rung
+    door_lock_rule: '', door_lock_rule_ended_time: P0, nfc_enrollment: CARD, face_anti_spoofing: FACE, pin_keypad_layout: '', rooms: `<path d="${NUM}"/>`, receivers: '<path d="M-8 1.6Q-6.8 .4 -6.8 -2.4Q-6.8 -6.4 -3.8 -6.4T-.8 -2.4Q-.8 .4 .4 1.6ZM-4.8 4.2Q-3.8 5.2 -2.8 4.2" fill="none"/>', routing: '',
+    nfc: CARD + '<path d="M4.4 -4.4Q6.4 -2 4.4 .6M6.8 -6.4Q9.8 -2 6.8 2.4" fill="none"/>', bt_button: '<path d="M-7.4 -4L-.6 3L-4 6.6V-6.6L-.6 -3L-7.4 4"/><circle cx="5.4" cy="0" r="3.2" fill="none"/><circle cx="5.4" cy="0" r=".7"/>', bt_tap: '<path d="M-7.4 -4L-.6 3L-4 6.6V-6.6L-.6 -3L-7.4 4"/><path d="M3 -3.4Q5 0 3 3.4M5.8 -5.4Q9 0 5.8 5.4" fill="none"/>',
+    pin_code: `<g stroke="none">${[-5, 0, 5].flatMap((a) => [-6, -2, 2].map((b) => `<circle cx="${a}" cy="${b}" r="1.6"/>`)).join('')}<circle cx="0" cy="6" r="1.6"/></g>`, wave: '<path d="M-4.6 1V-4.4M-1.8 0V-6.8M1 0V-6.6M3.8 1V-4.6M-4.6 1L-7 -.6M3.8 0V3Q3.8 7.4 -.4 7.4Q-3.4 7.4 -5 4.6L-7 -.6" fill="none"/><path d="M6.4 -7Q8.4 -5.4 8.2 -2.8M-6.6 -7Q-8.6 -5.4 -8.4 -3.2" fill="none"/>',
+    qr_code: '<path d="M-7 -7H-1.4V-1.4H-7ZM1.4 -7H7V-1.4H1.4ZM-7 1.4H-1.4V7H-7Z" fill="none"/><path d="M2 2h1.2M6 2h.8M4 4.4h1M2 7h.8M6.6 6.6h.3"/>', touch_pass: '<rect x="-7.4" y="-7.6" width="8.6" height="15.2" rx="1.8" fill="none"/><path d="M-4 5H-2.2M4 -3Q5.8 0 4 3M6.6 -5Q9.4 0 6.6 5" fill="none"/>', face_unlock: '<path d="M-7.6 -4.4V-7.6H-4.4M4.4 -7.6H7.6V-4.4M7.6 4.4V7.6H4.4M-4.4 7.6H-7.6V4.4M-3 -2.4v1.2M3 -2.4v1.2M0 -2V.8H-.8M-3 3.2Q0 5.2 3 3.2"/>',
+    viewer: '<rect x="-7.8" y="-5.6" width="15.6" height="11.2" rx="1.6" fill="none"/><circle cx="0" cy="-1.8" r="1.6"/><path d="M-3.2 3.6Q-3.2 .8 0 .8T3.2 3.6Z"/>', admin: '<circle cx="-2.6" cy="-4" r="2.8"/><path d="M-8 6.4Q-8 .2 -2.6 .2T2.8 6.4Z"/><rect x="4.4" y="-3" width="4" height="7.6" rx=".9" fill="none"/>', chime: '<rect x="-7" y="-7" width="14" height="14" rx="3" fill="none"/><path d="M-3.4 2.6Q-2.6 1.6 -2.6 -.4Q-2.6 -3.6 0 -3.6T2.6 -.4Q2.6 1.6 3.4 2.6Z"/>', phone_number: '<path transform="scale(.46)" d="M-14 -12Q-11 -16 -8 -13L-4 -8Q-3 -6 -5 -4L-7 -2Q-3 5 4 8L6 6Q8 4 10 5L14 9Q17 12 13 15Q7 19 -4 10Q-17 -1 -14 -12Z"/>',
+  });
+  const AUTO = 'M2.2 7.4L5 .4L7.8 7.4M3.2 5.2H6.8', RAYS = 'M3.2 -6.4L6.4 -8M3.8 -2.6H7.6M3.2 1L6.4 2.8';
+  const VARIANT = { // the choices of a setting: what comes on top of its drawing
+    recording_mode: { always: '<circle r="6.6" class="dot"/>', schedule: '<circle r="7.2"/><path d="M0 -4.4V.6H3.6" class="hand"/><circle cx="6.4" cy="6.4" r="3.2" class="dot"/>', detections: '<path d="M-8.4 1.6H-5L-2.4 -6.6L1.2 7L3.8 -1.6L5.2 1.6H8.4" class="red" stroke-width="2.4"/>', adaptive: '<path d="M-7 7L-1.6 -7L3.8 7M-5 2.6H1.8" class="cyan" stroke-width="2.6"/><circle cx="6" cy="-4.6" r="3.2" class="dot"/>', never: '<circle r="6.6" fill="none"/>', unavailable: '<circle r="6.6"/>', unknown: '<circle r="6.6"/>' },
+    infrared_mode: { on: `<path d="${RAYS}" class="red"/>`, auto: `<path d="${AUTO}"/><path d="M3.2 -6.4L6.4 -8M3.8 -2.6H7.6" class="red"/>`, auto_filter_only: `<path d="${AUTO}"/><path d="M4.4 -7.6V-1.4M7 -7.6V-1.4" class="violet"/>`, custom: '<path d="M1.2 5.4H8.8" class="amber"/><circle cx="6" cy="5.4" r="2.3" class="amber"/><path d="M3.2 -6.4L6.4 -8M3.8 -2.6H7.6" class="red"/>', custom_filter_only: '<path d="M1.2 5.4H8.8" class="amber"/><circle cx="6" cy="5.4" r="2.3" class="amber"/><path d="M4.4 -7.6V-1.4M7 -7.6V-1.4" class="violet"/>', manual: '<path d="M5.4 7.4V1.4M3 3.6L5.4 1.2L7.8 3.6" class="red"/>' },
+    hdr_mode: { auto: '<rect x="1.4" y="-.4" width="7.4" height="8.6" rx="1.4" class="hole"/><path d="' + AUTO + '"/>', always: '<path d="M0 -6.6A6.6 6.6 0 0 1 0 6.6Z" class="gold"/>' },
+    chime_type: { mechanical: '<path d="M-6.6 4.2Q-4.9 2.4 -4.9 -1.4Q-4.9 -7 0 -7Q4.9 -7 4.9 -1.4Q4.9 2.4 6.6 4.2Z"/><circle cy="7" r="1.5"/>', digital: '<path d="M-8.4 8.2H-4.6V1H-.6V8.2H3.4V1H7.4" class="cyan" stroke-width="2.4"/>' },
+    door_lock_rule_ended_time: { unknown: '<circle cx="5.4" cy="-3" r="3.7" fill="none" stroke-opacity=".45"/><path d="M3.9 -3H6.9" stroke-opacity=".6"/>', unavailable: TICK },
+    door_lock_rule: { keep_lock: P0 + PIN, keep_unlock: P1 + PIN, custom: P1 + TICK, lock_early: P0 + TICK, lock_now: P0 + '<path d="M5.8 -7L3.4 -2.2H7.6L5 2.8" class="red"/>', reset: '<path d="M-5.6 -3.6A6.6 6.6 0 1 1 -6.4 2M-6.6 -7V-3H-2.6" fill="none"/>', schedule: '<rect x="-7.4" y="-6" width="14.8" height="13.2" rx="2" fill="none"/><path d="M-7.4 -2H7.4M-3.6 -7.8V-5M3.6 -7.8V-5M-3.6 4.4L-1 1.6L1 3.6L4 .8"/>', unknown: '<circle r="6.4" fill="none"/><path d="M-3 0H3"/>', unavailable: P0 },
+    nfc_enrollment: { idle: '', waiting: '<path class="mv" d="M4.6 -4.4Q6.6 -2 4.6 .6M7 -6.4Q10 -2 7 2.4" fill="none"/>', assigned: '<path d="M1.6 -3.6L4 -1.2L8.4 -6.4" class="green"/>', conflict: '<path d="M4.8 -8.4L9.6 .6H0Z" class="amber" stroke-width="1.2"/><path d="M4.8 -4.6V-2.6M4.8 -.9v.1" class="hand" stroke-width="1.4"/>', timeout: TICK, failed: '<path d="M2 -8L8.6 -1.4M8.6 -8L2 -1.4" class="red" stroke-width="2.6"/>', cancelled: '<path d="M-7 7.6L7.6 -7" class="red"/>' },
+    face_anti_spoofing: Object.fromEntries(['no_far', 'no_medium', 'medium_near', 'high_near'].map((k, n) => [k, [0, 1, 2, 3].map((i) => `<path d="M${2.4 + i * 2.3} 7V${4.4 - i * 3.6}" stroke-width="1.9"${i > n ? ' stroke-opacity=".16"' : ' class="cyan"'}/>`).join('')])),
+    pin_keypad_layout: { standard: `<g stroke="none">${[-5, 0, 5].flatMap((a) => [-5, 0, 5].map((b) => `<circle cx="${a}" cy="${b}" r="1.7"/>`)).join('')}</g>`, shuffle: '<path d="M-7.6 -4.4H-4.4L3.2 4.4H7M-7.6 4.4H-4.4L3.2 -4.4H7M4.8 -6.8L7.4 -4.4L4.8 -2M4.8 2L7.4 4.4L4.8 6.8" fill="none"/>', unknown: '<circle r="4"/>', unavailable: '<circle r="4"/>' },
+    routing: { on: '<path d="M0 -7.4L8 6.4H-8Z" class="amber2"/><path d="M0 -2.6V1.8M0 4.2v.1" class="amber2"/>', off: '<path d="M-6.4 5V-6.4M-6.4 -4.6H1.6L4.4 -2.4L1.6 -.2H-6.4M-9 5H-3.8" fill="none"/><path d="M1.6 4.6L4 7L8.4 1.8" class="green"/>', unknown: '<circle r="4"/>', unavailable: '<circle r="4"/>' },
+    speaker: { playing: '<path class="mv" d="M4 -3Q6 0 4 3M6.4 -5.6Q9.8 0 6.4 5.6" fill="none"/>' },
+  };
+  const boxOf = (id, title, cls, inner) => `<svg class="um ${cls}"${id ? ` data-eid="${esc(id)}"` : ''} viewBox="-12 -12 24 24" text-rendering="geometricPrecision"><title>${esc(title)}</title><rect class="bx" x="-11.2" y="-11.2" width="22.4" height="22.4" rx="6"/>${inner}</svg>`;
+  const signOf = (v) => (v === 'unavailable' ? '<path class="na" d="M-6.6 -6.6L6.6 6.6M6.6 -6.6L-6.6 6.6"/>' : `<path class="unk" transform="scale(1.7)" d="${qmark}"/>`);
+  // one mark: v is the state, sw the state of the switch of that detection (a sign in its corner)
+  const markOf = (m) => {
+    const fig = m.fig ? at(0, 0, FIGS[m.fig], .47) : '', v = m.v, sw = m.sw, gone = lost(v);
+    if (m.fig) return boxOf(m.id, m.title, gone ? v : m.now ? `now f-${m.fig}` : sw === 'off' ? 'off' : 'fg', `<g class="ic"${m.now ? ' style="color:#fff"' : ''}>${fig}</g>${gone ? signOf(v) : ''}${!gone && sw === 'off' ? '<path class="cut" d="M-8 8L8 -8"/>' : ''}${sw === 'on' ? '<circle class="sw on" cx="8" cy="8" r="2.6"/>' : lost(sw) ? `<circle class="sw ${sw}" cx="6.6" cy="6.6" r="5"/><path class="sg" transform="translate(6.6 6.6) scale(.62)" d="${sw === 'unknown' ? qmark : 'M-3 -3L3 3M3 -3L-3 3'}"/>` : ''}`).replace('class="um', m.now ? `style="--mc:${DETS[m.fig][0]}" class="um` : 'class="um');
+    const k = Object.hasOwn(MARKS, m.k) ? m.k : 'other', dead = off(v) && m.k !== 'rec' && m.k !== 'night' && m.k !== 'privacy' && m.k !== 'routing', more = /^(rooms|receivers)$/.test(k) && !gone ? `<g transform="translate(-3.6 -3.4) scale(.66)">${MARKS[k]}</g><text x="3.6" y="8.4" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" stroke="none" font-size="${v.length > 1 ? 9.4 : 14}">${esc(v.slice(0, 3))}</text>` : k === 'other' && !gone && !/^(on|off)$/.test(v) ? `<text y="4" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="10">${esc(v.slice(0, 3))}</text>` : '';
+    return boxOf(m.id, m.title, `${v === 'unknown' && /^door_lock_rule/.test(k) ? 'fg' : gone ? v : dead ? 'off' : 'fg'} m-${k} v-${v.replace(/[^\w-]/g, '')}`, `<g class="ic">${more || MARKS[m.k === 'night' && v !== 'on' && !gone ? 'sun' : k]}${(VARIANT[k] || {})[v] || (k === 'door_lock_rule_ended_time' ? TICK : '')}</g>${gone && !(v === 'unknown' && /^door_lock_rule/.test(k)) ? signOf(v) : dead || (m.k === 'privacy' && v === 'on') ? '<path class="cut" d="M-8 8L8 -8"/>' : ''}`);
+  };
 
   const SCENE_SVG = `<svg class="scene" viewBox="0 0 220 136" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <rect class="scene-sky" width="220" height="136" fill="#1f3147"/>
@@ -178,7 +513,10 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     _l(k) { const L = this._c && this._c.labels; return L && L[k] != null && L[k] !== '' ? String(L[k]) : this._t(k); }
     _unit(id, d) { const s = this._st(id); return String((s && s.attributes && s.attributes.unit_of_measurement) || d || '').trim(); }
     _fmt(v, d = 0) { return isNaN(v) ? '--' : v.toLocaleString(this._loc(), { maximumFractionDigits: d, minimumFractionDigits: 0 }); }
-    _on(id) { const s = this._st(id); return this._ok(s) && ON_RE.test(String(s.state).trim()); }
+    // event entity (Ring, Reolink, Nest…): its state is the time of the last event, not on / off. « On » for ring_duration seconds after it,
+    // so an old event restored when Home Assistant restarts does nothing
+    _eventAge(id) { const s = this._st(id); return /^event\./.test(id || '') && this._ok(s) ? (Date.now() - Date.parse(String(s.state))) / 1000 : NaN; }
+    _on(id) { if (/^event\./.test(id || '')) { const a = this._eventAge(id); return a > -60 && a < Number(this._c.ring_duration ?? 30); } const s = this._st(id); return this._ok(s) && ON_RE.test(String(s.state).trim()); }
 
     _ringTimestamp() {
       const c = this._c, lr = this._st(c.entity_last_ring), rg = this._st(c.entity_ring);
@@ -226,10 +564,12 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     _build() {
       const root = this._ensureRoot();
       const label = esc(this._c.name || this._t('name'));
+      const uv = UV_BELLS[this._c.model];
+      if (uv) { this._uv = UV_SVG(label, uv, this._c.finish); this._sc = this._mk = null; }
       root.innerHTML = `<style>${CSS}</style><ha-card>
         <div class="head"><div class="title" id="dbtitle"></div><div class="badge" id="dbbadge"></div></div>
         <div class="stage" id="dbstage">
-          <div class="unit" id="dbunit">${UNIT_SVG(label)}</div>
+          <div class="unit${uv ? ' uvp' : ''}" id="dbunit"${uv ? ` style="--vw:${n1(this._uv.w)}"` : ''}>${uv ? `${this._uv.svg}<svg class="sc" viewBox="0 0 ${n1(this._uv.w)} 175" aria-hidden="true" text-rendering="geometricPrecision"></svg>` : UNIT_SVG(label)}</div>${uv ? '<div class="marks"></div>' : ''}
           <div class="viewport" id="dbvp">
             <img id="dbimg" alt="${label}" style="display:none">
             <div id="dbscene">${SCENE_SVG}</div>
@@ -255,6 +595,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         hit.addEventListener('pointerdown', (e) => { if (own()) e.stopPropagation(); });
         hit.addEventListener('click', (e) => { if (!own()) return; e.stopPropagation(); this._bell(); });
       }
+      const marks = root.querySelector('.marks'); // a mark opens its entity; the picture around it keeps its own action
+      if (marks) { marks.addEventListener('pointerdown', (e) => e.stopPropagation()); marks.addEventListener('click', (e) => { const m = e.target.closest('[data-eid]'); e.stopPropagation(); if (m) this._more(m.dataset.eid); }); }
       root.getElementById('dbctrls').addEventListener('click', (e) => {
         const b = e.target.closest('button'); if (!b) return;
         e.stopPropagation();
@@ -266,6 +608,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     // action du bouton rond : confirmation comme pour la serrure (confirm_unlock), sauf ouverture d'une fiche ou d'une page
     _bell() {
       const c = this._c, b = typeof c.button_action === 'string' ? { action: c.button_action } : c.button_action;
+      if ((UV_BELLS[c.model] || {}).k === 'ic' && !['more-info', 'navigate', 'url'].includes(b.action)) return; // an intercom card only shows: its button never opens a door
       // « toggle » / « more-info » sans entité : la serrure / gâche / portail (entity_lock), sinon la sonnette
       const a0 = ['toggle', 'more-info'].includes(b.action) && !b.entity ? { ...b, entity: c.entity_lock || c.entity_ring || c.entity_camera } : b;
       const ask = !a0.confirmation && c.confirm_unlock !== false && !['more-info', 'navigate', 'url', 'none'].includes(a0.action);
@@ -274,7 +617,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 
     _cmd(k) {
       const c = this._c, h = this._hass; if (!h) return;
-      if (k === 'lock' && c.entity_lock) {
+      if (k === 'lock' && c.entity_lock && (UV_BELLS[c.model] || {}).k !== 'ic') {
         const id = c.entity_lock, d = id.split('.')[0], st = this._st(id);
         const isLocked = d === 'lock' && st && String(st.state).toLowerCase() === 'locked';
         const run = () => {
@@ -295,26 +638,135 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       }
     }
 
+    // UniFi models. What an entity of the list detects: type of the event, else translation key, else device class
+    // the switch « Motion detection » of UniFi Protect has the short key « motion »
+    _key(id) { const k = String((((this._hass.entities || {})[id]) || {}).translation_key || ''); return k === 'motion' && /^switch\./.test(id) ? 'detections_motion' : k; }
+    _detType(id, rest) {
+      const a = (this._st(id) || {}).attributes || {};
+      if ((UV_BELLS[this._c.model] || {}).k === 'ic') return this._icType(id, a, rest);
+      return [rest ? '' : a.event_type, this._key(id).replace(/_detected$/, ''), a.device_class].map((k) => DET_KEYS[k] || k).find((k) => Object.hasOwn(DETS, k || '')) || 'object';
+    }
+    _icType(id, a, rest) {
+      const known = (k) => IC_KEYS[k] || DET_KEYS[k] || k, has = (k) => Object.hasOwn(DETS, k || '');
+      let t = [rest ? '' : a.event_type, this._key(id).replace(/_detected$/, ''), a.device_class].map((k) => k && known(k)).find(has);
+      // MQTT entities have no key: the kinds of event they can send say what they are
+      if (!t && /^event\./.test(id)) t = [a.event_types].flat().some((k) => ['answered_elsewhere', 'accepted', 'missed'].includes(k)) ? 'call' : 'object';
+      if (!t && /call/i.test(`${id} ${a.icon === 'mdi:phone-ring' ? 'call' : ''}`)) t = 'call_active';
+      if (rest || !/^access_/.test(t || '')) return t || 'object';
+      const res = String(a.result || ''), way = String(a.direction || '');
+      return /^incomplete/i.test(res) ? 'access_incomplete' : t === 'access_denied' || (res && !/^access|^grant|^success/i.test(res)) ? 'access_denied' : /^(entry|in)$/i.test(way) ? 'access_entry' : /^(exit|out)$/i.test(way) ? 'access_exit' : t;
+    }
+    // intercom: which entity a setting comes from
+    _icKey(id) {
+      const a = (this._st(id) || {}).attributes || {}, k = this._key(id).replace(/^access_emergency_/, '');
+      return k === 'access_door_dps' ? 'door' : k === 'door_lock_rules' ? 'door_lock_rule' : k === 'third_party_sip' ? 'phone_number' : k === 'third_party_viewer' ? 'viewer' : /^lock\./.test(id) ? 'lock' : /^cover\./.test(id) ? 'cover'
+        : /^binary_sensor\./.test(id) && ['door', 'garage_door', 'opening'].includes(a.device_class) ? 'door' : a.device_class === 'problem' ? 'routing' : k;
+    }
+    // intercom: ring, call and access are one story, so the newest event counts; then emergencies and the lock. Everything only shows, nothing here opens a door
+    _intercom(all, ids, shut) {
+      const c = this._c, on = ids.filter((i) => this._on(i)), evs = on.filter((i) => /^event\./.test(i)).map((i) => [this._eventAge(i), this._detType(i)]).filter(([, t]) => isCall(t)), last = Math.min(...evs.map(([a]) => a)), keep = new Set(evs.filter(([a]) => a <= last + 3).map(([, t]) => t));
+      if (all.includes('ringing') && !evs.some(([, t]) => t === 'ringing')) keep.add('ringing'); // a sensor that is on, or the time of the last ring
+      if (all.includes('call_active')) keep.add('call_active');
+      const more = list(c.indicators).filter((i) => this._on(i)).map((i) => this._icKey(i)).filter((k) => /^(lockdown|evacuation)$/.test(k)), lk = [c.entity_lock, ...list(c.indicators)].filter((i) => /^lock\./.test(i || '')).map((i) => `lk_${(this._st(i) || {}).state}`).filter((k) => Object.hasOwn(DETS, k));
+      const act = new Set([...all.filter((k) => (isCall(k) ? keep.has(k) : !shut)), ...more, ...lk]);
+      return Object.keys(DETS).filter((k) => act.has(k));
+    }
+    _found(ringing, person, pkg, motion, dets) {
+      const act = new Set([ringing && 'ringing', person && 'person', pkg && 'package', motion && 'motion', ...dets.filter((i) => this._on(i)).map((i) => this._detType(i))]), all = Object.keys(DETS).filter((k) => act.has(k));
+      const heard = (k) => /a/i.test(DETS[k][2] || ''); // « object » and « sound » only when nothing says which
+      return all.filter((k) => !(k === 'object' && all.some((o) => !['object', 'motion', 'ringing'].includes(o) && !heard(o))) && !(k === 'sound' && all.some((o) => o !== k && heard(o))));
+    }
+    // the person of an NFC card or a fingerprint, only with show_person_name; Protect gives no name for an unknown one
+    _who(st, dets) {
+      if (this._c.show_person_name !== true || !/^(nfc|fp_ok|fp_bad)$|^access_/.test(st)) return '';
+      return dets.filter((i) => this._on(i) && this._detType(i) === st).map((i) => String((this._st(i).attributes || {}).full_name || (this._st(i).attributes || {}).actor || '').trim()).find(Boolean) || '';
+    }
+    // intercom: marks drawn with the large figures: lock, door, gate, emergencies, last call and last access
+    _icMark(marks, id, k, v, title) {
+      const gone = lost(v), put = (fig, x) => marks.push({ fig, id, title, v: gone ? v : '', ...x });
+      if (k === 'lockdown' || k === 'evacuation') put(k, gone ? {} : v === 'on' ? { now: true } : { sw: 'off' });
+      else if (k === 'lock') { const f = `lk_${v}`; if (gone || !Object.hasOwn(FIGS, f)) put('lk_locked'); else put(f, Object.hasOwn(DETS, f) ? { now: true } : {}); }
+      else if (k === 'door') put(!gone && this._on(id) ? 'door_on' : 'door_off');
+      else if (k === 'cover') put(Object.hasOwn(FIGS, `cv_${v}`) ? `cv_${v}` : 'cv_closed');
+      else if (k === 'last_call' || k === 'last_access') { const a = (this._st(id) || {}).attributes || {}, call = k === 'last_call', t = call ? (a.status === 'incoming' ? 'ringing' : DET_KEYS[a.status] || a.status) : a.result ? this._icType(id, { ...a, event_type: 'granted' }) : ''; put(!gone && Object.hasOwn(FIGS, t || '') ? t : call ? 'call' : 'access'); }
+      else return false;
+      return true;
+    }
+    // how somebody asked to get in: the NFC reader, the keypad or the camera lights up
+    _by(t, dets) {
+      const id = /^access_/.test(t) && dets.find((i) => this._on(i) && this._detType(i) === t), a = id ? (this._st(id) || {}).attributes || {} : {}, w = `${a.authentication || ''} ${a.method || ''}`;
+      return /nfc|card/i.test(w) ? 'by-nfc' : /pin/i.test(w) ? 'by-pin' : /face/i.test(w) ? 'by-face' : '';
+    }
+    // every state has its own part in the picture; the doorbell itself never moves or changes size
+    _scene(st, all, online, night) {
+      const c = this._c, h = this._hass, card = this._card, S = UV_BELLS[c.model], raw = (id) => { const s = this._st(id); return s ? String(s.state) : ''; }, o = { ent: { camera: online ? raw(c.entity_camera) : '' } }, set = {}, marks = [], slots = new Map();
+      const say = (id) => { const s = this._st(id); let t = s.state; try { t = (h.formatEntityState && h.formatEntityState(s)) || t; } catch (e) { /* raw state */ } return `${(s.attributes || {}).friendly_name || id}: ${t}`; };
+      const add = (k, id, v) => { if (this._st(id)) marks.push({ k, id, v: v ?? raw(id), title: say(id) }); };
+      const yes = (id) => { const v = raw(id); return lost(v) ? v : this._on(id) ? 'on' : 'off'; };
+      if (c.entity_message) o.msg = raw(c.entity_message);
+      const rid = c.entity_recording || c.entity_camera, rv = raw(rid);
+      add('rec', rid, lost(rv) ? rv : st !== 'privacy' && (this._on(rid) || rv === 'recording') ? 'on' : 'off');
+      add('night', c.entity_night, lost(raw(c.entity_night)) ? undefined : night ? 'on' : 'off'); add('privacy', c.entity_privacy, yes(c.entity_privacy));
+      // one mark for each kind of detection, whatever number of entities reports it; the switch of that detection is the sign in its corner
+      const slot = (k, id) => { const s = this._st(id); if (!s) return; const m = slots.get(k) || slots.set(k, { fig: k, id, ids: [], title: say(id) }).get(k), v = raw(id); m.ids.push(id); if (v === 'unavailable' || (v === 'unknown' && !/^event\./.test(id) && !m.v)) m.v = v; };
+      const ic = S.k === 'ic', own = (t) => (/^fp_/.test(t) ? 'fp' : ic && t !== 'ringing' && isCall(t) ? (/^access_/.test(t) ? 'access' : 'call') : t), dets = list(c.detections), rests = this._rests || (this._rests = {}), rest = (id) => { const t = own(this._detType(id, true)); if (t !== 'object') rests[id] = t; return rests[id] || t; }; // kept: an entity without its attributes stays at its place
+      slot('ringing', c.entity_ring || c.entity_last_ring); for (const k of ['motion', 'person', 'package']) slot(k, c[`entity_${k}`]);
+      if (ic && c.entity_ring && !dets.includes(c.entity_ring) && rest(c.entity_ring) === 'call') dets.push(c.entity_ring); // one event for the ring and the rest of the call
+      for (const id of dets) slot(rest(id), id);
+      for (const id of list(c.indicators)) {
+        const v = raw(id), k = (ic && this._icKey(id)) || this._key(id) || (/^media_player\./.test(id) ? 'speaker' : ''), d = k.slice(11), t = DET_KEYS[d] || d;
+        if (!v) continue;
+        if (ic && this._icMark(marks, id, k, v, say(id))) continue;
+        if (k.startsWith('detections_') && Object.hasOwn(DETS, t)) { const m = slots.get(t); if (m && m.ids.length) { m.sw = v; m.title += ` · ${say(id)}`; } else slots.set(t, { fig: t, id, ids: [], v: lost(v) ? v : '', sw: lost(v) ? '' : v, title: say(id) }); }
+        else if (k === 'doorbell_text') o.msg = v; else { const q = k === 'infrared' ? 'infrared_mode' : k; set[q] = v; add(q, id); }
+      }
+      if (ic && c.entity_lock && !list(c.indicators).includes(c.entity_lock) && this._st(c.entity_lock)) this._icMark(marks, c.entity_lock, 'lock', raw(c.entity_lock), say(c.entity_lock));
+      for (const t of [...all].reverse()) { // the most urgent one last: it wins a shared mark
+        const by = dets.find((i) => this._on(i) && this._detType(i) === t), m = slots.get(own(t)) || (by && slots.get(rest(by)));
+        if (m) { m.fig = t; m.now = true; m.v = ''; if (by) m.id = by; }
+      }
+      marks.splice(Math.min(3, marks.filter((m) => /^(rec|night|privacy)$/.test(m.k)).length), 0, ...slots.values());
+      const L = set.status_light, ir = set.infrared_mode;
+      if (ic) { const t = all.find(onScreen); Object.assign(o, { on: t, say: t && this._t(t.replace(/^lk_/, '')), who: t ? this._who(t, dets) : '' }); if (t && t === all[0]) card.classList.add('onscr'); const by = t && this._by(t, dets); if (by) card.classList.add(by); if (this._on(c.entity_privacy)) card.classList.add('shut'); }
+      card.classList.add(...['uv', all.length > 0 && 'hit', lost(raw(c.entity_camera)) && 'nocam', raw(c.entity_camera) === 'unknown' && 'camq', L && `sled-${L}`, ir && `ir-m-${ir.replace(/[^a-z_]/g, '')}`].filter(Boolean));
+      card.style.setProperty('--dc', (DETS[all[0]] || DETS.motion)[0]);
+      const put = (el, key, s) => { if (el && this[key] !== s) { this[key] = s; el.innerHTML = s; } }, box = this._root.querySelector('.marks');
+      put(this._root.querySelector('.sc'), '_sc', UV_SCENE(this._uv, S, o)); box.classList.toggle('many', marks.length > 16); put(box, '_mk', marks.map(markOf).join(''));
+    }
+
     _render() {
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card;
       const ids = ['entity_camera', 'entity_image', 'entity_ring', 'entity_last_ring', 'entity_motion', 'entity_person', 'entity_package', 'entity_battery', 'entity_chime', 'entity_lock'].map((k) => c[k]).filter(Boolean);
-      const online = !ids.length || ids.some((i) => this._ok(this._st(i)));
+      const uv = UV_BELLS[c.model], dets = uv ? list(c.detections) : [];
+      const online = !(ids.length + dets.length) || ids.some((i) => this._ok(this._st(i)) || (!!uv && /^event\./.test(i) && (this._st(i) || {}).state === 'unknown')) || dets.some((i) => this._st(i) && this._st(i).state !== 'unavailable'); // an event that never fired is « unknown »
       const ringTs = this._ringTimestamp();
-      const recentRing = isFinite(ringTs) && (Date.now() - ringTs) < Number(c.ring_duration ?? 30) * 1000;
-      const ringing = online && (this._on(c.entity_ring) || recentRing);
+      // entity_ring is an event: it alone rings; entity_last_ring may be a « last activity » sensor that also moves on motion
+      const ringEv = /^event\./.test(c.entity_ring || '');
+      const ic = !!uv && uv.k === 'ic', icIds = ic ? [...new Set([c.entity_ring, ...dets].filter(Boolean))] : dets;
+      const recentRing = !ringEv && isFinite(ringTs) && (Date.now() - ringTs) < Number(c.ring_duration ?? 30) * 1000;
+      let ringing = online && ((this._on(c.entity_ring) && !(ic && ringEv && this._detType(c.entity_ring) !== 'ringing')) || recentRing);
       const person = online && this._on(c.entity_person);
       const pkg = online && this._on(c.entity_package);
       const motion = online && this._on(c.entity_motion);
       const nightS = this._st(c.entity_night), night = this._ok(nightS) && /^(on|night|nuit|true|ir|dark)$/i.test(String(nightS.state).trim());
-      const st = !online ? 'unavailable' : ringing ? 'ringing' : person ? 'person' : pkg ? 'package' : motion ? 'motion' : 'idle';
+      // events and timestamps end by themselves, without a new state: draw again when the first one runs out
+      const dur = Number(c.ring_duration ?? 30), left = [c.entity_ring, c.entity_motion, c.entity_person, c.entity_package, ...dets].map((i) => dur - this._eventAge(i)).concat(recentRing ? dur - (Date.now() - ringTs) / 1000 : []).filter((n) => n > 0 && n <= dur + 60);
+      clearTimeout(this._evT); this._evT = left.length ? setTimeout(() => { if (this.isConnected && this._hass) this._render(); }, Math.min(...left) * 1000 + 200) : 0;
+      let all = uv && online ? this._found(ringing, person, pkg, motion, ic && ringEv ? icIds : dets) : [];
+      const priv = !!uv && online && this._on(c.entity_privacy);
+      if (ic && online) { all = this._intercom(all, icIds, priv); ringing = all.includes('ringing'); }
+      const st = !online ? 'unavailable' : ic && onScreen(all[0] || '') ? all[0] : priv ? 'privacy' : uv ? all[0] || 'idle' : ringing ? 'ringing' : person ? 'person' : pkg ? 'package' : motion ? 'motion' : 'idle';
 
       const bS = this._st(c.entity_battery), bBin = !!bS && /^binary_sensor\./.test(c.entity_battery), bat = !bBin ? this._num(c.entity_battery) : NaN;
       const lowBat = bBin ? this._on(c.entity_battery) : isFinite(bat) && bat < Number(c.battery_low);
       card.className = `${st}${c.button_action && (c.button_action.action || c.button_action) !== 'none' ? ' bell-act' : ''}${night ? ' night' : ''}${lowBat ? ' lowbat' : ''}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}`;
 
+      if (uv) this._scene(st, priv && !ic ? [] : all, online, night);
+
       r.getElementById('dbtitle').textContent = c.name || this._t('name');
-      const badge = r.getElementById('dbbadge'); badge.textContent = this._t(st); badge.style.display = c.show_status === false ? 'none' : '';
+      const badge = r.getElementById('dbbadge'); const who = uv ? this._who(st, icIds) : '', cam = uv && st === 'idle' ? String((this._st(c.entity_camera) || {}).state) : '', says = who ? `${who} · ${this._t(st)}` : this._t(lost(cam) ? cam : st.replace(/^lk_/, '')); // no « ready » while the camera itself does not answer
+      badge.textContent = says; if (uv) badge.title = says; badge.style.display = c.show_status === false ? 'none' : '';
 
       const showVp = c.show_snapshot !== false;
       r.getElementById('dbvp').classList.toggle('hide', !showVp);
@@ -325,10 +777,11 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       else { img.style.display = 'none'; sc.style.display = ''; }
 
       r.getElementById('dblive').textContent = ringing ? 'RING' : 'LIVE';
-      const detIco = { ringing: 'mdi:bell-ring', person: 'mdi:walk', package: 'mdi:package-variant-closed', motion: 'mdi:motion-sensor' }[st];
-      if (detIco) { r.getElementById('dbdi').setAttribute('icon', detIco); r.getElementById('dbdt').textContent = this._t(st); }
+      const detIco = { ringing: 'mdi:bell-ring', person: 'mdi:walk', package: 'mdi:package-variant-closed', motion: 'mdi:motion-sensor', ...(uv ? { privacy: 'mdi:eye-off', ...Object.fromEntries(Object.entries(DETS).map(([k, v]) => [k, v[1]])) } : {}) }[st];
+      if (detIco) { r.getElementById('dbdi').setAttribute('icon', detIco); r.getElementById('dbdt').textContent = says; }
       const ago = this._fmtAgo(ringTs);
-      r.getElementById('dblastov').textContent = ago !== '--' ? `${this._t('last_ring')}: ${ago}` : '';
+      const evAge = this._eventAge(c.entity_ring), ovAgo = !ringEv ? ago : isFinite(evAge) ? this._fmtAgo(Date.now() - evAge * 1000) : '--';
+      r.getElementById('dblastov').textContent = ovAgo !== '--' ? `${this._t('last_ring')}: ${ovAgo}` : '';
 
       const lockS = this._st(c.entity_lock), chimeS = this._st(c.entity_chime), lightS = this._st(c.entity_light);
       const locked = lockS && String(lockS.state).toLowerCase() === 'locked';
@@ -339,7 +792,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const chimeOn = this._on(c.entity_chime), lightOn = this._on(c.entity_light);
       const ctr = r.getElementById('dbctrls');
       const btns = [
-        c.entity_lock ? ['lock', lockIc, lockLbl, !pulse && !locked] : null,
+        c.entity_lock && !ic ? ['lock', lockIc, lockLbl, !pulse && !locked] : null,
         c.entity_chime && /^(switch|input_boolean)\./.test(c.entity_chime) ? ['chime', chimeOn ? 'mdi:bell-ring-outline' : 'mdi:bell-off-outline', this._l('chime'), chimeOn] : null,
         c.entity_light ? ['light', lightOn ? 'mdi:flashlight' : 'mdi:flashlight-off', this._t('btn_light'), lightOn] : null,
       ].filter(Boolean);
@@ -386,7 +839,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       if (!this._form) {
         this._form = document.createElement('ha-form');
         this._form.addEventListener('value-changed', (e) => {
-          this._c = e.detail.value;
+          this._c = { ...e.detail.value };
+          if (this._c.finish && !UV_BELLS[this._c.model]?.f.includes(this._c.finish)) delete this._c.finish; // not made for the model just chosen
           this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true }));
         });
         this.appendChild(this._form);
@@ -394,9 +848,12 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const ent = (name, domain) => ({ name, selector: { entity: domain ? { domain } : {} } });
       const num = (name, min, max, step, def, unit) => ({ name, default: def, selector: { number: { min, max, step, mode: 'box', ...(unit ? { unit_of_measurement: unit } : {}) } } });
       const bool = (name, def = true) => ({ name, selector: { boolean: {} }, default: def });
+      const uv = UV_BELLS[this._c.model]; // finishes of the chosen model only
       this._form.hass = this._hass; this._form.data = { ...this._c };
       this._form.schema = [
         { name: 'name', selector: { text: {} } },
+        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: '', label: (T[window.applianceLang(T, this._c, this._hass)] || T.en).name || T.en.name }, ...Object.entries(UV_BELLS).map(([value, m]) => ({ value, label: m.n }))] } } },
+        ...(uv && uv.f.length > 1 ? [{ name: 'finish', default: uv.f[0], selector: { select: { mode: 'dropdown', options: uv.f.map((value) => ({ value, label: UV_FIN[value][0] })) } } }] : []),
         { name: 'labels', selector: { object: {} } },
         { name: 'icons', selector: { object: {} } },
         ent('entity_camera', ['camera']),
@@ -404,7 +861,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         { name: 'image', selector: { text: {} } },
         ent('entity_ring', ['binary_sensor', 'event', 'sensor', 'input_boolean']),
         ent('entity_last_ring', ['sensor', 'event', 'input_datetime']),
-        ent('entity_motion', ['binary_sensor', 'sensor', 'input_boolean']),
+        ent('entity_motion', ['binary_sensor', 'event', 'sensor', 'input_boolean']),
         ent('entity_person', ['binary_sensor', 'sensor', 'input_boolean']),
         ent('entity_package', ['binary_sensor', 'sensor', 'input_boolean']),
         ent('entity_battery', ['sensor', 'binary_sensor']),
@@ -414,6 +871,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         ent('entity_lock', ['lock', 'switch', 'button', 'input_button', 'script']),
         ent('entity_light', ['light', 'switch', 'input_boolean']),
         ent('entity_night', ['binary_sensor', 'switch', 'sensor']),
+        ...(uv ? [ent('entity_recording', ['binary_sensor', 'camera', 'switch', 'input_boolean']), ent('entity_privacy', ['switch', 'binary_sensor', 'input_boolean']), ent('entity_message', ['text', 'select', 'sensor', 'input_text', 'input_select']),
+          { name: 'detections', selector: { entity: { multiple: true, domain: ['binary_sensor', 'event'] } } }, { name: 'indicators', selector: { entity: { multiple: true, domain: ['switch', 'select', 'binary_sensor', 'sensor', 'media_player', ...(UV_BELLS[this._c.model].k === 'ic' ? ['lock', 'cover'] : [])] } } }] : []),
         { name: 'extra_tiles', selector: { object: {} } },
         ...(window.applianceControlFields || []), // extra_controls (#1027)
         { type: 'grid', name: '', schema: [num('ring_duration', 5, 300, 5, 30, 's'), num('battery_low', 1, 50, 1, 20, '%')] },
@@ -426,7 +885,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         ...window.applianceTileFields(this._hass),
         ...window.applianceActionFields,
         window.applianceLanguageField(T),
-        { type: 'grid', name: '', schema: [bool('compact', false), bool('show_status'), bool('show_snapshot'), bool('show_controls'), ...TILES.map(([, , , o]) => bool(o)), bool('animations')] },
+        { type: 'grid', name: '', schema: [bool('compact', false), bool('show_status'), bool('show_snapshot'), bool('show_controls'), ...(uv ? [bool('show_person_name', false)] : []), ...TILES.map(([, , , o]) => bool(o)), bool('animations')] },
       ];
       this._form.computeLabel = (s) => {
         const l = window.applianceLang(T, this._c, this._hass);

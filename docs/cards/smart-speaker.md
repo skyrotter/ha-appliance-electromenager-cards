@@ -2,7 +2,7 @@
 
 ![Smart speaker cards](../smart-speaker.png)
 
-`custom:appliance-smart-speaker-card`: a smart speaker drawn from a **real product photo**, picked with `model` in the visual editor. 43 models:
+`custom:appliance-smart-speaker-card`: a smart speaker drawn from a **real product photo**, picked with `model` in the visual editor. 45 models:
 
 | Brand | `model` |
 |---|---|
@@ -15,6 +15,7 @@
 | Samsung | `samsung_hw_q800c` (HW-Q800C soundbar with its wireless subwoofer, photo), `samsung_hw_q800c_svg` (same, drawing): the subwoofer pumps with the bass, the front speakers pulse, the small display shows an equaliser and waves rise towards the ceiling (Atmos) |
 | Google | `nest_mini`: `finish` `chalk` (default), `charcoal`, `coral` or `sky` |
 | Apple | `homepod` (2nd gen): `finish` `midnight` (default) or `white`; `homepod_mini` (mini 2): `white` (default), `pink`, `green`, `blue`, `midnight` or `yellow` |
+| Ubiquiti UniFi | `unifi_poweramp` (PowerAmp), `unifi_audio_port` (Audio Port), drawn: `finish` `white` (default) or `black`. See [UniFi Play](#unifi-play) |
 
 ![Amazon Fire TV Cube, 3rd and 2nd gen, playing](../977-fire-tv-cube.gif)
 
@@ -50,6 +51,29 @@ energy: sensor.speaker_plug_energy   # optional
 | `volume_step` | Volume − / + step, from 0 to 1. Default 0.05 (5 %); also the slider step (minimum 1 %). |
 | `threshold` / `standby_threshold` | Plug only: playing / idle above these powers (W). |
 | `show_power` / `show_energy` / `show_cost` / `show_toggle` | Checkboxes in the visual editor (on by default; unchecked on newly created smart speaker cards). |
+
+### UniFi Play
+
+The PowerAmp and the Audio Port reach Home Assistant through the community integration [ha-unifiplay](https://github.com/willbeeching/ha-unifiplay). Above the device, the round screen of the PowerAmp is drawn larger (the Audio Port has no screen: a plain ring there). The ring is the volume; its middle shows an equaliser when playing, else a symbol for paused, idle, muted, off, unavailable or unknown. The integration reports `off` when the console has lost the device.
+
+| Option | Shown as |
+|---|---|
+| `connectivity` | off: red light and cross |
+| `announcing`, `in_zone`, `zone_broadcast`, `admin_lock` | four marks beside the volume ring: announcement, zone, wired source sent to the zone, lock (on = unlocked) |
+| `upgrade_status` | green arrow (waiting), white and blue light (installing), red mark (failed). The integration passes on the text of the device, which is not documented: the card looks for these words in it |
+| `led_brightness`, `led_color` | brightness (0 = off) and colour of the light |
+| `restart_button` | restarting, for ten minutes after it was pressed |
+
+```yaml
+type: custom:appliance-smart-speaker-card
+model: unifi_poweramp
+finish: black
+entity: media_player.terrace_amp
+connectivity: binary_sensor.terrace_amp_connectivity
+announcing: binary_sensor.terrace_amp_announcing
+led_brightness: number.terrace_amp_led_brightness
+led_color: text.terrace_amp_led_color
+```
 
 Tiles: volume (%), source app, then power, energy and cost.
 

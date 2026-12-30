@@ -705,4 +705,180 @@ ha-card.offline{--ac-off:var(--appliance-warn-color,#ffa000);outline:2px dashed 
     getCardSize() { return 3; }
     getGridOptions() { return { columns: 12, min_columns: 3, rows: 'auto', min_rows: 1 }; }
   };
+  // uptime entity (seconds, hours… or date of the last start) as « 9d 8h »
+  const uptimeSeconds = (st) => {
+    if (!st || /^(unavailable|unknown|none)$/i.test(String(st.state))) return NaN;
+    const raw = String(st.state), n = parseFloat(raw.replace(',', '.'));
+    if ((st.attributes || {}).device_class === 'timestamp' || /^\d{4}-\d{2}-\d{2}[T ]\d/.test(raw) || (!isFinite(n) && !isNaN(Date.parse(raw)))) { const ms = Date.now() - Date.parse(raw); return ms > 0 ? ms / 1000 : NaN; }
+    if (!isFinite(n)) return NaN;
+    const u = String((st.attributes || {}).unit_of_measurement || 's').toLowerCase();
+    return n * (u === 'd' ? 86400 : u === 'h' ? 3600 : u === 'min' ? 60 : u === 'ms' ? 0.001 : 1);
+  };
+  const fmtUptime = (sec, loc) => {
+    if (!isFinite(sec)) return '--';
+    const f = (v, unit) => new Intl.NumberFormat(loc, { style: 'unit', unit, unitDisplay: 'narrow', maximumFractionDigits: 0 }).format(v);
+    const d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600), mi = Math.floor((sec % 3600) / 60);
+    return d ? `${f(d, 'day')} ${f(h, 'hour')}` : h ? `${f(h, 'hour')} ${f(mi, 'minute')}` : f(mi, 'minute');
+  };
+  window.applianceUptimeSeconds = uptimeSeconds;
+  window.applianceUptime = (st, loc) => fmtUptime(uptimeSeconds(st), loc);
+  /* Front of a device with rounded upright edges on a sloping foot, in millimetres (many desk devices). size: width, height of the body, height with the foot; r: radius of the
+     edges; inset: how much narrower the foot is; dip: how far the upper and lower edge of the body bend at the corners; col: [front, left [edge, near it], right [edge, near it]];
+     foot: [above, below]; rim: [colour, opacity] of the upper edge; shade: [light above, dark below]. Ids start with id */
+  window.applianceFront = (id, { size: [W, H, F], r, inset, dip, col: [front, left, right], foot, rim, shade }) => {
+    const near = r * .34, ramp = (n, end, stops) => `<linearGradient id="${id}${n}" x1="0" y1="0" ${end}>${stops.map(([k, c, o = 1]) => `<stop offset="${+k.toFixed(4)}" stop-color="${c}" stop-opacity="${o}"/>`).join('')}</linearGradient>`;
+    const edge = (y, d) => `M0 ${y}Q${r * .3} ${y + d} ${r} ${y + d}H${W - r}Q${W - r * .3} ${y + d} ${W} ${y}`, back = `V${H}Q${W - r * .3} ${H + dip} ${W - r} ${H + dip}H${r}Q${r * .3} ${H + dip} 0 ${H}Z`, body = edge(dip, -dip) + back;
+    return `<defs>${ramp('b', 'x2="1" y2="0"', [[0, left[0]], [near / W, left[1]], [r / W, front], [1 - r / W, front], [1 - near / W, right[1]], [1, right[0]]])}${ramp('v', 'x2="0" y2="1"', [[0, '#fff', shade[0]], [.25, '#fff', 0], [.7, '#000', 0], [1, '#000', shade[1]]])}${ramp('f', 'x2="0" y2="1"', [[0, foot[0]], [1, foot[1]]])}${ramp('e', 'x2="1" y2="0"', [[0, '#000', .16], [(inset + near) / W, '#000', 0], [1 - (inset + near) / W, '#000', 0], [1, '#000', .2]])}</defs>
+<path d="M0 ${H - .2}L${inset} ${F}H${W - inset}L${W} ${H - .2}Z" fill="url(#${id}f)"/><path d="M0 ${H - .2}L${inset} ${F}H${W - inset}L${W} ${H - .2}Z" fill="url(#${id}e)"/><path d="M${inset * .2} ${H + (F - H) * .2}Q${r * .4} ${H + dip + (F - H) * .2} ${r} ${H + dip + (F - H) * .2}H${W - r}Q${W - r * .4} ${H + dip + (F - H) * .2} ${W - inset * .2} ${H + (F - H) * .2}" fill="none" stroke="#000" stroke-width=".35" opacity=".3"/>
+<path d="${body}" fill="url(#${id}b)"/><path d="${body}" fill="url(#${id}v)"/><path d="${edge(dip + .3, -dip)}" fill="none" stroke="${rim[0]}" stroke-width=".6" opacity="${rim[1]}"/>`;
+  };
+  /* UniFi devices, shared by the internet box and PoE switch cards: every value of the device state sensor of Home Assistant's UniFi Network
+     integration (DEVICE_STATES in its const.py), the most serious first. For each: online / offline / busy, colour and rhythm of the light, symbol (22 × 22, centred on 0).
+     « unavailable » and « unknown » are those of Home Assistant, « restarting » (lost just after its restart button was pressed) is ours. */
+  window.applianceUnifi = (() => {
+    const T = /*@i18n unifi*/{};
+    const S = {
+      disconnected: ['offline', '#ff3b30', 'blink', 'M-4 -4L4 4M4 -4L-4 4'],
+      adoption_failed: ['offline', '#ff3b30', 'still', 'M-5.5 0H-1.5M0 -4V4M3 -2.5L7 2.5M7 -2.5L3 2.5M-1.5 -4V4'],
+      inform_error: ['offline', '#ff7a1a', 'double', 'M0 -5.5L6 4.5H-6ZM0 -2V1M0 2.8V2.9'],
+      adopting_timeout: ['offline', '#ff7a1a', 'still', 'M-3.8 -5.5H3.8M-3.8 5.5H3.8M-3 -5.5C-3 -2 0 -1.2 0 0S-3 2 -3 5.5M3 -5.5C3 -2 0 -1.2 0 0S3 2 3 5.5'],
+      heartbeat_missed: ['offline', '#ff7a1a', 'gap', 'M-7 0H-3.5L-1.5 -4.5L1.5 4.5L3 0H4M6.5 0H6.6'],
+      isolated: ['offline', '#2f9bff', 'gap', 'M-2 -3H-4A3 3 0 0 0 -4 3H-2M2 -3H4A3 3 0 0 1 4 3H2M-1.5 5.5L1.5 -5.5'],
+      unavailable: ['unavailable', '#8d97a3', 'none', 'M0 -5.5A5.5 5.5 0 1 0 .1 -5.5ZM-3.7 3.7L3.7 -3.7'],
+      unknown: ['unavailable', '#8d97a3', 'still', 'M-2.5 -2.5A2.6 2.6 0 1 1 0 .8V1.5M0 4.7V4.8'],
+      restarting: ['busy', '#ffffff', 'slow', 'M4 -3.5A5.3 5.3 0 1 0 5.3 .5M4.6 -6V-3H1.6'],
+      upgrading: ['busy', '#2f9bff', 'swap', 'M0 -5.5V1.5M-3.2 -1.5L0 1.7L3.2 -1.5M-5 5H5'],
+      factory_reset: ['busy', '#ffffff', 'fast', 'M-4 -3.5A5.3 5.3 0 1 1 -5.3 .5M-4.6 -6V-3H-1.6M0 0V.1'],
+      restoring: ['busy', '#2f9bff', 'breath', 'M-5 1V5H5V1M0 2V-5.5M-3 -2.5L0 -5.5L3 -2.5'],
+      downloading: ['busy', '#2f9bff', 'slow', 'M-3.5 .5A3 3 0 0 1 -3 -5A4 4 0 0 1 4 -4.6A2.7 2.7 0 0 1 4 .5M0 -1.5V5.5M-2.4 3.3L0 5.7L2.4 3.3'],
+      deleting: ['busy', '#8d97a3', 'fade', 'M-5 -3.5H5M-2 -3.5V-5.3H2V-3.5M-3.8 -3.5L-3 5.3H3L3.8 -3.5'],
+      adopting: ['busy', '#ffffff', 'breath', 'M0 -4.5V4.5M-4.5 0H4.5'],
+      pending: ['busy', '#ffffff', 'still', 'M0 -5.5A5.5 5.5 0 1 0 .1 -5.5ZM0 -2.8V.3L2.2 1.8'],
+      firmware_mismatch: ['online', '#ffa51f', 'still', 'M-4.5 -2H4.5M-4.5 2H4.5M-2.2 5.3L2.2 -5.3'],
+      provisioning: ['online', '#2f9bff', 'fast', 'M0 -2.2A2.2 2.2 0 1 0 .1 -2.2ZM0 -6V-4M0 4V6M-6 0H-4M4 0H6M-4.2 -4.2L-2.9 -2.9M2.9 2.9L4.2 4.2M-4.2 4.2L-2.9 2.9M2.9 -2.9L4.2 -4.2'],
+      connected: ['online', '#2f9bff', '', ''],
+    };
+    // same states under the names of the UniFi API, for the integrations that pass them on
+    const API = { connection_interrupted: 'heartbeat_missed', pending_adoption: 'pending', updating: 'upgrading', getting_ready: 'provisioning' };
+    const RESTART_MS = 10 * 60e3, OFF = /^(off|offline|not_home|down|false|problem|inactive|0)$/i;
+    const low = (e) => String(e?.state ?? '').trim().toLowerCase(), gone = (e) => !e || /^(unavailable|unknown|)$/.test(low(e));
+    // the devices connected to a port or to an access point. h: hass; hass.entities gives the device of an entity, hass.devices its maker, model and firmware
+    const isT = (i) => /^device_tracker\./.test(i), attr = (h, i) => h.states[i]?.attributes || {}, mac = (v) => String(v || '').toLowerCase();
+    // hass.entities leaves out the disabled entities: the registry is asked about an entity without a state, once for each version of hass.entities
+    const asked = new Map(), disabled = (i) => !!asked.get(i)?.e?.disabled_by;
+    const ask = (h, i, then) => {
+      if (h.states[i] || (h.entities || {})[i]) { asked.delete(i); return; }
+      if (!h.callWS || (asked.has(i) && asked.get(i).reg === h.entities)) return;
+      const a = { reg: h.entities, e: asked.get(i)?.e }; asked.set(i, a);
+      Promise.resolve(h.callWS({ type: 'config/entity_registry/get', entity_id: i })).catch(() => null).then((e) => { a.e = e; if (then) then(); });
+    };
+    const devId = (h, i) => ((h.entities || {})[i] || asked.get(i)?.e)?.device_id, devOf = (h, i) => (h.devices || {})[devId(h, i)], macs = (d) => (d?.connections || []).filter((c) => c[0] === 'mac').map((c) => mac(c[1]));
+    const sibs = (h, i) => { const id = devId(h, i); return id ? Object.values(h.entities || {}).filter((e) => e.device_id === id) : []; };
+    const named = (h, i) => { const d = devOf(h, i), f = attr(h, i).friendly_name; return String((isT(i) && f) || d?.name_by_user || d?.name || f || '').trim(); };
+    // many clients have no name at all: their maker and the end of their address tell them apart
+    const label = (h, i, t) => { const d = devOf(h, i), a = attr(h, i), m = mac(a.mac || macs(d)[0]).toUpperCase().slice(-5); return named(h, i) || (m && `${d?.manufacturer || a.oui || t('p_anon')} · ${m}`) || i; };
+    // « radio » and « radio_proto » of a Wi-Fi client (WifiBand in aiounifi for the first)
+    const BAND = new Map([['ng', 2.4], ['na', 5], ['6e', 6]]), STD = new Map([['a', '802.11a'], ['b', '802.11b'], ['g', '802.11g'], ['n', 'Wi-Fi 4'], ['ng', 'Wi-Fi 4'], ['na', 'Wi-Fi 4'], ['ac', 'Wi-Fi 5'], ['ax', 'Wi-Fi 6'], ['be', 'Wi-Fi 7']]);
+    const tone = (k) => ({ offline: 'var(--appliance-alert-color,#db4437)', busy: '#2f9bff', online: k === 'provisioning' ? '#2f9bff' : 'var(--appliance-warn-color,#e08a00)' }[S[k][0]] || '#8d97a3');
+    return {
+      states: Object.keys(S),
+      base: (k) => S[k][0],
+      worst: (keys) => Object.keys(S).find((k) => keys.includes(k)),
+      t: (l, k) => (T[l] || {})[k] ?? T.en[k],
+      // state of a device: its state sensor (or any connectivity entity), its restart button and its firmware entity
+      key(main, button, firmware) {
+        if (gone(main)) return low(main) === 'unknown' ? 'unknown' : 'unavailable';
+        const v = API[low(main)] || low(main), k = S[v] ? v : OFF.test(v) ? 'disconnected' : 'connected';
+        const ago = Date.now() - Date.parse(String(button?.state)); // the state of a button is the time of its last press
+        if (S[k][0] === 'offline' && ago >= 0 && ago < RESTART_MS) return 'restarting';
+        return k === 'connected' && firmware?.attributes?.in_progress ? 'upgrading' : k;
+      },
+      // colour, rhythm and symbol of a state, on a card or on a part of its drawing
+      // (lights: false: badge and symbol only, the lights of a link belong to its two ends)
+      show(el, k, lights = true) {
+        const plain = !k || k === 'connected';
+        el.classList.toggle('ufs', !plain); el.classList.toggle('ufl', !plain && lights);
+        [...el.classList].filter((n) => n.startsWith('uf-')).forEach((n) => el.classList.remove(n));
+        if (plain) return;
+        el.classList.add('uf-' + S[k][2]); if (S[k][1] === '#ffffff') el.classList.add('uf-white');
+        el.style.setProperty('--ufc', S[k][1]); el.style.setProperty('--ufb', tone(k));
+        el.querySelectorAll('.ufchip path').forEach((p) => p.setAttribute('d', S[k][3]));
+      },
+      // LED light entity: switched off, its colour and its brightness (devices with a ring) replace the usual blue
+      led(el, s) {
+        const a = (s && s.attributes) || {}, c = Array.isArray(a.rgb_color) && a.rgb_color.length === 3 ? a.rgb_color.map(Number) : null;
+        el.classList.toggle('ledoff', low(s) === 'off'); el.classList.toggle('ledset', low(s) === 'on' && (!!c || a.brightness != null));
+        el.style.setProperty('--ufl', c ? `rgb(${c.join(' ')})` : '#2f9bff'); el.style.setProperty('--ufo', a.brightness != null ? Math.max(.15, Math.min(1, a.brightness / 255)).toFixed(2) : 1);
+      },
+      // firmware entity: [newer version waiting, text of the tile]
+      firmware(s) {
+        const a = (s && s.attributes) || {}, on = low(s) === 'on', v = (x) => (x == null || x === '' ? '' : String(x));
+        return [on, gone(s) ? '--' : on && v(a.latest_version) ? '→ ' + v(a.latest_version) : v(a.installed_version) || '--'];
+      },
+      // a device given by any of its entities: connected (yes, no, unavailable, disabled) and the lines that Home Assistant can fill, [label, text]
+      info(h, id, t, loc, then) {
+        ask(h, id, then);
+        const d = devOf(h, id), own = sibs(h, id), dm = macs(d), s = h.states[id];
+        const tr = isT(id) ? id : own.map((e) => e.entity_id).find((i) => isT(i) && attr(h, i).mac) || (dm.length ? Object.keys(h.states).find((i) => isT(i) && dm.includes(mac(attr(h, i).mac))) : '');
+        const a = attr(h, tr), ts = tr && !gone(h.states[tr]) ? h.states[tr] : s, link = isT(tr || '') || attr(h, id).device_class === 'connectivity';
+        const sensor = (key, re, not) => h.states[own.map((e) => (/^sensor\./.test(e.entity_id) && (e.translation_key === key || (re.test(e.entity_id) && !not?.test(e.entity_id))) && !gone(h.states[e.entity_id]) ? e.entity_id : '')).find(Boolean)];
+        const sp = sensor('wired_client_link_speed', /_link_speed$/, /_(port|sfp)_?\d+_/), up = sensor('', /_uptime$/), ip = sensor('', /_ip(_address)?$/), v = Number(sp?.state);
+        return { name: label(h, id, t), on: gone(ts) ? (disabled(id) ? 'p_off' : 'unavailable') : link && OFF.test(low(ts)) ? 'p_no' : 'p_yes', lines: [
+          ['p_ip', a.ip || attr(h, id).ip || attr(h, id).ip_address || ip?.state], ['p_mac', a.mac || attr(h, id).mac || dm[0]], ['p_maker', d?.manufacturer || a.oui], ['p_model', d?.model], ['firmware', d?.sw_version],
+          ['link_speed', sp && (isNaN(v) ? sp.state : `${v.toLocaleString(loc)} ${sp.attributes?.unit_of_measurement || ''}`)], ['uptime', up && window.applianceUptime(up, loc)],
+        ].filter((x) => x[1] != null && x[1] !== '') };
+      },
+      device(h, id, t, loc, then, port) {
+        const x = this.info(h, id, t, loc, then); if (port && !named(h, id)) x.name = port; // name given to the port in the card
+        return `<button type="button" class="udn ${x.on}" data-more="${escA(id)}"><ha-icon icon="mdi:${x.on === 'p_yes' ? 'lan-connect' : 'lan-disconnect'}"></ha-icon><span>${escA(x.name)}</span><em>${escA(t(x.on))}</em></button>${x.lines.length ? `<div class="udl">${x.lines.map(([k, v]) => `<div>${escA(t(k))}<b>${escA(v)}</b></div>`).join('')}</div>` : ''}`;
+      },
+      // the addresses of the device that these entities belong to
+      own: (h, ids) => { for (const i of ids) { const m = [...macs(devOf(h, i)), ...[i, ...sibs(h, i).map((e) => e.entity_id)].filter(isT).map((x) => mac(attr(h, x).mac))].filter(Boolean); if (m.length) return m; } return []; },
+      // number of clients in the sensor `id`: all those of the device, on its Wi-Fi and on its ports. NaN when unknown, or when the sensor is that of another device
+      count(h, id, own) { const s = h.states[id]; return gone(s) || (devId(h, id) && !this.own(h, [id]).some((m) => own.includes(m))) ? NaN : parseFloat(s.state); },
+      seesClients: (h) => Object.keys(h.states).some((i) => isT(i) && attr(h, i).ap_mac),
+      // Wi-Fi clients of an access point now
+      clients: (h, own, t, loc) => Object.keys(h.states).filter((i) => isT(i) && own.includes(mac(attr(h, i).ap_mac)) && !gone(h.states[i]) && low(h.states[i]) !== 'not_home').map((id) => {
+        const a = attr(h, id), b = BAND.get(mac(a.radio)), p = mac(a.radio_proto);
+        return { id, name: label(h, id, t), anon: !named(h, id), ip: a.ip || '', radio: [b ? `${b.toLocaleString(loc)} GHz` : a.radio, b === 6 && p === 'ax' ? 'Wi-Fi 6E' : STD.get(p) || a.radio_proto].filter(Boolean).join(' · ') };
+      }).sort((x, y) => x.anon - y.anon || x.name.localeCompare(y.name, loc)),
+      // sign of the previous, next and close buttons: drawn here, so that it is there without the icons of Home Assistant
+      sign: (k) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${{ p_prev: 'M14.5 6L8.5 12L14.5 18', p_next: 'M9.5 6L15.5 12L9.5 18', p_close: 'M6.5 6.5L17.5 17.5M17.5 6.5L6.5 17.5' }[k]}"/></svg>`,
+      // the part of a drawing under the finger, or the nearest one within max pixels
+      near(svg, sel, e, max) {
+        const hit = e.target.closest(sel); if (hit) return hit;
+        let best = null, bd = max;
+        svg.querySelectorAll(sel).forEach((g) => { const r = g.getBoundingClientRect(), d = Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom)); if (d < bd) { bd = d; best = g; } });
+        return best;
+      },
+      panelCss: `
+.udh{display:flex;align-items:center;gap:8px;min-height:40px;font-weight:600;font-size:13px}.udh span{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.udh i{font-style:normal;white-space:nowrap}
+.udh button.udb{flex:none;width:40px;height:40px;padding:0;border:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--primary-text-color);background:var(--secondary-background-color,rgba(127,127,127,.18))}.udh button.udb svg{flex:none;width:22px;height:22px;max-width:none;margin:0;filter:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+button.udn.udn,button.udc.udc{box-sizing:border-box;display:flex;align-items:center;justify-content:flex-start;gap:8px;width:100%;min-height:44px;margin:6px 0 0;padding:4px 10px;border:0;border-radius:10px;cursor:pointer;text-align:start;background:var(--secondary-background-color,rgba(127,127,127,.18));color:var(--primary-text-color);font:500 13px/17px var(--paper-font-body1_-_font-family,Roboto,sans-serif);--mdc-icon-size:18px}
+.udn span,.udc span{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.udc small{display:block;font-weight:400;font-size:11px;line-height:14px;color:var(--secondary-text-color)}
+.udn em,.udc em{flex:none;font-style:normal;font-size:11px;color:var(--secondary-text-color)}.udn ha-icon{flex:none;color:var(--secondary-text-color)}.udn.p_yes :is(ha-icon,em){color:var(--appliance-ok-color,#43a047)}.udn.p_no :is(ha-icon,em){color:var(--appliance-alert-color,#db4437)}
+.udl{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:4px 10px;margin-top:6px;color:var(--secondary-text-color)}.udl b{display:block;color:var(--primary-text-color);font-weight:600;overflow-wrap:anywhere}
+.uds{max-height:260px;overflow-y:auto;overscroll-behavior:contain}.ude{padding:8px 0 4px;text-align:center;color:var(--secondary-text-color)}
+:is(.udb,.udn,.udc,.udp):focus-visible{outline:2px solid var(--primary-color,#03a9f4);outline-offset:-2px}
+`,
+      // symbols beside the device: its state at (x, y), a newer firmware at (ux, uy)
+      chip: (x, y, ux, uy, k = 1) => `<g class="ufchip" transform="translate(${x} ${y}) scale(${k})"><circle r="11"/><path/></g><g class="ufnew" transform="translate(${ux} ${uy}) scale(${k * .82})"><circle r="11"/><path d="M0 5.5V-4.5M-4 -.8L0 -4.8L4 -.8"/></g>`,
+      css: `
+.uf .head{flex-wrap:nowrap}.uf .title{min-width:0;-webkit-line-clamp:1;word-break:break-all}
+.ufchip,.ufnew{display:none}.ufs .ufchip,.fwnew .ufnew{display:inline}
+.ufchip circle{fill:var(--ufb);stroke:var(--card-background-color,#fff);stroke-width:1.5}.ufnew circle{fill:#1f9d55;stroke:var(--card-background-color,#fff);stroke-width:1.5}
+.ufchip path,.ufnew path{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ufs .badge{background:color-mix(in srgb,var(--ufb) 20%,transparent)!important;color:var(--ufb)!important}
+.ledset.ledset.ledset .led:not(.ll,.pl),.ledset.ledset.ledset .sys{--ledc:var(--ufl);opacity:var(--ufo)}.ledset.ledset.ledset .ledglow{--ledc:var(--ufl);opacity:calc(var(--ufo) * .8)}
+.ufl.ufl.ufl.ufl .led:not(.ll,.pl),.ufl.ufl.ufl.ufl .sys{--ledc:var(--ufc);opacity:1;animation:none}.ufl.ufl.ufl.ufl .ledglow{--ledc:var(--ufc);opacity:.75;animation:none}
+.ufl.ufl.ufl.uf-white .led:not(.ll,.pl),.ufl.ufl.ufl.uf-white .sys{filter:drop-shadow(0 0 2.5px #5f6b78)}
+.ufl.ufl.ufl.uf-none :is(.led:not(.ll,.pl),.ledglow,.sys),.ledoff.ledoff.ledoff.ledoff.ledoff :is(.led:not(.ll,.pl),.ledglow,.sys){opacity:0;animation:none}
+${['uf-blink 1.2s steps(1)', 'uf-double 1.8s steps(1)', 'uf-gap 5s steps(1)', 'uf-slow 3s ease-in-out', 'uf-swap .7s steps(1)', 'uf-fade 4s linear', 'uf-breath 2.4s ease-in-out', 'uf-fast .5s ease-in-out'].map((r) => { const [c, d, ...e] = r.split(' '), n = c; return `.ufl.ufl.ufl.${n}.${n} :is(.led:not(.ll,.pl),.ledglow,.sys){animation:${n.replace('-', '')} ${d} ${e.join(' ')} infinite}`; }).join('\n')}
+@keyframes ufblink{50%{opacity:.1}}@keyframes ufdouble{0%,24%{opacity:1}12%,36%{opacity:.1}}@keyframes ufgap{88%{opacity:.05}}@keyframes ufslow{50%{opacity:.08}}
+@keyframes ufswap{50%{--ledc:#fff;fill:#fff}}@keyframes uffade{70%,100%{opacity:.05}}@keyframes ufbreath{50%{opacity:.35}}@keyframes uffast{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.uf *{animation:none!important}}
+`,
+    };
+  })();
+
 })();

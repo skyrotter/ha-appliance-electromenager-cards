@@ -1040,6 +1040,20 @@ const SCEN = [
       range(ctl, 'Batterie', 'sensor.leak_battery', 0, 100, 1, 88, '%', { unit_of_measurement: '%', device_class: 'battery' });
       set('siren.leak', 'off');
     } },
+  { kind: 'siren', title: 'Sirène et carillon', lang: true,
+    cfg: { name: 'Sirène du jardin', entity: 'siren.garden', entity_battery: 'sensor.garden_siren_battery' },
+    build(ctl) {
+      checks(ctl, [['Sirène', 'siren.garden', false]]);
+      range(ctl, 'Batterie', 'sensor.garden_siren_battery', 0, 100, 1, 88, '%', { unit_of_measurement: '%', device_class: 'battery' });
+    } },
+  { kind: 'alarm-device', title: 'Télécommande d’alarme', lang: true,
+    cfg: { name: 'Clés', model: 'unifi_keyfob', entity_event: 'event.keys_button', entity_status: 'sensor.keys_status', entity_alarm: 'alarm_control_panel.demo_manager', entity_battery: 'sensor.keys_battery' },
+    build(ctl) {
+      select(ctl, 'Bouton', 'event.keys_button', [['unknown', 'Jamais pressé'], ...['arm', 'night', 'disarm', 'panic', 'left', 'right'].map((k) => [k, k])], 'unknown', () => { const s = states['event.keys_button']; if (s.state !== 'unknown') { s.attributes = { event_type: s.state }; s.state = new Date().toISOString(); } });
+      select(ctl, 'État', 'sensor.keys_status', [['online', 'En ligne'], ['recently_seen', 'Vu récemment'], ['no_recent_heartbeat', 'Sans nouvelles'], ['device_lost', 'Perdu']], 'online');
+      select(ctl, 'Alarme', 'alarm_control_panel.demo_manager', [['disarmed', 'Désarmée'], ['arming', 'Armement'], ['armed_away', 'Armée'], ['pending', 'En attente'], ['triggered', 'Déclenchée']], 'disarmed');
+      range(ctl, 'Batterie', 'sensor.keys_battery', 0, 100, 1, 86, '%', { unit_of_measurement: '%', device_class: 'battery' });
+    } },
   { kind: 'sauna', title: 'Sauna', lang: true,
     cfg: { entity: 'climate.sauna', entity_temp: 'sensor.sauna_temp', entity_humidity: 'sensor.sauna_humidity', entity_power: 'sensor.sauna_power', entity_energy: 'sensor.sauna_energy', price_per_kwh: 0.2 },
     build(ctl) {
@@ -1402,6 +1416,27 @@ const SCEN = [
       range(ctl, 'Batterie', 'sensor.demo_lock_battery', 0, 100, 1, 82, '%', { unit_of_measurement: '%', device_class: 'battery' });
       checks(ctl, [['Porte ouverte', 'binary_sensor.demo_lock_door', false]]);
     } },
+  { kind: 'door-access', title: 'Porte avec lecteur d’accès', lang: true,
+    cfg: { name: 'Entrée de service', model: 'unifi_g3_reader', entity_door: 'binary_sensor.demo_access_door', entity_lock: 'lock.demo_access_lock', entity_access: 'event.demo_access', entity_doorbell: 'event.demo_access_bell', entity_rule: 'sensor.demo_access_rule', entity_lockdown: 'switch.demo_lockdown', entity_evacuation: 'switch.demo_evacuation' },
+    build(ctl) {
+      const stamp = (id) => () => { const s = states[id]; if (s.state !== 'unknown') { s.attributes = { event_type: s.state }; s.state = new Date().toISOString(); } };
+      checks(ctl, [['Porte ouverte', 'binary_sensor.demo_access_door', false], ['Confinement', 'switch.demo_lockdown', false], ['Évacuation', 'switch.demo_evacuation', false]]);
+      select(ctl, 'Serrure', 'lock.demo_access_lock', [['locked', 'Verrouillée'], ['unlocked', 'Déverrouillée'], ['jammed', 'Bloquée'], ['unknown', 'Inconnue']], 'locked');
+      select(ctl, 'Accès', 'event.demo_access', [['unknown', 'Aucun'], ['access_granted', 'Accordé'], ['access_denied', 'Refusé']], 'unknown', stamp('event.demo_access'));
+      select(ctl, 'Sonnette', 'event.demo_access_bell', [['unknown', 'Jamais'], ['ring', 'Sonne']], 'unknown', stamp('event.demo_access_bell'));
+      select(ctl, 'Règle', 'sensor.demo_access_rule', [['unknown', 'Aucune'], ['schedule', 'Programme'], ['keep_lock', 'Rester verrouillée'], ['keep_unlock', 'Rester déverrouillée'], ['custom', 'Pour un temps']], 'unknown');
+    } },
+  { kind: 'door-access', title: 'Porte avec lecteur d’accès et centrale', lang: true,
+    cfg: { name: 'Entrée du bureau', model: 'unifi_g3_reader', hub: 'unifi_door_hub', entity_door: 'binary_sensor.demo_hub_door', entity_lock: 'lock.demo_hub_lock', entity_access: 'event.demo_hub_access' },
+    build(ctl) {
+      select(ctl, 'Centrale', 'input_select.demo_hub_model', [['unifi_door_hub', 'Door Hub'], ['unifi_door_hub_mini', 'Door Hub Mini'], ['unifi_gate_hub', 'Gate Hub'], ['unifi_enterprise_access_hub', 'Enterprise Access Hub'], ['unifi_retrofit_hub', 'Retrofit Hub + lecteur sans marque']], this.cfg.hub, (v) => {
+        this.cfg.hub = v; this.cfg.model = v === 'unifi_retrofit_hub' ? 'generic' : 'unifi_g3_reader';
+        const el = cards.find((e) => e._scen === this); if (el) { el.setConfig(scenCfg(this)); refresh(); }
+      });
+      checks(ctl, [['Porte ouverte', 'binary_sensor.demo_hub_door', false]]);
+      select(ctl, 'Serrure', 'lock.demo_hub_lock', [['locked', 'Verrouillée'], ['unlocked', 'Déverrouillée'], ['unavailable', 'Indisponible']], 'locked');
+      select(ctl, 'Accès', 'event.demo_hub_access', [['unknown', 'Aucun'], ['access_granted', 'Accordé'], ['access_denied', 'Refusé']], 'unknown', () => { const s = states['event.demo_hub_access']; if (s.state !== 'unknown') { s.attributes = { event_type: s.state }; s.state = new Date().toISOString(); } });
+    } },
   { kind: 'soundbar', title: 'Barre de son + caisson (Bose)', lang: true,
     cfg: { name: 'Salon', entity: 'media_player.demo_soundbar', entity_subwoofer: 'switch.demo_subwoofer', entity_subwoofer_gain: 'number.demo_sub_gain', entity_bass: 'number.demo_bass', entity_treble: 'number.demo_treble' },
     build(ctl) {
@@ -1463,6 +1498,16 @@ const SCEN = [
       range(ctl, 'CPU', 'sensor.demo_nvr_cpu', 0, 100, 1, 23, '%', { unit_of_measurement: '%' });
       range(ctl, 'Puissance', 'sensor.demo_nvr_power', 0, 60, 0.5, 18, 'W', W);
       set('sensor.demo_nvr_energy', 12.4, KWH); set('sensor.demo_nvr_uptime', new Date(Date.now() - 12.5 * 864e5).toISOString());
+    } },
+  { kind: 'nvr', title: 'Enregistreur UniFi Protect', lang: true,
+    cfg: { name: 'Enregistreur', model: 'unifi_unvr_pro', entity_disk_used: 'sensor.demo_unvr_used', disks: [1, 2, 3, 4, 5, 6, 7].map((i) => 'binary_sensor.demo_unvr_hdd_' + i), entity_cpu: 'sensor.demo_unvr_cpu', entity_temperature: 'sensor.demo_unvr_temp', entity_capacity: 'sensor.demo_unvr_capacity' },
+    build(ctl) {
+      for (let i = 1; i < 8; i++) set('binary_sensor.demo_unvr_hdd_' + i, 'off');
+      checks(ctl, [['Panne du disque 3', 'binary_sensor.demo_unvr_hdd_3', false]]);
+      range(ctl, 'Stockage utilisé', 'sensor.demo_unvr_used', 0, 100, 1, 71, '%', { unit_of_measurement: '%' });
+      range(ctl, 'CPU', 'sensor.demo_unvr_cpu', 0, 100, 1, 23, '%', { unit_of_measurement: '%' });
+      range(ctl, 'Température', 'sensor.demo_unvr_temp', 20, 100, 1, 56, '°C', { unit_of_measurement: '°C' });
+      set('sensor.demo_unvr_capacity', 3542400, { unit_of_measurement: 's' });
     } },
   { kind: 'wall-tablet', title: 'Tablette murale (couloir)', lang: true,
     cfg: { name: 'Tablette couloir', entity_screen: 'binary_sensor.demo_tablet_screen', entity_wallpaper: 'switch.demo_tablet_wallpaper', entity_reload: 'button.demo_tablet_reload', entity_reboot: 'button.demo_tablet_reboot',

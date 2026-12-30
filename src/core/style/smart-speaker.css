@@ -87,3 +87,44 @@
 /* lampe SYMFONISK : l'abat-jour suit l'entité light (option light) ; sans entité, toujours allumé */
 .sp-lum { opacity: var(--lum, 1); transition: opacity .5s; }
 .sp-lamp-off { fill: #3b3a40; opacity: calc((1 - var(--lum, 1)) * .88); transition: opacity .5s; pointer-events: none; }
+
+/* UniFi PowerAmp and Audio Port: blue light, volume ring, what plays, four marks */
+.spk-unifi { --sp-wave: #2f9bff; }
+.us-body { transition: filter .5s; }
+.us-stop .us-body, .k-smart_speaker.st-off .us-body { filter: grayscale(.4) brightness(.66); }
+.spk-unifi .led { fill: var(--ledc, #2f9bff); filter: drop-shadow(0 0 1.6px var(--ledc, #2f9bff)); }
+.spk-unifi .us-ring { fill: none; stroke: var(--ledc, #2f9bff); stroke-width: 1.3; }
+.spk-unifi .ledglow { fill: var(--ledc, #2f9bff); opacity: .7; filter: blur(1.8px); }
+.us-stop .us-lit, .us-stop .us-scr .us-sym { opacity: 0; }
+.us-dial { fill: color-mix(in srgb, var(--primary-text-color) 5%, transparent); }
+.us-vol { fill: none; stroke: color-mix(in srgb, var(--primary-text-color) 14%, transparent); stroke-width: 3.6; stroke-linecap: round; }
+.us-scr .us-vol { stroke: rgba(255, 255, 255, .14); }
+.us-vol.on, .us-scr .us-vol.on { stroke: #2f9bff; transition: stroke-dasharray .5s; }
+.us-vol.on[stroke-dasharray^="0.0"] { opacity: 0; }
+.us-mute .us-vol.on, .us-mute .us-scr .us-vol.on { stroke: var(--appliance-alert-color, #db4437); opacity: .55; }
+.us-stop .us-vol.on, .us-stop .us-scr .us-vol.on { opacity: .25; stroke: #8d97a3; }
+.us-sym { fill: none; stroke: var(--secondary-text-color); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.st-paused .us-sym { stroke: var(--appliance-warn-color, #e08a00); }
+.us-mute .us-sym { stroke: var(--appliance-alert-color, #db4437); }
+.us-scr .us-sym { stroke: #fff; }
+.us-mute .us-scr .us-sym { stroke: #ff6b60; }
+.us-eq rect { fill: #2f9bff; opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; }
+.us-scr .us-eq rect { fill: #fff; }
+.us-play .us-eq rect { opacity: 1; animation: sp-eq .8s ease-in-out infinite alternate; }
+.us-mark circle { fill: none; stroke: #8d97a3; stroke-width: 1.1; opacity: .7; }
+.us-mark path { fill: none; stroke: #8d97a3; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.us-mark.none { display: none; }
+.us-mark.on circle { fill: var(--um, #2f9bff); stroke: var(--um, #2f9bff); opacity: 1; }
+.us-mark.on path { stroke: #fff; }
+.us-mark.k-announcing.on { --um: #7c4dff; }
+.us-mark.k-announcing.on path { animation: sp-sled 1.2s ease-in-out infinite; }
+.us-mark.k-zone_broadcast.on { --um: #17a2a2; }
+.us-mark.k-admin_lock.on { --um: #1f9d55; }
+.us-mark.k-admin_lock.off circle { fill: #e08a00; stroke: #e08a00; opacity: 1; }
+.us-mark.k-admin_lock.off path { stroke: #fff; }
+.us-mark.gone circle, .us-mark.unknown circle { stroke-dasharray: 2.4 2; }
+.us-stop .us-mark { opacity: .4; }
+.us-fail .us-lit { fill: #5a1512 !important; }
+/* narrow card: the state always has its own line, so that a longer one does not push the drawing down */
+@container (max-width: 320px) { .uf.k-smart_speaker .info .status { flex: 0 0 100% !important; max-width: none !important; } }
+@media (prefers-reduced-motion: reduce) { .spk-unifi * { animation: none !important; } }

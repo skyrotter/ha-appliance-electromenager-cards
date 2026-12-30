@@ -10,6 +10,8 @@
   if (customElements.get('appliance-light-bulb-card')) return;
 
   const T = /*@i18n light*/{};
+
+  /*@part unifi-sense*/
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); // texte → HTML sûr
 
   const CSS = `
@@ -420,15 +422,19 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     _fmt(v, d = 0) { return isNaN(v) ? '--' : v.toLocaleString(window.applianceLocale(this._c, this._hass), { maximumFractionDigits: d, minimumFractionDigits: 0 }); }
     _more(id) { if (id) this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: id }, bubbles: true, composed: true })); }
 
+    // drawing of a floodlight with its own state marks (option model of the garden spotlight), unless a picture replaces it
+    _floodlight() { const c = this._c; return this.kind === 'garden_spotlight' && c.model === 'unifi_floodlight' && ![c.image, c.image_on, c.image_off].some((x) => String(x || '').trim()) ? c.model : ''; }
+
     _build() {
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
       const color = this.kind === 'color_bulb', cfgImg = String(this._c.image || '').trim(), imgOn = String(this._c.image_on || '').trim(), imgOff = String(this._c.image_off || '').trim();
       // image_on / image_off : deux photos distinctes ; la photo « allumée » apparaît en fondu selon la luminosité (l'une des deux peut retomber sur `image`)
       const pair = !!(imgOn || imgOff), hue = !pair && !cfgImg ? HUE[String(this._c.model || '')] : null;
       const img = pair ? (imgOff || cfgImg || imgOn) : cfgImg || (hue ? hue.off : this.kind === 'ceiling_globe' ? GLOBE_IMG : '');
-      root.innerHTML = `<style>${CSS}</style><ha-card>
+      const usp = this._floodlight();
+      root.innerHTML = `<style>${CSS}${usp ? USP.css + '.stage{max-width:calc(320px * var(--illus-scale,1));background:none}.stage svg.usp{margin:0 auto}' : ''}</style><ha-card>
         <div class="head"><div class="title" id="lttitle"></div><div class="badge" id="ltbadge"></div></div>
-        <div class="stage${img && this._c.image_background !== true ? ' ph' : this.kind === 'ceiling_spot' ? ' ceil' : ''}">${img ? `<div class="uph${pair ? ' pair' : ''}${hue ? ' hue' : ''}"><div class="glow"></div>${hue ? '<div class="hw' + (hue.fil ? ' fil' : '') + '" style="--m:url(' + hue.mask + ')' + (hue.fil ? ';--f:url(' + hue.fil + ');--h:url(' + hue.halo + ')' : '') + '"><div class="hb"><i></i></div>' : ''}<img class="off" draggable="false" src="${esc(img)}" alt="${esc(this._c.name || this._t(this.kind))}">${hue ? '<div class="hl"></div><div class="hg"></div>' + (hue.fil ? '<div class="hh"></div><div class="hf"></div>' : '') + '</div>' : ''}${pair ? `<img class="on" draggable="false" src="${esc(imgOn || cfgImg || imgOff)}" alt="">` : ''}</div>` : `<svg viewBox="0 0 200 180" role="img" aria-label="${esc(this._c.name || this._t(this.kind))}">${DEFS}${SVGS[this.kind](this._c)}</svg>`}<div class="sb" id="ltsb"><input class="bs" id="ltbs" type="range" min="0" max="100" step="1"><span class="sv" id="ltsv"></span></div></div>
+        <div class="stage${img && this._c.image_background !== true ? ' ph' : this.kind === 'ceiling_spot' ? ' ceil' : ''}">${img ? `<div class="uph${pair ? ' pair' : ''}${hue ? ' hue' : ''}"><div class="glow"></div>${hue ? '<div class="hw' + (hue.fil ? ' fil' : '') + '" style="--m:url(' + hue.mask + ')' + (hue.fil ? ';--f:url(' + hue.fil + ');--h:url(' + hue.halo + ')' : '') + '"><div class="hb"><i></i></div>' : ''}<img class="off" draggable="false" src="${esc(img)}" alt="${esc(this._c.name || this._t(this.kind))}">${hue ? '<div class="hl"></div><div class="hg"></div>' + (hue.fil ? '<div class="hh"></div><div class="hf"></div>' : '') + '</div>' : ''}${pair ? `<img class="on" draggable="false" src="${esc(imgOn || cfgImg || imgOff)}" alt="">` : ''}</div>` : usp ? USP.svg(this._c.name || USP.title(usp)) : `<svg viewBox="0 0 200 180" role="img" aria-label="${esc(this._c.name || this._t(this.kind))}">${DEFS}${SVGS[this.kind](this._c)}</svg>`}<div class="sb" id="ltsb"><input class="bs" id="ltbs" type="range" min="0" max="100" step="1"><span class="sv" id="ltsv"></span></div></div>
         <div class="ctl" id="ltctl">
           <button data-a="on"><ha-icon icon="mdi:lightbulb-on"></ha-icon><span></span></button>
           <button data-a="color" class="hide"><ha-icon icon="mdi:palette"></ha-icon><span></span></button>
@@ -565,7 +571,9 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         el.style.fill = multi ? '' : col; el.style.filter = st === 'on' ? `drop-shadow(0 0 3px ${cc})` : 'none';
       });
 
-      r.getElementById('lttitle').textContent = c.name || this._t(this.kind);
+      const usp = this._floodlight();
+      r.getElementById('lttitle').textContent = c.name || (usp ? USP.title(usp) : this._t(this.kind));
+      if (usp) USP.draw(this, [[c.entity, 'light'], ...(Array.isArray(c.indicators) ? c.indicators : []).map((id) => [id])], undefined, st === 'on' ? briReal : 1);
       const badge = r.getElementById('ltbadge'); badge.textContent = this._t(st); badge.style.display = c.show_status === false ? 'none' : '';
       const d = (c.entity || '').split('.')[0];
       const ctl = r.getElementById('ltctl');
@@ -653,6 +661,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         { name: 'name', selector: { text: {} } },
         { name: 'labels', selector: { object: {} } },
         ...(['light_bulb', 'color_bulb'].includes(this.kind) ? [{ name: 'model', selector: { select: { mode: 'dropdown', options: [['', window.applianceEditorLabel('bulb_model_drawing', this._hass)], ['hue_white', 'Philips Hue White (A60)'], ['hue_candle', 'Philips Hue White ambiance (E14)'], ['hue_color', 'Philips Hue White and color (A60)'], ['hue_gu10', 'Philips Hue GU10'], ['hue_filament', 'Philips Hue Filament globe (G125)']].map(([value, label]) => ({ value, label })) } } }] : []),
+        ...(this.kind === 'garden_spotlight' ? [{ name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: '', label: window.applianceEditorLabel('bulb_model_drawing', this._hass) }, ...USP.options('unifi_floodlight')] } } }, ...(USP.has(this._c.model) ? [{ name: 'indicators', selector: { entity: { multiple: true } } }] : [])] : []),
         ...(this.kind === 'color_bulb' ? [{ name: 'shape', selector: { select: { mode: 'dropdown', options: [['', window.applianceEditorLabel('bulb_shape_a60', this._hass)], ['gu10', 'GU10']].map(([value, label]) => ({ value, label })) } } }] : []),
         { name: 'image', selector: { text: {} } },
         { name: 'image_off', selector: { image: { original: true } } },
@@ -689,7 +698,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
           bool('show_status'), bool('compact', false), bool('show_controls'), bool('show_button_labels'), bool('show_brightness'), bool('show_power'), bool('show_energy'), bool('animations'),
         ] },
       ];
-      this._form.computeLabel = (s) => window.applianceEditorLabel(s.name === 'model' ? 'bulb_model' : s.name, this._hass);
+      this._form.computeLabel = (s) => window.applianceEditorLabel(s.name === 'model' ? (this.kind === 'garden_spotlight' ? 'model_drawing' : 'bulb_model') : s.name, this._hass);
     }
   }
 

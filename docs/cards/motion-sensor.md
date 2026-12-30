@@ -47,6 +47,53 @@ illustration_size: 80
 
 `background_image` shows a photo of the room behind a detector photo model (`aqara`, `luminea`, `wall`, `radar`, `ceiling`) so you can tell at a glance where the sensor is. It takes an `https://` URL, a `/local/...` path (file in `config/www`) or a `data:image` URI, and is cropped to fill the card. It is ignored with `model: room`.
 
-Options: `model`, `background_image`, `name`, `labels`, `illustration_size`, `transparent`, `tap_action` / `hold_action`, `language`, `show_status`, `show_battery`, `show_since`, `show_lux`, `show_temp`, `animations`.
+## UniFi sensors
+
+All UniFi devices with a drawing: [UniFi](../unifi.md).
+
+| `model` | Sensor |
+|---|---|
+| `unifi_motion` | Motion Sensor |
+| `unifi_glass_break` | Glass Break Sensor. Its glass break entity can be `entity`: the badge then says **Glass break** or **OK** |
+| `unifi_sense` | All-In-One Sensor (UP Sense): motion, contact, leak, alarm sound, temperature, humidity and light. Also a model of the [door](door-sensor.md) and [leak](leak-detector.md) cards, for a sensor mounted on a door or on the floor |
+
+These are animated drawings, not photos, in the only colour the products are sold in. The device never changes shape, size or place: only its lights, its moving part and the marks around it change. List the other entities of the device in `indicators`: the card finds out by itself what each one is, a click on a mark opens it, and the marks are larger when there are only a few. Works with [UniFi Protect](https://www.home-assistant.io/integrations/unifiprotect/) (checked against Home Assistant 2026.12) and with the community integrations [ha-unifi-sensors](https://github.com/simplytoast1/ha-unifi-sensors) and [ha-unifi-insights](https://github.com/tinkerologie/ha-unifi-insights). Glass break as an entity comes from ha-unifi-sensors.
+
+| Home Assistant | Option | What changes in the picture |
+|---|---|---|
+| Motion: clear, detected | `entity` or `indicators` | grey walker, or orange walker with waves from the lens |
+| Glass break | `entity` or `indicators` | whole pane, or blue cracked pane |
+| Contact | `indicators` | magnet against the sensor, or away with the gap marked |
+| Leak | `indicators` | grey drop, or blue drop and a puddle |
+| Alarm sound: none, smoke, CO | `indicators` | grey speaker; red flame or pink CO sign, with waves at the top |
+| Battery (%) | `entity_battery` | battery with its level and figure, orange when low |
+| Battery low | `indicators` | full green battery, or orange with an exclamation mark |
+| Tampering | `indicators` | shield with a tick, or red and broken |
+| Status light | `indicators` | light of the device and lamp mark blue, or light out and mark struck out |
+| Mount type: door, window, garage, leak, none | `indicators` | a door, a window, a garage door, a drop on the floor, an empty frame |
+| Detection switches: motion, temperature, humidity, light, alarm sound | `indicators` | their sign over a green or grey switch |
+| Motion sensitivity | `indicators` | ramp filled to that level, with the figure |
+| Paired camera | `indicators` | camera with its name, struck out for none |
+| Temperature, humidity, illuminance | `indicators` | their sign with the value |
+| Mounted incorrectly (ha-unifi-insights) | `indicators` | sensor upright, or red and leaning |
+| Clear tamper (button) | `indicators` | grey, green for 30 seconds after a press |
+| any of them: unavailable | | grey dashed box with a cross; the device itself turns dark when its main entity is unavailable |
+| any of them: unknown | | yellow dotted box with a question mark |
+
+A button that was never pressed is `unknown` in Home Assistant: it is drawn at rest, because nothing is wrong.
+
+```yaml
+type: custom:appliance-motion-sensor-card
+model: unifi_sense
+entity: binary_sensor.hall_sensor_motion
+entity_battery: sensor.hall_sensor_battery
+indicators:
+  - binary_sensor.hall_sensor_contact
+  - binary_sensor.hall_sensor_leak
+  - sensor.hall_sensor_alarm_sound
+  - binary_sensor.hall_sensor_tampering
+```
+
+Options: `model`, `indicators`, `background_image`, `name`, `labels`, `illustration_size`, `transparent`, `tap_action` / `hold_action`, `language`, `show_status`, `show_battery`, `show_since`, `show_lux`, `show_temp`, `animations`.
 
 [← All cards](../../README.md#the-cards)

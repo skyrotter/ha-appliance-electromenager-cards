@@ -4,7 +4,7 @@
 
 <p align="center"><img src="../door-sensor.gif" width="320" alt="Door sensor card"></p>
 
-Six models (`model`):
+Six models (`model`) and three UniFi sensors:
 
 | `model` | Drawing |
 |---|---|
@@ -13,6 +13,7 @@ Six models (`model`):
 | `sliding_door` | Sliding door (patio door): a fixed leaf and a sliding leaf that slides in front of it, with a vertical handle |
 | `window` | Window: four panes (white PVC cross bars) and window handle |
 | `double_window` | Two-leaf window: both leaves swing inwards, together or each with its own sensor |
+| `unifi_entry`, `unifi_entry_recessed`, `unifi_sense` | The UniFi sensor itself, see [UniFi sensors](#unifi-sensors) |
 | `roof_window` | Roof window (Velux, Fakro…) with a simple opening sensor: anthracite frame in the slope of a tiled roof, centre-pivot sash |
 
 <p align="center"><img src="../door-sensor-models.png" width="640" alt="Front door, service door and window"></p>
@@ -95,6 +96,37 @@ open_alert_minutes: 5                               # 0 turns the "left open" al
 battery_low: 20                                     # %
 ```
 
-Options: `model`, `name`, `entities`, `side`, `entity_rain`, `labels`, `illustration_size`, `transparent`, `tap_action` / `hold_action`, `language`, `show_status`, `show_battery`, `show_since`, `animations`.
+## UniFi sensors
+
+All UniFi devices with a drawing: [UniFi](../unifi.md).
+
+`unifi_entry` (Entry Sensor), `unifi_entry_recessed` (Recessed Entry Sensor) and `unifi_sense` (All-In-One Sensor) draw the sensor itself with its magnet.
+
+These are animated drawings, not photos, in the only colour the products are sold in. The device never changes shape, size or place: only its lights, its moving part and the marks around it change. List the other entities of the device in `indicators`: the card finds out by itself what each one is, a click on a mark opens it, and the marks are larger when there are only a few. Works with [UniFi Protect](https://www.home-assistant.io/integrations/unifiprotect/) (checked against Home Assistant 2026.12) and with the community integrations [ha-unifi-sensors](https://github.com/simplytoast1/ha-unifi-sensors) and [ha-unifi-insights](https://github.com/tinkerologie/ha-unifi-insights).
+
+| Home Assistant | Option | What changes in the picture |
+|---|---|---|
+| Contact: closed, open | `entity` | magnet against the sensor with a green line, or magnet away with the gap marked |
+| Battery (%) | `entity_battery` | battery with its level and figure, orange when low |
+| Battery low | `indicators` | full green battery, or orange with an exclamation mark |
+| Tampering | `indicators` | shield with a tick, or red and broken |
+| Status light | `indicators` | light of the device and lamp mark blue, or light out and mark struck out |
+| Connected (ha-unifi-sensors) | `indicators` | waves, or red and struck out |
+| any of them: unavailable | | grey dashed box with a cross; the device itself turns dark when its main entity is unavailable |
+| any of them: unknown | | yellow dotted box with a question mark |
+
+The marks of the All-In-One Sensor are listed on the [motion sensor](motion-sensor.md#unifi-sensors) page.
+
+```yaml
+type: custom:appliance-door-sensor-card
+model: unifi_entry
+entity: binary_sensor.back_door_contact
+entity_battery: sensor.back_door_battery
+indicators:
+  - binary_sensor.back_door_tampering
+  - switch.back_door_status_light
+```
+
+Options: `model`, `indicators`, `name`, `entities`, `side`, `entity_rain`, `labels`, `illustration_size`, `transparent`, `tap_action` / `hold_action`, `language`, `show_status`, `show_battery`, `show_since`, `animations`.
 
 [← All cards](../../README.md#the-cards)

@@ -50,6 +50,38 @@ thresholds:                                       # optional: [good→moderate, 
   co2: [700, 1000, 1400]
 ```
 
-Options: `name`, `thresholds`, `labels`, `illustration_size`, `transparent`, `tap_action` / `hold_action`, `language`, `show_status`, `show_sparklines`, `show_chart`, `animations`.
+## UniFi Air Quality Sensor
+
+All UniFi devices with a drawing: [UniFi](../unifi.md).
+
+`model: unifi_air_quality` draws the sensor (UP-AirQuality) instead of the face. Its ring takes the colour of the overall level of the card. That is the card's own scale, not the colour Ubiquiti gives the real ring.
+
+These are animated drawings, not photos, in the only colour the products are sold in. The device never changes shape, size or place: only its lights, its moving part and the marks around it change. List the other entities of the device in `indicators`: the card finds out by itself what each one is, a click on a mark opens it, and the marks are larger when there are only a few. Home Assistant's own integration does not cover this sensor: it needs the community integration [ha-unifi-air-quality](https://github.com/mvs90/ha-unifi-air-quality) (checked against 0.6.3).
+
+| Home Assistant | Option | What changes in the picture |
+|---|---|---|
+| Measurements: good, moderate, poor, bad | `entity_co2`, `entity_pm25`… | ring green, yellow, red, violet |
+| Air quality index, vape index and any other measurement | `indicators` | its name with the value |
+| Alarm of each measurement (12) | `indicators` | its name in a grey circle, or in a red triangle |
+| Alerts of each measurement (12 switches) | `indicators` | green bell, or struck out, with its name |
+| Alarm event: started, ended | `indicators` | red bell, or bell struck out, with the measurement; grey after five minutes |
+| Status light | `indicators` | light on the top and lamp mark blue, or out and struck out |
+| Light ring | `indicators` | ring lit, or only a thin line, and its switch |
+| Touch feedback, night mode, vape detection | `indicators` | their sign over a green or grey switch |
+| Ring shows: air quality, CO₂ | `indicators` | ring sign with *AQI*, or molecule with *CO₂* |
+| any of them: unavailable | | grey dashed box with a cross; the device itself turns dark when its main entity is unavailable |
+| any of them: unknown | | yellow dotted box with a question mark |
+
+```yaml
+type: custom:appliance-air-quality-card
+model: unifi_air_quality
+entity_co2: sensor.classroom_co2
+entity_pm25: sensor.classroom_pm25
+indicators:
+  - binary_sensor.classroom_vape_alarm
+  - switch.classroom_night_mode
+```
+
+Options: `model`, `indicators`, `name`, `thresholds`, `labels`, `illustration_size`, `transparent`, `tap_action` / `hold_action`, `language`, `show_status`, `show_sparklines`, `show_chart`, `animations`.
 
 [← All cards](../../README.md#the-cards)

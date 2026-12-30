@@ -4,12 +4,13 @@
 
 | Option | What it does |
 |---|---|
-| `model` | drawing of the detector: `puck` (default, generic puck), `ikea` (IKEA BADRING E2202, photo) or `sonoff` (Sonoff SNZB-05P, photo). With a photo model, the device sits in the puddle on a leak, a red warning triangle blinks and the status LED turns red |
+| `model` | drawing of the detector: `puck` (default, generic puck), `ikea` (IKEA BADRING E2202, photo) or `sonoff` (Sonoff SNZB-05P, photo), `unifi_environmental` or `unifi_sense`, see [UniFi sensors](#unifi-sensors). With a photo model, the device sits in the puddle on a leak, a red warning triangle blinks and the status LED turns red |
 | `entity_leak` | leak sensor: `binary_sensor` (device class moisture) or a text sensor (`wet`, `leak`, `fuite`… / `dry`, `sec`…). **A list works too**: the alert names the wet probes and a tile shows how many are wet (`1/4`) |
 | `entity_valve` | shut-off valve (`valve`, `switch`, `input_boolean`): **Close / Open valve** button; the handle turns red and the drops stop when it is closed |
 | `confirm_actions` | asks for confirmation (Cancel / OK) before opening or closing the water valve (`true` by default; `confirm_actions: false` acts on the first tap) |
 | `entity_siren` | siren (`siren`, `switch`, `input_boolean`, `button`, `script`): **Silence siren** button during a leak |
 | `entity_battery` | battery in % or a battery `binary_sensor`; a list works too, the lowest one is shown. Low below `battery_low` (20 %) |
+| `indicators` | UniFi models: the other entities of the sensor, each with its mark in the picture |
 | `entity_temperature` | temperature tile; **freezing risk** below `freeze_temp` (3 °C): frost on the pipe |
 | `entity_humidity` | humidity tile |
 | `show_offline_time` | how long the detector has been offline, in the warning banner (`true` by default) |
@@ -43,6 +44,36 @@ entity_battery:
   - sensor.washer_leak_battery
   - sensor.water_heater_leak_battery
 entity_valve: valve.main_water
+```
+
+## UniFi sensors
+
+All UniFi devices with a drawing: [UniFi](../unifi.md).
+
+`unifi_environmental` is the Environmental Sensor with its outer probe on a cable, `unifi_sense` the All-In-One Sensor.
+
+These are animated drawings, not photos, in the only colour the products are sold in. The device never changes shape, size or place: only its lights, its moving part and the marks around it change. List the other entities of the device in `indicators`: the card finds out by itself what each one is, a click on a mark opens it, and the marks are larger when there are only a few. Works with [UniFi Protect](https://www.home-assistant.io/integrations/unifiprotect/) (checked against Home Assistant 2026.12) and with the community integrations [ha-unifi-sensors](https://github.com/simplytoast1/ha-unifi-sensors) and [ha-unifi-insights](https://github.com/tinkerologie/ha-unifi-insights); the last one reports the outer probe on its own.
+
+| Home Assistant | Option | What changes in the picture |
+|---|---|---|
+| Leak | `entity_leak` | grey drop, or blue drop and a puddle under the sensor |
+| External leak (ha-unifi-insights) | `entity_leak` (list) | the drop at the outer probe, grey or blue |
+| Battery (%) | `entity_battery` | battery with its level and figure, orange when low |
+| Battery low | `indicators` | full green battery, or orange with an exclamation mark |
+| Tampering | `indicators` | shield with a tick, or red and broken |
+| Status light | `indicators` | light of the device and lamp mark blue, or light out and mark struck out |
+| Temperature, humidity, illuminance | `indicators` | their sign with the value |
+| any of them: unavailable | | grey dashed box with a cross; the device itself turns dark when its main entity is unavailable |
+| any of them: unknown | | yellow dotted box with a question mark |
+
+```yaml
+type: custom:appliance-leak-detector-card
+model: unifi_environmental
+entity_leak: binary_sensor.cellar_leak
+entity_battery: sensor.cellar_sensor_battery
+indicators:
+  - sensor.cellar_sensor_temperature
+  - sensor.cellar_sensor_humidity
 ```
 
 [← All cards](../../README.md#the-cards)

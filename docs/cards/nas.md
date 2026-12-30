@@ -125,6 +125,34 @@ entity_drive_2: sensor.ds3018_drive_2_status
 
 `model: synology_ds1525`: photo of the 5-bay DS1525+ with its STATUS and DISK 1 to 5 LEDs. Same options as the other Synology models.
 
+## UniFi UNAS
+
+`unifi_unas_2` and `unifi_unas_4` (also `unifi_unas_2_black`, `unifi_unas_4_black`), `unifi_unas_pro` (7 bays), `unifi_unas_pro_4` and `unifi_unas_pro_8`: drawings, for the community integrations [unifi-unas](https://github.com/cardouken/homeassistant-unifi-unas), [ha-unifi-drive](https://github.com/memphi2/ha-unifi-drive), [unifi-unas-ha](https://github.com/LayerTM/unifi-unas-ha) and [unifi-unas](https://github.com/SH1FT-W/unifi-unas). All are drawn straight from the front. Offline, the case goes dark with lights and screen out; `isolated` leaves the case and its light on. On the UNAS Pro, the lines on the small screen are the status light, with the space used in the middle, as a number and a bar; the UNAS Pro 4 and Pro 8 have a light bar and no screen, so `entity_display` changes nothing there. The UNAS 2 has no visible bays: its screen, drawn larger beside it, shows the pool, the space used, the two drives, the backup, the fans and the transfer rates. Fill in what yours provides:
+
+- `entity`: `online`, `offline`, `setup`, `update_available`, a connectivity sensor, or the state sensor of the [UniFi Network integration](https://www.home-assistant.io/integrations/unifi/)
+- `entity_volume`: state of the pool, as text or as a problem sensor. Each one has its own colour and symbol on the ring (on the screen for the UNAS 2 and UNAS 4): healthy, not protected yet, degraded, at risk, file system problem, bad blocks (found, or a risk), error, checking, check paused, synchronising, expanding, replacing, repairing, preparing, maintenance
+- `entity_scrub`: disk check, when it has its own sensor. `entity_pool_progress`: progress of the work, in %
+- `entity_drive_N`: `optimal`, `at_risk` / `Warning`, `degraded` or a problem sensor, empty
+- `entity_backup_status`: idle, running, done, failed, cancelled
+- `entity_fan_fault`: `overheat`, `cpu_floor`, `cpu_overheat`, `no_temperature_data`
+- `entity_led` (status light), `entity_display` (front screen), `entity_reboot` (button)
+- `entity_update`: one update entity or a list (UniFi OS and Drive)
+
+```yaml
+type: custom:appliance-nas-card
+model: unifi_unas_pro
+entity: binary_sensor.unas_device_online
+entity_volume: sensor.unas_pool_1_status
+entity_volume_used: sensor.unas_pool_1_usage
+entity_pool_progress: sensor.unas_pool_rebuild_progress
+entity_cpu: sensor.unas_cpu_usage
+entity_drive_1: sensor.unas_drive_1_status
+entity_drive_2: sensor.unas_drive_2_status
+entity_update:
+  - update.unas_unifi_os
+  - update.unas_drive
+```
+
 ## Asustor
 
 <p align="center"><img src="../nas-asustor.gif" width="760" alt="Asustor NAS, 6, 4 and 2 bays"></p>

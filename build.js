@@ -19,6 +19,8 @@
  *   /*@i18n <section>*\/{}    that section of every src/i18n/<lang>.json,
  *                             giving { en: {...}, fr: {...}, ... } (substituted
  *                             independently in the main file and in each chunk)
+ *   /*@part <name>*\/         src/cards/parts/<name>.js, pasted into each card that
+ *                             asks for it (drawings shared by a few cards)
  *
  * English (en.json) is the reference: missing keys in other languages fall
  * back to English at runtime and are reported as warnings.
@@ -61,8 +63,9 @@ const CSS_FILES = [
  * (dist/cards/<name>.js). card-helpers and editor-labels define the
  * window.appliance* helpers the other 56 call, so the loader awaits them
  * first; the rest load in parallel. */
+const PARTS = ["unifi-sense", "unifi-nvr", "unifi-front", "airmax"].map((n) => `cards/parts/${n}.js`);
 const CARD_FILES = [
-  "card-helpers", "editor-labels", "aquarium", "reef-aquarium", "linky", "battery", "deye-pro-b-battery", "solarbank", "ev-charger", "tesla", "robot-vacuum", "robot-mower", "pellet-boiler", "gas-boiler", "water-heat-pump", "air-water-heat-pump", "heat-recovery", "diesel-heater", "oil-furnace", "hydro-fireplace", "wood-stove", "gas-fireplace", "tankless-water-heater", "foot-massager", "jacuzzi", "internet-box", "starlink", "hue-sync-box", "door-sensor", "motion-sensor", "alarm-keypad", "air-quality", "pet-feeder", "portable-ac", "access", "sauna", "pumps", "pool-robot", "ups", "underfloor-heating", "lights", "shutters", "water-meter", "gas-meter", "electric-meter", "trv", "room-climate", "mailbox", "smoke-detector", "smart-lock", "cat-flap", "pet-fountain", "soundbar", "leak-detector", "mini-pc", "nas", "tv-box", "scale", "thermo-heater", "water-valves", "water-softener", "camera", "poe-switch", "raspberry-pi", "water-filter", "irrigation", "led-strip", "star-projector", "perfume-diffuser", "food-recycler", "rain-gauge", "gas-cylinder", "bbq-thermometer", "plant-monitor", "co2-monitor", "litter-box", "barometer", "anemometer", "weather-station", "energy-monitor", "kitchen-timer", "oven-hob", "weather", "chicken-coop", "solar-house", "htpc", "humidifier", "fan-heater", "heated-blanket", "simple-switch", "inflatable-spa", "heat-meter", "poubelle", "picker", "zigbee-coordinator", "gateway", "wall-tablet", "breezer", "video-doorbell", "toothbrush", "laser-engraver",
+  "card-helpers", "editor-labels", "aquarium", "reef-aquarium", "linky", "battery", "deye-pro-b-battery", "solarbank", "ev-charger", "tesla", "robot-vacuum", "robot-mower", "pellet-boiler", "gas-boiler", "water-heat-pump", "air-water-heat-pump", "heat-recovery", "diesel-heater", "oil-furnace", "hydro-fireplace", "wood-stove", "gas-fireplace", "tankless-water-heater", "foot-massager", "jacuzzi", "internet-box", "starlink", "hue-sync-box", "door-sensor", "motion-sensor", "alarm-keypad", "air-quality", "pet-feeder", "portable-ac", "access", "sauna", "pumps", "pool-robot", "ups", "underfloor-heating", "lights", "shutters", "water-meter", "gas-meter", "electric-meter", "trv", "room-climate", "mailbox", "smoke-detector", "smart-lock", "door-access", "cat-flap", "pet-fountain", "soundbar", "leak-detector", "siren", "alarm-device", "mini-pc", "nas", "tv-box", "scale", "thermo-heater", "water-valves", "water-softener", "camera", "poe-switch", "raspberry-pi", "water-filter", "irrigation", "led-strip", "star-projector", "perfume-diffuser", "food-recycler", "rain-gauge", "gas-cylinder", "bbq-thermometer", "plant-monitor", "co2-monitor", "litter-box", "barometer", "anemometer", "weather-station", "energy-monitor", "kitchen-timer", "oven-hob", "weather", "chicken-coop", "solar-house", "htpc", "humidifier", "fan-heater", "heated-blanket", "simple-switch", "inflatable-spa", "heat-meter", "poubelle", "picker", "zigbee-coordinator", "gateway", "wall-tablet", "breezer", "video-doorbell", "toothbrush", "laser-engraver",
 ].map((n) => `cards/${n}.js`);
 
 const read = (p) => fs.readFileSync(p, "utf8").replace(/\r\n/g, "\n");
@@ -78,7 +81,7 @@ let warnings = 0;
 const warn = (msg) => { warnings++; console.warn(`warning: ${msg}`); };
 
 // Every source file must be listed, so nothing is silently left out
-const listed = new Set(["header.js", ...CORE_FILES.flatMap(expand), ...CSS_FILES, ...CARD_FILES]);
+const listed = new Set(["header.js", ...CORE_FILES.flatMap(expand), ...CSS_FILES, ...CARD_FILES, ...PARTS]);
 const walk = (dir) => fs.readdirSync(path.join(SRC, dir), { withFileTypes: true }).flatMap((e) =>
   e.isDirectory() ? walk(`${dir}${e.name}/`) : [`${dir}${e.name}`]);
 // fichier oublié : erreur bloquante (build et --check), sinon il manquerait en silence dans dist/
@@ -141,9 +144,10 @@ core = substituteI18n(core);
 const chunkNames = CARD_FILES.map((f) => path.basename(f, ".js"));
 // /*@asset nom*/{} : insère src/assets/<nom>.json tel quel (photos détourées en base64 pour les cartes en photo)
 const substituteAssets = (text) => text.replace(/\/\*@asset ([\w-]+)\*\/\{\}/g, (_, n) => fs.readFileSync(path.join(SRC, "assets", `${n}.json`), "utf8").trim());
+const substituteParts = (text) => text.replace(/^[ \t]*\/\*@part ([\w-]+)\*\/$/gm, (_, n) => load(`cards/parts/${n}.js`).trimEnd());
 const chunks = Object.fromEntries(CARD_FILES.map((f) => {
   const name = path.basename(f, ".js");
-  let code = extractBase64Assets(substituteAssets(substituteI18n(load(f))), name);
+  let code = extractBase64Assets(substituteAssets(substituteI18n(substituteParts(load(f)))), name);
   if (name !== "card-helpers" && name !== "editor-labels" && name !== "picker") {
     code = code.replace(/\bcustomElements\.get\(/g, "(window.__acHasReal||customElements.get.bind(customElements))(");
     // define passe directement par le chargeur : une autre extension qui enveloppe customElements.define en sautant les balises
