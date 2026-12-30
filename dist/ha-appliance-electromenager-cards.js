@@ -2973,42 +2973,17 @@ const pdClip = (id, x, y, w, h, r = 0) => `<clipPath id="ID-${id}"><rect x="${x}
    (seen from the front it slides a little up and down), the head moves left and right and the gantry rises with the part.
    Shared parts (pd...): printer_3d_zz_a_parts.js. */
 
-// CFS, four spools (.p1-sp, same classes as the P1S: colours of `ams`, active one outlined). Grid: 22 to 98 wide, 3 to 44 high
-const k2Spool = (i) => {
-  const x = 29.5 + i * 15.6, w = 13.4;
-  return `<g class="p1-sp p1-sp${i + 1}"><path d="M${x + 1.6} 8H${x + w - 1.6}V31H${x + 1.6}Z" style="fill:var(--ams${i + 1}, ${["var(--fil)", "#2fb34a", "#c04be0", "#2f6fd6"][i]})"/>
-<g clip-path="url(#ID-k2s${i})"><g class="p1-wind">${[0, 1, 2, 3, 4, 5, 6].map((k) => `<rect x="${x + 1.6}" y="${4 + k * 4}" width="${w - 3.2}" height="1.1" fill="#fff" opacity=".32"/>`).join("")}</g></g>
-<rect x="${x + 1.6}" y="8" width="${w - 3.2}" height="23" fill="url(#ID-k2round)"/>
-<rect x="${x}" y="5.6" width="1.9" height="26" rx=".9" fill="#3b4148"/><rect x="${x + w - 1.9}" y="5.6" width="1.9" height="26" rx=".9" fill="#3b4148"/>
-<rect x="${x + .4}" y="6.4" width=".5" height="24" rx=".2" fill="#fff" opacity=".22"/>
-<path class="p1-act" d="M${x - .4} 5.2H${x + w + .4}V31H${x - .4}Z"/></g>`;
-};
-const K2_CLIPS = `${[0, 1, 2, 3].map((i) => `<clipPath id="ID-k2s${i}"><rect x="${31.1 + i * 15.6}" y="8" width="10.2" height="23"/></clipPath>`).join("")}`;
-const k2Cfs = () => `<path d="M26 32V13Q26 3 36 3H84Q94 3 94 13V32Z" fill="#1b1f23"/>
-${[0, 1, 2, 3].map(k2Spool).join("")}
-<path d="M26 32V13Q26 3 36 3H84Q94 3 94 13V32Z" fill="url(#ID-k2dome)" stroke="#8b929a" stroke-opacity=".7" stroke-width=".6"/>
-<path d="M33 5.4H78" stroke="#fff" stroke-opacity=".5" stroke-width=".9" stroke-linecap="round"/>
-<path d="M22 29.5Q22 28 23.5 28H96.5Q98 28 98 29.5V44H22Z" fill="url(#ID-k2frame)" stroke="#6b7178" stroke-width=".5"/>
-<rect x="27" y="31" width="66" height="11" rx="1.8" fill="#14171a"/><rect x="27" y="31" width="66" height=".8" rx=".4" fill="#fff" opacity=".14"/>
-${[0, 1, 2, 3].map((i) => `<circle cx="${36.2 + i * 15.6}" cy="33.6" r=".7" fill="#59616a"/>`).join("")}
-<rect x="54.5" y="35.4" width="11" height="4.8" rx=".8" fill="#0a1a12"/><rect class="k2-cfs" x="56" y="36.9" width="4" height="1.8" rx=".4"/><rect class="k2-cfs" x="61.4" y="36.9" width="2.6" height="1.8" rx=".4"/>
-`;
-
-/* K2, K2 Pro and K2 Plus: one drawing in millimetres (front view), with or without the CFS on top.
-   K2 and K2 Pro: rounded corners, screen above the top edge (a little larger than scale with the CFS, so it can be read). K2 Plus: cut corners, deeper base; its spool hangs on the right without the CFS. */
-const crK2 = ({ w, h, name, plus, cfs }) => {
-  const side = plus && !cfs ? 78 : 0, top = cfs ? 262 : 34, s = Math.min(128 / (h + top), 112 / (w + side)), wx = w * .04, wy = h * .1, ww = w * .88, wh = h * (plus ? .8 : .847);
-  const cx = wx + ww / 2, hw = 56, hk = hw / 12, park = h * .79, nz = h * .335, k = (park - nz) / 36, hy = nz - 17.6 * hk, c = 30;
-  const sw = cfs ? 22.5 / s : 118, sh = cfs ? 13.2 / s : 72, sf = cfs ? 6.4 / s : 30, right = cfs ? w - 6 : w * (plus ? .64 : .57) + 118;
-  const shell = plus ? `<path d="M${c} 0H${w - c}L${w} ${c}V${h - c}L${w - c} ${h}H${c}L0 ${h - c}V${c}Z" fill="url(#ID-k2frame)" stroke="#646a71" stroke-width="3"/>`
-    : `<rect width="${w}" height="${h}" rx="30" fill="url(#ID-pdcoal)"/><rect x="5" y="4" width="${w - 10}" height="${h - 8}" rx="26" fill="url(#ID-k2frame)" stroke="#646a71" stroke-width="2.5"/>`;
-  return pdWrap(`cr-k2${cfs ? " cr-cfs" : ""}`, s, 60 - (w + side) * s / 2, 133 - h * s, pdVars(32 * k, 4 * k, 11 * k, -ww * .36), w * s * .53, `
-${side ? `<path d="M${w - 4} 150H${w + 40}" stroke="#30353a" stroke-width="16" stroke-linecap="round"/>${pdSpool(0, w + 6, 62, 66, 200)}${pdTube(`M${w + 38} 62C${w + 36} 6 ${w - 30} -22 ${w - 90} 8`, 5)}` : ""}
-${cfs ? `<g transform="translate(${w / 2 - 189.5} -271) scale(4.987 6.73) translate(-22 -3)" style="--aw:.9">${k2Cfs()}</g>` : ""}
+/* K2 Pro in millimetres (front view), with or without the CFS on top: screen above the top edge, a little larger than scale with the CFS, so it can be read. */
+const crK2Pro = (cfs) => {
+  const w = 445, h = 573, top = cfs ? 262 : 34, s = Math.min(128 / (h + top), 112 / w), wx = w * .04, wy = h * .1, ww = w * .88, wh = h * .847;
+  const cx = wx + ww / 2, hw = 56, hk = hw / 12, park = h * .79, nz = h * .335, k = (park - nz) / 36, hy = nz - 17.6 * hk;
+  const sw = cfs ? 22.5 / s : 118, sh = cfs ? 13.2 / s : 72, sf = cfs ? 6.4 / s : 30, right = cfs ? w - 6 : w * .57 + 118;
+  return pdWrap(`cr-k2${cfs ? " cr-cfs" : ""}`, s, 60 - w * s / 2, 133 - h * s, pdVars(32 * k, 4 * k, 11 * k, -ww * .36), w * s * .53, `
+${cfs ? `<g transform="translate(${w / 2 - 189.5} 5)">${crCfs()}</g>` : ""}
 <rect x="${w * .12}" y="${h - 4}" width="52" height="14" rx="6" fill="#24282d"/><rect x="${w * .88 - 52}" y="${h - 4}" width="52" height="14" rx="6" fill="#24282d"/>
-${shell}<path d="M34 6H${w - 34}" stroke="#fff" stroke-opacity=".6" stroke-width="4" stroke-linecap="round"/>
+<rect width="${w}" height="${h}" rx="30" fill="url(#ID-pdcoal)"/><rect x="5" y="4" width="${w - 10}" height="${h - 8}" rx="26" fill="url(#ID-k2frame)" stroke="#646a71" stroke-width="2.5"/><path d="M34 6H${w - 34}" stroke="#fff" stroke-opacity=".6" stroke-width="4" stroke-linecap="round"/>
 ${cfs ? "" : `<rect x="${w * .2}" y="-9" width="${w * .26}" height="10" rx="5" fill="#2a2f34"/>`}
-<text x="${w * .065}" y="${h * .047}" font-size="19" font-weight="700" letter-spacing="2" fill="#3a4047">CREALITY</text><text x="${w * .065}" y="${h * .047 + 19}" font-size="16" font-weight="700" fill="#3a4047">${name}</text>
+<text x="${w * .065}" y="${h * .047}" font-size="19" font-weight="700" letter-spacing="2" fill="#3a4047">CREALITY</text><text x="${w * .065}" y="${h * .047 + 19}" font-size="16" font-weight="700" fill="#3a4047">K2 Pro</text>
 <rect x="${wx - 6}" y="${wy - 6}" width="${ww + 12}" height="${wh + 12}" rx="17" fill="#0c0e11"/><rect x="${wx}" y="${wy}" width="${ww}" height="${wh}" rx="12" fill="url(#ID-k2glass)"/>
 <g clip-path="url(#ID-pdwin)"><path d="M${wx + ww * .11} ${wy}V${wy + wh}M${wx + ww * .89} ${wy}V${wy + wh}" stroke="#4b525a" stroke-width="8"/><path d="M${cx} ${h * .42}V${wy + wh}" stroke="#2f353b" stroke-width="8"/>
 <rect class="p1-lamp" x="${wx}" y="${wy}" width="${ww}" height="${wh}" fill="url(#ID-k2lamp)"/><rect class="p1-lamp" x="${wx + ww * .28}" y="${wy + 5}" width="${ww * .44}" height="7" rx="3.5" fill="#fff"/>
@@ -3021,7 +2996,7 @@ ${cfs ? "" : `<rect x="${w * .2}" y="-9" width="${w * .26}" height="10" rx="5" f
 ${pdCam(wx + 22, wy + 22, 8)}
 <path d="M${wx + ww * .09} ${wy + wh}L${wx + ww * .31} ${wy}H${wx + ww * .43}L${wx + ww * .21} ${wy + wh}Z" fill="#fff" opacity=".05"/><path d="M${wx + ww * .48} ${wy + wh}L${wx + ww * .7} ${wy}H${wx + ww * .74}L${wx + ww * .52} ${wy + wh}Z" fill="#fff" opacity=".04"/>
 <rect x="${w * .875}" y="${h * .43}" width="14" height="${h * .19}" rx="6" fill="#c3c8ce" stroke="#6b7178" stroke-width="2"/>
-${pdScreen(right - sw, 46 - sh, sw, sh, 9, sf)}`, pdClip("pdwin", wx, wy, ww, wh, 12) + (cfs ? K2_CLIPS : ""));
+${pdScreen(right - sw, 46 - sh, sw, sh, 9, sf)}`, pdClip("pdwin", wx, wy, ww, wh, 12) + (cfs ? CR_CFSDEFS : ""));
 };
 
 /* Ender-3 V3, V3 Plus and V3 KE, in millimetres, every part where a front photo of the maker has it.
@@ -3144,11 +3119,119 @@ ${wheel(67, 88)}${wheel(302, 86)}${wheel(67, 142)}${wheel(302, 142)}<path d="M94
 <path d="M350 459H431Q435 460 435 465V470Q435 473 431 473H352Q347 473 347 469Z" fill="#141516"/><path d="M356 384H424Q430 384 431 390L437 458Q437 463 432 463H352Q347 463 347 458L350 390Q351 384 356 384Z" fill="url(#ID-crblv)" stroke="#121314" stroke-width="1.2"/><path d="M354 387H426" stroke="#a9abad" stroke-opacity=".75" stroke-width="1.6"/><path d="M352 453H432L434 460H350Z" fill="#17181a"/>${crLcd(357, 390.5, 70, 58, 3.6, 18, "#67696b")}`, CR_E3DEFS);
 };
 
-const CR_K2 = { w: 404, h: 545, name: "K2" }, CR_K2PRO = { w: 445, h: 573, name: "K2 Pro" }, CR_K2PLUS = { w: 495, h: 640, name: "K2 Plus", plus: true };
+/* CFS (379 x 276 mm, its feet on y = 0), K2 and K2 Plus, in millimetres, every part where a front photo of the maker or of a review has it. */
+const CR_CFSDEFS = [
+  crGrad("cfse", "v", [[0, "#8f9194"], [.5, "#b0b2b5"], [1, "#d3d5d7"]]), crGrad("cfsb", "v", [[0, "#3c3e40"], [.2, "#4c4e51"], [.85, "#46484b"], [1, "#5d5f62"]]), crGrad("cfsp", "v", [[0, "#3a3b3d"], [.05, "#232425"], [.7, "#191a1b"], [1, "#0f1011"]]),
+  crGrad("cfsl", "h", [[0, "#0b0c0c"], [.45, "#6e7073"], [.75, "#c9cbcd"], [1, "#2a2b2c"]]), crGrad("cfsr", "h", [[0, "#2a2b2c"], [.25, "#c9cbcd"], [.55, "#6e7073"], [1, "#0b0c0c"]]), crGrad("cfsc", "v", [[0, "#6d6f72"], [.14, "#4a4c4e"], [.6, "#323436"], [1, "#232426"]]),
+  crGrad("cfsg", "v", [[0, "#191b1c", .62], [.22, "#3a3e41", .26], [.5, "#dfe4e6", .07], [1, "#aab1b5", .16]]), crGrad("cfsi", "v", [[0, "#53575a"], [.5, "#3a3d40"], [1, "#1f2123"]]), crGrad("cfsw", "v", [[0, "#000", .55], [.2, "#000", .1], [.42, "#fff", .2], [.7, "#fff", .03], [1, "#000", .5]]), crGrad("cfsf", "h", [[0, "#fff", .75], [.3, "#cfd5d8", .3], [1, "#7c8387", .6]]),
+].join("");
+const CR_CFSX = [66, 148, 231, 313], CR_CFSLID = "M9 -124L23 -240Q28 -276 56 -276H323Q351 -276 356 -240L370 -124Z";
+const crCfs = () => `<path d="M40 -12H99L95 0H45ZM280 -12H339L334 0H284Z" fill="#242628"/>
+<path d="M0 -125H379V-36Q379 -8 351 -8H28Q0 -8 0 -36Z" fill="url(#ID-cfse)" stroke="#6b6d70" stroke-width="1.1"/><path d="M3 -125H376V-37Q376 -11.4 350 -11.4H29Q3 -11.4 3 -37Z" fill="url(#ID-cfsb)"/>
+<path d="M27 -112H352Q362 -112 362 -102V-34Q362 -22 350 -22H29Q17 -22 17 -34V-102Q17 -112 27 -112Z" fill="#070808" stroke="#6a6c6f" stroke-width="1.2"/><path d="M30 -96H349V-24H30Z" fill="url(#ID-cfsp)"/>
+<path d="M20 -101Q25 -96 31 -96Q38 -60 31 -24Q23 -24 20 -34Z" fill="url(#ID-cfsl)"/><path d="M359 -101Q354 -96 348 -96Q341 -60 348 -24Q356 -24 359 -34Z" fill="url(#ID-cfsr)"/><path d="M27 -96H352" stroke="#a3a5a7" stroke-width="1.8"/><path d="M36 -93H150L118 -26H36Z" fill="#fff" fill-opacity=".035"/>
+<path d="M50 -125H329L323 -108Q321 -103 315 -103H64Q58 -103 56 -108Z" fill="url(#ID-cfsb)" stroke="#1c1d1e" stroke-width="1"/><path d="M62 -104H317" stroke="#8b8d90" stroke-width="1.4"/><path d="M56 -121L60 -108M323 -121L319 -108" stroke="#c9cbcd" stroke-opacity=".6" stroke-width="1.8"/>
+<rect x="157" y="-75" width="62" height="31" rx="2" fill="#0b0c0d" stroke="#3a3c3e" stroke-width="1"/><path d="M196 -72V-47" stroke="#4c4e50" stroke-width="1"/><g class="k2-cfs"><path d="M163.4 -70.6a1.7 1.7 0 0 1 3.4 0v4.6a3 3 0 1 1 -3.4 0ZM165.1 -57.4q4.4 5 1.9 7.6q-1.9 1.4 -3.8 0q-2.5 -2.6 1.9 -7.6Z"/></g><path class="cr-dash" d="M173 -65.4h6M182 -65.4h6M173 -53h6M182 -53h6"/><path class="cr-dash cr-none" d="M204 -59.4h7"/>
+${CR_CFSX.map((x, i) => `<circle cx="${109 + i * 53.6}" cy="-112.6" r="2" fill="#17191a"/>`).join("")}
+<path d="${CR_CFSLID}" fill="url(#ID-cfsi)"/><path d="M37 -238H342L352 -138H27Z" fill="#1b1d1f" fill-opacity=".55"/><path d="M107 -250V-126M189.5 -250V-126M272 -250V-126" stroke="#0c0d0e" stroke-opacity=".8" stroke-width="12"/><path d="M12 -136H367V-125H12Z" fill="#222426"/>
+${CR_CFSX.map((x) => `<path d="M${x - 33} -133H${x - 13}V-126H${x - 33}ZM${x + 13} -133H${x + 33}V-126H${x + 13}Z" fill="#83878a"/><rect x="${x - 24}" y="-226" width="48" height="94" fill="#2a2d2f"/><rect x="${x - 34.6}" y="-262" width="5" height="131" rx="2.4" fill="url(#ID-cfsf)"/><rect x="${x + 29.6}" y="-262" width="5" height="131" rx="2.4" fill="url(#ID-cfsf)"/>`).join("")}
+${CR_CFSX.map((x, i) => `<g class="p1-sp p1-sp${i + 1}"><path d="M${x - 29} -252H${x + 29}V-130H${x - 29}Z" style="fill:${pdFil(i + 1)}"/><path d="${Array.from({ length: 14 }, (_, k) => `M${x - 27 + k * 4.15} -252V-130`).join("")}" stroke="#000" stroke-opacity=".3" stroke-width="1.2"/><path d="${Array.from({ length: 14 }, (_, k) => `M${x - 25.2 + k * 4.15} -251V-130`).join("")}" stroke="#fff" stroke-opacity=".22" stroke-width="1"/>
+<rect x="${x - 29}" y="-252" width="58" height="122" fill="url(#ID-cfsw)"/><path class="p1-wind" d="${Array.from({ length: 6 }, (_, k) => `M${x - 23 + k * 9.2} -240V-134`).join("")}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.8"/><rect class="p1-act pd-act" x="${x - 37}" y="-239" width="74" height="112" rx="5"/><circle class="cr-led" cx="${109 + i * 53.6}" cy="-112.6" r="2"/><text class="cr-slot" x="207.5" y="-51.4" text-anchor="middle" font-size="22" font-weight="600">${i + 1}</text></g>`).join("")}
+${CR_CFSX.map((x) => `<path d="M${x - 2} -152H${x + 2}V-128H${x - 2}Z" fill="#c4c8ca" stroke="#4d5153" stroke-width=".8"/><path d="M${x - 8} -168H${x + 8}V-165Q${x + 5} -163 ${x + 5} -159V-152H${x - 5}V-159Q${x - 5} -163 ${x - 8} -165Z" fill="#141516" stroke="#55585a" stroke-width=".9"/><path d="M${x - 6} -128a6 5 0 0 1 12 0Z" fill="#111213"/>`).join("")}
+<path d="${CR_CFSLID}" fill="url(#ID-cfsg)" stroke="#3b3e40" stroke-width="2.2"/><path d="M22.6 -238L23 -240Q28 -276 56 -276H323Q351 -276 356 -240L356.4 -238Q340 -243 322 -243H57Q39 -243 22.6 -238Z" fill="url(#ID-cfsc)"/><path d="M30 -256Q37 -273.4 57 -273.4H322Q342 -273.4 349 -256" fill="none" stroke="#fff" stroke-opacity=".42" stroke-width="2" stroke-linecap="round"/><path d="M24 -238Q40 -243 57 -243H322Q339 -243 355 -238" fill="none" stroke="#0a0b0b" stroke-width="2.4"/>
+<path d="M14 -132L26.4 -234" stroke="#fff" stroke-opacity=".5" stroke-width="2.6" stroke-linecap="round"/><path d="M365 -132L352.6 -234" stroke="#fff" stroke-opacity=".28" stroke-width="2" stroke-linecap="round"/><path d="M34 -238H128Q92 -168 21 -158Z" fill="#fff" fill-opacity=".11"/>
+<text x="138" y="-142" font-size="14" font-weight="700" textLength="68" lengthAdjust="spacingAndGlyphs" fill="#fff">CREALITY</text><rect x="209" y="-154" width="37" height="14.4" rx="2.6" fill="#fff"/><text x="227.5" y="-142" text-anchor="middle" font-size="13.4" font-weight="700" textLength="29" lengthAdjust="spacingAndGlyphs" fill="#2b2d2f">CFS</text>
+<path d="M-1 -125H380" stroke="#17181a" stroke-width="3.4"/><path d="M0 -127H379" stroke="#b5b8ba" stroke-opacity=".8" stroke-width="1.2"/>`;
+
+const CR_K2DEFS = [
+  crGrad("k2rim", "h", [[0, "#3f4145"], [.05, "#6f7277"], [.12, "#5b5e63"], [.88, "#54575b"], [.95, "#66696e"], [1, "#35373a"]]), crGrad("k2fr", "v", [[0, "#cdd0d5"], [.06, "#b9bcc2"], [.5, "#adb0b7"], [.93, "#b4b7bd"], [1, "#d3d5da"]]), crGrad("k2fs", "h", [[0, "#000", .3], [.045, "#fff", .22], [.09, "#fff", 0], [.91, "#fff", 0], [.955, "#fff", .16], [1, "#000", .34]]),
+  crGrad("k2pf", "v", [[0, "#c0c2c7"], [.04, "#a9abb1"], [.5, "#9b9da3"], [.94, "#a7a9af"], [1, "#7b7d83"]]), crGrad("k2in", "v", [[0, "#34383d"], [.2, "#272a2e"], [.55, "#16181a"], [1, "#0a0b0c"]]), crGrad("k2bk", "v", [[0, "#2f3337"], [.4, "#212427"], [1, "#101112"]]), crGrad("k2beam", "v", [[0, "#3c3f43"], [.3, "#26282b"], [1, "#141517"]]),
+  crGrad("k2v", "h", [[0, "#1d1f21"], [.35, "#8b9094"], [.6, "#4f5457"], [1, "#17191a"]]), crGrad("k2hd", "v", [[0, "#6f7277"], [.45, "#808388"], [.62, "#999ca1"], [1, "#c3c5c9"]]), crGrad("k2hs", "h", [[0, "#000", .5], [.1, "#fff", .22], [.22, "#fff", 0], [.8, "#000", 0], [1, "#000", .46]]), crGrad("k2ed", "v", [[0, "#3d4043"], [.18, "#222426"], [1, "#0d0e0f"]]), crGrad("k2top", "v", [[0, "#5d5236"], [1, "#b89d58"]]),
+  crGrad("k2hdl", "h", [[0, "#5f6166"], [.22, "#a3a5aa"], [.6, "#85878c"], [1, "#55575b"]]), crGrad("k2box", "v", [[0, "#7d8286", .5], [1, "#5b6064", .5]]),
+  // cubes of parallel slots: three hatched faces around each centre
+  `<pattern id="ID-k2vent" width="26" height="45" patternUnits="userSpaceOnUse"><path d="${[[0, 0], [26, 0], [13, 22.5], [0, 45], [26, 45]].map(([x, y]) => [.2, .45, .7, .95].map((t) => `M${x - 12} ${(y + 15 * t - 7).toFixed(1)}L${x - 1} ${(y + 15 * t - .6).toFixed(1)}M${x + 1} ${(y + 15 * t - .6).toFixed(1)}L${x + 12} ${(y + 15 * t - 7).toFixed(1)}M${(x + 13 * t - 1).toFixed(1)} ${(y - 7.5 * t - .8).toFixed(1)}l-11 -6.4`).join("")).join("")}" fill="none" stroke="#565b5f" stroke-width="1.5"/></pattern>`,
+].join("");
+/* print head of the K2 family, nozzle tip at (0, 0), w wide: grille in the grey cover, arch over the hot end */
+const crK2Head = (w, h) => {
+  const a = w / 2, y = (k) => (-h * (1 - k)).toFixed(1), slots = Array.from({ length: 10 }, (_, i) => `M${(-a * .68 + i * a * .151).toFixed(1)} ${y(.45)}V${y(.61)}`).join("");
+  return `<path d="M${-a + 3} -6H${a - 3}V0H${a - 9}L7 -1H-7L${-a + 9} 0H${-a + 3}Z" fill="#111213"/><path d="M${-a} ${y(.1)}Q${-a} ${y(0)} ${-a + 11} ${y(0)}H${a - 11}Q${a} ${y(0)} ${a} ${y(.1)}V-6Q${a} -3 ${a - 3} -3H10V-20Q10 -31 0 -31Q-10 -31 -10 -20V-3H${-a + 3}Q${-a} -3 ${-a} -6Z" fill="url(#ID-k2hd)"/><path d="M-10 -3V-20Q-10 -31 0 -31Q10 -31 10 -20V-3Z" fill="#0d0e0f"/><path d="M-6 -4V-20Q-6 -26 0 -26Q6 -26 6 -20V-4Z" fill="#35383a"/>
+<path d="M${-a} ${y(.1)}Q${-a} ${y(0)} ${-a + 11} ${y(0)}H${a - 11}Q${a} ${y(0)} ${a} ${y(.1)}V-6Q${a} -3 ${a - 3} -3H10V-20Q10 -31 0 -31Q-10 -31 -10 -20V-3H${-a + 3}Q${-a} -3 ${-a} -6Z" fill="url(#ID-k2hs)" stroke="#222426" stroke-width="1"/><path d="M${-a + 10} ${(-h + 1.6).toFixed(1)}H${a - 10}" stroke="#fff" stroke-opacity=".6" stroke-width="1.8" stroke-linecap="round"/><path d="M${-a + 1} ${y(.63)}H${a - 1}L${a - 4} ${y(.67)}H${-a + 4}Z" fill="#fff" fill-opacity=".26"/><path d="M-11.5 -4V-20Q-11.5 -32.5 0 -32.5Q11.500 -32.5 11.5 -20V-4" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="1.2"/>
+<path d="${slots}" stroke="#17191a" stroke-width="2"/><text x="${-a * .7}" y="${y(.32)}" font-size="7.6" font-weight="700" textLength="${a * 1.4}" lengthAdjust="spacingAndGlyphs" fill="#e9ebed">CREALITY</text>${pdNozzle(0, 2, 3)}`;
+};
+/* heated bed: gold plate, dark edge with its marks, two levelling knobs, arms to the rods (from x0 to x1); (x, y): left end and top, w wide, e thick */
+const crK2Bed = (x, y, w, e, x0, x1, name, size, k, cx) => `<path d="M${x0} ${y + e + 14}H${x + 34}V${y + e + 26}H${x0}ZM${x + w - 34} ${y + e + 14}H${x1}V${y + e + 26}H${x + w - 34}Z" fill="#1b1d1f"/>${[x + 26, x + w - 26].map((c) => `<path d="M${c - 5} ${y + e}h10v18h-10Z" fill="#4c5053"/><path d="M${c - 15} ${y + e + 18}h30l-4 14h-22Z" fill="#2a2d2f" stroke="#0c0d0e" stroke-width="1"/><path d="M${c - 9} ${y + e + 19}l2 12M${c - 3} ${y + e + 19}l1 12M${c + 3} ${y + e + 19}l-1 12M${c + 9} ${y + e + 19}l-2 12" stroke="#5b5f62" stroke-width="1.4"/>`).join("")}<path d="M${x + 60} ${y + e}H${x + w - 60}V${y + e + 7}H${x + 60}Z" fill="#0c0d0e"/>
+<path d="M${x + 12} ${y - 4}H${x + w - 12}L${x + w} ${y + 2}H${x}Z" fill="url(#ID-k2top)"/><rect x="${x}" y="${y + 1}" width="${w}" height="${e}" rx="3" fill="url(#ID-k2ed)" stroke="#050606" stroke-width="1"/><path d="M${x + 2} ${y + 1.6}H${x + w - 2}" stroke="#d9bd72" stroke-width="2"/>
+<text x="${x + 10}" y="${y + e * .5 + 5.4}" font-size="12" font-weight="700" fill="#c9ccce">${name}</text><path d="M${cx - 6} ${y + e * .5 + 5.6}L${cx} ${y + e * .5 - 4.4}L${cx + 6} ${y + e * .5 + 5.6}Z" fill="none" stroke="#b5b8ba" stroke-width="1.3" stroke-linejoin="round"/><text x="${x + w - 9}" y="${y + e * .5 + 4.2}" text-anchor="end" font-size="8.6" font-weight="600" fill="#a9acae">${size}</text>${pdPart(cx, y + 1, k)}`;
+/* cable chain and clear tube from the left (x, y) to the top of the head, d further right: they stretch with the head around their fixed end; w: half sweep, p: parked head */
+const crK2Chain = (x, y, d, dy, w, p) => `<g class="cr-reach" style="transform-origin:${x}px ${y}px;--ta:${(1 - w / d).toFixed(3)};--tb:${(1 + w / d).toFixed(3)};--tp:${(1 + p / d).toFixed(3)};--tc:${(1 - w * 1.6 / d).toFixed(3)};--td:${(1 + w * 1.6 / d).toFixed(3)}"><g transform="translate(${x} ${y})"><path d="M${d * .9} 18H${d * .22}Q2 18 2 6Q2 -5 ${d * .24} -5H${d * .8}" fill="none" stroke="#0c0d0e" stroke-width="13"/><path d="M${d * .9} 18H${d * .22}Q2 18 2 6Q2 -5 ${d * .24} -5H${d * .8}" fill="none" stroke="#4b4f52" stroke-width="10" stroke-dasharray="2 5"/><path d="M4 -34Q2 -12 ${d * .3} -13H${d * .8}Q${d} -13 ${d} ${dy}" fill="none" stroke="#7d8488" stroke-width="5"/><path d="M4 -34Q2 -12 ${d * .3} -13H${d * .8}Q${d} -13 ${d} ${dy}" fill="none" stroke="#e6eaec" stroke-width="2.8"/></g></g>`;
+const crK2Rod = (x, y0, y1, w = 6) => `<rect x="${x - w / 2}" y="${y0}" width="${w}" height="${y1 - y0}" fill="url(#ID-k2v)"/>`;
+const crK2Screw = (x, y0, y1) => `<path d="M${x} ${y0}V${y1}" stroke="#54595c" stroke-width="5"/><path d="M${x} ${y0}V${y1}" stroke="#1a1c1d" stroke-width="5" stroke-dasharray="1.8 2.8"/>`;
+/* purge chute on the rear wall: clear box on a dark funnel */
+const crK2Purge = (x, y, w, h) => `<path d="M${x + 4} ${y + h * .5}H${x + w - 2}L${x + w - 7} ${y + h}H${x + 11}Z" fill="#090a0b" stroke="#303437" stroke-width="1.2"/><rect x="${x}" y="${y}" width="${w}" height="${h * .52}" rx="5" fill="url(#ID-k2box)" stroke="#6b7074" stroke-opacity=".7" stroke-width="1.2"/><path d="M${x + 4} ${y + h * .27}H${x + w - 4}M${x + w * .55} ${y + h * .27}V${y + h * .5}" stroke="#25282a" stroke-width="2.4"/>`;
+/* gantry from x0 to x1: beam with the bright linear rail, belt under it, carriages on the side rails */
+const crK2Beam = (x0, x1, y, h) => `<path d="M${x0} ${y - 6}H${x0 + 25}V${y + h + 5}H${x0}ZM${x1 - 25} ${y - 6}H${x1}V${y + h + 5}H${x1 - 25}Z" fill="#141617" stroke="#3a3e41" stroke-width="1.2"/><rect x="${x0 + 14}" y="${y}" width="${x1 - x0 - 28}" height="${h}" fill="url(#ID-k2beam)"/><rect x="${x0 + 14}" y="${y + h * .22}" width="${x1 - x0 - 28}" height="${h * .15}" fill="url(#ID-crrod)"/><path d="M${x0 + 14} ${y + h * .8}H${x1 - 14}" stroke="#0a0b0b" stroke-width="${h * .16}"/><path d="M${x0 + 14} ${y + h * .8}H${x1 - 14}" stroke="#565b5e" stroke-width="${h * .1}" stroke-dasharray="1.5 2.5"/>`;
+/* glass door: dark printed border b wide, reflections, thin bright edge */
+const crK2Door = (x, y, w, h, r, b) => `<path d="M${x} ${y}h${w}v${h}h${-w}ZM${x + b} ${y + b + 3}V${y + h - b}H${x + w - b}V${y + b + 3}Z" fill="#090a0b" fill-opacity=".84" fill-rule="evenodd"/><path d="M${x + b} ${y + b + 3}H${x + w - b}V${y + h - b}H${x + b}Z" fill="#0b0f12" fill-opacity=".12"/><path d="M${x + b} ${y + b + 3}H${x + w * .42}L${x + w * .13} ${y + h - b}H${x + b}Z" fill="#fff" fill-opacity=".045"/><path d="M${x + w * .54} ${y + b + 3}H${x + w * .62}L${x + w * .33} ${y + h - b}H${x + w * .25}Z" fill="#fff" fill-opacity=".03"/><rect x="${x + 1.6}" y="${y + 1.6}" width="${w - 3.2}" height="${h - 3.2}" rx="${r - 1}" fill="none" stroke="#6d7174" stroke-opacity=".75" stroke-width="1.4"/>`;
+const crK2Lamp = (x, y, w, h) => `<path class="p1-lamp" d="M${x} ${y}H${x + w}V${y + h}H${x}Z" fill="url(#ID-k2lamp)"/>`;
+const crK2Led = (x, y, w) => `<rect x="${x}" y="${y}" width="${w}" height="4" rx="2" fill="#44484b"/><rect class="p1-lamp" x="${x}" y="${y}" width="${w}" height="4" rx="2" fill="#fff"/>`;
+const crK2Handle = (x, y, w, h) => `<rect x="${x + 2}" y="${y + 3}" width="${w}" height="${h}" rx="${w / 2}" fill="#000" fill-opacity=".5"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${w / 2}" fill="url(#ID-k2hdl)" stroke="#55585c" stroke-width="1"/>`;
+const crK2Fit = (w, h, cfs) => Math.min(128 / (h + (cfs ? 276 : 34)), 112 / w);
+const crCfsOn = (w) => `<g transform="translate(${w / 2 - 189.5} 0)">${crCfs()}</g>`;
+
+/* K2, 404 x 545: rounded corners, silver front in a grey rim, door with a narrow border */
+const crK2Fine = (cfs) => {
+  const s = crK2Fit(404, 545, cfs), k = 5.8, zh = 32 * k, zp = 30, nz = 205, by = nz + zh + zp, cx = 194, sw = 50, pk = 84;
+  return pdWrap(`cr-k2 cr-fine${cfs ? " cr-cfs" : ""}`, s, 60 - 202 * s, 133 - 545 * s, pdVars(zh, zp, sw, pk), 202 * s * 1.06, `
+${cfs ? crCfsOn(404) : ""}<path d="M28 534H66V541Q66 545 62 545H32Q28 545 28 541ZM338 534H376V541Q376 545 372 545H342Q338 545 338 541Z" fill="#232527"/><path d="M30 539H64M340 539H374" stroke="#56595c" stroke-width="1.6"/>
+<path d="M158 0L162 -8H246L250 0Z" fill="#a9acb1" stroke="#5c5f63" stroke-width="1"/><path d="M164 -7H244" stroke="#fff" stroke-opacity=".6" stroke-width="1.6"/>
+<rect class="cr-body" x="0" y="0" width="404" height="537" rx="36" fill="url(#ID-k2rim)"/><path d="M34 1.6H370" stroke="#c5c8cc" stroke-opacity=".6" stroke-width="2.4" stroke-linecap="round"/><rect x="10" y="8" width="384" height="521" rx="29" fill="url(#ID-k2fr)"/><rect x="10" y="8" width="384" height="521" rx="29" fill="url(#ID-k2fs)"/><path d="M36 9.6H368" stroke="#fff" stroke-opacity=".7" stroke-width="2" stroke-linecap="round"/>
+<path d="M0 111H22M382 111H404M0 508H22M382 508H404" stroke="#4d5054" stroke-opacity=".7" stroke-width="1.4"/>
+<text x="33" y="35" font-size="13" font-weight="700" textLength="70" lengthAdjust="spacingAndGlyphs" fill="#fff">CREALITY</text><rect x="107.5" y="24.6" width="17" height="10.8" rx="1.6" fill="#fff"/><text x="116" y="33.8" text-anchor="middle" font-size="10.4" font-weight="700" fill="#8f9298">K2</text>
+<rect x="22" y="46.6" width="360" height="471" rx="14" fill="#0a0b0c"/>
+<g clip-path="url(#ID-crwin)"><rect x="24" y="48.6" width="356" height="467" fill="url(#ID-k2in)"/><path d="M61 104H343V470H61Z" fill="url(#ID-k2bk)"/><path d="M36 62L61 104V470L36 505M368 62L343 104V470L368 505M61 470H343" fill="none" stroke="#454a4e" stroke-opacity=".7" stroke-width="1.4"/>
+<rect x="74" y="80" width="106" height="22" rx="4" fill="#1a1c1e" stroke="#3f4448" stroke-width="1.2"/><rect x="246" y="74" width="80" height="30" rx="4" fill="#1a1c1e" stroke="#3f4448" stroke-width="1.2"/><path d="M61 172H343" stroke="#3b4043" stroke-width="1.4"/>
+<path d="M38 196L58 206V392L38 420ZM366 196L346 206V392L366 420Z" fill="#060707" stroke="#303437" stroke-width="1.2"/>${crK2Purge(251, 170, 58, 92)}
+${crK2Rod(84, 162, 482)}${crK2Rod(320, 162, 482)}${crK2Screw(72, 162, 482)}${crK2Screw(332, 162, 482)}
+${crK2Lamp(24, 48.6, 356, 467)}${crK2Led(70, 64, 264)}
+<g class="pd-zbed">${crK2Bed(63.5, by, 277, 17, 40, 364, "K2", "260 × 260 × 260", k, cx)}</g>
+${crK2Rod(47, 170, 516, 7)}${crK2Rod(357, 170, 516, 7)}
+${crK2Beam(42, 362, 116, 44)}${crK2Chain(cx - 114, 92, 114, 8, sw, pk)}
+<g class="pd-x"><g transform="translate(${cx} ${nz - 2})">${crK2Head(45, 107)}</g></g>
+<rect class="pd-err" x="24" y="48.6" width="356" height="467"/>${crK2Door(24, 48.6, 356, 467, 13, 12)}</g>
+${crK2Handle(363, 217, 20, 103)}
+<path d="M250 28H360Q364 28 364 32L361 36H254Q248 36 247 30Z" fill="#000" fill-opacity=".34"/><rect x="247.5" y="-23" width="112" height="55" rx="7" fill="#5e6165"/>${crLcd(247, -27, 113, 55, 7, 28, "#9b9da1")}`,
+    CR_E3DEFS + CR_K2DEFS + (cfs ? CR_CFSDEFS : "") + pdClip("crwin", 24, 48.6, 356, 467, 13));
+};
+
+/* K2 Plus, 495 x 640: cut corners, high foot rail, wide door border, two grilles in the rear wall */
+const crK2Plus = (cfs) => {
+  const s = crK2Fit(495, 640, cfs), k = 7.3, zh = 32 * k, zp = 36, nz = 195, by = nz + zh + zp, cx = 238, sw = 66, pk = 95;
+  return pdWrap(`cr-k2 cr-k2p cr-fine${cfs ? " cr-cfs" : ""}`, s, 60 - 247.5 * s, 133 - 640 * s, pdVars(zh, zp, sw, pk), 247.5 * s * 1.06, `
+${cfs ? crCfsOn(495) : ""}<path d="M30 624H64L67 640H27ZM431 624H465L468 640H428Z" fill="#232527"/><path d="M29 630H65M430 630H466" stroke="#5a5d60" stroke-width="2"/>
+<path d="M201 0L204 -9H303L306 0Z" fill="#a4a6ab" stroke="#5c5f63" stroke-width="1"/><path d="M206 -8H301" stroke="#fff" stroke-opacity=".6" stroke-width="1.6"/>
+<path class="cr-body" d="M25 0H470L495 26V598L466 627H29L0 598V26Z" fill="url(#ID-k2rim)" stroke="#3c3e41" stroke-width="1"/><path d="M27 1.6H468" stroke="#c5c8cc" stroke-opacity=".6" stroke-width="2.4"/><path d="M30 9H465L484 29V592L461 616H34L11 592V29Z" fill="url(#ID-k2pf)"/><path d="M30 9H465L484 29V592L461 616H34L11 592V29Z" fill="url(#ID-k2fs)"/><path d="M12 30L31 10.4H464L483 30" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2"/><path d="M12 591L35 615H460L483 591" fill="none" stroke="#46484c" stroke-opacity=".7" stroke-width="1.6"/>
+<path d="M0 110H20M464 110H495M0 529H20M464 529H495" stroke="#4d5054" stroke-opacity=".7" stroke-width="1.5"/>
+<text x="25" y="40" font-size="16" font-weight="700" textLength="84" lengthAdjust="spacingAndGlyphs" fill="#fff">CREALITY</text><text x="25" y="53" font-size="11" font-weight="700" fill="#fff">K2</text><rect x="42" y="44.6" width="23" height="9.4" rx="1.4" fill="#fff" fill-opacity=".88"/><text x="53.5" y="52.2" text-anchor="middle" font-size="8" font-weight="700" fill="#85878d">PLUS</text>
+<rect x="18" y="57" width="448" height="528" rx="7" fill="#08090a"/>
+<g clip-path="url(#ID-crwin)"><rect x="20" y="59" width="444" height="524" fill="url(#ID-k2in)"/><path d="M76 118H408V532H76Z" fill="url(#ID-k2bk)"/><path d="M38 80L76 118V532L38 566M446 80L408 118V532L446 566M76 532H408" fill="none" stroke="#454a4e" stroke-opacity=".7" stroke-width="1.5"/><path d="M76 205H408M76 414H408" stroke="#3b4043" stroke-width="1.5"/>
+<rect x="132" y="282" width="106" height="112" rx="4" fill="#0c0d0e"/><rect x="132" y="282" width="106" height="112" rx="4" fill="url(#ID-k2vent)" stroke="#474c50" stroke-width="1.4"/><rect x="246" y="282" width="106" height="112" rx="4" fill="#0c0d0e"/><rect x="246" y="282" width="106" height="112" rx="4" fill="url(#ID-k2vent)" stroke="#474c50" stroke-width="1.4"/><circle cx="318" cy="434" r="3" fill="#8b9094"/>
+<path d="M40 208H56L62 216V286L56 294H40ZM40 474H56L62 482V528L56 536H40ZM444 208H428L422 216V286L428 294H444ZM444 474H428L422 482V528L428 536H444Z" fill="#070808" stroke="#34383b" stroke-width="1.2"/>${crK2Purge(304, 198, 58, 62)}
+${crK2Rod(98, 176, 545)}${crK2Rod(386, 176, 545)}${crK2Screw(110, 176, 545)}${crK2Screw(374, 176, 545)}
+${crK2Lamp(20, 59, 444, 524)}${crK2Led(84, 81, 316)}
+<g class="pd-zbed">${crK2Bed(58, by, 368, 21, 44, 440, "K2 PLUS", "350 × 350 × 350", k, cx)}</g>
+${crK2Rod(50, 176, 566, 8)}${crK2Rod(434, 176, 566, 8)}
+${crK2Beam(44, 440, 118, 50)}${crK2Chain(cx - 138, 100, 138, -8, sw, pk)}
+<g class="pd-x"><g transform="translate(${cx} ${nz - 2})">${crK2Head(52, 114)}</g></g>
+<rect class="pd-err" x="20" y="59" width="444" height="524"/>${crK2Door(20, 59, 444, 524, 6, 18)}</g>
+${crK2Handle(442, 271, 21, 104)}
+<path d="M340 50H458L462 54L456 59H346Z" fill="#000" fill-opacity=".34"/><rect x="338.5" y="-18" width="121" height="72" rx="4" fill="#5e6165"/>${crLcd(338, -23, 122, 73, 4, 30, "#97999c")}`,
+    CR_E3DEFS + CR_K2DEFS + (cfs ? CR_CFSDEFS : "") + pdClip("crwin", 20, 59, 444, 524, 6));
+};
+
 // the Ender printers have no lamp of their own: one is drawn only when `light` is set (light kit)
 const CR_MODELS = {
   __proto__: null,
-  k2: () => crK2({ ...CR_K2, cfs: true }), k2solo: () => crK2(CR_K2), k2pro: () => crK2({ ...CR_K2PRO, cfs: true }), k2prosolo: () => crK2(CR_K2PRO), k2plus: () => crK2({ ...CR_K2PLUS, cfs: true }), k2plussolo: () => crK2(CR_K2PLUS),
+  k2: () => crK2Fine(true), k2solo: () => crK2Fine(false), k2pro: () => crK2Pro(true), k2prosolo: () => crK2Pro(false), k2plus: () => crK2Plus(true), k2plussolo: () => crK2Plus(false),
   ender3v3: (c) => crV3(c.light), ender3v3plus: (c) => crV3Plus(c.light), ender3v3ke: (c) => crKe(c.light),
 };
 // "k2_svg", "Creality K2 Combo", "Creality K2 Pro", "Creality Ender-3 V3 KE"...
@@ -9553,6 +9636,11 @@ margin-top: 1.5px !important;
 @keyframes cr-reach { from { transform: scaleX(var(--ta)); } to { transform: scaleX(var(--tb)); } } @keyframes cr-reach-test { from { transform: scaleX(var(--tc)); } to { transform: scaleX(var(--td)); } }
 @keyframes cr-lean { from { transform: matrix(1, 0, var(--ta), 1, 0, 0); } to { transform: matrix(1, 0, var(--tb), 1, 0, 0); } } @keyframes cr-lean-test { from { transform: matrix(1, 0, var(--tc), 1, 0, 0); } to { transform: matrix(1, 0, var(--td), 1, 0, 0); } }
 @keyframes cr-probe { from { transform: scaleY(calc(1 - var(--zq) / var(--gl))); } to { transform: scaleY(calc(1 - var(--zq) * .2 / var(--gl))); } } @keyframes cr-up { from { transform: none; } to { transform: scaleY(calc(1 - var(--zn) / var(--gl))); } }
+.cr-led { fill: #1f6f78; } .active .cr-led { fill: #35c9d8; } .p1-sp.act .cr-led { fill: #c9fbff; } :is(.st-off, .st-unavailable) .cr-led { fill: #17191a; }
+.cr-dash { fill: none; stroke: #5b6064; stroke-width: 2; } .active .cr-dash { stroke: #e9ecee; } :is(.st-off, .st-unavailable) .cr-dash { stroke: #1d2022; }
+.cr-slot { fill: #8a9094; opacity: 0; } .active .cr-slot { fill: #f4f6f7; } .p1-sp.act .cr-slot { opacity: 1; } .st-off .p1-sp.act .cr-slot { opacity: 0; } .cr-cfs:has(.p1-sp.act) .cr-none { opacity: 0; }
+.k-printer_3d.st-self_test .cr-k2.cr-fine .object { opacity: 0; } .k-printer_3d.st-self_test .cr-k2.cr-fine .pd-zbed { transform: translateY(calc(var(--zh) * -.55)); animation: cr-home 2.6s ease-in-out infinite alternate; }
+@keyframes cr-home { from { transform: translateY(calc(var(--zh) * -.55)); } to { transform: translateY(calc(var(--zh) * -1 - var(--zp))); } }
 .no-anim .p3-pd, .no-anim .p3-pd * { transition: none !important; }
 @media (prefers-reduced-motion: reduce) { .wrap:not(.force-anim) .p3-pd, .wrap:not(.force-anim) .p3-pd * { transition: none !important; } }
 .ams { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(68px, 1fr)); gap: 6px; }

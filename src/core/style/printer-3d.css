@@ -159,6 +159,13 @@
 @keyframes cr-reach { from { transform: scaleX(var(--ta)); } to { transform: scaleX(var(--tb)); } } @keyframes cr-reach-test { from { transform: scaleX(var(--tc)); } to { transform: scaleX(var(--td)); } }
 @keyframes cr-lean { from { transform: matrix(1, 0, var(--ta), 1, 0, 0); } to { transform: matrix(1, 0, var(--tb), 1, 0, 0); } } @keyframes cr-lean-test { from { transform: matrix(1, 0, var(--tc), 1, 0, 0); } to { transform: matrix(1, 0, var(--td), 1, 0, 0); } }
 @keyframes cr-probe { from { transform: scaleY(calc(1 - var(--zq) / var(--gl))); } to { transform: scaleY(calc(1 - var(--zq) * .2 / var(--gl))); } } @keyframes cr-up { from { transform: none; } to { transform: scaleY(calc(1 - var(--zn) / var(--gl))); } }
+/* CFS: slot lights and slot number on its display follow the loaded slot */
+.cr-led { fill: #1f6f78; } .active .cr-led { fill: #35c9d8; } .p1-sp.act .cr-led { fill: #c9fbff; } :is(.st-off, .st-unavailable) .cr-led { fill: #17191a; }
+.cr-dash { fill: none; stroke: #5b6064; stroke-width: 2; } .active .cr-dash { stroke: #e9ecee; } :is(.st-off, .st-unavailable) .cr-dash { stroke: #1d2022; }
+.cr-slot { fill: #8a9094; opacity: 0; } .active .cr-slot { fill: #f4f6f7; } .p1-sp.act .cr-slot { opacity: 1; } .st-off .p1-sp.act .cr-slot { opacity: 0; } .cr-cfs:has(.p1-sp.act) .cr-none { opacity: 0; }
+/* self-test of the K2 and K2 Plus: empty plate, the bed homes under the nozzle */
+.k-printer_3d.st-self_test .cr-k2.cr-fine .object { opacity: 0; } .k-printer_3d.st-self_test .cr-k2.cr-fine .pd-zbed { transform: translateY(calc(var(--zh) * -.55)); animation: cr-home 2.6s ease-in-out infinite alternate; }
+@keyframes cr-home { from { transform: translateY(calc(var(--zh) * -.55)); } to { transform: translateY(calc(var(--zh) * -1 - var(--zp))); } }
 .no-anim .p3-pd, .no-anim .p3-pd * { transition: none !important; }
 @media (prefers-reduced-motion: reduce) { .wrap:not(.force-anim) .p3-pd, .wrap:not(.force-anim) .p3-pd * { transition: none !important; } }
 /* bobines AMS : une pastille par bobine (tous les modèles), la bobine active est entourée ; bouton caméra */
