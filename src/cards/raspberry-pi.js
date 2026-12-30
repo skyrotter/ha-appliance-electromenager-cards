@@ -46,8 +46,9 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
 /* halo du processeur : bleu au repos, rouge selon la température */
 .glow{opacity:0;transition:opacity .8s}
 .idle .glow,.running .glow,.busy .glow,.hot .glow{opacity:calc(.25 + var(--heat) * .65)}
-.glow stop{transition:stop-color .6s}
-.busy .glow stop{stop-color:#ffa31a}.hot .glow stop{stop-color:#ff3b30}
+/* le dégradé est dans <defs>, hors de .glow : il est visé par son id */
+#rp-glow stop{transition:stop-color .6s}
+.busy #rp-glow stop{stop-color:#ffa31a}.hot #rp-glow stop{stop-color:#ff3b30}
 .hot .glow{animation:rpglow 1.2s ease-in-out infinite}
 @keyframes rpglow{50%{opacity:.4}}
 /* LED rouge (alimentation) fixe, LED verte (activité) qui clignote plus vite avec le CPU */
@@ -85,6 +86,11 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
 .halogo{fill:none;stroke:var(--ha-ink,#18bcf2);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:opacity .6s}
 .halogo circle{fill:var(--ha-ink,#18bcf2);stroke:none}
 .off .halogo,.unavailable .halogo{opacity:.35}
+/* Pi 5 : voyant d'état unique (vert en marche, rouge à l'arrêt), reflet du capot, turbine du refroidisseur */
+.led5{fill:#3a2020;transition:fill .3s}.off .led5{fill:#ff3b30;filter:drop-shadow(0 0 1.4px #ff3b30)}
+.idle .led5,.running .led5,.busy .led5,.hot .led5{fill:#5df28a;filter:drop-shadow(0 0 1.4px #5df28a);animation:rpblink var(--act) steps(2) infinite}.idle .led5{animation-duration:2.4s}
+.idle .g5,.running .g5,.busy .g5,.hot .g5{animation-name:rpglint5}@keyframes rpglint5{0%,55%{transform:translateX(-14px)}100%{transform:translateX(38px)}}
+.fan-on .rotor5{animation:rpfan var(--fan,1s) linear infinite}@keyframes rpfan{to{transform:rotate(360deg)}}
 /* Pi 500 / 500+ : touches ; 500+ : rétroéclairage RGB (couleur selon la chaleur, vague plus rapide avec le CPU) */
 .kb-500 .key{fill:#fdfdfd;stroke:#c3c8cd;stroke-width:.6}
 .kb-plus .key{fill:#ffffff;stroke:#cfd4d9;stroke-width:.5}
@@ -200,7 +206,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
  <path class="uvb" d="M153 88 l-7 12 h5 l-2 10 l9 -14 h-5 l3 -8z"/>
 </svg>`;
   };
-  const MODELS = { pi4: { pwr: '#ff3b30' }, pi500: { pwr: '#ff3b30', kb: true }, pi500_plus: { pwr: '#ff3b30', kb: 'plus' }, ha_green: { pwr: '#f2f4f7', ha: true, name: 'Home Assistant Green' }, ha_yellow: { pwr: '#ff3b30', ha: true, name: 'Home Assistant Yellow' } };
+  const MODELS = { pi4: { pwr: '#ff3b30' }, pi5: { pwr: '#ff3b30' }, pi500: { pwr: '#ff3b30', kb: true }, pi500_plus: { pwr: '#ff3b30', kb: 'plus' }, ha_green: { pwr: '#f2f4f7', ha: true, name: 'Home Assistant Green' }, ha_yellow: { pwr: '#ff3b30', ha: true, name: 'Home Assistant Yellow' } };
   // entités update.* de l'intégration Supervisor, utilisées si elles existent et que la carte ne les fixe pas
   // unités de taille (disque en Go plutôt qu'en %)
   const SIZE = /^[kKMGT]i?B$/;
@@ -258,6 +264,81 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
  <path class="uvb" d="M126 124 l-7 12 h5 l-2 10 l9 -14 h-5 l3 -8z"/>
 </svg>`;
 
+  /* Raspberry Pi 5 (#1111), vue de dessus, dessiné en mm d'après le plan coté officiel (carte 85 × 56 mm, échelle 2,8) : USB en haut à droite, Ethernet
+     en bas à droite (l'inverse du Pi 4), bouton et voyant d'état à gauche, processeur sous capot, puce RP1, PCIe, connecteurs ventilateur et pile.
+     cooler : refroidisseur actif officiel (63,5 × 42,5 mm), ailettes à gauche, turbine à droite */
+  const R5 = (x, y, w, h, fill, extra = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" ${extra}/>`;
+  const PIN5 = Array.from({ length: 20 }, (_, i) => R5((8 + i * 2.54).toFixed(2), 1.75, 1.2, 1.2, '#c9a24a') + R5((8 + i * 2.54).toFixed(2), 4.25, 1.2, 1.2, '#c9a24a')).join('');
+  const FPC5 = (x, y, w, h) => { const v = h > w, n = Math.floor((v ? h : w) / 1); return `${R5(x, y, w, h, '#efe6d2', 'rx=".3"')}${v ? R5(x, y, w * .42, h, '#8a5a3c', 'rx=".3"') : ''}<g fill="#b8bcc0">${Array.from({ length: n - 1 }, (_, i) => R5(x + w * .62, (y + .7 + i).toFixed(2), w * .34, .45, 'inherit')).join('')}</g>`; };
+  const USB5 = (y, blue) => `${R5(70.9, y, 17.3, 14.8, 'url(#rp-met)', 'rx=".6" stroke="#6f777d" stroke-width=".35"')}<g fill="none" stroke="#7d868d" stroke-width=".5"><path d="M81.5 ${y + 2}h5v3.4h-5zM81.5 ${y + 9.4}h5v3.4h-5z"/></g>${R5(86.6, y + 1.2, 1.6, 5.4, blue ? '#2f77e8' : '#15181c')}${R5(86.6, y + 8.2, 1.6, 5.4, blue ? '#2f77e8' : '#15181c')}`;
+  const HDMI5 = (x) => `${R5(x, 49.2, 6.5, 7.9, 'url(#rp-met)', 'rx=".5" stroke="#6f777d" stroke-width=".35"')}${R5(x + 1.2, 54.6, 4.1, 1.6, '#222', 'rx=".4"')}`;
+  const COOLER5 = () => {
+    let fins = ''; for (let i = 0; i < 6; i++) for (let j = 0; j < 11; j++) fins += `<rect x="${(8.1 + i * 3.3).toFixed(1)}" y="${(8 + j * 3.6).toFixed(1)}" width="2" height="2.5" rx=".3"/>`;
+    const blades = Array.from({ length: 22 }, (_, i) => `<path d="M0 -5.6Q1.3 -7.4 .5 -9.1" transform="rotate(${(i * 360 / 22).toFixed(1)})"/>`).join('');
+    return `<g class="cool5"><path d="M7.4 7.1H61.6A2.6 2.6 0 0 1 64.2 9.7V35.4A2.6 2.6 0 0 1 61.6 38H47L38.5 47.2H8.6L6.4 49.4A3.2 3.2 0 0 1 1 46.2L7.4 39.4Z" fill="#000" opacity=".28" transform="translate(.7 .9)"/>
+   <path d="M7.4 7.1H61.6A2.6 2.6 0 0 1 64.2 9.7V35.4A2.6 2.6 0 0 1 61.6 38H47L38.5 47.2H8.6L6.4 49.4A3.2 3.2 0 0 1 1 46.2L7.4 39.4Z" fill="url(#rp-alu)" stroke="#8d969d" stroke-width=".35"/>
+   <g fill="#8f989f">${fins}</g><g fill="#f4f6f8" transform="translate(-.35 -.45)">${fins}</g>
+   <rect x="27.8" y="7.9" width="30" height="30" rx="1" fill="#24272b" stroke="#0f1113" stroke-width=".35"/><rect x="28.4" y="8.5" width="28.8" height="28.8" rx=".8" fill="none" stroke="#fff" stroke-opacity=".1" stroke-width=".4"/>
+   <g fill="#aeb6bd" stroke="#6f777d" stroke-width=".25"><circle cx="31.6" cy="10.4" r="1.5"/><circle cx="54.5" cy="11.2" r="1.5"/><circle cx="54.5" cy="35.2" r="1.5"/></g>
+   <circle cx="42.1" cy="22.5" r="10.6" fill="#0c0e10" stroke="#3b4046" stroke-width=".5"/>
+   <g transform="translate(42.1 22.5)"><g class="rotor5"><g fill="none" stroke="#6b737b" stroke-width=".75" stroke-linecap="round">${blades}</g><circle r="5.7" fill="#2f3338" stroke="#4a5057" stroke-width=".3"/><path d="M-3.4 -2.6A4.3 4.3 0 0 1 .6 -4.2" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width=".6" stroke-linecap="round"/></g></g>
+   <g fill="#fbfbfb" stroke="#b6bdc3" stroke-width=".3"><circle cx="3.6" cy="46.5" r="2.5"/><circle cx="61.3" cy="9.6" r="2.5"/></g>
+   <g fill="none" stroke-width=".7" stroke-linecap="round"><path d="M57.8 14C62 15 63 5 66 4.9" stroke="#e8483f"/><path d="M57.8 15.2C63 16 64 6.2 66 6" stroke="#f0c330"/><path d="M57.8 16.4C64 17 65 7.6 66 7" stroke="#2b2f34"/></g></g>`;
+  };
+  const SVG_PI5 = (label, ha, cooler) => `
+<svg viewBox="0 0 300 190" role="img" aria-label="${esc(label)}">
+ <defs>
+  <linearGradient id="rp-pcb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1fb16b"/><stop offset="1" stop-color="#0d8a4c"/></linearGradient>
+  <linearGradient id="rp-met" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3e7ea"/><stop offset="1" stop-color="#9aa3aa"/></linearGradient>
+  <linearGradient id="rp-alu" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dfe4e8"/><stop offset="1" stop-color="#aab3ba"/></linearGradient>
+  <linearGradient id="rp-lid" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eceeef"/><stop offset=".5" stop-color="#c3c8cb"/><stop offset="1" stop-color="#d9dcde"/></linearGradient>
+  <radialGradient id="rp-glow"><stop offset="0" stop-color="#2f9bff" stop-opacity=".7"/><stop offset="1" stop-color="#2f9bff" stop-opacity="0"/></radialGradient>
+  <radialGradient id="rp-shadow"><stop offset="0" stop-color="#000" stop-opacity=".4"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+  <linearGradient id="rp-gl" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <clipPath id="rp-sink"><rect x="24.5" y="24.7" width="17.1" height="17.1" rx=".8"/></clipPath>
+ </defs>
+ <ellipse cx="146" cy="182" rx="130" ry="7" fill="url(#rp-shadow)"/>
+ <ellipse class="glow" cx="${cooler ? 124 : 120}" cy="${cooler ? 90 : 111}" rx="${cooler ? 112 : 84}" ry="${cooler ? 78 : 66}" fill="url(#rp-glow)"/>
+ <path class="cable" d="M273 147 C 290 147 293 128 293 102"/>
+ <path class="pk d" d="M293 102 C 293 128 290 147 273 147"/>
+ <path class="pk u" d="M273 147 C 290 147 293 128 293 102"/>
+ <g transform="translate(28 18) scale(2.8)"><g class="board">
+  ${R5(-1.5, 22.4, 4, 11, '#2b2f34', 'rx=".4"')}
+  <rect width="85" height="56" rx="3" fill="url(#rp-pcb)" stroke="#0a6236" stroke-width=".5"/>
+  <g fill="none" stroke="#fff" stroke-opacity=".1" stroke-width=".3"><path d="M43 26h6l3-3M43 30h9M43 34h7l3-4M24 20l-5 3v10M45 14h7M30 43v5M38 43v5M58 30l4 3"/></g>
+  <g fill="#0b3d24" stroke="#d9b45a" stroke-width="1.1"><circle cx="3.5" cy="3.5" r="2.1"/><circle cx="61.5" cy="3.5" r="2.1"/><circle cx="3.5" cy="52.5" r="2.1"/><circle cx="61.5" cy="52.5" r="2.1"/></g>
+  <g fill="#0b3d24"><circle cx="3.5" cy="46.5" r="1.5"/><circle cx="61.5" cy="9.5" r="1.5"/></g>
+  ${R5(7.1, 1, 51, 5.4, '#1b1d20', 'rx=".4"')}${PIN5}
+  ${R5(7.1, 7.2, 10.6, 13.1, 'url(#rp-met)', 'rx=".5" stroke="#7d868d" stroke-width=".3"')}
+  ${R5(25.9, 12, 14.5, 10.1, '#1a1c1f', 'rx=".4"')}<circle cx="27.4" cy="13.5" r=".5" fill="#4a4f55"/>
+  <rect x="24.5" y="24.7" width="17.1" height="17.1" rx=".8" fill="url(#rp-lid)" stroke="#8a939a" stroke-width=".35"/><path d="M24.5 27.4H41.6M24.5 39.2H41.6" stroke="#9aa3aa" stroke-width=".35"/>
+  <text x="33" y="33" text-anchor="middle" font-family="sans-serif" font-size="2.1" fill="#7a838a">BROADCOM</text><text x="33" y="36" text-anchor="middle" font-family="sans-serif" font-size="1.7" fill="#7a838a">BCM2712</text>
+  <g clip-path="url(#rp-sink)"><g transform="skewX(-20)"><rect class="glint g5" x="26" y="22" width="9" height="24" fill="url(#rp-gl)"/></g></g>
+  ${R5(52.4, 15, 12, 12, '#1a1c1f', 'rx=".4"')}<text x="58.4" y="22" text-anchor="middle" font-family="sans-serif" font-size="2.6" font-weight="700" fill="#8b939b">RP1</text>
+  <rect x="61" y="29.6" width="6" height="6" rx=".3" fill="#24272b" transform="rotate(45 64 32.6)"/>
+  ${R5(8.1, 37.9, 6.2, 6.2, '#24272b', 'rx=".3"')}<g fill="#8f979e">${[[5.6, 32.6], [8.1, 32.6], [12.4, 32.6], [14.9, 32.6]].map(([x, y]) => R5(x, y, 2, 2.8, 'inherit', 'rx=".2"')).join('')}</g>
+  ${FPC5(1.2, 20.8, 3, 10.6)}${FPC5(47.1, 40, 3, 15.5)}${FPC5(53.4, 40, 3, 15.5)}
+  ${R5(16.9, 49.7, 4.2, 3, '#f1f1ec', 'rx=".3"')}${R5(29.6, 50.4, 5.5, 3.3, '#f1f1ec', 'rx=".3"')}${R5(65.4, .9, 2.8, 6.2, '#f1f1ec', 'rx=".3"')}
+  ${R5(65.4, 8.3, 4.2, 7.2, '#31353a', 'rx=".4"')}<g fill="#1b1d20">${R5(58.9, 44.1, 5.1, 4.9, 'inherit', 'rx=".3"')}</g><g fill="#c9a24a"><circle cx="60.3" cy="45.4" r=".6"/><circle cx="62.6" cy="45.4" r=".6"/><circle cx="60.3" cy="47.7" r=".6"/><circle cx="62.6" cy="47.7" r=".6"/></g>
+  <text x="${cooler ? 40 : 21}" y="${cooler ? 48.4 : 10.6}" font-family="sans-serif" font-size="${cooler ? 2.6 : 3}" font-weight="700" fill="#eefaf2" opacity=".95">${cooler ? '' : 'Raspberry Pi 5'}</text>
+  <!-- bas : USB-C, 2 × micro-HDMI ; droite : 2 × USB 2, 2 × USB 3 (bleu), Ethernet -->
+  ${R5(6.8, 50.1, 9, 7.2, 'url(#rp-met)', 'rx=".8" stroke="#6f777d" stroke-width=".35"')}${R5(8.2, 54.8, 6.2, 1.5, '#222', 'rx=".7"')}${HDMI5(22.6)}${HDMI5(36)}
+  ${USB5(1.6, false)}${USB5(19.6, true)}
+  ${R5(66.7, 37.9, 21.5, 16.2, 'url(#rp-met)', 'rx=".6" stroke="#6f777d" stroke-width=".35"')}${R5(85.6, 40.4, 2.6, 11.2, '#15181c', 'rx=".3"')}
+  <circle class="elk" cx="83.6" cy="40" r=".75"/><circle class="eac" cx="83.6" cy="52" r=".75"/>
+  <!-- bouton marche / arrêt -->
+  ${R5(.2, 35.3, 2.8, 4.6, 'url(#rp-met)', 'rx=".3" stroke="#6f777d" stroke-width=".25"')}${R5(-.7, 36.6, 1, 2, '#2b2f34', 'rx=".2"')}
+  ${cooler ? COOLER5() : ''}
+  ${ha ? (cooler ? HALOGO(33, 43.2, 2.6, 'style="--ha-ink:#1b86b4"') : `<circle cx="50" cy="33.4" r="4.4" fill="#f4f6f8" stroke="#0a6236" stroke-width=".3"/>${HALOGO(50, 33.6, 2.8)}`) : ''}
+ </g>
+ <!-- voyant d'état unique : vert et clignotant en marche, rouge à l'arrêt -->
+ <circle class="led5" cx="1.7" cy="42.9" r="1.5"/></g>
+ <!-- halo de chaleur, par-dessus la puce ou les ailettes -->
+ <ellipse class="glow" cx="${cooler ? 76 : 120.5}" cy="${cooler ? 92 : 111}" rx="${cooler ? 46 : 50}" ry="${cooler ? 62 : 48}" fill="url(#rp-glow)" pointer-events="none"/>
+ <g class="heatw">${cooler ? '<path d="M62 34 q-4 -6 0 -12 t0 -12"/><path d="M80 30 q-4 -6 0 -12 t0 -12"/><path d="M98 34 q-4 -6 0 -12 t0 -12"/>' : '<path d="M104 82 q-4 -6 0 -12 t0 -12"/><path d="M120 78 q-4 -6 0 -12 t0 -12"/><path d="M136 82 q-4 -6 0 -12 t0 -12"/>'}</g>
+ <path class="uvb" d="M54 150 l-7 12 h5 l-2 10 l9 -14 h-5 l3 -8z"/>
+</svg>`;
+
   // [clé, icône, option d'affichage, entité, barre (0 = non)]
   const TILES = [
     ['cpu', 'mdi:cpu-64-bit', 'show_cpu', 'entity_cpu', 1],
@@ -271,6 +352,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     ['data_up', 'mdi:upload', 'show_data_up', 'entity_data_up', 0],
     ['uptime', 'mdi:timer-outline', 'show_uptime', 'entity_uptime', 0],
     ['power', 'mdi:flash', 'show_power', 'entity_power_status', 0],
+    ['fan', 'mdi:fan', 'show_fan', 'entity_fan', 0],
     ['core', 'mdi:home-assistant', 'show_versions', 'entity_update_core', 0],
     ['os', 'mdi:harddisk', 'show_versions', 'entity_update_os', 0],
     ['supervisor', 'mdi:home-analytics', 'show_versions', 'entity_update_supervisor', 0],
@@ -327,6 +409,19 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const ch = window.applianceChanged(this, h, this._watch); this._hass = h; if (ch) this._render();
     }
     _model() { return MODELS[this._c.model] ? this._c.model : 'pi4'; }
+    _drawKey() { return `${this._model()}|${this._isHa()}|${this._c.active_cooler === true}`; }
+    // ventilateur (0 à 1) : entité en %, tr/min (8000 au maximum pour le refroidisseur officiel), fan ou on / off ; sinon paliers du Pi 5 selon la température
+    _fan(toC, tp, cpu) {
+      const id = this._c.entity_fan, s = this._st(id);
+      if (s) {
+        const a = s.attributes || {}, v = this._num(id), u = String(a.unit_of_measurement || '').toLowerCase();
+        if (/^(unavailable|unknown)$/.test(String(s.state))) return 0;
+        if (a.percentage != null && s.state !== 'off') return Math.min(1, Number(a.percentage) / 100);
+        return isNaN(v) ? (/^(on|true)$/i.test(String(s.state)) ? 0.6 : 0) : Math.max(0, Math.min(1, v / (u === '%' ? 100 : 8000)));
+      }
+      const t = toC(tp);
+      return isNaN(t) ? (cpu >= 70 ? 0.7 : cpu >= 30 ? 0.3 : 0) : t >= 75 ? 1 : t >= 67.5 ? 0.7 : t >= 60 ? 0.5 : t >= 50 ? 0.3 : 0;
+    }
     _isHa() { return this._c.home_assistant ?? !!MODELS[this._model()].ha; }
     // entités de la carte, complétées par les entités update.* du Supervisor (mode Home Assistant) ; objet stable tant qu'elles ne changent pas
     _resolve(h) {
@@ -390,7 +485,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
       root.innerHTML = `<style>${CSS}</style><ha-card>
         <div class="head"><div class="title" id="rptitle"></div><div class="badge" id="rpbadge"></div></div>
-        ${(() => { const m = this._model(), lbl = this._c.name || MODELS[m].name || this._t('name'); return m === 'ha_green' ? SVG_GREEN(lbl) : m === 'ha_yellow' ? SVG_YELLOW(lbl) : MODELS[m].kb ? SVG_KB(lbl, MODELS[m].kb === 'plus', this._isHa()) : SVG(lbl, this._isHa()); })()}
+        ${(() => { const m = this._model(), lbl = this._c.name || MODELS[m].name || this._t('name'); return m === 'ha_green' ? SVG_GREEN(lbl) : m === 'ha_yellow' ? SVG_YELLOW(lbl) : m === 'pi5' ? SVG_PI5(lbl, this._isHa(), this._c.active_cooler === true) : MODELS[m].kb ? SVG_KB(lbl, MODELS[m].kb === 'plus', this._isHa()) : SVG(lbl, this._isHa()); })()}
         <div class="alert" id="rpalert"></div>
         <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${esc(k)}"><div class="l"><ha-icon icon="${esc(ic)}"></ha-icon><span class="lbl"></span></div><div class="v"></div><div class="bar"><b></b></div></div>`).join('')}</div>
       </ha-card>`;
@@ -398,7 +493,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => {
         const t = TILES.find((x) => x[0] === el.dataset.k); this._more(this._e(t[3]));
       }));
-      this._root = root; this._card = root.querySelector('ha-card'); this._built = true; this._bm = `${this._model()}|${this._isHa()}`;
+      this._root = root; this._card = root.querySelector('ha-card'); this._built = true; this._bm = this._drawKey();
     }
     // mise à jour Home Assistant : version installée, dernière version, mise à jour disponible
     _upd(k) {
@@ -442,7 +537,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 
     _render() {
       this._resolve(this._hass);
-      if (!this._built || this._bm !== `${this._model()}|${this._isHa()}`) this._build();
+      if (!this._built || this._bm !== this._drawKey()) this._build();
       const c = this._c, r = this._root, card = this._card;
       const { st, cpu, ram, dsk, tp, alerts, uv } = this._compute();
       const on = st !== 'off' && st !== 'unavailable';
@@ -458,6 +553,9 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const heat = isNaN(tp.v) ? clamp(cpu / 100) * .6 : clamp((tt.toC(tp.v) - 40) / (tt.toC(this._tlim('temp_max', 80)) - 40));
       set('--cpu', on ? clamp(cpu / 100).toFixed(3) : 0); set('--heat', on ? heat.toFixed(3) : 0);
       set('--act', `${(1.2 - clamp(cpu / 100) * 1.05).toFixed(2)}s`);
+      // Pi 5 : vitesse de la turbine du refroidisseur actif
+      const fan = on ? this._fan(tt.toC, tp.v, cpu) : 0;
+      card.classList.toggle('fan-on', fan > 0); set('--fan', `${(1.9 - fan * 1.5).toFixed(2)}s`);
       // Pi 500+ : couleur des touches (bleu → orange → rouge avec la chaleur) et vitesse de la vague (CPU)
       set('--kc', `hsl(${Math.round(210 - heat * 210)} 95% 58%)`); set('--kw', `${(2.6 - clamp(cpu / 100) * 2).toFixed(2)}s`);
       set('--net-d', nd.toFixed(2)); set('--net-u', nu.toFixed(2));
@@ -477,6 +575,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         down: fmtNet(c.entity_net_down), up: fmtNet(c.entity_net_up), data_down: volume(c.entity_data_down), data_up: volume(c.entity_data_up),
         uptime: [this._dur(this._uptimeSec(c.entity_uptime)), ''], power: [pow == null ? '--' : this._t(pow ? 'undervoltage_short' : 'power_ok'), ''],
       };
+      const fe = this._st(c.entity_fan), fp = fe && (fe.attributes || {}).percentage, fv = this._num(c.entity_fan);
+      V.fan = fp != null ? [this._fmt(fe.state === 'off' ? 0 : Number(fp), 0), '%'] : isNaN(fv) ? [fe && this._hass.formatEntityState ? this._hass.formatEntityState(fe) : fe ? String(fe.state) : '--', ''] : [this._fmt(fv, 0), this._unit(c.entity_fan, '')];
       const U = {};
       for (const [k, e] of [['core', 'entity_update_core'], ['os', 'entity_update_os'], ['supervisor', 'entity_update_supervisor']]) {
         const u = this._upd(e); U[k] = u;
@@ -535,7 +635,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         ...window.applianceTileFields(this._hass),
         ent('entity'), ent('entity_cpu', 'sensor'), ent('entity_cpu_temp', 'sensor'), ent('entity_ram', 'sensor'), ent('entity_ram_free', 'sensor'), ent('entity_disk', 'sensor'), ent('entity_disk_total', 'sensor'),
         ent('entity_net_down', 'sensor'), ent('entity_net_up', 'sensor'), ent('entity_data_down', 'sensor'), ent('entity_data_up', 'sensor'), ent('entity_uptime', 'sensor'),
-        ent('entity_power_status'),
+        ent('entity_power_status'), { name: 'active_cooler', selector: { boolean: {} } }, ent('entity_fan', ['sensor', 'fan', 'number', 'binary_sensor']),
         ent('entity_update_core', 'update'), ent('entity_update_os', 'update'), ent('entity_update_supervisor', 'update'),
         { name: 'extra_tiles', selector: { object: {} } },
         ...(window.applianceControlFields || []), // extra_controls (#1027)
@@ -545,7 +645,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [
           bool('show_status'), bool('compact', false), bool('show_cpu'), bool('show_temp'), bool('show_ram'), bool('show_ram_free'), bool('show_disk'), bool('show_down'), bool('show_up'),
-          bool('show_data_down'), bool('show_data_up'), bool('show_uptime'), bool('show_power'), bool('animations'),
+          bool('show_data_down'), bool('show_data_up'), bool('show_uptime'), bool('show_fan'), bool('show_power'), bool('animations'),
           bool('home_assistant', false), bool('show_versions'), bool('update_alert'),
         ] },
       ];

@@ -2006,7 +2006,8 @@
     "show_effects": "Прикажи мени ефеката",
     "show_effect": "Прикажи тренутни ефекат",
     "entity_diy_scene": "DIY сцена",
-    "entity_temps": "Сонде температуре (листа: entity, name, max)"
+    "entity_temps": "Сонде температуре (листа: entity, name, max)",
+    "active_cooler": "Уграђен активни хладњак (Raspberry Pi 5)"
   },
   "light": {
     "white_warm": "Топла бела",
@@ -3572,7 +3573,9 @@
     "f_update_alert": "Упозори када је доступно ажурирање",
     "f_entity_update_core": "Ажурирање за Home Assistant Core",
     "f_entity_update_os": "Ажурирање за Home Assistant OS",
-    "f_entity_update_supervisor": "Ажурирање за Supervisor"
+    "f_entity_update_supervisor": "Ажурирање за Supervisor",
+    "fan": "Вентилатор",
+    "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
     "name": "Zigbee координатор",

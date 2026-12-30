@@ -2006,7 +2006,8 @@
     "show_effects": "Effektmenü anzeigen",
     "show_effect": "Aktuellen Effekt anzeigen",
     "entity_diy_scene": "Eigene Szene",
-    "entity_temps": "Temperaturfühler (Liste: entity, name, max)"
+    "entity_temps": "Temperaturfühler (Liste: entity, name, max)",
+    "active_cooler": "Aktiver Kühler montiert (Raspberry Pi 5)"
   },
   "light": {
     "white_warm": "Warmweiß",
@@ -4647,7 +4648,9 @@
     "f_update_alert": "Warnung bei verfügbarem Update",
     "f_entity_update_core": "Update Home Assistant Core",
     "f_entity_update_os": "Update Home Assistant OS",
-    "f_entity_update_supervisor": "Update Supervisor"
+    "f_entity_update_supervisor": "Update Supervisor",
+    "fan": "Lüfter",
+    "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
     "name": "Zigbee-Koordinator",
