@@ -2020,7 +2020,14 @@
     "show_effect": "Show the current effect",
     "entity_diy_scene": "DIY scene",
     "entity_temps": "Temperature probes (list: entity, name, max)",
-    "active_cooler": "Active Cooler fitted (Raspberry Pi 5)"
+    "active_cooler": "Active Cooler fitted (Raspberry Pi 5)",
+    "mantel_finish": "Mantel finish",
+    "finish_white": "White",
+    "finish_walnut": "Walnut",
+    "finish_oak": "Oak",
+    "finish_gray": "Gray",
+    "finish_black": "Black",
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (photo)"
   },
   "light": {
     "white_warm": "Warm white",
