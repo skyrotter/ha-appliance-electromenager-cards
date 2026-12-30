@@ -50,6 +50,8 @@ shortcuts:
 | `shortcut_colors` | `false`: no colour on the icons of the shortcuts |
 | `channel_mode`, `channel_delay` | `channel` (the integration tunes the channel) or `keys` (digits sent one after the other in a single call, `channel_delay` ms apart, default 800). Default: `keys` with SamsungTV Smart, `channel` otherwise |
 
+With one of `screen: source`, `show_navigation` or `shortcuts`, the TV is larger and centred above the tiles. `tiles_position` or `illustration_position` puts it elsewhere.
+
 Keys are known for Samsung (official integration and **SamsungTV Smart** from HACS, which uses `play_media` with `send_key`), LG webOS, Android TV Remote, Android Debug Bridge, Sony Bravia, Philips, Roku and Apple TV.
 
 **Ambilight** (optional): a moving multi-colour glow behind the TV, in step with the animated screen. It shows only when the TV is on and the light is on. It suits a Philips Ambilight as well as a Hue, Govee or WLED strip.

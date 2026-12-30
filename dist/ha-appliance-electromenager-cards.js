@@ -6594,6 +6594,10 @@ ApplianceCardBase.prototype._tvPadHtml = function (off, unavailable) {
 ApplianceCardBase.prototype._tvScreen = function (m) {
   const c = this._config, il = this.shadowRoot.querySelector(".illus");
   if (!il || !il.querySelector(".tv-content")) return;
+  // en télécommande, la télé est au milieu et plus grande, tuiles dessous (sauf position choisie par l'utilisateur ou layout: split)
+  const big = (c.screen === "source" || c.show_navigation === true || tvShortcuts(c).length > 0) && !c.tiles_position && !c.illustration_position && c.layout !== "split";
+  if (big) { this.setAttribute("tiles-pos", "bottom"); il.querySelector("svg").setAttribute("viewBox", "0 23 120 93"); } // même centre que l'écran, sans le vide au-dessus et en dessous
+  this.shadowRoot.getElementById("wrap").classList.toggle("tv-big", big);
   let el = il.querySelector(".tv-src");
   const a = c.screen === "source" && m.status === "screen_on" && m.main && domainOf(c.entity) === "media_player" ? m.main.attributes || {} : null;
   const src = a && (a.app_name || a.source), inf = src ? this._srcInfo(src) : null;
@@ -10213,6 +10217,9 @@ background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--sc, #5b7
 .tv-boot ~ .tv-src { animation: tv-reveal 3.2s both; }
 .layout-split .tv-src { width: 110%; }
 @keyframes tv-src-in { from { opacity: 0; } } @keyframes tv-src-pop { 50% { transform: scale(1.06); } }
+.k-tv.tv-big .illus { width: calc(min(100cqw - 8px, 260px) * var(--illus-scale, 1)); max-width: calc(100% - 8px); aspect-ratio: 120 / 93; }
+.k-tv.tv-big .right-col, .k-tv.tv-big .head { justify-self: stretch; width: 100%; }
+.k-tv.tv-big .stats { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); }
 .tv-sc, .tv-nav { grid-column: 1 / -1; }
 .tv-sc { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 2px; }
 .k-tv .tv-scb { width: 44px; height: 44px; padding: 0; border-radius: 50%; color: var(--sc, var(--primary-text-color)); overflow: hidden; } .k-tv .tv-scb ha-icon { --mdc-icon-size: 24px; }

@@ -86,6 +86,10 @@ ApplianceCardBase.prototype._tvPadHtml = function (off, unavailable) {
 ApplianceCardBase.prototype._tvScreen = function (m) {
   const c = this._config, il = this.shadowRoot.querySelector(".illus");
   if (!il || !il.querySelector(".tv-content")) return;
+  // en télécommande, la télé est au milieu et plus grande, tuiles dessous (sauf position choisie par l'utilisateur ou layout: split)
+  const big = (c.screen === "source" || c.show_navigation === true || tvShortcuts(c).length > 0) && !c.tiles_position && !c.illustration_position && c.layout !== "split";
+  if (big) { this.setAttribute("tiles-pos", "bottom"); il.querySelector("svg").setAttribute("viewBox", "0 23 120 93"); } // même centre que l'écran, sans le vide au-dessus et en dessous
+  this.shadowRoot.getElementById("wrap").classList.toggle("tv-big", big);
   let el = il.querySelector(".tv-src");
   const a = c.screen === "source" && m.status === "screen_on" && m.main && domainOf(c.entity) === "media_player" ? m.main.attributes || {} : null;
   const src = a && (a.app_name || a.source), inf = src ? this._srcInfo(src) : null;

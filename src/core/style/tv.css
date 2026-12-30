@@ -79,6 +79,9 @@
 .tv-boot ~ .tv-src { animation: tv-reveal 3.2s both; }
 .layout-split .tv-src { width: 110%; }
 @keyframes tv-src-in { from { opacity: 0; } } @keyframes tv-src-pop { 50% { transform: scale(1.06); } }
+.k-tv.tv-big .illus { width: calc(min(100cqw - 8px, 260px) * var(--illus-scale, 1)); max-width: calc(100% - 8px); aspect-ratio: 120 / 93; }
+.k-tv.tv-big .right-col, .k-tv.tv-big .head { justify-self: stretch; width: 100%; }
+.k-tv.tv-big .stats { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); }
 /* raccourcis ronds, puis pavé : haut ; gauche OK droite ; retour bas accueil */
 .tv-sc, .tv-nav { grid-column: 1 / -1; }
 .tv-sc { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 2px; }
