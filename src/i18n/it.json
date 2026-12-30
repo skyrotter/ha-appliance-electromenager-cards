@@ -241,6 +241,8 @@
     "printing": "Stampa in corso",
     "paused": "In pausa",
     "failed": "Non riuscita",
+    "self_test": "Autotest",
+    "stopped": "Interrotta",
     "progress": "Avanzamento",
     "nozzle": "Ugello",
     "bed": "Piano",
@@ -430,6 +432,8 @@
     "switch1": "Nintendo Switch",
     "switch_oled": "Nintendo Switch OLED",
     "ps4": "PlayStation 4",
+    "xbox_series_x": "Xbox Series X",
+    "xbox_series_s": "Xbox Series S",
     "ps_rest": "Modalità riposo",
     "ps_gaming": "In gioco",
     "switch2": "Nintendo Switch 2",
@@ -628,7 +632,10 @@
     "f_camera": "Telecamera",
     "pages_printed": "Pagine",
     "f_page_counter": "Sensore del contatore pagine",
-    "ams_unknown": "Sconosciuto"
+    "ams_unknown": "Sconosciuto",
+    "f_ambilight": "Entità Ambilight (luce dietro la TV)",
+    "f_ambilight_sides": "Lati dell'Ambilight",
+    "f_ambilight_mode": "Colori dell'Ambilight"
   },
   "aquarium": {
     "power": "Potenza",
@@ -2133,6 +2140,8 @@
     "model_t6": "Termostato Honeywell Home T6",
     "model_bht6000": "Termostato Tuya BHT6000 (rotondo, schermo nero)",
     "model_vitotrol": "Termostato Viessmann Vitotrol 200",
+    "model_easycontrol": "Termostato Bosch EasyControl CT200 (nero)",
+    "model_easycontrol_white": "Termostato Bosch EasyControl CT200 (bianco)",
     "model_atlantic_io": "Termostato Atlantic io (quadrato, Zone Control)",
     "model_atlantic_io2": "Termostato Atlantic io (verticale, manopola)",
     "model_classic": "Testa termostatica (classica)",
@@ -2529,7 +2538,11 @@
     "disk_full": "Disco quasi pieno",
     "ram_full": "Memoria satura",
     "d": "g",
-    "model_rack_4u": "Server rack 4U (24 vani)"
+    "model_rack_4u": "Server rack 4U (24 vani)",
+    "space_used": "{v} usati",
+    "space_free": "{v} liberi",
+    "space_total": "{v} totali",
+    "byte": "B"
   },
   "nas": {
     "model_generic_1": "NAS generico (1 alloggiamento)",
@@ -3094,7 +3107,9 @@
       "unknown": "Data sconosciuta",
       "moved": "spostato (giorno festivo)",
       "warn_no_holiday_calendar": "Nessun calendario dei giorni festivi trovato: aggiungi l'integrazione Holiday",
-      "warn_no_workday_calendar": "Nessun calendario dei giorni lavorativi trovato: aggiungi l'integrazione Workday"
+      "warn_no_workday_calendar": "Nessun calendario dei giorni lavorativi trovato: aggiungi l'integrazione Workday",
+      "out": "Fuori",
+      "out_txt": "Fuori, pronto per la raccolta ✅"
     },
     "editor": {
       "labels": {
@@ -3124,7 +3139,9 @@
         "show_status": "Testo di stato",
         "theme_background": "Sfondo del tema HA",
         "full_color": "Bidone interamente colorato",
-        "language": "Lingua"
+        "language": "Lingua",
+        "entity_out": "Entità «bidone fuori»",
+        "out_state": "Stato che significa «fuori» (predefinito: on)"
       },
       "helpers": {
         "entity": "Sensore, calendario o input_datetime con il prossimo ritiro. Lascia vuoto per usare la pianificazione qui sotto.",
@@ -3135,7 +3152,8 @@
         "holiday_calendar": "Calendario dell'integrazione Holiday. Se vuoto, viene trovato automaticamente.",
         "workday_calendar": "Calendario dell'integrazione Workday, usato da «giorno lavorativo successivo». Se vuoto, viene trovato automaticamente.",
         "hour": "Ora in cui passa il camion; dopo, il bidone appare svuotato.",
-        "interval": "Usato solo con un sensore, per stimare il livello di riempimento."
+        "interval": "Usato solo con un sensore, per stimare il livello di riempimento.",
+        "entity_out": "Interruttore, input_boolean o sensore: quando è attivo, la scheda mostra «Fuori» dal giorno prima fino al passaggio del camion."
       },
       "options": {
         "container": {
@@ -4910,6 +4928,40 @@
     "f_alarm": "Allarme (sensore binario)",
     "f_fire": "Allerta fuoco (evento o sensore binario)",
     "f_ink_alert": "Avviso inchiostro sotto",
+    "f_show": "Mostra: {v}"
+  },
+  "heat_recovery": {
+    "name": "VMC a doppio flusso",
+    "boost": "Boost",
+    "bypass": "Bypass",
+    "defrost": "Sbrinamento",
+    "outdoor": "Aria esterna",
+    "supply": "Aria immessa",
+    "extract": "Aria estratta",
+    "exhaust": "Aria espulsa",
+    "efficiency": "Rendimento",
+    "supply_fan": "Vent. mandata",
+    "extract_fan": "Vent. estrazione",
+    "filter_ok": "OK",
+    "filter_bad": "Da cambiare",
+    "fault": "Guasto",
+    "mode": "Modalità",
+    "speed": "Velocità",
+    "on_off": "Acceso / spento",
+    "f_entity": "Unità di ventilazione (fan, climate, interruttore, stato…)",
+    "f_fan_max": "Valore massimo dei ventilatori (nell'unità del sensore)",
+    "f_labels": "Nome di ogni flusso d'aria",
+    "f_temp": "Temperatura: {v}",
+    "off": "Spento",
+    "run": "In funzione",
+    "co2": "CO₂",
+    "f_filter_alert": "Avviso filtro sotto",
+    "unavailable": "Non disponibile",
+    "humidity": "Umidità",
+    "filter": "Filtro",
+    "filter_low": "Sostituire il filtro",
+    "power": "Potenza",
+    "energy": "Energia",
     "f_show": "Mostra: {v}"
   }
 }

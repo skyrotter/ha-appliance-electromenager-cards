@@ -241,6 +241,8 @@
     "printing": "Druckt",
     "paused": "Pausiert",
     "failed": "Fehlgeschlagen",
+    "self_test": "Selbsttest",
+    "stopped": "Gestoppt",
     "progress": "Fortschritt",
     "nozzle": "Düse",
     "bed": "Druckbett",
@@ -430,6 +432,8 @@
     "switch1": "Nintendo Switch",
     "switch_oled": "Nintendo Switch OLED",
     "ps4": "PlayStation 4",
+    "xbox_series_x": "Xbox Series X",
+    "xbox_series_s": "Xbox Series S",
     "ps_rest": "Ruhemodus",
     "ps_gaming": "Im Spiel",
     "switch2": "Nintendo Switch 2",
@@ -628,7 +632,10 @@
     "f_camera": "Kamera",
     "pages_printed": "Seiten",
     "f_page_counter": "Sensor des Seitenzählers",
-    "ams_unknown": "Unbekannt"
+    "ams_unknown": "Unbekannt",
+    "f_ambilight": "Ambilight-Entität (Licht hinter dem Fernseher)",
+    "f_ambilight_sides": "Ambilight-Seiten",
+    "f_ambilight_mode": "Ambilight-Farben"
   },
   "aquarium": {
     "power": "Leistung",
@@ -2143,6 +2150,8 @@
     "dur_default": "Standard",
     "resume": "Zurück zum Zeitplan",
     "model_vitotrol": "Viessmann Vitotrol 200 Thermostat",
+    "model_easycontrol": "Bosch EasyControl CT200 Thermostat (schwarz)",
+    "model_easycontrol_white": "Bosch EasyControl CT200 Thermostat (weiß)",
     "model_atlantic_io": "Atlantic io Thermostat (quadratisch, Zone Control)",
     "model_atlantic_io2": "Atlantic io Thermostat (vertikal, Drehrad)",
     "cold_alert": "Raum seit Langem {d} unter der Solltemperatur: Heizkörper prüfen (Luft, Ventil)",
@@ -2599,7 +2608,11 @@
     "disk_full": "Festplatte fast voll",
     "ram_full": "Speicher ausgelastet",
     "d": "T",
-    "model_rack_4u": "4-HE-Rackserver (24 Schächte)"
+    "model_rack_4u": "4-HE-Rackserver (24 Schächte)",
+    "space_used": "{v} belegt",
+    "space_free": "{v} frei",
+    "space_total": "{v} gesamt",
+    "byte": "B"
   },
   "nas": {
     "model_generic_1": "Allgemeines NAS (1 Schacht)",
@@ -3410,7 +3423,9 @@
       "unknown": "Unbekanntes Datum",
       "moved": "verschoben (Feiertag)",
       "warn_no_holiday_calendar": "Kein Feiertagskalender gefunden: Integration „Holiday“ hinzufügen",
-      "warn_no_workday_calendar": "Kein Arbeitstagkalender gefunden: Integration „Workday“ hinzufügen"
+      "warn_no_workday_calendar": "Kein Arbeitstagkalender gefunden: Integration „Workday“ hinzufügen",
+      "out": "Draußen",
+      "out_txt": "Draußen, bereit zur Abholung ✅"
     },
     "editor": {
       "labels": {
@@ -3440,7 +3455,9 @@
         "show_status": "Statustext",
         "theme_background": "HA-Theme-Hintergrund",
         "full_color": "Komplett eingefärbte Tonne",
-        "language": "Sprache"
+        "language": "Sprache",
+        "entity_out": "Entität „Tonne steht draußen“",
+        "out_state": "Zustand für „draußen“ (Standard: on)"
       },
       "helpers": {
         "entity": "Sensor, Kalender oder input_datetime mit der nächsten Abholung. Leer lassen, um den Plan unten zu verwenden.",
@@ -3451,7 +3468,8 @@
         "holiday_calendar": "Kalender der Integration „Holiday“. Wird automatisch gefunden, wenn leer.",
         "workday_calendar": "Kalender der Integration „Workday“, verwendet von „nächster Arbeitstag“. Wird automatisch gefunden, wenn leer.",
         "hour": "Uhrzeit, zu der das Müllauto kommt; danach gilt die Tonne als geleert.",
-        "interval": "Nur mit einer Sensor-Entität, zur Schätzung des Füllstands."
+        "interval": "Nur mit einer Sensor-Entität, zur Schätzung des Füllstands.",
+        "entity_out": "Schalter, input_boolean oder Sensor: Wenn aktiv, zeigt die Karte vom Vortag bis zur Abholung „Draußen“."
       },
       "options": {
         "container": {
@@ -4910,6 +4928,40 @@
     "f_alarm": "Alarm (Binärsensor)",
     "f_fire": "Feueralarm (Ereignis oder Binärsensor)",
     "f_ink_alert": "Tintenwarnung unter",
+    "f_show": "Anzeigen: {v}"
+  },
+  "heat_recovery": {
+    "name": "Lüftung mit Wärmerückgewinnung",
+    "boost": "Boost",
+    "bypass": "Bypass",
+    "defrost": "Abtauen",
+    "outdoor": "Außenluft",
+    "supply": "Zuluft",
+    "extract": "Abluft",
+    "exhaust": "Fortluft",
+    "efficiency": "Wirkungsgrad",
+    "supply_fan": "Zuluftventilator",
+    "extract_fan": "Abluftventilator",
+    "filter_ok": "OK",
+    "filter_bad": "Wechseln",
+    "fault": "Störung",
+    "mode": "Modus",
+    "speed": "Stufe",
+    "on_off": "Ein / aus",
+    "f_entity": "Lüftungsgerät (fan, climate, Schalter, Zustand…)",
+    "f_fan_max": "Höchstwert der Ventilatoren (in der Einheit des Sensors)",
+    "f_labels": "Name jedes Luftstroms",
+    "f_temp": "Temperatur: {v}",
+    "off": "Aus",
+    "run": "Läuft",
+    "co2": "CO₂",
+    "f_filter_alert": "Filteralarm unter",
+    "unavailable": "Nicht verfügbar",
+    "humidity": "Luftfeuchtigkeit",
+    "filter": "Filter",
+    "filter_low": "Filter wechseln",
+    "power": "Leistung",
+    "energy": "Energie",
     "f_show": "Anzeigen: {v}"
   }
 }

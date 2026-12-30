@@ -6,6 +6,14 @@ const swModelKey = (c) => String((c && c.model) || "").toLowerCase().replace(/[^
 const isSwitchOled = (c) => /^(nintendo)?(switch)?oled$/.test(swModelKey(c));
 // PlayStation 4 (carte ps5, option model: ps4)
 const isPs4 = (c) => /^(sony)?(playstation|ps)4(slim|pro)?$/.test(swModelKey(c));
+// Xbox Series X and S (xbox_one card, option model: series_x, series_x_white, series_x_galaxy, series_x_halo, series_x_25, series_s,
+// series_s_black): "x", "x_white"… or null for the One S
+const xsModel = (c) => {
+  const [, m, e] = swModelKey(c).match(/^(?:microsoft)?(?:xbox)?(?:series|xs)([xs])(.*)$/) || [];
+  if (m === "s") return /black/.test(e) ? "s_black" : "s";
+  return m ? (/white|digital/.test(e) ? "x_white" : /galaxy/.test(e) ? "x_galaxy" : /halo/.test(e) ? "x_halo" : /25/.test(e) ? "x_25" : "x") : null;
+};
+const isSeriesX = (c) => (xsModel(c) || "")[0] === "x";
 const isSwitch1 = (c) => /^(nintendo)?switch1?$/.test(swModelKey(c)) || isSwitchOled(c);
 const DEFS = `
 <linearGradient id="ID-body" x1="0" x2="1"><stop offset="0" stop-color="#eef1f4"/><stop offset=".5" stop-color="#ffffff"/><stop offset="1" stop-color="#d4d9df"/></linearGradient>
