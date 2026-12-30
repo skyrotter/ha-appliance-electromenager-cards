@@ -876,7 +876,7 @@ class PoubelleCard extends HTMLElement {
   _build() {
     const c = this._c, s = Number(c.scale), hr = Number(c.headroom ?? 70), B = PB_BINS[this._bin];
     const color = cssSafe(c.color) || B.color;
-    const content = PB_CONTENT[CONTENT_ALIASES[c.content] || c.content] || PB_CONTENT[this._uk?.content || B.content];
+    const content = PB_CONTENT[CONTENT_ALIASES[c.content] || c.content] || PB_CONTENT[this._uk?.content || (this._uk && this._bin === 'green' ? (c.full_color || c.body_color === 'green' ? 'rubbish' : 'recycling') : B.content)]; // UK: a plain green bin is general waste, a green lid recycling
     // full_color : tout le bac prend la couleur (et pas seulement le couvercle). Une couche de la couleur,
     // découpée à la forme du corps, colorise le gris en gardant ses ombres et ses reflets (mix-blend-mode: color).
     const img = String(c.image || '').trim();

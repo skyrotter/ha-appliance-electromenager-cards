@@ -62,7 +62,18 @@ The containers UK councils hand out, seen straight from the front:
 | `food_caddy` | outdoor food waste caddy of 23 litres | `bin` for all of it. With `body_color`, `bin` is the lid only |
 | `recycling_box` | kerbside box of 55 litres | `bin` for the box, with a black lid. With `body_color`, `bin` is the lid |
 
-`body_color` takes the same names as `bin`, or any CSS colour. Colours mean different things in each council, so set `content` to what goes in yours.
+`body_color` takes the same names as `bin`, or any CSS colour. Colours mean different things in each council, so set `content` to what goes in yours. General waste is a plain green bin in some councils, black or grey in others:
+```yaml
+type: custom:appliance-poubelle-card
+container: uk_bin
+bin: green
+full_color: true          # the whole bin, not just the lid
+name: General waste
+content: rubbish
+days: [tuesday]
+hour: 7
+```
+Without `content`, a plain green UK bin holds rubbish and one with only a green lid holds recycling.
 
 ![UK bins, food caddies and recycling boxes](../uk-bins.webp)
 

@@ -3988,6 +3988,8 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const F=cfg=>{const x=P(cfg),r=fills(x);kill(x);return r},grey='#585f67',blue='#1f62b0',green='#2c6e3f',black='#2b2e33';
  ok('UK bin: lid from bin, grey body',F({container:'uk_bin'})===blue+','+grey,F({container:'uk_bin'}));
  ok('UK bin: full_color, body_color by name and as CSS colour',F({container:'uk_bin',full_color:true})===blue+','+blue&&F({container:'uk_bin',body_color:'green'})===blue+','+green&&F({container:'uk_bin',body_color:'#123456'})===blue+',#123456',F({container:'uk_bin',body_color:'green'}));
+ const inside=cfg=>{const x=P({container:'uk_bin',bin:'green',...cfg},[4]),r=x.sr.innerHTML.replace(/pb\w*-?\d+/g,'');kill(x);return r},same=(a,b)=>inside(a)===inside({...a,content:b});
+ ok('UK bin: plain green holds rubbish, a green lid recycling, content still decides',same({full_color:true},'rubbish')&&same({body_color:'green'},'rubbish')&&same({body_color:'black'},'recycling')&&same({},'recycling')&&!same({full_color:true},'paper'));
  ok('UK caddy: one colour, or a lid of its own',F({container:'food_caddy'})===blue+','+blue&&F({container:'food_caddy',body_color:'black'})===blue+','+black,F({container:'food_caddy'}));
  ok('UK box: black lid, or a lid of its own',F({container:'recycling_box'})===black+','+blue&&F({container:'recycling_box',body_color:'green'})===blue+','+green,F({container:'recycling_box'}));
  c=P({container:'caddy'},S.normal,'fr');d=P({container:'box',bin:'orange',name:'Glass'});ok('UK caddy and box: names, aliases',c.sr.querySelector('.name').textContent==='Seau à biodéchets'&&d.sr.querySelector('.name').textContent==='Glass'&&!!d.sr.querySelector('.ukcover'),c.sr.querySelector('.name').textContent);kill(c);kill(d);
