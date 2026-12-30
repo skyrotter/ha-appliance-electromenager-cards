@@ -80,7 +80,7 @@ ApplianceCardBase.prototype._compute = function () {
   // lave-linge / sèche-linge / lave-vaisselle : « none » (SmartThings job_state au repos) est un état valide = au repos, pas « indisponible »
   const noneIdle = ["washer", "washer_dryer", "dryer", "dishwasher"].includes(kind);
   const usable = mainIds.some((i) => hass.states[i] && (!BAD.includes(String(hass.states[i].state).toLowerCase()) || (noneIdle && String(hass.states[i].state).toLowerCase() === "none")));
-  if (!usable) { m.status = "unavailable"; return m; }
+  if (!usable) { m.status = "unavailable"; if (kind === "printer_3d") p3Extra(hass, c, m); return m; }
   let base = null;
   if (ref) {
     const s = String(ref.state).toLowerCase();
@@ -228,6 +228,7 @@ ApplianceCardBase.prototype._compute = function () {
     else m.status = base;
     // lampe de la tête : l'entité light si elle est configurée, sinon allumée pendant la chauffe et l'impression
     m.lights = m.light ? isOn(m.light) : ["printing", "heating", "self_test"].includes(m.status);
+    p3Extra(hass, c, m);
   } else if (kind === "radiator") {
     const isClimate = main && domainOf(c.entity) === "climate";
     const act = isClimate ? String(main.attributes.hvac_action || "").toLowerCase() : "";

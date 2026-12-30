@@ -1,0 +1,23 @@
+/* Parts shared by the drawn 3D printers for what an integration reports next to the print state: stage of the job, fans, light of the bed, humidity and drying of the spools.
+   All of it is hidden until a class set by kinds/printer_3d.js shows it (looks: printer-3d.css), and none of it changes the size of the printer. */
+const PD_FXDEFS = `<linearGradient id="ID-pdhot" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff5a1f" stop-opacity=".75"/><stop offset="1" stop-color="#ff9a3d" stop-opacity=".12"/></linearGradient>
+<linearGradient id="ID-pdcold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#37a7ff" stop-opacity=".7"/><stop offset="1" stop-color="#9fdcff" stop-opacity=".12"/></linearGradient>`;
+/* small fan, i: role (1 part, 2 aux, 3 second aux, 4 exhaust or chamber, 5 hotend): it turns and blows when its entity is on */
+const pdFan = (i, x, y, r, air = "") => `<g class="pd-fan" data-fan="${i}"><circle cx="${x}" cy="${y}" r="${r}" fill="#14171a" stroke="#6b7178" stroke-width="${r * .12}"/><g class="pd-rot">${[0, 90, 180, 270].map((a) => `<path d="M${x} ${y}q${r * .15} ${-r * .75} ${r * .62} ${-r * .55}q${-r * .02} ${r * .4} ${-r * .62} ${r * .55}Z" fill="#59616a" transform="rotate(${a} ${x} ${y})"/>`).join("")}</g><circle cx="${x}" cy="${y}" r="${r * .2}" fill="#8f979f"/>${air ? `<path class="pd-air" d="${air}" stroke-width="${r * .2}"/>` : ""}</g>`;
+/* what a stage does at the head (moves with it) and on the bed */
+const pdHeadFx = (x, nz, d, w) => `<path class="pd-fx fx-scan" d="M${x} ${nz - 14}L${x - w * .3} ${nz + d}H${x + w * .3}Z"/><path class="pd-fx fx-probe" d="M${x} ${nz + 4}V${nz + d - 4}M${x - 12} ${nz + d - 18}L${x} ${nz + d - 4}L${x + 12} ${nz + d - 18}"/>
+<path class="pd-fx fx-purge" d="M${x} ${nz + 3}q12 10 0 19t2 19q-9 7 -18 1"/><path class="pd-fx fx-shake" d="M${x - 44} ${nz - 74}q-16 26 0 52M${x - 60} ${nz - 84}q-23 36 0 72M${x + 44} ${nz - 74}q16 26 0 52M${x + 60} ${nz - 84}q23 36 0 72"/>
+<path class="pd-fx fx-in" d="M${x + 38} ${nz - 82}l16 16l16 -16M${x + 38} ${nz - 56}l16 16l16 -16"/><path class="pd-fx fx-out" d="M${x + 38} ${nz - 42}l16 -16l16 16M${x + 38} ${nz - 68}l16 -16l16 16"/>`;
+const pdBedFx = (x, y, w, h) => `<rect class="pd-fx fx-bed" x="${x}" y="${y - h * .2}" width="${w}" height="${h * 1.4}" rx="4"/><g class="pd-fx fx-dots">${[0, 1, 2, 3, 4, 5, 6].map((i) => `<circle cx="${x + w * (.08 + i * .14)}" cy="${y - 7}" r="5"/>`).join("")}</g><path class="pd-fx fx-lines" d="${[0, 1, 2, 3, 4].map((i) => `M${x + w * (.08 + i * .18)} ${y - 4}h${w * .11}`).join("")}"/>`;
+/* what a stage does to the air around the part, box x, y, w, h */
+const pdAirFx = (x, y, w, h, fill) => {
+  const flake = (cx, cy, r) => [0, 60, 120].map((a) => `M${(cx - r * Math.cos(a * Math.PI / 180)).toFixed(1)} ${(cy - r * Math.sin(a * Math.PI / 180)).toFixed(1)}L${(cx + r * Math.cos(a * Math.PI / 180)).toFixed(1)} ${(cy + r * Math.sin(a * Math.PI / 180)).toFixed(1)}`).join("");
+  const wave = (cx, up) => `M${cx} ${y + h * .78}q${-w * .05} ${-h * .1} 0 ${-h * .2}t0 ${-h * .2}${up ? `m${-w * .035} ${h * .05}l${w * .035} ${-h * .06}l${w * .035} ${h * .06}` : ""}`;
+  return `<g class="pd-fx fx-hot">${fill ? `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#ID-pdhot)"/>` : ""}<path d="${[.16, .84].map((k) => wave(x + w * k)).join("")}" stroke="#ffb070"/></g>
+<g class="pd-fx fx-cold">${fill ? `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#ID-pdcold)"/>` : ""}<path d="${flake(x + w * .18, y + h * .5, w * .06) + flake(x + w * .82, y + h * .6, w * .06) + flake(x + w * .3, y + h * .72, w * .04)}" stroke="#d8f1ff"/></g>
+<g class="pd-fx fx-pure">${fill ? `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#25c06a" fill-opacity=".3"/>` : ""}<path d="${[.14, .32, .68, .86].map((k) => wave(x + w * k, true)).join("")}" stroke="#7dffb0"/></g>`;
+};
+
+// humidity: drop that fills up, green to red; drying: the inside of the unit glows and warm air rises
+const pdHum = (x, y, k) => `<g class="pd-hum" transform="translate(${x} ${y}) scale(${k})"><path d="M0 -10C6 -3 8 1 8 5A8 8 0 0 1 -8 5C-8 1 -6 -3 0 -10Z" fill="#0b0d10" stroke="#8f979f" stroke-width="1.4"/><g class="pd-lvl">${[0, 1, 2, 3, 4].map((i) => `<rect x="${[-4.2, -5.6, -5.4, -4, -2.2][i]}" y="${8 - i * 3.4}" width="${[8.4, 11.2, 10.8, 8, 4.4][i]}" height="2.6" rx="1"/>`).join("")}</g></g>`;
+const pdDry = (x, y, w, h) => `<g class="pd-dry"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="url(#ID-pdhot)"/><path d="${Array.from({ length: Math.max(1, Math.round(w / 90)) }, (_, i, n = Math.max(1, Math.round(w / 90))) => `M${x + w * (i + .5) / n} ${y + h * .8}q-10 ${-h * .16} 0 ${-h * .32}t0 ${-h * .32}`).join("")}"/></g>`;
