@@ -1,6 +1,7 @@
 /* Carte « Serrure connectée » — custom:appliance-smart-lock-card
- * Serrure motorisée posée sur le cylindre, côté intérieur de la porte. Trois modèles (option model) :
+ * Serrure motorisée posée sur le cylindre, côté intérieur de la porte. Trois modèles en photo (option model) :
  * nuki_3_pro, nuki_pro_5 (5e génération) ou yale_linus, photos détourées, sur un halo de la couleur de l'état.
+ * et des modèles dessinés en SVG, vus de face (DRAWN : Yale, August, Tedee, Schlage, SwitchBot), avec l'option finish.
  * Entité lock : verrouillée / déverrouillée / ouverte (pêne tiré) / en cours / bloquée. Les reflets du bouton tournent,
  * l'anneau LED prend la couleur de l'état, des ondes partent du bouton à l'ouverture, l'anse du cadenas se lève ;
  * blocage : la serrure tremble.
@@ -101,6 +102,40 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
 @keyframes slshake{0%,100%{transform:rotate(0)}25%{transform:rotate(-2deg)}75%{transform:rotate(2deg)}}
 `;
 
+  const CSS_DRAWN = `
+/* ---- locks drawn as SVG ---- part that turns (--slv-k: 0 locked, 1 unlocked), light in the maker's colour (--slv-l) */
+.slv{--slv-k:.5;--slv-l:transparent;--slv-o:1;--slv-lift:0deg}
+.locked .slv{--slv-k:0}.locking .slv{--slv-k:.3}.unlocking .slv{--slv-k:.7}.unlocked .slv{--slv-k:1}.opening .slv{--slv-k:1.25}.open .slv{--slv-k:1.5}
+.slv-turn{transform:rotate(calc(var(--slv-a) + var(--slv-k)*var(--slv-b)));transition:transform 1.2s cubic-bezier(.45,0,.25,1)}
+.locking .slv-turn{animation:slvlock 1.8s cubic-bezier(.45,0,.25,1) infinite}.unlocking .slv-turn{animation:slvunlock 1.8s cubic-bezier(.45,0,.25,1) infinite}.opening .slv-turn{animation:slvopen 1.8s cubic-bezier(.45,0,.25,1) infinite}
+.slv-led{fill:var(--slv-l);opacity:var(--slv-o);transition:opacity .4s,fill .4s}.slv-glow{opacity:.35}
+/* red locks and jams, green unlocks (Yale, August, Tedee); bright while it moves; August: faint afterwards */
+.slv.rg{--slv-o:.6}.locked .slv.rg,.locking .slv.rg,.jammed .slv.rg{--slv-l:#f5352c}.unlocked .slv.rg,.unlocking .slv.rg,.open .slv.rg,.opening .slv.rg{--slv-l:#2fce54}
+.slv.rg .slv-glow{opacity:0}.locking .slv.rg,.unlocking .slv.rg,.opening .slv.rg,.jammed .slv.rg{--slv-o:1}
+.locking .slv.rg .slv-glow,.unlocking .slv.rg .slv-glow,.opening .slv.rg .slv-glow,.jammed .slv.rg .slv-glow{opacity:.4}
+/* Tedee and Yale: the light is off at rest; Tedee shows a low battery in red */
+.locked .slv.off,.unlocked .slv.off,.open .slv.off{--slv-l:transparent}.locked.lowbat .slv.td,.unlocked.lowbat .slv.td,.open.lowbat .slv.td{--slv-l:#f5352c}
+/* SwitchBot: green once locked or unlocked, red for a jam or a low battery */
+.locked .slv.sb,.unlocked .slv.sb,.open .slv.sb{--slv-l:#2fce54}.locked.lowbat .slv.sb,.unlocked.lowbat .slv.sb,.open.lowbat .slv.sb,.jammed .slv.sb{--slv-l:#f5352c}
+.slv-ringled{fill:none;stroke:var(--slv-l);transition:stroke .4s}
+.locked .slv.sbu,.unlocked .slv.sbu,.open .slv.sbu,.locking .slv.sbu,.unlocking .slv.sbu,.opening .slv.sbu{--slv-l:#fff}.locked.lowbat .slv.sbu,.unlocked.lowbat .slv.sbu,.open.lowbat .slv.sbu,.jammed .slv.sbu{--slv-l:#f5352c}
+.locking .slv-ringled,.unlocking .slv-ringled,.opening .slv-ringled{animation:slblink 1.2s ease-in-out infinite}
+.jammed .slv-led,.jammed .slv-ringled{animation:slblink .5s infinite}
+/* Schlage: keys lit while it moves, blue tick, red cross for a jam, red battery */
+.slv-key,.slv-ok,.slv-no,.slv-low{opacity:0;transition:opacity .3s}.slv-kw text,.slv-kw path{fill:none;stroke:#fff;stroke-width:.7}
+.slv-ok{fill:none;stroke:#1a9be6;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}.slv-no{fill:none;stroke:#f0322b;stroke-width:1.3;stroke-linecap:round}.slv-low{fill:#f0322b;fill-rule:evenodd}
+.locking .slv-key,.unlocking .slv-key,.opening .slv-key{opacity:1}.unlocked .slv-ok,.unlocking .slv-ok,.open .slv-ok,.opening .slv-ok,.jammed .slv-no,.lowbat .slv-low{opacity:1}
+.unlocking .slv-ok,.opening .slv-ok,.jammed .slv-no{animation:slblink .8s infinite}
+/* Yale Conexis: the handle goes up to lock and down to open the door */
+.slv-lever{transform:rotate(var(--slv-lift));transition:transform .8s cubic-bezier(.45,0,.25,1)}.locking .slv{--slv-lift:-16deg}.opening .slv{--slv-lift:14deg}.open .slv{--slv-lift:26deg}
+.slv-arr{opacity:0;fill:none;stroke:var(--sl-c);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:opacity .3s}.locking .slv-arr,.unlocking .slv-arr,.opening .slv-arr{opacity:1}
+.locking .slv-up,.unlocking .slv-dn,.opening .slv-dn{opacity:0}
+@keyframes slvlock{from{transform:rotate(calc(var(--slv-a) + var(--slv-b)))}70%,to{transform:rotate(var(--slv-a))}}
+@keyframes slvunlock{from{transform:rotate(var(--slv-a))}70%,to{transform:rotate(calc(var(--slv-a) + var(--slv-b)))}}
+@keyframes slvopen{from{transform:rotate(calc(var(--slv-a) + var(--slv-b)))}70%,to{transform:rotate(calc(var(--slv-a) + 1.5*var(--slv-b)))}}
+@media (prefers-reduced-motion:reduce){.slv-turn,.slv-lever,.slv *,.slv-stage *{animation:none!important;transition:none!important}}
+`;
+
   // Photos détourées (coordonnées en pixels de la photo) et dessins ; chaque modèle donne la place de l'anneau LED
   // et du disque tournant (cx, cy, rx, ry) dans la scène 240 × 180.
   const PRO3 = window.__acImg("smart-lock",0);
@@ -127,7 +162,188 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
   // décor commun : halo de l'état, ombre, ondes d'ouverture, cadenas, pictogrammes (porte, blocage, pile)
   const DEFS = `<radialGradient id="slaurag"><stop offset="0" class="sl-auras" stop-opacity=".55"/><stop offset=".6" class="sl-auras" stop-opacity=".12"/><stop offset="1" class="sl-auras" stop-opacity="0"/></radialGradient>
     <radialGradient id="slglint" cx="0" cy="0" r="80" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity=".05"/><stop offset=".7" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>`;
-  const SVG = (model0, label) => {
+  const SIGNS = `      <g class="sl-doorpic" transform="translate(50 15)"><rect x="0" y="0" width="13" height="20" rx="1.5" fill="none" stroke="var(--sl-c)" stroke-width="1.8"/><path d="M0 0 L9 3 V23 L0 20Z" fill="var(--sl-c)"/></g>
+      <g class="sl-padg"><circle class="sl-padbg" cx="28" cy="28" r="15"/>
+        <path class="sl-shackle" d="M22 26 V21 A6 6 0 0 1 34 21 V26" fill="none" stroke="var(--sl-c)" stroke-width="2.6" stroke-linecap="round"/>
+        <rect class="sl-pad" x="19.5" y="25" width="17" height="12" rx="2.5"/><circle cx="28" cy="30.5" r="1.8" fill="#fff"/></g>
+      <g class="sl-warn"><path d="M212 18 L226 42 H198 Z" fill="#db4437"/><path d="M212 26 V34" stroke="#fff" stroke-width="2.4"/><circle cx="212" cy="38" r="1.4" fill="#fff"/></g>
+      <g class="sl-bat"><rect x="14" y="152" width="22" height="12" rx="2" fill="none" stroke="#ffa000" stroke-width="2"/><rect x="36" y="155" width="3" height="6" fill="#ffa000"/><path d="M17 155 h4 v6 h-4z" fill="#ffa000"/></g>`;
+  /* ---- locks drawn as SVG (no photo), seen straight from the front, sizes in proportion to the maker's data ----
+   * The light of each lock follows what the maker documents or shows (CSS .slv.*); a lock without a light has none here. */
+  // finishes: h highlight, a light, b body, c shade, d gap / dark edge, t lettering
+  const FIN = {
+    black: { h: '#6a6c70', a: '#3c3d40', b: '#2a2b2d', c: '#18191a', d: '#08090a', t: '#7f8286' },
+    silver: { h: '#f4f5f6', a: '#d9dbdd', b: '#c2c4c7', c: '#96999d', d: '#5c5f63', t: '#6f7276' },
+    white: { h: '#ffffff', a: '#fafafa', b: '#eeeeee', c: '#cfd1d3', d: '#8f9295', t: '#6d7074' },
+    gray: { h: '#8d8a8b', a: '#575455', b: '#454243', c: '#2e2c2d', d: '#131213', t: '#2b2829' },
+    chrome: { h: '#ffffff', a: '#f1f2f2', b: '#d3d5d7', c: '#8b8f94', d: '#3d4043', t: '#6f7276' },
+    brass: { h: '#fff3c4', a: '#ecd48c', b: '#d6b45e', c: '#9b7626', d: '#4f390d', t: '#7a5c1c' },
+    nickel: { h: '#dedad4', a: '#b9b4ad', b: '#9d9891', c: '#6f6b65', d: '#3a3734', t: '#57534e' },
+  };
+  const FONT = `font-family="'Helvetica Neue',Arial,sans-serif" text-rendering="geometricPrecision"`;
+  const stops = (l) => l.map(([o, c, op]) => `<stop offset="${o}" stop-color="${c}"${op != null ? ` stop-opacity="${op}"` : ''}/>`).join('');
+  const lin = (id, l, v = 'x1="0" y1="0" x2="1" y2="0"') => `<linearGradient id="slv-${id}" ${v}>${stops(l)}</linearGradient>`;
+  const rad = (id, l, v = '') => `<radialGradient id="slv-${id}" ${v}>${stops(l)}</radialGradient>`;
+  const DOWN = 'x1="0" y1="0" x2="0" y2="1"', DIAG = 'x1="0" y1="0" x2="1" y2="1"';
+  const at = (x, y, s) => `<g transform="translate(${x} ${y})">${s}</g>`;
+  const turn = (s) => `<g class="slv-turn">${s}</g>`;
+  // light: a soft glow under the lit part, both take the colour of the state
+  const led = (shape, glow) => `<g class="slv-led"><g class="slv-glow">${glow}</g>${shape}</g>`;
+  const rrect = (x, y, w, h, r, more) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" ${more}/>`;
+
+  // Yale Linus L2: 51.7 x 146.2 mm. Knob in the round top, recessed cover, ring with the Yale name. No light on the lock.
+  const linusL2 = (f) => `${lin('b', [[0, f.c], [.06, f.a], [.5, f.b], [.94, f.a], [1, f.c]])}${lin('p', [[0, f.c], [.1, f.b], [.55, f.a], [.92, f.b], [1, f.h]])}
+    ${lin('ps', [[0, f.d, .55], [.14, f.d, .1], [.8, f.h, 0], [1, f.h, .35]], DOWN)}${rad('k', [[0, f.a], [.7, f.b], [1, f.c]], 'cx=".4" cy=".35" r=".75"')}
+    ${lin('g', [[0, f.h], [.07, f.a], [.2, f.c], [.34, f.b], [.72, f.a], [.88, f.h], [.95, f.c], [1, f.d]])}${lin('s1', [[0, f.b], [.6, f.b], [1, f.d]])}${lin('s2', [[0, f.d], [.4, f.c], [1, f.a]])}
+    <clipPath id="slv-kc"><circle r="22.6"/></clipPath></defs>
+    ${rrect(93.1, 14, 53.8, 152, 26.9, `fill="url(#slv-b)" stroke="${f.d}" stroke-width=".7"`)}
+    <path d="M95.9 56.6 H97 C100.5 56.6 102 58.6 104.4 60.4 A26.4 26.4 0 0 0 135.6 60.4 C138 58.6 139.5 56.6 143 56.6 H144.1 V139.2 A24.1 24.1 0 0 1 95.9 139.2Z" fill="url(#slv-p)"/>
+    <path d="M95.9 56.6 H97 C100.5 56.6 102 58.6 104.4 60.4 A26.4 26.4 0 0 0 135.6 60.4 C138 58.6 139.5 56.6 143 56.6 H144.1 V139.2 A24.1 24.1 0 0 1 95.9 139.2Z" fill="url(#slv-ps)" stroke="${f.d}" stroke-opacity=".45" stroke-width=".5"/>
+    <path d="M93.4 56.1 H97.4 C100.6 56.1 102.4 58.2 104.8 59.9 M146.6 56.1 H142.6 C139.4 56.1 137.6 58.2 135.2 59.9" fill="none" stroke="${f.d}" stroke-width=".7"/>
+    <path d="M94.6 57 V139 A25.4 25.4 0 0 0 145.4 139 V57" fill="none" stroke="${f.h}" stroke-opacity=".55" stroke-width=".6"/>
+    <circle cx="120" cy="39.6" r="24.6" fill="${f.d}" fill-opacity=".6"/><circle cx="120" cy="39.6" r="23.7" fill="${f.b}" stroke="${f.d}" stroke-width=".6"/>
+    ${at(120, 39.6, turn(`<circle r="22.8" fill="url(#slv-k)"/><g clip-path="url(#slv-kc)"><rect x="-19" y="-24" width="10" height="48" fill="url(#slv-s1)" opacity=".75"/><rect x="9" y="-24" width="10" height="48" fill="url(#slv-s2)" opacity=".75"/>
+      <rect x="-9.4" y="-23.4" width="18.8" height="46.8" rx="3.6" fill="url(#slv-g)"/><path d="M-9 -19 V19 M9 -19 V19" stroke="${f.d}" stroke-opacity=".5" stroke-width=".5"/></g>`))}
+    <circle cx="120" cy="139.8" r="9.9" fill="${f.b}" fill-opacity=".45" stroke="${f.d}" stroke-width="1.1" stroke-opacity=".85"/><circle cx="120" cy="139.8" r="9" fill="none" stroke="${f.h}" stroke-opacity=".35" stroke-width=".4"/>
+    <text x="120" y="142.5" text-anchor="middle" ${FONT} font-size="6" font-weight="700" fill="${f.d}" fill-opacity=".8">Yale</text><text x="120.25" y="142.75" text-anchor="middle" aria-hidden="true" ${FONT} font-size="6" font-weight="700" fill="${f.h}" fill-opacity=".28">Yale</text>`;
+
+  // Yale Conexis L1 / L2: both sides of the handle, inside (thumb turn, battery cover) on the left, outside on the right
+  const conexis = (f) => {
+    const shine = f === FIN.chrome || f === FIN.brass, cap = (x, y, h, w) => `<path d="M${x} ${y + 3.4} Q${x} ${y + 1.6} ${x + 1.8} ${y + 1.1} Q${x + w / 2} ${y - 1.1} ${x + w - 1.8} ${y + 1.1} Q${x + w} ${y + 1.6} ${x + w} ${y + 3.4} V${y + h - 1} Q${x + w / 2} ${y + h + 1.6} ${x} ${y + h - 1}Z" fill="url(#slv-cap)" stroke="#000" stroke-width=".35"/>
+      <circle cx="${x + w / 2}" cy="${y + 7}" r="3.5" fill="#9b9ea1"/><text transform="translate(${x + w / 2} ${y + 7.75}) scale(.2)" text-anchor="middle" ${FONT} font-size="10" font-weight="700" fill="#1b1c1e">Yale</text>
+      ${led(`<circle cx="${x + w / 2}" cy="${y + h - 5}" r="1.5"/>`, `<circle cx="${x + w / 2}" cy="${y + h - 5}" r="4.6"/>`)}`;
+    const lever = `<path d="M6.5 6.1 H50 Q56.4 6.1 56.4 .4 Q56.4 -5.6 50 -5.6 L6.5 -6.6 Q-6.4 -6.8 -6.4 -.2 Q-6.4 6.1 6.5 6.1Z" fill="url(#slv-lv)" stroke="${f.d}" stroke-width=".5"/>
+      <path d="M0 -4.6 Q-3.6 -.2 0 4.4" fill="none" stroke="${f.d}" stroke-opacity="${shine ? .75 : .4}" stroke-width=".9"/><path d="M2 -4.9 L50 -4 Q54.6 -4 54.8 0" fill="none" stroke="${f.h}" stroke-opacity=".8" stroke-width=".9" stroke-linecap="round"/>`;
+    return `${lin('pl', shine ? [[0, f.d], [.07, f.h], [.17, f.c], [.24, f.a], [.7, f.a], [.82, f.b], [.9, f.h], [.95, f.c], [1, f.d]] : [[0, f.c], [.1, f.h], [.24, f.a], [.7, f.b], [.92, f.a], [1, f.c]])}
+    ${lin('lv', shine ? [[0, f.d], [.12, f.h], [.3, f.a], [.62, f.a], [.8, f.b], [.9, f.c], [1, f.d]] : [[0, f.c], [.18, f.h], [.4, f.a], [.8, f.b], [1, f.c]], DOWN)}
+    ${lin('cap', [[0, '#17181a'], [.12, '#4a4c50'], [.3, '#2c2d30'], [.8, '#222326'], [1, '#101113']])}${rad('th', [[0, f.h], [.5, f.a], [1, f.c]], 'cx=".38" cy=".32" r=".8"')}</defs>
+    ${rrect(94.6, 13, 19.2, 152.6, 5, `fill="#101113"`)}
+    <path d="M94 33 H110 V68 C110 74 107.4 76 107.4 84 V93 C107.4 101 110 104 110 110 H94Z" fill="url(#slv-pl)" stroke="${f.d}" stroke-width=".5"/>
+    ${cap(94, 10, 33, 16)}
+    <path d="M94 109.5 Q102 106.4 110 109.5 V161 Q110 164.4 102 164.8 Q94 164.4 94 161Z" fill="url(#slv-cap)" stroke="#000" stroke-width=".35"/><path d="M99.4 112.4 h5.2 M99.4 114 h5.2" stroke="#000" stroke-width=".7"/><circle cx="102" cy="160.4" r="1.1" fill="#08090a" stroke="#4a4c50" stroke-width=".3"/>
+    ${at(102, 99.4, turn(`<circle r="7" fill="${f.d}"/><path d="${Array.from({ length: 12 }, (_, i) => { const a = i * 30 * Math.PI / 180, b = a + .32; return `M${(6.9 * Math.cos(a - .1)).toFixed(2)} ${(6.9 * Math.sin(a - .1)).toFixed(2)} L${(6.9 * Math.cos(b)).toFixed(2)} ${(6.9 * Math.sin(b)).toFixed(2)}`; }).join(' ')}" stroke="${f.a}" stroke-width="1.3"/><circle r="6" fill="url(#slv-th)" stroke="${f.d}" stroke-width=".4"/>
+      ${rrect(-1.5, -5.5, 3, 11, 1.4, `fill="${f.b}" stroke="${f.d}" stroke-width=".5"`)}<circle cy="-3.9" r=".7" fill="${f.d}"/>`))}
+    <path d="M131 12 Q131 8.6 139 8.5 Q147 8.6 147 12 V132 Q147 134.4 139 134.6 Q131 134.4 131 132Z" fill="url(#slv-pl)" stroke="${f.d}" stroke-width=".5"/>
+    ${cap(131, 8.5, 30, 16)}<path d="M135.4 134.7 h2 v1.3 h-2z M140.6 134.7 h2 v1.3 h-2z" fill="${f.c}"/>
+    ${at(102, 61, `<g transform="scale(-1 1)"><g class="slv-lever">${lever}</g></g>`)}${at(139, 61, `<g class="slv-lever">${lever}</g>`)}`;
+  };
+
+  // August Wi-Fi Smart Lock, 4th generation: diameter 72 mm. The grip with its peak turns, the face keeps its lit badge
+  const augustWifi = (f0) => {
+    // the silver of this lock is a blue-grey, its black a deep matt one
+    const f = f0 === FIN.silver ? { h: '#c3c7cf', a: '#8d929c', b: '#7b808a', c: '#5a5f68', d: '#33363c' } : { h: '#5d5f63', a: '#2a2b2d', b: '#1e1f21', c: '#121314', d: '#040405' };
+    const R = 65.6, n = 40, pt = (r, a) => `${(r * Math.cos(a)).toFixed(2)} ${(r * Math.sin(a)).toFixed(2)}`, rad1 = Math.PI / 180;
+    // fluted edge from one side of the peak to the other
+    const edge = Array.from({ length: n + 1 }, (_, i) => { const a = (-64 + i * 308 / n) * rad1, m = (-64 + (i - .5) * 308 / n) * rad1; return i ? `Q${pt(R + .9, m)} ${pt(R, a)}` : `M${pt(R, a)}`; }).join(' ');
+    return `${lin('o', [[0, f.d], [.12, f.c], [.5, f.b], [.85, f.c], [1, f.d]], DIAG)}${lin('f', [[0, f.c], [.16, f.b], [.6, f.a], [.88, f.h], [.97, f.b], [1, f.c]], 'x1="0" y1=".7" x2="1" y2=".3"')}
+    ${rad('fs', [[0, f.d, 0], [.86, f.d, 0], [1, f.d, .5]], 'cx=".5" cy=".5" r=".5"')}</defs>
+    ${at(120, 95, `${turn(`<path d="${edge} C-22 -63 -13 -71.6 -6 -72.4 Q0 -73.4 6 -72.4 C13 -71.6 22 -63 ${pt(R, -64 * rad1)}Z" fill="${f.c}" stroke="${f.d}" stroke-width=".6"/><path d="M-20 -63.4 C-12 -69 -8 -71 0 -71.2 C8 -71 12 -69 20 -63.4 A66 66 0 0 0 -20 -63.4Z" fill="${f.a}"/>`)}
+      <circle r="63.8" fill="${f.d}"/><circle r="62.8" fill="url(#slv-f)"/><circle r="62.8" fill="url(#slv-fs)"/><path d="M8 -61.6 A62 62 0 0 1 58 22" fill="none" stroke="${f.h}" stroke-opacity=".7" stroke-width="1.1" stroke-linecap="round"/>
+      <circle cy="42.6" r="9.4" fill="${f.d}" fill-opacity=".45"/><circle cy="42.6" r="8.8" fill="#d6d6d2"/>${led('<circle cy="42.6" r="8.8"/>', '<circle cy="42.6" r="15"/>')}`)}`;
+  };
+  // August Smart Lock Pro, 3rd generation: 3.4 in. Bevelled metal rim with a small tab, eight lights in a circle
+  const augustPro = (f) => {
+    const rim = f === FIN.gray ? { h: '#a7a5a8', a: '#6b686b', c: '#3a3739', d: '#161516' } : { h: '#ffffff', a: '#c9ccd0', c: '#7c8085', d: '#45484c' };
+    const dots = (r) => Array.from({ length: 8 }, (_, i) => `<circle cx="${(13.8 * Math.sin(i * Math.PI / 4)).toFixed(2)}" cy="${(-13.8 * Math.cos(i * Math.PI / 4)).toFixed(2)}" r="${r}"/>`).join('');
+    return `${lin('r', [[0, rim.a], [.2, rim.h], [.42, rim.c], [.6, rim.a], [.78, rim.c], [.92, rim.h], [1, rim.c]], DIAG)}${lin('f', [[0, f.a], [.35, f.a], [.75, f.b], [1, f.c]], DIAG)}
+    <pattern id="slv-n" width="2.6" height="2.6" patternUnits="userSpaceOnUse"><path d="M.4 .5h.5M1.7 1.2h.4M.9 2h.5M2.2 2.3h.3" stroke="${f.h}" stroke-width=".3" stroke-opacity=".5"/><path d="M1.2 .3h.4M.2 1.5h.5M1.8 1.9h.4" stroke="${f.d}" stroke-width=".3" stroke-opacity=".28"/></pattern></defs>
+    ${at(120, 93, `${turn(`<path d="M-6.6 -72.4 L-4.8 -76.6 Q-4.4 -77.6 -3 -77.6 H3 Q4.4 -77.6 4.8 -76.6 L6.6 -72.4Z" fill="${rim.a}" stroke="${rim.d}" stroke-width=".5"/><circle r="73.6" fill="url(#slv-r)" stroke="${rim.d}" stroke-width=".7"/><circle r="70.4" fill="none" stroke="${rim.h}" stroke-opacity=".35" stroke-width=".6"/>`)}
+      <circle r="67" fill="${rim.d}"/><circle r="66" fill="url(#slv-f)"/><circle r="66" fill="url(#slv-n)"/><path d="M-61.5 -22 A65.3 65.3 0 0 1 40 -51.6" fill="none" stroke="${f.h}" stroke-opacity=".6" stroke-width=".9" stroke-linecap="round"/>
+      <g fill="${f.d}" fill-opacity=".22">${dots(2.7)}</g>${led(dots(2.7), dots(5))}
+      <circle cy="48.2" r="9.6" fill="${f.d}" fill-opacity=".2"/><path d="M-9.6 48.2 A9.6 9.6 0 0 1 9.6 48.2" fill="none" stroke="${f.d}" stroke-opacity=".5" stroke-width=".6"/><path d="M-9.6 48.2 A9.6 9.6 0 0 0 9.6 48.2" fill="none" stroke="${f.h}" stroke-opacity=".5" stroke-width=".6"/>`)}`;
+  };
+
+  // Tedee GO (57 mm) and PRO (45 mm), drawn to the same scale: the whole knob turns, name and light with it
+  const tedee = (R, w) => (f) => {
+    const dark = f === FIN.black, rim = dark ? { h: '#77797c', a: '#4a4b4d', c: '#1d1e1f', d: '#050506' } : { h: '#ffffff', a: '#c3c5c7', c: '#85888b', d: '#5a5d60' };
+    const face = dark ? ['#3a3b3d', '#262729', '#1b1c1d'] : ['#ffffff', '#f6f6f6', '#dfe1e2'], fs = R * .235, r = R - 4.4;
+    return `${lin('r', [[0, rim.h], [.3, rim.a], [.62, rim.c], [.85, rim.a], [1, rim.c]], DIAG)}${lin('f', [[0, face[0]], [.5, face[1]], [1, face[2]]], DIAG)}<clipPath id="slv-tc"><circle r="${R - 1}"/></clipPath></defs>
+    ${at(120, 92, `<circle r="${R}" fill="url(#slv-r)" stroke="${rim.d}" stroke-width=".6"/><circle r="${r + .7}" fill="${rim.d}" fill-opacity=".55"/><circle r="${r}" fill="url(#slv-f)"/><path d="M${-r * .9} ${-r * .36} A${r * .97} ${r * .97} 0 0 1 ${r * .3} ${-r * .92}" fill="none" stroke="${rim.h}" stroke-opacity="${dark ? .45 : 0}" stroke-width=".9" stroke-linecap="round"/>
+      ${turn(`<text x="${R * .8 - w - 2}" y="${fs * .34}" text-anchor="end" ${FONT} font-size="${fs}" font-weight="700" fill="${dark ? '#77797c' : '#55585b'}">tedee</text>
+        <g clip-path="url(#slv-tc)"><rect x="${R * .82 - w}" y="${-R * .055}" width="${R}" height="${R * .11}" rx="${R * .055}" fill="${dark ? '#66686b' : '#a9acaf'}"/>${led(rrect(R * .82 - w, -R * .055, R, R * .11, R * .055, ''), rrect(R * .82 - w - 3, -R * .11, R, R * .22, R * .11, ''))}</g>`)}`)}`;
+  };
+
+  // Schlage Encode and Encode Plus, Camelot trim: the inside with its thumb turn on the left, the touchscreen outside on the right
+  const schlage = (plus) => (f) => {
+    const cam = (x, y, w, h, k = 0) => { const s = 8 - k, e = 5 - k * .3; return `M${x} ${y + s + e} H${x + 8} Q${x + 13} ${y + s + e - .6} ${x + 15.5} ${y + s} Q${x + w / 2} ${y - 8 + k} ${x + w - 15.5} ${y + s} Q${x + w - 13} ${y + s + e - .6} ${x + w - 8} ${y + s + e} H${x + w} V${y + h - s - e} H${x + w - 8} Q${x + w - 13} ${y + h - s - e + .6} ${x + w - 15.5} ${y + h - s} Q${x + w / 2} ${y + h + 8 - k} ${x + 15.5} ${y + h - s} Q${x + 13} ${y + h - s - e + .6} ${x + 8} ${y + h - s - e} H${x}Z`; };
+    const scr = plus ? { a: '#2c2e31', b: '#141517', k: '#777b80', n: '#5c6064' } : { a: '#d6d2c6', b: '#b9b5a8', k: '#8d897d', n: '#8d897d' };
+    const sx = 130, col = [142.6, 156, 169.4], row = [68.6, 78, 87.4, 97];
+    const num = (n, x, y) => `<text x="${x}" y="${y + 2.5}" text-anchor="middle" ${FONT} font-size="7" fill="none" stroke="${scr.k}" stroke-width=".55">${n}</text>`;
+    const house = `M${col[0] - 4.4} ${row[3] - 1} L${col[0]} ${row[3] - 4.6} L${col[0] + 4.4} ${row[3] - 1} V${row[3] + 4} H${col[0] - 4.4}Z`, lock = `M${col[2] - 4.4} ${row[3] - .8} H${col[2] + 4.4} V${row[3] + 4} H${col[2] - 4.4}Z M${col[2] - 2.8} ${row[3] - .8} V${row[3] - 2.2} A2.8 2.8 0 0 1 ${col[2] + 2.8} ${row[3] - 2.2} V${row[3] - .8}`;
+    return `${lin('i', [[0, f.c], [.05, f.h], [.16, f.b], [.55, f.a], [.9, f.b], [.96, f.h], [1, f.c]])}${lin('cv', [[0, '#050505'], [.08, '#3f4144'], [.24, '#17181a'], [.6, '#2b2d2f'], [.86, '#121315'], [1, '#050505']])}
+    ${lin('e', [[0, f.a], [.4, f.b], [1, f.c]], DOWN)}${lin('eb', [[0, f.h], [.5, f.a], [1, f.c]], DIAG)}${lin('sc', [[0, scr.a], [1, scr.b]], DIAG)}${lin('tt', [[0, f.c], [.18, f.h], [.45, f.a], [.8, f.b], [1, f.d]])}<clipPath id="slv-in"><path d="${cam(46, 44, 66, 120)}"/></clipPath></defs>
+    <path d="${cam(46, 44, 66, 120)}" fill="url(#slv-i)" stroke="${f.d}" stroke-width=".7"/><g clip-path="url(#slv-in)"><path d="M44 36 H114 V120 Q79 127.6 44 120Z" fill="url(#slv-cv)"/><path d="M44 120.3 Q79 127.9 114 120.3" fill="none" stroke="#000" stroke-width=".8"/><path d="M44 121.2 Q79 128.8 114 121.2" fill="none" stroke="${f.h}" stroke-opacity=".6" stroke-width=".5"/></g>
+    <path d="M62.5 50.6 Q79 38.6 95.5 50.6" fill="none" stroke="#6d7074" stroke-width=".8" stroke-opacity=".7"/>
+    <circle cx="79" cy="129" r="9.6" fill="#000" fill-opacity=".22"/>
+    ${at(79, 129, turn(`<path d="M-4.4 -22.4 Q-4 -24.6 0 -24.6 Q4 -24.6 4.4 -22.4 L7.8 10.4 Q8 13.6 0 13.6 Q-8 13.6 -7.8 10.4Z" fill="url(#slv-tt)" stroke="${f.d}" stroke-width=".7"/><path d="M-2.4 -21.6 L-4.4 10.6" stroke="${f.h}" stroke-opacity=".75" stroke-width=".8" stroke-linecap="round"/>`))}
+    <path d="${cam(123, 49, 66, 110)}" fill="url(#slv-eb)" stroke="${f.d}" stroke-width=".7"/><path d="${cam(126.4, 52, 59.2, 104, 1.6)}" fill="url(#slv-e)" stroke="${f.c}" stroke-width=".6"/>
+    <path d="M${sx} 65.4 H136.4 Q139.8 65 142 62.4 Q156 48.6 170 62.4 Q172.2 65 175.6 65.4 H182 V102.4 Q181.8 105.6 178.4 106 Q156 109.6 133.6 106 Q130.2 105.6 ${sx} 102.4Z" fill="url(#slv-sc)" stroke="${f.d}" stroke-width=".8"/>
+    <path d="M130.6 109.6 Q156 114.6 181.4 109.6" fill="none" stroke="${f.h}" stroke-width="1.6" stroke-opacity=".75"/>
+    <text x="156" y="63.3" text-anchor="middle" ${FONT} font-size="3" font-weight="700" fill="${scr.n}">SCHLAGE</text>
+    ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n, i) => num(n, col[i % 3], row[Math.floor(i / 3)])).join('')}${num(0, col[1], row[3])}
+    ${plus ? `<path d="M151.4 75.2 q-1.8 2.8 0 5.6 M149.4 74.2 q-2.6 3.8 0 7.6 M160.6 75.2 q1.8 2.8 0 5.6 M162.6 74.2 q2.6 3.8 0 7.6" fill="none" stroke="${scr.k}" stroke-width=".5"/>` : ''}
+    <path d="${house}" fill="${plus ? 'none' : scr.k}" fill-opacity=".5" stroke="${scr.k}" stroke-width=".55"/><path d="${lock}" fill="${plus ? 'none' : scr.k}" fill-opacity=".5" stroke="${scr.k}" stroke-width=".55"/>
+    <g class="slv-key"><g class="slv-kw">${[...'123456789'].map((n, i) => num(n, col[i % 3], row[Math.floor(i / 3)])).join('')}${num(0, col[1], row[3])}<path d="${house} ${lock}"/></g></g>
+    <path class="slv-ok" d="M${col[0] - 2.2} ${row[3] + .8} l1.7 1.9 l2.9 -4"/><path class="slv-no" d="M${col[2] - 1.7} ${row[3] - .1} l3.4 3.4 m0 -3.4 l-3.4 3.4"/>
+    <path class="slv-low" d="M152.8 55.6 h5.6 v2.6 h-5.6z m5.6 .8 h.8 v1 h-.8z m-4.8 0 v1 h1.2 v-1z"/>
+    <circle cx="156" cy="130" r="8.6" fill="${f.c}" stroke="${f.d}" stroke-width=".7"/><circle cx="156" cy="130" r="6.9" fill="url(#slv-eb)" stroke="${f.c}" stroke-width=".5"/><path d="M155.1 126 h1.7 v3 l-.7 1 l1 1.2 v3.4 h-1.6 v-3 l-.9 -1.2z" fill="${f.d}"/>`;
+  };
+
+  // SwitchBot Lock: 111.6 x 59 mm, bar across a round thumb turn, small light in the middle
+  const sbLock = (f) => `${lin('b', [[0, f.c], [.05, f.h], [.13, f.a], [.6, f.b], [.95, f.c], [1, f.d]])}${lin('bs', [[0, f.h, .4], [.3, f.h, 0], [1, f.d, .4]], DOWN)}${rad('w', [[0, f.d], [.8, f.c], [.94, f.c], [1, f.h]], 'cx=".5" cy=".5" r=".5"')}
+    ${rad('k', [[0, f.a], [.75, f.b], [1, f.c]], 'cx=".4" cy=".3" r=".8"')}${lin('g', [[0, f.h], [.14, f.a], [.6, f.b], [.86, f.c], [1, f.d]])}</defs>
+    ${rrect(80.5, 13, 79, 150, 8.6, `fill="url(#slv-b)" stroke="${f.d}" stroke-width=".7"`)}${rrect(80.5, 13, 79, 150, 8.6, 'fill="url(#slv-bs)"')}
+    <path d="M83 21 Q83 15.6 89 15.4 H151 Q157 15.6 157 21" fill="none" stroke="${f.h}" stroke-opacity=".6" stroke-width=".7"/>
+    <circle cx="120" cy="55.2" r="1.7" fill="${f.d}" fill-opacity=".7"/>${led('<circle cx="120" cy="55.2" r="2"/>', '<circle cx="120" cy="55.2" r="4.4"/>')}
+    <circle cx="120" cy="123.6" r="33.4" fill="url(#slv-w)"/>
+    ${at(120, 123.6, `<circle r="31" fill="url(#slv-k)" stroke="${f.d}" stroke-width=".8"/>${turn(`${rrect(-4.8, -29.6, 12, 60, 5, 'fill="#000" fill-opacity=".28"')}${rrect(-5.4, -29.8, 10.8, 59.6, 4.6, `fill="url(#slv-g)" stroke="${f.d}" stroke-width=".6"`)}`)}`)}`;
+  // round knob with a milled edge and the orange mark (Lock Pro, Lock Ultra)
+  const mill = (r, c) => `<circle r="${r}" fill="none" stroke="${c}" stroke-opacity=".8" stroke-width="2.2" stroke-dasharray=".7 ${(2 * Math.PI * r / 96 - .7).toFixed(4)}"/>`;
+  // SwitchBot Lock Pro: 120 x 59 mm, battery cover at the top, large round knob
+  const sbPro = (f) => `${lin('b', [[0, f.c], [.04, f.h], [.1, f.a], [.55, f.b], [.95, f.a], [1, f.c]])}${lin('bs', [[0, f.h, .5], [.4, f.h, 0], [1, f.d, .28]], DOWN)}${lin('r', [[0, f.h], [.4, f.b], [1, f.d]], DIAG)}${lin('k', f === FIN.silver ? [[0, '#84878b'], [.45, '#b3b6b9'], [.8, '#e4e6e8'], [1, '#c6c8cb']] : [[0, '#1b1c1d'], [.5, '#2b2c2e'], [1, '#3b3c3f']], DIAG)}</defs>
+    ${rrect(82.2, 11, 75.6, 154, 11, `fill="url(#slv-b)" stroke="${f.d}" stroke-width=".7"`)}${rrect(85.4, 14.2, 69.2, 147.6, 8.4, `fill="url(#slv-bs)" stroke="${f.d}" stroke-opacity=".55" stroke-width=".6"`)}
+    ${rrect(86.4, 15.2, 67.2, 145.6, 7.6, `fill="none" stroke="${f.h}" stroke-opacity=".4" stroke-width=".5"`)}<path d="M85.4 63.4 H154.6" stroke="${f.d}" stroke-width=".9"/><path d="M85.6 64.3 H154.4" stroke="${f.h}" stroke-opacity=".6" stroke-width=".5"/>
+    <circle cx="120" cy="75.8" r="1.1" fill="${f.d}" fill-opacity=".6"/>${led('<circle cx="120" cy="75.8" r="1.8"/>', '<circle cx="120" cy="75.8" r="4.2"/>')}
+    <circle cx="120.8" cy="127.4" r="30.6" fill="#000" fill-opacity=".22"/>
+    ${at(120, 125.6, `<circle r="30" fill="url(#slv-r)" stroke="${f.d}" stroke-width=".6"/>${turn(mill(28.6, f.d))}<circle r="26.6" fill="${f.d}"/><circle r="25.8" fill="url(#slv-k)"/>${turn('<circle cy="-20.4" r="2.1" fill="#f39a2e"/>')}`)}`;
+  // SwitchBot Lock Ultra: 122 x 62.6 mm, round at both ends, ring of light around the button in the knob
+  const sbUltra = (f) => `${lin('b', [[0, f.c], [.04, f.h], [.12, f.a], [.55, f.b], [.94, f.a], [1, f.c]])}${lin('bs', [[0, f.h, .45], [.4, f.h, 0], [1, f.d, .4]], DOWN)}${rad('r', [[0, f.a], [.8, f.b], [1, f.c]], 'cx=".4" cy=".3" r=".8"')}${lin('k', [[0, f.a], [.6, f.b], [1, f.c]], DIAG)}</defs>
+    ${rrect(80.6, 11, 78.8, 154, 39.4, `fill="url(#slv-b)" stroke="${f.d}" stroke-width=".7"`)}${rrect(83.4, 13.8, 73.2, 148.4, 36.6, `fill="url(#slv-bs)" stroke="${f.d}" stroke-opacity=".5" stroke-width=".6"`)}
+    <path d="M85 60 V50.4 A35 35 0 0 1 120 15.4 A35 35 0 0 1 155 50.4" fill="none" stroke="${f.h}" stroke-opacity=".5" stroke-width=".8"/>
+    <circle cx="121" cy="127.6" r="34.6" fill="#000" fill-opacity=".26"/>
+    ${at(120, 125.6, `<circle r="34" fill="url(#slv-r)" stroke="${f.d}" stroke-width=".6"/>${turn(mill(32.4, f.d))}<circle r="28.4" fill="none" stroke="${f.d}" stroke-width="2.4"/><circle r="28.4" fill="none" stroke="#9a9da0" stroke-opacity=".55" stroke-width="1.3"/><circle r="27.2" fill="url(#slv-k)"/>
+      <g class="slv-ringled"><circle class="slv-glow" r="28.4" stroke-width="6"/><circle r="28.4" stroke-width="1.7"/></g>${turn('<circle cy="-21.4" r="2" fill="#ee8a5a"/>')}`)}`;
+
+  // turn: turning part [cx, cy, r]; a: its angles [locked, unlocked]; fin: finishes really sold, the first is the default
+  const DRAWN = {
+    yale_linus_l2: { name: 'Yale Linus L2', fin: ['black', 'silver'], turn: [120, 39.6, 26], a: [0, -90], led: 'none', w: 27, art: linusL2 },
+    yale_conexis: { name: 'Yale Conexis L1 / L2', fin: ['chrome', 'brass', 'nickel', 'black', 'white'], turn: [102, 99.4, 9], a: [0, -90], led: 'rg off', w: 50, art: conexis },
+    august_wifi: { name: 'August Wi-Fi Smart Lock (4th gen.)', fin: ['silver', 'black'], turn: [120, 95, 66], a: [90, 0], led: 'rg', w: 40, art: augustWifi },
+    august_pro: { name: 'August Smart Lock Pro (3rd gen.)', fin: ['silver', 'gray'], turn: [120, 93, 74], a: [90, 0], led: 'rg', w: 40, art: augustPro },
+    tedee_go: { name: 'Tedee GO', fin: ['silver', 'black'], turn: [120, 92, 70], a: [0, -90], led: 'rg off td', w: 40, art: tedee(70, 11) },
+    tedee_pro: { name: 'Tedee PRO', fin: ['silver', 'black'], turn: [120, 92, 55.3], a: [0, -90], led: 'rg off td', w: 34, art: tedee(55.3, 5) },
+    schlage_encode: { name: 'Schlage Encode', fin: ['nickel', 'black'], turn: [79, 129, 26], a: [90, 0], led: 'key', w: 72, art: schlage(false) },
+    schlage_encode_plus: { name: 'Schlage Encode Plus', fin: ['nickel', 'black'], turn: [79, 129, 26], a: [90, 0], led: 'key', w: 72, art: schlage(true) },
+    switchbot_lock: { name: 'SwitchBot Lock', fin: ['black', 'silver'], turn: [120, 123.6, 34], a: [0, -90], led: 'sb', w: 40, art: sbLock },
+    switchbot_lock_pro: { name: 'SwitchBot Lock Pro', fin: ['black', 'silver'], turn: [120, 125.6, 31], a: [0, -90], led: 'sb', w: 38, art: sbPro },
+    switchbot_lock_ultra: { name: 'SwitchBot Lock Ultra', fin: ['black', 'silver'], turn: [120, 125.6, 35], a: [0, -90], led: 'sbu', w: 40, art: sbUltra },
+  };
+  const isDrawn = (m) => Object.prototype.hasOwnProperty.call(DRAWN, m);
+  // around the lock: the halo, the waves and the signs (padlock, door, jam, battery) are those of the photo models
+  const drawnSVG = (D, label, finish) => {
+    const f = FIN[D.fin.includes(finish) ? finish : D.fin[0]], [cx, cy, r] = D.turn, q = r + 7, c = q * Math.SQRT1_2, n = (v) => v.toFixed(1), x = cx + c;
+    return `<svg class="slv-stage" viewBox="0 0 240 180" role="img" aria-label="${esc(label)}"><defs>${DEFS}</defs>
+      <ellipse class="sl-aura" cx="120" cy="94" rx="${D.w + 60}" ry="98" fill="url(#slaurag)"/>
+      <ellipse cx="120" cy="170" rx="${D.w}" ry="4" fill="#000" fill-opacity=".16"/>
+      ${['', ' w2', ' w3'].map((w) => `<circle class="sl-wave${w}" cx="${cx}" cy="${cy}" r="${Math.min(r, 44)}"/>`).join('')}
+      <g class="sl-dev"><g class="slv ${D.led}" style="--slv-a:${D.a[0]}deg;--slv-b:${D.a[1] - D.a[0]}deg"><defs>${D.art(f)}</g>
+        <g class="slv-arr"><path d="M${n(x)} ${n(cy - c)} A${q} ${q} 0 0 1 ${n(x)} ${n(cy + c)}"/><path class="slv-up" d="M${n(x + 6.4)} ${n(cy - c - .3)} H${n(x)} V${n(cy - c + 6.4)}"/><path class="slv-dn" d="M${n(x + 6.4)} ${n(cy + c + .3)} H${n(x)} V${n(cy + c - 6.4)}"/></g>
+      </g>
+${SIGNS}
+    </svg>`;
+  };
+  const SVG = (model0, label, finish) => {
+    if (isDrawn(model0)) return drawnSVG(DRAWN[model0], label, finish);
     // modèle limité aux modèles connus (sinon défaut) et identifiant réduit à [a-z0-9_-] : il sert dans les id / url(#…) du SVG
     const model = Object.prototype.hasOwnProperty.call(MODELS, model0) ? String(model0).toLowerCase().replace(/[^a-z0-9_-]/g, '_') : 'nuki_3_pro';
     const M = MODELS[model] || MODELS.nuki_3_pro, [rx0, ry0, rrx, rry] = M.ring, [dx, dy, drx, dry] = M.disc;
@@ -148,12 +364,7 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
             <path d="M${dx - drx - 6} ${dy - 10} A${drx + 6} ${dry + 6} 0 0 1 ${dx - 10} ${dy - dry - 6}"/><path d="M${dx - 16} ${dy - dry - 10} L${dx - 10} ${dy - dry - 6} L${dx - 16} ${dy - dry - 1}"/>
           </g>
         </g>
-      <g class="sl-doorpic" transform="translate(50 15)"><rect x="0" y="0" width="13" height="20" rx="1.5" fill="none" stroke="var(--sl-c)" stroke-width="1.8"/><path d="M0 0 L9 3 V23 L0 20Z" fill="var(--sl-c)"/></g>
-      <g class="sl-padg"><circle class="sl-padbg" cx="28" cy="28" r="15"/>
-        <path class="sl-shackle" d="M22 26 V21 A6 6 0 0 1 34 21 V26" fill="none" stroke="var(--sl-c)" stroke-width="2.6" stroke-linecap="round"/>
-        <rect class="sl-pad" x="19.5" y="25" width="17" height="12" rx="2.5"/><circle cx="28" cy="30.5" r="1.8" fill="#fff"/></g>
-      <g class="sl-warn"><path d="M212 18 L226 42 H198 Z" fill="#db4437"/><path d="M212 26 V34" stroke="#fff" stroke-width="2.4"/><circle cx="212" cy="38" r="1.4" fill="#fff"/></g>
-      <g class="sl-bat"><rect x="14" y="152" width="22" height="12" rx="2" fill="none" stroke="#ffa000" stroke-width="2"/><rect x="36" y="155" width="3" height="6" fill="#ffa000"/><path d="M17 155 h4 v6 h-4z" fill="#ffa000"/></g>
+${SIGNS}
     </svg>`;
   };
 
@@ -226,9 +437,9 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
 
     _build() {
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
-      root.innerHTML = `<style>${CSS}</style><ha-card><div class="idbar"></div>
+      root.innerHTML = `<style>${CSS}${isDrawn(this._c.model) ? CSS_DRAWN : ''}</style><ha-card><div class="idbar"></div>
         <div class="head"><div class="title"><span class="iddot"></span><span id="sltitle"></span></div><div class="badge" id="slbadge"></div></div>
-        ${SVG(this._c.model, this._c.name || this._t('name'))}
+        ${SVG(this._c.model, this._c.name || this._t('name'), this._c.finish)}
         <div class="alert" id="slalert"></div>
         <div class="ctl" id="slctl">
           <button data-a="lock"><ha-icon icon="mdi:lock"></ha-icon><span></span></button>
@@ -357,7 +568,9 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
       this._form.data = this._c;
       this._form.schema = [
         { name: 'name', selector: { text: {} } },
-        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: 'nuki_3_pro', label: tr.model_nuki_3_pro }, { value: 'nuki_pro_5', label: tr.model_nuki_pro_5 }, { value: 'yale_linus', label: tr.model_yale_linus }] } } },
+        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: 'nuki_3_pro', label: tr.model_nuki_3_pro }, { value: 'nuki_pro_5', label: tr.model_nuki_pro_5 }, { value: 'yale_linus', label: tr.model_yale_linus },
+          ...Object.entries(DRAWN).map(([value, D]) => ({ value, label: D.name }))] } } }, // brand and model names: not translated
+        ...(isDrawn(this._c.model) ? [{ name: 'finish', selector: { select: { mode: 'dropdown', options: DRAWN[this._c.model].fin.map((v) => ({ value: v, label: window.applianceEditorLabel(`finish_${v}`, this._hass) })) } } }] : []),
         { name: 'color', selector: { color_rgb: {} } },
         { name: 'color_locked', selector: { color_rgb: {} } },
         { name: 'color_unlocked', selector: { color_rgb: {} } },
@@ -384,7 +597,7 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('confirm_open'), bool('show_status'), bool('show_buttons'), bool('show_battery'), bool('show_door'), bool('show_since'), bool('animations')] },
       ];
-      this._form.computeLabel = (s) => window.applianceEditorLabel(s.name === 'model' ? 'lock_model' : s.name, this._hass);
+      this._form.computeLabel = (s) => window.applianceEditorLabel(s.name === 'model' ? 'lock_model' : s.name === 'finish' ? 'lock_finish' : s.name, this._hass);
     }
   }
   (window.__acDefine||customElements.define.bind(customElements))(TAG + '-editor', ApplianceSmartLockCardEditor);
@@ -392,7 +605,7 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
   window.customCards = window.customCards || [];
   window.customCards.push({
     type: TAG, name: `Appliance – ${T.en.name} / ${T.fr.name}`, names: Object.fromEntries(Object.keys(T).map((l) => [l, T[l].name])),
-    description: 'Serrure connectée animée (Nuki 3.0 Pro, Nuki Pro 5e gén.) : verrouiller, déverrouiller, ouvrir, Lock \'n\' Go, batterie, porte.', preview: true,
+    description: 'Serrure connectée animée (Nuki, Yale, August, Tedee, Schlage, SwitchBot) : verrouiller, déverrouiller, ouvrir, Lock \'n\' Go, batterie, porte.', preview: true,
     documentationURL: 'https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/smart-lock.md',
   });
 })();

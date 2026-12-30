@@ -1504,6 +1504,7 @@
     "confirm_open": "Confirmar abertura do trinco (2.º clique)",
     "show_door": "Mostrar porta",
     "lock_model": "Modelo da fechadura",
+    "lock_finish": "Acabamento da fechadura",
     "currency": "Moeda",
     "color_locked": "Cor – trancada (halo, anel LED)",
     "color_unlocked": "Cor – destrancada (halo, anel LED)",
@@ -2027,6 +2028,10 @@
     "finish_oak": "Carvalho",
     "finish_gray": "Cinzento",
     "finish_black": "Preto",
+    "finish_silver": "Prateado",
+    "finish_chrome": "Cromado",
+    "finish_brass": "Latão polido",
+    "finish_nickel": "Níquel acetinado",
     "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)"
   },
   "light": {

@@ -1559,6 +1559,7 @@
     "confirm_open": "Conferma apertura (2° clic)",
     "show_door": "Mostra porta",
     "lock_model": "Modello serratura",
+    "lock_finish": "Finitura della serratura",
     "color_locked": "Colore – bloccata (alone, anello LED)",
     "color_unlocked": "Colore – sbloccata (alone, anello LED)",
     "color_jammed": "Colore – inceppata (alone, anello LED)",
@@ -2027,6 +2028,10 @@
     "finish_oak": "Rovere",
     "finish_gray": "Grigio",
     "finish_black": "Nero",
+    "finish_silver": "Argento",
+    "finish_chrome": "Cromo",
+    "finish_brass": "Ottone lucido",
+    "finish_nickel": "Nichel satinato",
     "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)"
   },
   "light": {

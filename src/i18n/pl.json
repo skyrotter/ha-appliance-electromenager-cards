@@ -1559,6 +1559,7 @@
     "confirm_open": "Potwierdź otwarcie zamka (2. kliknięcie)",
     "show_door": "Pokaż drzwi",
     "lock_model": "Model zamka",
+    "lock_finish": "Wykończenie zamka",
     "color_locked": "Kolor – zamknięty (halo, pierścień LED)",
     "color_unlocked": "Kolor – odblokowany (halo, pierścień LED)",
     "color_jammed": "Kolor – zablokowany mechanicznie (halo, pierścień LED)",
@@ -2027,6 +2028,10 @@
     "finish_oak": "Dąb",
     "finish_gray": "Szary",
     "finish_black": "Czarny",
+    "finish_silver": "Srebrny",
+    "finish_chrome": "Chrom",
+    "finish_brass": "Polerowany mosiądz",
+    "finish_nickel": "Satynowy nikiel",
     "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (zdjęcie)"
   },
   "light": {

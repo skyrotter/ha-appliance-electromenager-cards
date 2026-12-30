@@ -4114,6 +4114,37 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  e=mkAq({entity_co2:'sensor.aqc',entity_illuminance:'sensor.aql',show_tiles:false,language:'en'},[mk('sensor.aqc',500,{unit_of_measurement:'ppm'}),mk('sensor.aql',28,{unit_of_measurement:'lx'})]);
  ok('air quality illuminance: show_tiles false hides .hero-extra',getComputedStyle(e.shadowRoot.querySelector('.hero-extra')).display==='none');
  e.remove();}
+// smart locks drawn as SVG (Yale, August, Tedee, Schlage, SwitchBot): every state its own picture, words fit, nothing new unlocks
+{const M={yale_linus_l2:['black','silver'],yale_conexis:['chrome','brass','nickel','black','white'],august_wifi:['silver','black'],august_pro:['silver','gray'],tedee_go:['silver','black'],tedee_pro:['silver','black'],schlage_encode:['nickel','black'],schlage_encode_plus:['nickel','black'],switchbot_lock:['black','silver'],switchbot_lock_pro:['black','silver'],switchbot_lock_ultra:['black','silver']},
+  SS=['locked','unlocked','locking','unlocking','opening','open','jammed','unknown','unavailable'],
+  lk=(cfg,s,b=80,at={},lang='en')=>card('smart-lock',{entity:'lock.t',entity_battery:'sensor.t',animations:false,...cfg},[mk('lock.t',s,at),mk('sensor.t',b,{unit_of_measurement:'%',device_class:'battery'})],lang),
+  look=(c)=>{const q=(s,p)=>[...c.sr.querySelectorAll('svg '+s)].map(e=>getComputedStyle(e)[p]).join();return [q('.slv-turn','transform'),q('.slv-lever','transform'),q('.slv-led','fill'),q('.slv-glow','opacity'),q('.slv-ringled','stroke'),q('.slv-key,.slv-ok,.slv-no,.slv-low,.slv-arr,.slv-up','opacity'),q('.sl-warn,.sl-aura','opacity'),getComputedStyle(c.sr.querySelector('svg')).filter].join('|');};
+ for(const [model,fins] of Object.entries(M)){
+  const seen={},same=new Set();for(const s of SS){const c=lk({model},s);(seen[look(c)]??=[]).push(s);same.add(c.sr.querySelector('svg').innerHTML);c.el.remove();}
+  ok(`smart lock ${model}: nine states, nine pictures without movement`,Object.keys(seen).length===9,JSON.stringify(Object.values(seen).filter(x=>x.length>1)));
+  ok(`smart lock ${model}: size and place do not depend on the state`,same.size===1,same.size);
+  const f=new Set();for(const finish of [...fins,undefined,'pink'])f.add((()=>{const c=lk({model,finish},'locked'),h=c.sr.querySelector('svg').innerHTML;c.el.remove();return h;})());
+  ok(`smart lock ${model}: ${fins.length} finishes, unknown one falls back to the first`,f.size===fins.length,f.size);
+  // turning really moves with animations on
+  const m=lk({model,animations:true},'unlocking'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  ok(`smart lock ${model}: the turning part is animated while the motor runs`,still||getComputedStyle(m.sr.querySelector('.slv-turn')).animationName==='slvunlock');m.el.remove();
+  const c=lk({model},'locked'),svg=c.sr.querySelector('svg'),bad=[];
+  const room={Yale:model==='yale_conexis'?7:18.2,tedee:model==='tedee_go'?70:55,SCHLAGE:25};
+  svg.querySelectorAll('.slv text').forEach(t=>{const w=t.getBBox().width*t.getScreenCTM().a/svg.getScreenCTM().a,r=room[t.textContent]??12;if(w+1.4>r)bad.push(t.textContent+' '+w.toFixed(1)+'/'+r);});
+  ok(`smart lock ${model}: words fit`,!bad.length,bad.join());
+  // security: a tap on the drawing only opens the details
+  let more=0;c.el.addEventListener('hass-more-info',()=>more++);svg.dispatchEvent(new MouseEvent('click',{bubbles:true}));svg.querySelector('.slv-turn').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+  ok(`smart lock ${model}: tapping the drawing opens the details and calls nothing`,more===2&&!c.h.calls.length,more+' '+JSON.stringify(c.h.calls));
+  ok(`smart lock ${model}: no Unlatch button unless the lock can do it`,c.sr.querySelector('#slctl [data-a="open"]').classList.contains('hide'));c.el.remove();}
+ let c=lk({model:'tedee_go'},'locked',80,{supported_features:1}),b=c.sr.querySelector('#slctl [data-a="open"]');b.click();
+ ok('smart lock tedee_go: Unlatch still asks for a second click',!b.classList.contains('hide')&&!c.h.calls.length,JSON.stringify(c.h.calls));b.click();
+ ok('smart lock tedee_go: second click unlatches',JSON.stringify(c.h.calls)==='[["lock","open",{"entity_id":"lock.t"}]]',JSON.stringify(c.h.calls));c.el.remove();
+ for(const [model,sel,p] of [['switchbot_lock','.slv-led','fill'],['switchbot_lock_ultra','.slv-ringled','stroke'],['tedee_pro','.slv-led','fill']]){c=lk({model},'locked',8);const v=getComputedStyle(c.sr.querySelector(sel))[p];ok(`smart lock ${model}: low battery turns its light red`,v==='rgb(245, 53, 44)',v);c.el.remove();}
+ c=lk({model:'schlage_encode_plus'},'locked',8);ok('smart lock schlage_encode_plus: low battery sign lit',getComputedStyle(c.sr.querySelector('.slv-low')).opacity==='1');c.el.remove();
+ for(const model of ['nuki_3_pro','nuki_pro_5','yale_linus','nope']){c=lk({model,finish:'silver'},'locked');ok(`smart lock ${model}: photo model has nothing of the drawn ones`,!/slv/.test(c.sr.innerHTML)&&!!c.sr.querySelector('.sl-dev image'));c.el.remove();}
+ const ed=(cfg)=>{const e=document.createElement('appliance-smart-lock-card-editor');e.hass=hassOf([],'en');e.setConfig(cfg);document.getElementById('g').appendChild(e);const s=e.querySelector('ha-form').schema.flatMap(x=>x.schema?[x,...x.schema]:[x]);e.remove();return s;};
+ let s=ed({type:'x',model:'tedee_go'});ok('smart lock editor: drawn models listed, finish with its colours',Object.keys(M).every(m=>s.find(x=>x.name==='model').selector.select.options.some(o=>o.value===m))&&s.find(x=>x.name==='finish')?.selector.select.options.map(o=>o.label).join()==='Silver,Black',JSON.stringify(s.find(x=>x.name==='finish')||''));
+ s=ed({type:'x',model:'nuki_3_pro'});ok('smart lock editor: no finish for the photo models',!s.some(x=>x.name==='finish'));}
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

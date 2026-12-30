@@ -1559,6 +1559,7 @@
     "confirm_open": "Potvrdit odjištění (2. klik)",
     "show_door": "Zobrazit dveře",
     "lock_model": "Model zámku",
+    "lock_finish": "Povrch zámku",
     "color_locked": "Barva – zamčeno (svatozář, LED kroužek)",
     "color_unlocked": "Barva – odemčeno (svatozář, LED kroužek)",
     "color_jammed": "Barva – zablokováno (svatozář, LED kroužek)",
@@ -2027,6 +2028,10 @@
     "finish_oak": "Dub",
     "finish_gray": "Šedá",
     "finish_black": "Černá",
+    "finish_silver": "Stříbrná",
+    "finish_chrome": "Chrom",
+    "finish_brass": "Leštěná mosaz",
+    "finish_nickel": "Saténový nikl",
     "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)"
   },
   "light": {

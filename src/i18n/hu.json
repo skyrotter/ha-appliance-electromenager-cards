@@ -2395,6 +2395,7 @@
     "confirm_open": "Confirm Unlatch (2nd click)",
     "show_door": "Megjelenítés: door",
     "lock_model": "Lock model",
+    "lock_finish": "Zár felülete",
     "color_locked": "Szín – zárva (fénygyűrű, LED-gyűrű)",
     "color_unlocked": "Szín – kinyitva (fénygyűrű, LED-gyűrű)",
     "color_jammed": "Szín – beszorult (fénygyűrű, LED-gyűrű)",
@@ -2863,6 +2864,10 @@
     "finish_oak": "Tölgy",
     "finish_gray": "Szürke",
     "finish_black": "Fekete",
+    "finish_silver": "Ezüst",
+    "finish_chrome": "Króm",
+    "finish_brass": "Polírozott sárgaréz",
+    "finish_nickel": "Szatén nikkel",
     "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (fotó)"
   },
   "htpc": {

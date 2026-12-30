@@ -1559,6 +1559,7 @@
     "confirm_open": "Confirm Unlatch (2nd click)",
     "show_door": "Show door",
     "lock_model": "Lock model",
+    "lock_finish": "Lock finish",
     "color_locked": "Colour – locked (halo, LED ring)",
     "color_unlocked": "Colour – unlocked (halo, LED ring)",
     "color_jammed": "Colour – jammed (halo, LED ring)",
@@ -2027,6 +2028,10 @@
     "finish_oak": "Oak",
     "finish_gray": "Gray",
     "finish_black": "Black",
+    "finish_silver": "Silver",
+    "finish_chrome": "Chrome",
+    "finish_brass": "Polished brass",
+    "finish_nickel": "Satin nickel",
     "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (photo)"
   },
   "light": {

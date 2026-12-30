@@ -1559,6 +1559,7 @@
     "confirm_open": "Openen bevestigen (2e klik)",
     "show_door": "Deur tonen",
     "lock_model": "Slotmodel",
+    "lock_finish": "Afwerking van het slot",
     "color_locked": "Kleur – vergrendeld (halo, led-ring)",
     "color_unlocked": "Kleur – ontgrendeld (halo, led-ring)",
     "color_jammed": "Kleur – geblokkeerd (halo, led-ring)",
@@ -2027,6 +2028,10 @@
     "finish_oak": "Eiken",
     "finish_gray": "Grijs",
     "finish_black": "Zwart",
+    "finish_silver": "Zilver",
+    "finish_chrome": "Chroom",
+    "finish_brass": "Gepolijst messing",
+    "finish_nickel": "Satijn nikkel",
     "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)"
   },
   "light": {

@@ -1559,6 +1559,7 @@
     "confirm_open": "Mandalı açmayı onayla (2. tıklama)",
     "show_door": "Kapıyı göster",
     "lock_model": "Kilit modeli",
+    "lock_finish": "Kilit kaplaması",
     "color_locked": "Renk – kilitli (hale, LED halka)",
     "color_unlocked": "Renk – kilidi açık (hale, LED halka)",
     "color_jammed": "Renk – sıkışmış (hale, LED halka)",
@@ -2027,6 +2028,10 @@
     "finish_oak": "Meşe",
     "finish_gray": "Gri",
     "finish_black": "Siyah",
+    "finish_silver": "Gümüş",
+    "finish_chrome": "Krom",
+    "finish_brass": "Parlak pirinç",
+    "finish_nickel": "Saten nikel",
     "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (fotoğraf)"
   },
   "light": {

@@ -2,7 +2,7 @@
 
 `custom:appliance-smart-lock-card`
 
-A motorised smart lock (Nuki, Yale Linus or any `lock` entity) mounted on the inside of the door. Three models (`model`):
+A motorised smart lock (Nuki, Yale, August, Tedee, Schlage, SwitchBot or any `lock` entity). Three models as a cut-out photo (`model`):
 
 | Model | Look |
 |---|---|
@@ -10,7 +10,43 @@ A motorised smart lock (Nuki, Yale Linus or any `lock` entity) mounted on the in
 | `nuki_pro_5` | Nuki Smart Lock Pro (5th generation): cut-out photo of the stainless and white cylinder |
 | `yale_linus` | Yale Linus: cut-out photo of the black lock, with its lever on the top circle and the Yale logo on the bottom one. The LED ring and the waves come from the bottom circle, the turning arrows from the top one |
 
+And eleven models drawn as SVG, seen straight from the front, with `finish` for the colour (the first one is the default):
+
+![Smart locks drawn as SVG](../smart-locks.webp)
+
+| Model | Lock | `finish` | Integration |
+|---|---|---|---|
+| `yale_linus_l2` | Yale Linus L2 | `black`, `silver` | [Yale](https://www.home-assistant.io/integrations/yale/), [Yale Access Bluetooth](https://www.home-assistant.io/integrations/yalexs_ble/) |
+| `yale_conexis` | Yale Conexis L1 and L2, inside and outside | `chrome`, `brass`, `nickel`, `black`, `white` | same (the L1 needs its Yale Access module) |
+| `august_wifi` | August Wi-Fi Smart Lock (4th generation) | `silver`, `black` | [August](https://www.home-assistant.io/integrations/august/), Yale Access Bluetooth |
+| `august_pro` | August Smart Lock Pro (3rd generation) | `silver`, `gray` | same |
+| `tedee_go` | Tedee GO | `silver`, `black` | [Tedee](https://www.home-assistant.io/integrations/tedee/) |
+| `tedee_pro` | Tedee PRO | `silver`, `black` | same |
+| `schlage_encode` | Schlage Encode deadbolt, inside and outside | `nickel`, `black` | [Schlage](https://www.home-assistant.io/integrations/schlage/) |
+| `schlage_encode_plus` | Schlage Encode Plus deadbolt, inside and outside | `nickel`, `black` | same |
+| `switchbot_lock` | SwitchBot Lock | `black`, `silver` | [SwitchBot Bluetooth](https://www.home-assistant.io/integrations/switchbot/), [SwitchBot Cloud](https://www.home-assistant.io/integrations/switchbot_cloud/) |
+| `switchbot_lock_pro` | SwitchBot Lock Pro | `black`, `silver` | same |
+| `switchbot_lock_ultra` | SwitchBot Lock Ultra | `black`, `silver` | same |
+
 Animations: the lock stands on a soft halo in the state colour (green locked, orange unlocked, blue unlatched, red jammed). The LED ring takes the same colour and its segments turn while the motor runs, the knob's reflections turn with the key, waves leave the knob when unlatched and the padlock's shackle lifts. A small door icon appears when the door sensor reports the door open. Jammed: the lock shakes and a warning sign blinks. Low battery: a battery pictogram blinks.
+
+On the drawn models the knob, thumb turn or bar itself turns, and the lock's own light follows the maker where it is documented:
+
+![A drawn lock in every state](../smart-locks-states.webp)
+
+| State | Turning part | Light on the lock | Around the lock |
+|---|---|---|---|
+| `locked` | locked position | SwitchBot green (Lock Ultra: white ring); August red; Yale and Tedee off; Schlage off | green halo, closed padlock |
+| `unlocked` | a quarter turn on | SwitchBot green (Lock Ultra: white ring); August green; Yale and Tedee off; Schlage blue tick | orange halo, open padlock |
+| `locking` | turns to locked; Conexis handle up | Yale, August and Tedee red; Lock Ultra ring pulses; Schlage keys lit | green arrow |
+| `unlocking` | turns to unlocked | Yale, August and Tedee green; Lock Ultra ring pulses; Schlage keys lit, blue tick | orange arrow the other way |
+| `opening` | turns past unlocked; Conexis handle on its way down | as `unlocking` | blue arrow, waves |
+| `open` | past unlocked; Conexis handle down | as `unlocked` | blue halo, waves |
+| `jammed` | stuck half way | red, blinking (Schlage: red cross) | the lock shakes, warning sign |
+| `unknown` | half way | off | no halo, grey padlock |
+| `unavailable` | half way | off | everything pale and grey |
+
+Not every lock reports every state: Schlage only reports locked, unlocked and jammed, and `open` / `opening` need a lock that can pull the latch. A low battery turns the light of the SwitchBot and Tedee locks red and lights the battery sign on the Schlage touchscreen. The direction of the quarter turn is the same for all locks here; on a real door it depends on the side the door opens.
 
 Buttons **Lock / Unlock / Unlatch** (`lock.lock`, `lock.unlock`, `lock.open`, or `entity_unlatch` if set). Unlatch asks for a second click within 4 s (`confirm_open: false` to turn this off) and is only shown if the lock supports it. Optional **Lock 'n' Go** buttons. Tiles: battery (%, charging, critical), door sensor, last change.
 
@@ -27,6 +63,58 @@ entity_battery_critical: binary_sensor.porte_entree_battery_critical  # optional
 entity_door: binary_sensor.porte_entree_door                      # optional (door sensor)
 ```
 
-Options: `name`, `color` (colour marker: bar on the left edge + dot before the title, to tell several locks apart; `[r,g,b]` or `"#1e88e5"`), `color_locked` / `color_unlocked` / `color_jammed` / `color_locking` / `color_unlocking` / `color_open` (colour of the halo, LED ring and badge for that state, overrides the theme colours; `[r,g,b]` or `"#0fa050"`), `labels`, `illustration_size`, `transparent`, `battery_low` (20 %), `confirm_open`, `tap_action` / `hold_action`, `language`, `show_status`, `show_buttons`, `show_battery`, `show_door`, `show_since`, `animations`.
+Yale Conexis with the Yale integration:
+
+```yaml
+type: custom:appliance-smart-lock-card
+model: yale_conexis
+finish: brass
+entity: lock.demo_front_door
+entity_battery: sensor.demo_front_door_battery
+```
+
+August Wi-Fi Smart Lock with its door sensor (DoorSense):
+
+```yaml
+type: custom:appliance-smart-lock-card
+model: august_wifi
+finish: black
+entity: lock.demo_side_door
+entity_door: binary_sensor.demo_side_door
+entity_battery: sensor.demo_side_door_battery
+```
+
+Tedee GO:
+
+```yaml
+type: custom:appliance-smart-lock-card
+model: tedee_go
+entity: lock.demo_flat
+entity_battery: sensor.demo_flat_battery
+entity_battery_charging: binary_sensor.demo_flat_charging
+```
+
+Schlage Encode Plus:
+
+```yaml
+type: custom:appliance-smart-lock-card
+model: schlage_encode_plus
+finish: nickel
+entity: lock.demo_back_door
+entity_battery: sensor.demo_back_door_battery
+```
+
+SwitchBot Lock Ultra:
+
+```yaml
+type: custom:appliance-smart-lock-card
+model: switchbot_lock_ultra
+finish: silver
+entity: lock.demo_garage_door
+entity_door: binary_sensor.demo_garage_door
+entity_battery: sensor.demo_garage_door_battery
+```
+
+Options: `finish` (drawn models only, see the table), `name`, `color` (colour marker: bar on the left edge + dot before the title, to tell several locks apart; `[r,g,b]` or `"#1e88e5"`), `color_locked` / `color_unlocked` / `color_jammed` / `color_locking` / `color_unlocking` / `color_open` (colour of the halo, LED ring and badge for that state, overrides the theme colours; `[r,g,b]` or `"#0fa050"`), `labels`, `illustration_size`, `transparent`, `battery_low` (20 %), `confirm_open`, `tap_action` / `hold_action`, `language`, `show_status`, `show_buttons`, `show_battery`, `show_door`, `show_since`, `animations`.
 
 [← All cards](../../README.md#the-cards)

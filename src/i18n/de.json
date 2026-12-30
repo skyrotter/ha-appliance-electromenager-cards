@@ -1559,6 +1559,7 @@
     "confirm_open": "Öffnen bestätigen (2. Klick)",
     "show_door": "Tür anzeigen",
     "lock_model": "Schlossmodell",
+    "lock_finish": "Oberfläche des Schlosses",
     "color_locked": "Farbe – verriegelt (Halo, LED-Ring)",
     "color_unlocked": "Farbe – entriegelt (Halo, LED-Ring)",
     "color_jammed": "Farbe – blockiert (Halo, LED-Ring)",
@@ -2027,6 +2028,10 @@
     "finish_oak": "Eiche",
     "finish_gray": "Grau",
     "finish_black": "Schwarz",
+    "finish_silver": "Silber",
+    "finish_chrome": "Chrom",
+    "finish_brass": "Messing poliert",
+    "finish_nickel": "Nickel satiniert",
     "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (Foto)"
   },
   "light": {

@@ -1559,6 +1559,7 @@
     "confirm_open": "Potvrdi otpuštanje jezička (2. klik)",
     "show_door": "Prikaži vrata",
     "lock_model": "Model brave",
+    "lock_finish": "Završna obrada brave",
     "color_locked": "Boja – zaključano (oreol, LED prsten)",
     "color_unlocked": "Boja – otključano (oreol, LED prsten)",
     "color_jammed": "Boja – zaglavljeno (oreol, LED prsten)",
@@ -2027,6 +2028,10 @@
     "finish_oak": "Hrast",
     "finish_gray": "Siva",
     "finish_black": "Crna",
+    "finish_silver": "Srebrna",
+    "finish_chrome": "Hrom",
+    "finish_brass": "Polirani mesing",
+    "finish_nickel": "Satenirani nikl",
     "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)"
   },
   "light": {

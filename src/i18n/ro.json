@@ -1559,6 +1559,7 @@
     "confirm_open": "Confirmare deschidere (al 2-lea clic)",
     "show_door": "Afișează ușa",
     "lock_model": "Model încuietoare",
+    "lock_finish": "Finisajul încuietorii",
     "color_locked": "Culoare – încuiat (halou, inel LED)",
     "color_unlocked": "Culoare – descuiat (halou, inel LED)",
     "color_jammed": "Culoare – blocat (halou, inel LED)",
@@ -2027,6 +2028,10 @@
     "finish_oak": "Stejar",
     "finish_gray": "Gri",
     "finish_black": "Negru",
+    "finish_silver": "Argintiu",
+    "finish_chrome": "Crom",
+    "finish_brass": "Alamă lustruită",
+    "finish_nickel": "Nichel satinat",
     "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)"
   },
   "light": {
