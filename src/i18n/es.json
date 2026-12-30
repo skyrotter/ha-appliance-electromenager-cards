@@ -796,6 +796,9 @@
     "emptying": "Vaciando"
   },
   "robot_mower": {
+    "leaving": "Saliendo de la base",
+    "unknown": "Desconocido",
+    "unavailable": "No disponible",
     "name": "Robot cortacésped",
     "battery": "Batería",
     "area": "Superficie",

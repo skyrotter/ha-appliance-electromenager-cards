@@ -796,6 +796,9 @@
     "emptying": "Vyprazdňuje"
   },
   "robot_mower": {
+    "leaving": "Odjíždí ze stanice",
+    "unknown": "Neznámé",
+    "unavailable": "Nedostupné",
     "name": "Robotická sekačka",
     "battery": "Baterie",
     "area": "Plocha",

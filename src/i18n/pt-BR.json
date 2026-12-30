@@ -796,6 +796,9 @@
     "emptying": "Esvaziando"
   },
   "robot_mower": {
+    "leaving": "Saindo da base",
+    "unknown": "Desconhecido",
+    "unavailable": "Indisponível",
     "name": "Robô cortador de grama",
     "battery": "Bateria",
     "area": "Área",

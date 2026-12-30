@@ -796,6 +796,9 @@
     "emptying": "Svuotamento"
   },
   "robot_mower": {
+    "leaving": "Uscita dalla base",
+    "unknown": "Sconosciuto",
+    "unavailable": "Non disponibile",
     "name": "Robot tagliaerba",
     "battery": "Batteria",
     "area": "Superficie",

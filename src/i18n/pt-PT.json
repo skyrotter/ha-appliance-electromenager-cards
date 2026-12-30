@@ -796,6 +796,9 @@
     "emptying": "A esvaziar"
   },
   "robot_mower": {
+    "leaving": "A sair da base",
+    "unknown": "Desconhecido",
+    "unavailable": "Indisponível",
     "name": "Robô corta-relva",
     "battery": "Bateria",
     "area": "Área",

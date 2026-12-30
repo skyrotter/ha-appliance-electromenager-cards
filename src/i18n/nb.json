@@ -796,6 +796,9 @@
     "emptying": "Tømmer"
   },
   "robot_mower": {
+    "leaving": "Forlater ladestasjonen",
+    "unknown": "Ukjent",
+    "unavailable": "Utilgjengelig",
     "name": "Robotgressklipper",
     "battery": "Batteri",
     "area": "Areal",

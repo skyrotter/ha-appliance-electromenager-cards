@@ -796,6 +796,9 @@
     "emptying": "Golire"
   },
   "robot_mower": {
+    "leaving": "Părăsește stația",
+    "unknown": "Necunoscut",
+    "unavailable": "Indisponibil",
     "name": "Robot de tuns iarba",
     "battery": "Baterie",
     "area": "Suprafață",
