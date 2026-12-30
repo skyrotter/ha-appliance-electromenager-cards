@@ -2021,7 +2021,8 @@
     "show_effects": "Zobrazit nabídku efektů",
     "show_effect": "Zobrazit aktuální efekt",
     "entity_diy_scene": "Vlastní scéna",
-    "entity_temps": "Teplotní čidla (seznam: entity, name, max)"
+    "entity_temps": "Teplotní čidla (seznam: entity, name, max)",
+    "active_cooler": "Namontovaný aktivní chladič (Raspberry Pi 5)"
   },
   "light": {
     "white_warm": "Teplá bílá",
@@ -4187,7 +4188,9 @@
     "f_update_alert": "Upozornit na dostupnou aktualizaci",
     "f_entity_update_core": "Aktualizace Home Assistant Core",
     "f_entity_update_os": "Aktualizace Home Assistant OS",
-    "f_entity_update_supervisor": "Aktualizace Supervisoru"
+    "f_entity_update_supervisor": "Aktualizace Supervisoru",
+    "fan": "Ventilátor",
+    "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
     "name": "Koordinátor Zigbee",

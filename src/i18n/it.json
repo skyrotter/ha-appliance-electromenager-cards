@@ -2021,7 +2021,8 @@
     "show_effects": "Mostra il menu degli effetti",
     "show_effect": "Mostra l'effetto attuale",
     "entity_diy_scene": "Scena personalizzata",
-    "entity_temps": "Sonde di temperatura (elenco: entity, name, max)"
+    "entity_temps": "Sonde di temperatura (elenco: entity, name, max)",
+    "active_cooler": "Dissipatore attivo montato (Raspberry Pi 5)"
   },
   "light": {
     "white_warm": "Bianco caldo",
@@ -4352,7 +4353,9 @@
     "f_update_alert": "Avvisa quando è disponibile un aggiornamento",
     "f_entity_update_core": "Aggiornamento di Home Assistant Core",
     "f_entity_update_os": "Aggiornamento di Home Assistant OS",
-    "f_entity_update_supervisor": "Aggiornamento del Supervisor"
+    "f_entity_update_supervisor": "Aggiornamento del Supervisor",
+    "fan": "Ventola",
+    "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
     "name": "Coordinatore Zigbee",

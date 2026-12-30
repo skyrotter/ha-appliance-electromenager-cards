@@ -2021,7 +2021,8 @@
     "show_effects": "Visa effektmenyn",
     "show_effect": "Visa aktuell effekt",
     "entity_diy_scene": "Egen scen",
-    "entity_temps": "Temperaturgivare (lista: entity, name, max)"
+    "entity_temps": "Temperaturgivare (lista: entity, name, max)",
+    "active_cooler": "Aktiv kylare monterad (Raspberry Pi 5)"
   },
   "light": {
     "white_warm": "Varmvit",
@@ -3587,7 +3588,9 @@
     "f_update_alert": "Varning när en uppdatering finns",
     "f_entity_update_core": "Home Assistant Core-uppdatering",
     "f_entity_update_os": "Home Assistant OS-uppdatering",
-    "f_entity_update_supervisor": "Supervisor-uppdatering"
+    "f_entity_update_supervisor": "Supervisor-uppdatering",
+    "fan": "Fläkt",
+    "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
     "name": "Zigbee-koordinator",

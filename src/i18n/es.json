@@ -2021,7 +2021,8 @@
     "show_effects": "Mostrar el menú de efectos",
     "show_effect": "Mostrar el efecto actual",
     "entity_diy_scene": "Escena personalizada",
-    "entity_temps": "Sondas de temperatura (lista: entity, name, max)"
+    "entity_temps": "Sondas de temperatura (lista: entity, name, max)",
+    "active_cooler": "Refrigerador activo instalado (Raspberry Pi 5)"
   },
   "light": {
     "ceiling_globe": "Plafón globo",
@@ -3587,7 +3588,9 @@
     "f_update_alert": "Alerta cuando hay una actualización",
     "f_entity_update_core": "Actualización de Home Assistant Core",
     "f_entity_update_os": "Actualización de Home Assistant OS",
-    "f_entity_update_supervisor": "Actualización del Supervisor"
+    "f_entity_update_supervisor": "Actualización del Supervisor",
+    "fan": "Ventilador",
+    "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
     "name": "Coordinador Zigbee",

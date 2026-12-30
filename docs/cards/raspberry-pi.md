@@ -22,6 +22,22 @@ entity_uptime: sensor.rpi_last_boot
 entity_power_status: binary_sensor.rpi_power_status
 ```
 
+### Raspberry Pi 5
+
+![Raspberry Pi 5, bare and with the Active Cooler: idle, busy, overheating](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/1111-raspberry-pi-5.gif)
+
+`model: pi5` draws the **Raspberry Pi 5** to scale: USB ports above the Ethernet port (the reverse of the Pi 4), metal lid on the processor, RP1 chip, power button, and one status LED, green and blinking when it runs, red when it is off. Same tiles and entities as the Pi 4. `active_cooler: true` adds the official **Active Cooler**. Its fan follows `entity_fan`; without it, the speed is simulated from `entity_cpu_temp` (stopped below 50 °C, then faster at 60, 67.5 and 75 °C).
+
+```yaml
+type: custom:appliance-raspberry-pi-card
+model: pi5
+active_cooler: true
+entity_cpu: sensor.system_monitor_processor_use
+entity_cpu_temp: sensor.system_monitor_processor_temperature
+entity_ram: sensor.system_monitor_memory_usage
+entity_disk: sensor.system_monitor_disk_usage
+```
+
 ### Home Assistant server
 
 <p align="center"><img src="../1004-home-assistant.gif" width="900" alt="Raspberry Pi with Home Assistant OS, Home Assistant Green and Home Assistant Yellow"></p>
@@ -61,7 +77,9 @@ entity_disk: sensor.system_monitor_disk_usage
 | `entity_data_down`, `entity_data_up` | total data received / sent |
 | `entity_uptime` | « Last boot » timestamp sensor or a duration |
 | `entity_power_status` | `binary_sensor` of the **Raspberry Pi Power Supply Checker** (on = undervoltage) |
-| `model` | `pi4` (default), `pi500` (Raspberry Pi 500), `pi500_plus` (Raspberry Pi 500+), `ha_green` (Home Assistant Green), `ha_yellow` (Home Assistant Yellow) |
+| `active_cooler` | Raspberry Pi 5: `true` draws the official Active Cooler |
+| `entity_fan` | fan speed (%, rpm, or a `fan`): **Fan** tile, and speed of the drawn fan (8000 rpm = full speed). `show_fan: false` hides the tile |
+| `model` | `pi4` (default), `pi5` (Raspberry Pi 5), `pi500` (Raspberry Pi 500), `pi500_plus` (Raspberry Pi 500+), `ha_green` (Home Assistant Green), `ha_yellow` (Home Assistant Yellow) |
 | `home_assistant` | `true`: Home Assistant logo on the Pi and the version tiles below. On by default with `ha_green` and `ha_yellow` |
 | `entity_update_core`, `entity_update_os`, `entity_update_supervisor` | `update` entities of the **Supervisor** integration. In Home Assistant mode, `update.home_assistant_core_update`, `update.home_assistant_operating_system_update` and `update.home_assistant_supervisor_update` are used when they exist |
 | `show_versions`, `update_alert` | version tiles (installed version, then `→ new version` in orange when an update is available) and the « Home Assistant update available » alert; both on by default |
