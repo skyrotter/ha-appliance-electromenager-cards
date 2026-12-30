@@ -2136,6 +2136,8 @@
     "model_t6": "Termostat Honeywell Home T6",
     "model_bht6000": "Termostat Tuya BHT6000 (okrągły, czarny ekran)",
     "model_vitotrol": "Termostat Viessmann Vitotrol 200",
+    "model_easycontrol": "Termostat Bosch EasyControl CT200 (czarny)",
+    "model_easycontrol_white": "Termostat Bosch EasyControl CT200 (biały)",
     "model_atlantic_io": "Termostat Atlantic io (kwadratowy, Zone Control)",
     "model_atlantic_io2": "Termostat Atlantic io (pionowy, pokrętło)",
     "model_classic": "Zawór grzejnikowy (klasyczny)",

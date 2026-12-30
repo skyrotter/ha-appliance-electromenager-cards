@@ -2146,6 +2146,8 @@
     "dur_default": "Standard",
     "resume": "Zurück zum Zeitplan",
     "model_vitotrol": "Viessmann Vitotrol 200 Thermostat",
+    "model_easycontrol": "Bosch EasyControl CT200 Thermostat (schwarz)",
+    "model_easycontrol_white": "Bosch EasyControl CT200 Thermostat (weiß)",
     "model_atlantic_io": "Atlantic io Thermostat (quadratisch, Zone Control)",
     "model_atlantic_io2": "Atlantic io Thermostat (vertikal, Drehrad)",
     "cold_alert": "Raum seit Langem {d} unter der Solltemperatur: Heizkörper prüfen (Luft, Ventil)",

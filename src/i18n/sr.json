@@ -2136,6 +2136,8 @@
     "model_t6": "Honeywell Home T6 термостат",
     "model_bht6000": "Tuya BHT6000 термостат (округли, црни екран)",
     "model_vitotrol": "Viessmann Vitotrol 200 термостат",
+    "model_easycontrol": "Bosch EasyControl CT200 термостат (црни)",
+    "model_easycontrol_white": "Bosch EasyControl CT200 термостат (бели)",
     "model_atlantic_io": "Atlantic io термостат (квадратни, Zone Control)",
     "model_atlantic_io2": "Atlantic io термостат (вертикални, бројчаник)",
     "model_classic": "Вентил радијатора (класични)",

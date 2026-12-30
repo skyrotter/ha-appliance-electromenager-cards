@@ -7,7 +7,7 @@ It works with the `climate` entity of any smart radiator valve (Zigbee2MQTT, ZHA
 | Option | What it does |
 |---|---|
 | `entity` | the `climate` entity of the valve: current temperature, target, `hvac_action`, `hvac_modes` |
-| `model` | `trv` (default, Tado X radiator valve), another radiator valve: `classic` (generic head, drawn), `netatmo_trv` (Netatmo, 1st gen.), `netatmo_trv2` (Netatmo, new), `danfoss` (Danfoss Ally), `homematic` (Homematic / Homematic IP, white head with grey LCD), `shelly` (Shelly TRV), `somfy` (Somfy io), `sonoff_trvzb` (Sonoff TRVZB, 1st gen.), `sonoff_trv_zbt` (Sonoff TRV-ZBT, 2nd gen.), or a wall thermostat: `netatmo`, `nest` (Google Nest), `tado` (Tado X wall thermostat), `t6` (Honeywell Home T6), `bht6000` (Tuya BHT6000 and similar round black-screen thermostats, drawn), `vitotrol` (Viessmann Vitotrol 200 RF / E), `atlantic_io` and `atlantic_io2` (Atlantic io / Zone Control thermostats, Overkiz). The screen is drawn live |
+| `model` | `trv` (default, Tado X radiator valve), another radiator valve: `classic` (generic head, drawn), `netatmo_trv` (Netatmo, 1st gen.), `netatmo_trv2` (Netatmo, new), `danfoss` (Danfoss Ally), `homematic` (Homematic / Homematic IP, white head with grey LCD), `shelly` (Shelly TRV), `somfy` (Somfy io), `sonoff_trvzb` (Sonoff TRVZB, 1st gen.), `sonoff_trv_zbt` (Sonoff TRV-ZBT, 2nd gen.), or a wall thermostat: `netatmo`, `nest` (Google Nest), `tado` (Tado X wall thermostat), `t6` (Honeywell Home T6), `bht6000` (Tuya BHT6000 and similar round black-screen thermostats, drawn), `easycontrol` / `easycontrol_white` (Bosch EasyControl CT200, black or white, drawn), `vitotrol` (Viessmann Vitotrol 200 RF / E), `atlantic_io` and `atlantic_io2` (Atlantic io / Zone Control thermostats, Overkiz). The screen is drawn live |
 | `entity_temperature` | room temperature sensor (`sensor`) shown instead of the valve's own measurement, e.g. the external sensor a Danfoss Ally regulates on. Used for the screen, the tile and the heating guess; without it (or when unavailable), the `current_temperature` of the valve is used |
 | `entity_window` | window sensor (`binary_sensor`). Without it, the `window_open` attribute of the valve is used when it has one |
 | `entity_battery` | battery (`sensor` %, or a low-battery `binary_sensor`). Without it, the `battery` attribute of the valve is used |
@@ -99,6 +99,10 @@ With `model`, the same card shows a wall thermostat, with its screen drawn live 
 - **Honeywell Home T6**: blue LCD, measured temperature, `Target: …` line, flame while heating.
 - **Viessmann Vitotrol 200 RF / E** (`vitotrol`): cut-out photo of the wall thermostat, grey LCD redrawn live: target in large digits (`big_value: current` for the measured temperature), the other value on the left, `HK1` heating circuit, device date and time, flame while heating, snowflake when a window is open.
 - **Tuya BHT6000** (`bht6000`): drawn round thermostat with a black screen, measured temperature, `SET` target, clock and touch keys; heat waves while heating.
+- **Bosch EasyControl CT200** (`easycontrol` black, `easycontrol_white` white; sold by Worcester Bosch too): drawn glass panel with its small round screen: measured temperature in large digits, tenths beside it, target on the right. While heating, the arc and the target turn red, a flame shows and the light rings glow orange; everything is still otherwise. The arc follows the **target** (between `min_temp` and `max_temp`): on the device it shows how hard the boiler works, which a `climate` entity does not tell. A crossed-out Wi-Fi symbol shows when the thermostat is unavailable.
+
+  ![Bosch EasyControl CT200: heating, at target, off, unavailable, and in white](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/bosch-easycontrol.webp)
+
 - **Atlantic io, square** (`atlantic_io`): wall thermostat of the Atlantic Zone Control (Overkiz), turquoise LCD: measured temperature at the top left, target in large digits (always with one decimal), radiator icon while heating.
 - **Atlantic io, vertical** (`atlantic_io2`): Atlantic io remote with a dial, turquoise LCD with a central circle: target in large digits, measured temperature (thermometer), live time and date at the top, sun badge (flame while heating).
 
@@ -110,6 +114,12 @@ While you tap **− / +**, the new target is shown in large digits on every mode
 type: custom:appliance-trv-card
 entity: climate.living_room
 model: nest
+```
+
+```yaml
+type: custom:appliance-trv-card
+entity: climate.hall
+model: easycontrol   # or easycontrol_white
 ```
 
 ```yaml

@@ -1206,6 +1206,8 @@
     "model_t6": "Honeywell Home T6 termosztát",
     "model_bht6000": "Tuya BHT6000 termosztát (kerek, fekete kijelző)",
     "model_vitotrol": "Viessmann Vitotrol 200 termosztát",
+    "model_easycontrol": "Bosch EasyControl CT200 termosztát (fekete)",
+    "model_easycontrol_white": "Bosch EasyControl CT200 termosztát (fehér)",
     "model_atlantic_io": "Atlantic io termosztát (négyzet, Zone Control)",
     "model_atlantic_io2": "Atlantic io termosztát (függőleges, tárcsa)",
     "model_classic": "Radiátorszelep (klasszikus)",
