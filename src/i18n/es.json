@@ -3909,7 +3909,9 @@
       "unknown": "Fecha desconocida",
       "moved": "aplazada (festivo)",
       "warn_no_holiday_calendar": "No se encontró calendario de festivos: añade la integración Holiday",
-      "warn_no_workday_calendar": "No se encontró calendario laboral: añade la integración Workday"
+      "warn_no_workday_calendar": "No se encontró calendario laboral: añade la integración Workday",
+      "out": "Fuera",
+      "out_txt": "Fuera, listo para la recogida ✅"
     },
     "editor": {
       "labels": {
@@ -3939,7 +3941,9 @@
         "show_status": "Texto de estado",
         "theme_background": "Fondo del tema de HA",
         "full_color": "Cubo totalmente coloreado",
-        "language": "Idioma"
+        "language": "Idioma",
+        "entity_out": "Entidad «cubo fuera»",
+        "out_state": "Estado que significa «fuera» (por defecto: on)"
       },
       "helpers": {
         "entity": "Sensor, calendario o input_datetime con la próxima recogida. Déjalo vacío para usar la programación de abajo.",
@@ -3950,7 +3954,8 @@
         "holiday_calendar": "Calendario de la integración Holiday. Se encuentra automáticamente si se deja vacío.",
         "workday_calendar": "Calendario de la integración Workday, usado por «siguiente día laborable». Se encuentra automáticamente si se deja vacío.",
         "hour": "Hora a la que pasa el camión; después, el cubo se muestra como vaciado.",
-        "interval": "Solo con una entidad sensor, para estimar el nivel de llenado."
+        "interval": "Solo con una entidad sensor, para estimar el nivel de llenado.",
+        "entity_out": "Interruptor, input_boolean o sensor: cuando está activo, la tarjeta muestra «Fuera» desde la víspera hasta que pasa el camión."
       },
       "options": {
         "container": {

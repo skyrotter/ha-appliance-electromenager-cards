@@ -3974,7 +3974,9 @@
       "unknown": "Okänt datum",
       "moved": "flyttad (helgdag)",
       "warn_no_holiday_calendar": "Ingen helgkalender hittades: lägg till integrationen Holiday",
-      "warn_no_workday_calendar": "Ingen arbetsdagskalender hittades: lägg till integrationen Workday"
+      "warn_no_workday_calendar": "Ingen arbetsdagskalender hittades: lägg till integrationen Workday",
+      "out": "Utställd",
+      "out_txt": "Utställd, redo för hämtning ✅"
     },
     "editor": {
       "labels": {
@@ -4004,7 +4006,9 @@
         "show_status": "Statustext",
         "theme_background": "HA-temats bakgrund",
         "full_color": "Helfärgad tunna",
-        "language": "Språk"
+        "language": "Språk",
+        "entity_out": "Entitet för ”kärlet är utställt”",
+        "out_state": "Tillstånd som betyder ”utställd” (standard: on)"
       },
       "helpers": {
         "entity": "Sensor, kalender eller input_datetime som anger nästa hämtning. Lämna tomt för att använda schemat nedan.",
@@ -4015,7 +4019,8 @@
         "holiday_calendar": "Kalender från integrationen Holiday. Hittas automatiskt om den lämnas tom.",
         "workday_calendar": "Kalender från integrationen Workday, används av ”nästa arbetsdag”. Hittas automatiskt om den lämnas tom.",
         "hour": "Tiden då sopbilen kommer; därefter visas tunnan som tömd.",
-        "interval": "Används bara med en sensorentitet, för att uppskatta fyllnadsnivån."
+        "interval": "Används bara med en sensorentitet, för att uppskatta fyllnadsnivån.",
+        "entity_out": "Brytare, input_boolean eller sensor: när den är aktiv visar kortet ”Utställd” från dagen före tills bilen kommer."
       },
       "options": {
         "container": {

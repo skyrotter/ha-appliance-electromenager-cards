@@ -3098,7 +3098,9 @@
       "unknown": "Onbekende datum",
       "moved": "verplaatst (feestdag)",
       "warn_no_holiday_calendar": "Geen feestdagenkalender gevonden: voeg de integratie Holiday toe",
-      "warn_no_workday_calendar": "Geen werkdagenkalender gevonden: voeg de integratie Workday toe"
+      "warn_no_workday_calendar": "Geen werkdagenkalender gevonden: voeg de integratie Workday toe",
+      "out": "Buiten",
+      "out_txt": "Staat buiten, klaar om op te halen ✅"
     },
     "editor": {
       "labels": {
@@ -3128,7 +3130,9 @@
         "show_status": "Statustekst",
         "theme_background": "HA-themaachtergrond",
         "full_color": "Volledig gekleurde container",
-        "language": "Taal"
+        "language": "Taal",
+        "entity_out": "Entiteit ‘bak staat buiten’",
+        "out_state": "Status die ‘buiten’ betekent (standaard: on)"
       },
       "helpers": {
         "entity": "Sensor, kalender of input_datetime met de volgende ophaling. Laat leeg om de planning hieronder te gebruiken.",
@@ -3139,7 +3143,8 @@
         "holiday_calendar": "Kalender van de integratie Holiday. Wordt automatisch gevonden als leeg.",
         "workday_calendar": "Kalender van de integratie Workday, gebruikt door \"volgende werkdag\". Wordt automatisch gevonden als leeg.",
         "hour": "Tijd waarop de vuilniswagen komt; daarna wordt de container als geleegd getoond.",
-        "interval": "Alleen met een sensor-entiteit, om het vulniveau te schatten."
+        "interval": "Alleen met een sensor-entiteit, om het vulniveau te schatten.",
+        "entity_out": "Schakelaar, input_boolean of sensor: indien actief toont de kaart ‘Buiten’ vanaf de dag ervoor tot de vrachtwagen komt."
       },
       "options": {
         "container": {

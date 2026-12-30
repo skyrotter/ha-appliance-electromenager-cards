@@ -2897,7 +2897,9 @@
       "unknown": "Nieznana data",
       "moved": "przesunięty (święto)",
       "warn_no_holiday_calendar": "Nie znaleziono kalendarza świąt: dodaj integrację Holiday",
-      "warn_no_workday_calendar": "Nie znaleziono kalendarza dni roboczych: dodaj integrację Workday"
+      "warn_no_workday_calendar": "Nie znaleziono kalendarza dni roboczych: dodaj integrację Workday",
+      "out": "Wystawiony",
+      "out_txt": "Wystawiony, gotowy do odbioru ✅"
     },
     "editor": {
       "labels": {
@@ -2927,7 +2929,9 @@
         "show_status": "Tekst statusu",
         "theme_background": "Tło motywu HA",
         "full_color": "Cały pojemnik w kolorze",
-        "language": "Język"
+        "language": "Język",
+        "entity_out": "Encja „kosz wystawiony”",
+        "out_state": "Stan oznaczający „wystawiony” (domyślnie: on)"
       },
       "helpers": {
         "entity": "Czujnik, kalendarz lub input_datetime z następnym odbiorem. Zostaw puste, aby użyć harmonogramu poniżej.",
@@ -2938,7 +2942,8 @@
         "holiday_calendar": "Kalendarz z integracji Holiday. Znajdowany automatycznie, jeśli puste.",
         "workday_calendar": "Kalendarz z integracji Workday, używany przez „następny dzień roboczy”. Znajdowany automatycznie, jeśli puste.",
         "hour": "Godzina przyjazdu śmieciarki; po niej pojemnik jest pokazany jako opróżniony.",
-        "interval": "Używane tylko z encją czujnika, do oszacowania poziomu napełnienia."
+        "interval": "Używane tylko z encją czujnika, do oszacowania poziomu napełnienia.",
+        "entity_out": "Przełącznik, input_boolean lub czujnik: gdy jest aktywny, karta pokazuje „Wystawiony” od dnia poprzedniego do przyjazdu śmieciarki."
       },
       "options": {
         "container": {

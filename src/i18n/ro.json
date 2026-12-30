@@ -2809,7 +2809,9 @@
       "unknown": "Dată necunoscută",
       "moved": "mutat (sărbătoare legală)",
       "warn_no_holiday_calendar": "Niciun calendar de sărbători găsit: adaugă integrarea Holiday",
-      "warn_no_workday_calendar": "Niciun calendar de zile lucrătoare găsit: adaugă integrarea Workday"
+      "warn_no_workday_calendar": "Niciun calendar de zile lucrătoare găsit: adaugă integrarea Workday",
+      "out": "Scos",
+      "out_txt": "Scos, gata de ridicare ✅"
     },
     "editor": {
       "labels": {
@@ -2839,7 +2841,9 @@
         "show_status": "Text de stare",
         "theme_background": "Fundalul temei HA",
         "full_color": "Container colorat integral",
-        "language": "Limbă"
+        "language": "Limbă",
+        "entity_out": "Entitate „pubela este scoasă”",
+        "out_state": "Stare care înseamnă „scos” (implicit: on)"
       },
       "helpers": {
         "entity": "Senzor, calendar sau input_datetime cu următoarea ridicare. Lasă gol pentru a folosi programul de mai jos.",
@@ -2850,7 +2854,8 @@
         "holiday_calendar": "Calendar din integrarea Holiday. Găsit automat dacă rămâne gol.",
         "workday_calendar": "Calendar din integrarea Workday, folosit de „următoarea zi lucrătoare”. Găsit automat dacă rămâne gol.",
         "hour": "Ora la care vine camionul; după aceasta, containerul apare ca golit.",
-        "interval": "Folosit doar cu o entitate senzor, pentru a estima nivelul de umplere."
+        "interval": "Folosit doar cu o entitate senzor, pentru a estima nivelul de umplere.",
+        "entity_out": "Întrerupător, input_boolean sau senzor: când este activ, cardul arată „Scos” din ziua precedentă până vine camionul."
       },
       "options": {
         "container": {

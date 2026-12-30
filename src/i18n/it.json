@@ -3098,7 +3098,9 @@
       "unknown": "Data sconosciuta",
       "moved": "spostato (giorno festivo)",
       "warn_no_holiday_calendar": "Nessun calendario dei giorni festivi trovato: aggiungi l'integrazione Holiday",
-      "warn_no_workday_calendar": "Nessun calendario dei giorni lavorativi trovato: aggiungi l'integrazione Workday"
+      "warn_no_workday_calendar": "Nessun calendario dei giorni lavorativi trovato: aggiungi l'integrazione Workday",
+      "out": "Fuori",
+      "out_txt": "Fuori, pronto per la raccolta ✅"
     },
     "editor": {
       "labels": {
@@ -3128,7 +3130,9 @@
         "show_status": "Testo di stato",
         "theme_background": "Sfondo del tema HA",
         "full_color": "Bidone interamente colorato",
-        "language": "Lingua"
+        "language": "Lingua",
+        "entity_out": "Entità «bidone fuori»",
+        "out_state": "Stato che significa «fuori» (predefinito: on)"
       },
       "helpers": {
         "entity": "Sensore, calendario o input_datetime con il prossimo ritiro. Lascia vuoto per usare la pianificazione qui sotto.",
@@ -3139,7 +3143,8 @@
         "holiday_calendar": "Calendario dell'integrazione Holiday. Se vuoto, viene trovato automaticamente.",
         "workday_calendar": "Calendario dell'integrazione Workday, usato da «giorno lavorativo successivo». Se vuoto, viene trovato automaticamente.",
         "hour": "Ora in cui passa il camion; dopo, il bidone appare svuotato.",
-        "interval": "Usato solo con un sensore, per stimare il livello di riempimento."
+        "interval": "Usato solo con un sensore, per stimare il livello di riempimento.",
+        "entity_out": "Interruttore, input_boolean o sensore: quando è attivo, la scheda mostra «Fuori» dal giorno prima fino al passaggio del camion."
       },
       "options": {
         "container": {

@@ -3414,7 +3414,9 @@
       "unknown": "Unbekanntes Datum",
       "moved": "verschoben (Feiertag)",
       "warn_no_holiday_calendar": "Kein Feiertagskalender gefunden: Integration „Holiday“ hinzufügen",
-      "warn_no_workday_calendar": "Kein Arbeitstagkalender gefunden: Integration „Workday“ hinzufügen"
+      "warn_no_workday_calendar": "Kein Arbeitstagkalender gefunden: Integration „Workday“ hinzufügen",
+      "out": "Draußen",
+      "out_txt": "Draußen, bereit zur Abholung ✅"
     },
     "editor": {
       "labels": {
@@ -3444,7 +3446,9 @@
         "show_status": "Statustext",
         "theme_background": "HA-Theme-Hintergrund",
         "full_color": "Komplett eingefärbte Tonne",
-        "language": "Sprache"
+        "language": "Sprache",
+        "entity_out": "Entität „Tonne steht draußen“",
+        "out_state": "Zustand für „draußen“ (Standard: on)"
       },
       "helpers": {
         "entity": "Sensor, Kalender oder input_datetime mit der nächsten Abholung. Leer lassen, um den Plan unten zu verwenden.",
@@ -3455,7 +3459,8 @@
         "holiday_calendar": "Kalender der Integration „Holiday“. Wird automatisch gefunden, wenn leer.",
         "workday_calendar": "Kalender der Integration „Workday“, verwendet von „nächster Arbeitstag“. Wird automatisch gefunden, wenn leer.",
         "hour": "Uhrzeit, zu der das Müllauto kommt; danach gilt die Tonne als geleert.",
-        "interval": "Nur mit einer Sensor-Entität, zur Schätzung des Füllstands."
+        "interval": "Nur mit einer Sensor-Entität, zur Schätzung des Füllstands.",
+        "entity_out": "Schalter, input_boolean oder Sensor: Wenn aktiv, zeigt die Karte vom Vortag bis zur Abholung „Draußen“."
       },
       "options": {
         "container": {
