@@ -241,6 +241,8 @@
     "printing": "Skriver ut",
     "paused": "Pause",
     "failed": "Feilet",
+    "self_test": "Selvtest",
+    "stopped": "Stoppet",
     "progress": "Fremdrift",
     "nozzle": "Dyse",
     "bed": "Plate",
@@ -430,6 +432,8 @@
     "switch1": "Nintendo Switch",
     "switch_oled": "Nintendo Switch OLED",
     "ps4": "PlayStation 4",
+    "xbox_series_x": "Xbox Series X",
+    "xbox_series_s": "Xbox Series S",
     "ps_rest": "Hvilemodus",
     "ps_gaming": "Spiller",
     "switch2": "Nintendo Switch 2",
@@ -628,7 +632,22 @@
     "f_camera": "Kamera",
     "pages_printed": "Sider",
     "f_page_counter": "Sensor for sideteller",
-    "ams_unknown": "Ukjent"
+    "ams_unknown": "Ukjent",
+    "f_ambilight": "Ambilight-entitet (lys bak TV-en)",
+    "f_ambilight_sides": "Ambilight-sider",
+    "f_ambilight_mode": "Ambilight-farger",
+    "nav_up": "Opp",
+    "nav_down": "Ned",
+    "nav_left": "Venstre",
+    "nav_right": "Høyre",
+    "nav_ok": "OK",
+    "nav_back": "Tilbake",
+    "nav_home": "Hjem",
+    "f_entity_remote": "Fjernkontroll-entitet (navigasjonstaster)",
+    "f_screen": "På skjermen",
+    "f_source_icons": "Egne logoer (kilde, app eller kanal: bilde eller ikon)",
+    "f_show_navigation": "Vis navigasjonstaster",
+    "f_shortcuts": "Snarveier (kanaler, apper, kilder, handlinger)"
   },
   "aquarium": {
     "power": "Effekt",
@@ -2138,6 +2157,8 @@
     "model_t6": "Honeywell Home T6-termostat",
     "model_bht6000": "Tuya BHT6000-termostat (rund, svart skjerm)",
     "model_vitotrol": "Viessmann Vitotrol 200-termostat",
+    "model_easycontrol": "Bosch EasyControl CT200-termostat (svart)",
+    "model_easycontrol_white": "Bosch EasyControl CT200-termostat (hvit)",
     "model_atlantic_io": "Atlantic io-termostat (kvadratisk, Zone Control)",
     "model_atlantic_io2": "Atlantic io-termostat (vertikal, skive)",
     "model_classic": "Radiatortermostat (klassisk)",
@@ -2415,7 +2436,11 @@
     "disk_full": "Disken er nesten full",
     "ram_full": "Minnet er fullt",
     "d": "d",
-    "model_rack_4u": "4U-rackserver (24 plasser)"
+    "model_rack_4u": "4U-rackserver (24 plasser)",
+    "space_used": "{v} brukt",
+    "space_free": "{v} ledig",
+    "space_total": "{v} totalt",
+    "byte": "B"
   },
   "nas": {
     "model_generic_1": "Generisk NAS (1 disksted)",
@@ -2980,7 +3005,9 @@
       "unknown": "Ukjent dato",
       "moved": "flyttet (helligdag)",
       "warn_no_holiday_calendar": "Ingen helligdagskalender funnet: legg til integrasjonen Holiday",
-      "warn_no_workday_calendar": "Ingen arbeidsdagskalender funnet: legg til integrasjonen Workday"
+      "warn_no_workday_calendar": "Ingen arbeidsdagskalender funnet: legg til integrasjonen Workday",
+      "out": "Satt ut",
+      "out_txt": "Satt ut, klar for henting ✅"
     },
     "editor": {
       "labels": {
@@ -3010,7 +3037,9 @@
         "show_status": "Statustekst",
         "theme_background": "HA-temabakgrunn",
         "full_color": "Helt farget beholder",
-        "language": "Språk"
+        "language": "Språk",
+        "entity_out": "Enhet for «dunken er satt ut»",
+        "out_state": "Tilstand som betyr «satt ut» (standard: on)"
       },
       "helpers": {
         "entity": "Sensor, kalender eller input_datetime med neste henting. La stå tomt for å bruke planen nedenfor.",
@@ -3021,7 +3050,8 @@
         "holiday_calendar": "Kalender fra integrasjonen Holiday. Finnes automatisk hvis tom.",
         "workday_calendar": "Kalender fra integrasjonen Workday, brukt av «neste arbeidsdag». Finnes automatisk hvis tom.",
         "hour": "Tidspunktet renovasjonsbilen kommer; etter det vises beholderen som tømt.",
-        "interval": "Brukes bare med en sensor-entitet, for å anslå fyllingsgraden."
+        "interval": "Brukes bare med en sensor-entitet, for å anslå fyllingsgraden.",
+        "entity_out": "Bryter, input_boolean eller sensor: når den er aktiv, viser kortet «Satt ut» fra dagen før til bilen kommer."
       },
       "options": {
         "container": {
@@ -4034,6 +4064,7 @@
     "f_entity_recording": "Opptak (REC)",
     "f_entity_connected": "Tilkoblet",
     "f_entity_video_loss": "Videotap",
+    "f_entity_ptz": "PTZ dreier / patrulje",
     "f_entity_blinded": "Kamera blendet",
     "f_entity_bitrate": "Bitrate",
     "f_entity_channels_online": "Kanaler online",
@@ -5022,5 +5053,39 @@
     "sec_openings": "Dører, vinduer og lås",
     "sec_warnings": "Dekk, væsker og service",
     "sec_buttons": "Enheter for knappene"
+  },
+  "heat_recovery": {
+    "name": "Balansert ventilasjon",
+    "boost": "Boost",
+    "bypass": "Bypass",
+    "defrost": "Avriming",
+    "outdoor": "Uteluft",
+    "supply": "Tilluft",
+    "extract": "Avtrekk",
+    "exhaust": "Avkast",
+    "efficiency": "Virkningsgrad",
+    "supply_fan": "Tilluftsvifte",
+    "extract_fan": "Avtrekksvifte",
+    "filter_ok": "OK",
+    "filter_bad": "Byttes",
+    "fault": "Feil",
+    "mode": "Modus",
+    "speed": "Hastighet",
+    "on_off": "På / av",
+    "f_entity": "Ventilasjonsaggregat (fan, climate, bryter, tilstand…)",
+    "f_fan_max": "Høyeste vifteverdi (i sensorens enhet)",
+    "f_labels": "Navn på hver luftstrøm",
+    "f_temp": "Temperatur: {v}",
+    "off": "Av",
+    "run": "Kjører",
+    "co2": "CO₂",
+    "f_filter_alert": "Filtervarsel under",
+    "unavailable": "Utilgjengelig",
+    "humidity": "Fuktighet",
+    "filter": "Filter",
+    "filter_low": "Bytt filteret",
+    "power": "Effekt",
+    "energy": "Energi",
+    "f_show": "Vis: {v}"
   }
 }

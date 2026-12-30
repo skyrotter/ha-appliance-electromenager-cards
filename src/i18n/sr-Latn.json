@@ -241,6 +241,8 @@
     "printing": "Štampanje",
     "paused": "Pauzirano",
     "failed": "Neuspešno",
+    "self_test": "Samotestiranje",
+    "stopped": "Zaustavljeno",
     "progress": "Napredak",
     "nozzle": "Mlaznica",
     "bed": "Podloga",
@@ -430,6 +432,8 @@
     "switch1": "Nintendo Switch",
     "switch_oled": "Nintendo Switch OLED",
     "ps4": "PlayStation 4",
+    "xbox_series_x": "Xbox Series X",
+    "xbox_series_s": "Xbox Series S",
     "ps_rest": "Režim mirovanja",
     "ps_gaming": "Igranje",
     "switch2": "Nintendo Switch 2",
@@ -628,7 +632,22 @@
     "f_camera": "Kamera",
     "pages_printed": "Strane",
     "f_page_counter": "Senzor brojača strana",
-    "ams_unknown": "Nepoznato"
+    "ams_unknown": "Nepoznato",
+    "f_ambilight": "Entitet Ambilight (svetlo iza televizora)",
+    "f_ambilight_sides": "Strane Ambilight",
+    "f_ambilight_mode": "Boje Ambilight",
+    "nav_up": "Gore",
+    "nav_down": "Dole",
+    "nav_left": "Levo",
+    "nav_right": "Desno",
+    "nav_ok": "OK",
+    "nav_back": "Nazad",
+    "nav_home": "Početna",
+    "f_entity_remote": "Entitet daljinskog (tasteri za navigaciju)",
+    "f_screen": "Na ekranu",
+    "f_source_icons": "Sopstveni logotipi (izvor, aplikacija ili kanal: slika ili ikona)",
+    "f_show_navigation": "Prikaži tastere za navigaciju",
+    "f_shortcuts": "Prečice (kanali, aplikacije, izvori, akcije)"
   },
   "aquarium": {
     "power": "Snaga",
@@ -2138,6 +2157,8 @@
     "model_t6": "Honeywell Home T6 termostat",
     "model_bht6000": "Tuya BHT6000 termostat (okrugli, crni ekran)",
     "model_vitotrol": "Viessmann Vitotrol 200 termostat",
+    "model_easycontrol": "Bosch EasyControl CT200 termostat (crni)",
+    "model_easycontrol_white": "Bosch EasyControl CT200 termostat (beli)",
     "model_atlantic_io": "Atlantic io termostat (kvadratni, Zone Control)",
     "model_atlantic_io2": "Atlantic io termostat (vertikalni, brojčanik)",
     "model_classic": "Ventil radijatora (klasični)",
@@ -2738,7 +2759,11 @@
     "disk_full": "Disk skoro pun",
     "ram_full": "Memorija popunjena",
     "d": "d",
-    "model_rack_4u": "Rek server 4U (24 ležišta)"
+    "model_rack_4u": "Rek server 4U (24 ležišta)",
+    "space_used": "zauzeto {v}",
+    "space_free": "slobodno {v}",
+    "space_total": "ukupno {v}",
+    "byte": "B"
   },
   "nas": {
     "model_generic_1": "Opšti NAS (ležišta: 1)",
@@ -3328,6 +3353,7 @@
     "f_entity_recording": "Snimanje (REC)",
     "f_entity_connected": "Povezano",
     "f_entity_video_loss": "Gubitak videa",
+    "f_entity_ptz": "PTZ se okreće / patrola",
     "f_entity_blinded": "Kamera zaklonjena",
     "f_entity_bitrate": "Protok podataka",
     "f_entity_channels_online": "Kanali na mreži",
@@ -3975,7 +4001,9 @@
       "unknown": "Nepoznat datum",
       "moved": "pomereno (praznik)",
       "warn_no_holiday_calendar": "Nije pronađen kalendar praznika: dodajte integraciju Holiday",
-      "warn_no_workday_calendar": "Nije pronađen kalendar radnih dana: dodajte integraciju Workday"
+      "warn_no_workday_calendar": "Nije pronađen kalendar radnih dana: dodajte integraciju Workday",
+      "out": "Izneto",
+      "out_txt": "Izneto, spremno za odvoz ✅"
     },
     "editor": {
       "labels": {
@@ -4005,7 +4033,9 @@
         "show_status": "Tekst statusa",
         "theme_background": "Pozadina HA teme",
         "full_color": "Kanta u punoj boji",
-        "language": "Jezik"
+        "language": "Jezik",
+        "entity_out": "Entitet „kanta je izneta“",
+        "out_state": "Stanje koje znači „izneto“ (podrazumevano: on)"
       },
       "helpers": {
         "entity": "Senzor, kalendar ili input_datetime sa sledećim odvozom. Ostavite prazno da bi se koristio raspored ispod.",
@@ -4016,7 +4046,8 @@
         "holiday_calendar": "Kalendar iz integracije Holiday. Pronalazi se automatski ako se ostavi prazno.",
         "workday_calendar": "Kalendar iz integracije Workday, koristi se za „sledeći radni dan”. Pronalazi se automatski ako se ostavi prazno.",
         "hour": "Vreme dolaska kamiona; nakon toga se kanta prikazuje kao ispražnjena.",
-        "interval": "Koristi se samo sa entitetom senzora, za procenu nivoa popunjenosti."
+        "interval": "Koristi se samo sa entitetom senzora, za procenu nivoa popunjenosti.",
+        "entity_out": "Prekidač, input_boolean ili senzor: kada je aktivan, kartica prikazuje „Izneto“ od prethodnog dana do dolaska kamiona."
       },
       "options": {
         "container": {
@@ -5022,5 +5053,39 @@
     "sec_openings": "Vrata, prozori i brava",
     "sec_warnings": "Gume, tečnosti i servis",
     "sec_buttons": "Entiteti dugmadi"
+  },
+  "heat_recovery": {
+    "name": "Rekuperator vazduha",
+    "boost": "Pojačano",
+    "bypass": "Bajpas",
+    "defrost": "Odmrzavanje",
+    "outdoor": "Spoljni vazduh",
+    "supply": "Dovodni vazduh",
+    "extract": "Odvodni vazduh",
+    "exhaust": "Izbačeni vazduh",
+    "efficiency": "Efikasnost",
+    "supply_fan": "Dovodni vent.",
+    "extract_fan": "Odvodni vent.",
+    "filter_ok": "OK",
+    "filter_bad": "Zameniti",
+    "fault": "Kvar",
+    "mode": "Režim",
+    "speed": "Brzina",
+    "on_off": "Uključi / isključi",
+    "f_entity": "Jedinica (fan, climate, prekidač, stanje…)",
+    "f_fan_max": "Najveća vrednost ventilatora (u jedinici senzora)",
+    "f_labels": "Naziv svakog toka vazduha",
+    "f_temp": "Temperatura: {v}",
+    "off": "Isključeno",
+    "run": "U radu",
+    "co2": "CO₂",
+    "f_filter_alert": "Upozorenje za filter ispod",
+    "unavailable": "Nedostupno",
+    "humidity": "Vlažnost",
+    "filter": "Filter",
+    "filter_low": "Zamenite filter",
+    "power": "Snaga",
+    "energy": "Energija",
+    "f_show": "Prikaži: {v}"
   }
 }

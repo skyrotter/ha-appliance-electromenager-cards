@@ -220,6 +220,8 @@
     "printing": "Imprimindo",
     "paused": "Em pausa",
     "failed": "Falhou",
+    "self_test": "Autoteste",
+    "stopped": "Interrompida",
     "progress": "Progresso",
     "nozzle": "Bico",
     "bed": "Mesa",
@@ -399,6 +401,8 @@
     "switch1": "Nintendo Switch",
     "switch_oled": "Nintendo Switch OLED",
     "ps4": "PlayStation 4",
+    "xbox_series_x": "Xbox Series X",
+    "xbox_series_s": "Xbox Series S",
     "ps_rest": "Modo de repouso",
     "ps_gaming": "Jogando",
     "confirm_off_console": "Console ligado – clique novamente para cortar a alimentação",
@@ -628,7 +632,22 @@
     "f_camera": "Câmera",
     "pages_printed": "Páginas",
     "f_page_counter": "Sensor do contador de páginas",
-    "ams_unknown": "Desconhecido"
+    "ams_unknown": "Desconhecido",
+    "f_ambilight": "Entidade Ambilight (luz atrás da TV)",
+    "f_ambilight_sides": "Lados do Ambilight",
+    "f_ambilight_mode": "Cores do Ambilight",
+    "nav_up": "Para cima",
+    "nav_down": "Para baixo",
+    "nav_left": "Esquerda",
+    "nav_right": "Direita",
+    "nav_ok": "OK",
+    "nav_back": "Voltar",
+    "nav_home": "Início",
+    "f_entity_remote": "Entidade do controle remoto (teclas de navegação)",
+    "f_screen": "Na tela",
+    "f_source_icons": "Seus logotipos (fonte, app ou canal: imagem ou ícone)",
+    "f_show_navigation": "Mostrar as teclas de navegação",
+    "f_shortcuts": "Atalhos (canais, apps, fontes, ações)"
   },
   "aquarium": {
     "power": "Potência",
@@ -2138,6 +2157,8 @@
     "model_t6": "Termostato Honeywell Home T6",
     "model_bht6000": "Termostato Tuya BHT6000 (redondo, tela preta)",
     "model_vitotrol": "Termostato Viessmann Vitotrol 200",
+    "model_easycontrol": "Termostato Bosch EasyControl CT200 (preto)",
+    "model_easycontrol_white": "Termostato Bosch EasyControl CT200 (branco)",
     "model_atlantic_io": "Termostato Atlantic io (quadrado, Zone Control)",
     "model_atlantic_io2": "Termostato Atlantic io (vertical, mostrador)",
     "model_classic": "Válvula do radiador (clássica)",
@@ -2712,7 +2733,11 @@
     "ram_full": "Memória saturada",
     "d": "d",
     "model_hp_prodesk_600_g3": "HP ProDesk 600 G3 Desktop Mini",
-    "model_rack_4u": "Servidor rack 4U (24 baias)"
+    "model_rack_4u": "Servidor rack 4U (24 baias)",
+    "space_used": "{v} usados",
+    "space_free": "{v} livres",
+    "space_total": "{v} no total",
+    "byte": "B"
   },
   "nas": {
     "model_generic_1": "NAS genérico (1 baia)",
@@ -3302,6 +3327,7 @@
     "f_entity_recording": "Gravação (REC)",
     "f_entity_connected": "Conectado",
     "f_entity_video_loss": "Perda de vídeo",
+    "f_entity_ptz": "PTZ em movimento / patrulha",
     "f_entity_blinded": "Câmera coberta",
     "f_entity_bitrate": "Taxa de bits",
     "f_entity_channels_online": "Canais online",
@@ -3910,7 +3936,9 @@
       "unknown": "Data desconhecida",
       "moved": "adiada (feriado)",
       "warn_no_holiday_calendar": "Nenhum calendário de feriados encontrado: adicione a integração Holiday",
-      "warn_no_workday_calendar": "Nenhum calendário de dias úteis encontrado: adicione a integração Workday"
+      "warn_no_workday_calendar": "Nenhum calendário de dias úteis encontrado: adicione a integração Workday",
+      "out": "Na rua",
+      "out_txt": "Na rua, pronto para a coleta ✅"
     },
     "editor": {
       "labels": {
@@ -3940,7 +3968,9 @@
         "show_status": "Texto de status",
         "theme_background": "Fundo do tema do HA",
         "full_color": "Lixeira totalmente colorida",
-        "language": "Idioma"
+        "language": "Idioma",
+        "entity_out": "Entidade “lixeira na rua”",
+        "out_state": "Estado que significa “na rua” (padrão: on)"
       },
       "helpers": {
         "entity": "Sensor, calendário ou input_datetime com a próxima coleta. Deixe vazio para usar a programação abaixo.",
@@ -3951,7 +3981,8 @@
         "holiday_calendar": "Calendário da integração Holiday. Encontrado automaticamente se vazio.",
         "workday_calendar": "Calendário da integração Workday, usado por «próximo dia útil». Encontrado automaticamente se vazio.",
         "hour": "Hora em que o caminhão passa; depois dela, a lixeira aparece como esvaziada.",
-        "interval": "Usado apenas com uma entidade sensor, para estimar o nível de enchimento."
+        "interval": "Usado apenas com uma entidade sensor, para estimar o nível de enchimento.",
+        "entity_out": "Interruptor, input_boolean ou sensor: quando ativo, o cartão mostra “Na rua” da véspera até o caminhão passar."
       },
       "options": {
         "container": {
@@ -5022,5 +5053,39 @@
     "sec_openings": "Portas, vidros e fechadura",
     "sec_warnings": "Pneus, fluidos e revisão",
     "sec_buttons": "Entidades dos botões"
+  },
+  "heat_recovery": {
+    "name": "Ventilação com recuperação de calor",
+    "boost": "Boost",
+    "bypass": "Bypass",
+    "defrost": "Degelo",
+    "outdoor": "Ar externo",
+    "supply": "Ar insuflado",
+    "extract": "Ar extraído",
+    "exhaust": "Ar expelido",
+    "efficiency": "Eficiência",
+    "supply_fan": "Vent. insuflação",
+    "extract_fan": "Vent. extração",
+    "filter_ok": "OK",
+    "filter_bad": "Trocar",
+    "fault": "Falha",
+    "mode": "Modo",
+    "speed": "Velocidade",
+    "on_off": "Ligar / desligar",
+    "f_entity": "Unidade de ventilação (fan, climate, interruptor, estado…)",
+    "f_fan_max": "Valor máximo dos ventiladores (na unidade do sensor)",
+    "f_labels": "Nome de cada fluxo de ar",
+    "f_temp": "Temperatura: {v}",
+    "off": "Desligado",
+    "run": "Em funcionamento",
+    "co2": "CO₂",
+    "f_filter_alert": "Alerta do filtro abaixo de",
+    "unavailable": "Indisponível",
+    "humidity": "Umidade",
+    "filter": "Filtro",
+    "filter_low": "Substitua o filtro",
+    "power": "Potência",
+    "energy": "Energia",
+    "f_show": "Mostrar: {v}"
   }
 }

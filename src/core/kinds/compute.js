@@ -59,14 +59,14 @@ ApplianceCardBase.prototype._compute = function () {
     if (m.zone2 != null) m.zone2 = m.T.conv(m.zone2, m.zone2Ent);
   }
   m.nozzles = kind === "printer_3d" ? this._nozzles() : [];
-  // bobines AMS (ha-bambulab) : couleur (#RRGGBB ou #RRGGBBAA), matière, reste en %, vide, active ; les noms d'attributs varient selon la version
+  // bobines AMS (ha-bambulab) ou CFS (Creality, ha_creality_ws : color_hex, selected) : couleur (#RRGGBB ou #RRGGBBAA), matière, reste en %, vide, active ; les noms d'attributs varient selon la version
   m.ams = kind === "printer_3d" ? this._amsIds().map((id) => {
     const st = hass.states[id], a = {}; Object.entries((st && st.attributes) || {}).forEach(([k, v]) => { a[k.toLowerCase().replace(/[^a-z]+/g, "_")] = v; });
-    const yes = (v) => v === true || /^(true|on|yes|1)$/i.test(String(v ?? "")), hex = String(a.color ?? a.tray_color ?? "").trim().match(/^#?([0-9a-f]{6})([0-9a-f]{2})?$/i);
+    const yes = (v) => v === true || /^(true|on|yes|1)$/i.test(String(v ?? "")), hex = String(a.color ?? a.tray_color ?? a.color_hex ?? "").trim().match(/^#?([0-9a-f]{6})([0-9a-f]{2})?$/i);
     const raw = st ? String(st.state).trim() : "", bad = !st || BAD.includes(raw.toLowerCase()), type = String(a.type ?? a.tray_type ?? "").trim();
     const empty = bad || yes(a.empty) || /^(empty|vide|leer|\?)?$/i.test(raw) || /^empty$/i.test(type), left = a.remaining_filament ?? a.remaining ?? a.remain;
     const pct = left == null || left === "" ? NaN : parseFloat(left);
-    return { id, empty, color: hex ? `#${hex[1]}` : null, type: type && type !== "?" ? type : raw, name: raw, pct: pct >= 0 && pct <= 100 ? pct : null, active: !empty && (yes(a.active) || yes(a.in_extruder) || yes(a.in_use)) };
+    return { id, empty, color: hex ? `#${hex[1]}` : null, type: type && type !== "?" ? type : raw, name: raw, pct: pct >= 0 && pct <= 100 ? pct : null, active: !empty && (yes(a.active) || yes(a.in_extruder) || yes(a.in_use) || yes(a.selected)) };
   }) : [];
   if (m.nozzles.length) {
     const t = m.nozzles.map((i) => num(S(i))).filter((v) => v != null);
@@ -213,10 +213,13 @@ ApplianceCardBase.prototype._compute = function () {
     }
   } else if (kind === "printer_3d") {
     const raw = main ? `${main.state}`.toLowerCase() : "";
-    if (/fail|error|erreur|[eé]chec/.test(raw)) m.status = "failed";
+    if (/fail|error|erreur|[eé]chec|^shutdown$/.test(raw)) m.status = "failed"; // « shutdown » : Klipper arrêté sur défaut
     else if (/paus/.test(raw)) m.status = "paused";
     else if (/finish|done|complete|termin|fini/.test(raw)) m.status = "finished";
-    else if (/prepar|heat|chauff|preheat|calibr|level|homing|init/.test(raw)) m.status = "heating";
+    else if (/prepar|heat|chauff|preheat|calibr|level|homing|init|^startup$|^processing$/.test(raw)) m.status = "heating";
+    // Creality (ha_creality_ws) : autotest ; travail arrêté (« stopped », ou « cancelled » de Moonraker), à ne pas confondre avec prêt ou en cours
+    else if (raw === "self-testing") m.status = "self_test";
+    else if (/^(stopped|cancell?ed)$/.test(raw)) m.status = "stopped";
     else if (/print|running|impression|en cours|busy|slicing/.test(raw)) m.status = "printing";
     else if (/offline|hors ligne/.test(raw)) m.status = "off";
     else if (/idle|ready|pr[eê]t|operational|standby/.test(raw)) m.status = powered ? "printing" : "ready";
@@ -224,7 +227,7 @@ ApplianceCardBase.prototype._compute = function () {
     else if (base === "standby" || base === "idle") m.status = main || sw ? "ready" : "off";
     else m.status = base;
     // lampe de la tête : l'entité light si elle est configurée, sinon allumée pendant la chauffe et l'impression
-    m.lights = m.light ? isOn(m.light) : (m.status === "printing" || m.status === "heating");
+    m.lights = m.light ? isOn(m.light) : ["printing", "heating", "self_test"].includes(m.status);
   } else if (kind === "radiator") {
     const isClimate = main && domainOf(c.entity) === "climate";
     const act = isClimate ? String(main.attributes.hvac_action || "").toLowerCase() : "";
@@ -458,7 +461,7 @@ ApplianceCardBase.prototype._compute = function () {
     const sw2 = kind === "switch2", restSt = sw2 ? "sw_sleep" : "ps_rest";
     // Xbox One (S) : même lecture que la PS5 ; l'intégration Xbox laisse l'état à « on » pendant un jeu et le signale par
     // media_content_type « game » (une appli vidéo est « playing » avec le type « app »)
-    const xb = kind === "xbox_one", gameW = sw2 ? (isSwitch1(c) ? 9 : 18) : xb ? 45 : isPs4(c) ? 75 : 100, restW = sw2 ? (isSwitch1(c) ? 0.3 : 0.5) : xb ? 2 : 0.8;
+    const xb = kind === "xbox_one", gameW = sw2 ? (isSwitch1(c) ? 9 : 18) : xb ? (isSeriesX(c) ? 80 : 45) : isPs4(c) ? 75 : 100, restW = sw2 ? (isSwitch1(c) ? 0.3 : 0.5) : xb ? 2 : 0.8;
     const isMp = main && domainOf(c.entity) === "media_player", ms = isMp ? String(main.state).toLowerCase() : "";
     const mpOk = isMp && !BAD.includes(ms), playing = mpOk && (xb ? ["on", "playing", "paused"].includes(ms) && main.attributes.media_content_type === "game" : ms === "playing");
     if (sw && String(sw.state).toLowerCase() === "off") m.status = "off";
@@ -466,6 +469,8 @@ ApplianceCardBase.prototype._compute = function () {
     else if (mpOk) m.status = playing ? "ps_gaming" : ["on", "idle", "playing", "paused", "buffering"].includes(ms) ? "screen_on" : "off";
     else m.status = base === "unavailable" ? "unavailable" : base === "running" ? "screen_on" : base === "standby" ? restSt : "off";
     m.game = m.status === "ps_gaming" && playing ? main.attributes.media_title || null : null;
+    // the Xbox integration also says whether the game or the app is playing or paused: a mark over the controller shows it
+    m.xbMedia = xb && mpOk && ["screen_on", "ps_gaming"].includes(m.status) && ["playing", "paused"].includes(ms) ? ms : "";
   } else if (kind === "desktop_pc" || kind === "laptop" || kind === "monitor") {
     if (base === "off" || base === "unavailable") m.status = base;
     else if (explicitState) m.status = base === "running" ? "screen_on" : powered ? "standby" : "off";

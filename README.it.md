@@ -56,6 +56,7 @@ Alcuni esempi (elenco completo con anteprime nel [README in inglese](README.md#t
 | Pannelli solari | `custom:appliance-solar-card` |
 | Casa solare (flusso di energia) | `custom:appliance-solar-house-card` |
 | Ventola di estrazione / VMC | `custom:appliance-vmc-card` |
+| VMC a doppio flusso | `custom:appliance-heat-recovery-card` |
 | Piano cottura | `custom:appliance-hob-card` |
 | Radiatore elettrico | `custom:appliance-radiator-card` |
 | Friggitrice ad aria (doppio cestello, affiancato o sovrapposto) | `custom:appliance-air-fryer-card` |

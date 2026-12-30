@@ -241,6 +241,8 @@
     "printing": "Друк",
     "paused": "На паузі",
     "failed": "Помилка",
+    "self_test": "Самотестування",
+    "stopped": "Зупинено",
     "progress": "Прогрес",
     "nozzle": "Сопло",
     "bed": "Стіл",
@@ -430,6 +432,8 @@
     "switch1": "Nintendo Switch",
     "switch_oled": "Nintendo Switch OLED",
     "ps4": "PlayStation 4",
+    "xbox_series_x": "Xbox Series X",
+    "xbox_series_s": "Xbox Series S",
     "ps_rest": "Режим спокою",
     "ps_gaming": "Гра",
     "switch2": "Nintendo Switch 2",
@@ -628,7 +632,22 @@
     "f_camera": "Камера",
     "pages_printed": "Сторінки",
     "f_page_counter": "Датчик лічильника сторінок",
-    "ams_unknown": "Невідомо"
+    "ams_unknown": "Невідомо",
+    "f_ambilight": "Сутність Ambilight (світло за телевізором)",
+    "f_ambilight_sides": "Сторони Ambilight",
+    "f_ambilight_mode": "Кольори Ambilight",
+    "nav_up": "Вгору",
+    "nav_down": "Вниз",
+    "nav_left": "Ліворуч",
+    "nav_right": "Праворуч",
+    "nav_ok": "OK",
+    "nav_back": "Назад",
+    "nav_home": "Додому",
+    "f_entity_remote": "Сутність пульта (кнопки навігації)",
+    "f_screen": "На екрані",
+    "f_source_icons": "Власні логотипи (джерело, застосунок або канал: зображення або значок)",
+    "f_show_navigation": "Показувати кнопки навігації",
+    "f_shortcuts": "Ярлики (канали, застосунки, джерела, дії)"
   },
   "aquarium": {
     "power": "Потужність",
@@ -2138,6 +2157,8 @@
     "model_t6": "Термостат Honeywell Home T6",
     "model_bht6000": "Термостат Tuya BHT6000 (круглий, чорний екран)",
     "model_vitotrol": "Термостат Viessmann Vitotrol 200",
+    "model_easycontrol": "Термостат Bosch EasyControl CT200 (чорний)",
+    "model_easycontrol_white": "Термостат Bosch EasyControl CT200 (білий)",
     "model_atlantic_io": "Термостат Atlantic io (квадратний, Zone Control)",
     "model_atlantic_io2": "Термостат Atlantic io (вертикальний, з диском)",
     "model_classic": "Радіаторний клапан (класичний)",
@@ -2668,7 +2689,11 @@
     "disk_full": "Диск майже повний",
     "ram_full": "Пам'ять переповнена",
     "d": "д",
-    "model_rack_4u": "Стійковий сервер 4U (24 відсіки)"
+    "model_rack_4u": "Стійковий сервер 4U (24 відсіки)",
+    "space_used": "зайнято {v}",
+    "space_free": "вільно {v}",
+    "space_total": "усього {v}",
+    "byte": "B"
   },
   "nas": {
     "model_generic_1": "Універсальний NAS (1 відсік)",
@@ -3258,6 +3283,7 @@
     "f_entity_recording": "Запис (REC)",
     "f_entity_connected": "Підключено",
     "f_entity_video_loss": "Втрата відео",
+    "f_entity_ptz": "PTZ обертається / патруль",
     "f_entity_blinded": "Камеру засліплено",
     "f_entity_bitrate": "Бітрейт",
     "f_entity_channels_online": "Канали онлайн",
@@ -3840,7 +3866,9 @@
       "unknown": "Невідома дата",
       "moved": "перенесено (святковий день)",
       "warn_no_holiday_calendar": "Календар свят не знайдено: додайте інтеграцію Holiday",
-      "warn_no_workday_calendar": "Календар робочих днів не знайдено: додайте інтеграцію Workday"
+      "warn_no_workday_calendar": "Календар робочих днів не знайдено: додайте інтеграцію Workday",
+      "out": "Виставлено",
+      "out_txt": "Виставлено, готово до вивезення ✅"
     },
     "editor": {
       "labels": {
@@ -3870,7 +3898,9 @@
         "show_status": "Текст стану",
         "theme_background": "Тло теми HA",
         "full_color": "Повністю забарвлений контейнер",
-        "language": "Мова"
+        "language": "Мова",
+        "entity_out": "Об'єкт «бак виставлено»",
+        "out_state": "Стан, що означає «виставлено» (типово: on)"
       },
       "helpers": {
         "entity": "Датчик, календар або input_datetime з наступним вивезенням. Залиште порожнім, щоб використати розклад нижче.",
@@ -3881,7 +3911,8 @@
         "holiday_calendar": "Календар інтеграції Holiday. Якщо порожньо, знаходиться автоматично.",
         "workday_calendar": "Календар інтеграції Workday, використовується для «наступного робочого дня». Якщо порожньо, знаходиться автоматично.",
         "hour": "Час приїзду сміттєвоза; після нього контейнер показується як спорожнений.",
-        "interval": "Використовується лише із сутністю-датчиком для оцінки заповненості."
+        "interval": "Використовується лише із сутністю-датчиком для оцінки заповненості.",
+        "entity_out": "Вимикач, input_boolean або датчик: коли активний, картка показує «Виставлено» з переддня вивезення до приїзду машини."
       },
       "options": {
         "container": {
@@ -5022,5 +5053,39 @@
     "sec_openings": "Двері, вікна та замок",
     "sec_warnings": "Шини, рідини й ТО",
     "sec_buttons": "Сутності кнопок"
+  },
+  "heat_recovery": {
+    "name": "Вентиляція з рекуперацією",
+    "boost": "Турбо",
+    "bypass": "Байпас",
+    "defrost": "Відтавання",
+    "outdoor": "Зовнішнє",
+    "supply": "Припливне",
+    "extract": "Витяжне",
+    "exhaust": "Викидне",
+    "efficiency": "ККД",
+    "supply_fan": "Припливний вент.",
+    "extract_fan": "Витяжний вент.",
+    "filter_ok": "ОК",
+    "filter_bad": "Замінити",
+    "fault": "Несправність",
+    "mode": "Режим",
+    "speed": "Швидкість",
+    "on_off": "Увімк. / вимк.",
+    "f_entity": "Установка (fan, climate, вимикач, стан…)",
+    "f_fan_max": "Максимум вентиляторів (в одиницях датчика)",
+    "f_labels": "Назва кожного потоку повітря",
+    "f_temp": "Температура: {v}",
+    "off": "Вимк.",
+    "run": "Працює",
+    "co2": "CO₂",
+    "f_filter_alert": "Тривога фільтра нижче",
+    "unavailable": "Недоступно",
+    "humidity": "Вологість",
+    "filter": "Фільтр",
+    "filter_low": "Замініть фільтр",
+    "power": "Потужність",
+    "energy": "Енергія",
+    "f_show": "Показувати: {v}"
   }
 }

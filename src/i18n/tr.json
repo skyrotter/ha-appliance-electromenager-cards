@@ -241,6 +241,8 @@
     "printing": "Yazdırıyor",
     "paused": "Duraklatıldı",
     "failed": "Başarısız",
+    "self_test": "Kendi kendine test",
+    "stopped": "Durduruldu",
     "progress": "İlerleme",
     "nozzle": "Nozul",
     "bed": "Tabla",
@@ -430,6 +432,8 @@
     "switch1": "Nintendo Switch",
     "switch_oled": "Nintendo Switch OLED",
     "ps4": "PlayStation 4",
+    "xbox_series_x": "Xbox Series X",
+    "xbox_series_s": "Xbox Series S",
     "ps_rest": "Dinlenme modu",
     "ps_gaming": "Oyun oynuyor",
     "switch2": "Nintendo Switch 2",
@@ -628,7 +632,22 @@
     "f_camera": "Kamera",
     "pages_printed": "Sayfa",
     "f_page_counter": "Sayfa sayacı sensörü",
-    "ams_unknown": "Bilinmiyor"
+    "ams_unknown": "Bilinmiyor",
+    "f_ambilight": "Ambilight varlığı (TV arkasındaki ışık)",
+    "f_ambilight_sides": "Ambilight kenarları",
+    "f_ambilight_mode": "Ambilight renkleri",
+    "nav_up": "Yukarı",
+    "nav_down": "Aşağı",
+    "nav_left": "Sol",
+    "nav_right": "Sağ",
+    "nav_ok": "Tamam",
+    "nav_back": "Geri",
+    "nav_home": "Ana ekran",
+    "f_entity_remote": "Kumanda varlığı (gezinme tuşları)",
+    "f_screen": "Ekranda",
+    "f_source_icons": "Kendi logoların (kaynak, uygulama veya kanal: resim veya simge)",
+    "f_show_navigation": "Gezinme tuşlarını göster",
+    "f_shortcuts": "Kısayollar (kanallar, uygulamalar, kaynaklar, eylemler)"
   },
   "aquarium": {
     "power": "Güç",
@@ -2138,6 +2157,8 @@
     "model_t6": "Honeywell Home T6 termostat",
     "model_bht6000": "Tuya BHT6000 termostat (yuvarlak, siyah ekran)",
     "model_vitotrol": "Viessmann Vitotrol 200 termostat",
+    "model_easycontrol": "Bosch EasyControl CT200 termostat (siyah)",
+    "model_easycontrol_white": "Bosch EasyControl CT200 termostat (beyaz)",
     "model_atlantic_io": "Atlantic io termostat (kare, Zone Control)",
     "model_atlantic_io2": "Atlantic io termostat (dikey, kadran)",
     "model_classic": "Termostatik vana (klasik)",
@@ -2738,7 +2759,11 @@
     "disk_full": "Disk neredeyse dolu",
     "ram_full": "Bellek dolu",
     "d": "g",
-    "model_rack_4u": "4U raf sunucusu (24 yuva)"
+    "model_rack_4u": "4U raf sunucusu (24 yuva)",
+    "space_used": "{v} kullanılan",
+    "space_free": "{v} boş",
+    "space_total": "{v} toplam",
+    "byte": "B"
   },
   "nas": {
     "model_generic_1": "Genel NAS (1 yuva)",
@@ -3328,6 +3353,7 @@
     "f_entity_recording": "Kayıt (REC)",
     "f_entity_connected": "Bağlı",
     "f_entity_video_loss": "Video kaybı",
+    "f_entity_ptz": "PTZ dönüyor / devriye",
     "f_entity_blinded": "Kamera kör edildi",
     "f_entity_bitrate": "Bit hızı",
     "f_entity_channels_online": "Çevrimiçi kanallar",
@@ -3975,7 +4001,9 @@
       "unknown": "Tarih bilinmiyor",
       "moved": "kaydırıldı (resmi tatil)",
       "warn_no_holiday_calendar": "Tatil takvimi bulunamadı: Holiday entegrasyonunu ekleyin",
-      "warn_no_workday_calendar": "İş günü takvimi bulunamadı: Workday entegrasyonunu ekleyin"
+      "warn_no_workday_calendar": "İş günü takvimi bulunamadı: Workday entegrasyonunu ekleyin",
+      "out": "Dışarıda",
+      "out_txt": "Dışarıda, toplanmaya hazır ✅"
     },
     "editor": {
       "labels": {
@@ -4005,7 +4033,9 @@
         "show_status": "Durum metni",
         "theme_background": "HA tema arka planı",
         "full_color": "Tamamen renkli kutu",
-        "language": "Dil"
+        "language": "Dil",
+        "entity_out": "“Çöp kutusu dışarıda” varlığı",
+        "out_state": "“Dışarıda” anlamına gelen durum (varsayılan: on)"
       },
       "helpers": {
         "entity": "Sonraki toplamayı veren sensor, calendar veya input_datetime. Aşağıdaki programı kullanmak için boş bırakın.",
@@ -4016,7 +4046,8 @@
         "holiday_calendar": "Holiday entegrasyonundan takvim. Boş bırakılırsa otomatik bulunur.",
         "workday_calendar": "“sonraki iş günü” için Workday entegrasyonundan takvim. Boş bırakılırsa otomatik bulunur.",
         "hour": "Kamyonun geldiği saat; sonrasında kutu boşaltılmış olarak gösterilir.",
-        "interval": "Doluluk seviyesini tahmin etmek için yalnızca sensör varlığıyla kullanılır."
+        "interval": "Doluluk seviyesini tahmin etmek için yalnızca sensör varlığıyla kullanılır.",
+        "entity_out": "Anahtar, input_boolean veya sensör: etkinken kart, önceki günden kamyon gelene kadar “Dışarıda” gösterir."
       },
       "options": {
         "container": {
@@ -5022,5 +5053,39 @@
     "sec_openings": "Kapılar, camlar ve kilit",
     "sec_warnings": "Lastikler, sıvılar ve bakım",
     "sec_buttons": "Düğme varlıkları"
+  },
+  "heat_recovery": {
+    "name": "Isı geri kazanımlı havalandırma",
+    "boost": "Boost",
+    "bypass": "Baypas",
+    "defrost": "Buz çözme",
+    "outdoor": "Dış hava",
+    "supply": "Üfleme havası",
+    "extract": "Emiş havası",
+    "exhaust": "Egzoz havası",
+    "efficiency": "Verim",
+    "supply_fan": "Üfleme fanı",
+    "extract_fan": "Emiş fanı",
+    "filter_ok": "Tamam",
+    "filter_bad": "Değiştirin",
+    "fault": "Arıza",
+    "mode": "Mod",
+    "speed": "Hız",
+    "on_off": "Aç / kapat",
+    "f_entity": "Havalandırma cihazı (fan, climate, anahtar, durum…)",
+    "f_fan_max": "En yüksek fan değeri (sensörün biriminde)",
+    "f_labels": "Her hava akışının adı",
+    "f_temp": "Sıcaklık: {v}",
+    "off": "Kapalı",
+    "run": "Çalışıyor",
+    "co2": "CO₂",
+    "f_filter_alert": "Filtre uyarı eşiği",
+    "unavailable": "Kullanılamıyor",
+    "humidity": "Nem",
+    "filter": "Filtre",
+    "filter_low": "Filtreyi değiştirin",
+    "power": "Güç",
+    "energy": "Enerji",
+    "f_show": "Göster: {v}"
   }
 }

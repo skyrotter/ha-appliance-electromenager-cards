@@ -58,6 +58,8 @@ const SEL = {
   lamp_hours: { entity: { domain: ["sensor", "number", "input_number"] } },
   picture_mode: { entity: { domain: ["select", "input_select", "sensor"] } },
   light: { entity: { domain: ["light", "switch", "binary_sensor", "input_boolean"] } },
+  entity_remote: { entity: { domain: "remote" } },
+  ambilight: { entity: { domain: ["light", "switch", "binary_sensor", "input_boolean"] } },
   zone2_temperature: { entity: { domain: ["sensor", "input_number"], device_class: "temperature" } },
   battery_level: { entity: { domain: ["sensor", "number", "input_number"] } },
   entity_focus: { entity: { domain: ["binary_sensor", "sensor", "input_boolean", "input_select", "select"] } },
@@ -210,6 +212,10 @@ function buildForm(kind) {
               { value: "", label: tr(null, "printer_drawing") }, { value: "neptune4pro", label: "Elegoo Neptune 4 Pro" }, { value: "kobrax", label: "Anycubic Kobra X" }, { value: "a1", label: "Bambu Lab A1" },
               { value: "p1s", label: "Bambu Lab P1S + AMS (photo)" }, { value: "x1c", label: "Bambu Lab X1 Carbon (photo)" }, { value: "x1c_svg", label: "Bambu Lab X1 Carbon (SVG)" },
               { value: "h2d", label: "Bambu Lab H2D (photo)" }, { value: "h2d_svg", label: "Bambu Lab H2D (SVG)" },
+              { value: "k2_svg", label: "Creality K2 + CFS (SVG)" }, { value: "k2_solo_svg", label: "Creality K2 (SVG)" },
+              { value: "k2pro_svg", label: "Creality K2 Pro + CFS (SVG)" }, { value: "k2pro_solo_svg", label: "Creality K2 Pro (SVG)" },
+              { value: "k2plus_svg", label: "Creality K2 Plus + CFS (SVG)" }, { value: "k2plus_solo_svg", label: "Creality K2 Plus (SVG)" },
+              { value: "ender3v3_svg", label: "Creality Ender-3 V3 (SVG)" }, { value: "ender3v3plus_svg", label: "Creality Ender-3 V3 Plus (SVG)" }, { value: "ender3v3ke_svg", label: "Creality Ender-3 V3 KE (SVG)" },
               { value: "mk4", label: "Prusa MK4 / MK4S" }, { value: "mk3", label: "Prusa i3 MK3 / MK3S+" }] } } },
             { name: "nozzle_temperatures", selector: { entity: { multiple: true, domain: "sensor" } } },
             { name: "filament_color", selector: { text: {} } },
@@ -305,6 +311,17 @@ function buildForm(kind) {
               { value: "projector_compact", label: "Vidéoprojecteur compact laser / Compact laser projector" }] } } },
             { name: "style", selector: { select: { mode: "dropdown", options: [
               { value: "wall", label: "Murale / Wall-mounted" }, { value: "stand", label: "Pied central / Center stand" }, { value: "feet", label: "Deux pieds / Two feet" }] } } },
+            // source à l'écran, pavé de navigation, raccourcis (#1093)
+            { name: "screen", selector: { select: { mode: "dropdown", options: [
+              { value: "home", label: "Accueil animé / Animated home screen" }, { value: "source", label: "Source, appli ou chaîne / Source, app or channel" }] } } },
+            { name: "source_icons", selector: { object: {} } },
+            { name: "show_navigation", selector: { boolean: {} }, default: false },
+            { name: "shortcuts", selector: { object: {} } },
+            // Ambilight (#1100) : côtés éclairés, couleurs de l'écran ou couleur de l'entité
+            { name: "ambilight_sides", selector: { select: { mode: "dropdown", options: [
+              { value: "3", label: "3 : gauche, haut, droite / left, top, right" }, { value: "4", label: "4 : + bas / + bottom" }] } } },
+            { name: "ambilight_mode", selector: { select: { mode: "dropdown", options: [
+              { value: "video", label: "Couleurs de l'écran / Screen colours" }, { value: "light", label: "Couleur de la lampe / Colour of the light" }] } } },
             // fonctions à afficher (cases à cocher) : boutons de commande, source, volume, lampe, mode d'image, température
             { name: "show_controls", selector: { boolean: {} } },
             { name: "show_source", selector: { boolean: {} } },
@@ -317,6 +334,11 @@ function buildForm(kind) {
           ] : []),
           ...(kind === "switch2" ? [{ name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: "Nintendo Switch 2 (photo)" }, { value: "switch", label: "Nintendo Switch" }, { value: "switch_oled", label: "Nintendo Switch OLED" }] } } }] : []),
           ...(kind === "ps5" ? [{ name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: "PlayStation 5" }, { value: "ps4", label: "PlayStation 4" }] } } }] : []),
+          ...(kind === "xbox_one" ? [{ name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: "Xbox One S" },
+            { value: "series_x", label: "Xbox Series X" }, { value: "series_x_white", label: "Xbox Series X, Robot White (all-digital)" },
+            { value: "series_x_galaxy", label: "Xbox Series X, Galaxy Black Special Edition" }, { value: "series_x_halo", label: "Xbox Series X, Halo Infinite Limited Edition" },
+            { value: "series_x_25", label: "Xbox Series X25, 25th anniversary Limited Edition" },
+            { value: "series_s", label: "Xbox Series S, Robot White" }, { value: "series_s_black", label: "Xbox Series S, Carbon Black" }] } } }] : []),
           ...(["ps5", "switch2", "xbox_one"].includes(kind) ? [
             { name: "standby_threshold", selector: { number: { min: 0, max: 20, step: 0.1, mode: "box", unit_of_measurement: "W" } } },
             { name: "gaming_threshold", selector: { number: { min: 5, max: 400, step: 1, mode: "box", unit_of_measurement: "W" } } },

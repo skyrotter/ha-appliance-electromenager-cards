@@ -241,6 +241,8 @@
     "printing": "Skriver ut",
     "paused": "Pausad",
     "failed": "Fel",
+    "self_test": "Självtest",
+    "stopped": "Stoppad",
     "progress": "Förlopp",
     "nozzle": "Munstycke",
     "bed": "Bädd",
@@ -430,6 +432,8 @@
     "switch1": "Nintendo Switch",
     "switch_oled": "Nintendo Switch OLED",
     "ps4": "PlayStation 4",
+    "xbox_series_x": "Xbox Series X",
+    "xbox_series_s": "Xbox Series S",
     "ps_rest": "Viloläge",
     "ps_gaming": "Spelar spel",
     "switch2": "Nintendo Switch 2",
@@ -628,7 +632,22 @@
     "f_camera": "Kamera",
     "pages_printed": "Sidor",
     "f_page_counter": "Sensor för sidräknare",
-    "ams_unknown": "Okänt"
+    "ams_unknown": "Okänt",
+    "f_ambilight": "Ambilight-entitet (ljus bakom tv:n)",
+    "f_ambilight_sides": "Ambilight-sidor",
+    "f_ambilight_mode": "Ambilight-färger",
+    "nav_up": "Upp",
+    "nav_down": "Ner",
+    "nav_left": "Vänster",
+    "nav_right": "Höger",
+    "nav_ok": "OK",
+    "nav_back": "Tillbaka",
+    "nav_home": "Hem",
+    "f_entity_remote": "Fjärrkontrollentitet (navigeringsknappar)",
+    "f_screen": "På skärmen",
+    "f_source_icons": "Egna logotyper (källa, app eller kanal: bild eller ikon)",
+    "f_show_navigation": "Visa navigeringsknappar",
+    "f_shortcuts": "Genvägar (kanaler, appar, källor, åtgärder)"
   },
   "aquarium": {
     "power": "Effekt",
@@ -2138,6 +2157,8 @@
     "model_t6": "Honeywell Home T6-termostat",
     "model_bht6000": "Tuya BHT6000-termostat (rund, svart skärm)",
     "model_vitotrol": "Viessmann Vitotrol 200-termostat",
+    "model_easycontrol": "Bosch EasyControl CT200-termostat (svart)",
+    "model_easycontrol_white": "Bosch EasyControl CT200-termostat (vit)",
     "model_atlantic_io": "Atlantic io-termostat (kvadratisk, Zone Control)",
     "model_atlantic_io2": "Atlantic io-termostat (stående, ratt)",
     "model_classic": "Elementventil (klassisk)",
@@ -2738,7 +2759,11 @@
     "disk_full": "Disken nästan full",
     "ram_full": "Minnet fullt",
     "d": "d",
-    "model_rack_4u": "4U-rackserver (24 platser)"
+    "model_rack_4u": "4U-rackserver (24 platser)",
+    "space_used": "{v} använt",
+    "space_free": "{v} ledigt",
+    "space_total": "{v} totalt",
+    "byte": "B"
   },
   "nas": {
     "model_generic_1": "Generisk NAS (1 fack)",
@@ -3328,6 +3353,7 @@
     "f_entity_recording": "Inspelning (REC)",
     "f_entity_connected": "Ansluten",
     "f_entity_video_loss": "Videoförlust",
+    "f_entity_ptz": "PTZ vrider sig / patrull",
     "f_entity_blinded": "Kameran bländad",
     "f_entity_bitrate": "Bitrate",
     "f_entity_channels_online": "Kanaler online",
@@ -3975,7 +4001,9 @@
       "unknown": "Okänt datum",
       "moved": "flyttad (helgdag)",
       "warn_no_holiday_calendar": "Ingen helgkalender hittades: lägg till integrationen Holiday",
-      "warn_no_workday_calendar": "Ingen arbetsdagskalender hittades: lägg till integrationen Workday"
+      "warn_no_workday_calendar": "Ingen arbetsdagskalender hittades: lägg till integrationen Workday",
+      "out": "Utställd",
+      "out_txt": "Utställd, redo för hämtning ✅"
     },
     "editor": {
       "labels": {
@@ -4005,7 +4033,9 @@
         "show_status": "Statustext",
         "theme_background": "HA-temats bakgrund",
         "full_color": "Helfärgad tunna",
-        "language": "Språk"
+        "language": "Språk",
+        "entity_out": "Entitet för ”kärlet är utställt”",
+        "out_state": "Tillstånd som betyder ”utställd” (standard: on)"
       },
       "helpers": {
         "entity": "Sensor, kalender eller input_datetime som anger nästa hämtning. Lämna tomt för att använda schemat nedan.",
@@ -4016,7 +4046,8 @@
         "holiday_calendar": "Kalender från integrationen Holiday. Hittas automatiskt om den lämnas tom.",
         "workday_calendar": "Kalender från integrationen Workday, används av ”nästa arbetsdag”. Hittas automatiskt om den lämnas tom.",
         "hour": "Tiden då sopbilen kommer; därefter visas tunnan som tömd.",
-        "interval": "Används bara med en sensorentitet, för att uppskatta fyllnadsnivån."
+        "interval": "Används bara med en sensorentitet, för att uppskatta fyllnadsnivån.",
+        "entity_out": "Brytare, input_boolean eller sensor: när den är aktiv visar kortet ”Utställd” från dagen före tills bilen kommer."
       },
       "options": {
         "container": {
@@ -5022,5 +5053,39 @@
     "sec_openings": "Dörrar, fönster och lås",
     "sec_warnings": "Däck, vätskor och service",
     "sec_buttons": "Knapparnas entiteter"
+  },
+  "heat_recovery": {
+    "name": "FTX-ventilation",
+    "boost": "Boost",
+    "bypass": "Bypass",
+    "defrost": "Avfrostning",
+    "outdoor": "Uteluft",
+    "supply": "Tilluft",
+    "extract": "Frånluft",
+    "exhaust": "Avluft",
+    "efficiency": "Verkningsgrad",
+    "supply_fan": "Tilluftsfläkt",
+    "extract_fan": "Frånluftsfläkt",
+    "filter_ok": "OK",
+    "filter_bad": "Byt",
+    "fault": "Fel",
+    "mode": "Läge",
+    "speed": "Hastighet",
+    "on_off": "På / av",
+    "f_entity": "Ventilationsaggregat (fan, climate, brytare, tillstånd…)",
+    "f_fan_max": "Högsta fläktvärde (i sensorns enhet)",
+    "f_labels": "Namn på varje luftflöde",
+    "f_temp": "Temperatur: {v}",
+    "off": "Av",
+    "run": "Körs",
+    "co2": "CO₂",
+    "f_filter_alert": "Larma för filter under",
+    "unavailable": "Otillgänglig",
+    "humidity": "Luftfuktighet",
+    "filter": "Filter",
+    "filter_low": "Byt filter",
+    "power": "Effekt",
+    "energy": "Energi",
+    "f_show": "Visa: {v}"
   }
 }

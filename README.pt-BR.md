@@ -149,6 +149,7 @@ Clique em um cartão para consultar as opções e os exemplos.
 | [Ar-condicionado, unidade interna split](docs/cards/air-conditioning.md) | `custom:appliance-ac-split-card` |
 | [Bomba de calor, unidade externa](docs/cards/air-conditioning.md) | `custom:appliance-heat-pump-card` |
 | [Exaustor de banheiro (VMC)](docs/cards/vmc.md) | `custom:appliance-vmc-card` |
+| [Ventilação com recuperação de calor](docs/cards/heat-recovery.md) | `custom:appliance-heat-recovery-card` |
 | [Clima do cômodo (temperatura, umidade, histórico, 12 estilos)](docs/cards/room-climate.md) | `custom:appliance-room-climate-card` |
 | [Desumidificador](docs/cards/dehumidifier.md) | `custom:appliance-dehumidifier-card` |
 | [Purificador de ar](docs/cards/air-purifier.md) | `custom:appliance-air-purifier-card` |
@@ -265,7 +266,7 @@ Clique em um cartão para consultar as opções e os exemplos.
 | [Soundbar + subwoofer (Bose)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/soundbar.md) | `custom:appliance-soundbar-card` |
 | [Caixa de som inteligente (Echo, Nest, Sonos, Devialet, HomePod)](docs/cards/smart-speaker.md) | `custom:appliance-smart-speaker-card` |
 | [PlayStation 5 / PlayStation 4](docs/cards/ps5.md) | `custom:appliance-ps5-card` |
-| [Xbox One](docs/cards/xbox-one.md) | `custom:appliance-xbox-one-card` |
+| [Xbox One / Xbox Series X / Series S](docs/cards/xbox-one.md) | `custom:appliance-xbox-one-card` |
 | [Nintendo Switch 2 / Switch / Switch OLED](docs/cards/switch2.md) | `custom:appliance-switch2-card` |
 | [Bicicleta elíptica](docs/cards/fitness.md) | `custom:appliance-elliptical-card` |
 | [Bicicleta ergométrica](docs/cards/fitness.md) | `custom:appliance-exercise-bike-card` |

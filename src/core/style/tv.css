@@ -29,6 +29,19 @@
 @keyframes tv-reveal { 0%, 84% { opacity: 0; } 100% { opacity: 1; } }
 @keyframes tv-shut { 0% { opacity: .85; transform: scale(1, 1); } 45% { opacity: 1; transform: scale(1, .015); } 75% { opacity: 1; transform: scale(.03, .015); } 100% { opacity: 0; transform: scale(0, 0); } }
 
+/* Ambilight (#1100) : opacité = luminosité de l'entité ; sans animation, le premier jeu de couleurs reste affiché */
+.tv-ambi { opacity: 0; transition: opacity .9s; pointer-events: none; }
+.k-tv.st-screen_on.ambi-on .tv-ambi { opacity: var(--ambi, 1); }
+.tv-boot .tv-ambi { transition: opacity 1.4s 1.8s; }
+.tv-am { opacity: 0; } .tv-am0 { opacity: 1; }
+.tv-am-own { fill: var(--ambi-c, #ffd9a0); transition: fill .9s; }
+/* le cadre arrondi derrière le dessin couperait le halo en deux */
+.k-tv.st-screen_on.ambi-on .illus { background: none; }
+.k-tv.ambi-on.st-screen_on .tv-ambi:not(.own) .tv-am { animation: tv-ambi 12s ease-in-out infinite; }
+.k-tv.ambi-on.st-screen_on .tv-ambi:not(.own) .tv-am1 { animation-delay: -8s; }
+.k-tv.ambi-on.st-screen_on .tv-ambi:not(.own) .tv-am2 { animation-delay: -4s; }
+@keyframes tv-ambi { 0%, 22% { opacity: 1; } 38%, 84% { opacity: 0; } 100% { opacity: 1; } }
+
 /* ---------- Vidéoprojecteurs (model: projector / projector_compact) ---------- */
 .k-tv .pj-photo { transition: filter .5s; }
 .k-tv.st-off .pj-photo, .k-tv.st-unavailable .pj-photo { filter: brightness(.82) saturate(.7); }
@@ -54,3 +67,26 @@
 /* volume en % sous l'état : lisible, rouge en sourdine */
 .k-tv .sub { font-size: 13px; font-weight: 500; color: var(--primary-text-color); opacity: .85; }
 .k-tv .sub.sub-mute { color: #e53935; opacity: 1; }
+
+/* source à l'écran (#1093) : calque HTML centré sur l'écran dessiné (112 × 63 dans un dessin de 120 × 140) */
+.k-tv .illus { position: relative; } .k-tv.src-on .tv-content { opacity: 0 !important; }
+.tv-src { position: absolute; left: 50%; top: 50%; width: calc((100% - 8px) * .9333 + 1px); aspect-ratio: 112 / 63; transform: translate(-50%, -50%); container-type: inline-size; box-sizing: border-box; overflow: hidden; border-radius: 2px; pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2%; color: #fff;
+  background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--sc, #5b7cfa) 42%, #0d1118), #0d1118 78%); animation: tv-src-in .6s ease-out; }
+.tv-src::after { content: ""; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(255,255,255,.14), transparent 45%); }
+.tv-src ha-icon { --mdc-icon-size: 34cqw; animation: tv-src-pop 4s ease-in-out infinite; } .tv-src img { max-width: 62%; height: 32cqw; object-fit: contain; animation: tv-src-pop 4s ease-in-out infinite; }
+.tv-src span { max-width: 92%; font-size: max(8px, 8.5cqw); line-height: 1.15; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tv-boot ~ .tv-src { animation: tv-reveal 3.2s both; }
+.layout-split .tv-src { width: 110%; }
+@keyframes tv-src-in { from { opacity: 0; } } @keyframes tv-src-pop { 50% { transform: scale(1.06); } }
+.k-tv.tv-big .illus { width: calc(min(100cqw - 8px, 260px) * var(--illus-scale, 1)); max-width: calc(100% - 8px); aspect-ratio: 120 / 93; }
+.k-tv.tv-big .right-col, .k-tv.tv-big .head { justify-self: stretch; width: 100%; }
+.k-tv.tv-big .stats { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); }
+/* raccourcis ronds, puis pavé : haut ; gauche OK droite ; retour bas accueil */
+.tv-sc, .tv-nav { grid-column: 1 / -1; }
+.tv-sc { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 2px; }
+.k-tv .tv-scb { width: 44px; height: 44px; padding: 0; border-radius: 50%; color: var(--sc, var(--primary-text-color)); overflow: hidden; } .k-tv .tv-scb ha-icon { --mdc-icon-size: 24px; }
+.k-tv .tv-scb img { width: 30px; height: 30px; object-fit: contain; } .k-tv .tv-scb span { font-size: 11px; font-weight: 600; line-height: 1.05; white-space: normal; overflow-wrap: anywhere; padding: 0 3px; color: var(--primary-text-color); }
+.tv-nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; max-width: 300px; margin: 2px auto 0; }
+.k-tv .tv-nav button { min-height: 42px; color: var(--primary-text-color); } .k-tv .tv-nav ha-icon { --mdc-icon-size: 24px; }
+.tv-nav .n-up { grid-column: 2; } .tv-nav .n-left { grid-column: 1; } .k-tv .tv-nav .n-ok { font-weight: 700; font-size: 14px; background: color-mix(in srgb, var(--c) 30%, transparent); }
