@@ -630,7 +630,10 @@
     "f_camera": "Kamera",
     "pages_printed": "Sayfa",
     "f_page_counter": "Sayfa sayacı sensörü",
-    "ams_unknown": "Bilinmiyor"
+    "ams_unknown": "Bilinmiyor",
+    "f_ambilight": "Ambilight varlığı (TV arkasındaki ışık)",
+    "f_ambilight_sides": "Ambilight kenarları",
+    "f_ambilight_mode": "Ambilight renkleri"
   },
   "aquarium": {
     "power": "Güç",
@@ -2135,6 +2138,8 @@
     "model_t6": "Honeywell Home T6 termostat",
     "model_bht6000": "Tuya BHT6000 termostat (yuvarlak, siyah ekran)",
     "model_vitotrol": "Viessmann Vitotrol 200 termostat",
+    "model_easycontrol": "Bosch EasyControl CT200 termostat (siyah)",
+    "model_easycontrol_white": "Bosch EasyControl CT200 termostat (beyaz)",
     "model_atlantic_io": "Atlantic io termostat (kare, Zone Control)",
     "model_atlantic_io2": "Atlantic io termostat (dikey, kadran)",
     "model_classic": "Termostatik vana (klasik)",
@@ -2735,7 +2740,11 @@
     "disk_full": "Disk neredeyse dolu",
     "ram_full": "Bellek dolu",
     "d": "g",
-    "model_rack_4u": "4U raf sunucusu (24 yuva)"
+    "model_rack_4u": "4U raf sunucusu (24 yuva)",
+    "space_used": "{v} kullanılan",
+    "space_free": "{v} boş",
+    "space_total": "{v} toplam",
+    "byte": "B"
   },
   "nas": {
     "model_generic_1": "Genel NAS (1 yuva)",
@@ -3972,7 +3981,9 @@
       "unknown": "Tarih bilinmiyor",
       "moved": "kaydırıldı (resmi tatil)",
       "warn_no_holiday_calendar": "Tatil takvimi bulunamadı: Holiday entegrasyonunu ekleyin",
-      "warn_no_workday_calendar": "İş günü takvimi bulunamadı: Workday entegrasyonunu ekleyin"
+      "warn_no_workday_calendar": "İş günü takvimi bulunamadı: Workday entegrasyonunu ekleyin",
+      "out": "Dışarıda",
+      "out_txt": "Dışarıda, toplanmaya hazır ✅"
     },
     "editor": {
       "labels": {
@@ -4002,7 +4013,9 @@
         "show_status": "Durum metni",
         "theme_background": "HA tema arka planı",
         "full_color": "Tamamen renkli kutu",
-        "language": "Dil"
+        "language": "Dil",
+        "entity_out": "“Çöp kutusu dışarıda” varlığı",
+        "out_state": "“Dışarıda” anlamına gelen durum (varsayılan: on)"
       },
       "helpers": {
         "entity": "Sonraki toplamayı veren sensor, calendar veya input_datetime. Aşağıdaki programı kullanmak için boş bırakın.",
@@ -4013,7 +4026,8 @@
         "holiday_calendar": "Holiday entegrasyonundan takvim. Boş bırakılırsa otomatik bulunur.",
         "workday_calendar": "“sonraki iş günü” için Workday entegrasyonundan takvim. Boş bırakılırsa otomatik bulunur.",
         "hour": "Kamyonun geldiği saat; sonrasında kutu boşaltılmış olarak gösterilir.",
-        "interval": "Doluluk seviyesini tahmin etmek için yalnızca sensör varlığıyla kullanılır."
+        "interval": "Doluluk seviyesini tahmin etmek için yalnızca sensör varlığıyla kullanılır.",
+        "entity_out": "Anahtar, input_boolean veya sensör: etkinken kart, önceki günden kamyon gelene kadar “Dışarıda” gösterir."
       },
       "options": {
         "container": {
@@ -4911,6 +4925,40 @@
     "f_alarm": "Alarm (ikili sensör)",
     "f_fire": "Yangın uyarısı (olay veya ikili sensör)",
     "f_ink_alert": "Mürekkep uyarısı eşiği",
+    "f_show": "Göster: {v}"
+  },
+  "heat_recovery": {
+    "name": "Isı geri kazanımlı havalandırma",
+    "boost": "Boost",
+    "bypass": "Baypas",
+    "defrost": "Buz çözme",
+    "outdoor": "Dış hava",
+    "supply": "Üfleme havası",
+    "extract": "Emiş havası",
+    "exhaust": "Egzoz havası",
+    "efficiency": "Verim",
+    "supply_fan": "Üfleme fanı",
+    "extract_fan": "Emiş fanı",
+    "filter_ok": "Tamam",
+    "filter_bad": "Değiştirin",
+    "fault": "Arıza",
+    "mode": "Mod",
+    "speed": "Hız",
+    "on_off": "Aç / kapat",
+    "f_entity": "Havalandırma cihazı (fan, climate, anahtar, durum…)",
+    "f_fan_max": "En yüksek fan değeri (sensörün biriminde)",
+    "f_labels": "Her hava akışının adı",
+    "f_temp": "Sıcaklık: {v}",
+    "off": "Kapalı",
+    "run": "Çalışıyor",
+    "co2": "CO₂",
+    "f_filter_alert": "Filtre uyarı eşiği",
+    "unavailable": "Kullanılamıyor",
+    "humidity": "Nem",
+    "filter": "Filtre",
+    "filter_low": "Filtreyi değiştirin",
+    "power": "Güç",
+    "energy": "Enerji",
     "f_show": "Göster: {v}"
   }
 }

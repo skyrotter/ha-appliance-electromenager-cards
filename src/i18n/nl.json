@@ -630,7 +630,10 @@
     "f_camera": "Camera",
     "pages_printed": "Pagina's",
     "f_page_counter": "Sensor van de paginateller",
-    "ams_unknown": "Onbekend"
+    "ams_unknown": "Onbekend",
+    "f_ambilight": "Ambilight-entiteit (licht achter de tv)",
+    "f_ambilight_sides": "Ambilight-zijden",
+    "f_ambilight_mode": "Ambilight-kleuren"
   },
   "aquarium": {
     "power": "Vermogen",
@@ -2135,6 +2138,8 @@
     "model_t6": "Honeywell Home T6-thermostaat",
     "model_bht6000": "Tuya BHT6000-thermostaat (rond, zwart scherm)",
     "model_vitotrol": "Viessmann Vitotrol 200-thermostaat",
+    "model_easycontrol": "Bosch EasyControl CT200-thermostaat (zwart)",
+    "model_easycontrol_white": "Bosch EasyControl CT200-thermostaat (wit)",
     "model_atlantic_io": "Atlantic io-thermostaat (vierkant, Zone Control)",
     "model_atlantic_io2": "Atlantic io-thermostaat (verticaal, draaiknop)",
     "model_classic": "Radiatorkraan (klassiek)",
@@ -2531,7 +2536,11 @@
     "disk_full": "Schijf bijna vol",
     "ram_full": "Geheugen vol",
     "d": "d",
-    "model_rack_4u": "4U-rackserver (24 bays)"
+    "model_rack_4u": "4U-rackserver (24 bays)",
+    "space_used": "{v} gebruikt",
+    "space_free": "{v} vrij",
+    "space_total": "{v} totaal",
+    "byte": "B"
   },
   "nas": {
     "model_generic_1": "Generieke NAS (1 bay)",
@@ -3096,7 +3105,9 @@
       "unknown": "Onbekende datum",
       "moved": "verplaatst (feestdag)",
       "warn_no_holiday_calendar": "Geen feestdagenkalender gevonden: voeg de integratie Holiday toe",
-      "warn_no_workday_calendar": "Geen werkdagenkalender gevonden: voeg de integratie Workday toe"
+      "warn_no_workday_calendar": "Geen werkdagenkalender gevonden: voeg de integratie Workday toe",
+      "out": "Buiten",
+      "out_txt": "Staat buiten, klaar om op te halen ✅"
     },
     "editor": {
       "labels": {
@@ -3126,7 +3137,9 @@
         "show_status": "Statustekst",
         "theme_background": "HA-themaachtergrond",
         "full_color": "Volledig gekleurde container",
-        "language": "Taal"
+        "language": "Taal",
+        "entity_out": "Entiteit ‘bak staat buiten’",
+        "out_state": "Status die ‘buiten’ betekent (standaard: on)"
       },
       "helpers": {
         "entity": "Sensor, kalender of input_datetime met de volgende ophaling. Laat leeg om de planning hieronder te gebruiken.",
@@ -3137,7 +3150,8 @@
         "holiday_calendar": "Kalender van de integratie Holiday. Wordt automatisch gevonden als leeg.",
         "workday_calendar": "Kalender van de integratie Workday, gebruikt door \"volgende werkdag\". Wordt automatisch gevonden als leeg.",
         "hour": "Tijd waarop de vuilniswagen komt; daarna wordt de container als geleegd getoond.",
-        "interval": "Alleen met een sensor-entiteit, om het vulniveau te schatten."
+        "interval": "Alleen met een sensor-entiteit, om het vulniveau te schatten.",
+        "entity_out": "Schakelaar, input_boolean of sensor: indien actief toont de kaart ‘Buiten’ vanaf de dag ervoor tot de vrachtwagen komt."
       },
       "options": {
         "container": {
@@ -4911,6 +4925,40 @@
     "f_alarm": "Alarm (binaire sensor)",
     "f_fire": "Brandalarm (gebeurtenis of binaire sensor)",
     "f_ink_alert": "Inktwaarschuwing onder",
+    "f_show": "Tonen: {v}"
+  },
+  "heat_recovery": {
+    "name": "Balansventilatie met WTW",
+    "boost": "Boost",
+    "bypass": "Bypass",
+    "defrost": "Ontdooien",
+    "outdoor": "Buitenlucht",
+    "supply": "Toevoerlucht",
+    "extract": "Retourlucht",
+    "exhaust": "Afvoerlucht",
+    "efficiency": "Rendement",
+    "supply_fan": "Toevoerventilator",
+    "extract_fan": "Afzuigventilator",
+    "filter_ok": "OK",
+    "filter_bad": "Vervangen",
+    "fault": "Storing",
+    "mode": "Modus",
+    "speed": "Snelheid",
+    "on_off": "Aan / uit",
+    "f_entity": "Ventilatie-unit (fan, climate, schakelaar, status…)",
+    "f_fan_max": "Hoogste ventilatorwaarde (in de eenheid van de sensor)",
+    "f_labels": "Naam van elke luchtstroom",
+    "f_temp": "Temperatuur: {v}",
+    "off": "Uit",
+    "run": "Actief",
+    "co2": "CO₂",
+    "f_filter_alert": "Filtermelding onder",
+    "unavailable": "Niet beschikbaar",
+    "humidity": "Vochtigheid",
+    "filter": "Filter",
+    "filter_low": "Filter vervangen",
+    "power": "Vermogen",
+    "energy": "Energie",
     "f_show": "Tonen: {v}"
   }
 }

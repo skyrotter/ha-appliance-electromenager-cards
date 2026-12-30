@@ -630,7 +630,10 @@
     "f_camera": "Camera",
     "pages_printed": "Pages",
     "f_page_counter": "Page counter sensor",
-    "ams_unknown": "Unknown"
+    "ams_unknown": "Unknown",
+    "f_ambilight": "Ambilight entity (light behind the TV)",
+    "f_ambilight_sides": "Ambilight sides",
+    "f_ambilight_mode": "Ambilight colours"
   },
   "aquarium": {
     "power": "Power",
@@ -2135,6 +2138,8 @@
     "model_t6": "Honeywell Home T6 thermostat",
     "model_bht6000": "Tuya BHT6000 thermostat (round, black screen)",
     "model_vitotrol": "Viessmann Vitotrol 200 thermostat",
+    "model_easycontrol": "Bosch EasyControl CT200 thermostat (black)",
+    "model_easycontrol_white": "Bosch EasyControl CT200 thermostat (white)",
     "model_atlantic_io": "Atlantic io thermostat (square, Zone Control)",
     "model_atlantic_io2": "Atlantic io thermostat (vertical, dial)",
     "model_classic": "Radiator valve (classic)",
@@ -2735,7 +2740,11 @@
     "disk_full": "Disk almost full",
     "ram_full": "Memory saturated",
     "d": "d",
-    "model_rack_4u": "4U rack server (24 bays)"
+    "model_rack_4u": "4U rack server (24 bays)",
+    "space_used": "{v} used",
+    "space_free": "{v} free",
+    "space_total": "{v} total",
+    "byte": "B"
   },
   "nas": {
     "model_generic_1": "Generic NAS (1 bay)",
@@ -3972,7 +3981,9 @@
       "unknown": "Unknown date",
       "moved": "moved (public holiday)",
       "warn_no_holiday_calendar": "No holiday calendar found: add the Holiday integration",
-      "warn_no_workday_calendar": "No workday calendar found: add the Workday integration"
+      "warn_no_workday_calendar": "No workday calendar found: add the Workday integration",
+      "out": "Out",
+      "out_txt": "Out, ready for pickup ✅"
     },
     "editor": {
       "labels": {
@@ -4002,7 +4013,9 @@
         "show_status": "Status text",
         "theme_background": "HA theme background",
         "full_color": "Fully coloured bin",
-        "language": "Language"
+        "language": "Language",
+        "entity_out": "“Bin is out” entity",
+        "out_state": "State meaning “out” (default: on)"
       },
       "helpers": {
         "entity": "Sensor, calendar or input_datetime giving the next pickup. Leave empty to use the schedule below.",
@@ -4013,7 +4026,8 @@
         "holiday_calendar": "Calendar from the Holiday integration. Found automatically if left empty.",
         "workday_calendar": "Calendar from the Workday integration, used by “next work day”. Found automatically if left empty.",
         "hour": "Time the truck comes; after it the bin shows as emptied.",
-        "interval": "Only used with a sensor entity, to estimate the fill level."
+        "interval": "Only used with a sensor entity, to estimate the fill level.",
+        "entity_out": "Switch, input_boolean or sensor: when active, the card shows “Out” from the day before until the truck comes."
       },
       "options": {
         "container": {
@@ -4911,6 +4925,40 @@
     "f_alarm": "Alarm (binary sensor)",
     "f_fire": "Fire alert (event or binary sensor)",
     "f_ink_alert": "Ink alert below",
+    "f_show": "Show: {v}"
+  },
+  "heat_recovery": {
+    "name": "Heat recovery ventilation",
+    "boost": "Boost",
+    "bypass": "Bypass",
+    "defrost": "Defrosting",
+    "outdoor": "Outdoor air",
+    "supply": "Supply air",
+    "extract": "Extract air",
+    "exhaust": "Exhaust air",
+    "efficiency": "Efficiency",
+    "supply_fan": "Supply fan",
+    "extract_fan": "Extract fan",
+    "filter_ok": "OK",
+    "filter_bad": "Replace",
+    "fault": "Fault",
+    "mode": "Mode",
+    "speed": "Speed",
+    "on_off": "On / off",
+    "f_entity": "Ventilation unit (fan, climate, switch, state…)",
+    "f_fan_max": "Highest fan value (in the sensor's unit)",
+    "f_labels": "Name of each airflow",
+    "f_temp": "Temperature: {v}",
+    "off": "Off",
+    "run": "Running",
+    "co2": "CO₂",
+    "f_filter_alert": "Filter alert below",
+    "unavailable": "Unavailable",
+    "humidity": "Humidity",
+    "filter": "Filter",
+    "filter_low": "Replace the filter",
+    "power": "Power",
+    "energy": "Energy",
     "f_show": "Show: {v}"
   }
 }

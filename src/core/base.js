@@ -206,6 +206,7 @@ class ApplianceCardBase extends HTMLElement {
       "status_message", "counter", "button_on", "button_off", "sun_entity", "unload_entity", "leak", "projector", "current_layer", "total_layers"].map((k) => c[k])
       .concat(this._kind === "solar" && !c.sun_entity ? ["sun.sun"] : []).concat(priceEntity(c.price_per_kwh) ? [priceEntity(c.price_per_kwh)] : []).concat(typeof c.tank_volume === "string" ? [c.tank_volume] : []).filter(Boolean).concat(this._nozzles()).concat(this._amsIds()).concat(Array.isArray(c.outlets) ? c.outlets.filter((i) => typeof i === "string" && i) : [])
       .concat(this._kind === "air_fryer" ? basketIds(c) : [])
+      .concat(typeof c.ambilight === "string" && c.ambilight ? [c.ambilight] : [])
       .concat(typeof c.ring_light === "string" && c.ring_light ? [c.ring_light] : [])
       .concat(Array.isArray(c.images) ? c.images.map((i) => i && typeof i.entity === "string" && i.entity).filter(Boolean) : [])
       .concat(Array.isArray(c.extra_tiles) ? c.extra_tiles.map((it) => (typeof it === "string" ? it : it && typeof it.entity === "string" ? it.entity : null)).filter(Boolean) : [])

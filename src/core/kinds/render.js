@@ -25,6 +25,14 @@ ApplianceCardBase.prototype._render = function (m) {
     if (lt && !["unavailable", "unknown"].includes(String(lt.state))) $("wrap").style.setProperty("--lum", (isOn(lt) ? Math.max(.25, lt.attributes && lt.attributes.brightness != null ? Number(lt.attributes.brightness) / 255 : 1) : 0).toFixed(2));
     else $("wrap").style.removeProperty("--lum");
   }
+  // Ambilight (#1100) : entité light / switch, ou true = allumé avec la télé ; la lueur suit la luminosité et, en mode « light », la couleur
+  if (kind === "tv" && c.ambilight) {
+    const al = typeof c.ambilight === "string" ? hass.states[c.ambilight] : null, a = (al && al.attributes) || {}, w = $("wrap");
+    w.classList.toggle("ambi-on", c.ambilight === true || (!!al && isOn(al)));
+    w.style.setProperty("--ambi", (a.brightness != null && Number.isFinite(Number(a.brightness)) ? .35 + .65 * Math.min(1, Number(a.brightness) / 255) : 1).toFixed(2));
+    const rgb = Array.isArray(a.rgb_color) && a.rgb_color.length >= 3 ? a.rgb_color.slice(0, 3).map(Number) : null;
+    if (rgb && rgb.every(Number.isFinite)) w.style.setProperty("--ambi-c", `rgb(${rgb.join(",")})`); else w.style.removeProperty("--ambi-c");
+  }
   // dosing_pump : color = couleur du boîtier (n'importe quelle couleur CSS), pour repérer chaque produit (pH+, fer, potassium…)
   if (kind === "dosing_pump") { if (c.color) $("wrap").style.setProperty("--dp-color", String(c.color)); else $("wrap").style.removeProperty("--dp-color"); }
   if (kind === "projector_screen") $("wrap").style.setProperty("--sp", (m.scrPos ?? 0).toFixed(3));

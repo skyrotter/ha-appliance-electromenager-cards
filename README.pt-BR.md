@@ -149,6 +149,7 @@ Clique em um cartão para consultar as opções e os exemplos.
 | [Ar-condicionado, unidade interna split](docs/cards/air-conditioning.md) | `custom:appliance-ac-split-card` |
 | [Bomba de calor, unidade externa](docs/cards/air-conditioning.md) | `custom:appliance-heat-pump-card` |
 | [Exaustor de banheiro (VMC)](docs/cards/vmc.md) | `custom:appliance-vmc-card` |
+| [Ventilação com recuperação de calor](docs/cards/heat-recovery.md) | `custom:appliance-heat-recovery-card` |
 | [Clima do cômodo (temperatura, umidade, histórico, 12 estilos)](docs/cards/room-climate.md) | `custom:appliance-room-climate-card` |
 | [Desumidificador](docs/cards/dehumidifier.md) | `custom:appliance-dehumidifier-card` |
 | [Purificador de ar](docs/cards/air-purifier.md) | `custom:appliance-air-purifier-card` |

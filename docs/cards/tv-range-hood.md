@@ -17,6 +17,25 @@ power: sensor.tv_plug_power
 energy: sensor.tv_plug_energy_today
 ```
 
+**Ambilight** (optional): a moving multi-colour glow behind the TV, in step with the animated screen. It shows only when the TV is on and the light is on. It suits a Philips Ambilight as well as a Hue, Govee or WLED strip.
+
+![TV card with Ambilight](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/1100-tv-ambilight.gif)
+
+```yaml
+type: custom:appliance-tv-card
+entity: media_player.living_room_tv
+ambilight: light.living_room_tv_ambilight
+ambilight_sides: 3
+```
+
+| Option | Description | Default |
+|---|---|---|
+| `ambilight` | `light`, `switch`, `binary_sensor` or `input_boolean`; `true` (YAML) = always on with the TV. With a light, the glow follows its brightness | none |
+| `ambilight_sides` | `3` (left, top, right) or `4` (bottom too) | `3` |
+| `ambilight_mode` | `video` (colours of the animated screen) or `light` (real colour of the entity) | `video` |
+
+The colours of the `video` mode are simulated: Home Assistant does not give the colours of the picture. With “reduce motion” or `animations: false`, the glow stays but no longer moves. No effect on projectors.
+
 **Projectors** (same card, option `model`, "TV or projector" in the visual editor): `projector` (classic short-throw projector) or `projector_compact` (compact laser projector) shows a photo of the projector instead of the TV. **On**: the light beam and the lens glow (the lamp warms up for 3 s when it switches on), green LED. **Standby**: red LED. **Off**: no beam, no LED.
 
 Functions (checkboxes in the visual editor):

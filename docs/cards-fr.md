@@ -30,6 +30,17 @@ cost: sensor.lave_linge_cout_jour
 
 **VMC** : façade blanche murale, grille ronde à lamelles et hélice visible, sur un mur carrelé. L'hélice tourne, l'air humide est aspiré vers la grille, et en cas d'humidité élevée la buée monte et la condensation coule sur le carrelage. Petite vitesse (5–35 W) et grande vitesse (au-dessus de 35 W) détectées par la prise, via une entité de vitesse, ou via `preset_mode` / `percentage` (au-dessus de 60 %) d'une entité `fan`. Alerte humidité au-dessus de 70 %. VMC simple flux à deux interrupteurs (petite et grande vitesse) : renseigne `switch_low` et `switch_high`, l'état suit les interrupteurs et deux boutons « Petite vitesse / Grande vitesse » apparaissent (allumer l'une coupe l'autre).
 
+**VMC double flux** : `custom:appliance-heat-recovery-card`, schéma en coupe animé : l'échangeur au centre, deux filtres, deux ventilateurs et les quatre flux d'air avec leur température (air neuf, soufflé, extrait, rejeté). L'air et les ventilateurs suivent les vitesses réelles ; bypass ouvert, l'air neuf contourne l'échangeur. Rendement mesuré ou calculé à partir des températures, alertes filtre et défaut, boutons de vitesse, boost, bypass et listes de modes. Tout est facultatif : une seule température suffit. Options : voir [heat-recovery.md](cards/heat-recovery.md).
+
+```yaml
+type: custom:appliance-heat-recovery-card
+entity: fan.vmc_double_flux
+entity_outdoor_temp: sensor.vmc_air_neuf_temperature
+entity_supply_temp: sensor.vmc_air_souffle_temperature
+entity_extract_temp: sensor.vmc_air_extrait_temperature
+entity_exhaust_temp: sensor.vmc_air_rejete_temperature
+```
+
 **Plaques de cuisson** : table vitrocéramique noire avec 4 foyers qui rougeoient selon leur niveau, une casserole qui fume (couvercle qui tremble à feu fort) et une poêle qui grésille. Le bandeau affiche le niveau de chaque foyer et un « H » de chaleur résiduelle après l'arrêt. Niveaux par foyer via l'intégration de la plaque, ou déduits de la puissance totale (≈ 1500 W par foyer). ⚠️ Une plaque n'est jamais sur une prise connectée : mesure-la avec un compteur modulaire ou une pince au tableau.
 
 **Radiateur électrique** : radiateur à inertie mural à 6 éléments avec son boîtier de commande (écran, icônes de mode, boutons). En chauffe, les éléments rougeoient et des ondes de chaleur montent (selon la puissance). Mode affiché : soleil = Confort, lune = Éco, flocon = Hors-gel (fil pilote, `climate` ou liste) ; Confort -1 et Confort -2 (fil pilote 6 ordres) ont leur bouton et s'affichent comme Confort. Fenêtre ouverte : air froid et alerte. Capteur d'humidité facultatif (`humidity`, aussi sur le sèche-serviettes), sinon l'humidité du thermostat `climate` s'il la fournit. Fonctionne avec un thermostat `climate`, un fil pilote ou une simple mesure de puissance.
@@ -38,7 +49,7 @@ cost: sensor.lave_linge_cout_jour
 
 **Cafetière** : trois dessins au choix avec `style` : `filtre` (verseuse en verre, par défaut), `dosette` (Senseo, Nespresso, Dolce Gusto…) ou `expresso` (machine à grains). Au-dessus de 300 W sur la prise, le café coule, la verseuse ou la tasse se remplit, le réservoir d'eau se vide et la vapeur monte (écran `CAFE`). Entre 5 et 300 W : « Maintien au chaud » (plaque rouge) pour une cafetière filtre, « Prêt » pour les autres. Type : `custom:appliance-coffee-maker-card`.
 
-**Téléviseur** : écran plat fixé au mur, sans pied. À l'allumage, une ligne lumineuse s'ouvre, des faisceaux convergent vers un logo de démarrage, puis l'écran d'accueil de streaming apparaît ; à l'extinction, l'image se replie en une ligne puis un point. Allumée : écran d'accueil animé (bannière, rangées de vignettes qui défilent) ; veille : écran noir et voyant rouge ; éteinte : rien. Avec une prise : allumée au-dessus de 25 W, veille entre 0,2 et 25 W. Avec un `media_player`, l'appli ou la source s'affiche (« Allumée · Netflix »). Type : `custom:appliance-tv-card`.
+**Téléviseur** : écran plat fixé au mur, sans pied. À l'allumage, une ligne lumineuse s'ouvre, des faisceaux convergent vers un logo de démarrage, puis l'écran d'accueil de streaming apparaît ; à l'extinction, l'image se replie en une ligne puis un point. Allumée : écran d'accueil animé (bannière, rangées de vignettes qui défilent) ; veille : écran noir et voyant rouge ; éteinte : rien. Avec une prise : allumée au-dessus de 25 W, veille entre 0,2 et 25 W. Avec un `media_player`, l'appli ou la source s'affiche (« Allumée · Netflix »). Type : `custom:appliance-tv-card`. Option `ambilight` (entité `light`, `switch`… ou `true`) : lueur multicolore animée derrière la télé quand elle est allumée et l'Ambilight aussi, à la luminosité de l'entité ; `ambilight_sides: 3` ou `4` (avec le bas), `ambilight_mode: video` (couleurs de l'écran animé) ou `light` (couleur réelle de l'entité).
 
 **Vidéoprojecteur** (même carte, option `model` : `projector` = classique focale courte, `projector_compact` = compact laser) : photo du projecteur, faisceau et halo de l'objectif allumé (montée en puissance au démarrage), voyant vert allumé / rouge en veille. Fonctions à cocher dans l'éditeur : boutons de commande (marche, source suivante, volume, lecture / pause, sourdine), source, volume, appli, heures de lampe (`lamp_hours`), mode d'image (`picture_mode`), température (`temperature`).
 
@@ -622,7 +633,7 @@ entity_load: sensor.onduleur_load
 entity_input_voltage: sensor.onduleur_input_voltage
 ```
 
-**Mini PC** : `custom:appliance-mini-pc-card`, photo détourée du BMAX B9 Max, pour un serveur maison suivi par **Glances** ou **System Monitor**. Le bouton respire en bleu, un reflet balaie le boîtier, l'air chaud sort des ouïes (plus vite quand le CPU travaille), la chaleur monte au-dessus du capot (rouge en surchauffe), les paquets réseau montent et descendent le câble selon le débit, et trois jauges néon montrent CPU, RAM et disque. États : éteint, au repos, en marche, très sollicité, surchauffe, indisponible. Alertes : surchauffe, disque presque plein, mémoire saturée. Options : voir [mini-pc.md](cards/mini-pc.md). `model: rack_4u` : serveur rack 4U à 24 baies. `entity_disk` accepte aussi une liste de volumes (une barre par volume, l'alerte suit le plus rempli) et `entity_temps` une liste de sondes (`entity`, `name`, `max` facultatif).
+**Mini PC** : `custom:appliance-mini-pc-card`, photo détourée du BMAX B9 Max, pour un serveur maison suivi par **Glances** ou **System Monitor**. Le bouton respire en bleu, un reflet balaie le boîtier, l'air chaud sort des ouïes (plus vite quand le CPU travaille), la chaleur monte au-dessus du capot (rouge en surchauffe), les paquets réseau montent et descendent le câble selon le débit, et trois jauges néon montrent CPU, RAM et disque. États : éteint, au repos, en marche, très sollicité, surchauffe, indisponible. Alertes : surchauffe, disque presque plein, mémoire saturée. Options : voir [mini-pc.md](cards/mini-pc.md). `model: rack_4u` : serveur rack 4U à 24 baies. `entity_disk` accepte aussi une liste de volumes (une barre par volume, l'alerte suit le plus rempli), chacun avec `used`, `available` et `total` facultatifs pour afficher l'espace utilisé et libre sous la barre (deux suffisent) et `entity_temps` une liste de sondes (`entity`, `name`, `max` facultatif).
 
 ```yaml
 type: custom:appliance-mini-pc-card
@@ -684,7 +695,7 @@ entity_portions: sensor.aqara_feeder_portions_per_day
 entity_weight: sensor.aqara_feeder_weight_per_day
 ```
 
-**Poubelle (jours de collecte)** : `custom:appliance-poubelle-card`, issue du projet [ha-poubelle-card](https://github.com/skyrotter/ha-poubelle-card). La poubelle se remplit au fil des jours, tremble la veille de la collecte, saute le jour J et brille une fois vidée. 10 couleurs, bac, sac, encombrants ou camion de collecte des déchets dangereux (`container: hazardous`), jours fixes, une semaine sur N, jours fériés (intégrations Holiday / Workday) ou une entité (capteur date, `calendar`, Waste Collection Schedule). `tap_action` / `hold_action` sur toute la carte (ouvrir une vue calendrier, une pop-up…). Fiche complète : [docs/cards/poubelle.md](cards/poubelle.md).
+**Poubelle (jours de collecte)** : `custom:appliance-poubelle-card`, issue du projet [ha-poubelle-card](https://github.com/skyrotter/ha-poubelle-card). La poubelle se remplit au fil des jours, tremble la veille de la collecte, saute le jour J et brille une fois vidée. `entity_out` (facultatif, `out_state` pour un autre état que `on`) affiche « Sortie » de la veille au passage du camion. 10 couleurs, bac, sac, encombrants ou camion de collecte des déchets dangereux (`container: hazardous`), jours fixes, une semaine sur N, jours fériés (intégrations Holiday / Workday) ou une entité (capteur date, `calendar`, Waste Collection Schedule). `tap_action` / `hold_action` sur toute la carte (ouvrir une vue calendrier, une pop-up…). Fiche complète : [docs/cards/poubelle.md](cards/poubelle.md).
 
 ```yaml
 type: custom:appliance-poubelle-card
