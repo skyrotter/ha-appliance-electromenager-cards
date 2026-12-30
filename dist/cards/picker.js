@@ -324,6 +324,7 @@
             this._subForm = f;
             this._sub.schema = hoist(f.schema);
             this._sub.computeLabel = f.computeLabel;
+            if (f.assertConfig) f.assertConfig(inner(this._config));
             this._sub.addEventListener('value-changed', (e) => {
               e.stopPropagation();
               this._fire(wrap(this._config.appliance, e.detail.value));
@@ -343,7 +344,7 @@
       }
       if (this._sub) {
         this._sub.hass = this._hass;
-        if (this._subForm) this._sub.data = inner(this._config);
+        if (this._subForm) { if (this._subForm.assertConfig) this._subForm.assertConfig(inner(this._config)); this._sub.data = inner(this._config); }
         else {
           this._sub.setConfig(inner(this._config));
           // éditeur dédié : variantes (style, modèle, finition…) remontées en tête de son formulaire

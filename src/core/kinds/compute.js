@@ -81,7 +81,7 @@ ApplianceCardBase.prototype._compute = function () {
   // lave-linge / sèche-linge / lave-vaisselle : « none » (SmartThings job_state au repos) est un état valide = au repos, pas « indisponible »
   const noneIdle = ["washer", "washer_dryer", "dryer", "dishwasher"].includes(kind);
   const usable = mainIds.some((i) => hass.states[i] && (!BAD.includes(String(hass.states[i].state).toLowerCase()) || (noneIdle && String(hass.states[i].state).toLowerCase() === "none")));
-  if (!usable && !(kind === "printer_3d" && main && String(main.state).toLowerCase() === "unknown" && egState(hass, c, m.progress))) { m.status = "unavailable"; if (kind === "printer_3d") p3Extra(hass, c, m); return m; }
+  if (!usable && !(kind === "printer_3d" && main && String(main.state).toLowerCase() === "unknown" && (egState(hass, c, m.progress) || acState(hass, c)))) { m.status = "unavailable"; if (kind === "printer_3d") p3Extra(hass, c, m); return m; }
   let base = null;
   if (ref) {
     const s = String(ref.state).toLowerCase();
@@ -214,7 +214,7 @@ ApplianceCardBase.prototype._compute = function () {
     }
   } else if (kind === "printer_3d") {
     const raw = main ? `${main.state}`.toLowerCase() : "";
-    m.eg = egState(hass, c, m.progress); // Elegoo: its own table (printer_3d_elegoo.js)
+    m.eg = egState(hass, c, m.progress) || acState(hass, c); // Elegoo, Anycubic: their own tables (printer_3d_elegoo.js, printer_3d_anycubic.js)
     if (m.eg) m.status = m.eg.status;
     else if (/fail|error|erreur|[eé]chec|^shutdown$/.test(raw)) m.status = "failed"; // « shutdown » : Klipper arrêté sur défaut
     else if (/paus/.test(raw)) m.status = "paused";

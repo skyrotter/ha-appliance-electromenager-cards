@@ -342,7 +342,7 @@ ApplianceCardBase.prototype._render = function (m) {
     if (![...OFF_STATES, ...DONE_STATES, "on", "running", "run"].includes(raw)) statusTxt = stateText(hass, m.main);
   }
   if (kind === "kettle" && (m.kettleLifted || m.kettleForeign)) statusTxt = stateText(hass, m.main);
-  if (m.stageText) statusTxt = m.stageText; // Elegoo: what it is doing, in the words of the integration
+  if (m.stageText) statusTxt = m.stageText; // Elegoo, Anycubic: what it is doing, in the words of the integration
   if (unknown) statusTxt = tr(hass, "ams_unknown");
   if (m.xbMedia === "paused" || (m.xbMedia && m.status === "screen_on")) statusTxt = tr(hass, m.xbMedia);
   if (m.phaseText) statusTxt = m.phaseText; // capteur de phase (#1076) : son nom exact
@@ -984,9 +984,10 @@ ApplianceCardBase.prototype._render = function (m) {
     if (kind === "towel_dryer" && m.humidity != null) tile("mdi:water-percent", `${fmtNum(hass, m.humidity, 0, 0, c.humidity || c.entity)} %`, lb("humidity"), c.humidity || c.entity);
   }
   if (kind === "printer_3d") {
-    m.fans.forEach((f) => tile("mdi:fan", f.v == null ? "—" : `${fmtNum(hass, f.v, 0, 0, f.id)} ${f.u}`, lb(`fan_${f.role}`), f.id));
-    m.amsHum.forEach((h) => tile("mdi:water-percent", h.v == null ? "—" : `${fmtNum(hass, h.v, 0, 0, h.id)}${h.pct ? " %" : " / 5"}`, lb("ams_humidity"), h.id, h.lv > 3 ? "warn" : ""));
-    p3List(c.ams_temperature).forEach((id) => { const v = num(hass.states[id]); tile("mdi:thermometer", v == null ? "—" : `${fmtNum(hass, v, 0, 0, id)} ${m.tempUnit}`, lb("ams_temperature"), id); });
+    const unit = (k) => { const t = lb(k); return t === tr(hass, k) && (acMake(c.model) || acOn(hass, c)) ? acWord(t) : t; };
+    m.fans.forEach((f) => tile("mdi:fan", f.v == null ? "—" : f.sw ? stateText(hass, hass.states[f.id]) : `${fmtNum(hass, f.v, 0, 0, f.id)} ${f.u}`, lb(f.pur ? "air_purifier" : `fan_${f.role}`), f.id));
+    m.amsHum.forEach((h) => tile("mdi:water-percent", h.v == null ? "—" : `${fmtNum(hass, h.v, 0, 0, h.id)}${h.pct ? " %" : " / 5"}`, unit("ams_humidity"), h.id, h.lv > 3 ? "warn" : ""));
+    p3List(c.ams_temperature).forEach((id) => { const v = num(hass.states[id]); tile("mdi:thermometer", v == null ? "—" : `${fmtNum(hass, v, 0, 0, id)} ${m.tempUnit}`, unit("ams_temperature"), id); });
     p3List(c.ams_drying_time).forEach((id) => { const v = m.amsDry ? parseRemaining(hass.states[id]) : null; tile("mdi:hair-dryer", v > 0 ? fmtDuration(v) : "—", lb("ams_drying_time"), id); });
   }
   if (m.remaining != null && m.remaining > 0 && active && kind !== "water_heater" && !m.bk) tile("mdi:timer-sand", `${m.estimated ? "≈ " : ""}${fmtDuration(m.remaining)}`, lb("remaining"), c.remaining);

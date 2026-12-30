@@ -4,8 +4,8 @@
 const EG_MODELS = { __proto__: null };
 // `neptune4pro` alone is the photo of that printer (printer_3d_photos.js): its drawing needs "_svg"
 const egModel = (m) => { const k = String(m || "").toLowerCase().replace(/[^a-z0-9]/g, "").replace(/^elegoo/, ""); return k === "neptune4pro" ? undefined : EG_MODELS[k.replace(/svg$/, "")]; };
-// one of the resin printers
-const rsModel = (m) => !!egModel(m) && /^(elegoo)?(mars|saturn|jupiter)/.test(String(m).toLowerCase().replace(/[^a-z0-9]/g, ""));
+// one of the resin printers, Anycubic Photon included (printer_3d_zz_z_anycubic_photon.js)
+const rsModel = (m) => (!!egModel(m) && /^(elegoo)?(mars|saturn|jupiter)/.test(String(m).toLowerCase().replace(/[^a-z0-9]/g, ""))) || phModel(m);
 /* CANVAS: in the name of the model, or as soon as `ams` lists more than one slot; `ams_model: none` leaves it out */
 const egCanvas = (c, named) => String((c && c.ams_model) || "").toLowerCase() !== "none" && (named || prCount(c) > 1);
 const EG_DEFS = [

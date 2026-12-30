@@ -27,7 +27,7 @@ bed_temperature: sensor.a1_bed_temperature
 program: sensor.a1_task_name
 power: sensor.printer_plug_power
 filament_color: "#ff8a1f"
-model: a1                   # optional: a1 / x1c / h2d / p1s / mk4 / mk3 / neptune4pro / kobrax (photo), x1c_svg / h2d_svg / k2pro_svg (drawing), other Bambu Lab, Prusa, Elegoo and Creality printers: see below
+model: a1                   # optional: a1 / x1c / h2d / p1s / mk4 / mk3 / neptune4pro / kobrax (photo), x1c_svg / h2d_svg / k2pro_svg (drawing), other Bambu Lab, Prusa, Elegoo, Anycubic and Creality printers: see below
 light: light.a1_chamber_light  # optional: toolhead light (A1 photo)
 ```
 
@@ -445,6 +445,172 @@ vat_target: sensor.workshop_saturn_vat_target_temperature
 vat_heating: binary_sensor.workshop_saturn_vat_heating
 print_error: sensor.workshop_saturn_print_error
 filament_color: "#c9ced4"
+```
+
+The entity names above are examples: pick yours in the visual editor.
+
+## Anycubic printers, drawn
+
+Seen from the front, to the proportions of the real ones. `kobrax` is still the photo of the Kobra X; its drawing is `kobrax_svg`.
+
+![Sixteen drawings of the Anycubic Kobra range while printing](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/anycubic-range.webp)
+
+| Printer | `model` | With its multi-colour unit |
+|---|---|---|
+| Kobra S1 | `kobras1_svg` | `kobras1_combo_svg` (ACE Pro) |
+| Kobra S1 Max | `kobras1max_svg` | `kobras1max_combo_svg` (ACE 2 Pro) |
+| Kobra 3 | `kobra3_svg` | `kobra3_combo_svg` (ACE Pro) |
+| Kobra 3 V2 | `kobra3v2_svg` | `kobra3v2_combo_svg` (ACE Pro) |
+| Kobra 3 Max | `kobra3max_svg` | `kobra3max_combo_svg` (ACE Pro) |
+| Kobra 4 | `kobra4_svg` | `kobra4_combo_svg` (ACE 2 Pro) |
+| Kobra X | `kobrax_svg` | four spools of its own on top |
+| Kobra 2 Pro, Kobra 2 Plus, Kobra 2 Max | `kobra2pro_svg`, `kobra2plus_svg`, `kobra2max_svg` | |
+
+### Integrations
+
+All are custom repositories; the first two are in the default list of HACS.
+
+| Integration | Printers, by its own statement | Set as `entity` |
+|---|---|---|
+| [Anycubic local](https://github.com/chrisfore/anycubic_ha_local) | all of the above; Kobra 2 Pro, Plus and Max as experimental | the status sensor |
+| [Anycubic cloud](https://github.com/Nino6689/hass-anycubic) (cloud or local) | Kobra S1, S1 Max, 4 and X; Kobra 3 Combo, 2 Pro and 2 Max as reported by users | the job state; the current status as `stage` |
+| [Kobra X LAN](https://github.com/grunna/ha-anycubic-kobra-x-lan) | Kobra X | the print status |
+| [Moonraker](https://github.com/marcolivierarsenault/moonraker-home-assistant), with Rinkhals on the printer | the printers Rinkhals supports | the print state |
+
+### What each state looks like
+
+![Anycubic Kobra 3 Combo in every state](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/anycubic-states.webp)
+
+| State | Screen | Drawing |
+|---|---|---|
+| `idle`, `available`, `free` | IDLE | the printer at rest |
+| `busy`, `init` | BUSY, INIT | a cog; a start sign |
+| `moving` | MOVE | the head travels to the side, a house |
+| `drying` | DRY | warm air in the ACE |
+| `unknown` | ? | a question mark |
+| `downloading`, `slicing`, `checking` | FILE, SLICE, CHECK | a sheet with an arrow, a cog, a tick |
+| `preheating` | HEAT | hot nozzle, warm bed |
+| `auto_leveling`, `levelling` | LEVEL | the bed is probed |
+| `vibrating` | SHAKE | the head shakes |
+| `flow_calibrating` | FLOW | test lines on the bed |
+| `printing` | progress | the head moves, the nozzle glows, the part grows |
+| `pausing`, `paused` | PAUSE | the head goes aside; the print waits |
+| `resuming`, `resumed` | RESUME | the head comes back |
+| `stopping`, `stopped`, `cancelled` | STOP | the head goes aside; an unfinished part |
+| `finished` | DONE, green | finished part, head at the side |
+| `failed` | ERROR, red | the part has come loose |
+| `unavailable` | none | dimmed, no connection |
+
+The device keeps its size and place in all of them. These rules are used only for an Anycubic model or an entity of these integrations.
+
+| Option | Entity | In the drawing |
+|---|---|---|
+| `temperature`, `bed_temperature` | nozzle and bed temperature | the nozzle glows above 50 °C, the bed above 40 °C |
+| `light` | chamber light, or camera light | the chamber (S1, S1 Max), the camera at the left of the beam (4, X), else a lamp under the top bar, drawn only with this option |
+| `fans` | part fan, auxiliary fan, chamber fan (`number`, `sensor` or `fan`) | air at the nozzle, from the side, at the rear |
+| `print_error` | pause reason, or last error | a warning sign, the reason under the name; "Paused by user" is no fault |
+| `online` | printer online | dimmed when off |
+| `ams` | the slots, in order | the spools and tubes, with the colour the integration gives; "Unknown" is a spool without a tag, "Empty" an empty slot |
+| `ams_active` | loaded slot, one sensor per unit | a frame around the spool, its colour for the print |
+| `ams_humidity`, `ams_temperature`, `ams_drying`, `ams_drying_time` | the same readings of the ACE | a drop from 40 % on; warm air while it dries, also during a print |
+| `ams_model` | none | `ace_pro` or `ace_2_pro` for the other unit, `none` to leave it out |
+
+One unit is drawn. The slots of a second one are listed under the picture. On an Anycubic the tiles and the visual editor call the unit ACE; other makes keep AMS.
+
+```yaml
+type: custom:appliance-printer-3d-card
+name: Kobra 3
+model: kobra3_combo_svg
+entity: sensor.workshop_kobra_status
+progress: sensor.workshop_kobra_progress
+remaining: sensor.workshop_kobra_time_remaining
+temperature: sensor.workshop_kobra_nozzle_temperature
+bed_temperature: sensor.workshop_kobra_bed_temperature
+print_error: sensor.workshop_kobra_pause_reason
+fans:
+  - number.workshop_kobra_fan_speed
+ams:
+  - sensor.workshop_ace_slot_1
+  - sensor.workshop_ace_slot_2
+  - sensor.workshop_ace_slot_3
+  - sensor.workshop_ace_slot_4
+ams_active:
+  - sensor.workshop_ace_loaded_slot
+ams_humidity:
+  - sensor.workshop_ace_humidity
+ams_drying:
+  - switch.workshop_ace_drying
+```
+
+The entity names above are examples: pick yours in the visual editor.
+
+### Resin printers: Photon
+
+![Eight Anycubic Photon resin printers while printing](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/anycubic-photon.webp)
+
+| Printer | `model` | Integration, by its own statement or a report of its users |
+|---|---|---|
+| Photon P1 | `photonp1_svg` | [Photon P1](https://github.com/modrzew/hass-anycubic-photon-p1) (local) |
+| Photon P1 Max | `photonp1max_svg` | [Anycubic cloud](https://github.com/Nino6689/hass-anycubic), 2.9.13 or later, in local mode |
+| Photon Mono M7 Pro | `photonmonom7pro_svg` | [Anycubic cloud](https://github.com/Nino6689/hass-anycubic) (basic), [M7 Pro](https://github.com/phongnguyen14786/Anycubic-M7-Pro) (cloud, read only) |
+| Photon Mono M5s | `photonmonom5s_svg` | [Anycubic cloud](https://github.com/Nino6689/hass-anycubic) (basic) |
+| Photon Mono X, Photon Mono X 6K | `photonmonox_svg`, `photonmonox6k_svg` | [Anycubic Wi-Fi](https://github.com/adamoutler/anycubic-homeassistant) (local) |
+| Photon Mono SE | `photonmonose_svg` | [Anycubic Wi-Fi](https://github.com/adamoutler/anycubic-homeassistant) (local) |
+| Photon M3 Premium | `photonm3premium_svg` | [Anycubic Photon](https://github.com/An-nym-us/ha-anycubic-photon) (local or cloud) |
+
+Seen from the front with the lid closed. The lid is see-through, so the plate and the part that hangs from it move behind it. The outline never changes.
+
+![Anycubic Photon P1 in every state](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/anycubic-photon-states.webp)
+
+| State | Screen | Drawing |
+|---|---|---|
+| `idle`, `free`, `available`, `stop` | menu | plate at the top, no part |
+| `online` | ONLINE | the same, blue screen, a radio sign |
+| `busy`, `unknown` | BUSY, ? | a cog; a question mark |
+| `downloading`, `slicing` | FILE, SLICE | a sheet with an arrow; a cog |
+| `checking`, `monitoring` | CHECK | a sheet with a tick |
+| `preheating` | HEAT | warm air above the vat |
+| `levelling` | LEVEL | the plate meets the film |
+| `printing`, `print` | progress | light on under the plate for a layer, then the plate peels it off and comes back; higher with the progress |
+| `pausing`, `paused`, `pause` | PAUSE | the plate goes up, then waits above the vat |
+| `resuming`, `resumed` | RESUME | the plate goes back down |
+| `stopping`, `stopped`, `cancelled` | STOP | an unfinished part at the top |
+| `complete`, `finished`, `finish` | DONE, green | finished part at the top |
+| `error`, `failed` | ERROR, red | the part has come off, red lid, a warning sign |
+| `offline`, `unavailable` | none | dimmed, no connection |
+
+None of these integrations says whether a layer cures or the plate moves, so `printing` shows the whole cycle, not the real moment.
+
+| Option | Entity | In the card |
+|---|---|---|
+| `bed_temperature` | resin temperature (P1, P1 Max) | tile "Vat" |
+| `fans` | air purifier, a `switch` (P1) | air from the grille at the rear (P1, P1 Max), a fan sign on the others; tile "Air purifier" |
+| `light` | light (P1, P1 Max) | the room behind the lid; drawn only with this option |
+| `release_film` | layers printed on the release film | tile |
+| `release_film_max` | a number helper of your own: no integration gives the limit | a line on the film, orange from 80 %, red with an alert at the limit |
+| `current_layer`, `total_layers`, `remaining`, `progress` | layer, time and progress | tiles, and the height of the plate |
+| `print_error` | problem | a warning sign |
+| `online` | printer online | dimmed when off |
+| `filament_color` | none | colour of the resin |
+
+No integration reports the wash and cure machines, so there is no drawing of them.
+
+```yaml
+type: custom:appliance-printer-3d-card
+name: Photon P1
+model: photonp1_svg
+entity: sensor.workshop_photon_printer_state
+progress: sensor.workshop_photon_print_progress
+remaining: sensor.workshop_photon_time_remaining
+current_layer: sensor.workshop_photon_current_layer
+total_layers: sensor.workshop_photon_total_layers
+bed_temperature: sensor.workshop_photon_resin_temperature
+release_film: sensor.workshop_photon_release_film_layers
+light: light.workshop_photon_light
+fans:
+  - switch.workshop_photon_air_purifier
+camera: camera.workshop_photon_camera
+filament_color: "#8f9499"
 ```
 
 The entity names above are examples: pick yours in the visual editor.

@@ -206,7 +206,7 @@ const DEF = {
   printer_3d: { accent: "active", threshold: 40,
     fields: ["entity", "power", "energy", "cost", "progress", "remaining", "program", "current_layer", "total_layers", "temperature", "bed_temperature", "light", "bed_light", "switch",
       "stage", "filament_status", "door", "top_cover", "print_error", "hms", "online", "ams_connected"],
-    keys: ["imprimante", "printer", "3d", "bambu", "prusa", "octoprint", "klipper", "moonraker"] },
+    keys: ["imprimante", "printer", "3d", "bambu", "prusa", "octoprint", "klipper", "moonraker", "anycubic", "kobra", "photon"] },
   // appareils de fitness sur prise connectée (W) : vélo elliptique, vélo d'appartement, rameur.
   // En marche au-dessus de threshold ; capteurs optionnels (vitesse, cadence, distance, cœur, calories)
   elliptical: { accent: "active", threshold: 10,

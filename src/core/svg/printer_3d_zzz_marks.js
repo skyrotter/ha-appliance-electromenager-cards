@@ -11,14 +11,15 @@ const PD_ICON = {
   // Elegoo: file being checked or received, plate going down or up, curing light, heaters being tuned, print going on again, on its way to a pause or a stop, filament stuck
   file: "M-5 -6.5H1.5L5 -3V6.5H-5ZM-2.6 1.4L-.6 3.4L3 -1.2", receive: "M-5 -6.5H1.5L5 -3V6.5H-5ZM0 -3V3.6M-2.4 1.4L0 3.8L2.4 1.4", down: "M-6 6H6M0 -6.5V2.5M-3.4 -.8L0 2.6L3.4 -.8", up: "M-6 6H6M0 3V-6M-3.4 -2.6L0 -6L3.4 -2.6", expose: "M-4 -6H4M0 -3.4V-1M-3.6 -3L-4.8 -.8M3.6 -3L4.8 -.8M-6 2H6V5H-6Z", pid: "M-6.5 1Q-5 -7 -3 0T0 0T3 0T6.5 0M-6 6H6",
   recover: "M5 -3.6A6 6 0 1 0 6 1.4M5.6 -7V-3.2H1.8", resume: "M-3.4 -5.4L5.4 0L-3.4 5.4Z", pausing: "M-5.6 -4.6V4.6M-1.6 -4.6V4.6M2.4 0H2.5M6 0H6.1", stopping: "M-6 -4.4H1.6V4.4H-6ZM4.4 0H4.5M7 0H7.1", jam: "M0 3V-6M-4 -2L0 -6L4 -2M-5 6.4L5 1.6M-5 1.6L5 6.4",
+  init: "M0 -6.8V-.6M-3.9 -4.6A6 6 0 1 0 3.9 -4.6", dry: "M-6 6H6M-4 3q-1.8 -2.2 0 -4.6t0 -4.6M0 3q-1.8 -2.2 0 -4.6t0 -4.6M4 3q-1.8 -2.2 0 -4.6t0 -4.6", link: "M-6.4 -1.6Q0 -8 6.4 -1.6M-3.6 1.6Q0 -2 3.6 1.6M0 5V5.3", // Anycubic: starting up, spools being dried, connected but state not sent yet
 };
 let pdMarkTop = 0; // for a low, wide drawing, whose free corners are the upper ones: the marks are mirrored, y becomes pdMarkTop - y, at most 128 to stay in the picture
 const pdMark = (cls, x, y, body, r = 9) => `<g class="pd-m pd-m-${cls}" transform="translate(${x} ${pdMarkTop ? Math.min(pdMarkTop - y, 128) : y})"><circle class="pd-mc" r="${r}"/>${body}</g>`;
 const pdMarks = (c, drawn) => {
   if (!c) return "";
-  pdMarkTop = !drawn || !/\bbf-arm\b/.test(drawn) ? 0 : /\bbf-wide\b/.test(drawn) ? 180 : 140;
+  pdMarkTop = !drawn || !/\bbf-arm\b/.test(drawn) || /\bac-low\b/.test(drawn) ? 0 : /\bbf-wide\b/.test(drawn) ? 180 : 140;
   const u = drawn && /class="pd-hum"/.test(drawn), dry = drawn && /class="pd-dry"/.test(drawn), door = drawn && /class="pd-open"/.test(drawn), lid = drawn && /class="pd-lid"/.test(drawn), g = [];
-  if (c.stage || c.filament_status || egModel(c.model)) g.push(pdMark("stage", 11, 125, Object.keys(PD_ICON).map((k) => `<path class="ic-${k}" d="${PD_ICON[k]}"/>`).join(""), 10));
+  if (c.stage || c.filament_status || egModel(c.model) || acModel(c.model)) g.push(pdMark("stage", 11, 125, Object.keys(PD_ICON).map((k) => `<path class="ic-${k}" d="${PD_ICON[k]}"/>`).join(""), 10));
   if (c.door && !door) g.push(pdMark("door", 11, 103, `<path d="M-4 6V-6H4V6M-6 6H6M-4 -6L1 -4V8L-4 6"/>`));
   if (c.top_cover && !lid) g.push(pdMark("lid", 11, 83, `<path d="M-6 1H6V6H-6ZM-6 -1L5 -6"/>`));
   if (c.print_error || rsModel(c.model)) g.push(pdMark("err", 109, 125, `<path d="M0 -6.5L6.8 5H-6.8ZM0 -2.4V1.4M0 3.2V3.4"/>`, 10));
