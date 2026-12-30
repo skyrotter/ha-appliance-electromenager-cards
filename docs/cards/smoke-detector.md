@@ -81,3 +81,32 @@ entity_test: sensor.shellygas_self_test           # running / pending = test
 ```
 
 The entity names above are examples: use the ones of your device. A Shelly gas valve can be added with `entity_valve`.
+
+## Ring Alarm Smoke & CO Listener
+
+The listener hears the siren of your existing detectors. It has two alarms, which can be on together, with the states of [ring-mqtt](https://github.com/tsightler/ring-mqtt).
+
+| `model` | Ring product |
+|---|---|
+| `ring_smoke_co` | Alarm Smoke & CO Listener |
+
+```yaml
+type: custom:appliance-smoke-detector-card
+model: ring_smoke_co
+entity_smoke: binary_sensor.landing_listener_smoke
+entity_co: binary_sensor.landing_listener_co
+entity_battery: sensor.landing_listener_battery
+entity_tamper: binary_sensor.landing_listener_tamper
+entity_info: sensor.landing_listener_info
+```
+
+| State | On the drawing |
+|---|---|
+| `entity_smoke` | smoke round the listener, red light ring, glow and sound marks |
+| `entity_co` | carbon monoxide molecules, orange light ring, glow and sound marks |
+| both | smoke and molecules together |
+| `entity_battery` | battery filled to its level: green, orange below 50 %, red and blinking when low, with a bolt while it charges (`batteryStatus` of `entity_info`) |
+| `entity_tamper` | closed case in green, open case in red and blinking when the device was opened or removed |
+| `entity_info` | *Info* sensor of ring-mqtt: radio waves in green, red and crossed out when the connection is lost |
+
+An entity that is `unknown` shows its sign with a question mark, an `unavailable` one with a red cross, and the device turns grey when its main entity gives nothing. The signs only show for the entities you set. The device never moves or changes size with a state.

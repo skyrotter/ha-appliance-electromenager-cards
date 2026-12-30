@@ -253,6 +253,46 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
   const RAIN = [[28, 30], [58, 84], [84, 22], [104, 122], [132, 56], [150, 150], [172, 30], [196, 98], [214, 48], [40, 140], [76, 168], [186, 160], [18, 88], [120, 14]]
     .map(([x, y], i) => `<line x1="${x}" y1="${y}" x2="${x - 3}" y2="${y + 12}" style="animation-delay:-${(i * 0.37 % 0.9).toFixed(2)}s"/>`).join('');
 
+  /* Ring opening sensors (model: ring_…), seen from close up: the sensor on the frame does not move, its magnet leaves with the door.
+   * d: body and magnet, dx: way of the magnet when it is open */
+  const RK = window.applianceRing || { css: '', models: () => [], finish: () => [], fields: () => [], label: (n) => n }; // card-helpers périmé (cache)
+  const wall = (x) => `<rect x="20" y="8" width="${x - 20}" height="180" fill="url(#rkdw)"/><path d="M${x} 8V188" stroke="#8a929a" stroke-width="1.4" opacity=".5"/>`;
+  const leaf = (x) => `<rect x="${x}" y="8" width="${192 - x}" height="180" fill="url(#rkdv)"/><path d="M${x} 8V188" stroke="#8a929a" stroke-width="1.4" opacity=".75"/>`;
+  const field = (x) => `<g class="rk-tie"><path d="M${x - 9} 62Q${x} 54 ${x + 9} 62M${x - 9} 138Q${x} 146 ${x + 9} 138"/></g>`;
+  // what shows between frame and leaf while the door stands open
+  const gap = (x) => `<g class="rk-gap"><rect x="${x}" y="8" width="24" height="180"/><path d="M${x + 4.4} 98H${x + 19.6}M${x + 8.6} 93.4L${x + 4} 98L${x + 8.6} 102.6M${x + 15.4} 93.4L${x + 20} 98L${x + 15.4} 102.6"/></g>`;
+  const RKG = (id, x1, y1, x2, y2, ...st) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${st.map(([p, k]) => `<stop offset="${p}" stop-color="${k}"/>`).join('')}</linearGradient>`;
+  const SHADE = '<linearGradient id="rkdw"><stop offset="0" stop-color="#8a929a" stop-opacity="0"/><stop offset=".5" stop-color="#8a929a" stop-opacity=".16"/><stop offset="1" stop-color="#8a929a" stop-opacity=".2"/></linearGradient><linearGradient id="rkdv"><stop offset="0" stop-color="#8a929a" stop-opacity=".4"/><stop offset=".5" stop-color="#8a929a" stop-opacity=".32"/><stop offset="1" stop-color="#8a929a" stop-opacity="0"/></linearGradient><filter id="rkds" x="-30%" y="-20%" width="160%" height="140%"><feGaussianBlur stdDeviation="3.4"/></filter><filter id="rkdt" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1"/></filter>';
+  // Contact Sensor (2nd Gen), 40 x 53 mm: one rounded block cut at .723 of its width, the slim part with the magnet sits on the leaf
+  const GEN2 = (F, S) => {
+    const L = 'M136 14H74C56 14 45 25 45 43V153C45 171 56 182 74 182H136Z', M = 'M136.6 14H142C160 14 171 25 171 43V153C171 171 160 182 142 182H136.6Z';
+    const sh = (d) => `<path d="${d}" transform="translate(1.5 4)" fill="#000" opacity=".34" filter="url(#rkds)"/>`, part = (d) => `<path d="${d}" transform="translate(0 1.4)" fill="#aab1b7"/><path d="${d}" fill="url(#rkdf)" stroke="#c3c9ce" stroke-width=".6"/>`;
+    return `<defs>${SHADE}${RKG('rkdf', 60, 14, 150, 182, [0, '#fbfcfc'], [.4, '#f6f7f8'], [.75, '#eceef0'], [1, '#e1e4e7'])}${RKG('rkdg', 60, 28, 88, 58, [0, '#c2c7cc'], [.5, '#e6e8ea'], [1, '#fff'])}${RKG('rkdb', 64, 32, 84, 54, [0, '#f1f3f4'], [1, '#fdfdfd'])}</defs>${wall(136.3)}${gap(136.3)}${sh(L)}<g class="rk-mag">${leaf(136.3)}${sh(M)}${part(M)}<path d="M138 15.4H142C159 15.4 169.6 26 169.6 43V120" fill="none" stroke="#fff" stroke-width="1.3" opacity=".95"/><path d="M137.1 14.4V181.6" stroke="#fff" stroke-width=".9"/></g>
+      ${part(L)}<path d="M46.4 140V43C46.4 26 57 15.4 74 15.4H135" fill="none" stroke="#fff" stroke-width="1.3" opacity=".95"/><path d="M135.7 14.4V181.6" stroke="#8d959c" stroke-width=".9" opacity=".8"/>
+      <circle cx="73.6" cy="42.7" r="17" fill="url(#rkdg)" stroke="#c6cbd0" stroke-width=".5"/><circle cx="73.6" cy="43.5" r="13" fill="#99a1a8" opacity=".55" filter="url(#rkdt)"/><circle cx="73.6" cy="42.7" r="12.9" fill="url(#rkdb)" stroke="#aeb5bb" stroke-width=".8"/>${S.logo('#8b9299', 'translate(63.2 163.4) rotate(-90) scale(1.42)', 1.15)}${field(136.3)}${S.waves(148.3, 98, 26, '', 50)}`;
+  };
+  // Outdoor Contact Sensor, 80 x 58 mm: larger, dark grey, with a chamfer all round, cut at .786 of its width, no button on the front
+  const OUTDOOR = (F, S) => {
+    const o = 'M71.4 14H144.6C160 14 169 23 169 38.4V157.6C169 173 160 182 144.6 182H71.4C56 182 47 173 47 157.6V38.4C47 23 56 14 71.4 14Z', i = 'M71.4 19.6H144.6C156.6 19.6 163.4 26.4 163.4 38.4V157.6C163.4 169.6 156.6 176.4 144.6 176.4H71.4C59.4 176.4 52.6 169.6 52.6 157.6V38.4C52.6 26.4 59.4 19.6 71.4 19.6Z';
+    const part = (c) => `<g clip-path="url(#${c})"><path d="${o}" fill="url(#rkde)"/><path d="M71.4 14H144.6C160 14 169 23 169 38.4V60H47V38.4C47 23 56 14 71.4 14Z" fill="url(#rkdu)"/><path d="M71.4 182H144.6C160 182 169 173 169 157.6V136H47V157.6C47 173 56 182 71.4 182Z" fill="url(#rkdl)"/><path d="${i}" fill="url(#rkdf)"/><path d="${i}" fill="none" stroke="#8d949a" stroke-width=".6" opacity=".55"/></g>`;
+    const sh = (c) => `<g clip-path="url(#${c})"><path d="${o}" transform="translate(1.5 4)" fill="#000" opacity=".42" filter="url(#rkds)"/></g>`;
+    return `<defs>${SHADE}${RKG('rkdf', 60, 20, 130, 176, [0, '#5c6164'], [.4, '#575c60'], [.7, '#565a62'], [1, '#5e5f64'])}${RKG('rkde', 47, 0, 169, 0, [0, '#42484c'], [.1, '#4a5054'], [.9, '#565c62'], [1, '#5b6168'])}<linearGradient id="rkdu" gradientUnits="userSpaceOnUse" x1="0" y1="14" x2="0" y2="46"><stop offset="0" stop-color="#747b82"/><stop offset=".3" stop-color="#6a7178" stop-opacity=".9"/><stop offset="1" stop-color="#6a7178" stop-opacity="0"/></linearGradient><linearGradient id="rkdl" gradientUnits="userSpaceOnUse" x1="0" y1="182" x2="0" y2="150"><stop offset="0" stop-color="#323639"/><stop offset=".3" stop-color="#383d40" stop-opacity=".92"/><stop offset="1" stop-color="#383d40" stop-opacity="0"/></linearGradient><clipPath id="rkdp"><path d="M20 0H142.9V200H20Z"/></clipPath><clipPath id="rkdq"><path d="M142.9 0H200V200H142.9Z"/></clipPath></defs>${wall(142.9)}${gap(142.9)}${sh('rkdp')}<g class="rk-mag">${leaf(142.9)}${sh('rkdq')}${part('rkdq')}<path d="M143.6 14.4V181.6" stroke="#7d848a" stroke-width=".7" opacity=".8"/></g>
+      ${part('rkdp')}<path d="M142.3 14.4V181.6" stroke="#0c0e0f" stroke-width="1.1"/>${S.logo('#c9ccce', 'translate(64.7 162.4) rotate(-90) scale(1.153)', 1.15)}${field(142.9)}${S.waves(154.9, 98, 26, '', 50)}`;
+  };
+  // Contact Sensor (1st Gen): two bars, 82 x 25 and 81 x 13 mm, both ends curve back to the wall, a seam below the top end of the wide one
+  const GEN1 = (F, S) => {
+    const sh = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.6" transform="translate(1.8 4)" fill="#000" opacity=".36" filter="url(#rkds)"/>`, bar = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.6" fill="url(#rkdf)" stroke="#bcc3c8" stroke-width=".6"/><path d="M${x + .9} ${y + 6}V${y + h - 8}" stroke="#fff" stroke-width="1.2" opacity=".9"/><path d="M${x + w - .8} ${y + 3}V${y + h - 3}" stroke="#a9b0b6" stroke-width=".9" opacity=".6"/>`;
+    return `<defs>${SHADE}${RKG('rkdf', 0, 14, 0, 182, [0, '#cfd4d8'], [.02, '#e9ebed'], [.055, '#fdfdfd'], [.117, '#f1f2f4'], [.5, '#f3f4f5'], [.88, '#eff1f2'], [.93, '#dfe2e5'], [.975, '#c4cacf'], [1, '#aab1b7'])}</defs>${wall(120)}${gap(120)}${sh(66, 14, 51, 168)}<g class="rk-mag">${leaf(120)}${sh(123, 15, 26.6, 166)}${bar(123, 15, 26.6, 166)}<path d="M123.6 34.6H149M123.6 161.6H149" stroke="#cdd2d6" stroke-width=".5" opacity=".7"/></g>${bar(66, 14, 51, 168)}<path d="M66.4 33.4H116.6" stroke="#aab1b7" stroke-width=".9"/><path d="M66.4 34.3H116.6" stroke="#fff" stroke-width=".8"/><path d="M66.4 162.2H116.6" stroke="#cdd2d6" stroke-width=".6"/>${S.logo('#a2a9af', 'translate(86.9 112.6) rotate(-90) scale(1.15)', 1.15)}${field(120)}${S.waves(132, 98, 26, '', 50)}`;
+  };
+  const RINGS = {
+    ring_contact_2: { n: 'Alarm Contact Sensor (2nd Gen)', f: ['white'], cls: 'rkr', dx: 24, draw: GEN2 },
+    ring_contact_1: { n: 'Alarm Contact Sensor (1st Gen)', f: ['white'], cls: 'rkr', dx: 24, draw: GEN1 },
+    ring_outdoor_contact: { n: 'Alarm Outdoor Contact Sensor', f: ['dark_grey'], cls: 'rkr', dx: 24, draw: OUTDOOR },
+  };
+  const RING_CSS = RK.css + `.rk-mag{transition:transform .8s ease-in-out}.open .rk-mag,.left_open .rk-mag{transform:translateX(24px)}
+.rk-tie{fill:none;stroke:var(--ds-ok);stroke-width:2.6;stroke-linecap:round;opacity:0;transition:opacity .4s}.closed .rk-tie{opacity:.9}.rk-gap{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .4s}.rk-gap rect{fill:var(--ds-warn);fill-opacity:.78;stroke:none}.left_open .rk-gap rect{fill:var(--ds-alert);fill-opacity:.85}.open .rk-gap{opacity:.95}.left_open .rk-gap{opacity:1;animation:rkblink .9s infinite}
+.left_open .rk-w{stroke:var(--ds-alert);opacity:.6;animation:rkwave 1.5s ease-out infinite}`;
+
   const TILES = [['battery', 'mdi:battery', 'show_battery'], ['since', 'mdi:clock-outline', 'show_since']];
 
   class ApplianceDoorSensorCard extends HTMLElement {
@@ -308,12 +348,12 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
     }
 
     _build() {
-      const M = this._use(), root = this.shadowRoot || this.attachShadow({ mode: 'open' });
-      root.innerHTML = `<style>${CSS}</style><ha-card>
+      const M = this._use(), root = this.shadowRoot || this.attachShadow({ mode: 'open' }), ring = RINGS[this._c.model];
+      root.innerHTML = `<style>${CSS}${ring ? RING_CSS : ''}</style><ha-card>
         <div class="head"><div class="title" id="dstitle"></div><div class="badge" id="dsbadge"></div></div>
-        <svg viewBox="0 0 240 200" role="img" aria-label="${(this._c.name || this._t(M.nameKey)).replace(/"/g, '')}">${defs(M)}
+        ${ring ? RK.svg(this._c.name || this._t('name'), ring, this._c.finish) : `<svg viewBox="0 0 240 200" role="img" aria-label="${(this._c.name || this._t(M.nameKey)).replace(/"/g, '')}">${defs(M)}
           <ellipse class="halo" cx="120" cy="96" rx="116" ry="100"/>${M.floor ? '<ellipse cx="120" cy="184" rx="86" ry="6" fill="#000" fill-opacity=".28"/>' : ''}
-          ${M.roof ? `<g>${roofTiles(M)}</g>` : ''}<g id="dsscene"></g><g>${frame(M, this._watched())}</g>${M.roof ? '<g id="dsfront" clip-path="url(#dsfclip)" opacity=".999"></g>' : ''}${RAIN_MODELS.includes(this._c.model) ? `<g class="rain" id="dsrain">${RAIN}</g>` : ''}</svg>
+          ${M.roof ? `<g>${roofTiles(M)}</g>` : ''}<g id="dsscene"></g><g>${frame(M, this._watched())}</g>${M.roof ? '<g id="dsfront" clip-path="url(#dsfclip)" opacity=".999"></g>' : ''}${RAIN_MODELS.includes(this._c.model) ? `<g class="rain" id="dsrain">${RAIN}</g>` : ''}</svg>`}
         <div class="chips" id="dschips"></div>
         <div class="alert" id="dsalert"><ha-icon icon="mdi:clock-alert-outline"></ha-icon><span></span></div>
         <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
@@ -326,6 +366,7 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
     // anime le battant vers l'angle cible (0 fermé → 1 ouvert) ; sans animation il saute directement.
     // tb : cible du vantail gauche d'une porte coulissante, both : ce vantail est surveillé
     _swing(target, tb = 0, both = false) {
+      if (!this._scene) return; // Ring: moved by the CSS
       // même cible (atteinte ou en cours d'animation) : rien à refaire, la scène n'est pas reconstruite à chaque rendu
       const key = `${target}|${tb}|${both}`;
       if (this._tgt === key && this._a != null) return;
@@ -376,6 +417,7 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
       r.querySelectorAll('.led').forEach((el) => el.classList.toggle('shut', sided && double && isOpen && !leaf(el.dataset.leaf))); // voyant vert sur le vantail resté fermé
       if (sided) this._swing(leaf('right') ? 1 : 0, leaf('left') ? 1 : 0, sensors.some((x, i) => sideOf(x, i) === 'left'));
       else this._swing(isOpen ? 1 : 0, double && isOpen ? 1 : 0);
+      if (RINGS[c.model]) window.applianceMarks(r.querySelector('.marks'), this._hass, [['link', c.entity], ['battery', c.entity_battery, RK.battery(this._hass, c)], ['tamper', c.entity_tamper], ['bypass', c.entity_bypass], ['tone', c.entity_chirp], ['comm', c.entity_info]]);
       // pastilles : une par capteur dès qu'il y en a plusieurs
       const chips = r.getElementById('dschips'), many = sensors.length > 1;
       const key = many ? sensors.map((x) => `${x.id}|${openOf(x) ? 1 : this._ok(x.st) ? 0 : 2}|${x.name || (x.st && x.st.attributes && x.st.attributes.friendly_name) || x.id}`).join(';') : '';
@@ -436,13 +478,15 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
       this._form.data = { ...this._c, ...(this._c.entities ? { entities: extra.map((x) => x.entity) } : {}), ...(slide ? Object.fromEntries(extra.map((x) => [`side:${x.entity}`, x.side])) : {}) };
       this._form.schema = [
         { name: 'name', selector: { text: {} } },
-        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: 'front_door', label: tr.model_front_door }, { value: 'service_door', label: tr.model_service_door }, { value: 'sliding_door', label: tr.model_sliding_door }, { value: 'window', label: tr.model_window }, { value: 'double_window', label: tr.model_double_window }, { value: 'roof_window', label: tr.model_roof_window }] } } },
+        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: 'front_door', label: tr.model_front_door }, { value: 'service_door', label: tr.model_service_door }, { value: 'sliding_door', label: tr.model_sliding_door }, { value: 'window', label: tr.model_window }, { value: 'double_window', label: tr.model_double_window }, { value: 'roof_window', label: tr.model_roof_window }, ...RK.models(RINGS)] } } },
+        ...RK.finish(RINGS, this._c),
         { name: 'entity', required: true, selector: { entity: { domain: 'binary_sensor' } } },
         { name: 'entities', selector: { entity: { domain: 'binary_sensor', multiple: true } } },
         // porte coulissante à plusieurs capteurs, fenêtre à deux vantaux : le vantail que surveille chacun
         ...(slide && (extra.length || double) ? [{ name: 'side', selector: leafSel }, ...extra.map((x) => ({ name: `side:${x.entity}`, selector: leafSel }))] : []),
         { name: 'entity_battery', selector: { entity: { domain: ['sensor', 'binary_sensor'] } } },
         { name: 'battery_low', default: 20, selector: { number: { min: 1, max: 100, step: 1, mode: 'box', unit_of_measurement: '%' } } },
+        ...(RINGS[this._c.model] ? RK.fields('tamper bypass chirp info') : []),
         { name: 'open_alert_minutes', default: 5, selector: { number: { min: 0, max: 1440, step: 1, mode: 'box', unit_of_measurement: 'min' } } },
         ...(RAIN_MODELS.includes(this._c.model) ? [{ name: 'entity_rain', selector: { entity: { domain: ['binary_sensor', 'sensor', 'weather', 'input_boolean'] } } }] : []),
         { name: 'labels', selector: { object: {} } },
@@ -456,7 +500,7 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
         { type: 'grid', name: '', schema: [bool('show_status'), bool('show_battery'), bool('show_since'), bool('animations')] },
       ];
       const nm = (id) => { const s = this._hass && this._hass.states && this._hass.states[id]; return (s && s.attributes && s.attributes.friendly_name) || id || ''; };
-      this._form.computeLabel = (s) => (s.name === 'side' ? `${tr.leaf} – ${nm(this._c.entity)}` : s.name.startsWith('side:') ? `${tr.leaf} – ${nm(s.name.slice(5))}` : null) || window.applianceEditorLabel(s.name === 'model' ? 'door_model' : s.name === 'entities' ? 'door_entities' : s.name, this._hass);
+      this._form.computeLabel = (s) => (s.name === 'side' ? `${tr.leaf} – ${nm(this._c.entity)}` : s.name.startsWith('side:') ? `${tr.leaf} – ${nm(s.name.slice(5))}` : null) || window.applianceEditorLabel(s.name === 'model' ? 'door_model' : s.name === 'entities' ? 'door_entities' : RK.label(s.name), this._hass);
     }
   }
   customElements.define(TAG + '-editor', ApplianceDoorSensorCardEditor);
