@@ -1554,7 +1554,11 @@
     "disk_full": "Lemez majdnem tele",
     "ram_full": "Memória telített",
     "d": "n",
-    "model_rack_4u": "4U rackszerver (24 rekesz)"
+    "model_rack_4u": "4U rackszerver (24 rekesz)",
+    "space_used": "{v} foglalt",
+    "space_free": "{v} szabad",
+    "space_total": "{v} összesen",
+    "byte": "B"
   },
   "nas": {
     "model_generic_1": "Általános NAS (1 helyes)",

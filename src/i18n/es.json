@@ -2733,7 +2733,11 @@
     "disk_full": "Disco casi lleno",
     "ram_full": "Memoria saturada",
     "d": "d",
-    "model_rack_4u": "Servidor rack 4U (24 bahías)"
+    "model_rack_4u": "Servidor rack 4U (24 bahías)",
+    "space_used": "{v} usados",
+    "space_free": "{v} libres",
+    "space_total": "{v} en total",
+    "byte": "B"
   },
   "nas": {
     "model_generic_1": "NAS genérico (1 bahía)",

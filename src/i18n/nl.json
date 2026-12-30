@@ -2529,7 +2529,11 @@
     "disk_full": "Schijf bijna vol",
     "ram_full": "Geheugen vol",
     "d": "d",
-    "model_rack_4u": "4U-rackserver (24 bays)"
+    "model_rack_4u": "4U-rackserver (24 bays)",
+    "space_used": "{v} gebruikt",
+    "space_free": "{v} vrij",
+    "space_total": "{v} totaal",
+    "byte": "B"
   },
   "nas": {
     "model_generic_1": "Generieke NAS (1 bay)",

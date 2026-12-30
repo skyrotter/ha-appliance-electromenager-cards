@@ -2733,7 +2733,11 @@
     "disk_full": "Disk skoro pun",
     "ram_full": "Memorija popunjena",
     "d": "d",
-    "model_rack_4u": "Rek server 4U (24 ležišta)"
+    "model_rack_4u": "Rek server 4U (24 ležišta)",
+    "space_used": "zauzeto {v}",
+    "space_free": "slobodno {v}",
+    "space_total": "ukupno {v}",
+    "byte": "B"
   },
   "nas": {
     "model_generic_1": "Opšti NAS (ležišta: 1)",

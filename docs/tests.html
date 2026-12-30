@@ -3664,6 +3664,18 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  ok('#1087 extra_tiles: long unitless number rounded',/^1[.,]15$/.test(x),x);
  let id='';c.el.addEventListener('hass-more-info',e=>id=e.detail.entityId);v[0].click();ok('#1087 mini-pc: tap a volume opens it',id==='sensor.d1',id);
  c=card('mini-pc',{entity_cpu:'sensor.c',entity_disk:'sensor.d1'},S);ok('#1087 mini-pc: a single disk keeps its tile',!c.sr.querySelector('.tile[data-k=disk]').classList.contains('hide')&&!c.sr.querySelector('.vol')&&!c.sr.querySelector('.bay')&&!!c.sr.querySelector('.led'));}
+// mini-pc : espace utilisé / libre sous la barre de chaque volume (#1087)
+{const G=(id,v,u='GiB')=>mk(id,v,{unit_of_measurement:u,friendly_name:id}),S=[mk('sensor.p',74,{unit_of_measurement:'%',friendly_name:'Data'}),mk('sensor.px','unavailable',{unit_of_measurement:'%'}),G('sensor.u',32371),G('sensor.a',11264),G('sensor.t',43635),G('sensor.ud',750,'GB'),G('sensor.td',1,'TB'),G('sensor.x','unavailable')];
+ const L=d=>{const c=card('mini-pc',{entity_disk:d},S);c.v=[...c.sr.querySelectorAll('.vol')];c.s=c.v.map(e=>(e.querySelector('small')||{textContent:''}).textContent.replace(/[\u00a0\u202f]/g,' '));c.b=c.v.map(e=>e.querySelector('b').textContent);return c;};
+ let c=L([{entity:'sensor.p',name:'A',used:'sensor.u',available:'sensor.a'},{entity:'sensor.p',used:'sensor.u',total:'sensor.t'},{entity:'sensor.p',available:'sensor.a',total:'sensor.t'},'sensor.p']);
+ const w='31,6 Tio utilisés · 11 Tio libres';
+ ok('#1087 mini-pc space: two values out of three, third computed',c.s[0]===w&&c.s[1]===w&&c.s[2]===w&&c.s[3]==='',c.s.join('|'));
+ c=L([{entity:'sensor.p',used:'sensor.u'},{entity:'sensor.p',available:'sensor.a',used:'sensor.x'},{entity:'sensor.p',total:'sensor.t'},{entity:'sensor.p',used:'sensor.x'}]);
+ ok('#1087 mini-pc space: a single value alone, unavailable ignored',c.s.join('|')==='31,6 Tio utilisés|11 Tio libres|42,6 Tio au total|',c.s.join('|'));
+ c=L([{name:'B',used:'sensor.ud',total:'sensor.td'},{entity:'sensor.px',used:'sensor.u',available:'sensor.a'}]);
+ ok('#1087 mini-pc space: decimal units kept, % computed without its sensor',c.s[0]==='750 Go utilisés · 250 Go libres'&&/^75/.test(c.b[0])&&/^74/.test(c.b[1])&&c.sr.getElementById('mp-vdsk').textContent==='75',c.s.join('|')+' '+c.b.join('|'));
+ c=L({entity:'sensor.p',used:'sensor.u',available:'sensor.a'});
+ ok('#1087 mini-pc space: a single volume with space gets its bar',c.s.join()===w&&c.sr.querySelector('.tile[data-k=disk]').classList.contains('hide'),c.s.join('|'));}
 // devise des coûts : celle de Home Assistant, avec son symbole (#1071)
 {
  const all=['sliding-gate','swing-gate','barrier','garage-door','diesel-heater','fan-heater','gas-boiler','heated-blanket','inflatable-spa','jacuzzi','oil-furnace','portable-ac','water-pump','sauna','underfloor-heating','electric-meter','gas-meter','water-meter','pellet-boiler','ev-charger','water-valve','energy-monitor','tankless-water-heater','oven-hob','solarbank','aquarium','linky'];

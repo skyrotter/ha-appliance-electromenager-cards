@@ -2599,7 +2599,11 @@
     "disk_full": "Festplatte fast voll",
     "ram_full": "Speicher ausgelastet",
     "d": "T",
-    "model_rack_4u": "4-HE-Rackserver (24 Schächte)"
+    "model_rack_4u": "4-HE-Rackserver (24 Schächte)",
+    "space_used": "{v} belegt",
+    "space_free": "{v} frei",
+    "space_total": "{v} gesamt",
+    "byte": "B"
   },
   "nas": {
     "model_generic_1": "Allgemeines NAS (1 Schacht)",

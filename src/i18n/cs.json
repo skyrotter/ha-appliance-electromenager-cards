@@ -2410,7 +2410,11 @@
     "disk_full": "Disk téměř plný",
     "ram_full": "Paměť je plná",
     "d": "d",
-    "model_rack_4u": "Rackový server 4U (24 pozic)"
+    "model_rack_4u": "Rackový server 4U (24 pozic)",
+    "space_used": "využito {v}",
+    "space_free": "volno {v}",
+    "space_total": "celkem {v}",
+    "byte": "B"
   },
   "nas": {
     "model_generic_1": "Obecné NAS (1 pozice)",
