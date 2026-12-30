@@ -391,6 +391,8 @@ ApplianceCardBase.prototype._render = function (m) {
   }
   // show_state: false masque le point et le texte d'état (la pastille de température du frigo reste)
   const stHtml = c.show_state === false && !unload ? "" : `<span class="dot"></span><span>${esc(statusTxt)}${prog && prog !== statusTxt ? ` · ${esc(prog)}` : ""}</span>`;
+  // 3D printer: the lines and tiles of the configured sensors keep their place, so the card has the same height in every state
+  const keep = kind === "printer_3d";
   if (c.layout === "split") {
     $("info").innerHTML = `
       <div style="display:flex;align-items:center;justify-content:space-between;width:100%;gap:4px;">
@@ -399,13 +401,13 @@ ApplianceCardBase.prototype._render = function (m) {
       </div>
       ${stHtml ? `<div class="status">${stHtml}</div>` : ""}
       ${alertTxt ? `<div class="alert-line"><ha-icon icon="mdi:alert-circle-outline"></ha-icon>${esc(alertTxt)}</div>` : ""}
-      ${sub ? `<div class="sub${subMute ? " sub-mute" : ""}">${esc(sub)}</div>` : ""}`;
+      ${sub ? `<div class="sub${subMute ? " sub-mute" : ""}">${esc(sub)}</div>` : keep && c.remaining ? '<div class="sub">&nbsp;</div>' : ""}`;
   } else {
     $("info").innerHTML = `
       <div class="name">${esc(name)}</div>
       ${stHtml || frPill ? `<div class="status">${stHtml}${frPill}</div>` : ""}
       ${alertTxt ? `<div class="alert-line"><ha-icon icon="mdi:alert-circle-outline"></ha-icon>${esc(alertTxt)}</div>` : ""}
-      ${sub ? `<div class="sub${subMute ? " sub-mute" : ""}">${esc(sub)}</div>` : ""}`;
+      ${sub ? `<div class="sub${subMute ? " sub-mute" : ""}">${esc(sub)}</div>` : keep && c.remaining ? '<div class="sub">&nbsp;</div>' : ""}`;
   }
 
   const swId = c.switch || (kind === "dehumidifier" && domainOf(c.entity) === "humidifier" ? c.entity : null)
@@ -462,9 +464,10 @@ ApplianceCardBase.prototype._render = function (m) {
   if (pct != null && Number.isFinite(pct)) {
     pct = Math.max(0, Math.min(100, pct));
     if (c.progress_reverse) pct = 100 - pct; // compte à rebours : la barre part pleine et se vide (vide à 100 %)
-    $("bar").style.display = "";
+    $("bar").style.display = $("bar").style.visibility = "";
     $("barfill").style.width = `${pct}%`;
-  } else $("bar").style.display = "none";
+  } else if (keep && c.progress) { $("bar").style.display = ""; $("bar").style.visibility = "hidden"; }
+  else $("bar").style.display = "none";
   // la ligne de la barre n'existe dans la grille que si la barre est affichée (sinon un écart vide resterait)
   this.toggleAttribute("progress-top", c.progress_position === "top" && c.layout !== "split" && $("bar").style.display !== "none");
 
@@ -870,7 +873,8 @@ ApplianceCardBase.prototype._render = function (m) {
     if (m.vxDir || m.vxState) tile(m.vxDir === "supply" ? "mdi:arrow-up-bold-box-outline" : "mdi:arrow-down-bold-box-outline", m.vxSpeed ? `${m.vxState} · ${m.vxSpeed}` : m.vxState, lb("direction"), c.direction);
     if (m.humidity != null) tile("mdi:water-percent", `${fmtNum(hass, m.humidity, 0, 0, c.humidity)} %`, lb("humidity"), c.humidity, m.alerts.includes("humid") ? "warn" : "");
   } else if (kind === "printer_3d") {
-    if (m.progress != null) tile("mdi:progress-check", `${fmtNum(hass, m.progress, 0, 0, c.progress)} %`, lb("progress"), c.progress);
+    // no value: "—", the tile stays (same height in every state)
+    if (m.progress != null || c.progress) tile("mdi:progress-check", m.progress == null ? "—" : `${fmtNum(hass, m.progress, 0, 0, c.progress)} %`, lb("progress"), c.progress);
     // couche en cours : « 45/210 »
     const ly = c.current_layer ? num(hass.states[c.current_layer]) : null, lt = c.total_layers ? num(hass.states[c.total_layers]) : null;
     if (c.current_layer && hass.states[c.current_layer]) tile("mdi:layers-triple", ly == null ? "—" : `${fmtNum(hass, ly, 0)}${lt ? `/${fmtNum(hass, lt, 0)}` : ""}`, lb("layer"), c.current_layer);
@@ -880,8 +884,8 @@ ApplianceCardBase.prototype._render = function (m) {
         const v = num(hass.states[id]);
         tile("mdi:printer-3d-nozzle-heat", v != null ? `${fmtNum(hass, v, 0, 0, id)} ${m.tempUnit}` : "—", `T${i}`, id, "", "nozzle");
       });
-    } else if (m.tempVal != null) tile("mdi:printer-3d-nozzle-heat", `${fmtNum(hass, m.tempVal, 0, 0, tEntity)} ${m.tempUnit}`, lb("nozzle"), tEntity);
-    if (m.bedTemp != null) tile("mdi:heat-wave", `${fmtNum(hass, m.bedTemp, 0, 0, c.bed_temperature)} ${m.tempUnit}`, lb("bed"), c.bed_temperature);
+    } else if (m.tempVal != null || c.temperature) tile("mdi:printer-3d-nozzle-heat", m.tempVal == null ? "—" : `${fmtNum(hass, m.tempVal, 0, 0, tEntity)} ${m.tempUnit}`, lb("nozzle"), tEntity);
+    if (m.bedTemp != null || c.bed_temperature) tile("mdi:heat-wave", m.bedTemp == null ? "—" : `${fmtNum(hass, m.bedTemp, 0, 0, c.bed_temperature)} ${m.tempUnit}`, lb("bed"), c.bed_temperature);
   } else if (kind === "tv") {
     // télé / vidéoprojecteur : source, volume (media_player), heures de lampe, mode d'image, température
     const pj = tvProjector(c), on = m.status === "screen_on";
@@ -957,6 +961,7 @@ ApplianceCardBase.prototype._render = function (m) {
     if (kind === "towel_dryer" && m.humidity != null) tile("mdi:water-percent", `${fmtNum(hass, m.humidity, 0, 0, c.humidity || c.entity)} %`, lb("humidity"), c.humidity || c.entity);
   }
   if (m.remaining != null && m.remaining > 0 && active && kind !== "water_heater" && !m.bk) tile("mdi:timer-sand", `${m.estimated ? "≈ " : ""}${fmtDuration(m.remaining)}`, lb("remaining"), c.remaining);
+  else if (kind === "printer_3d" && c.remaining) tile("mdi:timer-sand", "—", lb("remaining"), c.remaining);
   else if (m.soon && active) tile("mdi:timer-sand-complete", tr(hass, "almost_done"), lb("remaining"), c.power);
   const solar = kind === "solar";
   const dual = kind === "water_heater" && (m.pwS || m.energyS);

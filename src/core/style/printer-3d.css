@@ -146,6 +146,19 @@
 .indeterminate.st-printing .pd-zbed { transition: none; animation: pd-down 14s linear infinite; } .indeterminate.st-printing .pd-gantry { transition: none; animation: pd-up 14s linear infinite; }
 @keyframes pd-down { from { transform: translateY(calc(var(--zh) * -1 - var(--zp))); } to { transform: translateY(calc(var(--zp) * -1)); } }
 @keyframes pd-up { from { transform: none; } to { transform: translateY(calc(var(--zh) * -1)); } }
+/* Ender-3 V3 range: the cable (.cr-reach) and the filament (.cr-lean, .cr-feed) follow the head and the gantry around their fixed end */
+.cr-fine .lcd.pd-lcd { font-family: Roboto, "Segoe UI", Arial, sans-serif !important; font-weight: 700; }
+.cr-ke { --gu: calc(var(--pr, 0) * var(--zn) + var(--zq)); } .st-printing .cr-ke, .st-paused .cr-ke, .st-failed .cr-ke { --gu: calc(var(--pr, 0) * var(--zn)); } .st-finished .cr-ke { --gu: calc(var(--zn) + var(--zq) * .3); }
+/* self-test: the nozzle comes down to probe the plate, also without animations */
+.st-self_test .cr-fine .pd-gantry { transform: translateY(calc(var(--zp) * -.2)); } .st-self_test .cr-ke { --gu: calc(var(--zq) * .2); }
+.cr-feed { transition: transform 1.4s ease; transform: scaleY(calc(1 - var(--gu) / var(--gl))); } .cr-reach, .cr-lean { transition: transform 1s ease; }
+:is(.st-heating, .st-finished, .st-stopped) .cr-reach { transform: scaleX(var(--tp)); } :is(.st-heating, .st-finished, .st-stopped) .cr-lean { transform: matrix(1, 0, var(--tp), 1, 0, 0); }
+:is(.st-printing, .st-paused) .cr-reach { animation: cr-reach 1.1s ease-in-out infinite alternate; } :is(.st-printing, .st-paused) .cr-lean { animation: cr-lean 1.1s ease-in-out infinite alternate; } .st-paused .cr-reach, .st-paused .cr-lean { animation-play-state: paused; }
+.st-self_test .cr-reach { transform: none; animation: cr-reach-test 4s ease-in-out infinite alternate; } .st-self_test .cr-lean { transform: none; animation: cr-lean-test 4s ease-in-out infinite alternate; } .st-self_test .cr-feed { animation: cr-probe 1.3s ease-in-out infinite alternate; }
+.indeterminate.st-printing .cr-feed { transition: none; animation: cr-up 14s linear infinite; }
+@keyframes cr-reach { from { transform: scaleX(var(--ta)); } to { transform: scaleX(var(--tb)); } } @keyframes cr-reach-test { from { transform: scaleX(var(--tc)); } to { transform: scaleX(var(--td)); } }
+@keyframes cr-lean { from { transform: matrix(1, 0, var(--ta), 1, 0, 0); } to { transform: matrix(1, 0, var(--tb), 1, 0, 0); } } @keyframes cr-lean-test { from { transform: matrix(1, 0, var(--tc), 1, 0, 0); } to { transform: matrix(1, 0, var(--td), 1, 0, 0); } }
+@keyframes cr-probe { from { transform: scaleY(calc(1 - var(--zq) / var(--gl))); } to { transform: scaleY(calc(1 - var(--zq) * .2 / var(--gl))); } } @keyframes cr-up { from { transform: none; } to { transform: scaleY(calc(1 - var(--zn) / var(--gl))); } }
 .no-anim .p3-pd, .no-anim .p3-pd * { transition: none !important; }
 @media (prefers-reduced-motion: reduce) { .wrap:not(.force-anim) .p3-pd, .wrap:not(.force-anim) .p3-pd * { transition: none !important; } }
 /* bobines AMS : une pastille par bobine (tous les modèles), la bobine active est entourée ; bouton caméra */

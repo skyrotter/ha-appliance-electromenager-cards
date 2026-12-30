@@ -125,13 +125,15 @@ The [Moonraker integration](https://github.com/marcolivierarsenault/moonraker-ho
 
 Models with a multi-colour unit take the colours of `ams`; the others use `filament_color`. The Ender printers have no lamp of their own, so one is drawn only when `light` is set.
 
+The card keeps its height in every state: the progress line, the end time and the tiles of the sensors you set stay in place, and a sensor without a value shows a dash.
+
 ### What each state looks like
 
 | State | Drawing |
 |---|---|
 | `idle`, `standby`, `ready` | Blue screen frame, nothing on the bed, lamp off |
 | `processing`, `startup` | Orange: head parked, nozzle glows red, heat rises from the bed |
-| `self-testing` | Violet: head sweeps slowly from side to side, nothing is hot |
+| `self-testing` | Violet: head sweeps slowly from side to side, nothing is hot; on the Ender printers the nozzle also comes down to the plate |
 | `printing` | Cyan: head and bed move, nozzle glows, the part grows |
 | `paused` | Amber: everything stops where it is, nozzle glow off |
 | `stopped`, `cancelled` | Grey: head parked, the unfinished part stays on the bed |

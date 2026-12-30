@@ -3658,7 +3658,7 @@ await (async()=>{const tk=()=>new Promise(r=>setTimeout(r,30));
  const LOOK=[['idle','standby','ready'],['processing','startup'],['self-testing'],['printing'],['paused'],['stopped','cancelled'],['completed','complete'],['error','shutdown'],['off'],['unknown'],['unavailable']];
  const M=['k2_svg','k2_solo_svg','k2pro_svg','k2pro_solo_svg','k2plus_svg','k2plus_solo_svg','ender3v3_svg','ender3v3plus_svg','ender3v3ke_svg'];
  // the printer never changes shape, size or place: same frame, same box for every part that does not move, same size for the head, the gantry and the bed
- const MOVE='.pd-x,.pd-gantry,.pd-zbed,.pd-bed,.pd-reel,.object,.bedheat,.p3-bar-fill,.pd-lost,defs',far=(x,y)=>x.length!==y.length?99:Math.max(...x.map((v,i)=>Math.abs(v-y[i])));
+ const MOVE='.pd-x,.pd-gantry,.pd-zbed,.pd-bed,.pd-reel,.cr-feed,.object,.bedheat,.p3-bar-fill,.pd-lost,defs',far=(x,y)=>x.length!==y.length?99:Math.max(...x.map((v,i)=>Math.abs(v-y[i])));
  const boxes=(c)=>{const o=c.sr.querySelector('.illus svg'),r=o.getBoundingClientRect();
   return {frame:`${o.getAttribute('viewBox')} | ${r.width.toFixed(2)} ${r.height.toFixed(2)}`,still:[...o.querySelectorAll('rect,path,circle,ellipse')].filter(e=>!e.closest(MOVE)).map(e=>{const b=e.getBoundingClientRect();return [b.x-r.x,b.y-r.y,b.width,b.height];}).flat(),
    parts:[...o.querySelectorAll('.pd-x>rect,.pd-gantry>rect,.pd-zbed>rect,.pd-bed>rect')].map(e=>{const b=e.getBoundingClientRect();return [b.width,b.height];}).flat()};};
@@ -3672,6 +3672,11 @@ await (async()=>{const tk=()=>new Promise(r=>setTimeout(r,30));
   ok(`printer ${model}: states that mean the same share one picture`,!same,same);
   ok(`printer ${model}: same frame, body and part sizes in every state`,!bad&&ref.still.length>60&&ref.parts.length>3&&/^0 0 120 140/.test(ref.frame),bad||ref.frame);
  }
+ // the whole card keeps its height too, with every sensor set: the progress line and the end time are only filled while printing
+ {const U={unit_of_measurement:'min'},T={unit_of_measurement:'°C'},cfg={entity:'sensor.s',progress:'sensor.pg',remaining:'sensor.r',current_layer:'sensor.l',total_layers:'sensor.t',temperature:'sensor.n',bed_temperature:'sensor.b',animations:false};
+  for(const model of [...M,'x1c'])for(const x of [{},{progress_position:'top'},{layout:'split'}]){const H=new Map();
+   for(const s of LOOK.flat()){const on=/printing|processing|startup|self/.test(s),no=/^un|off/.test(s),c=pr({...cfg,...x,model},[mk('sensor.s',s),mk('sensor.pg',no?s:45,{unit_of_measurement:'%'}),mk('sensor.r',no?s:on?50:0,U),mk('sensor.l',no?s:12),mk('sensor.t',200),mk('sensor.n',no?s:210,T),mk('sensor.b',no?s:60,T)]),h=c.sr.querySelector('ha-card').getBoundingClientRect().height.toFixed(1);c.el.remove();H.set(h,(H.get(h)||'')+' '+s);}
+   ok(`printer ${model}: card height is the same in every state ${JSON.stringify(x)}`,H.size===1&&[...H.keys()][0]>100,JSON.stringify([...H]));}}
  // labels, classes, screens
  const S=(st,pg,x=[])=>[mk('sensor.s',st),mk('sensor.pg',pg,{unit_of_measurement:'%'}),...x],C={entity:'sensor.s',progress:'sensor.pg'},lcd=(c)=>c.sr.querySelector('.lcd').textContent;
  for(const [s,k,l] of [['idle','ready','READY'],['processing','heating','HEAT'],['self-testing','self_test','TEST'],['printing','printing','45%'],['paused','paused','PAUSE'],['stopped','stopped','STOP'],['cancelled','stopped','STOP'],['complete','finished','DONE'],['completed','finished','DONE'],['error','failed','ERROR'],['shutdown','failed','ERROR'],['startup','heating','HEAT'],['off','off','OFF'],['unknown','unavailable','- - -'],['unavailable','unavailable','- - -']]){const c=pr({...C,model:'k2_svg'},S(s,45));ok(`printer creality ${s}: ${k}`,has(c,'st-'+k)&&lcd(c)===l,c.wrap.className+' '+lcd(c));}
