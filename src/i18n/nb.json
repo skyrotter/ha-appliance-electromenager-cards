@@ -628,7 +628,10 @@
     "f_camera": "Kamera",
     "pages_printed": "Sider",
     "f_page_counter": "Sensor for sideteller",
-    "ams_unknown": "Ukjent"
+    "ams_unknown": "Ukjent",
+    "f_ambilight": "Ambilight-entitet (lys bak TV-en)",
+    "f_ambilight_sides": "Ambilight-sider",
+    "f_ambilight_mode": "Ambilight-farger"
   },
   "aquarium": {
     "power": "Effekt",

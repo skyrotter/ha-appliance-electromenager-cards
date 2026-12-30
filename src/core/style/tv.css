@@ -29,6 +29,19 @@
 @keyframes tv-reveal { 0%, 84% { opacity: 0; } 100% { opacity: 1; } }
 @keyframes tv-shut { 0% { opacity: .85; transform: scale(1, 1); } 45% { opacity: 1; transform: scale(1, .015); } 75% { opacity: 1; transform: scale(.03, .015); } 100% { opacity: 0; transform: scale(0, 0); } }
 
+/* Ambilight (#1100) : opacité = luminosité de l'entité ; sans animation, le premier jeu de couleurs reste affiché */
+.tv-ambi { opacity: 0; transition: opacity .9s; pointer-events: none; }
+.k-tv.st-screen_on.ambi-on .tv-ambi { opacity: var(--ambi, 1); }
+.tv-boot .tv-ambi { transition: opacity 1.4s 1.8s; }
+.tv-am { opacity: 0; } .tv-am0 { opacity: 1; }
+.tv-am-own { fill: var(--ambi-c, #ffd9a0); transition: fill .9s; }
+/* le cadre arrondi derrière le dessin couperait le halo en deux */
+.k-tv.st-screen_on.ambi-on .illus { background: none; }
+.k-tv.ambi-on.st-screen_on .tv-ambi:not(.own) .tv-am { animation: tv-ambi 12s ease-in-out infinite; }
+.k-tv.ambi-on.st-screen_on .tv-ambi:not(.own) .tv-am1 { animation-delay: -8s; }
+.k-tv.ambi-on.st-screen_on .tv-ambi:not(.own) .tv-am2 { animation-delay: -4s; }
+@keyframes tv-ambi { 0%, 22% { opacity: 1; } 38%, 84% { opacity: 0; } 100% { opacity: 1; } }
+
 /* ---------- Vidéoprojecteurs (model: projector / projector_compact) ---------- */
 .k-tv .pj-photo { transition: filter .5s; }
 .k-tv.st-off .pj-photo, .k-tv.st-unavailable .pj-photo { filter: brightness(.82) saturate(.7); }

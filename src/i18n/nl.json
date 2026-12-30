@@ -628,7 +628,10 @@
     "f_camera": "Camera",
     "pages_printed": "Pagina's",
     "f_page_counter": "Sensor van de paginateller",
-    "ams_unknown": "Onbekend"
+    "ams_unknown": "Onbekend",
+    "f_ambilight": "Ambilight-entiteit (licht achter de tv)",
+    "f_ambilight_sides": "Ambilight-zijden",
+    "f_ambilight_mode": "Ambilight-kleuren"
   },
   "aquarium": {
     "power": "Vermogen",

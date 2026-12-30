@@ -628,7 +628,10 @@
     "f_camera": "Kamera",
     "pages_printed": "Oldalak",
     "f_page_counter": "Oldalszámláló érzékelője",
-    "ams_unknown": "Ismeretlen"
+    "ams_unknown": "Ismeretlen",
+    "f_ambilight": "Ambilight entitás (fény a tévé mögött)",
+    "f_ambilight_sides": "Ambilight oldalak",
+    "f_ambilight_mode": "Ambilight színek"
   },
   "aquarium": {
     "power": "Teljesítmény",

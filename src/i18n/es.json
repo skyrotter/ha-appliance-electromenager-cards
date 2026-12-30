@@ -628,7 +628,10 @@
     "f_camera": "Cámara",
     "pages_printed": "Páginas",
     "f_page_counter": "Sensor del contador de páginas",
-    "ams_unknown": "Desconocido"
+    "ams_unknown": "Desconocido",
+    "f_ambilight": "Entidad Ambilight (luz detrás del televisor)",
+    "f_ambilight_sides": "Lados del Ambilight",
+    "f_ambilight_mode": "Colores del Ambilight"
   },
   "aquarium": {
     "power": "Potencia",

@@ -628,7 +628,10 @@
     "f_camera": "Kamera",
     "pages_printed": "Sayfa",
     "f_page_counter": "Sayfa sayacı sensörü",
-    "ams_unknown": "Bilinmiyor"
+    "ams_unknown": "Bilinmiyor",
+    "f_ambilight": "Ambilight varlığı (TV arkasındaki ışık)",
+    "f_ambilight_sides": "Ambilight kenarları",
+    "f_ambilight_mode": "Ambilight renkleri"
   },
   "aquarium": {
     "power": "Güç",

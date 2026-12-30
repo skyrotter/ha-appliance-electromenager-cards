@@ -628,7 +628,10 @@
     "f_camera": "Cameră",
     "pages_printed": "Pagini",
     "f_page_counter": "Senzor contor de pagini",
-    "ams_unknown": "Necunoscut"
+    "ams_unknown": "Necunoscut",
+    "f_ambilight": "Entitate Ambilight (lumină în spatele televizorului)",
+    "f_ambilight_sides": "Laturi Ambilight",
+    "f_ambilight_mode": "Culori Ambilight"
   },
   "aquarium": {
     "power": "Putere",

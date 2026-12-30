@@ -628,7 +628,10 @@
     "f_camera": "Камера",
     "pages_printed": "Сторінки",
     "f_page_counter": "Датчик лічильника сторінок",
-    "ams_unknown": "Невідомо"
+    "ams_unknown": "Невідомо",
+    "f_ambilight": "Сутність Ambilight (світло за телевізором)",
+    "f_ambilight_sides": "Сторони Ambilight",
+    "f_ambilight_mode": "Кольори Ambilight"
   },
   "aquarium": {
     "power": "Потужність",
