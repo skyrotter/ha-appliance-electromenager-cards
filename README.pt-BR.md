@@ -276,7 +276,7 @@ Clique em um cartão para consultar as opções e os exemplos.
 | [Cookeo (multicooker)](docs/cards/cookeo.md) | `custom:appliance-cookeo-card` |
 | [Rack de servidores (homelab)](docs/cards/towel-rack-pc-laptop.md) | `custom:appliance-server-rack-card` |
 | [Nobreak (NUT)](docs/cards/ups.md) | `custom:appliance-ups-card` |
-| [Mini PC (foto BMAX B9 Max)](docs/cards/mini-pc.md) | `custom:appliance-mini-pc-card` |
+| [Mini PC (foto BMAX B9 Max, Raspberry Pi)](docs/cards/mini-pc.md) | `custom:appliance-mini-pc-card` |
 | [NAS (foto Synology DS423+)](docs/cards/nas.md) | `custom:appliance-nas-card` |
 | [TV box (Freebox Player Pop, Freebox Player Devialet, Xiaomi TV Box S, NVIDIA Shield)](docs/cards/tv-box.md) | `custom:appliance-tv-box-card` |
 | [Roteador de Internet (Freebox Pop, SFR Box, BT Whole Home)](docs/cards/internet-box.md) | `custom:appliance-internet-box-card` |
@@ -316,7 +316,7 @@ Clique em um cartão para consultar as opções e os exemplos.
 | [Câmera de vigilância (detecções, modo noturno, foto própria)](docs/cards/camera.md) | `custom:appliance-camera-card` |
 | [Gravador NVR (LEDs animados, disco, CPU)](docs/cards/camera.md) | `custom:appliance-nvr-card` |
 | [Switch PoE (SSCPOE / Steamemo GPS208, GPS204V, GPS105S)](docs/cards/poe-switch.md) | `custom:appliance-poe-switch-card` |
-| [Raspberry Pi 4 / 500 / 500+, Home Assistant Green / Yellow (CPU, temperatura, RAM, disco, rede, subtensão, versões HA)](docs/cards/raspberry-pi.md) | `custom:appliance-raspberry-pi-card` |
+| [Raspberry Pi 3 / 4 / 500 / 500+, Zero 2 W, Home Assistant Green / Yellow (CPU, temperatura, RAM, disco, rede, subtensão, versões HA)](docs/cards/raspberry-pi.md) | `custom:appliance-raspberry-pi-card` |
 | [Coordenador Zigbee](docs/cards/zigbee-coordinator.md) | `custom:appliance-zigbee-coordinator-card` |
 | [Gateway de automação (Somfy TaHoma / TaHoma switch, Philips Hue Bridge, Legrand Control with Netatmo, Bubendorff iDiamant, Aeotec Z-Stick 7)](docs/cards/gateway.md) | `custom:appliance-gateway-card` |
 | [Filtro de água (sob a pia, 1 a 3 cartuchos)](docs/cards/water-filter.md) | `custom:appliance-water-filter-card` |
