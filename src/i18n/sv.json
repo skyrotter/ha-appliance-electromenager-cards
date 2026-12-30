@@ -796,6 +796,9 @@
     "emptying": "Tömmer"
   },
   "robot_mower": {
+    "leaving": "Lämnar laddstationen",
+    "unknown": "Okänd",
+    "unavailable": "Otillgänglig",
     "name": "Robotgräsklippare",
     "battery": "Batteri",
     "area": "Yta",

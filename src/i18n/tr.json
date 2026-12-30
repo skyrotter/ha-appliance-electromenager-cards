@@ -796,6 +796,9 @@
     "emptying": "Boşaltıyor"
   },
   "robot_mower": {
+    "leaving": "İstasyondan ayrılıyor",
+    "unknown": "Bilinmiyor",
+    "unavailable": "Kullanılamıyor",
     "name": "Robot çim biçme",
     "battery": "Pil",
     "area": "Alan",

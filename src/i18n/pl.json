@@ -796,6 +796,9 @@
     "emptying": "Opróżnianie"
   },
   "robot_mower": {
+    "leaving": "Opuszcza stację",
+    "unknown": "Nieznany",
+    "unavailable": "Niedostępny",
     "name": "Robot koszący",
     "battery": "Bateria",
     "area": "Powierzchnia",

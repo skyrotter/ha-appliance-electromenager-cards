@@ -796,6 +796,9 @@
     "emptying": "Vidage"
   },
   "robot_mower": {
+    "leaving": "Départ de la station",
+    "unknown": "Inconnu",
+    "unavailable": "Indisponible",
     "name": "Robot tondeuse",
     "battery": "Batterie",
     "area": "Surface",
