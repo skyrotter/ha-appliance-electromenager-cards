@@ -3336,6 +3336,7 @@
     "f_entity_recording": "Kayıt (REC)",
     "f_entity_connected": "Bağlı",
     "f_entity_video_loss": "Video kaybı",
+    "f_entity_ptz": "PTZ dönüyor / devriye",
     "f_entity_blinded": "Kamera kör edildi",
     "f_entity_bitrate": "Bit hızı",
     "f_entity_channels_online": "Çevrimiçi kanallar",

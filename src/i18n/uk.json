@@ -3266,6 +3266,7 @@
     "f_entity_recording": "Запис (REC)",
     "f_entity_connected": "Підключено",
     "f_entity_video_loss": "Втрата відео",
+    "f_entity_ptz": "PTZ обертається / патруль",
     "f_entity_blinded": "Камеру засліплено",
     "f_entity_bitrate": "Бітрейт",
     "f_entity_channels_online": "Канали онлайн",

@@ -4047,6 +4047,7 @@
     "f_entity_recording": "Opptak (REC)",
     "f_entity_connected": "Tilkoblet",
     "f_entity_video_loss": "Videotap",
+    "f_entity_ptz": "PTZ dreier / patrulje",
     "f_entity_blinded": "Kamera blendet",
     "f_entity_bitrate": "Bitrate",
     "f_entity_channels_online": "Kanaler online",

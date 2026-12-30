@@ -3336,6 +3336,7 @@
     "f_entity_recording": "Inspelning (REC)",
     "f_entity_connected": "Ansluten",
     "f_entity_video_loss": "Videoförlust",
+    "f_entity_ptz": "PTZ vrider sig / patrull",
     "f_entity_blinded": "Kameran bländad",
     "f_entity_bitrate": "Bitrate",
     "f_entity_channels_online": "Kanaler online",

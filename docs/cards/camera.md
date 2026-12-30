@@ -10,7 +10,7 @@ A cut-out photo of the camera (models `dome`, `bullet`, `turret`, `blink_mini2` 
 
 | Option | What it does |
 |---|---|
-| `model` | `dome` (default), `bullet`, `turret`, `blink_mini2` or `blink_outdoor4` |
+| `model` | `dome` (default), `bullet`, `turret`, `blink_mini2`, `blink_outdoor4` or a [UniFi Protect camera](#unifi-protect-cameras) |
 | `image` | your own picture (cut-out PNG / WebP / SVG), replaces the model |
 | `entity_camera` | the `camera.*` entity: video on click, and used to tell if the camera is offline |
 | `entity_motion`, `entity_person`, `entity_animal`, `entity_vehicle` | detections (`binary_sensor`, on = detected). Priority: person > animal > vehicle > motion |
@@ -20,6 +20,7 @@ A cut-out photo of the camera (models `dome`, `bullet`, `turret`, `blink_mini2` 
 | `entity_bitrate` | bitrate (tile, in the unit of the sensor, `kbps` by default) |
 | `entity_sd` | free space of the SD card (red below `sd_low`, 10 %, when in %) |
 | `entity_night` | night / day switch (`switch`, `input_boolean`, `binary_sensor`, `select`): **on = night**. A click on its tile toggles a `switch` |
+| `entity_ptz` | UniFi G6 PTZ only: the head turns while this entity says so (`binary_sensor`, `select`, `sensor`, `switch`). It stays still on `off`, `stop`, `stopped`, `idle`, `none` or `home` |
 | `show_motion`, `show_person`, `show_animal`, `show_vehicle`, `show_recording`, `show_bitrate`, `show_sd`, `show_night`, `show_status`, `compact`, `animations`, `labels`, `language`, `illustration_size`, `transparent`, `tap_action`, `hold_action` | |
 
 ```yaml
@@ -33,6 +34,40 @@ entity_animal: binary_sensor.garden_animal
 entity_vehicle: binary_sensor.garden_vehicle
 entity_sd: sensor.garden_sd_free
 entity_night: switch.garden_ir
+```
+
+### UniFi Protect cameras
+
+![Six UniFi Protect cameras in white and black](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/unifi-cameras.webp)
+
+![UniFi Protect cameras: day, person detected, night](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/1097-unifi-cameras.gif)
+
+These models are animated drawings, not photos. Each one comes in the two colours it is sold in: the plain name is white, `_black` is black.
+
+| Camera | White | Black |
+|---|---|---|
+| G6 Turret | `unifi_g6_turret` | `unifi_g6_turret_black` |
+| G6 Dome | `unifi_g6_dome` | `unifi_g6_dome_black` |
+| G6 Bullet | `unifi_g6_bullet` | `unifi_g6_bullet_black` |
+| G6 PTZ | `unifi_g6_ptz` | `unifi_g6_ptz_black` |
+| G6 Pro Bullet (light ring) | `unifi_g6_pro_bullet` | `unifi_g6_pro_bullet_black` |
+| G5 Dome Ultra | `unifi_g5_dome_ultra` | `unifi_g5_dome_ultra_black` |
+
+- **Night**: the infrared LEDs glow red behind the glass.
+- **Detection**: the lens takes the colour of what was detected.
+- **Offline**: the camera turns grey. The ring of the G6 Pro Bullet is blue while the camera is online, and goes out when it is offline or the video is lost.
+- **Blinded**: a white glare covers the glass.
+- **PTZ**: the head only turns while `entity_ptz` is active. With the [UniFi Protect](https://www.home-assistant.io/integrations/unifiprotect/) integration, use the *PTZ patrol* select: the head turns while a patrol runs. Do not use the *Person tracking* switch, which stays on even when the camera is still.
+
+```yaml
+type: custom:appliance-camera-card
+name: Driveway
+model: unifi_g6_ptz_black
+entity_camera: camera.driveway
+entity_person: binary_sensor.driveway_person_detected
+entity_vehicle: binary_sensor.driveway_vehicle_detected
+entity_night: binary_sensor.driveway_is_dark
+entity_ptz: select.driveway_ptz_patrol
 ```
 
 ## NVR

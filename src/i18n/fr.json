@@ -3336,6 +3336,7 @@
     "f_entity_recording": "Enregistrement (REC)",
     "f_entity_connected": "Connecté",
     "f_entity_video_loss": "Perte de vidéo",
+    "f_entity_ptz": "PTZ en rotation / patrouille",
     "f_entity_blinded": "Caméra masquée",
     "f_entity_bitrate": "Débit",
     "f_entity_channels_online": "Canaux en ligne",
