@@ -1600,6 +1600,11 @@
     "confirm_open": "Bekræft åbning af fallen (2. klik)",
     "show_door": "Vis dør",
     "lock_model": "Låsemodel",
+    "lock_finish": "Låsens finish",
+    "lock_side": "Vist side",
+    "lock_side_outside": "Udvendig",
+    "lock_side_inside": "Indvendig",
+    "lock_side_both": "Begge",
     "color_locked": "Farve – låst (glorie, LED-ring)",
     "color_unlocked": "Farve – oplåst (glorie, LED-ring)",
     "color_jammed": "Farve – blokeret (glorie, LED-ring)",
@@ -2068,8 +2073,14 @@
     "finish_oak": "Eg",
     "finish_gray": "Grå",
     "finish_black": "Sort",
-    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)",
-    "outdoor_mode": "Udendørstilstand"
+    "outdoor_mode": "Udendørstilstand",
+    "finish_silver": "Sølv",
+    "finish_chrome": "Krom",
+    "finish_brass": "Poleret messing",
+    "finish_nickel": "Satineret nikkel",
+    "finish_steel": "Satineret rustfrit stål",
+    "finish_bronze": "Mørk bronze",
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)"
   },
   "light": {
     "white_warm": "Varm hvid",

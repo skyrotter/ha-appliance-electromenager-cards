@@ -1600,6 +1600,11 @@
     "confirm_open": "Подтверждать открытие (2-й клик)",
     "show_door": "Показывать дверь",
     "lock_model": "Модель замка",
+    "lock_finish": "Отделка замка",
+    "lock_side": "Показанная сторона",
+    "lock_side_outside": "Снаружи",
+    "lock_side_inside": "Изнутри",
+    "lock_side_both": "Обе",
     "color_locked": "Цвет — заблокировано (ореол, кольцо LED)",
     "color_unlocked": "Цвет — разблокировано (ореол, кольцо LED)",
     "color_jammed": "Цвет — заклинило (ореол, кольцо LED)",
@@ -2068,8 +2073,14 @@
     "finish_oak": "Дуб",
     "finish_gray": "Серый",
     "finish_black": "Чёрный",
-    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (фото)",
-    "outdoor_mode": "Уличный режим"
+    "outdoor_mode": "Уличный режим",
+    "finish_silver": "Серебристый",
+    "finish_chrome": "Хром",
+    "finish_brass": "Полированная латунь",
+    "finish_nickel": "Сатинированный никель",
+    "finish_steel": "Сатинированная нержавеющая сталь",
+    "finish_bronze": "Тёмная бронза",
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (фото)"
   },
   "light": {
     "white_warm": "Тёплый белый",

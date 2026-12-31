@@ -1545,6 +1545,11 @@
     "confirm_open": "Confirmar abertura do trinco (2.º clique)",
     "show_door": "Mostrar porta",
     "lock_model": "Modelo da fechadura",
+    "lock_finish": "Acabamento da fechadura",
+    "lock_side": "Lado mostrado",
+    "lock_side_outside": "Exterior",
+    "lock_side_inside": "Interior",
+    "lock_side_both": "Ambos",
     "currency": "Moeda",
     "color_locked": "Cor – trancada (halo, anel LED)",
     "color_unlocked": "Cor – destrancada (halo, anel LED)",
@@ -2068,8 +2073,14 @@
     "finish_oak": "Carvalho",
     "finish_gray": "Cinzento",
     "finish_black": "Preto",
-    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)",
-    "outdoor_mode": "Modo exterior"
+    "outdoor_mode": "Modo exterior",
+    "finish_silver": "Prateado",
+    "finish_chrome": "Cromado",
+    "finish_brass": "Latão polido",
+    "finish_nickel": "Níquel acetinado",
+    "finish_steel": "Aço inoxidável acetinado",
+    "finish_bronze": "Bronze escuro",
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)"
   },
   "light": {
     "ceiling_globe": "Candeeiro de teto globo",

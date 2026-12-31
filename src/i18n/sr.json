@@ -1600,6 +1600,11 @@
     "confirm_open": "Потврди отпуштање језичка (2. клик)",
     "show_door": "Прикажи врата",
     "lock_model": "Модел браве",
+    "lock_finish": "Завршна обрада браве",
+    "lock_side": "Приказана страна",
+    "lock_side_outside": "Споља",
+    "lock_side_inside": "Изнутра",
+    "lock_side_both": "Обе",
     "color_locked": "Боја – закључано (ореол, LED прстен)",
     "color_unlocked": "Боја – откључано (ореол, LED прстен)",
     "color_jammed": "Боја – заглављено (ореол, LED прстен)",
@@ -2068,8 +2073,14 @@
     "finish_oak": "Храст",
     "finish_gray": "Сива",
     "finish_black": "Црна",
-    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (фото)",
-    "outdoor_mode": "Спољни режим"
+    "outdoor_mode": "Спољни режим",
+    "finish_silver": "Сребрна",
+    "finish_chrome": "Хром",
+    "finish_brass": "Полирани месинг",
+    "finish_nickel": "Сатенирани никл",
+    "finish_steel": "Сатенирани нерђајући челик",
+    "finish_bronze": "Тамна бронза",
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (фото)"
   },
   "light": {
     "white_warm": "Топла бела",
