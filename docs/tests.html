@@ -2715,6 +2715,27 @@ ok('no page errors',__errors.length===0,__errors.join('; '));
  c=ps(80,'on',{model:'ps4'}); ok('ps4: drawing (DualShock light bar), own name, gaming at 80 W',!!c.sr.querySelector('.ps-pad .ps-bar')&&!!c.sr.querySelector('[id$="-p4g"]')&&has(c,'st-ps_gaming')&&/PlayStation 4/.test(c.txt()),c.txt());
  c=ps(80,'on'); ok('ps5 unchanged: on at 80 W',!c.sr.querySelector('[id$="-p4g"]')&&has(c,'st-screen_on')&&/PlayStation 5/.test(c.txt()),c.txt());
  c=ps(2,'off',{model:'PS4 Slim'}); ok('ps4: alias, rest mode',has(c,'st-ps_rest')&&/PlayStation 4/.test(c.txt()),c.txt());}
+// Wireless thermometers share the original probe state machine and units.
+{
+ for(const model of ['meater_plus','meater_2_plus']){
+  const cfg={model,entity:'sensor.tip',target:70,animations:false};
+  const {el,sr}=card('bbq-thermometer',cfg,[mk('sensor.tip',35,T)],'en');
+  const read=()=>sr.querySelector('.wireless .reading')?.textContent;
+  ok(model+' cooking',sr.querySelector('.wireless .st-cooking')&&read()==='35°C',read());
+  ok(model+' disabled motion',getComputedStyle(sr.querySelector('.wireless .led')).transitionDuration==='0s'&&getComputedStyle(sr.querySelector('.wireless .led')).animationName==='none');
+  for(const [v,st] of [[65,'almost'],[70,'ready'],[79,'over'],['unavailable','off']]){
+   el.hass=hassOf([mk('sensor.tip',v,T)],'en');
+   ok(model+' '+st,sr.querySelector('.wireless .st-'+st)&&(st!=='off'||read()==='--'));
+  }
+  const probes=Array.from({length:4},(_,i)=>({entity:'sensor.p'+i}));
+  el.setConfig({model,probes});
+  el.hass=hassOf(probes.map(({entity},i)=>mk(entity,100+i,{unit_of_measurement:'°F'})),'en');
+  ok(model+' four probes',sr.querySelectorAll('.wireless .st-measure').length===4&&read().includes('°F'));
+  el.setConfig({...cfg,model:'unknown'});
+  ok(model+' fallback',sr.querySelector('.dev .food')&&!sr.querySelector('.wireless'));
+  el.remove();
+ }
+}
 // Xbox One : prise et intégration Xbox (jeu = media_content_type game) ; première Switch = modèle de la carte switch2
 {const xb=(w,ms,a={},extra={})=>card('xbox-one',{entity:'media_player.x',power:'sensor.p',switch:'switch.s',...extra},[mk('sensor.p',w,W),mk('switch.s','on'),mk('media_player.x',ms,{media_title:'Forza',...a})]), G={media_content_type:'game'}, A={media_content_type:'app'};
  let c=xb(0.4,'off'); ok('xbox-one off',has(c,'st-off'),c.wrap.className);
