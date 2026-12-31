@@ -813,6 +813,9 @@
     "charger_image": "Obrázek nabíječky (URL nebo soubor /local/, pohled zepředu, průhledné pozadí)"
   },
   "robot_vacuum": {
+    "view": "Pohled",
+    "front_view": "Přední pohled",
+    "angle_view": "Tříčtvrteční pohled",
     "unknown": "Neznámé",
     "unavailable": "Nedostupné",
     "name": "Robotický vysavač",

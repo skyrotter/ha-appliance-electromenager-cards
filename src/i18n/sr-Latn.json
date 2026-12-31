@@ -813,6 +813,9 @@
     "charger_image": "Slika punjača (URL ili /local/ datoteka, pogled spreda, providna pozadina)"
   },
   "robot_vacuum": {
+    "view": "Prikaz",
+    "front_view": "Pogled spreda",
+    "angle_view": "Pogled iz tri četvrtine",
     "unknown": "Nepoznato",
     "unavailable": "Nedostupno",
     "name": "Robot usisivač",

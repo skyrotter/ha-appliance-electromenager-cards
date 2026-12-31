@@ -284,11 +284,43 @@ function switchBotBody(model) {
   </g>`;
 }
 
-function sbArt(model, compact) {
+// True front elevation, with no exposed top plane or angled side. Static
+// physical sensor windows only; the external activity halo is symbolic.
+function sbFrontPortrait(model) {
+  const mini=model.includes('k10'), pro=model.endsWith('_pro'), s20=model.startsWith('switchbot_s20'), auto=model.endsWith('_auto_fill');
+  const width=mini?98:114, x=-width/2, bodyTop=-11, bottom=20, turret=mini?23:28;
+  const sw=mini?76:s20?88:60, sh=mini?95:s20?(auto?69:106):98, sy=43-sh, sx=-sw/2;
+  return `<defs>
+    <linearGradient id="sbf-case"><stop stop-color="#aeb2b6"/><stop offset=".14" stop-color="#eaecef"/><stop offset=".43" stop-color="#fff"/><stop offset=".78" stop-color="#e5e7e9"/><stop offset="1" stop-color="#b2b5b8"/></linearGradient>
+    <linearGradient id="sbf-dock"><stop stop-color="#b9bcc0"/><stop offset=".13" stop-color="#f2f3f4"/><stop offset=".86" stop-color="#ededee"/><stop offset="1" stop-color="#b8babd"/></linearGradient>
+    <radialGradient id="sbf-eye"><stop stop-color="#89a3ad"/><stop offset=".4" stop-color="#343b45"/><stop offset="1" stop-color="#111318"/></radialGradient>
+  </defs><g class="sb-base sb-front-base" aria-label="Configured station front; not station telemetry">
+    <ellipse cx="0" cy="44" rx="${sw*.59}" ry="3" fill="#15171a" opacity=".14"/>
+    <rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="${mini?6:4}" fill="url(#sbf-dock)" stroke="#aeb1b5" stroke-width=".6"/>
+    <path d="M${sx+2} ${sy+9}H${-sx-2}" stroke="#c0c4c8" stroke-width=".7"/>
+    ${s20?`<path d="M${sx+2} ${sy+(auto?23:39)}H${-sx-2}" stroke="#c0c4c8" stroke-width=".9"/><rect x="${sx+3}" y="${sy+(auto?24:40)}" width="${sw-6}" height="${auto?15:29}" rx="2.5" fill="#f0f1f2" stroke="#d3d5d8" stroke-width=".65"/>`:''}
+    <rect x="${sx+4}" y="15" width="${sw-8}" height="27" rx="2.5" fill="${mini&&!pro?'#25272c':'#85878a'}"/>
+    <path d="M${sx+2} 40H${-sx-2}" stroke="#b4b7ba" stroke-width="2.6"/>
+    <text y="${sy+19}" text-anchor="middle" font-size="3" fill="#85898d">SwitchBot</text>
+  </g><g class="sb-unit sb-front-unit" data-elevation="front">
+    <ellipse cx="0" cy="23" rx="${width*.48}" ry="3.2" fill="#121316" opacity=".16"/>
+    <rect x="${x+17}" y="15" width="12" height="7" rx="3" fill="#303337"/><rect x="${-x-29}" y="15" width="12" height="7" rx="3" fill="#303337"/>
+    <rect x="${-turret/2}" y="${mini?-23:-22}" width="${turret}" height="${mini?13:12}" rx="2" fill="#26272b"/>
+    <rect x="${-turret/2}" y="${mini?-23:-22}" width="${turret}" height="4.8" rx="1.6" fill="url(#sbf-case)" stroke="#c0c4c8" stroke-width=".45"/>
+    <rect x="${x}" y="${bodyTop}" width="${width}" height="${bottom-bodyTop}" rx="6" fill="url(#sbf-case)" stroke="#9ca1a7" stroke-width=".75"/>
+    <path d="M${x+4} ${bodyTop+4}H${-x-4}M${x+4} 13H${-x-4}" stroke="#afb4b8" stroke-width=".62"/>
+    <g class="sb-front-face">
+      ${mini&&!pro?`<rect x="-9" y="-1" width="18" height="5" rx="2.4" fill="#25272b"/>`:s20?`<rect x="-38" y="-1" width="23" height="10" rx="4" fill="#17191c" stroke="#71767b" stroke-width=".65"/><circle cx="-27" cy="4" r="3.6" fill="url(#sbf-eye)"/><circle cx="-34" cy="4" r="1.2" fill="#51565d"/><circle cx="-20" cy="4" r="1.2" fill="#51565d"/>`:`<rect x="-13" y="-1" width="26" height="9" rx="4" fill="#181a1e"/><circle r="3.15" cy="3.5" fill="url(#sbf-eye)"/><circle cx="-8" cy="3.5" r="1.5" fill="#55565c"/><circle cx="8" cy="3.5" r="1.5" fill="#55565c"/>`}
+      <path d="M${x+5} -5v17M${-x-5} -5v17" stroke="#c9ccce" stroke-width=".6"/>
+    </g>
+  </g>`;
+}
+function sbArt(model, compact, view) {
+  const front=view!=="overhead";
   const label = SWITCHBOT_VACUUMS.get(model), s20 = model.startsWith('switchbot_s20');
   const marks={cleaning:'M-5-2L-1 2 6-5M0-6v4M-2-4h4',returning:'M-6 0L0-6 6 0M-4 0v6h8V0',charging:'M2-6L-5 1H0L-2 6 5-1H0z',docked:'M-5-2h10v7h-10zM-2-6v4M2-6v4',paused:'M-3-5v10M3-5v10',idle:'M-4 0h.1M0 0h.1M4 0h.1',error:'M0-6v7M0 4v1',unknown:'M-4-3Q0-8 3-3Q5 0 0 2M0 5v.1',unavailable:'M-5-5l10 10M5-5l-10 10',emptying:'M-5-3H5M-3-5H3M-4-3l1 8h6l1-8'};
-  return `<svg id="svg" viewBox="${compact?'43 0 154 142':'0 0 240 142'}" role="img" aria-label="${label}" data-model="${model}"><g transform="translate(120 72)">
-    <g class="sb-body">${switchBotStation(model)}<g class="sb-unit">${s20 ? `
+  return `<svg id="svg" viewBox="${compact?'43 0 154 142':'0 0 240 142'}" role="img" aria-label="${label}" data-model="${model}" data-view="${front?"front":"overhead"}"><g transform="translate(120 72)">
+    <g class="sb-body">${front?sbFrontPortrait(model):`${switchBotStation(model)}<g class="sb-unit">${s20 ? `
       <defs>
         <linearGradient id="s20-case"><stop stop-color="#abb2b6"/><stop offset=".09" stop-color="#e7e9ec"/><stop offset=".29" stop-color="#fff"/><stop offset=".73" stop-color="#dddfe2"/><stop offset=".96" stop-color="#bfc4c8"/><stop offset="1" stop-color="#989fa5"/></linearGradient>
         <radialGradient id="s20-optic" cx=".35" cy=".32"><stop stop-color="#aed1db"/><stop offset=".25" stop-color="#384b55"/><stop offset=".55" stop-color="#0c0d12"/><stop offset="1" stop-color="#4a4a50"/></radialGradient>
@@ -308,7 +340,7 @@ function sbArt(model, compact) {
       <path d="M-39 20Q-42 21-41 29Q-40 34-25 36Q-16 37-17 28Q-17 23-23 23Z" fill="#151519" stroke="#9ba2aa" stroke-width="1"/>
       <g transform="translate(-29 28) rotate(10)"><circle r="4.7" fill="url(#s20-optic)"/><circle cx="-8" r="1.7" fill="#48494a"/><circle cx="8" r="1.6" fill="#37393d"/></g>
       <g stroke="#a0a3a8" stroke-width=".42">${Array.from({length:12},(_,i)=>`<path d="M${16+i*1.6} ${30-i*.42}v2"/>`).join('')}</g>
-    ` : switchBotBody(model)}</g>
+    ` : switchBotBody(model)}</g>`}
       <ellipse class="sb-activity" cy="49" rx="44" ry="5" fill="none" stroke="var(--sb)" stroke-width="1.2"/>
     </g><circle id="sb-level" r="67" fill="none" stroke-width="1.8" pathLength="100" transform="rotate(-90)" stroke-linecap="round"/>
     <g class="sb-sign" transform="translate(-60 -51)"><circle r="10.3" stroke="#fff" stroke-width=".8"/><g stroke="#fff" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6">${Object.entries(marks).map(([k,path])=>`<path class="sb-${k}" d="${path}"/>`).join('')}</g></g>
@@ -322,6 +354,8 @@ const SB_CSS = `
   .sb-base,.sb-activity,.sb-sign path,.sb-mop { display:none; }
   .sb-at-base .sb-base,.switchbot.cleaning .sb-activity,.mop-attached .sb-mop { display:inline; }
   .sb-at-base .sb-unit { transform:translate(0,26px) scale(.72); }
+  .sb-at-base .sb-front-unit { transform:translate(0,27px) scale(.72); }
+  .sb-at-base .sb-front-face { display:none; }
   .sb-sign circle { fill:var(--sb); }
   .cleaning .sb-cleaning,.returning .sb-returning,.charging .sb-charging,.docked .sb-docked,.paused .sb-paused,.idle .sb-idle,.error .sb-error,.unknown .sb-unknown,.unavailable .sb-unavailable,.emptying .sb-emptying { display:inline; }
   .unknown .sb-body { opacity:.68; } .unavailable .sb-body { opacity:.42; }
@@ -373,6 +407,7 @@ class ApplianceRobotVacuumCard extends HTMLElement {
           ...Array.from(SWITCHBOT_VACUUMS, ([value, label]) => ({ value, label })),
           ...(window.applianceLgForm ? window.applianceLgForm('robot_vacuum')[0].selector.select.options.slice(1) : []),
         ] } } },
+        { name: 'view', selector: { select: {mode:'dropdown',options:[{value:'front',label:(I18N_VAC[lang()]||I18N_VAC.en).front_view},{value:'overhead',label:(I18N_VAC[lang()]||I18N_VAC.en).angle_view}] } }, default:'front' },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },
@@ -405,7 +440,7 @@ class ApplianceRobotVacuumCard extends HTMLElement {
         window.applianceLanguageField(I18N_VAC),
       ],
       computeLabel: (s) => {
-        const own = { entity_charging: 'charging', entity_emptying: 'emptying', entity_mop: 'mop' }[s.name];
+        const own = { entity_charging: 'charging', entity_emptying: 'emptying', entity_mop: 'mop', view:'view' }[s.name];
         return own ? (I18N_VAC[lang()] || I18N_VAC.en)[own] : window.applianceEditorLabel(s.name === 'model' ? 'mini_pc_model' : s.name);
       },
     };
@@ -596,7 +631,7 @@ class ApplianceRobotVacuumSoloCard extends ApplianceRobotVacuumCard {
     const compact = this._config.layout === 'compact', img = String(this._config.image || '').trim();
     // option image : la photo de l'utilisateur remplace le dessin (mêmes classes d'état pour l'atténuer à l'arrêt)
     const rr = rrModel(this._config), db = dbModel(this._config), sb = sbModel(this._config);
-    const art = rr ? rrArt(rr, compact) : db ? dbArt(db, compact) : sb ? sbArt(sb, compact) : img ? `<svg viewBox="${compact ? '0 0 120 140' : '0 0 240 142'}" id="svg"><image class="uimg" href="${esc(img)}" width="${compact ? 120 : 240}" height="${compact ? 140 : 142}" preserveAspectRatio="xMidYMid meet"/></svg>` : `
+    const art = rr ? rrArt(rr, compact) : db ? dbArt(db, compact) : sb ? sbArt(sb, compact, this._config.view) : img ? `<svg viewBox="${compact ? '0 0 120 140' : '0 0 240 142'}" id="svg"><image class="uimg" href="${esc(img)}" width="${compact ? 120 : 240}" height="${compact ? 140 : 142}" preserveAspectRatio="xMidYMid meet"/></svg>` : `
       <svg viewBox="${compact ? '28 4 196 136' : '0 0 240 142'}" id="svg">
         <defs>
           <linearGradient id="top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d3d8dd"/></linearGradient>
