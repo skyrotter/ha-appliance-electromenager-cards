@@ -775,6 +775,23 @@ c=card('water-heater',{entity:'water_heater.x'},[mk('water_heater.x','eco',{curr
 c=card('water-heater',{power:'sensor.p',temperature:'sensor.th',outlet_temperature:'sensor.to'},[mk('sensor.p',2000,W),mk('sensor.th',62,{unit_of_measurement:'°C'}),mk('sensor.to',48.4,{unit_of_measurement:'°C'})]); ok('water_heater outlet probe: tag on the pipe + Sortie tile, gauge keeps the heating probe (#933)',c.sr.querySelector('.hw-out').textContent==='48°'&&c.sr.querySelector('.gauge-txt').textContent==='62°'&&/48,4 °C\s*Sortie/.test(c.sr.textContent.replace(/\s+/g,' ')),c.sr.querySelector('.hw-out')?.textContent+' | '+c.sr.textContent.replace(/\s+/g,' '));
 c=card('water-heater',{power:'sensor.p',temperature:'sensor.th',outlet_temperature:'sensor.to',show_outlet_temperature:false},[mk('sensor.p',2000,W),mk('sensor.th',62,{unit_of_measurement:'°C'}),mk('sensor.to',48.4,{unit_of_measurement:'°C'})]); ok('water_heater show_outlet_temperature: false hides tag and tile',!c.sr.querySelector('.hw-out')&&!/Sortie/.test(c.sr.textContent),'');
 
+// Front panels keep the existing oven state machine and alternative views.
+{
+ for(const model of ['bosch_hbg7741b1b','siemens_hb776g1b1b','neff_b54cr71n0b']){
+  const cfg={model,power:'sensor.w',temperature:'sensor.t',target_temperature:'sensor.target'};
+  const a=card('oven',cfg,[mk('sensor.w',2100,W),mk('sensor.t',140,T),mk('sensor.target',180,T)]);
+  ok(model+' preheat',a.sr.querySelector('.built-in .element')&&has(a,'st-preheating')&&a.lcd()==='140°');
+  a.el.hass=hassOf([mk('sensor.w',2100,W),mk('sensor.t',180,T),mk('sensor.target',180,T)]);
+  ok(model+' cooking',has(a,'st-heating')&&a.lcd()==='180°');
+  a.el.hass=hassOf([mk('sensor.w',0,W)]);
+  ok(model+' clock',a.lcd().includes(':'));
+  for(const change of [{view:'side'},{cavities:2},{model:'other'}]){
+   a.el.setConfig({...cfg,...change});
+   ok(model+' fallback '+JSON.stringify(change),a.sr.querySelector('svg .lcd')&&!a.sr.querySelector('.built-in'));
+  }
+  a.el.remove();
+ }
+}
 // oven
 c=card('oven',{switch:'switch.o',power:'sensor.p',temperature:'sensor.t',target_temperature:'sensor.c'},[mk('switch.o','on'),mk('sensor.p',2500,W),mk('sensor.t',120,T),mk('sensor.c',200,T)]);
 ok('oven preheating',has(c,'st-preheating'),c.wrap.className); ok('oven LCD temp',c.lcd()==='120°',c.lcd());

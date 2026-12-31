@@ -2156,7 +2156,44 @@ ${order.map((i) => mnScreen(i, ...L[i])).join("")}
 <ellipse cx="90" cy="117" rx="3.6" ry="3" fill="url(#ID-dark)" stroke="#05070a" stroke-width=".4"/><path d="M90 114.2v2" stroke="#6f7780" stroke-width=".6"/>`;
 };
 
-SVG.oven = () => `
+// Four encastré simple, de face. Les vues de côté et double conservent leur géométrie.
+const ovensView = (model) => {
+  const brand = new Map([["bosch_hbg7741b1b", "BOSCH"], ["siemens_hb776g1b1b", "SIEMENS"], ["neff_b54cr71n0b", "NEFF"]]).get(model);
+  if (!brand) return "";
+  const bosch = brand === "BOSCH", neff = brand === "NEFF", siemens = brand === "SIEMENS";
+  const edge = neff ? 14 : 9, handle = neff ? 17 : 13;
+  return `<defs>${DEFS}
+    <linearGradient id="ID-glass" x2=".6" y2="1"><stop stop-color="#313239"/><stop offset=".45" stop-color="#15161b"/><stop offset="1" stop-color="#050609"/></linearGradient>
+    <pattern id="ID-mesh" width="1.5" height="1.5" patternUnits="userSpaceOnUse"><circle cx=".7" cy=".7" r=".35" fill="#111214" opacity=".32"/></pattern>
+  </defs>
+  <g class="built-in">
+    <ellipse cx="60" cy="124" rx="56" ry="4" fill="url(#ID-shadow)"/>
+    <rect x="6" y="16" width="108" height="108" rx=".8" fill="${neff ? 'url(#ID-inox)' : '#050607'}"/>
+    <rect x="${edge-2}" y="16" width="${124-2*edge}" height="108" fill="url(#ID-glass)"/>
+    <rect x="${edge}" y="34" width="${120-2*edge}" height="1.8" fill="${siemens ? 'url(#ID-chrome)' : '#070708'}"/>
+    <path d="M24 36h72" stroke="#000" stroke-width="1.3"/>
+    ${bosch ? '<circle cx="60" cy="25" r="8.1" fill="#101014" stroke="#58575c" stroke-width="1.4"/><circle cx="60" cy="25" r="6.9" fill="none" stroke="#e14451"/>' :
+      `<rect x="45" y="19" width="30" height="11.5" rx="1" fill="#08090c"/>
+       <path d="M46 30h28" stroke="${neff ? '#c24638' : '#35c5da'}" stroke-width=".7"/>`}
+    <g transform="translate(60 25) scale(${bosch ? '.31' : '.62'})"><text class="lcd" text-anchor="middle" dominant-baseline="central">OFF</text></g>
+    <circle class="led l1" cx="32" cy="25" r="1.1"/>
+    <path d="M37 25h6m34 0h12" stroke="#aaa" stroke-width=".9" stroke-dasharray="1.5 3"/>
+    <rect x="${handle}" y="41" width="${120-handle*2}" height="4" rx=".6" fill="#07080a"/>
+    <rect x="${handle}" y="40" width="${120-handle*2}" height="3.2" rx=".6" fill="${siemens ? '#26272b' : 'url(#ID-chrome)'}"/>
+    <rect x="21" y="51" width="78" height="53" rx=".8" fill="#141313"/>
+    <rect class="ilight" x="21" y="51" width="78" height="53" fill="url(#ID-warm)"/>
+    <g stroke="#555" fill="none"><circle cx="60" cy="77" r="13"/><circle cx="60" cy="77" r="10"/>
+      ${Array.from({length:8},(_,i)=>`<path d="M60 76q5-3 3-8" transform="rotate(${i*45} 60 77)"/>`).join("")}</g>
+    <path class="element" d="M26 57h6l4-3 5 3 5-3 5 3 5-3 5 3 5-3 5 3 5-3 5 3 5-3 4 3h5"/>
+    <path d="M24 92h72M24 94h72M24 82h6m60 0h6M24 72h6m60 0h6" stroke="#909098"/>
+    <g class="haze"><path d="M42 87q-4-5 0-10t0-10M78 87q-4-5 0-10t0-10"/></g>
+    <rect x="21" y="51" width="78" height="53" fill="url(#ID-mesh)"/>
+    <path d="M21 51h49l-49 39z" fill="white" opacity=".045"/>
+    <text x="60" y="${siemens ? 114 : 42.45}" font-weight="bold" font-size="${siemens ? 3.2 : 2.4}" text-anchor="middle" fill="${siemens ? '#bbb' : '#333'}">${brand}</text>
+  </g>`;
+};
+
+SVG.oven = (c) => ovensView(c?.model) || `
 <defs>${DEFS}<clipPath id="ID-win"><rect x="22" y="56" width="76" height="56" rx="4"/></clipPath>
 <linearGradient id="ID-cavity" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3330"/><stop offset="1" stop-color="#181412"/></linearGradient></defs>
 <ellipse cx="60" cy="133" rx="52" ry="5" fill="url(#ID-shadow)"/>
@@ -11130,7 +11167,14 @@ function buildForm(kind) {
           ...lgKitchenForm(kind), ...lgCareForm(kind),
           ...(kind === "ac_split" ? lgAirForm() : []),
           ...(kind === "kettle" ? [{ name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: "Dessin / Drawing" }, { value: "proficook", label: "ProfiCook PC-WKS 1167G (photo)" }] } } }] : []),
-          ...(kind === "oven" ? [{ name: "last_cycle", selector: { boolean: {} } }, { name: "cavities", selector: { number: { min: 1, max: 2, step: 1, mode: "box" } } }] : []),
+          ...(kind === "oven" ? [
+            { name: "model", label: edLabel("f_thermomix_model"), selector: { select: { mode: "dropdown", options: [
+              { value: "", label: tr(null, "printer_drawing") },
+              { value: "bosch_hbg7741b1b", label: "Bosch HBG7741B1B" },
+              { value: "siemens_hb776g1b1b", label: "Siemens HB776G1B1B" },
+              { value: "neff_b54cr71n0b", label: "NEFF B54CR71N0B" },
+            ] } } },
+           { name: "last_cycle", selector: { boolean: {} } }, { name: "cavities", selector: { number: { min: 1, max: 2, step: 1, mode: "box" } } }] : []),
           ...(kind === "water_heater" ? [{ name: "last_cycle", selector: { boolean: {} } }, { name: "show_outlet_temperature", selector: { boolean: {} }, default: true }, { name: "show_leak", selector: { boolean: {} }, default: true },
             { name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: tr(null, "printer_drawing") }, { value: "hajdu", label: "Hajdu, ballon à serpentin / coil tank (photo)" }, { value: "tall_tank", label: "Cuve haute / Tall tank (40-80 gal)" }] } } },
             { name: "tank_volume", selector: { number: { min: 0, max: 1000, step: 1, mode: "box", unit_of_measurement: "L" } } }] : []),
