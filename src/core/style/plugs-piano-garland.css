@@ -11,7 +11,7 @@
 @keyframes ms-flow { to { stroke-dashoffset: -9; } }
 /* ---------- prise connectée (variante multiprise) : voyants configurables via les classes ind-* ---------- */
 .k-smart_plug .illus { overflow: hidden; }
-.sp-led { fill: #8a2d2d; transition: fill .3s; }
+.k-smart_plug .sp-led { fill: #8a2d2d; transition: fill .3s; }
 .k-smart_plug.ind-led.st-powered .sp-led { fill: #43c07a; filter: drop-shadow(0 0 3px #43c07a); animation: ac-pulse 2s ease-in-out infinite; }
 .k-smart_plug.ind-led.st-standby .sp-led { fill: #ffb020; filter: drop-shadow(0 0 2px #ffb020); }
 .k-smart_plug:not(.ind-led) .sp-led { display: none; }

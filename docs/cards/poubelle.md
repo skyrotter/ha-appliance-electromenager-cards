@@ -391,6 +391,6 @@ CSS variables: `--poubelle-card-background`, `--poubelle-card-border-color`, `--
 
 ## 🌍 Translations
 
-Translations live in [`src/lang/`](src/lang), one JSON file per language, named with the Home Assistant language code (`de.json`, `pt-BR.json`…). To add one: copy `en.json`, translate the values (keep `{placeholders}`), register it in `src/localize.js` and open a pull request. Missing keys fall back to English; day and month names come from the browser automatically.
+Translations live in [`src/i18n/`](../../src/i18n/), one JSON file per language, named with the Home Assistant language code (`de.json`, `pt-BR.json`…). To add one: copy `en.json`, translate the values (keep `{placeholders}`), follow the [build instructions](../development.md) and open a pull request. Missing keys fall back to English; day and month names come from the browser automatically.
 
 [← All cards](../../README.md#the-cards)

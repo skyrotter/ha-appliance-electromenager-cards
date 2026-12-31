@@ -753,6 +753,21 @@ const SCEN = [
       ['flash', 'honk', 'wake'].forEach((k) => set(`button.tesla_${k}`, 'unknown'));
       checks(ctl, [['En ligne', 'binary_sensor.tesla_status', true], ['Porte conducteur', 'binary_sensor.tesla_df', false], ['Arrière conducteur', 'binary_sensor.tesla_dr', false], ['Porte passager', 'binary_sensor.tesla_pf', false], ['Arrière passager', 'binary_sensor.tesla_pr', false]]);
     } },
+  { kind: 'vehicle', title: 'Véhicule / Vehicle', lang: true,
+    cfg: { name: 'Volvo EX40', model: 'ex40', car_color: 'cloud_blue', controls: ['lock', 'unlock'], entity_battery: 'sensor.vehicle_battery', entity_range: 'sensor.vehicle_range', entity_odometer: 'sensor.vehicle_odometer', entity_connection: 'sensor.vehicle_connection',
+      entity_charging: 'sensor.vehicle_charging', entity_charger_connection: 'sensor.vehicle_plug', entity_charging_type: 'sensor.vehicle_type', entity_charging_power: 'sensor.vehicle_power', entity_lock: 'lock.vehicle', entity_location: 'device_tracker.vehicle', entity_climate: 'climate.vehicle', entity_service: 'sensor.vehicle_service',
+      ...Object.fromEntries('door_fl door_fr door_rl door_rr window_fl window_fr window_rl window_rr hood tailgate sunroof tire_fl tire_rr brake_fluid coolant washer_fluid bulb_low_beam_left'.split(' ').map((k) => [`entity_${k}`, `binary_sensor.vehicle_${k}`])) },
+    build(ctl) {
+      const KM = { unit_of_measurement: 'km' };
+      select(ctl, 'Voiture', 'sensor.vehicle_connection', [['available', 'Garée / Parked'], ['car_in_use', 'Utilisée / In use'], ['power_saving_mode', 'Économie / Power saving'], ['no_internet', 'Hors ligne / Offline'], ['ota_installation_in_progress', 'Mise à jour / Updating'], ['unknown', 'Inconnu / Unknown']], 'available');
+      select(ctl, 'Prise', 'sensor.vehicle_plug', [['disconnected', 'Débranchée / Unplugged'], ['connected', 'Branchée / Plugged in'], ['fault', 'Défaut / Fault']], 'connected');
+      select(ctl, 'Charge', 'sensor.vehicle_charging', [['charging', 'En charge / Charging'], ['idle', 'Arrêtée / Idle'], ['scheduled', 'Programmée / Scheduled'], ['done', 'Terminée / Done'], ['discharging', 'Décharge / Discharging'], ['error', 'Défaut / Error']], 'charging');
+      select(ctl, 'Climat', 'climate.vehicle', [['off', 'Arrêt / Off'], ['heat', 'Chauffage / Heating'], ['cool', 'Froid / Cooling']], 'off');
+      select(ctl, 'Entretien', 'sensor.vehicle_service', [['no_warning', 'OK'], ['regular_maintenance_almost_time_for_service', 'Bientôt / Soon'], ['regular_maintenance_time_for_service', 'À faire / Due'], ['regular_maintenance_overdue_for_service', 'En retard / Overdue']], 'no_warning');
+      range(ctl, 'Batterie', 'sensor.vehicle_battery', 0, 100, 1, 72, '%', { unit_of_measurement: '%', device_class: 'battery' });
+      set('sensor.vehicle_range', 340, KM); set('sensor.vehicle_odometer', 21480, KM); set('sensor.vehicle_type', 'ac'); set('sensor.vehicle_power', 11000, W); set('lock.vehicle', 'locked'); set('device_tracker.vehicle', 'home');
+      checks(ctl, [['Porte avant gauche', 'binary_sensor.vehicle_door_fl', false], ['Porte avant droite', 'binary_sensor.vehicle_door_fr', false], ['Porte arrière gauche', 'binary_sensor.vehicle_door_rl', false], ['Porte arrière droite', 'binary_sensor.vehicle_door_rr', false], ['Vitre avant gauche', 'binary_sensor.vehicle_window_fl', false], ['Vitre avant droite', 'binary_sensor.vehicle_window_fr', false], ['Vitre arrière gauche', 'binary_sensor.vehicle_window_rl', false], ['Vitre arrière droite', 'binary_sensor.vehicle_window_rr', false], ['Capot', 'binary_sensor.vehicle_hood', false], ['Hayon', 'binary_sensor.vehicle_tailgate', false], ['Toit ouvrant', 'binary_sensor.vehicle_sunroof', false], ['Pneu avant gauche', 'binary_sensor.vehicle_tire_fl', false], ['Pneu arrière droit', 'binary_sensor.vehicle_tire_rr', false], ['Liquide de frein', 'binary_sensor.vehicle_brake_fluid', false], ['Refroidissement', 'binary_sensor.vehicle_coolant', false], ['Lave-glace', 'binary_sensor.vehicle_washer_fluid', false], ['Croisement gauche', 'binary_sensor.vehicle_bulb_low_beam_left', false]]);
+    } },
   { kind: 'ev-charger', title: 'Borne de recharge', lang: true,
     cfg: { entity_status: 'sensor.ev_status', entity_power: 'sensor.ev_power', entity_session_energy: 'sensor.ev_energy', entity_car_soc: 'sensor.car_soc', price_per_kwh: 0.2 },
     build(ctl) {
@@ -1523,7 +1538,7 @@ function lightCtl(ctl, id, pw, attrs) {
 
 // les cartes autonomes prennent leur langue dans l'option `language`, pas dans Home Assistant
 const scenCfg = (s) => ({ ...s.cfg, ...(s.lang ? { language: lang } : {}), ...(animations ? {} : { animations: false }) });
-const toYaml = (kind, cfg) => [`type: custom:appliance-${kind}-card`, ...Object.entries(cfg).map(([k, v]) => `${k}: ${v}`)].join('\n');
+const toYaml = (kind, cfg) => [`type: custom:appliance-${kind}-card`, ...Object.entries(cfg).filter(([, v]) => v !== undefined).map(([k, v]) => `${k}: ${JSON.stringify(v)}`)].join('\n');
 
 // recherche : sans accents ni majuscules, sur le titre, le type de carte, le nom et le modèle
 const norm = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -1543,7 +1558,8 @@ function buildAll() {
     s.build(ctl);
     const cfg = scenCfg(s);
     const yaml = document.createElement('details'); yaml.className = 'yaml';
-    yaml.innerHTML = `<summary>Voir le YAML</summary><pre>${toYaml(s.kind, cfg)}</pre>`;
+    yaml.innerHTML = '<summary>Voir le YAML</summary><pre></pre>';
+    yaml.querySelector('pre').textContent = toYaml(s.kind, cfg);
     ctl.append(yaml);
     const el = document.createElement(`appliance-${s.kind}-card`);
     el.setConfig(cfg); el._scen = s;
