@@ -13,7 +13,7 @@ ApplianceCardBase.prototype._render = function (m) {
   const unknown = kind === "printer_3d" && m.status === "unavailable" && !!m.main && String(m.main.state).toLowerCase() === "unknown" && !!this.shadowRoot.querySelector(".pd-unk");
   // LG drawings of the washer: no sensor says whether laundry is in the drum, so it is worked out from the cycle and from unload_entity
   const lgPic = ["washer", "washer_dryer", "dryer"].includes(kind) && /^lg/i.test(String(c.model || ""));
-  const drumEmpty = (kind === "washer" || lgPic) && !unload && (["off", "idle", "standby", "unavailable"].includes(m.status) || /wm-frost/.test(m.wmCls)) && !/^paus/i.test(m.main ? m.main.state : "");
+  const drumEmpty = (kind === "washer" || lgPic) && !unload && (["off", "idle", "standby", "unavailable"].includes(m.status) || /wm-frost/.test(m.wmCls)) && !/^paus/i.test(m.main ? m.main.state : "") && !WD_STOPPED.includes(String(m.main ? m.main.state : "").toLowerCase());
   $("wrap").className = [
     "wrap", c.layout === "split" ? "layout-split" : "", `k-${kind}`, `st-${m.status}`, m.status === "self_test" ? "st-heating" : "", unknown ? "is-unknown" : "", `accent-${m.accent || this._def.accent}`,
     active ? "active" : "", kind === "generic" && c.dim_when_off === false ? "no-dim" : "", m.dual ? "dual" : "", m.bk ? "has-bk" : "", m.active2 ? "active2" : "", m.phase ? `ph-${m.phase}` : "",
@@ -22,6 +22,18 @@ ApplianceCardBase.prototype._render = function (m) {
   ].filter(Boolean).join(" ");
 
   // illustration dynamic parts
+  if (kind === "av_receiver") {
+    // Only signal a change. A resting device stays still and a refresh does not replay it.
+    const marker = $("wrap").querySelector(".denon .av-lcd");
+    if (marker) {
+      const next = m.status;
+      if (marker.dataset.lastState && marker.dataset.lastState !== next && c.animations !== false &&
+          !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+        marker.animate?.([{ opacity: .45 }, { opacity: 1 }], { duration: 320, easing: 'ease-out', id: 'state-cue' });
+      }
+      marker.dataset.lastState = next;
+    }
+  }
   if (kind === "av_receiver") $("wrap").style.setProperty("--amp", (m.amp ?? .6).toFixed(2));
   if (kind === "smart_speaker") $("wrap").style.setProperty("--amp", (m.amp ?? .5).toFixed(2));
   // enceinte avec lampe (SYMFONISK) : entité light facultative, l'abat-jour suit son état et sa luminosité (sans entité : toujours allumé)
@@ -452,16 +464,18 @@ ApplianceCardBase.prototype._render = function (m) {
     || (kind === "garland" && domainOf(c.entity) === "light" ? c.entity : null);
   this._sw = null;
   // multiprise sans switch global : le bouton marche / arrêt pilote toutes les prises (une allumée → tout couper, sinon tout allumer)
-  const outIds = kind === "power_strip" && !swId && Array.isArray(c.outlets) ? c.outlets.filter((i) => typeof i === "string" && i && hass.states[i]) : [];
+  const outIds = kind === "power_strip" && !swId && Array.isArray(c.outlets) ? c.outlets.filter((i) => typeof i === "string" && i) : [];
   if (outIds.length) {
     const on = outIds.some((i) => isOn(hass.states[i]));
     this._sw = { id: null, outlets: outIds, on, guarded: (c.confirm_always === true || c.confirm_off === "always") && on };
-    const arming = this._sw.guarded && this._confirmUntil && Date.now() < this._confirmUntil;
+    const arming = this._arming(this._sw);
     const label = tr(hass, arming ? "confirm_off_always" : "toggle");
     const tip = arming ? `<div class="confirm-tip">${esc(label)}</div>` : "";
     if (c.show_toggle !== false) {
       $("actions").innerHTML = `<button class="toggle ${on ? "on" : ""} ${arming ? "confirm" : ""}" title="${esc(label)}" aria-label="${esc(label)}" aria-pressed="${on}"><ha-icon icon="${arming ? "mdi:alert" : "mdi:power"}"></ha-icon></button>${tip}`;
-      $("actions").querySelector("button").onclick = (ev) => { ev.stopPropagation(); this._toggleSw(); };
+      const button = $("actions").querySelector("button");
+      button.disabled = !this._sw.key;
+      button.onclick = (ev) => { ev.stopPropagation(); this._toggleSw(); };
     } else $("actions").innerHTML = tip;
   } else if (swId) {
     const on = isOn(hass.states[swId]);
@@ -478,14 +492,19 @@ ApplianceCardBase.prototype._render = function (m) {
     const autoGuard = freezer || computer || console_ || ((active || ["extinguishing", "paused"].includes(m.status)) && ["washer", "washer_dryer", "dryer", "dishwasher", "pellet_stove", "printer_3d", "thermomix", "cookeo"].includes(kind));
     const guarded = cOff !== "off" && on && (cOff === "always" || autoGuard);
     this._sw = { id: swId, guarded };
-    const arming = guarded && this._confirmUntil && Date.now() < this._confirmUntil;
+    const arming = this._arming(this._sw);
     const label = arming ? tr(hass, computer ? "confirm_off_pc" : console_ ? "confirm_off_console" : autoGuard ? "confirm_off" : "confirm_off_always") : tr(hass, "toggle");
     const tip = arming ? `<div class="confirm-tip">${esc(label)}</div>` : "";
     if (c.show_toggle !== false) {
       $("actions").innerHTML = `<button class="toggle ${on ? "on" : ""} ${arming ? "confirm" : ""}" title="${esc(label)}" aria-label="${esc(label)}" aria-pressed="${on}"><ha-icon icon="${arming ? "mdi:alert" : "mdi:power"}"></ha-icon></button>${tip}`;
-      $("actions").querySelector("button").onclick = (ev) => { ev.stopPropagation(); this._toggleSw(); };
+      const button = $("actions").querySelector("button");
+      button.disabled = !this._sw.key;
+      button.onclick = (ev) => { ev.stopPropagation(); this._toggleSw(); };
     } else $("actions").innerHTML = tip; // bouton masqué : la confirmation d'un tap sur l'illustration reste visible
-  } else $("actions").replaceChildren();
+  } else {
+    this._clearConfirmation();
+    $("actions").replaceChildren();
+  }
 
   // progress bar
   let pct = null;

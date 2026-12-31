@@ -22,7 +22,7 @@ const has=(c,cls)=>c.wrap.classList.contains(cls);
 const tags=['xbox-one','thermomix','cookeo','washer','washer-dryer','dryer','dishwasher','water-heater','oven','microwave','fridge','pellet-stove','pool-pump','printer-3d','chest-freezer','drawer-freezer','solar','vmc','hob','radiator','air-fryer','coffee-maker','tv','range-hood','ac-split','heat-pump','towel-dryer','server-rack','desktop-pc','laptop','wine-cooler','beer-tap','av-receiver','smart-speaker','fan','generic','tool-charger','ceiling-fan','dehumidifier','air-purifier','airbowl','monitor','kettle','toaster','iron','steam-station','infrared-panel','projector-screen','projector-lift','deep-fryer','power-strip','phone-charger','piano','garland','wet-vacuum','ps5','switch2','smart-plug','dosing-pump','printer','elliptical','exercise-bike','rowing-machine','treadmill'];
 tags.forEach(t=>ok(`registered ${t}`,customElements.get(`appliance-${t}-card`)));
 // card picker: every core card and every self-contained card listed exactly once
-const solo=['aquarium','heat-recovery','perfume-diffuser','food-recycler','laser-engraver','star-projector','toothbrush','anemometer','linky','battery','deye-pro-b-battery','solarbank','ev-charger','tesla','robot-vacuum-solo','robot-mower-solo','pellet-boiler','gas-boiler','gas-cylinder','bbq-thermometer','water-heat-pump','air-water-heat-pump','diesel-heater','jacuzzi','hue-sync-box','door-sensor','motion-sensor','alarm-keypad','air-quality','barrier','sliding-gate','swing-gate','garage-door','sauna','water-pump','industrial-pump','pool-robot','sump-pump','ups','underfloor-heating','light-bulb','color-bulb','filament-bulb','pendant-light','pendant-cluster','desk-lamp','floor-lamp','chandelier','garden-spotlight','pool-spot','christmas-tree','ceiling-spot','ceiling-globe','roller-shutter','sliding-curtain','venetian-blind','swing-shutter','pergola','roof-window','window','awning','water-meter','gas-meter','electric-meter','trv','room-climate','co2-monitor','litter-box','barometer','weather-station','energy-monitor','kitchen-timer','oven-hob','weather','solar-house','htpc','poubelle','mailbox','smoke-detector','leak-detector','mini-pc','nas','tv-box','scale','smart-lock','cat-flap','pet-fountain','thermo-heater','smart-tap','water-valve','water-softener','rain-gauge','plant-monitor','humidifier','fan-heater','heated-blanket','simple-switch','oil-furnace','hydro-fireplace','wood-stove','gas-fireplace','tankless-water-heater','foot-massager','inflatable-spa','canister-vacuum','air-compressor','contact-grill','reef-aquarium','pet-feeder','chicken-coop','portable-ac','internet-box','rainwater-tank','double-awning','soundbar','raspberry-pi','camera','nvr','irrigation','poe-switch','water-filter','led-strip','heat-meter','zigbee-coordinator','gateway','wall-tablet','breezer','video-doorbell','starlink'];
+const solo=['aquarium','heat-recovery','perfume-diffuser','food-recycler','laser-engraver','star-projector','toothbrush','anemometer','linky','battery','deye-pro-b-battery','solarbank','ev-charger','tesla','vehicle','robot-vacuum-solo','robot-mower-solo','pellet-boiler','gas-boiler','gas-cylinder','bbq-thermometer','water-heat-pump','air-water-heat-pump','diesel-heater','jacuzzi','hue-sync-box','door-sensor','motion-sensor','alarm-keypad','air-quality','barrier','sliding-gate','swing-gate','garage-door','sauna','water-pump','industrial-pump','pool-robot','sump-pump','ups','underfloor-heating','light-bulb','color-bulb','filament-bulb','pendant-light','pendant-cluster','desk-lamp','floor-lamp','chandelier','garden-spotlight','pool-spot','christmas-tree','ceiling-spot','ceiling-globe','roller-shutter','sliding-curtain','venetian-blind','swing-shutter','pergola','roof-window','window','awning','water-meter','gas-meter','electric-meter','trv','room-climate','co2-monitor','litter-box','barometer','weather-station','energy-monitor','kitchen-timer','oven-hob','weather','solar-house','htpc','poubelle','mailbox','smoke-detector','leak-detector','mini-pc','nas','tv-box','scale','smart-lock','cat-flap','pet-fountain','thermo-heater','smart-tap','water-valve','water-softener','rain-gauge','plant-monitor','humidifier','fan-heater','heated-blanket','simple-switch','oil-furnace','hydro-fireplace','wood-stove','gas-fireplace','tankless-water-heater','foot-massager','inflatable-spa','canister-vacuum','air-compressor','contact-grill','reef-aquarium','pet-feeder','chicken-coop','portable-ac','internet-box','rainwater-tank','double-awning','soundbar','raspberry-pi','camera','nvr','irrigation','poe-switch','water-filter','led-strip','heat-meter','zigbee-coordinator','gateway','wall-tablet','breezer','video-doorbell','starlink'];
 solo.forEach(t=>ok(`registered ${t}`,customElements.get(`appliance-${t}-card`)));
 const picked=window.customCards.map(c=>c.type), wanted=[...tags,...solo].map(t=>`appliance-${t}-card`).concat('appliance-card'); // + the single card (picker.js)
 ok(`customCards = ${wanted.length}`,picked.length===wanted.length&&wanted.every(t=>picked.filter(p=>p===t).length===1),
@@ -978,6 +978,22 @@ c=card('beer-tap',{entity:'switch.b',power:'sensor.p'},[mk('switch.b','on'),mk('
 c=card('beer-tap',{power:'sensor.p',pouring:'binary_sensor.pour'},[mk('sensor.p',3,W),mk('binary_sensor.pour','on')]); ok('beer pouring',has(c,'st-pouring')&&/Service en cours/.test(c.txt()),c.txt());
 c=card('beer-tap',{power:'sensor.p',keg_level:'sensor.k'},[mk('sensor.p',3,W),mk('sensor.k',5,{unit_of_measurement:'%'})]); ok('beer keg low alert',has(c,'alert')&&/Fût presque vide/.test(c.txt()),c.txt());
 c=card('beer-tap',{entity:'switch.b',power:'sensor.p'},[mk('switch.b','off'),mk('sensor.p',0,W)]); ok('beer off',has(c,'st-off'),c.wrap.className);
+// Optional Denon front panels retain source, volume and mute state.
+{
+ for(const model of ['denon_avr_x1800h','denon_avr_x2800h','denon_avr_x3800h']){
+  const cfg={entity:'media_player.av',model};
+  const a=card('av-receiver',cfg,[mk(cfg.entity,'on',{source:'TV',volume_level:.45})]);
+  const face=a.sr.querySelector('.denon');
+  ok(model+' active',face&&has(a,'st-playing')&&a.lcd()==='TV'&&face.querySelectorAll('.av-eq rect').length===10);
+  a.el.hass=hassOf([mk(cfg.entity,'on',{is_volume_muted:true})]);
+  ok(model+' muted',has(a,'st-muted')&&a.lcd()==='MUTE');
+  a.el.hass=hassOf([mk(cfg.entity,'standby')]);
+  ok(model+' standby',has(a,'st-standby')&&a.sr.querySelector('.av-pwr'));
+  a.el.setConfig({...cfg,model:'constructor'});
+  ok(model+' fallback',!a.sr.querySelector('.denon')&&a.sr.querySelector('.av-waves'));
+  a.el.remove();
+ }
+}
 // av receiver
 c=card('av-receiver',{entity:'media_player.avr'},[mk('media_player.avr','on',{volume_level:0.45,source:'TV'})]); ok('avr playing + source + vol',has(c,'st-playing')&&c.lcd()==='TV'&&/Vol 45 %/.test(c.txt()),c.lcd()+' '+c.txt());
 c=card('avr'==='x'?'':'av-receiver',{entity:'media_player.avr'},[mk('media_player.avr','on',{volume_level:0.3,is_volume_muted:true})]); ok('avr muted',has(c,'st-muted')&&c.lcd()==='MUTE',c.lcd());
@@ -3696,6 +3712,64 @@ for (const locale of ['pt','pt-BR']) {
  ok('core show_sparklines:false hides SVG trend', !sp.sr.querySelector('svg.tile-spark'));
  sp.el.remove();
 }
+// State loss, recovery and guarded commands
+{
+ const strip=card('power-strip',{outlets:['switch.a','switch.b','switch.missing'],confirm_off:'always'},[mk('switch.a','on'),mk('switch.b','off')]);
+ const button=()=>strip.sr.querySelector('.toggle');
+ const feed=(a,b)=>{const h=hassOf([mk('switch.a',a),mk('switch.b',b)]);strip.el.hass=h;return h.calls;};
+ button().click();
+ const mixed=feed('on','unavailable');
+ button()?.click();
+ ok('strip: changed outlets need fresh confirmation',!strip.h.calls.length&&!mixed.length);
+ button()?.click();
+ ok('strip: only available outlets switch off',JSON.stringify(mixed)==='[["homeassistant","turn_off",{"entity_id":["switch.a"]}]]',JSON.stringify(mixed));
+ const none=feed('unavailable','unavailable');
+ button()?.click();
+ ok('strip: no available outlet disables the button',(!button()||button().disabled)&&!none.length);
+ const recovered=feed('unavailable','unknown');
+ button()?.click();
+ ok('strip: unknown outlet can switch on',JSON.stringify(recovered)==='[["homeassistant","turn_on",{"entity_id":["switch.b"]}]]',JSON.stringify(recovered));
+ strip.el.remove();
+}
+{
+ const plug=card('smart-plug',{switch:'switch.new'},[mk('switch.new','unknown')]);
+ const button=()=>plug.sr.querySelector('#actions button');
+ button()?.click();
+ ok('plug: unknown switch accepts its first toggle',JSON.stringify(plug.h.calls)==='[["switch","toggle",{"entity_id":"switch.new"}]]',JSON.stringify(plug.h.calls));
+ const missing=hassOf([]);plug.el.hass=missing;
+ button()?.click();
+ ok('plug: missing switch cannot toggle',(!button()||button().disabled)&&!missing.calls.length);
+ plug.el.remove();
+}
+{
+ const cfg = id => ({switch:id,confirm_always:true,animations:false});
+ const plug = card('smart-plug',cfg('switch.a'),[mk('switch.a','on'),mk('switch.b','on')]);
+ const toggle = () => plug.sr.querySelector('#actions button');
+ toggle().click();
+ plug.el.setConfig(cfg('switch.b'));
+ toggle().click();
+ ok('plug reconfiguration needs fresh confirmation',plug.h.calls.length===0);
+ toggle().click();
+ ok('confirmed plug calls only B',plug.h.calls.length===1&&plug.h.calls[0][2].entity_id==='switch.b');
+ plug.el.hass=hassOf([mk('switch.b','unavailable')]);
+ ok('unavailable plug cannot toggle',!toggle()||toggle().disabled);
+ plug.el.remove();
+ const led=card('smart-plug',{entity:'switch.s',indicators:['led'],animations:false},[mk('switch.s','on')]);
+ ok('speaker styles do not hide the plug LED',getComputedStyle(led.sr.querySelector('.sp-led')).opacity==='1');
+ led.el.remove();
+ const bz=card('breezer',{entity_status:'fan.bz'},[]);
+ ok('breezer initial missing',bz.sr.querySelector('ha-card').classList.contains('unavailable'));
+ bz.el.hass=hassOf([mk('fan.bz','on',{percentage:40})]);
+ ok('breezer recovers',bz.sr.querySelector('ha-card').classList.contains('ventilating'));
+ bz.el.remove();
+ const sc=card('scale',{entity_weight:'sensor.kg',animations:false,show_trend:false},[mk('sensor.kg','76junk')]);
+ const lcd=()=>sc.sr.getElementById('sclcd').textContent;
+ ok('scale rejects partial number',lcd()==='--.-',lcd());
+ sc.el.hass=hassOf([mk('sensor.kg','76,2')],'en');
+ ok('scale decimal comma recovers',lcd()==='76.2',lcd());
+ sc.el.remove();
+}
+
 // appliance-breezer-card
 {
  const cls=(c)=>c.sr.querySelector('ha-card').className.trim().split(' ')[0];
@@ -4091,7 +4165,7 @@ await (async()=>{
  ok('deye: one low module shows the low badge',c.sr.getElementById('card').classList.contains('low'));
  ok('deye: without entity_soc, energy and time tiles open the first module sensor',['energy','time'].every((k)=>c.sr.querySelector(`.tile[data-k="${k}"]`).outerHTML.includes('sensor.a'))); c.el.remove();}
 // extra_tiles sur toutes les cartes autonomes à grille de tuiles (ajoutées après le rendu, en microtâche)
-const XT=['laser-engraver','heat-recovery','barrier','deye-pro-b-battery','solarbank','air-quality','air-water-heat-pump','alarm-keypad','barometer','camera','cat-flap','chicken-coop','co2-monitor','diesel-heater','oil-furnace','hydro-fireplace','wood-stove','gas-fireplace','tankless-water-heater','foot-massager','door-sensor','electric-meter','energy-monitor','fan-heater','heated-blanket','simple-switch','gas-boiler','gas-meter','heat-meter','htpc','hue-sync-box','humidifier','inflatable-spa','irrigation','jacuzzi','leak-detector','led-strip','star-projector','perfume-diffuser','food-recycler','litter-box','mailbox','motion-sensor','nas','oven-hob','pet-feeder','pet-fountain','plant-monitor','poe-switch','pool-robot','portable-ac','rain-gauge','reef-aquarium','sauna','scale','smart-lock','smoke-detector','solar-house','soundbar','thermo-heater','trv','tv-box','underfloor-heating','water-filter','water-heat-pump','water-meter','water-softener','water-valve','weather','zigbee-coordinator','gateway','light-bulb','roller-shutter','starlink'];
+const XT=['vehicle','laser-engraver','heat-recovery','barrier','deye-pro-b-battery','solarbank','air-quality','air-water-heat-pump','alarm-keypad','barometer','camera','cat-flap','chicken-coop','co2-monitor','diesel-heater','oil-furnace','hydro-fireplace','wood-stove','gas-fireplace','tankless-water-heater','foot-massager','door-sensor','electric-meter','energy-monitor','fan-heater','heated-blanket','simple-switch','gas-boiler','gas-meter','heat-meter','htpc','hue-sync-box','humidifier','inflatable-spa','irrigation','jacuzzi','leak-detector','led-strip','star-projector','perfume-diffuser','food-recycler','litter-box','mailbox','motion-sensor','nas','oven-hob','pet-feeder','pet-fountain','plant-monitor','poe-switch','pool-robot','portable-ac','rain-gauge','reef-aquarium','sauna','scale','smart-lock','smoke-detector','solar-house','soundbar','thermo-heater','trv','tv-box','underfloor-heating','water-filter','water-heat-pump','water-meter','water-softener','water-valve','weather','zigbee-coordinator','gateway','light-bulb','roller-shutter','starlink'];
 const xtCards=[];
 for(const k of XT){const tag=`appliance-${k}-card`, C=customElements.get(tag); if(!C){ok(`extra_tiles ${k}: card registered`,false);continue;}
  const sts=[mk('sensor.xt',42,{unit_of_measurement:'%',friendly_name:'Extra'}),mk('sensor.e',1,{}),mk('switch.e','on'),mk('light.e','on'),mk('cover.e','open',{current_position:100}),mk('weather.e','sunny',{temperature:20}),mk('climate.e','heat',{current_temperature:20,temperature:21})];
@@ -4394,6 +4468,57 @@ await (async()=>{const tk=()=>new Promise(r=>setTimeout(r,30));
   m[0].value='fort';m[0].dispatchEvent(new Event('change'));await w();const l=c.el._hass.calls.filter(x=>x[1]==='select_option');if(l.length!==1||l[0][0]!=='input_select'||l[0][2].option!=='fort')b2.push(k+' call');
   if(!/fort/.test(c.sr.querySelector('.extra[data-eid="input_select.m"] :is(.v,.val)')?.textContent))b2.push(k+' value');c.el.remove();}
  ok('extra_tiles: dropdown opens the options in the tile, only when asked (#1067)',!b2.length,b2.join(' ; '));}
+{
+ const schema=customElements.get('appliance-robot-vacuum-solo-card').getConfigForm().schema;
+ const opts=schema.find(o=>o.name==='model').selector.select.options.map(o=>o.value);
+ const expected=['roborock_s7_white','roborock_s7_black','roborock_s8_white','roborock_s8_black','roborock_qrevo_curv','roborock_saros_10r','deebot_n8','deebot_t8_aivi','deebot_t9','deebot_x1_omni'];
+ ok('Vacuum ranges: all ten model options, no duplication',expected.every(m=>opts.includes(m))&&new Set(opts).size===opts.length,opts);
+ ok('Vacuum ranges: optional station and mop overrides',['entity_charging','entity_emptying','entity_mop'].every(k=>schema.some(o=>o.name===k)));
+}
+// Aspirateurs Roborock : transitions sans reconstruire le dessin, dans les deux dispositions.
+{const base={entity:'vacuum.r',entity_status:'sensor.s',entity_charging:'binary_sensor.c',entity_emptying:'switch.bin'};
+ const states=(s,status='none',charge='off',bin='off')=>[mk('vacuum.r',s,{battery_level:46}),mk('sensor.s',status),mk('binary_sensor.c',charge),mk('switch.bin',bin)];
+ const models=['roborock_s7_white','roborock_s7_black','roborock_s8_white','roborock_s8_black','roborock_qrevo_curv','roborock_saros_10r'];
+ for(const layout of ['default','compact'])for(const model of models){
+  const c=card('robot-vacuum-solo',{...base,layout,model},states('idle'),'en'),q=s=>c.sr.querySelector(s),svg=q('#svg'),bad=[];
+  for(const [key,data] of [['idle',states('idle')],['cleaning',states('cleaning')],['charging',states('docked','none','on')],['docked',states('docked','charging')],['emptying',states('docked','charging','on','on')],['paused',states('paused')],['returning',states('idle','docking')],['error',states('error','dust_collection','on','on')],['unavailable',states('unavailable','charging','on')],['unknown',states('unknown')],['unavailable',[]],['cleaning',states('idle','spot_cleaning')]]){
+   c.el.hass=hassOf(data,'en');
+   const icons=[...svg.querySelectorAll('.rr-sign path')].filter(p=>getComputedStyle(p).display!=='none');
+   if(svg!==q('#svg')||!svg.matches('.roborock.'+key)||icons.length!==1||!icons[0].matches('.rr-'+key))bad.push(key+' icon');
+   if(!q(layout==='compact'?'#cst':'#stats').textContent.toLowerCase().includes(key))bad.push(key+' label');
+   if((q('#rr-level').style.display==='none')!==['unknown','unavailable'].includes(key))bad.push(key+' battery');
+   if(matchMedia('(prefers-reduced-motion:no-preference)').matches && (getComputedStyle(q('.rr-brush')).animationName==='spin')!==(key==='cleaning'))bad.push(key+' brush');
+  }
+  ok(model+' '+layout+' states',!bad.length,bad.join(', '));c.el.remove();
+ }
+ const model=models[0],solo=(extra,status)=>card('robot-vacuum-solo',{entity:base.entity,entity_status:base.entity_status,model,...extra},states('docked',status),'en');
+ const a=solo({},'charging'),b=solo({},'dust_collection'),d=solo({model:'constructor'}),i=solo({image:'/local/r.png'});
+ ok('Roborock: status sensor, custom image and generic fallback',!!(a.sr.querySelector('.roborock.charging')&&b.sr.querySelector('.roborock.emptying')&&d.sr.querySelector('.bot')&&i.sr.querySelector('image.uimg')&&!i.sr.querySelector('.rr-sign')));
+ for(const c of [a,b,d,i])c.el.remove();
+}
+// DEEBOT : états du robot, de la station et de la serpillière.
+{const base={entity:'vacuum.d',entity_status:'sensor.station',entity_mop:'binary_sensor.mop'};
+ const states=(s,status='idle',mop='off')=>[mk('vacuum.d',s,{battery_level:46}),mk('sensor.station',status),mk('binary_sensor.mop',mop)];
+ for(const layout of ['default','compact'])for(const model of ['deebot_n8','deebot_t8_aivi','deebot_t9','deebot_x1_omni']){
+  const c=card('robot-vacuum-solo',{...base,layout,model},states('idle'),'en'),q=s=>c.sr.querySelector(s),svg=q('#svg'),bad=[];
+  const check=(key,data,mop=false)=>{
+   c.el.hass=hassOf(data,'en');
+   const icons=[...svg.querySelectorAll('.db-sign path')].filter(p=>getComputedStyle(p).display!=='none');
+   if(svg!==q('#svg')||!svg.matches('.deebot.'+key)||icons.length!==1||!icons[0].matches('.db-'+key))bad.push(key+' icon');
+   if(!q(layout==='compact'?'#cst':'#stats').textContent.toLowerCase().includes(key.replace('_',' ')))bad.push(key+' label');
+   if((q('#db-level').style.display==='none')!==['unknown','unavailable'].includes(key))bad.push(key+' battery');
+   if((getComputedStyle(q('.db-mop')).display!=='none')!==mop)bad.push(key+' mop');
+   if(matchMedia('(prefers-reduced-motion:no-preference)').matches && (getComputedStyle(q('.db-brush')).animationName==='spin')!==(key==='cleaning'))bad.push(key+' brush');
+  };
+  for(const key of ['idle','cleaning','paused','returning','docked','error','unknown','unavailable'])check(key,states(key));
+  for(const key of ['charging','washing_mop','drying_mop','emptying'])check(key,states('docked',key==='emptying'?'emptying_dustbin':key,'on'),true);
+  check('cleaning',states('cleaning','washing_mop','on'),true);check('error',states('error','drying_mop'));check('unavailable',states('unavailable','washing_mop','on'));check('unavailable',[]);
+  ok(model+' '+layout+' states',!bad.length,bad.join(', '));c.el.remove();
+ }
+ const a=card('robot-vacuum-solo',{...base,model:'deebot_x1_omni',image:'/local/v.png'},states('cleaning')),b=card('robot-vacuum-solo',{...base,model:'constructor'},states('idle'));
+ ok('DEEBOT: custom image and generic fallback',!!(a.sr.querySelector('image.uimg')&&!a.sr.querySelector('.db-sign')&&b.sr.querySelector('.bot')));a.el.remove();b.el.remove();
+}
+
 // robot tondeuse : modèle Navimow i105 en photo, progression, zone et erreur (#1072)
 {const N={entity:'lawn_mower.n',entity_battery:'sensor.b',entity_progress:'sensor.p',entity_zone:'sensor.z',entity_error:'sensor.e'},P={unit_of_measurement:'%'},bad=[];
  const st=(s,p='unknown',z='unknown',e='none')=>[mk('lawn_mower.n',s),mk('sensor.b',90,P),mk('sensor.p',p,P),mk('sensor.z',z),mk('sensor.e',e)];
@@ -4408,6 +4533,51 @@ await (async()=>{const tk=()=>new Promise(r=>setTimeout(r,30));
  const d=card('robot-mower-solo',{entity:'lawn_mower.n'},st('mowing')),i=card('robot-mower-solo',{entity:'lawn_mower.n',model:'navimow_i105',image:'/local/x.png'},st('mowing')),u=card('robot-mower-solo',{entity:'lawn_mower.n',model:'default'},st('error'));
  ok('robot mower: drawing by default, own image first (#1072)',!d.sr.querySelector('.photo,#svg image')&&!!d.sr.querySelector('.clip')&&i.sr.querySelectorAll('#svg image').length===1&&!i.sr.querySelector('.photo')&&!u.sr.querySelector('.photo')&&u.sr.getElementById('err').textContent==='Erreur');[d,i,u].forEach(x=>x.el.remove());
  const f=customElements.get('appliance-robot-mower-solo-card').getConfigForm();ok('robot mower: new options in the editor (#1072)',['model','entity_progress','entity_zone','entity_error'].every(k=>{const s=f.schema.find(x=>x.name===k);return s&&f.computeLabel(s)&&!/^entity/i.test(f.computeLabel(s));}));}
+// Mammotion: a parked machine need not be charging, and leaving the dock is not cutting.
+{
+ const models=['mammotion_luba_2_awd','mammotion_luba_mini_awd','mammotion_yuka','mammotion_yuka_mini'];
+ const config={entity:'lawn_mower.h',entity_battery:'sensor.b',entity_charging:'binary_sensor.c',entity_leaving:'binary_sensor.l',entity_rain:'binary_sensor.r'};
+ const states=(s,b=60,ch='off',l='off',r='off')=>[mk('lawn_mower.h',s),mk('sensor.b',b),mk('binary_sensor.c',ch),mk('binary_sensor.l',l),mk('binary_sensor.r',r)];
+ const form=customElements.get('appliance-robot-mower-solo-card').getConfigForm();
+ const opts=form.schema.find(s=>s.name==='model').selector.select.options;
+ ok('Mammotion: editor models and binary sensors',models.every(m=>opts.some(o=>o.value===m))&&['entity_leaving','entity_charging'].every(k=>{
+   const f=form.schema.find(s=>s.name===k);return f&&f.selector.entity.domain==='binary_sensor'&&!/^entity/.test(form.computeLabel(f));
+ }));
+ for(const model of models)for(const layout of ['default','compact']){
+   const c=card('robot-mower-solo',{...config,model,layout},states('docked'),'en'),q=s=>c.sr.querySelector(s),svg=q('#svg');
+   const test=(n,v)=>ok('Mammotion '+model+' '+layout+' '+n,!!v);
+   const update=(...args)=>{c.el.hass=hassOf(states(...args),'en');};
+   const visible=s=>getComputedStyle(q(s)).display!=='none';
+   const hull=q('.am-edge'),shape=hull?.getAttribute('d'),box=svg.getAttribute('viewBox');
+   test('docked',shape&&svg.matches('.automower.docked')&&visible('.am-home')&&!visible('.am-charge'));
+   update('docked',50,'on');
+   test('charging',visible('.am-charge')&&!visible('.am-home')&&Number(q('.am-level').getAttribute('width'))===11.5);
+   update('mowing',77,'off','on');
+   test('leaving',visible('.am-leave')&&getComputedStyle(q('.am-grass')).opacity==='0'&&c.sr.textContent.includes('Leaving dock'));
+   update('mowing',77,'off','off','on');
+   test('mowing in rain',svg.matches('.mowing.raining')&&visible('.rain')&&!visible('.am-leave')&&getComputedStyle(q('.am-grass')).animationName==='scatter');
+   update('returning');
+   test('returning',visible('.am-home')&&getComputedStyle(q('.am-tyre')).animationName==='tread'&&!visible('.rain'));
+   update('paused');
+   test('paused',visible('.am-pause')&&getComputedStyle(q('.am-tyre')).animationName==='none');
+   update('paused',39,'on');
+   test('paused while charging',visible('.am-charge')&&visible('.am-pause')&&c.sr.textContent.includes('Paused · Charging'));
+   update('paused',40);
+   test('charging stopped',!visible('.am-charge')&&visible('.am-pause'));
+   update('error');
+   test('error',visible('.am-alert')&&c.sr.getElementById('err').textContent==='Error');
+   update('idle','unknown');
+   test('idle, battery missing',svg.matches('.idle')&&!visible('.am-battery')&&!visible('.am-alert'));
+   update('unavailable',99,'on','on');
+   test('offline',visible('.am-away')&&!visible('.am-battery')&&!visible('.am-charge'));
+   c.el.hass=hassOf([],'en');
+   test('removed entity, same shape',q('#svg')===svg&&q('.am-edge')===hull&&hull.getAttribute('d')===shape&&svg.getAttribute('viewBox')===box&&svg.matches('.unavailable'));
+   c.el.remove();
+ }
+ const model=models[0];
+ const i=card('robot-mower-solo',{...config,model,image:'/local/mower.png'},states('mowing'));
+ ok(model+' custom image wins',!!i.sr.querySelector('image.uimg')&&!i.sr.querySelector('.am-edge'));i.el.remove();
+}
 // Automower: a parked machine need not be charging, and leaving the dock is not cutting.
 {
  const models=['husqvarna_405x','husqvarna_415x','husqvarna_430x_nera','husqvarna_450x_nera'];
@@ -4981,6 +5151,27 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  c=card('nas',{model:'generic_12',...Object.fromEntries(Array.from({length:12},(_,i)=>['entity_drive_'+(i+1),'sensor.d3']))},hs);ok('nas 12 disks: smaller text so that 12/12 fits in the tile (#1148)',c.sr.querySelector('.tile[data-k="disks"]').classList.contains('long')&&c.sr.querySelector('.tile[data-k="disks"] .v').textContent.startsWith('12/12'));
  const ed=document.createElement('appliance-nas-card-editor');ed.hass=hassOf([],"en");ed.setConfig({type:'custom:appliance-nas-card',model:'synology_ds2419'});const names=ed._form.schema.flatMap(s=>s.schema||[s]).map(s=>s.name);
  ok('nas editor: 12 disks and their temperatures (#1148)',names.includes('entity_drive_12')&&names.includes('entity_drive_12_temp')&&!names.includes('entity_drive_13'));}
+// IKEA VARMBLIXT connectée : photo teintée par la lampe (#1150)
+{const cfg={entity:'light.v',model:'ikea_varmblixt',color_palette:true,animations:false},A={supported_color_modes:['color_temp','xy'],min_color_temp_kelvin:2200,max_color_temp_kelvin:6500};
+ const c=card('desk-lamp',cfg,[mk('light.v','off',A)]),P=c.sr.querySelector('ha-card'),v=k=>P.style.getPropertyValue(k),I=c.sr.querySelector('.uph.hue img.off');
+ ok('varmblixt: photo and glass mask, off (#1150)',!!I&&/^data:image\/webp|\.webp$/.test(I.getAttribute('src'))&&/url\(/.test(c.sr.querySelector('.hw').style.getPropertyValue('--m'))&&!c.sr.querySelector('.stage svg')&&Number(v('--b'))===0);
+ c.el.hass=hassOf([mk('light.v','on',{...A,color_mode:'xy',rgb_color:[255,80,40],brightness:128})]);
+ ok('varmblixt: colour and brightness of the light (#1150)',v('--lc')==='rgb(255,80,40)'&&v('--b')==='0.502',v('--lc')+' '+v('--b'));
+ const h=hassOf([mk('light.v','on',{...A,brightness:255})]);c.el.hass=h;c.sr.querySelector('[data-a="color"]').click();const sw=c.sr.querySelectorAll('#ltpal button[data-sw]');sw[sw.length-1].click();
+ ok('varmblixt: palette sets the colour (#1150)',sw.length===9&&h.calls.length===1&&h.calls[0][1]==='turn_on'&&h.calls[0][2].rgb_color.length===3,sw.length+' '+JSON.stringify(h.calls));
+ const opts=k=>{const e=document.createElement('appliance-'+k+'-card-editor');e.hass=hassOf([],'en');e.setConfig({type:'custom:appliance-'+k+'-card'});return((e._form.schema.find(s=>s.name==='model')||{selector:{select:{options:[]}}}).selector.select.options).map(o=>o.value);};
+ ok('varmblixt: offered in the desk lamp editor only (#1150)',opts('desk-lamp').includes('ikea_varmblixt')&&opts('desk-lamp').includes('hue_go_white')&&!opts('floor-lamp').includes('ikea_varmblixt'));c.el.remove();}
+// WashData : cycle fini mais porte fermée (clean), et états où la machine ne tourne pas (#1153)
+{const st=(k,s,extra={},more=[])=>card(k,{entity:'sensor.wd',...extra},[mk('sensor.wd',s),...more],'en');
+ for(const k of ['washer','washer-dryer','dryer','dishwasher']){
+  let c=st(k,'clean'); ok(k+' WashData clean: finished, no animation (#1153)',has(c,'st-finished')&&!has(c,'active')&&!has(c,'drum-empty'),c.wrap.className);
+  if(k==='dishwasher')ok('dishwasher WashData clean: END on the display (#1153)',c.sr.querySelector('.lcd').textContent==='END',c.sr.querySelector('.lcd').textContent);
+  c.el.remove();
+  c=st(k,'clean',{unload_entity:'binary_sensor.u',door:'binary_sensor.d'},[mk('binary_sensor.u','on'),mk('binary_sensor.d','on')]); ok(k+' WashData clean: unload reminder and door kept (#1153)',has(c,'unload')&&has(c,'door-open')&&!has(c,'active'),c.wrap.className); c.el.remove();
+  for(const s of ['interrupted','force_stopped','delay_wait','user_paused']){c=st(k,s);ok(k+' WashData '+s+': at rest, no animation (#1153)',has(c,'st-idle')&&!has(c,'active')&&!has(c,'drum-empty'),c.wrap.className);c.el.remove();}
+  c=st(k,'running');ok(k+' WashData running: still animated (#1153)',has(c,'active'),c.wrap.className);c.el.remove();
+ }
+ const o=st('oven','clean');ok('oven clean: unchanged, still running (#1153)',has(o,'active'),o.wrap.className);o.el.remove();}
 // devise des coûts : celle de Home Assistant, avec son symbole (#1071)
 {
  const all=['sliding-gate','swing-gate','barrier','garage-door','diesel-heater','fan-heater','gas-boiler','heated-blanket','inflatable-spa','jacuzzi','oil-furnace','portable-ac','water-pump','sauna','underfloor-heating','electric-meter','gas-meter','water-meter','pellet-boiler','ev-charger','water-valve','energy-monitor','tankless-water-heater','oven-hob','solarbank','aquarium','linky'];
@@ -5085,6 +5276,183 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  e=mkAq({entity_co2:'sensor.aqc',entity_illuminance:'sensor.aql',show_tiles:false,language:'en'},[mk('sensor.aqc',500,{unit_of_measurement:'ppm'}),mk('sensor.aql',28,{unit_of_measurement:'lx'})]);
  ok('air quality illuminance: show_tiles false hides .hero-extra',getComputedStyle(e.shadowRoot.querySelector('.hero-extra')).display==='none');
  e.remove();}
+// EV charger: drawn wall chargers (Ohme, zappi, Pod Point, Tesla, Wallbox, Octopus)
+{const mkEv=(cfg,st)=>{const e=document.createElement('appliance-ev-charger-card');e.setConfig({entity_status:'sensor.evs',entity_power:'sensor.evp',animations:false,language:'en',...cfg});document.getElementById('g').appendChild(e);e.hass=hassOf(st,'en');return e;};
+ const evSt=(s,w=0)=>[mk('sensor.evs',s),mk('sensor.evp',w,{unit_of_measurement:'W'})];
+ // the states each integration reports, one line per picture
+ const FAULTS=['Fault','EV vent','Check RCD','Wrong cable','Charging error (pilot signal)','Lock fault','Charging error (output)','PE fault','Communications error','Self test failed','Contactor fault','RCD tripped','Overload','Voltage fault','Voltage error','Wrong phase rotation','Wrong hardware detected','Charging blocked','Master lost','Grid CT lost','Not operative'];
+ const T={ohme:[['unplugged'],['plugged_in'],['pending_approval'],['charging'],['paused'],['finished']],
+  zappi:[['Disconnected','EV disconnected','EV Disconnected'],['EV Connected','Surplus available','EV ready to charge'],['Waiting for EV','EV is preventing charging'],['Waiting for surplus'],['Waiting','Waiting for schedule','Smart charge delay'],['Waiting for limit','Waiting for temperature'],
+   ['Paused','Charge stopping','Finishing','Charging stopped','Session stopped'],['Charging'],['Importing'],['Boosting'],['Completed','EV is full'],['EV preconditioning'],['Phase switching in progress','Restarting'],['Zappi locked'],FAULTS],
+  pod:[['available','idle'],['pending'],['charging'],['charge-override'],['suspended-ev'],['suspended-evse'],['waiting-for-schedule'],['connected-waiting-for-schedule'],['out-of-service']],
+  tesla:[['booting'],['not_connected'],['connected','ready'],['negotiating'],['error'],['charging_finished'],['waiting_car'],['charging_reduced'],['charging']],
+  wallbox:[['Charging'],['Discharging'],['Paused'],['Scheduled'],['Waiting for car demand','Waiting'],['Disconnected'],['Error'],['Ready'],['Locked'],['Locked, car connected'],['Updating'],['Waiting in queue by Power Sharing','Waiting in queue by Power Boost'],['Waiting MID failed','Waiting MID safety margin exceeded'],['Waiting in queue by Eco-Smart']],
+  octopus:[['AUTHENTICATION_PENDING'],['AUTHENTICATION_FAILED'],['AUTHENTICATION_COMPLETE'],['TEST_CHARGE_IN_PROGRESS'],['TEST_CHARGE_FAILED'],['SMART_CONTROL_NOT_AVAILABLE','TEST_CHARGE_NOT_AVAILABLE'],['SETUP_COMPLETE'],['SMART_CONTROL_CAPABLE'],['SMART_CONTROL_IN_PROGRESS'],['BOOSTING'],['SMART_CONTROL_OFF'],['LOST_CONNECTION'],['RETIRED']]};
+ const M={ohme:['ohme_epod','ohme_home_pro'],zappi:['zappi','zappi_black','zappi_tethered','zappi_tethered_black'],pod:['pod_point_solo_3','pod_point_solo_3_tethered'],
+  tesla:['','_black','_silver','_blue','_red'].map((x)=>'tesla_wall_connector'+x),wallbox:['wallbox_pulsar_plus','wallbox_pulsar_plus_white','wallbox_copper_sb','wallbox_commander_2'],octopus:['octopus_charge','octopus_charge_tethered']};
+ // what can be seen without movement: colour, opacity and drawing of every part
+ const look=(e)=>[...e.shadowRoot.querySelectorAll('.evx *,.evb,.evb *,.plugged-cable,.flow')].map((n)=>{const c=getComputedStyle(n);return c.display==='none'?'-':[c.fill,c.stroke,c.opacity,c.strokeDasharray,n.getAttribute('d')||'',n.children.length?'':n.textContent].join()}).join('|');
+ const place=(e)=>{const g=e.shadowRoot.querySelector('.evx'),b=g.querySelector('.body').getBBox();return [e.shadowRoot.getElementById('svg').getAttribute('viewBox'),g.getAttribute('transform'),b.x,b.y,b.width,b.height,e.shadowRoot.querySelector('.evb').getAttribute('transform')].join()};
+ const badSame=[],badDiff=[],badPlace=[],badWords=[],badAnim=[];
+ for(const f in M)for(const m of M[f]){
+  const groups=[...T[f],['unavailable','unknown']],seen=new Map();let e=mkEv({charger_model:m},evSt(groups[0][0])),p0=place(e);
+  // widest numbers and Verdana: every word stays inside its own surface, 0.7 px clear on each side
+  for(const g of groups){let first='';for(const s of g){e.hass=hassOf(evSt(s,(f==='octopus'?/^BOOSTING/:/charg|import|boost/i).test(s)?22000:0),'en');const l=look(e);if(!first){first=l;if(seen.has(l))badDiff.push(`${m}: ${s} = ${seen.get(l)}`);seen.set(l,s);}else if(l!==first)badSame.push(`${m}: ${s}`);
+   if(place(e)!==p0)badPlace.push(`${m}: ${s}`);if(e.shadowRoot.getElementById('svg').getAnimations({subtree:true}).length)badAnim.push(`${m}: ${s}`);}}
+  e.hass=hassOf(evSt(f==='ohme'?'charging':'Charging',22000),'en');
+  const px=e.shadowRoot.querySelector('.evx').getScreenCTM().a,box=(q)=>{const n=e.shadowRoot.querySelector(q);return n?n.getBBox():null};
+  for(const font of ['','Verdana'])for(const t of e.shadowRoot.querySelectorAll('.evx text')){if(!t.textContent)continue;t.style.fontFamily=font;const b=t.getBBox(),k=t.classList.contains('kw')||t.classList.contains('kwu'),o=k?{ohme_home_pro:[92,135.5],wallbox_commander_2:[88,133]}[m]||[131,169]:null,W=e.shadowRoot.querySelector('.evx .body>path').getBBox();
+   if(o?(b.x-o[0])*px<.7||(o[1]-b.x-b.width)*px<.7:t.textContent==='zappi'?b.width>112:(b.x-W.x)*px<.7||(W.x+W.width-b.x-b.width)*px<.7)badWords.push(`${m}: ${t.textContent} ${font} ${b.x.toFixed(1)}+${b.width.toFixed(1)}`);}
+  e.remove();}
+ ok('EV charger drawn: every state of the integration has its own picture, also without movement',!badDiff.length,badDiff.join(' · '));
+ ok('EV charger drawn: states that mean the same share a picture',!badSame.length,badSame.join(' · '));
+ ok('EV charger drawn: the charger keeps its size, shape and place in every state',!badPlace.length,badPlace.slice(0,6).join(' · '));
+ ok('EV charger drawn: words stay inside, also in Verdana',!badWords.length,badWords.join(' · '));
+ ok('EV charger drawn: animations: false stops all movement',!badAnim.length,badAnim.slice(0,6).join(' · '));
+ let e=mkEv({charger_model:'zappi',animations:undefined},evSt('Charging',7200)),r=e.shadowRoot;
+ ok('EV charger drawn: moves while charging, with a rule for prefers-reduced-motion',r.getElementById('svg').getAnimations({subtree:true}).length>0&&/prefers-reduced-motion: reduce\) \{ \.evxs/.test(r.querySelector('style').textContent));
+ ok('EV charger drawn: status tile in the words of the integration',[...r.querySelectorAll('.stat .v')].some((v)=>v.textContent==='Charging'),r.getElementById('stats').textContent);
+ e.hass=hassOf(evSt('Something new',0),'en'); ok('EV charger drawn: a state that is not in the list falls back to the words of the card',r.getElementById('svg').dataset.k==='idle',r.getElementById('svg').dataset.k);
+ e.remove();
+ // Octopus Charge: its states do not say whether power flows, entity_power does
+ {const x=mkEv({charger_model:'octopus_charge'},evSt('SMART_CONTROL_IN_PROGRESS',0)),v=x.shadowRoot.getElementById('svg'),at=(s,w)=>{x.hass=hassOf(evSt(s,w),'en');return ['charging','plugged','disconnected'].find((k)=>v.classList.contains(k))+v.style.getPropertyValue('--lc')};
+  const a=[at('SMART_CONTROL_IN_PROGRESS',0),at('SMART_CONTROL_IN_PROGRESS',7200),at('BOOSTING',0),at('SMART_CONTROL_OFF',7200),at('SMART_CONTROL_OFF',0)],seen=T.octopus.map(([s])=>{at(s,7200);return look(x)});x.remove();
+  const y=mkEv({charger_model:'octopus_charge',entity_power:''},evSt('SMART_CONTROL_IN_PROGRESS')),b=y.shadowRoot.getElementById('svg').getAttribute('class');y.remove();
+  const z=mkEv({charger_model:'octopus_charge_tethered',entity_plugged:'binary_sensor.evc'},[...evSt('LOST_CONNECTION'),mk('binary_sensor.evc','on')]),d=z.shadowRoot.getElementById('svg').dataset.k;z.remove();
+  ok('EV charger Octopus: energy flows only when the power says so',a.join()==='plugged#ffffff,charging#2be86a,plugged#ffffff,charging#2be86a,disconnected#a35cff'&&/plugged/.test(b)&&!/charging/.test(b),a.join()+' '+b);
+  ok('EV charger Octopus: the signs stay while power flows (only the two failures, and the two states without a sign, look alike then)',new Set(seen).size===T.octopus.length-2,new Set(seen).size);
+  ok('EV charger Octopus: entity_plugged puts the cable in the car when the connection is lost',d==='offline_car',d);}
+ e=mkEv({charger_model:'tesla_wall_connector',entity_plugged:'binary_sensor.evc'},[...evSt('error'),mk('binary_sensor.evc','on')]); ok('EV charger drawn: entity_plugged puts the cable in the car during a fault',e.shadowRoot.getElementById('svg').classList.contains('plugged')&&e.shadowRoot.getElementById('svg').dataset.k==='error'); e.remove();
+ e=mkEv({charger_model:'ohme_epod',entity_status:''},[mk('sensor.evp',7000,{unit_of_measurement:'W'})]); let k1=e.shadowRoot.getElementById('svg').dataset.k; e.hass=hassOf([mk('sensor.evp','unavailable')],'en'); ok('EV charger drawn: works from the power alone',k1==='charging'&&e.shadowRoot.getElementById('svg').dataset.k==='off',k1); e.remove();
+ e=mkEv({charger_model:'wallbox_copper_sb',car_model:'tesla_y'},evSt('Charging',7200)); ok('EV charger drawn: also beside a photo car',!!e.shadowRoot.querySelector('svg.photo .evx')&&!e.shadowRoot.querySelector('.hang')); e.remove();
+ e=mkEv({charger_model:'zappi',charger_image:'data:image/gif;base64,R0lGODlhAQABAAAAACw='},evSt('Charging',7200)); ok('EV charger drawn: charger_image keeps priority',!e.shadowRoot.querySelector('.evx')&&!!e.shadowRoot.querySelector('.cimg')); e.remove();
+ const old=[undefined,'green_up','green_up_wall','schneider','keba_p30','wallbox','constructor'].flatMap((charger_model)=>['generic','zoe'].map((car_model)=>{const x=mkEv({charger_model,car_model},evSt('charging',7200)),h=x.shadowRoot.innerHTML;x.remove();return /evx|data-k|noanim/.test(h)?`${charger_model} ${car_model}`:''})).filter(Boolean);
+ ok('EV charger: the existing chargers contain nothing of the drawn ones',!old.length,old.join(' · '));
+ const F=JSON.stringify(customElements.get('appliance-ev-charger-card').getConfigForm()); ok('EV charger drawn: every model is in the visual editor',Object.values(M).flat().every((m)=>F.includes(`"value":"${m}"`)));}
+// vehicle card (Volvo first): every state changes the drawing, the car keeps its size and place, no button unless asked for
+{const C=customElements.get('appliance-vehicle-card'), KM={unit_of_measurement:'km'}, PC={unit_of_measurement:'%'};
+ const ed=document.createElement('appliance-vehicle-card-editor'); ed.setConfig({}); ed.hass=hassOf([],'en');
+ const flat=(l)=>l.flatMap(x=>x.schema?flat(x.schema):[x]), sch=flat(ed.querySelector('ha-form').schema), opt=(n)=>sch.find(x=>x.name===n).selector.select.options;
+ const models=opt('model').map(o=>o.value), ents=sch.filter(x=>x.name.startsWith('entity_')&&!x.name.startsWith('entity_btn_')), dom=Object.fromEntries(ents.map(x=>[x.name,x.selector.entity.domain[0]])), id=(k)=>`${dom[k]}.v_${k.slice(7)}`;
+ ok('vehicle: 17 models in the editor',models.length===17,models.join());
+ const lab=sch.map(x=>ed.querySelector('ha-form').computeLabel(x)); ok('vehicle: every option has its own label',lab.every(x=>x&&!/^(entity_|vehicle_|f_|pos_)/.test(x))&&new Set(lab).size===lab.length,lab.filter((x,i)=>!x||/_/.test(x)||lab.indexOf(x)!==i).join());
+ const ON=/_(door|window|hood|tailgate|sunroof|tank_lid|charge_flap|tire|brake_fluid|oil|coolant|washer_fluid|bulb|engine|driving)/;
+ const base=(pw)=>{const b={}; for(const k of Object.keys(dom)) if(ON.test(k)) b[k]='off'; Object.assign(b,{entity_connection:'available',entity_lock:'locked',entity_service:'no_warning',entity_location:'home',entity_climate:'off',entity_direction:'0'});
+  if(pw!=='combustion') Object.assign(b,{entity_battery:'70',entity_range:'300',entity_charging:'idle',entity_charger_connection:'disconnected',entity_charger_status:'no_power_available',entity_charging_type:'none',entity_charge_target:'90'}); else delete b.entity_charge_flap;
+  if(pw!=='electric') Object.assign(b,{entity_fuel:'40',entity_fuel_range:'500'}); else delete b.entity_tank_lid; return b;};
+ const P={entity_charger_connection:'connected'}, states=(b,pw,all)=>{const S={parked:{}}; for(const k of Object.keys(b)) {if(ON.test(k)) S[k]={[k]:'on'}; if(all){S[`${k} unknown`]={[k]:'unknown'}; S[`${k} unavailable`]={[k]:'unavailable'};}}
+  for(const c of ['fl','fr','rl','rr']) S[`window ${c} ajar`]={[`entity_window_${c}`]:'ajar'};
+  for(const v of ['unlocked','locking','unlocking','jammed']) S[v]={entity_lock:v};
+  for(const v of ['car_in_use','no_internet','ota_installation_in_progress','power_saving_mode']) S[v]={entity_connection:v};
+  for(const t of ['almost_time','time','overdue']) S[`service ${t}`]={entity_service:`regular_maintenance_${t}_for_service`}; S['service unknown_warning']={entity_service:'unknown_warning'};
+  S.away={entity_location:'not_home'}; S.zone={entity_location:'Work'}; S.direction={entity_direction:'90'}; S.heat={entity_climate:'heat'}; S.cool={entity_climate:'cool'};
+  if(pw!=='combustion') Object.assign(S,{'scheduled, unplugged':{entity_charging:'scheduled'},plugged:{...P,entity_charger_status:null},'charging AC':{...P,entity_charging:'charging',entity_charging_type:'ac'},'charging DC':{...P,entity_charging:'charging',entity_charging_type:'dc'},discharging:{...P,entity_charging:'discharging'},done:{...P,entity_charging:'done'},scheduled:{...P,entity_charging:'scheduled'},
+   'charging error':{...P,entity_charging:'error'},'charger fault':{...P,entity_charger_status:'fault'},initialization:{...P,entity_charger_status:'initialization'},'not activated':{...P,entity_charger_status:'power_available_but_not_activated'},'no power':{...P},'battery 15':{entity_battery:'15'},'battery 5':{entity_battery:'5'},'range 90':{entity_range:'90'},target:{entity_charge_target:'60'}});
+  if(pw!=='electric') Object.assign(S,{'fuel 5':{entity_fuel:'5'},'fuel 20':{entity_fuel:'20'},'fuel range':{entity_fuel_range:'100'}});
+  // the type only shows on a cable; two entities that feed the same sign count as one: running (driving, engine), plug (charging, charger)
+  if(all) for(const v of ['unknown','unavailable']){if(pw!=='combustion'){S[`entity_charging_type ${v}`]={...P,entity_charging:'charging',entity_charging_type:v}; delete S[`entity_charger_status ${v}`];} delete S[`entity_driving ${v}`];} delete S.entity_driving;
+  S['all unknown']='unknown'; S['all unavailable']='unavailable'; return S;};
+ // a drawing without its text: visible layers with their colour, then the levels
+ const sig=(el)=>{const v=el.shadowRoot.querySelector('svg.veh'); return [el.shadowRoot.querySelector('ha-card').className,...[...v.querySelectorAll('[data-l]')].filter(x=>x.style.display!=='none').map(x=>`${x.dataset.l}/${x.style.color}/${x.getAttribute('class')||''}`),...[...v.querySelectorAll('[data-r]')].filter(x=>x.dataset.r!=='ticks').map(x=>['width','height','x','y','transform','style','d'].map(a=>x.getAttribute(a)).join())].join('|');};
+ const pws=(m)=>/^(ex|ec|es)/.test(m)?['electric']:/_cc$/.test(m)?['combustion']:['combustion','plug_in_hybrid'];
+ const shape=(v)=>[...v.querySelectorAll('.car,.wheels')].map(x=>x.innerHTML).join('');
+ const twice=[], moved=[], empty=[], bad=[]; let n=0;
+ for(const m of models) for(const pw of pws(m)){const b=base(pw), cfg={model:m,powertrain:pw,animations:false}; for(const k of Object.keys(b)) cfg[k]=id(k);
+  const el=document.createElement('appliance-vehicle-card'); el.style.cssText='display:block;width:360px'; el.setConfig(cfg); document.getElementById('g').appendChild(el); const seen={}; let ref=null, car=null;
+  for(const [name,o] of Object.entries(states(b,pw,/^(ex40 electric|xc60 plug_in_hybrid|v60 combustion)$/.test(`${m} ${pw}`)))){const v=typeof o==='string'?Object.fromEntries(Object.keys(b).map(k=>[k,o])):{...b,...o};
+   el.hass=hassOf(Object.entries(v).filter(([,x])=>x!==null).map(([k,x])=>mk(id(k),x,k==='entity_battery'?PC:/range/.test(k)?KM:k==='entity_fuel'?{unit_of_measurement:'L'}:{})),'fr'); n++;
+   const g=sig(el), r=el.shadowRoot, svg=r.querySelector('svg.veh'), q=(x)=>{const z=r.querySelector(x).getBoundingClientRect(), t=svg.getBoundingClientRect(); return [z.width,z.height,z.left-t.left,z.top-t.top].map(y=>y.toFixed(1)).join();};
+   if(seen[g]) twice.push(`${m} ${pw}: ${name} = ${seen[g]}`); seen[g]=seen[g]||name;
+   const box=[q('.car'),q('.wheels'),q('.tiles'),r.querySelector('ha-card').offsetHeight,svg.getAttribute('viewBox')].join('/');
+   if(ref===null){ref=box;car=shape(svg);} else if(box!==ref) moved.push(`${m} ${pw}: ${name} ${box} / ${ref}`);
+   if(/NaN|undefined/.test(g)) bad.push(`${m}: ${name}`);}
+  const svg=el.shadowRoot.querySelector('svg.veh'); if(shape(svg)!==car) moved.push(`${m} ${pw}: body redrawn`); if(/NaN|undefined|ID-/.test(svg.innerHTML)) bad.push(m);
+  svg.querySelectorAll('[data-l]').forEach(x=>{x.style.display='';const y=x.getBBox();if(!(y.width>0||y.height>0)&&!/run/.test(x.dataset.l)) empty.push(`${m} ${x.dataset.l}`);});
+  el.remove();}
+ ok(`vehicle: every state has its own drawing (${n} drawings)`,!twice.length,twice.slice(0,8).join('; ')); ok('vehicle: same size, shape and place in every state',!moved.length,moved.slice(0,4).join('; '));
+ ok('vehicle: no broken number in the drawings',!bad.length,bad.slice(0,6).join()); ok('vehicle: no empty layer',!empty.length,empty.slice(0,8).join());
+
+ // paints: each one of each model gives its own colour
+ const fills=[]; for(const m of models){ed.setConfig({model:m}); const cs=flat(ed.querySelector('ha-form').schema).find(x=>x.name==='car_color').selector.select.options.map(o=>o.value); const h=hassOf([],'en'), el=document.createElement('appliance-vehicle-card'), got=cs.map(c=>{el.setConfig({model:m,car_color:c});el.hass=h;return el.shadowRoot.querySelector('svg.veh').style.getPropertyValue('--vp1');}); if(new Set(got).size!==cs.length||cs.length<4) fills.push(m);}
+ ok('vehicle: every paint is different',!fills.length,fills.join());
+
+ // entities found from the device, options first, battery without a translation key
+ const reg=(l)=>Object.fromEntries(l.map(([e,k])=>[e,{entity_id:e,platform:'volvo',device_id:'d1',...(k?{translation_key:k}:{})}])), sts=[mk('sensor.a1',55,{...PC,device_class:'battery'}),mk('lock.a2','locked'),mk('binary_sensor.a3','on'),mk('binary_sensor.mine','off'),mk('button.a4','unknown'),mk('sensor.a5',200,KM)];
+ const hv=(model,calls)=>({...hassOf(sts,'en'),entities:reg([['sensor.a1'],['lock.a2','lock'],['binary_sensor.a3','door_front_left'],['button.a4','flash'],['sensor.a5','distance_to_empty_battery']]),devices:{d1:{id:'d1',name:'My car',model}},callService:(...x)=>{calls&&calls.push(x)}});
+ const mkv=(cfg,h)=>{const el=document.createElement('appliance-vehicle-card');el.setConfig(cfg);document.getElementById('g').appendChild(el);el.hass=h;return el;}, shown=(el,l)=>el.shadowRoot.querySelector(`[data-l="${l}"]`).style.display!=='none';
+ let el=mkv({device:'d1'},hv('XC40 Recharge ELECTRIC (2023)'));
+ ok('vehicle: finds the entities of the Volvo device',shown(el,'door_fl')&&shown(el,'t-locked')&&/55/.test(el.shadowRoot.querySelector('.tile[data-k="battery"]').textContent)&&el._key==='ex40'&&el._pw==='electric',`${el._key} ${el._pw}`);
+ ok('vehicle: no button unless asked for',!el.shadowRoot.querySelector('button')); el.remove();
+ el=mkv({device:'d1',entity_door_fl:'binary_sensor.mine'},hv('EX40 ELECTRIC (2025)')); ok('vehicle: an entity option wins over the device',!shown(el,'door_fl')); el.remove();
+ const names={'EX30 ELECTRIC (2025)':'ex30','EX30 Cross Country ELECTRIC (2026)':'ex30_cc','XC40 PETROL (2022)':'xc40','XC40 PETROL/ELECTRIC (2022)':'xc40','EC40 ELECTRIC (2025)':'ec40','C40 ELECTRIC (2023)':'ec40','EX90 ELECTRIC (2025)':'ex90','XC60 PETROL/ELECTRIC (2023)':'xc60','XC90 DIESEL (2019)':'xc90','V60 Cross Country DIESEL (2020)':'v60_cc','V60 DIESEL (2020)':'v60','V90 CC PETROL (2021)':'v90_cc','S90 PETROL (2019)':'s90'}, wrong=Object.entries(names).filter(([k,v])=>{const e=mkv({device:'d1'},hv(k)),x=e._key;e.remove();return x!==v;}).map(([k])=>k);
+ ok('vehicle: model found from the device',!wrong.length,wrong.join());
+ let calls=[]; el=mkv({device:'d1',controls:['lock','unlock','flash','honk']},hv('EX40 ELECTRIC (2025)',calls)); const bs=()=>[...el.shadowRoot.querySelectorAll('button')].map(b=>b.dataset.b).join();
+ ok('vehicle: Unlock never uses a lock found by itself',bs()==='lock,flash',bs()); el.shadowRoot.querySelector('[data-b="flash"]').click(); ok('vehicle: Flash presses its button',calls.length===1&&calls[0].slice(0,2).join()==='button,press',JSON.stringify(calls)); el.remove();
+ calls=[]; el=mkv({device:'d1',entity_lock:'lock.a2',controls:['unlock']},hv('EX40 ELECTRIC (2025)',calls)); const u=()=>el.shadowRoot.querySelector('[data-b="unlock"]').click(); u(); const one=calls.length; u(); ok('vehicle: Unlock takes two taps',one===0&&calls.length===1&&calls[0].slice(0,2).join()==='lock,unlock',JSON.stringify(calls)); el.remove();
+ const multi=hv('EX40 ELECTRIC (2025)',calls);
+ multi.entities['lock.b']={entity_id:'lock.b',platform:'volvo',device_id:'d2',translation_key:'lock'};
+ multi.states['lock.b']=mk('lock.b','locked');
+ el=mkv({controls:['lock','flash']},multi);
+ ok('vehicle: multiple cars never select the first',!el._ids.entity_lock&&!el.shadowRoot.querySelector('button'));el.remove();
+ el=mkv({device:'d1',entity_lock:'lock.b',controls:['unlock']},multi);
+ ok('vehicle: rejects a different car as target',!el.shadowRoot.querySelector('button'));el.remove();
+ const oldCalls=calls.length;
+ el=mkv({device:'d1',entity_lock:'lock.a2',controls:['unlock']},multi);
+ u();el.setConfig({device:'d2',entity_lock:'lock.b',controls:['unlock']});u();
+ ok('vehicle: target change cancels consent',calls.length===oldCalls);
+ el.hass={...multi,states:{...multi.states,'lock.b':mk('lock.b','unavailable')}};u();
+ ok('vehicle: unavailable target disabled',calls.length===oldCalls&&el.shadowRoot.querySelector('[data-b="unlock"]').disabled);el.remove();
+ const dup=hv('EX40 ELECTRIC (2025)',calls);
+ dup.entities['button.dup']={...dup.entities['button.a4'],entity_id:'button.dup'};
+ el=mkv({device:'d1',controls:['flash']},dup);ok('vehicle: duplicate targets disabled',!el.shadowRoot.querySelector('button'));el.remove();
+ let err=''; try{document.createElement('appliance-vehicle-card').setConfig({model:'nope'});}catch(e){err=e.message;} ok('vehicle: unknown model refused with the list',/ex40/.test(err),err);
+
+ // long names and long alerts stay on one line; markup stays text
+ const X='<b class="xss">x</b>'.repeat(6), one1=mkv({model:'ex40',entity_door_fl:'binary_sensor.d'},hassOf([mk('binary_sensor.d','off')],'de')), many={model:'ex40',name:X,labels:{door_fl:X},car_color:X}; const allOn=Object.keys(dom).filter(k=>ON.test(k)); allOn.forEach(k=>{many[k]=id(k);});
+ const two=mkv(many,hassOf(allOn.map(k=>mk(id(k),'on')),'de')); [one1,two].forEach(e=>{e.style.cssText='display:block;width:260px';}); const hh=(e)=>e.shadowRoot.querySelector('ha-card').offsetHeight;
+ ok('vehicle: long texts do not move the drawing',hh(one1)===hh(two),`${hh(one1)} / ${hh(two)}`); ok('vehicle: no markup from the config',!two.shadowRoot.querySelector('.xss')); one1.remove(); two.remove();
+ el=mkv({model:'ex40',animations:false,entity_connection:'sensor.c'},hassOf([mk('sensor.c','car_in_use')],'en')); ok('vehicle: animations false stops the wheels',getComputedStyle(el.shadowRoot.querySelector('.wh')).animationName==='none'); el.setConfig({model:'ex40',entity_connection:'sensor.c'}); ok('vehicle: the wheels turn in use',getComputedStyle(el.shadowRoot.querySelector('.wh')).animationName!=='none'||matchMedia('(prefers-reduced-motion:reduce)').matches); el.remove();
+}
+// end of the vehicle card
+// smart locks drawn as SVG (Yale, August, Tedee, Schlage, SwitchBot): every state its own picture, words fit, nothing new unlocks
+{const M={yale_linus_l2:['black','silver'],yale_conexis:['chrome','brass','nickel','black','white'],yale_keyless_connected:['chrome','brass','nickel','black'],august_wifi:['silver','black'],august_pro:['silver','gray'],tedee_go:['silver','black'],tedee_pro:['silver','black'],schlage_encode:['nickel','black'],schlage_encode_plus:['nickel','black'],switchbot_lock:['black','silver'],switchbot_lock_pro:['black','silver'],switchbot_lock_ultra:['black','silver']},
+  SS=['locked','unlocked','locking','unlocking','opening','open','jammed','unknown','unavailable'],
+  lk=(cfg,s,b=80,at={},lang='en')=>card('smart-lock',{entity:'lock.t',entity_battery:'sensor.t',animations:false,...cfg},[mk('lock.t',s,at),mk('sensor.t',b,{unit_of_measurement:'%',device_class:'battery'})],lang),
+  look=(c)=>{const q=(s,p)=>[...c.sr.querySelectorAll('svg '+s)].map(e=>getComputedStyle(e)[p]).join();return [q('.slv-turn','transform'),q('.slv-lever','transform'),q('.slv-led','fill'),q('.slv-glow','opacity'),q('.slv-ringled','stroke'),q('.slv-key,.slv-ok,.slv-no,.slv-low,.slv-arr,.slv-up','opacity'),q('.sl-warn,.sl-aura','opacity'),getComputedStyle(c.sr.querySelector('svg')).filter].join('|');};
+ for(const [model,fins] of Object.entries(M)){
+  const seen={},same=new Set();for(const s of SS){const c=lk({model},s);(seen[look(c)]??=[]).push(s);same.add(c.sr.querySelector('svg').innerHTML);c.el.remove();}
+  ok(`smart lock ${model}: nine states, nine pictures without movement`,Object.keys(seen).length===9,JSON.stringify(Object.values(seen).filter(x=>x.length>1)));
+  ok(`smart lock ${model}: size and place do not depend on the state`,same.size===1,same.size);
+  const f=new Set();for(const finish of [...fins,undefined,'pink'])f.add((()=>{const c=lk({model,finish},'locked'),h=c.sr.querySelector('svg').innerHTML;c.el.remove();return h;})());
+  ok(`smart lock ${model}: ${fins.length} finishes, unknown one falls back to the first`,f.size===fins.length,f.size);
+  // turning really moves with animations on
+  const m=lk({model,animations:true},'unlocking'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  ok(`smart lock ${model}: the turning part is animated while the motor runs`,still||(model==='yale_conexis'?getComputedStyle(m.sr.querySelector('.slv-lever')).transitionProperty==='transform':getComputedStyle(m.sr.querySelector('.slv-turn')).animationName==='slvunlock'));m.el.remove();
+  const c=lk({model},'locked'),svg=c.sr.querySelector('svg'),bad=[];
+  const room={Yale:{yale_conexis:8,yale_keyless_connected:12}[model]??18.2,tedee:model==='tedee_go'?70:55,SCHLAGE:25};
+  svg.querySelectorAll('.slv text').forEach(t=>{const w=t.getBBox().width*t.getScreenCTM().a/svg.getScreenCTM().a,r=room[t.textContent]??12;if(w+1.4>r)bad.push(t.textContent+' '+w.toFixed(1)+'/'+r);});
+  ok(`smart lock ${model}: words fit`,!bad.length,bad.join());
+  // security: a tap on the drawing only opens the details
+  let more=0;c.el.addEventListener('hass-more-info',()=>more++);svg.dispatchEvent(new MouseEvent('click',{bubbles:true}));svg.querySelector('.slv-turn,.slv-lever').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+  ok(`smart lock ${model}: tapping the drawing opens the details and calls nothing`,more===2&&!c.h.calls.length,more+' '+JSON.stringify(c.h.calls));
+  ok(`smart lock ${model}: no Unlatch button unless the lock can do it`,c.sr.querySelector('#slctl [data-a="open"]').classList.contains('hide'));c.el.remove();}
+ // Conexis: outside alone by default, inside or both with side
+ {const n=(side)=>{const c=lk({model:'yale_conexis',side},'locked'),g=c.sr.querySelector('svg'),x=[g.querySelectorAll('.slv-lever').length,g.querySelectorAll('.slv-turn').length,g.innerHTML];c.el.remove();return x;};
+  const O=n('outside'),I=n('inside'),B=n('both');ok('smart lock yale_conexis: outside is one handle without thumb turn, and the default',O[0]===1&&O[1]===0&&n()[2]===O[2]&&n('nope')[2]===O[2],O.slice(0,2));
+  ok('smart lock yale_conexis: inside has the thumb turn, both has two handles',I[0]===1&&I[1]===1&&B[0]===2&&B[1]===1,I.slice(0,2)+' '+B.slice(0,2));
+  for(const side of ['inside','both']){const seen=new Set(),same=new Set();for(const s of SS){const c=lk({model:'yale_conexis',side},s);seen.add(look(c));same.add(c.sr.querySelector('svg').innerHTML);c.el.remove();}ok(`smart lock yale_conexis ${side}: nine states, nine pictures, same size and place`,seen.size===9&&same.size===1,seen.size+' '+same.size);}
+  const c=lk({model:'yale_conexis'},'locking'),l=()=>getComputedStyle(c.sr.querySelector('.slv-lever')).transform,up=l();c.el.hass=hassOf([mk('lock.t','open'),mk('sensor.t',80)],'en');const dn=l(),m=(x)=>new DOMMatrix(x).b;
+  ok('smart lock yale_conexis: handle up to lock, down to open',m(up)<-.2&&m(dn)>.2,up+' '+dn);c.el.remove();}
+ let c=lk({model:'tedee_go'},'locked',80,{supported_features:1}),b=c.sr.querySelector('#slctl [data-a="open"]');b.click();
+ ok('smart lock tedee_go: Unlatch still asks for a second click',!b.classList.contains('hide')&&!c.h.calls.length,JSON.stringify(c.h.calls));b.click();
+ ok('smart lock tedee_go: second click unlatches',JSON.stringify(c.h.calls)==='[["lock","open",{"entity_id":"lock.t"}]]',JSON.stringify(c.h.calls));c.el.remove();
+ for(const [model,sel,p] of [['switchbot_lock','.slv-led','fill'],['switchbot_lock_ultra','.slv-ringled','stroke'],['tedee_pro','.slv-led','fill']]){c=lk({model},'locked',8);const v=getComputedStyle(c.sr.querySelector(sel))[p];ok(`smart lock ${model}: low battery turns its light red`,v==='rgb(245, 53, 44)',v);c.el.remove();}
+ c=lk({model:'schlage_encode_plus'},'locked',8);ok('smart lock schlage_encode_plus: low battery sign lit',getComputedStyle(c.sr.querySelector('.slv-low')).opacity==='1');c.el.remove();
+ for(const model of ['nuki_3_pro','nuki_pro_5','yale_linus','nope']){c=lk({model,finish:'silver'},'locked');ok(`smart lock ${model}: photo model has nothing of the drawn ones`,!/slv/.test(c.sr.innerHTML)&&!!c.sr.querySelector('.sl-dev image'));c.el.remove();}
+ const ed=(cfg)=>{const e=document.createElement('appliance-smart-lock-card-editor');e.hass=hassOf([],'en');e.setConfig(cfg);document.getElementById('g').appendChild(e);const s=e.querySelector('ha-form').schema.flatMap(x=>x.schema?[x,...x.schema]:[x]);e.remove();return s;};
+ let s=ed({type:'x',model:'tedee_go'});ok('smart lock editor: drawn models listed, finish with its colours',Object.keys(M).every(m=>s.find(x=>x.name==='model').selector.select.options.some(o=>o.value===m))&&s.find(x=>x.name==='finish')?.selector.select.options.map(o=>o.label).join()==='Silver,Black',JSON.stringify(s.find(x=>x.name==='finish')||''));
+ ok('smart lock editor: side only for the Conexis',!s.some(x=>x.name==='side')&&ed({type:'x',model:'yale_conexis'}).find(x=>x.name==='side')?.selector.select.options.map(o=>o.label).join()==='Outside,Inside,Both');
+ s=ed({type:'x',model:'nuki_3_pro'});ok('smart lock editor: no finish or side for the photo models',!s.some(x=>x.name==='finish'||x.name==='side'));}
 // gas cylinder: US cylinders and tanks, units (#1117)
 {const UP=['20lb','24gal','48gal','100gal'],TK=['320gal','500gal','1000gal'],UG=TK.map(s=>s+'_underground'),ALL=[...UP,...TK,...UG],U=u=>({unit_of_measurement:u});
  const G=(cfg,v=50,u='%',w=300)=>{const e=document.createElement('appliance-gas-cylinder-card');e.style.width=w+'px';e.setConfig({entity:'sensor.g',name:'Tank',...cfg});document.getElementById('g').appendChild(e);e.hass=hassOf([mk('sensor.g',v,U(u)),mk('sensor.r',25,U('gal'))],'en');return e;};
@@ -5141,6 +5509,35 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  {const ed=document.createElement('appliance-gas-cylinder-card-editor');document.body.appendChild(ed);ed.hass=hassOf([],'en');const f=(c,n)=>{ed.setConfig(c);return ed._form.schema.flatMap(x=>x.schema||[x]).find(x=>x.name===n)};
   ok('propane: editor lists the sizes and units',f({},'cylinder_size').selector.select.options.map(o=>o.value).join()===['5','11','33',...ALL].join()&&f({},'unit').default==='kg'&&f({cylinder_size:'500gal'},'unit').default==='gal'&&f({unit:'lb'},'capacity').selector.number.unit_of_measurement==='lb'&&f({},'capacity').selector.number.max===100,f({},'cylinder_size').selector.select.options.map(o=>o.label).join());ed.remove();}
 }
+// more smart locks drawn as SVG (Salto, Aqara, eufy): sides, states, words, nothing new unlocks
+{const O='outside',N='inside',B='both',M={salto_xs4_original:[['steel','brass','bronze','black']],salto_xs4_one:[['steel','brass','bronze','black']],aqara_u50:[['black']],aqara_u100:[['silver'],O,N],aqara_u200:[['silver','black'],B,O,N],aqara_u200_lite:[['white']],aqara_u300:[['black']],aqara_u400:[['black']],
+   eufy_c210:[['black'],O,N,B],eufy_c220:[['black','nickel'],O,N,B],eufy_c30:[['black'],O,N,B],eufy_c33:[['black','nickel']],eufy_touch:[['black'],O,N,B],eufy_s330:[['black'],O,N,B],eufy_familock:[['black']],eufy_e110:[['black'],B,O,N],eufy_e130:[['silver'],B,O,N]},
+  LEVER=['salto_xs4_original','salto_xs4_one','aqara_u300','eufy_c33'],SS=['locked','unlocked','locking','unlocking','opening','open','jammed','unknown','unavailable'],
+  lk=(cfg,s,b=80,at={})=>card('smart-lock',{entity:'lock.t',entity_battery:'sensor.t',animations:false,...cfg},[mk('lock.t',s,at),mk('sensor.t',b,{unit_of_measurement:'%',device_class:'battery'})]),
+  look=(c)=>{const q=(s,...p)=>[...c.sr.querySelectorAll('svg '+s)].map(e=>p.map(k=>getComputedStyle(e)[k]).join()).join();return [q('.slv-turn,.slv-lever','transform'),q('.slv-led','fill','opacity'),q('.slv-glow,.slv-key,.sl-warn,.sl-aura','opacity'),q('.slv-arr','stroke'),getComputedStyle(c.sr.querySelector('svg')).filter].join('|');},
+  html=(cfg,s='locked')=>{const c=lk(cfg,s),h=c.sr.querySelector('svg').innerHTML;c.el.remove();return h;};
+ for(const [model,[fins,...sides]] of Object.entries(M)){
+  for(const side of sides.length?sides:[undefined]){const at=side?' '+side:'';
+   const seen={},same=new Set();for(const s of SS){const c=lk({model,side},s);(seen[look(c)]??=[]).push(s);same.add(c.sr.querySelector('svg').innerHTML);c.el.remove();}
+   ok(`smart lock ${model}${at}: nine states, nine pictures without movement, same size and place`,Object.keys(seen).length===9&&same.size===1,same.size+' '+JSON.stringify(Object.values(seen).filter(x=>x.length>1)));
+   const c=lk({model,side},'locked'),svg=c.sr.querySelector('svg'),bad=[],ids=[...svg.querySelectorAll('[id]')].map(x=>x.id),miss=[...svg.innerHTML.matchAll(/url\(#([\w-]+)\)/g)].map(x=>x[1]).filter(x=>!ids.includes(x));
+   // free width per word (to the edge of the plate, the next key or the light) and per key; the keypads of the E110 and E130 are enlarged when shown alone
+   const wide=side===O?{eufy_c210:23.2,eufy_s330:40,eufy_e110:40,eufy_e130:40}[model]:undefined,room={SALTO:14.2,Aqara:/u50|u100|u400/.test(model)?40:24,eufy:wide??20,SECURITY:24},key=/u50|u100/.test(model)?20:side===O?{eufy_e110:19.4,eufy_e130:15.7}[model]??8:8;
+   svg.querySelectorAll('.slv text').forEach(t=>{const w=t.getBBox().width*t.getScreenCTM().a/svg.getScreenCTM().a,r=room[t.textContent]??key;if(w+1.4>r)bad.push(t.textContent+' '+w.toFixed(1)+'/'+r);});
+   ok(`smart lock ${model}${at}: words fit, every fill exists`,!bad.length&&!miss.length,bad.concat(miss).join());
+   // nothing leaves the picture, also with the lever down
+   const o=lk({model,side},'open'),v=o.sr.querySelector('svg').getBoundingClientRect(),k=v.height/180,r=[...o.sr.querySelectorAll('.slv rect,.slv path,.slv circle')].filter(e=>!e.closest('defs')).map(e=>e.getBoundingClientRect());
+   const box=[Math.min(...r.map(x=>x.left-v.left)),Math.min(...r.map(x=>x.top-v.top)),Math.max(...r.map(x=>x.right-v.left)),Math.max(...r.map(x=>x.bottom-v.top))].map(x=>x/k);
+   ok(`smart lock ${model}${at}: stays inside the picture`,box[0]>=43&&box[1]>=5&&box[2]<=226&&box[3]<=184,box.map(x=>x.toFixed(0)).join());o.el.remove();
+   let more=0;c.el.addEventListener('hass-more-info',()=>more++);svg.dispatchEvent(new MouseEvent('click',{bubbles:true}));svg.querySelector('.slv-key,.slv-turn,.slv-lever').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+   ok(`smart lock ${model}${at}: tapping the drawing and its keys opens the details and calls nothing`,more===2&&!c.h.calls.length,more+' '+JSON.stringify(c.h.calls));c.el.remove();}
+  const f=new Set([...fins,undefined,'pink'].map(finish=>html({model,finish})));ok(`smart lock ${model}: ${fins.length} finishes, unknown one falls back to the first`,f.size===fins.length,f.size);
+  if(sides.length){const h=sides.map(side=>html({model,side}));ok(`smart lock ${model}: sides differ, ${sides[0]} is the default`,new Set(h).size===sides.length&&html({model})===h[0]&&html({model,side:'nope'})===h[0]);}
+  if(LEVER.includes(model)){const m=(s)=>{const c=lk({model},s),x=new DOMMatrix(getComputedStyle(c.sr.querySelector('.slv-lever')).transform).b;c.el.remove();return x;};ok(`smart lock ${model}: the lever goes down to open and stays put for locking`,m('open')>.2&&m('locking')===0&&m('locked')===0&&m('unlocked')===0,m('open'));}}
+ const ed=(cfg)=>{const e=document.createElement('appliance-smart-lock-card-editor');e.hass=hassOf([],'en');e.setConfig(cfg);document.getElementById('g').appendChild(e);const s=e.querySelector('ha-form').schema.flatMap(x=>x.schema?[x,...x.schema]:[x]);e.remove();return s;};
+ const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
+ let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
+ s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

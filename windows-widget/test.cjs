@@ -38,6 +38,7 @@ function fakeHa() {
         const result = { get_config: { language: "fr" }, "auth/current_user": { id: "u" }, "config/entity_registry/list_for_display": { entities: [{ ei: "sensor.p", di: "d1" }] } , ...ha.results }[m.type] ?? null;
         send({ id: m.id, type: "result", success: true, result });
         if (m.type === "subscribe_entities") {
+          if (ha.skipSnapshot) { ha.skipSnapshot = false; continue; }
           ha.push = (event) => send({ id: m.id, type: "event", event });
           ha.push({ a: { "sensor.p": { s: "5", a: { unit_of_measurement: "W", device_class: "power" }, lc: 1000 } } });
         }
@@ -69,6 +70,16 @@ async function main() {
   await new Promise((r) => { setTimeout(r, 60); });
   assert.equal(bad.status, "auth_invalid", "un jeton refusé n'est pas réessayé");
   bad.close();
+
+  ha.skipSnapshot = true;
+  const stalled = new HaClient(url, TOKEN, { retryDelays: [20], snapshotTimeout: 200 });
+  const statuses = [];
+  stalled.on("status", status => statuses.push(status));
+  stalled.connect();
+  await once(stalled, "ready", { signal: AbortSignal.timeout(3000) });
+  assert.deepEqual(statuses, ["connecting", "offline", "connecting", "online"]);
+  assert.equal(stalled.states["sensor.p"].state, "5");
+  stalled.close();
 
   const c = new HaClient(url, TOKEN, { retryDelays: [20], pingEvery: 50, pingTimeout: 50 });
   c.connect(); await once(c, "ready");

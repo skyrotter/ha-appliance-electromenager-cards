@@ -189,7 +189,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const pw = this._watts(c.entity_power);
       const known = [c.entity_status, c.entity_switch, c.entity_power, c.entity_co2, c.entity_pm25, c.entity_temp, c.entity_heater, c.entity_damper]
         .some((i) => i && this._ok(this._st(i)));
-      if (!known) return { st: 'unavailable', on: false, heating: false, damperOpen: false, spdPct: 0, co2: NaN, pm25: NaN, filterPct: NaN, alerts: [] };
+      const tc = window.applianceTemp ? window.applianceTemp(this._hass, c) : { conv: (v) => v, toC: (v) => v, unit: '°C' };
+      if (!known) return { st: 'unavailable', tc, tIn: NaN, tOut: NaN, recirc: false, filterBad: false, on: false, heating: false, damperOpen: false, spdPct: 0, co2: NaN, pm25: NaN, filterPct: NaN, alerts: [] };
 
       const rawSt = this._ok(s) ? String(s.state).toLowerCase().trim() : '';
       const isClim = s && /^climate\./.test(s.entity_id);
@@ -211,7 +212,6 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         else if (/^(on|open|opened|true|supply|fresh|outside|mixed)$/.test(dmpTxt)) damperOpen = true;
       }
 
-      const tc = window.applianceTemp ? window.applianceTemp(this._hass, c) : { conv: (v) => v, toC: (v) => v, unit: '°C' };
       const tIn = tc.conv(this._num(c.entity_temp), this._st(c.entity_temp));
       const tOut = tc.conv(this._num(c.entity_outdoor_temp), this._st(c.entity_outdoor_temp));
       const heatS = this._st(c.entity_heater);
@@ -298,7 +298,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const ov = r.getElementById('bzoledv'), os = r.getElementById('bzoleds');
       if (!isNaN(m.co2)) { ov.textContent = String(Math.round(m.co2)); os.textContent = 'ppm CO₂'; }
       else if (!isNaN(m.tIn)) { ov.textContent = `${this._fmt(m.tIn, 1)}°`; os.textContent = m.tc.unit; }
-      else { ov.textContent = m.on ? 'ON' : 'OFF'; os.textContent = ''; }
+      else { ov.textContent = m.st === 'unavailable' ? '—' : m.on ? 'ON' : 'OFF'; os.textContent = ''; }
 
       // Кнопки управления
       const pid = this._powerId(), ctr = r.getElementById('bzctrls');
@@ -313,6 +313,11 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         ctr._sig = sig;
         ctr.innerHTML = btns.map(([k, ic, lbl, on, ht]) => `<button class="${on ? 'on' : ''}${ht ? ' heat' : ''}" data-k="${k}" title="${esc(lbl)}" aria-label="${esc(lbl)}"><ha-icon icon="${ic}"></ha-icon><span>${esc(lbl)}</span></button>`).join('');
       }
+
+      const controls = { power: pid, heater: c.entity_heater, damper: c.entity_damper };
+      ctr.querySelectorAll('button').forEach(btn => {
+        btn.disabled = !this._ok(this._st(controls[btn.dataset.k]));
+      });
 
       const tgtS = this._st(c.entity_target_temp);
       const tgt = tgtS && /^climate\./.test(tgtS.entity_id) && tgtS.attributes?.temperature != null ? m.tc.conv(Number(tgtS.attributes.temperature), tgtS) : m.tc.conv(this._num(c.entity_target_temp), tgtS);

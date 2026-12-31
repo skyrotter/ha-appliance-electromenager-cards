@@ -42,9 +42,9 @@ function applyEntities(states, ev) {
 }
 
 class HaClient extends EventEmitter {
-  constructor(url, token, { retryDelays = [1000, 2000, 5000, 10000, 30000], pingEvery = 30000, pingTimeout = 10000 } = {}) {
+  constructor(url, token, { retryDelays = [1000, 2000, 5000, 10000, 30000], pingEvery = 30000, pingTimeout = 10000, snapshotTimeout = 15000 } = {}) {
     super();
-    Object.assign(this, { token, retryDelays, pingEvery, pingTimeout });
+    Object.assign(this, { token, retryDelays, pingEvery, pingTimeout, snapshotTimeout });
     this.wsUrl = wsUrl(url);
     this.states = {}; this.info = {}; this.status = "offline";
     this.pending = new Map(); this.seq = 0; this.tries = 0; this.closed = false;
@@ -67,6 +67,7 @@ class HaClient extends EventEmitter {
   _drop() {
     const ws = this.ws;
     this.ws = null;
+    this._firstStates?.(); this._firstStates = null;
     clearTimeout(this.openTimer); clearInterval(this.pingTimer);
     try { if (ws) ws.close(); } catch { /* déjà fermée */ }
     for (const p of this.pending.values()) { clearTimeout(p.timer); p.reject(new Error("Connexion à Home Assistant perdue")); }
@@ -91,7 +92,7 @@ class HaClient extends EventEmitter {
     } else if (m.type === "event" && m.id === this.subId) {
       const changed = applyEntities(this.states, m.event);
       if (this.ready) this.emit("states", changed);
-      else this._firstStates();
+      else this._firstStates?.();
     } else if (m.type === "result" || m.type === "pong") {
       const p = this.pending.get(m.id);
       if (!p) return;
@@ -111,8 +112,13 @@ class HaClient extends EventEmitter {
       this.call({ type: "config/entity_registry/list_for_display" }).catch(() => null),
       this.call({ type: "subscribe_entities" }, (id) => { this.subId = id; }),
     ]);
+    if (this.ws !== ws) return;
+    // L’abonnement peut être accepté sans que le premier état arrive.
+    this.openTimer = setTimeout(() => { if (this.ws === ws) this._drop(); }, this.snapshotTimeout);
     await first;
     if (this.ws !== ws) return;
+    clearTimeout(this.openTimer);
+    this._firstStates = null;
     const entities = {};
     for (const e of (registry && registry.entities) || []) {
       entities[e.ei] = { entity_id: e.ei, device_id: e.di, area_id: e.ai, platform: e.pl, name: e.en, translation_key: e.tk, display_precision: e.dp,
