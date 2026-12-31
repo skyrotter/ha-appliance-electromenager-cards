@@ -4051,7 +4051,9 @@
         "red": "Kırmızı çöp kutusu",
         "purple": "Mor çöp kutusu",
         "burgundy": "Bordo çöp kutusu",
-        "lime": "Fıstık yeşili çöp kutusu"
+        "lime": "Fıstık yeşili çöp kutusu",
+        "orange": "Turuncu çöp kutusu",
+        "pink": "Pembe çöp kutusu"
       },
       "bag": {
         "grey": "Gri poşet",
@@ -4063,7 +4065,9 @@
         "red": "Kırmızı poşet",
         "purple": "Mor poşet",
         "burgundy": "Bordo poşet",
-        "lime": "Fıstık yeşili poşet"
+        "lime": "Fıstık yeşili poşet",
+        "orange": "Turuncu poşet",
+        "pink": "Pembe poşet"
       },
       "bulky": "Büyük hacimli atık",
       "hazardous": "Tehlikeli atık",
@@ -4119,7 +4123,8 @@
         "full_color": "Tamamen renkli kutu",
         "language": "Dil",
         "entity_out": "“Çöp kutusu dışarıda” varlığı",
-        "out_state": "“Dışarıda” anlamına gelen durum (varsayılan: on)"
+        "out_state": "“Dışarıda” anlamına gelen durum (varsayılan: on)",
+        "body_color": "Gövde rengi"
       },
       "helpers": {
         "entity": "Sonraki toplamayı veren sensor, calendar veya input_datetime. Aşağıdaki programı kullanmak için boş bırakın.",
@@ -4138,7 +4143,11 @@
           "wheelie_bin": "Tekerlekli çöp kutusu",
           "bag": "Çöp poşeti",
           "bulky": "Büyük hacimli atık",
-          "hazardous": "Tehlikeli atık"
+          "hazardous": "Tehlikeli atık",
+          "uk_bin": "İngiliz çöp kutusu (240 l)",
+          "uk_bin_slim": "İngiliz çöp kutusu, dar (140 l)",
+          "food_caddy": "Yemek atığı kovası",
+          "recycling_box": "Geri dönüşüm kasası"
         },
         "weeks": {
           "all": "Her hafta",

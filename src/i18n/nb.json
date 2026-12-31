@@ -3042,7 +3042,9 @@
         "red": "Rød beholder",
         "purple": "Lilla beholder",
         "burgundy": "Burgunder beholder",
-        "lime": "Limegrønn beholder"
+        "lime": "Limegrønn beholder",
+        "orange": "Oransje beholder",
+        "pink": "Rosa beholder"
       },
       "bag": {
         "grey": "Grå sekk",
@@ -3054,7 +3056,9 @@
         "red": "Rød sekk",
         "purple": "Lilla sekk",
         "burgundy": "Burgunder sekk",
-        "lime": "Limegrønn sekk"
+        "lime": "Limegrønn sekk",
+        "orange": "Oransje sekk",
+        "pink": "Rosa sekk"
       },
       "bulky": "Grovavfall",
       "hazardous": "Farlig avfall",
@@ -3110,7 +3114,8 @@
         "full_color": "Helt farget beholder",
         "language": "Språk",
         "entity_out": "Enhet for «dunken er satt ut»",
-        "out_state": "Tilstand som betyr «satt ut» (standard: on)"
+        "out_state": "Tilstand som betyr «satt ut» (standard: on)",
+        "body_color": "Farge på beholderen"
       },
       "helpers": {
         "entity": "Sensor, kalender eller input_datetime med neste henting. La stå tomt for å bruke planen nedenfor.",
@@ -3129,7 +3134,11 @@
           "wheelie_bin": "Hjulbeholder",
           "bag": "Søppelsekk",
           "bulky": "Grovavfall",
-          "hazardous": "Farlig avfall"
+          "hazardous": "Farlig avfall",
+          "uk_bin": "Britisk hjulbeholder (240 l)",
+          "uk_bin_slim": "Britisk hjulbeholder, smal (140 l)",
+          "food_caddy": "Matavfallsbøtte",
+          "recycling_box": "Gjenvinningskasse"
         },
         "weeks": {
           "all": "Hver uke",

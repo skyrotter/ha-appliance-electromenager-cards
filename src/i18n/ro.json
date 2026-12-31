@@ -2872,7 +2872,9 @@
         "red": "Container roșu",
         "purple": "Container violet",
         "burgundy": "Container vișiniu",
-        "lime": "Container verde lime"
+        "lime": "Container verde lime",
+        "orange": "Container portocaliu",
+        "pink": "Container roz"
       },
       "bag": {
         "grey": "Sac gri",
@@ -2884,7 +2886,9 @@
         "red": "Sac roșu",
         "purple": "Sac violet",
         "burgundy": "Sac vișiniu",
-        "lime": "Sac verde lime"
+        "lime": "Sac verde lime",
+        "orange": "Sac portocaliu",
+        "pink": "Sac roz"
       },
       "bulky": "Deșeuri voluminoase",
       "hazardous": "Deșeuri periculoase",
@@ -2940,7 +2944,8 @@
         "full_color": "Container colorat integral",
         "language": "Limbă",
         "entity_out": "Entitate „pubela este scoasă”",
-        "out_state": "Stare care înseamnă „scos” (implicit: on)"
+        "out_state": "Stare care înseamnă „scos” (implicit: on)",
+        "body_color": "Culoarea corpului"
       },
       "helpers": {
         "entity": "Senzor, calendar sau input_datetime cu următoarea ridicare. Lasă gol pentru a folosi programul de mai jos.",
@@ -2959,7 +2964,11 @@
           "wheelie_bin": "Container cu roți",
           "bag": "Sac de gunoi",
           "bulky": "Deșeuri voluminoase",
-          "hazardous": "Deșeuri periculoase"
+          "hazardous": "Deșeuri periculoase",
+          "uk_bin": "Container britanic (240 l)",
+          "uk_bin_slim": "Container britanic, îngust (140 l)",
+          "food_caddy": "Găleată pentru resturi alimentare",
+          "recycling_box": "Ladă pentru reciclare"
         },
         "weeks": {
           "all": "În fiecare săptămână",

@@ -3986,7 +3986,9 @@
         "red": "Contentor vermelho",
         "purple": "Contentor roxo",
         "burgundy": "Contentor bordeaux",
-        "lime": "Contentor verde-lima"
+        "lime": "Contentor verde-lima",
+        "orange": "Contentor laranja",
+        "pink": "Contentor cor-de-rosa"
       },
       "bag": {
         "grey": "Saco cinzento",
@@ -3998,7 +4000,9 @@
         "red": "Saco vermelho",
         "purple": "Saco roxo",
         "burgundy": "Saco bordeaux",
-        "lime": "Saco verde-lima"
+        "lime": "Saco verde-lima",
+        "orange": "Saco laranja",
+        "pink": "Saco cor-de-rosa"
       },
       "bulky": "Resíduos volumosos",
       "hazardous": "Resíduos perigosos",
@@ -4054,7 +4058,8 @@
         "full_color": "Contentor totalmente colorido",
         "language": "Idioma",
         "entity_out": "Entidade «contentor na rua»",
-        "out_state": "Estado que significa «na rua» (predefinição: on)"
+        "out_state": "Estado que significa «na rua» (predefinição: on)",
+        "body_color": "Cor do corpo"
       },
       "helpers": {
         "entity": "Sensor, calendário ou input_datetime com a próxima recolha. Deixe vazio para usar o horário abaixo.",
@@ -4073,7 +4078,11 @@
           "wheelie_bin": "Contentor com rodas",
           "bag": "Saco do lixo",
           "bulky": "Resíduos volumosos",
-          "hazardous": "Resíduos perigosos"
+          "hazardous": "Resíduos perigosos",
+          "uk_bin": "Contentor britânico (240 l)",
+          "uk_bin_slim": "Contentor britânico estreito (140 l)",
+          "food_caddy": "Balde de restos alimentares",
+          "recycling_box": "Caixa de reciclagem"
         },
         "weeks": {
           "all": "Todas as semanas",

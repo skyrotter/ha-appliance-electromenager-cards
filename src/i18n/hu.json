@@ -3140,7 +3140,9 @@
         "red": "Piros kuka",
         "purple": "Lila kuka",
         "burgundy": "Bordó kuka",
-        "lime": "Lime zöld kuka"
+        "lime": "Lime zöld kuka",
+        "orange": "Narancssárga kuka",
+        "pink": "Rózsaszín kuka"
       },
       "bag": {
         "grey": "Szürke zsák",
@@ -3152,7 +3154,9 @@
         "red": "Piros zsák",
         "purple": "Lila zsák",
         "burgundy": "Bordó zsák",
-        "lime": "Lime zöld zsák"
+        "lime": "Lime zöld zsák",
+        "orange": "Narancssárga zsák",
+        "pink": "Rózsaszín zsák"
       },
       "bulky": "Lomhulladék",
       "hazardous": "Veszélyes hulladék",
@@ -3208,7 +3212,8 @@
         "full_color": "Teljesen színes kuka",
         "language": "Nyelv",
         "entity_out": "„A kuka kint van” entitás",
-        "out_state": "A „kint” jelentésű állapot (alapértelmezett: on)"
+        "out_state": "A „kint” jelentésű állapot (alapértelmezett: on)",
+        "body_color": "A tartály színe"
       },
       "helpers": {
         "entity": "Érzékelő, naptár vagy input_datetime a következő szállítással. Hagyd üresen az alábbi ütemezés használatához.",
@@ -3227,7 +3232,11 @@
           "wheelie_bin": "Görgős kuka",
           "bag": "Szemeteszsák",
           "bulky": "Lomhulladék",
-          "hazardous": "Veszélyes hulladék"
+          "hazardous": "Veszélyes hulladék",
+          "uk_bin": "Brit kuka (240 l)",
+          "uk_bin_slim": "Brit kuka, keskeny (140 l)",
+          "food_caddy": "Ételhulladék-vödör",
+          "recycling_box": "Újrahasznosító láda"
         },
         "weeks": {
           "all": "Minden hét",

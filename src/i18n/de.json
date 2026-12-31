@@ -3481,7 +3481,9 @@
         "red": "Rote Tonne",
         "purple": "Violette Tonne",
         "burgundy": "Bordeauxrote Tonne",
-        "lime": "Hellgrüne Tonne"
+        "lime": "Hellgrüne Tonne",
+        "orange": "Orange Tonne",
+        "pink": "Rosa Tonne"
       },
       "bag": {
         "grey": "Grauer Sack",
@@ -3493,7 +3495,9 @@
         "red": "Roter Sack",
         "purple": "Violetter Sack",
         "burgundy": "Bordeauxroter Sack",
-        "lime": "Hellgrüner Sack"
+        "lime": "Hellgrüner Sack",
+        "orange": "Oranger Sack",
+        "pink": "Rosa Sack"
       },
       "bulky": "Sperrmüll",
       "hazardous": "Schadstoffmobil",
@@ -3549,7 +3553,8 @@
         "full_color": "Komplett eingefärbte Tonne",
         "language": "Sprache",
         "entity_out": "Entität „Tonne steht draußen“",
-        "out_state": "Zustand für „draußen“ (Standard: on)"
+        "out_state": "Zustand für „draußen“ (Standard: on)",
+        "body_color": "Farbe des Behälters"
       },
       "helpers": {
         "entity": "Sensor, Kalender oder input_datetime mit der nächsten Abholung. Leer lassen, um den Plan unten zu verwenden.",
@@ -3568,7 +3573,11 @@
           "wheelie_bin": "Mülltonne",
           "bag": "Müllsack",
           "bulky": "Sperrmüll",
-          "hazardous": "Schadstoffmobil"
+          "hazardous": "Schadstoffmobil",
+          "uk_bin": "Britische Mülltonne (240 l)",
+          "uk_bin_slim": "Britische Mülltonne, schmal (140 l)",
+          "food_caddy": "Bioabfalleimer",
+          "recycling_box": "Wertstoffbox"
         },
         "weeks": {
           "all": "Jede Woche",
