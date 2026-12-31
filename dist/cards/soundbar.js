@@ -50,7 +50,7 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
 .ctl button ha-icon{--mdc-icon-size:18px;flex:none}
 .ctl button:hover{filter:brightness(1.12)}.ctl button:disabled{opacity:.4;cursor:default;filter:none}
 .ctl button.on{background:color-mix(in srgb,var(--sb-c) 28%,var(--secondary-background-color))}
-.vol{display:flex;align-items:center;gap:8px;margin-top:6px}.vol.hide{display:none}.vol ha-icon{--mdc-icon-size:18px;flex:none;color:var(--secondary-text-color)}
+.vol{display:flex;min-height:18px;align-items:center;gap:8px;margin-top:6px}.vol.hide{display:none}.vol ha-icon{--mdc-icon-size:18px;flex:none;color:var(--secondary-text-color)}
 .vol input{flex:1;min-width:0;margin:0;accent-color:var(--sb-c)}.vol .vv{flex:none;min-width:3.2em;text-align:right;font-size:12px;font-variant-numeric:tabular-nums;color:var(--primary-text-color)}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:6px;margin-top:6px}
 .tile{box-sizing:border-box;display:flex;flex-direction:column;background:var(--ac-tile-bg,rgba(127,127,127,.09));border-radius:10px;padding:5px 7px;min-width:0;overflow:hidden;text-align:center;cursor:pointer}

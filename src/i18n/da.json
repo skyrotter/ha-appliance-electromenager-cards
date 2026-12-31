@@ -1,4 +1,7 @@
 {
+  "loader": {
+    "retry": "Indlæsning mislykkedes. Prøv igen"
+  },
   "common": {
     "wm_weighing": "Vejer vasketøjet",
     "wm_detergent": "Doserer vaskemiddel",

@@ -103,6 +103,7 @@ class ApplianceCardBase extends HTMLElement {
     if (!dvIds(config).length && !["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5"].some((f) => config[f]) && !(Array.isArray(config.outlets) && config.outlets.some((i) => typeof i === "string" && i)) && !basketList(config).length) {
       throw new Error(tr(undefined, "err_need_entity"));
     }
+    this._clearConfirmation();
     this._cfgIn = { ...config };
     this._dv = deviceFill(deviceRules(this.constructor.kind), this._cfgIn, this._hass || dvPage());
     this._config = autonotifyFill(this.constructor.kind, this._dv.cfg, this._hass, this._cfgIn);
@@ -144,6 +145,7 @@ class ApplianceCardBase extends HTMLElement {
 
   connectedCallback() {
     ACTIVE_BASE_CARDS.add(this);
+    if (this._hass && this._config && this._lastKey === null) this._update(true);
     if (OFFSCREEN_OBSERVER) OFFSCREEN_OBSERVER.observe(this);
     // keep LCD clock / countdown fresh even when no entity changes (skip while tab/screen is hidden)
     this._tick = setInterval(() => { if (!document.hidden && this._hass && this._config) this._update(false); }, 20000);
@@ -153,6 +155,8 @@ class ApplianceCardBase extends HTMLElement {
   }
   // une relecture programmée (_cycResume) reste en attente et repart au retour de la carte ; sinon plus rien n'est en cours
   disconnectedCallback() {
+    this._clearConfirmation();
+    this._lastKey = null;
     ACTIVE_BASE_CARDS.delete(this);
     if (OFFSCREEN_OBSERVER) OFFSCREEN_OBSERVER.unobserve(this);
     this.removeAttribute("offscreen");
@@ -359,20 +363,54 @@ class ApplianceCardBase extends HTMLElement {
     this.dispatchEvent(new CustomEvent("hass-action", { detail: { config: { entity: dflt, tap_action: typeof a === "string" ? { action: a } : a }, action: "tap" }, bubbles: true, composed: true }));
   }
 
-  // marche / arrêt de la prise ; un arrêt protégé (cycle en cours…) demande un 2e clic dans les 4 s
+  _clearConfirmation() {
+    clearTimeout(this._confirmTimer);
+    this._confirmTimer = null;
+    this._confirmKey = null;
+    this._confirmUntil = 0;
+  }
+
+  // Une prise « unknown » peut rester ainsi jusqu'à sa première commande.
+  _switchTargets(sw) {
+    return (sw.outlets || [sw.id]).filter(id => {
+      const entity = this._hass.states[id];
+      return entity && String(entity.state).trim().toLowerCase() !== "unavailable";
+    });
+  }
+
+  // Le consentement porte sur les mêmes prises disponibles dans le même état.
+  _switchKey(sw) {
+    const targets = this._switchTargets(sw);
+    return targets.length ? JSON.stringify(targets.map(id => [id, this._hass.states[id].state])) : null;
+  }
+
+  _arming(sw) {
+    sw.key = this._switchKey(sw);
+    if (!sw.guarded || !sw.key || sw.key !== this._confirmKey || Date.now() >= this._confirmUntil) {
+      if (this._confirmKey) this._clearConfirmation();
+      return false;
+    }
+    return true;
+  }
+
   _toggleSw() {
     const sw = this._sw, hass = this._hass;
-    if (!sw || !hass) return;
-    if (sw.guarded && !(this._confirmUntil && Date.now() < this._confirmUntil)) {
-      this._confirmUntil = Date.now() + 4000;
-      this._render(this._compute());
-      clearTimeout(this._confirmTimer);
-      this._confirmTimer = setTimeout(() => { this._confirmUntil = 0; if (this._hass) this._render(this._compute()); }, 4100);
+    if (!sw || !hass || !this.isConnected || !sw.key || sw.key !== this._switchKey(sw)) {
+      this._clearConfirmation();
       return;
     }
-    this._confirmUntil = 0;
-    clearTimeout(this._confirmTimer);
-    if (sw.outlets) { hass.callService("homeassistant", sw.on ? "turn_off" : "turn_on", { entity_id: sw.outlets }); return; }
+    if (sw.guarded && !this._arming(sw)) {
+      this._confirmKey = sw.key;
+      this._confirmUntil = Date.now() + 4000;
+      this._confirmTimer = setTimeout(() => {
+        this._clearConfirmation();
+        if (this.isConnected && this._hass) this._render(this._compute());
+      }, 4000);
+      this._render(this._compute());
+      return;
+    }
+    this._clearConfirmation();
+    if (sw.outlets) { hass.callService("homeassistant", sw.on ? "turn_off" : "turn_on", { entity_id: this._switchTargets(sw) }); return; }
     const dom = domainOf(sw.id);
     hass.callService(["switch", "input_boolean", "light", "fan", "humidifier"].includes(dom) ? dom : "homeassistant", "toggle", { entity_id: sw.id });
   }

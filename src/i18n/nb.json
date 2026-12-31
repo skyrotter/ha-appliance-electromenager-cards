@@ -1,4 +1,7 @@
 {
+  "loader": {
+    "retry": "Innlasting mislyktes. Prøv igjen"
+  },
   "common": {
     "wm_weighing": "Veier tøyet",
     "wm_detergent": "Måler opp vaskemiddel",

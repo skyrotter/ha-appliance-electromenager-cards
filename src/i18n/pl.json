@@ -1,4 +1,7 @@
 {
+  "loader": {
+    "retry": "Ładowanie nie powiodło się. Spróbuj ponownie"
+  },
   "common": {
     "wm_weighing": "Ważenie prania",
     "wm_detergent": "Odmierzanie detergentu",

@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 /*
- * Builds dist/ from src/. Two parts:
- *  - dist/ha-appliance-electromenager-cards.js: the 26 core cards (one shared
+ * Builds dist/ from src/. Photo packs live in dist/assets/.
+ *  - dist/ha-appliance-electromenager-cards.js: the core cards (one shared
  *    IIFE: version, i18n, illustrations, definitions, helpers, base class,
  *    editor, style, register) plus a small loader.
- *  - dist/cards/<name>.js: the 58 extra cards (aquarium, linky, battery...),
+ *  - dist/cards/<name>.js: the extra cards (aquarium, linky, battery...),
  *    each self-contained and loaded lazily (dynamic import()) by that loader
  *    instead of being concatenated into the main file. HACS installs the
  *    whole dist/ tree (not just hacs.json's "filename"), so the chunks are
- *    fetched like any other file; this just saves parsing/evaluating all 58
+ *    fetched like any other file; this just saves parsing/evaluating all
  *    of them on every dashboard that only uses a handful.
  *
  *   node build.js           write dist/
@@ -114,7 +114,7 @@ for (const l of langs.filter((l) => l !== "en")) {
   }
   for (const ns of Object.keys(i18n[l]).filter((ns) => !(ns in i18n.en))) warn(`${l}.json: namespace "${ns}" not in en.json`);
 }
-const usedI18n = new Set();
+const usedI18n = new Set(["loader"]); // Used directly by the lazy loader.
 // substitutes every /*@i18n <section>*/{} marker found in `text` (core file or one card chunk)
 const substituteI18n = (text) => text.replace(/^([ \t]*)(.*?)\/\*@i18n (\w+)\*\/\{\}/gm, (_, indent, before, ns) => {
   if (!i18n.en[ns]) throw new Error(`namespace "${ns}" missing from src/i18n/en.json`);
@@ -254,6 +254,16 @@ const bootstrap = `
   w.__acAssets = w.__acAssets || {};
   const BLANK = "data:image/webp;base64,UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoBAAEAAwA0JaQAA3AA/vuUAAA=";
   const roots = new Set();
+  const weakRoots = typeof WeakRef === "function";
+  let reducedSheet;
+  function respectMotion(sr) {
+    if (!("adoptedStyleSheets" in sr) || typeof CSSStyleSheet === "undefined" || !CSSStyleSheet.prototype.replaceSync) return;
+    if (!reducedSheet) {
+      reducedSheet = new CSSStyleSheet();
+      reducedSheet.replaceSync("@media (prefers-reduced-motion: reduce) { :host(:not([ac-force-motion])) *, :host(:not([ac-force-motion])) *::before, :host(:not([ac-force-motion])) *::after { animation:none!important; transition:none!important; } }");
+    }
+    sr.adoptedStyleSheets = [...sr.adoptedStyleSheets, reducedSheet];
+  }
   const RE_AC = /#ac:([^:]+):(\\d+)$/;
   const hydrateRoot = (root, onlyGroup) => {
     if (!root) return;
@@ -274,7 +284,11 @@ const bootstrap = `
     }
   };
   w.__acHydrateRoot = (root) => hydrateRoot(root);
-  w.__acHydrateAssets = (group) => { roots.forEach((r) => hydrateRoot(r, group)); };
+  w.__acHydrateAssets = (group) => { roots.forEach(ref => {
+    const sr = weakRoots ? ref.deref() : ref;
+    if (sr) hydrateRoot(sr, group);
+    else roots.delete(ref);
+  }); };
   w.__acImg = (group, idx) => {
     const arr = w.__acAssets[group];
     return (arr && arr[idx]) ? arr[idx] : \`\${BLANK}#ac:\${group}:\${idx}\`;
@@ -288,7 +302,8 @@ const bootstrap = `
     Element.prototype.attachShadow = function (init) {
       const sr = origAttach.call(this, init);
       if (this.localName && (this.localName.startsWith("appliance-") || this.localName.startsWith("ac-impl-appliance-"))) {
-        roots.add(sr);
+        roots.add(weakRoots ? new WeakRef(sr) : sr);
+        respectMotion(sr);
         if (typeof MutationObserver !== "undefined") {
           let pending = false;
           new MutationObserver(() => {
@@ -320,6 +335,7 @@ const loader = `
 (async () => {
   const w = window;
   const base = import.meta.url;
+  const retryLabels = ${JSON.stringify(Object.fromEntries(langs.map(l => [l, i18n[l].loader?.retry || i18n.en.loader.retry])))};
   const TAG_TO_CHUNK = ${JSON.stringify(tagToChunk)};
   const FORM_TAGS = new Set(${JSON.stringify(formTags)});
   const ALL_CHUNKS = ${JSON.stringify(standaloneNames)};
@@ -490,17 +506,30 @@ const loader = `
             constructor() {
               super();
               this._cfg = null; this._h = null; this._impl = null;
-              loadChunk(chunkName);
-              onReal(k, (Cls) => this._mount(Cls));
-              // chargement définitivement échoué : un message au lieu d'une carte vide ; un clic, le retour sur l'onglet ou le réseau relancent
-              w.addEventListener("appliance-chunk-failed", (e) => { if (e.detail === chunkName && !this._impl) this._failed(); });
-              w.addEventListener("appliance-chunk-retry", () => { if (!this._impl && this._bad) this._retry(); });
+              this._mountHandler = Cls => this._mount(Cls);
+              this._failHandler = e => { if (e.detail === chunkName && !this._impl) this._failed(); };
+              this._retryHandler = () => { if (!this._impl && this._bad) this._retry(); };
             }
+            _unsubscribe() {
+              if (!this._waiting) return;
+              this._waiting = false;
+              w.removeEventListener("appliance-chunk-failed", this._failHandler);
+              w.removeEventListener("appliance-chunk-retry", this._retryHandler);
+              const list = PENDING.get(k);
+              if (list) {
+                const index = list.indexOf(this._mountHandler);
+                if (index >= 0) list.splice(index, 1);
+                if (!list.length) PENDING.delete(k);
+              }
+            }
+            disconnectedCallback() { this._unsubscribe(); }
             _failed() {
               this._bad = true;
-              const c = document.createElement("div");
+              const c = document.createElement("button");
+              c.type = "button";
               c.style.cssText = "padding:14px 16px;border-radius:12px;background:var(--card-background-color,#222);color:var(--secondary-text-color,#999);font:13px/1.4 var(--paper-font-body1_-_font-family,sans-serif);cursor:pointer";
-              c.textContent = "\u26A0 " + k + " : chargement impossible. Touche pour r\u00e9essayer.";
+              const lang = this._h?.locale?.language || this._h?.language || navigator.language;
+              c.textContent = k + " — " + retryLabels[w.applianceResolveLanguage(retryLabels, lang)];
               c.addEventListener("click", () => this._retry());
               this.replaceChildren(c);
             }
@@ -513,6 +542,15 @@ const loader = `
               loadChunk(chunkName);
             }
             connectedCallback() {
+              if (!this._impl) {
+                if (REAL[k]) return this._mount(REAL[k]);
+                this._waiting = true;
+                w.addEventListener("appliance-chunk-failed", this._failHandler);
+                w.addEventListener("appliance-chunk-retry", this._retryHandler);
+                onReal(k, this._mountHandler);
+                loadChunk(chunkName);
+                return;
+              }
               if (this._impl && this._impl.parentNode !== this) {
                 this.style.display = "block";
                 this.style.height = "100%";
@@ -520,6 +558,8 @@ const loader = `
               }
             }
             _mount(Cls) {
+              this._unsubscribe();
+              this._bad = false;
               if (!this._impl) this._impl = new Cls();
               if (this.isConnected && this._impl.parentNode !== this) {
                 this.style.display = "block";
@@ -612,9 +652,9 @@ if (process.argv.includes("--check")) {
     if (!upToDate(path.join(ASSETS_DIR, `${g}.js`), assetChunks[g])) { ok = false; console.error(`dist/assets/${g}.js is out of date.`); }
   }
   // dist/cards/ and dist/assets/ must not contain anything stale from a renamed/removed card
-  const extra = fs.existsSync(CARDS_DIR) ? fs.readdirSync(CARDS_DIR).filter((f) => !chunkNames.includes(path.basename(f, ".js"))) : [];
+  const extra = fs.existsSync(CARDS_DIR) ? fs.readdirSync(CARDS_DIR).filter((f) => !f.endsWith(".js") || !chunkNames.includes(f.slice(0, -3))) : [];
   for (const f of extra) { ok = false; console.error(`dist/cards/${f} is not built by build.js (stale file?).`); }
-  const extraAssets = fs.existsSync(ASSETS_DIR) ? fs.readdirSync(ASSETS_DIR).filter((f) => !assetNames.includes(path.basename(f, ".js"))) : [];
+  const extraAssets = fs.existsSync(ASSETS_DIR) ? fs.readdirSync(ASSETS_DIR).filter((f) => !f.endsWith(".js") || !assetNames.includes(f.slice(0, -3))) : [];
   for (const f of extraAssets) { ok = false; console.error(`dist/assets/${f} is not built by build.js (stale file?).`); }
   if (!ok) { console.error("run `node build.js` and commit the result."); process.exit(1); }
   console.log(`dist/ is up to date: ${NAME} + ${chunkNames.length} chunks + ${assetNames.length} assets (${langs.join(", ")}).`);
