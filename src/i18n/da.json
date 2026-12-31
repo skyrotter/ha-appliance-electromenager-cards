@@ -818,6 +818,9 @@
     "emptying": "Tømmer"
   },
   "robot_mower": {
+    "leaving": "Forlader stationen",
+    "unknown": "Ukendt",
+    "unavailable": "Utilgængelig",
     "name": "Robotplæneklipper",
     "battery": "Batteri",
     "area": "Areal",

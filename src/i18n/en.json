@@ -818,6 +818,9 @@
     "emptying": "Emptying"
   },
   "robot_mower": {
+    "leaving": "Leaving dock",
+    "unknown": "Unknown",
+    "unavailable": "Unavailable",
     "name": "Robot mower",
     "battery": "Battery",
     "area": "Area",

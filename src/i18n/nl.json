@@ -818,6 +818,9 @@
     "emptying": "Aan het legen"
   },
   "robot_mower": {
+    "leaving": "Verlaat laadstation",
+    "unknown": "Onbekend",
+    "unavailable": "Niet beschikbaar",
     "name": "Robotmaaier",
     "battery": "Batterij",
     "area": "Oppervlakte",

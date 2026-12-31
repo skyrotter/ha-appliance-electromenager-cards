@@ -818,6 +818,9 @@
     "emptying": "Ürítés"
   },
   "robot_mower": {
+    "leaving": "Elhagyja a dokkolót",
+    "unknown": "Ismeretlen",
+    "unavailable": "Nem elérhető",
     "name": "Robotfűnyíró",
     "battery": "Akkumulátor",
     "area": "Terület",

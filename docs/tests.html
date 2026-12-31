@@ -4118,6 +4118,46 @@ await (async()=>{const tk=()=>new Promise(r=>setTimeout(r,30));
  const d=card('robot-mower-solo',{entity:'lawn_mower.n'},st('mowing')),i=card('robot-mower-solo',{entity:'lawn_mower.n',model:'navimow_i105',image:'/local/x.png'},st('mowing')),u=card('robot-mower-solo',{entity:'lawn_mower.n',model:'default'},st('error'));
  ok('robot mower: drawing by default, own image first (#1072)',!d.sr.querySelector('.photo,#svg image')&&!!d.sr.querySelector('.clip')&&i.sr.querySelectorAll('#svg image').length===1&&!i.sr.querySelector('.photo')&&!u.sr.querySelector('.photo')&&u.sr.getElementById('err').textContent==='Erreur');[d,i,u].forEach(x=>x.el.remove());
  const f=customElements.get('appliance-robot-mower-solo-card').getConfigForm();ok('robot mower: new options in the editor (#1072)',['model','entity_progress','entity_zone','entity_error'].every(k=>{const s=f.schema.find(x=>x.name===k);return s&&f.computeLabel(s)&&!/^entity/i.test(f.computeLabel(s));}));}
+// Automower: a parked machine need not be charging, and leaving the dock is not cutting.
+{
+ const models=['husqvarna_405x','husqvarna_415x','husqvarna_430x_nera','husqvarna_450x_nera'];
+ const config={entity:'lawn_mower.h',entity_battery:'sensor.b',entity_charging:'binary_sensor.c',entity_leaving:'binary_sensor.l',entity_rain:'binary_sensor.r'};
+ const states=(s,b=60,ch='off',l='off',r='off')=>[mk('lawn_mower.h',s),mk('sensor.b',b),mk('binary_sensor.c',ch),mk('binary_sensor.l',l),mk('binary_sensor.r',r)];
+ const form=customElements.get('appliance-robot-mower-solo-card').getConfigForm();
+ const opts=form.schema.find(s=>s.name==='model').selector.select.options;
+ ok('Automower: editor models and binary sensors',models.every(m=>opts.some(o=>o.value===m))&&['entity_leaving','entity_charging'].every(k=>{
+   const f=form.schema.find(s=>s.name===k);return f&&f.selector.entity.domain==='binary_sensor'&&!/^entity/.test(form.computeLabel(f));
+ }));
+ for(const model of models)for(const layout of ['default','compact']){
+   const c=card('robot-mower-solo',{...config,model,layout},states('docked'),'en'),q=s=>c.sr.querySelector(s),svg=q('#svg');
+   const test=(n,v)=>ok('Automower '+model+' '+layout+' '+n,!!v);
+   const update=(...args)=>{c.el.hass=hassOf(states(...args),'en');};
+   const visible=s=>getComputedStyle(q(s)).display!=='none';
+   const hull=q('.am-edge'),shape=hull?.getAttribute('d'),box=svg.getAttribute('viewBox');
+   test('docked',shape&&svg.matches('.automower.docked')&&visible('.am-home')&&!visible('.am-charge'));
+   update('docked',50,'on');
+   test('charging',visible('.am-charge')&&!visible('.am-home')&&Number(q('.am-level').getAttribute('width'))===11.5);
+   update('mowing',77,'off','on');
+   test('leaving',visible('.am-leave')&&getComputedStyle(q('.am-grass')).opacity==='0'&&c.sr.textContent.includes('Leaving dock'));
+   update('mowing',77,'off','off','on');
+   test('mowing in rain',svg.matches('.mowing.raining')&&visible('.rain')&&!visible('.am-leave')&&getComputedStyle(q('.am-grass')).animationName==='scatter');
+   update('returning');
+   test('returning',visible('.am-home')&&getComputedStyle(q('.am-tyre')).animationName==='tread'&&!visible('.rain'));
+   update('paused');
+   test('paused',visible('.am-pause')&&getComputedStyle(q('.am-tyre')).animationName==='none');
+   update('error');
+   test('error',visible('.am-alert')&&c.sr.getElementById('err').textContent==='Error');
+   update('idle','unknown');
+   test('idle, battery missing',svg.matches('.idle')&&!visible('.am-battery')&&!visible('.am-alert'));
+   update('unavailable',99,'on','on');
+   test('offline',visible('.am-away')&&!visible('.am-battery')&&!visible('.am-charge'));
+   c.el.hass=hassOf([],'en');
+   test('removed entity, same shape',q('#svg')===svg&&q('.am-edge')===hull&&hull.getAttribute('d')===shape&&svg.getAttribute('viewBox')===box&&svg.matches('.unavailable'));
+   c.el.remove();
+ }
+ const i=card('robot-mower-solo',{...config,model:models[0],image:'/local/mower.png'},states('mowing'));
+ ok('Automower: custom image wins',!!i.sr.querySelector('image.uimg')&&!i.sr.querySelector('.am-edge'));i.el.remove();
+}
 // détecteur d'ouverture : fenêtre à deux vantaux (#1061)
 {const X=(cfg,st)=>{const c=card('door-sensor',{model:'double_window',entity:'binary_sensor.a',animations:false,...cfg},Object.entries({a:'off',b:'off',...st}).map(([k,v])=>mk('binary_sensor.'+k,v)));const q=s=>[...c.sr.querySelectorAll(s)],r={a:c.el._a,b:c.el._b||0,led:q('.led').map(e=>e.dataset.leaf+(e.classList.contains('shut')?'-':'')).join(),rain:!!q('#dsrain').length,cls:c.sr.querySelector('ha-card').className,n:q('#dsscene polygon').length};c.el.remove();return r;};
  const two={side:'left',entities:[{entity:'binary_sensor.b',side:'right'}]},v=[X({},{}),X({},{a:'on'}),X(two,{a:'on'}),X(two,{b:'on'}),X(two,{a:'on',b:'on'}),X({side:'left'},{a:'on'}),X({entities:[{entity:'binary_sensor.b',side:'left'}]},{a:'on'}),X({entities:['binary_sensor.b']},{b:'on'})];

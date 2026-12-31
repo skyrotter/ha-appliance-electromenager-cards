@@ -818,6 +818,9 @@
     "emptying": "Entleert"
   },
   "robot_mower": {
+    "leaving": "Verlässt die Ladestation",
+    "unknown": "Unbekannt",
+    "unavailable": "Nicht verfügbar",
     "name": "Mähroboter",
     "battery": "Akku",
     "area": "Fläche",
