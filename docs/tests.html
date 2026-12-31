@@ -4766,6 +4766,28 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  c=el(0,{},'off'); ok('eletta off: dark screen, empty glass',has(c,'st-off')&&op(c,'.cf-dark')>.8&&/ 43\)$/.test(y(c)),[c.wrap.className,op(c,'.cf-dark'),y(c)].join(' '));
  ok('eletta aliases',['Eletta Explore','eletta','ECAM450'].every(style=>el(0,{style}).sr.querySelector('.s-eletta'))&&!!el(0,{style:'latte'}).sr.querySelector('.s-latte')&&!!el(0,{style:'e61'}).sr.querySelector('.s-e61'));
 }
+// mode extérieur de la carte climat (#1145)
+{ const TT=(v,u='°C')=>mk('sensor.t',v,{unit_of_measurement:u,device_class:'temperature'}),HH=(v)=>mk('sensor.h',v,{unit_of_measurement:'%',device_class:'humidity'});
+ const o=(t,h=85,x={},more=[])=>card('room-climate',{entity_temperature:'sensor.t',entity_humidity:'sensor.h',outdoor_mode:true,...x},[TT(t),HH(h),...more]);
+ const chip=(c)=>c.sr.getElementById('chip').textContent, notes=(c)=>c.sr.getElementById('notes').textContent;
+ const got=[-3,0,0.1,9.9,10,19.9,20,29.9,30].map(t=>chip(o(t))).join(',');
+ ok('outdoor mode: badge by temperature',got==='Gel,Gel,Froid,Froid,Doux,Doux,Chaud,Chaud,Très chaud',got);
+ const full={entity_outdoor_temperature:'sensor.o',entity_outdoor_humidity:'sensor.oh',entity_window:'binary_sensor.w',entity_climate:'climate.c'},ext=[mk('sensor.o',2,{unit_of_measurement:'°C'}),mk('sensor.oh',20),mk('binary_sensor.w','on'),mk('climate.c','heat',{temperature:20,hvac_action:'heating'})];
+ c=o(26,90,full,ext); const inside=o(26,90,{...full,outdoor_mode:false},ext);
+ ok('outdoor mode: no room advice, window, outside line or thermostat',notes(c)===''&&c.sr.getElementById('win').hidden&&c.sr.getElementById('meta').textContent===''&&c.sr.getElementById('clim').hidden,notes(c)+c.sr.getElementById('meta').textContent);
+ ok('outdoor mode off: room features unchanged',notes(inside)!==''&&!inside.sr.getElementById('win').hidden&&!inside.sr.getElementById('clim').hidden&&inside.sr.getElementById('meta').textContent!=='',notes(inside));
+ ok('outdoor mode: dew point without "room", default name',/^Rosée /.test(c.sr.getElementById('meta2').textContent)&&c.sr.getElementById('name').textContent==='Extérieur',c.sr.getElementById('meta2').textContent);
+ c=o(-12,85,{alert_temp_min:-10}); ok('outdoor mode: own alerts kept',c.sr.querySelector('ha-card').classList.contains('alert')&&/Trop froid/.test(notes(c)),notes(c));
+ const ring=(t,x)=>parseFloat(o(t,50,{variant:'gauge',...x}).sr.getElementById('ra').style.strokeDasharray);
+ ok('outdoor mode: rings from -20 to 45 °C',Math.abs(ring(-7)-20)<.2&&Math.abs(ring(12.5)-50)<.2&&ring(-7,{outdoor_mode:false})===3,[ring(-7),ring(12.5)].join());
+ c=o(-20,50,{variant:'thermometer'}); const y0=+c.sr.getElementById('tf').getAttribute('y'),y1=+o(45,50,{variant:'thermometer'}).sr.getElementById('tf').getAttribute('y'); ok('outdoor mode: thermometer scale',y0===196&&y1===22,y0+' '+y1);
+ for(const v of ['standard','gauge','gradient','minimal','lcd','tile','thermometer','gradient_ring','double_ring','dial','neon','bars','netatmo','shelly','tado_v3','tado_x','nest','display_rect','display_round','vaillant_sensocomfort']){ let e='';try{c=o(-8.4,88,{variant:v});}catch(x){e=x.message} ok('outdoor mode: style '+v,!e&&c.sr.querySelector('ha-card').classList.contains('o-frost')&&!/NaN|undefined/.test(c.sr.querySelector('ha-card').innerHTML.replace(/data:image[^"]*/g,'')),e); }
+ c=card('room-climate',{outdoor_mode:true,variant:'dial',entity_outdoor_temperature:'sensor.t',entity_outdoor_humidity:'sensor.h',temperature_unit:'F'},[TT(-10),HH(80)]); ok('outdoor mode: outdoor sensors alone, °F',c.sr.getElementById('t').textContent==='14,0'&&chip(c)==='Gel'&&!c.sr.getElementById('zt').getAttribute('d'),c.sr.getElementById('t').textContent);
+ c=o('unavailable',50); ok('outdoor mode: humidity only, no badge',chip(c)===''&&c.sr.getElementById('chip').classList.contains('hide'),chip(c));
+ const ed=document.createElement('appliance-room-climate-card-editor'),names=(l)=>l.flatMap(f=>f.schema?names(f.schema):[f.name]);ed.hass=c.el._hass;document.body.append(ed);
+ ed.setConfig({outdoor_mode:true});const a=names(ed._form.schema);ed.setConfig({});const b=names(ed._form.schema);ed.remove();
+ ok('outdoor mode: editor hides room options',a.includes('outdoor_mode')&&b.includes('outdoor_mode')&&!a.includes('mold_humidity')&&!a.includes('entity_window')&&b.includes('mold_humidity')&&b.includes('entity_window')&&a.includes('alert_temp_min'),a.join());
+}
 // devise des coûts : celle de Home Assistant, avec son symbole (#1071)
 {
  const all=['sliding-gate','swing-gate','barrier','garage-door','diesel-heater','fan-heater','gas-boiler','heated-blanket','inflatable-spa','jacuzzi','oil-furnace','portable-ac','water-pump','sauna','underfloor-heating','electric-meter','gas-meter','water-meter','pellet-boiler','ev-charger','water-valve','energy-monitor','tankless-water-heater','oven-hob','solarbank','aquarium','linky'];

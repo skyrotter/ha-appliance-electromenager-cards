@@ -2052,7 +2052,8 @@
     "finish_oak": "Dub",
     "finish_gray": "Šedá",
     "finish_black": "Černá",
-    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)"
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)",
+    "outdoor_mode": "Venkovní režim"
   },
   "light": {
     "white_warm": "Teplá bílá",
@@ -2337,7 +2338,13 @@
     "previous": "Předchozí období",
     "fan_mode": "Režim ventilátoru",
     "preset_mode": "Předvolba",
-    "valve": "Ventil"
+    "valve": "Ventil",
+    "out_name": "Venku",
+    "out_frost": "Mráz",
+    "out_cold": "Zima",
+    "out_mild": "Mírně",
+    "out_warm": "Teplo",
+    "out_hot": "Velmi horko"
   },
   "mailbox": {
     "name": "Poštovní schránka",

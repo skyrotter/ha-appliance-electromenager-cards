@@ -2052,7 +2052,8 @@
     "finish_oak": "Hrast",
     "finish_gray": "Siva",
     "finish_black": "Crna",
-    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)"
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)",
+    "outdoor_mode": "Spoljni režim"
   },
   "light": {
     "white_warm": "Topla bela",
@@ -2337,7 +2338,13 @@
     "previous": "Prethodni period",
     "fan_mode": "Režim ventilatora",
     "preset_mode": "Unapred podešeni režim",
-    "valve": "Ventil"
+    "valve": "Ventil",
+    "out_name": "Napolju",
+    "out_frost": "Mraz",
+    "out_cold": "Hladno",
+    "out_mild": "Blago",
+    "out_warm": "Toplo",
+    "out_hot": "Veoma toplo"
   },
   "mailbox": {
     "name": "Poštansko sanduče",

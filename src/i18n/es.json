@@ -2052,7 +2052,8 @@
     "finish_oak": "Roble",
     "finish_gray": "Gris",
     "finish_black": "Negro",
-    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)"
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)",
+    "outdoor_mode": "Modo exterior"
   },
   "light": {
     "ceiling_globe": "Plafón globo",
@@ -2337,7 +2338,13 @@
     "previous": "Periodo anterior",
     "fan_mode": "Modo de ventilador",
     "preset_mode": "Preajuste",
-    "valve": "Válvula"
+    "valve": "Válvula",
+    "out_name": "Exterior",
+    "out_frost": "Helada",
+    "out_cold": "Frío",
+    "out_mild": "Templado",
+    "out_warm": "Cálido",
+    "out_hot": "Mucho calor"
   },
   "mailbox": {
     "name": "Buzón",

@@ -2052,7 +2052,8 @@
     "finish_oak": "Stejar",
     "finish_gray": "Gri",
     "finish_black": "Negru",
-    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)"
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)",
+    "outdoor_mode": "Mod exterior"
   },
   "light": {
     "white_warm": "Alb cald",
@@ -2337,7 +2338,13 @@
     "previous": "Perioada anterioară",
     "fan_mode": "Ventilație",
     "preset_mode": "Presetare",
-    "valve": "Supapă"
+    "valve": "Supapă",
+    "out_name": "Afară",
+    "out_frost": "Îngheț",
+    "out_cold": "Frig",
+    "out_mild": "Plăcut",
+    "out_warm": "Cald",
+    "out_hot": "Foarte cald"
   },
   "mailbox": {
     "name": "Cutie poștală",
