@@ -1,4 +1,7 @@
 {
+  "loader": {
+    "retry": "Učitavanje nije uspelo. Pokušaj ponovo"
+  },
   "common": {
     "wm_weighing": "Merenje veša",
     "wm_detergent": "Odmeravanje deterdženta",

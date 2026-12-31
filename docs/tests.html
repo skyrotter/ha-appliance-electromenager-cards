@@ -978,6 +978,22 @@ c=card('beer-tap',{entity:'switch.b',power:'sensor.p'},[mk('switch.b','on'),mk('
 c=card('beer-tap',{power:'sensor.p',pouring:'binary_sensor.pour'},[mk('sensor.p',3,W),mk('binary_sensor.pour','on')]); ok('beer pouring',has(c,'st-pouring')&&/Service en cours/.test(c.txt()),c.txt());
 c=card('beer-tap',{power:'sensor.p',keg_level:'sensor.k'},[mk('sensor.p',3,W),mk('sensor.k',5,{unit_of_measurement:'%'})]); ok('beer keg low alert',has(c,'alert')&&/Fût presque vide/.test(c.txt()),c.txt());
 c=card('beer-tap',{entity:'switch.b',power:'sensor.p'},[mk('switch.b','off'),mk('sensor.p',0,W)]); ok('beer off',has(c,'st-off'),c.wrap.className);
+// Optional Denon front panels retain source, volume and mute state.
+{
+ for(const model of ['denon_avr_x1800h','denon_avr_x2800h','denon_avr_x3800h']){
+  const cfg={entity:'media_player.av',model};
+  const a=card('av-receiver',cfg,[mk(cfg.entity,'on',{source:'TV',volume_level:.45})]);
+  const face=a.sr.querySelector('.denon');
+  ok(model+' active',face&&has(a,'st-playing')&&a.lcd()==='TV'&&face.querySelectorAll('.av-eq rect').length===10);
+  a.el.hass=hassOf([mk(cfg.entity,'on',{is_volume_muted:true})]);
+  ok(model+' muted',has(a,'st-muted')&&a.lcd()==='MUTE');
+  a.el.hass=hassOf([mk(cfg.entity,'standby')]);
+  ok(model+' standby',has(a,'st-standby')&&a.sr.querySelector('.av-pwr'));
+  a.el.setConfig({...cfg,model:'constructor'});
+  ok(model+' fallback',!a.sr.querySelector('.denon')&&a.sr.querySelector('.av-waves'));
+  a.el.remove();
+ }
+}
 // av receiver
 c=card('av-receiver',{entity:'media_player.avr'},[mk('media_player.avr','on',{volume_level:0.45,source:'TV'})]); ok('avr playing + source + vol',has(c,'st-playing')&&c.lcd()==='TV'&&/Vol 45 %/.test(c.txt()),c.lcd()+' '+c.txt());
 c=card('avr'==='x'?'':'av-receiver',{entity:'media_player.avr'},[mk('media_player.avr','on',{volume_level:0.3,is_volume_muted:true})]); ok('avr muted',has(c,'st-muted')&&c.lcd()==='MUTE',c.lcd());
@@ -3696,6 +3712,64 @@ for (const locale of ['pt','pt-BR']) {
  ok('core show_sparklines:false hides SVG trend', !sp.sr.querySelector('svg.tile-spark'));
  sp.el.remove();
 }
+// State loss, recovery and guarded commands
+{
+ const strip=card('power-strip',{outlets:['switch.a','switch.b','switch.missing'],confirm_off:'always'},[mk('switch.a','on'),mk('switch.b','off')]);
+ const button=()=>strip.sr.querySelector('.toggle');
+ const feed=(a,b)=>{const h=hassOf([mk('switch.a',a),mk('switch.b',b)]);strip.el.hass=h;return h.calls;};
+ button().click();
+ const mixed=feed('on','unavailable');
+ button()?.click();
+ ok('strip: changed outlets need fresh confirmation',!strip.h.calls.length&&!mixed.length);
+ button()?.click();
+ ok('strip: only available outlets switch off',JSON.stringify(mixed)==='[["homeassistant","turn_off",{"entity_id":["switch.a"]}]]',JSON.stringify(mixed));
+ const none=feed('unavailable','unavailable');
+ button()?.click();
+ ok('strip: no available outlet disables the button',(!button()||button().disabled)&&!none.length);
+ const recovered=feed('unavailable','unknown');
+ button()?.click();
+ ok('strip: unknown outlet can switch on',JSON.stringify(recovered)==='[["homeassistant","turn_on",{"entity_id":["switch.b"]}]]',JSON.stringify(recovered));
+ strip.el.remove();
+}
+{
+ const plug=card('smart-plug',{switch:'switch.new'},[mk('switch.new','unknown')]);
+ const button=()=>plug.sr.querySelector('#actions button');
+ button()?.click();
+ ok('plug: unknown switch accepts its first toggle',JSON.stringify(plug.h.calls)==='[["switch","toggle",{"entity_id":"switch.new"}]]',JSON.stringify(plug.h.calls));
+ const missing=hassOf([]);plug.el.hass=missing;
+ button()?.click();
+ ok('plug: missing switch cannot toggle',(!button()||button().disabled)&&!missing.calls.length);
+ plug.el.remove();
+}
+{
+ const cfg = id => ({switch:id,confirm_always:true,animations:false});
+ const plug = card('smart-plug',cfg('switch.a'),[mk('switch.a','on'),mk('switch.b','on')]);
+ const toggle = () => plug.sr.querySelector('#actions button');
+ toggle().click();
+ plug.el.setConfig(cfg('switch.b'));
+ toggle().click();
+ ok('plug reconfiguration needs fresh confirmation',plug.h.calls.length===0);
+ toggle().click();
+ ok('confirmed plug calls only B',plug.h.calls.length===1&&plug.h.calls[0][2].entity_id==='switch.b');
+ plug.el.hass=hassOf([mk('switch.b','unavailable')]);
+ ok('unavailable plug cannot toggle',!toggle()||toggle().disabled);
+ plug.el.remove();
+ const led=card('smart-plug',{entity:'switch.s',indicators:['led'],animations:false},[mk('switch.s','on')]);
+ ok('speaker styles do not hide the plug LED',getComputedStyle(led.sr.querySelector('.sp-led')).opacity==='1');
+ led.el.remove();
+ const bz=card('breezer',{entity_status:'fan.bz'},[]);
+ ok('breezer initial missing',bz.sr.querySelector('ha-card').classList.contains('unavailable'));
+ bz.el.hass=hassOf([mk('fan.bz','on',{percentage:40})]);
+ ok('breezer recovers',bz.sr.querySelector('ha-card').classList.contains('ventilating'));
+ bz.el.remove();
+ const sc=card('scale',{entity_weight:'sensor.kg',animations:false,show_trend:false},[mk('sensor.kg','76junk')]);
+ const lcd=()=>sc.sr.getElementById('sclcd').textContent;
+ ok('scale rejects partial number',lcd()==='--.-',lcd());
+ sc.el.hass=hassOf([mk('sensor.kg','76,2')],'en');
+ ok('scale decimal comma recovers',lcd()==='76.2',lcd());
+ sc.el.remove();
+}
+
 // appliance-breezer-card
 {
  const cls=(c)=>c.sr.querySelector('ha-card').className.trim().split(' ')[0];
@@ -4230,6 +4304,51 @@ await (async()=>{const tk=()=>new Promise(r=>setTimeout(r,30));
  const d=card('robot-mower-solo',{entity:'lawn_mower.n'},st('mowing')),i=card('robot-mower-solo',{entity:'lawn_mower.n',model:'navimow_i105',image:'/local/x.png'},st('mowing')),u=card('robot-mower-solo',{entity:'lawn_mower.n',model:'default'},st('error'));
  ok('robot mower: drawing by default, own image first (#1072)',!d.sr.querySelector('.photo,#svg image')&&!!d.sr.querySelector('.clip')&&i.sr.querySelectorAll('#svg image').length===1&&!i.sr.querySelector('.photo')&&!u.sr.querySelector('.photo')&&u.sr.getElementById('err').textContent==='Erreur');[d,i,u].forEach(x=>x.el.remove());
  const f=customElements.get('appliance-robot-mower-solo-card').getConfigForm();ok('robot mower: new options in the editor (#1072)',['model','entity_progress','entity_zone','entity_error'].every(k=>{const s=f.schema.find(x=>x.name===k);return s&&f.computeLabel(s)&&!/^entity/i.test(f.computeLabel(s));}));}
+// Mammotion: a parked machine need not be charging, and leaving the dock is not cutting.
+{
+ const models=['mammotion_luba_2_awd','mammotion_luba_mini_awd','mammotion_yuka','mammotion_yuka_mini'];
+ const config={entity:'lawn_mower.h',entity_battery:'sensor.b',entity_charging:'binary_sensor.c',entity_leaving:'binary_sensor.l',entity_rain:'binary_sensor.r'};
+ const states=(s,b=60,ch='off',l='off',r='off')=>[mk('lawn_mower.h',s),mk('sensor.b',b),mk('binary_sensor.c',ch),mk('binary_sensor.l',l),mk('binary_sensor.r',r)];
+ const form=customElements.get('appliance-robot-mower-solo-card').getConfigForm();
+ const opts=form.schema.find(s=>s.name==='model').selector.select.options;
+ ok('Mammotion: editor models and binary sensors',models.every(m=>opts.some(o=>o.value===m))&&['entity_leaving','entity_charging'].every(k=>{
+   const f=form.schema.find(s=>s.name===k);return f&&f.selector.entity.domain==='binary_sensor'&&!/^entity/.test(form.computeLabel(f));
+ }));
+ for(const model of models)for(const layout of ['default','compact']){
+   const c=card('robot-mower-solo',{...config,model,layout},states('docked'),'en'),q=s=>c.sr.querySelector(s),svg=q('#svg');
+   const test=(n,v)=>ok('Mammotion '+model+' '+layout+' '+n,!!v);
+   const update=(...args)=>{c.el.hass=hassOf(states(...args),'en');};
+   const visible=s=>getComputedStyle(q(s)).display!=='none';
+   const hull=q('.am-edge'),shape=hull?.getAttribute('d'),box=svg.getAttribute('viewBox');
+   test('docked',shape&&svg.matches('.automower.docked')&&visible('.am-home')&&!visible('.am-charge'));
+   update('docked',50,'on');
+   test('charging',visible('.am-charge')&&!visible('.am-home')&&Number(q('.am-level').getAttribute('width'))===11.5);
+   update('mowing',77,'off','on');
+   test('leaving',visible('.am-leave')&&getComputedStyle(q('.am-grass')).opacity==='0'&&c.sr.textContent.includes('Leaving dock'));
+   update('mowing',77,'off','off','on');
+   test('mowing in rain',svg.matches('.mowing.raining')&&visible('.rain')&&!visible('.am-leave')&&getComputedStyle(q('.am-grass')).animationName==='scatter');
+   update('returning');
+   test('returning',visible('.am-home')&&getComputedStyle(q('.am-tyre')).animationName==='tread'&&!visible('.rain'));
+   update('paused');
+   test('paused',visible('.am-pause')&&getComputedStyle(q('.am-tyre')).animationName==='none');
+   update('paused',39,'on');
+   test('paused while charging',visible('.am-charge')&&visible('.am-pause')&&c.sr.textContent.includes('Paused · Charging'));
+   update('paused',40);
+   test('charging stopped',!visible('.am-charge')&&visible('.am-pause'));
+   update('error');
+   test('error',visible('.am-alert')&&c.sr.getElementById('err').textContent==='Error');
+   update('idle','unknown');
+   test('idle, battery missing',svg.matches('.idle')&&!visible('.am-battery')&&!visible('.am-alert'));
+   update('unavailable',99,'on','on');
+   test('offline',visible('.am-away')&&!visible('.am-battery')&&!visible('.am-charge'));
+   c.el.hass=hassOf([],'en');
+   test('removed entity, same shape',q('#svg')===svg&&q('.am-edge')===hull&&hull.getAttribute('d')===shape&&svg.getAttribute('viewBox')===box&&svg.matches('.unavailable'));
+   c.el.remove();
+ }
+ const model=models[0];
+ const i=card('robot-mower-solo',{...config,model,image:'/local/mower.png'},states('mowing'));
+ ok(model+' custom image wins',!!i.sr.querySelector('image.uimg')&&!i.sr.querySelector('.am-edge'));i.el.remove();
+}
 // Automower: a parked machine need not be charging, and leaving the dock is not cutting.
 {
  const models=['husqvarna_405x','husqvarna_415x','husqvarna_430x_nera','husqvarna_450x_nera'];
@@ -4803,6 +4922,16 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  c=card('nas',{model:'generic_12',...Object.fromEntries(Array.from({length:12},(_,i)=>['entity_drive_'+(i+1),'sensor.d3']))},hs);ok('nas 12 disks: smaller text so that 12/12 fits in the tile (#1148)',c.sr.querySelector('.tile[data-k="disks"]').classList.contains('long')&&c.sr.querySelector('.tile[data-k="disks"] .v').textContent.startsWith('12/12'));
  const ed=document.createElement('appliance-nas-card-editor');ed.hass=hassOf([],"en");ed.setConfig({type:'custom:appliance-nas-card',model:'synology_ds2419'});const names=ed._form.schema.flatMap(s=>s.schema||[s]).map(s=>s.name);
  ok('nas editor: 12 disks and their temperatures (#1148)',names.includes('entity_drive_12')&&names.includes('entity_drive_12_temp')&&!names.includes('entity_drive_13'));}
+// IKEA VARMBLIXT connectée : photo teintée par la lampe (#1150)
+{const cfg={entity:'light.v',model:'ikea_varmblixt',color_palette:true,animations:false},A={supported_color_modes:['color_temp','xy'],min_color_temp_kelvin:2200,max_color_temp_kelvin:6500};
+ const c=card('desk-lamp',cfg,[mk('light.v','off',A)]),P=c.sr.querySelector('ha-card'),v=k=>P.style.getPropertyValue(k),I=c.sr.querySelector('.uph.hue img.off');
+ ok('varmblixt: photo and glass mask, off (#1150)',!!I&&/^data:image\/webp|\.webp$/.test(I.getAttribute('src'))&&/url\(/.test(c.sr.querySelector('.hw').style.getPropertyValue('--m'))&&!c.sr.querySelector('.stage svg')&&Number(v('--b'))===0);
+ c.el.hass=hassOf([mk('light.v','on',{...A,color_mode:'xy',rgb_color:[255,80,40],brightness:128})]);
+ ok('varmblixt: colour and brightness of the light (#1150)',v('--lc')==='rgb(255,80,40)'&&v('--b')==='0.502',v('--lc')+' '+v('--b'));
+ const h=hassOf([mk('light.v','on',{...A,brightness:255})]);c.el.hass=h;c.sr.querySelector('[data-a="color"]').click();const sw=c.sr.querySelectorAll('#ltpal button[data-sw]');sw[sw.length-1].click();
+ ok('varmblixt: palette sets the colour (#1150)',sw.length===9&&h.calls.length===1&&h.calls[0][1]==='turn_on'&&h.calls[0][2].rgb_color.length===3,sw.length+' '+JSON.stringify(h.calls));
+ const opts=k=>{const e=document.createElement('appliance-'+k+'-card-editor');e.hass=hassOf([],'en');e.setConfig({type:'custom:appliance-'+k+'-card'});return((e._form.schema.find(s=>s.name==='model')||{selector:{select:{options:[]}}}).selector.select.options).map(o=>o.value);};
+ ok('varmblixt: offered in the desk lamp editor only (#1150)',opts('desk-lamp').includes('ikea_varmblixt')&&opts('desk-lamp').includes('hue_go_white')&&!opts('floor-lamp').includes('ikea_varmblixt'));c.el.remove();}
 // devise des coûts : celle de Home Assistant, avec son symbole (#1071)
 {
  const all=['sliding-gate','swing-gate','barrier','garage-door','diesel-heater','fan-heater','gas-boiler','heated-blanket','inflatable-spa','jacuzzi','oil-furnace','portable-ac','water-pump','sauna','underfloor-heating','electric-meter','gas-meter','water-meter','pellet-boiler','ev-charger','water-valve','energy-monitor','tankless-water-heater','oven-hob','solarbank','aquarium','linky'];

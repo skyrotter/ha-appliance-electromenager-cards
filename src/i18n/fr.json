@@ -1,4 +1,7 @@
 {
+  "loader": {
+    "retry": "Échec du chargement. Réessayer"
+  },
   "common": {
     "wm_weighing": "Pesée du linge",
     "wm_detergent": "Dosage de la lessive",

@@ -1,4 +1,7 @@
 {
+  "loader": {
+    "retry": "Încărcarea a eșuat. Reîncearcă"
+  },
   "common": {
     "wm_weighing": "Cântărirea rufelor",
     "wm_detergent": "Măsurarea detergentului",

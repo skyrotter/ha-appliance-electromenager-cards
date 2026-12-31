@@ -117,4 +117,17 @@ Use the `light` entity from the [Hue integration](https://www.home-assistant.io/
 
 Leave `model` unset for the original drawing. Custom images still take precedence.
 
+## IKEA VARMBLIXT
+
+<p align="center"><img src="../1150-ikea-varmblixt.gif" width="380" alt="IKEA VARMBLIXT smart donut lamp: off, warm white, then several colours and brightness levels"></p>
+
+`model: ikea_varmblixt` on `appliance-desk-lamp-card` shows the smart VARMBLIXT « donut » lamp as a cut-out photo. The whole glass takes the colour of the light, with a glow that follows the brightness. Add `color_palette: true` to pick a colour or a white on the card.
+
+```yaml
+type: custom:appliance-desk-lamp-card
+model: ikea_varmblixt
+entity: light.varmblixt
+color_palette: true
+```
+
 [← All cards](../../README.md#the-cards)

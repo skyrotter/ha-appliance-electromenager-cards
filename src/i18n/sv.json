@@ -1,4 +1,7 @@
 {
+  "loader": {
+    "retry": "Det gick inte att ladda. Försök igen"
+  },
   "common": {
     "wm_weighing": "Väger tvätten",
     "wm_detergent": "Mäter upp tvättmedel",

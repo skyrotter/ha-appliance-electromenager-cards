@@ -144,3 +144,31 @@ entity_battery: sensor.garden_battery_level
 entity_charging: binary_sensor.garden_battery_charging
 entity_leaving: binary_sensor.garden_leaving_dock
 ```
+
+
+### Mammotion
+
+Choose a top view in the robot mower editor. Both layouts support these models.
+
+| Model | Value for `model` |
+| --- | --- |
+| LUBA 2 AWD | `mammotion_luba_2_awd` |
+| LUBA mini AWD | `mammotion_luba_mini_awd` |
+| YUKA without the sweeper | `mammotion_yuka` |
+| YUKA mini | `mammotion_yuka_mini` |
+
+![Mammotion mowers in eight states](../mammotion-mowers.webp)
+
+For the [community Mammotion integration](https://github.com/mikey0000/Mammotion-HA), select the lawn mower entity and optionally its battery percentage, charging and rain detection sensors. Replace the example IDs below with your own.
+
+```yaml
+type: custom:appliance-robot-mower-solo-card
+entity: lawn_mower.garden
+model: mammotion_luba_2_awd
+entity_battery: sensor.garden_battery_percent
+entity_charging: binary_sensor.garden_charging
+entity_rain: binary_sensor.garden_rain_detected
+```
+
+The tyres move while mowing or returning. Grass appears only while mowing. The charging sensor adds a lightning bolt when docked or paused. A paused mower keeps its pause symbol while charging. The lights indicate movement on the card and do not report the physical LEDs. A custom `image` takes priority.
+If you have a separate sensor for leaving the station, set `entity_leaving` to that binary sensor to show a departure arrow and suppress clippings while the mower leaves.

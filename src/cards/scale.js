@@ -189,6 +189,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     setConfig(c) {
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
+      this._stopDisplay();
+      this._histRequest = null;
       this._c = { show_status: true, show_bmi: true, show_trend: true, show_composition: true, recent_minutes: 5, trend_days: 30, ...c };
       this._built = false;
       if (this._hass) this._render();
@@ -196,16 +198,28 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     set hass(h) { const ch = this._c && window.applianceChanged(this, h, this._c); this._hass = h; if (ch) this._render(); }
     // retrait de la page : on arrête les minuteries et on remet l'état de pesée à zéro (sinon _weighing reste vrai et l'écran se fige)
     disconnectedCallback() {
+      this._motion?.removeEventListener('change', this._motionChanged);
+      this._histRequest = null;
+      this._histAt = 0;
+      this._stopDisplay();
+    }
+    _stopDisplay() {
       cancelAnimationFrame(this._raf); clearInterval(this._cyc); clearTimeout(this._wt);
       this._raf = 0; this._cyc = 0; this._wt = 0; this._weighing = false; this._cycOn = false;
       if (this._card) this._card.classList.remove('weigh', 'blink');
     }
     connectedCallback() {
+      this._motion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+      this._motionChanged = () => {
+        this._stopDisplay();
+        this._seen = undefined;
+        if (this._hass && this._c) this._render();
+      };
+      this._motion?.addEventListener('change', this._motionChanged);
       if (!this._built || !this._hass) return;
       this._render();
       // retour sur la page : réaffiche le poids (fixe ou alterné), une pesée interrompue n'ayant pas fini son animation
-      const s = this._st(this._c.entity_weight);
-      if (!this._weighing && s && !/^(unavailable|unknown)$/.test(String(s.state))) this._startCycle();
+      if (!this._weighing && Number.isFinite(this._num(this._c.entity_weight))) this._startCycle();
     }
     getCardSize() { return 5; }
     getGridOptions() { return { columns: 12, min_columns: 3, rows: 'auto', min_rows: 1 }; }
@@ -214,11 +228,17 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     _l(k) { const L = this._c && this._c.labels; return L && L[k] != null && L[k] !== '' ? String(L[k]) : this._t(k); }
     _lang() { return window.applianceLang(T, this._c, this._hass); }
     _st(id) { return id && this._hass.states[id]; }
-    _num(id) { const s = this._st(id); if (!s) return NaN; const v = parseFloat(String(s.state).replace(',', '.')); return isFinite(v) ? v : NaN; }
+    _reading(raw) {
+      const text = String(raw ?? '').trim().replace(',', '.');
+      if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(text)) return NaN;
+      const value = Number(text);
+      return Number.isFinite(value) ? value : NaN;
+    }
+    _num(id) { return this._reading(this._st(id)?.state); }
     _unit(id, d) { const s = this._st(id); return (s && s.attributes && s.attributes.unit_of_measurement) || d; }
     _fmt(v, d = 1) { return isNaN(v) ? '--' : v.toLocaleString(window.applianceLocale(this._c, this._hass), { maximumFractionDigits: d, minimumFractionDigits: d }); }
     _more(id) { if (window.applianceMore) window.applianceMore(this, id); }
-    _anim() { return this._c.animations !== false; }
+    _anim() { return this._c.animations === true || (this._c.animations !== false && !this._motion?.matches); }
 
     _build() {
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
@@ -231,7 +251,13 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       </ha-card>`;
       this._root = root; this._card = root.querySelector('ha-card'); this._built = true;
       // clic sur la balance : action configurée, sinon on rejoue la pesée
-      window.applianceBindIllus(this, root.getElementById('scfloor'), () => this._weigh(true));
+      const floor = root.getElementById('scfloor');
+      floor.tabIndex = 0;
+      floor.setAttribute('role', 'button');
+      floor.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); floor.click(); }
+      });
+      window.applianceBindIllus(this, floor, () => this._weigh(true));
       root.querySelector('.side').addEventListener('click', () => this._more(this._c.entity_weight));
       root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => {
         const t = TILES.find((x) => x[0] === el.dataset.k); this._more(t ? this._c[t[2]] : this._c.entity_bmi || this._c.entity_weight);
@@ -253,6 +279,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 
     // séquence de pesée : chiffres qui défilent jusqu'au poids, puis clignotement et alternance des mesures
     _weigh(force) {
+      if (!this.isConnected) return;
       const r = this._root, card = this._card, w = this._num(this._c.entity_weight), lcd = r.getElementById('sclcd');
       cancelAnimationFrame(this._raf); clearInterval(this._cyc); clearTimeout(this._wt); this._cyc = 0; this._weighing = false;
       if (isNaN(w)) { lcd.textContent = '--.-'; return; }
@@ -279,6 +306,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     _startCycle() {
       const r = this._root, c = this._c, lcd = r.getElementById('sclcd'), unit = r.getElementById('scunit');
       clearInterval(this._cyc); this._cyc = 0;
+      if (!Number.isFinite(this._num(c.entity_weight))) return;
       const items = [[this._num(c.entity_weight), this._unit(c.entity_weight, 'kg').toUpperCase()]];
       const fat = this._num(c.entity_fat_ratio), bmi = this._bmi();
       if (!isNaN(fat)) items.push([fat, '% FAT']);
@@ -300,22 +328,29 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 
     _fetchHist() {
       const c = this._c, h = this._hass, id = c.entity_weight;
-      if (!id || c.show_trend === false || this._histBusy || Date.now() - this._histAt < 30 * 60000 || !h || typeof h.callWS !== 'function') return;
-      this._histBusy = true; this._histAt = Date.now();
+      if (!this.isConnected || !id || c.show_trend === false || this._histRequest || Date.now() - this._histAt < 30 * 60000 || !h || typeof h.callWS !== 'function') return;
+      const request = this._histRequest = {};
+      this._histAt = Date.now();
       const end = Date.now(), start = end - Number(c.trend_days || 30) * 86400e3;
       h.callWS({ type: 'history/history_during_period', start_time: new Date(start).toISOString(), end_time: new Date(end).toISOString(),
         entity_ids: [id], minimal_response: true, no_attributes: true, significant_changes_only: false })
         .then((res) => {
+          if (this._histRequest !== request) return;
           // une valeur par jour (moyenne) : la courbe suit la tendance, pas chaque mise à jour du capteur
           const days = new Map();
           ((res && res[id]) || []).forEach((p) => {
-            const t = (p.lu ?? p.lc) * 1000, v = parseFloat(p.s); if (!isFinite(t) || !isFinite(v)) return;
+            const t = (p.lu ?? p.lc) * 1000, v = this._reading(p.s); if (!isFinite(t) || !isFinite(v)) return;
             const k = Math.floor(t / 86400e3), d = days.get(k) || { t: 0, v: 0, n: 0 }; d.t += t; d.v += v; d.n++; days.set(k, d);
           });
           this._hist = [...days.values()].map((d) => ({ t: d.t / d.n, v: d.v / d.n })).sort((a, b) => a.t - b.t);
         })
-        .catch(() => { this._hist = null; })
-        .finally(() => { this._histBusy = false; this._drawnKey = ''; if (this._hass) this._render(); });
+        .catch(() => { if (this._histRequest === request) this._hist = null; })
+        .finally(() => {
+          if (this._histRequest !== request) return;
+          this._histRequest = null;
+          this._drawnKey = '';
+          if (this.isConnected && this._hass) this._render();
+        });
     }
 
     _drawTrend() {
@@ -352,7 +387,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const c = this._c, r = this._root, card = this._card, s = this._st(c.entity_weight);
       const w = this._num(c.entity_weight), unit = this._unit(c.entity_weight, 'kg');
       const raw = s ? String(s.state) : '';
-      const unav = !s || /^(unavailable|unknown)$/.test(raw);
+      const unav = !Number.isFinite(w);
       const since = s ? Date.now() - Date.parse(s.last_changed || s.last_updated) : NaN;
       const recent = !unav && isFinite(since) && since < Number(c.recent_minutes) * 60000;
       const bmi = c.show_bmi === false ? NaN : this._bmi();
@@ -365,9 +400,19 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 
       // nouvelle mesure (ou premier affichage) : animation de pesée
       const sig = s ? `${raw}|${s.last_changed}` : '';
-      if (sig !== this._seen) { const first = this._seen === undefined; this._seen = sig; if (!unav) this._weigh(first); else r.getElementById('sclcd').textContent = '--.-'; }
+      if (unav) {
+        this._stopDisplay();
+        this._seen = undefined;
+        this._shown = NaN;
+        r.getElementById('sclcd').textContent = '--.-';
+        r.getElementById('scunit').textContent = '';
+      } else if (this.isConnected && sig !== this._seen) {
+        const first = this._seen === undefined;
+        this._seen = sig;
+        this._weigh(first);
+      }
       // fin de la période « récente » (ou retour) : on relance l'affichage fixe / alterné
-      else if (!this._weighing && !unav && !!this._cycOn !== recent) this._startCycle();
+      else if (this.isConnected && !this._weighing && !unav && !!this._cycOn !== recent) this._startCycle();
 
       // jauge IMC
       const cl = Math.max(BMI_MIN, Math.min(BMI_MAX, isNaN(bmi) ? BMI_MIN : bmi));

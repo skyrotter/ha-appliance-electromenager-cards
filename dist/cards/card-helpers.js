@@ -431,6 +431,7 @@
     if (!root.adoptedStyleSheets.includes(NT_SHEET)) root.adoptedStyleSheets = [...root.adoptedStyleSheets, NT_SHEET];
   };
   window.applianceSize = (el, cfg) => {
+    el.toggleAttribute('ac-force-motion', cfg?.animations === true);
     el.toggleAttribute('no-tiles', !!cfg && cfg.show_tiles === false);
     if (cfg && cfg.show_tiles === false) { window.applianceNoTiles(el); Promise.resolve().then(() => window.applianceNoTiles(el)); }
     const n = Number(cfg && cfg.illustration_size);
@@ -725,4 +726,4 @@ ha-card.offline{--ac-off:var(--appliance-warn-color,#ffa000);outline:2px dashed 
   };
 })();
 
-window.__acHelpers="3841847e94fa";
+window.__acHelpers="478134d152f9";
