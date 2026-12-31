@@ -813,6 +813,8 @@
     "charger_image": "Afbeelding van de lader (URL of /local/-bestand, vooraanzicht, transparante achtergrond)"
   },
   "robot_vacuum": {
+    "unknown": "Onbekend",
+    "unavailable": "Niet beschikbaar",
     "name": "Robotstofzuiger",
     "battery": "Batterij",
     "area": "Oppervlakte",
@@ -831,7 +833,10 @@
     "paused": "Gepauzeerd",
     "idle": "Inactief",
     "error": "Fout",
-    "emptying": "Aan het legen"
+    "emptying": "Aan het legen",
+    "mop": "Dweil bevestigd",
+    "washing_mop": "Dweil wassen",
+    "drying_mop": "Dweil drogen"
   },
   "robot_mower": {
     "leaving": "Verlaat laadstation",
@@ -1611,6 +1616,11 @@
     "confirm_open": "Openen bevestigen (2e klik)",
     "show_door": "Deur tonen",
     "lock_model": "Slotmodel",
+    "lock_finish": "Afwerking van het slot",
+    "lock_side": "Getoonde kant",
+    "lock_side_outside": "Buitenkant",
+    "lock_side_inside": "Binnenkant",
+    "lock_side_both": "Beide",
     "color_locked": "Kleur – vergrendeld (halo, led-ring)",
     "color_unlocked": "Kleur – ontgrendeld (halo, led-ring)",
     "color_jammed": "Kleur – geblokkeerd (halo, led-ring)",
@@ -2134,7 +2144,13 @@
     "ring_entity_freeze": "Vorstalarm",
     "ring_entity_2": "Tweede stopcontact",
     "device": "Apparaat",
-    "device_help": "Vindt de entiteiten voor je. Je kunt meerdere apparaten kiezen. Opties die je hieronder invult, gaan altijd voor."
+    "device_help": "Vindt de entiteiten voor je. Je kunt meerdere apparaten kiezen. Opties die je hieronder invult, gaan altijd voor.",
+    "finish_silver": "Zilver",
+    "finish_chrome": "Chroom",
+    "finish_brass": "Gepolijst messing",
+    "finish_nickel": "Satijn nikkel",
+    "finish_steel": "Satijn roestvrij staal",
+    "finish_bronze": "Donker brons"
   },
   "light": {
     "white_warm": "Warmwit",

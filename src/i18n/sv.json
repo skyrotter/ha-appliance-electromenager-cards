@@ -813,6 +813,8 @@
     "charger_image": "Laddarbild (URL eller /local/-fil, framifrån, genomskinlig bakgrund)"
   },
   "robot_vacuum": {
+    "unknown": "Okänd",
+    "unavailable": "Otillgänglig",
     "name": "Robotdammsugare",
     "battery": "Batteri",
     "area": "Yta",
@@ -831,7 +833,10 @@
     "paused": "Pausad",
     "idle": "Inaktiv",
     "error": "Fel",
-    "emptying": "Tömmer"
+    "emptying": "Tömmer",
+    "mop": "Mopp monterad",
+    "washing_mop": "Tvättar moppen",
+    "drying_mop": "Torkar moppen"
   },
   "robot_mower": {
     "leaving": "Lämnar laddstationen",
@@ -1611,6 +1616,11 @@
     "confirm_open": "Bekräfta öppna regeln (andra klicket)",
     "show_door": "Visa dörr",
     "lock_model": "Låsmodell",
+    "lock_finish": "Låsets finish",
+    "lock_side": "Sida som visas",
+    "lock_side_outside": "Utsida",
+    "lock_side_inside": "Insida",
+    "lock_side_both": "Båda",
     "color_locked": "Färg – låst (gloria, LED-ring)",
     "color_unlocked": "Färg – olåst (gloria, LED-ring)",
     "color_jammed": "Färg – kärvar (gloria, LED-ring)",
@@ -2134,7 +2144,13 @@
     "ring_entity_freeze": "Frostlarm",
     "ring_entity_2": "Andra uttaget",
     "device": "Enhet",
-    "device_help": "Hittar entiteterna åt dig. Du kan välja flera enheter. Alternativ som du fyller i nedan har alltid företräde."
+    "device_help": "Hittar entiteterna åt dig. Du kan välja flera enheter. Alternativ som du fyller i nedan har alltid företräde.",
+    "finish_silver": "Silver",
+    "finish_chrome": "Krom",
+    "finish_brass": "Polerad mässing",
+    "finish_nickel": "Satinerad nickel",
+    "finish_steel": "Satinerat rostfritt stål",
+    "finish_bronze": "Mörk brons"
   },
   "light": {
     "white_warm": "Varmvit",

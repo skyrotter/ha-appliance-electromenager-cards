@@ -813,6 +813,8 @@
     "charger_image": "Image de la borne (URL ou fichier /local/, vue de face, fond transparent)"
   },
   "robot_vacuum": {
+    "unknown": "Inconnu",
+    "unavailable": "Indisponible",
     "name": "Robot aspirateur",
     "battery": "Batterie",
     "area": "Surface",
@@ -831,7 +833,10 @@
     "paused": "En pause",
     "idle": "Inactif",
     "error": "Erreur",
-    "emptying": "Vidage"
+    "emptying": "Vidage",
+    "mop": "Serpillière fixée",
+    "washing_mop": "Lavage de la serpillière",
+    "drying_mop": "Séchage de la serpillière"
   },
   "robot_mower": {
     "leaving": "Départ de la station",
@@ -1611,6 +1616,11 @@
     "confirm_open": "Confirmer Ouvrir (2e clic)",
     "show_door": "Afficher la porte",
     "lock_model": "Modèle de serrure",
+    "lock_finish": "Finition de la serrure",
+    "lock_side": "Côté affiché",
+    "lock_side_outside": "Extérieur",
+    "lock_side_inside": "Intérieur",
+    "lock_side_both": "Les deux",
     "color_locked": "Couleur – verrouillée (halo, anneau LED)",
     "color_unlocked": "Couleur – déverrouillée (halo, anneau LED)",
     "color_jammed": "Couleur – bloquée (halo, anneau LED)",
@@ -2134,7 +2144,13 @@
     "ring_entity_freeze": "Alarme de gel",
     "ring_entity_2": "Deuxième prise",
     "device": "Appareil",
-    "device_help": "Trouve les entités à votre place. Vous pouvez choisir plusieurs appareils. Les options remplies ci-dessous restent prioritaires."
+    "device_help": "Trouve les entités à votre place. Vous pouvez choisir plusieurs appareils. Les options remplies ci-dessous restent prioritaires.",
+    "finish_silver": "Argent",
+    "finish_chrome": "Chrome",
+    "finish_brass": "Laiton poli",
+    "finish_nickel": "Nickel satiné",
+    "finish_steel": "Inox satiné",
+    "finish_bronze": "Bronze foncé"
   },
   "light": {
     "white_warm": "Blanc chaud",

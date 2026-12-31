@@ -813,6 +813,8 @@
     "charger_image": "Bild der Ladestation (URL oder /local/-Datei, Frontansicht, transparenter Hintergrund)"
   },
   "robot_vacuum": {
+    "unknown": "Unbekannt",
+    "unavailable": "Nicht verfügbar",
     "name": "Saugroboter",
     "battery": "Akku",
     "area": "Fläche",
@@ -831,7 +833,10 @@
     "paused": "Pausiert",
     "idle": "Inaktiv",
     "error": "Fehler",
-    "emptying": "Entleert"
+    "emptying": "Entleert",
+    "mop": "Wischmopp angebracht",
+    "washing_mop": "Mopp wird gewaschen",
+    "drying_mop": "Mopp wird getrocknet"
   },
   "robot_mower": {
     "leaving": "Verlässt die Ladestation",
@@ -1611,6 +1616,11 @@
     "confirm_open": "Öffnen bestätigen (2. Klick)",
     "show_door": "Tür anzeigen",
     "lock_model": "Schlossmodell",
+    "lock_finish": "Oberfläche des Schlosses",
+    "lock_side": "Gezeigte Seite",
+    "lock_side_outside": "Außen",
+    "lock_side_inside": "Innen",
+    "lock_side_both": "Beide",
     "color_locked": "Farbe – verriegelt (Halo, LED-Ring)",
     "color_unlocked": "Farbe – entriegelt (Halo, LED-Ring)",
     "color_jammed": "Farbe – blockiert (Halo, LED-Ring)",
@@ -2134,7 +2144,13 @@
     "ring_entity_freeze": "Frostalarm",
     "ring_entity_2": "Zweite Steckdose",
     "device": "Gerät",
-    "device_help": "Findet die Entitäten automatisch. Mehrere Geräte sind möglich. Unten ausgefüllte Optionen haben immer Vorrang."
+    "device_help": "Findet die Entitäten automatisch. Mehrere Geräte sind möglich. Unten ausgefüllte Optionen haben immer Vorrang.",
+    "finish_silver": "Silber",
+    "finish_chrome": "Chrom",
+    "finish_brass": "Messing poliert",
+    "finish_nickel": "Nickel satiniert",
+    "finish_steel": "Edelstahl satiniert",
+    "finish_bronze": "Dunkle Bronze"
   },
   "light": {
     "white_warm": "Warmweiß",

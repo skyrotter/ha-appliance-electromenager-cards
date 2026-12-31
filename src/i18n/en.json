@@ -813,6 +813,8 @@
     "charger_image": "Charger image (URL or /local/ file, front view, transparent background)"
   },
   "robot_vacuum": {
+    "unknown": "Unknown",
+    "unavailable": "Unavailable",
     "name": "Robot vacuum",
     "battery": "Battery",
     "area": "Area",
@@ -831,7 +833,10 @@
     "paused": "Paused",
     "idle": "Idle",
     "error": "Error",
-    "emptying": "Emptying"
+    "emptying": "Emptying",
+    "mop": "Mop attached",
+    "washing_mop": "Washing mop",
+    "drying_mop": "Drying mop"
   },
   "robot_mower": {
     "leaving": "Leaving dock",
@@ -1611,6 +1616,11 @@
     "confirm_open": "Confirm Unlatch (2nd click)",
     "show_door": "Show door",
     "lock_model": "Lock model",
+    "lock_finish": "Lock finish",
+    "lock_side": "Side shown",
+    "lock_side_outside": "Outside",
+    "lock_side_inside": "Inside",
+    "lock_side_both": "Both",
     "color_locked": "Colour – locked (halo, LED ring)",
     "color_unlocked": "Colour – unlocked (halo, LED ring)",
     "color_jammed": "Colour – jammed (halo, LED ring)",
@@ -2134,7 +2144,13 @@
     "ring_entity_freeze": "Freeze alarm",
     "ring_entity_2": "Second socket",
     "device": "Device",
-    "device_help": "Finds the entities for you. You can choose several devices. The options you fill in below always win."
+    "device_help": "Finds the entities for you. You can choose several devices. The options you fill in below always win.",
+    "finish_silver": "Silver",
+    "finish_chrome": "Chrome",
+    "finish_brass": "Polished brass",
+    "finish_nickel": "Satin nickel",
+    "finish_steel": "Satin stainless steel",
+    "finish_bronze": "Dark bronze"
   },
   "light": {
     "white_warm": "Warm white",

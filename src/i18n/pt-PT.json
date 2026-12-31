@@ -813,6 +813,8 @@
     "charger_image": "Imagem do carregador (URL ou ficheiro /local/, vista de frente, fundo transparente)"
   },
   "robot_vacuum": {
+    "unknown": "Desconhecido",
+    "unavailable": "Indisponível",
     "name": "Robô aspirador",
     "battery": "Bateria",
     "area": "Área",
@@ -831,7 +833,10 @@
     "paused": "Em pausa",
     "idle": "Inativo",
     "error": "Erro",
-    "emptying": "A esvaziar"
+    "emptying": "A esvaziar",
+    "mop": "Mopa instalada",
+    "washing_mop": "A lavar a mopa",
+    "drying_mop": "A secar a mopa"
   },
   "robot_mower": {
     "leaving": "A sair da base",
@@ -1556,6 +1561,11 @@
     "confirm_open": "Confirmar abertura do trinco (2.º clique)",
     "show_door": "Mostrar porta",
     "lock_model": "Modelo da fechadura",
+    "lock_finish": "Acabamento da fechadura",
+    "lock_side": "Lado mostrado",
+    "lock_side_outside": "Exterior",
+    "lock_side_inside": "Interior",
+    "lock_side_both": "Ambos",
     "currency": "Moeda",
     "color_locked": "Cor – trancada (halo, anel LED)",
     "color_unlocked": "Cor – destrancada (halo, anel LED)",
@@ -2134,7 +2144,13 @@
     "ring_entity_freeze": "Alarme de congelação",
     "ring_entity_2": "Segunda tomada",
     "device": "Dispositivo",
-    "device_help": "Encontra as entidades por si. Pode escolher vários dispositivos. As opções preenchidas abaixo têm sempre prioridade."
+    "device_help": "Encontra as entidades por si. Pode escolher vários dispositivos. As opções preenchidas abaixo têm sempre prioridade.",
+    "finish_silver": "Prateado",
+    "finish_chrome": "Cromado",
+    "finish_brass": "Latão polido",
+    "finish_nickel": "Níquel acetinado",
+    "finish_steel": "Aço inoxidável acetinado",
+    "finish_bronze": "Bronze escuro"
   },
   "light": {
     "ceiling_globe": "Candeeiro de teto globo",

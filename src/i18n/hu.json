@@ -813,6 +813,8 @@
     "charger_image": "Töltő képe (URL vagy /local/ fájl, elölnézet, átlátszó háttér)"
   },
   "robot_vacuum": {
+    "unknown": "Ismeretlen",
+    "unavailable": "Nem elérhető",
     "name": "Robotporszívó",
     "battery": "Akkumulátor",
     "area": "Terület",
@@ -831,7 +833,10 @@
     "paused": "Szüneteltetve",
     "idle": "Tétlen",
     "error": "Hiba",
-    "emptying": "Ürítés"
+    "emptying": "Ürítés",
+    "mop": "Felmosó csatlakoztatva",
+    "washing_mop": "Felmosó mosása",
+    "drying_mop": "Felmosó szárítása"
   },
   "robot_mower": {
     "leaving": "Elhagyja a dokkolót",
@@ -2466,6 +2471,11 @@
     "confirm_open": "Confirm Unlatch (2nd click)",
     "show_door": "Megjelenítés: door",
     "lock_model": "Lock model",
+    "lock_finish": "Zár felülete",
+    "lock_side": "Megjelenített oldal",
+    "lock_side_outside": "Külső",
+    "lock_side_inside": "Belső",
+    "lock_side_both": "Mindkettő",
     "color_locked": "Szín – zárva (fénygyűrű, LED-gyűrű)",
     "color_unlocked": "Szín – kinyitva (fénygyűrű, LED-gyűrű)",
     "color_jammed": "Szín – beszorult (fénygyűrű, LED-gyűrű)",
@@ -2989,7 +2999,13 @@
     "ring_entity_freeze": "Fagyriasztás",
     "ring_entity_2": "Második aljzat",
     "device": "Eszköz",
-    "device_help": "Megkeresi az entitásokat. Több eszközt is választhat. Az alább kitöltött beállítások mindig elsőbbséget élveznek."
+    "device_help": "Megkeresi az entitásokat. Több eszközt is választhat. Az alább kitöltött beállítások mindig elsőbbséget élveznek.",
+    "finish_silver": "Ezüst",
+    "finish_chrome": "Króm",
+    "finish_brass": "Polírozott sárgaréz",
+    "finish_nickel": "Szatén nikkel",
+    "finish_steel": "Szatén rozsdamentes acél",
+    "finish_bronze": "Sötét bronz"
   },
   "htpc": {
     "f_switch": "A PC dugalja (kapcsoló)",

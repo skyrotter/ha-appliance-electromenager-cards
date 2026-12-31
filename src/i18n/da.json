@@ -813,6 +813,8 @@
     "charger_image": "Billede af laderen (URL eller /local/-fil, set forfra, gennemsigtig baggrund)"
   },
   "robot_vacuum": {
+    "unknown": "Ukendt",
+    "unavailable": "Utilgængelig",
     "name": "Robotstøvsuger",
     "battery": "Batteri",
     "area": "Areal",
@@ -831,7 +833,10 @@
     "paused": "På pause",
     "idle": "Inaktiv",
     "error": "Fejl",
-    "emptying": "Tømmer"
+    "emptying": "Tømmer",
+    "mop": "Moppe monteret",
+    "washing_mop": "Vasker moppe",
+    "drying_mop": "Tørrer moppe"
   },
   "robot_mower": {
     "leaving": "Forlader stationen",
@@ -1611,6 +1616,11 @@
     "confirm_open": "Bekræft åbning af fallen (2. klik)",
     "show_door": "Vis dør",
     "lock_model": "Låsemodel",
+    "lock_finish": "Låsens finish",
+    "lock_side": "Vist side",
+    "lock_side_outside": "Udvendig",
+    "lock_side_inside": "Indvendig",
+    "lock_side_both": "Begge",
     "color_locked": "Farve – låst (glorie, LED-ring)",
     "color_unlocked": "Farve – oplåst (glorie, LED-ring)",
     "color_jammed": "Farve – blokeret (glorie, LED-ring)",
@@ -2134,7 +2144,13 @@
     "ring_entity_freeze": "Frostalarm",
     "ring_entity_2": "Andet stik",
     "device": "Enhed",
-    "device_help": "Finder entiteterne for dig. Du kan vælge flere enheder. Indstillinger, du udfylder nedenfor, har altid forrang."
+    "device_help": "Finder entiteterne for dig. Du kan vælge flere enheder. Indstillinger, du udfylder nedenfor, har altid forrang.",
+    "finish_silver": "Sølv",
+    "finish_chrome": "Krom",
+    "finish_brass": "Poleret messing",
+    "finish_nickel": "Satineret nikkel",
+    "finish_steel": "Satineret rustfrit stål",
+    "finish_bronze": "Mørk bronze"
   },
   "light": {
     "white_warm": "Varm hvid",
