@@ -2148,7 +2148,9 @@
     "ceiling_spot": "Spots embutidos",
     "slider_bottom": "Por baixo da lâmpada",
     "slider_left": "Esquerda",
-    "slider_right": "Direita"
+    "slider_right": "Direita",
+    "effect": "Efeito",
+    "none": "Nenhum"
   },
   "shutter": {
     "sliding_curtain": "Cortinas deslizantes",

@@ -2148,7 +2148,9 @@
     "ceiling_globe": "Потолочный светильник-шар",
     "slider_bottom": "Под лампой",
     "slider_left": "Слева",
-    "slider_right": "Справа"
+    "slider_right": "Справа",
+    "effect": "Эффект",
+    "none": "Нет"
   },
   "shutter": {
     "sliding_curtain": "Раздвижные шторы",

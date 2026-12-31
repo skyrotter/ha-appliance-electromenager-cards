@@ -2148,7 +2148,9 @@
     "ceiling_spot": "Focos empotrados",
     "slider_bottom": "Debajo de la bombilla",
     "slider_left": "Izquierda",
-    "slider_right": "Derecha"
+    "slider_right": "Derecha",
+    "effect": "Efecto",
+    "none": "Ninguno"
   },
   "shutter": {
     "sliding_curtain": "Cortinas correderas",

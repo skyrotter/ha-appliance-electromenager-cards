@@ -2148,7 +2148,9 @@
     "ceiling_globe": "Taklampe kule",
     "slider_bottom": "Under pæren",
     "slider_left": "Til venstre",
-    "slider_right": "Til høyre"
+    "slider_right": "Til høyre",
+    "effect": "Effekt",
+    "none": "Ingen"
   },
   "shutter": {
     "sliding_curtain": "Skyvegardiner",

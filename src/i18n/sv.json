@@ -2148,7 +2148,9 @@
     "ceiling_globe": "Takglob",
     "slider_bottom": "Under glödlampan",
     "slider_left": "Vänster",
-    "slider_right": "Höger"
+    "slider_right": "Höger",
+    "effect": "Effekt",
+    "none": "Ingen"
   },
   "shutter": {
     "sliding_curtain": "Skjutgardiner",

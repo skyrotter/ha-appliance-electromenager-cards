@@ -2148,7 +2148,9 @@
     "ceiling_globe": "Stropní svítidlo koule",
     "slider_bottom": "Pod žárovkou",
     "slider_left": "Vlevo",
-    "slider_right": "Vpravo"
+    "slider_right": "Vpravo",
+    "effect": "Efekt",
+    "none": "Žádný"
   },
   "shutter": {
     "sliding_curtain": "Posuvné závěsy",

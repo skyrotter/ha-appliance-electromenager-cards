@@ -2148,7 +2148,9 @@
     "ceiling_globe": "Plafondlamp bol",
     "slider_bottom": "Onder de lamp",
     "slider_left": "Links",
-    "slider_right": "Rechts"
+    "slider_right": "Rechts",
+    "effect": "Effect",
+    "none": "Geen"
   },
   "shutter": {
     "sliding_curtain": "Schuifgordijnen",

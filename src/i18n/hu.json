@@ -1165,7 +1165,9 @@
     "ceiling_globe": "Mennyezeti gömblámpa",
     "slider_bottom": "Az izzó alatt",
     "slider_left": "Balra",
-    "slider_right": "Jobbra"
+    "slider_right": "Jobbra",
+    "effect": "Effekt",
+    "none": "Nincs"
   },
   "shutter": {
     "sliding_curtain": "Elhúzható függönyök",

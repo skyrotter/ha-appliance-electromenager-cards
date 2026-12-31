@@ -2148,7 +2148,9 @@
     "ceiling_globe": "Plafonieră glob",
     "slider_bottom": "Sub bec",
     "slider_left": "Stânga",
-    "slider_right": "Dreapta"
+    "slider_right": "Dreapta",
+    "effect": "Efect",
+    "none": "Niciunul"
   },
   "shutter": {
     "sliding_curtain": "Perdele glisante",

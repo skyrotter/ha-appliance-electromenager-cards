@@ -2148,7 +2148,9 @@
     "ceiling_globe": "Plafon kula",
     "slider_bottom": "Pod żarówką",
     "slider_left": "Po lewej",
-    "slider_right": "Po prawej"
+    "slider_right": "Po prawej",
+    "effect": "Efekt",
+    "none": "Brak"
   },
   "shutter": {
     "sliding_curtain": "Zasłony przesuwne",

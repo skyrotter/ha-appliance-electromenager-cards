@@ -2148,7 +2148,9 @@
     "ceiling_globe": "Plafonnier globe",
     "slider_bottom": "Sous l'ampoule",
     "slider_left": "Gauche",
-    "slider_right": "Droite"
+    "slider_right": "Droite",
+    "effect": "Effet",
+    "none": "Aucun"
   },
   "shutter": {
     "sliding_curtain": "Rideaux coulissants",
