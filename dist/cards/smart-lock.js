@@ -108,6 +108,14 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
 .locked .slv{--slv-k:0}.locking .slv{--slv-k:.3}.unlocking .slv{--slv-k:.7}.unlocked .slv{--slv-k:1}.opening .slv{--slv-k:1.25}.open .slv{--slv-k:1.5}
 .slv-turn{transform:rotate(calc(var(--slv-a) + var(--slv-k)*var(--slv-b)));transition:transform 1.2s cubic-bezier(.45,0,.25,1)}
 .locking .slv-turn{animation:slvlock 1.8s cubic-bezier(.45,0,.25,1) infinite}.unlocking .slv-turn{animation:slvunlock 1.8s cubic-bezier(.45,0,.25,1) infinite}.opening .slv-turn{animation:slvopen 1.8s cubic-bezier(.45,0,.25,1) infinite}
+/* Show motor activity on the status icon, including locks without a visible thumb turn. */
+@media (prefers-reduced-motion:no-preference){
+  ha-card:is(.locking,.unlocking,.opening):not(.noanim) .slv-stage .sl-padbg{
+    stroke:var(--sl-c);stroke-width:1.6;stroke-dasharray:10 7;animation:slspin 1.35s linear infinite
+  }
+  ha-card.unlocked:not(.noanim) .slv-stage .sl-padg{animation:slv-released .32s ease-out}
+}
+@keyframes slv-released{from{opacity:.45}to{opacity:1}}
 .slv-led{fill:var(--slv-l);opacity:var(--slv-o);transition:opacity .4s,fill .4s}.slv-glow{opacity:.35}
 /* red locks and jams, green unlocks (Yale, August, Tedee); bright while it moves; August and Yale: faint afterwards */
 .slv.rg{--slv-o:.6}.locked .slv.rg,.locking .slv.rg,.jammed .slv.rg{--slv-l:#f5352c}.unlocked .slv.rg,.unlocking .slv.rg,.open .slv.rg,.opening .slv.rg{--slv-l:#2fce54}

@@ -232,6 +232,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         <div class="ctl" id="hrctl"></div>
         <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
       </ha-card>`;
+      if (window.applianceLgArt) window.applianceLgArt(this, 'heat_recovery', this._c, root.querySelector('svg')); // LG: drawing in the file of the LG models
       window.applianceBindIllus(this, root.querySelector('svg'), () => window.applianceMore(this, c.entity || c.entity_supply_temp || c.entity_power));
       // pastille de température : ouvre son capteur, pas l'action du dessin
       root.querySelectorAll('.chip').forEach((el) => {
@@ -295,6 +296,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       card.style.setProperty('--hr-s', dur(m.sup)); card.style.setProperty('--hr-e', dur(m.ext));
       r.getElementById('hrtitle').textContent = c.name || this._t('name');
       const badge = r.getElementById('hrbadge'); badge.textContent = this._t(m.st); badge.style.display = c.show_status === false ? 'none' : '';
+      if (this._lgOwn) this._lgOwn({ hass: this._hass, c, badge, m });
       const al = [fault && (this._dom(c.entity_fault) === 'binary_sensor' ? this._t('fault') : `${this._t('fault')} : ${this._txt(c.entity_fault)}`), fl.low && this._t('filter_low')].filter(Boolean), ab = r.getElementById('hralert');
       ab.textContent = al.join(' · '); ab.classList.toggle('on', al.length > 0 && !no);
 
@@ -345,6 +347,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       this._form.hass = this._hass; this._form.data = { ...this._c };
       this._form.schema = [
         { name: 'name', selector: { text: {} } },
+        ...(window.applianceLgForm ? window.applianceLgForm('heat_recovery') : []),
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },

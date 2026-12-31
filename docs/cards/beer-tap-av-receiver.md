@@ -32,4 +32,6 @@ volume_step: 0.02                      # optional
 ```
 
 
+**LG**: `model` draws the LG HomeBrew (beer tap card), with every state of LG ThinQ: see [LG kitchen range](lg-kitchen.md).
+
 [← All cards](../../README.md#the-cards)

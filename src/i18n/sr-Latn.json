@@ -1,5 +1,16 @@
 {
   "common": {
+    "wm_weighing": "Merenje veša",
+    "wm_detergent": "Odmeravanje deterdženta",
+    "wm_draining": "Ispuštanje vode",
+    "wm_rinse_hold": "Zastoj posle ispiranja",
+    "f_delayed_end": "Odloženi završetak",
+    "f_notification": "Događaj obaveštenja",
+    "f_remote_start": "Daljinsko pokretanje",
+    "f_lamps": "Lampice funkcija (LG: entiteti prikazani simbolima)",
+    "f_zone_5": "Srednja zona",
+    "f_zone_state": "Stanje zone",
+    "f_compartment": "Frižider za kimči, pregradak",
     "unload_washer": "Veš za prostiranje",
     "unload_dryer": "Veš za vađenje",
     "unload_washer_dryer": "Veš za vađenje",
@@ -139,6 +150,16 @@
     "defrost": "Odmrzavanje",
     "f_hvac": "Režim bez entiteta klime",
     "screen_on": "Uključeno",
+    "screen_dark": "Ekran isključen",
+    "buffering": "Učitavanje",
+    "out_tv": "Zvučnik televizora",
+    "out_ext": "Spoljni zvučnik",
+    "out_opt": "Optički izlaz",
+    "out_line": "Linijski izlaz",
+    "out_phones": "Slušalice",
+    "out_bar": "Saundbar",
+    "out_phone": "Telefon",
+    "f_screen_switch": "Stanje ekrana (binarni senzor, prekidač…; uključeno = ekran uključen)",
     "lights": "Samo svetla",
     "f_light": "Entitet svetla (opciono)",
     "brewing": "Kuvanje kafe",
@@ -308,6 +329,7 @@
     "cooling": "Hlađenje",
     "door_open": "Vrata otvorena",
     "unavailable": "Nedostupno",
+    "unknown": "Nepoznato",
     "too_warm": "Pretoplo",
     "too_cold": "Prehladno",
     "ph_wash": "Pranje",
@@ -796,6 +818,9 @@
     "emptying": "Pražnjenje"
   },
   "robot_mower": {
+    "leaving": "Napušta stanicu",
+    "unknown": "Nepoznato",
+    "unavailable": "Nedostupno",
     "name": "Robot kosilica",
     "battery": "Baterija",
     "area": "Površina",
@@ -1140,7 +1165,7 @@
     "show_soil": "Prikaži vlažnost zemljišta",
     "show_pump": "Prikaži pumpu",
     "extra_tiles": "Dodatne pločice (lista: entity, name, icon)",
-    "extra_controls": "Dodatne kontrole (lista: entity, name, icon, visible, confirm)",
+    "extra_controls": "Dodatne kontrole (lista: entity, name, icon, control, visible, confirm)",
     "extra_controls_collapsed": "Skupi dodatne kontrole u red „Podešavanja”",
     "animations": "Animacije",
     "battery_low": "Slaba baterija (%)",
@@ -2032,6 +2057,7 @@
     "finish_oak": "Hrast",
     "finish_gray": "Siva",
     "finish_black": "Crna",
+    "outdoor_mode": "Spoljni režim",
     "finish_silver": "Srebrna",
     "finish_chrome": "Hrom",
     "finish_brass": "Polirani mesing",
@@ -2321,7 +2347,13 @@
     "previous": "Prethodni period",
     "fan_mode": "Režim ventilatora",
     "preset_mode": "Unapred podešeni režim",
-    "valve": "Ventil"
+    "valve": "Ventil",
+    "out_name": "Napolju",
+    "out_frost": "Mraz",
+    "out_cold": "Hladno",
+    "out_mild": "Blago",
+    "out_warm": "Toplo",
+    "out_hot": "Veoma toplo"
   },
   "mailbox": {
     "name": "Poštansko sanduče",
@@ -3127,7 +3159,17 @@
     "music": "Režim muzike",
     "power": "Snaga",
     "energy": "Energija",
-    "diy_scene": "DIY scena"
+    "diy_scene": "DIY scena",
+    "color": "Boja",
+    "nebula": "Maglina",
+    "stars": "Zvezde",
+    "sound": "Pozadinski zvuk",
+    "track": "Izaberi zvuk",
+    "volume": "Jačina zvuka",
+    "all_zones": "Sve",
+    "zone": "Zona",
+    "zones": "Zone boja (najviše 7)",
+    "show_color": "Prikaži dugme za boju"
   },
   "perfume_diffuser": {
     "name": "Difuzor parfema",
@@ -3700,6 +3742,10 @@
     "st_paused": "Pauzirano",
     "st_on": "Uključeno",
     "st_off": "Isključeno",
+    "st_idle": "Mirovanje",
+    "st_standby": "Pripravnost",
+    "st_unknown": "Nepoznato",
+    "st_buffering": "Učitavanje",
     "st_unavailable": "Nedostupno",
     "on": "Uključeno",
     "off": "Isključeno",
@@ -4034,7 +4080,9 @@
         "red": "Crvena kanta",
         "purple": "Ljubičasta kanta",
         "burgundy": "Bordo kanta",
-        "lime": "Svetlozelena kanta"
+        "lime": "Svetlozelena kanta",
+        "orange": "Narandžasta kanta",
+        "pink": "Roze kanta"
       },
       "bag": {
         "grey": "Siva kesa",
@@ -4046,7 +4094,9 @@
         "red": "Crvena kesa",
         "purple": "Ljubičasta kesa",
         "burgundy": "Bordo kesa",
-        "lime": "Svetlozelena kesa"
+        "lime": "Svetlozelena kesa",
+        "orange": "Narandžasta kesa",
+        "pink": "Roze kesa"
       },
       "bulky": "Kabasti otpad",
       "hazardous": "Opasan otpad",
@@ -4102,7 +4152,8 @@
         "full_color": "Kanta u punoj boji",
         "language": "Jezik",
         "entity_out": "Entitet „kanta je izneta“",
-        "out_state": "Stanje koje znači „izneto“ (podrazumevano: on)"
+        "out_state": "Stanje koje znači „izneto“ (podrazumevano: on)",
+        "body_color": "Boja posude"
       },
       "helpers": {
         "entity": "Senzor, kalendar ili input_datetime sa sledećim odvozom. Ostavite prazno da bi se koristio raspored ispod.",
@@ -4121,7 +4172,11 @@
           "wheelie_bin": "Kanta na točkovima",
           "bag": "Kesa za smeće",
           "bulky": "Kabasti otpad",
-          "hazardous": "Opasan otpad"
+          "hazardous": "Opasan otpad",
+          "uk_bin": "Britanska kanta (240 l)",
+          "uk_bin_slim": "Britanska kanta, uska (140 l)",
+          "food_caddy": "Kantica za ostatke hrane",
+          "recycling_box": "Kutija za reciklažu"
         },
         "weeks": {
           "all": "Svake nedelje",

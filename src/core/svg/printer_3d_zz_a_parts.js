@@ -33,7 +33,7 @@ const pdPart = (cx, y, k) => `<g transform="translate(${cx} ${y}) scale(${k}) tr
 <g clip-path="url(#ID-obj)"><g class="object"><path d="M50 114C47 106 46 100 49 93C51 88 53 85 53 82H67C67 85 69 88 71 93C74 100 73 106 70 114Z" fill="url(#ID-fil)"/><path d="M50 114C47 106 46 100 49 93C51 88 53 85 53 82H67C67 85 69 88 71 93C74 100 73 106 70 114Z" fill="url(#ID-layers)"/></g></g></g>`;
 // touchscreen: text (font size f), progress bar, frame lit in the colour of the state
 const pdScreen = (x, y, w, h, r, f) => `<rect class="pd-scr" x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" stroke-width="${h * .07}"/>
-<g style="--lf:${f}px"><text class="lcd pd-lcd" x="${x + w / 2}" y="${y + h * .44}" text-anchor="middle" dominant-baseline="central" fill="#7ec8e3">OFF</text></g>
+<g style="--lf:${f}px"><text class="lcd pd-lcd" text-rendering="geometricPrecision" x="${x + w / 2}" y="${y + h * .44}" text-anchor="middle" dominant-baseline="central" fill="#7ec8e3">OFF</text></g>
 <g class="p3-bar"><rect x="${x + w * .12}" y="${y + h * .76}" width="${w * .76}" height="${h * .11}" rx="${h * .055}" fill="#3a3f47"/><rect class="p3-bar-fill" x="${x + w * .12}" y="${y + h * .76}" width="${w * .76}" height="${h * .11}" rx="${h * .055}" fill="#3ddc84"/></g>`;
 const pdCam = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#0b0d10" stroke="#59616a" stroke-width="${r * .25}"/><circle class="pd-cam" cx="${x}" cy="${y}" r="${r * .45}"/>`;
 // spool seen edge-on; i: tray 1 to 4, or 0 for a single spool (colour of the filament); tube: path of its feed tube, tw wide, coloured while the tray is loaded.

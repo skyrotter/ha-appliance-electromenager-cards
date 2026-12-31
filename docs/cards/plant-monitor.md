@@ -48,4 +48,6 @@ min_moisture: 20
 min_temperature: 12
 ```
 
+**LG**: `model: lg_…` draws the LG tiiun and tiiun mini indoor gardens, with every state of LG ThinQ: see [LG water heaters, heat pump, water purifier, ceiling fan and plants](lg-home.md).
+
 [← All cards](../../README.md#the-cards)
