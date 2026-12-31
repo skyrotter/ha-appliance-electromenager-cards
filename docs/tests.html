@@ -2193,6 +2193,8 @@ ok('card size / grid',typeof c.el.getCardSize()==='number'&&c.el.getGridOptions(
   ok(model+' colour and brightness',panel.style.getPropertyValue('--lc')==='rgb(20,90,180)'&&panel.style.getPropertyValue('--b')==='0.502');
   el.hass=hassOf([mk('light.hue','unavailable')]);
   ok(model+' unavailable',panel.classList.contains('unavailable')&&Number(panel.style.getPropertyValue('--b'))===0);
+  el.hass=hassOf([mk('light.hue','on',{rgb_color:[232,147,42],brightness:255})]);
+  ok(model+' recovers in place',drawing.isConnected&&!panel.classList.contains('unavailable')&&panel.style.getPropertyValue('--lc')==='rgb(232,147,42)'&&Number(panel.style.getPropertyValue('--b'))===1);
   el.setConfig({...cfg,image:'/local/hue.png'});
   ok(model+' image override',sr.querySelector('.uph img')&&!drawing.isConnected);
   el.setConfig({...cfg,model:'constructor'});
