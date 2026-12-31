@@ -817,7 +817,10 @@
     "paused": "In pausa",
     "idle": "Inattivo",
     "error": "Errore",
-    "emptying": "Svuotamento"
+    "emptying": "Svuotamento",
+    "mop": "Panno installato",
+    "washing_mop": "Lavaggio panno",
+    "drying_mop": "Asciugatura panno"
   },
   "robot_mower": {
     "leaving": "Uscita dalla base",

@@ -817,7 +817,10 @@
     "paused": "Pause",
     "idle": "Inaktiv",
     "error": "Feil",
-    "emptying": "Tømmer"
+    "emptying": "Tømmer",
+    "mop": "Mopp montert",
+    "washing_mop": "Vasker mopp",
+    "drying_mop": "Tørker mopp"
   },
   "robot_mower": {
     "leaving": "Forlater ladestasjonen",

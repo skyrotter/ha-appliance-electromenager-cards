@@ -817,7 +817,10 @@
     "paused": "Szüneteltetve",
     "idle": "Tétlen",
     "error": "Hiba",
-    "emptying": "Ürítés"
+    "emptying": "Ürítés",
+    "mop": "Felmosó csatlakoztatva",
+    "washing_mop": "Felmosó mosása",
+    "drying_mop": "Felmosó szárítása"
   },
   "robot_mower": {
     "leaving": "Elhagyja a dokkolót",

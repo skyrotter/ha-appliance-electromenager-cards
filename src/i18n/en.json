@@ -817,7 +817,10 @@
     "paused": "Paused",
     "idle": "Idle",
     "error": "Error",
-    "emptying": "Emptying"
+    "emptying": "Emptying",
+    "mop": "Mop attached",
+    "washing_mop": "Washing mop",
+    "drying_mop": "Drying mop"
   },
   "robot_mower": {
     "leaving": "Leaving dock",

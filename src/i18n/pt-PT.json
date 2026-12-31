@@ -817,7 +817,10 @@
     "paused": "Em pausa",
     "idle": "Inativo",
     "error": "Erro",
-    "emptying": "A esvaziar"
+    "emptying": "A esvaziar",
+    "mop": "Mopa instalada",
+    "washing_mop": "A lavar a mopa",
+    "drying_mop": "A secar a mopa"
   },
   "robot_mower": {
     "leaving": "A sair da base",

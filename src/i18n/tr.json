@@ -817,7 +817,10 @@
     "paused": "Duraklatıldı",
     "idle": "Boşta",
     "error": "Hata",
-    "emptying": "Boşaltıyor"
+    "emptying": "Boşaltıyor",
+    "mop": "Paspas takılı",
+    "washing_mop": "Paspas yıkanıyor",
+    "drying_mop": "Paspas kurutuluyor"
   },
   "robot_mower": {
     "leaving": "İstasyondan ayrılıyor",

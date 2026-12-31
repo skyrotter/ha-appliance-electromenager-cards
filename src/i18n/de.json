@@ -817,7 +817,10 @@
     "paused": "Pausiert",
     "idle": "Inaktiv",
     "error": "Fehler",
-    "emptying": "Entleert"
+    "emptying": "Entleert",
+    "mop": "Wischmopp angebracht",
+    "washing_mop": "Mopp wird gewaschen",
+    "drying_mop": "Mopp wird getrocknet"
   },
   "robot_mower": {
     "leaving": "Verlässt die Ladestation",

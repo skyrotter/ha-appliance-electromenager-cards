@@ -817,7 +817,10 @@
     "paused": "Pausad",
     "idle": "Inaktiv",
     "error": "Fel",
-    "emptying": "Tömmer"
+    "emptying": "Tömmer",
+    "mop": "Mopp monterad",
+    "washing_mop": "Tvättar moppen",
+    "drying_mop": "Torkar moppen"
   },
   "robot_mower": {
     "leaving": "Lämnar laddstationen",

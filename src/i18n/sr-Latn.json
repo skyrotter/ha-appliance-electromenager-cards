@@ -817,7 +817,10 @@
     "paused": "Pauzirano",
     "idle": "Mirovanje",
     "error": "Greška",
-    "emptying": "Pražnjenje"
+    "emptying": "Pražnjenje",
+    "mop": "Krpa postavljena",
+    "washing_mop": "Pranje krpe",
+    "drying_mop": "Sušenje krpe"
   },
   "robot_mower": {
     "leaving": "Napušta stanicu",

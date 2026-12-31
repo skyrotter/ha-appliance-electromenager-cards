@@ -817,7 +817,10 @@
     "paused": "Gepauzeerd",
     "idle": "Inactief",
     "error": "Fout",
-    "emptying": "Aan het legen"
+    "emptying": "Aan het legen",
+    "mop": "Dweil bevestigd",
+    "washing_mop": "Dweil wassen",
+    "drying_mop": "Dweil drogen"
   },
   "robot_mower": {
     "leaving": "Verlaat laadstation",

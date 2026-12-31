@@ -817,7 +817,10 @@
     "paused": "Wstrzymano",
     "idle": "Bezczynny",
     "error": "Błąd",
-    "emptying": "Opróżnianie"
+    "emptying": "Opróżnianie",
+    "mop": "Mop zamontowany",
+    "washing_mop": "Mycie mopa",
+    "drying_mop": "Suszenie mopa"
   },
   "robot_mower": {
     "leaving": "Opuszcza stację",

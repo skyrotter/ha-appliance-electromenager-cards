@@ -817,7 +817,10 @@
     "paused": "În pauză",
     "idle": "Inactiv",
     "error": "Eroare",
-    "emptying": "Golire"
+    "emptying": "Golire",
+    "mop": "Mop montat",
+    "washing_mop": "Spălare mop",
+    "drying_mop": "Uscare mop"
   },
   "robot_mower": {
     "leaving": "Părăsește stația",

@@ -817,7 +817,10 @@
     "paused": "Pozastaveno",
     "idle": "Nečinný",
     "error": "Chyba",
-    "emptying": "Vyprazdňuje"
+    "emptying": "Vyprazdňuje",
+    "mop": "Mop připojen",
+    "washing_mop": "Mytí mopu",
+    "drying_mop": "Sušení mopu"
   },
   "robot_mower": {
     "leaving": "Odjíždí ze stanice",
