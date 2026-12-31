@@ -38,3 +38,16 @@ entity_battery: sensor.igrill_battery
 entity_signal: sensor.igrill_signal
 show_graph: true
 ```
+
+## MEATER wireless probes
+
+Choose `meater_plus` or `meater_2_plus` in the model selector. Omit `model` to keep the original grill. The drawing shows the charger alongside one to four wireless probes. The readouts beside them belong to the card. Each bar follows its own temperature and optional target. A missing reading shows two dashes.
+
+Use the internal temperature sensor from the [MEATER integration](https://www.home-assistant.io/integrations/meater/) as the probe and the ambient sensor for the grill. Choose your own target in the probe's unit if required. Replace the example IDs with your own.
+
+```yaml
+type: custom:appliance-bbq-thermometer-card
+model: meater_2_plus
+entity: sensor.meater_internal_temperature
+entity_ambient: sensor.meater_ambient_temperature
+```
