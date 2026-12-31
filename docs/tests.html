@@ -4755,6 +4755,17 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const v=id(c,'spvr');ok('projector: volume (#1135)',v.value==='32'&&/32 %/.test(id(c,'spvt').textContent),id(c,'spvt').textContent);const n=c.el._hass.calls.length;v.value='50';fire(v,'input');const a=c.el._hass.calls.length===n;fire(v,'change');ok('projector: volume sent on release (#1135)',a&&last(c)===JSON.stringify(['number','set_value',{entity_id:'number.v',value:50}]),last(c));
  c.el.remove();c=card('star-projector',{entity:'light.p',entity_nebula:'switch.n',entity_stars:'switch.s'},[mk('light.p','on',L),mk('switch.n','unknown')]);ok('projector: unknown or missing entity keeps the drawing (#1135)',!/no(nebula|stars)/.test(hc(c)),hc(c));c.el.remove();
 }
+// De'Longhi Eletta Explore en photo (#1136)
+{ await window.applianceLoadAsset?.('core-coffee_maker_eletta');
+ const el=(w,x={},sw='on')=>card('coffee-maker',{style:'eletta_explore',entity:'switch.m',power:'sensor.p',...x},[mk('switch.m',sw),mk('sensor.p',w,W)]);
+ const op=(c,q)=>+getComputedStyle(c.sr.querySelector(q)).opacity, y=(c)=>getComputedStyle(c.sr.querySelector('.cf-rise')).transform;
+ c=el(1300,{animations:false}); const im=[...c.sr.querySelectorAll('.s-eletta image')].map(i=>i.getAttribute('href')||'');
+ ok('eletta: photo and drink layers',im.length===2&&im.every(h=>h.startsWith('data:image/webp;base64,')),im.map(h=>h.slice(0,30)).join('|'));
+ ok('eletta brewing: screen on, streams, full glass without animation',has(c,'st-brewing')&&op(c,'.cf-dark')===0&&c.sr.querySelectorAll('.cf-stream').length===3&&op(c,'.cf-stream')>.9&&y(c)==='none',[c.wrap.className,op(c,'.cf-dark'),y(c)].join(' '));
+ c=el(40); ok('eletta ready: screen on, empty glass',has(c,'st-ready')&&op(c,'.cf-dark')===0&&op(c,'.cf-stream')===0&&/ 43\)$/.test(y(c)),[c.wrap.className,op(c,'.cf-dark'),y(c)].join(' '));
+ c=el(0,{},'off'); ok('eletta off: dark screen, empty glass',has(c,'st-off')&&op(c,'.cf-dark')>.8&&/ 43\)$/.test(y(c)),[c.wrap.className,op(c,'.cf-dark'),y(c)].join(' '));
+ ok('eletta aliases',['Eletta Explore','eletta','ECAM450'].every(style=>el(0,{style}).sr.querySelector('.s-eletta'))&&!!el(0,{style:'latte'}).sr.querySelector('.s-latte')&&!!el(0,{style:'e61'}).sr.querySelector('.s-e61'));
+}
 // devise des coûts : celle de Home Assistant, avec son symbole (#1071)
 {
  const all=['sliding-gate','swing-gate','barrier','garage-door','diesel-heater','fan-heater','gas-boiler','heated-blanket','inflatable-spa','jacuzzi','oil-furnace','portable-ac','water-pump','sauna','underfloor-heating','electric-meter','gas-meter','water-meter','pellet-boiler','ev-charger','water-valve','energy-monitor','tankless-water-heater','oven-hob','solarbank','aquarium','linky'];
