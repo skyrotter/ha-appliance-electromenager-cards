@@ -100,3 +100,39 @@ battery_low: 20                                     # %
 Options: `model`, `name`, `entities`, `side`, `entity_rain`, `labels`, `illustration_size`, `transparent`, `tap_action` / `hold_action`, `language`, `show_status`, `show_battery`, `show_since`, `animations`.
 
 [← All cards](../../README.md#the-cards)
+
+## Ring contact sensors
+
+`model` draws a contact sensor of Ring Alarm from close up, with the states of [ring-mqtt](https://github.com/tsightler/ring-mqtt).
+
+| `model` | Ring product |
+|---|---|
+| `ring_contact_2` | Alarm Contact Sensor (2nd Gen) |
+| `ring_contact_1` | Alarm Contact Sensor (1st Gen) |
+| `ring_outdoor_contact` | Alarm Outdoor Contact Sensor |
+
+```yaml
+type: custom:appliance-door-sensor-card
+model: ring_contact_2
+entity: binary_sensor.back_door
+entity_battery: sensor.back_door_battery
+entity_tamper: binary_sensor.back_door_tamper
+entity_info: sensor.back_door_info
+entity_bypass: select.back_door_bypass_mode   # optional
+entity_chirp: select.back_door_chirp_tone     # optional
+```
+
+| State | On the drawing |
+|---|---|
+| closed | magnet against the sensor, green marks between them |
+| open | the magnet leaves with the door, the gap between door and frame lit in orange, with an arrow |
+| left open (`open_alert_minutes`) | the same in red, blinking, with waves |
+| `entity_battery` | battery filled to its level: green, orange below 50 %, red and blinking when low, with a bolt while it charges (`batteryStatus` of `entity_info`) |
+| `entity_tamper` | closed case in green, open case in red and blinking when the device was opened or removed |
+| `entity_info` | *Info* sensor of ring-mqtt: radio waves in green, red and crossed out when the connection is lost |
+| `entity_bypass` | bypass mode when arming: shield in green (*Never*), half filled orange (*Faulted*), red and crossed out (*Always*) |
+| `entity_chirp` | chirp tone of the base station: crossed out note (*Disabled*), or one sign for each of the ten tones |
+
+An entity that is `unknown` shows its sign with a question mark, an `unavailable` one with a red cross, and the device turns grey when its main entity gives nothing. The signs only show for the entities you set. The device never moves or changes size with a state.
+
+The Retrofit Alarm Kit zones and the tilt sensors have the same entities: use the door, window or contact model that suits the opening.

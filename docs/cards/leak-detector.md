@@ -48,3 +48,32 @@ entity_valve: valve.main_water
 ```
 
 [← All cards](../../README.md#the-cards)
+
+## Ring Alarm Flood & Freeze Sensor
+
+This sensor has two alarms, which can be on together: `entity_leak` and `entity_freeze` (a cold `binary_sensor`, any brand), with the states of [ring-mqtt](https://github.com/tsightler/ring-mqtt).
+
+| `model` | Ring product |
+|---|---|
+| `ring_flood_freeze` | Alarm Flood & Freeze Sensor (1st Gen) |
+
+```yaml
+type: custom:appliance-leak-detector-card
+model: ring_flood_freeze
+entity_leak: binary_sensor.boiler_room_flood
+entity_freeze: binary_sensor.boiler_room_freeze
+entity_battery: sensor.boiler_room_battery
+entity_tamper: binary_sensor.boiler_room_tamper
+entity_info: sensor.boiler_room_info
+```
+
+| State | On the drawing |
+|---|---|
+| `entity_leak` | puddle with ripples round the sensor, light ring flashing in blue |
+| `entity_freeze` | ice round the sensor, frost on its rim, snowflakes, light ring flashing in blue |
+| both | water and ice together |
+| `entity_battery` | battery filled to its level: green, orange below 50 %, red and blinking when low, with a bolt while it charges (`batteryStatus` of `entity_info`) |
+| `entity_tamper` | closed case in green, open case in red and blinking when the device was opened or removed |
+| `entity_info` | *Info* sensor of ring-mqtt: radio waves in green, red and crossed out when the connection is lost |
+
+The light ring is off at rest, as on the real one. An entity that is `unknown` shows its sign with a question mark, an `unavailable` one with a red cross, and the device turns grey when its main entity gives nothing. The signs only show for the entities you set. The device never moves or changes size with a state.

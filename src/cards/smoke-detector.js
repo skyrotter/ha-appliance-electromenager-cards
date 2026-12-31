@@ -148,6 +148,18 @@ svg{display:block;width:100%;max-width:calc(200px * var(--illus-scale,1));height
       <rect class="sd-btn" x="91" y="85" width="18" height="10" rx="5" fill="#e3e7eb" stroke="#c2c9d1" stroke-width=".8"/>
       <circle class="sd-led" cx="100" cy="90" r="2.6"/>
       ${ICONS}`;
+  /* Ring Alarm Smoke & CO Listener: under the ceiling, the smoke rises from the floor, carbon monoxide = orange molecules, both can be there together */
+  const RK = window.applianceRing || { css: '', models: () => [], finish: () => [], fields: () => [], label: (n) => n }; // card-helpers périmé (cache)
+  const RINGS = {
+    // Straight on the face, as you see it when you look up at the ceiling
+    ring_smoke_co: { n: 'Alarm Smoke & CO Listener', f: ['white'], cls: 'rkr', draw: (F, S) => `${S.halo(120, 98, 104, 99)}${S.puck(120, 98, 72, F)}<path d="M112.5 169.6H127.5V171.4Q127.5 173 126 173H114Q112.5 173 112.5 171.4Z" fill="${F.b}" stroke="${F.edge}" stroke-width=".6"/>
+      <g class="rk-snd">${[82, 90].map((r) => { const x = r * .866, y = r * .5; return `<path d="M${120 - x} ${98 - y}A${r} ${r} 0 0 0 ${120 - x} ${98 + y}M${120 + x} ${98 - y}A${r} ${r} 0 0 1 ${120 + x} ${98 + y}"/>`; }).join('')}</g>
+      <filter id="rksmo" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3.2"/></filter><g class="rk-smk" filter="url(#rksmo)">${[[50, 168, 17], [84, 178, 16], [120, 184, 16], [156, 177, 17], [190, 166, 15], [44, 34, 12], [192, 32, 12]].map(([x, y, r], i) => `<g class="s${i % 3}"><circle cx="${x}" cy="${y}" r="${r}"/><circle cx="${x + r * .9}" cy="${y + 5}" r="${r * .75}"/><circle cx="${x - r * .8}" cy="${y + 3}" r="${r * .7}"/><circle cx="${x + r * .3}" cy="${y - r * .6}" r="${r * .7}"/></g>`).join('')}</g>
+      <g class="rk-mol">${[[30, 42], [58, 20], [168, 20], [196, 42], [30, 154], [196, 154]].map(([x, y], i) => `<g class="s${i % 3}"><path d="M${x} ${y - 2}H${x + 13}M${x} ${y + 2}H${x + 13}" stroke="#8d4a00" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="6.6" fill="#454b52" stroke="#ffae42" stroke-width="1.5"/><circle cx="${x + 13}" cy="${y}" r="5.4" fill="#ff8c1a" stroke="#ffd08a" stroke-width="1.1"/></g>`).join('')}</g>` },
+  };
+  const RING_CSS = RK.css + (RK.note || '') + `svg.rkv{max-width:calc(240px * var(--illus-scale,1))}.rk-lamp,.rk-lg{fill:none;stroke:#5cb8f0;stroke-width:2.5;transition:stroke .3s}.rk-lg{stroke:var(--rk-c);stroke-width:8;opacity:0}.alarm .rk-lg,.co .rk-lg,.test .rk-lg,.fault .rk-lg{opacity:.35;animation:rkpulse .6s infinite}.alarm{--rk-c:var(--sd-alert)}.co,.fault{--rk-c:var(--sd-warn)}.test{--rk-c:var(--sd-cold)}.alarm .rk-lamp,.co .rk-lamp,.test .rk-lamp,.fault .rk-lamp{stroke:var(--rk-c);animation:rkpulse .6s infinite}.unavailable .rk-lamp{stroke:#8a929a}
+.alarm .rk-halo,.co .rk-halo{opacity:.9;animation:rkpulse .9s infinite}.rk-snd{fill:none;stroke:var(--rk-c);stroke-width:2.6;stroke-linecap:round;opacity:0}.alarm .rk-snd,.co .rk-snd,.test .rk-snd{opacity:.9;animation:rkpulse .6s infinite}
+.rk-smk,.rk-mol{opacity:0;transition:opacity .5s}.rk-smk{fill:#868f97}.alarm .rk-smk{opacity:.8}.withco .rk-mol{opacity:1}.alarm .rk-smk g{animation:rkrise 3.6s ease-in-out infinite alternate}.withco .rk-mol g{animation:rkrise 2.8s ease-in-out infinite alternate}.rkv .s1{animation-delay:-1.2s!important}.rkv .s2{animation-delay:-2.3s!important}@keyframes rkrise{to{transform:translate(5px,-12px)}}`;
   const SVG = (model, label) => `<svg viewBox="25 0 150 140" role="img" aria-label="${String(label).replace(/[&<>"]/g, '')}">${MODELS[model] || MODELS.cylinder}</svg>`;
 
   const TILES = [['since', 'mdi:clock-outline', 'show_since'], ['co_level', 'mdi:molecule-co', 'show_co'], ['battery', 'mdi:battery', 'show_battery'], ['temperature', 'mdi:thermometer', 'show_temperature'], ['level', 'mdi:gauge', 'show_level']];
@@ -258,16 +270,17 @@ svg{display:block;width:100%;max-width:calc(200px * var(--illus-scale,1));height
       // hors ligne : tous les capteurs (fumée, CO) muets, ou une partie seulement (l'autre ne doit pas faire croire que tout va bien)
       const ids = [c.entity_smoke, c.entity_co].filter(Boolean), dead = !this._ok(sS) && !this._ok(coS);
       const off = dead ? ids : ids.filter((i) => isOffline(this._hass, i)), partial = !dead && off.length > 0;
-      const st = dead ? 'unavailable' : smoke ? 'alarm' : co ? 'co' : mild ? 'mild' : test ? 'test' : partial ? 'unavailable' : fault ? 'fault' : warmup ? 'warmup' : low ? 'low_battery' : 'ok';
+      const both = co && smoke, st = dead ? 'unavailable' : smoke ? 'alarm' : co ? 'co' : mild ? 'mild' : test ? 'test' : partial ? 'unavailable' : fault ? 'fault' : warmup ? 'warmup' : low ? 'low_battery' : 'ok';
       const vS = this._st(c.entity_valve), valveClosed = this._ok(vS) && /^(off|closed|closing)$/i.test(String(vS.state));
-      return { st, sS, coS, coPpm, coNumeric, bS, bat, batBinary, low, valveClosed, off, partial };
+      return { st, both, sS, coS, coPpm, coNumeric, bS, bat, batBinary, low, valveClosed, off, partial };
     }
 
     _build() {
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
-      root.innerHTML = `<style>${CSS}</style><ha-card>
+      const ring = RINGS[this._c.model];
+      root.innerHTML = `<style>${CSS}${ring ? RING_CSS : ''}</style><ha-card>
         <div class="head"><div class="title" id="sdtitle"></div><div class="badge" id="sdbadge"></div></div>
-        ${SVG(this._c.model, this._c.name || this._t('name'))}
+        ${ring ? RK.svg(this._c.name || this._t('name'), ring, this._c.finish) : SVG(this._c.model, this._c.name || this._t('name'))}
         <div class="alert" id="sdalert"></div>
         <div class="ctl" id="sdctl"><button id="sdvalve"><ha-icon icon="mdi:valve"></ha-icon><span></span></button><button id="sdtest"><ha-icon icon="mdi:gesture-tap-button"></ha-icon><span></span></button><button class="red" id="sdmute"><ha-icon icon="mdi:volume-off"></ha-icon><span></span></button></div>
         <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
@@ -292,9 +305,13 @@ svg{display:block;width:100%;max-width:calc(200px * var(--illus-scale,1));height
     _render() {
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card;
-      const { st, sS, coS, coPpm, coNumeric, bS, bat, batBinary, low, valveClosed, off, partial } = this._compute();
+      const { st, both, sS, coS, coPpm, coNumeric, bS, bat, batBinary, low, valveClosed, off, partial } = this._compute();
       const offline = st === 'unavailable' && off.length > 0;
       card.className = st + (offline ? ' offline' : '') + (offline && partial ? ' partial' : '') + (c.detector === 'gas' ? ' gas' : '') + (c.animations === false ? ' noanim' : '');
+      if (RINGS[c.model]) {
+        card.classList.toggle('withco', both || st === 'co');
+        window.applianceMarks(r.querySelector('.marks'), this._hass, [['fumes', c.entity_smoke], ['co', c.entity_co], ['battery', c.entity_battery, RK.battery(this._hass, c)], ['tamper', c.entity_tamper], ['comm', c.entity_info]]);
+      }
       r.getElementById('sdtitle').textContent = c.name || this._t('name');
       const badge = r.getElementById('sdbadge');
       badge.textContent = this._t(st);
@@ -365,7 +382,7 @@ svg{display:block;width:100%;max-width:calc(200px * var(--illus-scale,1));height
       this._form.schema = [
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
-        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: 'cylinder', label: tr.model_cylinder }, { value: 'round', label: tr.model_round }, { value: 'plug', label: tr.model_plug || T.en.model_plug }] } } },
+        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: 'cylinder', label: tr.model_cylinder }, { value: 'round', label: tr.model_round }, { value: 'plug', label: tr.model_plug || T.en.model_plug }, ...RK.models(RINGS)] } } },
         { name: 'detector', selector: { select: { mode: 'dropdown', options: [{ value: 'smoke', label: tr.name }, { value: 'gas', label: tr.gas_name || T.en.gas_name }] } } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
@@ -386,6 +403,7 @@ svg{display:block;width:100%;max-width:calc(200px * var(--illus-scale,1));height
         ent('entity_valve', ['valve', 'switch', 'input_boolean']),
         ent('entity_fault', 'binary_sensor'),
         ent('entity_battery', ['sensor', 'binary_sensor']),
+        ...(RINGS[this._c.model] ? RK.fields('tamper info') : []),
         { name: 'battery_low', default: 20, selector: { number: { min: 1, max: 100, step: 1, mode: 'box', unit_of_measurement: '%' } } },
         ent('entity_temperature', 'sensor'),
         window.applianceTempField,
@@ -394,7 +412,7 @@ svg{display:block;width:100%;max-width:calc(200px * var(--illus-scale,1));height
         { type: 'grid', name: '', schema: [bool('show_status'), bool('show_offline_time'), bool('show_since'), bool('show_co'), bool('show_battery'), bool('show_temperature'), bool('show_level'), bool('show_buttons'), bool('animations')] },
       ].filter(Boolean);
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
-      this._form.computeLabel = (s) => window.applianceEditorLabel(s.name, this._hass);
+      this._form.computeLabel = (s) => window.applianceEditorLabel(RK.label(s.name), this._hass);
     }
   }
   customElements.define(TAG + '-editor', ApplianceSmokeDetectorCardEditor);

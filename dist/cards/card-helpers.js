@@ -115,6 +115,142 @@
       .finally(() => { ent.busy = false; ent.at = Date.now(); if (el._hass) { el._applianceSeen = null; if (el._update) el._update(true); else if (el._render) el._render(); } });
     return ent.v;
   };
+  // small gauges drawn beside a device: every state of an entity has its own look, unknown (?) and unavailable (cross) too
+  // list: [kind, entity id, options]. battery {low}, wifi, volume (number entity), clock / film (timestamps), detect / chime / voice / play (on / off, its attribute status),
+  // fault (icon) = nothing while the entity works, for what the drawing itself shows; link = the device: nothing while it answers
+  // tamper, mains, comm (info sensor of ring-mqtt, {ac}), bypass, tone (selects), alarm (what set it off), timer (seconds), mic / talk (volumes), lock; {bad} = on is an alarm
+  // box = a <g data-at="x y rows step">: the gauges are placed inside the drawing itself
+  // --mc on the box: columns (of 5) that the configured gauges need. It depends on the configuration alone, so that the device never moves with a state
+  // returns what it read, by kind: { value, low }
+  const MARK = {
+    battery: (v, k) => `<path d="M10 4.6V3h4v1.6" fill="none"/><rect x="7.5" y="4.6" width="9" height="15.4" rx="2" fill="none"/>${typeof v === 'number' ? `<rect x="9" y="${(18.5 - 12.4 * v / 100).toFixed(1)}" width="6" height="${(12.4 * v / 100).toFixed(1)}" rx=".8" fill="${k}" stroke="none"/>` : ''}${v === 0 ? '<path d="M12 8.4V13.2M12 16.6V16.7"/>' : ''}`, // the bolt of a charging battery is added below
+    wifi: (v, k) => [0, 1, 2, 3].map((i) => `<rect x="${4 + i * 4.3}" y="${15.5 - i * 3.6}" width="3" height="${4 + i * 3.6}" rx="1" stroke="none" fill="${i < v ? k : '#4c545d'}"/>`).join(''),
+    volume: (v, k) => `<path d="M3.5 9.6H6.4L10.4 6V18L6.4 14.4H3.5Z" fill="${k}"/>${v > 0 ? `<path d="M12.4 9.8Q13.6 12 12.4 14.2${v >= .4 ? 'M13.9 7.4Q16.3 12 13.9 16.6' : ''}" fill="none"/>` : v === 0 ? '<path d="M12.6 9.8L16 14.2M16 9.8L12.6 14.2"/>' : ''}` + BAR(v, k),
+    clock: (v) => `<circle cx="12" cy="12" r="9" fill="none"/>${v}`,
+    film: (v) => `<rect x="3.4" y="4.4" width="17.2" height="15.2" rx="2.4" fill="none"/><path d="M6 4.4V19.6M18 4.4V19.6" stroke-dasharray="1.6 1.9"/>${v}`,
+    detect: (v, k) => `<path d="M3.4 12Q12 3.6 20.6 12Q12 20.4 3.4 12Z" fill="none"/><circle cx="12" cy="12" r="3" fill="${v === true ? k : 'none'}"/>`,
+    chime: (v, k) => `<path d="M12 4.2C8.6 4.2 7.4 7 7.4 9.8V13.6L5.6 16.2H18.4L16.6 13.6V9.8C16.6 7 15.4 4.2 12 4.2ZM10.4 18.4A1.7 1.7 0 0 0 13.6 18.4" fill="${v === true ? k : 'none'}"/>`,
+    voice: (v, k) => `<path d="M4 6.4Q4 4.6 5.8 4.6H18.2Q20 4.6 20 6.4V13.4Q20 15.2 18.2 15.2H11L7 19V15.2H5.8Q4 15.2 4 13.4Z" fill="${v === true ? k : 'none'}" fill-opacity=".45"/><path d="M8 8.4H16M8 11.4H13.4"/>`,
+    play: (v, k) => `<circle cx="12" cy="12" r="8.2" fill="none"/><path d="M9.8 8L16 12L9.8 16Z" fill="${v === false || v == null ? 'none' : k}"/>`,
+    motion: () => '<path d="M5.4 7.6Q2.8 12 5.4 16.4M8 9.4Q6.6 12 8 14.6M18.6 7.6Q21.2 12 18.6 16.4M16 9.4Q17.4 12 16 14.6" fill="none"/><circle cx="12" cy="12" r="1.8"/>',
+    bell: () => '<circle cx="12" cy="12" r="8" fill="none"/><circle cx="12" cy="12" r="3.4"/>',
+    lamp: () => '<path d="M9.4 16.2C9.4 13.6 6.8 12.8 6.8 9.4A5.2 5.2 0 0 1 17.2 9.4C17.2 12.8 14.6 13.6 14.6 16.2ZM9.8 19H14.2" fill="none"/>',
+    siren: () => '<path d="M7.4 17V12.4A4.6 4.6 0 0 1 16.6 12.4V17ZM5.4 19.6H18.6M12 3.4V5.2M4.8 6.4L6.2 7.6M19.2 6.4L17.8 7.6" fill="none"/>',
+    live: () => '<rect x="3.4" y="7" width="11.4" height="10" rx="2" fill="none"/><path d="M14.8 11L20.4 8V16L14.8 13" fill="none"/>',
+    link: () => '<path d="M7.4 17.6A4 4 0 0 1 7.2 9.7A5.2 5.2 0 0 1 17 9.4A4.2 4.2 0 0 1 16.8 17.6Z" fill="none"/>',
+    drop: () => '<path d="M12 4C15 8.4 17 11 17 14A5 5 0 0 1 7 14C7 11 9 8.4 12 4Z" fill="none"/>',
+    frost: () => '<path d="M12 4V20M5 8L19 16M19 8L5 16" fill="none"/>',
+    fumes: () => '<path d="M8 19Q4 15 8 11.5T8 4.5M13 19Q9 15 13 11.5T13 4.5M18 19Q14 15 18 11.5T18 4.5" fill="none"/>',
+    co: () => '<circle cx="8.4" cy="12" r="4" fill="none"/><circle cx="16.6" cy="12" r="3" fill="none"/>',
+    tamper: (v) => (v === true ? '<path d="M5 10.6V17Q5 19 7 19H17Q19 19 19 17V10.6M5 8.6L18.4 4M12 11V14.4M12 16.6V16.7" fill="none"/>' : '<rect x="5" y="6" width="14" height="13" rx="2" fill="none"/><path d="M5 9.6H19" fill="none"/>' + (v === false ? '<path d="M9 14L11.2 16.2L15.2 12.2" fill="none"/>' : '')),
+    mains: (v) => `<path d="M9 3.4V8M15 3.4V8M6.4 8H17.6V11.4Q17.6 16.4 12 16.4T6.4 11.4ZM12 16.4V20.6"${v === true ? '' : ' fill="none"'}/>`,
+    comm: () => '<path d="M6.4 6.4Q2.6 12 6.4 17.6M9.2 9Q7.4 12 9.2 15M17.6 6.4Q21.4 12 17.6 17.6M14.8 9Q16.6 12 14.8 15" fill="none"/><circle cx="12" cy="12" r="1.7"/>',
+    bypass: (v) => '<path d="M12 3.6L19 6.2V11.6C19 16 16 19 12 20.6C8 19 5 16 5 11.6V6.2Z" fill="none"/>' + ({ never: '<path d="M8.6 12L11 14.4L15.4 9.8" fill="none"/>', faulted: '<path d="M12 3.6L19 6.2V11.6C19 16 16 19 12 20.6Z" stroke="none" opacity=".75"/>' }[v] || ''),
+    tone: (v) => ({
+      'ding dong': '<circle cx="7.6" cy="16.4" r="2.4"/><circle cx="16" cy="12.8" r="2.4"/><path d="M10 16.4V7.4M18.4 12.8V4" fill="none"/>', harp: '<path d="M7 4.6V19.4H18Q17.6 8.6 7 4.6M10.4 7.6V19M14 10.6V19" fill="none"/>', navi: '<path d="M12 3.6L14 10L20.4 12L14 14L12 20.4L10 14L3.6 12L10 10Z"/>',
+      'wind chime': '<path d="M4.6 5.6H19.4M7 5.6V13M10.4 5.6V18M13.8 5.6V15.4M17.2 5.6V11" fill="none"/>', 'dinner bell': '<path d="M16.4 18.4H5L12 5.4L17.4 15.4M13 12.6L20 8.6" fill="none"/>', echo: '<circle cx="5.4" cy="12" r="1.4"/><path d="M8.8 8.6Q11 12 8.8 15.4M12.4 6.6Q16 12 12.4 17.4M16 4.8Q21 12 16 19.2" fill="none"/>',
+      'ping pong': '<circle cx="9.6" cy="9.6" r="5.2"/><path d="M13.6 13.6L18.8 18.8" stroke-width="2.6"/><circle cx="18.4" cy="6.4" r="1.4" fill="none"/>', siren: '<path d="M7.4 17V12.4A4.6 4.6 0 0 1 16.6 12.4V17ZM5.4 19.6H18.6M12 3.4V5.2"/>', sonar: '<circle cx="12" cy="12" r="8" fill="none"/><circle cx="12" cy="12" r="4.2" fill="none"/><path d="M12 12L17.6 6.4" fill="none"/>', xylophone: '<path d="M6 5V19M10.2 7V17M14.4 9V15M18.6 10.6V13.4" stroke-width="2.6"/>',
+    }[v] || '<circle cx="9" cy="16.6" r="2.8"/><path d="M11.8 16.6V5L17.4 7" fill="none"/>'),
+    timer: (v, k) => `<path d="M9.6 3.4H14.4M12 3.4V5.4" fill="none"/><circle cx="12" cy="13" r="7.4" fill="none"/>${v > 0 ? `<path d="M12 13V5.6A7.4 7.4 0 ${v > .5 ? 1 : 0} 1 ${(12 + 7.4 * Math.sin(v * 6.28)).toFixed(1)} ${(13 - 7.4 * Math.cos(v * 6.28)).toFixed(1)}Z" stroke="none" fill="${k}"/>` : ''}`,
+    unlock: () => MARK.lock(false),
+    mode: (v, k) => '<path d="M12 3.2L19.4 5.9V11.6C19.4 16.2 16.4 19.4 12 21C7.6 19.4 4.6 16.2 4.6 11.6V5.9Z" fill="none"/>' + (v === 'off' ? '<path d="M9.2 9L14.8 14.6M14.8 9L9.2 14.6"/>' : v === 'home' ? '<circle cx="12" cy="8.4" r="1.5"/><path d="M10.2 11.4H13.8V15H13V18H11V15H10.2Z"/>' : v === 'away' ? '<circle cx="13.8" cy="7.6" r="1.4"/><path d="M8.6 11L11.4 9.6L13.4 11.4L15.8 11.8M12 11L10.6 14L13 15.4V18M10.6 14L9.6 16H7.6" fill="none"/>' : v === 'alarm' ? '<path d="M12 7.4V13M12 16V16.1"/>' : ''),
+    lock: (v) => `<rect x="5.6" y="11" width="12.8" height="9" rx="2"${v === true ? '' : ' fill="none"'}/><path d="${v === false ? 'M8.2 11V7.4A3.8 3.8 0 0 1 15.4 5.8' : 'M8.2 11V8A3.8 3.8 0 0 1 15.8 8V11'}" fill="none"/>`,
+    horn: () => '<path d="M7.4 16.4V12.4A4.6 4.6 0 0 1 16.6 12.4V16.4ZM5.4 19.4H18.6"/><path d="M12 3.4V5.2M4.6 6L6.2 7.4M19.4 6L17.8 7.4" fill="none"/>',
+    police: () => '<path d="M12 3.6L18.8 6V11.6C18.8 16 16 19 12 20.6C8 19 5.2 16 5.2 11.6V6Z" fill="none"/><path d="M12 7.6L13.3 10.4L16.2 10.7L14 12.7L14.7 15.7L12 14.1L9.3 15.7L10 12.7L7.8 10.7L10.7 10.4Z"/>',
+    fire: () => '<path d="M12 3.6C13 7.4 17.6 9.4 17.6 14.2A5.6 5.6 0 0 1 6.4 14.2C6.4 11.8 7.8 10.6 8.4 8.8C9.6 9.4 10.2 10.4 10.4 11.4C11.8 9.4 12.4 6.6 12 3.6Z"/>',
+    chirps: () => '<circle cx="9" cy="16.6" r="2.8"/><path d="M11.8 16.6V5L17.4 7" fill="none"/>',
+    dings: () => '<circle cx="9.4" cy="12" r="5.6" fill="none"/><circle cx="9.4" cy="12" r="2.2"/><path d="M17 8.4Q19 12 17 15.6M19.4 6.4Q22.4 12 19.4 17.6" fill="none"/>',
+    moves: () => '<circle cx="9.6" cy="5.8" r="2"/><path d="M9.6 9V14L7 19M9.6 14L12.4 19M6.4 11.6L9.6 9.6L12.8 12M17 8.4Q19 12 17 15.6M19.4 6.4Q22.4 12 19.4 17.6" fill="none"/>',
+    night: (v) => `<path d="M18.6 14.6A7.4 7.4 0 1 1 10.4 4.6A6 6 0 0 0 18.6 14.6Z"${v === true ? '' : ' fill="none"'}/>`,
+    snooze: () => '<path d="M4.6 9.4H10.4L4.6 17H10.4M13.4 5H18.6L13.4 11.6H18.6" fill="none"/>',
+    mic: (v, k) => `<rect x="6.2" y="4" width="6" height="9.6" rx="3"/><path d="M3.8 11Q3.8 16 9.2 16T14.6 11M9.2 16V19.6" fill="none"/>${v === 0 ? '<path d="M3.4 19L15 4.6"/>' : ''}` + BAR(v, k),
+    talk: (v, k) => `<circle cx="9" cy="8" r="3.4"/><path d="M3.4 18.6Q3.4 13.4 9 13.4T14.6 18.6"/>${v === 0 ? '<path d="M3.4 19L15 4.6"/>' : ''}` + BAR(v, k),
+    alarm: (v) => {
+      const man = '<circle cx="9.6" cy="6.6" r="2.8"/><path d="M4.4 19V15.6Q4.4 11.4 9.6 11.4T14.8 15.6V19Z"/>', flame = '<path transform="translate(-2.6 0)" d="M12 3.6C13 7.4 17.6 9.4 17.6 14.2A5.6 5.6 0 0 1 6.4 14.2C6.4 11.8 7.8 10.6 8.4 8.8C9.6 9.4 10.2 10.4 10.4 11.4C11.8 9.4 12.4 6.6 12 3.6Z"/>';
+      const co = '<circle cx="8" cy="12" r="4" fill="none"/><circle cx="16" cy="12" r="3" fill="none"/>', sure = '<path d="M15.6 7.4L17.6 9.4L21 5.4" fill="none" stroke="#fff"/>', fast = '<path d="M16.4 4.6L19 7.2L16.4 9.8M19 4.6L21.4 7.2L19 9.8" fill="none" stroke="#fff"/>';
+      return { 'all-clear': '<path d="M12 3.6L19 6.2V11.6C19 16 16 19 12 20.6C8 19 5 16 5 11.6V6.2ZM8.6 12L11 14.4L15.4 9.8" fill="none"/>', 'entry-delay': '<path d="M5 20V4H13V20M10.4 12V12.1" fill="none"/><circle cx="17" cy="8" r="3.8" fill="none"/><path d="M17 6V8L18.4 9" fill="none"/>', 'burglar-alarm': man, 'user-verified-burglar-alarm': man + sure, 'burglar-accelerated-alarm': man + fast,
+        'fire-alarm': flame, 'fire-accelerated-alarm': flame + fast, 'co-alarm': co, 'user-verified-co-or-fire-alarm': '<g transform="translate(-1 3) scale(.8)">' + flame + '</g><circle cx="17.6" cy="16" r="2.8" fill="none"/>' + sure, panic: '<circle cx="12" cy="12" r="5.6" fill="none"/><path d="M12 9V12.4M12 14.6V14.7M5 5L6.8 6.8M19 5L17.2 6.8M5 19L6.8 17.2M19 19L17.2 17.2" fill="none"/>' }[v] || '<circle cx="12" cy="12" r="7" fill="none"/>';
+    },
+  };
+  const BAR = (v, k) => `<rect x="16.6" y="3.4" width="5" height="17.2" rx="1.4" stroke="none" fill="#4c545d"/>${v > 0 ? `<rect x="16.6" y="${(20.6 - 17.2 * v).toFixed(1)}" width="5" height="${(17.2 * v).toFixed(1)}" rx="1.3" stroke="none" fill="${k}"/>` : ''}`;
+  // kinds that only show when their entity fails: last in the list, so that the gauges keep their places
+  const FAULT = ['motion', 'bell', 'lamp', 'siren', 'live', 'link', 'drop', 'frost', 'fumes', 'co', 'unlock'];
+  window.applianceMarks = (box, hass, list) => {
+    const out = {}, OK = '#58d68d', GREY = '#8b949e', WARN = '#ffb02e', BAD = '#ff5a4d', at = box && box.dataset.at ? box.dataset.at.split(' ').map(Number) : null; let nth = 0;
+    const html = list.filter((m) => m && m[1]).sort((a, b) => FAULT.includes(a[0]) - FAULT.includes(b[0])).map(([kind, id, o = {}]) => {
+      const s = hass.states[id], raw = s ? String(s.state) : 'unavailable', gone = /^(unknown|unavailable)$/i.test(raw) ? raw.toLowerCase() : '', num = window.applianceNum(s || { state: raw });
+      let v = null, k = GREY, slash = false, blink = false; const r = out[kind] = { value: NaN, low: false };
+      if (FAULT.includes(kind)) { if (!gone || (gone === 'unknown' && /^event\./.test(id))) return ''; } // event unknown: nothing happened yet
+      else if (gone) v = null;
+      else if (kind === 'battery') {
+        const bin = /^binary_sensor\./.test(id); r.low = bin ? raw === 'on' : num < (o.low ?? 20); r.value = bin ? NaN : num;
+        v = bin ? (r.low ? 8 : 100) : Math.max(0, Math.min(100, num)); k = r.low ? BAD : v < 50 ? WARN : OK; blink = r.low; r.charging = !!o.charging;
+      } else if (kind === 'wifi') {
+        r.level = { very_poor: 1, poor: 2, good: 3, very_good: 4 }[raw.toLowerCase()]; r.value = num;
+        v = r.level || (num < 0 ? 1 + [-75, -65, -50].filter((l) => num >= l).length : num >= 0 ? 1 + [25, 50, 75].filter((l) => num >= l).length : null); r.low = v !== null && v < 3; k = v === 1 ? BAD : r.low ? WARN : OK;
+      } else if (kind === 'volume' || kind === 'mic' || kind === 'talk') { const max = Number(s.attributes.max) || (s.attributes.unit_of_measurement === '%' ? 100 : 11); r.value = num; v = isNaN(num) ? null : Math.max(0, Math.min(1, num / max)); k = v > 0 ? '#8ec5ff' : GREY; }
+      else if (kind === 'clock' || kind === 'film') {
+        const d = new Date(raw), hand = (a, l, w = 1.5) => `<path stroke-width="${w}" d="M12 12L${(12 + l * Math.sin(a)).toFixed(1)} ${(12 - l * Math.cos(a)).toFixed(1)}"/>`, m = d.getMinutes(), cat = String(s.attributes.category || '');
+        if (!isNaN(d)) { k = '#d5dbe1'; v = hand((d.getHours() % 12 + m / 60) * Math.PI / 6, 4, 2.4) + hand(m * Math.PI / 30, kind === 'film' ? 5.6 : 7) + (kind === 'film' ? `<circle cx="18.6" cy="6" r="2.4" fill="${BAD}" stroke="none"/>` : cat ? `<circle cx="18.6" cy="5.6" r="2.6" fill="${{ ding: '#35b4ff', motion: WARN }[cat] || '#fff'}" stroke="none"/>` : ''); }
+      } else if (kind === 'timer') { r.value = num; v = num > 0 ? Math.max(.05, Math.min(.999, Math.log(1 + num * 1000 / (o.max || 32768)) / 6.91)) : 0; k = v ? '#8ec5ff' : GREY; slash = !v; }
+      else if (kind === 'bypass') { v = raw.toLowerCase(); k = v === 'never' ? OK : v === 'faulted' ? WARN : BAD; slash = v === 'always'; }
+      else if (kind === 'tone') { v = raw.toLowerCase(); slash = v === 'disabled'; k = slash ? GREY : '#d3b5ff'; }
+      else if (kind === 'alarm') { v = raw.toLowerCase(); k = v === 'all-clear' ? OK : v === 'entry-delay' ? WARN : BAD; blink = k !== OK; }
+      else if (kind === 'mode') { v = o.v; k = o.v === 'off' ? '#4cc3ee' : BAD; blink = !!o.wait || o.v === 'alarm'; }
+      else if (kind === 'lock') { v = raw === 'locked'; k = v ? OK : WARN; }
+      else if (kind === 'mains' || kind === 'comm') { const a = s.attributes; v = /^(ok|on|online|connected)$/i.test(String(a[kind === 'mains' ? 'acStatus' : 'commStatus'] ?? raw)); r.value = v; k = v ? OK : BAD; slash = blink = !v; }
+      else if (o.bad || kind === 'tamper') { v = r.value = /^(on|true|1|tamper)$/i.test(raw); k = v ? BAD : kind === 'tamper' ? OK : GREY; blink = v; }
+      else { // on / off
+        const on = /^(on|true|yes|1)$/i.test(raw), stt = String(s.attributes.status || ''); r.value = on; v = on; k = stt === 'failed' ? BAD : stt === 'activating' ? WARN : on ? OK : GREY; slash = !on && kind !== 'play'; blink = stt === 'activating'; if (stt === 'failed' || stt === 'activating') v = stt;
+      }
+      const c = gone ? '#6d757e' : k, mark = MARK[kind](v ?? (kind === 'clock' || kind === 'film' ? '' : null), c) + (r.charging ? '<path d="M14 4.6L7.2 13.4H11.4L10 19.6L16.8 10.4H12.6Z" stroke="#12161c" stroke-width=".9" fill="#fff"/>' : '');
+      const n = nth++;
+      return `<svg class="mark${blink ? ' blink' : ''}${gone || k === WARN || k === BAD ? ' hot' : ''}" data-m="${kind}"${at ? ` x="${at[0] - Math.floor(n / at[2]) * at[3]}" y="${at[1] + n % at[2] * at[3]}" width="${at[3] - 3}" height="${at[3] - 3}"` : ''} viewBox="0 0 24 24" aria-hidden="true"><rect x=".6" y=".6" width="22.8" height="22.8" rx="6" fill="#12161c" fill-opacity=".86" stroke="${gone === 'unavailable' ? BAD : gone ? WARN : '#39414a'}" stroke-width=".9"/><g stroke="${c}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="${c}"${gone ? ' opacity=".75"' : ''}>${mark}${slash ? '<path d="M4.4 19.6L19.6 4.4" stroke="#12161c" stroke-width="4"/><path d="M4.4 19.6L19.6 4.4"/>' : ''}</g>${gone === 'unavailable' ? `<path d="M5 5L19 19M19 5L5 19" stroke="${BAD}" stroke-width="2.2" stroke-linecap="round"/>` : gone ? `<circle cx="16.8" cy="16.8" r="6.4" fill="#12161c"/><path d="M14.6 15A2.3 2.3 0 1 1 17.9 17.1Q16.8 17.6 16.8 18.7M16.8 21V21.1" fill="none" stroke="${WARN}" stroke-width="1.7" stroke-linecap="round"/>` : ''}</svg>`;
+    }).join('');
+    if (box) box.parentNode.style.setProperty('--mc', Math.ceil(list.filter((m) => m && m[1] && !FAULT.includes(m[0])).length / (at ? at[2] : 5)));
+    if (box && box._sig !== html) { box._sig = html; box.innerHTML = html; }
+    return out;
+  };
+  /* Ring accessories (models ring_… of the alarm, sensor, smoke, leak, gateway, switch and light cards): what their drawings share. Each card keeps its own
+   * models: { n: name, f: [finishes, the first one is the default], draw: (F, S) => svg }, F = colours of the finish, S = shapes below. The picture is 240 x 200
+   * in every state, device centred on (120, 100) and moved left by the columns of gauges that the configuration asks for: nothing moves with a state. */
+  window.applianceRing = (() => {
+    // face from a to b, edge, ink = the word on the body
+    const FIN = { white: ['White', { a: '#ffffff', b: '#e6e9eb', edge: '#bfc5ca', ink: '#a5acb2' }], black: ['Black', { a: '#48494c', b: '#242527', edge: '#0f1011', ink: '#8b8d90' }], dark_grey: ['Dark Grey', { a: '#6b6e71', b: '#4b4e51', edge: '#313335', ink: '#a2a5a8' }], blue: ['Blue', { a: '#2a9bdc', b: '#1880bd', edge: '#0f5f90', ink: '#ffffff' }] };
+    const S = {
+      // the wordmark as thin round strokes, from the photos: x-height 10, width 25.4, baseline at y = 10; t = transform
+      logo: (c, t, w = 1.05) => `<path d="M0 10V3.6Q0 0 3.8 0M7 .2V10M10 10V3.4Q10 0 13 0T16 3.4V10M25.4 3.4Q25.4 0 22.4 0T19.4 3.4V6.6Q19.4 10 22.4 10T25.4 6.6M25.4 3.4V10.2Q25.4 13.6 22 13.6H20.6" transform="${t}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/><circle cx="7" cy="-3" r="${w * .72}" transform="${t}" fill="${c}"/>`,
+      waves: (cx, cy, r, c = '', ry = r) => [0, 1, 2].map((i) => `<ellipse class="rk-w w${i} ${c}" cx="${cx}" cy="${cy}" rx="${r}" ry="${ry}" style="transform-origin:${cx}px ${cy}px"/>`).join(''),
+      // round housing of the Flood & Freeze Sensor and the Smoke & CO Listener (75 mm), straight on its face: domed rim, flat disc of .63, name, light ring below it
+      puck: (cx, cy, r, F) => { const s = r * .015, c = (k, a) => `<circle cx="${cx}" cy="${cy}" r="${r * k}" ${a}/>`; return `<defs><filter id="rkps" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4"/></filter><radialGradient id="rkpb" gradientUnits="userSpaceOnUse" cx="${cx - r * .2}" cy="${cy - r * .26}" r="${r * 1.32}"><stop offset="0" stop-color="#fff"/><stop offset=".48" stop-color="#fafbfb"/><stop offset=".7" stop-color="#edeff1"/><stop offset=".88" stop-color="#d6dbdf"/><stop offset="1" stop-color="#bac1c7"/></radialGradient><linearGradient id="rkpf" x1=".2" y1="0" x2=".75" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#eff1f3"/></linearGradient><linearGradient id="rkpg" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#b9c0c6"/><stop offset="1" stop-color="#dfe3e6"/></linearGradient></defs>
+        ${c(1, 'fill="#000" opacity=".4" filter="url(#rkps)" transform="translate(1.5 5)"')}${c(1, `fill="${F.edge}" transform="translate(0 1.4)"`)}${c(1, `fill="url(#rkpb)" stroke="${F.edge}" stroke-width=".6"`)}<path d="M${cx - r * .93} ${cy - r * .16}A${r * .945} ${r * .945} 0 0 1 ${cx + r * .3} ${cy - r * .896}" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".9"/>${c(.642, 'fill="none" stroke="#fff" stroke-width="1.2"')}${c(.63, 'fill="url(#rkpf)" stroke="url(#rkpg)" stroke-width="1"')}
+        ${S.logo(F.ink, `translate(${cx - 12.7 * s} ${cy - r * .12 - 5 * s}) scale(${s})`, 1.15)}<circle class="rk-lg" cx="${cx}" cy="${cy + r * .25}" r="${r * .172}"/><circle class="rk-lamp" cx="${cx}" cy="${cy + r * .25}" r="${r * .172}"/>`; },
+      halo: (cx, cy, rx, ry = rx) => `<ellipse class="rk-halo" cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#rkhalo)"/>`,
+    };
+    const fin = (M, id) => (M.f.includes(id) ? id : M.f[0]);
+    return {
+      logo: S.logo,
+      // one line for the name and the badge: a longer badge must not make the card higher
+      // room for a message that only some states show (two lines), so that the card keeps its height
+      note: '.alert,.alert.on{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;height:32px;line-height:15px}.offline .alert.on{display:flex;box-sizing:border-box;padding-block:0;margin-top:2px;height:32px;line-height:14px}.offline .alert span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}',
+      css: `.head{flex-wrap:nowrap}.title{display:block;min-width:0;white-space:nowrap;text-overflow:ellipsis}.badge{flex:0 0 auto;max-width:70%;overflow:hidden;text-overflow:ellipsis}.rk-dev{transform:translateX(calc(var(--mc,0) * -14px))}svg .mark{margin:0;max-width:none;width:24px;height:24px;border-radius:0;cursor:inherit;filter:none}.mark.blink{animation:rkblink 1.2s infinite}
+.rkv{text-rendering:geometricPrecision}.rk-w,.rk-halo{opacity:0;transition:opacity .3s}.rk-w{fill:none;stroke:var(--rk-c,#35b4ff);stroke-width:2.4}.rkr .rk-w{stroke-width:1.7}.rk-w.w1{animation-delay:-.5s!important}.rk-w.w2{animation-delay:-1s!important}
+.rkv .mark{opacity:.72}.rkv .mark.hot{opacity:1}.rkv .mark path[stroke='#fff']{stroke-width:3.6}
+.unknown .rk-dev,.unavailable .rk-dev{filter:grayscale(1) opacity(.6)}.unavailable svg.rkv,.unavailable svg .mark{filter:none}
+.noanim .rkv,.noanim .rkv *{animation:none!important;transition:none!important}@media (prefers-reduced-motion:reduce){.rkv,.rkv *{animation:none!important;transition:none!important}}
+@keyframes rkblink{50%{opacity:.35}}@keyframes rkwave{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.55)}}@keyframes rkspin{to{transform:rotate(360deg)}}@keyframes rkpulse{50%{opacity:.35}}`,
+      defs: (F) => `<defs><linearGradient id="rkface" x1="0" y1="0" x2=".55" y2="1"><stop offset="0" stop-color="${F.a}"/><stop offset="1" stop-color="${F.b}"/></linearGradient><radialGradient id="rkhalo"><stop offset="0" stop-color="var(--rk-c,#35b4ff)" stop-opacity=".75"/><stop offset="1" stop-color="var(--rk-c,#35b4ff)" stop-opacity="0"/></radialGradient></defs>`,
+      svg(label, M, finish, cls = '') { const F = FIN[fin(M, finish)][1]; return `<svg class="rkv${cls}${M.cls ? ' ' + M.cls : ''}" viewBox="0 0 240 200" role="img" aria-label="${String(label).replace(/[&<>"]/g, '')}">${this.defs(F)}<g class="rk-dev">${M.draw(F, S)}</g><g class="marks" data-at="${M.at || '221 5 10 19'}"></g></svg>`; },
+      draw(M, finish) { const F = FIN[fin(M, finish)][1]; return this.defs(F) + M.draw(F, S); },
+      // the rest of what ring-mqtt says about a device, from its info sensor: charging battery
+      battery: (hass, c) => ({ low: Number(c.battery_low) || 20, charging: ((hass.states[c.entity_info] || {}).attributes || {}).batteryStatus === 'charging' }),
+      models: (RG) => Object.entries(RG).map(([value, m]) => ({ value, label: 'Ring ' + m.n })),
+      finish: (RG, c) => (RG[c.model] && RG[c.model].f.length > 1 ? [{ name: 'finish', default: RG[c.model].f[0], selector: { select: { mode: 'dropdown', options: RG[c.model].f.map((value) => ({ value, label: FIN[value][0] })) } } }] : []),
+      // editor fields of the optional entities (names without entity_) and their labels: ring_… in the editor section of the translations
+      fields: (names) => names.split(' ').map((n) => ({ name: 'entity_' + n, selector: { entity: { domain: { info: 'sensor', alarm_kind: 'sensor', signal: 'sensor', volume: 'number', duration: 'number', bypass: 'select', chirp: 'select', chirps: 'switch', siren_state: 'switch', panic_police: 'switch', panic_fire: 'switch', 2: ['switch', 'light'] }[n] || 'binary_sensor' } } })),
+      label: (name, own) => (own && name === 'model' ? 'door_model' : own && name === 'entity_battery' ? 'ring_entity_battery' : /^(finish|entity_(tamper|info|alarm_kind|signal|volume|duration|bypass|chirps?|siren_state|panic_\w+|motion|freeze|2))$/.test(name) ? 'ring_' + name : name),
+    };
+  })();
   window.applianceChanged = (el, hass, cfg, ttl = 30000) => {
     const p = el._applianceSeen, now = Date.now();
     if (window.applianceMenuOpen(el)) return false; // menu d'une tuile ouvert : la carte est redessinée à sa fermeture (#1067)
@@ -726,4 +862,4 @@ ha-card.offline{--ac-off:var(--appliance-warn-color,#ffa000);outline:2px dashed 
   };
 })();
 
-window.__acHelpers="478134d152f9";
+window.__acHelpers="de9aebb44e62";
