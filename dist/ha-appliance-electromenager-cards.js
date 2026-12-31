@@ -2950,7 +2950,7 @@ const pdPart = (cx, y, k) => `<g transform="translate(${cx} ${y}) scale(${k}) tr
 <g clip-path="url(#ID-obj)"><g class="object"><path d="M50 114C47 106 46 100 49 93C51 88 53 85 53 82H67C67 85 69 88 71 93C74 100 73 106 70 114Z" fill="url(#ID-fil)"/><path d="M50 114C47 106 46 100 49 93C51 88 53 85 53 82H67C67 85 69 88 71 93C74 100 73 106 70 114Z" fill="url(#ID-layers)"/></g></g></g>`;
 // touchscreen: text (font size f), progress bar, frame lit in the colour of the state
 const pdScreen = (x, y, w, h, r, f) => `<rect class="pd-scr" x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" stroke-width="${h * .07}"/>
-<g style="--lf:${f}px"><text class="lcd pd-lcd" x="${x + w / 2}" y="${y + h * .44}" text-anchor="middle" dominant-baseline="central" fill="#7ec8e3">OFF</text></g>
+<g style="--lf:${f}px"><text class="lcd pd-lcd" text-rendering="geometricPrecision" x="${x + w / 2}" y="${y + h * .44}" text-anchor="middle" dominant-baseline="central" fill="#7ec8e3">OFF</text></g>
 <g class="p3-bar"><rect x="${x + w * .12}" y="${y + h * .76}" width="${w * .76}" height="${h * .11}" rx="${h * .055}" fill="#3a3f47"/><rect class="p3-bar-fill" x="${x + w * .12}" y="${y + h * .76}" width="${w * .76}" height="${h * .11}" rx="${h * .055}" fill="#3ddc84"/></g>`;
 const pdCam = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#0b0d10" stroke="#59616a" stroke-width="${r * .25}"/><circle class="pd-cam" cx="${x}" cy="${y}" r="${r * .45}"/>`;
 // spool seen edge-on; i: tray 1 to 4, or 0 for a single spool (colour of the filament); tube: path of its feed tube, tw wide, coloured while the tray is loaded.
@@ -3031,7 +3031,7 @@ const bfGrad = (id, dir, stops) => `<linearGradient id="ID-${id}" x1="0" y1="0" 
 /* the printer's own touchscreen: glass in a metal edge, state in words and a progress bar in the colour of the state */
 const bfScreen = (x, y, w, h, r, f, menu) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="#0a0b0c" stroke="#a4a7a9" stroke-width="${h * .03}"/><rect class="pd-scr bf-scr" x="${x + w * .035}" y="${y + h * .055}" width="${w * .93}" height="${h * .89}" rx="${r * .7}" stroke-width="${h * .035}"/>
 ${menu ? `<path class="bf-ui" d="${[0, 1, 2, 3, 4].map((i) => `M${x + w * .1} ${y + h * (.18 + i * .16)}h${w * .035}`).join("")}" stroke-width="${h * .05}"/>` : ""}
-<g class="bf-txt" style="--lf:${f}px"><text class="lcd pd-lcd" x="${x + w * (menu ? .56 : .5)}" y="${y + h * .42}" text-anchor="middle" dominant-baseline="central" fill="#7ec8e3">OFF</text></g>
+<g class="bf-txt" style="--lf:${f}px"><text class="lcd pd-lcd" text-rendering="geometricPrecision" x="${x + w * (menu ? .56 : .5)}" y="${y + h * .42}" text-anchor="middle" dominant-baseline="central" fill="#7ec8e3">OFF</text></g>
 <g class="p3-bar"><rect x="${x + w * (menu ? .22 : .12)}" y="${y + h * .72}" width="${w * (menu ? .68 : .76)}" height="${h * .09}" rx="${h * .045}" fill="#3a3f47"/><rect class="p3-bar-fill" x="${x + w * (menu ? .22 : .12)}" y="${y + h * .72}" width="${w * (menu ? .68 : .76)}" height="${h * .09}" rx="${h * .045}" fill="#3ddc84"/></g>
 <path class="bf-shine" d="M${x + w * .5} ${y + h * .03}H${x + w - r}Q${x + w - h * .03} ${y + h * .03} ${x + w - h * .03} ${y + r}V${y + h * .5}Z" fill="#fff" fill-opacity=".05"/>`;
 
@@ -3098,7 +3098,7 @@ ${[[57.6, 73.4], [83.2, 73.4], [57.6, 427], [83.2, 427]].map(([x, y]) => `<circl
 <g class="pd-open"><path d="M34 58.6L104 40V466L34 442.2Z" fill="#aebcc6" fill-opacity=".2" stroke="#0c0d0e" stroke-width="7" stroke-linejoin="round"/><path d="M44 78L60 73L48 420L44 419Z" fill="#fff" fill-opacity=".16"/><rect x="99" y="222" width="10" height="24" rx="4.6" fill="url(#ID-p2pill)" stroke="#55585a" stroke-width=".8"/></g></g>
 <g class="pd-shut"><path d="M330 241H372" stroke="#000" stroke-opacity=".35" stroke-width="5" stroke-linecap="round"/><rect x="326.6" y="224.8" width="45.8" height="14.6" rx="7.3" fill="url(#ID-p2pill)" stroke="#6b6e70" stroke-width=".8"/><text x="349.5" y="234.6" text-anchor="middle" font-size="7" font-weight="700" fill="#2b2e30">Bambu Lab</text></g>
 ${pdCam(341, 66, 3.6)}
-<path d="M56 -30H184V50Q184 52 176 52H62Q54 52 54 46Z" fill="#000" fill-opacity=".28"/>${bfScreen(51.5, -32, 128.5, 76.6, 8, 27, true)}`,
+<path d="M56 -30H184V50Q184 52 176 52H62Q54 52 54 46Z" fill="#000" fill-opacity=".28"/>${bfScreen(51.5, -32, 128.5, 76.6, 8, 23.5, true)}`,
     PD_FXDEFS + BF_P2 + `<linearGradient id="ID-bl" x1="0" x2="1"><stop offset="0" stop-color="#999"/><stop offset="1" stop-color="#777"/></linearGradient><linearGradient id="ID-blsmoke" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b4046"/><stop offset="1" stop-color="#17191c"/></linearGradient>` + pdClip("p2door", 34, 36, 324.6, 432));
 };
 BL_MODELS.p2s = bfP2s;
@@ -3165,7 +3165,7 @@ ${pdAirFx(52, 130, 184, 160, false)}
 <path d="M282 97L300 108L324 98V92H282Z" fill="#8b9094"/><path class="p1-lamp" d="M284 99L300 108L320 100" fill="none" stroke="#fff" stroke-width="3"/><path d="M266 27Q266 21.4 272 21.4H298V44H285V32H272Q266 32 266 27Z" fill="#eceef0" stroke="#9fa5aa" stroke-width=".9"/><path d="M285 32H298V44H285Z" fill="#6f7477"/><path d="M337 50H345Q349 50 349 54V70H340V60H337Z" fill="#d5d9dc" stroke="#878d92" stroke-width=".8"/><rect x="339" y="46" width="9" height="12" rx="2" fill="#24272a"/>
 <rect x="281" y="43.5" width="56" height="54.4" rx="5" fill="url(#ID-a1w)" stroke="#a3a9ae" stroke-width=".9"/><path d="M285 45H333" stroke="#fff" stroke-width="1.4"/><text x="285" y="55.6" font-size="6" font-weight="700" fill="#4b5054"><tspan x="285" y="55.6">Bambu</tspan><tspan x="285" y="61.6">Lab</tspan></text><text x="309.4" y="61.6" font-size="13.4" font-weight="800" fill="#4b5054">A1</text><text x="327.4" y="61.6" font-size="4" font-weight="700" fill="#7d8387">mini</text><path d="M285 87.6h9M285 91h19" stroke="#8b9195" stroke-width="1.2"/>
 <g class="pd-x">${BF_HEAD_A1}</g></g></g>
-${bfScreen(230, 317, 66, 40, 4.4, own && u ? 17 : 14.5, false)}`,
+${bfScreen(230, 317, 66, 40, 4.4, 13, false)}`,
     PD_FXDEFS + BF_A1 + bfGrad("bfcyl", "v", [[0, "#000", .5], [.16, "#fff", .22], [.4, "#fff", .06], [1, "#000", .5]]) + `<linearGradient id="ID-blsmoke" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b4046"/><stop offset="1" stop-color="#17191c"/></linearGradient>`);
 };
 BL_MODELS.a1mini = bfA1mini;
@@ -3227,7 +3227,7 @@ ${pdAirFx(42, 180, 408, 416, true)}
 <g class="pd-open"><path d="M42 86L130 62V622L42 596Z" fill="#aebcc6" fill-opacity=".2" stroke="#0c0d0e" stroke-width="8" stroke-linejoin="round"/><path d="M54 112L76 105L60 566L54 565Z" fill="#fff" fill-opacity=".16"/><rect x="123" y="286" width="12" height="92" rx="4" fill="${o.grip}" stroke="#6a7074" stroke-width="1"/></g></g>
 <g class="pd-shut"><path d="M436 291H456V387H436Z" fill="#000" fill-opacity=".4"/><rect x="433" y="286" width="16.4" height="95" rx="4" fill="${o.grip}" stroke="#6d7377" stroke-width="1.1"/><path d="M436 291V376" stroke="#fff" stroke-opacity=".4" stroke-width="1.4" stroke-linecap="round"/></g>
 ${pdCam(80, 192.6, 4)}
-<path d="M54 6H181V82H54Z" fill="#000" fill-opacity=".4"/>${bfScreen(49, 2, 128, 75, 8, 27, true)}`,
+<path d="M54 6H181V82H54Z" fill="#000" fill-opacity=".4"/>${bfScreen(49, 2, 128, 75, 8, 23.5, true)}`,
     PD_FXDEFS + BF_P2 + BF_H2 + BF_DEFS2 + bfGrad("h2pan", "v", [[0, "#2f3438"], [.3, "#202427"], [1, "#0f1113"]]) + bfGrad("h2l", "h", [[0, t[3]], [.16, t[1]], [.45, t[0]], [.8, t[1]], [1, t[2]]]) + bfGrad("h2r", "h", [[0, t[2]], [.2, t[1]], [.55, t[0]], [.84, t[1]], [1, t[3]]]) + bfGrad("h2head", o.pro ? "v" : "h", o.skin) + bfGrad("h2pei", "h", [[0, o.plate[0]], [.5, o.plate[1]], [1, o.plate[0]]]) + pdClip("h2door", 42, 58, 408, 568) + pdClip("h2in", 42, 90, 408, 506));
 };
 BL_MODELS.h2s = (c) => bfH2({ cls: "bf-h2s", name: "H2S", tone: ["#e4e6e6", "#cfd1d1", "#b7b9ba", "#85888a"], trim: "#a7abad", edge: .8, grip: "#a4a8ab", head: bfHeadS, skin: [[0, "#7f8589"], [.12, "#b0b5b8"], [.6, "#9ba0a4"], [1, "#6c7175"]], vol: "340 × 320 × 340", plate: ["#6d6656", "#8d8468"], wipe: "#c98a3a" }, c);
@@ -3276,7 +3276,7 @@ ${[[55, 74], [79.6, 74], [55, 428], [79.6, 428]].map(([x, y]) => `<circle cx="${
 <g class="pd-open"><path d="M34 58.6L104 40V466L34 442.2Z" fill="#aebcc6" fill-opacity=".2" stroke="#0c0d0e" stroke-width="7" stroke-linejoin="round"/><path d="M44 78L60 73L48 420L44 419Z" fill="#fff" fill-opacity=".16"/><rect x="99" y="226" width="10" height="24" rx="4.6" fill="url(#ID-p2pill)" stroke="#55585a" stroke-width=".8"/></g></g>
 <g class="pd-shut"><path d="M326 246H370" stroke="#000" stroke-opacity=".4" stroke-width="5" stroke-linecap="round"/><rect x="321" y="228" width="48" height="16.4" rx="8" fill="url(#ID-p2pill)" stroke="#55585a" stroke-width=".8"/><text x="345" y="239" text-anchor="middle" font-size="7.6" font-weight="700" fill="#2b2e30">Bambu Lab</text></g>
 ${pdCam(59, 141, 3.8)}
-<path d="M40 -26H172V50Q172 54 166 54H46Q40 54 40 48Z" fill="#000" fill-opacity=".34"/>${bfScreen(35, -33, 132, 80, 8, 28, true)}`,
+<path d="M40 -26H172V50Q172 54 166 54H46Q40 54 40 48Z" fill="#000" fill-opacity=".34"/>${bfScreen(35, -33, 132, 80, 8, 25, true)}`,
     PD_FXDEFS + BF_P2 + BF_X2 + BF_DEFS2 + pdClip("x2door", 34, 36, 324.6, 432));
 };
 BL_MODELS.x2d = bfX2d;
@@ -3356,7 +3356,7 @@ ${pdAirFx(82, 160, 250, 186, false)}
 <path d="M394 108H420L402 119H397Z" fill="#33373a"/><path class="p1-lamp" d="M397 113.6L402 118L418 111" fill="none" stroke="#fff" stroke-width="3.2"/>
 <rect x="394.4" y="61.8" width="40.6" height="49.8" rx="4" fill="url(#ID-a1w)" stroke="#9fa5aa" stroke-width="1"/><path d="M398 63.4H431" stroke="#fff" stroke-width="1.4"/><text font-size="5.4" font-weight="700" fill="#4b5054"><tspan x="397" y="73.4">Bambu</tspan><tspan x="397" y="78.4">Lab</tspan></text><text x="419" y="78.4" font-size="11" font-weight="700" fill="#4b5054">A1</text><path d="M397.6 102h8M397.6 105h18" stroke="#8b9195" stroke-width="1.1"/>
 <g class="pd-x"><g transform="translate(61.3 12.7)">${BF_HEAD_A1}</g></g></g></g>
-<path d="M349 374L372 372L366 392L352 408Q349 400 349 392Z" fill="#c3c7ca" stroke="#8d9296" stroke-width=".9"/><rect x="333.6" y="322.4" width="84" height="51.6" rx="5" fill="#eceef0" stroke="#9aa0a4" stroke-width="1"/>${bfScreen(334.8, 323.8, 81.6, 43.6, 5, own && u ? 20 : 15.4, false)}`,
+<path d="M349 374L372 372L366 392L352 408Q349 400 349 392Z" fill="#c3c7ca" stroke="#8d9296" stroke-width=".9"/><rect x="333.6" y="322.4" width="84" height="51.6" rx="5" fill="#eceef0" stroke="#9aa0a4" stroke-width="1"/>${bfScreen(334.8, 323.8, 81.6, 43.6, 5, own && u ? 17 : 15.4, false)}`,
     PD_FXDEFS + BF_A1 + BF_A2 + BF_A1F + BF_A1_DEFS);
 };
 BL_MODELS.a1front = bfA1f;
@@ -3436,7 +3436,7 @@ ${o.dots.map((y) => `<circle cx="${o.dx}" cy="${y}" r="4.8" fill="#24282a" strok
 <g class="pd-open"><path d="M${D[0]} ${D[1]}L${D[0] + dw} ${D[1] - 20}V${D[3] + 22}L${D[0]} ${D[3]}Z" fill="#aebcc6" fill-opacity=".2" stroke="#0c0d0e" stroke-width="7" stroke-linejoin="round"/><path d="M${D[0] + 12} ${D[1] + 20}l18 -6L${D[0] + 18} ${D[3] - 20}l-6 -1Z" fill="#fff" fill-opacity=".16"/><rect x="${D[0] + dw - 6}" y="${J[1]}" width="10" height="${J[3]}" rx="4" fill="#4c5154" stroke="#1b1d1f" stroke-width="1"/></g></g>
 <g class="pd-shut"><rect x="${J[0]}" y="${J[1]}" width="${J[2]}" height="${J[3]}" rx="3.6" fill="#3f4447" stroke="#191b1c" stroke-width="1.2"/><path d="M${J[0] + 2.4} ${J[1] + 4}V${J[1] + J[3] - 4}" stroke="#878d91" stroke-width="1.4" stroke-linecap="round"/></g>
 ${pdCam(Q[0] + 21, K[3] + 15, 3.8)}
-<path d="M${scr[0] + 4} ${scr[1] + 6}H${scr[0] + scr[2] + 5}V${scr[1] + scr[3] + 7}H${scr[0] + 9}Z" fill="#000" fill-opacity=".28"/>${bfScreen(scr[0], scr[1], scr[2], scr[3], 9, 27, true)}`,
+<path d="M${scr[0] + 4} ${scr[1] + 6}H${scr[0] + scr[2] + 5}V${scr[1] + scr[3] + 7}H${scr[0] + 9}Z" fill="#000" fill-opacity=".28"/>${bfScreen(scr[0], scr[1], scr[2], scr[3], 9, 23.5, true)}`,
     PD_FXDEFS + BF_TC + metal + `<linearGradient id="ID-bl" x1="0" x2="1"><stop offset="0" stop-color="#999"/><stop offset="1" stop-color="#777"/></linearGradient><linearGradient id="ID-blsmoke" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b4046"/><stop offset="1" stop-color="#17191c"/></linearGradient>` + pdClip("tcdoor", D[0], D[1] - 22, D[2] - D[0], D[3] - D[1] + 46));
 };
 const BF_AMS3P = { letter: "P", L: 15.4, R: 397.6, T: -408, G: -334, B: -215, N: -146, W: [50, 379, -137], front: [[47.4, 61], [132, 61], [216.5, 61], [297, 62.7]], back: [[261.3, 62]], box: [82.7, 163.6, [[103, 58], [168, 58]]], H: [107.5, 306], tx: 294, tubes: [[157, 107.5], [173, 139], [190, 171], [206.5, 204], [223.7, 238.6], [241, 273.4], [256.7, 306]] };
@@ -3536,7 +3536,7 @@ ${pdCam(...o.cam)}
 ${o.front}`,
     PD_FXDEFS + BF_P2 + o.grad + BF_DEFS2 + pdClip("x1door", 33, 38, 323, 412) + pdClip("x1in", 33, 63, 323, 357));
 };
-const BF_X1_SCREEN = `<path d="M57 -18H183V54Q183 59 177 59H61Q55 59 55 53Z" fill="#000" fill-opacity=".34"/>${bfScreen(52, -24, 127, 77, 8, 27, true)}`;
+const BF_X1_SCREEN = `<path d="M57 -18H183V54Q183 59 177 59H61Q55 59 55 53Z" fill="#000" fill-opacity=".34"/>${bfScreen(52, -24, 127, 77, 8, 24, true)}`;
 /* flat panel behind the plate, with the exhaust in its recess: X1 Carbon, P1S */
 const BF_X1_BACK = { side: `<rect x="254" y="160" width="84" height="38" rx="3" fill="#1c1f21" stroke="#0e1011" stroke-width="1.6"/><path d="M256 162H336" stroke="#6b7276" stroke-opacity=".6" stroke-width="1"/>`, grid: Array.from({ length: 5 }, (_, i) => `M261 ${167 + i * 6}H334`).join(""), rx: 49 };
 BL_MODELS.x1e = (c) => bfX1Case({ cls: "bf-x1e", grad: BF_X1, ink: "#26292b", rod: "#5f666a", rx: 44, lamp: 66, cam: [61, 90, 3.6], front: BF_X1_SCREEN,
@@ -3581,14 +3581,14 @@ ${[[20, 54], [20, 93], [15, 109], [20, 139], [8, 151], [366, 54], [366, 100], [3
 <text x="290" y="14.6" font-size="8.4" font-weight="700" textLength="52" lengthAdjust="spacingAndGlyphs" fill="#e3e6e8">Bambu Lab</text><text x="290" y="24" font-size="9" font-weight="700" textLength="20" lengthAdjust="spacingAndGlyphs" fill="#c3c8cb">P1P</text>
 ${BF_PAD}
 ${pdCam(41, 121, 3)}
-${bfScreen(46, -4.4, 82, 34.4, 5, 18, false)}`,
+${bfScreen(46, -4.4, 82, 34.4, 5, 16.5, false)}`,
     PD_FXDEFS + BF_P2 + BF_P1P + BF_DEFS2 + bfGrad("x1sil", "v", [[0, "#dfe2e4"], [.5, "#b9bec1"], [1, "#8b9094"]]));
 };
 BL_MODELS.p1p = bfP1p;
 /* P1S: case of the X1 in dark grey plastic, with the screen, the light head and the bright rods of the P1P */
 const BF_P1S = BF_P1P + bfGrad("x1w", "v", [[0, "#3d4246"], [.2, "#2e3235"], [.24, "#1f2224"], [1, "#0e1011"]]) + bfGrad("x1sil", "v", [[0, "#dfe2e4"], [.5, "#b9bec1"], [1, "#8b9094"]])
   + bfGrad("x1l", "h", [[0, "#262728"], [.1, "#48494b"], [.45, "#535456"], [1, "#494a4c"]]) + bfGrad("x1r", "h", [[0, "#494a4c"], [.55, "#535456"], [.9, "#48494b"], [1, "#262728"]]) + bfGrad("x1t", "v", [[0, "#5b5c5e"], [.08, "#4d4e50"], [1, "#464749"]]) + bfGrad("x1b", "v", [[0, "#48494b"], [1, "#3c3d3f"]]);
-BL_MODELS.p1sfront = (c) => bfX1Case({ ...BF_X1_BACK, cls: "bf-p1s", grad: BF_P1S, ink: "#43474a", rod: "#d3d8db", lamp: 52, cam: [54, 120, 3], front: `${BF_PAD}${bfScreen(46, -4.4, 82, 34.4, 5, 18, false)}`,
+BL_MODELS.p1sfront = (c) => bfX1Case({ ...BF_X1_BACK, cls: "bf-p1s", grad: BF_P1S, ink: "#43474a", rod: "#d3d8db", lamp: 52, cam: [54, 120, 3], front: `${BF_PAD}${bfScreen(46, -4.4, 82, 34.4, 5, 16.5, false)}`,
   name: `<text x="292" y="14.6" font-size="8.4" font-weight="700" textLength="52" lengthAdjust="spacingAndGlyphs" fill="#f1f3f4">Bambu Lab</text><text x="292" y="23.4" font-size="9" font-weight="700" textLength="20" lengthAdjust="spacingAndGlyphs" fill="#dfe2e4">P1S</text>` }, c);
 
 /* Metal and plastic of the printers drawn from the front that are not from one make: colours, screws, cables, fans, spool on its side, number of slots in `ams`.
@@ -3655,7 +3655,7 @@ const CR_E3DEFS = [
 ].join("");
 /* the printer's own touchscreen: dark glass in a thin metal edge, state in words and a progress bar */
 const crLcd = (x, y, w, h, r, f, edge = "#b4b5b7") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="#0a0b0c" stroke="${edge}" stroke-width="${h * .035}"/><rect class="pd-scr" x="${x + h * .06}" y="${y + h * .06}" width="${w - h * .12}" height="${h * .88}" rx="${r * .7}" stroke-width="${h * .032}"/>
-<g style="--lf:${f}px"><text class="lcd pd-lcd" x="${x + w / 2}" y="${y + h * .43}" text-anchor="middle" dominant-baseline="central" fill="#7ec8e3">OFF</text></g>
+<g style="--lf:${f}px"><text class="lcd pd-lcd" text-rendering="geometricPrecision" x="${x + w / 2}" y="${y + h * .43}" text-anchor="middle" dominant-baseline="central" fill="#7ec8e3">OFF</text></g>
 <g class="p3-bar"><rect x="${x + w * .14}" y="${y + h * .74}" width="${w * .72}" height="${h * .09}" rx="${h * .045}" fill="#3a3f47"/><rect class="p3-bar-fill" x="${x + w * .14}" y="${y + h * .74}" width="${w * .72}" height="${h * .09}" rx="${h * .045}" fill="#3ddc84"/></g>
 <path d="M${x + w * .54} ${y + h * .03}H${x + w - r}Q${x + w - h * .03} ${y + h * .03} ${x + w - h * .03} ${y + r}V${y + h * .56}Z" fill="#fff" fill-opacity=".06"/>`;
 /* spool: clear flange with windows (it turns), filament behind it, rear flange (dx, dy) further back */
@@ -3708,7 +3708,7 @@ ${light ? crLight(50, 25, 236, 392) : ""}
 <rect x="88" y="426" width="170" height="17" rx="5" fill="#36383a" stroke="#141516" stroke-width="1"/><path d="M93 428.6H253" stroke="#8b8d8f" stroke-opacity=".6" stroke-width="1.3"/>
 ${crFront(33, 285, 500, "-3 V3", 19)}
 <g class="pd-gantry"><g class="pd-x"><rect x="150" y="${by - 88}" width="6" height="66" fill="#17181a"/><rect x="198" y="${by - 88}" width="5" height="66" fill="#17181a"/></g><g transform="translate(176 ${by})">${crCable(126, -110, 11 * k, -90)}</g><g class="pd-x"><g transform="translate(176 ${by})">${crShroud()}</g></g></g>
-<path d="M190 436H200V500L190 494Z" fill="#000" fill-opacity=".3"/><path d="M200 430H315L319 497Q319 500 316 500H199Q196 500 196 497Z" fill="#a3a4a6" stroke="#545558" stroke-width="1"/>${crLcd(199, 430, 117, 65, 4.6, 28)}`, CR_E3DEFS);
+<path d="M190 436H200V500L190 494Z" fill="#000" fill-opacity=".3"/><path d="M200 430H315L319 497Q319 500 316 500H199Q196 500 196 497Z" fill="#a3a4a6" stroke="#545558" stroke-width="1"/>${crLcd(199, 430, 117, 65, 4.6, 26)}`, CR_E3DEFS);
 };
 
 /* Ender-3 V3 Plus: frame 416 x 545 on a wider base, two stays behind the posts, dark plate seen from the edge */
@@ -3728,7 +3728,7 @@ ${light ? crLight(60, 28, 296, 480) : ""}
 <rect x="88" y="506" width="240" height="17" rx="5" fill="#36383a" stroke="#141516" stroke-width="1"/><path d="M93 508.6H323" stroke="#8b8d8f" stroke-opacity=".6" stroke-width="1.3"/>
 ${crFront(26, 367, 577, "-3 V3 Plus", 40)}
 <g class="pd-gantry"><g class="pd-x"><rect x="186" y="${by - 88}" width="6" height="66" fill="#17181a"/><rect x="234" y="${by - 88}" width="5" height="66" fill="#17181a"/></g><g transform="translate(212 ${by})">${crCable(168, -112, 11 * k, -118)}</g><g class="pd-x"><g transform="translate(212 ${by})">${crShroud()}</g></g></g>
-<path d="M264 512H274V577L264 571Z" fill="#000" fill-opacity=".3"/><path d="M274 507H390L395 574Q395 577 392 577H273Q270 577 270 574Z" fill="#a3a4a6" stroke="#545558" stroke-width="1"/>${crLcd(273, 507, 119, 65, 4.6, 28)}`, CR_E3DEFS);
+<path d="M264 512H274V577L264 571Z" fill="#000" fill-opacity=".3"/><path d="M274 507H390L395 574Q395 577 392 577H273Q270 577 270 574Z" fill="#a3a4a6" stroke="#545558" stroke-width="1"/>${crLcd(273, 507, 119, 65, 4.6, 26)}`, CR_E3DEFS);
 };
 
 /* Ender-3 V3 KE: black, spool on top of the frame, the arm runs in front of the posts, wide base with a raised middle, screen on its own stand */
@@ -3756,7 +3756,7 @@ ${wheel(67, 88)}${wheel(302, 86)}${wheel(67, 142)}${wheel(302, 142)}<path d="M94
 <path d="M154 74H203L208 84V166L198 170L192 161H184L183 154H171L169 161H164L158 170L146 166V84Z" fill="url(#ID-crblk)" stroke="#0e0f10" stroke-width="1.2"/><path d="M155 76H202" stroke="#a9abad" stroke-opacity=".8" stroke-width="1.6"/><path d="M155 84V150L160 158M199 84V150L194 158" fill="none" stroke="#0e0f10" stroke-width="1.6"/><path d="M156.4 84V149" stroke="#86888a" stroke-opacity=".7" stroke-width="1"/>
 <text x="164" y="82.6" font-size="5.6" font-weight="700" textLength="26" lengthAdjust="spacingAndGlyphs" fill="#e3e4e5">CREALITY</text><path d="M164.6 89V102M170.8 89V102M177 89V102M183.2 89V102M189.4 89V102" stroke="#08090a" stroke-width="3.2" stroke-linecap="round"/><path d="M150.6 92V120M203.6 92V120" stroke="#08090a" stroke-width="2.2"/>
 <circle cx="177" cy="129" r="15.6" fill="#17181a" stroke="#7d7f81" stroke-width="1.6"/><circle cx="177" cy="129" r="11.6" fill="#050606"/><path d="M177 129V117.6M177 129L186.8 134.6M177 129L167.2 134.6" stroke="#8b8d8f" stroke-width="2.6"/><circle cx="177" cy="129" r="3" fill="#8b8d8f"/><path d="M171 147v4M177 147v4M183 147v4" stroke="#6d6f71" stroke-width="2.2" stroke-linecap="round"/></g></g></g>
-<path d="M350 459H431Q435 460 435 465V470Q435 473 431 473H352Q347 473 347 469Z" fill="#141516"/><path d="M356 384H424Q430 384 431 390L437 458Q437 463 432 463H352Q347 463 347 458L350 390Q351 384 356 384Z" fill="url(#ID-crblv)" stroke="#121314" stroke-width="1.2"/><path d="M354 387H426" stroke="#a9abad" stroke-opacity=".75" stroke-width="1.6"/><path d="M352 453H432L434 460H350Z" fill="#17181a"/>${crLcd(357, 390.5, 70, 58, 3.6, 18, "#67696b")}`, CR_E3DEFS);
+<path d="M350 459H431Q435 460 435 465V470Q435 473 431 473H352Q347 473 347 469Z" fill="#141516"/><path d="M356 384H424Q430 384 431 390L437 458Q437 463 432 463H352Q347 463 347 458L350 390Q351 384 356 384Z" fill="url(#ID-crblv)" stroke="#121314" stroke-width="1.2"/><path d="M354 387H426" stroke="#a9abad" stroke-opacity=".75" stroke-width="1.6"/><path d="M352 453H432L434 460H350Z" fill="#17181a"/>${crLcd(357, 390.5, 70, 58, 3.6, 13, "#67696b")}`, CR_E3DEFS);
 };
 
 /* CFS (379 x 276 mm, its feet on y = 0), K2 and K2 Plus, in millimetres, every part where a front photo of the maker or of a review has it. */
@@ -3839,7 +3839,7 @@ ${crK2Beam(42, 362, 116, 44)}${crK2Chain(cx - 114, 92, 114, 8, sw, pk)}
 <g class="pd-x"><g transform="translate(${cx} ${nz - 2})">${crK2Head(45, 107)}</g></g>
 <rect class="pd-err" x="24" y="48.6" width="356" height="467"/>${crK2Door(24, 48.6, 356, 467, 13, 12)}</g>
 ${crK2Handle(363, 217, 20, 103)}
-<path d="M250 28H360Q364 28 364 32L361 36H254Q248 36 247 30Z" fill="#000" fill-opacity=".34"/><rect x="247.5" y="-23" width="112" height="55" rx="7" fill="#5e6165"/>${crLcd(247, -27, 113, 55, 7, 28, "#9b9da1")}`,
+<path d="M250 28H360Q364 28 364 32L361 36H254Q248 36 247 30Z" fill="#000" fill-opacity=".34"/><rect x="247.5" y="-23" width="112" height="55" rx="7" fill="#5e6165"/>${crLcd(247, -27, 113, 55, 7, cfs ? 26.5 : 26, "#9b9da1")}`,
     CR_E3DEFS + CR_K2DEFS + (cfs ? CR_CFSDEFS : "") + pdClip("crwin", 24, 48.6, 356, 467, 13));
 };
 
@@ -3864,7 +3864,7 @@ ${crK2Beam(44, 440, 118, 50)}${crK2Chain(cx - 138, 100, 138, -8, sw, pk)}
 <g class="pd-x"><g transform="translate(${cx} ${nz - 2})">${crK2Head(52, 114)}</g></g>
 <rect class="pd-err" x="20" y="59" width="444" height="524"/>${crK2Door(20, 59, 444, 524, 6, 18)}</g>
 ${crK2Handle(442, 271, 21, 104)}
-<path d="M340 50H458L462 54L456 59H346Z" fill="#000" fill-opacity=".34"/><rect x="338.5" y="-18" width="121" height="72" rx="4" fill="#5e6165"/>${crLcd(338, -23, 122, 73, 4, 30, "#97999c")}`,
+<path d="M340 50H458L462 54L456 59H346Z" fill="#000" fill-opacity=".34"/><rect x="338.5" y="-18" width="121" height="72" rx="4" fill="#5e6165"/>${crLcd(338, -23, 122, 73, 4, cfs ? 29.5 : 28, "#97999c")}`,
     CR_E3DEFS + CR_K2DEFS + (cfs ? CR_CFSDEFS : "") + pdClip("crwin", 20, 59, 444, 524, 6));
 };
 
@@ -3903,7 +3903,7 @@ const egScreen = (x, y, w, h, ax, ay, aw, ah, f) => {
   const k = 9, oct = (x, y, w, h, k) => `M${x + k} ${y}H${x + w - k}L${x + w} ${y + k}V${y + h - k}L${x + w - k} ${y + h}H${x + k}L${x} ${y + h - k}V${y + k}Z`;
   return `<path d="${oct(x, y, w, h, k)}" fill="#17181a"/><path d="M${x} ${y + h - k - 4}L${x + k} ${y + h - 5}H${x + w - k}L${x + w} ${y + h - k - 4}V${y + h - k}L${x + w - k} ${y + h}H${x + k}L${x} ${y + h - k}Z" fill="#4c4e51"/><path d="${oct(x + .8, y + .8, w - 1.6, h - 6, k)}" fill="#0b0c0d" stroke="#8e9194" stroke-width="1.6"/>
 <rect class="pd-scr" x="${ax}" y="${ay}" width="${aw}" height="${ah}" rx="2" stroke-width="1.7"/><path class="bf-ui eg-ui" d="${[0, 1, 2, 3, 4].map((i) => `M${ax + 6} ${ay + ah * (.15 + i * .175)}h4.6`).join("")}" stroke-width="4.4"/><path class="eg-tab" d="M${ax + 6} ${ay + ah * .15}h4.6" stroke-width="4.4"/>
-<g class="bf-txt" style="--lf:${f}px"><text class="lcd pd-lcd" x="${ax + aw * .57}" y="${ay + ah * .42}" text-anchor="middle" dominant-baseline="central" fill="#7ec8e3">OFF</text></g>
+<g class="bf-txt" style="--lf:${f}px"><text class="lcd pd-lcd" text-rendering="geometricPrecision" x="${ax + aw * .57}" y="${ay + ah * .42}" text-anchor="middle" dominant-baseline="central" fill="#7ec8e3">OFF</text></g>
 <g class="p3-bar"><rect x="${ax + 18}" y="${ay + ah * .75}" width="${aw - 25}" height="6" rx="3" fill="#3a3f47"/><rect class="p3-bar-fill" x="${ax + 18}" y="${ay + ah * .75}" width="${aw - 25}" height="6" rx="3" fill="#3ddc84"/></g>
 <text x="${x + w / 2}" y="${y + h - 8.4}" ${EG_F} font-weight="700" font-size="6.6" text-anchor="middle" textLength="29" lengthAdjust="spacingAndGlyphs" fill="#e8eaeb">ELEGOO</text>`;
 };
@@ -4004,7 +4004,7 @@ const npScreen = (x, y, w, h, name, tag) => {
 <rect x="${x + w * .055}" y="${y + h * .035}" width="${w * .89}" height="${h * .865}" rx="16" fill="#08090a"/><path d="M${x + w * .12} ${y + h * .985}L${x + w * .2} ${y + h * .92}H${x + w * .8}L${x + w * .88} ${y + h * .985}" fill="none" stroke="#6b6e72" stroke-width="2.6"/><path d="M${x + w * .2} ${y + h * .95}H${x + w * .8}" stroke="#121314" stroke-width="3"/>
 <rect class="pd-scr np-scr" x="${gx}" y="${gy}" width="${gw}" height="${gh}" rx="3" stroke-width="6"/>
 <g class="np-on"><text x="${gx + 8}" y="${gy + 22}" ${EG_F} font-weight="700" font-size="16.5" textLength="${gw * (tag ? .58 : .66)}" lengthAdjust="spacingAndGlyphs" fill="#fff">NEPTUNE 4</text>${tag ? `<text x="${gx + gw * .67}" y="${gy + 22}" ${EG_F} font-size="16" textLength="${gw * .27}" lengthAdjust="spacingAndGlyphs" fill="#b8c4e6">${tag}</text>` : ""}</g>
-<g class="bf-txt" style="--lf:43px"><text class="lcd pd-lcd" x="${gx + gw / 2}" y="${gy + gh * .255}" text-anchor="middle" dominant-baseline="central" fill="#7ec8e3">OFF</text></g>
+<g class="bf-txt" style="--lf:${w > 250 ? 43 : 31}px"><text class="lcd pd-lcd" text-rendering="geometricPrecision" x="${gx + gw / 2}" y="${gy + gh * .255}" text-anchor="middle" dominant-baseline="central" fill="#7ec8e3">OFF</text></g>
 <g class="np-menu">${ico.map((d, i) => { const [a, b] = K(i); return `<rect x="${a}" y="${b}" width="${kw}" height="${kh}" rx="3" fill="#24386e"/><path d="${d}" transform="translate(${a + kw / 2} ${b + kh / 2}) scale(${kh * .4})" fill="none" stroke="#fff" stroke-width=".22" stroke-linecap="round" stroke-linejoin="round"/>`; }).join("")}</g>
 <g class="np-job"><path d="M${gx + gw * .1} ${gy + gh * .72}h${gw * .32}M${gx + gw * .58} ${gy + gh * .72}h${gw * .32}M${gx + gw * .1} ${gy + gh * .85}h${gw * .32}M${gx + gw * .58} ${gy + gh * .85}h${gw * .22}" stroke="#aebbe0" stroke-width="9" stroke-linecap="round" stroke-dasharray="1 15 200"/></g>
 <g class="p3-bar"><rect x="${gx + gw * .08}" y="${gy + gh * .47}" width="${gw * .84}" height="19" rx="9.5" fill="#33405f"/><rect class="p3-bar-fill" x="${gx + gw * .08}" y="${gy + gh * .47}" width="${gw * .84}" height="19" rx="9.5" fill="#3ddc84"/></g>
@@ -4359,7 +4359,7 @@ const prScreen = (x, y, w, h, f, port) => {
   const n = port ? 3 : 6, r = port ? 2 : 1, a = port ? w * .24 : h * .27, gx = (w - n * a) / (n + 1), X = (i) => x + gx + (i % n) * (a + gx), Y = (i) => (port ? y + h * .47 + Math.floor(i / n) * a * 1.32 : y + h * .64), my = port ? y + h * .62 : y + h * .77, q = port ? w * .17 : h * .15;
   const ico = ["M-.2 -.28L.3 0L-.2 .28Z", "M-.26 .28H.26M-.18 .08V-.28M0 .08V-.28M.18 .08V-.28", "M0 -.27A.27 .27 0 1 0 .01 -.27M0 -.07A.07 .07 0 1 0 .01 -.07", "M0 -.3V.3M-.3 0H.3M0 -.17A.17 .17 0 1 0 .01 -.17", "M0 -.2A.2 .2 0 1 0 .01 -.2M0 -.34V-.24M0 .24V.34M-.34 0H-.24M.24 0H.34", "M0 -.3A.3 .3 0 1 0 .01 -.3M0 -.06V.16M0 -.16V-.15"];
   return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${Math.min(w, h) * .05}" fill="#050506"/><rect class="pd-scr pu-scr" x="${x + Math.min(w, h) * .03}" y="${y + Math.min(w, h) * .03}" width="${w - Math.min(w, h) * .06}" height="${h - Math.min(w, h) * .06}" rx="${Math.min(w, h) * .04}" stroke-width="${Math.min(w, h) * .045}"/>
-<g class="bf-txt" style="--lf:${f}px"><text class="lcd pd-lcd" x="${x + w / 2}" y="${y + h * (port ? .24 : .37)}" text-anchor="middle" dominant-baseline="central" fill="#7ec8e3">OFF</text></g>
+<g class="bf-txt" style="--lf:${f}px"><text class="lcd pd-lcd" text-rendering="geometricPrecision" x="${x + w / 2}" y="${y + h * (port ? .24 : .37)}" text-anchor="middle" dominant-baseline="central" fill="#7ec8e3">OFF</text></g>
 <g class="p3-bar"><rect x="${x + w * .1}" y="${my - q * .3}" width="${w * .8}" height="${q * .6}" rx="${q * .1}" fill="#3a3f47"/><rect class="p3-bar-fill" x="${x + w * .1}" y="${my - q * .3}" width="${w * .8}" height="${q * .6}" rx="${q * .1}" fill="${PR_O}"/></g>
 <g class="pu-menu">${ico.map((d, i) => `<rect x="${X(i)}" y="${Y(i)}" width="${a}" height="${a}" rx="${a * .12}" fill="${i ? "#4b5054" : "#e9ecee"}"/><path d="${d}" transform="translate(${X(i) + a / 2} ${Y(i) + a / 2}) scale(${a})" fill="${i ? "none" : PR_O}" stroke="${PR_O}" stroke-width=".09" stroke-linecap="round" stroke-linejoin="round"/>`).join("")}</g>
 <g class="pu-ok"><circle cx="${x + w / 2}" cy="${my}" r="${q}" fill="#2fbf6b"/><path d="M${x + w / 2 - q * .5} ${my}l${q * .36} ${q * .38}l${q * .62} ${-q * .74}" fill="none" stroke="#fff" stroke-width="${q * .28}" stroke-linecap="round" stroke-linejoin="round"/></g>
@@ -4386,7 +4386,7 @@ const PR_CORE_HEAD = (l) => { const f = `font-family="Arial,sans-serif" font-wei
 <path d="M864 341H929V412H864Z" fill="#33373a" stroke="#a3a9ae" stroke-width="1.8"/>${prScrews(4.6, [[870, 347]])}${prFan(5, 896, 373, 31, 7)}<circle cx="896" cy="373" r="15" fill="#c9ced2" stroke="#7c8389" stroke-width="1.6"/><circle cx="896" cy="373" r="2.8" fill="#6b7176"/><path d="M887 366A12 12 0 0 1 896 361" fill="none" stroke="#fff" stroke-width="2.4"/>
 <path d="M838 408H868V416H838ZM912 408H930V416H912Z" fill="#d9dde0"/><path d="M842 428L858 412H912L922 432L916 441H846L840 436Z" fill="#26292c" stroke="#0c0d0e" stroke-width="1.4"/><path d="M856 417H892L896 424V440H852V424Z" fill="#4a4e52" stroke="#17191b" stroke-width="1.4"/><path d="M858 419H890" stroke="#8b9196" stroke-width="2"/>`; };
 const PR_CORE_BOX = () => `<path d="M664 967H886Q893 967 894 974L900 1046V1074H655V1046L657 974Q658 967 664 967Z" fill="url(#ID-prblk)" stroke="#0c0d0e" stroke-width="1.8"/><path d="M664 969.4H887" stroke="#8b9196" stroke-width="2.4"/><path d="M656 1051H900V1074H656Z" fill="#24272a"/><path d="M657 1052H899" stroke="#5b6065" stroke-width="2"/><path d="M702 972H852L846 1049H708Z" fill="#0b0c0d"/><path d="M672 981h17v60h-17Z" fill="#b8401a"/><path d="M673 1036L688 1020M673 1026L688 1010M673 1016L688 1000M673 1006L688 990M673 996L686 982M678 1041L688 1030" stroke="#ff9a76" stroke-width="3"/><path d="M673 976h9M680 1046h9" stroke="#fff" stroke-width="2.4"/>
-${prScreen(710, 975, 134, 72, 31)}${prKnob(873, 1012, 17)}<path d="M859 1037H884L891 1042V1047H863L859 1043Z" fill="#0b0c0d" stroke="#5b6065" stroke-width="1.2"/><path d="M863 1041h16" stroke="#fff" stroke-width="3"/>`;
+${prScreen(710, 975, 134, 72, 29)}${prKnob(873, 1012, 17)}<path d="M859 1037H884L891 1042V1047H863L859 1043Z" fill="#0b0c0d" stroke="#5b6065" stroke-width="1.2"/><path d="M863 1041h16" stroke="#fff" stroke-width="3"/>`;
 /* safety sticker, and the flag above it on the newer ones */
 const PR_WARN = `<rect x="1003" y="521" width="38" height="85" rx="2" fill="#eceeef"/><rect x="1003" y="521" width="38" height="22" fill="#ffd21f"/><path d="M1022 525v8M1022 537v.4" stroke="#1d1f21" stroke-width="2.6"/><path d="M1031 547l8 14h-16ZM1031 567l8 14h-16Z" fill="#f5b52a" stroke="#1d1f21" stroke-width="1.4"/><circle cx="1031" cy="594" r="8.4" fill="#2f5fb8"/><path d="M1007 550h12M1007 556h12M1007 571h12M1007 577h12M1007 591h12M1007 597h12" stroke="#8f969b" stroke-width="2"/>`;
 const PR_EU = (x, y, w) => `<rect x="${x}" y="${y}" width="${w}" height="28" fill="#1f4fae"/>${Array.from({ length: 12 }, (_, i) => `<circle cx="${(x + w / 2 + 9 * Math.sin(i * Math.PI / 6)).toFixed(1)}" cy="${(y + 14 - 9 * Math.cos(i * Math.PI / 6)).toFixed(1)}" r="1.5" fill="#ffd83a"/>`).join("")}<rect x="${x}" y="${y + 28}" width="${w}" height="11" fill="#f4f5f6"/><path d="M${x + 4} ${y + 33.5}h${w - 8}" stroke="#5b6065" stroke-width="3" stroke-dasharray="5 1.6"/>`;
@@ -4543,7 +4543,7 @@ ${pdAirFx(212, 350, 350, 270, false)}
 <path d="M324 305H358L361 308V324H324Z" fill="#b7bdc2" stroke="#6b7176" stroke-width="1.2"/><path d="M325 314H360" stroke="#7c8389" stroke-width="2"/><path d="M326 307H357" stroke="#eef1f3" stroke-width="1.6"/></g>
 <g class="pd-fan" data-fan="1"><path class="pd-air" d="M${cx - 34} 340q-12 9 -4 22M${cx - 18} 342q-6 9 -1 18M${cx + 18} 342q6 9 1 18M${cx + 34} 340q12 9 4 22" stroke-width="4"/></g><g class="pd-fan" data-fan="5"><path class="pd-air" d="M${cx - 82} 236h-28M${cx - 82} 252h-40M${cx - 82} 268h-28" stroke-width="5"/></g>${pdNozzle(cx, nz, 2.3)}${pdHeadFx(cx, nz, 34, 240)}</g></g></g>
 <path d="M605 526L614 515H738L748 526V742L738 752H615L605 742Z" fill="url(#ID-prorg)" stroke="#b43c10" stroke-width="1.6"/><path d="M609 526L615 517.6H737L745 526" fill="none" stroke="#ffb08c" stroke-width="2"/><path d="M611 528V740L617 748H736L742 741V528" fill="none" stroke="#d94a18" stroke-width="1.4"/><path d="M626 690h23v30h-23Z" fill="none" stroke="#c9400f" stroke-width="1.6"/>
-${prScreen(620, 547, 100, 126, 26, true)}
+${prScreen(620, 547, 100, 126, 21.5, true)}
 ${[42, 162, 262].map((a) => `<path d="M671 700h8l-1.6 -26h-4.8Z" fill="#17191b" stroke="#3a3e42" stroke-width="1" transform="rotate(${a} 675 716)"/>`).join("")}<circle cx="675" cy="716" r="21" fill="url(#ID-prblk)" stroke="#0c0d0e" stroke-width="1.6"/><circle cx="675" cy="716" r="14" fill="#1c1e20" stroke="#4d5256" stroke-width="1"/>`, PD_FXDEFS + PR_DEFS + hex);
 };
 PR_MODELS.mini = PR_MODELS.miniplus = prMini;
@@ -12438,6 +12438,7 @@ margin-top: 1.5px !important;
 .np-on, .np-menu, .np-job { opacity: 0; transition: opacity .4s; } .wrap:not(.st-off, .st-unavailable) .np-on { opacity: 1; } :is(.st-idle, .st-ready) .np-menu { opacity: 1; } :is(.active, .st-paused, .st-finished, .st-stopped, .st-failed) .np-job { opacity: 1; }
 .wrap:not(.st-off, .st-unavailable) .np-scr { fill: #14224d; } .k-printer_3d.st-failed .np-scr { fill: #8e1512; } .k-printer_3d.st-failed .p3-np .lcd.pd-lcd { fill: #fff !important; } .k-printer_3d.st-failed .p3-np .p3-bar-fill { fill: #fff; } .np-coil { fill: none; stroke-linejoin: round; stroke: #6b6f74; stroke-width: 9; } .np-coil + .np-coil { stroke: #17181a; stroke-width: 5.6; }
 .k-printer_3d.sg-jam .dot { background: var(--ac-alert); } .k-printer_3d:is(.st-paused, .st-attention) .bar-fill { background: var(--secondary-text-color, #8a9097); opacity: .6; }
+.wrap.k-printer_3d:is(.sg-recover, .sg-resume, .sg-unload) :is(.p3-eg, .p3-np) .lcd.pd-lcd { font-size: calc(var(--lf) * .84) !important; }
 .rs-z { --at: calc(var(--dn) - var(--pr, 0) * var(--ph)); --up: max(0px, calc(var(--at) - 62px)); transition: transform 1.4s ease; } .indeterminate .rs-z { --at: calc(var(--dn) - var(--ph)); }
 .st-printing .rs-z { transform: translateY(var(--at)); } :is(.st-paused, .st-failed) .rs-z { transform: translateY(var(--up)); }
 .st-printing.sg-down .rs-z { transform: translateY(calc(var(--at) - 14px)); animation: rs-down 2.4s ease-in-out infinite; } .st-printing.sg-up .rs-z { transform: translateY(calc(var(--at) - 38px)); animation: rs-up 2.4s ease-in-out infinite; } :is(.sg-recover, .sg-resume) .rs-z { transform: translateY(calc(var(--at) - 26px)); animation: rs-back 2.6s ease-in-out infinite; }

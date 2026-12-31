@@ -42,7 +42,7 @@ ${pdAirFx(212, 350, 350, 270, false)}
 <path d="M324 305H358L361 308V324H324Z" fill="#b7bdc2" stroke="#6b7176" stroke-width="1.2"/><path d="M325 314H360" stroke="#7c8389" stroke-width="2"/><path d="M326 307H357" stroke="#eef1f3" stroke-width="1.6"/></g>
 <g class="pd-fan" data-fan="1"><path class="pd-air" d="M${cx - 34} 340q-12 9 -4 22M${cx - 18} 342q-6 9 -1 18M${cx + 18} 342q6 9 1 18M${cx + 34} 340q12 9 4 22" stroke-width="4"/></g><g class="pd-fan" data-fan="5"><path class="pd-air" d="M${cx - 82} 236h-28M${cx - 82} 252h-40M${cx - 82} 268h-28" stroke-width="5"/></g>${pdNozzle(cx, nz, 2.3)}${pdHeadFx(cx, nz, 34, 240)}</g></g></g>
 <path d="M605 526L614 515H738L748 526V742L738 752H615L605 742Z" fill="url(#ID-prorg)" stroke="#b43c10" stroke-width="1.6"/><path d="M609 526L615 517.6H737L745 526" fill="none" stroke="#ffb08c" stroke-width="2"/><path d="M611 528V740L617 748H736L742 741V528" fill="none" stroke="#d94a18" stroke-width="1.4"/><path d="M626 690h23v30h-23Z" fill="none" stroke="#c9400f" stroke-width="1.6"/>
-${prScreen(620, 547, 100, 126, 26, true)}
+${prScreen(620, 547, 100, 126, 21.5, true)}
 ${[42, 162, 262].map((a) => `<path d="M671 700h8l-1.6 -26h-4.8Z" fill="#17191b" stroke="#3a3e42" stroke-width="1" transform="rotate(${a} 675 716)"/>`).join("")}<circle cx="675" cy="716" r="21" fill="url(#ID-prblk)" stroke="#0c0d0e" stroke-width="1.6"/><circle cx="675" cy="716" r="14" fill="#1c1e20" stroke="#4d5256" stroke-width="1"/>`, PD_FXDEFS + PR_DEFS + hex);
 };
 PR_MODELS.mini = PR_MODELS.miniplus = prMini;
