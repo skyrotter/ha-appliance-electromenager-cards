@@ -197,6 +197,7 @@ Clique em um cartão para consultar as opções e os exemplos.
 | [Caixa de correio (cartas e encomendas)](docs/cards/mailbox.md) | `custom:appliance-mailbox-card` |
 | [Detector de fumaça (fumaça, CO, 2 modelos)](docs/cards/smoke-detector.md) | `custom:appliance-smoke-detector-card` |
 | [Fechadura inteligente (Nuki, 2 modelos)](docs/cards/smart-lock.md) | `custom:appliance-smart-lock-card` |
+| [Acesso da porta (porta com seu leitor e hub, UniFi Access)](docs/cards/door-access.md) | `custom:appliance-door-access-card` |
 | [Hue Play HDMI Sync Box](docs/cards/hue-sync-box.md) | `custom:appliance-hue-sync-box-card` |
 | [Sensor de porta](docs/cards/door-sensor.md) | `custom:appliance-door-sensor-card` |
 | [Sensor de movimento](docs/cards/motion-sensor.md) | `custom:appliance-motion-sensor-card` |
@@ -210,6 +211,8 @@ Clique em um cartão para consultar as opções e os exemplos.
 | [Temporizador de cozinha](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/kitchen-timer.md) | `custom:appliance-kitchen-timer-card` |
 | [Forno e cooktop (um só sensor)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/oven-hob.md) | `custom:appliance-oven-hob-card` |
 | [Detector de vazamentos de água](docs/cards/leak-detector.md) | `custom:appliance-leak-detector-card` |
+| [Sirene e campainha](docs/cards/siren.md) | `custom:appliance-siren-card` |
+| [Teclado, controle, central e relé de alarme](docs/cards/alarm-device.md) | `custom:appliance-alarm-device-card` |
 | [Irrigação (zonas, bomba, chuva)](docs/cards/irrigation.md) | `custom:appliance-irrigation-card` |
 | [Fita LED (cor, brilho, efeito)](docs/cards/led-strip.md) | `custom:appliance-led-strip-card` |
 | [Projetor de estrelas / galáxia (Govee H6095 e outros)](docs/cards/star-projector.md) | `custom:appliance-star-projector-card` |
@@ -278,7 +281,7 @@ Clique em um cartão para consultar as opções e os exemplos.
 | [Nobreak (NUT)](docs/cards/ups.md) | `custom:appliance-ups-card` |
 | [Mini PC (foto BMAX B9 Max, Raspberry Pi)](docs/cards/mini-pc.md) | `custom:appliance-mini-pc-card` |
 | [NAS (foto Synology DS423+)](docs/cards/nas.md) | `custom:appliance-nas-card` |
-| [TV box (Freebox Player Pop, Freebox Player Devialet, Xiaomi TV Box S, NVIDIA Shield)](docs/cards/tv-box.md) | `custom:appliance-tv-box-card` |
+| [TV box (Freebox Player Pop, Freebox Player Devialet, Xiaomi TV Box S, NVIDIA Shield, UniFi Viewport)](docs/cards/tv-box.md) | `custom:appliance-tv-box-card` |
 | [Roteador de Internet (Freebox Pop, SFR Box, BT Whole Home)](docs/cards/internet-box.md) | `custom:appliance-internet-box-card` |
 | [Antena Starlink (Standard, Mini, Actuated, Gen1)](docs/cards/starlink.md) | `custom:appliance-starlink-card` |
 | [Ar-condicionado portátil](docs/cards/portable-ac.md) | `custom:appliance-portable-ac-card` |

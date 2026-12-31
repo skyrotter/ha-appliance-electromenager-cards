@@ -142,6 +142,38 @@ follow_light_color: false
 color: [255, 190, 110]
 ```
 
+## UniFi Floodlight
+
+All UniFi devices with a drawing: [UniFi](../unifi.md).
+
+`custom:appliance-garden-spotlight-card` with `model: unifi_floodlight` draws the UniFi Floodlight.
+
+These are animated drawings, not photos, in the only colour the products are sold in. The device never changes shape, size or place: only its lights, its moving part and the marks around it change. List the other entities of the device in `indicators`: the card finds out by itself what each one is, a click on a mark opens it, and the marks are larger when there are only a few. Works with [UniFi Protect](https://www.home-assistant.io/integrations/unifiprotect/) (checked against Home Assistant 2026.12).
+
+| Home Assistant | Option | What changes in the picture |
+|---|---|---|
+| Light: off, on, brightness | `entity` | LEDs out, or lit with a beam as strong as the brightness |
+| Motion | `indicators` | grey walker, or orange walker, sensor lit and waves |
+| Is dark | `indicators` | sun, or blue moon |
+| Flood light | `indicators` | lamp struck out, or lit |
+| Light mode: motion, motion when dark, when dark, manual | `indicators` | walker and lamp, walker and moon, moon and lamp, hand lever |
+| Status light | `indicators` | light of the lamp and mark blue, or out and struck out |
+| SSH | `indicators` | terminal over a green or grey switch |
+| Motion sensitivity, auto shut-off time | `indicators` | ramp or clock with the figure |
+| Paired camera | `indicators` | camera with its name, struck out for none |
+| any of them: unavailable | | grey dashed box with a cross; the device itself turns dark when its main entity is unavailable |
+| any of them: unknown | | yellow dotted box with a question mark |
+
+```yaml
+type: custom:appliance-garden-spotlight-card
+model: unifi_floodlight
+entity: light.drive_floodlight
+indicators:
+  - binary_sensor.drive_floodlight_motion
+  - binary_sensor.drive_floodlight_is_dark
+  - select.drive_floodlight_light_mode
+```
+
 ### Pool spots
 
 <p align="center"><img src="../pool-spot.gif" width="360" alt="Pool spots card: off, white, blue, green, violet and orange light"></p>

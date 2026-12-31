@@ -91,6 +91,9 @@ Alcuni esempi (elenco completo con anteprime nel [README in inglese](README.md#t
 | Proiettore di stelle / galassia (Govee H6095 e altri) | `custom:appliance-star-projector-card` |
 | Diffusore di profumo (Rituals Perfume Genie e altri) | `custom:appliance-perfume-diffuser-card` |
 | Trituratore di rifiuti alimentari (Dreame SF25 e altri) | `custom:appliance-food-recycler-card` |
+| Accesso alla porta (porta con lettore e hub, UniFi Access) | `custom:appliance-door-access-card` |
+| Sirena e campanello | `custom:appliance-siren-card` |
+| Tastiera, telecomando, centralina e relè di allarme | `custom:appliance-alarm-device-card` |
 
 Le card funzionano sia con una semplice presa smart (sensore di potenza) sia con dispositivi integrati in Home Assistant che espongono stato, programma, tempo rimanente, avanzamento o sensore dello sportello.
 

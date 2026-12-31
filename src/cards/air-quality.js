@@ -13,6 +13,8 @@
   if (customElements.get(TAG)) return;
 
   const T = /*@i18n air_quality*/{};
+
+  /*@part unifi-sense*/
   const NF_CACHE = new Map();
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
@@ -105,7 +107,7 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
 @keyframes aqdust{0%{opacity:0;transform:translate(0,0)}15%{opacity:.7}85%{opacity:.55}100%{opacity:0;transform:translate(var(--dx,12px),var(--dy,-30px))}}
 @keyframes aqspark{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:.95;transform:scale(1)}}
 @keyframes aqshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-1.2px)}75%{transform:translateX(1.2px)}}
-`;
+` + USP.css;
 
   // visage : bouche selon le niveau (0 bon … 3 mauvais)
   const MOUTH = ['M-15 8 Q0 24 15 8', 'M-13 11 Q0 18 13 11', 'M-12 15 H12', 'M-14 19 Q0 4 14 19'];
@@ -267,16 +269,18 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
       this._ro.observe(this._card);
     }
 
+    _title() { return this._c.name || (USP.has(this._c.model) ? USP.title(this._c.model) : this._t('name')); }
+
     _build() {
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
       const tileHtml = (k) => `<div class="tile hide" data-k="${k}" role="button" tabindex="0"><div class="l"><ha-icon icon="${METRICS[k].icon}"></ha-icon><span></span></div><div class="v"></div><svg viewBox="0 0 100 22" preserveAspectRatio="none"></svg></div>`;
       root.innerHTML = `<style>${CSS}</style><ha-card><div class="aq-wrap">
         <div class="head"><div class="title" id="aqtitle"></div><div class="badge" id="aqbadge"></div></div>
-        <div class="hero">${face(this._c.name || this._t('name'))}<div class="sub" id="aqsub"></div><div class="hero-extra">${tileHtml('illuminance')}</div></div>
+        <div class="hero">${USP.has(this._c.model) ? USP.svg(this._title()) : face(this._title())}<div class="sub" id="aqsub"></div><div class="hero-extra">${tileHtml('illuminance')}</div></div>
         <div class="tiles">${ORDER.filter((k) => k !== 'illuminance').map(tileHtml).join('')}</div>
         <div class="chart hide" id="aqchart"><div class="ct"><b id="aqct"></b><span class="cv" id="aqcv"></span></div><div id="aqcc"></div></div>
       </div></ha-card>`;
-      window.applianceBindIllus(this, root.querySelector('svg.face'), () => this._more(this._sel && this._c[METRICS[this._sel].opt]));
+      window.applianceBindIllus(this, root.querySelector('svg.face,svg.usp'), () => this._more(this._sel && this._c[METRICS[this._sel].opt]));
       const selectTile = (el) => { this._sel = el.dataset.k; this._userSel = true; this._render(); };
       root.querySelectorAll('.tile').forEach((el) => {
         el.addEventListener('click', () => selectTile(el));
@@ -303,12 +307,12 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
       const level = !live.length ? -1 : worst ? worst.lv : Math.max(...live.map((x) => x.lv));
       const lvC = Math.max(0, level);
       card.className = `${level < 0 ? 'unavailable' : 'lv' + lvC}${c.animations === false ? ' noanim' : ''}`;
-      r.getElementById('aqtitle').textContent = c.name || this._t('name');
+      r.getElementById('aqtitle').textContent = this._title();
       const badge = r.getElementById('aqbadge'); badge.textContent = level < 0 ? this._t('unavailable') : this._t(LEVELS[lvC]); badge.style.display = c.show_status === false ? 'none' : '';
       // anneau : remplissage = niveau (¼ → plein), visage et bouche
-      r.getElementById('aqring').setAttribute('stroke-dasharray', `${(level < 0 ? 0 : (lvC + 1) / 4 * 414.7).toFixed(1)} 415`);
-      r.getElementById('aqmouth').setAttribute('d', MOUTH[lvC]);
-      r.getElementById('aqextra').innerHTML = lvC === 3 ? '<path d="M-26 -22 L-10 -17M26 -22 L10 -17" stroke="#2b2f36" stroke-width="3" stroke-linecap="round"/>' : lvC === 2 ? '<path d="M30 -2 q4 7 0 11 q-4 -4 0 -11Z" fill="#6ab7ff"/>' : '';
+      if (USP.has(c.model)) USP.draw(this, (Array.isArray(c.indicators) ? c.indicators : []).map((id) => [id]), level < 0 && rows.some((x) => x.s && x.s.state === 'unknown') && !rows.some((x) => !x.s || x.s.state === 'unavailable') ? -2 : level);
+      else r.getElementById('aqring').setAttribute('stroke-dasharray', `${(level < 0 ? 0 : (lvC + 1) / 4 * 414.7).toFixed(1)} 415`), r.getElementById('aqmouth').setAttribute('d', MOUTH[lvC]);
+      if (!USP.has(c.model)) r.getElementById('aqextra').innerHTML = lvC === 3 ? '<path d="M-26 -22 L-10 -17M26 -22 L10 -17" stroke="#2b2f36" stroke-width="3" stroke-linecap="round"/>' : lvC === 2 ? '<path d="M30 -2 q4 7 0 11 q-4 -4 0 -11Z" fill="#6ab7ff"/>' : '';
       r.getElementById('aqsub').textContent = level < 0 ? '' : lvC === 0 || !worst ? this._t('all_good') : `${this._t('main')} : ${this._l(worst.k)} ${this._fmt(worst.v, dec(worst.k, worst.v))} ${worst.unit}`;
 
       // choix de la mesure du graphique : celle cliquée, sinon la pire, sinon la première
@@ -353,6 +357,7 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
       const cv = r.getElementById('aqcv'); cv.textContent = isFinite(x.v) ? `${this._fmt(x.v, dec(x.k, x.v))} ${x.unit}` : ''; box.style.setProperty('--tc', x.lv < 0 ? '#8a929a' : COL[x.lv]);
       const cc = r.getElementById('aqcc'), pts = this._series(x.id).filter((p) => isFinite(p.v));
       this._lastW = Math.round((this._card && this._card.clientWidth) || 0);
+      if (USP.has(c.model)) { const w = cc.clientWidth || 320; box.classList.add('usp-chart'); box.style.setProperty('--uh', `${Math.round(115 * Math.min(1, w / 320))}px`); }
       if (pts.length < 2) { cc.innerHTML = `<div class="msg">${esc(this._t(this._hist === null && this._histAt ? 'no_history' : 'loading'))}</div>`; return; }
       const cw = Math.round(cc.clientWidth || (this._card && this._card.clientWidth - 40) || 0);
       const now = Date.now(), t0 = now - 24 * 3600e3, W = Math.max(320, cw || 320), H = 115, L = 34, R = 6, Tp = 8, B = 20, iw = W - L - R, ih = H - Tp - B;
@@ -413,12 +418,14 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
       const ent = (name) => ({ name, selector: { entity: { domain: 'sensor' } } });
       const bool = (name) => ({ name, selector: { boolean: {} }, default: true });
       const lang = window.applianceLang(T, this._c, this._hass);
-      const moreTitle = (T[lang] || T.en).more_sensors || T.en.more_sensors || 'Additional sensors';
+      const tr = { ...T.en, ...T[lang] }, moreTitle = (T[lang] || T.en).more_sensors || T.en.more_sensors || 'Additional sensors';
       this._form.hass = this._hass;
       this._form.data = this._c;
       this._form.schema = [
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
+        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: '', label: tr.model_face }, ...USP.options('unifi_air_quality')] } } },
+        ...(USP.has(this._c.model) ? [{ name: 'indicators', selector: { entity: { multiple: true } } }] : []),
         ...PRIMARY_ED.map((k) => ent(METRICS[k].opt)),
         { type: 'expandable', name: '', title: moreTitle, flatten: true, schema: EXTRA_ED.map((k) => ent(METRICS[k].opt)) },
         { name: 'thresholds', selector: { object: {} } },

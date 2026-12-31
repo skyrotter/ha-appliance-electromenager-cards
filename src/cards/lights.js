@@ -10,6 +10,8 @@
   if (customElements.get('appliance-light-bulb-card')) return;
 
   const T = /*@i18n light*/{};
+
+  /*@part unifi-sense*/
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); // texte → HTML sûr
 
   const CSS = `
@@ -654,6 +656,9 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     _fmt(v, d = 0) { return isNaN(v) ? '--' : v.toLocaleString(window.applianceLocale(this._c, this._hass), { maximumFractionDigits: d, minimumFractionDigits: 0 }); }
     _more(id) { if (id) this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: id }, bubbles: true, composed: true })); }
 
+    // drawing of a floodlight with its own state marks (option model of the garden spotlight), unless a picture replaces it
+    _floodlight() { const c = this._c; return this.kind === 'garden_spotlight' && c.model === 'unifi_floodlight' && ![c.image, c.image_on, c.image_off].some((x) => String(x || '').trim()) ? c.model : ''; }
+
     _build() {
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
       const color = this.kind === 'color_bulb', cfgImg = String(this._c.image || '').trim(), imgOn = String(this._c.image_on || '').trim(), imgOff = String(this._c.image_off || '').trim();
@@ -662,9 +667,10 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const pair = !!(imgOn || imgOff), hue = !pair && !cfgImg ? (Object.hasOwn(HUE, this._c.model) && HUE[this._c.model]) : null;
       const ring = !imgOn && !imgOff && !cfgImg && RINGS[this._c.model] && RINGS[this._c.model].kind === this.kind ? RINGS[this._c.model] : null; this._ring = ring;
       const img = pair ? (imgOff || cfgImg || imgOn) : cfgImg || (hue ? hue.off : this.kind === 'ceiling_globe' ? GLOBE_IMG : '');
-      root.innerHTML = `<style>${CSS}${ring ? RING_CSS : ''}</style><ha-card>
+      const usp = this._floodlight();
+      root.innerHTML = `<style>${CSS}${ring ? RING_CSS : ''}${usp ? USP.css + '.stage{max-width:calc(320px * var(--illus-scale,1));background:none}.stage svg.usp{margin:0 auto}' : ''}</style><ha-card>
         <div class="head"><div class="title" id="lttitle"></div><div class="badge" id="ltbadge"></div></div>
-        <div class="stage${img && this._c.image_background !== true ? ' ph' : this.kind === 'ceiling_spot' ? ' ceil' : ''}">${img ? `<div class="uph${pair ? ' pair' : ''}${hue ? ' hue' : ''}${hue && hue.ar ? ' wide' : ''}"><div class="glow"></div>${hue ? '<div class="hw' + (hue.fil ? ' fil' : '') + (hue.ar ? ' wide' : '') + '" style="--m:url(' + hue.mask + ')' + (hue.ar ? ';--ar:' + hue.ar : '') + (hue.fil ? ';--f:url(' + hue.fil + ');--h:url(' + hue.halo + ')' : '') + '"><div class="hb"><i></i></div>' : ''}<img class="off" draggable="false" src="${esc(img)}" alt="${esc(this._c.name || this._t(this.kind))}">${hue ? '<div class="hl"></div><div class="hg"></div>' + (hue.fil ? '<div class="hh"></div><div class="hf"></div>' : '') + '</div>' : ''}${pair ? `<img class="on" draggable="false" src="${esc(imgOn || cfgImg || imgOff)}" alt="">` : ''}</div>` : ring ? RK.svg(this._c.name || this._t(this.kind), ring, this._c.finish) : `<svg viewBox="0 0 200 180" role="img" aria-label="${esc(this._c.name || this._t(this.kind))}">${DEFS}${lamp ? hueLamp(lamp) : SVGS[this.kind](this._c)}</svg>`}<div class="sb" id="ltsb"><input class="bs" id="ltbs" type="range" min="0" max="100" step="1"><span class="sv" id="ltsv"></span></div></div>
+        <div class="stage${img && this._c.image_background !== true ? ' ph' : this.kind === 'ceiling_spot' ? ' ceil' : ''}">${img ? `<div class="uph${pair ? ' pair' : ''}${hue ? ' hue' : ''}${hue && hue.ar ? ' wide' : ''}"><div class="glow"></div>${hue ? '<div class="hw' + (hue.fil ? ' fil' : '') + (hue.ar ? ' wide' : '') + '" style="--m:url(' + hue.mask + ')' + (hue.ar ? ';--ar:' + hue.ar : '') + (hue.fil ? ';--f:url(' + hue.fil + ');--h:url(' + hue.halo + ')' : '') + '"><div class="hb"><i></i></div>' : ''}<img class="off" draggable="false" src="${esc(img)}" alt="${esc(this._c.name || this._t(this.kind))}">${hue ? '<div class="hl"></div><div class="hg"></div>' + (hue.fil ? '<div class="hh"></div><div class="hf"></div>' : '') + '</div>' : ''}${pair ? `<img class="on" draggable="false" src="${esc(imgOn || cfgImg || imgOff)}" alt="">` : ''}</div>` : usp ? USP.svg(this._c.name || USP.title(usp)) : ring ? RK.svg(this._c.name || this._t(this.kind), ring, this._c.finish) : `<svg viewBox="0 0 200 180" role="img" aria-label="${esc(this._c.name || this._t(this.kind))}">${DEFS}${lamp ? hueLamp(lamp) : SVGS[this.kind](this._c)}</svg>`}<div class="sb" id="ltsb"><input class="bs" id="ltbs" type="range" min="0" max="100" step="1"><span class="sv" id="ltsv"></span></div></div>
         <div class="ctl" id="ltctl">
           ${this._c.power_toggle === true ? '<button data-a="toggle"><ha-icon icon="mdi:power"></ha-icon><span></span></button>' : '<button data-a="on"><ha-icon icon="mdi:lightbulb-on"></ha-icon><span></span></button>'}
           <button data-a="color" class="hide"><ha-icon icon="mdi:palette"></ha-icon><span></span></button>
@@ -811,7 +817,9 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         el.style.fill = multi ? '' : col; el.style.filter = st === 'on' ? `drop-shadow(0 0 3px ${cc})` : 'none';
       });
 
-      r.getElementById('lttitle').textContent = c.name || this._t(this.kind);
+      const usp = this._floodlight();
+      r.getElementById('lttitle').textContent = c.name || (usp ? USP.title(usp) : this._t(this.kind));
+      if (usp) USP.draw(this, [[c.entity, 'light'], ...(Array.isArray(c.indicators) ? c.indicators : []).map((id) => [id])], undefined, st === 'on' ? briReal : 1);
       const badge = r.getElementById('ltbadge'); badge.textContent = this._t(st); badge.style.display = c.show_status === false ? 'none' : '';
       const d = (c.entity || '').split('.')[0];
       const ctl = r.getElementById('ltctl');
@@ -934,7 +942,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
           ...(this.kind === 'desk_lamp' ? [{ value: 'ikea_varmblixt', label: 'IKEA VARMBLIXT' }] : []),
         ] } } }] : []),
         ...(['light_bulb', 'color_bulb'].includes(this.kind) ? [{ name: 'model', selector: { select: { mode: 'dropdown', options: [['', window.applianceEditorLabel('bulb_model_drawing', this._hass)], ['hue_white', 'Philips Hue White (A60)'], ['hue_candle', 'Philips Hue White ambiance (E14)'], ['hue_color', 'Philips Hue White and color (A60)'], ['hue_gu10', 'Philips Hue GU10'], ['hue_filament', 'Philips Hue Filament globe (G125)']].map(([value, label]) => ({ value, label })).concat(RK.models(OWN(this.kind))) } } }] : []),
-        ...(this.kind === 'garden_spotlight' ? [{ name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: '', label: T[window.applianceLang(T, this._c, this._hass)][this.kind] ?? T.en[this.kind] }, ...RK.models(OWN(this.kind))] } } }] : []),
+        ...(this.kind === 'garden_spotlight' ? [{ name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: '', label: window.applianceEditorLabel('bulb_model_drawing', this._hass) }, ...USP.options('unifi_floodlight'), ...RK.models(OWN(this.kind))] } } }, ...(USP.has(this._c.model) ? [{ name: 'indicators', selector: { entity: { multiple: true } } }] : [])] : []),
         ...RK.finish(OWN(this.kind), this._c),
         ...(OWN(this.kind)[this._c.model] ? [...RK.fields('motion duration'), { name: 'entity_battery', selector: { entity: { domain: ['sensor', 'binary_sensor'] } } }, ...RK.fields('tamper info')] : []),
         ...(this.kind === 'color_bulb' ? [{ name: 'shape', selector: { select: { mode: 'dropdown', options: [['', window.applianceEditorLabel('bulb_shape_a60', this._hass)], ['gu10', 'GU10']].map(([value, label]) => ({ value, label })) } } }] : []),
@@ -977,7 +985,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         ] },
       ];
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
-      this._form.computeLabel = (s) => window.applianceEditorLabel(s.name === 'model' ? (this.kind === 'garden_spotlight' ? 'door_model' : ['desk_lamp', 'floor_lamp'].includes(this.kind) ? 'mini_pc_model' : 'bulb_model') : RK.label(s.name, 1), this._hass);
+      this._form.computeLabel = (s) => window.applianceEditorLabel(s.name === 'model' ? (this.kind === 'garden_spotlight' ? 'model_drawing' : ['desk_lamp', 'floor_lamp'].includes(this.kind) ? 'mini_pc_model' : 'bulb_model') : RK.label(s.name, 1), this._hass);
     }
   }
 

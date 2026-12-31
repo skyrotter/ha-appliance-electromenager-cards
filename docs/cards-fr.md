@@ -403,6 +403,36 @@ entity_leak: binary_sensor.fuite_evier
 entity_valve: valve.arrivee_eau
 ```
 
+**Sirène et carillon** (`custom:appliance-siren-card`) : une sirène, un carillon de porte ou les deux. Sirène active : flash et ondes rouges, bouton **Arrêter** présent seulement pendant qu'elle sonne. Le bouton qui la déclenche n'apparaît qu'avec `show_start: true` et demande une confirmation. Carillon : cloche orange pendant `ring_seconds` (10) après l'heure donnée par `entity_ring`, note bleue quand un des `buttons` joue un son, volume (`entity_volume`) sur cinq voyants. Facultatifs : `entity_battery`, `indicators` (les autres entités de l'appareil, chacune avec son repère dans le dessin). Modèles : `siren`, `chime`, `unifi_siren`, `unifi_chime`.
+
+```yaml
+type: custom:appliance-siren-card
+name: Sirène du jardin
+entity: siren.jardin
+entity_battery: sensor.sirene_jardin_batterie
+```
+
+**Clavier, télécommande, centrale et relais d'alarme** (`custom:appliance-alarm-device-card`) : le bouton pressé s'allume sur l'appareil, chaque entrée active à sa propre borne, et le voyant suit la connexion. **Affichage seul** : la carte n'arme, ne désarme et ne commande rien. Modèles : `unifi_keyfob`, `unifi_keyfob_numbers`, `unifi_alarm_keypad`, `unifi_alarm_hub`, `unifi_relay`. Options : `entity_event` (un ou plusieurs événements, affichés pendant `event_seconds`, 30), `entity_status`, `entity_alarm` (panneau d'alarme associé), `inputs` et `outputs` (dans l'ordre des bornes), `entity_battery`, `indicators`, `compact`. Détails : [alarm-device.md](cards/alarm-device.md).
+
+```yaml
+type: custom:appliance-alarm-device-card
+model: unifi_keyfob
+entity_event: event.cles_bouton
+entity_status: sensor.cles_etat
+entity_battery: sensor.cles_batterie
+```
+
+**Porte avec son lecteur d'accès** (`custom:appliance-door-access-card`) : une porte et, à côté, son lecteur UniFi Access, avec sa centrale si vous le souhaitez. La porte s'ouvre et se ferme, la lumière du lecteur dit si l'accès est accordé ou refusé, la sonnette, le confinement et l'évacuation se voient de loin. **Affichage seul** : aucun bouton, la carte n'ouvre et ne déverrouille jamais, même par le YAML (`tap_action`, `hold_action`, `extra_controls` ignorés). L'intégration UniFi Access de Home Assistant ne donne pas l'état de la serrure : sans `entity_lock`, elle est dessinée comme inconnue. Modèles : `generic`, `unifi_g3_reader`, `unifi_g3_reader_pro`, `unifi_g3_reader_flex`, `unifi_g3_reader_fingerprint`, `unifi_retrofit_reader`, `unifi_retrofit_reader_fingerprint`, `unifi_g2_reader`, `unifi_g2_reader_pro` (en blanc avec `_white`), `unifi_reader_lite`, `unifi_access_ultra`. `hub` dessine la centrale à côté du lecteur, `show_hub: false` la cache : `unifi_door_hub`, `unifi_door_hub_mini`, `unifi_gate_hub`, `unifi_enterprise_access_hub` avec les lecteurs G3, G2 et Lite, `unifi_retrofit_hub` avec les lecteurs Retrofit ou un lecteur Wiegand (`generic`). Access Ultra est lecteur et centrale à la fois. `model: none` : porte sans lecteur UniFi Access, centrale seule. Options : `entity_door`, `entity_lock`, `entity_access` et `entity_doorbell` (événements, affichés pendant `event_seconds`, 15), `entity_rule`, `entity_rule_until`, `entity_lockdown`, `entity_evacuation`, `entity_last_access`, `indicators` (réglages du lecteur), `show_person` (nom de la personne, désactivé par défaut), `compact`. Détails : [door-access.md](cards/door-access.md).
+
+```yaml
+type: custom:appliance-door-access-card
+name: Entrée de service
+model: unifi_g3_reader
+entity_door: binary_sensor.entree_service
+entity_access: event.entree_service_acces
+entity_doorbell: event.entree_service_sonnette
+```
+
 **Pluviomètre** (`custom:appliance-rain-gauge-card`) : pluviomètre à auget (coupelle en verre, collecteur noir, socle blanc). Il pleut : un nuage apparaît, les gouttes tombent dans la coupelle (5, 9 ou 14 selon l'intensité), des rides se forment, l'auget « bat » à chaque basculement, le niveau d'eau suit le cumul du jour et un éclair éclaire les pluies violentes (≥ 50 mm/h). Intensité : faible, pluie, forte (≥ `heavy_rate`, 7,6 mm/h), violente. Tuiles désactivables : intensité, dernière heure, jour, semaine, mois, année, dernière pluie, batterie, signal. Les pouces (in) sont convertis. Détail : [docs/cards/rain-gauge.md](cards/rain-gauge.md).
 
 ```yaml
@@ -663,7 +693,7 @@ entity_drive_1_temp: sensor.ds423_drive_1_temperature
 entity_update: update.ds423_dsm_update
 ```
 
-**Box TV** : `custom:appliance-tv-box-card`, photo détourée de la box choisie avec `model` : `apple_tv_4k` (Apple TV 4K), `freebox_pop` (Freebox Player Pop), `freebox_revolution` (Freebox Player Révolution), `freebox_devialet` (Player TV Free Devialet vu de dessus : anneau rouge autour du disque noir et halo sous le boîtier), `xiaomi_tv_box_s` (Xiaomi TV Box S) ou `shield_tv_pro` (NVIDIA Shield TV Pro). Un écran flottant affiche la pochette en zoom lent avec un ambilight à sa couleur, l'appli, le titre, un égaliseur et la progression ; pause qui pulse, chargement, aurore animée sur l'accueil, écran noir et LED de veille rouge quand c'est éteint. La bande verte de la Shield, la LED de la Xiaomi ou le halo du Player Pop s'allument, des ondes partent de la box en lecture et le volume s'affiche à l'écran quand il change. Télécommande : marche/arrêt, accueil, précédent, lecture/pause, suivant, volume, sourdine (`entity_remote` recommandé avec Android TV Remote). Options : voir [tv-box.md](cards/tv-box.md).
+**Box TV** : `custom:appliance-tv-box-card`, photo détourée de la box choisie avec `model` : `apple_tv_4k` (Apple TV 4K), `freebox_pop` (Freebox Player Pop), `freebox_revolution` (Freebox Player Révolution), `freebox_devialet` (Player TV Free Devialet vu de dessus : anneau rouge autour du disque noir et halo sous le boîtier), `xiaomi_tv_box_s` (Xiaomi TV Box S) ou `shield_tv_pro` (NVIDIA Shield TV Pro). Un écran flottant affiche la pochette en zoom lent avec un ambilight à sa couleur, l'appli, le titre, un égaliseur et la progression ; pause qui pulse, chargement, aurore animée sur l'accueil, écran noir et LED de veille rouge quand c'est éteint. La bande verte de la Shield, la LED de la Xiaomi ou le halo du Player Pop s'allument, des ondes partent de la box en lecture et le volume s'affiche à l'écran quand il change. Télécommande : marche/arrêt, accueil, précédent, lecture/pause, suivant, volume, sourdine (`entity_remote` recommandé avec Android TV Remote). `unifi_viewport` (UniFi Viewport, dessiné) : `entity` est le `select` ou le `sensor` de la vue en direct, `entity_ssh` l'accès SSH. Options : voir [tv-box.md](cards/tv-box.md).
 
 ```yaml
 type: custom:appliance-tv-box-card
@@ -718,7 +748,7 @@ hour: 9
 
 **Adoucisseur d'eau, dessin générique** : option `model: generic` de la carte adoucisseur (bouteille composite, tube central, crépines, vanne en tête, bac à saumure séparé avec canne, flotteur et trop-plein). `custom:appliance-water-softener-generic-card` reste reconnue. Sans débit en mode service, plus d'animation. Voir [water-softener.md](cards/water-softener.md).
 
-**Caméra** (`custom:appliance-camera-card`) : photo détourée (`model` : `dome`, `bullet`, `turret`, ou `image` pour la vôtre), détections mouvement / personne / animal / véhicule (halo et ondes de la couleur du type), mode nuit, carte SD ; un clic ouvre la vidéo (fiche de `entity_camera`). **NVR** (`custom:appliance-nvr-card`) : photo de l'enregistreur, voyants PWR et HDD animés, mémoire et disque libres, puissance, énergie, uptime, CPU. Voir [camera.md](cards/camera.md).
+**Caméra** (`custom:appliance-camera-card`) : photo détourée (`model` : `dome`, `bullet`, `turret`, ou `image` pour la vôtre), détections mouvement / personne / animal / véhicule (halo et ondes de la couleur du type), mode nuit, carte SD ; un clic ouvre la vidéo (fiche de `entity_camera`). **NVR** (`custom:appliance-nvr-card`) : photo de l'enregistreur, voyants PWR et HDD animés, mémoire et disque libres, puissance, énergie, uptime, CPU ; les enregistreurs UniFi Protect (`model` : `unifi_unvr`, `unifi_unvr_pro`, `unifi_unvr_g2`, `unifi_unvr_g2_pro`, `unifi_envr`, `unifi_envr_core`, `unifi_unvr_instant`, `unifi_cloudkey_plus`) sont dessinés, chaque disque (`disks`) dans sa baie. Voir [camera.md](cards/camera.md).
 
 **Switch PoE** (`custom:appliance-poe-switch-card`) : face avant du switch dessinée avec ses ports (`model` : `gps208`, `gps204v`, `gps105s`), LED de liaison qui clignote avec le trafic et LED PoE qui respire quand le port alimente un appareil. Une seule option `prefix` retrouve toutes les entités. Un clic sur un port affiche son détail et pilote son PoE (confirmation avant de couper). Voir [poe-switch.md](cards/poe-switch.md).
 
