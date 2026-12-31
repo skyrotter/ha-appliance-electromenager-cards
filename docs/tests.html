@@ -4778,6 +4778,7 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  ok('outdoor mode off: room features unchanged',notes(inside)!==''&&!inside.sr.getElementById('win').hidden&&!inside.sr.getElementById('clim').hidden&&inside.sr.getElementById('meta').textContent!=='',notes(inside));
  ok('outdoor mode: dew point without "room", default name',/^Rosée /.test(c.sr.getElementById('meta2').textContent)&&c.sr.getElementById('name').textContent==='Extérieur',c.sr.getElementById('meta2').textContent);
  c=o(-12,85,{alert_temp_min:-10}); ok('outdoor mode: own alerts kept',c.sr.querySelector('ha-card').classList.contains('alert')&&/Trop froid/.test(notes(c)),notes(c));
+ { const bg=(e)=>getComputedStyle(e).backgroundColor, v=o(12,50,{variant:'vaillant_sensocomfort'}); ok('room climate: no box behind the temperature, Vaillant tiles keep theirs',bg(o(12).sr.querySelector('.vt'))==='rgba(0, 0, 0, 0)'&&bg(v.sr.querySelector('.vtiles .vt'))!=='rgba(0, 0, 0, 0)'); }
  const ring=(t,x)=>parseFloat(o(t,50,{variant:'gauge',...x}).sr.getElementById('ra').style.strokeDasharray);
  ok('outdoor mode: rings from -20 to 45 °C',Math.abs(ring(-7)-20)<.2&&Math.abs(ring(12.5)-50)<.2&&ring(-7,{outdoor_mode:false})===3,[ring(-7),ring(12.5)].join());
  c=o(-20,50,{variant:'thermometer'}); const y0=+c.sr.getElementById('tf').getAttribute('y'),y1=+o(45,50,{variant:'thermometer'}).sr.getElementById('tf').getAttribute('y'); ok('outdoor mode: thermometer scale',y0===196&&y1===22,y0+' '+y1);
