@@ -19,3 +19,49 @@ Toute nouvelle carte (ou nouveau type d'appareil) doit être ajoutée :
 - à une catégorie dans `CATS` de `src/cards/picker.js` (sélecteur de la carte unique) : le build avertit quand une carte n'en a pas ;
 - au tableau « The cards » du `README.md` (et à ses traductions) ;
 - avec sa fiche dans `docs/cards/`.
+
+## Travailler avec le mainteneur
+
+- Répondre en français, tutoiement, court, sans récapitulatif final.
+- Un simple numéro (« 1153 ») veut dire : regarde cette issue, PR ou discussion et son dernier message.
+- Avant de coder : expliquer la demande, dire si c'est une bonne idée, proposer un plan, puis attendre « ok ».
+- Avant de merger ou de publier un message : montrer le texte prévu et attendre « ok ». Si la demande dit « fais-le, merge et réponds », ne pas redemander.
+- Ne faire que ce qui est demandé.
+
+## Où sont les choses
+
+- `src/core/` : cartes principales. `src/cards/` : cartes autonomes, un fichier par carte. `src/assets/` : photos. `src/i18n/` : 20 langues.
+- `dist/` est généré par `node build.js` et se commite avec les sources. Ne jamais le modifier à la main.
+- `docs/cards/` : fiches des cartes. `docs/tests.html` : tests du navigateur.
+
+## Tester
+
+- Toujours : `node build.js --check`, `node tests/i18n.cjs`, `node tests/portuguese.cjs`.
+- La suite complète de `docs/tests.html` est longue : lancer ici seulement les tests de la carte modifiée et laisser la CI faire le reste.
+- « Browser DevTools timeout » dans la CI : Chrome n'a pas démarré, relancer seulement le job échoué.
+- Dire clairement ce qui n'a été testé qu'avec des entités simulées.
+
+## Branches, PR et merge
+
+- Une branche `claude/<sujet>-<horodatage>` par sujet, à partir de `main` à jour, puis une PR.
+- Merger (squash) seulement avec tous les tests verts et l'accord du mainteneur. Pas de force-push.
+- PR d'un contributeur : lire le code et donner un avis avant tout merge. Ne pas compiler ni exécuter son code en local, la CI s'en charge.
+- Plusieurs PR : les merger une par une, en vérifiant que `main` reste vert entre chaque.
+
+## Images et GIF
+
+- Pour nos propres cartes : de préférence une photo détourée et animée, fidèle au modèle demandé, sans rectangle gris derrière. Les dessins SVG des contributeurs sont acceptés.
+- Faire un GIF de chaque nouveauté visible, dans `docs/<numéro>-<sujet>.gif`.
+- Dans les commentaires GitHub, mettre le GIF en lien, avec le SHA du merge et jamais `main` : `🎬 [Voir la démo animée](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/<SHA>/docs/<fichier>.gif)`.
+
+## Réponses aux utilisateurs
+
+- Répondre dans la langue de l'auteur.
+- Ne jamais dire qu'une nouveauté est publiée avant la release : écrire « sera dans la prochaine version ».
+
+## Versions et releases
+
+- `src/core/version.js` se modifie seulement avec l'accord du mainteneur. Après une release, passer `main` à la version suivante, sinon le contrôle « Version bump » échoue.
+- Le mainteneur publie lui-même. Lui donner le lien prérempli `https://github.com/skyrotter/ha-appliance-electromenager-cards/releases/new?tag=vX.Y.Z&target=main&title=vX.Y.Z` et la description dans un bloc à copier.
+- Description : `## 🇬🇧 English`, puis `---`, puis `## 🇫🇷 Français`. Un titre `###` avec emoji par nouveauté, une ligne « **carte / option** · #issue, #PR, merci @auteur », puis des puces. Terminer par la signature ci-dessus.
+- Lister tout ce qui a été mergé depuis le dernier tag, et vérifier avant que `main` est vert.
