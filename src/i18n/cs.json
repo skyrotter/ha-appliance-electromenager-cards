@@ -1162,7 +1162,7 @@
     "show_soil": "Zobrazit vlhkost půdy",
     "show_pump": "Zobrazit čerpadlo",
     "extra_tiles": "Další dlaždice (seznam: entity, name, icon)",
-    "extra_controls": "Další ovládací prvky (seznam: entity, name, icon, visible, confirm)",
+    "extra_controls": "Další ovládací prvky (seznam: entity, name, icon, control, visible, confirm)",
     "extra_controls_collapsed": "Sbalit další ovládací prvky do řádku „Nastavení“",
     "animations": "Animace",
     "battery_low": "Slabá baterie (%)",
@@ -3749,7 +3749,17 @@
     "music": "Hudební režim",
     "power": "Výkon",
     "energy": "Energie",
-    "diy_scene": "Vlastní scéna"
+    "diy_scene": "Vlastní scéna",
+    "color": "Barva",
+    "nebula": "Mlhovina",
+    "stars": "Hvězdy",
+    "sound": "Zvuk na pozadí",
+    "track": "Vybrat zvuk",
+    "volume": "Hlasitost",
+    "all_zones": "Vše",
+    "zone": "Zóna",
+    "zones": "Barevné zóny (nejvýše 7)",
+    "show_color": "Zobrazit tlačítko barvy"
   },
   "perfume_diffuser": {
     "name": "Difuzér parfému",

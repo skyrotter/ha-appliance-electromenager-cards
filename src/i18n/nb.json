@@ -1162,7 +1162,7 @@
     "show_soil": "Vis jordfuktigheten",
     "show_pump": "Vis pumpen",
     "extra_tiles": "Ekstra ruter (liste: entitet, navn, ikon)",
-    "extra_controls": "Ekstra kontroller (liste: entity, name, icon, visible, confirm)",
+    "extra_controls": "Ekstra kontroller (liste: entity, name, icon, control, visible, confirm)",
     "extra_controls_collapsed": "Fold de ekstra kontrollene sammen til en linje «Innstillinger»",
     "animations": "Animasjoner",
     "battery_low": "Lavt batteri (%)",
@@ -3898,7 +3898,17 @@
     "music": "Musikkmodus",
     "power": "Effekt",
     "energy": "Energi",
-    "diy_scene": "Egen scene"
+    "diy_scene": "Egen scene",
+    "color": "Farge",
+    "nebula": "Tåke",
+    "stars": "Stjerner",
+    "sound": "Bakgrunnslyd",
+    "track": "Velg en lyd",
+    "volume": "Volum",
+    "all_zones": "Alle",
+    "zone": "Sone",
+    "zones": "Fargesoner (maks. 7)",
+    "show_color": "Vis fargeknappen"
   },
   "perfume_diffuser": {
     "name": "Duftspreder",

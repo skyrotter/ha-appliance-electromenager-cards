@@ -1162,7 +1162,7 @@
     "show_soil": "Prikaži vlažnost zemljišta",
     "show_pump": "Prikaži pumpu",
     "extra_tiles": "Dodatne pločice (lista: entity, name, icon)",
-    "extra_controls": "Dodatne kontrole (lista: entity, name, icon, visible, confirm)",
+    "extra_controls": "Dodatne kontrole (lista: entity, name, icon, control, visible, confirm)",
     "extra_controls_collapsed": "Skupi dodatne kontrole u red „Podešavanja”",
     "animations": "Animacije",
     "battery_low": "Slaba baterija (%)",
@@ -3140,7 +3140,17 @@
     "music": "Režim muzike",
     "power": "Snaga",
     "energy": "Energija",
-    "diy_scene": "DIY scena"
+    "diy_scene": "DIY scena",
+    "color": "Boja",
+    "nebula": "Maglina",
+    "stars": "Zvezde",
+    "sound": "Pozadinski zvuk",
+    "track": "Izaberi zvuk",
+    "volume": "Jačina zvuka",
+    "all_zones": "Sve",
+    "zone": "Zona",
+    "zones": "Zone boja (najviše 7)",
+    "show_color": "Prikaži dugme za boju"
   },
   "perfume_diffuser": {
     "name": "Difuzor parfema",

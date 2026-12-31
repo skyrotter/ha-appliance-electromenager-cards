@@ -1162,7 +1162,7 @@
     "show_soil": "Pokaż wilgotność gleby",
     "show_pump": "Pokaż pompę",
     "extra_tiles": "Dodatkowe kafelki (lista: encja, nazwa, ikona)",
-    "extra_controls": "Dodatkowe sterowanie (lista: entity, name, icon, visible, confirm)",
+    "extra_controls": "Dodatkowe sterowanie (lista: entity, name, icon, control, visible, confirm)",
     "extra_controls_collapsed": "Zwiń dodatkowe sterowanie do wiersza „Ustawienia”",
     "animations": "Animacje",
     "battery_low": "Niski poziom baterii (%)",
@@ -3749,7 +3749,17 @@
     "music": "Tryb muzyczny",
     "power": "Moc",
     "energy": "Energia",
-    "diy_scene": "Własna scena"
+    "diy_scene": "Własna scena",
+    "color": "Kolor",
+    "nebula": "Mgławica",
+    "stars": "Gwiazdy",
+    "sound": "Dźwięk w tle",
+    "track": "Wybierz dźwięk",
+    "volume": "Głośność",
+    "all_zones": "Wszystkie",
+    "zone": "Strefa",
+    "zones": "Strefy kolorów (maks. 7)",
+    "show_color": "Pokaż przycisk koloru"
   },
   "perfume_diffuser": {
     "name": "Dyfuzor zapachu",

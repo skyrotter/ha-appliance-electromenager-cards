@@ -1162,7 +1162,7 @@
     "show_soil": "Afișează umiditatea solului",
     "show_pump": "Afișează pompa",
     "extra_tiles": "Plăci suplimentare (listă: entitate, nume, pictogramă)",
-    "extra_controls": "Comenzi suplimentare (listă: entity, name, icon, visible, confirm)",
+    "extra_controls": "Comenzi suplimentare (listă: entity, name, icon, control, visible, confirm)",
     "extra_controls_collapsed": "Restrânge comenzile suplimentare într-un rând „Setări”",
     "animations": "Animații",
     "battery_low": "Baterie descărcată (%)",
@@ -3860,7 +3860,17 @@
     "music": "Mod muzică",
     "power": "Putere",
     "energy": "Energie",
-    "diy_scene": "Scenă personalizată"
+    "diy_scene": "Scenă personalizată",
+    "color": "Culoare",
+    "nebula": "Nebuloasă",
+    "stars": "Stele",
+    "sound": "Sunet de fundal",
+    "track": "Alege un sunet",
+    "volume": "Volum",
+    "all_zones": "Tot",
+    "zone": "Zonă",
+    "zones": "Zone de culoare (maximum 7)",
+    "show_color": "Afișează butonul de culoare"
   },
   "perfume_diffuser": {
     "name": "Difuzor de parfum",

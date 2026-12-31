@@ -1162,7 +1162,7 @@
     "show_soil": "Показать влажность почвы",
     "show_pump": "Показать насос",
     "extra_tiles": "Дополнительные плитки (список: entity, name, icon)",
-    "extra_controls": "Дополнительные элементы управления (список: entity, name, icon, visible, confirm)",
+    "extra_controls": "Дополнительные элементы управления (список: entity, name, icon, control, visible, confirm)",
     "extra_controls_collapsed": "Свернуть дополнительные элементы управления в строку «Настройки»",
     "animations": "Анимации",
     "battery_low": "Низкий заряд (%)",
@@ -3066,7 +3066,17 @@
     "music": "Режим музыки",
     "power": "Мощность",
     "energy": "Энергия",
-    "diy_scene": "Своя сцена"
+    "diy_scene": "Своя сцена",
+    "color": "Цвет",
+    "nebula": "Туманность",
+    "stars": "Звёзды",
+    "sound": "Фоновый звук",
+    "track": "Выбрать звук",
+    "volume": "Громкость",
+    "all_zones": "Все",
+    "zone": "Зона",
+    "zones": "Цветовые зоны (не более 7)",
+    "show_color": "Показывать кнопку цвета"
   },
   "perfume_diffuser": {
     "name": "Ароматический диффузор",

@@ -1162,7 +1162,7 @@
     "show_soil": "Прикажи влажност земљишта",
     "show_pump": "Прикажи пумпу",
     "extra_tiles": "Додатне плочице (листа: entity, name, icon)",
-    "extra_controls": "Додатне контроле (листа: entity, name, icon, visible, confirm)",
+    "extra_controls": "Додатне контроле (листа: entity, name, icon, control, visible, confirm)",
     "extra_controls_collapsed": "Скупи додатне контроле у ред „Подешавања”",
     "animations": "Анимације",
     "battery_low": "Слаба батерија (%)",
@@ -3140,7 +3140,17 @@
     "music": "Режим музике",
     "power": "Снага",
     "energy": "Енергија",
-    "diy_scene": "DIY сцена"
+    "diy_scene": "DIY сцена",
+    "color": "Боја",
+    "nebula": "Маглина",
+    "stars": "Звезде",
+    "sound": "Позадински звук",
+    "track": "Изабери звук",
+    "volume": "Јачина звука",
+    "all_zones": "Све",
+    "zone": "Зона",
+    "zones": "Зоне боја (највише 7)",
+    "show_color": "Прикажи дугме за боју"
   },
   "perfume_diffuser": {
     "name": "Дифузор парфема",

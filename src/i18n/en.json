@@ -1162,7 +1162,7 @@
     "show_soil": "Show the soil moisture",
     "show_pump": "Show the pump",
     "extra_tiles": "Extra tiles (list: entity, name, icon)",
-    "extra_controls": "Extra controls (list: entity, name, icon, visible, confirm)",
+    "extra_controls": "Extra controls (list: entity, name, icon, control, visible, confirm)",
     "extra_controls_collapsed": "Fold the extra controls into a \"Settings\" line",
     "animations": "Animations",
     "battery_low": "Low battery (%)",
@@ -3140,7 +3140,17 @@
     "music": "Music mode",
     "power": "Power",
     "energy": "Energy",
-    "diy_scene": "DIY scene"
+    "diy_scene": "DIY scene",
+    "color": "Colour",
+    "nebula": "Nebula",
+    "stars": "Stars",
+    "sound": "Background sound",
+    "track": "Choose a sound",
+    "volume": "Volume",
+    "all_zones": "All",
+    "zone": "Zone",
+    "zones": "Colour zones (7 at most)",
+    "show_color": "Show the colour button"
   },
   "perfume_diffuser": {
     "name": "Perfume diffuser",
