@@ -1,5 +1,16 @@
 {
   "common": {
+    "wm_weighing": "Çamaşır tartılıyor",
+    "wm_detergent": "Deterjan ölçülüyor",
+    "wm_draining": "Su boşaltılıyor",
+    "wm_rinse_hold": "Durulama sonrası bekleme",
+    "f_delayed_end": "Gecikmeli bitiş",
+    "f_notification": "Bildirim olayı",
+    "f_remote_start": "Uzaktan başlatma",
+    "f_lamps": "İşlev ışıkları (LG: simge olarak gösterilen varlıklar)",
+    "f_zone_5": "Orta bölge",
+    "f_zone_state": "Bölge durumu",
+    "f_compartment": "Kimchi buzdolabı, bölme",
     "unload_washer": "Asılacak çamaşır var",
     "unload_dryer": "Çıkarılacak çamaşır var",
     "unload_washer_dryer": "Çıkarılacak çamaşır var",
@@ -139,6 +150,16 @@
     "defrost": "Buz çözme",
     "f_hvac": "Climate varlığı olmadan mod",
     "screen_on": "Açık",
+    "screen_dark": "Ekran kapalı",
+    "buffering": "Yükleniyor",
+    "out_tv": "TV hoparlörü",
+    "out_ext": "Harici hoparlör",
+    "out_opt": "Optik çıkış",
+    "out_line": "Hat çıkışı",
+    "out_phones": "Kulaklık",
+    "out_bar": "Soundbar",
+    "out_phone": "Telefon",
+    "f_screen_switch": "Ekran durumu (binary_sensor, switch…; on = ekran açık)",
     "lights": "Sadece ışıklar",
     "f_light": "Işık varlığı (isteğe bağlı)",
     "brewing": "Demleniyor",
@@ -308,6 +329,7 @@
     "cooling": "Soğutuyor",
     "door_open": "Kapak açık",
     "unavailable": "Kullanılamıyor",
+    "unknown": "Bilinmiyor",
     "too_warm": "Çok sıcak",
     "too_cold": "Çok soğuk",
     "ph_wash": "Yıkama",
@@ -796,6 +818,9 @@
     "emptying": "Boşaltıyor"
   },
   "robot_mower": {
+    "leaving": "İstasyondan ayrılıyor",
+    "unknown": "Bilinmiyor",
+    "unavailable": "Kullanılamıyor",
     "name": "Robot çim biçme",
     "battery": "Pil",
     "area": "Alan",
@@ -1113,6 +1138,14 @@
     "entity_drive_7_temp": "Disk 7 sıcaklığı",
     "entity_drive_8": "Disk 8",
     "entity_drive_8_temp": "Disk 8 sıcaklığı",
+    "entity_drive_9": "Disk 9",
+    "entity_drive_9_temp": "Disk 9 sıcaklığı",
+    "entity_drive_10": "Disk 10",
+    "entity_drive_10_temp": "Disk 10 sıcaklığı",
+    "entity_drive_11": "Disk 11",
+    "entity_drive_11_temp": "Disk 11 sıcaklığı",
+    "entity_drive_12": "Disk 12",
+    "entity_drive_12_temp": "Disk 12 sıcaklığı",
     "index_unit": "Endeks kutucuğu birimi (auto = sensör birimi)",
     "title_size": "Başlık boyutu (px, varsayılan 14)",
     "title_bold": "Kalın başlık",
@@ -1140,7 +1173,7 @@
     "show_soil": "Toprak nemini göster",
     "show_pump": "Pompayı göster",
     "extra_tiles": "Ek kutucuklar (liste: entity, name, icon)",
-    "extra_controls": "Ek kontroller (liste: entity, name, icon, visible, confirm)",
+    "extra_controls": "Ek kontroller (liste: entity, name, icon, control, visible, confirm)",
     "extra_controls_collapsed": "Ek kontrolleri \"Ayarlar\" satırında daralt",
     "animations": "Animasyonlar",
     "battery_low": "Düşük pil (%)",
@@ -2032,7 +2065,8 @@
     "finish_oak": "Meşe",
     "finish_gray": "Gri",
     "finish_black": "Siyah",
-    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (fotoğraf)"
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (fotoğraf)",
+    "outdoor_mode": "Dış mekân modu"
   },
   "light": {
     "white_warm": "Sıcak beyaz",
@@ -2317,7 +2351,13 @@
     "previous": "Önceki dönem",
     "fan_mode": "Fan modu",
     "preset_mode": "Ön ayar",
-    "valve": "Vana"
+    "valve": "Vana",
+    "out_name": "Dışarı",
+    "out_frost": "Don",
+    "out_cold": "Soğuk",
+    "out_mild": "Ilıman",
+    "out_warm": "Sıcak",
+    "out_hot": "Çok sıcak"
   },
   "mailbox": {
     "name": "Posta kutusu",
@@ -2830,6 +2870,7 @@
     "model_generic_5": "Genel NAS (5 yuva)",
     "model_generic_6": "Genel NAS (6 yuva)",
     "model_generic_8": "Genel NAS (8 yuva)",
+    "model_generic_12": "Genel NAS (12 yuva)",
     "name": "NAS",
     "off": "Kapalı",
     "idle": "Boşta",
@@ -2876,6 +2917,7 @@
     "model_ugreen_dxp2800": "UGREEN DXP2800 (2 yuva)",
     "model_synology_ds224": "Synology DS224+ (2 yuva)",
     "model_synology_ds1812": "Synology DS1812+ (8 yuva)",
+    "model_synology_ds2419": "Synology DS2419+II (12 yuva)",
     "model_ugreen_dxp4800_plus": "UGREEN DXP4800 Plus (4 yuva)",
     "model_ugreen_idx6011_pro": "UGREEN iDX6011 Pro (6 yuva)",
     "model_ugreen_idx6011": "UGREEN iDX6011 (6 yuva)",
@@ -3123,7 +3165,17 @@
     "music": "Müzik modu",
     "power": "Güç",
     "energy": "Enerji",
-    "diy_scene": "Özel sahne"
+    "diy_scene": "Özel sahne",
+    "color": "Renk",
+    "nebula": "Bulutsu",
+    "stars": "Yıldızlar",
+    "sound": "Arka plan sesi",
+    "track": "Bir ses seç",
+    "volume": "Ses düzeyi",
+    "all_zones": "Tümü",
+    "zone": "Bölge",
+    "zones": "Renk bölgeleri (en fazla 7)",
+    "show_color": "Renk düğmesini göster"
   },
   "perfume_diffuser": {
     "name": "Koku difüzörü",
@@ -3696,6 +3748,10 @@
     "st_paused": "Duraklatıldı",
     "st_on": "Açık",
     "st_off": "Kapalı",
+    "st_idle": "Boşta",
+    "st_standby": "Beklemede",
+    "st_unknown": "Bilinmiyor",
+    "st_buffering": "Yükleniyor",
     "st_unavailable": "Kullanılamıyor",
     "on": "Açık",
     "off": "Kapalı",
@@ -4030,7 +4086,9 @@
         "red": "Kırmızı çöp kutusu",
         "purple": "Mor çöp kutusu",
         "burgundy": "Bordo çöp kutusu",
-        "lime": "Fıstık yeşili çöp kutusu"
+        "lime": "Fıstık yeşili çöp kutusu",
+        "orange": "Turuncu çöp kutusu",
+        "pink": "Pembe çöp kutusu"
       },
       "bag": {
         "grey": "Gri poşet",
@@ -4042,7 +4100,9 @@
         "red": "Kırmızı poşet",
         "purple": "Mor poşet",
         "burgundy": "Bordo poşet",
-        "lime": "Fıstık yeşili poşet"
+        "lime": "Fıstık yeşili poşet",
+        "orange": "Turuncu poşet",
+        "pink": "Pembe poşet"
       },
       "bulky": "Büyük hacimli atık",
       "hazardous": "Tehlikeli atık",
@@ -4098,7 +4158,8 @@
         "full_color": "Tamamen renkli kutu",
         "language": "Dil",
         "entity_out": "“Çöp kutusu dışarıda” varlığı",
-        "out_state": "“Dışarıda” anlamına gelen durum (varsayılan: on)"
+        "out_state": "“Dışarıda” anlamına gelen durum (varsayılan: on)",
+        "body_color": "Gövde rengi"
       },
       "helpers": {
         "entity": "Sonraki toplamayı veren sensor, calendar veya input_datetime. Aşağıdaki programı kullanmak için boş bırakın.",
@@ -4117,7 +4178,11 @@
           "wheelie_bin": "Tekerlekli çöp kutusu",
           "bag": "Çöp poşeti",
           "bulky": "Büyük hacimli atık",
-          "hazardous": "Tehlikeli atık"
+          "hazardous": "Tehlikeli atık",
+          "uk_bin": "İngiliz çöp kutusu (240 l)",
+          "uk_bin_slim": "İngiliz çöp kutusu, dar (140 l)",
+          "food_caddy": "Yemek atığı kovası",
+          "recycling_box": "Geri dönüşüm kasası"
         },
         "weeks": {
           "all": "Her hafta",

@@ -279,6 +279,7 @@
 .np-on, .np-menu, .np-job { opacity: 0; transition: opacity .4s; } .wrap:not(.st-off, .st-unavailable) .np-on { opacity: 1; } :is(.st-idle, .st-ready) .np-menu { opacity: 1; } :is(.active, .st-paused, .st-finished, .st-stopped, .st-failed) .np-job { opacity: 1; }
 .wrap:not(.st-off, .st-unavailable) .np-scr { fill: #14224d; } .k-printer_3d.st-failed .np-scr { fill: #8e1512; } .k-printer_3d.st-failed .p3-np .lcd.pd-lcd { fill: #fff !important; } .k-printer_3d.st-failed .p3-np .p3-bar-fill { fill: #fff; } .np-coil { fill: none; stroke-linejoin: round; stroke: #6b6f74; stroke-width: 9; } .np-coil + .np-coil { stroke: #17181a; stroke-width: 5.6; }
 .k-printer_3d.sg-jam .dot { background: var(--ac-alert); } .k-printer_3d:is(.st-paused, .st-attention) .bar-fill { background: var(--secondary-text-color, #8a9097); opacity: .6; }
+.wrap.k-printer_3d:is(.sg-recover, .sg-resume, .sg-unload) :is(.p3-eg, .p3-np) .lcd.pd-lcd { font-size: calc(var(--lf) * .84) !important; }
 /* Elegoo resin printers: the plate goes down to the film, the UV light cures a layer, the plate lifts; the part hangs from it. --at: place of the plate for the layer in hand */
 .rs-z { --at: calc(var(--dn) - var(--pr, 0) * var(--ph)); --up: max(0px, calc(var(--at) - 62px)); transition: transform 1.4s ease; } .indeterminate .rs-z { --at: calc(var(--dn) - var(--ph)); }
 .st-printing .rs-z { transform: translateY(var(--at)); } :is(.st-paused, .st-failed) .rs-z { transform: translateY(var(--up)); }

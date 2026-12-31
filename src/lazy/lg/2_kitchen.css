@@ -1,0 +1,46 @@
+/* LG kitchen drawings (5_kitchen.js): classes set in src/core/kinds/lg-kitchen.js. The body (.lgbox) has no rule here: it never changes. */
+.lgk .lgback, .lgk .lgsb, .lgr circle { fill: #0b0d10; opacity: .82; } .lgk .lgsy { stroke-width: 1.9; } .lgk .lgsy-s, .lgk .lgs2, .lgr .lgsy { stroke: var(--ac-lcd); stroke-width: 2.3; } .lgk .lgl .lgsy { stroke-width: 2.2; }
+.lgk .lgl .lgsy { stroke: #dff1ff; } .lgk .lgl.warn .lgsy { stroke: #ffb020; }
+.st2-error .lgb2 { stroke: #ff5a4d; stroke-width: 2.4; } .st2-paused .lgb2 { stroke: #ffb347; stroke-width: 3; } .st2-finished .lgb2 { stroke: #3ddc84; }
+.st-error .lgk .lcd:not(.lgo2), .st2-error .lgo2 { fill: var(--ac-alert) !important; }
+.lglv { fill: none !important; stroke: var(--ac-lcd) !important; stroke-width: 1.7 !important; } .lgbt { font: 700 5.2px Arial, sans-serif; fill: #dff1ff; text-anchor: middle; } .lgbt3 { font-size: 4.3px; }
+/* fridges, wine cellars: doors turn on their hinge, lids lift */
+.lgfl, .lgfo { transform-box: view-box; } .lgfl { transition: transform .35s ease-out .3s; } .lgfo { transform: scaleX(0); opacity: 0; transition: transform .3s ease-in, opacity 0s .3s; }
+.door-open .lgfl.lgf-f, .fz-open .lgfl.lgf-z { transform: scaleX(0); transition: transform .35s ease-in; } .door-open .lgfo.lgf-f, .fz-open .lgfo.lgf-z { transform: none; opacity: 1; transition: transform .3s ease-out .35s, opacity 0s .35s; }
+.wrap.k-fridge .lgfd text.lcd, .wrap.k-fridge svg .lgfd text.lcd.two, .k-fridge .lgfd .fr-ftemp { font: 700 3.5px Arial, sans-serif !important; letter-spacing: 0; fill: #fff !important; } .wrap.k-fridge .lgfd-s text.lcd, .wrap.k-fridge svg .lgfd-s text.lcd.two, .k-fridge .lgfd-s .fr-ftemp { font-size: 2.9px !important; }
+.wrap.k-fridge svg .lgfd-n text.lcd, .wrap.k-fridge svg .lgfd-n text.lcd.two, .k-fridge .lgfd-n .fr-ftemp { font-size: 2.5px !important; } .wrap.k-fridge svg .lgfd-w text.lcd, .wrap.k-fridge svg .lgfd-w text.lcd.two, .k-fridge .lgfd-w .fr-ftemp { fill: #3f474d !important; }
+.lgfd .lcd.two { transform: translateY(5.5px); } .wrap.k-fridge.warm svg .lgfd text.lcd.fr-temp { fill: var(--ac-alert, #ff3b30) !important; }
+.lgkl, .lgko { transform-box: view-box; transition: transform .6s cubic-bezier(.3,.7,.3,1); } .lgko { transform-origin: 60px 36.4px; transform: scaleY(0); } .door-open .lgkl { transform: translateY(-31.4px); } .door-open .lgko { transform: none; }
+.lgdw { transform-box: view-box; transform-origin: 60px 111px; transition: transform .6s cubic-bezier(.3,.7,.3,1); } .fz-open .lgdw.lgf-z { transform: translateY(7px) scale(1.03); } .st-off .lgfs, .st-unavailable .lgfs { opacity: 0; }
+.lgcool path { fill: none; stroke-width: 2.4; stroke-linecap: round; opacity: 0; } .lgcs { stroke: #12a0e6; } .lgco { stroke: #8a929a; } .st-off .lgcool .lgco { opacity: .9; } .st-cooling .lgcool .lgcs { opacity: 1; animation: ac-pulse 3s ease-in-out infinite; }
+.lgotr .lgc:not(.lgon) { opacity: .22; } .wrap.k-wine_cooler .lgwd .lcd { fill: #f4f9ff !important; } .wrap.k-wine_cooler .lgwd-m .lcd { font-family: Arial, sans-serif !important; font-weight: 400 !important; fill: var(--wk) !important; } .wrap.k-wine_cooler.warm .lgwd .lcd:not(.lcd2) { fill: var(--ac-alert) !important; }
+.lgwl { opacity: var(--lum, .8); transition: opacity .6s; } .lgwb { opacity: calc(.4 + var(--lum, .8) * .6); }
+/* the lamp sits at the top of the inside: behind a closed door only its light at the edge of the window shows */
+.lgwl-o, .door-open .lgwl-c { opacity: 0; } .door-open .lgwl-o { opacity: var(--lum, .8); }
+/* what works inside: oven, microwave, dishwasher, Home Brew */
+.lgin, .lgcold, .lgcl { opacity: 0; transition: opacity .8s; } .lgcl { fill: #f2fbff; } .lgst { fill: none; stroke: #f3f8fc; stroke-width: 1.7; stroke-linecap: round; opacity: 0; }
+.lgel { fill: none; stroke: #5d534e; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; } .lgeh { stroke: #38343a; stroke-width: 1; }
+.lgon .lgin { opacity: .9; } .lgon.kx-pre .lgin { opacity: .55; } .lgon.kx-still .lgin, .lgon.kx-cool .lgin { opacity: .2; } .lgon.kx-cool .lgcold { opacity: .4; }
+.lgon.kx-go .lgel, .lgon.kx-pre .lgel, .lgon.kx-clean .lgel, .lgon.kx-dry .lgel { stroke: #ff5a1f; animation: ac-pulse 1.8s ease-in-out infinite; } .lgon.kx-hot .lgel { stroke: #ffa03a; }
+.lgon.kx-steam .lgst, .lgon.kx-dry .lgst { opacity: .75; animation: ac-steam 2.4s ease-out infinite; } .lgon.kx-clean .lgcl { opacity: 1; animation: ac-pulse 1.4s ease-in-out infinite; }
+.lgtt { transform-box: fill-box; transform-origin: center; } .lgon .lgtt { animation: lg-table 5s ease-in-out infinite; }
+.lgheld *, .lgheld { animation: none !important; } .lgon.lgheld .lgin { opacity: .3; } .lgon.lgheld .lgel { stroke: #8a4a34; }
+.k-dishwasher.active .lgk rect.lgface, .k-dishwasher.st-paused .lgk rect.lgface { opacity: .1; } .lgk .lgface, .lgglass, .lgdisp { transition: opacity .6s; } .lgglass { opacity: 0; } .k-dishwasher.active .lgglass, .k-dishwasher.st-paused .lgglass { opacity: 1; } .st-off .lgdisp { opacity: 0; } .k-dishwasher.active .lgdl { fill: #fff; }
+.lgfood { opacity: 0; transition: opacity .4s; } .lgon .lgfood { opacity: 1; } .lgon.kx-clean .lgfood, .lgon.kx-still .lgfood { opacity: 0; }
+/* hood, microwave above a hob: fan and light, 1 to 5 */
+.lgf, .lglmp { fill: #3d434a; } .lgpw { fill: none; stroke: #38d9ff; stroke-width: .8; } .st-off .lgpw, .st-unavailable .lgpw { stroke: #4a4f56; } .lgf.on { fill: #38d9ff; } .lights-on .lglmp { fill: #fff6d5; } .lgbeam { opacity: var(--lum, 0); transition: opacity .6s; }
+.lgair path { fill: none; stroke: #9fd6ff; stroke-width: 1.4; stroke-linecap: round; stroke-dasharray: 3 5; opacity: 0; } .lgfan .lgair path { opacity: .7; animation: hd-up var(--lgv, 1s) linear infinite; }
+.lgbar { opacity: 0; } .lights-on .lgbar { opacity: calc(.45 + var(--lum, 0) * .55); }
+/* hobs */
+.lgk .zd { font-family: Arial, sans-serif; font-weight: 700; fill: transparent; } .lgk .zd.on { fill: #f4f8fc; filter: none; } .lgk .zd[style*="25px"].on { fill: #0f57b0; } .lgk .zd[style*="30px"].on { fill: #c21f0c; }
+.st-off .lgpan, .st-unavailable .lgpan { opacity: .14; } .lgline { fill: none; stroke-linecap: round; opacity: 0; transition: opacity .6s; } .zone.on .lgline { opacity: 1; } .zone.res .lgline { opacity: .4; }
+.lgflame path { fill: #6cc0ff; stroke: #e2f4ff; stroke-width: .8; } .zone.on .lgflame { opacity: calc(.5 + var(--lvl) * .5); } .zone.res .lgflame { opacity: 0; } .lgwarm { fill: none; stroke: #ff6a2a; stroke-width: 7; opacity: 0; transition: opacity .8s; } .lgwarm5 { fill: #ff6a2a; stroke: none; } .zone.res .lgwarm { opacity: .7; }
+.lghz path { fill: none; stroke: #ffd9c2; stroke-width: 1.4; stroke-linecap: round; opacity: 0; } .k-hob.active .lghz path { animation: ac-steam 2.6s ease-out infinite; }
+.zt-error .lgsy { stroke: #ff5a4d; } .zt-paused .lgsy { stroke: #ffb347; } .zt-finished .lgsy { stroke: #3ddc84; }
+/* Home Brew: from the front the handle gets shorter when it is pulled */
+.wrap.k-beer_tap .lghb .lcd { font-family: Arial, sans-serif !important; font-weight: 600; } .wrap.k-beer_tap:not(.st-off, .st-unavailable, .st-error, .st-finished) .lghb .lcd { fill: #f3f6fa !important; } .wrap.st-finished .lghb .lcd { fill: #5fe3a0 !important; } .wrap.st-pouring .lghb .lcd { opacity: 0 !important; }
+.lgglass { opacity: 0; transition: opacity .5s; } :is(.st-pouring, .st-finished) .lgglass { opacity: 1; }
+.lgring { fill: none; stroke: var(--beer, #e0a02e); stroke-width: .8; stroke-dasharray: var(--lgk, 0) 100; } .st-off .lgring, .st-unavailable .lgring { opacity: 0; }
+.lgbeer { fill: var(--beer, #e0a02e); opacity: 0; } .st-pouring .lgbeer, .st-finished .lgbeer { opacity: 1; } .lgstream { stroke: var(--beer, #e0a02e); stroke-width: 1.6; opacity: 0; } .st-pouring .lgstream { opacity: .95; stroke-dasharray: 6.3 .7; animation: cf-flow .35s linear infinite; }
+.lgtap { transform-box: view-box; transform-origin: 60px 43px; transition: transform .3s; } .st-pouring .lgtap { transform: scale(1.12, .7); } .lgbub circle { fill: #ffe3a3; opacity: 0; } .lgon.kx-fizz .lgbub circle { opacity: .95; animation: bt-bub 2.2s ease-in infinite; }
+@keyframes lg-table { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(-1); } }

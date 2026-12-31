@@ -36,4 +36,16 @@ pets:
 
 Options: `name`, `labels`, `illustration_size`, `transparent`, `battery_low` (20 %), `tap_action` / `hold_action`, `language`, `show_status`, `show_pets`, `show_buttons`, `show_inside`, `show_outside`, `show_battery`, `show_curfew`, `show_since`, `animations`.
 
+## SureFlap Microchip Cat Flap Connect
+
+Set `model` to `sureflap_connect_white` or `sureflap_connect_brown`. Omitting it keeps the original flap. The new frames use the existing lock indicators and passage animation. The arrows below the door show the permitted directions. Set only the entities available from [Sure Petcare](https://www.home-assistant.io/integrations/surepetcare/).
+
+```yaml
+type: custom:appliance-cat-flap-card
+model: sureflap_connect_white
+entity: lock.cat_flap_locked_all
+entity_locked_in: lock.cat_flap_locked_in
+entity_locked_out: lock.cat_flap_locked_out
+```
+
 [← All cards](../../README.md#the-cards)

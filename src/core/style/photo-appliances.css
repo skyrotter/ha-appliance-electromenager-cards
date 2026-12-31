@@ -3,6 +3,18 @@
 .cf-scr { fill: #38d9ff; opacity: 0; transition: opacity .4s; }
 .k-coffee_maker.st-brewing .cf-scr { animation: cf-scr 1.4s ease-in-out infinite; }
 .k-coffee_maker.st-ready .cf-scr { opacity: .1; }
+/* De'Longhi Eletta Explore : bandeau noir quand la machine est éteinte ou en veille, boisson découverte de bas en haut */
+.s-eletta { --cf-fill: 18s; }
+.wrap.k-coffee_maker .illus:has(.s-eletta) { background: var(--ac-illus-bg, none); }
+.s-eletta .cf-steam path { stroke: #fff; stroke-width: 1.6; }
+.cf-dark { fill: #0c0d0d; opacity: .9; transition: opacity .5s; }
+.k-coffee_maker.st-brewing .cf-dark, .k-coffee_maker.st-ready .cf-dark { opacity: 0; }
+.s-eletta .cf-stream { stroke-width: 1.2; } .s-eletta .cf-milk { stroke: #f6f1e8; stroke-width: 1.4; }
+.cf-rise { transform: translateY(43px); transition: transform 1.2s ease; } .cf-rise-in { transform: translateY(-43px); transition: transform 1.2s ease; }
+.k-coffee_maker.st-brewing :is(.cf-rise, .cf-rise-in) { transform: none; }
+.k-coffee_maker.st-brewing .cf-rise { animation: cf-rise var(--cf-fill) linear; } .k-coffee_maker.st-brewing .cf-rise-in { animation: cf-rise-in var(--cf-fill) linear; }
+@keyframes cf-rise { from { transform: translateY(43px); } to { transform: none; } }
+@keyframes cf-rise-in { from { transform: translateY(-43px); } to { transform: none; } }
 @keyframes cf-scr { 0%, 100% { opacity: .04; } 50% { opacity: .16; } }
 .mw-samsung .lcd { font-size: 3.8px; }
 .mw-samsung .bowl { transform-box: fill-box; transform-origin: 50% 50%; }

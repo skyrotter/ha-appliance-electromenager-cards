@@ -126,7 +126,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         <div class="ctl" id="wfctl"><button id="wfreset"><ha-icon icon="mdi:filter-check"></ha-icon><span></span></button></div>
         <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
       </ha-card>`;
-      window.applianceBindIllus(this, root.querySelector('svg'), () => this._more(this._c.entity_filter));
+      if (window.applianceLgArt) window.applianceLgArt(this, 'water_filter', this._c, root.querySelector('svg')); // LG: drawing in the file of the LG models
+      window.applianceBindIllus(this, root.querySelector('svg'), () => this._more(this._c.entity_filter || [].concat(this._c.lamps || [])[0]));
       const btn = root.getElementById('wfreset');
       // remise à zéro : 2e clic de confirmation (le bouton se « arme » 4 s)
       btn.addEventListener('click', () => {
@@ -174,7 +175,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const ids = [c.entity_filter, c.entity_filter_2, c.entity_filter_3];
       const pcts = this._centers().map((_, i) => this._pct(ids[i] || c.entity_filter, i === 0 ? cap : Number(c[`filter_capacity_${i + 1}`]) || cap));
       const dt = this._date(c.entity_date), days = dt.days, flow = this._num(c.entity_flow);
-      const known = [c.entity_filter, c.entity_flow, c.entity_date, c.entity_today, c.entity_total].some((i) => i && this._ok(this._st(i)));
+      const known = [c.entity_filter, c.entity_flow, c.entity_date, c.entity_today, c.entity_total, ...(this._lgOwn ? [].concat(c.lamps || []) : [])].some((i) => i && this._ok(this._st(i)));
       let level = Math.max(0, ...pcts.map((p) => lvl(p, Number(c.soon_pct), Number(c.replace_pct))));
       if (!isNaN(days)) level = Math.max(level, days < 0 ? 2 : days <= Number(c.warn_days) ? 1 : 0);
       const flowing = !isNaN(flow) && flow > 0.05;
@@ -186,6 +187,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         f.setAttribute('width', (36 * (isNaN(p) ? 1 : p / 100)).toFixed(1));
         for (const e of [f, w]) { e.classList.remove('stg0', 'stg1', 'stg2'); e.classList.add(`stg${isNaN(p) ? level : l}`); }
       });
+      if (this._lgOwn) this._lgOwn({ hass: this._hass, c, badge, known, level, pct: Math.min(...pcts), flowing });
       const al = r.getElementById('wfalert');
       al.classList.toggle('on', level > 0);
       al.textContent = level === 2 ? this._t('alert_replace') : level === 1 ? this._t('alert_soon') : '';
@@ -227,7 +229,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const num = (name, def, min, max, unit) => ({ name, default: def, selector: { number: { min, max, step: 1, mode: 'box', ...(unit ? { unit_of_measurement: unit } : {}) } } });
       this._form.hass = this._hass; this._form.data = { ...this._c };
       this._form.schema = [
-        { name: 'name', selector: { text: {} } }, { name: 'labels', selector: { object: {} } },
+        { name: 'name', selector: { text: {} } }, ...(window.applianceLgForm ? window.applianceLgForm('water_filter') : []), { name: 'labels', selector: { object: {} } },
         { name: 'stages', default: 3, selector: { number: { min: 1, max: 3, step: 1, mode: 'slider' } } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },

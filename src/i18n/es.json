@@ -1,5 +1,16 @@
 {
   "common": {
+    "wm_weighing": "Pesando la carga",
+    "wm_detergent": "Midiendo el detergente",
+    "wm_draining": "Desaguando",
+    "wm_rinse_hold": "Parada tras el aclarado",
+    "f_delayed_end": "Fin diferido",
+    "f_notification": "Evento de notificación",
+    "f_remote_start": "Inicio remoto",
+    "f_lamps": "Indicadores de funciones (LG: entidades mostradas como símbolos)",
+    "f_zone_5": "Zona central",
+    "f_zone_state": "Estado de la zona",
+    "f_compartment": "Frigorífico de kimchi, compartimento",
     "unload_washer": "Ropa para tender",
     "unload_dryer": "Ropa para sacar",
     "unload_washer_dryer": "Ropa para sacar",
@@ -139,6 +150,16 @@
     "defrost": "Desescarchando",
     "f_hvac": "Modo sin entidad de climatización",
     "screen_on": "Encendido",
+    "screen_dark": "Pantalla apagada",
+    "buffering": "Cargando",
+    "out_tv": "Altavoz del televisor",
+    "out_ext": "Altavoz externo",
+    "out_opt": "Salida óptica",
+    "out_line": "Salida de línea",
+    "out_phones": "Auriculares",
+    "out_bar": "Barra de sonido",
+    "out_phone": "Teléfono",
+    "f_screen_switch": "Estado de la pantalla (sensor binario, switch…; on = pantalla encendida)",
     "lights": "Solo luces",
     "f_light": "Entidad de luz (opcional)",
     "brewing": "Preparando",
@@ -308,6 +329,7 @@
     "cooling": "Enfriando",
     "door_open": "Puerta abierta",
     "unavailable": "No disponible",
+    "unknown": "Desconocido",
     "too_warm": "Demasiado caliente",
     "too_cold": "Demasiado frío",
     "ph_wash": "Lavando",
@@ -796,6 +818,9 @@
     "emptying": "Vaciando"
   },
   "robot_mower": {
+    "leaving": "Saliendo de la base",
+    "unknown": "Desconocido",
+    "unavailable": "No disponible",
     "name": "Robot cortacésped",
     "battery": "Batería",
     "area": "Superficie",
@@ -1113,6 +1138,14 @@
     "entity_drive_7_temp": "Temperatura del disco 7",
     "entity_drive_8": "Disco 8",
     "entity_drive_8_temp": "Temperatura del disco 8",
+    "entity_drive_9": "Disco 9",
+    "entity_drive_9_temp": "Temperatura del disco 9",
+    "entity_drive_10": "Disco 10",
+    "entity_drive_10_temp": "Temperatura del disco 10",
+    "entity_drive_11": "Disco 11",
+    "entity_drive_11_temp": "Temperatura del disco 11",
+    "entity_drive_12": "Disco 12",
+    "entity_drive_12_temp": "Temperatura del disco 12",
     "index_unit": "Unidad del recuadro Índice (auto = unidad del sensor)",
     "title_size": "Tamaño del título (px, por defecto 14)",
     "title_bold": "Título en negrita",
@@ -1140,7 +1173,7 @@
     "show_soil": "Mostrar la humedad del suelo",
     "show_pump": "Mostrar la bomba",
     "extra_tiles": "Tiles extra (lista: entity, name, icon)",
-    "extra_controls": "Controles adicionales (lista: entity, name, icon, visible, confirm)",
+    "extra_controls": "Controles adicionales (lista: entity, name, icon, control, visible, confirm)",
     "extra_controls_collapsed": "Plegar los controles adicionales en una línea «Ajustes»",
     "animations": "Animaciones",
     "battery_low": "Batería baja (%)",
@@ -2032,7 +2065,8 @@
     "finish_oak": "Roble",
     "finish_gray": "Gris",
     "finish_black": "Negro",
-    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)"
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)",
+    "outdoor_mode": "Modo exterior"
   },
   "light": {
     "ceiling_globe": "Plafón globo",
@@ -2317,7 +2351,13 @@
     "previous": "Periodo anterior",
     "fan_mode": "Modo de ventilador",
     "preset_mode": "Preajuste",
-    "valve": "Válvula"
+    "valve": "Válvula",
+    "out_name": "Exterior",
+    "out_frost": "Helada",
+    "out_cold": "Frío",
+    "out_mild": "Templado",
+    "out_warm": "Cálido",
+    "out_hot": "Mucho calor"
   },
   "mailbox": {
     "name": "Buzón",
@@ -2830,6 +2870,7 @@
     "model_generic_5": "NAS genérico (5 bahías)",
     "model_generic_6": "NAS genérico (6 bahías)",
     "model_generic_8": "NAS genérico (8 bahías)",
+    "model_generic_12": "NAS genérico (12 bahías)",
     "name": "NAS",
     "off": "Apagado",
     "idle": "Inactivo",
@@ -2876,6 +2917,7 @@
     "model_ugreen_dxp2800": "UGREEN DXP2800 (2 bahías)",
     "model_synology_ds224": "Synology DS224+ (2 bahías)",
     "model_synology_ds1812": "Synology DS1812+ (8 bahías)",
+    "model_synology_ds2419": "Synology DS2419+II (12 bahías)",
     "model_ugreen_dxp4800_plus": "UGREEN DXP4800 Plus (4 bahías)",
     "model_ugreen_idx6011_pro": "UGREEN iDX6011 Pro (6 bahías)",
     "model_ugreen_idx6011": "UGREEN iDX6011 (6 bahías)",
@@ -3123,7 +3165,17 @@
     "music": "Modo música",
     "power": "Potencia",
     "energy": "Energía",
-    "diy_scene": "Escena personalizada"
+    "diy_scene": "Escena personalizada",
+    "color": "Color",
+    "nebula": "Nebulosa",
+    "stars": "Estrellas",
+    "sound": "Sonido ambiente",
+    "track": "Elegir un sonido",
+    "volume": "Volumen",
+    "all_zones": "Todo",
+    "zone": "Zona",
+    "zones": "Zonas de color (7 como máximo)",
+    "show_color": "Mostrar el botón de color"
   },
   "perfume_diffuser": {
     "name": "Difusor de perfume",
@@ -3696,6 +3748,10 @@
     "st_paused": "En pausa",
     "st_on": "Encendida",
     "st_off": "Apagada",
+    "st_idle": "Inactivo",
+    "st_standby": "En espera",
+    "st_unknown": "Desconocido",
+    "st_buffering": "Cargando",
     "st_unavailable": "No disponible",
     "on": "Encendido",
     "off": "Apagado",
@@ -3965,7 +4021,9 @@
         "red": "Cubo rojo",
         "purple": "Cubo morado",
         "burgundy": "Cubo burdeos",
-        "lime": "Cubo verde lima"
+        "lime": "Cubo verde lima",
+        "orange": "Cubo naranja",
+        "pink": "Cubo rosa"
       },
       "bag": {
         "grey": "Bolsa gris",
@@ -3977,7 +4035,9 @@
         "red": "Bolsa roja",
         "purple": "Bolsa morada",
         "burgundy": "Bolsa burdeos",
-        "lime": "Bolsa verde lima"
+        "lime": "Bolsa verde lima",
+        "orange": "Bolsa naranja",
+        "pink": "Bolsa rosa"
       },
       "bulky": "Voluminosos",
       "hazardous": "Residuos peligrosos",
@@ -4033,7 +4093,8 @@
         "full_color": "Cubo totalmente coloreado",
         "language": "Idioma",
         "entity_out": "Entidad «cubo fuera»",
-        "out_state": "Estado que significa «fuera» (por defecto: on)"
+        "out_state": "Estado que significa «fuera» (por defecto: on)",
+        "body_color": "Color del cuerpo"
       },
       "helpers": {
         "entity": "Sensor, calendario o input_datetime con la próxima recogida. Déjalo vacío para usar la programación de abajo.",
@@ -4052,7 +4113,11 @@
           "wheelie_bin": "Contenedor con ruedas",
           "bag": "Bolsa de basura",
           "bulky": "Voluminosos",
-          "hazardous": "Residuos peligrosos"
+          "hazardous": "Residuos peligrosos",
+          "uk_bin": "Contenedor británico (240 l)",
+          "uk_bin_slim": "Contenedor británico estrecho (140 l)",
+          "food_caddy": "Cubo de restos de comida",
+          "recycling_box": "Caja de reciclaje"
         },
         "weeks": {
           "all": "Cada semana",

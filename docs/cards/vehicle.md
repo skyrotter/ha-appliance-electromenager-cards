@@ -9,12 +9,14 @@
 ## Setup
 
 1. Add the [Volvo integration](https://www.home-assistant.io/integrations/volvo/) of Home Assistant.
-2. Add the card and pick your car in `device` (without it, the card takes the first supported car).
+2. Add the card and pick your car in `device` (automatic status discovery requires one unambiguous car).
 3. Pick the paint in `car_color`. The model and the powertrain are found from the car; set `model` or `powertrain` if they are wrong.
 
 The card finds the entities by their internal key, whatever the language or the names of your entity IDs. An `entity_…` option always wins over the detected entity, so the card also works with an integration it does not know: pick each entity by hand.
 
 ## Buttons
+
+Select a device to discover command targets. Otherwise map them explicitly. Ambiguous automatic matches are skipped. A command entity registered to another car is rejected. Unavailable controls are disabled. Changing the configuration cancels pending confirmations.
 
 There is **no button by default**. List the ones you want in `controls`: `lock`, `unlock`, `climate_start`, `climate_stop`, `engine_start`, `engine_stop`, `flash`, `honk`, `honk_flash`, `lock_reduced`. A button is hidden when the car has no entity for it.
 

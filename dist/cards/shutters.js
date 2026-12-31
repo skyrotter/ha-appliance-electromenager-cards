@@ -28,6 +28,8 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
 .opening .badge,.closing .badge{background:color-mix(in srgb,var(--sh-move) 22%,transparent);color:var(--sh-move)}
 .scene{position:relative;max-width:calc(250px * var(--illus-scale,1));margin:4px auto 0;cursor:pointer}
 .scene>svg{display:block;width:100%;height:auto}
+.scene.somfy-view{max-width:calc(328px * var(--illus-scale,1))}
+.opening .sh-up,.closing .sh-down{stroke:var(--sh-move);stroke-width:2.3}
 .scene.pg{max-width:calc(360px * var(--illus-scale,1))}
 .scene.pg>svg{border-radius:10px}
 .ctl{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:6px}
@@ -587,6 +589,35 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
   };
 
   // couleur du tablier / des lamelles / des vantaux par défaut, et motifs de nom pour l'éditeur
+  // Les commandes sont des repères visuels. Seule la cover fournit l'état et reçoit les actions.
+  const somfyKinds = ['roller_shutter', 'venetian_blind'];
+  const somfyControl = (model) => {
+    if (!['somfy_smoove_origin_io', 'somfy_situo_1_io'].includes(model)) return '';
+    const wall = model === 'somfy_smoove_origin_io';
+    return `<g class="somfy" transform="translate(237 86)" aria-hidden="true">
+      <defs>
+       <linearGradient id="shcase" x2=".8" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="#d8dbe0"/></linearGradient>
+       <pattern id="shdots" width="1.6" height="1.6" patternUnits="userSpaceOnUse"><circle cx=".6" cy=".6" r=".45" fill="#a8b0b7"/></pattern>
+      </defs>
+      ${wall ? `<rect x="-30" y="-29" width="62" height="62" rx="2" fill="#000" opacity=".15"/>
+        <rect x="-31" y="-31" width="62" height="62" rx="2" fill="url(#shcase)" stroke="#b7bfc7"/>
+        <rect x="-20" y="-21" width="40" height="40" rx="2" fill="#f4f6f9" stroke="#c2c8cc"/>
+        <rect x="-20" y="-21" width="40" height="40" fill="url(#shdots)" opacity=".45"/>` :
+        `<path d="M-16-59Q-16-63 0-63T16-59Q19 0 16 59Q16 63 0 63T-16 59Q-19 0-16-59" fill="url(#shcase)" stroke="#62686e"/>
+        <rect x="-10" y="-54" width="20" height="109" rx="4" fill="white" stroke="#b4b8bd"/>
+        <path d="M-10-48v-2q0-4 4-4H6q4 0 4 4v2" fill="#262c33"/>
+        <path d="M-10 0h20" stroke="#92999f"/>
+        <circle r="6.5" fill="white" stroke="#777"/>`}
+      <g fill="none" stroke="#616774" stroke-width="1.6" stroke-linejoin="round">
+        <path class="sh-up" d="M-3 ${wall ? -10 : -16}l3-4 3 4"/>
+        <path class="sh-down" d="M-3 ${wall ? 8 : 16}l3 4 3-4"/>
+      </g>
+      <text y="1.4" font-size="5.5" text-anchor="middle" fill="#555b60" font-weight="bold">my</text>
+      <circle class="led" cx="${wall ? -12 : 0}" cy="${wall ? -13 : 34}" r="1.35"/>
+      <text y="${wall ? 26 : 48}" font-size="5" fill="#646a72" text-anchor="middle">somfy</text>
+    </g>`;
+  };
+
   const KINDS = {
     sliding_curtain: { color: '#b6a997', re: /curtain|drape|rideau|vorhang|cortina|tenda|gordijn/i, icon: 'mdi:curtains' },
     roller_shutter: { color: '#d5dbe1', re: /volet|shutter|roll|rollo|store/i, icon: 'mdi:window-shutter' },
@@ -660,10 +691,11 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
 
     _build() {
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
+      const control = somfyKinds.includes(this.kind) ? somfyControl(this._c.model) : '';
       const swing = this.kind === 'swing_shutter', pergola = this.kind === 'pergola', roof = this.kind === 'roof_window', win = this.kind === 'window', awning = this.kind === 'awning' || this.kind === 'double_awning', dbl = this.kind === 'double_awning', curtain = this.kind === 'sliding_curtain';
       root.innerHTML = `<style>${CSS}</style><ha-card>
         <div class="head"><div class="title" id="shtitle"></div><div class="badge" id="shbadge"></div></div>
-        <div class="scene${swing ? ' sw' : pergola || awning ? ' pg' : ''}"><svg viewBox="${dbl ? '50 70 1338 930' : pergola || awning ? '0 0 240 180' : '0 0 200 172'}" role="img" aria-label="${esc(this._c.name || this._t(this.kind))}">${DEFS}${pergola ? PERGOLA() : dbl ? DAWNING() : awning ? AWNING() : roof ? ROOF() : win ? WINDOW() : SVGS[this.kind](this._c)}</svg>
+        <div class="scene${control ? ' somfy-view' : swing ? ' sw' : pergola || awning ? ' pg' : ''}"><svg viewBox="${control ? '0 0 276 172' : dbl ? '50 70 1338 930' : pergola || awning ? '0 0 240 180' : '0 0 200 172'}" role="img" aria-label="${esc(this._c.name || this._t(this.kind))}">${DEFS}${pergola ? PERGOLA() : dbl ? DAWNING() : awning ? AWNING() : roof ? ROOF() : win ? WINDOW() : SVGS[this.kind](this._c)}${control}</svg>
           ${swing ? `<div class="leaf l mv">${LEAF(false)}</div><div class="leaf r mv">${LEAF(true)}</div>` : ''}</div>
         <div class="rng ps" id="shpos"><span></span><input type="range" min="0" max="100" step="1"></div>
         <div class="rng tl" id="shtilt"><span></span><input type="range" min="0" max="100" step="1"></div>
@@ -1010,6 +1042,11 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
         ...window.applianceTileFields(this._hass),
         { name: 'extra_tiles', selector: { object: {} } },
         ...(window.applianceControlFields || []), // extra_controls (#1027)
+        ...(somfyKinds.includes(this.kind) ? [{ name: 'model', selector: { select: { mode: 'dropdown', options: [
+          { value: '', label: window.applianceEditorLabel('bulb_model_drawing', this._hass) },
+          { value: 'somfy_smoove_origin_io', label: 'Somfy Smoove Origin io' },
+          { value: 'somfy_situo_1_io', label: 'Somfy Situo 1 io Pure II' },
+        ] } } }] : []),
         ent('entity', 'cover'), ent('entity_open', ['button', 'input_button', 'script', 'switch', 'scene', 'input_boolean', 'cover']), ent('entity_close', ['button', 'input_button', 'script', 'switch', 'scene', 'input_boolean', 'cover']), ent('entity_stop', ['button', 'input_button', 'script', 'switch', 'scene', 'input_boolean', 'cover']), ent('entity_half', ['button', 'input_button', 'script', 'switch', 'scene', 'input_boolean', 'cover']),
         { name: 'half_position', selector: { number: { min: 1, max: 99, step: 1, mode: 'box', unit_of_measurement: '%' } } },
         ent('entity_state'), ent('entity_position', 'sensor'), ent('entity_power', 'sensor'), ent('sun_entity', 'sun'),
@@ -1037,7 +1074,7 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
         ] },
       ];
       // « color » a le libellé « couleur de la lumière » pour les lampes : ici, couleur du volet
-      this._form.computeLabel = (s) => window.applianceEditorLabel(s.name === 'color' ? (this.kind === 'pergola' ? 'louvre_color' : this.kind === 'awning' || this.kind === 'double_awning' || this.kind === 'sliding_curtain' ? 'fabric_color' : 'shutter_color') : s.name === 'invert' ? 'invert_position' : s.name, this._hass);
+      this._form.computeLabel = (s) => window.applianceEditorLabel(s.name === 'model' ? 'mini_pc_model' : s.name === 'color' ? (this.kind === 'pergola' ? 'louvre_color' : this.kind === 'awning' || this.kind === 'double_awning' || this.kind === 'sliding_curtain' ? 'fabric_color' : 'shutter_color') : s.name === 'invert' ? 'invert_position' : s.name, this._hass);
     }
   }
 

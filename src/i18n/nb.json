@@ -1,5 +1,16 @@
 {
   "common": {
+    "wm_weighing": "Veier tøyet",
+    "wm_detergent": "Måler opp vaskemiddel",
+    "wm_draining": "Tømmer ut vann",
+    "wm_rinse_hold": "Skyllestopp",
+    "f_delayed_end": "Utsatt sluttid",
+    "f_notification": "Varslingshendelse",
+    "f_remote_start": "Fjernstart",
+    "f_lamps": "Funksjonslamper (LG: entiteter vist som symboler)",
+    "f_zone_5": "Midtre sone",
+    "f_zone_state": "Tilstand for sone",
+    "f_compartment": "Kimchikjøleskap, rom",
     "unload_washer": "Klesvask skal henges opp",
     "unload_dryer": "Klesvask skal tas ut",
     "unload_washer_dryer": "Klesvask skal tas ut",
@@ -139,6 +150,16 @@
     "defrost": "Avriming",
     "f_hvac": "Modus uten klima-entitet",
     "screen_on": "På",
+    "screen_dark": "Skjerm av",
+    "buffering": "Laster",
+    "out_tv": "TV-høyttaler",
+    "out_ext": "Ekstern høyttaler",
+    "out_opt": "Optisk utgang",
+    "out_line": "Linjeutgang",
+    "out_phones": "Hodetelefoner",
+    "out_bar": "Lydplanke",
+    "out_phone": "Telefon",
+    "f_screen_switch": "Skjermtilstand (binær sensor, switch …; på = skjerm på)",
     "lights": "Bare lys",
     "f_light": "Lys-entitet (valgfri)",
     "brewing": "Trakter",
@@ -308,6 +329,7 @@
     "cooling": "Kjøler",
     "door_open": "Døren er åpen",
     "unavailable": "Utilgjengelig",
+    "unknown": "Ukjent",
     "too_warm": "For varmt",
     "too_cold": "For kaldt",
     "ph_wash": "Vasker",
@@ -796,6 +818,9 @@
     "emptying": "Tømmer"
   },
   "robot_mower": {
+    "leaving": "Forlater ladestasjonen",
+    "unknown": "Ukjent",
+    "unavailable": "Utilgjengelig",
     "name": "Robotgressklipper",
     "battery": "Batteri",
     "area": "Areal",
@@ -1113,6 +1138,14 @@
     "entity_drive_7_temp": "Temperatur disk 7",
     "entity_drive_8": "Disk 8",
     "entity_drive_8_temp": "Temperatur disk 8",
+    "entity_drive_9": "Disk 9",
+    "entity_drive_9_temp": "Temperatur disk 9",
+    "entity_drive_10": "Disk 10",
+    "entity_drive_10_temp": "Temperatur disk 10",
+    "entity_drive_11": "Disk 11",
+    "entity_drive_11_temp": "Temperatur disk 11",
+    "entity_drive_12": "Disk 12",
+    "entity_drive_12_temp": "Temperatur disk 12",
     "index_unit": "Enhet for Indeks-ruten (auto = sensorens enhet)",
     "title_size": "Tittelstørrelse (px, standard 14)",
     "title_bold": "Fet tittel",
@@ -1140,7 +1173,7 @@
     "show_soil": "Vis jordfuktigheten",
     "show_pump": "Vis pumpen",
     "extra_tiles": "Ekstra ruter (liste: entitet, navn, ikon)",
-    "extra_controls": "Ekstra kontroller (liste: entity, name, icon, visible, confirm)",
+    "extra_controls": "Ekstra kontroller (liste: entity, name, icon, control, visible, confirm)",
     "extra_controls_collapsed": "Fold de ekstra kontrollene sammen til en linje «Innstillinger»",
     "animations": "Animasjoner",
     "battery_low": "Lavt batteri (%)",
@@ -2032,7 +2065,8 @@
     "finish_oak": "Eik",
     "finish_gray": "Grå",
     "finish_black": "Svart",
-    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)"
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)",
+    "outdoor_mode": "Utendørsmodus"
   },
   "light": {
     "white_warm": "Varmhvit",
@@ -2317,7 +2351,13 @@
     "previous": "Forrige periode",
     "fan_mode": "Viftemodus",
     "preset_mode": "Forhåndsinnstilling",
-    "valve": "Ventil"
+    "valve": "Ventil",
+    "out_name": "Ute",
+    "out_frost": "Frost",
+    "out_cold": "Kaldt",
+    "out_mild": "Mildt",
+    "out_warm": "Varmt",
+    "out_hot": "Svært varmt"
   },
   "mailbox": {
     "name": "Postkasse",
@@ -2503,6 +2543,7 @@
     "model_generic_5": "Generisk NAS (5 disksteder)",
     "model_generic_6": "Generisk NAS (6 disksteder)",
     "model_generic_8": "Generisk NAS (8 disksteder)",
+    "model_generic_12": "Generisk NAS (12 disksteder)",
     "name": "NAS",
     "off": "Av",
     "idle": "Inaktiv",
@@ -2549,6 +2590,7 @@
     "model_ugreen_dxp2800": "UGREEN DXP2800 (2 disksteder)",
     "model_synology_ds224": "Synology DS224+ (2 disksteder)",
     "model_synology_ds1812": "Synology DS1812+ (8 disksteder)",
+    "model_synology_ds2419": "Synology DS2419+II (12 disksteder)",
     "model_ugreen_dxp4800_plus": "UGREEN DXP4800 Plus (4 disksteder)",
     "model_ugreen_idx6011_pro": "UGREEN iDX6011 Pro (6 disksteder)",
     "model_ugreen_idx6011": "UGREEN iDX6011 (6 disksteder)",
@@ -3025,7 +3067,9 @@
         "red": "Rød beholder",
         "purple": "Lilla beholder",
         "burgundy": "Burgunder beholder",
-        "lime": "Limegrønn beholder"
+        "lime": "Limegrønn beholder",
+        "orange": "Oransje beholder",
+        "pink": "Rosa beholder"
       },
       "bag": {
         "grey": "Grå sekk",
@@ -3037,7 +3081,9 @@
         "red": "Rød sekk",
         "purple": "Lilla sekk",
         "burgundy": "Burgunder sekk",
-        "lime": "Limegrønn sekk"
+        "lime": "Limegrønn sekk",
+        "orange": "Oransje sekk",
+        "pink": "Rosa sekk"
       },
       "bulky": "Grovavfall",
       "hazardous": "Farlig avfall",
@@ -3093,7 +3139,8 @@
         "full_color": "Helt farget beholder",
         "language": "Språk",
         "entity_out": "Enhet for «dunken er satt ut»",
-        "out_state": "Tilstand som betyr «satt ut» (standard: on)"
+        "out_state": "Tilstand som betyr «satt ut» (standard: on)",
+        "body_color": "Farge på beholderen"
       },
       "helpers": {
         "entity": "Sensor, kalender eller input_datetime med neste henting. La stå tomt for å bruke planen nedenfor.",
@@ -3112,7 +3159,11 @@
           "wheelie_bin": "Hjulbeholder",
           "bag": "Søppelsekk",
           "bulky": "Grovavfall",
-          "hazardous": "Farlig avfall"
+          "hazardous": "Farlig avfall",
+          "uk_bin": "Britisk hjulbeholder (240 l)",
+          "uk_bin_slim": "Britisk hjulbeholder, smal (140 l)",
+          "food_caddy": "Matavfallsbøtte",
+          "recycling_box": "Gjenvinningskasse"
         },
         "weeks": {
           "all": "Hver uke",
@@ -3872,7 +3923,17 @@
     "music": "Musikkmodus",
     "power": "Effekt",
     "energy": "Energi",
-    "diy_scene": "Egen scene"
+    "diy_scene": "Egen scene",
+    "color": "Farge",
+    "nebula": "Tåke",
+    "stars": "Stjerner",
+    "sound": "Bakgrunnslyd",
+    "track": "Velg en lyd",
+    "volume": "Volum",
+    "all_zones": "Alle",
+    "zone": "Sone",
+    "zones": "Fargesoner (maks. 7)",
+    "show_color": "Vis fargeknappen"
   },
   "perfume_diffuser": {
     "name": "Duftspreder",
@@ -4407,6 +4468,10 @@
     "st_paused": "På pause",
     "st_on": "På",
     "st_off": "Av",
+    "st_idle": "Inaktiv",
+    "st_standby": "Hvilemodus",
+    "st_unknown": "Ukjent",
+    "st_buffering": "Laster",
     "st_unavailable": "Utilgjengelig",
     "on": "På",
     "off": "Av",

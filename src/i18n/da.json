@@ -1,5 +1,16 @@
 {
   "common": {
+    "wm_weighing": "Vejer vasketøjet",
+    "wm_detergent": "Doserer vaskemiddel",
+    "wm_draining": "Tømmer vand ud",
+    "wm_rinse_hold": "Skyllestop",
+    "f_delayed_end": "Udskudt sluttid",
+    "f_notification": "Notifikationshændelse",
+    "f_remote_start": "Fjernstart",
+    "f_lamps": "Funktionslamper (LG: entiteter vist som symboler)",
+    "f_zone_5": "Midterste zone",
+    "f_zone_state": "Tilstand for zone",
+    "f_compartment": "Kimchikøleskab, rum",
     "unload_washer": "Vasketøj skal hænges op",
     "unload_dryer": "Vasketøj skal tages ud",
     "unload_washer_dryer": "Vasketøj skal tages ud",
@@ -139,6 +150,16 @@
     "defrost": "Afrimer",
     "f_hvac": "Tilstand uden klima-entitet",
     "screen_on": "Tændt",
+    "screen_dark": "Skærm slukket",
+    "buffering": "Indlæser",
+    "out_tv": "TV-højttaler",
+    "out_ext": "Ekstern højttaler",
+    "out_opt": "Optisk udgang",
+    "out_line": "Linjeudgang",
+    "out_phones": "Hovedtelefoner",
+    "out_bar": "Soundbar",
+    "out_phone": "Telefon",
+    "f_screen_switch": "Skærmens tilstand (binær sensor, switch…; tændt = skærm tændt)",
     "lights": "Kun lys",
     "f_light": "Lys-entitet (valgfri)",
     "brewing": "Brygger",
@@ -308,6 +329,7 @@
     "cooling": "Køler",
     "door_open": "Dør åben",
     "unavailable": "Utilgængelig",
+    "unknown": "Ukendt",
     "too_warm": "For varm",
     "too_cold": "For koldt",
     "ph_wash": "Vask",
@@ -796,6 +818,9 @@
     "emptying": "Tømmer"
   },
   "robot_mower": {
+    "leaving": "Forlader stationen",
+    "unknown": "Ukendt",
+    "unavailable": "Utilgængelig",
     "name": "Robotplæneklipper",
     "battery": "Batteri",
     "area": "Areal",
@@ -1113,6 +1138,14 @@
     "entity_drive_7_temp": "Temperatur disk 7",
     "entity_drive_8": "Disk 8",
     "entity_drive_8_temp": "Temperatur disk 8",
+    "entity_drive_9": "Disk 9",
+    "entity_drive_9_temp": "Temperatur disk 9",
+    "entity_drive_10": "Disk 10",
+    "entity_drive_10_temp": "Temperatur disk 10",
+    "entity_drive_11": "Disk 11",
+    "entity_drive_11_temp": "Temperatur disk 11",
+    "entity_drive_12": "Disk 12",
+    "entity_drive_12_temp": "Temperatur disk 12",
     "index_unit": "Enhed for Indeks-feltet (auto = sensorens enhed)",
     "title_size": "Titelstørrelse (px, standard 14)",
     "title_bold": "Fed titel",
@@ -1140,7 +1173,7 @@
     "show_soil": "Vis jordfugtigheden",
     "show_pump": "Vis pumpen",
     "extra_tiles": "Ekstra fliser (liste: entitet, navn, ikon)",
-    "extra_controls": "Ekstra betjening (liste: entity, name, icon, visible, confirm)",
+    "extra_controls": "Ekstra betjening (liste: entity, name, icon, control, visible, confirm)",
     "extra_controls_collapsed": "Fold den ekstra betjening sammen i en linje \"Indstillinger\"",
     "animations": "Animationer",
     "battery_low": "Lavt batteri (%)",
@@ -2032,7 +2065,8 @@
     "finish_oak": "Eg",
     "finish_gray": "Grå",
     "finish_black": "Sort",
-    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)"
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)",
+    "outdoor_mode": "Udendørstilstand"
   },
   "light": {
     "white_warm": "Varm hvid",
@@ -2317,7 +2351,13 @@
     "previous": "Forrige periode",
     "fan_mode": "Ventilatortilstand",
     "preset_mode": "Forvalg",
-    "valve": "Ventil"
+    "valve": "Ventil",
+    "out_name": "Ude",
+    "out_frost": "Frost",
+    "out_cold": "Koldt",
+    "out_mild": "Mildt",
+    "out_warm": "Varmt",
+    "out_hot": "Meget varmt"
   },
   "mailbox": {
     "name": "Postkasse",
@@ -2622,6 +2662,7 @@
     "model_generic_5": "Generisk NAS (5 slots)",
     "model_generic_6": "Generisk NAS (6 slots)",
     "model_generic_8": "Generisk NAS (8 slots)",
+    "model_generic_12": "Generisk NAS (12 slots)",
     "name": "NAS",
     "off": "Slukket",
     "idle": "Inaktiv",
@@ -2668,6 +2709,7 @@
     "model_ugreen_dxp2800": "UGREEN DXP2800 (2 båse)",
     "model_synology_ds224": "Synology DS224+ (2 båse)",
     "model_synology_ds1812": "Synology DS1812+ (8 båse)",
+    "model_synology_ds2419": "Synology DS2419+II (12 båse)",
     "model_ugreen_dxp4800_plus": "UGREEN DXP4800 Plus (4 båse)",
     "model_ugreen_idx6011_pro": "UGREEN iDX6011 Pro (6 båse)",
     "model_ugreen_idx6011": "UGREEN iDX6011 (6 båse)",
@@ -3243,7 +3285,9 @@
         "red": "Rød beholder",
         "purple": "Lilla beholder",
         "burgundy": "Bordeaux beholder",
-        "lime": "Limegrøn beholder"
+        "lime": "Limegrøn beholder",
+        "orange": "Orange beholder",
+        "pink": "Lyserød beholder"
       },
       "bag": {
         "grey": "Grå sæk",
@@ -3255,7 +3299,9 @@
         "red": "Rød sæk",
         "purple": "Lilla sæk",
         "burgundy": "Bordeaux sæk",
-        "lime": "Limegrøn sæk"
+        "lime": "Limegrøn sæk",
+        "orange": "Orange sæk",
+        "pink": "Lyserød sæk"
       },
       "bulky": "Storskrald",
       "hazardous": "Farligt affald",
@@ -3311,7 +3357,8 @@
         "full_color": "Helt farvet beholder",
         "language": "Sprog",
         "entity_out": "Enhed for „spanden er sat ud“",
-        "out_state": "Tilstand der betyder „sat ud“ (standard: on)"
+        "out_state": "Tilstand der betyder „sat ud“ (standard: on)",
+        "body_color": "Beholderens farve"
       },
       "helpers": {
         "entity": "Sensor, kalender eller input_datetime med næste afhentning. Lad stå tomt for at bruge planen nedenfor.",
@@ -3330,7 +3377,11 @@
           "wheelie_bin": "Skraldespand med hjul",
           "bag": "Affaldssæk",
           "bulky": "Storskrald",
-          "hazardous": "Farligt affald"
+          "hazardous": "Farligt affald",
+          "uk_bin": "Britisk affaldsbeholder (240 l)",
+          "uk_bin_slim": "Britisk affaldsbeholder, smal (140 l)",
+          "food_caddy": "Madaffaldsspand",
+          "recycling_box": "Genbrugskasse"
         },
         "weeks": {
           "all": "Hver uge",
@@ -3836,7 +3887,17 @@
     "music": "Musiktilstand",
     "power": "Effekt",
     "energy": "Energi",
-    "diy_scene": "Egen scene"
+    "diy_scene": "Egen scene",
+    "color": "Farve",
+    "nebula": "Tåge",
+    "stars": "Stjerner",
+    "sound": "Baggrundslyd",
+    "track": "Vælg en lyd",
+    "volume": "Lydstyrke",
+    "all_zones": "Alle",
+    "zone": "Zone",
+    "zones": "Farvezoner (højst 7)",
+    "show_color": "Vis farveknappen"
   },
   "perfume_diffuser": {
     "name": "Duftdiffuser",
@@ -4296,6 +4357,10 @@
     "st_paused": "På pause",
     "st_on": "Tændt",
     "st_off": "Slukket",
+    "st_idle": "Inaktiv",
+    "st_standby": "Standby",
+    "st_unknown": "Ukendt",
+    "st_buffering": "Indlæser",
     "st_unavailable": "Utilgængelig",
     "on": "Tændt",
     "off": "Slukket",

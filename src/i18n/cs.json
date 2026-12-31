@@ -1,5 +1,16 @@
 {
   "common": {
+    "wm_weighing": "Vážení prádla",
+    "wm_detergent": "Odměřování pracího prostředku",
+    "wm_draining": "Vypouštění vody",
+    "wm_rinse_hold": "Zastaveno po máchání",
+    "f_delayed_end": "Odložené dokončení",
+    "f_notification": "Událost oznámení",
+    "f_remote_start": "Vzdálené spuštění",
+    "f_lamps": "Kontrolky funkcí (LG: entity zobrazené jako symboly)",
+    "f_zone_5": "Prostřední zóna",
+    "f_zone_state": "Stav zóny",
+    "f_compartment": "Chladnička na kimchi, přihrádka",
     "unload_washer": "Prádlo k pověšení",
     "unload_dryer": "Prádlo k vyndání",
     "unload_washer_dryer": "Prádlo k vyndání",
@@ -139,6 +150,16 @@
     "defrost": "Odmrazování",
     "f_hvac": "Režim bez entity climate",
     "screen_on": "Zapnuto",
+    "screen_dark": "Obrazovka vypnuta",
+    "buffering": "Načítání",
+    "out_tv": "Reproduktor televize",
+    "out_ext": "Externí reproduktor",
+    "out_opt": "Optický výstup",
+    "out_line": "Linkový výstup",
+    "out_phones": "Sluchátka",
+    "out_bar": "Soundbar",
+    "out_phone": "Telefon",
+    "f_screen_switch": "Stav obrazovky (binární senzor, switch…; zapnuto = obrazovka zapnuta)",
     "lights": "Jen světla",
     "f_light": "Entita světla (volitelné)",
     "brewing": "Vaří",
@@ -308,6 +329,7 @@
     "cooling": "Chladí",
     "door_open": "Otevřená dvířka",
     "unavailable": "Nedostupné",
+    "unknown": "Neznámé",
     "too_warm": "Příliš teplo",
     "too_cold": "Příliš chladno",
     "ph_wash": "Praní",
@@ -796,6 +818,9 @@
     "emptying": "Vyprazdňuje"
   },
   "robot_mower": {
+    "leaving": "Odjíždí ze stanice",
+    "unknown": "Neznámé",
+    "unavailable": "Nedostupné",
     "name": "Robotická sekačka",
     "battery": "Baterie",
     "area": "Plocha",
@@ -1113,6 +1138,14 @@
     "entity_drive_7_temp": "Teplota disku 7",
     "entity_drive_8": "Disk 8",
     "entity_drive_8_temp": "Teplota disku 8",
+    "entity_drive_9": "Disk 9",
+    "entity_drive_9_temp": "Teplota disku 9",
+    "entity_drive_10": "Disk 10",
+    "entity_drive_10_temp": "Teplota disku 10",
+    "entity_drive_11": "Disk 11",
+    "entity_drive_11_temp": "Teplota disku 11",
+    "entity_drive_12": "Disk 12",
+    "entity_drive_12_temp": "Teplota disku 12",
     "index_unit": "Jednotka dlaždice Index (auto = jednotka senzoru)",
     "title_size": "Velikost názvu (px, výchozí 14)",
     "title_bold": "Tučný název",
@@ -1140,7 +1173,7 @@
     "show_soil": "Zobrazit vlhkost půdy",
     "show_pump": "Zobrazit čerpadlo",
     "extra_tiles": "Další dlaždice (seznam: entity, name, icon)",
-    "extra_controls": "Další ovládací prvky (seznam: entity, name, icon, visible, confirm)",
+    "extra_controls": "Další ovládací prvky (seznam: entity, name, icon, control, visible, confirm)",
     "extra_controls_collapsed": "Sbalit další ovládací prvky do řádku „Nastavení“",
     "animations": "Animace",
     "battery_low": "Slabá baterie (%)",
@@ -2032,7 +2065,8 @@
     "finish_oak": "Dub",
     "finish_gray": "Šedá",
     "finish_black": "Černá",
-    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)"
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)",
+    "outdoor_mode": "Venkovní režim"
   },
   "light": {
     "white_warm": "Teplá bílá",
@@ -2317,7 +2351,13 @@
     "previous": "Předchozí období",
     "fan_mode": "Režim ventilátoru",
     "preset_mode": "Předvolba",
-    "valve": "Ventil"
+    "valve": "Ventil",
+    "out_name": "Venku",
+    "out_frost": "Mráz",
+    "out_cold": "Zima",
+    "out_mild": "Mírně",
+    "out_warm": "Teplo",
+    "out_hot": "Velmi horko"
   },
   "mailbox": {
     "name": "Poštovní schránka",
@@ -2503,6 +2543,7 @@
     "model_generic_5": "Obecné NAS (5 pozic)",
     "model_generic_6": "Obecné NAS (6 pozic)",
     "model_generic_8": "Obecné NAS (8 pozic)",
+    "model_generic_12": "Obecné NAS (12 pozic)",
     "name": "NAS",
     "off": "Vypnuto",
     "idle": "Nečinný",
@@ -2549,6 +2590,7 @@
     "model_ugreen_dxp2800": "UGREEN DXP2800 (2 pozice)",
     "model_synology_ds224": "Synology DS224+ (2 pozice)",
     "model_synology_ds1812": "Synology DS1812+ (8 pozic)",
+    "model_synology_ds2419": "Synology DS2419+II (12 pozic)",
     "model_ugreen_dxp4800_plus": "UGREEN DXP4800 Plus (4 pozice)",
     "model_ugreen_idx6011_pro": "UGREEN iDX6011 Pro (6 pozic)",
     "model_ugreen_idx6011": "UGREEN iDX6011 (6 pozic)",
@@ -2855,7 +2897,9 @@
         "red": "Červená popelnice",
         "purple": "Fialová popelnice",
         "burgundy": "Vínová popelnice",
-        "lime": "Limetková popelnice"
+        "lime": "Limetková popelnice",
+        "orange": "Oranžová popelnice",
+        "pink": "Růžová popelnice"
       },
       "bag": {
         "grey": "Šedý pytel",
@@ -2867,7 +2911,9 @@
         "red": "Červený pytel",
         "purple": "Fialový pytel",
         "burgundy": "Vínový pytel",
-        "lime": "Limetkový pytel"
+        "lime": "Limetkový pytel",
+        "orange": "Oranžový pytel",
+        "pink": "Růžový pytel"
       },
       "bulky": "Objemný odpad",
       "hazardous": "Nebezpečný odpad",
@@ -2923,7 +2969,8 @@
         "full_color": "Celá popelnice barevná",
         "language": "Jazyk",
         "entity_out": "Entita „popelnice je venku“",
-        "out_state": "Stav znamenající „venku“ (výchozí: on)"
+        "out_state": "Stav znamenající „venku“ (výchozí: on)",
+        "body_color": "Barva nádoby"
       },
       "helpers": {
         "entity": "Senzor, kalendář nebo input_datetime s dalším svozem. Nech prázdné pro použití plánu níže.",
@@ -2942,7 +2989,11 @@
           "wheelie_bin": "Popelnice na kolečkách",
           "bag": "Pytel na odpadky",
           "bulky": "Objemný odpad",
-          "hazardous": "Nebezpečný odpad"
+          "hazardous": "Nebezpečný odpad",
+          "uk_bin": "Britská popelnice (240 l)",
+          "uk_bin_slim": "Britská popelnice, úzká (140 l)",
+          "food_caddy": "Kbelík na zbytky jídla",
+          "recycling_box": "Box na tříděný odpad"
         },
         "weeks": {
           "all": "Každý týden",
@@ -3723,7 +3774,17 @@
     "music": "Hudební režim",
     "power": "Výkon",
     "energy": "Energie",
-    "diy_scene": "Vlastní scéna"
+    "diy_scene": "Vlastní scéna",
+    "color": "Barva",
+    "nebula": "Mlhovina",
+    "stars": "Hvězdy",
+    "sound": "Zvuk na pozadí",
+    "track": "Vybrat zvuk",
+    "volume": "Hlasitost",
+    "all_zones": "Vše",
+    "zone": "Zóna",
+    "zones": "Barevné zóny (nejvýše 7)",
+    "show_color": "Zobrazit tlačítko barvy"
   },
   "perfume_diffuser": {
     "name": "Difuzér parfému",
@@ -4296,6 +4357,10 @@
     "st_paused": "Pozastaveno",
     "st_on": "Zapnuto",
     "st_off": "Vypnuto",
+    "st_idle": "Nečinný",
+    "st_standby": "Pohotovost",
+    "st_unknown": "Neznámé",
+    "st_buffering": "Načítání",
     "st_unavailable": "Nedostupné",
     "on": "Zapnuto",
     "off": "Vypnuto",

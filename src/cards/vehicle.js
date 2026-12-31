@@ -399,16 +399,31 @@ svg.veh{display:block;width:calc(100% * min(1,var(--illus-scale,1)));margin:0 au
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       if (c.model && !CARS[c.model]) throw new Error(`Unknown model "${c.model}" (known: ${Object.keys(CARS).join(', ')})`);
       if (window.applianceSize) window.applianceSize(this, c);
-      this._c = { ...c }; this._sig = null; this._reg = null; this._ids = null;
+      this._cancelArm(); this._c = { ...c }; this._sig = null; this._reg = null; this._ids = null;
       if (this._hass) this._render();
     }
     set hass(h) {
       this._hass = h; if (!this._c) return;
+      const registryChanged = this._reg !== h.entities;
       this._resolve();
+      if (this._arm && (!this._available(this._arm) || this._btn[this._arm] !== this._armedId || h.states[this._armedId]?.state !== this._armedState)) this._cancelArm();
       const changed = window.applianceChanged(this, h, this._watch); // always called: it also adds the shared extra tiles and controls
-      if (changed || !this._sig) this._render();
+      if (registryChanged || changed || !this._sig) this._render();
     }
-    disconnectedCallback() { clearTimeout(this._armT); this._arm = null; }
+    disconnectedCallback() { this._cancelArm(); }
+    _cancelArm() {
+      clearTimeout(this._armT);
+      this._arm = this._armedId = this._armedState = null;
+      this._armedUntil = 0;
+      this._pending = null;
+    }
+    _available(b) {
+      const id = this._btn[b], st = this._hass.states[id];
+      if (!id || !st || st.state == null || st.state === 'unavailable') return false;
+      if (b === 'lock' || b === 'unlock') return id.startsWith('lock.') && ['locked', 'unlocked'].includes(st.state);
+      // A button can have no last-pressed timestamp yet.
+      return /^(button|input_button)\./.test(id) || (/^(switch|script)\./.test(id) && /^(on|off)$/.test(st.state));
+    }
     getCardSize() { return 9; }
     getGridOptions() { return { columns: 12, min_columns: 6, rows: 'auto', min_rows: 1 }; }
 
@@ -421,16 +436,25 @@ svg.veh{display:block;width:calc(100% * min(1,var(--illus-scale,1)));margin:0 au
       if (this._ids && this._reg === reg) return;
       this._reg = reg;
       const list = Object.values(reg).filter((e) => DOMAINS.includes(e.platform) && e.device_id), manual = Object.keys(OPTIONS).map((k) => c[k]).filter(Boolean);
-      let dev = c.device;
-      if (!dev && manual.length) dev = manual.map((id) => list.find((e) => e.entity_id === id)).find(Boolean)?.device_id;
-      if (!dev && !manual.length) dev = list[0]?.device_id;
+      const candidates = new Set(list.filter(e => !manual.length || manual.includes(e.entity_id)).map(e => e.device_id));
+      const dev = c.device || (candidates.size === 1 ? [...candidates][0] : undefined);
       const mine = dev ? list.filter((e) => e.device_id === dev) : [];
       const map = MAPS.find((m) => mine.some((e) => e.platform === m.domain));
       const find = ([dom, ...keys] = []) => keys.map((k) => mine.find((e) => e.entity_id.startsWith(`${dom}.`)
         && (k.startsWith('dc:') ? h.states[e.entity_id]?.attributes?.device_class === k.slice(3) : e.translation_key === k))).find(Boolean)?.entity_id;
       this._ids = {}; this._btn = {};
       for (const k of Object.keys(OPTIONS)) { const id = c[k] || (map && map.options[k] && find(map.options[k])); if (id) this._ids[k] = id; }
-      for (const b of BUTTONS) this._btn[b] = b === 'lock' ? this._ids.entity_lock : b === 'unlock' ? c.entity_lock : c[`entity_btn_${b}`] || (map && map.buttons[b] && find(map.buttons[b]));
+      // Only a user-selected device may supply automatic command targets.
+      for (const b of BUTTONS) {
+        const lock = b === 'lock' || b === 'unlock';
+        const explicit = lock ? c.entity_lock : c[`entity_btn_${b}`];
+        const spec = map && (lock ? map.options.entity_lock : map.buttons[b]);
+        const matches = c.device && spec && b !== 'unlock' ? mine.filter(e =>
+          e.entity_id.startsWith(spec[0] + '.') && spec.slice(1).includes(e.translation_key)) : [];
+        const id = explicit || (matches.length === 1 ? matches[0].entity_id : undefined);
+        const owner = id && reg[id]?.device_id;
+        if (id && !(owner && dev && owner !== dev)) this._btn[b] = id;
+      }
       this._map = map;
       this._dev = dev && h.devices && h.devices[dev];
       const name = String((this._dev && this._dev.model) || '').toUpperCase();
@@ -500,15 +524,21 @@ svg.veh{display:block;width:calc(100% * min(1,var(--illus-scale,1)));margin:0 au
     }
 
     _press(b) {
-      const id = this._btn[b]; if (!id || !this._hass) return;
+      const id = this._btn[b];
+      if (!this.isConnected || !this._hass || !this._available(b)) { this._cancelArm(); return; }
+      if (this._arm !== b || this._armedId !== id || Date.now() >= this._armedUntil) this._cancelArm();
       if (GUARDED.includes(b) && this._c.confirm !== false && this._arm !== b) {
-        this._arm = b; clearTimeout(this._armT);
+        this._arm = b; this._armedId = id; this._armedState = this._hass.states[id].state;
+        this._armedUntil = Date.now() + 4000;
         this._armT = setTimeout(() => { this._arm = null; this._render(); }, 4000);
         this._render(); return;
       }
-      clearTimeout(this._armT); this._arm = null;
+      this._cancelArm();
+      const pending = this._pending = {}, state = this._hass.states[id].state;
       const act = { action: 'toggle', entity: id };
       window.applianceConfirm(this, act, () => {
+        if (!this.isConnected || this._pending !== pending || this._btn[b] !== id || !this._available(b) || this._hass.states[id]?.state !== state) return;
+        this._pending = null;
         if (b === 'lock' || b === 'unlock') this._hass.callService('lock', b, { entity_id: id });
         else window.applianceToggle(this._hass, id);
       });
@@ -623,8 +653,8 @@ svg.veh{display:block;width:calc(100% * min(1,var(--illus-scale,1)));margin:0 au
         const sm = document.createElement('small'); sm.textContent = u; el.querySelector('.v').replaceChildren(String(v), sm);
       });
       root.querySelectorAll('.btns button').forEach((el) => {
-        const b = el.dataset.b, s = this._st(this._btn[b]), arm = this._arm === b;
-        el.disabled = !s || s.state === 'unavailable'; el.classList.toggle('arm', arm);
+        const b = el.dataset.b, arm = this._arm === b;
+        el.disabled = !this._available(b); el.classList.toggle('arm', arm);
         el.querySelector('span').textContent = arm ? this._t('confirm') : this._l(`btn_${b}`); el.title = this._l(`btn_${b}`);
       });
     }
