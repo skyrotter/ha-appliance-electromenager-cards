@@ -4803,6 +4803,16 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  c=card('nas',{model:'generic_12',...Object.fromEntries(Array.from({length:12},(_,i)=>['entity_drive_'+(i+1),'sensor.d3']))},hs);ok('nas 12 disks: smaller text so that 12/12 fits in the tile (#1148)',c.sr.querySelector('.tile[data-k="disks"]').classList.contains('long')&&c.sr.querySelector('.tile[data-k="disks"] .v').textContent.startsWith('12/12'));
  const ed=document.createElement('appliance-nas-card-editor');ed.hass=hassOf([],"en");ed.setConfig({type:'custom:appliance-nas-card',model:'synology_ds2419'});const names=ed._form.schema.flatMap(s=>s.schema||[s]).map(s=>s.name);
  ok('nas editor: 12 disks and their temperatures (#1148)',names.includes('entity_drive_12')&&names.includes('entity_drive_12_temp')&&!names.includes('entity_drive_13'));}
+// IKEA VARMBLIXT connectée : photo teintée par la lampe (#1150)
+{const cfg={entity:'light.v',model:'ikea_varmblixt',color_palette:true,animations:false},A={supported_color_modes:['color_temp','xy'],min_color_temp_kelvin:2200,max_color_temp_kelvin:6500};
+ const c=card('desk-lamp',cfg,[mk('light.v','off',A)]),P=c.sr.querySelector('ha-card'),v=k=>P.style.getPropertyValue(k),I=c.sr.querySelector('.uph.hue img.off');
+ ok('varmblixt: photo and glass mask, off (#1150)',!!I&&/^data:image\/webp|\.webp$/.test(I.getAttribute('src'))&&/url\(/.test(c.sr.querySelector('.hw').style.getPropertyValue('--m'))&&!c.sr.querySelector('.stage svg')&&Number(v('--b'))===0);
+ c.el.hass=hassOf([mk('light.v','on',{...A,color_mode:'xy',rgb_color:[255,80,40],brightness:128})]);
+ ok('varmblixt: colour and brightness of the light (#1150)',v('--lc')==='rgb(255,80,40)'&&v('--b')==='0.502',v('--lc')+' '+v('--b'));
+ const h=hassOf([mk('light.v','on',{...A,brightness:255})]);c.el.hass=h;c.sr.querySelector('[data-a="color"]').click();const sw=c.sr.querySelectorAll('#ltpal button[data-sw]');sw[sw.length-1].click();
+ ok('varmblixt: palette sets the colour (#1150)',sw.length===9&&h.calls.length===1&&h.calls[0][1]==='turn_on'&&h.calls[0][2].rgb_color.length===3,sw.length+' '+JSON.stringify(h.calls));
+ const opts=k=>{const e=document.createElement('appliance-'+k+'-card-editor');e.hass=hassOf([],'en');e.setConfig({type:'custom:appliance-'+k+'-card'});return((e._form.schema.find(s=>s.name==='model')||{selector:{select:{options:[]}}}).selector.select.options).map(o=>o.value);};
+ ok('varmblixt: offered in the desk lamp editor only (#1150)',opts('desk-lamp').includes('ikea_varmblixt')&&opts('desk-lamp').includes('hue_go_white')&&!opts('floor-lamp').includes('ikea_varmblixt'));c.el.remove();}
 // devise des coûts : celle de Home Assistant, avec son symbole (#1071)
 {
  const all=['sliding-gate','swing-gate','barrier','garage-door','diesel-heater','fan-heater','gas-boiler','heated-blanket','inflatable-spa','jacuzzi','oil-furnace','portable-ac','water-pump','sauna','underfloor-heating','electric-meter','gas-meter','water-meter','pellet-boiler','ev-charger','water-valve','energy-monitor','tankless-water-heater','oven-hob','solarbank','aquarium','linky'];
