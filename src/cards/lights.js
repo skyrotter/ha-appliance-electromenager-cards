@@ -74,6 +74,7 @@ svg{display:block;width:100%;height:auto;overflow:visible}
 /* curseur de luminosité (brightness_slider) : posé dans la scène, sous l'ampoule, sans tuile en plus (gagne en hauteur) */
 .sb{position:absolute;left:8%;right:8%;bottom:6px;display:none;align-items:center;gap:6px;padding:2px 9px;border-radius:12px;background:rgba(255,255,255,.14);backdrop-filter:blur(3px);cursor:default}
 .stage.hasbs .sb{display:flex}
+.stage.hasbs:not(.sbl):not(.sbr) .hue-go-table{transform:translateX(14px) scale(.86)}
 .sb .bs{flex:1 1 auto;min-width:0;margin:0;height:20px;accent-color:var(--lt-ok);cursor:pointer}
 .sb .sv{flex:none;min-width:32px;text-align:right;font:600 11px/1 var(--paper-font-body1_-_font-family,Roboto,sans-serif);color:#fff}
 .sb.dim{opacity:.6}.sb.dim .bs{accent-color:#9aa0a6}
@@ -357,6 +358,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     ['desk_lamp', 'hue_signe_table', 'Philips Hue Signe Gradient Table'],
     ['desk_lamp', 'hue_bloom', 'Philips Hue Bloom'],
     ['desk_lamp', 'hue_go', 'Philips Hue Go'],
+    ['desk_lamp', 'hue_go_table', 'Philips Hue Go portable table lamp'],
   ].flatMap(([kind, id, label]) => (id === 'hue_go' ? ['white'] : ['black', 'white'])
     .map((finish) => ({ kind, id, label, finish, value: id + '_' + finish })));
 
@@ -380,6 +382,39 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
        <rect x="${100-r}" y="${top}" width="${r*1.6}" height="${y-top}" fill="#d5d7db"/>
        <rect class="lit" x="${100-r}" y="${top}" width="${r*1.6}" height="${y-top}" fill="url(#hue-core)"/>
        <path class="lit beam lcs" d="M100 ${top}V${y}" stroke-width="11" filter="url(#ltsoft)" style="--k:.55"/></g>`;
+    }
+    // Hue Go portable table lamp (#1150) : seul le bord inférieur diffuse la lumière.
+    // La Go en forme de bol conserve son dessin et sa clé hue_go_white.
+    if (m.id === 'hue_go_table') {
+      const grip = white ? '#92b1a6' : '#61636a';
+      const rim = 'M71 53Q100 56 129 53L130 58Q100 62 70 58Z';
+      return `<g class="hue-go-table">${base}
+       <defs>
+        <linearGradient id="go-shade">
+         <stop stop-color="${ink}"/><stop offset=".27" stop-color="${edge}"/>
+         <stop offset=".72" stop-color="${white ? '#d7dbe0' : '#1a1c21'}"/><stop offset="1" stop-color="${ink}"/>
+        </linearGradient>
+        <linearGradient id="go-grip">
+         <stop stop-color="${grip}"/><stop offset=".35" stop-color="color-mix(in srgb,${grip} 70%,white)"/>
+         <stop offset="1" stop-color="color-mix(in srgb,${grip} 72%,black)"/>
+        </linearGradient>
+       </defs>
+       <ellipse class="lit halo" cx="100" cy="66" rx="69" ry="47" fill="url(#hue-falloff)" style="--k:.65"/>
+       <path class="lit beam" d="M72 57H128L180 154H20Z" fill="url(#ltcone)" filter="url(#ltsoft)" style="--k:.72"/>
+       <ellipse class="lit" cx="100" cy="154" rx="95" ry="24" fill="url(#hue-falloff)" style="--k:.78"/>
+       <path d="M69 154Q76 164 81 165Q100 169 119 165Q124 164 131 154Z" fill="#16171b"/>
+       <ellipse cx="100" cy="154" rx="31" ry="7" fill="url(#hue-coat)"/>
+       <ellipse cx="100" cy="152" rx="31" ry="7" fill="${white ? '#eceef1' : '#303238'}"/>
+       <ellipse class="lit lcf" cx="100" cy="152" rx="31" ry="7" style="--k:${white ? .45 : .22}"/>
+       <path d="M96.5 57h7v94q-3.5 2-7 0Z" fill="url(#hue-coat)"/>
+       <rect x="95.7" y="73" width="8.6" height="32" rx="1.2" fill="url(#go-grip)"/>
+       <path class="lit" d="M96.5 58h7v93h-7Z" fill="url(#ltcone)" style="--k:.85"/>
+       <path d="M79 13C80 9 120 9 121 13L129 54Q100 57 71 54Z" fill="url(#go-shade)" stroke="${edge}" stroke-width=".45"/>
+       <path d="${rim}" fill="url(#ltdiff)"/>
+       <path class="lit lcf" d="${rim}" filter="url(#ltsoft)"/>
+       <path class="lit" d="${rim}" fill="url(#hue-core)"/>
+       <path class="lit" d="M71 57.7Q100 61.5 129 57.7" fill="none" stroke="white" stroke-width="1" style="--k:.8"/>
+      </g>`;
     }
     const go = m.id === 'hue_go';
     return `<g class="${go ? 'hue-go' : 'hue-bloom'}">${base}
@@ -543,6 +578,12 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
   const RING_CSS = RK.css + `.rk-eye{fill:#35b4ff;opacity:0;transition:opacity .4s}.moving .rk-eye{opacity:.8;animation:rkpulse .8s infinite}.moving .rk-w{opacity:.65;animation:rkwave 1.5s ease-out infinite}`;
 
   class ApplianceLightCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        _: 'power energy', entity: 'light:main|light+one;light+one',
+      };
+    }
 
     // config exposée sous le nom standard : card-mod (findConfig) lit node.config / node._config
 
@@ -809,6 +850,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       this._form.hass = this._hass;
       this._form.data = this._c;
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         { name: 'labels', selector: { object: {} } },
         ...(LAMPS.some((m) => m.kind === this.kind) ? [{ name: 'model', selector: { select: { mode: 'dropdown', options: [
@@ -857,6 +899,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
           bool('show_status'), bool('compact', false), bool('show_controls'), bool('show_button_labels'), bool('show_brightness'), bool('show_power'), bool('show_energy'), bool('animations'),
         ] },
       ];
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => window.applianceEditorLabel(s.name === 'model' ? (this.kind === 'garden_spotlight' ? 'door_model' : ['desk_lamp', 'floor_lamp'].includes(this.kind) ? 'mini_pc_model' : 'bulb_model') : RK.label(s.name, 1), this._hass);
     }
   }

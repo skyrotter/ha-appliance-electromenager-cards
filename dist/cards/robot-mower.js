@@ -249,11 +249,19 @@ const ICONS_MOW = {
 
 // Logique commune (états, services, stats) — le dessin est dans la carte « seule » ci-dessous
 class ApplianceRobotMowerCard extends HTMLElement {
+  // option `device` (see core/device.js)
+  static get deviceRules() {
+    return {
+      _: 'battery', entity: 'lawn_mower', entity_area: 'sensor:stats_area_mower!total', entity_time: 'sensor:stats_time!total', entity_next_start: 'sensor:next_start_timestamp',
+      entity_blade: 'sensor:cutting_blade_usage_time|lifespan_blade', entity_status: 'sensor:mode', entity_error: 'sensor:error', entity_zone: 'sensor:work_area',
+    };
+  }
   static getStubConfig(hass) { return { entity: Object.keys((hass && hass.states) || {}).find((i) => i.startsWith('lawn_mower.')) || '' }; }
 
   static getConfigForm() {
     return {
       schema: [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'entity', required: true, selector: { entity: { domain: ['lawn_mower', 'vacuum'] } } },
         { name: 'name', selector: { text: {} } },
         { name: 'model', selector: { select: { mode: 'dropdown', options: [
@@ -293,6 +301,7 @@ class ApplianceRobotMowerCard extends HTMLElement {
         ...(window.applianceControlFields || []), // extra_controls (#1027)
         window.applianceLanguageField(I18N_MOW),
       ],
+      computeHelper: (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help') : undefined),
       computeLabel: (s) => {
         const own = { entity_progress: 'progress', entity_zone: 'zone', entity_charging: 'charging', entity_leaving: 'leaving' }[s.name];
         return own ? (I18N_MOW[lang()] || I18N_MOW.en)[own] || I18N_MOW.en[own] : window.applianceEditorLabel(s.name === 'model' ? 'mini_pc_model' : s.name);
@@ -302,7 +311,7 @@ class ApplianceRobotMowerCard extends HTMLElement {
 
   setConfig(config) {
     if (window.applianceSize) window.applianceSize(this, config);
-    if (!config.entity) throw new Error('entity (lawn_mower.xxx) requise');
+    if (!config.entity && !(config.device && config.device.length)) throw new Error('entity (lawn_mower.xxx) requise');
     this._config = { show_battery: true, show_area: true, show_time: true, show_next: true, show_status: true,
       show_blade: true, show_buttons: true, ...config };
     this._built = false; this._build();

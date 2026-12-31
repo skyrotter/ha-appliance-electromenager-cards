@@ -69,6 +69,8 @@ Each unit accepts `name`, `battery`, `model`, `expansion` / `entity_expansion`, 
 
 ## Options
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_soc`, `entity_solar`, `entity_output`, `entity_battery_power`, `entity_home`, `entity_third_party`, `entity_daily_yield`, `entity_total_yield`, `entity_forecast`, `entity_capacity`, `entity_expansion`, `entity_mode`, `entity_savings`, `entity_co2`, `entity_error`, `entity_cloud`, `entity_ac_socket`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 | Option | Default | Role |
 |---|---|---|
 | `model` | `solarbank3` | Photo version: `solarbank2` (Solarbank 2 Pro + BP1600), `solarbank3` (Solarbank 3 Pro + BP2700) `solarbank4` (Solarbank 4 Pro + BP5000) or `solarbank_max` (Solarbank Max AC, 7 kWh, + BP7000 of 7 kWh each, up to 5). The screen of the Solarbank 4 Pro and Max AC shows the live solar input, charge and output |

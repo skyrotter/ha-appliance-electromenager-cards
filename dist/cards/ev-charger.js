@@ -262,6 +262,14 @@ const EVX_CSS = `
 `;
 
 class ApplianceEvChargerCard extends HTMLElement {
+  // option `device` (see core/device.js)
+  static get deviceRules() {
+    return {
+      entity_power: 'sensor@power:charging_power|charge_power;$power', entity_status: 'sensor:charger_status|status_description|status|cp_state|vehicle_status|state!connection|network|wifi',
+      entity_plugged: 'binary_sensor@plug;binary_sensor:vehicle_connected|vehicle|connected', entity_car_soc: 'sensor:vehicle_soc|state_of_charge', entity_session_miles: 'sensor:added_range',
+      entity_cost: 'sensor:session_cost;$cost',
+    };
+  }
   static getStubConfig(hass) {
     // borne : puissance dont le nom évoque une borne / wallbox
     const S = (hass && hass.states) || {}, ids = Object.keys(S).filter((i) => i.startsWith('sensor.') && /charger|wallbox|borne|evse|zappi|easee|_ev_/i.test(i)), dc = (i) => (S[i].attributes || {}).device_class;
@@ -271,6 +279,7 @@ class ApplianceEvChargerCard extends HTMLElement {
   static getConfigForm() {
     return {
       schema: [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
@@ -316,6 +325,7 @@ class ApplianceEvChargerCard extends HTMLElement {
         ...(window.applianceControlFields || []), // extra_controls (#1027)
         window.applianceLanguageField(I18N_EV),
       ],
+      computeHelper: (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help') : undefined),
       computeLabel: (s) => window.applianceEditorLabel(s.name),
     };
   }

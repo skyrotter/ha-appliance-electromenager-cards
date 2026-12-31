@@ -16,6 +16,13 @@ const lang = (h, cfg) => window.applianceLang(I18N_LINKY, cfg, h);
 const PHASE_COLORS = ['#1e88e5', '#8e24aa', '#00897b'];
 
 class ApplianceLinkyCard extends HTMLElement {
+  // option `device` (see core/device.js)
+  static get deviceRules() {
+    return {
+      _: 'cost', entity_power: 'teleinfo.sensor@apparent_power+one', entity_active_power: '$power', entity_hp: 'sensor:peak_index!off|day|mobile', entity_hc: 'sensor:off_peak_index!day',
+      entity_tariff: 'sensor:current_tariff_period',
+    };
+  }
   static getStubConfig(hass) {
     // entités Linky (intégrations Linky / téléinfo) : puissance apparente, index HP / HC
     const ids = Object.keys((hass && hass.states) || {}).filter((i) => i.startsWith('sensor.') && /linky|teleinfo|tic/i.test(i));
@@ -26,6 +33,7 @@ class ApplianceLinkyCard extends HTMLElement {
   static getConfigForm() {
     return {
       schema: [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
@@ -62,6 +70,7 @@ class ApplianceLinkyCard extends HTMLElement {
         ...(window.applianceControlFields || []), // extra_controls (#1027)
         window.applianceLanguageField(I18N_LINKY),
       ],
+      computeHelper: (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help') : undefined),
       computeLabel: (s) => window.applianceEditorLabel(s.name),
     };
   }

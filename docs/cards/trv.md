@@ -4,6 +4,8 @@
 
 It works with the `climate` entity of any smart radiator valve (Zigbee2MQTT, ZHA, Tado, Netatmo, Danfoss Ally, Aqara…).
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_humidity`, `entity_battery`, `entity`, `entity_window`, `entity_valve_position`, `entity_child_lock`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 | Option | What it does |
 |---|---|
 | `entity` | the `climate` entity of the valve: current temperature, target, `hvac_action`, `hvac_modes` |

@@ -8,6 +8,8 @@ A wall light switch (rocker on a plate) for anything you just turn on and off wi
 
 Only `entity` is needed.
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_power`, `entity`. Here the main entity can be the switch of that device, since the card is about it. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 | Option | What it does |
 |---|---|
 | `entity` | the switch: `switch`, `input_boolean`, `light`, `fan`, `climate`, `binary_sensor`. Tapping the rocker or the **Turn on / Turn off** button toggles it. The tile **On for / Off for** shows the time since its last change |

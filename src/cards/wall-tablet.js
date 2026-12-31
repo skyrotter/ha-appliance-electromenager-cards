@@ -110,6 +110,12 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     ['ram', 'mdi:memory', 'entity_ram', 'show_ram'], ['uptime', 'mdi:timer-outline', 'entity_uptime', 'show_uptime'], ['power', 'mdi:flash', 'entity_power', 'show_power'], ['energy', 'mdi:lightning-bolt-circle', 'entity_energy', 'show_energy']];
 
   class ApplianceWallTabletCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        _: 'battery power energy', entity_brightness: 'number:screen_brightness',
+      };
+    }
     get _config() { return this._c; }
     static getConfigElement() { return document.createElement(TAG + '-editor'); }
     static getStubConfig(hass) {
@@ -252,6 +258,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const bool = (name, def = true) => ({ name, selector: { boolean: {} }, default: def });
       this._form.hass = this._hass; this._form.data = { ...this._c };
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } }, { name: 'labels', selector: { object: {} } },
         { name: 'orientation', default: 'landscape', selector: { select: { mode: 'dropdown', options: ['landscape', 'portrait'].map((value) => ({ value, label: T[window.applianceLang(T, this._c, this._hass)]['o_' + value] || value })) } } },
         ent('entity_screen', ['binary_sensor', 'switch', 'input_boolean', 'sensor', 'light']), ent('entity_screen_on', ['button', 'input_button', 'script', 'automation']), ent('entity_screen_off', ['button', 'input_button', 'script', 'automation']), ent('entity_wallpaper', ['switch', 'input_boolean', 'binary_sensor']),
@@ -267,6 +274,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_status'), bool('compact', false), bool('show_controls'), bool('show_clock'), ...TILES.map(([, , , o]) => bool(o)), bool('animations')] },
       ];
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => { const l = window.applianceLang(T, this._c, this._hass); return T[l][`f_${s.name}`] ?? T.en[`f_${s.name}`] ?? window.applianceEditorLabel(s.name, this._hass); };
     }
   }

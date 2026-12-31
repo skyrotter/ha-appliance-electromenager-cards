@@ -4,6 +4,8 @@
 
 `custom:appliance-ceiling-fan-card`: a ceiling fan with four wooden blades seen in perspective, the motor housing, a glass light and two pull chains. Three speeds like the pedestal fan (`fan` entity `percentage`, or power: `threshold` 5 W, `mid_threshold` 30 W, `high_threshold` 40 W): the blades turn faster, air flows down and the chains sway. With a `light` entity the glass glows and lights the room below, even when the blades are stopped (status "Lights only").
 
+`device`: choose the device (or several) and the card finds the entities by itself: `power`, `energy`, `cost`, `entity`, `light`. Never filled by itself, because it can switch, open or restart something: `switch`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 ```yaml
 type: custom:appliance-ceiling-fan-card
 entity: fan.living_room_ceiling   # or power: sensor.ceiling_fan_power

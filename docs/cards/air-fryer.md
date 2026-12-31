@@ -8,6 +8,8 @@ A black dual-basket air fryer with its touch panel and two stainless drawers wit
 - **Finished**: `End` in green on the display (with a status entity reporting `finished`), food golden brown.
 - Designed for a simple smart plug (power + energy), works with a connected air fryer too.
 
+`device`: choose the device (or several) and the card finds the entities by itself: `power`, `energy`, `cost`, `temperature`, `entity`, `remaining`. Never filled by itself, because it can switch, open or restart something: `switch`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 ```yaml
 type: custom:appliance-air-fryer-card
 entity: switch.airfryer_plug        # optional: the plug

@@ -4,6 +4,8 @@ Animated supply air purifier (breezer) with intake damper, HEPA filter, PTC inta
 
 ## Example configuration
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_humidity`, `entity_energy`, `entity_power`, `entity_status`, `entity_outdoor_temp`, `entity_temp`, `entity_co2`, `entity_pm25`, `entity_filter`. Never filled by itself, because it can switch, open or restart something: `entity_switch`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 ```yaml
 type: custom:appliance-breezer-card
 name: Living room breezer

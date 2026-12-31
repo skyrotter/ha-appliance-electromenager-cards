@@ -152,6 +152,18 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
   const SHOW = ['show_status', 'show_power', 'show_heat', 'show_cop', 'show_temps', 'show_source', 'show_flow_rate', 'show_energy', 'show_scop', 'animations'];
 
   class ApplianceWaterHeatPumpCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        _: 'energy', entity_status: 'climate;sensor:heat_pump_state', entity_power: 'sensor@power:power_input;sensor@power!output|heat|energy|production|produced|compressor_power|apparent|reactive|max|min+one',
+        entity_heat_power: 'sensor@power:power_output', entity_cop: 'sensor:cop',
+        entity_flow_temp: 'sensor:water_outlet_temperature|secondary_circuit_supply_temperature|flow_temperature|supply_temperature!primary|target|set|boiler',
+        entity_return_temp: 'sensor:water_inlet_temperature|secondary_circuit_return_temperature|return_temperature!primary|boiler', entity_flow_rate: 'sensor:central_heating_flow_volume',
+        entity_source_in_temp: 'sensor:primary_circuit_supply_temperature', entity_source_out_temp: 'sensor:primary_circuit_return_temperature',
+        entity_buffer_temp: 'sensor:buffer_top_temperature|mixing_tank_temperature', entity_energy: 'sensor@energy:electricity_used|energy_consumed;$energy',
+        entity_heat_energy: 'sensor@energy:energy_output', entity_compressor: 'binary_sensor:compressor',
+      };
+    }
 
     // config exposée sous le nom standard : card-mod (findConfig) lit node.config / node._config
 
@@ -170,6 +182,7 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
       const RELAY = ['binary_sensor', 'switch', 'input_boolean', 'sensor'];
       return {
         schema: [
+          { name: 'device', selector: { device: { multiple: true } } },
           { name: 'name', selector: { text: {} } },
           { name: 'labels', selector: { object: {} } },
           { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
@@ -197,6 +210,7 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
           ...window.applianceActionFields,
           window.applianceLanguageField(T),
         ],
+        computeHelper: (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help') : undefined),
         computeLabel: (s) => window.applianceEditorLabel(s.name),
       };
     }

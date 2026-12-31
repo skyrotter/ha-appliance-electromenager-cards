@@ -33,6 +33,8 @@ A white PVC front door, service door or window seen in 3/4 view, with the openin
 
 With `model: double_window` and one sensor, both leaves open together. With one sensor per leaf, `side: left` or `side: right` tells which leaf each one watches, and only that leaf opens. A single sensor with a `side` opens only its leaf. Once one sensor has a `side`, the main sensor without a `side` counts as the right leaf.
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_battery`, `entity`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 ```yaml
 type: custom:appliance-door-sensor-card
 model: double_window

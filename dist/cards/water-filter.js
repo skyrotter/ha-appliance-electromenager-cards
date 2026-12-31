@@ -61,6 +61,13 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
   const lvl = (pct, soon, repl) => (isNaN(pct) ? 0 : pct <= repl ? 2 : pct <= soon ? 1 : 0);
 
   class ApplianceWaterFilterCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        entity_filter: 'sensor:cart1|water_filter_1_remain_percent', entity_filter_2: 'sensor:cart2|water_filter_2_remain_percent', entity_filter_3: 'sensor:cart3|water_filter_3_remain_percent',
+        entity_flow: 'sensor@volume_flow_rate:current_flow_rate', entity_today: 'sensor@water:water_used_today',
+      };
+    }
     get _config() { return this._c; }
     static getConfigElement() { return document.createElement(TAG + '-editor'); }
     static getStubConfig(hass) {
@@ -229,6 +236,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const num = (name, def, min, max, unit) => ({ name, default: def, selector: { number: { min, max, step: 1, mode: 'box', ...(unit ? { unit_of_measurement: unit } : {}) } } });
       this._form.hass = this._hass; this._form.data = { ...this._c };
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } }, ...(window.applianceLgForm ? window.applianceLgForm('water_filter') : []), { name: 'labels', selector: { object: {} } },
         { name: 'stages', default: 3, selector: { number: { min: 1, max: 3, step: 1, mode: 'slider' } } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
@@ -248,6 +256,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_status'), bool('compact', false), bool('show_buttons'), bool('animations'), ...TILES.map(([, , o]) => bool(o))] },
       ];
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => this._lbl(`f_${s.name}`, s.name);
     }
     _lbl(k, name) { const l = window.applianceLang(T, this._c, this._hass); return T[l][k] ?? T.en[k] ?? (name ? window.applianceEditorLabel(name, this._hass) : k); }

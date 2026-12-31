@@ -12,6 +12,8 @@ Buttons: on/off, target − / +, mode.
 
 ## Options
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_power`, `entity_energy`, `entity_cost`, `entity`, `entity_tank`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 - `entity`: `climate`, `switch` or `input_boolean`
 - `entity_temperature` (sensor), `entity_target` (number), `entity_fan`, `entity_timer`, `entity_tank` (binary sensor: full, or level in %), `entity_power` (sensor), `entity_energy` (sensor, daily kWh), `entity_cost` (sensor)
 - `price_per_kwh`: price of the kWh (number or entity) to compute the cost from `entity_energy`; `currency` (default: the currency of Home Assistant)

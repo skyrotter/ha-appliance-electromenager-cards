@@ -11,6 +11,8 @@ A black glass cooktop with four zones, a saucepan on the front-left zone and a f
 
 ⚠️ A cooktop is wired on a dedicated 20–32 A circuit, **never on a smart plug**. Measure it with a DIN-rail energy meter or a CT clamp at the electrical panel.
 
+`device`: choose the device (or several) and the card finds the entities by itself: `power`, `energy`, `cost`, `entity`, `zone_1` to `zone_4`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 ```yaml
 type: custom:appliance-hob-card
 power: sensor.cooktop_power      # from a DIN-rail meter or CT clamp

@@ -165,6 +165,14 @@ svg{display:block;width:100%;max-width:calc(200px * var(--illus-scale,1));height
   const TILES = [['since', 'mdi:clock-outline', 'show_since'], ['co_level', 'mdi:molecule-co', 'show_co'], ['battery', 'mdi:battery', 'show_battery'], ['temperature', 'mdi:thermometer', 'show_temperature'], ['level', 'mdi:gauge', 'show_level']];
 
   class ApplianceSmokeDetectorCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        _: 'battery temperature', entity_smoke: 'binary_sensor@smoke!interconnected;binary_sensor@gas;event:alarm;sensor:gas_detected',
+        entity_co: 'binary_sensor@carbon_monoxide!interconnected;sensor@carbon_monoxide', entity_test: 'binary_sensor:test_in_progress', entity_level: 'sensor:gas_concentration',
+        entity_operation: 'sensor:self_test', entity_fault: 'binary_sensor:hardware_fault',
+      };
+    }
 
     // config exposée sous le nom standard : card-mod (findConfig) lit node.config / node._config
 
@@ -372,6 +380,7 @@ svg{display:block;width:100%;max-width:calc(200px * var(--illus-scale,1));height
       this._form.hass = this._hass;
       this._form.data = this._c;
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: 'cylinder', label: tr.model_cylinder }, { value: 'round', label: tr.model_round }, { value: 'plug', label: tr.model_plug || T.en.model_plug }, ...RK.models(RINGS)] } } },
         { name: 'detector', selector: { select: { mode: 'dropdown', options: [{ value: 'smoke', label: tr.name }, { value: 'gas', label: tr.gas_name || T.en.gas_name }] } } },
@@ -402,6 +411,7 @@ svg{display:block;width:100%;max-width:calc(200px * var(--illus-scale,1));height
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_status'), bool('show_offline_time'), bool('show_since'), bool('show_co'), bool('show_battery'), bool('show_temperature'), bool('show_level'), bool('show_buttons'), bool('animations')] },
       ].filter(Boolean);
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => window.applianceEditorLabel(RK.label(s.name), this._hass);
     }
   }

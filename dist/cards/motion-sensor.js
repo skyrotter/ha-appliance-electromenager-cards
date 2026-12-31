@@ -228,6 +228,12 @@ ha-card{--p:4.8s}ha-card.motion{--p:1.15s}ha-card.recent{--p:6s}
   const TILES = [['battery', 'mdi:battery', 'show_battery'], ['since', 'mdi:clock-outline', 'show_since'], ['lux', 'mdi:brightness-5', 'show_lux'], ['temp', 'mdi:thermometer', 'show_temp']];
 
   class ApplianceMotionSensorCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        _: 'battery temperature', entity: 'binary_sensor@motion;binary_sensor@occupancy;binary_sensor@presence', entity_illuminance: 'sensor@illuminance',
+      };
+    }
     get _config() { return this._c; } // nom standard lu par card-mod
     static getConfigElement() { return document.createElement(TAG + '-editor'); }
     static getStubConfig(hass) {
@@ -239,7 +245,7 @@ ha-card{--p:4.8s}ha-card.motion{--p:1.15s}ha-card.recent{--p:6s}
     }
     setConfig(c) {
       if (window.applianceSize) window.applianceSize(this, c);
-      if (!c || typeof c !== 'object' || !c.entity) throw new Error('entity is required');
+      if (!c || typeof c !== 'object' || (!c.entity && !(c.device && c.device.length))) throw new Error('entity is required');
       this._c = { model: 'room', recent_motion_minutes: 10, battery_low: 20, show_status: true, show_battery: true, show_since: true, show_lux: true, show_temp: true, ...c };
       this._built = false;
       if (this._hass) this._render();
@@ -359,6 +365,7 @@ ha-card{--p:4.8s}ha-card.motion{--p:1.15s}ha-card.recent{--p:6s}
       this._form.hass = this._hass;
       this._form.data = this._c;
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: 'room', label: tr.model_room }, { value: 'aqara', label: tr.model_aqara }, { value: 'luminea', label: tr.model_luminea }, { value: 'wall', label: tr.model_wall }, { value: 'radar', label: tr.model_radar }, { value: 'ceiling', label: tr.model_ceiling }, ...RK.models(RINGS)] } } },
         ...RK.finish(RINGS, this._c),
@@ -381,6 +388,7 @@ ha-card{--p:4.8s}ha-card.motion{--p:1.15s}ha-card.recent{--p:6s}
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_status'), bool('show_battery'), bool('show_since'), bool('show_lux'), bool('show_temp'), bool('animations')] },
       ];
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => window.applianceEditorLabel(s.name === 'model' ? 'door_model' : RK.label(s.name), this._hass);
     }
   }

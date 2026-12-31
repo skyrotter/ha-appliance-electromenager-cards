@@ -4,6 +4,8 @@
 
 The two drawings are those of the [Oven](../configuration.md#type-specific-options) and [Cooktop](hob.md) cards, reused as they are: they are animated **together** as soon as the power goes above the threshold (the oven heats, the hob zones glow). Under the drawings, a common **power**, **energy** and **cost**.
 
+`device`: choose the device (or several) and the card finds `power`, `energy` and `cost` by itself. A single device (a range) also drives both drawings: oven status and temperature, cooking zones. For an oven and a hob that are two devices, give each its own: `oven: { device: … }` and `hob: { device: … }`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 ```yaml
 type: custom:appliance-oven-hob-card
 name: Kitchen

@@ -7,6 +7,8 @@ Water flows in a loop on the drawing: from the pool, through the pre-filter (wat
 - The display shows the rpm, the % or the power.
 - `runtime`: filtration time today, e.g. a `history_stats` sensor:
 
+`device`: choose the device (or several) and the card finds the entities by itself: `power`, `energy`, `cost`, `temperature`, `ph`, `orp`, `tds`, `salt`, `chlorine`, `pressure`. Never filled by itself, because it can switch, open or restart something: `switch`, `switch_ph_plus`, `switch_ph_minus`, `switch_electrolysis`, `switch_heat_pump`, `switch_shower`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 ```yaml
 sensor:
   - platform: history_stats

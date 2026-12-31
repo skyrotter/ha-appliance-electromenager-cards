@@ -10,6 +10,8 @@ Every entity is optional. Without a status entity, the state is deduced from the
 
 ## Options
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_power`, `entity_energy`, `entity_cost`, `entity_status`, `entity_flame`, `entity_temp`, `entity_room_temp`, `entity_flue_temp`, `entity_pressure`, `entity_modulation`, `entity_burner_hours`, `entity_burner_starts`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 Every value tile can be hidden with its `show_…` option, and `language` forces the language. Temperatures follow `temperature_unit: C|F`, otherwise the unit of Home Assistant.
 
 - `entity_status` (climate or text: ignition / heating / purge / standby / off / fault…)

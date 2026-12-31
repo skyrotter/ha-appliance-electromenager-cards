@@ -10,6 +10,8 @@ Buttons: **Feed**, LED indicator, child lock. A click on the Mode tile switches 
 
 ## Options
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_feeding`, `entity_level`, `entity_portions`, `entity_weight`, `entity_planned`, `entity_error`, `entity_desiccant`, `entity_last_feed`, `entity_child_lock`, `entity_led`. Never filled by itself, because it can switch, open or restart something: `entity_schedule`, `entity_desiccant_reset`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 - `entity_feed` (select, button or switch: the Zigbee2MQTT `feed` entity; or a `text` entity that takes an amount), `feed_option` (option sent to a select, default `start`), `feed_amount` (grams written in a `text` entity, default 10)
 - `entity_feeding` (binary sensor: feeding in progress), `entity_planned` (grams planned today: the Weight tile shows dispensed / planned and the bowl fills accordingly), `entity_schedule` (switch: feeding schedule button), `entity_desiccant_reset` (button, asks for confirmation)
 - `entity_portions` (`portions_per_day`), `entity_weight` (`weight_per_day`), `entity_serving` (`serving_size`, number), `entity_portion_weight` (`portion_weight`, number), `entity_source` (`feeding_source`)

@@ -8,6 +8,8 @@
 - **Standby** (below `standby_threshold`, empty charger) and **Off** (switch off).
 - Optional `battery_level` (%): the gauge shows the real level (25 % per LED, the next one blinks), a progress bar and a Battery chip are added, and the battery counts as charged from `full_level` (100 % by default).
 
+`device`: choose the device (or several) and the card finds the entities by itself: `power`, `energy`, `cost`, `battery_level`. Never filled by itself, because it can switch, open or restart something: `switch`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 ```yaml
 type: custom:appliance-tool-charger-card
 power: sensor.workshop_charger_power

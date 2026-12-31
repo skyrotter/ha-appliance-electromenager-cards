@@ -240,6 +240,14 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
   };
 
   class ApplianceWaterSoftenerCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        entity_flow: 'sensor@volume_flow_rate:current_flow_rate|water_flow!peak', entity_capacity: 'sensor@water:capacity_remaining|water_available',
+        entity_salt: 'sensor:salt_level_percentage|salt_left_side_percentage', entity_salt_days: 'sensor:days_until_out_of_salt', entity_today: 'sensor@water:water_used_today',
+        entity_regen_days: 'sensor:days_since_last_recharge', entity_last_regen: 'sensor:last_recharge_date', entity: 'sensor:recharge_status',
+      };
+    }
     get _config() { return this._c; }
     static getConfigElement() { return document.createElement(TAG + '-editor'); }
     static getStubConfig(hass) {
@@ -464,6 +472,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const bool = (name, def = true) => ({ name, selector: { boolean: {} }, default: def });
       this._form.hass = this._hass; this._form.data = { ...this._c };
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         { name: 'model', default: 'culligan', selector: { select: { mode: 'dropdown', options: ['culligan', 'generic', 'ecowater_evo'].map((value) => ({ value, label: this._lbl(`model_${value}`) })) } } },
         { name: 'labels', selector: { object: {} } },
@@ -486,6 +495,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         { name: 'tiles_order', selector: { object: {} } },
         { type: 'grid', name: '', schema: [bool('compact', false), bool('tiles_right', false), ...TILES.map(([, , o]) => bool(o)), bool('animations')] },
       ];
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => (s.name === 'model' ? this._lbl('f_model') : window.applianceEditorLabel(s.name, this._hass));
     }
     _lbl(k) { const l = window.applianceLang(T, this._c, this._hass); return T[l][k] ?? T.en[k] ?? k; }

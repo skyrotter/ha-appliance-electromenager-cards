@@ -7,6 +7,8 @@
 - Tiles: power, energy and cost if you give a smart plug with metering.
 - Options: `entity`, `switch`, `power`, `energy`, `cost`, `threshold`.
 
+`device`: choose the device (or several) and the card finds the entities by itself: `power`, `energy`, `cost`. Never filled by itself, because it can switch, open or restart something: `switch`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 ```yaml
 type: custom:appliance-airbowl-card
 name: Airbowl

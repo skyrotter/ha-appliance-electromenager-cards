@@ -323,6 +323,17 @@ ha-card .unit.uchg .gauge,ha-card .unit.udis .gauge{animation:sbpulse 2.4s ease-
 
   const Base = window.ApplianceStandaloneBase || HTMLElement;
   class ApplianceSolarbankCard extends Base {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        entity_soc: 'sensor@battery:state_of_charge;sensor@battery:state_of_charge_total', entity_solar: 'sensor@power:input_power|solar_power_total',
+        entity_output: 'sensor@power:ac_to_home_load;sensor@power:solarbank_output_power|output_power_total!dc|ac|device',
+        entity_battery_power: 'sensor@power:battery_power_signed|battery_power_signed_total', entity_home: 'sensor@power:home_load_power', entity_third_party: 'sensor@power:other_solar_power',
+        entity_daily_yield: 'sensor@energy:daily_solar_production', entity_total_yield: 'sensor@energy:total_output_energy', entity_forecast: 'sensor@energy:solar_forecast_today',
+        entity_capacity: 'number:battery_capacity', entity_expansion: 'sensor:sub_package_num', entity_mode: 'select:preset_usage_mode', entity_savings: 'sensor:total_saved_money',
+        entity_co2: 'sensor:total_co2_saving', entity_error: 'sensor:err_code', entity_cloud: 'sensor:status_desc', entity_ac_socket: 'sensor@power:ac_socket',
+      };
+    }
     get _config() { return this._c; }
     static getConfigElement() { return document.createElement(TAG + '-editor'); }
     static getStubConfig(hass) {
@@ -510,6 +521,7 @@ ha-card .unit.uchg .gauge,ha-card .unit.udis .gauge{animation:sbpulse 2.4s ease-
       this._form.hass = this._hass; this._form.data = { ...this._c };
       const tr = (k) => (T[window.applianceLang(T, this._c, this._hass)] || {})[k] ?? T.en[k] ?? k;
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         { name: 'style', selector: { select: { mode: 'dropdown', options: ['photo', 'illustration'].map((v) => ({ value: v, label: (T[window.applianceLang(T, this._c, this._hass)] || T.en)[`style_${v}`] || T.en[`style_${v}`] })) } } },
         { name: 'model', selector: { select: { mode: 'dropdown', options: Object.keys(MODELS).map((v) => ({ value: v, label: (T[window.applianceLang(T, this._c, this._hass)] || T.en)[`model_${v}`] || T.en[`model_${v}`] })) } } },
@@ -551,6 +563,7 @@ ha-card .unit.uchg .gauge,ha-card .unit.udis .gauge{animation:sbpulse 2.4s ease-
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('compact', false), bool('show_status'), bool('show_units'), ...TILES.map(([, , , o]) => bool(o)), bool('animations')] },
       ];
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => {
         const l = window.applianceLang(T, this._c, this._hass);
         return T[l]?.[`f_${s.name}`] ?? T.en[`f_${s.name}`] ?? window.applianceEditorLabel(s.name, this._hass);

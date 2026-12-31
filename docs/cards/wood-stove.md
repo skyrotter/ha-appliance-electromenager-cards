@@ -10,6 +10,8 @@ Every entity is optional. Without a phase entity, the state is deduced from the 
 
 ## Options
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_stove_phase`, `entity_stove_temp`, `entity_burn_level`, `entity_stove_door`. Never filled by itself, because it can switch, open or restart something: `entity_start_button`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 Every value tile can be hidden with its `show_…` option, and `language` forces the language. Temperatures follow `temperature_unit: C|F`, otherwise the unit of Home Assistant.
 
 - `entity_stove_phase`: phase of the stove (sensor, select). HWAM phases are recognised (`standby` → off, `ignition` / `start` → ignition, `burn` → burning, `glow` → embers), as well as common words in several languages (off, burning, embers, refill, overheat…).

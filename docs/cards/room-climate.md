@@ -44,6 +44,8 @@
 
 **Pop-up**: **24 h / 7 days / 30 days** and **Both / Temperature / Humidity**. It shows the current value, average, min and max, a graph with a tooltip (hover or touch), the min–max band and the ideal zone, the outdoor value as a dashed line, and a day-by-day summary over 7 days. **Compare** overlays the previous period (yesterday for 24 h) as dashed lines. 7 and 30 days are read from Home Assistant's long-term statistics (hourly mean / min / max, kept forever for sensors with a `state_class`), 24 h from the history; sensors without statistics fall back to the history.
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_humidity`, `entity_battery`, `entity_temperature`, `entity_climate`, `entity_window`, `entity_valve_position`, `entity_outdoor_temperature`, `entity_outdoor_humidity`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 | Option | What it does |
 |---|---|
 | `entity_temperature`, `entity_humidity` | room sensors (one of them is enough) |

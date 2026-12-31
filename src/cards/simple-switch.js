@@ -104,6 +104,12 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
   const ENT = { power: 'entity_power', since: 'entity', schedule: 'entity_schedule', next: 'entity_next' };
 
   class ApplianceSimpleSwitchCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        _: 'power', entity: '$relay',
+      };
+    }
     get _config() { return this._c; }
     static getConfigElement() { return document.createElement(TAG + '-editor'); }
     static getStubConfig(hass) {
@@ -233,6 +239,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const num = (name, min, max, step, unit) => ({ name, selector: { number: { min, max, step, mode: 'box', ...(unit ? { unit_of_measurement: unit } : {}) } } });
       this._form.hass = this._hass; this._form.data = { ...this._c };
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: '', label: (T[window.applianceLang(T, null, this._hass)] || T.en).name || T.en.name }, ...RK.models(RINGS)] } } },
         { name: 'labels', selector: { object: {} } },
@@ -251,6 +258,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         ...window.applianceActionFields,
         { type: 'grid', name: '', schema: [bool('compact', false), bool('show_status'), bool('show_buttons'), bool('show_led'), ...TILES.map(([, , o]) => bool(o)), bool('animations')] },
       ];
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => window.applianceEditorLabel(RK.label(s.name, 1), this._hass);
     }
   }

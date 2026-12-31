@@ -18,6 +18,8 @@ When the card is added from the card picker, the entities are found automaticall
 
 Tiles: water level, filter, water drunk today, last drink, cleaning, power, battery.
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_battery`, `entity_power`, `entity`, `entity_low_water`, `entity_filter`, `entity_drinking`, `entity_mode`, `entity_light`. Never filled by itself, because it can switch, open or restart something: `entity_filter_reset`, `entity_clean_reset`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 ```yaml
 type: custom:appliance-pet-fountain-card
 name: Fountain

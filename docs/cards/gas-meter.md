@@ -4,6 +4,8 @@
 
 Every sensor is optional:
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_cost`, `entity_index`, `entity_today`, `entity_leak`. Never filled by itself, because it can switch, open or restart something: `entity_valve`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 | Option | What it does |
 |---|---|
 | `entity_index` | total index, shown in the sensor's unit (`m³`, `kWh`, `ft³`…), no conversion |

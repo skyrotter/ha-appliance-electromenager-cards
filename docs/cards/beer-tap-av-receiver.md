@@ -2,6 +2,8 @@
 
 <p align="center"><img src="../beer-tap-av-receiver.gif" width="560" alt="Beer tap and AV receiver cards"></p>
 
+`device`: choose the device (or several) and the card finds the entities by itself: `power`, `energy`, `cost`, `temperature`, `entity` (beer tap); `power`, `energy`, `cost`, `entity` (av receiver). Never filled by itself, because it can switch, open or restart something: `switch`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 **Beer tap** (`custom:appliance-beer-tap-card`): a home draught machine with its keg window, chrome tap and a pint glass.
 - **Cooling** (above `threshold`, 30 W): snowflake pulsing, cold mist, condensation on the glass. **Ready** (plug on, below the threshold): full pint with rising bubbles.
 - **Pouring** (optional `pouring` sensor on): the handle tilts, beer flows and the glass fills up with its head.

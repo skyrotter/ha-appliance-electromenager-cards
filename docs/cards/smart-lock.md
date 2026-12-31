@@ -84,6 +84,8 @@ Not every lock reports every state: Schlage only reports locked, unlocked and ja
 
 Buttons **Lock / Unlock / Unlatch** (`lock.lock`, `lock.unlock`, `lock.open`, or `entity_unlatch` if set). Unlatch asks for a second click within 4 s (`confirm_open: false` to turn this off) and is only shown if the lock supports it. Optional **Lock 'n' Go** buttons. Tiles: battery (%, charging, critical), door sensor, last change.
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_battery`, `entity`, `entity_battery_charging`, `entity_battery_critical`, `entity_door`. Here the main entity can be the lock of that device, since the card is about it. Never filled by itself, because it can switch, open or restart something: `entity_unlatch`, `entity_lock_n_go`, `entity_lock_n_go_unlatch`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 ```yaml
 type: custom:appliance-smart-lock-card
 model: nuki_pro_5

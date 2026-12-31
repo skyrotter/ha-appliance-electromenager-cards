@@ -133,6 +133,13 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     ['jets', 'mdi:waves', 'entity_jets', ''], ['light', 'mdi:led-strip-variant', 'entity_light', '']];
 
   class ApplianceInflatableSpaCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        _: 'energy cost', entity_power: 'sensor@power!heater+one', entity_status: 'climate;water_heater', entity_temp: 'climate;water_heater', entity_target_temp: 'climate;water_heater', entity_light: 'light+one',
+        entity_ph: 'sensor@ph', entity_chlorine: 'sensor:freshwater_iq_chlorine|chlorine', entity_error: 'binary_sensor:error',
+      };
+    }
     get _config() { return this._c; }
     static getConfigElement() { return document.createElement(TAG + '-editor'); }
     static getStubConfig(hass) {
@@ -302,6 +309,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const tc = window.applianceTemp(this._hass, this._c), tr = (n, min, max, step) => ({ name: n, selector: { number: { ...tc.range(min, max), step, mode: 'box', unit_of_measurement: tc.unit } } });
       this._form.hass = this._hass; this._form.data = { ...this._c };
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
@@ -326,6 +334,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('compact', false), bool('show_status'), bool('show_buttons'), ...TILES.map(([, , o]) => bool(o)), bool('animations')] },
       ];
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => window.applianceEditorLabel(s.name, this._hass);
     }
   }

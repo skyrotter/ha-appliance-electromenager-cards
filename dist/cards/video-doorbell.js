@@ -353,6 +353,14 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
   const Base = window.ApplianceStandaloneBase || HTMLElement;
 
   class ApplianceVideoDoorbellCard extends Base {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        _: 'battery signal', entity_camera: 'camera:live_view;camera!recording|package', entity_ring: 'event:ding|doorbell|ring|chime;event@doorbell;binary_sensor:ding|doorbell|ring|visitor',
+        entity_last_ring: 'sensor:last_ring|last_ding|last_doorbell_ring', entity_motion: 'binary_sensor@motion;binary_sensor:motion', entity_person: 'binary_sensor:person|person_detected!crossline|intrusion|linger|detections|tracking',
+        entity_package: 'binary_sensor:package|package_detected!crossline|intrusion|linger|detections|tracking', entity_charging: 'binary_sensor@battery_charging', entity_chime: 'switch:in_home_chime|chime+set', entity_light: 'light+one',
+      };
+    }
     get _config() { return this._c; }
     static getConfigElement() { return document.createElement(TAG + '-editor'); }
     static getStubConfig(hass) {
@@ -637,6 +645,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         { name: 'name', selector: { text: {} } },
         { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: '', label: (T[window.applianceLang(T, this._c, this._hass)] || T.en).name || T.en.name }, ...Object.entries(RINGS).map(([value, m]) => ({ value, label: 'Ring ' + m.n })), ...RK.models(PARTS)] } } },
         ...(ring && ring.f.length > 1 ? [{ name: 'finish', default: ring.f[0], selector: { select: { mode: 'dropdown', options: ring.f.map((value) => ({ value, label: FINISHES[value][0] })) } } }] : []),
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'labels', selector: { object: {} } },
         { name: 'icons', selector: { object: {} } },
         ent('entity_camera', ['camera']),
@@ -669,6 +678,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('compact', false), bool('show_status'), bool('show_snapshot'), bool('show_controls'), ...TILES.filter(([k]) => k !== 'battery' || !mains(this._c.model)).map(([, , , o]) => bool(o)), bool('animations')] },
       ];
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => {
         const l = window.applianceLang(T, this._c, this._hass);
         return T[l]?.[`f_${s.name}`] ?? T.en[`f_${s.name}`] ?? window.applianceEditorLabel(s.name, this._hass);
