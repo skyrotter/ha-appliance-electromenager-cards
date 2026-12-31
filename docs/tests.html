@@ -6783,6 +6783,114 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// ecobee local variant checks
+{
+ for(const variant of ['ecobee_premium','ecobee_enhanced','ecobee3_lite','ecobee_essential']){const H=(s,a)=>[mk('climate.c',s,{current_temperature:21,temperature:22,current_humidity:40,hvac_action:a})],c=card('room-climate',{variant,entity_climate:'climate.c'},H('heat','heating'),'en'),art=c.sr.querySelector('[data-model]'),bad=[];
+  for(const [st,a,key] of [['heat','heating','heating'],['cool','cooling','cooling'],['heat','idle','idle'],['off','off','off'],['unknown','heating','unknown'],['unavailable','heating','unavailable']]){c.el.hass=hassOf(H(st,a),'en');if(!art||art.dataset.action!==key)bad.push(key); if(['unknown','unavailable'].includes(key)&&c.sr.getElementById('t')?.textContent!=='--')bad.push('unavailable stale temp');}
+  ok('Ecobee '+variant+' live action and stale-state suppression',!bad.length,bad.join(','));c.el.remove();}
+}
+{
+ const states=[{"entity_id": "climate.room", "state": "cool", "attributes": {"current_temperature": 21, "temperature": 19, "hvac_action": "cooling", "current_humidity": 42}}];
+ const c=card('room-climate',{"variant": "ecobee_premium", "entity_climate": "climate.room", "name": "ecobee Premium"},states,'en');
+ const art=c.sr.querySelector('.eco-premium #t');
+ ok('Premium exact front',!!art);
+ c.el.hass=hassOf(states.map(x=>({...x,state:'unavailable'})),'en');
+ c.el.hass=hassOf(states,'en');
+ ok('Premium recovery without service call',!!c.sr.querySelector('.eco-premium #t')&&!c.el._hass.calls.length);
+ c.el.remove();
+}
+// ecobee sources, feature gates and deferred command safety
+{
+ const jobs=[];
+ for(const variant of ['ecobee_premium','ecobee_enhanced','ecobee3_lite','ecobee_essential']){
+  const cfg={variant,entity_climate:'climate.hall',show_hvac_modes:true,show_hvac_action:true};
+  const H=(state,attrs={})=>[mk('climate.hall',state,{current_temperature:20,current_humidity:51,temperature:23,hvac_action:'heating',supported_features:1,hvac_modes:['off','heat'],...attrs})];
+  const c=card('room-climate',cfg,H('heat'),'en'),q=id=>c.sr.getElementById(id);
+  const feed=(s,a)=>{const h=hassOf(H(s,a),'en');c.el.hass=h;return h};
+  for(const state of ['unknown','unavailable','off']){
+   const h=feed(state);
+   ok(variant+' '+state+' stale setpoint cleared',q('ct').textContent==='--'&&!q('ecotarget').textContent&&q('cp').disabled&&!q('clim').classList.contains('heating')&&!h.calls.length);
+  }
+  feed('heat',{current_temperature:' ',current_humidity:null,supported_features:0});
+  ok(variant+' no fictitious zero or unsupported target',q('t').textContent==='--'&&q('cp').disabled);
+  feed('heat_cool',{temperature:null,target_temp_low:19,target_temp_high:24,hvac_action:'idle',supported_features:2});
+  ok(variant+' range target',/19.*24/.test(q('ecotarget').textContent)&&q('cp').disabled);
+  const h=feed('heat');c.sr.querySelector('#cmodes [data-m=off]').click();
+  ok(variant+' explicit mode only',h.calls.length===1&&h.calls[0][1]==='set_hvac_mode'&&h.calls[0][2].entity_id==='climate.hall');
+  c.el.setConfig({...cfg,entity_temperature:'sensor.room',entity_humidity:'sensor.rh'});
+  c.el.hass=hassOf([...H('heat'),mk('sensor.room','17'),mk('sensor.rh','41')],'en');
+  ok(variant+' explicit measurements',q('t').textContent.startsWith('17')&&q('h').textContent.includes('41'));
+  c.el.remove();
+ }
+ for(const kind of ['lost','changed','allowed','feature lost']){
+  const cfg={variant:'ecobee_premium',entity_climate:'climate.a'};
+  const st=(s,f=1)=>['a','b'].map(x=>mk('climate.'+x,s,{temperature:21,current_temperature:19,supported_features:f}));
+  const c=card('room-climate',cfg,st('heat'),'en');
+  c.sr.getElementById('cp').click();
+  if(kind==='changed')c.el.setConfig({...cfg,entity_climate:'climate.b'});
+  const h=hassOf(st(kind==='lost'?'unavailable':'heat',kind==='feature lost'?0:1),'en');c.el.hass=h;
+  jobs.push({c,h,kind});
+ }
+ await new Promise(resolve=>setTimeout(resolve,930));
+ for(const {c,h,kind} of jobs){
+  ok('ecobee delayed target '+kind,kind==='allowed'?h.calls.length===1&&h.calls[0][1]==='set_temperature'&&h.calls[0][2].entity_id==='climate.a'&&h.calls[0][2].temperature>21:!h.calls.length);
+  c.el.remove();
+ }
+}
+// ecobee release: exact selectors, current readings, advertised capabilities and stale intent
+{
+ const variants=['ecobee_premium','ecobee_enhanced','ecobee3_lite','ecobee_essential'];
+ const st=(s,a={})=>mk('climate.room',s,{current_temperature:21,current_humidity:42,temperature:23,minimum:7,min_temp:7,max_temp:35,target_temp_step:.5,supported_features:27,hvac_action:'heating',hvac_modes:['heat','cool','heat_cool','off'],fan_modes:['auto','on'],preset_modes:['Home','Away'],...a});
+ const E=(variant,s='heat',attrs={},cfg={})=>card('room-climate',{variant,entity_climate:'climate.room',show_hvac_modes:true,show_fan_modes:true,show_preset_modes:true,...cfg},[st(s,attrs)],'en');
+ for(const model of variants){
+  const c=E(model),q=id=>c.sr.getElementById(id),art=c.sr.querySelector('.ecobee-screen');
+  ok(model+' exact native drawing and square housing',art.dataset.model===model&&art.getAttribute('viewBox')==='0 0 220 220'&&q('t').textContent==='21.0');
+  const frame=art.querySelector('.eco-frame');ok(model+' reported heating has warm cue',getComputedStyle(frame).stroke==='rgb(255, 157, 86)');
+  const update=(state,attrs)=>{const h=hassOf([st(state,attrs)],'en');c.el.hass=h;return h;};
+  update('cool',{hvac_action:'cooling',temperature:19});ok(model+' cooling is distinct and actual target',art.dataset.action==='cooling'&&q('ecotarget').textContent==='19.0°');
+  update('heat',{hvac_action:undefined,current_temperature:null});ok(model+' no guessed action or humidity shown as temperature',art.dataset.action==='unknown'&&art.dataset.availability==='available'&&q('t').textContent==='--'&&q('h').textContent==='42 %');
+  for(const raw of ['off','unknown','unavailable']){
+   const h=update(raw,{hvac_action:'heating'});q('cp').click();q('sfan').value='on';q('sfan').dispatchEvent(new Event('change'));q('spre').value='Away';q('spre').dispatchEvent(new Event('change'));
+   ok(model+' '+raw+' clears stale active cue and target',art.dataset.action===raw&&!q('ecotarget').textContent&&!c.sr.querySelector('ha-card').classList.contains('heating')&&q('cp').disabled);
+   if(raw!=='off')ok(model+' '+raw+' ignores stale controls',h.calls.length===0&&q('sfan').disabled&&q('spre').disabled);
+  }
+  update('heat',{temperature:'23invalid'});ok(model+' malformed target not writable',q('cp').disabled&&q('ecotarget').textContent==='');
+  update('heat',{supported_features:undefined});ok(model+' missing capability disables setpoint',q('cp').disabled&&q('lfan').hidden&&q('lpre').hidden);
+  update('heat_cool',{temperature:23,target_temp_low:19.5,target_temp_high:24.5});ok(model+' reported dual range outranks stale single setpoint',q('cp').disabled&&/19.5.*24.5/.test(q('ecotarget').textContent));
+  update('heat_cool',{temperature:null,target_temp_low:25,target_temp_high:19});ok(model+' reversed range is not a target',q('ecotarget').textContent==='');
+  const h=update('heat',{});q('sfan').value='on';q('sfan').dispatchEvent(new Event('change'));q('spre').value='Away';q('spre').dispatchEvent(new Event('change'));
+  ok(model+' reported fan and preset control target exact climate',h.calls.length===2&&h.calls[0][1]==='set_fan_mode'&&h.calls[1][1]==='set_preset_mode'&&h.calls.every(x=>x[2].entity_id==='climate.room'));
+  q('sfan').value='inadmissible';q('sfan').dispatchEvent(new Event('change'));ok(model+' unsupported value ignored',h.calls.length===2);
+  c.el.setConfig({variant:model,entity_climate:'climate.room',animations:false,show_humidity:false});c.el.hass=hassOf([st('heat')],'en');ok(model+' animation opt-out and hidden humidity',getComputedStyle(c.sr.querySelector('.eco-frame')).transitionDuration==='0s'&&!q('h').textContent);c.el.remove();
+ }
+ const lite=E('ecobee3_lite'),m=lite.sr.getElementById('eco-lite-marker'),rail=lite.sr.getElementById('eco-rail');const a=m.getAttribute('transform');
+ lite.el.hass=hassOf([st('heat',{temperature:30})],'en');ok('ecobee3 lite right-side marker follows reported target within real limits',m.getAttribute('transform')!==a&&rail.dataset.target==='present');
+ lite.el.hass=hassOf([st('unknown')],'en');ok('ecobee3 lite missing target suppresses vertical rail',rail.dataset.target==='missing');lite.el.remove();
+ const override=E('ecobee_premium','heat',{},{device:'ecobee',entity_climate:'climate.room',entity_temperature:'sensor.override',entity_humidity:'sensor.hum'});
+ const h=hassOf([st('heat'),mk('climate.other','cool',{current_temperature:8,temperature:6}),mk('sensor.override',17,{device_class:'temperature',unit_of_measurement:'°C'}),mk('sensor.hum',48,{device_class:'humidity',unit_of_measurement:'%'})],'en');
+ h.entities={'climate.other':{entity_id:'climate.other',device_id:'ecobee',platform:'ecobee'},'climate.room':{entity_id:'climate.room',device_id:'manual',platform:'ecobee'}};override.el.hass=h;
+ ok('ecobee device picker keeps explicitly mapped room and sensors',override.el._c.entity_climate==='climate.room'&&override.sr.getElementById('t').textContent==='17.0'&&override.sr.getElementById('h').textContent==='48 %');override.el.remove();
+ const disabled=E('ecobee_essential','heat',{},{entity_temperature:false,entity_humidity:false});ok('ecobee explicit disable does not backfill climate attributes',disabled.sr.getElementById('t').textContent==='--'&&!disabled.sr.getElementById('h').textContent);disabled.el.remove();
+ const wrong=card('room-climate',{variant:'ecobee_premium',entity_climate:'sensor.wrong'},[mk('sensor.wrong','heat',{current_temperature:20,temperature:23,supported_features:1,hvac_action:'heating'})],'en');ok('ecobee non-climate entity never treated as thermostat',wrong.sr.querySelector('.ecobee-screen').dataset.action==='unavailable'&&wrong.sr.getElementById('clim').hidden);wrong.el.remove();
+ const ed=document.createElement('appliance-room-climate-card-editor');ed.hass=hassOf([],'en');ed.setConfig({variant:'ecobee_premium'});const fields=a=>a.flatMap(f=>f.schema?fields(f.schema):[f]),opts=fields(ed._form.schema).find(x=>x.name==='variant').selector.select.options;
+ ok('all four ecobee selectors and prior thermostat selectors in visual editor',variants.every(k=>opts.filter(o=>o.value===k&&o.label!==k).length===1)&&['nest','netatmo','tado_v3','tado_x','vaillant_sensocomfort'].every(k=>opts.some(o=>o.value===k)));
+ ed.remove();
+ const jobs=[];
+ for(const kind of ['mode change','external setpoint','removed','selected mode','allowed','limits','unit change']){
+   const c=E('ecobee_premium'),q=id=>c.sr.getElementById(id);q('cp').click();
+   ok('ecobee '+kind+' pending readout updates instantly',q('ecotarget').textContent==='23.5°');
+   const h=hassOf([st(kind==='mode change'?'cool':'heat',{...(kind==='external setpoint'?{temperature:24}:{}),...(kind==='limits'?{max_temp:23.2}:{})})],'en');
+   if(kind==='unit change')h.config={unit_system:{temperature:'°F'}};
+   c.el.hass=h;
+   if(kind==='removed')c.el.remove();
+   if(kind==='selected mode')c.sr.querySelector('#cmodes [data-m=off]').click();
+   jobs.push({kind,c,h});
+ }
+ await new Promise(r=>setTimeout(r,935));
+ for(const {kind,c,h} of jobs){const calls=h.calls.filter(x=>x[1]==='set_temperature');
+   ok('ecobee pending '+kind+' sends only valid intent',kind==='allowed'?calls.length===1&&calls[0][2].temperature===23.5:kind==='limits'?calls.length===1&&calls[0][2].temperature<=23.2:calls.length===0,JSON.stringify(h.calls));c.el.remove();}
+}
+
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

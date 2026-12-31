@@ -2,7 +2,7 @@
 
 `custom:appliance-room-climate-card`: a compact card for one room's temperature and humidity. The thermometer's mercury rises to the temperature, water ripples in the drop up to the humidity level, a coloured halo breathes with the comfort state and the last 24 hours are drawn under the values. **Click the card** to open the history pop-up.
 
-**14 styles** (`variant`, chosen in the editor; the older name `style` still works, except inside a `picture-elements` card where `style` is the element's CSS), all animated, with the same features and the same pop-up:
+**24 styles** (`variant`, chosen in the editor; the older name `style` still works, except inside a `picture-elements` card where `style` is the element's CSS), all animated, with the same features and the same pop-up:
 
 | `variant` | Look |
 |---|---|
@@ -25,9 +25,10 @@
 | `display_rect` | digital display, rectangle (cut-out photo, screen redrawn live): measured temperature in large 7-segment digits, arc = thermostat target, target and humidity at the bottom; orange arc, flame and "heating" label while heating, snowflake when the window is open (needs `entity_climate` for the target) |
 | `display_round` | same digital display in a round case: the light at the top turns orange while heating, flame next to the temperature |
 | `vaillant_sensocomfort` | Vaillant sensoCOMFORT VRC 720 (cut-out photo, screen redrawn live): outdoor temperature, flame while heating, clock, thermostat target in large digits, "Current room temperature" at the bottom; the green dots of the touch strip light up with the target and its **+ / −** areas change it. Tiles beside the photo (room, target, outdoor, flow temperature, heating circuit state), **made for a full-width card**. See [below](#vaillant-sensocomfort) |
+| `bars` | two columns filling up (temperature and humidity) with the comfort zone marked |
+| `ecobee_premium`, `ecobee_enhanced`, `ecobee3_lite`, `ecobee_essential` | ecobee thermostat model-specific housings and live climate readout, actual heating/cooling cue, safe target controls. See [ecobee thermostats](../ecobee.md). |
 
 <p align="center"><img src="../thermostat-display.gif" width="480" alt="Digital display thermostat variants"></p>
-| `bars` | two columns filling up (temperature and humidity) with the comfort zone marked |
 
 **Card**
 - `icon`: room icon shown next to the name in every style (in the middle of `double_ring`).
@@ -67,7 +68,7 @@
 | `history_popup_opacity` | opacity of the pop-up background, 0 to 100 (95 as soon as a colour is set; alone, it applies to the solid background colour of the theme, or to a neutral dark / light one when that colour is itself translucent) |
 | `history_days` | pop-up period when it opens: `1`, `7` (default) or `30` |
 | `history_mode` | pop-up graph when it opens: `both` (default), `temperature`, `humidity` |
-| `variant` | one of the 12 styles above (`standard`). `style` is accepted too, but use `variant` inside `picture-elements` |
+| `variant` | one of the 24 styles above (`standard`). `style` is accepted too, but use `variant` inside `picture-elements` |
 | `icon` | room icon (`mdi:sofa`, `mdi:bed`…) |
 | `lcd_color` | screen colour of the `lcd` style: `auto`, `green`, `blue`, `amber` |
 | `tap_action` | `history` (pop-up, default), `more-info`, `navigate` (with `navigation_path`), `none` |

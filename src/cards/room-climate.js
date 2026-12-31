@@ -255,6 +255,18 @@ ha-card.st-double_ring{padding:14px 14px 0;--t9:var(--appliance-temperature-colo
 /* ---- afficheurs numériques (variant: display_rect / display_round) : photo + écran redessiné ---- */
 .st-display_rect .disp,.st-display_round .disp{display:block;width:calc(170px * var(--illus-scale,1));max-width:100%;height:auto;margin:4px auto 2px}
 .st-display_rect .meta,.st-display_round .meta{justify-content:center}
+.eco-premium .eco-frame { transition: stroke .45s ease; }
+@media(prefers-reduced-motion:reduce){.eco-premium .eco-frame{transition:none}}
+/* ecobee: model-specific screen geometry and orange/blue active frame. */
+.ecobee-screen { display:block;width:calc(190px * var(--illus-scale,1));height:auto;max-width:100%;margin:4px auto; }
+@media(prefers-reduced-motion:no-preference){
+ .ecobee-screen .eco-frame {transition:stroke .32s ease,stroke-width .32s ease}
+}
+.ecobee-screen[data-action="heating"] .eco-frame {stroke:#ff9d56;stroke-width:3}
+.ecobee-screen[data-action="cooling"] .eco-frame {stroke:#56bcf4;stroke-width:3}
+.ecobee-screen[data-availability="lost"] .eco-content {opacity:.45}
+.ecobee-screen [data-target="missing"]{visibility:hidden}
+.noanim .ecobee-screen .eco-frame{transition:none!important}
 /* ---- Vaillant sensoCOMFORT VRC 720 (variant: vaillant_sensocomfort) : photo, écran et bande tactile redessinés, tuiles à côté en largeur ---- */
 .vlt{display:flex;flex-direction:column;gap:10px;align-items:stretch;margin-top:4px}
 svg.vsc{display:block;width:calc(320px * var(--illus-scale,1));max-width:100%;height:auto;margin:0 auto;overflow:visible}
@@ -371,7 +383,8 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
 
   const DROP = 'M15 3C15 3 4 17 4 26a11 11 0 0 0 22 0C26 17 15 3 15 3Z';
   const WAVE = '<svg viewBox="0 0 200 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5Q12.5 0 25 5T50 5T75 5T100 5T125 5T150 5T175 5T200 5V10H0Z" fill="#fff"/></svg>';
-  const STYLES = ['standard', 'gauge', 'gradient', 'minimal', 'lcd', 'tile', 'thermometer', 'gradient_ring', 'double_ring', 'dial', 'neon', 'bars', 'netatmo', 'shelly', 'tado_v3', 'tado_x', 'nest', 'display_rect', 'display_round', 'vaillant_sensocomfort'];
+  const STYLES = ['standard', 'gauge', 'gradient', 'minimal', 'lcd', 'tile', 'thermometer', 'gradient_ring', 'double_ring', 'dial', 'neon', 'bars', 'netatmo', 'shelly', 'tado_v3', 'tado_x', 'nest', 'display_rect', 'display_round', 'vaillant_sensocomfort', 'ecobee_premium', 'ecobee_enhanced', 'ecobee3_lite', 'ecobee_essential'];
+  const ECOBEE_LABELS = {ecobee_premium:'ecobee Smart Thermostat Premium',ecobee_enhanced:'ecobee Smart Thermostat Enhanced',ecobee3_lite:'ecobee3 lite',ecobee_essential:'ecobee Smart Thermostat Essential'};
   // illustration Netatmo (même photo détourée que appliance-trv-card, model: netatmo) : écran e-ink redessiné en direct
   const NET_IMG = 'data:image/webp;base64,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';
   const SNOW = (x, y, s, col) => `<g class="tv-snow" stroke="${col}" stroke-width="${s / 8}" stroke-linecap="round"><path d="M${x} ${y - s / 2} v${s} M${x - s * .43} ${y - s / 4} l${s * .86} ${s / 2} M${x - s * .43} ${y + s / 4} l${s * .86} ${-s / 2}"/></g>`;
@@ -452,7 +465,54 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
   const HVAC_ORDER = ['off', 'fan_only', 'dry', 'cool', 'heat', 'heat_cool', 'auto'];
   const MM = '<div class="mm" id="mm">' + ['min', 'avg', 'max'].map((k) => `<div data-k="${k}"><span></span><b></b><i></i></div>`).join('') + '</div>';
 
+  const ecobeeSvg = (model, id) => {
+    const large = /premium|enhanced/.test(model), premium = model === 'ecobee_premium', essential = model === 'ecobee_essential';
+    if (premium) return `${HEAD()}<svg class="ecobee-screen eco-premium" data-model="${model}" data-action="unknown" viewBox="0 0 220 220" role="img" aria-label="${ECOBEE_LABELS[model]}">
+      <defs>
+        <linearGradient id="${id}ecoZinc" x2=".84" y2="1"><stop stop-color="#515052"/><stop offset=".16" stop-color="#8b8a88"/><stop offset=".34" stop-color="#403f3f"/><stop offset=".62" stop-color="#121214"/><stop offset=".95" stop-color="#898886"/></linearGradient>
+        <linearGradient id="${id}ecoReflect" x2=".86" y2=".43"><stop stop-color="#323235"/><stop offset=".33" stop-color="#19191a"/><stop offset=".87" stop-color="#212123"/><stop offset="1" stop-color="#151516"/></linearGradient>
+        <path id="${id}ecoBody" d="M110 13C185 13 207 34 207 110S185 207 110 207S13 185 13 110S35 13 110 13Z"/>
+      </defs>
+      <use href="#${id}ecoBody" y="4" opacity=".14"/>
+      <use href="#${id}ecoBody" fill="#0a0a0b" stroke="url(#${id}ecoZinc)" stroke-width="4"/>
+      <use href="#${id}ecoBody" transform="translate(4.4 4.4) scale(.96)" fill="url(#${id}ecoReflect)" stroke="#353437" stroke-width=".8"/>
+      <path d="M28 62Q35 23 91 22" stroke="#777" stroke-width=".65" fill="none"/>
+      <g class="eco-content" font-family="sans-serif" fill="#eee" text-anchor="middle">
+        <text id="ecostate" x="110" y="55" font-size="9"></text>
+        <text id="h" x="110" y="74" font-size="8" fill="#bbb"></text>
+        <text id="t" x="108" y="129" font-size="48" font-weight="300">--</text>
+        <text id="tu" x="110" y="141" font-size="8"></text>
+        <rect class="eco-frame" x="71" y="149" width="78" height="21" rx="10.5" stroke="#555" fill="#161618"/>
+        <text id="ecotarget" x="110" y="163" font-size="10"></text>
+        <text x="110" y="191" font-size="7" fill="#777">ecobee</text>
+      </g></svg>${META}${NOTES}`;
+    const lite = model === 'ecobee3_lite';
+    const outline = essential
+      ? 'M110 24C170 24 196 49 196 110S170 196 110 196S24 171 24 110S50 24 110 24Z'
+      : lite ? 'M110 19C172 19 201 43 201 110S172 201 110 201S19 177 19 110S48 19 110 19Z'
+      : 'M110 14C182 14 206 36 206 110S182 206 110 206S14 184 14 110S38 14 110 14Z';
+    return `${HEAD()}<svg class="ecobee-screen" data-model="${model}" data-action="unknown" viewBox="0 0 220 220" role="img" aria-label="${ECOBEE_LABELS[model]}">
+      <defs>
+        <path id="${id}ecoFront" d="${outline}"/>
+        <linearGradient id="${id}ecoIvory" x2=".12" y2="1"><stop stop-color="#e8e7e5"/><stop offset=".28" stop-color="#fff"/><stop offset=".68" stop-color="#dedcda"/><stop offset="1" stop-color="#aaa9a9"/></linearGradient>
+        <radialGradient id="${id}ecoGlass" cx=".04" cy=".07" r=".97"><stop stop-color="#404044"/><stop offset=".46" stop-color="#1b1b1d"/><stop offset="1" stop-color="#0d0d10"/></radialGradient>
+      </defs>
+      <use href="#${id}ecoFront" x="-5" y="6" opacity=".14"/>
+      <use href="#${id}ecoFront" x="${lite?-3:essential?-8:-7}" y="2" fill="url(#${id}ecoIvory)" stroke="#bdbcb9"/>
+      <use href="#${id}ecoFront" fill="url(#${id}ecoGlass)" stroke="#0b0b0c" stroke-width="2"/>
+      <use href="#${id}ecoFront" transform="translate(2.2 2.2) scale(.98)" stroke="#fff" stroke-opacity=".095" fill="none"/>
+      <g class="eco-content" fill="#fafafa" text-anchor="middle" font-family="sans-serif" transform="${large?'':'translate(18.7 16.5) scale(.83 .85)'}">
+        <text id="ecostate" x="110" y="57" font-size="10"></text>
+        <text id="h" x="110" y="74" font-size="9" fill="#c7c7ca"></text>
+        <text id="t" x="${lite?84:108}" y="125" font-size="${large?46:lite?37:39}" font-weight="300">--</text>
+        <text id="tu" x="${lite?84:110}" y="137" font-size="9"></text>
+        ${lite?'<g id="eco-rail" data-target="missing"><path d="M155 55V169" stroke="#777" stroke-width="1.8" stroke-linecap="round" stroke-dasharray=".1 4.2" fill="none"/><g id="eco-lite-marker"><rect id="eco-lite-frame" class="eco-frame" x="131" y="101" width="48" height="20" rx="10" stroke="#505054" fill="#141416"/><text id="ecotarget" x="155" y="115" font-size="10"></text></g></g>':'<rect class="eco-frame" x="71" y="145" width="78" height="22" rx="11" stroke="#505054" fill="#141416"/><text id="ecotarget" x="110" y="160" font-size="10"></text>'}
+      </g>
+      <text x="110" y="${essential?181:lite?185:191}" font-size="7" font-family="sans-serif" text-anchor="middle" fill="#888">ecobee</text>
+    </svg>${META}${NOTES}`;
+  };
   const TPL = {
+    ...Object.fromEntries(Object.keys(ECOBEE_LABELS).map(k=>[k,(id)=>ecobeeSvg(k,id)])),
     standard: (id) => `<div class="halo"></div>${HEAD()}
       <div class="body"><div class="vals">${VT}<div class="vh"><span id="h"></span><span class="trend" id="trend"></span></div>${META}</div>
         <div class="gfx">
@@ -661,7 +721,15 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
       const h = (twin && S[twin] && twin) || ids.find((i) => dc(i, 'humidity') && !out.test(i)) || '';
       return { entity_temperature: t, entity_humidity: h };
     }
+    _cancelEcoTarget() {
+      clearTimeout(this._climTimer); clearTimeout(this._climClr);
+      this._climTimer = this._climClr = this._pending = null;
+    }
+    _ecoWritable(k) {
+      return !!k && fin(k.t) && /^(heat|cool)$/i.test(k.cs.state) && !!(Number(k.a.supported_features) & 1) && !(fin(k.min)&&fin(k.max)&&k.min>k.max);
+    }
     setConfig(c) {
+      if (this._c && Object.hasOwn(ECOBEE_LABELS,this._style())) this._cancelEcoTarget();
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       if (window.applianceSize) window.applianceSize(this, c);
       this._c = { show_status: true, show_outdoor: true, show_dew_point: true, show_advice: true, show_graph: true,
@@ -708,6 +776,7 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
     get hass() { return this._hass; }
     connectedCallback() { this._tick = setInterval(() => { if (this._hass && this._c) this._render(); }, 60000); this._startRot(); }
     disconnectedCallback() {
+      if (this._c && Object.hasOwn(ECOBEE_LABELS,this._style())) this._cancelEcoTarget();
       clearInterval(this._tick); clearInterval(this._rotTimer); this._rotTimer = null;
       // consigne déjà envoyée : on lâche tout de suite la valeur en attente au lieu de laisser courir le minuteur de 4 s
       if (this._climClr) { clearTimeout(this._climClr); this._climClr = null; this._pending = null; }
@@ -724,7 +793,7 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
     _out() { return !!this._c && this._c.outdoor_mode === true; }
     // bornes de l'échelle dessinée : celles du dehors en outdoor_mode, sinon celles du style
     _scale(loC, hiC, tmp) { const [a, b] = this._out() ? OUT : [loC, hiC]; return [tmp.c(a), tmp.c(b)]; }
-    getCardSize() { return { thermometer: 6, double_ring: 5, gradient_ring: 4, dial: 5, netatmo: 5, shelly: 4, tado_v3: 4, tado_x: 4, nest: 5, display_rect: 5, display_round: 5, vaillant_sensocomfort: 5, tile: 2 }[this._style()] || 2; }
+    getCardSize() { if(Object.hasOwn(ECOBEE_LABELS,this._style()))return 5; return { thermometer: 6, double_ring: 5, gradient_ring: 4, dial: 5, netatmo: 5, shelly: 4, tado_v3: 4, tado_x: 4, nest: 5, display_rect: 5, display_round: 5, vaillant_sensocomfort: 5, tile: 2 }[this._style()] || 2; }
     getGridOptions() {
       const st = this._style();
       if (st === 'tile') return { columns: 3, min_columns: 2, rows: 'auto', min_rows: 2 };
@@ -834,7 +903,15 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
 
     _compute() {
       const c = this._c, now = Date.now(), tmp = this._tmp();
-      const t = this._temp(c.entity_temperature), h = this._raw(c.entity_humidity);
+      let t = this._temp(c.entity_temperature), h = this._raw(c.entity_humidity);
+      if (Object.hasOwn(ECOBEE_LABELS,this._style())) {
+        const cl = String(c.entity_climate||'').startsWith('climate.') && this._st(c.entity_climate), a = cl?.attributes || {};
+        if (cl && !/^(unavailable|unknown)$/i.test(String(cl.state))) {
+          if (!c.entity_temperature && c.entity_temperature!==false && this._dvIn?.entity_temperature!==false && a.current_temperature != null && String(a.current_temperature).trim() && typeof a.current_temperature !== "boolean" && Number.isFinite(Number(a.current_temperature))) t = tmp.conv(Number(a.current_temperature),cl);
+          if (!c.entity_humidity && c.entity_humidity!==false && this._dvIn?.entity_humidity!==false && a.current_humidity != null && String(a.current_humidity).trim() && typeof a.current_humidity !== "boolean" && Number(a.current_humidity)>=0 && Number(a.current_humidity)<=100 && Number.isFinite(Number(a.current_humidity))) h = Number(a.current_humidity);
+        }
+        if (fin(h)&&(h<0||h>100))h=NaN;
+      }
       const tOut = this._temp(c.entity_outdoor_temperature), hOut = this._raw(c.entity_outdoor_humidity);
       const toC = (v) => tmp.toC(v);
       const sT = this._series('t', now, t), sH = this._series('h', now, h);
@@ -1040,7 +1117,7 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
       const $ = (id) => r.getElementById(id), txt = (id, v) => { const e = $(id); if (e && e.textContent !== v) e.textContent = v; };
       const html = (id, v) => { const e = $(id); if (e && e._html !== v) { e.innerHTML = v; e._html = v; } };
       const icon_ = (e, v) => { if (e && e.getAttribute('icon') !== v) e.setAttribute('icon', v); };
-      const ck = c.entity_climate && this._climTarget(tmp), heat = !!ck && /^(heating|preheating)$/.test(String(ck.a.hvac_action || ''));
+      const ck = c.entity_climate && this._climTarget(tmp), heat = !!ck && /^(heating|preheating)$/.test(String(ck.a.hvac_action || '')) && (!Object.hasOwn(ECOBEE_LABELS,st) || !/^(off|unknown|unavailable)$/i.test(ck.cs.state));
       this._card.className = `st-${st} ${s.cls}${s.band ? ` o-${s.band}` : ''}${heat ? ' heating' : ''}${s.winOpen ? ' winopen' : ''}${c.animations === false ? ' noanim' : ''}${c.transparent ? ' transparent' : ''}`;
       this._card.style.setProperty('--tc', s.tcol);
       // couleurs personnalisées (éditeur) : variables --appliance-*, lues aussi par le pop-up
@@ -1115,7 +1192,31 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
       }
       const [pLo, pHi] = this._out() ? OUT : [10, 30], pT = clamp01((tmp.toC(s.t) - pLo) / (pHi - pLo)); // 10 → 30 °C (outdoor_mode : −20 → 45 °C) : remplissage des anneaux
       const ring = (id, p) => { const e = $(id); if (e) e.style.strokeDasharray = `${(p * 100).toFixed(1)} 100`; };
+      const paintEcobee = () => {
+        const v = r.querySelector('.ecobee-screen'); const dead = !ck || /^(unknown|unavailable)$/i.test(String(ck.cs.state));
+        const raw = dead ? (ck?.cs?.state === 'unknown' ? 'unknown' : 'unavailable') : ck.cs.state === 'off' ? 'off' : String(ck.a.hvac_action || 'unknown');
+        const phase = /^(heating|preheating)$/.test(raw) ? 'heating' : /^(cooling|idle|off|fan|drying|defrosting|unavailable)$/.test(raw) ? raw : 'unknown';
+        v.dataset.action = phase; v.dataset.availability = dead ? 'lost' : 'available';
+        const deadLabel = ck ? this._climLabel(ck.cs,null,phase) : this._t('unavailable');
+        if (dead && chip && !fin(s.t) && !fin(s.h)) chip.textContent = deadLabel;
+        txt('ecostate', dead ? deadLabel : this._climLabel(ck.cs, phase==='off' ? null : 'hvac_action', phase==='unknown' ? String(ck.cs.state) : phase));
+        const shown = ck && this._pending != null ? this._pending : ck?.t;
+        const validRange = ck && fin(ck.lo) && fin(ck.hi) && ck.lo <= ck.hi;
+        const target = phase==='off'||dead ? '' : fin(shown) ? `${this._fmt(shown,ck.step<1?1:0)}°` : validRange ? `${this._fmt(ck.lo,ck.step<1?1:0)}–${this._fmt(ck.hi,ck.step<1?1:0)}°` : '';
+        txt('ecotarget',target);
+        const rail = $('eco-rail'), marker = $('eco-lite-marker');
+        if (rail && marker) {
+          rail.dataset.target = target ? 'present' : 'missing';
+          // OEM-shaped vertical indicator; use the actual limits only if supplied.
+          const rangeOnly=target && !fin(shown) && validRange, pos = rangeOnly ? 155 : target && fin(shown) && fin(ck.min) && fin(ck.max) && ck.max>ck.min ? 62+100*(1-clamp01((shown-ck.min)/(ck.max-ck.min))) : 111;
+          const box=$('eco-lite-frame');box.setAttribute('x',rangeOnly?'122':'131');box.setAttribute('width',rangeOnly?'66':'48');
+          marker.setAttribute('transform',`translate(0 ${pos-111})`);
+        }
+        txt('t',fin(s.t)?this._fmt(s.t):'--');txt('tu',fin(s.t)?tmp.unit:'');
+        txt('h',c.show_humidity!==false&&fin(s.h)?`${this._fmt(s.h,0)} %`:'');
+      };
       const paint = {
+        ...Object.fromEntries(Object.keys(ECOBEE_LABELS).map(k=>[k,paintEcobee])),
         standard: () => {
           const pct = fin(s.t) ? Math.max(0.12, pT) : 0.12, mh = 34 * pct;
           $('merc').setAttribute('y', (36 - mh).toFixed(1)); $('merc').setAttribute('height', (mh + 2).toFixed(1));
@@ -1244,14 +1345,17 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
     // unité des attributs d'une entité climate = unité de Home Assistant
     _sysF() { const u = String(this._hass?.config?.unit_system?.temperature || '').toLowerCase(); return u.includes('f'); }
     _climTarget(tmp) {
-      const cs = this._st(this._c.entity_climate);
-      if (!cs) return null;
-      const a = cs.attributes || {}, cv = (v) => { const n = parseFloat(v); return Number.isFinite(n) ? tmp.conv(n, cs) : NaN; };
+      const cs = this._st(this._c.entity_climate), eco = Object.hasOwn(ECOBEE_LABELS,this._style());
+      if (!cs || (eco && !String(this._c.entity_climate||'').startsWith('climate.'))) return null;
+      const a = cs.attributes || {}, cv = (v) => {
+        const n = eco ? (v == null || typeof v === 'boolean' || !String(v).trim() ? NaN : Number(v)) : parseFloat(v);
+        return Number.isFinite(n) ? tmp.conv(n, cs) : NaN;
+      };
       // target_temp_step est dans l'unité de Home Assistant (sstep) : converti dans l'unité d'affichage (step) quand elle diffère,
       // puis arrondi à un pas lisible (0,5 °F → 0,5 °C, 0,5 °C → 1 °F, 1 °C → 2 °F…)
       const sf = this._sysF(), df = tmp.unit === '°F', sstep = Number(a.target_temp_step) > 0 ? Number(a.target_temp_step) : (sf ? 1 : 0.5);
       const nice = (x) => [0.1, 0.2, 0.5, 1, 2, 5].find((n) => n >= x * 0.9) || Math.ceil(x);
-      return { cs, a, t: cv(a.temperature), lo: cv(a.target_temp_low), hi: cv(a.target_temp_high), min: cv(a.min_temp), max: cv(a.max_temp),
+      return { cs, a, t: eco && /^(heat_cool|auto)$/i.test(cs.state) ? NaN : cv(a.temperature), lo: cv(a.target_temp_low), hi: cv(a.target_temp_high), min: cv(a.min_temp), max: cv(a.max_temp),
         step: sf === df ? sstep : nice(df ? sstep * 1.8 : sstep / 1.8), sstep };
     }
     // styles Tado : état du thermostat (Inattivo / Riscaldamento…) et boutons de mode affichés par défaut (désactivables avec false)
@@ -1268,10 +1372,14 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
     _isTado() { return /^tado_/.test(this._style()); }
     _renderClimate(tmp) {
       const r = this._root, el = r.getElementById('clim'), c = this._c, k = c.entity_climate && this._climTarget(tmp);
+      const eco = Object.hasOwn(ECOBEE_LABELS,this._style());
+      const lost = eco && k && /^(unknown|unavailable)$/i.test(k.cs.state);
+      const silent = eco && (lost || k?.cs?.state === 'off');
+      if (eco && !this._ecoWritable(k)) this._cancelEcoTarget();
       el.hidden = !k;
       const cst = r.getElementById('cstat');
       if (cst) {
-        const showAct = !!k && (c.show_hvac_action ?? this._isTado()) === true, act0 = k ? String(k.a.hvac_action || '') : '';
+        const showAct = !!k && (c.show_hvac_action ?? this._isTado()) === true, act0 = k && !silent ? String(k.a.hvac_action || '') : '';
         cst.hidden = !showAct;
         if (showAct) {
           cst.textContent = act0 && act0 !== 'off' ? this._climLabel(k.cs, 'hvac_action', act0) : this._climLabel(k.cs, null, k.cs.state);
@@ -1280,19 +1388,19 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
       }
       this._renderModes(k);
       if (!k) return;
-      const off = /^(off|unavailable|unknown)$/i.test(String(k.cs.state)), act = String(k.a.hvac_action || '');
+      const off = /^(off|unavailable|unknown)$/i.test(String(k.cs.state)), act = silent ? '' : String(k.a.hvac_action || '');
       const heating = act === 'heating' || act === 'preheating', cooling = act === 'cooling';
       el.className = `clim${heating ? ' heating' : cooling ? ' cooling' : ''}`;
       const cico = r.getElementById('cico'), ci = off ? 'mdi:power' : heating ? 'mdi:fire' : cooling ? 'mdi:snowflake' : act === 'drying' ? 'mdi:water-percent' : 'mdi:thermostat';
       if (cico.getAttribute('icon') !== ci) cico.setAttribute('icon', ci);
       const cl = r.getElementById('cl');
-      cl.textContent = off ? this._l('thermostat_off') : this._l('target');
+      cl.textContent = lost ? this._climLabel(k.cs,null,k.cs.state) : off ? this._l('thermostat_off') : this._l('target');
       el.title = `${cl.textContent}${heating ? ` · ${this._t('heating')}` : cooling ? ` · ${this._t('cooling')}` : ''}`;
       const single = fin(k.t), shown = this._pending != null ? this._pending : k.t;
       const ct = r.getElementById('ct');
-      ct.textContent = single ? `${this._fmt(shown, k.step < 1 ? 1 : 0)}°` : fin(k.lo) && fin(k.hi) ? `${this._fmt(k.lo, 0)}–${this._fmt(k.hi, 0)}°` : '--';
+      ct.textContent = silent ? '--' : single ? `${this._fmt(shown, k.step < 1 ? 1 : 0)}°` : fin(k.lo) && fin(k.hi) && (!eco || k.lo<=k.hi) ? `${this._fmt(k.lo, eco&&k.step<1?1:0)}–${this._fmt(k.hi, eco&&k.step<1?1:0)}°` : '--';
       ct.classList.toggle('pending', this._pending != null);
-      r.getElementById('cm').disabled = r.getElementById('cp').disabled = off || !single;
+      r.getElementById('cm').disabled = r.getElementById('cp').disabled = off || !single || (eco && !this._ecoWritable(k));
       r.getElementById('cm').hidden = r.getElementById('cp').hidden = !single;
     }
     /* ---- commandes du thermostat : modes (boutons), ventilation et préréglage (listes) ---- */
@@ -1305,10 +1413,19 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
       } catch (e) { /* ancienne version de Home Assistant */ }
       const t = String(v).replace(/_/g, ' '); return t.charAt(0).toUpperCase() + t.slice(1);
     }
-    _climCall(service, data) { if (this._hass && this._c.entity_climate) this._hass.callService('climate', service, { entity_id: this._c.entity_climate, ...data }); }
+    _climCall(service, data) {
+      if (!this._hass || !this._c.entity_climate) return;
+      if (Object.hasOwn(ECOBEE_LABELS,this._style())) {
+        const k=this._climTarget(this._tmp()), rule={set_hvac_mode:['hvac_modes','hvac_mode',0],set_fan_mode:['fan_modes','fan_mode',8],set_preset_mode:['preset_modes','preset_mode',16]}[service];
+        if (!k || /^(unknown|unavailable)$/i.test(k.cs.state) || !rule || !Array.isArray(k.a[rule[0]]) || !k.a[rule[0]].includes(data[rule[1]]) || (rule[2] && !(Number(k.a.supported_features)&rule[2]))) return;
+        // A mode/preset change can change the target: never send an older pending setpoint after it.
+        this._cancelEcoTarget();this._render();
+      }
+      this._hass.callService('climate', service, { entity_id: this._c.entity_climate, ...data });
+    }
     _renderModes(k) {
       const r = this._root, c = this._c, a = (k && k.a) || {}, cs = k && k.cs;
-      const dead = !cs || /^(unavailable|unknown)$/i.test(String(cs.state));
+      const dead = !cs || /^(unavailable|unknown)$/i.test(String(cs.state)), eco = Object.hasOwn(ECOBEE_LABELS,this._style());
       // boutons de mode : seulement les modes que propose le thermostat, dans l'ordre de Home Assistant
       const box = r.getElementById('cmodes');
       const modes = Array.isArray(a.hvac_modes) ? a.hvac_modes.toSorted((x, y) => (HVAC_ORDER.indexOf(x) + 1 || 99) - (HVAC_ORDER.indexOf(y) + 1 || 99)) : [];
@@ -1336,8 +1453,8 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
         sel.disabled = dead; sel.title = this._t(attr); sel.setAttribute('aria-label', this._t(attr));
       };
       const lfan = r.getElementById('lfan'), lpre = r.getElementById('lpre');
-      fill(lfan, r.getElementById('sfan'), 'fan_mode', a.fan_modes, a.fan_mode, c.show_fan_modes === true);
-      fill(lpre, r.getElementById('spre'), 'preset_mode', a.preset_modes, a.preset_mode, c.show_preset_modes === true);
+      fill(lfan, r.getElementById('sfan'), 'fan_mode', a.fan_modes, a.fan_mode, c.show_fan_modes === true && (!eco || !!(Number(a.supported_features)&8)));
+      fill(lpre, r.getElementById('spre'), 'preset_mode', a.preset_modes, a.preset_mode, c.show_preset_modes === true && (!eco || !!(Number(a.supported_features)&16)));
       // ventilation sur la ligne du thermostat (ligne 1), préréglage seul sur la ligne des modes (ligne 2)
       r.getElementById('cfan').hidden = lfan.hidden;
       r.getElementById('csel').hidden = lpre.hidden;
@@ -1345,21 +1462,29 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
     // − / + : la consigne change tout de suite à l'écran, l'appel part 0,8 s après le dernier clic
     _setTarget(dir) {
       const tmp = this._tmp(), k = this._climTarget(tmp);
-      if (!k || !fin(k.t)) return;
+      const eco = Object.hasOwn(ECOBEE_LABELS,this._style()), target = this._c.entity_climate, targetMode=k?.cs?.state, targetSysF=this._sysF();
+      if (!k || !fin(k.t) || (eco && !this._ecoWritable(k))) return;
       let v = (this._pending != null ? this._pending : k.t) + dir * k.step;
       if (fin(k.min)) v = Math.max(k.min, v); if (fin(k.max)) v = Math.min(k.max, v);
       this._pending = Math.round(v / k.step) * k.step;
-      if (this._style() === 'vaillant_sensocomfort') this._render(); else this._renderClimate(tmp);
+      if (eco || this._style() === 'vaillant_sensocomfort') this._render(); else this._renderClimate(tmp);
       clearTimeout(this._climTimer);
       // un nouvel appui annule la remise à zéro programmée par l'envoi précédent (sinon la consigne en attente disparaît avant l'envoi)
       clearTimeout(this._climClr); this._climClr = null;
       this._climTimer = setTimeout(() => {
         this._climTimer = null;
-        const disp = this._pending, f = tmp.unit === '°F', sf = this._sysF();
+        const latest=eco?this._climTarget(this._tmp()):k;
+        if (eco && (target !== this._c.entity_climate || !this._ecoWritable(latest) || latest.cs.state!==targetMode || latest.t!==k.t || this._tmp().unit!==tmp.unit || this._sysF()!==targetSysF)) {
+          this._cancelEcoTarget();if(this._hass)this._render();return;
+        }
+        let disp = this._pending;
+        if (eco && fin(disp)) {if(fin(latest.min))disp=Math.max(latest.min,disp);if(fin(latest.max))disp=Math.min(latest.max,disp);}
+        const f = tmp.unit === '°F', sf = this._sysF();
         if (!fin(disp) || !this._hass) return; // jamais d'envoi sans consigne (0 °C ou -17,8 °C)
         const sys = f === sf ? disp : f ? (disp - 32) / 1.8 : disp * 1.8 + 32;
         // valeur envoyée arrondie au pas de l'entité (dans l'unité de Home Assistant)
-        const send = Math.round(Math.round(sys / k.sstep) * k.sstep * 100) / 100;
+        let send = Math.round(Math.round(sys / latest.sstep) * latest.sstep * 100) / 100;
+        if(eco){if(fin(latest.min))send=Math.max(Number(latest.a.min_temp),send);if(fin(latest.max))send=Math.min(Number(latest.a.max_temp),send);}
         this._hass.callService('climate', 'set_temperature', { entity_id: this._c.entity_climate, temperature: send });
         this._climClr = setTimeout(() => { this._climClr = null; this._pending = null; if (this._hass) this._render(); }, 4000);
       }, 800);
@@ -1730,7 +1855,7 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
       const num = (name, min, max, step, unit, def) => ({ name, ...(def != null ? { default: def } : {}), selector: { number: { min, max, step, mode: 'box', ...(unit ? { unit_of_measurement: unit } : {}) } } });
       const tr = (name, minC, maxC, def) => { const g = tmp.range(minC, maxC); return num(name, g.min, g.max, 0.5, u, def); };
       const bool = (name) => ({ name, selector: { boolean: {} }, default: true });
-      const sel = (name, opts) => ({ name, selector: { select: { mode: 'dropdown', options: opts.map(([value, k]) => ({ value, label: (T[this._lang()] || T.en)[k] || T.en[k] })) } } });
+      const sel = (name, opts) => ({ name, selector: { select: { mode: 'dropdown', options: opts.map(([value, k]) => ({ value, label: (T[this._lang()] || T.en)[k] || T.en[k] || ECOBEE_LABELS[value] || value })) } } });
       this._form.hass = this._hass;
       const d = { ...this._c };
       if (!d.variant && typeof d.style === 'string' && STYLES.includes(d.style)) { d.variant = d.style; delete d.style; }
