@@ -6842,8 +6842,9 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const variants=['ecobee_premium','ecobee_enhanced','ecobee3_lite','ecobee_essential'];
  const st=(s,a={})=>mk('climate.room',s,{current_temperature:21,current_humidity:42,temperature:23,minimum:7,min_temp:7,max_temp:35,target_temp_step:.5,supported_features:27,hvac_action:'heating',hvac_modes:['heat','cool','heat_cool','off'],fan_modes:['auto','on'],preset_modes:['Home','Away'],...a});
  const E=(variant,s='heat',attrs={},cfg={})=>card('room-climate',{variant,entity_climate:'climate.room',show_hvac_modes:true,show_fan_modes:true,show_preset_modes:true,...cfg},[st(s,attrs)],'en');
- for(const model of variants){
-  const c=E(model),q=id=>c.sr.getElementById(id),art=c.sr.querySelector('.ecobee-screen');
+ for(const model of variants)for(const view of (model==='ecobee_premium'?['front']:['front','angled'])){
+  const c=E(model,'heat',{}, {view}),q=id=>c.sr.getElementById(id),art=c.sr.querySelector('.ecobee-screen');
+  ok(model+' '+view+' orthographic/angle selection',art.dataset.view===view&&!!art.querySelector('.eco-side-housing')===(view==='angled'));
   ok(model+' exact native drawing and square housing',art.dataset.model===model&&art.getAttribute('viewBox')==='0 0 220 220'&&q('t').textContent==='21.0');
   const frame=art.querySelector('.eco-frame');ok(model+' reported heating has warm cue',getComputedStyle(frame).stroke==='rgb(255, 157, 86)');
   const update=(state,attrs)=>{const h=hassOf([st(state,attrs)],'en');c.el.hass=h;return h;};
@@ -6861,8 +6862,9 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
   const h=update('heat',{});q('sfan').value='on';q('sfan').dispatchEvent(new Event('change'));q('spre').value='Away';q('spre').dispatchEvent(new Event('change'));
   ok(model+' reported fan and preset control target exact climate',h.calls.length===2&&h.calls[0][1]==='set_fan_mode'&&h.calls[1][1]==='set_preset_mode'&&h.calls.every(x=>x[2].entity_id==='climate.room'));
   q('sfan').value='inadmissible';q('sfan').dispatchEvent(new Event('change'));ok(model+' unsupported value ignored',h.calls.length===2);
-  c.el.setConfig({variant:model,entity_climate:'climate.room',animations:false,show_humidity:false});c.el.hass=hassOf([st('heat')],'en');ok(model+' animation opt-out and hidden humidity',getComputedStyle(c.sr.querySelector('.eco-frame')).transitionDuration==='0s'&&!q('h').textContent);c.el.remove();
+  c.el.setConfig({variant:model,view,entity_climate:'climate.room',animations:false,show_humidity:false});c.el.hass=hassOf([st('heat')],'en');ok(model+' animation opt-out and hidden humidity',getComputedStyle(c.sr.querySelector('.eco-frame')).transitionDuration==='0s'&&!q('h').textContent);c.el.remove();
  }
+ for(const model of variants){const c=E(model);ok(model+' default front',c.sr.querySelector('.ecobee-screen').dataset.view==='front'); c.el.remove();}
  const lite=E('ecobee3_lite'),m=lite.sr.getElementById('eco-lite-marker'),rail=lite.sr.getElementById('eco-rail');const a=m.getAttribute('transform');
  lite.el.hass=hassOf([st('heat',{temperature:30})],'en');ok('ecobee3 lite right-side marker follows reported target within real limits',m.getAttribute('transform')!==a&&rail.dataset.target==='present');
  lite.el.hass=hassOf([st('unknown')],'en');ok('ecobee3 lite missing target suppresses vertical rail',rail.dataset.target==='missing');lite.el.remove();
@@ -6874,7 +6876,7 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const wrong=card('room-climate',{variant:'ecobee_premium',entity_climate:'sensor.wrong'},[mk('sensor.wrong','heat',{current_temperature:20,temperature:23,supported_features:1,hvac_action:'heating'})],'en');ok('ecobee non-climate entity never treated as thermostat',wrong.sr.querySelector('.ecobee-screen').dataset.action==='unavailable'&&wrong.sr.getElementById('clim').hidden);wrong.el.remove();
  const ed=document.createElement('appliance-room-climate-card-editor');ed.hass=hassOf([],'en');ed.setConfig({variant:'ecobee_premium'});const fields=a=>a.flatMap(f=>f.schema?fields(f.schema):[f]),opts=fields(ed._form.schema).find(x=>x.name==='variant').selector.select.options;
  ok('all four ecobee selectors and prior thermostat selectors in visual editor',variants.every(k=>opts.filter(o=>o.value===k&&o.label!==k).length===1)&&['nest','netatmo','tado_v3','tado_x','vaillant_sensocomfort'].every(k=>opts.some(o=>o.value===k)));
- ed.remove();
+ ed.setConfig({variant:'ecobee_enhanced'});const views=fields(ed._form.schema).find(x=>x.name==='view')?.selector.select.options||[];ok('ecobee editor front and angle choices',views.some(x=>x.value==='front')&&views.some(x=>x.value==='angled'));ed.remove();
  const jobs=[];
  for(const kind of ['mode change','external setpoint','removed','selected mode','allowed','limits','unit change']){
    const c=E('ecobee_premium'),q=id=>c.sr.getElementById(id);q('cp').click();

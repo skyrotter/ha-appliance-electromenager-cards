@@ -465,9 +465,9 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
   const HVAC_ORDER = ['off', 'fan_only', 'dry', 'cool', 'heat', 'heat_cool', 'auto'];
   const MM = '<div class="mm" id="mm">' + ['min', 'avg', 'max'].map((k) => `<div data-k="${k}"><span></span><b></b><i></i></div>`).join('') + '</div>';
 
-  const ecobeeSvg = (model, id) => {
+  const ecobeeSvg = (model, id, view) => {
     const large = /premium|enhanced/.test(model), premium = model === 'ecobee_premium', essential = model === 'ecobee_essential';
-    if (premium) return `${HEAD()}<svg class="ecobee-screen eco-premium" data-model="${model}" data-action="unknown" viewBox="0 0 220 220" role="img" aria-label="${ECOBEE_LABELS[model]}">
+    if (premium) return `${HEAD()}<svg class="ecobee-screen eco-premium" data-model="${model}" data-view="front" data-action="unknown" viewBox="0 0 220 220" role="img" aria-label="${ECOBEE_LABELS[model]}">
       <defs>
         <linearGradient id="${id}ecoZinc" x2=".84" y2="1"><stop stop-color="#515052"/><stop offset=".16" stop-color="#8b8a88"/><stop offset=".34" stop-color="#403f3f"/><stop offset=".62" stop-color="#121214"/><stop offset=".95" stop-color="#898886"/></linearGradient>
         <linearGradient id="${id}ecoReflect" x2=".86" y2=".43"><stop stop-color="#323235"/><stop offset=".33" stop-color="#19191a"/><stop offset=".87" stop-color="#212123"/><stop offset="1" stop-color="#151516"/></linearGradient>
@@ -491,14 +491,14 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
       ? 'M110 24C170 24 196 49 196 110S170 196 110 196S24 171 24 110S50 24 110 24Z'
       : lite ? 'M110 19C172 19 201 43 201 110S172 201 110 201S19 177 19 110S48 19 110 19Z'
       : 'M110 14C182 14 206 36 206 110S182 206 110 206S14 184 14 110S38 14 110 14Z';
-    return `${HEAD()}<svg class="ecobee-screen" data-model="${model}" data-action="unknown" viewBox="0 0 220 220" role="img" aria-label="${ECOBEE_LABELS[model]}">
+    return `${HEAD()}<svg class="ecobee-screen" data-model="${model}" data-view="${view==='angled'?'angled':'front'}" data-action="unknown" viewBox="0 0 220 220" role="img" aria-label="${ECOBEE_LABELS[model]}">
       <defs>
         <path id="${id}ecoFront" d="${outline}"/>
         <linearGradient id="${id}ecoIvory" x2=".12" y2="1"><stop stop-color="#e8e7e5"/><stop offset=".28" stop-color="#fff"/><stop offset=".68" stop-color="#dedcda"/><stop offset="1" stop-color="#aaa9a9"/></linearGradient>
         <radialGradient id="${id}ecoGlass" cx=".04" cy=".07" r=".97"><stop stop-color="#404044"/><stop offset=".46" stop-color="#1b1b1d"/><stop offset="1" stop-color="#0d0d10"/></radialGradient>
       </defs>
-      <use href="#${id}ecoFront" x="-5" y="6" opacity=".14"/>
-      <use href="#${id}ecoFront" x="${lite?-3:essential?-8:-7}" y="2" fill="url(#${id}ecoIvory)" stroke="#bdbcb9"/>
+      <use href="#${id}ecoFront" x="${view==='angled'?-5:0}" y="6" opacity=".14"/>
+      ${view==='angled'?`<use class="eco-side-housing" href="#${id}ecoFront" x="${lite?-3:essential?-8:-7}" y="2" fill="url(#${id}ecoIvory)" stroke="#bdbcb9"/>`:''}
       <use href="#${id}ecoFront" fill="url(#${id}ecoGlass)" stroke="#0b0b0c" stroke-width="2"/>
       <use href="#${id}ecoFront" transform="translate(2.2 2.2) scale(.98)" stroke="#fff" stroke-opacity=".095" fill="none"/>
       <g class="eco-content" fill="#fafafa" text-anchor="middle" font-family="sans-serif" transform="${large?'':'translate(18.7 16.5) scale(.83 .85)'}">
@@ -512,7 +512,7 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
     </svg>${META}${NOTES}`;
   };
   const TPL = {
-    ...Object.fromEntries(Object.keys(ECOBEE_LABELS).map(k=>[k,(id)=>ecobeeSvg(k,id)])),
+    ...Object.fromEntries(Object.keys(ECOBEE_LABELS).map(k=>[k,(id,_tmp,_scale,view)=>ecobeeSvg(k,id,view)])),
     standard: (id) => `<div class="halo"></div>${HEAD()}
       <div class="body"><div class="vals">${VT}<div class="vh"><span id="h"></span><span class="trend" id="trend"></span></div>${META}</div>
         <div class="gfx">
@@ -820,7 +820,7 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
     _build() {
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' }), id = `rc${++uid}`, st = this._style();
       this._unit = this._tmp().unit;
-      root.innerHTML = `<style>${CSS}</style><ha-card tabindex="0" role="button" class="st-${st}">${TPL[st](id, this._tmp(), (a, b) => this._scale(a, b, this._tmp()))}${CLIM}</ha-card>`;
+      root.innerHTML = `<style>${CSS}</style><ha-card tabindex="0" role="button" class="st-${st}">${TPL[st](id, this._tmp(), (a, b) => this._scale(a, b, this._tmp()), this._c.view)}${CLIM}</ha-card>`;
       const card = root.querySelector('ha-card');
       card.addEventListener('click', () => this._tap());
       card.addEventListener('keydown', (e) => { if (e.target === card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); this._tap(); } });
@@ -1864,6 +1864,7 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
       this._form.schema = [
         { name: 'device', selector: { device: { multiple: true } } },
         { type: 'grid', name: '', schema: [sel('variant', STYLES.map((v) => [v, `st_${v}`])), { name: 'icon', selector: { icon: {} } }] },
+        ...(['ecobee_enhanced','ecobee3_lite','ecobee_essential'].includes(String(d.variant || d.style || d.model || '')) ? [{name:'view',selector:{select:{mode:'dropdown',options:[{value:'front',label:'Vue de face / Front view'},{value:'angled',label:'Vue en perspective / Angled view'}]}}}] : []),
         { name: 'name', selector: { text: {} } },
         { name: 'outdoor_mode', selector: { boolean: {} }, default: false },
         ent('entity_temperature', 'sensor', 'temperature'), ent('entity_humidity', 'sensor', 'humidity'),

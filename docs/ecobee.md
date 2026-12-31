@@ -9,7 +9,7 @@ The four approved roadmap thermostat models are available as explicit `variant` 
 | ecobee3 lite | `ecobee3_lite` | black front, white sides/back | 102.88 × 102.88 × 21.4 mm | [ecobee3 lite](https://www.ecobee.com/en-us/smart-thermostats/certified-refurbished-ecobee3-lite/) |
 | Smart Thermostat Essential | `ecobee_essential` | black front, white sides/back | 92 × 92 × 23 mm | [Essential](https://www.ecobee.com/en-us/smart-thermostats/smart-thermostat-essential/) |
 
-Premium and Enhanced have the large square screen; ecobee3 lite has the original rounded housing and right-side vertical target readout (position follows real `min_temp`/`max_temp` if provided; otherwise the value is shown at a neutral position). Essential has a smaller square enclosure and vertically oriented display. No product photos are embedded. The white trim plate, other optional accessories and colours not offered by the manufacturer are not invented.
+Premium and Enhanced have the large square screen; ecobee3 lite has the original rounded housing and right-side vertical target readout (position follows real `min_temp`/`max_temp` if provided; otherwise the value is shown at a neutral position). Essential has a smaller square enclosure and vertically oriented display. Every model defaults to a straight-on front silhouette. Enhanced, ecobee3 lite and Essential retain the prior optional `view: angled` portrait, showing the white side/back housing that is not visible straight-on. Premium was already front-facing. Both configurations share the same live-state and control behavior. No product photos are embedded. The white trim plate, other optional accessories and colours not offered by the manufacturer are not invented.
 
 ## Supported data and commands
 
@@ -31,7 +31,9 @@ show_preset_modes: true
 # entity_humidity: sensor.hall_humidity        # optional independent measurement
 ```
 
-![Actual rendered ecobee model range and state transitions](ecobee-thermostats.gif)
+![Actual rendered ecobee model range and state transitions, default front](ecobee-thermostats.gif)
+
+[Optional angled housing and prior model state examples](ecobee-thermostats-angled.gif).
 
 The demo and browser tests use representative mocked HA entities and mocked service calls. No physical thermostat, pairing, real-household command or live Home Assistant was tested.
 
