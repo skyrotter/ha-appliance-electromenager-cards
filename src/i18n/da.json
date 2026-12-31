@@ -2148,7 +2148,9 @@
     "ceiling_globe": "Loftlampe kugle",
     "slider_bottom": "Under pæren",
     "slider_left": "Til venstre",
-    "slider_right": "Til højre"
+    "slider_right": "Til højre",
+    "effect": "Effekt",
+    "none": "Ingen"
   },
   "shutter": {
     "sliding_curtain": "Skydegardiner",

@@ -2148,7 +2148,9 @@
     "ceiling_globe": "Deckenleuchte Kugel",
     "slider_bottom": "Unter der Glühbirne",
     "slider_left": "Links",
-    "slider_right": "Rechts"
+    "slider_right": "Rechts",
+    "effect": "Effekt",
+    "none": "Keiner"
   },
   "shutter": {
     "sliding_curtain": "Schiebevorhänge",

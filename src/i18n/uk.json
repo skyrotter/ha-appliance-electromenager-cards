@@ -2148,7 +2148,9 @@
     "ceiling_spot": "Вбудовані світильники",
     "slider_bottom": "Під лампочкою",
     "slider_left": "Ліворуч",
-    "slider_right": "Праворуч"
+    "slider_right": "Праворуч",
+    "effect": "Ефект",
+    "none": "Немає"
   },
   "shutter": {
     "sliding_curtain": "Розсувні штори",

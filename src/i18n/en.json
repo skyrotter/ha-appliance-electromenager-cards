@@ -2148,7 +2148,9 @@
     "ceiling_globe": "Ceiling globe light",
     "slider_bottom": "Below the bulb",
     "slider_left": "Left",
-    "slider_right": "Right"
+    "slider_right": "Right",
+    "effect": "Effect",
+    "none": "None"
   },
   "shutter": {
     "sliding_curtain": "Sliding curtains",

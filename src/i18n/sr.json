@@ -2148,7 +2148,9 @@
     "ceiling_globe": "Плафонска кугла",
     "slider_bottom": "Испод сијалице",
     "slider_left": "Лево",
-    "slider_right": "Десно"
+    "slider_right": "Десно",
+    "effect": "Ефекат",
+    "none": "Нема"
   },
   "shutter": {
     "sliding_curtain": "Клизне завесе",

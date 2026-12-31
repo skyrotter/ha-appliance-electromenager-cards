@@ -2148,7 +2148,9 @@
     "ceiling_globe": "Glop tavan lambası",
     "slider_bottom": "Ampulün altında",
     "slider_left": "Solda",
-    "slider_right": "Sağda"
+    "slider_right": "Sağda",
+    "effect": "Efekt",
+    "none": "Yok"
   },
   "shutter": {
     "sliding_curtain": "Sürgülü perdeler",

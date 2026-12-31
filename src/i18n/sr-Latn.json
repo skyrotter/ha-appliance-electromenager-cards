@@ -2148,7 +2148,9 @@
     "ceiling_globe": "Plafonska kugla",
     "slider_bottom": "Ispod sijalice",
     "slider_left": "Levo",
-    "slider_right": "Desno"
+    "slider_right": "Desno",
+    "effect": "Efekat",
+    "none": "Nema"
   },
   "shutter": {
     "sliding_curtain": "Klizne zavese",

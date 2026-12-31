@@ -2148,7 +2148,9 @@
     "ceiling_globe": "Plafoniera globo",
     "slider_bottom": "Sotto la lampadina",
     "slider_left": "Sinistra",
-    "slider_right": "Destra"
+    "slider_right": "Destra",
+    "effect": "Effetto",
+    "none": "Nessuno"
   },
   "shutter": {
     "sliding_curtain": "Tende scorrevoli",
