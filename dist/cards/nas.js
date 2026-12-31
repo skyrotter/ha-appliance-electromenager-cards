@@ -307,13 +307,13 @@ ${doors.map(([x, y], i) => `<rect x="${f(x - .7)}" y="${y}" width="1.2" height="
   const BACK = { running: ['#2f9bff', 'M-3.5 1.5A3 3 0 0 1 -3 -4A4 4 0 0 1 4 -3.6A2.7 2.7 0 0 1 4 1.5M0 5.5V-1.2M-2.4 1L0 -1.4L2.4 1'], done: ['#1f9d55', 'M-3.5 .5A3 3 0 0 1 -3 -5A4 4 0 0 1 4 -4.6A2.7 2.7 0 0 1 4 .5M-2.4 3.4L-.4 5.4L3.4 1.6'], failed: ['var(--ns-alert)', 'M-3.5 .5A3 3 0 0 1 -3 -5A4 4 0 0 1 4 -4.6A2.7 2.7 0 0 1 4 .5M-2 1.8L2 5.4M2 1.8L-2 5.4'], cancelled: ['#e08a00', 'M-3.5 .5A3 3 0 0 1 -3 -5A4 4 0 0 1 4 -4.6A2.7 2.7 0 0 1 4 .5M-2.6 3.8H2.6'], idle: ['#8d97a3', 'M-3.5 3A3 3 0 0 1 -3 -2.5A4 4 0 0 1 4 -2.1A2.7 2.7 0 0 1 4 3Z'], unknown: ['#8d97a3', POOL.unknown[2]] };
   const FANS = { overheat: 'M9 -5V1M9 4.6V4.7', cpu_floor: 'M9 5V-4M6 -1L9 -4.4L12 -1', cpu_overheat: 'M9 6V-5M6 0L9 -3.4L12 0M6 -3.6L9 -7L12 -3.6', no_temperature_data: 'M7 -3A2.4 2.4 0 1 1 9.4 .4V1.4M9.4 4.6V4.7', unknown: 'M7 0H11', none: '' };
   // alias : modèles au même boîtier qu'un modèle dessiné, acceptés dans model mais absents de la liste de l'éditeur
-  // Front elevations derived from the Synology product views. Positions also drive the hit targets.
-  const diskStation = (model, n) => {
+  // Orthographic front elevations and the preserved optional angled view. Positions also drive the hit targets.
+  const diskStation = (model, n, side = false) => {
     const wide = n > 4, covered = model === 'DS220';
     // OEM front-width/height ratios: 108/165, 106/166, 199/166, 282/166, 343/166.
     const h = wide ? (n === 8 ? 96 : 112) : 136;
     const w = Math.round(h * (covered ? 108 / 165 : [0, 0, 106 / 166, 0, 199 / 166, 0, 282 / 166, 0, 343 / 166][n]));
-    const x = 112 - w / 2 - 7, y = 97 - h / 2, dx = wide ? 15 : 24;
+    const x = 112 - w / 2 - (side ? 7 : 0), y = 97 - h / 2, dx = side ? (wide ? 15 : 24) : 0;
     const rail = w - 17, inset = wide ? 22 : (covered ? 4 : 10);
     const bw = (w - inset - (wide ? inset : 21)) / n, by = wide ? 15 : 12, bh = h - by - 18;
     const bays = Array.from({ length: n }, (_, i) => [x + inset + i * bw, bw, y + by, bh]);
@@ -334,7 +334,7 @@ ${doors.map(([x, y], i) => `<rect x="${f(x - .7)}" y="${y}" width="1.2" height="
       </g>`).join('');
     const button = (a, b) => `<g transform="translate(${a} ${b})"><rect width="13" height="9" rx="1" fill="#060709"/><rect x=".6" y=".6" width="11.8" height="7.8" rx=".9" fill="url(#ds-key)"/><path d="M6.5 2v2.7M5.3 3a2.1 2.1 0 1 0 2.4 0" fill="none" stroke="#82919c" stroke-width=".6"/></g>`;
     const usb = `<rect width="5" height="12" rx=".6" fill="#070708" stroke="#838384" stroke-width=".5"/><rect x="1" y="1.2" width="1.4" height="9.6" fill="#25589c"/>`;
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 180" width="300" height="180">
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 180" width="300" height="180" data-view="${side ? 'side' : 'front'}">
       <defs>
         ${grad('rim', '131313 343536 a4a5a6', true)}
         ${grad('case', '494b4c 313335 27292b 3b3d3f 222425')}
@@ -344,10 +344,10 @@ ${doors.map(([x, y], i) => `<rect x="${f(x - .7)}" y="${y}" width="1.2" height="
         ${grad('cover', '555759 303133 191a1d')}
       </defs>
       <g transform="translate(${x} ${y})" font-family="Arial,sans-serif">
-        <ellipse cx="${w / 2 + 6}" cy="${h + 4}" rx="${w / 2 + 10}" ry="2.6" fill="#000" opacity=".25"/>
-        <path d="M7 ${h}v4h12v-4m${w - 40} 0v4h13v-4m11 0v3h10v-9" fill="#121214"/>
-        <path d="M${w - 7} 0Q${w} -1 ${w + 3} 4L${w + dx} 28V${h - 7}Q${w + dx} ${h} ${w + dx - 6} ${h}H${w - 8}Z" fill="url(#ds-side)"/>
-        <text transform="translate(${w + 1} ${h * .54}) skewY(19) scale(${dx / 47} 1)" font-size="10" font-weight="bold" fill="#080809" stroke="#414143" stroke-width=".22">Synology</text>
+        <ellipse cx="${w / 2 + (side ? 6 : 0)}" cy="${h + 4}" rx="${w / 2 + (side ? 10 : 2)}" ry="2.6" fill="#000" opacity=".25"/>
+        <path d="M7 ${h}v4h12v-4m${w - 40} 0v4h13v-4${side ? 'm11 0v3h10v-9' : ''}" fill="#121214"/>
+        ${side ? `<g data-side-panel=""><path d="M${w - 7} 0Q${w} -1 ${w + 3} 4L${w + dx} 28V${h - 7}Q${w + dx} ${h} ${w + dx - 6} ${h}H${w - 8}Z" fill="url(#ds-side)"/>
+        <text transform="translate(${w + 1} ${h * .54}) skewY(19) scale(${dx / 47} 1)" font-size="10" font-weight="bold" fill="#080809" stroke="#414143" stroke-width=".22">Synology</text></g>` : ''}
         <rect width="${w}" height="${h}" rx="5" fill="url(#ds-case)" stroke="#18191b" stroke-width=".65"/>
         <path d="M.6 ${h - 6}V6Q.6 .5 6 .5H${w - 6}" stroke="#fff" opacity=".24" fill="none"/>
         <rect x="${inset - 4}" y="${by - 4}" width="${bw * n + 8}" height="${bh + 14}" rx="4" fill="url(#ds-key)" stroke="#202023"/>
@@ -368,17 +368,17 @@ ${doors.map(([x, y], i) => `<rect x="${f(x - .7)}" y="${y}" width="1.2" height="
           ${button(rail + 2, h - (covered ? 28 : 21))}`}
         <text x="${covered ? 9 : w - (wide ? 34 : 16)}" y="${h - (covered ? 16 : 5)}" font-size="3.35" fill="#d1d1d1">${model}+</text>
       </g></svg>`;
-    return { ds: true, label: `Synology ${model}+`, img: 'data:image/svg+xml;utf8,' + encodeURIComponent(svg),
+    return { ds: true, view: side ? 'side' : 'front', label: `Synology ${model}+`, img: 'data:image/svg+xml;utf8,' + encodeURIComponent(svg),
       x: 0, y: 0, w: 300, h: 180, covered, bays, by: y + by, bh, leds, st, pwr: [0, 0, 0], col: '#a4df52' };
   };
   for (const [model, n] of Object.entries({ DS220: 2, DS720: 2, DS920: 4, DS923: 4, DS1621: 6, DS1821: 8 })) {
-    MODELS[`synology_${model.toLowerCase()}_plus`] = diskStation(model, n);
+    MODELS[`synology_${model.toLowerCase()}_plus`] = { ...diskStation(model, n), angled: diskStation(model, n, true) };
   }
 
   // QNAP TS-x64 and TS-873A. ds opts into measured drive status. Closed fronts retain individual bay targets.
-  const qnapPlus = (model, n) => {
+  const qnapPlus = (model, n, side = false) => {
     const covered = n !== 8, h = covered ? 138 : 105, w = covered ? (40 + 32.5 * n) * h / 165 : 192;
-    const depth = covered ? 29 : 22, x = 112 - (w + depth) / 2, y = 96 - h / 2;
+    const depth = side ? (covered ? 29 : 22) : 0, x = 112 - (w + depth) / 2, y = 96 - h / 2;
     const rail = w - (covered ? 24 : 30), by = covered ? 14 : 32;
     const bh = h - by - 6, pitch = (rail - 8) / n;
     const bays = Array.from({ length: n }, (_, i) => [x + 5 + i * pitch, pitch - .6, y + by, bh]);
@@ -423,28 +423,31 @@ ${doors.map(([x, y], i) => `<rect x="${f(x - .7)}" y="${y}" width="1.2" height="
       <g transform="translate(${rail + 6} 64)" color="#ccc"><rect width="17" height="9" rx="1" fill="#19191b" stroke="#414244"/>
         <g transform="translate(8 4)">${power}</g><rect y="11" width="17" height="14" rx="1" fill="#19191b" stroke="#444"/>
         <g transform="translate(3 12)">${usb}</g><path d="M11 16h3v3h-3z" stroke="#aaa" stroke-width=".6" fill="none"/></g>`;
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 180" width="300" height="180">
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 180" width="300" height="180" data-view="${side ? 'side' : 'front'}">
       <defs>${gradient('body','39393b 262628 242426 2f2f31') + gradient('side','545456 2f2f31 19191b',true) +
         gradient('glass','080809 111114 070709 020203') + gradient('gold','968164 fef2d7 b6a082 706351',true) +
         gradient('face','d5bd98 f6e6c9 e2cfab fae9c9') + gradient('key','fff2d5 d6bd99',true) +
         gradient('tab','454547 363638 313133') + gradient('tray','232325 39393a 141416')}</defs>
       <g transform="translate(${x} ${y})" font-family="Arial,sans-serif">
         <ellipse cx="${(w + depth) / 2}" cy="${h + 3}" rx="${(w + depth) / 2}" ry="3" fill="black" opacity=".18"/>
-        <path d="M12 ${h}v4h13v-4m${w - 42} 0v4h13v-4m11 0v3h10v-6" fill="#161617"/>
-        <path d="M${w - 11} 0H${w}L${w + depth - 3} 19Q${w + depth} 21 ${w + depth} 27V${h - 8}Q${w + depth} ${h} ${w + depth - 7} ${h}H${w - 12}Z" fill="url(#q-side)"/>
+        <path d="M12 ${h}v4h13v-4m${w - 42} 0v4h13v-4${side ? 'm11 0v3h10v-6' : ''}" fill="#161617"/>
+        ${side ? `<g data-side-panel=""><path d="M${w - 11} 0H${w}L${w + depth - 3} 19Q${w + depth} 21 ${w + depth} 27V${h - 8}Q${w + depth} ${h} ${w + depth - 7} ${h}H${w - 12}Z" fill="url(#q-side)"/>
         ${covered ? `<path d="M${w - 2} 3l${depth} 20" stroke="#77777a" stroke-width="1.1"/>` :
-          Array.from({length: 31}, (_, i) => `<path d="M${w + 4} ${17 + i * 2.45}l8 3" stroke="#101011" stroke-width=".9"/>`).join('')}
+          Array.from({length: 31}, (_, i) => `<path d="M${w + 4} ${17 + i * 2.45}l8 3" stroke="#101011" stroke-width=".9"/>`).join('')}</g>` : ''}
         ${covered ? door : open}
       </g></svg>`;
-    return { ds: true, qnap: true, label: `QNAP ${model}`, img: 'data:image/svg+xml;utf8,' + encodeURIComponent(svg),
+    return { ds: true, qnap: true, view: side ? 'side' : 'front', label: `QNAP ${model}`, img: 'data:image/svg+xml;utf8,' + encodeURIComponent(svg),
       x: 0, y: 0, w: 300, h: 180, covered, bays, by: y + by, bh, leds, st, pwr: [0, 0, 0], col: '#a4df52' };
   };
   for (const [model, n] of Object.entries({ 'TS-264': 2, 'TS-464': 4, 'TS-664': 6, 'TS-873A': 8 })) {
-    MODELS[`qnap_${model.toLowerCase().replace('-', '')}`] = qnapPlus(model, n);
+    MODELS[`qnap_${model.toLowerCase().replace('-', '')}`] = { ...qnapPlus(model, n), angled: qnapPlus(model, n, true) };
   }
 
   const ALIAS = { synology_ds215j: 'synology_ds218j', synology_ds216j: 'synology_ds218j', synology_ds220j: 'synology_ds218j', synology_ds223j: 'synology_ds218j' };
-  const modelOf = (c) => MODELS[c && c.model] || MODELS[ALIAS[c && c.model]] || MODELS[unasKey(c && c.model)] || MODELS.synology_ds423;
+  const modelOf = (c) => {
+    const M = MODELS[c && c.model] || MODELS[ALIAS[c && c.model]] || MODELS[unasKey(c && c.model)] || MODELS.synology_ds423;
+    return c?.view === 'side' && M.angled ? M.angled : M;
+  };
   const SVG = (label, M) => {
     // baie : [x, largeur] sur une seule rangée (y et hauteur communs : by, bh), ou [x, largeur, y, hauteur] sur plusieurs rangées
     const bayRect = ([x, w, y = M.by, h = M.bh]) => `x="${x}" y="${y}" width="${w}" height="${h}"`, links = [].concat(M.link || []);
@@ -900,8 +903,8 @@ ${doors.map(([x, y], i) => `<rect x="${f(x - .7)}" y="${y}" width="1.2" height="
       if (!this._form) {
         this._form = document.createElement('ha-form');
         this._form.addEventListener('value-changed', (e) => {
-          const nb = modelOf(this._c).bays.length, un = modelOf(this._c).unas; this._c = e.detail.value;
-          if (modelOf(this._c).bays.length !== nb || modelOf(this._c).unas !== un) this._draw(); // nombre de baies ou type de modèle différent : le formulaire change
+          const nb = modelOf(this._c).bays.length, un = modelOf(this._c).unas, ds = modelOf(this._c).ds; this._c = e.detail.value;
+          if (modelOf(this._c).bays.length !== nb || modelOf(this._c).unas !== un || modelOf(this._c).ds !== ds) this._draw(); // nombre de baies ou type de modèle différent : le formulaire change
           this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true }));
         });
         this.appendChild(this._form);
@@ -925,6 +928,7 @@ ${doors.map(([x, y], i) => `<rect x="${f(x - .7)}" y="${y}" width="1.2" height="
         { name: 'extra_tiles', selector: { object: {} } },
         ...(window.applianceControlFields || []), // extra_controls (#1027)
         { name: 'model', selector: { select: { mode: 'dropdown', options: Object.keys(MODELS).map((value) => ({ value, label: tr[`model_${value}`] || MODELS[value].label || value })) } } },
+        ...(modelOf(this._c).ds ? [{ name: 'view', default: 'front', selector: { select: { mode: 'dropdown', options: [{ value: 'front', label: 'Vue de face / Front view' }, { value: 'side', label: 'Vue de côté / Angled side view' }] } } }] : []),
         ent('entity'), ent('entity_volume', 'sensor', true), ent('entity_volume_used', 'sensor', true), ent('entity_volume_free', 'sensor', true), ent('entity_cpu', 'sensor'), ent('entity_ram', 'sensor'), ent('entity_temp', 'sensor'),
         ent('entity_net_down', 'sensor'), ent('entity_net_up', 'sensor'), ent('entity_uptime', 'sensor'),
         { type: 'grid', name: '', schema: [...Array(modelOf(this._c).bays.length).keys()].map((n) => n + 1).flatMap((i) => [ent(`entity_drive_${i}`, ['sensor', 'binary_sensor']), ent(`entity_drive_${i}_temp`, 'sensor')]) },

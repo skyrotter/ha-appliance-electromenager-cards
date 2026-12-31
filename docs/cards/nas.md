@@ -18,9 +18,11 @@ States: off, idle, running, very active (CPU above `cpu_busy` or high throughput
 
 ### Synology Plus front views
 
-Use `synology_ds220_plus` (covered bays), `synology_ds720_plus`, `synology_ds920_plus`, `synology_ds923_plus`, `synology_ds1621_plus` or `synology_ds1821_plus`. These drawings use the standard NAS editor. The older DS220j selection is a different model. All six are the standard black/charcoal finish; DS920+ and DS923+ share the same physical front geometry and differ by model label, not a claimed color option. Refurbished/drives-included bundles do not create distinct physical finishes. Original drawings represent the measured front proportions and documented controls.
+Use `synology_ds220_plus` (covered bays), `synology_ds720_plus`, `synology_ds920_plus`, `synology_ds923_plus`, `synology_ds1621_plus` or `synology_ds1821_plus`. These drawings use the standard NAS editor. The older DS220j selection is a different model. All six are the standard black/charcoal finish; DS920+ and DS923+ share the same physical front geometry and differ by model label, not a claimed color option. Refurbished/drives-included bundles do not create distinct physical finishes. Original drawings represent the measured front proportions and documented controls. The six Synology and four QNAP additions default to a true straight-on `view: front`, without side panel projection. Set `view: side` for the preserved original angled view. Both orientations share exactly the same measured state, drive mapping, controls and animations; the visible tray hit targets track their artwork. Existing older NAS photos and models keep their own appearance.
 
-<p align="center"><img src="../roadmap-synology-plus.gif" width="800" alt="Synology Plus NAS runtime demo: six chassis, idle, transfer, disk fault and unavailable, normal and compact"></p>
+<p align="center"><img src="../1168-nas-front-views.gif" width="850" alt="All ten Synology and QNAP models from straight in front and the optional original angled view, normal and compact with simulated HA states"></p>
+
+<p align="center"><img src="../roadmap-synology-plus.gif" width="800" alt="Synology Plus NAS original angled-view runtime demo: six chassis, idle, transfer, disk fault and unavailable, normal and compact"></p>
 
 OEM front panel and dimensions: [DS220+](https://global.download.synology.com/download/Document/Hardware/HIG/DiskStation/20-year/DS220%2B/enu/Syno_HIG_DS220_Plus_enu.pdf), [DS720+](https://global.download.synology.com/download/Document/Hardware/DataSheet/DiskStation/20-year/DS720%2B/enu/Synology_DS720_Plus_Data_Sheet_enu.pdf), [DS920+](https://global.download.synology.com/download/Document/Hardware/HIG/DiskStation/20-year/DS920%2B/enu/Syno_HIG_DS920_Plus_enu.pdf), [DS923+](https://kb.synology.com/en-ph/HIGs/DS923p_HIG/1), [DS1621+](https://global.download.synology.com/download/Document/Hardware/DataSheet/DiskStation/21-year/DS1621%2B/enu/Synology_DS1621_Plus_Data_Sheet_enu.pdf) and [DS1821+](https://global.download.synology.com/download/Document/Hardware/HIG/DiskStation/21-year/DS1821%2B/enu/Syno_HIG_DS1821%2B_enu.pdf). Future model candidates are listed in the [manufacturer's catalog](https://www.synology.com/en-uk/products?product_line=ds_plus%2Cds_xs); the six additions here are not an exhaustive Synology range.
 
@@ -29,6 +31,7 @@ Select your [Synology DSM](https://www.home-assistant.io/integrations/synology_d
 ```yaml
 type: custom:appliance-nas-card
 model: synology_ds720_plus
+view: front # default; side selects the original angled view
 entity_cpu: sensor.nas_cpu_total_load
 entity_volume_used: sensor.nas_volume_1_volume_used
 entity_net_down: sensor.nas_download
@@ -49,7 +52,7 @@ An optional primary `entity` can be a separately configured connectivity sensor.
 | [TS-664](https://www.qnap.com/en/product/ts-664/specs/hardware) | `qnap_ts664` | Covered, six bays | 4G and 8G |
 | [TS-873A](https://www.qnap.com/en/product/ts-873a/specs/hardware) | `qnap_ts873a` | Eight exposed trays | 8G |
 
-<p align="center"><img src="../roadmap-qnap-nas.gif" width="800" alt="QNAP NAS runtime demo: four chassis, idle, transfer, drive warning and unavailable, normal and compact"></p>
+<p align="center"><img src="../roadmap-qnap-nas.gif" width="800" alt="QNAP NAS original angled-view runtime demo: four chassis, idle, transfer, drive warning and unavailable, normal and compact"></p>
 
 The 4G and 8G suffixes refer to RAM capacity, not additional finishes; one selector per chassis avoids duplicate artwork. The TS-x64 series has black and champagne trim, while the TS-873A has graphite and black exposed trays. Only these four chassis are added. See the [QNAP product catalog](https://www.qnap.com/en/product/) for other models.
 
@@ -58,6 +61,7 @@ The [QNAP integration](https://www.home-assistant.io/integrations/qnap/) and its
 ```yaml
 type: custom:appliance-nas-card
 model: qnap_ts264
+view: front # default; side selects the original angled view
 entity_cpu: sensor.nas_cpu_usage
 entity_ram: sensor.nas_memory_percent_used
 entity_temp: sensor.nas_system_temp
