@@ -44,6 +44,20 @@ svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .alert-line { display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--ac-alert); }
 .alert-line ha-icon { --mdc-icon-size: 16px; }
 .sub { font-size: 12px; color: var(--secondary-text-color); }
+/* LG drawings, split layout: a wall unit is as wide as the panel, so it is not enlarged there */
+.wrap.layout-split .illus svg:has(.lgfit) { transform: none; }
+/* LG drawings: colour of the dot beside the state: error, then at work, then done, then grey (render.js) */
+.status .dot.dot-error { background: var(--ac-alert, #e5484d); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ac-alert, #e5484d) 25%, transparent); }
+.status .dot.dot-on { background: var(--c); box-shadow: 0 0 0 3px rgba(127,127,127,.2); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 25%, transparent); }
+.status .dot.dot-done { background: var(--ac-ok); }
+/* LG and Samsung drawings: one line under the title, there in every state, so that nothing moves */
+.info .keep { display: flex; align-items: center; justify-content: flex-start; gap: 8px; height: 17px; line-height: 17px; flex: none !important; width: 0; min-width: 100%; overflow: hidden; }
+.info .keep > div { flex: 0 1 auto !important; min-width: 0; text-align: left !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .info .keep > .alert-line { flex-shrink: 0 !important; max-width: 100%; }
+.alert-line > span { overflow: hidden; text-overflow: ellipsis; } .alert-line ha-icon { flex: none; }
+.bar.keep, .tile.keep { visibility: hidden; }
+.wrap .info.own { width: 100%; } .wrap.layout-split .info.own .status { width: 0 !important; min-width: 100%; } .wrap .info.own .status { flex-wrap: nowrap !important; max-width: 100%; } .wrap .info.own .status > span:not(.dot):not(.fr-pill) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; } .info.own .fr-pill { flex: none; }
+@container (max-width: 280px) { .info.own .name, .info.own .status { flex: none !important; width: 100%; justify-content: flex-start !important; text-align: left; } }
+@container (max-width: 320px) { :host([illus-big]) .info.own .name, :host([illus-big]) .info.own .status { flex: none !important; width: 100%; justify-content: flex-start !important; text-align: left; } }
 .actions:empty { display: none; }
 .toggle {
   width: 38px; height: 38px; border-radius: 50%; border: none; cursor: pointer; display: grid; place-items: center; flex: none;

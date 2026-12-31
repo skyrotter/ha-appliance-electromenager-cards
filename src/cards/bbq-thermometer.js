@@ -15,6 +15,11 @@
   const LED = { off: '#5b6068', measure: '#4aa8ff', cooking: '#4aa8ff', almost: '#ffb300', ready: '#ff4d3d', over: '#ff4d3d' }; // cible atteinte : la LED de l'iGrill clignote en rouge (le badge « Prêt » reste vert)
   const MAXP = 4;
 
+  const MODELS = new Map([
+    ['meater_plus', { label: 'MEATER Plus', second: false }],
+    ['meater_2_plus', { label: 'MEATER 2 Plus', second: true }],
+  ]);
+
   const CSS = `
 :host{display:block}:host{height:100%} ha-card{height:100%;box-sizing:border-box}
 ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--bq-ok:var(--appliance-ok-color,#43a047);--bq-warn:var(--appliance-warn-color,#ffa000);--bq-alert:var(--appliance-alert-color,#db4437);--bq-cold:var(--appliance-cold-color,#2b9af9)}
@@ -69,6 +74,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 .flame{fill:#ff9d2e;opacity:.78;transform-box:fill-box;transform-origin:50% 100%;animation:bqflame 1.1s ease-in-out infinite alternate}
 .unavailable svg.dev{filter:grayscale(.85) opacity(.65)}
 .noanim *{animation:none!important}
+.noanim .wireless .led{transition:none}
 @keyframes bqpulse{50%{opacity:.45}}
 @keyframes bqblink{50%{opacity:.15}}
 @keyframes bqcoal{from{opacity:.55;fill:#d9480f}to{opacity:1;fill:#ffb347}}
@@ -82,7 +88,44 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 
   // scène : un barbecue (cuve, grille, braises, flammes) avec de 1 à 4 morceaux de viande piqués d'une sonde ; les câbles rejoignent le boîtier posé sur la tablette.
   // Une sonde : galet noir à anneau chromé et LED en carré arrondi (type iGrill Mini) ; plusieurs : barre avec une LED par sonde.
-  const SCENE = (n) => {
+  // Le socle en bambou est vide : chaque sonde configurée est représentée à côté.
+  // Les pastilles de température sont celles de la carte, pas des écrans du chargeur.
+  const wireless = (m, n) => {
+    const wood = m.second ? ['#c78f48', '#f8e5bc', '#ebc686'] : ['#92501f', '#eaba7c', '#ba7835'];
+    return `<svg class="dev wireless" viewBox="0 0 260 220" role="img" aria-label="${m.label}">
+     <defs>
+      <linearGradient id="bamboo"><stop stop-color="${wood[0]}"/><stop offset=".08" stop-color="${wood[1]}"/><stop offset=".8" stop-color="${wood[2]}"/><stop offset="1" stop-color="${wood[0]}"/></linearGradient>
+      <linearGradient id="steel"><stop stop-color="#595a60"/><stop offset=".3" stop-color="#fff"/><stop offset=".75" stop-color="#a6a9aa"/><stop offset="1" stop-color="#4e5258"/></linearGradient>
+     </defs>
+     <g transform="translate(${n === 1 ? 47 : 5} 8)">
+      <rect width="50" height="204" rx="3" fill="url(#bamboo)"/>
+      ${Array.from({ length: 20 }, (_, i) => `<path d="M${2 + i * 2.4} 2q${i % 3 - 1} 80 0 200" stroke="${i % 2 ? wood[0] : '#fff'}" opacity=".24" stroke-width="${.3 + i % 4 * .25}"/>`).join('')}
+      <rect x="${m.second ? 6 : 11}" y="16" width="10" height="175" rx="5" fill="#361d11" opacity=".88"/>
+      <path d="M1 154H49V185H1Z" fill="#502b0b" opacity=".37"/>
+      <path d="M3 155h44" stroke="#583815" opacity=".5"/>
+      ${m.second ? '<path d="M0 15h50" stroke="#e6e5dd" stroke-width="3"/>' : '<circle cx="36" cy="142" r="3" fill="#4b4444"/>'}
+      <circle cx="36" cy="131" r="1.1" fill="#312e2c"/>
+      <text x="25" y="198" text-anchor="middle" font-size="8" font-family="Arial,sans-serif" fill="#29221a">MEATER${m.second ? ' 2' : ''}+</text>
+     </g>
+     ${Array.from({ length: n }, (_, i) => {
+       const x = n === 1 ? 128 : 57 + (i + .5) * 200 / n;
+       return `<g class="p st-off" data-p="${i}" transform="translate(${x} 8)">
+        <path d="M0 2L3.7 15V156H-3.7V15Z" fill="url(#steel)" stroke="#63656c" stroke-width=".5"/>
+        <path d="M-4 64h8m-8 4h8" stroke="#47494d" stroke-width="1.3"/>
+        <rect x="-4.5" y="145" width="9" height="${m.second ? 8 : 33}" rx="2" fill="#191b20"/>
+        <rect x="-6" y="${m.second ? 153 : 177}" width="12" height="5" rx="2" fill="url(#steel)"/>
+        <g transform="translate(${n === 1 ? 59 : 0} ${n === 1 ? 95 : 194})">
+         <rect width="${n === 1 ? 86 : 47}" height="${n === 1 ? 50 : 27}" x="${n === 1 ? -43 : -23.5}" y="${n === 1 ? -25 : -13.5}" rx="9" fill="#19262f"/>
+         <text class="reading" text-anchor="middle" font-family="Arial,sans-serif" font-size="${n === 1 ? 18 : 10}" y="1" fill="white">--</text>
+         <rect class="led" x="-16" y="${n === 1 ? 11 : 6}" width="32" height="3" rx="1.5"/>
+        </g>
+       </g>`;
+     }).join('')}
+    </svg>`;
+  };
+
+  const SCENE = (n, model) => {
+    if (model) return wireless(model, n);
     const pos = n === 1 ? [[100, 97, 34, 13]] : n === 2 ? [[76, 98, 25, 10], [124, 96, 25, 10]] : n === 3 ? [[62, 98, 19, 8], [100, 96, 19, 8], [138, 98, 19, 8]] : [[54, 98, 15, 7], [84, 96, 15, 7], [116, 96, 15, 7], [146, 98, 15, 7]];
     const bar = n > 1, hx = (i) => (bar ? 174 + (76 * (i + 0.5)) / n : 192);
     const food = pos.map(([cx, cy, rx, ry], i) => {
@@ -224,7 +267,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
       root.innerHTML = `<style>${CSS}</style><ha-card>
         <div class="head"><div class="title" id="bqtitle"></div><div class="badge" id="bqbadge"></div></div>
-        <div class="body">${SCENE(Math.max(1, Math.min(MAXP, n)))}
+        <div class="body">${SCENE(Math.max(1, Math.min(MAXP, n)), MODELS.get(this._c.model))}
           <div class="tiles">${Array.from({ length: n }, (_, i) => `<div class="tile hide" data-k="probe${i + 1}"><div class="l"><ha-icon icon="mdi:thermometer-probe"></ha-icon><span class="lbl"></span></div><div class="v"></div><div class="s"><button type="button" class="tb m" hidden>−</button><span class="tt"></span><button type="button" class="tb p" hidden>+</button></div><input class="tr" type="range" hidden></div>`).join('')}
           ${TILE_OPTS.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
         </div><svg class="graph" id="bqgraph" viewBox="0 0 300 46" preserveAspectRatio="none" aria-hidden="true"><line class="t" id="bqgt" x1="0" x2="300" y1="0" y2="0"/><polyline class="a" id="bqga" points=""/></svg></ha-card>`;
@@ -253,7 +296,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       if (!this._built || this._n !== probes.length) this._build(probes.length);
       const r = this._root, card = this._card;
       card.className = `${st}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}`;
-      r.getElementById('bqtitle').textContent = c.name || this._t('name');
+      r.getElementById('bqtitle').textContent = c.name || MODELS.get(c.model)?.label || this._t('name');
       const badge = r.getElementById('bqbadge'); badge.textContent = this._t(st); badge.style.display = c.show_status === false ? 'none' : '';
 
       // LED et morceau de viande de chaque sonde : la viande passe du cru au cuit selon la progression vers la cible
@@ -261,6 +304,17 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       probes.forEach((p, i) => {
         const g = svg.querySelector(`.p[data-p="${i}"]`), f = svg.querySelector(`.food[data-p="${i}"]`);
         if (g) { g.setAttribute('class', `p st-${p.st}`); g.style.setProperty('--c', LED[p.st]); }
+        const reading = g?.querySelector('.reading');
+        if (reading) {
+          reading.textContent = isFinite(p.t) ? `${this._fmt(p.t, 1)}${p.unit}` : '--';
+          const limit = probes.length > 1 ? 42 : 78;
+          reading.removeAttribute('textLength');
+          if (reading.getComputedTextLength() > limit) {
+            reading.setAttribute('textLength', limit);
+            reading.setAttribute('lengthAdjust', 'spacingAndGlyphs');
+          }
+          g.style.setProperty('--c', { measure: '#56c7ff', cooking: '#ff863e', ready: '#47df91' }[p.st] || LED[p.st]);
+        }
         if (f) {
           f.setAttribute('class', `food st-${p.st}`);
           const k = !isNaN(p.t) && !isNaN(p.tg) ? Math.max(0, Math.min(1, (this._toC(p.t, p.unit) - 20) / Math.max(1, this._toC(p.tg, p.unit) - 20))) : 0, ch = p.st === 'over' ? 0.55 : 0;
@@ -336,7 +390,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         });
         this.appendChild(this._form);
       }
-      const tr = { ...T.en, ...T[window.applianceLang(T, this._c, this._hass)] };
+      const tr = { f_model: window.applianceEditorLabel('mini_pc_model', this._hass), ...T.en, ...T[window.applianceLang(T, this._c, this._hass)] };
       const ent = (name, domain) => ({ name, selector: { entity: domain ? { domain } : {} } });
       const bool = (name, def = true) => ({ name, selector: { boolean: {} }, default: def });
       const num = (name, def, min, max, step, unit) => ({ name, default: def, selector: { number: { min, max, step, mode: 'box', unit_of_measurement: unit } } });
@@ -345,6 +399,9 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         { name: 'name', selector: { text: {} } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
+        { name: 'model', default: 'default', selector: { select: { mode: 'dropdown', options: [
+          { value: 'default', label: tr.name }, ...Array.from(MODELS, ([value, m]) => ({ value, label: m.label })),
+        ] } } },
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(this._hass),
         { name: 'extra_tiles', selector: { object: {} } },

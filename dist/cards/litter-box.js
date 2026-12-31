@@ -19,6 +19,18 @@
   const WIN = '364,135 540,134 572,172 600,252 608,350 599,430 577,461 545,478 390,478 371,461 357,430 350,350 344,250 344,172';
   const BTN = { unavailable: /^(unavailable|unknown)$/i };
 
+  const MODELS = new Map([
+    ['litter_robot_4_white', { label: 'Whisker Litter-Robot 4 · White', dark: false }],
+    ['litter_robot_4_black', { label: 'Whisker Litter-Robot 4 · Black', dark: true }],
+  ]);
+  // Codes bruts du capteur status_code de Whisker.
+  const LR_STATUS = new Map(Object.entries({
+    rdy: 'idle', ccc: 'idle', ccp: 'cleaning', ec: 'emptying', cd: 'occupied', cst: 'paused', csi: 'paused', p: 'paused',
+    df1: 'idle', df2: 'idle', dfs: 'error', sdf: 'error', br: 'maintenance', pwrd: 'resetting', pwru: 'resetting',
+    offline: 'unavailable', off: 'unavailable', csf: 'error', dhf: 'error', dpf: 'error', hpf: 'error',
+    otf: 'error', pd: 'error', scf: 'error', spf: 'error',
+  }));
+
   const CSS = `
 :host{display:block;height:100%}ha-card{height:100%;box-sizing:border-box;display:block;padding:10px 12px 12px;overflow:hidden;
   --lb-ok:var(--appliance-ok-color,#2fd27a);--lb-warn:var(--appliance-warn-color,#ffb300);--lb-alert:var(--appliance-alert-color,#ff4d3d);--lb-act:#4db2ff}
@@ -99,16 +111,41 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
     [/deodor|odor|d[ée]sodor/i, 'deodorizing'], [/clean|work|run|nettoy|cycle/i, 'cleaning'], [/idle|ready|libre|standby|stand-by|free|wait/i, 'idle']];
 
   // décor de l'illustration : tambour, chat, voyant, pause, clé
-  const OVERLAY = () => `
-    <defs><clipPath id="lbwin"><polygon points="${WIN}"/></clipPath><radialGradient id="lblamp" cx=".5" cy=".18" r=".85"><stop offset="0" stop-color="#fff6d6" stop-opacity=".7"/><stop offset=".55" stop-color="#ffd98a" stop-opacity=".4"/><stop offset="1" stop-color="#ffc861" stop-opacity=".18"/></radialGradient></defs>
+  const globe = ({ dark }) => {
+    const base = dark ? '#141418' : '#bfc2c6', mid = dark ? '#29292c' : '#ececec', light = dark ? '#46474c' : '#fff';
+    return `<g class="lr4"><title></title>
+     <defs>
+      <linearGradient id="lr-base"><stop stop-color="${base}"/><stop offset=".17" stop-color="${mid}"/><stop offset=".45" stop-color="${light}"/><stop offset=".85" stop-color="${mid}"/><stop offset="1" stop-color="${base}"/></linearGradient>
+      <radialGradient id="lr-rim" cx=".34" cy=".22" r=".83"><stop stop-color="${light}"/><stop offset=".72" stop-color="${mid}"/><stop offset="1" stop-color="${base}"/></radialGradient>
+      <linearGradient id="lr-drum" x2=".3" y2="1"><stop stop-color="#494952"/><stop offset=".7" stop-color="#212125"/><stop offset="1" stop-color="#111115"/></linearGradient>
+      <pattern id="lr-sieve" width="11" height="11" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="3.8" fill="#09090e"/></pattern>
+     </defs>
+     <path d="M211 342H659L630 666Q625 730 574 731H296Q245 730 240 666Z" fill="url(#lr-base)" stroke="${base}" stroke-width="4"/>
+     <path d="M239 563Q435 551 631 563L624 661Q610 704 566 704H304Q260 704 246 661Z" fill="url(#lr-rim)" stroke="${base}" stroke-width="3"/>
+     <path d="M271 571Q435 564 599 571Q599 633 551 636H319Q271 633 271 571" fill="#141418"/>
+     <path d="M273 607Q435 649 597 607Q592 672 555 674H315Q278 672 273 607" fill="url(#lr-base)" stroke="${base}" stroke-width="5"/>
+     <circle cx="435" cy="285" r="276" fill="url(#lr-rim)" stroke="${base}" stroke-width="4"/>
+     <circle cx="435" cy="285" r="219" fill="url(#lr-drum)" stroke="${base}" stroke-width="10"/>
+     <path d="M270 164L383 295Q340 354 244 344Q221 241 270 164" fill="url(#lr-sieve)"/>
+     <path d="M462 76Q557 87 615 174L591 196Q523 151 460 148Z" fill="#121214"/>
+     <path d="M240 371Q435 406 630 371Q587 503 435 503Q283 503 240 371" fill="url(#lr-rim)"/>
+     <path d="M239 372Q435 404 631 372" fill="none" stroke="${light}" stroke-width="5"/>
+     <rect x="393" y="74" width="84" height="14" rx="7" fill="#0d0f12"/>
+     <path d="M365 82h14m112 0h14" stroke="#121216" stroke-width="8"/>
+     <rect class="lr-drawer" x="308" y="626" width="254" height="10" rx="5" fill="#ffa900" opacity="0"/>
+    </g>`;
+  };
+
+  const OVERLAY = (lr) => `
+    <defs><clipPath id="lbwin">${lr ? '<path d="M282 404A218 218 0 1 1 670 404Q476 438 282 404Z"/>' : `<polygon points="${WIN}"/>`}</clipPath><radialGradient id="lblamp" cx=".5" cy=".18" r=".85"><stop offset="0" stop-color="#fff6d6" stop-opacity=".7"/><stop offset=".55" stop-color="#ffd98a" stop-opacity=".4"/><stop offset="1" stop-color="#ffc861" stop-opacity=".18"/></radialGradient></defs>
     <g class="drum" clip-path="url(#lbwin)">
       <circle class="ring" cx="476" cy="306" r="190" stroke-dasharray="120 70"/><circle class="ring r2" cx="476" cy="306" r="130" stroke-dasharray="70 60"/>
       ${[400, 440, 480, 520, 560, 590].map((x, i) => `<circle class="grain" cx="${x}" cy="${150 + (i % 3) * 18}" r="${4 + (i % 2)}"/>`).join('')}
       <g class="spray-g">${[0, 1, 2].map((i) => `<path class="spray" d="M${430 + i * 45} 330q10-30 0-60" style="transform-origin:${450 + i * 45}px 330px;animation-delay:${i * .25}s"/>`).join('')}</g>
     </g>
-    <g class="lamp" clip-path="url(#lbwin)"><rect x="340" y="125" width="272" height="360" fill="url(#lblamp)"/></g>
-    <ellipse class="hatch" cx="68" cy="352" rx="38" ry="112"/>
-    <g class="cat" clip-path="url(#lbwin)"><g transform="translate(476 480) scale(1.5) translate(-476 -480)">
+    <g class="lamp" clip-path="url(#lbwin)"><rect x="230" y="70" width="492" height="430" fill="url(#lblamp)"/></g>
+    ${lr ? '<path class="hatch" d="M330 607H622"/>' : '<ellipse class="hatch" cx="68" cy="352" rx="38" ry="112"/>'}
+    <g class="cat" clip-path="url(#lbwin)"><g transform="translate(476 ${lr ? 418 : 480}) scale(1.5) translate(-476 -480)">
       <path d="M478 480C430 480 418 420 434 372c10-34 74-34 84 0 16 48 4 108-40 108Z" fill="#c4ab82"/><path d="M520 450c42 0 52-52 22-68" fill="none" stroke="#c4ab82" stroke-width="13" stroke-linecap="round"/>
       <path d="M452 400q8 12 0 26M470 394q8 14 0 32M490 394q-8 14 0 32M508 400q-8 12 0 26" fill="none" stroke="#8d7550" stroke-width="5" stroke-linecap="round"/>
       <ellipse cx="478" cy="318" rx="38" ry="31" fill="#c4ab82"/><path d="M446 302l4-42 24 26ZM510 302l-4-42-24 26Z" fill="#c4ab82"/><path d="M452 296l2-22 12 13ZM504 296l-2-22-12 13Z" fill="#e0a8a0"/>
@@ -117,7 +154,7 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
     </g></g>
     <g class="pausemark" fill="#fff" opacity="0"><rect x="448" y="270" width="22" height="70" rx="6" opacity=".9"/><rect x="486" y="270" width="22" height="70" rx="6" opacity=".9"/></g>
     <g class="wrench"><path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z" fill="#fff" opacity=".9" transform="translate(382 200) scale(4.2)"/></g>
-    <circle class="led" id="lbled" cx="789" cy="397" r="11" fill="#2fd27a"/>`;
+    ${lr ? '<path class="led" id="lbled" d="M593 61Q637 83 669 123L662 131Q625 94 586 72Z"/>' : '<circle class="led" id="lbled" cx="789" cy="397" r="11" fill="#2fd27a"/>'}`;
 
   class ApplianceLitterBoxCard extends HTMLElement {
     get _config() { return this._c; }
@@ -156,25 +193,31 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
       const errBad = !!errRaw && !/^(no error|none|ok|off|false|0|normal|aucune|no_error)$/i.test(errRaw);
       let st = 'idle';
       const hit = STATUS.find(([re]) => re.test(raw)); if (hit) st = hit[1];
+      const code = MODELS.has(c.model) ? raw.trim().toLowerCase() : '';
+      const full = this._on(c.entity_waste_full) || code === 'dfs' || code === 'sdf';
+      if (LR_STATUS.has(code)) st = LR_STATUS.get(code);
+      if (MODELS.has(c.model) && c.entity_status && !raw) st = 'unavailable';
       if (errBad || this._on(c.entity_error)) st = 'error';
       else if (this._on(c.entity_occupied)) st = 'occupied';
       if (!known || (c.entity_status && this._st(c.entity_status) && !this._ok(this._st(c.entity_status)) && !this._on(c.entity_occupied))) st = known ? st : 'unavailable';
       const level = this._num(c.entity_litter_level), odor = this._num(c.entity_odor_days), spray = this._num(c.entity_spray_liquid);
       const alerts = [];
       if (st === 'error' && errBad) alerts.push(['bad', null, errRaw]);
-      if (this._on(c.entity_waste_full)) alerts.push(['bad', 'waste_full']);
+      if (full) alerts.push(['bad', 'waste_full']);
       if (this._on(c.entity_no_litter) || (isFinite(level) && level <= Number(c.litter_low ?? 0) && c.entity_litter_level && Number(c.litter_low) > 0)) alerts.push(['bad', 'no_litter']);
       if (isFinite(odor) && odor >= 0 && odor <= Number(c.odor_low ?? 3)) alerts.push(['', 'odor_low']);
       if (isFinite(spray) && spray <= Number(c.spray_low ?? 15)) alerts.push(['', 'spray_low']);
-      return { st, raw, errRaw, level, odor, spray, alerts, known };
+      return { st, raw, errRaw, level, odor, spray, alerts, known, code, full };
     }
 
     _build() {
+      const model = MODELS.get(this._c.model);
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
       root.innerHTML = `<style>${CSS}</style><ha-card>
         <div class="head"><div class="title" id="lbtitle"></div><div class="badge" id="lbbadge"></div></div>
-        <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(this._c.name || this._t('name'))}"><ellipse cx="${W / 2 + 20}" cy="${H - 8}" rx="${W * 0.38}" ry="14" fill="#000" opacity=".22"/>
-          <image href="${IMG}" x="0" y="0" width="870" height="749"/>${OVERLAY()}</svg>
+        <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(this._c.name || model?.label || this._t('name'))}"><ellipse cx="${W / 2 + 20}" cy="${H - 8}" rx="${W * 0.38}" ry="14" fill="#000" opacity=".22"/>
+          ${model ? `${globe(model)}<g transform="translate(-41 -34)">${OVERLAY(true)}</g>`
+            : `<image href="${IMG}" x="0" y="0" width="870" height="749"/>${OVERLAY(false)}`}</svg>
         <div class="alerts" id="lbalerts"></div>
         <div class="rings hide" id="lbrings"></div>
         <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
@@ -201,13 +244,23 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
       const c = this._c, r = this._root, card = this._card, v = this._compute();
       const lightOn = this._on(c.entity_light);
       card.className = `${v.st}${lightOn ? ' lit' : ''}${c.animations === false ? ' noanim' : ''}`;
-      r.getElementById('lbtitle').textContent = c.name || this._t('name');
+      const box = r.querySelector('.lr4');
+      if (box) {
+        const drawer = box.querySelector('.lr-drawer');
+        drawer.setAttribute('opacity', v.full || ['df1', 'df2'].includes(v.code) ? '1' : '0');
+        drawer.setAttribute('fill', v.full ? '#ff4637' : '#ffb300');
+        drawer.setAttribute('width', v.code === 'df1' ? 200 : v.code === 'df2' ? 230 : 254);
+        const status = this._st(c.entity_status);
+        const caption = status && LR_STATUS.has(v.code) && this._hass.formatEntityState?.(status);
+        box.querySelector('title').textContent = caption || v.raw;
+      }
+      r.getElementById('lbtitle').textContent = c.name || MODELS.get(c.model)?.label || this._t('name');
       const badge = r.getElementById('lbbadge'); badge.textContent = this._t(v.st); badge.style.display = c.show_status === false ? 'none' : '';
       // voyant de l'écran : vert libre, bleu en action, orange pause / occupé, rouge erreur
       r.getElementById('lbled').setAttribute('fill', { idle: '#2fd27a', error: '#ff4d3d', paused: '#ffb300', occupied: '#ffb300', unavailable: '#6b7076' }[v.st] || '#4db2ff');
       r.getElementById('lbalerts').innerHTML = v.alerts.map(([cl, k, txt]) => `<span class="${cl}">${esc(txt || this._l(k))}</span>`).join('');
       const val = {
-        level: isFinite(v.level) ? [this._fmt(v.level), '%'] : null, waste: c.entity_waste_full ? [this._on(c.entity_waste_full) ? this._l('full') : this._l('ok'), ''] : null,
+        level: isFinite(v.level) ? [this._fmt(v.level), '%'] : null, waste: c.entity_waste_full || v.full ? [v.full ? this._l('full') : this._l('ok'), ''] : null,
         odor: isFinite(v.odor) && v.odor >= 0 ? [this._fmt(v.odor), this._l('days')] : null, uses: isFinite(this._num(c.entity_times_used)) ? [this._fmt(this._num(c.entity_times_used)), ''] : null,
         spray: isFinite(v.spray) ? [this._fmt(v.spray), '%'] : null, cat: this._raw(c.entity_last_cat) ? [this._raw(c.entity_last_cat), ''] : null,
       };
@@ -230,7 +283,7 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
       TILES.forEach(([k, , src]) => {
         const el = r.querySelector(`.tile[data-k="${k}"]`), d = val[src];
         el.classList.toggle('hide', !d || c[`show_${k}`] === false || (rings && ['litter', 'odor', 'spray'].includes(k)));
-        el.classList.toggle('bad', (k === 'waste' && this._on(c.entity_waste_full)) || (k === 'litter' && this._on(c.entity_no_litter)));
+        el.classList.toggle('bad', (k === 'waste' && v.full) || (k === 'litter' && this._on(c.entity_no_litter)));
         el.classList.toggle('warn', (k === 'odor' && isFinite(v.odor) && v.odor <= Number(c.odor_low ?? 3)) || (k === 'spray' && isFinite(v.spray) && v.spray <= Number(c.spray_low ?? 15)));
         el.querySelector('.lbl').textContent = this._l(k);
         if (d) { const small = document.createElement('small'); small.textContent = d[1]; el.querySelector('.v').replaceChildren(d[0], small); }
@@ -267,13 +320,16 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
       const ent = (name, domain) => ({ name, selector: { entity: domain ? { domain } : {} } });
       const bool = (name, def = true) => ({ name, selector: { boolean: {} }, default: def });
       const num = (name, def, min, max, step, unit) => ({ name, default: def, selector: { number: { min, max, step, mode: 'box', unit_of_measurement: unit } } });
-      const tr = { ...T.en, ...T[window.applianceLang(T, this._c, this._hass)] };
+      const tr = { f_model: window.applianceEditorLabel('mini_pc_model', this._hass), ...T.en, ...T[window.applianceLang(T, this._c, this._hass)] };
       this._form.hass = this._hass; this._form.data = { ...this._c };
       const btn = ['button', 'input_button', 'script'];
       this._form.schema = [
         { name: 'name', selector: { text: {} } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
+        { name: 'model', default: 'default', selector: { select: { mode: 'dropdown', options: [
+          { value: 'default', label: tr.name }, ...Array.from(MODELS, ([value, m]) => ({ value, label: m.label })),
+        ] } } },
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(this._hass),
         { name: 'extra_tiles', selector: { object: {} } },

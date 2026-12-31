@@ -56,4 +56,6 @@ water_level: sensor.smartmi_water_level
 water_low: 20
 ```
 
+**LG**: `model: lg_…` draws the LG HydroTower and HydroEssential, with every state of LG ThinQ: see [LG air care and vacuums](lg-air-care.md). It takes the place of `style`.
+
 [← All cards](../../README.md#the-cards)
