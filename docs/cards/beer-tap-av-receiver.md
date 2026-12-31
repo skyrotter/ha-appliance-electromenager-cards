@@ -31,5 +31,8 @@ power: sensor.avr_power                # optional
 volume_step: 0.02                      # optional
 ```
 
+## Denon AVR receivers
+
+On `custom:appliance-av-receiver-card` use `entity` with the `media_player` from [Denon AVR Network Receivers](https://www.home-assistant.io/integrations/denonavr/). Set `model` to `denon_avr_x1800h`, `denon_avr_x2800h` or `denon_avr_x3800h`. The front panel shows the card's source or state, with a volume dial and illustrative activity bars. These bars are not channel measurements. Omit `model` for the original receiver.
 
 [← All cards](../../README.md#the-cards)
