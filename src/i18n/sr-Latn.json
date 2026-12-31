@@ -1117,7 +1117,10 @@
     "replace_battery": "Zamenite bateriju",
     "output_current": "Izlazna struja",
     "power_factor": "Faktor snage",
-    "bypass": "Bajpas"
+    "bypass": "Bajpas",
+    "view": "Pogled",
+    "v_front": "Spreda",
+    "v_side": "Sa strane"
   },
   "underfloor": {
     "name": "Podno grejanje",

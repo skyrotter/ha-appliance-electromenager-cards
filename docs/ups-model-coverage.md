@@ -4,6 +4,10 @@ This is a locally developed expansion of the independently validated first 17 ex
 
 Local QA for runtime commit `46b792f`: 9,113/9,113 existing upstream checks, 1,418/1,418 APC expansion and 709/709 original UPS checks passed (11,240 total). Build/distribution, 20 translation files, Portuguese variants, startup/form/stale-helper checks passed. Gallery evidence covers normal and 195.5px narrow cards; reduced motion verified. No physical UPS or live HA validation. This remains a held, incomplete category candidate.
 
+## Straight-on view and existing angled option
+
+The [78-row exact view matrix](ups-front-view-evidence.csv) links every selector to its physical facing group and previous OEM evidence. Each of the 233 exact native portrait selectors now supports `view: front` (genuine head-on physical front panel) and `view: side` (the preserved previous angled illustration, default if omitted). The 69 raw chassis keys represent **78 physically distinct angled groups**: 37 APC including eight BE regional connector/USB variants, 18 CyberPower including previous US PFC USB-A/C differences, and 23 Eaton. Straight-on physical front geometry is sourced from the same model/finish evidence ledger. APC BE and Eaton 3S use the actual top-facing connector layout as their user-facing control face; rear/side controls that cannot be seen from that angle are omitted. No orientation changes NUT/HA data, actual measurements, existing exact model choices, or explicit overrides. Depth-only electrical/rating siblings can intentionally share a straight-on face. Unifi UPS/PDU drawings already face forward. Existing legacy photo/generic illustrations are unchanged and do not acquire falsely reconstructed front hardware; see exact newer SVG options for verified matching models. No hardware testing is implied.
+
 ## APC expanded candidate
 
 See the [row-by-row 106-SKU evidence ledger](ups-apc-exact-model-evidence.csv), including each selector, documented shared visible group and representative, dimensional and front/finish sources, available communication interface and release gate. Only the visible groups are distinct authored artwork; shared model choices keep the exact SKU label without inventing new shells.
@@ -87,3 +91,11 @@ Eaton current focused checks: 1,105/1,105 verified exact model, alias, state, ou
 | Eaton 5PX/9PX | Exact 1–3 kVA legacy/Gen2 and verified 5–11 kVA Gen2 range options listed above | Hold remaining exact old 5PX and high 9PX/global families, no invented aliases. |
 
 [NUT 2.8.5 hardware list](https://networkupstools.org/historic/v2.8.5/stable-hcl.html) supports the four scoped US PFC mini towers, VP1200ELCD, PR1500RT2U and Eaton 5E650iUSB by name, Eaton 5 PX and 9PX by family (USB/serial). APC driver mapping must be confirmed on actual hardware. The [HA NUT integration](https://www.home-assistant.io/integrations/nut/) and [HA APC UPS Daemon](https://www.home-assistant.io/integrations/apcupsd/) can expose actual UPS data; explicit [SNMP sensor](https://www.home-assistant.io/integrations/snmp/) mapping is a separate path for models with supported NMC. SmartConnect alone is not proof of NUT accessibility. No direct network calls or controls are provided by the new artwork. Use mapped actual entities and the read-only status logic in [UPS options](cards/ups.md#apc-cyberpower-and-eaton-portraits). Do not assume every candidate listed as remaining is already supported by HA.
+
+## Straight-on front and retained side comparison
+
+All 233 scoped exact selections support `view: front`; the existing `view: side` remains the default for compatible saved cards. The 78 physical face/connector groups and mapped models are enumerated in [front-view evidence](ups-front-view-evidence.csv). The BE and 3S front selector shows their real primary top outlet/control face; hidden rear/side connectors are not invented. Actual distribution-rendered pairs below show simulated mapped UPS states, with both views preserving the same status and measurements. All 78 groups were additionally captured in normal and compact layouts with reduced motion. The exact new front-view browser partition passed 3,619/3,619 assertions.
+
+![APC front and side state comparison](ups-front-view-apc.gif)
+![CyberPower front and side state comparison](ups-front-view-cyberpower.gif)
+![Eaton front and side state comparison](ups-front-view-eaton.gif)

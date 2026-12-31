@@ -1117,7 +1117,10 @@
     "replace_battery": "Wymień baterię",
     "output_current": "Prąd wyjściowy",
     "power_factor": "Współczynnik mocy",
-    "bypass": "Obejście"
+    "bypass": "Obejście",
+    "view": "Widok",
+    "v_front": "Przód",
+    "v_side": "Bok"
   },
   "underfloor": {
     "name": "Ogrzewanie podłogowe",

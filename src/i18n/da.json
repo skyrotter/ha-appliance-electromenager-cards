@@ -1117,7 +1117,10 @@
     "replace_battery": "Skift batteriet",
     "output_current": "Udgangsstrøm",
     "power_factor": "Effektfaktor",
-    "bypass": "Bypass"
+    "bypass": "Bypass",
+    "view": "Visning",
+    "v_front": "Forfra",
+    "v_side": "Fra siden"
   },
   "underfloor": {
     "name": "Gulvvarme",

@@ -514,7 +514,7 @@ ${UF.css}/* UniFi: blue status light, flashing on battery, red when the battery 
       UPS_RANGE[k][0].split(' ').slice(1).join('').toLowerCase().replace(/[^a-z0-9]/g,'') === key) || m;
   };
   // BR1500GI upright tower, 112 × 301 mm front. Indicators follow NUT, never a mock runtime.
-  const br1500 = () => `<g class="ups-range br1500" data-ups-sku="BR1500GI">
+  const br1500 = (headOn=false) => `<g class="ups-range br1500" data-ups-sku="BR1500GI" data-ups-view="${headOn?'front':'side'}">
     <defs>
       <linearGradient id="br-side" x2="1" y2=".4"><stop stop-color="#27272a"/><stop offset=".52" stop-color="#535359"/><stop offset="1" stop-color="#28292c"/></linearGradient>
       <linearGradient id="br-rail"><stop stop-color="#1b1b1e"/><stop offset=".06" stop-color="#48484c"/><stop offset=".2" stop-color="#242427"/><stop offset=".8" stop-color="#252629"/><stop offset=".96" stop-color="#515157"/><stop offset="1" stop-color="#121316"/></linearGradient>
@@ -525,7 +525,7 @@ ${UF.css}/* UniFi: blue status light, flashing on battery, red when the battery 
       <linearGradient id="br-cap" x2=".4" y2="1"><stop stop-color="#1b1b1c"/><stop offset=".35" stop-color="#636368"/><stop offset="1" stop-color="#111113"/></linearGradient>
       <linearGradient id="br-flank" x2=".9" y2=".6"><stop stop-color="#141419"/><stop offset=".48" stop-color="#49494e"/><stop offset=".87" stop-color="#67676c"/><stop offset="1" stop-color="#2b2b30"/></linearGradient>
     </defs>
-    <path d="M65 25L101 10Q104 9 108 9H153L121 25Z" fill="url(#br-cap)" stroke="#18191b"/>
+        ${headOn?'':`    <path d="M65 25L101 10Q104 9 108 9H153L121 25Z" fill="url(#br-cap)" stroke="#18191b"/>
     <path d="M77 23L109 10H144L111 23" fill="#18181b"/>
     <path d="M79 22L109 10H141L110 22Z" fill="#101012"/>
     <path d="M111 23L144 10H151L120 24" fill="#929295" opacity=".55"/>
@@ -534,7 +534,7 @@ ${UF.css}/* UniFi: blue status light, flashing on battery, red when the battery 
     <path d="M126 125L151 99V115L126 143Z" fill="#19191b"/>
     ${Array.from({length:15},(_,i)=>`<path d="M${127+i*1.62} ${126-i*1.7}v14" stroke="#49494d" stroke-width=".83"/>`).join('')}
     <text transform="translate(130 86) skewY(-34) scale(.56 1)" fill="#25252a" opacity=".56" font-size="10" font-weight="bold">APC</text>
-    <path d="M65 27Q65 24 68 24L119 24Q122 24 122 27V150L120 153H67L65 150Z" fill="url(#br-rail)" stroke="#151518"/>
+`}    <path d="M65 27Q65 24 68 24L119 24Q122 24 122 27V150L120 153H67L65 150Z" fill="url(#br-rail)" stroke="#151518"/>
     <rect x="76" y="23" width="35" height="130" rx="3" fill="url(#br-glass)" stroke="#09090b"/>
     <path d="M66 26Q67 23 76 24L75 27H67Z M111 24H120L121 27H111Z" fill="url(#br-cap)"/>
     <path d="M77 34H110M68 149H75M111 149H120" stroke="#65656a" stroke-width=".45"/>
@@ -552,7 +552,7 @@ ${UF.css}/* UniFi: blue status light, flashing on battery, red when the battery 
   </g>`;
 
   // Original UPS front panels. The activity mark and meters belong to the card.
-  const upsPortrait = (label, model) => {
+  const upsPortrait = (label, model, headOn=false) => {
     const [name, shape] = UPS_RANGE[model];
     const x = shape === 'rack-apc-x', sku = name.split(' ')[1];
     const repeat = (n, f) => Array.from({length:n}, (_, i) => f(i)).join('');
@@ -570,21 +570,21 @@ ${UF.css}/* UniFi: blue status light, flashing on battery, red when the battery 
     const vents = (rows,cols,dx,dy) => repeat(rows,j=>repeat(cols,i=>`<rect x="${i*dx}" y="${j*dy}" width="${dx*.72}" height="${dy*.61}" rx=".45" fill="#090a0c"/>`));
     const powerKey = `<circle r="4" fill="#111218" stroke="#65656a" stroke-width=".44"/><path d="M0 -2.7v2.8M-1.65 -1.6a2.35 2.35 0 1 0 3.3 0" stroke="#d7d7da" stroke-width=".6" fill="none"/>`;
     const lcd = `<rect width="38" height="40" rx=".9" fill="url(#a-glass)" stroke="#090a0e"/><rect x="3" y="4" width="32" height="30" fill="#12151c"/><path d="M4 5H34V10L4 28Z" fill="#fff" opacity=".035"/>`;
-    const rack = (front,steel=false) => { const depth=shape==='rack-srt-short'?16:shape==='rack-srt-long'||shape==='rack-eaton-5-long'||shape==='rack-eaton-9-long'?26:20; return `<g transform="translate(14 62) skewY(1)">
-      <path d="M4 0L${24+depth} -24H${222+depth}L222 0Z" fill="url(#a-shell)" stroke="#222328"/>
+    const rack = (front,steel=false) => { const depth=shape==='rack-srt-short'?16:shape==='rack-srt-long'||shape==='rack-eaton-5-long'||shape==='rack-eaton-9-long'?26:20; return `<g transform="${headOn?'translate(24 62)':'translate(14 62) skewY(1)'}">
+        ${headOn?'':`      <path d="M4 0L${24+depth} -24H${222+depth}L222 0Z" fill="url(#a-shell)" stroke="#222328"/>
       <path d="M222 0L${222+depth} -24V15L222 44Z" fill="url(#a-edge)"/>
-      <rect width="222" height="44" rx="2" fill="url(#a-edge)" stroke="#131317"/>
+`}      <rect width="222" height="44" rx="2" fill="url(#a-edge)" stroke="#131317"/>
       ${steel?'<path d="M2 1H220V2H2Z" fill="#999a9e"/>':''}
       ${front}</g>`; };
     if (shape === 'pfc' || shape === 'pfc-small' || shape === 'value' || shape === 'pfc-eu-gen2') {
       const small = shape === 'pfc-small', vp = shape === 'value';
       const ports = shape==='pfc-eu-gen2' || ['cyberpower_cp1000pfclcd','cyberpower_cp1500pfclcd'].includes(model);
       const w = small ? 54 : 48, depth = small ? 23 : 32;
-      body = `<g transform="translate(${135-(w+depth)/2} 11)">
-        <path d="M${w} 2l${depth} 16v107l-${depth} 9Z" fill="url(#a-side)" stroke="#1e1e23"/>
+      body = `<g transform="translate(${135-(w+(headOn?0:depth))/2} 11)">
+        ${headOn?'':`        <path d="M${w} 2l${depth} 16v107l-${depth} 9Z" fill="url(#a-side)" stroke="#1e1e23"/>
         <g transform="translate(${w+2} 11) skewY(25)">${vents(5,small?5:7,3.7,3.4)}</g>
         <g transform="translate(${w+2} 111) skewY(-12)">${vents(5,small?5:7,3.7,3.2)}</g>
-        <path d="M0 4Q${w/2} -4 ${w} 3V133Q${w/2} 136 0 133Z" fill="url(#a-rail)" stroke="#1e2027"/>
+`}        <path d="M0 4Q${w/2} -4 ${w} 3V133Q${w/2} 136 0 133Z" fill="url(#a-rail)" stroke="#1e2027"/>
         <g transform="translate(${(w-38)/2} 0)">
           <path d="M0 5Q19 2 38 5V131H0Z" fill="url(#a-glass)" stroke="#05060a"/>
           ${vp?`<g transform="translate(19 17)">${powerKey}</g>
@@ -593,7 +593,7 @@ ${UF.css}/* UniFi: blue status light, flashing on battery, red when the battery 
           `<g transform="translate(5 15)">${powerKey}</g>
           ${repeat(3,i=>`<rect x="${11+i*9}" y="11" width="8" height="8" fill="#101116" stroke="#56555d" stroke-width=".45"/>`)}
           <path d="M13 14h4l-2 2ZM22 16h4l-2 -2ZM30 15h5" fill="#ccc" stroke="#ccc" stroke-width=".5"/>
-          <path d="M0 64H38V74L0 72" fill="#050509"/>
+          <path d="M0 64H38V74L0 ${headOn?74:72}" fill="#050509"/>
           <g transform="translate(0 24)">${lcd}</g>
           <rect y="74" width="38" height="14" fill="#23232a" stroke="#0a0a0d" stroke-width=".55"/>
           ${ports?'<g class="pfc-ports" fill="#08080a" stroke="#a8a7aa" stroke-width=".6"><rect x="7" y="79" width="10" height="3.5"/><rect x="23" y="79" width="7" height="3.5" rx="1.6"/></g>':''}
@@ -605,13 +605,13 @@ ${UF.css}/* UniFi: blue status light, flashing on battery, red when the battery 
       // The physical LCD is blank: the card status/meter below is HA data.
       const small=shape==='cp-pfc-eu-small', w=small?48:49, h=small?114:137, d=small?25:31, y=149-h;
       const frontH=h-11;
-      body = `<g class="cp-eu-pfc" transform="translate(${135-(w+d)/2} ${y})">
-        <path d="M4 5Q${w/2} -2 ${w} 5L${w+d} 18L${w+d} ${h-12}L${w} ${h}L1 ${h}Z" fill="url(#a-side)" stroke="#17181b"/>
+      body = `<g class="cp-eu-pfc" transform="translate(${135-(w+(headOn?0:d))/2} ${y})">
+        ${headOn?'':`        <path d="M4 5Q${w/2} -2 ${w} 5L${w+d} 18L${w+d} ${h-12}L${w} ${h}L1 ${h}Z" fill="url(#a-side)" stroke="#17181b"/>
         <path d="M3 5Q${w/2} -3 ${w} 5L${w+d} 18L${w+5} 9L${w-3} 6Q${w/2} 1 3 8Z" fill="#57585b" opacity=".62"/>
         <path d="M${w} 5L${w+d} 18V${h-12}L${w} ${h}Z" fill="url(#a-shell)" stroke="#16171b"/>
         <g transform="translate(${w+8} 16) skewY(27)">${vents(3,small?5:6,2.6,2.4)}</g>
         <g transform="translate(${w+7} ${h-19}) skewY(-20)">${vents(4,small?5:6,2.7,2.3)}</g>
-        <path d="M0 7Q${w/2} -4 ${w} 7V${h-5}L${w-5} ${h}H5Q0 ${h-3} 0 ${h-8}Z" fill="url(#a-edge)" stroke="#18191b"/>
+`}        <path d="M0 7Q${w/2} -4 ${w} 7V${h-5}L${w-5} ${h}H5Q0 ${h-3} 0 ${h-8}Z" fill="url(#a-edge)" stroke="#18191b"/>
         <path d="M5 8Q${w/2} 1 ${w-6} 8V${h-12}H5Z" fill="url(#a-glass)" stroke="#141418"/>
         <g transform="translate(${w/2} 17)">${powerKey}</g>
         <rect x="9" y="27" width="${w-18}" height="22" rx=".6" fill="#12171d"/>
@@ -622,12 +622,12 @@ ${UF.css}/* UniFi: blue status light, flashing on battery, red when the battery 
       </g>`;
     } else if (shape === 'value-small') {
       const w=54, h=112, d=29;
-      body=`<g class="cp-value-small" transform="translate(${135-(w+d)/2} 35)">
-       <path d="M0 4Q${w/2} -3 ${w} 4L${w+d} 16V${h-10}L${w} ${h}H0Z" fill="url(#a-side)" stroke="#16171a"/>
+      body=`<g class="cp-value-small" transform="translate(${135-(w+(headOn?0:d))/2} 35)">
+        ${headOn?'':`       <path d="M0 4Q${w/2} -3 ${w} 4L${w+d} 16V${h-10}L${w} ${h}H0Z" fill="url(#a-side)" stroke="#16171a"/>
        <path d="M${w} 4L${w+d} 16V${h-10}L${w} ${h}Z" fill="url(#a-shell)"/>
        <g transform="translate(${w+3} 11) skewY(25)">${vents(6,7,3,2.7)}</g>
        <g transform="translate(${w+3} ${h-20}) skewY(-18)">${vents(5,7,3,2.7)}</g>
-       <path d="M0 4Q${w/2} -3 ${w} 4V${h}H0Z" fill="url(#a-edge)" stroke="#18191d"/>
+`}       <path d="M0 4Q${w/2} -3 ${w} 4V${h}H0Z" fill="url(#a-edge)" stroke="#18191d"/>
        <path d="M7 12Q27 8 47 12V105H7Z" fill="url(#a-glass)" stroke="#101014"/>
        <g transform="translate(27 18)">${powerKey}</g>
        <rect x="13" y="27" width="28" height="25" rx=".7" fill="#15191f"/>
@@ -638,12 +638,12 @@ ${UF.css}/* UniFi: blue status light, flashing on battery, red when the battery 
       </g>`;
     } else if (shape.startsWith('cp-pr-tower')) {
       const small=shape==='cp-pr-tower-small', sl=shape==='cp-pr-tower-sl';
-      const w=small?82:92, h=small?97:123, d=small?40:48, y=147-h, x=(270-w-d)/2;
+      const w=small?82:92, h=small?97:123, d=small?40:48, y=147-h, x=(270-w-(headOn?0:d))/2;
       body=`<g class="cp-pr-tower" transform="translate(${x} ${y})">
-        <path d="M0 5L${d} -12H${w+d}L${w} 5Z" fill="url(#a-shell)" stroke="#27282a"/>
+        ${headOn?'':`        <path d="M0 5L${d} -12H${w+d}L${w} 5Z" fill="url(#a-shell)" stroke="#27282a"/>
         <path d="M${w} 5L${w+d} -12V${h-13}L${w} ${h}Z" fill="url(#a-side)" stroke="#323436"/>
         <g transform="translate(${w+8} 10) skewY(-21)">${vents(13,small?8:10,3.5,3.3)}</g>
-        <path d="M0 4H${w}V${h-3}H${w*.76}L${w*.72} ${h-9}H${w*.28}L${w*.24} ${h-3}H0Z" fill="url(#a-edge)" stroke="#18191b"/>
+`}        <path d="M0 4H${w}V${h-3}H${w*.76}L${w*.72} ${h-9}H${w*.28}L${w*.24} ${h-3}H0Z" fill="url(#a-edge)" stroke="#18191b"/>
         <rect x="9" y="2" width="${w-18}" height="${h-10}" rx="2" fill="#313337" stroke="#16171a"/>
         <path d="M${w*.25} 2H${w*.75}V${sl?h*.55:h*.45}Q${w*.75} ${sl?h*.58:h*.48} ${w*.67} ${sl?h*.58:h*.48}H${w*.33}Q${w*.25} ${sl?h*.58:h*.48} ${w*.25} ${sl?h*.55:h*.45}Z" fill="url(#a-glass)" stroke="#121318"/>
         <g transform="translate(${w/2} 11)">${powerKey}</g>
@@ -656,10 +656,10 @@ ${UF.css}/* UniFi: blue status light, flashing on battery, red when the battery 
       </g>`;
     } else if (shape.startsWith('cp-pr-rack')) {
       const long=shape.endsWith('-long'), newer=shape.includes('-c-')||shape.includes('-lithium-'), lithium=shape.includes('-lithium-'), d=long?26:18,w=220;
-      body=`<g class="cp-pr-rack" transform="translate(${(270-w-d)/2} 62) skewY(1)">
-        <path d="M0 0L${d} -23H${w+d}L${w} 0Z" fill="url(#a-shell)" stroke="#202125"/>
+      body=`<g class="cp-pr-rack" transform="translate(${(270-w-(headOn?0:d))/2} 62)${headOn?'':' skewY(1)'}">
+        ${headOn?'':`        <path d="M0 0L${d} -23H${w+d}L${w} 0Z" fill="url(#a-shell)" stroke="#202125"/>
         <path d="M${w} 0L${w+d} -23V20L${w} 43Z" fill="url(#a-side)" stroke="#232427"/>
-        <rect width="${w}" height="43" rx="1.8" fill="${lithium?'#c7c8cb':'url(#a-edge)'}" stroke="#151619"/>
+`}        <rect width="${w}" height="43" rx="1.8" fill="${lithium?'#c7c8cb':'url(#a-edge)'}" stroke="#151619"/>
         <rect x="3" y="3" width="138" height="37" fill="${lithium?'#d6d7d9':'#303237'}"/>
         <g transform="translate(5 5)">${repeat(7,j=>repeat(12,i=>`<rect x="${i*11.1+(j%2)*2}" y="${j*4.8}" width="8.4" height="2.8" rx="1.4" fill="#08090b"/>`))}</g>
         <rect x="6" y="14" width="41" height="12" fill="#121316" rx=".5"/>${brand(26.5,22,6.1)}
@@ -674,24 +674,24 @@ ${UF.css}/* UniFi: blue status light, flashing on battery, red when the battery 
         ${lithium?'<text x="202" y="27" text-anchor="middle" font-size="3.2" fill="#b33434">LITHIUM</text>':''}
       </g>`;
     } else if (shape.startsWith('br-mi') || shape==='br-si') {
-      const si=shape==='br-si', small=shape==='br-mi-small', w=small?47:si?52:54, h=small?98:136, d=small?44:51, top=146-h, left=135-(w+d)/2;
+      const si=shape==='br-si', small=shape==='br-mi-small', w=small?47:si?52:54, h=small?98:136, d=small?44:51, top=146-h, left=135-(w+(headOn?0:d))/2;
       const keys = y => repeat(3,i=>`<circle cx="${w/2+(i-1)*10}" cy="${y}" r="3.5" fill="url(#a-key)" stroke="#777" stroke-width=".45"/>`);
       body = `<g class="br-exterior ${si?'br-si':'br-mi'}" transform="translate(${left} ${top})">
-        <path d="M0 0L${d} -13H${w+d}L${w} 0Z" fill="url(#a-shell)"/>
+        ${headOn?'':`        <path d="M0 0L${d} -13H${w+d}L${w} 0Z" fill="url(#a-shell)"/>
         <path d="M${w} 0L${w+d} -13V${h-25}L${w} ${h}Z" fill="url(#a-side)" stroke="#1c1d21"/>
         <g transform="translate(${w+4} ${h*.71}) skewY(-24)">${vents(5,Math.floor((d-8)/3),3,3)}</g>
-        <rect width="${w}" height="${h}" rx="4" fill="url(#a-edge)" stroke="#1c1d21"/>
+`}        <rect width="${w}" height="${h}" rx="4" fill="url(#a-edge)" stroke="#1c1d21"/>
         <rect x="8" y="1" width="${w-16}" height="${h-2}" rx="3" fill="url(#a-glass)" stroke="#111215"/>
         ${!si?keys(8):''}<rect class="br-display" x="12" y="${si?8:17}" width="${w-24}" height="${si?27:22}" rx="1.3" fill="#101722" stroke="#57595e" stroke-width=".6"/>
         ${si?keys(42)+`<g class="br-usb-ports"><rect x="${w/2-13}" y="51" width="13" height="4.5" fill="#08080a" stroke="#78797c"/><rect x="${w/2+3}" y="51" width="8" height="4.5" rx="2" fill="#08080a" stroke="#78797c"/></g>`:''}
         ${word(w/2,h*.7,9)}<text x="${w/2}" y="${h-9}" text-anchor="middle" font-size="4" fill="#bbb">Back-UPS Pro</text>
         </g>`;
     } else if (shape === '5e') {
-      body = `<path d="M55 27L141 10L218 15L132 36Z" fill="#343438"/>
+      body = `${headOn?'':`<path d="M55 27L141 10L218 15L132 36Z" fill="#343438"/>
         <path d="M132 36L218 15V108L132 144Z" fill="url(#a-side)"/>
         <g transform="translate(136 40) skewY(-14)">${vents(8,24,3.3,3)}</g>
         <g transform="translate(136 117) skewY(-21)">${vents(5,24,3.3,3)}</g>
-        <g transform="translate(55 27) skewY(6)">
+`}        <g transform="${headOn?'translate(96.5 27)':'translate(55 27) skewY(6)'}">
           <rect width="77" height="109" rx="2" fill="url(#a-side)" stroke="#181819"/>
           <path d="M1 1H76V34H1Z" fill="url(#a-edge)"/>
           <rect x="16" y="8" width="10" height="10" rx="1" fill="#101114" stroke="#bababa"/>
@@ -711,7 +711,7 @@ ${UF.css}/* UniFi: blue status light, flashing on battery, red when the battery 
     } else if (shape.startsWith('eaton-3s-')) {
       // 3S Gen2: physical outlets differ regionally. No outlet state shown.
       const [, ,region,size]=shape.split('-'),large=size==='large',iec=region==='i',n=iec||large?4:3;
-      const w=202,h=large?103:88,x=28,y=large?20:27,dy=11,d=17;
+      const w=202,h=large?103:88,x=headOn?34:28,y=headOn?(146-h)/2:large?20:27,dy=11,d=17;
       const socket=(cx,cy)=>{
         const holes=region==='b'?'<path d="M-1.7 -6H1.7V-.5H-1.7ZM-7.2 3H-1.2V6.3H-7.2ZM1.2 3H7.2V6.3H1.2Z" fill="#090b0d"/>':
           iec?'<path d="M-8 -6H8L11 -2V6H-11V-2Z" fill="#111215" stroke="#7a7c80" stroke-width=".6"/><path d="M-1.3 -4H1.3V-.8H-1.3ZM-6 1H-2.8V4H-6ZM2.8 1H6V4H2.8Z" fill="#b6b7b8"/>':
@@ -719,41 +719,41 @@ ${UF.css}/* UniFi: blue status light, flashing on battery, red when the battery 
         return `<g class="eaton-3s-socket ${region}" transform="translate(${cx} ${cy})">${iec?'':region==='b'?'<rect x="-11" y="-10" width="22" height="20" rx="2.2" fill="#424448" stroke="#1e2022"/>':''}${holes}</g>`;
       };
       body=`<g class="eaton-3s-case" transform="translate(${x} ${y})">
-        <path d="M10 7H${w-4}Q${w+4} 7 ${w+4} 14V${h+d-3}Q${w+4} ${h+d} ${w-3} ${h+d}H10Q2 ${h+d} 2 ${h+d-6}V14Z" fill="url(#a-edge)" stroke="#17191d"/>
+        ${headOn?'':`        <path d="M10 7H${w-4}Q${w+4} 7 ${w+4} 14V${h+d-3}Q${w+4} ${h+d} ${w-3} ${h+d}H10Q2 ${h+d} 2 ${h+d-6}V14Z" fill="url(#a-edge)" stroke="#17191d"/>
         <path d="M3 ${h-3}L${w} ${h-3}L${w+4} ${h+d-3}L7 ${h+d-3}Z" fill="#151619"/>
-        <path d="M0 4Q0 -1 8 -1H${w-9}Q${w} -1 ${w} 7V${h-8}Q${w} ${h} ${w-8} ${h}H8Q0 ${h} 0 ${h-7}Z" fill="#f1f0ee" stroke="#b4b4b6"/>
+`}        <path d="M0 4Q0 -1 8 -1H${w-9}Q${w} -1 ${w} 7V${h-8}Q${w} ${h} ${w-8} ${h}H8Q0 ${h} 0 ${h-7}Z" fill="#f1f0ee" stroke="#b4b4b6"/>
         <path d="M3 7V${h-7}Q3 ${h-3} 8 ${h-3}H${w-8}" stroke="#fff" stroke-width="1.1" fill="none"/>
         <g transform="translate(12 ${h/2}) rotate(-90)">${brand(0,0,12,'#1f2225')}<text x="0" y="9" font-size="5" fill="#292b2d" text-anchor="middle">3S</text></g>
         ${[h*.27,h*.73].map((cy,row)=>`<rect x="46" y="${cy-14}" width="${w-57}" height="28" rx="4" fill="#303236" stroke="#1a1c1f" stroke-width=".6"/>${repeat(n,i=>socket(60+i*(w-80)/(n-1),cy))}<text x="39" y="${cy+3}" font-size="7" text-anchor="middle" fill="#282a2f">${row?'⊞':'ϟ'}</text>`).join('')}
         ${large?`<g class="eaton-3s-usb" fill="#101114" stroke="#707176" stroke-width=".6"><rect x="${w-21}" y="${h/2-3}" width="8" height="4.5"/><rect x="${w-31}" y="${h/2-3}" width="8" height="4.5"/></g>`:''}
         <rect x="${w-8}" y="${h/2-3}" width="3" height="7" rx="1.2" fill="#969898"/>
-        <g transform="translate(${w-18} ${h+8}) scale(.8)">${powerKey}</g>
+        ${headOn?'':`        <g transform="translate(${w-18} ${h+8}) scale(.8)">${powerKey}</g>
         <rect x="${w-31}" y="${h+5}" width="5" height="5" rx=".5" fill="#25272b" stroke="#66676a"/>
-      </g>`;
+`}      </g>`;
     } else if (shape.startsWith('eaton-5e-')) {
       // Gen2 chassis uses smooth front, narrow cyan trim and combined USB/ON panel.
       const gen2=shape.includes('-g2-'),large=shape.endsWith('-large');
-      const w=large?(gen2?81:92):70,h=large?(gen2?116:126):102,d=large?(gen2?63:90):55,y=146-h,x=(270-w-d)/2;
+      const w=large?(gen2?81:92):70,h=large?(gen2?116:126):102,d=large?(gen2?63:90):55,y=146-h,x=(270-w-(headOn?0:d))/2;
       body=`<g class="eaton-5e-case" transform="translate(${x} ${y})">
-        <path d="M0 0L${d} -15H${w+d}L${w} 0Z" fill="url(#a-shell)" stroke="#292a2e"/>
+        ${headOn?'':`        <path d="M0 0L${d} -15H${w+d}L${w} 0Z" fill="url(#a-shell)" stroke="#292a2e"/>
         <path d="M${w} 0L${w+d} -15V${h-15}L${w} ${h}Z" fill="url(#a-side)" stroke="#212227"/>
         ${gen2?'':`<g transform="translate(${w+3} 4) skewY(-13)">${vents(7,Math.floor(d/3.3),3,2.6)}</g><g transform="translate(${w+3} ${h-25}) skewY(-13)">${vents(6,Math.floor(d/3.3),3,2.6)}</g>`}
-        <rect width="${w}" height="${h}" rx="3.2" fill="url(#a-edge)" stroke="#141519"/>
+`}        <rect width="${w}" height="${h}" rx="3.2" fill="url(#a-edge)" stroke="#141519"/>
         ${gen2?`<path d="M2 ${h*.42}H${w-2}" stroke="#24252a" stroke-width=".95"/><rect x="${w*.28}" y="2" width="${w*.44}" height="21" rx="2" fill="#17191d" stroke="#3c3e43"/><rect class="eaton-5e-usb" x="${w*.32}" y="5" width="7" height="8" rx=".9" fill="#111215" stroke="#777"/><g transform="translate(${w*.63} 10) scale(.85)">${powerKey}</g><path d="M${w*.31} 17H${w*.69}" stroke="#298ba4" stroke-width="1.15"/>${brand(w/2,h*.89,8)}`:
           `<rect x="2" y="1" width="${w-4}" height="${h*.31}" fill="url(#a-edge)"/><rect class="eaton-5e-usb" x="${w*.24}" y="9" width="11" height="11" rx="1" fill="#15161a" stroke="#696a6d"/><g transform="translate(${w*.72} 14) scale(1.16)">${powerKey}</g><rect y="${h*.34}" width="${w}" height="${h*.4}" fill="url(#a-dots)"/><rect x="${w*.33}" y="${h*.5}" width="${w*.34}" height="12" fill="#292b2e"/>${brand(w/2,h*.5+8.5,8)}`}
       </g>`;
     } else if (shape.startsWith('rack-eaton-5-g2')||shape.startsWith('rack-eaton-9-g2')||shape==='rack-eaton-5-3u'||shape==='rack-eaton-9-3u') {
       const gen2=shape.includes('-g2'),nine=shape.includes('-9-'),tall=shape.endsWith('3u'),higher=shape.endsWith('4u'),large=shape.endsWith('long');
-      const w=higher?205:222,h=higher?84:tall?64:44,d=nine&&gen2?(higher?33:30):large?29:21,x=(270-w-d)/2,y=104-h/2;
+      const w=higher?205:222,h=higher?84:tall?64:44,d=nine&&gen2?(higher?33:30):large?29:21,x=(270-w-(headOn?0:d))/2,y=104-h/2;
       const grille=(xx,ww)=>`<rect x="${xx}" y="3" width="${ww}" height="${h-6}" rx="1.5" fill="${gen2?'#55585c':'url(#a-metal)'}" stroke="#8b8c8f" stroke-width=".5"/><rect x="${xx+1}" y="4" width="${ww-2}" height="${h-8}" fill="url(#a-perf)"/>`;
       const panelX=nine?(w-40)/2:177, cw=nine?40:39, ch=higher?50:tall?39:31, py=(h-ch)/2;
       const fascia=nine&&gen2?`${grille(3,(w-56)/2)}${grille((w+56)/2,(w-56)/2-3)}<rect x="${panelX-6}" y="3" width="${cw+12}" height="${h-6}" fill="#44474b" stroke="#93969a" stroke-width=".65"/><rect x="${w-43}" y="${h/2-5}" width="14" height="10" rx=".7" fill="#d8d9db"/>${brand(w-36,h/2+2.5,4.6,'#1b5077')}`:nine?`${grille(3,74)}${grille(145,74)}<path d="M79 ${h*.36}h4q9 8 0 16h-4ZM143 ${h*.36}h-4q-9 8 0 16h4Z" fill="url(#a-key)"/><rect x="169" y="${h/2-6}" width="28" height="12" rx="1" fill="#dedede"/>${brand(183,h/2+3,8,'#1b5077')}`:
         gen2?`${grille(3,169)}<rect x="13" y="${h/2-6}" width="25" height="12" rx="1" fill="#e9eaeb"/>${brand(25.5,h/2+3,7.5,'#23678d')}`:
           `<rect x="2" y="2" width="52" height="${h-4}" fill="#444649"/>${grille(55,115)}<rect x="97" y="${h/2-6}" width="29" height="12" rx=".6" fill="#303235"/>${brand(111.5,h/2+3,8)}`;
-      body=`<g class="eaton-rack-exp" transform="translate(${x} ${y}) skewY(1)">
-        <path d="M0 0L${d} -23H${w+d}L${w} 0Z" fill="url(#a-shell)" stroke="#232429"/>
+      body=`<g class="eaton-rack-exp" transform="translate(${x} ${y})${headOn?'':' skewY(1)'}">
+        ${headOn?'':`        <path d="M0 0L${d} -23H${w+d}L${w} 0Z" fill="url(#a-shell)" stroke="#232429"/>
         <path d="M${w} 0L${w+d} -23V${h-23}L${w} ${h}Z" fill="url(#a-side)" stroke="#29292e"/>
-        <rect width="${w}" height="${h}" rx="1.8" fill="url(#a-edge)" stroke="#191b1e"/>
+`}        <rect width="${w}" height="${h}" rx="1.8" fill="url(#a-edge)" stroke="#191b1e"/>
         ${fascia}<g transform="translate(${panelX} ${py})">
         <rect width="${cw}" height="${ch}" rx="1.6" fill="#16191e" stroke="#6b6c70" stroke-width=".5"/>
         <rect x="3.5" y="4" width="${cw-7}" height="${ch-12}" rx="1" fill="#17202b" stroke="#101216"/>
@@ -775,16 +775,16 @@ ${UF.css}/* UniFi: blue status light, flashing on battery, red when the battery 
         ${repeat(5,i=>`<rect x="${2+i*5.6}" y="24" width="4.7" height="6" rx=".65" fill="url(#a-key)"/>`)}
       </g>`,true);
     } else if (shape.startsWith('rack-srt-hv')) {
-      const ru=Number(shape.slice(-1)), h=ru===6?111:ru*21, w=ru===6?185:220, y=ru===6?22:Math.round(100-h/2), x=(270-w-24)/2;
+      const ru=Number(shape.slice(-1)), h=ru===6?111:ru*21, w=ru===6?185:220, y=ru===6?22:Math.round(100-h/2), x=(270-w-(headOn?0:24))/2;
       const half=ru===6?h/2:h, ctr=ru===6?40:42;
       const mesh=(yy,hh,screen) => `<rect x="3" y="${yy+3}" width="${w-6}" height="${hh-6}" rx="1" fill="url(#a-edge)" stroke="#777" stroke-width=".6"/>
         <rect x="6" y="${yy+5}" width="${screen?w-ctr-9:w-12}" height="${hh-10}" fill="url(#a-dots)"/>
         ${word(22,yy+hh/2+3,8)}
         ${screen?`<g transform="translate(${w-ctr} ${yy+Math.max(3,(hh-41)/2)}) scale(.95 1)">${panel}</g>`:''}`;
       body=`<g class="srt-high-rack" transform="translate(${x} ${y})">
-        <path d="M0 0L47 -21H${w+24}L${w} 0Z" fill="url(#a-shell)" stroke="#303035"/>
+        ${headOn?'':`        <path d="M0 0L47 -21H${w+24}L${w} 0Z" fill="url(#a-shell)" stroke="#303035"/>
         <path d="M${w} 0L${w+24} -21V${h-22}L${w} ${h}Z" fill="url(#a-side)"/>
-        <rect width="${w}" height="${h}" rx="3" fill="#24252a" stroke="#111"/>
+`}        <rect width="${w}" height="${h}" rx="3" fill="#24252a" stroke="#111"/>
         ${mesh(0,half,true)}${ru===6?mesh(half,half,false):''}
         ${[-6,w].map(xx=>`<rect x="${xx}" width="6" height="${h}" fill="#4e4f53"/>${repeat(ru,i=>`<circle cx="${xx+3}" cy="${(i+.5)*h/ru}" r="1.35" fill="#111115"/>`) }`).join('')}
         </g>`;
@@ -805,10 +805,10 @@ ${UF.css}/* UniFi: blue status light, flashing on battery, red when the battery 
           <g fill="#111116">${core}</g>
           ${region==='FR'?'<circle cy="-6" r="1.75" fill="#b9b9ba" stroke="#555" stroke-width=".3"/>':'<path d="M-3 -12h6v3h-6ZM-3 9h6v3h-6Z" fill="#c1c1c3" opacity=".75"/>'}</g>`;
       };
-      body = `<g transform="translate(18 56) skewY(-8)">
-        <path d="M0 0H229V69Q228 76 221 76H7Q0 76 0 69Z" fill="url(#a-shell)" stroke="#151516"/>
+      body = `<g transform="${headOn?'translate(20.5 45)':'translate(18 56) skewY(-8)'}">
+        ${headOn?'':`        <path d="M0 0H229V69Q228 76 221 76H7Q0 76 0 69Z" fill="url(#a-shell)" stroke="#151516"/>
         <path d="M0 48H229V60H0Z" fill="url(#a-slots)"/><path d="M3 70H226" stroke="#222"/>
-        <g transform="skewX(9) scale(.95 .65)">
+`}        <g transform="${headOn?'':'skewX(9) scale(.95 .65)'}">
           <rect width="229" height="72" rx="6" fill="url(#a-edge)" stroke="#141416"/>
           <rect x="4" y="4" width="177" height="64" rx="2" fill="#333335" stroke="#171718"/>
           <rect x="6" y="6" width="142" height="60" fill="#6e6e70"/>
@@ -823,10 +823,10 @@ ${UF.css}/* UniFi: blue status light, flashing on battery, red when the battery 
           ${word(206,18,9)}
         </g></g>`;
     } else if (shape==='rack-apc-1u') {
-      body = `<g transform="translate(5 67)">
-        <path d="M6 0L53 -25H261L245 0Z" fill="url(#a-metal)" stroke="#46474c"/>
+      body = `<g transform="translate(${headOn?7.5:5} 67)">
+        ${headOn?'':`        <path d="M6 0L53 -25H261L245 0Z" fill="url(#a-metal)" stroke="#46474c"/>
         <path d="M245 0L261 -25V-4L245 22Z" fill="#25262a"/>
-        <rect x="8" width="237" height="22" rx="1" fill="url(#a-shell)" stroke="#111215"/>
+`}        <rect x="8" width="237" height="22" rx="1" fill="url(#a-shell)" stroke="#111215"/>
         <rect x="12" y="3" width="145" height="16" rx="1" fill="#121316"/>${repeat(4,i=>`<path d="M14 ${5+3.5*i}H155" stroke="#35363b" stroke-width="2.5"/>`)}
         ${word(30,14,7)}<rect x="163" y="2" width="78" height="18" rx="1.3" fill="#13151a" stroke="#57585b"/>
         <rect x="171" y="5" width="34" height="10" rx="1" fill="#19202b"/>
@@ -834,11 +834,11 @@ ${UF.css}/* UniFi: blue status light, flashing on battery, red when the battery 
         <path d="M0 0H8V22H0ZM245 0H255V22H245Z" fill="#57585a"/>
         <circle cx="4" cy="11" r="2" fill="#16161a"/><circle cx="250" cy="11" r="2" fill="#16161a"/></g>`;
     } else if (shape.startsWith('rack-apc')) {
-      body = `<g transform="translate(5 55) skewY(2)">
-        <path d="M8 0L${x?84:shape==='rack-apc-deep'?76:shape==='rack-apc-short'?47:55} -24H260L239 0Z" fill="${x?'url(#a-shell)':'url(#a-metal)'}" stroke="#474748"/>
+      body = `<g transform="${headOn?'translate(11 55)':'translate(5 55) skewY(2)'}">
+        ${headOn?'':`        <path d="M8 0L${x?84:shape==='rack-apc-deep'?76:shape==='rack-apc-short'?47:55} -24H260L239 0Z" fill="${x?'url(#a-shell)':'url(#a-metal)'}" stroke="#474748"/>
         ${x?'':repeat(5,i=>`<ellipse cx="${49+i*33}" cy="-8" rx="5" ry="1.1" fill="#56585c"/>`)}
         <path d="M239 0L260 -24V19L239 45Z" fill="#28282b"/>
-        ${ear}<g transform="translate(238 0)">${ear}</g>
+`}        ${ear}<g transform="translate(238 0)">${ear}</g>
         <rect x="9" width="230" height="46" rx="3" fill="url(#a-shell)" stroke="#111"/>
         <rect x="15" y="5" width="162" height="36" rx="1" fill="${x?'url(#a-dots)':'#111113'}" stroke="#49494d"/>
         ${x?'<path d="M15 5H177V41H15Z" fill="url(#a-metal)" opacity=".25"/>':repeat(6,i=>`<path d="M16 ${9+i*5.4}h160" stroke="#272729" stroke-width="3.6"/>`)}
@@ -846,11 +846,11 @@ ${UF.css}/* UniFi: blue status light, flashing on battery, red when the battery 
         <path d="M224 1V44M12 2H227" stroke="#828283" stroke-width=".7"/>
         </g>`;
     } else if (shape.startsWith('srt-hv')) {
-      const ru=Number(shape.slice(-1)), w=ru===6?78:ru*12.8, h=128, d=ru===6?77:67, x=135-(w+d)/2, y=16, split=ru===6?w/2:w;
+      const ru=Number(shape.slice(-1)), w=ru===6?78:ru*12.8, h=128, d=ru===6?77:67, x=135-(w+(headOn?0:d))/2, y=16, split=ru===6?w/2:w;
       body=`<g class="srt-high-tower" transform="translate(${x} ${y})">
-        <path d="M0 3L${d} -7H${w+d}L${w} 3Z" fill="url(#a-metal)"/>
+        ${headOn?'':`        <path d="M0 3L${d} -7H${w+d}L${w} 3Z" fill="url(#a-metal)"/>
         <path d="M${w} 3L${w+d} -7V104L${w} ${h+3}Z" fill="url(#a-side)" stroke="#222328"/>
-        <rect y="3" width="${w}" height="${h}" rx="2.3" fill="url(#a-edge)" stroke="#111216"/>
+`}        <rect y="3" width="${w}" height="${h}" rx="2.3" fill="url(#a-edge)" stroke="#111216"/>
         <rect x="2" y="29" width="${split-4}" height="100" rx="1" fill="url(#a-dots)"/>
         <g transform="translate(2 5) scale(${(split-4)/38} .60)">${panel}</g>
         ${word(split/2,120,6)}
@@ -858,70 +858,78 @@ ${UF.css}/* UniFi: blue status light, flashing on battery, red when the battery 
         </g>`;
     } else if (shape.startsWith('srt')) {
       const d=shape==='srt-short'?43:shape==='srt-long'?56:50, far=133+d;
-      body = `<path d="M109 115Q98 142 83 144Q78 147 86 148H145Q151 147 145 144Q135 143 134 125L${far-3} 100Q${far} 112 ${far+12} 113Q${far+16} 117 ${far-2} 118L142 144Z" fill="url(#a-edge)"/>
+      body = `<g transform="translate(${headOn?15:0} 0)">${headOn?'<path d="M87 141H153L157 148H83Z" fill="url(#a-edge)" stroke="#292b30"/>':`<path d="M109 115Q98 142 83 144Q78 147 86 148H145Q151 147 145 144Q135 143 134 125L${far-3} 100Q${far} 112 ${far+12} 113Q${far+16} 117 ${far-2} 118L142 144Z" fill="url(#a-edge)"/>
         <path d="M107 17L${107+d} 6H${far}L133 17Z" fill="url(#a-metal)"/>
         <path d="M133 17L${far} 6V110L133 144Z" fill="url(#a-shell)"/>
         <path d="M141 103l${Math.max(18,d-21)}-14v4l-${Math.max(18,d-21)} 14Z" fill="#171718"/>
-        <rect x="107" y="17" width="26" height="127" rx="2" fill="url(#a-edge)"/>
+`}        <rect x="107" y="17" width="26" height="127" rx="2" fill="url(#a-edge)"/>
         <g transform="translate(109 20) scale(.58 .61)">${panel}</g>
-        <rect x="109" y="47" width="22" height="94" fill="url(#a-dots)"/>${word(120,132,6)}`;
+        <rect x="109" y="47" width="22" height="94" fill="url(#a-dots)"/>${word(120,132,6)}</g>`;
     } else if (shape==='smt-large') {
-      body = `<g transform="translate(71 11)">
-        <path d="M0 16L57 0H112L55 16Z" fill="url(#a-metal)"/>
+      body = `<g transform="translate(${headOn?107.5:71} 11)">
+        ${headOn?'':`        <path d="M0 16L57 0H112L55 16Z" fill="url(#a-metal)"/>
         <path d="M55 16L112 0V111L55 138Z" fill="url(#a-shell)" stroke="#111215"/>
         <g transform="translate(61 30) skewY(-17)">${vents(6,13,3.5,3)}</g>
-        <rect y="16" width="55" height="122" rx="2.5" fill="url(#a-edge)" stroke="#16171b"/>
+`}        <rect y="16" width="55" height="122" rx="2.5" fill="url(#a-edge)" stroke="#16171b"/>
         <path d="M4 16H51V74H4ZM4 77H51V134H4Z" fill="url(#a-shell)"/>
         <path d="M13 17Q27.5 13 42 17V137H13Z" fill="url(#a-rail)" stroke="#141418"/><g transform="translate(14 20) scale(.74 .78)">${panel}</g>
         <path d="M4 74H51" stroke="#777" stroke-width=".75"/>
         ${word(27.5,66,9)}</g>`;
     } else if (shape==='smx-hv4') {
-      body=`<g transform="translate(63 10)">
-        <path d="M0 16L74 0H127L53 16Z" fill="url(#a-shell)"/>
+      body=`<g transform="translate(${headOn?108.5:63} 10)">
+        ${headOn?'':`        <path d="M0 16L74 0H127L53 16Z" fill="url(#a-shell)"/>
         <path d="M53 16L127 0V111L53 138Z" fill="url(#a-side)"/>
-        <rect y="16" width="53" height="122" rx="2" fill="url(#a-edge)" stroke="#1d1e22"/>
+`}        <rect y="16" width="53" height="122" rx="2" fill="url(#a-edge)" stroke="#1d1e22"/>
         <rect x="2" y="18" width="25" height="118" rx="1" fill="#121317"/><rect x="29" y="18" width="22" height="118" rx="1" fill="#15161a"/>
         <g transform="translate(3 20) scale(.61 .61)">${panel}</g>
         ${repeat(6,i=>`<path d="M${4+i*3.7} 47V133M${31+i*3} 21V133" stroke="#43464b" stroke-width="1.9"/>`)}
         ${word(39,26,5.5)}
-        <path d="M-5 136h65v5H-5ZM110 115h23v4h-23Z" fill="#393b3e"/>
+        <path d="M-5 136h65v5H-5Z${headOn?'':'M110 115h23v4h-23Z'}" fill="#393b3e"/>
         </g>`;
     } else if (shape==='smx-tower') {
-      body = `<g transform="translate(99 8)">
-        <path d="M0 10L49 0H77L28 10Z" fill="url(#a-shell)"/>
+      body = `<g transform="translate(${headOn?121:99} 8)">
+        ${headOn?'':`        <path d="M0 10L49 0H77L28 10Z" fill="url(#a-shell)"/>
         <path d="M28 10L77 0V103L28 139Z" fill="url(#a-side)"/>
-        <rect y="10" width="28" height="129" rx="2" fill="url(#a-shell)" stroke="#17171a"/>
+`}        <rect y="10" width="28" height="129" rx="2" fill="url(#a-shell)" stroke="#17171a"/>
         <g transform="translate(2 14) scale(.63 .63)">${panel}</g>
         <rect x="2.5" y="44" width="23" height="90" rx="1" fill="url(#a-metal)" opacity=".54"/>
         <rect x="4" y="45" width="20" height="88" rx="1" fill="url(#a-dots)"/>
         ${word(14,125,6)}<path d="M-7 138h43v4H-7Z" fill="#34373c"/></g>`;
     } else if (shape.startsWith('smt')) {
       const small=shape==='smt-small';
-      body = `<g transform="translate(${small?25:0} ${small?39:0}) scale(${small?.8:1} ${small?.73:1})"><path d="M64 26L129 7H200L152 26Z" fill="url(#a-metal)"/>
+      body = `<g transform="translate(${headOn?(small?48.6:27):small?25:0} ${small?39:0}) scale(${small?.8:1} ${small?.73:1})">${headOn?'':`<path d="M64 26L129 7H200L152 26Z" fill="url(#a-metal)"/>
         <path d="M152 26L200 7V108L152 141Z" fill="url(#a-shell)"/>
         ${repeat(13,i=>`<path d="M183 ${28+i*2.7}l11 -5" stroke="#131315" stroke-width="1.4"/>`)}
-        <path d="M64 26Q108 21 152 26V141H64Z" fill="url(#a-edge)" stroke="#171719"/>
+`}        <path d="M64 26Q108 21 152 26V141H64Z" fill="url(#a-edge)" stroke="#171719"/>
         <path d="M85 28Q108 21 131 28V142Q108 136 85 142Z" fill="url(#a-shell)" stroke="#171719"/>
         <g transform="translate(89 32)">${panel}</g>
         <path d="M90 78Q108 82 126 78V142Q108 136 90 142Z" fill="url(#a-edge)" stroke="#141415"/>
         ${word(108,106,11)}</g>`;
     } else {
       const [w,h,d] = shape==='bx-compact' ? [54,76,68] : shape==='bx-small' ? [66,88,78] : [77,105,86];
-      const dx=d, dy=24, x0=135-(w+dx)/2, y0=143-h, g=w*.67, gx=(w-g)/2;
+      const dx=d, dy=24, x0=135-(w+(headOn?0:dx))/2, y0=143-h, g=w*.67, gx=(w-g)/2;
       body = `<g class="bx-housing" transform="translate(${x0} ${y0})">
-        <path d="M0 0L${dx} -${dy}H${w+dx}L${w} 0Z" fill="url(#a-shell)"/>
+        ${headOn?'':`        <path d="M0 0L${dx} -${dy}H${w+dx}L${w} 0Z" fill="url(#a-shell)"/>
         <path d="M${w} 0L${w+dx} -${dy}V${h-42}L${w} ${h}Z" fill="url(#a-edge)"/>
         <path d="M${w+12} 3L${w+dx-9} -15V8L${w+12} 28ZM${w+12} ${h-38}L${w+dx-9} ${h-64}V${h-45}L${w+12} ${h-14}Z" fill="url(#a-slots)"/>
         <path d="M${w} ${h*.58}L${w+dx} ${h*.58-dy}" stroke="#717277" stroke-width=".5"/>
-        <rect width="${w}" height="${h}" rx="6" fill="url(#a-edge)" stroke="#1a1a1e"/>
+`}        <rect width="${w}" height="${h}" rx="6" fill="url(#a-edge)" stroke="#1a1a1e"/>
         <rect x="${gx}" y="1" width="${g}" height="${h-2}" rx="4" fill="url(#a-glass)" stroke="#08080c"/>
-        <path d="M${gx} ${h*.27}L${gx+g} ${h*.31}v5L${gx} ${h*.32}Z" fill="url(#a-metal)" opacity=".7"/>
+        <path d="M${gx} ${h*.27}L${gx+g} ${h*(headOn?.27:.31)}v5L${gx} ${h*.32}Z" fill="url(#a-metal)" opacity=".7"/>
         <circle cx="${w/2}" cy="${h*.15}" r="4.5" fill="#111214" stroke="#505155"/>
         <path d="M${w/2} ${h*.15-2.7}v2.8m-2 -1a3 3 0 1 0 4 0" fill="none" stroke="#929495" stroke-width=".7"/>
         <path d="M${gx-1} ${h*.34}V${h*.9}M${gx+g+1} ${h*.34}V${h*.9}" stroke="#46494c" stroke-width=".95"/>
         ${word(w/2,h-10,8)}</g>`;
 
     }
+    // The face-on view is independently centered, without perspective projection or hidden faces.
+    // Narrower/deeper rating siblings intentionally share the same front where the OEM face is identical.
+    const faceShadowY = shape==='strip'?120:shape.startsWith('eaton-3s')?(shape.endsWith('large')?127:120):
+      shape==='rack-apc-1u'?92:shape.startsWith('rack-apc')?104:
+      shape.startsWith('rack-srt-hv')?(shape.endsWith('4')?145:shape.endsWith('6')?136:134):
+      shape.startsWith('rack-eaton-9-g2')?(shape.endsWith('4u')?148:138):
+      shape==='rack-eaton-5-3u'||shape==='rack-eaton-9-3u'||shape.endsWith('g2-3u')?138:
+      shape.startsWith('rack-eaton-5-g2')?128:shape.startsWith('rack')||shape.startsWith('cp-pr-rack')?109:148;
     return `<svg class="range-panel" viewBox="0 0 270 170" role="img" aria-label="${esc(label+' '+name)}">
       <defs>
         ${gradient('side',['15161a','2e3036','202126','191a1e'])}
@@ -937,8 +945,8 @@ ${UF.css}/* UniFi: blue status light, flashing on battery, red when the battery 
         <pattern id="a-slots" width="2" height="4" patternUnits="userSpaceOnUse"><rect width="2" height="4" fill="#222328"/><path d="M0 0v4" stroke="#101113" stroke-width="1.2"/></pattern>
         <pattern id="a-dots" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#333336"/><circle cx="1" cy="1" r="1.2"/><circle cx="3" cy="3" r="1.2"/></pattern>
       </defs>
-      <g data-ups-sku="${esc(name.split(" ")[1])}" data-ups-shape="${esc(shape)}" class="ups-range">
-        <ellipse cx="134" cy="${shape.startsWith('eaton-3s-')?(shape.endsWith('large')?142:134):shape.startsWith('rack-eaton-9-g2')?148:shape.startsWith('rack-eaton-5-g2-3u')||shape.endsWith('eaton-5-3u')||shape.endsWith('eaton-9-3u')?137:shape.startsWith('rack')||shape.startsWith('cp-pr-rack')?112:146}" rx="${shape==='srt'?64:106}" ry="5" opacity=".12"/>
+      <g data-ups-sku="${esc(name.split(" ")[1])}" data-ups-shape="${esc(shape)}" data-ups-view="${headOn?'front':'side'}" class="ups-range">
+        <ellipse cx="134" cy="${headOn?faceShadowY:shape.startsWith('eaton-3s-')?(shape.endsWith('large')?142:134):shape.startsWith('rack-eaton-9-g2')?148:shape.startsWith('rack-eaton-5-g2-3u')||shape.endsWith('eaton-5-3u')||shape.endsWith('eaton-9-3u')?137:shape.startsWith('rack')||shape.startsWith('cp-pr-rack')?112:146}" rx="${headOn?(shape.startsWith('rack')||shape.startsWith('cp-pr-rack')||shape==='strip'||shape.startsWith('eaton-3s')?108:34):shape==='srt'?64:106}" ry="${headOn?2:5}" opacity=".12"/>
         ${body}
         <g class="range-readings" font-size="9" fill="var(--primary-text-color,#777)">
           <text x="82" y="164" text-anchor="end" id="uplcd"/><text x="188" y="164" id="uplcds"/>
@@ -952,10 +960,10 @@ ${UF.css}/* UniFi: blue status light, flashing on battery, red when the battery 
     const start = 112;
     return `M${start} 132 V140 Q${start} 148 ${start + 8} 148 H200 Q208 148 208 140 V128`;
   };
-  const brPortrait = label => `<svg class="range-panel" viewBox="0 0 270 170" role="img" aria-label="${esc(label)}">
+  const brPortrait = (label,headOn=false) => `<svg class="range-panel" viewBox="0 0 270 170" role="img" aria-label="${esc(label)}">
     <ellipse cx="135" cy="157" rx="48" ry="4" opacity=".14"/>
-    <g transform="translate(25 0)">${br1500()}</g></svg>`;
-  const SVG = (label, model) => model === "apc_br1500gi" ? brPortrait(label) : typeof model === 'string' && UPS_RANGE[model] ? upsPortrait(label, model) : `
+    <g transform="translate(${headOn?41.5:25} 0)">${br1500(headOn)}</g></svg>`;
+  const SVG = (label, model, view) => model === "apc_br1500gi" ? brPortrait(label, view==='front') : typeof model === 'string' && UPS_RANGE[model] ? upsPortrait(label, model, view==='front') : `
 <svg viewBox="0 0 270 170" role="img" aria-label="${esc(label)}">
  <defs>
   <linearGradient id="upbody" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2a2f35"/><stop offset=".5" stop-color="#3c434a"/><stop offset="1" stop-color="#23282d"/></linearGradient>
@@ -1141,7 +1149,7 @@ ${UF.css}/* UniFi: blue status light, flashing on battery, red when the battery 
       this._uf = uf; this._outs = outs; this._pow = Array.isArray(c.outlets_power) ? c.outlets_power : []; if (uf && uf.pdu) this._pow = outletPower(outs, this._pow);
       root.innerHTML = `<style>${CSS}</style><ha-card>
         <div class="head"><div class="title" id="uptitle"></div><div class="badge" id="upbadge"></div></div>
-        ${uf ? UFSVG(c.name || uf.label, uf, outs.length, outs) : SVG(c.name || this._t('name'), c.model)}
+        ${uf ? UFSVG(c.name || uf.label, uf, outs.length, outs) : SVG(c.name || this._t('name'), c.model, c.view)}
         <div class="alert${uf ? ' line' : ''}" id="upalert"></div>
         <div class="tiles">${TILES.filter((t) => !t[3] || this._c[`entity_${t[3]}`]).map(([k, ic]) => `<div class="tile hide" data-k="${esc(k)}"><div class="l"><ha-icon icon="${esc(ic)}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
       </ha-card>`;
@@ -1295,7 +1303,8 @@ ${UF.css}/* UniFi: blue status light, flashing on battery, red when the battery 
       if (!this._form) {
         this._form = document.createElement('ha-form');
         this._form.addEventListener('value-changed', (e) => {
-          this._c = e.detail.value;
+          const prior=this._c.model; this._c = e.detail.value;
+          if(this._c.model!==prior) this._draw();
           this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true }));
         });
         this.appendChild(this._form);
@@ -1309,6 +1318,7 @@ ${UF.css}/* UniFi: blue status light, flashing on battery, red when the battery 
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         { name: 'model', selector: { select: { mode: 'dropdown', custom_value: true, options: [['cyberpower_vp1000', 'CyberPower VP1000ELCD (legacy photo)'], ['apc_bx950', 'APC Back-UPS 950'], ['eaton_5sc', 'Eaton 5SC'], ['eaton_3s', 'Eaton 3S'], ...Object.entries(UPS_RANGE).map(([value,[label]])=>[value,label]), ...Object.entries(UNIFI).map(([k, m]) => [k, m.label])].map(([value, label]) => ({ value, label })) } } },
+        ...(UPS_RANGE[this._c.model] ? [{ name: 'view', default: 'side', selector: { select: { mode: 'dropdown', options: ['front','side'].map(value=>({value,label:T[window.applianceLang(T,this._c,this._hass)]['v_'+value]})) } } }] : []),
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },
@@ -1332,7 +1342,7 @@ ${UF.css}/* UniFi: blue status light, flashing on battery, red when the battery 
         this._form.schema = own(this._form.schema);
       }
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
-      this._form.computeLabel = (s) => ['entity_runtime', 'show_runtime'].includes(s.name)
+      this._form.computeLabel = (s) => s.name==='view' ? (T[window.applianceLang(T, this._c, this._hass)].view ?? T.en.view) : ['entity_runtime', 'show_runtime'].includes(s.name)
         ? (T[window.applianceLang(T, null, this._hass)].runtime ?? T.en.runtime)
         : window.applianceEditorLabel(s.name === 'model' ? 'mini_pc_model' : s.name, this._hass);
     }
