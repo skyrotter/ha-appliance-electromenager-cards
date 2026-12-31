@@ -4983,6 +4983,17 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  ok('varmblixt: palette sets the colour (#1150)',sw.length===9&&h.calls.length===1&&h.calls[0][1]==='turn_on'&&h.calls[0][2].rgb_color.length===3,sw.length+' '+JSON.stringify(h.calls));
  const opts=k=>{const e=document.createElement('appliance-'+k+'-card-editor');e.hass=hassOf([],'en');e.setConfig({type:'custom:appliance-'+k+'-card'});return((e._form.schema.find(s=>s.name==='model')||{selector:{select:{options:[]}}}).selector.select.options).map(o=>o.value);};
  ok('varmblixt: offered in the desk lamp editor only (#1150)',opts('desk-lamp').includes('ikea_varmblixt')&&opts('desk-lamp').includes('hue_go_white')&&!opts('floor-lamp').includes('ikea_varmblixt'));c.el.remove();}
+// WashData : cycle fini mais porte fermée (clean), et états où la machine ne tourne pas (#1153)
+{const st=(k,s,extra={},more=[])=>card(k,{entity:'sensor.wd',...extra},[mk('sensor.wd',s),...more],'en');
+ for(const k of ['washer','washer-dryer','dryer','dishwasher']){
+  let c=st(k,'clean'); ok(k+' WashData clean: finished, no animation (#1153)',has(c,'st-finished')&&!has(c,'active')&&!has(c,'drum-empty'),c.wrap.className);
+  if(k==='dishwasher')ok('dishwasher WashData clean: END on the display (#1153)',c.sr.querySelector('.lcd').textContent==='END',c.sr.querySelector('.lcd').textContent);
+  c.el.remove();
+  c=st(k,'clean',{unload_entity:'binary_sensor.u',door:'binary_sensor.d'},[mk('binary_sensor.u','on'),mk('binary_sensor.d','on')]); ok(k+' WashData clean: unload reminder and door kept (#1153)',has(c,'unload')&&has(c,'door-open')&&!has(c,'active'),c.wrap.className); c.el.remove();
+  for(const s of ['interrupted','force_stopped','delay_wait','user_paused']){c=st(k,s);ok(k+' WashData '+s+': at rest, no animation (#1153)',has(c,'st-idle')&&!has(c,'active')&&!has(c,'drum-empty'),c.wrap.className);c.el.remove();}
+  c=st(k,'running');ok(k+' WashData running: still animated (#1153)',has(c,'active'),c.wrap.className);c.el.remove();
+ }
+ const o=st('oven','clean');ok('oven clean: unchanged, still running (#1153)',has(o,'active'),o.wrap.className);o.el.remove();}
 // devise des coûts : celle de Home Assistant, avec son symbole (#1071)
 {
  const all=['sliding-gate','swing-gate','barrier','garage-door','diesel-heater','fan-heater','gas-boiler','heated-blanket','inflatable-spa','jacuzzi','oil-furnace','portable-ac','water-pump','sauna','underfloor-heating','electric-meter','gas-meter','water-meter','pellet-boiler','ev-charger','water-valve','energy-monitor','tankless-water-heater','oven-hob','solarbank','aquarium','linky'];
