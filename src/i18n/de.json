@@ -813,6 +813,9 @@
     "charger_image": "Bild der Ladestation (URL oder /local/-Datei, Frontansicht, transparenter Hintergrund)"
   },
   "robot_vacuum": {
+    "view": "Ansicht",
+    "front_view": "Frontansicht",
+    "angle_view": "Dreiviertelansicht",
     "unknown": "Unbekannt",
     "unavailable": "Nicht verfügbar",
     "name": "Saugroboter",

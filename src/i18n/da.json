@@ -813,6 +813,9 @@
     "charger_image": "Billede af laderen (URL eller /local/-fil, set forfra, gennemsigtig baggrund)"
   },
   "robot_vacuum": {
+    "view": "Visning",
+    "front_view": "Set forfra",
+    "angle_view": "Skrå visning",
     "unknown": "Ukendt",
     "unavailable": "Utilgængelig",
     "name": "Robotstøvsuger",

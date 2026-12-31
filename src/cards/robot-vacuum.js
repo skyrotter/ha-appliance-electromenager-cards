@@ -542,10 +542,57 @@ function iRobotPortrait(model) {
   </g>`;
 }
 
-function cleaningArt(model, compact) {
+// Straight-on robot front elevations. Product colours and package identities
+// remain the exact existing model map. Never render the angled rear reservoir
+// as a front feature; only documented static bumper/sensor details are shown.
+function iRobotFrontPortrait(model) {
+  const [label,shape,body,accent]=CLEANING_MODELS.get(model), family=model.split('_')[1], mop=shape==='square', d=shape==='d';
+  const new105=family==='105',new205=family==='205',plus405=family==='405',plus505=family==='505',max705=family==='705',maxCombo=max705&&model.includes('_combo_');
+  const modern=new105||new205||plus405||plus505||max705, camera=shape==='frontCam'||shape==='arm'||plus505||max705;
+  const raised=new105||plus405||plus505||(max705&&!maxCombo), classic=!modern&&!camera&&!mop;
+  const white=model.includes('_white'), darkWhite=model.startsWith('roomba_675_white'), shell=white&&!darkWhite?'#f1f2f2':body, dark=white&&!darkWhite?'#b4b8ba':'#151619';
+  const width=mop?108:d?110:116,x=-width/2,top=-12,bottom=20;
+  const station = model==='roomba_670'?'integrated-home-base':model.endsWith('_homebase_4648035')?'4648035':new105?(model.includes('_autoempty_')?'ADV-N2':'ADU-N1'):new205?'ADT-N1':mop?'ADD-N1':family==='i5'?'I555020':family==='i7'?'I755840':d?'s9-cleanbase':model==='roomba_combo_10_max'?'10max-autowash':model==='roomba_combo_j7_plus'?'combo-j7-cleanbase':family==='j7'?'j7-cleanbase':family==='j9'?'j9-cleanbase':plus405?'405-autowash':plus505?'505-autowash':max705?(maxCombo?'705-combo-autowash':'705-vac-autoempty'):null;
+  const coded=['integrated-home-base','4648035','ADV-N2','ADU-N1','ADT-N1','ADD-N1','I555020','I755840'].includes(station);
+  const legacyDock=station==='integrated-home-base'||station==='4648035', chargeOnly=station==='ADU-N1'||station==='ADT-N1', wash=plus405||plus505||station==='10max-autowash', timber=maxCombo;
+  const shortTower=['j7-cleanbase','j9-cleanbase','combo-j7-cleanbase','I555020'].includes(station);
+  const stationWhite=(mop||new205||plus405||plus505||max705)&&white;
+  const dw=legacyDock?44:chargeOnly?38:mop?82:station==='I755840'?63:station==='ADV-N2'?72:station==='s9-cleanbase'?65:shortTower?84:wash||timber?94:78;
+  const dh=legacyDock?34:chargeOnly?31:mop?40:station==='I755840'?108:station==='ADV-N2'?93:station==='s9-cleanbase'?108:shortTower?73:wash||timber?110:95;
+  const dx=-dw/2,dy=43-dh, dockColor=stationWhite?'#e8ebed':'#282a2e', dockEdge=stationWhite?'#b6babd':'#141619';
+  const ramp=(id,stops)=>`<linearGradient id="${id}">${stops.map((v,i)=>`<stop offset="${i/(stops.length-1)}" stop-color="${v}"/>`).join('')}</linearGradient>`;
+  return `<defs>${ramp('irf-shell',[dark,shell,white&&!darkWhite?'#fff':accent,shell,dark])}${ramp('irf-dock',[dockEdge,dockColor,stationWhite?'#fff':'#414348',dockColor,dockEdge])}${ramp('irf-wood',stationWhite?['#b5a18a','#e2d1b9','#c4b196']:['#59433a','#90745b','#473529'])}<radialGradient id="irf-lens"><stop stop-color="#95a2b1"/><stop offset=".4" stop-color="#404750"/><stop offset="1" stop-color="#090a0c"/></radialGradient></defs>
+  <g class="ir-portrait ir-front-elevation${station?' ir-pair':''}"${mop?' data-m6=""':''}>
+    ${station?`<g class="ir-base ir-front-base" data-station-family="${station}"${coded?` data-station="${station}"`:''} aria-label="Configured station front; not station telemetry">
+      <ellipse cy="44" rx="${dw*.58}" ry="3" fill="#101114" opacity=".2"/>
+      ${legacyDock||chargeOnly||mop?`<rect x="${dx-6}" y="39" width="${dw+12}" height="4.5" rx="1.1" fill="${dockColor}" stroke="${dockEdge}" stroke-width=".55"/>`:''}
+      <rect x="${dx}" y="${dy}" width="${dw}" height="${dh}" rx="${legacyDock?8:chargeOnly?2.2:shortTower?3:4}" fill="url(#irf-dock)" stroke="${dockEdge}" stroke-width=".75"/>
+      ${legacyDock?`<path d="M${dx+4} ${dy+7}H${-dx-4}" stroke="#777a7d" stroke-width=".7"/><circle cx="0" cy="${dy+7}" r="3" fill="#0c0d10" stroke="#585a5d" stroke-width=".6"/>`:chargeOnly?`<rect x="${dx+3}" y="${dy+4}" width="${dw-6}" height="${dh-7}" rx="1.6" fill="${stationWhite?'#25282b':'#101113'}"/><path d="M-8 ${dy+dh-5}h5m6 0h5" stroke="#aaa" stroke-width="1.6"/>`:mop?`<rect x="${dx+5}" y="${dy+9}" width="${dw-10}" height="${dh-15}" rx="2.2" fill="${stationWhite?'#d8dbdf':'#1a1c20'}"/><path d="M-9 ${dy+dh-7}h6m6 0h6" stroke="#96999c" stroke-width="1.4"/>`:`
+        <path d="M${dx+2} ${dy+9}H${-dx-2}" stroke="${dockEdge}" stroke-width=".8"/>
+        ${timber?`<rect x="${dx+2}" y="${dy+10}" width="${dw-4}" height="${dh*.55}" rx="2" fill="url(#irf-wood)"/><g stroke="#372a23" stroke-opacity=".4" stroke-width=".44">${Array.from({length:10},(_,i)=>`<path d="M${dx+4} ${dy+14+i*4}H${-dx-4}"/>`).join('')}</g>`:wash?`<rect x="${dx+4}" y="${dy+9}" width="${dw-8}" height="${dh*.45}" rx="2" fill="${station==='10max-autowash'?'#1d2126':stationWhite?'#c9cdd0':'#3a4249'}"/><rect x="${dx+6}" y="${dy+12}" width="${dw/2-8}" height="18" rx="1.6" fill="${stationWhite?'#aab6bd':'#545d66'}"/><rect x="2" y="${dy+12}" width="${dw/2-8}" height="18" rx="1.6" fill="${stationWhite?'#aab6bd':'#545d66'}"/><path d="M0 ${dy+11}v${dh*.4}" stroke="${dockEdge}" stroke-width="1"/>`:`${station==='s9-cleanbase'?`<path d="M${dx+1} ${dy+dh*.43}H${-dx-1}" stroke="#bf9676" stroke-width="2"/>`:shortTower?`<path d="M-7 ${dy+8}h14" stroke="#bc8a63" stroke-width="1.6"/>`:''}${station==='I555020'?`<g stroke="#75777a" stroke-opacity=".46" stroke-width=".28">${Array.from({length:78},(_,i)=>`<path d="M${dx+5+i*(dw-10)/77} ${dy+12}v${dh*.46}"/>`).join('')}</g>`:''}`}
+        <rect x="${dx+4}" y="16" width="${dw-8}" height="26" rx="2.5" fill="#15171a"/>
+        <path d="M${dx+2} 40H${-dx-2}" stroke="${dockEdge}" stroke-width="2.3"/>
+      `}
+    </g>`:''}
+    <g class="ir-unit ir-front-unit" data-elevation="front" data-family="${family}" aria-label="${label} frontal body">
+      <ellipse cy="23" rx="${width*.47}" ry="3.2" fill="#111216" opacity=".18"/>
+      <rect x="${x+15}" y="16" width="13" height="7" rx="2.5" fill="#25272b"/><rect x="${-x-28}" y="16" width="13" height="7" rx="2.5" fill="#25272b"/>
+      ${raised?`<rect x="-15" y="-23" width="30" height="12" rx="2" fill="#202125"/><rect x="-15" y="-23" width="30" height="4.6" rx="1.4" fill="${shell}" stroke="${dark}" stroke-width=".55"/>`:classic?`<rect x="-4.5" y="-16" width="9" height="5" rx="1.7" fill="#17181c" stroke="#66686c" stroke-width=".4"/>`:''}
+      <rect x="${x}" y="${top}" width="${width}" height="${bottom-top}" rx="${mop||d?3.5:6.5}" fill="url(#irf-shell)" stroke="${dark}" stroke-width=".7"/>
+      <path d="M${x+3} ${top+3}H${-x-3}" stroke="${white?'#d6d7d9':accent}" stroke-width="2.3"/>
+      <path d="M${x+3} 13H${-x-3}" stroke="${dark}" stroke-width=".9"/>
+      <g class="ir-front ir-front-face">
+        ${mop?`<rect x="-10" y="2" width="20" height="7" rx="2.4" fill="#34363b"/><rect x="-3" y="4" width="6" height="2.7" rx="1.2" fill="#15161b"/><path d="M${x+8} 18H${-x-8}" stroke="${white?'#aeb5bb':'#656b72'}" stroke-width="2.2"/>`:d?`<rect x="${x+4}" y="-5" width="${width-8}" height="12" rx="2" fill="#202124"/><g fill="#77797b" opacity=".42">${Array.from({length:38},(_,i)=>`<circle cx="${x+7+i*(width-14)/37}" cy=".5" r=".6"/><circle cx="${x+7+i*(width-14)/37}" cy="3.4" r=".6"/>`).join('')}</g>`:camera?`<rect x="-11" y="-1" width="22" height="10" rx="2.3" fill="#111316" stroke="#565962" stroke-width=".55"/><circle cy="4" r="3.7" fill="url(#irf-lens)"/><rect x="-9.7" y="2" width="2.8" height="4" rx=".6" fill="#b6b9bc"/>`:modern?`<rect x="-12" y="0" width="24" height="7.8" rx="${new205?1.3:3.9}" fill="#15171c"/><path d="M${x+6} -4v15M${-x-6} -4v15" stroke="${dark}" stroke-width=".55"/>`:`<rect x="${x+3}" y="-6" width="${width-6}" height="11" rx="3.4" fill="#141519"/><path d="M${x+6} -5H${-x-6}" stroke="#35363a" stroke-width=".8"/>`}
+      </g>
+    </g>
+    <ellipse class="ir-activity" cy="42" rx="45" ry="4" fill="none" stroke="var(--cc)" stroke-width="1.2"/>
+  </g>`;
+}
+function cleaningArt(model, compact, view) {
+  const front=view!=="overhead";
   const [label] = CLEANING_MODELS.get(model);
   const marks={cleaning:'M-5-2L-1 2 6-5M0-6v4M-2-4h4',returning:'M-6 0L0-6 6 0M-4 0v6h8V0',charging:'M2-6L-5 1H0L-2 6 5-1H0z',docked:'M-5-2h10v7h-10zM-2-6v4M2-6v4',paused:'M-3-5v10M3-5v10',idle:'M-4 0h.1M0 0h.1M4 0h.1',error:'M0-6v7M0 4v1',unknown:'M-4-3Q0-8 3-3Q5 0 0 2M0 5v.1',unavailable:'M-5-5l10 10M5-5l-10 10',emptying:'M-5-3H5M-3-5H3M-4-3l1 8h6l1-8'};
-  return `<svg id="svg" viewBox="${compact?'43 0 154 142':'0 0 240 142'}" role="img" aria-label="${label}" data-model="${model}"><g transform="translate(120 72)"><g class="cc-body">${iRobotPortrait(model)}</g>
+  return `<svg id="svg" viewBox="${compact?'43 0 154 142':'0 0 240 142'}" role="img" aria-label="${label}" data-model="${model}" data-view="${front?"front":"overhead"}"><g transform="translate(120 72)"><g class="cc-body">${front?iRobotFrontPortrait(model):iRobotPortrait(model)}</g>
     <circle id="cc-level" r="67" fill="none" stroke-width="1.8" pathLength="100" transform="rotate(-90)" stroke-linecap="round"/>
     <g class="cc-sign" transform="translate(-60 -51)"><circle r="10.3" stroke="#fff" stroke-width=".8"/><g stroke="#fff" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6">${Object.entries(marks).map(([k,path])=>`<path class="cc-${k}" d="${path}"/>`).join('')}</g></g>
     <g class="cc-mop" transform="translate(-60 51)"><circle r="9" fill="#117dac" stroke="#fff"/><path d="M0-6C-1-4-4 0-4 1a4 4 0 0 0 8 0C4 0 1-4 0-6" fill="#fff"/></g>
@@ -567,6 +614,10 @@ const CC_CSS = `
   .ir-at-base .ir-pair:has([data-station="ADT-N1"]) .ir-unit { transform:translate(0,16px) scale(.85) }
   .ir-at-base .ir-pair:has([data-station="4648035"]) .ir-unit,.ir-at-base .ir-pair:has([data-station="integrated-home-base"]) .ir-unit { transform:translate(0,18px) scale(.82) }
   .ir-at-base .ir-pair .ir-front { display:none }
+  .ir-at-base .ir-front-elevation.ir-pair .ir-front-unit { transform:translate(0,27px) scale(.72) }
+  .ir-at-base .ir-front-elevation.ir-pair:has([data-station="ADU-N1"]) .ir-front-unit { transform:translate(0,27px) scale(.82) }
+  .ir-at-base .ir-front-elevation.ir-pair:has([data-station="ADT-N1"]) .ir-front-unit { transform:translate(0,27px) scale(.8) }
+  .ir-at-base .ir-front-elevation.ir-pair:has([data-station="4648035"]) .ir-front-unit,.ir-at-base .ir-front-elevation.ir-pair:has([data-station="integrated-home-base"]) .ir-front-unit { transform:translate(0,27px) scale(.8) }
   @keyframes ir-activity { from {opacity:.85;transform:scaleX(.66)} to {opacity:.12;transform:scaleX(1.1)} }
   @media(prefers-reduced-motion:no-preference) {
     .cc-model.cleaning:not(.noanim) .ir-activity { animation: ir-activity 1.55s ease-in-out infinite alternate }
@@ -625,6 +676,7 @@ class ApplianceRobotVacuumCard extends HTMLElement {
           ...Array.from(CLEANING_MODELS, ([value, [label]]) => ({ value, label })),
           ...lgModels.filter(({value}) => value),
         ] } } },
+        { name: 'view', selector: { select: {mode:'dropdown',options:[{value:'front',label:(I18N_VAC[lang()]||I18N_VAC.en).front_view},{value:'overhead',label:(I18N_VAC[lang()]||I18N_VAC.en).angle_view}] } }, default:'front' },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },
@@ -657,7 +709,7 @@ class ApplianceRobotVacuumCard extends HTMLElement {
         window.applianceLanguageField(I18N_VAC),
       ],
       computeLabel: (s) => {
-        const own = { entity_charging: 'charging', entity_emptying: 'emptying', entity_mop: 'mop' }[s.name];
+        const own = { entity_charging: 'charging', entity_emptying: 'emptying', entity_mop: 'mop', view:'view' }[s.name];
         return own ? (I18N_VAC[lang()] || I18N_VAC.en)[own] : window.applianceEditorLabel(s.name === 'model' ? 'mini_pc_model' : s.name);
       },
     };
@@ -860,7 +912,7 @@ class ApplianceRobotVacuumSoloCard extends ApplianceRobotVacuumCard {
     const compact = this._config.layout === 'compact', img = String(this._config.image || '').trim();
     // option image : la photo de l'utilisateur remplace le dessin (mêmes classes d'état pour l'atténuer à l'arrêt)
     const rr = rrModel(this._config), db = dbModel(this._config), cc = cleaningModel(this._config);
-    const art = rr ? rrArt(rr, compact) : db ? dbArt(db, compact) : cc ? cleaningArt(cc, compact) : img ? `<svg viewBox="${compact ? '0 0 120 140' : '0 0 240 142'}" id="svg"><image class="uimg" href="${esc(img)}" width="${compact ? 120 : 240}" height="${compact ? 140 : 142}" preserveAspectRatio="xMidYMid meet"/></svg>` : `
+    const art = rr ? rrArt(rr, compact) : db ? dbArt(db, compact) : cc ? cleaningArt(cc, compact, this._config.view) : img ? `<svg viewBox="${compact ? '0 0 120 140' : '0 0 240 142'}" id="svg"><image class="uimg" href="${esc(img)}" width="${compact ? 120 : 240}" height="${compact ? 140 : 142}" preserveAspectRatio="xMidYMid meet"/></svg>` : `
       <svg viewBox="${compact ? '28 4 196 136' : '0 0 240 142'}" id="svg">
         <defs>
           <linearGradient id="top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d3d8dd"/></linearGradient>
