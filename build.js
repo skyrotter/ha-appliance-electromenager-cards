@@ -19,6 +19,8 @@
  *   /*@i18n <section>*\/{}    that section of every src/i18n/<lang>.json,
  *                             giving { en: {...}, fr: {...}, ... } (substituted
  *                             independently in the main file and in each chunk)
+ *   /*@part <card> <part>*\/  the lines between "// @begin <part>" and "// @end <part>" of
+ *                             src/cards/<card>.js, so that two cards can share one drawing
  *
  * English (en.json) is the reference: missing keys in other languages fall
  * back to English at runtime and are reported as warnings.
@@ -78,7 +80,8 @@ let warnings = 0;
 const warn = (msg) => { warnings++; console.warn(`warning: ${msg}`); };
 
 // Every source file must be listed, so nothing is silently left out
-const listed = new Set(["header.js", ...CORE_FILES.flatMap(expand), ...CSS_FILES, ...CARD_FILES]);
+const lazyFiles = (name) => fs.readdirSync(path.join(SRC, "lazy", name)).sort().map((f) => `lazy/${name}/${f}`);
+const listed = new Set(["header.js", ...CORE_FILES.flatMap(expand), ...CSS_FILES, ...CARD_FILES, ...fs.readdirSync(path.join(SRC, "lazy")).flatMap(lazyFiles)]);
 const walk = (dir) => fs.readdirSync(path.join(SRC, dir), { withFileTypes: true }).flatMap((e) =>
   e.isDirectory() ? walk(`${dir}${e.name}/`) : [`${dir}${e.name}`]);
 // fichier oublié : erreur bloquante (build et --check), sinon il manquerait en silence dans dist/
@@ -136,14 +139,27 @@ const cssMarkers = core.split("/*@css*/``").length - 1;
 if (cssMarkers !== 1) throw new Error(`expected one /*@css*/\`\` marker, found ${cssMarkers}`);
 core = core.replace("/*@css*/``", () => "`\n" + css + "`");
 core = substituteI18n(core);
+// /*@lazy name*/'' in the core: the folder src/lazy/<name> (JS, then CSS) becomes the function of dist/assets/<name>.js, fetched with applianceLoadAsset(name)
+const lazyCode = {};
+core = core.replace(/\/\*@lazy ([\w-]+)\*\/''/g, (_, n) => {
+  const of = (ext) => lazyFiles(n).filter((f) => f.endsWith(ext)).map(load).join("\n");
+  lazyCode[n] = `window.__acRegisterAssets(${JSON.stringify(n)},[(core) => {\n"use strict";\n${of(".js")}return { css: ${JSON.stringify(compactCss(of(".css")))} };\n}]);\n`;
+  return JSON.stringify(n);
+});
 
 /* ---- cards: one chunk per file, substituted independently ---- */
 const chunkNames = CARD_FILES.map((f) => path.basename(f, ".js"));
 // /*@asset nom*/{} : insère src/assets/<nom>.json tel quel (photos détourées en base64 pour les cartes en photo)
 const substituteAssets = (text) => text.replace(/\/\*@asset ([\w-]+)\*\/\{\}/g, (_, n) => fs.readFileSync(path.join(SRC, "assets", `${n}.json`), "utf8").trim());
+// /*@part card part*/: lines shared by two cards, kept in one of them (the Raspberry Pi boards, also used by the Mini PC card)
+const substituteParts = (text) => text.replace(/\/\*@part ([\w-]+) ([\w-]+)\*\//g, (_, card, part) => {
+  const found = [...load(`cards/${card}.js`).matchAll(new RegExp(`// @begin ${part}\\n([\\s\\S]*?)\\n[ \\t]*// @end ${part}\\n`, "g"))].map((m) => m[1]);
+  if (!found.length) throw new Error(`part "${part}" not found in src/cards/${card}.js`);
+  return found.join("\n");
+});
 const chunks = Object.fromEntries(CARD_FILES.map((f) => {
   const name = path.basename(f, ".js");
-  let code = extractBase64Assets(substituteAssets(substituteI18n(load(f))), name);
+  let code = extractBase64Assets(substituteAssets(substituteI18n(substituteParts(load(f)))), name);
   if (name !== "card-helpers" && name !== "editor-labels" && name !== "picker") {
     code = code.replace(/\bcustomElements\.get\(/g, "(window.__acHasReal||customElements.get.bind(customElements))(");
     // define passe directement par le chargeur : une autre extension qui enveloppe customElements.define en sautant les balises
@@ -155,8 +171,8 @@ const chunks = Object.fromEntries(CARD_FILES.map((f) => {
 // empreinte de card-helpers, vérifiée par le chargeur : un fichier périmé en cache est détecté et rechargé (#990)
 const HELPERS_ID = require("crypto").createHash("sha256").update(chunks["card-helpers"].replace(/\r\n/g, "\n")).digest("hex").slice(0, 12);
 chunks["card-helpers"] += `\nwindow.__acHelpers="${HELPERS_ID}";\n`;
-const assetNames = [...assetGroups.keys()].sort();
-const assetChunks = Object.fromEntries(assetNames.map((g) => [g, `window.__acRegisterAssets(${JSON.stringify(g)},${JSON.stringify(assetGroups.get(g))});\n`]));
+const assetNames = [...assetGroups.keys(), ...Object.keys(lazyCode)].sort();
+const assetChunks = Object.fromEntries(assetNames.map((g) => [g, lazyCode[g] || `window.__acRegisterAssets(${JSON.stringify(g)},${JSON.stringify(assetGroups.get(g))});\n`]));
 
 for (const ns of Object.keys(i18n.en).filter((ns) => !usedI18n.has(ns))) warn(`en.json: namespace "${ns}" is not used by the source`);
 

@@ -4,7 +4,7 @@ const bfGrad = (id, dir, stops) => `<linearGradient id="ID-${id}" x1="0" y1="0" 
 /* the printer's own touchscreen: glass in a metal edge, state in words and a progress bar in the colour of the state */
 const bfScreen = (x, y, w, h, r, f, menu) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="#0a0b0c" stroke="#a4a7a9" stroke-width="${h * .03}"/><rect class="pd-scr bf-scr" x="${x + w * .035}" y="${y + h * .055}" width="${w * .93}" height="${h * .89}" rx="${r * .7}" stroke-width="${h * .035}"/>
 ${menu ? `<path class="bf-ui" d="${[0, 1, 2, 3, 4].map((i) => `M${x + w * .1} ${y + h * (.18 + i * .16)}h${w * .035}`).join("")}" stroke-width="${h * .05}"/>` : ""}
-<g class="bf-txt" style="--lf:${f}px"><text class="lcd pd-lcd" x="${x + w * (menu ? .56 : .5)}" y="${y + h * .42}" text-anchor="middle" dominant-baseline="central" fill="#7ec8e3">OFF</text></g>
+<g class="bf-txt" style="--lf:${f}px"><text class="lcd pd-lcd" text-rendering="geometricPrecision" x="${x + w * (menu ? .56 : .5)}" y="${y + h * .42}" text-anchor="middle" dominant-baseline="central" fill="#7ec8e3">OFF</text></g>
 <g class="p3-bar"><rect x="${x + w * (menu ? .22 : .12)}" y="${y + h * .72}" width="${w * (menu ? .68 : .76)}" height="${h * .09}" rx="${h * .045}" fill="#3a3f47"/><rect class="p3-bar-fill" x="${x + w * (menu ? .22 : .12)}" y="${y + h * .72}" width="${w * (menu ? .68 : .76)}" height="${h * .09}" rx="${h * .045}" fill="#3ddc84"/></g>
 <path class="bf-shine" d="M${x + w * .5} ${y + h * .03}H${x + w - r}Q${x + w - h * .03} ${y + h * .03} ${x + w - h * .03} ${y + r}V${y + h * .5}Z" fill="#fff" fill-opacity=".05"/>`;
 
@@ -71,7 +71,7 @@ ${[[57.6, 73.4], [83.2, 73.4], [57.6, 427], [83.2, 427]].map(([x, y]) => `<circl
 <g class="pd-open"><path d="M34 58.6L104 40V466L34 442.2Z" fill="#aebcc6" fill-opacity=".2" stroke="#0c0d0e" stroke-width="7" stroke-linejoin="round"/><path d="M44 78L60 73L48 420L44 419Z" fill="#fff" fill-opacity=".16"/><rect x="99" y="222" width="10" height="24" rx="4.6" fill="url(#ID-p2pill)" stroke="#55585a" stroke-width=".8"/></g></g>
 <g class="pd-shut"><path d="M330 241H372" stroke="#000" stroke-opacity=".35" stroke-width="5" stroke-linecap="round"/><rect x="326.6" y="224.8" width="45.8" height="14.6" rx="7.3" fill="url(#ID-p2pill)" stroke="#6b6e70" stroke-width=".8"/><text x="349.5" y="234.6" text-anchor="middle" font-size="7" font-weight="700" fill="#2b2e30">Bambu Lab</text></g>
 ${pdCam(341, 66, 3.6)}
-<path d="M56 -30H184V50Q184 52 176 52H62Q54 52 54 46Z" fill="#000" fill-opacity=".28"/>${bfScreen(51.5, -32, 128.5, 76.6, 8, 27, true)}`,
+<path d="M56 -30H184V50Q184 52 176 52H62Q54 52 54 46Z" fill="#000" fill-opacity=".28"/>${bfScreen(51.5, -32, 128.5, 76.6, 8, 23.5, true)}`,
     PD_FXDEFS + BF_P2 + `<linearGradient id="ID-bl" x1="0" x2="1"><stop offset="0" stop-color="#999"/><stop offset="1" stop-color="#777"/></linearGradient><linearGradient id="ID-blsmoke" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b4046"/><stop offset="1" stop-color="#17191c"/></linearGradient>` + pdClip("p2door", 34, 36, 324.6, 432));
 };
 BL_MODELS.p2s = bfP2s;
@@ -138,7 +138,7 @@ ${pdAirFx(52, 130, 184, 160, false)}
 <path d="M282 97L300 108L324 98V92H282Z" fill="#8b9094"/><path class="p1-lamp" d="M284 99L300 108L320 100" fill="none" stroke="#fff" stroke-width="3"/><path d="M266 27Q266 21.4 272 21.4H298V44H285V32H272Q266 32 266 27Z" fill="#eceef0" stroke="#9fa5aa" stroke-width=".9"/><path d="M285 32H298V44H285Z" fill="#6f7477"/><path d="M337 50H345Q349 50 349 54V70H340V60H337Z" fill="#d5d9dc" stroke="#878d92" stroke-width=".8"/><rect x="339" y="46" width="9" height="12" rx="2" fill="#24272a"/>
 <rect x="281" y="43.5" width="56" height="54.4" rx="5" fill="url(#ID-a1w)" stroke="#a3a9ae" stroke-width=".9"/><path d="M285 45H333" stroke="#fff" stroke-width="1.4"/><text x="285" y="55.6" font-size="6" font-weight="700" fill="#4b5054"><tspan x="285" y="55.6">Bambu</tspan><tspan x="285" y="61.6">Lab</tspan></text><text x="309.4" y="61.6" font-size="13.4" font-weight="800" fill="#4b5054">A1</text><text x="327.4" y="61.6" font-size="4" font-weight="700" fill="#7d8387">mini</text><path d="M285 87.6h9M285 91h19" stroke="#8b9195" stroke-width="1.2"/>
 <g class="pd-x">${BF_HEAD_A1}</g></g></g>
-${bfScreen(230, 317, 66, 40, 4.4, own && u ? 17 : 14.5, false)}`,
+${bfScreen(230, 317, 66, 40, 4.4, 13, false)}`,
     PD_FXDEFS + BF_A1 + bfGrad("bfcyl", "v", [[0, "#000", .5], [.16, "#fff", .22], [.4, "#fff", .06], [1, "#000", .5]]) + `<linearGradient id="ID-blsmoke" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b4046"/><stop offset="1" stop-color="#17191c"/></linearGradient>`);
 };
 BL_MODELS.a1mini = bfA1mini;

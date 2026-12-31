@@ -81,6 +81,7 @@ ha-card.unavailable{--db-c:#8a929a}
 .night .scene-sky{fill:#0e172a}.night .scene-moon{opacity:1}.scene-moon{opacity:0}
 .unavailable svg{filter:grayscale(.8) opacity(.55)}
 .noanim *{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){ha-card:not([data-force-motion]) *{animation:none!important;transition:none!important}}
 .ctrls{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.ctrls.hide{display:none}
 .ctrls button{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:4px;border:0;border-radius:10px;padding:6px 8px;cursor:pointer;background:var(--secondary-background-color);color:var(--primary-text-color);font:500 11.5px/15px var(--paper-font-body1_-_font-family,inherit)}
 .ctrls button.on{background:color-mix(in srgb,var(--db-c) 24%,var(--secondary-background-color));color:var(--db-c)}
@@ -533,6 +534,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const lowBat = bBin ? this._on(c.entity_battery) : isFinite(bat) && bat < Number(c.battery_low);
       // Ring models: motion or a person stays visible on the camera while the button rings
       const seen = RINGS[c.model] && ringing && (person || pkg || motion) ? ' seen' + (person ? ' who' : '') : '';
+      card.toggleAttribute('data-force-motion', c.animations === true);
       card.className = `${st}${seen}${c.button_action && (c.button_action.action || c.button_action) !== 'none' ? ' bell-act' : ''}${night ? ' night' : ''}${lowBat ? ' lowbat' : ''}${watch}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}`;
       if (PARTS[c.model]) {
         const pt = PARTS[c.model], lk = this._st(c.entity_lock), cs = this._st(c.entity_chime), siren = /^siren\./.test(c.entity_chime || ''), snz = this._num(c.entity_snooze_minutes);

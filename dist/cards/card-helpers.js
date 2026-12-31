@@ -285,6 +285,7 @@
   // (« unknown » aussi, sauf pour les boutons, scènes et scripts : un bouton jamais pressé est « unknown »).
   // visible: { entity, state } (state : valeur ou liste ; state_not pour l'inverse ; liste de conditions = toutes vraies).
   // confirm: true → pastille et bouton : 2e clic dans les 4 s, comme le bouton marche ; menu et valeur : fenêtre Annuler / OK (applianceConfirm).
+  // control: slider → un nombre se règle avec un curseur sur toute la largeur ; la valeur part au relâchement (#1135).
   // extra_controls_collapsed: true → tout est replié sur une ligne « Réglages » qui résume ce qui est actif ; un clic déplie.
   const XC_T = {"en":{"settings":"Settings","confirm":"Tap again to confirm","decrease":"Decrease","increase":"Increase"},"cs":{"settings":"Nastavení","confirm":"Klepněte znovu pro potvrzení","decrease":"Snížit","increase":"Zvýšit"},"da":{"settings":"Indstillinger","confirm":"Tryk igen for at bekræfte","decrease":"Sænk","increase":"Øg"},"de":{"settings":"Einstellungen","confirm":"Zum Bestätigen erneut tippen","decrease":"Verringern","increase":"Erhöhen"},"es":{"settings":"Ajustes","confirm":"Toca de nuevo para confirmar","decrease":"Disminuir","increase":"Aumentar"},"fr":{"settings":"Réglages","confirm":"Touchez encore pour confirmer","decrease":"Diminuer","increase":"Augmenter"},"hu":{"settings":"Beállítások","confirm":"Koppintson újra a megerősítéshez","decrease":"Csökkentés","increase":"Növelés"},"it":{"settings":"Impostazioni","confirm":"Tocca di nuovo per confermare","decrease":"Diminuisci","increase":"Aumenta"},"nb":{"settings":"Innstillinger","confirm":"Trykk igjen for å bekrefte","decrease":"Reduser","increase":"Øk"},"nl":{"settings":"Instellingen","confirm":"Tik nogmaals om te bevestigen","decrease":"Verlagen","increase":"Verhogen"},"pl":{"settings":"Ustawienia","confirm":"Stuknij ponownie, aby potwierdzić","decrease":"Zmniejsz","increase":"Zwiększ"},"pt-BR":{"settings":"Configurações","confirm":"Toque novamente para confirmar","decrease":"Diminuir","increase":"Aumentar"},"pt-PT":{"settings":"Definições","confirm":"Toque novamente para confirmar","decrease":"Diminuir","increase":"Aumentar"},"ro":{"settings":"Setări","confirm":"Atinge din nou pentru a confirma","decrease":"Micșorează","increase":"Mărește"},"ru":{"settings":"Настройки","confirm":"Нажмите ещё раз для подтверждения","decrease":"Уменьшить","increase":"Увеличить"},"sr":{"settings":"Подешавања","confirm":"Додирните поново да бисте потврдили","decrease":"Смањи","increase":"Повећај"},"sr-Latn":{"settings":"Podešavanja","confirm":"Dodirnite ponovo da biste potvrdili","decrease":"Smanji","increase":"Povećaj"},"sv":{"settings":"Inställningar","confirm":"Tryck igen för att bekräfta","decrease":"Minska","increase":"Öka"},"tr":{"settings":"Ayarlar","confirm":"Onaylamak için tekrar dokunun","decrease":"Azalt","increase":"Artır"},"uk":{"settings":"Налаштування","confirm":"Торкніться ще раз для підтвердження","decrease":"Зменшити","increase":"Збільшити"}};
   const XC_KIND = { switch: 'pill', input_boolean: 'pill', light: 'pill', fan: 'pill', select: 'select', input_select: 'select',
@@ -317,6 +318,11 @@
 .ac-xc .xc-num button{flex:none;width:26px;height:26px;border:0;border-radius:50%;padding:0;font:600 16px/1 inherit;color:var(--primary-text-color);
   background:color-mix(in srgb,var(--primary-text-color) 8%,transparent);cursor:pointer}
 .ac-xc .xc-num button:disabled{opacity:.35;cursor:not-allowed}
+.ac-xc .xc-rng{display:flex;flex:1 1 100%;cursor:default;gap:8px}
+.ac-xc .xc-rng>span{flex:0 1 auto;max-width:45%}
+.ac-xc .xc-rng input{flex:1 1 60px;min-width:60px;height:28px;margin:0;accent-color:var(--ac-xc-on,var(--primary-color,#03a9f4));cursor:pointer;touch-action:pan-y}
+.ac-xc .xc-rng b{flex:none;font-weight:600;white-space:nowrap;min-width:5ch;text-align:end;font-variant-numeric:tabular-nums}
+.ac-xc .xc-rng small{font-size:11px;font-weight:500;color:var(--secondary-text-color);margin-left:1px}
 .ac-xc .xc-head{display:flex;align-items:center;gap:6px;width:100%;min-height:32px;padding:0 10px;border:0;border-radius:10px;
   background:var(--ac-tile-bg,rgba(127,127,127,.09));color:var(--primary-text-color);font:600 12.5px/1.2 var(--paper-font-body1_-_font-family,inherit);cursor:pointer;text-align:start}
 .ac-xc .xc-head ha-icon{--mdc-icon-size:17px;flex:none;color:var(--secondary-text-color)}
@@ -353,6 +359,13 @@
       ['click', 'pointerdown', 'keydown', 'mousedown', 'touchstart'].forEach((t) => box.addEventListener(t, (ev) => ev.stopPropagation(), { passive: true }));
       box.addEventListener('click', (ev) => window.__acXcClick(el, ev));
       box.addEventListener('change', (ev) => window.__acXcChange(el, ev));
+      box.addEventListener('input', (ev) => {
+        const s = ev.target; if (!s || s.type !== 'range') return;
+        el._acXcDrag = Date.now();
+        const o = s.parentElement.querySelector('b i'), n = xcDec(s.step), x = el._hass || hass, cf = el._acXc && el._acXc.cfg;
+        if (o) o.textContent = Number(s.value).toLocaleString(window.applianceLocale(cf, x), { minimumFractionDigits: n, maximumFractionDigits: n });
+      });
+      box.addEventListener('pointercancel', () => { el._acXcDrag = 0; xcRedraw(el); });
     }
     if (anchor && anchor.parentElement) { if (anchor.nextElementSibling !== box) anchor.after(box); }
     else if (card) { if (box.parentElement !== card) card.appendChild(box); }
@@ -363,6 +376,8 @@
     const fmtSt = (st, v) => { try { return hass.formatEntityState ? hass.formatEntityState(st, v) : String(v ?? st.state); } catch (e) { return String(v ?? st.state); } };
     const sig = JSON.stringify([list, collapsed, open, arm, tx('settings'), loc, items.map((x) => [x.st.state, x.st.last_updated, pend[x.it.entity]])]);
     if (!fresh && sig === el._acXcSig) return;
+    if (!fresh && el._acXcDrag > now - 8000) return; // curseur tenu par l'utilisateur : ne pas le redessiner sous son doigt
+    const foc = root.activeElement && box.contains(root.activeElement) && root.activeElement.type === 'range' ? root.activeElement.dataset.i : null;
     el._acXcSig = sig;
     const sum = [], html = items.map(({ it, i, d, st, kind }) => {
       const a = st.attributes || {}, name = esc(it.name || a.friendly_name || it.entity), ic = esc(it.icon || a.icon || XC_ICON[d]);
@@ -385,12 +400,14 @@
       const v = p && p.t > now - 5000 && Number(st.state) !== p.v ? p.v : Number(st.state), unit = a.unit_of_measurement || '';
       const txt = Number.isFinite(v) ? v.toLocaleString(loc, { minimumFractionDigits: xcDec(step), maximumFractionDigits: xcDec(step) }) : esc(st.state);
       sum.push(`${it.name || a.friendly_name || it.entity} ${txt}${unit ? ` ${unit}` : ''}`);
+      if (it.control === 'slider' && Number.isFinite(v)) return `<label class="xc xc-rng" title="${name}">${icon}<span>${name}</span><input type="range" data-i="${i}" min="${min}" max="${max}" step="${step}" value="${v}" aria-label="${name}" aria-valuetext="${txt}${unit ? ` ${esc(unit)}` : ''}"><b><i style="font-style:normal">${txt}</i>${unit ? `<small>${esc(unit)}</small>` : ''}</b></label>`;
       return `<div class="xc xc-num" title="${name}">${icon}<span>${name}</span><button type="button" data-i="${i}" data-d="-1" aria-label="${esc(tx('decrease'))} ${name}"${v <= min ? ' disabled' : ''}>−</button>`
         + `<b>${txt}${unit ? `<small>${esc(unit)}</small>` : ''}</b><button type="button" data-i="${i}" data-d="1" aria-label="${esc(tx('increase'))} ${name}"${v >= max ? ' disabled' : ''}>+</button></div>`;
     }).join('');
     const head = collapsed ? `<button type="button" class="xc-head" data-x="toggle" aria-expanded="${open}"><ha-icon icon="mdi:tune-variant"></ha-icon><span>${esc(tx('settings'))}</span>`
       + `<span class="sum">${esc(sum.join(' · '))}</span><ha-icon class="chev" icon="mdi:chevron-down"></ha-icon></button>` : '';
     box.innerHTML = head + (open ? `<div class="xc-body">${html}</div>` : '');
+    if (foc != null) { const f = box.querySelector(`input[data-i="${foc}"]`); if (f) f.focus({ preventScroll: true }); } // réglage au clavier : garde le curseur actif
   };
   // redessine les commandes (armement terminé, choix annulé…)
   const xcRedraw = (el) => { el._acXcSig = null; if (el._acXc) window.applianceExtraControls(el, el._acXc.cfg, el._hass || el._acXc.hass); };
@@ -422,11 +439,12 @@
     xcRedraw(el);
   };
   window.__acXcChange = (el, ev) => {
-    const s = ev.target; if (!s || s.tagName !== 'SELECT') return;
-    const it = xcItem(el, Number(s.dataset.i)), hass = el._hass || (el._acXc && el._acXc.hass), v = s.value;
+    const s = ev.target, rng = !!s && s.type === 'range'; if (!s || !(rng || s.tagName === 'SELECT')) return;
+    if (rng) el._acXcDrag = 0;
+    const it = xcItem(el, Number(s.dataset.i)), hass = el._hass || (el._acXc && el._acXc.hass), v = rng ? Number(s.value) : s.value;
     if (!it || !hass) return;
     const id = it.entity, d = id.split('.')[0];
-    const run = () => { (el._acXcPend || (el._acXcPend = {}))[id] = { v, t: Date.now() }; hass.callService(d, 'select_option', { entity_id: id, option: v }); xcRedraw(el); };
+    const run = () => { (el._acXcPend || (el._acXcPend = {}))[id] = { v, t: Date.now() }; hass.callService(d, rng ? 'set_value' : 'select_option', rng ? { entity_id: id, value: v } : { entity_id: id, option: v }); xcRedraw(el); };
     // confirm : le menu reprend d'abord la valeur de Home Assistant (elle reste si le choix est annulé)
     if (it.confirm === true) { xcRedraw(el); window.applianceConfirm(el, { action: 'toggle', confirmation: true }, run); } else run();
   };
@@ -843,4 +861,4 @@ ha-card.offline{--ac-off:var(--appliance-warn-color,#ffa000);outline:2px dashed 
   };
 })();
 
-window.__acHelpers="94f813dfb8b5";
+window.__acHelpers="84feae954df2";
