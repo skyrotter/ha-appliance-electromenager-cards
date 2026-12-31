@@ -40,4 +40,6 @@ entity_year: sensor.drinking_water_consumption_per_year
 entity_total: sensor.total_drinking_water_consumption
 ```
 
+**LG**: `model: lg_…` draws the LG PuriCare Objet water purifier, with every state of LG ThinQ: see [LG water heaters, heat pump, water purifier, ceiling fan and plants](lg-home.md).
+
 [← All cards](../../README.md#the-cards)

@@ -39,4 +39,15 @@ button_maintenance_exit: button.litiere_maintenance_quitter
 button_reset_n50: button.litiere_reset_n50_odor_eliminator_2
 ```
 
+## Whisker Litter-Robot 4
+
+Choose `litter_robot_4_white` or `litter_robot_4_black`. Use the [Whisker integration](https://www.home-assistant.io/integrations/litterrobot/) status code sensor for `entity_status`. The globe follows the clean and empty cycles, pauses and cat detection. A strip on the drawer indicates almost full or full. The indicator colours are card overlays. Add controls only if you have matching entities. Omitting the model keeps the original photo.
+
+```yaml
+type: custom:appliance-litter-box-card
+model: litter_robot_4_white
+entity_status: sensor.litter_robot_4_status_code
+entity_litter_level: sensor.litter_robot_4_litter_level
+```
+
 [← All cards](../../README.md#the-cards)

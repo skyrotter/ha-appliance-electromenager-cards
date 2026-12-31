@@ -11,7 +11,7 @@ Illustrations chosen with `style`: `filtre` (drip coffee maker with glass carafe
 
 ```yaml
 type: custom:appliance-coffee-maker-card
-style: dosette                 # filtre | dosette | expresso | e61 | latte
+style: dosette                 # filtre | dosette | expresso | e61 | latte | eletta_explore
 entity: switch.coffee_plug
 power: sensor.coffee_power
 energy: sensor.coffee_energy_today
@@ -31,6 +31,23 @@ power: sensor.espresso_power
 ## Philips 5400 LatteGo (photo)
 
 `style: latte` shows the Philips EP544X (5400 series, LatteGo) as a cut-out photo: the screen lights up, a coffee stream falls into the cup, which fills while brewing (power above `threshold`), then steam.
+
+## De'Longhi Eletta Explore (photo)
+
+`style: eletta_explore` shows the De'Longhi Eletta Explore (titanium, ECAM450.86.T) as a cut-out photo.
+
+<p align="center"><img src="../1136-eletta-explore.gif" width="420" alt="De'Longhi Eletta Explore: the glass fills with coffee and milk foam"></p>
+
+- **Brewing** (power above `threshold`, 300 W by default): the screen lights up, coffee and milk flow, the glass fills up to the foam, steam rises.
+- **Ready** (above `warm_threshold`, 5 W by default): the screen stays on, the glass is empty.
+- **Idle or off**: the screen and the drink buttons are dark.
+
+```yaml
+type: custom:appliance-coffee-maker-card
+style: eletta_explore
+entity: switch.coffee_plug
+power: sensor.coffee_power
+```
 
 ## Samsung MS23F301TAK microwave (photo)
 

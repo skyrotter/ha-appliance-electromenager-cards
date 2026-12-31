@@ -1,4 +1,52 @@
 /* State model per appliance kind (split out of base.js). */
+// LG ThinQ washers: the states that are not simply off, washing, rinsing, spinning, drying, cooling or finished.
+// st: status (default: running), ph: phase, cls: extra movement (washer-dryer.css), txt: own text (default: the one of Home Assistant), lcd: display, sy: symbol of the LG drawings (LG_SY; default: the one of the phase)
+const LG_WASH = {
+  initial: { st: "standby", lcd: "READY", sy: "standby" },
+  reserved: { st: "delayed", lcd: "DELAY", sy: "clock" },
+  detecting: { cls: "wm-rock", txt: "wm_weighing", lcd: "SENSE", sy: "weigh" },
+  detergent_amount: { cls: "wm-dose", txt: "wm_detergent", lcd: "DOSE", sy: "measure" },
+  dispensing: { cls: "wm-dose wm-fill", lcd: "DOSE", sy: "dose" },
+  soaking: { ph: "wash", cls: "wm-soak", lcd: "SOAK", sy: "soak" },
+  rinse_hold: { ph: "rinse", cls: "wm-hold", txt: "wm_rinse_hold", lcd: "HOLD", sy: "hold" },
+  add_drain: { ph: "rinse", cls: "wm-drain", txt: "wm_draining", lcd: "DRAIN", sy: "drain" },
+  steam_softening: { cls: "wm-steam", lcd: "STEAM", sy: "steamsoft" },
+  refreshing: { cls: "wm-steam", lcd: "STEAM", sy: "fresh" },
+  pause: { st: "paused", txt: "paused", lcd: "PAUSE", sy: "pause" },
+  error: { st: "error", txt: "error", lcd: "ERROR", sy: "warn" },
+  frozen_prevent_initial: { st: "standby", cls: "wm-frost", lcd: "FROST" },
+  frozen_prevent_running: { cls: "wm-frost wm-rock", lcd: "FROST", sy: "frost" },
+  frozen_prevent_pause: { st: "paused", cls: "wm-frost", lcd: "PAUSE", sy: "pause", syS: "frost" },
+};
+// The other words of the same sensor that concern laundry, read only with an LG drawing (model: lg_…), so that nothing changes for the other brands
+const LG_STANDBY = { st: "standby", lcd: "STBY", sy: "standby" }, LG_REMOTE = { st: "standby", lcd: "REMOTE", sy: "remote" }, LG_UPDATE = { st: "standby", lcd: "UPDATE", sy: "update" }, LG_DONE = { st: "finished", lcd: "END", sy: "done" };
+const LG_HEAT = { cls: "wm-heat", lcd: "HEAT", sy: "heat" }, LG_HOT = { cls: "wm-hot", lcd: "HOT", sy: "hot" }, LG_REFRESH = { cls: "wm-steam", lcd: "STEAM", sy: "steam" }, LG_COOL = { ph: "cool", lcd: "COOL", sy: "cool" };
+const LG_MORE = {
+  standby: LG_STANDBY, initializing: LG_STANDBY, power_on: { st: "standby", lcd: "ON", sy: "on" }, sleep: { st: "standby", cls: "wm-sleep", lcd: "SLEEP", sy: "moon" }, cancel: { st: "standby", lcd: "CANCEL", sy: "cancel" },
+  lock: { st: "standby", lcd: "LOCK", sy: "lock" }, change_condition: { st: "standby", lcd: "SET", sy: "sliders" }, preference: { st: "standby", lcd: "SET", sy: "gear" }, diagnosis: { st: "standby", lcd: "CHECK", sy: "pulse" },
+  setdate: LG_REMOTE, reservation: LG_REMOTE, macrosector: LG_REMOTE, firmware: LG_UPDATE, fota: LG_UPDATE, power_fail: { st: "error", lcd: "POWER", sy: "outage" }, as_pop_up: { st: "error", txt: "error", lcd: "ERROR", sy: "warn" },
+  paused: { st: "paused", txt: "paused", lcd: "PAUSE", sy: "pause" }, complete: LG_DONE, done: LG_DONE, running_end: LG_DONE,
+  prewash: { ph: "wash", cls: "wm-pre", lcd: "PRE", sy: "prewash" }, display_loadsize: { cls: "wm-rock", lcd: "LOAD", sy: "load" }, checking_turbidity: { ph: "wash", cls: "wm-soil", lcd: "SOIL", sy: "soil" }, softening: { cls: "wm-dose wm-fill", lcd: "SOFT", sy: "softener" },
+  presteam: { cls: "wm-heat", lcd: "HEAT", sy: "presteam" }, preheat: LG_HEAT, preheating: LG_HEAT, preheat_complete: LG_HOT, preheating_is_done: LG_HOT, temperature_stabilization: { cls: "wm-hot", lcd: "TEMP", sy: "temper" },
+  steam: LG_REFRESH, stay: LG_REFRESH, sterilize: { cls: "wm-steam wm-heat", lcd: "STERIL", sy: "shield" }, drying: { ph: "dry", lcd: "DRY", sy: "dry" }, cooling: LG_COOL, cool_down: LG_COOL, end_cooling: { ph: "cool", lcd: "COOL", sy: "endcool" },
+  night_dry: { ph: "dry", cls: "wm-night", lcd: "NIGHT", sy: "night" }, shoes_module: { ph: "dry", cls: "wm-shoes", lcd: "SHOES", sy: "shoes" }, wrinkle_care: { ph: "cool", cls: "wm-rock", lcd: "CARE", sy: "care" }, smart_grid_run: { cls: "wm-grid", lcd: "GRID", sy: "grid" },
+};
+// a dryer or a steam closet has no water: running and detecting are not washing and weighing
+const LG_DRY = { running: { ph: "dry", lcd: "RUN", sy: "run" }, detecting: { cls: "wm-rock", lcd: "SENSE", sy: "weigh" } };
+// SmartThinQ LGE Sensors (ollo69): the main sensor is on / off, the step is in run_state, in words or as the code of the LG app
+const LG_WORDS = { _: "power_off", washing: "running", reserve: "reserved", delay_set: "reserved", ux30_card_delay_set: "reserved", steamsoftening: "steam_softening", rinsehold: "rinse_hold", cooldown: "cool_down", finished: "end" };
+const lgWord = (t) => { const s = String(t).toLowerCase().trim(); if (/^@ov_state_initial/.test(s)) return "power_off"; const k = s.replace(/^@?(wm_|cp_|ov_|dw_)?(ux30_)?(term_)?(state_)?/, "").replace(/_w$/, "").replace(/[\s-]+/g, "_"); return LG_WORDS[k] || k; };
+// reason of an error -> large symbol, then small one: two reasons look the same only when Home Assistant gives them the same text
+const LG_ERRORS = [[/clutch/, "motor", "gear"], [/drain.?motor/, "motor", "drain"], [/fan/, "motor", "fan"], [/^le2_/, "motor", "sensor"], [/^le_/, "motor", "bolt"], [/locked.?motor|driver/, "motor", "run"], [/motor.?lock/, "motor", "lock"], [/motor/, "motor"], [/tub.?clean/, "tubclean"],
+  [/child/, "lock", "child"], [/lock/, "lock", "door"], [/door.?sensor/, "door", "sensor"], [/door.?close/, "door", "cancel"], [/lid/, "door", "load"], [/door/, "door"], [/need_water_drain|empty.?water/, "tankfull"], [/replenish|fill.?water/, "tankempty"], [/drain/, "drain"], [/leak/, "leak"],
+  [/vibration/, "balance", "sensor"], [/balance/, "balance"], [/overfill/, "overfill"], [/turbidity/, "soil", "sensor"], [/water.*sensor/, "hold", "sensor"], [/temperature.?sensor|thermistor/, "temp", "sensor"], [/power.?(code|cord)/, "bolt", "grid"], [/power.?fail/, "outage"], [/power|voltage/, "bolt"],
+  [/steam/, "steam", "temp"], [/supply/, "tap"], [/circuit/, "temp", "bolt"], [/temperature|heat/, "temp"], [/frozen|frost|freez/, "frost"], [/no.?filter/, "filter", "cancel"], [/filter|dust|clog/, "filter"], [/dispens/, "dosefail"], [/compressor/, "cool"], [/timeout/, "warn", "clock"], [/malfunction|^aie/, "warn", "gear"]];
+// event of the notification entity -> lamps next to the bell, shown for an hour
+const LG_NOTES = [[/leak/, "leak"], [/drying_failed/, "warn", "dry"], [/error_during_cleaning/, "warn", "tubclean"], [/error_during_washing/, "warn", "wash"], [/^error|fail/, "warn"], [/filter_reset/, "filter", "done"], [/change_filter/, "filter", "update"], [/filter/, "filter", "tubclean"], [/door/, "door"], [/water_is_full/, "tankfull"], [/lack_of_water/, "tankempty"],
+  [/rinse/, "rinse"], [/time_to_clean/, "tubclean"], [/frozen/, "done", "frost"], [/timer/, "done", "clock"], [/drying/, "done", "dry"], [/washing/, "done", "wash"], [/styling/, "done", "load"], [/complete/, "done"]];
+// on / off features of the same integration (attributes of the main sensor) -> lamp; the warnings first
+const LG_LAMPS = { detergent_low: "detlow", softener_low: "softlow", door_lock: "doorlock", child_lock: "child", remote_start: "remote", standby: "standby", detergent: "detergent", softener: "softener", steam: "steam", steam_softener: "steamsoft", turbo_wash: "turbo", pre_wash: "prewash",
+  medic_rinse: "medic", crease_care: "crease", anti_crease: "anticrease", hand_iron: "handiron", damp_dry_beep: "beep", self_clean: "tubclean", night_dry: "night", delay_start: "clock", reservation: "calendar" };
 ApplianceCardBase.prototype._compute = function () {
   const hass = this._hass, c = this._config, d = this._def, kind = this._kind;
   const S = (i) => (i ? hass.states[i] : undefined);
@@ -75,18 +123,30 @@ ApplianceCardBase.prototype._compute = function () {
   }
 
   const ref = main || sw;
-  const mainIds = ["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1", "zone_2", "zone_3", "zone_4"].map((k) => c[k]).filter(Boolean)
+  const mainIds = ["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1", "zone_2", "zone_3", "zone_4", "zone_5", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5"].map((k) => c[k]).filter(Boolean)
     .concat(kind === "air_fryer" ? basketList(c).map((b) => b.entity) : [])
     .concat(kind === "power_strip" && Array.isArray(c.outlets) ? c.outlets.filter((i) => typeof i === "string" && i) : []); // multiprise : les prises comptent
   // lave-linge / sèche-linge / lave-vaisselle : « none » (SmartThings job_state au repos) est un état valide = au repos, pas « indisponible »
   const noneIdle = ["washer", "washer_dryer", "dryer", "dishwasher"].includes(kind);
   const usable = mainIds.some((i) => hass.states[i] && (!BAD.includes(String(hass.states[i].state).toLowerCase()) || (noneIdle && String(hass.states[i].state).toLowerCase() === "none")));
-  if (!usable && !(kind === "printer_3d" && main && String(main.state).toLowerCase() === "unknown" && egState(hass, c, m.progress))) { m.status = "unavailable"; if (kind === "printer_3d") p3Extra(hass, c, m); return m; }
+  // LG laundry drawing: more words, more pictures (see LG_MORE)
+  const lgPic = ["washer", "washer_dryer", "dryer"].includes(kind) && /^lg/i.test(String(c.model || ""));
+  const lgKit = m.kit = lgKitOf(kind, c); // LG kitchen drawing (lg-kitchen.js)
+  const lgAir = lgAirOf(kind, c); // LG air conditioner drawing (lg-air.js)
+  const lgTv = lgTvOf(kind, c); // LG television drawing (lg-tv.js)
+  const lgCare = lgCareOf(kind, c); // LG air purifier, dehumidifier, stick vacuum (lg-care.js)
+  if (!usable && !(kind === "printer_3d" && main && String(main.state).toLowerCase() === "unknown" && egState(hass, c, m.progress))) { m.status = "unavailable"; if (kind === "printer_3d") p3Extra(hass, c, m); if (lgPic || lgKit || (kind === "ceiling_fan" && lgLaundry(c, LG_CARE[kind]))) { const st = main || hass.states[mainIds[0]]; m.sy = st && String(st.state).toLowerCase() === "unknown" ? "unknown" : "nolink"; if (m.sy === "unknown") m.wmText = tr(hass, "unknown"); } if (lgAir) this._lgAir(m, S); if (lgTv) this._lgTv(m); if (lgCare) this._lgCare(m, S); return m; }
   let base = null;
+  const lgA = lgPic && main && main.attributes ? main.attributes : {}, lgRun = typeof lgA.run_state === "string";
+  const word = !main ? "" : !lgPic ? String(main.state).toLowerCase()
+    : lgRun && /^(on|off)$/i.test(main.state) ? (lgA.error_state === "on" ? "error" : main.state === "on" ? lgWord(lgA.run_state) : lgA.run_completed === "on" ? "end" : "power_off") : lgWord(main.state);
+  const lg = main && (lgPic || ["washer", "washer_dryer"].includes(kind)) ? (lgPic && kind === "dryer" && LG_DRY[word]) || (lgPic && LG_MORE[word]) || LG_WASH[word] || null : null;
   if (ref) {
-    const s = String(ref.state).toLowerCase();
+    const s = main && lgPic ? word : String(ref.state).toLowerCase();
     const dom = domainOf(main ? c.entity : c.switch);
-    if (noneIdle && s === "none") base = "idle";
+    if (lg) { base = lg.st || "running"; if (base === "error") m.alerts.push("error"); }
+    // LG ThinQ dryer, dishwasher: "initial" (switched on, nothing started), "reserved" (delayed start) and "error" are not a running cycle
+    else if (noneIdle && /^(none|initial|reserved|error|frozen_prevent_(initial|pause))$/.test(s)) { base = "idle"; if (s === "error") m.alerts.push("error"); }
     else if (BAD.includes(s)) base = null;
     else if (DONE_STATES.includes(s)) base = "finished";
     else if (OFF_STATES.includes(s)) {
@@ -110,6 +170,8 @@ ApplianceCardBase.prototype._compute = function () {
   }
   if (base === "finished" && powered) base = "running";
   if (sw && String(sw.state).toLowerCase() === "off" && base !== "unavailable") base = "off";
+  m.wm = lg && base === (lg.st || "running") ? lg : null;
+  if (m.wm && lgRun && !m.wm.txt) m.wmText = /^-?$/.test(lgA.run_state) ? tr(hass, m.wm.st || "running") : /^@/.test(lgA.run_state) ? (word.charAt(0).toUpperCase() + word.slice(1)).replace(/_/g, " ") : lgA.run_state;
 
   m.solarHeat = kind === "water_heater" && wSolar !== null && wSolar > threshold;
   if (kind === "water_heater") {
@@ -273,7 +335,7 @@ ApplianceCardBase.prototype._compute = function () {
     } else zl = zl.map((v) => v ?? 0);
     const now = Date.now(), keep = (c.residual_minutes ?? 10) * 60000;
     this._hot = this._hot || [0, 0, 0, 0];
-    zl.forEach((v, i) => { if (v > 0) this._hot[i] = now; });
+    zl.forEach((v, i) => { if (v > 0 && !lgKit) this._hot[i] = now; });
     m.zones = zl;
     m.residualZones = zl.map((v, i) => v === 0 && this._hot[i] && now - this._hot[i] < keep);
     m.activeZones = zl.filter((v) => v > 0).length;
@@ -398,7 +460,7 @@ ApplianceCardBase.prototype._compute = function () {
     else if (watts !== null) m.status = watts > threshold ? "cooling" : watts >= (c.standby_threshold ?? 0.3) ? "ready" : "off";
     else m.status = base === "running" ? "cooling" : "ready";
     if (sw && String(sw.state).toLowerCase() === "off") m.status = "off";
-    if (m.keg != null && m.keg <= (c.keg_alert ?? 10) && m.status !== "off") m.alerts.push("keg_low");
+    if (m.keg != null && !m.kit && m.keg <= (c.keg_alert ?? 10) && m.status !== "off") m.alerts.push("keg_low");
   } else if (kind === "av_receiver") {
     const isMp = main && domainOf(c.entity) === "media_player", ms = isMp ? String(main.state).toLowerCase() : "";
     const a = isMp ? (main.attributes || {}) : {};
@@ -780,8 +842,8 @@ ApplianceCardBase.prototype._compute = function () {
 
   // phase detection (washer / dryer / dishwasher) from status or program text, with smart-plug power inference fallback
   if (m.status === "running" && ["washer", "washer_dryer", "dryer", "dishwasher"].includes(kind)) {
-    const txt = `${main ? main.state : ""} ${m.program ? m.program.state : ""}`.toLowerCase();
-    if (/rin[cç]|rinse/.test(txt)) m.phase = "rinse";
+    const txt = `${main ? word : ""} ${m.program ? m.program.state : ""}`.toLowerCase();
+    if (/rin[cç]|rins[ei]/.test(txt)) m.phase = "rinse";
     else if (/essor|spin|centrif|essorage/.test(txt)) m.phase = "spin";
     else if (/refroid|cool|anti.?froiss|wrinkle/.test(txt)) m.phase = "cool";
     // en début de mot : les clés Home Connect « laundry_care_washer_program_… » contiennent « dry »
@@ -803,9 +865,55 @@ ApplianceCardBase.prototype._compute = function () {
     } else if (!m.phase) {
       m.phase = "wash";
     }
+    if (m.wm) m.phase = m.wm.ph;
     // capteur de phase (#1076) : prioritaire sur la phase déduite ; nom non reconnu : son texte s'affiche, l'animation garde la phase déduite
-    const ph = c.phase ? phaseOf(hass, hass.states[c.phase], kind, c.phase_map) : null;
-    if (ph) { m.phaseText = ph.text; if (ph.key) m.phase = ph.key; }
+    const ph = c.phase ? phaseOf(hass, hass.states[c.phase], kind, c.phase_map) : lgRun && !lg ? phaseOf({ ...hass, formatEntityState: null }, { entity_id: c.entity, state: lgA.run_state, attributes: {} }, kind, c.phase_map) : null;
+    if (ph) { m.phaseText = ph.text; if (ph.key) { m.phase = ph.key; m.wm = null; } }
+  }
+  if (lgKit) this._lgKitchen(m, S, lgKit);
+  if (lgAir) this._lgAir(m, S);
+  if (lgTv) this._lgTv(m);
+  if (lgCare) this._lgCare(m, S);
+  if (["washer", "washer_dryer"].includes(kind) || lgPic || lgKit) {
+    const run = m.status === "running" || (!!lgKit && ["heating", "preheating", "cooking"].includes(m.status) && !!m.wm);
+    // LG washer, delayed start: when the cycle will end (delayed_end)
+    if (m.status === "delayed") m.delayEnd = parseRemaining(S(c.delayed_end));
+    // LG washer in error: the reason comes from the "error" event entity, read only while the machine itself says error, so an old event never shows
+    const er = m.status === "error" ? S(c.error) : null;
+    if (er && !BAD.includes(String(er.state).toLowerCase())) {
+      const ev = (er.attributes || {}).event_type;
+      if (domainOf(c.error) === "sensor") m.errText = stateText(hass, er);
+      else if (ev) {
+        try { m.errText = hass.formatEntityAttributeValue(er, "event_type"); } catch (e) { /* older Home Assistant */ }
+        if (!m.errText || m.errText === ev) m.errText = (ev.charAt(0).toUpperCase() + ev.slice(1)).replace(/_/g, " ");
+      }
+      m.doorErr = ev === "door_open_error";
+    }
+    const lgE = lgKit ? (main && main.attributes) || {} : lgA;
+    if (m.status === "error" && !m.errText && lgE.error_message && lgE.error_message !== "-") m.errText = lgE.error_message;
+    // paused or in error: the drawing keeps the step it stopped in (washing when the card has not seen it, nothing for an error)
+    if (run) this._wmStep = { ph: m.phase, cls: m.wm && m.wm.cls, sy: (m.wm && m.wm.sy) || m.phase || "run" };
+    else if (!m.wm || !["paused", "error"].includes(m.status)) this._wmStep = null;
+    const step = !m.wm || m.wm.cls || m.doorErr || run ? null : this._wmStep || (m.status === "paused" ? (lgKit ? { sy: kind === "dishwasher" || kind === "beer_tap" ? "run" : "pot" } : kind === "dryer" ? { ph: "dry", sy: "dry" } : { ph: "wash", sy: "wash" }) : null);
+    m.wmCls = [m.wm && m.wm.cls, step && step.ph && `ph-${step.ph}`, step && step.cls].filter(Boolean).join(" ");
+    if (lgPic || lgKit) {
+      const why = er && domainOf(c.error) === "event" ? String((er.attributes || {}).event_type || "") : m.errText || "", hit = (list, t) => (list.find(([re]) => re.test(String(t).toLowerCase())) || []).slice(1);
+      const cause = m.status === "error" && m.wm && m.wm.sy === "warn" && why ? hit(LG_ERRORS, why) : [];
+      // sy: large symbol on the glass (nothing runs), syS: small one on the ring (the step)
+      m.syS = run ? this._wmStep.sy : cause[0] ? cause[1] : (m.wm && m.wm.syS) || (step ? step.sy : null);
+      m.sy = run ? null : cause[0] || (m.wm && m.wm.sy) || (m.status === "finished" ? "done" : m.kit && m.status === "unavailable" ? (main && String(main.state).toLowerCase() === "unknown" ? "unknown" : "nolink") : null);
+      if (lgKit && m.sy === "unknown" && !m.wmText) m.wmText = tr(hass, "unknown"); // another entity still reports
+      m.lamps = lgKit ? m.kitLamps : Object.keys(LG_LAMPS).filter((k) => lgA[k] === "on").map((k) => LG_LAMPS[k]);
+      if (isOn(S(c.remote_start)) && !m.lamps.some((k) => (k.sy || k) === "remote")) m.lamps.push("remote");
+      if (lgE.door_open === "on" && !m.door) m.door = { state: "on" };
+      if (["oven", "microwave"].includes(kind) && isOn(m.door)) m.lamps.push("door"); // no door in these drawings
+      const nt = S(c.notification), ne = nt && (nt.attributes || {}).event_type, age = nt ? Date.now() - Date.parse(nt.state) : NaN;
+      if (ne && age < 36e5) {
+        const on = ["bell", ...hit(lgKit ? LG_KNOTES.concat(LG_NOTES) : LG_NOTES, ne)]; m.noteLamps = on.length; m.lamps.unshift(...on);
+        try { m.note = hass.formatEntityAttributeValue(nt, "event_type"); } catch (e) { /* older Home Assistant */ }
+        if (!m.note || m.note === ne) m.note = (ne.charAt(0).toUpperCase() + ne.slice(1)).replace(/_/g, " ");
+      }
+    }
   }
   // estimate : temps restant et progression d'après la durée habituelle des cycles (médiane), si aucun capteur ne les donne
   // typical_duration (minutes) : durée habituelle réglée à la main, prioritaire sur la médiane de l'historique (qui manque ou se trompe

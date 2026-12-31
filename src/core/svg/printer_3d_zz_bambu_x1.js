@@ -53,7 +53,7 @@ ${pdCam(...o.cam)}
 ${o.front}`,
     PD_FXDEFS + BF_P2 + o.grad + BF_DEFS2 + pdClip("x1door", 33, 38, 323, 412) + pdClip("x1in", 33, 63, 323, 357));
 };
-const BF_X1_SCREEN = `<path d="M57 -18H183V54Q183 59 177 59H61Q55 59 55 53Z" fill="#000" fill-opacity=".34"/>${bfScreen(52, -24, 127, 77, 8, 27, true)}`;
+const BF_X1_SCREEN = `<path d="M57 -18H183V54Q183 59 177 59H61Q55 59 55 53Z" fill="#000" fill-opacity=".34"/>${bfScreen(52, -24, 127, 77, 8, 24, true)}`;
 /* flat panel behind the plate, with the exhaust in its recess: X1 Carbon, P1S */
 const BF_X1_BACK = { side: `<rect x="254" y="160" width="84" height="38" rx="3" fill="#1c1f21" stroke="#0e1011" stroke-width="1.6"/><path d="M256 162H336" stroke="#6b7276" stroke-opacity=".6" stroke-width="1"/>`, grid: Array.from({ length: 5 }, (_, i) => `M261 ${167 + i * 6}H334`).join(""), rx: 49 };
 BL_MODELS.x1e = (c) => bfX1Case({ cls: "bf-x1e", grad: BF_X1, ink: "#26292b", rod: "#5f666a", rx: 44, lamp: 66, cam: [61, 90, 3.6], front: BF_X1_SCREEN,
@@ -98,12 +98,12 @@ ${[[20, 54], [20, 93], [15, 109], [20, 139], [8, 151], [366, 54], [366, 100], [3
 <text x="290" y="14.6" font-size="8.4" font-weight="700" textLength="52" lengthAdjust="spacingAndGlyphs" fill="#e3e6e8">Bambu Lab</text><text x="290" y="24" font-size="9" font-weight="700" textLength="20" lengthAdjust="spacingAndGlyphs" fill="#c3c8cb">P1P</text>
 ${BF_PAD}
 ${pdCam(41, 121, 3)}
-${bfScreen(46, -4.4, 82, 34.4, 5, 18, false)}`,
+${bfScreen(46, -4.4, 82, 34.4, 5, 16.5, false)}`,
     PD_FXDEFS + BF_P2 + BF_P1P + BF_DEFS2 + bfGrad("x1sil", "v", [[0, "#dfe2e4"], [.5, "#b9bec1"], [1, "#8b9094"]]));
 };
 BL_MODELS.p1p = bfP1p;
 /* P1S: case of the X1 in dark grey plastic, with the screen, the light head and the bright rods of the P1P */
 const BF_P1S = BF_P1P + bfGrad("x1w", "v", [[0, "#3d4246"], [.2, "#2e3235"], [.24, "#1f2224"], [1, "#0e1011"]]) + bfGrad("x1sil", "v", [[0, "#dfe2e4"], [.5, "#b9bec1"], [1, "#8b9094"]])
   + bfGrad("x1l", "h", [[0, "#262728"], [.1, "#48494b"], [.45, "#535456"], [1, "#494a4c"]]) + bfGrad("x1r", "h", [[0, "#494a4c"], [.55, "#535456"], [.9, "#48494b"], [1, "#262728"]]) + bfGrad("x1t", "v", [[0, "#5b5c5e"], [.08, "#4d4e50"], [1, "#464749"]]) + bfGrad("x1b", "v", [[0, "#48494b"], [1, "#3c3d3f"]]);
-BL_MODELS.p1sfront = (c) => bfX1Case({ ...BF_X1_BACK, cls: "bf-p1s", grad: BF_P1S, ink: "#43474a", rod: "#d3d8db", lamp: 52, cam: [54, 120, 3], front: `${BF_PAD}${bfScreen(46, -4.4, 82, 34.4, 5, 18, false)}`,
+BL_MODELS.p1sfront = (c) => bfX1Case({ ...BF_X1_BACK, cls: "bf-p1s", grad: BF_P1S, ink: "#43474a", rod: "#d3d8db", lamp: 52, cam: [54, 120, 3], front: `${BF_PAD}${bfScreen(46, -4.4, 82, 34.4, 5, 16.5, false)}`,
   name: `<text x="292" y="14.6" font-size="8.4" font-weight="700" textLength="52" lengthAdjust="spacingAndGlyphs" fill="#f1f3f4">Bambu Lab</text><text x="292" y="23.4" font-size="9" font-weight="700" textLength="20" lengthAdjust="spacingAndGlyphs" fill="#dfe2e4">P1S</text>` }, c);

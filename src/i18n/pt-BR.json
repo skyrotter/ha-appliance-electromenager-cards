@@ -1,5 +1,16 @@
 {
   "common": {
+    "wm_weighing": "Pesando a carga",
+    "wm_detergent": "Medindo o detergente",
+    "wm_draining": "Drenando",
+    "wm_rinse_hold": "Pausa após o enxágue",
+    "f_delayed_end": "Término programado",
+    "f_notification": "Evento de notificação",
+    "f_remote_start": "Início remoto",
+    "f_lamps": "Luzes de funções (LG: entidades mostradas como símbolos)",
+    "f_zone_5": "Zona central",
+    "f_zone_state": "Estado da zona",
+    "f_compartment": "Geladeira de kimchi, compartimento",
     "unload_washer": "Roupa para estender",
     "unload_dryer": "Roupa para tirar",
     "unload_washer_dryer": "Roupa para tirar",
@@ -146,6 +157,16 @@
     "defrost": "Descongelando",
     "f_hvac": "Modo sem entidade climate",
     "screen_on": "Ligado",
+    "screen_dark": "Tela desligada",
+    "buffering": "Carregando",
+    "out_tv": "Alto-falante da TV",
+    "out_ext": "Alto-falante externo",
+    "out_opt": "Saída óptica",
+    "out_line": "Saída de linha",
+    "out_phones": "Fones de ouvido",
+    "out_bar": "Soundbar",
+    "out_phone": "Telefone",
+    "f_screen_switch": "Estado da tela (sensor binário, interruptor…; on = tela ligada)",
     "lights": "Só luzes",
     "f_light": "Entidade da luz (opcional)",
     "brewing": "Preparando café",
@@ -287,6 +308,7 @@
     "cooling": "Resfriando",
     "door_open": "Porta aberta",
     "unavailable": "Indisponível",
+    "unknown": "Desconhecido",
     "too_warm": "Muito quente",
     "too_cold": "Muito frio",
     "ph_wash": "Lavando",
@@ -798,6 +820,9 @@
     "emptying": "Esvaziando"
   },
   "robot_mower": {
+    "leaving": "Saindo da base",
+    "unknown": "Desconhecido",
+    "unavailable": "Indisponível",
     "name": "Robô cortador de grama",
     "battery": "Bateria",
     "area": "Área",
@@ -1175,7 +1200,7 @@
     "show_soil": "Mostrar umidade do solo",
     "show_pump": "Mostrar bomba",
     "extra_tiles": "Blocos adicionais (lista: entity, name, icon)",
-    "extra_controls": "Controles adicionais (lista: entity, name, icon, visible, confirm)",
+    "extra_controls": "Controles adicionais (lista: entity, name, icon, control, visible, confirm)",
     "extra_controls_collapsed": "Recolher os controles adicionais em uma linha \"Configurações\"",
     "animations": "Animações",
     "battery_low": "Bateria fraca (%)",
@@ -2029,7 +2054,8 @@
     "finish_oak": "Carvalho",
     "finish_gray": "Cinza",
     "finish_black": "Preto",
-    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)"
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)",
+    "outdoor_mode": "Modo externo"
   },
   "light": {
     "ceiling_globe": "Plafon globo",
@@ -2314,7 +2340,13 @@
     "shelly_black": "Caixa preta",
     "shelly_normal": "E-ink padrão (escuro sobre claro)",
     "shelly_inverted": "E-ink invertido (claro sobre escuro)",
-    "valve": "Válvula"
+    "valve": "Válvula",
+    "out_name": "Externo",
+    "out_frost": "Geada",
+    "out_cold": "Frio",
+    "out_mild": "Ameno",
+    "out_warm": "Quente",
+    "out_hot": "Muito quente"
   },
   "mailbox": {
     "name": "Caixa de correio",
@@ -3094,7 +3126,17 @@
     "music": "Modo música",
     "power": "Potência",
     "energy": "Energia",
-    "diy_scene": "Cena personalizada"
+    "diy_scene": "Cena personalizada",
+    "color": "Cor",
+    "nebula": "Nebulosa",
+    "stars": "Estrelas",
+    "sound": "Som ambiente",
+    "track": "Escolher um som",
+    "volume": "Volume",
+    "all_zones": "Tudo",
+    "zone": "Zona",
+    "zones": "Zonas de cor (no máximo 7)",
+    "show_color": "Mostrar o botão de cor"
   },
   "perfume_diffuser": {
     "name": "Difusor de perfume",
@@ -3667,6 +3709,10 @@
     "st_paused": "Pausada",
     "st_on": "Ligada",
     "st_off": "Desligada",
+    "st_idle": "Inativo",
+    "st_standby": "Em espera",
+    "st_unknown": "Desconhecido",
+    "st_buffering": "Carregando",
     "st_unavailable": "Indisponível",
     "on": "Ligado",
     "off": "Desligado",
@@ -3962,7 +4008,9 @@
         "red": "Lixeira vermelha",
         "purple": "Lixeira roxa",
         "burgundy": "Lixeira bordô",
-        "lime": "Lixeira verde-limão"
+        "lime": "Lixeira verde-limão",
+        "orange": "Lixeira laranja",
+        "pink": "Lixeira rosa"
       },
       "bag": {
         "grey": "Saco cinza",
@@ -3974,7 +4022,9 @@
         "red": "Saco vermelho",
         "purple": "Saco roxo",
         "burgundy": "Saco bordô",
-        "lime": "Saco verde-limão"
+        "lime": "Saco verde-limão",
+        "orange": "Saco laranja",
+        "pink": "Saco rosa"
       },
       "bulky": "Resíduos volumosos",
       "hazardous": "Resíduos perigosos",
@@ -4030,7 +4080,8 @@
         "full_color": "Lixeira totalmente colorida",
         "language": "Idioma",
         "entity_out": "Entidade “lixeira na rua”",
-        "out_state": "Estado que significa “na rua” (padrão: on)"
+        "out_state": "Estado que significa “na rua” (padrão: on)",
+        "body_color": "Cor do corpo"
       },
       "helpers": {
         "entity": "Sensor, calendário ou input_datetime com a próxima coleta. Deixe vazio para usar a programação abaixo.",
@@ -4049,7 +4100,11 @@
           "wheelie_bin": "Lixeira com rodas",
           "bag": "Saco de lixo",
           "bulky": "Resíduos volumosos",
-          "hazardous": "Resíduos perigosos"
+          "hazardous": "Resíduos perigosos",
+          "uk_bin": "Lixeira britânica (240 l)",
+          "uk_bin_slim": "Lixeira britânica estreita (140 l)",
+          "food_caddy": "Balde de restos de comida",
+          "recycling_box": "Caixa de reciclagem"
         },
         "weeks": {
           "all": "Toda semana",
