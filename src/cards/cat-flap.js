@@ -30,6 +30,11 @@
   };
   const ICONS = { unlocked: 'mdi:lock-open-variant', locked_all: 'mdi:lock', locked_in: 'mdi:home-lock', locked_out: 'mdi:tree-outline', curfew: 'mdi:moon-waning-crescent', unknown: 'mdi:help-circle-outline' };
 
+  const MODELS = new Map([
+    ['sureflap_connect_white', { label: 'SureFlap Microchip Cat Flap Connect · White', dark: false }],
+    ['sureflap_connect_brown', { label: 'SureFlap Microchip Cat Flap Connect · Brown', dark: true }],
+  ]);
+
   const CSS = `
 :host{display:block}:host{height:100%} ha-card{height:100%;box-sizing:border-box}
 ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--cf-ok:var(--appliance-ok-color,#43a047);--cf-alert:var(--appliance-alert-color,#db4437);
@@ -112,19 +117,36 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
     <linearGradient id="cfpanel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".75"/><stop offset=".5" stop-color="#e3f2fa" stop-opacity=".35"/><stop offset="1" stop-color="#ffffff" stop-opacity=".6"/></linearGradient>
     <clipPath id="cfwin"><rect x="86" y="42" width="68" height="96" rx="5"/></clipPath>`;
 
-  const SVG = (label) => `<svg viewBox="0 0 240 180" role="img" aria-label="${esc(label)}"><defs>${DEFS}</defs>
+  const sureFrame = ({ dark }) => {
+    const shell = dark ? '#49372f' : '#f5f5f1', edge = dark ? '#1c1512' : '#b5b6b5', lit = dark ? '#80685e' : '#fff';
+    return `<g class="sureflap">
+      <defs><linearGradient id="cf-shell" x2=".87" y2=".4"><stop stop-color="${lit}"/><stop offset=".34" stop-color="${shell}"/><stop offset=".85" stop-color="${shell}"/><stop offset="1" stop-color="${lit}"/></linearGradient></defs>
+      <rect x="46" y="12" width="148" height="151" rx="19" fill="url(#cf-shell)" stroke="${edge}"/>
+      <path d="M71 13v8h98v-8" fill="${shell}" stroke="${edge}" stroke-width=".7"/>
+      <rect x="62" y="29" width="116" height="107" rx="12" fill="${edge}" stroke="${shell}"/>
+      <path d="M63 35H177L168 47H72Z" fill="#10151b" opacity=".35"/>
+      <path d="M69 39H171V111Q171 131 151 131H89Q69 131 69 111Z" fill="url(#cfview)" stroke="#909193" stroke-width="2"/>
+      <path d="M69 36H171" stroke="url(#cfpanel)" stroke-width="3"/>
+      <circle class="cf-led" cx="179" cy="23" r="1.8"/>
+      <g fill="${shell}" stroke="${edge}"><circle cx="62" cy="146" r="5"/><circle cx="178" cy="146" r="5"/>
+       <rect x="86" y="134" width="21" height="14" rx="6"/><path d="M87 141h19" stroke-width="2"/></g>
+      <text x="120" y="147" font-family="Arial,sans-serif" font-size="7.4" fill="${dark ? '#ded6cc' : '#818487'}">SUREFLAP</text>
+    </g>`;
+  };
+
+  const SVG = (label, model) => `<svg viewBox="0 0 240 180" role="img" aria-label="${esc(label)}"><defs>${DEFS}</defs>
       <ellipse class="cf-aura" cx="120" cy="92" rx="108" ry="82" fill="url(#cfaurag)"/>
       <ellipse cx="120" cy="171" rx="54" ry="5" fill="#000" fill-opacity=".16"/>
       <!-- ondes de la puce, au-dessus de la bande d'antenne -->
       ${['', ' r2', ' r3'].map((r) => `<ellipse class="cf-ring${r}" cx="120" cy="23" rx="22" ry="4"/>`).join('')}
-      <!-- cadre blanc, petits pieds, bande d'antenne -->
+      ${model ? sureFrame(model) : `<!-- cadre blanc, petits pieds, bande d'antenne -->
       <rect x="92" y="161" width="14" height="6" rx="2" fill="#cfd4da"/><rect x="134" y="161" width="14" height="6" rx="2" fill="#cfd4da"/>
       <rect x="62" y="12" width="116" height="152" rx="16" fill="url(#cfbody)" stroke="#cfd4da" stroke-width="1.5"/>
       <rect class="cf-band" x="90" y="18" width="60" height="10" rx="4"/>
       <circle class="cf-led" cx="80" cy="23" r="2.4"/><circle class="cf-led" cx="160" cy="23" r="2.4"/>
       <rect x="77" y="34" width="86" height="114" rx="10" fill="#eceff2" stroke="#d0d5da"/>
       <!-- fenêtre : on voit le jardin à travers -->
-      <rect x="86" y="42" width="68" height="96" rx="5" fill="url(#cfview)"/>
+      <rect x="86" y="42" width="68" height="96" rx="5" fill="url(#cfview)"/>`}
       <g clip-path="url(#cfwin)">
         <g class="cf-cat"><g transform="translate(120 104)">
           <path d="M-17 -5 L-15 -25 L-5 -15 Q0 -17 5 -15 L15 -25 L17 -5 Q19 9 0 15 Q-19 9 -17 -5Z" fill="#33363d"/>
@@ -134,8 +156,13 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
         </g></g>
       </g>
       <!-- volet transparent -->
-      <g class="cf-panel"><rect x="88" y="44" width="64" height="92" rx="4" fill="url(#cfpanel)" stroke="#9fb6c4" stroke-width="1.4"/>
-        <path d="M95 52 L110 52 L95 70Z" fill="#fff" fill-opacity=".45"/><rect x="88" y="44" width="64" height="5" rx="2" fill="#aebdc7"/></g>
+      ${model ? `<g class="cf-panel" style="transform-origin:120px 40px">
+        <path d="M71 40H169V110Q169 129 150 129H90Q71 129 71 110Z" fill="url(#cfpanel)" stroke="#eee" stroke-width="3"/>
+        <path d="M75 43V110Q75 125 90 125H150Q165 125 165 110V43Z" fill="none" stroke="#a2a5a8" stroke-width="1.5"/>
+        <path d="M78 46h28l-28 32z" fill="white" opacity=".45"/>
+        <rect x="116" y="126" width="8" height="9" rx="2" fill="#eee" stroke="#aaa"/>
+       </g>` : `<g class="cf-panel"><rect x="88" y="44" width="64" height="92" rx="4" fill="url(#cfpanel)" stroke="#9fb6c4" stroke-width="1.4"/>
+        <path d="M95 52 L110 52 L95 70Z" fill="#fff" fill-opacity=".45"/><rect x="88" y="44" width="64" height="5" rx="2" fill="#aebdc7"/></g>`}
       <g class="cf-padlock"><circle cx="120" cy="92" r="19" fill="#db4437" fill-opacity=".92"/>
         <path class="cf-shackle" d="M112 90 V85 A8 8 0 0 1 128 85 V90"/><rect x="109" y="89" width="22" height="16" rx="3.5" fill="#fff"/><circle cx="120" cy="97" r="2.2" fill="#db4437"/></g>
       <!-- flèches sortie (←) et entrée (→) -->
@@ -265,7 +292,7 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
       root.innerHTML = `<style>${CSS}</style><ha-card>
         <div class="head"><div class="title" id="cftitle"></div><div class="badge" id="cfbadge"></div></div>
-        ${SVG(this._c.name || this._t('name'))}
+        ${SVG(this._c.name || MODELS.get(this._c.model)?.label || this._t('name'), MODELS.get(this._c.model))}
         <div class="alert" id="cfalert"></div>
         <div class="pets" id="cfpets"></div>
         <div class="ctl" id="cfctl"></div>
@@ -293,7 +320,7 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
       const noIn = kind === 'locked_all' || kind === 'locked_out', noOut = kind === 'locked_all' || kind === 'locked_in';
       card.className = `${kind}${noIn ? ' no-in' : ''}${noOut ? ' no-out' : ''}${curfew ? ' curfew-on' : ''}${intruder ? ' intruder' : ''}${low ? ' lowbat' : ''}${c.animations === false ? ' noanim' : ''}`;
       r.querySelector('svg').classList.toggle('moving', moving);
-      r.getElementById('cftitle').textContent = c.name || this._t('name');
+      r.getElementById('cftitle').textContent = c.name || MODELS.get(c.model)?.label || this._t('name');
       const badge = r.getElementById('cfbadge');
       badge.textContent = this._t(`mode_${kind}`) + (curfew && kind !== 'curfew' ? ` · ${this._t('curfew')}` : '');
       badge.style.display = c.show_status === false ? 'none' : '';
@@ -393,6 +420,9 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
         { name: 'pets', selector: { object: {} } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
+        { name: 'model', default: 'default', selector: { select: { mode: 'dropdown', options: [
+          { value: 'default', label: T[window.applianceLang(T, this._c, this._hass)]?.name || T.en.name }, ...Array.from(MODELS, ([value, m]) => ({ value, label: m.label })),
+        ] } } },
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(this._hass),
         { name: 'extra_tiles', selector: { object: {} } },
@@ -410,7 +440,7 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_status'), bool('show_pets'), bool('show_buttons'), bool('show_inside'), bool('show_outside'), bool('show_battery'), bool('show_curfew'), bool('show_since'), bool('animations')] },
       ];
-      this._form.computeLabel = (s) => window.applianceEditorLabel(s.name, this._hass);
+      this._form.computeLabel = (s) => window.applianceEditorLabel(s.name === 'model' ? 'mini_pc_model' : s.name, this._hass);
     }
   }
   customElements.define(TAG + '-editor', ApplianceCatFlapCardEditor);

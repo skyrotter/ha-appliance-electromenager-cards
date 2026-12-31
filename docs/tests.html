@@ -3304,6 +3304,36 @@ ok('no page errors',__errors.length===0,__errors.join('; '));
  const ed=document.createElement('appliance-poubelle-card-editor'); document.body.appendChild(ed); ed.setConfig({...base}); ed.hass=hassOf([],'en');
  await new Promise(r=>setTimeout(r,300)); const form=ed.querySelector('ha-form'), lb=(n)=>{const x=form&&form.schema.find(q=>q.name===n);return x&&form.computeLabel(x);};
  ok('bin editor: labelled tap / hold actions (#978)',lb('tap_action')==='Tap action'&&lb('hold_action')==='Hold action'&&lb('confirm_action')==='Ask for confirmation before the action'&&lb('bin')!=='editor.labels.bin',[lb('tap_action'),lb('hold_action'),lb('bin')].join()); ed.remove();}
+// Whisker reports short status codes. Do not confuse a completed cycle with a running one.
+{
+ for(const finish of ['white','black']){
+  const cfg={model:'litter_robot_4_'+finish,entity_status:'sensor.lr',animations:false};
+  const {el,sr}=card('litter-box',cfg,[mk('sensor.lr','rdy')],'en');
+  ok('Litter-Robot 4 '+finish+' idle',sr.querySelector('.idle .lr4')&&!sr.querySelector('image'));
+  for(const [code,st] of [['ccp','cleaning'],['ccc','idle'],['ec','emptying'],['p','paused'],['cd','occupied'],['csf','error'],['br','maintenance'],['offline','unavailable'],['dfs','error']]){
+   el.hass=hassOf([mk('sensor.lr',code)],'en');
+   ok('Litter-Robot 4 '+finish+' '+code,sr.querySelector('ha-card.'+st));
+  }
+  ok('Litter-Robot 4 '+finish+' full',sr.querySelector('.lr-drawer').getAttribute('opacity')==='1'&&sr.querySelector('#lbalerts .bad'));
+  el.hass=hassOf([mk('sensor.lr','rdy')],'en');
+  ok('Litter-Robot 4 '+finish+' clear',sr.querySelector('.lr-drawer').getAttribute('opacity')==='0');
+  el.setConfig({...cfg,model:'constructor'});
+  ok('Litter box default photo '+finish,sr.querySelector('image')&&!sr.querySelector('.lr4'));
+  el.remove();
+ }
+ for(const finish of ['white','brown']){
+  const cfg={model:'sureflap_connect_'+finish,entity:'lock.flap',entity_motion:'binary_sensor.cat',entity_curfew:'switch.curfew',entity_battery:'sensor.bat'};
+  const {el,sr}=card('cat-flap',cfg,[mk('lock.flap','locked')],'en');
+  ok('SureFlap '+finish+' locked',sr.querySelector('ha-card.locked_all .sureflap'));
+  el.hass=hassOf([mk('lock.flap','unlocked'),mk('binary_sensor.cat','on'),mk('sensor.bat',5),mk('switch.curfew','on')],'en');
+  ok('SureFlap '+finish+' moving, low battery, curfew',sr.querySelector('.unlocked.curfew-on.lowbat .moving .cf-panel'));
+  el.hass=hassOf([mk('lock.flap','unavailable')],'en');
+  ok('SureFlap '+finish+' offline',sr.querySelector('.unavailable .sureflap'));
+  el.setConfig({...cfg,model:'unknown'});
+  ok('Cat flap fallback '+finish,sr.querySelector('.cf-band')&&!sr.querySelector('.sureflap'));
+  el.remove();
+ }
+}
 // tap_action / hold_action on the illustration — issue #142
 {const ev=(c)=>{const e=[];['hass-more-info','hass-action'].forEach(t=>c.el.addEventListener(t,x=>e.push([t,x.detail])));return e;};
  const il=(c)=>c.sr.querySelector('.illus');
