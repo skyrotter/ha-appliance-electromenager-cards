@@ -4,7 +4,9 @@ ApplianceCardBase.prototype._lcdText = function (m) {
   // lcd_value : « current » affiche la température actuelle plutôt que la consigne (radiateur, sèche-serviettes, clim)
   const lcdT = () => (c.lcd_value === "current" ? m.tempVal ?? m.targetVal : m.targetVal ?? m.tempVal);
   const active = ["screen_open", "screen_opening", "screen_closing", "lift_down", "lift_lowering", "lift_raising", "lift_partial", "iron_heating", "iron_ready", "steaming", "grilling", "grill_ready", "fryer_heating", "fryer_ready", "running", "heating", "preheating", "cooling", "ignition", "filtering", "dosing", "in_use", "printing", "scanning", "producing", "low", "speed1", "speed2", "cooking", "brewing", "keep_warm", "screen_on", "online", "ac_dry", "ac_fan", "defrost", "pouring", "playing", "muted", "fan_1", "fan_2", "fan_3", "charging", "drying", "boiling", "toasting", "powered", "lit", "wv_cleaning", "wv_selfclean", "wv_drying", "ps_gaming", "mixing", "turbo", "self_test"].includes(m.status);
+  if (m.air) return m.air.lcd;
   if (m.status === "unavailable") return "- - -";
+  if (m.kit) return this._lgKitchenLcd(m);
   if (["fridge", "wine_cooler", "chest_freezer", "drawer_freezer"].includes(kind)) return m.tempVal != null ? `${fmtNum(hass, m.tempVal, 0)}°` : "--°";
   if (kind === "towel_dryer") {
     if (m.status === "off") return "OFF";
@@ -116,6 +118,7 @@ ApplianceCardBase.prototype._lcdText = function (m) {
     if (active) return m.remaining != null ? lcdDuration(m.remaining, m.remaining < 60) : "ON";
     return fmtClock(hass, new Date());
   }
+  if (m.wm && !(active && m.remaining > 0)) return m.wm.lcd;
   if (m.status === "finished") return "END";
   if (!active) return "OFF";
   if (m.remaining != null && m.remaining > 0) return lcdDuration(m.remaining);

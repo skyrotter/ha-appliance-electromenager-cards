@@ -206,7 +206,7 @@ customElements.define('ha-icon', class extends HTMLElement{});
     await call('Page.addScriptToEvaluateOnNewDocument', { source: 'localStorage.setItem("applianceCardsSinglePicker", "0");' });
     await call('Page.navigate', { url: `http://127.0.0.1:${port}/docs/tests.html` });
     let suite = null;
-    for (let i = 0; i < 120; i++) {
+    for (let i = 0; i < 960; i++) { // up to 4 minutes: every state of every LG model is drawn and compared
       const r = await call('Runtime.evaluate', {
         expression: `(() => {
           const s = document.getElementById('sum')?.textContent || '';
