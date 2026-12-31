@@ -1,4 +1,7 @@
 {
+  "loader": {
+    "retry": "Načtení selhalo. Zkusit znovu"
+  },
   "common": {
     "wm_weighing": "Vážení prádla",
     "wm_detergent": "Odměřování pracího prostředku",

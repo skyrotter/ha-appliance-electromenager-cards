@@ -1,4 +1,7 @@
 {
+  "loader": {
+    "retry": "Laden mislukt. Opnieuw proberen"
+  },
   "common": {
     "wm_weighing": "Lading wegen",
     "wm_detergent": "Wasmiddel afmeten",

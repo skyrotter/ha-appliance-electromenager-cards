@@ -1523,7 +1523,7 @@ function lightCtl(ctl, id, pw, attrs) {
 
 // les cartes autonomes prennent leur langue dans l'option `language`, pas dans Home Assistant
 const scenCfg = (s) => ({ ...s.cfg, ...(s.lang ? { language: lang } : {}), ...(animations ? {} : { animations: false }) });
-const toYaml = (kind, cfg) => [`type: custom:appliance-${kind}-card`, ...Object.entries(cfg).map(([k, v]) => `${k}: ${v}`)].join('\n');
+const toYaml = (kind, cfg) => [`type: custom:appliance-${kind}-card`, ...Object.entries(cfg).filter(([, v]) => v !== undefined).map(([k, v]) => `${k}: ${JSON.stringify(v)}`)].join('\n');
 
 // recherche : sans accents ni majuscules, sur le titre, le type de carte, le nom et le modèle
 const norm = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -1543,7 +1543,8 @@ function buildAll() {
     s.build(ctl);
     const cfg = scenCfg(s);
     const yaml = document.createElement('details'); yaml.className = 'yaml';
-    yaml.innerHTML = `<summary>Voir le YAML</summary><pre>${toYaml(s.kind, cfg)}</pre>`;
+    yaml.innerHTML = '<summary>Voir le YAML</summary><pre></pre>';
+    yaml.querySelector('pre').textContent = toYaml(s.kind, cfg);
     ctl.append(yaml);
     const el = document.createElement(`appliance-${s.kind}-card`);
     el.setConfig(cfg); el._scen = s;

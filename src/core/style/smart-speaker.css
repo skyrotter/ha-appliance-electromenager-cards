@@ -15,7 +15,7 @@
 .k-smart_speaker.st-playing .sp-waves circle, .k-smart_speaker.st-playing .sp-waves ellipse { animation: sp-wave calc(2.6s - var(--amp, .5) * 1.2s) ease-out infinite; }
 @keyframes sp-wave { 0% { opacity: calc(.25 + var(--amp, .5) * .55); transform: scale(.82); } 100% { opacity: 0; transform: scale(1.5); } }
 /* anneau / arc bleu (Echo Pop, Dot) : respire en lecture, faible en pause */
-.sp-led { opacity: 0; mix-blend-mode: screen; filter: blur(4px); transition: opacity .4s; }
+.k-smart_speaker .sp-led { opacity: 0; mix-blend-mode: screen; filter: blur(4px); transition: opacity .4s; }
 .k-smart_speaker.st-playing .sp-led { animation: sp-led 1.6s ease-in-out infinite; }
 .k-smart_speaker.st-paused .sp-led, .k-smart_speaker.st-idle .sp-led, .k-smart_speaker.st-muted .sp-led { opacity: .25; }
 @keyframes sp-led { 0%, 100% { opacity: .4; } 50% { opacity: 1; } }

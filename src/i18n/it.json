@@ -1,4 +1,7 @@
 {
+  "loader": {
+    "retry": "Caricamento non riuscito. Riprova"
+  },
   "common": {
     "wm_weighing": "Pesatura del carico",
     "wm_detergent": "Dosaggio del detersivo",
