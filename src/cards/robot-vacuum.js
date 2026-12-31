@@ -561,7 +561,7 @@ function iRobotFrontPortrait(model) {
   const dh=legacyDock?34:chargeOnly?31:mop?40:station==='I755840'?108:station==='ADV-N2'?93:station==='s9-cleanbase'?108:shortTower?73:wash||timber?110:95;
   const dx=-dw/2,dy=43-dh, dockColor=stationWhite?'#e8ebed':'#282a2e', dockEdge=stationWhite?'#b6babd':'#141619';
   const ramp=(id,stops)=>`<linearGradient id="${id}">${stops.map((v,i)=>`<stop offset="${i/(stops.length-1)}" stop-color="${v}"/>`).join('')}</linearGradient>`;
-  return `<defs>${ramp('irf-shell',[dark,shell,white&&!darkWhite?'#fff':accent,shell,dark])}${ramp('irf-dock',[dockEdge,dockColor,stationWhite?'#fff':'#414348',dockColor,dockEdge])}${ramp('irf-wood',stationWhite?['#b5a18a','#e2d1b9','#c4b196']:['#59433a','#90745b','#473529'])}<radialGradient id="irf-lens"><stop stop-color="#95a2b1"/><stop offset=".4" stop-color="#404750"/><stop offset="1" stop-color="#090a0c"/></radialGradient></defs>
+  return `<defs>${ramp('irf-shell',[dark,shell,darkWhite?'#393b3d':white?'#fff':accent,shell,dark])}${ramp('irf-dock',[dockEdge,dockColor,stationWhite?'#fff':'#414348',dockColor,dockEdge])}${ramp('irf-wood',stationWhite?['#b5a18a','#e2d1b9','#c4b196']:['#59433a','#90745b','#473529'])}<radialGradient id="irf-lens"><stop stop-color="#95a2b1"/><stop offset=".4" stop-color="#404750"/><stop offset="1" stop-color="#090a0c"/></radialGradient></defs>
   <g class="ir-portrait ir-front-elevation${station?' ir-pair':''}"${mop?' data-m6=""':''}>
     ${station?`<g class="ir-base ir-front-base" data-station-family="${station}"${coded?` data-station="${station}"`:''} aria-label="Configured station front; not station telemetry">
       <ellipse cy="44" rx="${dw*.58}" ry="3" fill="#101114" opacity=".2"/>
