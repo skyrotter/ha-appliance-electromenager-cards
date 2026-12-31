@@ -47,6 +47,24 @@ color_palette: true
 show_effect: true
 ```
 
+## Comfortable on a phone
+
+<p align="center"><img src="../1150-lamp-palette-toggle.gif" width="720" alt="Three lamp cards with large colour swatches, the current colour circled, a full-width slider below the drawing and a single power button"></p>
+
+- `slider_position: below`: with `brightness_slider: true`, the slider leaves the drawing and takes the full width of the card, just below it. The other values are `bottom` (default, in the drawing), `left` and `right`.
+- `power_toggle` (default `false`): one power button instead of **On** and **Off**. It shows the state, lights up when the lamp is on, and switches to the other state.
+- The palette (`color_palette: true`) has large swatches, spread over the width of the card, whites and colours in two groups. The current colour of the light is circled when it is close to one of the swatches. With `compact: true`, the swatches stay small.
+
+```yaml
+type: custom:appliance-desk-lamp-card
+entity: light.varmblixt
+model: ikea_varmblixt
+brightness_slider: true
+slider_position: below
+color_palette: true
+power_toggle: true
+```
+
 ## Options
 
 `device`: choose the device (or several) and the card finds the entities by itself: `entity_power`, `entity_energy`, `entity`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).

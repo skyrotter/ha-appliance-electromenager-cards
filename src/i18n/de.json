@@ -2118,7 +2118,8 @@
     "finish_nickel": "Nickel satiniert",
     "finish_steel": "Edelstahl satiniert",
     "finish_bronze": "Dunkle Bronze",
-    "window_model": "Fenster- oder Türmodell"
+    "window_model": "Fenster- oder Türmodell",
+    "power_toggle": "Eine einzige Ein/Aus-Taste"
   },
   "light": {
     "white_warm": "Warmweiß",
@@ -2150,7 +2151,8 @@
     "slider_left": "Links",
     "slider_right": "Rechts",
     "effect": "Effekt",
-    "none": "Keiner"
+    "none": "Keiner",
+    "slider_below": "Unter der Zeichnung, volle Breite"
   },
   "shutter": {
     "sliding_curtain": "Schiebevorhänge",

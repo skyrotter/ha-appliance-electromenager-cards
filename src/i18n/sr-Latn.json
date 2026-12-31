@@ -2118,7 +2118,8 @@
     "finish_nickel": "Satenirani nikl",
     "finish_steel": "Satenirani nerđajući čelik",
     "finish_bronze": "Tamna bronza",
-    "window_model": "Model prozora ili vrata"
+    "window_model": "Model prozora ili vrata",
+    "power_toggle": "Jedno dugme za uključivanje / isključivanje"
   },
   "light": {
     "white_warm": "Topla bela",
@@ -2150,7 +2151,8 @@
     "slider_left": "Levo",
     "slider_right": "Desno",
     "effect": "Efekat",
-    "none": "Nema"
+    "none": "Nema",
+    "slider_below": "Ispod crteža, puna širina"
   },
   "shutter": {
     "sliding_curtain": "Klizne zavese",

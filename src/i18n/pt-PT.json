@@ -2118,7 +2118,8 @@
     "finish_nickel": "Níquel acetinado",
     "finish_steel": "Aço inoxidável acetinado",
     "finish_bronze": "Bronze escuro",
-    "window_model": "Modelo de janela ou porta"
+    "window_model": "Modelo de janela ou porta",
+    "power_toggle": "Um único botão ligar / desligar"
   },
   "light": {
     "ceiling_globe": "Candeeiro de teto globo",
@@ -2150,7 +2151,8 @@
     "slider_left": "Esquerda",
     "slider_right": "Direita",
     "effect": "Efeito",
-    "none": "Nenhum"
+    "none": "Nenhum",
+    "slider_below": "Por baixo do desenho, largura total"
   },
   "shutter": {
     "sliding_curtain": "Cortinas deslizantes",

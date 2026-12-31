@@ -2118,7 +2118,8 @@
     "finish_nickel": "Níquel satinado",
     "finish_steel": "Acero inoxidable satinado",
     "finish_bronze": "Bronce oscuro",
-    "window_model": "Modelo de ventana o puerta"
+    "window_model": "Modelo de ventana o puerta",
+    "power_toggle": "Un solo botón de encendido / apagado"
   },
   "light": {
     "ceiling_globe": "Plafón globo",
@@ -2150,7 +2151,8 @@
     "slider_left": "Izquierda",
     "slider_right": "Derecha",
     "effect": "Efecto",
-    "none": "Ninguno"
+    "none": "Ninguno",
+    "slider_below": "Debajo del dibujo, ancho completo"
   },
   "shutter": {
     "sliding_curtain": "Cortinas correderas",

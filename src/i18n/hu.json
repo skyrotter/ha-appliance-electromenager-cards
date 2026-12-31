@@ -1167,7 +1167,8 @@
     "slider_left": "Balra",
     "slider_right": "Jobbra",
     "effect": "Effekt",
-    "none": "Nincs"
+    "none": "Nincs",
+    "slider_below": "A rajz alatt, teljes szélességben"
   },
   "shutter": {
     "sliding_curtain": "Elhúzható függönyök",
@@ -2973,7 +2974,8 @@
     "finish_nickel": "Szatén nikkel",
     "finish_steel": "Szatén rozsdamentes acél",
     "finish_bronze": "Sötét bronz",
-    "window_model": "Ablak- vagy ajtómodell"
+    "window_model": "Ablak- vagy ajtómodell",
+    "power_toggle": "Egyetlen be / ki gomb"
   },
   "htpc": {
     "f_switch": "A PC dugalja (kapcsoló)",
