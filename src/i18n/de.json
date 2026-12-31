@@ -1,4 +1,7 @@
 {
+  "loader": {
+    "retry": "Laden fehlgeschlagen. Erneut versuchen"
+  },
   "common": {
     "wm_weighing": "Beladung wird gewogen",
     "wm_detergent": "Waschmittel wird abgemessen",

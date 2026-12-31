@@ -7,12 +7,12 @@ node build.js           # writes dist/
 node build.js --check   # fails if dist/ is out of date (run by CI)
 ```
 
-HACS installs a single file, so `build.js` concatenates the files of `src/` in the order it lists (like `<script>` tags in a page):
+Install the complete `dist/` tree. The main module loads standalone modules from `cards/` and image packs from `assets/` on demand. `build.js` combines the core files in order.
 
 ```
 src/
   header.js            licence banner
-  core/                the 28 core cards, sharing one scope (order matters)
+  core/                the core cards, sharing one scope (order matters)
     version.js  i18n.js  illustrations.js  definitions.js  helpers.js
     base.js  editor.js  style.js  register.js
     svg/<kind>.js      one illustration per kind: SVG.washer = () => `…`
@@ -22,9 +22,9 @@ src/
 ```
 
 - New core card: add its `DEF` entry (`core/definitions.js`), `core/svg/<kind>.js` (picked up automatically), a CSS file listed in `CSS_FILES` and its strings. New self-contained card: add `cards/<name>.js` and list it in `CARD_FILES`. The build warns about any `src/` file it does not list.
-- Texts: one file per language in `src/i18n/` (`en.json`, `fr.json`, `de.json`, `nb.json`, `sv.json`, `nl.json`, `ro.json`). Each file has a `common` section for the 28 core cards and one section per extra card (`aquarium`, `linky`, …). The build inlines them where the source says `/*@i18n <section>*/{}`. The `editor` section holds the visual editor labels of every extra card, keyed by option name (`entity_floor_temp`, `show_power`…): add a key there in every language when you add an option.
+- Texts: one file per language in `src/i18n/`. Each file has a `common` section for the core cards and one section per extra card (`aquarium`, `linky`, …). The build inlines them where the source says `/*@i18n <section>*/{}`. The `editor` section holds the visual editor labels of every extra card, keyed by option name (`entity_floor_temp`, `show_power`…): add a key there in every language when you add an option.
 - English is the reference: a key missing in another language falls back to English, and the build prints a warning.
-- To add a language, copy `en.json` to e.g. `it.json`, translate it and rebuild: the cards follow the Home Assistant language, and the extra cards list it in their `language` option.
+- To add a language, copy `en.json` to a new language code, translate it and rebuild: the cards follow the Home Assistant language, and the extra cards list it in their `language` option.
 - Standalone editors use `window.applianceLanguageField(T)` (where `T` is the card's translation table) for the complete language selector. Native language names are maintained once in `src/cards/card-helpers.js`; new codes without a name entry are still listed using their code. The helper lists only languages available for that card.
 - Commit `src/` and the rebuilt `dist/` together. On a merge conflict in `dist/`, resolve `src/` and re-run `node build.js`.
 

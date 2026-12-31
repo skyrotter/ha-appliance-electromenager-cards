@@ -13,6 +13,16 @@
   w.__acAssets = w.__acAssets || {};
   const BLANK = "data:image/webp;base64,UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoBAAEAAwA0JaQAA3AA/vuUAAA=";
   const roots = new Set();
+  const weakRoots = typeof WeakRef === "function";
+  let reducedSheet;
+  function respectMotion(sr) {
+    if (!("adoptedStyleSheets" in sr) || typeof CSSStyleSheet === "undefined" || !CSSStyleSheet.prototype.replaceSync) return;
+    if (!reducedSheet) {
+      reducedSheet = new CSSStyleSheet();
+      reducedSheet.replaceSync("@media (prefers-reduced-motion: reduce) { :host(:not([ac-force-motion])) *, :host(:not([ac-force-motion])) *::before, :host(:not([ac-force-motion])) *::after { animation:none!important; transition:none!important; } }");
+    }
+    sr.adoptedStyleSheets = [...sr.adoptedStyleSheets, reducedSheet];
+  }
   const RE_AC = /#ac:([^:]+):(\d+)$/;
   const hydrateRoot = (root, onlyGroup) => {
     if (!root) return;
@@ -33,7 +43,11 @@
     }
   };
   w.__acHydrateRoot = (root) => hydrateRoot(root);
-  w.__acHydrateAssets = (group) => { roots.forEach((r) => hydrateRoot(r, group)); };
+  w.__acHydrateAssets = (group) => { roots.forEach(ref => {
+    const sr = weakRoots ? ref.deref() : ref;
+    if (sr) hydrateRoot(sr, group);
+    else roots.delete(ref);
+  }); };
   w.__acImg = (group, idx) => {
     const arr = w.__acAssets[group];
     return (arr && arr[idx]) ? arr[idx] : `${BLANK}#ac:${group}:${idx}`;
@@ -47,7 +61,8 @@
     Element.prototype.attachShadow = function (init) {
       const sr = origAttach.call(this, init);
       if (this.localName && (this.localName.startsWith("appliance-") || this.localName.startsWith("ac-impl-appliance-"))) {
-        roots.add(sr);
+        roots.add(weakRoots ? new WeakRef(sr) : sr);
+        respectMotion(sr);
         if (typeof MutationObserver !== "undefined") {
           let pending = false;
           new MutationObserver(() => {
@@ -7319,6 +7334,7 @@ class ApplianceCardBase extends HTMLElement {
     if (!["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5"].some((f) => config[f]) && !(Array.isArray(config.outlets) && config.outlets.some((i) => typeof i === "string" && i)) && !basketList(config).length) {
       throw new Error(tr(undefined, "err_need_entity"));
     }
+    this._clearConfirmation();
     this._cfgIn = { ...config };
     this._config = autonotifyFill(this.constructor.kind, this._cfgIn, this._hass);
     this._anSig = this._hass && this._hass.entities; this._anDev = this._hass && this._hass.devices;
@@ -7356,6 +7372,7 @@ class ApplianceCardBase extends HTMLElement {
 
   connectedCallback() {
     ACTIVE_BASE_CARDS.add(this);
+    if (this._hass && this._config && this._lastKey === null) this._update(true);
     if (OFFSCREEN_OBSERVER) OFFSCREEN_OBSERVER.observe(this);
     // keep LCD clock / countdown fresh even when no entity changes (skip while tab/screen is hidden)
     this._tick = setInterval(() => { if (!document.hidden && this._hass && this._config) this._update(false); }, 20000);
@@ -7365,6 +7382,8 @@ class ApplianceCardBase extends HTMLElement {
   }
   // une relecture programmée (_cycResume) reste en attente et repart au retour de la carte ; sinon plus rien n'est en cours
   disconnectedCallback() {
+    this._clearConfirmation();
+    this._lastKey = null;
     ACTIVE_BASE_CARDS.delete(this);
     if (OFFSCREEN_OBSERVER) OFFSCREEN_OBSERVER.unobserve(this);
     this.removeAttribute("offscreen");
@@ -7570,20 +7589,54 @@ class ApplianceCardBase extends HTMLElement {
     this.dispatchEvent(new CustomEvent("hass-action", { detail: { config: { entity: dflt, tap_action: typeof a === "string" ? { action: a } : a }, action: "tap" }, bubbles: true, composed: true }));
   }
 
-  // marche / arrêt de la prise ; un arrêt protégé (cycle en cours…) demande un 2e clic dans les 4 s
+  _clearConfirmation() {
+    clearTimeout(this._confirmTimer);
+    this._confirmTimer = null;
+    this._confirmKey = null;
+    this._confirmUntil = 0;
+  }
+
+  // Une prise « unknown » peut rester ainsi jusqu'à sa première commande.
+  _switchTargets(sw) {
+    return (sw.outlets || [sw.id]).filter(id => {
+      const entity = this._hass.states[id];
+      return entity && String(entity.state).trim().toLowerCase() !== "unavailable";
+    });
+  }
+
+  // Le consentement porte sur les mêmes prises disponibles dans le même état.
+  _switchKey(sw) {
+    const targets = this._switchTargets(sw);
+    return targets.length ? JSON.stringify(targets.map(id => [id, this._hass.states[id].state])) : null;
+  }
+
+  _arming(sw) {
+    sw.key = this._switchKey(sw);
+    if (!sw.guarded || !sw.key || sw.key !== this._confirmKey || Date.now() >= this._confirmUntil) {
+      if (this._confirmKey) this._clearConfirmation();
+      return false;
+    }
+    return true;
+  }
+
   _toggleSw() {
     const sw = this._sw, hass = this._hass;
-    if (!sw || !hass) return;
-    if (sw.guarded && !(this._confirmUntil && Date.now() < this._confirmUntil)) {
-      this._confirmUntil = Date.now() + 4000;
-      this._render(this._compute());
-      clearTimeout(this._confirmTimer);
-      this._confirmTimer = setTimeout(() => { this._confirmUntil = 0; if (this._hass) this._render(this._compute()); }, 4100);
+    if (!sw || !hass || !this.isConnected || !sw.key || sw.key !== this._switchKey(sw)) {
+      this._clearConfirmation();
       return;
     }
-    this._confirmUntil = 0;
-    clearTimeout(this._confirmTimer);
-    if (sw.outlets) { hass.callService("homeassistant", sw.on ? "turn_off" : "turn_on", { entity_id: sw.outlets }); return; }
+    if (sw.guarded && !this._arming(sw)) {
+      this._confirmKey = sw.key;
+      this._confirmUntil = Date.now() + 4000;
+      this._confirmTimer = setTimeout(() => {
+        this._clearConfirmation();
+        if (this.isConnected && this._hass) this._render(this._compute());
+      }, 4000);
+      this._render(this._compute());
+      return;
+    }
+    this._clearConfirmation();
+    if (sw.outlets) { hass.callService("homeassistant", sw.on ? "turn_off" : "turn_on", { entity_id: this._switchTargets(sw) }); return; }
     const dom = domainOf(sw.id);
     hass.callService(["switch", "input_boolean", "light", "fan", "humidifier"].includes(dom) ? dom : "homeassistant", "toggle", { entity_id: sw.id });
   }
@@ -10260,16 +10313,18 @@ ApplianceCardBase.prototype._render = function (m) {
     || (kind === "garland" && domainOf(c.entity) === "light" ? c.entity : null);
   this._sw = null;
   // multiprise sans switch global : le bouton marche / arrêt pilote toutes les prises (une allumée → tout couper, sinon tout allumer)
-  const outIds = kind === "power_strip" && !swId && Array.isArray(c.outlets) ? c.outlets.filter((i) => typeof i === "string" && i && hass.states[i]) : [];
+  const outIds = kind === "power_strip" && !swId && Array.isArray(c.outlets) ? c.outlets.filter((i) => typeof i === "string" && i) : [];
   if (outIds.length) {
     const on = outIds.some((i) => isOn(hass.states[i]));
     this._sw = { id: null, outlets: outIds, on, guarded: (c.confirm_always === true || c.confirm_off === "always") && on };
-    const arming = this._sw.guarded && this._confirmUntil && Date.now() < this._confirmUntil;
+    const arming = this._arming(this._sw);
     const label = tr(hass, arming ? "confirm_off_always" : "toggle");
     const tip = arming ? `<div class="confirm-tip">${esc(label)}</div>` : "";
     if (c.show_toggle !== false) {
       $("actions").innerHTML = `<button class="toggle ${on ? "on" : ""} ${arming ? "confirm" : ""}" title="${esc(label)}" aria-label="${esc(label)}" aria-pressed="${on}"><ha-icon icon="${arming ? "mdi:alert" : "mdi:power"}"></ha-icon></button>${tip}`;
-      $("actions").querySelector("button").onclick = (ev) => { ev.stopPropagation(); this._toggleSw(); };
+      const button = $("actions").querySelector("button");
+      button.disabled = !this._sw.key;
+      button.onclick = (ev) => { ev.stopPropagation(); this._toggleSw(); };
     } else $("actions").innerHTML = tip;
   } else if (swId) {
     const on = isOn(hass.states[swId]);
@@ -10286,14 +10341,19 @@ ApplianceCardBase.prototype._render = function (m) {
     const autoGuard = freezer || computer || console_ || ((active || ["extinguishing", "paused"].includes(m.status)) && ["washer", "washer_dryer", "dryer", "dishwasher", "pellet_stove", "printer_3d", "thermomix", "cookeo"].includes(kind));
     const guarded = cOff !== "off" && on && (cOff === "always" || autoGuard);
     this._sw = { id: swId, guarded };
-    const arming = guarded && this._confirmUntil && Date.now() < this._confirmUntil;
+    const arming = this._arming(this._sw);
     const label = arming ? tr(hass, computer ? "confirm_off_pc" : console_ ? "confirm_off_console" : autoGuard ? "confirm_off" : "confirm_off_always") : tr(hass, "toggle");
     const tip = arming ? `<div class="confirm-tip">${esc(label)}</div>` : "";
     if (c.show_toggle !== false) {
       $("actions").innerHTML = `<button class="toggle ${on ? "on" : ""} ${arming ? "confirm" : ""}" title="${esc(label)}" aria-label="${esc(label)}" aria-pressed="${on}"><ha-icon icon="${arming ? "mdi:alert" : "mdi:power"}"></ha-icon></button>${tip}`;
-      $("actions").querySelector("button").onclick = (ev) => { ev.stopPropagation(); this._toggleSw(); };
+      const button = $("actions").querySelector("button");
+      button.disabled = !this._sw.key;
+      button.onclick = (ev) => { ev.stopPropagation(); this._toggleSw(); };
     } else $("actions").innerHTML = tip; // bouton masqué : la confirmation d'un tap sur l'illustration reste visible
-  } else $("actions").replaceChildren();
+  } else {
+    this._clearConfirmation();
+    $("actions").replaceChildren();
+  }
 
   // progress bar
   let pct = null;
@@ -13075,7 +13135,7 @@ background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--sc, #5b7
 .sp-waves circle, .sp-waves ellipse { fill: none; stroke: var(--sp-wave); stroke-width: 1.2; opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; }
 .k-smart_speaker.st-playing .sp-waves circle, .k-smart_speaker.st-playing .sp-waves ellipse { animation: sp-wave calc(2.6s - var(--amp, .5) * 1.2s) ease-out infinite; }
 @keyframes sp-wave { 0% { opacity: calc(.25 + var(--amp, .5) * .55); transform: scale(.82); } 100% { opacity: 0; transform: scale(1.5); } }
-.sp-led { opacity: 0; mix-blend-mode: screen; filter: blur(4px); transition: opacity .4s; }
+.k-smart_speaker .sp-led { opacity: 0; mix-blend-mode: screen; filter: blur(4px); transition: opacity .4s; }
 .k-smart_speaker.st-playing .sp-led { animation: sp-led 1.6s ease-in-out infinite; }
 .k-smart_speaker.st-paused .sp-led, .k-smart_speaker.st-idle .sp-led, .k-smart_speaker.st-muted .sp-led { opacity: .25; }
 @keyframes sp-led { 0%, 100% { opacity: .4; } 50% { opacity: 1; } }
@@ -13459,7 +13519,7 @@ fill: var(--ac-alert, #ff3b30) !important;
 .ms-s.plug .ms-plug { opacity: 1; transform: none; }
 @keyframes ms-flow { to { stroke-dashoffset: -9; } }
 .k-smart_plug .illus { overflow: hidden; }
-.sp-led { fill: #8a2d2d; transition: fill .3s; }
+.k-smart_plug .sp-led { fill: #8a2d2d; transition: fill .3s; }
 .k-smart_plug.ind-led.st-powered .sp-led { fill: #43c07a; filter: drop-shadow(0 0 3px #43c07a); animation: ac-pulse 2s ease-in-out infinite; }
 .k-smart_plug.ind-led.st-standby .sp-led { fill: #ffb020; filter: drop-shadow(0 0 2px #ffb020); }
 .k-smart_plug:not(.ind-led) .sp-led { display: none; }
@@ -13965,6 +14025,7 @@ console.info(`%c HA-APPLIANCE-CARDS %c v${VERSION} `,
 (async () => {
   const w = window;
   const base = import.meta.url;
+  const retryLabels = {"en":"Loading failed. Retry","cs":"Načtení selhalo. Zkusit znovu","da":"Indlæsning mislykkedes. Prøv igen","de":"Laden fehlgeschlagen. Erneut versuchen","es":"Error de carga. Reintentar","fr":"Échec du chargement. Réessayer","hu":"A betöltés sikertelen. Újra","it":"Caricamento non riuscito. Riprova","nb":"Innlasting mislyktes. Prøv igjen","nl":"Laden mislukt. Opnieuw proberen","pl":"Ładowanie nie powiodło się. Spróbuj ponownie","pt-BR":"Falha ao carregar. Tentar novamente","pt-PT":"Falha ao carregar. Tentar novamente","ro":"Încărcarea a eșuat. Reîncearcă","ru":"Ошибка загрузки. Повторить","sr":"Учитавање није успело. Покушај поново","sr-Latn":"Učitavanje nije uspelo. Pokušaj ponovo","sv":"Det gick inte att ladda. Försök igen","tr":"Yükleme başarısız. Tekrar dene","uk":"Помилка завантаження. Повторити"};
   const TAG_TO_CHUNK = {"appliance-aquarium-card":"aquarium","appliance-reef-aquarium-card":"reef-aquarium","appliance-reef-aquarium-card-editor":"reef-aquarium","appliance-linky-card":"linky","appliance-battery-card":"battery","appliance-deye-pro-b-battery-card":"deye-pro-b-battery","appliance-solarbank-card-editor":"solarbank","appliance-solarbank-card":"solarbank","appliance-ev-charger-card":"ev-charger","appliance-tesla-card":"tesla","appliance-tesla-card-editor":"tesla","appliance-robot-vacuum-solo-card":"robot-vacuum","appliance-robot-mower-solo-card":"robot-mower","appliance-pellet-boiler-card":"pellet-boiler","appliance-gas-boiler-card":"gas-boiler","appliance-gas-boiler-card-editor":"gas-boiler","appliance-water-heat-pump-card":"water-heat-pump","appliance-air-water-heat-pump-card":"air-water-heat-pump","appliance-heat-recovery-card":"heat-recovery","appliance-heat-recovery-card-editor":"heat-recovery","appliance-diesel-heater-card":"diesel-heater","appliance-diesel-heater-card-editor":"diesel-heater","appliance-oil-furnace-card":"oil-furnace","appliance-oil-furnace-card-editor":"oil-furnace","appliance-hydro-fireplace-card":"hydro-fireplace","appliance-hydro-fireplace-card-editor":"hydro-fireplace","appliance-wood-stove-card":"wood-stove","appliance-wood-stove-card-editor":"wood-stove","appliance-gas-fireplace-card":"gas-fireplace","appliance-gas-fireplace-card-editor":"gas-fireplace","appliance-tankless-water-heater-card":"tankless-water-heater","appliance-tankless-water-heater-card-editor":"tankless-water-heater","appliance-foot-massager-card-editor":"foot-massager","appliance-foot-massager-card":"foot-massager","appliance-jacuzzi-card":"jacuzzi","appliance-jacuzzi-card-editor":"jacuzzi","appliance-internet-box-card":"internet-box","appliance-internet-box-card-editor":"internet-box","appliance-starlink-card-editor":"starlink","appliance-starlink-card":"starlink","appliance-hue-sync-box-card":"hue-sync-box","appliance-hue-sync-box-card-editor":"hue-sync-box","appliance-door-sensor-card":"door-sensor","appliance-door-sensor-card-editor":"door-sensor","appliance-motion-sensor-card":"motion-sensor","appliance-motion-sensor-card-editor":"motion-sensor","appliance-alarm-keypad-card":"alarm-keypad","appliance-alarm-keypad-card-editor":"alarm-keypad","appliance-air-quality-card":"air-quality","appliance-air-quality-card-editor":"air-quality","appliance-pet-feeder-card":"pet-feeder","appliance-pet-feeder-card-editor":"pet-feeder","appliance-portable-ac-card":"portable-ac","appliance-portable-ac-card-editor":"portable-ac","appliance-barrier-card":"access","appliance-barrier-card-editor":"access","appliance-sliding-gate-card":"access","appliance-sliding-gate-card-editor":"access","appliance-swing-gate-card":"access","appliance-swing-gate-card-editor":"access","appliance-garage-door-card":"access","appliance-garage-door-card-editor":"access","appliance-sauna-card":"sauna","appliance-sauna-card-editor":"sauna","appliance-water-pump-card":"pumps","appliance-water-pump-card-editor":"pumps","appliance-industrial-pump-card":"pumps","appliance-industrial-pump-card-editor":"pumps","appliance-sump-pump-card":"pumps","appliance-sump-pump-card-editor":"pumps","appliance-rainwater-tank-card":"pumps","appliance-rainwater-tank-card-editor":"pumps","appliance-pool-robot-card":"pool-robot","appliance-pool-robot-card-editor":"pool-robot","appliance-ups-card":"ups","appliance-ups-card-editor":"ups","appliance-underfloor-heating-card":"underfloor-heating","appliance-underfloor-heating-card-editor":"underfloor-heating","appliance-light-bulb-card":"lights","appliance-light-bulb-card-editor":"lights","appliance-color-bulb-card":"lights","appliance-color-bulb-card-editor":"lights","appliance-filament-bulb-card":"lights","appliance-filament-bulb-card-editor":"lights","appliance-pendant-light-card":"lights","appliance-pendant-light-card-editor":"lights","appliance-pendant-cluster-card":"lights","appliance-pendant-cluster-card-editor":"lights","appliance-desk-lamp-card":"lights","appliance-desk-lamp-card-editor":"lights","appliance-floor-lamp-card":"lights","appliance-floor-lamp-card-editor":"lights","appliance-chandelier-card":"lights","appliance-chandelier-card-editor":"lights","appliance-pool-spot-card":"lights","appliance-pool-spot-card-editor":"lights","appliance-garden-spotlight-card":"lights","appliance-garden-spotlight-card-editor":"lights","appliance-christmas-tree-card":"lights","appliance-christmas-tree-card-editor":"lights","appliance-ceiling-spot-card":"lights","appliance-ceiling-spot-card-editor":"lights","appliance-ceiling-globe-card":"lights","appliance-ceiling-globe-card-editor":"lights","appliance-sliding-curtain-card":"shutters","appliance-sliding-curtain-card-editor":"shutters","appliance-roller-shutter-card":"shutters","appliance-roller-shutter-card-editor":"shutters","appliance-venetian-blind-card":"shutters","appliance-venetian-blind-card-editor":"shutters","appliance-swing-shutter-card":"shutters","appliance-swing-shutter-card-editor":"shutters","appliance-pergola-card":"shutters","appliance-pergola-card-editor":"shutters","appliance-double-awning-card":"shutters","appliance-double-awning-card-editor":"shutters","appliance-awning-card":"shutters","appliance-awning-card-editor":"shutters","appliance-roof-window-card":"shutters","appliance-roof-window-card-editor":"shutters","appliance-window-card":"shutters","appliance-window-card-editor":"shutters","appliance-water-meter-card":"water-meter","appliance-water-meter-card-editor":"water-meter","appliance-gas-meter-card":"gas-meter","appliance-gas-meter-card-editor":"gas-meter","appliance-electric-meter-card":"electric-meter","appliance-electric-meter-card-editor":"electric-meter","appliance-trv-card":"trv","appliance-trv-card-editor":"trv","appliance-room-climate-card":"room-climate","appliance-room-climate-dialog":"room-climate","appliance-room-climate-card-editor":"room-climate","appliance-mailbox-card":"mailbox","appliance-mailbox-card-editor":"mailbox","appliance-smoke-detector-card":"smoke-detector","appliance-smoke-detector-card-editor":"smoke-detector","appliance-smart-lock-card":"smart-lock","appliance-smart-lock-card-editor":"smart-lock","appliance-cat-flap-card":"cat-flap","appliance-cat-flap-card-editor":"cat-flap","appliance-pet-fountain-card":"pet-fountain","appliance-pet-fountain-card-editor":"pet-fountain","appliance-soundbar-card":"soundbar","appliance-soundbar-card-editor":"soundbar","appliance-leak-detector-card":"leak-detector","appliance-leak-detector-card-editor":"leak-detector","appliance-mini-pc-card":"mini-pc","appliance-mini-pc-card-editor":"mini-pc","appliance-nas-card":"nas","appliance-nas-card-editor":"nas","appliance-tv-box-card":"tv-box","appliance-tv-box-card-editor":"tv-box","appliance-scale-card":"scale","appliance-scale-card-editor":"scale","appliance-thermo-heater-card":"thermo-heater","appliance-thermo-heater-card-editor":"thermo-heater","appliance-smart-tap-card":"water-valves","appliance-smart-tap-card-editor":"water-valves","appliance-water-valve-card":"water-valves","appliance-water-valve-card-editor":"water-valves","appliance-water-softener-card":"water-softener","appliance-water-softener-generic-card":"water-softener","appliance-water-softener-card-editor":"water-softener","appliance-camera-card":"camera","appliance-camera-card-editor":"camera","appliance-nvr-card":"camera","appliance-nvr-card-editor":"camera","appliance-poe-switch-card":"poe-switch","appliance-poe-switch-card-editor":"poe-switch","appliance-raspberry-pi-card":"raspberry-pi","appliance-raspberry-pi-card-editor":"raspberry-pi","appliance-water-filter-card":"water-filter","appliance-water-filter-card-editor":"water-filter","appliance-irrigation-card":"irrigation","appliance-irrigation-card-editor":"irrigation","appliance-led-strip-card":"led-strip","appliance-led-strip-card-editor":"led-strip","appliance-star-projector-card":"star-projector","appliance-star-projector-card-editor":"star-projector","appliance-perfume-diffuser-card":"perfume-diffuser","appliance-perfume-diffuser-card-editor":"perfume-diffuser","appliance-food-recycler-card":"food-recycler","appliance-food-recycler-card-editor":"food-recycler","appliance-rain-gauge-card":"rain-gauge","appliance-rain-gauge-card-editor":"rain-gauge","appliance-gas-cylinder-card":"gas-cylinder","appliance-gas-cylinder-card-editor":"gas-cylinder","appliance-bbq-thermometer-card":"bbq-thermometer","appliance-bbq-thermometer-card-editor":"bbq-thermometer","appliance-plant-monitor-card":"plant-monitor","appliance-plant-monitor-card-editor":"plant-monitor","appliance-co2-monitor-card":"co2-monitor","appliance-co2-monitor-card-editor":"co2-monitor","appliance-litter-box-card":"litter-box","appliance-litter-box-card-editor":"litter-box","appliance-barometer-card":"barometer","appliance-barometer-card-editor":"barometer","appliance-anemometer-card-editor":"anemometer","appliance-anemometer-card":"anemometer","appliance-weather-station-card":"weather-station","appliance-weather-station-card-editor":"weather-station","appliance-energy-monitor-card":"energy-monitor","appliance-energy-monitor-card-editor":"energy-monitor","appliance-kitchen-timer-card":"kitchen-timer","appliance-kitchen-timer-card-editor":"kitchen-timer","appliance-oven-hob-card":"oven-hob","appliance-oven-hob-card-editor":"oven-hob","appliance-weather-card":"weather","appliance-weather-card-editor":"weather","appliance-chicken-coop-card":"chicken-coop","appliance-chicken-coop-card-editor":"chicken-coop","appliance-solar-house-card":"solar-house","appliance-solar-house-card-editor":"solar-house","appliance-htpc-card":"htpc","appliance-htpc-card-editor":"htpc","appliance-humidifier-card":"humidifier","appliance-humidifier-card-editor":"humidifier","appliance-fan-heater-card":"fan-heater","appliance-fan-heater-card-editor":"fan-heater","appliance-heated-blanket-card":"heated-blanket","appliance-heated-blanket-card-editor":"heated-blanket","appliance-simple-switch-card":"simple-switch","appliance-simple-switch-card-editor":"simple-switch","appliance-inflatable-spa-card":"inflatable-spa","appliance-inflatable-spa-card-editor":"inflatable-spa","appliance-heat-meter-card":"heat-meter","appliance-heat-meter-card-editor":"heat-meter","appliance-poubelle-card-editor":"poubelle","appliance-poubelle-card":"poubelle","appliance-zigbee-coordinator-card":"zigbee-coordinator","appliance-zigbee-coordinator-card-editor":"zigbee-coordinator","appliance-gateway-card":"gateway","appliance-gateway-card-editor":"gateway","appliance-wall-tablet-card":"wall-tablet","appliance-wall-tablet-card-editor":"wall-tablet","appliance-breezer-card-editor":"breezer","appliance-breezer-card":"breezer","appliance-video-doorbell-card-editor":"video-doorbell","appliance-video-doorbell-card":"video-doorbell","appliance-toothbrush-card-editor":"toothbrush","appliance-toothbrush-card":"toothbrush","appliance-laser-engraver-card":"laser-engraver","appliance-laser-engraver-card-editor":"laser-engraver"};
   const FORM_TAGS = new Set(["appliance-aquarium-card","appliance-linky-card","appliance-battery-card","appliance-deye-pro-b-battery-card","appliance-ev-charger-card","appliance-robot-vacuum-solo-card","appliance-robot-mower-solo-card","appliance-pellet-boiler-card","appliance-water-heat-pump-card","appliance-air-water-heat-pump-card"]);
   const ALL_CHUNKS = ["aquarium","reef-aquarium","linky","battery","deye-pro-b-battery","solarbank","ev-charger","tesla","robot-vacuum","robot-mower","pellet-boiler","gas-boiler","water-heat-pump","air-water-heat-pump","heat-recovery","diesel-heater","oil-furnace","hydro-fireplace","wood-stove","gas-fireplace","tankless-water-heater","foot-massager","jacuzzi","internet-box","starlink","hue-sync-box","door-sensor","motion-sensor","alarm-keypad","air-quality","pet-feeder","portable-ac","access","sauna","pumps","pool-robot","ups","underfloor-heating","lights","shutters","water-meter","gas-meter","electric-meter","trv","room-climate","mailbox","smoke-detector","smart-lock","cat-flap","pet-fountain","soundbar","leak-detector","mini-pc","nas","tv-box","scale","thermo-heater","water-valves","water-softener","camera","poe-switch","raspberry-pi","water-filter","irrigation","led-strip","star-projector","perfume-diffuser","food-recycler","rain-gauge","gas-cylinder","bbq-thermometer","plant-monitor","co2-monitor","litter-box","barometer","anemometer","weather-station","energy-monitor","kitchen-timer","oven-hob","weather","chicken-coop","solar-house","htpc","humidifier","fan-heater","heated-blanket","simple-switch","inflatable-spa","heat-meter","poubelle","zigbee-coordinator","gateway","wall-tablet","breezer","video-doorbell","toothbrush","laser-engraver"];
@@ -13998,11 +14059,11 @@ console.info(`%c HA-APPLIANCE-CARDS %c v${VERSION} `,
   // Les cartes appelleraient des fonctions absentes (« Erreur de configuration », #990) : on le recharge à une adresse jamais vue.
   const freshHelpers = async () => {
     for (const d of [0, 800, 2500]) {
-      if (w.__acHelpers === "3841847e94fa") return;
+      if (w.__acHelpers === "478134d152f9") return;
       await new Promise((r) => setTimeout(r, d));
       try { await import(new URL(`cards/card-helpers.js?v=1.305.0&t=${Date.now()}`, base).href); } catch (e) { /* essai suivant */ }
     }
-    if (w.__acHelpers !== "3841847e94fa") console.warn("ha-appliance-electromenager-cards: card-helpers.js is out of date, clear the browser cache");
+    if (w.__acHelpers !== "478134d152f9") console.warn("ha-appliance-electromenager-cards: card-helpers.js is out of date, clear the browser cache");
   };
   const chunkPromises = new Map();
   const loadChunk = (name) => {
@@ -14134,17 +14195,30 @@ console.info(`%c HA-APPLIANCE-CARDS %c v${VERSION} `,
             constructor() {
               super();
               this._cfg = null; this._h = null; this._impl = null;
-              loadChunk(chunkName);
-              onReal(k, (Cls) => this._mount(Cls));
-              // chargement définitivement échoué : un message au lieu d'une carte vide ; un clic, le retour sur l'onglet ou le réseau relancent
-              w.addEventListener("appliance-chunk-failed", (e) => { if (e.detail === chunkName && !this._impl) this._failed(); });
-              w.addEventListener("appliance-chunk-retry", () => { if (!this._impl && this._bad) this._retry(); });
+              this._mountHandler = Cls => this._mount(Cls);
+              this._failHandler = e => { if (e.detail === chunkName && !this._impl) this._failed(); };
+              this._retryHandler = () => { if (!this._impl && this._bad) this._retry(); };
             }
+            _unsubscribe() {
+              if (!this._waiting) return;
+              this._waiting = false;
+              w.removeEventListener("appliance-chunk-failed", this._failHandler);
+              w.removeEventListener("appliance-chunk-retry", this._retryHandler);
+              const list = PENDING.get(k);
+              if (list) {
+                const index = list.indexOf(this._mountHandler);
+                if (index >= 0) list.splice(index, 1);
+                if (!list.length) PENDING.delete(k);
+              }
+            }
+            disconnectedCallback() { this._unsubscribe(); }
             _failed() {
               this._bad = true;
-              const c = document.createElement("div");
+              const c = document.createElement("button");
+              c.type = "button";
               c.style.cssText = "padding:14px 16px;border-radius:12px;background:var(--card-background-color,#222);color:var(--secondary-text-color,#999);font:13px/1.4 var(--paper-font-body1_-_font-family,sans-serif);cursor:pointer";
-              c.textContent = "⚠ " + k + " : chargement impossible. Touche pour réessayer.";
+              const lang = this._h?.locale?.language || this._h?.language || navigator.language;
+              c.textContent = k + " — " + retryLabels[w.applianceResolveLanguage(retryLabels, lang)];
               c.addEventListener("click", () => this._retry());
               this.replaceChildren(c);
             }
@@ -14157,6 +14231,15 @@ console.info(`%c HA-APPLIANCE-CARDS %c v${VERSION} `,
               loadChunk(chunkName);
             }
             connectedCallback() {
+              if (!this._impl) {
+                if (REAL[k]) return this._mount(REAL[k]);
+                this._waiting = true;
+                w.addEventListener("appliance-chunk-failed", this._failHandler);
+                w.addEventListener("appliance-chunk-retry", this._retryHandler);
+                onReal(k, this._mountHandler);
+                loadChunk(chunkName);
+                return;
+              }
               if (this._impl && this._impl.parentNode !== this) {
                 this.style.display = "block";
                 this.style.height = "100%";
@@ -14164,6 +14247,8 @@ console.info(`%c HA-APPLIANCE-CARDS %c v${VERSION} `,
               }
             }
             _mount(Cls) {
+              this._unsubscribe();
+              this._bad = false;
               if (!this._impl) this._impl = new Cls();
               if (this.isConnected && this._impl.parentNode !== this) {
                 this.style.display = "block";

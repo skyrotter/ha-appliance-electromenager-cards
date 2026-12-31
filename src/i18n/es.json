@@ -1,4 +1,7 @@
 {
+  "loader": {
+    "retry": "Error de carga. Reintentar"
+  },
   "common": {
     "wm_weighing": "Pesando la carga",
     "wm_detergent": "Midiendo el detergente",

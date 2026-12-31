@@ -1,4 +1,7 @@
 {
+  "loader": {
+    "retry": "A betöltés sikertelen. Újra"
+  },
   "common": {
     "wm_weighing": "Ruhák mérése",
     "wm_detergent": "Mosószer adagolása",

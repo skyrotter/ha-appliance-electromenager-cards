@@ -1,4 +1,7 @@
 {
+  "loader": {
+    "retry": "Yükleme başarısız. Tekrar dene"
+  },
   "common": {
     "wm_weighing": "Çamaşır tartılıyor",
     "wm_detergent": "Deterjan ölçülüyor",
