@@ -9,6 +9,8 @@ A wall-mounted bathroom extractor: white square front with a wavy top edge, roun
 - **Single-flow VMC with two switches** (one for low speed, one for high speed): set `switch_low` and `switch_high`. The state follows them (high on = high speed, low on = low speed, none = off) and two **Low speed / High speed** buttons appear under the card. Turning one speed on turns the other off, and a second click on the active speed turns it off. Either option can be used alone. `show_modes: false` hides the buttons.
 - With a `fan` entity as `entity`: `preset_mode` (boost, high… / low, eco, auto…) or `percentage` (above 60 % = high speed) sets the speed.
 
+`device`: choose the device (or several) and the card finds the entities by itself: `power`, `energy`, `cost`, `humidity`, `entity`. Never filled by itself, because it can switch, open or restart something: `switch`, `switch_low`, `switch_high`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 ```yaml
 type: custom:appliance-vmc-card
 power: sensor.vmc_plug_power

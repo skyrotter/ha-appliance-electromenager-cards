@@ -11,6 +11,8 @@
 - `switch` (optional): the **smart plug of the PC** (`switch`, `input_boolean`, `light`). The power button then drives the plug: it stays usable when the player is unavailable (PC cut), lights up when the plug is on, and asks for a confirmation before cutting the plug while the PC is on. Without `switch`, the button controls the media player (`turn_on` / `turn_off`) as before.
 - Options: `entity` (the `media_player`), `entity_power`, `switch`, `show_poster`, `show_seek`, `show_volume`, `show_source`, `show_status`.
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_power`, `entity`. Never filled by itself, because it can switch, open or restart something: `switch`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 ```yaml
 type: custom:appliance-htpc-card
 name: Home theater

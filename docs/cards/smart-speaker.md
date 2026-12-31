@@ -31,6 +31,8 @@ States and animations:
 
 The card reads a **`media_player`** entity (Alexa Media Player, Google Cast, Sonos…): state, `volume_level`, `is_volume_muted`, `app_name` (or `source`), `media_artist` and `media_title`. Without a media player, a smart plug (`power`) works too: playing above `threshold` (**3 W**), idle above `standby_threshold` (**0.5 W**).
 
+`device`: choose the device (or several) and the card finds the entities by itself: `power`, `energy`, `cost`, `entity`. Never filled by itself, because it can switch, open or restart something: `switch`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 ```yaml
 type: custom:appliance-smart-speaker-card
 entity: media_player.living_room_speaker

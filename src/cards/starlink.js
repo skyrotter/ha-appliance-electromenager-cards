@@ -182,6 +182,15 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}.compact .head{fl
 
   const Base = window.ApplianceStandaloneBase || HTMLElement;
   class ApplianceStarlinkCard extends Base {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        _: 'power energy', entity_connected: 'binary_sensor@connectivity', entity_obstructed: 'binary_sensor:currently_obstructed', entity_heating: 'binary_sensor:heating',
+        entity_sleep: 'binary_sensor:power_save_idle', entity_download_speed: 'sensor:downlink_throughput', entity_upload_speed: 'sensor:uplink_throughput', entity_ping: 'sensor:ping',
+        entity_ping_drop: 'sensor:ping_drop_rate', entity_signal: 'sensor:signal_quality', entity_downloaded: 'sensor:download', entity_uploaded: 'sensor:upload',
+        entity_last_boot: 'sensor:last_restart|last_boot_time|last_boot;sensor@uptime', entity_azimuth: 'sensor:azimuth', entity_elevation: 'sensor:elevation',
+      };
+    }
     get _config() { return this._c; }
     static getConfigElement() { return document.createElement(TAG + '-editor'); }
     static getStubConfig(hass) {
@@ -377,6 +386,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}.compact .head{fl
       const BIN = ['binary_sensor', 'sensor', 'input_boolean', 'switch'];
       this._form.hass = this._hass; this._form.data = { model: 'standard', style: 'drawing', ...this._c };
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         { type: 'grid', name: '', schema: [sel('model', MODELS), sel('style', ['drawing', 'photo'])] },
         ent('entity_connected', BIN), ent('entity_obstructed', BIN), ent('entity_heating', BIN), ent('entity_sleep', BIN),
@@ -395,6 +405,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}.compact .head{fl
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('compact', false), bool('show_status'), bool('show_trend'), bool('show_controls'), ...TILES.map(([, , o]) => bool(o)), bool('animations')] },
       ];
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => { const l = window.applianceLang(T, this._c, this._hass); return T[l]?.[`f_${s.name}`] ?? T.en[`f_${s.name}`] ?? window.applianceEditorLabel(s.name, this._hass); };
     }
   }

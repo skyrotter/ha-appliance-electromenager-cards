@@ -12,6 +12,8 @@ States and animations (from the smart plug power):
 
 Vorwerk has no Home Assistant integration that reports the machine state, so the card reads the **plug power**: off below `standby_threshold` (**0.5 W**), standby up to `threshold` (**15 W**), mixing above, turbo above `turbo_threshold` (**250 W**), heating above `heat_threshold` (**650 W**). **Heating or cooking?** While it heats up, the element stays on (high power all the time): *heating*. Once the temperature is reached, the element switches off and on to hold it (high and low power in turn): *cooking*, as long as this alternation lasts (90 s window). The heating element draws 600 to 1000 W, the motor 20 to 80 W at speeds 1–4 and up to about 500 W in turbo: adjust the thresholds to your plug if needed.
 
+`device`: choose the device (or several) and the card finds the entities by itself: `power`, `energy`, `cost`. Never filled by itself, because it can switch, open or restart something: `switch`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 ```yaml
 type: custom:appliance-thermomix-card
 model: tm6                          # tm6 (default) or tm7

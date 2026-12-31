@@ -184,6 +184,12 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
   };
 
   class ApplianceReefAquariumCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        _: 'power energy temperature', entity_light: 'light+all', entity_ph: 'sensor@ph', entity_orp: 'sensor:orp|redox_potential|oxydo_reduction_potential',
+      };
+    }
     get _config() { return this._c; }
     static getConfigElement() { return document.createElement(TAG + '-editor'); }
     static getStubConfig(hass) {
@@ -329,6 +335,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const rng = (k) => [{ name: `${k}_min`, selector: { number: { mode: 'box', step: 'any' } } }, { name: `${k}_max`, selector: { number: { mode: 'box', step: 'any' } } }];
       this._form.hass = this._hass; this._form.data = { ...this._c };
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } }, { name: 'labels', selector: { object: {} } },
         { name: 'lights', default: 3, selector: { number: { min: 1, max: 3, step: 1, mode: 'slider' } } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
@@ -347,6 +354,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_status'), bool('compact', false), bool('show_buttons'), bool('show_gear'), bool('animations'), ...PARAMS.map(([k]) => bool(`show_${k}`))] },
       ];
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => { const l = window.applianceLang(T, this._c, this._hass); return T[l][`f_${s.name}`] ?? T.en[`f_${s.name}`] ?? window.applianceEditorLabel(s.name, this._hass); };
     }
   }

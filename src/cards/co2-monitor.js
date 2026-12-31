@@ -158,6 +158,12 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
   const COLS = { good: '#2fd27a', moderate: '#ffb300', poor: '#ff4d3d' };
 
   class ApplianceCo2MonitorCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        _: 'temperature humidity battery', entity_co2: 'sensor@carbon_dioxide', entity_pressure: 'sensor@atmospheric_pressure;sensor@pressure',
+      };
+    }
     get _config() { return this._c; }
     static getConfigElement() { return document.createElement(TAG + '-editor'); }
     static getStubConfig(hass) {
@@ -283,6 +289,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const tr = { ...T.en, ...T[window.applianceLang(T, this._c, this._hass)] }; // repli par clé sur l'anglais
       this._form.hass = this._hass; this._form.data = { ...this._c };
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         { name: 'model', selector: { select: { mode: 'dropdown', options: MODELS.map((value) => ({ value, label: tr[`model_${value}`] || value })) } } },
         { name: 'labels', selector: { object: {} } },
@@ -298,6 +305,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('compact', false), bool('show_status'), ...TILES.map(([, , o]) => bool(o)), bool('animations')] },
       ];
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => tr[`f_${s.name}`] || window.applianceEditorLabel(s.name, this._hass);
     }
   }

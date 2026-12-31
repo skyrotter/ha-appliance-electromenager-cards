@@ -14,6 +14,8 @@ Buttons: Wi-Fi on/off (`entity_wifi`) and restart (`entity_reboot`, with confirm
 
 ## Options
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity`, `entity_download`, `entity_upload`, `entity_devices`, `entity_ping`, `entity_wan_ip`, `entity_uptime`, `entity_cpu`, `entity_memory`, `entity_cpu_temp`, `entity_data_received`, `entity_data_sent`. Never filled by itself, because it can switch, open or restart something: `entity_wifi`, `entity_wifi_24` to `entity_wifi_6`, `entity_wifi_guest`, `entity_wifi_iot`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 - `entity`: connection state (binary_sensor, sensor, device_tracker…). Without it, the box is online as soon as a throughput is readable
 - `entity_download`, `entity_upload` (sensors, Mb/s, kB/s, MB/s…), `entity_devices` (sensor), `entity_wifi` (switch), `entity_reboot` (button)
 - `entity_ping` (sensor, ms), `entity_wan_ip` (sensor, text), `entity_uptime` (sensor in seconds, minutes, hours or days, or a `timestamp` sensor holding the last boot), `entity_cpu` and `entity_memory` (sensors, %), `entity_cpu_temp` (sensor, °C), `entity_signal` (sensor, dBm or %), `entity_data_received` and `entity_data_sent` (data totals, e.g. GB): extra tiles, shown only when the entity is set

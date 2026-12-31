@@ -10,6 +10,8 @@ With the [Dreame SF25 Waste Disposer](https://github.com/maestrea76/HA-Dreame-SF
 
 ## Options
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_power`, `entity_energy`, `entity_temperature`, `entity_humidity`, `entity_status`, `entity_running`, `entity_program`, `entity_time`, `entity_error`, `entity_lid`, `entity_filter`, `entity_filter_days`, `entity_child_lock`, `entity_silent`. Never filled by itself, because it can switch, open or restart something: `entity_pause`, `entity_resume`, `entity_wake`, `entity_open`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 All entities are optional, but the card needs at least `entity_status`, `entity_running` or `entity_power`.
 
 - `entity_status`: text sensor with the state. Words such as grinding, drying, cleaning, cooling, paused, finished, standby, sleeping (or suspended) or error are recognised (also in French, partly in German)

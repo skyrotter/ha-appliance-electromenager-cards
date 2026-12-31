@@ -404,6 +404,12 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
   const UPS_TILES = [['charge', 'mdi:battery', 'charge', '%', 0], ['runtime', 'mdi:timer-sand', 'runtime'], ['power', 'mdi:flash', 'power', 'W', 0], ['input', 'mdi:power-plug', 'input_voltage', 'V', 0], ['output', 'mdi:sine-wave', 'output_voltage', 'V', 0], ['bypass', 'mdi:debug-step-over', 'bypass_voltage', 'V', 0], ['output_current', 'mdi:current-ac', 'output_current', 'A', 1], ['power_factor', 'mdi:angle-acute', 'power_factor', '', 2]];
 
   class ApplianceSwitchPoeCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        entity_voltage: 'sensor@voltage+one',
+      };
+    }
     get _config() { return this._c; }
     static getConfigElement() { return document.createElement(TAG + '-editor'); }
     static getStubConfig(hass) {
@@ -675,6 +681,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const bool = (name, def = true) => ({ name, selector: { boolean: {} }, default: def });
       this._form.hass = this._hass; this._form.data = { ...this._c };
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } }, { name: 'labels', selector: { object: {} } },
         { name: 'model', default: 'gps208', selector: { select: { mode: 'dropdown', options: Object.entries(MODELS).map(([value, m]) => ({ value, label: `${m.label} (${[[m.poe, 'PoE'], [m.lan, 'LAN'], [(m.sfp || 0) - (m.q || 0), 'SFP'], [m.q, 'QSFP']].filter(([n]) => n > 0).map((p) => p.join(' ')).join(' + ')})` })) } } },
         { name: 'prefix', selector: { text: {} } },
@@ -691,6 +698,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_status'), bool('compact', false), bool('animations'), bool('show_total'), bool('show_voltage'), bool('show_poe'), bool('show_links')] },
       ];
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => { const l = window.applianceLang(T, this._c, this._hass); return T[l][`f_${s.name}`] ?? T.en[`f_${s.name}`] ?? window.applianceEditorLabel(s.name, this._hass); };
     }
   }

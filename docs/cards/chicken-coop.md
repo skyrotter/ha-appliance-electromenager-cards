@@ -11,6 +11,8 @@
 - **Temperature and humidity** (`entity_temperature`, `entity_humidity`): tiles, and the small sensor drawn on the wall shows the temperature. Alert above `humidity_high` (80 % by default). Snow covers the ground, the roof and the run near freezing, with falling snowflakes, and icicles hang from the roof below 0 °C.
 - Each tile can be hidden (`show_temp`, `show_hum`, `show_heater`, `show_waterer`, `show_door`, `show_spare`), `show_buttons: false` hides the buttons. `animations`, `illustration_size`, `transparent`, `language` as usual.
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_temperature`, `entity_humidity`, `entity_door`. Here the main entity can be the cover of that device, since the card is about it. Never filled by itself, because it can switch, open or restart something: `entity_heater`, `entity_waterer`, `entity_spare`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 ```yaml
 type: custom:appliance-chicken-coop-card
 name: Chicken coop

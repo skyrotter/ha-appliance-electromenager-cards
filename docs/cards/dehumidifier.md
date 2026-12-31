@@ -8,6 +8,8 @@ States:
 - **Tank full**: `tank_full` sensor on (or a state such as `full` / `plein`). The tank is drawn full, the drop icon blinks and the card shows "Empty the tank".
 - **Off**: entity or `switch` off, or 0 W.
 
+`device`: choose the device (or several) and the card finds the entities by itself: `power`, `energy`, `cost`, `humidity`, `temperature`, `entity`, `tank_full`. Never filled by itself, because it can switch, open or restart something: `switch`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 ```yaml
 type: custom:appliance-dehumidifier-card
 entity: humidifier.dehumidifier          # optional: on/off, action, current humidity, target, mode

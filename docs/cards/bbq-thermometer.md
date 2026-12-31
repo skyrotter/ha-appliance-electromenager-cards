@@ -6,6 +6,8 @@
 
 Every entity is optional; give a probe with `entity` (one probe) or `probes` (up to 4):
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_battery`, `entity_signal`, `entity`, `entity_ambient`, `entity_time`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 | Option | What it does |
 |---|---|
 | `entity` + `target` | the probe temperature and its target (a number, or an entity such as an `input_number`) |

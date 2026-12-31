@@ -997,6 +997,20 @@ ${AIR.css}${UFR.dead}.dead .ufd *,.dead .desk .port .led{opacity:0!important;ani
   const list = (v) => (Array.isArray(v) ? v : v == null || v === '' ? [] : [v]);
 
   class ApplianceInternetBoxCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        entity: 'binary_sensor:is_connected|wan_status;binary_sensor@connectivity+one',
+        entity_download: 'sensor@data_rate:rate_down|kb_s_received|download_speed|current_download_rate|down_stream|downlink_bandwidth!max|link|limit',
+        entity_upload: 'sensor@data_rate:rate_up|kb_s_sent|upload_speed|current_upload_rate|up_stream|uplink_bandwidth!max|link|limit',
+        entity_devices: 'sensor:devices_connected|wifi_clients_connected|device_clients', entity_ping: 'sensor:average_ping|wan_latency',
+        entity_wan_ip: 'sensor:ipv4|external_ip|external_ipv4|wan_ip_address', entity_uptime: 'sensor:connection_uptime|last_boot|sys_uptime|uptime;sensor@uptime',
+        entity_cpu: 'sensor:cpu_usage|sys_cpu_usage|cpu_utilization|cpu_load|device_cpu_utilization',
+        entity_memory: 'sensor:memory_usage|sys_memory_usage|memory_utilization|mem_usage|device_memory_utilization', entity_cpu_temp: 'sensor@temperature:cpu_temperature',
+        entity_data_received: 'sensor@data_size:gb_received|total_download|download!today|yesterday|week|month|current|day',
+        entity_data_sent: 'sensor@data_size:gb_sent|total_upload|upload!today|yesterday|week|month|current|day',
+      };
+    }
     get _config() { return this._c; }
     static getConfigElement() { return document.createElement(TAG + '-editor'); }
     static getStubConfig(hass) {
@@ -1022,9 +1036,17 @@ ${AIR.css}${UFR.dead}.dead .ufd *,.dead .desk .port .led{opacity:0!important;ani
     // airMAX radio: one of its entities is enough, the others are those of the same device. That entity is no state of its own
     _find(h) {
       if (!this._own || !h || this._reg === h.entities || !MODELS[modelKey(this._own.model)].air) return;
-      const own = this._own, first = [own.entity, ...Object.keys(own).filter((k) => /^entity_/.test(k)).map((k) => own[k])].find((i) => AIR.find(h, i)), got = first && AIR.find(h, first);
+      const own = this._own, raw = this._dvIn || own, devices = Array.isArray(own.device) ? own.device : own.device ? [own.device] : [];
+      // The generic picker may not know airOS-specific sensor keys; use the selected device only as a discovery anchor.
+      const selected = devices.flatMap((d) => Object.values(h.entities || {}).filter((e) => e && e.device_id === d && e.platform === 'airos' && !e.hidden && !e.hidden_by && !e.disabled_by)).map((e) => e.entity_id)[0];
+      const first = [own.entity, ...Object.keys(own).filter((k) => /^entity_/.test(k)).map((k) => own[k]), selected].find((i) => AIR.find(h, i)), got = first && AIR.find(h, first);
       this._reg = h.entities; if (!got) return;
       const c = { ...got, ...Object.fromEntries(Object.entries(own).filter(([k, v]) => !/^entity/.test(k) || (v != null && v !== ''))) };
+      if (devices.length) {
+        // Device selection alone must not enable a restart button; preserve raw opt-out values (the generic resolver removes them).
+        if (!raw.entity_reboot) delete c.entity_reboot;
+        Object.entries(raw).forEach(([k, v]) => { if (/^entity/.test(k) && (v === false || v === null)) delete c[k]; });
+      }
       if (AIR.find(h, own.entity)) { this._tap = own.entity; delete c.entity; }
       this._c = this._watch = c; this._built = false;
     }
@@ -1424,12 +1446,14 @@ ${m.uf ? '        <div class="udr hide" id="ibports"></div><div class="udp hide"
       const model = { name: 'model', selector: { select: { mode: 'dropdown', options: Object.entries(MODELS).map(([value, m]) => ({ value, label: m.label })) } } };
       // airMAX radio: one entity is enough, the others are there to replace what the card finds
       if (air) this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } }, model, ...(side ? [{ name: 'view', selector: { select: { mode: 'dropdown', options: ['front', 'side'].map((value) => ({ value, label: this._own('v_' + value, '') })) } } }] : []), ent('entity'),
         { type: 'expandable', name: '', title: this._own('more', ''), flatten: true, schema: [ent('entity_link'), ent('entity_signal', 'sensor'), ...Object.keys(AIR.KEYS).map((k) => ent('entity_' + k, AIR.TAGS[k] ? 'binary_sensor' : 'sensor')), ent('entity_firmware', 'update'), ent('entity_reboot', 'button'), { name: 'max_speed', selector: { number: { min: 10, max: 10000, step: 10, mode: 'box', unit_of_measurement: 'Mb/s' } } }] },
         { name: 'labels', selector: { object: {} } }, { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } }, { name: 'transparent', selector: { boolean: {} } }, ...window.applianceTileFields(this._hass), { name: 'extra_tiles', selector: { object: {} } }, ...(window.applianceControlFields || []), ...window.applianceActionFields, window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_status'), bool('compact', false), bool('show_controls'), bool('animations')] },
       ];
       else this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         model,
         { name: 'illustration', selector: { select: { mode: 'dropdown', options: [{ value: 'photo', label: 'Photo' }, { value: 'svg', label: 'SVG' }] } } },
@@ -1448,6 +1472,7 @@ ${m.uf ? '        <div class="udr hide" id="ibports"></div><div class="udp hide"
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_status'), bool('compact', false), bool('show_controls'), bool('show_download'), bool('show_upload'), bool('show_devices'), bool('show_wifi'), bool('show_ping'), bool('show_wan_ip'), bool('show_uptime'), bool('show_cpu'), bool('show_memory'), bool('show_cpu_temp'), bool('show_signal'), bool('show_data_received'), bool('show_data_sent'), bool('animations')] },
       ];
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => rack && this._own(s.name) || air && /^(entity|view)/.test(s.name) && this._own(s.name === 'entity' ? 'air_entity' : s.name.replace(/^entity_/, ''), '') || window.applianceEditorLabel(s.name === 'model' ? 'internet_box_model' : s.name, this._hass);
     }
   }

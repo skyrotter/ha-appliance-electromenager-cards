@@ -47,6 +47,8 @@ The entity names above are examples: use the ones of your integration.
 
 ## Options
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_temperature`, `entity_soc`, `entity_power`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 | Option | Default | Description |
 |---|---|---|
 | `count` | `1` | Number of modules (1 to 8, on two columns above 4). A longer list of sensors adds the missing modules |

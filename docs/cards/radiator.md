@@ -11,6 +11,8 @@ A wall-mounted inertia radiator with six wide vertical elements and its control 
 - **Humidity** (`humidity`): a humidity sensor adds a tile. Without it, the `current_humidity` of the `climate` entity is used when the thermostat provides it.
 - Works with a `climate` entity (current/target temperature, `hvac_action`, `preset_mode`), a pilot-wire mode entity, or simply a power sensor (above `threshold`, 50 W = heating).
 
+`device`: choose the device (or several) and the card finds the entities by itself: `power`, `energy`, `cost`, `temperature`, `humidity`, `entity`, `window`. Never filled by itself, because it can switch, open or restart something: `switch`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 ```yaml
 type: custom:appliance-radiator-card
 style: baseboard                       # inertia (default), convector, baseboard, convector_photo or baseboard_photo

@@ -14,6 +14,8 @@ Remote buttons (only those the entity supports): power, home (with `entity_remot
 
 ## Options
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_power`, `entity`, `entity_remote`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 - `entity` (media_player), `model`, `entity_remote` (remote entity), `entity_power` (W)
 - `volume_step` (default 0.05)
 - `animations` (default true)

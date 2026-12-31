@@ -210,6 +210,14 @@ svg{display:block;flex:0 1 calc(130px * var(--illus-scale,1));width:calc(130px *
   const RE_PAUSE = /pause|idle|away|vacation|holiday|standby|absence|urlaub|veille|hors.?gel/i;
 
   class ApplianceThermoHeaterCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        _: 'power energy', entity: 'water_heater;climate', entity_temp: 'sensor:dhw_top_temperature|tank_temperature|tank_water_temperature|temperature_top',
+        entity_temp_bottom: 'sensor:dhw_bottom_temperature|temperature_low', hot_water_level: 'sensor:available_hot_water|hot_water_availability', hot_water_volume: 'sensor:v40_min',
+        entity_pump: 'binary_sensor:compressor',
+      };
+    }
     get _config() { return this._c; }
     static getConfigElement() { return document.createElement(TAG + '-editor'); }
     static getStubConfig(hass) {
@@ -480,6 +488,7 @@ svg{display:block;flex:0 1 calc(130px * var(--illus-scale,1));width:calc(130px *
       this._form.hass = this._hass;
       this._form.data = this._c;
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: '', label: 'Ariston Nuos (dessin / drawing)' }, { value: 'atlantic_explorer_v5', label: 'Atlantic Explorer V5 200 L (photo)' }, { value: 'thermor_aeromax_split', label: 'Thermor Aéromax Split (photo)' }, ...(window.applianceLgForm ? window.applianceLgForm('thermo_heater')[0].selector.select.options.slice(1) : [])] } } },
         ...(window.applianceLgForm ? window.applianceLgForm('thermo_heater').slice(1) : []),
@@ -504,6 +513,7 @@ svg{display:block;flex:0 1 calc(130px * var(--illus-scale,1));width:calc(130px *
         { name: 'lcd_value', selector: { select: { mode: 'dropdown', options: [{ value: 'current', label: window.applianceEditorLabel('lcd_value_current', this._hass) }, { value: 'target', label: window.applianceEditorLabel('lcd_value_target', this._hass) }] } } },
         { type: 'grid', name: '', schema: [bool('lcd_big', false), bool('show_status'), bool('show_energy'), bool('show_power'), bool('show_mode'), bool('show_temp'), bool('show_bottom'), bool('show_room'), bool('show_target'), bool('show_reserve'), bool('show_volume'), bool('show_cycle'), bool('animations')] },
       ];
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => window.applianceEditorLabel(s.name, this._hass);
     }
   }

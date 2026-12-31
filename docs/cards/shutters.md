@@ -143,6 +143,8 @@ For a window or a door that only has opening sensors, with a drawing in PVC (doo
 
 ## Options
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_power`, `entity` (roller shutter, venetian blind, swing shutter); `entity_power`, `entity`, `entity_rain`, `entity_wind` (pergola); `entity_power`, `entity`, `entity_rain` (roof window); `entity_power`, `entity`, `entity_rain`, `entity_wind`, `entity_lux`, `entity_temperature` (awning, double awning). Here the main entity can be the cover of that device, since the card is about it. Never filled by itself, because it can switch, open or restart something: `entity_open`, `entity_close`, `entity_stop`, `entity_half`, `entity_blind`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 - `entity` (cover)
 - `entity_open`, `entity_close`, `entity_stop` (**independent devices** for the Open / Close / Stop buttons: a `button`, `input_button`, `script`, `switch`, `scene` or `cover`, one per command; they replace the `cover` service calls, and `entity` becomes optional). With only these commands and no `cover` nor sensor, the card cannot know the real state: it **assumes** the state of the last command sent from the card (remembered in the browser) and never greys the buttons
 - `entity_half`, `half_position` (**half-open** button: `entity_half` is a button / script that goes to the half-open position; or `half_position` (1-99 %) sends `cover.set_cover_position` to that value, for a cover that can go to a position; the button is lit when the shutter is at that position and hidden when neither is set)

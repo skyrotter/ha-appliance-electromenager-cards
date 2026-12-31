@@ -9,6 +9,8 @@ Illustrations chosen with `style`: `filtre` (drip coffee maker with glass carafe
 - **Ready** (pods / espresso, same power range): green LEDs, display `READY`.
 - Designed for a smart plug (power + energy). If your keep-warm plate draws more than 300 W, raise `threshold`.
 
+`device`: choose the device (or several) and the card finds the entities by itself: `power`, `energy`, `cost`. Never filled by itself, because it can switch, open or restart something: `switch`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 ```yaml
 type: custom:appliance-coffee-maker-card
 style: dosette                 # filtre | dosette | expresso | e61 | latte | eletta_explore

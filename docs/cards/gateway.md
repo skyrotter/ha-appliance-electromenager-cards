@@ -28,3 +28,32 @@ entity_update: update.tahoma_switch_firmware
 ```
 
 [← All cards](../../README.md#the-cards)
+
+## Ring range extenders and lighting bridge
+
+Their only main entity is the *Info* sensor of [ring-mqtt](https://github.com/tsightler/ring-mqtt): set it as `entity`.
+
+| `model` | Ring product |
+|---|---|
+| `ring_extender_2` | Alarm Range Extender (2nd Gen) |
+| `ring_extender_1` | Alarm Range Extender (1st Gen) |
+| `ring_bridge_2` | Smart Lighting Bridge (2nd Gen) |
+
+```yaml
+type: custom:appliance-gateway-card
+model: ring_extender_2
+entity: sensor.landing_extender_info
+entity_info: sensor.landing_extender_info   # charging battery
+entity_battery: sensor.landing_extender_battery
+entity_tamper: binary_sensor.landing_extender_tamper
+```
+
+| State | On the drawing |
+|---|---|
+| ok | blue waves on both sides; lit: green ring (extender 2nd Gen), blue ring (1st Gen), green and blue LED (bridge) |
+| mains failed (`acStatus: error`, extenders) | shorter waves in orange, orange light ring, plug crossed out |
+| connection lost (`commStatus: error`) | dotted red waves, red light ring (extenders); green LED off and blue LED flashing slowly (bridge) |
+| `entity_battery` | battery filled to its level: green, orange below 50 %, red and blinking when low, with a bolt while it charges (`batteryStatus` of `entity_info`) |
+| `entity_tamper` | closed case in green, open case in red and blinking when the device was opened or removed |
+
+An entity that is `unknown` shows its sign with a question mark, an `unavailable` one with a red cross, and the device turns grey when its main entity gives nothing. The signs only show for the entities you set. The device never moves or changes size with a state.

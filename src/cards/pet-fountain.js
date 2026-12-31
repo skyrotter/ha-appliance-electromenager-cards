@@ -141,6 +141,13 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
     ['clean', 'mdi:broom', 'show_clean'], ['power', 'mdi:flash', 'show_power'], ['battery', 'mdi:battery', 'show_battery']];
 
   class AppliancePetFountainCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        _: 'battery power', entity: 'binary_sensor:water_pump_running', entity_low_water: 'binary_sensor:lack_warning|water_lacks|clean_water_tank_low', entity_filter: 'sensor:filter_percent',
+        entity_drinking: 'binary_sensor:pet_detected', entity_mode: 'select:working_mode', entity_light: 'light+one',
+      };
+    }
 
     // config exposée sous le nom standard : card-mod (findConfig) lit node.config / node._config
     get _config() { return this._c; }
@@ -375,6 +382,7 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
       this._form.hass = this._hass;
       this._form.data = this._c;
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
@@ -405,6 +413,7 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_status'), bool('show_buttons'), bool('show_level'), bool('show_filter'), bool('show_today'), bool('show_drink'), bool('show_clean'), bool('show_power'), bool('show_battery'), bool('animations')] },
       ];
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => window.applianceEditorLabel(s.name, this._hass);
     }
   }

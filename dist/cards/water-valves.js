@@ -178,6 +178,19 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     moisture: 'mdi:water-percent', position: 'mdi:valve', pressure: 'mdi:gauge', temperature: 'mdi:thermometer', power: 'mdi:flash', cost: 'mdi:cash', battery: 'mdi:battery', signal: 'mdi:signal', mode: 'mdi:cog' };
 
   class Base extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        _: 'battery signal temperature power cost', entity: 'valve+own;$relay',
+        entity_flow: 'sensor@volume_flow_rate:flow_statistics_current|water_flow_rate|current_flow_rate;sensor@volume_flow_rate!peak|max+one', entity_volume: 'sensor@water:water_once',
+        entity_today: 'sensor@water:today|water_used_today|daily_consumption|daily_usage|daily_total_water_use',
+        entity_total: 'sensor@water:flow_statistics_overall|water_total|water_consumption|water_meter_volume',
+        entity_remaining: 'sensor:remaining_open_timestamp|remaining_watering_timestamp|watering_time!active|total|last', entity_duration: 'number:manual_watering_time|irrigation_duration',
+        entity_next: 'sensor:next_cycle', entity_pressure: 'sensor@pressure+one', entity_leak: 'binary_sensor@moisture!rain|rainsensor+all;binary_sensor:leak|water_leak|water_detected+all',
+        entity_fault: 'binary_sensor@problem:valve_fault_general_fault|valve_fault_blocked|valve_fault_leaking+all',
+        ...(this.META && this.META.rain ? { entity_rain: 'binary_sensor:rain_sensor|rain|rainsensor+all', entity_moisture: 'sensor@moisture+one' } : { entity_position: 'sensor:valve_position' }),
+      };
+    }
     get _config() { return this._c; }
     static getConfigElement() { return document.createElement(this.META.tag + '-editor'); }
     static getStubConfig(hass) {
@@ -416,6 +429,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       ['entity_battery', 'entity_leak', 'entity_fault', 'entity_rain'].forEach((k) => { if (data[k] != null && !Array.isArray(data[k])) data[k] = list(data[k]); });
       this._form.hass = this._hass; this._form.data = data;
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
@@ -447,6 +461,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         window.applianceLanguageField(m.T),
         { type: 'grid', name: '', schema: [bool('show_status'), bool('compact', false), bool('show_buttons'), ...m.tiles.map((k) => bool('show_' + k)), bool('animations')] },
       ].filter(Boolean);
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => window.applianceEditorLabel(s.name, this._hass);
     }
   }

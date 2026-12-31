@@ -18,6 +18,8 @@ Six looks (`model`): `room` (default, the room scene above) and five cut-out det
 - **Battery** (optional): a `sensor` in % or a low-battery `binary_sensor`; a battery pictogram blinks below `battery_low`.
 - **Light** and **temperature** (optional): extra tiles.
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_battery`, `entity_temperature`, `entity`, `entity_illuminance`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 ```yaml
 type: custom:appliance-motion-sensor-card
 model: room                                          # room (default), aqara, luminea, wall, radar or ceiling
@@ -97,3 +99,37 @@ indicators:
 Options: `model`, `indicators`, `background_image`, `name`, `labels`, `illustration_size`, `transparent`, `tap_action` / `hold_action`, `language`, `show_status`, `show_battery`, `show_since`, `show_lux`, `show_temp`, `animations`.
 
 [← All cards](../../README.md#the-cards)
+
+## Ring motion and glass break sensors
+
+`model` draws a sensor of Ring Alarm or Ring Smart Lighting, with the states of [ring-mqtt](https://github.com/tsightler/ring-mqtt).
+
+| `model` | Ring product | `finish` (the first one is the default) |
+|---|---|---|
+| `ring_motion_2` | Alarm Motion Detector (2nd Gen) | white |
+| `ring_motion_1` | Alarm Motion Detector (1st Gen) | white |
+| `ring_glass_break` | Alarm Glass Break Sensor | white |
+| `ring_light_motion` | Smart Lighting Motion Sensor | `white`, `black` |
+| `ring_mailbox` | Mailbox Sensor | `white`, `black` |
+
+```yaml
+type: custom:appliance-motion-sensor-card
+model: ring_motion_2
+entity: binary_sensor.landing_motion
+entity_battery: sensor.landing_motion_battery
+entity_tamper: binary_sensor.landing_motion_tamper
+entity_info: sensor.landing_motion_info
+```
+
+| State | On the drawing |
+|---|---|
+| motion | lens in red with waves and a glow; a letter below the mailbox sensor |
+| recent motion (`recent_minutes`) | lens in blue |
+| glass break | the pane behind the sensor cracks, red centre and glow |
+| `entity_battery` | battery filled to its level: green, orange below 50 %, red and blinking when low, with a bolt while it charges (`batteryStatus` of `entity_info`) |
+| `entity_tamper` | closed case in green, open case in red and blinking when the device was opened or removed |
+| `entity_info` | *Info* sensor of ring-mqtt: radio waves in green, red and crossed out when the connection is lost |
+| `entity_bypass` | bypass mode when arming: shield in green (*Never*), half filled orange (*Faulted*), red and crossed out (*Always*). Alarm sensors only |
+| `entity_chirp` | chirp tone of the base station: crossed out note (*Disabled*), or one sign for each of the ten tones. Alarm sensors only |
+
+An entity that is `unknown` shows its sign with a question mark, an `unavailable` one with a red cross, and the device turns grey when its main entity gives nothing. The signs only show for the entities you set. The device never moves or changes size with a state.

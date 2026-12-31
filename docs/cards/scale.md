@@ -12,6 +12,8 @@ BMI comes from `entity_bmi`, or is computed from the weight and `height` (cm). T
 
 ## Options
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_battery`, `entity_weight`, `entity_fat_ratio`, `entity_fat_mass`, `entity_muscle_mass`, `entity_bone_mass`, `entity_hydration`, `entity_visceral_fat`, `entity_heart_pulse`, `entity_weight_goal`, `entity_bmi`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 - `entity_weight` (kg or lb)
 - `entity_fat_ratio` (%), `entity_fat_mass`, `entity_muscle_mass`, `entity_bone_mass`, `entity_hydration`, `entity_visceral_fat`, `entity_heart_pulse`
 - `entity_weight_goal`, `entity_bmi`, `height` (cm)

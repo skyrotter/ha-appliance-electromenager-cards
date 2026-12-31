@@ -14,6 +14,13 @@ const I18N_PB = /*@i18n pellet_boiler*/{};
 const lang = (h, cfg) => window.applianceLang(I18N_PB, cfg, h);
 
 class AppliancePelletBoilerCard extends HTMLElement {
+  // option `device` (see core/device.js)
+  static get deviceRules() {
+    return {
+      _: 'power energy cost', entity_status: 'climate', entity_flow_temp: 'sensor:boiler_temperature|flow_temperature|supply_temperature!target|max|min|set',
+      entity_return_temp: 'sensor:return_temperature|return_water_temperature', entity_pellet_level: 'sensor:fuel_quantity',
+    };
+  }
   static getStubConfig(hass) {
     // chaudière : puissance dont le nom évoque une chaudière à granulés
     const S = (hass && hass.states) || {}, ids = Object.keys(S).filter((i) => i.startsWith('sensor.') && /pellet|granul|chaudiere|chaudière|boiler|okofen|hargassner/i.test(i)), dc = (i) => (S[i].attributes || {}).device_class;
@@ -24,6 +31,7 @@ class AppliancePelletBoilerCard extends HTMLElement {
     const tc = window.applianceTemp();
     return {
       schema: [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
@@ -57,6 +65,7 @@ class AppliancePelletBoilerCard extends HTMLElement {
         ...(window.applianceControlFields || []), // extra_controls (#1027)
         window.applianceLanguageField(I18N_PB),
       ],
+      computeHelper: (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help') : undefined),
       computeLabel: (s) => window.applianceEditorLabel(s.name),
     };
   }

@@ -9,6 +9,8 @@
 - Tiles: CO₂, temperature, humidity, battery (each hidden with `show_co2`, `show_temperature`, `show_humidity`, `show_battery: false`); the battery turns orange below 20 %.
 - Options: `entity_status`, `entity_co2`, `entity_temperature`, `entity_humidity`, `entity_battery`, `model`, `co2_good`, `co2_bad`, `co2_max`.
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_temperature`, `entity_humidity`, `entity_battery`, `entity_co2`, `entity_pressure`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 ```yaml
 type: custom:appliance-co2-monitor-card
 name: CO₂

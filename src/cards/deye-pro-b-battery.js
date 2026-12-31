@@ -22,6 +22,12 @@ const HEALTH_COLOR = { ok: '#43a047', warn: '#ffa000', bad: '#e53935' };
 const OWN_LABELS = ['count', 'module_columns', 'entity_module_soc', 'entity_temperature', 'entity_health', 'health_warn', 'health_bad', 'entity_switch', 'show_health'];
 
 class ApplianceDeyeProBBatteryCard extends HTMLElement {
+  // option `device` (see core/device.js)
+  static get deviceRules() {
+    return {
+      _: 'temperature', entity_soc: 'sensor@battery:battery_soc|state_of_charge|soc;$battery', entity_power: 'sensor@power:battery_power',
+    };
+  }
   static getStubConfig(hass) {
     // capteurs de batterie domestique, ceux dont le nom contient « deye » d'abord
     const S = (hass && hass.states) || {}, dc = (i) => (S[i].attributes || {}).device_class;
@@ -37,6 +43,7 @@ class ApplianceDeyeProBBatteryCard extends HTMLElement {
     const show = (k) => ({ name: `show_${k}`, selector: { boolean: {} }, default: true });
     return {
       schema: [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         { name: 'count', selector: num(1, DEYE.max, 1) },
         { name: 'module_columns', selector: num(1, 2, 1) },
@@ -64,6 +71,7 @@ class ApplianceDeyeProBBatteryCard extends HTMLElement {
         ...(window.applianceControlFields || []),
         window.applianceLanguageField(I18N_DEYE),
       ],
+      computeHelper: (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help') : undefined),
       computeLabel: (s) => window.applianceEditorLabel(OWN_LABELS.includes(s.name) ? 'deye_' + s.name : s.name),
     };
   }

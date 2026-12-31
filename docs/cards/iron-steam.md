@@ -9,6 +9,8 @@
 - **Temperature** (optional `temperature` sensor): tile.
 - Options: `power`, `energy`, `cost`, `switch`, `entity`, `temperature`, `water_level`, `steam`, `preheat_minutes`, `ready_minutes`, `water_low`.
 
+`device`: choose the device (or several) and the card finds the entities by itself: `power`, `energy`, `cost`, `temperature`. Never filled by itself, because it can switch, open or restart something: `switch`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 ```yaml
 type: custom:appliance-steam-station-card
 name: Steam generator

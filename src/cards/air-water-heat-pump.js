@@ -196,6 +196,22 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
   const SHOW = ['show_status', 'show_heat', 'show_power', 'show_cop', 'show_compressor', 'show_temps', 'show_energy', 'show_backup', 'animations'];
 
   class ApplianceAirWaterHeatPumpCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        entity_status: 'climate;sensor:heat_pump_state', entity_power: 'sensor@power:power_input;sensor@power!output|heat|energy|production|produced|compressor_power|apparent|reactive|max|min+one',
+        entity_heat_power: 'sensor@power:power_output', entity_cop: 'sensor:cop', entity_frequency: 'sensor:fan_frequency', entity_demand: 'sensor:demand_percentage',
+        entity_outdoor_temp: 'sensor:outside_temperature|outdoor_temperature',
+        entity_flow_temp: 'sensor:water_outlet_temperature|secondary_circuit_supply_temperature|flow_temperature|supply_temperature!primary|target|set|boiler',
+        entity_return_temp: 'sensor:water_inlet_temperature|secondary_circuit_return_temperature|return_temperature!primary|boiler',
+        entity_dhw_temp: 'sensor:dhw_top_temperature|tank_temperature|tank_water_temperature|dhw_storage_temperature!mixing', entity_dhw_target: 'sensor:dhw_target_temperature',
+        entity_buffer_temp: 'sensor:buffer_top_temperature|mixing_tank_temperature', entity_energy: 'sensor@energy:electricity_used|energy_consumed;$energy',
+        entity_heat_energy: 'sensor@energy:energy_output', entity_pump_1: 'binary_sensor:indoor_unit_water_pump_state|water_pump_status|circulation_pump!domestic|dhw',
+        entity_pump_2: 'binary_sensor:indoor_unit_auxiliary_pump_state', entity_valve: 'binary_sensor:valve_3way_status|indoor_unit_dhw_valve_or_pump_state',
+        entity_backup: 'binary_sensor:booster_heater_status|indoor_unit_electric_heater_state', entity_immersion: 'binary_sensor:immersion_heater_status',
+        entity_boiler: 'binary_sensor:boiler_status|indoor_unit_gas_boiler_state',
+      };
+    }
 
     // config exposée sous le nom standard : card-mod (findConfig) lit node.config / node._config
     get _config() { return this._c; }
@@ -214,6 +230,7 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
       const RELAY = ['binary_sensor', 'switch', 'input_boolean', 'sensor'];
       return {
         schema: [
+          { name: 'device', selector: { device: { multiple: true } } },
           { name: 'name', selector: { text: {} } },
           ...(window.applianceLgForm ? window.applianceLgForm('air_water_heat_pump') : []),
           { name: 'labels', selector: { object: {} } },
@@ -245,6 +262,7 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
           ...window.applianceActionFields,
           { name: 'language', selector: { select: { options: Object.keys(T) } } },
         ],
+        computeHelper: (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help') : undefined),
         computeLabel: (s) => window.applianceEditorLabel(s.name),
       };
     }

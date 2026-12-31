@@ -164,9 +164,78 @@ ha-card{--p:4.8s}ha-card.motion{--p:1.15s}ha-card.recent{--p:6s}
     return `<g clip-path="url(#msclip)"><image href="${u.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')}" width="240" height="200" preserveAspectRatio="xMidYMid slice"/></g>`;
   };
 
+  /* Ring detectors (model: ring_…): the lens glows and sends waves while something moves, stays blue while the movement is recent. fx: what else the event shows */
+  const RK = window.applianceRing || { css: '', models: () => [], finish: () => [], fields: () => [], label: (n) => n }; // card-helpers périmé (cache)
+  // Mailbox Sensor with its antenna under the sticker, straight from the front, sizes of the data sheet (sensor 65 x 62 mm, antenna 65 x 65 mm); the cable is drawn shorter
+  const MAILBOX = (F, S) => {
+    const w = F.a === '#ffffff', c = (a, b) => (w ? a : b), oct = (h, k = h * .414) => `M${173 - k} ${64 - h}H${173 + k}L${173 + h} ${64 - k}V${64 + k}L${173 + k} ${64 + h}H${173 - k}L${173 - h} ${64 + k}V${64 - k}Z`;
+    const cable = 'M66 110C78 146 100 173 124 173S166 150 172 110';
+    return `<defs><filter id="rkms" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.4"/></filter><filter id="rkmb" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="2.2"/></filter><linearGradient id="rkma" x1=".1" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="${c('#ffffff', '#343538')}"/><stop offset=".6" stop-color="${c('#f6f7f8', '#232426')}"/><stop offset="1" stop-color="${c('#e2e5e8', '#2f3032')}"/></linearGradient><linearGradient id="rkmp" x1=".2" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="${c('#fdfdfd', '#1f2022')}"/><stop offset="1" stop-color="${c('#f1f2f4', '#161718')}"/></linearGradient><radialGradient id="rkml" cx=".42" cy=".34" r=".72"><stop offset="0" stop-color="${c('#f3f4f7', '#eaf1f4')}"/><stop offset=".5" stop-color="${c('#c3c6cf', '#bccad1')}"/><stop offset=".85" stop-color="${c('#a3a8b2', '#95a6ae')}"/><stop offset="1" stop-color="${c('#878c97', '#6d7e87')}"/></radialGradient><clipPath id="rkmc"><rect x="22" y="18" width="88" height="93" rx="25"/></clipPath></defs>${S.halo(66, 64, 60, 62)}
+      <path d="${cable}" transform="translate(1 3)" fill="none" stroke="#000" stroke-width="4" opacity=".22" filter="url(#rkmb)"/><path d="${cable}" fill="none" stroke="#8f5f48" stroke-width="3.8"/><path d="${cable}" fill="none" stroke="#d79f83" stroke-width="2.7"/><path d="${cable}" fill="none" stroke="#f6ddcf" stroke-width="1.3" stroke-dasharray="1.5 1.4"/>
+      <rect x="22" y="18" width="88" height="93" rx="25" transform="translate(1 5)" fill="#000" opacity=".38" filter="url(#rkms)"/><rect x="22" y="19.4" width="88" height="93" rx="25" fill="${F.edge}"/><rect x="22" y="18" width="88" height="93" rx="25" fill="url(#rkma)"/>
+      <g clip-path="url(#rkmc)"><rect x="22" y="18" width="88" height="93" rx="25" fill="none" stroke="${c('#b4bbc1', '#050506')}" stroke-width="5" opacity=".55" filter="url(#rkmb)"/><path d="M28 60V44Q28 24 48 23.5H76" fill="none" stroke="#fff" stroke-width="2.4" opacity="${c('.95', '.3')}" filter="url(#rkmb)"/></g><rect x="22" y="18" width="88" height="93" rx="25" fill="none" stroke="${F.edge}" stroke-width=".6"/>
+      <rect x="35.6" y="34.6" width="60.8" height="59.8" rx="15.6" fill="none" stroke="${c('#fff', '#4b4c50')}" stroke-width="1.1" transform="translate(0 1)"/><rect x="35.6" y="34.6" width="60.8" height="59.8" rx="15.6" fill="url(#rkmp)" stroke="${c('#bdc2c7', '#020203')}" stroke-width="1"/>
+      <circle cx="66" cy="58.6" r="12.4" fill="${c('#d9dce0', '#08090a')}"/><circle cx="66" cy="58" r="11.4" fill="url(#rkml)"/><path d="M58.6 54Q61 49.6 66 49" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".8"/>${S.logo(c('#a9aeb4', '#d4d6d8'), 'translate(57.6 81.4) scale(.66)', 1.35)}<circle class="rk-eye" cx="66" cy="58" r="11.4"/>${S.waves(66, 58, 17)}
+      <path d="${oct(47)}" transform="translate(1 5)" fill="#000" opacity=".38" filter="url(#rkms)"/><path d="${oct(47)}" transform="translate(0 1.4)" fill="${c('#a9b0b6', '#000')}"/><path d="${oct(47)}" fill="${c('#f0f2f3', '#222326')}" stroke="${c('#bfc5ca', '#111')}" stroke-width=".7" stroke-linejoin="round"/><path d="${oct(43.6)}" fill="#2a7f9f"/><path d="${oct(38.6)}" fill="#fff"/>
+      <clipPath id="rkmo"><path d="${oct(37.4)}"/></clipPath><g clip-path="url(#rkmo)"><path d="M130 20H216V45H130Z" fill="#2a7f9f"/><path d="M130 82H216V108H130Z" fill="#2a2b2e"/></g>${S.logo('#3a3c40', 'translate(150.6 53.4) scale(1.76)', 1.3)}<circle cx="162.9" cy="48.1" r="1.9" fill="#1d8fc8"/>
+      <g font-family="Verdana,system-ui,sans-serif" text-anchor="middle" fill="#fff"><text x="173" y="40" font-size="6.6" textLength="42" lengthAdjust="spacingAndGlyphs">Protected by</text><text x="173" y="87.4" font-size="4.2" font-weight="700" textLength="54" lengthAdjust="spacingAndGlyphs">Audio/Video Surveillance</text><text x="173" y="98.6" font-size="4.4" textLength="21" lengthAdjust="spacingAndGlyphs">ring.com</text></g>
+      <g class="rk-mail"><rect x="99" y="122" width="48" height="32" rx="2.6" fill="#fdfdfc" stroke="#7d8892" stroke-width="1.3"/><path d="M100 123.4L123 141L146 123.4" fill="none" stroke="#7d8892" stroke-width="1.4" stroke-linejoin="round"/><path d="M100 153L115 136M146 153L131 136" stroke="#aab3bb" stroke-width="1"/></g>`;
+  };
+  // Smart Lighting Motion Sensor, 61 x 59 mm from the front: the same face as the Mailbox Sensor, with the grey-blue facet lens in a rim
+  const LIGHTMO = (F, S) => {
+    const w = F.a === '#ffffff', c = (a, b) => (w ? a : b), box = (o = '') => `<rect x="42" y="14" width="156" height="162" rx="45" ${o}/>`, pan = (o = '') => `<rect x="67" y="43.6" width="106" height="104" rx="27" ${o}/>`, g = (id, ...st) => `<linearGradient id="${id}" x1=".15" y1="0" x2=".75" y2="1">${st.map(([p, k]) => `<stop offset="${p}" stop-color="${k}"/>`).join('')}</linearGradient>`;
+    return `<defs>${g('rkla', [0, c('#ffffff', '#4a4b4f')], [.3, c('#fbfbfb', '#2c2d2f')], [.65, c('#f1f2f2', '#1b1c1d')], [1, c('#dcdfe1', '#0e0f10')])}${g('rklr', [0, c('#c5c9cc', '#060607')], [.45, c('#dfe2e4', '#1c1d1f')], [1, c('#ffffff', '#6d6f73')])}${g('rklp', [0, c('#f7f8f8', '#121314')], [.5, c('#f4f5f5', '#1e1f21')], [1, c('#eff0f1', '#38393c')])}<radialGradient id="rkll" cx=".42" cy=".32" r=".74"><stop offset="0" stop-color="#f4f8fb"/><stop offset=".4" stop-color="#c9d6df"/><stop offset=".8" stop-color="#93a7b5"/><stop offset="1" stop-color="#66798a"/></radialGradient><filter id="rkls" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter><filter id="rklt" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter><clipPath id="rklc">${box()}</clipPath></defs>${S.halo(120, 95, 108, 104)}
+      ${box('transform="translate(1.5 6)" fill="#000" opacity=".4" filter="url(#rkls)"')}${box(`transform="translate(0 1.6)" fill="${c('#a9b0b6', '#000')}"`)}${box('fill="url(#rkla)"')}<g clip-path="url(#rklc)">${box(`fill="none" stroke="${c('#a7aeb4', '#000')}" stroke-width="9" opacity=".5" filter="url(#rklt)"`)}<path d="M52 92V60Q52 24 88 23H150" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity="${c('.95', '.34')}" filter="url(#rklt)"/></g>${box(`fill="none" stroke="${c('#c2c8cd', '#37383b')}" stroke-width=".7"`)}
+      <rect x="62.4" y="39" width="115.2" height="113.2" rx="31" fill="url(#rklr)"/>${pan(`transform="translate(0 .8)" fill="none" stroke="${c('#fff', '#58595d')}" stroke-width="1.3"`)}${pan(`fill="url(#rklp)" stroke="${c('#b9bfc4', '#000')}" stroke-width="1"`)}
+      <circle cx="120" cy="84.6" r="21.6" fill="${c('#fff', '#000')}"/><circle cx="120" cy="83.7" r="21.4" fill="${c('#a4abb1', '#0b0c0d')}"/><circle cx="120" cy="83.7" r="19.8" fill="url(#rkll)"/><path d="M120 77.4L125.4 80.5V86.9L120 90L114.6 86.9V80.5ZM120 77.4V70.6M125.4 80.5L131.4 77M125.4 86.9L131.4 90.4M120 90V96.8M114.6 86.9L108.6 90.4M114.6 80.5L108.6 77M120 70.6L131.4 77V90.4L120 96.8L108.6 90.4V77ZM120 70.6L115.4 64.6M120 70.6L125 64.6M131.4 77L138.4 75.8M131.4 77L132.6 69M131.4 90.4L138.4 91.6M131.4 90.4L132.6 98.6M120 96.8L125 102.8M120 96.8L115.4 102.8M108.6 90.4L107.4 98.6M108.6 90.4L101.6 91.6M108.6 77L101.6 75.8M108.6 77L107.4 69" fill="none" stroke="#6f8597" stroke-width=".8" opacity=".62"/><path d="M105.6 78.4A15.6 15.6 0 0 1 119 68" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+      ${S.logo(c('#a3a8ad', '#b9bbbe'), 'translate(105.6 126) scale(1.13)', 1.2)}<circle class="rk-eye" cx="120" cy="83.7" r="19.8"/>${S.waves(120, 83.7, 30)}`;
+  };
+  // shared by the three Alarm sensors below: shadows, and the glow of the lens while it sees something
+  const lg = (id, x1, y1, x2, y2, ...st) => `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${st.map(([p, k]) => `<stop offset="${p}" stop-color="${k}"/>`).join('')}</linearGradient>`;
+  const SOFT = '<filter id="rkns" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter><filter id="rknt" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.6"/></filter><radialGradient id="rkng"><stop offset="0" stop-color="var(--rk-c)"/><stop offset=".45" stop-color="var(--rk-c)" stop-opacity=".8"/><stop offset="1" stop-color="var(--rk-c)" stop-opacity=".22"/></radialGradient>';
+  const cast = (o, e) => `${o('transform="translate(1.5 6)" fill="#000" opacity=".4" filter="url(#rkns)"')}${o(`transform="translate(0 1.6)" fill="${e}"`)}`;
+  // Alarm Motion Detector (2nd Gen), 66 x 66 mm: domed lens of .79 of the width, name top left, button bottom right
+  const MOTION2 = (F, S) => {
+    const box = (o) => `<rect x="42" y="16" width="156" height="156" rx="22" ${o}/>`, eye = (o) => `<circle cx="120" cy="94.5" r="61.8" ${o}/>`;
+    return `<defs>${SOFT}${lg('rkna', .8, 0, .25, 1, [0, '#ffffff'], [.45, '#f9fafa'], [1, '#e2e5e7'])}${lg('rknb', .75, .1, .3, 1, [0, '#ffffff'], [.4, '#f5f6f7'], [.75, '#dfe2e5'], [1, '#e9ebed'])}${lg('rknc', .85, 0, .15, 1, [0, '#dfe3e6'], [.5, '#c3c9ce'], [1, '#9fa7ae'])}<radialGradient id="rknd" cx=".42" cy=".3" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><clipPath id="rkne">${box('')}</clipPath></defs>${S.halo(120, 94, 106, 104)}${cast(box, '#a9b0b6')}${box('fill="url(#rkna)"')}<g clip-path="url(#rkne)">${box('fill="none" stroke="#aeb5bb" stroke-width="5" opacity=".4" filter="url(#rknt)"')}</g>${box('fill="none" stroke="#c5cbd0" stroke-width=".7"')}
+      ${eye('fill="none" stroke="#fff" stroke-width="1.4" transform="translate(.5 .9)"')}${eye('fill="url(#rknb)"')}${eye('fill="url(#rknd)"')}${eye('fill="none" stroke="url(#rknc)" stroke-width=".8"')}${S.logo('#a8adb1', 'translate(53 27.4) scale(1.02)', 1.15)}
+      <circle cx="176.8" cy="151.3" r="12.3" fill="#f3f4f5" stroke="#d5dade" stroke-width=".8"/><path d="M165 154.6A12.2 12.2 0 0 0 188.4 155" fill="none" stroke="#fff" stroke-width="1.1"/><circle cx="176.8" cy="151.3" r="9.4" fill="#f1f2f4" stroke="#c3c9ce" stroke-width=".8"/><path d="M168.2 147.8A9.4 9.4 0 0 1 180 142.5" fill="none" stroke="#aab1b7" stroke-width=".7"/><circle class="rk-eye" cx="120" cy="94.5" r="61.3" style="fill:url(#rkng)"/>${S.waves(120, 94.5, 38)}`;
+  };
+  // Alarm Motion Detector (1st Gen), 62 x 90 mm: rounded front, matt window, loose cover below it with the name
+  const MOTION1 = (F, S) => {
+    const box = (o) => `<path d="M64 16.4Q64 15 66 14.7Q120 8.6 174 14.7Q176 15 176 16.4V177.6Q176 179 174 179.3Q120 185.4 66 179.3Q64 179 64 177.6Z" ${o}/>`, win = (o) => `<path d="M76.2 51.8Q120 49.4 163.8 51.8V125H76.2Z" ${o}/>`;
+    return `<defs>${SOFT}${lg('rknf', 0, 0, 1, 0, [0, '#dcdfe2'], [.04, '#f1f2f3'], [.2, '#f8f9f9'], [.4, '#ffffff'], [.72, '#fafbfb'], [.93, '#eceef0'], [1, '#cfd4d8'])}${lg('rknh', 0, 0, 1, 0, [0, '#cfd3d7'], [.12, '#dadde0'], [.32, '#e8eaec'], [.5, '#f1f2f3'], [.66, '#e7e9eb'], [.86, '#d7dadd'], [1, '#cbcfd3'])}${lg('rknk', 0, 0, 0, 1, [0, '#8e979f'], [.06, '#c4cace'], [1, '#d3d7da'])}</defs>${S.halo(120, 97, 98, 104)}${cast(box, '#a9b0b6')}${box('fill="url(#rknf)" stroke="#c5cbd0" stroke-width=".7"')}<path d="M66 18.6Q120 11.4 174 18.6" fill="none" stroke="#fff" stroke-width="1.6" opacity=".95"/>
+      <path d="M75.4 51V180M164.6 51V180" stroke="#d3d8dc" stroke-width=".8"/><path d="M76.4 126V180M165.6 126V180" stroke="#fff" stroke-width=".7"/>${win('fill="url(#rknh)" stroke="url(#rknk)" stroke-width="1.1"')}<path d="M77 53.4Q120 51 163 53.4" fill="none" stroke="#858e96" stroke-width="1.4" opacity=".4"/><path d="${Array.from({ length: 21 }, (_, i) => `M${80 + i * 4} 53.4V124.4`).join('')}" stroke="#fff" stroke-width=".6" opacity=".35"/><path d="M75.4 125.7H164.6" stroke="#fff" stroke-width="1.2"/>
+      ${S.logo('#b4b9bd', 'translate(108.4 158.8) scale(1.02)', 1.15)}<rect class="rk-eye" x="76.6" y="52.6" width="86.8" height="71.8" style="fill:url(#rkng)"/>${S.waves(120, 88.4, 22)}`;
+  };
+  // Alarm Glass Break Sensor, 96 mm across: flat disc, microphone in the middle, name left, white ring right; the pane behind it is not part of it
+  const GLASS = (F, S) => {
+    const disc = (o) => `<circle cx="120" cy="98" r="72" ${o}/>`;
+    return `<defs>${SOFT}${lg('rknm', .75, 0, .25, 1, [0, '#ffffff'], [.4, '#f6f7f7'], [1, '#e5e8ea'])}${lg('rknn', .8, 0, .2, 1, [0, '#ffffff'], [.5, '#dde1e4'], [1, '#a5adb3'])}<clipPath id="rkno">${disc('')}</clipPath></defs><g class="rk-pane"><rect x="26" y="7" width="188" height="182" rx="4"/><path class="rk-shine" d="M34 52L72 14M34 74L94 14M150 182L206 126M176 182L206 152"/><path class="rk-crack" d="M66 50L46 34L26 28M46 34L52 7M54 71L26 76M96 30L92 7M140 29L148 18L144 7M148 18L176 7M171 47L190 34L214 32M190 34L186 7M190 80L214 74M190 116L206 124L214 142M206 124L214 112M172 148L188 162L190 189M188 162L214 168M136 168L142 189M104 168L96 180L100 189M96 180L74 189M68 148L52 162L26 166M52 162L50 189M50 116L26 124"/></g>${S.halo(120, 98, 98)}
+      ${cast(disc, '#a3abb2')}${disc('fill="url(#rknm)"')}<g clip-path="url(#rkno)">${disc('fill="none" stroke="#aeb5bb" stroke-width="3" opacity=".35" filter="url(#rknt)"')}</g><circle cx="120" cy="98" r="71.2" fill="none" stroke="url(#rknn)" stroke-width="1.6"/>${disc('fill="none" stroke="#c0c6cb" stroke-width=".5"')}
+      ${S.logo('#b0b5b9', 'translate(65.6 93.8) scale(.8)', 1.2)}<circle cx="161.8" cy="98.7" r="7.1" fill="none" stroke="#c9cfd3" stroke-width="2.6"/><circle cx="161.8" cy="98" r="7.1" fill="none" stroke="#fff" stroke-width="1.7"/><circle cx="120" cy="98.5" r="2.9" fill="#fff"/><circle cx="120" cy="98" r="2.4" fill="#4b4e51"/><circle class="rk-eye" cx="120" cy="98" r="5.4"/>${S.waves(120, 98, 18)}`;
+  };
+  const RINGS = {
+    ring_motion_2: { n: 'Alarm Motion Detector (2nd Gen)', f: ['white'], cls: 'rkr', draw: MOTION2 },
+    ring_motion_1: { n: 'Alarm Motion Detector (1st Gen)', f: ['white'], cls: 'rkr', draw: MOTION1 },
+    ring_glass_break: { n: 'Alarm Glass Break Sensor', f: ['white'], cls: 'rkr', glass: 1, draw: GLASS },
+    ring_light_motion: { n: 'Smart Lighting Motion Sensor', f: ['white', 'black'], cls: 'rkr', draw: LIGHTMO },
+    ring_mailbox: { n: 'Mailbox Sensor', f: ['white', 'black'], cls: 'rkr', draw: MAILBOX },
+  };
+  const RING_CSS = RK.css + `.motion .rkv{--rk-c:var(--ms-alert)}.recent .rkv{--rk-c:var(--ms-cold)}.rk-eye{fill:var(--rk-c);opacity:0;transition:opacity .4s}.motion .rk-eye{opacity:.7;animation:rkpulse .8s infinite}.recent .rk-eye{opacity:.4}
+.motion .rk-w{opacity:.65;animation:rkwave 1.5s ease-out infinite}.motion .rk-halo{opacity:.9;animation:rkpulse 1.1s infinite}.recent .rk-halo{opacity:.35}
+.rk-pane rect{fill:#7fb6d8;fill-opacity:.1;stroke:#8a929a;stroke-width:1.6;stroke-opacity:.4}.rk-pane path{fill:none;stroke:#a9cfe4;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.rk-shine{opacity:.4}.rk-crack{opacity:0;transition:opacity .15s}.motion .rk-crack{stroke:var(--ms-alert);opacity:.9}
+.rk-mail{opacity:0;transform:translateY(-6px);transition:opacity .4s,transform .4s}.motion .rk-mail{opacity:1;transform:none}`;
+
   const TILES = [['battery', 'mdi:battery', 'show_battery'], ['since', 'mdi:clock-outline', 'show_since'], ['lux', 'mdi:brightness-5', 'show_lux'], ['temp', 'mdi:thermometer', 'show_temp']];
 
   class ApplianceMotionSensorCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        _: 'battery temperature', entity: 'binary_sensor@motion;binary_sensor@occupancy;binary_sensor@presence', entity_illuminance: 'sensor@illuminance',
+      };
+    }
     get _config() { return this._c; } // nom standard lu par card-mod
     static getConfigElement() { return document.createElement(TAG + '-editor'); }
     static getStubConfig(hass) {
@@ -178,7 +247,7 @@ ha-card{--p:4.8s}ha-card.motion{--p:1.15s}ha-card.recent{--p:6s}
     }
     setConfig(c) {
       if (window.applianceSize) window.applianceSize(this, c);
-      if (!c || typeof c !== 'object' || !c.entity) throw new Error('entity is required');
+      if (!c || typeof c !== 'object' || (!c.entity && !(c.device && c.device.length))) throw new Error('entity is required');
       this._c = { model: 'room', recent_motion_minutes: 10, battery_low: 20, show_status: true, show_battery: true, show_since: true, show_lux: true, show_temp: true, ...c };
       this._built = false;
       if (this._hass) this._render();
@@ -206,10 +275,10 @@ ha-card{--p:4.8s}ha-card.motion{--p:1.15s}ha-card.recent{--p:6s}
 
     _build() {
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' }), pos = this._c.position, M = placed(MODELS[this._c.model === 'ceiling' ? 'ceiling_' + ({ left: 'right', right: 'left' }[pos] || 'top') : this._c.model] || null, this._c.model === 'room' ? '' : pos);
-      const usp = USP.has(this._c.model); this._photo = !!M || usp;
-      root.innerHTML = `<style>${CSS}</style><ha-card>
+      const usp = USP.has(this._c.model), ring = RINGS[this._c.model]; this._photo = !!M || usp || !!ring;
+      root.innerHTML = `<style>${CSS}${ring ? RING_CSS + (ring.glass ? '' : '.line,.line:empty{display:block;height:16px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}') : ''}</style><ha-card>
         <div class="head"><div class="title" id="mstitle"></div><div class="badge" id="msbadge"></div></div>
-        ${usp ? USP.svg(this._c.name || USP.title(this._c.model)) : `<svg viewBox="0 0 240 200" role="img" aria-label="${(this._c.name || this._t('name')).replace(/"/g, '')}">${SCENE}${M ? bgImage(this._c.background_image) + photoScene(M) : room()}</svg>`}
+        ${usp ? USP.svg(this._c.name || USP.title(this._c.model)) : ring ? RK.svg(this._c.name || this._t('name'), ring, this._c.finish) : `<svg viewBox="0 0 240 200" role="img" aria-label="${(this._c.name || this._t('name')).replace(/"/g, '')}">${SCENE}${M ? bgImage(this._c.background_image) + photoScene(M) : room()}</svg>`}
         <div class="line" id="msline"></div>
         <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
       </ha-card>`;
@@ -254,9 +323,11 @@ ha-card{--p:4.8s}ha-card.motion{--p:1.15s}ha-card.recent{--p:6s}
       const low = bin ? this._ok(bS) && /^(on|true|low)$/i.test(bS.state) : isFinite(bat) && bat < Number(c.battery_low);
       card.className = `${st}${low ? ' lowbat' : ''}${c.animations === false ? ' noanim' : ''}`;
       r.getElementById('mstitle').textContent = c.name || (usp ? USP.title(c.model) : this._t('name'));
-      const badge = r.getElementById('msbadge'); badge.textContent = this._t(glass && alive ? (on ? 'glass_break' : 'ok') : st); badge.style.display = c.show_status === false ? 'none' : '';
+      const ring = RINGS[c.model];
+      if (ring) window.applianceMarks(r.querySelector('.marks'), this._hass, [['link', c.entity], ['battery', c.entity_battery, RK.battery(this._hass, c)], ['tamper', c.entity_tamper], ['bypass', c.entity_bypass], ['tone', c.entity_chirp], ['comm', c.entity_info]]);
+      const badge = r.getElementById('msbadge'); badge.textContent = this._t(glass && alive ? (on ? 'glass_break_unifi' : 'ok') : ring && ring.glass ? { motion: 'glass_break', recent: 'glass_recent', clear: 'glass_quiet' }[st] || st : st); badge.style.display = c.show_status === false ? 'none' : '';
       r.getElementById('msline').hidden = glass;
-      r.getElementById('msline').textContent = glass ? '' : st === 'motion' ? this._t('motion_for').replace('{time}', this._dur(s)) : st === 'recent' ? this._t('last_motion').replace('{time}', this._dur(s)) : '';
+      r.getElementById('msline').textContent = glass || (ring && ring.glass) ? '' : st === 'motion' ? this._t('motion_for').replace('{time}', this._dur(s)) : st === 'recent' ? this._t('last_motion').replace('{time}', this._dur(s)) : '';
       if (on !== this._motion) { this._motion = on; if (on) this._play(); else setTimeout(() => { if (!this._motion) this._stop(); }, 450); }
       if (usp) USP.draw(this, [[c.entity, glass ? 'glass' : 'motion'], [c.entity_battery, 'battery'], ...(Array.isArray(c.indicators) ? c.indicators : []).map((id) => [id])]);
       // les tuiles : batterie, durée, luminosité, température
@@ -299,13 +370,16 @@ ha-card{--p:4.8s}ha-card.motion{--p:1.15s}ha-card.recent{--p:6s}
       this._form.hass = this._hass;
       this._form.data = this._c;
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
-        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: 'room', label: tr.model_room }, { value: 'aqara', label: tr.model_aqara }, { value: 'luminea', label: tr.model_luminea }, { value: 'wall', label: tr.model_wall }, { value: 'radar', label: tr.model_radar }, { value: 'ceiling', label: tr.model_ceiling }, ...USP.options('unifi_motion', 'unifi_glass_break', 'unifi_sense')] } } },
+        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: 'room', label: tr.model_room }, { value: 'aqara', label: tr.model_aqara }, { value: 'luminea', label: tr.model_luminea }, { value: 'wall', label: tr.model_wall }, { value: 'radar', label: tr.model_radar }, { value: 'ceiling', label: tr.model_ceiling }, ...USP.options('unifi_motion', 'unifi_glass_break', 'unifi_sense'), ...RK.models(RINGS)] } } },
+        ...RK.finish(RINGS, this._c),
         ...(['ceiling', 'aqara', 'luminea', 'wall', 'radar'].includes(this._c.model) ? [{ name: 'position', default: 'top', selector: { select: { mode: 'dropdown', options: [{ value: 'top', label: 'Dessus / Top' }, { value: 'left', label: 'Gauche / Left' }, { value: 'right', label: 'Droite / Right' }] } } }] : []),
         { name: 'entity', required: true, selector: { entity: { domain: 'binary_sensor' } } },
         ...(USP.has(this._c.model) ? [{ name: 'indicators', selector: { entity: { multiple: true } } }] : []),
         { name: 'entity_battery', selector: { entity: { domain: ['sensor', 'binary_sensor'] } } },
         { name: 'battery_low', default: 20, selector: { number: { min: 1, max: 100, step: 1, mode: 'box', unit_of_measurement: '%' } } },
+        ...(RINGS[this._c.model] ? RK.fields('tamper bypass chirp info') : []),
         { name: 'entity_illuminance', selector: { entity: { domain: 'sensor' } } },
         { name: 'entity_temperature', selector: { entity: { domain: 'sensor' } } },
         { name: 'background_image', selector: { text: {} } },
@@ -320,7 +394,8 @@ ha-card{--p:4.8s}ha-card.motion{--p:1.15s}ha-card.recent{--p:6s}
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_status'), bool('show_battery'), bool('show_since'), bool('show_lux'), bool('show_temp'), bool('animations')] },
       ];
-      this._form.computeLabel = (s) => window.applianceEditorLabel(s.name === 'model' ? 'door_model' : s.name, this._hass);
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
+      this._form.computeLabel = (s) => window.applianceEditorLabel(s.name === 'model' ? 'door_model' : RK.label(s.name), this._hass);
     }
   }
   customElements.define(TAG + '-editor', ApplianceMotionSensorCardEditor);

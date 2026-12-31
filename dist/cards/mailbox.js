@@ -159,6 +159,12 @@ svg{display:block;width:100%;height:auto;overflow:visible}
     ['door_front', 'mdi:door', 'show_doors'], ['door_back', 'mdi:door', 'show_doors'], ['last_open', 'mdi:door-open', 'show_last_open'], ['presence', 'mdi:motion-sensor', 'show_presence']]; // les 4 premières : 1re ligne, portes et dernière ouverture : 2e ligne
 
   class ApplianceMailboxCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        _: 'battery', entity_door: 'binary_sensor@door;binary_sensor@opening', entity_battery_low: 'binary_sensor@battery',
+      };
+    }
 
     // config exposée sous le nom standard : card-mod (findConfig) lit node.config / node._config
 
@@ -374,6 +380,7 @@ svg{display:block;width:100%;height:auto;overflow:visible}
       this._form.data = { ...this._c, entity_last_open: Array.isArray(lo) ? lo : lo ? String(lo).split(',').map((x) => x.trim()).filter(Boolean) : [] };
       const boks = String(this._c && this._c.box_model || '').toLowerCase() === 'boks';
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'box_model', selector: { select: { mode: 'dropdown', options: [{ value: 'standard', label: tr.model_standard || 'Standard' }, { value: 'boks', label: tr.model_boks || 'BOKS' }] } } },
         { name: 'name', selector: { text: {} } },
         { name: 'labels', selector: { object: {} } },
@@ -402,6 +409,7 @@ svg{display:block;width:100%;height:auto;overflow:visible}
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_status'), bool('show_since'), bool('show_count'), bool('show_battery'), bool('show_battery_back'), bool('show_presence'), bool('show_buttons'), bool('show_doors'), bool('show_last_open'), bool('animations')] },
       ];
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => window.applianceEditorLabel(s.name, this._hass);
     }
   }

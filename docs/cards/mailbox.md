@@ -10,6 +10,8 @@ It is generic and works with whatever your mailbox sensor provides (Zigbee door 
   - a number → letters received (0 = empty),
   - a text: `mail`, `letter`, `courrier`, `parcel`, `colis`, `package`, `both`, `courrier et colis`, `empty`, `vide`… in every language of the cards. Add your own values with `mail_states` / `parcel_states`.
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_battery`, `entity_door`, `entity_battery_low`. Never filled by itself, because it can switch, open or restart something: `entity_reset`, `entity_open`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 | Option | What it does |
 |---|---|
 | `entity_mail` | mail sensor: `binary_sensor`, `input_boolean`, `sensor`, `counter`, `input_select`… (see above) |

@@ -451,10 +451,34 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
     <g class="lk-bat"><rect x="158" y="76" width="22" height="12" rx="2" fill="none" stroke="#ffa000" stroke-width="2"/><rect x="180" y="79" width="3" height="6" fill="#ffa000"/><rect x="161" y="79" width="4" height="6" fill="#ffa000"/></g>
   </svg>`;
 
+  /* Ring Alarm Flood & Freeze Sensor: its two alarms are separate (entity_leak and entity_freeze) and can be on together: puddle, ice, or both */
+  const RK = window.applianceRing || { css: '', models: () => [], finish: () => [], fields: () => [], label: (n) => n }; // card-helpers périmé (cache)
+  const flake = (x, y, r) => `<g transform="translate(${x} ${y})"><path d="M0 ${-r}V${r}M${-r * .87} ${-r / 2}L${r * .87} ${r / 2}M${r * .87} ${-r / 2}L${-r * .87} ${r / 2}M${-r * .25} ${-r * .85}L0 ${-r * .55}L${r * .25} ${-r * .85}M${-r * .25} ${r * .85}L0 ${r * .55}L${r * .25} ${r * .85}"/></g>`;
+  const RINGS = {
+    // Straight on the face, as it lies on the floor: the water and the ice are seen from above too
+    ring_flood_freeze: { n: 'Alarm Flood & Freeze Sensor', f: ['white'], cls: 'rkr', draw: (F, S) => `<defs><radialGradient id="rkwat"><stop offset=".55" stop-color="#1f7fd0" stop-opacity=".85"/><stop offset=".88" stop-color="#3f9fe8" stop-opacity=".78"/><stop offset="1" stop-color="#8fcbf6" stop-opacity=".9"/></radialGradient></defs>
+      <path d="M30 40H210M30 158H210M58 14V186M182 14V186" stroke="#8a929a" stroke-width="1" opacity=".22"/>
+      <g class="rk-pool"><path d="M26 98C20 66 40 46 64 36C88 20 112 8 142 13C172 17 198 30 209 57C221 84 217 116 205 140C191 168 160 185 128 187C92 191 60 180 43 157C32 141 29 118 26 98Z" fill="url(#rkwat)" stroke="#bfe3fb" stroke-width="1.4"/><path d="M36 86C36 62 54 50 74 40M200 122C192 146 172 164 146 172" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".6"/></g>
+      <ellipse class="rk-rip" cx="120" cy="99" rx="84" ry="76"/><ellipse class="rk-rip r2" cx="120" cy="99" rx="75" ry="69"/>
+      <g class="rk-ice"><path d="M34 100L42 66L66 42L96 34L128 20L166 32L192 54L206 90L198 128L178 158L142 172L104 178L64 164L44 136Z" fill="#d3f0ff" fill-opacity=".78" stroke="#f4fcff" stroke-width="1.8" stroke-linejoin="round"/><path d="M34 100L58 94L72 58L66 42M72 58L96 34M58 94L44 136L74 142L64 164M74 142L104 178M166 32L162 56L192 54M162 56L184 92L206 90M184 92L176 128L198 128M176 128L150 150L178 158M150 150L142 172" fill="none" stroke="#7fbfe2" stroke-width="1.2" stroke-linejoin="round" opacity=".9"/></g>
+      ${S.puck(120, 98, 64, F)}
+      <g class="rk-frost"><radialGradient id="rkfro"><stop offset=".68" stop-color="#bfe6fb" stop-opacity="0"/><stop offset=".84" stop-color="#b3e0f9" stop-opacity=".75"/><stop offset="1" stop-color="#8fd0f5"/></radialGradient><circle cx="120" cy="98" r="64" fill="url(#rkfro)"/>${[[8, 57, 5], [52, 55, 3.4], [97, 58, 4.4], [140, 55, 3.2], [188, 57, 5], [231, 56, 3.6], [270, 57, 4.4], [318, 55, 3.4]].map(([a, r, k]) => flake(120 + r * Math.cos(a / 57.3), 98 + r * Math.sin(a / 57.3), k)).join('')}</g>
+      <g class="rk-drops"><circle cx="24" cy="34" r="4.6"/><circle cx="36" cy="24" r="2.6"/><circle cx="216" cy="172" r="4"/><circle cx="206" cy="182" r="2.4"/><circle cx="20" cy="146" r="3.2"/></g><g class="rk-flakes">${flake(214, 24, 9)}${flake(24, 60, 6)}${flake(30, 184, 8)}${flake(212, 150, 6)}</g>` },
+  };
+  const RING_CSS = RK.css + (RK.note || '') + `svg.rkv{max-width:calc(240px * var(--illus-scale,1))}.rk-lamp,.rk-lg{fill:none;stroke:#c6cdd2;stroke-width:2.3;transition:stroke .3s}.rk-lg{stroke:#1ea0ff;stroke-width:7;opacity:0}.leak .rk-lamp,.freeze .rk-lamp,.ice .rk-lamp{stroke:#0a93ff;stroke-width:2.8;animation:rkpulse .9s infinite}.leak .rk-lg,.freeze .rk-lg,.ice .rk-lg{opacity:.35;animation:rkpulse .9s infinite}.unavailable .rk-lamp,.unknown .rk-lamp{stroke:#8a929a}
+.rk-pool{opacity:0;transition:opacity .8s}.leak .rk-pool{opacity:1}.rk-rip{fill:none;stroke:#e6f5ff;stroke-width:1.5;opacity:0;transform-origin:120px 99px}.leak .rk-rip{opacity:.7;animation:rkrip 2.2s ease-out infinite}.leak .rk-rip.r2{animation-delay:-1.1s}
+.rk-drops{fill:#3a9be6;stroke:#bfe3fb;stroke-width:.8;opacity:0}.leak .rk-drops{opacity:.95}.rk-frost{stroke:#fff;stroke-width:1;stroke-linecap:round}.rk-frost circle{stroke:none}.rk-ice,.rk-frost,.rk-flakes{opacity:0;transition:opacity .6s}.rk-flakes{fill:none;stroke:#6fc6ef;stroke-width:2;stroke-linecap:round}.ice .rk-ice,.ice .rk-frost,.ice .rk-flakes{opacity:1}.ice .rk-flakes{animation:rkpulse 2.6s infinite}@keyframes rkrip{from{opacity:.9;transform:scale(.84)}to{opacity:0;transform:scale(1.1)}}`;
+
   const TILES = [['since', 'mdi:clock-outline', 'show_since'], ['probes', 'mdi:water-alert', 'show_probes'], ['battery', 'mdi:battery', 'show_battery'],
     ['temperature', 'mdi:thermometer', 'show_temperature'], ['humidity', 'mdi:water-percent', 'show_humidity']];
 
   class ApplianceLeakDetectorCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        _: 'temperature humidity', entity_leak: 'binary_sensor@moisture+all;binary_sensor:leak|water_leak+all', entity_battery: 'sensor@battery!plus|low|type|replaced+all',
+      };
+    }
 
     // config exposée sous le nom standard : card-mod (findConfig) lit node.config / node._config
 
@@ -512,20 +536,21 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
       const temp = tc ? tc.conv(this._num(tS), tS) : this._num(tS);
       // freeze_temp est en °C (doc) : on compare la mesure ramenée en °C, quelle que soit l'unité d'affichage
       const tempC = tc && tc.toC ? tc.toC(temp) : temp;
-      const freeze = !isNaN(temp) && c.freeze_temp !== '' && c.freeze_temp != null && tempC <= Number(c.freeze_temp);
+      const freeze = (!isNaN(temp) && c.freeze_temp !== '' && c.freeze_temp != null && tempC <= Number(c.freeze_temp)) || this._wet(this._st(c.entity_freeze)); // entity_freeze: cold alarm of a flood and freeze sensor
       // hors ligne : toutes les sondes muettes, ou une partie seulement (« Sec » ne vaudrait que pour les autres)
       const off = usable.length ? probes.filter((i) => isOffline(this._hass, i)) : probes, partial = usable.length > 0 && off.length > 0;
       const st = !usable.length ? 'unavailable' : wet.length ? 'leak' : freeze ? 'freeze' : partial ? 'unavailable' : low ? 'low_battery' : 'dry';
-      return { st, probes, usable, wet, last: pick, bat, low, binLow, valveClosed, vS, temp, tc, off, partial };
+      return { st, freeze, probes, usable, wet, last: pick, bat, low, binLow, valveClosed, vS, temp, tc, off, partial };
     }
 
     _title() { return this._c.name || (USP.has(this._c.model) ? USP.title(this._c.model) : this._t('name')); }
 
     _build() {
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
-      root.innerHTML = `<style>${CSS}</style><ha-card>
+      const ring = RINGS[this._c.model];
+      root.innerHTML = `<style>${CSS}${ring ? RING_CSS : ''}</style><ha-card>
         <div class="head"><div class="title" id="lktitle"></div><div class="badge" id="lkbadge"></div></div>
-        ${USP.has(this._c.model) ? USP.svg(this._title()) : SVG(this._c.name || this._t('name'), this._c.model)}
+        ${USP.has(this._c.model) ? USP.svg(this._title()) : ring ? RK.svg(this._c.name || this._t('name'), ring, this._c.finish) : SVG(this._c.name || this._t('name'), this._c.model)}
         <div class="alert" id="lkalert"></div>
         <div class="ctl" id="lkctl"><button id="lkvalve"><ha-icon icon="mdi:valve"></ha-icon><span></span></button><button id="lksiren"><ha-icon icon="mdi:volume-off"></ha-icon><span></span></button></div>
         <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
@@ -555,9 +580,10 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
     _render() {
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card;
-      const { st, probes, usable, wet, last, bat, low, binLow, valveClosed, vS, temp, tc, off, partial } = this._compute();
+      const { st, freeze, probes, usable, wet, last, bat, low, binLow, valveClosed, vS, temp, tc, off, partial } = this._compute();
       const offline = st === 'unavailable' && off.length > 0;
-      card.className = `${st}${offline ? ' offline' : ''}${offline && partial ? ' partial' : ''}${valveClosed ? ' valve_closed' : ''}${c.animations === false ? ' noanim' : ''}`;
+      card.className = `${st}${offline ? ' offline' : ''}${offline && partial ? ' partial' : ''}${valveClosed ? ' valve_closed' : ''}${freeze ? ' ice' : ''}${c.animations === false ? ' noanim' : ''}`;
+      if (RINGS[c.model]) window.applianceMarks(r.querySelector('.marks'), this._hass, [[usable.length ? 'drop' : 'link', off[0] || probes[0]], ['frost', c.entity_freeze], ['battery', list(c.entity_battery)[0], RK.battery(this._hass, c)], ['tamper', c.entity_tamper], ['comm', c.entity_info]]);
       r.getElementById('lktitle').textContent = this._title();
       if (USP.has(c.model)) USP.draw(this, [...probes.map((id) => [id, 'leak']), ...list(c.entity_battery).map((id) => [id, 'battery']), ...list(c.indicators).map((id) => [id])]);
       const badge = r.getElementById('lkbadge');
@@ -622,6 +648,7 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
       this._form.hass = this._hass;
       this._form.data = data;
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
@@ -629,8 +656,10 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
         ...window.applianceTileFields(this._hass),
         { name: 'extra_tiles', selector: { object: {} } },
         ...(window.applianceControlFields || []), // extra_controls (#1027)
-        { name: 'model', default: 'puck', selector: { select: { mode: 'dropdown', options: [{ value: 'puck', label: 'Palet / Puck' }, { value: 'ikea', label: 'IKEA BADRING (E2202)' }, { value: 'sonoff', label: 'Sonoff SNZB-05P' }, ...USP.options('unifi_environmental', 'unifi_sense')] } } },
+        { name: 'model', default: 'puck', selector: { select: { mode: 'dropdown', options: [{ value: 'puck', label: 'Palet / Puck' }, { value: 'ikea', label: 'IKEA BADRING (E2202)' }, { value: 'sonoff', label: 'Sonoff SNZB-05P' }, ...USP.options('unifi_environmental', 'unifi_sense'), ...RK.models(RINGS)] } } },
         ent('entity_leak', ['binary_sensor', 'sensor', 'input_boolean'], true),
+        ent('entity_freeze', ['binary_sensor', 'input_boolean']),
+        ...(RINGS[this._c.model] ? RK.fields('tamper info') : []),
         ent('entity_valve', ['valve', 'switch', 'input_boolean']),
         ent('entity_siren', ['siren', 'switch', 'input_boolean', 'button', 'script']),
         ent('entity_battery', ['sensor', 'binary_sensor'], true),
@@ -644,7 +673,8 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_status'), bool('show_offline_time'), bool('show_since'), bool('show_probes'), bool('show_battery'), bool('show_temperature'), bool('show_humidity'), bool('show_buttons'), bool('animations')] },
       ].filter(Boolean);
-      this._form.computeLabel = (s) => window.applianceEditorLabel(s.name, this._hass);
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
+      this._form.computeLabel = (s) => window.applianceEditorLabel(RK.label(s.name), this._hass);
     }
   }
   (window.__acDefine||customElements.define.bind(customElements))(TAG + '-editor', ApplianceLeakDetectorCardEditor);

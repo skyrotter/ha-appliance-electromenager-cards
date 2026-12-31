@@ -10,6 +10,8 @@ A garden watering card with **generic entities** (no brand): 1 to 8 zones, a wel
 - **Stop all** (when there are several zones) and an optional **Auto** button (a switch / input_boolean enabling your watering automations).
 - With `block_on_rain: true`, a zone can no longer be started from the card while the rain sensor is on (stopping stays possible). This only blocks the card: keep a rain condition in your automations too.
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_power`, `entity_rain`, `entity_flow`, `entity_soil`, `entity_today`, `entity_next`, `entity_pressure`. Never filled by itself, because it can switch, open or restart something: `entity_master`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 | Option | What it does |
 |---|---|
 | `zones` | list of entities (`valve`, `switch`, `input_boolean`), up to 8. Each can also be `{entity, name, icon, x, y}`: `name` renames the button (long names wrap on two lines), `icon` is any `mdi:` icon, `x` / `y` place the zone on your image (see `image`). The visual editor lists them one by one (Home Assistant 2024.12 or later; older versions show the YAML) |

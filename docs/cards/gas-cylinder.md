@@ -4,6 +4,8 @@
 
 Every entity is optional, but give at least `entity` or `entity_remaining`:
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_battery`, `entity_signal`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 | Option | What it does |
 |---|---|
 | `entity` | level of the cylinder: a sensor in **%** (default) or in **kg / g / lb / gal / L** (detected from its unit) |

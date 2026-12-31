@@ -4,6 +4,8 @@
 
 ![Rain gauge card: dry, light, rain, heavy, violent](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/rain-gauge.gif)
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_battery`, `entity_signal`, `entity`, `entity_hour`, `entity_day`, `entity_week`, `entity_month`, `entity_year`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 | Option | What it does |
 |---|---|
 | `entity` | rain **intensity** (`sensor` in mm/h or in/h) or a "raining" `binary_sensor` / text sensor (`rain`, `pluie`, `dry`, `sec`…). Drives the animation |

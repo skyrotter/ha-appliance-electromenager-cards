@@ -11,6 +11,8 @@ Set `detector: gas` to use the same detector for natural gas (methane / LPG): th
 
 On alarm, smoke rises, the red LED flashes, sound waves come out of the detector and the card gets a red outline. Carbon monoxide shows an orange gas cloud and orange waves, with the same red outline. A test presses the button and sends blue waves. A fault or a low battery turns the LED orange and shows a symbol.
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_battery`, `entity_temperature`, `entity_smoke`, `entity_co`, `entity_test`, `entity_level`, `entity_operation`, `entity_fault`. Never filled by itself, because it can switch, open or restart something: `entity_test_button`, `entity_silence`, `entity_siren`, `entity_valve`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 | Option | What it does |
 |---|---|
 | `entity_smoke` | smoke sensor: `binary_sensor` (device class smoke) or a text sensor (`smoke`, `alarm`, `detected`, `fumée`… in every language; `no smoke`, `clear`, `ok` count as no alarm) |
@@ -114,3 +116,32 @@ indicators:
 ```
 
 The alarm **sound** heard by an All-In-One Sensor (`none`, `smoke`, `co`) also works as `entity_smoke`.
+
+## Ring Alarm Smoke & CO Listener
+
+The listener hears the siren of your existing detectors. It has two alarms, which can be on together, with the states of [ring-mqtt](https://github.com/tsightler/ring-mqtt).
+
+| `model` | Ring product |
+|---|---|
+| `ring_smoke_co` | Alarm Smoke & CO Listener |
+
+```yaml
+type: custom:appliance-smoke-detector-card
+model: ring_smoke_co
+entity_smoke: binary_sensor.landing_listener_smoke
+entity_co: binary_sensor.landing_listener_co
+entity_battery: sensor.landing_listener_battery
+entity_tamper: binary_sensor.landing_listener_tamper
+entity_info: sensor.landing_listener_info
+```
+
+| State | On the drawing |
+|---|---|
+| `entity_smoke` | smoke round the listener, red light ring, glow and sound marks |
+| `entity_co` | carbon monoxide molecules, orange light ring, glow and sound marks |
+| both | smoke and molecules together |
+| `entity_battery` | battery filled to its level: green, orange below 50 %, red and blinking when low, with a bolt while it charges (`batteryStatus` of `entity_info`) |
+| `entity_tamper` | closed case in green, open case in red and blinking when the device was opened or removed |
+| `entity_info` | *Info* sensor of ring-mqtt: radio waves in green, red and crossed out when the connection is lost |
+
+An entity that is `unknown` shows its sign with a question mark, an `unavailable` one with a red cross, and the device turns grey when its main entity gives nothing. The signs only show for the entities you set. The device never moves or changes size with a state.

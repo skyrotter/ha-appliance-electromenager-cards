@@ -10,6 +10,8 @@ A pellet stove draws a lot of power while **igniting** (the igniter element, typ
 
 Shutting down, cleaning and alarms can't be guessed from power: they come from a status entity (`entity:`) whose text contains *extinction/shutdown/cooling*, *alarme/alarm/error*, *allumage/ignition*, *eco/standby*… A `climate` entity from a stove integration also works (its `hvac_action`, current and target temperature are used).
 
+`device`: choose the device (or several) and the card finds the entities by itself: `power`, `energy`, `cost`, `entity`, `power_level`, `pellet_level`. Never filled by itself, because it can switch, open or restart something: `switch`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 ```yaml
 type: custom:appliance-pellet-stove-card
 power: sensor.stove_plug_power          # enough on its own

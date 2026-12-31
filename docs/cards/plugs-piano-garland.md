@@ -18,6 +18,8 @@ Five cards driven by a smart plug (`power`), with an optional `switch`.
 - **Digital piano** (`custom:appliance-piano-card`): above `threshold` (3 W) the screen lights up, keys are played and notes float up. Between `standby_threshold` (0.3 W) and the threshold: standby.
 - **LED string lights** (`custom:appliance-garland-card`): festoon globes under a terrace beam. With a `light` entity (or a plug above 1 W) the scene turns to night and the globes glow in a rainbow loop. A colour picked on the light (other than warm white) without an effect lights them in that colour; `brightness` dims the glow; the current `effect` is shown in a tile. `multicolor: false` always uses the light colour. The power button toggles the light.
 
+`device`: choose the device (or several) and the card finds the entities by itself: `power`, `energy`, `cost` (power strip, piano); `power`, `current`, `voltage`, `energy`, `cost`, `entity` (smart plug); `power`, `energy`, `cost`, `battery_level`, `entity`, `entity_focus`, `entity_activity`, `entity_presence` (phone charger); `power`, `energy`, `cost`, `entity` (garland). Here the main entity can be the switch of that device, since the card is about it. Never filled by itself, because it can switch, open or restart something: `switch`, `outlets`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 ```yaml
 type: custom:appliance-smart-plug-card
 switch: switch.vacuum_plug

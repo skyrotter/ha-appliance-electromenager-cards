@@ -10,6 +10,8 @@ Every entity is optional. Without a status entity, the state is deduced from the
 
 ## Options
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_power`, `entity_energy`, `entity_status`, `entity_return_temp`, `entity_dhw_temp`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 Every value tile can be hidden with its `show_…` option, and `language` forces the language. Temperatures follow `temperature_unit: C|F`, otherwise the unit of Home Assistant.
 
 - `entity_status` (binary_sensor, climate or text: on / burning / embers / off / overheat…). When it says off but the supply is still above `cool_temp`, the card shows the embers.

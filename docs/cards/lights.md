@@ -4,7 +4,7 @@
 
 <p align="center"><img src="../lights.gif" width="600" alt="Animated light cards"></p>
 
-Eleven animated light fittings. Off, they show the bare fitting; on, they glow in the light colour, at the brightness of the bulb.
+These thirteen animated light fittings follow the colour and brightness of the bulb. When the light is off, the fitting stays visible.
 
 | Card | Animation |
 |---|---|
@@ -13,7 +13,7 @@ Eleven animated light fittings. Off, they show the bare fitting; on, they glow i
 | Filament bulb (`filament-bulb`) | amber glass, coiled filaments that flicker |
 | Pendant light (`pendant-light`) | dome shade, glowing inside, cone of light below |
 | Pendant cluster (`pendant-cluster`) | three glass globes that glow and sway gently |
-| Desk lamp (`desk-lamp`) | jointed lamp lighting up the desk |
+| Desk lamp (`desk-lamp`) | jointed lamp, Philips Hue table lamps or IKEA VARMBLIXT |
 | Floor lamp (`floor-lamp`) | tripod lamp, the fabric shade glows, light falls up and down |
 | Chandelier (`chandelier`) | brass chandelier, flickering candle bulbs, sparkling crystals |
 | Garden spotlight (`garden-spotlight`) | ground spike spotlight, beam rising with floating dust |
@@ -29,6 +29,8 @@ Eleven animated light fittings. Off, they show the bare fitting; on, they glow i
 With a `light` entity the card shows **On / Off** (and **Colour** on the colour bulb); a `switch` or `input_boolean` works too, as does a power sensor alone (above `threshold`, default 1 W = on).
 
 ## Options
+
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_power`, `entity_energy`, `entity`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
 
 - `entity` (light, switch or input_boolean)
 - `entity_power`, `entity_energy`
@@ -145,9 +147,24 @@ Use the `light` entity from the [Hue integration](https://www.home-assistant.io/
 | Card | `model` |
 | --- | --- |
 | `appliance-floor-lamp-card` | `hue_signe_floor_black`, `hue_signe_floor_white` |
-| `appliance-desk-lamp-card` | `hue_signe_table_black`, `hue_signe_table_white`, `hue_bloom_black`, `hue_bloom_white`, `hue_go_white` |
+| `appliance-desk-lamp-card` | `hue_signe_table_black`, `hue_signe_table_white`, `hue_bloom_black`, `hue_bloom_white`, `hue_go_white`, `hue_go_table_white`, `hue_go_table_black` |
 
 Leave `model` unset for the original drawing. Custom images still take precedence.
+
+### Which Hue Go?
+
+Use `hue_go_white` for the tilted bowl. For the upright **Hue Go portable table lamp**, choose `hue_go_table_white` (sage grip) or `hue_go_table_black` (grey grip). The luminous rim, light below the shade and reflection on the base follow the colour and brightness of the light.
+
+```yaml
+type: custom:appliance-desk-lamp-card
+model: hue_go_table_white
+entity: light.hue_go
+color_palette: true
+brightness_slider: true
+slider_position: right
+```
+
+The on/off buttons control `entity`. If a separate switch supplies power, set `entity` to the switch and `entity_bulb` to the light for colour and dimming.
 
 ## IKEA VARMBLIXT
 
@@ -160,6 +177,44 @@ type: custom:appliance-desk-lamp-card
 model: ikea_varmblixt
 entity: light.varmblixt
 color_palette: true
+brightness_slider: true
 ```
 
 [← All cards](../../README.md#the-cards)
+
+## Ring Smart Lighting
+
+`model` draws a Ring light, with the states of [ring-mqtt](https://github.com/tsightler/ring-mqtt): on the garden spotlight card for the outdoor lights, on the bulb card for the A19 bulb.
+
+| `model` | Ring product | `finish` (the first one is the default) |
+|---|---|---|
+| `ring_pathlight` | Pathlight Battery | black |
+| `ring_pathlight_solar` | Solar Pathlight | black |
+| `ring_steplight` | Solar Steplight | `black`, `white` |
+| `ring_spotlight` | Smart Lighting Spotlight Battery | `black`, `white` |
+| `ring_floodlight` | Smart Lighting Floodlight Wired | `black`, `white` |
+| `ring_a19` | A19 Smart LED Bulb (`light-bulb` card) | white |
+
+```yaml
+type: custom:appliance-garden-spotlight-card
+model: ring_pathlight
+entity: light.drive_pathlight
+entity_motion: binary_sensor.drive_pathlight_motion
+entity_duration: number.drive_pathlight_duration
+entity_battery: sensor.drive_pathlight_battery
+entity_tamper: binary_sensor.drive_pathlight_tamper
+entity_info: sensor.drive_pathlight_info
+```
+
+| State | On the drawing |
+|---|---|
+| `entity` | lamp and beam lit, as bright as the light |
+| `entity_motion` | detector in blue with waves |
+| `entity_duration` | stopwatch, fuller for a longer time, crossed out at 0 |
+| `entity_battery` | battery filled to its level: green, orange below 50 %, red and blinking when low, with a bolt while it charges (`batteryStatus` of `entity_info`) |
+| `entity_tamper` | closed case in green, open case in red and blinking when the device was opened or removed |
+| `entity_info` | *Info* sensor of ring-mqtt: radio waves in green, red and crossed out when the connection is lost |
+
+An entity that is `unknown` shows its sign with a question mark, an `unavailable` one with a red cross, and the device turns grey when its main entity gives nothing. The signs only show for the entities you set. The device never moves or changes size with a state.
+
+A lighting group of ring-mqtt has a light and a motion entity: any of these models shows it.

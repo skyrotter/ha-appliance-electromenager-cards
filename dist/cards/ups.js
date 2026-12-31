@@ -337,6 +337,17 @@ ${UF.css}/* UniFi: blue status light, flashing on battery, red when the battery 
   ]; // fourth item: there only when entity_… is set
 
   class ApplianceUpsCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        _: 'energy', entity: 'sensor:ups_status|status!charger|battery|line|ambient|input|display',
+        entity_charge: 'sensor@battery:battery_charge|ups_battery_charge|ups_battery_level|ups_battery;$battery',
+        entity_runtime: 'sensor:battery_runtime|ups_battery_runtime|time_left|ups_runtime!low|restart', entity_load: 'sensor:ups_load|load_capacity',
+        entity_power: 'sensor@power:ups_realpower|ups_output_power|ups_power!nominal', entity_input_voltage: 'sensor@voltage:input_voltage|line_voltage|ups_input_voltage!nominal|high|low',
+        entity_output_voltage: 'sensor@voltage:output_voltage|ups_output_voltage!nominal', entity_battery_voltage: 'sensor@voltage:battery_voltage!nominal|high|low',
+        entity_nominal_power: 'sensor@power:ups_realpower_nominal|nominal_output_power', entity_beeper: 'sensor:ups_beeper_status',
+      };
+    }
 
     // config exposée sous le nom standard : card-mod (findConfig) lit node.config / node._config
 
@@ -530,6 +541,7 @@ ${UF.css}/* UniFi: blue status light, flashing on battery, red when the battery 
       this._form.hass = this._hass;
       this._form.data = this._c;
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         { name: 'model', selector: { select: { mode: 'dropdown', custom_value: true, options: [['cyberpower_vp1000', 'CyberPower VP1000ELCD'], ['apc_bx950', 'APC Back-UPS 950'], ['eaton_5sc', 'Eaton 5SC'], ['eaton_3s', 'Eaton 3S'], ...Object.entries(UNIFI).map(([k, m]) => [k, m.label])].map(([value, label]) => ({ value, label })) } } },
         { name: 'labels', selector: { object: {} } },
@@ -554,6 +566,7 @@ ${UF.css}/* UniFi: blue status light, flashing on battery, red when the battery 
         const own = (l) => l.filter((f) => !/^(entity|show)_(charge|runtime|load|battery_voltage|input_voltage|output_\w+|voltage|power_factor|bypass_voltage|energy|beeper)$|^(battery_low|mains_min)$/.test(f.name)).map((f) => (f.schema ? { ...f, schema: own(f.schema) } : f));
         this._form.schema = own(this._form.schema);
       }
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => ['entity_runtime', 'show_runtime'].includes(s.name)
         ? (T[window.applianceLang(T, null, this._hass)].runtime ?? T.en.runtime)
         : window.applianceEditorLabel(s.name === 'model' ? 'mini_pc_model' : s.name, this._hass);

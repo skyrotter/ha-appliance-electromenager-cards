@@ -13,6 +13,8 @@ The drawing is just the **strip** (a flexible band with its LEDs) and its glow, 
 - **Power button**, **brightness slider** (only when the light can dim) and **next effect** button (only when the light has an `effect_list`).
 - A simple on / off module (`switch`) gives a warm white strip with the power button only.
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_power`, `entity_energy`, `entity`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 | Option | What it does |
 |---|---|
 | `entity` | the strip: `light`, `switch` or `input_boolean` |

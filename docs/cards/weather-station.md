@@ -21,6 +21,8 @@
 
 Sources: a `weather.*` entity (local station or web weather) and / or separate sensors, all optional. A separate sensor wins over the attribute of the weather entity.
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_pressure`, `entity_wind_speed`, `entity_wind_bearing`, `entity_temp_out`, `entity_hum_out`, `entity_temp_in`, `entity_hum_in`, `entity_rain_day`, `entity_rain_rate`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 ```yaml
 type: custom:appliance-weather-station-card
 name: Weather station

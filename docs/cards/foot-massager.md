@@ -39,6 +39,8 @@ As soon as a real entity gives the information, it takes over from the estimate:
 
 ## Options
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_power`, `entity_energy`. Never filled by itself, because it can switch, open or restart something: `entity_switch`, `entity_heat`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 | Option | What it does |
 |---|---|
 | `entity_status`, `entity_switch`, `action_switch` | power |
