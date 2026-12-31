@@ -87,6 +87,35 @@ entity_mop: binary_sensor.deebot_x1_omni_mop_attached
 
 The blue drop means the mop is attached. The outer arc shows the battery level when available. The side brushes turn while cleaning. When the robot is idle or docked, the station state can indicate dust emptying, mop washing or mop drying. A status of `charging` also shows a charging badge. Without that signal a docked vacuum shows as docked. The card only reads the station and mop entities.
 
+### SwitchBot
+
+Choose a product or dock package in the model selector, or set its `model` key in YAML. Both default and compact layouts work with the existing entity picker. A custom `image` still overrides the drawing.
+
+| Model key | White product / configured charging base | OEM source |
+| --- | --- | --- |
+| `switchbot_k10_plus` | K10+ mini, narrow front sensor, 261 × 210 × 323 mm auto-empty station | [K10+](https://www.switch-bot.com/products/switchbot-mini-robot-vacuum-k10) |
+| `switchbot_k10_plus_pro` | K10+ Pro mini, larger front sensor and lateral PSD, grey lower auto-empty station; same base dimensions | [K10+ Pro](https://www.switch-bot.com/pages/switchbot-mini-robot-vacuum-k10-pro) |
+| `switchbot_s10` | Full-size S10, 260 × 207 × 412 mm auto-empty/charging station | [S10 dual-station package](https://uk.switch-bot.com/pages/switchbot-floor-cleaning-robot-s10) |
+| `switchbot_s20` | Full-size S20, 380 × 223 × 460 mm Water Tank MultiClean station | [S20](https://www.switch-bot.com/products/switchbot-floor-cleaning-robot-s20) |
+| `switchbot_s20_auto_fill` | Same S20 robot, shorter 380 × 223 × 300 mm Auto-Fill & Drain MultiClean station | [S20 Auto-Fill & Drain](https://www.switch-bot.com/products/switchbot-s20-with-auto-fill-drain-system) |
+
+[Manufacturer comparison and dimensions](https://www.switch-bot.com/pages/your-dream-cleaning-assistant-is-here-2) and [K10/K10+ Pro dimensions](https://support.switch-bot.com/hc/en-us/articles/22090613176471-Dimensions-of-Mini-Robot-K10-K10-Pro-K11-K11-Pro-with-Auto-Empty-Station). The four specified robots and the two distinct S20 base packages are OEM-verified white finishes. Region-specific power plugs and accessory bundles do not change that portrait. The S10 uses a separate optional-location water station (not an independently observed HA entity); the illustration shows its configured charging base, not the separate water station or external tank. No alternative robot colours, K10+ Pro Combo, K11, K20 or S20 Mini are implied.
+
+[View the animated demonstration](../switchbot-robot-vacuums.gif) (simulated HA entity states).
+
+```yaml
+type: custom:appliance-robot-vacuum-solo-card
+entity: vacuum.example
+model: switchbot_s20
+# Optional, only if the actual installation exposes the sensor:
+entity_battery: sensor.example_battery
+animations: true
+```
+
+[SwitchBot Bluetooth](https://www.home-assistant.io/integrations/switchbot/) and [SwitchBot Cloud](https://www.home-assistant.io/integrations/switchbot_cloud/) expose these vacuum entities. The [core BLE state and service mapping](https://github.com/home-assistant/core/blob/dev/homeassistant/components/switchbot/vacuum.py) maps K10+ / Pro firmware to cleaning/docked only; S10/S20 protocol 2 also maps idle, returning, paused and error but combines water servicing, dust collection and other work into cleaning. The [Cloud mapping](https://github.com/home-assistant/core/blob/dev/homeassistant/components/switchbot_cloud/vacuum.py) can report paused and maps charging/charge-complete/dust collection to docked. The mission halo represents reported cleaning as a whole; brushes, camera, wheels, water and station mechanisms are not falsely animated. A docked report shows the configured base portrait, **not proof that charging or a particular station operation is happening**. Returning, idle, paused, error, unavailable and unknown have distinct static cues. Optional explicit charging/emptying binary sensors or a recognized status can refine a docked state; an emptying command switch is not treated as activity. No tank level or water flow is invented. An optional actual mop-attached binary sensor is shown as an attachment only. The battery arc is hidden without valid telemetry.
+
+Start / Pause / Dock call HA only after an explicit button press and only with the corresponding `supported_features` bit. BLE has Start and Return Home, not Pause; Cloud can advertise Pause. Missing feature data, error and unavailable/unknown states disable these commands. The appearance respects `animations: false` and reduced-motion preferences. These are original SVG product illustrations verified against the manufacturer references, tested in a simulated browser dashboard; no physical HA device or firmware was operated.
+
 **Robot mower**
 
 - `entity` (`lawn_mower.*` or `vacuum.*`, required)

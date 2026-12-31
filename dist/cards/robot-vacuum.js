@@ -221,6 +221,132 @@ function dbState(state, status) {
   return ['idle', 'cleaning', 'docked', 'returning', 'paused', 'charging', 'error', 'unavailable'].includes(state) ? state : 'unknown';
 }
 
+
+// SwitchBot: original product portraits. The state machine shows only the activity
+// exposed by Home Assistant; BLE can report dust collection and water service as
+// "cleaning". Do not animate a brush, camera, mop, wheel, station or water tank.
+const SWITCHBOT_VACUUMS = new Map([
+  ['switchbot_k10_plus', 'SwitchBot K10+'],
+  ['switchbot_k10_plus_pro', 'SwitchBot K10+ Pro'],
+  ['switchbot_s10', 'SwitchBot S10'],
+  ['switchbot_s20', 'SwitchBot S20 (Water Tank)'],
+  ['switchbot_s20_auto_fill', 'SwitchBot S20 (Auto-Fill & Drain)'],
+]);
+const sbModel = c => !String(c.image || '').trim() && SWITCHBOT_VACUUMS.has(c.model) ? c.model : null;
+
+function switchBotStation(model) {
+  const mini = model.includes('k10'), pro = model === 'switchbot_k10_plus_pro';
+  const s20 = model.startsWith('switchbot_s20'), auto = model === 'switchbot_s20_auto_fill';
+  // OEM width/height ratios scaled to the robot diameter at its docked illustration scale.
+  const w = mini ? 74 : s20 ? 86 : 59, h = mini ? 91 : s20 ? (auto ? 68 : 104) : 94;
+  const x = -w/2, y = 42-h, bay = mini ? '#34363a' : '#8b8e91';
+  return `<g class="sb-base" aria-label="Configured base; not station telemetry">
+    <defs><linearGradient id="sb-wall"><stop stop-color="#b7b9bd"/><stop offset=".11" stop-color="#eceeef"/><stop offset=".35" stop-color="#fff"/><stop offset=".86" stop-color="#e4e5e7"/><stop offset="1" stop-color="#b5b8bc"/></linearGradient></defs>
+    <ellipse cy="43" rx="${w*.58}" ry="4" fill="#15171a" opacity=".18"/>
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="url(#sb-wall)" stroke="#adb0b4" stroke-width=".7"/>
+    <path d="M${x+3} ${y+5}Q0 ${y+13} ${-x-3} ${y+5}" fill="none" stroke="#cacdd0" stroke-width=".85"/>
+    <rect x="${x+4}" y="${mini?7:10}" width="${w-8}" height="${mini?33:30}" rx="4" fill="${mini&&pro?'#7f8184':bay}"/>
+    <path d="M${x+6} 17Q0 9 ${-x-6} 17" fill="none" stroke="#33383b" stroke-width="3.5"/>
+    ${s20 ? `<rect x="${x+1.8}" y="${y+(auto?13:40)}" width="${w-3.6}" height="${auto?27:32}" rx="5" fill="#f3f4f5" stroke="#d2d4d6" stroke-width=".8"/><path d="M${x+8} ${y+(auto?15:42)}H${-x-15}" stroke="#a8adb1" stroke-width="2"/> ${auto? `<ellipse cx="${-x-12}" cy="${y+7}" rx="7" ry="2.2" fill="none" stroke="#868b90"/>` : `<path d="M0 ${y+3}v9" stroke="#c1c5c8"/><path d="M${x+10} ${y+5}h8M12 ${y+5}h8" stroke="#c1c5c8"/>`}` : ''}
+    ${mini? `<path d="M${x+1} 6H${-x-1}" stroke="#d4d6d9"/>${Array.from({length:8},(_,i)=>`<path d="M${-x-7} ${12+i*2}h2" stroke="#a1a5a7" stroke-width=".55"/>`).join('')}` : ''}
+    <text y="${s20?y+(auto?28:30):y+20}" font-family="sans-serif" font-size="3.3" fill="#85878a" text-anchor="middle">SwitchBot</text>
+  </g>`;
+}
+function switchBotBody(model) {
+  const pro = model.endsWith('_pro'), mini = model.includes('k10');
+  const port = mini && !pro ? 'scale(.71 .46)' : '';
+  return `<g transform="scale(${mini ? .85 : .99})">
+    <defs>
+      <linearGradient id="sb-skirt"><stop stop-color="#b1b3b7"/><stop offset=".13" stop-color="#eee"/><stop offset=".37" stop-color="#fff"/><stop offset=".79" stop-color="#dadcdf"/><stop offset="1" stop-color="#abafb3"/></linearGradient>
+      <radialGradient id="sb-lens" cx=".32" cy=".22"><stop stop-color="#b4d1da"/><stop offset=".42" stop-color="#333942"/><stop offset="1" stop-color="#0c0d11"/></radialGradient>
+    </defs>
+    <ellipse cy="34" rx="54" ry="9" opacity=".14"/>
+    <path d="M-51 19l-13 7m15 -5 -6 10m8 -8 4 10" stroke="#8e9193" stroke-width="1" fill="none"/>
+    <path d="M-57 -9H57V11C57 47 -57 47 -57 11Z" fill="url(#sb-skirt)" stroke="#a1a4a7" stroke-width=".7"/>
+    <path d="M-56 10C-53 44 53 44 56 10" stroke="#8b9096" fill="none"/>
+    <ellipse cy="-9" rx="57" ry="27" fill="#f6f7f8" stroke="#babec2"/>
+    <ellipse cy="-9" rx="52" ry="24" fill="#fff" stroke="#d4d5d6"/>
+    <path d="M-50 -16Q-31 -1 -47 14M47 -17Q35 -5 49 17V25" fill="none" stroke="#c3c7ca" stroke-width=".8"/>
+    <g transform="translate(${mini?0:12} ${mini?-9:-17})">
+      <ellipse cy="4" rx="18" ry="8" fill="#cfd1d4"/>
+      <path d="M-15 -10H15V0A15 7 0 0 1-15 0Z" fill="url(#sb-skirt)" stroke="#b7babc"/>
+      <path d="M-14 -7Q0 0 14 -7V0Q0 9 -14 0Z" fill="#16171a"/>
+      <ellipse cy="-10" rx="15" ry="6.8" fill="#fafafa" stroke="#c9cbcd"/>
+      <ellipse cy="-10" rx="12" ry="5" fill="none" stroke="#ebeced"/>
+    </g>
+    <g transform="translate(${mini?-13:11} 23) rotate(${mini?5:-5}) ${port}">
+      <rect x="-17" y="-6" width="34" height="13" rx="6" fill="#1c1c20" stroke="#919496"/>
+      <rect x="-15" y="-5" width="30" height="10" rx="5" fill="#303137"/>
+      ${mini&&!pro?'':`<ellipse rx="7" ry="4" fill="url(#sb-lens)"/>`}
+    </g>
+    ${pro?'<rect x="46" y="8" width="6" height="9" rx="2" fill="#25262b"/>':''}
+    ${mini?'':'<path d="M-29 -6h14" stroke="#c3c7cc" stroke-width="4" stroke-linecap="round"/><path d="M-22 -8v4" stroke="#fff"/>'}
+  </g>`;
+}
+
+function sbArt(model, compact) {
+  const label = SWITCHBOT_VACUUMS.get(model), s20 = model.startsWith('switchbot_s20');
+  const marks={cleaning:'M-5-2L-1 2 6-5M0-6v4M-2-4h4',returning:'M-6 0L0-6 6 0M-4 0v6h8V0',charging:'M2-6L-5 1H0L-2 6 5-1H0z',docked:'M-5-2h10v7h-10zM-2-6v4M2-6v4',paused:'M-3-5v10M3-5v10',idle:'M-4 0h.1M0 0h.1M4 0h.1',error:'M0-6v7M0 4v1',unknown:'M-4-3Q0-8 3-3Q5 0 0 2M0 5v.1',unavailable:'M-5-5l10 10M5-5l-10 10',emptying:'M-5-3H5M-3-5H3M-4-3l1 8h6l1-8'};
+  return `<svg id="svg" viewBox="${compact?'43 0 154 142':'0 0 240 142'}" role="img" aria-label="${label}" data-model="${model}"><g transform="translate(120 72)">
+    <g class="sb-body">${switchBotStation(model)}<g class="sb-unit">${s20 ? `
+      <defs>
+        <linearGradient id="s20-case"><stop stop-color="#abb2b6"/><stop offset=".09" stop-color="#e7e9ec"/><stop offset=".29" stop-color="#fff"/><stop offset=".73" stop-color="#dddfe2"/><stop offset=".96" stop-color="#bfc4c8"/><stop offset="1" stop-color="#989fa5"/></linearGradient>
+        <radialGradient id="s20-optic" cx=".35" cy=".32"><stop stop-color="#aed1db"/><stop offset=".25" stop-color="#384b55"/><stop offset=".55" stop-color="#0c0d12"/><stop offset="1" stop-color="#4a4a50"/></radialGradient>
+      </defs>
+      <ellipse cy="37" rx="52" ry="8" opacity=".14"/>
+      <g transform="translate(-45 35)"><g stroke="#90969d" stroke-width=".8" fill="none">${[0,120,240].map(a=>`<path transform="rotate(${a})" d="M0 0Q-1 8 5 15M0 0Q0 9 7 15M0 0Q2 10 8 14"/>`).join('')}</g></g>
+      <path d="M-58-10H58V17A58 27 0 0 1-58 17Z" fill="url(#s20-case)" stroke="#afb4bb" stroke-width=".5"/>
+      <path d="M-58 15A58 27 0 0 0 58 15" stroke="#a4a7ad" fill="none" stroke-width=".55"/>
+      <ellipse cy="-10" rx="58" ry="27" fill="#f6f7f8" stroke="#a6acb1" stroke-width=".6"/>
+      <ellipse cy="-10" rx="55" ry="25" fill="#fafafa" stroke="#d1d5d8" stroke-width=".6"/>
+      <path d="M-55-11Q-22-32 29-31M46 5V32" fill="none" stroke="#c4c8cb" stroke-width=".65"/>
+      <text transform="translate(14 -18) skewX(-30) scale(1 .6)" font-size="5" fill="#97999b">SwitchBot</text>
+      <ellipse cx="-13" cy="-6" rx="16" ry="7.6" opacity=".13"/>
+      <path d="M-29-15H1V-8A15 6 0 0 1-29-8Z" fill="#242426"/>
+      <path d="M-29-17H1V-12A15 6 0 0 1-29-12Z" fill="url(#s20-case)"/>
+      <ellipse cx="-14" cy="-17" rx="15" ry="6" fill="#fcfcfc" stroke="#c2c6cc" stroke-width=".6"/>
+      <path d="M-39 20Q-42 21-41 29Q-40 34-25 36Q-16 37-17 28Q-17 23-23 23Z" fill="#151519" stroke="#9ba2aa" stroke-width="1"/>
+      <g transform="translate(-29 28) rotate(10)"><circle r="4.7" fill="url(#s20-optic)"/><circle cx="-8" r="1.7" fill="#48494a"/><circle cx="8" r="1.6" fill="#37393d"/></g>
+      <g stroke="#a0a3a8" stroke-width=".42">${Array.from({length:12},(_,i)=>`<path d="M${16+i*1.6} ${30-i*.42}v2"/>`).join('')}</g>
+    ` : switchBotBody(model)}</g>
+      <ellipse class="sb-activity" cy="49" rx="44" ry="5" fill="none" stroke="var(--sb)" stroke-width="1.2"/>
+    </g><circle id="sb-level" r="67" fill="none" stroke-width="1.8" pathLength="100" transform="rotate(-90)" stroke-linecap="round"/>
+    <g class="sb-sign" transform="translate(-60 -51)"><circle r="10.3" stroke="#fff" stroke-width=".8"/><g stroke="#fff" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6">${Object.entries(marks).map(([k,path])=>`<path class="sb-${k}" d="${path}"/>`).join('')}</g></g>
+    <g class="sb-mop" transform="translate(-60 51)"><circle r="9" fill="#117dac" stroke="#fff"/><path d="M0-6C-1-4-4 0-4 1a4 4 0 0 0 8 0C4 0 1-4 0-6" fill="#fff"/></g>
+  </g></svg>`;
+}
+const SB_CSS = `
+  .switchbot { --sb:#677486; } .switchbot.cleaning { --sb:#058064; } .switchbot.returning { --sb:#1672c2; }
+  .switchbot.charging { --sb:#13804d; } .switchbot.docked { --sb:#536aa0; } .switchbot.paused { --sb:#ae6200; }
+  .switchbot.error { --sb:#c73238; } .switchbot.emptying { --sb:#7642bc; }
+  .sb-base,.sb-activity,.sb-sign path,.sb-mop { display:none; }
+  .sb-at-base .sb-base,.switchbot.cleaning .sb-activity,.mop-attached .sb-mop { display:inline; }
+  .sb-at-base .sb-unit { transform:translate(0,26px) scale(.72); }
+  .sb-sign circle { fill:var(--sb); }
+  .cleaning .sb-cleaning,.returning .sb-returning,.charging .sb-charging,.docked .sb-docked,.paused .sb-paused,.idle .sb-idle,.error .sb-error,.unknown .sb-unknown,.unavailable .sb-unavailable,.emptying .sb-emptying { display:inline; }
+  .unknown .sb-body { opacity:.68; } .unavailable .sb-body { opacity:.42; }
+  .btn:disabled { cursor:default; opacity:.45; }
+  @media(prefers-reduced-motion:no-preference) {
+    .switchbot.cleaning:not(.noanim) .sb-activity { animation:sb-halo 1.55s ease-in-out infinite alternate; }
+  }
+  @keyframes sb-halo { from {opacity:.85;transform:scaleX(.66)} to {opacity:.12;transform:scaleX(1.1)} }
+`;
+// The primary entity wins. Only explicitly reported charging/emptying can refine
+// a docked state; a switch may be a command, so it is not evidence of emptying.
+function sbState(raw, status, charge, empty) {
+  if (raw === 'docked') {
+    if (empty === 'on' || (empty !== 'off' && /^(emptying|dust_collection|emptying_dustbin)$/.test(status))) return 'emptying';
+    if (charge === 'on' || (charge !== 'off' && status === 'charging')) return 'charging';
+  }
+  return ['idle','cleaning','docked','returning','paused','charging','error','unavailable'].includes(raw) ? raw : 'unknown';
+}
+function sbControlAllowed(action, e) {
+  const features=e?.attributes?.supported_features;
+  const bits={start:8192,pause:4,dock:16};
+  return !!e && ['idle','cleaning','docked','returning','paused','charging'].includes(e.state) &&
+    Number.isInteger(features) && !!(features & bits[action]);
+}
+
 // Logique commune (états, services, stats) — le dessin est dans la carte « seule » ci-dessous
 class ApplianceRobotVacuumCard extends HTMLElement {
   // option `device` (see core/device.js)
@@ -244,6 +370,8 @@ class ApplianceRobotVacuumCard extends HTMLElement {
           { value: 'default', label: window.applianceEditorLabel('bulb_model_drawing') },
           ...Array.from(ROBOROCK, ([value, label]) => ({ value, label })),
           ...Array.from(DEEBOTS, ([value, label]) => ({ value, label })),
+          ...Array.from(SWITCHBOT_VACUUMS, ([value, label]) => ({ value, label })),
+          ...(window.applianceLgForm ? window.applianceLgForm('robot_vacuum')[0].selector.select.options.slice(1) : []),
         ] } } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
@@ -260,7 +388,7 @@ class ApplianceRobotVacuumCard extends HTMLElement {
         { name: 'entity_fan', selector: { entity: { domain: ['select', 'input_select', 'number', 'input_number', 'sensor'] } } },
         { name: 'entity_filter', selector: { entity: { domain: 'sensor' } } },
         { name: 'entity_brush', selector: { entity: { domain: 'sensor' } } },
-        ...(window.applianceLgForm ? window.applianceLgForm('robot_vacuum') : []),
+        ...(window.applianceLgForm ? window.applianceLgForm('robot_vacuum').slice(1) : []),
         { type: 'grid', name: '', schema: [
           { name: 'show_battery', selector: { boolean: {} }, default: true },
           { name: 'show_area', selector: { boolean: {} }, default: true },
@@ -303,6 +431,7 @@ class ApplianceRobotVacuumCard extends HTMLElement {
 
   _call(action) {
     if (!this._hass) return;
+    if (SWITCHBOT_VACUUMS.has(this._config.model) && !sbControlAllowed(action,this._st(this._config.entity))) return;
     const svc = { start: 'start', pause: 'pause', dock: 'return_to_base' }[action];
     this._hass.callService('vacuum', svc, { entity_id: this._config.entity });
   }
@@ -332,8 +461,8 @@ class ApplianceRobotVacuumCard extends HTMLElement {
 
   _update() {
     if (!this._built || !this._hass) return;
-    const c = this._config, r = this.shadowRoot, rr = rrModel(c), db = dbModel(c);
-    const e = this._st(c.entity) || ((rr || db) && { state: 'unavailable' });
+    const c = this._config, r = this.shadowRoot, rr = rrModel(c), db = dbModel(c), sb = sbModel(c), sbSelected = SWITCHBOT_VACUUMS.has(c.model);
+    const e = this._st(c.entity) || ((rr || db || sbSelected) && { state: 'unavailable' });
     if (!e) return;
     const a = e.attributes || {};
     const status = String((this._st(c.entity_status) || {}).state || a.status || '').toLowerCase();
@@ -341,25 +470,26 @@ class ApplianceRobotVacuumCard extends HTMLElement {
     if (st === 'docked' && /charg/.test(status)) st = 'charging';
     if (rr) st = rrState(e.state, status, this._st(c.entity_charging)?.state, this._st(c.entity_emptying)?.state);
     else if (db) st = dbState(e.state, status);
-    const emptying = !rr && !db && /empt|vidage|evacu|self.?clean/.test(status);
+    else if (sbSelected) st = sbState(e.state, status, this._st(c.entity_charging)?.state, typeof c.entity_emptying === 'string' && c.entity_emptying.startsWith('binary_sensor.') ? this._st(c.entity_emptying)?.state : undefined);
+    const emptying = !rr && !db && !sbSelected && /empt|vidage|evacu|self.?clean/.test(status);
 
     // LG: the word of the appliance (or of Home Assistant) says more than the five states of the card
     const lgIds = this._lgOwn && st !== 'error' ? [c.entity_status, c.entity].filter((id) => this._txt(id) !== '—') : [], said = !this._lgOwn || st === 'error' ? this._t(emptying ? 'emptying' : st) : lgIds.length && e.state !== 'unavailable' ? this._txt(lgIds[0]) : this._state(e);
 
     const svg = r.getElementById('svg');
-    if (rr || db) {
+    if (rr || db || sb) {
       // Only signal a change. A resting device stays still and a refresh does not replay it.
-      const marker = svg.querySelector(rr ? '.rr-sign' : '.db-sign');
+      const marker = svg.querySelector(rr ? '.rr-sign' : db ? '.db-sign' : '.sb-sign');
       if (marker) {
         const next = st;
-        if (marker.dataset.lastState && marker.dataset.lastState !== next && c.animations !== false &&
+        if (marker.dataset.lastState && marker.dataset.lastState !== next && c.animations !== false && !(sb && ['unknown','unavailable','error'].includes(next)) &&
             !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
           marker.animate?.([{ opacity: .45 }, { opacity: 1 }], { duration: 320, easing: 'ease-out', id: 'state-cue' });
         }
         marker.dataset.lastState = next;
       }
     }
-    svg.setAttribute('class', rr ? `${st} roborock` : db ? `${st} deebot${!['unavailable', 'unknown'].includes(st) && this._st(c.entity_mop)?.state === 'on' ? ' mop-attached' : ''}` : `${st}${emptying ? ' emptying' : ''}${st === 'charging' ? ' docked' : ''}`);
+    svg.setAttribute('class', rr ? `${st} roborock` : db ? `${st} deebot${!['unavailable', 'unknown'].includes(st) && this._st(c.entity_mop)?.state === 'on' ? ' mop-attached' : ''}` : sb ? `${st} switchbot${e.state === 'docked' ? ' sb-at-base' : ''}${c.animations === false ? ' noanim' : ''}${!['unknown','unavailable'].includes(st) && this._st(c.entity_mop)?.state === 'on' ? ' mop-attached' : ''}` : `${st}${emptying ? ' emptying' : ''}${st === 'charging' ? ' docked' : ''}`);
     r.getElementById('card').classList.toggle('error', st === 'error');
     r.getElementById('err').textContent = st === 'error' ? (a.error || this._t('error')) : '';
     if (this._lgOwn) r.getElementById('err').style.cssText = c.layout === 'compact' ? 'display:none' : 'margin:-12px 0'; // LG: the card keeps its height, with a name or without
@@ -367,12 +497,13 @@ class ApplianceRobotVacuumCard extends HTMLElement {
 
     // Boutons : met en évidence l'action correspondant à l'état
     const active = { cleaning: 'start', paused: 'pause', returning: 'dock', docked: 'dock', charging: 'dock' }[st];
-    r.querySelectorAll('.btn').forEach((b) => b.classList.toggle('on', b.dataset.a === active));
+    r.querySelectorAll('.btn').forEach((b) => { b.classList.toggle('on', b.dataset.a === active); if (sbSelected) b.disabled = !sbControlAllowed(b.dataset.a,e); });
     r.getElementById('btns').style.display = c.show_buttons ? '' : 'none';
 
-    const batt = this._num(c.entity_battery) ?? (a.battery_level ?? null);
-    if (rr || db) {
-      const ring = r.getElementById(rr ? 'rr-level' : 'db-level'), pct = Math.max(0, Math.min(100, Number(batt)));
+    const battery = this._num(c.entity_battery) ?? (a.battery_level ?? null);
+    const batt = sbSelected && (['unknown','unavailable'].includes(st) || battery == null || typeof battery === 'boolean' || !String(battery).trim() || !Number.isFinite(Number(battery)) || Number(battery)<0 || Number(battery)>100) ? null : battery;
+    if (rr || db || sb) {
+      const ring = r.getElementById(rr ? 'rr-level' : db ? 'db-level' : 'sb-level'), pct = Math.max(0, Math.min(100, Number(batt)));
       ring.style.display = batt === null || !Number.isFinite(pct) || ['unknown', 'unavailable'].includes(st) ? 'none' : '';
       ring.setAttribute('stroke-dasharray', `${pct || 0} 100`);
       ring.setAttribute('stroke', pct < 20 ? '#e53935' : pct < 50 ? '#e58b20' : '#20a477');
@@ -464,8 +595,8 @@ class ApplianceRobotVacuumSoloCard extends ApplianceRobotVacuumCard {
       `<circle class="dust" cx="${70 + (i * 37) % 100}" cy="${132 + (i % 3) * 3}" r="${1.2 + (i % 3) * .5}" style="animation-delay:${(i * .17) % 1.4}s"/>`).join('');
     const compact = this._config.layout === 'compact', img = String(this._config.image || '').trim();
     // option image : la photo de l'utilisateur remplace le dessin (mêmes classes d'état pour l'atténuer à l'arrêt)
-    const rr = rrModel(this._config), db = dbModel(this._config);
-    const art = rr ? rrArt(rr, compact) : db ? dbArt(db, compact) : img ? `<svg viewBox="${compact ? '0 0 120 140' : '0 0 240 142'}" id="svg"><image class="uimg" href="${esc(img)}" width="${compact ? 120 : 240}" height="${compact ? 140 : 142}" preserveAspectRatio="xMidYMid meet"/></svg>` : `
+    const rr = rrModel(this._config), db = dbModel(this._config), sb = sbModel(this._config);
+    const art = rr ? rrArt(rr, compact) : db ? dbArt(db, compact) : sb ? sbArt(sb, compact) : img ? `<svg viewBox="${compact ? '0 0 120 140' : '0 0 240 142'}" id="svg"><image class="uimg" href="${esc(img)}" width="${compact ? 120 : 240}" height="${compact ? 140 : 142}" preserveAspectRatio="xMidYMid meet"/></svg>` : `
       <svg viewBox="${compact ? '28 4 196 136' : '0 0 240 142'}" id="svg">
         <defs>
           <linearGradient id="top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d3d8dd"/></linearGradient>
@@ -490,9 +621,9 @@ class ApplianceRobotVacuumSoloCard extends ApplianceRobotVacuumCard {
         <path class="ico home" d="M206 10 l-12 11 h4 v10 h6 v-7 h4 v7 h6 v-10 h4 z" fill="#3fa9ff"/>
         <path class="ico pz" d="M198 12 h5 v18 h-5z M208 12 h5 v18 h-5z" fill="#ffb300"/>
       </svg>`;
-    const btns = `<div class="btns" id="btns">${['start', 'pause', 'dock'].map((a) => `<button class="btn" data-a="${a}"><svg viewBox="0 0 24 24">${ICONS_VAC[a]}</svg>${this._t(a)}</button>`).join('')}</div>`;
+    const btns = `<div class="btns" id="btns">${['start', 'pause', 'dock'].map((a) => `<button class="btn" data-a="${a}"${SWITCHBOT_VACUUMS.has(this._config.model) ? ' disabled' : ''}><svg viewBox="0 0 24 24">${ICONS_VAC[a]}</svg>${this._t(a)}</button>`).join('')}</div>`;
     this.shadowRoot.innerHTML = `
-    <style>${COMMON_CSS_VAC}${rr ? RR_CSS : db ? DB_CSS : ''}
+    <style>${COMMON_CSS_VAC}${rr ? RR_CSS : db ? DB_CSS : SWITCHBOT_VACUUMS.has(this._config.model) ? SB_CSS : ''}
       .bot { transform-origin:120px 100px; }
       .cleaning .bot { animation:wiggle 2.4s ease-in-out infinite; }
       .returning .bot { animation:wiggle 1.6s ease-in-out infinite; }
@@ -528,7 +659,8 @@ class ApplianceRobotVacuumSoloCard extends ApplianceRobotVacuumCard {
     this.shadowRoot.querySelectorAll('.btn').forEach((b) => { b.onclick = () => this._call(b.dataset.a); });
     // .illus n'existe qu'en mode compact : sinon le dessin lui-même (#svg)
     window.applianceBindIllus(this, this.shadowRoot.querySelector('.illus') || this.shadowRoot.getElementById('svg'), () => window.applianceMore(this, this._config.entity));
-    if (!img && window.applianceLgArt) window.applianceLgArt(this, 'robot_vacuum', this._config, this.shadowRoot.getElementById('svg')); // LG: drawing in the file of the LG models
+    if (sb || SWITCHBOT_VACUUMS.has(this._config.model)) this._lgOwn = null;
+    if (!img && !sb && window.applianceLgArt) window.applianceLgArt(this, 'robot_vacuum', this._config, this.shadowRoot.getElementById('svg')); // LG: drawing in the file of the LG models
     this._built = true;
   }
 
@@ -536,7 +668,7 @@ class ApplianceRobotVacuumSoloCard extends ApplianceRobotVacuumCard {
     super._update();
     if (!this._built || !this._hass) return;
     const e = this._st(this._config.entity); if (!e) return;
-    if (rrModel(this._config) || dbModel(this._config)) return;
+    if (rrModel(this._config) || dbModel(this._config) || sbModel(this._config)) return;
     // Anneau lumineux = niveau de batterie
     const b = this._num(this._config.entity_battery) ?? (e.attributes.battery_level ?? null);
     const pct = b === null ? 100 : Math.max(0, Math.min(100, b));

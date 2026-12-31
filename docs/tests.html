@@ -6783,6 +6783,69 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// SwitchBot robot vacuum model variants, precise HA state and command boundaries.
+{
+ const names=['switchbot_k10_plus','switchbot_k10_plus_pro','switchbot_s10','switchbot_s20','switchbot_s20_auto_fill'], cfg={entity:'vacuum.sb',entity_battery:'sensor.sb_battery',entity_status:'sensor.sb_status',entity_charging:'binary_sensor.sb_charge',entity_emptying:'binary_sensor.sb_empty',entity_mop:'binary_sensor.sb_mop'};
+ const HA=(state,extra={})=>[
+   mk('vacuum.sb',state,{supported_features:extra.features??(8192|16),battery_level:62}),
+   mk('sensor.sb_battery',extra.battery??58),
+   mk('sensor.sb_status',extra.status??'none'),
+   mk('binary_sensor.sb_charge',extra.charge??'off'),mk('binary_sensor.sb_empty',extra.empty??'off'),
+   mk('binary_sensor.sb_mop',extra.mop??'off'),mk('switch.sb_empty','on')];
+ const form=customElements.get('appliance-robot-vacuum-solo-card').getConfigForm().schema, opts=form.find(o=>o.name==='model').selector.select.options.map(o=>o.value);
+ ok('SwitchBot: five package keys and all existing LG, Roborock & DEEBOT choices in one model picker',names.every(m=>opts.includes(m))&&['lg_roni','lg_roboking','lg_r9','lg_r7','lg_r5','lg_m9','roborock_s7_white','deebot_x1_omni'].every(m=>opts.includes(m))&&form.filter(o=>o.name==='model').length===1&&new Set(opts).size===opts.length,opts.join());
+ for(const model of names)for(const layout of ['default','compact']){
+  const k=card('robot-vacuum-solo',{...cfg,model,layout,animations:true},HA('idle'),'en');k.el.style.cssText='display:block;width:300px';
+  const svg=k.sr.querySelector('#svg'),q=s=>k.sr.querySelector(s),button=a=>q('.btn[data-a="'+a+'"]'),bad=[];
+  const cases=[
+    ['idle','idle',{}],['cleaning','cleaning',{}],['returning','returning',{}],['paused','paused',{charge:'on',empty:'on'}],
+    ['docked','docked',{}],['docked','charging',{charge:'on'}],['docked','emptying',{empty:'on'}],
+    ['docked','charging',{charge:'unknown',status:'charging'}],['docked','docked',{charge:'off',status:'charging'}],
+    ['error','error',{charge:'on',empty:'on'}],['unknown','unknown',{charge:'on',empty:'on',mop:'on'}],
+    ['unavailable','unavailable',{charge:'on',empty:'on',mop:'on'}]];
+  for(const [state,key,extra] of cases){
+   k.el.hass=hassOf(HA(state,extra),'en');
+   const signs=[...svg.querySelectorAll('.sb-sign path')].filter(e=>getComputedStyle(e).display!=='none');
+   const base=getComputedStyle(q('.sb-base')).display!=='none', halo=q('.sb-activity'), anim=getComputedStyle(halo).animationName;
+   if(svg!==q('#svg')||!svg.classList.contains(key)||signs.length!==1||!signs[0].classList.contains('sb-'+key))bad.push(key+':state');
+   if(base!==(state==='docked'))bad.push(key+':base');
+   if((getComputedStyle(halo).display!=='none')!==(state==='cleaning'))bad.push(key+':halo');
+   if((anim!=='none')!==(state==='cleaning'&&!matchMedia('(prefers-reduced-motion: reduce)').matches))bad.push(key+':animation');
+   if((q('#sb-level').style.display==='none')!==['unknown','unavailable'].includes(key))bad.push(key+':battery');
+   if(['unknown','error','unavailable'].includes(key)&&[...k.sr.querySelectorAll('.btn')].some(b=>!b.disabled))bad.push(key+':controls');
+   if(button('pause').disabled!==true)bad.push(key+':BLE pause');
+  }
+  ok('SwitchBot '+model+' '+layout+': HA states, no phantom base, safe motion',!bad.length,bad.join(';'));
+  const h=hassOf(HA('cleaning',{features:8192|16|4,mop:'on'}),'en');k.el.hass=h;
+  ok(model+' '+layout+': explicit mop and Cloud pause command only',svg.classList.contains('mop-attached')&&!button('pause').disabled&&h.calls.length===0);
+  button('pause').click();ok(model+' '+layout+': manual pause calls exactly one supported service',JSON.stringify(h.calls)==='[["vacuum","pause",{"entity_id":"vacuum.sb"}]]',JSON.stringify(h.calls));
+  const h2=hassOf(HA('cleaning'),'en');k.el.hass=h2;button('pause').click();button('start').click();button('dock').click();
+  ok(model+' '+layout+': unsupported BLE pause does not call, start and return are explicit',h2.calls.map(x=>x[1]).join()==='start,return_to_base',JSON.stringify(h2.calls));
+  k.el.hass=hassOf([],'en');ok(model+' '+layout+': absent primary is unavailable, no base/battery/controls',svg.classList.contains('unavailable')&&q('#sb-level').style.display==='none'&&getComputedStyle(q('.sb-base')).display==='none'&&[...k.sr.querySelectorAll('.btn')].every(b=>b.disabled));
+  k.el.remove();
+ }
+ const views=new Set(names.map(model=>{const k=card('robot-vacuum-solo',{...cfg,model},HA('docked'),'en'),v=k.sr.querySelector('.sb-base').innerHTML;k.el.remove();return v;}));
+ ok('SwitchBot: each bundle uses its own dock silhouette',views.size===names.length,views.size);
+ const body=new Set(names.slice(0,4).map(model=>{const k=card('robot-vacuum-solo',{...cfg,model},HA('cleaning'),'en'),v=k.sr.querySelector('.sb-unit').innerHTML;k.el.remove();return v;}));
+ ok('SwitchBot: each robot has a distinguishable body, S20 dock packages share robot',body.size===4,body.size);
+ const k=card('robot-vacuum-solo',{...cfg,model:names[0],animations:false,entity_emptying:'switch.sb_empty'},HA('docked'),'en');
+ ok('SwitchBot: a command switch is not station activity',k.sr.querySelector('#svg').classList.contains('docked'));
+ k.el.hass=hassOf(HA('cleaning'),'en');ok('SwitchBot: animations false still displays mission cue, but it does not move',getComputedStyle(k.sr.querySelector('.sb-activity')).animationName==='none');k.el.remove();
+ const cleared=card('robot-vacuum-solo',{...cfg,model:names[0],entity_emptying:false,entity_charging:false,entity_mop:false},HA('docked',{empty:'on',charge:'on',mop:'on'}),'en');ok('SwitchBot: explicit false clears optional entities safely',cleared.sr.querySelector('#svg').classList.contains('docked')&&!cleared.sr.querySelector('#svg').classList.contains('mop-attached'));cleared.el.remove();
+ const im=card('robot-vacuum-solo',{...cfg,model:names[0],image:'/local/override.svg'},HA('cleaning'),'en');
+ ok('SwitchBot: custom image precedence, capability safety retained',!!im.sr.querySelector('image.uimg')&&!im.sr.querySelector('.sb-body')&&im.sr.querySelector('.btn[data-a="pause"]').disabled);im.el.remove();
+ const missing=card('robot-vacuum-solo',{...cfg,model:names[1]},[mk('vacuum.sb','docked')],'en');ok('SwitchBot: missing features deny commands rather than guess',Array.from(missing.sr.querySelectorAll('.btn')).every(b=>b.disabled));missing.el.remove();
+ // Previous LG model must render in its own current lazy loaded drawing, then release it upon a SwitchBot selection.
+ const lg=card('robot-vacuum-solo',{entity:'vacuum.sb',model:'lg_r7'},HA('docked'),'en');
+ for(let i=0;i<100&&!lg.sr.querySelector('.lgbox');i++) await new Promise(r=>setTimeout(r,20));
+ ok('Existing LG card still renders by the original model key',!!lg.sr.querySelector('.lgown .lgbox'));
+ lg.el.setConfig({entity:'vacuum.sb',model:names[0]});lg.el.hass=hassOf(HA('cleaning'),'en');
+ ok('SwitchBot selection releases prior LG drawing and state renderer',!!lg.sr.querySelector('.sb-unit')&&!lg.sr.querySelector('.lgown')&&!lg.el._lgOwn);
+ lg.el.setConfig({entity:'vacuum.sb',model:'roborock_s7_white'});lg.el.hass=hassOf(HA('docked'),'en');
+ ok('Existing Roborock model still selectable after SwitchBot',!!lg.sr.querySelector('svg.roborock')&&!lg.sr.querySelector('.sb-unit'));lg.el.remove();
+ const u=card('robot-vacuum-solo',{entity:'vacuum.sb',model:names[0]},[mk('vacuum.sb','docked',{battery_level:'unknown'})],'en');ok('SwitchBot: invalid battery never becomes 0 or NaN',u.sr.querySelector('#sb-level').style.display==='none'&&!u.sr.querySelector('#stats').textContent.includes('NaN'));u.el.remove();
+}
+
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;
