@@ -32,6 +32,7 @@ class ApplianceRobotVacuumCard extends HTMLElement {
 
   static getConfigForm() {
     return {
+      computeHelper: (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help') : undefined),
       schema: [
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'entity', required: true, selector: { entity: { domain: 'vacuum' } } },
@@ -63,7 +64,6 @@ class ApplianceRobotVacuumCard extends HTMLElement {
         ...(window.applianceControlFields || []), // extra_controls (#1027)
         window.applianceLanguageField(I18N_VAC),
       ],
-      computeHelper: (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help') : undefined),
       computeLabel: (s) => window.applianceEditorLabel(s.name),
     };
   }

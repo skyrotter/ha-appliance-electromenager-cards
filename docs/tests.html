@@ -3357,6 +3357,17 @@ for (const locale of ['pt','pt-BR']) {
  ok('core show_sparklines:false hides SVG trend', !sp.sr.querySelector('svg.tile-spark'));
  sp.el.remove();
 }
+// A complete loss of sensor data must not throw or leave the previous reading on screen.
+{
+ const {el,sr}=card('breezer',{entity_status:'fan.air',entity_temp:'sensor.supply'},[mk('fan.air','on'),mk('sensor.supply',22)]);
+ for(const state of ['unavailable','unknown']){
+  el.hass=hassOf([mk('fan.air',state),mk('sensor.supply',state)]);
+  ok('breezer '+state+' clears reading',sr.querySelector('ha-card.unavailable')&&!sr.getElementById('bzoledv').textContent.includes('22'));
+  el.hass=hassOf([mk('fan.air','on'),mk('sensor.supply',21)]);
+  ok('breezer recovers after '+state,sr.querySelector('ha-card.ventilating')&&sr.getElementById('bzoledv').textContent.includes('21'));
+ }
+ el.remove();
+}
 // appliance-breezer-card
 {
  const cls=(c)=>c.sr.querySelector('ha-card').className.trim().split(' ')[0];
