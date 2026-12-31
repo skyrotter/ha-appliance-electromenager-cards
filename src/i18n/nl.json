@@ -800,6 +800,8 @@
     "charger_image": "Afbeelding van de lader (URL of /local/-bestand, vooraanzicht, transparante achtergrond)"
   },
   "robot_vacuum": {
+    "unknown": "Onbekend",
+    "unavailable": "Niet beschikbaar",
     "name": "Robotstofzuiger",
     "battery": "Batterij",
     "area": "Oppervlakte",
@@ -818,7 +820,10 @@
     "paused": "Gepauzeerd",
     "idle": "Inactief",
     "error": "Fout",
-    "emptying": "Aan het legen"
+    "emptying": "Aan het legen",
+    "mop": "Dweil bevestigd",
+    "washing_mop": "Dweil wassen",
+    "drying_mop": "Dweil drogen"
   },
   "robot_mower": {
     "leaving": "Verlaat laadstation",
@@ -1595,6 +1600,11 @@
     "confirm_open": "Openen bevestigen (2e klik)",
     "show_door": "Deur tonen",
     "lock_model": "Slotmodel",
+    "lock_finish": "Afwerking van het slot",
+    "lock_side": "Getoonde kant",
+    "lock_side_outside": "Buitenkant",
+    "lock_side_inside": "Binnenkant",
+    "lock_side_both": "Beide",
     "color_locked": "Kleur – vergrendeld (halo, led-ring)",
     "color_unlocked": "Kleur – ontgrendeld (halo, led-ring)",
     "color_jammed": "Kleur – geblokkeerd (halo, led-ring)",
@@ -2068,8 +2078,14 @@
     "finish_oak": "Eiken",
     "finish_gray": "Grijs",
     "finish_black": "Zwart",
-    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)",
-    "outdoor_mode": "Buitenmodus"
+    "outdoor_mode": "Buitenmodus",
+    "finish_silver": "Zilver",
+    "finish_chrome": "Chroom",
+    "finish_brass": "Gepolijst messing",
+    "finish_nickel": "Satijn nikkel",
+    "finish_steel": "Satijn roestvrij staal",
+    "finish_bronze": "Donker brons",
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)"
   },
   "light": {
     "white_warm": "Warmwit",

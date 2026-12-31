@@ -800,6 +800,8 @@
     "charger_image": "Slika punjača (URL ili /local/ datoteka, pogled spreda, providna pozadina)"
   },
   "robot_vacuum": {
+    "unknown": "Nepoznato",
+    "unavailable": "Nedostupno",
     "name": "Robot usisivač",
     "battery": "Baterija",
     "area": "Površina",
@@ -818,7 +820,10 @@
     "paused": "Pauzirano",
     "idle": "Mirovanje",
     "error": "Greška",
-    "emptying": "Pražnjenje"
+    "emptying": "Pražnjenje",
+    "mop": "Krpa postavljena",
+    "washing_mop": "Pranje krpe",
+    "drying_mop": "Sušenje krpe"
   },
   "robot_mower": {
     "leaving": "Napušta stanicu",
@@ -1595,6 +1600,11 @@
     "confirm_open": "Potvrdi otpuštanje jezička (2. klik)",
     "show_door": "Prikaži vrata",
     "lock_model": "Model brave",
+    "lock_finish": "Završna obrada brave",
+    "lock_side": "Prikazana strana",
+    "lock_side_outside": "Spolja",
+    "lock_side_inside": "Iznutra",
+    "lock_side_both": "Obe",
     "color_locked": "Boja – zaključano (oreol, LED prsten)",
     "color_unlocked": "Boja – otključano (oreol, LED prsten)",
     "color_jammed": "Boja – zaglavljeno (oreol, LED prsten)",
@@ -2068,8 +2078,14 @@
     "finish_oak": "Hrast",
     "finish_gray": "Siva",
     "finish_black": "Crna",
-    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)",
-    "outdoor_mode": "Spoljni režim"
+    "outdoor_mode": "Spoljni režim",
+    "finish_silver": "Srebrna",
+    "finish_chrome": "Hrom",
+    "finish_brass": "Polirani mesing",
+    "finish_nickel": "Satenirani nikl",
+    "finish_steel": "Satenirani nerđajući čelik",
+    "finish_bronze": "Tamna bronza",
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)"
   },
   "light": {
     "white_warm": "Topla bela",

@@ -800,6 +800,8 @@
     "charger_image": "Töltő képe (URL vagy /local/ fájl, elölnézet, átlátszó háttér)"
   },
   "robot_vacuum": {
+    "unknown": "Ismeretlen",
+    "unavailable": "Nem elérhető",
     "name": "Robotporszívó",
     "battery": "Akkumulátor",
     "area": "Terület",
@@ -818,7 +820,10 @@
     "paused": "Szüneteltetve",
     "idle": "Tétlen",
     "error": "Hiba",
-    "emptying": "Ürítés"
+    "emptying": "Ürítés",
+    "mop": "Felmosó csatlakoztatva",
+    "washing_mop": "Felmosó mosása",
+    "drying_mop": "Felmosó szárítása"
   },
   "robot_mower": {
     "leaving": "Elhagyja a dokkolót",
@@ -2444,6 +2449,11 @@
     "confirm_open": "Confirm Unlatch (2nd click)",
     "show_door": "Megjelenítés: door",
     "lock_model": "Lock model",
+    "lock_finish": "Zár felülete",
+    "lock_side": "Megjelenített oldal",
+    "lock_side_outside": "Külső",
+    "lock_side_inside": "Belső",
+    "lock_side_both": "Mindkettő",
     "color_locked": "Szín – zárva (fénygyűrű, LED-gyűrű)",
     "color_unlocked": "Szín – kinyitva (fénygyűrű, LED-gyűrű)",
     "color_jammed": "Szín – beszorult (fénygyűrű, LED-gyűrű)",
@@ -2917,8 +2927,14 @@
     "finish_oak": "Tölgy",
     "finish_gray": "Szürke",
     "finish_black": "Fekete",
-    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (fotó)",
-    "outdoor_mode": "Kültéri mód"
+    "outdoor_mode": "Kültéri mód",
+    "finish_silver": "Ezüst",
+    "finish_chrome": "Króm",
+    "finish_brass": "Polírozott sárgaréz",
+    "finish_nickel": "Szatén nikkel",
+    "finish_steel": "Szatén rozsdamentes acél",
+    "finish_bronze": "Sötét bronz",
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (fotó)"
   },
   "htpc": {
     "f_switch": "A PC dugalja (kapcsoló)",

@@ -4290,6 +4290,57 @@ await (async()=>{const tk=()=>new Promise(r=>setTimeout(r,30));
   m[0].value='fort';m[0].dispatchEvent(new Event('change'));await w();const l=c.el._hass.calls.filter(x=>x[1]==='select_option');if(l.length!==1||l[0][0]!=='input_select'||l[0][2].option!=='fort')b2.push(k+' call');
   if(!/fort/.test(c.sr.querySelector('.extra[data-eid="input_select.m"] :is(.v,.val)')?.textContent))b2.push(k+' value');c.el.remove();}
  ok('extra_tiles: dropdown opens the options in the tile, only when asked (#1067)',!b2.length,b2.join(' ; '));}
+{
+ const schema=customElements.get('appliance-robot-vacuum-solo-card').getConfigForm().schema;
+ const opts=schema.find(o=>o.name==='model').selector.select.options.map(o=>o.value);
+ const expected=['roborock_s7_white','roborock_s7_black','roborock_s8_white','roborock_s8_black','roborock_qrevo_curv','roborock_saros_10r','deebot_n8','deebot_t8_aivi','deebot_t9','deebot_x1_omni'];
+ ok('Vacuum ranges: all ten model options, no duplication',expected.every(m=>opts.includes(m))&&new Set(opts).size===opts.length,opts);
+ ok('Vacuum ranges: optional station and mop overrides',['entity_charging','entity_emptying','entity_mop'].every(k=>schema.some(o=>o.name===k)));
+}
+// Aspirateurs Roborock : transitions sans reconstruire le dessin, dans les deux dispositions.
+{const base={entity:'vacuum.r',entity_status:'sensor.s',entity_charging:'binary_sensor.c',entity_emptying:'switch.bin'};
+ const states=(s,status='none',charge='off',bin='off')=>[mk('vacuum.r',s,{battery_level:46}),mk('sensor.s',status),mk('binary_sensor.c',charge),mk('switch.bin',bin)];
+ const models=['roborock_s7_white','roborock_s7_black','roborock_s8_white','roborock_s8_black','roborock_qrevo_curv','roborock_saros_10r'];
+ for(const layout of ['default','compact'])for(const model of models){
+  const c=card('robot-vacuum-solo',{...base,layout,model},states('idle'),'en'),q=s=>c.sr.querySelector(s),svg=q('#svg'),bad=[];
+  for(const [key,data] of [['idle',states('idle')],['cleaning',states('cleaning')],['charging',states('docked','none','on')],['docked',states('docked','charging')],['emptying',states('docked','charging','on','on')],['paused',states('paused')],['returning',states('idle','docking')],['error',states('error','dust_collection','on','on')],['unavailable',states('unavailable','charging','on')],['unknown',states('unknown')],['unavailable',[]],['cleaning',states('idle','spot_cleaning')]]){
+   c.el.hass=hassOf(data,'en');
+   const icons=[...svg.querySelectorAll('.rr-sign path')].filter(p=>getComputedStyle(p).display!=='none');
+   if(svg!==q('#svg')||!svg.matches('.roborock.'+key)||icons.length!==1||!icons[0].matches('.rr-'+key))bad.push(key+' icon');
+   if(!q(layout==='compact'?'#cst':'#stats').textContent.toLowerCase().includes(key))bad.push(key+' label');
+   if((q('#rr-level').style.display==='none')!==['unknown','unavailable'].includes(key))bad.push(key+' battery');
+   if(matchMedia('(prefers-reduced-motion:no-preference)').matches && (getComputedStyle(q('.rr-brush')).animationName==='spin')!==(key==='cleaning'))bad.push(key+' brush');
+  }
+  ok(model+' '+layout+' states',!bad.length,bad.join(', '));c.el.remove();
+ }
+ const model=models[0],solo=(extra,status)=>card('robot-vacuum-solo',{entity:base.entity,entity_status:base.entity_status,model,...extra},states('docked',status),'en');
+ const a=solo({},'charging'),b=solo({},'dust_collection'),d=solo({model:'constructor'}),i=solo({image:'/local/r.png'});
+ ok('Roborock: status sensor, custom image and generic fallback',!!(a.sr.querySelector('.roborock.charging')&&b.sr.querySelector('.roborock.emptying')&&d.sr.querySelector('.bot')&&i.sr.querySelector('image.uimg')&&!i.sr.querySelector('.rr-sign')));
+ for(const c of [a,b,d,i])c.el.remove();
+}
+// DEEBOT : états du robot, de la station et de la serpillière.
+{const base={entity:'vacuum.d',entity_status:'sensor.station',entity_mop:'binary_sensor.mop'};
+ const states=(s,status='idle',mop='off')=>[mk('vacuum.d',s,{battery_level:46}),mk('sensor.station',status),mk('binary_sensor.mop',mop)];
+ for(const layout of ['default','compact'])for(const model of ['deebot_n8','deebot_t8_aivi','deebot_t9','deebot_x1_omni']){
+  const c=card('robot-vacuum-solo',{...base,layout,model},states('idle'),'en'),q=s=>c.sr.querySelector(s),svg=q('#svg'),bad=[];
+  const check=(key,data,mop=false)=>{
+   c.el.hass=hassOf(data,'en');
+   const icons=[...svg.querySelectorAll('.db-sign path')].filter(p=>getComputedStyle(p).display!=='none');
+   if(svg!==q('#svg')||!svg.matches('.deebot.'+key)||icons.length!==1||!icons[0].matches('.db-'+key))bad.push(key+' icon');
+   if(!q(layout==='compact'?'#cst':'#stats').textContent.toLowerCase().includes(key.replace('_',' ')))bad.push(key+' label');
+   if((q('#db-level').style.display==='none')!==['unknown','unavailable'].includes(key))bad.push(key+' battery');
+   if((getComputedStyle(q('.db-mop')).display!=='none')!==mop)bad.push(key+' mop');
+   if(matchMedia('(prefers-reduced-motion:no-preference)').matches && (getComputedStyle(q('.db-brush')).animationName==='spin')!==(key==='cleaning'))bad.push(key+' brush');
+  };
+  for(const key of ['idle','cleaning','paused','returning','docked','error','unknown','unavailable'])check(key,states(key));
+  for(const key of ['charging','washing_mop','drying_mop','emptying'])check(key,states('docked',key==='emptying'?'emptying_dustbin':key,'on'),true);
+  check('cleaning',states('cleaning','washing_mop','on'),true);check('error',states('error','drying_mop'));check('unavailable',states('unavailable','washing_mop','on'));check('unavailable',[]);
+  ok(model+' '+layout+' states',!bad.length,bad.join(', '));c.el.remove();
+ }
+ const a=card('robot-vacuum-solo',{...base,model:'deebot_x1_omni',image:'/local/v.png'},states('cleaning')),b=card('robot-vacuum-solo',{...base,model:'constructor'},states('idle'));
+ ok('DEEBOT: custom image and generic fallback',!!(a.sr.querySelector('image.uimg')&&!a.sr.querySelector('.db-sign')&&b.sr.querySelector('.bot')));a.el.remove();b.el.remove();
+}
+
 // robot tondeuse : modèle Navimow i105 en photo, progression, zone et erreur (#1072)
 {const N={entity:'lawn_mower.n',entity_battery:'sensor.b',entity_progress:'sensor.p',entity_zone:'sensor.z',entity_error:'sensor.e'},P={unit_of_measurement:'%'},bad=[];
  const st=(s,p='unknown',z='unknown',e='none')=>[mk('lawn_mower.n',s),mk('sensor.b',90,P),mk('sensor.p',p,P),mk('sensor.z',z),mk('sensor.e',e)];
@@ -5121,6 +5172,45 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  el=mkv({model:'ex40',animations:false,entity_connection:'sensor.c'},hassOf([mk('sensor.c','car_in_use')],'en')); ok('vehicle: animations false stops the wheels',getComputedStyle(el.shadowRoot.querySelector('.wh')).animationName==='none'); el.setConfig({model:'ex40',entity_connection:'sensor.c'}); ok('vehicle: the wheels turn in use',getComputedStyle(el.shadowRoot.querySelector('.wh')).animationName!=='none'||matchMedia('(prefers-reduced-motion:reduce)').matches); el.remove();
 }
 // end of the vehicle card
+// smart locks drawn as SVG (Yale, August, Tedee, Schlage, SwitchBot): every state its own picture, words fit, nothing new unlocks
+{const M={yale_linus_l2:['black','silver'],yale_conexis:['chrome','brass','nickel','black','white'],yale_keyless_connected:['chrome','brass','nickel','black'],august_wifi:['silver','black'],august_pro:['silver','gray'],tedee_go:['silver','black'],tedee_pro:['silver','black'],schlage_encode:['nickel','black'],schlage_encode_plus:['nickel','black'],switchbot_lock:['black','silver'],switchbot_lock_pro:['black','silver'],switchbot_lock_ultra:['black','silver']},
+  SS=['locked','unlocked','locking','unlocking','opening','open','jammed','unknown','unavailable'],
+  lk=(cfg,s,b=80,at={},lang='en')=>card('smart-lock',{entity:'lock.t',entity_battery:'sensor.t',animations:false,...cfg},[mk('lock.t',s,at),mk('sensor.t',b,{unit_of_measurement:'%',device_class:'battery'})],lang),
+  look=(c)=>{const q=(s,p)=>[...c.sr.querySelectorAll('svg '+s)].map(e=>getComputedStyle(e)[p]).join();return [q('.slv-turn','transform'),q('.slv-lever','transform'),q('.slv-led','fill'),q('.slv-glow','opacity'),q('.slv-ringled','stroke'),q('.slv-key,.slv-ok,.slv-no,.slv-low,.slv-arr,.slv-up','opacity'),q('.sl-warn,.sl-aura','opacity'),getComputedStyle(c.sr.querySelector('svg')).filter].join('|');};
+ for(const [model,fins] of Object.entries(M)){
+  const seen={},same=new Set();for(const s of SS){const c=lk({model},s);(seen[look(c)]??=[]).push(s);same.add(c.sr.querySelector('svg').innerHTML);c.el.remove();}
+  ok(`smart lock ${model}: nine states, nine pictures without movement`,Object.keys(seen).length===9,JSON.stringify(Object.values(seen).filter(x=>x.length>1)));
+  ok(`smart lock ${model}: size and place do not depend on the state`,same.size===1,same.size);
+  const f=new Set();for(const finish of [...fins,undefined,'pink'])f.add((()=>{const c=lk({model,finish},'locked'),h=c.sr.querySelector('svg').innerHTML;c.el.remove();return h;})());
+  ok(`smart lock ${model}: ${fins.length} finishes, unknown one falls back to the first`,f.size===fins.length,f.size);
+  // turning really moves with animations on
+  const m=lk({model,animations:true},'unlocking'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  ok(`smart lock ${model}: the turning part is animated while the motor runs`,still||(model==='yale_conexis'?getComputedStyle(m.sr.querySelector('.slv-lever')).transitionProperty==='transform':getComputedStyle(m.sr.querySelector('.slv-turn')).animationName==='slvunlock'));m.el.remove();
+  const c=lk({model},'locked'),svg=c.sr.querySelector('svg'),bad=[];
+  const room={Yale:{yale_conexis:8,yale_keyless_connected:12}[model]??18.2,tedee:model==='tedee_go'?70:55,SCHLAGE:25};
+  svg.querySelectorAll('.slv text').forEach(t=>{const w=t.getBBox().width*t.getScreenCTM().a/svg.getScreenCTM().a,r=room[t.textContent]??12;if(w+1.4>r)bad.push(t.textContent+' '+w.toFixed(1)+'/'+r);});
+  ok(`smart lock ${model}: words fit`,!bad.length,bad.join());
+  // security: a tap on the drawing only opens the details
+  let more=0;c.el.addEventListener('hass-more-info',()=>more++);svg.dispatchEvent(new MouseEvent('click',{bubbles:true}));svg.querySelector('.slv-turn,.slv-lever').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+  ok(`smart lock ${model}: tapping the drawing opens the details and calls nothing`,more===2&&!c.h.calls.length,more+' '+JSON.stringify(c.h.calls));
+  ok(`smart lock ${model}: no Unlatch button unless the lock can do it`,c.sr.querySelector('#slctl [data-a="open"]').classList.contains('hide'));c.el.remove();}
+ // Conexis: outside alone by default, inside or both with side
+ {const n=(side)=>{const c=lk({model:'yale_conexis',side},'locked'),g=c.sr.querySelector('svg'),x=[g.querySelectorAll('.slv-lever').length,g.querySelectorAll('.slv-turn').length,g.innerHTML];c.el.remove();return x;};
+  const O=n('outside'),I=n('inside'),B=n('both');ok('smart lock yale_conexis: outside is one handle without thumb turn, and the default',O[0]===1&&O[1]===0&&n()[2]===O[2]&&n('nope')[2]===O[2],O.slice(0,2));
+  ok('smart lock yale_conexis: inside has the thumb turn, both has two handles',I[0]===1&&I[1]===1&&B[0]===2&&B[1]===1,I.slice(0,2)+' '+B.slice(0,2));
+  for(const side of ['inside','both']){const seen=new Set(),same=new Set();for(const s of SS){const c=lk({model:'yale_conexis',side},s);seen.add(look(c));same.add(c.sr.querySelector('svg').innerHTML);c.el.remove();}ok(`smart lock yale_conexis ${side}: nine states, nine pictures, same size and place`,seen.size===9&&same.size===1,seen.size+' '+same.size);}
+  const c=lk({model:'yale_conexis'},'locking'),l=()=>getComputedStyle(c.sr.querySelector('.slv-lever')).transform,up=l();c.el.hass=hassOf([mk('lock.t','open'),mk('sensor.t',80)],'en');const dn=l(),m=(x)=>new DOMMatrix(x).b;
+  ok('smart lock yale_conexis: handle up to lock, down to open',m(up)<-.2&&m(dn)>.2,up+' '+dn);c.el.remove();}
+ let c=lk({model:'tedee_go'},'locked',80,{supported_features:1}),b=c.sr.querySelector('#slctl [data-a="open"]');b.click();
+ ok('smart lock tedee_go: Unlatch still asks for a second click',!b.classList.contains('hide')&&!c.h.calls.length,JSON.stringify(c.h.calls));b.click();
+ ok('smart lock tedee_go: second click unlatches',JSON.stringify(c.h.calls)==='[["lock","open",{"entity_id":"lock.t"}]]',JSON.stringify(c.h.calls));c.el.remove();
+ for(const [model,sel,p] of [['switchbot_lock','.slv-led','fill'],['switchbot_lock_ultra','.slv-ringled','stroke'],['tedee_pro','.slv-led','fill']]){c=lk({model},'locked',8);const v=getComputedStyle(c.sr.querySelector(sel))[p];ok(`smart lock ${model}: low battery turns its light red`,v==='rgb(245, 53, 44)',v);c.el.remove();}
+ c=lk({model:'schlage_encode_plus'},'locked',8);ok('smart lock schlage_encode_plus: low battery sign lit',getComputedStyle(c.sr.querySelector('.slv-low')).opacity==='1');c.el.remove();
+ for(const model of ['nuki_3_pro','nuki_pro_5','yale_linus','nope']){c=lk({model,finish:'silver'},'locked');ok(`smart lock ${model}: photo model has nothing of the drawn ones`,!/slv/.test(c.sr.innerHTML)&&!!c.sr.querySelector('.sl-dev image'));c.el.remove();}
+ const ed=(cfg)=>{const e=document.createElement('appliance-smart-lock-card-editor');e.hass=hassOf([],'en');e.setConfig(cfg);document.getElementById('g').appendChild(e);const s=e.querySelector('ha-form').schema.flatMap(x=>x.schema?[x,...x.schema]:[x]);e.remove();return s;};
+ let s=ed({type:'x',model:'tedee_go'});ok('smart lock editor: drawn models listed, finish with its colours',Object.keys(M).every(m=>s.find(x=>x.name==='model').selector.select.options.some(o=>o.value===m))&&s.find(x=>x.name==='finish')?.selector.select.options.map(o=>o.label).join()==='Silver,Black',JSON.stringify(s.find(x=>x.name==='finish')||''));
+ ok('smart lock editor: side only for the Conexis',!s.some(x=>x.name==='side')&&ed({type:'x',model:'yale_conexis'}).find(x=>x.name==='side')?.selector.select.options.map(o=>o.label).join()==='Outside,Inside,Both');
+ s=ed({type:'x',model:'nuki_3_pro'});ok('smart lock editor: no finish or side for the photo models',!s.some(x=>x.name==='finish'||x.name==='side'));}
 // gas cylinder: US cylinders and tanks, units (#1117)
 {const UP=['20lb','24gal','48gal','100gal'],TK=['320gal','500gal','1000gal'],UG=TK.map(s=>s+'_underground'),ALL=[...UP,...TK,...UG],U=u=>({unit_of_measurement:u});
  const G=(cfg,v=50,u='%',w=300)=>{const e=document.createElement('appliance-gas-cylinder-card');e.style.width=w+'px';e.setConfig({entity:'sensor.g',name:'Tank',...cfg});document.getElementById('g').appendChild(e);e.hass=hassOf([mk('sensor.g',v,U(u)),mk('sensor.r',25,U('gal'))],'en');return e;};
@@ -5177,6 +5267,35 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  {const ed=document.createElement('appliance-gas-cylinder-card-editor');document.body.appendChild(ed);ed.hass=hassOf([],'en');const f=(c,n)=>{ed.setConfig(c);return ed._form.schema.flatMap(x=>x.schema||[x]).find(x=>x.name===n)};
   ok('propane: editor lists the sizes and units',f({},'cylinder_size').selector.select.options.map(o=>o.value).join()===['5','11','33',...ALL].join()&&f({},'unit').default==='kg'&&f({cylinder_size:'500gal'},'unit').default==='gal'&&f({unit:'lb'},'capacity').selector.number.unit_of_measurement==='lb'&&f({},'capacity').selector.number.max===100,f({},'cylinder_size').selector.select.options.map(o=>o.label).join());ed.remove();}
 }
+// more smart locks drawn as SVG (Salto, Aqara, eufy): sides, states, words, nothing new unlocks
+{const O='outside',N='inside',B='both',M={salto_xs4_original:[['steel','brass','bronze','black']],salto_xs4_one:[['steel','brass','bronze','black']],aqara_u50:[['black']],aqara_u100:[['silver'],O,N],aqara_u200:[['silver','black'],B,O,N],aqara_u200_lite:[['white']],aqara_u300:[['black']],aqara_u400:[['black']],
+   eufy_c210:[['black'],O,N,B],eufy_c220:[['black','nickel'],O,N,B],eufy_c30:[['black'],O,N,B],eufy_c33:[['black','nickel']],eufy_touch:[['black'],O,N,B],eufy_s330:[['black'],O,N,B],eufy_familock:[['black']],eufy_e110:[['black'],B,O,N],eufy_e130:[['silver'],B,O,N]},
+  LEVER=['salto_xs4_original','salto_xs4_one','aqara_u300','eufy_c33'],SS=['locked','unlocked','locking','unlocking','opening','open','jammed','unknown','unavailable'],
+  lk=(cfg,s,b=80,at={})=>card('smart-lock',{entity:'lock.t',entity_battery:'sensor.t',animations:false,...cfg},[mk('lock.t',s,at),mk('sensor.t',b,{unit_of_measurement:'%',device_class:'battery'})]),
+  look=(c)=>{const q=(s,...p)=>[...c.sr.querySelectorAll('svg '+s)].map(e=>p.map(k=>getComputedStyle(e)[k]).join()).join();return [q('.slv-turn,.slv-lever','transform'),q('.slv-led','fill','opacity'),q('.slv-glow,.slv-key,.sl-warn,.sl-aura','opacity'),q('.slv-arr','stroke'),getComputedStyle(c.sr.querySelector('svg')).filter].join('|');},
+  html=(cfg,s='locked')=>{const c=lk(cfg,s),h=c.sr.querySelector('svg').innerHTML;c.el.remove();return h;};
+ for(const [model,[fins,...sides]] of Object.entries(M)){
+  for(const side of sides.length?sides:[undefined]){const at=side?' '+side:'';
+   const seen={},same=new Set();for(const s of SS){const c=lk({model,side},s);(seen[look(c)]??=[]).push(s);same.add(c.sr.querySelector('svg').innerHTML);c.el.remove();}
+   ok(`smart lock ${model}${at}: nine states, nine pictures without movement, same size and place`,Object.keys(seen).length===9&&same.size===1,same.size+' '+JSON.stringify(Object.values(seen).filter(x=>x.length>1)));
+   const c=lk({model,side},'locked'),svg=c.sr.querySelector('svg'),bad=[],ids=[...svg.querySelectorAll('[id]')].map(x=>x.id),miss=[...svg.innerHTML.matchAll(/url\(#([\w-]+)\)/g)].map(x=>x[1]).filter(x=>!ids.includes(x));
+   // free width per word (to the edge of the plate, the next key or the light) and per key; the keypads of the E110 and E130 are enlarged when shown alone
+   const wide=side===O?{eufy_c210:23.2,eufy_s330:40,eufy_e110:40,eufy_e130:40}[model]:undefined,room={SALTO:14.2,Aqara:/u50|u100|u400/.test(model)?40:24,eufy:wide??20,SECURITY:24},key=/u50|u100/.test(model)?20:side===O?{eufy_e110:19.4,eufy_e130:15.7}[model]??8:8;
+   svg.querySelectorAll('.slv text').forEach(t=>{const w=t.getBBox().width*t.getScreenCTM().a/svg.getScreenCTM().a,r=room[t.textContent]??key;if(w+1.4>r)bad.push(t.textContent+' '+w.toFixed(1)+'/'+r);});
+   ok(`smart lock ${model}${at}: words fit, every fill exists`,!bad.length&&!miss.length,bad.concat(miss).join());
+   // nothing leaves the picture, also with the lever down
+   const o=lk({model,side},'open'),v=o.sr.querySelector('svg').getBoundingClientRect(),k=v.height/180,r=[...o.sr.querySelectorAll('.slv rect,.slv path,.slv circle')].filter(e=>!e.closest('defs')).map(e=>e.getBoundingClientRect());
+   const box=[Math.min(...r.map(x=>x.left-v.left)),Math.min(...r.map(x=>x.top-v.top)),Math.max(...r.map(x=>x.right-v.left)),Math.max(...r.map(x=>x.bottom-v.top))].map(x=>x/k);
+   ok(`smart lock ${model}${at}: stays inside the picture`,box[0]>=43&&box[1]>=5&&box[2]<=226&&box[3]<=184,box.map(x=>x.toFixed(0)).join());o.el.remove();
+   let more=0;c.el.addEventListener('hass-more-info',()=>more++);svg.dispatchEvent(new MouseEvent('click',{bubbles:true}));svg.querySelector('.slv-key,.slv-turn,.slv-lever').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+   ok(`smart lock ${model}${at}: tapping the drawing and its keys opens the details and calls nothing`,more===2&&!c.h.calls.length,more+' '+JSON.stringify(c.h.calls));c.el.remove();}
+  const f=new Set([...fins,undefined,'pink'].map(finish=>html({model,finish})));ok(`smart lock ${model}: ${fins.length} finishes, unknown one falls back to the first`,f.size===fins.length,f.size);
+  if(sides.length){const h=sides.map(side=>html({model,side}));ok(`smart lock ${model}: sides differ, ${sides[0]} is the default`,new Set(h).size===sides.length&&html({model})===h[0]&&html({model,side:'nope'})===h[0]);}
+  if(LEVER.includes(model)){const m=(s)=>{const c=lk({model},s),x=new DOMMatrix(getComputedStyle(c.sr.querySelector('.slv-lever')).transform).b;c.el.remove();return x;};ok(`smart lock ${model}: the lever goes down to open and stays put for locking`,m('open')>.2&&m('locking')===0&&m('locked')===0&&m('unlocked')===0,m('open'));}}
+ const ed=(cfg)=>{const e=document.createElement('appliance-smart-lock-card-editor');e.hass=hassOf([],'en');e.setConfig(cfg);document.getElementById('g').appendChild(e);const s=e.querySelector('ha-form').schema.flatMap(x=>x.schema?[x,...x.schema]:[x]);e.remove();return s;};
+ const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
+ let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
+ s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

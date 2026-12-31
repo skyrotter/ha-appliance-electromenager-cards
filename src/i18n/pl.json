@@ -800,6 +800,8 @@
     "charger_image": "Obraz ładowarki (URL lub plik /local/, widok z przodu, przezroczyste tło)"
   },
   "robot_vacuum": {
+    "unknown": "Nieznany",
+    "unavailable": "Niedostępny",
     "name": "Robot sprzątający",
     "battery": "Bateria",
     "area": "Powierzchnia",
@@ -818,7 +820,10 @@
     "paused": "Wstrzymano",
     "idle": "Bezczynny",
     "error": "Błąd",
-    "emptying": "Opróżnianie"
+    "emptying": "Opróżnianie",
+    "mop": "Mop zamontowany",
+    "washing_mop": "Mycie mopa",
+    "drying_mop": "Suszenie mopa"
   },
   "robot_mower": {
     "leaving": "Opuszcza stację",
@@ -1595,6 +1600,11 @@
     "confirm_open": "Potwierdź otwarcie zamka (2. kliknięcie)",
     "show_door": "Pokaż drzwi",
     "lock_model": "Model zamka",
+    "lock_finish": "Wykończenie zamka",
+    "lock_side": "Pokazana strona",
+    "lock_side_outside": "Zewnętrzna",
+    "lock_side_inside": "Wewnętrzna",
+    "lock_side_both": "Obie",
     "color_locked": "Kolor – zamknięty (halo, pierścień LED)",
     "color_unlocked": "Kolor – odblokowany (halo, pierścień LED)",
     "color_jammed": "Kolor – zablokowany mechanicznie (halo, pierścień LED)",
@@ -2068,8 +2078,14 @@
     "finish_oak": "Dąb",
     "finish_gray": "Szary",
     "finish_black": "Czarny",
-    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (zdjęcie)",
-    "outdoor_mode": "Tryb zewnętrzny"
+    "outdoor_mode": "Tryb zewnętrzny",
+    "finish_silver": "Srebrny",
+    "finish_chrome": "Chrom",
+    "finish_brass": "Polerowany mosiądz",
+    "finish_nickel": "Satynowy nikiel",
+    "finish_steel": "Satynowa stal nierdzewna",
+    "finish_bronze": "Ciemny brąz",
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (zdjęcie)"
   },
   "light": {
     "white_warm": "Biały ciepły",

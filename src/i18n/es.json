@@ -800,6 +800,8 @@
     "charger_image": "Imagen del cargador (URL o archivo /local/, vista frontal, fondo transparente)"
   },
   "robot_vacuum": {
+    "unknown": "Desconocido",
+    "unavailable": "No disponible",
     "name": "Robot aspirador",
     "battery": "Batería",
     "area": "Superficie",
@@ -818,7 +820,10 @@
     "paused": "En pausa",
     "idle": "Inactivo",
     "error": "Error",
-    "emptying": "Vaciando"
+    "emptying": "Vaciando",
+    "mop": "Mopa instalada",
+    "washing_mop": "Lavando la mopa",
+    "drying_mop": "Secando la mopa"
   },
   "robot_mower": {
     "leaving": "Saliendo de la base",
@@ -1595,6 +1600,11 @@
     "confirm_open": "Confirmar apertura del pestillo (2.º pulsado)",
     "show_door": "Mostrar puerta",
     "lock_model": "Modelo de cerradura",
+    "lock_finish": "Acabado de la cerradura",
+    "lock_side": "Lado mostrado",
+    "lock_side_outside": "Exterior",
+    "lock_side_inside": "Interior",
+    "lock_side_both": "Ambos",
     "color_locked": "Color – cerrada con llave (halo, anillo LED)",
     "color_unlocked": "Color – abierta con llave (halo, anillo LED)",
     "color_jammed": "Color – atascada (halo, anillo LED)",
@@ -2068,8 +2078,14 @@
     "finish_oak": "Roble",
     "finish_gray": "Gris",
     "finish_black": "Negro",
-    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)",
-    "outdoor_mode": "Modo exterior"
+    "outdoor_mode": "Modo exterior",
+    "finish_silver": "Plata",
+    "finish_chrome": "Cromo",
+    "finish_brass": "Latón pulido",
+    "finish_nickel": "Níquel satinado",
+    "finish_steel": "Acero inoxidable satinado",
+    "finish_bronze": "Bronce oscuro",
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)"
   },
   "light": {
     "ceiling_globe": "Plafón globo",

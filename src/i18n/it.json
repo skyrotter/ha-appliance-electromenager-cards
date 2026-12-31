@@ -800,6 +800,8 @@
     "charger_image": "Immagine del caricatore (URL o file /local/, vista frontale, sfondo trasparente)"
   },
   "robot_vacuum": {
+    "unknown": "Sconosciuto",
+    "unavailable": "Non disponibile",
     "name": "Robot aspirapolvere",
     "battery": "Batteria",
     "area": "Superficie",
@@ -818,7 +820,10 @@
     "paused": "In pausa",
     "idle": "Inattivo",
     "error": "Errore",
-    "emptying": "Svuotamento"
+    "emptying": "Svuotamento",
+    "mop": "Panno installato",
+    "washing_mop": "Lavaggio panno",
+    "drying_mop": "Asciugatura panno"
   },
   "robot_mower": {
     "leaving": "Uscita dalla base",
@@ -1595,6 +1600,11 @@
     "confirm_open": "Conferma apertura (2° clic)",
     "show_door": "Mostra porta",
     "lock_model": "Modello serratura",
+    "lock_finish": "Finitura della serratura",
+    "lock_side": "Lato mostrato",
+    "lock_side_outside": "Esterno",
+    "lock_side_inside": "Interno",
+    "lock_side_both": "Entrambi",
     "color_locked": "Colore – bloccata (alone, anello LED)",
     "color_unlocked": "Colore – sbloccata (alone, anello LED)",
     "color_jammed": "Colore – inceppata (alone, anello LED)",
@@ -2068,8 +2078,14 @@
     "finish_oak": "Rovere",
     "finish_gray": "Grigio",
     "finish_black": "Nero",
-    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)",
-    "outdoor_mode": "Modalità esterna"
+    "outdoor_mode": "Modalità esterna",
+    "finish_silver": "Argento",
+    "finish_chrome": "Cromo",
+    "finish_brass": "Ottone lucido",
+    "finish_nickel": "Nichel satinato",
+    "finish_steel": "Acciaio inox satinato",
+    "finish_bronze": "Bronzo scuro",
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)"
   },
   "light": {
     "white_warm": "Bianco caldo",

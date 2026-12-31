@@ -800,6 +800,8 @@
     "charger_image": "Obrázek nabíječky (URL nebo soubor /local/, pohled zepředu, průhledné pozadí)"
   },
   "robot_vacuum": {
+    "unknown": "Neznámé",
+    "unavailable": "Nedostupné",
     "name": "Robotický vysavač",
     "battery": "Baterie",
     "area": "Plocha",
@@ -818,7 +820,10 @@
     "paused": "Pozastaveno",
     "idle": "Nečinný",
     "error": "Chyba",
-    "emptying": "Vyprazdňuje"
+    "emptying": "Vyprazdňuje",
+    "mop": "Mop připojen",
+    "washing_mop": "Mytí mopu",
+    "drying_mop": "Sušení mopu"
   },
   "robot_mower": {
     "leaving": "Odjíždí ze stanice",
@@ -1595,6 +1600,11 @@
     "confirm_open": "Potvrdit odjištění (2. klik)",
     "show_door": "Zobrazit dveře",
     "lock_model": "Model zámku",
+    "lock_finish": "Povrch zámku",
+    "lock_side": "Zobrazená strana",
+    "lock_side_outside": "Venkovní",
+    "lock_side_inside": "Vnitřní",
+    "lock_side_both": "Obě",
     "color_locked": "Barva – zamčeno (svatozář, LED kroužek)",
     "color_unlocked": "Barva – odemčeno (svatozář, LED kroužek)",
     "color_jammed": "Barva – zablokováno (svatozář, LED kroužek)",
@@ -2068,8 +2078,14 @@
     "finish_oak": "Dub",
     "finish_gray": "Šedá",
     "finish_black": "Černá",
-    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)",
-    "outdoor_mode": "Venkovní režim"
+    "outdoor_mode": "Venkovní režim",
+    "finish_silver": "Stříbrná",
+    "finish_chrome": "Chrom",
+    "finish_brass": "Leštěná mosaz",
+    "finish_nickel": "Saténový nikl",
+    "finish_steel": "Matná nerezová ocel",
+    "finish_bronze": "Tmavý bronz",
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)"
   },
   "light": {
     "white_warm": "Teplá bílá",

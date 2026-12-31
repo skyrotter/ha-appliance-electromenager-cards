@@ -800,6 +800,8 @@
     "charger_image": "Şarj cihazı görseli (URL veya /local/ dosyası, ön görünüm, saydam arka plan)"
   },
   "robot_vacuum": {
+    "unknown": "Bilinmiyor",
+    "unavailable": "Kullanılamıyor",
     "name": "Robot süpürge",
     "battery": "Pil",
     "area": "Alan",
@@ -818,7 +820,10 @@
     "paused": "Duraklatıldı",
     "idle": "Boşta",
     "error": "Hata",
-    "emptying": "Boşaltıyor"
+    "emptying": "Boşaltıyor",
+    "mop": "Paspas takılı",
+    "washing_mop": "Paspas yıkanıyor",
+    "drying_mop": "Paspas kurutuluyor"
   },
   "robot_mower": {
     "leaving": "İstasyondan ayrılıyor",
@@ -1595,6 +1600,11 @@
     "confirm_open": "Mandalı açmayı onayla (2. tıklama)",
     "show_door": "Kapıyı göster",
     "lock_model": "Kilit modeli",
+    "lock_finish": "Kilit kaplaması",
+    "lock_side": "Gösterilen taraf",
+    "lock_side_outside": "Dış",
+    "lock_side_inside": "İç",
+    "lock_side_both": "Her ikisi",
     "color_locked": "Renk – kilitli (hale, LED halka)",
     "color_unlocked": "Renk – kilidi açık (hale, LED halka)",
     "color_jammed": "Renk – sıkışmış (hale, LED halka)",
@@ -2068,8 +2078,14 @@
     "finish_oak": "Meşe",
     "finish_gray": "Gri",
     "finish_black": "Siyah",
-    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (fotoğraf)",
-    "outdoor_mode": "Dış mekân modu"
+    "outdoor_mode": "Dış mekân modu",
+    "finish_silver": "Gümüş",
+    "finish_chrome": "Krom",
+    "finish_brass": "Parlak pirinç",
+    "finish_nickel": "Saten nikel",
+    "finish_steel": "Saten paslanmaz çelik",
+    "finish_bronze": "Koyu bronz",
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (fotoğraf)"
   },
   "light": {
     "white_warm": "Sıcak beyaz",

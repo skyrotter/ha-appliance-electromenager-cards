@@ -800,6 +800,8 @@
     "charger_image": "Зображення зарядної станції (URL або файл /local/, вигляд спереду, прозорий фон)"
   },
   "robot_vacuum": {
+    "unknown": "Невідомо",
+    "unavailable": "Недоступно",
     "name": "Робот-пилосос",
     "battery": "Батарея",
     "area": "Площа",
@@ -818,7 +820,10 @@
     "paused": "На паузі",
     "idle": "Очікування",
     "error": "Помилка",
-    "emptying": "Спорожнення"
+    "emptying": "Спорожнення",
+    "mop": "Швабру встановлено",
+    "washing_mop": "Миття швабри",
+    "drying_mop": "Сушіння швабри"
   },
   "robot_mower": {
     "leaving": "Виїзд зі станції",
@@ -1595,6 +1600,11 @@
     "confirm_open": "Підтвердити відкриття засува (2-ге натискання)",
     "show_door": "Показувати двері",
     "lock_model": "Модель замка",
+    "lock_finish": "Покриття замка",
+    "lock_side": "Показана сторона",
+    "lock_side_outside": "Зовні",
+    "lock_side_inside": "Зсередини",
+    "lock_side_both": "Обидві",
     "color_locked": "Колір – зачинено (ореол, LED-кільце)",
     "color_unlocked": "Колір – відчинено (ореол, LED-кільце)",
     "color_jammed": "Колір – заклинило (ореол, LED-кільце)",
@@ -2068,8 +2078,14 @@
     "finish_oak": "Дуб",
     "finish_gray": "Сірий",
     "finish_black": "Чорний",
-    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (фото)",
-    "outdoor_mode": "Вуличний режим"
+    "outdoor_mode": "Вуличний режим",
+    "finish_silver": "Сріблястий",
+    "finish_chrome": "Хром",
+    "finish_brass": "Полірована латунь",
+    "finish_nickel": "Сатинований нікель",
+    "finish_steel": "Сатинована нержавна сталь",
+    "finish_bronze": "Темна бронза",
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (фото)"
   },
   "light": {
     "ceiling_globe": "Стельовий світильник-куля",
