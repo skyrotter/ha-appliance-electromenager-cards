@@ -269,6 +269,499 @@ c=card('dishwasher',{entity:'sensor.d'},[mk('sensor.d','running')]); ok('dishwas
 c=card('washer',{entity:'sensor.s',program:'select.p'},[mk('sensor.s','run'),mk('select.p','laundry_care_washer_program_cotton')]); ok('washer Home Connect key -> wash, not dry',has(c,'ph-wash')&&c.lcd()==='WASH',c.wrap.className+' '+c.lcd());
 c=card('washer',{entity:'sensor.s'},[mk('sensor.s','Drying')]); ok('washer Drying -> dry',has(c,'ph-dry'),c.wrap.className);
 c=card('washer',{entity:'sensor.s',program:'select.p'},[mk('sensor.s','run'),mk('select.p','wash_and_dry_60')]); ok('washer program wash_and_dry -> dry',has(c,'ph-dry'),c.wrap.className);
+// LG Series 5 (model: lg_series5) and the states of the LG ThinQ integration
+{const DR='drum',WV='wave',FO='foam',all={ // state: [classes, text (null = the one Home Assistant gives), display, what moves]
+  power_off:['st-off drum-empty','Off','OFF',''],initial:['st-standby drum-empty',null,'READY',''],reserved:['st-delayed',null,'DELAY',''],
+  detecting:['active wm-rock','Weighing the load','SENSE',DR],detergent_amount:['active wm-dose','Measuring detergent','DOSE','dose led'],dispensing:['active wm-dose wm-fill',null,'DOSE','dose led wave'],
+  soaking:['active ph-wash wm-soak',null,'SOAK',WV],prewash:['active ph-wash',null,'WASH','drum foam wave'],running:['active ph-wash','Washing','WASH','drum foam wave'],rinsing:['active ph-rinse',null,'RINSE','drum wave'],
+  rinse_hold:['active ph-rinse wm-hold','Rinse hold','HOLD',''],add_drain:['active ph-rinse wm-drain','Draining','DRAIN','water wave'],spinning:['active ph-spin',null,'SPIN','drum shake'],
+  steam_softening:['active wm-steam',null,'STEAM','drum stm'],refreshing:['active wm-steam',null,'STEAM','drum stm'],drying:['active ph-dry',null,'DRY','drum shake'],cool_down:['active ph-cool',null,'COOL',DR],
+  pause:['st-paused ph-wash','Paused','PAUSE',''],end:['st-finished','Finished','END',''],error:['st-error alert','Error','ERROR',''],
+  frozen_prevent_initial:['st-standby wm-frost drum-empty',null,'FROST',''],frozen_prevent_running:['active wm-frost drum-empty',null,'FROST','drum frz'],frozen_prevent_pause:['st-paused wm-frost drum-empty',null,'PAUSE','']};
+ const fmt={formatEntityState:(e)=>'HA '+e.state,formatEntityAttributeValue:(e,a)=>'HA '+e.attributes[a]};
+ const wm=(cfg,...sts)=>{const c=card('washer',{entity:'sensor.none',...cfg},[],'en');c.h=Object.assign(hassOf(sts,'en'),fmt);c.el.setConfig({entity:'sensor.s',...cfg});c.el.hass=c.h;return {...c,sr:c.el.shadowRoot,wrap:c.el.shadowRoot.getElementById('wrap')};};
+ const to=(c,...sts)=>{const S={...c.h.states};sts.forEach(e=>S[e.entity_id]=e);c.h={...c.h,states:S};c.el.hass=c.h;};
+ const parts=['stm','dose','led','frz','foam','wave','water','drum','shake'];
+ const moves=(c)=>[...new Set(c.sr.getAnimations({subtree:true}).filter(a=>a.animationName&&a.playState==='running').map(a=>parts.find(p=>a.effect.target.closest('.'+p))).filter(Boolean))].sort().join(' ');
+ const laundry=(c)=>getComputedStyle(c.sr.querySelector('.clothes')).opacity!=='0',opened=(c)=>has(c,'door-open');
+ for(const model of ['lg_series5','lg_series5_white','lg_series5_black']) for(const [v,[cls,txt,lcd,mv]] of Object.entries(all)){
+  const c=wm({model},mk('sensor.s',v)),t=c.txt(),m=moves(c),want=(model==='lg_series5'?mv:mv.replace('dose ',''));
+  ok(`washer ${model} ${v}: text, class, display`,t.endsWith(txt??'HA '+v)&&cls.split(' ').every(k=>has(c,k))&&c.lcd()===(v==='prewash'?'PRE':lcd)&&has(c,'active')===cls.includes('active'),[t,c.lcd(),c.wrap.className].join(' | '));
+  ok(`washer ${model} ${v}: what moves`,m===want,m);
+  ok(`washer ${model} ${v}: laundry in the drum`,laundry(c)===!cls.includes('drum-empty'));}
+ let c=wm({model:'lg_series5',unload_entity:'input_boolean.u'},mk('sensor.s','power_off'),mk('input_boolean.u','on')); ok('washer LG off with unload_entity on: drum still full',laundry(c));
+ to(c,mk('input_boolean.u','off')); ok('washer LG off, unload_entity turned off: drum empty',!laundry(c));
+ c=wm({},mk('sensor.s','power_off')); ok('washer generic drawing off: laundry drawn as before',laundry(c));
+ for(const [v,[cls,,lcd]] of Object.entries(all)){const g=wm({},mk('sensor.s',v)),d=card('washer-dryer',{entity:'sensor.s'},[mk('sensor.s',v)],'en'); ok(`washer without model, washer-dryer: LG ThinQ ${v}`,cls.split(' ').every(k=>has(g,k)&&(k==='drum-empty'||has(d,k)))&&g.lcd()===lcd&&d.lcd()===lcd,g.wrap.className+' / '+d.wrap.className);}
+ // reasons of an error: event entity, only while the machine says error
+ const ev=(t)=>mk('event.e','2026-01-05T10:00:00+00:00',{event_type:t}),alertOf=(c)=>c.sr.querySelector('.alert-line')?.textContent.trim();
+ for(const r of ['unable_to_lock_error','temperature_sensor_error','locked_motor_error','power_fail_error','water_supply_error','door_open_error','water_level_sensor_error','overfill_error','out_of_balance_error','water_drain_error']){
+  c=wm({model:'lg_series5',error:'event.e'},mk('sensor.s','error'),ev(r)); ok(`washer LG error reason ${r}`,alertOf(c)==='HA '+r&&opened(c)===(r==='door_open_error'),alertOf(c)+' '+c.wrap.className);
+  to(c,mk('sensor.s','running')); ok(`washer LG old ${r} event not shown once running`,!alertOf(c)&&!has(c,'alert')&&!opened(c),alertOf(c));}
+ c=card('washer',{entity:'sensor.s',error:'event.e'},[mk('sensor.s','error'),ev('out_of_balance_error')],'en'); ok('washer LG error reason without the Home Assistant formatter',alertOf(c)==='Out of balance error',alertOf(c));
+ c=wm({error:'event.e'},mk('sensor.s','error'),mk('event.e','unknown')); ok('washer LG error, no event yet: Error alone',!alertOf(c)&&/Error$/.test(c.txt()),c.txt());
+ // paused: the step is kept, still; delayed start: time
+ c=wm({model:'lg_series5'},mk('sensor.s','spinning')); to(c,mk('sensor.s','pause')); ok('washer LG paused while spinning: spin picture, stopped',has(c,'ph-spin')&&!has(c,'ph-wash')&&moves(c)===''&&/Paused$/.test(c.txt()),c.wrap.className+' '+moves(c));
+ to(c,mk('sensor.s','spinning')); ok('washer LG resumed: spinning again',moves(c)==='drum shake',moves(c));
+ to(c,mk('sensor.s','end')); to(c,mk('sensor.s','pause')); ok('washer LG paused in a new cycle: old step forgotten',has(c,'ph-wash')&&!has(c,'ph-spin'),c.wrap.className);
+ c=wm({delayed_end:'sensor.d'},mk('sensor.s','reserved'),mk('sensor.d',new Date(Date.now()+36e5).toISOString(),{device_class:'timestamp'})); ok('washer LG delayed start: end time',/Ends at \d/.test(c.txt()),c.txt());
+ to(c,mk('sensor.s','initial')); ok('washer LG delayed end only while delayed',!/Ends at/.test(c.txt()),c.txt());
+ c=wm({remaining:'sensor.r'},mk('sensor.s','soaking'),mk('sensor.r',75,{unit_of_measurement:'min'})); ok('washer LG soaking: remaining time on the display',c.lcd()==='1:15',c.lcd());
+ c=wm({state_labels:{soaking:'Steeping',wash:'W'}},mk('sensor.s','soaking')); ok('washer LG state_labels by LG state',/Steeping$/.test(c.txt()),c.txt());
+ c=wm({switch:'switch.p'},mk('sensor.s','detecting'),mk('switch.p','off')); ok('washer LG state with the plug off: off',has(c,'st-off')&&!/wm-/.test(c.wrap.className),c.wrap.className);
+ c=wm({model:'lg_series5',animations:false},mk('sensor.s','steam_softening')); ok('washer LG animations: false: nothing moves',moves(c)==='',moves(c));
+ // other words are untouched, and so are dryers and dishwashers
+ c=wm({},mk('sensor.s','paused')); ok('washer "paused" (not LG): idle as before',has(c,'st-idle')&&!/wm-|ph-/.test(c.wrap.className)&&c.lcd()==='OFF',c.wrap.className);
+ for(const [k,v] of [['dryer','pause'],['dishwasher','pause'],['dryer','reserved'],['dishwasher','error']]){c=card(k,{entity:'sensor.s'},[mk('sensor.s',v)],'en'); ok(`${k} ${v}: idle as before`,has(c,'st-idle')&&!/wm-/.test(c.wrap.className),c.wrap.className);}
+}
+{const lg=(cfg)=>card('washer',{entity:'sensor.s',door:'binary_sensor.d',...cfg},[mk('sensor.s','running'),mk('binary_sensor.d','on')]).sr,n=(r,q)=>r.querySelectorAll(q).length;
+ const a=lg({model:'lg_series5'}),b=lg({model:'lg_series5',view:'side'}),k=lg({model:'lg_series5_black'}),g=lg({});
+ for(const q of ['.drum','.water .wave','.foam circle','.knob','.led','.lcd','.shake','.ld-f','.ld-b']) ok(`washer lg_series5 keeps ${q}`,n(a,q)===n(g,q)&&n(a,q)>0,`${n(a,q)} / ${n(g,q)}`);
+ ok('washer lg_series5: door follows the door sensor',a.getElementById('wrap').classList.contains('door-open'));
+ ok('washer lg_series5: front view kept with view: side',n(b,'[id$="-lgglass"]')===1&&!n(b,'[id$="-sface"]'));
+ for(const [m,q] of [['lg_series5','#f8f7f5'],['lg_series5_white','#f8f7f5'],['lg_series5_black','#4d4c51'],['LG Series 5 Black','#4d4c51']]) ok(`washer ${m}: body colour`,n(lg({model:m}),`[id$="-lgbody"] stop[stop-color="${q}"]`)===1);
+ for(const [m,q,z] of [['lg_series5','#323238',1],['lg_series5_white','#f5f3f1',0],['lg_series5_black','#47464b',0]]) ok(`washer ${m}: panel colour and ezDispense marks`,n(lg({model:m}),`[id$="-lgpanel"] stop[stop-color="${q}"]`)===1&&n(lg({model:m}),'.dose')===z);
+ ok('washer without model: generic drawing',!n(g,'[id$="-lgglass"]'));}
+// LG drawings: no state moves the drawing on the card or changes the height of the card (line under the title, progress bar, tiles), at any width and in each layout
+{const T=[['washer','lg_series5',{},['power_off','reserved','running','temperature_stabilization','pause','end','error','unavailable']],['dryer','lg_series7',{},['power_off','drying','error']],['oven','lg_wall_oven',{temperature:'sensor.o',target_temperature:'sensor.g'},['power_off','preheating','cooking_in_progress','error']],['fridge','lg_french',{temperature:'sensor.o',freezer_temperature:'sensor.g'},['on','unavailable']]],C={unit_of_measurement:'°C'};
+ for(const [k,model,x,W] of T)for(const w of [460,340,260,200])for(const [ln,l] of Object.entries({normal:{},stacked:{title_layout:'stacked'},split:{layout:'split'},large:{illustration_size:210}})){
+  const c=card(k,{model,entity:'sensor.s',door:'binary_sensor.d',error:'event.e',remaining:'sensor.r',progress:'sensor.p',power:'sensor.w',...x,...l},[],'en'),seen=new Set();c.el.style.cssText=`display:block;width:${w}px;height:auto`;
+  for(const v of W)for(const run of [0,1])for(const d of ['off','on']){c.el.hass=hassOf([mk('sensor.s',v),mk('binary_sensor.d',d),mk('sensor.r',run?75:'unknown',{unit_of_measurement:'min'}),mk('sensor.p',run?40:'unknown',{unit_of_measurement:'%'}),mk('sensor.w',run?900:0,{unit_of_measurement:'W'}),mk('sensor.o',run?180:'unknown',C),mk('sensor.g',run?200:'unknown',C),mk('event.e','2026-01-05T10:00:00+00:00',{event_type:'water_supply_error'})],'en');
+   const b=c.sr.querySelector('ha-card').getBoundingClientRect(),i=c.sr.querySelector('.illus').getBoundingClientRect();seen.add([b.height,i.x-b.x,i.y-b.y,i.width,i.height].map(n=>n.toFixed(1)).join(' '));}
+  ok(`${k} ${model}, ${w} px, ${ln}: drawing and height of the card the same in every state`,seen.size===1,[...seen].join(' | '));c.el.remove();}
+ const c=card('washer',{model:'lg_series5',entity:'sensor.s',door:'binary_sensor.d',remaining:'sensor.r'},[mk('sensor.s','running'),mk('binary_sensor.d','on'),mk('sensor.r',75,{unit_of_measurement:'min'})],'en'),line=c.sr.querySelector('.info .keep');
+ ok('washer LG: door open and end time on one line, whole text on hover',/^Door open · Ends at \d/.test(line.title)&&line.children.length===2,line.title);
+ // the drum is lit only while the washer works; in the split layout the open door stays inside the picture
+ {const g=card('washer',{model:'lg_series5',entity:'sensor.s',door:'binary_sensor.d',animations:false},[],'en'),lit={};
+  for(const v of ['power_off','reserved','pause','end','unavailable','running','rinsing','spinning','steam']){g.el.hass=hassOf([mk('sensor.s',v),mk('binary_sensor.d','off')],'en');for(const a of g.sr.getAnimations())a.finish();lit[v]=['.lgdark','.lglit'].map(q=>Number(getComputedStyle(g.sr.querySelector(q)).opacity));}
+  for(const [v,[dark,light]] of Object.entries(lit))ok('washer LG drum light, '+v,/^(running|rinsing|spinning|steam)$/.test(v)?dark<.2&&light>.5:dark>.5&&light===0,dark+' '+light);g.el.remove();
+  const s=card('washer',{model:'lg_series5',entity:'sensor.s',door:'binary_sensor.d',layout:'split',animations:false},[],'en'),box=[];s.el.style.cssText='display:block;width:420px;height:auto';
+  for(const d of ['off','on']){s.el.hass=hassOf([mk('sensor.s','power_off'),mk('binary_sensor.d',d)],'en');for(const a of s.sr.getAnimations())a.finish();const b=s.sr.querySelector('.lgbox').getBoundingClientRect();box.push([b.x,b.y,b.width,b.height].map(n=>n.toFixed(1)).join(' '));}
+  const i=s.sr.querySelector('.illus').getBoundingClientRect(),b=s.sr.querySelector('.ld-b').getBoundingClientRect();
+  ok('washer LG split: the open door is not cut off',b.width>0&&b.left>=i.left&&b.right<=i.right,b.left+' '+i.left);ok('washer LG split: the body stays where it is',box[0]===box[1],box.join(' | '));s.el.remove();}
+ for(const k of ['washer','dryer','dishwasher','oven','fridge']){const g=card(k,{entity:'sensor.s'},[mk('sensor.s','off')],'en'); ok(`${k} without model: no reserved line, bar or tile`,!g.sr.querySelector('.keep')&&!g.sr.querySelector('.info.own')&&g.sr.getElementById('bar').style.display==='none');}
+ // lines of the fridge that come from attributes: in the language of Home Assistant, or as they are
+ const st=mk('sensor.s','on',{fresh_air_filter:'auto',smart_saving_mode:'night',freezer_error:'x',express_mode:'on'}),lamps=(f)=>{const e=card('fridge',{model:'lg_french',entity:'sensor.none'},[],'en');e.el.setConfig({model:'lg_french',entity:'sensor.s'});e.el.hass=Object.assign(hassOf([st],'en'),f);return [...e.sr.querySelectorAll('.lgbd title')].map(t=>t.textContent).join('|');};
+ const own=lamps({formatEntityAttributeName:(s,a)=>'N '+a,formatEntityAttributeValue:(s,a)=>'V '+s.attributes[a]}),old=lamps({});
+ ok('fridge LG: attribute names and values from Home Assistant',own.includes('N fresh_air_filter: V auto')&&own.includes('N smart_saving_mode: V night')&&own.includes('N express_mode'),own);
+ ok('fridge LG: attributes without the Home Assistant formatter',old.includes('Fresh air filter: auto')&&old.includes('Smart saving mode: night')&&old.includes('Express mode'),old);}
+
+
+
+
+
+// LG drawings. The first model of each kind goes through every state; the others share its marks and code and go through the first twenty and every fourth of the rest. docs/tests.html?all feeds every state to every model (about two minutes more)
+const lgSome=(list,full)=>full||/[?&]all\b/.test(location.search)?list:list.filter((x,i)=>i<20||i%4===0);
+// LG laundry range: every state of LG ThinQ and SmartThinQ LGE Sensors
+{const W='power_off power_on initial standby initializing sleep cancel lock change_condition preference setdate reservation macrosector firmware fota diagnosis reserved detecting display_loadsize detergent_amount dispensing softening checking_turbidity soaking prewash running rinsing rinse_hold add_drain spinning steam_softening refreshing steam stay sterilize drying night_dry end_cooling cooling cool_down wrinkle_care smart_grid_run temperature_stabilization pause paused end complete done running_end error as_pop_up power_fail frozen_prevent_initial frozen_prevent_running frozen_prevent_pause'.split(' '),noWater='detergent_amount dispensing softening checking_turbidity soaking prewash rinsing rinse_hold add_drain spinning steam_softening'.split(' '),D=W.filter(x=>!noWater.includes(x)),ST=[...D,...'presteam preheat preheating preheat_complete preheating_is_done shoes_module'.split(' ')];
+ const ERR='child_lock_active_error clutch_error compressor_error dispensing_error door_close_error door_lock_error door_open_error door_sensor_error drainmotor_error empty_water_alert_error fan_motor_error filter_clogging_error frozen_error heater_circuit_error high_power_supply_error high_temperature_detection_error inner_lid_open_error le2_error le_error locked_motor_error motor_error motor_lock_error need_water_drain need_water_replenishment no_filter_error out_of_balance_error overfill_error part_malfunction_error power_code_connection_error power_fail_error steam_heat_error temperature_sensor_error time_to_run_the_tub_clean_cycle_error timeout_error turbidity_sensor_error unable_to_lock_error unbalanced_load_error unknown_error vibration_sensor_error water_drain_error water_leakage_error water_leaks_error water_level_sensor_error water_supply_error'.split(' '),NOTE='door_is_open drying_failed drying_is_complete error_during_cleaning error_during_washing error_has_occurred filter_reset_complete frozen_is_complete lack_of_water rinse_is_not_enough styling_is_complete time_to_change_filter time_to_clean time_to_clean_filter timer_is_complete washing_is_complete water_is_full water_leak_has_occurred'.split(' '),LAMP='detergent_low softener_low door_lock child_lock remote_start standby detergent softener steam steam_softener turbo_wash pre_wash medic_rinse crease_care anti_crease hand_iron damp_dry_beep self_clean delay_start reservation'.split(' '),SLAMP='child_lock night_dry remote_start'.split(' ');
+ // the only states allowed to share a picture: Home Assistant gives them the same word, or the same meaning
+ const SAME=[['initial','standby','initializing'],['setdate','reservation','macrosector'],['firmware','fota'],['steam','stay'],['preheat','preheating'],['preheat_complete','preheating_is_done'],['cooling','cool_down'],['pause','paused'],['end','complete','done','running_end'],
+  ['error','as_pop_up','error unknown_error'],['power_fail','error power_fail_error'],['error door_lock_error','error unable_to_lock_error'],['error out_of_balance_error','error unbalanced_load_error'],['error water_leakage_error','error water_leaks_error'],['error empty_water_alert_error','error need_water_drain'],['remote_start on','remote_start sensor']];
+ const LOOKS={washer:{lg_series5:[''],lg_series5_white:[''],lg_series5_black:[''],lg_16kg:['white'],lg_series9:['black','platinum_black'],lg_series7:['black','silver'],lg_series4:['black'],lg_series3:['white','black','white_ez'],lg_series2:['onyx','grey'],lg_washtower:['black','white_24','green_beige','white','green','graphite_steel','black_steel','red'],lg_mini:['black_steel','graphite_steel']},
+  'washer-dryer':{lg_series10:['black','white'],lg_series7:['black','white','platinum_black'],lg_series5_white:[''],lg_series5_black:[''],lg_series3:['white'],lg_series2:['onyx'],lg_washcombo:['black_steel','graphite_steel']},
+  dryer:{lg_series7:['black','platinum_black'],lg_series5:['white'],lg_series4:['grey','white'],lg_series2:['onyx','grey','white'],lg_washtower:['black','white_24','green_beige','white','green','graphite_steel','black_steel','red'],lg_styler:['black','white','mirror','espresso'],lg_styler5:['mirror','beige']}};
+ let tick=Date.now()-1e6;const at=(id,s,a)=>({...mk(id,s,a||{}),last_updated:new Date(++tick).toISOString()}),cases=(kind,styler)=>[
+  ...(styler?ST:kind==='dryer'?D:W).map(s=>[s,{},[at('sensor.s',s)]]),['unknown',{},[at('sensor.s','unknown')]],['unavailable',{},[at('sensor.s','unavailable')]],
+  ['door open, off',{door:'binary_sensor.d'},[at('sensor.s','power_off'),at('binary_sensor.d','on')]],['door open, standby',{},[at('sensor.s','on',{run_state:'Standby',door_open:'on'})]],
+  ...(styler?SLAMP:LAMP).map(f=>[f+' on',{},[at('sensor.s','on',{run_state:'Standby',[f]:'on'})]]),['remote_start sensor',{remote_start:'binary_sensor.r'},[at('sensor.s','standby'),at('binary_sensor.r','on')]],
+  ...ERR.map(e=>['error '+e,{error:'event.e'},[at('sensor.s','error'),at('event.e',now,{event_type:e})]]),...NOTE.map(e=>['note '+e,{notification:'event.n'},[at('sensor.s','power_off'),at('event.n',new Date().toISOString(),{event_type:e})]])];
+ // what is drawn, words left out: shape, colours, opacity and place of every visible element, with the movement stopped
+ const still=new CSSStyleSheet();still.replaceSync('*{transition:none!important}');
+ const P=['opacity','fill','stroke','transform','display','visibility'];
+ // a computed style follows its element: asked once per element, not once per state
+ const live=new WeakMap(),css=(e)=>{let s=live.get(e);if(!s)live.set(e,s=getComputedStyle(e));return s;};
+ // only what a state can reach is asked for: an element with a class or a style, or close under a small group with one. Leaving the rest out can only make two pictures look more alike, so it never hides a missing change
+ const small=new WeakMap(),lively=(e)=>{for(let i=0;i<3&&e.nodeName!=='svg';i++,e=e.parentNode)if(e.hasAttribute('class')||e.hasAttribute('style')){let k=small.get(e);if(k==null)small.set(e,k=e.querySelectorAll('*').length<60);if(k)return true;}return false;};
+ const picture=(sr)=>{const memo=new Map(),seen=(e)=>{if(!e||e.nodeName==='svg')return true;if(memo.has(e))return memo.get(e);const s=css(e),r=s.opacity!=='0'&&s.display!=='none'&&seen(e.parentNode);memo.set(e,r);return r;};
+  return [getComputedStyle(sr.querySelector('.illus')).filter,...[...sr.querySelectorAll('.illus svg *')].filter(e=>lively(e)&&!e.closest('defs,text')&&seen(e)).map(e=>{const s=css(e);return e.nodeName+(e.getAttribute('d')||'')+(e.getAttribute('transform')||'')+P.map(k=>s[k]).join();})].join('|').replace(/#[\w-]*?-(?=[a-z]+")/gi,'#');};
+ const frame=(sr)=>{const v=sr.querySelector('.illus svg'),r=v.getBoundingClientRect(),b=[...v.querySelectorAll('.lgbox')].map(e=>{const q=e.getBoundingClientRect(),g=e.getBBox();return [q.x-r.x,q.y-r.y,q.width,q.height,g.x,g.y,g.width,g.height].map(n=>n.toFixed(2)).join();});return [v.getAttribute('viewBox'),r.width.toFixed(2),r.height.toFixed(2),...b].join(' / ');};
+ for(const [kind,models] of Object.entries(LOOKS)) for(const [model,colours] of Object.entries(models)) colours.forEach((finish,i)=>{
+  // these two have the shapes of a Series 5 washer, which is fed with every state
+  const n=i||['washer-dryer lg_series5_black','washer lg_series3'].includes(kind+' '+model),name=[kind,model,finish].filter(Boolean).join(' '),styler=/styler/.test(model),pics=new Map(),frames=new Map(),clash=[],alone=[],again=[],bodies=new Set();let count=0;
+  // one card per model, fed with one state after the other: a new card for each state takes too long
+  const c=card(kind,{entity:'sensor.s',model,...(finish?{finish}:{}),animations:false,door:'binary_sensor.d',remote_start:'binary_sensor.r',error:'event.e',notification:'event.n'},[at('sensor.s','power_off')],'en'),feed=(sts)=>{c.el._wmStep=null;c.el.hass=hassOf(sts,'en');};c.sr.adoptedStyleSheets=[...c.sr.adoptedStyleSheets,still];
+  // the other colours share the shapes of the first one: one state in twelve is enough for their frame, and the tests that follow need to start within a minute
+  for(const [label,,sts] of cases(kind,styler).filter((x,i)=>!n||i%12===0||/door open/.test(x[0]))){feed(sts);const f=frame(c.sr);
+   if(!frames.has(f))frames.set(f,label);bodies.add(c.sr.querySelectorAll('.lgbox').length);count++;
+   if(!n){const p=picture(c.sr),o=pics.get(p);if(o&&!SAME.some(g=>g.includes(o)&&g.includes(label)))clash.push(o+' = '+label);if(!o)pics.set(p,label);
+    if(!o&&SAME.some(g=>g.slice(1).includes(label)))alone.push(label);
+    if(label==='drying'||label==='error motor_error'){feed([at('sensor.s','power_off')]);feed(sts.map(s=>at(s.entity_id,s.state,s.attributes)));again.push(picture(c.sr)===p);}}}
+  c.el.remove();
+  ok(`${name}: same frame and same body in ${n?'':'all '}${count} states`,count>10&&frames.size===1&&bodies.size===1&&bodies.has(1)&&![...frames.keys()][0].includes("/ 0.00"),[...frames].map(x=>x.join(' at ')).slice(0,4).join(' ; ')+' bodies '+[...bodies]);
+  if(!n) ok(`${name}: another picture for each of the ${count} states`,!clash.length,clash.join(' ; '));
+  if(!n) ok(`${name}: the comparison sees equal pictures (a state drawn twice, words with one meaning)`,again.length===2&&again.every(Boolean)&&!alone.length,again+' '+alone.join(' ; '));});
+ for(const [m,f] of Object.entries(LOOKS.dryer).filter(([k])=>/styler/.test(k)).flatMap(([k,v])=>v.map(x=>[k,x]))) for(const s of ['standby','lock','setdate','frozen_prevent_initial','unknown','unavailable']){
+  const c=card('dryer',{entity:'sensor.s',model:m,finish:f,animations:false},[at('sensor.s',s)],'en'),b=c.sr.querySelector('.lgback');ok(`dryer ${m} ${f} ${s}: dark disc behind the symbol`,Number(b.getAttribute('r'))>10&&Number(getComputedStyle(b).opacity)>=.7,b.getAttribute('r')+' '+getComputedStyle(b).opacity);c.el.remove();}
+ // WashTower: one half works, the other one has no moving or lit part of its own
+ {const y={};for(const kind of ['washer','dryer']){const c=card(kind,{entity:'sensor.s',model:'lg_washtower',animations:false},[at('sensor.s','running')],'en'),q=(s)=>c.sr.querySelectorAll('.illus svg '+s);y[kind]=Number(q('.lcd')[0].getAttribute('y'));
+  ok(`${kind} lg_washtower: one display, one door and one drum are alive`,q('.lcd').length===1&&q('.ld-b').length===1&&q('.drum').length===1&&q('.clothes').length===1,[q('.lcd').length,q('.ld-b').length,q('.drum').length,q('.clothes').length].join());c.el.remove();}
+  ok('lg_series3: the washer-dryer has its own programme names',['washer','washer-dryer'].map(k=>/Timed Dry/.test(card(k,{entity:'sensor.s',model:'lg_series3'},[at('sensor.s','running')],'en').sr.querySelector('.illus').textContent)).join()==='false,true');
+  ok('lg_washtower: time of the dryer above that of the washer',y.dryer<y.washer,y.dryer+' '+y.washer);}
+ // SmartThinQ LGE Sensors: the main sensor is on or off, the step is in run_state
+ for(const [w,l] of [['Washing','WASH'],['Rinsing','RINSE'],['Spinning','SPIN'],['Drying','DRY'],['Detecting','SENSE'],['Delay Set','DELAY'],['Paused','PAUSE'],['Rinse Hold','HOLD'],['Cool Down','COOL'],['Refreshing','STEAM'],['Steam Softening','STEAM'],['Finished','END'],['Error','ERROR'],['Standby','STBY'],['@WM_STATE_SPINNING_W','SPIN'],['-','OFF']]){
+  const c=card('washer',{entity:'sensor.s',model:'lg_series7'},[at('sensor.s',w==='-'?'off':'on',{run_state:w})],'en');ok(`washer LG run_state ${w}`,c.lcd()===l,c.lcd());}
+ {const c=card('washer',{entity:'sensor.s',model:'lg_series7'},[at('sensor.s','on',{run_state:'Error',error_message:'Door open error'})],'en');ok('washer LG error_message attribute shown',/Door open error/.test(c.sr.querySelector('.alert-line')?.textContent),c.sr.querySelector('.alert-line')?.textContent);}
+ {const old=new Date(Date.now()-2*36e5).toISOString(),c=card('dryer',{entity:'sensor.s',model:'lg_series7',notification:'event.n'},[at('sensor.s','power_off'),at('event.n',old,{event_type:'drying_is_complete'})],'en');ok('dryer LG notification older than an hour not shown',!c.sr.querySelector('.lgl')&&!/complete/i.test(c.wrap.textContent));}
+ // unknown model or colour, and no change without an LG model
+ {const c=card('dryer',{entity:'sensor.s',model:'lg_series99'},[at('sensor.s','drying')],'en'),g=card('dryer',{entity:'sensor.s'},[at('sensor.s','drying')],'en');ok('dryer unknown LG model: generic drawing',!c.sr.querySelector('.lgbox')&&!g.sr.querySelector('.lgbox'));}
+ {const q=(f)=>card('dryer',{entity:'sensor.s',model:'lg_series2',finish:f},[at('sensor.s','drying')],'en').sr.querySelector('[id$="-lgbody"]').innerHTML;ok('dryer LG finish: colour changes, unknown one gives the first',q('white')!==q('onyx')&&q('pink')===q('onyx'));}
+ for(const s of ['sleep','cancel','lock','fota','sterilize','night_dry','as_pop_up']){const c=card('washer',{entity:'sensor.s'},[at('sensor.s',s)],'en');ok(`washer without model: ${s} read as before`,!c.sr.querySelector('.lgsy,.lgl')&&c.lcd()===({night_dry:'DRY'}[s]||c.lcd()),c.lcd());}
+}
+// dot of the status: red for an error with an LG drawing, as before for the other makes and the other states
+{const dot=(kind,model,s)=>{const c=card(kind,{entity:'sensor.s',...(model?{model}:{})},[mk('sensor.s',s)],'en'),d=c.sr.querySelector('.status .dot'),r=[d.className.trim(),getComputedStyle(d).backgroundColor];c.el.remove();return r;};
+ for(const [kind,model] of [['washer','lg_series5'],['washer','lg_series2'],['washer','lg_washtower'],['washer','lg_mini'],['washer-dryer','lg_series10'],['washer-dryer','lg_washcombo'],['dryer','lg_series7'],['dryer','lg_styler']]){
+  const e=dot(kind,model,'error'),r=dot(kind,model,'running'),g=dot(kind,'','error'),gr=dot(kind,'','running');
+  ok(`${kind} ${model}: red dot for an error only`,/dot-error/.test(e[0])&&e[1]!==g[1]&&r.join()===gr.join()&&!/dot-/.test(r[0]),[e,r,g,gr].join(' ; '));
+  ok(`${kind} without LG model beside ${model}: dot of an error as before`,!/dot-error/.test(g[0]),g.join());}
+}
+// end of the LG laundry range
+// LG kitchen range: every state of LG ThinQ and SmartThinQ LGE Sensors
+{const DATA={words:'add_drain as_pop_up cancel carbonation change_condition charging charging_complete checking_turbidity cleaning cleaning_is_done complete cook cook_complete cooking_in_progress cool_down cooling detecting detergent_amount diagnosis dispensing display_loadsize done drying during_aging during_fermentation end end_cooling error extracting_capsule extraction_mode firmware fota frozen_prevent_initial frozen_prevent_pause frozen_prevent_running homing initial initializing lock macrosector melting monitoring_detecting monitoring_moving monitoring_positioning night_dry oven_setting pause paused power_fail power_off power_on preference preheat preheat_complete preheating preheating_is_done prepareing_fermentation presteam prewash proofing refreshing reservation reserved rinse_hold rinsing running running_end setdate shoes_module sleep smart_grid_run soaking softening spinning standby stay steam steam_softening sterilize temperature_stabilization working wrinkle_care'.split(' '),
+  notes:'door_is_open drying_failed drying_is_complete error_during_cleaning error_during_washing error_has_occurred filter_reset_complete frozen_is_complete lack_of_water rinse_is_not_enough styling_is_complete time_to_change_filter time_to_clean time_to_clean_filter timer_is_complete washing_is_complete water_is_full water_leak_has_occurred charging_is_complete cleaning_is_complete cleaning_is_completed cleaning_is_failed cooking_is_complete homeguard_is_stopped motion_is_detected need_to_check_location pollution_is_high preheating_is_complete salt_refill_is_needed scheduled_cleaning_starts time_to_change_water_filter water_filter_reset_complete'.split(' '),
+  errors:'child_lock_active_error clutch_error compressor_error dispensing_error door_close_error door_lock_error door_open_error door_sensor_error drainmotor_error empty_water_alert_error fan_motor_error filter_clogging_error frozen_error heater_circuit_error high_power_supply_error high_temperature_detection_error inner_lid_open_error le2_error le_error locked_motor_error motor_error motor_lock_error need_water_drain need_water_replenishment no_filter_error out_of_balance_error overfill_error part_malfunction_error power_code_connection_error power_fail_error steam_heat_error temperature_sensor_error time_to_run_the_tub_clean_cycle_error timeout_error turbidity_sensor_error unable_to_lock_error unbalanced_load_error unknown_error vibration_sensor_error water_drain_error water_leakage_error water_leaks_error water_level_sensor_error water_supply_error'.split(' '),
+  courses:'auto delicate download_cycle eco express heavy machine_clean normal quick refresh rinse short_mode spray steam turbo'.split(' '),
+  dishOpts:'auto_door child_lock delay_start dual_zone energy_saver extra_dry half_load high_temp night_dry pre_steam rinse_refill salt_refill steam'.split(' '),
+  modes:'bake convection_bake convection_roast crisp_convection roast'.split(' '),
+  rooms:'freezer fridge kimchi meat_fish off rice_grain storage temperature_number vegetable_fruit'.split(' '),
+  filter:'auto off power replace smart_off smart_on smart_power'.split(' '),
+  recipe:'ipa my_recipe pale_ale pilsner red_ale stout wheat'.split(' '),
+  wort:'dark deep_gold hoppy wheat'.split(' '),
+  yeast:'american_ale english_ale lager weizen'.split(' '),
+  hop:'cascade chinook citrussy fuggles goldings hallertau'.split(' '),
+  flavor:'coriander coriander_seed orange'.split(' ')};
+ const LOOKS={"fridge":{"american":["black_steel","black"],"american_instaview":["black_steel","stainless"],"multidoor":["silver","black_steel"],"multidoor_plain":["silver"],"multidoor_instaview":["black_steel"],"french":["black_steel"],"french_instaview":["black_steel"],"moodup":["lux"],"tall":["silver","black_steel"],"kimchi4":["silver"],"kimchi3":["beige","white","silver"]},"chest-freezer":{"kimchi_lid":["silver"]},"wine-cooler":{"cellar_tall":["green","beige"],"cellar_81":["green"],"cellar_77":["beige"],"cellar":["green"],"cellar_mini":["beige","pink"]},"dishwasher":{"dishwasher":["black","silver","platinum"],"dishwasher_integrated":["white"],"dishwasher_top":["stainless"],"dishwasher_front":["stainless","white"]},"oven":{"wall_oven":["stainless","black"],"double_oven":["stainless","black_steel"],"combo_oven":["stainless","white"],"range":["stainless"],"range_double":["stainless"],"range_back":["stainless"]},"microwave":{"microwave_otr":["stainless","black_steel"],"microwave_mvel2033":["stainless"],"microwave_mvem1825":["stainless","black_steel"],"microwave_mvef1323":["stainless"],"microwave_mvef1337":["stainless"],"microwave_studio":["white"],"microwave_builtin":["stainless","black_steel"]},"hob":{"induction":["black"],"range_glass":["stainless"],"range_gas":["stainless"]},"range-hood":{"hood":["stainless","black_steel"]},"beer-tap":{"homebrew":["silver","green","beige"]}};
+ function kitchenCases(D, kind, model) {
+  const L = (d, ks) => ks.map((k) => `${d}.${k}`), kimchi = /kimchi/.test(model), two = /double|combo/.test(model), word = ["dishwasher", "oven", "microwave", "hob", "beer-tap"].includes(kind), s = "sensor.s", iso = new Date().toISOString(), base = { [s]: word ? "standby" : "on" };
+  const config = { entity: s, model: `lg_${model}`, animations: false }, cases = [], add = (label, st) => cases.push([label, { ...base, ...st }]);
+  const note = () => { config.notification = "event.n"; D.notes.forEach((n) => add(`note ${n}`, { [s]: word ? "power_off" : "on", "event.n": [iso, { event_type: n }] })); };
+  const lamp = (id, v, label, a) => { (config.lamps ||= []).includes(id) || config.lamps.push(id); add(label || `${id.split(".")[1]} ${v}`, { [id]: a ? [v, a] : v }); };
+  if (word) D.words.forEach((w) => add(w, { [s]: w })); else add("on", {});
+  add("unknown", { [s]: "unknown" }); add("unavailable", { [s]: "unavailable" });
+  if (kind === "dishwasher") {
+    Object.assign(config, { error: "event.e", door: "binary_sensor.door", program: "sensor.course", remote_start: "binary_sensor.r" });
+    add("door open", { "binary_sensor.door": "on" }); add("door_open on", { [s]: ["on", { run_state: "Standby", door_open: "on" }] }); add("remote start", { "binary_sensor.r": "on" }); D.courses.forEach((k) => add(`course ${k}`, { "sensor.course": k }));
+    L("binary_sensor", ["rinse_refill", "machine_clean_reminder", "signal_level", "clean_light_reminder"]).forEach((i) => lamp(i, "on"));
+    for (let i = 0; i < 5; i++) { lamp("sensor.rinse_level", `rinselevel_${i}`); lamp("sensor.softening_level", `softeninglevel_${i}`); }
+    D.dishOpts.forEach((k) => add(`option ${k}`, { [s]: ["on", { run_state: "Standby", [k]: "on" }] })); D.errors.forEach((e) => add(`error ${e}`, { [s]: "error", "event.e": [iso, { event_type: e }] })); note();
+  }
+  if (kind === "oven") {
+    Object.assign(config, { program: "select.cook_mode", remote_start: "binary_sensor.r" }); ["start", "stop", "wake_up"].forEach((w) => add(`operation ${w}`, { [s]: w })); [...D.modes, "broil"].forEach((k) => add(`mode ${k}`, { "select.cook_mode": k })); add("remote start", { "binary_sensor.r": "on" }); note();
+    if (two) { config.status_2 = "sensor.s2"; [...D.words.filter((w) => w !== "power_off"), "unknown", "unavailable"].forEach((w) => add(`2nd oven ${w}`, { "sensor.s2": w })); }
+  }
+  if (kind === "microwave") {
+    Object.assign(config, { light: "light.l", fan_speed: "fan.f" }); ["low", "mid", "high", "turbo", "max"].forEach((k, i) => add(`fan ${k}`, { "fan.f": ["on", { percentage: 20 * (i + 1) }] })); [["low", "LOW"], ["high", "HIGH"]].forEach(([k, e]) => add(`light ${k}`, { "light.l": ["on", { effect: e }] }));
+    lamp("switch.sound", "on"); lamp("switch.clock_display", "on"); ["slow", "normal", "fast"].forEach((v) => lamp("select.display_scroll_speed", v)); ["kg", "lb"].forEach((v) => lamp("select.weight_unit", v)); note();
+  }
+  if (kind === "hob") {
+    config.remote_start = "binary_sensor.r"; add("remote start", { "binary_sensor.r": "on" });
+    for (let i = 1; i < 6; i++) { config[`zone_${i}`] = `sensor.z${i}`; config[`zone_state_${i}`] = `sensor.zs${i}`; add(`zone ${i} level 5`, { "sensor.zs1": undefined, [s]: "power_off", [`sensor.z${i}`]: "5" }); }
+    [1, 2, 3, 4, 6, 7, 8, 9].forEach((n) => add(`zone 1 level ${n}`, { [s]: "power_off", "sensor.z1": String(n) })); [...D.words.filter((w) => w !== "power_off"), "unknown", "unavailable"].forEach((w) => add(`zone 1 ${w}`, { [s]: "power_off", "sensor.zs1": w }));
+  }
+  if (kind === "range-hood") {
+    Object.assign(config, { light: "light.l", speed: "fan.f" }); add("off", { [s]: "off" }); ["low", "mid", "high", "turbo", "max"].forEach((k, i) => add(`fan ${k}`, { "fan.f": ["on", { percentage: 20 * (i + 1) }] })); [["low", "LOW"], ["high", "HIGH"]].forEach(([k, e]) => add(`light ${k}`, { "light.l": ["on", { effect: e }] })); add("fan mid, light high", { "fan.f": ["on", { percentage: 40 }], "light.l": ["on", { effect: "HIGH" }] });
+  }
+  if (["fridge", "chest-freezer", "wine-cooler"].includes(kind)) { config.power = "sensor.p"; config.door = "binary_sensor.door"; add("off", { [s]: "off" }); if (kind === "wine-cooler") { cases.find((c) => c[0] === "on")[1]["sensor.p"] = "0"; } add("cooling", { "sensor.p": "90" }); add("door open", { "binary_sensor.door": "on" }); note(); }
+  if (kind === "fridge" && !kimchi) {
+    config.freezer_door = "binary_sensor.fz"; add("freezer door open", { "binary_sensor.fz": "on" }); L("binary_sensor", ["eco_friendly_mode", "power_save_enabled", "sabbath_mode"]).concat(L("switch", ["express_mode", "rapid_freeze", "express_fridge", "ice_plus"])).forEach((i) => lamp(i, "on"));
+    D.filter.forEach((v) => lamp("select.fresh_air_filter", v)); [80, 40, 5].forEach((v) => { lamp("sensor.fresh_air_filter_remain_percent", String(v), null, { unit_of_measurement: "%" }); lamp("sensor.water_filter_1_remain_percent", String(v), null, { unit_of_measurement: "%" }); }); lamp("sensor.used_time", "4", null, { unit_of_measurement: "month" }); ["normal", "replace"].forEach((v) => lamp("sensor.water_filter_state", v));
+    ["eco_friendly", "express_mode", "express_fridge", "ice_plus"].forEach((k) => add(`option ${k}`, { [s]: ["on", { [k]: "on" }] })); add("option smart_saving_mode", { [s]: ["on", { smart_saving_mode: "NIGHT" }] }); ["AUTO", "POWER", "REPLACE_FILTER", "@RE_FILTER_OFF_W"].forEach((v) => add(`option fresh_air_filter ${v}`, { [s]: ["on", { fresh_air_filter: v }] })); add("option door_open", { [s]: ["on", { door_open: "on" }] });
+  }
+  if (kimchi) { const n = { kimchi4: 4, kimchi3: 3, kimchi_lid: 2 }[model]; for (let i = 1; i <= n; i++) { config[`compartment_${i}`] = `sensor.c${i}`; [...D.rooms, "unknown", "unavailable"].forEach((r) => add(`compartment ${i} ${r}`, { [`sensor.c${i}`]: r })); } D.filter.forEach((v) => lamp("sensor.fresh_air_filter", v)); lamp("binary_sensor.one_touch_filter", "on"); }
+  if (kind === "wine-cooler") { config.light = "number.light_status"; [0, 25, 50, 75, 100].forEach((v) => add(`light ${v}`, { "sensor.p": "0", "number.light_status": [String(v), { max: 100 }] })); lamp("switch.optimal_humidity", "on"); lamp("binary_sensor.sabbath_mode", "on"); }
+  if (kind === "beer-tap") {
+    Object.assign(config, { program: "sensor.recipe", keg_level: "sensor.beer_remain", pouring: "binary_sensor.pour" }); D.recipe.forEach((r) => add(`recipe ${r}`, { "sensor.recipe": r })); [0, 25, 50, 75, 100].forEach((v) => add(`progress ${v}`, { "sensor.beer_remain": String(v) })); add("pouring", { "binary_sensor.pour": "on" });
+    D.wort.forEach((v) => lamp("sensor.wort_info", v)); D.yeast.forEach((v) => lamp("sensor.yeast_info", v)); [1, 2].forEach((i) => { D.hop.forEach((v) => lamp(`sensor.hop_oil_capsule_${i}`, v)); D.flavor.forEach((v) => lamp(`sensor.flavor_capsule_${i}`, v)); }); lamp("sensor.elapsed_day_state", "3"); lamp("sensor.elapsed_day_total", "14");
+  }
+  return { config, cases };
+}
+ // the only states allowed to share a picture: same text in Home Assistant, or the same thing said by the two integrations
+ const SAME=[["initial","standby","initializing","progress 0"],["setdate","reservation","macrosector"],["firmware","fota"],["steam","stay"],["preheat","preheating"],["preheat_complete","preheating_is_done"],["cooling","cool_down"],["pause","paused"],["end","complete","done","running_end","cook_complete"],["cleaning","working"],["cook","cooking_in_progress"],["running","operation start"],["error","as_pop_up","error unknown_error"],["power_fail","error power_fail_error"],["error door_lock_error","error unable_to_lock_error"],["error out_of_balance_error","error unbalanced_load_error"],["error water_leakage_error","error water_leaks_error"],["error empty_water_alert_error","error need_water_drain"],["door open","door_open on","option door_open"],["rinse_refill on","option rinse_refill"],["eco_friendly_mode on","option eco_friendly"],["power_save_enabled on","option smart_saving_mode"],["express_mode on","option express_mode"],["express_fridge on","option express_fridge"],["ice_plus on","option ice_plus"],["fresh_air_filter auto","option fresh_air_filter AUTO"],["fresh_air_filter power","option fresh_air_filter POWER"],["fresh_air_filter replace","option fresh_air_filter REPLACE_FILTER"],["fresh_air_filter off","fresh_air_filter smart_off","option fresh_air_filter @RE_FILTER_OFF_W"],["fresh_air_filter smart_on","fresh_air_filter smart_power"],["flavor_capsule_1 coriander","flavor_capsule_1 coriander_seed"],["flavor_capsule_2 coriander","flavor_capsule_2 coriander_seed"]];
+ const word=(l)=>l.replace(/^(2nd oven|zone 1) (?!level)/,''),pair=(a,b)=>a.length-word(a).length===b.length-word(b).length&&SAME.some(g=>g.includes(word(a))&&g.includes(word(b)));
+ // one card per model, fed with one state after the other; no transition, so that each state is drawn at once
+ let tick=Date.now()-1e5;const still=new CSSStyleSheet();still.replaceSync('*{transition:none!important}');
+ const hassK=(st,entities={})=>{const at=new Date(++tick).toISOString(),states={};for(const [id,v] of Object.entries(st)) if(v!==undefined){const [state,attributes]=Array.isArray(v)?v:[v,{}];states[id]={entity_id:id,state,attributes,last_changed:at,last_updated:at};}return {states,entities,language:'en',locale:{language:'en'},config:{},callService(){}};};
+ const make=(kind,cfg)=>{const el=document.createElement(`appliance-${kind}-card`);el.setConfig(cfg);document.getElementById('g').appendChild(el);el.shadowRoot.adoptedStyleSheets=[...el.shadowRoot.adoptedStyleSheets,still];return {el,sr:el.shadowRoot,feed:(st,reg)=>{el._wmStep=null;el._hot=null;el.hass=hassK(st,reg);return el.shadowRoot;}};};
+ const P=['opacity','fill','stroke','transform','display','visibility','strokeDasharray'];
+ // a computed style follows its element: asked once per element, not once per state
+ const live=new WeakMap(),css=(e)=>{let s=live.get(e);if(!s)live.set(e,s=getComputedStyle(e));return s;};
+ const small=new WeakMap(),lively=(e)=>{for(let i=0;i<3&&e.nodeName!=='svg';i++,e=e.parentNode)if(e.hasAttribute('class')||e.hasAttribute('style')){let k=small.get(e);if(k==null)small.set(e,k=e.querySelectorAll('*').length<60);if(k)return true;}return false;}; // as for the washers above
+ const picture=(sr,box='.illus svg')=>{const memo=new Map(),seen=(e)=>{if(!e||e.nodeName==='svg')return true;if(memo.has(e))return memo.get(e);const s=css(e),r=s.opacity!=='0'&&s.display!=='none'&&seen(e.parentNode);memo.set(e,r);return r;};
+  return [...sr.querySelectorAll(box+' *')].filter(e=>lively(e)&&!e.closest('defs,text,title')&&seen(e)).map(e=>{const s=css(e);return e.nodeName+(e.getAttribute('d')||'')+(e.getAttribute('transform')||'')+P.map(k=>s[k]).join();}).join('|')+getComputedStyle(sr.querySelector(box.split(' ')[0])).filter;};
+ const frame=(sr)=>{const v=sr.querySelector('.illus svg'),r=v.getBoundingClientRect(),b=[...v.querySelectorAll('.lgbox')].map(e=>{const q=e.getBoundingClientRect();return [q.x-r.x,q.y-r.y,q.width,q.height].map(n=>n.toFixed(2)).join();});return [v.getAttribute('viewBox'),r.width.toFixed(2),r.height.toFixed(2),...b].join(' / ');};
+ for(const [kind,models] of Object.entries(LOOKS)) for(const [model,colours] of Object.entries(models)){
+  const {config,cases:every}=kitchenCases(DATA,kind,model),cases=lgSome(every,model===Object.keys(models)[0]),name=`${kind} lg_${model}`,k=make(kind,{...config,finish:colours[0]}),pics=new Map(),of=new Map(),frames=new Map(),clash=[];
+  for(const [label,st] of cases){const sr=k.feed(st),p=picture(sr),f=frame(sr);of.set(label,p);if(!frames.has(f))frames.set(f,label);if(pics.has(p)&&!pair(pics.get(p),label))clash.push(pics.get(p)+' = '+label);if(!pics.has(p))pics.set(p,label);}
+  const alone=[...of.keys()].filter(a=>[...of.keys()].some(b=>pair(a,b)&&of.get(a)!==of.get(b)&&!(/progress/.test(a+b)))),first=[...frames.keys()][0];
+  ok(`${name}: same frame and same body in all ${cases.length} states`,frames.size===1&&first.split(' / ').length===4,[...frames].map(x=>x.join(' at ')).slice(0,4).join(' ; '));
+  ok(`${name}: another picture for each of the ${cases.length} states`,!clash.length,clash.join(' ; '));
+  ok(`${name}: the comparison sees equal pictures (a state fed twice, words with one meaning)`,picture(k.feed(cases[3][1]))===of.get(cases[3][0])&&!alone.length,alone.join(' ; '));
+  k.el.remove();
+  for(const c of colours.slice(1)){const o=make(kind,{...config,finish:c}),fs=new Set(cases.slice(0,12).map(([,st])=>frame(o.feed(st)))),body=(sr)=>sr.querySelector('[id$="-lgbody"]').innerHTML;/* the white combination oven is another model (LG STUDIO), a little lower: its own shape, still the same in every state */const own=config.model==='lg_combo_oven'&&c==='white';ok(`${name} ${c}: ${own?'own':'same'} shape, other colour`,fs.size===1&&fs.has(first)!==own&&body(o.sr)!==body(k.sr),[...fs].join(' ; '));o.el.remove();}}
+ // unknown model or no model: the ordinary drawing; unknown colour: the first one
+ for(const kind of Object.keys(LOOKS)){const u=make(kind,{entity:'sensor.s',model:'lg_nothing'}),n=make(kind,{entity:'sensor.s'});ok(`${kind}: an unknown LG model gives no LG drawing`,!u.feed({'sensor.s':'on'}).querySelector('.lgk,.lgbox')&&!n.feed({'sensor.s':'on'}).querySelector('.lgk,.lgbox'));u.el.remove();n.el.remove();}
+ // wine cellars: the whole door turns, the body behind it stays; the second temperature shows only where there is one
+ for(const model of ['cellar_tall','cellar_81','cellar_77','cellar','cellar_mini']){const k=make('wine-cooler',{entity:'sensor.s',model:'lg_'+model,door:'binary_sensor.d',temperature:'sensor.t',zone2_temperature:'sensor.z'}),T={unit_of_measurement:'°C'},st=(d,z)=>{const s=k.feed({'sensor.s':'on','binary_sensor.d':d,'sensor.t':['12',T],...(z?{'sensor.z':[z,T]}:{})}),g=(q)=>getComputedStyle(s.querySelector(q));return [g('.lgfl').transform.startsWith('matrix(0'),g('.lgfo').opacity,s.querySelector('.lcd').textContent,s.querySelector('.lcd2').textContent].join();};
+  ok(`wine cooler lg_${model}: the door opens, one or two temperatures`,st('off')==='false,0,12°,'&&st('on','8')==='true,1,12°,8°',st('off')+' / '+st('on','8'));
+  if(model==='cellar_mini')for(const finish of ['beige','pink']){const j=make('wine-cooler',{entity:'sensor.s',model:'lg_'+model,finish,temperature:'sensor.t'}),x=getComputedStyle(j.feed({'sensor.s':'on','sensor.t':['12',T]}).querySelector('.lcd')),lum=(x.fill.match(/\d+/g)||[]).slice(0,3).reduce((a,b)=>a+ +b,0)/3;ok('wine cooler lg_cellar_mini '+finish+': dark, thin digits on the light door',lum<140&&x.stroke==='none'&&Number(x.fontWeight)===400,x.fill+' '+x.stroke+' '+x.fontWeight);j.el.remove();}
+  k.el.remove();}
+ // HomeBrew: the glass is there only with beer in it, the handle comes down, the body stays
+ {const k=make('beer-tap',{entity:'sensor.s',model:'lg_homebrew',pouring:'binary_sensor.p'}),st=(s,p)=>{const r=k.feed({'sensor.s':s,'binary_sensor.p':p}),g=(q,a)=>getComputedStyle(r.querySelector(q))[a];return [g('.lgglass','opacity'),g('.lgtap','transform')!=='none',g('.lgbox','transform')].join();};
+  ok('Home Brew LG: glass and handle only when beer is poured',st('standby','off')==='0,false,none'&&st('standby','on')==='1,true,none'&&st('end','off')==='1,false,none',st('standby','off')+' / '+st('standby','on')+' / '+st('end','off'));k.el.remove();}
+ // fridges drawn from the front: only the leaves of the open part turn, or its drawer slides out; the number on the panel turns red when it is too warm
+ for(const model of ['american','american_instaview','multidoor','multidoor_plain','multidoor_instaview','french','french_instaview','tall','kimchi4','moodup','kimchi3']){const k=make('fridge',{entity:'sensor.s',model:'lg_'+model,door:'binary_sensor.d',freezer_door:'binary_sensor.f',temperature:'sensor.t',freezer_temperature:'sensor.z'}),T={unit_of_measurement:'°C'},st=(d,f,t='4')=>{const s=k.feed({'sensor.s':'on','binary_sensor.d':d,'binary_sensor.f':f,'sensor.t':[t,T],'sensor.z':['-18',T]}),o=(z)=>!!s.querySelector(`.lgfo.lgf-${z},.lgdw.lgf-${z}`)&&[...s.querySelectorAll('.lgdw.lgf-'+z)].every(e=>getComputedStyle(e).transform!=='none')&&[...s.querySelectorAll('.lgfo.lgf-'+z)].every(e=>getComputedStyle(e).opacity==='1')&&[...s.querySelectorAll('.lgfl.lgf-'+z)].every(e=>getComputedStyle(e).transform.startsWith('matrix(0'));return [o('f'),o('z')].join();};
+  ok(`fridge lg_${model}: each part opens its own doors`,st('off','off')==='false,false'&&st('on','off')==='true,false'&&st('off','on')==='false,true'&&st('on','on')==='true,true');
+  st('off','off');const n=k.sr.querySelector('.fr-temp'),cold=getComputedStyle(n).fill;ok(`fridge lg_${model}: both temperatures, red when too warm`,n.textContent==='4°'&&k.sr.querySelector('.fr-ftemp').textContent==='-18°'&&(st('off','off','19'),getComputedStyle(n).fill!==cold),cold);k.el.remove();}
+ // under every LG fridge: a snowflake only while the compressor works, the off sign only when it is off, nothing at rest
+ for(const [kind,model] of [...Object.keys(LOOKS.fridge).map(x=>['fridge',x]),['chest-freezer','kimchi_lid']]){const k=make(kind,{entity:'sensor.s',model:'lg_'+model,power:'sensor.p'}),st=(s,p)=>{const r=k.feed({'sensor.s':s,'sensor.p':p});return ['.lgcs','.lgco'].map(q=>+getComputedStyle(r.querySelector('.lgcool '+q)).opacity>0).join();};ok(`${kind} lg_${model}: snowflake when it cools, sign when it is off, nothing at rest`,st('on','2')==='false,false'&&st('on','90')==='true,false'&&st('off','0')==='false,true');k.el.remove();}
+ // the fridge itself is silent but its thermometer still answers: the sign shows all the same; and no lamp is left out, even on the narrow one
+ for(const model of Object.keys(LOOKS.fridge)){const ids={'switch.express_mode':'on','binary_sensor.eco_friendly_mode':'on','switch.ice_plus':'on','sensor.water_filter_state':'replace'},k=make('fridge',{entity:'sensor.s',model:'lg_'+model,temperature:'sensor.t',lamps:Object.keys(ids)}),st=(s)=>k.feed({'sensor.s':s,'sensor.t':['4',{unit_of_measurement:'°C'}],...ids}),sign=(r)=>r.querySelector('.lgsy-b').getAttribute('d'),a=sign(st('unavailable')),b=sign(st('unknown')),r=st('on');ok(`fridge lg_${model}: sign when only the fridge is silent, all five lamps`,!!a&&!!b&&a!==b&&!sign(r)&&r.querySelectorAll('.lgbd .lgl').length===5,`${r.querySelectorAll('.lgbd .lgl').length}`);k.el.remove();}
+ // the same sign on one model of every other LG kitchen kind: the appliance is silent, another entity of the card still answers
+ for(const kind of Object.keys(LOOKS).filter(x=>x!=='fridge')){const model=Object.keys(LOOKS[kind])[0],k=make(kind,{entity:'sensor.s',model:'lg_'+model,temperature:'sensor.t'}),st=(s)=>k.feed({'sensor.s':s,'sensor.t':['4',{unit_of_measurement:'°C'}]}),sign=(r)=>r.querySelector('.lgsy-b').getAttribute('d'),a=sign(st('unavailable')),b=sign(st('unknown')),r=st('on');ok(`${kind} lg_${model}: sign when only the appliance is silent`,!!a&&!!b&&a!==b&&sign(r)!==a&&sign(r)!==b,k.sr.getElementById('wrap').className+' '+[a,b,sign(r)].map(x=>(x||'').length).join());k.el.remove();}
+ // the lids of the kimchi chest stand up when it is open; the lamps on the drawer of a kimchi fridge stay below its edge
+ {const k=make('chest-freezer',{entity:'sensor.s',model:'lg_kimchi_lid',door:'binary_sensor.d'}),up=(d)=>{const r=k.feed({'sensor.s':'on','binary_sensor.d':d});return ['.lgkl','.lgko'].map(q=>getComputedStyle(r.querySelector(q)).transform).join(' ');};ok('chest-freezer lg_kimchi_lid: closed and open lids',up('off')==='none matrix(1, 0, 0, 0, 0, 0)'&&/, -31.4\) none$/.test(up('on')),up('off')+' ; '+up('on'));k.el.remove();}
+ for(const model of ['kimchi4','kimchi3']){const ids={'switch.express_mode':'on','binary_sensor.eco_friendly_mode':'on','switch.ice_plus':'on','switch.express_fridge':'on','sensor.water_filter_state':'replace','sensor.fresh_air_filter':'auto'},k=make('fridge',{entity:'sensor.s',model:'lg_'+model,freezer_door:'binary_sensor.f',lamps:Object.keys(ids)}),r=k.feed({'sensor.s':'on','binary_sensor.f':'on',...ids}),edge=r.querySelector('.lgdw.lgf-z rect:nth-of-type(2)').getBoundingClientRect().top,l=[...r.querySelectorAll('.lgbd .lgl circle')].map(e=>e.getBoundingClientRect().top);ok(`fridge lg_${model}: six lamps or more, all below the edge of the open drawer`,l.length>=6&&Math.min(...l)>=edge,edge+' ; '+l.join());k.el.remove();}
+ // nothing lights up on the front of the integrated dishwasher: the time is in the text of the card only
+ {const k=make('dishwasher',{entity:'sensor.s',model:'lg_dishwasher_integrated',remaining:'sensor.m'}),s=k.feed({'sensor.s':'running','sensor.m':['59',{unit_of_measurement:'min'}]});ok('dishwasher lg_dishwasher_integrated: no time on the front',!s.querySelector('.illus .lcd'),s.querySelector('.illus .lcd')?.textContent);k.el.remove();}
+ // SmartThinQ LGE Sensors: main sensor on or off, step in run_state
+ {const k=make('dishwasher',{entity:'sensor.s',model:'lg_dishwasher'});for(const [w,l] of [['Washing','WASH'],['Rinsing','RINSE'],['Drying','DRY'],['Paused','PAUSE'],['Delay Set','DELAY'],['Finished','END'],['Standby','STBY'],['@WM_STATE_RINSING_W','RINSE']]) ok(`dishwasher LG run_state ${w}`,k.feed({'sensor.s':['on',{run_state:w}]}).querySelector('.lcd').textContent===l,k.sr.querySelector('.lcd').textContent);
+  ok('dishwasher LG run_completed',k.feed({'sensor.s':['off',{run_state:'-',run_completed:'on'}]}).querySelector('.lcd').textContent==='END',k.sr.querySelector('.lcd').textContent);ok('dishwasher LG error_state',k.feed({'sensor.s':['on',{run_state:'Error',error_state:'on',error_message:'Water leakage error'}]}).querySelector('.lcd').textContent==='ERROR'&&/Water leakage/.test(k.sr.textContent));k.el.remove();}
+ for(const [w,st] of [['@OV_STATE_INITIAL_W','off'],['@OV_STATE_PREHEATING_W','preheating'],['Cooking','heating'],['Done','finished']]){const k=make('oven',{entity:'sensor.s',model:'lg_wall_oven'});k.feed({'sensor.s':w});ok(`oven LG ${w}`,k.sr.getElementById('wrap').classList.contains('st-'+st),k.sr.getElementById('wrap').className);k.el.remove();}
+ // options recognised by their translation key first, then by the end of the entity id
+ {const k=make('fridge',{entity:'sensor.s',model:'lg_french',lamps:['switch.a','switch.b_express_fridge','sensor.c']}),d=(s)=>[...s.querySelectorAll('.lgl .lgsy')].map(p=>p.getAttribute('d')).join('|');
+  const one=d(k.feed({'sensor.s':'on','switch.a':'on'},{'switch.a':{translation_key:'rapid_freeze'}})),two=d(k.feed({'sensor.s':'on','switch.b_express_fridge':'on'})),loc=d(k.feed({'sensor.s':'on','sensor.c':'auto'},{'sensor.c':{translation_key:'fresh_air_filter_for_location'}}));
+  ok('LG lamps: translation key, entity id, location key',!!one&&!!two&&one!==two&&loc.split('|').length===2,[one,two,loc].join(' ; '));ok('LG lamps: off draws none',!d(k.feed({'sensor.s':'on','switch.a':'off','switch.b_express_fridge':'off'})));k.el.remove();}
+ // each oven of a pair, and each burner, has its own state
+ {const k=make('oven',{entity:'sensor.s',status_2:'sensor.t',model:'lg_double_oven'}),s=k.feed({'sensor.s':'power_off','sensor.t':'cooking_in_progress'});ok('oven LG: only the lower one works',s.querySelector('.lgc2').classList.contains('lgon')&&!s.querySelector('.lgc1').classList.contains('lgon'));
+  // the dot follows the more important of the two, whichever oven it is: error, at work, done, off
+  const dot=(a,b)=>getComputedStyle(k.feed({'sensor.s':a,'sensor.t':b}).querySelector('.status .dot')).backgroundColor,W=['error','cooking_in_progress','done','power_off'],one=W.map((w)=>dot(w,w));
+  ok('oven LG: error, at work, done and off have dots of different colours',new Set(one).size===4,one.join(' '));
+  ok('oven LG: the dot follows the more important oven',W.every((a,i)=>W.every((b,j)=>dot(a,b)===one[Math.min(i,j)])));
+  // unknown: the word of the card, for one or both ovens
+  const said=(a,b)=>k.feed({'sensor.s':a,'sensor.t':b}).querySelector('.status').textContent.trim();
+  ok('oven LG: unknown is translated',said('unknown','power_off')==='Unknown'&&said('power_off','unknown').endsWith('2: Unknown'),said('unknown','power_off')+' / '+said('power_off','unknown'));k.el.remove();}
+ {const k=make('wine-cooler',{entity:'sensor.s',model:'lg_cellar',temperature:'sensor.t'}),said=(v)=>k.feed({'sensor.s':v,'sensor.t':['12',{unit_of_measurement:'°C'}]}).querySelector('.status').textContent.trim();ok('wine cooler LG: unknown and unavailable are told apart while the temperature still reports',said('unknown')==='Unknown'&&said('unavailable')==='Unavailable',said('unknown')+' / '+said('unavailable'));k.el.remove();}
+ {const k=make('washer',{entity:'sensor.s',model:'lg_series5'}),t=k.feed({'sensor.s':'unknown'}).querySelector('.status').textContent.trim();ok('washer LG: unknown is translated',t==='Unknown',t);k.el.remove();}
+ {const k=make('hob',{model:'lg_induction',zone_state_4:'sensor.b',zone_4:'sensor.p'}),s=k.feed({'sensor.b':'cooking_in_progress','sensor.p':'7'});ok('hob LG: burner 4 alone, without a main sensor',s.querySelectorAll('.zone.on').length===1&&s.querySelector('.z4').classList.contains('on')&&s.getElementById('wrap').classList.contains('st-cooking'));k.el.hass=hassK({'sensor.b':'power_off','sensor.p':'0'});ok('hob LG: burner off, still hot',s.querySelector('.z4').classList.contains('res'));k.el.remove();}
+ {const k=make("microwave",{entity:"sensor.s",model:"lg_microwave_otr",light:"number.l"}),v=(n)=>Number(k.feed({"sensor.s":"power_off","number.l":n}).getElementById("wrap").style.getPropertyValue("--lum"));ok("microwave LG: the light under it works with the oven off",v("100")===1&&v("0")===0);k.el.remove();}
+ // a recipe is written once
+ {const k=make("beer-tap",{entity:"sensor.s",model:"lg_homebrew",program:"sensor.r"});for(const st of ["standby","during_aging"]){const s=k.feed({"sensor.s":st,"sensor.r":"stout"});ok("Home Brew LG: recipe written once, "+st,(s.querySelector(".status")||s.getElementById("wrap")).textContent.split("stout").length===2,(s.querySelector(".status")||s.getElementById("wrap")).textContent.trim().slice(0,200));}k.el.remove();}
+ // LG ThinQ has the temperatures of a fridge as number entities: the editor offers them
+ for(const [kind,f] of [["fridge","temperature"],["fridge","freezer_temperature"],["wine-cooler","temperature"],["wine-cooler","zone2_temperature"]]){const find=(l)=>{for(const x of l){if(x.name===f)return x;const y=x.schema&&find(x.schema);if(y)return y;}};ok(`${kind} editor: ${f} takes a number entity`,JSON.stringify(find(customElements.get(`appliance-${kind}-card`).getConfigForm().schema)).includes("number"));}
+ // reduced movement: nothing runs with animations: false
+ for(const [kind,model,st] of [['oven','lg_wall_oven','cook'],['microwave','lg_microwave_otr','running'],['beer-tap','lg_homebrew','during_fermentation'],['dishwasher','lg_dishwasher','running']]){const go=make(kind,{entity:'sensor.s',model}),no=make(kind,{entity:'sensor.s',model,animations:false}),n=(k)=>k.feed({'sensor.s':st}).getAnimations().filter(a=>a.animationName&&a.effect.target.closest('svg')&&getComputedStyle(a.effect.target).animationPlayState==='running').length;ok(`${kind} LG: moves while working, not with animations: false`,n(go)>0&&n(no)===0,n(go)+' '+n(no));go.el.remove();no.el.remove();}
+ // the longest words stay inside the display, whatever letters the system has
+ for(const [kind,model] of [['dishwasher','lg_dishwasher_front'],['dishwasher','lg_dishwasher'],['oven','lg_range'],['microwave','lg_microwave_otr'],['dryer','lg_styler5']]){const k=make(kind,{entity:'sensor.s',model,animations:false,remaining:'sensor.r'}),w=(st)=>{const sr=k.feed({'sensor.s':st,'sensor.r':['188',{unit_of_measurement:'min'}]}),t=sr.querySelector('.lcd');return [t.getComputedTextLength(),getComputedStyle(t).textRendering,sr];},[time]=w('running'),long=['error','reserved','cancel','fota'].map(w),box=long[0][2].querySelector('.lgdisp');
+  ok(`${kind} ${model}: long words fit in the display`,time>0&&long.every(x=>x[1]==='geometricprecision'&&x[0]<=(box?box.getBBox().width-.6:time*1.12)),[time,...long.map(x=>x[0])].map(x=>x.toFixed(1)).join()+' / '+(box?box.getBBox().width:'')+' '+long[0][1]+' '+devicePixelRatio);k.el.remove();}
+ // air conditioners: every state of the climate entity of both integrations, and the other entities of LG ThinQ as lamps
+ {const AIR=['dualcool_ai','artcool_ai','dualcool','dualcool_standard','dualcool_wz','dualcool_prestige','artcool_mirror','gallery','gallery_special','console','cassette','cassette_mini','portable','window','tower','one_way','round','floor','whisen_tower_i','whisen_tower_i_mood','whisen_tower_heat','whisen_view_i_pro','whisen_view_i','whisen_view_ii','whisen_cool_pro','whisen_cool','whisen_winner','whisen_kan'],s='climate.a',base={current_temperature:24,temperature:21,fan_mode:'medium',swing_mode:'off'},iso=new Date().toISOString();
+  const LAMP=[['sensor.pm1',['9'],{device_class:'pm1'}],['sensor.x_pm2',['9'],{device_class:'pm25'}],['sensor.pm10',['9'],{device_class:'pm10'}],['sensor.humidity',['48'],{device_class:'humidity',unit_of_measurement:'%'}],['sensor.odor_level',['weak','normal','strong','very_strong']],['sensor.total_pollution_level',['good','normal','bad','very_bad']],['sensor.filter_lifetime',['80','40','5'],{unit_of_measurement:'%'}],
+   ['number.relative_hour_to_start',['2'],{unit_of_measurement:'h'}],['number.relative_hour_to_stop',['2'],{unit_of_measurement:'h'}],['number.sleep_timer_relative_hour_to_stop',['2'],{unit_of_measurement:'h'}],['select.monitoring_enabled',['always','on_working']],['select.air_clean_operation_mode',['start']],['switch.power_save_enabled',['on']],['switch.jet_mode',['on']],['switch.display_light',['on','off']]];
+  const config={entity:s,animations:false,notification:'event.n',lamps:LAMP.map(([id])=>id)},cases=[],add=(l,a,more={},st='cool')=>cases.push([l,{[s]:[st,{...base,...a}],...more}]);
+  ['off','cool','heat','dry','fan_only','auto'].forEach(m=>add(m,{},{},m));add('heat_cool',{temperature:null,target_temp_low:20,target_temp_high:24},{},'heat_cool');add('unknown',{},{},'unknown');cases.push(['unavailable',{[s]:'unavailable'}]);
+  ['auto','breeze','diffuse','slow_low','slow','low','low_mid','mid','mid_high','high','power','L_LOW','L_HIGH','R_LOW','R_HIGH','L_LOWR_HIGH','L_HIGHR_LOW'].forEach(f=>add('fan '+f,{fan_mode:f}));
+  ['Top','MiddleTop1','MiddleTop2','MiddleBottom2','MiddleBottom1','Bottom','Swing','on'].forEach(v=>add('swing '+v,{swing_mode:v}));['Left','MiddleLeft','Center','MiddleRight','Right','LeftHalf','RightHalf','Swing','on'].forEach(v=>add('sideways '+v,{swing_horizontal_mode:v}));
+  ['air_clean','aroma','energy_saving','eco'].forEach(v=>add('preset '+v,{preset_mode:v}));LAMP.forEach(([id,vs,a={}])=>vs.forEach(v=>add(id.split('.')[1]+' '+v,{},{[id]:[v,a]})));
+  const NOTES=DATA.notes.map(n=>['note '+n,{[s]:['cool',base],'event.n':[iso,{event_type:n}]}]);
+  // the same thing said by the two integrations, or the picture the other cases start from
+  const SAME=[['cool','fan mid'],['swing Swing','swing on'],['sideways Swing','sideways on'],['preset energy_saving','preset eco'],['preset air_clean','air_clean_operation_mode start'],['preset energy_saving','power_save_enabled on']],twin=(a,b)=>SAME.some(g=>g.includes(a)&&g.includes(b));
+  for(const model of AIR){const k=make('ac-split',{...config,model:'lg_'+model}),name='ac-split lg_'+model,pics=new Map(),frames=new Map(),heights=new Set(),clash=[],all=lgSome([...cases,...NOTES],['dualcool_ai','gallery_special'].includes(model));
+   for(const [label,st] of all){const sr=k.feed(st),p=picture(sr),f=frame(sr),o=pics.get(p);if(!frames.has(f))frames.set(f,label);heights.add([sr.querySelector('.illus'),k.el].map(e=>e.getBoundingClientRect().height.toFixed(1)).join('/'));if(o&&!twin(o,label)&&!pair(o,label))clash.push(o+' = '+label);if(!o)pics.set(p,label);}
+   ok(name+': same frame and same body in all '+all.length+' states',frames.size===1&&heights.size===1&&[...frames.keys()][0].split(' / ').length===4,[...frames].map(x=>x.join(' at ')).slice(0,4).join(' ; ')+' '+[...heights]);
+   ok(name+': another picture for each of the '+all.length+' states',!clash.length,clash.join(' ; '));
+   ok(name+': the comparison sees equal pictures (a state fed twice)',pics.get(picture(k.feed(cases[2][1])))==='heat'&&pics.get(picture(k.feed(cases[0][1])))==='off');
+   k.el.remove();}
+  // no lamp is left out, also on the narrow models
+  for(const model of ["portable","tower","window","gallery","gallery_special","dualcool_ai","one_way","round","floor","whisen_view_i"]){const k=make("ac-split",{...config,model:"lg_"+model}),r=k.feed({[s]:["cool",{...base,current_humidity:50,fan_mode:"L_LOWR_HIGH",swing_mode:"Top",swing_horizontal_mode:"Left",preset_mode:"eco"}],...Object.fromEntries(LAMP.map(([id,v,a={}])=>[id,[v[0],a]]))}),n=r.querySelectorAll(".lgbd .lgl").length,want=k.el.shadowRoot.querySelector(".lgart")?20:22;ok("ac-split lg_"+model+": every lamp is drawn",n>=want,n+" of "+want);k.el.remove();}
+  // colours: another picture each, the outlet covers open when it works and shut when it is off
+  {const bad=[],k=make('ac-split',{entity:s,model:'lg_one_way',animations:false});for(const [m,cs] of Object.entries({one_way:['white','beige'],round:['white','black'],whisen_view_i_pro:['white','beige'],whisen_view_i:['white','beige'],whisen_cool:['silver','gold'],whisen_winner:['rose','silver'],whisen_kan:['grey','rose']})){const p=cs.map(finish=>{k.el.setConfig({...k.el._config,model:'lg_'+m,finish});return picture(k.feed({[s]:['cool',base]}));});if(p[0]===p[1])bad.push(m);}
+   ok('ac-split LG: every colour is another picture',!bad.length,bad.join());
+   const flap=(m,st)=>{k.el.setConfig({...k.el._config,model:'lg_'+m,finish:undefined});return getComputedStyle(k.feed({[s]:[st,base]}).querySelector('.lgaf')).transform;},same=['one_way','floor','whisen_tower_i','whisen_view_i','whisen_cool_pro','whisen_winner','whisen_kan'].filter(m=>flap(m,'off')===flap(m,'cool'));ok('ac-split LG: covers of the new models shut and open',!same.length,same.join());k.el.remove();}
+  // the display: target, room temperature when asked, a range, dark when the switch says so, CH for an error; no figure when it is off
+  {const k=make('ac-split',{...config,model:'lg_dualcool_ai'}),l=(st,a,more)=>k.feed({[s]:[st,{...base,...a}],...more}).querySelector('.lcd').textContent,g=[l('cool',{}),l('heat_cool',{temperature:null,target_temp_low:20,target_temp_high:24}),l('off',{}),l('cool',{},{'switch.display_light':'off'}),l('fan_only',{temperature:null}),l('cool',{},{'event.n':[iso,{event_type:'error_has_occurred'}]}),l('unavailable',{})];
+   ok('ac-split LG display: target, range, off, dark, no target, error, unavailable',g.join('|')==='21|20-24|||--|CH|',g.join('|'));k.el.remove();
+   const r=make('ac-split',{...config,model:'lg_dualcool_ai',lcd_value:'current'}),t=r.feed({[s]:['cool',base]}).querySelector('.lcd').textContent;ok('ac-split LG display: room temperature',t==='24',t);r.el.remove();}
+  // Left is the left of the person who looks, whether the air goes down or up
+  for(const model of ['dualcool_ai','console']){const k=make('ac-split',{...config,model:'lg_'+model}),x=(v)=>{const p=k.feed({[s]:['cool',{...base,swing_horizontal_mode:v}]}).querySelector('.lgaw'),m=p.getScreenCTM(),b=p.getBBox(),e=(y)=>new DOMPoint(b.x+b.width/2,y).matrixTransform(m).x;return e(b.y+b.height)-e(b.y);},l=x('Left'),c=x('Center'),r=x('Right');ok('ac-split lg_'+model+': air to the left and to the right',l<-2&&Math.abs(c)<.5&&r>2,[l,c,r].join());k.el.remove();}
+  // auto without hvac_action: the card says the mode, it does not guess a direction
+  {const k=make('ac-split',{entity:s,model:'lg_dualcool'}),w=(a)=>k.feed({[s]:['auto',{...base,...a}]}).querySelector('.status').textContent.trim();ok('ac-split LG: auto is not called heating or cooling',/auto/i.test(w({}))&&/cool/i.test(w({hvac_action:'cooling'})),w({})+' / '+w({hvac_action:'cooling'}));k.el.remove();}
+  // the flap is shut when the unit is off, open when it works; no LG model: the drawing and the text of before
+  {const k=make('ac-split',{entity:s,model:'lg_dualcool',animations:false}),f=(st)=>getComputedStyle(k.feed({[s]:[st,base]}).querySelector('.lgaf')).transform,a=f('off'),b=f('cool');ok('ac-split LG: flap shut and open',a!==b,a+' '+b);k.el.remove();
+   const n=make('ac-split',{entity:s}),u=make('ac-split',{entity:s,model:'lg_nothing'});ok('ac-split: no LG drawing without one of its models',[n,u].every(x=>!x.feed({[s]:['cool',base]}).querySelector('.lga,.lgbox')));n.el.remove();u.el.remove();}
+  {const go=make('ac-split',{entity:s,model:'lg_dualcool_ai'}),no=make('ac-split',{entity:s,model:'lg_dualcool_ai',animations:false}),n=(k,st)=>k.feed({[s]:[st,{...base,swing_mode:'on'}]}).getAnimations().filter(a=>a.animationName&&a.effect.target.closest('svg')&&getComputedStyle(a.effect.target).animationPlayState==='running'&&getComputedStyle(a.effect.target).opacity!=='0').length;ok('ac-split LG: moves while working, still when off or with animations: false',n(go,'cool')>0&&n(go,'off')===0&&n(no,'cool')===0,[n(go,'cool'),n(go,'off'),n(no,'cool')].join());go.el.remove();no.el.remove();}
+  {const f=JSON.stringify(customElements.get('appliance-ac-split-card').getConfigForm().schema);ok('ac-split editor: the LG models, lamps and notification',AIR.every(m=>f.includes('"lg_'+m+'"'))&&f.includes('"lamps"')&&f.includes('"notification"'));}
+ }
+ // televisions: every state of webostv, lg_netcast, lg_tv_rs232 and lg_infrared, the "Screen" switch of webostv, and idle, buffering, standby of the cast integration
+ {const TV=['oled_g','oled_w6','oled_m5','oled_c','oled_c42','oled_c6e','oled_b','oled_b6e','oled_b4','oled_b2','oled_c1','oled_t','pose','mrgb','qned93','qned85','qned87','qned81','nano81','nu80','nu80_43','ur78','lx7','stanbyme','stanbyme2','lq63','lb65','lr60'],s='media_player.tv',b={volume_level:.24,is_volume_muted:false,source:'HDMI 1',source_list:['HDMI 1','HDMI 2'],sound_output:'tv_speaker',supported_features:24509};
+  const c=[['off',{[s]:['off',{supported_features:24509}]}],...['on','idle','playing','paused','buffering','standby','unknown','unavailable'].map(x=>[x,{[s]:[x,['on','idle','playing','paused','buffering'].includes(x)?b:{}]}])],on=(l,a,more={})=>c.push([l,{[s]:['playing',{...b,...a}],...more}]);
+  on('volume 60',{volume_level:.6});on('no volume',{volume_level:null});on('muted',{is_volume_muted:true});on('muted without a volume',{is_volume_muted:true,volume_level:null});on('app',{source:'Video app'});on('live TV',{source:'Live TV',media_content_type:'channel'});on('no source',{source:undefined});on('screen off',{},{'switch.screen':'off'});on('title',{media_title:'A film'});
+  on('picture',{entity_picture:'/x.png'});['external_speaker','headphone','lineout','something_new'].forEach(o=>on('sound '+o,{sound_output:o}));on('no sound output',{sound_output:undefined});
+  const every=c,cfg={entity:s,screen_switch:'switch.screen',animations:false,show_source:true,show_volume:true,show_controls:true};
+  for(const model of TV){const c=lgSome(every,model==='oled_g'),k=make('tv',{...cfg,model:'lg_'+model}),name='tv lg_'+model,pics=new Map(),frames=new Map(),heights=new Set(),clash=[];
+   for(const [label,st] of c){const sr=k.feed(st),p=picture(sr),f=frame(sr);if(!frames.has(f))frames.set(f,label);heights.add([sr.querySelector('.illus'),k.el].map(e=>e.getBoundingClientRect().height.toFixed(1)).join('/'));if(pics.has(p))clash.push(pics.get(p)+' = '+label);else pics.set(p,label);}
+   ok(name+': same frame, same panel and same card height in all '+c.length+' states',frames.size===1&&heights.size===1&&[...frames.keys()][0].split(' / ').length===4,[...frames].map(x=>x.join(' at ')).slice(0,4).join(' ; ')+' '+[...heights]);
+   ok(name+': another picture for each state',!clash.length&&pics.get(picture(k.feed(c[0][1])))==='off',clash.join(' ; '));k.el.remove();}
+  {const k=make('tv',{...cfg,model:'lg_oled_c'}),t=(st)=>{const r=k.feed({[s]:st}),q=(x)=>r.querySelector(x).textContent.trim();return [q('.status'),q('.lgt-s'),q('.lgt-v'),q('.lgt-t1')].join('|');},g=[t(['playing',{...b,media_title:'A film'}]),t(['paused',{...b,is_volume_muted:true}]),t(['idle',b])];ok('tv LG: state, source, volume and title in words',/^Playing.*HDMI 1\|HDMI 1\|24\|A film$/.test(g[0])&&/^Paused/.test(g[1])&&/^Idle/.test(g[2]),g.join(' ; '));
+   const r=k.feed({[s]:['playing',{...b,entity_picture:'javascript:alert(1)'}]});ok('tv LG: only web addresses as a picture',!r.querySelector('.lgt-art').hasAttribute('href'));k.el.remove();}
+  {const run=(k,st,more)=>k.feed({[s]:[st,b],...more}).getAnimations().filter(a=>a.animationName&&a.effect.target.closest('svg')&&getComputedStyle(a.effect.target).animationPlayState==='running').length,go=make('tv',{...cfg,animations:true,model:'lg_oled_c'}),no=make('tv',{...cfg,model:'lg_oled_c'}),n=[run(go,'playing'),run(go,'paused'),run(go,'playing',{'switch.screen':'off'}),run(no,'playing')];ok('tv LG: the picture moves while playing, not when paused, dark or with animations: false',n[0]>0&&!n[1]&&!n[2]&&!n[3],n.join());go.el.remove();no.el.remove();}
+  // style: wall: nothing below the panel (the Posé keeps its cloth pocket), inside the frame, the same in every state, compact too
+  for(const model of TV)for(const layout of ['','compact']){const L=layout?{layout}:{},k=make('tv',{...cfg,...L,model:'lg_'+model,style:'wall'}),frames=new Set(),pics=new Set(),st=c.filter(x=>['off','playing','paused','standby','unknown','unavailable'].includes(x[0]));let out='';
+   for(const [x,y] of st){const r=k.feed(y),f=r.querySelector('.lgfit'),g=f.nextElementSibling,b=r.querySelector('.lgbox').getBBox(),kids=[...g.children].filter(e=>getComputedStyle(e).display!=='none'&&!e.matches('.lgt-legs')).map(e=>{const q=e.getBBox();return q.width?q.y+q.height:0;}),low=Math.max(...kids)-b.height,F=f.getBoundingClientRect(),P=r.querySelector('.lgbox').getBoundingClientRect(),ill=r.querySelector('.illus').getBoundingClientRect();
+    frames.add(frame(r)+' '+[ill.height,k.el.getBoundingClientRect().height].map(v=>v.toFixed(1)));pics.add(picture(r));if(low>(model==='pose'?72.5:8)||r.querySelector('.lgt-legs,.lgt ellipse[fill*=lgtsh]')||P.left<F.left-.6||P.right>F.right+.6||P.bottom>F.bottom+.6||P.top<F.top-.6)out=x+' low '+low+' '+[P.left-F.left,P.right-F.right,P.bottom-F.bottom].map(v=>v.toFixed(1));}
+   ok('tv lg_'+model+' without a stand'+(layout?', compact':'')+': no part of it left, inside the frame, same size in every state',!out&&frames.size===1&&pics.size===st.length,out+' '+[...frames].join(' ; ')+' '+pics.size);k.el.remove();}
+  {const w=make('tv',{entity:s,model:'lg_oled_g',style:'wall'}),d=make('tv',{entity:s,model:'lg_oled_g'}),h=(k)=>k.feed({[s]:'off'}).querySelector('.lgfit').getBBox().height;ok('tv LG: style wall has no stand',h(w)<h(d),h(w)+' '+h(d));w.el.remove();d.el.remove();const n=make('tv',{entity:s}),u=make('tv',{entity:s,model:'lg_nothing'});ok('tv: no LG drawing without one of its models',[n,u].every(x=>!x.feed({[s]:['playing',b]}).querySelector('.lgt,.lgbox')));n.el.remove();u.el.remove();
+   const f=JSON.stringify(customElements.get('appliance-tv-card').getConfigForm().schema);ok('tv editor: a choice without a stand',f.includes('"value":"wall","label":"Murale, sans pied / Wall-mounted, no stand"'));{const p=['',' wall','stand'].map(y=>{const k=make('tv',{entity:s,...(y?{style:y.trim()}:{})}),h=k.feed({[s]:'off'}).querySelector('.illus svg').innerHTML.replace(/\bac\d+-/g,'');k.el.remove();return h;});ok('tv: the drawn set of the card has no stand by default and with style wall',p[0]===p[1]&&p[0]!==p[2]);}ok('tv editor: the LG models, finish and screen',TV.every(m=>f.includes('"lg_'+m+'"'))&&f.includes('"screen_switch"')&&f.includes('snow_white'));}
+ }
+ // soundbars: every state, input, sound mode and volume of lg_soundbar
+ {const SB=['s95','s90','s80','h7','sg10','sc9','se6','sn9','sn11','sn10','s95qr','gx','sp11','sp9','sk10','sk9'],s='media_player.bar',b={volume_level:.24,is_volume_muted:false,source:'E-ARC',source_list:['E-ARC','Wifi'],sound_mode:'Cinema',supported_features:67468};
+  const mk=(cfg)=>{const el=document.createElement('appliance-soundbar-card');el.setConfig({entity:s,...cfg});el.hass=hassK({[s]:'off'});document.getElementById('g').appendChild(el);el.shadowRoot.adoptedStyleSheets=[...el.shadowRoot.adoptedStyleSheets,still];return {el,feed:(st)=>{el.hass=hassK(st);return el.shadowRoot;}};};
+  const pic=(sr)=>{const memo=new Map(),seen=(e)=>{if(!e||e.nodeName==='svg')return true;if(memo.has(e))return memo.get(e);const x=css(e),r=x.opacity!=='0'&&x.display!=='none'&&seen(e.parentNode);memo.set(e,r);return r;};return [...sr.querySelectorAll('svg *')].filter(e=>!e.closest('defs,text,title')&&seen(e)).map(e=>{const x=css(e);return e.nodeName+(e.getAttribute('d')||'')+(e.getAttribute('width')||'')+P.map(q=>x[q]).join();}).join('|')+css(sr.querySelector('svg')).filter;};
+  const c=[...['off','on','playing','paused','idle','buffering','standby','unknown','unavailable'].map(x=>[x,{[s]:[x,['on','playing','paused','idle','buffering'].includes(x)?b:{supported_features:67468}]}])],on=(l,a)=>c.push([l,{[s]:['playing',{...b,...a}]}]);
+  on('volume 50',{volume_level:.5});on('volume 90',{volume_level:.9});on('no volume',{volume_level:null});on('muted',{is_volume_muted:true});on('night',{sound_mode:'Night'});on('no sound mode',{sound_mode:undefined});on('no source',{source:undefined});['Wifi','Bluetooth','Optical','USB','Spotify'].forEach(x=>on('source '+x,{source:x}));on('picture',{entity_picture:'/x.png'});
+  for(const model of SB){const k=mk({model:'lg_'+model,animations:false}),name='soundbar lg_'+model,pics=new Map(),boxes=new Set(),clash=[];for(const [label,st] of c){const r=k.feed(st),p=pic(r);boxes.add([k.el,...r.querySelectorAll('svg,.lgsbar,.sub,.rear')].map(e=>{const q=e.getBoundingClientRect();return q.width.toFixed(1)+'x'+q.height.toFixed(1);}).join(' '));if(pics.has(p))clash.push(pics.get(p)+' = '+label);else pics.set(p,label);}
+   ok(name+': same size and same bodies in all '+c.length+' states',boxes.size===1,[...boxes].slice(0,3).join(' ; '));ok(name+': another picture for each state',!clash.length&&pics.get(pic(k.feed(c[0][1])))==='off',clash.join(' ; '));k.el.remove();}
+  {const k=mk({model:'lg_s95'}),L=(a,st='playing')=>{const r=k.feed({[s]:[st,{...b,...a}]});return [...r.querySelectorAll('.lamp.lit')].map(e=>css(e).fill.replace(/ /g,'')).join('+');},w=(n)=>Array(n).fill('rgb(255,255,255)').join('+');ok('soundbar LG: the lamps say the input, the mute and nothing when off',L({})===w(1)&&L({source:'Bluetooth'})===w(2)&&L({source:'Wifi'})===w(3)&&L({is_volume_muted:true}).split('+').length===3&&L({},'off')==='',[L({}),L({source:'Bluetooth'}),L({},'off')].join(' / '));
+   const r=k.feed({[s]:['playing',{...b,sound_mode:'Night'}]});ok('soundbar LG: the sound mode of the media player has a tile',r.querySelector('.tile[data-k="sound_mode"] .v').textContent.trim()==='Night');
+   const n=(st)=>k.feed({[s]:[st,b]}).getAnimations().filter(a=>a.animationName&&a.effect.target.closest('svg')&&css(a.effect.target).animationPlayState==='running').length,g=[n('playing'),n('paused'),n('off')];ok('soundbar LG: moves while playing, still when paused or off',g[0]>0&&!g[1]&&!g[2],g.join());k.el.remove();}
+  {const k=mk({}),r=k.feed({[s]:['playing',b]});ok('soundbar: no LG drawing without one of its models',!r.querySelector('.lgs')&&!!r.querySelector('.sb-led')&&r.querySelector('.tile[data-k="sound_mode"]').classList.contains('hide'));k.el.remove();}
+ }
+ // the LG drawings are a file of their own (assets/lg.js): a page that starts without it, as a dashboard does
+ {const fr=document.createElement('iframe');fr.style.cssText='position:absolute;left:-9999px;width:520px;height:900px;border:0';
+  fr.srcdoc=`<!doctype html><style>body{font:14px system-ui,sans-serif;margin:0}#g{width:480px}</style><div id="g"></div><script>window.__e=[];addEventListener('error',e=>__e.push(e.message));addEventListener('unhandledrejection',e=>__e.push(String(e.reason)));customElements.define('ha-card',class extends HTMLElement{});customElements.define('ha-icon',class extends HTMLElement{});<\/script><script type="module" src="${new URL('../dist/ha-appliance-electromenager-cards.js',location.href)}"><\/script>`;
+  document.body.appendChild(fr);const w=fr.contentWindow,until=async(f)=>{for(let i=0;i<400&&!f();i++)await new Promise(r=>setTimeout(r,20));return f();},turn=()=>new Promise(r=>setTimeout(r,0));
+  await until(()=>w.applianceLoadAsset&&w.customElements.get('appliance-tv-card'));
+  const put=(doc,kind,cfg)=>{const el=doc.createElement(`appliance-${kind}-card`);el.setConfig(cfg);doc.getElementById('g').appendChild(el);return {el,feed:(st)=>{el._wmStep=null;el._hot=null;el.hass=hassK(st);return el.shadowRoot;}};};
+  const asked=()=>w.performance.getEntriesByType('resource').map(e=>e.name).filter(n=>/\/assets\/lg\.js/.test(n)),plain=(sr)=>sr.querySelector('.illus').innerHTML.replace(/ac\d+-/g,'ID-');
+  const size=(k)=>[k.el,k.el.shadowRoot.querySelector('.illus'),k.el.shadowRoot.querySelector('.illus svg')].map(e=>{const r=e.getBoundingClientRect();return r.width.toFixed(1)+'x'+r.height.toFixed(1);}).join(' ')+' '+k.el.shadowRoot.querySelector('.illus svg').getAttribute('viewBox');
+  const words=(sr)=>[...sr.querySelectorAll('.name,.status,.sub,.tile,.note')].filter(e=>getComputedStyle(e).display!=='none').map(e=>e.textContent.replace(/\s+/g,' ').trim()).join(' | ');
+  // cards without an LG drawing: nothing fetched, and the same card as on this page, where the file is loaded
+  const ON={entity:'sensor.s',door:'binary_sensor.d',temperature:'sensor.t'},st={'sensor.s':'on','binary_sensor.d':'on','sensor.t':['21',{unit_of_measurement:'°C'}]};
+  for(const kind of ['washer','washer-dryer','dryer','dishwasher','fridge','chest-freezer','wine-cooler','oven','microwave','hob','range-hood','beer-tap','ac-split','tv','air-purifier','dehumidifier','wet-vacuum']) for(const model of [undefined,'lg_nothing']){
+   const cfg={...ON,...(kind==='tv'||kind==='ac-split'?{entity:kind==='tv'?'media_player.m':'climate.c'}:{}),...(model?{model}:{})},s={...st,'media_player.m':['playing',{volume_level:.3,source:'HDMI 1'}],'climate.c':['cool',{temperature:21,current_temperature:24}]},a=put(document,kind,cfg),b=put(w.document,kind,cfg),x=a.feed(s),y=b.feed(s);
+   ok(`${kind} ${model||'without a model'}: the same card with and without the LG file`,plain(x)===plain(y)&&size(a)===size(b)&&words(x)===words(y)&&y.adoptedStyleSheets.length===1&&!y.querySelector('.lgwait'),[size(a),size(b),words(x),words(y)].join(' ; '));a.el.remove();b.el.remove();}
+  await turn();ok('LG file: not fetched without an LG model',!asked().length,asked().join());
+  // one model of each card: while the file is on its way, when it cannot be fetched, and when it comes after all
+  const real=w.applianceLoadAsset;let free=[];w.applianceLoadAsset=(g)=>g==='lg'?new Promise(r=>free.push(r)):real(g);
+  const TVC={entity:'media_player.m',screen_switch:'switch.x',show_source:true,show_volume:true,show_controls:true},tvs=['on','off','idle','playing','paused','buffering','standby','unknown','unavailable'].map(x=>[x,{'media_player.m':[x,{volume_level:.3,source:'HDMI 1',sound_output:'tv_speaker',media_title:'A film',supported_features:24509}],'switch.x':'on'}]);
+  const acs=['off','cool','heat','dry','fan_only','heat_cool','auto','unknown','unavailable'].map(x=>[x,{'climate.c':[x,{temperature:21,current_temperature:24,fan_mode:'low',swing_mode:'on',supported_features:425}]}]),lau=['power_off','running','rinsing','spinning','drying','pause','end','error','reserved','unknown','unavailable'].map(x=>[x,{'sensor.s':x,'binary_sensor.d':'on','sensor.r':['75',{unit_of_measurement:'min'}]}]),LC={entity:'sensor.s',door:'binary_sensor.d',remaining:'sensor.r'};
+  const list=[...['lg_series5','lg_series7','lg_washtower','lg_mini'].map(m=>['washer',{...LC,model:m},lau]),['washer-dryer',{...LC,model:'lg_washcombo'},lau],...['lg_series7','lg_styler'].map(m=>['dryer',{...LC,model:m},lau]),
+   ...Object.entries(LOOKS).map(([kind,models])=>{const {config,cases}=kitchenCases(DATA,kind,Object.keys(models)[0]);return [kind,config,cases];}),
+   ...['lg_dualcool','lg_cassette','lg_tower','lg_portable'].map(m=>['ac-split',{entity:'climate.c',model:m},acs]),['ac-split',{entity:'climate.c',model:'lg_dualcool',layout:'split'},acs],['tv',{...TVC,model:'lg_oled_c'},tvs],['tv',{...TVC,model:'lg_oled_c',style:'wall'},tvs],['tv',{...TVC,model:'lg_oled_c',layout:'split'},tvs],['tv',{...TVC,model:'lg_stanbyme'},tvs],
+   ...[['air-purifier','lg_360double',['on','off']],['dehumidifier','lg_dd16',['on','off']],['wet-vacuum','lg_a9ai',['working','charging']]].map(([kind,model,on])=>[kind,{entity:'sensor.s',battery_level:'sensor.r',pm25:'sensor.r',model},[...on,'unknown','unavailable'].map(x=>[x,{'sensor.s':x,'sensor.r':['40',{}]}])])];
+  const pairs=list.map(([kind,cfg,cases])=>({name:`${kind} ${cfg.model} ${cfg.style||cfg.layout||''}`.trim(),cases,here:put(document,kind,cfg),there:put(w.document,kind,cfg),bad:[]}));
+  const look=(when,test,some)=>{for(const p of pairs) for(const [i,[label,s]] of p.cases.entries()){if(i>=8){if(some)break;p.there.feed(s);continue;}/* the first states compared, all of them drawn */const a=p.here.feed(s),b=p.there.feed(s),t=[test(b)?'':'picture',size(p.here)===size(p.there)?'':size(p.here)+' / '+size(p.there),words(a)&&words(a)===words(b)?'':words(a)+' / '+words(b)].filter(Boolean);if(t.length&&p.bad.length<4)p.bad.push(`${when}, ${label}: ${t.join(', ')}`);}};
+  // the humidifier and the robot vacuum have files of their own: their ordinary drawing waits, unseen, in the same frame
+  const OWN=[['humidifier','lg_hydrotower'],['robot-vacuum-solo','lg_r7'],['thermo-heater','lg_wh27s'],['air-water-heat-pump','lg_therma_v_r290'],['water-filter','lg_wd518'],['plant-monitor','lg_tiiun'],['heat-recovery','lg_ventilator']],owns=[];for(const [kind,model] of OWN){await until(()=>w.customElements.get(`appliance-${kind}-card`));const k=put(w.document,kind,{entity:'sensor.s',entity_status:'sensor.s',model,lamps:['sensor.s']});k.feed({'sensor.s':'on'});await until(()=>k.el.shadowRoot&&k.el.shadowRoot.querySelector('.lgown'));const sr=k.el.shadowRoot;owns.push({kind,sr,seen:()=>[...sr.querySelector('.lgown').parentNode.children].filter(e=>getComputedStyle(e).display!=='none'&&!e.matches('defs,.lgown')).length>0,frame:()=>{const q=sr.querySelector('.lgown').ownerSVGElement.getBoundingClientRect();return q.width+'x'+q.height;}});}
+  await turn();const own1=owns.map(o=>[!o.seen()&&!o.sr.querySelector('.lgbox'),o.frame()]);look('on its way',(sr)=>getComputedStyle(sr.querySelector('.lgwait')).display==='none',true);
+  // every model that does not fill the ordinary frame, on its stand and on the wall: the empty frame is as large as the drawing
+  {const off=[];let n=0;for(const kind of ['ac-split','tv']) for(const model of new Set(JSON.stringify(customElements.get(`appliance-${kind}-card`).getConfigForm().schema).match(/lg_[a-z0-9_]+/g))) for(const style of kind==='tv'?['stand','wall']:['']){const box=(d)=>{const k=put(d,kind,{entity:'sensor.s',model,...(style?{style}:{})}),r=k.el.shadowRoot.querySelector('.lgfit'),t=r&&['x','y','width','height'].map(a=>(+r.getAttribute(a)).toFixed(1)).join();k.el.remove();return t;},a=box(document),b=box(w.document);if(!a)continue;n++;if(a!==b)off.push(`${model} ${style}: ${a} / ${b}`);}
+   ok('LG file: the empty frame of each air conditioner and television is as large as its drawing',n>60&&!off.length,n+' '+off.join(' ; '));}
+  free.forEach(r=>r());free=[];await turn();look('not fetched',(sr)=>getComputedStyle(sr.querySelector('.lgwait')).display!=='none'&&sr.querySelector('.lgwait *'));
+  const own2=owns.map(o=>[o.seen()&&!o.sr.querySelector('.lgbox'),o.frame()]);
+  ok('LG file: not fetched yet',!asked().length,asked().join());
+  // in the editor the configuration changes while the card waits
+  const ed=put(w.document,'tv',{entity:'media_player.m'});ed.feed(tvs[3][1]);ed.el.setConfig({entity:'media_player.m',model:'lg_oled_c'});ed.feed(tvs[3][1]);ed.el.setConfig({entity:'media_player.m',model:'lg_stanbyme'});ed.feed(tvs[3][1]);const ref=put(document,'tv',{entity:'media_player.m',model:'lg_stanbyme'});
+  w.applianceLoadAsset=real;w.dispatchEvent(new w.Event('appliance-chunk-retry'));await until(()=>pairs.every(p=>!p.there.el.shadowRoot.querySelector('.lgwait')));
+  look('here at last',(sr)=>!sr.querySelector('.lgwait')&&!!sr.querySelector('.lgbox'),true);for(const p of pairs){for(const [label,s] of p.cases.slice(0,8)){const a=plain(p.here.feed(s)),b=plain(p.there.feed(s));if(a!==b&&p.bad.length<4){let i=0;while(a[i]===b[i])i++;p.bad.push(`here at last, ${label}: ${a.slice(i-30,i+60)} / ${b.slice(i-30,i+60)}`);}}
+   ok(`${p.name}: same size, text and tiles before the LG file is here, without it, and with it`,!p.bad.length,p.bad.join(' ; '));}
+  await until(()=>owns.every(o=>o.sr.querySelector('.lgbox')));owns.forEach((o,i)=>{const g=[own1[i],own2[i],[!o.seen()&&!!o.sr.querySelector('.lgbox'),o.frame()]];ok(`${o.kind} LG: empty while the file is on its way, the ordinary drawing without it, then the LG drawing, in one frame`,g.every((x,j)=>x[0]&&(x[1]===g[0][1]||(i>1&&j===1))),JSON.stringify(g));});
+  ok('LG file: fetched once, with the version of the card',asked().length===1&&/assets\/lg\.js\?v=.+/.test(asked()[0]),asked().join());
+  const e1=ed.feed(tvs[3][1]),e2=ref.feed(tvs[3][1]);ok('LG file: the editor shows the last model chosen',plain(e1)===plain(e2)&&e1.adoptedStyleSheets.length===2,String(e1.adoptedStyleSheets.length));
+  // no longer an LG model: the ordinary card again, without the LG style sheet
+  ed.el.setConfig({entity:'media_player.m'});ref.el.setConfig({entity:'media_player.m'});const o=ed.feed(tvs[3][1]);ok('LG file: the card without an LG model afterwards is the ordinary one',o.adoptedStyleSheets.length===1&&!o.querySelector('.lgbox')&&plain(o)===plain(ref.feed(tvs[3][1])));
+  ok('LG file: no error on the page',!w.__e.length,w.__e.join(' ; '));
+  pairs.forEach(p=>p.here.el.remove());ref.el.remove();fr.remove();}
+ // words of the sound outputs of webOS and of the loading state, in every language; an output the card does not know stays as it arrives
+ {const OUT={tv_speaker:'TV speaker',mastervolume_tv_speaker:'TV speaker',external_speaker:'External speaker',external_optical:'Optical output',external_arc:'HDMI ARC',lineout:'Line out',headphone:'Headphones',soundbar:'Soundbar',tv_speakerbar:'Soundbar',builtin_soundbar:'Soundbar',bt_soundbar:'Soundbar (Bluetooth)',bt_audio:'Bluetooth',mobile_phone:'Phone',wisa_speaker:'External speaker (WiSA)',usb_speaker:'External speaker (USB)',wow_cast:'WOWCAST',flex_connector:'FlexConnect',tv_external_speaker:'TV speaker + External speaker',tv_external_headphone:'TV speaker + Headphones',tv_speaker_headphone:'TV speaker + Headphones',tv_speakerbar_headphone:'Soundbar + Headphones',tv_speaker_bluetooth:'TV speaker + Bluetooth',tv_speaker_external_arc:'TV speaker + HDMI ARC',tv_speaker_optical_arc:'TV speaker + Optical output (HDMI ARC)',tv_speaker_wow_cast:'TV speaker + WOWCAST',Something_New:'Something_New'};
+  const s='media_player.tv',k=make('tv',{entity:s,model:'lg_oled_c'}),said=(o,lang='en',state='playing')=>{const h=hassK({[s]:[state,{volume_level:.2,source:'HDMI 1',sound_output:o}]});h.language=lang;h.locale={language:lang};k.el.hass=h;return [k.sr.querySelector('.sub').textContent.trim(),k.sr.querySelector('.lgt-out title').textContent,k.sr.querySelector('.status').textContent.trim()];};
+  const bad=Object.entries(OUT).filter(([o,t])=>{const [a,b]=said(o);return a!==t||b!==t;}).map(([o])=>o+': '+said(o).join(' / '));ok('tv LG: every sound output in words, an unknown one as it arrives',!bad.length,bad.join(' ; '));
+  const h=hassK({[s]:['playing',{sound_output:'something_new'}]});h.formatEntityAttributeValue=()=>'Something new';k.el.hass=h;ok('tv LG: an unknown sound output with the words of Home Assistant when it has some',k.sr.querySelector('.sub').textContent.trim()==='Something new',k.sr.querySelector('.sub').textContent);
+  const raw=[],SBR=document.createElement('appliance-soundbar-card');SBR.setConfig({entity:s,model:'lg_s95'});document.getElementById('g').appendChild(SBR);
+  for(const lang of ['cs','da','de','en','es','fr','hu','it','nb','nl','pl','pt-BR','pt-PT','ro','ru','sr','sr-Latn','sv','tr','uk']){const load=said('tv_speaker',lang,'buffering')[2],x=hassK({[s]:['buffering',{volume_level:.2}]});x.language=lang;x.locale={language:lang};SBR.hass=x;const bar=[...SBR.shadowRoot.querySelectorAll('.badge')].map(e=>e.textContent).join();if(/buffering|_/i.test(load+bar)||!bar)raw.push(lang+' '+load+' '+bar);for(const o of Object.keys(OUT).slice(0,-1)){const t=said(o,lang)[0];if(!t||/_/.test(t)||t===o)raw.push(lang+' '+o+' '+t);}}
+  ok('LG: loading and sound outputs in words in every language',!raw.length,raw.slice(0,8).join(' ; '));SBR.remove();k.el.remove();}
+ // black sets on a dark theme: a thin line around the panel, the same in every state, on the edge and not outside it
+ {const s='media_player.tv',edge=(k,st)=>{const e=k.feed({[s]:[st,{volume_level:.2}]}).querySelector('.lgt-edge');if(!e)return '';const c=getComputedStyle(e),r=e.getBoundingClientRect(),b=k.sr.querySelector('.lgbox').getBoundingClientRect();return [c.stroke,c.strokeWidth,c.opacity,r.left>=b.left&&r.right<=b.right&&r.top>=b.top&&r.bottom<=b.bottom,[r.left-b.left,r.top-b.top,r.width,r.height].map(n=>n.toFixed(2))].join(' ');};
+  document.getElementById('g').style.setProperty('--primary-text-color','#e6e8ea');
+  for(const [model,finish,has] of [['oled_c','black',true],['oled_g','black',true],['lb65','black',true],['lq63','black',true],['lq63','white',false],['lx7','snow_white',false],['stanbyme','',false],['pose','',false]]){const k=make('tv',{entity:s,model:'lg_'+model,finish}),g=new Set(['on','off','idle','playing','paused','buffering','standby','unknown','unavailable'].map(st=>edge(k,st)));ok(`tv lg_${model} ${finish}: ${has?'light edge, the same in every state':'no extra edge'}`,g.size===1&&(has?/0\.9\d* .*0\.9px 1 true/.test([...g][0]):[...g][0]===''),[...g].join(' ; '));k.el.remove();}
+  // and around the dark legs and stands, under them, so that only a line shows
+  for(const [model,has] of [['qned85',true],['ur78',true],['lb65',true],['stanbyme',false]]){const k=make('tv',{entity:s,model:'lg_'+model}),g=new Set(['on','off','playing','standby','unknown','unavailable'].map(st=>[...k.feed({[s]:st}).querySelectorAll('.lgt-legs path')].filter(e=>getComputedStyle(e).visibility==='visible').map(e=>{const c=getComputedStyle(e);return e.getAttribute('d')+c.stroke+c.strokeWidth;}).join('|')));ok(`tv lg_${model}: ${has?'light edge on the legs, the same in every state':'no extra edge on the stand'}`,g.size===1&&(has?[...g][0].includes('1.8px'):[...g][0]===''),[...g].map(x=>x.slice(0,90)).join(' ; '));k.el.remove();}
+  document.getElementById('g').style.removeProperty('--primary-text-color');}
+ // air purifiers, dehumidifiers, humidifiers and vacuums: every state of lg_thinq and SmartThinQ
+ {const iso=new Date().toISOString(),pc={unit_of_measurement:'%'},WIND=['auto','slow','low','mid','high','power','turbo',...Array.from({length:10},(_,i)=>'wind_'+(i+1))],JOB=['air_clean','auto','baby_care','circulator','clean','direct_clean','dual_clean','fast','heat_pump','humidify','humidify_and_air_clean','humidity','nature_clean','pet_clean','silent','sleep','smart','space_clean','spot_clean','turbo','up_feature','vacation'];
+  const LAMPS={'sensor.pm1':[['9'],{device_class:'pm1'}],'sensor.pm10':[['9'],{device_class:'pm10'}],'sensor.air_humidity':[['48'],{device_class:'humidity',...pc}],'sensor.odor_level':[['weak','normal','strong','very_strong']],'sensor.total_pollution_level':[['good','normal','bad','very_bad']],'sensor.monitoring_enabled':[['on_working','always']],'number.sleep_timer':[['3'],{unit_of_measurement:'h'}],'number.schedule_turn_on':[['2'],{unit_of_measurement:'h'}],'number.schedule_turn_off':[['5'],{unit_of_measurement:'h'}]};
+  const lampCases=(more={})=>Object.entries({...LAMPS,...more}).flatMap(([id,[vs,a={}]])=>vs.map(v=>[id.split('.')[1]+' '+v,{[id]:[v,a]}])),notes=DATA.notes.slice(0,4).map(n=>['note '+n,{'event.n':[iso,{event_type:n}]}]);
+  const HUMI=(m='smart_humidity',a={})=>['on',{action:'drying',current_humidity:62,humidity:50,mode:m,...a}],HUM=(m,a={})=>['on',{action:'humidifying',current_humidity:41,humidity:50,mode:m,...a}],BOT={working:'cleaning',clean_select:'cleaning',clean_select_gozone:'cleaning',clean_learning:'cleaning',station:'cleaning',station_dry:'cleaning',station_mop:'cleaning',water_removal:'cleaning',water_injection:'cleaning',charging:'docked',charging_complete:'docked',homing:'returning',pause:'paused',error:'error',diagnosis:'idle',initializing:'idle',macrosector:'idle',monitoring_detecting:'idle',monitoring_moving:'idle',monitoring_positioning:'idle',reservation:'idle',setdate:'idle',sleep:'idle',standby:'idle'};
+  const CARE={
+   'air-purifier':{cfg:{entity:'switch.p',fan_speed:'select.wind_strength',mode:'select.current_job_mode',pm25:'sensor.pm2_5',filter:'sensor.filter_remain_percent',lamps:[...Object.keys(LAMPS),'sensor.top_filter_remain_percent','switch.uv_nano','switch.warm_mode','select.wind_angle','select.display_light','number.wind_temperature','sensor.personalization_mode'],notification:'event.n'},base:{'switch.p':'on','select.wind_strength':'mid'},
+    cases:[['on',{}],['off',{'switch.p':'off'}],['unknown',{'switch.p':'unknown'}],['unavailable',{'switch.p':'unavailable'}],...WIND.filter(x=>x!=='mid').map(v=>['wind '+v,{'select.wind_strength':v}]),...JOB.map(v=>['mode '+v,{'select.current_job_mode':v}]),...['9','30','60','120'].map(v=>['pm25 '+v,{'sensor.pm2_5':[v,{device_class:'pm25'}]}]),...['80','40','5'].map(v=>['filter '+v,{'sensor.filter_remain_percent':[v,pc]}]),['top filter',{'sensor.top_filter_remain_percent':['30',pc]}],
+     ...lampCases({'switch.uv_nano':[['on']],'switch.warm_mode':[['on']],'select.wind_angle':[['angle_45','angle_90']],'select.display_light':[['off','level_1','level_2','level_3']],'number.wind_temperature':[['28'],{unit_of_measurement:'°C'}],'sensor.personalization_mode':[['auto_inside','auto_outside','baby','cooking','exercise','others','pet','sick_house','sleep','smoke']]}),...notes]},
+   'dehumidifier':{cfg:{entity:'humidifier.d',fan_speed:'select.wind_strength',mode:'select.job_mode',tank_full:'binary_sensor.tank',notification:'event.n'},base:{'humidifier.d':HUMI(),'select.wind_strength':'low','binary_sensor.tank':'off'},
+    cases:[['drying',{}],['off',{'humidifier.d':['off',{current_humidity:62,humidity:50}]}],['at target',{'humidifier.d':HUMI(undefined,{action:'idle'})}],['unknown',{'humidifier.d':'unknown'}],['unavailable',{'humidifier.d':'unavailable'}],['humidity 71',{'humidifier.d':HUMI(undefined,{current_humidity:71})}],['target 45',{'humidifier.d':HUMI(undefined,{humidity:45})}],['tank full',{'binary_sensor.tank':'on'}],['tank full, note',{'event.n':[iso,{event_type:'water_is_full'}]}],...['auto','mid','high','power'].map(v=>['wind '+v,{'select.wind_strength':v}]),
+     ...['air_clean','clothes_dry','intensive_dry','quiet_humidity','rapid_humidity','smart_humidity'].map(v=>['mode '+v,{'select.job_mode':v}]),...['SMART','FAST','CILENT','CONC_DRY','CLOTH_DRY','IONIZER'].map(v=>['SmartThinQ '+v,{'humidifier.d':HUMI(v)}]),...notes]},
+   'wet-vacuum':{cfg:{entity:'sensor.state',battery_level:'sensor.b',mode:'sensor.job_mode',notification:'event.n'},base:{'sensor.state':'working','sensor.b':['80',pc]},
+    cases:[['working',{}],['charging',{'sensor.state':'charging'}],['charging_complete',{'sensor.state':'charging_complete'}],['homing',{'sensor.state':'homing'}],['unknown',{'sensor.state':'unknown'}],['unavailable',{'sensor.state':'unavailable'}],...['55','9'].map(v=>['battery '+v,{'sensor.b':[v,pc]}]),...['auto','normal','high','turbo','mop'].map(v=>['mode '+v,{'sensor.job_mode':v}]),...notes]},
+   'humidifier':{cfg:{entity:'humidifier.h',fan_speed:'select.wind_strength',lamps:[...Object.keys(LAMPS),'sensor.pm2_5','switch.humidity_warm_mode','switch.mood_lamp_state','switch.auto_mode','switch.sleep_mode','select.display_light','select.hygiene_dry_mode'],low_water:'binary_sensor.low',notification:'event.n'},base:{'humidifier.h':HUM('humidify'),'select.wind_strength':'low'},
+    cases:[['humidifying',{}],['off',{'humidifier.h':['off',{current_humidity:41,humidity:50}]}],['target reached',{'humidifier.h':HUM('humidify',{action:'idle',current_humidity:52})}],['unknown',{'humidifier.h':'unknown'}],['unavailable',{'humidifier.h':'unavailable'}],['air_clean',{'humidifier.h':HUM('air_clean')}],['humidify_and_air_clean',{'humidifier.h':HUM('humidify_and_air_clean')}],['humidity 33',{'humidifier.h':HUM('humidify',{current_humidity:33})}],['target 60',{'humidifier.h':HUM('humidify',{humidity:60})}],['low water',{'binary_sensor.low':'on'}],
+     ...['auto','mid','high','power'].map(v=>['wind '+v,{'select.wind_strength':v}]),...lampCases({'sensor.pm2_5':[['30'],{device_class:'pm25'}],'switch.humidity_warm_mode':[['on']],'switch.mood_lamp_state':[['on']],'switch.auto_mode':[['on']],'switch.sleep_mode':[['on']],'select.display_light':[['off','level_1','level_2','level_3']],'select.hygiene_dry_mode':[['silent','normal','fast']]}),...notes]},
+   'robot-vacuum-solo':{cfg:{entity:'vacuum.r',entity_status:'sensor.current_state',entity_battery:'sensor.b',mode:'sensor.job_mode',error:'event.error',notification:'event.n'},base:{'vacuum.r':'cleaning','sensor.current_state':'working'},
+    cases:[...Object.entries(BOT).map(([w,v])=>[w,{'vacuum.r':v,'sensor.current_state':w}]),['unknown',{'vacuum.r':'unknown','sensor.current_state':'unknown'}],['unavailable',{'vacuum.r':'unavailable','sensor.current_state':'unavailable'}],...['80','9'].map(v=>['battery '+v,{'sensor.b':[v,pc]}]),['charging 40',{'vacuum.r':'docked','sensor.current_state':'charging','sensor.b':['40',pc]}],...['auto','edge','macro','mop','normal','sector_base','select','spot','zigzag','high','turbo'].map(v=>['mode '+v,{'sensor.job_mode':v}]),
+     ...['block','brush','cliff','dust_full','left_wheel','mop','motor','no_battery','no_filter','suction_blocked'].map(v=>['error '+v,{'vacuum.r':'error','sensor.current_state':'error','event.error':[iso,{event_type:v}]}]),...notes]}};
+  const body=(sr)=>{const v=(sr.querySelector('.lgown')||{}).ownerSVGElement||sr.querySelector('.illus svg,.body>svg,svg#svg'),r=v.getBoundingClientRect(),b=[...v.querySelectorAll('.lgbox')].map(e=>{const g=e.getBBox();return [g.x,g.y,g.width,g.height].map(n=>n.toFixed(2)).join();});return [v.getAttribute('viewBox'),r.width.toFixed(1),r.height.toFixed(1),...b].join(' / ');},until=async(f)=>{for(let i=0;i<200&&!f();i++)await new Promise(r=>setTimeout(r,20));};
+  const card=(kind,cfg)=>{const el=document.createElement(`appliance-${kind}-card`);el.setConfig(cfg);document.getElementById('g').appendChild(el);return {el,feed:(st)=>{el.hass=hassK(st);return el.shadowRoot;}};},mk=(kind,cfg)=>(['humidifier','robot-vacuum-solo'].includes(kind)?card:make)(kind,cfg);
+  // the numbers of the display and of the lamps are part of the picture
+  const shot=(kind,sr)=>picture(sr,kind==='humidifier'||kind.startsWith('robot')?'.lgown':'.illus svg')+[...sr.querySelectorAll('.lcd,.lgbt')].map(e=>e.textContent).join();
+  // two words for one thing, and what is only a word: the picture may be the same
+  const twin=(a,b)=>[['drying','mode smart_humidity'],['drying','SmartThinQ SMART'],['mode baby_care','personalization_mode baby'],['mode pet_clean','personalization_mode pet'],['mode sleep','personalization_mode sleep'],['mode smart_humidity','SmartThinQ SMART'],['mode quiet_humidity','SmartThinQ CILENT'],['mode intensive_dry','SmartThinQ CONC_DRY'],['mode clothes_dry','SmartThinQ CLOTH_DRY'],['tank full','tank full, note']].some(g=>g.includes(a)&&g.includes(b));
+  for(const [kind,{cfg,base,cases:every}] of Object.entries(CARE)){const own=['humidifier','robot-vacuum-solo'].includes(kind),form=JSON.stringify(own&&kind==='humidifier'?window.applianceLgForm('humidifier'):customElements.get(`appliance-${kind}-card`).getConfigForm().schema),models=[...new Set(form.match(/"lg_[a-z0-9_]+"/g).map(x=>x.slice(1,-1)))];
+   ok(kind+' LG: models, finish, lamps and notification in the editor',models.length===({'air-purifier':11,dehumidifier:4,'wet-vacuum':3,humidifier:2,'robot-vacuum-solo':6})[kind]&&['"finish"','"lamps"','"notification"'].every(x=>form.includes(x)),models.join());
+   for(const model of models) for(const small of [false,true]){const cases=lgSome(every,model===models[0]),k=mk(kind,{...cfg,model,...(small?(kind==='humidifier'?{compact:true}:{layout:'compact'}):{}),...(kind.startsWith('robot')?{}:{animations:false})}),name=`${kind} ${model}${small?' compact':''}`,pics=new Map(),bodies=new Map(),heights=new Map(),clash=[];
+    if(own){const quiet=new CSSStyleSheet();quiet.replaceSync('*{animation:none!important}');k.feed(base);await until(()=>k.el.shadowRoot.querySelector('.lgbox'));k.el.shadowRoot.adoptedStyleSheets=[...k.el.shadowRoot.adoptedStyleSheets,still,quiet];}
+    for(const [label,more] of small?cases.filter((_,i)=>i<8||i%5===0):cases){const sr=k.feed({...base,...more}),p=shot(kind,sr),b=body(sr),o=pics.get(p);if(!bodies.has(b))bodies.set(b,label);heights.set(k.el.getBoundingClientRect().height.toFixed(1),label);if(o&&!twin(o,label))clash.push(o+' = '+label);if(!o)pics.set(p,label);}
+    ok(name+': same frame, same body and same card height in all states',bodies.size===1&&heights.size===1&&[...bodies.keys()][0].split(' / ').length>3,[...bodies].map(x=>x.join(' at ')).slice(0,4).join(' ; ')+' '+[...heights].map(x=>x.join(' at ')).join(' ; '));
+    if(!small)ok(name+': another picture for each of the '+cases.length+' states',!clash.length&&pics.get(shot(kind,k.feed({...base,...cases[0][1]})))===cases[0][0],clash.join(' ; '));k.el.remove();}
+   const n=mk(kind,cfg),u=mk(kind,{...cfg,model:'lg_nothing'});ok(kind+': no LG drawing without one of its models',[n,u].every(x=>!x.feed({...base}).querySelector('.lgp,.lgbox,.lgown')));n.el.remove();u.el.remove();}
+  // they move while they work and are still when off, when told not to move, or in the station
+  const run=(k,st)=>k.feed(st).getAnimations().filter(a=>a.animationName&&a.effect.target.closest('svg')&&getComputedStyle(a.effect.target).animationPlayState==='running').length;
+  for(const [kind,model,idle] of [['air-purifier','lg_360double','off'],['dehumidifier','lg_md19','off'],['wet-vacuum','lg_a9ai','homing'],['humidifier','lg_hydrotower','off'],['robot-vacuum-solo','lg_r7','standby']]){const {cfg,base,cases}=CARE[kind],k=mk(kind,{...cfg,model}),rest=cases.find(x=>x[0]===idle)[1];k.feed(base);await until(()=>k.el.shadowRoot.querySelector('.lgbox'));const g=[run(k,base),run(k,{...base,...rest})];
+   if(!kind.startsWith('robot')){const no=mk(kind,{...cfg,model,animations:false});no.feed(base);await until(()=>no.el.shadowRoot.querySelector('.lgbox'));g.push(run(no,base));no.el.remove();}ok(`${kind} LG: moves while it works, still otherwise`,g[0]>0&&!g[1]&&!g[2],g.join());k.el.remove();}
+  // the humidifier that only cleans the air: the word of Home Assistant, or the mode itself, never "Cleaning" (a mode of other makes)
+  {const id='humidifier.h',st={[id]:['on',{action:'humidifying',current_humidity:41,humidity:50,mode:'air_clean'}]},k=mk('humidifier',{entity:id,model:'lg_hydrotower'}),said=()=>k.el.shadowRoot.querySelector('.badge').textContent;k.feed(st);const plainWord=said(),h=hassK(st);h.formatEntityAttributeValue=()=>'Purify';k.el.hass=h;ok('humidifier LG: air_clean in the words of Home Assistant',plainWord==='air clean'&&said()==='Purify',plainWord+' ; '+said());k.el.remove();}
+  // a sign with a number: clear space between the two, and the symbol inside its ring, on every LG card that shows them, normal and compact
+  {const seen=new Set(),bad=new Set(),tight=(sr)=>sr.querySelectorAll('.lgl').forEach(g=>{const t=g.querySelector('.lgbt'),p=g.querySelector('.lgsy');if(!t||seen.has(p.getAttribute('d')+t.classList.length))return;seen.add(p.getAttribute('d')+t.classList.length);
+    const m=p.transform.baseVal.consolidate().matrix,n=p.getTotalLength(),pts=Array.from({length:81},(_,i)=>p.getPointAtLength(n*i/80)),w=parseFloat(getComputedStyle(p).strokeWidth)/2*m.d,low=Math.max(...pts.map(q=>m.d*q.y+m.f))+w,top=Number(t.getAttribute('y'))-.72*parseFloat(getComputedStyle(t).fontSize),far=Math.max(...pts.map(q=>Math.hypot(m.a*q.x+m.e,m.d*q.y+m.f)));if(top-low<.8||far>5.6)bad.add((g.querySelector('title')||t).textContent+' '+(top-low).toFixed(2)+' '+far.toFixed(2));});
+   const pct={unit_of_measurement:'%'},FR={'sensor.fresh_air_filter_remain_percent':['100',pct],'sensor.water_filter_1_remain_percent':['52',pct],'sensor.water_filter_used_time':['3',{unit_of_measurement:'months'}]},AC={'sensor.pm1':['8',{device_class:'pm1'}],'sensor.pm2_5':['120',{device_class:'pm25'}],'sensor.pm10':['52',{device_class:'pm10'}],'number.sleep_timer_relative_hour_to_stop':['3',{unit_of_measurement:'h'}],'number.relative_hour_to_start':['12',{unit_of_measurement:'h'}],'number.relative_hour_to_stop':['2',{unit_of_measurement:'h'}],'sensor.humidity':['48',{device_class:'humidity',...pct}],'sensor.filter_remain_percent':['22',pct]};
+   for(const small of [{},{layout:'compact'}]){seen.clear();for(const [kind,{cfg,base,cases}] of Object.entries(CARE)){const model={'air-purifier':'lg_360double',dehumidifier:'lg_md19','wet-vacuum':'lg_a9ai',humidifier:'lg_hydrotower','robot-vacuum-solo':'lg_r7'}[kind],k=mk(kind,{...cfg,model,...small,...(small.layout&&kind==='humidifier'?{compact:true}:{})});k.feed(base);await until(()=>k.el.shadowRoot.querySelector('.lgbox'));cases.forEach(c=>tight(k.feed({...base,...c[1]})));k.el.remove();}
+    for(const [kind,c,st] of [['fridge',{entity:'sensor.s',model:'lg_multidoor_plain',lamps:Object.keys(FR)},{'sensor.s':'on',...FR}],['ac-split',{entity:'climate.a',model:'lg_dualcool',lamps:Object.keys(AC)},{'climate.a':['cool',{current_temperature:24,temperature:21,current_humidity:50,fan_mode:'mid'}],...AC}]]){const k=make(kind,{...c,...small});tight(k.feed(st));k.el.remove();}
+    ok('LG signs: number and symbol apart, inside the ring'+(small.layout?', compact':''),seen.size>=20&&!bad.size,seen.size+' '+[...bad].join(' ; '));}
+   // water heaters, THERMA V, water purifier, ceiling fan, tiiun: every state of lg_thinq and SmartThinQ
+   const at=(h)=>new Date(Date.now()+h*36e5).toISOString(),C={unit_of_measurement:'°C',device_class:'temperature'},W=(s,a)=>({'water_heater.w':[s,{current_temperature:43,temperature:50,...a}]}),H=(s,a)=>({'climate.t':[s,{current_temperature:19,temperature:21,...a}]}),G=(l,o)=>Object.fromEntries(Object.entries(o).map(([k,v])=>['sensor.g_'+l+'_'+k,Array.isArray(v)?v:[v,{}]])),GROW={current_status:'power_on',growth_mode:'ext_flower',brightness:'3',wind_volume:'2',temperature_state:'normal',day_target_temperature:'25',night_target_temperature:'18',light_duration:['14',{unit_of_measurement:'h'}],light_start:[at(-4),{}]};
+   const HOME={
+    'thermo-heater':{models:['lg_wh27s','lg_wh20s'],cfg:{entity:'water_heater.w',entity_power:'sensor.w',green_above:100,lamps:['switch.silent_mode']},base:{...W('heat_pump'),'sensor.w':['600',{unit_of_measurement:'W',device_class:'power'}]},rest:'off',
+     cases:[['heat_pump',{}],...['off','eco','performance','vacation'].map(s=>[s,W(s)]),['hot enough',{'sensor.w':['2',{unit_of_measurement:'W',device_class:'power'}]}],['colder',W('heat_pump',{current_temperature:30})],['target 60',W('heat_pump',{temperature:60})],['silent',{'switch.silent_mode':'on'}],['unknown',{'water_heater.w':'unknown'}],['unavailable',{'water_heater.w':'unavailable'}]]},
+    'air-water-heat-pump':{models:['lg_therma_v_r290','lg_therma_v_monobloc_s','lg_therma_v_monobloc_s_large','lg_therma_v_monobloc','lg_therma_v_split','lg_therma_v_hydrosplit','lg_therma_v_iwt'],cfg:{entity_status:'climate.t',entity_flow_temp:'sensor.out',entity_return_temp:'sensor.in',entity_dhw_temp:'water_heater.d',lamps:['switch.hot_water_mode','switch.silent_mode']},base:{...H('heat'),'sensor.out':['36',C],'sensor.in':['31',C],'water_heater.d':['off',{current_temperature:47,temperature:55}]},rest:'off',
+     cases:[['heat',{}],...['off','cool','auto'].map(s=>[s,H(s)]),['target reached',H('heat',{current_temperature:21})],['target 23',H('heat',{temperature:23})],['flow 45',{'sensor.out':['45',C]}],['return 28',{'sensor.in':['28',C]}],['hot water',{'water_heater.d':['heat_pump',{current_temperature:47,temperature:55}]}],['hot water switch',{'switch.hot_water_mode':'on'}],['silent',{'switch.silent_mode':'on'}],['unknown',{'climate.t':'unknown'}],['unavailable',{'climate.t':'unavailable'}]]},
+    'water-filter':{models:['lg_wd518','lg_wd516'],cfg:{lamps:['sensor.uvnano','sensor.high_temp_sterilization','sensor.water_type']},base:{'sensor.uvnano':'normal','sensor.high_temp_sterilization':'off','sensor.water_type':'hot'},rest:'standby',work:'sterilizing',
+     cases:[['standby',{}],['cleaning',{'sensor.uvnano':'cleaning'}],['sterilizing',{'sensor.high_temp_sterilization':'on'}],['both',{'sensor.uvnano':'cleaning','sensor.high_temp_sterilization':'on'}],['cancel',{'sensor.high_temp_sterilization':'cancel'}],...['cold','normal','mineral','soda','cold_hot'].map(v=>['type '+v,{'sensor.water_type':v}]),...['unknown','unavailable'].map(v=>[v,{'sensor.uvnano':v,'sensor.high_temp_sterilization':v,'sensor.water_type':v}])]},
+    'heat-recovery':{models:['lg_ventilator'],cfg:{entity:'fan.v',entity_mode:'select.v_operating_mode',lamps:['sensor.v_carbon_dioxide','sensor.v_pm1','sensor.v_pm2_5','sensor.v_pm10','sensor.v_temperature','number.v_sleep_timer','sensor.v_schedule_turn_on','sensor.v_schedule_turn_off']},base:{'fan.v':['on',{percentage:33,percentage_step:33.33}],'select.v_operating_mode':'vent_heat_exchange'},rest:'off',
+     cases:[['low',{}],['high',{'fan.v':['on',{percentage:67}]}],['power',{'fan.v':['on',{percentage:100}]}],['speed auto',{'fan.v':['on',{preset_mode:'auto',percentage:null}]}],...['vent_auto','vent_nature'].map(v=>[v,{'select.v_operating_mode':v}]),...['off','unknown','unavailable'].map(v=>[v,{'fan.v':v}]),['off, vent_nature',{'fan.v':'off','select.v_operating_mode':'vent_nature'}],...['good','normal','bad','very_bad'].map(v=>['CO2 '+v,{'sensor.v_carbon_dioxide':v}]),...['pm1','pm2_5','pm10'].map(v=>[v,{['sensor.v_'+v]:['12',{device_class:v.replace('_5','5')}]}]),['temperature',{'sensor.v_temperature':['21',C]}],['sleep timer',{'number.v_sleep_timer':['2',{unit_of_measurement:'h'}]}],['start',{'sensor.v_schedule_turn_on':[at(3),{device_class:'timestamp'}]}],['stop',{'sensor.v_schedule_turn_off':[at(4),{device_class:'timestamp'}]}]]},
+    'ceiling-fan':{models:['lg_dual_wing'],cfg:{entity:'fan.f'},base:{'fan.f':['on',{percentage:50,percentage_step:25}]},rest:'off',cases:[['mid',{}],...[['low',25],['high',75],['turbo',100],['SmartThinQ 1',13],['SmartThinQ 7',88]].map(([l,p])=>[l,{'fan.f':['on',{percentage:p,percentage_step:25}]}]),...['off','unknown','unavailable'].map(v=>[v,{'fan.f':v}])]},
+    'plant-monitor':{models:['lg_tiiun','lg_tiiun_mini'],cfg:{lamps:['upper','lower'].flatMap(l=>Object.keys(G(l,GROW)))},base:{...G('upper',GROW),...G('lower',GROW)},rest:'off',
+     cases:[['day',{}],...[['off',{current_status:'power_off'}],['night',{light_start:[at(3),{}]}],...['standard','ext_herb','ext_leaf','ext_expert'].map(v=>[v,{growth_mode:v}]),...['1','2','4','5'].map(v=>['light '+v,{brightness:v}]),...['1','3'].map(v=>['wind '+v,{wind_volume:v}]),...['high','low'].map(v=>['temperature '+v,{temperature_state:v}]),['day 27',{day_target_temperature:'27'}],['night 16',{night_target_temperature:'16'}],['duration 12',{light_duration:['12',{unit_of_measurement:'h'}]}],['start',{light_start:[at(-6),{}]}]].flatMap(([l,o])=>[[l,{...G('upper',o),...G('lower',o)}],['upper '+l,G('upper',o)]]),...['unknown','unavailable'].map(v=>[v,Object.fromEntries(['upper','lower'].flatMap(l=>Object.keys(G(l,GROW))).map(k=>[k,v]))])]}};
+   for(const [kind,{models,cfg,base,cases,rest,work}] of Object.entries(HOME)){const fan=kind==='ceiling-fan',put=(c)=>(fan?make:card)(kind,c);
+    for(const model of models)for(const small of [false,true]){const k=put({...cfg,model,...(small?(fan?{layout:'compact'}:{compact:true}):{})}),name=kind+' '+model+(small?' compact':''),pics=new Map(),bodies=new Map(),heights=new Map(),clash=[],quiet=new CSSStyleSheet();quiet.replaceSync('*{animation:none!important}');k.feed(base);await until(()=>k.el.shadowRoot.querySelector('.lgbox'));k.el.shadowRoot.adoptedStyleSheets=[...k.el.shadowRoot.adoptedStyleSheets,still,quiet];
+     const shoot=(st)=>{const sr=k.feed(st);tight(sr);return [sr,picture(sr,fan?'.illus svg':'.lgown')+[...sr.querySelectorAll('.lgh-n,.lgbt')].map(e=>e.textContent).join()];};
+     // the tiiun mini has one shelf: the lower one says nothing there
+     for(const [label,more] of cases.filter(c=>model!=='lg_tiiun_mini'||!c[0].startsWith('upper '))){const [sr,p]=shoot({...base,...more}),b=body(sr),o=pics.get(p);if(!bodies.has(b))bodies.set(b,label);heights.set(k.el.getBoundingClientRect().height.toFixed(1),label);if(o)clash.push(o+' = '+label);else pics.set(p,label);}
+     ok(name+': same frame, same body and same card height in all states',bodies.size===1&&heights.size===1&&[...bodies.keys()][0].split(' / ').length>3,[...bodies].map(x=>x.join(' at ')).slice(0,4).join(' ; ')+' '+[...heights].map(x=>x.join(' at ')).join(' ; '));
+     ok(name+': another picture for each of the '+cases.length+' states',!clash.length&&pics.get(shoot({...base,...cases[0][1]})[1])===cases[0][0],clash.join(' ; '));k.el.remove();}
+    // it moves while it works, and is still at rest and when told not to move
+    const mv=async(more,x={})=>{const k=put({...cfg,model:models[0],...x});k.feed(base);await until(()=>k.el.shadowRoot.querySelector('.lgbox'));const n=k.feed({...base,...more}).getAnimations().filter(a=>a.animationName&&a.effect.target.closest('svg')&&getComputedStyle(a.effect.target).animationPlayState==='running'&&a.effect.target.closest('.lgown,.lgbox,.wrap')&&(fan||a.effect.target.closest('.lgown'))).length;k.el.remove();return n;},of=(l)=>cases.find(c=>c[0]===l)[1],g=[await mv(work?of(work):{}),await mv(of(rest)),await mv(work?of(work):{},{animations:false})];ok(kind+' LG: moves while it works, still otherwise',g[0]>0&&!g[1]&&!g[2],g.join());
+    const n=put({...cfg,model:'lg_nothing'}),r=n.feed(base);ok(kind+': no LG drawing without one of its models',!r.querySelector('.lgh,.lgbox,.lgown'));n.el.remove();}
+   ok('LG signs of the home models: number and symbol apart, inside the ring',!bad.size,[...bad].join(' ; '));
+   for(const [k,n] of [['thermo_heater',2],['air_water_heat_pump',7],['water_filter',2],['ceiling_fan',1],['heat_recovery',1],['plant_monitor',2]]){const f=JSON.stringify(window.applianceLgForm(k));ok(k+' editor: the LG models',new Set(f.match(/"lg_[a-z0-9_]+"/g)).size===n&&!f.includes('"notification"'),f.slice(0,200));}}
+ }
+}
+// end of the LG kitchen range
 
 // water heater
 c=card('water-heater',{switch:'switch.h',power:'sensor.p',temperature:'sensor.t',target_temperature:'sensor.c'},[mk('switch.h','on'),mk('sensor.p',2400,W),mk('sensor.t',45,T),mk('sensor.c',60,T)]);
@@ -282,6 +775,23 @@ c=card('water-heater',{entity:'water_heater.x'},[mk('water_heater.x','eco',{curr
 c=card('water-heater',{power:'sensor.p',temperature:'sensor.th',outlet_temperature:'sensor.to'},[mk('sensor.p',2000,W),mk('sensor.th',62,{unit_of_measurement:'°C'}),mk('sensor.to',48.4,{unit_of_measurement:'°C'})]); ok('water_heater outlet probe: tag on the pipe + Sortie tile, gauge keeps the heating probe (#933)',c.sr.querySelector('.hw-out').textContent==='48°'&&c.sr.querySelector('.gauge-txt').textContent==='62°'&&/48,4 °C\s*Sortie/.test(c.sr.textContent.replace(/\s+/g,' ')),c.sr.querySelector('.hw-out')?.textContent+' | '+c.sr.textContent.replace(/\s+/g,' '));
 c=card('water-heater',{power:'sensor.p',temperature:'sensor.th',outlet_temperature:'sensor.to',show_outlet_temperature:false},[mk('sensor.p',2000,W),mk('sensor.th',62,{unit_of_measurement:'°C'}),mk('sensor.to',48.4,{unit_of_measurement:'°C'})]); ok('water_heater show_outlet_temperature: false hides tag and tile',!c.sr.querySelector('.hw-out')&&!/Sortie/.test(c.sr.textContent),'');
 
+// Front panels keep the existing oven state machine and alternative views.
+{
+ for(const model of ['bosch_hbg7741b1b','siemens_hb776g1b1b','neff_b54cr71n0b']){
+  const cfg={model,power:'sensor.w',temperature:'sensor.t',target_temperature:'sensor.target'};
+  const a=card('oven',cfg,[mk('sensor.w',2100,W),mk('sensor.t',140,T),mk('sensor.target',180,T)]);
+  ok(model+' preheat',a.sr.querySelector('.built-in .element')&&has(a,'st-preheating')&&a.lcd()==='140°');
+  a.el.hass=hassOf([mk('sensor.w',2100,W),mk('sensor.t',180,T),mk('sensor.target',180,T)]);
+  ok(model+' cooking',has(a,'st-heating')&&a.lcd()==='180°');
+  a.el.hass=hassOf([mk('sensor.w',0,W)]);
+  ok(model+' clock',a.lcd().includes(':'));
+  for(const change of [{view:'side'},{cavities:2},{model:'other'}]){
+   a.el.setConfig({...cfg,...change});
+   ok(model+' fallback '+JSON.stringify(change),a.sr.querySelector('svg .lcd')&&!a.sr.querySelector('.built-in'));
+  }
+  a.el.remove();
+ }
+}
 // oven
 c=card('oven',{switch:'switch.o',power:'sensor.p',temperature:'sensor.t',target_temperature:'sensor.c'},[mk('switch.o','on'),mk('sensor.p',2500,W),mk('sensor.t',120,T),mk('sensor.c',200,T)]);
 ok('oven preheating',has(c,'st-preheating'),c.wrap.className); ok('oven LCD temp',c.lcd()==='120°',c.lcd());
@@ -1930,6 +2440,7 @@ c=card('washer',{entity:'input_boolean.w'},[mk('input_boolean.w','off')]); ok('i
 const wp=(st,cfg={})=>card('water-heat-pump',cfg,st), hc=(c)=>c.sr.querySelector('ha-card').className, badge=(c)=>c.sr.getElementById('badge').textContent;
 const tile=(c,k)=>c.sr.querySelector(`.tile[data-k="${k}"]`), tv=(c,k)=>tile(c,k).querySelector('.v').textContent, shown=(c,k)=>!tile(c,k).classList.contains('hide');
 const KW={unit_of_measurement:'kW',device_class:'power'}, P={entity_power:'sensor.p',entity_heat_power:'sensor.h'};
+const fresh=(id,s,a)=>({...mk(id,s,a),last_changed:new Date().toISOString()}); // changed at this moment, not when the page was opened (heating_delay)
 ok('registered water-heat-pump',customElements.get('appliance-water-heat-pump-card'));
 c=wp([mk('sensor.p',1200,W)],{entity_power:'sensor.p'}); ok('water heat pump running from power',/\bheating\b/.test(hc(c))&&/\brun\b/.test(hc(c))&&badge(c)==='Chauffage',hc(c)+' '+badge(c));
 c=wp([mk('sensor.p',3,W)],{entity_power:'sensor.p'}); ok('water heat pump standby under threshold',/\bstandby\b/.test(hc(c))&&!/\brun\b/.test(hc(c)),hc(c));
@@ -1963,14 +2474,14 @@ ok('water heat pump energy Wh and MWh shown in kWh',tvn(c,'energy')==='4693kWh'&
 c=wp([mk('sensor.p',0,W),mk('sensor.e',12.34,{unit_of_measurement:'kWh',device_class:'energy'}),mk('sensor.q','unavailable',{unit_of_measurement:'Wh'})],E);
 ok('water heat pump energy kWh kept (1 decimal under 1000), unavailable shows --',tvn(c,'energy')==='12,3kWh'&&tvn(c,'heat_energy')==='--kWh',tvn(c,'energy')+' '+tvn(c,'heat_energy'));
 }
-c=wp([mk('sensor.p',900,W)],{entity_power:'sensor.p',heating_delay:60}); ok('water heat pump heating_delay: short spike stays standby',/\bstandby\b/.test(hc(c))&&!/\brun\b/.test(hc(c)),hc(c));
+c=wp([fresh('sensor.p',900,W)],{entity_power:'sensor.p',heating_delay:60}); ok('water heat pump heating_delay: short spike stays standby',/\bstandby\b/.test(hc(c))&&!/\brun\b/.test(hc(c)),hc(c));
 c.el._since-=61000; c.el._render(); ok('water heat pump heating_delay: sustained power -> heating',/\bheating\b/.test(hc(c))&&/\brun\b/.test(hc(c)),hc(c));
-c.el.hass=hassOf([mk('sensor.p',0.4,W)]); c.el.hass=hassOf([mk('sensor.p',900,W)]); ok('water heat pump heating_delay: restarts after dropping below',/\bstandby\b/.test(hc(c)),hc(c));
+c.el.hass=hassOf([fresh('sensor.p',0.4,W)]); c.el.hass=hassOf([fresh('sensor.p',900,W)]); ok('water heat pump heating_delay: restarts after dropping below',/\bstandby\b/.test(hc(c)),hc(c));
 c=wp([{...mk('sensor.p',900,W),last_changed:new Date(Date.now()-120000).toISOString()}],{entity_power:'sensor.p',heating_delay:60}); ok('water heat pump heating_delay: power steady for 2 min at load -> heating',/\bheating\b/.test(hc(c)),hc(c));
 // heating_delay : carte ouverte pendant une chauffe, capteur rafraîchi toutes les 15 s (last_changed récent) : l'historique dit depuis quand
 {const t0=Date.now(), ago=(s)=>(t0-s*1000)/1e3;
  const run=(pts,cb)=>{const el=document.createElement('appliance-water-heat-pump-card');el.setConfig({entity_power:'sensor.p',threshold:10,heating_delay:60});document.getElementById('g').appendChild(el);
-  const h=hassOf([mk('sensor.p',38,W)]),asked=[];h.callWS=(m)=>{asked.push(m);return Promise.resolve({'sensor.p':pts});};el.hass=h;
+  const h=hassOf([fresh('sensor.p',38,W)]),asked=[];h.callWS=(m)=>{asked.push(m);return Promise.resolve({'sensor.p':pts});};el.hass=h;
   setTimeout(()=>{cb(el.shadowRoot.querySelector('ha-card').className,asked);el.remove();},50);};
  run([{s:'38',lu:ago(60)},{s:'30',lu:ago(45)},{s:'5000',lu:ago(30)},{s:'38',lu:ago(15)}],(cls,asked)=>ok('water heat pump heating_delay: opened mid-run, history above threshold -> heating',/\bheating\b/.test(cls)&&asked.length===1&&asked[0].type==='history/history_during_period'&&asked[0].entity_ids.join()==='sensor.p',cls+' '+JSON.stringify(asked)));
  run([{s:'3',lu:ago(60)},{s:'38',lu:ago(20)}],(cls)=>ok('water heat pump heating_delay: history shows a recent start -> standby',/\bstandby\b/.test(cls),cls));
@@ -2182,6 +2693,26 @@ ok('card size / grid',typeof c.el.getCardSize()==='number'&&c.el.getGridOptions(
  ok('underfloor editor uses labels',ed._form.computeLabel({name:'entity_water_temp'})==='Température de départ',ed._form.computeLabel({name:'entity_water_temp'}));
  const f=customElements.get('appliance-robot-vacuum-solo-card').getConfigForm();
  ok('getConfigForm cards have computeLabel',typeof f.computeLabel==='function'&&f.computeLabel({name:'entity_battery'})!=='entity_battery',f.computeLabel&&f.computeLabel({name:'entity_battery'}));}
+// Hue lamps follow the light, including changes after the initial render.
+{
+ for(const model of ['hue_signe_floor_black','hue_signe_floor_white','hue_signe_table_black','hue_signe_table_white','hue_bloom_black','hue_bloom_white','hue_go_white']){
+  const kind=model.includes('floor')?'floor-lamp':'desk-lamp',cfg={entity:'light.hue',model,animations:false};
+  const {el,sr}=card(kind,cfg,[mk('light.hue','off')]);
+  const panel=sr.querySelector('ha-card'),drawing=sr.querySelector('.hue-signe,.hue-bloom,.hue-go');
+  ok(model+' off',drawing&&panel.classList.contains('off'));
+  el.hass=hassOf([mk('light.hue','on',{rgb_color:[20,90,180],brightness:128})]);
+  ok(model+' colour and brightness',panel.style.getPropertyValue('--lc')==='rgb(20,90,180)'&&panel.style.getPropertyValue('--b')==='0.502');
+  el.hass=hassOf([mk('light.hue','unavailable')]);
+  ok(model+' unavailable',panel.classList.contains('unavailable')&&Number(panel.style.getPropertyValue('--b'))===0);
+  el.hass=hassOf([mk('light.hue','on',{rgb_color:[232,147,42],brightness:255})]);
+  ok(model+' recovers in place',drawing.isConnected&&!panel.classList.contains('unavailable')&&panel.style.getPropertyValue('--lc')==='rgb(232,147,42)'&&Number(panel.style.getPropertyValue('--b'))===1);
+  el.setConfig({...cfg,image:'/local/hue.png'});
+  ok(model+' image override',sr.querySelector('.uph img')&&!drawing.isConnected);
+  el.setConfig({...cfg,model:'constructor'});
+  ok(model+' generic',sr.querySelector('.stage svg')&&!sr.querySelector('.hue-signe,.hue-bloom,.hue-go'));
+  el.remove();
+ }
+}
 // lights: state, colour from the bulb or the option, brightness, controls
 {const lc=(c)=>c.sr.querySelector('ha-card').style.getPropertyValue('--lc'), cls=(c)=>c.sr.querySelector('ha-card').className.trim().split(' ')[0];
  let c=card('pendant-light',{entity:'light.l'},[mk('light.l','on',{brightness:128,rgb_color:[10,20,30]})]);
@@ -2373,6 +2904,22 @@ ok('no page errors',__errors.length===0,__errors.join('; '));
  ok('curtains: animations disabled and unsafe colour ignored',c.sr.querySelector('ha-card').classList.contains('noanim')&&css(c).getPropertyValue('--sc')==='#b6a997');
  const stub=customElements.get('appliance-sliding-curtain-card').getStubConfig(hassOf([state(60),mk('cover.blinds','closed')]));
  ok('curtains: stub selects curtain entity',stub.entity==='cover.curtains',JSON.stringify(stub));
+}
+// Somfy controllers reflect movement on the existing cover entity.
+{
+ for(const kind of ['roller-shutter','venetian-blind'])for(const model of ['somfy_smoove_origin_io','somfy_situo_1_io']){
+  const cfg={entity:'cover.sh',model,animations:false};
+  const {el,sr}=card(kind,cfg,[mk(cfg.entity,'opening',{current_position:36,supported_features:15})]);
+  const panel=sr.querySelector('ha-card');
+  ok(kind+model+' opening',sr.querySelector('.opening .somfy .sh-up')&&panel.style.getPropertyValue('--p')==='36');
+  el.hass=hassOf([mk(cfg.entity,'closing',{current_position:72,supported_features:15})]);
+  ok(kind+model+' closing',sr.querySelector('.closing .somfy .sh-down')&&panel.style.getPropertyValue('--p')==='72');
+  el.hass=hassOf([mk(cfg.entity,'unavailable')]);
+  ok(kind+model+' unavailable',sr.querySelector('.unavailable .somfy'));
+  el.setConfig({...cfg,model:'unknown'});
+  ok(kind+model+' generic',!sr.querySelector('.somfy')&&sr.querySelector('.scene svg').getAttribute('viewBox')==='0 0 200 172');
+  el.remove();
+ }
 }
 // shutters: position, tilt, day / night, controls and sliders
 {const cls=(c)=>c.sr.querySelector('ha-card').className, v=(c,k)=>c.sr.querySelector('ha-card').style.getPropertyValue(k), badge=(c)=>c.sr.getElementById('shbadge').textContent;
@@ -2715,6 +3262,35 @@ ok('no page errors',__errors.length===0,__errors.join('; '));
  c=ps(80,'on',{model:'ps4'}); ok('ps4: drawing (DualShock light bar), own name, gaming at 80 W',!!c.sr.querySelector('.ps-pad .ps-bar')&&!!c.sr.querySelector('[id$="-p4g"]')&&has(c,'st-ps_gaming')&&/PlayStation 4/.test(c.txt()),c.txt());
  c=ps(80,'on'); ok('ps5 unchanged: on at 80 W',!c.sr.querySelector('[id$="-p4g"]')&&has(c,'st-screen_on')&&/PlayStation 5/.test(c.txt()),c.txt());
  c=ps(2,'off',{model:'PS4 Slim'}); ok('ps4: alias, rest mode',has(c,'st-ps_rest')&&/PlayStation 4/.test(c.txt()),c.txt());}
+{
+ const editor=document.createElement('appliance-bbq-thermometer-card-editor');
+ editor.hass=hassOf([],'en');
+ editor.setConfig({});
+ const form=editor.querySelector('ha-form'),field=form.schema.find(f=>f.name==='model');
+ ok('bbq-thermometer model choices',field.default==='default'&&field.selector.select.options.map(o=>o.value).join(',')==='default,meater_plus,meater_2_plus');
+ ok('bbq-thermometer model label',form.computeLabel(field)==='Model',form.computeLabel(field));
+}
+// Wireless thermometers share the original probe state machine and units.
+{
+ for(const model of ['meater_plus','meater_2_plus']){
+  const cfg={model,entity:'sensor.tip',target:70,animations:false};
+  const {el,sr}=card('bbq-thermometer',cfg,[mk('sensor.tip',35,T)],'en');
+  const read=()=>sr.querySelector('.wireless .reading')?.textContent;
+  ok(model+' cooking',sr.querySelector('.wireless .st-cooking')&&read()==='35°C',read());
+  ok(model+' disabled motion',getComputedStyle(sr.querySelector('.wireless .led')).transitionDuration==='0s'&&getComputedStyle(sr.querySelector('.wireless .led')).animationName==='none');
+  for(const [v,st] of [[65,'almost'],[70,'ready'],[79,'over'],['unavailable','off']]){
+   el.hass=hassOf([mk('sensor.tip',v,T)],'en');
+   ok(model+' '+st,sr.querySelector('.wireless .st-'+st)&&(st!=='off'||read()==='--'));
+  }
+  const probes=Array.from({length:4},(_,i)=>({entity:'sensor.p'+i}));
+  el.setConfig({model,probes});
+  el.hass=hassOf(probes.map(({entity},i)=>mk(entity,100+i,{unit_of_measurement:'°F'})),'en');
+  ok(model+' four probes',sr.querySelectorAll('.wireless .st-measure').length===4&&read().includes('°F'));
+  el.setConfig({...cfg,model:'unknown'});
+  ok(model+' fallback',sr.querySelector('.dev .food')&&!sr.querySelector('.wireless'));
+  el.remove();
+ }
+}
 // Xbox One : prise et intégration Xbox (jeu = media_content_type game) ; première Switch = modèle de la carte switch2
 {const xb=(w,ms,a={},extra={})=>card('xbox-one',{entity:'media_player.x',power:'sensor.p',switch:'switch.s',...extra},[mk('sensor.p',w,W),mk('switch.s','on'),mk('media_player.x',ms,{media_title:'Forza',...a})]), G={media_content_type:'game'}, A={media_content_type:'app'};
  let c=xb(0.4,'off'); ok('xbox-one off',has(c,'st-off'),c.wrap.className);
@@ -2781,6 +3357,36 @@ ok('no page errors',__errors.length===0,__errors.join('; '));
  const ed=document.createElement('appliance-poubelle-card-editor'); document.body.appendChild(ed); ed.setConfig({...base}); ed.hass=hassOf([],'en');
  await new Promise(r=>setTimeout(r,300)); const form=ed.querySelector('ha-form'), lb=(n)=>{const x=form&&form.schema.find(q=>q.name===n);return x&&form.computeLabel(x);};
  ok('bin editor: labelled tap / hold actions (#978)',lb('tap_action')==='Tap action'&&lb('hold_action')==='Hold action'&&lb('confirm_action')==='Ask for confirmation before the action'&&lb('bin')!=='editor.labels.bin',[lb('tap_action'),lb('hold_action'),lb('bin')].join()); ed.remove();}
+// Whisker reports short status codes. Do not confuse a completed cycle with a running one.
+{
+ for(const finish of ['white','black']){
+  const cfg={model:'litter_robot_4_'+finish,entity_status:'sensor.lr',animations:false};
+  const {el,sr}=card('litter-box',cfg,[mk('sensor.lr','rdy')],'en');
+  ok('Litter-Robot 4 '+finish+' idle',sr.querySelector('.idle .lr4')&&!sr.querySelector('image'));
+  for(const [code,st] of [['ccp','cleaning'],['ccc','idle'],['ec','emptying'],['p','paused'],['cd','occupied'],['csf','error'],['br','maintenance'],['offline','unavailable'],['dfs','error']]){
+   el.hass=hassOf([mk('sensor.lr',code)],'en');
+   ok('Litter-Robot 4 '+finish+' '+code,sr.querySelector('ha-card.'+st));
+  }
+  ok('Litter-Robot 4 '+finish+' full',sr.querySelector('.lr-drawer').getAttribute('opacity')==='1'&&sr.querySelector('#lbalerts .bad'));
+  el.hass=hassOf([mk('sensor.lr','rdy')],'en');
+  ok('Litter-Robot 4 '+finish+' clear',sr.querySelector('.lr-drawer').getAttribute('opacity')==='0');
+  el.setConfig({...cfg,model:'constructor'});
+  ok('Litter box default photo '+finish,sr.querySelector('image')&&!sr.querySelector('.lr4'));
+  el.remove();
+ }
+ for(const finish of ['white','brown']){
+  const cfg={model:'sureflap_connect_'+finish,entity:'lock.flap',entity_motion:'binary_sensor.cat',entity_curfew:'switch.curfew',entity_battery:'sensor.bat'};
+  const {el,sr}=card('cat-flap',cfg,[mk('lock.flap','locked')],'en');
+  ok('SureFlap '+finish+' locked',sr.querySelector('ha-card.locked_all .sureflap'));
+  el.hass=hassOf([mk('lock.flap','unlocked'),mk('binary_sensor.cat','on'),mk('sensor.bat',5),mk('switch.curfew','on')],'en');
+  ok('SureFlap '+finish+' moving, low battery, curfew',sr.querySelector('.unlocked.curfew-on.lowbat .moving .cf-panel'));
+  el.hass=hassOf([mk('lock.flap','unavailable')],'en');
+  ok('SureFlap '+finish+' offline',sr.querySelector('.unavailable .sureflap'));
+  el.setConfig({...cfg,model:'unknown'});
+  ok('Cat flap fallback '+finish,sr.querySelector('.cf-band')&&!sr.querySelector('.sureflap'));
+  el.remove();
+ }
+}
 // tap_action / hold_action on the illustration — issue #142
 {const ev=(c)=>{const e=[];['hass-more-info','hass-action'].forEach(t=>c.el.addEventListener(t,x=>e.push([t,x.detail])));return e;};
  const il=(c)=>c.sr.querySelector('.illus');
@@ -3647,6 +4253,46 @@ await (async()=>{const tk=()=>new Promise(r=>setTimeout(r,30));
  const d=card('robot-mower-solo',{entity:'lawn_mower.n'},st('mowing')),i=card('robot-mower-solo',{entity:'lawn_mower.n',model:'navimow_i105',image:'/local/x.png'},st('mowing')),u=card('robot-mower-solo',{entity:'lawn_mower.n',model:'default'},st('error'));
  ok('robot mower: drawing by default, own image first (#1072)',!d.sr.querySelector('.photo,#svg image')&&!!d.sr.querySelector('.clip')&&i.sr.querySelectorAll('#svg image').length===1&&!i.sr.querySelector('.photo')&&!u.sr.querySelector('.photo')&&u.sr.getElementById('err').textContent==='Erreur');[d,i,u].forEach(x=>x.el.remove());
  const f=customElements.get('appliance-robot-mower-solo-card').getConfigForm();ok('robot mower: new options in the editor (#1072)',['model','entity_progress','entity_zone','entity_error'].every(k=>{const s=f.schema.find(x=>x.name===k);return s&&f.computeLabel(s)&&!/^entity/i.test(f.computeLabel(s));}));}
+// Automower: a parked machine need not be charging, and leaving the dock is not cutting.
+{
+ const models=['husqvarna_405x','husqvarna_415x','husqvarna_430x_nera','husqvarna_450x_nera'];
+ const config={entity:'lawn_mower.h',entity_battery:'sensor.b',entity_charging:'binary_sensor.c',entity_leaving:'binary_sensor.l',entity_rain:'binary_sensor.r'};
+ const states=(s,b=60,ch='off',l='off',r='off')=>[mk('lawn_mower.h',s),mk('sensor.b',b),mk('binary_sensor.c',ch),mk('binary_sensor.l',l),mk('binary_sensor.r',r)];
+ const form=customElements.get('appliance-robot-mower-solo-card').getConfigForm();
+ const opts=form.schema.find(s=>s.name==='model').selector.select.options;
+ ok('Automower: editor models and binary sensors',models.every(m=>opts.some(o=>o.value===m))&&['entity_leaving','entity_charging'].every(k=>{
+   const f=form.schema.find(s=>s.name===k);return f&&f.selector.entity.domain==='binary_sensor'&&!/^entity/.test(form.computeLabel(f));
+ }));
+ for(const model of models)for(const layout of ['default','compact']){
+   const c=card('robot-mower-solo',{...config,model,layout},states('docked'),'en'),q=s=>c.sr.querySelector(s),svg=q('#svg');
+   const test=(n,v)=>ok('Automower '+model+' '+layout+' '+n,!!v);
+   const update=(...args)=>{c.el.hass=hassOf(states(...args),'en');};
+   const visible=s=>getComputedStyle(q(s)).display!=='none';
+   const hull=q('.am-edge'),shape=hull?.getAttribute('d'),box=svg.getAttribute('viewBox');
+   test('docked',shape&&svg.matches('.automower.docked')&&visible('.am-home')&&!visible('.am-charge'));
+   update('docked',50,'on');
+   test('charging',visible('.am-charge')&&!visible('.am-home')&&Number(q('.am-level').getAttribute('width'))===11.5);
+   update('mowing',77,'off','on');
+   test('leaving',visible('.am-leave')&&getComputedStyle(q('.am-grass')).opacity==='0'&&c.sr.textContent.includes('Leaving dock'));
+   update('mowing',77,'off','off','on');
+   test('mowing in rain',svg.matches('.mowing.raining')&&visible('.rain')&&!visible('.am-leave')&&getComputedStyle(q('.am-grass')).animationName==='scatter');
+   update('returning');
+   test('returning',visible('.am-home')&&getComputedStyle(q('.am-tyre')).animationName==='tread'&&!visible('.rain'));
+   update('paused');
+   test('paused',visible('.am-pause')&&getComputedStyle(q('.am-tyre')).animationName==='none');
+   update('error');
+   test('error',visible('.am-alert')&&c.sr.getElementById('err').textContent==='Error');
+   update('idle','unknown');
+   test('idle, battery missing',svg.matches('.idle')&&!visible('.am-battery')&&!visible('.am-alert'));
+   update('unavailable',99,'on','on');
+   test('offline',visible('.am-away')&&!visible('.am-battery')&&!visible('.am-charge'));
+   c.el.hass=hassOf([],'en');
+   test('removed entity, same shape',q('#svg')===svg&&q('.am-edge')===hull&&hull.getAttribute('d')===shape&&svg.getAttribute('viewBox')===box&&svg.matches('.unavailable'));
+   c.el.remove();
+ }
+ const i=card('robot-mower-solo',{...config,model:models[0],image:'/local/mower.png'},states('mowing'));
+ ok('Automower: custom image wins',!!i.sr.querySelector('image.uimg')&&!i.sr.querySelector('.am-edge'));i.el.remove();
+}
 // détecteur d'ouverture : fenêtre à deux vantaux (#1061)
 {const X=(cfg,st)=>{const c=card('door-sensor',{model:'double_window',entity:'binary_sensor.a',animations:false,...cfg},Object.entries({a:'off',b:'off',...st}).map(([k,v])=>mk('binary_sensor.'+k,v)));const q=s=>[...c.sr.querySelectorAll(s)],r={a:c.el._a,b:c.el._b||0,led:q('.led').map(e=>e.dataset.leaf+(e.classList.contains('shut')?'-':'')).join(),rain:!!q('#dsrain').length,cls:c.sr.querySelector('ha-card').className,n:q('#dsscene polygon').length};c.el.remove();return r;};
  const two={side:'left',entities:[{entity:'binary_sensor.b',side:'right'}]},v=[X({},{}),X({},{a:'on'}),X(two,{a:'on'}),X(two,{b:'on'}),X(two,{a:'on',b:'on'}),X({side:'left'},{a:'on'}),X({entities:[{entity:'binary_sensor.b',side:'left'}]},{a:'on'}),X({entities:['binary_sensor.b']},{b:'on'})];
@@ -3953,6 +4599,14 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const o=card(k,cf,st('on')),c=card(k,cf,st('off')),n=card(k,{view:v,power:'sensor.p'},[mk('sensor.p',0,W)]);
  ok(k+' '+v+': drawn door open when idle, warning kept',has(o,'door-open')&&op(o,b)==='1'&&/Porte ouverte/.test(o.txt()),op(o,b)+' '+o.txt());
  ok(k+' '+v+': drawn door closed, or no door sensor',op(c,b)==='0'&&op(n,b)==='0'&&!has(c,'door-open')&&tf(c,f)!==tf(o,f),tf(c,f)+' | '+tf(o,f));}
+// drawn 3D printers: the longest words fit on the screen of every model in the editor on a card 400 px wide, with at least 0.7 px on each side, in the font of the card and in Arial (the CI has the same letter widths); a Bambu Lab also with the units that make its picture smallest.
+// K2 and K2 Plus with the CFS: READY has to stay readable (4.1 px, tested above), so less space there; the K2 Pro keeps its size (tested above) and has a font of its own, so there only: inside the screen
+{const M=[],find=(o)=>{if(!o||typeof o!=='object')return;if(/_svg$/.test(o.value||''))M.push([o.value],...(/^Bambu/.test(o.label)?[[o.value,'amslite'],[o.value,'ams3h']]:[]));Object.values(o).forEach(find);};find(customElements.get('appliance-printer-3d-card').getConfigForm().schema);
+ let n=0,bad='';for(const [model,ams_model] of M){const st=(s)=>[mk('sensor.s',s)],c=pr({model,ams_model,entity:'sensor.s',animations:false},st('error'),'en'),q=(k)=>c.sr.querySelector(k),t=q('.pd-lcd'),b=q('.pd-scr');if(!t||!b){c.el.remove();continue;}n++;c.el.style.cssText='display:block;width:400px';
+  for(const s of ['error','paused','attention','recovery','filament_unloading']){c.el.hass=hassOf(st(s),'en');
+   for(const font of /^k2pro/.test(model)?['']:['','Arial']){t.style.setProperty('font-family',font,'important');const a=t.getBoundingClientRect(),r=b.getBoundingClientRect(),free=Math.min(a.left-r.left,r.right-a.right);if(!(free>=(/^k2pro/.test(model)?0:/^k2(plus)?_svg$/.test(model)?.25:.7)))bad+=` ${model} ${t.textContent} ${font} ${free.toFixed(2)}`;}}
+  c.el.remove();}
+ ok(`printer screens: every word fits, ${n} drawings`,n>=91&&!bad,bad);}
 // HP Color LaserJet Pro 3202dw et compteur de pages (#1088)
 {const C={model:'hp_3202dw',entity:'sensor.st',counter:'sensor.pg',ink_black:'sensor.k'},S=(s,n=12843)=>[mk('sensor.st',s),mk('sensor.pg',n,{unit_of_measurement:'pages'}),mk('sensor.k',64,{unit_of_measurement:'%'})],op=(c,s)=>{const e=c.sr.querySelector(s);e.style.transition='none';e.style.animation='none';return getComputedStyle(e).opacity;};
  let c=card('printer',C,S('idle'));ok('hp 3202dw: photo, standby, toner bar, page counter',!!c.sr.querySelector('.hp3202 image')&&has(c,'st-standby')&&c.sr.querySelectorAll('.ink-row').length===1&&/12\s?843/.test(c.sr.textContent)&&/Pages/.test(c.sr.textContent),c.txt());
@@ -3997,6 +4651,29 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  c.el.hass=hassOf([mk('sensor.n',1),mk('input_boolean.o','on')],'fr'); ok('#1095 follows the entity live',K(c).contains('sortie'),String(K(c)));
  c=N(1,'not_home',{out_state:'not_home'}); const c3=N(1,'on',{out_state:true}),c4=N(1,'on',{out_state:'not_home'}); ok('#1095 out_state',K(c).contains('sortie')&&K(c3).contains('sortie')&&K(c4).contains('veille'),String(K(c)));
  c=N(1,'on',{container:'hazardous'}); ok('#1095 hazardous truck: ignored',!K(c).contains('sortie'),String(K(c)));}
+// UK bins, food caddy and recycling box
+{const S={normal:[8],full:[4],tonight:[1],today:[0,{hour:23.99}],out:[1,{entity_out:'input_boolean.o'}],emptied:[0,{hour:0}],unknown:['unavailable']},UK=['uk_bin','uk_bin_slim','food_caddy','recycling_box'];
+ const P=(cfg,[n,x]=S.normal,lang='en')=>card('poubelle',{bin:'blue',entity:'sensor.n',interval:14,animations:false,...x,...cfg},[mk('sensor.n',n),mk('input_boolean.o','on')],lang),kill=c=>c.el.remove();
+ const CS=(c,q)=>{const e=c.sr.querySelector(q);return e?getComputedStyle(e):{}},fills=c=>['.uklid,.ukcover','.ukbody'].map(q=>c.sr.querySelector(q).querySelector(q[4]==='i'&&!c.sr.querySelector('.ukcover')?'.ukdome path':'path').getAttribute('fill')).join();
+ const look=c=>[['.ukt','transform'],['.uklid','transform'],['.ukin','transform'],['.ukhand','transform'],['.ukcover','opacity'],['.curb','opacity'],['.ukmoon','opacity'],['.ukbeacon','opacity'],['.fx','opacity'],['.spark','opacity'],['.uksvg','opacity'],['.uksvg','filter']].map(([q,p])=>CS(c,q)[p]??'').join('|');
+ const box=(c,q)=>{const r=c.sr.querySelector(q).getBoundingClientRect(),o=c.sr.querySelector('ha-card').getBoundingClientRect();return [r.left-o.left,r.top-o.top,r.width,r.height].map(v=>v.toFixed(1)).join()};
+ for(const container of UK){const looks={},sizes=new Set();
+  for(const s in S){const c=P({container},S[s]);looks[look(c)]=(looks[look(c)]||'')+s+' ';sizes.add(box(c,'.uksvg')+' '+box(c,'.ukbody'));kill(c);}
+  ok(`UK ${container}: the seven states all look different, without movement too`,Object.keys(looks).length===7,Object.values(looks).join('/'));
+  ok(`UK ${container}: same size and place in every state`,sizes.size===1,[...sizes].join(' / '));}
+ let c=P({container:'uk_bin'}),d=P({container:'uk_bin_slim'});ok('UK bins: the 140 l is narrower and as high',c.sr.querySelector('.ukbody').getBBox().width>d.sr.querySelector('.ukbody').getBBox().width*1.15&&Math.abs(c.sr.querySelector('.ukbody').getBBox().height-d.sr.querySelector('.ukbody').getBBox().height)<1);kill(c);kill(d);
+ const F=cfg=>{const x=P(cfg),r=fills(x);kill(x);return r},grey='#585f67',blue='#1f62b0',green='#2c6e3f',black='#2b2e33';
+ ok('UK bin: lid from bin, grey body',F({container:'uk_bin'})===blue+','+grey,F({container:'uk_bin'}));
+ ok('UK bin: full_color, body_color by name and as CSS colour',F({container:'uk_bin',full_color:true})===blue+','+blue&&F({container:'uk_bin',body_color:'green'})===blue+','+green&&F({container:'uk_bin',body_color:'#123456'})===blue+',#123456',F({container:'uk_bin',body_color:'green'}));
+ const inside=cfg=>{const x=P({container:'uk_bin',bin:'green',...cfg},[4]),r=x.sr.innerHTML.replace(/pb\w*-?\d+/g,'');kill(x);return r},same=(a,b)=>inside(a)===inside({...a,content:b});
+ ok('UK bin: plain green holds rubbish, a green lid recycling, content still decides',same({full_color:true},'rubbish')&&same({body_color:'green'},'rubbish')&&same({body_color:'black'},'recycling')&&same({},'recycling')&&!same({full_color:true},'paper'));
+ ok('UK caddy: one colour, or a lid of its own',F({container:'food_caddy'})===blue+','+blue&&F({container:'food_caddy',body_color:'black'})===blue+','+black,F({container:'food_caddy'}));
+ ok('UK box: black lid, or a lid of its own',F({container:'recycling_box'})===black+','+blue&&F({container:'recycling_box',body_color:'green'})===blue+','+green,F({container:'recycling_box'}));
+ c=P({container:'caddy'},S.normal,'fr');d=P({container:'box',bin:'orange',name:'Glass'});ok('UK caddy and box: names, aliases',c.sr.querySelector('.name').textContent==='Seau à biodéchets'&&d.sr.querySelector('.name').textContent==='Glass'&&!!d.sr.querySelector('.ukcover'),c.sr.querySelector('.name').textContent);kill(c);kill(d);
+ c=P({container:'uk_bin',animations:undefined},S.today);d=P({container:'uk_bin'},S.today);ok('UK bin: moves on pickup day, still with animations: false',(CS(c,'.bin').animationName==='hop'||matchMedia('(prefers-reduced-motion:reduce)').matches)&&CS(d,'.bin').animationName==='none',CS(c,'.bin').animationName+' '+CS(d,'.bin').animationName);kill(c);kill(d);
+ for(const container of [undefined,'bag','bulky','hazardous']){c=P({container,animations:undefined},S.unknown);ok('UK bins: nothing of them in '+(container||'the standard bin'),!/uk(svg|mode|mark|bin|lid)|inconnu/.test(c.sr.innerHTML)&&!c.sr.querySelector('ha-card').classList.contains('inconnu'));kill(c);}
+ const ed=document.createElement('appliance-poubelle-card-editor');document.body.appendChild(ed);const has=container=>{ed.setConfig({bin:'blue',days:[1],container});return ed._schema('en','en').some(x=>x.name==='body_color')};ed.hass=hassOf([],'en');
+ ok('UK bins: body colour in the editor, only for them',UK.every(has)&&!has('bag')&&!has(undefined));ed.remove();}
 // VMC double flux (#1098)
 {const Tm=(id,v,u='°C')=>mk(id,v,{unit_of_measurement:u,device_class:'temperature'}),K=c=>c.sr.querySelector('ha-card').classList,E=(c,i)=>c.sr.getElementById(i),TL=(c,k)=>c.sr.querySelector(`.tile[data-k=${k}]`),CH=(c,k)=>c.sr.querySelector(`[data-c=${k}]`);
  const A={entity_outdoor_temp:'sensor.o',entity_supply_temp:'sensor.s',entity_extract_temp:'sensor.e',entity_exhaust_temp:'sensor.x'},S=(o=2,s=18,e=22,x=6,...m)=>[Tm('sensor.o',o),Tm('sensor.s',s),Tm('sensor.e',e),Tm('sensor.x',x),...m];
@@ -4067,6 +4744,73 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  ok('gas fireplace: mantel finish, white by default (#1048)',w==='#fbf8f2'&&n==='#7a4a2e'&&z===w,[w,n,z].join());
  const e=document.createElement('appliance-gas-fireplace-card-editor');e.setConfig({finish:'oak'});const a=e._form.schema.some(x=>x.name==='finish');e.setConfig({model:'duluth_fdi32r'});
  ok('gas fireplace editor: finish only for the drawn models (#1048)',a&&!e._form.schema.some(x=>x.name==='finish'),String(a));
+}
+// curseurs des extra_controls et projecteur : couleur, zones, nébuleuse, étoiles, sons (#1135)
+{const tk=(n=20)=>new Promise(r=>setTimeout(r,n)),fire=(e,...n)=>n.forEach(x=>e.dispatchEvent(new Event(x,{bubbles:true}))),last=(c)=>JSON.stringify((c.h||c.el._hass).calls.slice(-1)[0]);
+ const N=(v)=>mk('number.v',v,{min:0,max:100,step:1,unit_of_measurement:'%',friendly_name:'Volume'});
+ for(const k of ['dishwasher','star-projector']){
+  let c=card(k,{[k==='dishwasher'?'switch':'entity']:'switch.d',extra_controls:[{entity:'number.v',control:'slider'},'number.v']},[mk('switch.d','on'),N(32)],'en');await tk();
+  const q=(s)=>c.sr.querySelector('.ac-xc '+s);
+  ok(`extra_controls slider on ${k}: range with its value, buttons stay the default (#1135)`,q('.xc-rng input')&&q('.xc-rng input').value==='32'&&/32%/.test(q('.xc-rng b').textContent)&&c.sr.querySelectorAll('.ac-xc .xc-num').length===1,q('.xc-rng')&&q('.xc-rng').textContent);
+  const n=(c.h||c.el._hass).calls.length,r=q('.xc-rng input');r.value='57';fire(r,'input');
+  ok(`extra_controls slider on ${k}: nothing sent while dragging, value shown (#1135)`,(c.h||c.el._hass).calls.length===n&&/57%/.test(q('.xc-rng b').textContent));
+  fire(r,'change');
+  ok(`extra_controls slider on ${k}: one set_value on release (#1135)`,(c.h||c.el._hass).calls.length===n+1&&last(c)===JSON.stringify(['number','set_value',{entity_id:'number.v',value:57}])&&q('.xc-rng input').value==='57',last(c));
+  c.el.remove();}
+ const L={supported_color_modes:['rgb'],brightness:200,rgb_color:[255,0,0]},Zs=[1,2,3,4,5,6,7].map(i=>'light.z'+i),ZL=()=>Zs.map((z,i)=>mk(z,i===2?'off':'on',i===2?{}:{rgb_color:[0,i*30,255],brightness:255}));
+ const id=(c,x)=>c.sr.getElementById(x),hid=(e)=>getComputedStyle(e).display==='none',hc=(c)=>c.sr.querySelector('ha-card').className;
+ let c=card('star-projector',{entity:'light.p'},[mk('light.p','on',L)]);
+ ok('projector: colour button for a colour light, panel closed, no new control without its entity (#1135)',!id(c,'spco').classList.contains('hide')&&hid(id(c,'sppal'))&&hid(id(c,'sppl'))&&hid(id(c,'sptr'))&&hid(id(c,'spvo'))&&!/zoned|no(nebula|stars)|sound/.test(hc(c)),hc(c));
+ id(c,'spco').click();c.sr.querySelector('#sppal [data-c="0,60,255"]').click();
+ ok('projector: swatch sets the colour of the light, shown at once (#1135)',last(c)===JSON.stringify(['light','turn_on',{entity_id:'light.p',rgb_color:[0,60,255]}])&&c.sr.querySelector('ha-card').style.getPropertyValue('--sp-c')==='0,60,255',last(c));
+ id(c,'sphue').value='120';fire(id(c,'sphue'),'input','change');
+ ok('projector: hue slider (#1135)',last(c)===JSON.stringify(['light','turn_on',{entity_id:'light.p',rgb_color:[0,255,0]}]),last(c));
+ c.el.remove();c=card('star-projector',{entity:'light.p'},[mk('light.p','on',{supported_color_modes:['brightness'],brightness:200})]);ok('projector: no colour button without colour (#1135)',id(c,'spco').classList.contains('hide'));
+ c.el.remove();c=card('star-projector',{entity:'light.p',show_color:false},[mk('light.p','on',L)]);ok('projector: show_color: false (#1135)',id(c,'spco').classList.contains('hide'));
+ c.el.remove();c=card('star-projector',{entity:'light.p',entity_zones:Zs},[mk('light.p','on',L),...ZL()]);const st=c.sr.querySelector('ha-card').style;
+ ok('projector: each zone colours its part of the nebula, a zone that is off goes dark (#1135)',/zoned/.test(hc(c))&&st.getPropertyValue('--z2')==='0,30,255'&&st.getPropertyValue('--o3')==='0.00'&&st.getPropertyValue('--o2')==='1.00',hc(c)+st.getPropertyValue('--z2')+st.getPropertyValue('--o3'));
+ id(c,'spco').click();c.sr.querySelector('#sptg [data-z="5"]').click();c.sr.querySelector('#sppal [data-c="255,0,0"]').click();
+ ok('projector: colour of one zone (#1135)',c.sr.querySelectorAll('#sptg button').length===8&&last(c)===JSON.stringify(['light','turn_on',{entity_id:'light.z5',rgb_color:[255,0,0]}])&&st.getPropertyValue('--z5')==='255,0,0',last(c));
+ c.el.remove();c=card('star-projector',{entity:'light.p',entity_nebula:'switch.n',entity_stars:'switch.s',entity_sound:'switch.w',entity_sound_track:'select.t',entity_volume:'number.v'},[mk('light.p','on',L),mk('switch.n','off'),mk('switch.s','off'),mk('switch.w','on'),mk('select.t','Deep sea',{options:['Deep sea','Rain']}),N(32)]);
+ ok('projector: nebula and stars off leave the drawing, sound lights the speaker (#1135)',/nonebula/.test(hc(c))&&/nostars/.test(hc(c))&&/ sound/.test(hc(c))&&c.sr.querySelectorAll('#sppl button:not(.hide)').length===3,hc(c));
+ c.sr.querySelector('#sppl [data-k="stars"]').click();ok('projector: stars button (#1135)',last(c)===JSON.stringify(['switch','toggle',{entity_id:'switch.s'}]),last(c));
+ const s=id(c,'sptsel');ok('projector: sound menu (#1135)',s.value==='Deep sea'&&s.options.length===3,s.value);s.value='Rain';fire(s,'change');ok('projector: sound choice (#1135)',last(c)===JSON.stringify(['select','select_option',{entity_id:'select.t',option:'Rain'}]),last(c));
+ const v=id(c,'spvr');ok('projector: volume (#1135)',v.value==='32'&&/32 %/.test(id(c,'spvt').textContent),id(c,'spvt').textContent);const n=c.el._hass.calls.length;v.value='50';fire(v,'input');const a=c.el._hass.calls.length===n;fire(v,'change');ok('projector: volume sent on release (#1135)',a&&last(c)===JSON.stringify(['number','set_value',{entity_id:'number.v',value:50}]),last(c));
+ c.el.remove();c=card('star-projector',{entity:'light.p',entity_nebula:'switch.n',entity_stars:'switch.s'},[mk('light.p','on',L),mk('switch.n','unknown')]);ok('projector: unknown or missing entity keeps the drawing (#1135)',!/no(nebula|stars)/.test(hc(c)),hc(c));c.el.remove();
+}
+// De'Longhi Eletta Explore en photo (#1136)
+{ await window.applianceLoadAsset?.('core-coffee_maker_eletta');
+ const el=(w,x={},sw='on')=>card('coffee-maker',{style:'eletta_explore',entity:'switch.m',power:'sensor.p',...x},[mk('switch.m',sw),mk('sensor.p',w,W)]);
+ const op=(c,q)=>+getComputedStyle(c.sr.querySelector(q)).opacity, y=(c)=>getComputedStyle(c.sr.querySelector('.cf-rise')).transform;
+ c=el(1300,{animations:false}); const im=[...c.sr.querySelectorAll('.s-eletta image')].map(i=>i.getAttribute('href')||'');
+ ok('eletta: photo and drink layers',im.length===2&&im.every(h=>h.startsWith('data:image/webp;base64,')),im.map(h=>h.slice(0,30)).join('|'));
+ ok('eletta brewing: screen on, streams, full glass without animation',has(c,'st-brewing')&&op(c,'.cf-dark')===0&&c.sr.querySelectorAll('.cf-stream').length===3&&op(c,'.cf-stream')>.9&&y(c)==='none',[c.wrap.className,op(c,'.cf-dark'),y(c)].join(' '));
+ c=el(40); ok('eletta ready: screen on, empty glass',has(c,'st-ready')&&op(c,'.cf-dark')===0&&op(c,'.cf-stream')===0&&/ 43\)$/.test(y(c)),[c.wrap.className,op(c,'.cf-dark'),y(c)].join(' '));
+ c=el(0,{},'off'); ok('eletta off: dark screen, empty glass',has(c,'st-off')&&op(c,'.cf-dark')>.8&&/ 43\)$/.test(y(c)),[c.wrap.className,op(c,'.cf-dark'),y(c)].join(' '));
+ ok('eletta aliases',['Eletta Explore','eletta','ECAM450'].every(style=>el(0,{style}).sr.querySelector('.s-eletta'))&&!!el(0,{style:'latte'}).sr.querySelector('.s-latte')&&!!el(0,{style:'e61'}).sr.querySelector('.s-e61'));
+}
+// mode extérieur de la carte climat (#1145)
+{ const TT=(v,u='°C')=>mk('sensor.t',v,{unit_of_measurement:u,device_class:'temperature'}),HH=(v)=>mk('sensor.h',v,{unit_of_measurement:'%',device_class:'humidity'});
+ const o=(t,h=85,x={},more=[])=>card('room-climate',{entity_temperature:'sensor.t',entity_humidity:'sensor.h',outdoor_mode:true,...x},[TT(t),HH(h),...more]);
+ const chip=(c)=>c.sr.getElementById('chip').textContent, notes=(c)=>c.sr.getElementById('notes').textContent;
+ const got=[-3,0,0.1,9.9,10,19.9,20,29.9,30].map(t=>chip(o(t))).join(',');
+ ok('outdoor mode: badge by temperature',got==='Gel,Gel,Froid,Froid,Doux,Doux,Chaud,Chaud,Très chaud',got);
+ const full={entity_outdoor_temperature:'sensor.o',entity_outdoor_humidity:'sensor.oh',entity_window:'binary_sensor.w',entity_climate:'climate.c'},ext=[mk('sensor.o',2,{unit_of_measurement:'°C'}),mk('sensor.oh',20),mk('binary_sensor.w','on'),mk('climate.c','heat',{temperature:20,hvac_action:'heating'})];
+ c=o(26,90,full,ext); const inside=o(26,90,{...full,outdoor_mode:false},ext);
+ ok('outdoor mode: no room advice, window, outside line or thermostat',notes(c)===''&&c.sr.getElementById('win').hidden&&c.sr.getElementById('meta').textContent===''&&c.sr.getElementById('clim').hidden,notes(c)+c.sr.getElementById('meta').textContent);
+ ok('outdoor mode off: room features unchanged',notes(inside)!==''&&!inside.sr.getElementById('win').hidden&&!inside.sr.getElementById('clim').hidden&&inside.sr.getElementById('meta').textContent!=='',notes(inside));
+ ok('outdoor mode: dew point without "room", default name',/^Rosée /.test(c.sr.getElementById('meta2').textContent)&&c.sr.getElementById('name').textContent==='Extérieur',c.sr.getElementById('meta2').textContent);
+ c=o(-12,85,{alert_temp_min:-10}); ok('outdoor mode: own alerts kept',c.sr.querySelector('ha-card').classList.contains('alert')&&/Trop froid/.test(notes(c)),notes(c));
+ { const bg=(e)=>getComputedStyle(e).backgroundColor, v=o(12,50,{variant:'vaillant_sensocomfort'}); ok('room climate: no box behind the temperature, Vaillant tiles keep theirs',bg(o(12).sr.querySelector('.vt'))==='rgba(0, 0, 0, 0)'&&bg(v.sr.querySelector('.vtiles .vt'))!=='rgba(0, 0, 0, 0)'); }
+ const ring=(t,x)=>parseFloat(o(t,50,{variant:'gauge',...x}).sr.getElementById('ra').style.strokeDasharray);
+ ok('outdoor mode: rings from -20 to 45 °C',Math.abs(ring(-7)-20)<.2&&Math.abs(ring(12.5)-50)<.2&&ring(-7,{outdoor_mode:false})===3,[ring(-7),ring(12.5)].join());
+ c=o(-20,50,{variant:'thermometer'}); const y0=+c.sr.getElementById('tf').getAttribute('y'),y1=+o(45,50,{variant:'thermometer'}).sr.getElementById('tf').getAttribute('y'); ok('outdoor mode: thermometer scale',y0===196&&y1===22,y0+' '+y1);
+ for(const v of ['standard','gauge','gradient','minimal','lcd','tile','thermometer','gradient_ring','double_ring','dial','neon','bars','netatmo','shelly','tado_v3','tado_x','nest','display_rect','display_round','vaillant_sensocomfort']){ let e='';try{c=o(-8.4,88,{variant:v});}catch(x){e=x.message} ok('outdoor mode: style '+v,!e&&c.sr.querySelector('ha-card').classList.contains('o-frost')&&!/NaN|undefined/.test(c.sr.querySelector('ha-card').innerHTML.replace(/data:image[^"]*/g,'')),e); }
+ c=card('room-climate',{outdoor_mode:true,variant:'dial',entity_outdoor_temperature:'sensor.t',entity_outdoor_humidity:'sensor.h',temperature_unit:'F'},[TT(-10),HH(80)]); ok('outdoor mode: outdoor sensors alone, °F',c.sr.getElementById('t').textContent==='14,0'&&chip(c)==='Gel'&&!c.sr.getElementById('zt').getAttribute('d'),c.sr.getElementById('t').textContent);
+ c=o('unavailable',50); ok('outdoor mode: humidity only, no badge',chip(c)===''&&c.sr.getElementById('chip').classList.contains('hide'),chip(c));
+ const ed=document.createElement('appliance-room-climate-card-editor'),names=(l)=>l.flatMap(f=>f.schema?names(f.schema):[f.name]);ed.hass=c.el._hass;document.body.append(ed);
+ ed.setConfig({outdoor_mode:true});const a=names(ed._form.schema);ed.setConfig({});const b=names(ed._form.schema);ed.remove();
+ ok('outdoor mode: editor hides room options',a.includes('outdoor_mode')&&b.includes('outdoor_mode')&&!a.includes('mold_humidity')&&!a.includes('entity_window')&&b.includes('mold_humidity')&&b.includes('entity_window')&&a.includes('alert_temp_min'),a.join());
 }
 // devise des coûts : celle de Home Assistant, avec son symbole (#1071)
 {

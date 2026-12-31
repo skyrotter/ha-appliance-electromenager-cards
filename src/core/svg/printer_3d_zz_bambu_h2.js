@@ -55,7 +55,7 @@ ${pdAirFx(42, 180, 408, 416, true)}
 <g class="pd-open"><path d="M42 86L130 62V622L42 596Z" fill="#aebcc6" fill-opacity=".2" stroke="#0c0d0e" stroke-width="8" stroke-linejoin="round"/><path d="M54 112L76 105L60 566L54 565Z" fill="#fff" fill-opacity=".16"/><rect x="123" y="286" width="12" height="92" rx="4" fill="${o.grip}" stroke="#6a7074" stroke-width="1"/></g></g>
 <g class="pd-shut"><path d="M436 291H456V387H436Z" fill="#000" fill-opacity=".4"/><rect x="433" y="286" width="16.4" height="95" rx="4" fill="${o.grip}" stroke="#6d7377" stroke-width="1.1"/><path d="M436 291V376" stroke="#fff" stroke-opacity=".4" stroke-width="1.4" stroke-linecap="round"/></g>
 ${pdCam(80, 192.6, 4)}
-<path d="M54 6H181V82H54Z" fill="#000" fill-opacity=".4"/>${bfScreen(49, 2, 128, 75, 8, 27, true)}`,
+<path d="M54 6H181V82H54Z" fill="#000" fill-opacity=".4"/>${bfScreen(49, 2, 128, 75, 8, 23.5, true)}`,
     PD_FXDEFS + BF_P2 + BF_H2 + BF_DEFS2 + bfGrad("h2pan", "v", [[0, "#2f3438"], [.3, "#202427"], [1, "#0f1113"]]) + bfGrad("h2l", "h", [[0, t[3]], [.16, t[1]], [.45, t[0]], [.8, t[1]], [1, t[2]]]) + bfGrad("h2r", "h", [[0, t[2]], [.2, t[1]], [.55, t[0]], [.84, t[1]], [1, t[3]]]) + bfGrad("h2head", o.pro ? "v" : "h", o.skin) + bfGrad("h2pei", "h", [[0, o.plate[0]], [.5, o.plate[1]], [1, o.plate[0]]]) + pdClip("h2door", 42, 58, 408, 568) + pdClip("h2in", 42, 90, 408, 506));
 };
 BL_MODELS.h2s = (c) => bfH2({ cls: "bf-h2s", name: "H2S", tone: ["#e4e6e6", "#cfd1d1", "#b7b9ba", "#85888a"], trim: "#a7abad", edge: .8, grip: "#a4a8ab", head: bfHeadS, skin: [[0, "#7f8589"], [.12, "#b0b5b8"], [.6, "#9ba0a4"], [1, "#6c7175"]], vol: "340 × 320 × 340", plate: ["#6d6656", "#8d8468"], wipe: "#c98a3a" }, c);
@@ -104,7 +104,7 @@ ${[[55, 74], [79.6, 74], [55, 428], [79.6, 428]].map(([x, y]) => `<circle cx="${
 <g class="pd-open"><path d="M34 58.6L104 40V466L34 442.2Z" fill="#aebcc6" fill-opacity=".2" stroke="#0c0d0e" stroke-width="7" stroke-linejoin="round"/><path d="M44 78L60 73L48 420L44 419Z" fill="#fff" fill-opacity=".16"/><rect x="99" y="226" width="10" height="24" rx="4.6" fill="url(#ID-p2pill)" stroke="#55585a" stroke-width=".8"/></g></g>
 <g class="pd-shut"><path d="M326 246H370" stroke="#000" stroke-opacity=".4" stroke-width="5" stroke-linecap="round"/><rect x="321" y="228" width="48" height="16.4" rx="8" fill="url(#ID-p2pill)" stroke="#55585a" stroke-width=".8"/><text x="345" y="239" text-anchor="middle" font-size="7.6" font-weight="700" fill="#2b2e30">Bambu Lab</text></g>
 ${pdCam(59, 141, 3.8)}
-<path d="M40 -26H172V50Q172 54 166 54H46Q40 54 40 48Z" fill="#000" fill-opacity=".34"/>${bfScreen(35, -33, 132, 80, 8, 28, true)}`,
+<path d="M40 -26H172V50Q172 54 166 54H46Q40 54 40 48Z" fill="#000" fill-opacity=".34"/>${bfScreen(35, -33, 132, 80, 8, 25, true)}`,
     PD_FXDEFS + BF_P2 + BF_X2 + BF_DEFS2 + pdClip("x2door", 34, 36, 324.6, 432));
 };
 BL_MODELS.x2d = bfX2d;

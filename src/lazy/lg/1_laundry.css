@@ -1,0 +1,35 @@
+/* LG laundry drawings. The movements of the cycle that other makes share are in washer-dryer.css */
+/* letters of exact width: other browsers and systems round them, and a word could become too wide for its display */
+svg:has(.lgbox) text { text-rendering: geometricPrecision; }
+/* LG Series 5: the light of the drum is on while it works, the signs are small and stand on the dark ring of the door (side by side when there are two) */
+.lgdim { opacity: .5; transition: opacity .8s; } .active .lgdim, .st-paused .lgdim, .st-finished .lgdim { opacity: .06; } .lgdark { opacity: var(--lgd, .6); transition: opacity .8s; } .active .lgdark { opacity: .06; } .lglit { opacity: 0; transition: opacity .8s; } .active .lglit { opacity: 1; } .active .lgdim { opacity: 0; } .lgtint { transition: opacity .8s; } .active .lgtint { opacity: .6; }
+/* split layout: the frame is narrow, the door opens a little further so that all of it is in view */
+.layout-split .lgs5n .ld-b > g { transform: translate(19.4px, 62.6px) scaleX(.64); } .lgs5n .lgsy-b, .lgs5n .lgsy-s { stroke-width: 2.3 !important; }
+.wrap :is(.lgs5n, .lgsty, .lgtop) text.lcd.lcd { font-family: Arial, Helvetica, sans-serif !important; font-weight: 600 !important; fill: #f2f5f7 !important; } .wrap:is(.st-off, .st-unavailable) :is(.lgs5n, .lgsty, .lgtop) text.lcd.lcd { fill: #6d7278 !important; }
+.wrap.st-error :is(.lgs5n, .lgsty, .lgtop) text.lcd.lcd { fill: #ff7a6e !important; } .wrap.st-finished :is(.lgs5n, .lgsty, .lgtop) text.lcd.lcd { fill: #5fe3a0 !important; } .wrap.st-paused :is(.lgs5n, .lgsty, .lgtop) text.lcd.lcd { fill: #ffc06a !important; }
+.wrap .lgs5n .lgback { opacity: 0; } .wrap.door-open .lgs5n .lgback { opacity: .8; } .door-open .lgs5n .lgsy-s { stroke: #24708f; }
+.lgtwo .lgmk1 { transform: translateX(-5px); } .lgtwo .lgmk2 { transform: translateX(5px); }
+/* WashTower: the drums show faintly through the closed doors, as in real life; its open door stands nearly flat beside the body */
+.lgtw, .lgclear { --lgd: .3; } .wrap:not(.active, .st-paused, .st-finished) :is(.lgtw, .lgclear) .lgdim { opacity: .26; } .lgclear .lgdark[style] { --lgd: .3 !important; }
+.lgtw .ld-b > g { transform: translate(-7px, 62.6px) scaleX(2.4); }
+/* LG drawings: symbol of the state, lamps */
+.lgsy { fill: none; stroke: #dff1ff; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; } .lgsy-s { stroke-width: 2.3; stroke: var(--ac-lcd); }
+.lgback { fill: #0b0d10; opacity: 0; } .st-error .lgback, .st-paused .lgback, .st-finished .lgback, .st-delayed .lgback, .door-open .lgback { opacity: .74; }
+.st-paused .lgs5 .frz { opacity: 0; }
+/* the door of a Styler can be white or a mirror: always a dark disc behind the symbol; its print is dark on a light door and white on the smoked glass */
+.lgsty .lgback { opacity: .8; } .lgink { color: var(--ink); transition: color .6s; } .lgst-l .lgink { --ink: #7f818b; } :is(.active, .st-paused, .st-delayed) .lgsty .lgink { color: #eef1f4; }
+.wrap:not(.active, .st-paused, .st-delayed, .st-error, .st-finished, .st-off, .st-unavailable) .lgst-l text.lcd.lcd { fill: #5d606b !important; } .wrap.st-finished .lgst-l text.lcd.lcd { fill: #0f8a4f !important; } .wrap.st-error .lgst-l text.lcd.lcd { fill: #c8271b !important; } .door-open .lgsty .lgsy-s { stroke: #12799f; }
+.st-error .lgsy-b { stroke: #ff5a4d; stroke-width: 2.4; } .st-finished .lgsy-b { stroke: #3ddc84; } .st-paused .lgsy-b { stroke: #ffb347; stroke-width: 3; } .st-paused .lgsy-s { stroke: #aab2bb; } .st-error .lgsy-s { stroke: #ff8a80; } .st-error .lgsty .lgsy-s { stroke: #e0392c; }
+.lgl circle { fill: #14171b; stroke: #8b939c; stroke-width: .6; } .lgl .lgsy { stroke-width: 2.2; } .lgl.warn circle { stroke: #ffb020; } .lgl.warn .lgsy { stroke: #ffb020; }
+/* steam closet: see-through door while it works, hangers that sway; small washer: front of glass while it works, lid hinged at the back */
+.lgface { transition: opacity .6s; } .active .lgsty .lgface, .st-paused .lgsty .lgface, .st-delayed .lgsty .lgface { opacity: .06; }
+.hng { transform-box: view-box; } .active .hng { animation: lg-sway 1.1s ease-in-out infinite; } .ph-cool .hng, .wm-steam .hng { animation-duration: 2.6s; } .wm-heat .hng, .wm-hot .hng { animation: none; }
+.lgtop .ld-b { transform: scaleY(0); } .door-open .lgtop .ld-b { transform: none; }
+.active .lgtop rect.lgface, .st-paused .lgtop rect.lgface, .door-open .lgtop rect.lgface { opacity: .06; } .lgtop .lgglass { opacity: 0; transition: opacity .6s; } .active .lgtop .lgglass, .st-paused .lgtop .lgglass, .door-open .lgtop .lgglass { opacity: 1; }
+/* its drum stands upright: from the front the holes go sideways, to and fro or (spinning) one way */
+.lgtop .drum { animation-name: lg-turn !important; } .ph-spin .lgtop .drum { animation-name: lg-spin !important; } .ph-wash .lgtop .clothes, .ph-rinse .lgtop .clothes { animation: lg-heave 3.4s ease-in-out infinite; }
+:is(.st-paused, .st-error) .lgtop .clothes { animation-play-state: paused; }
+@keyframes lg-turn { 0%,100% { transform: none; } 50% { transform: translateX(-36px); } }
+@keyframes lg-spin { to { transform: translateX(-36px); } }
+@keyframes lg-heave { 0%,100% { transform: translate(-3px, 0); } 50% { transform: translate(3px, -2px); } }
+@keyframes lg-sway { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }

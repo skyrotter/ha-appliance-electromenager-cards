@@ -1,5 +1,16 @@
 {
   "common": {
+    "wm_weighing": "Ruhák mérése",
+    "wm_detergent": "Mosószer adagolása",
+    "wm_draining": "Vízleeresztés",
+    "wm_rinse_hold": "Öblítésstop",
+    "f_delayed_end": "Késleltetett befejezés",
+    "f_notification": "Értesítési esemény",
+    "f_remote_start": "Távoli indítás",
+    "f_lamps": "Funkciójelzők (LG: szimbólumként megjelenő entitások)",
+    "f_zone_5": "Középső zóna",
+    "f_zone_state": "Zóna állapota",
+    "f_compartment": "Kimcsihűtő, rekesz",
     "unload_washer": "Teregetni kell",
     "unload_dryer": "Ki kell venni a ruhát",
     "unload_washer_dryer": "Ki kell venni a ruhát",
@@ -139,6 +150,16 @@
     "defrost": "Kiolvasztás",
     "f_hvac": "Mód climate entitás nélkül",
     "screen_on": "Be",
+    "screen_dark": "Képernyő ki",
+    "buffering": "Betöltés",
+    "out_tv": "TV hangszórója",
+    "out_ext": "Külső hangszóró",
+    "out_opt": "Optikai kimenet",
+    "out_line": "Vonalkimenet",
+    "out_phones": "Fejhallgató",
+    "out_bar": "Soundbar",
+    "out_phone": "Telefon",
+    "f_screen_switch": "Képernyő állapota (binary sensor, switch…; be = képernyő bekapcsolva)",
     "lights": "Csak világítás",
     "f_light": "Fény entitás (opcionális)",
     "brewing": "Főzés",
@@ -308,6 +329,7 @@
     "cooling": "Hűtés",
     "door_open": "Ajtó nyitva",
     "unavailable": "Nem elérhető",
+    "unknown": "Ismeretlen",
     "too_warm": "Túl meleg",
     "too_cold": "Túl hideg",
     "ph_wash": "Mosás",
@@ -801,6 +823,9 @@
     "emptying": "Ürítés"
   },
   "robot_mower": {
+    "leaving": "Elhagyja a dokkolót",
+    "unknown": "Ismeretlen",
+    "unavailable": "Nem elérhető",
     "name": "Robotfűnyíró",
     "battery": "Akkumulátor",
     "area": "Terület",
@@ -1434,7 +1459,13 @@
     "previous": "Előző időszak",
     "fan_mode": "Ventilátor mód",
     "preset_mode": "Előbeállítás",
-    "valve": "Szelep"
+    "valve": "Szelep",
+    "out_name": "Kint",
+    "out_frost": "Fagy",
+    "out_cold": "Hideg",
+    "out_mild": "Enyhe",
+    "out_warm": "Meleg",
+    "out_hot": "Nagyon meleg"
   },
   "mailbox": {
     "name": "Postaláda",
@@ -1986,7 +2017,7 @@
     "show_soil": "Talajnedvesség megjelenítése",
     "show_pump": "Szivattyú megjelenítése",
     "extra_tiles": "További csempék (lista: entity, name, icon)",
-    "extra_controls": "További vezérlők (lista: entity, name, icon, visible, confirm)",
+    "extra_controls": "További vezérlők (lista: entity, name, icon, control, visible, confirm)",
     "extra_controls_collapsed": "A további vezérlők összecsukása egy „Beállítások” sorba",
     "animations": "Animációk",
     "battery_low": "Alacsony akkuszint (%)",
@@ -2873,7 +2904,8 @@
     "finish_oak": "Tölgy",
     "finish_gray": "Szürke",
     "finish_black": "Fekete",
-    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (fotó)"
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (fotó)",
+    "outdoor_mode": "Kültéri mód"
   },
   "htpc": {
     "f_switch": "A PC dugalja (kapcsoló)",
@@ -3123,7 +3155,9 @@
         "red": "Piros kuka",
         "purple": "Lila kuka",
         "burgundy": "Bordó kuka",
-        "lime": "Lime zöld kuka"
+        "lime": "Lime zöld kuka",
+        "orange": "Narancssárga kuka",
+        "pink": "Rózsaszín kuka"
       },
       "bag": {
         "grey": "Szürke zsák",
@@ -3135,7 +3169,9 @@
         "red": "Piros zsák",
         "purple": "Lila zsák",
         "burgundy": "Bordó zsák",
-        "lime": "Lime zöld zsák"
+        "lime": "Lime zöld zsák",
+        "orange": "Narancssárga zsák",
+        "pink": "Rózsaszín zsák"
       },
       "bulky": "Lomhulladék",
       "hazardous": "Veszélyes hulladék",
@@ -3191,7 +3227,8 @@
         "full_color": "Teljesen színes kuka",
         "language": "Nyelv",
         "entity_out": "„A kuka kint van” entitás",
-        "out_state": "A „kint” jelentésű állapot (alapértelmezett: on)"
+        "out_state": "A „kint” jelentésű állapot (alapértelmezett: on)",
+        "body_color": "A tartály színe"
       },
       "helpers": {
         "entity": "Érzékelő, naptár vagy input_datetime a következő szállítással. Hagyd üresen az alábbi ütemezés használatához.",
@@ -3210,7 +3247,11 @@
           "wheelie_bin": "Görgős kuka",
           "bag": "Szemeteszsák",
           "bulky": "Lomhulladék",
-          "hazardous": "Veszélyes hulladék"
+          "hazardous": "Veszélyes hulladék",
+          "uk_bin": "Brit kuka (240 l)",
+          "uk_bin_slim": "Brit kuka, keskeny (140 l)",
+          "food_caddy": "Ételhulladék-vödör",
+          "recycling_box": "Újrahasznosító láda"
         },
         "weeks": {
           "all": "Minden hét",
@@ -3761,7 +3802,17 @@
     "music": "Zene mód",
     "power": "Teljesítmény",
     "energy": "Energia",
-    "diy_scene": "Egyéni jelenet"
+    "diy_scene": "Egyéni jelenet",
+    "color": "Szín",
+    "nebula": "Köd",
+    "stars": "Csillagok",
+    "sound": "Háttérhang",
+    "track": "Válassz hangot",
+    "volume": "Hangerő",
+    "all_zones": "Mind",
+    "zone": "Zóna",
+    "zones": "Színzónák (legfeljebb 7)",
+    "show_color": "Színgomb megjelenítése"
   },
   "perfume_diffuser": {
     "name": "Illatosító",
@@ -4296,6 +4347,10 @@
     "st_paused": "Szüneteltetve",
     "st_on": "Be",
     "st_off": "Ki",
+    "st_idle": "Tétlen",
+    "st_standby": "Készenlét",
+    "st_unknown": "Ismeretlen",
+    "st_buffering": "Betöltés",
     "st_unavailable": "Nem elérhető",
     "on": "Be",
     "off": "Ki",

@@ -1,5 +1,16 @@
 {
   "common": {
+    "wm_weighing": "Cântărirea rufelor",
+    "wm_detergent": "Măsurarea detergentului",
+    "wm_draining": "Evacuarea apei",
+    "wm_rinse_hold": "Oprire după clătire",
+    "f_delayed_end": "Final întârziat",
+    "f_notification": "Eveniment de notificare",
+    "f_remote_start": "Pornire de la distanță",
+    "f_lamps": "Indicatoare de funcții (LG: entități afișate ca simboluri)",
+    "f_zone_5": "Zona centrală",
+    "f_zone_state": "Starea zonei",
+    "f_compartment": "Frigider pentru kimchi, compartiment",
     "unload_washer": "Rufe de întins",
     "unload_dryer": "Rufe de scos",
     "unload_washer_dryer": "Rufe de scos",
@@ -139,6 +150,16 @@
     "defrost": "Dezghețare",
     "f_hvac": "Mod fără entitate climate",
     "screen_on": "Pornit",
+    "screen_dark": "Ecran oprit",
+    "buffering": "Se încarcă",
+    "out_tv": "Difuzorul televizorului",
+    "out_ext": "Difuzor extern",
+    "out_opt": "Ieșire optică",
+    "out_line": "Ieșire de linie",
+    "out_phones": "Căști",
+    "out_bar": "Soundbar",
+    "out_phone": "Telefon",
+    "f_screen_switch": "Starea ecranului (binary sensor, switch…; pornit = ecran aprins)",
     "lights": "Doar iluminat",
     "f_light": "Entitate lumină (opțional)",
     "brewing": "Se prepară",
@@ -308,6 +329,7 @@
     "cooling": "Se răcește",
     "door_open": "Ușă deschisă",
     "unavailable": "Indisponibil",
+    "unknown": "Necunoscut",
     "too_warm": "Prea cald",
     "too_cold": "Prea frig",
     "ph_wash": "Spălare",
@@ -801,6 +823,9 @@
     "emptying": "Golire"
   },
   "robot_mower": {
+    "leaving": "Părăsește stația",
+    "unknown": "Necunoscut",
+    "unavailable": "Indisponibil",
     "name": "Robot de tuns iarba",
     "battery": "Baterie",
     "area": "Suprafață",
@@ -1145,7 +1170,7 @@
     "show_soil": "Afișează umiditatea solului",
     "show_pump": "Afișează pompa",
     "extra_tiles": "Plăci suplimentare (listă: entitate, nume, pictogramă)",
-    "extra_controls": "Comenzi suplimentare (listă: entity, name, icon, visible, confirm)",
+    "extra_controls": "Comenzi suplimentare (listă: entity, name, icon, control, visible, confirm)",
     "extra_controls_collapsed": "Restrânge comenzile suplimentare într-un rând „Setări”",
     "animations": "Animații",
     "battery_low": "Baterie descărcată (%)",
@@ -2032,7 +2057,8 @@
     "finish_oak": "Stejar",
     "finish_gray": "Gri",
     "finish_black": "Negru",
-    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)"
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)",
+    "outdoor_mode": "Mod exterior"
   },
   "light": {
     "white_warm": "Alb cald",
@@ -2317,7 +2343,13 @@
     "previous": "Perioada anterioară",
     "fan_mode": "Ventilație",
     "preset_mode": "Presetare",
-    "valve": "Supapă"
+    "valve": "Supapă",
+    "out_name": "Afară",
+    "out_frost": "Îngheț",
+    "out_cold": "Frig",
+    "out_mild": "Plăcut",
+    "out_warm": "Cald",
+    "out_hot": "Foarte cald"
   },
   "mailbox": {
     "name": "Cutie poștală",
@@ -2855,7 +2887,9 @@
         "red": "Container roșu",
         "purple": "Container violet",
         "burgundy": "Container vișiniu",
-        "lime": "Container verde lime"
+        "lime": "Container verde lime",
+        "orange": "Container portocaliu",
+        "pink": "Container roz"
       },
       "bag": {
         "grey": "Sac gri",
@@ -2867,7 +2901,9 @@
         "red": "Sac roșu",
         "purple": "Sac violet",
         "burgundy": "Sac vișiniu",
-        "lime": "Sac verde lime"
+        "lime": "Sac verde lime",
+        "orange": "Sac portocaliu",
+        "pink": "Sac roz"
       },
       "bulky": "Deșeuri voluminoase",
       "hazardous": "Deșeuri periculoase",
@@ -2923,7 +2959,8 @@
         "full_color": "Container colorat integral",
         "language": "Limbă",
         "entity_out": "Entitate „pubela este scoasă”",
-        "out_state": "Stare care înseamnă „scos” (implicit: on)"
+        "out_state": "Stare care înseamnă „scos” (implicit: on)",
+        "body_color": "Culoarea corpului"
       },
       "helpers": {
         "entity": "Senzor, calendar sau input_datetime cu următoarea ridicare. Lasă gol pentru a folosi programul de mai jos.",
@@ -2942,7 +2979,11 @@
           "wheelie_bin": "Container cu roți",
           "bag": "Sac de gunoi",
           "bulky": "Deșeuri voluminoase",
-          "hazardous": "Deșeuri periculoase"
+          "hazardous": "Deșeuri periculoase",
+          "uk_bin": "Container britanic (240 l)",
+          "uk_bin_slim": "Container britanic, îngust (140 l)",
+          "food_caddy": "Găleată pentru resturi alimentare",
+          "recycling_box": "Ladă pentru reciclare"
         },
         "weeks": {
           "all": "În fiecare săptămână",
@@ -3834,7 +3875,17 @@
     "music": "Mod muzică",
     "power": "Putere",
     "energy": "Energie",
-    "diy_scene": "Scenă personalizată"
+    "diy_scene": "Scenă personalizată",
+    "color": "Culoare",
+    "nebula": "Nebuloasă",
+    "stars": "Stele",
+    "sound": "Sunet de fundal",
+    "track": "Alege un sunet",
+    "volume": "Volum",
+    "all_zones": "Tot",
+    "zone": "Zonă",
+    "zones": "Zone de culoare (maximum 7)",
+    "show_color": "Afișează butonul de culoare"
   },
   "perfume_diffuser": {
     "name": "Difuzor de parfum",
@@ -4407,6 +4458,10 @@
     "st_paused": "Pauză",
     "st_on": "Pornit",
     "st_off": "Oprit",
+    "st_idle": "Inactiv",
+    "st_standby": "Standby",
+    "st_unknown": "Necunoscut",
+    "st_buffering": "Se încarcă",
     "st_unavailable": "Indisponibil",
     "on": "Pornit",
     "off": "Oprit",

@@ -146,6 +146,7 @@ class ApplianceRobotVacuumCard extends HTMLElement {
         { name: 'entity_fan', selector: { entity: { domain: ['select', 'input_select', 'number', 'input_number', 'sensor'] } } },
         { name: 'entity_filter', selector: { entity: { domain: 'sensor' } } },
         { name: 'entity_brush', selector: { entity: { domain: 'sensor' } } },
+        ...(window.applianceLgForm ? window.applianceLgForm('robot_vacuum') : []),
         { type: 'grid', name: '', schema: [
           { name: 'show_battery', selector: { boolean: {} }, default: true },
           { name: 'show_area', selector: { boolean: {} }, default: true },
@@ -199,6 +200,7 @@ class ApplianceRobotVacuumCard extends HTMLElement {
     try { if (this._hass.formatEntityState) return this._hass.formatEntityState(s); } catch (e) { /* ancienne version */ }
     const u = (s.attributes || {}).unit_of_measurement; return u ? `${s.state} ${u}` : String(s.state);
   }
+  _state(s) { try { return this._hass.formatEntityState(s); } catch (e) { return String(s.state); } }
   // durée en minutes : unité du capteur (s, min, h, j) ou texte H:MM:SS ; sans unité, la valeur est en minutes
   _minutes(id) {
     const s = this._st(id); if (!s || ['unavailable', 'unknown'].includes(s.state)) return null;
@@ -226,10 +228,26 @@ class ApplianceRobotVacuumCard extends HTMLElement {
     if (db) st = dbState(e.state, status);
     const emptying = !db && /empt|vidage|evacu|self.?clean/.test(status);
 
+    // LG: the word of the appliance (or of Home Assistant) says more than the five states of the card
+    const lgIds = this._lgOwn && st !== 'error' ? [c.entity_status, c.entity].filter((id) => this._txt(id) !== '—') : [], said = !this._lgOwn || st === 'error' ? this._t(emptying ? 'emptying' : st) : lgIds.length && e.state !== 'unavailable' ? this._txt(lgIds[0]) : this._state(e);
+
     const svg = r.getElementById('svg');
+    if (db) {
+      // Only signal a change. A resting device stays still and a refresh does not replay it.
+      const marker = svg.querySelector('.db-sign');
+      if (marker) {
+        const next = st;
+        if (marker.dataset.lastState && marker.dataset.lastState !== next && c.animations !== false &&
+            !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+          marker.animate?.([{ opacity: .45 }, { opacity: 1 }], { duration: 320, easing: 'ease-out', id: 'state-cue' });
+        }
+        marker.dataset.lastState = next;
+      }
+    }
     svg.setAttribute('class', db ? `${st} deebot${!['unavailable', 'unknown'].includes(st) && this._st(c.entity_mop)?.state === 'on' ? ' mop-attached' : ''}` : `${st}${emptying ? ' emptying' : ''}${st === 'charging' ? ' docked' : ''}`);
     r.getElementById('card').classList.toggle('error', st === 'error');
     r.getElementById('err').textContent = st === 'error' ? (a.error || this._t('error')) : '';
+    if (this._lgOwn) r.getElementById('err').style.cssText = c.layout === 'compact' ? 'display:none' : 'margin:-12px 0'; // LG: the card keeps its height, with a name or without
     this._lastSt = st;
 
     // Boutons : met en évidence l'action correspondant à l'état
@@ -248,10 +266,10 @@ class ApplianceRobotVacuumCard extends HTMLElement {
     const it = [], compact = c.layout === 'compact';
     if (compact) {
       r.getElementById('card').dataset.st = st;
-      r.getElementById('cst').textContent = this._t(emptying ? 'emptying' : st);
+      r.getElementById('cst').textContent = said;
     }
     if (c.show_battery) it.push([this._l('battery'), batt === null ? '—' : `${Math.round(batt)} %`, c.entity_battery || c.entity]);
-    if (c.show_status && !compact) it.push([this._l('status'), this._t(emptying ? 'emptying' : st), c.entity_status || c.entity]);
+    if (c.show_status && !compact) it.push([this._l('status'), said, c.entity_status || c.entity]);
     if (c.show_area) it.push([this._l('area'), area === null ? '—' : `${Math.round(area)} m²`, c.entity_area]);
     if (c.show_time) it.push([this._l('time'), time === null ? '—' : `${Math.round(time)} min`, c.entity_time]);
     // aspiration : entity_fan (select, number, capteur) remplace la vitesse globale du robot ; un clic ouvre cette entité, ou son menu dans la tuile pour un select (#1067)
@@ -395,6 +413,7 @@ class ApplianceRobotVacuumSoloCard extends ApplianceRobotVacuumCard {
     this.shadowRoot.querySelectorAll('.btn').forEach((b) => { b.onclick = () => this._call(b.dataset.a); });
     // .illus n'existe qu'en mode compact : sinon le dessin lui-même (#svg)
     window.applianceBindIllus(this, this.shadowRoot.querySelector('.illus') || this.shadowRoot.getElementById('svg'), () => window.applianceMore(this, this._config.entity));
+    if (!img && window.applianceLgArt) window.applianceLgArt(this, 'robot_vacuum', this._config, this.shadowRoot.getElementById('svg')); // LG: drawing in the file of the LG models
     this._built = true;
   }
 
@@ -407,6 +426,7 @@ class ApplianceRobotVacuumSoloCard extends ApplianceRobotVacuumCard {
     const b = this._num(this._config.entity_battery) ?? (e.attributes.battery_level ?? null);
     const pct = b === null ? 100 : Math.max(0, Math.min(100, b));
     const ring = this.shadowRoot.getElementById('ring');
+    if (this._lgOwn) this._lgOwn({ hass: this._hass, c: this._config, e });
     if (!ring) return; // image perso : pas d'anneau de batterie
     ring.setAttribute('stroke-dasharray', `${pct} 100`);
     this.shadowRoot.getElementById('svg').style.setProperty('--rc', pct < 20 ? '#e53935' : pct < 50 ? '#fb8c00' : '#43a047');

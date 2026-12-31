@@ -73,7 +73,7 @@ ${pdAirFx(82, 160, 250, 186, false)}
 <path d="M394 108H420L402 119H397Z" fill="#33373a"/><path class="p1-lamp" d="M397 113.6L402 118L418 111" fill="none" stroke="#fff" stroke-width="3.2"/>
 <rect x="394.4" y="61.8" width="40.6" height="49.8" rx="4" fill="url(#ID-a1w)" stroke="#9fa5aa" stroke-width="1"/><path d="M398 63.4H431" stroke="#fff" stroke-width="1.4"/><text font-size="5.4" font-weight="700" fill="#4b5054"><tspan x="397" y="73.4">Bambu</tspan><tspan x="397" y="78.4">Lab</tspan></text><text x="419" y="78.4" font-size="11" font-weight="700" fill="#4b5054">A1</text><path d="M397.6 102h8M397.6 105h18" stroke="#8b9195" stroke-width="1.1"/>
 <g class="pd-x"><g transform="translate(61.3 12.7)">${BF_HEAD_A1}</g></g></g></g>
-<path d="M349 374L372 372L366 392L352 408Q349 400 349 392Z" fill="#c3c7ca" stroke="#8d9296" stroke-width=".9"/><rect x="333.6" y="322.4" width="84" height="51.6" rx="5" fill="#eceef0" stroke="#9aa0a4" stroke-width="1"/>${bfScreen(334.8, 323.8, 81.6, 43.6, 5, own && u ? 20 : 15.4, false)}`,
+<path d="M349 374L372 372L366 392L352 408Q349 400 349 392Z" fill="#c3c7ca" stroke="#8d9296" stroke-width=".9"/><rect x="333.6" y="322.4" width="84" height="51.6" rx="5" fill="#eceef0" stroke="#9aa0a4" stroke-width="1"/>${bfScreen(334.8, 323.8, 81.6, 43.6, 5, own && u ? 17 : 15.4, false)}`,
     PD_FXDEFS + BF_A1 + BF_A2 + BF_A1F + BF_A1_DEFS);
 };
 BL_MODELS.a1front = bfA1f;

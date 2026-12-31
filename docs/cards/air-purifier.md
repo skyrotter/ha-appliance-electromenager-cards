@@ -45,4 +45,6 @@ filter: binary_sensor.starkvind_replace_filter
 
 Every tile opens the more-info dialog of its entity.
 
+**LG**: `model: lg_…` draws the LG PuriCare air purifiers, with every state of LG ThinQ and SmartThinQ: see [LG air care and vacuums](lg-air-care.md).
+
 [← All cards](../../README.md#the-cards)

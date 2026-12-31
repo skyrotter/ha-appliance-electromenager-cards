@@ -261,6 +261,7 @@ svg{display:block;flex:0 1 calc(130px * var(--illus-scale,1));width:calc(130px *
           <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
         </div>
       </ha-card>`;
+      if (window.applianceLgArt) window.applianceLgArt(this, 'thermo_heater', this._c, root.querySelector('svg')); // LG: drawing in the file of the LG models
       window.applianceBindIllus(this, root.querySelector('svg'), () => this._more(this._c.entity || this._c.entity_power));
       root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => {
         const c = this._c; this._more({ energy: c.entity_energy, power: c.entity_power, mode: c.entity_mode || c.entity, temp: c.entity_temp || c.entity, bottom: c.entity_temp_bottom, room: c.entity_room_temp, target: c.entity_target || c.entity, reserve: c.entity_reserve || c.hot_water_level || c.hot_water_volume, volume: c.hot_water_volume || c.hot_water_level, pump_time: c.entity_pump_time, backup_time: c.entity_backup_time, cycle: c.entity_power, duration: c.entity_power, cycle_kwh: c.entity_energy || c.entity_power }[el.dataset.k]);
@@ -428,6 +429,8 @@ svg{display:block;flex:0 1 calc(130px * var(--illus-scale,1));width:calc(130px *
       badge.textContent = this._t(`mode_${mode}`);
       badge.style.display = c.show_status === false ? 'none' : '';
 
+      if (this._lgOwn) this._lgOwn({ hass: this._hass, c, badge, mode, temp, target, power });
+
       const eu = this._unit(c.entity_energy, 'kWh'), ru = this._unit(c.entity_reserve, '%');
       const V = {
         energy: [c.entity_energy, this._fmt(this._num(c.entity_energy), 2), eu],
@@ -478,7 +481,8 @@ svg{display:block;flex:0 1 calc(130px * var(--illus-scale,1));width:calc(130px *
       this._form.data = this._c;
       this._form.schema = [
         { name: 'name', selector: { text: {} } },
-        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: '', label: 'Ariston Nuos (dessin / drawing)' }, { value: 'atlantic_explorer_v5', label: 'Atlantic Explorer V5 200 L (photo)' }, { value: 'thermor_aeromax_split', label: 'Thermor Aéromax Split (photo)' }] } } },
+        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: '', label: 'Ariston Nuos (dessin / drawing)' }, { value: 'atlantic_explorer_v5', label: 'Atlantic Explorer V5 200 L (photo)' }, { value: 'thermor_aeromax_split', label: 'Thermor Aéromax Split (photo)' }, ...(window.applianceLgForm ? window.applianceLgForm('thermo_heater')[0].selector.select.options.slice(1) : [])] } } },
+        ...(window.applianceLgForm ? window.applianceLgForm('thermo_heater').slice(1) : []),
         { name: 'layout', selector: { select: { mode: 'dropdown', options: [{ value: '', label: 'Auto (photo : vertical) / Auto' }, { value: 'vertical', label: 'Photo pleine largeur, tuiles dessous / Vertical' }, { value: 'side', label: 'Photo à gauche, tuiles à droite / Side by side' }] } } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
