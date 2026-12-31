@@ -19,6 +19,8 @@
  *   /*@i18n <section>*\/{}    that section of every src/i18n/<lang>.json,
  *                             giving { en: {...}, fr: {...}, ... } (substituted
  *                             independently in the main file and in each chunk)
+ *   /*@part <name>*\/         src/cards/parts/<name>.js, pasted into each card that
+ *                             asks for it (drawings shared by a few cards)
  *   /*@part <card> <part>*\/  the lines between "// @begin <part>" and "// @end <part>" of
  *                             src/cards/<card>.js, so that two cards can share one drawing
  *
@@ -65,8 +67,9 @@ const CSS_FILES = [
  * (dist/cards/<name>.js). card-helpers and editor-labels define the
  * window.appliance* helpers the other 56 call, so the loader awaits them
  * first; the rest load in parallel. */
+const PARTS = ["unifi-sense", "unifi-nvr", "unifi-front", "airmax"].map((n) => `cards/parts/${n}.js`);
 const CARD_FILES = [
-  "card-helpers", "editor-labels", "aquarium", "reef-aquarium", "linky", "battery", "deye-pro-b-battery", "solarbank", "ev-charger", "tesla", "robot-vacuum", "robot-mower", "pellet-boiler", "gas-boiler", "water-heat-pump", "air-water-heat-pump", "heat-recovery", "diesel-heater", "oil-furnace", "hydro-fireplace", "wood-stove", "gas-fireplace", "tankless-water-heater", "foot-massager", "jacuzzi", "internet-box", "starlink", "hue-sync-box", "door-sensor", "motion-sensor", "alarm-keypad", "air-quality", "pet-feeder", "portable-ac", "access", "sauna", "pumps", "pool-robot", "ups", "underfloor-heating", "lights", "shutters", "water-meter", "gas-meter", "electric-meter", "trv", "room-climate", "mailbox", "smoke-detector", "smart-lock", "cat-flap", "pet-fountain", "soundbar", "leak-detector", "mini-pc", "nas", "tv-box", "scale", "thermo-heater", "water-valves", "water-softener", "camera", "poe-switch", "raspberry-pi", "water-filter", "irrigation", "led-strip", "star-projector", "perfume-diffuser", "food-recycler", "rain-gauge", "gas-cylinder", "bbq-thermometer", "plant-monitor", "co2-monitor", "litter-box", "barometer", "anemometer", "weather-station", "energy-monitor", "kitchen-timer", "oven-hob", "weather", "chicken-coop", "solar-house", "htpc", "humidifier", "fan-heater", "heated-blanket", "simple-switch", "inflatable-spa", "heat-meter", "poubelle", "picker", "zigbee-coordinator", "gateway", "wall-tablet", "breezer", "video-doorbell", "toothbrush", "laser-engraver",
+  "card-helpers", "editor-labels", "aquarium", "reef-aquarium", "linky", "battery", "deye-pro-b-battery", "solarbank", "ev-charger", "tesla", "robot-vacuum", "robot-mower", "pellet-boiler", "gas-boiler", "water-heat-pump", "air-water-heat-pump", "heat-recovery", "diesel-heater", "oil-furnace", "hydro-fireplace", "wood-stove", "gas-fireplace", "tankless-water-heater", "foot-massager", "jacuzzi", "internet-box", "starlink", "hue-sync-box", "door-sensor", "motion-sensor", "alarm-keypad", "air-quality", "pet-feeder", "portable-ac", "access", "sauna", "pumps", "pool-robot", "ups", "underfloor-heating", "lights", "shutters", "water-meter", "gas-meter", "electric-meter", "trv", "room-climate", "mailbox", "smoke-detector", "smart-lock", "door-access", "cat-flap", "pet-fountain", "soundbar", "leak-detector", "siren", "alarm-device", "mini-pc", "nas", "tv-box", "scale", "thermo-heater", "water-valves", "water-softener", "camera", "poe-switch", "raspberry-pi", "water-filter", "irrigation", "led-strip", "star-projector", "perfume-diffuser", "food-recycler", "rain-gauge", "gas-cylinder", "bbq-thermometer", "plant-monitor", "co2-monitor", "litter-box", "barometer", "anemometer", "weather-station", "energy-monitor", "kitchen-timer", "oven-hob", "weather", "chicken-coop", "solar-house", "htpc", "humidifier", "fan-heater", "heated-blanket", "simple-switch", "inflatable-spa", "heat-meter", "poubelle", "picker", "zigbee-coordinator", "gateway", "wall-tablet", "breezer", "video-doorbell", "toothbrush", "laser-engraver",
 ].map((n) => `cards/${n}.js`);
 
 const read = (p) => fs.readFileSync(p, "utf8").replace(/\r\n/g, "\n");
@@ -83,7 +86,7 @@ const warn = (msg) => { warnings++; console.warn(`warning: ${msg}`); };
 
 // Every source file must be listed, so nothing is silently left out
 const lazyFiles = (name) => fs.readdirSync(path.join(SRC, "lazy", name)).sort().map((f) => `lazy/${name}/${f}`);
-const listed = new Set(["header.js", ...CORE_FILES.flatMap(expand), ...CSS_FILES, ...CARD_FILES, ...fs.readdirSync(path.join(SRC, "lazy")).flatMap(lazyFiles)]);
+const listed = new Set(["header.js", ...CORE_FILES.flatMap(expand), ...PARTS, ...CSS_FILES, ...CARD_FILES, ...fs.readdirSync(path.join(SRC, "lazy")).flatMap(lazyFiles)]);
 const walk = (dir) => fs.readdirSync(path.join(SRC, dir), { withFileTypes: true }).flatMap((e) =>
   e.isDirectory() ? walk(`${dir}${e.name}/`) : [`${dir}${e.name}`]);
 // fichier oublié : erreur bloquante (build et --check), sinon il manquerait en silence dans dist/
@@ -153,8 +156,8 @@ core = core.replace(/\/\*@lazy ([\w-]+)\*\/''/g, (_, n) => {
 const chunkNames = CARD_FILES.map((f) => path.basename(f, ".js"));
 // /*@asset nom*/{} : insère src/assets/<nom>.json tel quel (photos détourées en base64 pour les cartes en photo)
 const substituteAssets = (text) => text.replace(/\/\*@asset ([\w-]+)\*\/\{\}/g, (_, n) => fs.readFileSync(path.join(SRC, "assets", `${n}.json`), "utf8").trim());
-// /*@part card part*/: lines shared by two cards, kept in one of them (the Raspberry Pi boards, also used by the Mini PC card)
-const substituteParts = (text) => text.replace(/\/\*@part ([\w-]+) ([\w-]+)\*\//g, (_, card, part) => {
+// /*@part name*/: src/cards/parts/<name>.js. /*@part card part*/: lines shared by two cards, kept in one of them (the Raspberry Pi boards, also used by the Mini PC card)
+const substituteParts = (text) => text.replace(/^[ \t]*\/\*@part ([\w-]+)\*\/$/gm, (_, n) => load(`cards/parts/${n}.js`).trimEnd()).replace(/\/\*@part ([\w-]+) ([\w-]+)\*\//g, (_, card, part) => {
   const found = [...load(`cards/${card}.js`).matchAll(new RegExp(`// @begin ${part}\\n([\\s\\S]*?)\\n[ \\t]*// @end ${part}\\n`, "g"))].map((m) => m[1]);
   if (!found.length) throw new Error(`part "${part}" not found in src/cards/${card}.js`);
   return found.join("\n");

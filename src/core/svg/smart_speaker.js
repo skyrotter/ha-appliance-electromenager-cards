@@ -153,12 +153,14 @@ const SPK_GEO = {
 const SPK_FINISH = {
   devialet_phantom: ["white", "black"], devialet_phantom_reactor: ["white", "black"], devialet_phantom_i: ["white", "black"],
   devialet_phantom_ii: ["white", "black"], devialet_phantom_ultimate: ["white", "black"],
+  unifi_poweramp: ["white", "black"], unifi_audio_port: ["white", "black"], // Ubiquiti: drawings, see UNIFI_SPK
   nest_mini: ["chalk", "charcoal", "coral", "sky"], homepod: ["midnight", "white"], homepod_mini: ["white", "pink", "green", "blue", "midnight", "yellow"],
 };
 const SPK_MODELS = [...Object.keys(SPK_GEO).filter((k) => !k.includes("__")), ...Object.keys(SPK_FINISH)];
 // modèle : option model (ou style), sinon deviné depuis l'entité (sonos, nest / google, homepod, devialet), sinon Echo Dot
 function spkModel(c) {
   const raw = String((c && (c.model || c.style)) || "").toLowerCase().replace(/[\s-]+/g, "_");
+  if (UNIFI_ALIAS[raw.replace(/^unifi_|_/g, "")]) return UNIFI_ALIAS[raw.replace(/^unifi_|_/g, "")];
   if (SPK_MODELS.includes(raw)) return raw;
   if (SPK_GEO[`echo_${raw}`]) return `echo_${raw}`;
   const e = String((c && c.entity) || "").toLowerCase();
@@ -175,7 +177,81 @@ function spkKey(c, md) {
   return `${md}__${fins.includes(f) ? f : fins[0]}`;
 }
 const spkBrand = (md) => (md.startsWith("homepod") ? "apple" : md.split("_")[0]);
+/* UniFi PowerAmp (217 × 63.7 mm, aluminium knob of 51 mm with a round screen in it and a ring of light behind it) and UniFi PoE Audio Port (109 × 40.5 mm, one light),
+   from the front. Above the PowerAmp: its own screen, larger; above the Audio Port, which has no screen: the volume ring. Around them four marks (announcement, zone,
+   broadcast source, administrator lock). States of the community integration UniFi Play (willbeeching/ha-unifiplay) */
+const UNIFI_ALIAS = { poweramp: "unifi_poweramp", uplamp: "unifi_poweramp", audioport: "unifi_audio_port", uplport: "unifi_audio_port", upldevice: "unifi_audio_port" };
+// size [width, height of the body, height with the foot], radius of the upright edges, inset of the foot; scale: units per mm; y: top of the device; dial: place and radius of the picture above
+const UNIFI_SPK = {
+  unifi_poweramp: { label: "UniFi PowerAmp", size: [217, 57, 63.7], r: 20, inset: 12.2, scale: .525, y: 82, dial: [60, 41, 27] },
+  unifi_audio_port: { label: "UniFi Audio Port", size: [109, 37.1, 40.5], r: 22, inset: 11, scale: .96, y: 78, dial: [60, 39, 23] },
+};
+// colours: see applianceFront
+const UNIFI_SPK_COL = {
+  unifi_poweramp__white: { col: ["#f5f8f9", ["#cbd1d1", "#e4e8e9"], ["#c3c9c8", "#e1e5e6"]], foot: ["#d4d7d6", "#cfd2d1"], rim: ["#fff", .8], shade: [.12, .03] }, unifi_poweramp__black: { col: ["#424544", ["#2b2c2c", "#383a3a"], ["#292a2a", "#363838"]], foot: ["#424444", "#4a4b4b"], rim: ["#7b7f7e", .6], shade: [.03, .08] },
+  unifi_audio_port__white: { col: ["#eff3f4", ["#c9cdcd", "#e0e4e5"], ["#b6bbb9", "#dadedd"]], foot: ["#b9bdbc", "#c8cbca"], rim: ["#fff", .8], shade: [.12, .02] }, unifi_audio_port__black: { col: ["#454846", ["#303131", "#3c3e3d"], ["#2d2e2e", "#393b3a"]], foot: ["#383a39", "#262727"], rim: ["#7b7f7e", .6], shade: [.03, .06] },
+};
+// marks: [option, x, y, symbol when on, symbol when off]; the lock sensor of Home Assistant is « on » when it is open
+const UNIFI_SPK_MARK = [
+  ["announcing", 13, 26, "M-4.6 -1.6V1.6H-2.2L2.4 4.6V-4.6L-2.2 -1.6ZM4.6 -2.2Q6 0 4.6 2.2"], ["in_zone", 13, 54, "M-1 2.6L-2.6 4.2A2.5 2.5 0 0 1 -6 .8L-3.4 -1.8A2.5 2.5 0 0 1 0 -1.8M1 -2.6L2.6 -4.2A2.5 2.5 0 0 1 6 -.8L3.4 1.8A2.5 2.5 0 0 1 0 1.8"],
+  ["admin_lock", 107, 26, "M-3.8 -.6H3.8V4.8H-3.8ZM-2.4 -.6V-2.6A2.4 2.4 0 0 1 2.3 -3.4", "M-3.8 -.6H3.8V4.8H-3.8ZM-2.4 -.6V-2.6A2.4 2.4 0 0 1 2.4 -2.6V-.6"], ["zone_broadcast", 107, 54, "M0 -.2V.2M-2.6 -2.6A3.7 3.7 0 0 0 -2.6 2.6M2.6 -2.6A3.7 3.7 0 0 1 2.6 2.6M-4.8 -4.6A6.7 6.7 0 0 0 -4.8 4.6M4.8 -4.6A6.7 6.7 0 0 1 4.8 4.6"],
+];
+const UNIFI_SPK_STATE = { idle: "M-4.4 5.4A2.6 2.2 0 1 1 -1.9 3.4V-7.4L6 -9V3.8M3.5 5.8A2.6 2.2 0 1 1 6 3.8", paused: "M-3.4 -6.4V6.4M3.4 -6.4V6.4", muted: "M-8 -2.8V2.8H-4.6L.6 7V-7L-4.6 -2.8ZM4 -3L9 3M9 -3L4 3", off: "M0 -8.4V-1.4M-4.6 -5.4A7 7 0 1 0 4.6 -5.4", unavailable: "M0 -8A8 8 0 1 0 .1 -8ZM-5.4 5.4L5.4 -5.4", unknown: "M-4 -4A4 4 0 1 1 0 1.4V3M0 7.6V7.7" };
+// the device itself; card-helpers.js has its shape, so it can come a moment later than the rest of the card (see unifiSpkShow)
+function unifiSpkBody(md, finish, id) {
+  if (!window.applianceFront) return "";
+  const g = UNIFI_SPK[md], [W, , F] = g.size, C = W / 2, k = g.scale, dark = finish === "black", X = 60 - C * k, at = (x, y) => `${+(X + x * k).toFixed(1)},${+(g.y + y * k).toFixed(1)}`;
+  const box = window.applianceFront(`${id}b`, { ...g, dip: .5, ...UNIFI_SPK_COL[`${md}__${finish}`] });
+  // knob: ring of light behind it, metal rim, black dome with the screen in it
+  const front = W > 200 ? `<g transform="translate(${C} 28.9)"><ellipse cx="1" cy="4" rx="31" ry="25" fill="#000" opacity="${dark ? .3 : .16}" style="filter:blur(4px)"/><circle class="ledglow" r="27.6"/><circle class="led us-ring" r="26"/>
+<linearGradient id="${id}bk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9ebec"/><stop offset=".12" stop-color="#77797b"/><stop offset=".5" stop-color="#4a4c4e"/><stop offset=".85" stop-color="#a6a9ab"/><stop offset="1" stop-color="#eef0f1"/></linearGradient><linearGradient id="${id}bd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9b9d9f"/><stop offset=".07" stop-color="#3f4143"/><stop offset=".16" stop-color="#141517"/><stop offset=".78" stop-color="#0c0d0e"/><stop offset=".93" stop-color="#46484a"/><stop offset="1" stop-color="#6e7173"/></linearGradient>
+<circle r="25.6" fill="url(#${id}bk)"/><circle r="24.8" fill="url(#${id}bd)"/><g class="us-scr" transform="scale(${(20.6 / 26.4).toFixed(3)})">${unifiSpkScreen(id + "s")}</g><path d="M-21.5 -8A23 23 0 0 1 14 -18.2Q-6 -13 -21.5 -8Z" fill="#fff" opacity=".08"/></g>`
+    : `<g transform="translate(${C} 18.5)"><circle class="ledglow" r="1.9"/><circle r="1.25" fill="${dark ? "#1c1d1d" : "#c5c9cb"}"/><circle class="led" r="1"/></g>`;
+  return `<ellipse cx="60" cy="${+(g.y + F * k).toFixed(1)}" rx="${+(C * k - 1).toFixed(1)}" ry="2.6" fill="#000" opacity=".26" style="filter:blur(2px)"/><ellipse cx="60" cy="${+(g.y + F * k).toFixed(1)}" rx="${+((C - g.inset) * k).toFixed(1)}" ry=".9" fill="#000" opacity=".5" style="filter:blur(.6px)"/><g transform="translate(${+X.toFixed(2)} ${g.y}) scale(${k})"><g class="us-body">${box}</g>${front}</g><g class="us-chip" data-at="${at(W - 9, 6)},${at(9, 6)},.8"></g>`;
+}
+// what the round screen of the PowerAmp shows, around 0,0 with a radius of 26.4: volume ring, then what plays
+const unifiSpkEq = (by, k) => `<g class="us-eq">${[7, 12, 9, 5].map((h, i) => `<rect x="${+((i - 2) * 4 * k + .7 * k).toFixed(2)}" y="${+(by - h * k).toFixed(2)}" width="${+(2.6 * k).toFixed(2)}" height="${+(h * k).toFixed(2)}" rx="${.8 * k}" style="animation-delay:-${i * .23}s"/>`).join("")}</g>`;
+const unifiSpkDial = (r) => `<circle class="us-vol" r="${r}" pathLength="100" transform="rotate(135)" stroke-dasharray="75 100"/><circle class="us-vol on" r="${r}" pathLength="100" transform="rotate(135)"/>`;
+const unifiSpkScreen = (id) => `<radialGradient id="${id}" cy=".95" r=".9"><stop offset="0" stop-color="#1b4c94"/><stop offset=".55" stop-color="#0d1a33"/><stop offset="1" stop-color="#07090f"/></radialGradient><circle r="26.4" fill="#090b10"/><circle class="us-lit" r="24.6" style="fill:url(#${id})"/>${unifiSpkDial(20.6)}${unifiSpkEq(7, 1.5)}<g transform="scale(1.3)"><path class="us-sym"/></g>`;
+function unifiSpkSvg(md, finish) {
+  const g = UNIFI_SPK[md], [cx, cy, r] = g.dial, amp = g.size[0] > 200;
+  return `<style class="us-css"></style><defs>${DEFS}</defs>
+<g class="spk spk-unifi m-${md} f-${finish}"><rect x="3" y="4" width="114" height="134" fill="none"/>
+<g class="us-dev" data-id="ID-">${unifiSpkBody(md, finish, "ID-")}</g>
+<g class="sp-waves"><circle cx="${cx}" cy="${cy}" r="${r}"/><circle cx="${cx}" cy="${cy}" r="${r}" style="animation-delay:.8s"/></g>
+${amp ? `<g transform="translate(${cx} ${cy}) scale(${+((r - 1) / 26.4).toFixed(3)})"><circle class="ledglow" r="28"/><circle class="led us-ring" r="28.1"/><circle r="27.6" fill="#c9ccce"/><circle r="27" fill="#4b4e50"/><g class="us-scr">${unifiSpkScreen("ID-us")}</g><path d="M-21 -9A23 23 0 0 1 14 -18Q-6 -12 -21 -9Z" fill="#fff" opacity=".08"/></g>`
+    : `<g class="us-flat" transform="translate(${cx} ${cy})"><circle class="us-dial" r="${r}"/>${unifiSpkDial(r)}${unifiSpkEq(6, 1.25)}<g transform="scale(1.1)"><path class="us-sym"/></g></g>`}
+${UNIFI_SPK_MARK.map(([k, mx, my]) => `<g class="us-mark" data-k="${k}" transform="translate(${mx} ${my})"><title></title><circle r="9.4"/><path/></g>`).join("")}</g>`;
+}
+// state of a UniFi speaker: { key (UniFi state), sym (what plays), text } and its look
+function unifiSpkShow(hass, c, m, wrap) {
+  const UF = window.applianceUnifi; if (!UF) return "";
+  // the card can be drawn before card-helpers.js is there: its styles and its two symbols are added here
+  const dev = wrap.querySelector(".us-dev"); if (!dev.firstChild) dev.innerHTML = unifiSpkBody(spkModel(c), spkKey(c, spkModel(c)).split("__")[1], dev.dataset.id);
+  const chip = wrap.querySelector(".us-chip"); if (!chip.firstChild) { chip.innerHTML = UF.chip(...chip.dataset.at.split(",").map(Number)); wrap.querySelector(".us-css").textContent = UF.css + ".us-fail .ufnew{display:inline}.us-fail .ufnew circle{fill:var(--appliance-alert-color,#db4437)}"; } // firmware failed: here, the styles of the core are in a layer and lose against these
+  const st = (id) => (id ? hass.states[id] : undefined), low = (id) => String(st(id)?.state ?? (id ? "unavailable" : "")).toLowerCase(), raw = low(c.entity);
+  // the media player is « off » when the console has lost the device, the connectivity sensor when its own link is down
+  const link = ["unavailable", "unknown"].includes(raw) ? raw : raw === "off" || low(c.connectivity) === "off" ? "disconnected" : "connected", fw = low(c.upgrade_status);
+  let key = UF.key({ state: link }, st(c.restart_button));
+  if (key === "connected" && /upgrad|updat|download|install|progress|flash|writ/.test(fw) && !/available|success|complete|done|fail|error|up.?to.?date/.test(fw)) key = "upgrading";
+  wrap.classList.add("uf"); UF.show(wrap, key); wrap.classList.toggle("fwnew", /available|pending|ready/.test(fw)); wrap.classList.toggle("us-fail", /fail|error/.test(fw));
+  // light: its brightness (0 = off) and its colour are a number and a text of the integration
+  const lb = st(c.led_brightness) ? parseFloat(st(c.led_brightness).state) : NaN, hex = /^#?([0-9a-f]{6})$/i.exec(String(st(c.led_color)?.state || ""));
+  UF.led(wrap, isNaN(lb) && !hex ? undefined : { state: lb === 0 ? "off" : "on", attributes: { ...(isNaN(lb) ? {} : { brightness: lb * 2.55 }), ...(hex ? { rgb_color: [0, 2, 4].map((i) => parseInt(hex[1].slice(i, i + 2), 16)) } : {}) } });
+  const sym = link !== "connected" ? (link === "disconnected" ? "off" : link) : m.status === "standby" ? "off" : m.muted ? "muted" : m.status;
+  wrap.classList.toggle("us-play", sym === "playing"); wrap.classList.toggle("us-stop", link !== "connected"); wrap.classList.toggle("us-mute", !!m.muted && link === "connected");
+  wrap.querySelectorAll(".us-sym").forEach((p) => p.setAttribute("d", UNIFI_SPK_STATE[sym] || ""));
+  wrap.querySelectorAll(".us-vol.on").forEach((p) => p.setAttribute("stroke-dasharray", `${(75 * Math.max(0, Math.min(1, m.vol || 0))).toFixed(1)} 100`));
+  UNIFI_SPK_MARK.forEach(([k, , , a, b]) => {
+    const g = wrap.querySelector(`.us-mark[data-k="${k}"]`), v = low(c[k]), s = st(c[k]);
+    g.setAttribute("class", `us-mark ${!c[k] ? "none" : ["on", "off", "unknown"].includes(v) ? v : "gone"} k-${k}`);
+    g.querySelector("path").setAttribute("d", v === "unknown" ? "M-2.2 -2.4A2.3 2.3 0 1 1 0 .8V1.6M0 4.4V4.5" : c[k] && !["on", "off"].includes(v) ? "M-4 4L4 -4" : v === "off" && b ? b : a);
+    g.querySelector("title").textContent = s ? `${s.attributes.friendly_name || c[k]}: ${hass.formatEntityState ? hass.formatEntityState(s) : s.state}` : "";
+  });
+  return key === "connected" ? "" : UF.t(lang(hass), key === "disconnected" ? "offline" : key) || "";
+}
 SVG.smart_speaker = (c) => {
+  if (UNIFI_SPK[spkModel(c)]) { const k = spkKey(c, spkModel(c)).split("__"); return unifiSpkSvg(k[0], k[1]); }
   const md = spkModel(c), key = spkKey(c, md), g = SPK_GEO[key], br = spkBrand(md);
   // photo posée en bas de la zone 112 × 124, centrée
   const s = Math.min(112 / g.w, 124 / g.h), W = g.w * s, H = g.h * s, x0 = 60 - W / 2, y0 = 134 - H;

@@ -50,6 +50,396 @@
     return cols.map((b, i) => [0, 1, 2, 3, 4].filter((y) => b & (1 << (4 - y))).map((y) => `<circle cx="${(x0 + i * p).toFixed(1)}" cy="${(y0 + y * p).toFixed(1)}" r="${r}"/>`).join('')).join('');
   };
 
+  /* UniFi (Ubiquiti): one drawing per shape, then one line per product (UNIFI below). Sizes in mm from Ubiquiti's data sheets, drawn at 2 units per mm.
+     uf: also reads the device states of Home Assistant's UniFi Network integration. */
+  const UFC = { // cases: face from the top left to the bottom right, outline, strength of the highlight, colour of an unlit light
+    white: { f: ['#ffffff', '#f4f5f7', '#dfe3e7', '#c3c9d0'], l: '#b3bac2', hi: .8, off: '#bcc3cc' },
+    black: { f: ['#4a4b4d', '#38393b', '#2c2d2f', '#1c1d1f'], l: '#141516', hi: .16, off: '#1b1c1e' },
+  };
+  const ufGrad = (c, r = .78) => `<radialGradient id="ib-ufdisc" cx=".42" cy=".3" r="${r}">${[0, .55, .85, 1].map((o, i) => `<stop offset="${o}" stop-color="${c.f[i]}"/>`).join('')}</radialGradient>`;
+  const ufBox = (W, H, hmax = 132, wmax = 176) => { const k = Math.min(hmax / H, wmax / W), w = W * k, h = H * k; return { pw: W, ph: H, box: [150 - w / 2, 171.3 - h, w, h], wave: [150, 168.3 - h], img: null, uf: true }; };
+  // outline with soft corners: r at the top, rb at the bottom, b = how far the sides bulge
+  const ufPath = (x, y, w, h, r, rb = r, b = 0) => `M${x + r} ${y}Q${x + w / 2} ${y - b} ${x + w - r} ${y}c${r * .58} 0 ${r} ${r * .42} ${r} ${r}Q${x + w + b} ${y + h / 2} ${x + w} ${y + h - rb}c0 ${rb * .58} ${-rb * .42} ${rb} ${-rb} ${rb}Q${x + w / 2} ${y + h + b} ${x + rb} ${y + h}c${-rb * .58} 0 ${-rb} ${-rb * .42} ${-rb} ${-rb}Q${x - b} ${y + h / 2} ${x} ${y + r}c0 ${-r * .58} ${r * .42} ${-r} ${r} ${-r}Z`;
+  const ring = (cx, cy, r) => `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
+  const ufLed = (glow, light) => `<path class="ledglow bt" fill-rule="evenodd" d="${glow}"/><path class="led bt breath" fill-rule="evenodd" d="${light}"/>`;
+  // flat plate with a small light [x, y, width, height]. lip: the face of the In-Wall and Mesh Pro cases folds over at the top
+  const ufPlate = (label, w, h, r, light, { rb = r, lip, hmax, c = UFC.white } = {}) => {
+    const W = w * 2, H = h * 2, [x, y, lw, lh] = light.map((v) => v * 2), g = Math.max(8, lh * 2.6);
+    const lamp = (cls, q, fill = '') => `<rect class="${cls}" x="${W / 2 + x - lw / 2 - q}" y="${y - lh / 2 - q}" width="${lw + 2 * q}" height="${lh + 2 * q}" rx="${lh / 2 + q}"${fill}/>`;
+    return { label, ...ufBox(W, H + 6, hmax), led: lamp('ledglow bt', g) + lamp('led bt breath', 0),
+      svg: `<defs><linearGradient id="ib-ufiw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c.f[0]}"/><stop offset=".55" stop-color="${c.f[1]}"/><stop offset="1" stop-color="${c.f[2]}"/></linearGradient></defs>
+        <path d="${ufPath(2, 7, W - 4, H - 2, r * 2, rb * 2)}" fill="#98a0aa"/><path d="${ufPath(1, 1, W - 2, H - 2, r * 2, rb * 2)}" fill="url(#ib-ufiw)" stroke="${c.l}" stroke-width="1.6"/>
+        ${lip ? `<path d="M3 ${W * .055} H${W - 3}" stroke="#c9ced5" stroke-width="2.2"/><path d="M8 ${W * .028} H${W - 8}" stroke="#fff" stroke-width="${W * .035}" stroke-linecap="round"/><path d="M3 ${W * .06} V${H - rb * 2} M${W - 3} ${W * .06} V${H - rb * 2}" stroke="#a5adb6" stroke-width="3" opacity=".7"/>`
+    : `<path d="M${W * .05} ${H * .8} V${r * 2} Q${W * .05} ${W * .05} ${r * 2} ${W * .05} H${W * .72}" fill="none" stroke="#fff" stroke-width="${W * .02}" stroke-linecap="round" opacity="${c.hi}"/>`}
+        ${lamp('', 0, ` fill="${UFC.white.off}"`)}` };
+  };
+  // the models below are drawn in millimetres. Their light [y, width, height] is a little larger than the real one, which would be lost on a phone
+  const ufSmall = (w, [y, lw, lh, k = 1]) => { const lamp = (c, q, b) => `<rect class="${c}" style="filter:${b}" x="${w / 2 - lw / 2 - q}" y="${y - lh / 2 - q}" width="${lw + 2 * q}" height="${lh + 2 * q}" rx="${lh / 2 + q}"/>`; return { led: lamp('ledglow bt', 1.7 * k, `blur(${1.3 * k}px)`) + lamp('led bt breath', 0, 'none'), off: lamp('', 0, 'none').replace('class=""', 'fill="#cfd4d9"') }; };
+  const ufStops = (a) => a.map(([o, c, q]) => `<stop offset="${o}" stop-color="${c}"${q === undefined ? '' : ` stop-opacity="${q}"`}/>`).join('');
+  // In-Wall cases: a white face that folds over at the top, in a steel frame t wide which turns in at the top corners. rb: bottom corners, bend: [height, thickness] of the reflection on the fold, c: face at the edges and in the middle
+  const ufWall = (label, w, h, t, rb, bend, light, c, hmax) => {
+    const lamp = ufSmall(w, light), [by, bt] = bend, q = rb - t;
+    const steel = `M0 4.6C0 2.2 .3 0 1.3 0H${w - 1.3}C${w - .3} 0 ${w} 2.2 ${w} 4.6V${h - rb}C${w} ${h - rb * .42} ${w - rb * .42} ${h} ${w - rb} ${h}H${rb}C${rb * .42} ${h} 0 ${h - rb * .42} 0 ${h - rb}Z`;
+    const face = `M${w - t - .9} 0C${w - t - .2} .7 ${w - t} 2.6 ${w - t} 4.8V${h - rb}C${w - t} ${h - t - q * .42} ${w - t - q * .42} ${h - t} ${w - rb} ${h - t}H${rb}C${t + q * .42} ${h - t} ${t} ${h - t - q * .42} ${t} ${h - rb}V4.8C${t} 2.6 ${t + .2} .7 ${t + .9} 0`; // open along the top: no line there
+    return { label, ...ufBox(w, h, hmax), led: lamp.led,
+      svg: `<defs><linearGradient id="ib-ufws" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${h}">${ufStops([[0, '#58595b'], [1.5 / h, '#77797b'], [2.6 / h, '#eceded'], [3.2 / h, '#ffffff'], [4.2 / h, '#ffffff'], [5.2 / h, '#b4b5b8'], [.8, '#bfc0c3'], [.94, '#cbccce'], [1, '#d2d3d5']])}</linearGradient><linearGradient id="ib-ufiw" x1="0" y1="0" x2="1" y2="0">${ufStops([[0, c[0]], [.05, c[1]], [.3, c[2]], [.7, c[2]], [.95, c[1]], [1, c[0]]])}</linearGradient><linearGradient id="ib-ufwf" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${h}">${ufStops([[0, '#c9cbce', .8], [.5 / h, '#fff', .35], [(by - bt - 1.2) / h, '#fff', .3], [(by - bt / 2) / h, '#fff', 1], [(by + bt / 2) / h, '#fff', 1], [(by + bt / 2 + .3) / h, '#fff', .45], [(by + 3) / h, '#fff', 0], [.6, '#8b9097', 0], [.96, '#8b9097', .06], [1, '#8b9097', .16]])}</linearGradient></defs>
+        <path d="${steel}" fill="url(#ib-ufws)" stroke="#8a8c8f" stroke-width=".3"/><path d="${face}" fill="url(#ib-ufiw)"/><path d="${face}" fill="url(#ib-ufwf)" stroke="#898b8e" stroke-width=".35"/>${lamp.off}` };
+  };
+  // smooth plastic cases without a frame. body: outline, sh: [thickness, blur, move, strength] of the shade along the edge, more: what lies on the case
+  const ufSoft = (label, w, h, body, light, c, sh, hmax, more = '') => { const lamp = ufSmall(w, light), [st, bl, mv, op] = sh;
+    return { label, ...ufBox(w, h, hmax), led: lamp.led,
+      svg: `<defs><linearGradient id="ib-ufiw" x1="0" y1="0" x2=".25" y2="1">${ufStops([[0, c[0]], [.45, c[1]], [1, c[2]]])}</linearGradient><clipPath id="ib-ufwc"><path d="${body}"/></clipPath><filter id="ib-ufwb" filterUnits="userSpaceOnUse" x="-20" y="-20" width="${w + 40}" height="${h + 40}"><feGaussianBlur stdDeviation="${bl}"/></filter></defs>
+        <path d="${body}" fill="url(#ib-ufiw)"/><g clip-path="url(#ib-ufwc)">${more}<path d="${body}" transform="translate(${-mv} ${-mv})" fill="none" stroke="#7d8583" stroke-width="${st}" opacity="${op}" filter="url(#ib-ufwb)"/></g><path d="${body}" fill="none" stroke="#aeb4b7" stroke-width=".4"/>${lamp.off}` }; };
+  // corners that start softly, as on the U7 In-Wall and U7 Pro XG Wall
+  const ufEase = (w, h, r) => { const a = r * .4; return `M${r} 0H${w - r}C${w - a} 0 ${w} ${a} ${w} ${r}V${h - r}C${w} ${h - a} ${w - a} ${h} ${w - r} ${h}H${r}C${a} ${h} 0 ${h - a} 0 ${h - r}V${r}C0 ${a} ${a} 0 ${r} 0Z`; };
+  // U7 Outdoor and U7 Pro Outdoor: the same case (170 × 208 mm) seen from the front. The rear shell shows as a low step along the top
+  const UOUT = ufSoft('UniFi U7 Outdoor', 170, 208, 'M0 39C0 19 7.5 7.6 20.4 2.9L22 2.6C27 .8 34 0 43 0H127C136 0 143 .8 148 2.6L149.6 2.9C162.5 7.6 170 19 170 39V170C170 195 157 208 135 208H35C13 208 0 195 0 170Z', [169, 3.8, 3.8], ['#f0f2f2', '#edefef', '#eaecec'], [8, 4.6, 3.2, .4], 132,
+    '<path d="M24 22C32 15 44 13.5 60 13.5H110C126 13.5 138 15 146 22" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".9" filter="url(#ib-ufwb)"/><path d="M20.4 2.9C28 6 38 5 47 .3M149.6 2.9C142 6 132 5 123 .3" fill="none" stroke="#c9cecf" stroke-width=".5" opacity=".45"/>');
+  // Mesh Pro cases (181.2 × 343.2 mm): flat, rounded over at the top and the bottom. c: face at the left edge, in the middle and at the right edge, hi: reflection at the top
+  const ufSlab = (label, c, hi, y) => { const w = 181.2, h = 343.2, lamp = ufSmall(w, [y, 21, 4, 2]), body = 'M0 8.5C0 3.6 1.6 0 6 0H175.2C179.6 0 181.2 3.6 181.2 8.5V334.7C181.2 339.6 179.6 343.2 175.2 343.2H6C1.6 343.2 0 339.6 0 334.7Z';
+    return { label, ...ufBox(w, h), led: lamp.led,
+      svg: `<defs><linearGradient id="ib-ufiw" x1="0" y1="0" x2="1" y2="0">${ufStops([[0, c[0]], [.016, c[0]], [.04, c[1]], [.955, c[1]], [.985, c[2]], [1, c[2]]])}</linearGradient><linearGradient id="ib-ufwf" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${h}">${ufStops([[0, '#aeb3b3', .5], [.008, '#fff', hi * .3], [.027, '#fff', hi * .7], [.031, '#fff', hi], [.034, '#fff', hi * .6], [.042, '#fff', 0], [.945, '#757a7c', 0], [.965, '#757a7c', .12], [.985, '#757a7c', .34], [1, '#6a6f71', .6]])}</linearGradient></defs>
+        <path d="${body}" fill="url(#ib-ufiw)"/><path d="${body}" fill="url(#ib-ufwf)" stroke="#aeb4b7" stroke-width=".9"/>${lamp.off}` }; };
+  /* Cases with a ring of light around their edge. On the BaseStation XG it is on the front, on the others it sits just behind the edge, on the side or towards the wall: the card lights the edge itself.
+     p(i): outline moved in by i mm, u: millimetres for one unit of the card, box: size with what stands below the case */
+  const ufRing = (label, w, h, p, u, c, sh, { H = h, foot = '', hmax, rim = '#c3c9ce', dark = '#777d80' } = {}) => { const t = 1.7 * u;
+    return { label, ...ufBox(w, H, hmax), led: ['ledglow bt', 'led bt breath'].map((k, i) => `<path class="${k}" style="filter:${i ? 'none' : `blur(${(1.1 * u).toFixed(2)}px)`}" fill-rule="evenodd" d="${i ? p(.3 * u) + p(t) : p(1.7 * u) + p(3 * u)}"/>`).join(''),
+      svg: `<defs><linearGradient id="ib-ufiw" x1=".15" y1="0" x2=".5" y2="1">${ufStops([[0, c[0]], [.5, c[1]], [1, c[2]]])}</linearGradient><clipPath id="ib-ufwc"><path d="${p(t)}"/></clipPath><filter id="ib-ufwb" filterUnits="userSpaceOnUse" x="-20" y="-20" width="${w + 40}" height="${h + 40}"><feGaussianBlur stdDeviation="${sh[1]}"/></filter></defs>${foot}
+        <path d="${p(0)}" fill="${rim}"/><path d="${p(t)}" fill="url(#ib-ufiw)"/><g clip-path="url(#ib-ufwc)"><path d="${p(t)}" transform="translate(-${sh[2]} -${sh[2]})" fill="none" stroke="${dark}" stroke-width="${sh[0]}" opacity="${sh[3]}" filter="url(#ib-ufwb)"/></g>` }; };
+  /* Ceiling discs, d mm across, straight from below. All are drawn to the same scale. The ring of light runs from ri to ro (radius, mm).
+     On most of them it is a groove around the middle, brightest along its inner edge; on the XG and XGS (flat) it lies level with the face.
+     t: [face from the left to the right (or from the top on the flat ones), shade towards the bottom, middle, groove or ring without light, outline] */
+  const DISC = {
+    satin: { x: [[0, '#f8f9f9'], [.12, '#f4f4f5'], [.24, '#ececed'], [.36, '#e4e4e5'], [.48, '#dfdfe0'], [.58, '#e0e0e1'], [.7, '#e7e7e8'], [.84, '#f1f1f2'], [1, '#f9f9f9']], sh: .27, mid: ['#e1e1e2', '#d9d9da'], off: ['#bdc1c5', '#e0e3e5'], l: '#bfc4c8' },
+    white: { r: [[0, '#fdfefe'], [.45, '#f9fbfb'], [.75, '#eff2f2'], [1, '#e0e4e4']], sh: .17, mid: ['#fdfefe', '#f8fafb'], off: ['#c3c9cf', '#e6eaed'], l: '#bcc2c5' },
+    flat: { y: [[0, '#f4f5f6'], [.1, '#eaecee'], [.3, '#e5e7e9'], [.7, '#e7e9eb'], [.86, '#e5e7e9'], [1, '#dbdee0']], off: ['#c6cbd0', '#c6cbd0'], l: '#b9bfc4' },
+    black: { y: [[0, '#5a5b5b'], [.06, '#464747'], [.22, '#3a3b3b'], [.7, '#363737'], [1, '#2c2c2d']], off: ['#232425', '#232425'], l: '#606263' },
+  };
+  const ufDome = (label, d, ri, ro, tone) => { const c = DISC[tone], r = d / 2, g = ro - ri, lit = (k, q, a, b) => `<path class="${k}" style="filter:${q}" fill-rule="evenodd" d="${ring(r, r, b) + ring(r, r, a)}"/>`;
+    return { label, ...ufBox(d, d, 132 * d / 206), led: c.y ? lit('ledglow bt', 'blur(1.3px);fill-opacity:.6', ri - 1.3, ro + 1.3) + lit('led bt breath', 'none', ri - .2, ro + .2) : lit('ledglow bt', 'blur(.8px);fill-opacity:.5', ri + .3, ro - .6) + lit('led bt breath', 'none', ri, ri + Math.max(2.2, g * .5)),
+      svg: `<defs>${c.r ? `<radialGradient id="ib-ufdisc" cx=".45" cy=".42" r=".6">${ufStops(c.r)}</radialGradient>` : `<linearGradient id="ib-ufdisc" x1="0" y1="0" x2="${c.x ? 1 : 0}" y2="${c.x ? 0 : 1}">${ufStops(c.x || c.y)}</linearGradient>`}${c.sh ? `<linearGradient id="ib-ufdsh" x1="0" y1="0" x2=".08" y2="1">${ufStops([[0, '#8a8d90', .06], [.2, '#8a8d90', 0], [.5, '#8a8d90', 0], [.8, '#808386', c.sh * .5], [1, '#75787b', c.sh]])}</linearGradient><linearGradient id="ib-ufcap" x1="0" y1="0" x2="0" y2="1">${ufStops([[0, c.mid[0]], [1, c.mid[1]]])}</linearGradient>` : ''}<radialGradient id="ib-ufgrv" gradientUnits="userSpaceOnUse" cx="${r}" cy="${r}" r="${ro}">${ufStops([[+(ri / ro).toFixed(3), c.off[0]], [1, c.off[1]]])}</radialGradient></defs>
+        <circle cx="${r}" cy="${r}" r="${r}" fill="url(#ib-ufdisc)"/>${c.sh ? `<circle cx="${r}" cy="${r}" r="${r}" fill="url(#ib-ufdsh)"/>` : ''}<circle cx="${r}" cy="${r}" r="${r - .3}" fill="none" stroke="${c.l}" stroke-width=".6"/>
+        <path fill="url(#ib-ufgrv)" fill-rule="evenodd" d="${ring(r, r, ro) + ring(r, r, ri)}"/>${c.sh ? `<circle cx="${r}" cy="${r}" r="${ri}" fill="url(#ib-ufcap)"/>` : ''}` }; };
+  const ufIn = (w, h, r, b = 0) => (i) => { const k = r - i * .5, a = k * .4, x = w - i, y = h - i, d = b && b + .2; return b // b: how far the sides bulge
+    ? `M${i + b} ${i + k}C${i + b + .3} ${i + a} ${i + a} ${i + b * 2.4} ${i + k} ${i + b * 1.6}Q${w / 2} ${i - b * 1.6} ${x - k} ${i + b * 1.6}C${x - a} ${i + b * 2.4} ${x - b - .3} ${i + a} ${x - b} ${i + k}Q${x + b} ${h / 2} ${x - b} ${y - k}C${x - b - .3} ${y - a} ${x - a} ${y - b * 2.4} ${x - k} ${y - b * 1.6}Q${w / 2} ${y + b * 1.6} ${i + k} ${y - b * 1.6}C${i + a} ${y - b * 2.4} ${i + b + .3} ${y - a} ${i + b} ${y - k}Q${i - b} ${h / 2} ${i + b} ${i + k}Z`
+    : `M${i + k} ${i}H${x - k}C${x - a} ${i} ${x} ${i + a} ${x} ${i + k}V${y - k}C${x} ${y - a} ${x - a} ${y} ${x - k} ${y}H${i + k}C${i + a} ${y} ${i} ${y - a} ${i} ${y - k}V${i + k}C${i} ${i + a} ${i + a} ${i} ${i + k} ${i}Z`; };
+  // below the wide cases: two cable glands 51 mm from the middle and a small display between them. g: shades of a gland, m: its lines, k: holder, txt: what the display shows
+  const ufGlands = (w, h, g, m, k, txt = '') => `<defs><linearGradient id="ib-ufgl" x1="0" y1="0" x2="1" y2="0">${ufStops([[0, g[0]], [.12, g[1]], [.4, g[2]], [.72, g[1]], [1, g[0]]])}</linearGradient></defs>${[-51, 51].map((x) => `<g transform="translate(${w / 2 + x} ${h - 2})"><path d="M-15 5H15V10.6H-15Z" fill="url(#ib-ufgl)"/><path d="M-12.4 10.6H12.4V21.8H-12.4Z" fill="url(#ib-ufgl)"/><path d="M-12.4 12.6H12.4M-12.4 14.8H12.4M-12.4 17H12.4M-12.4 19.2H12.4" stroke="${m}" stroke-width=".9"/><path d="M-15 21.8H15Q15.9 21.8 15.9 23V40.5L14 42.4C14 45 12.4 46.5 10 46.5H-10C-12.4 46.5 -14 45 -14 42.4L-15.9 40.5V23Q-15.9 21.8 -15 21.8Z" fill="url(#ib-ufgl)" stroke="${m}" stroke-width=".6"/><path d="M-8.6 23V40.5M8.6 23V40.5M-14 42.2H14" stroke="${m}" stroke-width=".8"/><path d="M-16 3.4H16V5.6H-16Z" fill="#1d1f24"/></g>`).join('')}
+    <path d="M${w / 2 - 34} ${h - 1}C${w / 2 - 28} ${h + .5} ${w / 2 - 27.6} ${h + 3} ${w / 2 - 27.2} ${h + 9}Q${w / 2 - 26.8} ${h + 15} ${w / 2 - 22} ${h + 15}H${w / 2 + 22}Q${w / 2 + 26.8} ${h + 15} ${w / 2 + 27.2} ${h + 9}C${w / 2 + 27.6} ${h + 3} ${w / 2 + 28} ${h + .5} ${w / 2 + 34} ${h - 1}Z" fill="${k}" stroke="${m}" stroke-width=".6"/><rect x="${w / 2 - 21.5}" y="${h + 1}" width="43" height="11.6" rx="5" fill="#17181b"/>${txt}`;
+  // 48.5 × 159.5 mm tube, straight from the side: of the ring of light on its top, the edge is what one sees. side: shades from the left to the right
+  const ufTube = (label, side) => ({ label, ...ufBox(48.5, 160, 136), led: '<path class="ledglow bt" style="filter:blur(1.6px)" d="M3 2.6Q24.25 -.6 45.5 2.6Q24.25 4.6 3 2.6Z"/><path class="led bt breath" style="filter:none" d="M3 2.3Q24.25 -1 45.5 2.3Q24.25 1.8 3 2.3Z"/>',
+    svg: `<defs><linearGradient id="ib-uftube" x1="0" y1="0" x2="1" y2="0">${side.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient><linearGradient id="ib-uftubb" x1="0" y1="0" x2="0" y2="1"><stop offset=".95" stop-color="#6d7376" stop-opacity="0"/><stop offset="1" stop-color="#6d7376" stop-opacity=".24"/></linearGradient></defs>
+      ${['ib-uftube', 'ib-uftubb'].map((c) => `<path d="M0 6.4C0 3.8 1.4 3 3.4 2Q24.25 -.8 45.1 2C47.1 3 48.5 3.8 48.5 6.4V153.5C48.5 156.8 46 158 43.5 158.4Q24.25 160.6 5 158.4C2.5 158 0 156.8 0 153.5Z" fill="url(#${c})"${c === 'ib-uftube' ? ' stroke="#aeb4b7" stroke-width=".4"' : ''}/>`).join('')}
+      <path d="M1.2 5Q24.25 2.2 47.3 5L45.1 2Q24.25 -.8 3.4 2Z" fill="#fff" opacity=".65"/><path d="M.4 154.8Q24.25 157.6 48.1 154.8" fill="none" stroke="#8d9396" stroke-width=".35" opacity=".4"/><path d="M3 2.3Q24.25 -1 45.5 2.3Q24.25 1.8 3 2.3Z" fill="#bcc3c8"/>` });
+  const TUBE = [[0, '#c3c7c6'], [.07, '#d9dcdb'], [.24, '#eceeee'], [.44, '#fbfcfd'], [.62, '#f3f4f5'], [.84, '#dbdddc'], [.94, '#c8cbca'], [1, '#b9bdbc']];
+  const UNIFI_AP = {
+    // ceiling. Those on one line are the same case
+    ...Object.fromEntries([
+      [206, 38.3, 43, 'satin', ['unifi_u7_pro_max', 'U7 Pro Max'], ['unifi_u7_pro', 'U7 Pro']],
+      [215, 36.3, 38.9, 'flat', ['unifi_u7_pro_xgs', 'U7 Pro XGS']], [215, 36.3, 38.9, 'black', ['unifi_u7_pro_xgs_black', 'U7 Pro XGS (black)']],
+      [206, 36.2, 38.8, 'flat', ['unifi_u7_pro_xg', 'U7 Pro XG']], [206, 36.2, 38.8, 'black', ['unifi_u7_pro_xg_black', 'U7 Pro XG (black)']],
+      [175.7, 30.7, 34, 'white', ['unifi_u7_lr', 'U7 Long-Range']], [175.7, 34.1, 37.5, 'satin', ['unifi_ac_lr', 'AC Long-Range']],
+      [171.5, 32.1, 35.8, 'white', ['unifi_u7_lite', 'U7 Lite']],
+      [220, 42, 46.3, 'satin', ['unifi_u6_enterprise', 'U6 Enterprise'], ['unifi_u6_lr', 'U6 Long-Range'], ['unifi_ac_hd', 'AC HD']],
+      [197, 36.5, 41.1, 'satin', ['unifi_u6_pro', 'U6 Pro'], ['unifi_ac_pro', 'AC Pro']],
+      [160, 30.2, 35.1, 'satin', ['unifi_u6_plus', 'U6+'], ['unifi_u6_lite', 'U6 Lite'], ['unifi_ac_lite', 'AC Lite'], ['unifi_nanohd', 'nanoHD']],
+      [228, 47.9, 52.3, 'white', ['unifi_xg', 'AP XG']],
+    ].flatMap(([d, ri, ro, tone, ...keys]) => keys.map(([k, label]) => [k, ufDome('UniFi ' + label, d, ri, ro, tone)]))),
+    // E7: square case, or the wide Audience and BaseStation cases on their bracket
+    ...Object.fromEntries([['unifi_e7', 'UniFi E7'], ['unifi_e7_campus', 'UniFi E7 Campus']].map(([k, label]) => [k, ufRing(label, 250, 250, ufIn(250, 250, 56.5), 1.89, ['#f3f5f5', '#edefef', '#e6e9e9'], [5, 4, 1.4, .3])])),
+    unifi_e7_audience: ufRing('UniFi E7 Audience', 474.1, 221, ufIn(474.1, 221, 41, .8), 2.69, ['#f4f3f4', '#efedef', '#ebe9eb'], [7, 6, 2, .24], { H: 265.5, foot: ufGlands(474.1, 221, ['#a3a3ab', '#d3d2d8', '#eeedf1'], '#96969e', '#b3b2b8', '<path d="M218.5 226H233M248 226H255.6M218.5 231H255.6" transform="translate(0 -1)" stroke="#c9ccd2" stroke-width="1.3" opacity=".8"/>') }),
+    unifi_basestation_xg: ufRing('UniFi WiFi BaseStation XG', 471.1, 222.4, ufIn(471.1, 222.4, 40, 1.6), 2.68, ['#f8f8f8', '#f0f0f0', '#e7e7e8'], [7, 6, 2, .24], { H: 267.5, foot: ufGlands(471.1, 222.4, ['#cfd1d5', '#f0f0f2', '#ffffff'], '#c6c8cc', '#dedee0') }),
+    unifi_basestation_xg_black: ufRing('UniFi WiFi BaseStation XG (black)', 471.1, 222.4, ufIn(471.1, 222.4, 40, 1.6), 2.68, ['#3f3e40', '#363537', '#2f2e30'], [7, 6, 2, .4], { H: 267.5, rim: '#59595d', dark: '#0f0f10', foot: ufGlands(471.1, 222.4, ['#161618', '#303034', '#4b4b50'], '#0f0f11', '#2b2b2f') }),
+    // wall
+    unifi_u7_pro_xg_wall: ufSoft('UniFi U7 Pro XG Wall', 108, 155, ufEase(108, 155, 21), [27.7, 5.6, 2.2], ['#f8f9fa', '#f4f5f7', '#eef0f2'], [2.4, 1.6, .5, .26], 129),
+    unifi_u7_pro_wall: ufWall('UniFi U7 Pro Wall', 103, 150, 1.3, 12, [3.8, 1.8], [20.8, 12, 2.2], ['#e0e1e4', '#e9eaed', '#eff0f2'], 127),
+    unifi_u7_iw: ufSoft('UniFi U7 In-Wall', 98.7, 137, ufEase(98.7, 137, 18.5), [20.4, 2.4, 2.4], ['#f5f6f6', '#f1f3f3', '#ebeeee'], [2.4, 1.6, .5, .3], 122),
+    unifi_u6_enterprise_iw: ufWall('UniFi U6 Enterprise In-Wall', 156.7, 159.7, 1.35, 11.5, [4.6, .7], [20.8, 11.5, 1.9], ['#e8e9ed', '#f0f1f4', '#f5f6f8'], 132),
+    unifi_u6_iw: ufWall('UniFi U6 In-Wall', 96, 139.7, 1.25, 11, [4.2, 1.2], [20.9, 11.7, 1.9], ['#e1e2e4', '#e9eaec', '#eeeff1'], 124),
+    // the same case and front, see their pages in the shop
+    ...Object.fromEntries([['unifi_iw_hd', 'UniFi In-Wall HD'], ['unifi_ac_iw', 'UniFi AC In-Wall']].map(([k, label]) => [k, ufWall(label, 86.7, 139.7, 1.15, 12, [4.2, .6], [20.8, 11.1, 1.8], ['#e2e3e6', '#eaebee', '#eff0f3'], 124)])),
+    // plugged into a wall outlet: the same case three times
+    ...Object.fromEntries([['unifi_u7_mesh_wall', 'UniFi U7 Mesh Wall'], ['unifi_u6_extender', 'UniFi U6 Extender'], ['unifi_beaconhd', 'UniFi BeaconHD']].map(([k, label]) => [k, ufRing(label, 112.2, 169.7, ufIn(112.2, 169.7, 27, 1), 1.29, ['#f7f8f9', '#f1f2f3', '#e4e6e7'], [13, 7, 3.5, .34])])),
+    // outdoor and mesh
+    unifi_u7_pro_outdoor: { ...UOUT, label: 'UniFi U7 Pro Outdoor' }, unifi_u7_outdoor: UOUT,
+    unifi_swiss_army_knife: ufSoft('UniFi Swiss Army Knife', 84, 137, ufEase(84, 137, 20.5), [115.3, 2.6, 2.6], ['#f1f3f3', '#eef0f0', '#eaecec'], [6, 3.6, 2, .32], 122,
+      '<path d="M13 14C17 9.6 23 8.6 30 8.6H54C61 8.6 67 9.6 71 14" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".9" filter="url(#ib-ufwb)"/>'),
+    unifi_u7_mesh: ufTube('UniFi U7 Mesh', [[0, '#c9cbcd'], [.06, '#dddfe1'], [.18, '#eceef0'], [.5, '#f3f4f6'], [.74, '#ebecee'], [.92, '#d3d5d7'], [1, '#bfc1c4']]), unifi_u6_mesh: ufTube('UniFi U6 Mesh', TUBE), unifi_flexhd: ufTube('UniFi FlexHD', TUBE),
+    unifi_u6_mesh_pro: ufSlab('UniFi U6 Mesh Pro', ['#d6dad9', '#e8ebea', '#c5c9c8'], .9, 252), unifi_ac_mesh_pro: ufSlab('UniFi AC Mesh Pro', ['#eef0f2', '#e9ebee', '#c7c9cc'], .5, 251),
+    // AC Mesh: a stick with two antennas. Its data sheet lists no light: the card lights the joint above its foot
+    // 46 mm wide, with its two antennas spread as the maker shows it. Its light is a strip on the right side: the card lights the edge there
+    unifi_ac_mesh: { label: 'UniFi AC Mesh', ...ufBox(218, 334, 136), stand: 30, chip: [162, 134, 138, 134], led: '<path class="ledglow bt" style="filter:blur(1.6px);fill-opacity:.5" d="M132 141V185H124Q121 163 124 141Z"/><path class="led bt breath" style="filter:none" d="M132 141V185H129.6Q128.4 185 128.4 183V143Q128.4 141 129.6 141Z"/>',
+      svg: `<defs><linearGradient id="ib-ufrod" x1="0" y1="0" x2="1" y2="0">${ufStops([[0, '#e2e3e5'], [.22, '#f4f4f5'], [.5, '#ebebed'], [.8, '#dedfe1'], [1, '#cfd1d4']])}</linearGradient><linearGradient id="ib-ufbdy" x1="0" y1="0" x2="1" y2="0">${ufStops([[0, '#e4e5e7'], [.1, '#f3f3f4'], [.45, '#f1f1f2'], [.85, '#e9e9eb'], [1, '#d6d8da']])}</linearGradient><linearGradient id="ib-ufarc" x1="0" y1="0" x2="0" y2="1">${ufStops([[0, '#fafafb'], [.4, '#fafafb', .8], [1, '#fafafb', 0]])}</linearGradient><linearGradient id="ib-ufbot" gradientUnits="userSpaceOnUse" x1="0" y1="290" x2="0" y2="334">${ufStops([[0, '#8b8f94', 0], [.45, '#8b8f94', .04], [1, '#7d8186', .4]])}</linearGradient></defs>
+        ${['', ' transform="translate(218 0) scale(-1 1)"'].map((t) => `<g${t}><g transform="translate(92.7 92.5) rotate(-45)" stroke="#a3a7ad" stroke-width=".8"><path d="M-4.8 -119.4a4.8 4.8 0 0 1 9.6 0V-30H-4.8Z" fill="url(#ib-ufrod)"/><path d="M-5.8 -34Q-5.8 -36 -4 -36H4Q5.8 -36 5.8 -34V-12H-5.8Z" fill="url(#ib-ufrod)"/><path d="M-3 -36V-19a3 3 0 0 0 6 0V-36" fill="#f6f6f7" stroke="#cfd1d5"/><path d="M-6.2 -12H6.2V1.5L3.4 5.6H-3.4L-6.2 1.5Z" fill="url(#ib-ufrod)"/><circle r="1.5" fill="#dcdde0"/></g><path d="M88.4 96H97.2V101H88.4Z" fill="#d3d5d8"/><path d="M86 100.1H99.7V124H86Z" fill="url(#ib-ufrod)" stroke="#b6b9be" stroke-width=".7"/><path d="M85.7 115.5H100V124.5H85.7Z" fill="#dcdde0"/><path d="M87.4 115.5V124.5M89.4 115.5V124.5M91.4 115.5V124.5M93.4 115.5V124.5M95.4 115.5V124.5M97.4 115.5V124.5" stroke="#b9bcc1" stroke-width=".8"/></g>`).join('')}
+        <path d="M86 125H99.7C99.7 129 100.8 130.2 103 130.1Q109 128.4 115 130.1C117.2 130.2 118.3 129 118.3 125H132V311C132 325 121.5 333.7 109 333.7S86 325 86 311Z" fill="url(#ib-ufbdy)"/><path d="M90.4 154C93.5 143 98 132 103 130.6Q109 128.9 115 130.6C120 132 124.5 143 127.6 154" fill="url(#ib-ufarc)"/><path d="M90.4 154C93.5 143 98 132 103 130.6M127.6 154C124.5 143 120 132 115 130.6" fill="none" stroke="#c3c6ca" stroke-width=".8"/><path d="M86 290H132V311C132 325 121.5 333.7 109 333.7S86 325 86 311Z" fill="url(#ib-ufbot)"/>
+        <path d="M86 125V311C86 325 96.5 333.7 109 333.7S132 325 132 311V125M99.7 125C99.7 129 100.8 130.2 103 130.1Q109 128.4 115 130.1C117.2 130.2 118.3 129 118.3 125" fill="none" stroke="#b6b9be" stroke-width=".7"/><path d="M86 297H132" stroke="#a9acb1" stroke-width=".9"/><path d="M100.5 297.4Q101 300 103.5 300H114.5Q117 300 117.5 297.4" fill="#e4e5e7" stroke="#bcbfc4" stroke-width=".7"/><path d="M129.6 141Q128.4 141 128.4 143V183Q128.4 185 129.6 185H132V141Z" fill="#cdd0d4"/>` },
+    // the 170 × 103 mm case in its frame, with the reflectors open as the maker shows it
+    unifi_u7_industrial: { label: 'UniFi U7 Industrial', ...ufBox(232, 178.2), led: '<rect class="ledglow bt" style="filter:blur(1px);fill-opacity:.55" x="110.4" y="162.2" width="11.2" height="5.6" rx="2.8"/><rect class="led bt breath" style="filter:none" x="112.4" y="163.7" width="7.2" height="2.6" rx="1.3"/>',
+      svg: `<defs>${[['ib-ufrug', [[0, '#525454'], [.5, '#454646'], [1, '#383939']]], ['ib-ufwing', [[0, '#464848'], [.5, '#353636'], [1, '#222323']]], ['ib-ufpan', [[0, '#474848'], [1, '#393a3a']]], ['ib-ufedge', [[0, '#7c7f7f'], [.5, '#626565'], [1, '#4b4d4d']]]].map(([id, l]) => `<linearGradient id="${id}" x1="0" y1="0" x2=".6" y2="1">${ufStops(l)}</linearGradient>`).join('')}<linearGradient id="ib-ufrsh" x1="0" y1="0" x2="1" y2="0">${ufStops([[0, '#000', 0], [.45, '#000', 0], [1, '#000', .34]])}</linearGradient><pattern id="ib-ufrib" width="4" height="2.5" patternUnits="userSpaceOnUse" patternTransform="skewY(28)"><path d="M0 0H4V2.5H0Z" fill="#565858"/><path d="M0 .5H4" stroke="#222323" stroke-width=".9"/></pattern></defs>
+        ${['', ' transform="translate(232 0) scale(-1 1)"'].map((t) => `<g${t}><path d="M53.4 27.4H61Q62.8 27.4 62.8 29V54.7H53.4Z" fill="#3b3d3d" stroke="#1b1c1c" stroke-width=".5"/><path d="M53.4 54.7H66.2V80.8L53.4 76.6Z" fill="#434545" stroke="#1b1c1c" stroke-width=".5"/>
+          <path d="M.2 21.2Q.2 17 2.7 14.6Q4 13.2 5.6 12.4L22.6 1.2Q25 .1 27.6 .2L39.5 1.3Q41.2 1.6 42.2 3.2L53.7 23.4V76.8Q53.7 78.8 51.8 80.6L30.9 101Q29.1 103 28.7 106L25.8 143.6Q25.4 146.6 21.8 149Q19.6 150.2 17.4 149.3L5.4 142Q1.6 139.4 .7 131.6Q.2 128 .2 124Z" fill="url(#ib-ufwing)" stroke="#191a1a" stroke-width=".6"/><path d="M.6 21.2Q.6 17 3 14.9L6 12.7L22.6 1.6L25.6 4.2L8.2 15.8Q4.2 18.6 4.2 23V126Q4.2 134 7.4 137.6L5.6 141.7Q1.8 139 1 131.6Q.6 128 .6 124Z" fill="url(#ib-ufedge)" opacity=".8"/></g>`).join('')}
+        <path d="M62.6 21.2Q62.7 18.4 64.2 16.6L74 4.2Q75.6 1.9 78.4 1.9H153.6Q156.4 1.9 158 4.2L167.8 16.6Q169.3 18.4 169.4 21.2V157Q169.3 160 167.8 162L158.4 175Q156.6 178 153.6 178H78.4Q75.4 178 73.6 175L64.2 162Q62.7 160 62.6 157Z" fill="#404242" stroke="#161717" stroke-width=".7"/>
+        <path d="M65.6 20.2L75.6 7.2Q77 5.3 79.4 5.3H105.9L109.5 9.4H122.5L126.1 5.3H152.6Q155 5.3 156.4 7.2L166.4 20.2V158L156.8 172.6Q155.4 174.8 152.6 174.8H124.6L121.8 172H110.2L107.4 174.8H79.4Q76.6 174.8 75.2 172.6L65.6 158Z" fill="url(#ib-ufrug)" stroke="#0c0d0d" stroke-width="1.3"/>
+        ${['', ' transform="translate(232 0) scale(-1 1)"'].map((t) => `<g${t}><path d="M66.3 20.4L75.4 8.6L78.6 10.8L71.3 20.6V40.2L66.3 37.4Z" fill="url(#ib-ufedge)" opacity=".75"/><path d="M66.3 37.6L77.6 44.1Q80 45.6 80 48.6V130Q80 132.8 77.6 134.4L66.3 141.4Z" fill="url(#ib-ufrib)" stroke="#141515" stroke-width=".9"/><path d="M71.3 20.6L85 29.9L90.8 24.4L82 6H79.4Z" fill="#fff" opacity=".035"/><path d="M99.7 6H104.6L111.4 24.4Q111.8 26 113.4 26.4H107.4Q105.8 25.6 105.4 24.2Z" fill="#1f2020"/>
+          <path d="M77.8 9.7L71.3 18.3L79 21A3.1 3.1 0 0 0 82.6 18.2Z" fill="#2c2d2d" stroke="#1a1b1b" stroke-width=".4"/><circle cx="79.6" cy="17.9" r="2.9" fill="#262727" stroke="#111" stroke-width=".5"/><circle cx="79.6" cy="17.9" r="1.1" fill="#0d0e0e"/><path d="M77.6 170.2L71.6 161L79 159.2A3.1 3.1 0 0 1 82.6 162Z" fill="#2c2d2d" stroke="#1a1b1b" stroke-width=".4"/><circle cx="79.6" cy="162.2" r="2.9" fill="#262727" stroke="#111" stroke-width=".5"/><circle cx="79.6" cy="162.2" r="1.1" fill="#0d0e0e"/></g>`).join('')}
+        <path d="M85 32Q85 30.4 86.2 29.2L89.8 25.6Q91 24.4 92.8 24.4H139.2Q141 24.4 142.2 25.6L145.8 29.2Q147 30.4 147 32V149Q147 150.6 145.8 151.8L142.2 155.4Q141 156.6 139.2 156.6H92.8Q91 156.6 89.8 155.4L86.2 151.8Q85 150.6 85 149Z" fill="url(#ib-ufpan)"/><path d="M85 149V32Q85 30.4 86.2 29.2L89.8 25.6Q91 24.4 92.8 24.4H139.2" fill="none" stroke="#6a6c6c" stroke-width=".6" opacity=".35"/><path d="M139.2 24.4Q141 24.4 142.2 25.6L145.8 29.2Q147 30.4 147 32V149Q147 150.6 145.8 151.8L142.2 155.4Q141 156.6 139.2 156.6H92.8Q91 156.6 89.8 155.4L86.2 151.8Q85 150.6 85 149" fill="none" stroke="#1b1c1c" stroke-width=".9" opacity=".55"/>
+        <path d="M65.6 20.2L75.6 7.2Q77 5.3 79.4 5.3H152.6Q155 5.3 156.4 7.2L166.4 20.2V158L156.8 172.6Q155.4 174.8 152.6 174.8H79.4Q76.6 174.8 75.2 172.6L65.6 158Z" fill="url(#ib-ufrsh)"/><path d="M103.6 174.2L108.6 157Q109.8 152.6 113 152.6H119Q122.2 152.6 123.4 157L128.4 174.2H124.6L121.8 171.4H110.2L107.4 174.2Z" fill="#1c1d1d"/><path d="M108.6 171.4L112 158.6Q112.6 156.6 114.4 156.6H117.6Q119.4 156.6 120 158.6L123.4 171.4Z" fill="#303131"/><rect x="112.4" y="163.7" width="7.2" height="2.6" rx="1.3" fill="#0b0c0c"/>
+        ${['', ' transform="translate(232 0) scale(-1 1)"'].map((t) => `<g${t}><path d="M62.9 76L66.2 76.4L72.2 81.4Q73.9 83 73.9 85.4V94.6H67.4L62.9 86Z" fill="#454747" stroke="#191a1a" stroke-width=".5"/><path d="M67.2 94.6H73.9V147.6L67.2 149.6Z" fill="#333535" stroke="#141515" stroke-width=".5"/><path d="M67.2 119.8H73.9" stroke="#111212" stroke-width=".6"/><path d="M50.9 91Q50.9 88.6 52.4 87L55.4 84.4Q57 83.1 59 83H61Q62.6 83.1 63.4 84.4L67.2 91.4V169.4Q67.2 172 65.8 173.4Q64.4 174.8 62 174.4Q60 174 58.6 173L53.2 168.6Q50.9 166.6 50.9 162.6Z" fill="url(#ib-ufwing)" stroke="#151616" stroke-width=".6"/><path d="M51.3 91Q51.3 88.8 52.8 87.2L55.6 84.8L57.4 87Q54.4 89 54.4 92V162.6Q54.4 165.6 55.6 167.2L53.6 168.4Q51.3 166.4 51.3 162.6Z" fill="url(#ib-ufedge)" opacity=".7"/></g>`).join('')}` },
+  };
+  /* UniFi gateways and Dream machines. Screens (iblcd): [data-lcd] texts are the devices (cl), download (dn) and upload (up); without data-lcd,
+     the most useful of them with its icon. wired: no Wi-Fi of their own. dark: a dark case, veiled when off the network. */
+  /* The round Dream models, 110 × 184.1 mm, straight from the front: one case for the three, the Dream Machine without a screen. The light shines in the groove under the lid */
+  const ufDream = (label, scr) => { const body = 'M2.2 27.4C1.2 32 .1 38 .1 46V148C.1 160 3 174 17.8 183.5H92.2C107 174 109.9 160 109.9 148V46C109.9 38 108.8 32 107.8 27.4Q55 27 2.2 27.4Z', lid = 'M3.2 24.4C4.4 10 25 .1 55 .1S105.6 10 106.8 24.4Q55 23.4 3.2 24.4Z';
+    return { label, ...ufBox(110, 185.4), led: `<path class="ledglow bt" style="filter:blur(.9px);fill-opacity:.6" d="M3.4 23.6H106.6L105 28.9H5Z"/><path class="led bt breath" style="filter:none" d="M3.6 24.5Q55 23.6 106.4 24.5L103.7 27.2Q55 26.8 6.3 27.2Z"/>${scr ? `<g clip-path="url(#ib-ufscc)"><g class="lcd"><path d="M49 101c1.6 -1.1 2.6 -.8 3.8 .3s2.6 -1.2 4 -.6 2.4 .9 4.2 -.2V107H49Z" fill="#2f86ee" opacity=".85"/></g>${ufLcd('translate(55 89) scale(.36) translate(-110 -173)').replace('id="iblcd"', `id="iblcd" data-cl="${DEV_CL}"`).replace('class="lcdi"', 'class="lcdi" transform="translate(22 32) scale(.8)"')}</g><g class="lcdx"><rect x="54.1" y="89.6" width="1.8" height="7.4" rx=".9"/><circle cx="55" cy="99.6" r="1.15"/></g>` : ''}`,
+      svg: `<defs><linearGradient id="ib-ufbody" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="110" y2="0">${ufStops([[0, '#e6e8e8'], [.06, '#edefef'], [.13, '#f0f1f2'], [.3, '#f5f6f7'], [.46, '#f7f8f8'], [.63, '#f4f5f6'], [.8, '#ebeded'], [.91, '#e2e4e4'], [1, '#dbdddd']])}</linearGradient><linearGradient id="ib-uflow" gradientUnits="userSpaceOnUse" x1="0" y1="148" x2="0" y2="184">${ufStops([[0, '#6d7172', 0], [.4, '#6d7172', .06], [.75, '#6d7172', .15], [1, '#6d7172', .3]])}</linearGradient><linearGradient id="ib-ufgrv" x1="0" y1="0" x2="0" y2="1">${ufStops([[0, '#a9aeb2'], [1, '#d3d6d8']])}</linearGradient>${scr ? `<linearGradient id="ib-ufscr" x1="0" y1="0" x2=".5" y2="1">${ufStops([[0, '#14142c'], [1, '#03033c']])}</linearGradient><clipPath id="ib-ufscc"><path d="${ufPath(50.1, 84.5, 9.8, 20.8, 4.9)}"/></clipPath>` : ''}</defs>
+        <path d="M22 183H88V184.6Q88 185.3 87 185.3H23Q22 185.3 22 184.6Z" fill="#8f9394"/><path d="M3.2 24.2H106.8L103.7 27.6H6.3Z" fill="url(#ib-ufgrv)"/>
+        <path d="${body}" fill="url(#ib-ufbody)"/><path d="${body}" fill="url(#ib-uflow)"/><path d="${lid}" fill="url(#ib-ufbody)"/>
+        <path d="${body}${lid}" fill="none" stroke="#c6cacc" stroke-width=".6"/>${scr ? `<path d="${ufPath(49.8, 84.2, 10.4, 21.4, 5.2)}" fill="#0a0b12"/><path d="${ufPath(50.1, 84.5, 9.8, 20.8, 4.9)}" fill="url(#ib-ufscr)"/><path clip-path="url(#ib-ufscc)" d="M49 84H60V88L49 101Z" fill="#fff" opacity=".1"/>` : ''}` }; };
+  // the 4.7" touchscreen of the Dream Router 5G Max and the Dream Wall, 25.6 × 116.8 mm, its top left corner at (x, y): [drawing, state texts]. d: its outline
+  const ufTouch = (x, y, d) => [`<g transform="translate(${x} ${y})"><defs><linearGradient id="ib-ufscr" x1="0" y1="0" x2="1" y2=".3">${ufStops([[0, '#07073a'], [1, '#03031f']])}</linearGradient><clipPath id="ib-ufscc"><path d="${d}"/></clipPath></defs><path d="${d}" fill="url(#ib-ufscr)" stroke="#16171d" stroke-width=".9"/><path clip-path="url(#ib-ufscc)" d="M0 0H24.6L1.6 117H0Z" fill="#fff" opacity=".12"/></g>`,
+    `<g transform="translate(${x} ${y})"><g clip-path="url(#ib-ufscc)"><g class="lcd" id="iblcd" text-rendering="geometricPrecision" data-tall="1" data-cl="${DEV_CL}"><path class="lcdi" transform="translate(12.8 17.4) scale(.46) translate(-110 -173)"/><text class="lcdv" data-lcd="cl" x="12.8" y="34.4" font-size="10.4" text-anchor="middle"></text>${[['dn', 47.4, '#4db2ff', 'v3.6h1.6l-2.4 3 -2.4 -3h1.6v-3.6z'], ['up', 56.6, '#ff9f1a', 'v-3.6h1.6l-2.4 -3 -2.4 3h1.6v3.6z']].map(([k, v, c, p]) => `<path d="M4 ${v + (k === 'dn' ? -3.3 : 3.3)}${p}" fill="${c}"/><text class="lcdv" data-lcd="${k}" x="23.6" y="${v + 2.9}" font-size="8" text-anchor="end"></text>`).join('')}<text class="lcdv" data-lcd="un" x="23.6" y="66" font-size="5" text-anchor="end" opacity=".75"></text>
+        <circle cx="12.8" cy="5" r="1.9" fill="#e6e8f4"/><path d="M0 9.6H25.6M0 39.4H25.6M0 107.4H25.6" stroke="#3443b8" stroke-width=".5"/><path d="M0 70C7 70 10 84 15 90C19 94 22 92.6 25.6 93.4V107.4H0Z" fill="#4456d8" opacity=".75"/><path d="M0 98C8 101 14 82 25.6 82V107.4H0Z" fill="#3f8fc4" opacity=".45"/><circle cx="12.8" cy="112" r="1.5" fill="none" stroke="#dfe3f8" stroke-width=".7"/><circle cx="12.8" cy="112" r="2.2" fill="none" stroke="#dfe3f8" stroke-width=".6" stroke-dasharray=".85 .88"/></g></g><g class="lcdx"><rect x="11" y="42" width="3.6" height="19" rx="1.8"/><circle cx="12.8" cy="68" r="2.4"/></g></g>`];
+  const ufLcd = (t, x = 110, y = 195, a = 'middle') => `<g class="lcd" id="iblcd" transform="${t}"><path class="lcdi"/><text class="lcdv" x="${x}" data-y="${y}" text-anchor="${a}"></text></g>`;
+  const DEV_CL = 'M101 165H118V171H116V167H103V178H109V180H99V178H101ZM111 172H120V183H111ZM113 174V181H118V174Z';
+  // 0.96" screen of the desk models, 21.6 × 10.3 mm around (x, y), in millimetres: [drawing, state light and texts]
+  const ufScreen = (x, y, back) => { const cap = (g) => ufPath(x - 10.8 - g, y - 5.15 - g, 21.6 + 2 * g, 10.3 + 2 * g, 5.15 + g);
+    return [`<defs><linearGradient id="ib-ufscr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${back[0]}"/><stop offset="1" stop-color="${back[1]}"/></linearGradient><clipPath id="ib-ufscc"><path d="${cap(-.3)}"/></clipPath></defs><path d="${cap(.25)}" fill="#fff" opacity=".35"/><path d="${cap(0)}" fill="#05060c"/><path d="${cap(-.3)}" fill="url(#ib-ufscr)"/>
+        <path clip-path="url(#ib-ufscc)" d="M${x - 11} ${y - 6}H${x + 7.5}L${x - 11} ${y + 4.6}Z" fill="#fff" opacity=".13"/>`,
+    `<path class="ledglow bt" style="filter:blur(1px)" fill-rule="evenodd" d="${cap(1.3)}${cap(-.2)}"/><path class="led bt breath" style="filter:none" fill-rule="evenodd" d="${cap(.35)}${cap(-.25)}"/><g class="lcd" clip-path="url(#ib-ufscc)"><path d="M${x - 11} ${y + 3.1}c2 -.9 3.4 -.5 4.8 .5s3.6 -1.7 6 -1.3 3 1.6 5 .6 3.6 -1.3 6.2 .2V${y + 6}H${x - 11}Z" fill="#2563e8" opacity=".75"/></g>
+        ${ufLcd(`translate(${x - 4.4} ${y - .7}) scale(.33) translate(-110 -173)`, 124, 173, 'start').replace('id="iblcd"', `id="iblcd" data-wide data-cl="${DEV_CL}"`)}`]; };
+  const ufSign = (x, y, w, h, c, bold, thin = '') => `<text x="${x}" y="${y + h * .36}" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-weight="700" font-size="${h}" textLength="${w}" lengthAdjust="spacingAndGlyphs" fill="${c}">${bold}${thin && `<tspan font-weight="300"> ${thin}</tspan>`}</text>`;
+  // desk gateways, straight from the front, in millimetres: w wide, the case h and with its foot f high; z = middle of the screen, or of the small light; wide = their width in the scene
+  const ufDesk = (label, w, wide, { h = 23.8, f = 30, z = 11.9, name, ny = 20.6, wired } = {}) => {
+    const k = wide / w, top = 169 - f * k, [scr, on] = name ? ufScreen(w / 2, z, ['#15151f', '#03033a']) : [`<circle cx="${w / 2}" cy="${z}" r=".9" fill="#b9bfc5"/>`, `<circle class="ledglow bt" style="filter:blur(1px)" cx="${w / 2}" cy="${z}" r="2.6"/><circle class="led bt breath" style="filter:none" cx="${w / 2}" cy="${z}" r=".9"/>`];
+    return { label, pw: w, ph: f, box: [150 - wide / 2, top, wide, f * k], wave: [150, top - 4], chip: [150 + wide / 2 - 9, top, 150 - wide / 2 + 9, top], desk: true, img: null, uf: true, wired, led: on,
+      svg: `${window.applianceFront('ib-ufd', { size: [w, h, f], r: 13, inset: 10.4, dip: .35, col: ['#f3f4f5', ['#bfc3c2', '#e4e6e6'], ['#acb0af', '#dadddc']], foot: ['#959796', '#8a8c8b'], rim: ['#fff', .9], shade: [.2, .03] })}
+        ${scr}${name ? ufSign(w / 2, ny, name[0], 2.9, name[1], name[2], name[3]) : ''}` };
+  };
+  /*@part unifi-front*/
+  /*@part airmax*/
+  /* rack gateways (442 × 44 mm), straight from the front, after the dimensions and front pictures of store.ui.com. Their options are explained above DESK in poe-switch.js.
+     wan: the ports with the globe of an internet line · bays: doors of the drive bays [from, to], their light */
+  const GSLOT = [36.6, 114.1, 191.6, 269, 346.4].map((x) => [x, 74.5]), INK = '#33363a', cage = (x, y, w = 15) => [+(x - w / 2).toFixed(2), y, w, 25.7];
+  const sfs = (n, x, y, ny, o) => [n, 1, 2, x, y + .5, 15.1, { stack: 1, y2: +(y + 16).toFixed(2), ny, ny2: ny + 30.5, n: 2.9, ...o }], fast = { pale: 1, big: 20.3, m: 4.8 };
+  const gate = (o) => ({ ...UFR.STEEL, size: [442.4, 43.7], sy: 2.2, blind: '#4b4e51', disc: 1, glass: '#04041d', slots: GSLOT, lcd: [5.2, 9.4, 23.1], reset: [427.5, 37.1], ...o, art: (o.art || '') + (o.bays || []).map((b, i) => bay(b, i, o)).join('') });
+  // drive bay: frame, door with its latch and light; the light, a mark and the reading on the door follow Home Assistant
+  const bay = ([a, b, lx, no], i, { gap, latch }) => { const y = 21.3, w = b - a; return `<rect x="${a - 2.6}" y="6.8" width="${w + 3.9}" height="28.8" rx=".5" fill="${gap || '#111315'}"/><g class="bay" data-i="${i}"><rect class="door" x="${a}" y="7.5" width="${w}" height="27.4" rx=".6" fill="url(#ib-uface)" stroke="#8a8d90" stroke-width=".25"/><path d="M${a + .7} 8.1H${b - .7}" stroke="#fff" stroke-width=".3" opacity=".5"/><rect class="tint" x="${a}" y="7.5" width="${w}" height="27.4" rx=".6"/>
+      <rect x="${a - 2.3}" y="7.2" width="1.2" height="28" rx=".4" fill="${latch || '#5a5c60'}"/><circle class="dl" cx="${lx}" cy="${y}" r=".9"/><circle class="dh" cx="${lx}" cy="${y}" r="2.7"/>
+      <g class="ds" transform="translate(${lx - 3} ${y})"><path class="s-bad" d="M0 -7.6L8.4 6.6H-8.4ZM0 -2.4V1.9M0 4V4.2"/><path class="s-na" d="M-5 -5L5 5M5 -5L-5 5"/><path class="s-unk" d="M-3 -3.4A3.2 3.2 0 1 1 0 1V2.8M0 5.8V6"/></g>
+      <g class="rd" data-x="${a}" data-w="${w}"></g></g>${no ? UFR.mark(no, 39.6, 2.6, i + 1, INK) : ''}`; };
+  const udm = (o) => gate({ wan: [9, 10], fr: [[308, 8.3, 63.9, 25.5], [386.5, 20.1, 16.7, 13.8], cage(413.4, 8.1)], ...o,
+    ports: [[1, 4, 2, 316.3, 8.8, 15.78, { s: .95, l: 2, y2: 33.5, ny: 6.85, ny2: 37.2, n: 2.9, ...o.g }], [9, 1, 1, 394.9, 20.8, 16.7, { s: 1.02, l: 1, ny: 37.2, n: 2.9 }], sfs(10, 413.4, 8.1, 6.7, {})] });
+  // Shadow Mode: the plate around port 2
+  const shadow = (x, w) => `<path fill-rule="evenodd" d="M${x} 21.3h${w}v16.1h-${w}ZM${x + .5} 21.3h${w - 1}v12.4h-${w - 1}Z" fill="#2553a8"/>${UFR.mark(x + w / 2, 36.3, 1.9, 'Shadow Mode', '#fff')}`;
+  const pairs = (c, y, g) => c.map((x, i) => [1 + i * 2, 1, 2, x, y + .5, 17.6, { s: 1, l: i ? 4 : 1, y2: y + 25, ny: y - 1.7, ny2: y + 28, n: 2.9, ...(i ? {} : g) }]), plate = '#8f9193';
+  const efg = (art, o) => gate({ face: ['#bcbdbf', '#b4b5b7'], met: ['#a0a2a5', '#929497'], edge: '#838486', gloss: 1, wan: [1, 5], third: 3, reset: [427.4, 33.3], fr: [[366.8, 9.4, 16.9, 25.7], cage(394.7, 9.4, 14.8), cage(413.3, 9.4)],
+    ports: [...pairs([375.2], 9.5, { ny: 8, ny2: 37.8 }), sfs(3, 394.7, 9.4, 8, { ny2: 37.8 }), sfs(5, 413.3, 9.4, 8, { ...fast, ny2: 37.8, big: 21.2 })], art: `${UFR.name(...art, INK)}${UFR.dark(366.8, 38.8, 16.9, '2.5G', plate)}${UFR.dark(387.3, 38.8, 14.8, '10G', plate)}${UFR.dark(405.8, 38.8, 15, '25G', plate)}`, ...o });
+  const quad = (x) => [[15, 1, 2, x, 8.6, 19], [17, 1, 2, x + 19, 8.6, 19]].map((p) => [...p, { stack: 1, of: 'q', solo: 1, m: 6.75, big: 19.6, y2: 24.2, ny: 6.5, ny2: 36.3, n: 2.8 }]);
+  // USG-PRO-4: one plate, 484 mm wide with its ears. WAN 1 and SFP 1 are one port, WAN 2 and SFP 2 too: the socket that is not in use stays empty
+  const EARS = [5.6, 466.9].flatMap((x) => [2.5, 34.6].map((y) => [x, y])), old = { tone: 'old', met: ['#b9b7b2', '#8f8d88'], lcd: undefined, slots: undefined, disc: 0 }, say = (x, y, t, s, a = 'start') => UFR.mark(x, y, s, t, INK, a);
+  const socket = (x, y, w = 16.6, h = 13.8) => `<g transform="translate(${x - w / 2} ${y})"><rect width="${w}" height="${h}" rx=".35" fill="url(#ib-ufmet)" stroke="#0d0e0f" stroke-width=".32"/><path d="M1.6 3.9H4.4V1.2H${w - 4.4}V3.9H${w - 1.6}V${h - 1.7}H1.6Z" fill="#131415"/><path d="M1.2 1.2H4V3.2H1.2ZM${w - 4} 1.2H${w - 1.2}V3.2H${w - 4}Z" fill="#8f9091"/><path d="M3 ${h - 4}H${w - 3}V${h - 2.2}H3Z" fill="#2a2b2c"/></g>`;
+  const usgPro = gate({ ...old, size: [484, 44], r: 2.4, ears: EARS, face: ['#c6c7c7', '#bfc0c0'], grad: [[0, '#dcdddd'], [.05, '#c8c9c9'], [.94, '#bebfbf'], [1, '#939494']], led: ['ring', 24, 9.3, 25.1, 1.8, 2], reset: undefined, wan: [3, 4], third: 2, names: ['LAN1', 'LAN2', 'WAN1', 'WAN2'],
+    fr: [[250.1, 13.8, 16.6, 13.9], [278.1, 13.8, 16.6, 13.9], [306.1, 13.8, 16.6, 13.9], [334.1, 13.8, 16.6, 13.9]],
+    ports: [[1, 2, 1, 258.4, 14.8, 28, { s: .98, l: 2, ny: 31.7, n: 2.9 }], ...[395.6, 419.4].map((x, i) => [3 + i, 1, 1, 314.4 + i * 28, 14.8, 28, { s: .98, l: 2, ny: 31.7, n: 2.9, combo: [x, 18, 1], far: 1 }])],
+    art: `<rect x="25.6" y="10.9" width="21.9" height="21.9" rx="1" fill="#c9caca"/>${socket(99.2, 13.9)}${say(99.2, 31.7, 'CONSOLE', 2.9, 'middle')}<rect x="118.9" y="13.3" width="7.5" height="14.7" rx=".5" fill="url(#ib-ufmet)" stroke="#0d0e0f" stroke-width=".3"/><path d="M120.2 14.8H125.2V26.6H120.2Z" fill="#2c2c2a"/><path d="M120.7 15.3H122.2V26.1H120.7Z" fill="#e9e9e6"/><path d="M123.2 17.2h1v1.3h-1zM123.2 19.6h1v1.3h-1zM123.2 22h1v1.3h-1zM123.2 24.2h1v1.3h-1z" fill="#6b6b66"/><path d="M122.6 33V29.9M122.6 32.3L121.4 31.3V30.7M122.6 31.8L123.8 30.9V30.4" fill="none" stroke="${INK}" stroke-width=".35"/><path d="M122 30h1.2l-.6 -1z" fill="${INK}"/><circle cx="122.6" cy="33.2" r=".5" fill="${INK}"/>
+      ${say(155.5, 21.7, 'SECURITY', 2.1)}${say(155.5, 23.9, 'GATEWAY', 2.1)}<rect x="167.4" y="20.2" width="5.6" height="3.7" rx=".5" fill="${INK}"/>${UFR.mark(170.2, 23, 2.6, 'PRO', '#d6d7d7')}
+      <path d="M314.4 12.2V9.3H402.8V11.2M342.4 32.5V34.4H426.7V32.5" fill="none" stroke="${INK}" stroke-width=".3"/>${UFR.key(355.9, 12.9, 1.3, [[0, 1, 'SPEED', [['#f0f0f0', 'DOWN'], ['#f0a94a', '10/100'], ['#8cc63f', '1000']]]], INK, 1.05)}
+      <path d="M384.3 14.7h5.4v2.9h-5.4z" fill="none" stroke="${INK}" stroke-width=".25"/><rect x="386.5" y="12.8" width="1" height="1" fill="${INK}"/>${say(389.6, 20.2, 'SPEED', 1.75, 'end')}${[['#f0f0f0', 'DOWN'], ['#f0a94a', '10/100'], ['#8cc63f', '1000']].map(([c, t], i) => `<rect x="386.9" y="${21.3 + i * 2.45}" width="2.8" height="1.4" rx=".25" fill="${c}" stroke="${INK}" stroke-width=".12"/>${say(385.9, 22.7 + i * 2.45, t, 1.8, 'end')}`).join('')}
+      ${say(403, 32.3, 'SFP1', 2.9, 'middle')}${say(426.8, 32.3, 'SFP2', 2.9, 'middle')}<circle cx="445" cy="23.2" r=".95" fill="#17191a"/>${say(448.6, 24, 'RESET', 2)}` });
+  // USG-XG-8: its wide screen shows one field per port; the light of an SFP+ port is its field there. Port 9 here is the socket with the number 0
+  const FIELD = { 1: [57.9, 12.1], 2: [57.9, 23.2], 3: [77.2, 12.1], 4: [77.2, 23.2], 5: [96.7, 12.1], 6: [96.7, 23.2], 7: [116, 12.1], 8: [116, 23.2], 9: [135.4, 23.2] }, tile = (n) => [...FIELD[n], 18.8, 10.7];
+  const HEX = [0, 28.07, 56.14, 84.2, 112.3].flatMap((d) => [[279, 11.3], [282.6, 9.5]].flatMap(([x, y]) => [0, 1, 2, 3, 4, 5].map((i) => `M${(x + d).toFixed(1)} ${(y + i * 4.14 - 1.72).toFixed(2)}l1.5 .86v1.72l-1.5 .86 -1.5 -.86v-1.72z`))).join(''); // air holes between the cages, on the EdgeRouter Infinity too
+  const usgXg = gate({ ...old, face: ['#dddede', '#d3d4d4'], edge: '#8f9191', met: ['#b4b5b6', '#8d8f90'], led: ['ring', 4.2, 9.1, 25.2, 1.5, 2], reset: undefined, wan: [1, 2], third: 3, names: [1, 2, 3, 4, 5, 6, 7, 8, 0], fr: [294.8, 322.7, 351, 378.9].map((x) => [x - 7.5, 7.6, 15, 25.4]).concat([[399.9, 19.5, 16.7, 13.8]]),
+    ports: [...[294.8, 322.7, 351, 378.9].map((x, i) => [1 + i * 2, 1, 2, x, 8, 28, { stack: 1, y2: 23.3, ny: 6.1, ny2: 38.2, n: 3, tile }]), [9, 1, 1, 408.3, 20.4, 22, { s: .98, l: 2, ny: 38.2, n: 3, tile }]],
+    art: `<rect x="5.6" y="10.5" width="22.4" height="22.4" rx="1" fill="#e2e3e3"/><rect x="56.7" y="6.8" width="118.9" height="28.1" rx=".4" fill="#18191b" stroke="#5d6062" stroke-width=".3"/><g class="lcd"><path d="M57.9 7.7H96V11.2H57.9Z" fill="#2aa5a5"/><path d="M96.7 7.7H134.8V11.2H96.7Z" fill="#4accdf"/><path d="M135.4 7.7H174.4V22.8H135.4Z" fill="#3a3435"/><path d="M155.2 23.2H174.4V33.9H155.2Z" fill="#3dbb6e"/>${UFR.mark(156.9, 26.6, 2.7, 'USG-XG', '#fff', 'start')}<g fill="none" stroke="#dfe6e6" stroke-width=".8"><circle cx="142" cy="12.9" r="1.9"/><path d="M138.2 19.6q.4 -3.6 3.8 -3.6t3.8 3.6"/></g><path d="M156.9 30.6H168" stroke="#fff" stroke-width=".9" stroke-dasharray="1.4 .5" opacity=".8"/><text id="ibup" x="172.2" y="18.2" text-anchor="end" fill="#fff" font-family="system-ui,-apple-system,sans-serif" font-weight="600" font-size="8.4"></text></g>
+      <path d="M57 7.1H112L96 34.6H57Z" fill="#fff" opacity=".04"/><rect x="225.6" y="31.1" width="15.2" height="2.5" rx=".4" fill="#1b1c1d"/><path d="M226.2 33.2H240.2" stroke="#8d9091" stroke-width=".3"/><path d="M231.7 36.4h2.6l.8 .8v2.4h-3.4zM232.7 38h1.4M233.4 37.3v1.4" fill="none" stroke="${INK}" stroke-width=".25"/>
+      <rect x="245.1" y="18.2" width="8.4" height="15.4" rx=".8" fill="#9b9d9e" stroke="#2a2b2c" stroke-width=".5"/><rect x="246.6" y="19.9" width="5.4" height="12" fill="#0f1b3c"/><path d="M249.4 20.4H251.1V31.4H249.4Z" fill="#3d9bee"/><path d="M249.3 40V36.6M249.3 39.2L248 38.2V37.5M249.3 38.6L250.6 37.7V37.1" fill="none" stroke="${INK}" stroke-width=".35"/><path d="M248.7 36.8h1.2l-.6 -1z" fill="${INK}"/>${socket(266, 19.5, 17)}${say(266, 38.1, 'CONSOLE', 2.6, 'middle')}
+      <path d="${HEX}" fill="#151617"/>${[286.4, 342.3].map((x) => `<rect x="${x}" y="2.3" width="46" height="37.2" rx="1.6" fill="none" stroke="#a9acad" stroke-width=".3"/>`).join('')}
+      <rect x="422.9" y="8.2" width="9.8" height="25.4" rx=".7" fill="#e3e4e4" stroke="#b3b5b6" stroke-width=".35"/><circle cx="427.8" cy="29.2" r=".95" fill="#17191a"/>${say(427.8, 38, 'RESET', 2.3, 'middle')}` });
+  /* EdgeRouters (EdgeOS), after the front pictures of their quick start guides (dl.ui.com) and of store.ui.com, sizes from the guides. Ports are counted from 0, as eth0 …
+     Home Assistant cannot tell the PoE of a port, so the PoE light stays dark. The X models have their lights on the top: here they glow on the upper edge, each above its true place */
+  const ERW = '#eceded', ERG = '#a3a6a9', GRN = '#4fe85a', er = (o) => ({ ...UFR.STEEL, size: [229, 31.1], r: .7, tone: 'night', kind: 'er', eth: true, sysc: '#f4fbff', disc: 0, lcd: undefined, slots: [], blind: '#3f4245', met: ['#c9c9c6', '#a3a3a0'], face: ['#2e2e2f', '#272728'], grad: [[0, '#4a4a4b'], [.05, '#363637'], [.12, '#2e2e2f'], [.9, '#282829'], [1, '#1c1c1d']], wan: [0, 1], third: 2, fh: 1.4, ...o });
+  const erT = (x, y, t, s = 2.4, c = ERW, a = 'middle') => UFR.mark(x, y, s, t, c, a), erBox = (x, y, w = 16.2, h = 13.3) => [+(x - w / 2).toFixed(2), y, w, h], hole = (x, y) => `<circle cx="${x}" cy="${y}" r=".9" fill="#0b0b0c" stroke="#4a4b4d" stroke-width=".2"/>`;
+  const erName = (x, y, s, t) => `<text x="${x}" y="${y}" font-family="system-ui,-apple-system,sans-serif" font-size="${s}" font-weight="600" fill="${ERW}"><tspan font-style="italic">Edge</tspan>Router${t && ` ${t}`}</text>`;
+  const erUsb = (x, y, blue = 1, h = 14.4) => `<rect x="${x - 3.6}" y="${y}" width="7.2" height="${h}" rx="1.1" fill="#c3c5c7" stroke="#0c0c0d" stroke-width=".5"/><rect x="${x - 2.8}" y="${y + .9}" width="5.6" height="${h - 1.8}" rx=".4" fill="${blue ? '#152a63' : '#17181a'}"/><rect x="${x + (blue ? .1 : -2)}" y="${y + 1.4}" width="${blue ? 1.9 : 1.6}" height="${h - 2.8}" fill="${blue ? '#2f8df0' : '#e4e5e6'}"/><path d="M${x + (blue ? -1.9 : 1)} ${y + 3}v1.4m0 1.3v1.4m0 1.3v1.4" stroke="${blue ? '#c98a4a' : '#b98a55'}" stroke-width=".7"/>`;
+  const erTrident = (x, y, c = ERW, turn = '') => `<g transform="translate(${x} ${y})${turn}" fill="none" stroke="${c}" stroke-width=".32"><path d="M0 2.2V-1.8M0 1.4L-1.1 .5V-.2M0 .8L1.1 0V-.8"/><path d="M-.6 -1.7h1.2l-.6 -1z" fill="${c}" stroke="none"/><circle cy="2.3" r=".5" fill="${c}" stroke="none"/></g>`;
+  const erKey = (x, y, side, t, rows, s = 1.05) => UFR.key(x, y, s, [[0, side, t, rows]], ERW, .6), LK = [['none', 'DOWN'], ['#f07a22', '10/100'], ['#8cc63f', '1000']];
+  // the same key in one line, under the sockets of the ER-10X and ER-12
+  const erLine = (x, side, t, rows) => { let at = x + 5.4 + t.length * 1.32; return `<path d="M${x} 24.7h1.1v-.5h1.4v.5h1.1v2h-3.6z" fill="none" stroke="${ERW}" stroke-width=".25"/><rect x="${x + (side ? 2 : .2)}" y="24.75" width="1.4" height=".7" fill="${ERW}"/>${erT(x + 4.2, 26.6, t, 1.8, ERW, 'start')}${rows.map(([c, n]) => { const a = at; at += 5 + n.length * 1.3; return `<rect x="${a.toFixed(1)}" y="25.1" width="2.7" height="1.4" rx=".25" fill="${c}" stroke="${ERW}" stroke-width=".2"/>${erT(+(a + 3.4).toFixed(1), 26.6, n, 1.8, ERW, 'start')}`; }).join('')}`; };
+  const vents = (a, b) => `<path d="${Array.from({ length: Math.round((b - a) / 2.705) + 1 }, (_, i) => `M${(a + i * 2.705 - .72).toFixed(2)} 4.4a.72 .72 0 1 0 1.44 0a.72 .72 0 1 0 -1.44 0Z`).join('')}" fill="#0a0a0b"/>`, erCage = ['#5d6064', '#17181a', '#8b8f94'];
+  const eth = (n) => 'eth' + n, erMid = { foot: [[16.7, 12.4], [198.5, 12.4]] };
+  const ER = {
+    // 110 × 22 mm: the first socket takes PoE, the last one passes it on
+    edgerouter_x: ['Ubiquiti EdgeRouter X', 5, 99, er({ size: [110, 22], r: .5, sysc: GRN, foot: [[9, 10], [91, 10]], fh: .7, face: ['#343436', '#2b2b2d'], grad: [[0, '#5b5c5e'], [.04, '#3b3b3d'], [.5, '#343436'], [1, '#262628']], led: [20.4, .15, 3.4, .95], fr: [17.3, 36, 54.9, 73.7].map((x) => erBox(x, 3.7, 15.3, 12.3)),
+      ports: [17.3, 36, 54.9, 73.7, 92.7].map((x, i) => [i + 1, 1, 1, x, 4.5, 18.8, { s: .95, l: 7, ny: 19.6, n: i % 4 ? 2.5 : 2.25, white: i < 4, ink: (n) => (n > 3 ? '#2b2c2e' : ''), say: (n) => eth(n) + (i ? (i > 3 ? ' / PoE OUT' : '') : ' / PoE IN'), dot: (n) => [35.1 + n * 10.05, .62, 3.4, .95] }]),
+      art: '<rect x="8" y="1.8" width="18.6" height="19" rx=".9" fill="none" stroke="#dcdddd" stroke-width=".3"/><rect x="83.4" y="1.8" width="18.6" height="19" rx=".9" fill="#d5d6d7"/><rect x="85.05" y="3.7" width="15.3" height="12.3" rx=".35" fill="url(#ib-ufmet)" stroke="#0d0e0f" stroke-width=".32"/>' })],
+    // 142 × 23 mm
+    edgerouter_x_sfp: ['Ubiquiti EdgeRouter X SFP', 6, 6, er({ size: [142, 23], r: .5, sysc: GRN, foot: [[10, 11], [121, 11]], fh: .7, face: ['#3a3b3c', '#323334'], grad: [[0, '#5e5f61'], [.04, '#414243'], [.5, '#3a3b3c'], [1, '#2b2c2d']], led: [40.4, .15, 3.4, .95], fr: [48.9, 67.9, 86.9, 105.8, 124.7].map((x) => erBox(x, 3.3, 16, 13)),
+      ports: [[1, 5, 1, 48.9, 4.2, 18.95, { s: 1, l: 7, ny: 19.9, n: 2.5, dot: (n) => [65.1 + n * 10.05, .62, 3.4, .95] }], [6, 1, 1, 21.7, 6.4, 20, { cage: erCage, ny: 5.1, n: 2.5, dot: () => [55, .62, 3.4, .95] }]] })],
+    // 229 × 31 mm: the lights stand in a row of their own
+    edgerouter_4: ['Ubiquiti EdgeRouter 4', 4, 4, er({ ...erMid, led: [16.4, 15.2, 1.5], fr: [147.1, 166.1, 185.1].map((x) => erBox(x, 8.9)),
+      ports: [[1, 3, 1, 147.1, 9.9, 19, { s: 1, l: 7, ny: 26.3, n: 2.8, white: 1, say: eth, dot: (n) => [54.7 + n * 5.5, 15.1, 1.7, 1.7] }], [4, 1, 1, 203.6, 12.2, 17, { cage: erCage, ny: 26.3, n: 2.8, white: 1, say: eth, dot: () => [76.7, 15.1, 1.7, 1.7] }]],
+      art: `${vents(111.5, 208.9)}${erName(28.4, 7.8, 5.2, '4')}${[0, 1, 2].map((n) => erT(54.7 + n * 5.5, 19.4, n, 2.6)).join('')}${erT(76.7, 19.4, 3, 2.6)}${erT(81.3, 13.4, 'LINK', 1.8, ERW, 'start')}${[['none', 'DOWN'], ['#f07a22', '100'], ['#5fc24a', '1000']].map(([c, t], i) => `<circle cx="79.6" cy="${15.2 + i * 2.25}" r=".7" fill="${c}"${i ? '' : ` stroke="${ERW}" stroke-width=".25"`}/>${erT(81.3, 15.9 + i * 2.25, t, 1.8, ERW, 'start')}`).join('')}${socket(118, 8.9, 16.2, 13.3)}${erT(118, 26.3, 'CONSOLE', 2.6)}${erUsb(132.7, 8.4)}${erTrident(132.7, 25.6)}<rect x="214.8" y="2.7" width="10.2" height="25.6" rx=".5" fill="none" stroke="#47484a" stroke-width=".3"/>${erT(219.7, 22.2, 'RESET', 2)}${hole(219.7, 24.7)}` })],
+    edgerouter_6p: ['Ubiquiti EdgeRouter 6P', 6, 6, er({ ...erMid, face: ['#3b3b3c', '#343435'], grad: [[0, '#58585a'], [.05, '#444445'], [.12, '#3b3b3c'], [.9, '#353536'], [1, '#262627']], met: ['#8f9194', '#7c7e81'], led: [16.7, 15.4, 1.5], fr: [109.1, 128.1, 147.1, 166.1, 185.1].map((x) => erBox(x, 8.9)),
+      ports: [[1, 5, 1, 109.1, 9.9, 19, { s: 1, l: 7, ny: 25.9, n: 2.5, dot: (n) => [29.6 + n * 5.5, 18.1, 1.5, 1.5] }], [6, 1, 1, 203.5, 12.2, 17, { cage: erCage, ny: 25.9, n: 2.5, dot: () => [62.7, 18.1, 1.5, 1.5] }]],
+      art: `${vents(73.8, 208.9)}${erT(16.7, 20.3, 'EdgeRouter', 2.75, ERG)}${[0, 1, 2, 3, 4].map((n) => `<circle cx="${29.6 + n * 5.5}" cy="12.6" r=".75" fill="#5a5d61"/>${erT(29.6 + n * 5.5, 22, n, 2.2, ERG)}`).join('')}${erT(62.7, 22, 5, 2.2, ERG)}${[[54.4, 11, 'PoE', [['#8b8e91', 'OFF'], ['#6fd65a', '24V'], ['#22b4d8', '24V-4']]], [65.3, 16.5, 'LINK', [['#8b8e91', 'DOWN'], ['#f07a22', '10/100'], ['#6fd65a', '1G']]]].map(([x, y, t, l]) => erT(x + 1.2, y, t, 1.75, ERG, 'start') + l.map(([c, n], i) => `<circle cx="${x}" cy="${(y + 1.6 + i * 2.2).toFixed(1)}" r=".65" fill="${c}"/>${erT(x + 1.2, +(y + 2.2 + i * 2.2).toFixed(1), n, 1.75, ERG, 'start')}`).join('')).join('')}${socket(81, 8.9, 16.2, 13.3)}${erT(81, 25.9, 'CONSOLE', 2.2, ERG)}${erUsb(95.4, 7.9)}${erTrident(95.4, 25.2, ERG, ' rotate(90)')}<path d="M220.8 21.3a1.25 1.25 0 1 1 .1 -1M221.4 19.3l-.4 1.1 -1.1 -.4" fill="none" stroke="${ERG}" stroke-width=".3"/>${hole(219.8, 24.6)}` })],
+    // 268 × 31 mm
+    ...Object.fromEntries([['10x', '10X'], ['12', '12'], ['12p', '12P']].map(([k, t]) => { const sfp = k !== '10x', p = k === '12p', X = [61.8, 204.9];
+      return ['edgerouter_' + k, ['Ubiquiti EdgeRouter ' + t, sfp ? 12 : 10, sfp ? 11 : 99, er({ size: [268.1, 31.1], foot: [[33.4, 12.6], [220.4, 12.6]], led: [16.5, 14.9, 1.35], fr: [erBox(X[0], 8.4, 15.9), [69.9, 8.4, 64, 13.3], [133.9, 8.4, 63, 13.3], erBox(X[1], 8.4, 15.9)],
+        ports: [[1, 1, 1, X[0], 9.3, 15.9, { s: .98, l: 4, ny: 6.3, n: 2.7, white: 1 }], [2, 8, 1, 78.2, 9.3, 15.72, { s: .98, l: p ? 4 : 5, ny: 6.3, n: 2.7, white: 1 }], [10, 1, 1, X[1], 9.3, 15.9, { s: .98, l: 4, ny: 6.3, n: 2.7, white: 1 }], ...(sfp ? [[11, 2, 1, 223.7, 11.5, 17.8, { cage: erCage, ny: 5.4, n: 2.7, white: 1 }]] : [])],
+        art: `${erT(32.5, 6.3, 'CONSOLE', 2.6)}${socket(32.5, 8.4, 16.1, 13.3)}${erTrident(47.2, 5.4, ERW, ' rotate(90) scale(.8)')}${erUsb(47.2, 7.8, sfp, 13.9)}${sfp ? `<path d="M${X[0]} 3.4V2.6q0 -.6 .6 -.6H${171.8}q.6 0 .6 .6V3.4" fill="none" stroke="${ERW}" stroke-width=".3"/>` : ''}${p ? '' : `<rect x="55.4" y="24" width="13.2" height="3.6" rx="1.2" fill="none" stroke="${ERW}" stroke-width=".3"/>${erT(62, 26.7, 'PoE IN', 2.3)}<rect x="198.3" y="24" width="13.2" height="3.6" rx="1.2" fill="#e8e9ea"/>${erT(204.9, 26.7, 'PoE OUT', 2.3, '#222324')}`}${erLine(100.5, 0, 'PoE', [['none', 'OFF'], ['#8cc63f', '24V']])}${erLine(134, 1, 'LINK', sfp ? LK : [['none', 'DOWN'], ['#8cc63f', '10/100/1000']])}${hole(257.3, 17.6)}${erT(257.3, 21.6, 'RESET', 2.1)}` })]]; })),
+    // 200 × 30 mm with its feet; its power light is the right one of the console socket
+    edgerouter_lite: ['Ubiquiti EdgeRouter Lite', 3, 99, er({ size: [200, 28], r: .3, sysc: GRN, foot: [[29, 8], [162.8, 8]], fh: 2, dome: 1, face: ['#383839', '#323233'], grad: [[0, '#4e4e50'], [.04, '#3a3a3b'], [1, '#2e2e2f']], led: [43.1, 7.6, 3.2, 1.9], fr: [82.4, 109.3, 136].map((x) => erBox(x, 7, 17.2, 13.4)),
+      ports: [82.4, 109.3, 136].map((x, i) => [i + 1, 1, 1, x, 7.9, 26.8, { s: 1.03, l: 4, ny: 24, n: 2.6, white: 1, say: eth }]), art: `${socket(39.8, 7, 17.2, 13.4)}${erT(39.8, 24.1, 'CONSOLE', 2.5)}${erKey(147.9, 6.4, 1, 'LINK', LK)}${hole(183.9, 16.3)}${erT(183.7, 20.2, 'RESET', 2.2)}` })],
+    edgerouter_poe: ['Ubiquiti EdgeRouter PoE', 5, 99, er({ size: [200, 28], r: .3, sysc: GRN, foot: [[30.3, 7], [162.8, 7]], fh: 2, dome: 1, face: ['#39393a', '#333334'], grad: [[0, '#4f4f51'], [.04, '#3b3b3c'], [1, '#2f2f30']], led: [24.9, 7.9, 3.2, 1.9], fr: [64, 85.4, 107.3, 129, 151].map((x) => erBox(x, 7.4, 16.2, 13)),
+      ports: [64, 85.4, 107.3, 129, 151].map((x, i) => [i + 1, 1, 1, x, 8.3, 21.4, { s: .98, l: 4, ny: 24.8, n: 2.6, white: 1, say: eth }]), art: `${socket(21.7, 7.4, 16.2, 13)}${erT(21.7, 24.8, 'CONSOLE', 2.5)}<path d="M107.4 5.2V4q0 -.8 .8 -.8H150.2q.8 0 .8 .8V5.2" fill="none" stroke="${ERW}" stroke-width=".3"/>${erKey(46.6, 6.5, 0, 'PoE', [['none', 'OFF'], ['#f07a22', '48V'], ['#8cc63f', '24V']])}${erKey(162.6, 6.5, 1, 'LINK', LK)}${hole(183.9, 16.8)}${erT(183.7, 20.8, 'RESET', 2.2)}` })],
+    // rack plates
+    edgerouter_8: ['Ubiquiti EdgeRouter 8', 8, 99, er({ size: [484, 44], r: 1.4, kind: 'er wide', ears: [5.6, 464.6].flatMap((x) => [2.9, 34.4].map((y) => [x, y])), foot: [], face: ['#2f2f30', '#29292a'], grad: [[0, '#49494b'], [.03, '#333334'], [1, '#262627']], led: [442.8, 18, 1.4], fr: Array.from({ length: 8 }, (_, i) => erBox(136.3 + i * 28.82, 14.8, 15.8, 13)),
+      ports: [[1, 8, 1, 136.3, 15.6, 28.82, { s: .98, l: 4, ny: 32.4, n: 2.7, white: 1, say: eth }]], art: `${erName(31.4, 23.8, 5.6, '')}${socket(88.2, 14.8, 15.8, 13)}${erT(88.2, 32.4, 'CONSOLE', 2.6)}${erUsb(112, 14, 0)}${erTrident(112, 31.7)}${erKey(351.6, 12.9, 1, 'LINK', LK)}${erT(448, 18.9, 'POWER', 2.2, ERW, 'start')}${hole(442.8, 24.2)}${erT(448, 25, 'RESET', 2.2, ERW, 'start')}` })],
+    edgerouter_infinity: ['Ubiquiti EdgeRouter Infinity (ER-8-XG)', 9, 2, er({ third: 3, size: [442.4, 43.7], r: .9, kind: 'er wide', foot: [], face: ['#3b3b3b', '#343435'], grad: [[0, '#58585a'], [.03, '#404041'], [.5, '#3b3b3b'], [1, '#2f2f30']], met: ['#8f9194', '#7c7e81'], led: [16.6, 21.6, 1.45], fr: [[399.8, 20.6, 16.4, 13.4]].concat([294.8, 322.7, 350.8, 378.8].map((x) => [x - 7.5, 7.9, 15, 25.4])),
+      ports: [[1, 1, 1, 408, 21.5, 22, { s: .99, l: 7, ny: 37.4, n: 2.4, dot: () => [130.4, 21.6, 1.5, 1.5] }], ...[294.8, 322.7, 350.8, 378.8].map((x, i) => [2 + i * 2, 1, 2, x, 8.3, 28, { stack: 1, y2: 23.6, ny: 6.5, ny2: 37.3, n: 2.4, dot: (n) => [86.2 + (n - 1) * 5.53, 21.6, 1.5, 1.5, ' wh'] }])],
+      art: `<path d="${HEX}" fill="#0f0f10"/>${erT(19.6, 22.6, 'EdgeRouter', 2.75, ERG, 'start')}${Array.from({ length: 9 }, (_, i) => erT(86.2 + i * 5.525, 25.4, (i + 1) % 9, 2.1, ERG)).join('')}<rect x="225.6" y="31.9" width="15" height="2.4" rx=".4" fill="#0d0d0e" stroke="#5b5d60" stroke-width=".25"/><path d="M226.4 33.1h11" stroke="#46484b" stroke-width=".7"/><path d="M231.6 35.7h2.6l.8 .8v1.5h-3.4z" fill="none" stroke="${ERG}" stroke-width=".28"/>${erUsb(249, 19.2)}${erTrident(249, 36.6, ERG, ' rotate(90)')}${socket(265.7, 20.6, 16.4, 13.4)}${erT(265.7, 37.4, 'CONSOLE', 2.2, ERG)}<rect x="287.2" y="38.7" width="99" height="1.9" rx=".5" fill="#8d8f93"/>${erT(336.8, 40.3, '10G', 1.8, '#fff')}${hole(427.5, 30)}${erT(429.6, 30.8, 'RESET', 2.1, ERG, 'start')}` })],
+  };
+  const UNIFI_RACK = {
+    unifi_udm_pro: ['UniFi Dream Machine Pro', 11, 10, udm({ net: 1, face: ['#d3d3d6', '#c9cacc'], met: ['#d2d3d5', '#c4c5c7'], edge: '#a3a2a4', latch: '#80667b', bays: [[187.4, 293, 283.1]], art: UFR.name(11.5, 10.8, 37.6, 'UDM', 'Pro', 0, INK) + UFR.dark(405.9, 38.3, 15, '10G') })],
+    unifi_udm_se: ['UniFi Dream Machine SE', 11, 10, udm({ net: 1, face: ['#d3d3d6', '#c9cacc'], met: ['#adadaf', '#98989a'], edge: '#a3a2a4', bays: [[187.7, 292.7, 283.1]], g: { l: 5, bolt: [[1, 2, 1], [3, 8, .5]] }, art: UFR.name(3.9, 22.9, 37.5, 'Dream Machine', 'SE', 29.2, INK) + UFR.dark(386.5, 38.3, 16.7, '2.5G') + UFR.dark(405.9, 38.3, 15, '10G') }), 8],
+    unifi_udm_pro_max: ['UniFi Dream Machine Pro Max', 11, 10, udm({ net: 1, face: ['#bebfc1', '#b6b6b9'], met: ['#bfc0c1', '#b0b1b2'], edge: '#8f8e90', bays: [[39.5, 144.7, 135, 91], [147.8, 253, 243.3, 199.9]], g: { l: 1 }, art: UFR.name(8.7, 15.9, 37.6, 'UDM', 'Pro Max', 0, INK) + UFR.dark(386.5, 38.3, 16.7, '2.5G') + UFR.dark(405.9, 38.3, 15, '10G') })],
+    unifi_udm_beast: ['UniFi Dream Machine Beast', 14, 11, gate({ net: 1, gloss: 1, face: ['#a5a4a5', '#a09fa1'], met: ['#a8a7a9', '#98979a'], edge: '#716f71', wan: [9, 13], reset: [427.3, 37.6], bays: [[39.5, 144.7, 135, 91], [147.8, 253, 243.3, 199.9]],
+      latch: '#232527', fr: [[285.8, 8.4, 16.6, 25.4], ...[313.8, 334, 354.1, 374.4].map((x) => cage(x, 8.3, 17.6)), cage(397.1, 8.1, 14.7), cage(413.4, 8.1)], ports: [...pairs([294.1, 313.8, 334, 354.1, 374.4], 8.4, { ny2: 40.4 }), sfs(11, 397.1, 8.1, 6.7, { of: 'open', ny2: 36.7 }), sfs(13, 413.4, 8.1, 6.7, { ...fast, ny2: 36.7 })],
+      art: `${UFR.name(9.8, 5.6, 37.6, 'UDM', '', 0, INK)}<path transform="translate(16.6 37.7) scale(.8) translate(-16.2 -37.7)" d="M17 35.4L16.4 37.7M16.8 35.5Q18.5 35 18.3 35.9Q18.1 36.4 16.9 36.5Q18.4 36.4 18 37.1Q17.6 37.8 16.2 37.7M20.2 35.2L18.9 35.4 18.4 37.6 19.8 37.5M18.7 36.5L19.8 36.4M20.1 37.8L21.5 35 21.8 37.7M20.5 36.9L21.9 36.8M23.5 35.3Q22.5 35.1 22.6 35.8 23.2 36.4 23.1 37 22.8 37.8 22.1 37.5M23.8 35.2L25.6 34.9M24.8 35.1L24.1 37.9" fill="none" stroke="${INK}" stroke-width=".48" stroke-linecap="round" stroke-linejoin="round"/>${shadow(285.3, 17.7)}${UFR.dark(305, 38.2, 78.3, '10G', plate)}${UFR.dark(389.8, 38.2, 14.9, '10G', plate)}${UFR.dark(405.9, 38.2, 15, '25G', plate)}` })],
+    unifi_efg: ['UniFi Enterprise Firewall', 6, 3, efg([8.5, 17.3, 37.6, 'Enterprise', 'FG', 0], { net: 1 })],
+    unifi_uxg_enterprise: ['UniFi Gateway Enterprise', 6, 3, efg([7.3, 18.9, 37.6, 'UXG', 'Enterprise', 0], {})],
+    unifi_usg_pro_4: ['UniFi Security Gateway Pro (USG-PRO-4)', 4, 5, usgPro], unifi_usg_xg_8: ['UniFi Security Gateway XG (USG-XG-8)', 9, 99, usgXg],
+    unifi_uxg_pro: ['UniFi Gateway Pro', 4, 3, gate({ face: ['#dadcde', '#c7c9ca'], met: ['#b0b1b3', '#9b9c9e'], edge: '#979899', wan: [1, 3], third: 4, fr: [[386.5, 8, 16.8, 25.7], cage(413.5, 8, 14.9)], ports: [...pairs([394.9], 8.1, { ny: 6.5, ny2: 36.9 }), sfs(3, 413.5, 8, 6.5, { ny2: 36.9 })], art: UFR.name(11.4, 10.5, 37.6, 'UXG', 'Pro', 0, INK) + UFR.dark(406, 38.1, 14.9, '10G') })],
+    unifi_ef_core: ['UniFi Enterprise Firewall Core', 18, 11, gate({ net: 1, gloss: 1, face: ['#a4a3a4', '#959496'], met: ['#adafb1', '#a0a2a4'], edge: '#7d7b7d', wan: [9, 13, 17], slots: [36.5, 117, 197.4, 277.9, 358.3].map((x) => [x, 77.4]), reset: [427.4, 38],
+      fr: [[231.8, 8.3, 16.8, 25.4], ...[262.1, 284.5, 306.8, 329.1].map((x) => cage(x, 8.2, 17.6)), cage(350.2, 8.1, 15.1), cage(369.9, 8.1, 15.1), [396.9, 8.1, 38.9, 25.4]],
+      ports: [...pairs([240.2, 262.1, 284.5, 306.8, 329.1], 8.3, { ny2: 40.6 }), sfs(11, 350.2, 8.1, 6.5, { ...fast, ny2: 36.3 }), sfs(13, 369.9, 8.1, 6.5, { ...fast, ny2: 36.3 }), ...quad(406.8)],
+      art: `${UFR.name(7.3, 18.9, 37.6, 'Enterprise', 'Core', 0, INK)}${shadow(231.4, 17.7)}${UFR.dark(253.3, 39.5, 84.7, '10G', '#858487')}${UFR.dark(342.6, 39.5, 34.9, '25G', '#858487')}${UFR.dark(396.9, 39.5, 38.9, '100G', '#858487')}<path d="${[406.8, 425.8].map((x) => Array.from({ length: 8 }, (_, i) => `M${(x - 4.75 + (i >> 1) * 2.55).toFixed(2)} ${i % 2 ? 21.6 : 19.9}h1.9v1.1h-1.9z`).join('')).join('')}" fill="#0c0d0e"/>` })],
+  };
+  const UNIFI_GW = {
+    unifi_udr7: ufDream('UniFi Dream Router 7 (UDR7)', true), unifi_udr: ufDream('UniFi Dream Router', true), unifi_udm: ufDream('UniFi Dream Machine'),
+    // 110 × 110 × 250 mm: touchscreen on the front, light around its foot
+    unifi_udr_5g_max: (() => { const [scr, on] = ufTouch(42.2, 66.9, 'M6.8 0H18.8C22.6 0 25.6 5 25.6 10V106.8C25.6 111.8 22.6 116.8 18.8 116.8H6.8C3 116.8 0 111.8 0 106.8V10C0 5 3 0 6.8 0Z'), body = 'M0 3.8Q.2 .8 2 .5Q55 -.4 108 .5Q109.8 .8 110 3.8V245.6Q55 246.4 0 245.6Z';
+      return { label: 'UniFi Dream Router 5G Max', ...ufBox(110, 251), led: `<path class="ledglow bt" style="filter:blur(1.1px);fill-opacity:.55" d="M.6 244H109.4V250.6H.6Z"/><path class="led bt breath" style="filter:none" d="M0 245.7Q55 246.5 110 245.7V247.6Q109.8 249.2 108 249.3H2Q.2 249.2 0 247.6Z"/>${on}`,
+        svg: `<defs><linearGradient id="ib-ufmax" x1="0" y1="0" x2="1" y2="0">${ufStops([[0, '#b8baba'], [.03, '#c3c4c5'], [.09, '#d2d3d3'], [.2, '#e4e6e6'], [.35, '#f1f2f3'], [.5, '#f1f2f3'], [.65, '#eeeff0'], [.79, '#cfd0d1'], [.91, '#b3b4b4'], [.97, '#a5a6a6'], [1, '#9e9fa0']])}</linearGradient></defs>
+        <path d="M3.4 248.6H106.6V250.2Q106.4 251 105.4 251H4.6Q3.6 251 3.4 250.2Z" fill="#8b8d94"/><path d="M0 245H110V247.6Q109.8 249.2 108 249.3H2Q.2 249.2 0 247.6Z" fill="#b9bdc2"/><path d="${body}" fill="url(#ib-ufmax)" stroke="#a9adaf" stroke-width=".7"/><path d="M.6 3.2Q.8 1.2 2.2 1Q55 .2 107.8 1Q109.2 1.2 109.4 3.2Q55 2.2 .6 3.2Z" fill="#fff" opacity=".62"/>${scr}${ufSign(55, 190.3, 11, 3.1, '#bfc2c7', 'UniFi', '5G')}` }; })(),
+    // 342 × 549 mm, screen in its middle. Its light shines from behind on the wall, all around: the card lights the edge
+    unifi_udw: (() => { const m = ufRing('UniFi Dream Wall', 342, 549, ufIn(342, 549, 36), 4, ['#f8f9fa', '#f3f4f6', '#eef0f2'], [10, 7, 4, .22]), [scr, on] = ufTouch(158.2, 216, 'M4.6 0H21C23.6 0 25.6 2 25.6 4.6V112.2C25.6 114.8 23.6 116.8 21 116.8H4.6C2 116.8 0 114.8 0 112.2V4.6C0 2 2 0 4.6 0Z'); return { ...m, svg: m.svg + scr, led: m.led + on }; })(),
+    // desk
+    unifi_ux: ufDesk('UniFi Express', 98, 188, { name: [10.3, '#a9abab', 'Express'] }), unifi_ux7: ufDesk('UniFi Express 7', 117, 204, { h: 36.7, f: 42.5, z: 18.4, ny: 27.3, name: [12.5, '#c3c9d2', 'Express', '7'] }),
+    unifi_ucg_ultra: ufDesk('UniFi Cloud Gateway Ultra', 141.8, 236, { wired: true, name: [25.5, '#c3cad3', 'Cloud Gateway', 'Ultra'] }), unifi_ucg_max: ufDesk('UniFi Cloud Gateway Max', 141.8, 236, { wired: true, name: [25.5, '#c3cad3', 'Cloud Gateway', 'Max'] }),
+    unifi_ucg_fiber: ufDesk('UniFi Cloud Gateway Fiber', 212.8, 268, { wired: true, name: [26.4, '#c3c7cd', 'Cloud Gateway', 'Fiber'] }),
+    unifi_uxg_lite: ufDesk('UniFi Gateway Lite', 98, 188, { wired: true }), unifi_uxg_max: ufDesk('UniFi Gateway Max', 141.8, 236, { wired: true }), unifi_uxg_fiber: ufDesk('UniFi Gateway Fiber', 212.8, 268, { wired: true }),
+    // Cloud Gateway Industrial, 307.9 × 203.5 mm with two short antennas, straight onto its finned face; the handles are open. The maker's sign on the badge is left out
+    unifi_ucg_industrial: (() => {
+      const f = (v) => +v.toFixed(2), slot = 'M13.5 54.2H24.6Q28.6 54.2 28.6 58.2V147Q28.6 151 24.6 151H13.5Q9.5 151 9.5 147V58.2Q9.5 54.2 13.5 54.2Z', holes = [45.7, 159.5].map((y) => `M17.3 ${y}a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z`).join('');
+      const half = 'M155 0H39Q35.8 0 33.6 1.5L22.4 11Q14 18.6 7.2 28.2L2.6 35.6Q0 39.6 0 46V159.2Q0 165.6 2.6 169.6L6.6 176Q15 188.4 25 196.9L33.6 203.7Q35.4 205 38.4 205H155Z', cup = 'M26.6 13.6Q30.4 14.6 30.4 22V183Q30.4 190.6 26.4 191.6Q24.4 191.6 21.6 189.2Q13.6 182.4 6.8 171.6Q4.6 168 4.6 162V43.2Q4.6 37.2 6.8 33.8Q13.4 23.4 21.8 16.2Q24.6 13.8 26.6 13.6Z';
+      const fin = (x, t, e) => { const l = (v) => f(x + v); return `M${l(2)} ${t}H${l(4.7)}Q${l(5.8)} ${t} ${l(6)} ${f(t + 2.4)}Q${l(6.7)} ${f(t + 7)} ${l(6.7)} ${f(t + 13)}V${f(e - 13)}Q${l(6.7)} ${f(e - 7)} ${l(6)} ${f(e - 1.6)}Q${l(5.8)} ${e} ${l(4.7)} ${e}H${l(2)}Q${l(.9)} ${e} ${l(.7)} ${f(e - 1.6)}Q${l(0)} ${f(e - 7)} ${l(0)} ${f(e - 13)}V${f(t + 13)}Q${l(0)} ${f(t + 7)} ${l(.7)} ${f(t + 2.4)}Q${l(.9)} ${t} ${l(2)} ${t}Z`; };
+      const at = Array.from({ length: 21 }, (_, i) => 56.96 + i * 9.39), mid = (i) => i > 7 && i < 13, ramp = (x, e, k) => `M${f(x + 1.1)} ${e}L${f(x + 2.3)} ${f(e - k)}H${f(x + 4.4)}L${f(x + 5.6)} ${e}Z`;
+      // the whole outline, for the veil of a gateway off the network
+      const rod = (x) => `M${f(x - 5.6)} -24.6Q${f(x - 5.5)} -25.9 ${f(x - 4)} -25.9H${f(x + 4)}Q${f(x + 5.5)} -25.9 ${f(x + 5.6)} -24.6L${f(x + 6.6)} 0H${f(x - 6.6)}Z`, turn = (d) => d.replace(/([MLQ ])(-?[\d.]+) (-?[\d.]+)/g, (_, c, x, y) => `${c}${f(307.9 - x)} ${y}`).replace(/H(-?[\d.]+)/g, (_, x) => `H${f(307.9 - x)}`).replace(/a2 2 0 1 0 (-?)4 0/g, (_, s) => `a2 2 0 1 1 ${s ? '' : '-'}4 0`);
+      const line = half.replace(/^M155 0/, 'M153.95 0').replace(/H155Z$/, 'H153.95Z') + slot + holes + turn(half.replace(/^M155 0/, 'M153.95 0').replace(/H155Z$/, 'H153.95Z') + slot) + holes.replace(/17\.3/g, '286.6') + rod(79) + rod(228.9);
+      const both = (t) => t + `<g transform="matrix(-1 0 0 1 307.9 0)">${t}</g>`;
+      return { label: 'UniFi Cloud Gateway Industrial', ...ufBox(308, 236), dark: true, led: `<g class="ufd"><rect class="ledglow bt" style="filter:blur(2.4px);fill-opacity:.75" x="145.5" y="220.2" width="16.8" height="9.8" rx="4.9"/><rect class="led bt breath" style="filter:none" x="150.4" y="223.8" width="7" height="2.7" rx="1.35"/></g><g class="night" transform="translate(0 26)"><path class="veil" style="stroke:none" fill-rule="evenodd" d="${line}"/><path class="veil" style="fill:none;stroke-width:1.3" d="${line.replace(/(H153\.95)Z/g, '$1')}"/></g>`,
+        svg: `<defs><linearGradient id="ib-ufrug" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="205">${ufStops([[0, '#515352'], [.05, '#4b4c4c'], [.22, '#424343'], [.8, '#3d3e3e'], [.93, '#333434'], [1, '#262727']])}</linearGradient><linearGradient id="ib-uffin" gradientUnits="userSpaceOnUse" x1="56.96" y1="0" x2="66.35" y2="0" spreadMethod="repeat">${ufStops([[0, '#080808'], [.12, '#141515'], [.2, '#252626'], [.48, '#292a2a'], [.55, '#141515'], [.6, '#040404'], [1, '#030303']])}</linearGradient><linearGradient id="ib-ufcup" gradientUnits="userSpaceOnUse" x1="4" y1="0" x2="31" y2="0">${ufStops([[0, '#272829'], [.2, '#131414'], [.75, '#101111'], [1, '#060606']])}</linearGradient><linearGradient id="ib-ufcap" x1="0" y1="0" x2="1" y2="0">${ufStops([[0, '#2c2d2e'], [.3, '#4a4c4d'], [.6, '#3a3b3c'], [1, '#1f2021']])}</linearGradient></defs><g transform="translate(0 26)">
+          ${both(`<path d="M73.4 -24.6Q73.5 -25.9 75 -25.9H83Q84.5 -25.9 84.6 -24.6L85.6 -3H72.4Z" fill="url(#ib-ufcap)"/><path d="M74.6 -25H83.4" stroke="#606364" stroke-width=".6"/><path d="M72.4 -3H85.6V.4H72.4Z" fill="#111212"/><path d="M73.6 -2.3V0M75.4 -2.3V0M77.2 -2.3V0M79 -2.3V0M80.8 -2.3V0M82.6 -2.3V0M84.4 -2.3V0" stroke="#3b3d3e" stroke-width=".7"/><path d="M38.7 204H45.8V207.2Q45.8 208.2 44.8 208.2H39.7Q38.7 208.2 38.7 207.2Z" fill="#141515"/><path fill-rule="evenodd" d="${half}${slot}${holes}" fill="url(#ib-ufrug)"/>
+          <path d="M34.6 1.6L22.8 11.6Q14.6 19 8 28.6" fill="none" stroke="#7b7f80" stroke-width="1.3" stroke-linecap="round" opacity=".7"/><path d="M1 160Q1 165.6 3.4 169.4L7.4 175.6Q15.8 188 25.6 196.2L34 203" fill="none" stroke="#1c1d1e" stroke-width="1.3" opacity=".8"/>
+          <path fill-rule="evenodd" d="${cup}${slot}${holes}" fill="url(#ib-ufcup)"/><path fill-rule="evenodd" d="M25.4 27.6Q28.2 28 28.2 33V54.2H9.5V42.4Q9.5 39.6 11.4 37.4L22 29Q23.6 27.6 25.4 27.6ZM25.4 177.4Q28.2 177 28.2 172V151H9.5V162.6Q9.5 165.4 11.4 167.6L22 176Q23.6 177.4 25.4 177.4Z${holes}" fill="#262728"/><path d="M4.9 46V160M30.9 24V182" stroke="#5a5d5e" stroke-width=".6" opacity=".45"/>${[45.7, 159.5].map((y) => `<circle cx="19.3" cy="${y}" r="3" fill="none" stroke="#0c0d0d" stroke-width="2"/>`).join('')}
+          <path d="M43.4 0V205" stroke="#121313" stroke-width=".6"/><path d="M44 0V205" stroke="#5c5f60" stroke-width=".3" opacity=".7"/>${[24.2, 102.5, 181].map((y) => `<circle cx="50.5" cy="${y}" r="3.1" fill="#3c3e3f" stroke="#0a0b0b" stroke-width=".7"/><path d="M48.4 ${y - 1.8}A2.8 2.8 0 0 1 52.6 ${y - 1.8}" fill="none" stroke="#6e7172" stroke-width=".35"/><circle cx="50.5" cy="${y}" r="1.3" fill="#1b1c1c" stroke="#0d0e0e" stroke-width=".3"/>`).join('')}`)}
+          <path d="M39 .5H268.9" stroke="#74787a" stroke-width=".7" opacity=".7"/>
+          <path d="${at.map((x, i) => (mid(i) ? fin(x, 3, i === 8 || i === 12 ? 81 : 77.4) + fin(x, i === 8 || i === 12 ? 124.4 : 128, i === 10 ? 195 : 202) : fin(x, 3, 202))).join('')}" fill="url(#ib-uffin)"/>
+          <path d="${at.map((x, i) => (i === 10 ? '' : ramp(x, 201.8, 16))).join('')}" fill="#fff" opacity=".09"/><path d="${at.filter((x, i) => mid(i)).map((x, i) => ramp(x, i % 4 ? 77.2 : 80.8, 11)).join('')}${ramp(at[10], 194.8, 11)}" fill="#fff" opacity=".2"/>
+          <path d="M141.4 80.4H166.6Q168 80.4 169 81.2L175.4 86Q176.3 86.8 176.3 88.2V117.4Q176.3 118.8 175.4 119.6L169 124.4Q168 125.1 166.6 125.1H141.4Q140 125.1 139 124.4L132.6 119.6Q131.7 118.8 131.7 117.4V88.2Q131.7 86.8 132.6 86L139 81.2Q140 80.4 141.4 80.4Z" fill="#404142"/><path d="M141.4 80.4H166.6Q168 80.4 169 81.2L175.4 86Q176.3 86.8 176.3 88.2V117.4Q176.3 118.8 175.4 119.6L171.2 115.4V90.4L164.6 85.3H143.4L138.4 89.2L134.4 84.7L139 81.2Q140 80.4 141.4 80.4Z" fill="#1b1c1c"/><path d="M175.4 119.6L169 124.4Q168 125.1 166.6 125.1H141.4Q140 125.1 139 124.4L132.6 119.6L136.8 115L143.4 120H164.6L171.2 115Z" fill="#555859"/>
+          <path d="M143.9 85.3H164.1L171.2 90.8V114.6L164.1 120H143.9L136.8 114.6V90.8Z" fill="#434444" stroke="#2c2d2d" stroke-width=".3"/><rect x="150.4" y="197.8" width="7" height="2.7" rx="1.35" fill="#0b0c0c"/></g>` }; })(),
+    // rack
+    ...Object.fromEntries(Object.entries({ ...UNIFI_RACK, ...ER }).map(([k, [label, n, sfp, desk, poe = 0]]) => [k, { label, img: null, uf: true, wired: true, rack: { desk, ports: Array.from({ length: n }, (_, i) => ({ n: i + !desk.eth, key: String(i + !desk.eth), kind: i < poe ? 'poe' : 'lan', sfp: i + 1 >= sfp ? i + 2 - sfp : 0 })) } }])),
+  };
+  // small square screen of s units centred on (cx, cy), its edge is the status light
+  const ufSq = (cx, cy, s) => { const q = s / 2, p = (g, r) => ufPath(cx - q - g, cy - q - g, s + 2 * g, s + 2 * g, r); return {
+    led: ufLed(p(s * .16, s * .24), p(s * .03, s * .12) + p(-s * .03, s * .09)) + ufLcd(`translate(${cx} ${cy}) scale(${(s / 41).toFixed(3)}) translate(-110 -184)`),
+    svg: `<path d="${p(s * .05, s * .14)}" fill="#8b929b"/><path d="${p(0, s * .1)}" fill="#080b13"/>` }; };
+  const ufBase = (label, W, H, sq, svg, o = {}) => ({ label, ...ufBox(W, H, o.hmax), ...o, led: sq.led, svg: `<defs>${ufGrad(o.c || UFC.white, .95)}</defs>${svg}${sq.svg}` });
+  const ufDot = (cx, cy, r = 4) => ({ led: `<circle class="ledglow bt" cx="${cx}" cy="${cy}" r="${r * 3.4}"/><circle class="led bt breath" cx="${cx}" cy="${cy}" r="${r}"/>`, svg: `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#0a0b0c"/>` });
+  /* Mobile Router Ultra, 82 × 193.5 mm with its antennas, and Mobile Router Industrial, 94 × 217 mm, from the front, in mm. k: scale; the scene is taller than the others */
+  const ufTall = (W, H, k) => ({ pw: W, ph: H, box: [150 - W * k / 2, 203 - H * k, W * k, H * k], wave: [150, 201 - H * k], img: null, uf: true, cell: true, tall: true });
+  // antenna of 86 mm, its foot in a knurled collar; x: its middle, c: colour of its ring
+  const ufRod = (x, c, g) => `<path d="M${x - 4.5} 1.4Q${x - 4.5} 0 ${x - 3.1} 0H${x + 3.1}Q${x + 4.5} 0 ${x + 4.5} 1.4L${x + 6.4} 75H${x - 6.4}Z" fill="url(#${g})"/><path d="M${x - 4} .5H${x + 4}" stroke="#fff" stroke-width=".4" opacity=".16"/><rect x="${x - 6.5}" y="75" width="13" height="1.2" fill="${c}"/><path d="M${x - 6.4} 76.2H${x + 6.4}V85.2Q${x + 6.4} 86 ${x + 5.6} 86H${x - 5.6}Q${x - 6.4} 86 ${x - 6.4} 85.2Z" fill="url(#${g})"/><rect x="${x - 6.4}" y="76.6" width="12.8" height="9" fill="url(#ib-ufkn)"/>`;
+  const ufRodDefs = (g, l, m, r) => `<linearGradient id="${g}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${r}"/><stop offset=".12" stop-color="${l}"/><stop offset=".45" stop-color="${m}"/><stop offset=".85" stop-color="${l}"/><stop offset="1" stop-color="${r}"/></linearGradient><pattern id="ib-ufkn" width="1" height="9" patternUnits="userSpaceOnUse"><path d="M.25 0V9" stroke="#121314" stroke-width=".5" opacity=".75"/></pattern>`;
+  // status light w × h around (x, y), a little larger than the real one so that a phone still shows it
+  const ufBar = (x, y, w, h) => ({ led: `<rect class="ledglow bt" style="filter:blur(1.6px)" x="${x - w / 2 - 1.6}" y="${y - h / 2 - 1.6}" width="${w + 3.2}" height="${h + 3.2}" rx="${h / 2 + 1.6}"/><rect class="led bt breath" x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="${h / 2}"/>`, svg: `<rect x="${x - w / 2 - .3}" y="${y - h / 2 - .3}" width="${w + .6}" height="${h + .6}" rx="${h / 2 + .3}" fill="#17191b" opacity=".75"/>` });
+  const ufUltra = () => {
+    const k = .88, l = ufBar(40.9, 141.1, 5.4, 1.7), ribs = [2.6, 5.35, 8.1, 10.85, 13.6, 16.35].map((x) => `<rect x="${x}" y="88.4" width="1.15" height="69.2" fill="#2c2d2e"/><path d="M${x + .1} 88.4V157.6" stroke="#4a4c4d" stroke-width=".22"/>`).join('');
+    const side = `<path d="M1.2 88H20.3V158H1.2Z" fill="#0a0b0b"/>${ribs}<path d="M19.1 88.2V157.8" stroke="#222324" stroke-width="1.5"/>`;
+    return { label: 'UniFi Mobile Router Ultra', ...ufTall(82, 193.5, k), waves: [[150 - 30.4 * k, 31], [150 + 30.3 * k, 31]], ink: true, stand: 14, stx: -30.5 * k, chip: [150 + 43 * k, 107, 150 - 43 * k, 107, .85], led: l.led, svg: `<defs>${ufRodDefs('ib-ufra', '#3d3e3f', '#4c4d4e', '#242526')}<linearGradient id="ib-ufrc" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#3b3c3d"/><stop offset="1" stop-color="#2f3031"/></linearGradient></defs>
+        ${ufRod(10.6, '#4f8df0', 'ib-ufra')}${ufRod(71.3, '#4f8df0', 'ib-ufra')}<g transform="translate(0 245.6) scale(1 -1)"><path d="M4.2 76.2H17V85.2Q17 86 16.2 86H5Q4.2 86 4.2 85.2Z" fill="url(#ib-ufra)"/><rect x="4.2" y="76.6" width="12.8" height="9" fill="url(#ib-ufkn)"/><rect x="4.1" y="74.9" width="13" height="1.2" fill="#ff7a33"/><path d="M4.2 74.8H17L16.5 53.3Q16.4 52.1 15.2 52.1H6Q4.8 52.1 4.7 53.3Z" fill="url(#ib-ufra)"/></g>
+        <rect y="86.3" width="82" height="73.3" rx="1.1" fill="#29292a"/><g>${side}</g><g transform="translate(82 0) scale(-1 1)">${side}</g><path d="M20.3 87.5H61.7V158.4H20.3Z" fill="url(#ib-ufrc)"/><path d="M20.5 88V158M61.5 88V158" stroke="#151616" stroke-width=".4"/>
+        <path d="M1.1 86.3H80.9Q82 86.3 82 87.4V88.2H0V87.4Q0 86.3 1.1 86.3ZM0 157.8H82V158.5Q82 159.6 80.9 159.6H1.1Q0 159.6 0 158.5Z" fill="#434445"/><path d="M1 86.6H81" stroke="#6a6c6d" stroke-width=".35"/><path d="M.6 159.3H81.4" stroke="#5a5c5d" stroke-width=".3"/><path d="M.2 87.4V158.6M81.8 87.4V158.6" stroke="#4e5051" stroke-width=".4"/>${l.svg}` };
+  };
+  const ufIndustrial = () => {
+    const k = .88, l = ufBar(47, 158.2, 5.6, 1.9), grooves = (x) => `<path d="M${x} 89.4V174.8M${x + 17.5} 89.4V174.8" stroke="#77797b" stroke-width=".5"/><path d="M${x + .7} 89.4V174.8M${x + 16.6} 89.4V174.8" stroke="#eceded" stroke-width=".7"/>${[2.7, 7.95, 13.2].map((d) => `<rect x="${x + d - 1.1}" y="89.4" width="2.2" height="85.4" fill="url(#ib-ufgv)"/><path d="M${x + d + 1.45} 89.4V174.8" stroke="#e8e9ea" stroke-width=".6"/><path d="M${x + d - 1.1} 89.4H${x + d + 1.1}L${x + d + .7} 91.2H${x + d - .7}Z" fill="#c6c8c9"/><path d="M${x + d - 1.7} 175L${x + d - 1.1} 173.4H${x + d + 1.1}L${x + d + 1.7} 175Z" fill="#55575a"/>`).join('')}`;
+    return { label: 'UniFi Mobile Router Industrial', ...ufTall(94, 217, k), waves: [13.8, 46.9, 80.1].map((x) => [150 + (x - 47) * k, 11.2]), ink: true, stand: 78, chip: [150 + 49 * k, 97, 150 - 49 * k, 97, .85], led: l.led, svg: `<defs>${ufRodDefs('ib-ufrb', '#5b5c5d', '#6d6e6f', '#454647')}<linearGradient id="ib-ufal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a6a8aa"/><stop offset=".018" stop-color="#adafb1"/><stop offset=".02" stop-color="#cdced0"/><stop offset=".1" stop-color="#d0d1d3"/><stop offset=".5" stop-color="#d1d2d4"/><stop offset=".9" stop-color="#cbccce"/><stop offset=".95" stop-color="#bfc0c2"/><stop offset="1" stop-color="#cfd0d1"/></linearGradient><linearGradient id="ib-ufgv" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4c4e50"/><stop offset=".35" stop-color="#6b6d6f"/><stop offset="1" stop-color="#85878a"/></linearGradient><linearGradient id="ib-ufcv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#424343"/><stop offset=".85" stop-color="#3b3c3c"/><stop offset="1" stop-color="#2b2c2c"/></linearGradient></defs>
+        ${[[13.8, '#2f63d6'], [46.9, '#1fae4a'], [80.1, '#2f63d6']].map(([x, c]) => `<path d="M${x - 5} 85.8H${x + 5}V89.6H${x - 5}Z" fill="#161717"/><path d="M${x - 2.6} 86V89.2" stroke="#6b6d6e" stroke-width=".8"/>${ufRod(x, c, 'ib-ufrb')}`).join('')}
+        <rect y="89.2" width="94" height="86" fill="url(#ib-ufal)"/>${grooves(10.6)}${grooves(65.9)}<path d="M0 89.4H94" stroke="#f1f2f2" stroke-width=".4"/>
+        <path d="M0 174.9H94V184.8H0Z" fill="#3f4040"/><path d="M0 175.1H94" stroke="#1d1e1e" stroke-width=".4"/><path d="M-.4 186.6Q-.4 185 6 184.4H88Q94.4 185 94.4 186.6L94 191.4V196C94 210 87.4 217 77 217H17C6.6 217 0 210 0 196V191.4Z" fill="url(#ib-ufcv)"/><path d="M-.2 186.2Q0 184.9 6 184.4H88Q94 184.9 94.2 186.2" fill="none" stroke="#161717" stroke-width=".5"/><path d="M.5 187.4Q2 185.6 7 185.2H87Q92 185.6 93.5 187.4" fill="none" stroke="#5e6060" stroke-width=".35"/><path d="M4 207.6Q8.6 215 18 215.2H76Q85.4 215 90 207.6" fill="none" stroke="#585a5a" stroke-width=".4" opacity=".7"/>
+        ${[196, 199.95, 203.9].map((y) => `<path d="M37.4 ${y - .5}V${y}Q37.4 ${y + .4} 37.8 ${y + .4}H56.4Q56.8 ${y + .4} 56.8 ${y}V${y - .5}" fill="none" stroke="#1b1c1c" stroke-width=".6" stroke-linecap="round"/><path d="M38 ${y + 1}H56.2" stroke="#606262" stroke-width=".3"/>`).join('')}${l.svg}` };
+  };
+  // 5G Max Outdoor: plain white plate of 165 × 220 mm with one small light
+  const ufOut = () => {
+    const k = .86, l = ufBar(82.5, 180.7, 2.6, 2.6);
+    return { label: 'UniFi 5G Max Outdoor', ...ufTall(165, 220, k), wired: true, stand: 120, chip: [150 + 78 * k, 22, 150 - 78 * k, 22, .85], led: l.led, svg: `${UFPLATE('ib-ufo', 165, 220, 33, ['#fbfcfc', '#f3f4f6', '#eff1f3'])}<text x="82.5" y="202.4" font-size="4.2" text-anchor="middle" fill="#d3d7dc" font-family="system-ui,sans-serif">5G</text><circle cx="82.5" cy="180.7" r="1.7" fill="#cfd4d9"/>` };
+  };
+  // smooth plastic plate of w × h mm, r: how far its corners reach
+  const UFPLATE = (id, w, h, r, [a, b, c]) => { const p = (i) => `M${i} ${r}C${i} ${r * .3 + i * .7} ${r * .3 + i * .7} ${i} ${r} ${i}H${w - r}C${w - r * .3 - i * .7} ${i} ${w - i} ${r * .3 + i * .7} ${w - i} ${r}V${h - r}C${w - i} ${h - r * .3 - i * .7} ${w - r * .3 - i * .7} ${h - i} ${w - r} ${h - i}H${r}C${r * .3 + i * .7} ${h - i} ${i} ${h - r * .3 - i * .7} ${i} ${h - r}Z`;
+    return `<defs><linearGradient id="${id}" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".45" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient><linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#77818a" stop-opacity=".3"/><stop offset=".025" stop-color="#77818a" stop-opacity="0"/><stop offset=".975" stop-color="#77818a" stop-opacity="0"/><stop offset="1" stop-color="#77818a" stop-opacity=".34"/></linearGradient><linearGradient id="${id}v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".02" stop-color="#fff" stop-opacity="0"/><stop offset=".975" stop-color="#6f7a82" stop-opacity="0"/><stop offset="1" stop-color="#6f7a82" stop-opacity=".38"/></linearGradient></defs><path d="${p(0)}" fill="url(#${id})"/><path d="${p(0)}" fill="url(#${id}s)"/><path d="${p(0)}" fill="url(#${id}v)"/><path d="${p(.25)}" fill="none" stroke="#b9c0c5" stroke-width=".5" opacity=".75"/>`; };
+  // mobile routers (cell: the internet comes from a mobile network mast, see CELL)
+  const UNIFI_CELL = {
+    // Mobile Router: seen at an angle, see UMR
+    unifi_umr: { label: 'UniFi Mobile Router (UMR)', img: null, uf: true, cell: true, umr: true },
+    // Mobile Router Ultra, Mobile Router Industrial and 5G Max Outdoor: from the front. 5G Max: its own screen stands larger beside it, see UMR
+    unifi_umr_ultra: ufUltra(), unifi_umr_industrial: ufIndustrial(),
+    unifi_u5g_max: { label: 'UniFi 5G Max', img: null, uf: true, cell: true, wired: true, umr: 'max' }, unifi_u5g_max_outdoor: ufOut(),
+    // 5G Backup and LTE Backup: seen at an angle, see STICK. LTE Backup and LTE Backup Pro have the same housing, the same pictures in the shop too
+    ...Object.fromEntries([['unifi_u5g', 'UniFi 5G Backup (U5G)', 'u5g'], ['unifi_u_lte', 'UniFi LTE Backup', 'lte'], ['unifi_u_lte_pro', 'UniFi LTE Backup Pro', 'lte']].map(([k, label, stick]) => [k, { label, img: null, uf: true, cell: true, wired: true, stick }])),
+  };
+  // small plastic cases of the bridges, in millimetres: w × h, y = room for what stands on them, x = middle of their five lights. Only the lowest light comes on: Home Assistant has no signal level for the four others
+  const ufCase = (label, w, h, y, x, top) => { const lx = x + 2.1, ly = y + 15, body = `M0 ${y + 11}C0 ${y + 6} 1 ${y + 2} 1.8 ${y + .8}Q2.2 ${y + .1} 3.2 ${y}H${w - 3.2}Q${w - 2.2} ${y + .1} ${w - 1.8} ${y + .8}C${w - 1} ${y + 2} ${w} ${y + 6} ${w} ${y + 11}V${y + h - 10}C${w} ${y + h - 5} ${w - 1} ${y + h - 2} ${w - 1.8} ${y + h - .7}Q${w - 2.2} ${y + h} ${w - 3.2} ${y + h}H3.2Q2.2 ${y + h} 1.8 ${y + h - .7}C1 ${y + h - 2} 0 ${y + h - 5} 0 ${y + h - 10}Z`;
+    return { label, ...ufBox(w, y + h), led: `<circle class="ledglow bt" style="filter:blur(.8px)" cx="${x}" cy="${ly + 12.3}" r="2.6"/><circle class="led bt breath" style="filter:none" cx="${x}" cy="${ly + 12.3}" r=".95"/>`,
+      svg: `${top}<defs><linearGradient id="ib-ufcs" x1="0" y1="0" x2="1" y2="0">${[[0, '#bfc2c3'], [.02, '#d4d6d7'], [.08, '#e3e5e5'], [.11, '#eeeff0'], [.5, '#f1f2f3'], [.88, '#edeeef'], [.92, '#e0e2e2'], [.98, '#d3d6d6'], [1, '#bcbfc0']].map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient><linearGradient id="ib-ufcv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".06" stop-color="#fff" stop-opacity=".25"/><stop offset=".2" stop-color="#fff" stop-opacity="0"/><stop offset=".8" stop-color="#7d8385" stop-opacity="0"/><stop offset=".93" stop-color="#7d8385" stop-opacity=".16"/><stop offset="1" stop-color="#7d8385" stop-opacity=".42"/></linearGradient></defs>
+        <path d="${body}" fill="url(#ib-ufcs)"/><path d="${body}" fill="url(#ib-ufcv)" stroke="#b1b5b7" stroke-width=".25"/><path d="M4 ${y + .35}H${w - 4}" stroke="#fff" stroke-width=".4" opacity=".9"/>
+        <g fill="#b9bfc5">${[0, 1, 2, 3, 4].map((i) => `<circle cx="${x}" cy="${ly + i * 3.075}" r="${i < 4 ? .6 : .95}"/>`).join('')}</g><path d="M${lx} ${ly - .6}H${lx + 1.25}L${lx + .1} ${ly + 10.3}Z" fill="#c2c5c7"/>` }; };
+  // USG, 135 mm square, in millimetres: the face with the square of light around its middle plate
+  const USG = (() => { const sq = (h, r) => `M${67.5 - h + r} ${67.5 - h}H${67.5 + h - r}A${r} ${r} 0 0 1 ${67.5 + h} ${67.5 - h + r}V${67.5 + h - r}A${r} ${r} 0 0 1 ${67.5 + h - r} ${67.5 + h}H${67.5 - h + r}A${r} ${r} 0 0 1 ${67.5 - h} ${67.5 + h - r}V${67.5 - h + r}A${r} ${r} 0 0 1 ${67.5 - h + r} ${67.5 - h}Z`;
+    return { label: 'UniFi Security Gateway (USG)', ...ufBox(135, 135), wired: true, led: `<path class="ledglow bt" style="filter:blur(1.2px)" fill-rule="evenodd" d="${sq(27.6, 5.6)}${sq(24.6, 3)}"/><path class="led bt breath" style="filter:none" fill-rule="evenodd" d="${sq(26.4, 4.6)}${sq(24.6, 3)}"/>`,
+      svg: `${UFPLATE('ib-ufg', 135, 135, 11, ['#f4f5f7', '#ebecef', '#e3e4e8'])}<path fill-rule="evenodd" d="${sq(26.4, 4.6)}${sq(24.6, 3)}" fill="#c3c7cb"/><path d="${sq(24.6, 3)}" fill="#eeeff1" stroke="#fff" stroke-width=".7"/><path d="M45.6 92.1H89.4" stroke="#b9bdc2" stroke-width=".4"/>` }; })();
+  // Building Bridge (UBB, and UBB-XG, whose front is the same), in millimetres: 140 mm disc edged with light
+  const UBB = { label: 'UniFi Building Bridge (UBB)', ...ufBox(140, 140), led: `<path class="ledglow bt" style="filter:blur(.7px)" fill-rule="evenodd" d="${ring(70, 70, 69.4)}${ring(70, 70, 67.3)}"/><path class="led bt breath" style="filter:none" fill-rule="evenodd" d="${ring(70, 70, 69.8)}${ring(70, 70, 68.2)}"/>`,
+    svg: `<defs><radialGradient id="ib-ufbb" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#edeeef"/><stop offset=".74" stop-color="#eff0f1"/><stop offset=".83" stop-color="#f8f9f9"/><stop offset=".91" stop-color="#f2f3f4"/><stop offset="1" stop-color="#e2e4e6"/></radialGradient><linearGradient id="ib-ufbs" x1=".35" y1="0" x2=".65" y2="1"><stop offset=".6" stop-color="#6a7175" stop-opacity="0"/><stop offset="1" stop-color="#6a7175" stop-opacity=".2"/></linearGradient></defs>
+      <circle cx="70" cy="70" r="69.8" fill="#bcc3ca"/><circle cx="70" cy="70" r="68.4" fill="url(#ib-ufbb)"/><circle cx="70" cy="70" r="68.4" fill="url(#ib-ufbs)"/>
+      <g fill="none" stroke="#fff" stroke-linecap="round" style="filter:blur(.7px)"><path d="M17 49A57 57 0 0 1 92 17.4" stroke-width="2.6"/><path d="M120 40A58 58 0 0 1 128 70" stroke-width="1.8" opacity=".7"/></g>` };
+  const UNIFI_BRIDGE = {
+    /* Device Bridge Pro, a glossy 189.5 mm disc. Its lights look backwards from the edge at the top right (seen from the front):
+       the card lights that part of the edge. Drawn at 200 units for its width */
+    unifi_udb_pro: { label: 'UniFi Device Bridge Pro', ...ufBox(200, 200), led: ['ledglow bt', 'led bt breath'].map((c, i) => `<path class="${c} ufarc" style="filter:${i ? 'none' : 'blur(2px)'}" stroke-width="${i ? 3 : 8}" stroke-linecap="round" d="M${i ? '164.7 28A97 97 0 0 1 188.9 61.9' : '162.7 30.7A94 94 0 0 1 185.2 62'}"/>`).join(''),
+      svg: `<defs><linearGradient id="ib-ufdo" x1=".2" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#e6e9e9"/><stop offset=".3" stop-color="#e2e5e5"/><stop offset=".62" stop-color="#dcdfdf"/><stop offset="1" stop-color="#cdd2d2"/></linearGradient><radialGradient id="ib-ufdr" cx=".5" cy=".5" r=".5"><stop offset=".86" stop-color="#fff" stop-opacity="0"/><stop offset=".97" stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#c3c9c9" stop-opacity=".5"/></radialGradient><linearGradient id="ib-ufdl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f7f9fa" stop-opacity=".95"/><stop offset="1" stop-color="#f3f6f6" stop-opacity=".45"/></linearGradient><linearGradient id="ib-ufdn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".3" stop-color="#fff"/><stop offset=".62" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/></linearGradient><mask id="ib-ufdm"><rect x="150" y="44" width="44" height="114" fill="url(#ib-ufdn)"/></mask><linearGradient id="ib-ufdg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#eff3f4" stop-opacity=".7"/><stop offset=".3" stop-color="#f0f4f5"/><stop offset="1" stop-color="#f7f9fa"/></linearGradient></defs>
+        <circle cx="100" cy="100" r="99.6" fill="url(#ib-ufdo)"/><circle cx="100" cy="100" r="99.6" fill="url(#ib-ufdr)" stroke="#c6cbcb" stroke-width=".5"/>
+        <path style="filter:blur(.8px)" d="M21.5 49A93.6 93.6 0 0 0 21.5 151Q13 100 21.5 49Z" fill="url(#ib-ufdl)"/>
+        <path style="filter:blur(.7px)" d="M173 47.5A90 90 0 0 1 172 154Q163 157.5 154 152.5Q167.5 100 155.5 52Q164 44.5 173 47.5Z" fill="url(#ib-ufdg)" mask="url(#ib-ufdm)"/>
+        <path style="filter:blur(2px)" d="M112 40Q152 30 182 58Q152 42 112 43Z" fill="#fff"/><path d="M178 38A99 99 0 0 1 199 100" fill="none" stroke="#fff" stroke-width=".9" opacity=".8"/>` },
+    // Device Bridge Pro Sector, 129.6 × 360.2 mm. The front of the real one has no light: the card lights its foot
+    unifi_udb_pro_sector: { label: 'UniFi Device Bridge Pro Sector', ...ufBox(130, 362), led: '<path class="ledglow bt" style="filter:blur(3px)" d="M26 352H104V361H26Z"/><rect class="led bt breath" style="filter:none" x="31" y="354" width="68" height="5" rx="2.5"/>',
+      svg: `<defs><linearGradient id="ib-ufsec" x1="0" y1="0" x2="1" y2="0">${[[0, '#c9cfcf'], [.02, '#e6eaea'], [.05, '#f0f4f4'], [.15, '#edf1f2'], [.2, '#d9dcdc'], [.24, '#dde1e0'], [.31, '#e8edec'], [.44, '#eff3f4'], [.75, '#eff3f4'], [.8, '#e7eceb'], [.86, '#edf2f2'], [.9, '#eef2f3'], [.94, '#e5ebea'], [.985, '#d6dcdb'], [1, '#aab1b0']].map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient><linearGradient id="ib-ufsef" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".022" stop-color="#f3f6f6" stop-opacity=".6"/><stop offset=".034" stop-color="#fff" stop-opacity="0"/><stop offset=".955" stop-color="#8b9392" stop-opacity="0"/><stop offset="1" stop-color="#8b9392" stop-opacity=".42"/></linearGradient></defs>
+        ${['sec', 'sef'].map((g) => `<path d="M.5 25C.5 13 6 7.5 16 5Q36 .5 65 .5T114 5C124 7.5 129.5 13 129.5 25V338C129.5 348 125 354 116 356.5Q94 360.5 65 360.5T14 356.5C5 354 .5 348 .5 338Z" fill="url(#ib-uf${g})"${g === 'sef' ? ' stroke="#b4bbbb" stroke-width=".6"' : ''}/>`).join('')}<path d="M10 13C22 8 40 6.5 65 6.5S108 8 120 13" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".85"/><rect x="31" y="354" width="68" height="5" rx="2.5" fill="#c3caca"/>` },
+    // Device Bridge IoT, 44.5 × 57 mm, 90 mm high with its antenna
+    unifi_udb_iot: ufCase('UniFi Device Bridge IoT', 44.5, 57, 33, 22.2, `<defs><linearGradient id="ib-ufant" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c4c6c7"/><stop offset=".12" stop-color="#dfe0e1"/><stop offset=".45" stop-color="#f0f1f2"/><stop offset=".85" stop-color="#e1e2e3"/><stop offset="1" stop-color="#bfc1c2"/></linearGradient></defs>
+        <path d="M25.7 2.2Q25.8 .5 27.5 .4H35.5Q37.2 .5 37.3 2.2L37.9 22.4H25.1Z" fill="url(#ib-ufant)" stroke="#b9bcbd" stroke-width=".2"/><rect x="25.3" y="22.2" width="12.4" height="1.8" fill="#c6c8c9"/><path d="M25.1 24.2Q31.5 23.3 37.9 24.2V34H25.1Z" fill="url(#ib-ufant)"/>${Array.from({ length: 17 }, (_, i) => `<path d="M${(25.9 + 5.6 - 5.6 * Math.cos((i + .5) * Math.PI / 17)).toFixed(2)} 24.8V33.5" stroke="#aeb1b3" stroke-width=".22"/>`).join('')}`),
+    // AirWire, a 117 mm square Wi-Fi 7 adapter: straight from the front, its antenna panel raised
+    unifi_airwire: (() => { const [scr, on] = ufScreen(58.5, 105, ['#0e1a6e', '#0b2fb4']), stops = (id, end, list) => `<linearGradient id="${id}" x1="0" y1="0" ${end}>${list.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient>`; return { label: 'UniFi AirWire', ...ufBox(117, 122.5, 136, 150), led: on,
+      svg: `<defs>${stops('ib-ufaw', 'x2="1" y2="0"', [[0, '#202121'], [.13, '#2e2f2f'], [.16, '#343535'], [.84, '#5b5e5d'], [.9, '#666968'], [1, '#4c4f4e']])}${stops('ib-ufat', 'x2="1" y2="0"', [[0, '#2a2b2b'], [.17, '#626564'], [.75, '#7b7e7d'], [1, '#595c5b']])}${stops('ib-ufai', 'x2="1" y2="1"', [[0, '#424343'], [.5, '#4e5050'], [1, '#575a59']])}${stops('ib-ufac', 'x2="1" y2="0"', [[0, '#2c2d2d'], [.3, '#555857'], [.9, '#858887'], [1, '#4c4f4e']])}</defs>
+        <rect x="13.7" y=".3" width="89.6" height="88" rx="12.5" fill="url(#ib-ufaw)"/><path d="M13.7 12.8Q13.7 .3 26.2 .3H90.8Q103.3 .3 103.3 12.8L91 16.2Q91 12.6 87.4 12.6H29.6Q26 12.6 26 16.2Z" fill="url(#ib-ufat)"/><path d="M13.7 75.8Q13.7 88.3 26.2 88.3H90.8Q103.3 88.3 103.3 75.8L91 82V88H26V82Z" fill="#161717" opacity=".45"/>
+        <path d="M26 88V16.2Q26 12.6 29.6 12.6H87.4Q91 12.6 91 16.2V88Z" fill="url(#ib-ufai)" stroke="#6c6f6e" stroke-width=".35"/><rect x="46.6" y="77.6" width="23.8" height="11" rx=".8" fill="#0d0e0e"/><rect x="47.6" y="79.2" width="21.8" height="10" rx=".8" fill="#474949"/><path d="M47.8 79.7H69.2" stroke="#8b8e8d" stroke-width=".5"/>${ufSign(58.5, 65, 19.6, 3, '#1d1e1e', 'Super Antenna')}
+        <path d="M0 90.4L4 88H113L117 90.4Z" fill="url(#ib-ufac)"/><g transform="translate(0 90)">${window.applianceFront('ib-ufd', { size: [117, 26.5, 32.5], r: 30, inset: 10, dip: .02, col: ['#4a4c4c', ['#1b1c1c', '#333434'], ['#4c4f4e', '#6e7170']], foot: ['#303131', '#1c1d1d'], rim: ['#9a9d9c', .5], shade: [.02, .12] })}</g>
+        ${scr}${ufSign(58.5, 114, 10, 2.9, '#191a1a', 'AirWire')}` }; })(),
+  };
   const MODELS = {
     freebox_pop: {
       label: 'Freebox Pop', pw: 601, ph: 335, box: [70, 56, 160, 89], wave: [150, 52],
@@ -211,6 +601,17 @@
         <g fill="#f4f5f6" stroke="#c9cdd2" stroke-width="1.2"><rect x="235.9" y="156.2" width="37.4" height="7.0" rx="3.5" transform="rotate(140.2 254.6 159.7)"/><rect x="267.3" y="164.7" width="35.6" height="7.3" rx="3.6" transform="rotate(138.6 285.1 168.3)"/><rect x="298.0" y="173.8" width="35.6" height="7.7" rx="3.9" transform="rotate(137.9 315.8 177.6)"/><rect x="329.6" y="183.1" width="35.3" height="8.0" rx="4.0" transform="rotate(137.0 347.3 187.1)"/><rect x="360.2" y="193.1" width="37.9" height="8.4" rx="4.2" transform="rotate(137.1 379.2 197.3)"/></g>
         <text x="74" y="112" fill="#3c4046" font-family="system-ui,sans-serif" font-weight="800" font-size="19" transform="rotate(19 74 112)">FRITZ!Box</text>`,
     },
+    // UniFi (Ubiquiti)
+    ...UNIFI_GW,
+    ...UNIFI_AP,
+    ...UNIFI_BRIDGE,
+    ...UNIFI_CELL,
+    ...AIR.MODELS,
+    // Device Bridge (UDB), 55 × 130 mm: one wired device joined to the Wi-Fi
+    unifi_udb: ufCase('UniFi Device Bridge (UDB)', 55, 130, 4, 27.5, `<defs><linearGradient id="ib-ufsma" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#55595c"/><stop offset=".25" stop-color="#d9dcde"/><stop offset=".5" stop-color="#8e9396"/><stop offset=".72" stop-color="#eceeef"/><stop offset="1" stop-color="#4d5154"/></linearGradient></defs><path d="M36.6 .3H41.4V1.2H42V4.6H36V1.2H36.6Z" fill="url(#ib-ufsma)"/><path d="M36 1.8L42 1.5M36 2.7L42 2.4M36 3.6L42 3.3" stroke="#43474a" stroke-width=".3"/>`),
+    unifi_usg: USG, unifi_ubb: UBB,
+    // two Building Bridges facing each other: a link between two buildings (see LINK)
+    unifi_ubb_link: { label: 'UniFi Building Bridge (link, both ends)', img: null, uf: true, link: true },
     sfr_box: {
       label: 'SFR Box', pw: 139, ph: 205, box: [100, 28, 99, 146], wave: [150, 24],
       img: 'data:image/webp;base64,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',
@@ -233,26 +634,22 @@
   // interrupteurs Wi-Fi par bande : [clé = suffixe de l'option entity_…, icône, texte court du bouton, libellé]
   const BANDS = [['wifi_24', 'mdi:wifi', '2.4', 'wifi_24'], ['wifi_5', 'mdi:wifi', '5', 'wifi_5'], ['wifi_6', 'mdi:wifi', '6', 'wifi_6'], ['wifi_guest', 'mdi:account-multiple', '', 'wifi_guest'], ['wifi_iot', 'mdi:chip', '', 'wifi_iot']];
   // durée de fonctionnement : capteur en secondes / minutes / heures / jours, ou horodatage du dernier démarrage
-  const uptimeSeconds = (st) => {
-    if (!st || /^(unavailable|unknown|none)$/i.test(String(st.state))) return NaN;
-    const raw = String(st.state), n = parseFloat(raw.replace(',', '.'));
-    if ((st.attributes || {}).device_class === 'timestamp' || /^\d{4}-\d{2}-\d{2}[T ]\d/.test(raw) || (!isFinite(n) && !isNaN(Date.parse(raw)))) { const ms = Date.now() - Date.parse(raw); return ms > 0 ? ms / 1000 : NaN; }
-    if (!isFinite(n)) return NaN;
-    const u = String((st.attributes || {}).unit_of_measurement || 's').toLowerCase();
-    return n * (u === 'd' ? 86400 : u === 'h' ? 3600 : u === 'min' ? 60 : u === 'ms' ? 0.001 : 1);
-  };
-  const fmtUptime = (sec, loc) => {
-    if (!isFinite(sec)) return '--';
-    const f = (v, unit) => new Intl.NumberFormat(loc, { style: 'unit', unit, unitDisplay: 'narrow', maximumFractionDigits: 0 }).format(v);
-    const d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600), mi = Math.floor((sec % 3600) / 60);
-    return d ? `${f(d, 'day')} ${f(h, 'hour')}` : h ? `${f(h, 'hour')} ${f(mi, 'minute')}` : f(mi, 'minute');
-  };
-  const ALIAS = { bt: 'bt_whole_home', btwholehome: 'bt_whole_home', revolution: 'freebox_revolution', freeboxrevolution: 'freebox_revolution', freeboxv6: 'freebox_revolution', fritz: 'fritzbox', fritzbox7590: 'fritzbox', fritzbox7530: 'fritzbox', avm: 'fritzbox', generic: 'router', antennas: 'router', routeur: 'router', rog: 'asus_gt_be98', gtbe98: 'asus_gt_be98', rapture: 'asus_gt_be98', ac88u: 'asus_rt_ac88u', rtac88u: 'asus_rt_ac88u', be92u: 'asus_rt_be92u', rtbe92u: 'asus_rt_be92u', xiaomi: 'xiaomi_ax3000', deco: 'tplink_deco_m4', decom4: 'tplink_deco_m4', tplink: 'tplink_deco_m4', tplinkdeco: 'tplink_deco_m4', m4: 'tplink_deco_m4', ax3000: 'xiaomi_ax3000', freebox: 'freebox_pop', pop: 'freebox_pop', delta: 'freebox_delta', freeboxdelta: 'freebox_delta', ultra: 'freebox_ultra', freeboxultra: 'freebox_ultra', free: 'freebox_pop', sfr: 'sfr_box', sfrbox: 'sfr_box', box8: 'sfr_box', sfrbox8: 'sfr_box', orange: 'livebox', livebox6: 'livebox', livebox7: 'livebox', livebox5: 'livebox', liveboxfibre: 'livebox' };
-  const modelKey = (m) => { const k = String(m || '').toLowerCase(); if (MODELS[k]) return k; const n = k.replace(/[^a-z0-9]/g, ''); return ALIAS[n] || 'freebox_pop'; };
+  const ALIAS = { udr7: 'unifi_udr7', dreamrouter7: 'unifi_udr7', u7inwall: 'unifi_u7_iw', udmprose: 'unifi_udm_se', enterprisefortressgateway: 'unifi_efg', enterprisefortresscore: 'unifi_ef_core', e7campusindoor: 'unifi_e7_campus', e7audienceindoor: 'unifi_e7_audience', uwbxg: 'unifi_basestation_xg', uwbxgbk: 'unifi_basestation_xg_black', ukultra: 'unifi_swiss_army_knife', acshd: 'unifi_ac_hd', acm: 'unifi_ac_mesh', acmpro: 'unifi_ac_mesh_pro', udb: 'unifi_udb', uaccmpoeaf: 'unifi_udb', ubb: 'unifi_ubb', ubbxg: 'unifi_ubb', ubblink: 'unifi_ubb_link', uairwire: 'unifi_airwire', umr: 'unifi_umr', mobilerouter: 'unifi_umr', u5gbackup: 'unifi_u5g', ultebackup: 'unifi_u_lte', ultebackuppro: 'unifi_u_lte_pro', ultepro: 'unifi_u_lte_pro', bt: 'bt_whole_home', btwholehome: 'bt_whole_home', revolution: 'freebox_revolution', freeboxrevolution: 'freebox_revolution', freeboxv6: 'freebox_revolution', fritz: 'fritzbox', fritzbox7590: 'fritzbox', fritzbox7530: 'fritzbox', avm: 'fritzbox', generic: 'router', antennas: 'router', routeur: 'router', rog: 'asus_gt_be98', gtbe98: 'asus_gt_be98', rapture: 'asus_gt_be98', ac88u: 'asus_rt_ac88u', rtac88u: 'asus_rt_ac88u', be92u: 'asus_rt_be92u', rtbe92u: 'asus_rt_be92u', xiaomi: 'xiaomi_ax3000', deco: 'tplink_deco_m4', decom4: 'tplink_deco_m4', tplink: 'tplink_deco_m4', tplinkdeco: 'tplink_deco_m4', m4: 'tplink_deco_m4', ax3000: 'xiaomi_ax3000', freebox: 'freebox_pop', pop: 'freebox_pop', delta: 'freebox_delta', freeboxdelta: 'freebox_delta', ultra: 'freebox_ultra', freeboxultra: 'freebox_ultra', free: 'freebox_pop', sfr: 'sfr_box', sfrbox: 'sfr_box', box8: 'sfr_box', sfrbox8: 'sfr_box', orange: 'livebox', livebox6: 'livebox', livebox7: 'livebox', livebox5: 'livebox', liveboxfibre: 'livebox' };
+  // UniFi product names as they are written, with or without "UniFi": « U7 Pro XG Wall », « UAP-AC-Lite »…
+  const ufName = (n) => n.toLowerCase().replace(/\+/g, 'plus').replace(/[^a-z0-9]/g, '').replace(/^(unifi|uap)/, '');
+  for (const k in MODELS) if (/^unifi_(.*_black|u7_industrial|airwire)$/.test(k)) MODELS[k].ink = true; // black cases: offline they get a thin pale edge
+  const UNIFI_KEYS = Object.fromEntries(Object.keys(MODELS).filter((k) => MODELS[k].uf).flatMap((k) => [[ufName(MODELS[k].label), k], [ufName(k), k]]));
+  Object.assign(ALIAS, AIR.ALIAS, Object.fromEntries('erx x,erxsfp x_sfp,er4 4,er6p 6p,er10x 10x,er12 12,er12p 12p,erlite3 lite,erpoe5 poe,er8 8,er8xg infinity,edgerouter8xg infinity'.split(',').map((a) => a.split(' ')).map(([a, k]) => [a, 'edgerouter_' + k])));
+  const modelKey = (m) => { const k = String(m || '').toLowerCase(); if (MODELS[k]) return k; const n = k.replace(/[^a-z0-9]/g, ''); return ALIAS[n] || UNIFI_KEYS[ufName(k)] || ALIAS[ufName(k)] || 'freebox_pop'; };
+  // the drawing: an airMAX radio with a side view shows it with view: side
+  const pick = (c) => { const m = MODELS[modelKey(c.model)]; return m.side && /^side$/i.test(String(c.view || '').trim()) ? m.side : m; };
 
   const ON_RE = /^(on|online|connected|connect[ée]|home|up|true|ok|available|running|active|1)$/i;
   const OFF_RE = /^(off|offline|disconnected|d[ée]connect[ée]|not_home|down|false|problem|inactive|0)$/i;
+  // icons of the Dream Router screen: connected devices, download, all is well
+  const LCD = { devices: 'M110 164a4 4 0 1 1 0 8a4 4 0 1 1 0 -8zM102.5 182c0 -5 3.5 -8 7.5 -8s7.5 3 7.5 8z', down: 'M108 164h4v8h5l-7 9l-7 -9h5z', ok: 'M102 186l3 -3l4 4l8.5 -9.5l3 3l-11.5 13z' };
 
+  const UF = window.applianceUnifi; // states of the UniFi devices (card-helpers.js)
   const CSS = `
 :host{display:block;height:100%}ha-card{height:100%;box-sizing:border-box;display:block;padding:10px 12px 12px;overflow:hidden;
   --ib-ok:var(--appliance-ok-color,#43a047);--ib-alert:var(--appliance-alert-color,#db4437);--dn:#2f9bff;--up:#ff9f1a;--wifi:#4db2ff;--act:0;--spd:2s}
@@ -296,6 +693,13 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
 .led{fill:var(--ledc,#fff);opacity:0;filter:drop-shadow(0 0 3px var(--ledc,#fff));transition:opacity .6s,fill .4s}
 .online .led{--ledc:#f4fbff;opacity:1}.online .ledglow{--ledc:#7fd0ff;opacity:.85;animation:ibled 3.2s ease-in-out infinite}
 .online .led.bt,.online .ledglow.bt{--ledc:#2f9bff}
+.online .led.breath{animation:ibled 3.2s ease-in-out infinite}
+.lcd,.lcdx{opacity:0;transition:opacity .6s}.online .lcd{opacity:1}
+.lcdi{fill:#4db2ff}.lcdv{fill:#fff;font-family:'Helvetica Neue',Arial,sans-serif;font-weight:700}
+.lcdx{fill:#ff3b30}.offline .lcdx{opacity:1;animation:ibblink 1.2s steps(2) infinite}
+.bld{fill:var(--secondary-text-color);opacity:.2}.beam{fill:var(--wifi);opacity:0}.online .beam{opacity:.14}
+.linkv{fill:var(--primary-text-color);font:600 15px/1 system-ui,-apple-system,sans-serif;text-anchor:middle}
+.offline .endon.endon .led,.offline .endon.endon .ledglow,.endon.endon .led,.endon.endon .ledglow{--ledc:#2f9bff;opacity:1;animation:none}.endon .dev{fill:var(--wifi)}
 .offline .led,.offline .ledglow{--ledc:#ff3b30;opacity:1;animation:ibblink 1.2s steps(2) infinite}
 .offline .ledglow{opacity:.8}
 @keyframes ibled{50%{opacity:.35}}
@@ -349,14 +753,208 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 .compact .ctrls{flex:none;gap:2px;margin-top:4px;flex-wrap:nowrap}
 .compact .ctrls button{width:21px;height:21px;--mdc-icon-size:13px}
 .compact .ctrls button.band{width:auto;min-width:21px;padding:0 6px 0 4px;font-size:9px}
+${UF.css}${UF.panelCss}.udp{margin-top:8px;padding:8px 10px;border-radius:12px;background:var(--ac-tile-bg,rgba(127,127,127,.09));font-size:12px;line-height:16px;color:var(--primary-text-color)}.udp.hide,.udr.hide{display:none}
+.udr{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:8px}.udr button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:44px;height:40px;padding:0 9px;border:0;border-radius:10px;cursor:pointer;background:var(--secondary-background-color,rgba(127,127,127,.18));color:var(--primary-text-color);font:600 13px/1 var(--paper-font-body1_-_font-family,Roboto,sans-serif)}
+.udr button::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--secondary-text-color);opacity:.45}.udr .on::before{background:var(--ib-ok);opacity:1}.udr .sel{box-shadow:inset 0 0 0 2px var(--primary-color,#03a9f4)}
+.uf.compact{position:relative}.compact .udr{flex:none;flex-wrap:nowrap;overflow-x:auto;justify-content:safe center;gap:3px;margin-top:4px}.compact .udr button{flex:none;min-width:30px;height:26px;font-size:11px}.compact .udp{position:absolute;inset:auto 6px 6px;z-index:3;max-height:calc(100% - 12px);box-sizing:border-box;overflow:auto;background:var(--card-background-color,#fff);box-shadow:0 2px 14px rgba(0,0,0,.4)}
+.ufarc{fill:none!important}.led.ufarc,.ledglow.ufarc{stroke:var(--ledc,#fff)}
+.mast path{fill:none;stroke:var(--secondary-text-color);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.mast circle{fill:var(--secondary-text-color)}.online .mast path{stroke:var(--dn)}.online .mast circle{fill:var(--dn)}.offline .mast path{stroke:var(--ib-alert)}.offline .mast circle{fill:var(--ib-alert)}
+.bars rect{fill:var(--secondary-text-color);opacity:.28}.nosig,.wsrc,.nobars .bars,.w-wan .mast,.w-wan .bars,.w-wifiwan .mast,.w-wifiwan .bars,.vpn,.vm,.sim,.simno,.simlk,.simst,.simst path,.poep,.loc{display:none}
+.w-wan .wsrc,.w-wifiwan .wsrc,.vpnon .vpn,.simon .sim,.simout .simno,.simlock .simlk,.poeon .poep,.locon .loc{display:inline}.w-wan .wwif,.w-wifiwan .wcab{display:none}
+.wcab,.wwif{fill:none;stroke:var(--dn);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:is(.g1,.g2,.g3,.g4) .b1,:is(.g2,.g3,.g4) .b2,:is(.g3,.g4) .b3,.g4 .b4{fill:var(--gc);opacity:1}.g1{--gc:#ff5a36}.g2{--gc:#ffa51f}.g3,.g4{--gc:#2fbf5b}
+.g0 .nosig{display:inline;fill:none;stroke:var(--ib-alert);stroke-width:2.4;stroke-linecap:round}
+.gen{fill:var(--primary-text-color);font:700 11px/1 system-ui,-apple-system,sans-serif;text-anchor:middle}
+.vpn .shd{fill:var(--card-background-color,#fff);stroke:var(--vc);stroke-width:2;stroke-linejoin:round}.vm{fill:none;stroke:var(--vc);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.p-connected .v-connected,.p-disconnected .v-disconnected,.p-failed .v-failed,.p-connecting .v-connecting,.p-unknown .v-unknown{display:inline}
+.vpnon{--vc:#8d97a3}.p-connected{--vc:#1f9d55}.p-connected .shd{fill:color-mix(in srgb,#1f9d55 25%,var(--card-background-color,#fff))}.p-failed{--vc:var(--ib-alert)}.p-connecting{--vc:#2f9bff}.p-connecting .vpn{animation:ibled 1.4s ease-in-out infinite}
+.simc{fill:color-mix(in srgb,#e0b64a 30%,var(--card-background-color,#fff));stroke:#b98f22;stroke-width:1.6;stroke-linejoin:round}.simx{fill:none;stroke:#b98f22;stroke-width:1.1}
+.simout .simc,.simout .simx{fill:none;stroke:var(--secondary-text-color);stroke-dasharray:2.4 2}.simno{stroke:var(--ib-alert);stroke-width:2.4;stroke-linecap:round}
+.simlk circle{fill:var(--ib-alert)}.simlk path{fill:none;stroke:#fff;stroke-width:1.5;stroke-linejoin:round}
+.simst path{fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.a-pending .simst,.a-inactive .simst,.a-failed .simst,.a-pending .s-pending,.a-inactive .s-inactive,.a-failed .s-failed{display:inline}
+.a-pending .simst circle{fill:#2f9bff}.a-inactive .simst circle{fill:#8d97a3}.a-failed .simst circle{fill:var(--ib-alert)}.a-inactive .simc,.a-failed .simc{opacity:.45}
+.poep circle{fill:none;stroke:#8d97a3;stroke-width:1.6}.poep path{fill:#8d97a3}.poep.on circle{fill:color-mix(in srgb,#ffa51f 25%,transparent);stroke:#ffa51f}.poep.on path{fill:#ffa51f}
+.loc path{fill:#2f9bff}.lh{fill:#fff}.lring{fill:none;stroke:#2f9bff;stroke-width:1.6;opacity:.6;transform-box:fill-box;transform-origin:center;animation:ibloc 1.6s ease-out infinite}.lring.l2{animation-delay:-.8s}@keyframes ibloc{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(1.5)}}
+.unavailable :is(.vpn,.sim,.poep,.loc,.bars){opacity:.35}
+.umr{--secondary-text-color:#8d97b4;--primary-text-color:#fff;--card-background-color:#0a0d22}.umr .gen{font-size:13px;text-anchor:start}.umr .lcdi{fill:#c3c9da}:is(.g3,.g4) .umr{--gc:#2fb0ff}.umr .pill{fill:none;stroke:#2fbf5b;stroke-width:1.1}.umr .mast{--dn:#37d86c}.umr .mast path{stroke-width:3.4}.w-wan .umr .pill,.w-wifiwan .umr .pill{stroke:#e8ecf5}.umr :is(.wcab,.wwif){stroke:#e8ecf5;stroke-width:1.5}.offline .umr .pill{stroke:var(--ib-alert)}.umr .cut{stroke-width:2}
+.umr .rt.u{fill:#7c8cff}.umr .rt.d{fill:#22b8ff}.online .umr .rt{animation:ibled var(--spd) ease-in-out infinite}.ufs .umr .row{opacity:.28}.ufs .umr .gen{display:none}.ufs .stick :is(.row,.sep,.sp1){opacity:0}.umr .ledglow{filter:blur(1.4px)}.mastb{display:none}.nobars:not(.w-wan,.w-wifiwan) .mastb{display:inline}.stick .mast path{stroke-width:2.2}:is(.nobars,.w-wan,.w-wifiwan) .stick:not(.mono) .gen{display:none}.bare .stick .mv{transform:translateY(18px)}.bare .stick.mono .mv{transform:translateY(30px)}.bare .sep{display:none}.mono{--dn:#fff}.mono .mast{--dn:#fff}.mono .lcdi,.mono .rt{fill:#fff}:is(.g3,.g4) .mono{--gc:#fff}.umsh{fill:#000;opacity:.5;filter:blur(1.5px)}.umsh.soft{opacity:.2;filter:blur(4.5px)}.unavailable .umr .mini{opacity:.25}.unavailable .umr .photo{filter:grayscale(.5) brightness(.8)}
+.uf.nodev .dev{fill:var(--secondary-text-color);opacity:.3;animation:none}.ufs .linkcut,.ufs .lcdx,.ufs .lcd{display:none}
+/* rack gateways: the front of the device, its ports as on the PoE switch card */
+svg.desk{max-width:calc(560px * var(--illus-scale,1))}.unavailable svg.desk{filter:grayscale(.8) opacity(.6)}.desk .port .led{opacity:1;animation:none;transition:fill .3s}.desk .num{font-family:'Helvetica Neue',Arial,sans-serif;text-anchor:middle}
+.desk :is(.plug,.selr){opacity:0;transition:opacity .3s}.desk .shut{display:none}.desk .adm0 .shut{display:inline}.desk .up .plug,.desk .sel .selr{opacity:1}.selr{fill:none;stroke:var(--primary-color,#03a9f4);stroke-width:.9}
+${UFR.css}
+${AIR.css}${UFR.dead}.dead .ufd *,.dead .desk .port .led{opacity:0!important;animation:none!important}
+/* the other UniFi devices, off the network */
+.lit .photo,.offline .endon .photo{filter:none}.dim.dead .photo{filter:saturate(.5) brightness(.36)}.dim.dead.ink .photo{filter:saturate(.5) brightness(.3) drop-shadow(0 0 .5px #aeb3b8)}
+.dim.dead :is(.led,.ledglow,.lcd,.lcdx){opacity:0!important;animation:none!important}.dead .umr :is(.row,.src){opacity:0}
+.desk .up.traf .ll{animation:ibport 1.1s steps(1) infinite}@keyframes ibport{50%{opacity:.25}}.sys{fill:var(--ledc,var(--sysc,#2f9bff));opacity:0;transition:fill .3s}.sysx{fill:#a9b1bb}.online .sys{opacity:1}.lit .desk .lcd{display:inline}
+/* above it: meters and internet lines */
+.mt{color:var(--mc);--mc:#8d97a3}.mt circle{fill:none}.mt .tr{stroke:var(--secondary-text-color);stroke-opacity:.2;stroke-width:3.2}.mt .ar{stroke:var(--mc);stroke-width:3.2;stroke-dasharray:var(--v,0) 100;transition:stroke-dasharray .6s,stroke .3s}.mt .gi :is(path,circle){fill:none;stroke:var(--mc);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.mt.ok{--mc:#2fb35c}.mt.warn{--mc:#f09a1a}.mt.bad{--mc:var(--ib-alert)}.mt.new{--mc:#2f9bff}.mt.bad .gi,.mt.new .gi{animation:ibled 1.4s ease-in-out infinite}.mt:is(.na,.unk) .gi{opacity:.35}
+.desk [class^="s-"]{display:none;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.ok>*>.s-ok,.bad>*>.s-bad,.na>*>.s-na,.unk>*>.s-unk{display:inline!important}.mt .ms{color:var(--primary-text-color)}.mt .s-na{transform:rotate(-45deg) scale(2.4,1)}
+.wl{--wc:#8d97a3}.wp{fill:none;stroke:var(--wc);stroke-width:1.8;stroke-linejoin:round;opacity:.55;transition:stroke .3s}.wl.ok{--wc:#7fa79a}.wl.act{--wc:var(--dn)}.wl.act.over{--wc:#f09a1a}.wl.bad{--wc:var(--ib-alert)}.wl.act .wp{stroke-width:3;opacity:.8}.wl.bad .wp{opacity:.9}
+.desk .pk{display:none;stroke-width:4.6;stroke-dasharray:.1 13}.wl.act .pk{display:inline}.desk .pk.up{stroke-dashoffset:6}.over .desk .pk.dn{stroke:#ffd9a0}
+.wb{fill:var(--card-background-color,#fff);stroke:var(--wc);stroke-width:1.2}.wn{fill:var(--wc)}.wt,.wv{font:700 10px/1 system-ui,-apple-system,sans-serif;text-anchor:middle;fill:#fff}.wv{font-size:11.5px;text-anchor:end;fill:var(--primary-text-color)}.wv.lg{font-size:9.6px}.wv.warn{fill:#f09a1a}.wv.bad{fill:var(--ib-alert)}.wm{color:var(--wc)}.wl.lat .s-ok{display:none!important}
+.nonet .cloud{fill:var(--ib-alert)}.nonet .cut{opacity:1}.nonet .badge,.disk .badge{background:color-mix(in srgb,var(--ib-alert) 22%,transparent);color:var(--ib-alert)}.over:not(.nonet,.disk) .badge{background:color-mix(in srgb,#f09a1a 22%,transparent);color:#f09a1a}
+/* drive bays: a healthy disk has its white light, a bay with a problem turns red */
+.dl{fill:#33363a;stroke:#1c1e20;stroke-width:.2}.dh{fill:#fff;opacity:0;filter:blur(.9px)}.tint{fill:#d8261c;opacity:0;transition:opacity .3s}.ds{color:#fff}.bay.ok .dl{fill:#fff}.bay.ok .dh{opacity:.9}.bay.bad .tint{opacity:.62}.bay.bad :is(.dl,.dh),.bay.na :is(.dl,.dh),.bay.unk :is(.dl,.dh),.dead :is(.dl,.dh){opacity:0!important}.dead .mt{filter:grayscale(1);opacity:.5}.bay.bad .ds{animation:ibled 1.4s ease-in-out infinite}.bay.na .ds{color:#5a6067}.bay.unk .ds{color:#a86a00}
+.rd text{font:700 11.5px/1 system-ui,-apple-system,sans-serif;fill:#24282c}.rt{fill:#7e8286}.rb{fill:#2f7dff}.rn{stroke:#4b5055;stroke-width:1.2}.rf{fill:none;stroke:#24282c;stroke-width:1.4}.bay.bad .rd text{fill:#fff}.bay.bad .rf{stroke:#fff}.bay.bad .rb{fill:#fff}
 `;
 
-  const SVG = (label, m, drawing) => {
-    const [bx, by, bw, bh] = m.box, k = bw / m.pw;
-    const pts = m.waves || [m.wave]; // points d'émission des ondes : une par antenne si le modèle en a
-    const mid = by + bh * 0.62; // hauteur de la ligne Internet
+  // point-to-point link: two bridges on their masts, each straight from the front, packets both ways, a red cross on the link when it is down
+  const LINK = (label) => {
+    const end = (id, x) => `<g class="end" id="${id}"${x}>
+   <path class="bld" d="M2 126H92V131H88V176H6V131H2Z"/>
+   ${[15, 33, 51, 69].map((wx, i) => `<rect class="dev${i % 2 ? ' d2' : ''}" x="${wx}" y="139" width="10" height="9" rx="1"/><rect class="dev${i % 2 ? '' : ' d3'}" x="${wx}" y="156" width="10" height="9" rx="1"/>`).join('')}
+   <g class="photo"><rect x="44.2" y="112" width="5.6" height="15" fill="url(#ib-lkmast)"/><g transform="translate(5 32) scale(.6)">${UBB.svg}</g></g>
+   <g clip-path="url(#ib-lkdish)"><g transform="translate(5 32) scale(.6)">${UBB.led}</g></g></g>`;
     return `
 <svg viewBox="0 0 300 180" role="img" aria-label="${esc(label)}">
+ <defs>
+  <clipPath id="ib-lkdish"><circle cx="47" cy="74" r="41.9"/></clipPath>
+  <linearGradient id="ib-lkmast" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6f7884"/><stop offset=".4" stop-color="#c4cbd3"/><stop offset="1" stop-color="#7c8591"/></linearGradient>
+ </defs>
+ <path class="beam" d="M91 74C120 57 180 57 209 74C180 91 120 91 91 74Z"/>
+ <path class="line dn" d="M208 69H92"/><path class="line up" d="M92 79H208"/><path class="pk dn" d="M208 69H92"/><path class="pk up" d="M92 79H208"/>
+ <path class="cut linkcut" d="M142 66L158 82M158 66L142 82"/>
+ <text class="linkv" id="iblinkv" x="150" y="46"></text>
+ ${end('ibnear', '')}${end('ibfar', ' transform="translate(206 0)"')}
+ ${UF.chip(150, 74, 150, 110)}
+</svg>`;
+  };
+
+  /* above a rack gateway, in millimetres: how busy and warm it is, its devices, and one line from the internet to each of its internet ports. What is drawn depends on the options, never on the states */
+  const GAUGE = { cpu: '<path d="M-4.4 -4.4H4.4V4.4H-4.4ZM-2 -4.4V-7M2 -4.4V-7M-2 4.4V7M2 4.4V7M-4.4 -2H-7M-4.4 2H-7M4.4 -2H7M4.4 2H7"/>', memory: '<path d="M-7.2 -3.8H7.2V3.8H-7.2ZM-4 -1.5V1.5M0 -1.5V1.5M4 -1.5V1.5M-5 3.8V6M0 3.8V6M5 3.8V6"/>',
+    cpu_temp: '<path d="M-2 -5.8A2 2 0 0 1 2 -5.8V1.2A4 4 0 1 1 -2 1.2Z"/><circle cy="4.3" r="1.6" fill="currentColor"/>', uptime: '<path d="M0 -5.4V0L3.8 2.4"/>' };
+  const SKY = (m, c, lanes) => {
+    // EdgeRouters: drawn to the scale of the case; a line whose port lies to the left runs back below the scenery, the ports further left above
+    const er = m.rack.desk.eth, z = er ? Math.min(1, m.rack.desk.size[0] / 442.4) : 1, home = (l) => er && l.x / z < 356, low = lanes.filter(home).length * 6.5, base = lanes.length > 2 ? 60 : 44, top = base + low, y0 = -base / 2 - 2 - low, by = [...lanes].sort((a, b) => a.x - b.x), G = Object.keys(GAUGE).filter((k) => c['entity_' + k]);
+    const sign = '<path class="s-ok" d="M-4.4 .4L-1.2 3.6L4.8 -3.4"/><path class="s-bad" d="M-4 -4L4 4M4 -4L-4 4"/><path class="s-na" d="M-4.6 0H4.6"/><path class="s-unk" d="M-2.8 -3A3 3 0 1 1 0 .8V2.4M0 5V5.2"/>';
+    return [`<g class="net"${z < 1 ? ` transform="scale(${z.toFixed(4)})"` : ''}>${G.map((k, i) => `<g class="mt" data-k="${k}" data-more="${esc(c['entity_' + k])}" transform="translate(${17 + i * 36} ${y0})"><circle r="17" fill="transparent"/><circle class="tr" r="12.6" pathLength="100"/><circle class="ar" r="12.6" pathLength="100" transform="rotate(-90)"/><g class="gi">${GAUGE[k]}</g><g class="ms">${sign.replace(/<path class="s-(ok|bad)"[^>]*>/g, '')}</g></g>`).join('')}
+      <g transform="translate(${158} ${y0 - 19}) scale(1.25)"><rect class="dev" x="4" y="2" width="9" height="15" rx="2"/><rect class="dev d2" x="16" y="8" width="18" height="12" rx="1.5"/><rect class="dev d2" x="13" y="21" width="24" height="2.2" rx="1"/><circle class="dev d3" cx="9" cy="26" r="3"/></g>
+      ${by.map((l, i) => { const y = y0 + ((by.length - 1) / 2 - i) * 18, X = +(l.x / z).toFixed(1), r = 334 + i * 8, d = -1 - (lanes.filter(home).length - i) * 6.5, p = `M243 ${y0}C254 ${y0} 252 ${y} 264 ${y}${home(l) ? `H${r - 4}Q${r} ${y} ${r} ${y + 4}V${d - 3}Q${r} ${d} ${r - 3} ${d}H${X + 3}Q${X} ${d} ${X} ${d + 3}` : `H${X - 5}Q${X} ${y} ${X} ${y + 5}`}V-1`; return `<g class="wl" data-w="${l.w}"${l.more ? ` data-more="${esc(l.more)}"` : ''}><title></title><path class="wp" d="${p}"/><path class="pk dn" d="${p}"/><path class="pk up" d="${p}"/><rect class="wb" x="266" y="${y - 8}" width="${l.ping ? 58 : 34}" height="16" rx="8"/><g transform="translate(274.6 ${y})"><circle class="wn" r="6.6"/><text class="wt" y="3.6">${l.w}</text></g><g class="wm" transform="translate(${l.ping ? 302 : 290.6} ${y})">${sign}</g>${l.ping ? `<text class="wv" x="321" y="${y + 4.2}"></text>` : ''}</g>`; }).join('')}
+      <g transform="translate(203 ${y0 - 23}) scale(1.25)"><path class="cloud" d="M9 28 a7 7 0 0 1 1 -14 a10 10 0 0 1 19 -2 a8 8 0 0 1 4 16 z"/><path class="cut" d="M5 31 L35 7"/></g></g>`, +(top * z).toFixed(1)];
+  };
+
+  // mobile routers: where the internet comes from (mast with signal bars, cable or another Wi-Fi), the VPN and the SIM card on the line, PoE passthrough and the locate light
+  const CELL = (bx, bw, mid) => { const x = (44 + bx) / 2, r = Math.min((bx + bw + 262) / 2, 252); return {
+    src: `<g class="mast"><path d="M7 32L13 8L19 32M8.7 25H17.3M10.4 18H15.6"/><path d="M7.5 3.5A7.5 7.5 0 0 0 7.5 12.5M18.5 3.5A7.5 7.5 0 0 1 18.5 12.5"/><circle cx="13" cy="8" r="1.6"/></g>
+   <g class="bars">${[7, 12, 17, 22].map((h, i) => `<rect class="b${i + 1}" x="${21 + i * 5}" y="${32 - h}" width="3.6" height="${h}" rx="1"/>`).join('')}<path class="nosig" d="M24 13l9 9m0 -9l-9 9"/></g>
+   <g class="wsrc"><path class="cloud" d="M9 24a7 7 0 0 1 1 -14a10 10 0 0 1 19 -2a8 8 0 0 1 4 16z"/><path class="wcab" d="M21 27v3M16 30h10v5h-10zM19 35v2m4 -2v2"/><path class="wwif" d="M13 31q8 -7 16 0M16.5 34.5q4.5 -4 9 0M21 37.6v.1"/></g>`,
+    more: `<text class="gen" id="ibgen" x="${x}" y="${mid - 16}"></text>
+  <g class="vpn" transform="translate(${x} ${mid})"><path class="shd" d="M0 -11L9 -7.5V0C9 6 5 9.5 0 11.5C-5 9.5 -9 6 -9 0V-7.5Z"/><path class="vm v-connected" d="M-4 0L-1 3.2L4.4 -3"/><path class="vm v-disconnected" d="M-3.6 0H3.6"/><path class="vm v-failed" d="M-3 -3L3 3M3 -3L-3 3"/><path class="vm v-connecting" d="M-3.6 0v.1M0 0v.1M3.6 0v.1"/><path class="vm v-unknown" d="M-2 -2.5A2.2 2.2 0 1 1 0 .6V1.4M0 4.4V4.5"/></g>
+  <g class="sim" transform="translate(${x} ${mid + 27})"><path class="simc" d="M-8 -10H3L8 -5V10H-8Z"/><path class="simx" d="M-4 0H4V6.5H-4ZM0 0V6.5M-4 3.2H4"/><path class="simno" d="M-11 -12L11 12"/><g class="simlk" transform="translate(9 6)"><circle r="6.4"/><path d="M-2.8 -.6H2.8V3H-2.8ZM-1.7 -.6V-2A1.7 1.7 0 0 1 1.7 -2V-.6"/></g><g class="simst" transform="translate(-9 6)"><circle r="6.4"/><path class="s-pending" d="M0 -2.6V.4L1.9 1.5"/><path class="s-inactive" d="M-2.6 0H2.6"/><path class="s-failed" d="M-2.2 -2.2L2.2 2.2M2.2 -2.2L-2.2 2.2"/></g></g>
+  <g class="poep" transform="translate(${r} ${mid + 20})"><circle r="8"/><path d="M1.4 -5.4L-3.6 .9H-.4L-1.4 5.4L3.6 -.9H.4Z"/></g>
+  <g class="loc" transform="translate(${r} ${mid - 24})"><circle class="lring" r="10"/><circle class="lring l2" r="10"/><path d="M0 9C-4.6 3.6 -6.4 .8 -6.4 -2A6.4 6.4 0 0 1 6.4 -2C6.4 .8 4.6 3.6 0 9Z"/><circle class="lh" cy="-2" r="2.3"/></g>` }; };
+
+  // symbols of the screens of the mobile routers
+  const SCR = {
+    vpn: '<g class="vpn"><path class="shd" d="M0 -11L9 -7.5V0C9 6 5 9.5 0 11.5C-5 9.5 -9 6 -9 0V-7.5Z"/><path class="vm v-connected" d="M-4 0L-1 3.2L4.4 -3"/><path class="vm v-disconnected" d="M-3.6 0H3.6"/><path class="vm v-failed" d="M-3 -3L3 3M3 -3L-3 3"/><path class="vm v-connecting" d="M-3.6 0v.1M0 0v.1M3.6 0v.1"/><path class="vm v-unknown" d="M-2 -2.5A2.2 2.2 0 1 1 0 .6V1.4M0 4.4V4.5"/></g>',
+    sim: '<g class="sim"><path class="simc" d="M-8 -10H3L8 -5V10H-8Z"/><path class="simx" d="M-4 0H4V6.5H-4ZM0 0V6.5M-4 3.2H4"/><path class="simno" d="M-11 -12L11 12"/><g class="simlk" transform="translate(9 5)"><circle r="6.4"/><path d="M-2.8 -.6H2.8V3H-2.8ZM-1.7 -.6V-2A1.7 1.7 0 0 1 1.7 -2V-.6"/></g><g class="simst" transform="translate(-9 5)"><circle r="6.4"/><path class="s-pending" d="M0 -2.6V.4L1.9 1.5"/><path class="s-inactive" d="M-2.6 0H2.6"/><path class="s-failed" d="M-2.2 -2.2L2.2 2.2M2.2 -2.2L-2.2 2.2"/></g></g>',
+    poe: '<g class="poep"><circle r="8"/><path d="M1.4 -5.4L-3.6 .9H-.4L-1.4 5.4L3.6 -.9H.4Z"/></g>',
+    loc: '<g class="loc"><circle class="lring" r="10"/><circle class="lring l2" r="10"/><path d="M0 9C-4.6 3.6 -6.4 .8 -6.4 -2A6.4 6.4 0 0 1 6.4 -2C6.4 .8 4.6 3.6 0 9Z"/><circle class="lh" cy="-2" r="2.3"/></g>',
+    mast: '<g class="mast"><path d="M7 32L13 8L19 32M8.7 25H17.3M10.4 18H15.6"/><path d="M7.5 3.5A7.5 7.5 0 0 0 7.5 12.5M18.5 3.5A7.5 7.5 0 0 1 18.5 12.5"/><circle cx="13" cy="8" r="1.6"/></g>',
+  };
+  /* 5G Backup, LTE Backup and LTE Backup Pro on their stands, from the front, and their own screen, larger, beside them: signal (or a mast when no sensor gives it), network,
+     devices, rates, VPN, SIM card, PoE and locate. x: middle of the device, X: left edge of the larger screen, scr: place and width of the own screen (mm) */
+  const STICK = {
+    // 5G Backup: white front of 24.6 × 200 mm on a black back, 38 mm wide below, with bevelled shoulders
+    u5g() {
+      const back = (i, t) => `M${6.7} ${93 + t}C${2.4 + i} ${96.4 + t} ${i} ${101 + t} ${i} ${111 + t}V${191.5 - i * .3}A${6.5 - i} ${6.5 - i} 0 0 0 6.5 ${198 - i}H31.5A${6.5 - i} ${6.5 - i} 0 0 0 ${38 - i} ${191.5 - i * .3}V${111 + t}C${38 - i} ${101 + t} ${35.6 - i} ${96.4 + t} 31.3 ${93 + t}Z`;
+      return { x: 84, X: 143, mid: 19, scr: [11.85, 132.5, 14.3], w: 90, h: 154, r: 22, chip: [31.3, 5], chip2: [6.7, 5], foot: 23.5,
+        svg: `<defs><linearGradient id="ib-u5s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17181a"/><stop offset=".35" stop-color="#26282a"/><stop offset=".84" stop-color="#1c1d1f"/><stop offset=".93" stop-color="#4b4e51"/><stop offset="1" stop-color="#25272a"/></linearGradient><linearGradient id="ib-u5k" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#454847"/><stop offset=".07" stop-color="#404342"/><stop offset=".17" stop-color="#363938"/><stop offset=".83" stop-color="#3d403f"/><stop offset=".93" stop-color="#474a49"/><stop offset="1" stop-color="#4b4e4d"/></linearGradient><linearGradient id="ib-u5o" x1="0" y1="93" x2="0" y2="198" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#3a3d3c"/><stop offset=".12" stop-color="#6a6e6c"/><stop offset=".25" stop-color="#5a5e5c"/><stop offset="1" stop-color="#3b3e3d"/></linearGradient><linearGradient id="ib-u5p" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#dfe3e6"/><stop offset=".045" stop-color="#f6f7f9"/><stop offset=".5" stop-color="#f5f6f8"/><stop offset=".955" stop-color="#f3f5f7"/><stop offset="1" stop-color="#d9dee1"/></linearGradient><linearGradient id="ib-u5v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset=".03" stop-color="#fff" stop-opacity="0"/><stop offset=".97" stop-color="#7f8a92" stop-opacity="0"/><stop offset="1" stop-color="#7f8a92" stop-opacity=".2"/></linearGradient></defs>
+   <path fill-rule="evenodd" d="M0 190H38V204Q38.4 232 42.5 244V247.6H-4.5V244Q-.4 232 0 204ZM19 213.5C13.6 213.5 11 217.6 11 222S13.6 231 19 231S27 226.4 27 222S24.4 213.5 19 213.5Z" fill="url(#ib-u5s)"/><path d="M11.1 223.6C11.6 227.6 14.2 231 19 231S26.4 227.6 26.9 223.6" fill="none" stroke="#55585b" stroke-width=".8"/><path d="M0 204Q-.4 232 -4.5 244M38 204Q38.4 232 42.5 244" fill="none" stroke="#5c6063" stroke-width=".4"/>
+   <path d="M-4.5 247.2H42.5V248.6Q42.5 250.4 40.6 250.4H-2.6Q-4.5 250.4 -4.5 248.6Z" fill="#303336"/><path d="M-4.3 247.3H42.3" stroke="#74787b" stroke-width=".5"/>
+   <path d="${back(0, 0)}" fill="url(#ib-u5o)"/><path d="${back(1.1, 9)}" fill="url(#ib-u5k)"/><path d="M5.2 104V197M32.8 104V197" stroke="#000" stroke-width="2" opacity=".2" style="filter:blur(.7px)"/>
+   <rect x="6.7" width="24.6" height="200" rx="6.4" fill="url(#ib-u5p)"/><rect x="6.7" width="24.6" height="200" rx="6.4" fill="url(#ib-u5v)"/><rect x="6.85" y=".15" width="24.3" height="199.7" rx="6.2" fill="none" stroke="#c3cace" stroke-width=".3" opacity=".7"/>
+   <text x="19" y="165.5" font-size="3" font-weight="600" text-anchor="middle" fill="#d3d9de" font-family="system-ui,sans-serif">UniFi 5G</text>`,
+        screen: `<g class="row"><text class="gen" id="ibgen" x="11" y="25" style="font-size:17px"></text>
+     <g class="bars">${[1, 1, 1, 2, 2, 3, 3, 3, 4, 4].map((b, i) => `<rect class="b${b}" x="${11 + i * 6.9}" y="34" width="5.4" height="22" rx="1.2"/>`).join('')}<path class="nosig" d="M36 36l18 18m0 -18l-18 18"/></g><g class="mastb" transform="translate(26.5 10) scale(1.42)">${SCR.mast}</g>
+     <g class="wsrc" transform="translate(3 -8) scale(2)"><path class="wcab" d="M21 14v4M16 18h10v6h-10zM19 24v3m4 -3v3"/><path class="wwif" d="M12.6 17q8.4 -7.4 16.8 0M16.4 21.4q4.6 -4 9.2 0M21 25.4v.1"/></g></g>
+    <g class="mv"><g class="lcd" id="iblcd" data-cl="${DEV_CL}"><path class="lcdi" fill-rule="evenodd" transform="translate(23 82) scale(1) translate(-110 -173)"/><text class="lcdv" data-lcd="cl" x="79" y="89.5" font-size="21" text-anchor="end"></text>
+     <path class="rt u" d="M11 107.5L14.4 101.5L17.8 107.5Z"/><text class="lcdv" data-lcd="up" x="20.5" y="108.4" font-size="11.5"></text><path class="rt d" d="M47 102L50.4 108L53.8 102Z"/><text class="lcdv" data-lcd="dn" x="56.5" y="108.4" font-size="11.5"></text></g></g>
+    <path class="sp1" d="M0 65H90" stroke="#1f4fa8" stroke-width=".8" opacity=".7"/><path class="sep" d="M0 115H90" stroke="#1f4fa8" stroke-width=".8" opacity=".7"/>
+    <g class="row">${['vpn', 'sim', 'poe', 'loc'].map((k, i) => `<g transform="translate(${16.5 + i * 19.2} 129) scale(.72)">${SCR[k]}</g>`).join('')}</g>
+    <path d="M13 144.5H77" stroke="#2b3357" stroke-width="3" stroke-linecap="round"/><path class="ledglow bt" d="M12 142H78V147H12Z"/><path class="led bt breath" d="M13 143A1.5 1.5 0 0 0 13 146H77A1.5 1.5 0 0 0 77 143Z"/><g class="big"><g class="ufchip" transform="translate(45 71) scale(2.3)"><circle r="11"/><path/></g></g>` };
+    },
+    // LTE Backup: half a cylinder of 66 × 202 mm, white, on a bent aluminium plate with a hole for the cable
+    lte() {
+      return { x: 92, X: 160, mid: 33, scr: [25.2, 86, 15.6], w: 78, h: 166, r: 39, mono: true, chip: [62, 6], chip2: [4, 6], foot: 33.5,
+        svg: `<defs><linearGradient id="ib-lts" x1="0" y1="198" x2="0" y2="249" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#b9bcbe"/><stop offset=".1" stop-color="#d9dbdc"/><stop offset=".24" stop-color="#d3d5d6"/><stop offset=".33" stop-color="#a4a7a9"/><stop offset=".84" stop-color="#b3b5b7"/><stop offset=".91" stop-color="#f2f3f3"/><stop offset=".97" stop-color="#a9acae"/><stop offset="1" stop-color="#8f9294"/></linearGradient><linearGradient id="ib-ltm" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d3d7da"/><stop offset=".05" stop-color="#e3e6e8"/><stop offset=".2" stop-color="#f1f3f5"/><stop offset=".4" stop-color="#fafbfc"/><stop offset=".62" stop-color="#f8f9fa"/><stop offset=".85" stop-color="#eaecee"/><stop offset=".96" stop-color="#dfe2e4"/><stop offset="1" stop-color="#cdd1d4"/></linearGradient><linearGradient id="ib-ltv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".035" stop-color="#fff" stop-opacity="0"/><stop offset=".965" stop-color="#6f7a82" stop-opacity="0"/><stop offset="1" stop-color="#6f7a82" stop-opacity=".3"/></linearGradient><linearGradient id="ib-ltc" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cfd3d6"/><stop offset=".35" stop-color="#fcfcfd"/><stop offset="1" stop-color="#c5c9cc"/></linearGradient><linearGradient id="ib-ltf" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#96999b"/><stop offset=".3" stop-color="#c9cbcd"/><stop offset=".55" stop-color="#dedfe0"/><stop offset="1" stop-color="#96999b"/></linearGradient></defs>
+   <path fill-rule="evenodd" d="M0 196H66V212L65.2 248H.8L0 212ZM33 218.4C27.4 218.4 23.3 221.6 23.3 225.4S27.4 232.4 33 232.4S42.7 229.2 42.7 225.4S38.6 218.4 33 218.4Z" fill="url(#ib-lts)"/><path d="M23.4 226.2C24.2 229.8 28 232.4 33 232.4S41.8 229.8 42.6 226.2" fill="none" stroke="#e8eaeb" stroke-width="1"/>
+   <path d="M-.4 248.4Q0 247.4 2 247.4H64Q66 247.4 66.4 248.4V250.2Q66.2 251.6 64 251.6H2Q-.2 251.6 -.4 250.2Z" fill="url(#ib-ltf)"/><path d="M.4 247.8H65.6" stroke="#fff" stroke-width=".5" opacity=".7"/><path d="M0 251.2H66" stroke="#5f6264" stroke-width=".6"/>
+   <path d="M5 200H18.2V204.2Q18.2 205 17.2 205H6Q5 205 5 204.2Z" fill="url(#ib-ltc)"/><rect x="7.6" y="204.8" width="8" height="1.2" fill="#c9824e"/><path d="M7.8 206H15.4V211.2Q15.4 213.2 13.2 213.2H10Q7.8 213.2 7.8 211.2Z" fill="url(#ib-ltc)"/><path d="M0 200H66V206H0Z" fill="#000" opacity=".12" style="filter:blur(1.4px)"/>
+   <rect width="66" height="202.4" rx="11" ry="4.4" fill="url(#ib-ltm)"/><rect width="66" height="202.4" rx="11" ry="4.4" fill="url(#ib-ltv)"/><rect x=".15" y=".15" width="65.7" height="202.1" rx="11" ry="4.3" fill="none" stroke="#bfc5c9" stroke-width=".3" opacity=".7"/>
+   <rect x="24.25" y="85.05" width="17.5" height="35.7" rx="8.75" fill="#c9ced2"/><rect x="24.6" y="85.4" width="16.8" height="35" rx="8.4" fill="#0c0d0e"/>`,
+        screen: `<g class="mv"><g class="row"><g class="bars">${[[1, 8], [2, 13], [3, 18], [3, 23], [4, 28]].map(([b, h], i) => `<rect class="b${b}" x="${19.5 + i * 8.2}" y="${50 - h}" width="6.2" height="${h}" rx="2"/>`).join('')}<path class="nosig" d="M30 24l18 18m0 -18l-18 18"/></g><g class="mastb" transform="translate(23.4 14) scale(1.2)">${SCR.mast}</g>
+     <g class="wsrc" transform="translate(-1 -8) scale(1.9)"><path class="wcab" d="M21 14v4M16 18h10v6h-10zM19 24v3m4 -3v3"/><path class="wwif" d="M12.6 17q8.4 -7.4 16.8 0M16.4 21.4q4.6 -4 9.2 0M21 25.4v.1"/></g><text class="gen" id="ibgen" data-gen="LTE" x="39" y="67" style="font:700 15px/1 ui-monospace,Consolas,monospace;text-anchor:middle"></text></g>
+    <g class="lcd" id="iblcd" data-cl="${DEV_CL}"><path class="lcdi" fill-rule="evenodd" transform="translate(24 82) scale(.86) translate(-110 -173)"/><text class="lcdv" data-lcd="cl" x="65" y="88.6" font-size="19" text-anchor="end"></text>
+     <path class="rt u" d="M8.5 104L11.7 98.4L14.9 104Z"/><text class="lcdv" data-lcd="up" x="17" y="104.8" font-size="10.5"></text><path class="rt d" d="M41.5 98.8L44.7 104.4L47.9 98.8Z"/><text class="lcdv" data-lcd="dn" x="50" y="104.8" font-size="10.5"></text></g></g>
+    <g class="row">${['vpn', 'sim', 'poe', 'loc'].map((k, i) => `<g transform="translate(${28 + i % 2 * 22} ${120 + (i >> 1) * 19}) scale(.68)">${SCR[k]}</g>`).join('')}</g>
+    <path class="ledglow bt" fill-rule="evenodd" style="opacity:.55" d="${ufPath(0, 0, 78, 166, 39)}${ufPath(3, 3, 72, 160, 36)}"/><path class="led bt breath" fill-rule="evenodd" d="${ufPath(1, 1, 76, 164, 38)}${ufPath(2.4, 2.4, 73.2, 161.2, 36.6)}"/><g class="big"><g class="ufchip" transform="translate(39 83) scale(2.1)"><circle r="11"/><path/></g></g>` };
+    },
+  };
+  const STICKS = (label, kind) => {
+    const g = STICK[kind](), { w, h, r, X, scr: [sx, sy, sw] } = g, S = .79, Y = (206 - h) / 2, x0 = g.x - g.mid * S, fill = g.mono ? '#0c0d0e' : 'url(#ib-umn)', [cx, cy, dx, dy] = [...g.chip, ...g.chip2].map((n, i) => +(i % 2 ? 6 + n * S : x0 + n * S).toFixed(1));
+    return `
+<svg viewBox="0 0 300 212" role="img" aria-label="${esc(label)}" class="umr stick${g.mono ? ' mono' : ''}" text-rendering="geometricPrecision">
+ <defs><linearGradient id="ib-umn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1a1e3c"/><stop offset=".5" stop-color="#0a0c22"/><stop offset="1" stop-color="#050616"/></linearGradient><clipPath id="ib-umc"><rect width="${w}" height="${h}" rx="${r}"/></clipPath></defs>
+ <g class="scr" transform="translate(${X} ${Y})"><rect x="-1.4" y="-1.4" width="${w + 2.8}" height="${h + 2.8}" rx="${r + 1.4}" fill="#7d8289" opacity=".55"/><g id="ibscr"><rect width="${w}" height="${h}" rx="${r}" fill="${fill}"/>${g.screen}</g>
+  <g clip-path="url(#ib-umc)"><path d="M0 0H${w * .72}L${w * .2} ${h}H0Z" fill="#fff" opacity=".05"/></g></g>
+ <g class="box"><ellipse class="umsh soft" cx="${g.x}" cy="204.4" rx="${(g.foot * S + 5).toFixed(1)}" ry="4"/><ellipse class="umsh" cx="${g.x}" cy="204.4" rx="${(g.foot * S).toFixed(1)}" ry="1.4"/>
+  <g transform="translate(${+x0.toFixed(2)} 6) scale(${S})"><g class="photo">${g.svg}</g><g class="mini" transform="translate(${sx} ${sy}) scale(${(sw / w).toFixed(5)})"></g></g></g>
+ ${UF.chip(cx, cy, dx, dy, .85).replace(/^<g class="ufchip"[^]*?<\/g>/, '')}
+</svg>`;
+  };
+
+  /* UniFi Mobile Router, from the front: body 89.8 × 79.5 mm (190 mm high with its antennas), corners of 10.5 mm, a foot narrowing to the top out of which two flat antennas of
+     18 mm rise in a V, screen of 23 mm. The same screen is shown larger on the right: signal and network, source of the internet, devices, rates, VPN, SIM card, PoE and locate;
+     its bar is the state light */
+  const UMR = (label, max) => {
+    const W = max ? 109 : 89.8, H = max ? 180 : 79.5, S = max ? 182 : 196, T = max ? 58 : 97, K = .93, X = max ? 40 : 67, Y = max ? 25.6 : 119, my = max ? 78.4 : 28, B = max ? '#c3c8cc' : '#c2c7cb';
+    // antenna, from its outer foot: x along it, y towards the other one
+    const ant = `<g transform="translate(18.7 -17.6) rotate(224.2)"><rect x="-20" y="15" width="58" height="5.4" rx="1" fill="#e1e4e6" stroke="#c6cbce" stroke-width=".3"/><rect x="-28" width="141" height="18.3" rx="4.4" fill="url(#ib-uma)"/><rect x="-28" y=".2" width="140.8" height="17.9" rx="4.2" fill="none" stroke="#c9ced1" stroke-width=".35"/><path d="M-6 16.6H108.4Q111.2 16.4 111.2 13.6" fill="none" stroke="#fff" stroke-width=".5" opacity=".8"/></g>`;
+    return `
+<svg viewBox="0 0 300 212" role="img" aria-label="${esc(label)}" class="umr" text-rendering="geometricPrecision">
+ <defs><linearGradient id="ib-uma" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9dde0"/><stop offset=".12" stop-color="#eceef0"/><stop offset=".6" stop-color="#f1f3f4"/><stop offset="1" stop-color="#fbfcfc"/></linearGradient><linearGradient id="ib-umb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#dfe3e5"/><stop offset=".03" stop-color="#f3f5f6"/><stop offset=".12" stop-color="#eff1f2"/><stop offset=".88" stop-color="#f0f2f3"/><stop offset=".97" stop-color="#f7f8f9"/><stop offset="1" stop-color="#dce0e2"/></linearGradient><linearGradient id="ib-umv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".05" stop-color="#fff" stop-opacity=".1"/><stop offset=".95" stop-color="#8a959c" stop-opacity="0"/><stop offset="1" stop-color="#8a959c" stop-opacity=".26"/></linearGradient>
+  <linearGradient id="ib-umn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1a1e3c"/><stop offset=".5" stop-color="#0a0c22"/><stop offset="1" stop-color="#050616"/></linearGradient><linearGradient id="ib-umk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fafbfb"/><stop offset=".8" stop-color="#eef0f1"/><stop offset="1" stop-color="#d9dddf"/></linearGradient><clipPath id="ib-umc"><rect width="96" height="96" rx="8"/></clipPath></defs>
+ <g class="scr" transform="translate(${S} ${T})"><rect x="-1.2" y="-1.2" width="98.4" height="98.4" rx="9.2" fill="#7d8289" opacity=".55"/>
+  <g id="ibscr"><rect width="96" height="96" rx="8" fill="url(#ib-umn)"/>
+   <g class="row"><g class="bars" transform="translate(-10 -.6) scale(.9)">${[7, 12, 17, 22].map((h, i) => `<rect class="b${i + 1}" x="${21 + i * 5}" y="${32 - h}" width="3.8" height="${h}" rx=".8"/>`).join('')}<path class="nosig" d="M24 13l9 9m0 -9l-9 9"/></g><text class="gen" id="ibgen" x="33" y="24"></text>
+    <g class="src"><rect class="pill" x="8.6" y="32" width="25" height="15.6" rx="3.6"/><g transform="translate(15 33.6) scale(.38)">${SCR.mast}</g>
+     <g class="wsrc"><path class="wcab" d="M21 35.4v3.2M16.5 38.6h9v4.6h-9zM19 43.2v2m4 -2v2"/><path class="wwif" d="M14.6 39.4q6.4 -5.6 12.8 0M17.6 42.4q3.4 -2.8 6.8 0M21 45v.1"/></g><path class="cut" d="M10.4 45.6L31.8 34"/></g></g>
+   <g class="lcd" id="iblcd" data-cl="${DEV_CL}"><path class="lcdi" fill-rule="evenodd" transform="translate(58 39.8) scale(.72) translate(-110 -173)"/><text class="lcdv" data-lcd="cl" x="88" y="45" font-size="14.5" text-anchor="end"></text>
+    <path class="rt u" d="M8.6 63.2L11.6 58.2L14.6 63.2Z"/><text class="lcdv" data-lcd="up" x="17" y="64.4" font-size="11"></text><path class="rt d" d="M41.4 58.6L44.4 63.6L47.4 58.6Z"/><text class="lcdv" data-lcd="dn" x="49.8" y="64.4" font-size="11"></text><text class="lcdv" data-lcd="un" x="89.5" y="64.2" font-size="6" text-anchor="end" opacity=".6"></text></g>
+   <path d="M0 52H96M0 69.5H96" stroke="#1f4fa8" stroke-width=".8" opacity=".75"/>
+   <g class="row"><g transform="translate(15.5 80) scale(.72)">${SCR.vpn}</g>
+    <g transform="translate(38.5 80) scale(.72)">${SCR.sim}</g>
+    <g transform="translate(60.5 80) scale(.86)">${SCR.poe}</g>
+    <g transform="translate(81.5 80) scale(.78)">${SCR.loc}</g></g>
+   <path d="M8.6 91.6H87.4" stroke="#2b3357" stroke-width="2.2" stroke-linecap="round"/><path class="ledglow bt" d="M8 89.4H88V93.6H8Z"/><path class="led bt breath" d="M8.6 90.5A1.1 1.1 0 0 0 8.6 92.7H87.4A1.1 1.1 0 0 0 87.4 90.5Z"/>
+   <g class="big"><g class="ufchip" transform="translate(48 36) scale(2)"><circle r="11"/><path/></g></g></g>
+  <g clip-path="url(#ib-umc)"><path d="M0 0H70L22 96H0Z" fill="#fff" opacity=".055"/></g></g>
+ <g class="box"><ellipse class="umsh soft" cx="${X + W / 2 * K}" cy="193.4" rx="46" ry="4"/><ellipse class="umsh" cx="${X + W / 2 * K}" cy="193.2" rx="36" ry="1.4"/>
+  <g transform="translate(${X} ${Y}) scale(${K})">${max ? '' : `<g class="waves" transform="translate(-60 -106) rotate(-45) scale(.6)"><path d="M-7 -4q7 -6 14 0"/><path d="M-12 -9q12 -11 24 0"/><path d="M-17 -14q17 -16 34 0"/></g><g class="waves" transform="translate(${W + 60} -106) rotate(45) scale(.6)" style="--wd:.45s"><path d="M-7 -4q7 -6 14 0"/><path d="M-12 -9q12 -11 24 0"/><path d="M-17 -14q17 -16 34 0"/></g>`}
+  <g class="photo">${max ? `${UFPLATE('ib-ufm', W, H, 25, ['#f3f4f5', '#e9eaeb', '#e3e5e6'])}<text x="${W / 2}" y="109.5" font-size="4" text-anchor="middle" fill="#bcc1c6" font-family="system-ui,sans-serif">5G</text>` : `${ant}<g transform="translate(${W} 0) scale(-1 1)">${ant}</g><path d="M17 0L18.4 -16.4Q18.6 -18.8 21 -18.8H68.8Q71.2 -18.8 71.4 -16.4L72.8 0Z" fill="url(#ib-umk)" stroke="#c6cbce" stroke-width=".35"/><path d="M17 -.5H72.8V.6H17Z" fill="#83898d"/>
+   <rect y="0" width="${W}" height="79.5" rx="10.5" fill="url(#ib-umb)"/><rect width="${W}" height="79.5" rx="10.5" fill="url(#ib-umv)"/><rect x=".2" y=".2" width="${W - .4}" height="79.1" rx="10.3" fill="none" stroke="#c3c9cc" stroke-width=".35"/>`}
+   <rect x="${W / 2 - 11.9}" y="${my - .4}" width="23.8" height="23.8" rx="2.4" fill="${B}"/></g>
+  <g class="mini" transform="translate(${W / 2 - 11.5} ${my}) scale(${(23 / 96).toFixed(5)})"></g><path transform="translate(${W / 2} ${my})" d="M-11.5 21V2A2 2 0 0 1 -9.5 0H5L-6 23H-9.5A2 2 0 0 1 -11.5 21Z" fill="#fff" opacity=".07"/></g></g>
+ ${UF.chip(0, 0, S + 90, T - 9, .85).replace(/^<g class="ufchip"[^]*?<\/g>/, '')}
+</svg>`;
+  };
+
+  const SVG = (label, m, drawing, c) => {
+    if (m.link) return LINK(label);
+    if (m.air) return AIR.SVG(label, m, c, esc, UF.chip(Math.min(m.box[0] + m.box[2] - 4, 236), m.box[1] + 10, Math.max(m.box[0] + 4, 64), m.box[1] + 10));
+    if (m.umr) return UMR(label, m.umr === 'max');
+    if (m.stick) return STICKS(label, m.stick);
+    const [bx, by, bw, bh] = m.box, k = bw / m.pw;
+    const pts = m.waves || [m.wave]; // points d'émission des ondes : une par antenne si le modèle en a
+    const mid = m.desk ? by - 38 : by + bh * 0.62; // hauteur de la ligne Internet
+    const [dn, up, back] = m.desk ? [`M40 ${mid}H88q6 0 6 6V${by - 2}`, `M206 ${by - 2}V${mid + 6}q0 -6 6 -6H260`, `M260 ${mid}H212q-6 0 -6 6V${by - 2}`] : [`M40 ${mid} H${bx - 4}`, `M${bx + bw + 4} ${mid} H260`, `M260 ${mid} H${bx + bw + 4}`]; // desk: from above
+    const cell = m.cell && CELL(bx, bw, mid), air = m.desk ? Math.floor(Math.max(0, mid - 26)) : 0; // no empty space above the flat ones
+    return `
+<svg viewBox="0 ${air} 300 ${(m.tall ? 212 : 180) - air}" role="img" aria-label="${esc(label)}">
  <defs>
   <radialGradient id="ib-shadow"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
   <linearGradient id="ib-fbtop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#eceef1"/><stop offset="1" stop-color="#d3d6db"/></linearGradient>
@@ -367,23 +965,23 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
  </defs>
  <!-- ligne Internet : nuage à gauche, appareils à droite -->
  <g class="net">
-  <path class="line dn" d="M40 ${mid} H${bx - 4}"/><path class="line up" d="M${bx + bw + 4} ${mid} H260"/>
-  <path class="pk dn" d="M40 ${mid} H${bx - 4}"/><path class="pk up" d="M260 ${mid} H${bx + bw + 4}"/>
-  <g transform="translate(8 ${mid - 17})"><path class="cloud" d="M9 28 a7 7 0 0 1 1 -14 a10 10 0 0 1 19 -2 a8 8 0 0 1 4 16 z"/><path class="cut" d="M5 31 L35 7"/></g>
+  <path class="line dn" d="${dn}"/><path class="line up" d="${up}"/>
+  <path class="pk dn" d="${dn}"/><path class="pk up" d="${back}"/>
+  <g transform="translate(${cell ? 3 : 8} ${mid - 17})">${cell ? cell.src : '<path class="cloud" d="M9 28 a7 7 0 0 1 1 -14 a10 10 0 0 1 19 -2 a8 8 0 0 1 4 16 z"/>'}<path class="cut" d="M5 31 L35 7"/></g>
   <g transform="translate(264 ${mid - 17})">
    <rect class="dev" x="4" y="2" width="9" height="15" rx="2"/>
    <rect class="dev d2" x="16" y="8" width="18" height="12" rx="1.5"/><rect class="dev d2" x="13" y="21" width="24" height="2.2" rx="1"/>
    <circle class="dev d3" cx="9" cy="28" r="3"/>
-  </g>
+  </g>${cell ? cell.more : ''}
  </g>
  <g class="box">
-  <ellipse class="shadow" cx="${bx + bw / 2}" cy="${by + bh - 1}" rx="${bw * 0.5}" ry="5" fill="url(#ib-shadow)"/>
+  <ellipse class="shadow" cx="${bx + bw / 2 + (m.stx || 0)}" cy="${by + bh - 1}" rx="${(m.stand || bw) * 0.5}" ry="5" fill="url(#ib-shadow)"/>
   ${pts.map(([px, py], i) => `<g class="waves" transform="translate(${px} ${py}) scale(${pts.length > 1 ? 0.5 : 1})" style="--wd:${(i * 0.45).toFixed(2)}s"><path d="M-7 0 q7 -6 14 0"/><path d="M-12 -5 q12 -11 24 0"/><path d="M-17 -10 q17 -16 34 0"/></g>`).join('')}
   <g transform="translate(${bx} ${by}) scale(${k.toFixed(5)})">
    ${drawing ? `<g class="photo">${m.svg}</g>` : `<image class="photo" href="${m.img}" x="0" y="0" width="${m.pw}" height="${m.ph}"/>`}
    ${m.led}
   </g>
- </g>
+ </g>${m.uf ? UF.chip(...(m.chip || [Math.min(bx + bw - 6, 286), by + 14, Math.max(bx + 6, 14), by + 14])) : ''}
 </svg>`;
   };
 
@@ -395,6 +993,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     if (/B\/s|o\/s/.test(u)) f *= 8; // octets → bits
     return v * f;
   };
+
+  const list = (v) => (Array.isArray(v) ? v : v == null || v === '' ? [] : [v]);
 
   class ApplianceInternetBoxCard extends HTMLElement {
     // option `device` (see core/device.js)
@@ -425,10 +1025,23 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       this._c = { show_status: true, show_controls: true, show_download: true, show_upload: true, show_devices: true, show_wifi: true, ...c };
+      // rack gateways with a prefix: the entities of their ports are followed too
+      this._watch = c.prefix ? { ...this._c, _ports: this._keys(MODELS[modelKey(this._c.model)]).map((n) => this._port(n)) } : this._c;
+      this._own = this._c; this._reg = null; this._tap = ''; this._find(this._hass);
+      this._open = ''; // panel under the drawing: 'wifi' (Wi-Fi clients) or 'p' and the name of a port
       this._built = false;
       if (this._hass) this._render();
     }
-    set hass(h) { const ch = this._c && window.applianceChanged(this, h, this._c); this._hass = h; if (ch) this._render(); }
+    set hass(h) { this._find(h); const ch = this._c && window.applianceChanged(this, h, this._watch); this._hass = h; if (ch) this._render(); else if (this._built && this._open) this._panel(); }
+    // airMAX radio: one of its entities is enough, the others are those of the same device. That entity is no state of its own
+    _find(h) {
+      if (!this._own || !h || this._reg === h.entities || !MODELS[modelKey(this._own.model)].air) return;
+      const own = this._own, first = [own.entity, ...Object.keys(own).filter((k) => /^entity_/.test(k)).map((k) => own[k])].find((i) => AIR.find(h, i)), got = first && AIR.find(h, first);
+      this._reg = h.entities; if (!got) return;
+      const c = { ...got, ...Object.fromEntries(Object.entries(own).filter(([k, v]) => !/^entity/.test(k) || (v != null && v !== ''))) };
+      if (AIR.find(h, own.entity)) { this._tap = own.entity; delete c.entity; }
+      this._c = this._watch = c; this._built = false;
+    }
     connectedCallback() { this._clockTick = setInterval(() => this._clock(), 15000); this._clock(); }
     disconnectedCallback() { clearInterval(this._clockTick); }
     // heure de l'afficheur à points (modèles qui en ont un) : HH:MM, fuseau de Home Assistant
@@ -446,7 +1059,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     getCardSize() { return 5; }
     getGridOptions() { return { columns: 12, min_columns: 3, rows: 'auto', min_rows: 1 }; }
 
-    _t(k) { return T[this._lang()][k] ?? T.en[k] ?? k; }
+    _t(k) { const l = this._lang(); return T[l][k] ?? T.en[k] ?? UF.t(l, k) ?? k; }
     _l(k) { const L = this._c && this._c.labels; return L && L[k] != null && L[k] !== '' ? String(L[k]) : this._t(k); }
     _lang() { return window.applianceLang(T, this._c, this._hass); }
     _st(id) { return id && this._hass && this._hass.states[id]; }
@@ -457,13 +1070,13 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 
     _build() {
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
-      const m = MODELS[modelKey(this._c.model)];
+      const m = pick(this._c);
       const drawing = !m.img || /^(svg|drawing|dessin)$/i.test(String(this._c.illustration || ''));
       this._model = m; this._drawing = drawing;
       root.innerHTML = `<style>${CSS}</style><ha-card>
         <div class="head"><div class="title" id="ibtitle"></div><div class="badge" id="ibbadge"></div></div>
-        ${SVG(this._c.name || m.label, m, drawing)}
-        <div class="ctrls" id="ibctrls"></div>
+        ${m.rack ? this._front(m) : SVG(this._c.name || m.label, m, drawing, this._c)}
+${m.uf ? '        <div class="udr hide" id="ibports"></div><div class="udp hide" id="ibpanel"></div>\n' : ''}        <div class="ctrls" id="ibctrls"></div>
         <div class="tiles">
           <div class="tile hide" data-k="download"><div class="l"><ha-icon icon="mdi:download"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>
           <div class="tile hide" data-k="upload"><div class="l"><ha-icon icon="mdi:upload"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>
@@ -475,21 +1088,37 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
           <div class="tile hide" data-k="cpu"><div class="l"><ha-icon icon="mdi:cpu-64-bit"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>
           <div class="tile hide" data-k="memory"><div class="l"><ha-icon icon="mdi:memory"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>
           <div class="tile hide" data-k="cpu_temp"><div class="l"><ha-icon icon="mdi:thermometer"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>
-          <div class="tile hide" data-k="data_received"><div class="l"><ha-icon icon="mdi:download-network"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>
-          <div class="tile hide" data-k="data_sent"><div class="l"><ha-icon icon="mdi:upload-network"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>
+          ${Object.entries({ link_speed: 'speedometer', disk_used: 'harddisk', capacity: 'filmstrip', firmware: 'package-up', signal: 'signal' }).map(([k, i]) => this._c['entity_' + k] ? `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="mdi:${i}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>` : '').join('')}<div class="tile hide" data-k="data_received"><div class="l"><ha-icon icon="mdi:download-network"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>
+          <div class="tile hide" data-k="data_sent"><div class="l"><ha-icon icon="mdi:upload-network"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>${m.air ? Object.entries(AIR.TILES).map(([k, i]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="mdi:${i}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('') : ''}
         </div>
       </ha-card>`;
       this._card = root.querySelector('ha-card');
-      window.applianceBindIllus(this, root.querySelector('svg'), () => this._more(this._c.entity || this._c.entity_download));
-      const tgt = { download: 'entity_download', upload: 'entity_upload', devices: 'entity_devices', wifi: 'entity_wifi', ping: 'entity_ping', wan_ip: 'entity_wan_ip', uptime: 'entity_uptime', cpu: 'entity_cpu', memory: 'entity_memory', cpu_temp: 'entity_cpu_temp', data_received: 'entity_data_received', data_sent: 'entity_data_sent' };
-      root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => this._more(this._c[tgt[el.dataset.k]])));
+      const svg = root.querySelector('svg'); let port = '', more = '';
+      if (m.rack) svg.addEventListener('click', (e) => { const x = e.target.closest('[data-more]'), g = !x && UF.near(svg, '.port', e, 14); more = x ? x.dataset.more : ''; port = g ? g.dataset.k : ''; }, true);
+      window.applianceBindIllus(this, svg, () => {
+        if (more) this._more(more);
+        else if (port && this._plist().some((o) => o.k === port)) this._show('p' + port);
+        else if (this._ap() && (this._mac().length || UF.seesClients(this._hass))) this._show('wifi');
+        else this._more(this._tap || this._c.entity || this._c.entity_download);
+      });
+      root.getElementById('ibports')?.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) this._show('p' + b.dataset.p); });
+      root.getElementById('ibpanel')?.addEventListener('click', (e) => {
+        const b = e.target.closest('button'); if (!b) return;
+        if (b.dataset.more) this._more(b.dataset.more);
+        else if (b.dataset.step) {
+          const l = this._plist(), at = l.findIndex((o) => 'p' + o.k === this._open), n = l.length, step = Number(b.dataset.step);
+          this._show('p' + l[(at + step + n) % n].k, true); root.querySelector(`#ibpanel [data-step="${step}"]`)?.focus({ preventScroll: true });
+        } else this._show('');
+      });
+      const tgt = { download: 'entity_download', upload: 'entity_upload', devices: 'entity_devices', wifi: 'entity_wifi', ping: 'entity_ping', wan_ip: 'entity_wan_ip', uptime: 'entity_uptime', cpu: 'entity_cpu', memory: 'entity_memory', cpu_temp: 'entity_cpu_temp', link_speed: 'entity_link_speed', disk_used: 'entity_disk_used', capacity: 'entity_capacity', firmware: 'entity_firmware', signal: 'entity_signal', data_received: 'entity_data_received', data_sent: 'entity_data_sent' };
+      root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => this._more(this._c[tgt[el.dataset.k] || 'entity_' + el.dataset.k])));
       root.getElementById('ibctrls').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { e.stopPropagation(); this._cmd(b.dataset.k); } });
       this._root = root; this._built = true;
     }
 
-    _state() {
-      const c = this._c, s = this._st(c.entity);
-      if (c.entity) {
+    _state(id = this._c.entity) {
+      const c = this._c, s = this._st(id);
+      if (id) {
         if (!s) return 'unavailable';
         const raw = String(s.state).trim();
         if (/^(unavailable|unknown)$/i.test(raw)) return 'unavailable';
@@ -501,6 +1130,32 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       return d && !/^(unavailable|unknown)$/i.test(String(d.state)) ? 'online' : 'unavailable';
     }
 
+    // UniFi: which of the states of UF. The restart button and the firmware are those of the main entity
+    _uf(id = this._c.entity) {
+      const c = this._c, own = id === c.entity;
+      return id ? UF.key(this._st(id), own && this._st(c.entity_reboot), own && this._st(c.entity_firmware)) : this._state('') === 'online' ? 'connected' : 'unavailable';
+    }
+
+    // airMAX radio without a connectivity entity: online as long as one of its sensors has a value
+    _airkey() {
+      const c = this._c, l = Object.keys(AIR.KEYS).map((k) => this._st(c['entity_' + k])).filter(Boolean).map((s) => String(s.state).toLowerCase());
+      return c.entity ? this._uf() : UF.key({ state: l.some((s) => !/^(unavailable|unknown)$/.test(s)) ? 'on' : l.includes('unknown') ? 'unknown' : 'unavailable' }, null, this._st(c.entity_firmware));
+    }
+
+    // its link, roles, distance, frequency, signal and services. Returns 'no_link' for a radio that is online without a link
+    _air(on) {
+      const c = this._c, r = this._root, card = this._card, v = (k) => { const s = this._st(c['entity_' + k]), x = s ? String(s.state).trim().toLowerCase() : null; return x && /^(unavailable|unknown)$/.test(x) ? '' : x; }, set = (n, x) => card.classList.toggle(n, !!x);
+      const link = v('link'), cap = ['capacity_down', 'capacity_up'].map((k) => this._num(c['entity_' + k])), down = on && (link ? OFF_RE.test(link) : cap.some((n) => n === 0) && cap.every((n) => !(n > 0)));
+      set('nolink', down); set('apx', v('radio_role') === 'access_point'); set('stx', v('radio_role') === 'station'); set('ptmp', v('radio_mode') === 'point_to_multipoint');
+      const role = v('network_role'); set('r0', role == null); set('rbr', role === 'bridge'); set('rro', role === 'router'); set('rna', role != null && role !== 'bridge' && role !== 'router');
+      const n = this._num(c.entity_signal), lvl = isNaN(n) ? -1 : n < 0 ? [-85, -75, -68, -60].filter((x) => n > x).length : Math.min(4, Math.ceil(n / 25)); set('nobars', isNaN(n)); [0, 1, 2, 3, 4].forEach((i) => set('g' + i, i === lvl));
+      const d = this._num(c.entity_distance), f = this._num(c.entity_frequency), fu = this._unit(c.entity_frequency), G = /^mhz$/i.test(fu) && f >= 1000;
+      r.getElementById('ibdist').textContent = isNaN(d) || !on || down ? '' : `${this._fmt(d, d < 100 ? 1 : 0)} ${this._unit(c.entity_distance)}`;
+      r.getElementById('ibfreq').textContent = isNaN(f) || !on ? '' : `${this._fmt(G ? f / 1000 : f, 2)} ${G ? 'GHz' : fu}`;
+      r.querySelectorAll('.tg').forEach((g) => { const k = g.dataset.k, x = v(k); ['on', 'off', 'na'].forEach((s) => g.classList.toggle(s, s === (!x ? 'na' : ON_RE.test(x) ? 'on' : 'off'))); g.querySelector('title').textContent = `${this._l(k)}: ${!x ? '--' : this._t(ON_RE.test(x) ? 'on' : 'off')}`; });
+      return down ? 'no_link' : '';
+    }
+
     _cmd(k) {
       const c = this._c, hass = this._hass; if (!hass) return;
       // Wi-Fi (ou une bande) : couper demande confirmation (désactivable avec confirm_actions: false), rallumer se fait d'un appui
@@ -510,38 +1165,213 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         const st = hass.states[wid], on = !!st && String(st.state).toLowerCase() === 'on';
         if (!on || c.confirm_actions === false || !window.applianceConfirm) run();
         else window.applianceConfirm(this, { action: 'toggle', confirmation: true }, run);
-      } else if (k === 'reboot' && c.entity_reboot) {
+      } else if (k === 'led' && c.entity_led) hass.callService('homeassistant', 'toggle', { entity_id: c.entity_led });
+      else if (k === 'reboot' && c.entity_reboot) {
         if (!window.confirm || window.confirm(this._t('reboot_confirm'))) hass.callService(c.entity_reboot.split('.')[0], c.entity_reboot.startsWith('button.') ? 'press' : 'turn_on', { entity_id: c.entity_reboot });
       }
     }
 
+    // point-to-point link: each end shows its own state, the link has the more serious of the two. Above it: the signal, else the download rate
+    // off the network: the case goes dark, its lights and screen out (dim: by a filter; m.dark: by its own veil). The other faults leave it lit
+    _off(el, key, m) {
+      for (const [k, on] of [['dead', key === 'disconnected'], ['lit', key !== 'disconnected' && UF.base(key) === 'offline'], ['dim', !m.dark], ['ink', !!m.ink]]) el.classList.toggle(k, on);
+    }
+
+    _link() {
+      const c = this._c, r = this._root, near = this._uf(), far = c.entity_far_end ? this._uf(c.entity_far_end) : near, a = c.entity ? near : far;
+      const key = UF.worst([a, far]);
+      for (const [id, k] of [['ibnear', a], ['ibfar', far]]) { const g = r.getElementById(id); g.classList.toggle('endon', k === 'connected'); UF.show(g, k); this._off(g, k, this._model); }
+      const id = [c.entity_signal, c.entity_download].find((i) => !isNaN(this._num(i)));
+      r.getElementById('iblinkv').textContent = UF.base(key) === 'online' && id ? `${this._fmt(this._num(id), 0)} ${this._unit(id)}` : '';
+      return key;
+    }
+
+    // screens of the UniFi models: the number of connected devices, else the download rate (Mb/s, or Gb/s from 1000), else a tick. The tall ones show it all
+    _lcd(dev, mb, mbUp) {
+      const g = this._root.querySelector('#iblcd'); if (!g) return;
+      const rate = (v) => (v >= 1000 ? `${(v / 1000).toFixed(1)}G` : `${v > 0 && v < 10 ? v.toFixed(1) : Math.round(v)}M`), all = g.querySelectorAll('[data-lcd]');
+      if (all.length) {
+        g.querySelector('.lcdi').setAttribute('d', isNaN(dev) ? LCD.ok : g.dataset.cl || LCD.devices);
+        const v = { cl: isNaN(dev) ? '' : String(Math.round(dev)), dn: isNaN(mb) ? '' : rate(mb), up: isNaN(mbUp) ? '' : rate(mbUp) };
+        if (g.dataset.cl) { // one unit for both rates: Gbps as soon as one of them has five figures
+          const G = !!g.dataset.tall && Math.max(mb || 0, mbUp || 0) >= 9999.5, f = (n) => (isNaN(n) ? '' : G ? (n / 1000).toFixed(n < 100 && n > 0 ? 2 : 1) : n < 100 ? n.toFixed(1) : String(Math.round(n)));
+          Object.assign(v, { dn: f(mb), up: f(mbUp), un: isNaN(mb) && isNaN(mbUp) ? '' : G ? 'Gbps' : 'Mbps' }); }
+        all.forEach((t) => { t.textContent = v[t.dataset.lcd]; if (/dn|up/.test(t.dataset.lcd) && 'un' in v && g.querySelector('[data-lcd=un]')) t.setAttribute('font-size', t.textContent.length > 3 ? 9 : 11); // four figures leave room for the unit
+          if (t.dataset.lcd !== 'cl') t.previousElementSibling.style.display = t.textContent ? '' : 'none'; });
+        return;
+      }
+      const k = !isNaN(dev) ? 'devices' : mb > 0 ? 'down' : 'ok';
+      const txt = k === 'devices' ? String(Math.round(dev)) : k === 'down' ? (mb >= 1000 ? `${(mb / 1000).toFixed(1)}G` : `${Math.round(mb)}M`) : '';
+      const size = txt.length < 3 ? 17 : txt.length < 4 ? 12.5 : 9.5, t = g.querySelector('text');
+      g.querySelector('path').setAttribute('d', (k === 'devices' && g.dataset.cl) || LCD[k]);
+      if ('wide' in g.dataset) g.querySelector('path').style.transform = k === 'ok' ? 'translate(12px,-10px)' : ''; // wide screens: the tick alone stands in the middle
+      t.textContent = txt; t.setAttribute('font-size', size); t.setAttribute('y', (Number(t.dataset.y || 195) + size * .36).toFixed(1));
+    }
+
+    // rack gateways: entities of a port, named by hand (`ports`) or from the `prefix`, as for the PoE switch card
+    _port(n) {
+      const c = this._c, own = Object((c.ports || {})[n]), p = String(c.prefix || '').trim().replace(/^(sensor|switch|binary_sensor)\./, '').replace(/_+$/, ''), eth = (MODELS[modelKey(c.model)].rack || {}).desk?.eth, e = (d, x) => (p ? `${d}.${p}_${eth ? 'interface_eth' : 'port_'}${n}_${x}` : '');
+      // EdgeRouter: the custom EdgeOS integration has a device for each interface. Its switch is a binary sensor when Home Assistant signs in without administrator rights
+      if (eth) return { link: own.link || e('binary_sensor', 'connected'), rx: own.rx || e('sensor', 'received_rate'), tx: own.tx || e('sensor', 'sent_rate'), port: own.port || e('switch', 'status'), port2: own.port ? '' : e('binary_sensor', 'status') };
+      return { link: own.link || e('sensor', 'link_speed'), rx: own.rx || e('sensor', 'rx'), tx: own.tx || e('sensor', 'tx'), poe: own.poe || e('switch', 'poe'), power: own.power || e('sensor', 'poe_power'), port: own.port };
+    }
+    // ports of a UniFi model: those it draws and those named in `ports`; listed when there is something to show for them
+    _keys(m) { return [...new Set([...((m.rack || {}).ports || []).map((o) => o.key), ...(m.uf ? Object.keys(Object(this._c.ports)) : [])])]; }
+    // the name printed at a port whose number is not on the front (USG gateways)
+    _tag(n) { const d = (this._model.rack || {}).desk, s = d && d.names && d.names[n - 1]; return s != null && String(s) !== String(n) ? ` (${s})` : ''; }
+    // a port by its name: eth2 on the EdgeRouters, else its number and the lettering
+    _pname(n) { return this._model.rack?.desk.eth ? `eth${n}` : `${this._t('p_port')} ${n}${this._tag(n)}`; }
+    _plist() {
+      const own = Object(this._c.ports);
+      return this._keys(this._model).map((k) => ({ k, name: Object(own[k]).name, dev: Object(own[k]).device, ...this._port(k) })).filter((o) => o.dev || [o.link, o.rx, o.tx, o.poe, o.power, o.port, o.port2].some((i) => this._st(i)));
+    }
+    // link of a port: its speed, or only whether a cable is in (null: not known); shut: the port itself is switched off
+    _link1(e) { const w = this._word(e.link), n = this._num(e.link), p = this._st(e.port) || this._st(e.port2); return { n, shut: !!p && p.state === 'off', on: /^(on|connected|up)$/.test(w) || n > 0 ? true : /^(off|disconnected|down)$/.test(w) || n === 0 ? false : null }; }
+    // access points, and routers with Wi-Fi: not the bridges, which join a network themselves, nor the mobile routers, whose clients UniFi Network does not list
+    _ap() { const m = this._model; return m.uf && !m.wired && !m.link && !m.cell && !/^unifi_(udb|ubb|airwire)/.test(modelKey(this._c.model)); }
+    _mac() { const c = this._c; return UF.own(this._hass, ['', '_devices', '_uptime', '_firmware', '_led', '_reboot', '_cpu', '_memory', '_cpu_temp'].map((k) => c['entity' + k]).filter(Boolean)); }
+    _show(what, keep) { this._open = this._open === what && !keep ? '' : what; this._panel(); }
+    _panel() {
+      const r = this._root, h = this._hass, row = r.getElementById('ibports'), box = r.getElementById('ibpanel'), loc = window.applianceLocale(this._c, h), t = (k) => this._t(k), then = () => this._panel();
+      const list = this._model.uf ? this._plist() : [], put = (el, html) => { el.classList.toggle('hide', !html); if (el._html === html) return; el._html = html; const s = el.querySelector('.uds'), y = s ? s.scrollTop : 0; el.innerHTML = html; if (y) el.querySelector('.uds')?.scrollTo(0, y); };
+      const up = (o) => (o.dev && UF.info(h, String(o.dev), t, loc, then).on === 'p_yes') || (this._link1(o).on && !this._link1(o).shut);
+      put(row, list.some((o) => o.dev) ? list.map((o) => { const l = esc(`${this._pname(o.k)}${o.name ? ` · ${o.name}` : ''}`); return `<button type="button" class="${up(o) ? 'on' : ''}${this._open === 'p' + o.k ? ' sel' : ''}" data-p="${esc(o.k)}" title="${l}" aria-label="${l}" aria-expanded="${this._open === 'p' + o.k}">${esc(o.k)}</button>`; }).join('') : '');
+      const btn = (a, k) => `<button type="button" class="udb" ${a} title="${esc(t(k))}" aria-label="${esc(t(k))}">${UF.sign(k)}</button>`, close = btn('data-close', 'p_close');
+      const o = list.find((x) => 'p' + x.k === this._open);
+      if (this._open === 'wifi') {
+        const own = this._mac(), l = UF.clients(h, own, t, loc), all = UF.count(h, this._c.entity_devices, own), more = own.length && all > l.length ? all - l.length : 0;
+        put(box, `<div class="udh"><span>${esc(t('p_clients'))}</span>${own.length ? `<i>${esc(more ? t('p_of').replace('{n}', l.length).replace('{all}', all) : l.length)}</i>` : ''}${close}</div><div class="uds">${l.length ? l.map((c) => `<button type="button" class="udc" data-more="${esc(c.id)}"><span>${esc(c.name)}<small>${esc(c.ip)}</small></span><em>${esc(c.radio)}</em></button>`).join('') : more ? '' : `<div class="ude">${esc(t(own.length ? 'p_none' : 'p_lost'))}</div>`}</div>${more ? `<div class="ude">${esc(t('p_more').replace('{n}', more))}</div>` : ''}`);
+      } else if (o) {
+        const ls = this._num(o.link), val = (id, l) => (this._st(id) ? `<div>${esc(l)}<b>${this._fmt(this._num(id), 1)} ${esc(this._unit(id))}</b></div>` : '');
+        const read = val(o.rx, '↓ rx') + val(o.tx, '↑ tx') + val(o.power, 'PoE');
+        put(box, `<div class="udh">${list.length > 1 ? btn('data-step="-1"', 'p_prev') : ''}<span>${esc(this._pname(o.k))}${o.name ? ` · ${esc(o.name)}` : ''}</span><i>${this._link1(o).shut ? esc(t('off')) : ls > 0 ? (ls >= 1000 ? `${this._fmt(ls / 1000, 1)} G` : `${this._fmt(ls)} M`) : isNaN(ls) && !o.dev && this._link1(o).on !== null ? esc(t(this._link1(o).on ? 'p_yes' : 'p_no')) : ''}</i>${list.length > 1 ? btn('data-step="1"', 'p_next') : ''}${close}</div>${o.dev ? UF.device(h, String(o.dev), t, loc, then, o.name) : ''}${read ? `<div class="udl">${read}</div>` : ''}`);
+      } else { this._open = ''; put(box, ''); }
+      if (this._model.rack) r.querySelectorAll('.port').forEach((g) => g.classList.toggle('sel', this._open === 'p' + g.dataset.k));
+    }
+    // rack gateways: the front, with the scene above it
+    _front(m) {
+      const [sky, top] = SKY(m, this._c, this._lanes(m)), c = this._c;
+      return UFR.front(m.rack.desk, { id: 'ib', ports: m.rack.ports, name: (o) => esc(this._pname(o.n)), title: esc(c.name || m.label), sky, top })
+        .replace(/class="bay" data-i="\d"/g, (x) => { const id = list(c.disks)[0] || c.entity_disk_problem || c.entity_disk_used || c.entity_capacity; return id ? `${x} data-more="${esc(id)}"` : x; });
+    }
+    // one line per internet connection that is set up: its number, port, entities and place
+    _lanes(m) {
+      const c = this._c, { desk, ports } = m.rack, own = list(c.wan_ports).map(Number), def = [...desk.wan, desk.third || 8];
+      const n = c.entity_wan3 || c.entity_ping3 ? 3 : c.entity_wan2 || c.entity_ping2 ? 2 : c.entity_active_wan ? desk.wan.length : 1;
+      return Array.from({ length: n }, (_, i) => {
+        const e = i ? i + 1 : '', id = c['entity_wan' + e], ping = c['entity_ping' + e], p = ports.some((o) => o.n === own[i]) ? own[i] : def[i], at = p + !!desk.eth, [n0, , r, x, , w] = desk.ports.filter((g) => g[0] <= at).pop();
+        return { w: i + 1, p, id, ping, solo: n < 2, more: id || ping || c.entity_active_wan, x: +(x + Math.floor((at - n0) / r) * w).toFixed(1) };
+      });
+    }
+    _word(id) { const s = this._st(id); return s ? String(s.state).trim().toLowerCase() : 'unavailable'; }
+    // up, bad (down), na, unk. A number counts as up when it is above zero, a latency from zero on. A latency alone does not say that the only line is down: that one follows the gateway
+    _line(l, on) {
+      const id = l.id || l.ping, v = this._word(id);
+      if (!id || (!l.id && l.solo)) return on || l.w > 1 ? 'up' : 'bad';
+      return v === 'unavailable' ? 'na' : v === 'unknown' || !v ? 'unk' : isFinite(v) ? (v > 0 || (!l.id && Number(v) === 0) ? 'up' : 'bad') : OFF_RE.test(v) ? 'bad' : 'up';
+    }
+    _rack(key) {
+      const c = this._c, r = this._root, card = this._card, on = UF.base(key) !== 'offline' && UF.base(key) !== 'unavailable', mark = (el, k) => ['ok', 'warn', 'bad', 'na', 'unk', 'none', 'new'].forEach((x) => el.classList.toggle(x, x === k));
+      card.classList.toggle('dead', key === 'disconnected'); card.classList.toggle('lit', key !== 'disconnected' && /^o/.test(UF.base(key)));
+      // the internet lines: the one in use carries the traffic, the others stand by
+      const lanes = this._lanes(this._model).map((l) => ({ ...l, st: this._line(l, on) })).map((l) => (!on && (l.st === 'up' || key === 'unavailable') ? { ...l, st: 'na' } : l)), a = this._word(c.entity_active_wan), num = Number((a.match(/\d+/) || [/^(wan|primary|main)$/.test(a) ? 1 : /backup|secondary|failover/.test(a) ? 2 : 0])[0] ?? 0);
+      const use = lanes.find((l) => l.w === num && l.st !== 'bad') || lanes.find((l) => l.st === 'up'), all = /balanc/.test(a), over = on && !all && !!use && use.w > 1, nonet = on && lanes.every((l) => l.st === 'bad');
+      lanes.forEach((l) => {
+        const g = r.querySelector(`.wl[data-w="${l.w}"]`), act = l.st === 'up' && (all || l === use), t = g.querySelector('.wv'), ms = this._num(l.ping), none = l.st === 'up' && !l.id && l.ping && isNaN(ms) ? (this._word(l.ping) === 'unavailable' ? '–' : '?') : '';
+        mark(g, l.st === 'up' ? 'ok' : l.st); g.classList.toggle('act', act && on); g.classList.toggle('over', act && over); g.classList.toggle('lat', !!none || (l.st === 'up' && !isNaN(ms)));
+        if (t) { t.textContent = l.st === 'up' && !isNaN(ms) ? `${this._fmt(ms, 0)} ms` : none; t.setAttribute('class', 'wv' + (ms >= 150 ? ' bad' : ms >= 60 ? ' warn' : '') + (ms >= 99.5 ? ' lg' : '')); }
+        g.querySelector('title').textContent = `WAN ${l.w} · ${this._t('p_port')} ${l.p}`;
+      });
+      card.classList.toggle('nonet', nonet); card.classList.toggle('over', over);
+      // lights of the ports: link and its speed, traffic, PoE. An internet port whose link speed is not known follows its line
+      r.querySelectorAll('.port').forEach((g) => {
+        const k = g.dataset.k, e = this._port(k), ls = this._num(e.link), w = this._num(e.power), sw = this._st(e.poe), tr = (this._num(e.rx) || 0) + (this._num(e.tx) || 0), wan = lanes.find((l) => String(l.p) === k);
+        const act = w > .05 || (isNaN(w) && !!sw && sw.state === 'on' && ls > 0), { shut, on: link } = this._link1(e), up = !shut && (link || act || (link === null && on && !!wan && wan.st === 'up')), set = (n, v) => g.classList.toggle(n, !!v);
+        set('wan', wan); set('up', up); set('poe', sw && sw.state === 'on'); set('act', act && !(sw && sw.state === 'off')); set('traf', up && tr > 0); set('adm0', shut); set('slow', ls > 0 && ls < 1000); set('fast', ls > 1000);
+      });
+      // on its screen the number of devices, else the download rate, else the white disc
+      const dv = this._num(c.entity_devices), dn = toMbps(this._num(c.entity_download), this._unit(c.entity_download)), up = r.getElementById('ibup');
+      if (up) up.textContent = !isNaN(dv) ? Math.round(dv) : dn >= 1000 ? `${(dn / 1000).toFixed(dn < 9950 ? 1 : 0)}G` : dn > 0 ? `${Math.round(dn)}M` : '';
+      if (up) up.style.fontSize = up.textContent.length > 2 ? (up.textContent.length > 3 ? '4.6px' : '5.8px') : '';
+      r.querySelectorAll('.disc').forEach((d) => { d.style.display = up && up.textContent ? 'none' : ''; });
+      // meters: the limits of the recorders on the camera card
+      r.querySelectorAll('.mt').forEach((g) => {
+        const k = g.dataset.k, id = c['entity_' + k], w = this._word(id), gone = w === 'unavailable' ? 'na' : w === 'unknown' || !w ? 'unk' : '';
+        let v = k === 'uptime' ? window.applianceUptimeSeconds(this._st(id)) : this._num(id); if (k === 'cpu_temp' && /F/.test(this._unit(id))) v = (v - 32) / 1.8;
+        const [lo, hi] = { cpu: [60, 85], memory: [75, 90], cpu_temp: [65, 80] }[k] || [];
+        mark(g, gone || (isNaN(v) ? 'unk' : k === 'uptime' ? (v < 3600 ? 'new' : 'ok') : v >= hi ? 'bad' : v >= lo ? 'warn' : 'ok'));
+        g.style.setProperty('--v', gone || isNaN(v) ? 0 : Math.max(k === 'uptime' ? 4 : 0, Math.min(100, k === 'uptime' ? v / 864 : v)).toFixed(1));
+      });
+      // drive bays: a disk goes to the bay in its name, else to the next free one
+      const doors = [...r.querySelectorAll('.bay')], ids = Array(doors.length).fill(''), rest = [], health = (id) => { const w = this._word(id); return w === 'unavailable' ? 'na' : w === 'unknown' || !w ? 'unk' : isFinite(w) || /^(ok|good|healthy|normal|off|false)$/.test(w) ? 'ok' : 'bad'; };
+      list(c.disks).forEach((id) => { const n = Number((/(\d+)\D*$/.exec(((this._st(id) || {}).attributes || {}).friendly_name || '') || /_(\d+)$/.exec(id) || [])[1]) - 1; if (ids[n] === '') ids[n] = id; else rest.push(id); });
+      rest.forEach((id) => { const n = ids.indexOf(''); if (n >= 0) ids[n] = id; });
+      const any = c.entity_disk_problem || c.entity_disk_used, st = ids.map((id) => (id ? health(id) : !list(c.disks).length && any ? (c.entity_disk_problem ? health(any) : { na: 'na', unk: 'unk' }[health(any)] || 'ok') : 'none')), read = [c.entity_disk_used && 'used', c.entity_capacity && 'cap'].filter(Boolean);
+      doors.forEach((g, i) => {
+        mark(g, st[i]);
+        // a tap opens the disk of this bay, else the reading shown on it
+        const own = ids[i] || (doors.length > 1 && c[read[i] === 'cap' ? 'entity_capacity' : 'entity_disk_used']); if (own) g.dataset.more = own;
+        const box = g.querySelector('.rd'), x = Number(box.dataset.x) + 6, show = doors.length > 1 ? [read[i]] : read, one = show.length < 2;
+        const html = show.filter(Boolean).map((k) => { const id = c[k === 'used' ? 'entity_disk_used' : 'entity_capacity'], h = health(id), gone = h === 'na' || h === 'unk', p = Math.max(0, Math.min(100, this._num(id) || 0)), t = gone ? (h === 'na' ? '–' : '?') : k === 'used' ? `${this._fmt(p, 0)} %` : window.applianceUptime(this._st(id), window.applianceLocale(c, this._hass)).split(' ').slice(0, 2).join(' ');
+          return k === 'used' ? `<text x="${x}" y="20.6">${esc(t)}</text><rect class="rt" x="${x}" y="24.6" width="72" height="5.4" rx="2.7"/>${gone ? `<path class="rn" d="M${x} 27.3h72"/>` : `<rect class="rb" x="${x}" y="24.6" width="${(72 * p / 100).toFixed(1)}" height="5.4" rx="2.7"/>`}`
+            : one ? `<g class="rf" transform="translate(${x + 9} 21.3)"><rect x="-8.5" y="-6.5" width="17" height="13" rx="1.6"/><path d="M-5 -6.5V6.5M5 -6.5V6.5M-8.5 -2.2H-5M-8.5 2.2H-5M5 -2.2H8.5M5 2.2H8.5"/></g><text x="${x + 23}" y="25.3">${esc(t)}</text>` : `<text x="${x + 72}" y="20.6" text-anchor="end">${esc(t)}</text>`; }).join('');
+        if (box._html !== html) { box._html = html; box.innerHTML = html; }
+      });
+      const bad = st.includes('bad') || (c.entity_disk_problem && health(c.entity_disk_problem) === 'bad');
+      card.classList.toggle('disk', on && !!bad);
+      return !on ? '' : nonet ? 'no_internet' : bad ? 'disk_problem' : over ? 'backup_line' : '';
+    }
+
+    // mobile routers: signal (words of the two integrations, dBm or %), internet source, VPN, SIM card, PoE passthrough and locate light
+    _cell() {
+      const c = this._c, card = this._card, v = (k) => { const s = this._st(c['entity_' + k]); return s ? String(s.state).trim().toLowerCase() : null; }, set = (n, on) => card.classList.toggle(n, !!on);
+      const bad = (x) => x == null || /^(unavailable|unknown|)$/.test(x), sig = v('signal'), n = this._num(c.entity_signal), words = { no_signal: 0, poor: 1, fair: 2, good: 3, strong: 4, excellent: 4 };
+      const lvl = sig in words ? words[sig] : isNaN(n) ? -1 : n < 0 ? (n <= -120 ? 0 : n <= -110 ? 1 : n <= -100 ? 2 : n <= -90 ? 3 : 4) : Math.min(4, Math.ceil(n / 25));
+      set('nobars', sig == null); set('bare', !['vpn', 'sim', 'sim_active', 'sim_lock', 'poe', 'locate', 'download', 'upload'].some((k) => c['entity_' + k])); [0, 1, 2, 3, 4].forEach((i) => set('g' + i, i === lvl));
+      const src = v('wan_source'); set('w-wan', src === 'wan' || src === 'ethernet'); set('w-wifiwan', src === 'wifiwan' || src === 'wifi');
+      const gen = this._st(c.entity_network_type); this._root.getElementById('ibgen').textContent = gen && !bad(v('network_type')) ? String(gen.state).slice(0, 9) : this._root.getElementById('ibgen').dataset.gen || '';
+      const vpn = v('vpn'), vs = ['connected', 'disconnected', 'failed', 'connecting']; set('vpnon', vpn != null); [...vs, 'unknown'].forEach((k) => set('p-' + k, vpn != null && k === (vs.includes(vpn) ? vpn : vpn === 'on' ? 'connected' : vpn === 'off' ? 'disconnected' : 'unknown')));
+      const act = v('sim_active'), sim = v('sim'), lock = v('sim_lock'), a = act === 'off' ? 'inactive' : act === 'on' ? 'active' : act;
+      set('simon', sim != null || act != null || lock != null); set('simout', sim === 'off'); set('simlock', lock === 'on'); ['pending', 'inactive', 'failed'].forEach((k) => set('a-' + k, a === k));
+      const poe = v('poe'); set('poeon', poe != null); this._root.querySelector('.poep').classList.toggle('on', poe === 'on'); set('locon', v('locate') === 'on');
+    }
+
     _render() {
-      if (!this._built || this._model !== MODELS[modelKey(this._c.model)] || this._drawing !== (!MODELS[modelKey(this._c.model)].img || /^(svg|drawing|dessin)$/i.test(String(this._c.illustration || '')))) this._build();
+      if (!this._built || this._model !== pick(this._c) || this._drawing !== (!pick(this._c).img || /^(svg|drawing|dessin)$/i.test(String(this._c.illustration || '')))) this._build();
       const c = this._c, r = this._root, card = this._card, m = this._model;
-      const st = this._state();
+      const key = !m.uf ? '' : m.link ? this._link() : m.air ? this._airkey() : this._uf(), st = m.uf ? UF.base(key) : this._state();
       this._clock();
       const wifiS = this._st(c.entity_wifi), bandS = BANDS.map((b) => this._st(c['entity_' + b[0]])).filter(Boolean);
-      const wifiOn = wifiS ? String(wifiS.state).toLowerCase() === 'on' : !bandS.length || bandS.some((s) => String(s.state).toLowerCase() === 'on');
-      card.className = `${st}${wifiOn ? ' wifion' : ''}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}`;
+      const wifiOn = wifiS ? String(wifiS.state).toLowerCase() === 'on' : m.wired ? bandS.some((s) => String(s.state).toLowerCase() === 'on') : !bandS.length || bandS.some((s) => String(s.state).toLowerCase() === 'on');
+      card.className = `${st}${wifiOn ? ' wifion' : ''}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}${m.uf ? ' uf' : ''}`;
+      const ledS = m.uf && this._st(c.entity_led), [fwNew, fwText] = m.uf ? UF.firmware(this._st(c.entity_firmware)) : [];
+      if (m.uf) { card.classList.toggle('nodev', this._num(c.entity_devices) === 0); UF.show(card, key, !m.link); UF.led(m.link ? r.getElementById('ibnear') : card, ledS); card.classList.toggle('fwnew', fwNew); if (!m.rack && !m.link) this._off(card, key, m); }
 
       // activité : débit cumulé / débit de référence (max_speed, 1000 Mb/s par défaut) → vitesse et visibilité des paquets
       const dn = this._num(c.entity_download), up = this._num(c.entity_upload);
       const mbDn = isNaN(dn) ? 0 : toMbps(dn, this._unit(c.entity_download)), mbUp = isNaN(up) ? 0 : toMbps(up, this._unit(c.entity_upload));
-      const ref = Number(c.max_speed) > 0 ? Number(c.max_speed) : 1000;
+      const ref = Number(c.max_speed) > 0 ? Number(c.max_speed) : (m.air && Math.max(...['entity_capacity_down', 'entity_capacity_up'].map((k) => toMbps(this._num(c[k]) || 0, this._unit(c[k]))))) || 1000; // a radio: what its link can carry
       const act = Math.max(0, Math.min(1, Math.sqrt((mbDn + mbUp) / ref)));
       card.style.setProperty('--act', act.toFixed(3));
       card.style.setProperty('--spd', (2.6 - act * 2.1).toFixed(2) + 's');
       const only = (cls, mb) => r.querySelectorAll(cls).forEach((el) => { el.style.animationDuration = (2.6 - Math.max(0, Math.min(1, Math.sqrt(mb / ref))) * 2.1).toFixed(2) + 's'; });
       only('.pk.dn', mbDn); only('.pk.up', mbUp);
 
+      this._lcd(this._num(c.entity_devices), isNaN(dn) ? NaN : mbDn, isNaN(up) ? NaN : mbUp);
+      if (m.uf) this._panel();
+      if (m.cell) this._cell();
+      if (m.umr || m.stick) { const p = r.getElementById('ibscr').cloneNode(true); p.querySelectorAll('[id]').forEach((e) => e.removeAttribute('id')); r.querySelector('.mini').replaceChildren(...p.childNodes); }
+
       r.getElementById('ibtitle').textContent = c.name || m.label;
-      const badge = r.getElementById('ibbadge'); badge.textContent = this._t(st); badge.style.display = c.show_status === false ? 'none' : '';
+      const note = m.air ? this._air(st === 'online') : m.rack && this._rack(key); // what a gateway that is online still has to say: no internet, a disk problem, its backup line
+      const badge = r.getElementById('ibbadge'); badge.textContent = this._t(key && !/^(connected|disconnected)$/.test(key) ? key : note || st); badge.style.display = c.show_status === false ? 'none' : '';
 
       // boutons : Wi-Fi (interrupteur) et redémarrage
       const ctr = r.getElementById('ibctrls');
       const btns = [
         ['wifi', wifiOn ? 'mdi:wifi' : 'mdi:wifi-off', 'wifi', wifiOn, !!wifiS],
         ...BANDS.map(([k, icon, txt]) => { const s = this._st(c['entity_' + k]), on = !!s && String(s.state).toLowerCase() === 'on'; return [k, on || !s || txt ? icon : icon, k, on, !!s, txt]; }),
+        ['led', ledS && ledS.state === 'on' ? 'mdi:led-on' : 'mdi:led-off', 'led', !!ledS && ledS.state === 'on', !!ledS],
         ['reboot', 'mdi:restart', 'reboot', null, !!this._st(c.entity_reboot)],
       ].filter((b) => b[4] && c.show_controls !== false);
       ctr.classList.toggle('hide', !btns.length);
@@ -560,17 +1390,23 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         wifi: [!!wifiS && c.show_wifi !== false, this._t(wifiOn ? 'on' : 'off'), ''],
         ping: [!!this._st(c.entity_ping) && c.show_ping !== false, this._fmt(pg, pg < 10 ? 1 : 0), this._unit(c.entity_ping) || 'ms'],
         wan_ip: [!!this._st(c.entity_wan_ip) && c.show_wan_ip !== false, /^(unavailable|unknown)$/i.test(String(this._st(c.entity_wan_ip)?.state)) ? '--' : String(this._st(c.entity_wan_ip)?.state ?? '--'), ''],
-        uptime: [!!this._st(c.entity_uptime) && c.show_uptime !== false, fmtUptime(uptimeSeconds(this._st(c.entity_uptime)), window.applianceLocale(this._c, this._hass)), ''],
+        uptime: [!!this._st(c.entity_uptime) && c.show_uptime !== false, window.applianceUptime(this._st(c.entity_uptime), window.applianceLocale(this._c, this._hass)), ''],
         cpu: [!!this._st(c.entity_cpu) && c.show_cpu !== false, this._fmt(cp, 0), this._unit(c.entity_cpu) || '%'],
         memory: [!!this._st(c.entity_memory) && c.show_memory !== false, this._fmt(mm, 0), this._unit(c.entity_memory) || '%'],
         cpu_temp: [!!this._st(c.entity_cpu_temp) && c.show_cpu_temp !== false, this._fmt(ct, ct < 10 ? 1 : 0), this._unit(c.entity_cpu_temp) || '°C'],
+        link_speed: [!!this._st(c.entity_link_speed), this._fmt(this._num(c.entity_link_speed), 0), this._unit(c.entity_link_speed) || 'Mbit/s'],
+        firmware: [!!(m.uf && this._st(c.entity_firmware)), fwText, ''],
+        disk_used: [!!(m.rack && this._st(c.entity_disk_used)) && c.show_disk_used !== false, this._fmt(this._num(c.entity_disk_used), 0), this._unit(c.entity_disk_used) || '%'],
+        capacity: [!!(m.rack && this._st(c.entity_capacity)) && c.show_capacity !== false, window.applianceUptime(this._st(c.entity_capacity), window.applianceLocale(c, this._hass)), ''],
+        signal: [!!this._st(c.entity_signal) && c.show_signal !== false && !(m.cell && isNaN(this._num(c.entity_signal))), this._fmt(this._num(c.entity_signal), 0), this._unit(c.entity_signal)],
         data_received: [!!this._st(c.entity_data_received) && c.show_data_received !== false, this._fmt(rx, rx < 100 ? 1 : 0), this._unit(c.entity_data_received)],
         data_sent: [!!this._st(c.entity_data_sent) && c.show_data_sent !== false, this._fmt(tx, tx < 100 ? 1 : 0), this._unit(c.entity_data_sent)],
+        ...(m.air ? Object.fromEntries(Object.keys(AIR.TILES).map((k) => { const s = this._st(c['entity_' + k]), n = this._num(c['entity_' + k]), t = k === 'ssid'; return [k, [!!s && c['show_' + k] !== false, t ? (/^(unavailable|unknown|)$/.test(s ? s.state : '') ? '--' : s.state) : this._fmt(n, n < 100 ? 1 : 0), t ? '' : this._unit(c['entity_' + k])]]; })) : {}),
       };
       Object.entries(V).forEach(([k, [show, val, unit]]) => {
-        const el = r.querySelector(`.tile[data-k="${k}"]`);
+        const el = r.querySelector(`.tile[data-k="${k}"]`); if (!el) return; // tile of an option that is not set
         el.classList.toggle('hide', !show);
-        el.querySelector('.lbl').textContent = this._l(k);
+        el.querySelector('.lbl').textContent = m.air && AIR.CAP[k] && !(c.labels || {})[k] ? `${this._t('link_capacity')} ${AIR.CAP[k]}` : this._l(k);
         const small = document.createElement('small'); small.textContent = unit;
         el.querySelector('.v').replaceChildren(String(val), small);
       });
@@ -584,6 +1420,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
   class ApplianceInternetBoxCardEditor extends HTMLElement {
     setConfig(c) { this._c = c; this._draw(); }
     set hass(h) { this._hass = h; if (this._form) this._form.hass = h; }
+    _own(k, p = 'f_') { const l = window.applianceLang(T, this._c, this._hass); return T[l][p + k] ?? T.en[p + k]; }
     _draw() {
       if (!this._form) {
         this._form = document.createElement('ha-form');
@@ -597,10 +1434,19 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const bool = (name, def = true) => ({ name, selector: { boolean: {} }, default: def });
       this._form.hass = this._hass;
       this._form.data = this._c;
-      this._form.schema = [
+      const { uf, cell, rack, air, side } = MODELS[modelKey(this._c.model)] || {};
+      const model = { name: 'model', selector: { select: { mode: 'dropdown', options: Object.entries(MODELS).map(([value, m]) => ({ value, label: m.label })) } } };
+      // airMAX radio: one entity is enough, the others are there to replace what the card finds
+      if (air) this._form.schema = [
+        { name: 'name', selector: { text: {} } }, model, ...(side ? [{ name: 'view', selector: { select: { mode: 'dropdown', options: ['front', 'side'].map((value) => ({ value, label: this._own('v_' + value, '') })) } } }] : []), ent('entity'),
+        { type: 'expandable', name: '', title: this._own('more', ''), flatten: true, schema: [ent('entity_link'), ent('entity_signal', 'sensor'), ...Object.keys(AIR.KEYS).map((k) => ent('entity_' + k, AIR.TAGS[k] ? 'binary_sensor' : 'sensor')), ent('entity_firmware', 'update'), ent('entity_reboot', 'button'), { name: 'max_speed', selector: { number: { min: 10, max: 10000, step: 10, mode: 'box', unit_of_measurement: 'Mb/s' } } }] },
+        { name: 'labels', selector: { object: {} } }, { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } }, { name: 'transparent', selector: { boolean: {} } }, ...window.applianceTileFields(this._hass), { name: 'extra_tiles', selector: { object: {} } }, ...(window.applianceControlFields || []), ...window.applianceActionFields, window.applianceLanguageField(T),
+        { type: 'grid', name: '', schema: [bool('show_status'), bool('compact', false), bool('show_controls'), bool('animations')] },
+      ];
+      else this._form.schema = [
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
-        { name: 'model', selector: { select: { mode: 'dropdown', options: Object.entries(MODELS).map(([value, m]) => ({ value, label: m.label })) } } },
+        model,
         { name: 'illustration', selector: { select: { mode: 'dropdown', options: [{ value: 'photo', label: 'Photo' }, { value: 'svg', label: 'SVG' }] } } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
@@ -609,15 +1455,16 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         { name: 'extra_tiles', selector: { object: {} } },
         ...(window.applianceControlFields || []), // extra_controls (#1027)
         ent('entity'), ent('entity_download', 'sensor'), ent('entity_upload', 'sensor'), ent('entity_devices', 'sensor'), ent('entity_wifi', 'switch'), ent('entity_reboot'),
-        ent('entity_ping', 'sensor'), ent('entity_wan_ip', 'sensor'), ent('entity_uptime', 'sensor'), ent('entity_cpu', 'sensor'), ent('entity_memory', 'sensor'), ent('entity_cpu_temp', 'sensor'), ent('entity_data_received', 'sensor'), ent('entity_data_sent', 'sensor'),
+        ent('entity_ping', 'sensor'), ent('entity_wan_ip', 'sensor'), ent('entity_uptime', 'sensor'), ent('entity_cpu', 'sensor'), ent('entity_memory', 'sensor'), ent('entity_cpu_temp', 'sensor'), ent('entity_signal', 'sensor'), ent('entity_far_end'), ent('entity_link_speed', 'sensor'), ent('entity_firmware', 'update'), ent('entity_led', 'light'), ...(uf ? [{ name: 'prefix', selector: { text: {} } }, { name: 'ports', selector: { object: {} } }] : []),
+        ...(rack ? [ent('entity_wan'), ent('entity_wan2'), ent('entity_wan3'), ent('entity_active_wan'), ent('entity_ping2', 'sensor'), ent('entity_ping3', 'sensor'), { name: 'wan_ports', selector: { object: {} } }] : []), ...(rack && rack.desk.bays ? [ent('entity_disk_used', 'sensor'), { name: 'disks', selector: { entity: { domain: 'binary_sensor', multiple: true } } }, ent('entity_disk_problem', 'binary_sensor'), ent('entity_capacity', 'sensor')] : []), ...(cell ? ['wan_source', 'network_type', 'vpn', 'sim', 'sim_lock', 'sim_active', 'poe', 'locate'].map((k) => ent('entity_' + k)) : []), ent('entity_data_received', 'sensor'), ent('entity_data_sent', 'sensor'),
         ent('entity_wifi_24', 'switch'), ent('entity_wifi_5', 'switch'), ent('entity_wifi_6', 'switch'), ent('entity_wifi_guest', 'switch'), ent('entity_wifi_iot', 'switch'),
         { name: 'max_speed', default: 1000, selector: { number: { min: 10, max: 10000, step: 10, mode: 'box', unit_of_measurement: 'Mb/s' } } },
         ...window.applianceActionFields,
         window.applianceLanguageField(T),
-        { type: 'grid', name: '', schema: [bool('show_status'), bool('compact', false), bool('show_controls'), bool('show_download'), bool('show_upload'), bool('show_devices'), bool('show_wifi'), bool('show_ping'), bool('show_wan_ip'), bool('show_uptime'), bool('show_cpu'), bool('show_memory'), bool('show_cpu_temp'), bool('show_data_received'), bool('show_data_sent'), bool('animations')] },
+        { type: 'grid', name: '', schema: [bool('show_status'), bool('compact', false), bool('show_controls'), bool('show_download'), bool('show_upload'), bool('show_devices'), bool('show_wifi'), bool('show_ping'), bool('show_wan_ip'), bool('show_uptime'), bool('show_cpu'), bool('show_memory'), bool('show_cpu_temp'), bool('show_signal'), bool('show_data_received'), bool('show_data_sent'), bool('animations')] },
       ];
+      this._form.computeLabel = (s) => rack && this._own(s.name) || air && /^(entity|view)/.test(s.name) && this._own(s.name === 'entity' ? 'air_entity' : s.name.replace(/^entity_/, ''), '') || window.applianceEditorLabel(s.name === 'model' ? 'internet_box_model' : s.name, this._hass);
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
-      this._form.computeLabel = (s) => window.applianceEditorLabel(s.name === 'model' ? 'internet_box_model' : s.name, this._hass);
     }
   }
   customElements.define(TAG + '-editor', ApplianceInternetBoxCardEditor);

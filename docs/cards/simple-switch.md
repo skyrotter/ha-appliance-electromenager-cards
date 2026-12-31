@@ -27,3 +27,30 @@ entity: switch.hot_water_relay
 entity_power: sensor.hot_water_relay_power
 entity_schedule: schedule.hot_water
 ```
+
+## Ring Outdoor Smart Plug and transformer
+
+With the states of [ring-mqtt](https://github.com/tsightler/ring-mqtt).
+
+| `model` | Ring product |
+|---|---|
+| `ring_outdoor_plug` | Outdoor Smart Plug: `entity` is the first socket, `entity_2` the second one |
+| `ring_transformer` | Smart Lighting Transformer |
+
+```yaml
+type: custom:appliance-simple-switch-card
+model: ring_outdoor_plug
+entity: switch.patio_plug_outlet_1
+entity_2: switch.patio_plug_outlet_2
+entity_info: sensor.patio_plug_info
+```
+
+| State | On the drawing |
+|---|---|
+| on | blue ring on the button, white dot and a warm line at that socket |
+| off | ring and dots out |
+| `entity_info` | *Info* sensor of ring-mqtt: radio waves in green, red and crossed out when the connection is lost |
+
+An entity that is `unknown` shows its sign with a question mark, an `unavailable` one with a red cross, and the device turns grey when its main entity gives nothing. The signs only show for the entities you set. The device never moves or changes size with a state.
+
+The button and the badge follow `entity` first; the badge says on as soon as one socket is on.

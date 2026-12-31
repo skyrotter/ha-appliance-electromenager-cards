@@ -17,6 +17,7 @@
   const BAD = /crash|fail|degrad|warn|attention|critical|abnormal|danger|broken|error/i; // états DSM d'un disque / volume en défaut
   const EMPTY = /not_?use|not_?insert|none|empty|absent/i;
 
+  const UF = window.applianceUnifi; // states of the UniFi devices (card-helpers.js)
   const CSS = `
 :host{display:block;height:100%}ha-card{height:100%;box-sizing:border-box;display:block;padding:10px 12px 12px;overflow:hidden;
   --ns-ok:var(--appliance-ok-color,#43a047);--ns-warn:#ffa31a;--ns-alert:var(--appliance-alert-color,#db4437);--ns-blue:#2f9bff;
@@ -116,6 +117,34 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 .compact .tile .l ha-icon{--mdc-icon-size:12px}
 .compact .tile .v{font-size:12px;line-height:15px;margin-top:0}
 .compact > svg{flex:1 1 0;min-height:40px;width:calc(100% * min(1, var(--illus-scale,1)));max-width:none;height:auto;margin-top:3px}
+${UF.css}/* UniFi UNAS: state of the pool, of each drive, of the backup and of the fans */
+.uf .bay{transition:opacity .4s}.uf .bay.bad{opacity:.38}.uf .bay.warn{fill:#ffa31a;opacity:.32}.uf .bay.empty{fill:#05070a;opacity:.62}.uf .bay.nod{fill:#8d97a3;opacity:.3}
+.bm{display:none}.bm path{display:none;fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.bm circle{stroke:#fff;stroke-width:.6}.bm.bad,.bm.warn,.bm.nod{display:inline}.bm.bad circle{fill:var(--ns-alert)}.bm.warn circle{fill:#e08a00}.bm.nod circle{fill:#7b858f}
+.bm.bad .m-bad,.bm.warn .m-warn,.bm.nod:not(.gone) .m-nod,.bm.gone .m-gone{display:inline}.uf .led.warn{--ledc:#ffa31a}
+.lcdt{fill:#fff;font:700 4.4px/1 system-ui,-apple-system,sans-serif;text-anchor:middle}:is(.lcdn,.ufs,.off,.unavailable) .lcdt{display:none}
+/* rack models: white light on each drive; the lines on the screen of the UNAS Pro are its status light */
+.ur .led.dk:not(.warn){--ledc:#fff;filter:drop-shadow(0 0 1px #4a5560)}.ur path.led{fill:none;stroke:var(--ledc);stroke-width:.7;filter:none}.ur path.ledglow{fill:none;stroke:var(--ledc);stroke-width:1.6;filter:blur(1px)}.lcdn .ur path:is(.led,.ledglow){opacity:0!important}.uf .ur .ledglow{filter:blur(1.3px)}
+.uf .led.st{--ledc:#2f9bff}.uf.warning .led.st{animation:none}.uf .ledglow{fill:var(--ledc,#2f9bff);opacity:0;filter:blur(1.8px)}.uf.on .ledglow{opacity:.7}.uf.warning .ledglow{--ledc:#ff9800}
+.pchip,.bkc,.fanc{display:none}.poolon .pchip,.bkon .bkc,.fanon .fanc{display:inline}
+.pchip circle,.bkc circle{fill:var(--pc,#8d97a3);stroke:var(--card-background-color,#fff);stroke-width:1.4}.pchip path,.bkc path{fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.pchip .arc{fill:none;stroke:var(--pc);stroke-width:2.6;stroke-linecap:round}.pchip .arc0{fill:none;stroke:color-mix(in srgb,var(--primary-text-color) 14%,transparent);stroke-width:2.6}.noprog .arc,.noprog .arc0,.noprog .prt{display:none}
+.prt{fill:var(--primary-text-color);font:700 8.5px/1 system-ui,-apple-system,sans-serif;text-anchor:middle}
+.p-run .ring{stroke:var(--pc)}.p-run .pchip .sy{animation:nsblink 1.4s steps(2) infinite}.p-bad .ring{stroke:var(--pc)}
+.fanc .bl{fill:#4fc3ff;transform-box:fill-box;transform-origin:center;animation:nsspin 2.4s linear infinite}.fanc .hs{fill:none;stroke:#8d97a3;stroke-width:1.4}.fanc .fm{fill:none;stroke:var(--fc);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.f-overheat,.f-cpu_overheat{--fc:var(--ns-alert)}.f-cpu_floor,.f-no_temperature_data{--fc:#e08a00}.f-unknown{--fc:#8d97a3}:is(.f-overheat,.f-cpu_overheat,.f-cpu_floor,.f-no_temperature_data,.f-unknown) .bl{fill:var(--fc)}.f-cpu_overheat .bl{animation-duration:.5s}.f-cpu_floor .bl{animation-duration:1.1s}
+/* their warning and firmware texts share one line, kept when there is nothing to say: the card never changes height */
+.uf .msg{display:flex;justify-content:center;gap:8px;height:17px;margin-top:4px;flex:none;overflow:hidden}.uf .msg>div{margin:0;font-size:11px;line-height:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.uf .msg .info{flex:none;max-width:50%}.uf.compact .msg{height:14px;margin-top:2px}.uf.compact .msg>div{font-size:10px;line-height:14px}
+/* UNAS 2 and UNAS 4: the content of their screen, small on the device and large beside it */
+.u2sh{fill:#000;opacity:.55;filter:blur(1.6px)}.u2sh.soft{opacity:.22;filter:blur(5px)}.ledglow.floor.floor{filter:blur(2.4px)}.u2 .rv{fill:#fff;font-size:21px}.u2 .prt{fill:#fff;font-size:10.5px}
+.u2 .ring-bg{stroke:#2b3357;stroke-width:4;stroke-linecap:round}.u2 .ring{stroke-width:4;transform:none}.dn{fill:#fff;font:700 10px/1 system-ui,-apple-system,sans-serif;text-anchor:middle}.dn.empty{fill:#6d7799}
+.u2 .bay.bad,.u2 .bay.warn,.u2 .bay.nod{opacity:1}.u2 .bay.bad{fill:#c8261c}.u2 .bay.warn{fill:#a86400}.u2 .bay.nod{fill:#4a5262}.u2 .bay.empty{fill:#0d1226;stroke:#4a5580;stroke-width:.9;opacity:1}
+.u2 .led.dk{--ledc:#fff}.u2 .led.dk:is(.bad,.warn,.nod){opacity:0!important}.rate{display:none}.rate.has{display:inline}.rate text{fill:#fff;font:600 8.4px/1 system-ui,-apple-system,sans-serif;text-anchor:end}.ar.u{fill:#7c8cff}.ar.d{fill:#22b8ff}
+.on .ar.u{animation:nsarr var(--su,1.6s) ease-in-out infinite}.on .ar.d{animation:nsarr var(--sd,1.6s) ease-in-out infinite reverse}@keyframes nsarr{50%{transform:translateY(-1.6px)}}
+.u2 .arc0{stroke:#2b3357}.u2 :is(.pchip,.bkc) circle{stroke:none}.u2 .fanc .hs{stroke:#59658f}.u2 .p-run .ring{stroke:url(#ns-ring)}
+.off .u2 .photo,.unavailable .u2 .photo{filter:grayscale(.5) brightness(.74)}.lcdn .mini,.off .mini,.unavailable .mini{visibility:hidden}.lcdn .u2 .hud{opacity:.5}
+/* off the network: case dark, lights and screen out, red cross; the other faults leave it lit */
+.lit.lit .photo{filter:none}.lit .mini{visibility:visible}.dead.dead .photo{filter:saturate(.5) brightness(.36)}.dead.dead.ink .photo{filter:saturate(.5) brightness(.3) drop-shadow(0 0 .5px #aeb3b8)}.dead.dead.dead.dead :is(.led,.ledglow,.mini,.lcdt,#ns-scr>:not(:first-child)){opacity:0!important;animation:none!important}
+.uf.off .hud :is(.pchip,.bkc,.fanc),.uf.unavailable .hud :is(.pchip,.bkc,.fanc){opacity:.45}
 `;
 
   const asList = (v) => (Array.isArray(v) ? v : v ? [v] : []);
@@ -232,9 +261,49 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     return { img: 'data:image/svg+xml;utf8,' + encodeURIComponent(svg), x: 0, y: 0, w: 300, h: 180, bays, by, bh, leds, st, link: null, pwr, col: '#3ddc5a' };
   };
   [1, 2, 4, 5, 6, 8, 12].forEach((n) => { MODELS[`generic_${n}`] = genericNas(n); });
+  /* UniFi UNAS (Ubiquiti), drawn from the front in the 300 × 180 scene. bays: [x, width, y, height]; lcd: screen [x, y, width, height]; light: status light.
+     The rack models take the whole width, with the ring and the bars above */
+  // UNAS 2: its drives are not visible from the front, its own screen shows them (see UNAS2)
+  const unas2 = (label, black) => ({ label, unas: true, own: black ? 'black' : 'white', wide: 135, bays: [[7, 28, 72, 17], [37, 28, 72, 17]], col: '#2f9bff' });
+  // UNAS 4: the same front, 6 mm narrower, with four drives on the screen
+  const unas4 = (label, black) => ({ ...unas2(label, black), wide: 129, bays: [[7, 28, 68, 12], [37, 28, 68, 12], [7, 28, 81.5, 12], [37, 28, 81.5, 12]] });
+  // UNAS Pro (442.4 × 87.4 mm), Pro 4 (43.7 mm high) and Pro 8 (87.4 mm), from the front, measured in mm from its upper left corner. doors: drives [x, y], 105.5 × h, r: the black openings behind them,
+  // name: [x, y, middle], slits: rows of air slits. scr: the screen of the Pro; bar: the light bar of the Pro 4 and Pro 8, which have no screen
+  const unasRack = (label, u, { doors, h, r, name, no, slits, scr, bar, reset, extra = '' }) => {
+    const K = 290 / 442.4, H = u * 43.7, X = 5, Y = +(166 - H * K).toFixed(1), f = (v) => +v.toFixed(2), at = (x, y) => [f(X + x * K), f(Y + y * K)], F = 'font-family="system-ui,-apple-system,sans-serif"';
+    const front = `<g class="photo" transform="translate(${X} ${Y}) scale(${K.toFixed(5)})"><defs><linearGradient id="ns-us" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cacbcd"/><stop offset=".6" stop-color="#c5c6c8"/><stop offset="1" stop-color="#bcbdbf"/></linearGradient><linearGradient id="ns-ud" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cacbcc"/><stop offset="1" stop-color="#bfc0c2"/></linearGradient><linearGradient id="ns-uc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d747b"/><stop offset=".5" stop-color="#8d949b"/><stop offset="1" stop-color="#4d545b"/></linearGradient></defs>
+<rect width="442.4" height="${H}" rx="1.2" fill="#7f8183"/><rect x=".4" y=".35" width="441.6" height="${H - .7}" rx="1" fill="url(#ns-us)"/><path d="M1.2 .95H441.2" stroke="#fff" stroke-width=".8" opacity=".9"/><path d="M1 ${H - .7}H441.4" stroke="#77797b" stroke-width=".7" opacity=".7"/>
+${slits.map((y) => [0, 1, 2, 3, 4].map((i) => `<rect x="${f(36.4 + i * 77.5)}" y="${y}" width="74.4" height="1.4" rx=".4" fill="#1b1c1d"/><path d="M${f(36.9 + i * 77.5)} ${y + 1.5}h73.4" stroke="#e4e5e6" stroke-width=".25"/>`).join('')).join('')}
+${r.map(([x, y, w, q]) => `<rect x="${x}" y="${y}" width="${w}" height="${q}" rx=".5" fill="#0c0d0e"/><path d="M${x} ${f(y + q + .15)}h${w}" stroke="#e2e3e4" stroke-width=".3"/><path d="M${x + 1} ${y + 3.2}v${f(q - 6.4)}" stroke="#77797b" stroke-width=".7"/>`).join('')}
+${doors.map(([x, y], i) => `<rect x="${f(x - .7)}" y="${y}" width="1.2" height="${h}" fill="#5c5e60"/><rect x="${x}" y="${y}" width="105.4" height="${h}" rx=".5" fill="url(#ns-ud)"/><path d="M${f(x + .4)} ${y + .25}h104.6" stroke="#ececed" stroke-width=".4"/><path d="M${f(x + 105.2)} ${y + .4}v${h - .8}" stroke="#909294" stroke-width=".4"/><circle cx="${f(x + 95.8)}" cy="${f(y + h / 2)}" r="1.5" fill="#a5a7a9"/><text x="${f(x + 52)}" y="${f(y + h + no)}" font-size="2.7" text-anchor="middle" fill="#3b3d3f" ${F}>${i + 1}</text>`).join('')}
+<text x="${name[0]}" y="${name[1]}" font-size="3" font-weight="700" fill="#232527"${name[2] ? ' text-anchor="middle"' : ''} ${F}>UNAS<tspan font-weight="400"> ${label.slice(11)}</tspan></text>${bar ? `<rect x="${bar[0]}" y="${bar[1]}" width="23.3" height="1.4" rx=".4" fill="#77797b"/>` : ''}${scr ? `<rect x="${scr[0]}" y="${scr[1]}" width="23.2" height="23.2" rx="2.4" fill="#05060b"/>` : ''}<circle cx="${reset[0]}" cy="${reset[1]}" r=".5" fill="#2a2b2c"/><text x="${reset[0] + 1.8}" y="${reset[1] + .6}" font-size="1.7" fill="#5c5e60" ${F}>RESET</text>${extra}</g>`;
+    const [sx, sy] = scr ? at(scr[0] + 11.6, scr[1] + 11.6) : [], S = 11.6 * K, c = 7.4 * K; // the lines of the screen carry the colour of the state
+    return { label, unas: true, rack: true, front, bays: doors.map(([x, y]) => [...at(x, y), f(105.4 * K), f(h * K)]).map(([x, y, w, q]) => [x, w, y, q]), by: Y, bh: H * K, leds: doors.map(([x, y]) => ({ x: at(x + 95.8, 0)[0], y: at(0, y + h / 2)[1], m: 'none' })), col: '#2f9bff', lr: .95,
+      st: bar ? { x: at(bar[0] + 11.65, 0)[0], y: at(0, bar[1] + .7)[1] } : { x: sx, y: sy }, stBar: bar && [f(24 * K), 1.3, 0], lines: scr && `M${f(sx - S)} ${sy}H${f(sx - c)}M${f(sx + c)} ${sy}H${f(sx + S)}M${sx} ${f(sy - S)}V${f(sy - c)}M${sx} ${f(sy + c)}V${f(sy + S)}M${f(sx - c)} ${sy}a${f(c)} ${f(c)} 0 1 0 ${f(2 * c)} 0a${f(c)} ${f(c)} 0 1 0 ${f(-2 * c)} 0Z`, chip: [288, Y, 12, Y, .8], pool: [116, 66], back: [246, 34], fan: [270, 34] };
+  };
+  // the two network ports of the UNAS Pro
+  const unasPorts = '<rect x="386.6" y="20.9" width="16.8" height="13.7" fill="#cfd0d1" stroke="#17181a" stroke-width=".35"/><path d="M388.5 24.6H391V22.3H392.4V21.4H397.4V22.3H398.8V24.6H401.3V32.4H388.5Z" fill="#090a0a" stroke="#3a3b3c" stroke-width=".4"/><path d="M390 29.6l.8 2.4M391 29.6l.8 2.4M392 29.6l.8 2.4M393 29.6l.8 2.4M394 29.6l.8 2.4M395 29.6l.8 2.4M396 29.6l.8 2.4M397 29.6l.8 2.4" stroke="#6b6a3c" stroke-width=".25"/><rect x="399" y="22.4" width="3.5" height="2.1" fill="#fff"/><rect x="406.1" y="24.8" width="15" height="9.8" rx=".3" fill="#e1e2e3" stroke="#17181a" stroke-width=".35"/><rect x="406.7" y="25.4" width="13.8" height="8.6" fill="url(#ns-uc)"/><path d="M406.9 25.6H420.3M408 26H411.6" stroke="#111" stroke-width=".5"/><path d="M409.6 26.8H413.8V30.6H412L410.6 29H409.6Z" fill="#a9b0b7"/><path d="M413.7 25.5V34" stroke="#14171a" stroke-width=".4"/><path d="M410.4 34.2H416.8V35.6Q416.8 36.2 416.2 36.2H411Q410.4 36.2 410.4 35.6Z" fill="#0b0c0c"/><path d="M411 33.7H416" stroke="#fff" stroke-width=".5"/><rect x="412.3" y="19.5" width="2.5" height="2.4" rx=".3" fill="#fff" stroke="#17181a" stroke-width=".25"/><rect x="406" y="38" width="15.1" height="2.6" rx=".4" fill="#8f9193"/><g font-family="system-ui,-apple-system,sans-serif" text-anchor="middle"><text x="394.9" y="18" font-size="2.7" fill="#3b3d3f">1</text><text x="413.5" y="18" font-size="2.7" fill="#3b3d3f">2</text><text x="413.5" y="40.1" font-size="2.1" font-weight="600" fill="#dcdddd">10G</text></g>';
+  Object.assign(MODELS, {
+    unifi_unas_2: unas2('UniFi UNAS 2'), unifi_unas_2_black: unas2('UniFi UNAS 2 (black)', true), unifi_unas_4: unas4('UniFi UNAS 4'), unifi_unas_4_black: unas4('UniFi UNAS 4 (black)', true),
+    unifi_unas_pro: unasRack('UniFi UNAS Pro', 2, { doors: [...[39.1, 147.7, 256.3].map((x) => [x, 11]), ...[6.8, 115.3, 223.8, 332.3].map((x) => [x, 48.2])], h: 28.4, no: 3.8, r: [[36.5, 10.4, 326, 29.2], [4.7, 47.7, 433.6, 29.3]], slits: [2.9, 83.5], scr: [5.1, 13.4], name: [16.7, 41.7, 1], reset: [428, 83.9], extra: unasPorts }),
+    unifi_unas_pro_4: unasRack('UniFi UNAS Pro 4', 1, { doors: [0, 1, 2, 3].map((i) => [7 + i * 108.1, 8.4]), h: 27.8, no: 4.4, r: [[3.9, 7.8, 434.5, 28.7]], slits: [2.7], bar: [4.9, 2.7], name: [9, 40.7], reset: [427.2, 40.5] }),
+    unifi_unas_pro_8: unasRack('UniFi UNAS Pro 8', 2, { doors: [10.6, 48].flatMap((y) => [0, 1, 2, 3].map((i) => [6.5 + i * 108.2, y])), h: 28.6, no: 3.5, r: [[4, 10, 434.4, 29.7], [4, 47.4, 434.4, 29.7]], slits: [3.2, 83.6], bar: [4.7, 3.2], name: [9, 8.2], reset: [427, 83.6] }),
+  });
+  const unasKey = (m) => { const n = String(m || '').toLowerCase().replace(/[^a-z0-9]/g, '').replace(/^unifi/, ''); return /^unas/.test(n) ? Object.keys(MODELS).find((k) => MODELS[k].unas && k.replace(/^unifi|_/g, '') === n) : undefined; };
+  /* state of the storage, under the names of the different integrations → what is drawn: [colour, run (work in progress) or bad, symbol (22 × 22, centred on 0)], the most serious first */
+  const POOL = {
+    error: ['var(--ns-alert)', 'bad', 'M-3.6 -3.6L3.6 3.6M3.6 -3.6L-3.6 3.6'], filesystem: ['var(--ns-alert)', 'bad', 'M-3.8 -5.4H1.4L4.2 -2.6V5.4H-3.8ZM-1.6 -.6L2 3M2 -.6L-1.6 3'], bad_blocks: ['var(--ns-alert)', 'bad', 'M-4.6 -4.6H4.6V4.6H-4.6ZM0 -4.6V4.6M-4.6 0H4.6M1.4 1.4L3.4 3.4M3.4 1.4L1.4 3.4'],
+    degraded: ['#ff7a1a', 'bad', 'M0 -5.5L6 4.5H-6ZM0 -2V1M0 2.8V2.9'], bad_blocks_risk: ['#e08a00', 'bad', 'M-4.6 -4.6H4.6V4.6H-4.6ZM0 -4.6V4.6M-4.6 0H4.6'], at_risk: ['#e08a00', 'bad', 'M0 -5.8L4.8 -4V.4C4.8 3.4 2.6 5 0 6C-2.6 5 -4.8 3.4 -4.8 .4V-4ZM0 -2.6V1M0 3V3.1'], problem: ['var(--ns-alert)', 'bad', 'M0 -5V1.2M0 4.4V4.5'],
+    maintenance: ['#7c4dff', 'run', 'M-4.6 4.6L.4 -.4M1 -5A3.4 3.4 0 0 0 5 -1L2.6 -1.4L1.4 -2.6Z'], repairing: ['#2f9bff', 'run', 'M-5 0H-2M2 0H5M0 -5V-2M0 2V5M-2 -2H2V2H-2Z'], replacing: ['#2f9bff', 'run', 'M-5 -2.4H4.4M2 -5L4.6 -2.4L2 .2M5 2.6H-4.4M-2 0L-4.6 2.6L-2 5.2'], expanding: ['#2f9bff', 'run', 'M-5.4 0H5.4M-3 -2.6L-5.6 0L-3 2.6M3 -2.6L5.6 0L3 2.6'],
+    syncing: ['#2f9bff', 'run', 'M-4.8 -1.4A5 5 0 0 1 4 -3.2M4.4 -5.8V-2.8H1.4M4.8 1.4A5 5 0 0 1 -4 3.2M-4.4 5.8V2.8H-1.4'], initializing: ['#2f9bff', 'run', 'M-3.8 -5.5H3.8M-3.8 5.5H3.8M-3 -5.5C-3 -2 0 -1.2 0 0S-3 2 -3 5.5M3 -5.5C3 -2 0 -1.2 0 0S3 2 3 5.5'], scrubbing: ['#17a2a2', 'run', 'M-1.2 -5A3.8 3.8 0 1 0 -1.1 -5ZM1.6 1.6L5.2 5.2'], scrub_paused: ['#17a2a2', '', 'M-2.4 -4V4M2.4 -4V4'],
+    unknown: ['#8d97a3', '', 'M-2.5 -2.5A2.6 2.6 0 1 1 0 .8V1.5M0 4.7V4.8'], unavailable: ['#8d97a3', '', 'M0 -5.5A5.5 5.5 0 1 0 .1 -5.5ZM-3.7 3.7L3.7 -3.7'], unprotected: ['#1f9d55', '', 'M0 -5.8L4.8 -4V.4C4.8 3.4 2.6 5 0 6C-2.6 5 -4.8 3.4 -4.8 .4V-4Z'], healthy: ['#1f9d55', '', 'M-4.4 .2L-1.4 3.4L4.6 -3.4'],
+  };
+  const POOL_RE = [['filesystem', /filesystem/], ['bad_blocks', /badblocksdetected/], ['bad_blocks_risk', /badblocks/], ['at_risk', /atrisk/], ['unprotected', /nodataprotection/], ['degraded', /degrad/], ['error', /error|fail|crash/], ['maintenance', /maintenance/], ['scrub_paused', /scrub.*paus|^paused$/], ['scrubbing', /scrub|^inprogress$/], ['replacing', /replac/], ['expanding', /expand/], ['repairing', /repair|rebuild/], ['syncing', /sync/], ['initializing', /init|creat/], ['healthy', /^(healthy|fullyoperational|optimal|ok|good|normal|online|idle)$/], ['unavailable', /^unavailable$/]];
+  const BACK = { running: ['#2f9bff', 'M-3.5 1.5A3 3 0 0 1 -3 -4A4 4 0 0 1 4 -3.6A2.7 2.7 0 0 1 4 1.5M0 5.5V-1.2M-2.4 1L0 -1.4L2.4 1'], done: ['#1f9d55', 'M-3.5 .5A3 3 0 0 1 -3 -5A4 4 0 0 1 4 -4.6A2.7 2.7 0 0 1 4 .5M-2.4 3.4L-.4 5.4L3.4 1.6'], failed: ['var(--ns-alert)', 'M-3.5 .5A3 3 0 0 1 -3 -5A4 4 0 0 1 4 -4.6A2.7 2.7 0 0 1 4 .5M-2 1.8L2 5.4M2 1.8L-2 5.4'], cancelled: ['#e08a00', 'M-3.5 .5A3 3 0 0 1 -3 -5A4 4 0 0 1 4 -4.6A2.7 2.7 0 0 1 4 .5M-2.6 3.8H2.6'], idle: ['#8d97a3', 'M-3.5 3A3 3 0 0 1 -3 -2.5A4 4 0 0 1 4 -2.1A2.7 2.7 0 0 1 4 3Z'], unknown: ['#8d97a3', POOL.unknown[2]] };
+  const FANS = { overheat: 'M9 -5V1M9 4.6V4.7', cpu_floor: 'M9 5V-4M6 -1L9 -4.4L12 -1', cpu_overheat: 'M9 6V-5M6 0L9 -3.4L12 0M6 -3.6L9 -7L12 -3.6', no_temperature_data: 'M7 -3A2.4 2.4 0 1 1 9.4 .4V1.4M9.4 4.6V4.7', unknown: 'M7 0H11', none: '' };
   // alias : modèles au même boîtier qu'un modèle dessiné, acceptés dans model mais absents de la liste de l'éditeur
   const ALIAS = { synology_ds215j: 'synology_ds218j', synology_ds216j: 'synology_ds218j', synology_ds220j: 'synology_ds218j', synology_ds223j: 'synology_ds218j' };
-  const modelOf = (c) => MODELS[c && c.model] || MODELS[ALIAS[c && c.model]] || MODELS.synology_ds423;
+  const modelOf = (c) => MODELS[c && c.model] || MODELS[ALIAS[c && c.model]] || MODELS[unasKey(c && c.model)] || MODELS.synology_ds423;
   const SVG = (label, M) => {
     // baie : [x, largeur] sur une seule rangée (y et hauteur communs : by, bh), ou [x, largeur, y, hauteur] sur plusieurs rangées
     const bayRect = ([x, w, y = M.by, h = M.bh]) => `x="${x}" y="${y}" width="${w}" height="${h}"`, links = [].concat(M.link || []);
@@ -246,6 +315,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const [bw, bh, ang] = bar, w = mask ? bw + 1.6 : bw, h = mask ? bh + 2 : bh;
       return `<rect class="${cls}" x="${(l.x - w / 2).toFixed(2)}" y="${(l.y - h / 2).toFixed(2)}" width="${w.toFixed(2)}" height="${h.toFixed(2)}" rx="${(h / 2).toFixed(2)}" transform="rotate(${ang} ${l.x} ${l.y})" ${extra}/>`;
     };
+    if (M.own) return UNAS2(label, M);
+    if (M.unas) return UNAS(label, M, ledEl);
     return `
 <svg viewBox="0 0 300 180" role="img" aria-label="${esc(label)}" style="--ledc:${M.col}">
  <defs>
@@ -282,6 +353,76 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
   <text class="mi" x="226" y="127">↑</text><rect class="mb" x="234" y="122" width="62" height="5" rx="2.5"/><rect class="mf u" x="234" y="122" width="62" height="5" rx="2.5"/>
   <text class="mi" x="225" y="142">°</text><rect class="mb" x="234" y="137" width="62" height="5" rx="2.5"/><rect class="mf t" x="234" y="137" width="62" height="5" rx="2.5"/>
  </g>
+</svg>`;
+  };
+
+  /* UniFi UNAS 2: 135 mm wide, 223.7 mm high, UNAS 4: 129 × 224.5 mm, upright edges of 22 mm, foot 7.4 mm narrower on each side. Their 1.47" screen (18 × 32 mm) shows the pool,
+     the drives and the network; the same screen stands larger beside it. The status light is set in the foot */
+  const UNAS2 = (label, M) => {
+    const W = M.wide, C = W / 2, black = M.own === 'black', s = .87, X = 98 - C * s, Y = 16, at = (x, y) => [+(X + x * s).toFixed(1), +(Y + y * s).toFixed(1)];
+    const box = window.applianceFront('ns-u2', { size: [W, 212, 222.2], r: 22, inset: 7.4, dip: 1.7, shade: black ? [.03, .1] : [.15, .03], ...(black ? { col: ['#464747', ['#2d2d2d', '#3b3c3c'], ['#2a2a2a', '#393a3a']], foot: ['#3b3c3c', '#2d2e2e'], rim: ['#77797a', .6] } : { col: ['#ebeced', ['#b6b9ba', '#e1e3e4'], ['#abaeaf', '#dcdedf']], foot: ['#cdd0d0', '#c3c6c6'], rim: ['#fff', .8] }) });
+    const P = 214, Q = 38, K = 1.13;
+    const lit = `M${C - 10} 216.3H${C + 10}Q${C + 10} 218.1 ${C + 7.6} 218.1H${C - 7.6}Q${C - 10} 218.1 ${C - 10} 216.3Z`;
+    return `
+<svg viewBox="0 0 300 218" role="img" aria-label="${esc(label)}" class="u2" text-rendering="geometricPrecision" style="--ledc:${M.col}">
+ <defs>
+  <linearGradient id="ns-u2l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#171b3a"/><stop offset=".55" stop-color="#0a0d22"/><stop offset="1" stop-color="#05060f"/></linearGradient>
+  <linearGradient id="ns-ring" gradientUnits="userSpaceOnUse" x1="9" x2="63"><stop offset="0" stop-color="#22b8ff"/><stop offset="1" stop-color="#2f7dff"/></linearGradient>
+  <clipPath id="ns-u2c"><rect width="72" height="128" rx="13"/></clipPath>
+ </defs>
+ <ellipse class="u2sh soft" cx="98" cy="211" rx="${(C * s + 6).toFixed(1)}" ry="4.5"/><ellipse class="u2sh" cx="98" cy="211" rx="${(C * s - 8).toFixed(1)}" ry="1.8"/><g opacity=".7"><ellipse class="ledglow floor" cx="98" cy="212.5" rx="15" ry="2"/></g>
+ <g class="heat" transform="translate(26 1) scale(.65)"><path d="M70 22 q-4 -6 0 -12 t0 -12"/><path d="M110 20 q-4 -6 0 -12 t0 -12"/><path d="M150 20 q-4 -6 0 -12 t0 -12"/></g>
+ <g transform="translate(${X.toFixed(2)} ${Y}) scale(${s})"><g class="photo"><path d="M18.5 221.5H${W - 18.5}V224H18.5Z" fill="${black ? '#1c1d1d' : '#a4a8a8'}"/>${box}
+  <g transform="translate(${C - 67.5})"><rect x="58" y="91.5" width="19" height="33" rx="3.9" fill="${black ? '#2a2b2d' : '#c3c5c8'}"/><rect x="58.5" y="92" width="18" height="32" rx="3.4" fill="#070918"/><text x="67.5" y="132" text-anchor="middle" style="font:500 4px/1 system-ui,-apple-system,sans-serif" fill="${black ? '#6d6f71' : '#b9bbbf'}">${label.replace(/^UniFi | \(.*/g, '')}</text>
+   <rect x="62.3" y="201" width="10.4" height="4.2" rx="2.1" fill="${black ? '#77787b' : '#fff'}"/><rect x="62.7" y="201.4" width="9.6" height="3.4" rx="1.7" fill="#0b0c0e"/><rect x="64.6" y="202.7" width="5.8" height=".9" rx=".4" fill="#5b5e63"/></g></g>
+  <path class="ledglow" d="${lit}"/><path class="led st" d="${lit}"/><g class="mini hud" transform="translate(${C - 9} 92) scale(.25)"></g><path transform="translate(${C - 67.5})" d="M58.5 109V95.4A3.4 3.4 0 0 1 61.9 92H70.5Z" fill="#fff" opacity=".09"/></g>
+ <g transform="translate(${P} ${Q}) scale(${K})"><rect x="-1.2" y="-1.2" width="74.4" height="130.4" rx="14.2" fill="#7d8289" opacity=".55"/><rect width="72" height="128" rx="13" fill="url(#ns-u2l)"/>
+  <g id="ns-scr" class="hud"><rect width="72" height="128" rx="13" fill="url(#ns-u2l)"/>
+   <g class="pchip"><title id="ns-pt"></title><g transform="translate(17 21)"><circle r="8.4"/><path class="sy" id="ns-pool" transform="scale(.88)"/><path class="arc0" d="M0 -11A11 11 0 1 1 -.1 -11"/><path class="arc" id="ns-arc" pathLength="100" d="M0 -11A11 11 0 1 1 -.1 -11"/></g><text class="prt" id="ns-prog" x="41" y="25"></text></g>
+   <g class="bkc"><title id="ns-bt"></title><g transform="translate(60 13.5) scale(.6)"><circle r="9"/><path id="ns-back"/></g></g>
+   <g class="fanc"><title id="ns-ft"></title><g transform="translate(60 29) scale(.6)"><circle class="hs" r="9"/><path class="bl" d="M0 -1C-3.4 -2.4 -3 -7.4 .4 -7.4C3 -7.4 3 -3.4 1 0ZM.9 .5C3.8 -1.7 7.9 1.1 6.2 4.1C4.9 6.3 1.5 4.3 -.5 .9ZM-.9 .5C-.4 4.1 -5 6.2 -6.6 3.3C-7.9 1 -4.4 -.9 -.5 -.9Z"/><g transform="translate(5 0)"><path class="fm" id="ns-fan"/></g></g></g>
+   <text class="rv" id="ns-vol" x="36" y="55">--</text><text id="ns-voll" style="display:none"></text><path class="ring-bg" d="M9 63.5H63"/><path class="ring" d="M9 63.5H63" pathLength="100"/>
+   ${M.bays.map(([x, w, y, h], i) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2.4" fill="#1c5fe0"/><rect class="bay" data-i="${i}" x="${x}" y="${y}" width="${w}" height="${h}" rx="2.4"/><text class="dn" data-i="${i}" x="${x + 9}" y="${y + h / 2 + 3.5}">${i + 1}</text><circle class="led dk ll" data-i="${i}" cx="${x + 21}" cy="${y + h / 2}" r="2" style="--dl:-${(i * .37).toFixed(2)}s"/><g class="bm" data-i="${i}" transform="translate(${x + 20.5} ${y + h / 2}) scale(${h > 14 ? .95 : .8})"><circle r="6.4"/><path class="m-bad" d="M-2.4 -2.4L2.4 2.4M2.4 -2.4L-2.4 2.4"/><path class="m-warn" d="M0 -3.4V.8M0 3.2V3.3"/><path class="m-nod" d="M-2 -1.9A2 2 0 1 1 0 .6V1M0 3.4V3.5"/><path class="m-gone" d="M-2.6 2.6L2.6 -2.6"/></g>`).join('')}
+   <path d="M8 ${M.bays.length > 2 ? 96.2 : 94.5}H64" stroke="#2a3566" stroke-width=".8"/>
+   <g class="rate" id="ns-ru"><path class="ar u" d="M10 105.4L13 100.6L16 105.4Z"/><text x="62" y="106.4"></text></g><g class="rate" id="ns-rd"><path class="ar d" d="M10 111.4L13 116.2L16 111.4Z"/><text x="62" y="117"></text></g></g>
+  <g clip-path="url(#ns-u2c)"><path d="M0 0H50L0 86Z" fill="#fff" opacity=".07"/></g>
+  ${M.bays.map(([x, w, y, h], i) => `<rect class="bayhit" data-i="${i}" x="${x}" y="${y}" width="${w}" height="${h}"><title></title></rect>`).join('')}</g>
+ ${UF.chip(...at(W - 7, 9), ...at(8, 9), .85)}
+</svg>`;
+  };
+
+  // UniFi UNAS for a rack: the drawing, its lights and marks, then the ring and the bars above it
+  const UNAS = (label, M, ledEl) => {
+    const bars = [['↓', 107, 'd'], ['↑', 122, 'u'], ['°', 137, 't']];
+    const last = M.bays.reduce((a, b) => Math.max(a, b[0] + b[1]), 0), first = Math.min(...M.bays.map((b) => b[0]));
+    return `
+<svg viewBox="0 0 300 180" role="img" aria-label="${esc(label)}" class="ur" text-rendering="geometricPrecision" style="--ledc:${M.col}">
+ <defs>
+  <radialGradient id="ns-aura"><stop offset="0" stop-color="#2f9bff" stop-opacity=".5"/><stop offset="1" stop-color="#2f9bff" stop-opacity="0"/></radialGradient>
+  <radialGradient id="ns-shadow"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+  <linearGradient id="ns-beam" x1="0" x2="1"><stop offset="0" stop-color="#2f9bff" stop-opacity="0"/><stop offset=".5" stop-color="#2f9bff" stop-opacity=".45"/><stop offset="1" stop-color="#2f9bff" stop-opacity="0"/></linearGradient>
+  <linearGradient id="ns-ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00e5ff"/><stop offset="1" stop-color="#7c4dff"/></linearGradient>
+  <linearGradient id="ns-temp" x1="0" x2="1"><stop offset="0" stop-color="#4fc3ff"/><stop offset=".6" stop-color="#ffc400"/><stop offset="1" stop-color="#ff3b30"/></linearGradient>
+  <clipPath id="ns-bays">${M.bays.map(([x, w, y, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5"/>`).join('')}</clipPath>
+ </defs>
+ <ellipse class="aura" cx="${M.rack ? 150 : 112}" cy="${M.bh > 40 ? 140 : 152}" rx="146" ry="${M.bh > 40 ? 38 : 24}" fill="url(#ns-aura)"/>
+ <ellipse cx="${M.rack ? 150 : 112}" cy="169" rx="${M.rack ? 146 : 80}" ry="5" fill="url(#ns-shadow)"/>
+ <g class="heat" transform="translate(${M.rack ? `100 ${M.by - 26}` : '0 0'})"><path d="M70 22 q-4 -6 0 -12 t0 -12"/><path d="M110 20 q-4 -6 0 -12 t0 -12"/><path d="M150 20 q-4 -6 0 -12 t0 -12"/></g>
+ <path class="flow d" d="${M.rack ? `M86 76V${M.by}` : 'M236 60 C 210 20 180 10 160 26'}"/><path class="flow u" d="${M.rack ? `M94 ${M.by}V76` : 'M160 26 C 180 10 210 20 236 60'}"/>
+ ${M.front}
+ ${M.bays.map(([x, w, y, h], i) => `<rect class="bay" data-i="${i}" x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5"/>`).join('')}
+ <g clip-path="url(#ns-bays)"><rect class="beam" x="${first - 13}" y="${M.by - 2}" width="26" height="${M.rack ? M.bh + 6 : 70}" fill="url(#ns-beam)" style="--bw:${(last - first).toFixed(1)}px"/></g>
+ ${M.lines ? `<path class="ledglow" d="${M.lines}"/><path class="led st" d="${M.lines}"/><text class="lcdt" id="ns-lcd" x="${M.st.x}" y="${(M.st.y + 1).toFixed(1)}"></text><g class="lcdt" transform="translate(${M.st.x - 2.8} ${(M.st.y + 1.9).toFixed(1)})"><rect width="5.6" height=".9" rx=".45" opacity=".3"/><rect id="ns-lcdb" width="0" height=".9" rx=".45"/></g>` : `<rect class="ledglow" x="${(M.st.x - M.stBar[0] / 2 - 1.4).toFixed(1)}" y="${(M.st.y - 2.2).toFixed(1)}" width="${(M.stBar[0] + 2.8).toFixed(1)}" height="4.4" rx="2.2"/>${ledEl('led st', M.st)}`}
+ ${M.leds.map((l, i) => ledEl('led dk ll', l, `data-i="${i}" style="--dl:-${(i * 0.37).toFixed(2)}s"`)).join('')}
+ ${M.bays.map(([x, w, y, h], i) => `<g class="bm" data-i="${i}" transform="translate(${(x + w / 2).toFixed(1)} ${y + h / 2}) scale(${M.rack ? .8 : .9})"><circle r="6.4"/><path class="m-bad" d="M-2.4 -2.4L2.4 2.4M2.4 -2.4L-2.4 2.4"/><path class="m-warn" d="M0 -3.4V.8M0 3.2V3.3"/><path class="m-nod" d="M-2 -1.9A2 2 0 1 1 0 .6V1M0 3.4V3.5"/><path class="m-gone" d="M-2.6 2.6L2.6 -2.6"/></g><rect class="bayhit" data-i="${i}" x="${x}" y="${y}" width="${w}" height="${h}"><title></title></rect>`).join('')}
+ <g class="hud">
+  <g transform="translate(${M.rack ? '-172 -14' : '0 0'})"><circle class="ring-bg" cx="262" cy="60" r="26"/><circle class="ring" cx="262" cy="60" r="26" pathLength="100"/><circle class="ring-glow" cx="262" cy="60" r="32" stroke-dasharray="6 14"/>
+  <text class="rv" id="ns-vol" x="262" y="62">--</text><text class="rl" id="ns-voll" x="262" y="71">VOLUME</text></g>
+  <g transform="translate(${M.rack ? '-66 -79' : '0 0'})">${bars.map(([t, y, k]) => `<text class="mi" x="226" y="${y + 5}">${t}</text><rect class="mb" x="234" y="${y}" width="62" height="5" rx="2.5"/><rect class="mf ${k}" x="234" y="${y}" width="62" height="5" rx="2.5"/>`).join('')}</g>
+  <g class="pchip"><title id="ns-pt"></title><g transform="translate(${M.pool.join(' ')})"><circle r="9.6"/><path class="sy" id="ns-pool"/><g transform="translate(${M.rack ? '0 0' : '0 0'})"><path class="arc0" d="M0 -12.4A12.4 12.4 0 1 1 -.1 -12.4"/><path class="arc" id="ns-arc" pathLength="100" d="M0 -12.4A12.4 12.4 0 1 1 -.1 -12.4"/></g><text class="prt" id="ns-prog" x="${M.rack ? 26 : -22}" y="${M.rack ? 3 : 15.5}"></text></g></g>
+  <g class="bkc"><title id="ns-bt"></title><g transform="translate(${M.back.join(' ')})"><circle r="9"/><path id="ns-back"/></g></g>
+  <g class="fanc"><title id="ns-ft"></title><g transform="translate(${M.fan.join(' ')})"><circle class="hs" r="9"/><path class="bl" d="M0 -1C-3.4 -2.4 -3 -7.4 .4 -7.4C3 -7.4 3 -3.4 1 0ZM.9 .5C3.8 -1.7 7.9 1.1 6.2 4.1C4.9 6.3 1.5 4.3 -.5 .9ZM-.9 .5C-.4 4.1 -5 6.2 -6.6 3.3C-7.9 1 -4.4 -.9 -.5 -.9Z"/><g transform="translate(${M.rack ? 5 : 5} 0)"><path class="fm" id="ns-fan"/></g></g></g>
+ </g>${UF.chip(...M.chip)}
 </svg>`;
   };
 
@@ -369,7 +510,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     getCardSize() { return 5; }
     getGridOptions() { return { columns: 12, min_columns: 3, rows: 'auto', min_rows: 1 }; }
 
-    _t(k) { return T[this._lang()][k] ?? T.en[k] ?? k; }
+    _t(k) { const l = this._lang(); return T[l][k] ?? T.en[k] ?? UF.t(l, k) ?? k; }
     _l(k) { const L = this._c && this._c.labels; return L && L[k] != null && L[k] !== '' ? String(L[k]) : this._t(k); }
     _lang() { return window.applianceLang(T, this._c, this._hass); }
     _st(id) { return id && this._hass.states[id]; }
@@ -413,8 +554,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
       root.innerHTML = `<style>${CSS}</style><ha-card>
         <div class="head"><div class="title" id="nstitle"></div><div class="badge" id="nsbadge"></div></div>
-        ${SVG(this._c.name || this._t('name'), modelOf(this._c))}
-        <div class="alert" id="nsalert"></div><div class="info" id="nsinfo"></div>
+        ${SVG(this._c.name || modelOf(this._c).label || this._t('name'), modelOf(this._c))}
+        ${modelOf(this._c).unas ? '<div class="msg">' : ''}<div class="alert" id="nsalert"></div><div class="info" id="nsinfo"></div>${modelOf(this._c).unas ? '</div>' : ''}
         <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${esc(k)}"><div class="l"><ha-icon icon="${esc(ic)}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
       </ha-card>`;
       const svg = root.querySelector('svg');
@@ -424,7 +565,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         const id = this._c[`entity_drive_${+b.dataset.i + 1}`]; if (id) { e.stopImmediatePropagation(); this._more(id); }
       }, true);
       window.applianceBindIllus(this, svg, () => this._more(this._c.entity || asList(this._c.entity_volume)[0] || asList(this._c.entity_volume_used)[0] || this._c.entity_cpu));
-      root.getElementById('nsinfo').addEventListener('click', () => this._more(this._c.entity_update));
+      root.getElementById('nsinfo').addEventListener('click', () => this._more(asList(this._c.entity_update)[0]));
       root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => {
         const t = TILES.find((x) => x[0] === el.dataset.k);
         this._more(t[3] === '_disks' ? this._drives().map((d) => d.id).find(Boolean) : asList(this._c[t[3]])[0]);
@@ -442,7 +583,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         const isBin = !!id && /^binary_sensor\./.test(id);
         const empty = !!s && !isBin && EMPTY.test(raw);
         const fault = isBin ? /^(on|true|problem)$/i.test(raw) : BAD.test(raw);
-        const bad = !!s && !empty && (fault || (!isNaN(tp.v) && tp.v >= this._tlim('disk_temp_max', 50)));
+        const bad = !!s && !empty && ((fault && !(modelOf(c).unas && !isBin && /^warning$/i.test(raw))) || (!isNaN(tp.v) && tp.v >= this._tlim('disk_temp_max', 50)));
         return { i, nvme: kind === 'nvme', id, raw, tp, empty, bad, known: !!s };
       });
     }
@@ -456,13 +597,16 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const dn = toMbit(this._num(c.entity_net_down), this._unit(c.entity_net_down, 'kB/s')), up = toMbit(this._num(c.entity_net_up), this._unit(c.entity_net_up, 'kB/s'));
       const drives = this._drives();
       let st;
-      if (s && /^(unavailable|unknown)$/.test(raw)) st = 'unavailable';
+      const uf = modelOf(c).unas ? this._ufKey() : '';
+      if (uf) st = { offline: 'off', unavailable: 'unavailable' }[UF.base(uf)] || (uf === 'restarting' ? 'off' : 'running');
+      else if (s && /^(unavailable|unknown)$/.test(raw)) st = 'unavailable';
       else if (s && /^(off|not_home|offline|down|false)$/.test(raw)) st = 'off';
       else if (!s && c.entity_cpu && isNaN(cpu) && isNaN(vol)) st = 'unavailable';
       else st = 'running';
       const alerts = [];
       if (st === 'running') {
-        if (asList(c.entity_volume).some((id) => { const vs = this._st(id); return vs && BAD.test(String(vs.state)); })) alerts.push(this._t('volume_alert'));
+        if (uf) { const k = this._pool(); if (POOL[k]?.[1] === 'bad') alerts.push(this._t({ problem: 'volume_alert', degraded: 'volume_alert', bad_blocks_risk: 'pool_bad_blocks' }[k] || 'pool_' + k)); }
+        else if (asList(c.entity_volume).some((id) => { const vs = this._st(id); return vs && BAD.test(String(vs.state)); })) alerts.push(this._t('volume_alert'));
         drives.filter((d) => d.bad).forEach((d) => alerts.push(this._t(d.nvme ? 'nvme_alert' : 'drive_alert').replace('{n}', d.i)));
         if (!isNaN(tp.v) && tp.v >= this._tlim('temp_max', 60)) alerts.push(this._t('hot'));
         if (!isNaN(vol) && vol >= Number(c.volume_max)) alerts.push(this._t('volume_full'));
@@ -483,6 +627,52 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       }
       const hot = !isNaN(tp.v) && tp.v >= this._tlim('temp_max', 60);
       return { st, cpu, ram, vol, tp, pw, nd, nu, act, drives, alerts, hot };
+    }
+
+    // UniFi UNAS: state of the device (UniFi states, online / offline, or the REST integrations' « setup » and « update_available »)
+    _ufKey() {
+      const c = this._c, s = this._st(c.entity), ups = asList(c.entity_update).map((id) => this._st(id)), busy = ups.find((u) => u && u.attributes && u.attributes.in_progress);
+      if (!c.entity) { const any = [...asList(c.entity_volume), ...asList(c.entity_volume_used), c.entity_cpu].some((id) => { const e = this._st(id); return e && !/^(unavailable|unknown)$/.test(String(e.state)); }); return any ? (busy ? 'upgrading' : 'connected') : 'unavailable'; }
+      return s && String(s.state).toLowerCase() === 'setup' ? 'provisioning' : UF.key(s, this._st(c.entity_reboot), busy);
+    }
+    // state of the storage: the most serious of the pools, problem sensors (on = problem) and of the scrub sensor
+    _pool() {
+      const c = this._c, kind = (id, scrub) => {
+        const s = this._st(id); if (!s) return 'unavailable';
+        const v = String(s.state).toLowerCase(), bin = id.startsWith('binary_sensor.'), n = v.replace(/[^a-z0-9]/g, '');
+        if (bin && /^(on|off)$/.test(v)) return v === 'off' ? 'healthy' : scrub ? 'scrubbing' : 'problem';
+        return (POOL_RE.find(([, re]) => re.test(n)) || ['unknown'])[0];
+      };
+      const all = [...asList(c.entity_volume).map((id) => kind(id)), ...asList(c.entity_scrub).map((id) => kind(id, true))];
+      return all.length ? Object.keys(POOL).find((k) => all.includes(k)) : '';
+    }
+    _unas(drives, vol) {
+      const c = this._c, r = this._root, card = this._card, key = this._ufKey(), M = modelOf(c), set = (n, on) => card.classList.toggle(n, !!on), low = (id) => { const s = this._st(id); return s ? String(s.state).toLowerCase() : 'unavailable'; };
+      card.classList.add('uf'); UF.show(card, key); UF.led(card, this._st(c.entity_led));
+      set('dead', key === 'disconnected'); set('lit', UF.base(key) === 'offline' && key !== 'disconnected'); set('ink', M.own === 'black');
+      set('fwnew', asList(c.entity_update).some((id) => low(id) === 'on') || low(c.entity) === 'update_available');
+      set('lcdn', c.entity_display && low(c.entity_display) === 'off'); const lcd = r.getElementById('ns-lcd'); if (lcd) { lcd.textContent = isNaN(vol) ? '' : `${Math.round(vol)}%`; r.getElementById('ns-lcdb').setAttribute('width', isNaN(vol) ? 0 : (Math.min(100, Math.max(0, vol)) * .056).toFixed(2)); }
+      if (M.own) [['ns-ru', c.entity_net_up], ['ns-rd', c.entity_net_down]].forEach(([id, e]) => { const g = r.getElementById(id); g.classList.toggle('has', !!this._st(e)); g.querySelector('text').textContent = fmtRate(this._num(e), this._unit(e, ''), window.applianceLocale(this._c, this._hass)).join(' '); });
+      const pool = this._pool(), P = POOL[pool]; set('poolon', pool); set('p-run', P && P[1] === 'run'); set('p-bad', P && P[1] === 'bad');
+      if (P) { card.style.setProperty('--pc', P[0]); r.getElementById('ns-pool').setAttribute('d', P[2]); }
+      const pr = this._num(c.entity_pool_progress), run = !isNaN(pr) && P && P[1] === 'run'; set('noprog', !run);
+      if (run) { r.getElementById('ns-arc').style.strokeDasharray = `${Math.max(0, Math.min(100, pr)).toFixed(1)} 100`; r.getElementById('ns-prog').textContent = `${Math.round(pr)}%`; }
+      if (c.entity_backup_status) {
+        const v = low(c.entity_backup_status), k = /progress|running|pending/.test(v) ? 'running' : /fail|error/.test(v) ? 'failed' : /cancel|stop|abort/.test(v) ? 'cancelled' : /succ|complet|done|finish|^ok$/.test(v) ? 'done' : v === 'idle' ? 'idle' : 'unknown', g = r.querySelector('.bkc');
+        g.style.setProperty('--pc', BACK[k][0]); r.getElementById('ns-back').setAttribute('d', BACK[k][1]);
+      }
+      set('bkon', c.entity_backup_status);
+      const ff = low(c.entity_fan_fault), f = FANS[ff] != null ? ff : ff === 'off' ? 'none' : ff === 'on' ? 'overheat' : 'unknown', fan = r.querySelector('.fanc'); set('fanon', c.entity_fan_fault);
+      fan.setAttribute('class', `fanc f-${f}`); r.getElementById('ns-fan').setAttribute('d', FANS[f]);
+      const say = (id, list) => { r.getElementById(id).textContent = asList(list).map((e) => this._st(e)).filter(Boolean).map((s) => `${s.attributes.friendly_name || s.entity_id}: ${this._hass.formatEntityState ? this._hass.formatEntityState(s) : s.state}`).join(' · '); };
+      say('ns-pt', [...asList(c.entity_volume), ...asList(c.entity_scrub)]); say('ns-bt', c.entity_backup_status); say('ns-ft', c.entity_fan_fault);
+      drives.filter((d) => !d.nvme).forEach((d) => {
+        const warn = !d.bad && !d.empty && d.known && /warn|risk|^check$/i.test(d.raw), gone = !!d.id && (!d.known || /^unavailable$/i.test(d.raw)), nod = gone || (!!d.id && /^unknown$/i.test(d.raw));
+        r.querySelectorAll(`:is(.bay,.bm,.led.dk,.dn)[data-i="${d.i - 1}"]`).forEach((el) => { el.classList.toggle('bad', d.bad); el.classList.toggle('warn', warn); el.classList.toggle('empty', d.empty); el.classList.toggle('nod', nod); el.classList.toggle('gone', gone); });
+      });
+      const mini = r.querySelector('.mini'), scr = mini && r.getElementById('ns-scr').cloneNode(true); // same picture on the screen of the device
+      if (mini) { scr.querySelectorAll('[id]').forEach((e) => e.removeAttribute('id')); mini.replaceChildren(...scr.childNodes); }
+      return key === 'connected' ? '' : key === 'disconnected' ? UF.t(this._lang(), 'offline') : this._t(key);
     }
 
     _render() {
@@ -513,11 +703,12 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         tip.textContent = `${this._t('disk')} ${d.i}${d.known ? ` · ${d.raw}` : ''}${isNaN(d.tp.v) ? '' : ` · ${this._fmt(d.tp.v, 0)} ${d.tp.unit}`}`;
       });
 
-      r.getElementById('nstitle').textContent = c.name || this._t('name');
-      const badge = r.getElementById('nsbadge'); badge.textContent = this._t(st); badge.style.display = c.show_status === false ? 'none' : '';
-      const al = r.getElementById('nsalert'); al.textContent = alerts.join(' · '); al.classList.toggle('on', alerts.length > 0);
-      const upd = this._st(c.entity_update);
-      const info = r.getElementById('nsinfo'); info.textContent = this._t('update'); info.classList.toggle('on', !!upd && upd.state === 'on');
+      const M = modelOf(c), uf = M.unas ? this._unas(drives, vol) : '';
+      r.getElementById('nstitle').textContent = c.name || M.label || this._t('name');
+      const badge = r.getElementById('nsbadge'); badge.textContent = uf || this._t(st); badge.style.display = c.show_status === false ? 'none' : '';
+      const al = r.getElementById('nsalert'); al.textContent = alerts.join(' · '); if (M.unas) al.title = al.textContent; al.classList.toggle('on', alerts.length > 0);
+      const upd = asList(c.entity_update).map((id) => this._st(id)).find((u) => u && u.state === 'on');
+      const info = r.getElementById('nsinfo'); info.textContent = !M.unas ? this._t('update') : upd ? `${this._t('firmware')} ${UF.firmware(upd)[1]}` : ''; info.classList.toggle('on', !!upd && upd.state === 'on');
 
       const freeB = this._freeBytes(asList(c.entity_volume_free));
       const fmtNet = (id) => fmtRate(this._num(id), this._unit(id, ''), window.applianceLocale(this._c, this._hass));
@@ -552,8 +743,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       if (!this._form) {
         this._form = document.createElement('ha-form');
         this._form.addEventListener('value-changed', (e) => {
-          const nb = modelOf(this._c).bays.length; this._c = e.detail.value;
-          if (modelOf(this._c).bays.length !== nb) this._draw(); // nombre de baies différent : le formulaire change
+          const nb = modelOf(this._c).bays.length, un = modelOf(this._c).unas; this._c = e.detail.value;
+          if (modelOf(this._c).bays.length !== nb || modelOf(this._c).unas !== un) this._draw(); // nombre de baies ou type de modèle différent : le formulaire change
           this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true }));
         });
         this.appendChild(this._form);
@@ -576,13 +767,14 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         ...window.applianceTileFields(this._hass),
         { name: 'extra_tiles', selector: { object: {} } },
         ...(window.applianceControlFields || []), // extra_controls (#1027)
-        { name: 'model', selector: { select: { mode: 'dropdown', options: Object.keys(MODELS).map((value) => ({ value, label: tr[`model_${value}`] || value })) } } },
+        { name: 'model', selector: { select: { mode: 'dropdown', options: Object.keys(MODELS).map((value) => ({ value, label: tr[`model_${value}`] || MODELS[value].label || value })) } } },
         ent('entity'), ent('entity_volume', 'sensor', true), ent('entity_volume_used', 'sensor', true), ent('entity_volume_free', 'sensor', true), ent('entity_cpu', 'sensor'), ent('entity_ram', 'sensor'), ent('entity_temp', 'sensor'),
         ent('entity_net_down', 'sensor'), ent('entity_net_up', 'sensor'), ent('entity_uptime', 'sensor'),
         { type: 'grid', name: '', schema: [...Array(modelOf(this._c).bays.length).keys()].map((n) => n + 1).flatMap((i) => [ent(`entity_drive_${i}`, ['sensor', 'binary_sensor']), ent(`entity_drive_${i}_temp`, 'sensor')]) },
         { type: 'grid', name: '', schema: [1, 2].flatMap((i) => [ent(`entity_nvme_${i}`, ['sensor', 'binary_sensor']), ent(`entity_nvme_${i}_temp`, 'sensor')]) },
         ent('entity_parity', 'binary_sensor'), ent('entity_flash', 'binary_sensor'),
-        ent('entity_security', 'binary_sensor'), ent('entity_update', 'update'), ent('entity_power', 'sensor'),
+        ent('entity_security', 'binary_sensor'), ent('entity_update', 'update', modelOf(this._c).unas), ent('entity_power', 'sensor'),
+        ...(modelOf(this._c).unas ? [ent('entity_scrub'), ent('entity_pool_progress', 'sensor'), ent('entity_backup_status', 'sensor'), ent('entity_fan_fault'), ent('entity_led', 'light'), ent('entity_display', 'light'), ent('entity_reboot', 'button')] : []),
         { type: 'grid', name: '', schema: [num('cpu_busy', 10, 100, 1, 60, '%'), num('volume_max', 10, 100, 1, 85, '%'), tnum('temp_max', 30, 100, 1, 60), tnum('disk_temp_max', 30, 80, 1, 50)] },
         window.applianceTempField,
         ...window.applianceActionFields,
@@ -591,8 +783,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
           bool('show_status'), bool('compact', false), bool('show_volume'), bool('show_free'), bool('show_cpu'), bool('show_ram'), bool('show_temp'), bool('show_disks'), bool('show_down'), bool('show_up'), bool('show_uptime'), bool('show_power'), bool('show_parity'), bool('show_flash'), bool('animations'),
         ] },
       ];
+      this._form.computeLabel = (s) => window.applianceEditorLabel(s.name === 'model' ? 'nas_model' : s.name === 'entity_update' && modelOf(this._c).unas ? 'entity_firmware' : s.name, this._hass);
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
-      this._form.computeLabel = (s) => window.applianceEditorLabel(s.name === 'model' ? 'nas_model' : s.name, this._hass);
     }
   }
   customElements.define(TAG + '-editor', ApplianceNasCardEditor);

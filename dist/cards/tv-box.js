@@ -13,7 +13,7 @@
   const TAG = 'appliance-tv-box-card';
   if ((window.__acHasReal||customElements.get.bind(customElements))(TAG)) return;
 
-  const T = {"en":{"name":"TV box","off":"Off","standby":"Standby","idle":"Idle","on":"On","playing":"Playing","paused":"Paused","buffering":"Loading","unavailable":"Unavailable","app":"App","volume":"Volume","power":"Power","muted":"Muted","play":"Play","pause":"Pause","previous":"Previous","source":"Next source","next":"Next","vol_down":"Volume down","vol_up":"Volume up","mute":"Mute","home":"Home"},"cs":{"name":"TV box","off":"Vypnuto","standby":"Pohotovost","idle":"Nečinný","on":"Zapnuto","playing":"Přehrává","paused":"Pozastaveno","buffering":"Načítání","unavailable":"Nedostupné","app":"Aplikace","volume":"Hlasitost","power":"Napájení","muted":"Ztlumeno","play":"Přehrát","pause":"Pauza","previous":"Předchozí","source":"Další zdroj","next":"Další","vol_down":"Zeslabit","vol_up":"Zesílit","mute":"Ztlumit","home":"Domů"},"da":{"name":"TV-boks","off":"Slukket","standby":"Standby","idle":"Inaktiv","on":"Tændt","playing":"Afspiller","paused":"På pause","buffering":"Indlæser","unavailable":"Utilgængelig","app":"App","volume":"Lydstyrke","power":"Tænd/sluk","muted":"Lyd slået fra","play":"Afspil","pause":"Pause","previous":"Forrige","source":"Næste kilde","next":"Næste","vol_down":"Skru ned","vol_up":"Skru op","mute":"Slå lyd fra","home":"Hjem"},"de":{"name":"TV-Box","off":"Aus","standby":"Standby","idle":"Leerlauf","on":"An","playing":"Wiedergabe","paused":"Pausiert","buffering":"Lädt","unavailable":"Nicht verfügbar","app":"App","volume":"Lautstärke","power":"Leistung","muted":"Stumm","play":"Wiedergabe","pause":"Pause","previous":"Zurück","next":"Weiter","vol_down":"Leiser","vol_up":"Lauter","mute":"Stumm","home":"Startseite","source":"Nächste Quelle"},"es":{"name":"Dispositivo de TV","off":"Apagado","standby":"En espera","idle":"Inactivo","on":"Encendido","playing":"Reproduciendo","paused":"En pausa","buffering":"Cargando","unavailable":"No disponible","app":"Aplicación","volume":"Volumen","power":"Potencia","muted":"Silenciado","play":"Reproducir","pause":"Pausa","previous":"Anterior","source":"Fuente siguiente","next":"Siguiente","vol_down":"Bajar volumen","vol_up":"Subir volumen","mute":"Silenciar","home":"Inicio"},"fr":{"name":"Box TV","off":"Éteint","standby":"En veille","idle":"Au repos","on":"Allumée","playing":"Lecture","paused":"En pause","buffering":"Chargement","unavailable":"Indisponible","app":"Appli","volume":"Volume","power":"Puissance","muted":"Muet","play":"Lecture","pause":"Pause","previous":"Précédent","source":"Source suivante","next":"Suivant","vol_down":"Volume −","vol_up":"Volume +","mute":"Muet","home":"Accueil"},"hu":{"name":"TV box","off":"Ki","standby":"Készenlét","idle":"Tétlen","on":"Be","playing":"Lejátszás","paused":"Szüneteltetve","buffering":"Betöltés","unavailable":"Nem elérhető","app":"Alkalmazás","volume":"Hangerő","power":"Teljesítmény","muted":"Némítva","play":"Lejátszás","pause":"Szünet","previous":"Előző","source":"Következő forrás","next":"Következő","vol_down":"Hangerő le","vol_up":"Hangerő fel","mute":"Némítás","home":"Kezdőlap"},"it":{"name":"TV box","off":"Spento","standby":"Standby","idle":"Inattivo","on":"Accesa","playing":"In riproduzione","paused":"In pausa","buffering":"Caricamento","unavailable":"Non disponibile","app":"App","volume":"Volume","power":"Potenza","muted":"Muto","play":"Riproduci","pause":"Pausa","previous":"Precedente","source":"Sorgente successiva","next":"Successivo","vol_down":"Volume −","vol_up":"Volume +","mute":"Muto","home":"Home"},"nb":{"name":"TV-boks","off":"Av","standby":"Hvilemodus","idle":"Inaktiv","on":"På","playing":"Spiller","paused":"Pause","buffering":"Laster","unavailable":"Utilgjengelig","app":"App","volume":"Volum","power":"Effekt","muted":"Dempet","play":"Spill","pause":"Pause","previous":"Forrige","source":"Neste kilde","next":"Neste","vol_down":"Volum ned","vol_up":"Volum opp","mute":"Demp","home":"Hjem"},"nl":{"name":"Tv-box","off":"Uit","standby":"Stand-by","idle":"Inactief","on":"Aan","playing":"Speelt af","paused":"Gepauzeerd","buffering":"Laden","unavailable":"Niet beschikbaar","app":"App","volume":"Volume","power":"Vermogen","muted":"Gedempt","play":"Afspelen","pause":"Pauze","previous":"Vorige","source":"Volgende bron","next":"Volgende","vol_down":"Zachter","vol_up":"Harder","mute":"Dempen","home":"Start"},"pl":{"name":"Dekoder TV","off":"Wył.","standby":"Czuwanie","idle":"Bezczynny","on":"Wł.","playing":"Odtwarzanie","paused":"Wstrzymano","buffering":"Ładowanie","unavailable":"Niedostępny","app":"Aplikacja","volume":"Głośność","power":"Moc","muted":"Wyciszono","play":"Odtwarzaj","pause":"Pauza","previous":"Poprzedni","source":"Następne źródło","next":"Następny","vol_down":"Ciszej","vol_up":"Głośniej","mute":"Wycisz","home":"Ekran główny"},"pt-BR":{"name":"Box de TV","off":"Desligado","standby":"Em espera","idle":"Inativo","on":"Ligado","playing":"Em reprodução","paused":"Em pausa","buffering":"Carregando","unavailable":"Indisponível","app":"Aplicativo","volume":"Volume","power":"Potência","muted":"Sem som","play":"Reproduzir","pause":"Pausa","previous":"Anterior","source":"Fonte seguinte","next":"Seguinte","vol_down":"Diminuir volume","vol_up":"Aumentar volume","mute":"Silenciar","home":"Início"},"pt-PT":{"name":"Box de TV","off":"Desligado","standby":"Em espera","idle":"Inativo","on":"Ligado","playing":"Em reprodução","paused":"Em pausa","buffering":"A carregar","unavailable":"Indisponível","app":"Aplicação","volume":"Volume","power":"Potência","muted":"Sem som","play":"Reproduzir","pause":"Pausa","previous":"Anterior","source":"Fonte seguinte","next":"Seguinte","vol_down":"Diminuir volume","vol_up":"Aumentar volume","mute":"Silenciar","home":"Início"},"ro":{"name":"TV box","off":"Oprit","standby":"Standby","idle":"Inactiv","on":"Pornit","playing":"Redare","paused":"Pauză","buffering":"Se încarcă","unavailable":"Indisponibil","app":"Aplicație","volume":"Volum","power":"Putere","muted":"Fără sunet","play":"Redă","pause":"Pauză","previous":"Anterior","source":"Sursa următoare","next":"Următor","vol_down":"Volum −","vol_up":"Volum +","mute":"Fără sunet","home":"Acasă"},"ru":{"name":"ТВ-приставка","off":"Выключен","standby":"Ожидание","idle":"Простой","on":"Включена","playing":"Воспроизведение","paused":"Пауза","buffering":"Загрузка","unavailable":"Недоступно","app":"Приложение","volume":"Громкость","power":"Мощность","muted":"Без звука","play":"Воспроизвести","pause":"Пауза","previous":"Назад","source":"Следующий источник","next":"Далее","vol_down":"Тише","vol_up":"Громче","mute":"Без звука","home":"Домой"},"sr":{"name":"ТВ уређај","off":"Искључено","standby":"Приправност","idle":"Мировање","on":"Укључено","playing":"Репродукција","paused":"Паузирано","buffering":"Учитавање","unavailable":"Недоступно","app":"Апликација","volume":"Јачина звука","power":"Снага","muted":"Без звука","play":"Пусти","pause":"Пауза","previous":"Претходно","source":"Следећи извор","next":"Следеће","vol_down":"Утишај звук","vol_up":"Појачај звук","mute":"Искључи звук","home":"Почетна"},"sr-Latn":{"name":"TV uređaj","off":"Isključeno","standby":"Pripravnost","idle":"Mirovanje","on":"Uključeno","playing":"Reprodukcija","paused":"Pauzirano","buffering":"Učitavanje","unavailable":"Nedostupno","app":"Aplikacija","volume":"Jačina zvuka","power":"Snaga","muted":"Bez zvuka","play":"Pusti","pause":"Pauza","previous":"Prethodno","source":"Sledeći izvor","next":"Sledeće","vol_down":"Utišaj zvuk","vol_up":"Pojačaj zvuk","mute":"Isključi zvuk","home":"Početna"},"sv":{"name":"TV-box","off":"Av","standby":"Standby","idle":"Inaktiv","on":"På","playing":"Spelar","paused":"Pausad","buffering":"Laddar","unavailable":"Otillgänglig","app":"App","volume":"Volym","power":"Effekt","muted":"Ljud avstängt","play":"Spela","pause":"Paus","previous":"Föregående","source":"Nästa källa","next":"Nästa","vol_down":"Sänk volymen","vol_up":"Höj volymen","mute":"Ljud av","home":"Hem"},"tr":{"name":"TV kutusu","off":"Kapalı","standby":"Beklemede","idle":"Boşta","on":"Açık","playing":"Oynatılıyor","paused":"Duraklatıldı","buffering":"Yükleniyor","unavailable":"Kullanılamıyor","app":"Uygulama","volume":"Ses seviyesi","power":"Güç","muted":"Sessiz","play":"Oynat","pause":"Duraklat","previous":"Önceki","source":"Sonraki kaynak","next":"Sonraki","vol_down":"Sesi kıs","vol_up":"Sesi aç","mute":"Sessiz","home":"Ana ekran"},"uk":{"name":"ТВ-приставка","off":"Вимк.","standby":"Режим очікування","idle":"Очікування","on":"Увімк.","playing":"Відтворюється","paused":"На паузі","buffering":"Завантаження","unavailable":"Недоступно","app":"Застосунок","volume":"Гучність","power":"Живлення","muted":"Звук вимкнено","play":"Відтворити","pause":"Пауза","previous":"Назад","source":"Наступне джерело","next":"Далі","vol_down":"Тихіше","vol_up":"Гучніше","mute":"Вимкнути звук","home":"Головна"}};
+  const T = {"en":{"name":"TV box","off":"Off","standby":"Standby","idle":"Idle","on":"On","playing":"Playing","paused":"Paused","buffering":"Loading","unavailable":"Unavailable","app":"App","volume":"Volume","power":"Power","muted":"Muted","play":"Play","pause":"Pause","previous":"Previous","source":"Next source","next":"Next","vol_down":"Volume down","vol_up":"Volume up","mute":"Mute","home":"Home","unknown":"Unknown","view":"Live view"},"cs":{"name":"TV box","off":"Vypnuto","standby":"Pohotovost","idle":"Nečinný","on":"Zapnuto","playing":"Přehrává","paused":"Pozastaveno","buffering":"Načítání","unavailable":"Nedostupné","app":"Aplikace","volume":"Hlasitost","power":"Napájení","muted":"Ztlumeno","play":"Přehrát","pause":"Pauza","previous":"Předchozí","source":"Další zdroj","next":"Další","vol_down":"Zeslabit","vol_up":"Zesílit","mute":"Ztlumit","home":"Domů","unknown":"Neznámé","view":"Živé zobrazení"},"da":{"name":"TV-boks","off":"Slukket","standby":"Standby","idle":"Inaktiv","on":"Tændt","playing":"Afspiller","paused":"På pause","buffering":"Indlæser","unavailable":"Utilgængelig","app":"App","volume":"Lydstyrke","power":"Tænd/sluk","muted":"Lyd slået fra","play":"Afspil","pause":"Pause","previous":"Forrige","source":"Næste kilde","next":"Næste","vol_down":"Skru ned","vol_up":"Skru op","mute":"Slå lyd fra","home":"Hjem","unknown":"Ukendt","view":"Livevisning"},"de":{"name":"TV-Box","off":"Aus","standby":"Standby","idle":"Leerlauf","on":"An","playing":"Wiedergabe","paused":"Pausiert","buffering":"Lädt","unavailable":"Nicht verfügbar","app":"App","volume":"Lautstärke","power":"Leistung","muted":"Stumm","play":"Wiedergabe","pause":"Pause","previous":"Zurück","next":"Weiter","vol_down":"Leiser","vol_up":"Lauter","mute":"Stumm","home":"Startseite","source":"Nächste Quelle","unknown":"Unbekannt","view":"Live-Ansicht"},"es":{"name":"Dispositivo de TV","off":"Apagado","standby":"En espera","idle":"Inactivo","on":"Encendido","playing":"Reproduciendo","paused":"En pausa","buffering":"Cargando","unavailable":"No disponible","app":"Aplicación","volume":"Volumen","power":"Potencia","muted":"Silenciado","play":"Reproducir","pause":"Pausa","previous":"Anterior","source":"Fuente siguiente","next":"Siguiente","vol_down":"Bajar volumen","vol_up":"Subir volumen","mute":"Silenciar","home":"Inicio","unknown":"Desconocido","view":"Vista en directo"},"fr":{"name":"Box TV","off":"Éteint","standby":"En veille","idle":"Au repos","on":"Allumée","playing":"Lecture","paused":"En pause","buffering":"Chargement","unavailable":"Indisponible","app":"Appli","volume":"Volume","power":"Puissance","muted":"Muet","play":"Lecture","pause":"Pause","previous":"Précédent","source":"Source suivante","next":"Suivant","vol_down":"Volume −","vol_up":"Volume +","mute":"Muet","home":"Accueil","unknown":"Inconnu","view":"Vue en direct"},"hu":{"name":"TV box","off":"Ki","standby":"Készenlét","idle":"Tétlen","on":"Be","playing":"Lejátszás","paused":"Szüneteltetve","buffering":"Betöltés","unavailable":"Nem elérhető","app":"Alkalmazás","volume":"Hangerő","power":"Teljesítmény","muted":"Némítva","play":"Lejátszás","pause":"Szünet","previous":"Előző","source":"Következő forrás","next":"Következő","vol_down":"Hangerő le","vol_up":"Hangerő fel","mute":"Némítás","home":"Kezdőlap","unknown":"Ismeretlen","view":"Élő nézet"},"it":{"name":"TV box","off":"Spento","standby":"Standby","idle":"Inattivo","on":"Accesa","playing":"In riproduzione","paused":"In pausa","buffering":"Caricamento","unavailable":"Non disponibile","app":"App","volume":"Volume","power":"Potenza","muted":"Muto","play":"Riproduci","pause":"Pausa","previous":"Precedente","source":"Sorgente successiva","next":"Successivo","vol_down":"Volume −","vol_up":"Volume +","mute":"Muto","home":"Home","unknown":"Sconosciuto","view":"Vista dal vivo"},"nb":{"name":"TV-boks","off":"Av","standby":"Hvilemodus","idle":"Inaktiv","on":"På","playing":"Spiller","paused":"Pause","buffering":"Laster","unavailable":"Utilgjengelig","app":"App","volume":"Volum","power":"Effekt","muted":"Dempet","play":"Spill","pause":"Pause","previous":"Forrige","source":"Neste kilde","next":"Neste","vol_down":"Volum ned","vol_up":"Volum opp","mute":"Demp","home":"Hjem","unknown":"Ukjent","view":"Direktevisning"},"nl":{"name":"Tv-box","off":"Uit","standby":"Stand-by","idle":"Inactief","on":"Aan","playing":"Speelt af","paused":"Gepauzeerd","buffering":"Laden","unavailable":"Niet beschikbaar","app":"App","volume":"Volume","power":"Vermogen","muted":"Gedempt","play":"Afspelen","pause":"Pauze","previous":"Vorige","source":"Volgende bron","next":"Volgende","vol_down":"Zachter","vol_up":"Harder","mute":"Dempen","home":"Start","unknown":"Onbekend","view":"Liveweergave"},"pl":{"name":"Dekoder TV","off":"Wył.","standby":"Czuwanie","idle":"Bezczynny","on":"Wł.","playing":"Odtwarzanie","paused":"Wstrzymano","buffering":"Ładowanie","unavailable":"Niedostępny","app":"Aplikacja","volume":"Głośność","power":"Moc","muted":"Wyciszono","play":"Odtwarzaj","pause":"Pauza","previous":"Poprzedni","source":"Następne źródło","next":"Następny","vol_down":"Ciszej","vol_up":"Głośniej","mute":"Wycisz","home":"Ekran główny","unknown":"Nieznany","view":"Widok na żywo"},"pt-BR":{"name":"Box de TV","off":"Desligado","standby":"Em espera","idle":"Inativo","on":"Ligado","playing":"Em reprodução","paused":"Em pausa","buffering":"Carregando","unavailable":"Indisponível","app":"Aplicativo","volume":"Volume","power":"Potência","muted":"Sem som","play":"Reproduzir","pause":"Pausa","previous":"Anterior","source":"Fonte seguinte","next":"Seguinte","vol_down":"Diminuir volume","vol_up":"Aumentar volume","mute":"Silenciar","home":"Início","unknown":"Desconhecido","view":"Visualização ao vivo"},"pt-PT":{"name":"Box de TV","off":"Desligado","standby":"Em espera","idle":"Inativo","on":"Ligado","playing":"Em reprodução","paused":"Em pausa","buffering":"A carregar","unavailable":"Indisponível","app":"Aplicação","volume":"Volume","power":"Potência","muted":"Sem som","play":"Reproduzir","pause":"Pausa","previous":"Anterior","source":"Fonte seguinte","next":"Seguinte","vol_down":"Diminuir volume","vol_up":"Aumentar volume","mute":"Silenciar","home":"Início","unknown":"Desconhecido","view":"Vista em direto"},"ro":{"name":"TV box","off":"Oprit","standby":"Standby","idle":"Inactiv","on":"Pornit","playing":"Redare","paused":"Pauză","buffering":"Se încarcă","unavailable":"Indisponibil","app":"Aplicație","volume":"Volum","power":"Putere","muted":"Fără sunet","play":"Redă","pause":"Pauză","previous":"Anterior","source":"Sursa următoare","next":"Următor","vol_down":"Volum −","vol_up":"Volum +","mute":"Fără sunet","home":"Acasă","unknown":"Necunoscut","view":"Vizualizare live"},"ru":{"name":"ТВ-приставка","off":"Выключен","standby":"Ожидание","idle":"Простой","on":"Включена","playing":"Воспроизведение","paused":"Пауза","buffering":"Загрузка","unavailable":"Недоступно","app":"Приложение","volume":"Громкость","power":"Мощность","muted":"Без звука","play":"Воспроизвести","pause":"Пауза","previous":"Назад","source":"Следующий источник","next":"Далее","vol_down":"Тише","vol_up":"Громче","mute":"Без звука","home":"Домой","unknown":"Неизвестно","view":"Просмотр в реальном времени"},"sr":{"name":"ТВ уређај","off":"Искључено","standby":"Приправност","idle":"Мировање","on":"Укључено","playing":"Репродукција","paused":"Паузирано","buffering":"Учитавање","unavailable":"Недоступно","app":"Апликација","volume":"Јачина звука","power":"Снага","muted":"Без звука","play":"Пусти","pause":"Пауза","previous":"Претходно","source":"Следећи извор","next":"Следеће","vol_down":"Утишај звук","vol_up":"Појачај звук","mute":"Искључи звук","home":"Почетна","unknown":"Непознато","view":"Приказ уживо"},"sr-Latn":{"name":"TV uređaj","off":"Isključeno","standby":"Pripravnost","idle":"Mirovanje","on":"Uključeno","playing":"Reprodukcija","paused":"Pauzirano","buffering":"Učitavanje","unavailable":"Nedostupno","app":"Aplikacija","volume":"Jačina zvuka","power":"Snaga","muted":"Bez zvuka","play":"Pusti","pause":"Pauza","previous":"Prethodno","source":"Sledeći izvor","next":"Sledeće","vol_down":"Utišaj zvuk","vol_up":"Pojačaj zvuk","mute":"Isključi zvuk","home":"Početna","unknown":"Nepoznato","view":"Prikaz uživo"},"sv":{"name":"TV-box","off":"Av","standby":"Standby","idle":"Inaktiv","on":"På","playing":"Spelar","paused":"Pausad","buffering":"Laddar","unavailable":"Otillgänglig","app":"App","volume":"Volym","power":"Effekt","muted":"Ljud avstängt","play":"Spela","pause":"Paus","previous":"Föregående","source":"Nästa källa","next":"Nästa","vol_down":"Sänk volymen","vol_up":"Höj volymen","mute":"Ljud av","home":"Hem","unknown":"Okänd","view":"Livevy"},"tr":{"name":"TV kutusu","off":"Kapalı","standby":"Beklemede","idle":"Boşta","on":"Açık","playing":"Oynatılıyor","paused":"Duraklatıldı","buffering":"Yükleniyor","unavailable":"Kullanılamıyor","app":"Uygulama","volume":"Ses seviyesi","power":"Güç","muted":"Sessiz","play":"Oynat","pause":"Duraklat","previous":"Önceki","source":"Sonraki kaynak","next":"Sonraki","vol_down":"Sesi kıs","vol_up":"Sesi aç","mute":"Sessiz","home":"Ana ekran","unknown":"Bilinmiyor","view":"Canlı görünüm"},"uk":{"name":"ТВ-приставка","off":"Вимк.","standby":"Режим очікування","idle":"Очікування","on":"Увімк.","playing":"Відтворюється","paused":"На паузі","buffering":"Завантаження","unavailable":"Недоступно","app":"Застосунок","volume":"Гучність","power":"Живлення","muted":"Звук вимкнено","play":"Відтворити","pause":"Пауза","previous":"Назад","source":"Наступне джерело","next":"Далі","vol_down":"Тихіше","vol_up":"Гучніше","mute":"Вимкнути звук","home":"Головна","unknown":"Невідомо","view":"Перегляд наживо"}};
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
   /* Chaque modèle : photo, position dans le dessin (x, y, w, h), couleur d'accent, point d'émission des ondes,
@@ -79,9 +79,23 @@
       label: 'Google TV', img: window.__acImg("tv-box",11), box: [186, 104, 108, 68], accent: '#4285f4', wave: [240, 114],
       led: '',
     },
+    // unifi_viewport: UniFi Protect Viewport (157 x 52 x 37 mm), drawn from the front. No media_player: `entity` is the select or the
+    // sensor that holds the name of the live view. Its light bar sits on the lower end, so only its glow shows below the body.
+    unifi_viewport: {
+      label: 'UniFi Viewport', view: true, box: [217.5, 12, 51, 154], wave: [208, 89], accent: '#4a9bff',
+      art: `<defs>
+        <linearGradient id="tv-vb" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#101112"/><stop offset=".035" stop-color="#2b2c2e"/><stop offset=".12" stop-color="#37383a"/><stop offset=".3" stop-color="#303133"/><stop offset=".72" stop-color="#2a2b2d"/><stop offset=".9" stop-color="#333436"/><stop offset=".97" stop-color="#232426"/><stop offset="1" stop-color="#0d0e0f"/></linearGradient>
+        <linearGradient id="tv-vd" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".02" stop-color="#fff" stop-opacity=".07"/><stop offset=".5" stop-color="#000" stop-opacity=".06"/><stop offset=".93" stop-color="#000" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></linearGradient>
+       </defs>
+       <g class="photo" id="tvbody"><path id="tv-vp" d="M222.6 12 H263.4 Q265.4 12 266 14 Q268.5 22.5 268.5 32 V147 Q268.5 156 266 164 Q265.4 166 263.4 166 H222.6 Q220.6 166 220 164 Q217.5 156 217.5 147 V32 Q217.5 22.5 220 14 Q220.6 12 222.6 12Z" fill="url(#tv-vb)" stroke="#565a5f" stroke-width=".5"/>
+        <path d="M222.6 12 H263.4 Q265.4 12 266 14 Q268.5 22.5 268.5 32 V147 Q268.5 156 266 164 Q265.4 166 263.4 166 H222.6 Q220.6 166 220 164 Q217.5 156 217.5 147 V32 Q217.5 22.5 220 14 Q220.6 12 222.6 12Z" fill="url(#tv-vd)"/>
+        <path d="M217.6 32.3 H268.4" stroke="#0a0a0b" stroke-width=".9"/><path d="M218 33.1 H268" stroke="#fff" stroke-opacity=".13" stroke-width=".5"/>
+        <path d="M223 12.6 H263" stroke="#fff" stroke-opacity=".28" stroke-width=".6"/></g>`,
+      led: '<ellipse class="halo" cx="243" cy="168.5" rx="25" ry="5" fill="url(#tv-halo)"/>',
+    },
   };
   const BTN_KEYS = ['power', 'home', 'prev', 'play_pause', 'next', 'source', 'vol_down', 'mute', 'vol_up'];
-  const ALIAS = { firetvstickgen1: 'fire_tv_stick_gen1', firetvgen1: 'fire_tv_stick_gen1', firetv: 'fire_tv_stick', firetvstick: 'fire_tv_stick', amazonfiretv: 'fire_tv_stick', orange: 'orange_tv', orangetv: 'orange_tv', kaon: 'orange_tv', shield: 'shield_tv_pro', appletv: 'apple_tv_4k', appletv4k: 'apple_tv_4k', apple: 'apple_tv_4k', shieldtvpro: 'shield_tv_pro', xiaomi: 'xiaomi_tv_box_s', xiaomitvboxs: 'xiaomi_tv_box_s', mibox: 'xiaomi_tv_box_s', freebox: 'freebox_pop', freeboxpop: 'freebox_pop', devialet: 'freebox_devialet', freeboxdevialet: 'freebox_devialet', playerdevialet: 'freebox_devialet', freeboxplayerdevialet: 'freebox_devialet', delta: 'freebox_devialet', freeboxdelta: 'freebox_devialet', playerdelta: 'freebox_devialet', revolution: 'freebox_revolution', freeboxrevolution: 'freebox_revolution', playerrevolution: 'freebox_revolution', freeboxplayerrevolution: 'freebox_revolution', playerpop: 'freebox_pop', googletv: 'google_tv', chromecastgoogletv: 'google_tv', chromecast3: 'chromecast', chromecastgen3: 'chromecast', googletvstreamer: 'google_tv_streamer', tvstreamer: 'google_tv_streamer' };
+  const ALIAS = { viewport: 'unifi_viewport', ufpviewport: 'unifi_viewport', firetvstickgen1: 'fire_tv_stick_gen1', firetvgen1: 'fire_tv_stick_gen1', firetv: 'fire_tv_stick', firetvstick: 'fire_tv_stick', amazonfiretv: 'fire_tv_stick', orange: 'orange_tv', orangetv: 'orange_tv', kaon: 'orange_tv', shield: 'shield_tv_pro', appletv: 'apple_tv_4k', appletv4k: 'apple_tv_4k', apple: 'apple_tv_4k', shieldtvpro: 'shield_tv_pro', xiaomi: 'xiaomi_tv_box_s', xiaomitvboxs: 'xiaomi_tv_box_s', mibox: 'xiaomi_tv_box_s', freebox: 'freebox_pop', freeboxpop: 'freebox_pop', devialet: 'freebox_devialet', freeboxdevialet: 'freebox_devialet', playerdevialet: 'freebox_devialet', freeboxplayerdevialet: 'freebox_devialet', delta: 'freebox_devialet', freeboxdelta: 'freebox_devialet', playerdelta: 'freebox_devialet', revolution: 'freebox_revolution', freeboxrevolution: 'freebox_revolution', playerrevolution: 'freebox_revolution', freeboxplayerrevolution: 'freebox_revolution', playerpop: 'freebox_pop', googletv: 'google_tv', chromecastgoogletv: 'google_tv', chromecast3: 'chromecast', chromecastgen3: 'chromecast', googletvstreamer: 'google_tv_streamer', tvstreamer: 'google_tv_streamer' };
   const modelKey = (m) => { const k = String(m || '').toLowerCase(); if (MODELS[k]) return k; const n = k.replace(/[^a-z0-9]/g, ''); return ALIAS[n] || 'shield_tv_pro'; };
 
   const CSS = `
@@ -189,6 +203,15 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
 @keyframes tvhalo{50%{opacity:.5}}
 .noanim *{animation:none!important;transition:none!important}
 
+/* ---- live view of a UniFi Viewport ---- */
+.vw,.vx,.vq{opacity:0}.view.on .vw,.view.unavailable .vx,.view.unknown .vq{opacity:1}
+.view.on .ma{opacity:1}.view .mt{font-size:13px}.view .ma{font-size:9px}.view .aur,.view .sby{opacity:0!important}
+.view.unknown .photo{filter:brightness(.8)}.view .photo{pointer-events:none}
+.view .dot0{fill:#fff;fill-opacity:.38}.view .dot1{fill:var(--acc)}
+
+/* small: the name of the view grows on the screen instead of taking a tile */
+.view .head{flex-wrap:nowrap}.view .title{min-width:0}.view .badge{overflow:hidden;text-overflow:ellipsis}.compact.view .tiles .tile[data-k=app],.compact.view .ma{display:none}.compact.view .mt{font-size:19px}
+
 /* ---- compact : petits emplacements fixes ; l'illustration prend la hauteur restante (même règles que les autres cartes) ---- */
 ha-card.compact{display:flex;flex-direction:column;padding:6px}
 .compact .head{flex:none;gap:4px}
@@ -204,6 +227,20 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 .compact .ctrls button{width:21px;height:21px;--mdc-icon-size:13px}
 .compact .ctrls button.main{width:24px;height:24px;--mdc-icon-size:15px}
 `;
+
+  // live view of a UniFi Viewport: four quiet camera pictures, and the marks for a lost or unknown view
+  const VIEW = `<g class="vw"><rect x="10" y="10" width="87.4" height="49" fill="#33485c"/><path d="M10 44 H97.4 V59 H10Z" fill="#46525c"/><path d="M22 44 V29 L38 19 L54 29 V44Z" fill="#6d7f8e"/><rect x="33" y="32" width="10" height="12" fill="#2a3844"/><path d="M62 59 L69 44 H77 L92 59Z" fill="#5b6872"/>
+   <rect x="98.6" y="10" width="87.4" height="49" fill="#2f5260"/><path d="M98.6 41 Q120 33 143 41 T186 39 V59 H98.6Z" fill="#3f6b52"/><circle cx="162" cy="31" r="9" fill="#4f8263"/><rect x="160.8" y="37" width="2.4" height="9" fill="#30463a"/>
+   <rect x="10" y="60.2" width="87.4" height="48.8" fill="#4a4653"/><path d="M10 98 H97.4 V109 H10Z" fill="#5d5866"/><rect x="40" y="70" width="17" height="28" fill="#7a7486"/><circle cx="53.4" cy="85" r="1.1" fill="#d8d3e2"/>
+   <rect x="98.6" y="60.2" width="87.4" height="48.8" fill="#3a4a63"/><path d="M98.6 109 L128 82 H158 L186 109Z" fill="#4d5e78"/><path d="M128 60.2 V82 M158 60.2 V82" stroke="#50627e" stroke-width="1.2"/><path d="M10 74 H186 V109 H10Z" fill="#05080c" fill-opacity=".5"/></g>
+  <g class="vx" fill="none" stroke="#9aa3ab" stroke-width="3" stroke-linecap="round"><rect x="66" y="32" width="64" height="40" rx="6" stroke-dasharray="6 6"/><path d="M88 43 l20 18 M108 43 l-20 18"/></g>
+  <g class="vq"><rect x="66" y="32" width="64" height="40" rx="6" fill="none" stroke="#ffd34d" stroke-width="3" stroke-dasharray="1 6" stroke-linecap="round"/><text x="98" y="63" text-anchor="middle" fill="#ffd34d" font-size="30" font-weight="700" font-family="Roboto,Arial,sans-serif" text-rendering="geometricPrecision">?</text></g>
+  <g id="tvdots"></g>`;
+  // SSH access of the Viewport, under the screen: a small terminal, lit, dark, crossed out or asked for
+  const SSH = (v) => {
+    const on = v === 'on', off = v === 'off', bad = v === 'unavailable', col = on ? '#4cd07d' : off ? '#8b949c' : bad ? '#9aa3ab' : '#ffd34d';
+    return `<g data-s="${on ? 'on' : off ? 'off' : bad ? 'unavailable' : 'unknown'}"><rect x="12" y="128" width="52" height="36" rx="5" fill="${on ? '#123524' : '#1c2126'}" stroke="${col}" stroke-width="2.4"${on || off ? '' : ' stroke-dasharray="4 4"'}/>${on || off ? `<path d="M20 137 l6 5 l-6 5" fill="none" stroke="${col}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>${on ? `<path d="M31 147 h9" stroke="${col}" stroke-width="2.6" stroke-linecap="round"/>` : `<path d="M16 160 L60 132" stroke="${col}" stroke-width="2.4" stroke-linecap="round"/>`}` : bad ? `<path d="M20 137 l9 9 m0 -9 l-9 9" stroke="${col}" stroke-width="2.6" stroke-linecap="round"/>` : `<text x="24" y="149" text-anchor="middle" font-size="16" font-weight="700" fill="${col}" font-family="Roboto,Arial,sans-serif" text-rendering="geometricPrecision">?</text>`}<text x="47" y="159" text-anchor="middle" font-size="9.5" font-weight="700" fill="${col}" font-family="Roboto,Arial,sans-serif" text-rendering="geometricPrecision">SSH</text></g>`;
+  };
 
   // icônes de lecture dessinées (pause, logo par défaut)
   const SVG = (label, m) => {
@@ -225,7 +262,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
  <g clip-path="url(#tv-scr)">
   <g class="aur" filter="url(#tv-blur2)"><ellipse class="a1" cx="50" cy="40" rx="50" ry="26"/><ellipse class="a2" cx="140" cy="80" rx="55" ry="28"/><ellipse class="a3" cx="100" cy="30" rx="40" ry="22"/></g>
   <image class="art" id="tvart" x="10" y="10" width="176" height="99" preserveAspectRatio="xMidYMid slice"/>
-  <rect class="shade" x="10" y="10" width="176" height="99" fill="url(#tv-shade)"/>
+  <rect class="shade" x="10" y="10" width="176" height="99" fill="url(#tv-shade)"/>${m.view ? `
+  ${VIEW}` : ''}
   <text class="app" id="tvapp" x="18" y="22"></text>
   <text class="mt" id="tvmt" x="18" y="88"></text>
   <text class="ma" id="tvma" x="18" y="98"></text>
@@ -242,8 +280,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
  <!-- box -->
  <ellipse class="shadow" cx="${bx + bw / 2}" cy="${by + bh - 1}" rx="${bw * 0.48}" ry="5" fill="url(#tv-shadow)"/>
  <g class="waves"><path d="M${wx} ${wy - 6} q-5 6 0 12"/><path d="M${wx - 5} ${wy - 10} q-8 10 0 20"/><path d="M${wx - 10} ${wy - 14} q-11 14 0 28"/></g>
- <image class="photo" href="${m.img}" x="${bx}" y="${by}" width="${bw}" height="${bh}"/>
- ${m.led}
+ ${m.art || `<image class="photo" href="${m.img}" x="${bx}" y="${by}" width="${bw}" height="${bh}"/>`}
+ ${m.led}${m.view ? '<g id="tvssh"></g>' : ''}
 </svg>`;
   };
 
@@ -315,6 +353,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const s = this._st(this._c.entity);
       if (!s) return 'unavailable';
       const raw = String(s.state).toLowerCase();
+      if (this._model && this._model.view) return ['unavailable', 'unknown'].includes(raw) ? raw : 'on'; // the state is the name of the live view
       if (raw === 'unknown') return 'unavailable';
       return ['off', 'standby', 'idle', 'on', 'playing', 'paused', 'buffering', 'unavailable'].includes(raw) ? raw : 'on';
     }
@@ -363,6 +402,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     _cmd(k) {
       const hass = this._hass, c = this._c, id = c.entity, s = this._st(id); if (!s) return;
       const a = s.attributes || {}, sf = Number(a.supported_features), step = Number(c.volume_step) || 0.05;
+      if (this._model.view) return hass.callService(id.split('.')[0], k === 'prev' ? 'select_previous' : 'select_next', { entity_id: id, cycle: true });
       const call = (svc, data = {}) => hass.callService('media_player', svc, { entity_id: id, ...data });
       const off = ['off', 'standby', 'unavailable'].includes(String(s.state).toLowerCase());
       if (k === 'power') {
@@ -390,19 +430,26 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       if (!this._built || this._model !== MODELS[modelKey(this._c.model)]) this._build();
       const c = this._c, r = this._root, card = this._card, s = this._st(c.entity), a = (s && s.attributes) || {};
       const st = this._state(), m = this._model;
-      const live = !['off', 'standby', 'unavailable'].includes(st);
+      const live = !['off', 'standby', 'unavailable', 'unknown'].includes(st);
       const pic = c.show_artwork !== false && live ? a.entity_picture_local || a.entity_picture || '' : '';
       const art = r.getElementById('tvart');
       if (pic !== this._lastPic) { this._lastPic = pic; card.classList.remove('artok'); if (pic) art.setAttribute('href', pic); else art.removeAttribute('href'); this._ambient(pic); }
-      card.className = `${st}${pic ? ' hasart' : ' noart'}${card.classList.contains('artok') ? ' artok' : ''}${card.classList.contains('hasdur') ? ' hasdur' : ''}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}`;
+      card.className = `${st}${pic ? ' hasart' : ' noart'}${card.classList.contains('artok') ? ' artok' : ''}${card.classList.contains('hasdur') ? ' hasdur' : ''}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}${m.view ? ' view' : ''}`;
       if (!pic) card.style.setProperty('--amb', m.accent);
 
-      const app = a.app_name || a.source || '';
-      const title = a.media_title || (live ? app || m.label : '');
-      const sub = [a.media_series_title, a.media_artist, a.media_album_name].filter(Boolean).join(' · ');
+      // Viewport: name of the live view and its place in the list of the select
+      const views = m.view && Array.isArray(a.options) ? a.options : [], at = m.view && live ? views.indexOf(s.state) : -1;
+      const app = m.view ? '' : a.app_name || a.source || '';
+      const title = m.view ? (live ? s.state : '') : a.media_title || (live ? app || m.label : '');
+      const sub = m.view ? (at < 0 ? '' : `${at + 1} / ${views.length}`) : [a.media_series_title, a.media_artist, a.media_album_name].filter(Boolean).join(' · ');
+      if (m.view) {
+        const n = views.length, w = Math.min(12, 120 / (n || 1));
+        r.getElementById('tvdots').innerHTML = at < 0 || n < 2 ? '' : views.map((_, i) => `<circle class="dot${i === at ? 1 : 0}" cx="${(176 - (n - 1 - i) * w).toFixed(1)}" cy="20" r="${(i === at ? w * .34 : w * .24).toFixed(1)}"/>`).join('');
+        r.getElementById('tvssh').innerHTML = c.entity_ssh ? SSH(String((this._st(c.entity_ssh) || {}).state || 'unavailable')) : '';
+      }
       const cut = (t, n) => (t.length > n ? t.slice(0, n - 1) + '…' : t);
       r.getElementById('tvapp').textContent = c.show_app === false ? '' : cut(String(app).toUpperCase(), 30);
-      r.getElementById('tvmt').textContent = cut(String(title), 30);
+      r.getElementById('tvmt').textContent = cut(String(title), m.view ? 24 : 30);
       r.getElementById('tvma').textContent = cut(String(sub), 42);
       this._progress();
 
@@ -429,26 +476,26 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         ['vol_down', 'mdi:volume-minus', 'vol_down', null, volOk],
         ['mute', muted ? 'mdi:volume-off' : 'mdi:volume-high', 'mute', muted, has(8)],
         ['vol_up', 'mdi:volume-plus', 'vol_up', null, volOk],
-      ].filter((b) => b[4] && c[`show_btn_${b[0]}`] !== false); // case décochée dans l'éditeur : bouton masqué
+      ].map((b) => (m.view ? [...b.slice(0, 4), /^(prev|next)$/.test(b[0]) && /^(input_)?select\./.test(c.entity)] : b)).filter((b) => b[4] && c[`show_btn_${b[0]}`] !== false); // case décochée dans l'éditeur : bouton masqué
       const sig = btns.map((b) => b.join('|')).join(';') + st;
       if (ctr._sig !== sig) {
         ctr._sig = sig;
         ctr.innerHTML = btns.map(([k, icon, lbl, on, , cls]) => {
-          const dis = st === 'unavailable' || (!live && k !== 'power');
+          const dis = st === 'unavailable' || (m.view && views.length < 2) || (!live && k !== 'power');
           return `<button class="${cls || ''}${on ? ' on' : ''}" data-k="${k}" title="${esc(this._t(lbl))}" aria-label="${esc(this._t(lbl))}"${dis ? ' disabled' : ''}><ha-icon icon="${icon}"></ha-icon></button>`;
         }).join('');
       }
 
       const pw = this._num(c.entity_power), pu = (this._st(c.entity_power)?.attributes || {}).unit_of_measurement || 'W';
       const V = {
-        app: [!!s && !!app && c.show_app !== false, cut(String(app), 22), ''],
+        app: m.view ? [!!s && c.show_app !== false, live ? cut(s.state, 22) : '--', ''] : [!!s && !!app && c.show_app !== false, cut(String(app), 22), ''],
         volume: [!!s && a.volume_level != null && c.show_volume !== false, muted ? '🔇' : this._fmt(vol * 100, 0), muted ? '' : '%'],
         power: [!!c.entity_power && c.show_power !== false, this._fmt(pw, pw < 10 ? 1 : 0), pu],
       };
       Object.entries(V).forEach(([k, [show, val, unit]]) => {
         const el = r.querySelector(`.tile[data-k="${k}"]`);
         el.classList.toggle('hide', !show);
-        el.querySelector('.lbl').textContent = this._l(k);
+        el.querySelector('.lbl').textContent = this._l(m.view && k === 'app' ? 'view' : k);
         const small = document.createElement('small'); small.textContent = unit;
         el.querySelector('.v').replaceChildren(String(val), small);
       });
@@ -469,6 +516,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         });
         this.appendChild(this._form);
       }
+      const view = (MODELS[modelKey(this._c.model)] || {}).view;
       const ent = (name, domain) => ({ name, selector: { entity: domain ? { domain } : {} } });
       const bool = (name, def = true) => ({ name, selector: { boolean: {} }, default: def });
       this._form.hass = this._hass;
@@ -483,7 +531,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         ...window.applianceTileFields(this._hass),
         { name: 'extra_tiles', selector: { object: {} } },
         ...(window.applianceControlFields || []), // extra_controls (#1027)
-        ent('entity', 'media_player'), ent('entity_remote', 'remote'), ent('entity_power', 'sensor'),
+        ent('entity', view ? ['select', 'sensor'] : 'media_player'), ...(view ? [ent('entity_ssh', ['switch', 'binary_sensor'])] : [ent('entity_remote', 'remote')]), ent('entity_power', 'sensor'),
         { name: 'volume_step', default: 0.05, selector: { number: { min: 0.01, max: 0.2, step: 0.01, mode: 'box' } } },
         ...window.applianceActionFields,
         window.applianceLanguageField(T),

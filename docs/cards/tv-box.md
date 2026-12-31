@@ -10,6 +10,8 @@ A floating screen sits next to the box: the artwork of what is playing with a sl
 
 Remote buttons (only those the entity supports): power, home (with `entity_remote`), previous, play / pause, next, **source** (next source of the `source_list`, e.g. HDMI 1 → HDMI 2, when the integration supports `select_source`), volume −, mute, volume +. With **Android TV Remote**, set `entity_remote`: turning on goes through the remote entity, which is more reliable.
 
+**UniFi Viewport** (`unifi_viewport`, drawn): it has no media player, so `entity` is the `select` (or, for a user without write access, the `sensor`) that holds the name of its live view. The screen shows that name, its place in the list and a dot for each view; previous and next change the view of a `select`. An unknown view gives a yellow question mark, an unavailable Viewport a grey cross and no light. `entity_ssh` (`switch` or `binary_sensor`) adds a small terminal: green when SSH is on, struck out when it is off. Uptime, link speed and Wi-Fi signal are off by default in Home Assistant; add them with `extra_tiles`. Works with [UniFi Protect](https://www.home-assistant.io/integrations/unifiprotect/).
+
 ## Options
 
 `device`: choose the device (or several) and the card finds the entities by itself: `entity_power`, `entity`, `entity_remote`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
@@ -56,6 +58,13 @@ type: custom:appliance-tv-box-card
 model: google_tv
 entity: media_player.google_tv
 entity_remote: remote.google_tv
+```
+
+```yaml
+type: custom:appliance-tv-box-card
+model: unifi_viewport
+entity: select.office_viewport_liveview
+entity_ssh: switch.office_viewport_ssh_enabled
 ```
 
 

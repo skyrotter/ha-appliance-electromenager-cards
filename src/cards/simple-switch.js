@@ -61,6 +61,25 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 @keyframes sspulse{to{opacity:.25}}
 `;
 
+  /* Ring Outdoor Smart Plug (two sockets: entity and entity_2) and low-voltage transformer of Ring Smart Lighting (model: ring_…) */
+  const RK = window.applianceRing || { css: '', models: () => [], finish: () => [], fields: () => [], label: (n) => n }; // card-helpers périmé (cache)
+  const g = (id, x1, y1, x2, y2, ...st) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${st.map(([p, k]) => `<stop offset="${p}" stop-color="${k}"/>`).join('')}</linearGradient>`;
+  // both straight from the front, 1 unit = 1 mm of the data sheets: Smart Lighting Transformer (20 x 15.2 x 7.1 cm), Outdoor Smart Plug (8 x 12.5 x 5 cm)
+  const TRAFO = (F, S) => `<defs>${g('rkfr', -100, 0, 100, 0, [0, '#39393b'], [.05, '#29292a'], [.5, '#2b2b2c'], [.57, '#1f1f20'], [.61, '#0f0f10'], [.645, '#171718'], [.668, '#505052'], [.7, '#1d1d1e'], [.73, '#111112'], [.765, '#343436'], [.8, '#29292a'], [.96, '#2b2b2c'], [1, '#19191a'])}${g('rkvt', 0, -76, 0, 76, [0, '#ffffff'], [.16, '#808080'], [1, '#000000'])}<filter id="rks1" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter><filter id="rks2" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.6"/></filter><clipPath id="rkfc"><rect x="-98.4" y="-74.4" width="196.8" height="148.8" rx="15.6"/></clipPath></defs>
+      <g transform="translate(121 98) scale(.985)"><rect x="-96" y="-68" width="192" height="152" rx="16" fill="#000" opacity=".4" filter="url(#rks1)"/><rect x="-100" y="-76" width="200" height="152" rx="17" fill="#101011" stroke="#4a4a4c" stroke-width=".7"/><g clip-path="url(#rkfc)"><rect x="-100" y="-76" width="200" height="152" fill="url(#rkfr)"/><rect x="-100" y="-76" width="200" height="152" fill="url(#rkvt)" opacity=".09"/><path d="M34 80V28H102V80Z" fill="#2e2e2f" opacity=".5"/><path d="M34 80V30Q34 28 36 28H102" fill="none" stroke="#000" stroke-width="1.6"/><path d="M35.7 80V31.4Q35.7 29.8 37.3 29.8H102" fill="none" stroke="#6e6e70" stroke-width=".8"/></g><rect x="-98" y="-74" width="196" height="148" rx="15.4" fill="none" stroke="#77777a" stroke-width=".9" opacity=".8"/>${S.logo('#adadaf', 'translate(-86 -50) scale(1.24)', 1.25)}
+      <g class="rk" role="button" tabindex="0" transform="translate(76 -49)"><circle r="19" fill="transparent"/><circle class="rk-aura" r="12.4" filter="url(#rks2)"/><circle r="12.4" fill="none" stroke="#0b0b0c" stroke-width="5"/><circle class="rk-rim" r="12.4"/></g></g>`;
+  const PLUG = (F, S) => `<defs>${g('rkbd', -40, 0, 40, 0, [0, '#1b1b1c'], [.035, '#5b5b5d'], [.075, '#343436'], [.12, '#262627'], [.125, '#303031'], [.5, '#343435'], [.875, '#2e2e2f'], [.88, '#252526'], [.93, '#39393b'], [.965, '#58585a'], [1, '#161617'])}${g('rkcb', -4.6, 0, 4.6, 0, [0, '#161617'], [.25, '#4a4a4c'], [.5, '#2a2a2b'], [1, '#0d0d0e'])}${g('rkcf', 0, -100, 0, -84, [0, '#000'], [1, '#fff'])}<filter id="rks1" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4.4"/></filter><filter id="rks2" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2"/></filter><mask id="rkcm" maskUnits="userSpaceOnUse" x="-20" y="-100" width="40" height="50"><rect x="-20" y="-100" width="40" height="50" fill="url(#rkcf)"/></mask></defs>
+      <g transform="translate(120 118) scale(1.18)"><rect x="-37" y="-56" width="74" height="124" rx="6" fill="#000" opacity=".42" filter="url(#rks1)"/><g mask="url(#rkcm)"><rect x="-4.6" y="-100" width="9.2" height="24" fill="url(#rkcb)"/></g>
+      <path d="M-15 -62V-64.4A5.4 5.4 0 0 1 -9.6 -69.8H9.6A5.4 5.4 0 0 1 15 -64.4V-62Z" fill="#202021" stroke="#5a5a5d" stroke-width=".6"/>${[-9.6, 9.6].map((x) => `<circle cx="${x}" cy="-64.4" r="2.5" fill="var(--ha-card-background,var(--card-background-color,#1c1c1c))" stroke="#0a0a0a" stroke-width="1"/>`).join('')}<path d="M-6.8 -62L-5.6 -69H5.6L6.8 -62Z" fill="url(#rkcb)"/><rect x="-6" y="-78" width="12" height="9.4" fill="#141415"/>${[-83.6, -80.4, -77.2, -74, -70.8].map((y) => `<rect x="-6.6" y="${y}" width="13.2" height="2.2" rx="1" fill="url(#rkcb)" stroke="#0b0b0c" stroke-width=".4"/>`).join('')}
+      <rect x="-40" y="-62.5" width="80" height="125" rx="3.4" fill="url(#rkbd)" stroke="#4c4c4e" stroke-width=".6"/><path d="M-30.6 -62V56.6M30.6 -62V56.6" stroke="#1a1a1b" stroke-width=".5"/><path d="M-36.6 -61.6H36.6" stroke="#78787b" stroke-width=".7"/>${S.logo('#c9c9cb', 'translate(-33.1 -52.6) rotate(90) scale(.44)', 1.7)}
+      <path d="M-39.7 56.6H39.7M0 56.6V62.2" stroke="#000" stroke-width="1"/><path d="M-39.7 57.5H-.8M.8 57.5H39.7" stroke="#67676a" stroke-width=".6"/>${[1, 2].map((i) => `<g class="rk-live o${i}"><path d="M${i === 1 ? -36 : 4} 60.4h32" stroke="#ffb52e" stroke-width="5" filter="url(#rks2)"/><path d="M${i === 1 ? -35 : 5} 60.2h30" stroke="#ffd271" stroke-width="1.8" stroke-linecap="round"/></g>`).join('')}
+      <g class="rk" role="button" tabindex="0" transform="translate(0 -2.5)"><circle r="17.2" fill="#2f2f31" stroke="#000" stroke-width="1"/><path d="M-12 12.9A17.6 17.6 0 0 0 12 12.9" fill="none" stroke="#66666a" stroke-width=".8"/><circle class="rk-aura" r="5.4" filter="url(#rks2)"/><circle class="rk-rim" r="5.4" style="stroke-width:1.9"/></g>${[1, 2].map((i) => `<circle class="rk-live o${i}" cx="${i === 1 ? -12 : 12}" cy="-2.5" r="3.6" fill="#fff" filter="url(#rks2)"/><circle class="rk-dot o${i}" cx="${i === 1 ? -12 : 12}" cy="-2.5" r="1.5"/>`).join('')}</g>`;
+  const RINGS = {
+    ring_outdoor_plug: { n: 'Outdoor Smart Plug', f: ['black'], two: 1, cls: 'rkr', draw: PLUG },
+    ring_transformer: { n: 'Smart Lighting Transformer', f: ['black'], cls: 'rkr', draw: TRAFO },
+  };
+  const RING_CSS = RK.css + `svg.rkv{max-width:calc(240px * var(--illus-scale,1));width:100%}.unavailable svg.rkv{opacity:1}.rkv .rk{cursor:pointer;outline:none}.rk-rim{fill:none;stroke:#454548;stroke-width:3;transition:stroke .3s}.on .rk-rim{stroke:#38b6f5}.unknown .rk-rim{stroke-dasharray:4 5}.rk-aura{fill:none;stroke:#1fb0ff;stroke-width:6;opacity:0;transition:opacity .3s}.on .rk-aura{opacity:.85}.unavailable .rk-aura{opacity:0}.rk-dot{fill:#4d4d50;transition:fill .3s}.rk-live{opacity:0;transition:opacity .3s}
+.a1 .rk-dot.o1,.a2 .rk-dot.o2{fill:#fff}.a1 .rk-live.o1,.a2 .rk-live.o2{opacity:1;animation:rkpulse 2.6s infinite}`;
   const SVG = (label, led) => `<svg class="sw" viewBox="0 0 120 160" role="img" aria-label="${String(label).replace(/[&<>"]/g, '')}"><defs>
       <radialGradient id="sshalo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe08a" stop-opacity=".9"/><stop offset=".6" stop-color="#ffd45a" stop-opacity=".25"/><stop offset="1" stop-color="#ffd45a" stop-opacity="0"/></radialGradient>
       <linearGradient id="ssface" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity=".06"/></linearGradient>
@@ -145,9 +164,10 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 
     _build() {
       const c = this._c, root = this.shadowRoot || this.attachShadow({ mode: 'open' });
-      root.innerHTML = `<style>${CSS}</style><ha-card>
+      const ring = RINGS[c.model];
+      root.innerHTML = `<style>${CSS}${ring ? RING_CSS : ''}</style><ha-card>
         <div class="head"><div class="title" id="sstitle"></div><div class="badge" id="ssbadge"></div></div>
-        <div class="body">${SVG(c.name || this._t('name'), c.show_led !== false)}
+        <div class="body">${ring ? RK.svg(c.name || this._t('name'), ring, c.finish, ' sw') : SVG(c.name || this._t('name'), c.show_led !== false)}
           <div class="side"><div class="ctl" id="ssctl"><button type="button" class="pw"><ha-icon icon="mdi:power"></ha-icon><span></span></button></div>
             <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div></div>
         </div></ha-card>`;
@@ -166,6 +186,13 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card, { st, pw } = this._compute();
       card.className = `${st}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}`;
+      const ring = RINGS[c.model];
+      if (ring) {
+        const id2 = ring.two && c.entity_2, on2 = this._isOn(id2), raw = String((this._st(c.entity) || {}).state);
+        card.classList.toggle('a1', st === 'on'); card.classList.toggle('a2', on2); card.classList.toggle('unknown', raw === 'unknown');
+        if (on2 && st !== 'on') card.classList.replace(st, 'on'); // one of the two sockets is on
+        window.applianceMarks(r.querySelector('.marks'), this._hass, [['link', c.entity], ['link', id2], ['battery', c.entity_battery, RK.battery(this._hass, c)], ['tamper', c.entity_tamper], ['comm', c.entity_info]]);
+      }
       r.getElementById('sstitle').textContent = c.name || this._t('name');
       const badge = r.getElementById('ssbadge'); badge.textContent = this._t(st); badge.style.display = c.show_status === false ? 'none' : '';
       const rk = r.querySelector('.rk'); rk.setAttribute('aria-label', this._t(st === 'on' ? 'btn_off' : 'btn_on')); rk.setAttribute('aria-pressed', String(st === 'on'));
@@ -173,7 +200,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const sch = this._st(c.entity_schedule), schOn = this._isOn(c.entity_schedule);
       const V = {
         power: [c.entity_power, isNaN(pw) ? '--' : (pw >= 1000 ? this._fmt(pw / 1000, 2) : this._fmt(pw, pw < 10 ? 1 : 0)), isNaN(pw) ? '' : (pw >= 1000 ? 'kW' : 'W')],
-        since: [c.entity && this._ok(this._st(c.entity)), this._dur(this._st(c.entity)), ''],
+        since: [c.entity && (ring || this._ok(this._st(c.entity))), this._ok(this._st(c.entity)) ? this._dur(this._st(c.entity)) : '--', ''],
         schedule: [c.entity_schedule, !this._ok(sch) ? '--' : this._t(schOn ? 'schedule_on' : 'schedule_off'), ''],
         next: [c.entity_next, this._when(c.entity_next), ''],
       };
@@ -214,6 +241,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       this._form.schema = [
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
+        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: '', label: (T[window.applianceLang(T, null, this._hass)] || T.en).name || T.en.name }, ...RK.models(RINGS)] } } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },
@@ -221,6 +249,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         { name: 'extra_tiles', selector: { object: {} } },
         ...(window.applianceControlFields || []), // extra_controls (#1027)
         ent('entity', ['switch', 'input_boolean', 'light', 'fan', 'climate', 'binary_sensor']),
+        ...(RINGS[this._c.model] ? [...(RINGS[this._c.model].two ? RK.fields('2') : []), { name: 'entity_battery', selector: { entity: { domain: ['sensor', 'binary_sensor'] } } }, ...RK.fields('tamper info')] : []),
         ent('entity_power', 'sensor'),
         ent('entity_schedule', ['schedule', 'switch', 'input_boolean', 'binary_sensor']),
         ent('entity_next', 'sensor'),
@@ -229,8 +258,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         ...window.applianceActionFields,
         { type: 'grid', name: '', schema: [bool('compact', false), bool('show_status'), bool('show_buttons'), bool('show_led'), ...TILES.map(([, , o]) => bool(o)), bool('animations')] },
       ];
+      this._form.computeLabel = (s) => window.applianceEditorLabel(RK.label(s.name, 1), this._hass);
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
-      this._form.computeLabel = (s) => window.applianceEditorLabel(s.name, this._hass);
     }
   }
   customElements.define(TAG + '-editor', ApplianceSimpleSwitchCardEditor);

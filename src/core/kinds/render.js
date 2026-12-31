@@ -24,6 +24,7 @@ ApplianceCardBase.prototype._render = function (m) {
   // illustration dynamic parts
   if (kind === "av_receiver") $("wrap").style.setProperty("--amp", (m.amp ?? .6).toFixed(2));
   if (kind === "smart_speaker") $("wrap").style.setProperty("--amp", (m.amp ?? .5).toFixed(2));
+  const ufText = kind === "smart_speaker" && UNIFI_SPK[spkModel(c)] ? unifiSpkShow(hass, c, m, $("wrap")) : ""; // UniFi PowerAmp, Audio Port
   // enceinte avec lampe (SYMFONISK) : entité light facultative, l'abat-jour suit son état et sa luminosité (sans entité : toujours allumé)
   if (kind === "smart_speaker") {
     const lt = c.light ? hass.states[c.light] : undefined;
@@ -349,6 +350,7 @@ ApplianceCardBase.prototype._render = function (m) {
     const raw = String(m.main.state).toLowerCase();
     if (![...OFF_STATES, ...DONE_STATES, "on", "running", "run"].includes(raw)) statusTxt = stateText(hass, m.main);
   }
+  if (ufText) statusTxt = ufText;
   if (kind === "kettle" && (m.kettleLifted || m.kettleForeign)) statusTxt = stateText(hass, m.main);
   if (m.stageText) statusTxt = m.stageText; // Elegoo: what it is doing, in the words of the integration
   if (unknown) statusTxt = tr(hass, "ams_unknown");
@@ -376,7 +378,7 @@ ApplianceCardBase.prototype._render = function (m) {
     if (what) statusTxt += ` · ${what}`;
   }
   if ((kind === "ps5" || kind === "xbox_one") && m.game) statusTxt += ` · ${m.game}`;
-  const spOn = kind === "smart_speaker" && ["playing", "paused", "muted"].includes(m.status);
+  const spOn = kind === "smart_speaker" && !ufText && ["playing", "paused", "muted"].includes(m.status);
   if (spOn && m.app) statusTxt += ` · ${m.app}`;
   if (m.stageEnt) statusTxt += ` · ${stateText(hass, m.stageEnt).replace(/_/g, " ")}`; // imprimante 3D : étape en cours
   if (m.solarHeat && active) statusTxt += ` · ${tr(hass, "solar_surplus")}`;
@@ -389,6 +391,8 @@ ApplianceCardBase.prototype._render = function (m) {
   if (spOn && !sub && m.track && c.show_media !== false) sub = m.track;
   if (m.note && !sub) sub = m.note; // LG ThinQ notification
   if (m.tvSub && !sub) sub = m.tvSub; // LG television: title, sound output
+
+  if (kind === "smart_speaker" && !sub && c.show_media !== false && UNIFI_SPK[spkModel(c)]) sub = "\u00a0"; // UniFi: the line of the title keeps its place, the drawing does not move
   // téléviseur avec boutons de commande : volume en % sous l'état (sourdine en rouge)
   let subMute = false;
   if (kind === "tv" && !sub && m.status === "screen_on" && (c.show_controls ?? tvProjector(c)) && m.main && domainOf(c.entity) === "media_player") {
@@ -626,8 +630,8 @@ ApplianceCardBase.prototype._render = function (m) {
     // curseur de volume (volume_set) : dès que l'enceinte annonce VOLUME_SET et un volume ; pas = volume_step, sinon 1 %
     const sa = hass.states[c.entity].attributes || {};
     const stepPct = Math.max(1, Math.round((Number(c.volume_step) || 0.01) * 100)), vp = m.vol != null ? Math.round(m.vol * 100) : 0;
-    const slider = has(4) && c.show_volume_slider !== false && sa.volume_level != null
-      ? `<label class="av-vol-row"><ha-icon icon="mdi:volume-medium"></ha-icon><input class="av-vol" type="range" min="0" max="100" step="${stepPct}" value="${vp}" aria-label="${esc(tr(hass, "volume"))}"${off ? " disabled" : ""}><span class="av-vol-v">${vp} %</span></label>` : "";
+    const slider = has(4) && c.show_volume_slider !== false && (sa.volume_level != null || UNIFI_SPK[spkModel(c)])
+      ? `<label class="av-vol-row"><ha-icon icon="mdi:volume-medium"></ha-icon><input class="av-vol" type="range" min="0" max="100" step="${stepPct}" value="${vp}" aria-label="${esc(tr(hass, "volume"))}"${off || m.vol == null ? " disabled" : ""}><span class="av-vol-v">${vp} %</span></label>` : "";
     // pas de reconstruction pendant que le curseur est tenu (sinon il saute sous le doigt)
     if (!this._avDrag) {
       modesEl.innerHTML = slider + btns.map(([k, icon, lbl, on]) => {
@@ -952,7 +956,8 @@ ApplianceCardBase.prototype._render = function (m) {
     if (up && a.source && c.show_source !== false) tile("mdi:import", String(a.source), lb("source_active"), c.entity);
     if (up && a.sound_mode && c.show_sound_mode !== false) tile("mdi:surround-sound", String(a.sound_mode), lb("sound_mode"), c.entity);
   } else if (kind === "smart_speaker") {
-    if (m.vol != null && !["off", "standby", "unavailable"].includes(m.status)) tile(m.muted ? "mdi:volume-off" : "mdi:volume-high", `${Math.round(m.vol * 100)} %`, lb("volume"), c.entity, m.muted ? "warn" : "");
+    const vol = m.vol != null && !["off", "standby", "unavailable"].includes(m.status);
+    if (vol || UNIFI_SPK[spkModel(c)]) tile(m.muted ? "mdi:volume-off" : "mdi:volume-high", vol ? `${Math.round(m.vol * 100)} %` : "–", lb("volume"), c.entity, m.muted ? "warn" : "");
     if (spOn && m.app) tile("mdi:music-box-outline", m.app, lb("source"), c.entity);
   } else if (FIT_KINDS.includes(kind)) {
     const f = m.fit, rower = kind === "rowing_machine", belt = kind === "treadmill";

@@ -397,7 +397,10 @@ function buildForm(kind) {
               { value: "devialet_phantom_i", label: "Devialet Phantom I" }, { value: "devialet_phantom_ii", label: "Devialet Phantom II" },
               { value: "devialet_phantom_ultimate", label: "Devialet Phantom Ultimate" },
               { value: "samsung_hw_q800c", label: "Samsung HW-Q800C (photo)" }, { value: "samsung_hw_q800c_svg", label: "Samsung HW-Q800C (SVG)" },
-              { value: "homepod", label: "Apple HomePod (2e gén. / 2nd gen)" }, { value: "homepod_mini", label: "Apple HomePod mini 2" }] } } },
+              { value: "homepod", label: "Apple HomePod (2e gén. / 2nd gen)" }, { value: "homepod_mini", label: "Apple HomePod mini 2" },
+              { value: "unifi_poweramp", label: "Ubiquiti UniFi PowerAmp" }, { value: "unifi_audio_port", label: "Ubiquiti UniFi Audio Port" }] } } },
+            // UniFi PowerAmp and Audio Port: the other entities of the UniFi Play integration
+            { type: "expandable", name: "", title: "UniFi", flatten: true, schema: [["connectivity", "binary_sensor"], ["announcing", "binary_sensor"], ["in_zone", "binary_sensor"], ["zone_broadcast", "binary_sensor"], ["admin_lock", "binary_sensor"], ["upgrade_status", "sensor"], ["led_brightness", "number"], ["led_color", "text"], ["restart_button", "button"]].map(([name, domain]) => ({ name, selector: { entity: { domain } } })) },
             // finish : couleur de l'enceinte (Devialet : blanc / noir ; HomePod : minuit / blanc ; HomePod mini : 6 couleurs ; Nest Mini : craie / charbon / corail / ciel)
             { name: "finish", selector: { select: { mode: "dropdown", options: [
               { value: "white", label: "Blanc / White" }, { value: "black", label: "Noir / Black" }, { value: "midnight", label: "Minuit / Midnight" },

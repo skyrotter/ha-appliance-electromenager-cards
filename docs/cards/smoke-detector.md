@@ -1,10 +1,11 @@
 # Smoke detector
 
-`custom:appliance-smoke-detector-card`: a ceiling smoke detector, in two models picked with `model`:
+`custom:appliance-smoke-detector-card`: a ceiling smoke detector, with models picked with `model`:
 
 - `cylinder` (default): compact cylinder with a flared base, a square LED test button and a mesh band;
 - `round`: the classic flat round detector with vents;
-- `plug`: a gas detector plugged into a wall socket (like the **Shelly Gas**), see below.
+- `plug`: a gas detector plugged into a wall socket (like the **Shelly Gas**), see below;
+- `unifi_smoke_co`: the UniFi **Smoke and CO Alarm**, see [below](#unifi-smoke-and-co-alarm).
 
 Set `detector: gas` to use the same detector for natural gas (methane / LPG): the texts become **Gas!** / *Gas detected at {t}* and a gas cloud rises instead of smoke (`model: gas` also works and keeps the cylinder).
 
@@ -15,7 +16,8 @@ On alarm, smoke rises, the red LED flashes, sound waves come out of the detector
 | Option | What it does |
 |---|---|
 | `entity_smoke` | smoke sensor: `binary_sensor` (device class smoke) or a text sensor (`smoke`, `alarm`, `detected`, `fumée`… in every language; `no smoke`, `clear`, `ok` count as no alarm) |
-| `model` | `cylinder` (default), `round` or `plug` |
+| `model` | `cylinder` (default), `round`, `plug` or `unifi_smoke_co` |
+| `indicators` | `unifi_smoke_co`: the other entities of the alarm, each with its mark in the picture |
 | `detector` | `smoke` (default) or `gas` |
 | `entity_co` | carbon monoxide: `binary_sensor`, or a `sensor` in ppm compared with `co_threshold` (50 ppm) |
 | `entity_test` | test mode sensor: the button presses in, blue waves (`on`, `test`, `running`, `pending`) |
@@ -83,3 +85,63 @@ entity_test: sensor.shellygas_self_test           # running / pending = test
 ```
 
 The entity names above are examples: use the ones of your device. A Shelly gas valve can be added with `entity_valve`.
+
+## UniFi Smoke and CO Alarm
+
+All UniFi devices with a drawing: [UniFi](../unifi.md).
+
+`model: unifi_smoke_co`. The [UniFi Protect](https://www.home-assistant.io/integrations/unifiprotect/) integration reports its alarm as an **event**: use it as `entity_smoke`. The card says **Smoke!** or **Carbon monoxide** for five minutes after the event, then goes back to **OK**, because the event does not say when the alarm ends. An event that never fired is not an alarm, nor offline.
+
+These are animated drawings, not photos, in the only colour the products are sold in. The device never changes shape, size or place: only its lights, its moving part and the marks around it change. List the other entities of the device in `indicators`: the card finds out by itself what each one is, a click on a mark opens it, and the marks are larger when there are only a few. Checked against Home Assistant 2026.12.
+
+| Home Assistant | Option | What changes in the picture |
+|---|---|---|
+| Alarm event: smoke, CO | `entity_smoke` | red flame or pink CO sign in the middle, red waves |
+| Maintenance event: self test, battery low, needs cleaning, smoke fault, CO fault, end of life | `indicators` | orange for an hour, then grey: a round arrow with a tick, a battery, a brush, a flame or a CO sign with an exclamation mark, an hourglass; a grey clock if there never was one |
+| Battery (%) | `entity_battery` | battery with its level and figure, orange when low |
+| Battery low | `indicators` | full green battery, or orange with an exclamation mark |
+| Tampering | `indicators` | shield with a tick, or red and broken |
+| Status light | `indicators` | light of the device and lamp mark blue, or light out and mark struck out |
+| any of them: unavailable | | grey dashed box with a cross; the device itself turns dark when its main entity is unavailable |
+| any of them: unknown | | yellow dotted box with a question mark |
+
+```yaml
+type: custom:appliance-smoke-detector-card
+model: unifi_smoke_co
+entity_smoke: event.landing_alarm
+entity_battery: sensor.landing_alarm_battery
+indicators:
+  - event.landing_alarm_maintenance
+  - binary_sensor.landing_alarm_tampering
+```
+
+The alarm **sound** heard by an All-In-One Sensor (`none`, `smoke`, `co`) also works as `entity_smoke`.
+
+## Ring Alarm Smoke & CO Listener
+
+The listener hears the siren of your existing detectors. It has two alarms, which can be on together, with the states of [ring-mqtt](https://github.com/tsightler/ring-mqtt).
+
+| `model` | Ring product |
+|---|---|
+| `ring_smoke_co` | Alarm Smoke & CO Listener |
+
+```yaml
+type: custom:appliance-smoke-detector-card
+model: ring_smoke_co
+entity_smoke: binary_sensor.landing_listener_smoke
+entity_co: binary_sensor.landing_listener_co
+entity_battery: sensor.landing_listener_battery
+entity_tamper: binary_sensor.landing_listener_tamper
+entity_info: sensor.landing_listener_info
+```
+
+| State | On the drawing |
+|---|---|
+| `entity_smoke` | smoke round the listener, red light ring, glow and sound marks |
+| `entity_co` | carbon monoxide molecules, orange light ring, glow and sound marks |
+| both | smoke and molecules together |
+| `entity_battery` | battery filled to its level: green, orange below 50 %, red and blinking when low, with a bolt while it charges (`batteryStatus` of `entity_info`) |
+| `entity_tamper` | closed case in green, open case in red and blinking when the device was opened or removed |
+| `entity_info` | *Info* sensor of ring-mqtt: radio waves in green, red and crossed out when the connection is lost |
+
+An entity that is `unknown` shows its sign with a question mark, an `unavailable` one with a red cross, and the device turns grey when its main entity gives nothing. The signs only show for the entities you set. The device never moves or changes size with a state.

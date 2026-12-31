@@ -104,6 +104,38 @@ follow_light_color: false
 color: [255, 190, 110]
 ```
 
+## UniFi Floodlight
+
+All UniFi devices with a drawing: [UniFi](../unifi.md).
+
+`custom:appliance-garden-spotlight-card` with `model: unifi_floodlight` draws the UniFi Floodlight.
+
+These are animated drawings, not photos, in the only colour the products are sold in. The device never changes shape, size or place: only its lights, its moving part and the marks around it change. List the other entities of the device in `indicators`: the card finds out by itself what each one is, a click on a mark opens it, and the marks are larger when there are only a few. Works with [UniFi Protect](https://www.home-assistant.io/integrations/unifiprotect/) (checked against Home Assistant 2026.12).
+
+| Home Assistant | Option | What changes in the picture |
+|---|---|---|
+| Light: off, on, brightness | `entity` | LEDs out, or lit with a beam as strong as the brightness |
+| Motion | `indicators` | grey walker, or orange walker, sensor lit and waves |
+| Is dark | `indicators` | sun, or blue moon |
+| Flood light | `indicators` | lamp struck out, or lit |
+| Light mode: motion, motion when dark, when dark, manual | `indicators` | walker and lamp, walker and moon, moon and lamp, hand lever |
+| Status light | `indicators` | light of the lamp and mark blue, or out and struck out |
+| SSH | `indicators` | terminal over a green or grey switch |
+| Motion sensitivity, auto shut-off time | `indicators` | ramp or clock with the figure |
+| Paired camera | `indicators` | camera with its name, struck out for none |
+| any of them: unavailable | | grey dashed box with a cross; the device itself turns dark when its main entity is unavailable |
+| any of them: unknown | | yellow dotted box with a question mark |
+
+```yaml
+type: custom:appliance-garden-spotlight-card
+model: unifi_floodlight
+entity: light.drive_floodlight
+indicators:
+  - binary_sensor.drive_floodlight_motion
+  - binary_sensor.drive_floodlight_is_dark
+  - select.drive_floodlight_light_mode
+```
+
 ### Pool spots
 
 <p align="center"><img src="../pool-spot.gif" width="360" alt="Pool spots card: off, white, blue, green, violet and orange light"></p>
@@ -120,3 +152,40 @@ Use the `light` entity from the [Hue integration](https://www.home-assistant.io/
 Leave `model` unset for the original drawing. Custom images still take precedence.
 
 [← All cards](../../README.md#the-cards)
+
+## Ring Smart Lighting
+
+`model` draws a Ring light, with the states of [ring-mqtt](https://github.com/tsightler/ring-mqtt): on the garden spotlight card for the outdoor lights, on the bulb card for the A19 bulb.
+
+| `model` | Ring product | `finish` (the first one is the default) |
+|---|---|---|
+| `ring_pathlight` | Pathlight Battery | black |
+| `ring_pathlight_solar` | Solar Pathlight | black |
+| `ring_steplight` | Solar Steplight | `black`, `white` |
+| `ring_spotlight` | Smart Lighting Spotlight Battery | `black`, `white` |
+| `ring_floodlight` | Smart Lighting Floodlight Wired | `black`, `white` |
+| `ring_a19` | A19 Smart LED Bulb (`light-bulb` card) | white |
+
+```yaml
+type: custom:appliance-garden-spotlight-card
+model: ring_pathlight
+entity: light.drive_pathlight
+entity_motion: binary_sensor.drive_pathlight_motion
+entity_duration: number.drive_pathlight_duration
+entity_battery: sensor.drive_pathlight_battery
+entity_tamper: binary_sensor.drive_pathlight_tamper
+entity_info: sensor.drive_pathlight_info
+```
+
+| State | On the drawing |
+|---|---|
+| `entity` | lamp and beam lit, as bright as the light |
+| `entity_motion` | detector in blue with waves |
+| `entity_duration` | stopwatch, fuller for a longer time, crossed out at 0 |
+| `entity_battery` | battery filled to its level: green, orange below 50 %, red and blinking when low, with a bolt while it charges (`batteryStatus` of `entity_info`) |
+| `entity_tamper` | closed case in green, open case in red and blinking when the device was opened or removed |
+| `entity_info` | *Info* sensor of ring-mqtt: radio waves in green, red and crossed out when the connection is lost |
+
+An entity that is `unknown` shows its sign with a question mark, an `unavailable` one with a red cross, and the device turns grey when its main entity gives nothing. The signs only show for the entities you set. The device never moves or changes size with a state.
+
+A lighting group of ring-mqtt has a light and a motion entity: any of these models shows it.

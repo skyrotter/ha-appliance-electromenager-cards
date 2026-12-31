@@ -79,9 +79,23 @@
       label: 'Google TV', img: 'data:image/webp;base64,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', box: [186, 104, 108, 68], accent: '#4285f4', wave: [240, 114],
       led: '',
     },
+    // unifi_viewport: UniFi Protect Viewport (157 x 52 x 37 mm), drawn from the front. No media_player: `entity` is the select or the
+    // sensor that holds the name of the live view. Its light bar sits on the lower end, so only its glow shows below the body.
+    unifi_viewport: {
+      label: 'UniFi Viewport', view: true, box: [217.5, 12, 51, 154], wave: [208, 89], accent: '#4a9bff',
+      art: `<defs>
+        <linearGradient id="tv-vb" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#101112"/><stop offset=".035" stop-color="#2b2c2e"/><stop offset=".12" stop-color="#37383a"/><stop offset=".3" stop-color="#303133"/><stop offset=".72" stop-color="#2a2b2d"/><stop offset=".9" stop-color="#333436"/><stop offset=".97" stop-color="#232426"/><stop offset="1" stop-color="#0d0e0f"/></linearGradient>
+        <linearGradient id="tv-vd" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".02" stop-color="#fff" stop-opacity=".07"/><stop offset=".5" stop-color="#000" stop-opacity=".06"/><stop offset=".93" stop-color="#000" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></linearGradient>
+       </defs>
+       <g class="photo" id="tvbody"><path id="tv-vp" d="M222.6 12 H263.4 Q265.4 12 266 14 Q268.5 22.5 268.5 32 V147 Q268.5 156 266 164 Q265.4 166 263.4 166 H222.6 Q220.6 166 220 164 Q217.5 156 217.5 147 V32 Q217.5 22.5 220 14 Q220.6 12 222.6 12Z" fill="url(#tv-vb)" stroke="#565a5f" stroke-width=".5"/>
+        <path d="M222.6 12 H263.4 Q265.4 12 266 14 Q268.5 22.5 268.5 32 V147 Q268.5 156 266 164 Q265.4 166 263.4 166 H222.6 Q220.6 166 220 164 Q217.5 156 217.5 147 V32 Q217.5 22.5 220 14 Q220.6 12 222.6 12Z" fill="url(#tv-vd)"/>
+        <path d="M217.6 32.3 H268.4" stroke="#0a0a0b" stroke-width=".9"/><path d="M218 33.1 H268" stroke="#fff" stroke-opacity=".13" stroke-width=".5"/>
+        <path d="M223 12.6 H263" stroke="#fff" stroke-opacity=".28" stroke-width=".6"/></g>`,
+      led: '<ellipse class="halo" cx="243" cy="168.5" rx="25" ry="5" fill="url(#tv-halo)"/>',
+    },
   };
   const BTN_KEYS = ['power', 'home', 'prev', 'play_pause', 'next', 'source', 'vol_down', 'mute', 'vol_up'];
-  const ALIAS = { firetvstickgen1: 'fire_tv_stick_gen1', firetvgen1: 'fire_tv_stick_gen1', firetv: 'fire_tv_stick', firetvstick: 'fire_tv_stick', amazonfiretv: 'fire_tv_stick', orange: 'orange_tv', orangetv: 'orange_tv', kaon: 'orange_tv', shield: 'shield_tv_pro', appletv: 'apple_tv_4k', appletv4k: 'apple_tv_4k', apple: 'apple_tv_4k', shieldtvpro: 'shield_tv_pro', xiaomi: 'xiaomi_tv_box_s', xiaomitvboxs: 'xiaomi_tv_box_s', mibox: 'xiaomi_tv_box_s', freebox: 'freebox_pop', freeboxpop: 'freebox_pop', devialet: 'freebox_devialet', freeboxdevialet: 'freebox_devialet', playerdevialet: 'freebox_devialet', freeboxplayerdevialet: 'freebox_devialet', delta: 'freebox_devialet', freeboxdelta: 'freebox_devialet', playerdelta: 'freebox_devialet', revolution: 'freebox_revolution', freeboxrevolution: 'freebox_revolution', playerrevolution: 'freebox_revolution', freeboxplayerrevolution: 'freebox_revolution', playerpop: 'freebox_pop', googletv: 'google_tv', chromecastgoogletv: 'google_tv', chromecast3: 'chromecast', chromecastgen3: 'chromecast', googletvstreamer: 'google_tv_streamer', tvstreamer: 'google_tv_streamer' };
+  const ALIAS = { viewport: 'unifi_viewport', ufpviewport: 'unifi_viewport', firetvstickgen1: 'fire_tv_stick_gen1', firetvgen1: 'fire_tv_stick_gen1', firetv: 'fire_tv_stick', firetvstick: 'fire_tv_stick', amazonfiretv: 'fire_tv_stick', orange: 'orange_tv', orangetv: 'orange_tv', kaon: 'orange_tv', shield: 'shield_tv_pro', appletv: 'apple_tv_4k', appletv4k: 'apple_tv_4k', apple: 'apple_tv_4k', shieldtvpro: 'shield_tv_pro', xiaomi: 'xiaomi_tv_box_s', xiaomitvboxs: 'xiaomi_tv_box_s', mibox: 'xiaomi_tv_box_s', freebox: 'freebox_pop', freeboxpop: 'freebox_pop', devialet: 'freebox_devialet', freeboxdevialet: 'freebox_devialet', playerdevialet: 'freebox_devialet', freeboxplayerdevialet: 'freebox_devialet', delta: 'freebox_devialet', freeboxdelta: 'freebox_devialet', playerdelta: 'freebox_devialet', revolution: 'freebox_revolution', freeboxrevolution: 'freebox_revolution', playerrevolution: 'freebox_revolution', freeboxplayerrevolution: 'freebox_revolution', playerpop: 'freebox_pop', googletv: 'google_tv', chromecastgoogletv: 'google_tv', chromecast3: 'chromecast', chromecastgen3: 'chromecast', googletvstreamer: 'google_tv_streamer', tvstreamer: 'google_tv_streamer' };
   const modelKey = (m) => { const k = String(m || '').toLowerCase(); if (MODELS[k]) return k; const n = k.replace(/[^a-z0-9]/g, ''); return ALIAS[n] || 'shield_tv_pro'; };
 
   const CSS = `
@@ -189,6 +203,15 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
 @keyframes tvhalo{50%{opacity:.5}}
 .noanim *{animation:none!important;transition:none!important}
 
+/* ---- live view of a UniFi Viewport ---- */
+.vw,.vx,.vq{opacity:0}.view.on .vw,.view.unavailable .vx,.view.unknown .vq{opacity:1}
+.view.on .ma{opacity:1}.view .mt{font-size:13px}.view .ma{font-size:9px}.view .aur,.view .sby{opacity:0!important}
+.view.unknown .photo{filter:brightness(.8)}.view .photo{pointer-events:none}
+.view .dot0{fill:#fff;fill-opacity:.38}.view .dot1{fill:var(--acc)}
+
+/* small: the name of the view grows on the screen instead of taking a tile */
+.view .head{flex-wrap:nowrap}.view .title{min-width:0}.view .badge{overflow:hidden;text-overflow:ellipsis}.compact.view .tiles .tile[data-k=app],.compact.view .ma{display:none}.compact.view .mt{font-size:19px}
+
 /* ---- compact : petits emplacements fixes ; l'illustration prend la hauteur restante (même règles que les autres cartes) ---- */
 ha-card.compact{display:flex;flex-direction:column;padding:6px}
 .compact .head{flex:none;gap:4px}
@@ -204,6 +227,20 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 .compact .ctrls button{width:21px;height:21px;--mdc-icon-size:13px}
 .compact .ctrls button.main{width:24px;height:24px;--mdc-icon-size:15px}
 `;
+
+  // live view of a UniFi Viewport: four quiet camera pictures, and the marks for a lost or unknown view
+  const VIEW = `<g class="vw"><rect x="10" y="10" width="87.4" height="49" fill="#33485c"/><path d="M10 44 H97.4 V59 H10Z" fill="#46525c"/><path d="M22 44 V29 L38 19 L54 29 V44Z" fill="#6d7f8e"/><rect x="33" y="32" width="10" height="12" fill="#2a3844"/><path d="M62 59 L69 44 H77 L92 59Z" fill="#5b6872"/>
+   <rect x="98.6" y="10" width="87.4" height="49" fill="#2f5260"/><path d="M98.6 41 Q120 33 143 41 T186 39 V59 H98.6Z" fill="#3f6b52"/><circle cx="162" cy="31" r="9" fill="#4f8263"/><rect x="160.8" y="37" width="2.4" height="9" fill="#30463a"/>
+   <rect x="10" y="60.2" width="87.4" height="48.8" fill="#4a4653"/><path d="M10 98 H97.4 V109 H10Z" fill="#5d5866"/><rect x="40" y="70" width="17" height="28" fill="#7a7486"/><circle cx="53.4" cy="85" r="1.1" fill="#d8d3e2"/>
+   <rect x="98.6" y="60.2" width="87.4" height="48.8" fill="#3a4a63"/><path d="M98.6 109 L128 82 H158 L186 109Z" fill="#4d5e78"/><path d="M128 60.2 V82 M158 60.2 V82" stroke="#50627e" stroke-width="1.2"/><path d="M10 74 H186 V109 H10Z" fill="#05080c" fill-opacity=".5"/></g>
+  <g class="vx" fill="none" stroke="#9aa3ab" stroke-width="3" stroke-linecap="round"><rect x="66" y="32" width="64" height="40" rx="6" stroke-dasharray="6 6"/><path d="M88 43 l20 18 M108 43 l-20 18"/></g>
+  <g class="vq"><rect x="66" y="32" width="64" height="40" rx="6" fill="none" stroke="#ffd34d" stroke-width="3" stroke-dasharray="1 6" stroke-linecap="round"/><text x="98" y="63" text-anchor="middle" fill="#ffd34d" font-size="30" font-weight="700" font-family="Roboto,Arial,sans-serif" text-rendering="geometricPrecision">?</text></g>
+  <g id="tvdots"></g>`;
+  // SSH access of the Viewport, under the screen: a small terminal, lit, dark, crossed out or asked for
+  const SSH = (v) => {
+    const on = v === 'on', off = v === 'off', bad = v === 'unavailable', col = on ? '#4cd07d' : off ? '#8b949c' : bad ? '#9aa3ab' : '#ffd34d';
+    return `<g data-s="${on ? 'on' : off ? 'off' : bad ? 'unavailable' : 'unknown'}"><rect x="12" y="128" width="52" height="36" rx="5" fill="${on ? '#123524' : '#1c2126'}" stroke="${col}" stroke-width="2.4"${on || off ? '' : ' stroke-dasharray="4 4"'}/>${on || off ? `<path d="M20 137 l6 5 l-6 5" fill="none" stroke="${col}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>${on ? `<path d="M31 147 h9" stroke="${col}" stroke-width="2.6" stroke-linecap="round"/>` : `<path d="M16 160 L60 132" stroke="${col}" stroke-width="2.4" stroke-linecap="round"/>`}` : bad ? `<path d="M20 137 l9 9 m0 -9 l-9 9" stroke="${col}" stroke-width="2.6" stroke-linecap="round"/>` : `<text x="24" y="149" text-anchor="middle" font-size="16" font-weight="700" fill="${col}" font-family="Roboto,Arial,sans-serif" text-rendering="geometricPrecision">?</text>`}<text x="47" y="159" text-anchor="middle" font-size="9.5" font-weight="700" fill="${col}" font-family="Roboto,Arial,sans-serif" text-rendering="geometricPrecision">SSH</text></g>`;
+  };
 
   // icônes de lecture dessinées (pause, logo par défaut)
   const SVG = (label, m) => {
@@ -225,7 +262,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
  <g clip-path="url(#tv-scr)">
   <g class="aur" filter="url(#tv-blur2)"><ellipse class="a1" cx="50" cy="40" rx="50" ry="26"/><ellipse class="a2" cx="140" cy="80" rx="55" ry="28"/><ellipse class="a3" cx="100" cy="30" rx="40" ry="22"/></g>
   <image class="art" id="tvart" x="10" y="10" width="176" height="99" preserveAspectRatio="xMidYMid slice"/>
-  <rect class="shade" x="10" y="10" width="176" height="99" fill="url(#tv-shade)"/>
+  <rect class="shade" x="10" y="10" width="176" height="99" fill="url(#tv-shade)"/>${m.view ? `
+  ${VIEW}` : ''}
   <text class="app" id="tvapp" x="18" y="22"></text>
   <text class="mt" id="tvmt" x="18" y="88"></text>
   <text class="ma" id="tvma" x="18" y="98"></text>
@@ -242,8 +280,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
  <!-- box -->
  <ellipse class="shadow" cx="${bx + bw / 2}" cy="${by + bh - 1}" rx="${bw * 0.48}" ry="5" fill="url(#tv-shadow)"/>
  <g class="waves"><path d="M${wx} ${wy - 6} q-5 6 0 12"/><path d="M${wx - 5} ${wy - 10} q-8 10 0 20"/><path d="M${wx - 10} ${wy - 14} q-11 14 0 28"/></g>
- <image class="photo" href="${m.img}" x="${bx}" y="${by}" width="${bw}" height="${bh}"/>
- ${m.led}
+ ${m.art || `<image class="photo" href="${m.img}" x="${bx}" y="${by}" width="${bw}" height="${bh}"/>`}
+ ${m.led}${m.view ? '<g id="tvssh"></g>' : ''}
 </svg>`;
   };
 
@@ -315,6 +353,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const s = this._st(this._c.entity);
       if (!s) return 'unavailable';
       const raw = String(s.state).toLowerCase();
+      if (this._model && this._model.view) return ['unavailable', 'unknown'].includes(raw) ? raw : 'on'; // the state is the name of the live view
       if (raw === 'unknown') return 'unavailable';
       return ['off', 'standby', 'idle', 'on', 'playing', 'paused', 'buffering', 'unavailable'].includes(raw) ? raw : 'on';
     }
@@ -363,6 +402,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     _cmd(k) {
       const hass = this._hass, c = this._c, id = c.entity, s = this._st(id); if (!s) return;
       const a = s.attributes || {}, sf = Number(a.supported_features), step = Number(c.volume_step) || 0.05;
+      if (this._model.view) return hass.callService(id.split('.')[0], k === 'prev' ? 'select_previous' : 'select_next', { entity_id: id, cycle: true });
       const call = (svc, data = {}) => hass.callService('media_player', svc, { entity_id: id, ...data });
       const off = ['off', 'standby', 'unavailable'].includes(String(s.state).toLowerCase());
       if (k === 'power') {
@@ -390,19 +430,26 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       if (!this._built || this._model !== MODELS[modelKey(this._c.model)]) this._build();
       const c = this._c, r = this._root, card = this._card, s = this._st(c.entity), a = (s && s.attributes) || {};
       const st = this._state(), m = this._model;
-      const live = !['off', 'standby', 'unavailable'].includes(st);
+      const live = !['off', 'standby', 'unavailable', 'unknown'].includes(st);
       const pic = c.show_artwork !== false && live ? a.entity_picture_local || a.entity_picture || '' : '';
       const art = r.getElementById('tvart');
       if (pic !== this._lastPic) { this._lastPic = pic; card.classList.remove('artok'); if (pic) art.setAttribute('href', pic); else art.removeAttribute('href'); this._ambient(pic); }
-      card.className = `${st}${pic ? ' hasart' : ' noart'}${card.classList.contains('artok') ? ' artok' : ''}${card.classList.contains('hasdur') ? ' hasdur' : ''}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}`;
+      card.className = `${st}${pic ? ' hasart' : ' noart'}${card.classList.contains('artok') ? ' artok' : ''}${card.classList.contains('hasdur') ? ' hasdur' : ''}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}${m.view ? ' view' : ''}`;
       if (!pic) card.style.setProperty('--amb', m.accent);
 
-      const app = a.app_name || a.source || '';
-      const title = a.media_title || (live ? app || m.label : '');
-      const sub = [a.media_series_title, a.media_artist, a.media_album_name].filter(Boolean).join(' · ');
+      // Viewport: name of the live view and its place in the list of the select
+      const views = m.view && Array.isArray(a.options) ? a.options : [], at = m.view && live ? views.indexOf(s.state) : -1;
+      const app = m.view ? '' : a.app_name || a.source || '';
+      const title = m.view ? (live ? s.state : '') : a.media_title || (live ? app || m.label : '');
+      const sub = m.view ? (at < 0 ? '' : `${at + 1} / ${views.length}`) : [a.media_series_title, a.media_artist, a.media_album_name].filter(Boolean).join(' · ');
+      if (m.view) {
+        const n = views.length, w = Math.min(12, 120 / (n || 1));
+        r.getElementById('tvdots').innerHTML = at < 0 || n < 2 ? '' : views.map((_, i) => `<circle class="dot${i === at ? 1 : 0}" cx="${(176 - (n - 1 - i) * w).toFixed(1)}" cy="20" r="${(i === at ? w * .34 : w * .24).toFixed(1)}"/>`).join('');
+        r.getElementById('tvssh').innerHTML = c.entity_ssh ? SSH(String((this._st(c.entity_ssh) || {}).state || 'unavailable')) : '';
+      }
       const cut = (t, n) => (t.length > n ? t.slice(0, n - 1) + '…' : t);
       r.getElementById('tvapp').textContent = c.show_app === false ? '' : cut(String(app).toUpperCase(), 30);
-      r.getElementById('tvmt').textContent = cut(String(title), 30);
+      r.getElementById('tvmt').textContent = cut(String(title), m.view ? 24 : 30);
       r.getElementById('tvma').textContent = cut(String(sub), 42);
       this._progress();
 
@@ -429,26 +476,26 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         ['vol_down', 'mdi:volume-minus', 'vol_down', null, volOk],
         ['mute', muted ? 'mdi:volume-off' : 'mdi:volume-high', 'mute', muted, has(8)],
         ['vol_up', 'mdi:volume-plus', 'vol_up', null, volOk],
-      ].filter((b) => b[4] && c[`show_btn_${b[0]}`] !== false); // case décochée dans l'éditeur : bouton masqué
+      ].map((b) => (m.view ? [...b.slice(0, 4), /^(prev|next)$/.test(b[0]) && /^(input_)?select\./.test(c.entity)] : b)).filter((b) => b[4] && c[`show_btn_${b[0]}`] !== false); // case décochée dans l'éditeur : bouton masqué
       const sig = btns.map((b) => b.join('|')).join(';') + st;
       if (ctr._sig !== sig) {
         ctr._sig = sig;
         ctr.innerHTML = btns.map(([k, icon, lbl, on, , cls]) => {
-          const dis = st === 'unavailable' || (!live && k !== 'power');
+          const dis = st === 'unavailable' || (m.view && views.length < 2) || (!live && k !== 'power');
           return `<button class="${cls || ''}${on ? ' on' : ''}" data-k="${k}" title="${esc(this._t(lbl))}" aria-label="${esc(this._t(lbl))}"${dis ? ' disabled' : ''}><ha-icon icon="${icon}"></ha-icon></button>`;
         }).join('');
       }
 
       const pw = this._num(c.entity_power), pu = (this._st(c.entity_power)?.attributes || {}).unit_of_measurement || 'W';
       const V = {
-        app: [!!s && !!app && c.show_app !== false, cut(String(app), 22), ''],
+        app: m.view ? [!!s && c.show_app !== false, live ? cut(s.state, 22) : '--', ''] : [!!s && !!app && c.show_app !== false, cut(String(app), 22), ''],
         volume: [!!s && a.volume_level != null && c.show_volume !== false, muted ? '🔇' : this._fmt(vol * 100, 0), muted ? '' : '%'],
         power: [!!c.entity_power && c.show_power !== false, this._fmt(pw, pw < 10 ? 1 : 0), pu],
       };
       Object.entries(V).forEach(([k, [show, val, unit]]) => {
         const el = r.querySelector(`.tile[data-k="${k}"]`);
         el.classList.toggle('hide', !show);
-        el.querySelector('.lbl').textContent = this._l(k);
+        el.querySelector('.lbl').textContent = this._l(m.view && k === 'app' ? 'view' : k);
         const small = document.createElement('small'); small.textContent = unit;
         el.querySelector('.v').replaceChildren(String(val), small);
       });
@@ -469,6 +516,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         });
         this.appendChild(this._form);
       }
+      const view = (MODELS[modelKey(this._c.model)] || {}).view;
       const ent = (name, domain) => ({ name, selector: { entity: domain ? { domain } : {} } });
       const bool = (name, def = true) => ({ name, selector: { boolean: {} }, default: def });
       this._form.hass = this._hass;
@@ -483,7 +531,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         ...window.applianceTileFields(this._hass),
         { name: 'extra_tiles', selector: { object: {} } },
         ...(window.applianceControlFields || []), // extra_controls (#1027)
-        ent('entity', 'media_player'), ent('entity_remote', 'remote'), ent('entity_power', 'sensor'),
+        ent('entity', view ? ['select', 'sensor'] : 'media_player'), ...(view ? [ent('entity_ssh', ['switch', 'binary_sensor'])] : [ent('entity_remote', 'remote')]), ent('entity_power', 'sensor'),
         { name: 'volume_step', default: 0.05, selector: { number: { min: 0.01, max: 0.2, step: 0.01, mode: 'box' } } },
         ...window.applianceActionFields,
         window.applianceLanguageField(T),
