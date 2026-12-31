@@ -2131,12 +2131,6 @@
     "entity_power_factor": "Fator de potência",
     "entity_bypass_voltage": "Bypass",
     "outlets": "Tomadas controladas (interruptores)",
-    "finish_silver": "Prata",
-    "finish_chrome": "Cromado",
-    "finish_brass": "Latão polido",
-    "finish_nickel": "Níquel acetinado",
-    "finish_steel": "Aço inoxidável acetinado",
-    "finish_bronze": "Bronze escuro",
     "device": "Dispositivo",
     "device_help": "Encontra as entidades para você. Você pode escolher vários dispositivos. As opções preenchidas abaixo sempre têm prioridade.",
     "ring_finish": "Acabamento",
@@ -2155,7 +2149,14 @@
     "ring_entity_panic_police": "Pânico, polícia (somente estado)",
     "ring_entity_panic_fire": "Pânico, incêndio (somente estado)",
     "ring_entity_freeze": "Alarme de congelamento",
-    "ring_entity_2": "Segunda tomada"
+    "ring_entity_2": "Segunda tomada",
+    "finish_silver": "Prata",
+    "finish_chrome": "Cromado",
+    "finish_brass": "Latão polido",
+    "finish_nickel": "Níquel acetinado",
+    "finish_steel": "Aço inoxidável acetinado",
+    "finish_bronze": "Bronze escuro",
+    "window_model": "Modelo de janela ou porta"
   },
   "light": {
     "ceiling_globe": "Plafon globo",
@@ -2185,7 +2186,9 @@
     "ceiling_spot": "Spots embutidos",
     "slider_bottom": "Por baixo da lâmpada",
     "slider_left": "Esquerda",
-    "slider_right": "Direita"
+    "slider_right": "Direita",
+    "effect": "Efeito",
+    "none": "Nenhum"
   },
   "shutter": {
     "sliding_curtain": "Cortinas deslizantes",
@@ -2237,7 +2240,11 @@
     "aw_btn_close": "Recolher",
     "aw_wind_alert": "Vento forte",
     "lux": "Luz solar",
-    "temperature": "Temperatura"
+    "temperature": "Temperatura",
+    "wm_window": "Janela de uma folha",
+    "wm_double_window": "Janela de duas folhas",
+    "wm_service_door": "Porta de vidro da varanda",
+    "wm_sliding_door": "Porta de correr"
   },
   "water_meter": {
     "unit_m3": "m³",

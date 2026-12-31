@@ -2131,12 +2131,6 @@
     "entity_power_factor": "Leistungsfaktor",
     "entity_bypass_voltage": "Bypass",
     "outlets": "Geschaltete Steckdosen (Schalter)",
-    "finish_silver": "Silber",
-    "finish_chrome": "Chrom",
-    "finish_brass": "Messing poliert",
-    "finish_nickel": "Nickel satiniert",
-    "finish_steel": "Edelstahl satiniert",
-    "finish_bronze": "Dunkle Bronze",
     "device": "Gerät",
     "device_help": "Findet die Entitäten automatisch. Mehrere Geräte sind möglich. Unten ausgefüllte Optionen haben immer Vorrang.",
     "ring_finish": "Ausführung",
@@ -2155,7 +2149,14 @@
     "ring_entity_panic_police": "Panik, Polizei (nur Zustand)",
     "ring_entity_panic_fire": "Panik, Feuer (nur Zustand)",
     "ring_entity_freeze": "Frostalarm",
-    "ring_entity_2": "Zweite Steckdose"
+    "ring_entity_2": "Zweite Steckdose",
+    "finish_silver": "Silber",
+    "finish_chrome": "Chrom",
+    "finish_brass": "Messing poliert",
+    "finish_nickel": "Nickel satiniert",
+    "finish_steel": "Edelstahl satiniert",
+    "finish_bronze": "Dunkle Bronze",
+    "window_model": "Fenster- oder Türmodell"
   },
   "light": {
     "white_warm": "Warmweiß",
@@ -2185,7 +2186,9 @@
     "ceiling_globe": "Deckenleuchte Kugel",
     "slider_bottom": "Unter der Glühbirne",
     "slider_left": "Links",
-    "slider_right": "Rechts"
+    "slider_right": "Rechts",
+    "effect": "Effekt",
+    "none": "Keiner"
   },
   "shutter": {
     "sliding_curtain": "Schiebevorhänge",
@@ -2237,7 +2240,11 @@
     "aw_btn_close": "Einfahren",
     "aw_wind_alert": "Starker Wind",
     "lux": "Sonnenlicht",
-    "temperature": "Temperatur"
+    "temperature": "Temperatur",
+    "wm_window": "Fenster, einflügelig",
+    "wm_double_window": "Fenster, zweiflügelig",
+    "wm_service_door": "Balkontür mit Glas",
+    "wm_sliding_door": "Schiebetür"
   },
   "water_meter": {
     "name": "Wasserzähler",

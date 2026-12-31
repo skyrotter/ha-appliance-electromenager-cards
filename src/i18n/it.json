@@ -2131,12 +2131,6 @@
     "entity_power_factor": "Fattore di potenza",
     "entity_bypass_voltage": "Bypass",
     "outlets": "Prese comandate (interruttori)",
-    "finish_silver": "Argento",
-    "finish_chrome": "Cromo",
-    "finish_brass": "Ottone lucido",
-    "finish_nickel": "Nichel satinato",
-    "finish_steel": "Acciaio inox satinato",
-    "finish_bronze": "Bronzo scuro",
     "device": "Dispositivo",
     "device_help": "Trova le entità al posto tuo. Puoi scegliere più dispositivi. Le opzioni compilate qui sotto hanno sempre la precedenza.",
     "ring_finish": "Finitura",
@@ -2155,7 +2149,14 @@
     "ring_entity_panic_police": "Panico, polizia (solo stato)",
     "ring_entity_panic_fire": "Panico, incendio (solo stato)",
     "ring_entity_freeze": "Allarme gelo",
-    "ring_entity_2": "Seconda presa"
+    "ring_entity_2": "Seconda presa",
+    "finish_silver": "Argento",
+    "finish_chrome": "Cromo",
+    "finish_brass": "Ottone lucido",
+    "finish_nickel": "Nichel satinato",
+    "finish_steel": "Acciaio inox satinato",
+    "finish_bronze": "Bronzo scuro",
+    "window_model": "Modello di finestra o porta"
   },
   "light": {
     "white_warm": "Bianco caldo",
@@ -2185,7 +2186,9 @@
     "ceiling_globe": "Plafoniera globo",
     "slider_bottom": "Sotto la lampadina",
     "slider_left": "Sinistra",
-    "slider_right": "Destra"
+    "slider_right": "Destra",
+    "effect": "Effetto",
+    "none": "Nessuno"
   },
   "shutter": {
     "sliding_curtain": "Tende scorrevoli",
@@ -2237,7 +2240,11 @@
     "aw_btn_close": "Chiudi",
     "aw_wind_alert": "Vento forte",
     "lux": "Luminosità",
-    "temperature": "Temperatura"
+    "temperature": "Temperatura",
+    "wm_window": "Finestra a un’anta",
+    "wm_double_window": "Finestra a due ante",
+    "wm_service_door": "Portafinestra",
+    "wm_sliding_door": "Porta scorrevole"
   },
   "water_meter": {
     "name": "Contatore dell'acqua",

@@ -28,6 +28,25 @@ These thirteen animated light fittings follow the colour and brightness of the b
 
 With a `light` entity the card shows **On / Off** (and **Colour** on the colour bulb); a `switch` or `input_boolean` works too, as does a power sensor alone (above `threshold`, default 1 W = on).
 
+## Side layout and effects
+
+<p align="center"><img src="../1150-lamp-side-layout.gif" width="720" alt="Three lamp cards with the drawing on the left, the name and buttons on the right, a full-width brightness slider and an effect tile"></p>
+
+On every light card:
+
+- `illustration_position`: `center` (default), `left` or `right`. With `left` / `right`, a smaller drawing sits beside the name, the status and the buttons (icons only). The brightness slider, the palette and the tiles go below, over the full width. `illustration_size` still changes the size of the drawing; `slider_position` is not used. Ignored with `compact: true` or when `tiles_position` is set.
+- `show_effect` (default `false`): an **Effect** tile with the current effect. A tap opens the `effect_list` of the light, and a choice calls `light.turn_on` with that effect. The tile is hidden when the light has no effects. With `entity_bulb`, the effects are those of the bulb.
+
+```yaml
+type: custom:appliance-desk-lamp-card
+entity: light.hue_go
+model: hue_go_white
+illustration_position: left
+brightness_slider: true
+color_palette: true
+show_effect: true
+```
+
 ## Options
 
 `device`: choose the device (or several) and the card finds the entities by itself: `entity_power`, `entity_energy`, `entity`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
@@ -51,7 +70,7 @@ With a `light` entity the card shows **On / Off** (and **Colour** on the colour 
 - `threshold` (W, without an entity)
 - `tap_action` / `hold_action` (tap / hold 0.5 s on the illustration): `more-info`, `toggle`, `navigate`, `url`, `perform-action`, `none`. Default: tap opens the more-info of `entity`
 - `compact` (default false): smaller paddings, title and buttons, and the illustration area fills the remaining height; `illustration_size` below 100 % shrinks the drawing inside it (the area keeps its place, so the layout does not move). For small fixed slots (e.g. Drag and Drop Card)
-- `animations`, `show_status`, `show_controls`, `show_button_labels` (default true; false = icons only), `show_brightness`, `show_power`, `show_energy`
+- `animations`, `show_status`, `show_controls`, `show_button_labels` (default true; false = icons only), `show_brightness`, `show_effect` (default false), `show_power`, `show_energy`
 - `language: fr|en|de|it|es|nb|nl|pl|ro|ru|sr|sr-Latn`
 
 ## GU10 spot shape (colour bulb)

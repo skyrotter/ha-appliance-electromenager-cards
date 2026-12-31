@@ -454,15 +454,17 @@
   // car un navigateur ne signale pas toujours une liste refermée sans choix.
   window.applianceMenuOpen = (el) => !!el && el._acDd > Date.now();
   const ddRedraw = (card) => { card._acDd = 0; card._applianceSeen = null; card._lastKey = null; card.hass = card._hass; };
-  window.applianceTileMenu = (card, tile, id, hass, name) => {
-    const st = id && hass && hass.states[id], d = String(id).split('.')[0], opts = st && (st.attributes || {}).options;
-    if (!tile || !/^(input_)?select$/.test(d) || !Array.isArray(opts) || !opts.length || /^(unavailable|unknown)$/i.test(String(st.state))) return false;
-    const pend = card._acDdPend || (card._acDdPend = {}), p = pend[id];
-    if (p && (p.t < Date.now() - 5000 || p.v === st.state)) delete pend[id];
-    const cur = pend[id] ? pend[id].v : st.state; // choix affiché tout de suite, en attendant Home Assistant
-    const fmt = (v) => { try { return hass.formatEntityState ? hass.formatEntityState(st, v) : String(v); } catch (e) { return String(v); } };
-    const val = tile.querySelector('.v, .val'); if (val && cur !== st.state) val.textContent = fmt(cur);
-    const s = document.createElement('select'); s.className = 'ac-dd'; s.dataset.dd = id; s.setAttribute('aria-label', name || (st.attributes || {}).friendly_name || id);
+  // src { key, list, cur, fmt, call } : liste qui ne vient pas d'un select (effets d'une lampe, #1150)
+  window.applianceTileMenu = (card, tile, id, hass, name, labels, src) => {
+    const st = id && hass && hass.states[id], d = String(id).split('.')[0], opts = src ? src.list : st && (st.attributes || {}).options;
+    if (!st || !tile || !(src || /^(input_)?select$/.test(d)) || !Array.isArray(opts) || !opts.length || /^(unavailable|unknown)$/i.test(String(st.state))) return false;
+    const real = src ? src.cur : st.state, key = src ? src.key : id;
+    const pend = card._acDdPend || (card._acDdPend = {}), p = pend[key];
+    if (p && (p.t < Date.now() - 5000 || p.v === real)) delete pend[key];
+    const cur = pend[key] ? pend[key].v : real; // choix affiché tout de suite, en attendant Home Assistant
+    const fmt = (v) => { const own = window.applianceStateLabel(labels, v); if (own !== null) return own; if (src) return src.fmt(v); try { return hass.formatEntityState ? hass.formatEntityState(st, v) : String(v); } catch (e) { return String(v); } };
+    const val = tile.querySelector('.v, .val'); if (val && cur !== real) val.textContent = fmt(cur);
+    const s = document.createElement('select'); s.className = 'ac-dd'; s.dataset.dd = key; s.setAttribute('aria-label', name || (st.attributes || {}).friendly_name || id);
     s.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;cursor:pointer;font-size:16px;z-index:1'; // 16px : pas de zoom sur iPhone
     s.append(...(opts.includes(cur) ? opts : [cur, ...opts]).map((o) => {
       const e = document.createElement('option'); e.value = o; e.textContent = fmt(o); e.selected = o === cur;
@@ -482,17 +484,23 @@
     s.addEventListener('focus', () => { if (s.matches(':focus-visible')) { tile.style.outline = '2px solid var(--primary-color,#03a9f4)'; tile.style.outlineOffset = '2px'; } });
     s.addEventListener('blur', () => { tile.style.outline = ''; if (s.isConnected && window.applianceMenuOpen(card)) ddRedraw(card); });
     s.addEventListener('change', () => {
-      const v = s.value, h = card._hass || hass; pend[id] = { v, t: Date.now() };
-      h.callService(d, 'select_option', { entity_id: id, option: v });
+      const v = s.value, h = card._hass || hass; pend[key] = { v, t: Date.now() };
+      if (src) src.call(v, h); else h.callService(d, 'select_option', { entity_id: id, option: v });
       ddRedraw(card);
-      if (kbd) setTimeout(() => { const n = [...card.shadowRoot.querySelectorAll('select.ac-dd')].find((x) => x.dataset.dd === id); if (n && !card.shadowRoot.activeElement) n.focus({ preventScroll: true }); }, 0);
+      if (kbd) setTimeout(() => { const n = [...card.shadowRoot.querySelectorAll('select.ac-dd')].find((x) => x.dataset.dd === key); if (n && !card.shadowRoot.activeElement) n.focus({ preventScroll: true }); }, 0);
       // choix refusé par Home Assistant : la vraie valeur revient
-      setTimeout(() => { if (pend[id] && card.isConnected && !window.applianceMenuOpen(card)) ddRedraw(card); }, 5100);
+      setTimeout(() => { if (pend[key] && card.isConnected && !window.applianceMenuOpen(card)) ddRedraw(card); }, 5100);
     });
     (tile.querySelector('.lbl, .l') || tile).append(arrow); tile.append(s); // flèche à côté du libellé : la valeur garde toute la largeur
     return true;
   };
-  // extra_tiles : liste { entity, name, icon, dropdown } rendue comme tuiles supplémentaires à la suite des autres (même style, un clic
+  // state_labels d'une tuile (#1159) : texte perso d'un état, ou null. Un on / off écrit sans guillemets peut arriver en true / false (YAML 1.1).
+  window.applianceStateLabel = (map, state) => {
+    if (!map || typeof map !== 'object') return null;
+    const k = String(state), key = [k, { on: 'true', off: 'false' }[k]].find((x) => x && Object.prototype.hasOwnProperty.call(map, x) && map[x] != null && map[x] !== '');
+    return key ? String(map[key]) : null;
+  };
+  // extra_tiles : liste { entity, name, icon, dropdown, state_labels } rendue comme tuiles supplémentaires à la suite des autres (même style, un clic
   // ouvre le more-info de l'entité, masquée si l'entité est absente ou indisponible). `card` fournit _more(id).
   window.applianceExtraTiles = (card, container, list, hass, cfg) => {
     if (!container) return;
@@ -512,7 +520,9 @@
       if (ic) { const i = document.createElement('ha-icon'); i.setAttribute('icon', ic); l.appendChild(i); }
       const lbl = document.createElement('span'); lbl.className = 'lbl'; lbl.textContent = item.name || a.friendly_name || id; l.appendChild(lbl);
       const v = document.createElement('div'); v.className = 'v';
-      if (unit && st.state !== '' && Number.isFinite(n)) {
+      const own = window.applianceStateLabel(item.state_labels, st.state);
+      if (own !== null) v.textContent = own;
+      else if (unit && st.state !== '' && Number.isFinite(n)) {
         const small = document.createElement('small'); small.textContent = unit;
         v.replaceChildren(n.toLocaleString(loc, { maximumFractionDigits: 2 }), small);
       } else if (!unit && /^-?\d+\.\d{3,}$/.test(String(st.state)) && !Number.isInteger(((hass.entities || {})[id] || {}).display_precision)) {
@@ -526,7 +536,7 @@
       }
       el.addEventListener('click', (ev) => { ev.stopPropagation(); if (card._more) card._more(id); else if (card._moreInfo) card._moreInfo(id); else card.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: id }, bubbles: true, composed: true })); });
       container.appendChild(el);
-      if (item.dropdown === true) window.applianceTileMenu(card, el, id, hass, lbl.textContent); // menu dans la tuile (#1067)
+      if (item.dropdown === true) window.applianceTileMenu(card, el, id, hass, lbl.textContent, item.state_labels); // menu dans la tuile (#1067)
     });
     // grille au nombre de colonnes fixé par la carte : recomptée avec les tuiles ajoutées
     const n = container.children.length;
@@ -1038,4 +1048,4 @@ ${['uf-blink 1.2s steps(1)', 'uf-double 1.8s steps(1)', 'uf-gap 5s steps(1)', 'u
 
 })();
 
-window.__acHelpers="62e12623a82b";
+window.__acHelpers="1554097872eb";

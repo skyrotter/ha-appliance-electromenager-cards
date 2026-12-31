@@ -2131,12 +2131,6 @@
     "entity_power_factor": "Коефіцієнт потужності",
     "entity_bypass_voltage": "Байпас",
     "outlets": "Кероване розетки (перемикачі)",
-    "finish_silver": "Сріблястий",
-    "finish_chrome": "Хром",
-    "finish_brass": "Полірована латунь",
-    "finish_nickel": "Сатинований нікель",
-    "finish_steel": "Сатинована нержавна сталь",
-    "finish_bronze": "Темна бронза",
     "device": "Пристрій",
     "device_help": "Знаходить сутності за вас. Можна вибрати кілька пристроїв. Заповнені нижче параметри завжди мають пріоритет.",
     "ring_finish": "Колір корпусу",
@@ -2155,7 +2149,14 @@
     "ring_entity_panic_police": "Паніка, поліція (лише стан)",
     "ring_entity_panic_fire": "Паніка, пожежа (лише стан)",
     "ring_entity_freeze": "Тривога замерзання",
-    "ring_entity_2": "Друга розетка"
+    "ring_entity_2": "Друга розетка",
+    "finish_silver": "Сріблястий",
+    "finish_chrome": "Хром",
+    "finish_brass": "Полірована латунь",
+    "finish_nickel": "Сатинований нікель",
+    "finish_steel": "Сатинована нержавна сталь",
+    "finish_bronze": "Темна бронза",
+    "window_model": "Модель вікна або дверей"
   },
   "light": {
     "ceiling_globe": "Стельовий світильник-куля",
@@ -2185,7 +2186,9 @@
     "ceiling_spot": "Вбудовані світильники",
     "slider_bottom": "Під лампочкою",
     "slider_left": "Ліворуч",
-    "slider_right": "Праворуч"
+    "slider_right": "Праворуч",
+    "effect": "Ефект",
+    "none": "Немає"
   },
   "shutter": {
     "sliding_curtain": "Розсувні штори",
@@ -2237,7 +2240,11 @@
     "aw_btn_close": "Скласти",
     "aw_wind_alert": "Сильний вітер",
     "lux": "Сонячне світло",
-    "temperature": "Температура"
+    "temperature": "Температура",
+    "wm_window": "Одностулкове вікно",
+    "wm_double_window": "Двостулкове вікно",
+    "wm_service_door": "Засклені балконні двері",
+    "wm_sliding_door": "Розсувні двері"
   },
   "water_meter": {
     "name": "Лічильник води",

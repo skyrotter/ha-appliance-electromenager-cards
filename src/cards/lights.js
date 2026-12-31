@@ -79,6 +79,8 @@ svg{display:block;width:100%;height:auto;overflow:visible}
 .stage.hasbs:not(.sbl):not(.sbr) .hue-go-table{transform:translateX(14px) scale(.86)}
 .sb .bs{flex:1 1 auto;min-width:0;margin:0;height:20px;accent-color:var(--lt-ok);cursor:pointer}
 .sb .sv{flex:none;min-width:32px;text-align:right;font:600 11px/1 var(--paper-font-body1_-_font-family,Roboto,sans-serif);color:#fff}
+.stage.ph .sb,.stage.nobg .sb{background:color-mix(in srgb,var(--ha-card-background,var(--card-background-color,#fff)) 65%,transparent)}
+.stage.ph .sb .sv,.stage.nobg .sb .sv{color:var(--primary-text-color)}
 .sb.dim{opacity:.6}.sb.dim .bs{accent-color:#9aa0a6}
 .compact .sb{bottom:3px;padding:0 6px}
 /* slider_position left / right : curseur vertical sur le côté de la scène, on glisse vers le haut ou vers le bas */
@@ -87,6 +89,24 @@ svg{display:block;width:100%;height:auto;overflow:visible}
 .stage.sbl .sb .bs,.stage.sbr .sb .bs{writing-mode:vertical-lr;direction:rtl;-webkit-appearance:slider-vertical;appearance:slider-vertical;width:20px;height:auto;flex:1 1 auto;min-height:0}
 .stage.sbl .sb .sv,.stage.sbr .sb .sv{order:-1;min-width:0;text-align:center;font-size:10px}
 .compact .stage.sbl .sb,.compact .stage.sbr .sb{top:6%;bottom:6%;padding:5px 0 3px}
+
+/* ---- illustration_position left / right (#1150) : dessin réduit d'un côté, nom, état et boutons de l'autre ; curseur, palette et tuiles dessous, en pleine largeur ---- */
+ha-card.side{--side-w:min(62%,38% * var(--illus-scale,1),140px * var(--illus-scale,1));display:grid;grid-template-columns:var(--side-w) minmax(0,1fr);column-gap:12px;align-content:start}
+:host([illus-pos="right"]) ha-card.side{grid-template-columns:minmax(0,1fr) var(--side-w)}
+.side>*{grid-column:1/-1;min-width:0}
+.side>.stage{grid-column:1;grid-row:1/span 2;align-self:center;width:100%;max-width:none;margin:0}
+.side>.head{grid-column:2;grid-row:1;align-self:end;flex-direction:column;flex-wrap:nowrap;align-items:flex-start;justify-content:center}
+.side>.ctl{grid-column:2;grid-row:2;align-self:start;justify-content:flex-start}
+:host([illus-pos="right"]) .side>.stage{grid-column:2}:host([illus-pos="right"]) .side>.head,:host([illus-pos="right"]) .side>.ctl{grid-column:1}
+.side.noctl>.head{grid-row:1/span 2;align-self:center}
+.side .title{flex:none;min-width:0;max-width:100%}
+.side .badge{max-width:100%;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis}
+.side .ctl button{max-width:56px;padding:4px}
+.side .ctl button.ico ha-icon{--mdc-icon-size:18px}
+.side .uph{padding:0}.side .uph img{zoom:1;max-height:calc(150px * var(--illus-scale,1))}
+.side>.sb{position:static;margin-top:8px;padding:2px 4px;background:none;backdrop-filter:none}.side.bson>.sb{display:flex}
+.side>.sb ha-icon{--mdc-icon-size:18px;flex:none;color:var(--secondary-text-color)}
+.side>.sb .sv{color:var(--primary-text-color);font-size:12px}
 
 /* ---- compact : petits emplacements fixes (ex. 120 × 130 px) ; l'illustration prend la hauteur restante ---- */
 ha-card.compact{display:flex;flex-direction:column;padding:6px}
@@ -594,6 +614,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       this._c = { show_status: true, show_controls: true, show_brightness: true, show_power: true, show_energy: true, show_button_labels: true, follow_light_color: true, ...c };
+      // même règle que les cartes de base : tiles_position l'emporte (attribut illus-pos, voir applianceSize) ; compact garde sa propre disposition
+      this._side = this.hasAttribute('illus-pos') && this._c.compact !== true;
       this._built = false; this._lastLc = null;
       if (this._hass) this._render();
     }
@@ -634,10 +656,13 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
           <button data-a="off"><ha-icon icon="mdi:lightbulb-off-outline"></ha-icon><span></span></button>
         </div>
         <div class="pal" id="ltpal"></div>
-        <div class="tiles">${[['brightness', 'mdi:brightness-6'], ['power', 'mdi:flash'], ['energy', 'mdi:lightning-bolt-circle']].map(([k, ic]) =>
+        <div class="tiles">${[['brightness', 'mdi:brightness-6'], ['effect', 'mdi:auto-fix'], ['power', 'mdi:flash'], ['energy', 'mdi:lightning-bolt-circle']].map(([k, ic]) =>
           `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
       </ha-card>`;
       // illustration : tap_action / hold_action (appui long 0,5 s) ; par défaut, la fiche de l'entité
+      const nobg = this._c.illustration_background === 'none' || this._c.illustration_transparent === true;
+      root.querySelector('.stage').classList.toggle('nobg', nobg);
+      if (this._side) { const sb = root.getElementById('ltsb'), i = document.createElement('ha-icon'); i.setAttribute('icon', 'mdi:brightness-6'); sb.prepend(i); root.getElementById('ltctl').after(sb); }
       const stage = root.querySelector('.stage'), stop = () => clearTimeout(this._holdTimer);
       // le curseur ne déclenche ni tap_action ni hold_action de la scène
       for (const ev of ['click', 'pointerdown']) root.getElementById('ltsb').addEventListener(ev, (e) => e.stopPropagation());
@@ -662,7 +687,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         this._palOpen = false; this._render();
       });
       root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => {
-        const k = el.dataset.k; this._more(k === 'brightness' ? this._lt() : this._c[`entity_${k}`]);
+        const k = el.dataset.k; this._more(k === 'brightness' || k === 'effect' ? this._lt() : this._c[`entity_${k}`]);
       }));
       // curseur de luminosité : la valeur suit le doigt, l'appel part au relâchement (0 = éteindre)
       const bs = root.getElementById('ltbs');
@@ -748,7 +773,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const briReal = la.brightness != null && isFinite(Number(la.brightness)) ? Number(la.brightness) / 255 : 1;
       const bri = Math.max(0.15, briReal);
       const cycle = (this.kind === 'color_bulb' || this.kind === 'pool_spot') && st === 'on' && (c.color_cycle === true || /loop|rainbow|cycle|colou?r/i.test(String(la.effect || '')));
-      card.className = `${st}${cycle ? ' cycle' : ''} ${c.animations === false ? 'noanim' : ''}${c.compact === true ? ' compact' : ''}`;
+      card.className = `${st}${cycle ? ' cycle' : ''} ${c.animations === false ? 'noanim' : ''}${c.compact === true ? ' compact' : ''}${this._side ? ' side' : ''}`;
       if (this._ring) {
         const mv = this._st(c.entity_motion), seen = !!mv && /^(on|detected|true)$/i.test(String(mv.state));
         card.classList.toggle('moving', seen); card.classList.toggle('unknown', raw === 'unknown');
@@ -776,13 +801,14 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const d = (c.entity || '').split('.')[0];
       const ctl = r.getElementById('ltctl');
       ctl.classList.toggle('hide', c.show_controls === false || !['light', 'switch', 'input_boolean'].includes(d));
+      card.classList.toggle('noctl', ctl.classList.contains('hide'));
       ctl.querySelectorAll('button').forEach((b) => {
         const k = b.dataset.a;
         const txt = this._l(k === 'on' ? 'turn_on' : k === 'off' ? 'turn_off' : 'color');
         const span = b.querySelector('span');
         span.textContent = txt;
         // icônes seules : libellé masqué, conservé en tooltip / accessibilité
-        const icoOnly = c.show_button_labels === false;
+        const icoOnly = c.show_button_labels === false || this._side;
         span.style.display = icoOnly ? 'none' : '';
         b.classList.toggle('ico', icoOnly);
         b.title = icoOnly ? txt : '';
@@ -816,16 +842,18 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const dimmable = dl === 'light' && (st !== 'unavailable' || this._ring) && (modes.some((m) => m !== 'onoff') || la.brightness != null);
       const slider = dimmable && (c.brightness_slider ?? this.kind === 'ceiling_spot') !== false;
       const pct = st === 'on' && isFinite(Number(la.brightness)) ? Math.max(1, Math.round(Number(la.brightness) / 2.55)) : 0;
+      const fx = this._effects(la, dl, st);
       const V = {
         // a Ring light keeps its tile when it is off, so that the drawing does not move in a compact card
         brightness: [!slider && (this._ring ? dimmable : st === 'on' && isFinite(Number(la.brightness))), !this._ring || st === 'on' ? Math.round(briReal * 100) : st === 'off' ? 0 : '–', '%', 'show_brightness'],
+        effect: [fx.show, fx.text, '', 'show_effect'],
         power: [c.entity_power, this._fmt(pw, pw < 10 ? 1 : 0), this._unit(c.entity_power, 'W'), 'show_power'],
         energy: [c.entity_energy, this._fmt(energy, 2), this._unit(c.entity_energy, 'kWh'), 'show_energy'],
       };
       const bs = r.getElementById('ltbs');
       const pos = ['left', 'right'].includes(c.slider_position) ? c.slider_position : 'bottom'; // emplacement : sous l'ampoule (défaut), à gauche ou à droite
       const stg = r.querySelector('.stage');
-      stg.classList.toggle('hasbs', slider); stg.classList.toggle('sbl', pos === 'left'); stg.classList.toggle('sbr', pos === 'right');
+      stg.classList.toggle('hasbs', slider && !this._side); card.classList.toggle('bson', slider && this._side); stg.classList.toggle('sbl', pos === 'left'); stg.classList.toggle('sbr', pos === 'right');
       r.getElementById('ltsb').classList.toggle('dim', st !== 'on');
       if (slider && !this._sliding) { bs.value = String(pct); r.getElementById('ltsv').textContent = `${pct} %`; }
       bs.setAttribute('aria-label', this._l('brightness'));
@@ -836,6 +864,22 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         const small = document.createElement('small'); small.textContent = unit ?? '';
         el.querySelector('.v').replaceChildren(String(val ?? ''), small);
       });
+      this._effectMenu(fx);
+    }
+
+    // effets de la lampe (show_effect) : effet en cours et liste effect_list ; sans effet, la tuile est masquée
+    _effects(la, dl, st) {
+      const list = Array.isArray(la.effect_list) ? la.effect_list.map(String) : [], cur = la.effect == null ? '' : String(la.effect), s = this._st(this._lt());
+      const fmt = (v) => { if (!v) return this._t('none'); try { return String((this._hass.formatEntityAttributeValue && this._hass.formatEntityAttributeValue(s, 'effect', v)) || v); } catch (e) { return v; } };
+      const p = (this._acDdPend || {}).effect, shown = p && p.t >= Date.now() - 5000 ? p.v : cur; // choix affiché en attendant Home Assistant
+      return { show: this._c.show_effect === true && dl === 'light' && st !== 'unavailable' && !!s && list.length > 0, list, cur, shown, fmt, text: fmt(shown) };
+    }
+    // liste posée sur la tuile ; recréée seulement si elle change, pour garder le focus du clavier
+    _effectMenu(fx) {
+      const tile = this._root.querySelector('.tile[data-k="effect"]'), id = this._lt(), sig = fx.show ? JSON.stringify([fx.list.map((v) => [v, fx.fmt(v)]), fx.cur, fx.shown, this._l('effect')]) : '';
+      if (tile._sig === sig) return;
+      tile._sig = sig; tile.querySelectorAll('.ac-dd,.ac-dd-arrow').forEach((x) => x.remove());
+      if (fx.show && window.applianceTileMenu) window.applianceTileMenu(this, tile, id, this._hass, this._l('effect'), null, { key: 'effect', list: fx.list, cur: fx.cur, fmt: fx.fmt, call: (v, h) => h.callService('light', 'turn_on', { entity_id: id, effect: v }) });
     }
   }
 
@@ -882,6 +926,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
           { name: 'glow_max', selector: { number: { min: 0, max: 100, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         ] : []),
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
+        { name: 'illustration_position', selector: { select: { mode: 'dropdown', options: [{ value: 'center', label: window.applianceEditorLabel('illus_pos_center', this._hass) },
+          ...['left', 'right'].map((value) => ({ value, label: T[window.applianceLang(T, this._c, this._hass)][`slider_${value}`] ?? T.en[`slider_${value}`] }))] } } },
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(this._hass),
         { name: 'extra_tiles', selector: { object: {} } },
@@ -904,7 +950,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         ...(this.kind === 'ceiling_spot' ? [{ name: 'spot_count', default: 1, selector: { number: { min: 1, max: 4, step: 1, mode: 'slider' } } }] : []),
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [
-          bool('show_status'), bool('compact', false), bool('show_controls'), bool('show_button_labels'), bool('show_brightness'), bool('show_power'), bool('show_energy'), bool('animations'),
+          bool('show_status'), bool('compact', false), bool('show_controls'), bool('show_button_labels'), bool('show_brightness'), bool('show_effect', false), bool('show_power'), bool('show_energy'), bool('animations'),
         ] },
       ];
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);

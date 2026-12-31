@@ -2131,12 +2131,6 @@
     "entity_power_factor": "Vermogensfactor",
     "entity_bypass_voltage": "Bypass",
     "outlets": "Geschakelde stopcontacten (schakelaars)",
-    "finish_silver": "Zilver",
-    "finish_chrome": "Chroom",
-    "finish_brass": "Gepolijst messing",
-    "finish_nickel": "Satijn nikkel",
-    "finish_steel": "Satijn roestvrij staal",
-    "finish_bronze": "Donker brons",
     "device": "Apparaat",
     "device_help": "Vindt de entiteiten voor je. Je kunt meerdere apparaten kiezen. Opties die je hieronder invult, gaan altijd voor.",
     "ring_finish": "Afwerking",
@@ -2155,7 +2149,14 @@
     "ring_entity_panic_police": "Paniek, politie (alleen status)",
     "ring_entity_panic_fire": "Paniek, brand (alleen status)",
     "ring_entity_freeze": "Vorstalarm",
-    "ring_entity_2": "Tweede stopcontact"
+    "ring_entity_2": "Tweede stopcontact",
+    "finish_silver": "Zilver",
+    "finish_chrome": "Chroom",
+    "finish_brass": "Gepolijst messing",
+    "finish_nickel": "Satijn nikkel",
+    "finish_steel": "Satijn roestvrij staal",
+    "finish_bronze": "Donker brons",
+    "window_model": "Raam- of deurmodel"
   },
   "light": {
     "white_warm": "Warmwit",
@@ -2185,7 +2186,9 @@
     "ceiling_globe": "Plafondlamp bol",
     "slider_bottom": "Onder de lamp",
     "slider_left": "Links",
-    "slider_right": "Rechts"
+    "slider_right": "Rechts",
+    "effect": "Effect",
+    "none": "Geen"
   },
   "shutter": {
     "sliding_curtain": "Schuifgordijnen",
@@ -2237,7 +2240,11 @@
     "aw_btn_close": "Inrollen",
     "aw_wind_alert": "Harde wind",
     "lux": "Zonlicht",
-    "temperature": "Temperatuur"
+    "temperature": "Temperatuur",
+    "wm_window": "Raam, één vleugel",
+    "wm_double_window": "Raam, twee vleugels",
+    "wm_service_door": "Balkondeur met glas",
+    "wm_sliding_door": "Schuifpui"
   },
   "water_meter": {
     "name": "Watermeter",

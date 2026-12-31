@@ -2131,12 +2131,6 @@
     "entity_power_factor": "Коэффициент мощности",
     "entity_bypass_voltage": "Байпас",
     "outlets": "Управляемые розетки (выключатели)",
-    "finish_silver": "Серебристый",
-    "finish_chrome": "Хром",
-    "finish_brass": "Полированная латунь",
-    "finish_nickel": "Сатинированный никель",
-    "finish_steel": "Сатинированная нержавеющая сталь",
-    "finish_bronze": "Тёмная бронза",
     "device": "Устройство",
     "device_help": "Находит объекты за вас. Можно выбрать несколько устройств. Заполненные ниже параметры всегда имеют приоритет.",
     "ring_finish": "Цвет корпуса",
@@ -2155,7 +2149,14 @@
     "ring_entity_panic_police": "Паника, полиция (только состояние)",
     "ring_entity_panic_fire": "Паника, пожар (только состояние)",
     "ring_entity_freeze": "Тревога замерзания",
-    "ring_entity_2": "Вторая розетка"
+    "ring_entity_2": "Вторая розетка",
+    "finish_silver": "Серебристый",
+    "finish_chrome": "Хром",
+    "finish_brass": "Полированная латунь",
+    "finish_nickel": "Сатинированный никель",
+    "finish_steel": "Сатинированная нержавеющая сталь",
+    "finish_bronze": "Тёмная бронза",
+    "window_model": "Модель окна или двери"
   },
   "light": {
     "white_warm": "Тёплый белый",
@@ -2185,7 +2186,9 @@
     "ceiling_globe": "Потолочный светильник-шар",
     "slider_bottom": "Под лампой",
     "slider_left": "Слева",
-    "slider_right": "Справа"
+    "slider_right": "Справа",
+    "effect": "Эффект",
+    "none": "Нет"
   },
   "shutter": {
     "sliding_curtain": "Раздвижные шторы",
@@ -2237,7 +2240,11 @@
     "aw_btn_close": "Убрать",
     "aw_wind_alert": "Сильный ветер",
     "lux": "Освещённость",
-    "temperature": "Температура"
+    "temperature": "Температура",
+    "wm_window": "Одностворчатое окно",
+    "wm_double_window": "Двустворчатое окно",
+    "wm_service_door": "Остеклённая балконная дверь",
+    "wm_sliding_door": "Раздвижная дверь"
   },
   "water_meter": {
     "name": "Счётчик воды",

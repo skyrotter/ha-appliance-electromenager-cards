@@ -2131,12 +2131,6 @@
     "entity_power_factor": "Factor de putere",
     "entity_bypass_voltage": "Bypass",
     "outlets": "Prize comandate (comutatoare)",
-    "finish_silver": "Argintiu",
-    "finish_chrome": "Crom",
-    "finish_brass": "Alamă lustruită",
-    "finish_nickel": "Nichel satinat",
-    "finish_steel": "Oțel inoxidabil satinat",
-    "finish_bronze": "Bronz închis",
     "device": "Dispozitiv",
     "device_help": "Găsește entitățile pentru dvs. Puteți alege mai multe dispozitive. Opțiunile completate mai jos au întotdeauna prioritate.",
     "ring_finish": "Finisaj",
@@ -2155,7 +2149,14 @@
     "ring_entity_panic_police": "Panică, poliție (doar stare)",
     "ring_entity_panic_fire": "Panică, incendiu (doar stare)",
     "ring_entity_freeze": "Alarmă de îngheț",
-    "ring_entity_2": "A doua priză"
+    "ring_entity_2": "A doua priză",
+    "finish_silver": "Argintiu",
+    "finish_chrome": "Crom",
+    "finish_brass": "Alamă lustruită",
+    "finish_nickel": "Nichel satinat",
+    "finish_steel": "Oțel inoxidabil satinat",
+    "finish_bronze": "Bronz închis",
+    "window_model": "Model de fereastră sau ușă"
   },
   "light": {
     "white_warm": "Alb cald",
@@ -2185,7 +2186,9 @@
     "ceiling_globe": "Plafonieră glob",
     "slider_bottom": "Sub bec",
     "slider_left": "Stânga",
-    "slider_right": "Dreapta"
+    "slider_right": "Dreapta",
+    "effect": "Efect",
+    "none": "Niciunul"
   },
   "shutter": {
     "sliding_curtain": "Perdele glisante",
@@ -2237,7 +2240,11 @@
     "aw_btn_close": "Strânge",
     "aw_wind_alert": "Vânt puternic",
     "lux": "Luminozitate",
-    "temperature": "Temperatură"
+    "temperature": "Temperatură",
+    "wm_window": "Fereastră cu un canat",
+    "wm_double_window": "Fereastră cu două canate",
+    "wm_service_door": "Ușă de balcon vitrată",
+    "wm_sliding_door": "Ușă glisantă"
   },
   "water_meter": {
     "name": "Contor de apă",

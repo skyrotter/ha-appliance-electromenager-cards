@@ -2131,12 +2131,6 @@
     "entity_power_factor": "Effektfaktor",
     "entity_bypass_voltage": "Bypass",
     "outlets": "Styrte uttak (brytere)",
-    "finish_silver": "Sølv",
-    "finish_chrome": "Krom",
-    "finish_brass": "Polert messing",
-    "finish_nickel": "Satinert nikkel",
-    "finish_steel": "Satinert rustfritt stål",
-    "finish_bronze": "Mørk bronse",
     "device": "Enhet",
     "device_help": "Finner entitetene for deg. Du kan velge flere enheter. Valg du fyller ut nedenfor, har alltid forrang.",
     "ring_finish": "Utførelse",
@@ -2155,7 +2149,14 @@
     "ring_entity_panic_police": "Panikk, politi (bare tilstand)",
     "ring_entity_panic_fire": "Panikk, brann (bare tilstand)",
     "ring_entity_freeze": "Frostalarm",
-    "ring_entity_2": "Andre stikkontakt"
+    "ring_entity_2": "Andre stikkontakt",
+    "finish_silver": "Sølv",
+    "finish_chrome": "Krom",
+    "finish_brass": "Polert messing",
+    "finish_nickel": "Satinert nikkel",
+    "finish_steel": "Satinert rustfritt stål",
+    "finish_bronze": "Mørk bronse",
+    "window_model": "Vindus- eller dørmodell"
   },
   "light": {
     "white_warm": "Varmhvit",
@@ -2185,7 +2186,9 @@
     "ceiling_globe": "Taklampe kule",
     "slider_bottom": "Under pæren",
     "slider_left": "Til venstre",
-    "slider_right": "Til høyre"
+    "slider_right": "Til høyre",
+    "effect": "Effekt",
+    "none": "Ingen"
   },
   "shutter": {
     "sliding_curtain": "Skyvegardiner",
@@ -2237,7 +2240,11 @@
     "aw_btn_close": "Trekk inn",
     "aw_wind_alert": "Sterk vind",
     "lux": "Sollys",
-    "temperature": "Temperatur"
+    "temperature": "Temperatur",
+    "wm_window": "Vindu, én ramme",
+    "wm_double_window": "Vindu, to rammer",
+    "wm_service_door": "Balkongdør med glass",
+    "wm_sliding_door": "Skyvedør"
   },
   "water_meter": {
     "name": "Vannmåler",

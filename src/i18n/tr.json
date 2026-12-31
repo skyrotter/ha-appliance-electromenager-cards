@@ -2131,12 +2131,6 @@
     "entity_power_factor": "Güç faktörü",
     "entity_bypass_voltage": "Baypas",
     "outlets": "Kontrol edilen prizler (anahtarlar)",
-    "finish_silver": "Gümüş",
-    "finish_chrome": "Krom",
-    "finish_brass": "Parlak pirinç",
-    "finish_nickel": "Saten nikel",
-    "finish_steel": "Saten paslanmaz çelik",
-    "finish_bronze": "Koyu bronz",
     "device": "Cihaz",
     "device_help": "Varlıkları sizin için bulur. Birden fazla cihaz seçebilirsiniz. Aşağıda doldurduğunuz seçenekler her zaman önceliklidir.",
     "ring_finish": "Kaplama",
@@ -2155,7 +2149,14 @@
     "ring_entity_panic_police": "Panik, polis (yalnızca durum)",
     "ring_entity_panic_fire": "Panik, yangın (yalnızca durum)",
     "ring_entity_freeze": "Donma alarmı",
-    "ring_entity_2": "İkinci priz"
+    "ring_entity_2": "İkinci priz",
+    "finish_silver": "Gümüş",
+    "finish_chrome": "Krom",
+    "finish_brass": "Parlak pirinç",
+    "finish_nickel": "Saten nikel",
+    "finish_steel": "Saten paslanmaz çelik",
+    "finish_bronze": "Koyu bronz",
+    "window_model": "Pencere veya kapı modeli"
   },
   "light": {
     "white_warm": "Sıcak beyaz",
@@ -2185,7 +2186,9 @@
     "ceiling_globe": "Glop tavan lambası",
     "slider_bottom": "Ampulün altında",
     "slider_left": "Solda",
-    "slider_right": "Sağda"
+    "slider_right": "Sağda",
+    "effect": "Efekt",
+    "none": "Yok"
   },
   "shutter": {
     "sliding_curtain": "Sürgülü perdeler",
@@ -2237,7 +2240,11 @@
     "aw_btn_close": "Kapat",
     "aw_wind_alert": "Kuvvetli rüzgar",
     "lux": "Güneş ışığı",
-    "temperature": "Sıcaklık"
+    "temperature": "Sıcaklık",
+    "wm_window": "Tek kanatlı pencere",
+    "wm_double_window": "Çift kanatlı pencere",
+    "wm_service_door": "Camlı balkon kapısı",
+    "wm_sliding_door": "Sürgülü kapı"
   },
   "water_meter": {
     "name": "Su sayacı",

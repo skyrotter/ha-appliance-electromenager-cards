@@ -1168,7 +1168,9 @@
     "ceiling_globe": "Mennyezeti gömblámpa",
     "slider_bottom": "Az izzó alatt",
     "slider_left": "Balra",
-    "slider_right": "Jobbra"
+    "slider_right": "Jobbra",
+    "effect": "Effekt",
+    "none": "Nincs"
   },
   "shutter": {
     "sliding_curtain": "Elhúzható függönyök",
@@ -1220,7 +1222,11 @@
     "aw_btn_close": "Behútás",
     "aw_wind_alert": "Erős szél",
     "lux": "Napfény",
-    "temperature": "Hőmérséklet"
+    "temperature": "Hőmérséklet",
+    "wm_window": "Egyszárnyú ablak",
+    "wm_double_window": "Kétszárnyú ablak",
+    "wm_service_door": "Üvegezett erkélyajtó",
+    "wm_sliding_door": "Tolóajtó"
   },
   "water_meter": {
     "name": "Vízóra",
@@ -2986,12 +2992,6 @@
     "entity_power_factor": "Teljesítménytényező",
     "entity_bypass_voltage": "Bypass",
     "outlets": "Vezérelt aljzatok (kapcsolók)",
-    "finish_silver": "Ezüst",
-    "finish_chrome": "Króm",
-    "finish_brass": "Polírozott sárgaréz",
-    "finish_nickel": "Szatén nikkel",
-    "finish_steel": "Szatén rozsdamentes acél",
-    "finish_bronze": "Sötét bronz",
     "device": "Eszköz",
     "device_help": "Megkeresi az entitásokat. Több eszközt is választhat. Az alább kitöltött beállítások mindig elsőbbséget élveznek.",
     "ring_finish": "Kivitel",
@@ -3010,7 +3010,14 @@
     "ring_entity_panic_police": "Pánik, rendőrség (csak állapot)",
     "ring_entity_panic_fire": "Pánik, tűz (csak állapot)",
     "ring_entity_freeze": "Fagyriasztás",
-    "ring_entity_2": "Második aljzat"
+    "ring_entity_2": "Második aljzat",
+    "finish_silver": "Ezüst",
+    "finish_chrome": "Króm",
+    "finish_brass": "Polírozott sárgaréz",
+    "finish_nickel": "Szatén nikkel",
+    "finish_steel": "Szatén rozsdamentes acél",
+    "finish_bronze": "Sötét bronz",
+    "window_model": "Ablak- vagy ajtómodell"
   },
   "htpc": {
     "f_switch": "A PC dugalja (kapcsoló)",

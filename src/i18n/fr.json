@@ -2131,12 +2131,6 @@
     "entity_power_factor": "Facteur de puissance",
     "entity_bypass_voltage": "Bypass",
     "outlets": "Prises commandées (switch)",
-    "finish_silver": "Argent",
-    "finish_chrome": "Chrome",
-    "finish_brass": "Laiton poli",
-    "finish_nickel": "Nickel satiné",
-    "finish_steel": "Inox satiné",
-    "finish_bronze": "Bronze foncé",
     "device": "Appareil",
     "device_help": "Trouve les entités à votre place. Vous pouvez choisir plusieurs appareils. Les options remplies ci-dessous restent prioritaires.",
     "ring_finish": "Finition",
@@ -2155,7 +2149,14 @@
     "ring_entity_panic_police": "Panique, police (état seul)",
     "ring_entity_panic_fire": "Panique, incendie (état seul)",
     "ring_entity_freeze": "Alarme de gel",
-    "ring_entity_2": "Deuxième prise"
+    "ring_entity_2": "Deuxième prise",
+    "finish_silver": "Argent",
+    "finish_chrome": "Chrome",
+    "finish_brass": "Laiton poli",
+    "finish_nickel": "Nickel satiné",
+    "finish_steel": "Inox satiné",
+    "finish_bronze": "Bronze foncé",
+    "window_model": "Modèle de fenêtre ou de porte"
   },
   "light": {
     "white_warm": "Blanc chaud",
@@ -2185,7 +2186,9 @@
     "ceiling_globe": "Plafonnier globe",
     "slider_bottom": "Sous l'ampoule",
     "slider_left": "Gauche",
-    "slider_right": "Droite"
+    "slider_right": "Droite",
+    "effect": "Effet",
+    "none": "Aucun"
   },
   "shutter": {
     "sliding_curtain": "Rideaux coulissants",
@@ -2237,7 +2240,11 @@
     "aw_btn_close": "Rentrer",
     "aw_wind_alert": "Vent fort",
     "lux": "Ensoleillement",
-    "temperature": "Température"
+    "temperature": "Température",
+    "wm_window": "Fenêtre à un vantail",
+    "wm_double_window": "Fenêtre à deux vantaux",
+    "wm_service_door": "Porte-fenêtre",
+    "wm_sliding_door": "Baie coulissante"
   },
   "water_meter": {
     "name": "Compteur d'eau",

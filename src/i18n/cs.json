@@ -2131,12 +2131,6 @@
     "entity_power_factor": "Účiník",
     "entity_bypass_voltage": "Bypass",
     "outlets": "Ovládané zásuvky (spínače)",
-    "finish_silver": "Stříbrná",
-    "finish_chrome": "Chrom",
-    "finish_brass": "Leštěná mosaz",
-    "finish_nickel": "Saténový nikl",
-    "finish_steel": "Matná nerezová ocel",
-    "finish_bronze": "Tmavý bronz",
     "device": "Zařízení",
     "device_help": "Najde entity za vás. Můžete vybrat více zařízení. Možnosti vyplněné níže mají vždy přednost.",
     "ring_finish": "Provedení",
@@ -2155,7 +2149,14 @@
     "ring_entity_panic_police": "Tíseň, policie (jen stav)",
     "ring_entity_panic_fire": "Tíseň, hasiči (jen stav)",
     "ring_entity_freeze": "Alarm mrazu",
-    "ring_entity_2": "Druhá zásuvka"
+    "ring_entity_2": "Druhá zásuvka",
+    "finish_silver": "Stříbrná",
+    "finish_chrome": "Chrom",
+    "finish_brass": "Leštěná mosaz",
+    "finish_nickel": "Saténový nikl",
+    "finish_steel": "Matná nerezová ocel",
+    "finish_bronze": "Tmavý bronz",
+    "window_model": "Model okna nebo dveří"
   },
   "light": {
     "white_warm": "Teplá bílá",
@@ -2185,7 +2186,9 @@
     "ceiling_globe": "Stropní svítidlo koule",
     "slider_bottom": "Pod žárovkou",
     "slider_left": "Vlevo",
-    "slider_right": "Vpravo"
+    "slider_right": "Vpravo",
+    "effect": "Efekt",
+    "none": "Žádný"
   },
   "shutter": {
     "sliding_curtain": "Posuvné závěsy",
@@ -2237,7 +2240,11 @@
     "aw_btn_close": "Zasunout",
     "aw_wind_alert": "Silný vítr",
     "lux": "Osvit",
-    "temperature": "Teplota"
+    "temperature": "Teplota",
+    "wm_window": "Jednokřídlé okno",
+    "wm_double_window": "Dvoukřídlé okno",
+    "wm_service_door": "Prosklené balkonové dveře",
+    "wm_sliding_door": "Posuvné dveře"
   },
   "water_meter": {
     "name": "Vodoměr",

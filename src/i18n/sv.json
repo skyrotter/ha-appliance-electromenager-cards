@@ -2131,12 +2131,6 @@
     "entity_power_factor": "Effektfaktor",
     "entity_bypass_voltage": "Förbikoppling",
     "outlets": "Styrda uttag (switchar)",
-    "finish_silver": "Silver",
-    "finish_chrome": "Krom",
-    "finish_brass": "Polerad mässing",
-    "finish_nickel": "Satinerad nickel",
-    "finish_steel": "Satinerat rostfritt stål",
-    "finish_bronze": "Mörk brons",
     "device": "Enhet",
     "device_help": "Hittar entiteterna åt dig. Du kan välja flera enheter. Alternativ som du fyller i nedan har alltid företräde.",
     "ring_finish": "Utförande",
@@ -2155,7 +2149,14 @@
     "ring_entity_panic_police": "Panik, polis (endast tillstånd)",
     "ring_entity_panic_fire": "Panik, brand (endast tillstånd)",
     "ring_entity_freeze": "Frostlarm",
-    "ring_entity_2": "Andra uttaget"
+    "ring_entity_2": "Andra uttaget",
+    "finish_silver": "Silver",
+    "finish_chrome": "Krom",
+    "finish_brass": "Polerad mässing",
+    "finish_nickel": "Satinerad nickel",
+    "finish_steel": "Satinerat rostfritt stål",
+    "finish_bronze": "Mörk brons",
+    "window_model": "Fönster- eller dörrmodell"
   },
   "light": {
     "white_warm": "Varmvit",
@@ -2185,7 +2186,9 @@
     "ceiling_globe": "Takglob",
     "slider_bottom": "Under glödlampan",
     "slider_left": "Vänster",
-    "slider_right": "Höger"
+    "slider_right": "Höger",
+    "effect": "Effekt",
+    "none": "Ingen"
   },
   "shutter": {
     "sliding_curtain": "Skjutgardiner",
@@ -2237,7 +2240,11 @@
     "aw_btn_close": "Dra in",
     "aw_wind_alert": "Kraftig vind",
     "lux": "Solljus",
-    "temperature": "Temperatur"
+    "temperature": "Temperatur",
+    "wm_window": "Fönster, en båge",
+    "wm_double_window": "Fönster, två bågar",
+    "wm_service_door": "Balkongdörr med glas",
+    "wm_sliding_door": "Skjutdörr"
   },
   "water_meter": {
     "name": "Vattenmätare",

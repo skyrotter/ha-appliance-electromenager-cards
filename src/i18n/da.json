@@ -2131,12 +2131,6 @@
     "entity_power_factor": "Effektfaktor",
     "entity_bypass_voltage": "Bypass",
     "outlets": "Styrede udtag (kontakter)",
-    "finish_silver": "Sølv",
-    "finish_chrome": "Krom",
-    "finish_brass": "Poleret messing",
-    "finish_nickel": "Satineret nikkel",
-    "finish_steel": "Satineret rustfrit stål",
-    "finish_bronze": "Mørk bronze",
     "device": "Enhed",
     "device_help": "Finder entiteterne for dig. Du kan vælge flere enheder. Indstillinger, du udfylder nedenfor, har altid forrang.",
     "ring_finish": "Finish",
@@ -2155,7 +2149,14 @@
     "ring_entity_panic_police": "Panik, politi (kun tilstand)",
     "ring_entity_panic_fire": "Panik, brand (kun tilstand)",
     "ring_entity_freeze": "Frostalarm",
-    "ring_entity_2": "Andet stik"
+    "ring_entity_2": "Andet stik",
+    "finish_silver": "Sølv",
+    "finish_chrome": "Krom",
+    "finish_brass": "Poleret messing",
+    "finish_nickel": "Satineret nikkel",
+    "finish_steel": "Satineret rustfrit stål",
+    "finish_bronze": "Mørk bronze",
+    "window_model": "Vindues- eller dørmodel"
   },
   "light": {
     "white_warm": "Varm hvid",
@@ -2185,7 +2186,9 @@
     "ceiling_globe": "Loftlampe kugle",
     "slider_bottom": "Under pæren",
     "slider_left": "Til venstre",
-    "slider_right": "Til højre"
+    "slider_right": "Til højre",
+    "effect": "Effekt",
+    "none": "Ingen"
   },
   "shutter": {
     "sliding_curtain": "Skydegardiner",
@@ -2237,7 +2240,11 @@
     "aw_btn_close": "Rul ind",
     "aw_wind_alert": "Kraftig vind",
     "lux": "Sollys",
-    "temperature": "Temperatur"
+    "temperature": "Temperatur",
+    "wm_window": "Vindue, én ramme",
+    "wm_double_window": "Vindue, to rammer",
+    "wm_service_door": "Altandør med glas",
+    "wm_sliding_door": "Skydedør"
   },
   "water_meter": {
     "name": "Vandmåler",

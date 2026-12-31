@@ -2131,12 +2131,6 @@
     "entity_power_factor": "Фактор снаге",
     "entity_bypass_voltage": "Бајпас",
     "outlets": "Контролисане утичнице (прекидачи)",
-    "finish_silver": "Сребрна",
-    "finish_chrome": "Хром",
-    "finish_brass": "Полирани месинг",
-    "finish_nickel": "Сатенирани никл",
-    "finish_steel": "Сатенирани нерђајући челик",
-    "finish_bronze": "Тамна бронза",
     "device": "Уређај",
     "device_help": "Проналази ентитете уместо вас. Можете изабрати више уређаја. Опције које попуните испод увек имају предност.",
     "ring_finish": "Завршна обрада",
@@ -2155,7 +2149,14 @@
     "ring_entity_panic_police": "Паника, полиција (само стање)",
     "ring_entity_panic_fire": "Паника, пожар (само стање)",
     "ring_entity_freeze": "Аларм за мраз",
-    "ring_entity_2": "Друга утичница"
+    "ring_entity_2": "Друга утичница",
+    "finish_silver": "Сребрна",
+    "finish_chrome": "Хром",
+    "finish_brass": "Полирани месинг",
+    "finish_nickel": "Сатенирани никл",
+    "finish_steel": "Сатенирани нерђајући челик",
+    "finish_bronze": "Тамна бронза",
+    "window_model": "Модел прозора или врата"
   },
   "light": {
     "white_warm": "Топла бела",
@@ -2185,7 +2186,9 @@
     "ceiling_globe": "Плафонска кугла",
     "slider_bottom": "Испод сијалице",
     "slider_left": "Лево",
-    "slider_right": "Десно"
+    "slider_right": "Десно",
+    "effect": "Ефекат",
+    "none": "Нема"
   },
   "shutter": {
     "sliding_curtain": "Клизне завесе",
@@ -2237,7 +2240,11 @@
     "aw_btn_close": "Увуци",
     "aw_wind_alert": "Јак ветар",
     "lux": "Сунчева светлост",
-    "temperature": "Температура"
+    "temperature": "Температура",
+    "wm_window": "Једнокрилни прозор",
+    "wm_double_window": "Двокрилни прозор",
+    "wm_service_door": "Застакљена балконска врата",
+    "wm_sliding_door": "Клизна врата"
   },
   "water_meter": {
     "name": "Водомер",

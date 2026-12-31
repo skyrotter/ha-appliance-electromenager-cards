@@ -2131,12 +2131,6 @@
     "entity_power_factor": "Factor de potencia",
     "entity_bypass_voltage": "Bypass",
     "outlets": "Tomas controladas (switches)",
-    "finish_silver": "Plata",
-    "finish_chrome": "Cromo",
-    "finish_brass": "Latón pulido",
-    "finish_nickel": "Níquel satinado",
-    "finish_steel": "Acero inoxidable satinado",
-    "finish_bronze": "Bronce oscuro",
     "device": "Dispositivo",
     "device_help": "Encuentra las entidades por ti. Puedes elegir varios dispositivos. Las opciones que rellenes abajo siempre tienen prioridad.",
     "ring_finish": "Acabado",
@@ -2155,7 +2149,14 @@
     "ring_entity_panic_police": "Pánico, policía (solo estado)",
     "ring_entity_panic_fire": "Pánico, incendio (solo estado)",
     "ring_entity_freeze": "Alarma de congelación",
-    "ring_entity_2": "Segundo enchufe"
+    "ring_entity_2": "Segundo enchufe",
+    "finish_silver": "Plata",
+    "finish_chrome": "Cromo",
+    "finish_brass": "Latón pulido",
+    "finish_nickel": "Níquel satinado",
+    "finish_steel": "Acero inoxidable satinado",
+    "finish_bronze": "Bronce oscuro",
+    "window_model": "Modelo de ventana o puerta"
   },
   "light": {
     "ceiling_globe": "Plafón globo",
@@ -2185,7 +2186,9 @@
     "ceiling_spot": "Focos empotrados",
     "slider_bottom": "Debajo de la bombilla",
     "slider_left": "Izquierda",
-    "slider_right": "Derecha"
+    "slider_right": "Derecha",
+    "effect": "Efecto",
+    "none": "Ninguno"
   },
   "shutter": {
     "sliding_curtain": "Cortinas correderas",
@@ -2237,7 +2240,11 @@
     "aw_btn_close": "Recoger",
     "aw_wind_alert": "Viento fuerte",
     "lux": "Luz solar",
-    "temperature": "Temperatura"
+    "temperature": "Temperatura",
+    "wm_window": "Ventana de una hoja",
+    "wm_double_window": "Ventana de dos hojas",
+    "wm_service_door": "Puerta de balcón acristalada",
+    "wm_sliding_door": "Puerta corredera"
   },
   "water_meter": {
     "name": "Contador de agua",

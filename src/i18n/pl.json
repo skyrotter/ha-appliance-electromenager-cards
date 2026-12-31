@@ -2131,12 +2131,6 @@
     "entity_power_factor": "Współczynnik mocy",
     "entity_bypass_voltage": "Obejście",
     "outlets": "Sterowane gniazda (przełączniki)",
-    "finish_silver": "Srebrny",
-    "finish_chrome": "Chrom",
-    "finish_brass": "Polerowany mosiądz",
-    "finish_nickel": "Satynowy nikiel",
-    "finish_steel": "Satynowa stal nierdzewna",
-    "finish_bronze": "Ciemny brąz",
     "device": "Urządzenie",
     "device_help": "Znajduje encje za Ciebie. Możesz wybrać kilka urządzeń. Opcje wypełnione poniżej zawsze mają pierwszeństwo.",
     "ring_finish": "Wykończenie",
@@ -2155,7 +2149,14 @@
     "ring_entity_panic_police": "Napad, policja (tylko stan)",
     "ring_entity_panic_fire": "Napad, pożar (tylko stan)",
     "ring_entity_freeze": "Alarm mrozu",
-    "ring_entity_2": "Drugie gniazdo"
+    "ring_entity_2": "Drugie gniazdo",
+    "finish_silver": "Srebrny",
+    "finish_chrome": "Chrom",
+    "finish_brass": "Polerowany mosiądz",
+    "finish_nickel": "Satynowy nikiel",
+    "finish_steel": "Satynowa stal nierdzewna",
+    "finish_bronze": "Ciemny brąz",
+    "window_model": "Model okna lub drzwi"
   },
   "light": {
     "white_warm": "Biały ciepły",
@@ -2185,7 +2186,9 @@
     "ceiling_globe": "Plafon kula",
     "slider_bottom": "Pod żarówką",
     "slider_left": "Po lewej",
-    "slider_right": "Po prawej"
+    "slider_right": "Po prawej",
+    "effect": "Efekt",
+    "none": "Brak"
   },
   "shutter": {
     "sliding_curtain": "Zasłony przesuwne",
@@ -2237,7 +2240,11 @@
     "aw_btn_close": "Zwiń",
     "aw_wind_alert": "Silny wiatr",
     "lux": "Nasłonecznienie",
-    "temperature": "Temperatura"
+    "temperature": "Temperatura",
+    "wm_window": "Okno jednoskrzydłowe",
+    "wm_double_window": "Okno dwuskrzydłowe",
+    "wm_service_door": "Przeszklone drzwi balkonowe",
+    "wm_sliding_door": "Drzwi przesuwne"
   },
   "water_meter": {
     "name": "Wodomierz",
