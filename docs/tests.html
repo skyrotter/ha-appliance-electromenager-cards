@@ -5088,6 +5088,20 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  ed.setConfig({outdoor_mode:true});const a=names(ed._form.schema);ed.setConfig({});const b=names(ed._form.schema);ed.remove();
  ok('outdoor mode: editor hides room options',a.includes('outdoor_mode')&&b.includes('outdoor_mode')&&!a.includes('mold_humidity')&&!a.includes('entity_window')&&b.includes('mold_humidity')&&b.includes('entity_window')&&a.includes('alert_temp_min'),a.join());
 }
+// NAS 12 baies : Synology DS2419+II et dessin générique (#1148)
+{const P={unit_of_measurement:'%'},hs=[mk('sensor.c',10,P),mk('sensor.d3','normal'),mk('sensor.d12','crashed'),mk('sensor.t12',41,{unit_of_measurement:'°C'})],E={entity_cpu:'sensor.c',entity_drive_3:'sensor.d3',entity_drive_12:'sensor.d12',entity_drive_12_temp:'sensor.t12'};
+ for(const [m,cols,rows] of [['synology_ds2419',2,6],['generic_12',6,2]]){const c=card('nas',{model:m,...E},hs),q=s=>[...c.sr.querySelectorAll(s)],n=(e,a)=>+e.getAttribute(a),B=q('.bayhit'),I=c.sr.querySelector('image.photo');
+  ok('nas '+m+': 12 bays on '+cols+' columns and '+rows+' rows, 12 disk LEDs (#1148)',B.length===12&&q('.led.dk').length===12&&new Set(B.map(e=>n(e,'x'))).size===cols&&new Set(B.map(e=>n(e,'y'))).size===rows&&/^data:image|\.webp$/.test(I.getAttribute('href')),B.length+' '+q('.led.dk').length);
+  ok('nas '+m+': numbered row by row, bays do not overlap and stay in the picture (#1148)',n(B[1],'y')===n(B[0],'y')&&n(B[1],'x')>n(B[0],'x')&&n(B[cols],'y')>n(B[0],'y')&&B.every((a,i)=>B.every((b,j)=>i>=j||n(a,'x')+n(a,'width')<=n(b,'x')||n(b,'x')+n(b,'width')<=n(a,'x')||n(a,'y')+n(a,'height')<=n(b,'y')))&&B.every(b=>n(b,'x')>=n(I,'x')&&n(b,'x')+n(b,'width')<=n(I,'x')+n(I,'width')));
+  ok('nas '+m+': disk 12 crashed lights only bay 12, alert and temperature (#1148)',q('.bay.bad').map(e=>e.dataset.i).join()==='11'&&c.sr.getElementById('nsalert').textContent.includes('12')&&B[11].textContent.includes('41')&&c.sr.querySelector('.tile[data-k="disks"] .v').textContent.startsWith('1/2'),c.sr.getElementById('nsalert').textContent);
+  let more='';c.el.addEventListener('hass-more-info',e=>more=e.detail.entityId);B[2].dispatchEvent(new MouseEvent('click',{bubbles:true,composed:true}));ok('nas '+m+': click on bay 3 opens disk 3 (#1148)',more==='sensor.d3',more);}
+ let c=card('nas',{model:'synology_ds2419',entity_cpu:'sensor.c'},[mk('sensor.c',10,P)]);const al=()=>getComputedStyle(c.sr.querySelector('.led.al')).opacity;
+ ok('nas DS2419+II: 4 LAN LEDs, ALERT LED off without a problem (#1148)',c.sr.querySelectorAll('.led.lk').length===4&&al()==='0',al());
+ c=card('nas',{model:'synology_ds2419',...E},hs);ok('nas DS2419+II: ALERT LED on with a disk problem (#1148)',al()==='1',al());
+ c=card('nas',{model:'generic_8'},[]);ok('nas generic 8 bays: still one row (#1148)',new Set([...c.sr.querySelectorAll('.bay')].map(e=>e.getAttribute('y'))).size===1&&c.sr.querySelectorAll('.bay').length===8);
+ c=card('nas',{model:'generic_12',...Object.fromEntries(Array.from({length:12},(_,i)=>['entity_drive_'+(i+1),'sensor.d3']))},hs);ok('nas 12 disks: smaller text so that 12/12 fits in the tile (#1148)',c.sr.querySelector('.tile[data-k="disks"]').classList.contains('long')&&c.sr.querySelector('.tile[data-k="disks"] .v').textContent.startsWith('12/12'));
+ const ed=document.createElement('appliance-nas-card-editor');ed.hass=hassOf([],"en");ed.setConfig({type:'custom:appliance-nas-card',model:'synology_ds2419'});const names=ed._form.schema.flatMap(s=>s.schema||[s]).map(s=>s.name);
+ ok('nas editor: 12 disks and their temperatures (#1148)',names.includes('entity_drive_12')&&names.includes('entity_drive_12_temp')&&!names.includes('entity_drive_13'));}
 // devise des coûts : celle de Home Assistant, avec son symbole (#1071)
 {
  const all=['sliding-gate','swing-gate','barrier','garage-door','diesel-heater','fan-heater','gas-boiler','heated-blanket','inflatable-spa','jacuzzi','oil-furnace','portable-ac','water-pump','sauna','underfloor-heating','electric-meter','gas-meter','water-meter','pellet-boiler','ev-charger','water-valve','energy-monitor','tankless-water-heater','oven-hob','solarbank','aquarium','linky'];

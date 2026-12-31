@@ -647,7 +647,7 @@ entity_disk: sensor.system_monitor_disk_usage
 entity_uptime: sensor.system_monitor_last_boot
 ```
 
-**NAS** : `custom:appliance-nas-card`, photo détourée du Synology DS423+ (4 baies), pour l'intégration **Synology DSM**. Les LED des disques clignotent selon l'activité, un faisceau balaie les baies, les paquets volent vers l'anneau du volume ou en repartent, un disque en défaut clignote en orange et sa baie pulse en rouge, la LED STATUS passe à l'orange en alerte. Anneau du volume, barres de débit et de température sur le côté, ligne « Mise à jour DSM disponible ». Clic sur une baie : fiche du disque. Options : voir [nas.md](cards/nas.md).
+**NAS** : `custom:appliance-nas-card`, photo détourée du Synology DS423+ (4 baies), pour l'intégration **Synology DSM**. Les LED des disques clignotent selon l'activité, un faisceau balaie les baies, les paquets volent vers l'anneau du volume ou en repartent, un disque en défaut clignote en orange et sa baie pulse en rouge, la LED STATUS passe à l'orange en alerte. Anneau du volume, barres de débit et de température sur le côté, ligne « Mise à jour DSM disponible ». Clic sur une baie : fiche du disque. Pour 12 disques : `model: synology_ds2419` (photo du Synology DS2419+II, 2 colonnes × 6 rangées) ou `generic_12` (dessin, 6 × 2), avec `entity_drive_1` à `entity_drive_12`. Options : voir [nas.md](cards/nas.md).
 
 ```yaml
 type: custom:appliance-nas-card
