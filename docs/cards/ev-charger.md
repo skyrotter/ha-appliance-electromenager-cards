@@ -23,12 +23,173 @@ Cut-out photos of real cars on a Legrand Green'up pedestal, with the same animat
 <p align="center"><img src="../ev-puma.gif" width="480" alt="Yellow Ford Puma Gen-E: unplugged, plugged, charging, complete"></p>
 
 - `car_model`: `generic` (default, drawn side-view car), `zoe` (white Renault Zoé), `id3` (grey Volkswagen ID.3), `scenic` (slate-grey Renault Scénic E-Tech) `puma` (yellow Ford Puma Gen-E) `megane` (silver Renault Mégane E-Tech, the cable plugs in behind the diamond logo) or `tesla_y` (white Tesla Model Y).
-- `charger_model`: `green_up` (Legrand Green'up pedestal, default with a photo car), `green_up_wall` (Legrand Green'up wall socket, without the pedestal), `schneider` (wall-mounted Schneider Charge), `keba_p30` (wall-mounted KEBA KeContact P30 PV Edition, its LED bar follows the state) or `wallbox` (drawn wall box). It also applies with the drawn car or `car_image` (the charger photo replaces the drawn wall box; `charger_image` still takes priority). With `schneider`, a half ring around the socket stays green while the charger is available and turns blue and "breathes" while charging.
+- `charger_model`: `green_up` (Legrand Green'up pedestal, default with a photo car), `green_up_wall` (Legrand Green'up wall socket, without the pedestal), `schneider` (wall-mounted Schneider Charge), `keba_p30` (wall-mounted KEBA KeContact P30 PV Edition, its LED bar follows the state) `wallbox` (drawn wall box), or one of the [drawn wall chargers](#drawn-wall-chargers). It also applies with the drawn car or `car_image` (the charger photo replaces the drawn wall box; `charger_image` still takes priority). With `schneider`, a half ring around the socket stays green while the charger is available and turns blue and "breathes" while charging.
 - The pedestal light follows the state (grey unplugged, blue plugged, pulsing green charging, steady green complete); the cable hangs on the pedestal when unplugged, and energy flows through it when charging. On the ID.3 the socket is at the rear: the cable goes behind the car.
 - `entity_plugged`: a binary_sensor / switch for « plugged in » (takes priority over the status entity).
 - `entity_climate`: a `climate`, binary_sensor, switch or sensor. When it is on, waves and an **A/C** badge appear above the roof (blue for cooling, orange for heating).
 - `entity_doors`: one or several binary_sensors (or covers): when one is open the car glows orange with a **Doors** badge.
 - `show_climate`, `show_doors`: tiles for these two states.
+
+## Drawn wall chargers
+
+Real chargers, drawn from the front. Choose one with `charger_model` and give `entity_status` the status sensor of its integration. They work with the drawn car, `car_image` and the photo cars (`car_model`).
+
+<p align="center"><img src="../ev-chargers.webp" width="720" alt="Ohme, zappi, Pod Point, Tesla, Wallbox and Octopus chargers while charging"></p>
+
+| `charger_model` | Charger | Integration |
+|---|---|---|
+| `ohme_epod` | Ohme ePod (socket) | [Ohme](https://www.home-assistant.io/integrations/ohme/) |
+| `ohme_home_pro` | Ohme Home Pro (fixed cable) | same |
+| `zappi`, `zappi_black` | myenergi zappi with a socket, white or black | [myenergi](https://github.com/CJNE/ha-myenergi) (HACS) |
+| `zappi_tethered`, `zappi_tethered_black` | myenergi zappi with a fixed cable | same |
+| `pod_point_solo_3`, `pod_point_solo_3_tethered` | Pod Point Solo 3 / 3S, socket or fixed cable | [Pod Point](https://github.com/mattrayner/pod-point-home-assistant-component) (HACS) |
+| `tesla_wall_connector` | Tesla Wall Connector (Gen 3), white | [Tesla Wall Connector](https://www.home-assistant.io/integrations/tesla_wall_connector/) |
+| `tesla_wall_connector_black`, `tesla_wall_connector_silver`, `tesla_wall_connector_blue`, `tesla_wall_connector_red` | same, with a coloured front | same |
+| `wallbox_pulsar_plus`, `wallbox_pulsar_plus_white` | Wallbox Pulsar Plus, black or white | [Wallbox](https://www.home-assistant.io/integrations/wallbox/) |
+| `wallbox_copper_sb` | Wallbox Copper SB (socket) | same |
+| `wallbox_commander_2` | Wallbox Commander 2 | same |
+| `octopus_charge`, `octopus_charge_tethered` | Octopus Charge (Octopus Energy, UK), socket or fixed cable | [Octopus Energy](https://github.com/BottlecapDave/HomeAssistant-OctopusEnergy) (HACS), see [below](#octopus-charge) |
+
+Every state of the integration has its own picture, also without movement: the light of the charger, the cable (in the car or on the charger), the energy in the cable, the screen if there is one, and a small sign beside the charger. States with the same meaning share a picture. `unavailable` and `unknown` make the charger pale, with a question mark. The charger keeps its size and place.
+
+<p align="center"><img src="../ev-chargers-states.webp" width="720" alt="Every state of the Ohme Home Pro, the Tesla Wall Connector and the Octopus Charge"></p>
+
+| Integration | State | Light | Sign |
+|---|---|---|---|
+| **Ohme** (ePod / Home Pro) | `unplugged` | green / off | |
+| | `plugged_in` | last lamp green / green | |
+| | `pending_approval` | purple, moving / green | phone |
+| | `charging` | blue, moving / green, fading | |
+| | `paused` | white, flashing / green | pause |
+| | `finished` | green, flashing / off | tick |
+| **zappi** | `Disconnected` | off | |
+| | `EV Connected`, `Surplus available`, `EV ready to charge` | pink | |
+| | `Waiting for EV`, `EV is preventing charging` | pink | hourglass |
+| | `Waiting for surplus` | pink | sun |
+| | `Waiting for schedule`, `Smart charge delay`, `Waiting` | pink | clock |
+| | `Waiting for limit`, `Waiting for temperature` | pink | bars |
+| | `Paused`, `Charge stopping`, `Finishing`, `Charging stopped`, `Session stopped` | pink | pause |
+| | `Charging` | green, fading | |
+| | `Importing` | white, fading | |
+| | `Boosting` | white, fading | arrows up |
+| | `Completed`, `EV is full` | blue | tick |
+| | `EV preconditioning` | pink | thermometer |
+| | `Phase switching in progress`, `Restarting` | pink | round arrow |
+| | `Zappi locked` | pink | padlock |
+| | `Fault` and the other faults | red, flashing | ! |
+| **Pod Point** | `available`, `idle` | blue | |
+| | `pending` | blue | |
+| | `charging` | green | |
+| | `charge-override` | green | arrows up |
+| | `suspended-ev` | green, flashing | tick |
+| | `suspended-evse` | yellow | pause |
+| | `waiting-for-schedule`, `connected-waiting-for-schedule` | yellow, without / with the car | clock |
+| | `out-of-service` | red, flashing | ! |
+| **Tesla** | `not_connected` | top lamp green | |
+| | `connected`, `ready` | blue | |
+| | `negotiating` | blue, flashing | two arrows |
+| | `waiting_car` | blue | hourglass |
+| | `charging` | five green lamps, running down | |
+| | `charging_reduced` | same, with red flashes | arrows down |
+| | `charging_finished` | top lamp green | tick |
+| | `booting` | all lamps | round arrow |
+| | `error` | red, flashing | ! |
+| **Wallbox** | `Ready` | green | |
+| | `Disconnected` | off | |
+| | `Charging` | dark blue, fading | |
+| | `Discharging` | dark blue, fading; the energy runs back, in orange | arrow left |
+| | `Paused` | turquoise | pause |
+| | `Scheduled` | turquoise, flashing | clock |
+| | `Waiting`, `Waiting for car demand` | turquoise | hourglass |
+| | `Waiting in queue by Power Sharing` / `Power Boost` | turquoise, flashing | bars |
+| | `Waiting in queue by Eco-Smart` | turquoise, flashing | sun |
+| | `Locked`, `Locked, car connected` | yellow, without / with the car | padlock |
+| | `Updating` | white, flashing (Copper SB and Commander 2: green) | round arrow |
+| | `Waiting MID failed`, `Waiting MID safety margin exceeded` | orange, flashing | meter |
+| | `Error` | red | ! |
+| **Octopus** | `AUTHENTICATION_PENDING` | white, flashing | two arrows |
+| | `AUTHENTICATION_COMPLETE` | white, flashing | hourglass |
+| | `AUTHENTICATION_FAILED` | white, flashing | ! |
+| | `TEST_CHARGE_IN_PROGRESS` | white | meter |
+| | `TEST_CHARGE_FAILED` | purple | ! |
+| | `SETUP_COMPLETE` | purple | tick |
+| | `SMART_CONTROL_NOT_AVAILABLE`, `TEST_CHARGE_NOT_AVAILABLE` | purple | |
+| | `SMART_CONTROL_CAPABLE` | white | |
+| | `SMART_CONTROL_IN_PROGRESS` | white; green once power flows | clock |
+| | `BOOSTING` | green | arrows up |
+| | `SMART_CONTROL_OFF` | purple | pause |
+| | `LOST_CONNECTION` | amber, flashing when `entity_plugged` is on | no signal |
+| | `RETIRED` | off | cross |
+
+- The light colours follow the makers' manuals where these name them.
+- When a state does not say whether the cable is in the car (a fault, for example), `entity_plugged` decides.
+- `animations: false` stops all movement on these models. So does the system setting « reduce motion ».
+- The status tile shows the state in the words of the integration.
+
+```yaml
+# Ohme
+type: custom:appliance-ev-charger-card
+name: Ohme
+charger_model: ohme_home_pro
+entity_status: sensor.ohme_home_pro_status
+entity_power: sensor.ohme_home_pro_power
+entity_session_energy: sensor.ohme_home_pro_energy
+```
+```yaml
+# myenergi zappi
+type: custom:appliance-ev-charger-card
+name: zappi
+charger_model: zappi_tethered
+entity_status: sensor.my_zappi_status
+entity_power: sensor.my_zappi_power
+entity_plugged: binary_sensor.my_zappi_plugged
+```
+```yaml
+# Pod Point
+type: custom:appliance-ev-charger-card
+name: Pod Point
+charger_model: pod_point_solo_3
+entity_status: sensor.my_pod_status
+entity_session_energy: sensor.my_pod_energy
+```
+```yaml
+# Tesla Wall Connector
+type: custom:appliance-ev-charger-card
+name: Wall Connector
+charger_model: tesla_wall_connector_black
+entity_status: sensor.my_wall_connector_status
+entity_session_energy: sensor.my_wall_connector_session_energy
+```
+```yaml
+# Wallbox
+type: custom:appliance-ev-charger-card
+name: Wallbox
+charger_model: wallbox_pulsar_plus
+entity_status: sensor.my_wallbox_status_description
+entity_power: sensor.my_wallbox_charging_power
+max_power: 7400
+```
+
+### Octopus Charge
+
+`entity_status` is the **Intelligent State** sensor of the Octopus Energy integration, for homes on Intelligent Octopus Go. It says what Octopus's smart control does, not whether the car is charging: `SMART_CONTROL_IN_PROGRESS` means « scheduled or charging ». So on this model:
+
+- `entity_power` decides whether energy flows (above 50 W), in every state. Take a meter or a clamp on the charger's circuit: the integration has no sensor for the live power of the charger.
+- Without `entity_power`, `SMART_CONTROL_IN_PROGRESS` shows the plugged-in car with a clock, and only `BOOSTING` shows energy.
+- `entity_plugged` puts the cable in the car or on the wall, where you have such a sensor.
+- The light follows Octopus's own list: purple standby, white with the car connected, green charging, amber offline.
+- The **Is dispatching** sensor tells when Octopus has planned a charge, not what the charger does. Do not use it for `entity_plugged`.
+
+```yaml
+# Octopus Charge
+type: custom:appliance-ev-charger-card
+name: Octopus Charge
+charger_model: octopus_charge
+entity_status: sensor.octopus_energy_my_charger_intelligent_state
+entity_power: sensor.my_charger_circuit_power
+```
+
+The entity names are examples: take the ones of your own integration.
 
 ## Options
 
