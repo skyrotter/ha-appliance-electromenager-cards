@@ -305,6 +305,18 @@ extra_tiles:
     icon: mdi:counter
 ```
 
+### WashData states
+
+With [WashData](https://github.com/3dg1luk43/ha_washdata), use its state sensor as `entity`:
+
+| State | What the card shows |
+|---|---|
+| `clean` (cycle over, door not opened yet) | finished, no animation |
+| `finished` | finished, no animation |
+| `interrupted`, `force_stopped`, `delay_wait`, `user_paused` | at rest, no animation |
+
+The reminder to unload (`unload_entity`) stays visible as long as its entity is on.
+
 ### Phase sensor
 
 Some integrations (WashData for example) have three separate sensors: the state, the program and the current phase. Give the last one to `phase` (washer, dryer, washer-dryer and dishwasher cards, also in the visual editor):

@@ -547,6 +547,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}.compact .head{fl
     get _config() { return this._c; }
     static getConfigElement() { return document.createElement(TAG + '-editor'); }
     static getStubConfig(hass) { const h = hass || {}, f = (k) => Object.keys(h.states || {}).find((i) => ((h.entities || {})[i] || {}).translation_key === k) || ''; return { model: 'unifi_keyfob', entity_event: f('keyfob'), entity_status: f('fob_status') }; }
+    // Read-only discovery. Leave access and alarm controls explicit.
+    static get deviceRules() { return { _: 'battery', entity_status: 'sensor:fob_status|status' }; }
     setConfig(c) {
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
@@ -670,7 +672,9 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}.compact .head{fl
       const bool = (name, def = true) => ({ name, default: def, selector: { boolean: {} } });
       this._form.hass = this._hass;
       this._form.data = { ...this._c, ...Object.fromEntries(multi.filter((k) => this._c[k] != null).map((k) => [k, list(this._c[k])])) };
+      this._form.computeHelper = s => s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined;
       this._form.schema = [
+        ...(window.applianceDeviceWrap ? [{ name: 'device', selector: { device: { multiple: true } } }] : []),
         { name: 'name', selector: { text: {} } },
         { name: 'labels', selector: { object: {} } },
         { name: 'model', default: MODELS[0], selector: { select: { mode: 'dropdown', options: USP.options(...MODELS) } } },

@@ -431,6 +431,7 @@
     if (!root.adoptedStyleSheets.includes(NT_SHEET)) root.adoptedStyleSheets = [...root.adoptedStyleSheets, NT_SHEET];
   };
   window.applianceSize = (el, cfg) => {
+    el.toggleAttribute('ac-force-motion', cfg?.animations === true);
     el.toggleAttribute('no-tiles', !!cfg && cfg.show_tiles === false);
     if (cfg && cfg.show_tiles === false) { window.applianceNoTiles(el); Promise.resolve().then(() => window.applianceNoTiles(el)); }
     const n = Number(cfg && cfg.illustration_size);
@@ -901,4 +902,4 @@ ${['uf-blink 1.2s steps(1)', 'uf-double 1.8s steps(1)', 'uf-gap 5s steps(1)', 'u
 
 })();
 
-window.__acHelpers="958ef7f8beed";
+window.__acHelpers="f7092112cd55";

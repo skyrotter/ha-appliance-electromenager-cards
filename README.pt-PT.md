@@ -166,6 +166,7 @@ Clique num cartão para consultar as opções e os exemplos.
 | [Bateria solar Anker Solix (Solarbank 2 / 3 / 4 + Power Dock)](docs/cards/solarbank.md) | `custom:appliance-solarbank-card` |
 | [Carregador de veículo elétrico (wallbox + carro)](docs/cards/ev-charger.md) | `custom:appliance-ev-charger-card` |
 | [Tesla (carro elétrico)](docs/cards/tesla.md) | `custom:appliance-tesla-card` |
+| [Veículo (carro elétrico, híbrido ou a combustão; Volvo)](docs/cards/vehicle.md) | `custom:appliance-vehicle-card` |
 | [Contador de eletricidade Linky](docs/cards/linky.md) | `custom:appliance-linky-card` |
 | [Contador de água](docs/cards/water-meter.md) | `custom:appliance-water-meter-card` |
 | [Contador de energia térmica (aquecimento urbano)](docs/cards/heat-meter.md) | `custom:appliance-heat-meter-card` |

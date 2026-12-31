@@ -237,6 +237,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}.compact .title{f
       const h = hass || {}, all = Object.keys(h.states || {}), key = (i) => ((h.entities || {})[i] || {}).translation_key, f = (re, d) => all.find((i) => i.startsWith(d) && re.test(key(i) || '')) || '';
       return { model: 'generic', entity_door: f(/^access_door_dps$/, 'binary_sensor.') || all.find((i) => /^binary_sensor\./.test(i) && ((h.states[i] || {}).attributes || {}).device_class === 'door') || '', entity_access: f(/^(access|access_event|access_result)$/, 'event.'), entity_doorbell: f(/^(doorbell|doorbell_event|access_doorbell)$/, 'event.') };
     }
+    // Read-only discovery. Leave access and alarm controls explicit.
+    static get deviceRules() { return { entity_door: 'binary_sensor@door;binary_sensor:door_open' }; }
     setConfig(c) {
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
@@ -394,7 +396,9 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}.compact .title{f
       const ent = (name, domain, multiple) => ({ name, selector: { entity: { ...(domain ? { domain } : {}), ...(multiple ? { multiple: true } : {}) } } }), bool = (name, def = true) => ({ name, default: def, selector: { boolean: {} } });
       this._form.hass = this._hass;
       this._form.data = { ...this._c, ...(fit.length && c.model !== 'none' ? { show_hub: !!shown } : {}), ...(shown ? { hub: shown } : {}), ...Object.fromEntries(multi.filter((k) => this._c[k] != null).map((k) => [k, list(this._c[k])])) };
+      this._form.computeHelper = s => s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined;
       this._form.schema = [
+        ...(window.applianceDeviceWrap ? [{ name: 'device', selector: { device: { multiple: true } } }] : []),
         { name: 'name', selector: { text: {} } },
         { name: 'labels', selector: { object: {} } },
         { name: 'model', default: 'generic', selector: { select: { mode: 'dropdown', options: [...MODELS.map((value) => ({ value, label: devOf(value).title || tr.model_generic })), { value: 'none', label: tr.model_none }] } } },

@@ -42,7 +42,9 @@ ha-card.sounding{box-shadow:0 0 0 1px color-mix(in srgb,var(--sr-alert) 60%,tran
     // config under its usual name: card-mod (findConfig) reads node.config / node._config
     get _config() { return this._c; }
     static getConfigElement() { return document.createElement(TAG + '-editor'); }
-    static getStubConfig(hass) { return { entity: Object.keys((hass && hass.states) || {}).find((i) => i.startsWith('siren.')) || '' }; }
+    static getStubConfig() { return { entity: '' }; } // Never preselect a siren from unrelated HA devices.
+    // Read-only discovery. Leave access and alarm controls explicit.
+    static get deviceRules() { return { _: 'battery' }; }
     setConfig(c) {
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
@@ -159,7 +161,9 @@ ha-card.sounding{box-shadow:0 0 0 1px color-mix(in srgb,var(--sr-alert) 60%,tran
       const bool = (name, def = true) => ({ name, default: def, selector: { boolean: {} } });
       this._form.hass = this._hass;
       this._form.data = { ...this._c, ...(this._c.buttons != null ? { buttons: list(this._c.buttons) } : {}) };
+      this._form.computeHelper = s => s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined;
       this._form.schema = [
+        ...(window.applianceDeviceWrap ? [{ name: 'device', selector: { device: { multiple: true } } }] : []),
         { name: 'name', selector: { text: {} } },
         { name: 'labels', selector: { object: {} } },
         { name: 'model', default: 'siren', selector: { select: { mode: 'dropdown', options: [{ value: 'siren', label: tr.model_siren }, { value: 'chime', label: tr.model_chime }, ...USP.options('unifi_siren', 'unifi_chime')] } } },

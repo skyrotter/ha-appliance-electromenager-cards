@@ -32,6 +32,59 @@ Every value tile can be hidden with its `show_…` option, and `language: fr|en|
 
 **LG**: `model: lg_…` draws the LG robot vacuums, from above and with their station, with every state of LG ThinQ: see [LG air care and vacuums](lg-air-care.md).
 
+### Roborock
+
+For a top view, choose a model in the editor or set `model` in YAML. Both layouts support these drawings. Leave the model blank for the original illustration. A custom `image` always takes precedence.
+
+| Model | White | Black |
+| --- | --- | --- |
+| S7 | `roborock_s7_white` | `roborock_s7_black` |
+| S8 | `roborock_s8_white` | `roborock_s8_black` |
+| Qrevo Curv | `roborock_qrevo_curv` | |
+| Saros 10R | | `roborock_saros_10r` |
+
+![Roborock vacuum illustrations in eight states](../roborock-vacuums.webp)
+
+Example with optional entities from the [Roborock integration](https://www.home-assistant.io/integrations/roborock/). Replace the example IDs with your own. Omit any sensors that your model does not provide.
+
+```yaml
+type: custom:appliance-robot-vacuum-solo-card
+entity: vacuum.qrevo_curv
+model: roborock_qrevo_curv
+entity_battery: sensor.qrevo_curv_battery
+entity_status: sensor.qrevo_curv_status
+entity_charging: binary_sensor.qrevo_curv_charging
+entity_emptying: switch.qrevo_curv_dust_emptying
+```
+
+The outer ring shows the battery percentage when available. The side brush spins while cleaning. The badge distinguishes idle, cleaning, returning, paused, docked, charging, emptying, error, unknown and unavailable. The card reads the optional charging and dust emptying entities without operating them. A reading of `on` or `off` takes priority over the corresponding status text.
+
+### ECOVACS DEEBOT
+
+Choose a model in the visual editor or use a value below. Both layouts support the top view. A custom `image` takes priority. Leave `model` unset to keep the original drawing.
+
+| Vacuum | Model |
+| --- | --- |
+| DEEBOT N8 | `deebot_n8` |
+| DEEBOT OZMO T8 AIVI | `deebot_t8_aivi` |
+| DEEBOT T9 | `deebot_t9` |
+| DEEBOT X1 OMNI | `deebot_x1_omni` |
+
+![DEEBOT vacuums in eight states](../ecovacs-deebot.webp)
+
+Example with optional entities from the [Ecovacs integration](https://www.home-assistant.io/integrations/ecovacs/). Use your own entity IDs and leave out any sensors your robot does not provide.
+
+```yaml
+type: custom:appliance-robot-vacuum-solo-card
+model: deebot_x1_omni
+entity: vacuum.deebot_x1_omni
+entity_battery: sensor.deebot_x1_omni_battery_level
+entity_status: sensor.deebot_x1_omni_station_state
+entity_mop: binary_sensor.deebot_x1_omni_mop_attached
+```
+
+The blue drop means the mop is attached. The outer arc shows the battery level when available. The side brushes turn while cleaning. When the robot is idle or docked, the station state can indicate dust emptying, mop washing or mop drying. A status of `charging` also shows a charging badge. Without that signal a docked vacuum shows as docked. The card only reads the station and mop entities.
+
 **Robot mower**
 
 - `entity` (`lawn_mower.*` or `vacuum.*`, required)
@@ -144,3 +197,31 @@ entity_battery: sensor.garden_battery_level
 entity_charging: binary_sensor.garden_battery_charging
 entity_leaving: binary_sensor.garden_leaving_dock
 ```
+
+
+### Mammotion
+
+Choose a top view in the robot mower editor. Both layouts support these models.
+
+| Model | Value for `model` |
+| --- | --- |
+| LUBA 2 AWD | `mammotion_luba_2_awd` |
+| LUBA mini AWD | `mammotion_luba_mini_awd` |
+| YUKA without the sweeper | `mammotion_yuka` |
+| YUKA mini | `mammotion_yuka_mini` |
+
+![Mammotion mowers in eight states](../mammotion-mowers.webp)
+
+For the [community Mammotion integration](https://github.com/mikey0000/Mammotion-HA), select the lawn mower entity and optionally its battery percentage, charging and rain detection sensors. Replace the example IDs below with your own.
+
+```yaml
+type: custom:appliance-robot-mower-solo-card
+entity: lawn_mower.garden
+model: mammotion_luba_2_awd
+entity_battery: sensor.garden_battery_percent
+entity_charging: binary_sensor.garden_charging
+entity_rain: binary_sensor.garden_rain_detected
+```
+
+The tyres move while mowing or returning. Grass appears only while mowing. The charging sensor adds a lightning bolt when docked or paused. A paused mower keeps its pause symbol while charging. The lights indicate movement on the card and do not report the physical LEDs. A custom `image` takes priority.
+If you have a separate sensor for leaving the station, set `entity_leaving` to that binary sensor to show a departure arrow and suppress clippings while the mower leaves.
