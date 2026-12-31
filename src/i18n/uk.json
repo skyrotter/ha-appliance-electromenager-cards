@@ -1162,7 +1162,7 @@
     "show_soil": "Показувати вологість ґрунту",
     "show_pump": "Показувати насос",
     "extra_tiles": "Додаткові плитки (список: entity, name, icon)",
-    "extra_controls": "Додаткові елементи керування (список: entity, name, icon, visible, confirm)",
+    "extra_controls": "Додаткові елементи керування (список: entity, name, icon, control, visible, confirm)",
     "extra_controls_collapsed": "Згорнути додаткові елементи керування в рядок «Налаштування»",
     "animations": "Анімації",
     "battery_low": "Низький заряд (%)",
@@ -3066,7 +3066,17 @@
     "music": "Режим музики",
     "power": "Потужність",
     "energy": "Енергія",
-    "diy_scene": "Власна сцена"
+    "diy_scene": "Власна сцена",
+    "color": "Колір",
+    "nebula": "Туманність",
+    "stars": "Зірки",
+    "sound": "Фоновий звук",
+    "track": "Вибрати звук",
+    "volume": "Гучність",
+    "all_zones": "Усі",
+    "zone": "Зона",
+    "zones": "Колірні зони (не більше 7)",
+    "show_color": "Показувати кнопку кольору"
   },
   "perfume_diffuser": {
     "name": "Дифузор аромату",

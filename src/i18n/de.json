@@ -1162,7 +1162,7 @@
     "show_soil": "Bodenfeuchtigkeit anzeigen",
     "show_pump": "Pumpe anzeigen",
     "extra_tiles": "Zusätzliche Kacheln (Liste: Entität, Name, Symbol)",
-    "extra_controls": "Zusätzliche Bedienelemente (Liste: entity, name, icon, visible, confirm)",
+    "extra_controls": "Zusätzliche Bedienelemente (Liste: entity, name, icon, control, visible, confirm)",
     "extra_controls_collapsed": "Zusätzliche Bedienelemente in eine Zeile „Einstellungen“ einklappen",
     "animations": "Animationen",
     "battery_low": "Akku schwach (%)",
@@ -3044,7 +3044,17 @@
     "music": "Musikmodus",
     "power": "Leistung",
     "energy": "Energie",
-    "diy_scene": "Eigene Szene"
+    "diy_scene": "Eigene Szene",
+    "color": "Farbe",
+    "nebula": "Nebel",
+    "stars": "Sterne",
+    "sound": "Hintergrundgeräusche",
+    "track": "Geräusch wählen",
+    "volume": "Lautstärke",
+    "all_zones": "Alle",
+    "zone": "Zone",
+    "zones": "Farbzonen (höchstens 7)",
+    "show_color": "Farbtaste anzeigen"
   },
   "perfume_diffuser": {
     "name": "Duftdiffusor",

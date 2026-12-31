@@ -1195,7 +1195,7 @@
     "show_soil": "Mostrar humidade do solo",
     "show_pump": "Mostrar bomba",
     "extra_tiles": "Blocos adicionais (lista: entity, name, icon)",
-    "extra_controls": "Controlos adicionais (lista: entity, name, icon, visible, confirm)",
+    "extra_controls": "Controlos adicionais (lista: entity, name, icon, control, visible, confirm)",
     "extra_controls_collapsed": "Recolher os controlos adicionais numa linha «Definições»",
     "animations": "Animações",
     "battery_low": "Bateria fraca (%)",
@@ -3114,7 +3114,17 @@
     "music": "Modo música",
     "power": "Potência",
     "energy": "Energia",
-    "diy_scene": "Cena personalizada"
+    "diy_scene": "Cena personalizada",
+    "color": "Cor",
+    "nebula": "Nebulosa",
+    "stars": "Estrelas",
+    "sound": "Som ambiente",
+    "track": "Escolher um som",
+    "volume": "Volume",
+    "all_zones": "Tudo",
+    "zone": "Zona",
+    "zones": "Zonas de cor (7 no máximo)",
+    "show_color": "Mostrar o botão de cor"
   },
   "perfume_diffuser": {
     "name": "Difusor de perfume",

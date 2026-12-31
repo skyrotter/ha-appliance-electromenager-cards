@@ -1162,7 +1162,7 @@
     "show_soil": "Toprak nemini göster",
     "show_pump": "Pompayı göster",
     "extra_tiles": "Ek kutucuklar (liste: entity, name, icon)",
-    "extra_controls": "Ek kontroller (liste: entity, name, icon, visible, confirm)",
+    "extra_controls": "Ek kontroller (liste: entity, name, icon, control, visible, confirm)",
     "extra_controls_collapsed": "Ek kontrolleri \"Ayarlar\" satırında daralt",
     "animations": "Animasyonlar",
     "battery_low": "Düşük pil (%)",
@@ -3140,7 +3140,17 @@
     "music": "Müzik modu",
     "power": "Güç",
     "energy": "Enerji",
-    "diy_scene": "Özel sahne"
+    "diy_scene": "Özel sahne",
+    "color": "Renk",
+    "nebula": "Bulutsu",
+    "stars": "Yıldızlar",
+    "sound": "Arka plan sesi",
+    "track": "Bir ses seç",
+    "volume": "Ses düzeyi",
+    "all_zones": "Tümü",
+    "zone": "Bölge",
+    "zones": "Renk bölgeleri (en fazla 7)",
+    "show_color": "Renk düğmesini göster"
   },
   "perfume_diffuser": {
     "name": "Koku difüzörü",

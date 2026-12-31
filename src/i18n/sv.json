@@ -1162,7 +1162,7 @@
     "show_soil": "Visa jordfuktigheten",
     "show_pump": "Visa pumpen",
     "extra_tiles": "Extra brickor (lista: entitet, namn, ikon)",
-    "extra_controls": "Extra reglage (lista: entity, name, icon, visible, confirm)",
+    "extra_controls": "Extra reglage (lista: entity, name, icon, control, visible, confirm)",
     "extra_controls_collapsed": "Fäll ihop de extra reglagen till en rad ”Inställningar”",
     "animations": "Animationer",
     "battery_low": "Lågt batteri (%)",
@@ -3140,7 +3140,17 @@
     "music": "Musikläge",
     "power": "Effekt",
     "energy": "Energi",
-    "diy_scene": "Egen scen"
+    "diy_scene": "Egen scen",
+    "color": "Färg",
+    "nebula": "Nebulosa",
+    "stars": "Stjärnor",
+    "sound": "Bakgrundsljud",
+    "track": "Välj ett ljud",
+    "volume": "Volym",
+    "all_zones": "Alla",
+    "zone": "Zon",
+    "zones": "Färgzoner (högst 7)",
+    "show_color": "Visa färgknappen"
   },
   "perfume_diffuser": {
     "name": "Doftspridare",

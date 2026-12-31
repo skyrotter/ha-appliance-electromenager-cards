@@ -4562,6 +4562,39 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const e=document.createElement('appliance-gas-fireplace-card-editor');e.setConfig({finish:'oak'});const a=e._form.schema.some(x=>x.name==='finish');e.setConfig({model:'duluth_fdi32r'});
  ok('gas fireplace editor: finish only for the drawn models (#1048)',a&&!e._form.schema.some(x=>x.name==='finish'),String(a));
 }
+// curseurs des extra_controls et projecteur : couleur, zones, nébuleuse, étoiles, sons (#1135)
+{const tk=(n=20)=>new Promise(r=>setTimeout(r,n)),fire=(e,...n)=>n.forEach(x=>e.dispatchEvent(new Event(x,{bubbles:true}))),last=(c)=>JSON.stringify((c.h||c.el._hass).calls.slice(-1)[0]);
+ const N=(v)=>mk('number.v',v,{min:0,max:100,step:1,unit_of_measurement:'%',friendly_name:'Volume'});
+ for(const k of ['dishwasher','star-projector']){
+  let c=card(k,{[k==='dishwasher'?'switch':'entity']:'switch.d',extra_controls:[{entity:'number.v',control:'slider'},'number.v']},[mk('switch.d','on'),N(32)],'en');await tk();
+  const q=(s)=>c.sr.querySelector('.ac-xc '+s);
+  ok(`extra_controls slider on ${k}: range with its value, buttons stay the default (#1135)`,q('.xc-rng input')&&q('.xc-rng input').value==='32'&&/32%/.test(q('.xc-rng b').textContent)&&c.sr.querySelectorAll('.ac-xc .xc-num').length===1,q('.xc-rng')&&q('.xc-rng').textContent);
+  const n=(c.h||c.el._hass).calls.length,r=q('.xc-rng input');r.value='57';fire(r,'input');
+  ok(`extra_controls slider on ${k}: nothing sent while dragging, value shown (#1135)`,(c.h||c.el._hass).calls.length===n&&/57%/.test(q('.xc-rng b').textContent));
+  fire(r,'change');
+  ok(`extra_controls slider on ${k}: one set_value on release (#1135)`,(c.h||c.el._hass).calls.length===n+1&&last(c)===JSON.stringify(['number','set_value',{entity_id:'number.v',value:57}])&&q('.xc-rng input').value==='57',last(c));
+  c.el.remove();}
+ const L={supported_color_modes:['rgb'],brightness:200,rgb_color:[255,0,0]},Zs=[1,2,3,4,5,6,7].map(i=>'light.z'+i),ZL=()=>Zs.map((z,i)=>mk(z,i===2?'off':'on',i===2?{}:{rgb_color:[0,i*30,255],brightness:255}));
+ const id=(c,x)=>c.sr.getElementById(x),hid=(e)=>getComputedStyle(e).display==='none',hc=(c)=>c.sr.querySelector('ha-card').className;
+ let c=card('star-projector',{entity:'light.p'},[mk('light.p','on',L)]);
+ ok('projector: colour button for a colour light, panel closed, no new control without its entity (#1135)',!id(c,'spco').classList.contains('hide')&&hid(id(c,'sppal'))&&hid(id(c,'sppl'))&&hid(id(c,'sptr'))&&hid(id(c,'spvo'))&&!/zoned|no(nebula|stars)|sound/.test(hc(c)),hc(c));
+ id(c,'spco').click();c.sr.querySelector('#sppal [data-c="0,60,255"]').click();
+ ok('projector: swatch sets the colour of the light, shown at once (#1135)',last(c)===JSON.stringify(['light','turn_on',{entity_id:'light.p',rgb_color:[0,60,255]}])&&c.sr.querySelector('ha-card').style.getPropertyValue('--sp-c')==='0,60,255',last(c));
+ id(c,'sphue').value='120';fire(id(c,'sphue'),'input','change');
+ ok('projector: hue slider (#1135)',last(c)===JSON.stringify(['light','turn_on',{entity_id:'light.p',rgb_color:[0,255,0]}]),last(c));
+ c.el.remove();c=card('star-projector',{entity:'light.p'},[mk('light.p','on',{supported_color_modes:['brightness'],brightness:200})]);ok('projector: no colour button without colour (#1135)',id(c,'spco').classList.contains('hide'));
+ c.el.remove();c=card('star-projector',{entity:'light.p',show_color:false},[mk('light.p','on',L)]);ok('projector: show_color: false (#1135)',id(c,'spco').classList.contains('hide'));
+ c.el.remove();c=card('star-projector',{entity:'light.p',entity_zones:Zs},[mk('light.p','on',L),...ZL()]);const st=c.sr.querySelector('ha-card').style;
+ ok('projector: each zone colours its part of the nebula, a zone that is off goes dark (#1135)',/zoned/.test(hc(c))&&st.getPropertyValue('--z2')==='0,30,255'&&st.getPropertyValue('--o3')==='0.00'&&st.getPropertyValue('--o2')==='1.00',hc(c)+st.getPropertyValue('--z2')+st.getPropertyValue('--o3'));
+ id(c,'spco').click();c.sr.querySelector('#sptg [data-z="5"]').click();c.sr.querySelector('#sppal [data-c="255,0,0"]').click();
+ ok('projector: colour of one zone (#1135)',c.sr.querySelectorAll('#sptg button').length===8&&last(c)===JSON.stringify(['light','turn_on',{entity_id:'light.z5',rgb_color:[255,0,0]}])&&st.getPropertyValue('--z5')==='255,0,0',last(c));
+ c.el.remove();c=card('star-projector',{entity:'light.p',entity_nebula:'switch.n',entity_stars:'switch.s',entity_sound:'switch.w',entity_sound_track:'select.t',entity_volume:'number.v'},[mk('light.p','on',L),mk('switch.n','off'),mk('switch.s','off'),mk('switch.w','on'),mk('select.t','Deep sea',{options:['Deep sea','Rain']}),N(32)]);
+ ok('projector: nebula and stars off leave the drawing, sound lights the speaker (#1135)',/nonebula/.test(hc(c))&&/nostars/.test(hc(c))&&/ sound/.test(hc(c))&&c.sr.querySelectorAll('#sppl button:not(.hide)').length===3,hc(c));
+ c.sr.querySelector('#sppl [data-k="stars"]').click();ok('projector: stars button (#1135)',last(c)===JSON.stringify(['switch','toggle',{entity_id:'switch.s'}]),last(c));
+ const s=id(c,'sptsel');ok('projector: sound menu (#1135)',s.value==='Deep sea'&&s.options.length===3,s.value);s.value='Rain';fire(s,'change');ok('projector: sound choice (#1135)',last(c)===JSON.stringify(['select','select_option',{entity_id:'select.t',option:'Rain'}]),last(c));
+ const v=id(c,'spvr');ok('projector: volume (#1135)',v.value==='32'&&/32 %/.test(id(c,'spvt').textContent),id(c,'spvt').textContent);const n=c.el._hass.calls.length;v.value='50';fire(v,'input');const a=c.el._hass.calls.length===n;fire(v,'change');ok('projector: volume sent on release (#1135)',a&&last(c)===JSON.stringify(['number','set_value',{entity_id:'number.v',value:50}]),last(c));
+ c.el.remove();c=card('star-projector',{entity:'light.p',entity_nebula:'switch.n',entity_stars:'switch.s'},[mk('light.p','on',L),mk('switch.n','unknown')]);ok('projector: unknown or missing entity keeps the drawing (#1135)',!/no(nebula|stars)/.test(hc(c)),hc(c));c.el.remove();
+}
 // devise des coûts : celle de Home Assistant, avec son symbole (#1071)
 {
  const all=['sliding-gate','swing-gate','barrier','garage-door','diesel-heater','fan-heater','gas-boiler','heated-blanket','inflatable-spa','jacuzzi','oil-furnace','portable-ac','water-pump','sauna','underfloor-heating','electric-meter','gas-meter','water-meter','pellet-boiler','ev-charger','water-valve','energy-monitor','tankless-water-heater','oven-hob','solarbank','aquarium','linky'];

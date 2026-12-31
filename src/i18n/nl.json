@@ -1162,7 +1162,7 @@
     "show_soil": "Bodemvocht tonen",
     "show_pump": "Pomp tonen",
     "extra_tiles": "Extra tegels (lijst: entiteit, naam, pictogram)",
-    "extra_controls": "Extra bediening (lijst: entity, name, icon, visible, confirm)",
+    "extra_controls": "Extra bediening (lijst: entity, name, icon, control, visible, confirm)",
     "extra_controls_collapsed": "Extra bediening inklappen tot een regel \"Instellingen\"",
     "animations": "Animaties",
     "battery_low": "Batterij bijna leeg (%)",
@@ -3980,7 +3980,17 @@
     "music": "Muziekmodus",
     "power": "Vermogen",
     "energy": "Energie",
-    "diy_scene": "Eigen scène"
+    "diy_scene": "Eigen scène",
+    "color": "Kleur",
+    "nebula": "Nevel",
+    "stars": "Sterren",
+    "sound": "Achtergrondgeluid",
+    "track": "Kies een geluid",
+    "volume": "Volume",
+    "all_zones": "Alles",
+    "zone": "Zone",
+    "zones": "Kleurzones (maximaal 7)",
+    "show_color": "Kleurknop tonen"
   },
   "perfume_diffuser": {
     "name": "Geurverspreider",

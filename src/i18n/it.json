@@ -1162,7 +1162,7 @@
     "show_soil": "Mostra l'umidità del terreno",
     "show_pump": "Mostra la pompa",
     "extra_tiles": "Riquadri aggiuntivi (elenco: entità, nome, icona)",
-    "extra_controls": "Comandi aggiuntivi (elenco: entity, name, icon, visible, confirm)",
+    "extra_controls": "Comandi aggiuntivi (elenco: entity, name, icon, control, visible, confirm)",
     "extra_controls_collapsed": "Comprimi i comandi aggiuntivi in una riga «Impostazioni»",
     "animations": "Animazioni",
     "battery_low": "Batteria scarica (%)",
@@ -3952,7 +3952,17 @@
     "music": "Modalità musica",
     "power": "Potenza",
     "energy": "Energia",
-    "diy_scene": "Scena personalizzata"
+    "diy_scene": "Scena personalizzata",
+    "color": "Colore",
+    "nebula": "Nebulosa",
+    "stars": "Stelle",
+    "sound": "Suono ambientale",
+    "track": "Scegli un suono",
+    "volume": "Volume",
+    "all_zones": "Tutto",
+    "zone": "Zona",
+    "zones": "Zone di colore (massimo 7)",
+    "show_color": "Mostra il pulsante del colore"
   },
   "perfume_diffuser": {
     "name": "Diffusore di profumo",
