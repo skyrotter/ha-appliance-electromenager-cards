@@ -2052,7 +2052,8 @@
     "finish_oak": "Dąb",
     "finish_gray": "Szary",
     "finish_black": "Czarny",
-    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (zdjęcie)"
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (zdjęcie)",
+    "outdoor_mode": "Tryb zewnętrzny"
   },
   "light": {
     "white_warm": "Biały ciepły",
@@ -2337,7 +2338,13 @@
     "previous": "Poprzedni okres",
     "fan_mode": "Tryb wentylatora",
     "preset_mode": "Preset",
-    "valve": "Zawór"
+    "valve": "Zawór",
+    "out_name": "Na zewnątrz",
+    "out_frost": "Mróz",
+    "out_cold": "Zimno",
+    "out_mild": "Łagodnie",
+    "out_warm": "Ciepło",
+    "out_hot": "Bardzo gorąco"
   },
   "mailbox": {
     "name": "Skrzynka pocztowa",

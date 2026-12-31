@@ -2052,7 +2052,8 @@
     "finish_oak": "Oak",
     "finish_gray": "Gray",
     "finish_black": "Black",
-    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (photo)"
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (photo)",
+    "outdoor_mode": "Outdoor mode"
   },
   "light": {
     "white_warm": "Warm white",
@@ -2337,7 +2338,13 @@
     "previous": "Previous period",
     "fan_mode": "Fan mode",
     "preset_mode": "Preset",
-    "valve": "Valve"
+    "valve": "Valve",
+    "out_name": "Outside",
+    "out_frost": "Frost",
+    "out_cold": "Cold",
+    "out_mild": "Mild",
+    "out_warm": "Warm",
+    "out_hot": "Very hot"
   },
   "mailbox": {
     "name": "Mailbox",

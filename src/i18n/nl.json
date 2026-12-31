@@ -2052,7 +2052,8 @@
     "finish_oak": "Eiken",
     "finish_gray": "Grijs",
     "finish_black": "Zwart",
-    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)"
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)",
+    "outdoor_mode": "Buitenmodus"
   },
   "light": {
     "white_warm": "Warmwit",
@@ -2337,7 +2338,13 @@
     "previous": "Vorige periode",
     "fan_mode": "Ventilatormodus",
     "preset_mode": "Voorinstelling",
-    "valve": "Ventiel"
+    "valve": "Ventiel",
+    "out_name": "Buiten",
+    "out_frost": "Vorst",
+    "out_cold": "Koud",
+    "out_mild": "Zacht",
+    "out_warm": "Warm",
+    "out_hot": "Zeer warm"
   },
   "mailbox": {
     "name": "Brievenbus",

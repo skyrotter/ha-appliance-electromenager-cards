@@ -2052,7 +2052,8 @@
     "finish_oak": "Eiche",
     "finish_gray": "Grau",
     "finish_black": "Schwarz",
-    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (Foto)"
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (Foto)",
+    "outdoor_mode": "Außenmodus"
   },
   "light": {
     "white_warm": "Warmweiß",
@@ -2337,7 +2338,13 @@
     "previous": "Vorheriger Zeitraum",
     "fan_mode": "Lüftermodus",
     "preset_mode": "Voreinstellung",
-    "valve": "Ventil"
+    "valve": "Ventil",
+    "out_name": "Außen",
+    "out_frost": "Frost",
+    "out_cold": "Kalt",
+    "out_mild": "Mild",
+    "out_warm": "Warm",
+    "out_hot": "Sehr heiß"
   },
   "mailbox": {
     "name": "Briefkasten",

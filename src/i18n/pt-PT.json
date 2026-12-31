@@ -2052,7 +2052,8 @@
     "finish_oak": "Carvalho",
     "finish_gray": "Cinzento",
     "finish_black": "Preto",
-    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)"
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)",
+    "outdoor_mode": "Modo exterior"
   },
   "light": {
     "ceiling_globe": "Candeeiro de teto globo",
@@ -2337,7 +2338,13 @@
     "shelly_black": "Caixa preta",
     "shelly_normal": "E-ink padrão (escuro sobre claro)",
     "shelly_inverted": "E-ink invertido (claro sobre escuro)",
-    "valve": "Válvula"
+    "valve": "Válvula",
+    "out_name": "Exterior",
+    "out_frost": "Geada",
+    "out_cold": "Frio",
+    "out_mild": "Ameno",
+    "out_warm": "Quente",
+    "out_hot": "Muito quente"
   },
   "mailbox": {
     "name": "Caixa de correio",

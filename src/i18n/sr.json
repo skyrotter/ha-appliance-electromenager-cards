@@ -2052,7 +2052,8 @@
     "finish_oak": "Храст",
     "finish_gray": "Сива",
     "finish_black": "Црна",
-    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (фото)"
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (фото)",
+    "outdoor_mode": "Спољни режим"
   },
   "light": {
     "white_warm": "Топла бела",
@@ -2337,7 +2338,13 @@
     "previous": "Претходни период",
     "fan_mode": "Режим вентилатора",
     "preset_mode": "Унапред подешени режим",
-    "valve": "Вентил"
+    "valve": "Вентил",
+    "out_name": "Напољу",
+    "out_frost": "Мраз",
+    "out_cold": "Хладно",
+    "out_mild": "Благо",
+    "out_warm": "Топло",
+    "out_hot": "Веома топло"
   },
   "mailbox": {
     "name": "Поштанско сандуче",

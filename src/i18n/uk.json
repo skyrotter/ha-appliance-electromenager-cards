@@ -2052,7 +2052,8 @@
     "finish_oak": "Дуб",
     "finish_gray": "Сірий",
     "finish_black": "Чорний",
-    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (фото)"
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (фото)",
+    "outdoor_mode": "Вуличний режим"
   },
   "light": {
     "ceiling_globe": "Стельовий світильник-куля",
@@ -2337,7 +2338,13 @@
     "previous": "Попередній період",
     "fan_mode": "Режим вентилятора",
     "preset_mode": "Пресет",
-    "valve": "Клапан"
+    "valve": "Клапан",
+    "out_name": "Надворі",
+    "out_frost": "Мороз",
+    "out_cold": "Холодно",
+    "out_mild": "Помірно",
+    "out_warm": "Тепло",
+    "out_hot": "Дуже спекотно"
   },
   "mailbox": {
     "name": "Поштова скринька",

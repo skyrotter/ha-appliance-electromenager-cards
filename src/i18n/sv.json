@@ -2052,7 +2052,8 @@
     "finish_oak": "Ek",
     "finish_gray": "Grå",
     "finish_black": "Svart",
-    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)"
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)",
+    "outdoor_mode": "Utomhusläge"
   },
   "light": {
     "white_warm": "Varmvit",
@@ -2337,7 +2338,13 @@
     "previous": "Föregående period",
     "fan_mode": "Fläktläge",
     "preset_mode": "Förval",
-    "valve": "Ventil"
+    "valve": "Ventil",
+    "out_name": "Ute",
+    "out_frost": "Frost",
+    "out_cold": "Kallt",
+    "out_mild": "Milt",
+    "out_warm": "Varmt",
+    "out_hot": "Mycket varmt"
   },
   "mailbox": {
     "name": "Brevlåda",

@@ -2052,7 +2052,8 @@
     "finish_oak": "Rovere",
     "finish_gray": "Grigio",
     "finish_black": "Nero",
-    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)"
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)",
+    "outdoor_mode": "Modalità esterna"
   },
   "light": {
     "white_warm": "Bianco caldo",
@@ -2337,7 +2338,13 @@
     "previous": "Periodo precedente",
     "fan_mode": "Ventilazione",
     "preset_mode": "Preimpostazione",
-    "valve": "Valvola"
+    "valve": "Valvola",
+    "out_name": "Esterno",
+    "out_frost": "Gelo",
+    "out_cold": "Freddo",
+    "out_mild": "Mite",
+    "out_warm": "Caldo",
+    "out_hot": "Molto caldo"
   },
   "mailbox": {
     "name": "Cassetta postale",

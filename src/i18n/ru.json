@@ -2052,7 +2052,8 @@
     "finish_oak": "Дуб",
     "finish_gray": "Серый",
     "finish_black": "Чёрный",
-    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (фото)"
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (фото)",
+    "outdoor_mode": "Уличный режим"
   },
   "light": {
     "white_warm": "Тёплый белый",
@@ -2337,7 +2338,13 @@
     "previous": "Предыдущий период",
     "fan_mode": "Вентилятор",
     "preset_mode": "Предустановка",
-    "valve": "Клапан"
+    "valve": "Клапан",
+    "out_name": "На улице",
+    "out_frost": "Мороз",
+    "out_cold": "Холодно",
+    "out_mild": "Умеренно",
+    "out_warm": "Тепло",
+    "out_hot": "Очень жарко"
   },
   "mailbox": {
     "name": "Почтовый ящик",

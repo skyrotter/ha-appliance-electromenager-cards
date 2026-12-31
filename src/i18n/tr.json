@@ -2052,7 +2052,8 @@
     "finish_oak": "Meşe",
     "finish_gray": "Gri",
     "finish_black": "Siyah",
-    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (fotoğraf)"
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (fotoğraf)",
+    "outdoor_mode": "Dış mekân modu"
   },
   "light": {
     "white_warm": "Sıcak beyaz",
@@ -2337,7 +2338,13 @@
     "previous": "Önceki dönem",
     "fan_mode": "Fan modu",
     "preset_mode": "Ön ayar",
-    "valve": "Vana"
+    "valve": "Vana",
+    "out_name": "Dışarı",
+    "out_frost": "Don",
+    "out_cold": "Soğuk",
+    "out_mild": "Ilıman",
+    "out_warm": "Sıcak",
+    "out_hot": "Çok sıcak"
   },
   "mailbox": {
     "name": "Posta kutusu",

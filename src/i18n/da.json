@@ -2052,7 +2052,8 @@
     "finish_oak": "Eg",
     "finish_gray": "Grå",
     "finish_black": "Sort",
-    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)"
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)",
+    "outdoor_mode": "Udendørstilstand"
   },
   "light": {
     "white_warm": "Varm hvid",
@@ -2337,7 +2338,13 @@
     "previous": "Forrige periode",
     "fan_mode": "Ventilatortilstand",
     "preset_mode": "Forvalg",
-    "valve": "Ventil"
+    "valve": "Ventil",
+    "out_name": "Ude",
+    "out_frost": "Frost",
+    "out_cold": "Koldt",
+    "out_mild": "Mildt",
+    "out_warm": "Varmt",
+    "out_hot": "Meget varmt"
   },
   "mailbox": {
     "name": "Postkasse",
