@@ -2117,7 +2117,8 @@
     "finish_brass": "Latón pulido",
     "finish_nickel": "Níquel satinado",
     "finish_steel": "Acero inoxidable satinado",
-    "finish_bronze": "Bronce oscuro"
+    "finish_bronze": "Bronce oscuro",
+    "window_model": "Modelo de ventana o puerta"
   },
   "light": {
     "ceiling_globe": "Plafón globo",
@@ -2199,7 +2200,11 @@
     "aw_btn_close": "Recoger",
     "aw_wind_alert": "Viento fuerte",
     "lux": "Luz solar",
-    "temperature": "Temperatura"
+    "temperature": "Temperatura",
+    "wm_window": "Ventana de una hoja",
+    "wm_double_window": "Ventana de dos hojas",
+    "wm_service_door": "Puerta de balcón acristalada",
+    "wm_sliding_door": "Puerta corredera"
   },
   "water_meter": {
     "name": "Contador de agua",

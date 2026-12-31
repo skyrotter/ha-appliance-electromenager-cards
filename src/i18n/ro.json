@@ -2117,7 +2117,8 @@
     "finish_brass": "Alamă lustruită",
     "finish_nickel": "Nichel satinat",
     "finish_steel": "Oțel inoxidabil satinat",
-    "finish_bronze": "Bronz închis"
+    "finish_bronze": "Bronz închis",
+    "window_model": "Model de fereastră sau ușă"
   },
   "light": {
     "white_warm": "Alb cald",
@@ -2199,7 +2200,11 @@
     "aw_btn_close": "Strânge",
     "aw_wind_alert": "Vânt puternic",
     "lux": "Luminozitate",
-    "temperature": "Temperatură"
+    "temperature": "Temperatură",
+    "wm_window": "Fereastră cu un canat",
+    "wm_double_window": "Fereastră cu două canate",
+    "wm_service_door": "Ușă de balcon vitrată",
+    "wm_sliding_door": "Ușă glisantă"
   },
   "water_meter": {
     "name": "Contor de apă",

@@ -2117,7 +2117,8 @@
     "finish_brass": "Messing poliert",
     "finish_nickel": "Nickel satiniert",
     "finish_steel": "Edelstahl satiniert",
-    "finish_bronze": "Dunkle Bronze"
+    "finish_bronze": "Dunkle Bronze",
+    "window_model": "Fenster- oder Türmodell"
   },
   "light": {
     "white_warm": "Warmweiß",
@@ -2199,7 +2200,11 @@
     "aw_btn_close": "Einfahren",
     "aw_wind_alert": "Starker Wind",
     "lux": "Sonnenlicht",
-    "temperature": "Temperatur"
+    "temperature": "Temperatur",
+    "wm_window": "Fenster, einflügelig",
+    "wm_double_window": "Fenster, zweiflügelig",
+    "wm_service_door": "Balkontür mit Glas",
+    "wm_sliding_door": "Schiebetür"
   },
   "water_meter": {
     "name": "Wasserzähler",

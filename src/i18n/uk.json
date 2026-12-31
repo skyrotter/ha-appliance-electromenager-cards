@@ -2117,7 +2117,8 @@
     "finish_brass": "Полірована латунь",
     "finish_nickel": "Сатинований нікель",
     "finish_steel": "Сатинована нержавна сталь",
-    "finish_bronze": "Темна бронза"
+    "finish_bronze": "Темна бронза",
+    "window_model": "Модель вікна або дверей"
   },
   "light": {
     "ceiling_globe": "Стельовий світильник-куля",
@@ -2199,7 +2200,11 @@
     "aw_btn_close": "Скласти",
     "aw_wind_alert": "Сильний вітер",
     "lux": "Сонячне світло",
-    "temperature": "Температура"
+    "temperature": "Температура",
+    "wm_window": "Одностулкове вікно",
+    "wm_double_window": "Двостулкове вікно",
+    "wm_service_door": "Засклені балконні двері",
+    "wm_sliding_door": "Розсувні двері"
   },
   "water_meter": {
     "name": "Лічильник води",

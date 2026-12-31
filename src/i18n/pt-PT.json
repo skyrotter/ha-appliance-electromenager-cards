@@ -2117,7 +2117,8 @@
     "finish_brass": "Latão polido",
     "finish_nickel": "Níquel acetinado",
     "finish_steel": "Aço inoxidável acetinado",
-    "finish_bronze": "Bronze escuro"
+    "finish_bronze": "Bronze escuro",
+    "window_model": "Modelo de janela ou porta"
   },
   "light": {
     "ceiling_globe": "Candeeiro de teto globo",
@@ -2199,7 +2200,11 @@
     "aw_btn_close": "Recolher",
     "aw_wind_alert": "Vento forte",
     "lux": "Luz solar",
-    "temperature": "Temperatura"
+    "temperature": "Temperatura",
+    "wm_window": "Janela de uma folha",
+    "wm_double_window": "Janela de duas folhas",
+    "wm_service_door": "Porta envidraçada da varanda",
+    "wm_sliding_door": "Porta de correr"
   },
   "water_meter": {
     "unit_m3": "m³",

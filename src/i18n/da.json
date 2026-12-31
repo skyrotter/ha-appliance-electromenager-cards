@@ -2117,7 +2117,8 @@
     "finish_brass": "Poleret messing",
     "finish_nickel": "Satineret nikkel",
     "finish_steel": "Satineret rustfrit stål",
-    "finish_bronze": "Mørk bronze"
+    "finish_bronze": "Mørk bronze",
+    "window_model": "Vindues- eller dørmodel"
   },
   "light": {
     "white_warm": "Varm hvid",
@@ -2199,7 +2200,11 @@
     "aw_btn_close": "Rul ind",
     "aw_wind_alert": "Kraftig vind",
     "lux": "Sollys",
-    "temperature": "Temperatur"
+    "temperature": "Temperatur",
+    "wm_window": "Vindue, én ramme",
+    "wm_double_window": "Vindue, to rammer",
+    "wm_service_door": "Altandør med glas",
+    "wm_sliding_door": "Skydedør"
   },
   "water_meter": {
     "name": "Vandmåler",

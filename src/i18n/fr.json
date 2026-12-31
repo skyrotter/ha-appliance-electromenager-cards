@@ -2117,7 +2117,8 @@
     "finish_brass": "Laiton poli",
     "finish_nickel": "Nickel satiné",
     "finish_steel": "Inox satiné",
-    "finish_bronze": "Bronze foncé"
+    "finish_bronze": "Bronze foncé",
+    "window_model": "Modèle de fenêtre ou de porte"
   },
   "light": {
     "white_warm": "Blanc chaud",
@@ -2199,7 +2200,11 @@
     "aw_btn_close": "Rentrer",
     "aw_wind_alert": "Vent fort",
     "lux": "Ensoleillement",
-    "temperature": "Température"
+    "temperature": "Température",
+    "wm_window": "Fenêtre à un vantail",
+    "wm_double_window": "Fenêtre à deux vantaux",
+    "wm_service_door": "Porte-fenêtre",
+    "wm_sliding_door": "Baie coulissante"
   },
   "water_meter": {
     "name": "Compteur d'eau",

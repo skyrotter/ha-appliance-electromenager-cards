@@ -2117,7 +2117,8 @@
     "finish_brass": "Polished brass",
     "finish_nickel": "Satin nickel",
     "finish_steel": "Satin stainless steel",
-    "finish_bronze": "Dark bronze"
+    "finish_bronze": "Dark bronze",
+    "window_model": "Window or door model"
   },
   "light": {
     "white_warm": "Warm white",
@@ -2199,7 +2200,11 @@
     "aw_btn_close": "Retract",
     "aw_wind_alert": "Strong wind",
     "lux": "Sunlight",
-    "temperature": "Temperature"
+    "temperature": "Temperature",
+    "wm_window": "Window, one leaf",
+    "wm_double_window": "Window, two leaves",
+    "wm_service_door": "Glazed balcony door",
+    "wm_sliding_door": "Sliding patio door"
   },
   "water_meter": {
     "name": "Water meter",

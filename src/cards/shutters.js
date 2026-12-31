@@ -8,6 +8,7 @@
  * Pergola : les lames pivotent selon l'inclinaison (sinon la position), redessinées image par image ;
  * en option pluie (entity_rain), éclairage LED (entity_light) et vent (entity_wind).
  * Capteurs externes (volet sans retour d'état) : entity_state (contact on/off ou cover) et entity_position (0-100) remplacent l'état de la cover.
+ * Volet roulant : entity_window (contact ou groupe) anime une fenêtre ou une porte derrière le tablier (window_model, #1159).
  * Fenêtre de toit (Velux) : l'ouvrant pivote sur son axe, volet roulant extérieur en option (entity_blind), pluie.
  */
 (() => {
@@ -75,7 +76,8 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
 .noanim .led,.noanim .arrow circle{animation:none}
 
 /* ---- volet roulant : le tablier remonte dans le coffre ---- */
-.tab{transform:translateY(calc(var(--p) * -1.12px))}
+.tab{transform:translateY(calc(var(--p) * var(--tab-k,-1.12px)))}
+.rs-open{opacity:0;transition:opacity .4s}.win-open.shut .rs-open{opacity:1}
 .slit{fill:#ffe9a8;opacity:.55}
 .isnight .slit{opacity:0}
 
@@ -174,6 +176,32 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
     <path class="dn" d="M-4 -2 L0 3 L4 -2" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></g>`;
 
   const X0 = 34, X1 = 166, Y0 = 36, Y1 = 146, W = X1 - X0, H = Y1 - Y0;
+  /* ---- volet roulant avec capteur de fenêtre (#1159) : fenêtre ou porte derrière le tablier, sa position ne dépend que d'entity_window ---- */
+  const RS_MODELS = {
+    window: { X0: 58, X1: 142, Y1: 146, leaves: [-1] },
+    double_window: { X0: 34, X1: 166, Y1: 146, leaves: [-1, 1] },
+    service_door: { X0: 59, X1: 141, Y1: 168, leaves: [-1], door: true },
+    sliding_door: { X0: 30, X1: 170, Y1: 168, slide: true, door: true },
+  };
+  const rsModel = (c) => (c && c.entity_window ? (Object.prototype.hasOwnProperty.call(RS_MODELS, c.window_model) ? RS_MODELS[c.window_model] : RS_MODELS.double_window) : null);
+  // a : 0 fermé → 1 ouvert. Battant : le bord libre s'éloigne (largeur × cos) et rapetisse ; porte coulissante : le vantail gauche passe devant le droit.
+  const rsSash = (M, a) => {
+    const w = M.X1 - M.X0, h = M.Y1 - Y0, cy = (M.Y1 + Y0) / 2, n = M.slide ? 2 : M.leaves.length;
+    const lw = M.slide ? w / 2 + 4 : w / n, m = 6 / lw, mb = (M.door ? 12 : 6) / h, mt = 6 / h; // montants, traverse basse, traverse haute
+    const leaf = (hx, dir, ang, handle) => {
+      const ca = Math.cos(ang), sa = Math.sin(ang);
+      const P = (u, v) => `${(hx + dir * u * lw * ca).toFixed(1)},${(cy + (v - .5) * h * (1 - .17 * u * sa)).toFixed(1)}`;
+      const Q = (...p) => p.map(([u, v]) => P(u, v)).join(' '), R = (u0, v0, u1, v1) => Q([u0, v0], [u1, v0], [u1, v1], [u0, v1]), b = 1 - mb;
+      // cadre évidé (vitre transparente : le paysage reste visible derrière)
+      return `<path fill-rule="evenodd" d="M${R(0, 0, 1, 1)}ZM${R(m, mt, 1 - m, b)}Z" fill="#f3f5f7" stroke="#8d949b" stroke-width=".8"/>
+        <polygon points="${R(m, mt, 1 - m, b)}" fill="#cfe8f7" opacity=".3"/>
+        <polygon points="${Q([.24, mt], [.44, mt], [.28, b], [.12, b])}" fill="#fff" opacity=".3"/><polygon points="${Q([.52, mt], [.6, mt], [.44, b], [.36, b])}" fill="#fff" opacity=".2"/>
+        ${handle ? `<polygon points="${R(1 - m * .75, .46, 1 - m * .25, .6)}" fill="#7d858d"/>` : ''}
+        <path fill-rule="evenodd" d="M${R(0, 0, 1, 1)}ZM${R(m, mt, 1 - m, b)}Z" fill="#000" opacity="${(.35 * sa).toFixed(2)}"/>`;
+    };
+    if (M.slide) return `<g>${leaf(M.X1, -1, 0, false)}</g><g transform="translate(${(a * (w / 2 - 8)).toFixed(1)} 0)">${leaf(M.X0 + lw, -1, 0, true)}</g>`;
+    return M.leaves.map((side) => `<g>${leaf(side < 0 ? M.X0 : M.X1, -side, a * 72 * Math.PI / 180, side < 0)}</g>`).join('');
+  };
   const SVGS = {
     // Deux pans de tissu qui se replient vers les bords (panels: 2, défaut), ou un seul pan qui s'empile
     // à gauche ou à droite (panels: 1 + side), sans jamais s'enrouler verticalement.
@@ -198,23 +226,25 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
         <rect x="18" y="25" width="164" height="4" rx="1.5" fill="url(#shalu)"/>
         <path d="M20 29v3m160-3v3" stroke="#7c8791" stroke-width="2"/>`;
     },
-    // tablier de lames alu (couleur --sc) qui remonte dans le coffre
-    roller_shutter: () => {
+    // tablier de lames alu (couleur --sc) qui remonte dans le coffre ; avec entity_window, la fenêtre ou la porte (window_model) est animée derrière
+    roller_shutter: (c) => {
+      const M = rsModel(c), { X0, X1, Y1 } = M || { X0: 34, X1: 166, Y1: 146 }, W = X1 - X0, H = Y1 - Y0;
       let sl = '';
       for (let y = Y0 - 2; y < Y1; y += 7) {
         sl += `<rect x="${X0}" y="${y}" width="${W}" height="7" fill="var(--sc)"/><rect x="${X0}" y="${y}" width="${W}" height="7" fill="url(#shrelief)"/>
           <line x1="${X0}" x2="${X1}" y1="${y + 6.5}" y2="${y + 6.5}" stroke="#00000055" stroke-width=".8"/>`;
         for (let x = X0 + 6; x < X1 - 4; x += 9) sl += `<rect class="slit" x="${x}" y="${y + 5.6}" width="4" height=".9"/>`;
       }
-      return `<rect x="14" y="14" width="172" height="146" rx="4" fill="#3a3f47"/>${outside(X0, Y0, X1, Y1, 'shwr')}
-        <line x1="100" y1="${Y0}" x2="100" y2="${Y1}" stroke="#e9edf1" stroke-width="3"/>
-        <g clip-path="url(#shwr)"><g class="tab mv">${sl}${ARROW(100, Y1 - 12)}</g></g>
+      return `<rect x="14" y="14" width="172" height="${Y1}" rx="4" fill="#3a3f47"/>${outside(X0, Y0, X1, Y1, 'shwr')}
+        ${M ? '<g clip-path="url(#shwr)"><g class="rs-win"></g></g>' : `<line x1="100" y1="${Y0}" x2="100" y2="${Y1}" stroke="#e9edf1" stroke-width="3"/>`}
+        <g clip-path="url(#shwr)"><g class="tab mv"${M ? ` style="--tab-k:${-(H + 2) / 100}px"` : ''}>${sl}${ARROW(100, Y1 - 12)}</g></g>
         <rect x="${X0}" y="${Y0}" width="${W}" height="${H}" fill="none" stroke="#e9edf1" stroke-width="3"/>
         <rect x="${X0 - 6}" y="${Y0 - 2}" width="6" height="${H + 4}" fill="#9aa3ac"/><rect x="${X1}" y="${Y0 - 2}" width="6" height="${H + 4}" fill="#9aa3ac"/>
         <rect x="${X0 - 8}" y="18" width="${W + 16}" height="20" rx="3" fill="url(#shalu)"/><rect x="${X0 - 8}" y="35" width="${W + 16}" height="3" fill="#8d959d"/>
         <circle class="led" cx="${X1 + 2}" cy="28" r="2.2"/>
-        <polygon class="beam" points="${X0},${Y1} ${X1},${Y1} ${X1 + 16},172 ${X0 - 16},172" fill="#ffe9a8"/>
-        <rect x="${X0 - 12}" y="${Y1 + 2}" width="${W + 24}" height="7" rx="2" fill="#d9dde1"/>`;
+        <polygon class="beam" points="${X0},${Y1} ${X1},${Y1} ${X1 + 16},${Y1 + 26} ${X0 - 16},${Y1 + 26}" fill="#ffe9a8"/>
+        <rect x="${X0 - 12}" y="${Y1 + 2}" width="${W + 24}" height="${M && M.door ? 4 : 7}" rx="2" fill="#d9dde1"/>
+        ${M ? `<g class="rs-open" transform="translate(100 ${(Y0 + Y1) / 2})"><circle r="12" fill="#ffa000" stroke="#fff" stroke-width="1.5"/><path d="M-5.5 -6.5h11v13h-11z" fill="none" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/><path d="M-5.5 -6.5l6.5 2.6v13l-6.5 -2.6z" fill="#fff"/></g>` : ''}`;
     },
     // lamelles (couleur --sc) qui se tassent sous le caisson et pivotent sur elles-mêmes
     venetian_blind: () => {
@@ -701,10 +731,12 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
     _build() {
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
       const control = somfyKinds.includes(this.kind) ? somfyControl(this._c.model) : '';
+      this._rs = this.kind === 'roller_shutter' ? rsModel(this._c) : null; this._winA = null;
+      const vh = this._rs && this._rs.door ? 194 : 172; // porte : dessin plus haut
       const swing = this.kind === 'swing_shutter', pergola = this.kind === 'pergola', roof = this.kind === 'roof_window', win = this.kind === 'window', awning = this.kind === 'awning' || this.kind === 'double_awning', dbl = this.kind === 'double_awning', curtain = this.kind === 'sliding_curtain';
       root.innerHTML = `<style>${CSS}</style><ha-card>
         <div class="head"><div class="title" id="shtitle"></div><div class="badge" id="shbadge"></div></div>
-        <div class="scene${control ? ' somfy-view' : swing ? ' sw' : pergola || awning ? ' pg' : ''}"><svg viewBox="${control ? '0 0 276 172' : dbl ? '50 70 1338 930' : pergola || awning ? '0 0 240 180' : '0 0 200 172'}" role="img" aria-label="${esc(this._c.name || this._t(this.kind))}">${DEFS}${pergola ? PERGOLA() : dbl ? DAWNING() : awning ? AWNING() : roof ? ROOF() : win ? WINDOW() : SVGS[this.kind](this._c)}${control}</svg>
+        <div class="scene${control ? ' somfy-view' : swing ? ' sw' : pergola || awning ? ' pg' : ''}"><svg viewBox="${control ? `0 0 276 ${vh}` : dbl ? '50 70 1338 930' : pergola || awning ? '0 0 240 180' : `0 0 200 ${vh}`}" role="img" aria-label="${esc(this._c.name || this._t(this.kind))}">${DEFS}${pergola ? PERGOLA() : dbl ? DAWNING() : awning ? AWNING() : roof ? ROOF() : win ? WINDOW() : SVGS[this.kind](this._c)}${control}</svg>
           ${swing ? `<div class="leaf l mv">${LEAF(false)}</div><div class="leaf r mv">${LEAF(true)}</div>` : ''}</div>
         <div class="rng ps" id="shpos"><span></span><input type="range" min="0" max="100" step="1"></div>
         <div class="rng tl" id="shtilt"><span></span><input type="range" min="0" max="100" step="1"></div>
@@ -897,6 +929,20 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
       this._raf = requestAnimationFrame(step);
     }
 
+    // fenêtre derrière le volet roulant : ouvre ou ferme en 0,8 s, sans lien avec la course du volet
+    _swing(to, dur) {
+      const el = this._root.querySelector('.rs-win'), M = this._rs, from = this._winA == null ? to : this._winA, t0 = performance.now();
+      cancelAnimationFrame(this._winRaf);
+      const draw = (a) => { this._winA = a; el.innerHTML = rsSash(M, a); };
+      if (!(dur > 0) || from === to) { draw(to); return; }
+      const step = (now) => {
+        const k = Math.max(0, Math.min(1, (now - t0) / (dur * 1000)));
+        draw(from + (to - from) * (k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2));
+        if (k < 1) this._winRaf = requestAnimationFrame(step);
+      };
+      this._winRaf = requestAnimationFrame(step);
+    }
+
     _render() {
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card;
@@ -906,6 +952,13 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
       const lightS = this._st(c.entity_light), leds = !!lightS && /^on$/i.test(String(lightS.state));
       const wk = this._aw ? this._windKmh() : NaN, windy = !isNaN(wk) && wk >= (Number(c.wind_max) > 0 ? Number(c.wind_max) : 40);
       card.className = `${st}${windy ? ' windy' : ''}${night ? ' isnight' : ''}${c.animations === false ? ' noanim' : ''}${this._tiltOnly ? ' tonly' : ''}${rain ? ' rain' : ''}${leds ? ' leds' : ''}`;
+      if (this._rs) {
+        // capteur absent ou indisponible : fenêtre dessinée fermée, sans voyant
+        const ws = this._st(c.entity_window), wo = !!ws && /^(on|open|opening|closing)$/i.test(String(ws.state));
+        card.classList.toggle('win-open', wo);
+        card.classList.toggle('shut', st !== 'unavailable' && pos <= 5);
+        if (wo !== this._winOpen || this._winA == null) { this._swing(wo ? 1 : 0, this._winA == null || c.animations === false ? 0 : .8); this._winOpen = wo; }
+      }
       const blS = this._st(c.entity_blind), blA = (blS && blS.attributes) || {};
       const blPos = blS ? (isFinite(Number(blA.current_position)) && blA.current_position != null ? Number(blA.current_position) : /^(closed|closing)$/i.test(blS.state) ? 0 : 100) : 100;
       this._blindDown = 100 - Math.max(0, Math.min(100, blPos));
@@ -1041,6 +1094,7 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
       }
       const ent = (name, domain) => ({ name, selector: { entity: domain ? { domain } : {} } });
       const bool = (name, def = true) => ({ name, selector: { boolean: {} }, default: def });
+      const tr = { ...T.en, ...T[window.applianceLang(T, this._c, this._hass)] };
       this._form.hass = this._hass;
       this._form.data = this._c;
       this._form.schema = [
@@ -1065,6 +1119,8 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
           { name: 'wind_max', selector: { number: { min: 5, max: 120, step: 1, mode: 'box', unit_of_measurement: 'km/h' } } }] : []),
         ...(this.kind === 'roof_window' ? [ent('entity_blind', 'cover'), ent('entity_rain')] : []),
         ...(this.kind === 'window' ? [ent('entity_rain')] : []),
+        ...(this.kind === 'roller_shutter' ? [ent('entity_window', 'binary_sensor'),
+          ...(this._c.entity_window ? [{ name: 'window_model', selector: { select: { mode: 'dropdown', options: ['window', 'double_window', 'service_door', 'sliding_door'].map((value) => ({ value, label: tr[`wm_${value}`] })) } } }] : [])] : []),
         { type: 'grid', name: '', schema: [
           { name: 'color', selector: { text: {} } },
           { name: 'travel_time', selector: { number: { min: 0, max: 120, step: 1, mode: 'box', unit_of_measurement: 's' } } },

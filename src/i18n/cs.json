@@ -2117,7 +2117,8 @@
     "finish_brass": "Leštěná mosaz",
     "finish_nickel": "Saténový nikl",
     "finish_steel": "Matná nerezová ocel",
-    "finish_bronze": "Tmavý bronz"
+    "finish_bronze": "Tmavý bronz",
+    "window_model": "Model okna nebo dveří"
   },
   "light": {
     "white_warm": "Teplá bílá",
@@ -2199,7 +2200,11 @@
     "aw_btn_close": "Zasunout",
     "aw_wind_alert": "Silný vítr",
     "lux": "Osvit",
-    "temperature": "Teplota"
+    "temperature": "Teplota",
+    "wm_window": "Jednokřídlé okno",
+    "wm_double_window": "Dvoukřídlé okno",
+    "wm_service_door": "Prosklené balkonové dveře",
+    "wm_sliding_door": "Posuvné dveře"
   },
   "water_meter": {
     "name": "Vodoměr",

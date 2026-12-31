@@ -2117,7 +2117,8 @@
     "finish_brass": "Ottone lucido",
     "finish_nickel": "Nichel satinato",
     "finish_steel": "Acciaio inox satinato",
-    "finish_bronze": "Bronzo scuro"
+    "finish_bronze": "Bronzo scuro",
+    "window_model": "Modello di finestra o porta"
   },
   "light": {
     "white_warm": "Bianco caldo",
@@ -2199,7 +2200,11 @@
     "aw_btn_close": "Chiudi",
     "aw_wind_alert": "Vento forte",
     "lux": "Luminosità",
-    "temperature": "Temperatura"
+    "temperature": "Temperatura",
+    "wm_window": "Finestra a un’anta",
+    "wm_double_window": "Finestra a due ante",
+    "wm_service_door": "Portafinestra",
+    "wm_sliding_door": "Porta scorrevole"
   },
   "water_meter": {
     "name": "Contatore dell'acqua",
