@@ -22,6 +22,18 @@ ApplianceCardBase.prototype._render = function (m) {
   ].filter(Boolean).join(" ");
 
   // illustration dynamic parts
+  if (kind === "av_receiver") {
+    // Only signal a change. A resting device stays still and a refresh does not replay it.
+    const marker = $("wrap").querySelector(".denon .av-lcd");
+    if (marker) {
+      const next = m.status;
+      if (marker.dataset.lastState && marker.dataset.lastState !== next && c.animations !== false &&
+          !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+        marker.animate?.([{ opacity: .45 }, { opacity: 1 }], { duration: 320, easing: 'ease-out', id: 'state-cue' });
+      }
+      marker.dataset.lastState = next;
+    }
+  }
   if (kind === "av_receiver") $("wrap").style.setProperty("--amp", (m.amp ?? .6).toFixed(2));
   if (kind === "smart_speaker") $("wrap").style.setProperty("--amp", (m.amp ?? .5).toFixed(2));
   // enceinte avec lampe (SYMFONISK) : entité light facultative, l'abat-jour suit son état et sa luminosité (sans entité : toujours allumé)

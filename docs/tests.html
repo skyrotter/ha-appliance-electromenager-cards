@@ -978,6 +978,22 @@ c=card('beer-tap',{entity:'switch.b',power:'sensor.p'},[mk('switch.b','on'),mk('
 c=card('beer-tap',{power:'sensor.p',pouring:'binary_sensor.pour'},[mk('sensor.p',3,W),mk('binary_sensor.pour','on')]); ok('beer pouring',has(c,'st-pouring')&&/Service en cours/.test(c.txt()),c.txt());
 c=card('beer-tap',{power:'sensor.p',keg_level:'sensor.k'},[mk('sensor.p',3,W),mk('sensor.k',5,{unit_of_measurement:'%'})]); ok('beer keg low alert',has(c,'alert')&&/Fût presque vide/.test(c.txt()),c.txt());
 c=card('beer-tap',{entity:'switch.b',power:'sensor.p'},[mk('switch.b','off'),mk('sensor.p',0,W)]); ok('beer off',has(c,'st-off'),c.wrap.className);
+// Optional Denon front panels retain source, volume and mute state.
+{
+ for(const model of ['denon_avr_x1800h','denon_avr_x2800h','denon_avr_x3800h']){
+  const cfg={entity:'media_player.av',model};
+  const a=card('av-receiver',cfg,[mk(cfg.entity,'on',{source:'TV',volume_level:.45})]);
+  const face=a.sr.querySelector('.denon');
+  ok(model+' active',face&&has(a,'st-playing')&&a.lcd()==='TV'&&face.querySelectorAll('.av-eq rect').length===10);
+  a.el.hass=hassOf([mk(cfg.entity,'on',{is_volume_muted:true})]);
+  ok(model+' muted',has(a,'st-muted')&&a.lcd()==='MUTE');
+  a.el.hass=hassOf([mk(cfg.entity,'standby')]);
+  ok(model+' standby',has(a,'st-standby')&&a.sr.querySelector('.av-pwr'));
+  a.el.setConfig({...cfg,model:'constructor'});
+  ok(model+' fallback',!a.sr.querySelector('.denon')&&a.sr.querySelector('.av-waves'));
+  a.el.remove();
+ }
+}
 // av receiver
 c=card('av-receiver',{entity:'media_player.avr'},[mk('media_player.avr','on',{volume_level:0.45,source:'TV'})]); ok('avr playing + source + vol',has(c,'st-playing')&&c.lcd()==='TV'&&/Vol 45 %/.test(c.txt()),c.lcd()+' '+c.txt());
 c=card('avr'==='x'?'':'av-receiver',{entity:'media_player.avr'},[mk('media_player.avr','on',{volume_level:0.3,is_volume_muted:true})]); ok('avr muted',has(c,'st-muted')&&c.lcd()==='MUTE',c.lcd());

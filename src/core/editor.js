@@ -365,6 +365,12 @@ function buildForm(kind) {
             { name: "standby_threshold", selector: { number: { min: 0, max: 20, step: 0.1, mode: "box", unit_of_measurement: "W" } } },
           ] : []),
           ...(kind === "av_receiver" ? [
+            { name: "model", label: edLabel("f_thermomix_model"), selector: { select: { mode: "dropdown", options: [
+              { value: "", label: tr(null, "printer_drawing") },
+              { value: "denon_avr_x1800h", label: "Denon AVR-X1800H" },
+              { value: "denon_avr_x2800h", label: "Denon AVR-X2800H" },
+              { value: "denon_avr_x3800h", label: "Denon AVR-X3800H" },
+            ] } } },
             { name: "max_power", selector: { number: { min: 50, max: 2000, step: 10, mode: "box", unit_of_measurement: "W" } } },
             { name: "show_controls", selector: { boolean: {} }, default: true },
             { name: "show_source", selector: { boolean: {} }, default: true },
