@@ -800,6 +800,8 @@
     "charger_image": "Imagem do carregador (URL ou arquivo /local/, vista de frente, fundo transparente)"
   },
   "robot_vacuum": {
+    "unknown": "Desconhecido",
+    "unavailable": "Indisponível",
     "name": "Robô aspirador",
     "battery": "Bateria",
     "area": "Área",
@@ -818,7 +820,10 @@
     "paused": "Em pausa",
     "idle": "Inativo",
     "error": "Erro",
-    "emptying": "Esvaziando"
+    "emptying": "Esvaziando",
+    "mop": "Pano instalado",
+    "washing_mop": "Lavando o pano",
+    "drying_mop": "Secando o pano"
   },
   "robot_mower": {
     "leaving": "Saindo da base",

@@ -800,6 +800,8 @@
     "charger_image": "Töltő képe (URL vagy /local/ fájl, elölnézet, átlátszó háttér)"
   },
   "robot_vacuum": {
+    "unknown": "Ismeretlen",
+    "unavailable": "Nem elérhető",
     "name": "Robotporszívó",
     "battery": "Akkumulátor",
     "area": "Terület",
@@ -818,7 +820,10 @@
     "paused": "Szüneteltetve",
     "idle": "Tétlen",
     "error": "Hiba",
-    "emptying": "Ürítés"
+    "emptying": "Ürítés",
+    "mop": "Felmosó csatlakoztatva",
+    "washing_mop": "Felmosó mosása",
+    "drying_mop": "Felmosó szárítása"
   },
   "robot_mower": {
     "leaving": "Elhagyja a dokkolót",

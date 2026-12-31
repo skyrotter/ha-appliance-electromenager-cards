@@ -800,6 +800,8 @@
     "charger_image": "Image de la borne (URL ou fichier /local/, vue de face, fond transparent)"
   },
   "robot_vacuum": {
+    "unknown": "Inconnu",
+    "unavailable": "Indisponible",
     "name": "Robot aspirateur",
     "battery": "Batterie",
     "area": "Surface",
@@ -818,7 +820,10 @@
     "paused": "En pause",
     "idle": "Inactif",
     "error": "Erreur",
-    "emptying": "Vidage"
+    "emptying": "Vidage",
+    "mop": "Serpillière fixée",
+    "washing_mop": "Lavage de la serpillière",
+    "drying_mop": "Séchage de la serpillière"
   },
   "robot_mower": {
     "leaving": "Départ de la station",

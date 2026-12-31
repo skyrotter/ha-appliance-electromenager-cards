@@ -800,6 +800,8 @@
     "charger_image": "Şarj cihazı görseli (URL veya /local/ dosyası, ön görünüm, saydam arka plan)"
   },
   "robot_vacuum": {
+    "unknown": "Bilinmiyor",
+    "unavailable": "Kullanılamıyor",
     "name": "Robot süpürge",
     "battery": "Pil",
     "area": "Alan",
@@ -818,7 +820,10 @@
     "paused": "Duraklatıldı",
     "idle": "Boşta",
     "error": "Hata",
-    "emptying": "Boşaltıyor"
+    "emptying": "Boşaltıyor",
+    "mop": "Paspas takılı",
+    "washing_mop": "Paspas yıkanıyor",
+    "drying_mop": "Paspas kurutuluyor"
   },
   "robot_mower": {
     "leaving": "İstasyondan ayrılıyor",

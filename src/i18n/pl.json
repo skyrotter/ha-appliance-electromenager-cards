@@ -800,6 +800,8 @@
     "charger_image": "Obraz ładowarki (URL lub plik /local/, widok z przodu, przezroczyste tło)"
   },
   "robot_vacuum": {
+    "unknown": "Nieznany",
+    "unavailable": "Niedostępny",
     "name": "Robot sprzątający",
     "battery": "Bateria",
     "area": "Powierzchnia",
@@ -818,7 +820,10 @@
     "paused": "Wstrzymano",
     "idle": "Bezczynny",
     "error": "Błąd",
-    "emptying": "Opróżnianie"
+    "emptying": "Opróżnianie",
+    "mop": "Mop zamontowany",
+    "washing_mop": "Mycie mopa",
+    "drying_mop": "Suszenie mopa"
   },
   "robot_mower": {
     "leaving": "Opuszcza stację",

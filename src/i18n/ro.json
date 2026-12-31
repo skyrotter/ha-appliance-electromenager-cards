@@ -800,6 +800,8 @@
     "charger_image": "Imaginea stației de încărcare (URL sau fișier /local/, vedere din față, fundal transparent)"
   },
   "robot_vacuum": {
+    "unknown": "Necunoscut",
+    "unavailable": "Indisponibil",
     "name": "Robot aspirator",
     "battery": "Baterie",
     "area": "Suprafață",
@@ -818,7 +820,10 @@
     "paused": "În pauză",
     "idle": "Inactiv",
     "error": "Eroare",
-    "emptying": "Golire"
+    "emptying": "Golire",
+    "mop": "Mop montat",
+    "washing_mop": "Spălare mop",
+    "drying_mop": "Uscare mop"
   },
   "robot_mower": {
     "leaving": "Părăsește stația",

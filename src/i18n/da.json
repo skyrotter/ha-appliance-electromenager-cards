@@ -800,6 +800,8 @@
     "charger_image": "Billede af laderen (URL eller /local/-fil, set forfra, gennemsigtig baggrund)"
   },
   "robot_vacuum": {
+    "unknown": "Ukendt",
+    "unavailable": "Utilgængelig",
     "name": "Robotstøvsuger",
     "battery": "Batteri",
     "area": "Areal",
@@ -818,7 +820,10 @@
     "paused": "På pause",
     "idle": "Inaktiv",
     "error": "Fejl",
-    "emptying": "Tømmer"
+    "emptying": "Tømmer",
+    "mop": "Moppe monteret",
+    "washing_mop": "Vasker moppe",
+    "drying_mop": "Tørrer moppe"
   },
   "robot_mower": {
     "leaving": "Forlader stationen",

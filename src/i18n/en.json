@@ -800,6 +800,8 @@
     "charger_image": "Charger image (URL or /local/ file, front view, transparent background)"
   },
   "robot_vacuum": {
+    "unknown": "Unknown",
+    "unavailable": "Unavailable",
     "name": "Robot vacuum",
     "battery": "Battery",
     "area": "Area",
@@ -818,7 +820,10 @@
     "paused": "Paused",
     "idle": "Idle",
     "error": "Error",
-    "emptying": "Emptying"
+    "emptying": "Emptying",
+    "mop": "Mop attached",
+    "washing_mop": "Washing mop",
+    "drying_mop": "Drying mop"
   },
   "robot_mower": {
     "leaving": "Leaving dock",

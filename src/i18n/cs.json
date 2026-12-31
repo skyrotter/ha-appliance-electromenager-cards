@@ -800,6 +800,8 @@
     "charger_image": "Obrázek nabíječky (URL nebo soubor /local/, pohled zepředu, průhledné pozadí)"
   },
   "robot_vacuum": {
+    "unknown": "Neznámé",
+    "unavailable": "Nedostupné",
     "name": "Robotický vysavač",
     "battery": "Baterie",
     "area": "Plocha",
@@ -818,7 +820,10 @@
     "paused": "Pozastaveno",
     "idle": "Nečinný",
     "error": "Chyba",
-    "emptying": "Vyprazdňuje"
+    "emptying": "Vyprazdňuje",
+    "mop": "Mop připojen",
+    "washing_mop": "Mytí mopu",
+    "drying_mop": "Sušení mopu"
   },
   "robot_mower": {
     "leaving": "Odjíždí ze stanice",
