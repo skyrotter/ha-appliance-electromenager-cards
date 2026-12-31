@@ -15,6 +15,8 @@
 
 ## Options
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_temperature`, `entity_battery`, `entity_moisture`, `entity_conductivity`, `entity_brightness`, `entity_rssi`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 | Option | What it does |
 |---|---|
 | `entity_moisture` | soil moisture (%): darkens the soil, makes the leaves droop |

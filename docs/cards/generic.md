@@ -5,6 +5,8 @@
 - `image`: URL of the picture (`/local/my-device.png` for a file in `config/www/`, or any `https://` URL). A PNG or SVG with a transparent background looks best.
 - Running detection works like the other cards: `power` above `threshold` (5 W by default), or the state of `entity`.
 
+`device`: choose the device (or several) and the card finds the entities by itself: `power`, `energy`, `cost`. Never filled by itself, because it can switch, open or restart something: `switch`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 ```yaml
 type: custom:appliance-generic-card
 name: Sonos living room

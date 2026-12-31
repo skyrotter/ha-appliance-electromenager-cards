@@ -6,6 +6,8 @@
 
 ## Options
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_energy`, `entity_status`, `entity_power`, `entity_heat_power`, `entity_cop`, `entity_flow_temp`, `entity_return_temp`, `entity_flow_rate`, `entity_source_in_temp`, `entity_source_out_temp`, `entity_buffer_temp`, `entity_heat_energy`, `entity_compressor`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 Every value tile can be hidden with its `show_…` option, and `language: fr|en|de|it|es|nb|nl|pl|ro|ru|sr|sr-Latn` forces the language. Temperatures follow `temperature_unit: C|F`, otherwise the unit of Home Assistant: each sensor is converted from its own unit, and temperature thresholds are entered in that unit (the defaults below are in °C and are converted, e.g. 40 °C → 104 °F).
 
 - `entity_status` (climate, water_heater or text: heating / hot water / cooling / off / fault…)

@@ -8,6 +8,8 @@ Without a status entity, the compressor runs when `entity_frequency` is above `f
 
 ## Options
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_status`, `entity_power`, `entity_heat_power`, `entity_cop`, `entity_frequency`, `entity_demand`, `entity_outdoor_temp`, `entity_flow_temp`, `entity_return_temp`, `entity_dhw_temp`, `entity_dhw_target`, `entity_buffer_temp`, `entity_energy`, `entity_heat_energy`, `entity_pump_1`, `entity_pump_2`, `entity_valve`, `entity_backup`, `entity_immersion`, `entity_boiler`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 Every group of tiles can be hidden with its `show_…` option, and `language: fr|en|de|it|es|nb|nl|pl|ro|ru|sr|sr-Latn` forces the language. Tile names (and the zone names, with `zone1` and `zone2`) can be renamed with `labels`, for example `labels: { zone1: Radiators, zone2: Floor }`. Temperatures follow `temperature_unit: C|F`, otherwise the unit of Home Assistant.
 
 - `entity_status` (climate, water_heater or text: heating / hot water / cooling / off / fault…)

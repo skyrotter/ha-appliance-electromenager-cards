@@ -308,6 +308,16 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
   ];
 
   class ApplianceGasBoilerCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        _: 'power energy', entity_status: 'climate;water_heater', entity_flame: 'binary_sensor:burner|boiler_burner|flame|boiler_flame|flame_active|flame_state|is_burning', entity_gas: 'sensor@gas',
+        entity_flow_temp: 'sensor:supply_temperature|flow_temperature|boiler_temperature|central_heating_temperature_n|water_temperature!target|max|min|set|return|hot|dhw|tank',
+        entity_return_temp: 'sensor:return_temperature|return_water_temperature', entity_pressure: 'sensor@pressure;sensor:system_pressure|water_pressure',
+        entity_modulation: 'sensor:modulation|modulation_level|relative_mod_level!pump|max', entity_outdoor_temp: 'sensor:outdoor_temperature|outside_temperature',
+        entity_hot_water_temp: 'sensor:dhw_temperature|hot_water_temperature|hot_water_temperature_n!target|set',
+      };
+    }
 
     // config exposée sous le nom standard : card-mod (findConfig) lit node.config / node._config
 
@@ -549,6 +559,7 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
       this._form.data = this._c;
       this._form.schema = [
         { name: 'name', selector: { text: {} } },
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: '', label: 'Dessin / Drawing' }, { value: 'vaillant_ecotec_plus', label: 'Vaillant ecoTEC plus (photo)' }, { value: 'worcester_greenstar_4000', label: 'Worcester Bosch Greenstar 4000 (drawing)' }] } } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
@@ -577,6 +588,7 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
           { name: 'animations', selector: { boolean: {} }, default: true },
         ] },
       ];
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => window.applianceEditorLabel(s.name, this._hass);
     }
   }

@@ -12,6 +12,8 @@
 - `model`: empty for the SVG drawing, `samsung_c480` for the photo of the Samsung Xpress C480W, `brother_hl3270cdw` for the photo of the Brother HL-L3270CDW (laser colour printer, touchscreen, no scanner). The same animated layers are used for all.
 - The power button toggles the plug; `power`, `energy` and `cost` give the usual tiles.
 
+`device`: choose the device (or several) and the card finds the entities by itself: `power`, `energy`, `cost`, `entity`, `counter`, `ink_black`, `ink_cyan`, `ink_magenta`, `ink_yellow`, `ink_color`. Never filled by itself, because it can switch, open or restart something: `switch`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 ```yaml
 type: custom:appliance-printer-card
 switch: switch.printer_plug

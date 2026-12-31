@@ -634,6 +634,20 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
   };
 
   class ApplianceRoomClimateCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static deviceRules(c) {
+      if (c?.outdoor_mode === true) return {
+        _: 'battery',
+        entity_temperature: 'sensor@temperature:outdoor_temperature|outside_temperature;$temperature',
+        entity_humidity: 'sensor@humidity:outdoor_humidity|outside_humidity|humidity_outdoor;sensor@humidity+one',
+      };
+      return {
+        _: 'humidity battery',
+        entity_temperature: 'sensor@temperature:temperature|temp|current_temperature|inside_temperature|room_temperature!target|max|min|chip|cpu|device|set|outdoor|outside;sensor@temperature!target|chip|cpu|device|outdoor|outside+one',
+        entity_climate: 'climate', entity_window: 'binary_sensor@window;binary_sensor:window|open_window', entity_valve_position: 'sensor:valve_position|valve_opening|pi_heating_demand',
+        entity_outdoor_temperature: 'sensor@temperature:outdoor_temperature|outside_temperature', entity_outdoor_humidity: 'sensor@humidity:outdoor_humidity|outside_humidity|humidity_outdoor',
+      };
+    }
 
     // config exposée sous le nom standard : card-mod (findConfig) lit node.config / node._config
 
@@ -658,7 +672,16 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
       // outdoor_mode (#1145) : la carte mesure le dehors ; un capteur donné seulement comme « extérieur » devient celui de la carte
       if (this._c.outdoor_mode === true) {
         const o = this._c;
-        if (!o.entity_temperature && !o.entity_humidity) { o.entity_temperature = o.entity_outdoor_temperature; o.entity_humidity = o.entity_outdoor_humidity; }
+        // With a device, explicit outdoor aliases also take precedence over discovered sensors.
+        const input = this._dvIn;
+        if (input?.device?.length) {
+          for (const key of ['temperature', 'humidity']) {
+            const main = 'entity_' + key, outside = 'entity_outdoor_' + key;
+            if ((input[main] === undefined || input[main] === '') && o[outside]) o[main] = o[outside];
+          }
+        } else if (!o.entity_temperature && !o.entity_humidity) {
+          o.entity_temperature = o.entity_outdoor_temperature; o.entity_humidity = o.entity_outdoor_humidity;
+        }
         ROOM_ONLY.forEach((k) => { delete o[k]; });
       }
       this._built = false; this._hist = null; this._histAt = 0; this._rot = 0; this._startRot();
@@ -1714,6 +1737,7 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
       this._form.data = d;
       const color = (name) => ({ name, selector: { color_rgb: {} } });
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { type: 'grid', name: '', schema: [sel('variant', STYLES.map((v) => [v, `st_${v}`])), { name: 'icon', selector: { icon: {} } }] },
         { name: 'name', selector: { text: {} } },
         { name: 'outdoor_mode', selector: { boolean: {} }, default: false },
@@ -1745,6 +1769,7 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
         ...(window.applianceControlFields || []), // extra_controls (#1027)
         { type: 'grid', name: '', schema: [bool('show_status'), bool('show_humidity'), bool('show_outdoor'), bool('show_dew_point'), bool('show_valve'), bool('show_advice'), bool('show_graph'), bool('show_trend'), bool('animations'), { name: 'transparent', selector: { boolean: {} } }] },
       ];
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       // outdoor_mode : les réglages d'une pièce ne servent pas, l'éditeur les masque (la configuration les garde)
       if (this._c && this._c.outdoor_mode === true) {
         const hide = new Set([...ROOM_ONLY, 'show_hvac_action', 'show_hvac_modes', 'show_fan_modes', 'show_preset_modes', 'comfort_temp_min', 'comfort_temp_max', 'humidity_min', 'humidity_max', 'mold_humidity', 'window_drop', 'color_humidity', 'color_dry', 'show_outdoor', 'show_valve', 'show_advice']);

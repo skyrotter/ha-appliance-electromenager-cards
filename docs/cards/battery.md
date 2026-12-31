@@ -72,6 +72,8 @@ model: izypower_titan
 
 ## Options
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_temperature`, `entity_soc`, `entity_power`, `entity_charge_power`, `entity_discharge_power`, `entity_soc_min`, `entity_soc_max`, `entity_mode`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 Every value tile can be hidden with its `show_…` option, and `language: fr|en|de|it|es|nb|nl|pl|ro|ru|sr|sr-Latn` forces the language. Temperatures follow `temperature_unit: C|F`, otherwise the unit of Home Assistant: each sensor is converted from its own unit, and temperature thresholds are entered in that unit (the defaults below are in °C and are converted, e.g. 40 °C → 104 °F).
 
 - `model`: `default` (the three drawn modules), `zendure_ac2400` (Zendure SolarFlow 2400 AC+, see below), `zendure_sf800_plus` (Zendure SolarFlow 800 Plus, see below), `izypower_titan` (IZYPOWER Titan drawing, see below) or `marstek_venus_e3` (cut-out photo of the **Marstek Venus E 3.0**: its light strip fills with the state of charge, in green / orange / red, and runs in the direction of the energy flow when charging or discharging; the percentage and state are shown on the black front)

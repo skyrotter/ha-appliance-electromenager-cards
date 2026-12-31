@@ -23,6 +23,8 @@ show_since: false
 
 ## Options
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_power`, `entity`. Here the main entity can be the cover of that device, since the card is about it. Never filled by itself, because it can switch, open or restart something: `entity_open`, `entity_close`, `entity_stop`, `entity_half`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 | Option | Description |
 |---|---|
 | `entity` | A `cover` entity; `current_position` is 0 when closed, 100 when open. |

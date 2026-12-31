@@ -151,6 +151,12 @@ ${rear ? box(20 + rw / 2, rear, 'rear') + box(n(282 - sub[0] * s - 11 - rw / 2),
     center: 'entity_center', height: 'entity_height', rear: 'entity_rear', sound_mode: 'entity_sound_mode' };
 
   class ApplianceSoundbarCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        entity: 'media_player', entity_subwoofer_gain: 'number:sub_gain', entity_bass: 'number:bass', entity_treble: 'number:treble', entity_rear: 'number:surround_level',
+      };
+    }
 
     // config exposée sous le nom standard : card-mod (findConfig) lit node.config / node._config
     get _config() { return this._c; }
@@ -348,6 +354,7 @@ ${rear ? box(20 + rw / 2, rear, 'rear') + box(n(282 - sub[0] * s - 11 - rw / 2),
       this._form.hass = this._hass;
       this._form.data = this._c;
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
@@ -363,6 +370,7 @@ ${rear ? box(20 + rw / 2, rear, 'rear') + box(n(282 - sub[0] * s - 11 - rw / 2),
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_status'), bool('show_controls'), bool('show_slider'), bool('show_volume'), bool('show_source'), bool('show_subwoofer'), ...(lgKey(this._c) ? [bool('show_sound_mode'), bool('show_media')] : []), bool('animations')] },
       ];
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => window.applianceEditorLabel(s.name, this._hass);
     }
   }

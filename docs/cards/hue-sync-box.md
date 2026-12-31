@@ -8,6 +8,8 @@ Philips Hue Play HDMI Sync Box (Hue integration of Home Assistant): cut-out phot
 
 Controls: **Power**, **Light sync**, **Dolby Vision** (switches), a **brightness** slider (`number`), and drop-downs for the entertainment area, intensity, sync mode, HDMI input and LED indicator (`select` entities, options read from the entity). Tiles: state of HDMI 1 to 4 (plugged / unplugged).
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_sync`, `entity_brightness`, `entity_area`, `entity_intensity`, `entity_mode`, `entity_input`, `entity_led`. Never filled by itself, because it can switch, open or restart something: `entity_power`, `entity_dolby`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 ```yaml
 type: custom:appliance-hue-sync-box-card
 model: top                                                   # top (default) or ports

@@ -12,6 +12,8 @@ While an effect is running, lights usually don't report its real colours: the ne
 
 ## Options
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_power`, `entity_energy`, `entity`. Never filled by itself, because it can switch, open or restart something: `entity_music`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 - `entity`: the projector (`light`, `switch` or `input_boolean`). On / off button, and a brightness slider with its percentage when the light can be dimmed
 - `entity_scene`: `select` or `input_select` with the scenes. Without it, the effect menu uses the light's `effect_list`
 - `entity_diy_scene`: `select` or `input_select` with your own scenes: a second menu below the effects, with the same look

@@ -4,6 +4,8 @@
 
 A touch tablet fixed on a wall (hallway, kitchen, entrance…), **drawn in SVG**: the screen is dark when **off**, shows a dashboard with the clock when **on**, and a fading photo **slideshow** when the wallpaper mode is on. Made for a mini PC with a kiosk browser driven by **HASS.Agent**, but any entity works (Fully Kiosk, WallPanel…). Everything is optional.
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_battery`, `entity_power`, `entity_energy`, `entity_brightness`. Never filled by itself, because it can switch, open or restart something: `entity_screen_on`, `entity_screen_off`, `entity_reload`, `entity_reboot`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 ```yaml
 type: custom:appliance-wall-tablet-card
 name: Hallway tablet

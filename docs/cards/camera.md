@@ -8,6 +8,8 @@
 
 A cut-out photo of the camera (models `dome`, `bullet`, `turret`, `blink_mini2` (Blink Mini 2), `blink_outdoor4` (Blink Outdoor 4), or **your own picture** in `image`) in a viewfinder frame with a blinking REC dot. A detection lights a halo and waves in the colour of its type (motion orange, person red, animal purple, vehicle blue) and shows a chip on the picture. Night mode turns the scene dark blue with a moon. **A click on the camera opens the live video** (the more-info dialog of `entity_camera`); `tap_action` / `hold_action` can replace it.
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_camera`, `entity_motion`, `entity_person`, `entity_animal`, `entity_vehicle`, `entity_connected`, `entity_sd`, `entity_night` (camera); `entity_power`, `entity_energy`, `entity_disk_problem`, `entity_disk_used`, `entity_archive_start`, `entity_uptime`, `entity_cpu` (nvr). What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 | Option | What it does |
 |---|---|
 | `model` | `dome` (default), `bullet`, `turret`, `blink_mini2`, `blink_outdoor4` or a [UniFi Protect camera](#unifi-protect-cameras) |

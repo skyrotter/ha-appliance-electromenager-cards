@@ -18,6 +18,8 @@ Six looks (`model`): `room` (default, the room scene above) and five cut-out det
 - **Battery** (optional): a `sensor` in % or a low-battery `binary_sensor`; a battery pictogram blinks below `battery_low`.
 - **Light** and **temperature** (optional): extra tiles.
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_battery`, `entity_temperature`, `entity`, `entity_illuminance`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 ```yaml
 type: custom:appliance-motion-sensor-card
 model: room                                          # room (default), aqara, luminea, wall, radar or ceiling

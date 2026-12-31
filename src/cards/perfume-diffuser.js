@@ -98,6 +98,13 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     ['battery', 'mdi:battery', 'show_battery'], ['power', 'mdi:flash', 'show_power'], ['energy', 'mdi:lightning-bolt-circle', 'show_energy']];
 
   class AppliancePerfumeDiffuserCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        _: 'battery power energy', entity: 'rituals_perfume_genie.switch!led+own;fan+one;humidifier', entity_intensity: 'number:perfume_amount', entity_perfume: 'sensor:perfume',
+        entity_level: 'sensor:fill', entity_cartridge: 'binary_sensor:cartridge', entity_room_size: 'select:room_size_square_meter', entity_charging: 'binary_sensor@battery_charging',
+      };
+    }
     static getConfigElement() { return document.createElement(TAG + '-editor'); }
     static getStubConfig(hass) {
       const ids = Object.keys((hass && hass.states) || {}), reg = (hass && hass.entities) || {};
@@ -251,6 +258,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const num = (name, min, max, unit) => ({ name, selector: { number: { min, max, step: 1, mode: 'box', unit_of_measurement: unit } } });
       this._form.hass = this._hass; this._form.data = { ...this._c };
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
@@ -269,6 +277,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       // libellés : ceux de la carte quand le nom d'option a un autre sens dans l'éditeur commun
       const L = T[window.applianceLang(T, this._c, this._hass)] || T.en, t = (k) => L[k] ?? T.en[k];
       const OWN = { entity_intensity: 'intensity', entity_perfume: 'perfume', entity_level: 'level', low_level: 'f_low', entity_cartridge: 'cartridge', entity_room_size: 'room', entity_battery: 'battery', battery_low: 'f_batt', entity_charging: 'charging' };
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => { const x = TILES.find(([, , o]) => o === s.name); return x ? t('f_show').replace('{v}', t(x[0])) : OWN[s.name] ? t(OWN[s.name]) : window.applianceEditorLabel(s.name, this._hass); };
     }
   }

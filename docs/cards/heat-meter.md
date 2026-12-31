@@ -4,6 +4,8 @@
 
 Every sensor is optional (M-Bus, W-MBus, ESPHome, Modbus…):
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_energy`, `entity_power`, `entity_flow`, `entity_supply_temp`, `entity_return_temp`, `entity_water_volume`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 | Option | What it does |
 |---|---|
 | `entity_energy` | cumulative heat energy shown on the LCD, in the sensor's own unit (`Wh`, `kWh`, `MWh`, `GJ`, `MJ`) |

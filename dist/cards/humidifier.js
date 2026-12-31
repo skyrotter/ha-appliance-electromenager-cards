@@ -167,6 +167,12 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     ['tank', 'mdi:water', 'show_tank'], ['fan', 'mdi:fan', 'show_fan']];
 
   class ApplianceHumidifierCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        entity: 'humidifier', humidity: '$humidity', temperature: '$temperature', water_level: 'sensor:water_level', low_water: 'binary_sensor:water_lacks|no_water|is_water_shortage',
+      };
+    }
     get _config() { return this._c; }
     static getConfigElement() { return document.createElement(TAG + '-editor'); }
     static getStubConfig(hass) {
@@ -374,6 +380,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const tr = { ...T.en, ...T[window.applianceLang(T, this._c, this._hass)] }; // repli par clé sur l'anglais
       this._form.hass = this._hass; this._form.data = { ...this._c };
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         { name: 'style', selector: { select: { mode: 'dropdown', options: STYLES.map((value) => ({ value, label: tr[`style_${value}`] || T.en[`style_${value}`] || value })) } } },
         { name: 'labels', selector: { object: {} } },
@@ -394,6 +401,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('compact', false), bool('show_status'), bool('show_controls'), ...TILES.map(([, , o]) => bool(o)), bool('animations')] },
       ];
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => window.applianceEditorLabel(s.name, this._hass);
     }
   }

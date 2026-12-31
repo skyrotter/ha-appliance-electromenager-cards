@@ -10,6 +10,8 @@ Set `detector: gas` to use the same detector for natural gas (methane / LPG): th
 
 On alarm, smoke rises, the red LED flashes, sound waves come out of the detector and the card gets a red outline. Carbon monoxide shows an orange gas cloud and orange waves, with the same red outline. A test presses the button and sends blue waves. A fault or a low battery turns the LED orange and shows a symbol.
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_battery`, `entity_temperature`, `entity_smoke`, `entity_co`, `entity_test`, `entity_level`, `entity_operation`, `entity_fault`. Never filled by itself, because it can switch, open or restart something: `entity_test_button`, `entity_silence`, `entity_siren`, `entity_valve`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 | Option | What it does |
 |---|---|
 | `entity_smoke` | smoke sensor: `binary_sensor` (device class smoke) or a text sensor (`smoke`, `alarm`, `detected`, `fumée`… in every language; `no smoke`, `clear`, `ok` count as no alarm) |

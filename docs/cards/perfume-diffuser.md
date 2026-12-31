@@ -10,6 +10,8 @@ With the official [Rituals Perfume Genie](https://www.home-assistant.io/integrat
 
 ## Options
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_battery`, `entity_power`, `entity_energy`, `entity`, `entity_intensity`, `entity_perfume`, `entity_level`, `entity_cartridge`, `entity_room_size`, `entity_charging`. Here the main entity can be the switch of that device, since the card is about it. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 - `entity`: the diffuser (`switch`, `fan`, `humidifier`, `light`, `input_boolean`)
 - `entity_intensity`: `number` or `select`. Up to 6 steps: one button per step; more: a slider. A `fan` works too (speed in %)
 - `entity_perfume`: name of the perfume in the diffuser

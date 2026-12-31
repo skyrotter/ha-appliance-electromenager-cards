@@ -4,6 +4,8 @@
 
 A smart plug with a power sensor is all you need. No helper, no automation:
 
+`device`: choose the device (or several) and the card finds the entities by itself: `power`, `energy`, `cost`, `entity`, `remaining`, `progress`, `program`, `phase`, `door`. Never filled by itself, because it can switch, open or restart something: `switch`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 ```yaml
 type: custom:appliance-dryer-card   # or appliance-washer-card / appliance-dishwasher-card
 power: sensor.dryer_plug_power

@@ -10,6 +10,8 @@ Blue peristaltic dosing pump, as used to correct the pH of a pool or to dose an 
 
 - `color`: color of the pump housing and of the status dot (any CSS color: `"#e53935"`, `orange`, `rgb(…)`), to tell the products apart at a glance (pH+, iron, potassium…). Default: blue.
 
+`device`: choose the device (or several) and the card finds the entities by itself: `power`, `energy`, `cost`, `ph`. Never filled by itself, because it can switch, open or restart something: `switch`, `dose_timer`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 ```yaml
 type: custom:appliance-dosing-pump-card
 name: pH- pump

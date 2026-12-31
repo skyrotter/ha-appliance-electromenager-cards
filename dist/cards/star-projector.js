@@ -184,6 +184,12 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
   const ink = (c) => (c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11 > 120 ? '#1b1b1b' : '#fff');
 
   class ApplianceStarProjectorCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        _: 'power energy', entity: 'light+one',
+      };
+    }
     static getConfigElement() { return document.createElement(TAG + '-editor'); }
     static getStubConfig(hass) {
       const ids = Object.keys((hass && hass.states) || {});
@@ -425,6 +431,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const bool = (name, def = true) => ({ name, selector: { boolean: {} }, default: def });
       this._form.hass = this._hass; this._form.data = { ...this._c };
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
@@ -442,6 +449,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('compact', false), bool('show_status'), bool('show_controls'), bool('show_effects'), bool('show_color'), ...TILES.map(([, , o]) => bool(o)), bool('animations')] },
       ];
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       // libellés des options #1135 : ceux de la carte (entity_volume a un autre sens dans la carte NAS)
       const own = { entity_nebula: 'nebula', entity_stars: 'stars', entity_zones: 'zones', entity_sound: 'sound', entity_sound_track: 'track', entity_volume: 'volume', show_color: 'show_color' }, D = T[window.applianceLang(T, this._c, this._hass)] || T.en;
       this._form.computeLabel = (s) => (own[s.name] ? D[own[s.name]] ?? T.en[own[s.name]] : window.applianceEditorLabel(s.name, this._hass));

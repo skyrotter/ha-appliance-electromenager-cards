@@ -121,6 +121,14 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
     ['volume', 'mdi:water', 'show_volume'], ['room', 'mdi:home-thermometer', 'show_room']];
 
   class ApplianceHeatMeterCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        entity_energy: 'sensor@energy:heat_usage_gj|heat_usage_kwh|heat_usage;sensor@energy!previous|year|month|today+one', entity_power: '$power', entity_flow: 'sensor@volume_flow_rate!max|min',
+        entity_supply_temp: 'sensor@temperature:supply_temperature|flow_temperature', entity_return_temp: 'sensor@temperature:return_temperature',
+        entity_water_volume: 'sensor@volume!previous|year|month+one',
+      };
+    }
 
     // config exposée sous le nom standard : card-mod (findConfig) lit node.config / node._config
     get _config() { return this._c; }
@@ -260,6 +268,7 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
       this._form.hass = this._hass;
       this._form.data = this._c;
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
@@ -275,6 +284,7 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_status'), bool('show_supply'), bool('show_return'), bool('show_delta'), bool('show_power'), bool('show_flow'), bool('show_energy'), bool('show_volume'), bool('show_room'), bool('animations')] },
       ];
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => window.applianceEditorLabel(s.name, this._hass);
     }
   }

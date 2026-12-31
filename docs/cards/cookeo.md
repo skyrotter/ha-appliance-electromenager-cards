@@ -13,6 +13,8 @@ States and animations (from the smart plug power):
 
 Moulinex has no Home Assistant integration that reports the appliance state, so the card reads the **plug power**: off below `standby_threshold` (**0.5 W**), standby up to `threshold` (**15 W**), keeping warm above, heating above `heat_threshold` (**600 W**). **Cooking** is detected when the heating element switches off and back on to hold the pressure (high and low power alternating within 2 minutes). If you have a status sensor instead (`entity`), `running` means cooking.
 
+`device`: choose the device (or several) and the card finds the entities by itself: `power`, `energy`, `cost`, `temperature`. Never filled by itself, because it can switch, open or restart something: `switch`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 ```yaml
 type: custom:appliance-cookeo-card
 style: photo                        # photo (default) or drawing

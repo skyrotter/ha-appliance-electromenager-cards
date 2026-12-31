@@ -152,6 +152,12 @@ svg{display:block;width:100%;max-width:calc(380px * var(--illus-scale,1));height
   </svg>`;
 
   class ApplianceChickenCoopCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        _: 'temperature humidity', entity_door: 'cover+own',
+      };
+    }
     get _config() { return this._c; }
     static getConfigElement() { return document.createElement(TAG + '-editor'); }
     static getStubConfig(hass) {
@@ -264,6 +270,7 @@ svg{display:block;width:100%;max-width:calc(380px * var(--illus-scale,1));height
       const tr = { ...T.en, ...T[window.applianceLang(T, this._c, this._hass)] };
       this._form.hass = this._hass; this._form.data = { ...this._c };
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         ent('entity_temperature', 'sensor'), ent('entity_humidity', 'sensor'),
         ent('entity_heater', ['switch', 'light', 'input_boolean']), ent('entity_waterer', ['switch', 'light', 'input_boolean']),
@@ -277,6 +284,7 @@ svg{display:block;width:100%;max-width:calc(380px * var(--illus-scale,1));height
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_buttons'), bool('show_temp'), bool('show_hum'), bool('show_heater'), bool('show_waterer'), bool('show_door'), bool('show_spare'), bool('animations')] },
       ];
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => tr[`f_${s.name}`] || window.applianceEditorLabel(s.name, this._hass);
     }
   }

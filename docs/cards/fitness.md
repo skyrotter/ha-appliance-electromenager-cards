@@ -11,6 +11,8 @@ Four cards for home fitness equipment on a smart plug: `appliance-elliptical-car
 - Tiles: power, energy, cost, time in use today (history of the power sensor, or `usage_time`), plus the optional `speed`, `incline` (treadmill), `cadence`, `distance`, `heart_rate` and `calories` sensors.
 - `show_usage_time: false` hides the time in use.
 
+`device`: choose the device (or several) and the card finds the entities by itself: `power`, `energy`, `cost`, `speed`, `cadence`, `distance`, `heart_rate`, `calories`, `usage_time` (elliptical, exercise bike, rowing machine); `power`, `energy`, `cost`, `speed`, `cadence`, `distance`, `heart_rate`, `calories`, `incline`, `usage_time` (treadmill). Never filled by itself, because it can switch, open or restart something: `switch`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 ```yaml
 type: custom:appliance-rowing-machine-card
 name: Rowing machine

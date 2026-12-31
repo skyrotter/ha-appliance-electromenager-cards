@@ -13,6 +13,8 @@ An animated soundbar with its subwoofer, drawn from photos: **Bose Smart Soundba
 - **Buttons** (only those the `media_player` supports): on / off, mute, volume − / +, next source and subwoofer on / off. A **volume slider** moves in `volume_step` steps (1 % if not set).
 - **Tiles** (all optional): volume, source, subwoofer, subwoofer level, bass, treble, center voice, height speakers, rear speakers (`number` entities) and the audio mode (`select`). Tap a tile for its history.
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity`, `entity_subwoofer_gain`, `entity_bass`, `entity_treble`, `entity_rear`. Never filled by itself, because it can switch, open or restart something: `entity_subwoofer`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 ```yaml
 type: custom:appliance-soundbar-card
 entity: media_player.bose_smart_soundbar_900

@@ -11,6 +11,8 @@
 - Tiles: pressure, temperature, humidity.
 - Options: `entity_pressure`, `entity_temperature`, `entity_humidity`, `reference_pressure`, `show_pressure`, `show_temperature`, `show_humidity`.
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_temperature`, `entity_humidity`, `entity_pressure`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 ```yaml
 type: custom:appliance-barometer-card
 name: Barometer
