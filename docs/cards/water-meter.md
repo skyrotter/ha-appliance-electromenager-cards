@@ -6,6 +6,8 @@
 
 Every sensor is optional, so it works with whatever your meter integration provides (Linky-like water meters, pulse counters, ESPHome, Zigbee/Z-Wave meters, Suez / Veolia / Eau de Paris integrations…):
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_cost`, `entity_temperature`, `entity_index`, `entity_flow`, `entity_today`, `entity_pressure`, `entity_leak`. Never filled by itself, because it can switch, open or restart something: `entity_valve`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 | Option | What it does |
 |---|---|
 | `entity_index` | total index; `m³`, `L`, `gal`, `ft³`, `CCF` are converted |

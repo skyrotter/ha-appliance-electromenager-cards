@@ -543,6 +543,15 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
   };
 
   class ApplianceRaspberryPiCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        entity_cpu: 'sensor:processor_use|cpu_usage', entity_cpu_temp: 'sensor@temperature:processor_temperature|cpu_temperature', entity_ram: 'sensor:memory_use_percent|memory_usage',
+        entity_ram_free: 'sensor@data_size:memory_free', entity_disk: 'sensor:disk_use_percent|disk_usage', entity_net_down: 'sensor@data_rate:throughput_network_in|network_rx',
+        entity_net_up: 'sensor@data_rate:throughput_network_out|network_tx', entity_data_down: 'sensor@data_size:network_in', entity_data_up: 'sensor@data_size:network_out',
+        entity_uptime: 'sensor:last_boot|uptime;sensor@uptime', entity_power_status: 'rpi_power.binary_sensor',
+      };
+    }
     get _config() { return this._c; }
     static getConfigElement() { return document.createElement(TAG + '-editor'); }
     static getStubConfig(hass) {
@@ -790,6 +799,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       this._form.hass = this._hass;
       this._form.data = this._c;
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         { name: 'model', selector: { select: { mode: 'dropdown', options: Object.keys(MODELS).map((value) => ({ value, label: T[window.applianceLang(T, this._c, this._hass)][`model_${value}`] ?? T.en[`model_${value}`] ?? value })) } } },
         { name: 'labels', selector: { object: {} } },
@@ -812,6 +822,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
           bool('home_assistant', false), bool('show_versions'), bool('update_alert'),
         ] },
       ];
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => { const l = window.applianceLang(T, this._c, this._hass); return T[l][`f_${s.name}`] ?? T.en[`f_${s.name}`] ?? window.applianceEditorLabel(s.name, this._hass); };
     }
   }

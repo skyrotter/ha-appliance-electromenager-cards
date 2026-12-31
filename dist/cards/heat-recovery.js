@@ -138,6 +138,22 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     ['filter', 'mdi:air-filter'], ['power', 'mdi:flash'], ['energy', 'mdi:lightning-bolt-circle']];
 
   class ApplianceHeatRecoveryCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        _: 'power energy', entity: 'fan;climate',
+        entity_outdoor_temp: 'sensor@temperature:outdoor_air|outside_air_temperature|outdoor_air_temperature|outside_temperature|outdoor_temperature',
+        entity_supply_temp: 'sensor@temperature:supply_air|supply_air_temperature|supply_temperature!cell|target|set',
+        entity_extract_temp: 'sensor@temperature:extract_air|extract_air_temperature|extract_temperature|inside_temperature',
+        entity_exhaust_temp: 'sensor@temperature:exhaust_air|exhaust_air_temperature|exhaust_temperature',
+        entity_supply_fan: 'sensor:supply_fan_speed|supply_air_fan_rpm|supply_airflow|supply_air_flow',
+        entity_extract_fan: 'sensor:extract_fan_speed|exhaust_air_fan_rpm|exhaust_fan_speed|extract_airflow|exhaust_airflow|exhaust_air_flow',
+        entity_efficiency: 'sensor:efficiency|heat_exchanger_efficiency', entity_bypass: 'binary_sensor:bypass|bypass_open|bypass_state;sensor:bypass_state|bypass_level',
+        entity_defrost: 'binary_sensor:defrost|defrosting', entity_humidity: 'sensor@humidity:humidity|extract_air_humidity|inside_humidity;sensor@humidity+one', entity_co2: 'sensor@carbon_dioxide',
+        entity_filter: 'sensor:remaining_time_for_filter|days_to_replace_filter|filter_remaining;binary_sensor:air_filter_polluted',
+      };
+    }
+
     get _config() { return this._c; }
     static getConfigElement() { return document.createElement(TAG + '-editor'); }
     static getStubConfig(hass) {
@@ -346,6 +362,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const ONOFF = ['binary_sensor', 'switch', 'input_boolean', 'sensor'];
       this._form.hass = this._hass; this._form.data = { ...this._c };
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         ...(window.applianceLgForm ? window.applianceLgForm('heat_recovery') : []),
         { name: 'labels', selector: { object: {} } },
@@ -369,6 +386,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const L = T[window.applianceLang(T, this._c, this._hass)] || T.en, t = (k) => L[k] ?? T.en[k];
       const OWN = { entity: 'f_entity', fan_max: 'f_fan_max', filter_alert: 'f_filter_alert', show_labels: 'f_labels', entity_mode: 'mode', entity_boost: 'boost', entity_bypass: 'bypass', entity_defrost: 'defrost', entity_fault: 'fault' };
       TILES.forEach(([k]) => { OWN[`entity_${k}`] = k; });
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => {
         const a = AIR.find((k) => s.name === `entity_${k}_temp`), x = TILES.find(([k]) => s.name === `show_${k}`);
         return a ? t('f_temp').replace('{v}', t(a)) : x ? t('f_show').replace('{v}', t(x[0])) : OWN[s.name] ? t(OWN[s.name]) : window.applianceEditorLabel(s.name, this._hass);

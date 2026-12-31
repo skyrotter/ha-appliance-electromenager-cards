@@ -2,6 +2,8 @@
 
 `custom:appliance-inflatable-spa-card`: a round inflatable spa (Lay-Z-Spa style: grey wood-effect wall, light top ring, white inside, pump unit on the side with its temperature display and status LED). Each function acts on its own: **heater** (water glows warm, steam rises), **filter** (slow ripples), **bubbles** (bubbles rise), **jets** (water jets from the wall), **light** (the water is lit, in the `rgb_color` of the light when it has one) and **cover** (the spa disappears under its lid). The pump display shows the water temperature, `Err` on a fault.
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_energy`, `entity_cost`, `entity_power`, `entity_status`, `entity_temp`, `entity_target_temp`, `entity_light`, `entity_ph`, `entity_chlorine`, `entity_error`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 | Option | What it does |
 |---|---|
 | `entity_status` | `climate` / `water_heater` (`hvac_action`), switch or text sensor (`heating`, `filtering`, `bubbles`, `jets`, `off`…) |

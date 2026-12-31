@@ -172,6 +172,15 @@ svg{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));height
     flue: 'entity_flue_temp', pressure: 'entity_pressure', hours: 'entity_burner_hours', starts: 'entity_burner_starts' };
 
   class ApplianceOilFurnaceCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        _: 'power energy cost', entity_status: 'climate', entity_flame: 'binary_sensor:burner|flame|flame_state|is_burning',
+        entity_temp: 'sensor:boiler_temperature|supply_temperature|central_heating_temperature_n!target|max|min|set', entity_room_temp: 'sensor:room_temperature',
+        entity_flue_temp: 'sensor:exhaust_temperature', entity_pressure: 'sensor@pressure;sensor:water_pressure', entity_modulation: 'sensor:modulation_level|relative_mod_level!max',
+        entity_burner_hours: 'sensor:total_burner_hours|burner_hours', entity_burner_starts: 'sensor:total_burner_starts|burner_starts',
+      };
+    }
     // config exposée sous le nom standard : card-mod (findConfig) lit node.config / node._config
     get _config() { return this._c; }
     static getConfigElement() { return document.createElement(TAG + '-editor'); }
@@ -351,6 +360,7 @@ svg{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));height
       this._form.hass = this._hass;
       this._form.data = this._c;
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
@@ -371,6 +381,7 @@ svg{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));height
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_status'), ...[...new Set(TILES.map(([, , o]) => o))].map(bool), bool('animations')] },
       ];
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => window.applianceEditorLabel(s.name, this._hass);
     }
   }

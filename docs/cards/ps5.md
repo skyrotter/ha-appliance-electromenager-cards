@@ -12,6 +12,8 @@ Two sources, together or apart:
 - **A smart plug** (`power`): on above `threshold` (**25 W**), gaming above `gaming_threshold` (**100 W**), rest mode between `standby_threshold` (**0.8 W**) and `threshold`, off below. The plug wins over PlayStation Network, which only reports the account (it can be online on another device, or show offline while you play).
 - **The PlayStation Network integration** (`entity: media_player.…`): `playing` = gaming, with the game title (`media_title`); `on` = on. Used alone when there is no plug.
 
+`device`: choose the device (or several) and the card finds the entities by itself: `power`, `energy`, `cost`, `entity`. Never filled by itself, because it can switch, open or restart something: `switch`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 ```yaml
 type: custom:appliance-ps5-card
 entity: media_player.playstation_5   # optional: PlayStation Network integration

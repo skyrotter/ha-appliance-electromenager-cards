@@ -60,6 +60,12 @@ svg{display:block;width:calc(100% * var(--illus-scale,1));max-width:100%;height:
   const hms = (s) => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60; return `${h ? h + ':' + String(m).padStart(2, '0') : m}:${String(x).padStart(2, '0')}`; };
 
   class ApplianceHtpcCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        _: 'power', entity: 'media_player',
+      };
+    }
     get _config() { return this._c; }
     static getConfigElement() { return document.createElement(TAG + '-editor'); }
     static getStubConfig(hass) {
@@ -234,6 +240,7 @@ svg{display:block;width:calc(100% * var(--illus-scale,1));max-width:100%;height:
       const tr = { ...T.en, ...T[window.applianceLang(T, this._c, this._hass)] }; // repli par clé sur l'anglais
       this._form.hass = this._hass; this._form.data = { ...this._c };
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         { name: 'entity', selector: { entity: { domain: 'media_player' } } },
         { name: 'entity_power', selector: { entity: { domain: 'sensor' } } },
@@ -248,6 +255,7 @@ svg{display:block;width:calc(100% * var(--illus-scale,1));max-width:100%;height:
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_status'), bool('show_poster'), bool('show_seek'), bool('show_volume'), bool('show_source'), bool('animations')] },
       ];
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => tr[`f_${s.name}`] || window.applianceEditorLabel(s.name, this._hass);
     }
   }

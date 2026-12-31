@@ -17,6 +17,8 @@ An open-frame, bed-slinger style printer (Bambu Lab A1, Prusa MK, Ender…). The
 
 - If you set `switch:`, cutting power while printing or paused needs a second click.
 
+`device`: choose the device (or several) and the card finds the entities by itself: `power`, `energy`, `cost`, `temperature`, `entity`, `progress`, `remaining`, `program` (the current stage, never the name of the print), `current_layer`, `total_layers`, `bed_temperature`, `light`, `nozzle_temperatures`, `ams`, `camera`, and for Bambu Lab `stage`, `filament_status`, `door`, `top_cover`, `print_error`, `hms`, `online`, `bed_light`, `fans`, `ams_humidity`, `ams_temperature`, `ams_drying`, `ams_drying_time`. Never filled by itself, because it can switch, open or restart something: `switch`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 ```yaml
 type: custom:appliance-printer-3d-card
 entity: sensor.a1_print_status

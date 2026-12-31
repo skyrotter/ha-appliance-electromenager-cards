@@ -189,6 +189,12 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
   };
 
   class ApplianceHydroFireplaceCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        _: 'power energy', entity_status: 'climate', entity_return_temp: 'sensor:return_water_temperature|return_temperature', entity_dhw_temp: 'sensor:tank_water_temperature',
+      };
+    }
     // config exposée sous le nom standard : card-mod (findConfig) lit node.config / node._config
     get _config() { return this._c; }
     static getConfigElement() { return document.createElement(TAG + '-editor'); }
@@ -339,6 +345,7 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
       this._form.hass = this._hass;
       this._form.data = this._c;
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
@@ -356,6 +363,7 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_status'), ...[...new Set(TILES.map(([, , o]) => o))].map(bool), bool('animations')] },
       ];
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => window.applianceEditorLabel(s.name, this._hass);
     }
   }

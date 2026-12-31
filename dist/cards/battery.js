@@ -33,6 +33,16 @@ const BACKUP_COLOR = '#ffb02e';
 const safeColor = (v) => { const k = String(v ?? '').trim(); return /^([a-z]{3,20}|#[0-9a-f]{3,8}|(rgb|hsl)a?\([\d\s.,%/-]+\))$/i.test(k) ? k : ''; };
 
 class ApplianceBatteryCard extends HTMLElement {
+  // option `device` (see core/device.js)
+  static get deviceRules() {
+    return {
+      _: 'temperature', entity_soc: 'sensor@battery:state_of_charge|battery_soc|electric_level|soc|charge|storage_state_of_charge|aggregated_soc|percentage_charged;$battery',
+      entity_power: 'sensor@power:battery_power|battery_power_signed|bat_in_out|power_battery|battery_instant_power',
+      entity_charge_power: 'sensor@power:bat_charge_power|output_pack_power|power_battery_charge|battery_power_charge_total|charging_power',
+      entity_discharge_power: 'sensor@power:bat_discharge_power|pack_input_power|power_battery_discharge|battery_power_discharge_total|discharging_power',
+      entity_soc_min: 'number:min_soc|lower_threshold', entity_soc_max: 'number:max_soc|soc_set|upper_threshold', entity_mode: 'select:preset_usage_mode|operation|battery_mode|energy_mode',
+    };
+  }
   static getStubConfig(hass) {
     // batterie domestique : niveau (device_class battery) et puissance dont le nom évoque une batterie
     const S = (hass && hass.states) || {}, ids = Object.keys(S).filter((i) => i.startsWith('sensor.') && /batter|storage|powerwall/i.test(i)), dc = (i) => (S[i].attributes || {}).device_class;
@@ -42,6 +52,7 @@ class ApplianceBatteryCard extends HTMLElement {
   static getConfigForm() {
     return {
       schema: [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
@@ -99,6 +110,7 @@ class ApplianceBatteryCard extends HTMLElement {
         ...(window.applianceControlFields || []), // extra_controls (#1027)
         window.applianceLanguageField(I18N_BAT),
       ],
+      computeHelper: (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help') : undefined),
       computeLabel: (s) => window.applianceEditorLabel(s.name === 'model' ? 'battery_model' : s.name === 'count' ? 'battery_count' : s.name === 'entity_backup' ? 'battery_entity_backup' : s.name === 'entity_mode' ? 'battery_entity_mode' : s.name === 'show_mode' ? 'battery_show_mode' : s.name === 'show_backup' ? 'battery_show_backup' : s.name === 'flip' ? 'battery_flip' : ['entity_links', 'entity_pv', 'show_pv'].includes(s.name) ? 'battery_' + s.name : s.name),
     };
   }

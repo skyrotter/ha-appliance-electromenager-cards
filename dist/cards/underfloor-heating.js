@@ -171,6 +171,12 @@ svg{display:block;width:100%;max-width:calc(270px * var(--illus-scale,1));height
   ];
 
   class ApplianceUnderfloorHeatingCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        _: 'power energy cost', entity: 'climate', entity_temp: 'climate', entity_target_temp: 'climate', entity_floor_temp: 'sensor:floor_temperature|floor_temp!target|max|min|set',
+      };
+    }
 
     // config exposée sous le nom standard : card-mod (findConfig) lit node.config / node._config
 
@@ -349,6 +355,7 @@ svg{display:block;width:100%;max-width:calc(270px * var(--illus-scale,1));height
       this._form.hass = this._hass;
       this._form.data = this._c;
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
@@ -371,6 +378,7 @@ svg{display:block;width:100%;max-width:calc(270px * var(--illus-scale,1));height
         ] },
       ];
       // ici, la température de l'eau est celle du départ du circuit
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => window.applianceEditorLabel(s.name === 'entity_water_temp' ? 'entity_flow_temp' : s.name, this._hass);
     }
   }

@@ -5,6 +5,8 @@
 - Runs above `threshold` (20 W by default): the motor and flywheel spin, the belt runs, the piston pumps and the tank vibrates.
 - Tiles: power, daily energy and cost, usage time today (`usage_time`, otherwise computed from the power history), total runtime (`runtime_total`) and tank pressure (`pressure`).
 
+`device`: choose the device (or several) and the card finds the entities by itself: `power`, `energy`, `cost`, `pressure`. Never filled by itself, because it can switch, open or restart something: `switch`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 ```yaml
 type: custom:appliance-air-compressor-card
 power: sensor.compressor_power

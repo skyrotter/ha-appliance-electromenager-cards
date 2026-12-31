@@ -103,6 +103,16 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
     ['temperature', 'mdi:thermometer', 'show_temperature'], ['pressure', 'mdi:gauge', 'show_pressure']];
 
   class ApplianceWaterMeterCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        _: 'cost temperature',
+        entity_index: 'sensor@water:total_liter_m3|total_water|water_meter_volume|water_total|flow_statistics_overall|consumption_total;sensor@water!available|remaining|capacity|today|daily|day|month|year|week|average|once|reset+one',
+        entity_flow: 'sensor@volume_flow_rate:active_liter_lpm|current_flow_rate|water_flow_rate|flow_statistics_current|water_flow!peak|max;sensor@volume_flow_rate+one',
+        entity_today: 'sensor@water:today|water_used_today|daily_consumption|daily_usage|daily_total_water_use|consumption_day|water_usage_day', entity_pressure: 'sensor@pressure!high|low|max|min',
+        entity_leak: 'binary_sensor@moisture+all;binary_sensor:leak|water_leak+all',
+      };
+    }
 
     // config exposée sous le nom standard : card-mod (findConfig) lit node.config / node._config
 
@@ -292,6 +302,7 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
       this._form.hass = this._hass;
       this._form.data = { ...this._c, entity_leak: asList(this._c && this._c.entity_leak) }; // le form attend un array
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
@@ -311,6 +322,7 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_status'), bool('show_flow'), bool('show_today'), bool('show_index'), bool('show_cost'), bool('show_temperature'), bool('show_pressure'), bool('animations')] },
       ];
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => window.applianceEditorLabel(s.name, this._hass);
     }
   }

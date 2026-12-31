@@ -12,6 +12,8 @@ Every entity is optional.
 
 ## Options
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_power`, `entity`, `entity_room_temp`, `entity_co`. Never filled by itself, because it can switch, open or restart something: `entity_switch`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 - `model`: `ventless` | `vented` | `duluth_fdi32r` (animated photo of a Duluth Forge FDI32R, ventless)
 - `finish`: mantel color of the drawn models, `white` (default) | `walnut` | `oak` | `gray` | `black`
 - `entity`: fireplace on / off (binary_sensor, switch, climate…). Without it, the fireplace is on when `entity_temp` is above `burning_temp` (default 50 °C / 122 °F)

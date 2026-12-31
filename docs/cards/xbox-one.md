@@ -15,6 +15,8 @@ Two sources, together or apart:
 
 The default thresholds are estimates for the **One S**. The first **Xbox One** and the **One X** draw more: try `threshold: 30` and `gaming_threshold: 80`, then adjust to the power you read in the menu and in game.
 
+`device`: choose the device (or several) and the card finds the entities by itself: `power`, `energy`, `cost`, `entity`. Never filled by itself, because it can switch, open or restart something: `switch`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 ```yaml
 type: custom:appliance-xbox-one-card
 entity: media_player.xbox_one         # optional: Xbox integration

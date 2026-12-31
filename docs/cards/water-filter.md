@@ -6,6 +6,8 @@
 
 An under-sink drinking water filter with **1, 2 or 3 cartridges** (`stages`) and its tap. Each cartridge shows its remaining life on its label, and a window on the support turns **green / orange / red** with the wear. When water flows (flow above 0.05), drops fall from the tap and a shine sweeps the cartridges; **with no flow, nothing moves**. The card turns red when the filter must be replaced.
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_filter`, `entity_filter_2`, `entity_filter_3`, `entity_flow`, `entity_today`. Never filled by itself, because it can switch, open or restart something: `entity_reset`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 | Option | What it does |
 |---|---|
 | `stages` | number of cartridges drawn: 1, 2 or 3 (default 3) |

@@ -19,6 +19,8 @@
 
 ## Options
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_cost`, `entity_power`, `entity_active_power`, `entity_hp`, `entity_hc`, `entity_tariff`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 Every value tile can be hidden with its `show_…` option, and `language: fr|en|de|it|es|nb|nl|pl|ro|ru|sr|sr-Latn` forces the language.
 
 - `entity_power` (W, VA, kW or kVA)

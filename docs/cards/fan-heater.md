@@ -2,6 +2,8 @@
 
 `custom:appliance-fan-heater-card`: a small fan heater (white case, round diagonal grille, two knobs on top, red pilot light). When it runs the pilot lights up and the fan turns behind the grille; in heating mode the element glows and warm air waves leave the side, in fan-only mode the air is cool and blue. Three running states: **Fan only**, **Heating · low** (about 1000 W) and **Heating · high** (about 2000 W), the blades turning faster as the power rises.
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_power`, `entity_energy`, `entity_cost`, `entity_status`, `entity_temp`, `entity_target_temp`. Never filled by itself, because it can switch, open or restart something: `entity_switch`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 | Option | What it does |
 |---|---|
 | `entity_status` | status: `switch` / `input_boolean` (on / off), `climate` (`hvac_action`: heating, idle, fan, off) or a text sensor. Used for the toggle button too, unless `entity_switch` is set |

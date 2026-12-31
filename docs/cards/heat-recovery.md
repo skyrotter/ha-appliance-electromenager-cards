@@ -22,6 +22,8 @@ Alerts: filter to replace, fault. If a single fan is at 0, only its airflow stop
 
 ## Example
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity`, `entity_outdoor_temp`, `entity_supply_temp`, `entity_extract_temp`, `entity_exhaust_temp`, `entity_supply_fan`, `entity_extract_fan`, `entity_efficiency`, `entity_bypass`, `entity_defrost`, `entity_humidity`, `entity_co2`, `entity_filter`, `entity_power`, `entity_energy`. Never filled by itself, because it can switch something: a `switch` for `entity_bypass` or `entity_boost`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 ```yaml
 type: custom:appliance-heat-recovery-card
 name: Ventilation

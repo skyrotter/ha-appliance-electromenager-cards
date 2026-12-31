@@ -100,6 +100,16 @@ svg.compact{max-width:calc(600px * var(--illus-scale,1))}
   const CARD = { N: 0, NNE: 22.5, NE: 45, ENE: 67.5, E: 90, ESE: 112.5, SE: 135, SSE: 157.5, S: 180, SSW: 202.5, SW: 225, WSW: 247.5, W: 270, WNW: 292.5, NW: 315, NNW: 337.5, O: 270, NO: 315, SO: 225, ONO: 292.5, OSO: 247.5, NNO: 337.5, SSO: 202.5 };
 
   class ApplianceWeatherStationCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        entity_pressure: 'sensor@atmospheric_pressure!absolute;sensor@pressure!absolute', entity_wind_speed: 'sensor@wind_speed!gust|max|avg|average|lull;sensor@wind_speed:wind_speed|wind_avg',
+        entity_wind_bearing: 'sensor@wind_direction!gust|avg|average', entity_temp_out: 'sensor@temperature:outdoor_temperature|air_temperature|temperature_outdoor!indoor',
+        entity_hum_out: 'sensor@humidity:outdoor_humidity|humidity_outdoor|relative_humidity!indoor', entity_temp_in: 'sensor@temperature:indoor_temperature',
+        entity_hum_in: 'sensor@humidity:indoor_humidity', entity_rain_day: 'sensor@precipitation:sum_rain_24|precip_accum_local_day|daily_rain|precipitation_today|rain_day',
+        entity_rain_rate: 'sensor@precipitation_intensity',
+      };
+    }
     get _config() { return this._c; }
     static getConfigElement() { return document.createElement(TAG + '-editor'); }
     static getStubConfig(hass) {
@@ -354,6 +364,7 @@ svg.compact{max-width:calc(600px * var(--illus-scale,1))}
       const tr = { ...T.en, ...T[window.applianceLang(T, this._c, this._hass)] };
       this._form.hass = this._hass; this._form.data = { ...this._c };
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         ent('entity_weather', 'weather'),
         ent('entity_temp_out', 'sensor'), ent('entity_hum_out', 'sensor'), ent('entity_pressure', 'sensor'),
@@ -371,6 +382,7 @@ svg.compact{max-width:calc(600px * var(--illus-scale,1))}
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('backlight'), bool('show_name'), bool('animations'), bool('rain_from_forecast'), bool('extra_calc'), bool('wind_trend'), { name: 'hide_keys', selector: { boolean: {} } }] },
       ];
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => tr[`f_${s.name}`] || window.applianceEditorLabel(s.name, this._hass);
     }
   }

@@ -190,6 +190,17 @@ svg{display:block;width:100%;max-width:calc(270px * var(--illus-scale,1));height
   ];
 
   class ApplianceUpsCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        _: 'energy', entity: 'sensor:ups_status|status!charger|battery|line|ambient|input|display',
+        entity_charge: 'sensor@battery:battery_charge|ups_battery_charge|ups_battery_level|ups_battery;$battery',
+        entity_runtime: 'sensor:battery_runtime|ups_battery_runtime|time_left|ups_runtime!low|restart', entity_load: 'sensor:ups_load|load_capacity',
+        entity_power: 'sensor@power:ups_realpower|ups_output_power|ups_power!nominal', entity_input_voltage: 'sensor@voltage:input_voltage|line_voltage|ups_input_voltage!nominal|high|low',
+        entity_output_voltage: 'sensor@voltage:output_voltage|ups_output_voltage!nominal', entity_battery_voltage: 'sensor@voltage:battery_voltage!nominal|high|low',
+        entity_nominal_power: 'sensor@power:ups_realpower_nominal|nominal_output_power', entity_beeper: 'sensor:ups_beeper_status',
+      };
+    }
 
     // config exposée sous le nom standard : card-mod (findConfig) lit node.config / node._config
 
@@ -348,6 +359,7 @@ svg{display:block;width:100%;max-width:calc(270px * var(--illus-scale,1));height
       this._form.hass = this._hass;
       this._form.data = this._c;
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
@@ -365,6 +377,7 @@ svg{display:block;width:100%;max-width:calc(270px * var(--illus-scale,1));height
           bool('show_status'), bool('show_charge'), bool('show_runtime'), bool('show_load'), bool('show_power'), bool('show_voltage'), bool('show_energy'), bool('show_battery_voltage'), bool('show_nominal_power'), bool('show_beeper'), bool('animations'),
         ] },
       ];
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => ['entity_runtime', 'show_runtime'].includes(s.name)
         ? (T[window.applianceLang(T, null, this._hass)].runtime ?? T.en.runtime)
         : window.applianceEditorLabel(s.name, this._hass);

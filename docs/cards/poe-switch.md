@@ -6,6 +6,8 @@ Cloud-managed PoE switches (SSCPOE / Steamemo): the **front panel is drawn** wit
 
 **Tap a port** to see its details (link speed, PoE state, power, rx / tx rates) and two buttons: **PoE** (asks for a confirmation before cutting the power) and **Extend**.
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_voltage`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 | Option | What it does |
 |---|---|
 | `model` | `gps208` (default), `gps204v` or `gps105s` |

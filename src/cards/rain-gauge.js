@@ -130,6 +130,15 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
   const ENT = { rate: 'entity', hour: 'entity_hour', day: 'entity_day', week: 'entity_week', month: 'entity_month', year: 'entity_year', last: 'entity_last', battery: 'entity_battery', signal: 'entity_signal' };
 
   class ApplianceRainGaugeCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        _: 'battery signal', entity: 'sensor@precipitation:rain!hour|1|24|day|daily|week|month|year|sum;sensor@precipitation+one',
+        entity_hour: 'sensor@precipitation:sum_rain_1|precip_accum_last_1hr|hourly_rain|rain_hour',
+        entity_day: 'sensor@precipitation:sum_rain_24|precip_accum_local_day|precipitation_today|daily_rain|rain_day', entity_week: 'sensor@precipitation:weekly_rain',
+        entity_month: 'sensor@precipitation:monthly_rain', entity_year: 'sensor@precipitation:yearly_rain',
+      };
+    }
     get _config() { return this._c; }
     static getConfigElement() { return document.createElement(TAG + '-editor'); }
     static getStubConfig(hass) {
@@ -259,6 +268,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const num = (name, def, min, max, step, unit) => ({ name, default: def, selector: { number: { min, max, step, mode: 'box', unit_of_measurement: unit } } });
       this._form.hass = this._hass; this._form.data = { ...this._c };
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
@@ -274,6 +284,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('compact', false), bool('show_status'), ...TILES.map(([, , o]) => bool(o)), bool('animations')] },
       ];
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => window.applianceEditorLabel(s.name, this._hass);
     }
   }

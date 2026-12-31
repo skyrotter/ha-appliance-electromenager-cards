@@ -135,6 +135,28 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
   const TILE_ENT = { power: (c) => c.entity_power || c.entity_index, l1: (c) => c.entity_power_l1, l2: (c) => c.entity_power_l2, l3: (c) => c.entity_power_l3 };
 
   class ApplianceElectricMeterCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        _: 'cost',
+        entity_power: 'sensor@power:current_electricity_usage|active_power_w|power_consumption|total_power|power!export|exported|production|produced|returned|delivered|delivery|battery|target|peak|average|demand|max|apparent|reactive|phase|l1|l2|l3|s0;sensor@power!export|exported|production|produced|returned|delivered|delivery|battery|target|peak|average|demand|max|apparent|reactive|phase|l1|l2|l3+one',
+        entity_index: 'sensor@energy:electricity_imported_total|total_energy_import_kwh|total_consumption;sensor@energy!export|exported|production|produced|returned|delivered|delivery|battery|target|peak|average|demand|max|apparent|reactive|tariff|today|daily|month|year|yesterday+one',
+        entity_today: 'sensor@energy:today|energy_today|energy_usage_today|daily|daily_energy!export|exported|production|produced|returned|delivered|delivery|battery|target|peak|average|demand|max|apparent|reactive',
+        entity_tariff: 'sensor:electricity_active_tariff|active_tariff|energy_tariff_period', entity_peak: 'sensor@power:monthly_power_peak_w|month_peak|maximum_demand_current_month',
+        entity_avg: 'sensor@power:active_power_average_w|average_peak|current_average_demand',
+        entity_import_t1: 'sensor@energy:electricity_used_tariff_1|energy_import_tariff_1|consumption_tariff_t1|energy_consumption_low',
+        entity_import_t2: 'sensor@energy:electricity_used_tariff_2|energy_import_tariff_2|consumption_tariff_t2|energy_consumption_high',
+        entity_export_t1: 'sensor@energy:electricity_delivered_tariff_1|energy_export_tariff_1|energy_production_low',
+        entity_export_t2: 'sensor@energy:electricity_delivered_tariff_2|energy_export_tariff_2|energy_production_high',
+        entity_export: 'sensor@energy:electricity_exported_total|total_energy_export_kwh|total_production', entity_voltage: 'sensor@voltage!phase|l1|l2|l3|battery+one',
+        entity_current: 'sensor@current!phase|l1|l2|l3|max|threshold+one', entity_battery: 'sensor@power:battery_group_power_w',
+        ...Object.fromEntries([1, 2, 3].flatMap((n) => [
+          ['entity_power_l' + n, `sensor@power:instantaneous_active_power_l${n}_positive|power_consumed_phase_l${n}|phase_${n}_power|power_phase_${n}|power_on_phase_${n}!apparent|reactive`],
+          ['entity_voltage_l' + n, `sensor@voltage:instantaneous_voltage_l${n}|voltage_phase_l${n}|phase_${n}_voltage|voltage_phase_${n}`],
+          ['entity_current_l' + n, `sensor@current:instantaneous_current_l${n}|current_phase_l${n}|current_phase_${n}`],
+        ])),
+      };
+    }
 
     // config exposée sous le nom standard : card-mod (findConfig) lit node.config / node._config
     get _config() { return this._c; }
@@ -323,6 +345,7 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
       this._form.hass = this._hass;
       this._form.data = this._c;
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_position', selector: { select: { mode: 'dropdown', options: ['center', 'left', 'right'].map((value) => ({ value, label: window.applianceEditorLabel('illus_pos_' + value, this._hass) })) } } },
@@ -340,6 +363,7 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_status'), bool('show_power'), bool('show_today'), bool('show_index'), bool('show_cost'), bool('show_tariff'), bool('show_phases'), bool('show_tariffs'), bool('show_peak'), bool('show_electrics'), bool('show_battery'), bool('animations')] },
       ];
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => window.applianceEditorLabel(s.name, this._hass);
     }
   }

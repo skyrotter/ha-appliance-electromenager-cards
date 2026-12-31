@@ -9,6 +9,8 @@
 - **Ethernet LEDs**: lit (green link + amber activity) while `entity_ethernet` is on.
 - **Allow pairing** button toggles `entity_permit_join` (confirmation before opening the network). **Restart core** / **Restart Zigbee** press `entity_restart_core` / `entity_restart_zigbee` (confirmation, devices become briefly unavailable).
 
+`device`: choose the device (or several) and the card finds the entities by itself: `entity_ethernet`, `entity_temp_core`, `entity_temp_zigbee`, `entity_ram`, `entity_uptime`. Never filled by itself, because it can switch, open or restart something: `entity_permit_join`, `entity_restart_core`, `entity_restart_zigbee`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
+
 | Option | What it does |
 |---|---|
 | `entity_connection` | Zigbee2MQTT bridge connection (`binary_sensor.zigbee2mqtt_bridge_connection_state`) |

@@ -27,6 +27,8 @@ ha-card.on{--oh-c:#ff7043}
 `;
 
   class ApplianceOvenHobCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() { return { power: '$power', energy: '$energy', cost: '$cost' }; }
     get _config() { return this._c; }
     static getConfigElement() { return document.createElement(TAG + '-editor'); }
     static getStubConfig(hass) {
@@ -36,7 +38,7 @@ ha-card.on{--oh-c:#ff7043}
     setConfig(c) {
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
-      if (!c.power && !c.energy && !(c.oven && (c.oven.entity || c.oven.power)) && !(c.hob && (c.hob.entity || c.hob.power))) throw new Error('A power or energy sensor is required (power, energy)');
+      if (![c, c.oven || {}, c.hob || {}].some((x) => x.device && x.device.length) && !c.power && !c.energy && !(c.oven && (c.oven.entity || c.oven.power)) && !(c.hob && (c.hob.entity || c.hob.power))) throw new Error('A power or energy sensor is required (power, energy)');
       this._c = { show_energy: true, show_cost: true, show_power: true, threshold: 50, ...c };
       this._built = false;
       if (this._hass) this._render();
@@ -61,6 +63,8 @@ ha-card.on{--oh-c:#ff7043}
     _child(kind) {
       const c = this._c, shared = {};
       ['power', 'energy', 'cost', 'price_per_kwh', 'threshold', 'language', 'animations'].forEach((k) => { if (c[k] != null && c[k] !== '') shared[k] = c[k]; });
+      // a range is one device for both drawings; with several devices, which one is the oven is not known: oven: / hob: have their own `device`
+      const dev = [].concat(c.device || []); if (dev.length === 1) shared.device = dev;
       // dessins agrandis (160 % par défaut) : deux appareils se partagent la largeur de la carte
       return { ...shared, illustration_only: true, transparent: true, illustration_size: c.illustration_size || 160, ...(c[kind] || {}), type: `custom:appliance-${kind}-card` };
     }
@@ -116,6 +120,7 @@ ha-card.on{--oh-c:#ff7043}
       const tr = { ...T.en, ...T[window.applianceLang(T, this._c, this._hass)] };
       this._form.hass = this._hass; this._form.data = { ...this._c };
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         ent('power'), ent('energy'), ent('cost'),
         { name: 'price_per_kwh', selector: { text: {} } },
@@ -130,6 +135,7 @@ ha-card.on{--oh-c:#ff7043}
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_power'), bool('show_energy'), bool('show_cost')] },
       ];
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => tr[`f_${s.name}`] || window.applianceEditorLabel(s.name, this._hass);
     }
   }

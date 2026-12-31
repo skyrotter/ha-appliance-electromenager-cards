@@ -53,6 +53,7 @@ const p3Extra = (hass, c, m) => {
   if (m.offline) { m.status = "off"; m.lights = false; }
   const quiet = m.status === "off" || m.status === "unavailable";
   m.stage = quiet ? "" : fil ? b : a || (b === "what" ? b : ""); m.stageEnt = m.stage ? S(fil || !a ? c.filament_status : c.stage) : null; if (m.eg && !fil && a) { m.stageEnt = null; m.stageText = m.eg.st ? egWords(hass, m.eg.st) : ""; } m.stageFault = P3_FAULT.includes(m.stage);
+  if (m.stageEnt && c.program === c.stage) m.program = null; // the status line already says it
   m.cover = S(c.top_cover); m.bedLight = !quiet && isOn(S(c.bed_light));
   if (isOn(m.cover)) m.alerts.push("top_cover_open");
   const err = S(c.print_error);

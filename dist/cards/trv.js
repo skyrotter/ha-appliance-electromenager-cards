@@ -432,6 +432,13 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
   const TILES = [['temperature', 'mdi:thermometer', 'show_temperature'], ['valve', 'mdi:valve', 'show_valve'], ['battery', 'mdi:battery', 'show_battery'], ['window', 'mdi:window-closed-variant', 'show_window'], ['child_lock', 'mdi:lock', 'show_child_lock']];
 
   class ApplianceTrvCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        _: 'humidity battery', entity: 'climate', entity_window: 'binary_sensor@window;binary_sensor:window|open_window',
+        entity_valve_position: 'sensor:valve_position|valve_opening|pi_heating_demand', entity_child_lock: 'switch/lock:child_lock+set',
+      };
+    }
 
     // config exposée sous le nom standard : card-mod (findConfig) lit node.config / node._config
     get _config() { return this._c; }
@@ -838,6 +845,7 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
       this._form.hass = this._hass;
       this._form.data = this._c;
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         ent('entity', 'climate'),
         { name: 'model', selector: { select: { mode: 'dropdown', options: Object.keys(MODELS).map((value) => ({ value, label: ({ ...T.en, ...T[lang] })['model_' + value] || T.en['model_' + value] || value })) } } },
         { name: 'name', selector: { text: {} } },
@@ -857,6 +865,7 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
         { type: 'grid', name: '', schema: [bool('show_status'), bool('show_hvac_modes'), { name: 'show_presets', selector: { boolean: {} } }, bool('show_temperature'), bool('show_valve'), bool('show_battery'), bool('show_window'), bool('show_humidity'), bool('show_child_lock'), bool('show_radiator'), { name: 'minimal', selector: { boolean: {} } }, bool('animations')] },
       ];
       // « model » : libellé propre à la carte (le libellé partagé de l'éditeur parle d'un modèle de détecteur)
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => (s.name === 'model' ? ({ ...T.en, ...T[lang] }).model || T.en.model : window.applianceEditorLabel(s.name, this._hass));
     }
   }

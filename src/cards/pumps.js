@@ -504,6 +504,14 @@ svg{display:block;width:100%;max-width:calc(270px * var(--illus-scale,1));height
   ];
 
   class AppliancePumpCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        _: 'power energy cost', entity: 'binary_sensor@running', entity_flow: 'sensor@volume_flow_rate+one', entity_pressure: 'sensor@pressure+one', entity_temp: '$temperature',
+        entity_fault: 'binary_sensor@problem+one',
+        ...(this.prototype.kind === 'rainwater_tank' ? { entity_distance: 'sensor@distance+one' } : {}),
+      };
+    }
 
     // config exposée sous le nom standard : card-mod (findConfig) lit node.config / node._config
 
@@ -738,6 +746,7 @@ svg{display:block;width:100%;max-width:calc(270px * var(--illus-scale,1));height
       this._form.hass = this._hass;
       this._form.data = this._c;
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         ...(KINDS[this.kind].tank ? [{ name: 'model', default: 'underground', selector: { select: { mode: 'dropdown', options: [{ value: 'underground', label: tr.model_underground }, { value: 'barrel', label: tr.rain_barrel }] } } }] : []),
         { name: 'labels', selector: { object: {} } },
@@ -768,6 +777,7 @@ svg{display:block;width:100%;max-width:calc(270px * var(--illus-scale,1));height
           bool('show_level'), bool('show_runtime'), bool('show_starts'), bool('show_energy'), bool('show_cost'), ...(KINDS[this.kind].tank ? [bool('show_tank_volume'), bool('show_mains')] : []), bool('animations'),
         ] },
       ];
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => window.applianceEditorLabel(s.name === 'model' ? 'door_model' : s.name, this._hass);
     }
   }

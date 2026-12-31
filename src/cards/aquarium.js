@@ -14,6 +14,12 @@ const I18N_AQUARIUM = /*@i18n aquarium*/{};
 const lang = (h, cfg) => window.applianceLang(I18N_AQUARIUM, cfg, h);
 
 class ApplianceAquariumCard extends HTMLElement {
+  // option `device` (see core/device.js)
+  static get deviceRules() {
+    return {
+      _: 'power energy cost temperature', entity_light: 'light+one',
+    };
+  }
   static getStubConfig(hass) {
     const tc = window.applianceTemp(hass);
     // entités dont le nom évoque un aquarium (aperçu du sélecteur de cartes), sinon vide
@@ -29,6 +35,7 @@ class ApplianceAquariumCard extends HTMLElement {
     const tc = window.applianceTemp(), tr = tc.range(0, 40);
     return {
       schema: [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
@@ -56,6 +63,7 @@ class ApplianceAquariumCard extends HTMLElement {
         ...(window.applianceControlFields || []), // extra_controls (#1027)
         window.applianceLanguageField(I18N_AQUARIUM),
       ],
+      computeHelper: (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help') : undefined),
       computeLabel: (s) => window.applianceEditorLabel(s.name),
     };
   }

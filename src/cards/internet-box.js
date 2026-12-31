@@ -397,6 +397,20 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
   };
 
   class ApplianceInternetBoxCard extends HTMLElement {
+    // option `device` (see core/device.js)
+    static get deviceRules() {
+      return {
+        entity: 'binary_sensor:is_connected|wan_status;binary_sensor@connectivity+one',
+        entity_download: 'sensor@data_rate:rate_down|kb_s_received|download_speed|current_download_rate|down_stream|downlink_bandwidth!max|link|limit',
+        entity_upload: 'sensor@data_rate:rate_up|kb_s_sent|upload_speed|current_upload_rate|up_stream|uplink_bandwidth!max|link|limit',
+        entity_devices: 'sensor:devices_connected|wifi_clients_connected|device_clients', entity_ping: 'sensor:average_ping|wan_latency',
+        entity_wan_ip: 'sensor:ipv4|external_ip|external_ipv4|wan_ip_address', entity_uptime: 'sensor:connection_uptime|last_boot|sys_uptime|uptime;sensor@uptime',
+        entity_cpu: 'sensor:cpu_usage|sys_cpu_usage|cpu_utilization|cpu_load|device_cpu_utilization',
+        entity_memory: 'sensor:memory_usage|sys_memory_usage|memory_utilization|mem_usage|device_memory_utilization', entity_cpu_temp: 'sensor@temperature:cpu_temperature',
+        entity_data_received: 'sensor@data_size:gb_received|total_download|download!today|yesterday|week|month|current|day',
+        entity_data_sent: 'sensor@data_size:gb_sent|total_upload|upload!today|yesterday|week|month|current|day',
+      };
+    }
     get _config() { return this._c; }
     static getConfigElement() { return document.createElement(TAG + '-editor'); }
     static getStubConfig(hass) {
@@ -584,6 +598,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       this._form.hass = this._hass;
       this._form.data = this._c;
       this._form.schema = [
+        { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         { name: 'model', selector: { select: { mode: 'dropdown', options: Object.entries(MODELS).map(([value, m]) => ({ value, label: m.label })) } } },
         { name: 'illustration', selector: { select: { mode: 'dropdown', options: [{ value: 'photo', label: 'Photo' }, { value: 'svg', label: 'SVG' }] } } },
@@ -601,6 +616,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_status'), bool('compact', false), bool('show_controls'), bool('show_download'), bool('show_upload'), bool('show_devices'), bool('show_wifi'), bool('show_ping'), bool('show_wan_ip'), bool('show_uptime'), bool('show_cpu'), bool('show_memory'), bool('show_cpu_temp'), bool('show_data_received'), bool('show_data_sent'), bool('animations')] },
       ];
+      this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => window.applianceEditorLabel(s.name === 'model' ? 'internet_box_model' : s.name, this._hass);
     }
   }

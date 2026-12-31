@@ -8,6 +8,8 @@ Quarante-quatre cartes Lovelace pour l'électroménager et l'énergie (lave-ling
 
 **Configuration** : éditeur visuel disponible ; les entités sont détectées automatiquement à l'ajout (noms contenant `lave_linge`, `seche_linge`, `lave_vaisselle`, `ballon`, `four`, `micro_ondes`, `frigo`, `washer`, `dryer`, `fridge`…). Les options sont les mêmes que ci-dessus.
 
+**Choisir l'appareil** : l'option `device` (un appareil ou plusieurs) laisse la carte trouver elle-même les entités. Ce que vous remplissez garde la priorité, `false` laisse une option vide, et rien de ce qui coupe, ouvre, déverrouille ou redémarre n'est rempli tout seul. Détails : [Choose the device](configuration.md#choose-the-device). Dans l'éditeur, la section « Trouvé sur l'appareil : 9 sur 12 » montre sous chaque champ l'entité trouvée et son état ; les champs restent vides et ne se remplissent que pour corriger.
+
 ```yaml
 type: custom:appliance-washer-card
 entity: binary_sensor.lave_linge_en_cours
