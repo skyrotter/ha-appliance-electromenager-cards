@@ -5564,7 +5564,7 @@ const SPK_MODELS = [...Object.keys(SPK_GEO).filter((k) => !k.includes("__")), ..
 function spkModel(c) {
   const raw = String((c && (c.model || c.style)) || "").toLowerCase().replace(/[\s-]+/g, "_");
   if (UNIFI_ALIAS[raw.replace(/^unifi_|_/g, "")]) return UNIFI_ALIAS[raw.replace(/^unifi_|_/g, "")];
-  if (SPK_MODELS.includes(raw)) return raw;
+  if (SPK_MODELS.includes(raw) || Object.hasOwn(SPK_SONOS_RANGE, raw)) return raw;
   if (SPK_GEO[`echo_${raw}`]) return `echo_${raw}`;
   const e = String((c && c.entity) || "").toLowerCase();
   if (/fire_?tv_?cube|fire_?cube/.test(e)) return "fire_tv_cube";
@@ -5653,7 +5653,174 @@ function unifiSpkShow(hass, c, m, wrap) {
   });
   return key === "connected" ? "" : UF.t(lang(hass), key === "disconnected" ? "offline" : key) || "";
 }
+/* Sonos manufacturer range; legacy photo selectors and UniFi remain unchanged. */
+const SPK_SONOS_RANGE = {
+  sonos_arc: ["Sonos Arc", "bar", 114, 12, ["black","white"]],
+  sonos_arc_ultra: ["Sonos Arc Ultra", "roundbar", 116, 17, ["black","white"]],
+  sonos_beam_gen1: ["Sonos Beam (Gen 1)", "bar", 95, 13, ["black","white"]],
+  sonos_beam_gen2: ["Sonos Beam (Gen 2)", "bar", 95, 13, ["black","white"]],
+  sonos_ray: ["Sonos Ray", "ray", 83, 15, ["black","white"]],
+  sonos_move: ["Sonos Move", "move", 58, 101, ["black","white"]],
+  sonos_move_2: ["Sonos Move 2", "move2", 78, 114, ["black","white","olive"]],
+  sonos_roam_2: ["Sonos Roam 2", "roam", 35, 103, ["black","white","olive","sunset","wave"]],
+  sonos_sub_4: ["Sonos Sub 4", "sub", 88, 104, ["black","white"]],
+  sonos_amp: ["Sonos Amp", "amp", 99, 30, ["black"]],
+  sonos_port: ["Sonos Port", "port", 91, 24, ["black"]],
+};
+const spkSonosModel = c => {
+  const raw=String(c?.model || c?.style || "").toLowerCase().replace(/[\s-]+/g,"_");
+  return Object.hasOwn(SPK_SONOS_RANGE,raw) ? raw : "";
+};
+const spkSonosRange = c => SPK_SONOS_RANGE[spkSonosModel(c)] || null;
+// Finishes are local material approximations. Playback never drives a hardware LED.
+const sonosView = (md, label, finish) => {
+  const ultra = md === "sonos_arc_ultra", arc = ultra || md === "sonos_arc", cloth = md === "sonos_beam_gen1", beam = cloth || md === "sonos_beam_gen2";
+  const second = md === "sonos_move_2", move = second || md === "sonos_move", white = finish === "white";
+  const [light, mid, dark, edge, ink, mark] = {
+    black: ["#414143","#242426","#121214","#09090b","#bbb","#636365"],
+    white: cloth ? ["#f7f6f4","#dedddc","#c7c5c3","#aaa8a6","#8a8986","#fffdfa"] : md === "sonos_move" ? ["#fffaf3","#e9e2dc","#c7beb6","#afa49a","#77716c","#fff"] :
+      ["#fff","#f2f2f1","#d2d2d1","#b8b9ba","#858587","#aaa"],
+    olive: ["#979e8b","#797f6d","#5a6050","#42483d","#e6e8d9","#b6bca9"],
+    sunset: ["#ff876c","#de573e","#ae3825","#8e2c1c","#752413","#ff9481"],
+    wave: ["#b8c7d3","#94aabd","#6d8398","#4e6377","#45596c","#ccdce7"]
+  }[finish];
+  const ray = md === "sonos_ray", roam = md === "sonos_roam_2", sub = md === "sonos_sub_4";
+  const amp = md === "sonos_amp";
+  const word = (transform, size, colour) => `<text transform="${transform}" text-anchor="middle"
+    font-family="Arial,sans-serif" font-weight="600" font-size="${size}" letter-spacing=".35" fill="${colour}">SONOS</text>`;
+  const surface = (name, colors, direction='') => `<linearGradient id="ID-${name}" ${direction}>${colors.map((v,i)=>`<stop offset="${i/(colors.length-1)}" stop-color="${v}"/>`).join('')}</linearGradient>`;
+  const defs = `<defs>
+    ${surface('bar',[mid,light,mid,dark,edge],'x2="0" y2="1"')}
+    ${surface('coat',cloth && white ? ['#f8f7f6','#eeecea','#d6d3d0'] : [light,mid,dark],'x2=".72" y2="1"')}
+    ${surface('front',[dark,mid,mid,dark])}
+    ${surface('roll',[edge,mid,light,mid,mid,dark,edge])}
+    <radialGradient id="ID-recess" cx=".62" cy=".91" r=".87">
+      <stop stop-color="#424244"/><stop offset=".86" stop-color="#222224"/><stop offset="1" stop-color="#101012"/>
+    </radialGradient>
+    <pattern id="ID-woven" width=".98" height=".98" patternUnits="userSpaceOnUse">
+      <path d="M0 0L1 1M1 0L0 1" stroke="${white?'#9c9a98':'#757578'}" stroke-opacity=".4" stroke-width=".22"/>
+    </pattern>
+    <pattern id="ID-perf" width="1.1" height="1.88" patternUnits="userSpaceOnUse">
+      <circle cx=".28" cy=".45" r=".23" fill="#000"/><circle cx=".83" cy="1.39" r=".23" fill="#000"/>
+    </pattern>
+  </defs>`;
+  let shell;
+  if (arc || beam) {
+    // End-on perspective exposes the grille, rear shelf and top controls.
+    const end = beam ? 49 : 52;
+    const face = beam ? 'M-54 -6H54V1Q54 8 43 8H-44Q-54 8-54 2Z'
+      : 'M-52 -5.4H52C58 -5.4 58 5.4 52 5.4H-52Z';
+    shell = `<g transform="translate(60 70) rotate(${beam?-18:ultra?-21:-14})">
+      ${ultra?`<path d="M-35 -4L-38 -9H48L54 -4Z" fill="url(#ID-coat)" stroke="${edge}" stroke-width=".3"/>
+        <path d="M-37 -8H48" stroke="#fff" stroke-opacity=".33" stroke-width=".3"/>
+        <path d="M-5 -7H7" stroke="${edge}" stroke-linecap="round" stroke-width=".9"/>`:''}
+      ${beam?`<rect x="-54" y="-6" width="108" height="14" rx="5" fill="url(#ID-front)"/>`:''}
+      <path d="${face}" fill="url(#ID-bar)" stroke="${edge}" stroke-width=".32"/>
+      <path d="${face}" fill="url(#ID-${cloth?'woven':'perf'})" opacity="${white?.27:.72}"/>
+      ${beam?`<rect x="-54" y="-12" width="108" height="11.6" rx="5.7" fill="url(#ID-coat)" stroke="${edge}" stroke-width=".35"/>
+        <path d="M-49 -.8H49" stroke="white" opacity=".24" stroke-width=".32"/>`:
+        `<ellipse cx="-52" cy="0" rx="4.6" ry="5.35" fill="url(#ID-front)" stroke="${edge}" stroke-width=".45"/>
+        <ellipse cx="-52" cy="0" rx="4.2" ry="5" fill="url(#ID-perf)" opacity=".54"/>
+        <path d="M-47 -4.6H50" stroke="white" stroke-opacity=".26" stroke-width=".25"/>
+        <path d="M${end-5} -5Q${end} 0 ${end-5} 5" fill="none" stroke="${edge}" stroke-width=".27"/>`}
+      <g transform="translate(0 ${beam?-6:ultra?-7:-4})" stroke="${ink}" fill="none" stroke-width=".3">
+        <path d="M-6 0h1M5 0h1m-.5-.4v.8M-.5-.5v1l1-.5Z"/>
+      </g>
+      ${word('translate(0 3)',beam?2.45:2.1,cloth?mark:ink)}
+    </g>`;
+  } else if (move) {
+    const rim='M21 29C21 5 99 5 99 29V100C99 124 21 124 21 100Z';
+    shell = `<path d="M21 95V103Q21 132 60 132T99 103V95Z" fill="url(#ID-roll)" stroke="${edge}" stroke-width=".52"/>
+      <path d="${rim}" fill="url(#ID-roll)" stroke="${edge}" stroke-width=".55"/>
+      <path d="${rim}" fill="url(#ID-perf)" opacity="${white?.32:.7}"/>
+      <path d="M21 99C21 123 99 123 99 99" fill="none" stroke="${edge}" stroke-width=".55"/>
+      <path d="M24 106Q59 129 96 106" fill="none" stroke="white" opacity=".13" stroke-width=".55"/>
+      <ellipse cx="60" cy="29" rx="39" ry="17.4" fill="url(#ID-coat)" stroke="${edge}" stroke-width=".6"/>
+      <ellipse cx="60" cy="28" rx="38.4" ry="16.7" fill="url(#ID-coat)" stroke="white" stroke-opacity=".22" stroke-width=".56"/>
+      <path d="M23 34Q60 61 97 34" fill="none" stroke="white" opacity=".13" stroke-width=".4"/>
+      <g stroke="${ink}" fill="none" stroke-width=".54" stroke-linecap="round">
+        ${second?`<path d="M43 29H77" stroke="${edge}" stroke-width="2.2"/><path d="M44 29.8H76" opacity=".36"/>
+          <path d="M38 29h2m40 0h2m-1 -1v2M50 35l-3 1 3 1m20 -2 3 1-3 1M59 35v2l3-1Z"/>`:
+          `<path d="M58 35v2l2-1ZM61 35v2m1-2v2M59 29h2"/>
+          ${[44,74].map(x=>`<path d="M${x} 35h.5m1 0h.5m-2 1.3h.5m1 0h.5"/>`).join('')}`}
+        <ellipse cx="60" cy="20" rx="1.5" ry=".9"/>
+      </g>
+      ${word('translate(58 62) rotate(90)',4.6,second?mark:finish==='black'?'#eee':'#fff')}`;
+  } else if (ray) {
+
+    shell = `<g transform="translate(59 72) rotate(-17)">
+      <path d="M-52 7Q-57 6 -57 -2Q-57 -9 -51 -10H44Q48 -10 51 -6L56 0L-50 8Z" fill="url(#ID-coat)"/>
+      <path d="M-53 7Q-62 -9 -50 -10L-43 -3Z" fill="url(#ID-roll)"/>
+      <rect x="-53" y="-3" width="111" height="13" rx="6.45" fill="url(#ID-front)" stroke="${edge}" stroke-width=".36"/>
+      <rect x="-52.7" y="-2.7" width="110.4" height="12.4" rx="6.25" fill="url(#ID-perf)" opacity="${white?.23:.65}"/>
+      <path d="M-47 -2.7H51" stroke="${edge}" stroke-width=".19"/>
+      <path d="M-8 -6.8h1M6 -6.8h1m-.5 -.45v.9M-2 -7.4v1.2l1.2-.6Z" stroke="#a6a6a8" stroke-width=".22"/>
+      <path d="M1 -1.6h1" stroke="#68686c" stroke-width=".36"/>
+      ${word("translate(2 4.5)",2.2,mark)}
+    </g>`;
+  } else if (roam) {
+    shell = `<path d="M42 25V110Q42 125 54 126Q68 126 78 114V22Z" fill="url(#ID-roll)" stroke="${edge}" stroke-width=".5"/>
+      <path d="M44 31Q53 43 78 28V107Q55 128 44 114Z" fill="url(#ID-perf)" opacity="${white?.26:.64}"/>
+      <path d="M42 107Q45 133 78 108V114Q71 125 55 126Q43 125 42 110Z" fill="url(#ID-front)"/>
+      <path d="M42 25Q43 13 67 17Q88 21 71 32Q53 43 42 25Z" fill="url(#ID-coat)" stroke="${edge}" stroke-width=".45"/>
+      <path d="M43 28Q52 45 77 28M45 113Q55 126 76 110" stroke="${edge}" stroke-width=".44" fill="none"/>
+      <path d="M49 24h3m6 -1v2l2 -1zM66 23h3m-1.5-1v2" stroke="#111" stroke-width=".6" fill="none"/>
+      <circle cx="51" cy="21" r="1.1" fill="#171719"/><path d="M51 20v2" stroke="#626265" stroke-width=".42"/>
+      ${[32,108].map(y=>`<ellipse cx="42" cy="${y}" rx=".92" ry="1.5" fill="${edge}"/><ellipse cx="46" cy="${y+6}" rx=".87" ry="1.38" fill="#101011"/>`).join("")}
+      <ellipse cx="69" cy="37" rx=".55" ry=".78" fill="${ink}"/>
+      ${word("translate(68 50) rotate(90)",4.5,mark)}`;
+  } else if (sub) {
+    shell = `<path d="M13 45L73 16Q77 14 82 16L104 27Q110 29 110 39V91Q110 102 103 106L43 132Q39 134 34 131L11 117Q6 114 6 105V58Q6 49 13 45Z" fill="url(#ID-coat)"/>
+      <path d="M10 47L38 62L36 132L10 117Q6 114 6 105V58Q6 51 10 47Z" fill="url(#ID-roll)"/>
+      <g transform="translate(34 58) skewY(-25)">
+        <rect width="76" height="76" rx="8" fill="url(#ID-front)" stroke="${white?'#e0e0de':'#434345'}" stroke-width="1.1"/>
+        <rect x="28.5" y="12" width="19" height="48" rx="3.3" fill="#161617" stroke="#2c2c2d" stroke-width=".42"/>
+        <rect x="32" y="15" width="12" height="42" rx="1.6" fill="#050505"/>
+        <path d="M32 15L39 20V53L32 57Z" fill="url(#ID-recess)"/>
+        <rect x="32.4" y="20" width="4.5" height="30" rx="2.2" fill="url(#ID-recess)" stroke="#070709" stroke-width=".55"/>
+        <path d="M33 56L39 52L43 56Z" fill="#242426"/>
+        ${word("translate(38 67)",2.1,"#606062")}
+      </g>
+      <path d="M13 45L75 16" stroke="${white?'#e4e4e2':'#68686c'}" stroke-width=".42"/>
+      <rect x="19" y="102" width="3.6" height="7" rx="1.5" fill="#171718" stroke="#39393b" stroke-width=".47"/>
+      <circle cx="20.8" cy="104" r=".48" fill="#818183"/>`;
+  } else {
+    shell = `<path d="M5 57L60 26L115 57V75Q115 77 112 79L63 109Q60 111 57 109L7 79Q5 78 5 75Z" fill="url(#ID-front)"/>
+      <path d="M5 57L60 89V110L7 79Q5 78 5 75Z" fill="#171718"/>
+      <path d="M58 89Q60 90 62 89V109Q60 110 58 109Z" fill="#0b0b0d"/>
+      <path d="M6 56L57 27Q60 25 63 27L114 56Q116 57 114 59L63 89Q60 91 57 89L6 59Q4 57 6 56Z" fill="url(#ID-coat)" stroke="#181819" stroke-width=".42"/>
+      ${amp ? `<ellipse cx="60" cy="58" rx="35" ry="20.6" fill="#101011" stroke="#4b4b4c" stroke-width=".52"/>
+        <ellipse cx="60" cy="57.6" rx="31.7" ry="18.4" fill="url(#ID-recess)"/>
+        <path d="M29 55A32 18 0 0 1 91 55" fill="none" stroke="#636365" stroke-width=".39"/>
+        <g transform="translate(87 83) skewY(-30)" fill="#98989b"><path d="M-16 0h2M14 0h2m-1 -1v2" stroke="#919195" stroke-width=".4"/><path d="M-1 -1v2l1.6-1Z"/><rect x="1" y="-1" width=".42" height="2"/></g>` : ""}
+      ${word("translate(60 59) rotate(-29) skewX(28) scale(1 .72)",amp?3.4:5,amp?"#151515":"#646466")}
+      <path d="M85 73L87.5 74.6V77" stroke="#78787c" fill="none" stroke-width=".7"/>
+    `;
+  }
+  const wide = ray || arc || beam, y = wide ? 103 : roam || sub || move ? 136 : 116;
+  return `${DEFS}${defs}<g class="spk spk-sonos m-${md} f-${finish} av-speaker-range sculpted-sonos${wide?" sonos-wide":""}">
+    <title>${sub ? label + ' (bonded room playback only)' : label}</title>
+    <ellipse cx="60" cy="${y-4}" rx="${roam?25:50}" ry="4" fill="url(#ID-shadow)"/>
+    <g class="sp-waves">${[0,1,2].map(i=>`<ellipse cx="60" cy="71" rx="${roam?21:43}" ry="${wide?20:roam||sub||move?45:34}" style="animation-delay:${i*.5}s"/>`).join("")}</g>
+    <g class="sp-photo">${shell}</g>
+    <g class="av-sp-indicator" transform="translate(103 ${wide?46:15})">
+      <path class="av-sp-paused" stroke="#649bbd" stroke-width="2.1" d="M-2 -3V3M2 -3V3"/>
+      <circle class="av-sp-buffer" r="3" fill="none" stroke="#649bbd" stroke-width="1.3" stroke-dasharray="10 10"/>
+      <path class="av-sp-muted" d="M-4 -4L4 4M-4 4L4 -4" stroke="#d99242" stroke-width="1.5"/>
+    </g></g>`;
+};
+
+
+const spkSonosPortable = c => ["sonos_move","sonos_move_2","sonos_roam_2"].includes(spkSonosModel(c));
+const spkSonosView = c => {
+  const md=spkSonosModel(c),v=spkSonosRange(c);
+  if (!v) return "";
+  const [label,,,,finishes] = v, finish = finishes.includes(c.finish) ? c.finish : finishes[0];
+  return sonosView(md,label,finish);
+};
+
 SVG.smart_speaker = (c) => {
+  const sonos = spkSonosView(c); if (sonos) return sonos;
   if (UNIFI_SPK[spkModel(c)]) { const k = spkKey(c, spkModel(c)).split("__"); return unifiSpkSvg(k[0], k[1]); }
   const md = spkModel(c), key = spkKey(c, md), g = SPK_GEO[key], br = spkBrand(md);
   // photo posée en bas de la zone 112 × 124, centrée
@@ -8545,14 +8712,25 @@ class ApplianceCardBase extends HTMLElement {
   _spkCmd(key) {
     const hass = this._hass, id = this._config.entity, st = id && hass.states[id];
     if (!st) return;
+    const sonos = this._kind === "smart_speaker" && spkSonosRange(this._config), raw = String(st.state).toLowerCase();
+    if (sonos && (BAD.includes(raw) || (key !== "power" && ["off", "standby"].includes(raw)))) return;
     // pas de volume par défaut : 1 % pour un téléviseur (échelle 0-100 : Samsung, LG…), 5 % pour une enceinte ; volume_step le remplace
     const a = st.attributes || {}, sf = Number(a.supported_features), step = Number(this._config.volume_step) || (this._kind === "tv" ? 0.01 : 0.05);
+    if (sonos) {
+      const required = { power: ["off","standby"].includes(raw) ? 128 : 256, mute: 8, prev_track: 16, next_track: 32, vol_up: 4|1024, vol_down: 4|1024 }[key];
+      if (required && !(sf & required)) return;
+    }
     const call = (svc, data = {}) => hass.callService("media_player", svc, { entity_id: id, ...data });
     if (key === "power") call(["off", "standby"].includes(String(st.state).toLowerCase()) ? "turn_on" : "turn_off");
     else if (key === "play_pause") {
       // État de lecture : « playing » / « paused » si l'intégration les remonte. Beaucoup de téléviseurs (LG webOS, Samsung…) ne
       // signalent que on / off : l'état est alors supposé (lecture au départ, basculé à chaque appui) et on envoie
       // media_pause / media_play explicitement, car media_play_pause de HA n'enverrait que « play » quand l'état est « on ».
+      if (sonos) {
+        if (["playing","buffering"].includes(raw) && (sf & 1)) call("media_pause");
+        else if (["paused","idle","on"].includes(raw) && (sf & 16384)) call("media_play");
+        return;
+      }
       const pp = this._playState(st);
       const canPause = !Number.isFinite(sf) || (sf & 1), canPlay = !Number.isFinite(sf) || (sf & 16384);
       if (pp.known) call(pp.paused ? (canPlay ? "media_play" : "media_play_pause") : (canPause ? "media_pause" : "media_play_pause"));
@@ -9189,6 +9367,16 @@ ApplianceCardBase.prototype._compute = function () {
     if (sw && String(sw.state).toLowerCase() === "off") m.status = "off";
     m.muted = !!a.is_volume_muted;
     if (m.status === "playing" && m.muted) m.status = "muted";
+    if (spkSonosRange(c)) {
+      // A mapped player (or the bonded room for Sub 4) is the only playback evidence.
+      if (isMp) m.status = BAD.includes(ms) ? "unavailable" : ({playing:"playing",paused:"paused",buffering:"buffering",idle:"idle",on:"idle",standby:"standby",off:"off"}[ms] || "unavailable");
+      else if ((c.entity && domainOf(c.entity) === "media_player") || (!main && watts === null && !sw)) m.status = "unavailable";
+      else if (m.status === "playing" || m.status === "muted") m.status = "idle";
+      if (sw && String(sw.state).toLowerCase() === "off") m.status = "off";
+      if (m.status === "playing" && m.muted) m.status = "muted";
+      const charge = spkSonosPortable(c) && S(c.battery_charging);
+      m.avCharging = !!charge && isOn(charge);
+    }
     m.vol = a.volume_level != null && Number.isFinite(Number(a.volume_level)) ? Number(a.volume_level) : null;
     m.app = a.app_name || a.source || null;
     m.track = [a.media_artist, a.media_title].filter(Boolean).join(" · ") || null;
@@ -10690,7 +10878,8 @@ ApplianceCardBase.prototype._render = function (m) {
   if (ufText) statusTxt = ufText;
   if (kind === "kettle" && (m.kettleLifted || m.kettleForeign)) statusTxt = stateText(hass, m.main);
   if (m.stageText) statusTxt = m.stageText; // Elegoo: what it is doing, in the words of the integration
-  if (unknown) statusTxt = tr(hass, "ams_unknown");
+  if (unknown || (kind === "smart_speaker" && spkSonosRange(c) && m.status === "unavailable" &&
+      hass.states[c.entity]?.state === "unknown")) statusTxt = tr(hass, "ams_unknown");
   if (m.xbMedia === "paused" || (m.xbMedia && m.status === "screen_on")) statusTxt = tr(hass, m.xbMedia);
   if (m.wm || m.wmText) statusTxt = m.wm && m.wm.txt ? tr(hass, m.wm.txt) : m.wmText || stateText(hass, m.main); // LG ThinQ washer
   if (m.kitExtra) statusTxt += ` · ${m.kitExtra}`;
@@ -10955,14 +11144,14 @@ ApplianceCardBase.prototype._render = function (m) {
     modesEl.querySelectorAll("button").forEach((b) => { b.onclick = (ev) => { ev.stopPropagation(); this._setVmcSpeed(b.dataset.vmc); }; });
   } else if (kind === "smart_speaker" && c.show_controls !== false && domainOf(c.entity) === "media_player" && hass.states[c.entity]) {
     // enceinte : marche / arrêt, volume −, lecture / pause, volume +, sourdine (selon les fonctions annoncées par l'entité)
-    const sf = Number(hass.states[c.entity].attributes.supported_features);
+    const sf = Number(hass.states[c.entity].attributes.supported_features), sonos = !!spkSonosRange(c);
     // MediaPlayerEntityFeature : PAUSE 1, VOLUME_SET 4, VOLUME_MUTE 8, TURN_ON 128, TURN_OFF 256, VOLUME_STEP 1024, PLAY 16384
-    const has = (bit) => !Number.isFinite(sf) || (sf & bit) !== 0;
-    const off = ["off", "standby", "unavailable"].includes(m.status), play = ["playing", "muted"].includes(m.status), vol = has(4) || has(1024);
+    const has = (bit) => (!sonos && !Number.isFinite(sf)) || (sf & bit) !== 0;
+    const off = ["off", "standby", "unavailable"].includes(m.status), play = ["playing", "muted"].includes(m.status) || (sonos && m.status === "buffering"), vol = has(4) || has(1024);
     const all = {
-      power: has(128) || has(256) ? ["power", "mdi:power", "toggle", !off] : null,
+      power: (sonos ? has(off ? 128 : 256) : has(128) || has(256)) ? ["power", "mdi:power", "toggle", !off] : null,
       vol_down: vol ? ["vol_down", "mdi:volume-minus", "volume_down", null] : null,
-      play_pause: has(1) || has(16384) ? ["play_pause", play ? "mdi:pause" : "mdi:play", play ? "pause" : "play", play] : null,
+      play_pause: (sonos ? (play ? has(1) : has(16384)) : has(1) || has(16384)) ? ["play_pause", play ? "mdi:pause" : "mdi:play", play ? "pause" : "play", play] : null,
       vol_up: vol ? ["vol_up", "mdi:volume-plus", "volume_up", null] : null,
       mute: has(8) ? ["mute", m.muted ? "mdi:volume-off" : "mdi:volume-high", "mute", m.muted] : null,
       prev_track: has(16) ? ["prev_track", "mdi:skip-previous", "previous_track", null] : null,
@@ -10988,7 +11177,10 @@ ApplianceCardBase.prototype._render = function (m) {
         const lab = modesEl.querySelector(".av-vol-v");
         ["click", "pointerdown", "pointerup", "touchstart", "touchend", "mousedown", "mouseup"].forEach((e) => rg.addEventListener(e, (ev) => ev.stopPropagation()));
         rg.oninput = () => { this._avDrag = true; lab.textContent = `${rg.value} %`; };
-        rg.onchange = () => { this._avDrag = false; hass.callService("media_player", "volume_set", { entity_id: c.entity, volume_level: Number(rg.value) / 100 }); };
+        rg.onchange = () => { this._avDrag = false;
+          const current = this._hass.states[c.entity];
+          if (sonos && (!current || BAD.includes(String(current.state).toLowerCase()) || ["off","standby"].includes(current.state) || !(Number(current.attributes?.supported_features) & 4))) return;
+          this._hass.callService("media_player", "volume_set", { entity_id: c.entity, volume_level: Number(rg.value) / 100 }); };
         rg.onblur = () => { this._avDrag = false; };
       }
     }
@@ -11303,6 +11495,7 @@ ApplianceCardBase.prototype._render = function (m) {
     const vol = m.vol != null && !["off", "standby", "unavailable"].includes(m.status);
     if (vol || UNIFI_SPK[spkModel(c)]) tile(m.muted ? "mdi:volume-off" : "mdi:volume-high", vol ? `${Math.round(m.vol * 100)} %` : "–", lb("volume"), c.entity, m.muted ? "warn" : "");
     if (spOn && m.app) tile("mdi:music-box-outline", m.app, lb("source"), c.entity);
+    if (spkSonosPortable(c) && m.batt != null && !["unavailable","off"].includes(m.status)) tile(m.avCharging ? "mdi:battery-charging" : "mdi:battery", `${fmtNum(hass,m.batt,0,0,c.battery_level)} %`, lb("battery"), c.battery_level);
   } else if (FIT_KINDS.includes(kind)) {
     const f = m.fit, rower = kind === "rowing_machine", belt = kind === "treadmill";
     if (m.speed) tile("mdi:speedometer", fmtUnit(hass, m.speed, 1), lb("speed"), c.speed);
@@ -11893,16 +12086,20 @@ function buildForm(kind) {
               { value: "devialet_phantom_ultimate", label: "Devialet Phantom Ultimate" },
               { value: "samsung_hw_q800c", label: "Samsung HW-Q800C (photo)" }, { value: "samsung_hw_q800c_svg", label: "Samsung HW-Q800C (SVG)" },
               { value: "homepod", label: "Apple HomePod (2e gén. / 2nd gen)" }, { value: "homepod_mini", label: "Apple HomePod mini 2" },
-              { value: "unifi_poweramp", label: "Ubiquiti UniFi PowerAmp" }, { value: "unifi_audio_port", label: "Ubiquiti UniFi Audio Port" }] } } },
+              { value: "unifi_poweramp", label: "Ubiquiti UniFi PowerAmp" }, { value: "unifi_audio_port", label: "Ubiquiti UniFi Audio Port" },
+              ...Object.entries(SPK_SONOS_RANGE).map(([value,m])=>({value,label:m[0]}))] } } },
             // UniFi PowerAmp and Audio Port: the other entities of the UniFi Play integration
             { type: "expandable", name: "", title: "UniFi", flatten: true, schema: [["connectivity", "binary_sensor"], ["announcing", "binary_sensor"], ["in_zone", "binary_sensor"], ["zone_broadcast", "binary_sensor"], ["admin_lock", "binary_sensor"], ["upgrade_status", "sensor"], ["led_brightness", "number"], ["led_color", "text"], ["restart_button", "button"]].map(([name, domain]) => ({ name, selector: { entity: { domain } } })) },
             // finish : couleur de l'enceinte (Devialet : blanc / noir ; HomePod : minuit / blanc ; HomePod mini : 6 couleurs ; Nest Mini : craie / charbon / corail / ciel)
             { name: "finish", selector: { select: { mode: "dropdown", options: [
               { value: "white", label: "Blanc / White" }, { value: "black", label: "Noir / Black" }, { value: "midnight", label: "Minuit / Midnight" },
               { value: "pink", label: "Rose / Pink" }, { value: "green", label: "Vert / Green" }, { value: "blue", label: "Bleu / Blue" }, { value: "yellow", label: "Jaune / Yellow" },
-              { value: "chalk", label: "Nest Mini : Craie / Chalk" }, { value: "charcoal", label: "Nest Mini : Charbon / Charcoal" }, { value: "coral", label: "Nest Mini : Corail / Coral" }, { value: "sky", label: "Nest Mini : Ciel / Sky" }] } } },
+              { value: "chalk", label: "Nest Mini : Craie / Chalk" }, { value: "charcoal", label: "Nest Mini : Charbon / Charcoal" }, { value: "coral", label: "Nest Mini : Corail / Coral" }, { value: "sky", label: "Nest Mini : Ciel / Sky" },
+              { value: "olive", label: "Olive" }, { value: "sunset", label: "Sunset" }, { value: "wave", label: "Wave" }] } } },
             { name: "show_controls", selector: { boolean: {} }, default: true },
             { name: "show_volume_slider", selector: { boolean: {} }, default: true },
+            { name: "battery_level", selector: { entity: { domain: "sensor" } } },
+            { name: "battery_charging", label: edLabel("charging"), selector: { entity: { domain: ["binary_sensor","input_boolean"] } } },
             // buttons : boutons affichés, dans l'ordre choisi (glisser pour réordonner)
             { name: "buttons", selector: { select: { multiple: true, reorder: true, mode: "list", options: [
               { value: "power", label: "Marche / arrêt / Power" }, { value: "vol_down", label: "Volume − / Volume down" }, { value: "play_pause", label: "Lecture / pause / Play / pause" },
@@ -12109,7 +12306,7 @@ function buildForm(kind) {
       },
     ],
     computeHelper: (s) => (s.name === "device" ? edLabel("f_device_help") : undefined),
-    computeLabel: (s) => (/^(zone_state|compartment)_\d$/.test(s.name) ? `${edLabel(`f_${s.name.slice(0, -2)}`)} ${s.name.slice(-1)}` : s.name ? edLabel(kind === "printer" && s.name === "counter" ? "f_page_counter" : kind === "solar" && s.name === "max_power" ? "f_max_power_solar" : kind === "wine_cooler" && s.name === "max_temperature" ? "f_max_temperature_wine" : kind === "air_compressor" && s.name === "pressure" ? "f_pressure_tank" : ["contact_grill", "iron", "steam_station"].includes(kind) && s.name === "ready_minutes" ? "f_grill_ready_minutes" : kind === "cookeo" && s.name === "style" ? "f_cookeo_style" : kind === "fridge" && s.name === "style" ? "f_fridge_style" : kind === "fridge" && s.name === "finish" ? "f_fridge_finish" : kind === "tv" && s.name === "style" ? "f_tv_style" : kind === "tv" && s.name === "model" ? "f_tv_model" : kind === "ceiling_fan" && s.name === "show_controls" ? "f_show_fan_controls" : kind === "tv" && s.name === "show_controls" ? "f_show_controls_tv" : kind === "tv" && s.name === "show_media" ? "f_show_media_tv" : kind === "desktop_pc" && s.name === "style" ? "f_pc_style" : ["thermomix", "microwave", "vmc", "kettle", "phone_charger", "deep_fryer", "switch2"].includes(kind) && s.name === "model" ? "f_thermomix_model" : kind === "air_fryer" && s.name === "model" ? "f_thermomix_model" : kind === "smart_speaker" && s.name === "model" ? "f_speaker_model" : kind === "smart_speaker" && s.name === "finish" ? "f_speaker_finish" : ["printer_3d", "printer"].includes(kind) && s.name === "model" ? "f_printer_model" : ["monitor", "phone_charger", "piano", "thermomix", "printer"].includes(kind) && s.name === "standby_threshold" ? "f_standby_threshold_monitor" : ["ps5", "xbox_one"].includes(kind) && s.name === "standby_threshold" ? "f_standby_threshold_ps5" : kind === "switch2" && s.name === "standby_threshold" ? "f_standby_threshold_switch2" : kind === "server_rack" && s.name === "max_power" ? "f_max_power_rack" : kind === "radiator" && s.name === "max_power" ? "f_max_power_rad" : kind === "radiator" && s.name === "style" ? "f_radiator_style" : s.name === "view" ? "f_view" : `f_${s.name}`) : undefined),
+    computeLabel: (s) => (/^(zone_state|compartment)_\d$/.test(s.name) ? `${edLabel(`f_${s.name.slice(0, -2)}`)} ${s.name.slice(-1)}` : s.name ? edLabel(kind === "printer" && s.name === "counter" ? "f_page_counter" : kind === "solar" && s.name === "max_power" ? "f_max_power_solar" : kind === "wine_cooler" && s.name === "max_temperature" ? "f_max_temperature_wine" : kind === "air_compressor" && s.name === "pressure" ? "f_pressure_tank" : ["contact_grill", "iron", "steam_station"].includes(kind) && s.name === "ready_minutes" ? "f_grill_ready_minutes" : kind === "cookeo" && s.name === "style" ? "f_cookeo_style" : kind === "fridge" && s.name === "style" ? "f_fridge_style" : kind === "fridge" && s.name === "finish" ? "f_fridge_finish" : kind === "tv" && s.name === "style" ? "f_tv_style" : kind === "tv" && s.name === "model" ? "f_tv_model" : kind === "ceiling_fan" && s.name === "show_controls" ? "f_show_fan_controls" : kind === "tv" && s.name === "show_controls" ? "f_show_controls_tv" : kind === "tv" && s.name === "show_media" ? "f_show_media_tv" : kind === "desktop_pc" && s.name === "style" ? "f_pc_style" : ["thermomix", "microwave", "vmc", "kettle", "phone_charger", "deep_fryer", "switch2"].includes(kind) && s.name === "model" ? "f_thermomix_model" : kind === "air_fryer" && s.name === "model" ? "f_thermomix_model" : kind === "smart_speaker" && s.name === "model" ? "f_speaker_model" : kind === "smart_speaker" && s.name === "finish" ? "f_speaker_finish" : kind === "smart_speaker" && s.name === "battery_charging" ? "charging" : ["printer_3d", "printer"].includes(kind) && s.name === "model" ? "f_printer_model" : ["monitor", "phone_charger", "piano", "thermomix", "printer"].includes(kind) && s.name === "standby_threshold" ? "f_standby_threshold_monitor" : ["ps5", "xbox_one"].includes(kind) && s.name === "standby_threshold" ? "f_standby_threshold_ps5" : kind === "switch2" && s.name === "standby_threshold" ? "f_standby_threshold_switch2" : kind === "server_rack" && s.name === "max_power" ? "f_max_power_rack" : kind === "radiator" && s.name === "max_power" ? "f_max_power_rad" : kind === "radiator" && s.name === "style" ? "f_radiator_style" : s.name === "view" ? "f_view" : `f_${s.name}`) : undefined),
   }, deviceRules(kind));
 }
 
@@ -13730,6 +13927,23 @@ background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--sc, #5b7
 .us-fail .us-lit { fill: #5a1512 !important; }
 @container (max-width: 320px) { .uf.k-smart_speaker .info .status { flex: 0 0 100% !important; max-width: none !important; } }
 @media (prefers-reduced-motion: reduce) { .spk-unifi * { animation: none !important; } }
+.av-sp-paused,.av-sp-buffer,.av-sp-muted{opacity:0;transition:opacity .2s}
+.k-smart_speaker.st-paused .sculpted-sonos .av-sp-paused,.k-smart_speaker.st-muted .sculpted-sonos .av-sp-muted,.k-smart_speaker.st-buffering .sculpted-sonos .av-sp-buffer{opacity:1}
+.k-smart_speaker.st-buffering .sculpted-sonos .av-sp-buffer{transform-box:fill-box;transform-origin:center;animation:av-sp-load .9s linear infinite}
+.k-smart_speaker.st-unavailable .sculpted-sonos{filter:grayscale(1);opacity:.65}
+@keyframes av-sp-load{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){
+.sculpted-sonos *{animation:none!important;transition:none!important}
+}
+.k-smart_speaker .sculpted-sonos { --sp-wave:#468eac; }
+.k-smart_speaker .sculpted-sonos .sp-waves ellipse { stroke-width:.84; }
+.wrap.k-smart_speaker:not(.layout-split) .illus:has(.sculpted-sonos) {
+width:min(54cqi, calc(154px * var(--illus-scale,1)));aspect-ratio:1;overflow:hidden;
+}
+.wrap.k-smart_speaker:not(.layout-split) .illus:has(.sonos-wide) {
+width:min(62cqi,calc(224px * var(--illus-scale,1)));aspect-ratio:1.82;
+}
+.wrap.k-smart_speaker:not(.layout-split) .illus:has(.sonos-wide) svg { transform:scale(2.06); }
 .k-fan svg { overflow: visible; }
 .k-fan { --fspd: 1s; }
 .k-fan.st-fan_1 { --fspd: .55s; } .k-fan.st-fan_2 { --fspd: .28s; } .k-fan.st-fan_3 { --fspd: .16s; }

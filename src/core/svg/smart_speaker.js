@@ -161,7 +161,7 @@ const SPK_MODELS = [...Object.keys(SPK_GEO).filter((k) => !k.includes("__")), ..
 function spkModel(c) {
   const raw = String((c && (c.model || c.style)) || "").toLowerCase().replace(/[\s-]+/g, "_");
   if (UNIFI_ALIAS[raw.replace(/^unifi_|_/g, "")]) return UNIFI_ALIAS[raw.replace(/^unifi_|_/g, "")];
-  if (SPK_MODELS.includes(raw)) return raw;
+  if (SPK_MODELS.includes(raw) || Object.hasOwn(SPK_SONOS_RANGE, raw)) return raw;
   if (SPK_GEO[`echo_${raw}`]) return `echo_${raw}`;
   const e = String((c && c.entity) || "").toLowerCase();
   if (/fire_?tv_?cube|fire_?cube/.test(e)) return "fire_tv_cube";
@@ -250,7 +250,174 @@ function unifiSpkShow(hass, c, m, wrap) {
   });
   return key === "connected" ? "" : UF.t(lang(hass), key === "disconnected" ? "offline" : key) || "";
 }
+/* Sonos manufacturer range; legacy photo selectors and UniFi remain unchanged. */
+const SPK_SONOS_RANGE = {
+  sonos_arc: ["Sonos Arc", "bar", 114, 12, ["black","white"]],
+  sonos_arc_ultra: ["Sonos Arc Ultra", "roundbar", 116, 17, ["black","white"]],
+  sonos_beam_gen1: ["Sonos Beam (Gen 1)", "bar", 95, 13, ["black","white"]],
+  sonos_beam_gen2: ["Sonos Beam (Gen 2)", "bar", 95, 13, ["black","white"]],
+  sonos_ray: ["Sonos Ray", "ray", 83, 15, ["black","white"]],
+  sonos_move: ["Sonos Move", "move", 58, 101, ["black","white"]],
+  sonos_move_2: ["Sonos Move 2", "move2", 78, 114, ["black","white","olive"]],
+  sonos_roam_2: ["Sonos Roam 2", "roam", 35, 103, ["black","white","olive","sunset","wave"]],
+  sonos_sub_4: ["Sonos Sub 4", "sub", 88, 104, ["black","white"]],
+  sonos_amp: ["Sonos Amp", "amp", 99, 30, ["black"]],
+  sonos_port: ["Sonos Port", "port", 91, 24, ["black"]],
+};
+const spkSonosModel = c => {
+  const raw=String(c?.model || c?.style || "").toLowerCase().replace(/[\s-]+/g,"_");
+  return Object.hasOwn(SPK_SONOS_RANGE,raw) ? raw : "";
+};
+const spkSonosRange = c => SPK_SONOS_RANGE[spkSonosModel(c)] || null;
+// Finishes are local material approximations. Playback never drives a hardware LED.
+const sonosView = (md, label, finish) => {
+  const ultra = md === "sonos_arc_ultra", arc = ultra || md === "sonos_arc", cloth = md === "sonos_beam_gen1", beam = cloth || md === "sonos_beam_gen2";
+  const second = md === "sonos_move_2", move = second || md === "sonos_move", white = finish === "white";
+  const [light, mid, dark, edge, ink, mark] = {
+    black: ["#414143","#242426","#121214","#09090b","#bbb","#636365"],
+    white: cloth ? ["#f7f6f4","#dedddc","#c7c5c3","#aaa8a6","#8a8986","#fffdfa"] : md === "sonos_move" ? ["#fffaf3","#e9e2dc","#c7beb6","#afa49a","#77716c","#fff"] :
+      ["#fff","#f2f2f1","#d2d2d1","#b8b9ba","#858587","#aaa"],
+    olive: ["#979e8b","#797f6d","#5a6050","#42483d","#e6e8d9","#b6bca9"],
+    sunset: ["#ff876c","#de573e","#ae3825","#8e2c1c","#752413","#ff9481"],
+    wave: ["#b8c7d3","#94aabd","#6d8398","#4e6377","#45596c","#ccdce7"]
+  }[finish];
+  const ray = md === "sonos_ray", roam = md === "sonos_roam_2", sub = md === "sonos_sub_4";
+  const amp = md === "sonos_amp";
+  const word = (transform, size, colour) => `<text transform="${transform}" text-anchor="middle"
+    font-family="Arial,sans-serif" font-weight="600" font-size="${size}" letter-spacing=".35" fill="${colour}">SONOS</text>`;
+  const surface = (name, colors, direction='') => `<linearGradient id="ID-${name}" ${direction}>${colors.map((v,i)=>`<stop offset="${i/(colors.length-1)}" stop-color="${v}"/>`).join('')}</linearGradient>`;
+  const defs = `<defs>
+    ${surface('bar',[mid,light,mid,dark,edge],'x2="0" y2="1"')}
+    ${surface('coat',cloth && white ? ['#f8f7f6','#eeecea','#d6d3d0'] : [light,mid,dark],'x2=".72" y2="1"')}
+    ${surface('front',[dark,mid,mid,dark])}
+    ${surface('roll',[edge,mid,light,mid,mid,dark,edge])}
+    <radialGradient id="ID-recess" cx=".62" cy=".91" r=".87">
+      <stop stop-color="#424244"/><stop offset=".86" stop-color="#222224"/><stop offset="1" stop-color="#101012"/>
+    </radialGradient>
+    <pattern id="ID-woven" width=".98" height=".98" patternUnits="userSpaceOnUse">
+      <path d="M0 0L1 1M1 0L0 1" stroke="${white?'#9c9a98':'#757578'}" stroke-opacity=".4" stroke-width=".22"/>
+    </pattern>
+    <pattern id="ID-perf" width="1.1" height="1.88" patternUnits="userSpaceOnUse">
+      <circle cx=".28" cy=".45" r=".23" fill="#000"/><circle cx=".83" cy="1.39" r=".23" fill="#000"/>
+    </pattern>
+  </defs>`;
+  let shell;
+  if (arc || beam) {
+    // End-on perspective exposes the grille, rear shelf and top controls.
+    const end = beam ? 49 : 52;
+    const face = beam ? 'M-54 -6H54V1Q54 8 43 8H-44Q-54 8-54 2Z'
+      : 'M-52 -5.4H52C58 -5.4 58 5.4 52 5.4H-52Z';
+    shell = `<g transform="translate(60 70) rotate(${beam?-18:ultra?-21:-14})">
+      ${ultra?`<path d="M-35 -4L-38 -9H48L54 -4Z" fill="url(#ID-coat)" stroke="${edge}" stroke-width=".3"/>
+        <path d="M-37 -8H48" stroke="#fff" stroke-opacity=".33" stroke-width=".3"/>
+        <path d="M-5 -7H7" stroke="${edge}" stroke-linecap="round" stroke-width=".9"/>`:''}
+      ${beam?`<rect x="-54" y="-6" width="108" height="14" rx="5" fill="url(#ID-front)"/>`:''}
+      <path d="${face}" fill="url(#ID-bar)" stroke="${edge}" stroke-width=".32"/>
+      <path d="${face}" fill="url(#ID-${cloth?'woven':'perf'})" opacity="${white?.27:.72}"/>
+      ${beam?`<rect x="-54" y="-12" width="108" height="11.6" rx="5.7" fill="url(#ID-coat)" stroke="${edge}" stroke-width=".35"/>
+        <path d="M-49 -.8H49" stroke="white" opacity=".24" stroke-width=".32"/>`:
+        `<ellipse cx="-52" cy="0" rx="4.6" ry="5.35" fill="url(#ID-front)" stroke="${edge}" stroke-width=".45"/>
+        <ellipse cx="-52" cy="0" rx="4.2" ry="5" fill="url(#ID-perf)" opacity=".54"/>
+        <path d="M-47 -4.6H50" stroke="white" stroke-opacity=".26" stroke-width=".25"/>
+        <path d="M${end-5} -5Q${end} 0 ${end-5} 5" fill="none" stroke="${edge}" stroke-width=".27"/>`}
+      <g transform="translate(0 ${beam?-6:ultra?-7:-4})" stroke="${ink}" fill="none" stroke-width=".3">
+        <path d="M-6 0h1M5 0h1m-.5-.4v.8M-.5-.5v1l1-.5Z"/>
+      </g>
+      ${word('translate(0 3)',beam?2.45:2.1,cloth?mark:ink)}
+    </g>`;
+  } else if (move) {
+    const rim='M21 29C21 5 99 5 99 29V100C99 124 21 124 21 100Z';
+    shell = `<path d="M21 95V103Q21 132 60 132T99 103V95Z" fill="url(#ID-roll)" stroke="${edge}" stroke-width=".52"/>
+      <path d="${rim}" fill="url(#ID-roll)" stroke="${edge}" stroke-width=".55"/>
+      <path d="${rim}" fill="url(#ID-perf)" opacity="${white?.32:.7}"/>
+      <path d="M21 99C21 123 99 123 99 99" fill="none" stroke="${edge}" stroke-width=".55"/>
+      <path d="M24 106Q59 129 96 106" fill="none" stroke="white" opacity=".13" stroke-width=".55"/>
+      <ellipse cx="60" cy="29" rx="39" ry="17.4" fill="url(#ID-coat)" stroke="${edge}" stroke-width=".6"/>
+      <ellipse cx="60" cy="28" rx="38.4" ry="16.7" fill="url(#ID-coat)" stroke="white" stroke-opacity=".22" stroke-width=".56"/>
+      <path d="M23 34Q60 61 97 34" fill="none" stroke="white" opacity=".13" stroke-width=".4"/>
+      <g stroke="${ink}" fill="none" stroke-width=".54" stroke-linecap="round">
+        ${second?`<path d="M43 29H77" stroke="${edge}" stroke-width="2.2"/><path d="M44 29.8H76" opacity=".36"/>
+          <path d="M38 29h2m40 0h2m-1 -1v2M50 35l-3 1 3 1m20 -2 3 1-3 1M59 35v2l3-1Z"/>`:
+          `<path d="M58 35v2l2-1ZM61 35v2m1-2v2M59 29h2"/>
+          ${[44,74].map(x=>`<path d="M${x} 35h.5m1 0h.5m-2 1.3h.5m1 0h.5"/>`).join('')}`}
+        <ellipse cx="60" cy="20" rx="1.5" ry=".9"/>
+      </g>
+      ${word('translate(58 62) rotate(90)',4.6,second?mark:finish==='black'?'#eee':'#fff')}`;
+  } else if (ray) {
+
+    shell = `<g transform="translate(59 72) rotate(-17)">
+      <path d="M-52 7Q-57 6 -57 -2Q-57 -9 -51 -10H44Q48 -10 51 -6L56 0L-50 8Z" fill="url(#ID-coat)"/>
+      <path d="M-53 7Q-62 -9 -50 -10L-43 -3Z" fill="url(#ID-roll)"/>
+      <rect x="-53" y="-3" width="111" height="13" rx="6.45" fill="url(#ID-front)" stroke="${edge}" stroke-width=".36"/>
+      <rect x="-52.7" y="-2.7" width="110.4" height="12.4" rx="6.25" fill="url(#ID-perf)" opacity="${white?.23:.65}"/>
+      <path d="M-47 -2.7H51" stroke="${edge}" stroke-width=".19"/>
+      <path d="M-8 -6.8h1M6 -6.8h1m-.5 -.45v.9M-2 -7.4v1.2l1.2-.6Z" stroke="#a6a6a8" stroke-width=".22"/>
+      <path d="M1 -1.6h1" stroke="#68686c" stroke-width=".36"/>
+      ${word("translate(2 4.5)",2.2,mark)}
+    </g>`;
+  } else if (roam) {
+    shell = `<path d="M42 25V110Q42 125 54 126Q68 126 78 114V22Z" fill="url(#ID-roll)" stroke="${edge}" stroke-width=".5"/>
+      <path d="M44 31Q53 43 78 28V107Q55 128 44 114Z" fill="url(#ID-perf)" opacity="${white?.26:.64}"/>
+      <path d="M42 107Q45 133 78 108V114Q71 125 55 126Q43 125 42 110Z" fill="url(#ID-front)"/>
+      <path d="M42 25Q43 13 67 17Q88 21 71 32Q53 43 42 25Z" fill="url(#ID-coat)" stroke="${edge}" stroke-width=".45"/>
+      <path d="M43 28Q52 45 77 28M45 113Q55 126 76 110" stroke="${edge}" stroke-width=".44" fill="none"/>
+      <path d="M49 24h3m6 -1v2l2 -1zM66 23h3m-1.5-1v2" stroke="#111" stroke-width=".6" fill="none"/>
+      <circle cx="51" cy="21" r="1.1" fill="#171719"/><path d="M51 20v2" stroke="#626265" stroke-width=".42"/>
+      ${[32,108].map(y=>`<ellipse cx="42" cy="${y}" rx=".92" ry="1.5" fill="${edge}"/><ellipse cx="46" cy="${y+6}" rx=".87" ry="1.38" fill="#101011"/>`).join("")}
+      <ellipse cx="69" cy="37" rx=".55" ry=".78" fill="${ink}"/>
+      ${word("translate(68 50) rotate(90)",4.5,mark)}`;
+  } else if (sub) {
+    shell = `<path d="M13 45L73 16Q77 14 82 16L104 27Q110 29 110 39V91Q110 102 103 106L43 132Q39 134 34 131L11 117Q6 114 6 105V58Q6 49 13 45Z" fill="url(#ID-coat)"/>
+      <path d="M10 47L38 62L36 132L10 117Q6 114 6 105V58Q6 51 10 47Z" fill="url(#ID-roll)"/>
+      <g transform="translate(34 58) skewY(-25)">
+        <rect width="76" height="76" rx="8" fill="url(#ID-front)" stroke="${white?'#e0e0de':'#434345'}" stroke-width="1.1"/>
+        <rect x="28.5" y="12" width="19" height="48" rx="3.3" fill="#161617" stroke="#2c2c2d" stroke-width=".42"/>
+        <rect x="32" y="15" width="12" height="42" rx="1.6" fill="#050505"/>
+        <path d="M32 15L39 20V53L32 57Z" fill="url(#ID-recess)"/>
+        <rect x="32.4" y="20" width="4.5" height="30" rx="2.2" fill="url(#ID-recess)" stroke="#070709" stroke-width=".55"/>
+        <path d="M33 56L39 52L43 56Z" fill="#242426"/>
+        ${word("translate(38 67)",2.1,"#606062")}
+      </g>
+      <path d="M13 45L75 16" stroke="${white?'#e4e4e2':'#68686c'}" stroke-width=".42"/>
+      <rect x="19" y="102" width="3.6" height="7" rx="1.5" fill="#171718" stroke="#39393b" stroke-width=".47"/>
+      <circle cx="20.8" cy="104" r=".48" fill="#818183"/>`;
+  } else {
+    shell = `<path d="M5 57L60 26L115 57V75Q115 77 112 79L63 109Q60 111 57 109L7 79Q5 78 5 75Z" fill="url(#ID-front)"/>
+      <path d="M5 57L60 89V110L7 79Q5 78 5 75Z" fill="#171718"/>
+      <path d="M58 89Q60 90 62 89V109Q60 110 58 109Z" fill="#0b0b0d"/>
+      <path d="M6 56L57 27Q60 25 63 27L114 56Q116 57 114 59L63 89Q60 91 57 89L6 59Q4 57 6 56Z" fill="url(#ID-coat)" stroke="#181819" stroke-width=".42"/>
+      ${amp ? `<ellipse cx="60" cy="58" rx="35" ry="20.6" fill="#101011" stroke="#4b4b4c" stroke-width=".52"/>
+        <ellipse cx="60" cy="57.6" rx="31.7" ry="18.4" fill="url(#ID-recess)"/>
+        <path d="M29 55A32 18 0 0 1 91 55" fill="none" stroke="#636365" stroke-width=".39"/>
+        <g transform="translate(87 83) skewY(-30)" fill="#98989b"><path d="M-16 0h2M14 0h2m-1 -1v2" stroke="#919195" stroke-width=".4"/><path d="M-1 -1v2l1.6-1Z"/><rect x="1" y="-1" width=".42" height="2"/></g>` : ""}
+      ${word("translate(60 59) rotate(-29) skewX(28) scale(1 .72)",amp?3.4:5,amp?"#151515":"#646466")}
+      <path d="M85 73L87.5 74.6V77" stroke="#78787c" fill="none" stroke-width=".7"/>
+    `;
+  }
+  const wide = ray || arc || beam, y = wide ? 103 : roam || sub || move ? 136 : 116;
+  return `${DEFS}${defs}<g class="spk spk-sonos m-${md} f-${finish} av-speaker-range sculpted-sonos${wide?" sonos-wide":""}">
+    <title>${sub ? label + ' (bonded room playback only)' : label}</title>
+    <ellipse cx="60" cy="${y-4}" rx="${roam?25:50}" ry="4" fill="url(#ID-shadow)"/>
+    <g class="sp-waves">${[0,1,2].map(i=>`<ellipse cx="60" cy="71" rx="${roam?21:43}" ry="${wide?20:roam||sub||move?45:34}" style="animation-delay:${i*.5}s"/>`).join("")}</g>
+    <g class="sp-photo">${shell}</g>
+    <g class="av-sp-indicator" transform="translate(103 ${wide?46:15})">
+      <path class="av-sp-paused" stroke="#649bbd" stroke-width="2.1" d="M-2 -3V3M2 -3V3"/>
+      <circle class="av-sp-buffer" r="3" fill="none" stroke="#649bbd" stroke-width="1.3" stroke-dasharray="10 10"/>
+      <path class="av-sp-muted" d="M-4 -4L4 4M-4 4L4 -4" stroke="#d99242" stroke-width="1.5"/>
+    </g></g>`;
+};
+
+
+const spkSonosPortable = c => ["sonos_move","sonos_move_2","sonos_roam_2"].includes(spkSonosModel(c));
+const spkSonosView = c => {
+  const md=spkSonosModel(c),v=spkSonosRange(c);
+  if (!v) return "";
+  const [label,,,,finishes] = v, finish = finishes.includes(c.finish) ? c.finish : finishes[0];
+  return sonosView(md,label,finish);
+};
+
 SVG.smart_speaker = (c) => {
+  const sonos = spkSonosView(c); if (sonos) return sonos;
   if (UNIFI_SPK[spkModel(c)]) { const k = spkKey(c, spkModel(c)).split("__"); return unifiSpkSvg(k[0], k[1]); }
   const md = spkModel(c), key = spkKey(c, md), g = SPK_GEO[key], br = spkBrand(md);
   // photo posée en bas de la zone 112 × 124, centrée

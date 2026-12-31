@@ -365,7 +365,8 @@ ApplianceCardBase.prototype._render = function (m) {
   if (ufText) statusTxt = ufText;
   if (kind === "kettle" && (m.kettleLifted || m.kettleForeign)) statusTxt = stateText(hass, m.main);
   if (m.stageText) statusTxt = m.stageText; // Elegoo: what it is doing, in the words of the integration
-  if (unknown) statusTxt = tr(hass, "ams_unknown");
+  if (unknown || (kind === "smart_speaker" && spkSonosRange(c) && m.status === "unavailable" &&
+      hass.states[c.entity]?.state === "unknown")) statusTxt = tr(hass, "ams_unknown");
   if (m.xbMedia === "paused" || (m.xbMedia && m.status === "screen_on")) statusTxt = tr(hass, m.xbMedia);
   if (m.wm || m.wmText) statusTxt = m.wm && m.wm.txt ? tr(hass, m.wm.txt) : m.wmText || stateText(hass, m.main); // LG ThinQ washer
   if (m.kitExtra) statusTxt += ` · ${m.kitExtra}`;
@@ -630,14 +631,14 @@ ApplianceCardBase.prototype._render = function (m) {
     modesEl.querySelectorAll("button").forEach((b) => { b.onclick = (ev) => { ev.stopPropagation(); this._setVmcSpeed(b.dataset.vmc); }; });
   } else if (kind === "smart_speaker" && c.show_controls !== false && domainOf(c.entity) === "media_player" && hass.states[c.entity]) {
     // enceinte : marche / arrêt, volume −, lecture / pause, volume +, sourdine (selon les fonctions annoncées par l'entité)
-    const sf = Number(hass.states[c.entity].attributes.supported_features);
+    const sf = Number(hass.states[c.entity].attributes.supported_features), sonos = !!spkSonosRange(c);
     // MediaPlayerEntityFeature : PAUSE 1, VOLUME_SET 4, VOLUME_MUTE 8, TURN_ON 128, TURN_OFF 256, VOLUME_STEP 1024, PLAY 16384
-    const has = (bit) => !Number.isFinite(sf) || (sf & bit) !== 0;
-    const off = ["off", "standby", "unavailable"].includes(m.status), play = ["playing", "muted"].includes(m.status), vol = has(4) || has(1024);
+    const has = (bit) => (!sonos && !Number.isFinite(sf)) || (sf & bit) !== 0;
+    const off = ["off", "standby", "unavailable"].includes(m.status), play = ["playing", "muted"].includes(m.status) || (sonos && m.status === "buffering"), vol = has(4) || has(1024);
     const all = {
-      power: has(128) || has(256) ? ["power", "mdi:power", "toggle", !off] : null,
+      power: (sonos ? has(off ? 128 : 256) : has(128) || has(256)) ? ["power", "mdi:power", "toggle", !off] : null,
       vol_down: vol ? ["vol_down", "mdi:volume-minus", "volume_down", null] : null,
-      play_pause: has(1) || has(16384) ? ["play_pause", play ? "mdi:pause" : "mdi:play", play ? "pause" : "play", play] : null,
+      play_pause: (sonos ? (play ? has(1) : has(16384)) : has(1) || has(16384)) ? ["play_pause", play ? "mdi:pause" : "mdi:play", play ? "pause" : "play", play] : null,
       vol_up: vol ? ["vol_up", "mdi:volume-plus", "volume_up", null] : null,
       mute: has(8) ? ["mute", m.muted ? "mdi:volume-off" : "mdi:volume-high", "mute", m.muted] : null,
       prev_track: has(16) ? ["prev_track", "mdi:skip-previous", "previous_track", null] : null,
@@ -663,7 +664,10 @@ ApplianceCardBase.prototype._render = function (m) {
         const lab = modesEl.querySelector(".av-vol-v");
         ["click", "pointerdown", "pointerup", "touchstart", "touchend", "mousedown", "mouseup"].forEach((e) => rg.addEventListener(e, (ev) => ev.stopPropagation()));
         rg.oninput = () => { this._avDrag = true; lab.textContent = `${rg.value} %`; };
-        rg.onchange = () => { this._avDrag = false; hass.callService("media_player", "volume_set", { entity_id: c.entity, volume_level: Number(rg.value) / 100 }); };
+        rg.onchange = () => { this._avDrag = false;
+          const current = this._hass.states[c.entity];
+          if (sonos && (!current || BAD.includes(String(current.state).toLowerCase()) || ["off","standby"].includes(current.state) || !(Number(current.attributes?.supported_features) & 4))) return;
+          this._hass.callService("media_player", "volume_set", { entity_id: c.entity, volume_level: Number(rg.value) / 100 }); };
         rg.onblur = () => { this._avDrag = false; };
       }
     }
@@ -978,6 +982,7 @@ ApplianceCardBase.prototype._render = function (m) {
     const vol = m.vol != null && !["off", "standby", "unavailable"].includes(m.status);
     if (vol || UNIFI_SPK[spkModel(c)]) tile(m.muted ? "mdi:volume-off" : "mdi:volume-high", vol ? `${Math.round(m.vol * 100)} %` : "–", lb("volume"), c.entity, m.muted ? "warn" : "");
     if (spOn && m.app) tile("mdi:music-box-outline", m.app, lb("source"), c.entity);
+    if (spkSonosPortable(c) && m.batt != null && !["unavailable","off"].includes(m.status)) tile(m.avCharging ? "mdi:battery-charging" : "mdi:battery", `${fmtNum(hass,m.batt,0,0,c.battery_level)} %`, lb("battery"), c.battery_level);
   } else if (FIT_KINDS.includes(kind)) {
     const f = m.fit, rower = kind === "rowing_machine", belt = kind === "treadmill";
     if (m.speed) tile("mdi:speedometer", fmtUnit(hass, m.speed, 1), lb("speed"), c.speed);

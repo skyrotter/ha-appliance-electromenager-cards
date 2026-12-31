@@ -858,14 +858,25 @@ class ApplianceCardBase extends HTMLElement {
   _spkCmd(key) {
     const hass = this._hass, id = this._config.entity, st = id && hass.states[id];
     if (!st) return;
+    const sonos = this._kind === "smart_speaker" && spkSonosRange(this._config), raw = String(st.state).toLowerCase();
+    if (sonos && (BAD.includes(raw) || (key !== "power" && ["off", "standby"].includes(raw)))) return;
     // pas de volume par défaut : 1 % pour un téléviseur (échelle 0-100 : Samsung, LG…), 5 % pour une enceinte ; volume_step le remplace
     const a = st.attributes || {}, sf = Number(a.supported_features), step = Number(this._config.volume_step) || (this._kind === "tv" ? 0.01 : 0.05);
+    if (sonos) {
+      const required = { power: ["off","standby"].includes(raw) ? 128 : 256, mute: 8, prev_track: 16, next_track: 32, vol_up: 4|1024, vol_down: 4|1024 }[key];
+      if (required && !(sf & required)) return;
+    }
     const call = (svc, data = {}) => hass.callService("media_player", svc, { entity_id: id, ...data });
     if (key === "power") call(["off", "standby"].includes(String(st.state).toLowerCase()) ? "turn_on" : "turn_off");
     else if (key === "play_pause") {
       // État de lecture : « playing » / « paused » si l'intégration les remonte. Beaucoup de téléviseurs (LG webOS, Samsung…) ne
       // signalent que on / off : l'état est alors supposé (lecture au départ, basculé à chaque appui) et on envoie
       // media_pause / media_play explicitement, car media_play_pause de HA n'enverrait que « play » quand l'état est « on ».
+      if (sonos) {
+        if (["playing","buffering"].includes(raw) && (sf & 1)) call("media_pause");
+        else if (["paused","idle","on"].includes(raw) && (sf & 16384)) call("media_play");
+        return;
+      }
       const pp = this._playState(st);
       const canPause = !Number.isFinite(sf) || (sf & 1), canPlay = !Number.isFinite(sf) || (sf & 16384);
       if (pp.known) call(pp.paused ? (canPlay ? "media_play" : "media_play_pause") : (canPause ? "media_pause" : "media_play_pause"));
