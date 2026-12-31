@@ -1,0 +1,5 @@
+/* LG ventilation unit (4e_vent.js): fresh air on one side, used air on the other; through the exchanger they take over the warmth, past it they keep their colour */
+.lghv { fill: none; stroke-width: 3.4; stroke-linecap: round; stroke-dasharray: 9 6; opacity: 0; transition: opacity .6s; } .lghv.fresh { stroke: #35b6e8; } .lghv.stale { stroke: #e0a53a; } .lghv-tip { opacity: 0; } .lghv-tip.fresh { fill: #35b6e8; } .lghv-tip.stale { fill: #e0a53a; }
+.lgh-on .lghv.vin, .lgh-on .lghv.vout { opacity: .85; } .lgh-on .lghv-tip { opacity: 1; } .lgh-run .lghv { animation: lghv-go var(--lgv, 1s) linear infinite; } @keyframes lghv-go { to { stroke-dashoffset: -30; } }
+.lghv-ex .vex, .lghv-by .vby { opacity: .9; } .lghv-auto .vex, .lghv-auto .vby { opacity: .42; } .lghv-ex .fresh.vout { stroke: #ff7a4a; } .lghv-ex .lghv-tip.fresh { fill: #ff7a4a; } .lghv-ex .stale.vout { stroke: #7f9fd6; } .lghv-ex .lghv-tip.stale { fill: #7f9fd6; }
+.lghv-core { opacity: .3; transition: opacity .6s; } .lghv-ex .lghv-core { opacity: 1; } .lghv-auto .lghv-core { opacity: .7; } .lghv-disc { fill: #0b0d10; opacity: .82; } .lgp-gone .lghv-disc { opacity: 0; }

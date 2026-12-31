@@ -104,10 +104,17 @@ const deviceEditor = (P) => {
     const r = draw.apply(this, a), f = this._form;
     if (!f || !Array.isArray(f.schema) || f.schema.some((x) => x.dv) || !dvIds(this._c).length) return r;
     const real = window.__acHasReal || ((t) => customElements.get(t));
-    const rules = () => dvOwn(real(this.localName.replace(/^ac-impl-|-editor$/g, "")));
-    if (!rules()) return r; // a card with its own way to use the device
+    const cls = real(this.localName.replace(/^ac-impl-|-editor$/g, ""));
+    const rules = () => dvOwn(cls, this._c);
+    const current = rules();
+    if (!current) return r; // a card with its own way to use the device
+    // The same device can now have different searches after a mode change.
+    if (typeof cls.deviceRules === "function") {
+      const key = JSON.stringify(current);
+      if (key !== this._dvRuleKey) { this._dvRuleKey = key; this._dvCtx = null; }
+    }
     const ctx = (this._dvCtx ??= dvContext(rules, () => this._c, () => this._hass || dvPage()));
-    f.schema = dvLayout(f.schema, rules(), ctx)();
+    f.schema = dvLayout(f.schema, current, ctx)();
     f.computeHelper = ctx.helper(f.computeHelper);
     return r;
   };

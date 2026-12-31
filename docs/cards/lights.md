@@ -108,4 +108,15 @@ color: [255, 190, 110]
 
 <p align="center"><img src="../pool-spot.gif" width="360" alt="Pool spots card: off, white, blue, green, violet and orange light"></p>
 
+## Philips Hue lamps
+
+Use the `light` entity from the [Hue integration](https://www.home-assistant.io/integrations/hue/). The illustration uses the reported brightness and single colour or colour temperature. It does not infer individual gradient zones.
+
+| Card | `model` |
+| --- | --- |
+| `appliance-floor-lamp-card` | `hue_signe_floor_black`, `hue_signe_floor_white` |
+| `appliance-desk-lamp-card` | `hue_signe_table_black`, `hue_signe_table_white`, `hue_bloom_black`, `hue_bloom_white`, `hue_go_white` |
+
+Leave `model` unset for the original drawing. Custom images still take precedence.
+
 [← All cards](../../README.md#the-cards)

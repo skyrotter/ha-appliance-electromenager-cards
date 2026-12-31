@@ -176,6 +176,12 @@ entity: cover.kitchen_shutters
 color: "#3f6f9a"
 ```
 
+## Somfy covers
+
+For a roller shutter or Venetian blind exposed as a `cover` by [Overkiz](https://www.home-assistant.io/integrations/overkiz/), set `model` to `somfy_smoove_origin_io` (wall switch) or `somfy_situo_1_io` (handset). Omit the option for the original view.
+
+The illustration highlights the reported direction of travel. The switch or handset is decorative. It needs no separate entity, reports no button presses and adds no actions. Position and tilt depend on the capabilities of the connected cover.
+
 [← All cards](../../README.md#the-cards)
 
 ```yaml

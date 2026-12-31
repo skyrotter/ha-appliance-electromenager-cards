@@ -200,6 +200,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     _unit(id, d) { const s = this._st(id); return String((s && s.attributes && s.attributes.unit_of_measurement) || d).trim(); }
     _fmt(v, d = 0) { return isNaN(v) ? '--' : v.toLocaleString(window.applianceLocale(this._c, this._hass), { maximumFractionDigits: d, minimumFractionDigits: 0 }); }
     _more(id) { if (id) this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: id }, bubbles: true, composed: true })); }
+    _said(id, attr) { const s = this._st(id); try { return this._dom(id) === 'humidifier' ? this._hass.formatEntityAttributeValue(s, attr) : this._hass.formatEntityState(s); } catch (e) { return ''; } }
     _style() { return STYLES.includes(this._c.style) ? this._c.style : 'svg'; }
     _main() { return this._c.entity || this._c.switch || ''; }
 
@@ -258,7 +259,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const water = this._val(c.water_level), lowS = this._st(c.low_water);
       const wl = Number(c.water_low) > 0 ? Number(c.water_low) : 20;
       const low = (this._ok(lowS) && /^(on|true|low|empty|vide|bas)$/i.test(String(lowS.state))) || (!isNaN(water) && water <= wl);
-      let st = !mainOk ? 'unavailable' : !on ? 'off' : CLEAN_RE.test(mode) ? 'clean' : DRY_RE.test(mode) ? 'dry'
+      const lg = !!this._lgOwn; // LG: "air_clean" cleans the air of the room, the appliance has no cleaning mode
+      let st = !mainOk ? 'unavailable' : !on ? 'off' : (lg ? /^air.?clean$/ : CLEAN_RE).test(mode) ? 'clean' : !lg && DRY_RE.test(mode) ? 'dry'
         : action === 'idle' || (!isNaN(hum) && !isNaN(tgt) && hum >= tgt) ? 'target' : 'humidifying';
       if (st === 'unavailable' || st === 'off') { /* pas d'alerte réservoir quand l'appareil est éteint */ }
       return { st, on, hum, tgt, mode, fanTxt, water, low: low && st !== 'unavailable', temp: this._val(c.temperature) };
@@ -285,6 +287,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         <div class="ctl" id="hmmodes"></div><div class="ctl" id="hmfans"></div>
       </ha-card>`;
       window.applianceBindIllus(this, root.querySelector('svg'), () => this._more(this._c.entity || this._c.humidity || this._c.switch));
+      if (window.applianceLgArt) window.applianceLgArt(this, 'humidifier', this._c, root.querySelector('.body svg')); // LG: drawing in the file of the LG models
       root.getElementById('hmpw').addEventListener('click', () => this._power());
       root.getElementById('hmdn').addEventListener('click', () => { const v = this._compute().tgt; this._setTarget((isNaN(v) ? this._lim('min') + (this._lim('max') - this._lim('min')) / 2 : v) - (Number(this._c.target_step) || 5)); });
       root.getElementById('hmup').addEventListener('click', () => { const v = this._compute().tgt; this._setTarget((isNaN(v) ? this._lim('min') : v) + (Number(this._c.target_step) || 5)); });
@@ -310,14 +313,16 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     _render() {
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card;
-      const { st, on, hum, tgt, mode, fanTxt, water, low, temp } = this._compute();
+      const d = this._compute(), { st, on, hum, tgt, mode, fanTxt, water, low, temp } = d;
+      if (this._lgOwn) this._lgOwn({ hass: this._hass, c, d });
       card.className = `${st}${low ? ' lowwater' : ''}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}`;
       card.style.setProperty('--spd', String(st === 'humidifying' && !isNaN(hum) && !isNaN(tgt) ? Math.max(.7, Math.min(1.4, 1 + (hum - tgt) / 40)).toFixed(2) : 1));
       r.getElementById('hmtitle').textContent = c.name || this._t('name');
       const badge = r.getElementById('hmbadge');
-      badge.textContent = low && st !== 'off' && st !== 'unavailable' ? this._t('low_water') : this._t(st);
+      badge.textContent = low && st !== 'off' && st !== 'unavailable' ? this._t('low_water') : (this._lgOwn && st === 'clean' && (this._said(this._modeId(), 'mode') || mode.replace(/_/g, ' '))) || this._t(st);
       badge.style.display = c.show_status === false ? 'none' : '';
       r.getElementById('hmalert').textContent = this._t('low_water_alert');
+      if (this._lgOwn) r.querySelector('.alert-line').style.display = 'none'; // the drawing and the badge say it, the card keeps its height
 
       // écran LCD
       const hv = r.getElementById('hmv'); hv.textContent = isNaN(hum) ? '--' : String(Math.round(hum));
@@ -388,6 +393,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         ent('humidity', 'sensor'), ent('target_humidity', ['number', 'input_number', 'sensor']), ent('temperature', 'sensor'),
         ent('fan_speed', ['select', 'input_select', 'fan']), ent('mode', ['select', 'input_select', 'fan', 'humidifier']),
         ent('water_level', 'sensor'), ent('low_water', ['binary_sensor', 'sensor', 'input_boolean']),
+        ...(window.applianceLgForm ? window.applianceLgForm('humidifier') : []),
         { type: 'grid', name: '', schema: [
           { name: 'water_low', default: 20, selector: { number: { min: 1, max: 100, step: 1, mode: 'box', unit_of_measurement: '%' } } },
           { name: 'target_step', default: 5, selector: { number: { min: 1, max: 20, step: 1, mode: 'box', unit_of_measurement: '%' } } }] },

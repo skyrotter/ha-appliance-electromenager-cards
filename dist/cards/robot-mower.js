@@ -10,12 +10,109 @@ window.customCards = window.customCards || [];
  * type: custom:appliance-robot-mower-card
  * Compatible lawn_mower.* (recommandé) et vacuum.* (certaines intégrations de tondeuses)
  */
-const I18N_MOW = {"en":{"name":"Robot mower","battery":"Battery","area":"Area","time":"Mowing","next":"Next start","status":"Status","blade":"Blade","rain":"Rain","start":"Mow","pause":"Pause","dock":"Dock","mowing":"Mowing","docked":"Docked","charging":"Charging","returning":"Returning","paused":"Paused","idle":"Idle","error":"Error","progress":"Progress","zone":"Zone"},"cs":{"name":"Robotická sekačka","battery":"Baterie","area":"Plocha","time":"Sečení","next":"Další start","status":"Stav","blade":"Nůž","rain":"Déšť","start":"Sekat","pause":"Pauza","dock":"Do stanice","mowing":"Seče","docked":"Ve stanici","charging":"Nabíjí se","returning":"Vrací se","paused":"Pozastaveno","idle":"Nečinná","error":"Chyba","progress":"Průběh","zone":"Zóna"},"da":{"name":"Robotplæneklipper","battery":"Batteri","area":"Areal","time":"Klipning","next":"Næste start","status":"Status","blade":"Kniv","rain":"Regn","start":"Klip","pause":"Pause","dock":"Dock","mowing":"Klipper","docked":"I ladestation","charging":"Oplader","returning":"Vender hjem","paused":"På pause","idle":"Inaktiv","error":"Fejl","progress":"Fremskridt","zone":"Zone"},"de":{"name":"Mähroboter","battery":"Akku","area":"Fläche","time":"Mähzeit","next":"Nächster Start","status":"Status","blade":"Messer","rain":"Regen","start":"Mähen","pause":"Pause","dock":"Station","mowing":"Mäht","docked":"In der Station","charging":"Lädt","returning":"Kehrt zurück","paused":"Pausiert","idle":"Inaktiv","error":"Fehler","progress":"Fortschritt","zone":"Zone"},"es":{"name":"Robot cortacésped","battery":"Batería","area":"Superficie","time":"Cortando","next":"Próximo inicio","status":"Estado","blade":"Cuchilla","rain":"Lluvia","start":"Cortar","pause":"Pausa","dock":"Base","mowing":"Cortando","docked":"En la base","charging":"Cargando","returning":"Volviendo","paused":"En pausa","idle":"Inactivo","error":"Error","progress":"Progreso","zone":"Zona"},"fr":{"name":"Robot tondeuse","battery":"Batterie","area":"Surface","time":"Tonte","next":"Prochain départ","status":"Statut","blade":"Lame","rain":"Pluie","start":"Tondre","pause":"Pause","dock":"Base","mowing":"Tonte","docked":"À la base","charging":"En charge","returning":"Retour base","paused":"En pause","idle":"Inactif","error":"Erreur","progress":"Progression","zone":"Zone"},"hu":{"name":"Robotfűnyíró","battery":"Akkumulátor","area":"Terület","time":"Nyírás","next":"Következő indítás","status":"Állapot","blade":"Penge","rain":"Eső","start":"Nyírás","pause":"Szünet","dock":"Dokkolás","mowing":"Nyírás","docked":"Dokkolva","charging":"Töltés","returning":"Visszatérés","paused":"Szüneteltetve","idle":"Tétlen","error":"Hiba","progress":"Haladás","zone":"Zóna"},"it":{"name":"Robot tagliaerba","battery":"Batteria","area":"Superficie","time":"Taglio","next":"Prossimo avvio","status":"Stato","blade":"Lama","rain":"Pioggia","start":"Taglia","pause":"Pausa","dock":"Base","mowing":"Taglio in corso","docked":"Alla base","charging":"In carica","returning":"Ritorno alla base","paused":"In pausa","idle":"Inattivo","error":"Errore","progress":"Avanzamento","zone":"Zona"},"nb":{"name":"Robotgressklipper","battery":"Batteri","area":"Areal","time":"Klipping","next":"Neste start","status":"Status","blade":"Kniver","rain":"Regn","start":"Klipp","pause":"Pause","dock":"Til lader","mowing":"Klipper","docked":"I laderen","charging":"Lader","returning":"På vei hjem","paused":"Pause","idle":"Inaktiv","error":"Feil","progress":"Fremdrift","zone":"Sone"},"nl":{"name":"Robotmaaier","battery":"Batterij","area":"Oppervlakte","time":"Maaitijd","next":"Volgende start","status":"Status","blade":"Mes","rain":"Regen","start":"Maaien","pause":"Pauze","dock":"Naar basis","mowing":"Aan het maaien","docked":"In basis","charging":"Laden","returning":"Keert terug","paused":"Gepauzeerd","idle":"Inactief","error":"Fout","progress":"Voortgang","zone":"Zone"},"pl":{"name":"Robot koszący","battery":"Bateria","area":"Powierzchnia","time":"Koszenie","next":"Następny start","status":"Status","blade":"Nóż","rain":"Deszcz","start":"Koś","pause":"Pauza","dock":"Stacja","mowing":"Koszenie","docked":"W stacji","charging":"Ładowanie","returning":"Powrót","paused":"Wstrzymano","idle":"Bezczynny","error":"Błąd","progress":"Postęp","zone":"Strefa"},"pt-BR":{"name":"Robô cortador de grama","battery":"Bateria","area":"Área","time":"Cortando grama","next":"Próximo início","status":"Estado","blade":"Lâmina","rain":"Chuva","start":"Cortar grama","pause":"Pausa","dock":"Base","mowing":"Cortando grama","docked":"Na base","charging":"Carregando","returning":"Retornando","paused":"Em pausa","idle":"Inativo","error":"Erro","progress":"Progresso","zone":"Zona"},"pt-PT":{"name":"Robô corta-relva","battery":"Bateria","area":"Área","time":"A cortar relva","next":"Próximo início","status":"Estado","blade":"Lâmina","rain":"Chuva","start":"Cortar relva","pause":"Pausa","dock":"Base","mowing":"A cortar relva","docked":"Na base","charging":"A carregar","returning":"A regressar","paused":"Em pausa","idle":"Inativo","error":"Erro","progress":"Progresso","zone":"Zona"},"ro":{"name":"Robot de tuns iarba","battery":"Baterie","area":"Suprafață","time":"Cosire","next":"Următoarea pornire","status":"Stare","blade":"Lamă","rain":"Ploaie","start":"Cosește","pause":"Pauză","dock":"Bază","mowing":"Cosește","docked":"La bază","charging":"Se încarcă","returning":"Revine la bază","paused":"În pauză","idle":"Inactiv","error":"Eroare","progress":"Progres","zone":"Zonă"},"ru":{"name":"Робот-газонокосилка","battery":"Батарея","area":"Площадь","time":"Стрижка","next":"Следующий запуск","status":"Статус","blade":"Нож","rain":"Дождь","start":"Косить","pause":"Пауза","dock":"На базу","mowing":"Стрижка","docked":"На базе","charging":"Зарядка","returning":"Возврат","paused":"Пауза","idle":"Простой","error":"Ошибка","progress":"Прогресс","zone":"Зона"},"sr":{"name":"Робот косилица","battery":"Батерија","area":"Површина","time":"Кошење","next":"Следећи почетак","status":"Статус","blade":"Сечиво","rain":"Киша","start":"Коси","pause":"Пауза","dock":"На станицу","mowing":"Кошење","docked":"На станици","charging":"Пуњење","returning":"Враћа се","paused":"Паузирано","idle":"Мировање","error":"Грешка","progress":"Напредак","zone":"Зона"},"sr-Latn":{"name":"Robot kosilica","battery":"Baterija","area":"Površina","time":"Košenje","next":"Sledeći početak","status":"Status","blade":"Sečivo","rain":"Kiša","start":"Kosi","pause":"Pauza","dock":"Na stanicu","mowing":"Košenje","docked":"Na stanici","charging":"Punjenje","returning":"Vraća se","paused":"Pauzirano","idle":"Mirovanje","error":"Greška","progress":"Napredak","zone":"Zona"},"sv":{"name":"Robotgräsklippare","battery":"Batteri","area":"Yta","time":"Klipper","next":"Nästa start","status":"Status","blade":"Kniv","rain":"Regn","start":"Klipp","pause":"Paus","dock":"Docka","mowing":"Klipper","docked":"Dockad","charging":"Laddar","returning":"Återvänder","paused":"Pausad","idle":"Inaktiv","error":"Fel","progress":"Förlopp","zone":"Zon"},"tr":{"name":"Robot çim biçme","battery":"Pil","area":"Alan","time":"Biçme","next":"Sonraki başlatma","status":"Durum","blade":"Bıçak","rain":"Yağmur","start":"Biç","pause":"Duraklat","dock":"İstasyona dön","mowing":"Biçiyor","docked":"İstasyonda","charging":"Şarj oluyor","returning":"Dönüyor","paused":"Duraklatıldı","idle":"Boşta","error":"Hata","progress":"İlerleme","zone":"Bölge"},"uk":{"name":"Робот-газонокосарка","battery":"Батарея","area":"Площа","time":"Кошення","next":"Наступний запуск","status":"Стан","blade":"Ніж","rain":"Дощ","start":"Косити","pause":"Пауза","dock":"На базу","mowing":"Кошення","docked":"На базі","charging":"Заряджається","returning":"Повертається","paused":"На паузі","idle":"Очікування","error":"Помилка","progress":"Прогрес","zone":"Зона"}};
+const I18N_MOW = {"en":{"leaving":"Leaving dock","unknown":"Unknown","unavailable":"Unavailable","name":"Robot mower","battery":"Battery","area":"Area","time":"Mowing","next":"Next start","status":"Status","blade":"Blade","rain":"Rain","start":"Mow","pause":"Pause","dock":"Dock","mowing":"Mowing","docked":"Docked","charging":"Charging","returning":"Returning","paused":"Paused","idle":"Idle","error":"Error","progress":"Progress","zone":"Zone"},"cs":{"leaving":"Odjíždí ze stanice","unknown":"Neznámé","unavailable":"Nedostupné","name":"Robotická sekačka","battery":"Baterie","area":"Plocha","time":"Sečení","next":"Další start","status":"Stav","blade":"Nůž","rain":"Déšť","start":"Sekat","pause":"Pauza","dock":"Do stanice","mowing":"Seče","docked":"Ve stanici","charging":"Nabíjí se","returning":"Vrací se","paused":"Pozastaveno","idle":"Nečinná","error":"Chyba","progress":"Průběh","zone":"Zóna"},"da":{"leaving":"Forlader stationen","unknown":"Ukendt","unavailable":"Utilgængelig","name":"Robotplæneklipper","battery":"Batteri","area":"Areal","time":"Klipning","next":"Næste start","status":"Status","blade":"Kniv","rain":"Regn","start":"Klip","pause":"Pause","dock":"Dock","mowing":"Klipper","docked":"I ladestation","charging":"Oplader","returning":"Vender hjem","paused":"På pause","idle":"Inaktiv","error":"Fejl","progress":"Fremskridt","zone":"Zone"},"de":{"leaving":"Verlässt die Ladestation","unknown":"Unbekannt","unavailable":"Nicht verfügbar","name":"Mähroboter","battery":"Akku","area":"Fläche","time":"Mähzeit","next":"Nächster Start","status":"Status","blade":"Messer","rain":"Regen","start":"Mähen","pause":"Pause","dock":"Station","mowing":"Mäht","docked":"In der Station","charging":"Lädt","returning":"Kehrt zurück","paused":"Pausiert","idle":"Inaktiv","error":"Fehler","progress":"Fortschritt","zone":"Zone"},"es":{"leaving":"Saliendo de la base","unknown":"Desconocido","unavailable":"No disponible","name":"Robot cortacésped","battery":"Batería","area":"Superficie","time":"Cortando","next":"Próximo inicio","status":"Estado","blade":"Cuchilla","rain":"Lluvia","start":"Cortar","pause":"Pausa","dock":"Base","mowing":"Cortando","docked":"En la base","charging":"Cargando","returning":"Volviendo","paused":"En pausa","idle":"Inactivo","error":"Error","progress":"Progreso","zone":"Zona"},"fr":{"leaving":"Départ de la station","unknown":"Inconnu","unavailable":"Indisponible","name":"Robot tondeuse","battery":"Batterie","area":"Surface","time":"Tonte","next":"Prochain départ","status":"Statut","blade":"Lame","rain":"Pluie","start":"Tondre","pause":"Pause","dock":"Base","mowing":"Tonte","docked":"À la base","charging":"En charge","returning":"Retour base","paused":"En pause","idle":"Inactif","error":"Erreur","progress":"Progression","zone":"Zone"},"hu":{"leaving":"Elhagyja a dokkolót","unknown":"Ismeretlen","unavailable":"Nem elérhető","name":"Robotfűnyíró","battery":"Akkumulátor","area":"Terület","time":"Nyírás","next":"Következő indítás","status":"Állapot","blade":"Penge","rain":"Eső","start":"Nyírás","pause":"Szünet","dock":"Dokkolás","mowing":"Nyírás","docked":"Dokkolva","charging":"Töltés","returning":"Visszatérés","paused":"Szüneteltetve","idle":"Tétlen","error":"Hiba","progress":"Haladás","zone":"Zóna"},"it":{"leaving":"Uscita dalla base","unknown":"Sconosciuto","unavailable":"Non disponibile","name":"Robot tagliaerba","battery":"Batteria","area":"Superficie","time":"Taglio","next":"Prossimo avvio","status":"Stato","blade":"Lama","rain":"Pioggia","start":"Taglia","pause":"Pausa","dock":"Base","mowing":"Taglio in corso","docked":"Alla base","charging":"In carica","returning":"Ritorno alla base","paused":"In pausa","idle":"Inattivo","error":"Errore","progress":"Avanzamento","zone":"Zona"},"nb":{"leaving":"Forlater ladestasjonen","unknown":"Ukjent","unavailable":"Utilgjengelig","name":"Robotgressklipper","battery":"Batteri","area":"Areal","time":"Klipping","next":"Neste start","status":"Status","blade":"Kniver","rain":"Regn","start":"Klipp","pause":"Pause","dock":"Til lader","mowing":"Klipper","docked":"I laderen","charging":"Lader","returning":"På vei hjem","paused":"Pause","idle":"Inaktiv","error":"Feil","progress":"Fremdrift","zone":"Sone"},"nl":{"leaving":"Verlaat laadstation","unknown":"Onbekend","unavailable":"Niet beschikbaar","name":"Robotmaaier","battery":"Batterij","area":"Oppervlakte","time":"Maaitijd","next":"Volgende start","status":"Status","blade":"Mes","rain":"Regen","start":"Maaien","pause":"Pauze","dock":"Naar basis","mowing":"Aan het maaien","docked":"In basis","charging":"Laden","returning":"Keert terug","paused":"Gepauzeerd","idle":"Inactief","error":"Fout","progress":"Voortgang","zone":"Zone"},"pl":{"leaving":"Opuszcza stację","unknown":"Nieznany","unavailable":"Niedostępny","name":"Robot koszący","battery":"Bateria","area":"Powierzchnia","time":"Koszenie","next":"Następny start","status":"Status","blade":"Nóż","rain":"Deszcz","start":"Koś","pause":"Pauza","dock":"Stacja","mowing":"Koszenie","docked":"W stacji","charging":"Ładowanie","returning":"Powrót","paused":"Wstrzymano","idle":"Bezczynny","error":"Błąd","progress":"Postęp","zone":"Strefa"},"pt-BR":{"leaving":"Saindo da base","unknown":"Desconhecido","unavailable":"Indisponível","name":"Robô cortador de grama","battery":"Bateria","area":"Área","time":"Cortando grama","next":"Próximo início","status":"Estado","blade":"Lâmina","rain":"Chuva","start":"Cortar grama","pause":"Pausa","dock":"Base","mowing":"Cortando grama","docked":"Na base","charging":"Carregando","returning":"Retornando","paused":"Em pausa","idle":"Inativo","error":"Erro","progress":"Progresso","zone":"Zona"},"pt-PT":{"leaving":"A sair da base","unknown":"Desconhecido","unavailable":"Indisponível","name":"Robô corta-relva","battery":"Bateria","area":"Área","time":"A cortar relva","next":"Próximo início","status":"Estado","blade":"Lâmina","rain":"Chuva","start":"Cortar relva","pause":"Pausa","dock":"Base","mowing":"A cortar relva","docked":"Na base","charging":"A carregar","returning":"A regressar","paused":"Em pausa","idle":"Inativo","error":"Erro","progress":"Progresso","zone":"Zona"},"ro":{"leaving":"Părăsește stația","unknown":"Necunoscut","unavailable":"Indisponibil","name":"Robot de tuns iarba","battery":"Baterie","area":"Suprafață","time":"Cosire","next":"Următoarea pornire","status":"Stare","blade":"Lamă","rain":"Ploaie","start":"Cosește","pause":"Pauză","dock":"Bază","mowing":"Cosește","docked":"La bază","charging":"Se încarcă","returning":"Revine la bază","paused":"În pauză","idle":"Inactiv","error":"Eroare","progress":"Progres","zone":"Zonă"},"ru":{"leaving":"Выезд со станции","unknown":"Неизвестно","unavailable":"Недоступно","name":"Робот-газонокосилка","battery":"Батарея","area":"Площадь","time":"Стрижка","next":"Следующий запуск","status":"Статус","blade":"Нож","rain":"Дождь","start":"Косить","pause":"Пауза","dock":"На базу","mowing":"Стрижка","docked":"На базе","charging":"Зарядка","returning":"Возврат","paused":"Пауза","idle":"Простой","error":"Ошибка","progress":"Прогресс","zone":"Зона"},"sr":{"leaving":"Напушта станицу","unknown":"Непознато","unavailable":"Недоступно","name":"Робот косилица","battery":"Батерија","area":"Површина","time":"Кошење","next":"Следећи почетак","status":"Статус","blade":"Сечиво","rain":"Киша","start":"Коси","pause":"Пауза","dock":"На станицу","mowing":"Кошење","docked":"На станици","charging":"Пуњење","returning":"Враћа се","paused":"Паузирано","idle":"Мировање","error":"Грешка","progress":"Напредак","zone":"Зона"},"sr-Latn":{"leaving":"Napušta stanicu","unknown":"Nepoznato","unavailable":"Nedostupno","name":"Robot kosilica","battery":"Baterija","area":"Površina","time":"Košenje","next":"Sledeći početak","status":"Status","blade":"Sečivo","rain":"Kiša","start":"Kosi","pause":"Pauza","dock":"Na stanicu","mowing":"Košenje","docked":"Na stanici","charging":"Punjenje","returning":"Vraća se","paused":"Pauzirano","idle":"Mirovanje","error":"Greška","progress":"Napredak","zone":"Zona"},"sv":{"leaving":"Lämnar laddstationen","unknown":"Okänd","unavailable":"Otillgänglig","name":"Robotgräsklippare","battery":"Batteri","area":"Yta","time":"Klipper","next":"Nästa start","status":"Status","blade":"Kniv","rain":"Regn","start":"Klipp","pause":"Paus","dock":"Docka","mowing":"Klipper","docked":"Dockad","charging":"Laddar","returning":"Återvänder","paused":"Pausad","idle":"Inaktiv","error":"Fel","progress":"Förlopp","zone":"Zon"},"tr":{"leaving":"İstasyondan ayrılıyor","unknown":"Bilinmiyor","unavailable":"Kullanılamıyor","name":"Robot çim biçme","battery":"Pil","area":"Alan","time":"Biçme","next":"Sonraki başlatma","status":"Durum","blade":"Bıçak","rain":"Yağmur","start":"Biç","pause":"Duraklat","dock":"İstasyona dön","mowing":"Biçiyor","docked":"İstasyonda","charging":"Şarj oluyor","returning":"Dönüyor","paused":"Duraklatıldı","idle":"Boşta","error":"Hata","progress":"İlerleme","zone":"Bölge"},"uk":{"leaving":"Виїзд зі станції","unknown":"Невідомо","unavailable":"Недоступно","name":"Робот-газонокосарка","battery":"Батарея","area":"Площа","time":"Кошення","next":"Наступний запуск","status":"Стан","blade":"Ніж","rain":"Дощ","start":"Косити","pause":"Пауза","dock":"На базу","mowing":"Кошення","docked":"На базі","charging":"Заряджається","returning":"Повертається","paused":"На паузі","idle":"Очікування","error":"Помилка","progress":"Прогрес","zone":"Зона"}};
 // Modèles en photo détourée (option model) : img 640 x 498, disc = disque de la roue remis à plat, tyre / ring = tracés du pneu et de l'anneau lumineux
 const MODELS_MOW = {
   navimow_i105: {"img": window.__acImg("robot-mower",0), "disc": window.__acImg("robot-mower",1), "tyre": "M155 213L144 218L140 222L141 228L137 232L130 231L119 238L117 244L119 258L114 268L107 272L105 283L110 290L110 318L107 323L108 329L114 337L122 364L120 373L123 380L130 385L145 413L145 420L149 426L156 428L176 451L177 459L182 464L192 464L208 475L213 484L222 489L234 483L241 483L247 491L254 493L268 488L269 482L278 480L281 483L294 475L295 472L295 459L292 451L289 450L289 445L299 445L302 439L300 396L303 387L300 385L299 375L288 342L287 330L284 329L284 324L267 291L260 282L259 278L245 259L232 247L227 239L216 232L208 224L195 224L193 216L190 214L178 217L177 212L174 211L170 212L170 217L160 218Z", "ring": "M157.8 152.4L164.9 164.6L172.0 171.4L179.1 175.3L214.7 190.4L221.8 193.4L229.0 195.4L236.1 196.6L243.2 197.8L250.3 198.4L257.4 199.0L264.5 199.6L271.7 199.6L278.8 199.3L285.9 199.0L293.0 198.4L300.1 197.8L307.2 196.6L314.4 195.4L321.5 193.7L328.6 191.9L335.7 189.5L342.8 187.1L350.0 184.2L357.1 180.3L364.2 176.2L371.3 170.2L378.4 162.5"}, // Segway Navimow i105 / i105E (#1072)
 };
 const modelOf = (c) => { const m = String(c.model || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^segway_/, ''); return MODELS_MOW[m] || MODELS_MOW[m.replace(/e$/, '')] || null; };
+// Top views. The two pairs share a chassis. Keep the body fixed and animate only the surrounding cues.
+const AUTOMOWERS = new Map([
+  ['husqvarna_405x', '405X'], ['husqvarna_415x', '415X'],
+  ['husqvarna_430x_nera', '430X NERA'], ['husqvarna_450x_nera', '450X NERA'],
+]);
+function automowerModel(c) {
+  if (String(c.image || '').trim()) return null;
+  return AUTOMOWERS.get(String(c.model || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^husqvarna_automower_/, 'husqvarna_'));
+}
+
+function automowerArt(model, compact, rain) {
+  const nera = model.endsWith('NERA');
+  const pair = (shape) => shape + `<g transform="translate(180 0) scale(-1 1)">${shape}</g>`;
+  const gradient = (name, colours, vertical = false) => `<linearGradient id="am-${name}" x2="${vertical ? 0 : 1}" y2="${vertical ? 1 : 0}">
+    ${colours.map((c, i) => `<stop offset="${i / (colours.length - 1)}" stop-color="#${c}"/>`).join('')}</linearGradient>`;
+  const shell = nera
+    ? 'M90 6 Q41 6 21 13 Q14 16 12 30 L30 80 Q32 91 18 101 Q7 112 6 146 L6 174 Q7 191 27 198 L67 210 Q90 215 113 210 L153 198 Q173 191 174 174 L174 146 Q173 112 162 101 Q148 91 150 80 L168 30 Q166 16 159 13 Q139 6 90 6Z'
+    : 'M90 7 C45 7 22 11 16 31 L14 61 Q14 78 24 92 Q30 101 20 115 C9 128 10 164 17 181 Q23 198 54 206 Q90 216 126 206 Q157 198 163 181 C170 164 171 128 160 115 Q150 101 156 92 Q166 78 166 61 L164 31 C158 11 135 7 90 7Z';
+  const side = nera ? `
+    <path fill="url(#am-fender)" d="M14 29 Q15 14 30 13 L66 9 L60 68 Q57 86 71 102 L62 158 L51 191 Q5 188 10 153 Q11 115 30 105 L46 83 L47 59 L29 90 Q34 80 14 29Z"/>
+    <path fill="url(#am-recess)" d="M30 88 L54 32 L45 88 L19 105 Q29 99 30 88Z"/>
+    <path fill="url(#am-plate)" stroke="#3b3c3e" d="M17 29 L20 19 Q24 15 40 15 L42 31 L19 34Z"/>
+    <path fill="none" stroke="#99999a" d="M16 121 Q13 145 31 155 L52 162 L61 142"/>
+    <path fill="#252628" d="M8 157 Q17 177 56 181 L53 196 Q10 192 8 170Z"/>
+    <path class="am-lamp" d="M10 158 Q14 174 55 179 L54 184 Q9 179 10 158Z"/>`
+    : `
+    <path fill="url(#am-fender)" d="M17 52 Q15 18 46 16 L61 18 L60 48 Q53 57 56 134 L60 170 Q20 154 18 136 Q14 122 28 112 Q34 104 29 93 L18 80Z"/>
+    <path fill="url(#am-recess)" d="M22 34 Q25 21 49 21 L59 22 L48 39 Q38 60 27 87 L19 71 L22 57 L27 53Z"/>
+    <path fill="#ababac" opacity=".7" d="M47 35 Q41 46 30 75 L36 40 L51 25Z"/>
+    <path fill="url(#am-recess)" d="M18 131 Q21 121 31 108 L49 112 L60 168 L47 143 Q36 131 18 131Z"/>
+    <path fill="none" stroke="#48494b" stroke-width="5" d="M15 153 Q15 189 51 197"/>
+    <path class="am-lamp" d="M16 162 Q21 188 55 193 L55 196 Q18 190 16 162Z"/>`;
+  const roof = nera ? `
+    <path fill="#242528" d="M63 8 L117 8 L109 70 Q90 74 71 70Z"/>
+    <path fill="url(#am-panel)" d="M69 13 H111 L105 65 H75Z"/>
+    <rect x="75" y="30" width="30" height="32" rx="4" fill="#111416"/>
+    <circle cx="90" cy="32" r="9" fill="#101112" stroke="#ccc" stroke-width="1.4"/>
+    <circle cx="90" cy="31" r="6.5" fill="url(#am-plate)" stroke="#16171a"/>
+    <path fill="url(#am-plate)" stroke="#353638" d="M61 61 L119 61 L110 106 Q108 111 103 111 H77 Q72 111 70 106Z"/>
+    <path fill="#535456" stroke="#262729" d="M68 116 H112 L117 133 H63Z"/>`
+    : `
+    <path fill="#111214" d="M64 17 H116 L119 86 Q118 112 111 130 Q90 143 69 130 Q62 112 61 86Z"/>
+    <path fill="url(#am-panel)" stroke="#222" d="M65 37 L115 37 L117 81 Q117 105 109 125 Q90 134 71 125 Q63 105 63 81Z"/>
+    <path fill="url(#am-plate)" d="M65 91 L72 111 Q90 120 108 111 L115 91 L109 123 Q90 132 71 123Z"/>
+    <text x="90" y="86" text-anchor="middle" font-size="6.7" fill="#e7e8e8">Husqvarna</text>`;
+  const y = nera ? 14 : 24;
+  const badge = nera ? 121 : 95;
+  return `<svg id="svg" viewBox="${compact ? '21 -6 198 147' : '0 -6 240 147'}" role="img" aria-label="Husqvarna Automower ${model}">
+    <defs>
+      ${gradient('shell',['38393b','555659','77787b','606164','4f5053','38393b'])}
+      ${gradient('panel',['353638','555659','414244','303133'])}
+      ${gradient('fender',['464749','838487','616265','424346'])}
+      ${gradient('recess',['252628','37383a','696a6c'])}
+      ${gradient('plate',['898a8c','626366','505154'],true)}
+      ${gradient('stop',['ff6354','ed3024','a81810'],true)}
+      <radialGradient id="am-shadow"><stop offset=".6" stop-opacity=".32"/><stop offset="1" stop-opacity="0"/></radialGradient>
+    </defs>
+    <g transform="translate(66 0) scale(.6)" font-family="Arial,sans-serif">
+      <ellipse cx="90" cy="116" rx="105" ry="116" fill="url(#am-shadow)"/>
+      ${pair(`<rect x="10" y="30" width="33" height="81" rx="11" fill="#18191a"/>
+        <path class="am-tyre" d="M17 38 V103" fill="none" stroke="#404144" stroke-width="11" stroke-dasharray="4 6"/>
+        ${Array.from({length: 7}, (_, i) => `<path class="am-grass" stroke="${['#5a9949','#9bbf58','#88af5b'][i%3]}" stroke-width="2.4" stroke-linecap="round" d="M${5-i%3*7} ${108+i*10} l-4 -5" style="animation-delay:-${i*.13}s"/>`).join('')}`)}
+      <path d="${shell}" transform="translate(0 4)" fill="#191a1c" stroke="#1b1c1d" stroke-width="4"/>
+      <path d="${shell}" fill="url(#am-shell)" stroke="#323335" stroke-width="2"/>
+      ${pair(side)}
+      ${roof}
+      <rect x="71" y="${y-6}" width="38" height="12" rx="3.5" fill="url(#am-stop)" stroke="#661810"/>
+      <text x="90" y="${y+2.4}" font-weight="bold" fill="#a32319" text-anchor="middle" font-size="7">STOP</text>
+      <g transform="translate(90 ${badge})" fill="#f4f4f5" text-anchor="middle" font-style="italic" font-weight="bold">
+        <text font-size="7" letter-spacing="1">auto</text><text font-size="7" y="5.5">mower</text>
+        <text font-size="4.7" y="11">${model}</text>
+      </g>
+      <path d="M54 199 L63 148 Q65 143 72 143 H108 Q115 143 117 148 L126 199 L111 208 H69Z" fill="url(#am-panel)" stroke="#292a2b"/>
+      ${pair(`<path d="M64 153 L60 191 L69 187 L70 158Z" fill="#303132" stroke="#858688"/><path d="M62 164 L61 176" stroke="#ed9e6c" stroke-width="2"/>`)}
+      <path d="M73 177 H107 L103 196 H77Z" fill="url(#am-recess)"/>
+      <g transform="translate(90 162)" fill="none" stroke="#e6e6e6" stroke-width="2.5">
+        <rect x="-10" y="-7" width="20" height="16" rx="6"/><path d="M-8 -6 V-10 M0 -7 V-11 M8 -6 V-10 M-4 -4 V6 M4 -4 V6 M-4 1 H4"/>
+      </g>
+      <path class="am-edge" d="${shell}" fill="none" stroke-width="3"/>
+    </g>
+    <g class="rain">${rain}</g>
+    <g transform="translate(189 19)" fill="none" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+      <path class="am-home" stroke="#3695ef" d="M-9 0 L0 -8 L9 0 M-6 -2 V7 H6 V-2"/>
+      <path class="am-charge" fill="#ffb900" d="M1 -10 L-7 2 H-1 L-3 10 L7 -3 H1Z"/>
+      <path class="am-pause" stroke="#f59e17" stroke-width="4" d="M-4 -6 V6 M4 -6 V6"/>
+      <path class="am-leave" stroke="#28a56c" d="M0 -8 V8 M-6 2 L0 8 L6 2"/>
+      <path class="am-alert" stroke="#ed4946" d="M0 -8 L9 8 H-9Z M0 -2 V1 M0 5 v.1"/>
+      <path class="am-away" stroke="#9499a1" d="M-7 -7 L7 7 M-7 7 L7 -7"/>
+    </g>
+    <g class="am-battery" transform="translate(175 108)" fill="none" stroke="currentColor">
+      <rect width="27" height="12" rx="2.5" stroke-width="1.5"/><path d="M30 4 V8" stroke-width="2"/>
+      <rect class="am-level" x="2" y="2" height="8" rx="1" stroke="none"/>
+    </g>
+  </svg>`;
+}
+
+
 const NO_ERR = /^(|none|no[ _]?error|ok|normal|0|unknown|unavailable)$/i;
 // Langue de Home Assistant (no / nn → nb), utilisée quand `language` n'est pas configuré
 const lang = (h, cfg) => window.applianceLang(I18N_MOW, cfg, h);
@@ -43,7 +140,9 @@ class ApplianceRobotMowerCard extends HTMLElement {
         { name: 'entity', required: true, selector: { entity: { domain: ['lawn_mower', 'vacuum'] } } },
         { name: 'name', selector: { text: {} } },
         { name: 'model', selector: { select: { mode: 'dropdown', options: [
-          { value: 'default', label: window.applianceEditorLabel('bulb_model_drawing') }, { value: 'navimow_i105', label: 'Segway Navimow i105 / i105E (photo)' }] } } },
+          { value: 'default', label: window.applianceEditorLabel('bulb_model_drawing') }, { value: 'navimow_i105', label: 'Segway Navimow i105 / i105E (photo)' },
+          ...Array.from(AUTOMOWERS, ([value, model]) => ({ value, label: 'Husqvarna Automower ' + model })),
+        ] } } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },
@@ -56,6 +155,8 @@ class ApplianceRobotMowerCard extends HTMLElement {
         { name: 'entity_blade', selector: { entity: { domain: 'sensor' } } },
         { name: 'entity_rain', selector: { entity: { domain: ['binary_sensor', 'sensor'] } } },
         { name: 'entity_status', selector: { entity: { domain: 'sensor' } } },
+        { name: 'entity_charging', selector: { entity: { domain: 'binary_sensor' } } },
+        { name: 'entity_leaving', selector: { entity: { domain: 'binary_sensor' } } },
         { name: 'entity_progress', selector: { entity: { domain: 'sensor' } } },
         { name: 'entity_zone', selector: { entity: { domain: ['sensor', 'select', 'input_select'] } } },
         { name: 'entity_error', selector: { entity: { domain: 'sensor' } } },
@@ -76,7 +177,7 @@ class ApplianceRobotMowerCard extends HTMLElement {
       ],
       computeHelper: (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help') : undefined),
       computeLabel: (s) => {
-        const own = { entity_progress: 'progress', entity_zone: 'zone' }[s.name];
+        const own = { entity_progress: 'progress', entity_zone: 'zone', entity_charging: 'charging', entity_leaving: 'leaving' }[s.name];
         return own ? (I18N_MOW[lang()] || I18N_MOW.en)[own] || I18N_MOW.en[own] : window.applianceEditorLabel(s.name === 'model' ? 'mini_pc_model' : s.name);
       },
     };
@@ -134,19 +235,25 @@ class ApplianceRobotMowerCard extends HTMLElement {
   _update() {
     if (!this._built || !this._hass) return;
     const c = this._config, r = this.shadowRoot, e = this._st(c.entity);
-    if (!e) return;
-    const a = e.attributes || {};
+    const am = automowerModel(c);
+    if (!e && !am) return;
+    const a = e?.attributes || {};
     const status = String((this._st(c.entity_status) || {}).state || a.status || '').toLowerCase();
-    let st = e.state === 'cleaning' ? 'mowing' : e.state;
-    if (!['mowing', 'docked', 'returning', 'paused', 'idle', 'error'].includes(st)) st = 'idle';
-    if (st === 'docked' && /charg/.test(status)) st = 'charging';
+    let st = e?.state === 'cleaning' ? 'mowing' : e?.state || 'unavailable';
+    const offline = am && ['unavailable', 'unknown'].includes(st);
+    if (!offline && !['mowing', 'docked', 'returning', 'paused', 'idle', 'error'].includes(st)) st = 'idle';
+    // Automower Connect groups charging with docked and leaving the station with mowing.
+    if (st === 'docked' && (c.entity_charging ? this._st(c.entity_charging)?.state === 'on' : /charg/.test(status))) st = 'charging';
+    const leaving = st === 'mowing' && this._st(c.entity_leaving)?.state === 'on';
     // entity_error (#1072) : texte de l'erreur ; « none » = pas d'erreur. La tonte ou le retour en cours reste affiché, avec le badge
-    const errS = this._st(c.entity_error), errTxt = errS && !NO_ERR.test(String(errS.state).trim()) ? this._txt(c.entity_error) : '';
+    const errS = !offline && this._st(c.entity_error), errTxt = errS && !NO_ERR.test(String(errS.state).trim()) ? this._txt(c.entity_error) : '';
     if (errTxt && !['mowing', 'returning'].includes(st)) st = 'error';
     const rainS = this._st(c.entity_rain);
     const raining = !!rainS && (rainS.state === 'on' || /rain|pluie|wet/i.test(rainS.state));
 
-    r.getElementById('svg').setAttribute('class', `${st}${st === 'charging' ? ' docked' : ''}${raining ? ' raining' : ''}${!c.image && modelOf(c) ? ' photo' : ''}`);
+    const svg = r.getElementById('svg');
+    const drawingState = am && leaving ? 'leaving' : st;
+    svg.setAttribute('class', `${drawingState}${am ? ' automower' : ''}${st === 'charging' ? ' docked' : ''}${raining ? ' raining' : ''}${!c.image && modelOf(c) ? ' photo' : ''}`);
     r.getElementById('card').classList.toggle('error', st === 'error' || !!errTxt);
     r.getElementById('err').textContent = errTxt || (st === 'error' ? (a.error || this._t('error')) : '');
 
@@ -155,6 +262,15 @@ class ApplianceRobotMowerCard extends HTMLElement {
     r.getElementById('btns').style.display = c.show_buttons ? '' : 'none';
 
     const batt = this._num(c.entity_battery) ?? (a.battery_level ?? null);
+    if (am) {
+      const pct = batt == null || batt === '' ? NaN : Number(batt);
+      svg.querySelector('.am-battery').style.display = !offline && c.show_battery && Number.isFinite(pct) ? '' : 'none';
+      if (Number.isFinite(pct)) {
+        const level = svg.querySelector('.am-level');
+        level.setAttribute('width', 23 * Math.min(100, Math.max(0, pct)) / 100);
+        level.setAttribute('fill', pct < 20 ? '#ef4444' : pct < 40 ? '#f59e0b' : '#39ad70');
+      }
+    }
     const area = this._num(c.entity_area), time = this._minutes(c.entity_time), blade = this._num(c.entity_blade);
     // Prochain départ : timestamp → "ven. 14:30", sinon texte brut
     let next = null; const ns = this._st(c.entity_next_start);
@@ -163,7 +279,8 @@ class ApplianceRobotMowerCard extends HTMLElement {
       next = isNaN(d) ? ns.state : d.toLocaleString(window.applianceLocale(c, this._hass, true).replace(/^en$/, 'en-GB'), { weekday: 'short', hour: '2-digit', minute: '2-digit' });
     }
     const it = [], compact = c.layout === 'compact';
-    const stTxt = raining && st !== 'mowing' ? `${this._t(st)} · ${this._t('rain')}` : this._t(st);
+    const stateLabel = this._t(leaving ? 'leaving' : st);
+    const stTxt = raining && st !== 'mowing' ? `${stateLabel} · ${this._t('rain')}` : stateLabel;
     if (compact) { r.getElementById('card').dataset.st = st; r.getElementById('cst').textContent = stTxt; }
     if (c.show_battery) it.push([this._l('battery'), batt === null ? '—' : `${Math.round(batt)} %`, c.entity_battery || c.entity]);
     if (c.show_status && !compact) it.push([this._l('status'), stTxt, c.entity_status || c.entity]);
@@ -227,7 +344,8 @@ class ApplianceRobotMowerSoloCard extends ApplianceRobotMowerCard {
     const compact = this._config.layout === 'compact', img = String(this._config.image || '').trim();
     // option image : la photo de l'utilisateur remplace le dessin (mêmes classes d'état pour l'atténuer à l'arrêt)
     const mod = img ? null : modelOf(this._config);
-    const art = mod ? this._photo(mod, compact, rain) : img ? `<svg viewBox="${compact ? '0 0 120 140' : '0 0 240 132'}" id="svg"><image class="uimg" href="${esc(img)}" width="${compact ? 120 : 240}" height="${compact ? 140 : 132}" preserveAspectRatio="xMidYMid meet"/></svg>` : `
+    const am = automowerModel(this._config);
+    const art = am ? automowerArt(am, compact, rain) : mod ? this._photo(mod, compact, rain) : img ? `<svg viewBox="${compact ? '0 0 120 140' : '0 0 240 132'}" id="svg"><image class="uimg" href="${esc(img)}" width="${compact ? 120 : 240}" height="${compact ? 140 : 132}" preserveAspectRatio="xMidYMid meet"/></svg>` : `
       <svg viewBox="${compact ? '30 0 196 132' : '0 0 240 132'}" id="svg">
         <defs><linearGradient id="shell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f7f8"/><stop offset="1" stop-color="#b8bec4"/></linearGradient></defs>
         <g class="rain">${rain}</g>
@@ -270,6 +388,25 @@ class ApplianceRobotMowerSoloCard extends ApplianceRobotMowerCard {
       .ico { opacity:0; transition:opacity .4s; }
       .charging .bolt, .docked .bolt { opacity:1; animation:breathe 1.6s ease-in-out infinite; }
       .returning .home { opacity:1; animation:hop 1s ease-in-out infinite; } .paused .pz { opacity:1; }
+      /* Automower: state cues outside the fixed shell and on its light strips. */
+      .automower .am-tyre, .automower .am-grass { animation:none; }
+      .automower .am-grass, .automower .am-edge { opacity:0; }
+      .automower .am-lamp { fill:#a5a6a9; }
+      .automower.mowing .am-tyre, .automower.leaving .am-tyre, .automower.returning .am-tyre { animation:tread .38s linear infinite; }
+      .automower.mowing .am-grass { opacity:1; animation:scatter 1s ease-out infinite; }
+      .automower.mowing .am-lamp, .automower.leaving .am-lamp, .automower.returning .am-lamp { fill:#edfcff; filter:drop-shadow(0 0 3px #99deff); }
+      .automower .am-home, .automower .am-charge, .automower .am-pause, .automower .am-leave, .automower .am-alert, .automower .am-away { display:none; }
+      .automower.docked:not(.charging) .am-home, .automower.returning .am-home, .automower.charging .am-charge,
+      .automower.paused .am-pause, .automower.leaving .am-leave, .automower.error .am-alert,
+      .automower.unavailable .am-away, .automower.unknown .am-away { display:inline; }
+      .automower.returning .am-home, .automower.leaving .am-leave { animation:hop 1s ease-in-out infinite; }
+      .automower.charging .am-charge, .automower.charging .am-level { animation:breathe 1.6s ease-in-out infinite; }
+      .automower.error .am-edge, .error .automower.mowing .am-edge, .error .automower.returning .am-edge { opacity:1; stroke:#ef4444; animation:blink 1s infinite; }
+      .automower.unavailable, .automower.unknown { opacity:.52; }
+      .automower .am-battery { color:var(--secondary-text-color,#777); }
+      @keyframes tread { to { stroke-dashoffset:10; } }
+      @keyframes scatter { 0% { opacity:0; transform:translate(8px,10px) } 24% { opacity:1 } 100% { opacity:0; transform:translate(-15px,-28px) } }
+      @media (prefers-reduced-motion:reduce) { #svg.automower * { animation:none !important; } }
       /* modèle en photo */
       .photo .body { transform-box:fill-box; transform-origin:50% 90%; } .photo.mowing .body { animation:pbounce .18s ease-in-out infinite alternate; }
       .wh { transform-origin:0 0; animation:pspin 2.2s linear infinite paused; } .mowing .wh, .returning .wh { animation-play-state:running; }

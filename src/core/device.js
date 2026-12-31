@@ -179,8 +179,10 @@ const deviceRules = (kind) => {
 const deviceStale = (r, hass) => !!r && !!hass && ((r.wait && !!hass.entities) || (!!r.reg && (r.reg !== hass.entities || r.dev !== hass.devices || r.miss.some((i) => hass.states[i]))));
 // cards with their own file: their rules are in the class (static deviceRules), so they load with the card.
 // "_" lists the options entity_<name> that use the shared search of that name. setConfig receives the completed config
-const dvOwn = (cls) => {
-  const { _, ...r } = (cls && cls.deviceRules) || {};
+const dvOwn = (cls, cfg) => {
+  const spec = cls && cls.deviceRules;
+  // A card with several modes can use a different set of sensors for each one.
+  const { _, ...r } = (typeof spec === "function" ? spec(cfg) : spec) || {};
   return _ || Object.keys(r).length ? { ...Object.fromEntries((_ || "").split(" ").filter(Boolean).map((k) => ["entity_" + k, "$" + k])), ...r } : null;
 };
 window.applianceDeviceWrap = (tag, cls) => {
@@ -191,16 +193,17 @@ window.applianceDeviceWrap = (tag, cls) => {
   while (o && !(d = Object.getOwnPropertyDescriptor(o, "hass"))) o = Object.getPrototypeOf(o);
   if (!d || !d.set) return;
   const setConfig = P.setConfig, form = cls.getConfigForm;
+  const rulesFor = typeof cls.deviceRules === "function" ? (c) => dvOwn(cls, c) : () => rules;
   P._dvWrapped = true;
   if (form) cls.getConfigForm = function () { return deviceForm(form.call(this), rules); };
   P.setConfig = function (c) {
     if (this._dvOn) return setConfig.call(this, c); // a card that extends another one: already completed
-    this._dvIn = c; this._dv = deviceFill(rules, c, this._hass || dvPage()); this._dvOn = true;
+    this._dvIn = c; this._dv = deviceFill(rulesFor(c), c, this._hass || dvPage()); this._dvOn = true;
     try { setConfig.call(this, this._dv.cfg); } finally { this._dvOn = false; }
   };
   Object.defineProperty(P, "hass", { ...d, set(h) {
     if (deviceStale(this._dv, h)) {
-      const n = deviceFill(rules, this._dvIn, h), same = JSON.stringify(n.cfg) === JSON.stringify(this._dv.cfg);
+      const n = deviceFill(rulesFor(this._dvIn), this._dvIn, h), same = JSON.stringify(n.cfg) === JSON.stringify(this._dv.cfg);
       this._dv = n;
       if (!same) { this._dvOn = true; try { setConfig.call(this, n.cfg); } finally { this._dvOn = false; } }
     }

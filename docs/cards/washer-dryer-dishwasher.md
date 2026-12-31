@@ -159,6 +159,154 @@ power: sensor.washer_plug_power
 door: binary_sensor.washer_door
 ```
 
+### LG Series 5 AI, ezDispense (washer)
+
+`model: lg_series5` replaces the generic drawing of the washer card with an LG Series 5 AI front loader with ezDispense: white body, full-width black panel with the drawer, the dial and the touch display, and a large rimless black glass door. The light in the drum is on while it works, and the sign of the step stands on the dark ring of the door. `model: lg_series5_white` has a white panel and `model: lg_series5_black` is the same front in LG's matte black (a dark brushed charcoal), both without the two ezDispense marks on the display. All three are drawings. The drum, water, foam, display, LEDs, phases and door behave like the generic drawing. There is only a front view: `view: side` is ignored.
+
+```yaml
+type: custom:appliance-washer-card
+name: Washing machine
+model: lg_series5
+entity: sensor.washing_machine_current_status      # LG ThinQ integration
+remaining: sensor.washing_machine_remaining_time
+door: binary_sensor.washing_machine_door           # optional: your own contact sensor
+```
+
+Laundry is drawn in the drum from the moment the load is weighed until the machine is switched off, and with a delayed start. The drum is empty when the machine is off, just switched on or protecting itself from frost, unless `unload_entity` is on (see [Laundry to hang out](#laundry-to-hang-out--dishes-to-put-away-unload_entity)). This is **worked out from the cycle**: the washer has no sensor for the load.
+
+### LG laundry range (washer, washer-dryer, dryer, Styler)
+
+With an LG drawing the line under the title ("Ends at …", "Door open", the reason of an error) has its place in every state, and so have the progress bar and the tiles that come and go. No state moves the drawing or changes the height of the card. A long text is cut off with "…" and shows whole on hover.
+
+`model` draws the machine, `finish` its colour. A colour that LG does not sell for that model gives the first one of its list.
+
+| Card | `model` | `finish` |
+|---|---|---|
+| Washer | `lg_series5`, `lg_series5_white`, `lg_series5_black` | (in the model) |
+| Washer | `lg_16kg` (650 x 950 mm) | `white` |
+| Washer | `lg_series9` | `black`, `platinum_black` |
+| Washer | `lg_series4` | `black` |
+| Washer | `lg_series7` | `black`, `silver` |
+| Washer | `lg_series3` | `white`, `black`, `white_ez` |
+| Washer | `lg_series2` | `onyx`, `grey` |
+| Washer | `lg_washtower` (the lower half works) | `black`, `white_24`, `green_beige`, `white`, `green`, `graphite_steel`, `black_steel`, `red` |
+| Washer | `lg_mini` (the small washer under another one) | `black_steel`, `graphite_steel` |
+| Washer-dryer | `lg_series10` | `black`, `white` |
+| Washer-dryer | `lg_series7` | `black`, `white`, `platinum_black` |
+| Washer-dryer | `lg_series3` | `white` |
+| Washer-dryer | `lg_series2` | `onyx` |
+| Washer-dryer | `lg_washcombo` (27 in, North America) | `black_steel`, `graphite_steel` |
+| Washer-dryer | `lg_series5_white`, `lg_series5_black` | (in the model) |
+| Dryer | `lg_series7` | `black`, `platinum_black` |
+| Dryer | `lg_series5` | `white` |
+| Dryer | `lg_series4` | `grey`, `white` |
+| Dryer | `lg_series2` | `onyx`, `grey`, `white` |
+| Dryer | `lg_washtower` (the upper half works) | as the washer |
+| Dryer | `lg_styler` (3 hangers) | `black`, `white`, `mirror`, `espresso` |
+| Dryer | `lg_styler5` (5 hangers) | `mirror`, `beige` |
+
+LG sells some series with two fronts. The number on the label of the machine tells which one you have:
+
+| Machine | `model` | `finish` |
+|---|---|---|
+| F4Y913BCTA1, Series 9 washer with a metal dial and printed programme names | `lg_series9` | `platinum_black` |
+| FWY916BBTN1, Series 7 washer-dryer, the same dial | `lg_series7` | `platinum_black` |
+| FDV1110B, Series 7 dryer, the same dial | `lg_series7` | `platinum_black` |
+| F4Y509WWLA1, Series 3 washer with a white dial and ezDispense | `lg_series3` | `white_ez` |
+| F0Z8016TWC, 16 kg washer | `lg_16kg` | `white` |
+
+```yaml
+type: custom:appliance-dryer-card
+name: Styler
+model: lg_styler
+finish: mirror
+entity: sensor.styler_current_status
+notification: event.styler_notification
+```
+
+A WashTower is two devices in Home Assistant: use one card for the washer and one for the dryer. The half that belongs to the card is lit and shows its time in the round display; the other one is drawn closed and dark, because the card does not know its state. `black`, `white_24` and `green_beige` are the 24 in model sold in Europe, the other colours are the 27 in one.
+
+The door of a Styler is not see-through in real life. In the drawing it turns to smoked glass while the Styler works, so that you see the clothes, the steam and the water tanks.
+
+The dot beside the status is red for an error, as on the LG kitchen cards.
+
+These drawings show every state by itself, even with `animations: false`: a large symbol on the door when nothing runs (standby, paused, finished, error and its reason…), a small one on the door ring for the step of the cycle, and round lamps for the options that are on. The machine keeps the same size and place in every state.
+
+Fridges, dishwashers, ovens and the other kitchen appliances: see [LG kitchen range](lg-kitchen.md).
+
+What is drawn and what is not: [LG range](lg-range.md).
+
+![LG laundry range: Series 5, 7 and 9, WashCombo, dryer, WashTower, Styler and Mini](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/lg-laundry.webp)
+
+![LG Series 5 washer: off, weighing, washing, rinsing, spinning, paused, finished, door open, delay set, error, unknown, unavailable](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/lg-washer-states.webp)
+
+### LG ThinQ states (washer, washer-dryer)
+
+With the current status sensor of the [LG ThinQ](https://www.home-assistant.io/integrations/lg_thinq/) integration as `entity`, every state has its own text and picture, with any drawing of the card. The lit ezDispense marks, the steam, the snowflake and the empty drum are only in the LG drawings.
+
+| State | Picture |
+|---|---|
+| `power_off`, `initial` | Still, empty drum (`initial`: switched on, nothing started) |
+| `reserved` | Delayed start: still, laundry in the drum, end time with `delayed_end` |
+| `detecting` | Weighing the load: the drum rocks slowly |
+| `detergent_amount`, `dispensing` | The first LED and the ezDispense marks pulse, faster and with a little water for `dispensing` |
+| `soaking` | Water, almost still |
+| `prewash`, `running` | Washing |
+| `rinsing`, `rinse_hold`, `add_drain` | Rinsing; still, water in the drum; the water goes down |
+| `spinning` | Fast drum |
+| `steam_softening`, `refreshing` | Steam, slow drum |
+| `drying`, `cool_down` | The drum turns |
+| `pause` | Stopped in the step it was in (washing if the card did not see it) |
+| `end` | Finished |
+| `error` | *Error* in red on the display, with the reason if `error` is set |
+| `frozen_prevent_initial`, `frozen_prevent_running`, `frozen_prevent_pause` | Frost protection: snowflake |
+
+- `error`: the *Error* event entity of the integration. Its last reason (water supply, out-of-balance load…) is shown in the words of Home Assistant, only while the status is `error`. With `door_open_error` the door opens in the drawing. A text `sensor` works too.
+- `delayed_end`: the *Delayed end* sensor, shown as *Ends at* under the status with a delayed start.
+- `door`: LG ThinQ has no door sensor for a washer, so use your own contact sensor.
+- `state_labels` also accepts the LG states as keys (`detecting: Sensing`).
+
+With a `model` that starts with `lg_`, on the washer, washer-dryer and dryer cards, the card also reads:
+
+- the other words of the same sensor: `power_on`, `standby`, `sleep`, `lock`, `cancel`, `diagnosis`, `fota` (update), `setdate` (remote in use), `display_loadsize`, `checking_turbidity`, `softening`, `sterilize`, `night_dry`, `preheat`, `shoes_module`, `wrinkle_care`, `smart_grid_run`, `power_fail` and so on;
+- `error` and `delayed_end` for a dryer too, with a symbol for the reason of the error;
+- `notification`: the *Notification* event entity. Its text and a lamp are shown for one hour;
+- `remote_start`: the *Remote start* binary sensor, shown as a lamp.
+
+### SmartThinQ LGE Sensors
+
+The community integration [SmartThinQ LGE Sensors](https://github.com/ollo69/ha-smartthinq-sensors) has one main sensor, on or off, and gives the step in its attributes. Use that sensor as `entity` with an LG `model`: the card reads `run_state` and `error_message`, opens the door with `door_open`, and shows a lamp for each option that is on (`door_lock`, `child_lock`, `remote_start`, `detergent_low`, `softener_low`, `turbo_wash`, `steam`, `pre_wash`, `medic_rinse`, `crease_care`, `night_dry`, `self_clean` and so on). `run_state` is read in English; in another language, a word the card does not know is read as with any other machine.
+
+Values that are not states (cycles, tub clean count, spin speed, water temperature, course) go in `extra_tiles`.
+
+```yaml
+type: custom:appliance-washer-card
+name: Washing machine
+model: lg_series7
+finish: silver
+entity: sensor.washing_machine
+```
+
+The other entities go in `extra_tiles`:
+
+```yaml
+type: custom:appliance-washer-card
+name: Washing machine
+model: lg_series5
+entity: sensor.washing_machine_current_status
+remaining: sensor.washing_machine_remaining_time
+energy: sensor.washing_machine_energy_today
+delayed_end: sensor.washing_machine_delayed_end
+error: event.washing_machine_error
+extra_tiles:
+  - entity: binary_sensor.washing_machine_remote_start
+    name: Remote start
+    icon: mdi:remote
+  - entity: sensor.washing_machine_cycles
+    name: Cycles
+    icon: mdi:counter
+```
+
 ### Phase sensor
 
 Some integrations (WashData for example) have three separate sensors: the state, the program and the current phase. Give the last one to `phase` (washer, dryer, washer-dryer and dishwasher cards, also in the visual editor):

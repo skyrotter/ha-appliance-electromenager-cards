@@ -1,5 +1,16 @@
 {
   "common": {
+    "wm_weighing": "Weighing the load",
+    "wm_detergent": "Measuring detergent",
+    "wm_draining": "Draining",
+    "wm_rinse_hold": "Rinse hold",
+    "f_delayed_end": "Delayed end",
+    "f_notification": "Notification event",
+    "f_remote_start": "Remote start",
+    "f_lamps": "Function lamps (LG: entities to show as symbols)",
+    "f_zone_5": "Centre zone",
+    "f_zone_state": "State of zone",
+    "f_compartment": "Kimchi fridge, compartment",
     "unload_washer": "Laundry to hang out",
     "unload_dryer": "Laundry to take out",
     "unload_washer_dryer": "Laundry to take out",
@@ -139,6 +150,16 @@
     "defrost": "Defrosting",
     "f_hvac": "Mode without climate entity",
     "screen_on": "On",
+    "screen_dark": "Screen off",
+    "buffering": "Loading",
+    "out_tv": "TV speaker",
+    "out_ext": "External speaker",
+    "out_opt": "Optical output",
+    "out_line": "Line out",
+    "out_phones": "Headphones",
+    "out_bar": "Soundbar",
+    "out_phone": "Phone",
+    "f_screen_switch": "Screen state (binary sensor, switch…; on = screen on)",
     "lights": "Lights only",
     "f_light": "Light entity (optional)",
     "brewing": "Brewing",
@@ -308,6 +329,7 @@
     "cooling": "Cooling",
     "door_open": "Door open",
     "unavailable": "Unavailable",
+    "unknown": "Unknown",
     "too_warm": "Too warm",
     "too_cold": "Too cold",
     "ph_wash": "Washing",
@@ -809,6 +831,9 @@
     "emptying": "Emptying"
   },
   "robot_mower": {
+    "leaving": "Leaving dock",
+    "unknown": "Unknown",
+    "unavailable": "Unavailable",
     "name": "Robot mower",
     "battery": "Battery",
     "area": "Area",
@@ -1155,7 +1180,7 @@
     "show_soil": "Show the soil moisture",
     "show_pump": "Show the pump",
     "extra_tiles": "Extra tiles (list: entity, name, icon)",
-    "extra_controls": "Extra controls (list: entity, name, icon, visible, confirm)",
+    "extra_controls": "Extra controls (list: entity, name, icon, control, visible, confirm)",
     "extra_controls_collapsed": "Fold the extra controls into a \"Settings\" line",
     "animations": "Animations",
     "battery_low": "Low battery (%)",
@@ -2042,7 +2067,8 @@
     "finish_oak": "Oak",
     "finish_gray": "Gray",
     "finish_black": "Black",
-    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (photo)"
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (photo)",
+    "outdoor_mode": "Outdoor mode"
   },
   "light": {
     "white_warm": "Warm white",
@@ -2327,7 +2353,13 @@
     "previous": "Previous period",
     "fan_mode": "Fan mode",
     "preset_mode": "Preset",
-    "valve": "Valve"
+    "valve": "Valve",
+    "out_name": "Outside",
+    "out_frost": "Frost",
+    "out_cold": "Cold",
+    "out_mild": "Mild",
+    "out_warm": "Warm",
+    "out_hot": "Very hot"
   },
   "mailbox": {
     "name": "Mailbox",
@@ -3133,7 +3165,17 @@
     "music": "Music mode",
     "power": "Power",
     "energy": "Energy",
-    "diy_scene": "DIY scene"
+    "diy_scene": "DIY scene",
+    "color": "Colour",
+    "nebula": "Nebula",
+    "stars": "Stars",
+    "sound": "Background sound",
+    "track": "Choose a sound",
+    "volume": "Volume",
+    "all_zones": "All",
+    "zone": "Zone",
+    "zones": "Colour zones (7 at most)",
+    "show_color": "Show the colour button"
   },
   "perfume_diffuser": {
     "name": "Perfume diffuser",
@@ -3706,6 +3748,10 @@
     "st_paused": "Paused",
     "st_on": "On",
     "st_off": "Off",
+    "st_idle": "Idle",
+    "st_standby": "Standby",
+    "st_unknown": "Unknown",
+    "st_buffering": "Loading",
     "st_unavailable": "Unavailable",
     "on": "On",
     "off": "Off",
@@ -4040,7 +4086,9 @@
         "red": "Red bin",
         "purple": "Purple bin",
         "burgundy": "Burgundy bin",
-        "lime": "Lime green bin"
+        "lime": "Lime green bin",
+        "orange": "Orange bin",
+        "pink": "Pink bin"
       },
       "bag": {
         "grey": "Grey bag",
@@ -4052,7 +4100,9 @@
         "red": "Red bag",
         "purple": "Purple bag",
         "burgundy": "Burgundy bag",
-        "lime": "Lime green bag"
+        "lime": "Lime green bag",
+        "orange": "Orange bag",
+        "pink": "Pink bag"
       },
       "bulky": "Bulky waste",
       "hazardous": "Hazardous waste",
@@ -4108,7 +4158,8 @@
         "full_color": "Fully coloured bin",
         "language": "Language",
         "entity_out": "“Bin is out” entity",
-        "out_state": "State meaning “out” (default: on)"
+        "out_state": "State meaning “out” (default: on)",
+        "body_color": "Body colour"
       },
       "helpers": {
         "entity": "Sensor, calendar or input_datetime giving the next pickup. Leave empty to use the schedule below.",
@@ -4127,7 +4178,11 @@
           "wheelie_bin": "Wheelie bin",
           "bag": "Rubbish bag",
           "bulky": "Bulky waste",
-          "hazardous": "Hazardous waste"
+          "hazardous": "Hazardous waste",
+          "uk_bin": "UK wheelie bin (240 l)",
+          "uk_bin_slim": "UK wheelie bin, slim (140 l)",
+          "food_caddy": "Food caddy",
+          "recycling_box": "Recycling box"
         },
         "weeks": {
           "all": "Every week",

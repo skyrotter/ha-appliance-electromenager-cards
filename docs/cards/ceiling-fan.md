@@ -17,4 +17,6 @@ show_controls: true               # buttons, see below
 With a **`fan` entity** the card shows **buttons** (`show_controls`, default on; only those the entity supports): **power**, **speed 1 / 2 / 3** (sets 33 / 67 / 100 %) and the **direction** (summer: air blown down, winter: air drawn up, `fan.set_direction`). The speed and direction buttons are disabled while the fan is off.
 
 
+**LG**: `model: lg_…` draws the LG Dual Wing ceiling fan, with every state of LG ThinQ and SmartThinQ: see [LG water heaters, heat pump, water purifier, ceiling fan and plants](lg-home.md).
+
 [← All cards](../../README.md#the-cards)

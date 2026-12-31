@@ -39,7 +39,7 @@ const KINDS = {};
 // sans entity / unload_entity réglés, on prend ceux de l'appareil de la prise (power, switch, energy). autonotify: false pour ne pas les chercher.
 const AUTONOTIFY_KINDS = ["washer", "dryer", "washer_dryer", "dishwasher"];
 const AUTONOTIFY = { entity: ["binary_sensor", "running"], unload_entity: ["switch", "to_unload"] };
-const autonotifyFill = (kind, cfg, hass) => {
+const autonotifyFill = (kind, cfg, hass, input) => {
   const reg = hass && hass.entities;
   if (!AUTONOTIFY_KINDS.includes(kind) || cfg.autonotify === false || !reg || Object.keys(AUTONOTIFY).every((k) => cfg[k])) return cfg;
   const dev = ["power", "switch", "energy", "entity"].map((k) => typeof cfg[k] === "string" && reg[cfg[k]] && reg[cfg[k]].device_id).find(Boolean);
@@ -55,7 +55,8 @@ const autonotifyFill = (kind, cfg, hass) => {
     if (hit.length === 1) mine = an.filter((e) => e.device_id === hit[0]);
   }
   for (const [k, [dom, key]] of Object.entries(AUTONOTIFY)) {
-    if (cfg[k]) continue;
+    // Discovery removes disabled fields from the effective config. Do not add them back.
+    if (cfg[k] || (dvIds(input).length && (input[k] === false || input[k] === null))) continue;
     const e = mine.find((x) => x.translation_key === key && String(x.entity_id).startsWith(dom + "."));
     if (e) out[k] = e.entity_id;
   }
@@ -99,12 +100,12 @@ class ApplianceCardBase extends HTMLElement {
       if (this._hass && this._config) this._update(true);
     }, { once: true });
     // multiprise : les prises commandées (outlets) suffisent, sans entité globale (ex. Lidl TS011F, un switch par prise)
-    if (!dvIds(config).length && !["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1"].some((f) => config[f]) && !(Array.isArray(config.outlets) && config.outlets.some((i) => typeof i === "string" && i)) && !basketList(config).length) {
+    if (!dvIds(config).length && !["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5"].some((f) => config[f]) && !(Array.isArray(config.outlets) && config.outlets.some((i) => typeof i === "string" && i)) && !basketList(config).length) {
       throw new Error(tr(undefined, "err_need_entity"));
     }
     this._cfgIn = { ...config };
     this._dv = deviceFill(deviceRules(this.constructor.kind), this._cfgIn, this._hass || dvPage());
-    this._config = autonotifyFill(this.constructor.kind, this._dv.cfg, this._hass);
+    this._config = autonotifyFill(this.constructor.kind, this._dv.cfg, this._hass, this._cfgIn);
     this._anSig = this._hass && this._hass.entities; this._anDev = this._hass && this._hass.devices;
     // options des lectures d'historique changées : on oublie ce qui a été lu (dernier cycle, durée de référence, période, durée d'utilisation)
     // et les lectures encore en cours pour l'ancienne config sont ignorées (jeton _fetchTok)
@@ -135,7 +136,7 @@ class ApplianceCardBase extends HTMLElement {
     if (this._cfgIn && hass && (stale || hass.entities !== this._anSig || hass.devices !== this._anDev)) {
       this._anSig = hass.entities; this._anDev = hass.devices;
       if (stale) this._dv = deviceFill(deviceRules(this._kind), this._cfgIn, hass);
-      const nc = autonotifyFill(this._kind, this._dv.cfg, hass);
+      const nc = autonotifyFill(this._kind, this._dv.cfg, hass, this._cfgIn);
       if (nc.entity !== this._config.entity || nc.unload_entity !== this._config.unload_entity || (stale && JSON.stringify(nc) !== JSON.stringify(this._config))) { this.setConfig(this._cfgIn); return; }
     }
     if (this._config) this._update(false);
@@ -203,14 +204,15 @@ class ApplianceCardBase extends HTMLElement {
 
   _ids() {
     const c = this._config;
-    return ["entity", "error", "status_2", "temperature_2", "target_temperature_2", "remaining_2", "power", "power_factor", "current", "voltage", "power_solar", "energy_solar", "energy", "cost", "remaining", "progress", "program", "phase", "door", "switch",
-      "switch_low", "switch_high", "direction", "pressure", "runtime_total", "switch_ph_plus", "switch_ph_minus", "switch_electrolysis", "switch_heat_pump", "switch_shower", "presence", "entity_focus", "entity_activity", "entity_presence", "low_water", "water_level", "steam", "incline", "power_level", "pellet_level", "ph", "orp", "dose_interval", "dose_timer", "dose_volume", "dose_time", "pressure", "tds", "salt", "chlorine", "runtime", "usage_time", "speed", "bed_temperature", "humidity", "light", "keg_level", "pouring", "battery_level", "zone2_temperature", "zone_1", "zone_2", "zone_3", "zone_4", "mode", "window", "temperature", "target_temperature", "freezer_temperature", "flex_temperature", "freezer_door", "target_humidity", "tank_full", "fan_speed", "clean_water", "dirty_water", "hot_water_level", "hot_water_volume", "outlet_temperature", "pm25", "filter",
+    return ["entity", "error", "delayed_end", "remote_start", "notification", "status_2", "temperature_2", "target_temperature_2", "remaining_2", "power", "power_factor", "current", "voltage", "power_solar", "energy_solar", "energy", "cost", "remaining", "progress", "program", "phase", "door", "switch",
+      "switch_low", "switch_high", "direction", "pressure", "runtime_total", "switch_ph_plus", "switch_ph_minus", "switch_electrolysis", "switch_heat_pump", "switch_shower", "presence", "entity_focus", "entity_activity", "entity_presence", "low_water", "water_level", "steam", "incline", "power_level", "pellet_level", "ph", "orp", "dose_interval", "dose_timer", "dose_volume", "dose_time", "pressure", "tds", "salt", "chlorine", "runtime", "usage_time", "speed", "bed_temperature", "humidity", "light", "keg_level", "pouring", "battery_level", "zone2_temperature", "zone_1", "zone_2", "zone_3", "zone_4", "zone_5", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5", "compartment_1", "compartment_2", "compartment_3", "compartment_4", "mode", "window", "temperature", "target_temperature", "freezer_temperature", "flex_temperature", "freezer_door", "target_humidity", "tank_full", "fan_speed", "clean_water", "dirty_water", "hot_water_level", "hot_water_volume", "outlet_temperature", "pm25", "filter",
       // autres entités lues à l'affichage (tuiles de séance, projecteur, encres, message d'imprimante, compteur, boutons, soleil, prix du kWh)
-      "cadence", "distance", "heart_rate", "calories", "lamp_hours", "picture_mode", "ink_black", "ink_cyan", "ink_magenta", "ink_yellow", "ink_color",
+      "cadence", "distance", "heart_rate", "calories", "lamp_hours", "picture_mode", "screen_switch", "ink_black", "ink_cyan", "ink_magenta", "ink_yellow", "ink_color",
       "status_message", "counter", "button_on", "button_off", "sun_entity", "unload_entity", "leak", "projector", "current_layer", "total_layers"].map((k) => c[k])
       .concat(this._kind === "solar" && !c.sun_entity ? ["sun.sun"] : []).concat(priceEntity(c.price_per_kwh) ? [priceEntity(c.price_per_kwh)] : []).concat(typeof c.tank_volume === "string" ? [c.tank_volume] : []).filter(Boolean).concat(this._nozzles()).concat(this._amsIds()).concat(this._kind === "printer_3d" ? p3Ids(c) : []).concat(Array.isArray(c.outlets) ? c.outlets.filter((i) => typeof i === "string" && i) : [])
       .concat(this._kind === "air_fryer" ? basketIds(c) : [])
       .concat(typeof c.ambilight === "string" && c.ambilight ? [c.ambilight] : [])
+      .concat([].concat(c.lamps || []).filter((i) => typeof i === "string" && i))
       .concat(typeof c.ring_light === "string" && c.ring_light ? [c.ring_light] : [])
       .concat(Array.isArray(c.images) ? c.images.map((i) => i && typeof i.entity === "string" && i.entity).filter(Boolean) : [])
       .concat(Array.isArray(c.extra_tiles) ? c.extra_tiles.map((it) => (typeof it === "string" ? it : it && typeof it.entity === "string" ? it.entity : null)).filter(Boolean) : [])
@@ -232,7 +234,7 @@ class ApplianceCardBase extends HTMLElement {
   // fixe 120 × 140 (clim, récepteur AV : appareils larges et plats). Sans animation, on ne mesure que l'appareil ; effets en cours
   // (air de la clim, ondes sonores…), la zone s'agrandit pour les contenir. Option autofit: false pour revenir au format fixe.
   _fit(fxOn) {
-    const sel = AUTOFIT[this._kind];
+    const sel = AUTOFIT[this._kind] || (this._kind === "tv" && this._lg ? ".lgfit" : ""); // LG televisions: as wide as the card
     if (!sel || this._config.autofit === false || this._config.layout === "split") return;
     const il = this.shadowRoot && this.shadowRoot.querySelector(".illus"), sv = il && il.querySelector("svg");
     if (!sv) return;
@@ -244,12 +246,13 @@ class ApplianceCardBase extends HTMLElement {
         return u ? { x1: Math.min(u.x1, r.x), y1: Math.min(u.y1, r.y), x2: Math.max(u.x2, r.x + r.width), y2: Math.max(u.y2, r.y + r.height) } : { x1: r.x, y1: r.y, x2: r.x + r.width, y2: r.y + r.height };
       }, null);
       const kids = [...sv.children].filter((el) => el.tagName.toLowerCase() !== "defs");
-      const body = union(kids.filter((el) => !el.matches(sel))), all = union(kids);
+      const fixed = sv.querySelector(".lgfit"); // LG air conditioners: one frame for every state
+      const body = union(fixed ? [fixed] : kids.filter((el) => !el.matches(sel))), all = fixed ? body : union(kids);
       if (!body || !all || all.x2 - all.x1 < 4 || all.y2 - all.y1 < 4) return;
       this._fitBox = { body, all };
     }
     // Xbox Series X and S stand upright: one frame for every state, so that the console keeps its size when it is switched off
-    const u = fxOn || (this._kind === "xbox_one" && xsModel(this._config)) ? this._fitBox.all : this._fitBox.body, bw = u.x2 - u.x1, bh = u.y2 - u.y1, pad = Math.max(bw, bh) * 0.06;
+    const u = fxOn || (this._kind === "xbox_one" && xsModel(this._config)) ? this._fitBox.all : this._fitBox.body, bw = u.x2 - u.x1, bh = u.y2 - u.y1, pad = sv.querySelector(".lgfit") ? 0 : Math.max(bw, bh) * 0.06;
     const w = bw + 2 * pad, h = bh + 2 * pad;
     sv.setAttribute("viewBox", `${(u.x1 - pad).toFixed(1)} ${(u.y1 - pad).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`);
     il.style.aspectRatio = `${w.toFixed(1)} / ${h.toFixed(1)}`;
@@ -258,7 +261,8 @@ class ApplianceCardBase extends HTMLElement {
   _build() {
     if (!this.shadowRoot) this.attachShadow({ mode: "open" });
     const id = `ac${++SEQ}`;
-    const svg = SVG[this._kind](this._config).replace(/ID-/g, `${id}-`);
+    this._lg = lgOf(this._kind, this._config); this._lgWaits = !!this._lg && !lgArt(); // LG drawings are in a file of their own (kinds/lg.js)
+    const svg = (this._lgWaits ? lgWait(this._kind, this._lg[0], this._config) : SVG[this._kind](this._config)).replace(/ID-/g, `${id}-`);
     const useAdopted = Boolean(STYLE_SHEET && "adoptedStyleSheets" in this.shadowRoot);
     if (useAdopted) {
       try { this.shadowRoot.adoptedStyleSheets = [STYLE_SHEET]; } catch (e) {}
@@ -281,6 +285,7 @@ class ApplianceCardBase extends HTMLElement {
           <div class="bar" id="bar"><div class="bar-fill" id="barfill"></div></div>
         </div>
       </ha-card>`;
+    if (this._lgWaits) this._lgLoad(); else if (this._lg) this._lgStyle();
     // progress_position: top (#994) : barre de progression entre le dessin et les tuiles (placée par card.css) ; sans effet en layout: split
     if (this._config.progress_position === "top" && this._config.layout !== "split") this.shadowRoot.querySelector(".head").after(this.shadowRoot.getElementById("bar"));
     // illustration_only: only the animated drawing, without name, status, tiles or buttons

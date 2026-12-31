@@ -110,4 +110,6 @@ entity_backup_time: sensor.thermor_electric_booster_operating_time   # s
 tank_volume: 200
 ```
 
+**LG**: `model: lg_…` draws the LG heat pump water heaters, with every state of LG ThinQ and SmartThinQ: see [LG water heaters, heat pump, water purifier, ceiling fan and plants](lg-home.md).
+
 [← All cards](../../README.md#the-cards)

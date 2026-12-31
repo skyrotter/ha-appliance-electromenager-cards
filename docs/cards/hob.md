@@ -23,4 +23,6 @@ power_factor: sensor.cooktop_power_factor   # optional: power factor (cos φ) ti
 `power_factor` is a sensor holding the power factor, either as a decimal (0.93) or in % (93 %); the tile is hidden while the power is 0. Most DIN-rail meters and CT clamps (Shelly Pro / EM, Eastron…) expose it.
 
 
+**LG**: `model` draws the LG induction hob and the top of the LG ranges, with every state of LG ThinQ: see [LG kitchen range](lg-kitchen.md).
+
 [← All cards](../../README.md#the-cards)

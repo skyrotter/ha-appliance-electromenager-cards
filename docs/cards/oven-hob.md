@@ -38,6 +38,8 @@ hob:
 
 Common options (`name`, `illustration_size`, `transparent`, `tap_action`, `hold_action`, `language`…): see [configuration.md](../configuration.md).
 
+**LG**: `model` draws the LG ranges, inside `oven:` and `hob:`, with every state of LG ThinQ: see [LG kitchen range](lg-kitchen.md).
+
 ⚠️ A hob is wired on a dedicated 20–32 A circuit, **never on a smart plug**: measure it with a DIN-rail energy meter or a CT clamp at the electrical panel.
 
 [← All cards](../../README.md#the-cards)

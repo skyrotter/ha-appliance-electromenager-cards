@@ -141,6 +141,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 @keyframes ltspin{to{transform:rotate(360deg)}}
 .spot .lit{transition-delay:var(--d,0s)}
 .noanim *{animation:none!important}
+.noanim .lit{transition:none}
 `;
 
   // ---- dessins (viewBox 0 0 200 180), gradients préfixés par la sorte pour rester uniques ----
@@ -346,6 +347,54 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
   // le masque reste dans le code (préfixe data: séparé) : le build sort les images dans dist/assets et ne les réhydrate que dans
   // les attributs src / href, pas dans la variable CSS --m qui sert de mask-image
   // à l'allumage, le diffuseur prend la couleur de l'ampoule (multiplication, le modelé reste) et une lueur claire selon la luminosité
+  // Les Signe affichent la couleur globale de l'entité, sans déduire les zones du dégradé.
+  const LAMPS = [
+    ['floor_lamp', 'hue_signe_floor', 'Philips Hue Signe Gradient Floor'],
+    ['desk_lamp', 'hue_signe_table', 'Philips Hue Signe Gradient Table'],
+    ['desk_lamp', 'hue_bloom', 'Philips Hue Bloom'],
+    ['desk_lamp', 'hue_go', 'Philips Hue Go'],
+  ].flatMap(([kind, id, label]) => (id === 'hue_go' ? ['white'] : ['black', 'white'])
+    .map((finish) => ({ kind, id, label, finish, value: id + '_' + finish })));
+
+  const hueLamp = (m) => {
+    const white = m.finish === 'white', table = m.id === 'hue_signe_table';
+    const ink = white ? '#adb4bf' : '#12141b', edge = white ? '#f8fbff' : '#555863';
+    const base = `<defs>
+      <radialGradient id="hue-falloff"><stop stop-color="var(--lc)" stop-opacity=".97"/><stop offset=".45" stop-color="var(--lc)" stop-opacity=".45"/><stop offset="1" stop-color="var(--lc)" stop-opacity="0"/></radialGradient>
+      <linearGradient id="hue-coat"><stop stop-color="${ink}"/><stop offset=".23" stop-color="${edge}"/>
+       <stop offset=".86" stop-color="${ink}"/><stop offset="1" stop-color="${edge}"/></linearGradient>
+      <linearGradient id="hue-core" x2="0" y2="1"><stop stop-color="var(--lc)"/><stop offset=".5" stop-color="color-mix(in srgb,var(--lc) 65%,white)"/><stop offset="1" stop-color="var(--lc)"/></linearGradient>
+    </defs><ellipse cx="101" cy="163" rx="59" ry="6" opacity=".32" filter="url(#ltsoft)"/>`;
+    if (m.id.startsWith('hue_signe')) {
+      const w = table ? 20 : 9, y = table ? 147 : 137, r = table ? 4 : 2, top = table ? 26 : 8;
+      return `<g class="hue-signe">${base}
+       <ellipse class="lit halo" cx="100" cy="85" rx="83" ry="92" fill="url(#hue-falloff)" style="--k:.64"/>
+       <path d="M100 160C123 171 152 160 179 171" fill="none" stroke="${ink}" stroke-width="1.4"/>
+       <path d="M${100-w} ${y}v${161-y}a${w} 4 0 0 0 ${2*w} 0V${y}Z" fill="url(#hue-coat)"/>
+       <ellipse cx="100" cy="${y}" rx="${w}" ry="4" fill="${edge}" stroke="${ink}"/>
+       <rect x="${100-r*1.5}" y="${top}" width="${r*2.5}" height="${y-top}" rx="1" fill="${ink}"/>
+       <rect x="${100-r}" y="${top}" width="${r*1.6}" height="${y-top}" fill="#d5d7db"/>
+       <rect class="lit" x="${100-r}" y="${top}" width="${r*1.6}" height="${y-top}" fill="url(#hue-core)"/>
+       <path class="lit beam lcs" d="M100 ${top}V${y}" stroke-width="11" filter="url(#ltsoft)" style="--k:.55"/></g>`;
+    }
+    const go = m.id === 'hue_go';
+    return `<g class="${go ? 'hue-go' : 'hue-bloom'}">${base}
+      <ellipse class="lit halo" cx="126" cy="77" rx="95" ry="84" fill="url(#hue-falloff)" style="--k:.78"/>
+      ${go ? '<rect x="74" y="141" width="38" height="19" rx="6" fill="#b9c3cd"/>' :
+        `<path d="M80 152Q34 169 9 157" fill="none" stroke="${ink}" stroke-width="2"/>
+         <path d="M84 119l-25 35q13 13 51 2v-26" fill="url(#hue-coat)"/>`}
+      <g transform="translate(110 92) rotate(39)">
+       <path d="M-72 0A72 70 0 0 0 72 0" fill="url(#hue-coat)" stroke="${ink}"/>
+       ${go ? '<path class="lit lcf" d="M-72 0A72 70 0 0 0 72 0"/>' : ''}
+       <ellipse rx="72" ry="32" fill="${edge}" stroke="${ink}" stroke-width="2"/>
+       <ellipse rx="68" ry="29" fill="url(#ltbezel)"/>
+       <ellipse class="lit" rx="68" ry="29" fill="url(#hue-core)"/>
+       <ellipse class="lit beam" rx="58" ry="22" fill="url(#ltfill)"/>
+       ${go ? '' : '<ellipse rx="54" ry="23" fill="none" stroke="#747a84" opacity=".34"/>'}
+       <ellipse rx="68" ry="29" fill="url(#ltglass)"/>
+      </g></g>`;
+  };
+
   const HUE = {
     hue_white: { off: window.__acImg("lights",0), mask: 'data:image/webp;base64,' + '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' },
     hue_candle: { off: window.__acImg("lights",1), mask: 'data:image/webp;base64,' + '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' },
@@ -430,11 +479,12 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
       const color = this.kind === 'color_bulb', cfgImg = String(this._c.image || '').trim(), imgOn = String(this._c.image_on || '').trim(), imgOff = String(this._c.image_off || '').trim();
       // image_on / image_off : deux photos distinctes ; la photo « allumée » apparaît en fondu selon la luminosité (l'une des deux peut retomber sur `image`)
-      const pair = !!(imgOn || imgOff), hue = !pair && !cfgImg ? HUE[String(this._c.model || '')] : null;
+      const lamp = LAMPS.find((m) => m.kind === this.kind && m.value === this._c.model);
+      const pair = !!(imgOn || imgOff), hue = !pair && !cfgImg ? (Object.hasOwn(HUE, this._c.model) && HUE[this._c.model]) : null;
       const img = pair ? (imgOff || cfgImg || imgOn) : cfgImg || (hue ? hue.off : this.kind === 'ceiling_globe' ? GLOBE_IMG : '');
       root.innerHTML = `<style>${CSS}</style><ha-card>
         <div class="head"><div class="title" id="lttitle"></div><div class="badge" id="ltbadge"></div></div>
-        <div class="stage${img && this._c.image_background !== true ? ' ph' : this.kind === 'ceiling_spot' ? ' ceil' : ''}">${img ? `<div class="uph${pair ? ' pair' : ''}${hue ? ' hue' : ''}"><div class="glow"></div>${hue ? '<div class="hw' + (hue.fil ? ' fil' : '') + '" style="--m:url(' + hue.mask + ')' + (hue.fil ? ';--f:url(' + hue.fil + ');--h:url(' + hue.halo + ')' : '') + '"><div class="hb"><i></i></div>' : ''}<img class="off" draggable="false" src="${esc(img)}" alt="${esc(this._c.name || this._t(this.kind))}">${hue ? '<div class="hl"></div><div class="hg"></div>' + (hue.fil ? '<div class="hh"></div><div class="hf"></div>' : '') + '</div>' : ''}${pair ? `<img class="on" draggable="false" src="${esc(imgOn || cfgImg || imgOff)}" alt="">` : ''}</div>` : `<svg viewBox="0 0 200 180" role="img" aria-label="${esc(this._c.name || this._t(this.kind))}">${DEFS}${SVGS[this.kind](this._c)}</svg>`}<div class="sb" id="ltsb"><input class="bs" id="ltbs" type="range" min="0" max="100" step="1"><span class="sv" id="ltsv"></span></div></div>
+        <div class="stage${img && this._c.image_background !== true ? ' ph' : this.kind === 'ceiling_spot' ? ' ceil' : ''}">${img ? `<div class="uph${pair ? ' pair' : ''}${hue ? ' hue' : ''}"><div class="glow"></div>${hue ? '<div class="hw' + (hue.fil ? ' fil' : '') + '" style="--m:url(' + hue.mask + ')' + (hue.fil ? ';--f:url(' + hue.fil + ');--h:url(' + hue.halo + ')' : '') + '"><div class="hb"><i></i></div>' : ''}<img class="off" draggable="false" src="${esc(img)}" alt="${esc(this._c.name || this._t(this.kind))}">${hue ? '<div class="hl"></div><div class="hg"></div>' + (hue.fil ? '<div class="hh"></div><div class="hf"></div>' : '') + '</div>' : ''}${pair ? `<img class="on" draggable="false" src="${esc(imgOn || cfgImg || imgOff)}" alt="">` : ''}</div>` : `<svg viewBox="0 0 200 180" role="img" aria-label="${esc(this._c.name || this._t(this.kind))}">${DEFS}${lamp ? hueLamp(lamp) : SVGS[this.kind](this._c)}</svg>`}<div class="sb" id="ltsb"><input class="bs" id="ltbs" type="range" min="0" max="100" step="1"><span class="sv" id="ltsv"></span></div></div>
         <div class="ctl" id="ltctl">
           <button data-a="on"><ha-icon icon="mdi:lightbulb-on"></ha-icon><span></span></button>
           <button data-a="color" class="hide"><ha-icon icon="mdi:palette"></ha-icon><span></span></button>
@@ -659,6 +709,11 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         { name: 'labels', selector: { object: {} } },
+        ...(LAMPS.some((m) => m.kind === this.kind) ? [{ name: 'model', selector: { select: { mode: 'dropdown', options: [
+          { value: '', label: window.applianceEditorLabel('bulb_model_drawing', this._hass) },
+          ...LAMPS.filter((m) => m.kind === this.kind).map(({ value, label, finish }) =>
+            ({ value, label: label + ' · ' + window.applianceEditorLabel('finish_' + finish, this._hass) })),
+        ] } } }] : []),
         ...(['light_bulb', 'color_bulb'].includes(this.kind) ? [{ name: 'model', selector: { select: { mode: 'dropdown', options: [['', window.applianceEditorLabel('bulb_model_drawing', this._hass)], ['hue_white', 'Philips Hue White (A60)'], ['hue_candle', 'Philips Hue White ambiance (E14)'], ['hue_color', 'Philips Hue White and color (A60)'], ['hue_gu10', 'Philips Hue GU10'], ['hue_filament', 'Philips Hue Filament globe (G125)']].map(([value, label]) => ({ value, label })) } } }] : []),
         ...(this.kind === 'color_bulb' ? [{ name: 'shape', selector: { select: { mode: 'dropdown', options: [['', window.applianceEditorLabel('bulb_shape_a60', this._hass)], ['gu10', 'GU10']].map(([value, label]) => ({ value, label })) } } }] : []),
         { name: 'image', selector: { text: {} } },
@@ -697,7 +752,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         ] },
       ];
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
-      this._form.computeLabel = (s) => window.applianceEditorLabel(s.name === 'model' ? 'bulb_model' : s.name, this._hass);
+      this._form.computeLabel = (s) => window.applianceEditorLabel(s.name === 'model' ? (['desk_lamp', 'floor_lamp'].includes(this.kind) ? 'mini_pc_model' : 'bulb_model') : s.name, this._hass);
     }
   }
 

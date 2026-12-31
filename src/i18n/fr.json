@@ -1,5 +1,16 @@
 {
   "common": {
+    "wm_weighing": "Pesée du linge",
+    "wm_detergent": "Dosage de la lessive",
+    "wm_draining": "Vidange",
+    "wm_rinse_hold": "Arrêt cuve pleine",
+    "f_delayed_end": "Fin différée",
+    "f_notification": "Événement de notification",
+    "f_remote_start": "Démarrage à distance",
+    "f_lamps": "Voyants de fonctions (LG : entités affichées en symboles)",
+    "f_zone_5": "Foyer central",
+    "f_zone_state": "État du foyer",
+    "f_compartment": "Réfrigérateur à kimchi, compartiment",
     "unload_washer": "Linge à étendre",
     "unload_dryer": "Linge à sortir",
     "unload_washer_dryer": "Linge à sortir",
@@ -139,6 +150,16 @@
     "defrost": "Dégivrage",
     "f_hvac": "Mode sans entité climate",
     "screen_on": "Allumée",
+    "screen_dark": "Écran éteint",
+    "buffering": "Chargement",
+    "out_tv": "Haut-parleur du téléviseur",
+    "out_ext": "Haut-parleur externe",
+    "out_opt": "Sortie optique",
+    "out_line": "Sortie ligne",
+    "out_phones": "Casque",
+    "out_bar": "Barre de son",
+    "out_phone": "Téléphone",
+    "f_screen_switch": "État de l'écran (capteur binaire, interrupteur… ; on = écran allumé)",
     "lights": "Éclairage",
     "f_light": "Entité d'éclairage (optionnel)",
     "brewing": "Préparation du café",
@@ -308,6 +329,7 @@
     "cooling": "Refroidit",
     "door_open": "Porte ouverte",
     "unavailable": "Indisponible",
+    "unknown": "Inconnu",
     "too_warm": "Trop chaud",
     "too_cold": "Trop froid",
     "ph_wash": "Lavage",
@@ -809,6 +831,9 @@
     "emptying": "Vidage"
   },
   "robot_mower": {
+    "leaving": "Départ de la station",
+    "unknown": "Inconnu",
+    "unavailable": "Indisponible",
     "name": "Robot tondeuse",
     "battery": "Batterie",
     "area": "Surface",
@@ -1155,7 +1180,7 @@
     "show_soil": "Afficher l'humidité du sol",
     "show_pump": "Afficher la pompe",
     "extra_tiles": "Tuiles supplémentaires (liste : entity, name, icon)",
-    "extra_controls": "Commandes supplémentaires (liste : entity, name, icon, visible, confirm)",
+    "extra_controls": "Commandes supplémentaires (liste : entity, name, icon, control, visible, confirm)",
     "extra_controls_collapsed": "Replier les commandes supplémentaires sur une ligne « Réglages »",
     "animations": "Animations",
     "battery_low": "Batterie faible (%)",
@@ -2042,7 +2067,8 @@
     "finish_oak": "Chêne",
     "finish_gray": "Gris",
     "finish_black": "Noir",
-    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (photo)"
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (photo)",
+    "outdoor_mode": "Mode extérieur"
   },
   "light": {
     "white_warm": "Blanc chaud",
@@ -2327,7 +2353,13 @@
     "previous": "Période précédente",
     "fan_mode": "Ventilation",
     "preset_mode": "Préréglage",
-    "valve": "Vanne"
+    "valve": "Vanne",
+    "out_name": "Extérieur",
+    "out_frost": "Gel",
+    "out_cold": "Froid",
+    "out_mild": "Doux",
+    "out_warm": "Chaud",
+    "out_hot": "Très chaud"
   },
   "mailbox": {
     "name": "Boîte aux lettres",
@@ -3133,7 +3165,17 @@
     "music": "Mode musique",
     "power": "Puissance",
     "energy": "Énergie",
-    "diy_scene": "Scène perso"
+    "diy_scene": "Scène perso",
+    "color": "Couleur",
+    "nebula": "Nébuleuse",
+    "stars": "Étoiles",
+    "sound": "Son d'ambiance",
+    "track": "Choisir un son",
+    "volume": "Volume",
+    "all_zones": "Tout",
+    "zone": "Zone",
+    "zones": "Zones de couleur (7 maximum)",
+    "show_color": "Afficher le bouton de couleur"
   },
   "perfume_diffuser": {
     "name": "Diffuseur de parfum",
@@ -3706,6 +3748,10 @@
     "st_paused": "En pause",
     "st_on": "Allumée",
     "st_off": "Éteinte",
+    "st_idle": "Inactif",
+    "st_standby": "Veille",
+    "st_unknown": "Inconnu",
+    "st_buffering": "Chargement",
     "st_unavailable": "Indisponible",
     "on": "Marche",
     "off": "Arrêt",
@@ -4040,7 +4086,9 @@
         "red": "Poubelle rouge",
         "purple": "Poubelle violette",
         "burgundy": "Poubelle bordeaux",
-        "lime": "Poubelle vert citron"
+        "lime": "Poubelle vert citron",
+        "orange": "Poubelle orange",
+        "pink": "Poubelle rose"
       },
       "bag": {
         "grey": "Sac gris",
@@ -4052,7 +4100,9 @@
         "red": "Sac rouge",
         "purple": "Sac violet",
         "burgundy": "Sac bordeaux",
-        "lime": "Sac vert citron"
+        "lime": "Sac vert citron",
+        "orange": "Sac orange",
+        "pink": "Sac rose"
       },
       "bulky": "Encombrants",
       "hazardous": "Déchets dangereux",
@@ -4108,7 +4158,8 @@
         "full_color": "Bac entièrement coloré",
         "language": "Langue",
         "entity_out": "Entité « poubelle sortie »",
-        "out_state": "État qui veut dire « sortie » (on par défaut)"
+        "out_state": "État qui veut dire « sortie » (on par défaut)",
+        "body_color": "Couleur du corps"
       },
       "helpers": {
         "entity": "Capteur, calendrier ou input_datetime donnant la prochaine collecte. Laisser vide pour utiliser le planning ci-dessous.",
@@ -4127,7 +4178,11 @@
           "wheelie_bin": "Conteneur à roulettes",
           "bag": "Sac poubelle",
           "bulky": "Encombrants",
-          "hazardous": "Déchets dangereux"
+          "hazardous": "Déchets dangereux",
+          "uk_bin": "Bac britannique (240 l)",
+          "uk_bin_slim": "Bac britannique étroit (140 l)",
+          "food_caddy": "Seau à biodéchets",
+          "recycling_box": "Caisse de tri"
         },
         "weeks": {
           "all": "Toutes les semaines",

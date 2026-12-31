@@ -232,6 +232,7 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
         schema: [
           { name: 'device', selector: { device: { multiple: true } } },
           { name: 'name', selector: { text: {} } },
+          ...(window.applianceLgForm ? window.applianceLgForm('air_water_heat_pump') : []),
           { name: 'labels', selector: { object: {} } },
           { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
           { name: 'transparent', selector: { boolean: {} } },
@@ -306,6 +307,7 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
         ${SVG}
         <div class="tiles" id="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
       </div></ha-card>`;
+      if (window.applianceLgArt) window.applianceLgArt(this, 'air_water_heat_pump', this._c, root.querySelector('svg')); // LG: drawing in the file of the LG models
       window.applianceBindIllus(this, root.querySelector('svg'), () => { const c = this._c; window.applianceMore(this, c.entity_status || c.entity_heat_power || c.entity_flow_temp); });
       this._root = root; this._card = root.querySelector('ha-card'); this._built = true;
     }
@@ -395,6 +397,8 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
       const zl = (n) => { const L = c.labels && c.labels['zone' + n]; return L != null && L !== '' ? String(L) : this._zt(n) === 'dhw' ? this._t('dhw') : this._t('zone' + n); };
       r.getElementById('zl1').textContent = zl(1);
       r.getElementById('zl2').textContent = zl(2);
+
+      if (this._lgOwn) this._lgOwn({ hass: this._hass, c, badge, st, flow, ret, dhw: dT, dhwSet: tu.conv(this._dhwSet(c.entity_dhw_target), this._st(c.entity_dhw_target)), run: c.entity_frequency || c.entity_power || c.entity_heat_power ? run : null });
 
       // COP : capteur si fourni, sinon puissance thermique / puissance électrique quand le compresseur tourne
       let cop = this._num(c.entity_cop);

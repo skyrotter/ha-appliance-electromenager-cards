@@ -32,6 +32,8 @@ Every value tile can be hidden with its `show_…` option, and `language: fr|en|
 - `show_consumables`
 - `show_buttons`
 
+**LG**: `model: lg_…` draws the LG robot vacuums, from above and with their station, with every state of LG ThinQ: see [LG air care and vacuums](lg-air-care.md).
+
 **Robot mower**
 
 - `entity` (`lawn_mower.*` or `vacuum.*`, required)
@@ -42,7 +44,7 @@ Every value tile can be hidden with its `show_…` option, and `language: fr|en|
 - `entity_blade` (%)
 - `entity_rain`
 - `entity_status`
-- `model`: `navimow_i105` shows an animated photo of the **Segway Navimow i105 / i105E** instead of the drawing (#1072)
+- `model`: `navimow_i105` shows an animated photo of the **Segway Navimow i105 / i105E** instead of the drawing (#1072). See also [Husqvarna Automower](#husqvarna-automower) below
 - `entity_progress` (%): progress of the mowing, hidden when the sensor is unknown
 - `entity_zone`: current zone, hidden when the sensor is unknown
 - `entity_error`: text of the error, shown in the red badge; `none` means no error
@@ -118,3 +120,29 @@ entity_area: sensor.roborock_cleaned_area
 ```
 
 [← All cards](../../README.md#the-cards)
+
+### Husqvarna Automower
+
+Select a model in the mower editor or use one of the following values for `model`.
+
+| Model | Value |
+| --- | --- |
+| Automower 405X | `husqvarna_405x` |
+| Automower 415X | `husqvarna_415x` |
+| Automower 430X NERA | `husqvarna_430x_nera` |
+| Automower 450X NERA | `husqvarna_450x_nera` |
+
+![Automower drawings and state indicators](../husqvarna-automower.webp)
+
+The top views work in both layouts. The tyres move while the mower travels. Clippings appear only when cutting. A house marks the return trip or a parked mower, a bolt indicates charging and an arrow shows departure. The battery gauge follows `entity_battery` or the mower's battery attribute. Set `show_battery: false` to hide it. A custom `image` overrides the drawing.
+
+The [Husqvarna Automower integration](https://www.home-assistant.io/integrations/husqvarna_automower/) exposes two optional binary sensors. Use `entity_charging` for **Battery charging** and `entity_leaving` for **Leaving dock**. These distinguish charging from parking and leaving the station from mowing. The card still works if you only specify the mower. Replace the example entity IDs with yours.
+
+```yaml
+type: custom:appliance-robot-mower-solo-card
+entity: lawn_mower.garden
+model: husqvarna_415x
+entity_battery: sensor.garden_battery_level
+entity_charging: binary_sensor.garden_battery_charging
+entity_leaving: binary_sensor.garden_leaving_dock
+```

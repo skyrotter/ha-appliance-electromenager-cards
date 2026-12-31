@@ -34,6 +34,7 @@ ha-card{height:100%;box-sizing:border-box;padding:12px 12px 8px;cursor:pointer;p
   --rc-hum:var(--appliance-humidity-color,#26b5c9);--rc-dry:var(--appliance-warning-color,var(--warning-color,#e8a317));--rc-trk:rgba(127,127,127,.16);--c:var(--rc-ok);--tc:var(--c)}
 ha-card:focus-visible{outline:2px solid var(--c);outline-offset:-2px}
 .warm{--c:var(--rc-heat)}.cool{--c:var(--rc-cold)}.humid{--c:var(--rc-hum)}.dry{--c:var(--rc-dry)}.alert{--c:var(--rc-alert)}.unavailable{--c:var(--disabled-text-color,#9e9e9e)}
+.cool.o-frost{--c:color-mix(in srgb,var(--rc-cold) 55%,#1a3fc4)}.warm.o-hot{--c:color-mix(in srgb,var(--rc-heat) 40%,#d32020)}
 /* halo de couleur qui « respire » selon le confort */
 .halo{position:absolute;top:-50px;right:-40px;width:150px;height:150px;border-radius:50%;pointer-events:none;
   background:radial-gradient(circle,color-mix(in srgb,var(--c) 22%,transparent),transparent 70%);animation:rcbreathe 5s ease-in-out infinite}
@@ -260,11 +261,11 @@ svg.vsc{display:block;width:calc(320px * var(--illus-scale,1));max-width:100%;he
 .vside{min-width:0;display:flex;flex-direction:column;gap:6px;justify-content:center}
 .vtiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:6px}
 .vtiles:empty{display:none}
-.vt{background:var(--ac-tile-bg,rgba(127,127,127,.09));border-radius:10px;padding:6px 9px;min-width:0;cursor:pointer}
-.vt .l{display:flex;gap:4px;align-items:center;font-size:11px;line-height:15px;color:var(--secondary-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.vt .l ha-icon{--mdc-icon-size:14px;flex:none}
-.vt .v{font-size:16px;line-height:21px;font-weight:600;color:var(--primary-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
-.vt.heat .v,.vt.heat ha-icon{color:#ff8a2a}
+.vtiles .vt{background:var(--ac-tile-bg,rgba(127,127,127,.09));border-radius:10px;padding:6px 9px;min-width:0;cursor:pointer}
+.vtiles .vt .l{display:flex;gap:4px;align-items:center;font-size:11px;line-height:15px;color:var(--secondary-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vtiles .vt .l ha-icon{--mdc-icon-size:14px;flex:none}
+.vtiles .vt .v{font-size:16px;line-height:21px;font-weight:600;color:var(--primary-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.vtiles .vt.heat .v,.vtiles .vt.heat ha-icon{color:#ff8a2a}
 .vsc .vbtn{fill:transparent;cursor:pointer;outline:none}.vsc .vbtn:focus-visible{stroke:#19c3a0;stroke-width:2}
 .vsc .vdot{fill:#19c3a0;opacity:.16;transition:opacity .3s}.vsc .vdot.on{opacity:1;filter:drop-shadow(0 0 3px #19c3a0)}
 .vsc .vtx{fill:#f2f4f3;font-family:Roboto,'Segoe UI',system-ui,sans-serif;transition:opacity .4s}
@@ -401,6 +402,8 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
   // arc de consigne du cadran Nest (270°, ouverture en bas), comme appliance-trv-card
   const NEST_ARC = (() => { const c = 199, r = 150, a0 = 135 * Math.PI / 180, a1 = 405 * Math.PI / 180, p = (a) => `${(c + r * Math.cos(a)).toFixed(1)} ${(c + r * Math.sin(a)).toFixed(1)}`; return `M${p(a0)} A${r} ${r} 0 1 1 ${p(a1)}`; })();
   const DIAL = { t0: 215, h0: 145, span: 110 };
+  // outdoor_mode (#1145) : échelle des dessins (°C) et options qui n'ont de sens que dans une pièce
+  const OUT = [-20, 45], ROOM_ONLY = ['entity_outdoor_temperature', 'entity_outdoor_temp', 'entity_outdoor_humidity', 'entity_window', 'entity_climate', 'entity_valve_position', 'entity_flow_temp', 'entity_status', 'entity_target'];
   const DEF_ICON = { double_ring: 'mdi:home-thermometer-outline' };
   // arc de cercle (degrés, 0 = droite, sens horaire)
   const arc = (cx, cy, r, a0, a1) => {
@@ -479,9 +482,9 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
       <div class="ring"><svg viewBox="0 0 64 64" aria-hidden="true"><circle class="trk" cx="32" cy="32" r="27" stroke-width="5"/>
         <circle class="arcv" id="ra" cx="32" cy="32" r="27" pathLength="100" stroke="var(--rc-hum)" stroke-width="5" transform="rotate(-90 32 32)"/></svg><div class="rv">${VT}</div></div>
       <div class="tsub"><span class="dot"></span><span id="h"></span> · <span class="chip plain" id="chip"></span></div>`,
-    thermometer: (id, tmp) => {
+    thermometer: (id, tmp, scale) => {
       // échelle -20 → 40 °C (ou °F équivalents), tube et réservoir
-      const lo = tmp.c(-20), hi = tmp.c(40), step = tmp.unit === '°F' ? 20 : 10, y0 = 22, y1 = 196;
+      const [lo, hi] = scale(-20, 40), step = tmp.unit === '°F' ? 20 : 10, y0 = 22, y1 = 196;
       const y = (v) => y1 - ((v - lo) / (hi - lo)) * (y1 - y0);
       let tk = '';
       for (let v = Math.ceil(lo / (step / 5)) * (step / 5); v <= hi + 1e-9; v += step / 5) {
@@ -520,9 +523,9 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
         <div class="c9">${RIC}<span class="name" id="name"></span>${VT}<div class="vh"><ha-icon icon="mdi:water-percent"></ha-icon><span id="h"></span></div></div></div>
       ${MM}<div class="lg9"><span><i style="background:var(--t9)"></i><span id="lt"></span></span><span><i style="background:var(--h9)"></i><span id="lh"></span></span></div>${NOTES}
       <svg class="bg9" id="bg9" viewBox="0 0 300 44" preserveAspectRatio="none" aria-hidden="true"><path class="a1" id="bgh" d=""/><path class="a2" id="bgt" d=""/><path class="l" id="bgl" d=""/></svg>`,
-    dial: (id, tmp) => {
+    dial: (id, tmp, scale) => {
       // cadran thermo-hygromètre : température sur l'arc du haut (215° → 325°), humidité sur l'arc du bas (145° → 35°)
-      const tlo = tmp.c(0), thi = tmp.c(40), tstep = tmp.unit === '°F' ? 20 : 10;
+      const [tlo, thi] = scale(0, 40), tstep = tmp.unit === '°F' ? 20 : 10;
       const aT = (v) => DIAL.t0 + ((v - tlo) / (thi - tlo)) * DIAL.span, aH = (v) => DIAL.h0 - (v / 100) * DIAL.span;
       const pt = (a, r) => [100 + r * Math.cos((a * Math.PI) / 180), 100 + r * Math.sin((a * Math.PI) / 180)];
       const line = (a, r0, r1, w) => { const [x0, y0] = pt(a, r0), [x1, y1] = pt(a, r1); return `<line x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="#3a3328" stroke-width="${w}"/>`; };
@@ -632,7 +635,12 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
 
   class ApplianceRoomClimateCard extends HTMLElement {
     // option `device` (see core/device.js)
-    static get deviceRules() {
+    static deviceRules(c) {
+      if (c?.outdoor_mode === true) return {
+        _: 'battery',
+        entity_temperature: 'sensor@temperature:outdoor_temperature|outside_temperature;$temperature',
+        entity_humidity: 'sensor@humidity:outdoor_humidity|outside_humidity|humidity_outdoor;sensor@humidity+one',
+      };
       return {
         _: 'humidity battery',
         entity_temperature: 'sensor@temperature:temperature|temp|current_temperature|inside_temperature|room_temperature!target|max|min|chip|cpu|device|set|outdoor|outside;sensor@temperature!target|chip|cpu|device|outdoor|outside+one',
@@ -661,6 +669,21 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
       // alias : entity (climate.*) = entity_climate, entity_outdoor_temp = entity_outdoor_temperature
       if (!this._c.entity_climate && /^climate\./.test(String(this._c.entity || ''))) this._c.entity_climate = this._c.entity;
       if (!this._c.entity_outdoor_temperature && this._c.entity_outdoor_temp) this._c.entity_outdoor_temperature = this._c.entity_outdoor_temp;
+      // outdoor_mode (#1145) : la carte mesure le dehors ; un capteur donné seulement comme « extérieur » devient celui de la carte
+      if (this._c.outdoor_mode === true) {
+        const o = this._c;
+        // With a device, explicit outdoor aliases also take precedence over discovered sensors.
+        const input = this._dvIn;
+        if (input?.device?.length) {
+          for (const key of ['temperature', 'humidity']) {
+            const main = 'entity_' + key, outside = 'entity_outdoor_' + key;
+            if ((input[main] === undefined || input[main] === '') && o[outside]) o[main] = o[outside];
+          }
+        } else if (!o.entity_temperature && !o.entity_humidity) {
+          o.entity_temperature = o.entity_outdoor_temperature; o.entity_humidity = o.entity_outdoor_humidity;
+        }
+        ROOM_ONLY.forEach((k) => { delete o[k]; });
+      }
       this._built = false; this._hist = null; this._histAt = 0; this._rot = 0; this._startRot();
       if (this._hass) this._render();
     }
@@ -698,6 +721,9 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
     // variant : nom du style ; « style » reste accepté (anciennes configs) quand c'est un nom de style,
     // car dans une carte picture-elements, style est l'objet CSS de positionnement de Home Assistant
     _style() { const c = this._c || {}, v = STYLES.includes(c.variant) ? c.variant : STYLES.includes(c.style) ? c.style : c.model; return STYLES.includes(v) ? v : 'standard'; }
+    _out() { return !!this._c && this._c.outdoor_mode === true; }
+    // bornes de l'échelle dessinée : celles du dehors en outdoor_mode, sinon celles du style
+    _scale(loC, hiC, tmp) { const [a, b] = this._out() ? OUT : [loC, hiC]; return [tmp.c(a), tmp.c(b)]; }
     getCardSize() { return { thermometer: 6, double_ring: 5, gradient_ring: 4, dial: 5, netatmo: 5, shelly: 4, tado_v3: 4, tado_x: 4, nest: 5, display_rect: 5, display_round: 5, vaillant_sensocomfort: 5, tile: 2 }[this._style()] || 2; }
     getGridOptions() {
       const st = this._style();
@@ -725,7 +751,7 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
     _build() {
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' }), id = `rc${++uid}`, st = this._style();
       this._unit = this._tmp().unit;
-      root.innerHTML = `<style>${CSS}</style><ha-card tabindex="0" role="button" class="st-${st}">${TPL[st](id, this._tmp())}${CLIM}</ha-card>`;
+      root.innerHTML = `<style>${CSS}</style><ha-card tabindex="0" role="button" class="st-${st}">${TPL[st](id, this._tmp(), (a, b) => this._scale(a, b, this._tmp()))}${CLIM}</ha-card>`;
       const card = root.querySelector('ha-card');
       card.addEventListener('click', () => this._tap());
       card.addEventListener('keydown', (e) => { if (e.target === card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); this._tap(); } });
@@ -823,6 +849,13 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
       else if (fin(t) && t < tMin) { cls = 'cool'; chip = 'cool'; }
       else if (fin(h) && h > hMax) { cls = 'humid'; chip = 'humid'; }
       else if (fin(h) && h < hMin) { cls = 'dry'; chip = 'dry'; }
+      // outdoor_mode : gel, froid, doux, chaud, très chaud selon la température seule (seuils en °C)
+      const o = this._out(), tOC = toC(t);
+      let band = '';
+      if (o && ok) {
+        const k = !fin(t) ? -1 : tOC <= 0 ? 0 : tOC < 10 ? 1 : tOC < 20 ? 2 : tOC < 30 ? 3 : 4;
+        cls = ['cool', 'cool', 'ok', 'warm', 'warm'][k] || 'ok'; band = ['frost', 'cold', 'mild', 'warm', 'hot'][k] || ''; chip = band && `out_${band}`;
+      }
       // alertes de seuil : priorité sur le confort
       const alerts = [];
       if (fin(t) && fin(aTMax) && t >= aTMax) alerts.push(['too_hot', aTMax, tmp.unit]);
@@ -831,10 +864,10 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
       if (fin(h) && fin(aHMin) && h <= aHMin) alerts.push(['too_dry', aHMin, ' %']);
       if (alerts.length) { cls = 'alert'; chip = alerts[0][0]; }
       // couleur de la température (thermomètre, barres, anneau) : bleu froid → vert confort → orange → rouge
-      const tcol = !fin(t) ? '#9e9e9e' : t < tMin - tmp.d(4) ? '#2f6fe0' : t < tMin ? '#4aa8e8' : t <= tMax ? '#3fbf8f' : t <= tMax + tmp.d(3) ? '#f2a33a' : '#e5482f';
+      const tcol = !fin(t) ? '#9e9e9e' : o ? { frost: '#2f6fe0', cold: '#4aa8e8', mild: '#3fbf8f', warm: '#f2a33a', hot: '#e5482f' }[band] : t < tMin - tmp.d(4) ? '#2f6fe0' : t < tMin ? '#4aa8e8' : t <= tMax ? '#3fbf8f' : t <= tMax + tmp.d(3) ? '#f2a33a' : '#e5482f';
       // point de rosée, moisissure, condensation (en °C)
       const tC = toC(t), dpC = fin(t) && fin(h) ? dewPoint(tC, h) : NaN;
-      const mold = fin(h) && h >= this._num('mold_humidity', 70);
+      const mold = !o && fin(h) && h >= this._num('mold_humidity', 70);
       const tOutC = toC(tOut);
       const cond = fin(dpC) && fin(tOutC) && tOutC < tC && dpC >= glassTemp(tC, tOutC);
       // fenêtre : capteur, sinon chute brutale (window_drop en 15 min ; 0 = désactivé)
@@ -842,7 +875,7 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
       const winOpen = !!winS && /^(on|open|opening|true)$/i.test(String(winS.state));
       const drop = this._num('window_drop', tmp.d(1.5));
       let winGuess = false, dropBy = 0;
-      if (!c.entity_window && drop > 0 && fin(t)) {
+      if (!o && !c.entity_window && drop > 0 && fin(t)) {
         const recent = sT.filter((p) => p.t >= now - 15 * 60000).map((p) => p.v);
         dropBy = recent.length ? Math.max(...recent) - t : 0;
         winGuess = dropBy >= drop;
@@ -864,7 +897,7 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
       }
       // tendance : écart avec la valeur d'il y a une heure
       const t1h = this._at(sT, now - 3600e3), trend = fin(t) && fin(t1h) ? t - t1h : NaN;
-      return { t, h, tOut, hOut, dp: fin(dpC) ? tmp.c(dpC) : NaN, cls, chip, alerts, mold, cond, winOpen, winGuess, dropBy, air, bat, batLow, trend, sT, sH, tmp, tcol, tMin, tMax, hMin, hMax, now };
+      return { band, t, h, tOut, hOut, dp: fin(dpC) ? tmp.c(dpC) : NaN, cls, chip, alerts, mold, cond, winOpen, winGuess, dropBy, air, bat, batLow, trend, sT, sH, tmp, tcol, tMin, tMax, hMin, hMax, now };
     }
 
     // écran des afficheurs numériques : température mesurée (chiffres 7 segments), consigne du thermostat lié, humidité, flamme / flocon
@@ -874,9 +907,11 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
       const off = !!ck && /^(off|unavailable|unknown)$/i.test(String(ck.cs.state));
       const shown = ck && this._pending != null ? this._pending : ck && ck.t;
       const mn = ck && fin(ck.min) ? ck.min : tmp.c(5), mx = ck && fin(ck.max) ? ck.max : tmp.c(30);
-      const f = ck && fin(shown) && mx > mn ? clamp01((shown - mn) / (mx - mn)) : 0;
-      const col = heat ? '#ff8a2a' : off ? '#6b7076' : '#2fd27a';
-      const main = fin(s.t) ? this._fmt(s.t, 1) : '--', set = ck && !off && fin(shown) ? `${this._fmt(shown, ck.step < 1 ? 1 : 0)}°` : '--';
+      // outdoor_mode : pas de consigne, l'arc suit la température mesurée
+      const o = this._out(), [oLo, oHi] = this._scale(5, 30, tmp);
+      const f = o ? (fin(s.t) ? clamp01((s.t - oLo) / (oHi - oLo)) : 0) : ck && fin(shown) && mx > mn ? clamp01((shown - mn) / (mx - mn)) : 0;
+      const col = heat ? '#ff8a2a' : o ? s.tcol : off ? '#6b7076' : '#2fd27a';
+      const main = fin(s.t) ? this._fmt(s.t, 1) : '--', set = ck && !off && fin(shown) ? `${this._fmt(shown, ck.step < 1 ? 1 : 0)}°` : o ? '' : '--';
       const hum = c.show_humidity !== false && fin(s.h) ? `${this._fmt(s.h, 0)}` : '';
       const mode = heat ? this._t('heating_now').toUpperCase() : off ? 'OFF' : '';
       const unit = String(tmp.unit || '°C').replace('°', '°');
@@ -889,7 +924,7 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
       if (rot) {
         const fk = list[(this._rot || 0) % list.length], fv = V[fk];
         const UN = { temperature: unit, setpoint: unit, humidity: '%', pressure: 'hPa', co2: 'ppm' }, LB = { temperature: this._l('temperature'), setpoint: this._l('target'), humidity: this._l('humidity'), pressure: this._l('pressure'), co2: 'CO₂' };
-        const SC = { temperature: [mn, mx], setpoint: [mn, mx], humidity: [20, 80], pressure: [980, 1040], co2: [0, 2000] };
+        const SC = { temperature: o ? [oLo, oHi] : [mn, mx], setpoint: [mn, mx], humidity: [20, 80], pressure: [980, 1040], co2: [0, 2000] };
         const fmtV = (k, v, big) => (k === 'temperature' ? this._fmt(v, big ? 1 : 0) : k === 'setpoint' ? this._fmt(v, ck && ck.step < 1 ? 1 : 0) : String(Math.round(v))).replace(/\s/g, '');
         const frac = clamp01((fv - SC[fk][0]) / (SC[fk][1] - SC[fk][0])), label = LB[fk].toUpperCase(), long = label.length > 5;
         const others = [...list.slice(list.indexOf(fk) + 1), ...list.slice(0, list.indexOf(fk))].slice(0, 2).map((k) => ({ key: k, txt: fmtV(k, V[k], false), unit: UN[k] }));
@@ -937,7 +972,7 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
           ${num7(main, 197, 140, 68, 146, 31, 9)}
           <text x="227" y="166" font-size="13" text-anchor="middle" opacity=".85">${esc(unit)}</text>
           ${heat ? FLAME(222, 185, 26, '#ff8a2a') : s.winOpen ? SNOW(222, 185, 22, '#7cc4ff') : ''}
-          <path d="M78 214a3.2 3.2 0 0 1 6.4 0v14.4a6.6 6.6 0 1 1-6.4 0Z" fill="#ffc933"/>
+          ${set ? '<path d="M78 214a3.2 3.2 0 0 1 6.4 0v14.4a6.6 6.6 0 1 1-6.4 0Z" fill="#ffc933"/>' : ''}
           <text x="94" y="243" font-size="15" font-style="italic" opacity=".92">${esc(set)}</text>
           ${hum ? `<path d="M153 224c-5 6-7 9-7 12.5a7 7 0 0 0 14 0c0-3.500-2-6.500-7-12.500Z" fill="none" stroke="#35d07a" stroke-width="2"/><text x="165" y="243" font-size="15" font-style="italic" opacity=".92">${esc(hum)}<tspan font-size="10">%</tspan></text>` : ''}</g>`;
       }
@@ -956,18 +991,19 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
       if (!fin(set) && c.entity_target) set = this._temp(c.entity_target);
       const unit = tmp.unit || '°C', d1 = ck && ck.step >= 1 ? 0 : 1;
       const hm = new Intl.DateTimeFormat(this._lang(), { hour: '2-digit', minute: '2-digit' }).format(new Date());
-      const big = fin(set) ? this._fmt(set, d1) : off ? this._climLabel(ck.cs, null, 'off') : '--';
-      const room = `${this._l('current_room_temp')}  ${fin(s.t) ? `${this._fmt(s.t, 0)}${unit}` : '--'}`;
-      const fs = Math.min(13.5, 220 / (room.length * 0.52));
+      const o = this._out(), num = fin(set) || (o && fin(s.t)); // outdoor_mode : la mesure prend la place de la consigne
+      const big = fin(set) ? this._fmt(set, d1) : num ? this._fmt(s.t) : off ? this._climLabel(ck.cs, null, 'off') : '--';
+      const room = o ? (fin(s.h) && c.show_humidity !== false ? `${this._l('humidity')}  ${this._fmt(s.h, 0)} %` : '') : `${this._l('current_room_temp')}  ${fin(s.t) ? `${this._fmt(s.t, 0)}${unit}` : '--'}`;
+      const fs = Math.min(13.5, 220 / (Math.max(1, room.length) * 0.52));
       const ico = vheat ? `<g class="vfl">${FLAME(329, 77, 20, '#ff9a3c')}</g>`
         : off ? '<g transform="translate(339 88)" fill="none" stroke="#f2f4f3" stroke-width="1.6" stroke-linecap="round"><path d="M-5 -5.5a7.5 7.5 0 1 0 10 0M0 -9v8"/></g>'
           : '<g transform="translate(339 88)" fill="none" stroke="#f2f4f3" stroke-width="1.4"><circle r="8"/><path d="M0 0V-8A8 8 0 0 0 -6.9 4Z" fill="#f2f4f3" stroke="none" opacity=".9"/></g>';
-      g.setAttribute('class', vheat ? '' : off || dead ? 'voff' : 'vstby');
+      g.setAttribute('class', vheat ? '' : (off || dead) && !o ? 'voff' : 'vstby');
       g.innerHTML = `${fin(s.tOut) && c.show_outdoor !== false ? `<text class="vtx" x="240" y="94" font-size="14">${esc(this._fmt(s.tOut, 0))}${esc(unit)}</text>` : ''}
         ${ico}${s.winOpen ? SNOW(366, 88, 15, '#7cc4ff') : ''}
         <text class="vtx" x="455" y="96" font-size="14" text-anchor="end">${esc(hm)}</text>
-        <text class="vtx" x="${fin(set) ? 336 : 343}" y="193" font-size="${fin(set) || big === '--' ? 60 : 34}" font-weight="300" text-anchor="middle">${esc(big)}</text>
-        ${fin(set) ? `<text class="vtx" x="${(336 + big.length * 15.5 + 4).toFixed(1)}" y="160" font-size="15">${esc(unit)}</text>` : ''}
+        <text class="vtx" x="${num ? 336 : 343}" y="193" font-size="${num || big === '--' ? 60 : 34}" font-weight="300" text-anchor="middle">${esc(big)}</text>
+        ${num ? `<text class="vtx" x="${(336 + big.length * 15.5 + 4).toFixed(1)}" y="160" font-size="15">${esc(unit)}</text>` : ''}
         <text class="vtx" x="343" y="246" font-size="${fs.toFixed(1)}" text-anchor="middle" xml:space="preserve">${esc(room)}</text>`;
       // bande tactile : points allumés de bas en haut selon la consigne (min_temp → max_temp du thermostat), point du haut = chauffe
       const mn = ck && fin(ck.min) ? ck.min : tmp.c(5), mx = ck && fin(ck.max) ? ck.max : tmp.c(30);
@@ -1005,16 +1041,16 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
       const html = (id, v) => { const e = $(id); if (e && e._html !== v) { e.innerHTML = v; e._html = v; } };
       const icon_ = (e, v) => { if (e && e.getAttribute('icon') !== v) e.setAttribute('icon', v); };
       const ck = c.entity_climate && this._climTarget(tmp), heat = !!ck && /^(heating|preheating)$/.test(String(ck.a.hvac_action || ''));
-      this._card.className = `st-${st} ${s.cls}${heat ? ' heating' : ''}${s.winOpen ? ' winopen' : ''}${c.animations === false ? ' noanim' : ''}${c.transparent ? ' transparent' : ''}`;
+      this._card.className = `st-${st} ${s.cls}${s.band ? ` o-${s.band}` : ''}${heat ? ' heating' : ''}${s.winOpen ? ' winopen' : ''}${c.animations === false ? ' noanim' : ''}${c.transparent ? ' transparent' : ''}`;
       this._card.style.setProperty('--tc', s.tcol);
       // couleurs personnalisées (éditeur) : variables --appliance-*, lues aussi par le pop-up
       Object.entries(COLORS).forEach(([k, v]) => { const col = cssColor(c[k]); if (col) this.style.setProperty(v, col); else this.style.removeProperty(v); });
       this._renderClimate(tmp);
-      txt('name', (Number(c.rotate_seconds) > 0 && this._rotLabel && c.rotate_title !== false && /^display_/.test(st)) ? this._rotLabel : (c.name || this._t('name')));
-      const ric = $('ric'), icon = c.icon || DEF_ICON[st];
+      txt('name', (Number(c.rotate_seconds) > 0 && this._rotLabel && c.rotate_title !== false && /^display_/.test(st)) ? this._rotLabel : (c.name || this._t(this._out() ? 'out_name' : 'name')));
+      const ric = $('ric'), icon = c.icon || (this._out() && DEF_ICON[st] ? 'mdi:thermometer' : DEF_ICON[st]);
       if (ric) { ric.hidden = !icon; if (icon) icon_(ric, icon); }
       const chip = $('chip');
-      if (chip) { chip.textContent = this._l(s.chip); chip.classList.toggle('hide', c.show_status === false); }
+      if (chip) { chip.textContent = s.chip ? this._l(s.chip) : ''; chip.classList.toggle('hide', c.show_status === false || !s.chip); }
       txt('t', fin(s.t) ? this._fmt(s.t) : fin(s.h) ? `${this._fmt(s.h, 0)}` : '--');
       txt('tu', fin(s.t) || !fin(s.h) ? tmp.unit : ' %');
       // show_humidity: false : le texte de l'humidité sous la température est masqué (le dessin du capteur reste)
@@ -1035,7 +1071,7 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
       // le point de rosée est celui de la pièce (température et humidité intérieures) : ligne à part, pour ne pas le lire comme celui de l'extérieur
       // + position de la vanne (0–100 %) : entity_valve_position, sinon attribut du thermostat lié (show_valve: false pour la masquer)
       const meta2 = [], vp = c.show_valve === false ? NaN : this._valve();
-      if (c.show_dew_point !== false && fin(s.dp)) meta2.push(`${this._l('dew_point_room')} ${this._fmt(s.dp)}°`);
+      if (c.show_dew_point !== false && fin(s.dp)) meta2.push(`${this._l(this._out() ? 'dew_point' : 'dew_point_room')} ${this._fmt(s.dp)}°`);
       if (fin(vp)) meta2.push(`${this._l('valve')} ${this._fmt(vp, 0)} %`);
       html('meta2', meta2.map((m) => `<span>${esc(m)}</span>`).join(''));
       // icônes : fenêtre ouverte, batterie faible
@@ -1077,7 +1113,7 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
           el.querySelector('i').textContent = at ? hm.format(at) : ' ';
         });
       }
-      const pT = clamp01((tmp.toC(s.t) - 10) / 20); // 10 → 30 °C : remplissage des anneaux
+      const [pLo, pHi] = this._out() ? OUT : [10, 30], pT = clamp01((tmp.toC(s.t) - pLo) / (pHi - pLo)); // 10 → 30 °C (outdoor_mode : −20 → 45 °C) : remplissage des anneaux
       const ring = (id, p) => { const e = $(id); if (e) e.style.strokeDasharray = `${(p * 100).toFixed(1)} 100`; };
       const paint = {
         standard: () => {
@@ -1093,10 +1129,10 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
           // couleur de l'écran : vert le jour, bleu en thème sombre (lcd_color : auto / green / blue / amber)
           const lc = ['green', 'blue', 'amber'].includes(c.lcd_color) ? c.lcd_color : this._hass && this._hass.themes && this._hass.themes.darkMode ? 'blue' : 'green';
           this._card.classList.add(`lcd-${lc}`);
-          txt('lin', this._t('indoor'));
-          txt('ind', s.cls === 'ok' || s.cls === 'unavailable' ? '' : `${s.cls === 'cool' || s.cls === 'dry' || s.chip === 'too_cold' || s.chip === 'too_dry' ? '▼' : '▲'} ${this._l(s.chip)}`);
+          txt('lin', this._t(this._out() ? 'out_name' : 'indoor'));
+          txt('ind', s.cls === 'ok' || s.cls === 'unavailable' ? '' : s.band && s.cls !== 'alert' ? this._l(s.chip) : `${s.cls === 'cool' || s.cls === 'dry' || s.chip === 'too_cold' || s.chip === 'too_dry' ? '▼' : '▲'} ${this._l(s.chip)}`);
           txt('hl', fin(s.h) ? this._fmt(s.h, 0) : '--');
-          $('mouth').setAttribute('d', s.cls === 'ok' ? 'M6.5 12.2Q10 15.4 13.5 12.2' : s.cls === 'unavailable' ? 'M6.5 13.5H13.5' : 'M6.5 14.4Q10 11.2 13.5 14.4');
+          $('mouth').setAttribute('d', s.cls === 'ok' || (s.band === 'warm' && s.cls !== 'alert') ? 'M6.5 12.2Q10 15.4 13.5 12.2' : s.cls === 'unavailable' ? 'M6.5 13.5H13.5' : 'M6.5 14.4Q10 11.2 13.5 14.4');
         },
         tile: () => ring('ra', clamp01(s.h / 100)),
         thermometer: () => {
@@ -1128,6 +1164,7 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
           // aiguilles : température vers le haut (270°), humidité vers le bas (90°) ; ressort à l'arrivée
           $('nt').style.transform = `rotate(${(fin(s.t) ? aT(s.t) : DIAL.t0) - 270}deg)`;
           $('nh').style.transform = `rotate(${(fin(s.h) ? aH(s.h) : DIAL.h0) - 90}deg)`;
+          if (this._out()) return; // pas de zone de confort dehors
           $('zt').setAttribute('d', arc(100, 100, 78, aT(s.tMin), aT(s.tMax)));
           $('zh').setAttribute('d', arc(100, 100, 78, aH(s.hMax), aH(s.hMin)));
         },
@@ -1139,7 +1176,7 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
           // pile : barre proportionnelle au niveau (pleine si le niveau est inconnu)
           $('shbatf').setAttribute('width', (21 * (fin(s.bat) ? Math.max(0.08, clamp01(s.bat / 100)) : 1)).toFixed(1));
           // visage de confort : sourire (confort), neutre (écart d'humidité ou de température), triste (alerte)
-          $('shmouth').setAttribute('d', s.cls === 'ok' ? 'M-5.5 4Q0 8.5 5.5 4' : s.cls === 'alert' ? 'M-5.5 7Q0 2.5 5.5 7' : 'M-5 5.5H5');
+          $('shmouth').setAttribute('d', s.cls === 'ok' || (s.band === 'warm' && s.cls !== 'alert') ? 'M-5.5 4Q0 8.5 5.5 4' : s.cls === 'alert' ? 'M-5.5 7Q0 2.5 5.5 7' : 'M-5 5.5H5');
           $('shmouth').parentNode.style.display = s.cls === 'unavailable' ? 'none' : '';
           $('shhum').style.display = c.show_humidity === false || !fin(s.h) ? 'none' : '';
         },
@@ -1168,7 +1205,7 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
           const ck = c.entity_climate && this._climTarget(tmp), off = !!ck && /^(off|unavailable|unknown)$/i.test(String(ck.cs.state));
           const shown = ck && this._pending != null ? this._pending : ck && ck.t;
           const mn = ck && fin(ck.min) ? ck.min : tmp.c(5), mx = ck && fin(ck.max) ? ck.max : tmp.c(30);
-          const f = ck && fin(shown) && mx > mn ? clamp01((shown - mn) / (mx - mn)) : 0;
+          const f = this._out() ? pT : ck && fin(shown) && mx > mn ? clamp01((shown - mn) / (mx - mn)) : 0; // outdoor_mode : l'arc suit la mesure
           $('narc').setAttribute('stroke-dasharray', `${(f * 100).toFixed(1)} 100`);
           txt('nmode', heat ? this._t('heating_now').toUpperCase() : off ? 'OFF' : '');
           txt('nsmall', ck && !off && fin(shown) ? `${this._fmt(shown, ck.step < 1 ? 1 : 0)}°` : '');
@@ -1179,8 +1216,9 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
         display_round: () => this._display(r, s, tmp, ck, heat, 'round'),
         vaillant_sensocomfort: () => this._vaillant(r, s, tmp, ck, heat),
         bars: () => {
-          const lo = tmp.c(0), hi = tmp.c(40), pt = fin(s.t) ? clamp01((s.t - lo) / (hi - lo)) : 0;
+          const [lo, hi] = this._scale(0, 40, tmp), pt = fin(s.t) ? clamp01((s.t - lo) / (hi - lo)) : 0;
           $('bt').style.height = `${pt * 100}%`; $('bh').style.height = `${clamp01(s.h / 100) * 100}%`;
+          if (this._out()) { $('zbt').style.display = $('zbh').style.display = 'none'; return; }
           const zone = (id, a, b) => { const e = $(id); e.style.bottom = `${clamp01(a) * 100}%`; e.style.top = `${(1 - clamp01(b)) * 100}%`; };
           zone('zbt', (s.tMin - lo) / (hi - lo), (s.tMax - lo) / (hi - lo)); zone('zbh', s.hMin / 100, s.hMax / 100);
         },
@@ -1610,8 +1648,9 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
       // zone de confort (une seule mesure affichée)
       const ct0 = card._thr('comfort_temp_min', 19), ct1 = card._thr('comfort_temp_max', 25), ch0 = card._num('humidity_min', 35), ch1 = card._num('humidity_max', 65);
       const zone = (a, b, y, lo, hi) => { const ya = y(Math.min(hi, Math.max(lo, b))), yb = y(Math.min(hi, Math.max(lo, a))); return yb - ya > 0 ? `<rect class="zone" x="${L}" width="${iw}" y="${ya}" height="${yb - ya}"/>` : ''; };
-      if (showT && !showH) g += zone(ct0, ct1, yT, t0, t1);
-      if (showH && !showT) g += zone(ch0, ch1, yH, h0, h1);
+      const ideal = !card._out(); // outdoor_mode : pas de zone idéale
+      if (ideal && showT && !showH) g += zone(ct0, ct1, yT, t0, t1);
+      if (ideal && showH && !showT) g += zone(ch0, ch1, yH, h0, h1);
       const A = anim ? ' anim' : '';
       if (showT && !showH) g += `<path class="bt${A}" d="${band(sT, yT)}"/>`;
       if (showH && !showT) g += `<path class="bh${A}" d="${band(sH, yH)}"/>`;
@@ -1653,7 +1692,7 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
       if (showH) lg.push(`<span><i style="background:var(--rc-hum)"></i>${esc(card._l('humidity'))}</span>`);
       if (vals(pT).length || vals(pH).length) lg.push(`<span><i style="background:repeating-linear-gradient(90deg,${showT ? 'var(--rc-heat)' : 'var(--rc-hum)'} 0 5px,transparent 5px 8px);opacity:.6"></i>${esc(prevLbl)}</span>`);
       if (!(showT && showH) && vals(mode === 'humidity' ? sOH : sO).length) lg.push(`<span><i style="background:repeating-linear-gradient(90deg,var(--secondary-text-color,#888) 0 4px,transparent 4px 7px)"></i>${esc(card._l('outdoor'))}</span>`);
-      if (!(showT && showH)) lg.push(`<span><i style="background:var(--rc-ok);opacity:.35;height:8px"></i>${esc(card._l('ideal_zone'))} ${showT ? `${card._fmt(ct0, 0)}–${card._fmt(ct1, 0)}°` : `${ch0}–${ch1} %`}</span>`);
+      if (ideal && !(showT && showH)) lg.push(`<span><i style="background:var(--rc-ok);opacity:.35;height:8px"></i>${esc(card._l('ideal_zone'))} ${showT ? `${card._fmt(ct0, 0)}–${card._fmt(ct1, 0)}°` : `${ch0}–${ch1} %`}</span>`);
       r.getElementById('lg').innerHTML = lg.join('');
 
       // récapitulatif par jour (7 jours)
@@ -1701,6 +1740,7 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
         { name: 'device', selector: { device: { multiple: true } } },
         { type: 'grid', name: '', schema: [sel('variant', STYLES.map((v) => [v, `st_${v}`])), { name: 'icon', selector: { icon: {} } }] },
         { name: 'name', selector: { text: {} } },
+        { name: 'outdoor_mode', selector: { boolean: {} }, default: false },
         ent('entity_temperature', 'sensor', 'temperature'), ent('entity_humidity', 'sensor', 'humidity'),
         ent('entity_outdoor_temperature', 'sensor', 'temperature'), ent('entity_outdoor_humidity', 'sensor', 'humidity'),
         ent('entity_window', 'binary_sensor'), ent('entity_battery', ['sensor', 'binary_sensor']), ent('entity_climate', 'climate'), ent('entity_valve_position', ['sensor', 'number', 'input_number']),
@@ -1730,6 +1770,12 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
         { type: 'grid', name: '', schema: [bool('show_status'), bool('show_humidity'), bool('show_outdoor'), bool('show_dew_point'), bool('show_valve'), bool('show_advice'), bool('show_graph'), bool('show_trend'), bool('animations'), { name: 'transparent', selector: { boolean: {} } }] },
       ];
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
+      // outdoor_mode : les réglages d'une pièce ne servent pas, l'éditeur les masque (la configuration les garde)
+      if (this._c && this._c.outdoor_mode === true) {
+        const hide = new Set([...ROOM_ONLY, 'show_hvac_action', 'show_hvac_modes', 'show_fan_modes', 'show_preset_modes', 'comfort_temp_min', 'comfort_temp_max', 'humidity_min', 'humidity_max', 'mold_humidity', 'window_drop', 'color_humidity', 'color_dry', 'show_outdoor', 'show_valve', 'show_advice']);
+        const keep = (l) => l.filter((f) => !hide.has(f.name)).map((f) => (f.schema ? { ...f, schema: keep(f.schema) } : f)).filter((f) => !f.schema || f.schema.length);
+        this._form.schema = keep(this._form.schema);
+      }
       this._form.computeLabel = (s) => window.applianceEditorLabel(s.name, this._hass);
     }
     _lang() { return window.applianceLang(T, this._c, this._hass); }

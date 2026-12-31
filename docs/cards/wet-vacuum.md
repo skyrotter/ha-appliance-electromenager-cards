@@ -38,3 +38,5 @@ mode: select.floor_washer_mode          # optional: shown in a tile
 | `full_level` | Battery level considered full. Default 100. |
 
 Alerts: **Clean water tank empty** (tank drawn empty and red), **Dirty water tank full** (dirty tank drawn full, display `FULL`), **Low battery**, **Error** (status containing `error`, `fault`…).
+
+**LG**: `model: lg_…` draws the LG CordZero stick vacuums in their tower, with every state of LG ThinQ: see [LG air care and vacuums](lg-air-care.md).

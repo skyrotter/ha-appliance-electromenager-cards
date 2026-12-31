@@ -59,6 +59,8 @@ labels:
 - `show_backup` (backup heater, immersion heater, boiler)
 - `animations`
 
+**LG**: `model: lg_…` draws an LG THERMA V heat pump (R290 and R32 Monobloc, Split, Hydrosplit, IWT), with every state of LG ThinQ and SmartThinQ: see [LG water heaters, heat pump, water purifier, ceiling fan and plants](lg-home.md).
+
 [← All cards](../../README.md#the-cards)
 
 Long custom `labels` wrap on two lines in the tiles instead of being cut off (the full label is also shown as a tooltip).

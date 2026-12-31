@@ -33,5 +33,71 @@ power_factor: sensor.heat_pump_power_factor   # optional: power factor (cos φ) 
 
 `power_factor` (heat pump outdoor unit and induction hob cards) takes a sensor holding the power factor, as a decimal (0.93) or in % (93 %); the tile is hidden while the power is 0.
 
+## LG air conditioners
+
+`model` on the indoor split card draws an LG unit, seen straight from the front (a cassette straight from below). Without an LG `model` nothing changes on this card.
+
+![Twelve LG air conditioners: cooling, heating, drying and fan only](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/lg-air-conditioners.webp)
+
+They read the [LG ThinQ](https://www.home-assistant.io/integrations/lg_thinq/) integration and the community integration [SmartThinQ LGE Sensors](https://github.com/ollo69/ha-smartthinq-sensors). Every state of these has its own picture, also with `animations: false`. The unit keeps the same size, shape and place in every state: only the flap, the air, the display and the symbols change.
+
+| `model` | Unit |
+|---|---|
+| `lg_dualcool_ai` | DUALCOOL AI Air, wall |
+| `lg_artcool_ai` | ARTCOOL AI Air, wall, dark mirror |
+| `lg_dualcool` | DUALCOOL (Special EZ, Deluxe), wall |
+| `lg_dualcool_standard` | DUALCOOL Standard Plus, wall |
+| `lg_dualcool_wz` | DUALCOOL Special WZ, wall |
+| `lg_dualcool_prestige` | DUALCOOL Prestige, wall (North America) |
+| `lg_artcool_mirror` | ARTCOOL Mirror, wall |
+| `lg_gallery` | ARTCOOL Gallery Premium, with a screen |
+| `lg_gallery_special` | ARTCOOL Gallery Special, with a picture |
+| `lg_console` | Floor console |
+| `lg_cassette` | Ceiling cassette, Dual Vane |
+| `lg_cassette_mini` | Ceiling cassette, small |
+| `lg_portable` | Portable, DUAL Inverter (North America) |
+| `lg_window` | Window unit, DUAL Inverter (North America) |
+| `lg_tower` | AirTower, floor standing |
+| `lg_one_way` | Ceiling cassette, one way (Korea), from below |
+| `lg_round` | Ceiling cassette, round (Korea), from below |
+| `lg_floor` | Floor unit for shops, 1.84 m (Korea) |
+| `lg_whisen_tower_i` | Whisen Tower I, black glass display |
+| `lg_whisen_tower_i_mood` | Whisen Tower I, metal display with a ring of light |
+| `lg_whisen_tower_heat` | Whisen Tower Heat |
+| `lg_whisen_view_i_pro` | Whisen View I Pro |
+| `lg_whisen_view_i` | Whisen View I |
+| `lg_whisen_view_ii` | Whisen View II |
+| `lg_whisen_cool_pro` | Whisen Cool Pro |
+| `lg_whisen_cool` | Whisen Cool |
+| `lg_whisen_winner` | Whisen Winner |
+| `lg_whisen_kan` | Whisen Kan |
+
+Most are sold in one colour. `finish` chooses where there are more: `white` or `beige` for `lg_one_way`, `lg_whisen_view_i_pro` and `lg_whisen_view_i`; `white` or `black` for `lg_round`; `silver` or `gold` (the line in the outlets) for `lg_whisen_cool`; `rose` or `silver` for `lg_whisen_winner`, `grey` or `rose` for `lg_whisen_kan` (mirror and covers). The first one is used without it.
+
+Some of the older units, the console and the cassettes need the LG Wi-Fi modem.
+
+What the drawing shows:
+
+- **Mode**: a symbol and the colour of the air, for off, cool, heat, dry, fan only, auto and heat/cool. In auto mode the card says "auto" unless `hvac_action` or `hvac` tells which way it works.
+- **Display**: the target temperature, or a range such as 20-24. `lcd_value: current` shows the room temperature. `CH` stands for an error from `notification`. The console, the portable, the window unit and the AirTower have small displays; the Gallery Special has none, so its mode shows as a symbol below.
+- **Fan**: the ring of the fan symbol and the strength of the air. Left and right can have different speeds.
+- **Vanes**: the direction of the air and a symbol, for each fixed position and for swinging.
+- **Room temperature and humidity**: symbols below the unit, on the screen of `lg_gallery`. `show_temperature: false` and `lcd_humidity: false` hide them.
+- **Presets**: energy saving, air clean, aroma.
+
+`lamps` takes the other entities of the unit: fine dust, odour, air quality, filter, timers, sleep timer, energy saving, air clean, jet mode, ioniser, display light. Each one shows as a symbol while it is active. With the display light off, the display in the drawing is dark too. `notification` takes the notification event of LG ThinQ, shown for an hour.
+
+```yaml
+type: custom:appliance-ac-split-card
+model: lg_dualcool_ai
+entity: climate.living_room
+notification: event.living_room_notification
+lamps:
+  - sensor.living_room_filter_remaining
+  - sensor.living_room_pm2_5
+  - number.living_room_sleep_timer
+  - switch.living_room_display_light
+```
+
 
 [← All cards](../../README.md#the-cards)

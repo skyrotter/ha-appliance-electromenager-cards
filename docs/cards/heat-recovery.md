@@ -62,4 +62,6 @@ entity_filter: sensor.ventilation_filter_remaining
 
 For a bathroom extractor or a single-flow unit, see the [VMC card](vmc.md).
 
+**LG**: `model: lg_ventilator` draws the LG ventilation unit, with every state of LG ThinQ: see [LG water heaters, heat pump, water purifier, ventilation, ceiling fan and plants](lg-home.md).
+
 [← All cards](../../README.md#the-cards)
