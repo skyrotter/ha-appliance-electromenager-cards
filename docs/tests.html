@@ -2715,6 +2715,14 @@ ok('no page errors',__errors.length===0,__errors.join('; '));
  c=ps(80,'on',{model:'ps4'}); ok('ps4: drawing (DualShock light bar), own name, gaming at 80 W',!!c.sr.querySelector('.ps-pad .ps-bar')&&!!c.sr.querySelector('[id$="-p4g"]')&&has(c,'st-ps_gaming')&&/PlayStation 4/.test(c.txt()),c.txt());
  c=ps(80,'on'); ok('ps5 unchanged: on at 80 W',!c.sr.querySelector('[id$="-p4g"]')&&has(c,'st-screen_on')&&/PlayStation 5/.test(c.txt()),c.txt());
  c=ps(2,'off',{model:'PS4 Slim'}); ok('ps4: alias, rest mode',has(c,'st-ps_rest')&&/PlayStation 4/.test(c.txt()),c.txt());}
+{
+ const editor=document.createElement('appliance-bbq-thermometer-card-editor');
+ editor.hass=hassOf([],'en');
+ editor.setConfig({});
+ const form=editor.querySelector('ha-form'),field=form.schema.find(f=>f.name==='model');
+ ok('bbq-thermometer model choices',field.default==='default'&&field.selector.select.options.map(o=>o.value).join(',')==='default,meater_plus,meater_2_plus');
+ ok('bbq-thermometer model label',form.computeLabel(field)==='Model',form.computeLabel(field));
+}
 // Wireless thermometers share the original probe state machine and units.
 {
  for(const model of ['meater_plus','meater_2_plus']){
