@@ -45,7 +45,7 @@ const CR_E3DEFS = [
 ].join("");
 /* the printer's own touchscreen: dark glass in a thin metal edge, state in words and a progress bar */
 const crLcd = (x, y, w, h, r, f, edge = "#b4b5b7") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="#0a0b0c" stroke="${edge}" stroke-width="${h * .035}"/><rect class="pd-scr" x="${x + h * .06}" y="${y + h * .06}" width="${w - h * .12}" height="${h * .88}" rx="${r * .7}" stroke-width="${h * .032}"/>
-<g style="--lf:${f}px"><text class="lcd pd-lcd" x="${x + w / 2}" y="${y + h * .43}" text-anchor="middle" dominant-baseline="central" fill="#7ec8e3">OFF</text></g>
+<g style="--lf:${f}px"><text class="lcd pd-lcd" text-rendering="geometricPrecision" x="${x + w / 2}" y="${y + h * .43}" text-anchor="middle" dominant-baseline="central" fill="#7ec8e3">OFF</text></g>
 <g class="p3-bar"><rect x="${x + w * .14}" y="${y + h * .74}" width="${w * .72}" height="${h * .09}" rx="${h * .045}" fill="#3a3f47"/><rect class="p3-bar-fill" x="${x + w * .14}" y="${y + h * .74}" width="${w * .72}" height="${h * .09}" rx="${h * .045}" fill="#3ddc84"/></g>
 <path d="M${x + w * .54} ${y + h * .03}H${x + w - r}Q${x + w - h * .03} ${y + h * .03} ${x + w - h * .03} ${y + r}V${y + h * .56}Z" fill="#fff" fill-opacity=".06"/>`;
 /* spool: clear flange with windows (it turns), filament behind it, rear flange (dx, dy) further back */
@@ -98,7 +98,7 @@ ${light ? crLight(50, 25, 236, 392) : ""}
 <rect x="88" y="426" width="170" height="17" rx="5" fill="#36383a" stroke="#141516" stroke-width="1"/><path d="M93 428.6H253" stroke="#8b8d8f" stroke-opacity=".6" stroke-width="1.3"/>
 ${crFront(33, 285, 500, "-3 V3", 19)}
 <g class="pd-gantry"><g class="pd-x"><rect x="150" y="${by - 88}" width="6" height="66" fill="#17181a"/><rect x="198" y="${by - 88}" width="5" height="66" fill="#17181a"/></g><g transform="translate(176 ${by})">${crCable(126, -110, 11 * k, -90)}</g><g class="pd-x"><g transform="translate(176 ${by})">${crShroud()}</g></g></g>
-<path d="M190 436H200V500L190 494Z" fill="#000" fill-opacity=".3"/><path d="M200 430H315L319 497Q319 500 316 500H199Q196 500 196 497Z" fill="#a3a4a6" stroke="#545558" stroke-width="1"/>${crLcd(199, 430, 117, 65, 4.6, 28)}`, CR_E3DEFS);
+<path d="M190 436H200V500L190 494Z" fill="#000" fill-opacity=".3"/><path d="M200 430H315L319 497Q319 500 316 500H199Q196 500 196 497Z" fill="#a3a4a6" stroke="#545558" stroke-width="1"/>${crLcd(199, 430, 117, 65, 4.6, 26)}`, CR_E3DEFS);
 };
 
 /* Ender-3 V3 Plus: frame 416 x 545 on a wider base, two stays behind the posts, dark plate seen from the edge */
@@ -118,7 +118,7 @@ ${light ? crLight(60, 28, 296, 480) : ""}
 <rect x="88" y="506" width="240" height="17" rx="5" fill="#36383a" stroke="#141516" stroke-width="1"/><path d="M93 508.6H323" stroke="#8b8d8f" stroke-opacity=".6" stroke-width="1.3"/>
 ${crFront(26, 367, 577, "-3 V3 Plus", 40)}
 <g class="pd-gantry"><g class="pd-x"><rect x="186" y="${by - 88}" width="6" height="66" fill="#17181a"/><rect x="234" y="${by - 88}" width="5" height="66" fill="#17181a"/></g><g transform="translate(212 ${by})">${crCable(168, -112, 11 * k, -118)}</g><g class="pd-x"><g transform="translate(212 ${by})">${crShroud()}</g></g></g>
-<path d="M264 512H274V577L264 571Z" fill="#000" fill-opacity=".3"/><path d="M274 507H390L395 574Q395 577 392 577H273Q270 577 270 574Z" fill="#a3a4a6" stroke="#545558" stroke-width="1"/>${crLcd(273, 507, 119, 65, 4.6, 28)}`, CR_E3DEFS);
+<path d="M264 512H274V577L264 571Z" fill="#000" fill-opacity=".3"/><path d="M274 507H390L395 574Q395 577 392 577H273Q270 577 270 574Z" fill="#a3a4a6" stroke="#545558" stroke-width="1"/>${crLcd(273, 507, 119, 65, 4.6, 26)}`, CR_E3DEFS);
 };
 
 /* Ender-3 V3 KE: black, spool on top of the frame, the arm runs in front of the posts, wide base with a raised middle, screen on its own stand */
@@ -146,7 +146,7 @@ ${wheel(67, 88)}${wheel(302, 86)}${wheel(67, 142)}${wheel(302, 142)}<path d="M94
 <path d="M154 74H203L208 84V166L198 170L192 161H184L183 154H171L169 161H164L158 170L146 166V84Z" fill="url(#ID-crblk)" stroke="#0e0f10" stroke-width="1.2"/><path d="M155 76H202" stroke="#a9abad" stroke-opacity=".8" stroke-width="1.6"/><path d="M155 84V150L160 158M199 84V150L194 158" fill="none" stroke="#0e0f10" stroke-width="1.6"/><path d="M156.4 84V149" stroke="#86888a" stroke-opacity=".7" stroke-width="1"/>
 <text x="164" y="82.6" font-size="5.6" font-weight="700" textLength="26" lengthAdjust="spacingAndGlyphs" fill="#e3e4e5">CREALITY</text><path d="M164.6 89V102M170.8 89V102M177 89V102M183.2 89V102M189.4 89V102" stroke="#08090a" stroke-width="3.2" stroke-linecap="round"/><path d="M150.6 92V120M203.6 92V120" stroke="#08090a" stroke-width="2.2"/>
 <circle cx="177" cy="129" r="15.6" fill="#17181a" stroke="#7d7f81" stroke-width="1.6"/><circle cx="177" cy="129" r="11.6" fill="#050606"/><path d="M177 129V117.6M177 129L186.8 134.6M177 129L167.2 134.6" stroke="#8b8d8f" stroke-width="2.6"/><circle cx="177" cy="129" r="3" fill="#8b8d8f"/><path d="M171 147v4M177 147v4M183 147v4" stroke="#6d6f71" stroke-width="2.2" stroke-linecap="round"/></g></g></g>
-<path d="M350 459H431Q435 460 435 465V470Q435 473 431 473H352Q347 473 347 469Z" fill="#141516"/><path d="M356 384H424Q430 384 431 390L437 458Q437 463 432 463H352Q347 463 347 458L350 390Q351 384 356 384Z" fill="url(#ID-crblv)" stroke="#121314" stroke-width="1.2"/><path d="M354 387H426" stroke="#a9abad" stroke-opacity=".75" stroke-width="1.6"/><path d="M352 453H432L434 460H350Z" fill="#17181a"/>${crLcd(357, 390.5, 70, 58, 3.6, 18, "#67696b")}`, CR_E3DEFS);
+<path d="M350 459H431Q435 460 435 465V470Q435 473 431 473H352Q347 473 347 469Z" fill="#141516"/><path d="M356 384H424Q430 384 431 390L437 458Q437 463 432 463H352Q347 463 347 458L350 390Q351 384 356 384Z" fill="url(#ID-crblv)" stroke="#121314" stroke-width="1.2"/><path d="M354 387H426" stroke="#a9abad" stroke-opacity=".75" stroke-width="1.6"/><path d="M352 453H432L434 460H350Z" fill="#17181a"/>${crLcd(357, 390.5, 70, 58, 3.6, 13, "#67696b")}`, CR_E3DEFS);
 };
 
 /* CFS (379 x 276 mm, its feet on y = 0), K2 and K2 Plus, in millimetres, every part where a front photo of the maker or of a review has it. */
@@ -229,7 +229,7 @@ ${crK2Beam(42, 362, 116, 44)}${crK2Chain(cx - 114, 92, 114, 8, sw, pk)}
 <g class="pd-x"><g transform="translate(${cx} ${nz - 2})">${crK2Head(45, 107)}</g></g>
 <rect class="pd-err" x="24" y="48.6" width="356" height="467"/>${crK2Door(24, 48.6, 356, 467, 13, 12)}</g>
 ${crK2Handle(363, 217, 20, 103)}
-<path d="M250 28H360Q364 28 364 32L361 36H254Q248 36 247 30Z" fill="#000" fill-opacity=".34"/><rect x="247.5" y="-23" width="112" height="55" rx="7" fill="#5e6165"/>${crLcd(247, -27, 113, 55, 7, 28, "#9b9da1")}`,
+<path d="M250 28H360Q364 28 364 32L361 36H254Q248 36 247 30Z" fill="#000" fill-opacity=".34"/><rect x="247.5" y="-23" width="112" height="55" rx="7" fill="#5e6165"/>${crLcd(247, -27, 113, 55, 7, cfs ? 26.5 : 26, "#9b9da1")}`,
     CR_E3DEFS + CR_K2DEFS + (cfs ? CR_CFSDEFS : "") + pdClip("crwin", 24, 48.6, 356, 467, 13));
 };
 
@@ -254,7 +254,7 @@ ${crK2Beam(44, 440, 118, 50)}${crK2Chain(cx - 138, 100, 138, -8, sw, pk)}
 <g class="pd-x"><g transform="translate(${cx} ${nz - 2})">${crK2Head(52, 114)}</g></g>
 <rect class="pd-err" x="20" y="59" width="444" height="524"/>${crK2Door(20, 59, 444, 524, 6, 18)}</g>
 ${crK2Handle(442, 271, 21, 104)}
-<path d="M340 50H458L462 54L456 59H346Z" fill="#000" fill-opacity=".34"/><rect x="338.5" y="-18" width="121" height="72" rx="4" fill="#5e6165"/>${crLcd(338, -23, 122, 73, 4, 30, "#97999c")}`,
+<path d="M340 50H458L462 54L456 59H346Z" fill="#000" fill-opacity=".34"/><rect x="338.5" y="-18" width="121" height="72" rx="4" fill="#5e6165"/>${crLcd(338, -23, 122, 73, 4, cfs ? 29.5 : 28, "#97999c")}`,
     CR_E3DEFS + CR_K2DEFS + (cfs ? CR_CFSDEFS : "") + pdClip("crwin", 20, 59, 444, 524, 6));
 };
 
