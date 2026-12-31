@@ -2156,7 +2156,9 @@
     "finish_nickel": "Saten nikel",
     "finish_steel": "Saten paslanmaz çelik",
     "finish_bronze": "Koyu bronz",
-    "window_model": "Pencere veya kapı modeli"
+    "window_model": "Pencere veya kapı modeli",
+    "power_toggle": "Tek açma / kapama düğmesi",
+    "show_power_buttons": "Açma / kapama düğmelerini göster"
   },
   "light": {
     "white_warm": "Sıcak beyaz",
@@ -2188,7 +2190,8 @@
     "slider_left": "Solda",
     "slider_right": "Sağda",
     "effect": "Efekt",
-    "none": "Yok"
+    "none": "Yok",
+    "slider_below": "Çizimin altında, tam genişlik"
   },
   "shutter": {
     "sliding_curtain": "Sürgülü perdeler",

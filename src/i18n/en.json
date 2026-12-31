@@ -2156,7 +2156,9 @@
     "finish_nickel": "Satin nickel",
     "finish_steel": "Satin stainless steel",
     "finish_bronze": "Dark bronze",
-    "window_model": "Window or door model"
+    "window_model": "Window or door model",
+    "power_toggle": "Single on / off button",
+    "show_power_buttons": "Show the power buttons"
   },
   "light": {
     "white_warm": "Warm white",
@@ -2188,7 +2190,8 @@
     "slider_left": "Left",
     "slider_right": "Right",
     "effect": "Effect",
-    "none": "None"
+    "none": "None",
+    "slider_below": "Below the drawing, full width"
   },
   "shutter": {
     "sliding_curtain": "Sliding curtains",

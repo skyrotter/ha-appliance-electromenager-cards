@@ -2156,7 +2156,9 @@
     "finish_nickel": "Сатинированный никель",
     "finish_steel": "Сатинированная нержавеющая сталь",
     "finish_bronze": "Тёмная бронза",
-    "window_model": "Модель окна или двери"
+    "window_model": "Модель окна или двери",
+    "power_toggle": "Одна кнопка вкл. / выкл.",
+    "show_power_buttons": "Показывать кнопки вкл. / выкл."
   },
   "light": {
     "white_warm": "Тёплый белый",
@@ -2188,7 +2190,8 @@
     "slider_left": "Слева",
     "slider_right": "Справа",
     "effect": "Эффект",
-    "none": "Нет"
+    "none": "Нет",
+    "slider_below": "Под рисунком, на всю ширину"
   },
   "shutter": {
     "sliding_curtain": "Раздвижные шторы",

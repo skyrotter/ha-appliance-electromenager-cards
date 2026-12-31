@@ -2156,7 +2156,9 @@
     "finish_nickel": "Satynowy nikiel",
     "finish_steel": "Satynowa stal nierdzewna",
     "finish_bronze": "Ciemny brąz",
-    "window_model": "Model okna lub drzwi"
+    "window_model": "Model okna lub drzwi",
+    "power_toggle": "Jeden przycisk wł. / wył.",
+    "show_power_buttons": "Pokaż przyciski wł. / wył."
   },
   "light": {
     "white_warm": "Biały ciepły",
@@ -2188,7 +2190,8 @@
     "slider_left": "Po lewej",
     "slider_right": "Po prawej",
     "effect": "Efekt",
-    "none": "Brak"
+    "none": "Brak",
+    "slider_below": "Pod rysunkiem, pełna szerokość"
   },
   "shutter": {
     "sliding_curtain": "Zasłony przesuwne",

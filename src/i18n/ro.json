@@ -2156,7 +2156,9 @@
     "finish_nickel": "Nichel satinat",
     "finish_steel": "Oțel inoxidabil satinat",
     "finish_bronze": "Bronz închis",
-    "window_model": "Model de fereastră sau ușă"
+    "window_model": "Model de fereastră sau ușă",
+    "power_toggle": "Un singur buton pornit / oprit",
+    "show_power_buttons": "Afișează butoanele pornit / oprit"
   },
   "light": {
     "white_warm": "Alb cald",
@@ -2188,7 +2190,8 @@
     "slider_left": "Stânga",
     "slider_right": "Dreapta",
     "effect": "Efect",
-    "none": "Niciunul"
+    "none": "Niciunul",
+    "slider_below": "Sub desen, pe toată lățimea"
   },
   "shutter": {
     "sliding_curtain": "Perdele glisante",

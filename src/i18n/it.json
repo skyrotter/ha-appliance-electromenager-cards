@@ -2156,7 +2156,9 @@
     "finish_nickel": "Nichel satinato",
     "finish_steel": "Acciaio inox satinato",
     "finish_bronze": "Bronzo scuro",
-    "window_model": "Modello di finestra o porta"
+    "window_model": "Modello di finestra o porta",
+    "power_toggle": "Un solo pulsante acceso / spento",
+    "show_power_buttons": "Mostra i pulsanti acceso / spento"
   },
   "light": {
     "white_warm": "Bianco caldo",
@@ -2188,7 +2190,8 @@
     "slider_left": "Sinistra",
     "slider_right": "Destra",
     "effect": "Effetto",
-    "none": "Nessuno"
+    "none": "Nessuno",
+    "slider_below": "Sotto il disegno, larghezza intera"
   },
   "shutter": {
     "sliding_curtain": "Tende scorrevoli",
