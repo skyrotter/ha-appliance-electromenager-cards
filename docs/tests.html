@@ -6783,6 +6783,82 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// iRobot exact station and state regressions
+{
+ const models=["roomba_670","roomba_671","roomba_671_homebase_4648035","roomba_675_black","roomba_675_black_homebase_4648035","roomba_675_white","roomba_675_white_homebase_4648035","roomba_676","roomba_676_homebase_4648035","roomba_677","roomba_677_homebase_4648035","roomba_690","roomba_690_homebase_4648035","roomba_695","roomba_695_homebase_4648035","roomba_960","roomba_960_homebase_4648035","roomba_980","roomba_980_homebase_4648035","roomba_985","roomba_985_homebase_4648035","roomba_e5","roomba_e5_homebase_4648035","roomba_e6","roomba_e6_homebase_4648035","roomba_i5_plus","roomba_i7_plus","roomba_s9_plus","roomba_j7_plus","roomba_j9_plus","roomba_combo_j7_plus","roomba_combo_10_max","braava_m6_white","braava_m6_black","braava_m6_graphite","roomba_105_combo_black","roomba_105_combo_white","roomba_105_combo_autoempty_black","roomba_105_vac_black","roomba_105_vac_autoempty_black","roomba_205_combo_white","roomba_205_combo_black","roomba_205_vac_black","roomba_205_vac_white","roomba_405_black","roomba_405_white","roomba_505_white","roomba_505_black","roomba_705_combo_white","roomba_705_combo_black","roomba_705_vac_black","roomba_705_vac_white"];
+ for (const model of models) for (const layout of ['default','compact']) {
+  const paired=!['roomba_671','roomba_675_black','roomba_675_white','roomba_676','roomba_677','roomba_690','roomba_695','roomba_960','roomba_980','roomba_985','roomba_e5','roomba_e6'].includes(model);
+  const states=(st,charge='off')=>[mk('vacuum.robot',st),mk('binary_sensor.charge',charge)];
+  const c=card('robot-vacuum-solo',{model,layout,entity:'vacuum.robot',entity_charging:'binary_sensor.charge'},states('idle'),'en');
+  const unit=c.sr.querySelector('.ir-unit'),base=c.sr.querySelector('.ir-base'),activity=c.sr.querySelector('.ir-activity');
+  ok(model+' '+layout+' valid unit transforms',!!unit&&[...unit.querySelectorAll('[transform]')].every(n=>n.transform.baseVal.numberOfItems>0));
+  if(model==='roomba_i5_plus')ok('I555020 ribbed station '+layout,base?.dataset.station==='I555020'&&base.querySelectorAll('path').length>=78);
+  ok(model+' '+layout+' verified base only',!!unit&&!!base===paired);
+  const station=model==='roomba_670'?'integrated-home-base':model.endsWith('_homebase_4648035')?'4648035':model==='roomba_i7_plus'?'I755840':model.startsWith('roomba_105_')&&model.includes('_autoempty_')?'ADV-N2':model.startsWith('roomba_105_')?'ADU-N1':model.startsWith('roomba_205_')?'ADT-N1':model.startsWith('braava_')?'ADD-N1':null;
+  if(station)ok(model+' '+layout+' exact station code',!!base&&(base.dataset.station===station||!!base.querySelector('[data-station="'+station+'"]')));
+  const svg=c.sr.querySelector('#svg'), ids=[...svg.querySelectorAll('[id]')].map(n=>n.id), refs=[...svg.innerHTML.matchAll(/url\(#([\w-]+)\)/g)].map(m=>m[1]);
+  ok(model+' '+layout+' SVG unique IDs and gradients',ids.length===new Set(ids).size&&refs.every(x=>ids.includes(x)));
+
+  for(const state of ['docked','cleaning','paused','returning','error','unavailable','unknown','idle','docked']){
+   const h=hassOf(states(state,'on'),'en');c.el.hass=h;
+   ok(model+' '+layout+' '+state+' position follows primary and is silent',
+    unit===c.sr.querySelector('.ir-unit')&&!h.calls.length&&
+    (!!base&&getComputedStyle(base).display!=='none')===(paired&&state==='docked')&&
+    (getComputedStyle(activity).display!=='none')===(state==='cleaning')&&getComputedStyle(unit).animationName==='none');
+  }
+  const dock=c.sr.querySelector('.btn[data-a=dock]');
+  const run=hassOf([mk('vacuum.robot','cleaning',{supported_features:16}),mk('vacuum.other','idle')],'en');
+  c.el.hass=run;dock.click();
+  ok(model+' '+layout+' explicit dock request only',run.calls.length===1&&run.calls[0][1]==='return_to_base'&&run.calls[0][2].entity_id==='vacuum.robot'&&!c.sr.querySelector('.ir-at-base'));
+  for (const st of ['unknown','unavailable','idle']) {
+   const blocked=hassOf([mk('vacuum.robot',st,{supported_features:st==='idle'?0:16})],'en');
+   c.el.hass=blocked;dock.click();
+   ok(model+' '+layout+' blocked '+st,dock.disabled&&!blocked.calls.length);
+  }
+  const absent=hassOf([],'en');c.el.hass=absent;ok(model+' '+layout+' missing entity is unavailable',svg.classList.contains('unavailable')&&!c.sr.querySelector('.ir-at-base')&&!absent.calls.length);
+  const stale=hassOf([mk('vacuum.robot','unavailable',{battery_level:88,supported_features:8192|4|16})],'en');c.el.hass=stale;ok(model+' '+layout+' stale battery hidden',getComputedStyle(c.sr.querySelector('#cc-level')).display==='none'&&!c.sr.textContent.includes('88 %'));
+  c.el.remove();
+ }
+}
+{
+ const models=['roomba_690','roomba_105_combo_white','roomba_105_combo_autoempty_black','roomba_i7_plus','braava_m6_graphite','roomba_205_combo_white'];
+ const schema=customElements.get('appliance-robot-vacuum-solo-card').getConfigForm().schema;
+ const options=schema.find(x=>x.name==='model').selector.select.options.map(o=>o.value);
+ ok('iRobot selectors listed; prior Roborock/DEEBOT preserved',models.every(x=>options.includes(x))&&options.filter(x=>/^(roomba_|braava_)/.test(x)).length===52&&options.includes('roborock_s7_white')&&options.includes('deebot_n8'));
+ const body=model=>{const c=card('robot-vacuum-solo',{entity:'vacuum.r',model},[mk('vacuum.r','idle')],'en');const art=c.sr.querySelector('.ir-unit').innerHTML;c.el.remove();return art;};
+ ok('iRobot 985 and 980 share exact OEM packout portrait',body('roomba_985')===body('roomba_980'));
+ ok('iRobot 671 and black classic 675 share the same visible body',body('roomba_671')===body('roomba_675_black'));
+ ok('iRobot black and white classic 675 use distinct genuine finishes',body('roomba_675_black')!==body('roomba_675_white'));
+ ok('iRobot 677 silver fascia verified separately, not same as classic 675',body('roomba_677')!==body('roomba_675_black')&&body('roomba_677')!==body('roomba_675_white')&&body('roomba_677')===body('roomba_677_homebase_4648035'));
+ ok('iRobot 105 Vac and Combo differ in visible module',body('roomba_105_vac_black')!==body('roomba_105_combo_black'));
+ ok('iRobot 205 Vac and Combo differ in visible lower module',body('roomba_205_vac_black')!==body('roomba_205_combo_black'));
+
+ const config={entity:'vacuum.robot',model:'roomba_105_combo_white'};
+ const c=card('robot-vacuum-solo',{...config,animations:false},[mk('vacuum.robot','cleaning')],'en');
+ ok('iRobot animations off',getComputedStyle(c.sr.querySelector('.ir-activity')).animationName==='none');c.el.remove();
+ const x=card('robot-vacuum-solo',{...config,image:'/local/robot.png'},[mk('vacuum.robot','cleaning')],'en');
+ ok('iRobot custom image wins',!!x.sr.querySelector('image.uimg')&&!x.sr.querySelector('.cc-model'));x.el.remove();
+}
+
+// iRobot stale secondary telemetry, feature bits with custom art, and explicit motion policy.
+for(const layout of ['default','compact'])for(const image of [undefined,'/local/custom-robot.png']){
+ const cfg={entity:'vacuum.r',model:'roomba_677',name:'Roomba 677 Silver with optional Home Base 4648035 and an unusually long room label',layout,image,animations:false,entity_battery:'sensor.bat',entity_area:'sensor.area',entity_time:'sensor.time',entity_fan:'select.fan',entity_filter:'sensor.filter',entity_brush:'sensor.brush',entity_charging:'binary_sensor.charging',entity_emptying:'binary_sensor.emptying',entity_mop:'binary_sensor.mop'};
+ const data=(state,b=81,features=8192|4|16)=>[mk('vacuum.r',state,{supported_features:features,battery_level:92,fan_speed:'Turbo'}),mk('sensor.bat',b),mk('sensor.area',71),mk('sensor.time',72,{unit_of_measurement:'min'}),mk('select.fan','Turbo',{options:['Turbo','Quiet']}),mk('sensor.filter',73),mk('sensor.brush',74),mk('binary_sensor.charging','on'),mk('binary_sensor.emptying','on'),mk('binary_sensor.mop','on')];
+ const x=card('robot-vacuum-solo',cfg,data('docked'),'en'), q=s=>x.sr.querySelector(s), vals=()=>q('#stats').textContent, set=(rows)=>{const h=hassOf(rows,'en');x.el.hass=h;return h;};
+ const check=(name,want)=>ok('iRobot 677 '+layout+' '+(image?'custom ':'')+name,want);
+ check('mapped telemetry visible while available',vals().includes('81 %')&&vals().includes('71 m²')&&vals().includes('72 min')&&vals().includes('Turbo')&&vals().includes('73 %')&&vals().includes('74 %'));
+ check('reported dock and optional emptying are distinct',q('#svg').classList.contains('emptying')&&(image?!!q('image.uimg'):q('#svg').classList.contains('ir-at-base')));
+ for(const state of ['unavailable','unknown','missing']){
+  const rows=data(state);const h=set(state==='missing'?rows.slice(1):rows);check('stale primary '+state, q('#svg').classList.contains(state==='missing'?'unavailable':state)&&!['81 %','92 %','71 m²','72 min','Turbo','73 %','74 %'].some(v=>vals().includes(v))&&(!q('.cc-mop')||getComputedStyle(q('.cc-mop')).display==='none')&&[...x.sr.querySelectorAll('.btn')].every(b=>b.disabled)&&!h.calls.length);
+  x.sr.querySelectorAll('.btn').forEach(b=>b.click());check('blocked stale controls '+state,!h.calls.length);
+ }
+ const idle=set(data('idle'));const before=q('ha-card').getBoundingClientRect();const h=set(data('error'));const after=q('ha-card').getBoundingClientRect();if(layout==='default')check('long name and fault badge keep normal height',Math.abs(before.height-after.height)<1);check('fault remains despite secondary emptying/charging',q('#svg').classList.contains('error')&&getComputedStyle(q('#err')).animationName==='none'&&!h.calls.length);
+ const no=set(data('idle',81,0));x.sr.querySelectorAll('.btn').forEach(b=>b.click());check('feature bitmask enforced',!no.calls.length&&[...x.sr.querySelectorAll('.btn')].every(b=>b.disabled));
+ const yes=set(data('idle',81,8192));q('.btn[data-a=start]').click();q('.btn[data-a=pause]').click();q('.btn[data-a=dock]').click();check('start only when advertised',yes.calls.length===1&&yes.calls[0][1]==='start'&&yes.calls[0][2].entity_id==='vacuum.r');
+ set(data('idle',105));check('invalid battery is not displayed',!vals().includes('105 %')&&(image||getComputedStyle(q('#cc-level')).display==='none'));
+ x.el.remove();
+ const y=card('robot-vacuum-solo',{...cfg,entity:'sensor.fake'},[mk('sensor.fake','idle',{supported_features:8192})],'en');y.sr.querySelector('.btn[data-a=start]').click();check('invalid non-vacuum entity cannot invoke service',!y.h.calls.length&&y.sr.querySelector('#svg').classList.contains('unavailable'));y.el.remove();
+}
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

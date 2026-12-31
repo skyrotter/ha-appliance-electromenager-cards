@@ -87,6 +87,36 @@ entity_mop: binary_sensor.deebot_x1_omni_mop_attached
 
 The blue drop means the mop is attached. The outer arc shows the battery level when available. The side brushes turn while cleaning. When the robot is idle or docked, the station state can indicate dust emptying, mop washing or mop drying. A status of `charging` also shows a charging badge. Without that signal a docked vacuum shows as docked. The card only reads the station and mop entities.
 
+### iRobot Roomba and Braava
+
+Choose an exact device and package in the visual editor or set the corresponding `model` in YAML. These original SVG portraits work in both layouts. Your custom `image` still wins. The dock appears only when the primary `vacuum.*` entity reports `docked`, not from a return command, charging flag or elapsed time.
+
+| Model / package | Key |
+| --- | --- |
+| Roomba 670 (pictured integrated Home Base), 671 Black, classic 675 Black / White, 676, 677 Silver, 695 | `roomba_670`, `roomba_671`, `roomba_675_black`, `roomba_675_white`, `roomba_676`, `roomba_677`, `roomba_695` |
+| Roomba 690, 960, 980, 985, e5, e6 (original station revision not assumed) | `roomba_690`, `roomba_960`, `roomba_980`, `roomba_985`, `roomba_e5`, `roomba_e6` |
+| Legacy 671, 675 Black/White, 676, 677, 690, 695, 960, 980, 985, e5/e6 with documented compatible optional Home Base 4648035 (select only if you own this base) | Add suffix `_homebase_4648035` to the model key above |
+| Roomba i5+ I555020, i7+ I755840, s9+, j7+, j9+ | `roomba_i5_plus`, `roomba_i7_plus`, `roomba_s9_plus`, `roomba_j7_plus`, `roomba_j9_plus` |
+| Roomba Combo j7+, Combo 10 Max | `roomba_combo_j7_plus`, `roomba_combo_10_max` |
+| Roomba 105 Combo black / white, charge-only dock ADU-N1 | `roomba_105_combo_black`, `roomba_105_combo_white` |
+| Roomba 105 Combo black AutoEmpty dock ADV-N2; 105 Vac black Q314020 charge-only dock, Q352020 AutoEmpty dock | `roomba_105_combo_autoempty_black`, `roomba_105_vac_black`, `roomba_105_vac_autoempty_black` |
+| Roomba 205 DustCompactor Combo and Vac, black / white, ADT-N1 | `roomba_205_combo_black`, `roomba_205_combo_white`, `roomba_205_vac_black`, `roomba_205_vac_white` |
+| Roomba Plus 405 and 505 Combo, black / white | `roomba_405_black`, `roomba_405_white`, `roomba_505_black`, `roomba_505_white` |
+| Roomba Max 705 Vac and Combo, black / white | `roomba_705_vac_black`, `roomba_705_vac_white`, `roomba_705_combo_black`, `roomba_705_combo_white` |
+| Braava jet m6 White / Black / Graphite, ADD-N1 | `braava_m6_white`, `braava_m6_black`, `braava_m6_graphite` |
+
+Example (replace entity IDs with your actual entities):
+
+```yaml
+type: custom:appliance-robot-vacuum-solo-card
+model: roomba_105_combo_white
+entity: vacuum.roomba
+```
+
+In contrast to the generic drawing, the branded illustration uses a pulsing mission halo while cleaning rather than implying moving wheels, deployed mop, spray or suction hardware. The badge reflects primary state; optional charging/emptying evidence is read only and never used to override a primary fault, unavailable or returning state. Optional mop badge requires an actual attached-mop entity. Unknown or unavailable primary state suppresses stale battery, mission statistics, fan values and consumable readings. An out-of-range battery reading is not displayed. Buttons for iRobot models, including custom-image overrides, require a valid vacuum entity and respect the reported feature bitmask. Motion preferences and `animations: false` also disable the fault badge animation. No extra commands are made automatically.
+
+[Home Assistant Core](https://www.home-assistant.io/integrations/roomba/) documents tested older models (including 960/980/s9+/Braava m6 and expected Wi-Fi 690). Older Wi-Fi family support is not a guarantee for every firmware. [iRobot Matter FAQ](https://homesupport.irobot.com/articles/en_US/Knowledge/1606) lists compatible 505, 705 Vac/Combo and Combo 10 Max for Matter-capable firmware/software, including Home Assistant pairing. The local older-protocol integration and Matter are separate; supported features vary by robot and firmware. Newer 105/205/405 require a separately verified working vacuum entity; these illustrations are manual mapping options, not a claim of native integration. Where third-party Roomba+ cloud support exists, confirm your exact robot and actual entity first. No physical devices were tested. For confirmed model, color, station geometry and outstanding limits, see [iRobot station source ledger](irobot-stations.md).
+
 **Robot mower**
 
 - `entity` (`lawn_mower.*` or `vacuum.*`, required)

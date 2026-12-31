@@ -221,6 +221,382 @@ function dbState(state, status) {
   return ['idle', 'cleaning', 'docked', 'returning', 'paused', 'charging', 'error', 'unavailable'].includes(state) ? state : 'unknown';
 }
 
+// Explicit product choices. Only documented pairings have a docked portrait.
+const CLEANING_MODELS = new Map([
+  ['roomba_670', ['iRobot Roomba 670 · Integrated Home Base', 'classic', '#343538', '#454648']],
+  ['roomba_671', ['iRobot Roomba 671 Black', 'classic', '#202227', '#202225']],
+  ['roomba_671_homebase_4648035', ['iRobot Roomba 671 Black · Home Base 4648035', 'classic', '#202227', '#202225']],
+  ['roomba_675_black', ['iRobot Roomba 675 Black', 'classic', '#202227', '#202225']],
+  ['roomba_675_black_homebase_4648035', ['iRobot Roomba 675 Black · Home Base 4648035', 'classic', '#202227', '#202225']],
+  ['roomba_675_white', ['iRobot Roomba 675 White', 'classic', '#303135', '#e5e5e3']],
+  ['roomba_675_white_homebase_4648035', ['iRobot Roomba 675 White · Home Base 4648035', 'classic', '#303135', '#e5e5e3']],
+  ['roomba_676', ['iRobot Roomba 676', 'classic', '#343538', '#454648']],
+  ['roomba_676_homebase_4648035', ['iRobot Roomba 676 · Home Base 4648035', 'classic', '#343538', '#454648']],
+  ['roomba_677', ['iRobot Roomba 677 Silver', 'classic', '#292b30', '#b6b4b0']],
+  ['roomba_677_homebase_4648035', ['iRobot Roomba 677 Silver · Home Base 4648035', 'classic', '#292b30', '#b6b4b0']],
+  ['roomba_690', ['iRobot Roomba 690', 'classic', '#34363a', '#bfc4c8']],
+  ['roomba_690_homebase_4648035', ['iRobot Roomba 690 · Home Base 4648035', 'classic', '#34363a', '#bfc4c8']],
+  ['roomba_695', ['iRobot Roomba 695', 'classic', '#21242b', '#2e3440']],
+  ['roomba_695_homebase_4648035', ['iRobot Roomba 695 · Home Base 4648035', 'classic', '#21242b', '#2e3440']],
+  ['roomba_960', ['iRobot Roomba 960', 'classicCam', '#383a3d', '#a1a3a5']],
+  ['roomba_960_homebase_4648035', ['iRobot Roomba 960 · Home Base 4648035', 'classicCam', '#383a3d', '#a1a3a5']],
+  ['roomba_980', ['iRobot Roomba 980', 'classicCam', '#36383c', '#65594b']],
+  ['roomba_980_homebase_4648035', ['iRobot Roomba 980 · Home Base 4648035', 'classicCam', '#36383c', '#65594b']],
+  ['roomba_985', ['iRobot Roomba 985', 'classicCam', '#36383c', '#65594b']],
+  ['roomba_985_homebase_4648035', ['iRobot Roomba 985 · Home Base 4648035', 'classicCam', '#36383c', '#65594b']],
+  ['roomba_e5', ['iRobot Roomba e5', 'classic', '#24272b', '#373a40']],
+  ['roomba_e5_homebase_4648035', ['iRobot Roomba e5 · Home Base 4648035', 'classic', '#24272b', '#373a40']],
+  ['roomba_e6', ['iRobot Roomba e6', 'classic', '#24272b', '#b7ac99']],
+  ['roomba_e6_homebase_4648035', ['iRobot Roomba e6 · Home Base 4648035', 'classic', '#24272b', '#b7ac99']],
+  ['roomba_i5_plus', ['iRobot Roomba i5+', 'cloth', '#3e4246', '#74787a']],
+  ['roomba_i7_plus', ['iRobot Roomba i7+', 'vision', '#232629', '#6e7278']],
+  ['roomba_s9_plus', ['iRobot Roomba s9+', 'd', '#202328', '#a56e53']],
+  ['roomba_j7_plus', ['iRobot Roomba j7+', 'frontCam', '#181a1d', '#9fa2a5']],
+  ['roomba_j9_plus', ['iRobot Roomba j9+', 'frontCam', '#19191a', '#63564b']],
+  ['roomba_combo_j7_plus', ['iRobot Roomba Combo j7+', 'arm', '#1c1e20', '#8e969a']],
+  ['roomba_combo_10_max', ['iRobot Roomba Combo 10 Max', 'arm', '#282a2c', '#595c5d']],
+  ['braava_m6_white', ['iRobot Braava jet m6 White', 'square', '#eef0f3', '#f9fafb']],
+  ['braava_m6_black', ['iRobot Braava jet m6 Black', 'square', '#24272b', '#24272b']],
+  ['braava_m6_graphite', ['iRobot Braava jet m6 Graphite', 'square', '#575b5e', '#55595e']],
+  ['roomba_105_combo_black', ['iRobot Roomba 105 Combo Black · Charge Only', 'lidar', '#292c30', '#383b3f']],
+  ['roomba_105_combo_white', ['iRobot Roomba 105 Combo White · Charge Only', 'lidar', '#e6e8eb', '#fbfcfc']],
+  ['roomba_105_combo_autoempty_black', ['iRobot Roomba 105 Combo Black · AutoEmpty', 'lidar', '#292c30', '#383b3f']],
+  ['roomba_105_vac_black', ['iRobot Roomba 105 Vac Black · Charge Only', 'lidar', '#292c30', '#383b3f']],
+  ['roomba_105_vac_autoempty_black', ['iRobot Roomba 105 Vac Black · AutoEmpty', 'lidar', '#292c30', '#383b3f']],
+  ['roomba_205_combo_white', ['iRobot Roomba 205 DustCompactor Combo White', 'dustcompact', '#e8eaec', '#f9fafb']],
+  ['roomba_205_combo_black', ['iRobot Roomba 205 DustCompactor Combo Black', 'dustcompact', '#212325', '#343537']],
+  ['roomba_205_vac_black', ['iRobot Roomba 205 DustCompactor Vac Black', 'dustcompact', '#212325', '#343537']],
+  ['roomba_205_vac_white', ['iRobot Roomba 205 DustCompactor Vac White', 'dustcompact', '#e8eaec', '#f9fafb']],
+  ['roomba_405_black', ['iRobot Roomba Plus 405 Combo Black', 'dual', '#242527', '#292c30']],
+  ['roomba_405_white', ['iRobot Roomba Plus 405 Combo White', 'dual', '#e6e8eb', '#fbfcfc']],
+  ['roomba_505_white', ['iRobot Roomba Plus 505 Combo White', 'dualPro', '#e6e8eb', '#fbfcfc']],
+  ['roomba_505_black', ['iRobot Roomba Plus 505 Combo Black', 'dualPro', '#25272c', '#212327']],
+  ['roomba_705_combo_white', ['iRobot Roomba Max 705 Combo White', 'rollerMax', '#e6e8eb', '#fbfcfc']],
+  ['roomba_705_combo_black', ['iRobot Roomba Max 705 Combo Black', 'rollerMax', '#242527', '#323439']],
+  ['roomba_705_vac_black', ['iRobot Roomba Max 705 Vac Black', 'lidar', '#25282c', '#2f3135']],
+  ['roomba_705_vac_white', ['iRobot Roomba Max 705 Vac White', 'lidar', '#e6e8eb', '#fbfcfc']],
+]);
+const isIRobot = c => CLEANING_MODELS.has(c.model);
+const cleaningModel = c => !String(c.image || '').trim() && isIRobot(c) ? c.model : null;
+// These are product portraits. A HA mission phase cannot establish wheel motion,
+// mop deployment, spray or tank contents. Only the external state marker pulses.
+const irSeries = new Set(['roomba_690', 'roomba_960', 'roomba_980', 'roomba_e5', 'roomba_i5_plus', 'roomba_i7_plus', 'roomba_105_combo_black', 'roomba_205_combo_black', 'roomba_205_combo_white', 'roomba_405_black', 'roomba_405_white', 'roomba_505_black', 'roomba_505_white', 'roomba_705_vac_black', 'roomba_705_vac_white', 'roomba_705_combo_black', 'roomba_705_combo_white']);
+for (const key of CLEANING_MODELS.keys()) if (/^roomba_(670|671|675|676|677|695|985|e6|105|205)(_|$)/.test(key) || key.endsWith('_homebase_4648035')) irSeries.add(key);
+const iRobotPortraits = new Set([...irSeries,'roomba_s9_plus','roomba_j7_plus','roomba_j9_plus',
+  'roomba_combo_j7_plus','roomba_combo_10_max','braava_m6_white','braava_m6_black','braava_m6_graphite']);
+
+// Parallel projection. Stations represent the pictured bundle only.
+// No station sensor, water level, charge light or wheel movement is inferred.
+function seriesPortrait(model, defs, ramp, white) {
+  const reportedFamily = model.split('_')[1], family = reportedFamily === '985' ? '980' : reportedFamily;
+  const is = x => family === x;
+  const classic600 = ['670','671','675','676','677','695'].includes(family);
+  const legacy = classic600 || ['690','960','980','e5','e6','i5','i7'].includes(family);
+  const max = is('705'), wood = max && model.includes('combo');
+  const wash = is('405') || is('505');
+  const homebase = model.endsWith('_homebase_4648035') || model === 'roomba_670', autoempty105 = is('105') && model.includes('_autoempty_');
+  const charge105 = is('105') && !autoempty105;
+  const charge205 = is('205');
+  const dock = wash || max || is('i5') || is('i7') || homebase || charge105 || charge205 || autoempty105;
+  const camera = is('505') || max, lidar = !legacy && !wood && !is('205');
+  const hair = white ? '#aaa9a6' : '#101013', glint = white ? '#fff' : '#737379';
+  const mats = `<defs>
+    ${ramp('tank',['#333941','#738591','#52616c','#20252c'])}
+    ${ramp('oak',white?['#dac5ad','#f8ecdd','#e5cdb4']:['#57433b','#927768','#69584e'])}
+    ${ramp('graphite',['#222226','#68676a','#454549','#29292d'],'x2=".9" y2=".4"')}
+    <radialGradient id="ir-bronze"><stop stop-color="#3c352c"/><stop offset=".65" stop-color="#83725f"/><stop offset="1" stop-color="#231e1a"/></radialGradient>
+    <pattern id="ir-weave" width="1.4" height="1.4" patternUnits="userSpaceOnUse"><path d="M0 0L1 1" stroke="#fff" opacity=".35" stroke-width=".5"/></pattern>
+    <pattern id="ir-grain" width="60" height="6" patternUnits="userSpaceOnUse"><path d="M0 1q21 1 60 0M0 2h35l25 1M0 5q24 -1 60 0" stroke="#422413" fill="none" opacity=".18" stroke-width=".42"/></pattern>
+  </defs>`;
+  const station = homebase ? `<g class="ir-base" data-station="${model==='roomba_670'?'integrated-home-base':'4648035'}">
+    <defs><linearGradient id="ir-hb"><stop stop-color="#353537"/><stop offset=".5" stop-color="#525355"/><stop offset="1" stop-color="#29292b"/></linearGradient></defs>
+    <ellipse cy="50" rx="47" ry="5" opacity=".17"/>
+    <path d="M-35 -11H35L44 31Q44 49 0 51T-44 31Z" fill="#38383a" stroke="#242427"/>
+    <path d="M-29 -7h58l8 37q0 12-37 16T-37 30Z" fill="#555557" stroke="#414145"/>
+    <rect x="-34" y="-34" width="68" height="47" rx="9" fill="url(#ir-hb)" stroke="#27272a"/>
+    <ellipse cy="-34" rx="34" ry="8" fill="#4a4a4c" stroke="#303033"/>
+    <rect x="-12" y="-31" width="18" height="8" rx="3" fill="#171719"/>
+    <ellipse cx="9" cy="-42" rx="6" ry="2.8" fill="#1a1a1b"/><rect x="3" y="-44" width="12" height="2" rx="1" fill="#323234"/>
+    ${[-22,22].map(x=>`<rect x="${x-3}" y="24" width="6" height="3" rx=".7" fill="#aaa9a7"/>`).join('')}
+  </g>` : charge105 ? `<g class="ir-base" data-station="ADU-N1">
+    <defs><linearGradient id="ir-adu"><stop stop-color="#232326"/><stop offset=".2" stop-color="#414143"/><stop offset=".8" stop-color="#1b1b1e"/><stop offset="1" stop-color="#353537"/></linearGradient></defs>
+    <path d="M-29 -31L-24 -36L25 -36L30 -31V12H-29Z" fill="url(#ir-adu)" stroke="#111113"/>
+    <path d="M-29 -31L-24 -36H25L30 -31Q0 -24 -29 -31Z" fill="#454547" stroke="#272729"/>
+    <path d="M-28 6H29V12Q0 16 -28 12Z" fill="#202023"/>
+    ${[-16,16].map(x=>`<rect x="${x-3}" y="-13" width="6" height="8" rx="1" fill="#535356" stroke="#202023"/><path d="M${x-2} -12v6" stroke="#919193" stroke-width=".8"/>`).join('')}
+  </g>` : charge205 ? `<g class="ir-base" data-station="ADT-N1">
+    <ellipse cy="49" rx="45" ry="4" opacity=".13"/>
+    <path d="M-35 -1H35L43 40Q43 46 37 46H-37Q-43 46-43 40Z" fill="${white?'#eeefef':'#353537'}" stroke="${white?'#a5a6a8':'#222225'}"/>
+    <path d="M-35 -25L-29 -29H29L35 -25V16H-35Z" fill="${white?'#eceeed':'#1d1d1f'}" stroke="${white?'#aaaeb0':'#0c0c0e'}"/>
+    <path d="M-35 -25L-29 -29H29L35 -25V-18H-35Z" fill="${white?'#fafafa':'#3b3b3d'}"/>
+    <path d="M-30 -16H30V12H-30Z" fill="#101012"/>
+    ${[-21,21].map(x=>`<path d="M${x-6} 13h12v16h-12Z" fill="${white?'#d9dad9':'#242426'}"/><rect x="${x-2.5}" y="19" width="5" height="3" rx=".8" fill="#a0a0a1"/>`).join('')}
+  </g>` : autoempty105 ? `<g class="ir-base" data-station="ADV-N2">
+    <defs><linearGradient id="ir-adv"><stop stop-color="#29292d"/><stop offset=".19" stop-color="#4f4f50"/><stop offset=".72" stop-color="#28282b"/><stop offset="1" stop-color="#151518"/></linearGradient></defs>
+    <path d="M-33 5h66l8 42q-40 8-82 0Z" fill="#2c2c2f" stroke="#161619"/>
+    <rect x="-32" y="-56" width="64" height="82" rx="6" fill="url(#ir-adv)" stroke="#161619"/>
+    <path d="M-31 -52q31-12 62 0v5H-31Z" fill="#444449"/>
+    <path d="M-30-10H30V12Q0 15-30 12Z" fill="#121214"/>
+    <rect x="-22" y="12" width="44" height="13" rx="3" fill="#111113" stroke="#454548"/>
+    <path d="M-22 -49v33M23 -49v33" stroke="#6b6b6c" stroke-width=".6" opacity=".5"/>
+  </g>` : is('i7') ? `<g class="ir-base" data-station="I755840">
+    <defs><linearGradient id="ir-i7-base"><stop stop-color="#191a1c"/><stop offset=".24" stop-color="#515153"/><stop offset=".8" stop-color="#303033"/><stop offset="1" stop-color="#121214"/></linearGradient></defs>
+    <ellipse cy="52" rx="47" ry="5" opacity=".14"/>
+    <path d="M-29 1H29L42 43Q0 57 -42 43Z" fill="#242426" stroke="#171719"/>
+    <path d="M-29 -55L-20 -60H26L32 -55V35H-29Z" fill="url(#ir-i7-base)" stroke="#151517"/>
+    <path d="M-29 -55L-20 -60H26L32 -55Z" fill="#4c4c4e"/>
+    <rect x="-28" y="-53" width="51" height="40" rx="3" fill="#303033" stroke="#222224"/>
+    <rect x="-21" y="-51" width="17" height="2" rx=".5" fill="#111113"/>
+    <circle cx="-3" cy="-44" r="2.5" fill="#18181a" stroke="#555557" stroke-width=".8"/>
+    <rect x="-28" y="-7" width="51" height="15" rx="1" fill="#222225" stroke="#121214"/>
+    <path d="M-7 -4v6" stroke="#b8b9ba" stroke-width="1.2" opacity=".7"/>
+    <path d="M24-4H30V17H24Z" fill="url(#ir-perfs)" opacity=".72"/>
+    <path d="M-24 11H23V33H-24Z" fill="#111113"/><path d="M-24 24h47l8 13h-63Z" fill="#252527"/>
+  </g>` : is('i5') ? `<g class="ir-base" data-station="I555020">
+    <defs>
+      <linearGradient id="ir-i5-face"><stop stop-color="#353333"/><stop offset=".18" stop-color="#5d5957"/><stop offset=".62" stop-color="#413f40"/><stop offset="1" stop-color="#282628"/></linearGradient>
+      <linearGradient id="ir-i5-tab"><stop stop-color="#ab6237"/><stop offset=".3" stop-color="#ffd097"/><stop offset="1" stop-color="#a3613f"/></linearGradient>
+    </defs>
+    <ellipse cy="48" rx="51" ry="8" fill="#181519" opacity=".17"/>
+    <path d="M-42 9H42L45 42Q42 55 0 55T-45 42Z" fill="url(#ir-skin)" stroke="#141317"/>
+    <path d="M-39 -10H39V27H-39Z" fill="#19181a"/><path d="M-34 0H34V19H-34Z" fill="#090809"/>
+    <path d="M-47 -47L-38 -53H40L47 -47V1L39 5H-41L-47 1Z" fill="#242326"/>
+    <path d="M-47 -47L-38 -53H40L47 -47Z" fill="#625f5d"/>
+    <rect x="-47" y="-47" width="89" height="49" rx="1.4" fill="url(#ir-i5-face)"/>
+    ${Array.from({length:39},(_,i)=>`<path d="M${-45+2.23*i} -45v46" stroke="#131115" stroke-width="1" opacity=".78"/><path d="M${-44.4+2.23*i} -45v46" stroke="#ddd5cf" stroke-width=".4" opacity=".42"/>`).join('')}
+    <path d="M-15 -47H10L8 -43H-13Z" fill="#121113"/><rect x="-10" y="-46.7" width="15" height="2.1" rx=".6" fill="url(#ir-i5-tab)"/>
+  </g>` : `<g class="ir-base">
+    <ellipse cy="48" rx="48" ry="7" fill="#15141a" opacity=".18"/>
+    <path d="M-41 1h82v35Q40 55 0 55T-41 36Z" fill="url(#ir-skin)" stroke="${hair}"/>
+    <path d="M-38 4h76v31Q38 51 0 51T-38 35Z" fill="url(#ir-lip)"/>
+    <g transform="translate(0 ${max&&!wood?9:0}) scale(${max&&!wood?'.86 .84':'1'})">
+      <rect x="-41" y="-54" width="82" height="73" rx="${wash||wood?3:8}" fill="url(#ir-skin)" stroke="${hair}" stroke-width=".7"/>
+      <path d="M-40 -47Q-41 -56 -33 -57Q0 -61 34 -57Q41 -56 40 -47Q0 -43 -40 -47Z" fill="url(#ir-top)" stroke="${hair}" stroke-width=".55"/>
+      <rect x="-37" y="-7" width="74" height="28" rx="4" fill="#0d0c0e"/>
+      <rect x="-39" y="-46" width="78" height="46" rx="3" fill="${wood?'url(#ir-oak)':'url(#ir-top)'}" stroke="${hair}" stroke-width=".7"/>
+      ${wood?' <rect x="-39" y="-46" width="78" height="46" rx="3" fill="url(#ir-grain)"/>':
+        wash?`<path d="M-40 -47Q0 -44 40 -47V-25Q0 -22 -40 -25Z" fill="url(#ir-tank)" opacity="${white ? .38 : .84}"/>
+          <path d="M-35 -46v20M3 -46v21M32 -46v20" stroke="#fff" opacity=".25" stroke-width="2"/>
+          <path d="M0 -45v21M-32 -53h15M17 -53h15" stroke="${hair}" stroke-width="2"/>
+          <rect x="38" y="-21" width="2" height="8" rx="1" fill="${is('505')?'#b37655':glint}"/>`:
+        `<path d="M-33 -45h66M-28 -43h56" stroke="${glint}" stroke-width=".6"/><rect x="-6" y="-46" width="12" height="1.7" rx=".8" fill="${hair}"/>`}
+    </g></g>`;
+  const panel = is('960')||is('980')||is('i7');
+  const inset = panel;
+  const white675 = is('675') && model.includes('_white');
+  const classicPaint = is('677')?['#aaa8a5','#d0ceca','#979693']:is('695')?['#171b24','#384047','#20242c']:is('670')||is('676')?['#323435','#555758','#282a2c']:white675?['#c7c8c9','#f3f3f0','#d8d9d5']:['#17181a','#333437','#1c1d20'];
+  const classicTop = `<g>
+    <defs>${ramp('classic-paint',classicPaint,'x2="1" y2="1"')}${ramp('classic-center',['#18191b','#3a3d41','#1b1c1e'],'x2=".8" y2="1"')}</defs>
+    <circle r="51" fill="url(#ir-classic-paint)" stroke="#202124" stroke-width="1.4"/>
+    <path d="M-35-23Q0-62 35-23Q38-20 35-17L30-16Q0-49-30-16L-35-17Q-38-20-35-23Z" fill="url(#ir-edge)" stroke="#161719" stroke-width=".9"/>
+    <circle r="24.5" fill="url(#ir-classic-center)" stroke="${white675?'#baaa4c':'#202124'}" stroke-width="1"/>
+    <circle r="9" fill="#a7a8a7" stroke="#09090b" stroke-width=".8"/>
+    <circle r="6.5" fill="#c7c8c6" stroke="#85a449" stroke-width="1.3"/>
+    <text y="1" font-size="3" text-anchor="middle" fill="#7f984d">CLEAN</text>
+    <path d="M-13 31h26" stroke="${white675?'#4a4a4a':'#b3b4b4'}" stroke-width="1.5" opacity=".8"/>
+    <circle cy="43" r="4.8" fill="url(#ir-edge)" stroke="#17181a"/>
+    <circle cy="-52" r="4" fill="url(#ir-edge)" stroke="#0e0e11"/>
+  </g>`;
+  const e6Top = `<g>
+    <defs>${ramp('e6-ring',['#8b8374','#cfc4ae','#a99b88','#c3b9a8'],'x2=".8" y2="1"')}</defs>
+    <circle r="51" fill="url(#ir-e6-ring)" stroke="#181a1c" stroke-width="2"/>
+    <circle r="36.5" fill="url(#ir-graphite)" stroke="#29292c"/>
+    <path d="M-24 -24Q0-34 24-24" fill="none" stroke="#151517" stroke-width="3"/>
+    <circle r="6.5" fill="#b6b6b8" stroke="#727276"/>
+    <circle cx="-13" r="2.1" fill="#58585b"/><circle cx="13" r="2.1" fill="#58585b"/>
+    <path d="M-11 22h22" stroke="#b8b8b8" stroke-width="1.6" opacity=".8"/>
+    <circle cy="-52" r="4" fill="url(#ir-edge)" stroke="#0e0e11"/>
+  </g>`;
+  const finish = is('980')?'bronze':is('i7')?'graphite':is('i5')||is('e5')||is('960')||is('690')?'disc':'top';
+  const classic = `<circle r="51" fill="url(#ir-${finish})" stroke="#090909" stroke-width="1.5"/>
+    ${is('i5')?'<circle r="49" fill="url(#ir-weave)"/>':''}
+    ${is('i5')?'<circle r="35" fill="url(#ir-graphite)"/><circle r="33" fill="none" stroke="#fff" stroke-opacity=".13"/>':inset?`<path d="M-22 -46Q0 -55 22 -46V7a22 22 0 0 1 -44 0Z" fill="url(#ir-lip)" stroke="#ddd" stroke-opacity=".43"/>
+      <path d="M-22 -30h44" stroke="#000" stroke-width="3"/>`:
+    `<circle r="35" fill="url(#ir-edge)"/>${is('690')?'<path d="M-38 -15Q0 -71 38 -15L31 -15Q0 -52 -31 -15Z" fill="#bfbfc1" stroke="#57575a"/><path d="M-19 -29Q0 -40 19 -29" fill="none" stroke="#8ba847"/>':'<circle r="28" fill="#202023"/><path d="M-26 -11h52" stroke="#0a0a0c"/>'}`}
+    ${panel?`<path d="M-16 3H16L10 20H-10Z" fill="url(#ir-edge)" stroke="#101013"/><rect x="-8" y="7" width="16" height="10" rx="3" fill="url(#ir-eye)"/>`:''}
+    <g transform="translate(0 ${inset?-15:0})"><circle r="7" fill="${is('i7')?'#131316':'url(#ir-disc)'}" stroke="#090909"/><circle r="5.8" stroke="#eee" stroke-opacity=".65" fill="none" stroke-width=".6"/>
+      <circle cx="13" r="2.2" fill="#49494c"/><circle cx="-13" r="2.2" fill="#49494c"/></g>
+    <circle cy="-52" r="4" fill="url(#ir-edge)" stroke="#0e0e11"/>`;
+  const modern = `<circle r="53" fill="url(#ir-top)" stroke="${hair}"/>
+    ${wood?'<path d="M-48 -22A53 53 0 0 1 -11 -52V-22Z" fill="url(#ir-disc)"/>':''}
+    <path d="M-48 -22H48A53 53 0 0 0 -48 -22" opacity="${wood ? .42 : 1}" fill="${white?'#f4f4f3':'#141416'}"/>
+    <path d="M-48 -22H48M-48 21H48" fill="none" stroke="${hair}"/>
+    ${is('205')?`<path d="M-30 -22v65M30 -22v65" stroke="${hair}"/><rect x="-11" y="6" width="22" height="5" fill="url(#ir-disc)" stroke="${hair}"/>`:''}
+    <rect x="-36" y="-24" width="15" height="4" rx="2" fill="url(#ir-disc)"/>
+    ${lidar?`<ellipse cy="3" rx="15" ry="16" opacity=".23"/>
+      <path d="M-13 -15H13V-2A13 13 0 1 1 -13 -2Z" fill="url(#ir-edge)"/>
+      <circle cy="-15" r="13" fill="url(#ir-top)" stroke="${glint}" stroke-width=".8"/>`:''}`;
+  return `${defs}${mats}<g class="ir-portrait${dock?' ir-pair':''}">${dock?station:''}
+    <g class="ir-unit"><ellipse cy="35" rx="53" ry="9" fill="#06060a" opacity=".19"/>
+      <path d="M-55 -9H55V10C55 50 -55 50 -55 10Z" fill="url(#ir-skin)" stroke="${hair}"/>
+      <path d="M-54 8C-52 44 52 44 54 8" fill="none" stroke="${hair}" stroke-width="1.5"/>
+      <path d="M-46 9v16M46 9v16" stroke="${hair}"/>
+      <path d="M-45 11l15 7v10l-15 -6Z" fill="url(#ir-fins)" opacity=".67"/>
+      ${is('105') && !model.includes('_vac_')?`<path d="M-36 15Q0 30 36 15V28Q0 44 -36 28Z" fill="url(#ir-tank)" stroke="#151619"/>
+        <path d="M-35 17Q0 31 35 17V27Q0 41 -35 27Z" fill="#60949e" opacity=".52"/>
+        <path d="M-33 19Q-29 28 -33 28M32 18V27M-22 30Q0 36 24 29" fill="none" stroke="#a1cbd2" opacity=".55"/>
+        <rect x="-8" y="21" width="16" height="5" rx="1" fill="#95a858" stroke="#454742"/>`:is('205')?`<path d="M-53 8Q0 22 53 8V15Q0 32 -53 15Z" fill="${white?'#161719':'#101012'}"/>
+        <rect x="-40" y="18" width="7" height="5" rx="1.2" fill="#18181b"/><rect x="33" y="18" width="7" height="5" rx="1.2" fill="#18181b"/>
+        ${model.includes('_combo_')?'<path d="M-34 27Q0 39 34 27" fill="none" stroke="#68919a" stroke-width="3" opacity=".65"/>':''}`:camera?`<rect x="-16" y="20" width="32" height="13" rx="4" fill="#09090b" stroke="${glint}" stroke-width=".6"/>
+        <circle cy="26" r="5" fill="url(#ir-eye)"/><path d="M-13 23h7M6 23h7" stroke="#53535a"/>`:
+        !legacy?`<path d="M-13 23q13 2 26 0v7q-13 2 -26 0Z" fill="#121214"/>`:''}
+      <g transform="translate(0 -9) scale(1 .545)"><circle r="55" fill="url(#ir-${legacy?'edge':'skin'})" stroke="${hair}"/>
+        ${classic600?classicTop:is('e6')?e6Top:legacy?classic:modern}
+        <path d="M-53 -4A53 53 0 0 0 53 -4" stroke="#fff" stroke-opacity=".26" fill="none"/>
+      </g>
+    </g><ellipse class="ir-activity" cy="47" rx="46" ry="5" fill="none" stroke="var(--cc)" stroke-width="1.2"/>
+  </g>`;
+}
+
+function iRobotPortrait(model) {
+  const mop = model.startsWith('braava'), white = model.includes('_white');
+  const s9 = model === 'roomba_s9_plus', j9 = model === 'roomba_j9_plus';
+  const max = model === 'roomba_combo_10_max', combo = model === 'roomba_combo_j7_plus' || max;
+  const copper = s9 || model === 'braava_m6_black';
+  const ramp = (id, stops, attrs='') => `<linearGradient id="ir-${id}" ${attrs}>${stops.map((v,i)=>`<stop offset="${i/(stops.length-1)}" stop-color="${v}"/>`).join('')}</linearGradient>`;
+  const darkClassicBumper = model.startsWith('roomba_675_white');
+  const defs = `<defs>
+    ${ramp('skin',white&&!darkClassicBumper?['#bdbdbd','#fbfaf9','#ececea','#fff','#bbb']:['#111114','#373739','#202023','#2d2c2f','#101012'])}
+    ${ramp('top',white?['#e7e6e5','#fff','#d6d6d6']:['#424245','#242427','#111113'],'x2=".5" y2="1"')}
+    ${ramp('edge',['#17171b','#47474a','#1e1e20','#0f0f11'])}
+    ${ramp('lip',['#151517','#38383b','#202025'],'x2=".1" y2="1"')}
+    ${ramp('disc',copper?['#83573f','#d3a583','#af8669','#d5ac8b','#88664e']:j9?['#59534d','#baafa0','#80786f','#cbc0ae','#635c53']:max||model.endsWith('graphite')?['#343437','#727274','#414145','#66666a','#29292d']:['#626368','#c7c7cb','#89898c','#d1d2d4','#696a70'],'x2=".87" y2=".35"')}
+    <radialGradient id="ir-eye" cx=".33" cy=".27"><stop stop-color="#e0f4fa"/><stop offset=".27" stop-color="#3f545b"/><stop offset=".6" stop-color="#0a0b11"/><stop offset="1" stop-color="#292932"/></radialGradient>
+    <pattern id="ir-perfs" width="2.5" height="3" patternUnits="userSpaceOnUse"><circle cx=".6" cy=".7" r=".57"/><circle cx="1.9" cy="2.2" r=".57"/></pattern>
+    <pattern id="ir-fins" width="1.8" height="1" patternUnits="userSpaceOnUse"><path d="M.4 0v1" stroke="#09090b" stroke-width=".6"/></pattern>
+  </defs>`;
+  if (irSeries.has(model)) return seriesPortrait(model, defs, ramp, white);
+  const disc = (y,r) => `<g transform="translate(0 ${y}) scale(1 .54)">
+    <circle r="${r+.8}" fill="#131316"/><circle r="${r}" fill="url(#ir-disc)"/>
+    ${Array.from({length:14},(_,i)=>`<circle r="${r-i*.83}" fill="none" stroke="#fff" stroke-opacity=".09" stroke-width=".3"/>`).join('')}
+    <path d="M0 0L${-r*.72} ${-r*.68}A${r} ${r} 0 0 1 ${-r*.36} ${-r*.93}Z M0 0L${r*.71} ${r*.7}A${r} ${r} 0 0 1 ${r*.36} ${r*.93}Z" fill="#fff" opacity=".12"/>
+    <circle r="4.2" fill="#17171a"/><path d="M-1 2l.8-2M.3-2h.2" stroke="#eee" stroke-width="1.2" stroke-linecap="round"/>
+  </g>`;
+  const m6 = `<path d="M-53-11L-57 28Q-57 41-44 42H44Q57 41 57 28L53-11Z" fill="#19191b"/>
+    <path d="M-49-27H49L57 19V29Q57 37 45 37H-45Q-57 37-57 29V19Z" fill="url(#ir-skin)" stroke="#727275" stroke-width=".5"/>
+    <path d="M-41-37H41Q49-37 50-29L57 14Q57 23 46 23H-46Q-57 23-57 14L-50-29Q-49-37-41-37Z" fill="url(#ir-top)" stroke="#919195" stroke-width=".48"/>
+    <path d="M-46-13L-49 5Q-49 12-40 12H40Q49 12 49 5L46-13" fill="none" stroke="#111" stroke-width="1.4"/>
+    <ellipse cy="-11" rx="40" ry="22" fill="${white?'#d5d4d2':'#141416'}"/>
+    ${disc(-7,31)}
+    <ellipse cy="-29" rx="4" ry="2.6" fill="url(#ir-eye)"/>
+    <rect x="-5" y="9" width="10" height="3" rx="1" fill="#818181"/>
+    <ellipse cx="37" cy="5" rx="6" ry="3.2" stroke="#929195" stroke-width=".45" fill="none"/>
+    <text x="37" y="5.7" text-anchor="middle" font-size="2" fill="#aaa">CLEAN</text>
+    <rect x="-16" y="15" width="32" height="7" rx="3.5" fill="#08090d"/>
+    <ellipse cy="18.5" rx="4.5" ry="2.8" fill="#bbb"/><circle cy="18.5" r="1.8" fill="#18191b"/>
+    <rect x="-5" y="31" width="10" height="10" rx="2" fill="#3f3e40"/>`;
+  const dBody = `<path d="M-54-26H54V11C54 54-54 54-54 11Z" fill="url(#ir-skin)"/>
+    <path d="M-54-29Q-54-35-47-35H47Q54-35 54-29V-8C54 38-54 38-54-8Z" fill="url(#ir-top)" stroke="#151518" stroke-width="1"/>
+    <path d="M-50 5Q0 50 50 5V16Q0 65-50 16Z" fill="url(#ir-perfs)"/>
+    <ellipse cy="-8" rx="41" ry="23" fill="#121214"/>${disc(-5,33)}
+    <ellipse cy="-29" rx="5" ry="3" fill="url(#ir-eye)"/>
+    <ellipse cx="42" cy="-28" rx="6" ry="3.5" fill="#131315" stroke="#5f5f62" stroke-width=".45"/>
+    <text x="42" y="-27" fill="#aaa" font-size="2.3" text-anchor="middle">CLEAN</text>
+    <path d="M-54-16Q-48-21-45-34M54-16Q48-21 45-34" stroke="#0d0d10" fill="none"/>`;
+  const round = `<path d="M-59-9H59V10C59 53-59 53-59 10Z" fill="url(#ir-skin)" stroke="#0e0e11" stroke-width=".8"/>
+    <ellipse cy="-9" rx="59" ry="32" fill="url(#ir-top)" stroke="#0d0d0e"/>
+    <ellipse cy="-9" rx="54" ry="29" stroke="#57575b" stroke-width=".47" fill="none"/>
+    ${combo?`<path d="M-53-14Q-48-42 0-39Q48-42 53-14L46-11Q4-27-46-11Z" fill="#121214" stroke="#55555b" stroke-width=".6"/>
+      <path d="M-42-22Q0-38 42-22" fill="none" stroke="#39393d" stroke-width="3"/>`:''}
+    ${disc(-7,combo?35:39)}
+    <ellipse cx="20" cy="-22" rx="6.7" ry="3.6" fill="#29292a" stroke="#bfbfbf" stroke-width=".58"/>
+    <path d="M-58 11C-49 47 49 47 58 11" fill="none" stroke="#0c0c0e" stroke-width=".8"/>
+    ${max ? `<g class="ir-front"><rect x="-15" y="24" width="30" height="11" rx="4" fill="#0a0a0c" stroke="#45454a" stroke-width=".4"/>
+      <rect x="-13" y="25" width="16" height="9" rx="3" fill="url(#ir-edge)"/>
+      <circle cx="7" cy="29.5" r="3.6" fill="url(#ir-eye)"/></g>` : `<g class="ir-front"><rect x="-10" y="22" width="20" height="14" rx="3" fill="#0a0a0b" stroke="#5d5c60" stroke-width=".6"/>
+      <rect x="-6" y="24" width="12" height="10" rx="1" fill="#9c9b9b"/><circle cy="29" r="4.4" fill="url(#ir-eye)"/></g>`}
+    <rect x="-53" y="9" width="12" height="6" rx="2" fill="#09090a" transform="rotate(18 -53 9)"/>
+    <path d="M45 10v15" stroke="#121214" stroke-width="1.4"/>`;
+  const base = mop ? `<g data-station="ADD-N1">
+    <defs><linearGradient id="ir-m6-dock"><stop stop-color="${white?'#d4d4d5':'#19191a'}"/><stop offset=".45" stop-color="${white?'#fff':'#353538'}"/><stop offset="1" stop-color="${white?'#d5d6d5':'#1e1e20'}"/></linearGradient></defs>
+    <path d="M-42-14H42L56 41Q56 52 45 52H-45Q-56 52-56 41Z" fill="url(#ir-m6-dock)" stroke="${white?'#b2b6b9':'#111114'}"/>
+    <rect x="-41" y="-44" width="82" height="37" rx="3" fill="url(#ir-m6-dock)" stroke="${white?'#a9abab':'#161619'}"/>
+    <rect x="-40" y="-36" width="80" height="16" rx="1.5" fill="#101113"/>
+    <path d="M-36 -7H36" stroke="${white?'#bbb':'#424245'}" stroke-width=".7"/>
+    ${[-19,19].map(x=>`<rect x="${x-4}" y="-5" width="8" height="5" rx="1" fill="${white?'#bfc0bf':'#18181b'}"/><path d="M${x-2}-4h4" stroke="#a4a5a4" stroke-width="1"/>`).join('')}
+    ${[23,31,39].map((y,i)=>[-29,-14,0,14,29].slice(i===2?1:0,i===2?4:5).map(x=>`<ellipse cx="${x}" cy="${y}" rx="1.8" ry="1.1" fill="${white?'#c4c4c4':'#151517'}"/>`).join('')).join('')}
+  </g>` : s9 ?
+    `<path d="M-20-52L20-57L32-54V26L20 35H-20Z" fill="url(#ir-lip)"/>
+    <rect x="-24" y="-54" width="44" height="83" rx="4" fill="url(#ir-edge)" stroke="#131317"/>
+    <path d="M-24-13H20L32-16" fill="none" stroke="#c19e78" stroke-width="1.6"/>
+    <path d="M21-10L31-13V10L21 14Z" fill="url(#ir-perfs)"/>
+    <circle cx="-3" cy="-44" r="2" fill="#09090b"/><path d="M-4-6V1" stroke="#999" stroke-width="1.3"/>` :
+    `<g transform="scale(${max?1.05:j9?.84:1} 1)">
+      <path d="M-49-50L-36-55H57V24L46 34H-49Z" fill="url(#ir-lip)"/>
+      <rect x="-50" y="-51" width="98" height="85" rx="2" fill="url(#ir-edge)"/>
+      <rect x="-49" y="-49" width="96" height="${max?56:48}" rx="2" fill="url(#ir-fins)" opacity=".64"/>
+      <path d="M-49-48H47" stroke="#555559" stroke-width=".5"/>
+      ${max?`<path d="M-1-48V7" stroke="#090909" stroke-width="2"/>
+        ${[-44,4].map(x=>`<rect x="${x}" y="-42" width="39" height="17" rx="2" fill="#444447" stroke="#717174" stroke-width=".55"/><path d="M${x+1}-34h37" stroke="#aaa" opacity=".47" stroke-width="1.5"/>`).join('')}
+        <path d="M48-44h3v10h-3" fill="#b56738"/>
+        <path d="M-43-41h37l-29 13h-8ZM5-41h37L16-28H5Z" fill="#fff" opacity=".12"/>
+        <path d="M-42-41h35m13 0h35" stroke="#b6b6b7" stroke-width=".7"/>`:'<path d="M-10-50H7L5-47H-9Z" fill="#c98b5f"/>'}
+      <rect x="-46" y="${max?7:0}" width="90" height="28" fill="#101012"/>
+      <rect x="-4" y="${max?9:2}" width="7" height="6" fill="#29292d"/>
+    </g>`;
+  const dockKnown = true; // All three m6 finishes now have exact OEM dock references.
+  return `${defs}<g${mop?' data-m6=""':''} class="ir-portrait${dockKnown?' ir-pair':''}">
+    ${dockKnown?`<g class="ir-base">${base}<ellipse cy="48" rx="49" ry="6" fill="#000" opacity=".14"/></g>`:''}
+    <g class="ir-unit"><ellipse cy="39" rx="52" ry="6" fill="#101015" opacity=".12"/>${mop?m6:s9?dBody:round}</g>
+    <ellipse class="ir-activity" cy="47" rx="46" ry="5" fill="none" stroke="var(--cc)" stroke-width="1.2"/>
+  </g>`;
+}
+
+function cleaningArt(model, compact) {
+  const [label] = CLEANING_MODELS.get(model);
+  const marks={cleaning:'M-5-2L-1 2 6-5M0-6v4M-2-4h4',returning:'M-6 0L0-6 6 0M-4 0v6h8V0',charging:'M2-6L-5 1H0L-2 6 5-1H0z',docked:'M-5-2h10v7h-10zM-2-6v4M2-6v4',paused:'M-3-5v10M3-5v10',idle:'M-4 0h.1M0 0h.1M4 0h.1',error:'M0-6v7M0 4v1',unknown:'M-4-3Q0-8 3-3Q5 0 0 2M0 5v.1',unavailable:'M-5-5l10 10M5-5l-10 10',emptying:'M-5-3H5M-3-5H3M-4-3l1 8h6l1-8'};
+  return `<svg id="svg" viewBox="${compact?'43 0 154 142':'0 0 240 142'}" role="img" aria-label="${label}" data-model="${model}"><g transform="translate(120 72)"><g class="cc-body">${iRobotPortrait(model)}</g>
+    <circle id="cc-level" r="67" fill="none" stroke-width="1.8" pathLength="100" transform="rotate(-90)" stroke-linecap="round"/>
+    <g class="cc-sign" transform="translate(-60 -51)"><circle r="10.3" stroke="#fff" stroke-width=".8"/><g stroke="#fff" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6">${Object.entries(marks).map(([k,path])=>`<path class="cc-${k}" d="${path}"/>`).join('')}</g></g>
+    <g class="cc-mop" transform="translate(-60 51)"><circle r="9" fill="#117dac" stroke="#fff"/><path d="M0-6C-1-4-4 0-4 1a4 4 0 0 0 8 0C4 0 1-4 0-6" fill="#fff"/></g>
+    </g></svg>`;
+}
+const CC_CSS = `
+  .ir-card .btn:disabled { opacity:.5;cursor:default; }
+  .ir-card:not(.compact) .title { min-height:22px;align-items:center;gap:4px;min-width:0; }
+  .ir-card:not(.compact) .title > span:first-child { min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+  .ir-card .badge { flex:none;max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+  .ir-card .unavailable .uimg { opacity:.42; }
+  .ir-card.ir-noanim * { animation:none!important;transition:none!important; }
+  @media(prefers-reduced-motion:reduce) { .ir-card * { animation:none!important;transition:none!important; } }
+  .ir-base,.ir-activity { display:none }
+  .ir-at-base .ir-base,.cleaning .ir-activity { display:inline }
+  .ir-at-base .ir-pair .ir-unit { transform:translate(0,26px) scale(.72) }
+  .ir-at-base [data-m6] .ir-unit { transform:translate(0,16px) scale(.78) }
+  .ir-at-base .ir-pair:has([data-station="ADU-N1"]) .ir-unit { transform:translate(0,12px) scale(.88) }
+  .ir-at-base .ir-pair:has([data-station="ADT-N1"]) .ir-unit { transform:translate(0,16px) scale(.85) }
+  .ir-at-base .ir-pair:has([data-station="4648035"]) .ir-unit,.ir-at-base .ir-pair:has([data-station="integrated-home-base"]) .ir-unit { transform:translate(0,18px) scale(.82) }
+  .ir-at-base .ir-pair .ir-front { display:none }
+  @keyframes ir-activity { from {opacity:.85;transform:scaleX(.66)} to {opacity:.12;transform:scaleX(1.1)} }
+  @media(prefers-reduced-motion:no-preference) {
+    .cc-model.cleaning:not(.noanim) .ir-activity { animation: ir-activity 1.55s ease-in-out infinite alternate }
+  }
+  .cc-model { --cc:#677486; } .cc-model.cleaning { --cc:#058064; } .cc-model.returning { --cc:#1672c2; }
+  .cc-model.charging { --cc:#13804d; } .cc-model.docked { --cc:#536aa0; } .cc-model.paused { --cc:#ae6200; }
+  .cc-model.error { --cc:#c73238; } .cc-model.emptying { --cc:#7642bc; }
+  .cc-sign circle { fill:var(--cc); } .cc-led { stroke:var(--cc); }
+  .cc-sign path,.cc-mop { display:none; } .mop-attached .cc-mop { display:inline; }
+  .cleaning .cc-cleaning,.returning .cc-returning,.charging .cc-charging,.docked .cc-docked,.paused .cc-paused,.idle .cc-idle,.error .cc-error,.emptying .cc-emptying,.unknown .cc-unknown,.unavailable .cc-unavailable { display:inline; }
+  .unavailable .cc-body { opacity:.42; } .unknown .cc-body { opacity:.68; }
+  @media(prefers-reduced-motion:no-preference) {
+    .cc-model:not(.noanim).cleaning .cc-brush { animation:spin .65s linear infinite; }
+    .cc-model:not(.noanim).cleaning .cc-led,.cc-model:not(.noanim).charging #cc-level { animation:breathe 1.6s ease-in-out infinite; }
+    .cc-model:not(.noanim).returning .cc-returning,.cc-model:not(.noanim).emptying .cc-emptying { animation:hop 1.3s ease-in-out infinite; }
+    .cc-model:not(.noanim).error .cc-sign circle { animation:breathe 1s ease-in-out infinite; }
+    .cc-model:not(.noanim).cleaning.mop-attached .cc-mop { animation:breathe 1.2s ease-in-out infinite; }
+  }
+`;
+
+function cleaningState(state, status, charge, dust) {
+  // Primary HA state always wins over stale station or diagnostic signals.
+  if (['unavailable','unknown','error','paused','returning','cleaning'].includes(state)) return state;
+  if (!['docked','idle','charging'].includes(state)) return 'unknown';
+  if (status === 'error') return 'error';
+  if (dust === 'on' || (dust !== 'off' && /^(emptying|dust_collection)$/.test(status))) return 'emptying';
+  if (state === 'charging' || charge === 'on' || (charge !== 'off' && status === 'charging')) return 'charging';
+  return state;
+}
+
 // Logique commune (états, services, stats) — le dessin est dans la carte « seule » ci-dessous
 class ApplianceRobotVacuumCard extends HTMLElement {
   // option `device` (see core/device.js)
@@ -234,6 +610,8 @@ class ApplianceRobotVacuumCard extends HTMLElement {
   static getStubConfig(hass) { return { entity: Object.keys((hass && hass.states) || {}).find((i) => i.startsWith('vacuum.')) || '' }; }
 
   static getConfigForm() {
+    const lgForm = window.applianceLgForm ? window.applianceLgForm('robot_vacuum') : [];
+    const lgModels = lgForm.find(x => x.name === 'model')?.selector?.select?.options || [];
     return {
       computeHelper: (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help') : undefined),
       schema: [
@@ -244,6 +622,8 @@ class ApplianceRobotVacuumCard extends HTMLElement {
           { value: 'default', label: window.applianceEditorLabel('bulb_model_drawing') },
           ...Array.from(ROBOROCK, ([value, label]) => ({ value, label })),
           ...Array.from(DEEBOTS, ([value, label]) => ({ value, label })),
+          ...Array.from(CLEANING_MODELS, ([value, [label]]) => ({ value, label })),
+          ...lgModels.filter(({value}) => value),
         ] } } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
@@ -260,7 +640,7 @@ class ApplianceRobotVacuumCard extends HTMLElement {
         { name: 'entity_fan', selector: { entity: { domain: ['select', 'input_select', 'number', 'input_number', 'sensor'] } } },
         { name: 'entity_filter', selector: { entity: { domain: 'sensor' } } },
         { name: 'entity_brush', selector: { entity: { domain: 'sensor' } } },
-        ...(window.applianceLgForm ? window.applianceLgForm('robot_vacuum') : []),
+        ...lgForm.filter(x => x.name !== 'model'),
         { type: 'grid', name: '', schema: [
           { name: 'show_battery', selector: { boolean: {} }, default: true },
           { name: 'show_area', selector: { boolean: {} }, default: true },
@@ -301,8 +681,15 @@ class ApplianceRobotVacuumCard extends HTMLElement {
   // libellé perso (option labels) sinon traduction
   _l(k) { const L = this._config && this._config.labels; return L && L[k] != null && L[k] !== '' ? String(L[k]) : this._t(k); }
 
+  _ccControlAllowed(action, e) {
+    if (!isIRobot(this._config)) return true;
+    if (!String(this._config.entity || '').startsWith('vacuum.') || !e || !['idle','docked','charging','cleaning','paused','returning','error'].includes(e.state)) return false;
+    const f = e.attributes?.supported_features;
+    const needed = {start:8192,pause:4,dock:16}[action]; // HA VacuumEntityFeature
+    return !!needed && (typeof f === 'number' ? !!(f & needed) : false);
+  }
   _call(action) {
-    if (!this._hass) return;
+    if (!this._hass || !this._ccControlAllowed(action,this._st(this._config.entity))) return;
     const svc = { start: 'start', pause: 'pause', dock: 'return_to_base' }[action];
     this._hass.callService('vacuum', svc, { entity_id: this._config.entity });
   }
@@ -332,8 +719,8 @@ class ApplianceRobotVacuumCard extends HTMLElement {
 
   _update() {
     if (!this._built || !this._hass) return;
-    const c = this._config, r = this.shadowRoot, rr = rrModel(c), db = dbModel(c);
-    const e = this._st(c.entity) || ((rr || db) && { state: 'unavailable' });
+    const c = this._config, r = this.shadowRoot, rr = rrModel(c), db = dbModel(c), cc = cleaningModel(c), ir = isIRobot(c);
+    const e = (ir && !String(c.entity || '').startsWith('vacuum.') ? null : this._st(c.entity)) || ((rr || db || ir) && { state: 'unavailable' });
     if (!e) return;
     const a = e.attributes || {};
     const status = String((this._st(c.entity_status) || {}).state || a.status || '').toLowerCase();
@@ -341,15 +728,16 @@ class ApplianceRobotVacuumCard extends HTMLElement {
     if (st === 'docked' && /charg/.test(status)) st = 'charging';
     if (rr) st = rrState(e.state, status, this._st(c.entity_charging)?.state, this._st(c.entity_emptying)?.state);
     else if (db) st = dbState(e.state, status);
-    const emptying = !rr && !db && /empt|vidage|evacu|self.?clean/.test(status);
+    else if (ir) st = cleaningState(e.state, status, this._st(c.entity_charging)?.state, this._st(c.entity_emptying)?.state);
+    const emptying = !rr && !db && !ir && /empt|vidage|evacu|self.?clean/.test(status);
 
     // LG: the word of the appliance (or of Home Assistant) says more than the five states of the card
     const lgIds = this._lgOwn && st !== 'error' ? [c.entity_status, c.entity].filter((id) => this._txt(id) !== '—') : [], said = !this._lgOwn || st === 'error' ? this._t(emptying ? 'emptying' : st) : lgIds.length && e.state !== 'unavailable' ? this._txt(lgIds[0]) : this._state(e);
 
     const svg = r.getElementById('svg');
-    if (rr || db) {
+    if (rr || db || cc) {
       // Only signal a change. A resting device stays still and a refresh does not replay it.
-      const marker = svg.querySelector(rr ? '.rr-sign' : '.db-sign');
+      const marker = svg.querySelector(rr ? '.rr-sign' : db ? '.db-sign' : '.cc-sign');
       if (marker) {
         const next = st;
         if (marker.dataset.lastState && marker.dataset.lastState !== next && c.animations !== false &&
@@ -359,25 +747,32 @@ class ApplianceRobotVacuumCard extends HTMLElement {
         marker.dataset.lastState = next;
       }
     }
-    svg.setAttribute('class', rr ? `${st} roborock` : db ? `${st} deebot${!['unavailable', 'unknown'].includes(st) && this._st(c.entity_mop)?.state === 'on' ? ' mop-attached' : ''}` : `${st}${emptying ? ' emptying' : ''}${st === 'charging' ? ' docked' : ''}`);
-    r.getElementById('card').classList.toggle('error', st === 'error');
+    svg.setAttribute('class', rr ? `${st} roborock` : db ? `${st} deebot${!['unavailable', 'unknown'].includes(st) && this._st(c.entity_mop)?.state === 'on' ? ' mop-attached' : ''}` : cc ? `${st} cc-model${c.animations === false ? ' noanim' : ''}${!['unavailable','unknown'].includes(st) && this._st(c.entity_mop)?.state === 'on' ? ' mop-attached' : ''}` : `${st}${emptying ? ' emptying' : ''}${st === 'charging' ? ' docked' : ''}`);
+    if (iRobotPortraits.has(cc)) svg.classList.toggle('ir-at-base', e.state === 'docked');
+    const card = r.getElementById('card');
+    card.classList.toggle('error', st === 'error');
+    card.classList.toggle('ir-card', ir);
+    card.classList.toggle('ir-noanim', ir && c.animations === false);
     r.getElementById('err').textContent = st === 'error' ? (a.error || this._t('error')) : '';
+    if (ir) r.getElementById('err').title = r.getElementById('err').textContent;
     if (this._lgOwn) r.getElementById('err').style.cssText = c.layout === 'compact' ? 'display:none' : 'margin:-12px 0'; // LG: the card keeps its height, with a name or without
     this._lastSt = st;
 
     // Boutons : met en évidence l'action correspondant à l'état
     const active = { cleaning: 'start', paused: 'pause', returning: 'dock', docked: 'dock', charging: 'dock' }[st];
-    r.querySelectorAll('.btn').forEach((b) => b.classList.toggle('on', b.dataset.a === active));
+    r.querySelectorAll('.btn').forEach((b) => { b.classList.toggle('on', b.dataset.a === active); if (ir) b.disabled = !this._ccControlAllowed(b.dataset.a,e); });
     r.getElementById('btns').style.display = c.show_buttons ? '' : 'none';
 
-    const batt = this._num(c.entity_battery) ?? (a.battery_level ?? null);
-    if (rr || db) {
-      const ring = r.getElementById(rr ? 'rr-level' : 'db-level'), pct = Math.max(0, Math.min(100, Number(batt)));
+    const rawBattery = this._num(c.entity_battery) ?? (a.battery_level ?? null);
+    const offline = ir && ['unknown','unavailable'].includes(st);
+    const batt = ir && (offline || rawBattery === null || typeof rawBattery === 'boolean' || String(rawBattery).trim() === '' || !Number.isFinite(Number(rawBattery)) || Number(rawBattery) < 0 || Number(rawBattery) > 100) ? null : rawBattery;
+    if (rr || db || cc) {
+      const ring = r.getElementById(rr ? 'rr-level' : db ? 'db-level' : 'cc-level'), pct = Math.max(0, Math.min(100, Number(batt)));
       ring.style.display = batt === null || !Number.isFinite(pct) || ['unknown', 'unavailable'].includes(st) ? 'none' : '';
       ring.setAttribute('stroke-dasharray', `${pct || 0} 100`);
       ring.setAttribute('stroke', pct < 20 ? '#e53935' : pct < 50 ? '#e58b20' : '#20a477');
     }
-    const area = this._num(c.entity_area), time = this._minutes(c.entity_time);
+    const area = offline ? null : this._num(c.entity_area), time = offline ? null : this._minutes(c.entity_time);
     const it = [], compact = c.layout === 'compact';
     if (compact) {
       r.getElementById('card').dataset.st = st;
@@ -388,14 +783,14 @@ class ApplianceRobotVacuumCard extends HTMLElement {
     if (c.show_area) it.push([this._l('area'), area === null ? '—' : `${Math.round(area)} m²`, c.entity_area]);
     if (c.show_time) it.push([this._l('time'), time === null ? '—' : `${Math.round(time)} min`, c.entity_time]);
     // aspiration : entity_fan (select, number, capteur) remplace la vitesse globale du robot ; un clic ouvre cette entité, ou son menu dans la tuile pour un select (#1067)
-    if (c.show_fan && c.entity_fan) it.push([this._l('fan'), this._txt(c.entity_fan), c.entity_fan]);
-    else if (c.show_fan && a.fan_speed) it.push([this._l('fan'), String(a.fan_speed), c.entity]);
+    if (c.show_fan && c.entity_fan) it.push([this._l('fan'), offline ? '—' : this._txt(c.entity_fan), c.entity_fan]);
+    else if (c.show_fan && a.fan_speed) it.push([this._l('fan'), offline ? '—' : String(a.fan_speed), c.entity]);
     if (c.show_consumables) {
-      const fl = this._num(c.entity_filter), br = this._num(c.entity_brush);
+      const fl = offline ? null : this._num(c.entity_filter), br = offline ? null : this._num(c.entity_brush);
       if (fl !== null) it.push([this._l('filter'), `${Math.round(fl)} %`, c.entity_filter]);
       if (br !== null) it.push([this._l('brush'), `${Math.round(br)} %`, c.entity_brush]);
     }
-    const stats = r.getElementById('stats'), fan = c.show_fan && c.entity_fan ? it.findIndex((x) => x[2] === c.entity_fan) : -1;
+    const stats = r.getElementById('stats'), fan = !offline && c.show_fan && c.entity_fan ? it.findIndex((x) => x[2] === c.entity_fan) : -1;
     const menu = () => { if (fan >= 0) window.applianceTileMenu(this, stats.children[fan], c.entity_fan, this._hass, this._l('fan')); };
     window.applianceLinkTiles(stats, this);
     if (compact) { stats.innerHTML = it.map(([l, v, id]) => `<div class="tile"${window.applianceTileAttrs(id)}><span class="val">${esc(v)}</span><span class="lbl">${esc(l)}</span></div>`).join(''); menu(); return; }
@@ -464,8 +859,8 @@ class ApplianceRobotVacuumSoloCard extends ApplianceRobotVacuumCard {
       `<circle class="dust" cx="${70 + (i * 37) % 100}" cy="${132 + (i % 3) * 3}" r="${1.2 + (i % 3) * .5}" style="animation-delay:${(i * .17) % 1.4}s"/>`).join('');
     const compact = this._config.layout === 'compact', img = String(this._config.image || '').trim();
     // option image : la photo de l'utilisateur remplace le dessin (mêmes classes d'état pour l'atténuer à l'arrêt)
-    const rr = rrModel(this._config), db = dbModel(this._config);
-    const art = rr ? rrArt(rr, compact) : db ? dbArt(db, compact) : img ? `<svg viewBox="${compact ? '0 0 120 140' : '0 0 240 142'}" id="svg"><image class="uimg" href="${esc(img)}" width="${compact ? 120 : 240}" height="${compact ? 140 : 142}" preserveAspectRatio="xMidYMid meet"/></svg>` : `
+    const rr = rrModel(this._config), db = dbModel(this._config), cc = cleaningModel(this._config);
+    const art = rr ? rrArt(rr, compact) : db ? dbArt(db, compact) : cc ? cleaningArt(cc, compact) : img ? `<svg viewBox="${compact ? '0 0 120 140' : '0 0 240 142'}" id="svg"><image class="uimg" href="${esc(img)}" width="${compact ? 120 : 240}" height="${compact ? 140 : 142}" preserveAspectRatio="xMidYMid meet"/></svg>` : `
       <svg viewBox="${compact ? '28 4 196 136' : '0 0 240 142'}" id="svg">
         <defs>
           <linearGradient id="top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d3d8dd"/></linearGradient>
@@ -492,7 +887,7 @@ class ApplianceRobotVacuumSoloCard extends ApplianceRobotVacuumCard {
       </svg>`;
     const btns = `<div class="btns" id="btns">${['start', 'pause', 'dock'].map((a) => `<button class="btn" data-a="${a}"><svg viewBox="0 0 24 24">${ICONS_VAC[a]}</svg>${this._t(a)}</button>`).join('')}</div>`;
     this.shadowRoot.innerHTML = `
-    <style>${COMMON_CSS_VAC}${rr ? RR_CSS : db ? DB_CSS : ''}
+    <style>${COMMON_CSS_VAC}${rr ? RR_CSS : db ? DB_CSS : isIRobot(this._config) ? CC_CSS : ''}
       .bot { transform-origin:120px 100px; }
       .cleaning .bot { animation:wiggle 2.4s ease-in-out infinite; }
       .returning .bot { animation:wiggle 1.6s ease-in-out infinite; }
@@ -536,7 +931,7 @@ class ApplianceRobotVacuumSoloCard extends ApplianceRobotVacuumCard {
     super._update();
     if (!this._built || !this._hass) return;
     const e = this._st(this._config.entity); if (!e) return;
-    if (rrModel(this._config) || dbModel(this._config)) return;
+    if (rrModel(this._config) || dbModel(this._config) || isIRobot(this._config)) return;
     // Anneau lumineux = niveau de batterie
     const b = this._num(this._config.entity_battery) ?? (e.attributes.battery_level ?? null);
     const pct = b === null ? 100 : Math.max(0, Math.min(100, b));
