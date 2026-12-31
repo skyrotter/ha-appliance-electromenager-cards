@@ -2,7 +2,7 @@
 
 <p align="center"><img src="../tv-range-hood.gif" width="560" alt="TV and range hood cards"></p>
 
-**TV** (`custom:appliance-tv-card`): a flat screen, wall-mounted by default (nothing around it). `style: stand` puts it on a central stand, `style: feet` on two angled feet (also in the visual editor).
+**TV** (`custom:appliance-tv-card`): a flat screen, wall-mounted by default (`style: wall`, no stand, nothing around it; for every LG television too). `style: stand` puts it on a central stand, `style: feet` on two angled feet (also in the visual editor).
 
 <p align="center"><img src="../tv.gif" width="300" alt="TV card"></p>
 
@@ -110,5 +110,7 @@ power: sensor.hood_power
 light: light.hood_light         # optional
 ```
 
+
+**LG**: `model` draws the LG televisions: see [LG televisions and soundbars](lg-tv.md). `model` draws the LG wall hood (range hood card), with every state of LG ThinQ: see [LG kitchen range](lg-kitchen.md).
 
 [← All cards](../../README.md#the-cards)

@@ -22,7 +22,7 @@ const egScreen = (x, y, w, h, ax, ay, aw, ah, f) => {
   const k = 9, oct = (x, y, w, h, k) => `M${x + k} ${y}H${x + w - k}L${x + w} ${y + k}V${y + h - k}L${x + w - k} ${y + h}H${x + k}L${x} ${y + h - k}V${y + k}Z`;
   return `<path d="${oct(x, y, w, h, k)}" fill="#17181a"/><path d="M${x} ${y + h - k - 4}L${x + k} ${y + h - 5}H${x + w - k}L${x + w} ${y + h - k - 4}V${y + h - k}L${x + w - k} ${y + h}H${x + k}L${x} ${y + h - k}Z" fill="#4c4e51"/><path d="${oct(x + .8, y + .8, w - 1.6, h - 6, k)}" fill="#0b0c0d" stroke="#8e9194" stroke-width="1.6"/>
 <rect class="pd-scr" x="${ax}" y="${ay}" width="${aw}" height="${ah}" rx="2" stroke-width="1.7"/><path class="bf-ui eg-ui" d="${[0, 1, 2, 3, 4].map((i) => `M${ax + 6} ${ay + ah * (.15 + i * .175)}h4.6`).join("")}" stroke-width="4.4"/><path class="eg-tab" d="M${ax + 6} ${ay + ah * .15}h4.6" stroke-width="4.4"/>
-<g class="bf-txt" style="--lf:${f}px"><text class="lcd pd-lcd" x="${ax + aw * .57}" y="${ay + ah * .42}" text-anchor="middle" dominant-baseline="central" fill="#7ec8e3">OFF</text></g>
+<g class="bf-txt" style="--lf:${f}px"><text class="lcd pd-lcd" text-rendering="geometricPrecision" x="${ax + aw * .57}" y="${ay + ah * .42}" text-anchor="middle" dominant-baseline="central" fill="#7ec8e3">OFF</text></g>
 <g class="p3-bar"><rect x="${ax + 18}" y="${ay + ah * .75}" width="${aw - 25}" height="6" rx="3" fill="#3a3f47"/><rect class="p3-bar-fill" x="${ax + 18}" y="${ay + ah * .75}" width="${aw - 25}" height="6" rx="3" fill="#3ddc84"/></g>
 <text x="${x + w / 2}" y="${y + h - 8.4}" ${EG_F} font-weight="700" font-size="6.6" text-anchor="middle" textLength="29" lengthAdjust="spacingAndGlyphs" fill="#e8eaeb">ELEGOO</text>`;
 };

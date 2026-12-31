@@ -1,5 +1,16 @@
 {
   "common": {
+    "wm_weighing": "Lading wegen",
+    "wm_detergent": "Wasmiddel afmeten",
+    "wm_draining": "Afpompen",
+    "wm_rinse_hold": "Spoelstop",
+    "f_delayed_end": "Uitgestelde eindtijd",
+    "f_notification": "Meldingsgebeurtenis",
+    "f_remote_start": "Starten op afstand",
+    "f_lamps": "Functielampjes (LG: entiteiten getoond als symbolen)",
+    "f_zone_5": "Middelste zone",
+    "f_zone_state": "Status van zone",
+    "f_compartment": "Kimchikoelkast, vak",
     "unload_washer": "Was ophangen",
     "unload_dryer": "Was eruit halen",
     "unload_washer_dryer": "Was eruit halen",
@@ -139,6 +150,16 @@
     "defrost": "Ontdooien",
     "f_hvac": "Modus zonder climate-entiteit",
     "screen_on": "Aan",
+    "screen_dark": "Scherm uit",
+    "buffering": "Laden",
+    "out_tv": "Tv-luidspreker",
+    "out_ext": "Externe luidspreker",
+    "out_opt": "Optische uitgang",
+    "out_line": "Lijnuitgang",
+    "out_phones": "Hoofdtelefoon",
+    "out_bar": "Soundbar",
+    "out_phone": "Telefoon",
+    "f_screen_switch": "Schermstatus (binaire sensor, switch…; aan = scherm aan)",
     "lights": "Enkel verlichting",
     "f_light": "Lichtentiteit (optioneel)",
     "brewing": "Koffie zetten",
@@ -308,6 +329,7 @@
     "cooling": "Koelen",
     "door_open": "Deur open",
     "unavailable": "Niet beschikbaar",
+    "unknown": "Onbekend",
     "too_warm": "Te warm",
     "too_cold": "Te koud",
     "ph_wash": "Wassen",
@@ -796,6 +818,9 @@
     "emptying": "Aan het legen"
   },
   "robot_mower": {
+    "leaving": "Verlaat laadstation",
+    "unknown": "Onbekend",
+    "unavailable": "Niet beschikbaar",
     "name": "Robotmaaier",
     "battery": "Batterij",
     "area": "Oppervlakte",
@@ -1140,7 +1165,7 @@
     "show_soil": "Bodemvocht tonen",
     "show_pump": "Pomp tonen",
     "extra_tiles": "Extra tegels (lijst: entiteit, naam, pictogram)",
-    "extra_controls": "Extra bediening (lijst: entity, name, icon, visible, confirm)",
+    "extra_controls": "Extra bediening (lijst: entity, name, icon, control, visible, confirm)",
     "extra_controls_collapsed": "Extra bediening inklappen tot een regel \"Instellingen\"",
     "animations": "Animaties",
     "battery_low": "Batterij bijna leeg (%)",
@@ -2027,7 +2052,8 @@
     "finish_oak": "Eiken",
     "finish_gray": "Grijs",
     "finish_black": "Zwart",
-    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)"
+    "fireplace_duluth_fdi32r": "Duluth Forge FDI32R (foto)",
+    "outdoor_mode": "Buitenmodus"
   },
   "light": {
     "white_warm": "Warmwit",
@@ -2312,7 +2338,13 @@
     "previous": "Vorige periode",
     "fan_mode": "Ventilatormodus",
     "preset_mode": "Voorinstelling",
-    "valve": "Ventiel"
+    "valve": "Ventiel",
+    "out_name": "Buiten",
+    "out_frost": "Vorst",
+    "out_cold": "Koud",
+    "out_mild": "Zacht",
+    "out_warm": "Warm",
+    "out_hot": "Zeer warm"
   },
   "mailbox": {
     "name": "Brievenbus",
@@ -3139,7 +3171,9 @@
         "red": "Rode container",
         "purple": "Paarse container",
         "burgundy": "Bordeauxrode container",
-        "lime": "Limoengroene container"
+        "lime": "Limoengroene container",
+        "orange": "Oranje container",
+        "pink": "Roze container"
       },
       "bag": {
         "grey": "Grijze zak",
@@ -3151,7 +3185,9 @@
         "red": "Rode zak",
         "purple": "Paarse zak",
         "burgundy": "Bordeauxrode zak",
-        "lime": "Limoengroene zak"
+        "lime": "Limoengroene zak",
+        "orange": "Oranje zak",
+        "pink": "Roze zak"
       },
       "bulky": "Grofvuil",
       "hazardous": "Chemokar",
@@ -3207,7 +3243,8 @@
         "full_color": "Volledig gekleurde container",
         "language": "Taal",
         "entity_out": "Entiteit ‘bak staat buiten’",
-        "out_state": "Status die ‘buiten’ betekent (standaard: on)"
+        "out_state": "Status die ‘buiten’ betekent (standaard: on)",
+        "body_color": "Kleur van de bak"
       },
       "helpers": {
         "entity": "Sensor, kalender of input_datetime met de volgende ophaling. Laat leeg om de planning hieronder te gebruiken.",
@@ -3226,7 +3263,11 @@
           "wheelie_bin": "Kliko",
           "bag": "Vuilniszak",
           "bulky": "Grofvuil",
-          "hazardous": "Chemokar"
+          "hazardous": "Chemokar",
+          "uk_bin": "Britse kliko (240 l)",
+          "uk_bin_slim": "Britse kliko, smal (140 l)",
+          "food_caddy": "Gft-emmer",
+          "recycling_box": "Recyclingbak"
         },
         "weeks": {
           "all": "Elke week",
@@ -3949,7 +3990,17 @@
     "music": "Muziekmodus",
     "power": "Vermogen",
     "energy": "Energie",
-    "diy_scene": "Eigen scène"
+    "diy_scene": "Eigen scène",
+    "color": "Kleur",
+    "nebula": "Nevel",
+    "stars": "Sterren",
+    "sound": "Achtergrondgeluid",
+    "track": "Kies een geluid",
+    "volume": "Volume",
+    "all_zones": "Alles",
+    "zone": "Zone",
+    "zones": "Kleurzones (maximaal 7)",
+    "show_color": "Kleurknop tonen"
   },
   "perfume_diffuser": {
     "name": "Geurverspreider",
@@ -4484,6 +4535,10 @@
     "st_paused": "Gepauzeerd",
     "st_on": "Aan",
     "st_off": "Uit",
+    "st_idle": "Inactief",
+    "st_standby": "Stand-by",
+    "st_unknown": "Onbekend",
+    "st_buffering": "Laden",
     "st_unavailable": "Niet beschikbaar",
     "on": "Aan",
     "off": "Uit",

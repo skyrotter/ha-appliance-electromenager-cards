@@ -550,6 +550,13 @@ class ApplianceEvChargerCard extends HTMLElement {
   _drawnUpdate(svg, kind, w, lamp = kind) {
     const m = this._dm, L = LED[m.led], [col, mode] = kind === 'off' ? ['', 'o'] : L[lamp] || L['*'], flow = KIND_ST[kind] === 'charging', set = (q, v) => svg.querySelectorAll(q).forEach((e) => { if (e.innerHTML !== v) e.innerHTML = v; });
     svg.classList.add('evxs'); svg.classList.toggle('noanim', this._config.animations === false);
+    // Some states deliberately hide the badge. In that case gently brighten the charger.
+    if (svg.dataset.k && svg.dataset.k !== kind && this._config.animations !== false &&
+        !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      const body = NO_BADGE.includes(kind);
+      svg.querySelector(body ? '.evx' : '.evb')?.animate?.([{ opacity: body ? .8 : .45 }, { opacity: 1 }],
+        { duration: 320, easing: 'ease-out', id: 'state-cue' });
+    }
     svg.dataset.k = kind; svg.dataset.l = mode;
     if (col) svg.style.setProperty('--lc', col); else svg.style.removeProperty('--lc');
     if (m.unlit) svg.style.setProperty('--lu', m.unlit);
