@@ -17,9 +17,10 @@ Animated card for bin collection days: the bin fills up over the days, shakes th
 | **Out** | from the day before until the truck, when `entity_out` is on | the bin rolls to the kerb and stays still, lid closed, blue border |
 | **Emptied** | pickup day, after the truck | sparkles ✨, green border |
 
-- 10 colours: `grey`, `black`, `yellow`, `green`, `blue`, `brown`, `red`, `purple`, `burgundy`, `lime`
+- 12 colours: `grey`, `black`, `yellow`, `green`, `blue`, `brown`, `red`, `purple`, `burgundy`, `lime`, `orange`, `pink`
 - **Fully coloured bin** (`full_color: true`) or coloured lid only
 - **Rubbish bag** (`container: bag`) and **bulky waste** pile (`container: bulky`), **mobile hazardous waste collection** truck (`container: hazardous`), or your own picture (`image`)
+- **UK containers** seen from the front: [wheelie bins of 240 and 140 litres, food caddy and recycling box](#uk-bins), with separate lid and body colours
 - Schedules: weekly, **every N weeks from a start date** (fortnightly, four-weekly…), even/odd weeks, once a month, seasonal months
 - **Public holidays** from the [Holiday](https://www.home-assistant.io/integrations/holiday) integration, **next work day** from the [Workday](https://www.home-assistant.io/integrations/workday) integration
 - Or read the date from an entity: date sensor, days-left sensor, `calendar`, [Waste Collection Schedule](https://github.com/mampfes/hacs_waste_collection_schedule)
@@ -49,6 +50,79 @@ content: organics
 start_date: 2026-11-04
 every: 2
 full_color: true
+```
+
+### UK bins
+The containers UK councils hand out, seen straight from the front:
+
+| `container` | What it is | Colours |
+|---|---|---|
+| `uk_bin` | two-wheeled bin of 240 litres | `bin` is the lid. The body is grey (black with `bin: black`), the colour of the lid with `full_color: true`, or `body_color` |
+| `uk_bin_slim` | the narrower one of 140 litres | same |
+| `food_caddy` | outdoor food waste caddy of 23 litres | `bin` for all of it. With `body_color`, `bin` is the lid only |
+| `recycling_box` | kerbside box of 55 litres | `bin` for the box, with a black lid. With `body_color`, `bin` is the lid |
+
+`body_color` takes the same names as `bin`, or any CSS colour. Colours mean different things in each council, so set `content` to what goes in yours. General waste is a plain green bin in some councils, black or grey in others:
+```yaml
+type: custom:appliance-poubelle-card
+container: uk_bin
+bin: green
+full_color: true          # the whole bin, not just the lid
+name: General waste
+content: rubbish
+days: [tuesday]
+hour: 7
+```
+Without `content`, a plain green UK bin holds rubbish and one with only a green lid holds recycling.
+
+![UK bins, food caddies and recycling boxes](../uk-bins.webp)
+
+The lid opens as the bin fills up. In every state the drawing itself is different, also without movement: a moon the evening before, the amber beacon of the lorry on pickup day, the kerb when it is out, sparkles once emptied, and pale without colour when the date is unknown. When they are put out, the caddy has its handle up and the box has its lid on.
+
+![A UK bin in every state](../uk-bins-states.webp)
+
+An example with rubbish and recycling on alternate weeks, and food waste and glass every week:
+```yaml
+type: grid
+columns: 2
+square: false
+cards:
+  - type: custom:appliance-poubelle-card
+    container: uk_bin
+    bin: black
+    name: Rubbish
+    start_date: 2026-11-04
+    every: 2
+    hour: 7
+  - type: custom:appliance-poubelle-card
+    container: uk_bin
+    bin: blue                 # lid
+    body_color: black         # body
+    name: Recycling
+    content: recycling
+    start_date: 2026-11-11
+    every: 2
+    hour: 7
+  - type: custom:appliance-poubelle-card
+    container: food_caddy
+    bin: brown
+    days: [wednesday]
+    hour: 7
+  - type: custom:appliance-poubelle-card
+    container: recycling_box
+    bin: green
+    name: Glass
+    content: glass
+    days: [wednesday]
+    hour: 7
+```
+With [Waste Collection Schedule](https://github.com/mampfes/hacs_waste_collection_schedule), which has a source for many UK councils, use its sensor or calendar instead of the dates:
+```yaml
+type: custom:appliance-poubelle-card
+container: food_caddy
+bin: brown
+entity: calendar.waste_collection
+calendar_filter: Food         # text in the title of the collection
 ```
 
 ### Every N weeks from a start date (fortnightly recycling)
@@ -268,8 +342,8 @@ cards:
 
 | Option | Type | Default | Description |
 |---|---|---|---|
-| `bin` | text | **required** (except bulky and hazardous) | `grey`, `black`, `yellow`, `green`, `blue`, `brown`, `red`, `purple`, `burgundy`, `lime` |
-| `name` | text | from the colour | Card title |
+| `bin` | text | **required** (except bulky and hazardous) | `grey`, `black`, `yellow`, `green`, `blue`, `brown`, `red`, `purple`, `burgundy`, `lime`, `orange`, `pink` |
+| `name` | text | from the colour, or the container | Card title |
 | `days` | list | — | Pickup days: numbers (0 = Monday) or names (`tuesday`, `tue`). Required unless `start_date`, `month_day` or `entity` is set |
 | `start_date` | date | — | A known pickup date; pickups repeat every `every` weeks from it. Overrides `weeks` |
 | `every` | number | `1` | Weeks between pickups, counted from `start_date` |
@@ -293,12 +367,13 @@ cards:
 | `content` | text | from the colour | What sticks out when full: `rubbish`, `recycling`, `glass`, `paper`, `organics`. Colours mean different things in different councils, so set this to match yours |
 | `color` | CSS colour | from the colour | Meter colour |
 | `full_color` | boolean | `false` | Colour the whole bin, not just the lid |
-| `body_color` | CSS colour | from the colour | Bin colour with `full_color` |
-| `container` | text | `wheelie_bin` | `wheelie_bin`, `bag` (rubbish bag), `bulky` (pile of bulky waste) or `hazardous` (mobile hazardous waste collection truck) |
+| `body_color` | CSS colour | from the colour | Bin colour with `full_color`. On the [UK containers](#uk-bins): body colour, with or without `full_color`, also a name of `bin` |
+| `container` | text | `wheelie_bin` | `wheelie_bin`, `bag` (rubbish bag), `bulky` (pile of bulky waste) `hazardous` (mobile hazardous waste collection truck), or a [UK container](#uk-bins): `uk_bin`, `uk_bin_slim`, `food_caddy`, `recycling_box` |
 | `image` | URL | — | Your own picture instead of the drawing, e.g. `/local/bulky.png` |
 | `lid_filter` / `body_filter` | CSS filter | — | Custom tint, e.g. `hue-rotate(90deg)` |
 | `scale` | number | `0.62` | Size of the bin |
 | `headroom` | px | `70` (`15` for hazardous) | Space above the bin (for the open lid) |
+| `animations` | boolean | `true` | `false` stops all movement |
 | `compact` | boolean | `false` | Smaller margins |
 | `show_meter` | boolean | `true` | Fill meter |
 | `show_status` | boolean | `true` | Text under the bin |
@@ -312,7 +387,7 @@ cards:
 - `input_datetime` (with a date)
 
 ### Styling with card-mod / themes
-CSS variables: `--poubelle-card-background`, `--poubelle-card-border-color`, `--poubelle-card-text-color`, `--poubelle-card-secondary-color`. State classes on `ha-card`: `veille` (tonight), `jour` (pickup), `sortie` (out), `videe` (emptied), `plein` (full).
+CSS variables: `--poubelle-card-background`, `--poubelle-card-border-color`, `--poubelle-card-text-color`, `--poubelle-card-secondary-color`. State classes on `ha-card`: `veille` (tonight), `jour` (pickup), `sortie` (out), `videe` (emptied), `plein` (full), `inconnu` (unknown date, UK containers only).
 
 ## 🌍 Translations
 

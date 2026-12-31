@@ -48,6 +48,7 @@
 |---|---|
 | `entity_temperature`, `entity_humidity` | room sensors (one of them is enough) |
 | `entity_outdoor_temperature`, `entity_outdoor_humidity` | outdoor sensors: comparison, condensation risk, airing advice |
+| `outdoor_mode` | `true` for an outdoor thermometer, see [Outdoor mode](#outdoor-mode). Default `false` |
 | `entity_window` | window / door sensor (`binary_sensor`) |
 | `entity_climate` | linked thermostat (`climate`): target and − / + buttons |
 | `entity_battery` | sensor battery (% or `binary_sensor` on = low) |
@@ -88,6 +89,28 @@ alert_temp_max: 27
 alert_humidity_max: 70
 entity_climate: climate.living_room                       # optional
 ```
+
+## Outdoor mode
+
+<p align="center"><img src="../1145-outdoor-mode.gif" width="640" alt="Room climate card in outdoor mode: frost, cold, mild, warm and very hot"></p>
+
+`outdoor_mode: true` turns the card into an outdoor thermometer. It works with every style.
+
+- **Badge from the temperature only**: *Frost* (0 °C and below), *Cold* (below 10), *Mild* (10 to 20), *Warm* (20 to 30), *Very hot* (30 and above). The colours follow.
+- **Scale from −20 to 45 °C** for the rings, thermometers, bars and dial.
+- **Hidden**: mould and condensation risk, airing advice, open window, comfort zone, "Outside" line, linked thermostat and valve. The options of these features are ignored.
+- **Kept**: humidity, dew point, trend, graphs, history pop-up, battery and your own alert thresholds (`alert_temp_min`, `alert_humidity_max`…).
+
+```yaml
+type: custom:appliance-room-climate-card
+name: Garden
+outdoor_mode: true
+entity_temperature: sensor.garden_temperature
+entity_humidity: sensor.garden_humidity
+alert_temp_min: -5          # optional
+```
+
+Change the words with `labels`: `out_frost`, `out_cold`, `out_mild`, `out_warm`, `out_hot`.
 
 ## Rotating values on the displays
 

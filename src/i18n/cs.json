@@ -1,5 +1,16 @@
 {
   "common": {
+    "wm_weighing": "Vážení prádla",
+    "wm_detergent": "Odměřování pracího prostředku",
+    "wm_draining": "Vypouštění vody",
+    "wm_rinse_hold": "Zastaveno po máchání",
+    "f_delayed_end": "Odložené dokončení",
+    "f_notification": "Událost oznámení",
+    "f_remote_start": "Vzdálené spuštění",
+    "f_lamps": "Kontrolky funkcí (LG: entity zobrazené jako symboly)",
+    "f_zone_5": "Prostřední zóna",
+    "f_zone_state": "Stav zóny",
+    "f_compartment": "Chladnička na kimchi, přihrádka",
     "unload_washer": "Prádlo k pověšení",
     "unload_dryer": "Prádlo k vyndání",
     "unload_washer_dryer": "Prádlo k vyndání",
@@ -139,6 +150,16 @@
     "defrost": "Odmrazování",
     "f_hvac": "Režim bez entity climate",
     "screen_on": "Zapnuto",
+    "screen_dark": "Obrazovka vypnuta",
+    "buffering": "Načítání",
+    "out_tv": "Reproduktor televize",
+    "out_ext": "Externí reproduktor",
+    "out_opt": "Optický výstup",
+    "out_line": "Linkový výstup",
+    "out_phones": "Sluchátka",
+    "out_bar": "Soundbar",
+    "out_phone": "Telefon",
+    "f_screen_switch": "Stav obrazovky (binární senzor, switch…; zapnuto = obrazovka zapnuta)",
     "lights": "Jen světla",
     "f_light": "Entita světla (volitelné)",
     "brewing": "Vaří",
@@ -308,6 +329,7 @@
     "cooling": "Chladí",
     "door_open": "Otevřená dvířka",
     "unavailable": "Nedostupné",
+    "unknown": "Neznámé",
     "too_warm": "Příliš teplo",
     "too_cold": "Příliš chladno",
     "ph_wash": "Praní",
@@ -796,6 +818,9 @@
     "emptying": "Vyprazdňuje"
   },
   "robot_mower": {
+    "leaving": "Odjíždí ze stanice",
+    "unknown": "Neznámé",
+    "unavailable": "Nedostupné",
     "name": "Robotická sekačka",
     "battery": "Baterie",
     "area": "Plocha",
@@ -1140,7 +1165,7 @@
     "show_soil": "Zobrazit vlhkost půdy",
     "show_pump": "Zobrazit čerpadlo",
     "extra_tiles": "Další dlaždice (seznam: entity, name, icon)",
-    "extra_controls": "Další ovládací prvky (seznam: entity, name, icon, visible, confirm)",
+    "extra_controls": "Další ovládací prvky (seznam: entity, name, icon, control, visible, confirm)",
     "extra_controls_collapsed": "Sbalit další ovládací prvky do řádku „Nastavení“",
     "animations": "Animace",
     "battery_low": "Slabá baterie (%)",
@@ -2032,6 +2057,7 @@
     "finish_oak": "Dub",
     "finish_gray": "Šedá",
     "finish_black": "Černá",
+    "outdoor_mode": "Venkovní režim",
     "finish_silver": "Stříbrná",
     "finish_chrome": "Chrom",
     "finish_brass": "Leštěná mosaz",
@@ -2323,7 +2349,13 @@
     "previous": "Předchozí období",
     "fan_mode": "Režim ventilátoru",
     "preset_mode": "Předvolba",
-    "valve": "Ventil"
+    "valve": "Ventil",
+    "out_name": "Venku",
+    "out_frost": "Mráz",
+    "out_cold": "Zima",
+    "out_mild": "Mírně",
+    "out_warm": "Teplo",
+    "out_hot": "Velmi horko"
   },
   "mailbox": {
     "name": "Poštovní schránka",
@@ -2861,7 +2893,9 @@
         "red": "Červená popelnice",
         "purple": "Fialová popelnice",
         "burgundy": "Vínová popelnice",
-        "lime": "Limetková popelnice"
+        "lime": "Limetková popelnice",
+        "orange": "Oranžová popelnice",
+        "pink": "Růžová popelnice"
       },
       "bag": {
         "grey": "Šedý pytel",
@@ -2873,7 +2907,9 @@
         "red": "Červený pytel",
         "purple": "Fialový pytel",
         "burgundy": "Vínový pytel",
-        "lime": "Limetkový pytel"
+        "lime": "Limetkový pytel",
+        "orange": "Oranžový pytel",
+        "pink": "Růžový pytel"
       },
       "bulky": "Objemný odpad",
       "hazardous": "Nebezpečný odpad",
@@ -2929,7 +2965,8 @@
         "full_color": "Celá popelnice barevná",
         "language": "Jazyk",
         "entity_out": "Entita „popelnice je venku“",
-        "out_state": "Stav znamenající „venku“ (výchozí: on)"
+        "out_state": "Stav znamenající „venku“ (výchozí: on)",
+        "body_color": "Barva nádoby"
       },
       "helpers": {
         "entity": "Senzor, kalendář nebo input_datetime s dalším svozem. Nech prázdné pro použití plánu níže.",
@@ -2948,7 +2985,11 @@
           "wheelie_bin": "Popelnice na kolečkách",
           "bag": "Pytel na odpadky",
           "bulky": "Objemný odpad",
-          "hazardous": "Nebezpečný odpad"
+          "hazardous": "Nebezpečný odpad",
+          "uk_bin": "Britská popelnice (240 l)",
+          "uk_bin_slim": "Britská popelnice, úzká (140 l)",
+          "food_caddy": "Kbelík na zbytky jídla",
+          "recycling_box": "Box na tříděný odpad"
         },
         "weeks": {
           "all": "Každý týden",
@@ -3729,7 +3770,17 @@
     "music": "Hudební režim",
     "power": "Výkon",
     "energy": "Energie",
-    "diy_scene": "Vlastní scéna"
+    "diy_scene": "Vlastní scéna",
+    "color": "Barva",
+    "nebula": "Mlhovina",
+    "stars": "Hvězdy",
+    "sound": "Zvuk na pozadí",
+    "track": "Vybrat zvuk",
+    "volume": "Hlasitost",
+    "all_zones": "Vše",
+    "zone": "Zóna",
+    "zones": "Barevné zóny (nejvýše 7)",
+    "show_color": "Zobrazit tlačítko barvy"
   },
   "perfume_diffuser": {
     "name": "Difuzér parfému",
@@ -4302,6 +4353,10 @@
     "st_paused": "Pozastaveno",
     "st_on": "Zapnuto",
     "st_off": "Vypnuto",
+    "st_idle": "Nečinný",
+    "st_standby": "Pohotovost",
+    "st_unknown": "Neznámé",
+    "st_buffering": "Načítání",
     "st_unavailable": "Nedostupné",
     "on": "Zapnuto",
     "off": "Vypnuto",

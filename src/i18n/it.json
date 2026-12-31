@@ -1,5 +1,16 @@
 {
   "common": {
+    "wm_weighing": "Pesatura del carico",
+    "wm_detergent": "Dosaggio del detersivo",
+    "wm_draining": "Scarico dell'acqua",
+    "wm_rinse_hold": "Stop con acqua in vasca",
+    "f_delayed_end": "Fine ritardata",
+    "f_notification": "Evento di notifica",
+    "f_remote_start": "Avvio remoto",
+    "f_lamps": "Spie delle funzioni (LG: entità mostrate come simboli)",
+    "f_zone_5": "Zona centrale",
+    "f_zone_state": "Stato della zona",
+    "f_compartment": "Frigorifero per kimchi, scomparto",
     "unload_washer": "Bucato da stendere",
     "unload_dryer": "Bucato da togliere",
     "unload_washer_dryer": "Bucato da togliere",
@@ -139,6 +150,16 @@
     "defrost": "Sbrinamento",
     "f_hvac": "Modalità senza entità climate",
     "screen_on": "Acceso",
+    "screen_dark": "Schermo spento",
+    "buffering": "Caricamento",
+    "out_tv": "Altoparlante del TV",
+    "out_ext": "Altoparlante esterno",
+    "out_opt": "Uscita ottica",
+    "out_line": "Uscita linea",
+    "out_phones": "Cuffie",
+    "out_bar": "Soundbar",
+    "out_phone": "Telefono",
+    "f_screen_switch": "Stato dello schermo (binary sensor, switch…; on = schermo acceso)",
     "lights": "Solo luci",
     "f_light": "Entità luce (opzionale)",
     "brewing": "Preparazione caffè",
@@ -308,6 +329,7 @@
     "cooling": "Raffreddamento",
     "door_open": "Sportello aperto",
     "unavailable": "Non disponibile",
+    "unknown": "Sconosciuto",
     "too_warm": "Temperatura troppo alta",
     "too_cold": "Troppo freddo",
     "ph_wash": "Lavaggio",
@@ -796,6 +818,9 @@
     "emptying": "Svuotamento"
   },
   "robot_mower": {
+    "leaving": "Uscita dalla base",
+    "unknown": "Sconosciuto",
+    "unavailable": "Non disponibile",
     "name": "Robot tagliaerba",
     "battery": "Batteria",
     "area": "Superficie",
@@ -1140,7 +1165,7 @@
     "show_soil": "Mostra l'umidità del terreno",
     "show_pump": "Mostra la pompa",
     "extra_tiles": "Riquadri aggiuntivi (elenco: entità, nome, icona)",
-    "extra_controls": "Comandi aggiuntivi (elenco: entity, name, icon, visible, confirm)",
+    "extra_controls": "Comandi aggiuntivi (elenco: entity, name, icon, control, visible, confirm)",
     "extra_controls_collapsed": "Comprimi i comandi aggiuntivi in una riga «Impostazioni»",
     "animations": "Animazioni",
     "battery_low": "Batteria scarica (%)",
@@ -2032,6 +2057,7 @@
     "finish_oak": "Rovere",
     "finish_gray": "Grigio",
     "finish_black": "Nero",
+    "outdoor_mode": "Modalità esterna",
     "finish_silver": "Argento",
     "finish_chrome": "Cromo",
     "finish_brass": "Ottone lucido",
@@ -2323,7 +2349,13 @@
     "previous": "Periodo precedente",
     "fan_mode": "Ventilazione",
     "preset_mode": "Preimpostazione",
-    "valve": "Valvola"
+    "valve": "Valvola",
+    "out_name": "Esterno",
+    "out_frost": "Gelo",
+    "out_cold": "Freddo",
+    "out_mild": "Mite",
+    "out_warm": "Caldo",
+    "out_hot": "Molto caldo"
   },
   "mailbox": {
     "name": "Cassetta postale",
@@ -3150,7 +3182,9 @@
         "red": "Bidone rosso",
         "purple": "Bidone viola",
         "burgundy": "Bidone bordeaux",
-        "lime": "Bidone verde lime"
+        "lime": "Bidone verde lime",
+        "orange": "Bidone arancione",
+        "pink": "Bidone rosa"
       },
       "bag": {
         "grey": "Sacco grigio",
@@ -3162,7 +3196,9 @@
         "red": "Sacco rosso",
         "purple": "Sacco viola",
         "burgundy": "Sacco bordeaux",
-        "lime": "Sacco verde lime"
+        "lime": "Sacco verde lime",
+        "orange": "Sacco arancione",
+        "pink": "Sacco rosa"
       },
       "bulky": "Ingombranti",
       "hazardous": "Rifiuti pericolosi",
@@ -3218,7 +3254,8 @@
         "full_color": "Bidone interamente colorato",
         "language": "Lingua",
         "entity_out": "Entità «bidone fuori»",
-        "out_state": "Stato che significa «fuori» (predefinito: on)"
+        "out_state": "Stato che significa «fuori» (predefinito: on)",
+        "body_color": "Colore del corpo"
       },
       "helpers": {
         "entity": "Sensore, calendario o input_datetime con il prossimo ritiro. Lascia vuoto per usare la pianificazione qui sotto.",
@@ -3237,7 +3274,11 @@
           "wheelie_bin": "Bidone carrellato",
           "bag": "Sacco dei rifiuti",
           "bulky": "Rifiuti ingombranti",
-          "hazardous": "Rifiuti pericolosi"
+          "hazardous": "Rifiuti pericolosi",
+          "uk_bin": "Bidone britannico (240 l)",
+          "uk_bin_slim": "Bidone britannico stretto (140 l)",
+          "food_caddy": "Secchiello per l’umido",
+          "recycling_box": "Cassetta per il riciclo"
         },
         "weeks": {
           "all": "Ogni settimana",
@@ -3932,7 +3973,17 @@
     "music": "Modalità musica",
     "power": "Potenza",
     "energy": "Energia",
-    "diy_scene": "Scena personalizzata"
+    "diy_scene": "Scena personalizzata",
+    "color": "Colore",
+    "nebula": "Nebulosa",
+    "stars": "Stelle",
+    "sound": "Suono ambientale",
+    "track": "Scegli un suono",
+    "volume": "Volume",
+    "all_zones": "Tutto",
+    "zone": "Zona",
+    "zones": "Zone di colore (massimo 7)",
+    "show_color": "Mostra il pulsante del colore"
   },
   "perfume_diffuser": {
     "name": "Diffusore di profumo",
@@ -4467,6 +4518,10 @@
     "st_paused": "In pausa",
     "st_on": "Accesa",
     "st_off": "Spenta",
+    "st_idle": "Inattivo",
+    "st_standby": "Stand-by",
+    "st_unknown": "Sconosciuto",
+    "st_buffering": "Caricamento",
     "st_unavailable": "Non disponibile",
     "on": "Acceso",
     "off": "Spento",
