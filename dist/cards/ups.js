@@ -83,6 +83,36 @@ svg{display:block;width:100%;max-width:calc(270px * var(--illus-scale,1));height
 .offline .devled{fill:#4a4f56;animation:none}
 @keyframes upblink{50%{opacity:.3}}
 .noanim *{animation:none!important}
+.ups-range-model.unavailable .devled,.ups-range-model.offline .devled{fill:#4a4f56;animation:none}
+.ups-range-model .devled{animation:none}
+.ups-range-model .beep{display:none}
+svg:has(.br1500) .devled{display:none}
+svg:has(.br1500) .dev{opacity:.32}
+.ups-range-model .devled,.ups-range-model .amp{display:none}
+.ups-range-model .dev{opacity:.28}
+.range-charge,.range-load{transform-box:fill-box;transform-origin:left center;transition:transform .45s ease}
+.range-charge{fill:var(--up-ok);transform:scaleX(var(--bat))}
+.on_battery .range-charge{fill:var(--up-warn)}
+.low_battery .range-charge{fill:var(--up-alert)}
+.range-load{fill:var(--up-cold);transform:scaleX(var(--load))}
+.no-load .range-load,.no-charge .range-charge,.unavailable .range-charge,.offline .range-charge,.unavailable .range-load,.offline .range-load{display:none}
+.noanim .range-readings *{transition:none}
+@media(prefers-reduced-motion:reduce){.range-readings *{transition:none}}
+.br1500 .br-level{transition:transform .52s ease}
+@media(prefers-reduced-motion:reduce){.br1500 .br-level{transition:none}}
+.noanim .br1500 .br-level{transition:none}
+.br1500 .lcdbg{fill:#101114}
+.br1500 .lcd,.br1500 .lcds{fill:#e6e8ed}
+.br-meter{color:#e6e8ed}
+.br-level{transform-origin:0 50%;transform-box:fill-box;transform:scaleX(var(--bat))}
+.no-charge .br-meter,.unavailable .br-meter,.offline .br-meter{display:none}
+.on_battery .br-meter{color:#ffbc63}.low_battery .br-meter{color:#ef6169}
+.ups-range-model.unavailable .mains,.ups-range-model.unavailable .dev{opacity:.4}
+.ups-range-model.unavailable .cut{opacity:0}
+.ups-range-model.unavailable .lcdbg{fill:#17191a}
+.ups-range-model.unavailable .lcd,.ups-range-model.unavailable .lcds{fill:#7b7e80}
+.ups-range-model.unavailable .ups-state-marker{fill:#777;animation:none}
+@media(prefers-reduced-motion:reduce){.ups-range-model *{animation:none!important}}
 ${UF.css}/* UniFi: blue status light, flashing on battery, red when the battery is low; the charge on five lights or in the battery drawn beside it */
 .uf .led{fill:var(--ledc,#2f9bff);filter:drop-shadow(0 0 2px var(--ledc,#2f9bff))}.uf .ledglow{fill:var(--ledc,#2f9bff);opacity:.75;filter:blur(1.6px)}
 .uf.on_battery :is(.led,.ledglow){animation:upblink 1s steps(2) infinite}.uf.low_battery :is(.led,.ledglow){--ledc:#ff3b30;animation:upblink .5s steps(2) infinite}
@@ -237,7 +267,695 @@ ${UF.css}/* UniFi: blue status light, flashing on battery, red when the battery 
   const IMG_5SC = window.__acImg("ups",2);
   const IMG_3S = window.__acImg("ups",3);
 
-  const SVG = (label, model) => `
+  // Original SVG front elevations; fixed OEM finishes, not simulated hardware LEDs.
+  // Model geometry and protocol references: docs/cards/ups.md.
+  const UPS_RANGE = {
+    __proto__: null,
+    apc_bx500mi: ['APC BX500MI', 'bx-compact', '#26282b'],
+    apc_bx750mi: ['APC BX750MI', 'bx-small', '#26282b'],
+    apc_bx950mi: ['APC BX950MI', 'bx-small', '#26282b'],
+    apc_bx1200mi: ['APC BX1200MI', 'bx', '#26282b'],
+    apc_bx1600mi: ['APC BX1600MI', 'bx', '#26282b'],
+    apc_bx2200mi: ['APC BX2200MI', 'bx', '#26282b'],
+    apc_bx750mi_fr: ['APC BX750MI-FR', 'bx-small', '#26282b'],
+    apc_bx750mi_gr: ['APC BX750MI-GR', 'bx-small', '#26282b'],
+    apc_bx750mi_az: ['APC BX750MI-AZ', 'bx-small', '#26282b'],
+    apc_bx750mi_ms: ['APC BX750MI-MS', 'bx-small', '#26282b'],
+    apc_bx950mi_fr: ['APC BX950MI-FR', 'bx-small', '#26282b'],
+    apc_bx950mi_gr: ['APC BX950MI-GR', 'bx-small', '#26282b'],
+    apc_bx950mi_az: ['APC BX950MI-AZ', 'bx-small', '#26282b'],
+    apc_bx950mi_ms: ['APC BX950MI-MS', 'bx-small', '#26282b'],
+    apc_bx1200mi_fr: ['APC BX1200MI-FR', 'bx', '#26282b'],
+    apc_bx1200mi_gr: ['APC BX1200MI-GR', 'bx', '#26282b'],
+    apc_bx1200mi_az: ['APC BX1200MI-AZ', 'bx', '#26282b'],
+    apc_bx1200mi_ms: ['APC BX1200MI-MS', 'bx', '#26282b'],
+    apc_bx1200mi_ar: ['APC BX1200MI-AR', 'bx', '#26282b'],
+    apc_bx1600mi_fr: ['APC BX1600MI-FR', 'bx', '#26282b'],
+    apc_bx1600mi_gr: ['APC BX1600MI-GR', 'bx', '#26282b'],
+    apc_bx1600mi_az: ['APC BX1600MI-AZ', 'bx', '#26282b'],
+    apc_bx1600mi_ms: ['APC BX1600MI-MS', 'bx', '#26282b'],
+    apc_bx1600mi_ar: ['APC BX1600MI-AR', 'bx', '#26282b'],
+    apc_bx2200mi_fr: ['APC BX2200MI-FR', 'bx', '#26282b'],
+    apc_bx2200mi_gr: ['APC BX2200MI-GR', 'bx', '#26282b'],
+    apc_bx2200mi_az: ['APC BX2200MI-AZ', 'bx', '#26282b'],
+    apc_bx2200mi_ms: ['APC BX2200MI-MS', 'bx', '#26282b'],
+    apc_bx2200mi_ar: ['APC BX2200MI-AR', 'bx', '#26282b'],
+    apc_br1500gi: ['APC BR1500GI', 'br', '#202225'],
+    apc_br650mi: ['APC BR650MI', 'br-mi-small', '#202225'],
+    apc_br900mi: ['APC BR900MI', 'br-mi-small', '#202225'],
+    apc_br1300mi: ['APC BR1300MI', 'br-mi-large', '#202225'],
+    apc_br1600mi: ['APC BR1600MI', 'br-mi-large', '#202225'],
+    apc_br1200si: ['APC BR1200SI', 'br-si', '#202225'],
+    apc_br1600si: ['APC BR1600SI', 'br-si', '#202225'],
+    apc_be500g2_uk: ['APC BE500G2-UK', 'strip', '#242628'],
+    apc_be500g2_fr: ['APC BE500G2-FR', 'strip', '#242628'],
+    apc_be500g2_gr: ['APC BE500G2-GR', 'strip', '#242628'],
+    apc_be500g2_it: ['APC BE500G2-IT', 'strip', '#242628'],
+    apc_be650g2_uk: ['APC BE650G2-UK', 'strip', '#242628'],
+    apc_be650g2_fr: ['APC BE650G2-FR', 'strip', '#242628'],
+    apc_be650g2_gr: ['APC BE650G2-GR', 'strip', '#242628'],
+    apc_be650g2_it: ['APC BE650G2-IT', 'strip', '#242628'],
+    apc_be850g2_uk: ['APC BE850G2-UK', 'strip', '#242628'],
+    apc_be850g2_fr: ['APC BE850G2-FR', 'strip', '#242628'],
+    apc_be850g2_gr: ['APC BE850G2-GR', 'strip', '#242628'],
+    apc_be850g2_it: ['APC BE850G2-IT', 'strip', '#242628'],
+    apc_be1050g2_uk: ['APC BE1050G2-UK', 'strip', '#242628'],
+    apc_be1050g2_fr: ['APC BE1050G2-FR', 'strip', '#242628'],
+    apc_be1050g2_gr: ['APC BE1050G2-GR', 'strip', '#242628'],
+    apc_be1050g2_it: ['APC BE1050G2-IT', 'strip', '#242628'],
+    apc_smt750i: ['APC SMT750I', 'smt-small', '#25282d'],
+    apc_smt750ic: ['APC SMT750IC', 'smt-small', '#25282d'],
+    apc_smt1000i: ['APC SMT1000I', 'smt', '#25282d'],
+    apc_smt1000ic: ['APC SMT1000IC', 'smt', '#25282d'],
+    apc_smt1500i: ['APC SMT1500I', 'smt', '#25282d'],
+    apc_smt1500ic: ['APC SMT1500IC', 'smt', '#25282d'],
+    apc_smt2200i: ['APC SMT2200I', 'smt-large', '#25282d'],
+    apc_smt2200ic: ['APC SMT2200IC', 'smt-large', '#25282d'],
+    apc_smt3000i: ['APC SMT3000I', 'smt-large', '#25282d'],
+    apc_smt3000ic: ['APC SMT3000IC', 'smt-large', '#25282d'],
+    apc_smt750rmi2u: ['APC SMT750RMI2U', 'rack-apc-short', '#212427'],
+    apc_smt750rmi2uc: ['APC SMT750RMI2UC', 'rack-apc-short', '#212427'],
+    apc_smt750rmi2unc: ['APC SMT750RMI2UNC', 'rack-apc-short', '#212427'],
+    apc_smt1000rmi2u: ['APC SMT1000RMI2U', 'rack-apc', '#212427'],
+    apc_smt1000rmi2uc: ['APC SMT1000RMI2UC', 'rack-apc', '#212427'],
+    apc_smt1500rmi2u: ['APC SMT1500RMI2U', 'rack-apc', '#212427'],
+    apc_smt1500rmi2uc: ['APC SMT1500RMI2UC', 'rack-apc', '#212427'],
+    apc_smt1500rmi2unc: ['APC SMT1500RMI2UNC', 'rack-apc', '#212427'],
+    apc_smt2200rmi2u: ['APC SMT2200RMI2U', 'rack-apc-deep', '#212427'],
+    apc_smt2200rmi2uc: ['APC SMT2200RMI2UC', 'rack-apc-deep', '#212427'],
+    apc_smt2200rmi2unc: ['APC SMT2200RMI2UNC', 'rack-apc-deep', '#212427'],
+    apc_smt3000rmi2u: ['APC SMT3000RMI2U', 'rack-apc-deep', '#212427'],
+    apc_smt3000rmi2uc: ['APC SMT3000RMI2UC', 'rack-apc-deep', '#212427'],
+    apc_smt3000rmi2unc: ['APC SMT3000RMI2UNC', 'rack-apc-deep', '#212427'],
+    apc_smt1500rmi1u: ['APC SMT1500RMI1U', 'rack-apc-1u', '#212427'],
+    apc_smx750i: ['APC SMX750I', 'smx-tower', '#212427'],
+    apc_smx750inc: ['APC SMX750INC', 'smx-tower', '#212427'],
+    apc_smx1000i: ['APC SMX1000I', 'smx-tower', '#212427'],
+    apc_smx1500rmi2u: ['APC SMX1500RMI2U', 'rack-apc-x', '#212427'],
+    apc_smx1500rmi2unc: ['APC SMX1500RMI2UNC', 'rack-apc-x', '#212427'],
+    apc_srt1000xli: ['APC SRT1000XLI', 'srt-short', '#222225'],
+    apc_srt1000rmxli: ['APC SRT1000RMXLI', 'rack-srt-short', '#222225'],
+    apc_srt1500xli: ['APC SRT1500XLI', 'srt-short', '#222225'],
+    apc_srt1500rmxli: ['APC SRT1500RMXLI', 'rack-srt-short', '#222225'],
+    apc_srt2200xli: ['APC SRT2200XLI', 'srt', '#222225'],
+    apc_srt2200rmxli: ['APC SRT2200RMXLI', 'rack-srt', '#222225'],
+    apc_srt3000xli: ['APC SRT3000XLI', 'srt-long', '#222225'],
+    apc_srt3000rmxli: ['APC SRT3000RMXLI', 'rack-srt-long', '#222225'],
+    apc_srt1000rmxli_nc: ['APC SRT1000RMXLI-NC', 'rack-srt-short', '#222225'],
+    apc_srt1500rmxli_nc: ['APC SRT1500RMXLI-NC', 'rack-srt-short', '#222225'],
+    apc_srt2200rmxli_nc: ['APC SRT2200RMXLI-NC', 'rack-srt', '#222225'],
+    apc_srt3000rmxli_nc: ['APC SRT3000RMXLI-NC', 'rack-srt-long', '#222225'],
+    apc_srt5kxli: ['APC SRT5KXLI', 'srt-hv3', '#222225'],
+    apc_srt5krmxli: ['APC SRT5KRMXLI', 'rack-srt-hv3', '#222225'],
+    apc_srt6kxli: ['APC SRT6KXLI', 'srt-hv4', '#222225'],
+    apc_srt6krmxli: ['APC SRT6KRMXLI', 'rack-srt-hv4', '#222225'],
+    apc_srt8kxli: ['APC SRT8KXLI', 'srt-hv6', '#222225'],
+    apc_srt8krmxli: ['APC SRT8KRMXLI', 'rack-srt-hv6', '#222225'],
+    apc_srt10kxli: ['APC SRT10KXLI', 'srt-hv6', '#222225'],
+    apc_srt10krmxli: ['APC SRT10KRMXLI', 'rack-srt-hv6', '#222225'],
+    apc_smx2200hv: ['APC SMX2200HV', 'smx-hv4', '#212427'],
+    apc_smx2200hvnc: ['APC SMX2200HVNC', 'smx-hv4', '#212427'],
+    apc_smx3000hv: ['APC SMX3000HV', 'smx-hv4', '#212427'],
+    apc_smx3000hvnc: ['APC SMX3000HVNC', 'smx-hv4', '#212427'],
+    cyberpower_cp850pfclcd: ['CyberPower CP850PFCLCD', 'pfc-small', '#28292b'],
+    cyberpower_cp1000pfclcd: ['CyberPower CP1000PFCLCD', 'pfc-small', '#28292b'],
+    cyberpower_cp1350pfclcd: ['CyberPower CP1350PFCLCD', 'pfc', '#28292b'],
+    cyberpower_cp1500pfclcd: ['CyberPower CP1500PFCLCD', 'pfc', '#28292b'],
+    cyberpower_cp900epfclcd: ['CyberPower CP900EPFCLCD', 'cp-pfc-eu-small', '#24262a'],
+    cyberpower_cp900epfclcd_uk: ['CyberPower CP900EPFCLCD-UK', 'cp-pfc-eu-small', '#24262a'],
+    cyberpower_cp1300epfclcd: ['CyberPower CP1300EPFCLCD', 'cp-pfc-eu-large', '#24262a'],
+    cyberpower_cp1300epfclcd_uk: ['CyberPower CP1300EPFCLCD-UK', 'cp-pfc-eu-large', '#24262a'],
+    cyberpower_cp1500epfclcd: ['CyberPower CP1500EPFCLCD', 'cp-pfc-eu-large', '#24262a'],
+    cyberpower_cp1500epfclcd_uk: ['CyberPower CP1500EPFCLCD-UK', 'cp-pfc-eu-large', '#24262a'],
+    cyberpower_cp1350epfclcd: ['CyberPower CP1350EPFCLCD', 'pfc-eu-gen2', '#28292b'],
+    cyberpower_cp1350epfclcd_uk: ['CyberPower CP1350EPFCLCD-UK', 'pfc-eu-gen2', '#28292b'],
+    cyberpower_cp1600epfclcd: ['CyberPower CP1600EPFCLCD', 'pfc-eu-gen2', '#28292b'],
+    cyberpower_cp1600epfclcd_uk: ['CyberPower CP1600EPFCLCD-UK', 'pfc-eu-gen2', '#28292b'],
+    cyberpower_vp1200elcd: ['CyberPower VP1200ELCD', 'value', '#222427'],
+    cyberpower_vp700elcd: ['CyberPower VP700ELCD', 'value-small', '#222427'],
+    cyberpower_vp700elcd_fr: ['CyberPower VP700ELCD-FR', 'value-small', '#222427'],
+    cyberpower_vp700eilcd: ['CyberPower VP700EILCD', 'value-small', '#222427'],
+    cyberpower_vp1000elcd: ['CyberPower VP1000ELCD', 'value-small', '#222427'],
+    cyberpower_vp1000elcd_fr: ['CyberPower VP1000ELCD-FR', 'value-small', '#222427'],
+    cyberpower_vp1000eilcd: ['CyberPower VP1000EILCD', 'value-small', '#222427'],
+    cyberpower_vp1200elcd_fr: ['CyberPower VP1200ELCD-FR', 'value', '#222427'],
+    cyberpower_vp1200eilcd: ['CyberPower VP1200EILCD', 'value', '#222427'],
+    cyberpower_vp1600elcd: ['CyberPower VP1600ELCD', 'value', '#222427'],
+    cyberpower_vp1600elcd_fr: ['CyberPower VP1600ELCD-FR', 'value', '#222427'],
+    cyberpower_vp1600eilcd: ['CyberPower VP1600EILCD', 'value', '#222427'],
+    cyberpower_pr750elcd: ['CyberPower PR750ELCD', 'cp-pr-tower-small', '#25282c'],
+    cyberpower_pr1000elcd: ['CyberPower PR1000ELCD', 'cp-pr-tower', '#25282c'],
+    cyberpower_pr1500elcd: ['CyberPower PR1500ELCD', 'cp-pr-tower', '#25282c'],
+    cyberpower_pr2200elcdsl: ['CyberPower PR2200ELCDSL', 'cp-pr-tower-sl', '#25282c'],
+    cyberpower_pr3000elcdsl: ['CyberPower PR3000ELCDSL', 'cp-pr-tower-sl', '#25282c'],
+    cyberpower_pr1500rt2u: ['CyberPower PR1500RT2U', 'rack-cp', '#25282c'],
+    cyberpower_pr1000ert2u: ['CyberPower PR1000ERT2U', 'cp-pr-rack-old-short', '#25282c'],
+    cyberpower_pr1500ert2u: ['CyberPower PR1500ERT2U', 'cp-pr-rack-old-short', '#25282c'],
+    cyberpower_pr2200ert2u: ['CyberPower PR2200ERT2U', 'cp-pr-rack-old-short', '#25282c'],
+    cyberpower_pr1500ertxl2u: ['CyberPower PR1500ERTXL2U', 'cp-pr-rack-old-long', '#25282c'],
+    cyberpower_pr2200ertxl2u: ['CyberPower PR2200ERTXL2U', 'cp-pr-rack-old-long', '#25282c'],
+    cyberpower_pr3000ert2u: ['CyberPower PR3000ERT2U', 'cp-pr-rack-old-long', '#25282c'],
+    cyberpower_pr3000ertxl2u: ['CyberPower PR3000ERTXL2U', 'cp-pr-rack-old-long', '#25282c'],
+    cyberpower_pr1000ert2uc: ['CyberPower PR1000ERT2UC', 'cp-pr-rack-c-short', '#25282c'],
+    cyberpower_pr1500ert2uc: ['CyberPower PR1500ERT2UC', 'cp-pr-rack-c-short', '#25282c'],
+    cyberpower_pr2200ert2uc: ['CyberPower PR2200ERT2UC', 'cp-pr-rack-c-short', '#25282c'],
+    cyberpower_pr2200ertxl2uc: ['CyberPower PR2200ERTXL2UC', 'cp-pr-rack-c-long', '#25282c'],
+    cyberpower_pr3000ert2uc: ['CyberPower PR3000ERT2UC', 'cp-pr-rack-c-long', '#25282c'],
+    cyberpower_pr3000ertxl2uc: ['CyberPower PR3000ERTXL2UC', 'cp-pr-rack-c-long', '#25282c'],
+    cyberpower_prl1500ert2uc: ['CyberPower PRL1500ERT2UC', 'cp-pr-rack-lithium-long', '#d0d1d4'],
+    cyberpower_prl3000ert2uc: ['CyberPower PRL3000ERT2UC', 'cp-pr-rack-lithium-long', '#d0d1d4'],
+    cyberpower_pr750ert2uc: ['CyberPower PR750ERT2UC', 'cp-pr-rack-c-short', '#25282c'],
+    cyberpower_pr1000ertxl2uc: ['CyberPower PR1000ERTXL2UC', 'cp-pr-rack-c-short', '#25282c'],
+    cyberpower_pr1500ertxl2uc: ['CyberPower PR1500ERTXL2UC', 'cp-pr-rack-c-long', '#25282c'],
+    cyberpower_pr2000ert2uc: ['CyberPower PR2000ERT2UC', 'cp-pr-rack-c-short', '#25282c'],
+    cyberpower_pr2000ertxl2uc: ['CyberPower PR2000ERTXL2UC', 'cp-pr-rack-c-long', '#25282c'],
+    eaton_3s550b: ['Eaton 3S550B', 'eaton-3s-b-small', '#f0efee'],
+    eaton_3s550d: ['Eaton 3S550D', 'eaton-3s-d-small', '#f0efee'],
+    eaton_3s550f: ['Eaton 3S550F', 'eaton-3s-f-small', '#f0efee'],
+    eaton_3s550i: ['Eaton 3S550I', 'eaton-3s-i-small', '#f0efee'],
+    eaton_3s700b: ['Eaton 3S700B', 'eaton-3s-b-large', '#f0efee'],
+    eaton_3s700d: ['Eaton 3S700D', 'eaton-3s-d-large', '#f0efee'],
+    eaton_3s700f: ['Eaton 3S700F', 'eaton-3s-f-large', '#f0efee'],
+    eaton_3s700i: ['Eaton 3S700I', 'eaton-3s-i-large', '#f0efee'],
+    eaton_3s850b: ['Eaton 3S850B', 'eaton-3s-b-large', '#f0efee'],
+    eaton_3s850d: ['Eaton 3S850D', 'eaton-3s-d-large', '#f0efee'],
+    eaton_3s850f: ['Eaton 3S850F', 'eaton-3s-f-large', '#f0efee'],
+    eaton_5e650iusbdin: ['Eaton 5E650iUSBDIN', '5e', '#24272b'],
+    eaton_5e850iusb: ['Eaton 5E850iUSB', '5e', '#24272b'],
+    eaton_5e850iusbdin: ['Eaton 5E850iUSBDIN', '5e', '#24272b'],
+    eaton_5e1100iusb: ['Eaton 5E1100iUSB', 'eaton-5e-old-large', '#24272b'],
+    eaton_5e1500iusb: ['Eaton 5E1500iUSB', 'eaton-5e-old-large', '#24272b'],
+    eaton_5e2000iusb: ['Eaton 5E2000iUSB', 'eaton-5e-old-large', '#24272b'],
+    eaton_5e700ui: ['Eaton 5E700UI', 'eaton-5e-g2-small', '#24272b'],
+    eaton_5e700ub: ['Eaton 5E700UB', 'eaton-5e-g2-small', '#24272b'],
+    eaton_5e700ud: ['Eaton 5E700UD', 'eaton-5e-g2-small', '#24272b'],
+    eaton_5e700uf: ['Eaton 5E700UF', 'eaton-5e-g2-small', '#24272b'],
+    eaton_5e900ui: ['Eaton 5E900UI', 'eaton-5e-g2-small', '#24272b'],
+    eaton_5e900ub: ['Eaton 5E900UB', 'eaton-5e-g2-small', '#24272b'],
+    eaton_5e900ud: ['Eaton 5E900UD', 'eaton-5e-g2-small', '#24272b'],
+    eaton_5e900uf: ['Eaton 5E900UF', 'eaton-5e-g2-small', '#24272b'],
+    eaton_5e1200ui: ['Eaton 5E1200UI', 'eaton-5e-g2-large', '#24272b'],
+    eaton_5e1200ub: ['Eaton 5E1200UB', 'eaton-5e-g2-large', '#24272b'],
+    eaton_5e1200ud: ['Eaton 5E1200UD', 'eaton-5e-g2-large', '#24272b'],
+    eaton_5e1200uf: ['Eaton 5E1200UF', 'eaton-5e-g2-large', '#24272b'],
+    eaton_5e1600ui: ['Eaton 5E1600UI', 'eaton-5e-g2-large', '#24272b'],
+    eaton_5e1600ub: ['Eaton 5E1600UB', 'eaton-5e-g2-large', '#24272b'],
+    eaton_5e1600ud: ['Eaton 5E1600UD', 'eaton-5e-g2-large', '#24272b'],
+    eaton_5e1600uf: ['Eaton 5E1600UF', 'eaton-5e-g2-large', '#24272b'],
+    eaton_5e2200ui: ['Eaton 5E2200UI', 'eaton-5e-g2-large', '#24272b'],
+    eaton_5px2200irt: ['Eaton 5PX2200IRT', 'rack-eaton-5', '#272a2c'],
+    eaton_5px3000irt2u: ['Eaton 5PX3000IRT2U', 'rack-eaton-5-long', '#272a2c'],
+    eaton_5px3000irt3u: ['Eaton 5PX3000IRT3U', 'rack-eaton-5-3u', '#272a2c'],
+    eaton_5px1000irt2ug2: ['Eaton 5PX1000IRT2UG2', 'rack-eaton-5-g2-short', '#272a2c'],
+    eaton_5px1500irt2ug2: ['Eaton 5PX1500IRT2UG2', 'rack-eaton-5-g2-short', '#272a2c'],
+    eaton_5px2200irt2ug2: ['Eaton 5PX2200IRT2UG2', 'rack-eaton-5-g2-long', '#272a2c'],
+    eaton_5px3000irt2ug2: ['Eaton 5PX3000IRT2UG2', 'rack-eaton-5-g2-long', '#272a2c'],
+    eaton_5px2200irt3ug2: ['Eaton 5PX2200IRT3UG2', 'rack-eaton-5-g2-3u', '#272a2c'],
+    eaton_5px3000irt3ug2: ['Eaton 5PX3000IRT3UG2', 'rack-eaton-5-g2-3u', '#272a2c'],
+    eaton_5px1000irtng2: ['Eaton 5PX1000IRTNG2', 'rack-eaton-5-g2-short', '#272a2c'],
+    eaton_5px1500irtng2: ['Eaton 5PX1500IRTNG2', 'rack-eaton-5-g2-short', '#272a2c'],
+    eaton_5px1000irtng2bs: ['Eaton 5PX1000IRTNG2BS', 'rack-eaton-5-g2-short', '#272a2c'],
+    eaton_9px1000irt2u: ['Eaton 9PX1000IRT2U', 'rack-eaton-9', '#272a2c'],
+    eaton_9px2200irt2u: ['Eaton 9PX2200IRT2U', 'rack-eaton-9-long', '#272a2c'],
+    eaton_9px3000irt2u: ['Eaton 9PX3000IRT2U', 'rack-eaton-9-long', '#272a2c'],
+    eaton_9px2200irt3u: ['Eaton 9PX2200IRT3U', 'rack-eaton-9-3u', '#272a2c'],
+    eaton_9px3000irt3u: ['Eaton 9PX3000IRT3U', 'rack-eaton-9-3u', '#272a2c'],
+    eaton_9px1000irt2u_l: ['Eaton 9PX1000IRT2U-L', 'rack-eaton-9', '#272a2c'],
+    eaton_9px1500irt2u_l: ['Eaton 9PX1500IRT2U-L', 'rack-eaton-9', '#272a2c'],
+    eaton_9px2200irt2u_l: ['Eaton 9PX2200IRT2U-L', 'rack-eaton-9-long', '#272a2c'],
+    eaton_9px3000irt2u_l: ['Eaton 9PX3000IRT2U-L', 'rack-eaton-9-long', '#272a2c'],
+    eaton_5px1500irtng2bs: ['Eaton 5PX1500IRTNG2BS', 'rack-eaton-5-g2-short', '#272a2c'],
+    eaton_5px2200irtng2: ['Eaton 5PX2200IRTNG2', 'rack-eaton-5-g2-long', '#272a2c'],
+    eaton_5px3000irtng2: ['Eaton 5PX3000IRTNG2', 'rack-eaton-5-g2-long', '#272a2c'],
+    eaton_9px1000irtn: ['Eaton 9PX1000IRTN', 'rack-eaton-9', '#272a2c'],
+    eaton_9px1500irtn: ['Eaton 9PX1500IRTN', 'rack-eaton-9', '#272a2c'],
+    eaton_9px2200irtn: ['Eaton 9PX2200IRTN', 'rack-eaton-9-long', '#272a2c'],
+    eaton_9px3000irtn: ['Eaton 9PX3000IRTN', 'rack-eaton-9-long', '#272a2c'],
+    eaton_9px1500irtm: ['Eaton 9PX1500IRTM', 'rack-eaton-9', '#272a2c'],
+    eaton_9px3000irtm: ['Eaton 9PX3000IRTM', 'rack-eaton-9-3u', '#272a2c'],
+    eaton_9px5kirtng2: ['Eaton 9PX5KIRTNG2', 'rack-eaton-9-g2-3u', '#272a2c'],
+    eaton_9px5kirtnbpg2: ['Eaton 9PX5KIRTNBPG2', 'rack-eaton-9-g2-3u', '#272a2c'],
+    eaton_9px6kirtng2: ['Eaton 9PX6KIRTNG2', 'rack-eaton-9-g2-3u', '#272a2c'],
+    eaton_9px6kirtnbpg2: ['Eaton 9PX6KIRTNBPG2', 'rack-eaton-9-g2-3u', '#272a2c'],
+    eaton_9px8kirtng2: ['Eaton 9PX8KIRTNG2', 'rack-eaton-9-g2-4u', '#272a2c'],
+    eaton_9px8kirtnbpg2: ['Eaton 9PX8KIRTNBPG2', 'rack-eaton-9-g2-4u', '#272a2c'],
+    eaton_9px11kirtng2: ['Eaton 9PX11KIRTNG2', 'rack-eaton-9-g2-4u', '#272a2c'],
+    eaton_9px11kirtnbpg2: ['Eaton 9PX11KIRTNBPG2', 'rack-eaton-9-g2-4u', '#272a2c'],
+    eaton_5e650iusb: ['Eaton 5E650iUSB', '5e', '#24272b'],
+    eaton_5px1500irt: ['Eaton 5PX1500IRT', 'rack-eaton-5', '#272a2c'],
+    eaton_9px1500irt2u: ['Eaton 9PX1500IRT2U', 'rack-eaton-9', '#272a2c'],
+  };
+  const rangeKey = m => {
+    if (typeof m !== 'string') return m;
+    if (UPS_RANGE[m]) return m;
+    const key = m.toLowerCase().replace(/[^a-z0-9]/g,'');
+    return Object.keys(UPS_RANGE).find(k => k.replace(/_/g,'') === key ||
+      UPS_RANGE[k][0].toLowerCase().replace(/[^a-z0-9]/g,'') === key ||
+      UPS_RANGE[k][0].split(' ').slice(1).join('').toLowerCase().replace(/[^a-z0-9]/g,'') === key) || m;
+  };
+  // BR1500GI upright tower, 112 × 301 mm front. Indicators follow NUT, never a mock runtime.
+  const br1500 = () => `<g class="ups-range br1500" data-ups-sku="BR1500GI">
+    <defs>
+      <linearGradient id="br-side" x2="1" y2=".4"><stop stop-color="#27272a"/><stop offset=".52" stop-color="#535359"/><stop offset="1" stop-color="#28292c"/></linearGradient>
+      <linearGradient id="br-rail"><stop stop-color="#1b1b1e"/><stop offset=".06" stop-color="#48484c"/><stop offset=".2" stop-color="#242427"/><stop offset=".8" stop-color="#252629"/><stop offset=".96" stop-color="#515157"/><stop offset="1" stop-color="#121316"/></linearGradient>
+      <linearGradient id="br-glass" x2=".18" y2="1"><stop stop-color="#74757b"/><stop offset=".08" stop-color="#141417"/><stop offset=".38" stop-color="#08090b"/><stop offset=".83" stop-color="#18191c"/><stop offset="1" stop-color="#0c0c0d"/></linearGradient>
+      <radialGradient id="br-key" cx=".33" cy=".28" r=".7"><stop stop-color="#65666b"/><stop offset="1" stop-color="#17181a"/></radialGradient>
+    </defs>
+    <defs>
+      <linearGradient id="br-cap" x2=".4" y2="1"><stop stop-color="#1b1b1c"/><stop offset=".35" stop-color="#636368"/><stop offset="1" stop-color="#111113"/></linearGradient>
+      <linearGradient id="br-flank" x2=".9" y2=".6"><stop stop-color="#141419"/><stop offset=".48" stop-color="#49494e"/><stop offset=".87" stop-color="#67676c"/><stop offset="1" stop-color="#2b2b30"/></linearGradient>
+    </defs>
+    <path d="M65 25L101 10Q104 9 108 9H153L121 25Z" fill="url(#br-cap)" stroke="#18191b"/>
+    <path d="M77 23L109 10H144L111 23" fill="#18181b"/>
+    <path d="M79 22L109 10H141L110 22Z" fill="#101012"/>
+    <path d="M111 23L144 10H151L120 24" fill="#929295" opacity=".55"/>
+    <path d="M120 24L153 9V116L120 153Z" fill="url(#br-flank)" stroke="#131417"/>
+    <path d="M123 25L152 11V115L123 147Z" stroke="#131415" stroke-width=".58" fill="none"/>
+    <path d="M126 125L151 99V115L126 143Z" fill="#19191b"/>
+    ${Array.from({length:15},(_,i)=>`<path d="M${127+i*1.62} ${126-i*1.7}v14" stroke="#49494d" stroke-width=".83"/>`).join('')}
+    <text transform="translate(130 86) skewY(-34) scale(.56 1)" fill="#25252a" opacity=".56" font-size="10" font-weight="bold">APC</text>
+    <path d="M65 27Q65 24 68 24L119 24Q122 24 122 27V150L120 153H67L65 150Z" fill="url(#br-rail)" stroke="#151518"/>
+    <rect x="76" y="23" width="35" height="130" rx="3" fill="url(#br-glass)" stroke="#09090b"/>
+    <path d="M66 26Q67 23 76 24L75 27H67Z M111 24H120L121 27H111Z" fill="url(#br-cap)"/>
+    <path d="M77 34H110M68 149H75M111 149H120" stroke="#65656a" stroke-width=".45"/>
+    <path d="M77 28V148M110 28V148" stroke="#76777d" stroke-width=".4"/>
+    ${[84,93.5,103].map(x=>`<circle cx="${x}" cy="28" r="3.35" fill="url(#br-key)" stroke="#0d0d10" stroke-width=".44"/>`).join('')}
+    <path d="M82.6 28h.8l1-1v2l-1-1m2-1q1 1 0 2M102 27h2.1v2H102Z" stroke="#d7d9dc" stroke-width=".4" fill="none"/>
+    <circle cx="93.5" cy="28.1" r="1.45" fill="none" stroke="#ddd" stroke-width=".41"/>
+    <path d="M93.5 26.2V28" stroke="white" stroke-width=".42"/>
+    <rect x="80" y="37" width="27" height="25" rx="1" class="lcdbg"/>
+    <g class="br-meter" fill="none" stroke="currentColor" stroke-width=".4"><rect x="85" y="39" width="16" height="3.4" rx=".35"/><path d="M101.6 40v1.6" stroke-width=".85"/><rect x="85.6" y="39.6" width="14.8" height="2.2" class="br-level" fill="currentColor" stroke="none"/></g>
+    <text id="uplcd" x="93.5" y="52" class="lcd" style="font-size:7px">—</text>
+    <text id="uplcds" x="93.5" y="59" class="lcds" style="font-size:3.4px"></text>
+    <text x="93.5" y="92" font-size="8.5" font-weight="800" fill="#bbbcc1" text-anchor="middle">APC</text>
+    <text x="93.5" y="134" font-size="3.5" fill="#d4d4d7" text-anchor="middle">Back-UPS<tspan x="93.5" dy="4.4">Pro 1500</tspan></text>
+  </g>`;
+
+  // Original UPS front panels. The activity mark and meters belong to the card.
+  const upsPortrait = (label, model) => {
+    const [name, shape] = UPS_RANGE[model];
+    const x = shape === 'rack-apc-x', sku = name.split(' ')[1];
+    const repeat = (n, f) => Array.from({length:n}, (_, i) => f(i)).join('');
+    const gradient = (id, values) => `<linearGradient id="a-${id}">${values.map((v,i)=>`<stop offset="${i/(values.length-1)}" stop-color="#${v}"/>`).join('')}</linearGradient>`;
+    const word = (x,y,size) => `<text x="${x}" y="${y}" font-family="Arial,sans-serif" font-size="${size}" font-weight="900" fill="#f0f0f0" text-anchor="middle">APC</text>`;
+    const panel = `<rect width="38" height="41" rx="1.5" fill="#101114" stroke="#444548"/>
+      <path d="M3 3H35M4 4H34" stroke="#737577" stroke-width=".5"/>
+      ${repeat(4,i=>`<circle cx="${7+8*i}" cy="8" r="1.2" fill="#67696b"/>`)}
+      <rect x="3" y="11" width="32" height="14" rx="1" fill="#252c35"/>
+      ${repeat(4,i=>`<rect x="${3+17*(i%2)}" y="${28+6*Math.floor(i/2)}" width="15" height="4.2" rx=".8" fill="url(#a-key)" stroke="#59595b" stroke-width=".65"/>`)}
+      <path d="M8 30h5M24 31l3-2 3 2M24 35l3 2 3-2M8 36h5" fill="none" stroke="#ccc" stroke-width=".6"/>`;
+    const ear = `<rect width="10" height="46" rx="1" fill="url(#a-edge)"/>${[5,22,40].map(y=>`<rect x="2" y="${y}" width="6" height="3" rx="1.5" fill="#959596" stroke="#080808"/>`).join('')}`;
+    let body;
+    const brand = (cx,cy,size,ink='#ddd') => `<text x="${cx}" y="${cy}" text-anchor="middle" fill="${ink}" font-size="${size}" font-family="Arial,sans-serif" font-weight="bold">${name.split(' ')[0]}</text>`;
+    const vents = (rows,cols,dx,dy) => repeat(rows,j=>repeat(cols,i=>`<rect x="${i*dx}" y="${j*dy}" width="${dx*.72}" height="${dy*.61}" rx=".45" fill="#090a0c"/>`));
+    const powerKey = `<circle r="4" fill="#111218" stroke="#65656a" stroke-width=".44"/><path d="M0 -2.7v2.8M-1.65 -1.6a2.35 2.35 0 1 0 3.3 0" stroke="#d7d7da" stroke-width=".6" fill="none"/>`;
+    const lcd = `<rect width="38" height="40" rx=".9" fill="url(#a-glass)" stroke="#090a0e"/><rect x="3" y="4" width="32" height="30" fill="#12151c"/><path d="M4 5H34V10L4 28Z" fill="#fff" opacity=".035"/>`;
+    const rack = (front,steel=false) => { const depth=shape==='rack-srt-short'?16:shape==='rack-srt-long'||shape==='rack-eaton-5-long'||shape==='rack-eaton-9-long'?26:20; return `<g transform="translate(14 62) skewY(1)">
+      <path d="M4 0L${24+depth} -24H${222+depth}L222 0Z" fill="url(#a-shell)" stroke="#222328"/>
+      <path d="M222 0L${222+depth} -24V15L222 44Z" fill="url(#a-edge)"/>
+      <rect width="222" height="44" rx="2" fill="url(#a-edge)" stroke="#131317"/>
+      ${steel?'<path d="M2 1H220V2H2Z" fill="#999a9e"/>':''}
+      ${front}</g>`; };
+    if (shape === 'pfc' || shape === 'pfc-small' || shape === 'value' || shape === 'pfc-eu-gen2') {
+      const small = shape === 'pfc-small', vp = shape === 'value';
+      const ports = shape==='pfc-eu-gen2' || ['cyberpower_cp1000pfclcd','cyberpower_cp1500pfclcd'].includes(model);
+      const w = small ? 54 : 48, depth = small ? 23 : 32;
+      body = `<g transform="translate(${135-(w+depth)/2} 11)">
+        <path d="M${w} 2l${depth} 16v107l-${depth} 9Z" fill="url(#a-side)" stroke="#1e1e23"/>
+        <g transform="translate(${w+2} 11) skewY(25)">${vents(5,small?5:7,3.7,3.4)}</g>
+        <g transform="translate(${w+2} 111) skewY(-12)">${vents(5,small?5:7,3.7,3.2)}</g>
+        <path d="M0 4Q${w/2} -4 ${w} 3V133Q${w/2} 136 0 133Z" fill="url(#a-rail)" stroke="#1e2027"/>
+        <g transform="translate(${(w-38)/2} 0)">
+          <path d="M0 5Q19 2 38 5V131H0Z" fill="url(#a-glass)" stroke="#05060a"/>
+          ${vp?`<g transform="translate(19 17)">${powerKey}</g>
+          <rect x="4" y="25" width="30" height="23" fill="#1e2027"/>
+          <path d="M4 51H34V56H4ZM19 51V56" fill="#18191e" stroke="#62646e" stroke-width=".5"/>`:
+          `<g transform="translate(5 15)">${powerKey}</g>
+          ${repeat(3,i=>`<rect x="${11+i*9}" y="11" width="8" height="8" fill="#101116" stroke="#56555d" stroke-width=".45"/>`)}
+          <path d="M13 14h4l-2 2ZM22 16h4l-2 -2ZM30 15h5" fill="#ccc" stroke="#ccc" stroke-width=".5"/>
+          <path d="M0 64H38V74L0 72" fill="#050509"/>
+          <g transform="translate(0 24)">${lcd}</g>
+          <rect y="74" width="38" height="14" fill="#23232a" stroke="#0a0a0d" stroke-width=".55"/>
+          ${ports?'<g class="pfc-ports" fill="#08080a" stroke="#a8a7aa" stroke-width=".6"><rect x="7" y="79" width="10" height="3.5"/><rect x="23" y="79" width="7" height="3.5" rx="1.6"/></g>':''}
+          ${shape==='pfc-eu-gen2'?'':`<text x="19" y="126" text-anchor="middle" fill="#aaa" font-size="3.1">${name.match(/\d+/)[0]} VA</text>`}`}
+          ${brand(19,119,5)}
+        </g></g>`;
+    } else if (shape.startsWith('cp-pfc-eu')) {
+      // Gen.1 230 V front. UK and Schuko photos are byte-identical by size.
+      // The physical LCD is blank: the card status/meter below is HA data.
+      const small=shape==='cp-pfc-eu-small', w=small?48:49, h=small?114:137, d=small?25:31, y=149-h;
+      const frontH=h-11;
+      body = `<g class="cp-eu-pfc" transform="translate(${135-(w+d)/2} ${y})">
+        <path d="M4 5Q${w/2} -2 ${w} 5L${w+d} 18L${w+d} ${h-12}L${w} ${h}L1 ${h}Z" fill="url(#a-side)" stroke="#17181b"/>
+        <path d="M3 5Q${w/2} -3 ${w} 5L${w+d} 18L${w+5} 9L${w-3} 6Q${w/2} 1 3 8Z" fill="#57585b" opacity=".62"/>
+        <path d="M${w} 5L${w+d} 18V${h-12}L${w} ${h}Z" fill="url(#a-shell)" stroke="#16171b"/>
+        <g transform="translate(${w+8} 16) skewY(27)">${vents(3,small?5:6,2.6,2.4)}</g>
+        <g transform="translate(${w+7} ${h-19}) skewY(-20)">${vents(4,small?5:6,2.7,2.3)}</g>
+        <path d="M0 7Q${w/2} -4 ${w} 7V${h-5}L${w-5} ${h}H5Q0 ${h-3} 0 ${h-8}Z" fill="url(#a-edge)" stroke="#18191b"/>
+        <path d="M5 8Q${w/2} 1 ${w-6} 8V${h-12}H5Z" fill="url(#a-glass)" stroke="#141418"/>
+        <g transform="translate(${w/2} 17)">${powerKey}</g>
+        <rect x="9" y="27" width="${w-18}" height="22" rx=".6" fill="#12171d"/>
+        <path d="M10 28H${w-10}L10 42Z" fill="#bfcdd9" opacity=".045"/>
+        ${repeat(3,i=>`<rect class="cp-pfc-control" x="${9+i*(w-18)/3}" y="50" width="8" height="7" rx=".5" fill="#16171b" stroke="#76777a" stroke-width=".4"/><circle cx="${13+i*(w-18)/3}" cy="53" r=".9" fill="#a4a4a4"/>`)}
+        ${small?'':`<g class="cp-usb-a-pair" fill="#060709" stroke="#96979a" stroke-width=".45"><rect x="12" y="77" width="10" height="3.5"/><rect x="${w-22}" y="77" width="10" height="3.5"/><path d="M14 78h6M${w-20} 78h6" stroke="#63666b"/></g>`}
+        ${brand(w/2,frontH-12,5.5)}
+      </g>`;
+    } else if (shape === 'value-small') {
+      const w=54, h=112, d=29;
+      body=`<g class="cp-value-small" transform="translate(${135-(w+d)/2} 35)">
+       <path d="M0 4Q${w/2} -3 ${w} 4L${w+d} 16V${h-10}L${w} ${h}H0Z" fill="url(#a-side)" stroke="#16171a"/>
+       <path d="M${w} 4L${w+d} 16V${h-10}L${w} ${h}Z" fill="url(#a-shell)"/>
+       <g transform="translate(${w+3} 11) skewY(25)">${vents(6,7,3,2.7)}</g>
+       <g transform="translate(${w+3} ${h-20}) skewY(-18)">${vents(5,7,3,2.7)}</g>
+       <path d="M0 4Q${w/2} -3 ${w} 4V${h}H0Z" fill="url(#a-edge)" stroke="#18191d"/>
+       <path d="M7 12Q27 8 47 12V105H7Z" fill="url(#a-glass)" stroke="#101014"/>
+       <g transform="translate(27 18)">${powerKey}</g>
+       <rect x="13" y="27" width="28" height="25" rx=".7" fill="#15191f"/>
+       <path d="M14 28H40L14 43Z" fill="#ddd" opacity=".04"/>
+       <rect x="12" y="55" width="14" height="6" rx=".4" fill="#17191d" stroke="#666"/>
+       <rect x="28" y="55" width="14" height="6" rx=".4" fill="#17191d" stroke="#666"/>
+       ${brand(27,99,5.5)}
+      </g>`;
+    } else if (shape.startsWith('cp-pr-tower')) {
+      const small=shape==='cp-pr-tower-small', sl=shape==='cp-pr-tower-sl';
+      const w=small?82:92, h=small?97:123, d=small?40:48, y=147-h, x=(270-w-d)/2;
+      body=`<g class="cp-pr-tower" transform="translate(${x} ${y})">
+        <path d="M0 5L${d} -12H${w+d}L${w} 5Z" fill="url(#a-shell)" stroke="#27282a"/>
+        <path d="M${w} 5L${w+d} -12V${h-13}L${w} ${h}Z" fill="url(#a-side)" stroke="#323436"/>
+        <g transform="translate(${w+8} 10) skewY(-21)">${vents(13,small?8:10,3.5,3.3)}</g>
+        <path d="M0 4H${w}V${h-3}H${w*.76}L${w*.72} ${h-9}H${w*.28}L${w*.24} ${h-3}H0Z" fill="url(#a-edge)" stroke="#18191b"/>
+        <rect x="9" y="2" width="${w-18}" height="${h-10}" rx="2" fill="#313337" stroke="#16171a"/>
+        <path d="M${w*.25} 2H${w*.75}V${sl?h*.55:h*.45}Q${w*.75} ${sl?h*.58:h*.48} ${w*.67} ${sl?h*.58:h*.48}H${w*.33}Q${w*.25} ${sl?h*.58:h*.48} ${w*.25} ${sl?h*.55:h*.45}Z" fill="url(#a-glass)" stroke="#121318"/>
+        <g transform="translate(${w/2} 11)">${powerKey}</g>
+        ${sl?'':`<g fill="#696b6c"><circle cx="${w*.32}" cy="10" r="1.1"/><circle cx="${w*.67}" cy="10" r="1.1"/><circle cx="${w*.67}" cy="16" r="1.1"/></g>`}
+        <rect x="${w*.32}" y="20" width="${w*.36}" height="${sl?30:18}" rx="1.1" fill="#12171c" stroke="#5c5e66" stroke-width=".5"/>
+        ${repeat(sl?3:5,i=>`<rect x="${w*.3+i*w*.4/(sl?3:5)}" y="${sl?53:42}" width="${w*.4/(sl?3:5)-1}" height="4.2" rx=".4" fill="#202126" stroke="#777" stroke-width=".4"/>`)}
+        <g transform="translate(${w*.26} ${h*.63})">${repeat(5,j=>repeat(8,i=>`<rect x="${i*w*.06}" y="${j*2.2}" width="${w*.044}" height="1.4" rx=".75" fill="#17181a"/>`))}</g>
+        <rect x="${w*.32}" y="${h*.79}" width="${w*.36}" height="9" rx="1" fill="#111216"/>${brand(w/2,h*.79+6.5,6)}
+        <path d="M${w*.29} ${h-8}H${w*.71}L${w*.76} ${h}H${w*.24}Z" fill="#141518"/>
+      </g>`;
+    } else if (shape.startsWith('cp-pr-rack')) {
+      const long=shape.endsWith('-long'), newer=shape.includes('-c-')||shape.includes('-lithium-'), lithium=shape.includes('-lithium-'), d=long?26:18,w=220;
+      body=`<g class="cp-pr-rack" transform="translate(${(270-w-d)/2} 62) skewY(1)">
+        <path d="M0 0L${d} -23H${w+d}L${w} 0Z" fill="url(#a-shell)" stroke="#202125"/>
+        <path d="M${w} 0L${w+d} -23V20L${w} 43Z" fill="url(#a-side)" stroke="#232427"/>
+        <rect width="${w}" height="43" rx="1.8" fill="${lithium?'#c7c8cb':'url(#a-edge)'}" stroke="#151619"/>
+        <rect x="3" y="3" width="138" height="37" fill="${lithium?'#d6d7d9':'#303237'}"/>
+        <g transform="translate(5 5)">${repeat(7,j=>repeat(12,i=>`<rect x="${i*11.1+(j%2)*2}" y="${j*4.8}" width="8.4" height="2.8" rx="1.4" fill="#08090b"/>`))}</g>
+        <rect x="6" y="14" width="41" height="12" fill="#121316" rx=".5"/>${brand(26.5,22,6.1)}
+        <rect x="143" y="2" width="42" height="39" fill="#15171a" stroke="#515459" stroke-width=".48"/>
+        <g transform="translate(164 9) scale(.68)">${powerKey}</g>
+        <circle cx="149" cy="9" r="1" fill="#777"/><circle cx="178.5" cy="8" r="1" fill="#777"/><circle cx="178.5" cy="12" r="1" fill="#777"/>
+        <rect x="146" y="15" width="36" height="${newer?14:13}" rx=".8" fill="#151a20" stroke="#62666c" stroke-width=".4"/>
+        ${repeat(5,i=>`<rect x="${146+i*7.3}" y="33" width="6.1" height="4.2" rx=".48" fill="#1a1c21" stroke="#626569" stroke-width=".4"/>`)}
+        <rect x="187" y="2" width="30" height="39" fill="${lithium?'#d9dade':'#15161a'}" stroke="#393a40" stroke-width=".45"/>
+        <text x="202" y="19" text-anchor="middle" font-size="3.2" fill="${lithium?'#252529':'#e5e5e7'}" font-weight="bold">PROFESSIONAL</text>
+        <path d="M193 21h18" stroke="#c34745" stroke-width="1.7"/>
+        ${lithium?'<text x="202" y="27" text-anchor="middle" font-size="3.2" fill="#b33434">LITHIUM</text>':''}
+      </g>`;
+    } else if (shape.startsWith('br-mi') || shape==='br-si') {
+      const si=shape==='br-si', small=shape==='br-mi-small', w=small?47:si?52:54, h=small?98:136, d=small?44:51, top=146-h, left=135-(w+d)/2;
+      const keys = y => repeat(3,i=>`<circle cx="${w/2+(i-1)*10}" cy="${y}" r="3.5" fill="url(#a-key)" stroke="#777" stroke-width=".45"/>`);
+      body = `<g class="br-exterior ${si?'br-si':'br-mi'}" transform="translate(${left} ${top})">
+        <path d="M0 0L${d} -13H${w+d}L${w} 0Z" fill="url(#a-shell)"/>
+        <path d="M${w} 0L${w+d} -13V${h-25}L${w} ${h}Z" fill="url(#a-side)" stroke="#1c1d21"/>
+        <g transform="translate(${w+4} ${h*.71}) skewY(-24)">${vents(5,Math.floor((d-8)/3),3,3)}</g>
+        <rect width="${w}" height="${h}" rx="4" fill="url(#a-edge)" stroke="#1c1d21"/>
+        <rect x="8" y="1" width="${w-16}" height="${h-2}" rx="3" fill="url(#a-glass)" stroke="#111215"/>
+        ${!si?keys(8):''}<rect class="br-display" x="12" y="${si?8:17}" width="${w-24}" height="${si?27:22}" rx="1.3" fill="#101722" stroke="#57595e" stroke-width=".6"/>
+        ${si?keys(42)+`<g class="br-usb-ports"><rect x="${w/2-13}" y="51" width="13" height="4.5" fill="#08080a" stroke="#78797c"/><rect x="${w/2+3}" y="51" width="8" height="4.5" rx="2" fill="#08080a" stroke="#78797c"/></g>`:''}
+        ${word(w/2,h*.7,9)}<text x="${w/2}" y="${h-9}" text-anchor="middle" font-size="4" fill="#bbb">Back-UPS Pro</text>
+        </g>`;
+    } else if (shape === '5e') {
+      body = `<path d="M55 27L141 10L218 15L132 36Z" fill="#343438"/>
+        <path d="M132 36L218 15V108L132 144Z" fill="url(#a-side)"/>
+        <g transform="translate(136 40) skewY(-14)">${vents(8,24,3.3,3)}</g>
+        <g transform="translate(136 117) skewY(-21)">${vents(5,24,3.3,3)}</g>
+        <g transform="translate(55 27) skewY(6)">
+          <rect width="77" height="109" rx="2" fill="url(#a-side)" stroke="#181819"/>
+          <path d="M1 1H76V34H1Z" fill="url(#a-edge)"/>
+          <rect x="16" y="8" width="10" height="10" rx="1" fill="#101114" stroke="#bababa"/>
+          <path d="M18 16v-4l2-2h3l1 2v4Z" fill="#43444a"/>
+          <g transform="translate(53 14) scale(1.45)">${powerKey}</g>
+          <rect y="35" width="77" height="41" fill="url(#a-dots)"/>
+          <rect x="25" y="49" width="27" height="13" fill="#232326"/>${brand(38,58,8)}
+        </g>`;
+    } else if (shape === 'rack-cp') {
+      body = rack(`<rect x="3" y="3" width="146" height="38" fill="#45464b"/>
+        <g transform="translate(6 5)" fill="#09090b">${repeat(8,j=>repeat(11,i=>`<rect x="${13*i}" y="${4.4*j}" width="10" height="3" rx="1.5"/>`))}</g>
+        <rect x="10" y="17" width="40" height="10" fill="#28292d"/>${brand(30,24,6)}
+        <rect x="151" y="2" width="69" height="40" rx="2" fill="#111216"/>
+        <g transform="translate(182 10)">${powerKey}</g><rect x="156" y="16" width="35" height="15" fill="#1d2431"/>
+        ${repeat(5,i=>`<rect x="${156+7*i}" y="33" width="6" height="4" rx=".7" fill="url(#a-key)"/>`)}
+        <path d="M196 13h19M196 26h19M196 37h19" stroke="#717176" stroke-width="2"/>`);
+    } else if (shape.startsWith('eaton-3s-')) {
+      // 3S Gen2: physical outlets differ regionally. No outlet state shown.
+      const [, ,region,size]=shape.split('-'),large=size==='large',iec=region==='i',n=iec||large?4:3;
+      const w=202,h=large?103:88,x=28,y=large?20:27,dy=11,d=17;
+      const socket=(cx,cy)=>{
+        const holes=region==='b'?'<path d="M-1.7 -6H1.7V-.5H-1.7ZM-7.2 3H-1.2V6.3H-7.2ZM1.2 3H7.2V6.3H1.2Z" fill="#090b0d"/>':
+          iec?'<path d="M-8 -6H8L11 -2V6H-11V-2Z" fill="#111215" stroke="#7a7c80" stroke-width=".6"/><path d="M-1.3 -4H1.3V-.8H-1.3ZM-6 1H-2.8V4H-6ZM2.8 1H6V4H2.8Z" fill="#b6b7b8"/>':
+          `<circle r="9.5" fill="#33363a" stroke="#121316" stroke-width=".9"/><circle cx="-4" cy="2" r="1.7" fill="#090a0b"/><circle cx="4" cy="2" r="1.7" fill="#090a0b"/>${region==='f'?'<circle cy="-4" r="1.3" fill="#b1b2b4" stroke="#343639" stroke-width=".4"/>':'<path d="M-2 -8h4M-2 8h4" stroke="#a2a4a7" stroke-width="1.2"/>'}`;
+        return `<g class="eaton-3s-socket ${region}" transform="translate(${cx} ${cy})">${iec?'':region==='b'?'<rect x="-11" y="-10" width="22" height="20" rx="2.2" fill="#424448" stroke="#1e2022"/>':''}${holes}</g>`;
+      };
+      body=`<g class="eaton-3s-case" transform="translate(${x} ${y})">
+        <path d="M10 7H${w-4}Q${w+4} 7 ${w+4} 14V${h+d-3}Q${w+4} ${h+d} ${w-3} ${h+d}H10Q2 ${h+d} 2 ${h+d-6}V14Z" fill="url(#a-edge)" stroke="#17191d"/>
+        <path d="M3 ${h-3}L${w} ${h-3}L${w+4} ${h+d-3}L7 ${h+d-3}Z" fill="#151619"/>
+        <path d="M0 4Q0 -1 8 -1H${w-9}Q${w} -1 ${w} 7V${h-8}Q${w} ${h} ${w-8} ${h}H8Q0 ${h} 0 ${h-7}Z" fill="#f1f0ee" stroke="#b4b4b6"/>
+        <path d="M3 7V${h-7}Q3 ${h-3} 8 ${h-3}H${w-8}" stroke="#fff" stroke-width="1.1" fill="none"/>
+        <g transform="translate(12 ${h/2}) rotate(-90)">${brand(0,0,12,'#1f2225')}<text x="0" y="9" font-size="5" fill="#292b2d" text-anchor="middle">3S</text></g>
+        ${[h*.27,h*.73].map((cy,row)=>`<rect x="46" y="${cy-14}" width="${w-57}" height="28" rx="4" fill="#303236" stroke="#1a1c1f" stroke-width=".6"/>${repeat(n,i=>socket(60+i*(w-80)/(n-1),cy))}<text x="39" y="${cy+3}" font-size="7" text-anchor="middle" fill="#282a2f">${row?'⊞':'ϟ'}</text>`).join('')}
+        ${large?`<g class="eaton-3s-usb" fill="#101114" stroke="#707176" stroke-width=".6"><rect x="${w-21}" y="${h/2-3}" width="8" height="4.5"/><rect x="${w-31}" y="${h/2-3}" width="8" height="4.5"/></g>`:''}
+        <rect x="${w-8}" y="${h/2-3}" width="3" height="7" rx="1.2" fill="#969898"/>
+        <g transform="translate(${w-18} ${h+8}) scale(.8)">${powerKey}</g>
+        <rect x="${w-31}" y="${h+5}" width="5" height="5" rx=".5" fill="#25272b" stroke="#66676a"/>
+      </g>`;
+    } else if (shape.startsWith('eaton-5e-')) {
+      // Gen2 chassis uses smooth front, narrow cyan trim and combined USB/ON panel.
+      const gen2=shape.includes('-g2-'),large=shape.endsWith('-large');
+      const w=large?(gen2?81:92):70,h=large?(gen2?116:126):102,d=large?(gen2?63:90):55,y=146-h,x=(270-w-d)/2;
+      body=`<g class="eaton-5e-case" transform="translate(${x} ${y})">
+        <path d="M0 0L${d} -15H${w+d}L${w} 0Z" fill="url(#a-shell)" stroke="#292a2e"/>
+        <path d="M${w} 0L${w+d} -15V${h-15}L${w} ${h}Z" fill="url(#a-side)" stroke="#212227"/>
+        ${gen2?'':`<g transform="translate(${w+3} 4) skewY(-13)">${vents(7,Math.floor(d/3.3),3,2.6)}</g><g transform="translate(${w+3} ${h-25}) skewY(-13)">${vents(6,Math.floor(d/3.3),3,2.6)}</g>`}
+        <rect width="${w}" height="${h}" rx="3.2" fill="url(#a-edge)" stroke="#141519"/>
+        ${gen2?`<path d="M2 ${h*.42}H${w-2}" stroke="#24252a" stroke-width=".95"/><rect x="${w*.28}" y="2" width="${w*.44}" height="21" rx="2" fill="#17191d" stroke="#3c3e43"/><rect class="eaton-5e-usb" x="${w*.32}" y="5" width="7" height="8" rx=".9" fill="#111215" stroke="#777"/><g transform="translate(${w*.63} 10) scale(.85)">${powerKey}</g><path d="M${w*.31} 17H${w*.69}" stroke="#298ba4" stroke-width="1.15"/>${brand(w/2,h*.89,8)}`:
+          `<rect x="2" y="1" width="${w-4}" height="${h*.31}" fill="url(#a-edge)"/><rect class="eaton-5e-usb" x="${w*.24}" y="9" width="11" height="11" rx="1" fill="#15161a" stroke="#696a6d"/><g transform="translate(${w*.72} 14) scale(1.16)">${powerKey}</g><rect y="${h*.34}" width="${w}" height="${h*.4}" fill="url(#a-dots)"/><rect x="${w*.33}" y="${h*.5}" width="${w*.34}" height="12" fill="#292b2e"/>${brand(w/2,h*.5+8.5,8)}`}
+      </g>`;
+    } else if (shape.startsWith('rack-eaton-5-g2')||shape.startsWith('rack-eaton-9-g2')||shape==='rack-eaton-5-3u'||shape==='rack-eaton-9-3u') {
+      const gen2=shape.includes('-g2'),nine=shape.includes('-9-'),tall=shape.endsWith('3u'),higher=shape.endsWith('4u'),large=shape.endsWith('long');
+      const w=higher?205:222,h=higher?84:tall?64:44,d=nine&&gen2?(higher?33:30):large?29:21,x=(270-w-d)/2,y=104-h/2;
+      const grille=(xx,ww)=>`<rect x="${xx}" y="3" width="${ww}" height="${h-6}" rx="1.5" fill="${gen2?'#55585c':'url(#a-metal)'}" stroke="#8b8c8f" stroke-width=".5"/><rect x="${xx+1}" y="4" width="${ww-2}" height="${h-8}" fill="url(#a-perf)"/>`;
+      const panelX=nine?(w-40)/2:177, cw=nine?40:39, ch=higher?50:tall?39:31, py=(h-ch)/2;
+      const fascia=nine&&gen2?`${grille(3,(w-56)/2)}${grille((w+56)/2,(w-56)/2-3)}<rect x="${panelX-6}" y="3" width="${cw+12}" height="${h-6}" fill="#44474b" stroke="#93969a" stroke-width=".65"/><rect x="${w-43}" y="${h/2-5}" width="14" height="10" rx=".7" fill="#d8d9db"/>${brand(w-36,h/2+2.5,4.6,'#1b5077')}`:nine?`${grille(3,74)}${grille(145,74)}<path d="M79 ${h*.36}h4q9 8 0 16h-4ZM143 ${h*.36}h-4q-9 8 0 16h4Z" fill="url(#a-key)"/><rect x="169" y="${h/2-6}" width="28" height="12" rx="1" fill="#dedede"/>${brand(183,h/2+3,8,'#1b5077')}`:
+        gen2?`${grille(3,169)}<rect x="13" y="${h/2-6}" width="25" height="12" rx="1" fill="#e9eaeb"/>${brand(25.5,h/2+3,7.5,'#23678d')}`:
+          `<rect x="2" y="2" width="52" height="${h-4}" fill="#444649"/>${grille(55,115)}<rect x="97" y="${h/2-6}" width="29" height="12" rx=".6" fill="#303235"/>${brand(111.5,h/2+3,8)}`;
+      body=`<g class="eaton-rack-exp" transform="translate(${x} ${y}) skewY(1)">
+        <path d="M0 0L${d} -23H${w+d}L${w} 0Z" fill="url(#a-shell)" stroke="#232429"/>
+        <path d="M${w} 0L${w+d} -23V${h-23}L${w} ${h}Z" fill="url(#a-side)" stroke="#29292e"/>
+        <rect width="${w}" height="${h}" rx="1.8" fill="url(#a-edge)" stroke="#191b1e"/>
+        ${fascia}<g transform="translate(${panelX} ${py})">
+        <rect width="${cw}" height="${ch}" rx="1.6" fill="#16191e" stroke="#6b6c70" stroke-width=".5"/>
+        <rect x="3.5" y="4" width="${cw-7}" height="${ch-12}" rx="1" fill="#17202b" stroke="#101216"/>
+        ${repeat(5,i=>`<rect x="${3+i*(cw-6)/5}" y="${ch-6.5}" width="${(cw-6)/5-1}" height="4.7" rx=".6" fill="url(#a-key)"/>`)}
+        </g></g>`;
+    } else if (shape.startsWith('rack-eaton')) {
+      const nine = shape.startsWith('rack-eaton-9');
+      const grille = (x,w) => `<rect x="${x}" y="2" width="${w}" height="40" fill="url(#a-metal)" stroke="#909092" stroke-width=".55"/>
+        <rect x="${x+1}" y="3" width="${w-2}" height="38" fill="url(#a-perf)"/>`;
+      const face = nine ? `${grille(2,73)}${grille(148,72)}
+        <path d="M76 15h4q8 7 0 14h-4ZM147 15h-4q-8 7 0 14h4Z" fill="url(#a-key)"/>
+        <rect x="170" y="16" width="28" height="12" rx="1" fill="#d5d5d6"/>${brand(184,25,8,'#1e5584')}`
+        : `<rect x="1" y="2" width="54" height="40" fill="#434346"/>${grille(56,105)}
+        <rect x="96" y="16" width="26" height="12" fill="#37383a"/>${brand(109,25,8)}`;
+      body = rack(`${face}<g transform="translate(${nine?96:167} 6) scale(${nine?1:1.6} 1)">
+        <rect width="31" height="32" rx="1" fill="#171718"/>
+        <rect x="3" y="3" width="25" height="19" rx=".5" fill="#18202f" stroke="#090a0c"/>
+        <path d="M4 4H27L4 14Z" fill="#515868" opacity=".23"/>
+        ${repeat(5,i=>`<rect x="${2+i*5.6}" y="24" width="4.7" height="6" rx=".65" fill="url(#a-key)"/>`)}
+      </g>`,true);
+    } else if (shape.startsWith('rack-srt-hv')) {
+      const ru=Number(shape.slice(-1)), h=ru===6?111:ru*21, w=ru===6?185:220, y=ru===6?22:Math.round(100-h/2), x=(270-w-24)/2;
+      const half=ru===6?h/2:h, ctr=ru===6?40:42;
+      const mesh=(yy,hh,screen) => `<rect x="3" y="${yy+3}" width="${w-6}" height="${hh-6}" rx="1" fill="url(#a-edge)" stroke="#777" stroke-width=".6"/>
+        <rect x="6" y="${yy+5}" width="${screen?w-ctr-9:w-12}" height="${hh-10}" fill="url(#a-dots)"/>
+        ${word(22,yy+hh/2+3,8)}
+        ${screen?`<g transform="translate(${w-ctr} ${yy+Math.max(3,(hh-41)/2)}) scale(.95 1)">${panel}</g>`:''}`;
+      body=`<g class="srt-high-rack" transform="translate(${x} ${y})">
+        <path d="M0 0L47 -21H${w+24}L${w} 0Z" fill="url(#a-shell)" stroke="#303035"/>
+        <path d="M${w} 0L${w+24} -21V${h-22}L${w} ${h}Z" fill="url(#a-side)"/>
+        <rect width="${w}" height="${h}" rx="3" fill="#24252a" stroke="#111"/>
+        ${mesh(0,half,true)}${ru===6?mesh(half,half,false):''}
+        ${[-6,w].map(xx=>`<rect x="${xx}" width="6" height="${h}" fill="#4e4f53"/>${repeat(ru,i=>`<circle cx="${xx+3}" cy="${(i+.5)*h/ru}" r="1.35" fill="#111115"/>`) }`).join('')}
+        </g>`;
+    } else if (shape.startsWith('rack-srt')) {
+      body = rack(`<g transform="translate(-9 0)">${ear}</g><g transform="translate(221 0)">${ear}</g>
+        <rect x="4" y="4" width="167" height="36" fill="url(#a-dots)" stroke="#101012"/>
+        ${word(29,25,10)}<g transform="translate(177 2)">${panel}</g>`);
+    } else if (shape === 'strip') {
+      const region=sku.slice(-2), usbC=/^BE(?:850|1050)/.test(sku);
+      const socket = (i) => {
+        const x = 23 + (i===0 || i===4 ? 0 : 35+((i%4)-1)*33), y=22+30*Math.floor(i/4);
+        if(region==='UK')return `<g class="be-socket uk" transform="translate(${x} ${y}) rotate(${i<4?0:180})">
+          <path d="M-10 -6h6v3h-6ZM4 -6h6v3H4ZM-1.6 3h3.2v8h-3.2Z" fill="#0b0b0d" stroke="#878789" stroke-width=".55"/></g>`;
+        const core = region==='IT' ? '<circle cx="-5.5" r="2"/><circle r="1.9"/><circle cx="5.5" r="2"/>' : '<circle cx="-4.6" r="2.2"/><circle cx="4.6" r="2.2"/>';
+        return `<g class="be-socket ${region.toLowerCase()}" transform="translate(${x} ${y}) rotate(${region==='IT'?-35:0})">
+          <circle r="13.5" fill="#303034" stroke="#9a9a9b" stroke-width=".8"/>
+          <circle r="10.7" fill="#555559" stroke="#202025" stroke-width=".6"/>
+          <g fill="#111116">${core}</g>
+          ${region==='FR'?'<circle cy="-6" r="1.75" fill="#b9b9ba" stroke="#555" stroke-width=".3"/>':'<path d="M-3 -12h6v3h-6ZM-3 9h6v3h-6Z" fill="#c1c1c3" opacity=".75"/>'}</g>`;
+      };
+      body = `<g transform="translate(18 56) skewY(-8)">
+        <path d="M0 0H229V69Q228 76 221 76H7Q0 76 0 69Z" fill="url(#a-shell)" stroke="#151516"/>
+        <path d="M0 48H229V60H0Z" fill="url(#a-slots)"/><path d="M3 70H226" stroke="#222"/>
+        <g transform="skewX(9) scale(.95 .65)">
+          <rect width="229" height="72" rx="6" fill="url(#a-edge)" stroke="#141416"/>
+          <rect x="4" y="4" width="177" height="64" rx="2" fill="#333335" stroke="#171718"/>
+          <rect x="6" y="6" width="142" height="60" fill="#6e6e70"/>
+          ${repeat(8,socket)}
+          <path d="M110 7V65" stroke="#aaa" stroke-width=".5"/>
+          <rect x="154" y="8" width="21" height="16" rx="2" fill="#171719"/>
+          <rect class="be-usb-a" x="158" y="10" width="13" height="4" rx=".3" fill="#08080a" stroke="#999" stroke-width=".7"/>
+          ${usbC?'<rect class="be-usb-c" x="161" y="17" width="7" height="3" rx="1.5" fill="#08080a" stroke="#999" stroke-width=".65"/>':''}
+          ${repeat(4,i=>`<circle cx="${158+4*i}" cy="28" r=".85" fill="#141416"/>`)}
+          <circle cx="164" cy="36" r="3" fill="#131417"/><circle cx="164" cy="54" r="5" fill="#19191a" stroke="#777"/>
+          <rect x="187" y="4" width="38" height="64" rx="3" fill="#434346" stroke="#151515"/>
+          ${word(206,18,9)}
+        </g></g>`;
+    } else if (shape==='rack-apc-1u') {
+      body = `<g transform="translate(5 67)">
+        <path d="M6 0L53 -25H261L245 0Z" fill="url(#a-metal)" stroke="#46474c"/>
+        <path d="M245 0L261 -25V-4L245 22Z" fill="#25262a"/>
+        <rect x="8" width="237" height="22" rx="1" fill="url(#a-shell)" stroke="#111215"/>
+        <rect x="12" y="3" width="145" height="16" rx="1" fill="#121316"/>${repeat(4,i=>`<path d="M14 ${5+3.5*i}H155" stroke="#35363b" stroke-width="2.5"/>`)}
+        ${word(30,14,7)}<rect x="163" y="2" width="78" height="18" rx="1.3" fill="#13151a" stroke="#57585b"/>
+        <rect x="171" y="5" width="34" height="10" rx="1" fill="#19202b"/>
+        ${repeat(4,i=>`<rect x="${211+i*7}" y="7" width="5.5" height="8" rx=".5" fill="url(#a-key)" stroke="#777" stroke-width=".35"/>`)}
+        <path d="M0 0H8V22H0ZM245 0H255V22H245Z" fill="#57585a"/>
+        <circle cx="4" cy="11" r="2" fill="#16161a"/><circle cx="250" cy="11" r="2" fill="#16161a"/></g>`;
+    } else if (shape.startsWith('rack-apc')) {
+      body = `<g transform="translate(5 55) skewY(2)">
+        <path d="M8 0L${x?84:shape==='rack-apc-deep'?76:shape==='rack-apc-short'?47:55} -24H260L239 0Z" fill="${x?'url(#a-shell)':'url(#a-metal)'}" stroke="#474748"/>
+        ${x?'':repeat(5,i=>`<ellipse cx="${49+i*33}" cy="-8" rx="5" ry="1.1" fill="#56585c"/>`)}
+        <path d="M239 0L260 -24V19L239 45Z" fill="#28282b"/>
+        ${ear}<g transform="translate(238 0)">${ear}</g>
+        <rect x="9" width="230" height="46" rx="3" fill="url(#a-shell)" stroke="#111"/>
+        <rect x="15" y="5" width="162" height="36" rx="1" fill="${x?'url(#a-dots)':'#111113'}" stroke="#49494d"/>
+        ${x?'<path d="M15 5H177V41H15Z" fill="url(#a-metal)" opacity=".25"/>':repeat(6,i=>`<path d="M16 ${9+i*5.4}h160" stroke="#272729" stroke-width="3.6"/>`)}
+        ${word(37,25,9)}<g transform="translate(183 2)">${panel}</g>
+        <path d="M224 1V44M12 2H227" stroke="#828283" stroke-width=".7"/>
+        </g>`;
+    } else if (shape.startsWith('srt-hv')) {
+      const ru=Number(shape.slice(-1)), w=ru===6?78:ru*12.8, h=128, d=ru===6?77:67, x=135-(w+d)/2, y=16, split=ru===6?w/2:w;
+      body=`<g class="srt-high-tower" transform="translate(${x} ${y})">
+        <path d="M0 3L${d} -7H${w+d}L${w} 3Z" fill="url(#a-metal)"/>
+        <path d="M${w} 3L${w+d} -7V104L${w} ${h+3}Z" fill="url(#a-side)" stroke="#222328"/>
+        <rect y="3" width="${w}" height="${h}" rx="2.3" fill="url(#a-edge)" stroke="#111216"/>
+        <rect x="2" y="29" width="${split-4}" height="100" rx="1" fill="url(#a-dots)"/>
+        <g transform="translate(2 5) scale(${(split-4)/38} .60)">${panel}</g>
+        ${word(split/2,120,6)}
+        ${ru===6?`<rect x="${split+1}" y="5" width="${w-split-3}" height="124" rx="1" fill="url(#a-dots)" stroke="#606167" stroke-width=".6"/>${word(split+(w-split)/2,120,6)}<path d="M${split} 4V131" stroke="#101116" stroke-width="1.1"/>`:'<path d="M-9 130h'+(w+18)+'v4H-9Z" fill="#37383b"/>'}
+        </g>`;
+    } else if (shape.startsWith('srt')) {
+      const d=shape==='srt-short'?43:shape==='srt-long'?56:50, far=133+d;
+      body = `<path d="M109 115Q98 142 83 144Q78 147 86 148H145Q151 147 145 144Q135 143 134 125L${far-3} 100Q${far} 112 ${far+12} 113Q${far+16} 117 ${far-2} 118L142 144Z" fill="url(#a-edge)"/>
+        <path d="M107 17L${107+d} 6H${far}L133 17Z" fill="url(#a-metal)"/>
+        <path d="M133 17L${far} 6V110L133 144Z" fill="url(#a-shell)"/>
+        <path d="M141 103l${Math.max(18,d-21)}-14v4l-${Math.max(18,d-21)} 14Z" fill="#171718"/>
+        <rect x="107" y="17" width="26" height="127" rx="2" fill="url(#a-edge)"/>
+        <g transform="translate(109 20) scale(.58 .61)">${panel}</g>
+        <rect x="109" y="47" width="22" height="94" fill="url(#a-dots)"/>${word(120,132,6)}`;
+    } else if (shape==='smt-large') {
+      body = `<g transform="translate(71 11)">
+        <path d="M0 16L57 0H112L55 16Z" fill="url(#a-metal)"/>
+        <path d="M55 16L112 0V111L55 138Z" fill="url(#a-shell)" stroke="#111215"/>
+        <g transform="translate(61 30) skewY(-17)">${vents(6,13,3.5,3)}</g>
+        <rect y="16" width="55" height="122" rx="2.5" fill="url(#a-edge)" stroke="#16171b"/>
+        <path d="M4 16H51V74H4ZM4 77H51V134H4Z" fill="url(#a-shell)"/>
+        <path d="M13 17Q27.5 13 42 17V137H13Z" fill="url(#a-rail)" stroke="#141418"/><g transform="translate(14 20) scale(.74 .78)">${panel}</g>
+        <path d="M4 74H51" stroke="#777" stroke-width=".75"/>
+        ${word(27.5,66,9)}</g>`;
+    } else if (shape==='smx-hv4') {
+      body=`<g transform="translate(63 10)">
+        <path d="M0 16L74 0H127L53 16Z" fill="url(#a-shell)"/>
+        <path d="M53 16L127 0V111L53 138Z" fill="url(#a-side)"/>
+        <rect y="16" width="53" height="122" rx="2" fill="url(#a-edge)" stroke="#1d1e22"/>
+        <rect x="2" y="18" width="25" height="118" rx="1" fill="#121317"/><rect x="29" y="18" width="22" height="118" rx="1" fill="#15161a"/>
+        <g transform="translate(3 20) scale(.61 .61)">${panel}</g>
+        ${repeat(6,i=>`<path d="M${4+i*3.7} 47V133M${31+i*3} 21V133" stroke="#43464b" stroke-width="1.9"/>`)}
+        ${word(39,26,5.5)}
+        <path d="M-5 136h65v5H-5ZM110 115h23v4h-23Z" fill="#393b3e"/>
+        </g>`;
+    } else if (shape==='smx-tower') {
+      body = `<g transform="translate(99 8)">
+        <path d="M0 10L49 0H77L28 10Z" fill="url(#a-shell)"/>
+        <path d="M28 10L77 0V103L28 139Z" fill="url(#a-side)"/>
+        <rect y="10" width="28" height="129" rx="2" fill="url(#a-shell)" stroke="#17171a"/>
+        <g transform="translate(2 14) scale(.63 .63)">${panel}</g>
+        <rect x="2.5" y="44" width="23" height="90" rx="1" fill="url(#a-metal)" opacity=".54"/>
+        <rect x="4" y="45" width="20" height="88" rx="1" fill="url(#a-dots)"/>
+        ${word(14,125,6)}<path d="M-7 138h43v4H-7Z" fill="#34373c"/></g>`;
+    } else if (shape.startsWith('smt')) {
+      const small=shape==='smt-small';
+      body = `<g transform="translate(${small?25:0} ${small?39:0}) scale(${small?.8:1} ${small?.73:1})"><path d="M64 26L129 7H200L152 26Z" fill="url(#a-metal)"/>
+        <path d="M152 26L200 7V108L152 141Z" fill="url(#a-shell)"/>
+        ${repeat(13,i=>`<path d="M183 ${28+i*2.7}l11 -5" stroke="#131315" stroke-width="1.4"/>`)}
+        <path d="M64 26Q108 21 152 26V141H64Z" fill="url(#a-edge)" stroke="#171719"/>
+        <path d="M85 28Q108 21 131 28V142Q108 136 85 142Z" fill="url(#a-shell)" stroke="#171719"/>
+        <g transform="translate(89 32)">${panel}</g>
+        <path d="M90 78Q108 82 126 78V142Q108 136 90 142Z" fill="url(#a-edge)" stroke="#141415"/>
+        ${word(108,106,11)}</g>`;
+    } else {
+      const [w,h,d] = shape==='bx-compact' ? [54,76,68] : shape==='bx-small' ? [66,88,78] : [77,105,86];
+      const dx=d, dy=24, x0=135-(w+dx)/2, y0=143-h, g=w*.67, gx=(w-g)/2;
+      body = `<g class="bx-housing" transform="translate(${x0} ${y0})">
+        <path d="M0 0L${dx} -${dy}H${w+dx}L${w} 0Z" fill="url(#a-shell)"/>
+        <path d="M${w} 0L${w+dx} -${dy}V${h-42}L${w} ${h}Z" fill="url(#a-edge)"/>
+        <path d="M${w+12} 3L${w+dx-9} -15V8L${w+12} 28ZM${w+12} ${h-38}L${w+dx-9} ${h-64}V${h-45}L${w+12} ${h-14}Z" fill="url(#a-slots)"/>
+        <path d="M${w} ${h*.58}L${w+dx} ${h*.58-dy}" stroke="#717277" stroke-width=".5"/>
+        <rect width="${w}" height="${h}" rx="6" fill="url(#a-edge)" stroke="#1a1a1e"/>
+        <rect x="${gx}" y="1" width="${g}" height="${h-2}" rx="4" fill="url(#a-glass)" stroke="#08080c"/>
+        <path d="M${gx} ${h*.27}L${gx+g} ${h*.31}v5L${gx} ${h*.32}Z" fill="url(#a-metal)" opacity=".7"/>
+        <circle cx="${w/2}" cy="${h*.15}" r="4.5" fill="#111214" stroke="#505155"/>
+        <path d="M${w/2} ${h*.15-2.7}v2.8m-2 -1a3 3 0 1 0 4 0" fill="none" stroke="#929495" stroke-width=".7"/>
+        <path d="M${gx-1} ${h*.34}V${h*.9}M${gx+g+1} ${h*.34}V${h*.9}" stroke="#46494c" stroke-width=".95"/>
+        ${word(w/2,h-10,8)}</g>`;
+
+    }
+    return `<svg class="range-panel" viewBox="0 0 270 170" role="img" aria-label="${esc(label+' '+name)}">
+      <defs>
+        ${gradient('side',['15161a','2e3036','202126','191a1e'])}
+        ${gradient('rail',['242529','62636a','17181d','49494f','1d1d22'])}
+        <pattern id="a-perf" width="3" height="3" patternUnits="userSpaceOnUse">
+          <circle cx=".75" cy=".75" r=".7" fill="#191a1d"/><circle cx="2.25" cy="2.25" r=".7" fill="#191a1d"/>
+        </pattern>
+        ${gradient('edge',['1d1e22','505054','28292d','17181a','3d3d41'])}
+        ${gradient('shell',['101013','303035','141416','3c3d40'])}
+        ${gradient('metal',['67686c','efefee','939498','45464b'])}
+        ${gradient('glass',['171820','262932','0a0b0e'])}
+        ${gradient('key',['141416','66676b','1b1b1c'])}
+        <pattern id="a-slots" width="2" height="4" patternUnits="userSpaceOnUse"><rect width="2" height="4" fill="#222328"/><path d="M0 0v4" stroke="#101113" stroke-width="1.2"/></pattern>
+        <pattern id="a-dots" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#333336"/><circle cx="1" cy="1" r="1.2"/><circle cx="3" cy="3" r="1.2"/></pattern>
+      </defs>
+      <g data-ups-sku="${esc(name.split(" ")[1])}" data-ups-shape="${esc(shape)}" class="ups-range">
+        <ellipse cx="134" cy="${shape.startsWith('eaton-3s-')?(shape.endsWith('large')?142:134):shape.startsWith('rack-eaton-9-g2')?148:shape.startsWith('rack-eaton-5-g2-3u')||shape.endsWith('eaton-5-3u')||shape.endsWith('eaton-9-3u')?137:shape.startsWith('rack')||shape.startsWith('cp-pr-rack')?112:146}" rx="${shape==='srt'?64:106}" ry="5" opacity=".12"/>
+        ${body}
+        <g class="range-readings" font-size="9" fill="var(--primary-text-color,#777)">
+          <text x="82" y="164" text-anchor="end" id="uplcd"/><text x="188" y="164" id="uplcds"/>
+          <rect x="90" y="154" width="90" height="4" rx="2" class="range-charge"/>
+          <rect x="90" y="161" width="90" height="3" rx="1.5" class="range-load"/>
+        </g>
+      </g></svg>`;
+  };
+
+  const outputLead = model => {
+    const start = 112;
+    return `M${start} 132 V140 Q${start} 148 ${start + 8} 148 H200 Q208 148 208 140 V128`;
+  };
+  const brPortrait = label => `<svg class="range-panel" viewBox="0 0 270 170" role="img" aria-label="${esc(label)}">
+    <ellipse cx="135" cy="157" rx="48" ry="4" opacity=".14"/>
+    <g transform="translate(25 0)">${br1500()}</g></svg>`;
+  const SVG = (label, model) => model === "apc_br1500gi" ? brPortrait(label) : typeof model === 'string' && UPS_RANGE[model] ? upsPortrait(label, model) : `
 <svg viewBox="0 0 270 170" role="img" aria-label="${esc(label)}">
  <defs>
   <linearGradient id="upbody" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2a2f35"/><stop offset=".5" stop-color="#3c434a"/><stop offset="1" stop-color="#23282d"/></linearGradient>
@@ -301,8 +1019,8 @@ ${UF.css}/* UniFi: blue status light, flashing on battery, red when the battery 
  `}
  <path class="beep" d="M150 48 q5 6 0 12"/><path class="beep" d="M155 44 q7 10 0 20"/>
  <!-- câble onduleur → appareils protégés -->
- <path class="cable" d="M112 132 V140 Q112 148 120 148 H200 Q208 148 208 140 V128"/>
- <path class="amp out" d="M112 132 V140 Q112 148 120 148 H200 Q208 148 208 140 V128"/>
+ <path class="cable" d="${outputLead(model)}"/>
+ <path class="amp out" d="${outputLead(model)}"/>
  <path class="cable" d="M208 140 Q208 148 216 148 H238 Q246 148 246 140 V86"/>
  <path class="amp out" d="M208 140 Q208 148 216 148 H238 Q246 148 246 140 V86"/>
  <!-- box internet -->
@@ -368,6 +1086,7 @@ ${UF.css}/* UniFi: blue status light, flashing on battery, red when the battery 
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       this._c = { show_status: true, show_charge: true, show_runtime: true, show_load: true, show_power: true, show_voltage: true, show_energy: true, show_battery_voltage: true, show_nominal_power: true, show_beeper: true,
         battery_low: 20, load_max: 90, mains_min: 100, ...c };
+      this._c.model = rangeKey(this._c.model);
       this._built = false;
       if (this._hass) this._render();
     }
@@ -380,16 +1099,40 @@ ${UF.css}/* UniFi: blue status light, flashing on battery, red when the battery 
     _l(k) { const L = this._c && this._c.labels; return L && L[k] != null && L[k] !== '' ? String(L[k]) : this._t(k); }
     _lang() { return window.applianceLang(T, this._c, this._hass); }
     _st(id) { return id && this._hass.states[id]; }
-    _num(id) { return window.applianceNum(this._st(id)); }
-    _watts(id) { return window.applianceWatts(this._st(id)); }
+    _num(id) {
+      const st=this._st(id);
+      if (!UPS_RANGE[this._c.model]) return window.applianceNum(st);
+      // Explicitly mapped numeric sensors, not a number parsed from a text prefix.
+      const raw=String(st?.state??'').trim().replace(',','.');
+      const v=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(raw)?Number(raw):NaN;
+      return Number.isFinite(v)&&v>=0?v:NaN;
+    }
+    _watts(id) {
+      if (!UPS_RANGE[this._c.model]) return window.applianceWatts(this._st(id));
+      const u=String(this._unit(id,'W')).trim();
+      return /^kw$/i.test(u)?this._num(id)*1000:/^w$/i.test(u)?this._num(id):NaN;
+    }
+    _volts(id) {
+      const v=this._num(id);
+      if(!UPS_RANGE[this._c.model])return v;
+      const u=String(this._unit(id,'V')).trim();
+      return u==='mV'?v/1000:u==='kV'?v*1000:/^v$/i.test(u)?v:NaN;
+    }
+    _amps(id) {
+      const v=this._num(id);
+      if(!UPS_RANGE[this._c.model])return v;
+      const u=String(this._unit(id,'A')).trim();
+      return u==='mA'?v/1000:/^a$/i.test(u)?v:NaN;
+    }
     _unit(id, d) { const s = this._st(id); return (s && s.attributes && s.attributes.unit_of_measurement) || d; }
     _fmt(v, d = 0) { return isNaN(v) ? '--' : v.toLocaleString(window.applianceLocale(this._c, this._hass), { maximumFractionDigits: d, minimumFractionDigits: 0 }); }
     _more(id) { if (id) this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: id }, bubbles: true, composed: true })); }
     // autonomie en minutes : NUT la donne en secondes
     _minutes(id) {
       const v = this._num(id); if (isNaN(v)) return NaN;
-      const u = this._unit(id, 's').toLowerCase();
-      return u === 'min' ? v : u === 'h' ? v * 60 : v / 60;
+      const u = String(this._unit(id, 's')).trim().toLowerCase();
+      if(UPS_RANGE[this._c.model]&&!['s','sec','secs','second','seconds','min','mins','minute','minutes','h','hr','hrs','hour','hours'].includes(u))return NaN;
+      return UPS_RANGE[this._c.model] ? (/^(min|mins|minute|minutes)$/.test(u) ? v : /^(h|hr|hrs|hour|hours)$/.test(u) ? v * 60 : v / 60) : u==='min'?v:u==='h'?v*60:v/60;
     }
 
     _build() {
@@ -416,26 +1159,41 @@ ${UF.css}/* UniFi: blue status light, flashing on battery, red when the battery 
 
     _compute() {
       const c = this._c, s = this._st(c.entity);
-      let load = this._num(c.entity_load); if (this._uf && this._uf.pdu && isNaN(load)) load = this._watts(c.entity_power) / (this._watts(c.entity_nominal_power) || NaN) * 100; // the USP PDU Pro reports watts only
-      const charge = this._num(c.entity_charge), vin = this._num(c.entity_input_voltage);
-      const raw = s ? String(s.state) : '', up = raw.toUpperCase(), alerts = [];
+      const scoped = !!UPS_RANGE[c.model];
+      const percent = (id, max) => {
+        const value = this._num(id);
+        if (!scoped) return value;
+        return String(this._unit(id, '%')).trim() === '%' && Number.isFinite(value) && value >= 0 && value <= max ? value : NaN;
+      };
+      const charge = percent(c.entity_charge,100), vin = this._volts(c.entity_input_voltage);
+      let load = percent(c.entity_load,Infinity); if (this._uf && this._uf.pdu && isNaN(load)) load = this._watts(c.entity_power) / (this._watts(c.entity_nominal_power) || NaN) * 100; // the USP PDU Pro reports watts only
+      const raw = s ? String(s.state) : '', up = raw.toUpperCase(), alerts = [], negated = scoped && /\b(?:NOT|NO|WITHOUT)\b/.test(up);
       // codes NUT (OL, OB, LB, CHRG, RB, OVER…) et libellés en clair
-      if (/\bRB\b|REPLACE/.test(up)) alerts.push('replace_battery');
-      if (/\bOVER\b|OVERLOAD/.test(up) || (!isNaN(load) && load > Number(c.load_max))) alerts.push('overload');
+      if (!negated && /\bRB\b|REPLACE/.test(up)) alerts.push('replace_battery');
+      if ((!negated && /\bOVER\b|OVERLOAD/.test(up)) || (!isNaN(load) && load > Number(c.load_max))) alerts.push('overload');
       let st;
       if (s && /^(unavailable|unknown)$/.test(raw)) st = 'unavailable';
-      else if (s && s.entity_id.startsWith('binary_sensor.')) st = raw === 'on' ? 'online' : 'on_battery';
-      else if (s && /\bOFF\b|OFFLINE|\bFSD\b/.test(up)) st = 'offline';
+      else if (s && s.entity_id.startsWith('binary_sensor.')) st = raw === 'on' ? 'online' : UPS_RANGE[c.model] && raw !== 'off' ? 'unavailable' : 'on_battery';
+      else if (s && !negated && (scoped ? /\bOFF\b|\bOFFLINE\b/.test(up) : /\bOFF\b|OFFLINE|\bFSD\b/.test(up))) st = 'offline';
+      else if (scoped && s) {
+        // Source and charge direction are separate NUT facts.
+        const line = /\bOL\b|\bON ?LINE\b|\bSECTEUR\b/.test(up);
+        const battery = /\bOB\b|\bON ?BATT(?:ERY)?\b|\bSUR BATTERIE\b/.test(up);
+        // FSD is a forced-shutdown flag, not proof that output is already off.
+        st = negated || /\b(?:FSD|BYPASS|WAIT|TEST|ALARM)\b/.test(up) || line === battery ? 'unavailable' : line ? 'online' : 'on_battery';
+      }
+      else if (scoped) st = 'unavailable';
       else if (s && /\bOB\b|ON ?BATT|DISCHRG|DISCHARG|SUR BATTERIE/.test(up)) st = 'on_battery';
       else if (s && /\bLB\b|LOW ?BATT/.test(up)) st = 'on_battery';
       else if (s && /\bOL\b|ONLINE|SECTEUR|\bCHRG\b|CHARGING/.test(up)) st = 'online';
       else if (!isNaN(vin)) st = vin < Number(c.mains_min) ? 'on_battery' : 'online';
-      else if (!s && !isNaN(charge)) st = 'online';
-      else st = s ? 'online' : 'unavailable';
-      const low = /\bLB\b|LOW ?BATT/.test(up) || (!isNaN(charge) && charge < Number(c.battery_low));
+      else if (!UPS_RANGE[c.model] && !s && !isNaN(charge)) st = 'online';
+      else st = UPS_RANGE[c.model] ? 'unavailable' : s ? 'online' : 'unavailable';
+      const low = (!negated && /\bLB\b|LOW ?BATT/.test(up)) || (!isNaN(charge) && charge < Number(c.battery_low));
       if (st === 'on_battery' && low) st = 'low_battery';
-      if (st === 'online' && /\bCHRG\b|CHARGING/.test(up)) st = 'charging';
-      if (st === 'low_battery') alerts.unshift('low_battery');
+      if (st === 'online' && (scoped ? /\bCHRG\b|\bCHARGING\b/ : /\bCHRG\b|CHARGING/).test(up) && (!scoped || !/\bDISCHRG\b|\bDISCHARGING\b/.test(up))) st = 'charging';
+      if (st === 'low_battery' || (scoped && low)) alerts.unshift('low_battery');
+      if(scoped&&!negated){if(/\bFSD\b/.test(up))alerts.push('FSD');if(/\bALARM\b/.test(up))alerts.push('ALARM');if(/\bBYPASS\b/.test(up))alerts.push('bypass');}
       return { st, charge, load, vin, alerts };
     }
 
@@ -462,9 +1220,12 @@ ${UF.css}/* UniFi: blue status light, flashing on battery, red when the battery 
       const c = this._c, r = this._root, card = this._card;
       const { st, charge, load, vin, alerts } = this._compute();
       const clamp = (x) => Math.max(0, Math.min(1, x));
-      const bat = isNaN(charge) ? 1 : clamp(charge / 100);
-      card.className = `${st} ${bat < 0.2 ? 'lowbat' : bat < 0.5 ? 'midbat' : ''} ${c.animations === false ? 'noanim' : ''}`;
+      const bat = isNaN(charge) ? (UPS_RANGE[c.model] ? 0 : 1) : clamp(charge / 100);
+      card.className = `${st}${UPS_RANGE[c.model] ? ' ups-range-model' : ''} ${!Number.isFinite(charge) ? '' : bat < 0.2 ? 'lowbat' : bat < 0.5 ? 'midbat' : ''} ${c.animations === false ? 'noanim' : ''}`;
       card.style.setProperty('--bat', bat.toFixed(3));
+      card.style.setProperty('--load', Number.isFinite(load) ? String(clamp(load / 100)) : '0');
+      card.classList.toggle('no-charge', !!UPS_RANGE[c.model] && !Number.isFinite(charge));
+      card.classList.toggle('no-load', !!UPS_RANGE[c.model] && !Number.isFinite(load));
       // barre de LED : une LED par tranche de 20 % de charge connectée
       const n = isNaN(load) ? 0 : Math.ceil(clamp(load / 100) * 5);
       r.querySelectorAll('.ld').forEach((el, i) => el.setAttribute('class', `ld${i < n ? ' on' : ''}${i >= 3 ? ' hi' : ''}${i >= 4 ? ' max' : ''}`));
@@ -472,15 +1233,19 @@ ${UF.css}/* UniFi: blue status light, flashing on battery, red when the battery 
       const rt = this._minutes(c.entity_runtime);
       // minutes arrondies d'abord, puis découpées en h / min (évite « 1 h 60 »)
       const fmtRt = (m0) => { if (isNaN(m0)) return '--'; const m = Math.round(m0); return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}` : `${m} min`; };
-      r.getElementById('uplcd').textContent = st === 'offline' || st === 'unavailable' ? '- - -' : isNaN(charge) ? (st === 'online' ? 'AC' : 'BATT') : `${Math.round(charge)}%`;
+      r.getElementById('uplcd').textContent = st === 'offline' || st === 'unavailable' ? '- - -' : isNaN(charge) ? (st === 'online' || (UPS_RANGE[c.model] && st === 'charging') ? 'AC' : 'BATT') : `${Math.round(charge)}%`;
       r.getElementById('uplcds').textContent = st === 'on_battery' || st === 'low_battery' ? (isNaN(rt) ? 'BATT' : fmtRt(rt)) : st === 'charging' ? 'CHARGE' : isNaN(vin) ? 'UPS' : `${Math.round(vin)} V`;
 
-      r.getElementById('uptitle').textContent = c.name || (this._uf ? this._uf.label : this._t('name'));
+      if (UPS_RANGE[c.model] && (st === 'offline' || st === 'unavailable')) {
+        r.getElementById('uplcds').textContent = '';
+        if (this._st(c.entity)?.state === 'unknown') r.getElementById('uplcd').textContent = '?';
+      }
+      r.getElementById('uptitle').textContent = c.name || (this._uf ? this._uf.label : UPS_RANGE[c.model]?.[0] || this._t('name'));
       const badge = r.getElementById('upbadge'); badge.textContent = this._uf ? this._unifi(st, charge) : this._t(st); badge.style.display = c.show_status === false ? 'none' : '';
-      const al = r.getElementById('upalert'); al.textContent = alerts.map((a) => this._t(a)).join(' · '); if (this._uf) al.title = al.textContent; al.classList.toggle('on', alerts.length > 0);
+      const al = r.getElementById('upalert'); al.textContent = alerts.map((a) => ['FSD','ALARM'].includes(a)?a:this._t(a)).join(' · '); if (this._uf) al.title = al.textContent; al.classList.toggle('on', alerts.length > 0);
 
-      const pw = this._watts(c.entity_power), vout = this._num(c.entity_output_voltage), energy = this._num(c.entity_energy);
-      const vbat = this._num(c.entity_battery_voltage), pnom = this._watts(c.entity_nominal_power);
+      const pw = this._watts(c.entity_power), vout = this._volts(c.entity_output_voltage), energy = UPS_RANGE[c.model] && !/^(?:[kM]?Wh)$/i.test(this._unit(c.entity_energy,'kWh')) ? NaN : this._num(c.entity_energy);
+      const vbat = this._volts(c.entity_battery_voltage), pnom = this._watts(c.entity_nominal_power);
       if (this._uf && this._uf.pro) { // its screen: outlets, load, charge; the same picture on the case
         card.style.setProperty('--load', isNaN(load) ? 0 : clamp(load / 100).toFixed(3)); card.classList.toggle('nold', isNaN(load) && isNaN(pw));
         r.getElementById('uplw').textContent = [isNaN(pw) ? '' : `${this._fmt(pw, 0)} W`, isNaN(load) ? '' : `${this._fmt(load, 0)} %`].filter(Boolean).join(' · ');
@@ -503,9 +1268,9 @@ ${UF.css}/* UniFi: blue status light, flashing on battery, red when the battery 
         battery_voltage: [c.entity_battery_voltage, this._fmt(vbat, 1), 'V'],
         nominal_power: [c.entity_nominal_power, isNaN(pnom) ? '--' : this._fmt(pnom, 0), 'W'],
         beeper: [c.entity_beeper, beeper, ''],
-        output_current: [c.entity_output_current, this._fmt(this._num(c.entity_output_current), 1), 'A'],
+        output_current: [c.entity_output_current, this._fmt(this._amps(c.entity_output_current), 1), 'A'],
         power_factor: [c.entity_power_factor, this._fmt(this._num(c.entity_power_factor), 2), this._unit(c.entity_power_factor, '')],
-        bypass: [c.entity_bypass_voltage, this._fmt(this._num(c.entity_bypass_voltage), 0), 'V'],
+        bypass: [c.entity_bypass_voltage, this._fmt(this._volts(c.entity_bypass_voltage), 0), 'V'],
         firmware: [this._uf && c.entity_firmware, UF.firmware(this._st(c.entity_firmware))[1], ''],
       };
       const bad = { charge: alerts.includes('low_battery'), load: alerts.includes('overload'), input: st === 'on_battery' || st === 'low_battery' };
@@ -524,7 +1289,7 @@ ${UF.css}/* UniFi: blue status light, flashing on battery, red when the battery 
 
   /* ---- éditeur visuel ---- */
   class ApplianceUpsCardEditor extends HTMLElement {
-    setConfig(c) { this._c = c; this._draw(); }
+    setConfig(c) { const m=rangeKey(c.model); this._c = m===c.model ? c : {...c,model:m}; this._draw(); }
     set hass(h) { this._hass = h; if (this._form) this._form.hass = h; }
     _draw() {
       if (!this._form) {
@@ -543,7 +1308,7 @@ ${UF.css}/* UniFi: blue status light, flashing on battery, red when the battery 
       this._form.schema = [
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
-        { name: 'model', selector: { select: { mode: 'dropdown', custom_value: true, options: [['cyberpower_vp1000', 'CyberPower VP1000ELCD'], ['apc_bx950', 'APC Back-UPS 950'], ['eaton_5sc', 'Eaton 5SC'], ['eaton_3s', 'Eaton 3S'], ...Object.entries(UNIFI).map(([k, m]) => [k, m.label])].map(([value, label]) => ({ value, label })) } } },
+        { name: 'model', selector: { select: { mode: 'dropdown', custom_value: true, options: [['cyberpower_vp1000', 'CyberPower VP1000ELCD (legacy photo)'], ['apc_bx950', 'APC Back-UPS 950'], ['eaton_5sc', 'Eaton 5SC'], ['eaton_3s', 'Eaton 3S'], ...Object.entries(UPS_RANGE).map(([value,[label]])=>[value,label]), ...Object.entries(UNIFI).map(([k, m]) => [k, m.label])].map(([value, label]) => ({ value, label })) } } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },
