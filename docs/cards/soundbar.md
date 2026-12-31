@@ -36,4 +36,6 @@ volume_step: 0.02        # optional
 | `volume_step` | step of the volume buttons and of the slider (0.05 = 5 %; the slider uses 1 % without it) |
 | `show_status`, `show_controls`, `show_slider`, `show_volume`, `show_source`, `show_subwoofer`, `show_sub_gain`, `show_bass`, `show_treble`, `show_center`, `show_height`, `show_rear`, `show_sound_mode`, `animations`, `labels`, `language`, `illustration_size`, `transparent`, `tap_action` / `hold_action` | |
 
+**LG**: `model: lg_…` draws the LG soundbars with every state of the LG Soundbar integration: see [LG televisions and soundbars](lg-tv.md#soundbars). Without `model`, the Bose photos.
+
 [← All cards](../../README.md#the-cards)
