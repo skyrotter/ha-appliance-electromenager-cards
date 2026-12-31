@@ -2117,7 +2117,8 @@
     "finish_brass": "Полированная латунь",
     "finish_nickel": "Сатинированный никель",
     "finish_steel": "Сатинированная нержавеющая сталь",
-    "finish_bronze": "Тёмная бронза"
+    "finish_bronze": "Тёмная бронза",
+    "window_model": "Модель окна или двери"
   },
   "light": {
     "white_warm": "Тёплый белый",
@@ -2199,7 +2200,11 @@
     "aw_btn_close": "Убрать",
     "aw_wind_alert": "Сильный ветер",
     "lux": "Освещённость",
-    "temperature": "Температура"
+    "temperature": "Температура",
+    "wm_window": "Одностворчатое окно",
+    "wm_double_window": "Двустворчатое окно",
+    "wm_service_door": "Остеклённая балконная дверь",
+    "wm_sliding_door": "Раздвижная дверь"
   },
   "water_meter": {
     "name": "Счётчик воды",

@@ -2117,7 +2117,8 @@
     "finish_brass": "Gepolijst messing",
     "finish_nickel": "Satijn nikkel",
     "finish_steel": "Satijn roestvrij staal",
-    "finish_bronze": "Donker brons"
+    "finish_bronze": "Donker brons",
+    "window_model": "Raam- of deurmodel"
   },
   "light": {
     "white_warm": "Warmwit",
@@ -2199,7 +2200,11 @@
     "aw_btn_close": "Inrollen",
     "aw_wind_alert": "Harde wind",
     "lux": "Zonlicht",
-    "temperature": "Temperatuur"
+    "temperature": "Temperatuur",
+    "wm_window": "Raam, één vleugel",
+    "wm_double_window": "Raam, twee vleugels",
+    "wm_service_door": "Balkondeur met glas",
+    "wm_sliding_door": "Schuifpui"
   },
   "water_meter": {
     "name": "Watermeter",

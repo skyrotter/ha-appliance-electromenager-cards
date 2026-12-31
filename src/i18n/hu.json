@@ -1217,7 +1217,11 @@
     "aw_btn_close": "Behútás",
     "aw_wind_alert": "Erős szél",
     "lux": "Napfény",
-    "temperature": "Hőmérséklet"
+    "temperature": "Hőmérséklet",
+    "wm_window": "Egyszárnyú ablak",
+    "wm_double_window": "Kétszárnyú ablak",
+    "wm_service_door": "Üvegezett erkélyajtó",
+    "wm_sliding_door": "Tolóajtó"
   },
   "water_meter": {
     "name": "Vízóra",
@@ -2966,7 +2970,8 @@
     "finish_brass": "Polírozott sárgaréz",
     "finish_nickel": "Szatén nikkel",
     "finish_steel": "Szatén rozsdamentes acél",
-    "finish_bronze": "Sötét bronz"
+    "finish_bronze": "Sötét bronz",
+    "window_model": "Ablak- vagy ajtómodell"
   },
   "htpc": {
     "f_switch": "A PC dugalja (kapcsoló)",

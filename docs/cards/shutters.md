@@ -33,6 +33,26 @@ tilt_from_position: true
 
 The badge shows **Open**, **Closed**, **Open 40 %** or **Closing… 65 %**; while moving, the box LED blinks and an arrow follows the shutter. Buttons **Open / Stop / Close** (Stop hidden if the cover cannot stop), a **Position** slider when the cover supports it, and tiles for position, tilt, motor power and last change. Without `current_position`, open = 100 % and closed = 0 %.
 
+## Window or door behind the roller shutter
+
+<p align="center"><img src="../1159-shutter-window.gif" width="600" alt="Roller shutter cards with an animated window, two-leaf window, balcony door and patio door behind the slats"></p>
+
+`entity_window` draws an animated window or door behind the roller shutter. It opens and closes with its own sensor, whatever the position of the shutter. When the shutter is down and the window is open, an orange mark appears on the slats. Without `entity_window`, the card does not change.
+
+| Option | Effect |
+|---|---|
+| `entity_window` | contact sensor of the window or door, or a `binary_sensor` group (`on` = open). Missing or unavailable: drawn closed, no mark |
+| `window_model` | `window` (one leaf), `double_window` (two leaves, default), `service_door` (glazed balcony door) or `sliding_door` (patio door). The doors have a taller drawing |
+
+A single sensor or a group does not say which leaf is open: with `double_window`, both leaves open together. Roller shutter card only.
+
+```yaml
+type: custom:appliance-roller-shutter-card
+entity: cover.living_room_shutter
+entity_window: binary_sensor.balcony_door_contact
+window_model: service_door
+```
+
 ## Bioclimatic pergola
 
 <p align="center"><img src="../pergola.gif" width="420" alt="Animated bioclimatic pergola card"></p>

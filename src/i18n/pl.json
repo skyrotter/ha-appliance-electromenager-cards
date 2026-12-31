@@ -2117,7 +2117,8 @@
     "finish_brass": "Polerowany mosiądz",
     "finish_nickel": "Satynowy nikiel",
     "finish_steel": "Satynowa stal nierdzewna",
-    "finish_bronze": "Ciemny brąz"
+    "finish_bronze": "Ciemny brąz",
+    "window_model": "Model okna lub drzwi"
   },
   "light": {
     "white_warm": "Biały ciepły",
@@ -2199,7 +2200,11 @@
     "aw_btn_close": "Zwiń",
     "aw_wind_alert": "Silny wiatr",
     "lux": "Nasłonecznienie",
-    "temperature": "Temperatura"
+    "temperature": "Temperatura",
+    "wm_window": "Okno jednoskrzydłowe",
+    "wm_double_window": "Okno dwuskrzydłowe",
+    "wm_service_door": "Przeszklone drzwi balkonowe",
+    "wm_sliding_door": "Drzwi przesuwne"
   },
   "water_meter": {
     "name": "Wodomierz",

@@ -2117,7 +2117,8 @@
     "finish_brass": "Polirani mesing",
     "finish_nickel": "Satenirani nikl",
     "finish_steel": "Satenirani nerđajući čelik",
-    "finish_bronze": "Tamna bronza"
+    "finish_bronze": "Tamna bronza",
+    "window_model": "Model prozora ili vrata"
   },
   "light": {
     "white_warm": "Topla bela",
@@ -2199,7 +2200,11 @@
     "aw_btn_close": "Uvuci",
     "aw_wind_alert": "Jak vetar",
     "lux": "Sunčeva svetlost",
-    "temperature": "Temperatura"
+    "temperature": "Temperatura",
+    "wm_window": "Jednokrilni prozor",
+    "wm_double_window": "Dvokrilni prozor",
+    "wm_service_door": "Zastakljena balkonska vrata",
+    "wm_sliding_door": "Klizna vrata"
   },
   "water_meter": {
     "name": "Vodomer",
