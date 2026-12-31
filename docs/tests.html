@@ -2695,10 +2695,11 @@ ok('card size / grid',typeof c.el.getCardSize()==='number'&&c.el.getGridOptions(
  ok('getConfigForm cards have computeLabel',typeof f.computeLabel==='function'&&f.computeLabel({name:'entity_battery'})!=='entity_battery',f.computeLabel&&f.computeLabel({name:'entity_battery'}));}
 // Hue lamps follow the light, including changes after the initial render.
 {
- for(const model of ['hue_signe_floor_black','hue_signe_floor_white','hue_signe_table_black','hue_signe_table_white','hue_bloom_black','hue_bloom_white','hue_go_white']){
+ for(const model of ['hue_signe_floor_black','hue_signe_floor_white','hue_signe_table_black','hue_signe_table_white','hue_bloom_black','hue_bloom_white','hue_go_white','hue_go_table_white','hue_go_table_black']){
   const kind=model.includes('floor')?'floor-lamp':'desk-lamp',cfg={entity:'light.hue',model,animations:false};
   const {el,sr}=card(kind,cfg,[mk('light.hue','off')]);
-  const panel=sr.querySelector('ha-card'),drawing=sr.querySelector('.hue-signe,.hue-bloom,.hue-go');
+  const panel=sr.querySelector('ha-card'),drawing=sr.querySelector('.hue-signe,.hue-bloom,.hue-go,.hue-go-table');
+  if(model==='hue_go_white')ok('Hue Go bowl keeps its drawing',sr.querySelector('.hue-go')&&!sr.querySelector('.hue-go-table'));
   ok(model+' off',drawing&&panel.classList.contains('off'));
   el.hass=hassOf([mk('light.hue','on',{rgb_color:[20,90,180],brightness:128})]);
   ok(model+' colour and brightness',panel.style.getPropertyValue('--lc')==='rgb(20,90,180)'&&panel.style.getPropertyValue('--b')==='0.502');
@@ -2709,10 +2710,31 @@ ok('card size / grid',typeof c.el.getCardSize()==='number'&&c.el.getGridOptions(
   el.setConfig({...cfg,image:'/local/hue.png'});
   ok(model+' image override',sr.querySelector('.uph img')&&!drawing.isConnected);
   el.setConfig({...cfg,model:'constructor'});
-  ok(model+' generic',sr.querySelector('.stage svg')&&!sr.querySelector('.hue-signe,.hue-bloom,.hue-go'));
+  ok(model+' generic',sr.querySelector('.stage svg')&&!sr.querySelector('.hue-signe,.hue-bloom,.hue-go,.hue-go-table'));
   el.remove();
  }
 }
+// #1150: both desk lamps use the existing relay / bulb split and light controls.
+for(const model of ['hue_go_table_white','hue_go_table_black','ikea_varmblixt']){
+ const cfg={model,entity:'switch.desk',entity_bulb:'light.desk',brightness_slider:true,color_palette:true,presets:[[39,120,201]]};
+ const {el,sr,h}=card('desk-lamp',cfg,[mk('switch.desk','on'),mk('light.desk','on',{brightness:128,rgb_color:[30,80,180],supported_color_modes:['xy','color_temp']})]);
+ const q=s=>sr.querySelector(s),slider=q('#ltbs'),panel=q('ha-card');
+ ok(model+' bulb state',q('.stage.hasbs')&&slider.value==='50'&&panel.style.getPropertyValue('--lc')==='rgb(30,80,180)');
+ if(model.startsWith('hue_go_table')){
+  ok(model+' upright with lit rim and downward beam',q('.hue-go-table .lit[fill="url(#hue-core)"]')&&q('.hue-go-table .lit.beam')&&q('.hue-go-table .lit.halo')&&!q('.hue-go'));
+ }
+ q('[data-a=off]').click();q('[data-a=on]').click();
+ ok(model+' relay controls',JSON.stringify(h.calls)===JSON.stringify(['turn_off','turn_on'].map(s=>['homeassistant',s,{entity_id:'switch.desk'}])));
+ slider.value='35';slider.dispatchEvent(new Event('change'));
+ q('[data-a=color]').click();q('#ltpal.on [data-sw^="c:"]').click();
+ q('[data-a=color]').click();q('#ltpal.on [data-sw="k:2700"]').click();
+ ok(model+' brightness and palette target bulb',JSON.stringify(h.calls.slice(2))===JSON.stringify([
+  ['light','turn_on',{entity_id:'light.desk',brightness_pct:35}],
+  ['light','turn_on',{entity_id:'light.desk',rgb_color:[39,120,201]}],
+  ['light','turn_on',{entity_id:'light.desk',color_temp_kelvin:2700}]]));
+ el.remove();
+}
+
 // lights: state, colour from the bulb or the option, brightness, controls
 {const lc=(c)=>c.sr.querySelector('ha-card').style.getPropertyValue('--lc'), cls=(c)=>c.sr.querySelector('ha-card').className.trim().split(' ')[0];
  let c=card('pendant-light',{entity:'light.l'},[mk('light.l','on',{brightness:128,rgb_color:[10,20,30]})]);
@@ -4870,7 +4892,9 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const h=hassOf([mk('light.v','on',{...A,brightness:255})]);c.el.hass=h;c.sr.querySelector('[data-a="color"]').click();const sw=c.sr.querySelectorAll('#ltpal button[data-sw]');sw[sw.length-1].click();
  ok('varmblixt: palette sets the colour (#1150)',sw.length===9&&h.calls.length===1&&h.calls[0][1]==='turn_on'&&h.calls[0][2].rgb_color.length===3,sw.length+' '+JSON.stringify(h.calls));
  const opts=k=>{const e=document.createElement('appliance-'+k+'-card-editor');e.hass=hassOf([],'en');e.setConfig({type:'custom:appliance-'+k+'-card'});return((e._form.schema.find(s=>s.name==='model')||{selector:{select:{options:[]}}}).selector.select.options).map(o=>o.value);};
- ok('varmblixt: offered in the desk lamp editor only (#1150)',opts('desk-lamp').includes('ikea_varmblixt')&&opts('desk-lamp').includes('hue_go_white')&&!opts('floor-lamp').includes('ikea_varmblixt'));c.el.remove();}
+ const desk=opts('desk-lamp'),floor=opts('floor-lamp');
+ for(const m of ['hue_go_table_white','hue_go_table_black'])ok(m+' only once in desk editor and absent from floor editor',desk.filter(x=>x===m).length===1&&!floor.includes(m));
+ ok('varmblixt: offered in the desk lamp editor only (#1150)',desk.includes('ikea_varmblixt')&&desk.includes('hue_go_white')&&!floor.includes('ikea_varmblixt'));c.el.remove();}
 // devise des coûts : celle de Home Assistant, avec son symbole (#1071)
 {
  const all=['sliding-gate','swing-gate','barrier','garage-door','diesel-heater','fan-heater','gas-boiler','heated-blanket','inflatable-spa','jacuzzi','oil-furnace','portable-ac','water-pump','sauna','underfloor-heating','electric-meter','gas-meter','water-meter','pellet-boiler','ev-charger','water-valve','energy-monitor','tankless-water-heater','oven-hob','solarbank','aquarium','linky'];
