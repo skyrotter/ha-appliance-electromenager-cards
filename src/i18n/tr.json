@@ -2119,7 +2119,8 @@
     "finish_steel": "Saten paslanmaz çelik",
     "finish_bronze": "Koyu bronz",
     "window_model": "Pencere veya kapı modeli",
-    "power_toggle": "Tek açma / kapama düğmesi"
+    "power_toggle": "Tek açma / kapama düğmesi",
+    "show_power_buttons": "Açma / kapama düğmelerini göster"
   },
   "light": {
     "white_warm": "Sıcak beyaz",

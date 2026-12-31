@@ -2975,7 +2975,8 @@
     "finish_steel": "Szatén rozsdamentes acél",
     "finish_bronze": "Sötét bronz",
     "window_model": "Ablak- vagy ajtómodell",
-    "power_toggle": "Egyetlen be / ki gomb"
+    "power_toggle": "Egyetlen be / ki gomb",
+    "show_power_buttons": "Be / ki gombok megjelenítése"
   },
   "htpc": {
     "f_switch": "A PC dugalja (kapcsoló)",

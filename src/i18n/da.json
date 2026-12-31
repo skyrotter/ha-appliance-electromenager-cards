@@ -2119,7 +2119,8 @@
     "finish_steel": "Satineret rustfrit stål",
     "finish_bronze": "Mørk bronze",
     "window_model": "Vindues- eller dørmodel",
-    "power_toggle": "Én tænd/sluk-knap"
+    "power_toggle": "Én tænd/sluk-knap",
+    "show_power_buttons": "Vis tænd/sluk-knapperne"
   },
   "light": {
     "white_warm": "Varm hvid",

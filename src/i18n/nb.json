@@ -2119,7 +2119,8 @@
     "finish_steel": "Satinert rustfritt stål",
     "finish_bronze": "Mørk bronse",
     "window_model": "Vindus- eller dørmodell",
-    "power_toggle": "Én av/på-knapp"
+    "power_toggle": "Én av/på-knapp",
+    "show_power_buttons": "Vis av/på-knappene"
   },
   "light": {
     "white_warm": "Varmhvit",

@@ -2119,7 +2119,8 @@
     "finish_steel": "Acero inoxidable satinado",
     "finish_bronze": "Bronce oscuro",
     "window_model": "Modelo de ventana o puerta",
-    "power_toggle": "Un solo botón de encendido / apagado"
+    "power_toggle": "Un solo botón de encendido / apagado",
+    "show_power_buttons": "Mostrar los botones de encendido / apagado"
   },
   "light": {
     "ceiling_globe": "Plafón globo",

@@ -2119,7 +2119,8 @@
     "finish_steel": "Inox satiné",
     "finish_bronze": "Bronze foncé",
     "window_model": "Modèle de fenêtre ou de porte",
-    "power_toggle": "Un seul bouton marche / arrêt"
+    "power_toggle": "Un seul bouton marche / arrêt",
+    "show_power_buttons": "Afficher les boutons marche / arrêt"
   },
   "light": {
     "white_warm": "Blanc chaud",

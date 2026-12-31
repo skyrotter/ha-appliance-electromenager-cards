@@ -2119,7 +2119,8 @@
     "finish_steel": "Edelstahl satiniert",
     "finish_bronze": "Dunkle Bronze",
     "window_model": "Fenster- oder Türmodell",
-    "power_toggle": "Eine einzige Ein/Aus-Taste"
+    "power_toggle": "Eine einzige Ein/Aus-Taste",
+    "show_power_buttons": "Ein/Aus-Tasten anzeigen"
   },
   "light": {
     "white_warm": "Warmweiß",

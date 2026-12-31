@@ -2119,7 +2119,8 @@
     "finish_steel": "Matná nerezová ocel",
     "finish_bronze": "Tmavý bronz",
     "window_model": "Model okna nebo dveří",
-    "power_toggle": "Jedno tlačítko zapnout / vypnout"
+    "power_toggle": "Jedno tlačítko zapnout / vypnout",
+    "show_power_buttons": "Zobrazit tlačítka zapnout / vypnout"
   },
   "light": {
     "white_warm": "Teplá bílá",

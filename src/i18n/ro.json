@@ -2119,7 +2119,8 @@
     "finish_steel": "Oțel inoxidabil satinat",
     "finish_bronze": "Bronz închis",
     "window_model": "Model de fereastră sau ușă",
-    "power_toggle": "Un singur buton pornit / oprit"
+    "power_toggle": "Un singur buton pornit / oprit",
+    "show_power_buttons": "Afișează butoanele pornit / oprit"
   },
   "light": {
     "white_warm": "Alb cald",

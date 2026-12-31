@@ -700,7 +700,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         const [kind, v] = b.dataset.sw.split(':'), data = { entity_id: this._lt() };
         if (kind === 'k') data.color_temp_kelvin = Number(v); else data.rgb_color = v.split(',').map(Number);
         this._hass.callService('light', 'turn_on', data);
-        this._palOpen = false; this._render();
+        // la palette reste ouverte pour essayer plusieurs couleurs ; seul le bouton Couleur la ferme (#1150)
       });
       root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => {
         const k = el.dataset.k; this._more(k === 'brightness' || k === 'effect' ? this._lt() : this._c[`entity_${k}`]);
@@ -817,7 +817,6 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const ctl = r.getElementById('ltctl');
       ctl.classList.toggle('hide', c.show_controls === false || !['light', 'switch', 'input_boolean'].includes(d));
       this._lit = st === 'on';
-      card.classList.toggle('noctl', ctl.classList.contains('hide'));
       ctl.querySelectorAll('button').forEach((b) => {
         const k = b.dataset.a;
         const txt = k === 'toggle' ? this._t(st === 'on' ? 'on' : 'off') : this._l(k === 'on' ? 'turn_on' : k === 'off' ? 'turn_off' : 'color');
@@ -836,8 +835,11 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
           // bouton Couleur : ampoule couleur (défilement des teintes) ou, avec color_palette, toute lumière qui gère la couleur / le blanc réglable
           b.classList.toggle('hide', dl !== 'light' || !(c.color_palette === true ? can : (this.kind === 'color_bulb' || this.kind === 'pool_spot')));
           if (c.color_palette === true) b.classList.toggle('sel', !!this._palOpen);
-        }
+        } else b.classList.toggle('hide', c.show_power_buttons === false); // marche / arrêt cachés : on touche le dessin (tap_action: toggle)
       });
+      // plus aucun bouton visible : la rangée disparaît aussi
+      if (![...ctl.querySelectorAll('button')].some((b) => !b.classList.contains('hide'))) ctl.classList.add('hide');
+      card.classList.toggle('noctl', ctl.classList.contains('hide'));
 
       // palette de couleurs (option color_palette) : seulement pour une entité light qui gère la couleur ou le blanc réglable
       const pal = r.getElementById('ltpal');
@@ -971,7 +973,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         ...(this.kind === 'ceiling_spot' ? [{ name: 'spot_count', default: 1, selector: { number: { min: 1, max: 4, step: 1, mode: 'slider' } } }] : []),
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [
-          bool('show_status'), bool('compact', false), bool('show_controls'), bool('show_button_labels'), bool('show_brightness'), bool('show_effect', false), bool('show_power'), bool('show_energy'), bool('animations'),
+          bool('show_status'), bool('compact', false), bool('show_controls'), bool('show_power_buttons'), bool('show_button_labels'), bool('show_brightness'), bool('show_effect', false), bool('show_power'), bool('show_energy'), bool('animations'),
         ] },
       ];
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);

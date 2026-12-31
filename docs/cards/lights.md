@@ -53,7 +53,8 @@ show_effect: true
 
 - `slider_position: below`: with `brightness_slider: true`, the slider leaves the drawing and takes the full width of the card, just below it. The other values are `bottom` (default, in the drawing), `left` and `right`.
 - `power_toggle` (default `false`): one power button instead of **On** and **Off**. It shows the state, lights up when the lamp is on, and switches to the other state.
-- The palette (`color_palette: true`) has large swatches, spread over the width of the card, whites and colours in two groups. The current colour of the light is circled when it is close to one of the swatches. With `compact: true`, the swatches stay small.
+- `show_power_buttons: false`: hides the power buttons (or the single one) and keeps the **Colour** button. Use it with `tap_action: { action: toggle }`, to switch the light by tapping the drawing.
+- The palette (`color_palette: true`) stays open after a choice, until the **Colour** button is tapped again. It has large swatches, spread over the width of the card, whites and colours in two groups. The current colour of the light is circled when it is close to one of the swatches. With `compact: true`, the swatches stay small.
 
 ```yaml
 type: custom:appliance-desk-lamp-card
@@ -83,12 +84,12 @@ power_toggle: true
 - `follow_light_color` (default true)
 - `color_cycle` (colour bulb, default false)
 - `presets` (list of RGB colours for the Colour button and the palette, e.g. `presets: [[255, 0, 0], [0, 255, 0], [0, 0, 255]]`)
-- `color_palette` (default false): on any light card whose entity supports colour or colour temperature, the **Colour** button opens a **palette**: a warm / neutral / cold white (if the light has a colour temperature) and the RGB `presets` colours (if it supports colour). One tap turns the light on with that colour and closes the palette
+- `color_palette` (default false): on any light card whose entity supports colour or colour temperature, the **Colour** button opens a **palette**: a warm / neutral / cold white (if the light has a colour temperature) and the RGB `presets` colours (if it supports colour). One tap turns the light on with that colour. The palette stays open to try other colours, until the **Colour** button is tapped again
 - `multicolor` (Christmas tree, default true)
 - `threshold` (W, without an entity)
 - `tap_action` / `hold_action` (tap / hold 0.5 s on the illustration): `more-info`, `toggle`, `navigate`, `url`, `perform-action`, `none`. Default: tap opens the more-info of `entity`
 - `compact` (default false): smaller paddings, title and buttons, and the illustration area fills the remaining height; `illustration_size` below 100 % shrinks the drawing inside it (the area keeps its place, so the layout does not move). For small fixed slots (e.g. Drag and Drop Card)
-- `animations`, `show_status`, `show_controls`, `show_button_labels` (default true; false = icons only), `show_brightness`, `show_effect` (default false), `show_power`, `show_energy`
+- `animations`, `show_status`, `show_controls`, `show_power_buttons` (default true; false hides On / Off and keeps **Colour**), `show_button_labels` (default true; false = icons only), `show_brightness`, `show_effect` (default false), `show_power`, `show_energy`
 - `language: fr|en|de|it|es|nb|nl|pl|ro|ru|sr|sr-Latn`
 
 ## GU10 spot shape (colour bulb)
