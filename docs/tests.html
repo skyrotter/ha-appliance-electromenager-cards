@@ -2888,6 +2888,22 @@ ok('no page errors',__errors.length===0,__errors.join('; '));
  const stub=customElements.get('appliance-sliding-curtain-card').getStubConfig(hassOf([state(60),mk('cover.blinds','closed')]));
  ok('curtains: stub selects curtain entity',stub.entity==='cover.curtains',JSON.stringify(stub));
 }
+// Somfy controllers reflect movement on the existing cover entity.
+{
+ for(const kind of ['roller-shutter','venetian-blind'])for(const model of ['somfy_smoove_origin_io','somfy_situo_1_io']){
+  const cfg={entity:'cover.sh',model,animations:false};
+  const {el,sr}=card(kind,cfg,[mk(cfg.entity,'opening',{current_position:36,supported_features:15})]);
+  const panel=sr.querySelector('ha-card');
+  ok(kind+model+' opening',sr.querySelector('.opening .somfy .sh-up')&&panel.style.getPropertyValue('--p')==='36');
+  el.hass=hassOf([mk(cfg.entity,'closing',{current_position:72,supported_features:15})]);
+  ok(kind+model+' closing',sr.querySelector('.closing .somfy .sh-down')&&panel.style.getPropertyValue('--p')==='72');
+  el.hass=hassOf([mk(cfg.entity,'unavailable')]);
+  ok(kind+model+' unavailable',sr.querySelector('.unavailable .somfy'));
+  el.setConfig({...cfg,model:'unknown'});
+  ok(kind+model+' generic',!sr.querySelector('.somfy')&&sr.querySelector('.scene svg').getAttribute('viewBox')==='0 0 200 172');
+  el.remove();
+ }
+}
 // shutters: position, tilt, day / night, controls and sliders
 {const cls=(c)=>c.sr.querySelector('ha-card').className, v=(c,k)=>c.sr.querySelector('ha-card').style.getPropertyValue(k), badge=(c)=>c.sr.getElementById('shbadge').textContent;
  let c=card('roller-shutter',{entity:'cover.v'},[mk('cover.v','open',{current_position:40,supported_features:15}),mk('sun.sun','above_horizon')]);
