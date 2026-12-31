@@ -131,6 +131,8 @@
     "f_max_temperature_wine": "Alarm über (°C)",
     "f_radiator_style": "Heizkörpermodell",
     "f_view": "Ansicht (Front oder Seite)",
+    "f_view_front": "Vorne",
+    "f_view_side": "Seite",
     "f_fridge_style": "Kühlschrank-Bauform",
     "f_fridge_finish": "Ausführung des Kühlschranks",
     "zone_top": "Obere Zone",

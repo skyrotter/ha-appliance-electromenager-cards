@@ -131,6 +131,8 @@
     "f_max_temperature_wine": "Avviso sopra (°C)",
     "f_radiator_style": "Modello di termosifone",
     "f_view": "Vista (frontale o laterale)",
+    "f_view_front": "Fronte",
+    "f_view_side": "Lato",
     "f_fridge_style": "Disposizione del frigorifero",
     "f_fridge_finish": "Finitura del frigorifero",
     "zone_top": "Zona superiore",

@@ -131,6 +131,8 @@
     "f_max_temperature_wine": "Alarm over (°C)",
     "f_radiator_style": "Radiatormodel",
     "f_view": "Visning (forfra eller fra siden)",
+    "f_view_front": "Forfra",
+    "f_view_side": "Fra siden",
     "f_fridge_style": "Køleskabets indretning",
     "f_fridge_finish": "Køleskabets finish",
     "zone_top": "Øverste zone",

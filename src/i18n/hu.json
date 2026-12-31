@@ -131,6 +131,8 @@
     "f_max_temperature_wine": "Riasztás felett (°C)",
     "f_radiator_style": "Radiátor típusa",
     "f_view": "Nézet (elölnézet vagy oldalnézet)",
+    "f_view_front": "Elölről",
+    "f_view_side": "Oldalról",
     "f_fridge_style": "Hűtő elrendezése",
     "f_fridge_finish": "Hűtő kivitele",
     "zone_top": "Felső zóna",

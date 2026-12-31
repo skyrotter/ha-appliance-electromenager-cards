@@ -131,6 +131,8 @@
     "f_max_temperature_wine": "Üst sıcaklık uyarısı (°C)",
     "f_radiator_style": "Radyatör modeli",
     "f_view": "Görünüm (ön veya yan)",
+    "f_view_front": "Önden",
+    "f_view_side": "Yandan",
     "f_fridge_style": "Buzdolabı düzeni",
     "f_fridge_finish": "Buzdolabı kaplaması",
     "zone_top": "Üst bölme",

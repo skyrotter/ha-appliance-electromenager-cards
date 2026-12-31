@@ -406,6 +406,7 @@ function buildForm(kind) {
               { value: "homepod", label: "Apple HomePod (2e gén. / 2nd gen)" }, { value: "homepod_mini", label: "Apple HomePod mini 2" },
               { value: "unifi_poweramp", label: "Ubiquiti UniFi PowerAmp" }, { value: "unifi_audio_port", label: "Ubiquiti UniFi Audio Port" },
               ...Object.entries(SPK_SONOS_RANGE).map(([value,m])=>({value,label:m[0]}))] } } },
+            { name: "view", default: "side", selector: { select: { mode: "dropdown", options: [{ value: "front", label: edLabel("f_view_front") }, { value: "side", label: edLabel("f_view_side") }] } } },
             // UniFi PowerAmp and Audio Port: the other entities of the UniFi Play integration
             { type: "expandable", name: "", title: "UniFi", flatten: true, schema: [["connectivity", "binary_sensor"], ["announcing", "binary_sensor"], ["in_zone", "binary_sensor"], ["zone_broadcast", "binary_sensor"], ["admin_lock", "binary_sensor"], ["upgrade_status", "sensor"], ["led_brightness", "number"], ["led_color", "text"], ["restart_button", "button"]].map(([name, domain]) => ({ name, selector: { entity: { domain } } })) },
             // finish : couleur de l'enceinte (Devialet : blanc / noir ; HomePod : minuit / blanc ; HomePod mini : 6 couleurs ; Nest Mini : craie / charbon / corail / ciel)

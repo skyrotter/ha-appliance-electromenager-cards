@@ -131,6 +131,8 @@
     "f_max_temperature_wine": "Upozornění nad (°C)",
     "f_radiator_style": "Model radiátoru",
     "f_view": "Pohled (zepředu nebo ze strany)",
+    "f_view_front": "Zepředu",
+    "f_view_side": "Z boku",
     "f_fridge_style": "Uspořádání chladničky",
     "f_fridge_finish": "Povrch lednice",
     "zone_top": "Horní zóna",

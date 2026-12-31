@@ -131,6 +131,8 @@
     "f_max_temperature_wine": "Alarm powyżej (°C)",
     "f_radiator_style": "Model grzejnika",
     "f_view": "Widok (z przodu lub z boku)",
+    "f_view_front": "Przód",
+    "f_view_side": "Bok",
     "f_fridge_style": "Układ lodówki",
     "f_fridge_finish": "Wykończenie lodówki",
     "zone_top": "Strefa górna",

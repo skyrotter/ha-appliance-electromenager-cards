@@ -131,6 +131,8 @@
     "f_max_temperature_wine": "Alerta por encima de (°C)",
     "f_radiator_style": "Modelo de radiador",
     "f_view": "Vista (frontal o lateral)",
+    "f_view_front": "Frente",
+    "f_view_side": "Lateral",
     "f_fridge_style": "Diseño del frigorífico",
     "f_fridge_finish": "Acabado del frigorífico",
     "zone_top": "Zona superior",

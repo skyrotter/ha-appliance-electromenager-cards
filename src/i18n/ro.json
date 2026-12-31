@@ -131,6 +131,8 @@
     "f_max_temperature_wine": "Alertă peste (°C)",
     "f_radiator_style": "Model de calorifer",
     "f_view": "Vedere (față sau lateral)",
+    "f_view_front": "Față",
+    "f_view_side": "Lateral",
     "f_fridge_style": "Tip frigider",
     "f_fridge_finish": "Finisajul frigiderului",
     "zone_top": "Zona de sus",

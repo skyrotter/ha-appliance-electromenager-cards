@@ -270,7 +270,7 @@ const spkSonosModel = c => {
 };
 const spkSonosRange = c => SPK_SONOS_RANGE[spkSonosModel(c)] || null;
 // Finishes are local material approximations. Playback never drives a hardware LED.
-const sonosView = (md, label, finish) => {
+const sonosView = (md, label, finish, headOn=false) => {
   const ultra = md === "sonos_arc_ultra", arc = ultra || md === "sonos_arc", cloth = md === "sonos_beam_gen1", beam = cloth || md === "sonos_beam_gen2";
   const second = md === "sonos_move_2", move = second || md === "sonos_move", white = finish === "white";
   const [light, mid, dark, edge, ink, mark] = {
@@ -302,7 +302,69 @@ const sonosView = (md, label, finish) => {
     </pattern>
   </defs>`;
   let shell;
-  if (arc || beam) {
+  if (headOn) {
+    // True front elevation of manufacturer-facing grille / control surface.
+    // Top, side, rear controls are deliberately absent. Neutral marks are physical,
+    // not playback LEDs. The separate card waves/status retain their mapped state.
+    if (arc || beam || ray) {
+      // Relative dimensions from OEM front widths/heights; use a broad horizontal
+      // layout, with Beam Gen 1 fabric vs Gen 2 perforated polycarbonate preserved.
+      const w=arc?(ultra?115:112):beam?98:91,h=ultra?7.4:arc?8.5:beam?10.4:11.6,x=(120-w)/2,y=89-h/2,r=arc?h/2:ray?3.4:4.1;
+      shell=`<g class="sonos-front-bar" transform="translate(${x} ${y})">
+        <rect width="${w}" height="${h}" rx="${r}" fill="url(#ID-bar)" stroke="${edge}" stroke-width=".36"/>
+        <rect x=".55" y=".4" width="${w-1.1}" height="${h-.8}" rx="${Math.max(1,r-.4)}" fill="url(#ID-${cloth?'woven':'perf'})" opacity="${white?.27:.72}"/>
+        <path d="M${r+1} .7H${w-r-1}" stroke="#fff" opacity=".22" stroke-width=".24"/>
+        ${word('translate('+w/2+' '+(h*.67)+')',beam?2.45:ray?2.3:2.1,cloth?mark:ink)}
+      </g>`;
+    } else if (move) {
+      // Move and Move 2 share near-identical front dimensions; touch controls
+      // and microphones are on top. Genuine front grille and rubber foot.
+      const w=78,h=117,x=21,y=14,foot=16,face=`M0 9Q0 0 9 0H${w-9}Q${w} 0 ${w} 9V${h-foot}Q${w/2} ${h-foot+7} 0 ${h-foot}Z`;
+      shell=`<g class="sonos-front-move" transform="translate(${x} ${y})">
+        <rect width="${w}" height="${h}" rx="11" fill="url(#ID-roll)" stroke="${edge}" stroke-width=".58"/>
+        <path d="${face}" fill="url(#ID-roll)" stroke="${edge}" stroke-width=".42"/>
+        <path d="${face}" fill="url(#ID-perf)" opacity="${white?.32:.7}"/>
+        <path d="M0 ${h-foot}Q${w/2} ${h-foot+7} ${w} ${h-foot}" fill="none" stroke="${edge}" stroke-width=".42"/>
+        <path d="M4 2.5H${w-4}" stroke="white" opacity=".18" stroke-width=".45"/>
+        ${word('translate('+w/2+' 22) rotate(90)',4.6,second?mark:finish==='black'?'#eee':'#fff')}
+      </g>`;
+    } else if (roam) {
+      const w=39,h=107,x=(120-w)/2,y=23;
+      shell=`<g class="sonos-front-roam" transform="translate(${x} ${y})">
+        <rect width="${w}" height="${h}" rx="6.2" fill="url(#ID-roll)" stroke="${edge}" stroke-width=".48"/>
+        <rect x="1" y="9" width="${w-2}" height="${h-18}" rx="2.2" fill="url(#ID-roll)" stroke="${edge}" stroke-width=".22"/>
+        <rect x="1.3" y="10" width="${w-2.6}" height="${h-20}" rx="2" fill="url(#ID-perf)" opacity="${white?.26:.64}"/>
+        <path d="M2 9H${w-2}M2 ${h-9}H${w-2}" stroke="${edge}" stroke-width=".42"/>
+        <circle cx="${w/2}" cy="13" r=".55" fill="${ink}"/>
+        ${word('translate('+w/2+' 32) rotate(90)',4.5,mark)}
+      </g>`;
+    } else if (sub) {
+      // Sub 4 standing, front-facing aperture; opposing bass drivers remain
+      // genuinely recessed. Side join button is not visible from the front.
+      const w=101,h=98,x=(120-w)/2,y=31,c=w/2;
+      shell=`<g class="sonos-front-sub" transform="translate(${x} ${y})">
+        <rect width="${w}" height="${h}" rx="10" fill="url(#ID-front)" stroke="${white?'#dededc':'#434345'}" stroke-width=".9"/>
+        <path d="M10 1.2H${w-10}" stroke="#fff" opacity=".22" stroke-width=".4"/>
+        <rect x="${c-13}" y="16" width="26" height="65" rx="6" fill="#171719" stroke="#2b2b2d" stroke-width=".35"/>
+        <rect x="${c-10.5}" y="19" width="21" height="59" rx="4.5" fill="#080809"/>
+        <path d="M${c-10.5} 19L${c-7} 23V74L${c-10.5} 78Z M${c+10.5} 19L${c+7} 23V74L${c+10.5} 78Z" fill="url(#ID-recess)"/>
+        <path d="M${c-7} 23H${c+7}V74H${c-7}Z" fill="#101011"/>
+        ${word('translate('+c+' 88)',2.6,white?'#aaa':'#606062')}
+      </g>`;
+    } else {
+      // Amp has front transport touch controls; Port has a small front status
+      // mark only. Their top casing/recess and rear sockets are not in this view.
+      const w=amp?108:89,h=amp?32:26,x=(120-w)/2,y=102-h;
+      shell=`<g class="sonos-front-component" transform="translate(${x} ${y})">
+        <rect width="${w}" height="${h}" rx="4" fill="url(#ID-front)" stroke="#101011" stroke-width=".58"/>
+        <path d="M4 .75H${w-4}" stroke="#737376" opacity=".35" stroke-width=".38"/>
+        <rect x="${w/2-.65}" y="4" width="1.3" height="2.8" rx=".5" fill="#555558"/>
+        ${amp?`<g transform="translate(${w/2} ${h*.59})" stroke="#818184" stroke-opacity=".72" stroke-width=".65" fill="none" stroke-linecap="round">
+          <path d="M-16 0H-12M12 0H16M14 -2V2M-2 -1.6V1.6M0 -1.6V1.6M2 -1.6L4 0L2 1.6Z"/>
+        </g>`:''}
+      </g>`;
+    }
+  } else if (arc || beam) {
     // End-on perspective exposes the grille, rear shelf and top controls.
     const end = beam ? 49 : 52;
     const face = beam ? 'M-54 -6H54V1Q54 8 43 8H-44Q-54 8-54 2Z'
@@ -394,11 +456,11 @@ const sonosView = (md, label, finish) => {
       <path d="M85 73L87.5 74.6V77" stroke="#78787c" fill="none" stroke-width=".7"/>
     `;
   }
-  const wide = ray || arc || beam, y = wide ? 103 : roam || sub || move ? 136 : 116;
-  return `${DEFS}${defs}<g class="spk spk-sonos m-${md} f-${finish} av-speaker-range sculpted-sonos${wide?" sonos-wide":""}">
+  const wide = ray || arc || beam, y = headOn?(wide?98:roam||sub||move?135:106):(wide ? 103 : roam || sub || move ? 136 : 116);
+  return `${DEFS}${defs}<g class="spk spk-sonos m-${md} f-${finish} av-speaker-range sculpted-sonos${wide?" sonos-wide":""}" data-sonos-view="${headOn?'front':'side'}">
     <title>${sub ? label + ' (bonded room playback only)' : label}</title>
     <ellipse cx="60" cy="${y-4}" rx="${roam?25:50}" ry="4" fill="url(#ID-shadow)"/>
-    <g class="sp-waves">${[0,1,2].map(i=>`<ellipse cx="60" cy="71" rx="${roam?21:43}" ry="${wide?20:roam||sub||move?45:34}" style="animation-delay:${i*.5}s"/>`).join("")}</g>
+    <g class="sp-waves">${[0,1,2].map(i=>`<ellipse cx="60" cy="${headOn?(wide?89:sub?80:amp||md==='sonos_port'?86:71):71}" rx="${roam?21:43}" ry="${wide?20:roam||sub||move?45:34}" style="animation-delay:${i*.5}s"/>`).join("")}</g>
     <g class="sp-photo">${shell}</g>
     <g class="av-sp-indicator" transform="translate(103 ${wide?46:15})">
       <path class="av-sp-paused" stroke="#649bbd" stroke-width="2.1" d="M-2 -3V3M2 -3V3"/>
@@ -413,7 +475,7 @@ const spkSonosView = c => {
   const md=spkSonosModel(c),v=spkSonosRange(c);
   if (!v) return "";
   const [label,,,,finishes] = v, finish = finishes.includes(c.finish) ? c.finish : finishes[0];
-  return sonosView(md,label,finish);
+  return sonosView(md,label,finish,c.view==="front");
 };
 
 SVG.smart_speaker = (c) => {

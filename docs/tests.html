@@ -6828,6 +6828,59 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const klass=customElements.get('appliance-smart-speaker-card'),form=klass.getConfigForm(),fields=a=>a.flatMap(x=>x.schema?fields(x.schema):[x]),opts=fields(form?.schema||[]).find(x=>x.name==='model')?.selector?.select?.options||[];
  ok('Sonos editor contains all eleven exact model keys once',Object.keys(SPK).every(k=>opts.filter(o=>o.value===k).length===1),opts.length);
 }
+// Sonos front view: exact finishes, actual front detail, honest state and supported controls.
+{
+ const SPK={sonos_arc:['black','white'],sonos_arc_ultra:['black','white'],sonos_beam_gen1:['black','white'],sonos_beam_gen2:['black','white'],sonos_ray:['black','white'],sonos_move:['black','white'],sonos_move_2:['black','white','olive'],sonos_roam_2:['black','white','olive','sunset','wave'],sonos_sub_4:['black','white'],sonos_amp:['black'],sonos_port:['black']};
+ const mp=(state,attrs={})=>mk('media_player.a',state,{supported_features:152511,volume_level:.43,...attrs});
+ const qa=(e,s)=>e.sr.querySelector(s), animated=q=>q&&getComputedStyle(q).animationName!=='none'&&getComputedStyle(q).animationPlayState!=='paused';
+ const wave=e=>animated(qa(e,'.sp-waves ellipse'));
+ const render=(model,finish,state,attrs={},cfg={})=>card('smart-speaker',{entity:'media_player.a',model,finish,view:'front',...cfg},[mp(state,attrs),mk('media_player.b','playing',{volume_level:.12})],'en');
+ for(const [model,finishes] of Object.entries(SPK)){
+   for(const finish of finishes){
+     const e=render(model,finish,'playing');
+     ok(model+' '+finish+' exact artwork',!!qa(e,'.sculpted-sonos.m-'+model+'.f-'+finish+' .sp-photo')&&!qa(e,'.av-sp-dot'));
+     const photo=el=>qa(el,'.sp-photo').innerHTML.replace(/ac\d+-/g,'ID-'); const face=qa(e,'.sculpted-sonos'),side=render(model,finish,'playing',{}, {view:'side'}),saved=render(model,finish,'playing',{}, {view:undefined});
+     ok(model+' '+finish+' exact front or optional original side, default preserved',face.dataset.sonosView==='front'&&qa(side,'.sculpted-sonos').dataset.sonosView==='side'&&photo(side)===photo(saved)&&photo(e)!==photo(side));
+     const art=qa(e,'.sp-photo'),v=qa(e,'svg').getBoundingClientRect(),b=art.getBoundingClientRect();
+     ok(model+' '+finish+' unskewed straight-on hardware fits illustration',!!art.querySelector('[class^="sonos-front-"]')&&!art.querySelector('[transform*="skewX"],[transform*="skewY"],[transform*="rotate(-"]')&&b.width>4&&b.height>3&&b.left>=v.left-1&&b.right<=v.right+1&&b.top>=v.top-1&&b.bottom<=v.bottom+1);
+     side.el.remove();saved.el.remove();
+
+     ok(model+' '+finish+' active waves',wave(e));
+     const button=()=>qa(e,'.sp-btn[data-sp="play_pause"]'); const fixed=qa(e,'.sp-photo').innerHTML;
+     button()?.click();ok(model+' '+finish+' pause mapped player',e.h.calls.length===1&&e.h.calls[0][1]==='media_pause'&&e.h.calls[0][2].entity_id==='media_player.a');
+     for(const [state,wanted,attrs,command] of [['paused','paused',{},'media_play'],['buffering','buffering',{},'media_pause'],['idle','idle',{},'media_play'],['on','idle',{},'media_play'],['playing','muted',{is_volume_muted:true},'media_pause'],['off','off',{},null],['standby','standby',{},null],['unknown','unavailable',{},null],['unavailable','unavailable',{},null]]){
+       const h=hassOf([mp(state,attrs),mk('media_player.b','playing')],'en');e.el.hass=h;
+       ok(model+' '+finish+' '+state+' remains honest',has(e,'st-'+wanted)&&!wave(e)&&qa(e,'.sp-photo').innerHTML===fixed,e.wrap.className);
+       button()?.click();ok(model+' '+finish+' '+state+' mapped control',command?h.calls.length===1&&h.calls[0][1]===command&&h.calls[0][2].entity_id==='media_player.a':h.calls.length===0,JSON.stringify(h.calls));
+       if(state==='unknown')ok(model+' '+finish+' visible unknown',e.wrap.textContent.includes('Unknown'));
+     }
+     const h=hassOf([mp('playing')],'en');e.el.hass=h;
+     ok(model+' '+finish+' recovers',wave(e));
+     qa(e,'.sp-btn[data-sp="vol_up"]')?.click();const rg=qa(e,'.av-vol');
+     if(rg){rg.value='37';rg.dispatchEvent(new Event('input'));rg.dispatchEvent(new Event('change'));}
+     ok(model+' '+finish+' volume buttons and slider target one player',h.calls.length===2&&h.calls.every(x=>x[1]==='volume_set'&&x[2].entity_id==='media_player.a')&&h.calls[0][2].volume_level===.48&&h.calls[1][2].volume_level===.37,JSON.stringify(h.calls));
+     e.el.remove();
+   }
+   const e=render(model,'bad','playing',{}, {animations:false});
+   ok(model+' invalid finish fallback and animations off',!!qa(e,'.sculpted-sonos.f-'+finishes[0])&&!wave(e));e.el.remove();
+ }
+ const dev=document.createElement('appliance-smart-speaker-card');dev.setConfig({device:'speaker-device',entity:'media_player.a',model:'sonos_arc_ultra',finish:'white',view:'front'});document.getElementById('g').appendChild(dev);
+ const dh=hassOf([mp('playing'),mk('media_player.b','idle')],'en');dh.entities={'media_player.b':{entity_id:'media_player.b',device_id:'speaker-device',platform:'sonos'},'media_player.a':{entity_id:'media_player.a',device_id:'manual-device',platform:'sonos'}};dev.hass=dh;
+ dev.shadowRoot.querySelector('.sp-btn[data-sp="play_pause"]')?.click();ok('Sonos picker keeps explicit player and model/finish override',dev._config.entity==='media_player.a'&&!!dev.shadowRoot.querySelector('.m-sonos_arc_ultra.f-white')&&dh.calls.length===1&&dh.calls[0][2].entity_id==='media_player.a');dev.remove();
+ const drag=render('sonos_arc','black','playing'),range=qa(drag,'.av-vol');range.value='50';range.dispatchEvent(new Event('input'));const lost=hassOf([mp('unavailable')],'en');drag.el.hass=lost;range.dispatchEvent(new Event('change'));ok('Sonos volume change during unavailable transition is suppressed',lost.calls.length===0);drag.el.remove();
+ const limited=render('sonos_arc','black','idle',{supported_features:1});ok('Sonos advertised pause only: no play or volume guess',!qa(limited,'.sp-btn[data-sp="play_pause"]')&&!qa(limited,'.av-vol')&&!qa(limited,'.sp-btn[data-sp="power"]'));limited.el.remove();
+ const absent=render('sonos_arc','black','playing',{supported_features:undefined});ok('Sonos unknown capabilities: no control guess',!qa(absent,'.sp-btn')&&!qa(absent,'.av-vol'));absent.el.remove();
+ const m=card('smart-speaker',{entity:'media_player.a',model:'sonos_roam_2',view:'front',battery_level:'sensor.batt',battery_charging:'binary_sensor.chg'},[mp('idle'),mk('sensor.batt','45',{unit_of_measurement:'%'}),mk('binary_sensor.chg','on')],'en');
+ ok('Sonos portable explicit battery and charging',!!qa(m,'ha-icon[icon="mdi:battery-charging"]')&&has(m,'st-idle')&&m.sr.textContent.includes('45 %')&&!wave(m));m.el.remove();
+ const sub=card('smart-speaker',{entity:'media_player.a',model:'sonos_sub_4',view:'front',battery_level:'sensor.batt',battery_charging:'binary_sensor.chg'},[mp('playing'),mk('sensor.batt','45',{unit_of_measurement:'%'}),mk('binary_sensor.chg','on')],'en');
+ ok('Sonos Sub4 only depicts bonded room playback, no battery or LED',!qa(sub,'ha-icon[icon="mdi:battery-charging"]')&&!sub.sr.textContent.includes('45 %')&&!qa(sub,'.av-sp-dot'));sub.el.remove();
+ const missing=card('smart-speaker',{model:'sonos_arc',power:'sensor.p'},[mk('sensor.p','45',{unit_of_measurement:'W'})],'en');ok('Sonos without reported playback does not guess sound from watts',!has(missing,'st-playing')&&!wave(missing)&&!qa(missing,'.sp-btn'));missing.el.remove();
+ for(const model of ['sonos_beam','sonos_roam','sonos_sub','unifi_poweramp','unifi_audio_port']){const x=render(model,'white','playing');ok('Sonos range keeps legacy/UniFi '+model,!!qa(x,'.m-'+model)&&!qa(x,'.sculpted-sonos'));x.el.remove();}
+ const klass=customElements.get('appliance-smart-speaker-card'),form=klass.getConfigForm(),fields=a=>a.flatMap(x=>x.schema?fields(x.schema):[x]),opts=fields(form?.schema||[]).find(x=>x.name==='model')?.selector?.select?.options||[];
+ ok('Sonos front editor contains all eleven exact model keys once',Object.keys(SPK).every(k=>opts.filter(o=>o.value===k).length===1),opts.length);
+ const view=fields(form?.schema||[]).find(f=>f.name==='view');ok('Sonos front and side options use existing view vocabulary',view?.selector.select.options.map(x=>x.value).join()==='front,side');
+}
+
 
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;

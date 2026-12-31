@@ -131,6 +131,8 @@
     "f_max_temperature_wine": "Alert above (°C)",
     "f_radiator_style": "Radiator model",
     "f_view": "View (front or side)",
+    "f_view_front": "Front",
+    "f_view_side": "Side",
     "f_fridge_style": "Refrigerator layout",
     "f_fridge_finish": "Refrigerator finish",
     "zone_top": "Upper zone",
