@@ -2182,6 +2182,24 @@ ok('card size / grid',typeof c.el.getCardSize()==='number'&&c.el.getGridOptions(
  ok('underfloor editor uses labels',ed._form.computeLabel({name:'entity_water_temp'})==='Température de départ',ed._form.computeLabel({name:'entity_water_temp'}));
  const f=customElements.get('appliance-robot-vacuum-solo-card').getConfigForm();
  ok('getConfigForm cards have computeLabel',typeof f.computeLabel==='function'&&f.computeLabel({name:'entity_battery'})!=='entity_battery',f.computeLabel&&f.computeLabel({name:'entity_battery'}));}
+// Hue lamps follow the light, including changes after the initial render.
+{
+ for(const model of ['hue_signe_floor_black','hue_signe_floor_white','hue_signe_table_black','hue_signe_table_white','hue_bloom_black','hue_bloom_white','hue_go_white']){
+  const kind=model.includes('floor')?'floor-lamp':'desk-lamp',cfg={entity:'light.hue',model,animations:false};
+  const {el,sr}=card(kind,cfg,[mk('light.hue','off')]);
+  const panel=sr.querySelector('ha-card'),drawing=sr.querySelector('.hue-signe,.hue-bloom,.hue-go');
+  ok(model+' off',drawing&&panel.classList.contains('off'));
+  el.hass=hassOf([mk('light.hue','on',{rgb_color:[20,90,180],brightness:128})]);
+  ok(model+' colour and brightness',panel.style.getPropertyValue('--lc')==='rgb(20,90,180)'&&panel.style.getPropertyValue('--b')==='0.502');
+  el.hass=hassOf([mk('light.hue','unavailable')]);
+  ok(model+' unavailable',panel.classList.contains('unavailable')&&Number(panel.style.getPropertyValue('--b'))===0);
+  el.setConfig({...cfg,image:'/local/hue.png'});
+  ok(model+' image override',sr.querySelector('.uph img')&&!drawing.isConnected);
+  el.setConfig({...cfg,model:'constructor'});
+  ok(model+' generic',sr.querySelector('.stage svg')&&!sr.querySelector('.hue-signe,.hue-bloom,.hue-go'));
+  el.remove();
+ }
+}
 // lights: state, colour from the bulb or the option, brightness, controls
 {const lc=(c)=>c.sr.querySelector('ha-card').style.getPropertyValue('--lc'), cls=(c)=>c.sr.querySelector('ha-card').className.trim().split(' ')[0];
  let c=card('pendant-light',{entity:'light.l'},[mk('light.l','on',{brightness:128,rgb_color:[10,20,30]})]);
