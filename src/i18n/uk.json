@@ -2118,7 +2118,9 @@
     "finish_nickel": "Сатинований нікель",
     "finish_steel": "Сатинована нержавна сталь",
     "finish_bronze": "Темна бронза",
-    "window_model": "Модель вікна або дверей"
+    "window_model": "Модель вікна або дверей",
+    "power_toggle": "Одна кнопка увімк. / вимк.",
+    "show_power_buttons": "Показувати кнопки увімк. / вимк."
   },
   "light": {
     "ceiling_globe": "Стельовий світильник-куля",
@@ -2150,7 +2152,8 @@
     "slider_left": "Ліворуч",
     "slider_right": "Праворуч",
     "effect": "Ефект",
-    "none": "Немає"
+    "none": "Немає",
+    "slider_below": "Під малюнком, на всю ширину"
   },
   "shutter": {
     "sliding_curtain": "Розсувні штори",

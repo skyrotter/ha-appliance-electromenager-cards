@@ -2118,7 +2118,9 @@
     "finish_nickel": "Satinerad nickel",
     "finish_steel": "Satinerat rostfritt stål",
     "finish_bronze": "Mörk brons",
-    "window_model": "Fönster- eller dörrmodell"
+    "window_model": "Fönster- eller dörrmodell",
+    "power_toggle": "En enda av/på-knapp",
+    "show_power_buttons": "Visa av/på-knapparna"
   },
   "light": {
     "white_warm": "Varmvit",
@@ -2150,7 +2152,8 @@
     "slider_left": "Vänster",
     "slider_right": "Höger",
     "effect": "Effekt",
-    "none": "Ingen"
+    "none": "Ingen",
+    "slider_below": "Under bilden, full bredd"
   },
   "shutter": {
     "sliding_curtain": "Skjutgardiner",

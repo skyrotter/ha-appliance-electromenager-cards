@@ -2118,7 +2118,9 @@
     "finish_nickel": "Saténový nikl",
     "finish_steel": "Matná nerezová ocel",
     "finish_bronze": "Tmavý bronz",
-    "window_model": "Model okna nebo dveří"
+    "window_model": "Model okna nebo dveří",
+    "power_toggle": "Jedno tlačítko zapnout / vypnout",
+    "show_power_buttons": "Zobrazit tlačítka zapnout / vypnout"
   },
   "light": {
     "white_warm": "Teplá bílá",
@@ -2150,7 +2152,8 @@
     "slider_left": "Vlevo",
     "slider_right": "Vpravo",
     "effect": "Efekt",
-    "none": "Žádný"
+    "none": "Žádný",
+    "slider_below": "Pod kresbou, plná šířka"
   },
   "shutter": {
     "sliding_curtain": "Posuvné závěsy",

@@ -2118,7 +2118,9 @@
     "finish_nickel": "Satijn nikkel",
     "finish_steel": "Satijn roestvrij staal",
     "finish_bronze": "Donker brons",
-    "window_model": "Raam- of deurmodel"
+    "window_model": "Raam- of deurmodel",
+    "power_toggle": "Eén aan/uit-knop",
+    "show_power_buttons": "Aan/uit-knoppen tonen"
   },
   "light": {
     "white_warm": "Warmwit",
@@ -2150,7 +2152,8 @@
     "slider_left": "Links",
     "slider_right": "Rechts",
     "effect": "Effect",
-    "none": "Geen"
+    "none": "Geen",
+    "slider_below": "Onder de tekening, volle breedte"
   },
   "shutter": {
     "sliding_curtain": "Schuifgordijnen",

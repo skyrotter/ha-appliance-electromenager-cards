@@ -52,16 +52,20 @@ svg{display:block;width:100%;height:auto;overflow:visible}
 .ctl{display:flex;justify-content:center;gap:6px;margin-top:8px}
 .ctl.hide,.ctl button.hide{display:none}
 /* palette de couleurs (option color_palette) : teintes RGB et blancs chaud / neutre / froid, un clic = allume avec cette couleur */
-.pal{display:none;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:8px}.pal.on{display:flex}
-.pal button{width:24px;height:24px;padding:0;border-radius:50%;border:2px solid color-mix(in srgb,var(--primary-text-color) 22%,transparent);cursor:pointer;background:var(--sw);transition:transform .15s}
-.pal button:hover{transform:scale(1.15)}.pal button.sel{border-color:var(--primary-text-color)}
-.pal .sep{width:1px;background:color-mix(in srgb,var(--primary-text-color) 22%,transparent);margin:2px 0}
+.pal{display:none;flex-wrap:wrap;gap:10px 14px;max-width:480px;margin:10px auto 4px}.pal.on{display:flex}
+/* blancs d'un côté, couleurs de l'autre : sur une carte étroite, la palette passe à la ligne entre les deux groupes */
+.pal .pg{display:flex;flex-wrap:wrap;flex:1 1 auto;justify-content:space-around;gap:10px 8px}
+.pal button{position:relative;box-sizing:border-box;flex:none;width:34px;height:34px;padding:0;border-radius:50%;border:2px solid color-mix(in srgb,var(--primary-text-color) 22%,transparent);cursor:pointer;background:var(--sw);transition:transform .15s}
+.pal button::after{content:'';position:absolute;inset:-6px} /* zone tactile de 42 px */
+.pal button:hover{transform:scale(1.1)}
+/* couleur actuelle de la lampe : anneau détaché de la pastille */
+.pal button.sel{border-color:var(--ha-card-background,var(--card-background-color,#fff));box-shadow:0 0 0 2px var(--primary-text-color)}
 .ctl button{flex:1 1 0;max-width:110px;display:flex;align-items:center;justify-content:center;gap:4px;border:0;border-radius:10px;padding:6px 4px;cursor:pointer;
   background:var(--secondary-background-color);color:var(--primary-text-color);font:500 12px/16px var(--paper-font-body1_-_font-family,Roboto,sans-serif);transition:background .3s,color .3s}
 .ctl button.sel{background:var(--lt-ok);color:#2a2112}
 .ctl button ha-icon{--mdc-icon-size:16px}
 .ctl button.ico ha-icon{--mdc-icon-size:22px}
-.ctl button:hover{filter:brightness(1.12)}
+.ctl button:hover{filter:brightness(1.12)}.ctl button:disabled{opacity:.4;cursor:default;filter:none}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:6px;margin-top:6px}
 .tile{box-sizing:border-box;display:flex;flex-direction:column;background:var(--ac-tile-bg,rgba(127,127,127,.09));border-radius:10px;padding:5px 7px;min-width:0;overflow:hidden;text-align:center;cursor:pointer}
 :host([tile-order="value"]) .tile{flex-direction:column-reverse}:host([tile-order="value"]) .tile .v{margin:0 0 2px}
@@ -81,6 +85,8 @@ svg{display:block;width:100%;height:auto;overflow:visible}
 .stage.ph .sb .sv,.stage.nobg .sb .sv{color:var(--primary-text-color)}
 .sb.dim{opacity:.6}.sb.dim .bs{accent-color:#9aa0a6}
 .compact .sb{bottom:3px;padding:0 6px}
+/* sans fond, la lueur dépasse du cadre au lieu d'être coupée net (sauf piscine et spot encastré, dont le décor remplit le cadre) */
+ha-card:not(.compact) .stage.bleed{overflow:visible}
 /* slider_position left / right : curseur vertical sur le côté de la scène, on glisse vers le haut ou vers le bas */
 .stage.sbl .sb,.stage.sbr .sb{top:12%;bottom:12%;left:auto;right:auto;width:30px;flex-direction:column;padding:8px 0 6px;gap:4px;border-radius:15px}
 .stage.sbl .sb{left:6px}.stage.sbr .sb{right:6px}
@@ -102,9 +108,11 @@ ha-card.side{--side-w:min(62%,38% * var(--illus-scale,1),140px * var(--illus-sca
 .side .ctl button{max-width:56px;padding:4px}
 .side .ctl button.ico ha-icon{--mdc-icon-size:18px}
 .side .uph{padding:0}.side .uph img{zoom:1;max-height:calc(150px * var(--illus-scale,1))}
-.side>.sb{position:static;margin-top:8px;padding:2px 4px;background:none;backdrop-filter:none}.side.bson>.sb{display:flex}
-.side>.sb ha-icon{--mdc-icon-size:18px;flex:none;color:var(--secondary-text-color)}
-.side>.sb .sv{color:var(--primary-text-color);font-size:12px}
+/* curseur sous le dessin, en pleine largeur : disposition horizontale, ou slider_position: below */
+.sbx>.sb{position:static;margin-top:8px;padding:2px 4px;background:none;backdrop-filter:none}.sbx.bson>.sb{display:flex}
+.sbx>.sb .bs{height:28px}
+.sbx>.sb ha-icon{--mdc-icon-size:18px;flex:none;color:var(--secondary-text-color)}
+.sbx>.sb .sv{color:var(--primary-text-color);font-size:12px}
 
 /* ---- compact : petits emplacements fixes (ex. 120 × 130 px) ; l'illustration prend la hauteur restante ---- */
 ha-card.compact{display:flex;flex-direction:column;padding:6px}
@@ -118,6 +126,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 .compact .ctl button{padding:3px;border-radius:8px;font-size:11px;line-height:14px}
 .compact .ctl button ha-icon{--mdc-icon-size:14px}
 .compact .ctl button.ico ha-icon{--mdc-icon-size:18px}
+.compact .pal,.compact .pal .pg{gap:6px}.compact .pal{flex:none;margin-top:4px}.compact .pal button{width:24px;height:24px}.compact .pal button::after{inset:-3px}
 .compact .tiles{flex:none;gap:4px;margin-top:4px}
 .compact .tile{padding:2px 5px;border-radius:8px}
 .compact .tile .v{font-size:12px;line-height:15px;margin-top:0}
@@ -497,6 +506,17 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
   };
   // préréglages de couleur (option presets) : seulement des triplets [r, g, b] entiers 0-255 (rien de brut dans le HTML)
   const rgb3 = (v) => (Array.isArray(v) && v.length === 3 ? v.map((x) => Math.max(0, Math.min(255, Math.round(Number(x) || 0)))) : null);
+  // pastille de la palette qui correspond à la lampe (« k:2700 », « c:255,0,0 »), ou '' : une lampe arrondit sa couleur, on prend donc la plus proche, à une tolérance près.
+  // Blancs comparés en mireds (écart perçu régulier) ; couleurs comparées à luminosité égale, car la lampe la renvoie toujours au maximum.
+  const currentSwatch = (la, whites, colors) => {
+    const near = (list, dist, max) => list.map((v) => [dist(v), v]).filter(([d]) => d <= max).sort((x, y) => x[0] - y[0])[0];
+    const k = Number(la.color_temp_kelvin) || (Number(la.color_temp) ? 1e6 / Number(la.color_temp) : 0);
+    if (k > 0 && (la.color_mode ? la.color_mode === 'color_temp' : true)) { const w = near(whites, (v) => Math.abs(1e6 / v - 1e6 / k), 20); return w ? `k:${w[1]}` : ''; }
+    const rgb = rgb3(la.rgb_color), full = (v) => { const m = Math.max(...v) || 1; return v.map((x) => x / m * 255); };
+    if (!rgb) return '';
+    const a = full(rgb), c = near(colors, (v) => Math.hypot(...full(v).map((x, n) => x - a[n])), 60);
+    return c ? `c:${c[1].join(',')}` : '';
+  };
   const presetsOf = (c) => { const l = Array.isArray(c.presets) ? c.presets.map(rgb3).filter(Boolean) : []; return l.length ? l : PRESETS; };
   // couleur de l'option : [r, g, b] (sélecteur de l'éditeur) ou texte CSS (#ffaa00, orange…)
   const cfgColor = (v) => (Array.isArray(v) && v.length === 3 ? `rgb(${v.map((x) => Math.round(Number(x) || 0)).join(',')})` :
@@ -614,6 +634,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       this._c = { show_status: true, show_controls: true, show_brightness: true, show_power: true, show_energy: true, show_button_labels: true, follow_light_color: true, ...c };
       // même règle que les cartes de base : tiles_position l'emporte (attribut illus-pos, voir applianceSize) ; compact garde sa propre disposition
       this._side = this.hasAttribute('illus-pos') && this._c.compact !== true;
+      this._sbOut = this._side || this._c.slider_position === 'below';
       this._built = false; this._lastLc = null;
       if (this._hass) this._render();
     }
@@ -645,9 +666,9 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         <div class="head"><div class="title" id="lttitle"></div><div class="badge" id="ltbadge"></div></div>
         <div class="stage${img && this._c.image_background !== true ? ' ph' : this.kind === 'ceiling_spot' ? ' ceil' : ''}">${img ? `<div class="uph${pair ? ' pair' : ''}${hue ? ' hue' : ''}${hue && hue.ar ? ' wide' : ''}"><div class="glow"></div>${hue ? '<div class="hw' + (hue.fil ? ' fil' : '') + (hue.ar ? ' wide' : '') + '" style="--m:url(' + hue.mask + ')' + (hue.ar ? ';--ar:' + hue.ar : '') + (hue.fil ? ';--f:url(' + hue.fil + ');--h:url(' + hue.halo + ')' : '') + '"><div class="hb"><i></i></div>' : ''}<img class="off" draggable="false" src="${esc(img)}" alt="${esc(this._c.name || this._t(this.kind))}">${hue ? '<div class="hl"></div><div class="hg"></div>' + (hue.fil ? '<div class="hh"></div><div class="hf"></div>' : '') + '</div>' : ''}${pair ? `<img class="on" draggable="false" src="${esc(imgOn || cfgImg || imgOff)}" alt="">` : ''}</div>` : ring ? RK.svg(this._c.name || this._t(this.kind), ring, this._c.finish) : `<svg viewBox="0 0 200 180" role="img" aria-label="${esc(this._c.name || this._t(this.kind))}">${DEFS}${lamp ? hueLamp(lamp) : SVGS[this.kind](this._c)}</svg>`}<div class="sb" id="ltsb"><input class="bs" id="ltbs" type="range" min="0" max="100" step="1"><span class="sv" id="ltsv"></span></div></div>
         <div class="ctl" id="ltctl">
-          <button data-a="on"><ha-icon icon="mdi:lightbulb-on"></ha-icon><span></span></button>
+          ${this._c.power_toggle === true ? '<button data-a="toggle"><ha-icon icon="mdi:power"></ha-icon><span></span></button>' : '<button data-a="on"><ha-icon icon="mdi:lightbulb-on"></ha-icon><span></span></button>'}
           <button data-a="color" class="hide"><ha-icon icon="mdi:palette"></ha-icon><span></span></button>
-          <button data-a="off"><ha-icon icon="mdi:lightbulb-off-outline"></ha-icon><span></span></button>
+          ${this._c.power_toggle === true ? '' : '<button data-a="off"><ha-icon icon="mdi:lightbulb-off-outline"></ha-icon><span></span></button>'}
         </div>
         <div class="pal" id="ltpal"></div>
         <div class="tiles">${[['brightness', 'mdi:brightness-6'], ['effect', 'mdi:auto-fix'], ['power', 'mdi:flash'], ['energy', 'mdi:lightning-bolt-circle']].map(([k, ic]) =>
@@ -656,7 +677,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       // illustration : tap_action / hold_action (appui long 0,5 s) ; par défaut, la fiche de l'entité
       const nobg = this._c.illustration_background === 'none' || this._c.illustration_transparent === true;
       root.querySelector('.stage').classList.toggle('nobg', nobg);
-      if (this._side) { const sb = root.getElementById('ltsb'), i = document.createElement('ha-icon'); i.setAttribute('icon', 'mdi:brightness-6'); sb.prepend(i); root.getElementById('ltctl').after(sb); }
+      root.querySelector('.stage').classList.toggle('bleed', (nobg || root.querySelector('.stage').classList.contains('ph')) && !['pool_spot', 'ceiling_spot'].includes(this.kind));
+      if (this._sbOut) { const sb = root.getElementById('ltsb'), i = document.createElement('ha-icon'); i.setAttribute('icon', 'mdi:brightness-6'); sb.prepend(i); (this._side ? root.getElementById('ltctl') : root.querySelector('.stage')).after(sb); }
       const stage = root.querySelector('.stage'), stop = () => clearTimeout(this._holdTimer);
       // le curseur ne déclenche ni tap_action ni hold_action de la scène
       for (const ev of ['click', 'pointerdown']) root.getElementById('ltsb').addEventListener(ev, (e) => e.stopPropagation());
@@ -678,7 +700,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         const [kind, v] = b.dataset.sw.split(':'), data = { entity_id: this._lt() };
         if (kind === 'k') data.color_temp_kelvin = Number(v); else data.rgb_color = v.split(',').map(Number);
         this._hass.callService('light', 'turn_on', data);
-        this._palOpen = false; this._render();
+        // la palette reste ouverte pour essayer plusieurs couleurs ; seul le bouton Couleur la ferme (#1150)
       });
       root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => {
         const k = el.dataset.k; this._more(k === 'brightness' || k === 'effect' ? this._lt() : this._c[`entity_${k}`]);
@@ -720,6 +742,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 
     _action(a) {
       const c = this._c, h = this._hass; if (!h || !c.entity) return;
+      if (a === 'toggle') a = this._lit ? 'off' : 'on'; // bouton unique (power_toggle) : l'inverse de l'état affiché
       const d = c.entity.split('.')[0];
       if (a === 'color' && c.color_palette === true) { this._palOpen = !this._palOpen; this._render(); return; } // ouvre ou ferme la palette
       if (a === 'color') {
@@ -767,7 +790,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const briReal = la.brightness != null && isFinite(Number(la.brightness)) ? Number(la.brightness) / 255 : 1;
       const bri = Math.max(0.15, briReal);
       const cycle = (this.kind === 'color_bulb' || this.kind === 'pool_spot') && st === 'on' && (c.color_cycle === true || /loop|rainbow|cycle|colou?r/i.test(String(la.effect || '')));
-      card.className = `${st}${cycle ? ' cycle' : ''} ${c.animations === false ? 'noanim' : ''}${c.compact === true ? ' compact' : ''}${this._side ? ' side' : ''}`;
+      card.className = `${st}${cycle ? ' cycle' : ''} ${c.animations === false ? 'noanim' : ''}${c.compact === true ? ' compact' : ''}${this._side ? ' side' : ''}${this._sbOut ? ' sbx' : ''}`;
       if (this._ring) {
         const mv = this._st(c.entity_motion), seen = !!mv && /^(on|detected|true)$/i.test(String(mv.state));
         card.classList.toggle('moving', seen); card.classList.toggle('unknown', raw === 'unknown');
@@ -793,10 +816,10 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const d = (c.entity || '').split('.')[0];
       const ctl = r.getElementById('ltctl');
       ctl.classList.toggle('hide', c.show_controls === false || !['light', 'switch', 'input_boolean'].includes(d));
-      card.classList.toggle('noctl', ctl.classList.contains('hide'));
+      this._lit = st === 'on';
       ctl.querySelectorAll('button').forEach((b) => {
         const k = b.dataset.a;
-        const txt = this._l(k === 'on' ? 'turn_on' : k === 'off' ? 'turn_off' : 'color');
+        const txt = k === 'toggle' ? this._t(st === 'on' ? 'on' : 'off') : this._l(k === 'on' ? 'turn_on' : k === 'off' ? 'turn_off' : 'color');
         const span = b.querySelector('span');
         span.textContent = txt;
         // icônes seules : libellé masqué, conservé en tooltip / accessibilité
@@ -805,14 +828,18 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         b.classList.toggle('ico', icoOnly);
         b.title = icoOnly ? txt : '';
         if (icoOnly) b.setAttribute('aria-label', txt); else b.removeAttribute('aria-label');
-        b.classList.toggle('sel', k === 'on' ? st === 'on' && !cycle : k === 'off' ? st !== 'on' : cycle);
+        if (k === 'toggle') { b.setAttribute('aria-pressed', String(st === 'on')); b.setAttribute('aria-label', this._l('turn_on')); b.disabled = st === 'unavailable'; }
+        b.classList.toggle('sel', k === 'toggle' ? st === 'on' : k === 'on' ? st === 'on' && !cycle : k === 'off' ? st !== 'on' : cycle);
         if (k === 'color') {
           const m = modesOf(la), can = m.some((x) => ['hs', 'xy', 'rgb', 'rgbw', 'rgbww', 'color_temp'].includes(x)) || la.min_color_temp_kelvin != null;
           // bouton Couleur : ampoule couleur (défilement des teintes) ou, avec color_palette, toute lumière qui gère la couleur / le blanc réglable
           b.classList.toggle('hide', dl !== 'light' || !(c.color_palette === true ? can : (this.kind === 'color_bulb' || this.kind === 'pool_spot')));
           if (c.color_palette === true) b.classList.toggle('sel', !!this._palOpen);
-        }
+        } else b.classList.toggle('hide', c.show_power_buttons === false); // marche / arrêt cachés : on touche le dessin (tap_action: toggle)
       });
+      // plus aucun bouton visible : la rangée disparaît aussi
+      if (![...ctl.querySelectorAll('button')].some((b) => !b.classList.contains('hide'))) ctl.classList.add('hide');
+      card.classList.toggle('noctl', ctl.classList.contains('hide'));
 
       // palette de couleurs (option color_palette) : seulement pour une entité light qui gère la couleur ou le blanc réglable
       const pal = r.getElementById('ltpal');
@@ -823,10 +850,13 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         const list = presetsOf(c);
         const lo = Number(la.min_color_temp_kelvin) || 2000, hi = Number(la.max_color_temp_kelvin) || 6500;
         const WHITES = [[Math.max(lo, 2700), 'warm', 'rgb(255,167,87)'], [Math.min(Math.max(lo, 4000), hi), 'neutral', 'rgb(255,228,206)'], [Math.min(hi, 6500), 'cold', 'rgb(206,224,255)']];
-        const html = (ctOk ? WHITES.map(([k, n, col]) => `<button type="button" style="--sw:${col}" data-sw="k:${k}" title="${esc(this._l('white_' + n))}" aria-label="${esc(this._l('white_' + n))}"></button>`).join('') : '')
-          + (ctOk && rgbOk ? '<span class="sep"></span>' : '')
-          + (rgbOk ? list.map((rgb) => `<button type="button" style="--sw:rgb(${rgb.join(',')})" data-sw="c:${rgb.join(',')}" aria-label="rgb(${rgb.join(',')})"></button>`).join('') : '');
+        const grp = (h) => (h ? `<div class="pg">${h}</div>` : '');
+        const html = grp(ctOk ? WHITES.map(([k, n, col]) => `<button type="button" style="--sw:${col}" data-sw="k:${k}" title="${esc(this._l('white_' + n))}" aria-label="${esc(this._l('white_' + n))}"></button>`).join('') : '')
+          + grp(rgbOk ? list.map((rgb) => `<button type="button" style="--sw:rgb(${rgb.join(',')})" data-sw="c:${rgb.join(',')}" aria-label="rgb(${rgb.join(',')})"></button>`).join('') : '');
         if (pal.dataset.h !== html) { pal.innerHTML = html; pal.dataset.h = html; }
+        const cur = st === 'on' ? currentSwatch(la, ctOk ? WHITES.map((w) => w[0]) : [], rgbOk ? list : []) : '';
+        let done = false; // une seule pastille entourée, même si une couleur est en double
+        pal.querySelectorAll('button').forEach((b) => { const on = !done && b.dataset.sw === cur; done = done || on; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', String(on)); });
       }
       const energy = this._num(c.entity_energy);
       // curseur : option brightness_slider (par défaut sur les spots encastrés), entité light réglable en intensité
@@ -845,7 +875,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const bs = r.getElementById('ltbs');
       const pos = ['left', 'right'].includes(c.slider_position) ? c.slider_position : 'bottom'; // emplacement : sous l'ampoule (défaut), à gauche ou à droite
       const stg = r.querySelector('.stage');
-      stg.classList.toggle('hasbs', slider && !this._side); card.classList.toggle('bson', slider && this._side); stg.classList.toggle('sbl', pos === 'left'); stg.classList.toggle('sbr', pos === 'right');
+      stg.classList.toggle('hasbs', slider && !this._sbOut); card.classList.toggle('bson', slider && this._sbOut); stg.classList.toggle('sbl', pos === 'left'); stg.classList.toggle('sbr', pos === 'right');
       r.getElementById('ltsb').classList.toggle('dim', st !== 'on');
       if (slider && !this._sliding) { bs.value = String(pct); r.getElementById('ltsv').textContent = `${pct} %`; }
       bs.setAttribute('aria-label', this._l('brightness'));
@@ -928,11 +958,12 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         { name: 'tap_action', selector: { ui_action: { actions: ['more-info', 'toggle', 'navigate', 'url', 'perform-action', 'none'] } } },
         { name: 'hold_action', selector: { ui_action: { actions: ['more-info', 'toggle', 'navigate', 'url', 'perform-action', 'none'] } } },
         { name: 'confirm_action', selector: { boolean: {} } }, { name: 'confirm_text', selector: { text: {} } },
-        { name: 'slider_position', default: 'bottom', selector: { select: { mode: 'dropdown', options: ['bottom', 'left', 'right'].map((value) => ({ value, label: T[window.applianceLang(T, this._c, this._hass)][`slider_${value}`] ?? T.en[`slider_${value}`] })) } } },
+        { name: 'slider_position', default: 'bottom', selector: { select: { mode: 'dropdown', options: ['bottom', 'below', 'left', 'right'].map((value) => ({ value, label: T[window.applianceLang(T, this._c, this._hass)][`slider_${value}`] ?? T.en[`slider_${value}`] })) } } },
         { name: 'color', selector: { color_rgb: {} } },
         { type: 'grid', name: '', schema: [
           bool('follow_light_color'),
           bool('color_palette', false),
+          bool('power_toggle', false),
           bool('brightness_slider', this.kind === 'ceiling_spot'),
           ...(['color_bulb', 'pool_spot'].includes(this.kind) ? [bool('color_cycle', false)] : []),
           ...(this.kind === 'christmas_tree' ? [bool('multicolor')] : []),
@@ -942,7 +973,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         ...(this.kind === 'ceiling_spot' ? [{ name: 'spot_count', default: 1, selector: { number: { min: 1, max: 4, step: 1, mode: 'slider' } } }] : []),
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [
-          bool('show_status'), bool('compact', false), bool('show_controls'), bool('show_button_labels'), bool('show_brightness'), bool('show_effect', false), bool('show_power'), bool('show_energy'), bool('animations'),
+          bool('show_status'), bool('compact', false), bool('show_controls'), bool('show_power_buttons'), bool('show_button_labels'), bool('show_brightness'), bool('show_effect', false), bool('show_power'), bool('show_energy'), bool('animations'),
         ] },
       ];
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);

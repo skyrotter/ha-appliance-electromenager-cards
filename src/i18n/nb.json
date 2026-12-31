@@ -2118,7 +2118,9 @@
     "finish_nickel": "Satinert nikkel",
     "finish_steel": "Satinert rustfritt stål",
     "finish_bronze": "Mørk bronse",
-    "window_model": "Vindus- eller dørmodell"
+    "window_model": "Vindus- eller dørmodell",
+    "power_toggle": "Én av/på-knapp",
+    "show_power_buttons": "Vis av/på-knappene"
   },
   "light": {
     "white_warm": "Varmhvit",
@@ -2150,7 +2152,8 @@
     "slider_left": "Til venstre",
     "slider_right": "Til høyre",
     "effect": "Effekt",
-    "none": "Ingen"
+    "none": "Ingen",
+    "slider_below": "Under tegningen, full bredde"
   },
   "shutter": {
     "sliding_curtain": "Skyvegardiner",

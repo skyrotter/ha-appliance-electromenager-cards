@@ -2118,7 +2118,9 @@
     "finish_nickel": "Satineret nikkel",
     "finish_steel": "Satineret rustfrit stål",
     "finish_bronze": "Mørk bronze",
-    "window_model": "Vindues- eller dørmodel"
+    "window_model": "Vindues- eller dørmodel",
+    "power_toggle": "Én tænd/sluk-knap",
+    "show_power_buttons": "Vis tænd/sluk-knapperne"
   },
   "light": {
     "white_warm": "Varm hvid",
@@ -2150,7 +2152,8 @@
     "slider_left": "Til venstre",
     "slider_right": "Til højre",
     "effect": "Effekt",
-    "none": "Ingen"
+    "none": "Ingen",
+    "slider_below": "Under tegningen, fuld bredde"
   },
   "shutter": {
     "sliding_curtain": "Skydegardiner",
