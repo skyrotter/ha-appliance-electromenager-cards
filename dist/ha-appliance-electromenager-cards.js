@@ -7012,6 +7012,8 @@ const OFF_STATES = ["off", "power_off", "idle", "inactive", "false", "standby", 
   // español
   "apagado", "apagar", "espera", "en espera", "reposo", "parado", "pausar", "pausa por retirada de cesta", "precalentamiento en pausa"];
 const DONE_STATES = ["finished", "finish", "done", "end", "ended", "complete", "completed", "termine", "terminé", "fin", "cycle_finished", "completado", "terminado", "finalizado"];
+// WashData (#1153), lave-linge, sèche-linge et lave-vaisselle seulement : cycle fini mais porte pas encore ouverte (« clean »), et états où la machine ne tourne pas
+const WD_DONE = ["clean"], WD_STOPPED = ["interrupted", "force_stopped", "delay_wait", "user_paused"];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const num = (st) => {
   if (!st || BAD.includes(String(st.state).toLowerCase())) return null;
@@ -8426,6 +8428,8 @@ ApplianceCardBase.prototype._compute = function () {
     if (lg) { base = lg.st || "running"; if (base === "error") m.alerts.push("error"); }
     // LG ThinQ dryer, dishwasher: "initial" (switched on, nothing started), "reserved" (delayed start) and "error" are not a running cycle
     else if (noneIdle && /^(none|initial|reserved|error|frozen_prevent_(initial|pause))$/.test(s)) { base = "idle"; if (s === "error") m.alerts.push("error"); }
+    else if (noneIdle && WD_DONE.includes(s)) base = "finished";
+    else if (noneIdle && WD_STOPPED.includes(s)) base = "idle";
     else if (BAD.includes(s)) base = null;
     else if (DONE_STATES.includes(s)) base = "finished";
     else if (OFF_STATES.includes(s)) {
@@ -9912,7 +9916,7 @@ ApplianceCardBase.prototype._render = function (m) {
   const unknown = kind === "printer_3d" && m.status === "unavailable" && !!m.main && String(m.main.state).toLowerCase() === "unknown" && !!this.shadowRoot.querySelector(".pd-unk");
   // LG drawings of the washer: no sensor says whether laundry is in the drum, so it is worked out from the cycle and from unload_entity
   const lgPic = ["washer", "washer_dryer", "dryer"].includes(kind) && /^lg/i.test(String(c.model || ""));
-  const drumEmpty = (kind === "washer" || lgPic) && !unload && (["off", "idle", "standby", "unavailable"].includes(m.status) || /wm-frost/.test(m.wmCls)) && !/^paus/i.test(m.main ? m.main.state : "");
+  const drumEmpty = (kind === "washer" || lgPic) && !unload && (["off", "idle", "standby", "unavailable"].includes(m.status) || /wm-frost/.test(m.wmCls)) && !/^paus/i.test(m.main ? m.main.state : "") && !WD_STOPPED.includes(String(m.main ? m.main.state : "").toLowerCase());
   $("wrap").className = [
     "wrap", c.layout === "split" ? "layout-split" : "", `k-${kind}`, `st-${m.status}`, m.status === "self_test" ? "st-heating" : "", unknown ? "is-unknown" : "", `accent-${m.accent || this._def.accent}`,
     active ? "active" : "", kind === "generic" && c.dim_when_off === false ? "no-dim" : "", m.dual ? "dual" : "", m.bk ? "has-bk" : "", m.active2 ? "active2" : "", m.phase ? `ph-${m.phase}` : "",

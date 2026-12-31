@@ -147,6 +147,8 @@ ApplianceCardBase.prototype._compute = function () {
     if (lg) { base = lg.st || "running"; if (base === "error") m.alerts.push("error"); }
     // LG ThinQ dryer, dishwasher: "initial" (switched on, nothing started), "reserved" (delayed start) and "error" are not a running cycle
     else if (noneIdle && /^(none|initial|reserved|error|frozen_prevent_(initial|pause))$/.test(s)) { base = "idle"; if (s === "error") m.alerts.push("error"); }
+    else if (noneIdle && WD_DONE.includes(s)) base = "finished";
+    else if (noneIdle && WD_STOPPED.includes(s)) base = "idle";
     else if (BAD.includes(s)) base = null;
     else if (DONE_STATES.includes(s)) base = "finished";
     else if (OFF_STATES.includes(s)) {
