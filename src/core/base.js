@@ -364,12 +364,18 @@ class ApplianceCardBase extends HTMLElement {
     this._confirmUntil = 0;
   }
 
-  // Le consentement porte sur les mêmes prises dans le même état.
+  // Une prise « unknown » peut rester ainsi jusqu'à sa première commande.
+  _switchTargets(sw) {
+    return (sw.outlets || [sw.id]).filter(id => {
+      const entity = this._hass.states[id];
+      return entity && String(entity.state).trim().toLowerCase() !== "unavailable";
+    });
+  }
+
+  // Le consentement porte sur les mêmes prises disponibles dans le même état.
   _switchKey(sw) {
-    const targets = sw.outlets || [sw.id];
-    const pairs = targets.map(id => [id, this._hass.states[id]?.state]);
-    if (pairs.some(([, state]) => !state || BAD.includes(String(state).trim().toLowerCase()))) return null;
-    return JSON.stringify(pairs);
+    const targets = this._switchTargets(sw);
+    return targets.length ? JSON.stringify(targets.map(id => [id, this._hass.states[id].state])) : null;
   }
 
   _arming(sw) {
@@ -398,7 +404,7 @@ class ApplianceCardBase extends HTMLElement {
       return;
     }
     this._clearConfirmation();
-    if (sw.outlets) { hass.callService("homeassistant", sw.on ? "turn_off" : "turn_on", { entity_id: sw.outlets }); return; }
+    if (sw.outlets) { hass.callService("homeassistant", sw.on ? "turn_off" : "turn_on", { entity_id: this._switchTargets(sw) }); return; }
     const dom = domainOf(sw.id);
     hass.callService(["switch", "input_boolean", "light", "fan", "humidifier"].includes(dom) ? dom : "homeassistant", "toggle", { entity_id: sw.id });
   }

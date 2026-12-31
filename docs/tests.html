@@ -3698,6 +3698,34 @@ for (const locale of ['pt','pt-BR']) {
 }
 // State loss, recovery and guarded commands
 {
+ const strip=card('power-strip',{outlets:['switch.a','switch.b','switch.missing'],confirm_off:'always'},[mk('switch.a','on'),mk('switch.b','off')]);
+ const button=()=>strip.sr.querySelector('.toggle');
+ const feed=(a,b)=>{const h=hassOf([mk('switch.a',a),mk('switch.b',b)]);strip.el.hass=h;return h.calls;};
+ button().click();
+ const mixed=feed('on','unavailable');
+ button()?.click();
+ ok('strip: changed outlets need fresh confirmation',!strip.h.calls.length&&!mixed.length);
+ button()?.click();
+ ok('strip: only available outlets switch off',JSON.stringify(mixed)==='[["homeassistant","turn_off",{"entity_id":["switch.a"]}]]',JSON.stringify(mixed));
+ const none=feed('unavailable','unavailable');
+ button()?.click();
+ ok('strip: no available outlet disables the button',(!button()||button().disabled)&&!none.length);
+ const recovered=feed('unavailable','unknown');
+ button()?.click();
+ ok('strip: unknown outlet can switch on',JSON.stringify(recovered)==='[["homeassistant","turn_on",{"entity_id":["switch.b"]}]]',JSON.stringify(recovered));
+ strip.el.remove();
+}
+{
+ const plug=card('smart-plug',{switch:'switch.new'},[mk('switch.new','unknown')]);
+ const button=()=>plug.sr.querySelector('#actions button');
+ button()?.click();
+ ok('plug: unknown switch accepts its first toggle',JSON.stringify(plug.h.calls)==='[["switch","toggle",{"entity_id":"switch.new"}]]',JSON.stringify(plug.h.calls));
+ const missing=hassOf([]);plug.el.hass=missing;
+ button()?.click();
+ ok('plug: missing switch cannot toggle',(!button()||button().disabled)&&!missing.calls.length);
+ plug.el.remove();
+}
+{
  const cfg = id => ({switch:id,confirm_always:true,animations:false});
  const plug = card('smart-plug',cfg('switch.a'),[mk('switch.a','on'),mk('switch.b','on')]);
  const toggle = () => plug.sr.querySelector('#actions button');

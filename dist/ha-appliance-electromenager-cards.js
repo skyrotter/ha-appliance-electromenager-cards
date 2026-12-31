@@ -7596,12 +7596,18 @@ class ApplianceCardBase extends HTMLElement {
     this._confirmUntil = 0;
   }
 
-  // Le consentement porte sur les mêmes prises dans le même état.
+  // Une prise « unknown » peut rester ainsi jusqu'à sa première commande.
+  _switchTargets(sw) {
+    return (sw.outlets || [sw.id]).filter(id => {
+      const entity = this._hass.states[id];
+      return entity && String(entity.state).trim().toLowerCase() !== "unavailable";
+    });
+  }
+
+  // Le consentement porte sur les mêmes prises disponibles dans le même état.
   _switchKey(sw) {
-    const targets = sw.outlets || [sw.id];
-    const pairs = targets.map(id => [id, this._hass.states[id]?.state]);
-    if (pairs.some(([, state]) => !state || BAD.includes(String(state).trim().toLowerCase()))) return null;
-    return JSON.stringify(pairs);
+    const targets = this._switchTargets(sw);
+    return targets.length ? JSON.stringify(targets.map(id => [id, this._hass.states[id].state])) : null;
   }
 
   _arming(sw) {
@@ -7630,7 +7636,7 @@ class ApplianceCardBase extends HTMLElement {
       return;
     }
     this._clearConfirmation();
-    if (sw.outlets) { hass.callService("homeassistant", sw.on ? "turn_off" : "turn_on", { entity_id: sw.outlets }); return; }
+    if (sw.outlets) { hass.callService("homeassistant", sw.on ? "turn_off" : "turn_on", { entity_id: this._switchTargets(sw) }); return; }
     const dom = domainOf(sw.id);
     hass.callService(["switch", "input_boolean", "light", "fan", "humidifier"].includes(dom) ? dom : "homeassistant", "toggle", { entity_id: sw.id });
   }
@@ -10307,7 +10313,7 @@ ApplianceCardBase.prototype._render = function (m) {
     || (kind === "garland" && domainOf(c.entity) === "light" ? c.entity : null);
   this._sw = null;
   // multiprise sans switch global : le bouton marche / arrêt pilote toutes les prises (une allumée → tout couper, sinon tout allumer)
-  const outIds = kind === "power_strip" && !swId && Array.isArray(c.outlets) ? c.outlets.filter((i) => typeof i === "string" && i && hass.states[i]) : [];
+  const outIds = kind === "power_strip" && !swId && Array.isArray(c.outlets) ? c.outlets.filter((i) => typeof i === "string" && i) : [];
   if (outIds.length) {
     const on = outIds.some((i) => isOn(hass.states[i]));
     this._sw = { id: null, outlets: outIds, on, guarded: (c.confirm_always === true || c.confirm_off === "always") && on };
