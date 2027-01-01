@@ -386,6 +386,8 @@
     "f_progress": "Sensore avanzamento (%)",
     "f_program": "Sensore programma / fase",
     "f_phase": "Sensore della fase del ciclo",
+    "f_door_left": "Sensore porta sinistra",
+    "f_door_right": "Sensore porta destra",
     "f_door": "Sensore sportello",
     "f_switch": "Interruttore da comandare (opzionale)",
     "f_threshold": "Soglia di funzionamento (W)",

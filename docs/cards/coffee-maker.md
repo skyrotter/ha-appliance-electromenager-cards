@@ -57,3 +57,5 @@ On the microwave card, `model: samsung_ms23f301tak` shows the Samsung MS23F301TA
 
 
 [← All cards](../../README.md#the-cards)
+
+**Bosch**: [connected UK built-in coffee maker models and Home Connect reports](bosch-uk-coffee.md).

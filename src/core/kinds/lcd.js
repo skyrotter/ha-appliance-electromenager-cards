@@ -4,6 +4,17 @@ ApplianceCardBase.prototype._lcdText = function (m) {
   // lcd_value : « current » affiche la température actuelle plutôt que la consigne (radiateur, sèche-serviettes, clim)
   const lcdT = () => (c.lcd_value === "current" ? m.tempVal ?? m.targetVal : m.targetVal ?? m.tempVal);
   const active = ["screen_open", "screen_opening", "screen_closing", "lift_down", "lift_lowering", "lift_raising", "lift_partial", "iron_heating", "iron_ready", "steaming", "grilling", "grill_ready", "fryer_heating", "fryer_ready", "running", "heating", "preheating", "cooling", "ignition", "filtering", "dosing", "in_use", "printing", "scanning", "producing", "low", "speed1", "speed2", "cooking", "brewing", "keep_warm", "screen_on", "online", "ac_dry", "ac_fan", "defrost", "pouring", "playing", "muted", "fan_1", "fan_2", "fan_3", "charging", "drying", "boiling", "toasting", "powered", "lit", "wv_cleaning", "wv_selfclean", "wv_drying", "ps_gaming", "mixing", "turbo", "self_test"].includes(m.status);
+  if(m.boschDwReport){
+    if(m.status==="unavailable")return "--";
+    if(m.status==="off")return "OFF";
+    if(m.status==="error")return "ERR";
+    if(m.status==="attention")return "!";
+    if(m.status==="finished")return "DONE";
+    if(m.status==="paused")return "PAUS";
+    if(m.status==="idle")return m.boschDwRaw==="delayedstart"?"WAIT":m.boschDwRaw==="aborting"?"STOP":"RDY";
+    if(m.status==="running")return m.remaining>0?lcdDuration(m.remaining):"RUN";
+    return "ON";
+  }
   if (m.air) return m.air.lcd;
   if (m.status === "unavailable") return "- - -";
   if (m.kit) return this._lgKitchenLcd(m);
@@ -63,6 +74,19 @@ ApplianceCardBase.prototype._lcdText = function (m) {
     return fmtClock(hass, new Date());
   }
   if (kind === "oven") {
+    if(m.boschReport){
+      if(m.status==="off")return "OFF";
+      if(m.status==="idle"&&m.boschRaw==="delayedstart")return "WAIT";
+      if(m.status==="idle"&&m.boschRaw==="aborting")return "STOP";
+      if(m.status==="paused")return "PAUSE";
+      if(m.status==="finished")return "DONE";
+      if(m.status==="error")return "ERR";
+      if(m.status==="attention")return "!";
+      if(m.status==="idle")return "READY";
+      if(active&&m.tempVal!=null)return `${Math.round(m.tempVal)}°`;
+      if(active&&m.remaining!=null&&m.remaining>0)return lcdDuration(m.remaining);
+      return m.status==="running"?"RUN":m.status==="heating"||m.status==="preheating"?"HEAT":"ON";
+    }
     if (active && m.tempVal != null) return `${Math.round(m.tempVal)}°`;
     if (active) return m.remaining ? lcdDuration(m.remaining) : "ON";
     return fmtClock(hass, new Date());
@@ -100,6 +124,7 @@ ApplianceCardBase.prototype._lcdText = function (m) {
   }
   if (kind === "air_purifier") return m.pm != null ? `PM ${Math.round(m.pm)}` : m.status === "off" ? "OFF" : "PM --";
   if (kind === "coffee_maker") {
+    if(m.boschCf){if(m.status==="running")return "RUN";if(m.status==="error")return "ERR";if(m.status==="attention")return "!";if(m.status==="paused")return "PAUS";if(m.status==="finished")return "DONE";if(m.status==="off")return "OFF";if(m.status==="ready")return "RDY";if(m.status==="idle")return m.boschCfRaw==="delayedstart"?"WAIT":m.boschCfRaw==="aborting"?"STOP":"IDLE";return "ON";}
     if (m.status === "brewing") return tr(hass, "lcd_brewing");
     if (m.status === "ready") return tr(hass, "lcd_ready");
     if (m.status === "off") return "OFF";

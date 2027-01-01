@@ -386,6 +386,8 @@
     "f_progress": "Förloppssensor (%)",
     "f_program": "Sensor för program/fas",
     "f_phase": "Sensor för programfas",
+    "f_door_left": "Vänster dörrsensor",
+    "f_door_right": "Höger dörrsensor",
     "f_door": "Dörrsensor",
     "f_switch": "Switch att växla (valfri)",
     "f_threshold": "Tröskel för pågående (W)",

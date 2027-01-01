@@ -50,3 +50,5 @@ max_temperature_2: 12
 **LG**: `model` draws the LG fridges, kimchi fridges and wine cellars, with every state of LG ThinQ: see [LG kitchen range](lg-kitchen.md).
 
 [← All cards](../../README.md#the-cards)
+
+**Bosch**: [connected UK refrigerator and fridge-freezer fronts, real target/measurement and door semantics](bosch-uk-cooling.md).

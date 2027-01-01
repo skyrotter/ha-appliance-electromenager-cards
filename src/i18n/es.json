@@ -386,6 +386,8 @@
     "f_progress": "Sensor de progreso (%)",
     "f_program": "Sensor de programa / fase",
     "f_phase": "Sensor de fase del ciclo",
+    "f_door_left": "Sensor de puerta izquierda",
+    "f_door_right": "Sensor de puerta derecha",
     "f_door": "Sensor de puerta",
     "f_switch": "Interruptor a accionar (opcional)",
     "f_threshold": "Umbral de funcionamiento (W)",

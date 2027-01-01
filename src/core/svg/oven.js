@@ -1,5 +1,51 @@
 // Four encastré simple, de face. Les vues de côté et double conservent leur géométrie.
+// Bosch Series 8 UK, OEM-confirmed Home Connect models. Compact vs full size and
+// TFT / Plus / Pro geometry follow the manufacturer front photographs. Shared
+// physical fronts intentionally share geometry, not a guessed extra control.
+const BOSCH_OVENS = Object.freeze({
+  bosch_hbg7341b1b:['HBG7341B1B',false,'tft'], bosch_hbg7741b1b:['HBG7741B1B',false,'tft'],
+  bosch_hbg7764b1b:['HBG7764B1B',false,'plus'], bosch_hbg7784b1:['HBG7784B1',false,'pro'],
+  bosch_hmg7764b1b:['HMG7764B1B',false,'plus'], bosch_hrg7764b1b:['HRG7764B1B',false,'plus'],
+  bosch_hsg7364b1b:['HSG7364B1B',false,'plus'], bosch_hsg7584b1:['HSG7584B1',false,'pro'],
+  bosch_cmg7241b1b:['CMG7241B1B',true,'tft'], bosch_cmg7361b1b:['CMG7361B1B',true,'plus'],
+  bosch_cmg7761b1b:['CMG7761B1B',true,'plus'], bosch_cmg778nb1:['CMG778NB1',true,'pro'],
+  bosch_csg7361b1:['CSG7361B1',true,'plus'], bosch_csg7584b1:['CSG7584B1',true,'pro'],
+});
+const boschOvenFront = model => {
+  const [sku,compact,panel] = BOSCH_OVENS[model], top=compact?32:19, bottom=compact?113:123;
+  const h=bottom-top, doorTop=top+20, grip=top+24, winTop=top+33,winH=compact?29:48, mid=winTop+winH/2;
+  const screenW=panel==='pro'?31:panel==='plus'?16:11, screenH=panel==='pro'?11:screenW;
+  return `<defs>
+    ${DEFS}
+    <linearGradient id="ID-bo-frame" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#111215"/><stop offset=".35" stop-color="#343539"/><stop offset=".65" stop-color="#202124"/><stop offset="1" stop-color="#0c0d10"/></linearGradient>
+    <linearGradient id="ID-bo-glass" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#08090b"/><stop offset=".3" stop-color="#212226"/><stop offset=".72" stop-color="#1b1c20"/><stop offset="1" stop-color="#08090a"/></linearGradient>
+    <linearGradient id="ID-bo-handle" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#55565a"/><stop offset=".25" stop-color="#e0e0d9"/><stop offset=".55" stop-color="#b7b6ad"/><stop offset="1" stop-color="#333438"/></linearGradient>
+    <pattern id="ID-bo-mesh" width="1.4" height="1.4" patternUnits="userSpaceOnUse"><circle cx=".7" cy=".7" r=".26" fill="#050607" opacity=".44"/></pattern>
+  </defs><g class="built-in bosch-oven" data-model="${model}" data-panel="${panel}" data-housing="${compact?'compact':'full'}" role="img" aria-label="Bosch ${sku}">
+    <ellipse cx="60" cy="${bottom+2}" rx="52" ry="4" fill="url(#ID-shadow)"/>
+    <rect x="8" y="${top}" width="104" height="${h}" rx=".55" fill="url(#ID-bo-frame)" stroke="#050607" stroke-width=".65"/>
+    <rect x="10" y="${doorTop}" width="100" height="${h-20}" fill="#111214"/>
+    <rect x="21" y="${winTop-2}" width="78" height="${winH+7}" rx="1" fill="#171b21" stroke="#595b60" stroke-width=".7"/>
+    <g class="bo-cavity" stroke="#55595f" fill="none"><circle cx="60" cy="${mid}" r="${compact?8:12}"/><circle cx="60" cy="${mid}" r="${compact?5:9}"/>${Array.from({length:8},(_,i)=>`<path d="M60 ${mid}q4 -3 2 -6" transform="rotate(${i*45} 60 ${mid})"/>`).join('')}<path d="M25 ${winTop+winH-5}H95M25 ${winTop+winH-3}H95M24 ${mid+4}h9m54 0h9"/></g>
+    <rect class="ilight" x="22" y="${winTop}" width="76" height="${winH}" fill="url(#ID-warm)" opacity="0"/>
+    <path class="element" d="M26 ${winTop+4}h6l4-2 5 2 5-2 5 2 5-2 5 2 5-2 5 2 5-2 5 2 5-2 4 2h5"/>
+    <g class="haze"><path d="M42 ${mid+12}q-4-5 0-10t0-10M78 ${mid+12}q-4-5 0-10t0-10"/></g>
+    <g class="bo-door" style="--bo-hinge:${bottom}px">
+      <path d="M8 ${doorTop}H112V${bottom}H8ZM21 ${winTop}H99V${winTop+winH}H21Z" fill-rule="evenodd" fill="url(#ID-bo-glass)"/>
+      <rect x="21" y="${winTop}" width="78" height="${winH}" fill="url(#ID-bo-mesh)"/><path d="M21 ${winTop}H60L21 ${winTop+winH-4}Z" fill="#fff" opacity=".035"/>
+      <path d="M12 ${grip+1}h96" stroke="#020305" stroke-width="3.6"/><rect x="12" y="${grip}" width="96" height="2.8" rx="1" fill="url(#ID-bo-handle)"/>
+      <text x="60" y="${grip+1.9}" font-size="2" text-anchor="middle" font-family="Arial" font-weight="bold" fill="#59595c">BOSCH</text>
+    </g>
+    <rect x="8" y="${top}" width="104" height="20" fill="url(#ID-bo-frame)"/><path d="M19 ${doorTop-1}H101" stroke="#050607" stroke-width="1.5"/>
+    ${panel==='pro'?`<rect x="${60-screenW/2}" y="${top+3}" width="${screenW}" height="${screenH}" rx=".9" fill="#08090b" stroke="#43444a" stroke-width=".55"/><circle cx="49" cy="${top+8.5}" r="4.2" fill="#17191f" stroke="#4b596f" stroke-width=".45"/>`:`<circle cx="60" cy="${top+9}" r="${screenW/2}" fill="#0e1015" stroke="#82838a" stroke-width=".8"/><circle class="bo-ring" cx="60" cy="${top+9}" r="${screenW/2-1.2}" fill="#11151b" stroke="#6c6d77" stroke-width=".6"/>`}
+    <text x="${panel==='pro'?64:60}" y="${top+9.35}" class="lcd bo-lcd" style="font-size:${panel==='pro'?3.8:panel==='plus'?3.4:2.9}px" text-anchor="middle" dominant-baseline="middle">--</text>
+    <g stroke="#a0a0a2" fill="none" stroke-width=".42">${[36,41,79,84].map(x=>`<circle cx="${x}" cy="${top+9}" r=".85"/>`).join('')}<path d="M31 ${top+8}v2m58 -2v2M45 ${top+8}h2m26 0h2"/></g>
+    <path class="bo-cycle" d="M${60-screenW/2+1} ${top+16.5}H${60+screenW/2-1}" stroke="#6fc4fb" stroke-width=".8" stroke-linecap="round" stroke-dasharray="2 1.5" fill="none"/>
+    <g class="bo-lock" fill="none" stroke="#b6bbc5" stroke-width=".7"><rect x="90" y="${top+9}" width="3.6" height="3" rx=".5"/><path d="M90.8 ${top+9}v-1.5a1 1 0 0 1 2 0V${top+9}"/></g>
+  </g>`;
+};
 const ovensView = (model) => {
+  if (Object.hasOwn(BOSCH_OVENS,model)) return boschOvenFront(model);
   const brand = new Map([["bosch_hbg7741b1b", "BOSCH"], ["siemens_hb776g1b1b", "SIEMENS"], ["neff_b54cr71n0b", "NEFF"]]).get(model);
   if (!brand) return "";
   const bosch = brand === "BOSCH", neff = brand === "NEFF", siemens = brand === "SIEMENS";

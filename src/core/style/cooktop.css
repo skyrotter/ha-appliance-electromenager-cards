@@ -23,3 +23,13 @@
 .sizzle path:nth-child(2n) { animation-delay: -.25s !important; }
 @keyframes ac-hob { 0%, 100% { opacity: var(--lvl); } 50% { opacity: calc(var(--lvl) * .78); } }
 @keyframes ac-lid { 0% { transform: translateY(0) rotate(0); } 100% { transform: translateY(-.8px) rotate(-1.5deg); } }
+
+/* Orthographic surface: symbolic outline for actual zone activity, never red-hot induction coils. */
+.hob-top .bh-ind{opacity:0;transition:opacity .25s;}
+.hob-top .zone.on .bh-ind{opacity:1;animation:bh-report 1.6s ease-in-out infinite alternate;}
+.hob-top .zone.res .bh-ind{opacity:.62;stroke:#b78c6b;}
+.hob-top .zd{fill:#747880;}
+.hob-top .zd.on{fill:#ecac6f;filter:none;}
+@keyframes bh-report{from{opacity:.35}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.hob-top *{animation:none!important;transition:none!important;}}
+.no-anim .hob-top *{animation:none!important;transition:none!important;}

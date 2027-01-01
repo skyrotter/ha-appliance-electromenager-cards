@@ -386,6 +386,8 @@
     "f_progress": "Senzor napretka (%)",
     "f_program": "Senzor programa / faze",
     "f_phase": "Senzor faze ciklusa",
+    "f_door_left": "Senzor levih vrata",
+    "f_door_right": "Senzor desnih vrata",
     "f_door": "Senzor vrata",
     "f_switch": "Prekidač za uključivanje/isključivanje (opciono)",
     "f_threshold": "Prag rada (W)",

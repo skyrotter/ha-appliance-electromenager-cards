@@ -386,6 +386,8 @@
     "f_progress": "Fremskridtssensor (%)",
     "f_program": "Sensor for program / fase",
     "f_phase": "Sensor for programfase",
+    "f_door_left": "Venstre dørsensor",
+    "f_door_right": "Højre dørsensor",
     "f_door": "Dørsensor",
     "f_switch": "Kontakt der skal tændes/slukkes (valgfri)",
     "f_threshold": "Tærskel for drift (W)",

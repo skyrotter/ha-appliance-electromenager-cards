@@ -40,3 +40,13 @@
 @keyframes ac-pulse { 0%,100% { opacity: 1; } 50% { opacity: .45; } }
 @keyframes ac-turn { 0% { transform: translateX(0) scaleX(1); } 25% { transform: translateX(7px) scaleX(.86); } 50% { transform: translateX(0) scaleX(1); } 75% { transform: translateX(-7px) scaleX(.86); } 100% { transform: translateX(0) scaleX(1); } }
 @keyframes ac-mist { 0% { opacity: 0; transform: translate(0,0); } 30% { opacity: .8; } 100% { opacity: 0; transform: translate(4px,3px); } }
+
+.bosch-fridge .brf-panel{transform-box:view-box;transform-origin:var(--brf-hinge) 0;transition:transform .36s ease;}
+.brf-open-main .bosch-fridge .brf-main,.brf-open-free .bosch-fridge .brf-freezer,.brf-open-left .bosch-fridge .brf-upper-left,.brf-open-right .bosch-fridge .brf-upper-right{transform:scaleX(.12);}
+.bosch-fridge .brf-open-symbol,.bosch-fridge .brf-cool-symbol{opacity:0;}
+.brf-aggregate .bosch-fridge .brf-open-symbol{opacity:1;}
+.brf-aggregate:not(.st-unavailable):not(.st-error) .bosch-fridge .brf-open-symbol{animation:brf-symbol 1.4s ease-in-out infinite alternate;}
+.st-cooling .bosch-fridge .brf-cool-symbol{opacity:1;animation:brf-symbol 1.4s ease-in-out infinite alternate;}
+@keyframes brf-symbol{from{opacity:.35}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.bosch-fridge *{animation:none!important;transition:none!important;}}
+.no-anim .bosch-fridge *{animation:none!important;transition:none!important;}

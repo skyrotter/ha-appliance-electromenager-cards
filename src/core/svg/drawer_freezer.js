@@ -1,4 +1,12 @@
-SVG.drawer_freezer = () => `
+// Bosch GSN36VWDGG exact UK connected upright white freezer, right-hinged
+// reversible door and five empty illustrated internal drawers (OEM specs).
+const BOSCH_FREEZER_MODEL="bosch_gsn36vwdgg";
+const boschFreezerFront=()=>`<defs>${DEFS}<linearGradient id="ID-bfz-white" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#dadde1"/><stop offset=".52" stop-color="#fff"/><stop offset="1" stop-color="#d3d6d8"/></linearGradient></defs>
+<g class="bosch-freezer" data-model="${BOSCH_FREEZER_MODEL}" data-view="front" role="img" aria-label="Bosch GSN36VWDGG straight-on front"><ellipse cx="60" cy="131" rx="24" ry="3" fill="url(#ID-shadow)"/><rect x="41" y="10" width="38" height="119" rx=".9" fill="#a9b2b9" stroke="#959ba0" stroke-width=".7"/><rect x="43" y="12" width="34" height="115" rx="1.1" fill="#d8e5ed"/>
+<g fill="#e7eef3" stroke="#a4b1bd" stroke-width=".55">${Array.from({length:5},(_,i)=>`<rect x="44.5" y="${23+i*19.5}" width="31" height="17.5" rx="1"/><path d="M50 ${26+i*19.5}H70" stroke="#a5afb9" stroke-width="1.2"/>`).join('')}</g>
+<g class="bfz-door"><rect x="41" y="10" width="38" height="119" rx=".8" fill="url(#ID-bfz-white)" stroke="#a4a9ad" stroke-width=".55"/><rect x="42.8" y="54" width="1.65" height="25" rx=".7" fill="url(#ID-inox)"/><text x="73.6" y="17" fill="#8d9195" font-size="2.4" font-weight="bold" text-anchor="middle">BOSCH</text></g>
+<g class="bfz-cool" aria-hidden="true"><circle cx="86" cy="117" r="3.4" fill="none" stroke="#58a4dd" stroke-width=".95" stroke-dasharray="2 1.4"/></g></g>`;
+SVG.drawer_freezer = (c) => c?.model===BOSCH_FREEZER_MODEL?boschFreezerFront():`
 <defs>${DEFS}
 <linearGradient id="ID-in" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfeaf3"/></linearGradient></defs>
 <ellipse cx="60" cy="134" rx="40" ry="4.5" fill="url(#ID-shadow)"/>

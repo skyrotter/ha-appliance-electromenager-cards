@@ -24,6 +24,7 @@ const SEL = {
   program: { entity: { domain: ["sensor", "select", "input_select"] } },
   phase: { entity: { domain: ["sensor", "select", "input_select"] } },
   door: { entity: { domain: "binary_sensor" } },
+  door_left:{entity:{domain:["binary_sensor","sensor"]}}, door_right:{entity:{domain:["binary_sensor","sensor"]}},
   // imprimante 3D : étape, filament, capots, erreurs, connexion, lampe du plateau
   stage: { entity: { domain: "sensor" } }, filament_status: { entity: { domain: "sensor" } }, top_cover: { entity: { domain: "binary_sensor" } }, print_error: { entity: { domain: ["binary_sensor", "sensor"] } }, ams_connected: { entity: { domain: "binary_sensor" } }, hms: { entity: { domain: "binary_sensor" } },
   online: { entity: { domain: "binary_sensor" } }, bed_light: { entity: { domain: ["light", "switch"] } },
@@ -132,7 +133,7 @@ const lgKitchenForm = (kind) => {
   if (!LG_KITCHEN[kind]) return [];
   const used = Object.values(LG_KITCHEN[kind]).flat(), ent = (name, domain, more) => ({ name, selector: { entity: { ...(domain ? { domain } : {}), ...more } } });
   return [
-    ...(kind === "microwave" ? [] : [{ name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: tr(null, "printer_drawing") }, ...lgKitchenModels(kind)] } } }]),
+    ...(kind === "microwave" ? [] : [{ name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: tr(null, "printer_drawing") }, ...lgKitchenModels(kind),...(kind==="dishwasher"?Object.entries(BOSCH_DISHWASHERS).map(([value,[sku,h,w,type,finish]])=>({value,label:`Bosch ${sku} · ${w} mm · ${type==="built"?"integrated":type==="semi"?"semi-integrated":finish}`})):[]),...(kind==="hob"?Object.entries(BOSCH_HOBS).map(([value,[sku,width]])=>({value,label:`Bosch ${sku} · ${width} mm`})):[]),...(kind==="fridge"?Object.entries(BOSCH_FRIDGES).map(([value,[sku,h,w,shape,finish]])=>({value,label:`Bosch ${sku} · ${finish}`})):[]),...(kind==="range_hood"?Object.entries(BOSCH_HOODS).map(([value,[sku,width]])=>({value,label:`Bosch ${sku} · ${width} mm`})):[])] } } }]),
     ...(kind === "fridge" || used.length < 2 ? [] : [{ name: "finish", selector: { select: { mode: "dropdown", options: LG_K_FINISH.filter((o) => used.includes(o.value)).map((o) => (kind === "oven" && o.value === "black" ? { ...o, label: "Inox noir / Black Stainless Steel" } : o)) } } }]),
     ...(kind === "beer_tap" ? [ent("program", ["sensor", "select", "input_select"])] : []),
     ...(["microwave", "wine_cooler"].includes(kind) ? [ent("light", ["light", "number", "select", "switch", "binary_sensor"])] : []), ...(kind === "microwave" ? [ent("fan_speed", ["fan", "number", "select", "sensor"])] : []),
@@ -178,7 +179,7 @@ function buildForm(kind) {
       { name: "device", selector: { device: { multiple: true } } },
       { name: "labels", selector: { object: {} } },
       // hood: the fan and the light can also be a fan and a number entity (LG ThinQ, SmartThinQ); fridge and wine cooler: LG ThinQ has only the set temperature, a number entity
-      ...d.fields.map((f) => ({ name: f, selector: kind === "range_hood" && ["speed", "light"].includes(f) ? { entity: { domain: [...SEL[f].entity.domain, f === "speed" ? "fan" : "number"] } } : ["fridge", "wine_cooler"].includes(kind) && ["temperature", "freezer_temperature", "zone2_temperature"].includes(f) ? { entity: { filter: [].concat(SEL[f].entity.filter || SEL[f].entity, { domain: "number" }) } } : SEL[f] })),
+      ...d.fields.map((f) => ({ name: f, selector: ((["oven","dishwasher","drawer_freezer"].includes(kind)&&f==="door")||(kind==="fridge"&&["door","freezer_door"].includes(f))) ? { entity: { domain: ["binary_sensor","sensor"] } } : kind === "range_hood" && ["speed", "light"].includes(f) ? { entity: { domain: [...SEL[f].entity.domain, f === "speed" ? "fan" : "number"] } } : ["fridge", "wine_cooler"].includes(kind) && ["temperature", "freezer_temperature", "zone2_temperature"].includes(f) ? { entity: { filter: [].concat(SEL[f].entity.filter || SEL[f].entity, { domain: "number" }) } } : SEL[f] })),
       {
         type: "expandable", name: "", title: "Options", flatten: true, schema: [
           { name: "threshold", selector: { number: { min: 0, max: 3000, step: 1, mode: "box", unit_of_measurement: "W" } } },
@@ -200,6 +201,7 @@ function buildForm(kind) {
             { name: "freezer_max_temperature", selector: { number: { min: -30, max: 32, step: 0.5, mode: "box" } } },
             { name: "freezer_min_temperature", selector: { number: { min: -60, max: 32, step: 0.5, mode: "box" } } },
           ] : []),
+          ...(kind === "drawer_freezer" ? [{name:"model",selector:{select:{mode:"dropdown",options:[{value:"",label:tr(null,"printer_drawing")},{value:BOSCH_FREEZER_MODEL,label:"Bosch GSN36VWDGG · White"}]}}}] : []),
           ...(kind === "wine_cooler" ? [
             { name: "temperature_unit", selector: { select: { mode: "dropdown", options: [{ value: "C", label: "°C" }, { value: "F", label: "°F" }] } } },
             { name: "max_temperature", selector: { number: { min: 5, max: 80, step: 0.5, mode: "box" } } },
@@ -247,7 +249,7 @@ function buildForm(kind) {
           ...(kind === "oven" ? [
             { name: "model", label: edLabel("f_thermomix_model"), selector: { select: { mode: "dropdown", options: [
               { value: "", label: tr(null, "printer_drawing") },
-              { value: "bosch_hbg7741b1b", label: "Bosch HBG7741B1B" },
+              ...Object.entries(BOSCH_OVENS).map(([value,[sku,compact]])=>({value,label:`Bosch ${sku} (${compact?"45 cm":"60 cm"})`})),
               { value: "siemens_hb776g1b1b", label: "Siemens HB776G1B1B" },
               { value: "neff_b54cr71n0b", label: "NEFF B54CR71N0B" },
             ] } } },
@@ -473,6 +475,7 @@ function buildForm(kind) {
             { name: "standby_threshold", selector: { number: { min: 0, max: 10, step: 0.1, mode: "box", unit_of_measurement: "W" } } },
           ] : []),
           ...(kind === "range_hood" ? [
+            {name:"view",selector:{select:{mode:"dropdown",options:[{value:"front",label:"Vue de face / Front view"},{value:"angled",label:"Vue oblique / Angled (generic)"}]}}},
             { name: "high_threshold", selector: { number: { min: 40, max: 600, step: 5, mode: "box", unit_of_measurement: "W" } } },
           ] : []),
           ...(kind === "deep_fryer" ? [
@@ -506,7 +509,7 @@ function buildForm(kind) {
           ] : []),
           ...(kind === "coffee_maker" ? [
             { name: "style", selector: { select: { mode: "dropdown", options: [
-              { value: "filtre", label: "Filtre / Drip" }, { value: "dosette", label: "Dosettes / Pods" }, { value: "expresso", label: "Expresso / Bean-to-cup" }, { value: "e61", label: "Porte-filtre E61 / Portafilter E61" }, { value: "latte", label: "Philips 5400 LatteGo (photo)" }, { value: "eletta_explore", label: "De'Longhi Eletta Explore (photo)" }] } } },
+              { value: "bosch_ctl7181b0", label: "Bosch CTL7181B0 · Black" }, { value: "bosch_ctl636es6", label: "Bosch CTL636ES6 · Stainless steel" }, { value: "filtre", label: "Filtre / Drip" }, { value: "dosette", label: "Dosettes / Pods" }, { value: "expresso", label: "Expresso / Bean-to-cup" }, { value: "e61", label: "Porte-filtre E61 / Portafilter E61" }, { value: "latte", label: "Philips 5400 LatteGo (photo)" }, { value: "eletta_explore", label: "De'Longhi Eletta Explore (photo)" }] } } },
             { name: "warm_threshold", selector: { number: { min: 0, max: 300, step: 1, mode: "box", unit_of_measurement: "W" } } },
           ] : []),
           ...(kind === "cookeo" ? [
@@ -542,6 +545,7 @@ function buildForm(kind) {
             { name: "max_power", selector: { number: { min: 100, max: 5000, step: 50, mode: "box", unit_of_measurement: "W" } } },
           ] : []),
           ...(kind === "hob" ? [
+            {name:"view",selector:{select:{mode:"dropdown",options:[{value:"top",label:"Vue de dessus / Front-on cooking surface"},{value:"angled",label:"Vue oblique / Angled (generic)"}]}}},
             { name: "zone_power", selector: { number: { min: 500, max: 4000, step: 50, mode: "box", unit_of_measurement: "W" } } },
             { name: "residual_minutes", selector: { number: { min: 0, max: 60, step: 1, mode: "box", unit_of_measurement: "min" } } },
           ] : []),

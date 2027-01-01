@@ -1,4 +1,7 @@
 /* State model per appliance kind (split out of base.js). */
+// Bosch reports must be actual decimal quantities; Number() alone accepts hexadecimal and generic num() accepts trailing junk.
+const boschDecimal = (value) => { const t=String(value??"").trim(); return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(t)&&Number.isFinite(Number(t))?Number(t):null; };
+const badBoschSensor = st => !!st && !["climate","water_heater"].includes(domainOf(st.entity_id)) && boschDecimal(st.state)===null;
 // LG ThinQ washers: the states that are not simply off, washing, rinsing, spinning, drying, cooling or finished.
 // st: status (default: running), ph: phase, cls: extra movement (washer-dryer.css), txt: own text (default: the one of Home Assistant), lcd: display, sy: symbol of the LG drawings (LG_SY; default: the one of the phase)
 const LG_WASH = {
@@ -135,7 +138,7 @@ ApplianceCardBase.prototype._compute = function () {
   const lgAir = lgAirOf(kind, c); // LG air conditioner drawing (lg-air.js)
   const lgTv = lgTvOf(kind, c); // LG television drawing (lg-tv.js)
   const lgCare = lgCareOf(kind, c); // LG air purifier, dehumidifier, stick vacuum (lg-care.js)
-  if (!usable && !(kind === "printer_3d" && main && String(main.state).toLowerCase() === "unknown" && egState(hass, c, m.progress))) { m.status = "unavailable"; if (kind === "printer_3d") p3Extra(hass, c, m); if (lgPic || lgKit || (kind === "ceiling_fan" && lgLaundry(c, LG_CARE[kind]))) { const st = main || hass.states[mainIds[0]]; m.sy = st && String(st.state).toLowerCase() === "unknown" ? "unknown" : "nolink"; if (m.sy === "unknown") m.wmText = tr(hass, "unknown"); } if (lgAir) this._lgAir(m, S); if (lgTv) this._lgTv(m); if (lgCare) this._lgCare(m, S); return m; }
+  if (!usable && !(kind==="fridge"&&Object.hasOwn(BOSCH_FRIDGES,c.model)) && !(kind==="range_hood"&&Object.hasOwn(BOSCH_HOODS,c.model)) && !(kind==="drawer_freezer"&&c.model===BOSCH_FREEZER_MODEL) && !(kind === "printer_3d" && main && String(main.state).toLowerCase() === "unknown" && egState(hass, c, m.progress))) { m.status = "unavailable"; if(kind==="oven"&&Object.hasOwn(BOSCH_OVENS,c.model)&&c.view!=="side"&&Number(c.cavities)!==2&&c.entity){m.boschReport=true;m.boschRaw=String(main?.state??"unknown").toLowerCase();m.tempVal=null;m.targetVal=null;m.remaining=null;m.progress=null;m.program=null;} if(kind==="dishwasher"&&Object.hasOwn(BOSCH_DISHWASHERS,c.model)&&c.view!=="side"){m.boschDwReport=true;m.boschDwRaw=String(main?.state??"unknown").toLowerCase();m.remaining=null;m.progress=null;m.program=null;} if(kind==="coffee_maker"&&BOSCH_COFFEE_STYLES.has(cfStyle(c))){m.boschCf=true;m.boschCfRaw=String(main?.state??"unknown").toLowerCase();m.progress=null;m.remaining=null;m.program=null;} if(kind==="hob"&&Object.hasOwn(BOSCH_HOBS,c.model)){m.boschHob=true;const n=["five-round","right-flex"].includes(BOSCH_HOBS[c.model][3])?5:4;m.zones=Array(n).fill(0);m.residualZones=Array(n).fill(false);m.boschZoneText=Array(n).fill("—");m.activeZones=0;} if (kind === "printer_3d") p3Extra(hass, c, m); if (lgPic || lgKit || (kind === "ceiling_fan" && lgLaundry(c, LG_CARE[kind]))) { const st = main || hass.states[mainIds[0]]; m.sy = st && String(st.state).toLowerCase() === "unknown" ? "unknown" : "nolink"; if (m.sy === "unknown") m.wmText = tr(hass, "unknown"); } if (lgAir) this._lgAir(m, S); if (lgTv) this._lgTv(m); if (lgCare) this._lgCare(m, S); return m; }
   let base = null;
   const lgA = lgPic && main && main.attributes ? main.attributes : {}, lgRun = typeof lgA.run_state === "string";
   const word = !main ? "" : !lgPic ? String(main.state).toLowerCase()
@@ -193,9 +196,36 @@ ApplianceCardBase.prototype._compute = function () {
     else if (powered || (watts === null && base === "running")) m.status = "heating";
     else m.status = "ready";
   } else if (kind === "oven") {
-    if (["off", "idle", "standby", "unavailable", "finished"].includes(base)) m.status = base === "standby" ? "off" : base;
-    else if (m.tempVal != null && m.targetVal != null && m.tempVal < m.targetVal - 5) m.status = "preheating";
-    else m.status = "heating";
+    // Home Connect supplies an operation report, not proof of energised heating
+    // elements, fan speed, steam, microwave power or a specific cooking programme.
+    // Legacy power/manual-temperature configurations retain their existing state model.
+    const bosch=Object.hasOwn(BOSCH_OVENS,c.model)&&c.view!=="side"&&Number(c.cavities)!==2;
+    const raw=String(main?.state??"unknown").toLowerCase(), doorRaw=String(m.door?.state??"").toLowerCase();
+    if(doorRaw==="open"&&domainOf(c.door)==="sensor") m.door={...m.door,state:"on"};
+    if(bosch&&c.entity){
+      if(badBoschSensor(m.temp))m.tempVal=null;if(badBoschSensor(m.target))m.targetVal=null;
+      m.boschReport=true;
+      const states={inactive:"off",off:"off",ready:"idle",idle:"idle",delayedstart:"idle",run:"running",running:"running",pause:"paused",paused:"paused",finished:"finished",actionrequired:"attention",error:"error",aborting:"idle",on:"powered",heating:"heating",preheating:"preheating"};
+      m.status=Object.hasOwn(states,raw)?states[raw]:"unavailable";
+      m.boschRaw=raw;
+      if(m.status==="error")m.alerts.push("error");
+      if(m.status==="attention")m.alerts.push("attention");
+      if(m.status==="unavailable") {m.tempVal=null;m.targetVal=null;m.remaining=null;m.progress=null;m.program=null;}
+      // Explicit power switch overrides when actually off; cannot run on stale data.
+      if(sw&&String(sw.state).toLowerCase()==="off"&&m.status!=="unavailable")m.status="off";
+      if(c.switch&&(!sw||BAD.includes(String(sw.state).toLowerCase()))) m.status="unavailable";
+      const p=S(c.progress), unit=String(p?.attributes?.unit_of_measurement||"").trim(), val=boschDecimal(p?.state);
+      m.progress=m.status==="running"&&p&&!BAD.includes(String(p.state).toLowerCase())&&String(p.state).trim()&&unit==="%"&&val!==null&&val>=0&&val<=100?val:null;
+      if(!["running","heating","preheating"].includes(m.status)) {m.remaining=null;m.program=null;}
+      if(m.status==="unavailable") {m.tempVal=null;m.targetVal=null;}
+      m.boschCycle=m.status==="running"&&doorRaw!=="open"&&doorRaw!=="on";
+    } else {
+      if (["off", "idle", "standby", "unavailable", "finished"].includes(base)) m.status = base === "standby" ? "off" : base;
+      else if (m.tempVal != null && m.targetVal != null && m.tempVal < m.targetVal - 5) m.status = "preheating";
+      else m.status = "heating";
+    }
+    m.boschDoor=bosch&&m.status!=="unavailable"&&(doorRaw==="open"||doorRaw==="on");
+    m.boschLocked=bosch&&m.status!=="unavailable"&&doorRaw==="locked";
   } else if (kind === "pellet_stove") {
     const raw = main ? `${main.state} ${main.attributes.hvac_action || ""} ${main.attributes.status || ""}`.toLowerCase() : "";
     const ign = c.ignition_threshold ?? 250;
@@ -309,6 +339,37 @@ ApplianceCardBase.prototype._compute = function () {
     m.heat = m.status !== "heating" ? 0 : watts != null ? Math.max(0.3, Math.min(1, watts / (c.max_power || 1500))) : 0.8;
     if (isOn(m.window)) m.alerts.push("window_open");
   } else if (kind === "hob") {
+    if(Object.hasOwn(BOSCH_HOBS,c.model)){
+      // Native Home Connect cooktop power/local control is not a zone report.
+      // Never spread overall watts or status across zones, nor infer residual heat.
+      m.boschHob=true;const n=["five-round","right-flex"].includes(BOSCH_HOBS[c.model][3])?5:4;
+      const raw=String(main?.state??"").toLowerCase(),invalid=!!c.entity&&(!main||BAD.includes(raw));
+      const off=["off","inactive","standby"].includes(raw),fault=raw==="error"||raw==="fault";
+      const read=(st)=>{
+        if(!st||BAD.includes(String(st.state).toLowerCase()))return null;
+        const t=String(st.state).trim().toLowerCase(),u=String(st.attributes?.unit_of_measurement||"").trim(),v=boschDecimal(t);
+        if(["off","idle","inactive","0"].includes(t))return {on:false,text:"0",res:false};
+        if(["hot","residual","residual_heat","h"].includes(t))return {on:false,text:"H",res:true};
+        if(["on","running","active","cooking","heating"].includes(t))return {on:true,text:"ON",res:false};
+        if(["boost","p"].includes(t))return {on:true,text:"P",res:false};
+        if(v===null||v<0)return null;
+        if(u==="%"&&v<=100)return {on:v>0,text:`${v}%`,res:false};
+        if(["W","kW"].includes(u))return {on:v>0,text:`${v}${u}`,res:false};
+        if(!u&&v<=9)return {on:v>0,text:String(v),res:false};
+        return null;
+      };
+      const zones=Array.from({length:n},(_,i)=>{
+        if(invalid||fault)return null;
+        const lv=read(S(c[`zone_${i+1}`])),id=c[`zone_state_${i+1}`];
+        let report=id?read(S(id)):lv;
+        if(id&&report?.on&&lv?.on)report={...report,text:lv.text};
+        if(off&&report?.on)return null;
+        return report;
+      });
+      m.zones=zones.map(z=>z?.on?1:0);m.residualZones=zones.map(z=>!!z?.res);m.boschZoneText=zones.map(z=>z?.text??"—");m.activeZones=m.zones.filter(Boolean).length;
+      m.status=invalid?"unavailable":fault?"error":m.activeZones?"cooking":m.residualZones.some(Boolean)?"residual":off?"off":raw==="on"||raw==="run"||raw==="running"||raw==="active"||watts>threshold?"powered":zones.some(Boolean)?"idle":main?"idle":"unavailable";
+      if(fault)m.alerts.push("error");
+    }else{
     const zp = c.zone_power || 1500;
     const lvlOf = (st) => {
       if (!st || BAD.includes(String(st.state).toLowerCase())) return null;
@@ -345,6 +406,7 @@ ApplianceCardBase.prototype._compute = function () {
     else if (m.activeZones > 0) m.status = "cooking";
     else if (m.residualZones.some(Boolean)) m.status = "residual";
     else m.status = "off";
+    }
   } else if (kind === "vmc") {
     const sp = m.speed ? String(m.speed.state).toLowerCase() : "";
     const spn = num(m.speed);
@@ -390,6 +452,14 @@ ApplianceCardBase.prototype._compute = function () {
     else m.status = powered ? "cooling" : "standby";
     m.maxZ = c.freezer_max_temperature ?? c.max_temperature ?? (m.T ? m.T.c(-12) : -12);
     m.minZ = c.freezer_min_temperature ?? c.min_temperature;
+    if(kind==="drawer_freezer"&&c.model===BOSCH_FREEZER_MODEL){
+      const raw=String(main?.state??"").toLowerCase(),door=String(m.door?.state??"").toLowerCase(),invalid=!!c.entity&&(!main||BAD.includes(raw));
+      m.boschFreezer=true;if(badBoschSensor(m.temp))m.tempVal=null;m.bfzOpen=door==="open"||door==="on";
+      if(door==="open")m.door={...m.door,state:"on"};
+      if(m.temp&&(["number","input_number"].includes(domainOf(m.temp.entity_id))||/setpoint|target|set_temperature/i.test(m.temp.entity_id||""))){m.bfzTarget=m.tempVal;m.tempVal=null;}
+      m.status=invalid||c.switch&&(!sw||BAD.includes(String(sw.state).toLowerCase()))?"unavailable":raw==="off"||raw==="inactive"||sw&&String(sw.state).toLowerCase()==="off"?"off":raw==="error"?"error":["cooling","compressor_on"].includes(raw)?"cooling":raw==="on"||watts>threshold?"powered":m.tempVal!=null||m.bfzTarget!=null||["on","off","open","closed","locked"].includes(door)||!!main?"idle":"unavailable";
+      if(m.status==="error")m.alerts.push("error");
+    }
     if (m.tempVal != null && m.tempVal > m.maxZ) m.alerts.push("too_warm");
     if (m.tempVal != null && m.minZ != null && m.tempVal < m.minZ) m.alerts.push("too_cold");
   } else if (kind === "ac_split" || kind === "heat_pump") {
@@ -501,6 +571,25 @@ ApplianceCardBase.prototype._compute = function () {
     else m.status = base === "running" ? "screen_on" : "standby";
     if (sw && String(sw.state).toLowerCase() === "off") m.status = "off";
   } else if (kind === "range_hood") {
+    if(Object.hasOwn(BOSCH_HOODS,c.model)){
+      // Native Home Connect venting level is a requested setting, not RPM.
+      // Require actual running operation, or a separately mapped live fan report.
+      const raw=String(main?.state??"").toLowerCase(),invalid=!!c.entity&&(!main||BAD.includes(raw)),swInvalid=!!c.switch&&(!sw||BAD.includes(String(sw.state).toLowerCase())),off=raw==="off"||raw==="inactive"||sw&&String(sw.state).toLowerCase()==="off";
+      const t=String(m.speed?.state??"").toLowerCase(),unit=String(m.speed?.attributes?.unit_of_measurement||"").trim(),v=boschDecimal(t);let setting=null,zero=false;
+      if(c.speed&&m.speed&&!BAD.includes(t)){
+        const stage=t.match(/^(?:cooking_hood_enum_type_stage_fan_stage_0?|fan_stage_0?)([1-5])$/),intensive=t.match(/^(?:cooking_hood_enum_type_intensive_stage_intensive_stage|intensive_stage_?)([12])$/);
+        if(/^(?:off|cooking_hood_enum_type_stage_fan_off|cooking_hood_enum_type_intensive_stage_intensive_stage_off|0)$/.test(t))zero=true;
+        else if(stage)setting=stage[1];else if(intensive)setting=`I${intensive[1]}`;
+        else if(v!==null&&unit==="%"&&v>=0&&v<=100){setting=`${v}%`;zero=v===0;}
+        else if(Number.isInteger(v)&&!unit&&v>=1&&v<=5)setting=String(v);
+      }
+      const p=main?.attributes?.percentage,fanLive=domainOf(c.entity)==="fan"&&raw==="on"&&typeof p==="number"&&p>0&&p<=100;
+      m.boschHood=true;m.boschHoodRun=!invalid&&!swInvalid&&!off&&!zero&&(["run","running"].includes(raw)||fanLive);
+      m.boschHoodSetting=m.boschHoodRun?(setting??(fanLive&&!c.speed?`${p}%`:"RUN")):"—";
+      m.lights=isOn(m.light)&&m.light?.attributes?.brightness!==0;
+      m.status=invalid||swInvalid?"unavailable":raw==="error"?"error":m.boschHoodRun?"running":raw==="pause"?"paused":raw==="actionrequired"?"attention":raw==="finished"?"finished":m.lights?"lights":off||zero?"off":raw==="on"||watts>threshold?"powered":main||m.light?"idle":"unavailable";
+      if(m.status==="error")m.alerts.push("error");if(m.status==="attention")m.alerts.push("attention");
+    }else{
     const sp = m.speed ? String(m.speed.state).toLowerCase() : "", spn = num(m.speed);
     const hi = c.high_threshold ?? 130, lightT = c.light_threshold ?? 3;
     if (base === "off" || base === "unavailable") m.status = base;
@@ -510,6 +599,7 @@ ApplianceCardBase.prototype._compute = function () {
     else if (watts !== null) m.status = watts > hi ? "speed2" : powered ? "speed1" : watts > lightT ? "lights" : "off";
     else m.status = base === "running" ? "speed1" : base === "standby" ? "off" : base;
     m.lights = m.light ? isOn(m.light) : (m.status === "lights" || ((m.status === "speed1" || m.status === "speed2") && c.light === undefined && watts !== null && watts > threshold));
+    }
   } else if (kind === "towel_dryer") {
     // entité climate : hvac_action fait foi (heating / idle / off), hvac_mode seulement en repli
     const isClimate = main && domainOf(c.entity) === "climate";
@@ -665,11 +755,25 @@ ApplianceCardBase.prototype._compute = function () {
       m.atHome = ps === "home" || ps === "on" || ps === "présent" || ps === "present";
     }
   } else if (kind === "coffee_maker") {
-    const warmT = c.warm_threshold ?? 5;
-    if (["off", "unavailable"].includes(base)) m.status = base;
-    else if (base === "finished") m.status = "ready";
-    else if (watts !== null) m.status = watts > threshold ? "brewing" : watts > warmT ? (cfStyle(c) === "filtre" ? "keep_warm" : "ready") : "idle";
-    else m.status = base === "running" ? "brewing" : "idle";
+    if(BOSCH_COFFEE_STYLES.has(cfStyle(c))){
+      // Power or chosen beverage is not dispensing; a generic run may be
+      // grinding, preheating or rinsing. Show symbolic operation only.
+      const raw=String(main?.state??"unknown").toLowerCase();
+      const states={inactive:"off",off:"off",ready:"ready",idle:"idle",delayedstart:"idle",run:"running",running:"running",brewing:"running",pause:"paused",paused:"paused",actionrequired:"attention",finished:"finished",error:"error",aborting:"idle",on:"powered"};
+      m.boschCf=true;m.boschCfRaw=raw;m.status=c.entity?(Object.hasOwn(states,raw)?states[raw]:"unavailable"):watts!==null?(watts>threshold?"powered":"off"):sw&&isOn(sw)?"powered":"unavailable";
+      if(sw&&String(sw.state).toLowerCase()==="off"&&m.status!=="unavailable")m.status="off";
+      if(c.switch&&(!sw||BAD.includes(String(sw.state).toLowerCase())))m.status="unavailable";
+      if(m.status==="error")m.alerts.push("error");if(m.status==="attention")m.alerts.push("attention");
+      const p=S(c.progress),u=String(p?.attributes?.unit_of_measurement||"").trim(),val=boschDecimal(p?.state);
+      m.progress=m.status==="running"&&p&&!BAD.includes(String(p.state).toLowerCase())&&String(p.state).trim()&&u==="%"&&val!==null&&val>=0&&val<=100?val:null;
+      if(m.status!=="running"){m.remaining=null;m.program=null;}
+    }else{
+      const warmT = c.warm_threshold ?? 5;
+      if (["off", "unavailable"].includes(base)) m.status = base;
+      else if (base === "finished") m.status = "ready";
+      else if (watts !== null) m.status = watts > threshold ? "brewing" : watts > warmT ? (cfStyle(c) === "filtre" ? "keep_warm" : "ready") : "idle";
+      else m.status = base === "running" ? "brewing" : "idle";
+    }
   } else if (kind === "air_fryer") {
     m.status = base === "running" ? "cooking" : base === "standby" ? "idle" : base;
     // bacs gérés séparément : l'état de la carte est celui du bac le plus « actif » ; la prise coupée l'emporte
@@ -810,6 +914,28 @@ ApplianceCardBase.prototype._compute = function () {
     const T = m.T;
     m.maxF = c.max_temperature ?? (T ? T.c(8) : 8); m.maxZ = c.freezer_max_temperature ?? (T ? T.c(-12) : -12);
     m.ftempVal = T ? T.conv(num(m.ftemp), m.ftemp) : num(m.ftemp);
+    if(Object.hasOwn(BOSCH_FRIDGES,c.model)){
+      // Native Home Connect may supply only target temperatures. Keep real
+      // measurements and setpoints visibly distinct; never infer compressor.
+      const shape=BOSCH_FRIDGES[c.model][3],raw=String(main?.state??"").toLowerCase(),invalid=!!c.entity&&(!main||BAD.includes(raw));
+      m.boschFridge=true;if(badBoschSensor(m.temp))m.tempVal=null;if(badBoschSensor(m.ftemp))m.ftempVal=null;
+      const isTarget=st=>st&&(["number","input_number"].includes(domainOf(st.entity_id))||/setpoint|target|set_temperature/i.test(st.entity_id||""));
+      if(isTarget(m.temp)){m.brTarget=m.tempVal;m.tempVal=null;}
+      if(shape==="single"){m.ftempVal=null;m.ftemp=null;m.fdoor=null;}
+      else if(isTarget(m.ftemp)){m.brFTarget=m.ftempVal;m.ftempVal=null;m.ftemp=null;}
+      const readDoor=st=>st&&!BAD.includes(String(st.state).toLowerCase())&&/^(open|on|closed|off|locked)$/i.test(st.state)?/^(open|on)$/i.test(st.state):null;
+      const a=readDoor(m.door),z=readDoor(m.fdoor),l=readDoor(S(c.door_left)),r=readDoor(S(c.door_right));
+      m.brOpenMain=shape!=="four"&&a===true;m.brOpenFree=shape!=="four"&&shape!=="single"&&z===true;
+      m.brOpenLeft=shape==="four"&&l===true;m.brOpenRight=shape==="four"&&r===true;
+      m.brAggregate=shape==="four"&&(a===true||z===true); // compartment open; side is unknown
+      m.brDoorAny=m.brOpenMain||m.brOpenFree||m.brOpenLeft||m.brOpenRight||m.brAggregate;
+      if(a===true&&String(m.door?.state).toLowerCase()==="open")m.door={...m.door,state:"on"};
+      if(z===true&&String(m.fdoor?.state).toLowerCase()==="open")m.fdoor={...m.fdoor,state:"on"};
+      if(m.brDoorAny&&!isOn(m.door)&&!isOn(m.fdoor))m.alerts.push("door_open");
+      m.status=invalid||c.switch&&(!sw||BAD.includes(String(sw.state).toLowerCase()))?"unavailable":raw==="off"||raw==="inactive"||sw&&String(sw.state).toLowerCase()==="off"?"off":raw==="error"?"error":["cooling","compressor_on"].includes(raw)?"cooling":raw==="on"||watts>threshold?"powered":m.tempVal!=null||m.ftempVal!=null||m.brTarget!=null||m.brFTarget!=null||[a,z,l,r].some(v=>v!==null)||!!main?"idle":"unavailable";
+      if(m.status==="error")m.alerts.push("error");
+    }
+    if(!m.boschFridge){if(domainOf(c.door)==="sensor"&&String(m.door?.state).toLowerCase()==="open")m.door={...m.door,state:"on"};if(domainOf(c.freezer_door)==="sensor"&&String(m.fdoor?.state).toLowerCase()==="open")m.fdoor={...m.fdoor,state:"on"};}
     if (m.tempVal != null && m.tempVal > m.maxF) m.alerts.push("too_warm");
     if (m.ftempVal != null && m.ftempVal > m.maxZ) m.alerts.push("too_warm");
     // seuils min (optionnels) : alerte « trop froid » pour le frigo et le congélateur
@@ -819,6 +945,8 @@ ApplianceCardBase.prototype._compute = function () {
     // zone flex (3e compartiment à température réglable) : alerte seulement si un seuil est donné
     m.flexVal = m.flex && ["climate", "water_heater"].includes(domainOf(m.flex.entity_id)) ? num({ state: m.flex.attributes.current_temperature }) : num(m.flex);
     if (T && m.flexVal != null) m.flexVal = T.conv(m.flexVal, m.flex);
+    if(m.boschFridge&&badBoschSensor(m.flex))m.flexVal=null;
+    if(m.boschFridge&&m.flex&&(["number","input_number"].includes(domainOf(m.flex.entity_id))||/setpoint|target|set_temperature/i.test(m.flex.entity_id||"")))m.flexVal=null;
     if (m.flexVal != null && c.flex_max_temperature != null && m.flexVal > c.flex_max_temperature) m.alerts.push("too_warm");
   } else {
     m.status = base;
@@ -872,6 +1000,29 @@ ApplianceCardBase.prototype._compute = function () {
     const ph = c.phase ? phaseOf(hass, hass.states[c.phase], kind, c.phase_map) : lgRun && !lg ? phaseOf({ ...hass, formatEntityState: null }, { entity_id: c.entity, state: lgA.run_state, attributes: {} }, kind, c.phase_map) : null;
     if (ph) { m.phaseText = ph.text; if (ph.key) { m.phase = ph.key; m.wm = null; } }
   }
+  if(kind==="dishwasher"&&domainOf(c.door)==="sensor"&&String(m.door?.state).toLowerCase()==="open")m.door={...m.door,state:"on"};
+  if(kind==="dishwasher"&&Object.hasOwn(BOSCH_DISHWASHERS,c.model)&&c.view!=="side"){
+    // Appliance-level operation state is authoritative. Programme selection,
+    // recent power draw and watts thresholds do not establish wash/dry phase.
+    const raw=String(main?.state??"unknown").toLowerCase(), doorRaw=String(m.door?.state??"").toLowerCase();
+    const states={inactive:"off",off:"off",ready:"idle",idle:"idle",delayedstart:"idle",run:"running",running:"running",pause:"paused",paused:"paused",finished:"finished",actionrequired:"attention",error:"error",aborting:"idle",on:"powered"};
+    m.boschDwReport=true;m.boschDwRaw=raw;
+    m.status=c.entity?(Object.hasOwn(states,raw)?states[raw]:"unavailable"):watts!=null?(watts>threshold?"powered":"off"):sw&&isOn(sw)?"powered":"unavailable";
+    if(sw&&String(sw.state).toLowerCase()==="off"&&m.status!=="unavailable")m.status="off";
+    if(c.switch&&(!sw||BAD.includes(String(sw.state).toLowerCase())))m.status="unavailable";
+    if(m.status==="error"&&!m.alerts.includes("error"))m.alerts.push("error");
+    if(m.status==="attention"&&!m.alerts.includes("attention"))m.alerts.push("attention");
+    const open=m.status!=="unavailable"&&(doorRaw==="open"||doorRaw==="on");
+    m.boschDwOpen=open;m.boschDwLocked=m.status!=="unavailable"&&doorRaw==="locked";
+    if(doorRaw==="open"&&domainOf(c.door)==="sensor")m.door={...m.door,state:"on"};
+    m.phase=null;m.phaseText=null;m.wm=null;
+    const ph=m.status==="running"&&c.phase?phaseOf(hass,S(c.phase),kind,c.phase_map):null;
+    if(ph){m.phase=ph.key||null;m.phaseText=ph.text;}
+    m.boschDwCycle=m.status==="running"&&!open;
+    const p=S(c.progress), unit=String(p?.attributes?.unit_of_measurement||"").trim(), val=boschDecimal(p?.state);
+    m.progress=m.status==="running"&&p&&!BAD.includes(String(p.state).toLowerCase())&&String(p.state).trim()&&unit==="%"&&val!==null&&val>=0&&val<=100?val:null;
+    if(m.status!=="running"){m.remaining=null;m.program=null;}
+  }
   if (lgKit) this._lgKitchen(m, S, lgKit);
   if (lgAir) this._lgAir(m, S);
   if (lgTv) this._lgTv(m);
@@ -921,7 +1072,7 @@ ApplianceCardBase.prototype._compute = function () {
   // typical_duration (minutes) : durée habituelle réglée à la main, prioritaire sur la médiane de l'historique (qui manque ou se trompe
   // quand le cycle a de longues pauses sous le seuil) ; le départ du cycle vient alors de l'état de l'entité, sans capteur de puissance
   const refMs = Number(c.typical_duration) > 0 ? Number(c.typical_duration) * 60000 : this._refDur;
-  if (c.estimate && m.status === "running" && ["washer", "washer_dryer", "dryer", "dishwasher"].includes(kind) && refMs && this._runStart) {
+  if (c.estimate && !m.boschDwReport && m.status === "running" && ["washer", "washer_dryer", "dryer", "dishwasher"].includes(kind) && refMs && this._runStart) {
     const el = Date.now() - this._runStart, left = (refMs - el) / 60000;
     if (!c.remaining) { if (left >= 1) { m.remaining = left; m.estimated = true; } else m.soon = true; }
     if (!c.progress && m.progress == null) m.progress = Math.max(0, Math.min(99, (el / refMs) * 100));

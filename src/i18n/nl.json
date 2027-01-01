@@ -386,6 +386,8 @@
     "f_progress": "Voortgangssensor (%)",
     "f_program": "Programma- / fasesensor",
     "f_phase": "Sensor voor programmafase",
+    "f_door_left": "Linkerdeursensor",
+    "f_door_right": "Rechterdeursensor",
     "f_door": "Deursensor",
     "f_switch": "Schakelaar om te bedienen (optioneel)",
     "f_threshold": "Drempel voor 'bezig' (W)",

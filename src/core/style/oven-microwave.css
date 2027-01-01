@@ -16,3 +16,20 @@
 .k-oven.active2 .element2 { stroke: #ff5a1f; filter: drop-shadow(0 0 2px #ff7a2e); animation: ac-pulse 1.8s ease-in-out infinite; }
 .k-oven.active2 .haze2 path { animation: ac-steam 2.4s ease-out infinite; }
 .k-oven.dual:not(.active) .element { animation: none; }
+
+/* Bosch Home Connect: symbolic operation only, never an inferred heater/fan. */
+.bosch-oven .bo-door {transform-box:view-box;transform-origin:60px var(--bo-hinge);transition:transform .32s ease;}
+.bo-open .bosch-oven .bo-door {transform:scaleY(.22);}
+.bosch-oven .bo-lock,.bosch-oven .bo-cycle {opacity:0;}
+.bo-locked .bosch-oven .bo-lock {opacity:1;}
+.bo-reported .bosch-oven :is(.ilight,.element,.haze) {display:none!important;animation:none!important;transition:none!important;filter:none!important;opacity:0!important;}
+.bo-reported .bosch-oven .haze path {animation:none!important;transition:none!important;}
+.bo-running .bosch-oven .bo-cycle {opacity:1;animation:bo-cycle 1.4s linear infinite;}
+.bo-reported.st-running .bosch-oven .bo-ring {stroke:#6eb5ea;}
+.bo-reported.st-paused .bosch-oven .bo-ring,.bo-reported.st-attention .bosch-oven .bo-ring {stroke:#e4be70;}
+.bo-reported.st-error .bosch-oven .bo-ring {stroke:#e75c59;}
+.bo-reported.st-finished .bosch-oven .bo-ring {stroke:#7ed496;}
+.bo-reported.st-off .bosch-oven .bo-lcd {opacity:.55;}
+@keyframes bo-cycle {to{stroke-dashoffset:-7}}
+@media(prefers-reduced-motion:reduce){.bosch-oven *{animation:none!important;transition:none!important;}}
+.no-anim .bosch-oven *{animation:none!important;transition:none!important;}

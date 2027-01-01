@@ -386,6 +386,8 @@
     "f_progress": "Senzor průběhu (%)",
     "f_program": "Senzor programu / fáze",
     "f_phase": "Senzor fáze cyklu",
+    "f_door_left": "Snímač levých dveří",
+    "f_door_right": "Snímač pravých dveří",
     "f_door": "Senzor dvířek",
     "f_switch": "Spínač k ovládání (volitelné)",
     "f_threshold": "Práh běhu (W)",

@@ -42,7 +42,8 @@ const DV_FIT = { power: "sensor@power!average|instant|output", energy: "sensor@e
   distance: "sensor:distance_total", heart_rate: "sensor:heart_rate", calories: "sensor:energy_total", usage_time: "sensor:time_elapsed" };
 const DV_FREEZER = { temperature: "sensor:freezer_temperature|freezer_actual_temp;$temperature;number:freezer_setpoint_temperature|freezer_target_temperature;number:target_temperature~freezer", door: "binary_sensor:freezer_door|freezer_door_state;binary_sensor@door+one" };
 const DV_KINDS = {
-  washer: DV_CYCLE, washer_dryer: DV_CYCLE, dryer: DV_CYCLE, dishwasher: DV_CYCLE,
+  coffee_maker: {entity:"sensor:operation_state|coffee_maker_state",remaining:"sensor:program_finish_time|finish_time|remaining_time",progress:"sensor:program_progress",program:"select:active_program"},
+  washer: DV_CYCLE, washer_dryer: DV_CYCLE, dryer: DV_CYCLE, dishwasher: {...DV_CYCLE,door:DV_CYCLE.door+";sensor:door_state"},
   tv: { ...DV_MEDIA, picture_mode: "select:picture_mode" }, av_receiver: DV_MEDIA, smart_speaker: DV_MEDIA, ps5: DV_MEDIA, xbox_one: DV_MEDIA,
   fan: DV_FAN, ceiling_fan: { ...DV_FAN, light: "light+one" }, vmc: DV_FAN,
   air_purifier: { ...DV_FAN, pm25: "sensor@pm25", filter: "sensor:filter_life|filter_life_remaining|filter_lifetime|filter_life_level|filter_remaining|hepa_filter_life" },
@@ -55,7 +56,7 @@ const DV_KINDS = {
   projector_screen: DV_COVER, projector_lift: DV_COVER, garland: DV_LIGHT,
   smart_plug: { entity: "$relay" }, power_strip: { power: "sensor@power:total_power;sensor@power+one", energy: "sensor@energy:total_energy;sensor@energy+one" },
   air_compressor: { pressure: "sensor@pressure" },
-  oven: { ...DV_COOK, entity: DV_COOK.entity + ";sensor:oven_state_upper|oven_upper_state;sensor:current_state~upper",
+  oven: { ...DV_COOK, door:DV_COOK.door+";sensor:door_state", progress:"sensor:program_progress|oven_progress", entity: DV_COOK.entity + ";sensor:oven_state_upper|oven_upper_state;sensor:current_state~upper",
     temperature: "sensor:oven_current_cavity_temperature|oven_current_temperature|upperoven_display_temperature|oven_current_temperature_upper|oven_upper_current_temperature;sensor@temperature:temperature!target|core|probe|food|set",
     target_temperature: "number:setpoint_temperature|oven_target_temperature|target_temperature!core;sensor:oven_setpoint|target_temperature!core|day|night;number/sensor:oven_target_temperature_upper|oven_upper_target_temperature;number:target_temperature~upper",
     program: DV_COOK.program + ";select:oven_cook_mode_upper;select:cook_mode~upper",
@@ -73,10 +74,11 @@ const DV_KINDS = {
     temperature: "sensor:cooler_temperature|refrigerator_actual_temp|fridge_temp;sensor@temperature:temperature!target|freezer|flex|set|zone;sensor@temperature!target|freezer|flex|set|zone+one;number:refrigerator_setpoint_temperature|fridge_target_temperature;number:target_temperature~fridge|refrigerator",
     freezer_temperature: "sensor:freezer_temperature|freezer_actual_temp|freezer_temp!target|set;number:freezer_setpoint_temperature|freezer_target_temperature;number:target_temperature~freezer",
     flex_temperature: "sensor:flex_zone_actual_temp!right",
-    door: "binary_sensor:cooler_door|refrigerator_door|fridge_door|fridge_door_state|common_chiller_door|chiller_door!freezer|left|right;binary_sensor@door~fridge|refrigerator;binary_sensor@door!freezer|flex+one;binary_sensor:door_open+one",
-    freezer_door: "binary_sensor:freezer_door|freezer_door_state;binary_sensor@door~freezer",
+    door: "binary_sensor:cooler_door|refrigerator_door|fridge_door|fridge_door_state|common_chiller_door|chiller_door!freezer|left|right;binary_sensor@door~fridge|refrigerator;binary_sensor@door!freezer|flex+one;binary_sensor:door_open+one;sensor:door_state|fridge_door_state|refrigerator_door_state!freezer|left|right",
+    door_left:"binary_sensor:left_chiller_door|left_refrigerator_door;sensor:left_chiller_door|left_refrigerator_door",door_right:"binary_sensor:right_chiller_door|right_refrigerator_door;sensor:right_chiller_door|right_refrigerator_door",
+    freezer_door: "binary_sensor:freezer_door|freezer_door_state;binary_sensor@door~freezer;sensor:freezer_door_state|freezer_door",
   },
-  chest_freezer: DV_FREEZER, drawer_freezer: DV_FREEZER,
+  chest_freezer: DV_FREEZER, drawer_freezer: {...DV_FREEZER,door:DV_FREEZER.door+";sensor:door_state|freezer_door_state"},
   wine_cooler: {
     temperature: "$temperature;sensor:top_zone;number:wine_compartment_setpoint_temperature;number:target_temperature~upper|top",
     zone2_temperature: "sensor:temperature_zone_2|bottom_zone;number:wine_compartment_2_setpoint_temperature;number:target_temperature~lower|bottom",

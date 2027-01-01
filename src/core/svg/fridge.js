@@ -1,3 +1,36 @@
+// Exact OEM UK connected cooling appliance front elevations. All exterior
+// panels are opaque and interiors intentionally contain no claimed groceries.
+const BOSCH_FRIDGES = Object.freeze({
+  bosch_kbn96nse1g:["KBN96NSE1G",1935,691,"cabinet","cabinet",false],
+  bosch_kfd96apeag:["KFD96APEAG",1830,905,"four","steel",true],
+  bosch_kfi96apea:["KFI96APEA",1830,905,"four","steel",true],
+  bosch_kfn96apeag:["KFN96APEAG",1830,905,"four","steel",false],
+  bosch_kgn36vldkg:["KGN36VLDKG",1862,595,"combi","steel",false],
+  bosch_kgn36vwdkg:["KGN36VWDKG",1862,595,"combi","white",false],
+  bosch_kgn39nlekg:["KGN39NLEKG",2032,595,"combi","steel",false],
+  bosch_kgn39nwekg:["KGN39NWEKG",2032,595,"combi","white",false],
+  bosch_kgn39vlckg:["KGN39VLCKG",2032,595,"combi","steel",false],
+  bosch_kgn39vldkg:["KGN39VLDKG",2032,595,"combi","steel",false],
+  bosch_kgn39vwdkg:["KGN39VWDKG",2032,595,"combi","white",false],
+  bosch_ksn36vldgg:["KSN36VLDGG",1862,595,"single","steel",false],
+  bosch_ksn36vwdgg:["KSN36VWDGG",1862,595,"single","white",false],
+});
+function boschFridgeFront(model){
+ const [sku,mm,wm,shape,finish,disp]=BOSCH_FRIDGES[model],h=118,w=h*wm/mm,x=60-w/2,y=10,b=y+h,topH=shape==='single'?h:shape==='four'?h*.56:shape==='cabinet'?h*.68:h*.59,m=y+topH;
+ const steel=finish==='steel',shade=steel?'url(#ID-brf-steel)':finish==='white'?'url(#ID-brf-white)':'url(#ID-brf-cabinet)',edge=steel?'#6f7378':'#a4a9ad';
+ const interior=(xx,yy,ww,hh)=>`<g><rect x="${xx}" y="${yy}" width="${ww}" height="${hh}" rx="1.2" fill="#dce5ea" stroke="#89949c" stroke-width=".65"/>${[.31,.60,.84].map(z=>`<path d="M${xx+2} ${yy+hh*z}H${xx+ww-2}" stroke="#a4b2bf" stroke-width="1"/>`).join('')}</g>`;
+ const panel=(cls,xx,yy,ww,hh,hinge,extra='')=>`<g class="brf-panel ${cls}" style="--brf-hinge:${hinge}px"><rect x="${xx}" y="${yy}" width="${ww}" height="${hh}" rx=".65" fill="${shade}" stroke="${edge}" stroke-width=".48"/>${extra}</g>`;
+ return `<defs>${DEFS}<linearGradient id="ID-brf-steel" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#95999c"/><stop offset=".42" stop-color="#d7d9d9"/><stop offset=".75" stop-color="#b8baba"/><stop offset="1" stop-color="#818589"/></linearGradient><linearGradient id="ID-brf-white" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e2e4e6"/><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#d7d9dc"/></linearGradient><linearGradient id="ID-brf-cabinet" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#edefee"/><stop offset="1" stop-color="#d6dadc"/></linearGradient></defs>
+ <g class="bosch-fridge" data-model="${model}" data-shape="${shape}" role="img" aria-label="Bosch ${sku} straight-on front">
+ <ellipse cx="60" cy="${b+2}" rx="${w*.54}" ry="3.2" fill="url(#ID-shadow)"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1" fill="#565d64" stroke="${edge}" stroke-width=".7"/>
+ ${shape==='four'?`${interior(x+1,y+1,w/2-2,topH-2)}${interior(61,y+1,w/2-2,topH-2)}${interior(x+1,m+1,w-2,h-topH-2)}
+ ${panel('brf-upper-left',x,y,w/2-.5,topH-.5,x,`<rect x="57.9" y="${y+9}" width="1.8" height="${topH-19}" rx=".7" fill="#272a2e"/>${disp?`<rect x="${x+5}" y="${y+19}" width="${w*.2}" height="${topH*.30}" rx=".8" fill="#252a30" stroke="#646970" stroke-width=".6"/><rect x="${x+8}" y="${y+24}" width="${w*.11}" height="${topH*.17}" rx=".6" fill="#171a1f"/><path d="M${x+7} ${y+24}h${w*.13}" stroke="#c4c8cb" stroke-width=".6"/>`:''}`)}
+ ${panel('brf-upper-right',60.5,y,w/2-.5,topH-.5,x+w,`<rect x="60.8" y="${y+9}" width="1.8" height="${topH-19}" rx=".7" fill="#272a2e"/>`)}
+ ${panel('brf-freezer-left',x,m+.5,w/2-.5,h-topH-.5,x,`<path d="M${x+4} ${m+2.8}H59" stroke="#24272b" stroke-width="1.6"/>`)}${panel('brf-freezer-right',60.5,m+.5,w/2-.5,h-topH-.5,x+w,`<path d="M61 ${m+2.8}H${x+w-4}" stroke="#24272b" stroke-width="1.6"/>`)}`:`${interior(x+1,y+1,w-2,topH-2)}${shape!=='single'?interior(x+1,m+1,w-2,h-topH-2):''}${panel('brf-main',x,y,w,topH-(shape==='single'?0:.45),x,shape==='single'?`<rect x="${x+w-3.2}" y="${y+43}" width="1.7" height="25" rx=".7" fill="url(#ID-brf-steel)"/>`:'')}${shape==='single'?'':panel('brf-freezer',x,m+.45,w,h-topH-.45,x,`<path d="M${x+1.5} ${m+1}H${x+w-1.5}" stroke="#777b80" stroke-width=".8"/>`)}`}
+ ${shape==='cabinet'?'':`<text x="${x+w-5}" y="${y+6}" text-anchor="middle" fill="${steel?'#e9e9e8':'#9a9da1'}" font-size="2.4" font-weight="bold">BOSCH</text>`}
+ <g class="brf-open-symbol" aria-hidden="true"><path d="M${x+w+4} ${y+12}q7 7 0 14" fill="none" stroke="#e18f55" stroke-width="1" stroke-dasharray="2 1.4"/></g><g class="brf-cool-symbol" aria-hidden="true"><circle cx="${x+w+7}" cy="${b-12}" r="3.3" fill="none" stroke="#5ba8de" stroke-width=".9" stroke-dasharray="2 1.4"/></g>
+ </g>`;
+}
 /* style de réfrigérateur : congélateur en haut (défaut), en bas (tiroirs ou porte), French door, 4 portes, américain, une porte (sans congélateur) */
 const fridgeStyle = (c) => ({ top: "top", haut: "top", bottom: "bottom", bas: "bottom", combi: "bottom", french: "french", french_door: "french", bottom_door: "bottom_door", "bottom-door": "bottom_door", combi_door: "bottom_door", combi_porte: "bottom_door", combi_clean: "combi_clean", "combi-clean": "combi_clean", clean: "combi_clean", modern: "combi_clean", four_door: "four_door", "4_door": "four_door", "4-door": "four_door", cross_door: "four_door", american: "american", americain: "american", side_by_side: "american", us: "american", single: "single", one_door: "single", "one-door": "single", une_porte: "single", "1_door": "single", larder: "single", tall: "single" }[String(c?.style || "top").toLowerCase()] || "top");
 
@@ -232,6 +265,7 @@ ${fridgeFood(62, 7, 43, 120)}
 // finition des portes (option finish) : inox (défaut), blanc ou noir
 const fridgeFinish = (c) => ({ white: "fwhite", blanc: "fwhite", black: "fblack", noir: "fblack" }[String(c?.finish || "").toLowerCase()] || "");
 SVG.fridge = (c) => {
+  if(Object.hasOwn(BOSCH_FRIDGES,c?.model))return boschFridgeFront(c.model);
   const f = fridgeFinish(c), body = FRIDGE[fridgeStyle(c)](!!(c && c.flex_temperature));
   return `${FRIDGE_DEFS}${f ? body.replace(/url\(#ID-inox\)/g, `url(#ID-${f})`) : body}${fridgeMist}`;
 };

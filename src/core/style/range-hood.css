@@ -24,3 +24,10 @@
 .k-range_hood.st-speed1 .hd-zone, .k-range_hood.st-speed2 .hd-zone { opacity: .85; filter: drop-shadow(0 0 1.5px #ff7a2e); }
 @keyframes hd-up { to { stroke-dashoffset: -16; } }
 @keyframes hd-suck { 0% { opacity: 0; transform: translateY(2px) scaleX(1); } 30% { opacity: .7; } 100% { opacity: 0; transform: translateY(-14px) scaleX(.5); } }
+
+.hood-front .bh-light,.hood-front .bh-extract{opacity:0;}
+.lights-on .hood-front .bh-light{opacity:1;}
+.bh-running .bosch-hood .bh-extract,.k-range_hood.st-speed1 .hood-front:not(.bosch-hood) .bh-extract,.k-range_hood.st-speed2 .hood-front:not(.bosch-hood) .bh-extract{opacity:.85;animation:bh-extraction 1.55s linear infinite;}
+@keyframes bh-extraction{to{stroke-dashoffset:-8}}
+@media(prefers-reduced-motion:reduce){.hood-front *{animation:none!important;transition:none!important;}}
+.no-anim .hood-front *{animation:none!important;transition:none!important;}

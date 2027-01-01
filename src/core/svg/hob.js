@@ -1,4 +1,33 @@
-SVG.hob = () => `
+// Front-facing cooking surface (orthographic top view, appropriate for a
+// horizontal appliance). All exact model zones and ventilation are derived
+// from OEM top photographs; no visible pots or glowing induction coils.
+const BOSCH_HOBS = Object.freeze({
+  bosch_piv831hb1e:['PIV831HB1E',802,522,'five-round',false,false],
+  bosch_pix631hc1e:['PIX631HC1E',592,522,'left-flex',false,false],
+  bosch_pvq731h26e:['PVQ731H26E',710,522,'vent',false,false],
+  bosch_pvq81ah26e:['PVQ81AH26E',802,522,'vent',true,false],
+  bosch_pxv831hc1e:['PXV831HC1E',802,522,'right-flex',false,false],
+  bosch_pxx875d67e:['PXX875D67E',816,527,'vent',false,true],
+});
+const hobTop = model => {
+  const [sku,width,depth,profile,matte,frame]=BOSCH_HOBS[model]||['Generic hob',600,520,'generic',false,false];
+  const w=108,h=w*depth/width,x=(120-w)/2,y=(140-h)/2,controls=y+h-10;
+  const left=x+w*.23,right=x+w*.77,center=x+w*.5,fy=y+h*.62,ry=y+h*.27;
+  const five=profile==='five-round'||profile==='right-flex', vent=profile==='vent';
+  const flexLeft=profile==='left-flex'||vent,flexRight=profile==='right-flex'||vent;
+  const zone=(n,cx,cy,r,flex=false)=>`<g class="zone z${n}" data-zone="${n}">${flex?`<rect x="${cx-r}" y="${cy-r*.72}" width="${r*2}" height="${r*1.44}" rx="1" fill="none" stroke="#6e7174" stroke-opacity=".63" stroke-width=".48"/><path d="M${cx-r+3} ${cy}H${cx+r-3}" stroke="#484b50" stroke-width=".4" stroke-dasharray="1.4 2"/>`:`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#686b6f" stroke-opacity=".67" stroke-width=".55"/>`}<circle class="bh-ind" cx="${cx}" cy="${cy}" r="${r-2.1}" fill="none" stroke="#ecac6f" stroke-width="1.25"/></g>`;
+  const sideR=five?10:vent?14:Math.min(18,w*.16),bigR=16.8;
+  return `<defs>${DEFS}<linearGradient id="ID-bh-surface" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${matte?'#202226':'#191a1d'}"/><stop offset=".5" stop-color="${matte?'#313338':'#232529'}"/><stop offset="1" stop-color="#101114"/></linearGradient></defs>
+  <g class="hob-top${BOSCH_HOBS[model]?' bosch-hob':''}" data-model="${model||'generic'}" data-view="top" data-profile="${profile}" role="img" aria-label="${sku} front-on cooking surface">
+  <rect x="${x}" y="${y}" width="${w}" height="${h}" rx=".6" fill="${frame?'#9a9da2':'#25272b'}" stroke="#45474c" stroke-width=".5"/>
+  <rect x="${x+(frame?1.5:.6)}" y="${y+(frame?1.5:.6)}" width="${w-(frame?3:1.2)}" height="${h-(frame?3:1.2)}" rx=".3" fill="url(#ID-bh-surface)"/>
+  ${zone(1,left,fy,sideR,flexLeft)}${zone(2,right,fy,sideR,flexRight)}${zone(3,left,ry,sideR,flexLeft)}${zone(4,right,ry,sideR,flexRight)}${five?zone(5,center,y+h*.46,bigR):''}
+  ${vent?`<g class="bh-extractor" aria-label="Static central extractor grille"><rect x="${center-4.5}" y="${y+7}" width="9" height="${h-23}" rx="1.2" fill="#090a0b" stroke="#474a4d" stroke-width=".7"/>${Array.from({length:7},(_,i)=>`<path d="M${center-3} ${y+10+i*(h-29)/6}H${center+3}" stroke="#3c3f44" stroke-width=".8"/>`).join('')}<path d="M${center} ${y+9}V${y+h-18}" stroke="#5b5e61" stroke-width=".65"/></g>`:''}
+  <g text-anchor="middle">${[1,2,3,4,...(five?[5]:[])].map((n,i)=>`<text class="zd zd${n}" x="${center+(i-(five?2:1.5))*9}" y="${controls+4}" style="font-size:3.2px">—</text>`).join('')}</g>
+  <path d="M${center-16} ${controls+6}H${center+16}" stroke="#3c3d40" stroke-width=".5" stroke-dasharray="1.5 1.2"/><text x="${120-x-9}" y="${y+h-3.5}" font-size="2.2" font-weight="bold" fill="#a3a5a7" text-anchor="middle">${BOSCH_HOBS[model]?'BOSCH':''}</text>
+  </g>`;
+};
+SVG.hob = (c) => Object.hasOwn(BOSCH_HOBS,c?.model)||c?.view==="top" ? hobTop(c.model) : `
 <defs>${DEFS}
 <clipPath id="ID-all"><rect x="0" y="0" width="120" height="140" rx="12"/></clipPath>
 <linearGradient id="ID-glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2d31"/><stop offset="1" stop-color="#0d0e10"/></linearGradient>

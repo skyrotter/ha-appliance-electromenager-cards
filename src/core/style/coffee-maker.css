@@ -36,3 +36,9 @@
 .s-e61 .cf-needle { transform-box: view-box; transform-origin: 86px 40px; transform: rotate(0deg); transition: transform .8s ease; }
 .k-coffee_maker.st-ready .s-e61 .cf-needle { transform: rotate(40deg); }
 .k-coffee_maker.st-brewing .s-e61 .cf-needle { transform: rotate(95deg); }
+
+.bosch-coffee .bcf-run {opacity:0;}
+.bcf-reported.st-running .bosch-coffee .bcf-run {opacity:1;animation:bcf-cycle 1.4s linear infinite;}
+@keyframes bcf-cycle{to{stroke-dashoffset:-10}}
+@media(prefers-reduced-motion:reduce){.bosch-coffee *{animation:none!important;transition:none!important;}}
+.no-anim .bosch-coffee *{animation:none!important;transition:none!important;}

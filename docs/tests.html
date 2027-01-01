@@ -6783,6 +6783,143 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// Bosch Series 8 Home Connect exact UK model fronts and operation reporting.
+{
+ const full=['hbg7341b1b','hbg7741b1b','hbg7764b1b','hbg7784b1','hmg7764b1b','hrg7764b1b','hsg7364b1b','hsg7584b1'];
+ const short=['cmg7241b1b','cmg7361b1b','cmg7761b1b','cmg778nb1','csg7361b1','csg7584b1'];
+ const schema=JSON.stringify(customElements.get('appliance-oven-card').getConfigForm().schema);
+ for(const sku of [...full,...short]){const model='bosch_'+sku;
+  ok(model+' exact model selector',schema.includes(`"value":"${model}"`));
+  for(const layout of [undefined,'split']){
+   const name=model+(layout?' split':' normal'),cfg={model,layout,entity:'sensor.oven_operation_state',door:'sensor.oven_door_state',progress:'sensor.oven_program_progress',remaining:'sensor.oven_finish_time',program:'select.oven_active_program',target_temperature:'number.oven_setpoint',temperature:'sensor.actual_temp'};
+   const H=(state,door='closed',prog='50',unit='%',temp='unknown')=>[mk('sensor.oven_operation_state',state),mk('sensor.oven_door_state',door),mk('sensor.oven_program_progress',prog,{unit_of_measurement:unit}),mk('sensor.oven_finish_time',new Date(Date.now()+25*60000).toISOString(),{device_class:'timestamp'}),mk('select.oven_active_program','opaque_hc_program'),mk('number.oven_setpoint','180',T),mk('sensor.actual_temp',temp,T)];
+   const c=card('oven',cfg,H('run'),'en'),a=c.sr.querySelector('.bosch-oven'),cyc=c.sr.querySelector('.bo-cycle'),element=c.sr.querySelector('.element');
+   ok(name+' geometry and correct housing',a?.dataset.model===model&&a.dataset.housing===(short.includes(sku)?'compact':'full')&&!!cyc&&!!element);
+   for(const [raw,st,run,lcd] of [['inactive','off',false,'OFF'],['ready','idle',false,'READY'],['delayedstart','idle',false,'WAIT'],['run','running',true,''],['pause','paused',false,'PAUSE'],['actionrequired','attention',false,'!'],['finished','finished',false,'DONE'],['error','error',false,'ERR'],['aborting','idle',false,'STOP'],['unknown','unavailable',false,'- - -'],['unavailable','unavailable',false,'- - -'],['on','powered',false,'ON']]){
+    const h=hassOf(H(raw),'en');c.el.hass=h;
+    if(raw==='on'||raw==='ready')ok(name+' power and selected program are not active '+raw,!c.wrap.classList.contains('bo-running')&&!c.txt().includes('opaque_hc_program')&&!h.calls.length);
+    ok(name+' report '+raw,c.wrap.classList.contains('st-'+st)&&c.wrap.classList.contains('bo-running')===run&&(!lcd||c.lcd()===lcd)&&!h.calls.length);
+    ok(name+' no inferred heating/steam '+raw,getComputedStyle(c.sr.querySelector('.element')).display==='none'&&getComputedStyle(c.sr.querySelector('.haze')).display==='none'&&c.sr.querySelectorAll('.haze path').length>0&&[...c.sr.querySelectorAll('.haze path')].every(e=>getComputedStyle(e).animationName==='none'||e.getAnimations().length===0));
+    ok(name+' run animation '+raw,((getComputedStyle(cyc).animationName!=='none')===(run&&!matchMedia('(prefers-reduced-motion: reduce)').matches)));
+   }
+   for(const [door,open,lock] of [['open',true,false],['locked',false,true],['closed',false,false],['unknown',false,false],['unavailable',false,false]]){
+    const h=hassOf(H('run',door),'en');c.el.hass=h;ok(name+' reported door '+door,c.wrap.classList.contains('bo-open')===open&&c.wrap.classList.contains('bo-locked')===lock&&c.wrap.classList.contains('bo-running')!==open&&!h.calls.length);
+   }
+   for(const [v,u,valid] of [['45','%',true],['0','%',true],['99','%',true],['120','%',false],['45','s',false],['0x32','%',false],['50watts','%',false],['unknown','%',false]]){
+    c.el.hass=hassOf(H('run','closed',v,u),'en');ok(name+' genuine percent '+v+u,(c.sr.getElementById('bar').style.display!=='none')===valid);
+   }
+   c.el.hass=hassOf(H('run','closed','50','%','147'),'en');ok(name+' optional measured temperature',c.lcd()==='147°');
+   c.el.hass=hassOf(H('unavailable','open','50','%','147'),'en');ok(name+' unavailable drops stale temperature and door',c.lcd()==='- - -'&&c.wrap.classList.contains('bo-reported')&&!c.wrap.classList.contains('bo-open')&&!c.wrap.classList.contains('bo-running')&&!c.txt().includes('147°'));
+   c.el.remove();
+   const still=card('oven',{...cfg,animations:false},H('run'),'en');ok(name+' animation opt-out',getComputedStyle(still.sr.querySelector('.bo-cycle')).animationName==='none');still.el.remove();
+  }
+ }
+}
+// Bosch UK dishwasher Home Connect exact models, truthful opaque fronts and reports.
+{
+ const devices=[['bosch_sbh4hvx14g',598,'built','cabinet'],['bosch_smd6ycx02g',598,'built','cabinet'],['bosch_smd6zcx61g',598,'built','cabinet'],['bosch_smd8ycx04g',598,'built','cabinet'],['bosch_smh4htx11g',598,'built','cabinet'],['bosch_smh4hvx14g',598,'built','cabinet'],['bosch_smi2hts06g',598,'semi','steel'],['bosch_sms2hvi06g',600,'free','steel'],['bosch_sms2hvw06g',600,'free','white'],['bosch_sms2iti67g',600,'free','steel'],['bosch_sms2itw67g',600,'free','white'],['bosch_sms4eki06g',600,'free','steel'],['bosch_sms4ekw06g',600,'free','white'],['bosch_sms4emi06g',600,'free','steel'],['bosch_sms4emw06g',600,'free','white'],['bosch_sms6tci02g',600,'free','steel'],['bosch_sms6zci10g',600,'free','steel'],['bosch_sms6zcw10g',600,'free','white'],['bosch_smv2htx02g',598,'built','cabinet'],['bosch_smv2itx55g',598,'built','cabinet'],['bosch_smv4eax23g',598,'built','cabinet'],['bosch_smv4ecx23g',598,'built','cabinet'],['bosch_smv6zcx10g',598,'built','cabinet'],['bosch_sps2ikw01g',450,'free','white'],['bosch_sps4hmi14g',450,'free','steel'],['bosch_sps4hmw14g',450,'free','white'],['bosch_spv2hkx02g',448,'built','cabinet'],['bosch_spv4emx17g',448,'built','cabinet']];const schema=JSON.stringify(customElements.get('appliance-dishwasher-card').getConfigForm().schema);
+ for(const [model,width,install,finish] of devices){
+  ok(model+' selector in editor',schema.includes(`"value":"${model}"`));
+  for(const layout of [undefined,'split']){const name=model+(layout?' split':' normal'),cfg={model,layout,entity:'sensor.operation',door:'sensor.door',progress:'sensor.progress',remaining:'sensor.finish',program:'select.program',phase:'sensor.phase',power:'sensor.w',estimate:true};
+   const H=(state,door='closed',progress='50',unit='%',phase='unknown')=>[mk('sensor.operation',state),mk('sensor.door',door),mk('sensor.progress',progress,{unit_of_measurement:unit}),mk('sensor.finish',new Date(Date.now()+25*60000).toISOString(),{device_class:'timestamp'}),mk('select.program','opaque_selected_dry_program'),mk('sensor.phase',phase),mk('sensor.w',1500,W)];
+   const c=card('dishwasher',cfg,H('run'),'en'),art=c.sr.querySelector('.bosch-dw'),symbol=c.sr.querySelector('.bdw-symbol circle');
+   ok(name+' exact art metadata',art?.dataset.model===model&&Number(art.dataset.width)===width&&art.dataset.installation===install&&art.dataset.finish===finish);
+   for(const [raw,st,run,lcd] of [['inactive','off',false,'OFF'],['ready','idle',false,'RDY'],['delayedstart','idle',false,'WAIT'],['run','running',true,''],['pause','paused',false,'PAUS'],['actionrequired','attention',false,'!'],['finished','finished',false,'DONE'],['error','error',false,'ERR'],['aborting','idle',false,'STOP'],['unknown','unavailable',false,'--'],['unavailable','unavailable',false,'--'],['on','powered',false,'ON']]){
+    const h=hassOf(H(raw),'en');c.el.hass=h;
+    ok(name+' actual report '+raw,c.wrap.classList.contains('st-'+st)&&c.wrap.classList.contains('bdw-running')===run&&(!lcd||c.lcd()===lcd)&&!h.calls.length);
+    ok(name+' selected program/watts not inferred phase '+raw,!/ph-(dry|wash|heat|rinse)/.test(c.wrap.className));
+    ok(name+' actual motion '+raw,((getComputedStyle(symbol).animationName!=='none')===(run&&!matchMedia('(prefers-reduced-motion: reduce)').matches)));
+   }
+   for(const [door,open,locked] of [['open',true,false],['locked',false,true],['closed',false,false],['unknown',false,false],['unavailable',false,false]]){
+    c.el.hass=hassOf(H('run',door),'en');ok(name+' actual door '+door,c.wrap.classList.contains('bdw-open')===open&&c.wrap.classList.contains('bdw-locked')===locked&&c.wrap.classList.contains('bdw-running')!==open);
+   }
+   for(const [val,u,yes] of [['50','%',true],['0','%',true],['100','%',true],['120','%',false],['unknown','%',false],['0x32','%',false],['50watts','%',false],['45','min',false]]){
+    c.el.hass=hassOf(H('run','closed',val,u),'en');ok(name+' actual progress '+val+u,(c.sr.getElementById('bar').style.display!=='none')===yes);
+   }
+   c.el.hass=hassOf(H('run','closed','50','%','rinse'),'en');ok(name+' explicitly supplied phase recognized',c.wrap.classList.contains('ph-rinse'));
+   c.el.hass=hassOf(H('unavailable','open','50','%','rinse'),'en');ok(name+' stale physical opening not asserted',!c.wrap.classList.contains('bdw-open')&&!c.wrap.classList.contains('bdw-running')&&!c.wrap.classList.contains('ph-rinse'));
+   c.el.hass=hassOf([],'en');ok(name+' missing all sensors safe',c.wrap.classList.contains('st-unavailable')&&c.wrap.classList.contains('bdw-reported')&&c.lcd()==='--'&&!c.wrap.classList.contains('bdw-running'));
+   c.el.remove();
+   const still=card('dishwasher',{...cfg,animations:false},H('run'),'en');ok(name+' disabled animations',getComputedStyle(still.sr.querySelector('.bdw-symbol circle')).animationName==='none');still.el.remove();
+  }
+ }
+}
+// Exact Bosch built-in coffee machines: truthful operation reports, true front, no inferred dispensing.
+{const models=['bosch_ctl7181b0','bosch_ctl636es6'],form=JSON.stringify(customElements.get('appliance-coffee-maker-card').getConfigForm().schema);
+ for(const style of models){ok(style+' selector',form.includes(`"value":"${style}"`));for(const layout of [undefined,'split']){
+  const name=style+(layout?' split':' normal'),cfg={style,layout,entity:'sensor.operation',power:'sensor.w',progress:'sensor.progress',remaining:'sensor.finish',program:'select.program'};
+  const H=(st,p='50',u='%')=>[mk('sensor.operation',st),mk('sensor.w',1400,W),mk('sensor.progress',p,{unit_of_measurement:u}),mk('sensor.finish',new Date(Date.now()+20*60000).toISOString(),{device_class:'timestamp'}),mk('select.program','selected_beverage')];
+  const c=card('coffee-maker',cfg,H('run'),'en');ok(name+' physical straight-on front',c.sr.querySelector('.bosch-coffee')?.dataset.model===style&&!c.sr.querySelector('.cf-steam,.cf-beverage,.cf-water'));
+  for(const [raw,st,anim,lcd] of [['inactive','off',false,'OFF'],['ready','ready',false,'RDY'],['delayedstart','idle',false,'WAIT'],['run','running',true,'RUN'],['pause','paused',false,'PAUS'],['finished','finished',false,'DONE'],['error','error',false,'ERR'],['actionrequired','attention',false,'!'],['aborting','idle',false,'STOP'],['unknown','unavailable',false,'- - -'],['unavailable','unavailable',false,'- - -'],['on','powered',false,'ON']]){
+   const h=hassOf(H(raw),'en');c.el.hass=h;ok(name+' state '+raw,c.wrap.classList.contains('st-'+st)&&c.lcd()===lcd&&!h.calls.length&&(((getComputedStyle(c.sr.querySelector('.bcf-run')).animationName!=='none')===(anim&&!matchMedia('(prefers-reduced-motion: reduce)').matches))));
+  }
+  for(const [p,u,valid] of [['50','%',true],['0','%',true],['101','%',false],['50','mL',false],['0x32','%',false],['50watts','%',false],['unknown','%',false]]){c.el.hass=hassOf(H('run',p,u),'en');ok(name+' valid progress only '+p+u,(c.sr.getElementById('bar').style.display!=='none')===valid);}
+  c.el.hass=hassOf([],'en');ok(name+' no source remains still',c.wrap.classList.contains('st-unavailable')&&getComputedStyle(c.sr.querySelector('.bcf-run')).animationName==='none');c.el.remove();
+  const d=card('coffee-maker',{...cfg,animations:false},H('run'),'en');ok(name+' opt out',getComputedStyle(d.sr.querySelector('.bcf-run')).animationName==='none');d.el.remove();
+ }}
+}
+// Exactly verified Bosch Home Connect cooktops; front-on cooking surface and actual per-zone reports.
+{const models=[['bosch_piv831hb1e',5],['bosch_pix631hc1e',4],['bosch_pvq731h26e',4],['bosch_pvq81ah26e',4],['bosch_pxv831hc1e',5],['bosch_pxx875d67e',4]],form=JSON.stringify(customElements.get('appliance-hob-card').getConfigForm().schema);
+ for(const [model,count] of models){ok(model+' exact model editor',form.includes(`"value":"${model}"`));for(const layout of [undefined,'split']){
+  const name=model+(layout?' split':' normal'),cfg={model,layout,entity:'switch.hob_power',power:'sensor.w',zone_1:'sensor.z1',zone_2:'sensor.z2',zone_state_2:'sensor.z2state',zone_5:'sensor.z5'};
+  const H=(state='on',z1='unknown',z2='6',z2state='unknown',z5='4',unit='')=>[mk('switch.hob_power',state),mk('sensor.w',3000,W),mk('sensor.z1',z1,{unit_of_measurement:unit}),mk('sensor.z2',z2),mk('sensor.z2state',z2state),mk('sensor.z5',z5)];
+  const c=card('hob',cfg,H('on','unknown','6','unknown','unknown'),'en'),art=c.sr.querySelector('.bosch-hob');
+  ok(name+' true front surface and exact zone count',art?.dataset.model===model&&art.dataset.view==='top'&&art.querySelectorAll('.zone').length===count);
+  ok(name+' watts/power and stale level alone never light guessed zones',!art.querySelector('.zone.on')&&c.wrap.classList.contains('st-powered')&&art.querySelector('.zd1').textContent==='—'&&art.querySelector('.zd2').textContent==='—');
+  c.el.hass=hassOf(H('on','5','6','on','4'),'en');ok(name+' actual mapped zones',art.querySelector('.z1').classList.contains('on')&&art.querySelector('.zd1').textContent==='5'&&art.querySelector('.z2').classList.contains('on')&&art.querySelector('.zd2').textContent==='6'&&art.querySelectorAll('.zone.on').length===(count===5?3:2));
+  ok(name+' actual zone motion only when allowed',[...art.querySelectorAll('.zone.on .bh-ind')].every(e=>(getComputedStyle(e).animationName!=='none')===!matchMedia('(prefers-reduced-motion: reduce)').matches));
+  c.el.hass=hassOf(H('on','0x5','6','unknown','unknown'),'en');ok(name+' malformed numeric never heats a zone',!art.querySelector('.z1').classList.contains('on')&&art.querySelector('.zd1').textContent==='—');
+  c.el.hass=hassOf(H('on','50','6','off','unknown','%'),'en');ok(name+' actual percentage and explicit off',art.querySelector('.zd1').textContent==='50%'&&!art.querySelector('.z2').classList.contains('on')&&art.querySelector('.zd2').textContent==='0');
+  c.el.hass=hassOf(H('on','101','6','hot','unknown','%'),'en');ok(name+' invalid percent and actual residual only',!art.querySelector('.z1').classList.contains('on')&&art.querySelector('.zd1').textContent==='—'&&art.querySelector('.z2').classList.contains('res')&&art.querySelector('.zd2').textContent==='H');
+  for(const state of ['off','unknown','unavailable']){const h=hassOf(H(state,'9','7','on','9'),'en');c.el.hass=h;ok(name+' no stale zone animation '+state,!art.querySelector('.zone.on')&&!h.calls.length&&[...art.querySelectorAll('.bh-ind')].every(e=>getComputedStyle(e).animationName==='none'));}
+  c.el.remove();
+  const still=card('hob',{...cfg,animations:false},H('on','6','0','off','0'),'en');ok(name+' animation opt-out',getComputedStyle(still.sr.querySelector('.z1 .bh-ind')).animationName==='none');still.el.remove();
+ }}
+ const generic=card('hob',{view:'top',power:'sensor.w'},[mk('sensor.w',1800,W)],'en');ok('generic hob front surface available',!!generic.sr.querySelector('.hob-top[data-view=top]'));generic.el.setConfig({view:'angled',power:'sensor.w'});ok('legacy angled cooktop preserved',!generic.sr.querySelector('.hob-top')&&!!generic.sr.querySelector('.zone'));generic.el.remove();
+}
+// Bosch exact connected cooling fronts and measured versus setpoint/door semantics.
+{const models=[['bosch_kbn96nse1g','cabinet'],['bosch_kfd96apeag','four'],['bosch_kfi96apea','four'],['bosch_kfn96apeag','four'],['bosch_kgn36vldkg','combi'],['bosch_kgn36vwdkg','combi'],['bosch_kgn39nlekg','combi'],['bosch_kgn39nwekg','combi'],['bosch_kgn39vlckg','combi'],['bosch_kgn39vldkg','combi'],['bosch_kgn39vwdkg','combi'],['bosch_ksn36vldgg','single'],['bosch_ksn36vwdgg','single']],schema=JSON.stringify(customElements.get('appliance-fridge-card').getConfigForm().schema);
+ for(const [model,shape] of models){ok(model+' selector',schema.includes(`"value":"${model}"`));for(const layout of [undefined,'split']){
+  const name=model+(layout?' split':' normal'),cfg={model,layout,entity:'switch.power',power:'sensor.w',temperature:'number.fridge_setpoint',freezer_temperature:'number.freezer_setpoint',door:'sensor.door',freezer_door:'sensor.freezer_door',door_left:'binary_sensor.left',door_right:'binary_sensor.right'};
+  const H=(power='on',door='closed',freezer='closed',left='off',right='off')=>[mk('switch.power',power),mk('sensor.w',200,W),mk('number.fridge_setpoint','10',T),mk('number.freezer_setpoint','-7',T),mk('sensor.door',door),mk('sensor.freezer_door',freezer),mk('binary_sensor.left',left),mk('binary_sensor.right',right)];
+  const c=card('fridge',cfg,H(),'en'),art=c.sr.querySelector('.bosch-fridge');ok(name+' exact true front',art?.dataset.model===model&&art.dataset.shape===shape&&!art.querySelector('.fridge-food'));
+  ok(name+' power watts and setpoint neither cooling nor measured warm warning',c.wrap.classList.contains('st-powered')&&!c.wrap.classList.contains('warm')&&!c.wrap.classList.contains('st-cooling')&&c.sr.getElementById('stats').textContent.includes('Target'));
+  c.el.hass=hassOf(H('on','open'),'en');ok(name+' aggregate door truth',shape==='four'?c.wrap.classList.contains('brf-aggregate')&&!c.wrap.classList.contains('brf-open-left')&&!c.wrap.classList.contains('brf-open-right'):c.wrap.classList.contains('brf-open-main'));
+  c.el.hass=hassOf(H('on','closed','open'),'en');ok(name+' freezer door truth',shape==='four'?c.wrap.classList.contains('brf-aggregate'):c.wrap.classList.contains('brf-open-free')===(shape!=='single'));
+  if(shape==='four'){c.el.hass=hassOf(H('on','closed','closed','on','off'),'en');ok(name+' actual left door only',c.wrap.classList.contains('brf-open-left')&&!c.wrap.classList.contains('brf-open-right'));c.el.hass=hassOf(H('on','closed','closed','off','on'),'en');ok(name+' actual right door only',!c.wrap.classList.contains('brf-open-left')&&c.wrap.classList.contains('brf-open-right'));}
+  c.el.hass=hassOf(H('unavailable','unknown','unknown','unknown','unknown'),'en');ok(name+' unavailable main and unknown doors remain still',c.wrap.classList.contains('st-unavailable')&&!/brf-open-(main|free|left|right)|brf-aggregate/.test(c.wrap.className));
+  if(shape==='four'){c.el.hass=hassOf(H('unavailable','open','unknown','unknown','unknown'),'en');ok(name+' independent open report is static when main unavailable',c.wrap.classList.contains('brf-aggregate')&&getComputedStyle(art.querySelector('.brf-open-symbol')).animationName==='none');}
+  c.el.remove();
+  const m=card('fridge',{model,layout,entity:'sensor.compressor',temperature:'sensor.fridge_temperature'},[mk('sensor.compressor','cooling'),mk('sensor.fridge_temperature','11',T)],'en');ok(name+' real cooling and measured high temp',m.wrap.classList.contains('st-cooling')&&m.wrap.classList.contains('warm')&&!m.sr.getElementById('stats').textContent.includes('Target'));ok(name+' actual cooling motion only when allowed',(getComputedStyle(m.sr.querySelector('.brf-cool-symbol')).animationName!=='none')===!matchMedia('(prefers-reduced-motion: reduce)').matches);m.el.hass=hassOf([mk('sensor.compressor','cooling'),mk('sensor.fridge_temperature','99junk',T)],'en');ok(name+' malformed measurement no warm warning',!m.wrap.classList.contains('warm'));m.el.remove();
+  const d=card('fridge',{...cfg,animations:false},H('on','open'),'en');ok(name+' motion opt-out',getComputedStyle(d.sr.querySelector('.brf-open-symbol')).animationName==='none');d.el.remove();
+ }}
+}
+// Bosch exact connected extractor fronts; actual running report, setting, independently lit functional lights.
+{const models=['bosch_dbb67dp60b','bosch_dbb97dp60b','bosch_dwb67dn60b','bosch_dwb97dn60b','bosch_dwk67pn61b','bosch_dwk87pn61b','bosch_dwk91lt60b'],form=JSON.stringify(customElements.get('appliance-range-hood-card').getConfigForm().schema);
+ for(const model of models){ok(model+' editor selector',form.includes(`"value":"${model}"`));for(const layout of [undefined,'split']){
+  const name=model+(layout?' split':' normal'),cfg={model,layout,entity:'sensor.operation',speed:'select.vent',light:'light.functional',power:'sensor.w'};
+  const H=(state='on',setting='cooking_hood_enum_type_stage_fan_stage_03',light='off',brightness=100)=>[mk('sensor.operation',state),mk('select.vent',setting),mk('light.functional',light,{brightness}),mk('sensor.w',200,W)];
+  const c=card('range-hood',cfg,H(),'en'),art=c.sr.querySelector('.bosch-hood');ok(name+' exact true front',art?.dataset.model===model&&art.dataset.view==='front'&&!art.querySelector('.hd-fan,.hd-steam'));
+  ok(name+' watts and selected level do not establish extraction',c.wrap.classList.contains('st-powered')&&!c.wrap.classList.contains('bh-running')&&art.querySelector('.bh-setting').textContent==='—');
+  for(const [raw,setting,run,label] of [['run','cooking_hood_enum_type_stage_fan_stage_03',true,'3'],['run','cooking_hood_enum_type_intensive_stage_intensive_stage1',true,'I1'],['run','unknown',true,'RUN'],['run','0x3',true,'RUN'],['run','1.5',true,'RUN'],['run','cooking_hood_enum_type_stage_fan_off',false,'—'],['pause','3',false,'—'],['off','3',false,'—'],['error','3',false,'—'],['unknown','3',false,'—'],['unavailable','3',false,'—']]){
+   const h=hassOf(H(raw,setting),'en');c.el.hass=h;ok(name+' report '+raw+setting,c.wrap.classList.contains('bh-running')===run&&art.querySelector('.bh-setting').textContent===label&&!h.calls.length&&(((getComputedStyle(art.querySelector('.bh-extract')).animationName!=='none')===(run&&!matchMedia('(prefers-reduced-motion: reduce)').matches))));
+  }
+  for(const [state,b,lit] of [['on',130,true],['on',0,false],['off',130,false],['unavailable',130,false]]){c.el.hass=hassOf(H('off','3',state,b),'en');ok(name+' actual independent light '+state+b,c.wrap.classList.contains('lights-on')===lit&&!c.wrap.classList.contains('bh-running'));}
+  c.el.remove();
+  const d=card('range-hood',{...cfg,animations:false},H('run'),'en');ok(name+' opt out',getComputedStyle(d.sr.querySelector('.bh-extract')).animationName==='none');d.el.remove();
+ }}
+ const g=card('range-hood',{view:'front',power:'sensor.w'},[mk('sensor.w',100,W)],'en');ok('generic true hood front available',!!g.sr.querySelector('.hood-front'));g.el.setConfig({view:'angled',power:'sensor.w'});ok('legacy hood angled preserved',!g.sr.querySelector('.hood-front')&&!!g.sr.querySelector('.hd-fan'));g.el.remove();
+}
+// Exact connected upright freezer front, real target and door only.
+{const model='bosch_gsn36vwdgg',schema=JSON.stringify(customElements.get('appliance-drawer-freezer-card').getConfigForm().schema);ok('Bosch GSN36VWDGG selector',schema.includes(`"value":"${model}"`));
+ for(const layout of [undefined,'split']){const name=model+(layout?' split':' normal'),cfg={model,layout,entity:'switch.freezer',temperature:'number.freezer_setpoint',door:'sensor.freezer_door',power:'sensor.w'};
+  const H=(power='on',door='closed')=>[mk('switch.freezer',power),mk('number.freezer_setpoint','-7',T),mk('sensor.freezer_door',door),mk('sensor.w',200,W)];
+  const c=card('drawer-freezer',cfg,H(),'en'),art=c.sr.querySelector('.bosch-freezer');ok(name+' exact frontal closed door',art?.dataset.model===model&&art.dataset.view==='front');ok(name+' no target-as-measured warm alert or cooling inference',c.wrap.classList.contains('st-powered')&&!c.wrap.classList.contains('warm')&&!c.wrap.classList.contains('st-cooling')&&c.sr.getElementById('stats').textContent.includes('Target'));
+  c.el.hass=hassOf(H('on','open'),'en');ok(name+' actual sensor door',c.wrap.classList.contains('bfz-open'));c.el.hass=hassOf(H('unavailable','unknown'),'en');ok(name+' unavailable and unknown door still',c.wrap.classList.contains('st-unavailable')&&!c.wrap.classList.contains('bfz-open')&&getComputedStyle(art.querySelector('.bfz-cool')).animationName==='none');c.el.remove();
+  const m=card('drawer-freezer',{model,layout,entity:'sensor.compressor',temperature:'sensor.measure'},[mk('sensor.compressor','cooling'),mk('sensor.measure','-7',T)],'en');ok(name+' actual physical report and temperature warning',m.wrap.classList.contains('st-cooling')&&m.wrap.classList.contains('warm'));ok(name+' actual cooling motion only when allowed',(getComputedStyle(m.sr.querySelector('.bfz-cool')).animationName!=='none')===!matchMedia('(prefers-reduced-motion: reduce)').matches);m.el.hass=hassOf([mk('sensor.compressor','cooling'),mk('sensor.measure','99junk',T)],'en');ok(name+' malformed measurement no warm warning',!m.wrap.classList.contains('warm'));m.el.remove();
+  const still=card('drawer-freezer',{...cfg,animations:false},H('on','open'),'en');ok(name+' disabled motion',getComputedStyle(still.sr.querySelector('.bfz-door')).transitionProperty==='none'||getComputedStyle(still.sr.querySelector('.bfz-door')).transitionDuration==='0s');still.el.remove();
+ }
+}
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

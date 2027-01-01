@@ -30,3 +30,11 @@
 .door-open .dz-door { transform: scaleX(.16) skewY(-6deg); }
 .drawer { transform-box: view-box; transform-origin: 60px 56px; transition: transform .6s ease; }
 .door-open .pull { transform: translateY(3px) scale(1.09); transition-delay: .35s; filter: drop-shadow(0 3px 3px rgba(0,0,0,.25)); }
+
+.bosch-freezer .bfz-door{transform-box:view-box;transform-origin:79px 0;transition:transform .36s ease;}
+.bfz-open .bosch-freezer .bfz-door{transform:scaleX(.12);}
+.bosch-freezer .bfz-cool{opacity:0;}
+.st-cooling .bosch-freezer .bfz-cool{opacity:1;animation:bfz-report 1.4s ease-in-out infinite alternate;}
+@keyframes bfz-report{from{opacity:.35}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.bosch-freezer *{animation:none!important;transition:none!important;}}
+.no-anim .bosch-freezer *{animation:none!important;transition:none!important;}

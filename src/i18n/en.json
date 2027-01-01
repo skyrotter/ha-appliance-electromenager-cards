@@ -386,6 +386,8 @@
     "f_progress": "Progress sensor (%)",
     "f_program": "Program / phase sensor",
     "f_phase": "Cycle phase sensor",
+    "f_door_left": "Left door sensor",
+    "f_door_right": "Right door sensor",
     "f_door": "Door sensor",
     "f_switch": "Switch to toggle (optional)",
     "f_threshold": "Running threshold (W)",

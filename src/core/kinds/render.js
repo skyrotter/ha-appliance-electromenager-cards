@@ -17,7 +17,7 @@ ApplianceCardBase.prototype._render = function (m) {
   $("wrap").className = [
     "wrap", c.layout === "split" ? "layout-split" : "", `k-${kind}`, `st-${m.status}`, m.status === "self_test" ? "st-heating" : "", unknown ? "is-unknown" : "", `accent-${m.accent || this._def.accent}`,
     active ? "active" : "", kind === "generic" && c.dim_when_off === false ? "no-dim" : "", m.dual ? "dual" : "", m.bk ? "has-bk" : "", m.active2 ? "active2" : "", m.phase ? `ph-${m.phase}` : "",
-    m.alerts.length ? "alert" : "", isOn(m.door) || m.doorErr ? "door-open" : "", m.wmCls || "", drumEmpty ? "drum-empty" : "", m.leak ? "leak" : "", isOn(m.fdoor) ? "fz-open" : "",
+    m.boschReport ? "bo-reported" : "", m.boschCycle ? "bo-running" : "", m.boschDoor ? "bo-open" : "", m.boschLocked ? "bo-locked" : "", m.boschDwReport?"bdw-reported":"", m.boschDwCycle?"bdw-running":"", m.boschDwOpen?"bdw-open":"", m.boschDwLocked?"bdw-locked":"", m.boschCf?"bcf-reported":"", m.brOpenMain?"brf-open-main":"",m.brOpenFree?"brf-open-free":"",m.brOpenLeft?"brf-open-left":"",m.brOpenRight?"brf-open-right":"",m.brAggregate?"brf-aggregate":"",m.boschHoodRun?"bh-running":"",m.bfzOpen?"bfz-open":"",m.alerts.length ? "alert" : "", isOn(m.door) || m.doorErr ? "door-open" : "", m.wmCls || "", drumEmpty ? "drum-empty" : "", m.leak ? "leak" : "", isOn(m.fdoor) ? "fz-open" : "",
     m.alerts.includes("too_warm") ? "warm" : "", m.alerts.includes("humid") ? "humid" : "", kind === "smart_plug" ? this._indClasses() : "", c.animations === false ? "no-anim" : c.animations === true ? "force-anim" : "", m.lights ? "lights-on" : "", kind === "ceiling_fan" && c.show_light === false ? "no-light" : "", m.solarHeat ? "solar-heat" : "", hideWouldApply ? "would-hide" : "", m.acMode ? `mode-${m.acMode}` : "", m.osc ? "osc" : "", m.xbMedia ? `xb-${m.xbMedia}` : "", m.vxDir ? `vx-${m.vxDir}` : kind === "vmc" ? "vx-extract" : "", m.vxSpeed ? `vx-s${m.vxSpeed}` : "", kind === "printer_3d" ? p3Classes(m) : "",
   ].filter(Boolean).join(" ");
 
@@ -140,6 +140,7 @@ ApplianceCardBase.prototype._render = function (m) {
     this._tvPrev = m.status;
   }
   const sr = this.shadowRoot;
+  const bhSetting=sr.querySelector(".bh-setting");if(bhSetting&&m.boschHood)bhSetting.textContent=m.boschHoodSetting??"—";
   const lcdEl = sr.querySelector(".lcd");
   if (lcdEl) lcdEl.textContent = this._lcdText(m);
   const lg = this._lg && !this._lgWaits; // an LG drawing (src/lazy/lg) is on the card
@@ -265,7 +266,7 @@ ApplianceCardBase.prototype._render = function (m) {
       const res = m.residualZones[i];
       z.style.setProperty("--lvl", v > 0 ? (0.25 + v * 0.083).toFixed(2) : res ? "0.12" : "0");
       z.classList.toggle("on", v > 0); z.classList.toggle("res", !!res);
-      d.textContent = v > 0 ? String(v) : res ? "H" : "0";
+      d.textContent = m.boschHob ? (m.boschZoneText[i]??"—") : v > 0 ? String(v) : res ? "H" : "0";
       d.classList.toggle("on", v > 0 || !!res);
     });
     $("wrap").classList.toggle("pot-on", m.zones[0] > 0);
@@ -356,6 +357,9 @@ ApplianceCardBase.prototype._render = function (m) {
   // name + status
   const name = c.name || tr(hass, kind === "monitor" && mnCount(c) > 1 ? "monitors" : kind === "desktop_pc" && pcStyle(c) === "tower" ? "pc_tower" : kind === "switch2" && isSwitch1(c) ? (isSwitchOled(c) ? "switch_oled" : "switch1") : kind === "ps5" && isPs4(c) ? "ps4" : kind === "xbox_one" && xsModel(c) ? (isSeriesX(c) ? "xbox_series_x" : "xbox_series_s") : kind);
   let statusTxt = m.phase ? tr(hass, `ph_${m.phase}`) : tr(hass, m.status);
+  if(m.boschReport&&m.main&&((m.status==="idle"&&["delayedstart","aborting"].includes(m.boschRaw))||(m.status==="unavailable"&&m.boschRaw==="unknown")||(m.status==="attention"&&m.boschRaw==="actionrequired")))statusTxt=stateText(hass,m.main);
+  if(m.boschDwReport&&m.main&&((m.status==="idle"&&["delayedstart","aborting"].includes(m.boschDwRaw))||(m.status==="unavailable"&&m.boschDwRaw==="unknown")||(m.status==="attention"&&m.boschDwRaw==="actionrequired")))statusTxt=stateText(hass,m.main);
+  if(m.boschCf&&m.main&&((m.status==="idle"&&["delayedstart","aborting"].includes(m.boschCfRaw))||(m.status==="unavailable"&&m.boschCfRaw==="unknown")||(m.status==="attention"&&m.boschCfRaw==="actionrequired")))statusTxt=stateText(hass,m.main);
   if (kind === "monitor" && m.status === "screen_on") statusTxt = tr(hass, mnCount(c) > 1 ? "monitors_on" : "monitor_on");
   if (m.main && ["sensor", "input_select", "select"].includes(domainOf(c.entity)) &&
       active && !["fridge", "water_heater", "printer_3d", "pool_pump", "wet_vacuum", "kettle"].includes(kind) && !(kind === "printer" && /^brother|mfc.?j5955|^epson|ecotank|et.?285|^hp|^320[12]/i.test(String(c.model || "")))) {
@@ -861,6 +865,7 @@ ApplianceCardBase.prototype._render = function (m) {
   };
   const tEntity = c.temperature || (["water_heater", "climate"].includes(domainOf(c.entity)) ? c.entity : null);
   if (kind === "chest_freezer" || kind === "drawer_freezer") {
+    if(m.boschFreezer&&m.bfzTarget!=null)tile("mdi:target",`${fmtNum(hass,m.bfzTarget,1,0,c.temperature)} ${m.tempUnit||m.T?.unit||"°C"}`,lb("target"),c.temperature);
     if (m.tempVal != null) tile("mdi:snowflake-thermometer", `${fmtNum(hass, m.tempVal, 1, 0, tEntity)} ${m.tempUnit}`, lb("temperature"), tEntity,
       m.alerts.includes("too_warm") ? "warn" : "");
   } else if (kind === "beer_tap") {
@@ -903,6 +908,8 @@ ApplianceCardBase.prototype._render = function (m) {
     if (dual && m.zone2 != null) tile("mdi:thermometer-low", `${fmtNum(hass, m.zone2, 1, 0, c.zone2_temperature)} ${m.T ? m.T.unit : m.zone2Ent?.attributes.unit_of_measurement || m.tempUnit}`, lb("zone_bottom"), c.zone2_temperature, m.zone2 > max2 ? "warn" : "");
     if (m.humidity != null) tile("mdi:water-percent", `${fmtNum(hass, m.humidity, 0, 0, c.humidity)} %`, lb("humidity"), c.humidity, m.alerts.includes("humid") ? "warn" : "");
   } else if (kind === "fridge") {
+    if(m.boschFridge&&m.brTarget!=null)tile("mdi:target",`${fmtNum(hass,m.brTarget,1,0,c.temperature)} ${m.tempUnit||m.T?.unit||"°C"}`,`${lb("fridge_temp")} · ${lb("target")}`,c.temperature);
+    if(m.boschFridge&&m.brFTarget!=null)tile("mdi:target",`${fmtNum(hass,m.brFTarget,1,0,c.freezer_temperature)} ${m.tempUnit||m.T?.unit||"°C"}`,`${lb("freezer_temp")} · ${lb("target")}`,c.freezer_temperature);
     if ((!c.energy || c.layout !== "split") && m.tempVal != null) tile("mdi:thermometer", `${fmtNum(hass, m.tempVal, 1, 0, tEntity)} ${m.tempUnit}`, lb("fridge_temp"), tEntity,
       m.tempVal > m.maxF ? "warn" : "");
     if (m.ftemp) tile("mdi:snowflake", m.T ? (m.ftempVal != null ? `${fmtNum(hass, m.ftempVal, 1, 0, c.freezer_temperature)} ${m.T.unit}` : null) : fmtUnit(hass, m.ftemp, 1), lb("freezer_temp"), c.freezer_temperature,

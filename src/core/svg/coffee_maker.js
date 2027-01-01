@@ -1,5 +1,28 @@
+const BOSCH_COFFEE_STYLES = new Set(['bosch_ctl7181b0','bosch_ctl636es6']);
+function boschCoffeeFront(style){
+ const modern=style==='bosch_ctl7181b0',sku=modern?'CTL7181B0':'CTL636ES6';
+ return `<defs>${DEFS}<linearGradient id="ID-bcf-body" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0b0c0e"/><stop offset=".4" stop-color="#292a2e"/><stop offset=".7" stop-color="#15161a"/><stop offset="1" stop-color="#07080a"/></linearGradient><linearGradient id="ID-bcf-steel"><stop stop-color="#81868b"/><stop offset=".42" stop-color="#d8dcde"/><stop offset=".7" stop-color="#a6a9ad"/><stop offset="1" stop-color="#777b80"/></linearGradient><linearGradient id="ID-bcf-cavity"><stop stop-color="#101114"/><stop offset=".48" stop-color="#34363a"/><stop offset="1" stop-color="#111216"/></linearGradient></defs>
+ <g class="bosch-coffee" data-model="${style}" role="img" aria-label="Bosch ${sku} straight-on front"><ellipse cx="60" cy="112" rx="53" ry="4" fill="url(#ID-shadow)"/>
+ <rect x="6" y="28" width="108" height="83" rx=".75" fill="url(#ID-bcf-body)" stroke="#111216" stroke-width=".7"/>
+ <rect x="6" y="28" width="108" height="19" fill="${modern?'#0b0c0e':'url(#ID-bcf-steel)'}"/><path d="M7 47H113" stroke="#303236" stroke-width=".75"/>
+ <rect x="${modern?39:32}" y="${modern?31:30.5}" width="${modern?42:56}" height="${modern?12:13.5}" rx=".65" fill="#090b0f" stroke="${modern?'#34383e':'#85888d'}" stroke-width=".45"/>
+ ${modern?`<circle cx="55" cy="37.7" r="4.4" fill="#171d23" stroke="#8f9fa4" stroke-width=".45"/><path d="M53 35.8h4v3h-4z" fill="none" stroke="#d1d6d8" stroke-width=".5"/>`:`<circle cx="60" cy="37.5" r="6" fill="url(#ID-bcf-steel)"/><circle cx="60" cy="37.5" r="4.6" fill="#1b1d21" stroke="#626971" stroke-width=".5"/>`}
+ <text class="lcd bcf-lcd" x="${modern?66:60}" y="38" style="font-size:${modern?2.8:2.2}px" dominant-baseline="middle" text-anchor="middle">--</text>
+ <g fill="#71777d">${[28,34,87,92].map(x=>`<circle cx="${x}" cy="37" r=".75"/>`).join('')}</g>
+ <rect x="${modern?27:29}" y="51" width="${modern?66:62}" height="44" rx=".6" fill="#07080b" stroke="#303238" stroke-width=".7"/>
+ <rect x="33" y="51" width="54" height="41" fill="url(#ID-bcf-cavity)"/>
+ <path d="M33 51H87M33 51V92M87 51V92" stroke="#3f4145" stroke-width=".55"/>
+ <rect x="50" y="53.5" width="20" height="20" rx="2" fill="${modern?'url(#ID-bcf-body)':'#303237'}" stroke="#4a4c52" stroke-width=".65"/>
+ <rect x="53" y="55" width="14" height="13" rx=".65" fill="${modern?'#2a2c30':'url(#ID-bcf-steel)'}"/>
+ <rect x="54" y="71" width="12" height="4" rx=".8" fill="#18191c"/><path d="M56 75v2M64 75v2" stroke="#a8abae" stroke-width="1.3" stroke-linecap="round"/>
+ <path d="M34 90H86L90 94H30Z" fill="url(#ID-bcf-steel)"/><path d="M31 94H89" stroke="#75797e" stroke-width=".85"/>
+ <path d="M${modern?12:28} 94H${modern?108:92}" stroke="#303236" stroke-width=".65"/><text x="60" y="103" font-size="3.1" text-anchor="middle" fill="#5d6266" font-family="Arial" font-weight="bold">BOSCH</text>
+ <path class="bcf-run" d="M${modern?40:34} 45H${modern?80:86}" stroke="#77c7e9" stroke-width=".9" fill="none" stroke-dasharray="3 2"/>
+ </g>`;
+}
 SVG.coffee_maker = (c) => {
     const st = cfStyle(c);
+    if(BOSCH_COFFEE_STYLES.has(st))return boschCoffeeFront(st);
     const defs = `<defs>${DEFS}
 <linearGradient id="ID-glassv" x1="0" x2="1"><stop offset="0" stop-color="#e8f1f7" stop-opacity=".35"/><stop offset=".3" stop-color="#ffffff" stop-opacity=".12"/><stop offset="1" stop-color="#c9d6e0" stop-opacity=".3"/></linearGradient>
 <linearGradient id="ID-cof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4a24"/><stop offset=".15" stop-color="#4a2a14"/><stop offset="1" stop-color="#2a170b"/></linearGradient>

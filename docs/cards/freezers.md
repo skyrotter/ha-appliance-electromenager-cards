@@ -19,3 +19,5 @@ door: binary_sensor.chest_freezer_lid
 **LG**: `model` draws the LG kimchi fridge with lids (chest freezer card), with every state of LG ThinQ: see [LG kitchen range](lg-kitchen.md).
 
 [← All cards](../../README.md#the-cards)
+
+**Bosch**: [connected UK GSN36VWDGG upright model front and target/measurement semantics](bosch-uk-freezer.md).
