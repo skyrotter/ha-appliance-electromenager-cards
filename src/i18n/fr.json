@@ -2176,7 +2176,8 @@
     "battery_model_tesla_powerwall_3": "Tesla Powerwall 3",
     "powerwall_scope": "Périmètre des données Powerwall",
     "powerwall_scope_site": "Total du site",
-    "powerwall_scope_unit": "Batterie individuelle"
+    "powerwall_scope_unit": "Batterie individuelle",
+    "show_door_alert": "Afficher l'alerte rouge « Porte ouverte »"
   },
   "light": {
     "white_warm": "Blanc chaud",
@@ -2861,8 +2862,11 @@
     "model_sliding_door": "Porte coulissante",
     "model_front_door": "Porte d'entrée",
     "model_service_door": "Porte de service",
+    "model_interior_door": "Porte intérieure",
+    "model_wooden_door": "Porte en bois",
     "model_window": "Fenêtre",
     "model_double_window": "Fenêtre à deux vantaux",
+    "model_wooden_double_window": "Fenêtre en bois à deux vantaux",
     "model_roof_window": "Fenêtre de toit",
     "closed": "Fermée",
     "open": "Ouverte",

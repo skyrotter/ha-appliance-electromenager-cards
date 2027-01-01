@@ -2176,7 +2176,8 @@
     "battery_model_tesla_powerwall_3": "Tesla Powerwall 3",
     "powerwall_scope": "Opseg Powerwall podataka",
     "powerwall_scope_site": "Cela instalacija",
-    "powerwall_scope_unit": "Pojedinačna baterija"
+    "powerwall_scope_unit": "Pojedinačna baterija",
+    "show_door_alert": "Prikaži crveno upozorenje „Vrata otvorena“"
   },
   "light": {
     "white_warm": "Topla bela",
@@ -2861,8 +2862,11 @@
     "model_sliding_door": "Klizna vrata",
     "model_front_door": "Ulazna vrata",
     "model_service_door": "Servisna vrata",
+    "model_interior_door": "Sobna vrata",
+    "model_wooden_door": "Drvena vrata",
     "model_window": "Prozor",
     "model_double_window": "Dvokrilni prozor",
+    "model_wooden_double_window": "Dvokrilni drveni prozor",
     "model_roof_window": "Krovni prozor",
     "closed": "Zatvoreno",
     "open": "Otvoreno",

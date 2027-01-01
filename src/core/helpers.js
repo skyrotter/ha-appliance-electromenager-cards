@@ -7,7 +7,10 @@ const OFF_STATES = ["off", "power_off", "idle", "inactive", "false", "standby", 
   "apagado", "apagar", "espera", "en espera", "reposo", "parado", "pausar", "pausa por retirada de cesta", "precalentamiento en pausa"];
 const DONE_STATES = ["finished", "finish", "done", "end", "ended", "complete", "completed", "termine", "terminé", "fin", "cycle_finished", "completado", "terminado", "finalizado"];
 // WashData (#1153), lave-linge, sèche-linge et lave-vaisselle seulement : cycle fini mais porte pas encore ouverte (« clean »), et états où la machine ne tourne pas
-const WD_DONE = ["clean"], WD_STOPPED = ["interrupted", "force_stopped", "delay_wait", "user_paused"];
+const WD_DONE = ["clean"], WD_STOPPED = ["interrupted", "force_stopped", "delay_wait"];
+// same appliances, any integration: the cycle is paused, not over
+const WASH_PAUSED = ["pause", "paused", "user_paused", "pausar"];
+const CYCLE_KINDS = ["washer", "washer_dryer", "dryer", "dishwasher"];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const num = (st) => {
   if (!st || BAD.includes(String(st.state).toLowerCase())) return null;

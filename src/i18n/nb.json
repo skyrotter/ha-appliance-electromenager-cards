@@ -2176,7 +2176,8 @@
     "battery_model_tesla_powerwall_3": "Tesla Powerwall 3",
     "powerwall_scope": "Powerwall-dataomfang",
     "powerwall_scope_site": "Hele anlegget",
-    "powerwall_scope_unit": "Enkeltbatteri"
+    "powerwall_scope_unit": "Enkeltbatteri",
+    "show_door_alert": "Vis det røde varselet «Døren er åpen»"
   },
   "light": {
     "white_warm": "Varmhvit",
@@ -3993,8 +3994,11 @@
     "model_sliding_door": "Skyvedør",
     "model_front_door": "Inngangsdør",
     "model_service_door": "Bakdør",
+    "model_interior_door": "Innerdør",
+    "model_wooden_door": "Tredør",
     "model_window": "Vindu",
     "model_double_window": "Vindu med to rammer",
+    "model_wooden_double_window": "Trevindu med to rammer",
     "model_roof_window": "Takvindu",
     "closed": "Lukket",
     "open": "Åpen",

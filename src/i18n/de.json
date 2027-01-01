@@ -2176,7 +2176,8 @@
     "battery_model_tesla_powerwall_3": "Tesla Powerwall 3",
     "powerwall_scope": "Powerwall-Datenumfang",
     "powerwall_scope_site": "Gesamtanlage",
-    "powerwall_scope_unit": "Einzelbatterie"
+    "powerwall_scope_unit": "Einzelbatterie",
+    "show_door_alert": "Rote Warnung „Tür offen“ anzeigen"
   },
   "light": {
     "white_warm": "Warmweiß",
@@ -4653,8 +4654,11 @@
     "model_sliding_door": "Schiebetür",
     "model_front_door": "Haustür",
     "model_service_door": "Nebentür",
+    "model_interior_door": "Innentür",
+    "model_wooden_door": "Holztür",
     "model_window": "Fenster",
     "model_double_window": "Zweiflügeliges Fenster",
+    "model_wooden_double_window": "Zweiflügeliges Holzfenster",
     "model_roof_window": "Dachfenster",
     "closed": "Geschlossen",
     "open": "Offen",

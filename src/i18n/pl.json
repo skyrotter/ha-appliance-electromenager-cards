@@ -2176,7 +2176,8 @@
     "battery_model_tesla_powerwall_3": "Tesla Powerwall 3",
     "powerwall_scope": "Zakres danych Powerwall",
     "powerwall_scope_site": "Cała instalacja",
-    "powerwall_scope_unit": "Pojedyncza bateria"
+    "powerwall_scope_unit": "Pojedyncza bateria",
+    "show_door_alert": "Pokaż czerwone ostrzeżenie „Drzwi otwarte”"
   },
   "light": {
     "white_warm": "Biały ciepły",
@@ -3800,8 +3801,11 @@
     "model_sliding_door": "Drzwi przesuwne",
     "model_front_door": "Drzwi wejściowe",
     "model_service_door": "Drzwi techniczne",
+    "model_interior_door": "Drzwi wewnętrzne",
+    "model_wooden_door": "Drzwi drewniane",
     "model_window": "Okno",
     "model_double_window": "Okno dwuskrzydłowe",
+    "model_wooden_double_window": "Okno drewniane dwuskrzydłowe",
     "model_roof_window": "Okno dachowe",
     "closed": "Zamknięte",
     "open": "Otwarte",

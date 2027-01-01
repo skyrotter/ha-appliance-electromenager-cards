@@ -2176,7 +2176,8 @@
     "battery_model_tesla_powerwall_3": "Tesla Powerwall 3",
     "powerwall_scope": "Powerwall-gegevensbereik",
     "powerwall_scope_site": "Hele installatie",
-    "powerwall_scope_unit": "Individuele batterij"
+    "powerwall_scope_unit": "Individuele batterij",
+    "show_door_alert": "Rode waarschuwing ‘Deur open’ tonen"
   },
   "light": {
     "white_warm": "Warmwit",
@@ -4075,8 +4076,11 @@
     "model_sliding_door": "Schuifdeur",
     "model_front_door": "Voordeur",
     "model_service_door": "Dienstdeur",
+    "model_interior_door": "Binnendeur",
+    "model_wooden_door": "Houten deur",
     "model_window": "Raam",
     "model_double_window": "Raam met twee vleugels",
+    "model_wooden_double_window": "Houten raam met twee vleugels",
     "model_roof_window": "Dakraam",
     "closed": "Dicht",
     "open": "Open",

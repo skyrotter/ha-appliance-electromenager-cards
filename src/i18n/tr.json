@@ -2176,7 +2176,8 @@
     "battery_model_tesla_powerwall_3": "Tesla Powerwall 3",
     "powerwall_scope": "Powerwall veri kapsamı",
     "powerwall_scope_site": "Tüm sistem",
-    "powerwall_scope_unit": "Tek batarya"
+    "powerwall_scope_unit": "Tek batarya",
+    "show_door_alert": "Kırmızı “Kapak açık” uyarısını göster"
   },
   "light": {
     "white_warm": "Sıcak beyaz",
@@ -2861,8 +2862,11 @@
     "model_sliding_door": "Sürgülü kapı",
     "model_front_door": "Ön kapı",
     "model_service_door": "Servis kapısı",
+    "model_interior_door": "İç kapı",
+    "model_wooden_door": "Ahşap kapı",
     "model_window": "Pencere",
     "model_double_window": "Çift kanatlı pencere",
+    "model_wooden_double_window": "Çift kanatlı ahşap pencere",
     "model_roof_window": "Çatı penceresi",
     "closed": "Kapalı",
     "open": "Açık",

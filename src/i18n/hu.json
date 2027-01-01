@@ -3039,7 +3039,8 @@
     "battery_model_tesla_powerwall_3": "Tesla Powerwall 3",
     "powerwall_scope": "Powerwall-adatkör",
     "powerwall_scope_site": "Teljes rendszer",
-    "powerwall_scope_unit": "Egyedi akkumulátor"
+    "powerwall_scope_unit": "Egyedi akkumulátor",
+    "show_door_alert": "A piros „Ajtó nyitva” figyelmeztetés megjelenítése"
   },
   "htpc": {
     "f_switch": "A PC dugalja (kapcsoló)",
@@ -3906,8 +3907,11 @@
     "model_sliding_door": "Tolóajtó",
     "model_front_door": "Bejárati ajtó",
     "model_service_door": "Szolgálati ajtó",
+    "model_interior_door": "Beltéri ajtó",
+    "model_wooden_door": "Faajtó",
     "model_window": "Ablak",
     "model_double_window": "Kétszárnyú ablak",
+    "model_wooden_double_window": "Kétszárnyú faablak",
     "model_roof_window": "Tetőablak",
     "closed": "Zárva",
     "open": "Nyitva",
