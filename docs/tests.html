@@ -7786,6 +7786,222 @@ const z=card('leak-detector',{model:'fibaro_fgfs_101',device:'A',entity_leak:['b
 // Exact siren monitor never accepts actuator config or direct actions.
 {const c=card('siren',{model:'sonoff_6979033600829',entity:'sensor.alarm',buttons:['button.test'],show_start:true,extra_controls:['switch.bad'],tap_action:{action:'toggle'}},[mk('sensor.alarm','scene'),mk('switch.bad','on')],'en');
 c.el._press('start');c.el._press('0');c.el._press('stop');ok('SenseGuard explicit alarm type only; all hidden commands rejected',c.sr.querySelector('output').dataset.state==='scene'&&!c.sr.querySelector('button')&&!c.h.calls.length&&!c.el._c.extra_controls&&!c.el._c.tap_action&&!c.el._c.buttons);c.el.remove();}
+// LOQED original Touch/Pure exact front and current lock entity, no live operation.
+{
+ for(const model of ['loqed_touch','loqed_pure'])for(const finish of ['silver','black'])for(const width of [360,240]){
+   const cfg={model,finish,entity:'lock.loqed',entity_battery:'sensor.loqed_bat',entity_unlatch:'button.unrelated',entity_lock_n_go:'button.unrelated',confirm_open:true},a={supported_features:1},label=model+' '+finish+' '+width;
+   const c=card('smart-lock',cfg,[mk('lock.loqed','locked',a),mk('sensor.loqed_bat','81',{device_class:'battery',unit_of_measurement:'%'})],'en'),q=k=>c.sr.querySelector(k),cr=q('ha-card'),feed=(state,attr=a,bat='81')=>{const h=hassOf([mk('lock.loqed',state,attr),mk('sensor.loqed_bat',bat,{device_class:'battery',unit_of_measurement:'%'})],'en');c.el.hass=h;return h;};
+   c.el.style.width=width+'px';
+   ok(label+' exact front and finish',!!q('[data-view="front"][data-model="'+model+'"][data-finish="'+finish+'"]'));
+   ok(label+' no fake LED or lever motion',!q('.slv-turn')&&!q('.slv-led'));
+   ok(label+' locked actual state; no invented go',cr.classList.contains('locked')&&q('#slgo').classList.contains('hide'));
+   ok(label+' measured battery',q('.tile[data-k="battery"] .v').textContent.includes('81'));
+   const h=feed('unlocked');q('[data-a=lock]').click();ok(label+' explicit lock actual entity service',h.calls.length===1&&h.calls[0][1]==='lock');
+   for(const st of ['locking','unlocking','opening','jammed','unknown','unavailable']){
+    const ht=feed(st,a,'unknown');q('[data-a=unlock]').click();ok(label+' '+st+' correct state and disabled stale controls',cr.classList.contains(st)&&q('[data-a=unlock]').disabled&&!ht.calls.length&&q('.tile[data-k="battery"] .v').textContent.includes('--'));
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)ok(label+' '+st+' reduced motion',getComputedStyle(q('.slv-arr')).transitionDuration==='0s');
+   }
+   const hm=feed('locked',{supported_features:0});q('[data-a=open]').click();ok(label+' unsupported latch absent and blocked',q('[data-a=open]').classList.contains('hide')&&!hm.calls.length);
+   const ho=feed('locked',a);q('[data-a=open]').click();ok(label+' first open is confirmation only',!ho.calls.length);q('[data-a=open]').click();ok(label+' confirmed supported latch only',ho.calls.length===1&&ho.calls[0][1]==='open'&&ho.calls[0][2].entity_id==='lock.loqed');
+   c.el.remove();
+ }
+ for(const finish of ['silver','black']){const c=card('smart-lock',{model:'loqed_touch',finish,side:'outside',entity:'lock.loqed'},[mk('lock.loqed','locked')],'en');ok('LOQED Touch outside '+finish+' front',!!c.sr.querySelector('[data-view="front"][data-model="loqed_touch"]'));c.el.remove();}
+}
+
+
+// Nuki native model fronts: reported lock enum, optional scoped battery, read-only
+{
+ const models={
+  nuki_1_black:'black',nuki_2_black:'black',nuki_2_white:'white',nuki_3_white:'white',
+  nuki_3_pro_black:'black',nuki_4_white:'white',nuki_4_pro_black:'black',nuki_4_pro_white:'white',
+  nuki_go_white:'white',nuki_ultra_black_ring:'black',nuki_ultra_white_ring:'white'
+ };
+ const ids=['lock.entry_a','sensor.entry_a_battery','binary_sensor.entry_a_low','binary_sensor.entry_a_charge','lock.entry_b','sensor.entry_b_battery','binary_sensor.entry_b_low','binary_sensor.entry_a_door'];
+ const reg=Object.fromEntries(ids.map((id,i)=>[id,{entity_id:id,device_id:i<4||i===7?'a':'b',platform:i<4||i===7?'nuki':'matter'}]));
+ const H=(state,bat,low='off',charging='off',opt={})=>{const h=hassOf([
+   mk(ids[0],state,{supported_features:1,...opt.state}),mk(ids[1],bat,{device_class:'battery',unit_of_measurement:'%',...opt.bat}),
+   mk(ids[2],low,{device_class:'battery',...opt.low}),mk(ids[3],charging,{device_class:'battery_charging',...opt.charging}),
+   mk(ids[4],'locked',{supported_features:1}),mk(ids[5],98,{device_class:'battery',unit_of_measurement:'%'}),mk(ids[6],'off',{device_class:'battery'}),
+   mk(ids[7],'on',{device_class:'door'}),mk('switch.danger','off')
+ ],opt.lang||'en');h.entities=reg;return h;};
+ const make=(model,c={})=>{const el=document.createElement('appliance-smart-lock-card');el.setConfig({model,device:'a',...c});document.getElementById('g').append(el);return el;};
+ const get=(e,id)=>e.shadowRoot.getElementById(id), badge=e=>get(e,'slbadge').textContent, bat=e=>get(e,'sln-battery-value').textContent;
+ const motion=e=>e.shadowRoot.getAnimations().filter(a=>a.animationName==='nukiStateMotion').length;
+ const nofake=e=>!e.shadowRoot.querySelector('.sl-dev,.slv-turn,.sl-ring,.sl-doorpic,.ctl,.slv-lever,.ac-extra-controls,.extra,svg image');
+ const shapes={};for(const [model,finish] of Object.entries(models)){
+  let e=make(model);e.hass=H('locked',79);const art=e.shadowRoot.querySelector('.native-front'),shape=art.innerHTML;shapes[model]=shape;
+  ok('Nuki native exact front '+model,art.dataset.model===model&&art.dataset.finish===finish&&art.dataset.view==='front'&&nofake(e)&&((model.includes('ultra'))===!!art.querySelector('[data-view="side"]')));
+  ok('Nuki native scoped same-lock battery '+model,e._nativeIds.entity===ids[0]&&e._nativeIds.entity_battery===ids[1]&&e._nativeIds.entity_battery_critical===ids[2]&&e._nativeIds.entity_battery_charging===ids[3]&&bat(e)==='79%');
+  const states=['locked','unlocked','locking','unlocking','open','opening','jammed','unknown','unavailable'],labels=['Locked','Unlocked','Locking','Unlocking','Unlatched','Unlatching','Jammed','Unknown','Unavailable'],signs=new Set();
+  for(let i=0;i<states.length;i++){
+   e.hass=H(states[i],79);
+   const glyph=get(e,'sln-glyph');signs.add(glyph.innerHTML);
+   const run=['locking','unlocking','opening'].includes(states[i]);
+   ok('Nuki native actual reported '+states[i]+' '+model,badge(e)===labels[i]&&glyph.dataset.state===states[i]&&motion(e)===(run?1:0)&&art.innerHTML===shape&&nofake(e),badge(e));
+  }
+  ok('Nuki native distinct external signs, identical static hardware '+model,signs.size===states.length);
+  e.hass=H('locking',10,'on','on',{state:{assumed_state:true},bat:{assumed_state:true},low:{assumed_state:true},charging:{assumed_state:true}});
+  ok('Nuki native assumed state and diagnostics suppressed '+model,badge(e)==='Unknown'&&!motion(e)&&bat(e)==='--'&&get(e,'sln-battery-alert').hidden&&get(e,'sln-charging').hidden);
+  e.remove();
+ }
+ ok('Nuki native documented shared shells not fabricated',shapes.nuki_1_black===shapes.nuki_2_black&&shapes.nuki_3_white===shapes.nuki_4_white&&shapes.nuki_4_white===shapes.nuki_go_white&&shapes.nuki_3_pro_black===shapes.nuki_4_pro_black);
+ ok('Nuki native actual finish differences plus Ultra ring side view',shapes.nuki_2_black!==shapes.nuki_2_white&&shapes.nuki_4_pro_black!==shapes.nuki_4_pro_white&&shapes.nuki_ultra_black_ring!==shapes.nuki_ultra_white_ring);
+ const el=make('nuki_go_white');el.hass=H('locked',0,'on','on');
+ ok('Nuki native genuine zero battery and separate reported low/charging',bat(el)==='0%'&&!get(el,'sln-battery-alert').hidden&&!get(el,'sln-charging').hidden&&!motion(el));
+ el.hass=H('locked','84bad','off');ok('Nuki native invalid battery never fabricated',bat(el)==='--'&&get(el,'sln-battery-alert').textContent.includes('off'));
+ el.hass=H('locked',21,'unknown','unknown',{bat:{unit_of_measurement:'V'}});ok('Nuki native mismatched battery unit rejected',bat(el)==='--'&&get(el,'sln-battery-alert').hidden&&get(el,'sln-charging').hidden);
+ el.hass=H('locked',101);ok('Nuki native over-range battery rejected',bat(el)==='--');
+ el.hass=H('open',55,'off','off',{lang:'fr'});ok('Nuki native localized unlatched is not door proof',badge(el)!=='Unlatched'&&nofake(el)&&!motion(el),badge(el));
+ const multi=make('nuki_2_black',{device:['a','b']});multi.hass=H('unlocked',50);
+ ok('Nuki native ambiguous devices never auto-bind',!multi._nativeIds.entity&&!multi._nativeIds.entity_battery&&badge(multi)==='Unavailable');
+ const unset=make('nuki_2_black',{device:undefined});unset.hass=H('unlocked',50);
+ ok('Nuki native no arbitrary default lock',!unset._nativeIds.entity&&badge(unset)==='Unavailable');
+ const manual=make('nuki_4_white',{device:'a',entity:ids[4],entity_battery:ids[5],entity_battery_critical:false,entity_battery_charging:false,animations:false});
+ manual.hass=H('unlocked',32);
+ ok('Nuki native explicit overrides win, no cross-device inference',manual._nativeIds.entity===ids[4]&&manual._nativeIds.entity_battery===ids[5]&&!manual._nativeIds.entity_battery_critical&&!manual._nativeIds.entity_battery_charging&&badge(manual)==='Locked'&&bat(manual)==='98%');
+ const inferred=make('nuki_4_white',{device:undefined,entity:ids[4]});inferred.hass=H('unlocked',32);
+ ok('Nuki native manually mapped lock safely scopes actual battery',inferred._nativeIds.entity_battery===ids[5]&&bat(inferred)==='98%');
+ const blocked=make('nuki_ultra_black_ring',{show_buttons:true,entity_unlatch:'switch.danger',entity_lock_n_go:'switch.danger',tap_action:{action:'toggle',entity:'switch.danger'},hold_action:{action:'call-service',service:'lock.unlock'},extra_controls:[{entity:'switch.danger'}],extra_tiles:[{entity:'switch.danger'}],entity_door:ids[7],animations:false});
+ let calls=H('unlocking',71,'off','off');blocked.hass=calls;await new Promise(r=>setTimeout(r,25));
+ let more=0;blocked.addEventListener('hass-more-info',()=>more++);blocked.shadowRoot.querySelector('.native-front').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+ blocked._action('unlock');blocked._lock('unlock');blocked._press('switch.danger');
+ ok('Nuki native no commands or inferred door status even if configured',calls.calls.length===0&&more===1&&nofake(blocked)&&!motion(blocked));
+ const editor=document.createElement('appliance-smart-lock-card-editor');document.getElementById('g').append(editor);editor.hass=calls;editor.setConfig({model:'nuki_4_pro_white'});
+ const opts=editor._form.schema.find(x=>x.name==='model').selector.select.options;
+ ok('Nuki native models selectable; only read-only input fields',Object.keys(models).every(m=>opts.some(o=>o.value===m))&&!editor._form.schema.some(x=>['entity_unlatch','show_buttons','tap_action','extra_controls','entity_door','entity_lock_n_go'].includes(x.name)));
+ editor.setConfig({model:'nuki_3_pro'});
+ ok('Nuki native legacy photo model and manual commands preserved',editor._form.schema.some(x=>x.name==='entity_unlatch')&&editor._form.schema.some(x=>x.name==='tap_action'));
+ for(const e of [el,multi,unset,manual,inferred,blocked,editor])e.remove();
+}
+
+// Ultraloq and Kwikset Z-Wave native fronts; shared Nuki read-only framework
+{
+ const families={
+  ultraloq_u_bolt_zwave:['black','satin_nickel'],ultraloq_u_bolt_pro_zwave:['black'],
+  kwikset_910_traditional:['satin_nickel','venetian_bronze','lifetime_polished_brass'],
+  kwikset_910_contemporary:['satin_nickel','venetian_bronze','lifetime_polished_brass','polished_chrome','satin_chrome'],
+  kwikset_914_traditional:['satin_nickel','venetian_bronze','lifetime_polished_brass'],
+  kwikset_914_contemporary:['satin_nickel','venetian_bronze','polished_chrome','matte_black'],
+  kwikset_916_traditional:['satin_nickel','venetian_bronze','lifetime_polished_brass'],
+  kwikset_916_contemporary:['satin_nickel','venetian_bronze','polished_chrome','matte_black'],
+  kwikset_620_traditional:['satin_nickel','venetian_bronze','lifetime_polished_brass'],
+  kwikset_620_contemporary:['satin_nickel','venetian_bronze','polished_chrome','matte_black']
+ };
+ const rows=Object.entries(families).flatMap(([k,finishes])=>finishes.map(f=>[k+'_'+f,f,k]));
+ const ids=['lock.zwave_front','sensor.zwave_front_battery','binary_sensor.zwave_front_low','binary_sensor.zwave_front_charge','binary_sensor.zwave_front_door','lock.second','sensor.second_battery'];
+ const reg=Object.fromEntries(ids.map((id,i)=>[id,{entity_id:id,device_id:i<5?'front':'other',platform:'zwave_js'}]));
+ const H=(state,battery,low='off',opt={})=>{let h=hassOf([mk(ids[0],state,{...opt.lock}),mk(ids[1],battery,{unit_of_measurement:'%',device_class:'battery',...opt.battery}),mk(ids[2],low,{device_class:'battery',...opt.low}),mk(ids[3],'on',{device_class:'battery_charging'}),mk(ids[4],'on',{device_class:'door'}),mk(ids[5],'unlocked'),mk(ids[6],99,{unit_of_measurement:'%',device_class:'battery'}),mk('switch.danger','off')],opt.lang||'en');h.entities=reg;return h;};
+ const make=(model,extra={})=>{let e=document.createElement('appliance-smart-lock-card');e.setConfig({model,device:'front',...extra});document.getElementById('g').append(e);return e;};
+ const get=(e,id)=>e.shadowRoot.getElementById(id), badge=e=>get(e,'slbadge').textContent, bat=e=>get(e,'sln-battery-value').textContent;
+ const motions=e=>e.shadowRoot.getAnimations().filter(a=>['nukiStateMotion','zwaveReportMotion'].includes(a.animationName));
+ const nofake=e=>!e.shadowRoot.querySelector('.sl-dev,.slv-turn,.sl-ring,.sl-doorpic,.ctl,.slv-lever,.ac-extra-controls,.extra,svg image');
+ const distinct=new Set();
+ for(const [model,finish,family] of rows){
+  const e=make(model),h=H('locked',81);e.hass=h;
+  const front=e.shadowRoot.querySelector('.native-front'),art=front.innerHTML;
+  ok('Z-Wave lock exact model and finish '+model,front.dataset.model===model&&front.dataset.finish===finish&&front.dataset.view==='front'&&nofake(e)&&!distinct.has(art));distinct.add(art);
+  ok('Z-Wave lock uses per-device actual lock and battery '+model,e._nativeIds.entity===ids[0]&&e._nativeIds.entity_battery===ids[1]&&e._nativeIds.entity_battery_critical===ids[2]&&!e._nativeIds.entity_battery_charging&&bat(e)==='81%');
+  ok('Z-Wave lock initial locked state without fake movement '+model,badge(e)==='Locked'&&!motions(e).length&&h.calls.length===0);
+  e.hass=H('unlocked',81);
+  ok('Z-Wave lock actual report-change pulse '+model,badge(e)==='Unlocked'&&motions(e).length===1&&motions(e)[0].animationName==='zwaveReportMotion'&&front.innerHTML===art&&front.getAnimations({subtree:true}).length===0);
+  e.hass=H('unlocked',80);
+  ok('Z-Wave lock stable state and battery update do not replay movement '+model,!motions(e).length&&bat(e)==='80%');
+  e.hass=H('unknown',80);ok('Z-Wave lock known battery cannot imply lock state '+model,badge(e)==='Unknown'&&!motions(e).length);
+  e.hass=H('locked',79);ok('Z-Wave lock unknown to known not claimed as new movement '+model,badge(e)==='Locked'&&!motions(e).length);
+  e.hass=H('unavailable',78);ok('Z-Wave lock unavailable remains neutral '+model,badge(e)==='Unavailable'&&!motions(e).length);
+  e.hass=H('unlocked',77,'on',{lock:{assumed_state:true},battery:{assumed_state:true},low:{assumed_state:true}});
+  ok('Z-Wave lock assumed state and diagnostics suppressed '+model,badge(e)==='Unknown'&&bat(e)==='--'&&get(e,'sln-battery-alert').hidden&&!motions(e).length);
+  e.hass=H('locked',0,'on');
+  ok('Z-Wave lock real zero percent/low flag; no inferred charging '+model,bat(e)==='0%'&&!get(e,'sln-battery-alert').hidden&&get(e,'sln-charging').hidden);
+  const text=Array.from(front.querySelectorAll('text')).map(n=>n.textContent);
+  ok('Z-Wave lock actual keypad geometry or dormant touchscreen '+model,
+    family.includes('916')?text.length===1&&text[0]==='Kwikset':
+    family.includes('910')?text.some(t=>t==='1 2')&&text.some(t=>t==='9 0'):
+    text.includes('1')&&text.includes('0'),text.join('|'));
+  e.remove();
+ }
+ const manual=make('kwikset_620_contemporary_matte_black',{device:'front',entity:ids[5],entity_battery:ids[6],entity_battery_critical:false,entity_battery_charging:ids[3],animations:false});
+ manual.hass=H('locked',40);
+ ok('Z-Wave lock manual override, true battery mapping and no charge inference',manual._nativeIds.entity===ids[5]&&manual._nativeIds.entity_battery===ids[6]&&!manual._nativeIds.entity_battery_critical&&!manual._nativeIds.entity_battery_charging&&bat(manual)==='99%'&&badge(manual)==='Unlocked'&&!motions(manual).length);
+ const ambiguous=make('ultraloq_u_bolt_pro_zwave_black',{device:['front','other']});ambiguous.hass=H('locked',35);
+ ok('Z-Wave lock ambiguous manual device selections do not auto bind',badge(ambiguous)==='Unavailable'&&!ambiguous._nativeIds.entity);
+ const blocked=make('kwikset_916_traditional_satin_nickel',{entity_door:ids[4],show_buttons:true,extra_controls:[{entity:'switch.danger'}],extra_tiles:[{entity:'switch.danger'}],tap_action:{action:'toggle',entity:'switch.danger'},hold_action:{action:'call-service',service:'lock.unlock'},entity_unlatch:'switch.danger'});
+ blocked.hass=H('locked',76);const audit=H('unlocked',75);blocked.hass=audit;await new Promise(r=>setTimeout(r,25));
+ let more=0;blocked.addEventListener('hass-more-info',()=>more++);blocked.shadowRoot.querySelector('.native-front').dispatchEvent(new MouseEvent('click',{bubbles:true}));blocked._action('unlock');blocked._lock('unlock');blocked._press('switch.danger');
+ ok('Z-Wave lock no services/door state inference even with old action config',audit.calls.length===0&&more===1&&nofake(blocked));
+ blocked.hass=H('unlocked',101,'unknown');ok('Z-Wave lock invalid percent never shown',bat(blocked)==='--'&&get(blocked,'sln-battery-alert').hidden);
+ const ed=document.createElement('appliance-smart-lock-card-editor');document.getElementById('g').append(ed);ed.hass=audit;ed.setConfig({model:'kwikset_910_contemporary_satin_chrome'});
+ const opts=ed._form.schema.find(x=>x.name==='model').selector.select.options;
+ ok('Z-Wave lock editor lists every finish, no unlock/charge/door controls',rows.length===32&&rows.every(([m])=>opts.some(o=>o.value===m))&&!ed._form.schema.some(x=>['entity_unlatch','entity_door','show_buttons','extra_controls','tap_action','entity_battery_charging'].includes(x.name)));
+ ed.setConfig({model:'nuki_ultra_black_ring'});
+ ok('Z-Wave lock Nuki predecessor still has its genuine charging input',ed._form.schema.some(x=>x.name==='entity_battery_charging'));
+ ed.setConfig({model:'nuki_3_pro'});ok('Z-Wave lock original legacy manual actions preserved',ed._form.schema.some(x=>x.name==='entity_unlatch')&&ed._form.schema.some(x=>x.name==='tap_action'));
+ for(const e of [manual,ambiguous,blocked,ed])e.remove();
+}
+
+
+// Exact LOQED compact geometric regression at narrow auto-height widths.
+{
+ for(const model of ['loqed_touch','loqed_pure'])for(const finish of ['silver','black'])for(const side of model==='loqed_touch'?['inside','outside']:[undefined])for(const width of [116,160,190,329]){
+  const id='lock.actual',c=card('smart-lock',{entity:id,model,finish,side,compact:true},[mk(id,'locked',{supported_features:1})],'en');c.el.style.width=width+'px';c.el.style.height='auto';
+  const svg=c.sr.querySelector('svg'),r=svg.getBoundingClientRect(),b=c.sr.querySelector('ha-card').getBoundingClientRect(),art=svg.querySelector('[data-view="front"]')?.getBoundingClientRect(),ctl=[...c.sr.querySelectorAll('.ctl:not(.hide) button:not(.hide)')];
+  ok(model+' '+finish+' '+side+' '+width+' compact native front fits and remains legible',r.width>=Math.min(width-12,170)-2||width>200&&r.width>100);
+  ok(model+' '+finish+' '+side+' '+width+' positive height and bounded portrait',r.height>=64&&art?.width>0&&art.height>=25&&r.left>=b.left-1&&r.right<=b.right+1&&r.top>=b.top-1&&r.bottom<=b.bottom+1);
+  ok(model+' '+finish+' '+side+' '+width+' compact controls remain usable',ctl.every(e=>{const x=e.getBoundingClientRect();return x.width>0&&x.height>0&&x.left>=b.left-1&&x.right<=b.right+1}));
+  c.el.remove();
+ }
+}
+// Exact Somfy IO motor models: stationary front artwork + external HA cover-status cue, no service path.
+{
+ const M=[
+ ['somfy_dexxo_smart_800_io','garage-door','garage','smart','silver','Dexxo Smart 800 io','1216540'],
+ ['somfy_dexxo_smart_1000_io','garage-door','garage','smart','silver','Dexxo Smart 1000 io','1241570'],
+ ['somfy_dexxo_pro_800_io','garage-door','garage','pro','dark grey','Dexxo Pro 800 io'],
+ ['somfy_dexxo_pro_1000_io','garage-door','garage','pro','dark grey','Dexxo Pro 1000 io','1216325'],
+ ['somfy_dexxo_compact_600_io','garage-door','garage','compact','silver/white','Dexxo Compact 600 io'],
+ ['somfy_dexxo_compact_750_io','garage-door','garage','compact','silver/white','Dexxo Compact 750 io'],
+ ['somfy_elixo_500_3s_io','sliding-gate','gate','elixo3s','dark grey','Elixo 500 3S io','1216365'],
+ ['somfy_elixo_500_3s_m_io','sliding-gate','gate','elixo3s','dark grey','Elixo 500 3S M io','1241520'],
+ ['somfy_elixo_smart_io','sliding-gate','gate','elixosmart','silver','Elixo Smart io','1216601']];
+ const id='cover.somfy_test',bad='switch.somfy_test',raw=(k,s,a={})=>mk(id,s,{device_class:k,supported_features:15,...a});
+ const make=(kind,model,k,state,a={},cfg={})=>card(kind,{model,entity:id,...cfg},[raw(k,state,a),mk(bad,'on')],'en');
+ const tile=(c,k)=>c.sr.querySelector('.tile[data-k="'+k+'"]');
+ const st=(c)=>c.sr.querySelector('ha-card').className;
+ const svg=(c)=>c.sr.querySelector('svg.somfy-art');
+ const vis=(e)=>!e.classList.contains('hide')&&getComputedStyle(e).display!=='none';
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ for(const [model,kind,k,profile,finish,label,ref] of M){
+   for(const alias of [model,label,'Somfy '+label,...(ref?[ref]:[])]){
+    const c=make(kind,alias.toUpperCase(),k,'closed');ok('Somfy exact alias '+alias,svg(c)?.dataset.model===model);c.el.remove();
+   }
+   for(const compact of [false,true]){
+    const icons=new Set(),arts=new Set();
+    for(const state of ['closed','open','opening','closing','unknown','unavailable']){
+      const c=make(kind,model,k,state,{current_position:40},{compact,show_controls:true,entity_control:bad,entity_open:bad,entity_power:'sensor.false',extra_controls:[bad],tap_action:{action:'toggle'},hold_action:{action:'toggle'},auto_close:1});
+      if (compact) c.el.style.height='145px';
+      const a=svg(c),moving=['opening','closing'].includes(state),valid=['open','closed','opening','closing'].includes(state);
+      ok(model+' '+compact+' '+state+' exact front',a?.dataset.profile===profile&&a?.dataset.finish===finish&&st(c).includes(state)&&st(c).includes('compact')===compact);
+      ok(model+' '+compact+' '+state+' position validity',vis(tile(c,'position'))===valid&&(!valid||tile(c,'position').querySelector('.v').textContent==='40%'));
+      const cue=a.querySelector('.somfy-motion');ok(model+' '+compact+' '+state+' only reported motion',getComputedStyle(cue).display===(moving?'inline':'none')&&getComputedStyle(cue).animationName===(moving&&!reduced?'somfy-reported':'none'));
+      icons.add(a.querySelector('.somfy-symbol').getAttribute('d'));arts.add([...a.children].filter(e=>!e.classList.contains('somfy-status')).map(e=>e.outerHTML).join(''));
+      for(const act of ['open','close','stop','command','pedestrian'])c.el._action(act);
+      let more=0;c.el.addEventListener('hass-more-info',()=>more++);a.dispatchEvent(new MouseEvent('click',{bubbles:true}));
+      ok(model+' '+compact+' '+state+' read only',!vis(c.sr.getElementById('accctl'))&&[...c.sr.querySelectorAll('.ctl button')].every(b=>b.disabled)&&!c.h.calls.length&&more===1&&!vis(tile(c,'power')));
+      const rect=a.getBoundingClientRect(),scale=rect.width/260,cardRect=c.sr.querySelector('ha-card').getBoundingClientRect(),tilesRect=c.sr.querySelector('.tiles').getBoundingClientRect();ok(model+' '+compact+' '+state+' bounded',rect.width>0&&rect.height>0&&(!compact||(rect.top>=cardRect.top-1&&rect.bottom<=cardRect.bottom+1&&tilesRect.bottom<=cardRect.bottom+1))&&[...a.querySelectorAll('path,rect,circle,text')].filter(x=>!x.closest('defs')&&getComputedStyle(x).display!=='none').every(e=>{const b=e.getBoundingClientRect();return b.left>=rect.left-2*scale&&b.right<=rect.right+2*scale&&b.top>=rect.top-2*scale&&b.bottom<=rect.bottom+2*scale;}));
+      c.el.remove();
+    }
+    ok(model+' '+compact+' six states distinct external icons, stationary art',icons.size===6&&arts.size===1);
+    for(const [attributes,state,expected] of [[{},'open',false],[{current_position:0},'closed',true],[{current_position:100},'open',true],[{current_position:'40'},'open',false],[{current_position:-1},'open',false],[{current_position:50,assumed_state:true},'open',false],[{device_class:'window',current_position:50},'open',false]]){
+      const c=make(kind,model,k,state,attributes,{compact});ok(model+' '+compact+' exact position invalid '+JSON.stringify(attributes),vis(tile(c,'position'))===expected);c.el.remove();
+    }
+    const c=make(kind,model,k,'opening',{current_position:30},{compact,animations:false});ok(model+' explicit no animation',getComputedStyle(svg(c).querySelector('.somfy-motion')).animationName==='none');c.el.remove();
+   }
+   const c=make(kind,model,k,'open',{current_position:30});const next=hassOf([raw(k,'open',{current_position:40})],'en');next.entities={[id]:{platform:'template'}};c.el.hass=next;ok(model+' wrong registry neutral',st(c).includes('unknown')&&!vis(tile(c,'position')));c.el.remove();
+   const ed=document.createElement('appliance-'+kind+'-card-editor');ed.hass=hassOf([],'en');ed.setConfig({model});document.getElementById('g').appendChild(ed);const fields=ed.querySelector('ha-form').schema.flatMap(x=>x.schema||[x]);ok(model+' editor exact read only',fields.find(f=>f.name==='model').selector.select.options.some(o=>o.value===model)&&!fields.some(f=>['entity_open','entity_control','extra_controls','tap_action','auto_close'].includes(f.name)));ed.remove();
+ }
+ const g=card('garage-door',{entity:id,car_model:'puma'},[raw('garage','open',{current_position:40})],'en');ok('Somfy preserves generic Puma',!svg(g)&&g.sr.querySelector('.door')&&vis(g.sr.getElementById('accctl')));g.el.remove();
+}
+
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

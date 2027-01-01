@@ -15,6 +15,10 @@ The movement lasts as long as the real motor (`travel_time`). The buttons act on
 
 Buttons: **Open / Stop / Close** for a `cover` (Stop is hidden when the cover does not support it), or a single **Command** button for an impulse entity (`entity_control`: `button`, `input_button`, `script`, `switch`…). Tapping the illustration opens the entity's more-info dialog.
 
+## Exact Somfy io motor views
+
+Optional read-only [Somfy Dexxo and Elixo exact motor models](somfy-access-exact.md) depict the installed motor front/underside with reported native Overkiz cover status. These model selections do not use the generic simulated travel, command buttons, or inferred lighting described above.
+
 ## Options
 
 `device`: choose the device (or several) and the card finds the entities by itself: `entity_power`, `entity_energy`, `entity_cost`, `entity`. Here the main entity can be the cover of that device, since the card is about it. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
