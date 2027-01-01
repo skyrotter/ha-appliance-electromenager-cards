@@ -72,7 +72,13 @@ ApplianceCardBase.prototype._render = function (m) {
       g.classList.toggle("on", on && (outs.length ? !!outs[i] : plug));
     });
   }
-  if (kind === "phone_charger") {
+  if (kind === "phone_charger" && honorModel(c)) {
+    const sr=this.shadowRoot, fill=sr.querySelector(".honor-batt-fill"), lv=m.batt;
+    fill.setAttribute("width", lv==null?0:27*lv/100);
+    fill.setAttribute("fill", ["charging","charged"].includes(m.status)?"#78d7a6":"#b9c4d5");
+    sr.querySelector(".honor-pct").textContent=lv==null?"— %":fmtNum(hass,lv,0,0,c.battery_level)+" %";
+    sr.querySelector(".honor-bolt").setAttribute("opacity",m.status==="charging"?"1":"0");
+  } else if (kind === "phone_charger") {
     const lv = m.batt != null ? Math.max(0, Math.min(100, m.batt)) : null;
     $("wrap").style.setProperty("--batt", String(lv != null ? Math.max(.04, lv / 100) : m.status === "charged" ? 1 : .6));
     $("wrap").classList.toggle("seq", m.status === "charging" && lv == null);
