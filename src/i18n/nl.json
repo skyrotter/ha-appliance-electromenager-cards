@@ -2168,7 +2168,8 @@
     "window_model": "Raam- of deurmodel",
     "same_height": "Zelfde tekeninghoogte als een kaart met deur",
     "power_toggle": "Eén aan/uit-knop",
-    "show_power_buttons": "Aan/uit-knoppen tonen"
+    "show_power_buttons": "Aan/uit-knoppen tonen",
+    "show_door_alert": "Rode waarschuwing ‘Deur open’ tonen"
   },
   "light": {
     "unknown": "Onbekend",

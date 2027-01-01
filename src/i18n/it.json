@@ -2168,7 +2168,8 @@
     "window_model": "Modello di finestra o porta",
     "same_height": "Stessa altezza del disegno di una scheda con porta",
     "power_toggle": "Un solo pulsante acceso / spento",
-    "show_power_buttons": "Mostra i pulsanti acceso / spento"
+    "show_power_buttons": "Mostra i pulsanti acceso / spento",
+    "show_door_alert": "Mostra l'avviso rosso «Sportello aperto»"
   },
   "light": {
     "unknown": "Sconosciuto",

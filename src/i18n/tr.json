@@ -2168,7 +2168,8 @@
     "window_model": "Pencere veya kapı modeli",
     "same_height": "Kapılı kartla aynı çizim yüksekliği",
     "power_toggle": "Tek açma / kapama düğmesi",
-    "show_power_buttons": "Açma / kapama düğmelerini göster"
+    "show_power_buttons": "Açma / kapama düğmelerini göster",
+    "show_door_alert": "Kırmızı “Kapak açık” uyarısını göster"
   },
   "light": {
     "unknown": "Bilinmiyor",

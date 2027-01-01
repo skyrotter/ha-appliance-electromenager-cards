@@ -2168,7 +2168,8 @@
     "window_model": "Fenster- oder Türmodell",
     "same_height": "Gleiche Zeichnungshöhe wie eine Karte mit Tür",
     "power_toggle": "Eine einzige Ein/Aus-Taste",
-    "show_power_buttons": "Ein/Aus-Tasten anzeigen"
+    "show_power_buttons": "Ein/Aus-Tasten anzeigen",
+    "show_door_alert": "Rote Warnung „Tür offen“ anzeigen"
   },
   "light": {
     "unknown": "Unbekannt",
