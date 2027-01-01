@@ -2,7 +2,7 @@
 const FRIDGE_SVG_PREV = SVG.fridge;
 const fridgeRect = (st) => ({ four_door: [16, 4, 104, 130], french: [16, 4, 104, 130], american: [12, 4, 108, 130] }[st] || [26, 4, 94, 130]);
 SVG.fridge = (c) => {
-  if (lgExactFridge(c)||!(c && c.view === "side")) return FRIDGE_SVG_PREV(c);
+  if (lgExactFridge(c)||eluxFridgeModel(c)||honFridgeModel(c)||siemensCoolingModel(c,"fridge")||samsungFridgeModel(c)||Object.hasOwn(BOSCH_FRIDGES,c?.model)||!(c && c.view === "side")) return FRIDGE_SVG_PREV(c);
   const st = fridgeStyle(c), f = fridgeFinish(c);
   let body = sideFromFront(FRIDGE[st](!!c.flex_temperature), fridgeRect(st), { sw: .45 });
   if (f) body = body.replace(/url\(#ID-inox\)/g, `url(#ID-${f})`);
