@@ -171,8 +171,28 @@ const deviceFill = (rules, cfg, hass) => {
   }
   return { cfg: out, reg, dev: hass.devices, miss: all.concat(kids).map((e) => e.entity_id).filter((i) => !S[i]) };
 };
-const deviceRules = (kind) => {
-  const own = DV_KINDS[kind] || {};
+const deviceRules = (kind,c) => {
+  if (kind === "fridge" && samsungFridgeModel(c)) return { power:"$power", energy:"$energy", cost:"$cost", temperature:"sensor@temperature:cooler_temperature|refrigerator_actual_temp|fridge_temp!target|setpoint|desired|freezer", freezer_temperature:"sensor@temperature:freezer_temperature|freezer_actual_temp|freezer_temp!target|setpoint|desired", door:"binary_sensor@door:cooler_door|refrigerator_door|fridge_door!freezer", freezer_door:"binary_sensor@door:freezer_door", samsung_power_cool:"smartthings.switch:power_cool+set", samsung_power_freeze:"smartthings.switch:power_freeze+set" };
+  const legacy = DV_KINDS[kind] || {};
+  const own = kind==="fridge"&&Object.hasOwn(BOSCH_FRIDGES,c?.model)?{
+    // an appliance that only tells the temperature it is set to: that one is shown
+    temperature: "sensor:cooler_temperature|refrigerator_actual_temp|fridge_temp;sensor@temperature:temperature!target|freezer|flex|set|zone;sensor@temperature!target|freezer|flex|set|zone+one;number:refrigerator_setpoint_temperature|fridge_target_temperature;number:target_temperature~fridge|refrigerator",
+    freezer_temperature: "sensor:freezer_temperature|freezer_actual_temp|freezer_temp!target|set;number:freezer_setpoint_temperature|freezer_target_temperature;number:target_temperature~freezer",
+    flex_temperature: "sensor:flex_zone_actual_temp!right",
+    door: "binary_sensor:cooler_door|refrigerator_door|fridge_door|fridge_door_state|common_chiller_door|chiller_door!freezer|left|right;binary_sensor@door~fridge|refrigerator;binary_sensor@door!freezer|flex+one;binary_sensor:door_open+one;sensor:door_state|fridge_door_state|refrigerator_door_state!freezer|left|right",
+    door_left:"binary_sensor:left_chiller_door|left_refrigerator_door;sensor:left_chiller_door|left_refrigerator_door",door_right:"binary_sensor:right_chiller_door|right_refrigerator_door;sensor:right_chiller_door|right_refrigerator_door",
+    freezer_door: "binary_sensor:freezer_door|freezer_door_state;binary_sensor@door~freezer;sensor:freezer_door_state|freezer_door",
+  }:kind==="fridge"&&siemensCoolingModel(c,"fridge")?{
+    online:"home_connect.binary_sensor@connectivity;home_connect.binary_sensor:connected|connectivity",
+    // an appliance that only tells the temperature it is set to: that one is shown
+    temperature: "sensor:cooler_temperature|refrigerator_actual_temp|fridge_temp;sensor@temperature:temperature!target|freezer|flex|set|zone;sensor@temperature!target|freezer|flex|set|zone+one;number:refrigerator_setpoint_temperature|fridge_target_temperature;number:target_temperature~fridge|refrigerator",
+    freezer_temperature: "sensor:freezer_temperature|freezer_actual_temp|freezer_temp!target|set;number:freezer_setpoint_temperature|freezer_target_temperature;number:target_temperature~freezer",
+    target_temperature:"number:refrigerator_setpoint_temperature|fridge_target_temperature;number:target_temperature~fridge|refrigerator",
+    freezer_target_temperature:"number:freezer_setpoint_temperature|freezer_target_temperature;number:target_temperature~freezer",
+    flex_temperature: "sensor:flex_zone_actual_temp!right",
+    door: "binary_sensor:cooler_door|refrigerator_door|fridge_door|fridge_door_state|common_chiller_door|chiller_door!freezer|left|right;binary_sensor@door~fridge|refrigerator;binary_sensor@door!freezer|flex+one;binary_sensor:door_open+one;sensor:door_state|refrigerator_door_state|fridge_door_state!freezer|left|right",
+    freezer_door: "binary_sensor:freezer_door|freezer_door_state;binary_sensor@door~freezer;sensor:freezer_door_state|freezer_door",
+  }:legacy;
   return { ...Object.fromEntries(DEF[kind].fields.filter((f) => DV_COMMON[f]).map((f) => [f, DV_COMMON[f]])), ...own };
 };
 // registry changed, or an entity of the device that had no state has one now

@@ -47,10 +47,63 @@ const LG_NOTES = [[/leak/, "leak"], [/drying_failed/, "warn", "dry"], [/error_du
 // on / off features of the same integration (attributes of the main sensor) -> lamp; the warnings first
 const LG_LAMPS = { detergent_low: "detlow", softener_low: "softlow", door_lock: "doorlock", child_lock: "child", remote_start: "remote", standby: "standby", detergent: "detergent", softener: "softener", steam: "steam", steam_softener: "steamsoft", turbo_wash: "turbo", pre_wash: "prewash",
   medic_rinse: "medic", crease_care: "crease", anti_crease: "anticrease", hand_iron: "handiron", damp_dry_beep: "beep", self_clean: "tubclean", night_dry: "night", delay_start: "clock", reservation: "calendar" };
+const boschDecimal = (value) => { const t=String(value??"").trim(); return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(t)&&Number.isFinite(Number(t))?Number(t):null; };
+const badBoschSensor = st => !!st && !["climate","water_heater"].includes(domainOf(st.entity_id)) && boschDecimal(st.state)===null;
+const siemensCoolingReport=(c,m,hass,kind)=>{
+  const model=siemensCoolingModel(c,kind),shape=model[2],multi=["four","dispenser","beverage"].includes(shape),dual=multi||shape==="combi",isFree=kind==="drawer_freezer";
+  const S=id=>id?hass.states[id]:null,word=st=>String(st?.state??"").trim().toLowerCase();
+  const good=st=>!!st&&!BAD.includes(word(st))&&word(st)!=="";
+  const target=st=>!!st&&(["number","input_number"].includes(domainOf(st.entity_id))||/setpoint|target|set_temperature/i.test((st.entity_id||"")+" "+String(hass.entities?.[st.entity_id]?.translation_key||"")));
+  const unit=st=>String(st?.attributes?.unit_of_measurement||"").replace(/\s|°/g,"").toUpperCase();
+  const preferred=String(c.temperature_unit||hass.config?.unit_system?.temperature||"C").replace(/\s|°/g,"").toUpperCase()==="F"?"F":"C";
+  const temp=st=>{
+    if(!good(st)||!/^[-+]?\d+(?:\.\d+)?$/.test(word(st))||!["C","F"].includes(unit(st)))return null;
+    const v=Number(st.state);
+    if(!Number.isFinite(v))return null;
+    return unit(st)===preferred?v:preferred==="F"?v*9/5+32:(v-32)*5/9;
+  };
+  const door=st=>good(st)?["open","on"].includes(word(st))?true:["closed","off","locked"].includes(word(st))?false:null:null;
+  const raw=word(m.main),switchState=S(c.switch),online=S(c.online),connection=word(online);
+  const connectivity=/connectivity|connected|connection_status/i.test(m.main?.entity_id||"")||m.main?.attributes?.device_class==="connectivity";
+  const unavailable=(c.online&&(!good(online)||!["on","connected","online"].includes(connection)))||(c.entity&&(!good(m.main)||["disconnected","offline"].includes(raw)||(connectivity&&raw==="off")))||(c.switch&&!good(switchState));
+  const off=!unavailable&&((c.switch&&word(switchState)==="off")||(!connectivity&&raw==="off"));
+  const actual1=target(m.temp)?null:temp(m.temp),actual2=dual&&!target(m.ftemp)?temp(m.ftemp):null;
+  m.scTarget=c.target_temperature!==undefined?temp(S(c.target_temperature)):target(m.temp)?temp(m.temp):null;
+  m.scFreeTarget=dual?(c.freezer_target_temperature!==undefined?temp(S(c.freezer_target_temperature)):target(m.ftemp)?temp(m.ftemp):null):null;
+  m.scTargetId=c.target_temperature!==undefined?c.target_temperature:c.temperature;m.scFreeTargetId=c.freezer_target_temperature!==undefined?c.freezer_target_temperature:c.freezer_temperature;
+  m.scCooling=true;m.tempUnit="°"+preferred;m.tempVal=actual1;m.ftempVal=actual2;m.targetVal=null;m.flexVal=null;
+  const a=door(m.door),z=dual?door(m.fdoor):null;
+  m.scOpenMain=!multi&&a===true&&!unavailable;m.scOpenFree=!multi&&dual&&z===true&&!unavailable;
+  m.scAggMain=multi&&a===true&&!unavailable;m.scAggFree=multi&&z===true&&!unavailable;
+  m.door=null;m.fdoor=null;m.ftemp=actual2!=null?{...m.ftemp,state:String(actual2),attributes:{...m.ftemp.attributes,unit_of_measurement:m.tempUnit}}:null;
+  const any=[m.tempVal,m.ftempVal,m.scTarget,m.scFreeTarget,a,z].some(v=>v!==null);
+  m.status=unavailable?"unavailable":off?"off":["error","fault"].includes(raw)?"error":["cooling","compressor_on"].includes(raw)?"cooling":m.main&&good(m.main)?(connectivity?"online":"idle"):online&&good(online)?"online":any?"idle":"unavailable";
+  if(m.status==="unavailable"){m.tempVal=m.ftempVal=m.scTarget=m.scFreeTarget=null;m.ftemp=null;return m;}
+  const cv=v=>preferred==="F"?v*9/5+32:v;
+  m.maxF=c.max_temperature??cv(8);m.maxZ=c.freezer_max_temperature??(isFree?c.max_temperature:undefined)??cv(-12);
+  m.minF=c.min_temperature;m.minZ=c.freezer_min_temperature??(isFree?c.min_temperature:undefined);
+  const mx=isFree?m.maxZ:m.maxF,mn=isFree?m.minZ:m.minF;
+  if(m.tempVal!=null&&m.tempVal>mx||m.ftempVal!=null&&m.ftempVal>m.maxZ)m.alerts.push("too_warm");
+  if(m.tempVal!=null&&mn!=null&&m.tempVal<mn||m.ftempVal!=null&&m.minZ!=null&&m.ftempVal<m.minZ)m.alerts.push("too_cold");
+  if(a===true||z===true)m.alerts.unshift("door_open");
+  if(m.status==="error")m.alerts.push("error");
+  return m;
+};
+
+
+
 ApplianceCardBase.prototype._compute = function () {
   const hass = this._hass, c = this._config, d = this._def, kind = this._kind;
+  const sf = kind === "fridge" && samsungFridgeModel(c);
   const S = (i) => (i ? hass.states[i] : undefined);
-  const main = S(c.entity), pw = S(c.power), pwS = S(c.power_solar), sw = S(c.switch);
+  const sfDoor = st => st && domainOf(st.entity_id) === "binary_sensor" && /^(on|off)$/.test(st.state) ? st : null;
+  const sfMode = st => st && domainOf(st.entity_id) === "switch" && /^(on|off)$/.test(st.state) ? st : null;
+  const sfTemp = st => {
+    if (!st || domainOf(st.entity_id) !== "sensor" || /target|setpoint|desired/.test(st.entity_id) || st.attributes?.device_class !== "temperature" || !/^(°C|°F|K)$/.test(st.attributes?.unit_of_measurement || "") || !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(String(st.state).trim()) || !Number.isFinite(Number(st.state))) return null;
+    return st;
+  };
+  const sfPower = st => st && domainOf(st.entity_id) === "sensor" && /^(W|kW)$/.test(st.attributes?.unit_of_measurement || "") && (!st.attributes.device_class || st.attributes.device_class === "power") && /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(String(st.state).trim()) && Number.isFinite(Number(st.state)) ? st : null;
+  const main = S(c.entity), pw = sf ? sfPower(S(c.power)) : S(c.power), pwS = sf ? sfPower(S(c.power_solar)) : S(c.power_solar), sw = S(c.switch);
   const threshold = c.threshold ?? d.threshold;
   // deux sources de puissance possibles (ex. contacteur réseau + routeur solaire) : on additionne
   const wGrid = powerW(pw), wSolar = powerW(pwS);
@@ -68,7 +121,12 @@ ApplianceCardBase.prototype._compute = function () {
     lampE: S(c.lamp_hours), picMode: S(c.picture_mode), tank: S(c.tank_full), fanSpeed: S(c.fan_speed), targetHum: S(c.target_humidity), cleanW: S(c.clean_water), dirtyW: S(c.dirty_water), pm25: S(c.pm25), filterE: S(c.filter),
     status: "idle", phase: null, alerts: [],
   };
-  if (main && ["water_heater", "climate"].includes(domainOf(c.entity))) {
+  if (sf) {
+    m.door = sfDoor(m.door); m.fdoor = sfDoor(m.fdoor);
+    m.temp = sfTemp(m.temp); m.ftemp = sfTemp(m.ftemp); m.flex = null;
+    m.sfCool = sfMode(S(c.samsung_power_cool)); m.sfFreeze = sfMode(S(c.samsung_power_freeze));
+  }
+  if (!sf && main && ["water_heater", "climate"].includes(domainOf(c.entity))) {
     if (!m.temp && main.attributes.current_temperature != null) m.tempVal = main.attributes.current_temperature;
     if (!m.target && main.attributes.temperature != null) m.targetVal = main.attributes.temperature;
     // humidité du thermostat (current_humidity) quand aucun capteur n'est choisi
@@ -100,7 +158,7 @@ ApplianceCardBase.prototype._compute = function () {
   }
   // frigo : option temperature_unit (C / F). Les valeurs sont converties depuis l'unité de chaque capteur ; les seuils saisis
   // sont dans l'unité choisie, les seuils par défaut (écrits en °C) sont convertis. Sans l'option, rien ne change.
-  if (["fridge", "wine_cooler", "chest_freezer", "drawer_freezer"].includes(kind) && c.temperature_unit && window.applianceTemp) {
+  if (["fridge", "wine_cooler", "chest_freezer", "drawer_freezer"].includes(kind) && (c.temperature_unit || sf) && window.applianceTemp) {
     m.T = window.applianceTemp(hass, c);
     m.tempUnit = m.T.unit;
     if (m.tempVal != null) m.tempVal = m.T.conv(m.tempVal, m.temp);
@@ -122,20 +180,63 @@ ApplianceCardBase.prototype._compute = function () {
     if (t.length) m.tempVal = Math.max(...t);
   }
 
+  if (kind === "fridge" && eluxFridgeModel(c)) {
+    const manual=this._cfgIn || c; // never treat generic device-picker fallback as exact compartment mapping
+    const zones = [["fridge",manual.entity,manual.door,manual.target_temperature],["freezer",manual.freezer_operation,manual.freezer_door,manual.freezer_target_temperature],["flex",manual.flex_operation,manual.flex_door,manual.flex_target_temperature]];
+    m.eluxFridge=Object.fromEntries(zones.map(([zone,op,door,target])=>[zone,{ operation:eluxFridgeOperation(op,S(op)),door:eluxFridgeDoor(door,S(door)),target:eluxFridgeTarget(target,S(target),c.temperature_unit) }]));
+    const reports=Object.values(m.eluxFridge), ops=reports.map(z=>z.operation).filter(x=>x!=="unmapped");
+    m.status=ops.includes("error")?"error":ops.includes("running")?"running":ops.includes("paused")?"paused":ops.includes("idle")?"idle":ops.length&&ops.every(x=>x==="off")?"off":"unavailable";
+    m.eluxFridgeUnknown=m.status==="unavailable"&&ops.includes("unknown");
+    if(m.status==="error") m.alerts.push("error");
+    if(reports.some(z=>z.door==="open")) m.alerts.unshift("door_open");
+    // Existing automatic generic temperature slots may contain number setpoints.
+    // Named portraits only use explicit target fields; no measured or inferred values.
+    m.tempVal=m.ftempVal=m.flexVal=m.targetVal=null; m.door=m.fdoor=null; m.remaining=null; m.program=null;
+    return m;
+  }
+
+  if(kind==="fridge" && honFridgeModel(c)){
+    const manual=this._cfgIn||c, zones=[["fridge",manual.entity,manual.door,manual.fridge_door_2,manual.temperature,manual.target_temperature],["freezer",manual.freezer_quick_mode,manual.freezer_door,manual.freezer_door_2,manual.freezer_temperature,manual.freezer_target_temperature]];
+    m.honFridge=Object.fromEntries(zones.map(([zone,q,d1,d2,temp,target])=>{
+      const doors=[d1,d2].map(id=>honFridgeBinary(id,S(id),"door")).filter(x=>x!=="unmapped");
+      const door=doors.includes("on")?"open":doors.includes("unknown")?"unknown":doors.includes("unavailable")?"unavailable":doors.length&&doors.every(x=>x==="off")?"closed":"unmapped";
+      return [zone,{quick:honFridgeBinary(q,S(q),"running"),door,temp:honFridgeNumber(temp,S(temp)),target:honFridgeNumber(target,S(target),true)}];
+    }));
+    const zonesReports=Object.values(m.honFridge), qw=zonesReports.map(r=>r.quick);
+    m.status=qw.includes("on")?"running":qw.some(x=>x==="off")?"idle":zonesReports.some(z=>z.temp||z.target||["open","closed"].includes(z.door))?"idle":"unavailable";
+    m.honFridgeUnknown=m.status==="unavailable"&&qw.includes("unknown");
+    if(zonesReports.some(z=>z.door==="open"))m.alerts.push("door_open");
+    // A quick-program mode is not compressor/fan telemetry. Ordinary mode remains still.
+    // Only explicit actual tempZ1/Z2 sensor inputs are measured; number inputs are target only.
+    m.tempVal=m.ftempVal=m.flexVal=m.targetVal=null;m.door=m.fdoor=null;m.remaining=null;m.program=null;
+    return m;
+  }
+
+  if(kind==="fridge"&&siemensCoolingModel(c,kind))return siemensCoolingReport(c,m,hass,kind);
+  if(kind==="fridge"&&lgExactFridge(c)){
+    const manual=this._cfgIn||c;
+    const doorId=manual.door||manual.entity,door=lgExactDoor(doorId,S(doorId));
+    m.lgExactFridge={door,fridge:lgExactTarget(manual.target_temperature,S(manual.target_temperature)),freezer:lgExactTarget(manual.freezer_target_temperature,S(manual.freezer_target_temperature))};
+    m.status=["open","closed"].includes(door)||m.lgExactFridge.fridge||m.lgExactFridge.freezer?"idle":"unavailable";
+    if(door==="open")m.alerts.push("door_open");
+    // Targets are read-only reports of requested values, never measured compartment temperatures.
+    m.tempVal=m.ftempVal=m.flexVal=m.targetVal=null;m.temp=m.ftemp=m.flex=null;m.door=m.fdoor=null;m.remaining=null;m.program=null;
+    return m;
+  }
   const ref = main || sw;
   const mainIds = ["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1", "zone_2", "zone_3", "zone_4", "zone_5", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5"].map((k) => c[k]).filter(Boolean)
     .concat(kind === "air_fryer" ? basketList(c).map((b) => b.entity) : [])
     .concat(kind === "power_strip" && Array.isArray(c.outlets) ? c.outlets.filter((i) => typeof i === "string" && i) : []); // multiprise : les prises comptent
   // lave-linge / sèche-linge / lave-vaisselle : « none » (SmartThings job_state au repos) est un état valide = au repos, pas « indisponible »
   const noneIdle = CYCLE_KINDS.includes(kind);
-  const usable = mainIds.some((i) => hass.states[i] && (!BAD.includes(String(hass.states[i].state).toLowerCase()) || (noneIdle && String(hass.states[i].state).toLowerCase() === "none")));
+  const usable = (sf && !!(m.door || m.fdoor || m.temp || m.ftemp || m.sfCool || m.sfFreeze || pw || pwS)) || mainIds.filter(i => !sf || ![c.temperature,c.power,c.power_solar].includes(i)).some((i) => hass.states[i] && (!BAD.includes(String(hass.states[i].state).toLowerCase()) || (noneIdle && String(hass.states[i].state).toLowerCase() === "none")));
   // LG laundry drawing: more words, more pictures (see LG_MORE)
   const lgPic = ["washer", "washer_dryer", "dryer"].includes(kind) && /^lg/i.test(String(c.model || ""));
   const lgKit = m.kit = lgKitOf(kind, c); // LG kitchen drawing (lg-kitchen.js)
   const lgAir = lgAirOf(kind, c); // LG air conditioner drawing (lg-air.js)
   const lgTv = lgTvOf(kind, c); // LG television drawing (lg-tv.js)
   const lgCare = lgCareOf(kind, c); // LG air purifier, dehumidifier, stick vacuum (lg-care.js)
-  if (!usable && !(kind === "printer_3d" && main && String(main.state).toLowerCase() === "unknown" && egState(hass, c, m.progress))) { m.status = "unavailable"; if (kind === "printer_3d") p3Extra(hass, c, m); if (lgPic || lgKit || (kind === "ceiling_fan" && lgLaundry(c, LG_CARE[kind]))) { const st = main || hass.states[mainIds[0]]; m.sy = st && String(st.state).toLowerCase() === "unknown" ? "unknown" : "nolink"; if (m.sy === "unknown") m.wmText = tr(hass, "unknown"); } if (lgAir) this._lgAir(m, S); if (lgTv) this._lgTv(m); if (lgCare) this._lgCare(m, S); return m; }
+  if (!usable && !(kind==="fridge"&&Object.hasOwn(BOSCH_FRIDGES,c.model)) && !(kind === "printer_3d" && main && String(main.state).toLowerCase() === "unknown" && egState(hass, c, m.progress))) { m.status = "unavailable"; if (kind === "printer_3d") p3Extra(hass, c, m); if (lgPic || lgKit || (kind === "ceiling_fan" && lgLaundry(c, LG_CARE[kind]))) { const st = main || hass.states[mainIds[0]]; m.sy = st && String(st.state).toLowerCase() === "unknown" ? "unknown" : "nolink"; if (m.sy === "unknown") m.wmText = tr(hass, "unknown"); } if (lgAir) this._lgAir(m, S); if (lgTv) this._lgTv(m); if (lgCare) this._lgCare(m, S); return m; }
   let base = null;
   const lgA = lgPic && main && main.attributes ? main.attributes : {}, lgRun = typeof lgA.run_state === "string";
   const word = !main ? "" : !lgPic ? String(main.state).toLowerCase()
@@ -806,11 +907,33 @@ ApplianceCardBase.prototype._compute = function () {
     // bi-zone : seuil propre à la zone basse (vins blancs), sinon le même
     if (m.zone2 != null && m.zone2 > (c.max_temperature_2 ?? maxW)) m.alerts.push("too_warm");
   } else if (kind === "fridge") {
-    if (base === "off" || base === "unavailable") m.status = base;
-    else m.status = powered ? "cooling" : "standby";
+    if (base === "off" || (!sf && base === "unavailable")) m.status = base;
+    else m.status = sf ? (isOn(m.sfCool) || isOn(m.sfFreeze) ? "cooling" : "standby") : powered ? "cooling" : "standby";
+    if (sf && m.status !== "off" && m.status !== "unavailable") m.wmCls = [isOn(m.sfCool) ? "sf-cool" : "", isOn(m.sfFreeze) ? "sf-freeze" : ""].filter(Boolean).join(" ");
     const T = m.T;
     m.maxF = c.max_temperature ?? (T ? T.c(8) : 8); m.maxZ = c.freezer_max_temperature ?? (T ? T.c(-12) : -12);
     m.ftempVal = T ? T.conv(num(m.ftemp), m.ftemp) : num(m.ftemp);
+    if(Object.hasOwn(BOSCH_FRIDGES,c.model)){
+      // Native Home Connect may supply only target temperatures. Keep real
+      // measurements and setpoints visibly distinct; never infer compressor.
+      const shape=BOSCH_FRIDGES[c.model][3],raw=String(main?.state??"").toLowerCase(),invalid=!!c.entity&&(!main||BAD.includes(raw));
+      m.boschFridge=true;if(badBoschSensor(m.temp))m.tempVal=null;if(badBoschSensor(m.ftemp))m.ftempVal=null;
+      const isTarget=st=>st&&(["number","input_number"].includes(domainOf(st.entity_id))||/setpoint|target|set_temperature/i.test(st.entity_id||""));
+      if(isTarget(m.temp)){m.brTarget=m.tempVal;m.tempVal=null;}
+      if(shape==="single"){m.ftempVal=null;m.ftemp=null;m.fdoor=null;}
+      else if(isTarget(m.ftemp)){m.brFTarget=m.ftempVal;m.ftempVal=null;m.ftemp=null;}
+      const readDoor=st=>st&&!BAD.includes(String(st.state).toLowerCase())&&/^(open|on|closed|off|locked)$/i.test(st.state)?/^(open|on)$/i.test(st.state):null;
+      const a=readDoor(m.door),z=readDoor(m.fdoor),l=readDoor(S(c.door_left)),r=readDoor(S(c.door_right));
+      m.brOpenMain=shape!=="four"&&a===true;m.brOpenFree=shape!=="four"&&shape!=="single"&&z===true;
+      m.brOpenLeft=shape==="four"&&l===true;m.brOpenRight=shape==="four"&&r===true;
+      m.brAggregate=shape==="four"&&(a===true||z===true); // compartment open; side is unknown
+      m.brDoorAny=m.brOpenMain||m.brOpenFree||m.brOpenLeft||m.brOpenRight||m.brAggregate;
+      if(a===true&&String(m.door?.state).toLowerCase()==="open")m.door={...m.door,state:"on"};
+      if(z===true&&String(m.fdoor?.state).toLowerCase()==="open")m.fdoor={...m.fdoor,state:"on"};
+      if(m.brDoorAny&&!isOn(m.door)&&!isOn(m.fdoor))m.alerts.push("door_open");
+      m.status=invalid||c.switch&&(!sw||BAD.includes(String(sw.state).toLowerCase()))?"unavailable":raw==="off"||raw==="inactive"||sw&&String(sw.state).toLowerCase()==="off"?"off":raw==="error"?"error":["cooling","compressor_on"].includes(raw)?"cooling":raw==="on"||watts>threshold?"powered":m.tempVal!=null||m.ftempVal!=null||m.brTarget!=null||m.brFTarget!=null||[a,z,l,r].some(v=>v!==null)||!!main?"idle":"unavailable";
+      if(m.status==="error")m.alerts.push("error");
+    }
     if (m.tempVal != null && m.tempVal > m.maxF) m.alerts.push("too_warm");
     if (m.ftempVal != null && m.ftempVal > m.maxZ) m.alerts.push("too_warm");
     // seuils min (optionnels) : alerte « trop froid » pour le frigo et le congélateur
@@ -820,6 +943,8 @@ ApplianceCardBase.prototype._compute = function () {
     // zone flex (3e compartiment à température réglable) : alerte seulement si un seuil est donné
     m.flexVal = m.flex && ["climate", "water_heater"].includes(domainOf(m.flex.entity_id)) ? num({ state: m.flex.attributes.current_temperature }) : num(m.flex);
     if (T && m.flexVal != null) m.flexVal = T.conv(m.flexVal, m.flex);
+    if(m.boschFridge&&badBoschSensor(m.flex))m.flexVal=null;
+    if(m.boschFridge&&m.flex&&(["number","input_number"].includes(domainOf(m.flex.entity_id))||/setpoint|target|set_temperature/i.test(m.flex.entity_id||"")))m.flexVal=null;
     if (m.flexVal != null && c.flex_max_temperature != null && m.flexVal > c.flex_max_temperature) m.alerts.push("too_warm");
   } else {
     m.status = base;

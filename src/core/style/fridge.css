@@ -40,3 +40,53 @@
 @keyframes ac-pulse { 0%,100% { opacity: 1; } 50% { opacity: .45; } }
 @keyframes ac-turn { 0% { transform: translateX(0) scaleX(1); } 25% { transform: translateX(7px) scaleX(.86); } 50% { transform: translateX(0) scaleX(1); } 75% { transform: translateX(-7px) scaleX(.86); } 100% { transform: translateX(0) scaleX(1); } }
 @keyframes ac-mist { 0% { opacity: 0; transform: translate(0,0); } 30% { opacity: .8; } 100% { opacity: 0; transform: translate(4px,3px); } }
+
+/* Exact LG native door-contact report. Aggregate door state only: no simulated physical opening. */
+.lg-exact-fridge[data-door="open"] .lg-exact-door-dot{fill:#ffbf70;animation:ac-pulse 1.8s ease-in-out infinite}
+.lg-exact-fridge[data-door="open"] .lg-exact-door-icon{opacity:1}
+.lg-exact-fridge[data-door="unknown"] .lg-exact-door-dot{fill:#d1a761}
+.lg-exact-fridge[data-door="unavailable"] .lg-exact-door-dot,.lg-exact-fridge[data-door="unmapped"] .lg-exact-door-dot{opacity:.35}
+.no-anim .lg-exact-door-dot{animation:none!important}@media(prefers-reduced-motion:reduce){.wrap:not(.force-anim) .lg-exact-door-dot{animation:none!important}}
+
+.bosch-fridge .brf-panel{transform-box:view-box;transform-origin:var(--brf-hinge) 0;transition:transform .36s ease;}
+.brf-open-main .bosch-fridge .brf-main,.brf-open-free .bosch-fridge .brf-freezer,.brf-open-left .bosch-fridge .brf-upper-left,.brf-open-right .bosch-fridge .brf-upper-right{transform:scaleX(.12);}
+.bosch-fridge .brf-open-symbol,.bosch-fridge .brf-cool-symbol{opacity:0;}
+.brf-aggregate .bosch-fridge .brf-open-symbol{opacity:1;}
+.brf-aggregate:not(.st-unavailable):not(.st-error) .bosch-fridge .brf-open-symbol{animation:brf-symbol 1.4s ease-in-out infinite alternate;}
+.st-cooling .bosch-fridge .brf-cool-symbol{opacity:1;animation:brf-symbol 1.4s ease-in-out infinite alternate;}
+@keyframes brf-symbol{from{opacity:.35}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.bosch-fridge *{animation:none!important;transition:none!important;}}
+.no-anim .bosch-fridge *{animation:none!important;transition:none!important;}
+
+/* Siemens source-backed cooling: no generic frost, inventory or dispenser state. */
+.sc-door { transition:transform .55s cubic-bezier(.3,.7,.3,1); }
+.sc-open-main .sc-main,.sc-open-free .sc-free { transform:scaleX(.16); }
+.sc-aggregate { stroke:transparent; stroke-width:1.5; transition:stroke .2s; }
+.sc-agg-main .sc-aggregate-main,.sc-agg-free .sc-aggregate-free { stroke:#e9a84a; }
+.sc-cooling-cue { opacity:0; }
+.st-cooling .sc-cooling-cue { opacity:1; animation:ac-pulse 2.4s ease-in-out infinite; }
+.no-anim .sc-portrait * { animation:none!important; transition:none!important; }
+@media (prefers-reduced-motion: reduce) { .sc-portrait * { animation:none!important; transition:none!important; } }
+
+/* Named Electrolux fridge: these are abstract report badges, not physical motion. */
+.elux-fridge-badge .elux-fridge-dot{fill:#737b83;opacity:.6}.elux-fridge-badge[data-operation="running"] .elux-fridge-dot{fill:#7ee6d0;opacity:1;animation:ac-pulse 2s ease-in-out infinite}.elux-fridge-badge[data-operation="error"] .elux-fridge-dot{fill:#ed766c;opacity:1}.elux-fridge-badge[data-door="open"] .elux-fridge-dot{fill:#ffbd78;opacity:1;animation:none}.elux-fridge-badge[data-operation="unknown"] .elux-fridge-dot{fill:#f4cc7a}.elux-fridge-badge[data-operation="unmapped"]{opacity:.55}.elux-fridge-door{opacity:0}.elux-fridge-badge[data-door="open"] .elux-fridge-door{opacity:1}
+.no-anim .elux-fridge-dot{animation:none!important}@media(prefers-reduced-motion:reduce){.wrap:not(.force-anim) .elux-fridge-dot{animation:none!important}}
+
+/* Report labels must remain accessible at ordinary and compact widths. A door/fault
+   warns the status label, not the independently reported temperature setpoint. */
+.elux-fridge-report .lbl,.elux-fridge-report[data-k$="_operation"] .val{display:block;white-space:normal;overflow-wrap:anywhere;overflow:visible;text-overflow:clip;line-height:1.2}.elux-fridge-report .lbl ha-icon{display:inline-block;vertical-align:middle;margin-inline-end:3px}.elux-fridge-alert .lbl,.elux-fridge-alert[data-k$="_operation"] .val{color:var(--ac-alert)}
+
+/* Samsung RS70F: independent, reported door contact and rapid-mode indicators only. */
+.sf-freezer-door,.sf-fridge-door { transition: transform .6s cubic-bezier(.3,.7,.3,1); }
+.fz-open .sf-freezer-door { transform: scaleX(.16) skewY(-6deg); }
+.door-open .sf-fridge-door { transform: scaleX(.16) skewY(6deg); }
+.sf-mode { opacity:0; }
+.sf-freeze .sf-freeze-mode,.sf-cool .sf-cool-mode { opacity:1; animation: ac-pulse 2.4s ease-in-out infinite; }
+.no-anim .sf-freezer-door,.no-anim .sf-fridge-door { transition:none!important; }
+.st-unavailable .sf-freezer-door,.st-unavailable .sf-fridge-door { transition:none!important; }
+@media (prefers-reduced-motion: reduce) { .wrap:not(.force-anim) .sf-freezer-door,.wrap:not(.force-anim) .sf-fridge-door { transition:none!important; } }
+
+/* hOn quick mode symbolic dot only; never physical circulation or dispenser. */
+.hon-fridge-badge[data-quick="on"] .hon-quick{fill:#6ee4dc;animation:ac-pulse 2s ease-in-out infinite}.hon-fridge-badge[data-quick="off"] .hon-quick{fill:#737a80}.hon-fridge-badge[data-quick="unknown"] .hon-quick{fill:#f4cc7a}.hon-fridge-badge[data-quick="unavailable"] .hon-quick{fill:#6d747b;opacity:.4}.hon-fridge-badge[data-quick="unmapped"] .hon-quick{opacity:.15}.hon-fridge-badge[data-door="open"] .hon-quick{fill:#f1bd74;animation:none}.hon-fridge-badge[data-door="open"] .hon-door{opacity:1}
+.no-anim .hon-quick{animation:none!important}@media(prefers-reduced-motion:reduce){.wrap:not(.force-anim) .hon-quick{animation:none!important}}
+.hon-fridge-report .lbl,.hon-fridge-report .val{display:block;white-space:normal;overflow-wrap:anywhere;overflow:visible;text-overflow:clip;line-height:1.2}.hon-fridge-report .lbl ha-icon{display:inline-block;vertical-align:middle;margin-inline-end:3px}.hon-fridge-alert .val,.hon-fridge-alert .lbl{color:var(--ac-alert)}
