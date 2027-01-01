@@ -757,6 +757,10 @@
     "prod": "Einsp."
   },
   "battery": {
+    "input": "Eingang",
+    "output": "Ausgang",
+    "unknown": "Unbekannt",
+    "offline": "Offline",
     "name": "Solarbatterie",
     "calibration": "Nächste Kalibrierung",
     "soc": "Ladestand",
@@ -1141,6 +1145,13 @@
     "wall_hot": "Wand zu heiß"
   },
   "editor": {
+    "entity_battery_status": "Statussensor",
+    "entity_input_power": "Eingang (Leistung)",
+    "entity_output_power": "Ausgang (Leistung)",
+    "battery_model_anker_solix_c300x": "Anker SOLIX C300X (A1723, UK)",
+    "battery_model_anker_solix_c1000_gen2": "Anker SOLIX C1000 Gen 2 (A1763, UK)",
+    "battery_model_anker_solix_c2000_gen2": "Anker SOLIX C2000 Gen 2 (A1783, UK)",
+    "battery_model_anker_solix_f3000": "Anker SOLIX F3000 (A1782, UK)",
     "show_tiles": "Kacheln anzeigen",
     "unload_entity": "Schalter „Ausräumen“ (am Zyklusende eingeschaltet)",
     "unload_label": "Text des Badges „Ausräumen“ (Standard: Wäsche aufhängen…)",

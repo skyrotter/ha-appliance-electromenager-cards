@@ -757,6 +757,10 @@
     "prod": "export"
   },
   "battery": {
+    "input": "Input",
+    "output": "Output",
+    "unknown": "Unknown",
+    "offline": "Offline",
     "name": "Solar battery",
     "calibration": "Next calibration",
     "soc": "Charge",
@@ -1141,6 +1145,13 @@
     "water_hot": "Water too hot"
   },
   "editor": {
+    "entity_battery_status": "Status sensor",
+    "entity_input_power": "Input (Power)",
+    "entity_output_power": "Output (Power)",
+    "battery_model_anker_solix_c300x": "Anker SOLIX C300X (A1723, UK)",
+    "battery_model_anker_solix_c1000_gen2": "Anker SOLIX C1000 Gen 2 (A1763, UK)",
+    "battery_model_anker_solix_c2000_gen2": "Anker SOLIX C2000 Gen 2 (A1783, UK)",
+    "battery_model_anker_solix_f3000": "Anker SOLIX F3000 (A1782, UK)",
     "show_tiles": "Show the tiles",
     "unload_entity": "\"To unload\" switch (turned on at the end of the cycle)",
     "unload_label": "\"To unload\" badge text (default: Laundry to hang out…)",

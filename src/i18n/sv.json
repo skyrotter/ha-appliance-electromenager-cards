@@ -757,6 +757,10 @@
     "prod": "export"
   },
   "battery": {
+    "input": "Ingång",
+    "output": "Utgång",
+    "unknown": "Okänd",
+    "offline": "Offline",
     "name": "Solbatteri",
     "calibration": "Nästa kalibrering",
     "soc": "Laddning",
@@ -1141,6 +1145,13 @@
     "water_hot": "Vattnet är för varmt"
   },
   "editor": {
+    "entity_battery_status": "Statussensor",
+    "entity_input_power": "Ingång (Effekt)",
+    "entity_output_power": "Utgång (Effekt)",
+    "battery_model_anker_solix_c300x": "Anker SOLIX C300X (A1723, UK)",
+    "battery_model_anker_solix_c1000_gen2": "Anker SOLIX C1000 Gen 2 (A1763, UK)",
+    "battery_model_anker_solix_c2000_gen2": "Anker SOLIX C2000 Gen 2 (A1783, UK)",
+    "battery_model_anker_solix_f3000": "Anker SOLIX F3000 (A1782, UK)",
     "show_tiles": "Visa rutorna",
     "unload_entity": "Brytare \"att tömma\" (slås på när programmet är klart)",
     "unload_label": "Text på märket \"att tömma\" (standard: Tvätt att hänga…)",

@@ -757,6 +757,10 @@
     "prod": "injeção"
   },
   "battery": {
+    "input": "Entrada",
+    "output": "Saída",
+    "unknown": "Desconhecido",
+    "offline": "Offline",
     "name": "Bateria solar",
     "calibration": "Próxima calibração",
     "soc": "Carga",
@@ -1141,6 +1145,13 @@
     "water_hot": "Água muito quente"
   },
   "editor": {
+    "entity_battery_status": "Sensor de estado",
+    "entity_input_power": "Entrada (Potência)",
+    "entity_output_power": "Saída (Potência)",
+    "battery_model_anker_solix_c300x": "Anker SOLIX C300X (A1723, UK)",
+    "battery_model_anker_solix_c1000_gen2": "Anker SOLIX C1000 Gen 2 (A1763, UK)",
+    "battery_model_anker_solix_c2000_gen2": "Anker SOLIX C2000 Gen 2 (A1783, UK)",
+    "battery_model_anker_solix_f3000": "Anker SOLIX F3000 (A1782, UK)",
     "show_tiles": "Mostrar os blocos",
     "unload_entity": "Interruptor \"para esvaziar\" (ligado no fim do ciclo)",
     "unload_label": "Texto do selo \"para esvaziar\" (padrão: Roupa para estender…)",

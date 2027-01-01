@@ -757,6 +757,10 @@
     "prod": "üretim"
   },
   "battery": {
+    "input": "Giriş",
+    "output": "Çıkış",
+    "unknown": "Bilinmiyor",
+    "offline": "Çevrimdışı",
     "name": "Güneş bataryası",
     "calibration": "Sonraki kalibrasyon",
     "soc": "Şarj",
@@ -1141,6 +1145,13 @@
     "water_hot": "Su çok sıcak"
   },
   "editor": {
+    "entity_battery_status": "Durum sensörü",
+    "entity_input_power": "Giriş (Güç)",
+    "entity_output_power": "Çıkış (Güç)",
+    "battery_model_anker_solix_c300x": "Anker SOLIX C300X (A1723, UK)",
+    "battery_model_anker_solix_c1000_gen2": "Anker SOLIX C1000 Gen 2 (A1763, UK)",
+    "battery_model_anker_solix_c2000_gen2": "Anker SOLIX C2000 Gen 2 (A1783, UK)",
+    "battery_model_anker_solix_f3000": "Anker SOLIX F3000 (A1782, UK)",
     "show_tiles": "Kutucukları göster",
     "unload_entity": "\"Boşaltılacak\" anahtarı (döngü sonunda açılır)",
     "unload_label": "\"Boşaltılacak\" rozet metni (varsayılan: Asılacak çamaşır var…)",

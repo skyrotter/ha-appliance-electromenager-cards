@@ -757,6 +757,10 @@
     "prod": "injectie"
   },
   "battery": {
+    "input": "Ingang",
+    "output": "Uitgang",
+    "unknown": "Onbekend",
+    "offline": "Offline",
     "name": "Thuisbatterij",
     "calibration": "Volgende kalibratie",
     "soc": "Lading",
@@ -1141,6 +1145,13 @@
     "water_hot": "Water te heet"
   },
   "editor": {
+    "entity_battery_status": "Statussensor",
+    "entity_input_power": "Ingang (Vermogen)",
+    "entity_output_power": "Uitgang (Vermogen)",
+    "battery_model_anker_solix_c300x": "Anker SOLIX C300X (A1723, UK)",
+    "battery_model_anker_solix_c1000_gen2": "Anker SOLIX C1000 Gen 2 (A1763, UK)",
+    "battery_model_anker_solix_c2000_gen2": "Anker SOLIX C2000 Gen 2 (A1783, UK)",
+    "battery_model_anker_solix_f3000": "Anker SOLIX F3000 (A1782, UK)",
     "show_tiles": "Tegels tonen",
     "unload_entity": "Schakelaar \"leeghalen\" (aan aan het einde van de cyclus)",
     "unload_label": "Tekst van de badge \"leeghalen\" (standaard: Was ophangen…)",

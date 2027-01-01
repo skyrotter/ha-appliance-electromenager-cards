@@ -757,6 +757,10 @@
     "prod": "prod"
   },
   "battery": {
+    "input": "Entrée",
+    "output": "Sortie",
+    "unknown": "Inconnu",
+    "offline": "Hors ligne",
     "name": "Batterie solaire",
     "calibration": "Prochaine calibration",
     "soc": "Charge",
@@ -1141,6 +1145,13 @@
     "water_hot": "Eau trop chaude"
   },
   "editor": {
+    "entity_battery_status": "Capteur d'état",
+    "entity_input_power": "Entrée (Puissance)",
+    "entity_output_power": "Sortie (Puissance)",
+    "battery_model_anker_solix_c300x": "Anker SOLIX C300X (A1723, UK)",
+    "battery_model_anker_solix_c1000_gen2": "Anker SOLIX C1000 Gen 2 (A1763, UK)",
+    "battery_model_anker_solix_c2000_gen2": "Anker SOLIX C2000 Gen 2 (A1783, UK)",
+    "battery_model_anker_solix_f3000": "Anker SOLIX F3000 (A1782, UK)",
     "show_tiles": "Afficher les tuiles",
     "unload_entity": "Interrupteur « à vider » (allumé en fin de cycle)",
     "unload_label": "Texte du badge « à vider » (par défaut : Linge à étendre…)",

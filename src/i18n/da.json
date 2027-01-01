@@ -757,6 +757,10 @@
     "prod": "eksport"
   },
   "battery": {
+    "input": "Indgang",
+    "output": "Udgang",
+    "unknown": "Ukendt",
+    "offline": "Offline",
     "name": "Solcellebatteri",
     "calibration": "Næste kalibrering",
     "soc": "Opladning",
@@ -1141,6 +1145,13 @@
     "water_hot": "Vandet er for varmt"
   },
   "editor": {
+    "entity_battery_status": "Statussensor",
+    "entity_input_power": "Indgang (Effekt)",
+    "entity_output_power": "Udgang (Effekt)",
+    "battery_model_anker_solix_c300x": "Anker SOLIX C300X (A1723, UK)",
+    "battery_model_anker_solix_c1000_gen2": "Anker SOLIX C1000 Gen 2 (A1763, UK)",
+    "battery_model_anker_solix_c2000_gen2": "Anker SOLIX C2000 Gen 2 (A1783, UK)",
+    "battery_model_anker_solix_f3000": "Anker SOLIX F3000 (A1782, UK)",
     "show_tiles": "Vis felterne",
     "unload_entity": "Kontakt \"skal tømmes\" (tændes ved programslut)",
     "unload_label": "Tekst på mærket \"skal tømmes\" (standard: Vasketøj skal hænges op…)",

@@ -757,6 +757,10 @@
     "prod": "innm."
   },
   "battery": {
+    "input": "Inngang",
+    "output": "Utgang",
+    "unknown": "Ukjent",
+    "offline": "Offline",
     "name": "Solbatteri",
     "calibration": "Neste kalibrering",
     "soc": "Ladning",
@@ -1141,6 +1145,13 @@
     "water_hot": "Vannet er for varmt"
   },
   "editor": {
+    "entity_battery_status": "Statussensor",
+    "entity_input_power": "Inngang (Effekt)",
+    "entity_output_power": "Utgang (Effekt)",
+    "battery_model_anker_solix_c300x": "Anker SOLIX C300X (A1723, UK)",
+    "battery_model_anker_solix_c1000_gen2": "Anker SOLIX C1000 Gen 2 (A1763, UK)",
+    "battery_model_anker_solix_c2000_gen2": "Anker SOLIX C2000 Gen 2 (A1783, UK)",
+    "battery_model_anker_solix_f3000": "Anker SOLIX F3000 (A1782, UK)",
     "show_tiles": "Vis flisene",
     "unload_entity": "Bryter «skal tømmes» (slås på ved programslutt)",
     "unload_label": "Tekst på merket «skal tømmes» (standard: Klesvask skal henges opp…)",

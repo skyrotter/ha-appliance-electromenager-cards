@@ -6574,6 +6574,34 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const old=[undefined,'green_up','green_up_wall','schneider','keba_p30','wallbox','constructor'].flatMap((charger_model)=>['generic','zoe'].map((car_model)=>{const x=mkEv({charger_model,car_model},evSt('charging',7200)),h=x.shadowRoot.innerHTML;x.remove();return /evx|data-k|noanim/.test(h)?`${charger_model} ${car_model}`:''})).filter(Boolean);
  ok('EV charger: the existing chargers contain nothing of the drawn ones',!old.length,old.join(' · '));
  const F=JSON.stringify(customElements.get('appliance-ev-charger-card').getConfigForm()); ok('EV charger drawn: every model is in the visual editor',Object.values(M).flat().every((m)=>F.includes(`"value":"${m}"`)));}
+// Anker SOLIX portable power stations: actual reported battery/port measurements, not passthrough inference.
+{
+ const models=['anker_solix_c300x','anker_solix_c1000_gen2','anker_solix_c2000_gen2','anker_solix_f3000'];
+ const F=JSON.stringify(customElements.get('appliance-battery-card').getConfigForm());ok('Portable stations editor exact models and read-only entity choices',models.every(m=>F.includes(m))&&['entity_battery_status','entity_input_power','entity_output_power'].every(k=>F.includes(k)));
+ const cfg={entity_soc:'sensor.pps_soc',entity_battery_status:'sensor.pps_status',entity_input_power:'sensor.pps_in',entity_output_power:'sensor.pps_out',language:'en',animations:false};
+ const cases=[['inactive',50,0,0,'idle',false,false],['charging',65,1100,200,'charging',true,true],['discharging',40,0,200,'discharging',false,true],['inactive',70,300,300,'idle',true,true],['unknown',30,500,300,'unknown',true,true],['unavailable','unavailable','unavailable','unavailable','offline',false,false],['constructor',110,-1,'12bad','unknown',false,false]];
+ for(const [index,model] of models.entries())for(const width of [420,190]){
+  const el=document.createElement('appliance-battery-card');el.style.width=width+'px';el.setConfig({...cfg,model});document.getElementById('g').appendChild(el);let geometry;
+  for(const [status,soc,input,output,mode,activeIn,activeOut] of cases){const h=hassOf([mk(cfg.entity_soc,soc,{unit_of_measurement:'%'}),mk(cfg.entity_battery_status,status),mk(cfg.entity_input_power,input,W),mk(cfg.entity_output_power,output,W)],'en');el.hass=h;
+   const r=el.shadowRoot,svg=r.getElementById('svg'),g=r.querySelector('.pps-portrait'),b=g.getBBox(),frame=[g.getAttribute('transform'),b.x,b.y,b.width,b.height].join();geometry ||= frame;
+   ok('Portable '+model+' '+width+' '+status,svg.classList.contains(mode)&&svg.classList.contains('pps-in')===activeIn&&svg.classList.contains('pps-out')===activeOut&&frame===geometry&&h.calls.length===0&&svg.getAnimations({subtree:true}).length===0&&r.querySelectorAll('.pps-uk-socket').length===(index===0?2:4)&&!!r.querySelector('.pps-wheel')===(index===3)&&!r.getElementById('stats').textContent.includes('kWh')&&r.querySelector('.soc').textContent===(typeof soc==='number'&&soc<=100?soc+'%':'—'),r.getElementById('stats').textContent);
+  }el.remove();
+ }
+ const el=document.createElement('appliance-battery-card');el.setConfig({...cfg,model:models[1],entity_battery_status:false});document.getElementById('g').appendChild(el);el.hass=hassOf([mk(cfg.entity_soc,60,{unit_of_measurement:'%'}),mk(cfg.entity_input_power,450,W),mk(cfg.entity_output_power,200,W)],'en');ok('C1000 measured passthrough does not infer battery direction',el.shadowRoot.getElementById('svg').classList.contains('unknown')&&el.shadowRoot.getElementById('svg').classList.contains('pps-in')&&el.shadowRoot.getElementById('svg').classList.contains('pps-out'));el.remove();
+}
+
+// Explicit portable battery power and stale measured attributes must not infer direction or persist activity.
+{
+ const c={model:'anker_solix_f3000',entity_soc:'sensor.psoc',entity_battery_status:'sensor.pstatus',entity_power:'sensor.pbw',invert_power:false,entity_input_power:'sensor.pin',entity_output_power:'sensor.pout',language:'en',animations:false};
+ const e=document.createElement('appliance-battery-card');e.setConfig(c);document.getElementById('g').appendChild(e);
+ const st=(status,w,unit='W',portUnit='W')=>hassOf([mk(c.entity_soc,50,{unit_of_measurement:'%'}),mk(c.entity_battery_status,status),mk(c.entity_power,w,{unit_of_measurement:unit}),mk(c.entity_input_power,100,{unit_of_measurement:portUnit}),mk(c.entity_output_power,40,W)],'en');
+ const svg=()=>e.shadowRoot.getElementById('svg');e.hass=st('charging',60);ok('Portable explicitly mapped measured signed battery power charging',svg().classList.contains('charging')&&svg().classList.contains('pps-in')&&e.shadowRoot.getElementById('stats').textContent.includes('60 W'));
+ e.hass=st('discharging',60);ok('Portable contradictory explicit battery status suppresses battery direction',svg().classList.contains('unknown')&&!e.shadowRoot.getElementById('stats').textContent.includes('60 W'));
+ e.hass=st('charging',60);e.hass=st('charging',60,'bad','bad');ok('Portable same-value invalid units stop stale battery and input flow',svg().classList.contains('unknown')&&!svg().classList.contains('pps-in')&&svg().classList.contains('pps-out'));
+ e.hass=st('charging',60);e.hass=st('unknown',60);ok('Portable unknown status never reuses previously valid signed battery direction',svg().classList.contains('unknown'));
+ e.remove();
+}
+
 // vehicle card (Volvo first): every state changes the drawing, the car keeps its size and place, no button unless asked for
 {const C=customElements.get('appliance-vehicle-card'), KM={unit_of_measurement:'km'}, PC={unit_of_measurement:'%'};
  const ed=document.createElement('appliance-vehicle-card-editor'); ed.setConfig({}); ed.hass=hassOf([],'en');
