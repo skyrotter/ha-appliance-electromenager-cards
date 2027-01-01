@@ -85,3 +85,9 @@
 .k-power_strip .modes { grid-template-columns: repeat(auto-fit, minmax(48px, 1fr)); }
 .outlet-btn { font-weight: 600; }
 .outlet-btn:disabled { opacity: .45; cursor: default; }
+
+/* Galaxy battery charge activity is a symbolic, stationary-device telemetry cue. */
+.st-charging .galaxy-bolt { animation: galaxy-charge-pulse 2s ease-in-out infinite; }
+@keyframes galaxy-charge-pulse { 0%,100% { opacity:.65; } 50% { opacity:1; } }
+.no-anim .galaxy-bolt { animation:none !important; }
+@media (prefers-reduced-motion: reduce) { .galaxy-bolt { animation:none !important; } }
