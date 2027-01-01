@@ -2,7 +2,7 @@
 
 <p align="center"><a href="https://github.com/sponsors/skyrotter">❤️ Apoiar no GitHub</a> · <a href="https://paypal.me/skyrotter">💙 Donativo pelo PayPal.me</a><br><a href="https://buymeacoffee.com/skyrotter"><img src="https://img.buymeacoffee.com/button-api/?text=Ofere%C3%A7a%20um%20caf%C3%A9&emoji=%E2%98%95&slug=skyrotter&button_colour=FFDD00&font_colour=000000&font_family=Poppins&outline_colour=000000&coffee_colour=ffffff" alt="Ofereça um café ao autor"></a></p>
 
-[![HACS](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz)
+[![Home Assistant Marketplace](https://img.shields.io/badge/Home_Assistant-Marketplace-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 [![Validação](https://github.com/asekijima/ha-appliance-electromenager-cards/actions/workflows/validate.yml/badge.svg)](https://github.com/asekijima/ha-appliance-electromenager-cards/actions/workflows/validate.yml)
 [![Licença: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
@@ -50,17 +50,19 @@ Imagens dos cartões em funcionamento, agrupadas por tema (dados simulados).
 
 ## Instalação
 
-**HACS (recomendado)**
+**Marketplace (recomendado)**
 
-Este fork inclui as traduções pt-PT e pt-BR. Use o botão abaixo para o abrir no HACS:
+Este fork inclui as traduções pt-PT e pt-BR. Use o botão abaixo para o abrir no Marketplace do Home Assistant:
 
-[![Abrir este repositório no HACS do Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg?style=flat-square)](https://my.home-assistant.io/redirect/hacs_repository/?owner=asekijima&repository=ha-appliance-electromenager-cards&category=dashboard)
+[![Open in Marketplace](https://img.shields.io/badge/Home_Assistant-Open_in_Marketplace-41BDF5?logo=homeassistant&logoColor=white)](https://my.home-assistant.io/redirect/hacs_repository/?owner=asekijima&repository=ha-appliance-electromenager-cards&category=dashboard)
 
-**Instalação deste fork pelo HACS**
+**Instalação deste fork pelo Marketplace**
 
-1. Abra o HACS → ⋮ → **Custom repositories** e adicione `https://github.com/asekijima/ha-appliance-electromenager-cards` na categoria **Dashboard** (cartões da interface).
+1. Abra **Definições** → **Marketplace** → **Add from link** (canto superior direito), introduza `https://github.com/asekijima/ha-appliance-electromenager-cards` e selecione **Add**.
 2. Abra a entrada deste fork, ative as versões beta/pré-lançamento no seletor de versões e escolha **v1.131.1-pt.1**. Se já tiver instalado o ramo `main`, use **Redownload** para selecionar essa versão.
 3. Conclua a transferência e recarregue o navegador sem a cache (Ctrl+F5). Use apenas uma cópia do módulo para evitar duplicar o registo dos cartões.
+
+O Marketplace substitui o HACS desde o Home Assistant 2026.11. Numa versão anterior, adicione o repositório no HACS → ⋮ → **Custom repositories**, categoria **Dashboard**.
 
 A versão de teste está em [Releases](https://github.com/asekijima/ha-appliance-electromenager-cards/releases/tag/v1.131.1-pt.1). O [projeto original](https://github.com/skyrotter/ha-appliance-electromenager-cards) é mantido por skyrotter; as ligações para a demonstração e as imagens da galeria apontam para esse projeto e podem ainda não incluir as alterações deste fork.
 
