@@ -9,7 +9,7 @@ window.customCards = window.customCards || [];
 /* appliance-battery-card — batterie de stockage solaire animée (niveau liquide, flux charge/décharge)
  * type: custom:appliance-battery-card
  */
-const I18N_BAT = {"en":{"name":"Solar battery","calibration":"Next calibration","soc":"Charge","power":"Power","energy":"Energy","temp":"Temperature","charging":"Charging","discharging":"Discharging","idle":"Idle","full":"Full in","empty":"Empty in","low":"Low battery","backup":"Backup","soc_min":"Min charge","soc_max":"Max charge","mode":"Mode","pv":"Solar"},"cs":{"name":"Solární baterie","calibration":"Další kalibrace","soc":"Nabití","power":"Výkon","energy":"Energie","temp":"Teplota","charging":"Nabíjí se","discharging":"Vybíjí se","idle":"Nečinná","full":"Plná za","empty":"Prázdná za","low":"Slabá baterie","backup":"Záloha","soc_min":"Min. nabití","soc_max":"Max. nabití","mode":"Režim","pv":"Solár"},"da":{"name":"Solcellebatteri","calibration":"Næste kalibrering","soc":"Opladning","power":"Effekt","energy":"Energi","temp":"Temperatur","charging":"Oplader","discharging":"Aflader","idle":"Inaktiv","full":"Fuld om","empty":"Tom om","low":"Lavt batteri","backup":"Nødstrøm","soc_min":"Min. opladning","soc_max":"Maks. opladning","mode":"Tilstand","pv":"Sol"},"de":{"name":"Solarbatterie","calibration":"Nächste Kalibrierung","soc":"Ladestand","power":"Leistung","energy":"Energie","temp":"Temperatur","charging":"Lädt","discharging":"Entlädt","idle":"Ruhe","full":"Voll in","empty":"Leer in","low":"Batterie schwach","backup":"Notstrom","soc_min":"Min. Ladung","soc_max":"Max. Ladung","mode":"Modus","pv":"Solar"},"es":{"name":"Batería solar","calibration":"Próxima calibración","soc":"Carga","power":"Potencia","energy":"Energía","temp":"Temperatura","charging":"Cargando","discharging":"Descargando","idle":"Inactiva","full":"Llena en","empty":"Vacía en","low":"Batería baja","backup":"Respaldo","soc_min":"Carga mín.","soc_max":"Carga máx.","mode":"Modo","pv":"Solar"},"fr":{"name":"Batterie solaire","calibration":"Prochaine calibration","soc":"Charge","power":"Puissance","energy":"Énergie","temp":"Température","charging":"En charge","discharging":"En décharge","idle":"Repos","full":"Plein dans","empty":"Vide dans","low":"Batterie faible","backup":"Secours","soc_min":"Charge min","soc_max":"Charge max","mode":"Mode","pv":"Solaire"},"hu":{"name":"Napelem akkumulátor","calibration":"Következő kalibrálás","soc":"Töltöttség","power":"Teljesítmény","energy":"Energia","temp":"Hőmérséklet","charging":"Töltés","discharging":"Kisütés","idle":"Tétlen","full":"Tele","empty":"Üres","low":"Alacsony akkuszint","backup":"Tartalék","soc_min":"Min. töltöttség","soc_max":"Max. töltöttség","mode":"Mód","pv":"Napelem"},"it":{"name":"Batteria domestica","calibration":"Prossima calibrazione","soc":"Carica","power":"Potenza","energy":"Energia","temp":"Temperatura","charging":"In carica","discharging":"In scarica","idle":"Inattiva","full":"Carica completa tra","empty":"Scarica completa tra","low":"Batteria scarica","backup":"Backup","soc_min":"Carica min","soc_max":"Carica max","mode":"Modalità","pv":"Solare"},"nb":{"name":"Solbatteri","calibration":"Neste kalibrering","soc":"Ladning","power":"Effekt","energy":"Energi","temp":"Temperatur","charging":"Lader","discharging":"Utlader","idle":"Inaktiv","full":"Full om","empty":"Tom om","low":"Lavt batteri","backup":"Reservekraft","soc_min":"Min. ladning","soc_max":"Maks. ladning","mode":"Modus","pv":"Sol"},"nl":{"name":"Thuisbatterij","calibration":"Volgende kalibratie","soc":"Lading","power":"Vermogen","energy":"Energie","temp":"Temperatuur","charging":"Laden","discharging":"Ontladen","idle":"Inactief","full":"Vol over","empty":"Leeg over","low":"Batterij bijna leeg","backup":"Back-up","soc_min":"Min. lading","soc_max":"Max. lading","mode":"Modus","pv":"Zon"},"pl":{"name":"Bateria słoneczna","calibration":"Następna kalibracja","soc":"Ładowanie","power":"Moc","energy":"Energia","temp":"Temperatura","charging":"Ładowanie","discharging":"Rozładowywanie","idle":"Bezczynny","full":"Pełna za","empty":"Pusta za","low":"Niski poziom baterii","backup":"Zasilanie awaryjne","soc_min":"Min. naładowanie","soc_max":"Maks. naładowanie","mode":"Tryb","pv":"Słońce"},"pt-BR":{"name":"Bateria solar","calibration":"Próxima calibração","soc":"Carga","power":"Potência","energy":"Energia","temp":"Temperatura","charging":"Carregando","discharging":"Descarregando","idle":"Inativo","full":"Cheia em","empty":"Vazia em","low":"Bateria fraca","backup":"Backup","soc_min":"Carga mín.","soc_max":"Carga máx.","mode":"Modo","pv":"Solar"},"pt-PT":{"name":"Bateria solar","calibration":"Próxima calibração","soc":"Carga","power":"Potência","energy":"Energia","temp":"Temperatura","charging":"A carregar","discharging":"A descarregar","idle":"Inativo","full":"Cheia em","empty":"Vazia em","low":"Bateria fraca","backup":"Backup","soc_min":"Carga mín.","soc_max":"Carga máx.","mode":"Modo","pv":"Solar"},"ro":{"name":"Baterie solară","calibration":"Următoarea calibrare","soc":"Încărcare","power":"Putere","energy":"Energie","temp":"Temperatură","charging":"Se încarcă","discharging":"Se descarcă","idle":"Repaus","full":"Plină în","empty":"Goală în","low":"Baterie slabă","backup":"Rezervă","soc_min":"Încărcare min.","soc_max":"Încărcare max.","mode":"Mod","pv":"Solar"},"ru":{"name":"Солнечная батарея","calibration":"Следующая калибровка","soc":"Заряд","power":"Мощность","energy":"Энергия","temp":"Температура","charging":"Зарядка","discharging":"Разрядка","idle":"Простой","full":"Полный заряд через","empty":"Разрядка через","low":"Низкий заряд","backup":"Резервный выход","soc_min":"Мин. заряд","soc_max":"Макс. заряд","mode":"Режим","pv":"Солнце"},"sr":{"name":"Соларна батерија","calibration":"Следећа калибрација","soc":"Напуњеност","power":"Снага","energy":"Енергија","temp":"Температура","charging":"Пуњење","discharging":"Пражњење","idle":"Мировање","full":"Пуна за","empty":"Празна за","low":"Слаба батерија","backup":"Резервно напајање","soc_min":"Мин. напуњеност","soc_max":"Макс. напуњеност","mode":"Режим","pv":"Солар"},"sr-Latn":{"name":"Solarna baterija","calibration":"Sledeća kalibracija","soc":"Napunjenost","power":"Snaga","energy":"Energija","temp":"Temperatura","charging":"Punjenje","discharging":"Pražnjenje","idle":"Mirovanje","full":"Puna za","empty":"Prazna za","low":"Slaba baterija","backup":"Rezervno napajanje","soc_min":"Min. napunjenost","soc_max":"Maks. napunjenost","mode":"Režim","pv":"Solar"},"sv":{"name":"Solbatteri","calibration":"Nästa kalibrering","soc":"Laddning","power":"Effekt","energy":"Energi","temp":"Temperatur","charging":"Laddar","discharging":"Laddar ur","idle":"Inaktiv","full":"Full om","empty":"Tom om","low":"Lågt batteri","backup":"Reserv","soc_min":"Min. laddning","soc_max":"Max. laddning","mode":"Läge","pv":"Sol"},"tr":{"name":"Güneş bataryası","calibration":"Sonraki kalibrasyon","soc":"Şarj","power":"Güç","energy":"Enerji","temp":"Sıcaklık","charging":"Şarj oluyor","discharging":"Deşarj oluyor","idle":"Boşta","full":"Dolu olmasına","empty":"Boş olmasına","low":"Düşük batarya","backup":"Yedek","soc_min":"Min. şarj","soc_max":"Maks. şarj","mode":"Mod","pv":"Güneş"},"uk":{"name":"Сонячний акумулятор","calibration":"Наступне калібрування","soc":"Заряд","power":"Потужність","energy":"Енергія","temp":"Температура","charging":"Заряджається","discharging":"Розряджається","idle":"Очікування","full":"Повний через","empty":"Порожній через","low":"Низький заряд","backup":"Резерв","soc_min":"Мін. заряд","soc_max":"Макс. заряд","mode":"Режим","pv":"Сонце"}};
+const I18N_BAT = {"en":{"unknown":"Unknown","offline":"Offline","name":"Solar battery","calibration":"Next calibration","soc":"Charge","power":"Power","energy":"Energy","temp":"Temperature","charging":"Charging","discharging":"Discharging","idle":"Idle","full":"Full in","empty":"Empty in","low":"Low battery","backup":"Backup","soc_min":"Min charge","soc_max":"Max charge","mode":"Mode","pv":"Solar"},"cs":{"unknown":"Neznámé","offline":"Offline","name":"Solární baterie","calibration":"Další kalibrace","soc":"Nabití","power":"Výkon","energy":"Energie","temp":"Teplota","charging":"Nabíjí se","discharging":"Vybíjí se","idle":"Nečinná","full":"Plná za","empty":"Prázdná za","low":"Slabá baterie","backup":"Záloha","soc_min":"Min. nabití","soc_max":"Max. nabití","mode":"Režim","pv":"Solár"},"da":{"unknown":"Ukendt","offline":"Offline","name":"Solcellebatteri","calibration":"Næste kalibrering","soc":"Opladning","power":"Effekt","energy":"Energi","temp":"Temperatur","charging":"Oplader","discharging":"Aflader","idle":"Inaktiv","full":"Fuld om","empty":"Tom om","low":"Lavt batteri","backup":"Nødstrøm","soc_min":"Min. opladning","soc_max":"Maks. opladning","mode":"Tilstand","pv":"Sol"},"de":{"unknown":"Unbekannt","offline":"Offline","name":"Solarbatterie","calibration":"Nächste Kalibrierung","soc":"Ladestand","power":"Leistung","energy":"Energie","temp":"Temperatur","charging":"Lädt","discharging":"Entlädt","idle":"Ruhe","full":"Voll in","empty":"Leer in","low":"Batterie schwach","backup":"Notstrom","soc_min":"Min. Ladung","soc_max":"Max. Ladung","mode":"Modus","pv":"Solar"},"es":{"unknown":"Desconocido","offline":"Desconectada","name":"Batería solar","calibration":"Próxima calibración","soc":"Carga","power":"Potencia","energy":"Energía","temp":"Temperatura","charging":"Cargando","discharging":"Descargando","idle":"Inactiva","full":"Llena en","empty":"Vacía en","low":"Batería baja","backup":"Respaldo","soc_min":"Carga mín.","soc_max":"Carga máx.","mode":"Modo","pv":"Solar"},"fr":{"unknown":"Inconnu","offline":"Hors ligne","name":"Batterie solaire","calibration":"Prochaine calibration","soc":"Charge","power":"Puissance","energy":"Énergie","temp":"Température","charging":"En charge","discharging":"En décharge","idle":"Repos","full":"Plein dans","empty":"Vide dans","low":"Batterie faible","backup":"Secours","soc_min":"Charge min","soc_max":"Charge max","mode":"Mode","pv":"Solaire"},"hu":{"unknown":"Ismeretlen","offline":"Offline","name":"Napelem akkumulátor","calibration":"Következő kalibrálás","soc":"Töltöttség","power":"Teljesítmény","energy":"Energia","temp":"Hőmérséklet","charging":"Töltés","discharging":"Kisütés","idle":"Tétlen","full":"Tele","empty":"Üres","low":"Alacsony akkuszint","backup":"Tartalék","soc_min":"Min. töltöttség","soc_max":"Max. töltöttség","mode":"Mód","pv":"Napelem"},"it":{"unknown":"Sconosciuto","offline":"Offline","name":"Batteria domestica","calibration":"Prossima calibrazione","soc":"Carica","power":"Potenza","energy":"Energia","temp":"Temperatura","charging":"In carica","discharging":"In scarica","idle":"Inattiva","full":"Carica completa tra","empty":"Scarica completa tra","low":"Batteria scarica","backup":"Backup","soc_min":"Carica min","soc_max":"Carica max","mode":"Modalità","pv":"Solare"},"nb":{"unknown":"Ukjent","offline":"Offline","name":"Solbatteri","calibration":"Neste kalibrering","soc":"Ladning","power":"Effekt","energy":"Energi","temp":"Temperatur","charging":"Lader","discharging":"Utlader","idle":"Inaktiv","full":"Full om","empty":"Tom om","low":"Lavt batteri","backup":"Reservekraft","soc_min":"Min. ladning","soc_max":"Maks. ladning","mode":"Modus","pv":"Sol"},"nl":{"unknown":"Onbekend","offline":"Offline","name":"Thuisbatterij","calibration":"Volgende kalibratie","soc":"Lading","power":"Vermogen","energy":"Energie","temp":"Temperatuur","charging":"Laden","discharging":"Ontladen","idle":"Inactief","full":"Vol over","empty":"Leeg over","low":"Batterij bijna leeg","backup":"Back-up","soc_min":"Min. lading","soc_max":"Max. lading","mode":"Modus","pv":"Zon"},"pl":{"unknown":"Nieznany","offline":"Offline","name":"Bateria słoneczna","calibration":"Następna kalibracja","soc":"Ładowanie","power":"Moc","energy":"Energia","temp":"Temperatura","charging":"Ładowanie","discharging":"Rozładowywanie","idle":"Bezczynny","full":"Pełna za","empty":"Pusta za","low":"Niski poziom baterii","backup":"Zasilanie awaryjne","soc_min":"Min. naładowanie","soc_max":"Maks. naładowanie","mode":"Tryb","pv":"Słońce"},"pt-BR":{"unknown":"Desconhecido","offline":"Offline","name":"Bateria solar","calibration":"Próxima calibração","soc":"Carga","power":"Potência","energy":"Energia","temp":"Temperatura","charging":"Carregando","discharging":"Descarregando","idle":"Inativo","full":"Cheia em","empty":"Vazia em","low":"Bateria fraca","backup":"Backup","soc_min":"Carga mín.","soc_max":"Carga máx.","mode":"Modo","pv":"Solar"},"pt-PT":{"unknown":"Desconhecido","offline":"Offline","name":"Bateria solar","calibration":"Próxima calibração","soc":"Carga","power":"Potência","energy":"Energia","temp":"Temperatura","charging":"A carregar","discharging":"A descarregar","idle":"Inativo","full":"Cheia em","empty":"Vazia em","low":"Bateria fraca","backup":"Backup","soc_min":"Carga mín.","soc_max":"Carga máx.","mode":"Modo","pv":"Solar"},"ro":{"unknown":"Necunoscut","offline":"Deconectată","name":"Baterie solară","calibration":"Următoarea calibrare","soc":"Încărcare","power":"Putere","energy":"Energie","temp":"Temperatură","charging":"Se încarcă","discharging":"Se descarcă","idle":"Repaus","full":"Plină în","empty":"Goală în","low":"Baterie slabă","backup":"Rezervă","soc_min":"Încărcare min.","soc_max":"Încărcare max.","mode":"Mod","pv":"Solar"},"ru":{"unknown":"Неизвестно","offline":"Не в сети","name":"Солнечная батарея","calibration":"Следующая калибровка","soc":"Заряд","power":"Мощность","energy":"Энергия","temp":"Температура","charging":"Зарядка","discharging":"Разрядка","idle":"Простой","full":"Полный заряд через","empty":"Разрядка через","low":"Низкий заряд","backup":"Резервный выход","soc_min":"Мин. заряд","soc_max":"Макс. заряд","mode":"Режим","pv":"Солнце"},"sr":{"unknown":"Непознато","offline":"Ван мреже","name":"Соларна батерија","calibration":"Следећа калибрација","soc":"Напуњеност","power":"Снага","energy":"Енергија","temp":"Температура","charging":"Пуњење","discharging":"Пражњење","idle":"Мировање","full":"Пуна за","empty":"Празна за","low":"Слаба батерија","backup":"Резервно напајање","soc_min":"Мин. напуњеност","soc_max":"Макс. напуњеност","mode":"Режим","pv":"Солар"},"sr-Latn":{"unknown":"Nepoznato","offline":"Van mreže","name":"Solarna baterija","calibration":"Sledeća kalibracija","soc":"Napunjenost","power":"Snaga","energy":"Energija","temp":"Temperatura","charging":"Punjenje","discharging":"Pražnjenje","idle":"Mirovanje","full":"Puna za","empty":"Prazna za","low":"Slaba baterija","backup":"Rezervno napajanje","soc_min":"Min. napunjenost","soc_max":"Maks. napunjenost","mode":"Režim","pv":"Solar"},"sv":{"unknown":"Okänd","offline":"Offline","name":"Solbatteri","calibration":"Nästa kalibrering","soc":"Laddning","power":"Effekt","energy":"Energi","temp":"Temperatur","charging":"Laddar","discharging":"Laddar ur","idle":"Inaktiv","full":"Full om","empty":"Tom om","low":"Lågt batteri","backup":"Reserv","soc_min":"Min. laddning","soc_max":"Max. laddning","mode":"Läge","pv":"Sol"},"tr":{"unknown":"Bilinmiyor","offline":"Çevrimdışı","name":"Güneş bataryası","calibration":"Sonraki kalibrasyon","soc":"Şarj","power":"Güç","energy":"Enerji","temp":"Sıcaklık","charging":"Şarj oluyor","discharging":"Deşarj oluyor","idle":"Boşta","full":"Dolu olmasına","empty":"Boş olmasına","low":"Düşük batarya","backup":"Yedek","soc_min":"Min. şarj","soc_max":"Maks. şarj","mode":"Mod","pv":"Güneş"},"uk":{"unknown":"Невідомо","offline":"Не в мережі","name":"Сонячний акумулятор","calibration":"Наступне калібрування","soc":"Заряд","power":"Потужність","energy":"Енергія","temp":"Температура","charging":"Заряджається","discharging":"Розряджається","idle":"Очікування","full":"Повний через","empty":"Порожній через","low":"Низький заряд","backup":"Резерв","soc_min":"Мін. заряд","soc_max":"Макс. заряд","mode":"Режим","pv":"Сонце"}};
 // Home Assistant language, used when `language` option is not explicitly set
 const lang = (h, cfg) => window.applianceLang(I18N_BAT, cfg, h);
 /* Photo détourée : Marstek Venus E 3.0 (360 × 506 px). bar / led : emplacement du bandeau lumineux « BATTERY » de la photo,
@@ -23,7 +23,7 @@ const ZENDURE = { img: window.__acImg("battery",1), w: 370, h: 314, cx: 200, bat
    entre l'icône de puissance et celle du Wi-Fi) est recouverte puis redessinée à 4 segments ; le % et l'état sont écrits sur la face avant. */
 const ZENDURE_SF = { img: window.__acImg("battery",2), w: 313, h: 193, cx: 157, bat: { x: 147, y: 17.8, w: 19.5, h: 8.9 },
   soc: { y: 122, fs: 40 }, state: { y: 140, fs: 11 }, ic: { x: 85, y: 90, k: .42 } };
-const MODELS = ['default', 'marstek_venus_e3', 'zendure_ac2400', 'zendure_sf800_plus', 'izypower_titan'];
+const MODELS = ['default', 'marstek_venus_e3', 'zendure_ac2400', 'zendure_sf800_plus', 'izypower_titan', 'anker_solix_x1_h3'];
 /* IZYPOWER Titan (#1031) : intégration communautaire « izypower titan », entités nommées « TITAN - … » (boîtier) et « LINK - … » (modules
    d'extension). Sans entité choisie dans l'éditeur, on les retrouve par leur nom (entity_id ou nom affiché). */
 const IZY = { soc: /titan.*pile average/, discharge: /titan.*discharging power/, temp: /titan.*inverter temperature/,
@@ -32,6 +32,25 @@ const IZY = { soc: /titan.*pile average/, discharge: /titan.*discharging power/,
 const BACKUP_COLOR = '#ffb02e';
 const safeColor = (v) => { const k = String(v ?? '').trim(); return /^([a-z]{3,20}|#[0-9a-f]{3,8}|(rgb|hsl)a?\([\d\s.,%/-]+\))$/i.test(k) ? k : ''; };
 
+// X1 telemetry is deliberately stricter than legacy generic designs: only finite measured values,
+// known units and two complete directional sensors, or an explicitly chosen signed convention.
+function x1Value(states, id, units) {
+  const e = id && states[id], raw = String(e?.state ?? '').trim(), unit = e?.attributes?.unit_of_measurement;
+  if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw) || !Object.hasOwn(units, unit)) return null;
+  const n = Number(raw) * units[unit]; return Number.isFinite(n) ? n : null;
+}
+function x1Power(states, c, raw) {
+  const watts = { W: 1, kW: 1000, MW: 1000000 }, get = id => x1Value(states, id, watts);
+  let p = null;
+  if (c.entity_power) {
+    if (typeof raw.invert_power !== 'boolean') return null;
+    p = get(c.entity_power);
+  } else if (c.entity_charge_power && c.entity_discharge_power && c.entity_charge_power !== c.entity_discharge_power) {
+    const ch = get(c.entity_charge_power), di = get(c.entity_discharge_power);
+    if (ch !== null && di !== null && ch >= 0 && di >= 0 && !(ch > 0 && di > 0)) p = ch - di;
+  }
+  return p === null ? null : (c.invert_power ? -p : p);
+}
 class ApplianceBatteryCard extends HTMLElement {
   // option `device` (see core/device.js)
   static get deviceRules() {
@@ -63,6 +82,7 @@ class ApplianceBatteryCard extends HTMLElement {
         { type: 'grid', name: '', schema: [
           { name: 'model', selector: { select: { mode: 'dropdown', options: MODELS.map((value) => ({ value, label: window.applianceEditorLabel('battery_model_' + value) })) } } },
           { name: 'count', selector: { number: { min: 1, max: 4, step: 1, mode: 'box' } } },
+          { name: 'x1_modules', selector: { number: { min: 1, max: 6, step: 1, mode: 'box' } } },
         ] },
         { name: 'entity_soc', selector: { entity: { domain: 'sensor', device_class: 'battery' } } },
         // modules d'extension (IZYPOWER Titan : capteurs « LINK - SOC ») et entrées solaires (somme affichée dans une tuile)
@@ -111,7 +131,7 @@ class ApplianceBatteryCard extends HTMLElement {
         window.applianceLanguageField(I18N_BAT),
       ],
       computeHelper: (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help') : undefined),
-      computeLabel: (s) => window.applianceEditorLabel(s.name === 'model' ? 'battery_model' : s.name === 'count' ? 'battery_count' : s.name === 'entity_backup' ? 'battery_entity_backup' : s.name === 'entity_mode' ? 'battery_entity_mode' : s.name === 'show_mode' ? 'battery_show_mode' : s.name === 'show_backup' ? 'battery_show_backup' : s.name === 'flip' ? 'battery_flip' : ['entity_links', 'entity_pv', 'show_pv'].includes(s.name) ? 'battery_' + s.name : s.name),
+      computeLabel: (s) => window.applianceEditorLabel(s.name === 'model' ? 'battery_model' : s.name === 'count' ? 'battery_count' : s.name === 'x1_modules' ? 'battery_x1_modules' : s.name === 'entity_backup' ? 'battery_entity_backup' : s.name === 'entity_mode' ? 'battery_entity_mode' : s.name === 'show_mode' ? 'battery_show_mode' : s.name === 'show_backup' ? 'battery_show_backup' : s.name === 'flip' ? 'battery_flip' : ['entity_links', 'entity_pv', 'show_pv'].includes(s.name) ? 'battery_' + s.name : s.name),
     };
   }
 
@@ -121,6 +141,7 @@ class ApplianceBatteryCard extends HTMLElement {
     this._raw = config || {}; this._izy = null;
     this._config = { show_power: true, show_energy: true, show_temperature: true, show_backup: true, show_time: true, show_calibration: true,
       capacity_kwh: 10, max_power: 5000, low_threshold: 15, invert_power: false, status_position: 'auto', layout: 'default', model: 'default', count: 1, ...config };
+    if (this._config.model === 'anker_solix_x1_h3' && config.capacity_kwh == null) this._config.capacity_kwh = null;
     this._built = false; this._build();
   }
   set hass(h) {
@@ -235,9 +256,33 @@ class ApplianceBatteryCard extends HTMLElement {
       ${Array.from({ length: n }, (_, i) => link(i)).join('')}`;
   }
 
+  // A5103 670×450 cabinet with A5220 670×360 modules, graphite grey,
+  // maximum three batteries under each vertical stack per OEM installation dimensions.
+  _x1Scene() {
+    const n = Math.min(6, Math.max(1, Math.round(Number(this._config.x1_modules)) || 1)), left = Math.min(n,3), right = Math.max(0,n-3);
+    const width = 670, topH = 450, bodyH = 360, foot = 24, gap = 166;
+    const h = topH + left * bodyH + foot, totalW = width + (right ? gap + width : 0);
+    const scale = Math.min(153/h, 275/totalW), x = (320-totalW*scale)/2, y=1+(153-h*scale)/2;
+    const body = y => `<rect class="x1-module" x="0" y="${y}" width="670" height="359" rx="5" fill="url(#x1-metal)" stroke="#666a6d" stroke-width="2"/><path d="M8 ${y+5}H662" stroke="#a6a8aa" stroke-opacity=".25" stroke-width="2"/>`;
+    const feet = y => `<path d="M0 ${y}H50V${y+24}H0Z M620 ${y}H670V${y+24}H620Z" fill="#45474a"/>`;
+    return `<defs><linearGradient id="x1-metal" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#929497"/><stop offset=".18" stop-color="#777a7e"/><stop offset="1" stop-color="#53565a"/></linearGradient><linearGradient id="x1-trim"><stop stop-color="#d0d1d2"/><stop offset=".56" stop-color="#a2a4a6"/><stop offset="1" stop-color="#777a7e"/></linearGradient></defs>
+      <g class="x1-portrait" transform="translate(${x.toFixed(3)} ${y.toFixed(3)}) scale(${scale.toFixed(5)})">
+        <rect x="0" y="0" width="670" height="449" rx="6" fill="url(#x1-metal)" stroke="#666a6d" stroke-width="2.5"/>
+        <rect x="15" y="15" width="640" height="89" rx="2" fill="#0b0c0d"/>
+        <path d="M15 105H655L650 153H20Z" fill="url(#x1-trim)"/>
+        <text class="soc" x="335" y="74" style="font-size:50px; font-weight:600; font-family:system-ui,sans-serif;"></text>
+        <text x="335" y="234" text-anchor="middle" fill="#f0f0f0" font-size="37" font-weight="600">ANKER</text>
+        <text x="335" y="263" text-anchor="middle" fill="#dadbdd" font-size="18" letter-spacing="8">SOLIX</text>
+        ${Array.from({length:left},(_,i)=>body(topH+i*bodyH)).join('')}${feet(topH+left*bodyH)}
+        ${right ? `<g transform="translate(${width+gap} ${topH+(left-right)*bodyH})">${Array.from({length:right},(_,i)=>body(i*bodyH)).join('')}${feet(right*bodyH)}</g>` : ''}
+      </g>
+      <g class="x1-flow" transform="translate(${Math.max(15,x-13).toFixed(2)} 80)"><path class="bolt" d="M1 -13L-6 1H-1L-4 14L7 -2H2Z"/><path class="arrow" d="M-8 0L1 -9V-3H10V3H1V9Z"/></g>
+      <text class="state" id="state" x="160" y="168"></text>`;
+  }
+
   _build() {
     if (!this.shadowRoot) this.attachShadow({ mode: 'open' });
-    const izy = this._config.model === 'izypower_titan', zendure = ['zendure_ac2400', 'zendure_sf800_plus'].includes(this._config.model), photo = this._config.model === 'marstek_venus_e3' || zendure || izy;
+    const x1 = this._config.model === 'anker_solix_x1_h3', izy = this._config.model === 'izypower_titan', zendure = ['zendure_ac2400', 'zendure_sf800_plus'].includes(this._config.model), photo = this._config.model === 'marstek_venus_e3' || zendure || izy || x1;
     // 3 modules façon photo : corps blanc nervuré, couvercle noir, étiquette, câbles orange
     const X = [24, 112, 200], TOP = 40, LID = 22, BODY = 98, W = 80, D = 14;
     const mod = (x0, i) => {
@@ -302,6 +347,10 @@ class ApplianceBatteryCard extends HTMLElement {
       .charging .mk-bar { stroke-dasharray:9 4; animation:dash var(--fs,1s) linear infinite reverse; }
       .discharging .mk-bar { stroke-dasharray:9 4; animation:dash var(--fs,1s) linear infinite; }
       .photo-card svg { transform:none; }
+      .x1 .status-line { display:block; } .x1 #state { display:none; }
+      .x1 .badge { animation:none; } .x1-unknown .x1-portrait { opacity:.75; }
+      @media(prefers-reduced-motion:reduce) { .x1 *, .x1 *::before, .x1 *::after { animation:none !important; transition:none !important; } }
+      .x1.noanim * { animation:none !important; transition:none !important; }
       .photo-card .soc { fill:#fff; opacity:.92; } .photo-card .state { fill:#9fb0c0; }
       .zendure .soc { fill:#27303a; opacity:.92; } .zendure .state { fill:#4a5561; }
       .iz-fill { fill:var(--lc,#43a047); filter:drop-shadow(0 0 3px var(--lc,#43a047)); transition:y 1.2s ease, height 1.2s ease, fill .8s; }
@@ -321,9 +370,9 @@ class ApplianceBatteryCard extends HTMLElement {
       @keyframes dash { to { stroke-dashoffset:-11; } } @keyframes blink { 50% { opacity:.35; } }
       @keyframes wave { from { transform:translate(-12px, var(--wy,0px)); } to { transform:translate(8px, var(--wy,0px)); } }
     </style>
-    <ha-card id="card" class="${photo ? 'photo-card ' : ''}${zendure ? 'zendure ' : ''}${izy ? 'izy ' : ''}sp-${['inside', 'below'].includes(this._config.status_position) ? this._config.status_position : 'auto'}${this._config.layout === 'split' ? ' layout-split' : ''}">
+    <ha-card id="card" class="${photo ? 'photo-card ' : ''}${zendure ? 'zendure ' : ''}${izy ? 'izy ' : ''}${x1 ? 'x1 ' : ''}${x1 && this._config.animations === false ? 'noanim ' : ''}sp-${['inside', 'below'].includes(this._config.status_position) ? this._config.status_position : 'auto'}${this._config.layout === 'split' ? ' layout-split' : ''}">
       <div class="title"><span>${esc(this._config.name || this._t('name'))}</span><span class="badge">${this._t('low')}</span></div>
-      <svg viewBox="0 -6 320 176" id="svg">${izy ? this._izyScene() : zendure ? this._zendureScene() : photo ? this._photoScene() : `
+      <svg viewBox="0 -6 320 176" id="svg">${x1 ? this._x1Scene() : izy ? this._izyScene() : zendure ? this._zendureScene() : photo ? this._photoScene() : `
         <defs>
           <linearGradient id="body" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f7f8f9"/><stop offset="1" stop-color="#e3e6e9"/></linearGradient>
           ${clips}
@@ -373,7 +422,11 @@ class ApplianceBatteryCard extends HTMLElement {
     // Titan : un module Link dessiné par capteur de charge (redessine si leur nombre change)
     const links = c.model === 'izypower_titan' && Array.isArray(c.entity_links) ? c.entity_links.filter(Boolean).slice(0, 4) : [];
     if (c.model === 'izypower_titan' && (this._linkN || 0) !== links.length) { this._linkN = links.length; this._built = false; this._build(); }
-    const soc = this._num(c.entity_soc), energy = this._num(c.entity_energy);
+    const x1 = c.model === 'anker_solix_x1_h3', S = this._hass.states;
+    let soc = x1 ? x1Value(S,c.entity_soc,{'%':1}) : this._num(c.entity_soc);
+    if (x1 && (soc === null || soc < 0 || soc > 100)) soc = null;
+    let energy = x1 ? x1Value(S,c.entity_energy,{Wh:.001,kWh:1,MWh:1000}) : this._num(c.entity_energy);
+    if (x1 && energy !== null && energy < 0) energy = null;
     const tc = window.applianceTemp(this._hass, c), temp = tc.conv(this._num(c.entity_temperature), this._hass.states[c.entity_temperature]);
     let p = this._w(c.entity_power);
     // deux capteurs séparés (ex. Zendure : puissance vers la batterie / depuis la batterie) : charge − décharge, positif = charge
@@ -382,6 +435,7 @@ class ApplianceBatteryCard extends HTMLElement {
       p = ch === null && di === null ? null : (ch || 0) - (di || 0);
     }
     if (p !== null && c.invert_power) p = -p; // invert_power s'applique au capteur signé comme à la paire charge / décharge
+    if (x1) p = x1Power(S,c,this._raw || {});
     const pct = soc === null ? 0 : Math.max(0, Math.min(100, soc));
     // Remplissage des 3 modules (corps : y 62 → 160)
     const h = 98 * pct / 100;
@@ -409,8 +463,11 @@ class ApplianceBatteryCard extends HTMLElement {
     r.querySelectorAll('#svg .soc').forEach((el) => { el.textContent = soc === null ? '—' : `${Math.round(pct)}%`; });
     const color = col(pct);
     const svg = r.getElementById('svg'); svg.style.setProperty('--lc', color);
-    const mode = p === null || Math.abs(p) < 10 ? 'idle' : p > 0 ? 'charging' : 'discharging';
-    svg.classList.remove('charging', 'discharging', 'idle'); svg.classList.add(mode);
+    const mapped = [c.entity_soc,c.entity_power,c.entity_charge_power,c.entity_discharge_power].filter(Boolean);
+    const offline = x1 && mapped.length && mapped.every(id => S[id]?.state === 'unavailable');
+    const mode = offline ? 'offline' : x1 && p === null ? 'unknown' : p === null || Math.abs(p) < 10 ? 'idle' : p > 0 ? 'charging' : 'discharging';
+    svg.classList.remove('charging', 'discharging', 'idle', 'unknown', 'offline'); svg.classList.add(mode);
+    svg.classList.toggle('x1-unknown',x1 && (mode === 'unknown' || mode === 'offline'));
     r.querySelectorAll('#svg .state').forEach((el) => { el.textContent = this._t(mode).toUpperCase(); }); r.getElementById('statusline').textContent = this._t(mode).toUpperCase();
     const ratio = Math.min(Math.abs(p || 0) / c.max_power, 1);
     svg.style.setProperty('--fs', `${(1.4 - ratio * 1.1).toFixed(2)}s`);
@@ -419,7 +476,7 @@ class ApplianceBatteryCard extends HTMLElement {
 
     // Temps restant avant plein / vide
     let time = null;
-    if (c.show_time && p !== null && Math.abs(p) >= 10 && c.capacity_kwh) {
+    if (!x1 && c.show_time && p !== null && Math.abs(p) >= 10 && c.capacity_kwh) {
       const kwh = p > 0 ? c.capacity_kwh * (100 - pct) / 100 : c.capacity_kwh * pct / 100;
       // minutes totales arrondies d'abord, puis découpées (évite « 1h60 »)
       const mins = Math.round(kwh * 60000 / Math.abs(p));
@@ -427,11 +484,12 @@ class ApplianceBatteryCard extends HTMLElement {
     }
     const f = (v, d, u) => (v === null ? '—' : `${v.toFixed(d)} ${u}`);
     const it = [];
+    if (x1 && c.show_soc !== false) it.push([this._l('soc'), f(soc,0,'%'), c.entity_soc]);
     if (c.show_power) it.push([this._l('power'), f(p === null ? null : Math.abs(p), 0, 'W'), c.entity_power || c.entity_charge_power || c.entity_discharge_power]);
-    if (c.show_energy) it.push([this._l('energy'), f(energy !== null ? energy : (soc === null ? null : c.capacity_kwh * pct / 100), 1, 'kWh'), c.entity_energy || c.entity_soc]);
+    if (c.show_energy) it.push([this._l('energy'), f(energy !== null ? energy : (x1 || soc === null ? null : c.capacity_kwh * pct / 100), 1, 'kWh'), c.entity_energy || c.entity_soc]);
     // entrées solaires (ex. Titan PV1 à PV4) : somme des puissances
     const pvs = Array.isArray(c.entity_pv) ? c.entity_pv.filter(Boolean) : [];
-    if (pvs.length && c.show_pv !== false) { const w = pvs.map((i) => this._w(i)).filter((x) => x !== null); it.push([this._l('pv'), f(w.length ? w.reduce((a, b) => a + b, 0) : null, 0, 'W'), pvs[0]]); }
+    if (pvs.length && c.show_pv !== false) { const w = pvs.map((i) => x1 ? x1Value(S,i,{W:1,kW:1000,MW:1000000}) : this._w(i)).filter((x) => x !== null); it.push([this._l('pv'), f(w.length && (!x1 || (w.length === pvs.length && w.every(x => x >= 0))) ? w.reduce((a, b) => a + b, 0) : null, 0, 'W'), pvs[0]]); }
     if (c.show_temperature) it.push([this._l('temp'), f(temp, 0, tc.unit), c.entity_temperature]);
     // limites de charge et mode de fonctionnement (ex. Zendure : number min_soc / soc_set, select du mode)
     if (c.entity_soc_min && c.show_soc_min !== false) it.push([this._l('soc_min'), f(this._num(c.entity_soc_min), 0, '%'), c.entity_soc_min]);
@@ -443,7 +501,9 @@ class ApplianceBatteryCard extends HTMLElement {
       it.push([this._l('mode'), mv, c.entity_mode]);
     }
     // sortie de secours (off-grid) : puissance en W (kW convertis), la prise s'allume sur la photo dès 10 W
-    const bs = c.entity_backup && this._hass.states[c.entity_backup], bw = this._num(c.entity_backup) === null ? null : Math.abs(window.applianceWatts && bs ? window.applianceWatts(bs) : this._num(c.entity_backup));
+    const bs = c.entity_backup && this._hass.states[c.entity_backup];
+    let bw = x1 ? x1Value(S,c.entity_backup,{W:1,kW:1000,MW:1000000}) : this._num(c.entity_backup) === null ? null : Math.abs(window.applianceWatts && bs ? window.applianceWatts(bs) : this._num(c.entity_backup));
+    if (x1 && bw !== null && bw < 0) bw = null;
     r.getElementById('svg').classList.toggle('backup-on', bw !== null && bw >= 10);
     const bkc = safeColor(c.backup_color) || BACKUP_COLOR;
     r.getElementById('svg').style.setProperty('--bk', bkc);

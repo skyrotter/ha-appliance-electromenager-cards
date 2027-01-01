@@ -51,6 +51,8 @@ const KIND = {
   // wallbox (built in): sensor « Status description »
   wallbox: evWords({ idle: 'ready', dark: 'disconnected', wait: 'waiting|waiting for car demand', sched: 'scheduled', paused: 'paused', charging: 'charging', discharging: 'discharging', locked: 'locked', locked_car: 'locked, car connected', update: 'updating', error: 'error',
     queue: 'waiting in queue by power sharing|waiting in queue by power boost', sun: 'waiting in queue by eco smart', meter: 'waiting mid failed|waiting mid safety margin exceeded' }),
+  // anker_solix sensor « EV Charger Status » (SolixEvChargerStatus).
+  anker_v1: evWords({ idle: 'standby', plugged: 'preparing', charging: 'charging', paused: 'charger paused|vehicle paused', done: 'completed', sched: 'reserving', locked: 'disabled', error: 'error' }),
   // octopus_energy (community, BottlecapDave): « Intelligent State ». It says what the smart control does, not whether power flows
   octopus: evWords({ auth: 'authentication pending', setup: 'authentication complete', auth_error: 'authentication failed', test: 'test charge in progress', test_error: 'test charge failed', live: 'setup complete',
     idle: 'smart control not available|test charge not available', plugged: 'smart control capable', sched: 'smart control in progress', boost: 'boosting', smart_off: 'smart control off', offline: 'lost connection', retired: 'retired' }),
@@ -65,6 +67,7 @@ const LED = {
   pod: { idle: ['#3b8dff', 's'], plugged: ['#3b8dff', 's'], charging: ['#19e052', 's'], boost: ['#19e052', 's'], done: ['#19e052', 'b'], wait: ['#19e052', 'b'], update: ['#ffffff', 'b'], error: ['#ff3b30', 'b'], '*': ['#ffd21f', 's'] },
   tesla: { idle: ['#25e060', 'top'], done: ['#25e060', 'top'], charging: ['#25e060', 'm'], reduced: ['#25e060', 'red'], error: ['#ff3b30', 'err'], boot: ['#25e060', 'all'], '*': ['#4a5cff', 'blue'], talk: ['#4a5cff', 'blink'] },
   wallbox: { idle: ['#2fd36a', 's'], dark: ['', 'o'], charging: ['#2a4dff', 'p'], discharging: ['#2a4dff', 'p'], locked: ['#ffd21f', 's'], locked_car: ['#ffd21f', 's'], update: ['#ffffff', 'b'], error: ['#ff3b30', 's'], meter: ['#ff9226', 'b'], sched: ['#2fe0d2', 'b'], queue: ['#2fe0d2', 'b'], sun: ['#2fe0d2', 'b'], '*': ['#2fe0d2', 's'] },
+  anker_v1: { idle: ['#367dff', 's'], plugged: ['#367dff', 's'], charging: ['#36dc69', 'p'], paused: ['#36dc69', 's'], done: ['#36dc69', 's'], sched: ['#367dff', 's'], error: ['#ff4545', 's'], '*': ['', 'o'] },
   octopus: { idle: ['#a35cff', 's'], charging: ['#2be86a', 's'], auth: ['#ffffff', 'b'], setup: ['#ffffff', 'b'], auth_error: ['#ffffff', 'b'], offline: ['#ffa31a', 's'], offline_car: ['#ffa31a', 'b'], retired: ['', 'o'], '*': ['#ffffff', 's'] },
 };
 LED.wallbox_green = { ...LED.wallbox, update: ['#2fd36a', 'b'] }; // Copper SB and Commander 2: green while updating
@@ -84,6 +87,7 @@ const SIGN = {
 Object.assign(SIGN, { auth: SIGN.talk, setup: SIGN.wait, auth_error: SIGN.error, test_error: SIGN.error, test: SIGN.meter, live: SIGN.done, smart_off: SIGN.paused, retired: '<path d="M-3.4 -3.4L3.4 3.4M3.4 -3.4L-3.4 3.4"/>',
   offline: '<path d="M-4.8 -1.2A6.8 6.8 0 0 1 4.8 -1.2M-2.6 1.4A3.6 3.6 0 0 1 2.6 1.4M0 4V4.1M-4 -4.6L4.4 4.2"/>' });
 Object.assign(SIGN, { offline_car: SIGN.offline, locked_car: SIGN.locked, sched_idle: SIGN.sched, boot: SIGN.update, grid: SIGN.charging });
+SIGN.unknown = '<path d="M-2.5 -2.5Q-2.5 -5 0 -5Q3 -5 3 -2.5Q3 -1 0 1V2M0 4V4.3"/>';
 const NO_BADGE = ['idle', 'dark', 'plugged', 'charging', 'grid']; // the light, the cable and the moving energy say it
 const sign = (k, x, y, s, extra = '') => `<g transform="translate(${x} ${y}) scale(${s})" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"${extra}>${SIGN[k] || ''}</g>`;
 const evGrad = (id, stops, dir = 'x1="0" y1="0" x2="0" y2="1"') => `<linearGradient id="evx-${id}" ${dir}>${stops.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a == null ? '' : ` stop-opacity="${a}"`}/>`).join('')}</linearGradient>`;
@@ -235,11 +239,43 @@ const octopus = (tethered) => {
     front: tethered ? `<g class="away">${evPlug(160, 214, false, .800)}<path d="M136 210V192C136 176 146 168 160 168S184 176 184 192V210C176 201 144 201 136 210Z" fill="url(#evx-oh)" stroke="#7c7678" stroke-width="1.2"/></g>` : `<g class="on">${evPlug(212, 76)}</g>` }) };
 };
 Object.assign(CHARGERS, { octopus_charge: { label: 'Octopus Charge', ...octopus(false) }, octopus_charge_tethered: { label: 'Octopus Charge, tethered', ...octopus(true) } });
+// Anker SOLIX V1 (A5191), silver side facets, black hourglass face and vertical light bar.
+const ankerV1 = (tethered) => ({ kind: 'anker_v1', led: 'anker_v1', W: 211, H: 360, hook: tethered ? [153, 367] : [105.5, 405], tethered, badge: [211, 0], draw: () => ({
+  defs: evGrad('v1f', [[0, '#b7b9bb'], [.4, '#929598'], [1, '#63666a']]) + evGrad('v1b', [[0, '#27292b'], [.4, '#141517'], [1, '#202224']]) + evGrad('v1r', [[0, '#787b7e'], [.55, '#b8babc'], [1, '#898b8e']]),
+  back: tethered ? `<rect x="143" y="350" width="20" height="18" rx="4" fill="#272a2c"/><g class="away">${evCable('M153 365V423Q153 455 185 455Q220 455 220 415V286')}</g><g class="away"><path d="M195 248H240V292L218 312L195 292Z" fill="#1d2022" stroke="#44474a"/>${evPlug(218,295,false,.64)}</g>` : '',
+  body: `<rect x="1" y="1" width="209" height="358" rx="7" fill="url(#evx-v1b)" stroke="#64686b" stroke-width="1.4"/>
+    <path d="M7 5L87 121Q93 129 93 147V243Q93 260 87 269L7 355Z" fill="url(#evx-v1f)" stroke="#b9bbbd" stroke-width="1.2"/>
+    <path d="M204 5L124 121Q118 129 118 147V243Q118 260 124 269L204 355Z" fill="url(#evx-v1r)" stroke="#b9bbbd" stroke-width="1.2"/>
+    <path d="M12 8L89 124M200 8L122 124" fill="none" stroke="#f0f1f2" stroke-opacity=".65" stroke-width="1.7"/>
+    ${evText('ANKER',105.5,43,13,54,'#d3d5d7',' font-weight="600"')}${evText('S O L I X',105.5,55,7,47,'#bcc0c3')}
+    <circle cx="105.5" cy="95" r="3.1" fill="#252729" stroke="#494c4e"/>
+    <rect x="99" y="133" width="13" height="118" rx="3" fill="#080a0c" stroke="#282a2d"/>
+    <rect class="lx" x="104" y="137" width="3" height="110" rx="1.4"/>
+    ${tethered ? '<circle cx="105.5" cy="303" r="34" fill="#111315" stroke="#303234" stroke-width="2"/><circle cx="105.5" cy="303" r="24" fill="#080a0b" stroke="#202226" stroke-width="2"/>' : `<circle class="v1-socket-recess" cx="105.5" cy="303" r="34" fill="#121416" stroke="#303234" stroke-width="2"/><g class="away">${evLid(105.5,303,32,'#202224','#121416')}</g><g class="on">${evSocket(105.5,303,30)}</g>`}`,
+  front: tethered ? '' : `<g class="on">${evPlug(105.5,303,false,.78)}</g>` }) });
+Object.assign(CHARGERS, {
+  anker_solix_v1_socket: { label: 'Anker SOLIX V1 · Type 2 socket', ...ankerV1(false) },
+  anker_solix_v1_cable: { label: 'Anker SOLIX V1 · Type 2 cable', ...ankerV1(true) },
+});
+// Conservative native V1 path: no default connected state or interpretation of disabled/unknown as charging.
+function ankerV1State(status, plug, watts, powerMapped) {
+  const uncertain = kind => ({ kind, st: plug === true ? 'plugged' : 'disconnected' });
+  if (status === 'unavailable') return uncertain('off');
+  if (status === 'unknown' || !status) return uncertain('unknown');
+  const kind = KIND.anker_v1[status.trim().toLowerCase().replace(/[-_\s]+/g, ' ')];
+  if (!kind) return uncertain('unknown');
+  if (kind === 'error' || kind === 'locked') return { kind, st: plug === true ? 'plugged' : 'disconnected' };
+  if (plug === false) return { kind: kind === 'idle' ? 'idle' : 'unknown', st: 'disconnected' };
+  if (kind === 'idle') return { kind: plug === true ? 'plugged' : plug === false ? 'idle' : 'unknown', st: plug === true ? 'plugged' : 'disconnected' };
+  if (kind === 'charging' && ((watts !== null && watts <= 0) || (powerMapped && watts === null))) return { kind: 'plugged', st: 'plugged' };
+  return { kind, st: KIND_ST[kind] || 'plugged' };
+}
 const EV_DEFS = evGrad('plb', [[0, '#17191b'], [.35, '#34383c'], [.7, '#1d2022'], [1, '#0c0d0e']], 'x1="0" y1="0" x2="1" y2="0"') + evGrad('plw', [[0, '#c9ccce'], [.3, '#fff'], [.75, '#eceeef'], [1, '#b7babd']], 'x1="0" y1="0" x2="1" y2="0"');
 const EVX_CSS = `
       .evx .body > path:first-child { filter:drop-shadow(0 6px 7px rgba(0,0,0,.38)); }
       .evc { fill:none; stroke:#24272b; stroke-width:15; stroke-linecap:round; } .evch { fill:none; stroke:#fff; stroke-opacity:.2; stroke-width:4; stroke-linecap:round; }
       .evx .on, .evx .away { transition:opacity .4s; } .disconnected .evx .on, .evxs:not(.disconnected) .evx .away { opacity:0; }
+      .v1-unknown .evx .on, .v1-unknown .evx .away { opacity:0; }
       .evxs .cable { stroke-width:5; stroke:#24272b; filter:drop-shadow(0 0 .6px rgba(255,255,255,.5)); }
       .lx { fill:var(--lc,#2b3036); filter:drop-shadow(0 0 5px var(--lc,transparent)); }
       .ls { stroke:var(--lc,var(--lu,#2b3036)); filter:drop-shadow(0 0 5px var(--lc,transparent)); }
@@ -554,6 +590,10 @@ class ApplianceEvChargerCard extends HTMLElement {
   // status tile of a drawn charger: the integration's own words, translated by Home Assistant
   _stText(st) {
     const s = this._hass.states[this._config.entity_status];
+    if (this._dm?.kind === 'anker_v1') {
+      if (!s) return '—';
+      try { return this._hass.formatEntityState ? this._hass.formatEntityState(s) : String(s.state); } catch (e) { return String(s.state); }
+    }
     if (!s || !this._kind()) return this._t(st);
     try { return this._hass.formatEntityState ? this._hass.formatEntityState(s) : String(s.state); } catch (e) { return String(s.state); }
   }
@@ -661,10 +701,24 @@ class ApplianceEvChargerCard extends HTMLElement {
     // capteur en kW converti en W ; sauf valeur absurde une fois convertie (capteur déclaré « kW » mais en réalité en W : 6875,9 « kW » = 6,9 MW),
     // alors la valeur est déjà en W
     if (w !== null && ps && /^\s*kw\s*$/i.test(ps.attributes.unit_of_measurement || '') && !(w * 1000 > Math.max(c.max_power * 5, 50000) && w <= Math.max(c.max_power * 5, 50000))) w *= 1000;
-    const energy = this._kwh(c.entity_session_energy), soc = this._num(this._socId());
-    let cost = this._num(c.entity_cost);
-    let miles = this._num(c.entity_session_miles);
-    if (cost === null && energy !== null && c.price_per_kwh && Number.isFinite(window.appliancePrice(this._hass, c.price_per_kwh, this, c.entity_session_energy))) cost = energy * window.appliancePrice(this._hass, c.price_per_kwh, this, c.entity_session_energy);
+    const v1 = this._dm?.kind === 'anker_v1';
+    if (v1) {
+      const raw = String(ps?.state ?? '').trim(), u = ps?.attributes?.unit_of_measurement;
+      w = /^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw) && ['W','kW','MW'].includes(u) && Number(raw) >= 0 ? Number(raw) * ({ W: 1, kW: 1000, MW: 1000000 }[u]) : null;
+      if (!Number.isFinite(w) || w > 22000 * 1.1) w = null;
+    }
+    const realNumber = (id, units) => {
+      const e = this._hass.states[id], raw = String(e?.state ?? '').trim(), u = e?.attributes?.unit_of_measurement;
+      if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw) || !Object.hasOwn(units,u)) return null;
+      const n = Number(raw)*units[u]; return Number.isFinite(n) && n >= 0 ? n : null;
+    };
+    const energy = v1 ? realNumber(c.entity_session_energy,{Wh:.001,kWh:1,MWh:1000}) : this._kwh(c.entity_session_energy);
+    let soc = v1 ? realNumber(this._socId(),{'%':1}) : this._num(this._socId());
+    if (v1 && soc > 100) soc = null;
+    const costRaw = String(this._hass.states[c.entity_cost]?.state ?? '').trim();
+    let cost = v1 ? (/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(costRaw) && Number.isFinite(Number(costRaw)) ? Number(costRaw) : null) : this._num(c.entity_cost);
+    let miles = v1 ? realNumber(c.entity_session_miles,{mi:1,km:1/1.609344,m:1/1609.344}) : this._num(c.entity_session_miles);
+    if (!v1 && cost === null && energy !== null && c.price_per_kwh && Number.isFinite(window.appliancePrice(this._hass, c.price_per_kwh, this, c.entity_session_energy))) cost = energy * window.appliancePrice(this._hass, c.price_per_kwh, this, c.entity_session_energy);
     let st = this._status(w || 0);
     const dm = this._dm, kd = dm ? this._kind() : null;
     if (kd) st = KIND_ST[kd] || 'disconnected';
@@ -678,7 +732,16 @@ class ApplianceEvChargerCard extends HTMLElement {
     if (pl === true) kind = { idle: 'plugged', dark: 'plugged', sched_idle: 'sched', locked: 'locked_car', offline: 'offline_car' }[kind] || kind;
     else if (pl === false) kind = { plugged: 'idle', sched: 'sched_idle', locked_car: 'locked' }[kind] || kind;
 
+    let v1Plug = null;
+    if (v1) {
+      const status = String(this._hass.states[c.entity_status]?.state ?? '');
+      const pe = String(this._hass.states[c.entity_plugged]?.state ?? '').toLowerCase();
+      const pv = /^(on|true|1|connected|plugged|plugged_in)$/.test(pe) ? true : /^(off|false|0|disconnected|unplugged)$/.test(pe) ? false : null;
+      v1Plug = pv;
+      ({ st, kind } = ankerV1State(status, pv, w, !!c.entity_power));
+    }
     const svg = r.getElementById('svg');
+    svg.classList.toggle('v1-unknown', v1 && v1Plug === null && ['off','unknown','error','locked'].includes(kind));
     svg.classList.remove('charging', 'plugged', 'done', 'disconnected', 'clim', 'doors'); svg.classList.add(st);
     if (clim) { svg.classList.add('clim'); svg.style.setProperty('--cc', this._climMode() === 'heat' ? '#ff9a3c' : '#4fc3f7'); }
     if (doors) svg.classList.add('doors');
@@ -703,7 +766,7 @@ class ApplianceEvChargerCard extends HTMLElement {
     // Durée depuis le dernier changement d'état (statut, sinon puissance)
     let dur = null;
     const ref = (c.entity_status && this._hass.states[c.entity_status]) || ps;
-    if (st === 'charging' && ref && ref.last_changed) {
+    if (!v1 && st === 'charging' && ref && ref.last_changed) {
       const m = Math.max(0, Math.round((Date.now() - new Date(ref.last_changed).getTime()) / 60000));
       dur = `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}`;
     }
