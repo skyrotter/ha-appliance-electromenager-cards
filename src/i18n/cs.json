@@ -1,4 +1,12 @@
 {
+  "inkbird": {
+    "temperature": "Teplota",
+    "humidity": "Vlhkost",
+    "battery": "Baterie",
+    "pressure": "Tlak",
+    "co2": "CO₂",
+    "probe": "Sonda"
+  },
   "loader": {
     "retry": "Načtení selhalo. Zkusit znovu"
   },
@@ -3503,6 +3511,7 @@
     "style_sensor_photo": "Senzor (fotografie)"
   },
   "bbq_thermometer": {
+    "unknown": "Neznámé",
     "name": "Grilovací teploměr na maso",
     "unavailable": "Nedostupné",
     "off": "Bez sondy",

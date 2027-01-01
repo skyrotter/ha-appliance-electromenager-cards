@@ -1,4 +1,12 @@
 {
+  "inkbird": {
+    "temperature": "Temperatura",
+    "humidity": "Humedad",
+    "battery": "Batería",
+    "pressure": "Presión",
+    "co2": "CO₂",
+    "probe": "Sonda"
+  },
   "loader": {
     "retry": "Error de carga. Reintentar"
   },
@@ -2620,6 +2628,7 @@
     "style_sensor_photo": "Sensor (foto)"
   },
   "bbq_thermometer": {
+    "unknown": "Desconocido",
     "name": "Termómetro de barbacoa (sonda)",
     "unavailable": "No disponible",
     "off": "Sin sonda",

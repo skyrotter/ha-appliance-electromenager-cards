@@ -1,4 +1,12 @@
 {
+  "inkbird": {
+    "temperature": "Sıcaklık",
+    "humidity": "Nem",
+    "battery": "Pil",
+    "pressure": "Basınç",
+    "co2": "CO₂",
+    "probe": "Prob"
+  },
   "loader": {
     "retry": "Yükleme başarısız. Tekrar dene"
   },
@@ -2620,6 +2628,7 @@
     "style_sensor_photo": "Sensör (fotoğraf)"
   },
   "bbq_thermometer": {
+    "unknown": "Bilinmiyor",
     "name": "Barbekü et termometresi",
     "unavailable": "Kullanılamıyor",
     "off": "Prob yok",

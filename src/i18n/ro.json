@@ -1,4 +1,12 @@
 {
+  "inkbird": {
+    "temperature": "Temperatură",
+    "humidity": "Umiditate",
+    "battery": "Baterie",
+    "pressure": "Presiune",
+    "co2": "CO₂",
+    "probe": "Sondă"
+  },
   "loader": {
     "retry": "Încărcarea a eșuat. Reîncearcă"
   },
@@ -3614,6 +3622,7 @@
     "style_sensor_photo": "Senzor (fotografie)"
   },
   "bbq_thermometer": {
+    "unknown": "Necunoscut",
     "name": "Termometru de carne BBQ",
     "unavailable": "Indisponibil",
     "off": "Fără sondă",

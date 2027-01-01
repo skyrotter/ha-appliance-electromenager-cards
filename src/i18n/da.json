@@ -1,4 +1,12 @@
 {
+  "inkbird": {
+    "temperature": "Temperatur",
+    "humidity": "Luftfugtighed",
+    "battery": "Batteri",
+    "pressure": "Tryk",
+    "co2": "CO₂",
+    "probe": "Probe"
+  },
   "loader": {
     "retry": "Indlæsning mislykkedes. Prøv igen"
   },
@@ -3886,6 +3894,7 @@
     "unknown": "Utilgængelig"
   },
   "bbq_thermometer": {
+    "unknown": "Ukendt",
     "name": "BBQ-stegetermometer",
     "unavailable": "Utilgængelig",
     "off": "Ingen probe",

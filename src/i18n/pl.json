@@ -1,4 +1,12 @@
 {
+  "inkbird": {
+    "temperature": "Temperatura",
+    "humidity": "Wilgotność",
+    "battery": "Bateria",
+    "pressure": "Ciśnienie",
+    "co2": "CO₂",
+    "probe": "Sonda"
+  },
   "loader": {
     "retry": "Ładowanie nie powiodło się. Spróbuj ponownie"
   },
@@ -3591,6 +3599,7 @@
     "style_sensor_photo": "Czujnik (zdjęcie)"
   },
   "bbq_thermometer": {
+    "unknown": "Nieznany",
     "name": "Termometr do grilla",
     "unavailable": "Niedostępny",
     "off": "Brak sondy",
