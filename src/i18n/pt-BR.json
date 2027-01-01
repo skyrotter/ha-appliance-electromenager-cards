@@ -1,4 +1,16 @@
 {
+  "glucose": {
+    "name": "Monitor de glicose",
+    "missing": "Sem leitura atual",
+    "notice": "Tela secundária. Para decisões clínicas e alertas, use o aplicativo ou o monitor do fabricante.",
+    "source": "Fonte",
+    "entity": "Glicose",
+    "entity_time": "Hora da leitura",
+    "entity_age": "Idade da leitura (LibreLinkUp)",
+    "entity_trend": "Tendência (Dexcom)",
+    "entity_stale": "Dados desatualizados",
+    "model": "Modelo"
+  },
   "loader": {
     "retry": "Falha ao carregar. Tentar novamente"
   },

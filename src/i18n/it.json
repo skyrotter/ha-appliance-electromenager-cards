@@ -1,4 +1,16 @@
 {
+  "glucose": {
+    "name": "Monitor del glucosio",
+    "missing": "Nessuna lettura attuale",
+    "notice": "Display secondario. Per decisioni cliniche e avvisi usare l’app o il monitor del produttore.",
+    "source": "Fonte",
+    "entity": "Glucosio",
+    "entity_time": "Ora della lettura",
+    "entity_age": "Età della lettura (LibreLinkUp)",
+    "entity_trend": "Tendenza (Dexcom)",
+    "entity_stale": "Dati obsoleti",
+    "model": "Modello"
+  },
   "loader": {
     "retry": "Caricamento non riuscito. Riprova"
   },

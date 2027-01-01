@@ -1,4 +1,16 @@
 {
+  "glucose": {
+    "name": "Monitor de glucoză",
+    "missing": "Fără citire actuală",
+    "notice": "Afișaj secundar. Pentru decizii clinice și alerte folosiți aplicația sau monitorul producătorului.",
+    "source": "Sursă",
+    "entity": "Glucoză",
+    "entity_time": "Ora citirii",
+    "entity_age": "Vechimea citirii (LibreLinkUp)",
+    "entity_trend": "Tendință (Dexcom)",
+    "entity_stale": "Date expirate",
+    "model": "Model"
+  },
   "loader": {
     "retry": "Încărcarea a eșuat. Reîncearcă"
   },

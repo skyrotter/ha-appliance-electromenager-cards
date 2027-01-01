@@ -1,4 +1,16 @@
 {
+  "glucose": {
+    "name": "Glikoz ölçer",
+    "missing": "Güncel ölçüm yok",
+    "notice": "İkincil ekran. Klinik kararlar ve uyarılar için üreticinin uygulamasını veya cihazını kullanın.",
+    "source": "Kaynak",
+    "entity": "Glikoz",
+    "entity_time": "Ölçüm zamanı",
+    "entity_age": "Ölçüm yaşı (LibreLinkUp)",
+    "entity_trend": "Eğilim (Dexcom)",
+    "entity_stale": "Eski veriler",
+    "model": "Model"
+  },
   "loader": {
     "retry": "Yükleme başarısız. Tekrar dene"
   },

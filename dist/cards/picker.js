@@ -95,7 +95,7 @@
     media: 'tv htpc projector-screen projector-lift av-receiver soundbar smart-speaker ps5 xbox-one switch2 tv-box piano elliptical exercise-bike rowing-machine treadmill',
     it: 'server-rack mini-pc nas internet-box starlink desktop-pc monitor laptop printer printer-3d laser-engraver raspberry-pi poe-switch zigbee-coordinator gateway wall-tablet',
     // catégorie par défaut des cartes non listées ; chaque carte doit pourtant être listée (build.js avertit sinon)
-    home: 'foot-massager litter-box iron steam-station poubelle robot-vacuum-solo canister-vacuum wet-vacuum pet-feeder chicken-coop pet-fountain cat-flap scale toothbrush air-compressor water-softener-generic generic',
+    home: 'glucose-monitor foot-massager litter-box iron steam-station poubelle robot-vacuum-solo canister-vacuum wet-vacuum pet-feeder chicken-coop pet-fountain cat-flap scale toothbrush air-compressor water-softener-generic generic',
   };
   const CAT_ORDER = Object.keys(CATS);
   const CAT_OF = {};

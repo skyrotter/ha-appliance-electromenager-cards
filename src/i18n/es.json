@@ -1,4 +1,16 @@
 {
+  "glucose": {
+    "name": "Monitor de glucosa",
+    "missing": "Sin lectura actual",
+    "notice": "Pantalla secundaria. Para decisiones clínicas y alertas, use la aplicación o el monitor del fabricante.",
+    "source": "Fuente",
+    "entity": "Glucosa",
+    "entity_time": "Hora de lectura",
+    "entity_age": "Antigüedad de la lectura (LibreLinkUp)",
+    "entity_trend": "Tendencia (Dexcom)",
+    "entity_stale": "Datos caducados",
+    "model": "Modelo"
+  },
   "loader": {
     "retry": "Error de carga. Reintentar"
   },

@@ -1,4 +1,16 @@
 {
+  "glucose": {
+    "name": "Glukometr",
+    "missing": "Brak aktualnego odczytu",
+    "notice": "Ekran dodatkowy. Do decyzji klinicznych i alertów używaj aplikacji lub urządzenia producenta.",
+    "source": "Źródło",
+    "entity": "Glukoza",
+    "entity_time": "Czas pomiaru",
+    "entity_age": "Wiek odczytu (LibreLinkUp)",
+    "entity_trend": "Trend (Dexcom)",
+    "entity_stale": "Nieaktualne dane",
+    "model": "Model"
+  },
   "loader": {
     "retry": "Ładowanie nie powiodło się. Spróbuj ponownie"
   },

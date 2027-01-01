@@ -1,4 +1,16 @@
 {
+  "glucose": {
+    "name": "Glukosemåler",
+    "missing": "Ingen aktuel måling",
+    "notice": "Sekundær visning. Brug producentens app eller måler til kliniske beslutninger og alarmer.",
+    "source": "Kilde",
+    "entity": "Glukose",
+    "entity_time": "Måletid",
+    "entity_age": "Målingens alder (LibreLinkUp)",
+    "entity_trend": "Tendens (Dexcom)",
+    "entity_stale": "Forældede data",
+    "model": "Model"
+  },
   "loader": {
     "retry": "Indlæsning mislykkedes. Prøv igen"
   },

@@ -1,4 +1,16 @@
 {
+  "glucose": {
+    "name": "Merač glukoze",
+    "missing": "Nema svežeg merenja",
+    "notice": "Pomoćni prikaz. Za kliničke odluke i upozorenja koristite aplikaciju ili uređaj proizvođača.",
+    "source": "Izvor",
+    "entity": "Glukoza",
+    "entity_time": "Vreme merenja",
+    "entity_age": "Starost merenja (LibreLinkUp)",
+    "entity_trend": "Trend (Dexcom)",
+    "entity_stale": "Zastareli podaci",
+    "model": "Model"
+  },
   "loader": {
     "retry": "Učitavanje nije uspelo. Pokušaj ponovo"
   },

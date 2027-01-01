@@ -1,4 +1,16 @@
 {
+  "glucose": {
+    "name": "Glukometr",
+    "missing": "Bez aktuální hodnoty",
+    "notice": "Vedlejší displej. Pro klinická rozhodnutí a upozornění použijte aplikaci nebo přístroj výrobce.",
+    "source": "Zdroj",
+    "entity": "Glukóza",
+    "entity_time": "Čas měření",
+    "entity_age": "Stáří měření (LibreLinkUp)",
+    "entity_trend": "Trend (Dexcom)",
+    "entity_stale": "Zastaralé údaje",
+    "model": "Model"
+  },
   "loader": {
     "retry": "Načtení selhalo. Zkusit znovu"
   },

@@ -79,6 +79,7 @@ Alcuni esempi (elenco completo con anteprime nel [README in inglese](README.md#t
 | Contatore di calore (teleriscaldamento) | `custom:appliance-heat-meter-card` |
 | Contatore elettrico (generico) | `custom:appliance-electric-meter-card` |
 | Valvola termostatica | `custom:appliance-trv-card` |
+| [Monitor del glucosio](docs/cards/glucose-monitor.md) | `custom:appliance-glucose-monitor-card` |
 | Batteria domestica | `custom:appliance-battery-card` |
 | Batteria Deye SE-G5.1 Pro-B (moduli impilabili) | `custom:appliance-deye-pro-b-battery-card` |
 | Colonnina di ricarica EV | `custom:appliance-ev-charger-card` |
