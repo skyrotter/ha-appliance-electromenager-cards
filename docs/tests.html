@@ -6996,6 +6996,68 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
   for(const model of m.codes||[]){const c=card(m.kind,{model,entity:id},[mk(id,'on',a)],'en');ok(model+' exact order code front alias',!!c.sr.querySelector('.wave-dimmer[data-view="front"]'));c.el.remove();}
  }
 }
+// Shelly Nolu exact current foreground only.
+{
+ for(const [model,n] of Object.entries({neonix:1,ropix:1,floor:1,trigon:6,hexo:9,mosaic:10,bars:9}))for(const compact of [false,true]){
+   const id='light.nolu',a={brightness:96,supported_color_modes:['rgb'],color_mode:'rgb',rgb_color:[10,20,30],effect:'reported effect',effect_list:['reported effect','second']},label='Shelly Nolu '+model+' '+(compact?'compact':'normal');
+   const c=card('led-strip',{model:'shelly_nolu_'+model,entity:id,compact,color_palette:true},[mk(id,'on',a)],'en'),cr=c.sr.querySelector('ha-card'),q=k=>c.sr.querySelector(k),feed=(state,attrs)=>{const h=hassOf([mk(id,state,attrs)],'en');c.el.hass=h;return h;};
+   if(compact)c.el.style.width='260px';
+   ok(label+' front & exact kit count',!!q('.shelly-strip[data-view="front"]')&&c.sr.querySelectorAll('.shNolustrip-chip-lit').length===n);
+   ok(label+' actual uniform RGB, no invented animation',cr.style.getPropertyValue('--ls-c')==='10,20,30'&&Math.abs(Number(cr.style.getPropertyValue('--ls-b'))-96/255)<.01&&!cr.classList.contains('fx')&&!q('linearGradient'));
+   q('#lscol').click();ok(label+' RGB only palette',!!q('[data-sw^="c:"]')&&!q('[data-sw^="k:"]'));
+   const h1=feed('on',{...a,rgb_color:null});q('[data-sw^="c:"]')?.click();ok(label+' effect without foreground blocks color',cr.style.getPropertyValue('--ls-c')==='180,185,194'&&q('#lscol').classList.contains('hide')&&!h1.calls.length);
+   feed('on',{...a,brightness:null});ok(label+' unknown brightness no emission',Number(cr.style.getPropertyValue('--ls-b'))===0);
+   feed('off',a);ok(label+' off still',cr.classList.contains('off')&&Number(cr.style.getPropertyValue('--ls-b'))===0);
+   const h=feed('unavailable',a);q('#lspw').click();ok(label+' unavailable no service',cr.classList.contains('unavailable')&&Number(cr.style.getPropertyValue('--ls-b'))===0&&!h.calls.length);
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches)ok(label+' reduced motion',getComputedStyle(q('.shNolustrip-chip-lit')).transitionDuration==='0s');
+   c.el.remove();
+ }
+}
+
+
+
+// SONOFF exact LED strip fronts and actual state.
+{
+ const S=['l1_2m','l1_5m','l1_lite_5m_eu','l1_lite_5m_us','l2_2m','l2_5m','l2_lite_5m_eu','l2_lite_5m_us','l3_5m','l3_5m_p'];
+ for(const model of S)for(const compact of [false,true]){
+  const id='light.sonoff',a={brightness:96,supported_color_modes:['rgb'],color_mode:'rgb',rgb_color:[10,20,30],effect:'7 Color Wave',effect_list:['7 Color Wave','RGB Pulse']},label='SONOFF '+model+' '+(compact?'compact':'normal');
+  const c=card('led-strip',{model:'sonoff_'+model,entity:id,compact,color_palette:true},[mk(id,'on',a)],'en'),cr=c.sr.querySelector('ha-card'),q=k=>c.sr.querySelector(k),feed=(state,attrs)=>{const h=hassOf([mk(id,state,attrs)],'en');c.el.hass=h;return h;};
+  if(compact)c.el.style.width='260px';
+  ok(label+' physical PCB straight front',!!q('.sonoff-strip[data-view="front"]')&&!!q('.sfstrip-chip-lit'));
+  ok(label+' actual RGB/brightness, effect not fabricated',cr.style.getPropertyValue('--ls-c')==='10,20,30'&&Math.abs(Number(cr.style.getPropertyValue('--ls-b'))-96/255)<.01&&!cr.classList.contains('fx')&&!q('linearGradient'));
+  q('#lscol').click();ok(label+' real RGB palette only',!!q('[data-sw^="c:"]')&&!q('[data-sw^="k:"]'));
+  feed('on',{...a,brightness:null,rgb_color:[5,'bad',240]});ok(label+' malformed telemetry neutral',cr.style.getPropertyValue('--ls-c')==='180,185,194'&&Number(cr.style.getPropertyValue('--ls-b'))===0);
+  feed('off',a);ok(label+' off still',cr.classList.contains('off')&&Number(cr.style.getPropertyValue('--ls-b'))===0);
+  const h=feed('unavailable',a);q('#lspw').click();ok(label+' unavailable no service',cr.classList.contains('unavailable')&&Number(cr.style.getPropertyValue('--ls-b'))===0&&!h.calls.length);
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)ok(label+' reduced motion',getComputedStyle(q('.sfstrip-chip-lit')).transitionDuration==='0s');
+  c.el.remove();
+ }
+}
+
+// Consolidated LED strip exact native stale action and no inferred gradient regression.
+{
+ for(const model of ['shelly_nolu_neonix','shelly_nolu_trigon','sonoff_l3_5m_p','sonoff_l1_2m']){
+  const id='light.actual',a={brightness:100,supported_color_modes:['rgb'],color_mode:'rgb',rgb_color:[4,8,12],effect:'rainbow',effect_list:['rainbow','pulse']},c=card('led-strip',{model,entity:id,color_palette:true},[mk(id,'on',a)],'en'),q=s=>c.sr.querySelector(s),cr=q('ha-card');
+  ok(model+' uniform actual color only',cr.style.getPropertyValue('--ls-c')==='4,8,12'&&cr.style.getPropertyValue('--ls-c2')==='4,8,12'&&!cr.classList.contains('fx')&&!q('linearGradient'));
+  q('#lscol').click();const sw=q('[data-sw^="c:"]'),slider=q('#lsbr');slider.dispatchEvent(new Event('input'));
+  const h=hassOf([mk(id,'unavailable',a)],'en');c.el.hass=h;slider.dispatchEvent(new Event('change'));sw?.click();q('#lsfx').click();ok(model+' stale controls read only when unavailable',!h.calls.length);
+  const wrong='sensor.wrong',bad=card('led-strip',{model,entity:wrong},[mk(wrong,'on',a)],'en');ok(model+' wrong-domain primary refused',bad.sr.querySelector('ha-card').classList.contains('unavailable'));bad.el.remove();
+  c.el.remove();
+ }
+}
+
+// Exact native compact LED strip intrinsic geometry at auto-height narrow and wide sizes.
+{
+ const models=['shelly_nolu_neonix','shelly_nolu_ropix','shelly_nolu_floor','shelly_nolu_trigon','shelly_nolu_hexo','shelly_nolu_mosaic','shelly_nolu_bars','sonoff_l1_2m','sonoff_l1_5m','sonoff_l1_lite_5m_eu','sonoff_l1_lite_5m_us','sonoff_l2_2m','sonoff_l2_5m','sonoff_l2_lite_5m_eu','sonoff_l2_lite_5m_us','sonoff_l3_5m','sonoff_l3_5m_p'];
+ for(const model of models)for(const width of [116,160,190,329]){
+  const id='light.exact',a={brightness:128,supported_color_modes:['rgb'],color_mode:'rgb',rgb_color:[10,20,30]},c=card('led-strip',{entity:id,model,compact:true},[mk(id,'on',a)],'en');c.el.style.width=width+'px';c.el.style.height='auto';
+  const svg=c.sr.querySelector('svg'),v=svg.viewBox.baseVal,r=svg.getBoundingClientRect(),cr=c.sr.querySelector('ha-card').getBoundingClientRect();
+  ok(model+' at '+width+' auto-height intrinsic portrait',r.width>0&&r.height>=Math.max(40,r.width*v.height/v.width)-1&&r.top>=cr.top-1&&r.bottom<=cr.bottom+1&&r.left>=cr.left-1&&r.right<=cr.right+1,[r.width,r.height,v.width,v.height]);
+  const controls=[...c.sr.querySelectorAll('.ctl button:not(.hide), .ctl input:not(.hide)')].map(x=>x.getBoundingClientRect());ok(model+' at '+width+' native compact controls not clipped',controls.every(b=>b.left>=cr.left-1&&b.right<=cr.right+1&&b.top>=cr.top-1&&b.bottom<=cr.bottom+1));
+  c.el.remove();
+ }
+}
+
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;
