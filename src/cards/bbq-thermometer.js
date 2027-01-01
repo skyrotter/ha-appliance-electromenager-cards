@@ -344,7 +344,12 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 
     _render() {
       if(Object.hasOwn(reportedModels,this._c.model))return this._sonoffReadout(reportedModels[this._c.model]);
-      const ink=inkModel(this._c.model,'bbq');if(ink)return inkRender(this,ink);
+      const ink=inkModel(this._c.model,'bbq');if(ink){
+        inkRender(this,ink);
+        // No actual mapped probe remains: clear the symbolic display's sample cue immediately.
+        if(this._card?.dataset.known==='false')this.shadowRoot.querySelector('[data-ink="probe1"]')?.classList.remove('ink-change');
+        return;
+      }
       const c = this._c, { probes, st } = this._compute();
       if (!this._built || this._n !== probes.length) this._build(probes.length);
       const r = this._root, card = this._card;

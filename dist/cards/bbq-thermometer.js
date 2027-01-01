@@ -54,6 +54,7 @@
     .ink-live{opacity:.9}.inkbird[data-known="false"] .ink-live{opacity:.38}
     .ink-progress{background:rgba(127,127,127,.22);height:3px;border-radius:2px;margin-top:4px;overflow:hidden}
     .ink-progress i{display:block;background:#3299c1;width:0%;height:100%;transition:width .45s ease-out}
+    .ink-row[data-known="false"] .ink-progress i{transition:none!important;visibility:hidden}
     .ink-change{animation:inkbird-sample .68s ease-out}
     @keyframes inkbird-sample{0%{opacity:.4}100%{opacity:1}}
     .inkbird.noanim .ink-change{animation:none}.inkbird.noanim .ink-progress i{transition:none}
@@ -138,10 +139,10 @@
       const rd=inkRead(h,f.id,f.metric),row=root.querySelector('.ink-row[data-key="'+f.key+'"]');
       const labels=INK_T[window.applianceLang(INK_T,c,h)]||INK_T.en;const cap=f.index?labels.probe+' '+f.index:labels[f.key];
       row.querySelector('span').textContent=cap;row.dataset.known=String(!!rd);if(rd){card.dataset.known='true';if(!first&&f.index)first={rd,index:f.index};}
-      const value=fmt(rd);const b=row.querySelector('b');
+      const value=fmt(rd);const b=row.querySelector('b');if(!rd)b.classList.remove('ink-change');
       if(b.textContent!==value){b.textContent=value;if(c.animations!==false&&rd){b.classList.remove('ink-change');void b.offsetWidth;b.classList.add('ink-change');}}
       const p=row.querySelector('.ink-progress i');if(p)p.style.width=rd?rd.v+'%':'0%';
-      const dt=!m.ports&&root.querySelector('[data-ink="'+f.key+'"]');if(dt&&dt.textContent!==fmt(rd,true)){dt.textContent=fmt(rd,true);if(rd&&c.animations!==false){dt.classList.remove('ink-change');void dt.getBoundingClientRect();dt.classList.add('ink-change');}}
+      const dt=!m.ports&&root.querySelector('[data-ink="'+f.key+'"]');if(dt&&!rd)dt.classList.remove('ink-change');if(dt&&dt.textContent!==fmt(rd,true)){dt.textContent=fmt(rd,true);if(rd&&c.animations!==false){dt.classList.remove('ink-change');void dt.getBoundingClientRect();dt.classList.add('ink-change');}}
     });
     // Physical BBQ display is a symbolic first available mapped probe; not the device's
     // own rotation programme or alarm. All hardware slots remain visible as dashboard readings.
@@ -482,7 +483,12 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 
     _render() {
       if(Object.hasOwn(reportedModels,this._c.model))return this._sonoffReadout(reportedModels[this._c.model]);
-      const ink=inkModel(this._c.model,'bbq');if(ink)return inkRender(this,ink);
+      const ink=inkModel(this._c.model,'bbq');if(ink){
+        inkRender(this,ink);
+        // No actual mapped probe remains: clear the symbolic display's sample cue immediately.
+        if(this._card?.dataset.known==='false')this.shadowRoot.querySelector('[data-ink="probe1"]')?.classList.remove('ink-change');
+        return;
+      }
       const c = this._c, { probes, st } = this._compute();
       if (!this._built || this._n !== probes.length) this._build(probes.length);
       const r = this._root, card = this._card;

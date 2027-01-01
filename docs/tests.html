@@ -8377,6 +8377,20 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  }
 }
 
+// INKBIRD BBQ lost actual probe samples immediately clear every transient cue.
+{
+ for(const model of ['inkbird_ibt_2x','inkbird_ibt_4xs','inkbird_ibt_6xs_black','inkbird_ibt_6xs_red']){
+  const cfg={model,animations:true,probes:[{entity:'sensor.inklost_p1'},{entity:'sensor.inklost_p2'}]};
+  const readings=(state='21',assumed=false)=>[mk('sensor.inklost_p1',state,{unit_of_measurement:'°C',device_class:'temperature',assumed_state:assumed}),mk('sensor.inklost_p2',state,{unit_of_measurement:'°C',device_class:'temperature',assumed_state:assumed})];
+  const c=card('bbq-thermometer',cfg,readings(),'en'),rows=()=>[...c.sr.querySelectorAll('.ink-row')],active=()=>rows().filter(r=>r.dataset.known==='true');
+  ok('INKBIRD BBQ measured '+model,active().length===2);
+  for(const [state,assumed] of [['unknown',false],['unavailable',false],['21',true]]){
+   c.el.hass=hassOf(readings('23'),'en');c.el.hass=hassOf(readings(state,assumed),'en');
+   ok('INKBIRD BBQ lost sample '+model+' '+state+'/'+assumed,rows().every(r=>r.dataset.known==='false'&&r.querySelector('b').textContent==='—'&&!r.querySelector('.ink-change'))&&!c.sr.querySelector('.ink-front .ink-change')&&c.sr.querySelector('[data-ink="probe1"]').textContent==='—');
+   c.el.hass=hassOf(readings(),'en');ok('INKBIRD BBQ recovery '+model,active().length===2&&!c.el._hass.calls.length);
+  }c.el.remove();
+ }
+}
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;
