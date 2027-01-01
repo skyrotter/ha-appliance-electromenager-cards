@@ -6892,6 +6892,102 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// Exact RainMachine native zone/program report: Running and Queued are different, enabled is not watering.
+{
+ const models={rainmachine_mini8:['SPK2-8','mini',8],rainmachine_touch_hd12:['SPK3-12','hd',12],rainmachine_touch_hd16:['SPK3-16','hd',16],rainmachine_pro8:['SPK5-8','pro',8],rainmachine_pro16:['SPK5-16','pro',16]};
+ const z='switch.rose',p='switch.evening',cfg={zones:[{entity:z,name:'Rose border'}],programs:[p],entity_flow:'sensor.flow',entity_pump:'switch.pump',entity_master:'switch.auto',extra_controls:['switch.pump'],extra_tiles:['switch.pump'],tap_action:{action:'toggle'},hold_action:{action:'call-service',service:'switch.turn_on'},show_buttons:true,image:'/local/garden.png'};
+ const state=(status,remaining=95,pstate='Not Running',zoneState=null)=>[mk(z,zoneState||(status==='Not Running'?'off':status==='unknown'?'unknown':status==='unavailable'?'unavailable':'on'),{activity_type:'zone',id:2,status,remaining}),mk(p,pstate==='Not Running'?'off':pstate==='unavailable'?'unavailable':'on',{activity_type:'program',id:1,status:pstate}),mk('sensor.flow',20,{unit_of_measurement:'L/min'}),mk('switch.pump','on'),mk('switch.auto','on')];
+ for(const [model,[sku,shape,n]] of Object.entries(models))for(const compact of [false,true]){
+  const a=card('irrigation',{...cfg,model,compact},state('Running'),'en'),q=s=>a.sr.querySelector(s),svg=q('.rm-svg'),shell=q('.rm-shell'),check=(n,v)=>ok('RainMachine '+model+' '+compact+' '+n,!!v);
+  check('exact front',shell&&shell.dataset.model===sku&&shell.dataset.shape===shape&&shell.dataset.finish==='white-black');
+  check('actual zone and remaining seconds',svg.matches('.running')&&q('#rm-summary').textContent.includes('Watering')&&q('.rm-timer').textContent.includes('1:35')&&q('#rm-zones .rm-row-name').textContent==='Rose border');
+  check('no flow inference or commands',!q('button,.spr,.pump,.map,ha-icon,.ac-xc')&&!a.el._c.extra_controls&&!a.el._c.tap_action&&!a.el._c.entity_flow&&!a.el._c.image);
+  let calls=0;a.el.addEventListener('hass-action',()=>calls++);svg.dispatchEvent(new Event('click',{bubbles:true}));a.el._set(z,true);check('explicit stale action suppressed',calls===0&&a.h.calls.length===0);
+  for(const [zone,prog,time,expected,remaining,word] of [['Queued','Not Running',180,'queued','3:00','QUEUE'],['Not Running','Running',95,'program','','PROGRAM'],['Not Running','Not Running',95,'idle','','IDLE'],['Running','Queued',0,'running','0:00','WATER'],['Running','Not Running',-3,'running','','WATER'],['Running','Not Running','95','running','','WATER'],['unavailable','unavailable',95,'unavailable','','—'],['unknown','Not Running',95,'unknown','','?']]){
+   a.el.hass=hassOf(state(zone,time,prog),'en');check('reported '+zone+' '+prog+' '+time,svg.classList.contains(expected)&&q('.rm-status').textContent===word&&(q('.rm-timer')?.textContent?.includes(remaining)||!remaining&&!q('.rm-timer'))&&q('.rm-shell')===shell&&getComputedStyle(shell).animationName==='none');
+  }
+  a.el.hass=hassOf([mk(z,'on',{activity_type:'zone',id:2}),mk(p,'off',{activity_type:'program',id:1,status:'Not Running'})],'en');check('enabled switch is unknown, not watering',svg.matches('.unknown')&&!q('.rm-timer'));
+  a.el.hass=hassOf(state('Running',95,'Not Running','off'),'en');check('inconsistent switch state unknown',svg.matches('.unknown'));
+  a.el.hass=hassOf([],'en');check('missing native reports unavailable',svg.matches('.unavailable')&&!q('.rm-timer'));
+  a.el.remove();
+  const many=Array.from({length:n},(_,i)=>'switch.zone_'+(i+1)),b=card('irrigation',{model,compact,zones:many},many.map((id,i)=>mk(id,'off',{activity_type:'zone',id:i+1,status:'Not Running'})),'en');
+  check('controller exact capacity '+n,b.sr.querySelectorAll('#rm-zones .rm-row').length===n);b.el.remove();
+ }
+ const d=card('irrigation',{device:'rm',model:'rainmachine_pro16'},state('Running'),'en');
+ d.el.hass={...hassOf([...state('Running'),mk('switch.enabled','on',{activity_type:'zone',id:9,status:'Running'})],'en'),entities:{[z]:{entity_id:z,device_id:'rm',platform:'rainmachine'},[p]:{entity_id:p,device_id:'rm',platform:'rainmachine'},'switch.enabled':{entity_id:'switch.enabled',device_id:'rm',platform:'rainmachine',entity_category:'config'},'switch.pump':{entity_id:'switch.pump',device_id:'rm',platform:'other'}},devices:{rm:{name:'RainMachine'}}};
+ ok('RainMachine single device auto-discovery exact run switches only',d.el.shadowRoot.querySelectorAll('#rm-zones .rm-row').length===1&&d.el.shadowRoot.querySelectorAll('#rm-programs .rm-row').length===1&&d.el.shadowRoot.querySelector('.rm-svg').matches('.running'));d.el.remove();
+ const off=card('irrigation',{...cfg,model:'rainmachine_mini8',animations:false},state('Running'),'en');ok('RainMachine no motion when disabled',getComputedStyle(off.sr.querySelector('.rm-dot')).animationName==='none');off.el.remove();
+ const ed=document.createElement('appliance-irrigation-card-editor');ed.setConfig({model:'rainmachine_mini8'});const form=ed.querySelector('ha-form');ok('RainMachine editor model options and programs',Object.keys(models).every(m=>form.schema.find(s=>s.name==='model').selector.select.options.some(o=>o.value===m))&&form.schema.some(s=>s.name==='programs'));
+ const legacy=card('irrigation',{zones:[z]},[mk(z,'on')],'en');ok('RainMachine leaves legacy irrigation map and controls unchanged',!!legacy.sr.querySelector('.spr.on')&&!!legacy.sr.querySelector('button.zb'));legacy.el.remove();
+}
+
+
+// SONOFF Hydro exact read-only irrigation profiles
+{ const profiles={"sonoff_swv_zf2e": "irrigation", "sonoff_swv_zfe": "irrigation", "sonoff_swv_zne": "irrigation", "sonoff_swv_zf2u": "irrigation", "sonoff_swv_zfu": "irrigation", "sonoff_swv_znu": "irrigation"};
+ for (const [model,kind] of Object.entries(profiles)){
+  const cam=kind==='camera',tp=kind==='room-climate',duo=model.includes('zf2'),lite=model.includes('zn');
+  const cfg=cam?{model,entity_camera:'camera.demo',entity_motion:'binary_sensor.decoy',entity_light:'light.decoy'}:tp?{variant:model,entity_climate:'climate.demo'}:{model,zones:['switch.a','switch.b'],entity_flow:'sensor.flow',entity_volume:'sensor.volume'};
+  const ed=document.createElement('appliance-'+kind+'-card-editor');ed.hass=hassOf([],'en');ed.setConfig(cfg);
+  const form=ed.querySelector('ha-form'),field=tp?'variant':'model';
+  ok(model+' unique',form.schema.find(x=>x.name===field)?.selector.select.options.filter(x=>x.value===model).length===1);
+  ok(model+' default front',form.data.view==='front');
+  form.dispatchEvent(new CustomEvent('value-changed',{detail:{value:{...cfg,view:'side'}}}));
+  ok(model+' retains side',form.data.view==='side');
+  for(const view of [undefined,'side'])for(const compact of [false,true]){
+   const c=card(kind,{...cfg,view,compact},[],'en'),q=k=>c.sr.querySelector(k);
+   const check=(k,b)=>ok(model+' '+view+' '+compact+' '+k,b);
+   check('view',q('svg').dataset.view===(view||'front'));
+   for(const state of ['off','on','unknown','unavailable','on']){
+    const valid=['off','on'].includes(state),on=state==='on';
+    const expected=cam&&valid?(on?'streaming':'idle'):tp&&on?'heat':state;
+    const h=hassOf([mk('camera.demo',expected),mk('binary_sensor.decoy','on'),mk('light.decoy','on'),mk('climate.demo',expected,{current_temperature:21.5,temperature:23,temperature_unit:'°C',hvac_action:'idle'}),mk('switch.a',state),mk('switch.b',on?'off':'on'),mk('sensor.flow','0.3',{unit_of_measurement:'m³/h'}),mk('sensor.volume','0',{unit_of_measurement:'L'})],'en');
+    c.el.hass=h;const badge=q('.sn-state'),info=q('.sn-info').textContent;
+    check('state '+state,badge.dataset.state===expected);
+    check('no commands',!q('button,img,video,.rec,.wave')&&!h.calls.length);
+    if(tp){check('measured',q('#tp-current').textContent===(valid?'21.5°C':'—'));check('heat mode is not heating',badge.dataset.active==='false');}
+    if(cam)check('explicit camera only',badge.dataset.active===String(on)&&!info);
+    if(!cam&&!tp){
+      check('meter',lite?!info:info.includes(duo?'0.3 m³/h':'0 L'));
+      check('channel',duo?badge.textContent.includes('B · '+(on?'off':'on')):!badge.textContent.includes('B ·'));
+    }
+   }
+   if(!tp&&!cam)for(const [w,u] of [['1foo','L'],['2','W'],['-1','m³/h'],['1e999','L'],['unknown','L'],['1',duo?'L':'L/min']]){
+    c.el.hass=hassOf([mk('switch.a','on'),mk('sensor.flow',w,{unit_of_measurement:u}),mk('sensor.volume',w,{unit_of_measurement:u})],'en');
+    check('invalid '+w+u,!q('.sn-info').textContent);
+   }
+   c.el.hass=hassOf([],'en');check('missing',q('.sn-state').dataset.state==='unavailable');c.el.remove();
+  }
+ }
+
+}
+
+// SONOFF SWV BSP/NH exact measured flow
+{
+ for(const model of ['sonoff_swv_bsp','sonoff_swv_nh'])for(const compact of [true,false])for(const view of [undefined,'side']){
+  const cfg={model,zones:['switch.a'],entity_flow:'sensor.flow',view,compact};
+  const c=card('irrigation',cfg,[],'en'),q=s=>c.sr.querySelector(s);
+  const ed=document.createElement('appliance-irrigation-card-editor');ed.hass=hassOf([],'en');ed.setConfig(cfg);
+  ok(model+' correct field',ed.querySelector('ha-form').schema.some(x=>x.name==='entity_flow'));
+  for(const [s,v,u,expect] of [['off','0','m³/h',true],['on','0.25','m³/h',true],['unknown','unknown','m³/h'],['unavailable','1x','m³/h'],['on','3','m³'],['off','-1','L/min'],['on','4','L/min',true]]){
+   const h=hassOf([mk('switch.a',s),mk('sensor.flow',v,{unit_of_measurement:u})],'en');c.el.hass=h;
+   ok(model+' flow '+s+' '+v,q('.sn-info').textContent.includes(v+' '+u)===!!expect);
+   ok(model+' valve '+s,q('.sn-state').dataset.state===s&&!h.calls.length&&!q('button')&&q('svg').dataset.view===(view||'front'));
+  }
+  c.el.remove();
+ }
+}
+
+// Combined irrigation category: native-only explicit readout and generic controls remain intact.
+{
+ const models=['rainmachine_mini8','rainmachine_touch_hd12','rainmachine_touch_hd16','rainmachine_pro8','rainmachine_pro16','sonoff_swv_bsp','sonoff_swv_nh','sonoff_swv_zf2e','sonoff_swv_zf2u','sonoff_swv_zfe','sonoff_swv_zfu','sonoff_swv_zne','sonoff_swv_znu'];
+ for(const model of [...models,'default']){const e=document.createElement('appliance-irrigation-card-editor');e.hass=hassOf([],'en');e.setConfig({model});const fields=e.querySelector('ha-form').schema.filter(x=>x.name==='model'),opts=fields[0].selector.select.options.map(x=>x.value);ok('Irrigation unified picker '+model,fields.length===1&&opts.length===14&&new Set(opts).size===14&&models.every(m=>opts.includes(m)));}
+ const c=card('irrigation',{model:'sonoff_swv_zf2e',zones:['valve.a','valve.b'],entity_flow:'sensor.flow',extra_controls:['switch.bad'],tap_action:{action:'toggle'}},[],'en');
+ let h=hassOf([mk('valve.a','opening'),mk('valve.b','closed'),mk('sensor.flow','0',{unit_of_measurement:'L/min',device_class:'volume_flow_rate'}),mk('switch.bad','on')],'en');c.el.hass=h;c.el._set('valve.a',true);
+ ok('Hydro DUO explicit transition not inferred watering and no command',c.sr.querySelector('.sn-state').dataset.state==='opening'&&c.sr.querySelector('.sn-state').dataset.active==='false'&&c.sr.querySelector('.sn-info').textContent.includes('0 L/min')&&!h.calls.length&&!c.el._c.extra_controls);
+ h=hassOf([mk('valve.a','open',{assumed_state:true}),mk('valve.b','closed'),mk('sensor.flow','3',{unit_of_measurement:'L/min',assumed_state:true})],'en');c.el.hass=h;
+ ok('Hydro assumed state and flow rejected',c.sr.querySelector('.sn-state').dataset.state==='unknown'&&!c.sr.querySelector('.sn-info').textContent);c.el.remove();
+ const x=card('irrigation',{model:'rainmachine_mini8',zones:['switch.zone']},[mk('switch.zone','on',{status:'Running',activity_type:'zone',id:1,assumed_state:true})],'en');x.el._set('switch.zone',true);ok('RainMachine assumed running rejected and no actuation',x.sr.querySelector('ha-card').dataset.state==='unknown'&&!x.h.calls.length);x.el.remove();
+}
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

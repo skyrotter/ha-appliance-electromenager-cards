@@ -4285,6 +4285,14 @@
     "f_show": "Tonen: {v}"
   },
   "irrigation": {
+    "program": "Programma",
+    "running": "Bezig",
+    "unknown": "Onbekend",
+    "remaining": "Resterend",
+    "queued": "In wachtrij",
+    "v_front": "Voorkant",
+    "v_side": "Zijkant",
+    "volume": "Volume",
     "name": "Beregening",
     "idle": "Inactief",
     "watering": "Sproeien",

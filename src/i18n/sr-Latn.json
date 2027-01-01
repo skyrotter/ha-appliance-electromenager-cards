@@ -3364,6 +3364,14 @@
     "f_show": "Prikaži: {v}"
   },
   "irrigation": {
+    "program": "Program",
+    "running": "U radu",
+    "unknown": "Nepoznato",
+    "remaining": "Preostalo",
+    "queued": "Na čekanju",
+    "v_front": "Spreda",
+    "v_side": "Sa strane",
+    "volume": "Jačina zvuka",
     "name": "Navodnjavanje",
     "idle": "Mirovanje",
     "watering": "Zalivanje",

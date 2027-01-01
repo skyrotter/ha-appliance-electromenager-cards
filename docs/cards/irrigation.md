@@ -65,3 +65,51 @@ zones:
 ```
 
 [← All cards](../../README.md#the-cards)
+
+## RainMachine
+
+See the [RainMachine read-only model guide](rainmachine-irrigation-models.md) for native zone/program run-state front models, actual reported timers and limitations.
+
+
+### SONOFF Hydro read-only profiles
+
+Map the physical outlets in order in `zones`. Use switch or valve entities. For DUO, assign the first and second endpoints separately and supply a single shared `entity_flow` only if exposed. For ONE use `entity_volume` for the current irrigation volume in litres, gallons or cubic metres. ONE Lite ignores both sensors. A reported open outlet cannot establish that water is flowing. These views have no start or stop actions. The EU and US fittings have distinct sales codes with shared housing art. The drawings are not installation guides.
+
+```yaml
+type: custom:appliance-irrigation-card
+model: sonoff_swv_zf2e
+zones: [switch.garden_a, switch.garden_b]
+entity_flow: sensor.garden_shared_flow
+```
+
+- [SWV-ZF2E](https://sonoff.tech/products/sonoff-hydro-duo-dual-channel-zigbee-smart-water-valve-swv-zf2e-swv-zf2u) — `sonoff_swv_zf2e`
+
+- [SWV-ZFE](https://sonoff.tech/products/sonoff-hydro-series-hydro-one-zigbee-smart-water-valve-swv-zfu-swv-zfe) — `sonoff_swv_zfe`
+
+- [SWV-ZNE](https://sonoff.tech/products/sonoff-hydro-series-hydro-one-lite-zigbee-smart-water-valve-swv-znu-swv-zne) — `sonoff_swv_zne`
+
+- [SWV-ZF2U](https://sonoff.tech/products/sonoff-hydro-duo-dual-channel-zigbee-smart-water-valve-swv-zf2e-swv-zf2u) — `sonoff_swv_zf2u`
+
+- [SWV-ZFU](https://sonoff.tech/products/sonoff-hydro-series-hydro-one-zigbee-smart-water-valve-swv-zfu-swv-zfe) — `sonoff_swv_zfu`
+
+- [SWV-ZNU](https://sonoff.tech/products/sonoff-hydro-series-hydro-one-lite-zigbee-smart-water-valve-swv-znu-swv-zne) — `sonoff_swv_znu`
+
+### Original SONOFF SWV
+
+Select `sonoff_swv_bsp` or `sonoff_swv_nh` by the physical fitting. The two share a front housing. The two-pack uses the same selector for each individual valve. The [SWV converter](https://www.zigbee2mqtt.io/devices/SWV.html) exposes a single output and instantaneous flow in m³/h. Bind the actual switch in `zones` and, optionally, a flow sensor in `entity_flow`. This read-only view does not estimate consumption or operate a valve.
+
+```yaml
+type: custom:appliance-irrigation-card
+model: sonoff_swv_bsp
+zones:
+  - switch.garden_valve
+entity_flow: sensor.garden_flow
+```
+
+## Consolidated irrigation category
+
+Thirteen exact named model choices: eight verified SONOFF Hydro/SWV model variants and five RainMachine hardware fronts. Original generic irrigation drawing, existing manual action controls and custom map remain available. Every named model is a read-only report: no new valve, pump, schedule or control command. SONOFF reads the explicitly mapped zone switch/valve, the second independent outlet only when separately mapped, and actual flow or volume via correct units. Assumed/invalid values are neutral. RainMachine retains exact native Running/Queued/Idle program and zone observations, and its existing read-only single-device discovery. The original closed cover front and SONOFF front/optional side vectors are preserved.
+
+![Actual consolidated irrigation readout fixtures](../irrigation-consolidated.gif)
+
+Original RainMachine source at 90c27d724732b785b302ca20f46083da8ae07947 and SONOFF #1182 irrigation slice at 9d6b3c7dfdd44cef079c22e00fbee525265a5dec; no Shelly irrigation-specific card source in #1176. Actual fixture test results: 991 focused browser assertions, 329 actual gallery observations in 329/160px auto-height, reduced motion and optional SONOFF side; 22 GIF frames (19 distinct), build/20 locales/Portuguese pass. Not live hardware.

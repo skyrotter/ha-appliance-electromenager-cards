@@ -3364,6 +3364,14 @@
     "f_show": "Show: {v}"
   },
   "irrigation": {
+    "program": "Program",
+    "running": "Running",
+    "unknown": "Unknown",
+    "remaining": "Remaining",
+    "queued": "Queued",
+    "v_front": "Front",
+    "v_side": "Side",
+    "volume": "Volume",
     "name": "Irrigation",
     "idle": "Idle",
     "watering": "Watering",

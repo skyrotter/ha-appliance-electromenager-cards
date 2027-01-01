@@ -4257,6 +4257,14 @@
     "f_show": "Mostra: {v}"
   },
   "irrigation": {
+    "program": "Programma",
+    "running": "In funzione",
+    "unknown": "Sconosciuto",
+    "remaining": "Rimanente",
+    "queued": "In coda",
+    "v_front": "Fronte",
+    "v_side": "Lato",
+    "volume": "Volume",
     "name": "Irrigazione",
     "idle": "A riposo",
     "watering": "Irrigazione in corso",

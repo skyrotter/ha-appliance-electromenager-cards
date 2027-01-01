@@ -3364,6 +3364,14 @@
     "f_show": "Afficher : {v}"
   },
   "irrigation": {
+    "program": "Programme",
+    "running": "En cours",
+    "unknown": "Inconnu",
+    "remaining": "Restant",
+    "queued": "En attente",
+    "v_front": "Face",
+    "v_side": "Côté",
+    "volume": "Volume",
     "name": "Arrosage",
     "idle": "Arrêt",
     "watering": "Arrosage",

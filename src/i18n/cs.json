@@ -4054,6 +4054,14 @@
     "f_show": "Zobrazit: {v}"
   },
   "irrigation": {
+    "program": "Program",
+    "running": "Běží",
+    "unknown": "Neznámé",
+    "remaining": "Zbývá",
+    "queued": "Ve frontě",
+    "v_front": "Zepředu",
+    "v_side": "Z boku",
+    "volume": "Hlasitost",
     "name": "Zavlažování",
     "idle": "Nečinné",
     "watering": "Zalévá",
