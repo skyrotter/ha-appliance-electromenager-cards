@@ -1405,6 +1405,22 @@ c=card('phone-charger',{power:'sensor.p',battery_level:'sensor.b'},[mk('sensor.p
 ok('phone charging 68 %',has(c,'st-charging')&&c.wrap.style.getPropertyValue('--batt')==='0.68'&&c.sr.querySelector('.phn-pct').textContent==='68 %',c.wrap.className+' '+c.wrap.style.getPropertyValue('--batt'));
 c=card('phone-charger',{power:'sensor.p',battery_level:'sensor.b'},[mk('sensor.p',0.5,W),mk('sensor.b',100,{unit_of_measurement:'%'})]); ok('phone charged',has(c,'st-charged'),c.wrap.className);
 c=card('phone-charger',{power:'sensor.p'},[mk('sensor.p',0,W)]); ok('phone charger idle',has(c,'st-standby'),c.wrap.className);
+// Sony Xperia Companion: exact front models, real battery state/percentage, no guessed dock or control.
+{
+ const model='sony_xperia_1_viii_garnet_red', E='sensor.xperia_battery_state', B='sensor.xperia_battery_level';
+ const scenes=[['charging',68,'charging',68],['Charging',100,'charging',100],['Full',100,'charged',100],['Full','unavailable','charged',null],['not_charging',100,'standby',100],['Not Charging',0,'standby',0],['discharging',37,'standby',37],['unavailable',50,'unavailable',50],['unknown','unknown','unavailable',null],['on',101,'unavailable',null],['online',-1,'unavailable',null],['','', 'unavailable',null],['charging','0x10','charging',null]];
+ for(const [raw,pct,status,expected] of scenes){
+   const a=card('phone-charger',{model,entity:E,battery_level:B,animations:false, power:'sensor.power',switch:'switch.fake',entity_presence:'device_tracker.xperia'},[mk(E,raw,{device_class:'enum'}),mk(B,pct,{device_class:'battery',unit_of_measurement:'%'}),mk('sensor.power',500,W),mk('switch.fake','on'),mk('device_tracker.xperia','home')],'en');
+   const m=a.el._compute(),front=a.sr.querySelector('.xperia-front'),bolt=a.sr.querySelector('.xperia-bolt');
+   ok('Xperia phone-charger state '+raw+' / '+pct,front.dataset.model==='1 VIII'&&front.dataset.finish==='Garnet Red'&&front.dataset.view==='front'&&front.dataset.camera==='left-bezel'&&front.dataset.keys==='shutter'&&m.status===status&&m.batt===expected&&m.watts===null&& !m.presenceKnown&&Number(a.sr.querySelector('.xperia-batt-fill').getAttribute('width'))===(expected===null?0:27*expected/100)&&bolt.getAttribute('opacity')===(status==='charging'?'1':'0')&&!a.sr.querySelector('.toggle')&&a.h.calls.length===0,a.wrap.className);
+   a.el.remove();
+ }
+ const q=card('phone-charger',{model:'sony_xperia_10_viii_frozen_white',battery_level:B},[mk(B,0,{device_class:'battery',unit_of_measurement:'%'})],'en');
+ ok('Xperia phone-charger battery-only',q.sr.querySelector('.xperia-front').dataset.model==='10 VIII'&&q.el._compute().status==='unavailable'&&q.el._compute().batt===0,q.wrap.className);
+ q.el.remove();
+ const d=card('phone-charger',{model,entity:'binary_sensor.charging',battery_level:'input_number.bat'},[mk('binary_sensor.charging','charging'),mk('input_number.bat',60)],'en');
+ ok('Xperia phone-charger rejects wrong-domain telemetry',d.el._compute().status==='unavailable'&&d.el._compute().batt===null);d.el.remove();
+}
 c=card('piano',{power:'sensor.p'},[mk('sensor.p',14,W)]); ok('piano on',has(c,'st-powered')&&/En marche/.test(c.txt()),c.wrap.className+' '+c.txt());
 c=card('piano',{power:'sensor.p'},[mk('sensor.p',0.4,W)]); ok('piano standby',has(c,'st-standby'),c.wrap.className);
 c=card('garland',{entity:'light.g'},[mk('light.g','on',{brightness:128,effect:'Rainbow'})]);
