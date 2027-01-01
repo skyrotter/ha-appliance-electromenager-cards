@@ -90,6 +90,40 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
     se6: ['SE6S', [800, 63, 'cloth', 31], null, null, 'lamp'], sn9: ['SN9YG', [1220, 57, 'cloth', 5], [221, 390, 'cloth'], null, 'text'], sn11: ['SN11RG', [1443, 63, 'cloth', 5], [221, 390, 'cloth'], [140, 220, 'box'], 'text'], sn10: ['SN10YG', [1443, 63, 'cloth', 5], [221, 390, 'cloth'], null, 'text'],
   };
   const lgKey = (c) => { const k = String((c && c.model) || '').toLowerCase().replace(/[^a-z0-9]/g, '').replace(/^lg/, ''); return /^lg/i.test(String((c && c.model) || '')) && LG[k] ? k : null; };
+  const EXACT_BAR = {
+    yamaha_musiccast_bar400: ['Yamaha MusicCast BAR 400',980,60,180,417,'bar400',['black']],
+    yamaha_musiccast_bar40: ['Yamaha MusicCast BAR 40',980,60,252,373,'bar40',['black']],
+    yamaha_musiccast_yas306: ['Yamaha MusicCast YAS-306',950,72,0,0,'yas306',['black','silver']],
+    yamaha_musiccast_ysp1600: ['Yamaha MusicCast YSP-1600',1000,65,0,0,'ysp1600',['black','silver']],
+    yamaha_musiccast_ysp2700: ['Yamaha MusicCast YSP-2700',944,51,295,297,'ysp2700',['black','silver']],
+    yamaha_musiccast_ysp5600: ['Yamaha MusicCast YSP-5600',1100,212,0,0,'ysp5600',['black']],
+    denon_home_soundbar_550: ['Denon Home Sound Bar 550',650,75,330,373,'home550',['black']],
+  };
+  const exactBar = c => Object.hasOwn(EXACT_BAR,c?.model) ? EXACT_BAR[c.model] : null;
+  const exactBarHas=(a,bit)=>Number.isSafeInteger(a?.supported_features)&&a.supported_features>=0&&!!(a.supported_features&bit);
+  const exactBarSources=a=>Array.isArray(a?.source_list)?[...new Set(a.source_list.filter(x=>typeof x==='string'&&x.trim()))]:[];
+  const exactSub = c => !!(exactBar(c)?.[3]>0 && /^(switch|input_boolean)\./.test(c.entity_subwoofer||'') && c.show_subwoofer!==false);
+  const EXACT_BAR_CSS = `
+.exact-sb .sbx-play,.exact-sb .sbx-pause,.exact-sb .sbx-buffer {opacity:0}
+.sbx-scene-playing .sbx-play,.sbx-scene-paused .sbx-pause,.sbx-scene-buffering .sbx-buffer {opacity:1}
+.sbx-scene-playing .sbx-wave {animation:sbxwave 1.3s ease-in-out infinite alternate}
+.sbx-scene-buffering .sbx-buffer {transform-box:fill-box;transform-origin:center;animation:sbxspin 1.1s linear infinite}
+.sub-dead .exact-sb .sbx-sub,.sub-off .exact-sb .sbx-sub {opacity:.45}
+.muted .exact-sb .sbx-play {stroke:#f5ad7d}
+@keyframes sbxwave {from{opacity:.25}to{opacity:1}}
+@keyframes sbxspin {to{transform:rotate(360deg)}}
+.noanim .exact-sb *{animation:none!important}
+@media (prefers-reduced-motion:reduce){.exact-sb *{animation:none!important}}
+`;
+  const exactBarSvg = c => {
+    const d=exactBar(c), [label,bw,bh,sw,sh,family,palette]=d, yam=c.model.startsWith("yamaha"), finish=palette.includes(c.finish)?c.finish:palette[0], silver=finish==="silver", subWhite=family==="bar40"&&c.subwoofer_finish==="white";
+    const hasSub=exactSub(c), s=Math.min(.25, (hasSub?265:280)/(bw+(hasSub?sw+55:0)));
+    const W=bw*s,H=bh*s, SW=sw*s,SH=sh*s, total=W+(hasSub?SW+55*s:0), x=(300-total)/2, floor=hasSub?SH+18:57, y=floor-H;
+    return `<svg class="illus exact-sb view-front m-${c.model} f-${finish} family-${family}" viewBox="0 0 300 ${floor+7}" role="img" aria-label="${label} straight-on cabinet"><title>${label}</title><defs><linearGradient id="sbxbody" x2="0" y2="1"><stop stop-color="${silver?"#e1e1e0":"#56595e"}"/><stop offset=".23" stop-color="${silver?"#b5b7b8":"#25282a"}"/><stop offset="1" stop-color="${silver?"#8d9092":"#17191b"}"/></linearGradient><pattern id="sbxmesh" width="1" height="1" patternUnits="userSpaceOnUse"><circle cx=".5" cy=".5" r=".24" fill="${silver?"#42484b":"#85888a"}" opacity=".24"/></pattern></defs>
+    <g class="sbx-bar" data-oem-size="${bw}x${bh}"><rect x="${x}" y="${y}" width="${W}" height="${H}" rx="${family.startsWith("ysp")?H*.07:yam?H*.20:H*.32}" fill="url(#sbxbody)"/>${family==="ysp1600"?`<rect x="${x+W*.32}" y="${y+1}" width="${W*.28}" height="${H-2}" fill="#222629"/><rect x="${x+W*.32}" y="${y+1}" width="${W*.28}" height="${H-2}" fill="url(#sbxmesh)"/><rect x="${x+W*.68}" y="${y+H*.45}" width="${W*.022}" height="${H*.13}" fill="#111315"/>`:`<rect x="${x+1}" y="${y+1}" width="${W-2}" height="${H-2}" rx="${family.startsWith("ysp")?H*.04:H*.18}" fill="url(#sbxmesh)"/>`}${family==="yas306"?`<path d="M${x+W*.1} ${y+H*.15}h${W*.8}" stroke="${silver?"#dddfe0":"#55575a"}" stroke-width=".5"/>`:family==="ysp5600"?`<rect x="${x+W*.08}" y="${y+H*.91}" width="${W*.84}" height="${H*.06}" fill="#141617"/>`:""}<text x="${x+W/2}" y="${y+H*.8}" font-size="${Math.min(2.8,H*.21)}" text-anchor="middle" fill="#b2b5b7">${yam?"YAMAHA":"DENON"}</text></g>
+    ${hasSub?`<g class="sbx-sub" data-oem-size="${sw}x${sh}"><rect x="${x+W+55*s}" y="${floor-SH}" width="${SW}" height="${SH}" rx="${yam?1:SW*.065}" fill="${subWhite?"#e0e0df":"url(#sbxbody)"}"/>${family==="bar400"?`<circle cx="${x+W+55*s+SW/2}" cy="${floor-SH*.25}" r="${SW*.29}" fill="#0b0d0e" stroke="#35383a" stroke-width=".6"/>`:`<rect x="${x+W+55*s+1}" y="${floor-SH+1}" width="${SW-2}" height="${SH-3}" rx="${SW*.05}" fill="url(#sbxmesh)"/>`}</g>`:""}
+    <g class="sbx-play" fill="none" stroke="#8cc9aa" stroke-width="1.2"><path d="M${x+W/2-4} ${y-8}l5-4v8z"/><path class="sbx-wave" d="M${x+W/2+4} ${y-13}q4 5 0 10"/></g><path class="sbx-pause" fill="#8cc9aa" d="M${x+W/2-3} ${y-12}h2v8h-2zM${x+W/2+1} ${y-12}h2v8h-2z"/><circle class="sbx-buffer" cx="${x+W/2}" cy="${y-8}" r="3.5" fill="none" stroke="#8cc9aa" stroke-width="1" stroke-dasharray="5 3"/></svg>`;
+  };
   const LG_CSS = `
 .lgs text{text-rendering:geometricPrecision;font-family:Arial,Helvetica,sans-serif;fill:var(--primary-text-color);font-size:8.4px}.lgs .t1{font-size:9.4px;font-weight:700}.lgs .t2{font-size:7.4px;opacity:.75}.lgs .vn{font-weight:700;text-anchor:end}
 .lgs .ic,.lgs .gl{fill:none;stroke:var(--primary-text-color);stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}.lgs .gl{stroke:#fff;stroke-width:1.9}
@@ -202,20 +236,23 @@ ${rear ? box(20 + rw / 2, rear, 'rear') + box(n(282 - sub[0] * s - 11 - rw / 2),
       const raw = s ? String(s.state).toLowerCase() : 'unavailable';
       let st = 'unavailable';
       if (s && raw !== 'unavailable') st = raw === 'playing' ? 'playing' : raw === 'paused' ? 'paused' : raw === 'off' || raw === 'standby' || raw === 'unknown' ? 'off' : 'on';
-      const muted = st !== 'off' && st !== 'unavailable' && a.is_volume_muted === true;
-      const vol = a.volume_level != null && isFinite(Number(a.volume_level)) ? Math.max(0, Math.min(1, Number(a.volume_level))) : null;
+      let muted = st !== 'off' && st !== 'unavailable' && a.is_volume_muted === true;
+      const exact=!!exactBar(c);
+      if(exact && (!/^media_player\./.test(c.entity||'')||!['on','idle','playing','paused','buffering','standby','off'].includes(raw))) st='unavailable';
+      const vol = exact ? (st!=='off'&&st!=='unavailable'&&typeof a.volume_level==='number' && Number.isFinite(a.volume_level) && a.volume_level>=0 && a.volume_level<=1 ? a.volume_level:null) : a.volume_level != null && isFinite(Number(a.volume_level)) ? Math.max(0, Math.min(1, Number(a.volume_level))) : null;
       // caisson : interrupteur (marche / arrêt) ; indisponible = non relié ; sans interrupteur on le suppose actif
       const sw = this._st(c.entity_subwoofer);
-      const sub = !c.entity_subwoofer ? 'on' : !sw || /^unavailable$/i.test(String(sw.state)) ? 'dead' : /^on$/i.test(String(sw.state)) ? 'on' : 'off';
-      return { st, a, muted, vol, sub, s };
+      const sub = exact ? (!exactSub(c) || !sw || !['on','off'].includes(String(sw.state)) ? 'dead' : String(sw.state)) : !c.entity_subwoofer ? 'on' : !sw || /^unavailable$/i.test(String(sw.state)) ? 'dead' : /^on$/i.test(String(sw.state)) ? 'on' : 'off';
+      if(st==='unavailable') muted=false;
+      return { st, a, muted, vol, sub, s, raw };
     }
 
     _build() {
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
-      const lg = this._lg = lgKey(this._c); // LG soundbar drawing
-      root.innerHTML = `<style>${CSS}${lg ? LG_CSS : ''}</style><ha-card>
+      const lg = this._lg = lgKey(this._c), exact = this._exact = !!exactBar(this._c); // LG soundbar drawing
+      root.innerHTML = `<style>${CSS}${lg ? LG_CSS : exact ? EXACT_BAR_CSS : ''}</style><ha-card>
         <div class="head"><div class="title" id="sbtitle"></div><div class="badge" id="sbbadge"></div></div>
-        ${lg ? lgSvg(lg, this._c.name || this._t('name')) : SVG(this._c.name || this._t('name'))}
+        ${lg ? lgSvg(lg, this._c.name || this._t('name')) : exact ? exactBarSvg(this._c) : SVG(this._c.name || this._t('name'))}
         <div class="vol" id="sbvol"><ha-icon icon="mdi:volume-medium"></ha-icon><input type="range" min="0" max="100" step="1"><span class="vv"></span></div>
         <div class="ctl" id="sbctl">
           <button data-a="power"><ha-icon icon="mdi:power"></ha-icon></button>
@@ -231,7 +268,7 @@ ${rear ? box(20 + rw / 2, rear, 'rear') + box(n(282 - sub[0] * s - 11 - rw / 2),
       root.querySelectorAll('#sbctl button').forEach((b) => b.addEventListener('click', () => this._action(b.dataset.a)));
       const rg = root.querySelector('#sbvol input'), vv = root.querySelector('#sbvol .vv');
       rg.addEventListener('input', () => { this._drag = true; vv.textContent = `${rg.value} %`; });
-      rg.addEventListener('change', () => { this._drag = false; this._call('media_player', 'volume_set', { volume_level: Number(rg.value) / 100 }); });
+      rg.addEventListener('change', () => { this._drag = false; const now=this._compute(); if(this._exact && (now.st==='off'||now.st==='unavailable'||now.vol==null||!exactBarHas(now.a,4)||this._c.show_controls===false||this._c.show_slider===false))return; this._call('media_player', 'volume_set', { volume_level: Number(rg.value) / 100 }); });
       rg.addEventListener('blur', () => { this._drag = false; });
       root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => this._more(this._c[TILE_ENT[el.dataset.k]])));
       this._root = root; this._card = root.querySelector('ha-card'); this._built = true;
@@ -243,13 +280,23 @@ ${rear ? box(20 + rw / 2, rear, 'rear') + box(n(282 - sub[0] * s - 11 - rw / 2),
     }
     _action(a) {
       const c = this._c, { st, a: at, vol } = this._compute(), step = Number(c.volume_step) || 0.05;
+      if(this._exact) {
+        const has=bit=>exactBarHas(at,bit);
+        if(c.show_controls===false||!/^media_player\./.test(c.entity||'')||!['power','mute','vol_up','vol_down','source','sub'].includes(a))return;
+        if(st==='unavailable' || (st==='off' && a!=='power'))return;
+        if(a==='power' && !has(st==='off'?128:256))return;
+        if(a==='mute' && (!has(8)||typeof at.is_volume_muted!=='boolean'))return;
+        if((a==='vol_up'||a==='vol_down') && !(has(1024)||(has(4)&&vol!=null)))return;
+        if(a==='source' && (!has(2048)||exactBarSources(at).length<2||!exactBarSources(at).includes(at.source)))return;
+        if(a==='sub' && (!exactSub(c)||!['on','off'].includes(String(this._st(c.entity_subwoofer)?.state))))return;
+      }
       if (a === 'power') this._call('media_player', st === 'off' ? 'turn_on' : 'turn_off');
       else if (a === 'mute') this._call('media_player', 'volume_mute', { is_volume_muted: !at.is_volume_muted });
       else if (a === 'vol_up' || a === 'vol_down') {
-        if (vol != null) this._call('media_player', 'volume_set', { volume_level: Math.round(Math.max(0, Math.min(1, vol + (a === 'vol_up' ? step : -step))) * 100) / 100 });
+        if (vol != null && (!this._exact || (Number(at.supported_features)&4))) this._call('media_player', 'volume_set', { volume_level: Math.round(Math.max(0, Math.min(1, vol + (a === 'vol_up' ? step : -step))) * 100) / 100 });
         else this._call('media_player', a === 'vol_up' ? 'volume_up' : 'volume_down');
       } else if (a === 'source') {
-        const list = Array.isArray(at.source_list) ? at.source_list : [];
+        const list = this._exact?exactBarSources(at):Array.isArray(at.source_list) ? at.source_list : [];
         if (list.length) this._call('media_player', 'select_source', { source: list[(list.indexOf(at.source) + 1) % list.length] });
       } else if (a === 'sub' && c.entity_subwoofer) {
         const d = c.entity_subwoofer.split('.')[0];
@@ -260,8 +307,8 @@ ${rear ? box(20 + rw / 2, rear, 'rear') + box(n(282 - sub[0] * s - 11 - rw / 2),
     _render() {
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card;
-      const { st, a, muted, vol, sub } = this._compute();
-      card.className = `${st}${muted ? ' muted' : ''} sub-${sub}${c.animations === false ? ' noanim' : ''}`;
+      const { st, a, muted, vol, sub, raw } = this._compute();
+      card.className = `${st}${muted ? ' muted' : ''} sub-${sub}${c.animations === false ? ' noanim' : ''}${this._exact?' sbx-scene-'+(st==='unavailable'?'unavailable':raw):''}`;
       r.getElementById('sbtitle').textContent = c.name || this._t('name');
       const badge = r.getElementById('sbbadge');
       badge.textContent = muted ? this._t('muted') : this._t(`st_${st}`);
@@ -269,14 +316,14 @@ ${rear ? box(20 + rw / 2, rear, 'rear') + box(n(282 - sub[0] * s - 11 - rw / 2),
       if (this._lg) this._lgDraw(st, a, muted, vol, badge);
 
       const off = st === 'off' || st === 'unavailable', sf = Number(a.supported_features);
-      const has = (bit) => !isFinite(sf) || sf <= 0 || (sf & bit) !== 0;   // VOLUME_SET 4, VOLUME_MUTE 8, TURN_ON 128, TURN_OFF 256, SELECT_SOURCE 2048
+      const has = (bit) => this._exact ? exactBarHas(a,bit) : !isFinite(sf) || sf <= 0 || (sf & bit) !== 0;   // VOLUME_SET 4, VOLUME_MUTE 8, TURN_ON 128, TURN_OFF 256, SELECT_SOURCE 2048
       const ctl = r.getElementById('sbctl');
       ctl.classList.toggle('hide', c.show_controls === false || !c.entity);
       ctl.querySelectorAll('button').forEach((b) => {
         const k = b.dataset.a, label = this._t(`btn_${k}`);
         b.title = label; b.setAttribute('aria-label', label);
-        b.classList.toggle('hide', (k === 'mute' && !has(8)) || (k === 'vol_down' && !(has(4) || has(1024))) || (k === 'vol_up' && !(has(4) || has(1024)))
-          || (k === 'source' && !(has(2048) && (this._lg || (Array.isArray(a.source_list) && a.source_list.length > 1)))) || (k === 'sub' && !c.entity_subwoofer) || (k === 'power' && !(has(128) || has(256))));
+        b.classList.toggle('hide', (k === 'mute' && (!has(8) || (this._exact && typeof a.is_volume_muted!=='boolean'))) || (k === 'vol_down' && !(has(1024) || (has(4) && (!this._exact || vol!=null)))) || (k === 'vol_up' && !(has(1024) || (has(4) && (!this._exact || vol!=null))))
+          || (k === 'source' && !(has(2048) && (this._lg || (Array.isArray(a.source_list) && a.source_list.length > 1 && (!this._exact || (exactBarSources(a).length>1&&exactBarSources(a).includes(a.source))))))) || (k === 'sub' && (!c.entity_subwoofer || (this._exact && !exactSub(c)))) || (k === 'power' && !(this._exact ? (st!=='unavailable' && (off?has(128):has(256))) : has(128) || has(256))));
         b.classList.toggle('on', (k === 'power' && !off) || (k === 'mute' && muted) || (k === 'sub' && sub === 'on'));
         b.disabled = st === 'unavailable' ? true : (k === 'sub' ? sub === 'dead' : (off && k !== 'power'));
         if (k === 'mute') b.querySelector('ha-icon').setAttribute('icon', muted ? 'mdi:volume-off' : 'mdi:volume-high');
@@ -293,8 +340,8 @@ ${rear ? box(20 + rw / 2, rear, 'rear') + box(n(282 - sub[0] * s - 11 - rw / 2),
       const sm = this._st(c.entity_sound_mode);
       const V = {
         volume: [c.entity && (this._lg || vol != null), vol == null ? '--' : String(Math.round(vol * 100)), '%'],
-        source: [c.entity && (this._lg || a.source), a.source ? String(a.source) : '--', ''],
-        subwoofer: [c.entity_subwoofer, sub === 'dead' ? this._t('sub_unlinked') : this._t(sub === 'on' ? 'on' : 'off'), '', sub === 'dead' ? 'warn' : ''],
+        source: [c.entity && (this._lg || (this._exact ? !off && typeof a.source==='string'&&a.source.trim() : a.source)), a.source ? String(a.source) : '--', ''],
+        subwoofer: [c.entity_subwoofer && (!this._exact || exactSub(c)), sub === 'dead' ? this._t('sub_unlinked') : this._t(sub === 'on' ? 'on' : 'off'), '', sub === 'dead' ? 'warn' : ''],
         sub_gain: [c.entity_subwoofer_gain, ...(num(c.entity_subwoofer_gain) || ['--', ''])],
         bass: [c.entity_bass, ...(num(c.entity_bass) || ['--', ''])],
         treble: [c.entity_treble, ...(num(c.entity_treble) || ['--', ''])],
@@ -366,12 +413,13 @@ ${rear ? box(20 + rw / 2, rear, 'rear') + box(n(282 - sub[0] * s - 11 - rw / 2),
         ent('entity_center', 'number'), ent('entity_height', 'number'), ent('entity_rear', 'number'), ent('entity_sound_mode', ['select', 'input_select', 'sensor']),
         { name: 'volume_step', selector: { number: { min: 0.01, max: 0.2, step: 0.01, mode: 'box' } } },
         ...window.applianceActionFields,
-        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: 'default', label: 'Bose' }, ...Object.entries(LG).map(([k, [n]]) => ({ value: `lg_${k}`, label: `LG ${n} (drawing)` }))] } } },
+        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: 'default', label: 'Bose' }, ...Object.entries(LG).map(([k, [n]]) => ({ value: `lg_${k}`, label: `LG ${n} (drawing)` })), ...Object.entries(EXACT_BAR).map(([value,[label]])=>({value,label}))] } } },
+        ...(exactBar(this._c)?[{name:'finish',selector:{select:{mode:'dropdown',options:exactBar(this._c)[6].map(value=>({value,label:value}))}}},...(this._c.model==='yamaha_musiccast_bar40'?[{name:'subwoofer_finish',selector:{select:{mode:'dropdown',options:[{value:'black',label:'Black'},{value:'white',label:'White'}]}}}]:[])]:[]),
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_status'), bool('show_controls'), bool('show_slider'), bool('show_volume'), bool('show_source'), bool('show_subwoofer'), ...(lgKey(this._c) ? [bool('show_sound_mode'), bool('show_media')] : []), bool('animations')] },
       ];
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
-      this._form.computeLabel = (s) => window.applianceEditorLabel(s.name, this._hass);
+      this._form.computeLabel = (s) => s.name==='subwoofer_finish'?window.applianceEditorLabel('finish',this._hass)+' (SUB 100)':window.applianceEditorLabel(s.name, this._hass);
     }
   }
   (window.__acDefine||customElements.define.bind(customElements))(TAG + '-editor', ApplianceSoundbarCardEditor);
