@@ -46,4 +46,4 @@ src/
 
 Language resolution is shared by core cards, standalone cards, editors and the picker through `window.applianceResolveLanguage`. It preserves regional variants, accepts case and underscore variations, maps generic `pt` to `pt-PT`, retains Norwegian aliases and Serbian Latin, and falls back to English for unsupported languages.
 
-After editing either Portuguese file, run `node tests/portuguese.cjs`, rebuild, and run `node build.js --check`. Open `docs/tests.html` through a local HTTP server for the browser regression suite. The demo discovers both Portuguese variants automatically from the built card schemas; select each language to inspect card names, states, alerts and longer labels at narrow widths.
+After editing either Portuguese file, run `node tests/portuguese.cjs`, rebuild, and run `node build.js --check`. Open `docs/tests.html` through a local HTTP server for the browser regression suite, or run `node tests/card.cjs desk-lamp` for the tests of one card only. The demo discovers both Portuguese variants automatically from the built card schemas; select each language to inspect card names, states, alerts and longer labels at narrow widths.

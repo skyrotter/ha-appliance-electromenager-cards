@@ -30,7 +30,8 @@ function findBrowser() {
   return null;
 }
 
-function startServer() {
+// testsPage: content served instead of docs/tests.html (tests/card.cjs)
+function startServer(testsPage) {
   return new Promise((resolve) => {
     const srv = http.createServer((req, res) => {
       const urlPath = decodeURIComponent(req.url.split('?')[0]);
@@ -115,6 +116,7 @@ customElements.define('ha-icon', class extends HTMLElement{});
         res.end(fs.readFileSync(path.join(ROOT, stale[2]), 'utf8').replace(/window\.(applianceOfflineCss|applianceIsOffline|applianceOfflineAlert|__acHelpers)\s*=/g, 'window.__old_$1 ='));
         return;
       }
+      if (testsPage && urlPath === '/docs/tests.html') { res.writeHead(200, { 'Content-Type': MIME['.html'] }); res.end(testsPage); return; }
       const safePath = path.normalize(stale ? '/' + stale[2] : urlPath).replace(/^(\.\.[/\\])+/, '');
       const fp = path.join(ROOT, safePath === path.sep ? 'docs/tests.html' : safePath);
       if (!fp.startsWith(ROOT) || !fs.existsSync(fp) || fs.statSync(fp).isDirectory()) {
@@ -127,10 +129,10 @@ customElements.define('ha-icon', class extends HTMLElement{});
   });
 }
 
-(async () => {
+async function run(testsPage) {
   const browser = findBrowser();
   if (!browser) throw new Error('No Chrome/Chromium/Edge binary found (set CHROME_BIN to override).');
-  const { srv, port } = await startServer();
+  const { srv, port } = await startServer(testsPage);
   const userDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ac-ci-browser-'));
   const proc = spawn(browser, ['--headless=new', '--disable-gpu', '--no-sandbox', '--remote-debugging-port=0', `--user-data-dir=${userDir}`, 'about:blank'], { stdio: ['ignore', 'pipe', 'pipe'] });
   try {
@@ -170,6 +172,7 @@ customElements.define('ha-icon', class extends HTMLElement{});
       if (m.method === 'Runtime.exceptionThrown') uncaught.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text);
     });
 
+    if (!testsPage) {
     // 1. Verify on-demand lazy loading + adoptedStyleSheets
     await call('Page.navigate', { url: `http://127.0.0.1:${port}/__lazy_probe__.html` });
     let lazy = null;
@@ -202,7 +205,9 @@ customElements.define('ha-icon', class extends HTMLElement{});
       assert.deepEqual(got, want, `stale card-helpers (${n === 1 ? 'reloaded' : 'kept'})`);
     }
 
-    // 2. Run full docs/tests.html suite
+    }
+
+    // 2. Run docs/tests.html: the full suite, or the sections picked by tests/card.cjs
     await call('Page.addScriptToEvaluateOnNewDocument', { source: 'localStorage.setItem("applianceCardsSinglePicker", "0");' });
     await call('Page.navigate', { url: `http://127.0.0.1:${port}/docs/tests.html` });
     let suite = null;
@@ -217,17 +222,21 @@ customElements.define('ha-icon', class extends HTMLElement{});
         returnByValue: true,
       });
       if (r.result && r.result.value) { suite = r.result.value; break; }
+      if (uncaught.length) break; // the page stopped: no need to wait for the end
       await new Promise((r) => setTimeout(r, 250));
     }
-    assert.ok(suite, 'docs/tests.html timed out');
     assert.deepEqual(uncaught, [], `uncaught page exceptions: ${uncaught.join('; ')}`);
+    assert.ok(suite, 'docs/tests.html timed out');
     assert.deepEqual(suite.errors, [], `window.__errors: ${suite.errors.join('; ')}`);
     assert.equal(suite.failCount, 0, `failing browser tests (${suite.failCount}):\n${suite.fails.join('\n')}`);
-    console.log(`Browser checks passed: ${suite.sum} (lazy startup: 3 JS files, adoptedStyleSheets: OK).`);
+    console.log(`Browser checks passed: ${suite.sum}${testsPage ? '' : ' (lazy startup: 3 JS files, adoptedStyleSheets: OK)'}.`);
     pageWs.close();
   } finally {
     proc.kill();
     srv.close();
     setTimeout(() => { try { fs.rmSync(userDir, { recursive: true, force: true }); } catch {} process.exit(0); }, 300);
   }
-})();
+}
+
+module.exports = { run };
+if (require.main === module) run();
