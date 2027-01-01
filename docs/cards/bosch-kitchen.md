@@ -22,3 +22,14 @@ Numeric sensor states are validated as actual finite decimal quantities before b
 Standalone UK Bosch microwave models checked in this audit did not have an affirmative OEM Home Connect connectivity flag. Existing manual/generic microwave choices are unchanged. No unverified standalone microwave, wine cooler, kettle or additional non-connected SKU is claimed by this range. Other UK or international model numbers and regional variants can be added when their compatibility, geometry and finish are independently verified.
 
 Integration documentation: [Home Connect for Home Assistant](https://www.home-assistant.io/integrations/home_connect/) and [Home Connect API](https://api-docs.home-connect.com/). Use the named model and only the actual capabilities exposed by your Home Assistant integration.
+
+## Actual card rendering evidence
+The GIFs were captured from the built card distribution using synthetic Home Assistant states, not physical appliances or a user dashboard. All 71 exact selections were exercised in normal/split layout and actual reduced-motion contexts. The original oven/dishwasher captures show the exact fronts across their reported operation and door states; the additional model-family galleries show both normal and split cards at real card widths. Optional mapped sensors are explicitly synthetic, not a claim that every Home Connect model publishes those entities.
+
+- Ovens: [full height](../roadmap-bosch-oven-full.gif), [compact](../roadmap-bosch-oven-compact.gif).
+- Dishwashers: [freestanding 60 cm](../roadmap-bosch-dishwasher-freestanding60.gif), [freestanding 45 cm](../roadmap-bosch-dishwasher-freestanding45.gif), [integrated 60 cm](../roadmap-bosch-dishwasher-integrated60.gif), [integrated 45 cm](../roadmap-bosch-dishwasher-integrated45.gif).
+- Coffee machines: [both exact fronts](../roadmap-bosch-coffee-maker-0.gif).
+- Hobs: [models 1–4](../roadmap-bosch-hob-0.gif), [models 5–6](../roadmap-bosch-hob-1.gif).
+- Refrigerators: [models 1–4](../roadmap-bosch-fridge-0.gif), [models 5–8](../roadmap-bosch-fridge-1.gif), [models 9–12](../roadmap-bosch-fridge-2.gif), [model 13](../roadmap-bosch-fridge-3.gif). Separate physical left/right door indications apply to four-door models only; an aggregate compartment door report remains a symbolic indication.
+- Hoods: [models 1–4](../roadmap-bosch-range-hood-0.gif), [models 5–7](../roadmap-bosch-range-hood-1.gif).
+- Upright freezer: [GSN36VWDGG](../roadmap-bosch-drawer-freezer-0.gif).
