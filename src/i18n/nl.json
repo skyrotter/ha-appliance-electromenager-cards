@@ -2159,6 +2159,7 @@
     "finish_steel": "Satijn roestvrij staal",
     "finish_bronze": "Donker brons",
     "window_model": "Raam- of deurmodel",
+    "same_height": "Zelfde tekeninghoogte als een kaart met deur",
     "power_toggle": "Eén aan/uit-knop",
     "show_power_buttons": "Aan/uit-knoppen tonen"
   },

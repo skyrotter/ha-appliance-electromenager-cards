@@ -2159,6 +2159,7 @@
     "finish_steel": "Satinert rustfritt stål",
     "finish_bronze": "Mørk bronse",
     "window_model": "Vindus- eller dørmodell",
+    "same_height": "Samme tegningshøyde som et kort med dør",
     "power_toggle": "Én av/på-knapp",
     "show_power_buttons": "Vis av/på-knappene"
   },

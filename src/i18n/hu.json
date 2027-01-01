@@ -3022,6 +3022,7 @@
     "finish_steel": "Szatén rozsdamentes acél",
     "finish_bronze": "Sötét bronz",
     "window_model": "Ablak- vagy ajtómodell",
+    "same_height": "Azonos rajzmagasság, mint az ajtós kártyánál",
     "power_toggle": "Egyetlen be / ki gomb",
     "show_power_buttons": "Be / ki gombok megjelenítése"
   },

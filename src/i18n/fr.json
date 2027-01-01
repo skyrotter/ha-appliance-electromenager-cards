@@ -2159,6 +2159,7 @@
     "finish_steel": "Inox satiné",
     "finish_bronze": "Bronze foncé",
     "window_model": "Modèle de fenêtre ou de porte",
+    "same_height": "Même hauteur de dessin qu'une carte avec porte",
     "power_toggle": "Un seul bouton marche / arrêt",
     "show_power_buttons": "Afficher les boutons marche / arrêt"
   },

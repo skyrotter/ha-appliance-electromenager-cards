@@ -2159,6 +2159,7 @@
     "finish_steel": "Satynowa stal nierdzewna",
     "finish_bronze": "Ciemny brąz",
     "window_model": "Model okna lub drzwi",
+    "same_height": "Ta sama wysokość rysunku co na karcie z drzwiami",
     "power_toggle": "Jeden przycisk wł. / wył.",
     "show_power_buttons": "Pokaż przyciski wł. / wył."
   },

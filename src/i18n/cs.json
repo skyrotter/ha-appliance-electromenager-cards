@@ -2159,6 +2159,7 @@
     "finish_steel": "Matná nerezová ocel",
     "finish_bronze": "Tmavý bronz",
     "window_model": "Model okna nebo dveří",
+    "same_height": "Stejná výška kresby jako u karty s dveřmi",
     "power_toggle": "Jedno tlačítko zapnout / vypnout",
     "show_power_buttons": "Zobrazit tlačítka zapnout / vypnout"
   },

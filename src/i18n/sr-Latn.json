@@ -2159,6 +2159,7 @@
     "finish_steel": "Satenirani nerđajući čelik",
     "finish_bronze": "Tamna bronza",
     "window_model": "Model prozora ili vrata",
+    "same_height": "Ista visina crteža kao na kartici sa vratima",
     "power_toggle": "Jedno dugme za uključivanje / isključivanje",
     "show_power_buttons": "Prikaži dugmad za uključivanje / isključivanje"
   },

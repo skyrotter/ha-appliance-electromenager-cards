@@ -2159,6 +2159,7 @@
     "finish_steel": "Aço inoxidável acetinado",
     "finish_bronze": "Bronze escuro",
     "window_model": "Modelo de janela ou porta",
+    "same_height": "Mesma altura do desenho que um cartão com porta",
     "power_toggle": "Um único botão ligar / desligar",
     "show_power_buttons": "Mostrar os botões ligar / desligar"
   },

@@ -2159,6 +2159,7 @@
     "finish_steel": "Acero inoxidable satinado",
     "finish_bronze": "Bronce oscuro",
     "window_model": "Modelo de ventana o puerta",
+    "same_height": "Misma altura de dibujo que una tarjeta con puerta",
     "power_toggle": "Un solo botón de encendido / apagado",
     "show_power_buttons": "Mostrar los botones de encendido / apagado"
   },

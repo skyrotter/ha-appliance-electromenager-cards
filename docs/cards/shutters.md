@@ -43,6 +43,9 @@ The badge shows **Open**, **Closed**, **Open 40 %** or **Closing… 65 %**; whil
 |---|---|
 | `entity_window` | contact sensor of the window or door, or a `binary_sensor` group (`on` = open). Missing or unavailable: drawn closed, no mark |
 | `window_model` | `window` (one leaf), `double_window` (two leaves, default), `service_door` (glazed balcony door) or `sliding_door` (patio door). The doors have a taller drawing |
+| `same_height` | `true`: the drawing always takes the height of a door, so the buttons and tiles of a row of cards line up. The window keeps its size, the wall goes further down. Also works without `entity_window`. Give the cards the same width, `illustration_size` and `header_lines`. Off by default |
+
+<p align="center"><img src="../1159-same-height.gif" width="600" alt="Four roller shutter cards in a row: with same_height, their buttons and tiles line up"></p>
 
 A single sensor or a group does not say which leaf is open: with `double_window`, both leaves open together. Roller shutter card only.
 
