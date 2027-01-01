@@ -19,6 +19,54 @@
   const COL = { solar: '#ffb300', battery: '#2fbf71', grid: '#8c6cf0', idle: '#c3cad3' };
   const THR = 10; // en dessous de 10 W, un flux est considéré comme nul
 
+  // Exact front-panel model choices, independent of the SolarNet site layout.
+  const FRONIUS = Object.freeze({
+    fronius_primo_3_0_1: { name:'Fronius Primo 3.0-1', family:'PRIMO', kind:'snap', width:432.5,height:642.5 },
+    fronius_primo_5_0_1: { name:'Fronius Primo 5.0-1', family:'PRIMO', kind:'snap', width:432.5,height:642.5 },
+    fronius_symo_20_0_3_m: { name:'Fronius Symo 20.0-3-M', family:'SYMO', kind:'snap', width:510,height:725 },
+    fronius_symo_gen24_10_plus: { name:'Fronius Symo GEN24 10.0 Plus', family:'SYMO', kind:'gen24', width:529,height:595 },
+    fronius_verto_25_400: { name:'Fronius Verto 25.0 (400 V)', family:'Verto', kind:'verto', width:539.6,height:730.4 },
+  });
+  const FRONIUS_STATUS = new Set(['bootloading','error','idle','ready','running','sleeping','standby','startup']);
+  // An inverter AC power measurement is not site solar production, battery power or a meter direction.
+  function froniusTelemetry(states,c) {
+    const power=c.entity_inverter_ac_power && states[c.entity_inverter_ac_power];
+    const unit=power?.attributes?.unit_of_measurement, raw=String(power?.state??'').trim(), units={W:1,kW:1000,MW:1000000};
+    const w=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw)&&Object.hasOwn(units,unit)?Number(raw)*units[unit]:null;
+    const watts=w!==null&&Number.isFinite(w)?w:null;
+    const report=c.entity_inverter_status && states[c.entity_inverter_status]?.state, status=String(report??'').trim().toLowerCase();
+    const mapped=[c.entity_inverter_ac_power,c.entity_inverter_status].filter(Boolean);
+    const offline=mapped.length>0&&mapped.every(id=>states[id]?.state==='unavailable');
+    const state=offline?'unavailable':FRONIUS_STATUS.has(status)?status:'unknown';
+    // A true measurement can pulse a neutral AC glyph; never imply PV origin, export or battery charge.
+    // Explicit contradictory/unknown status stops motion. A status report alone never creates power.
+    const active=watts!==null&&watts!==0&&(state==='running'||(!c.entity_inverter_status&&!offline));
+    return {watts,state,active};
+  }
+  function froniusPortrait(model) {
+    const m=FRONIUS[model], h=170,w=h*m.width/m.height,x=(280-w)/2,y=7;
+    const logo=(cx,cy,scale=1)=>`<g transform="translate(${cx} ${cy}) scale(${scale})"><ellipse cx="0" cy="0" rx="21" ry="5.6" fill="#cc1728"/><text y="2" fill="#fff" font-size="7.5" font-style="italic" font-weight="700" text-anchor="middle">Fronius</text></g>`;
+    const bolt=(x,y)=>`<circle cx="${x}" cy="${y}" r="1.65" fill="#969797" stroke="#c8c9c9" stroke-width=".5"/>`;
+    const port=(x,y)=>`<rect x="${x}" y="${y}" width="5" height="4" rx="1" fill="#171a1c"/>`;
+    return `<svg class="fronius-svg" viewBox="0 0 280 210" aria-hidden="true"><defs><linearGradient id="fronius-shell" x1="0" y1="0" x2="1" y2=".15"><stop stop-color="#c6c7c8"/><stop offset=".15" stop-color="#e8e8e7"/><stop offset=".8" stop-color="#efeeed"/><stop offset="1" stop-color="#bcbdbd"/></linearGradient><linearGradient id="fronius-band" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#465155"/><stop offset="1" stop-color="#263136"/></linearGradient><pattern id="fronius-grille" width="3" height="3" patternUnits="userSpaceOnUse"><rect width="3" height="3" fill="#222629"/><path d="M0 1.5H3M1.5 0V3" stroke="#62676b" stroke-width=".55"/></pattern></defs>
+      <g class="fronius-portrait" data-model="${model}" transform="translate(${x.toFixed(3)} ${y})">
+      ${m.kind==='snap'?`<path d="M14 0H${w-14}L${w-3} 10Q${w} 14 ${w} 22V${h-18}Q${w} ${h} ${w-19} ${h}H19Q0 ${h} 0 ${h-18}V22Q0 14 3 10Z" fill="url(#fronius-shell)" stroke="#9c9e9e" stroke-width=".8"/>
+        <path d="M14 1L9 11V${h-25} M${w-14} 1L${w-9} 11V${h-25}" fill="none" stroke="#f5f5f3" stroke-opacity=".6"/>
+        <path d="M1 ${h-28}H${w-1}V${h-18}Q${w-1} ${h} ${w-19} ${h}H19Q1 ${h} 1 ${h-18}Z" fill="url(#fronius-band)"/>
+        ${logo(w/2,h*.47)}${[12,w-12].flatMap(xx=>[h*.29,h*.74,h*.92].map(yy=>bolt(xx,yy))).join('')}
+        <g class="fronius-lcd"><rect x="16" y="${h*.69}" width="28" height="22" rx="1.5" fill="#62696b" stroke="#8d9595"/><rect x="22" y="${h*.69+3}" width="17" height="11" rx=".8" fill="#31433b" stroke="#27332d"/>${[0,1,2].map(i=>`<circle cx="19" cy="${h*.69+4+i*3.3}" r=".8" fill="#262a2a"/>`).join('')}${[0,1,2,3].map(i=>`<rect x="${21+i*4.6}" y="${h*.69+16}" rx=".7" width="3.5" height="3.3" fill="#3b4245"/>`).join('')}</g><text x="${w-12}" y="${h-33}" fill="#c51e30" text-anchor="end" font-size="6.4" font-weight="700">FRONIUS ${m.family}</text>`:
+      m.kind==='gen24'?`<rect width="${w}" height="${h}" rx="13" fill="url(#fronius-shell)" stroke="#bbbdbd"/><rect x="14" y="11" width="${w-28}" height="${h-28}" rx="10" fill="#eeedec" stroke="#d6d5d4"/>
+        <circle cx="${w/2}" cy="${h*.405}" r="22" fill="url(#fronius-grille)" stroke="#343838"/><circle cx="25" cy="${h*.59}" r="8" fill="#303338" stroke="#b8bbbc" stroke-width="1.3"/><path d="M20 ${h*.59+2}h10v-4H20z" fill="#929397"/>
+        <path d="M14 ${h*.72}H${w-14}V${h-25}Q${w-14} ${h-17} ${w-23} ${h-17}H23Q14 ${h-17} 14 ${h-25}Z" fill="#373a42"/>
+        <rect x="${w/2-12}" y="${h*.72-1}" width="24" height="3" rx="1.5" fill="#d9d9d9" stroke="#94999a"/>${logo(w/2,h*.82,.67)}<text x="${w-20}" y="${h-24}" fill="#f3f0ee" text-anchor="end" font-size="5.7" font-weight="600">${m.family}</text>${bolt(24,h-6)}${bolt(w-24,h-6)}${port(w*.58,h)}${port(w*.72,h)}`:
+      `<rect width="${w}" height="${h}" rx="11" fill="url(#fronius-shell)" stroke="#a7a8a9"/><rect x="12" y="10" width="${w-24}" height="${h*.58-10}" rx="6" fill="#e4e4e3" stroke="#bfc1c3"/>${logo(w/2,h*.27)}
+        <rect x="12" y="${h*.57}" width="${w-24}" height="4" fill="#53585c"/>${Array.from({length:Math.floor((w-24)/2)},(_,i)=>`<path d="M${12+i*2} ${h*.57}v4" stroke="#b0b3b5" stroke-width=".65"/>`).join('')}
+        <rect x="14" y="${h*.65}" width="${w-28}" height="${h*.24}" rx="4" fill="#26343b"/><path d="M${w/2-11} ${h*.65}h22" stroke="#dad9d7" stroke-width="2.4" stroke-linecap="round"/><circle cx="${w/2}" cy="${h*.65}" r="2.2" stroke="#d5d5d5" fill="#33383c"/><text x="${w-22}" y="${h*.86}" fill="#dce2e4" text-anchor="end" font-size="6.2" font-weight="600">Verto</text>${[15,w/2,w-15].map(xx=>bolt(xx,h-7)).join('')}${port(13,h)}${port(w-18,h)}`}
+      </g>
+      <g transform="translate(140 196)" class="fronius-ac-symbol"><path d="M-28 0h17m2 0q4-9 8 0t8 0m2 0h17" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></g>
+    </svg>`;
+  }
+
   const CSS = `
 :host{display:block;height:100%}ha-card{height:100%;box-sizing:border-box;display:block;padding:10px 12px 12px;overflow:hidden}
 .head{display:flex;flex-wrap:wrap;align-items:center;align-content:flex-start;justify-content:space-between;gap:4px 8px;min-height:var(--ac-head-min,0)}
@@ -30,6 +78,17 @@
 .pill.alert rect,.night .pill.alert rect{stroke:#ff9800;stroke-width:1.6}
 .drawing .badge{background:color-mix(in srgb,#8c6cf0 22%,transparent);color:#8c6cf0}
 svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:auto;margin:6px auto 0;border-radius:12px;cursor:pointer}
+/* Fronius standalone display: the AC glyph is symbolic, not a physical lamp or fan. */
+.fronius-card .head{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;align-items:start}
+.fronius-card .title{min-width:0;min-height:2.6em;line-height:1.3;overflow-wrap:anywhere}
+.fronius-card .badge{justify-self:start}
+.fronius-svg{max-width:calc(280px * var(--illus-scale,1));overflow:visible}
+.fronius-card .fronius-ac-symbol{color:#9aa1a9;opacity:.3}
+.fronius-card.fronius-active .fronius-ac-symbol{color:#29a6da;opacity:1;animation:shpulse 1.2s ease-in-out infinite}
+.fronius-card.fronius-error .badge{background:color-mix(in srgb,#d64242 20%,transparent);color:#d64242}
+.fronius-card.fronius-running .badge{background:color-mix(in srgb,#29a6da 20%,transparent);color:#29a6da}
+.fronius-card.fronius-unavailable .fronius-portrait{opacity:.56}
+@media(prefers-reduced-motion:reduce){.fronius-card *,.fronius-card *::before,.fronius-card *::after{animation:none!important;transition:none!important}}
 /* ciel : clair le jour, bleu nuit la nuit */
 .sky{transition:fill 1s}.night .sky{fill:#1b2440}
 .sun{transition:opacity 1s}.night .sun{opacity:0}.moon{opacity:0;transition:opacity 1s}.night .moon{opacity:1}
@@ -274,6 +333,22 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
       return { sol, batt, grid, ev, wh, hp, home, soc, car, night, bats, hasBatt: !!(c.entity_battery_power || c.entity_battery_charge || c.entity_battery_discharge || c.entity_battery_soc || bats.some((x) => isFinite(x.w) || isFinite(x.soc))), hasGrid: isFinite(grid), hasEv: !!(c.entity_ev || c.entity_car_soc), hasWh: !!c.entity_water_heater, hasHp: !!c.entity_heat_pump };
     }
 
+    _buildFronius() {
+      const root=this.shadowRoot||this.attachShadow({mode:'open'}), model=this._c.model;
+      root.innerHTML=`<style>${CSS}</style><ha-card class="fronius-card"><div class="head"><div class="title" id="shtitle"></div><div class="badge" id="shbadge"></div></div>${froniusPortrait(model)}<div class="tiles" id="shtiles"><div class="tile" data-k="inverter_ac_power"><div class="l"><ha-icon icon="mdi:sine-wave"></ha-icon><span class="lbl"></span></div><div class="v"></div><div class="s"></div></div></div></ha-card>`;
+      window.applianceBindIllus(this,root.querySelector('svg'),()=>this._more(this._c.entity_inverter_ac_power||this._c.entity_inverter_status));
+      root.querySelector('.tile').addEventListener('click',()=>this._more(this._c.entity_inverter_ac_power));
+      this._root=root;this._card=root.querySelector('ha-card');this._built=true;
+    }
+    _renderFronius() {
+      if(!this._built)this._buildFronius();const c=this._c,r=this._root,t=froniusTelemetry(this._hass.states,c);
+      this._card.className=`fronius-card fronius-${t.state}${t.active?' fronius-active':''}${c.animations===false?' noanim':''}`;
+      r.getElementById('shtitle').textContent=c.name||FRONIUS[c.model].name;
+      const badge=r.getElementById('shbadge');badge.textContent=this._t('inverter_'+t.state);badge.style.display=c.show_status===false?'none':'';
+      const tiles=r.getElementById('shtiles');tiles.classList.toggle('hide',c.show_tiles===false);
+      r.querySelector('.tile .lbl').textContent=this._l('inverter_ac_power');
+      r.querySelector('.tile .v').textContent=t.watts===null?'—':`${(t.watts===0?0:t.watts).toLocaleString(window.applianceLocale(c,this._hass),{maximumFractionDigits:1})} W`;
+    }
     _build() {
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
       root.innerHTML = `<style>${CSS}</style><ha-card>
@@ -315,6 +390,7 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
     }
 
     _render() {
+      if (Object.hasOwn(FRONIUS,this._c.model)) { this._renderFronius(); return; }
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card, v = this._compute();
       const bk = c.entity_backup ? Math.abs(this._w(c.entity_backup)) : NaN, off = this._off(c.entity_offgrid), hasBk = !!(c.entity_backup || c.entity_offgrid);
@@ -393,7 +469,8 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
       if (!this._form) {
         this._form = document.createElement('ha-form');
         this._form.addEventListener('value-changed', (e) => {
-          this._c = e.detail.value;
+          const model=this._c?.model;this._c = e.detail.value;
+          if (model!==this._c.model) this._draw();
           this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true }));
         });
         this.appendChild(this._form);
@@ -402,7 +479,14 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
       const bool = (name, def = true) => ({ name, selector: { boolean: {} }, default: def });
       const tr = { ...T.en, ...T[window.applianceLang(T, this._c, this._hass)] };
       this._form.hass = this._hass; this._form.data = { ...this._c };
-      this._form.schema = [
+      const model={name:'model',selector:{select:{mode:'dropdown',options:[{value:'default',label:tr.name},...Object.entries(FRONIUS).map(([value,m])=>({value,label:m.name}))]}}};
+      if(Object.hasOwn(FRONIUS,this._c?.model)) this._form.schema=[
+        {name:'name',selector:{text:{}}},model,pw('entity_inverter_ac_power'),{name:'entity_inverter_status',selector:{entity:{domain:'sensor'}}},
+        {name:'labels',selector:{object:{}}},{name:'illustration_size',selector:{number:{min:30,max:300,step:5,mode:'slider',unit_of_measurement:'%'}}},
+        {name:'transparent',selector:{boolean:{}}},...window.applianceTileFields(this._hass),{name:'extra_tiles',selector:{object:{}}},...window.applianceActionFields,window.applianceLanguageField(T),
+        {type:'grid',name:'',schema:[bool('show_status'),bool('show_tiles'),bool('animations')]},
+      ]; else this._form.schema = [
+        model,
         { name: 'name', selector: { text: {} } },
         pw('entity_solar'), pw('entity_home'),
         pw('entity_battery_power'), pw('entity_battery_charge'), pw('entity_battery_discharge'), { name: 'entity_battery_soc', selector: { entity: { domain: 'sensor' } } },

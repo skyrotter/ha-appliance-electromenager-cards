@@ -65,3 +65,7 @@ entity_battery_2_soc: sensor.venus_2_battery_soc
 ```
 
 [← All cards](../../README.md#the-cards)
+
+## Individual Fronius inverter (optional)
+
+Select an exact Fronius `model` instead of the default site-wide diagram and map that individual inverter's own AC power and optional status sensor. The view shows only reported AC measurements and status, not grid/battery/PV direction. See the [exact models, entity mapping and support boundaries](../fronius-inverters-scope.md).
