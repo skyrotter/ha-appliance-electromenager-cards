@@ -227,3 +227,38 @@ entity_rain: binary_sensor.garden_rain_detected
 
 The tyres move while mowing or returning. Grass appears only while mowing. The charging sensor adds a lightning bolt when docked or paused. A paused mower keeps its pause symbol while charging. The lights indicate movement on the card and do not report the physical LEDs. A custom `image` takes priority.
 If you have a separate sensor for leaving the station, set `entity_leaving` to that binary sensor to show a departure arrow and suppress clippings while the mower leaves.
+
+## eufy Clean model range
+
+Sixteen exact appearance choices, each front-on by default and optional `view: overhead` (three-quarter drawing). The dock appears only when the primary vacuum entity actually reports docked. The front camera/lidar and tank hardware are fixed illustrations, not inferred tracking, rotation, water level or real camera footage.
+
+| Model key | Exact OEM family / finish |
+|---|---|
+| `eufy_x10_pro_omni_black` | X10 Pro Omni T2351 black |
+| `eufy_x10_pro_omni_white` | X10 Pro Omni T2351 white |
+| `eufy_c28_omni_black` | C28 Omni T211A black |
+| `eufy_c28_omni_white` | C28 Omni T211A white |
+| `eufy_s1_pro_black` | S1 Pro T2080 black (T2080A integration device ID) |
+| `eufy_e25_omni_black` | E25 Omni T2353 black |
+| `eufy_e25_omni_white` | E25 Omni T2353 white |
+| `eufy_e28_omni_black` | E28 Omni T2352 black |
+| `eufy_g30_black` | G30 T2250 black |
+| `eufy_g30_edge_black` | G30 Edge T2251 black |
+| `eufy_g30_verge_black` | G30 Verge T2252 black |
+| `eufy_g30_hybrid_black` | G30 Hybrid T2253 black |
+| `eufy_l60_black` | L60 T2267 black |
+| `eufy_l60_hybrid_black` | L60 Hybrid T2268 black |
+| `eufy_l60_ses_black` | L60 SES T2277 black |
+| `eufy_l60_hybrid_ses_black` | L60 Hybrid SES T2278 black |
+| `eufy_e35_omni_black` | Omni E35 T210M black |
+| `eufy_x9_pro_black` | X9 Pro T2320 black |
+| `eufy_c20_omni_black` | Omni C20 T2280 black |
+| `eufy_x8_pro_ses_black` | X8 Pro SES T2276 black |
+
+Configure an actual `vacuum` entity from your integration; explicitly map `entity_battery` (actual percentage), `entity_charging` (actual charging binary sensor), and optional `entity_dock_status` (actual dock phase sensor, such as Washing, Drying, or Emptying dust). An actual binary `entity_emptying` can also show emptying only when the robot itself reports docked; do not map an auto-empty configuration switch for this. Returning, paused, idle, error, unavailable and unknown never imply dock presence, washing, drying or charge. G30, G30 Edge, G30 Verge and G30 Hybrid have only a small charging base. Washing, drying and self-empty states never animate on these models even if mapped to an unrelated entity. L60 and L60 Hybrid have a simple charge base; L60 SES and L60 Hybrid SES additionally support explicit actual emptying. No L60 model supports dock washing or drying. X9 Pro washes and dries but does not self-empty; X8 Pro SES only has charging and actual emptying. E35 and C20 Omni can show supported explicit dock wash/dry/empty phases. The artwork gauge is omitted for unknown/unavailable or invalid battery data, and area/time/consumables show real mapped telemetry. The existing Start/Pause/Dock buttons are available only when the actual HA feature mask supports them, no new service actions. Manual `image` overrides the illustration and retains guarded controls.
+
+See the [exact OEM sources and Home Assistant integration compatibility ledger](../eufy-clean-sources.md): community eufy-clean and Eufy Omni are separate from EufyHome; E25/E28 also have OEM Matter support. Actual availability depends on integration, firmware, transport and entity configuration. This artwork does not install or test an integration.
+
+[All 16 eufy Clean straight-front model/state renders](../eufy-clean-front-states.gif) · [Optional three-quarter views](../eufy-clean-angle-states.gif). Actual distribution with simulated Home Assistant entities; the selected artwork does not guarantee integration telemetry.
+
+[Four additional exact E35, X9, C20 and X8 SES straight-front states](../eufy-clean-next-front-states.gif) · [optional angle states](../eufy-clean-next-overhead-states.gif), actual distribution and simulated mapped entities only.
