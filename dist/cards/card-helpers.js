@@ -81,6 +81,7 @@
   // Avec une carte (el) et le capteur de consommation (src, énergie en kWh ou puissance), un capteur de tarif donne le PRIX MOYEN PONDÉRÉ de la période
   // [t0, t1] (par défaut : depuis minuit) : chaque kWh compté au prix en vigueur au moment où il a été consommé (historique de HC / HP). Tant que
   // l'historique n'est pas lu (ou s'il est vide), c'est le prix actuel. cout = énergie × prix moyen = somme des kWh × prix de leur heure.
+  // t0 = 'session' (src = compteur de la session, borne de recharge) : depuis sa dernière remise à zéro, cherchée sur 3 jours ; sans remise à zéro, depuis minuit.
   window.appliancePrice = (hass, v, el, src, t0, t1) => {
     if (typeof v === 'string' && /^[a-z_]+\.[a-z0-9_]+$/.test(v.trim())) {
       const id = v.trim(), st = hass && hass.states && hass.states[id], cur = st ? parseFloat(String(st.state).replace(',', '.')) : NaN;
@@ -92,15 +93,20 @@
   };
   const weightedPrice = (el, hass, priceId, src, t0, t1) => {
     if (!hass || typeof hass.callWS !== 'function' || !hass.states[src] || !hass.states[priceId]) return NaN;
-    const d = new Date(), from = t0 ? +t0 : new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(), to = t1 ? +t1 : Date.now();
-    const key = `${priceId}|${src}|${from}|${t1 ? to : 'now'}`, C = el._avgPrice || (el._avgPrice = {}), e = C[key], now = Date.now();
+    const d = new Date(), session = t0 === 'session', day = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(), from = session ? day - 3 * 864e5 : t0 ? +t0 : day, to = t1 ? +t1 : Date.now();
+    const key = `${priceId}|${src}|${session ? 'session' : from}|${t1 ? to : 'now'}`, C = el._avgPrice || (el._avgPrice = {}), e = C[key], now = Date.now();
     if (e && (e.busy || now - e.at < (t1 ? 6 * 3600e3 : 10 * 60000))) return e.v;
     const ent = C[key] = { v: e ? e.v : NaN, at: now, busy: true };
     const num = (x) => parseFloat(String(x).replace(',', '.')), tm = (p) => (p.lu ?? p.lc) * 1000;
     hass.callWS({ type: 'history/history_during_period', start_time: new Date(from).toISOString(), end_time: new Date(to).toISOString(), entity_ids: [priceId, src], minimal_response: true, no_attributes: true, significant_changes_only: false })
       .then((r) => {
         const P = ((r && r[priceId]) || []).map((p) => ({ t: tm(p), v: num(p.s) })).filter((p) => Number.isFinite(p.t) && Number.isFinite(p.v));
-        const E = ((r && r[src]) || []).map((p) => ({ t: tm(p), v: num(p.s) })).filter((p) => Number.isFinite(p.t) && Number.isFinite(p.v));
+        let E = ((r && r[src]) || []).map((p) => ({ t: tm(p), v: num(p.s) })).filter((p) => Number.isFinite(p.t) && Number.isFinite(p.v));
+        if (session) {
+          let i = E.length - 1; while (i > 0 && E[i].v >= E[i - 1].v * .9) i--;
+          // la valeur juste avant la remise à zéro compte comme 0 ; sinon la dernière valeur d'avant minuit sert de départ
+          if (i > 0) E = [{ t: E[i - 1].t, v: 0 }, ...E.slice(i)]; else { const k = E.findIndex((p) => p.t >= day); E = k < 0 ? E.slice(-1) : E.slice(Math.max(0, k - 1)); }
+        }
         if (!P.length || E.length < 2) { ent.v = NaN; return; }
         const priceAt = (t) => { let x = P[0].v; for (const q of P) { if (q.t <= t) x = q.v; else break; } return x; };
         const power = /^\s*k?w\s*$/i.test(String((hass.states[src].attributes || {}).unit_of_measurement || ''));
@@ -1048,4 +1054,4 @@ ${['uf-blink 1.2s steps(1)', 'uf-double 1.8s steps(1)', 'uf-gap 5s steps(1)', 'u
 
 })();
 
-window.__acHelpers="1554097872eb";
+window.__acHelpers="f15e0f5fb26e";
