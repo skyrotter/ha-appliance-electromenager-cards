@@ -53,6 +53,13 @@ show_effect: true
 
 - `slider_position: below`: with `brightness_slider: true`, the slider leaves the drawing and takes the full width of the card, just below it. The other values are `bottom` (default, in the drawing), `left` and `right`.
 - `power_toggle` (default `false`): one power button instead of **On** and **Off**. It shows the state, lights up when the lamp is on, and switches to the other state.
+- `title_tap_action` (default: nothing): action when tapping the name or the status, apart from `tap_action`, which stays on the drawing. Same values: `more-info`, `toggle`, `navigate`, `url`, `perform-action`, `none`. `confirm_action` applies to it too. For example, tap the drawing to switch the lamp and its name to open the Home Assistant dialog:
+
+  ```yaml
+  tap_action: { action: toggle }
+  title_tap_action: { action: more-info }
+  ```
+
 - `show_power_buttons: false`: hides the power buttons (or the single one) and keeps the **Colour** button. Use it with `tap_action: { action: toggle }`, to switch the light by tapping the drawing.
 - The palette (`color_palette: true`) stays open after a choice, until the **Colour** button is tapped again. It has large swatches, spread over the width of the card, whites and colours in two groups. The current colour of the light is circled when it is close to one of the swatches. With `compact: true`, the swatches stay small.
 

@@ -1616,6 +1616,7 @@
     "lcd_color": "Colore dello schermo",
     "tap_action": "Azione al tocco",
     "hold_action": "Azione pressione lunga",
+    "title_tap_action": "Azione al tocco (nome e stato)",
     "header": "Intestazione (name / icon / both)",
     "minimal": "Minimale (solo quadrante)",
     "big_value": "Large value (target / current)",
