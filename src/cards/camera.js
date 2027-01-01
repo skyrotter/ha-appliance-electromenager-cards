@@ -1060,7 +1060,305 @@ ${[-27.5, 27.5].map((x) => rcC(x, 160.8, .9, 'fill="#000" stroke="#6a6c70" strok
     ring_dome_4k: ['Ring Dome Cam 4K', ['white'], rcCone(226, 191, rcDome, [84, 88]), undefined, true],
     ring_elite_360: ['Ring Elite 360', ['white'], rcCone(312, 266, (c) => rcElite(c, { ...RC_CONE(1.7), dy: 63, mount: RC_CEIL, dot: [1.7, 89.5], mic: [[70.5, 88.8]] }), [82, 203]), undefined, true],
   };
-  const rcMains = (m) => Object.hasOwn(RC_MODELS, m || '') && RC_MODELS[m][4] === true;
+  // eufy housings: fixed artwork, with schematic status overlays (not physical LED colours).
+  const EC_MODELS = {
+    eufy_cam_s330: ['eufyCam S330 / 3 (T8160)', false],
+    eufy_cam_s300: ['eufyCam S300 / 3C (T8161)', false],
+    eufy_indoor_e220: ['eufy Indoor Cam E220 (T8410)', true],
+    eufy_indoor_c120: ['eufy Indoor Cam C120 / C24 (T8400)', true],
+    eufy_indoor_s350: ['eufy Indoor Cam S350 (T8416)', true],
+    eufy_solocam_s340: ['eufy SoloCam S340 (T8170)', false],
+    eufy_cam_2: ['eufyCam S211 / 2 (T8114)', false],
+    eufy_cam_2_pro: ['eufyCam S221 / 2 Pro (T8140)', false],
+    eufy_cam_2c: ['eufyCam S210 / 2C (T8113)', false],
+    eufy_cam_2c_pro: ['eufyCam S220 / 2C Pro (T8142)', false],
+    eufy_cam_s3_pro: ['eufyCam S3 Pro (T8162)', false],
+    eufy_indoor_e30: ['eufy Indoor Cam E30 (T8417, white)', true],
+    eufy_indoor_e30_black: ['eufy Indoor Cam E30 (T8417, black)', true],
+    eufy_indoor_c210: ['eufy Indoor Cam C210 (T8419)', true],
+    eufy_solocam_s220: ['eufy SoloCam S220 (T8134)', false],
+    eufy_solocam_s230: ['eufy SoloCam S230 / S40 (T8124)', false],
+    eufy_floodlight_e340: ['eufy Floodlight Cam E340 (T8425)', true],
+    eufy_cam_e330: ['eufyCam E330 Professional (T8600)', true],
+    eufy_solocam_e30: ['eufy SoloCam E30 (T8171)', false],
+    eufy_cam_s4: ['eufyCam S4 battery (T8172)', false],
+    eufy_poe_s4: ['eufy Bullet-PTZ PoE Cam S4 (T8E00)', true],
+    eufy_outdoor_e210: ['eufy Outdoor Cam E210 / C22 (T8442)', true],
+    eufy_floodlight_s330: ['eufy Floodlight Cam S330 / 2 Pro (T8423)', true],
+    eufy_wall_s100: ['eufy Wired Wall Light Cam S100 (T84A1)', true],
+    eufy_indoor_c220: ['eufy Indoor Cam C220 (T8W11)', true],
+    eufy_wired_c31_white: ['eufy Wired Cam C31 (T817L, white)', true],
+    eufy_wired_c31_black: ['eufy Wired Cam C31 (T817L, black)', true],
+    eufy_wired_c31_green: ['eufy Wired Cam C31 (T817L, green)', true],
+    eufy_lte_s330: ['eufy 4G LTE Cam S330 (T86P2)', false],
+    eufy_solocam_e50: ['eufy SoloCam E50 (T8180)', false],
+    eufy_wall_s120: ['eufy Solar Wall Light Cam S120 (T81A0)', false],
+    eufy_floodlight_e30: ['eufy Floodlight Cam E30 (T8426)', true],
+    eufy_wall_s4: ['eufy Solar Wall Light Cam S4 (T86C1)', false],
+    eufy_cam_c37_2k: ['eufyCam C37 2K (T814X)', false],
+    eufy_cam_c37_4k: ['eufyCam C37 4K (T814X32S)', false],
+    eufy_cam_e40: ['eufyCam E40 (T8144)', false],
+    eufy_cam_original: ['eufyCam original (T8111)', false],
+    eufy_window_e10: ['eufy Window Camera E10 (T8404)', true],
+    eufy_solocam_e42: ['eufy SoloCam E42 (T8173)', false],
+    eufy_floodlight_e221: ['eufy Floodlight Cam E221 (T8424)', true],
+    eufy_floodlight_original: ['eufy Floodlight Cam 1080p (T8420)', true],
+    eufy_outdoor_e220: ['eufy Outdoor Cam E220 / C24 (T8441)', true],
+    eufy_cam_c35_white: ['eufyCam C35 (T8110, white; manual)', false],
+    eufy_cam_c35_black: ['eufyCam C35 (T8110, black; manual)', false],
+    eufy_cam_c35_green: ['eufyCam C35 (T8110, green; manual)', false],
+    eufy_floodlight_e_2k: ['eufy Floodlight Cam E 2K (T8422; manual)', true],
+    eufy_poe_e40: ['eufy PoE Cam E40 (T8P00; NVR camera)', true],
+    eufy_poe_e41: ['eufy PoE Cam E41 (T8P10; partial/manual)', true],
+    eufy_solocam_l40: ['eufy SoloCam L40 (T8123; historical motion/person only)', false],
+    eufy_solocam_e20: ['eufy SoloCam E20 (T8130; historical/manual)', false],
+    eufy_tracklight_s1_white: ['eufy TrackLight Cam S1 (T8L60, white; light only)', false],
+    eufy_tracklight_s1_black: ['eufy TrackLight Cam S1 (T8L60, black; light only)', false],
+  };
+  const ecHas = (m) => Object.hasOwn(EC_MODELS, m || '');
+  // These particularly limited routes are artwork/manual entity options, not
+  // automatic claims of vendor camera, detection, lighting or PTZ availability.
+  const EC_LIMITED = {
+    eufy_poe_e40:['entity_camera'],eufy_poe_e41:['entity_camera'],
+    eufy_solocam_l40:['entity_motion','entity_person'],eufy_solocam_e20:['entity_camera'],
+    eufy_tracklight_s1_white:['entity_light'],eufy_tracklight_s1_black:['entity_light'],
+  };
+  const ecLimited = c => !String(c?.image||'').trim()&&Object.hasOwn(EC_LIMITED,c?.model||'')?EC_LIMITED[c.model]:null;
+  const ecLightOnly = c => ecLimited(c)?.[0]==='entity_light';
+
+  // The S350 and S340 have two physical lenses; the rings below indicate card state, not lens-specific telemetry.
+  const ecDualModel = (m) => {
+    const indoor = m === 'eufy_indoor_s350', P = indoor ? [[100,59],[135,59]] : [[108,93],[132,114]];
+    const lens = ([x,y])=>`<g class="ec-real-lens"><circle cx="${x}" cy="${y}" r="13" fill="#111820" stroke="#545e69" stroke-width="1"/><circle cx="${x}" cy="${y}" r="9.5" fill="#22313f" stroke="#080d14" stroke-width="2"/><circle cx="${x}" cy="${y}" r="5.8" fill="#142c44"/><circle cx="${x-2}" cy="${y-2}" r="2" fill="#88aac1" opacity=".8"/></g>`;
+    const body = indoor ? `<ellipse cx="130" cy="130" rx="52" ry="7" fill="#98a6ad"/><path d="M98 85h59l10 39q0 5-5 5h-71q-5 0-4-5Z" fill="url(#ec-shell)" stroke="#a1aeb5"/><rect x="73" y="23" width="102" height="78" rx="35" fill="url(#ec-shell)" stroke="#acb8bc"/><ellipse cx="166" cy="61" rx="17" ry="30" fill="url(#ec-metal)" stroke="#a6b2b9"/><path d="M97 27h44q15 0 18 16v30q-2 13-15 14H89q-11-3-11-15V43q3-16 19-16Z" fill="#22272b" stroke="#131719"/>${P.map(lens).join('')}<text x="126" y="120" text-anchor="middle" fill="#b1bbbf" font-size="7">eufy</text>` : `<path d="M161 57h24q5 0 5 8v29q0 5-5 5h-22" fill="url(#ec-shell)" stroke="#9ba7ae"/><rect x="180" y="58" width="16" height="40" rx="5" fill="#d2d9dc" stroke="#a6b1b9"/><path d="M95 39q-12 3-12 16v20q0 11 14 12h53q18-1 18-12V55q-1-13-17-16Z" fill="url(#ec-shell)" stroke="#a1adb3"/><path d="M93 49q25 8 68 0" fill="none" stroke="#edf1f1" stroke-width="1.5"/><path d="M97 81h56v9H97z" fill="#34393e" stroke="#151b21"/><path d="M92 90q0-8 11-8h44q15 0 15 17v16q-1 19-20 21h-27q-22-1-23-23Z" fill="url(#ec-dark)" stroke="#070b10"/>${P.map(lens).join('')}<circle cx="132" cy="93" r="4.5" fill="#d5cabb" stroke="#a59a7e"/><path d="M116 39V32" stroke="#b4c0c5" stroke-width="7"/><path d="M63 29 92 4h84q8 1 4 6l-28 28H68q-9-1-5-9Z" fill="#e4e7e6" stroke="#929fa6"/><path d="M67 27 95 8h77l-24 26H70Z" fill="#25313c" stroke="#4c5c66"/><path d="M85 29h68M95 20h65M112 8 84 33m51-25-28 25m51-25-28 25" stroke="#647b89" stroke-width=".6" fill="none"/>`;
+    const marks=P.map(([x,y])=>`<circle class="ec-detect" cx="${x}" cy="${y}" r="15" stroke-width="1.7"/><circle class="ec-wave" cx="${x}" cy="${y}" r="15" style="transform-origin:${x}px ${y}px" stroke-width="1.4"/><circle class="ec-live" cx="${x}" cy="${y}" r="17" stroke-width="1.8"/><path class="ec-privacy" d="M${x-9} ${y-9}l18 18" stroke-width="3.5"/>`).join('');
+    return `<svg class="rc ec ec-dual" viewBox="0 0 240 140" role="img"><defs><linearGradient id="ec-shell" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fafaf7"/><stop offset=".45" stop-color="#e3e7e7"/><stop offset="1" stop-color="#aebbc0"/></linearGradient><linearGradient id="ec-metal"><stop stop-color="#9aabb1"/><stop offset=".36" stop-color="#e8e9e7"/><stop offset=".65" stop-color="#b5bfc2"/><stop offset="1" stop-color="#e1e4e3"/></linearGradient><linearGradient id="ec-dark" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3c4248"/><stop offset="1" stop-color="#14191e"/></linearGradient></defs>${body}<g fill="none" stroke-linecap="round">${marks}<g class="ec-fault" transform="translate(211 20)"><circle r="10" fill="#252d36" stroke-width="2"/><path d="M-4-4l8 8m0-8-8 8" stroke-width="2"/></g><g class="ec-unknown" transform="translate(211 20)"><circle r="10" fill="#252d36" stroke-width="2"/><text text-anchor="middle" y="4" font-size="13" stroke="none" fill="#eeb64e">?</text></g></g></svg>`;
+  };
+  const EC_VIEWS = new Set(['eufy_cam_s330','eufy_cam_s300','eufy_indoor_s350','eufy_solocam_s340']);
+  // Straight-on default: width and height of the front housing, looking into the lens; angle is optional.
+  const ecFrontModel = (m) => {
+    const solar=m==='eufy_cam_s330', s300=m==='eufy_cam_s300', indoor=m==='eufy_indoor_s350';
+    const P=solar?[[120,63]]:s300?[[120,64]]:indoor?[[103,56],[137,56]]:[[110,96],[132,116]];
+    const lens=([x,y])=>`<g class="ec-real-lens"><circle cx="${x}" cy="${y}" r="13" fill="#101820" stroke="#505b66" stroke-width="1.4"/><circle cx="${x}" cy="${y}" r="9.5" fill="#223649" stroke="#080d14" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="5.8" fill="#182c43"/><circle cx="${x-2}" cy="${y-2}" r="2" fill="#8aa9c1" opacity=".8"/></g>`;
+    const body=solar||s300?`<rect x="${solar?81:85}" y="${solar?24:20}" width="${solar?78:70}" height="${solar?78:86}" rx="${solar?18:13}" fill="url(#ef-shell)" stroke="#9dabb3"/>${solar?'<path d="M93 24h54l-5-3H98Z" fill="#34414b" stroke="#6e808b"/>':''}<rect x="${solar?88:92}" y="${solar?32:27}" width="${solar?64:56}" height="${solar?62:72}" rx="${solar?12:10}" fill="#252b31" stroke="#14181c"/><rect x="109" y="${solar?39:36}" width="22" height="6" rx="2" fill="#c0c2b9" stroke="#838b8d"/>${P.map(lens).join('')}<circle cx="120" cy="${solar?85:89}" r="6" fill="#41484d" stroke="#161c20"/><path d="M116 104h8v17h-8z" fill="#cbd1d3" stroke="#9da9b0"/><ellipse cx="120" cy="124" rx="16" ry="6" fill="#d7dddc" stroke="#a0adb4"/>` : indoor?`<ellipse cx="120" cy="130" rx="45" ry="7" fill="#9caab1"/><path d="M98 85h44l16 39h-76Z" fill="url(#ef-shell)" stroke="#a1afb4"/><rect x="72" y="20" width="96" height="80" rx="34" fill="url(#ef-shell)" stroke="#a8b7bd"/><rect x="81" y="30" width="78" height="53" rx="16" fill="#23272b" stroke="#111719"/>${P.map(lens).join('')}<text x="120" y="120" text-anchor="middle" fill="#a8b3b8" font-size="7">eufy</text>`:`<rect x="70" y="7" width="100" height="28" rx="5" fill="#d6dcdf" stroke="#95a2aa"/><rect x="74" y="10" width="92" height="22" rx="3" fill="#293643" stroke="#8495a0"/><path d="M76 17h88m-88 7h88M99 11v20m22-20v20m22-20v20" fill="none" stroke="#697e8e" stroke-width=".6"/><path d="M116 35h8v8h-8z" fill="#c8d0d2"/><rect x="83" y="41" width="74" height="45" rx="15" fill="url(#ef-shell)" stroke="#9fadb4"/><path d="M95 61h50m-45 4h40" stroke="#c4cace" stroke-width=".7"/><rect x="90" y="79" width="60" height="10" rx="4" fill="#242a30"/><path d="M89 89q0-7 11-7h40q11 0 11 10v20q-1 22-22 24h-18q-22-1-22-23Z" fill="url(#ef-dark)" stroke="#0b1118"/>${P.map(lens).join('')}<circle cx="132" cy="94" r="4.5" fill="#d5cabb" stroke="#a59a7e"/>`;
+    const marks=P.map(([x,y])=>`<circle class="ec-detect" cx="${x}" cy="${y}" r="16" stroke-width="1.8"/><circle class="ec-wave" cx="${x}" cy="${y}" r="16" style="transform-origin:${x}px ${y}px" stroke-width="1.5"/><circle class="ec-live" cx="${x}" cy="${y}" r="18" stroke-width="1.8"/><path class="ec-privacy" d="M${x-9} ${y-9}l18 18" stroke-width="3.5"/>`).join('');
+    return `<svg class="rc ec ec-front${P.length>1?' ec-dual':''}" viewBox="0 0 240 140" role="img"><defs><linearGradient id="ef-shell" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fafaf7"/><stop offset=".5" stop-color="#e4e9e9"/><stop offset="1" stop-color="#b4c0c4"/></linearGradient><linearGradient id="ef-dark" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#39434c"/><stop offset="1" stop-color="#12191e"/></linearGradient></defs>${body}<g fill="none" stroke-linecap="round">${marks}<g class="ec-fault" transform="translate(198 23)"><circle r="10" fill="#252d36" stroke-width="2"/><path d="M-4-4l8 8m0-8-8 8" stroke-width="2"/></g><g class="ec-unknown" transform="translate(198 23)"><circle r="10" fill="#252d36" stroke-width="2"/><text text-anchor="middle" y="4" font-size="13" stroke="none" fill="#eeb64e">?</text></g></g></svg>`;
+  };
+  // Exact legacy battery housings from OEM add-on photos. Same external cases share
+  // the drawing rather than fabricating resolution or hardware indicators.
+  const EC_LEGACY = new Set(['eufy_cam_2','eufy_cam_2_pro','eufy_cam_2c','eufy_cam_2c_pro','eufy_cam_s3_pro']);
+  const ecLegacyFront = (m) => {
+    const narrow = m === 'eufy_cam_2c' || m === 'eufy_cam_2c_pro', s3 = m === 'eufy_cam_s3_pro';
+    const w = narrow ? 59 : s3 ? 85 : 80, h = narrow ? 101 : s3 ? 83 : 80, x=120-w/2, y=narrow?18:27, cy=narrow?51:s3?56:53;
+    const lens = `<g class="ec-real-lens"><circle cx="120" cy="${cy}" r="${s3?18:13}" fill="#10181e" stroke="#4c555c" stroke-width="2"/><circle cx="120" cy="${cy}" r="${s3?14:9.5}" fill="#19313f" stroke="#0c1117" stroke-width="1.6"/><circle cx="120" cy="${cy}" r="${s3?9:6}" fill="#233d50"/><circle cx="117" cy="${cy-3}" r="2.6" fill="#8db3c8" opacity=".75"/></g>`;
+    const fixed = narrow ? `<rect x="108" y="71" width="24" height="8" rx="3.5" fill="#c4c2a1" stroke="#777667"/><path d="M98 87Q120 84 142 87v22q-22 4-44 0Z" fill="#30343a"/>` : s3 ? `<rect x="90" y="47" width="5" height="16" rx="2" fill="#c3c0b1" stroke="#8e9186"/><rect x="145" y="47" width="5" height="16" rx="2" fill="#c3c0b1" stroke="#8e9186"/><path d="M101 90q19-6 38 0v13h-38z" fill="#303438"/><path d="M103 108h34l-5 17h-24z" fill="#3b4144" stroke="#838c91"/>` : `<path d="M${x+9} 78h${w-18}v23q-${(w-18)/2} 4-${w-18} 0z" fill="#303438"/><circle cx="99" cy="53" r="2" fill="#62666a"/><circle cx="141" cy="53" r="2" fill="#62666a"/>`;
+    const svg = `<svg class="rc ec ec-front" viewBox="0 0 240 140" role="img"><defs><linearGradient id="el-shell" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8faf8"/><stop offset=".5" stop-color="#dce2e0"/><stop offset="1" stop-color="#b4c0c4"/></linearGradient><linearGradient id="el-dark" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3d4146"/><stop offset="1" stop-color="#14181c"/></linearGradient></defs><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${narrow?15:20}" fill="url(#el-shell)" stroke="#a2adaf" stroke-width="1.3"/><rect x="${x+3}" y="${y+3}" width="${w-6}" height="${h-6}" rx="${narrow?13:17}" fill="url(#el-dark)" stroke="#13181b"/>${s3?'<path d="M90 26h60l-4-3H94Z" fill="#26333d" stroke="#637783"/>':''}${fixed}${lens}<g fill="none" stroke-linecap="round"><circle class="ec-detect" cx="120" cy="${cy}" r="20" stroke-width="1.8"/><circle class="ec-wave" cx="120" cy="${cy}" r="20" style="transform-origin:120px ${cy}px" stroke-width="1.5"/><circle class="ec-live" cx="120" cy="${cy}" r="23" stroke-width="1.8"/><path class="ec-privacy" d="M110 ${cy-10}l20 20" stroke-width="3.5"/><g class="ec-fault" transform="translate(198 23)"><circle r="10" fill="#252d36" stroke-width="2"/><path d="M-4-4l8 8m0-8-8 8" stroke-width="2"/></g><g class="ec-unknown" transform="translate(198 23)"><circle r="10" fill="#252d36" stroke-width="2"/><text text-anchor="middle" y="4" font-size="13" stroke="none" fill="#eeb64e">?</text></g></g></svg>`;
+    return svg;
+  };
+  const EC_MODERN = new Set(['eufy_indoor_e30','eufy_indoor_e30_black','eufy_indoor_c210','eufy_solocam_s220','eufy_solocam_s230','eufy_floodlight_e340']);
+  const ecModernFront = (m) => {
+    const indoor=m.includes('indoor'), black=m.endsWith('_black'), e30=m.includes('e30'), flood=m==='eufy_floodlight_e340', small=m==='eufy_solocam_s220', P=flood?[[114,101],[131,117]]:indoor?[[120,60]]:[[120,61]];
+    const shell=black?'#343a3d':'url(#em-shell)', edge=black?'#596268':'#a4aeb2';
+    const lens=([x,y])=>`<g class="ec-real-lens"><circle cx="${x}" cy="${y}" r="${flood?10:14}" fill="#151a20" stroke="#535961" stroke-width="1.4"/><circle cx="${x}" cy="${y}" r="${flood?6.5:10}" fill="#163040" stroke="#0a111a" stroke-width="1.6"/><circle cx="${x}" cy="${y}" r="${flood?4:6}" fill="#273e54"/><circle cx="${x-2}" cy="${y-2}" r="2" fill="#90aebd" opacity=".8"/></g>`;
+    const lamp=(x,y,w,h,r=4)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="#d9d7c6" stroke="#a9a899"/><rect class="ec-lamp" x="${x+1}" y="${y+1}" width="${w-2}" height="${h-2}" rx="${r-1}"/>`;
+    const body=indoor?`<ellipse cx="120" cy="126" rx="44" ry="5" fill="${black?'#24282a':'#b8c4c8'}"/><path d="M88 82h64l9 37q-1 7-8 7H87q-6 0-8-7Z" fill="${shell}" stroke="${edge}"/><circle cx="120" cy="59" r="43" fill="${shell}" stroke="${edge}"/><rect x="91" y="31" width="58" height="57" rx="23" fill="#25292e" stroke="#0d1116"/>${e30?lamp(110,36,20,6):''}${P.map(lens).join('')}<circle cx="120" cy="80" r="2" fill="#565e63"/><text x="120" y="113" text-anchor="middle" fill="${black?'#a8afb0':'#9aa6ab'}" font-size="9">eufy</text>` : flood?`<path d="M110 44h20v18h-20z" fill="#c5cdd0" stroke="#8d9ba2"/><rect x="36" y="21" width="75" height="37" rx="5" fill="#e9edeb" stroke="#a1abad"/><rect x="129" y="21" width="75" height="37" rx="5" fill="#e9edeb" stroke="#a1abad"/>${lamp(41,26,65,27)}${lamp(134,26,65,27)}<rect x="83" y="52" width="74" height="43" rx="12" fill="url(#em-shell)" stroke="#a2afb4"/><path d="M88 86q32-13 64 0v20q-1 30-32 31-30 0-32-29z" fill="#1d252c" stroke="#0e151b"/>${P.map(lens).join('')}`:`<rect x="${small?73:77}" y="${small?28:26}" width="${small?94:86}" height="${small?76:84}" rx="17" fill="url(#em-shell)" stroke="#9eabad"/><path d="M87 27h66l-4-3H91Z" fill="#283843" stroke="#647a89"/><rect x="83" y="34" width="74" height="64" rx="12" fill="#252b30" stroke="#14191c"/><path d="M90 74Q120 69 150 74v17q-30 6-60 0z" fill="#30363b"/>${P.map(lens).join('')}<circle cx="140" cy="58" r="2.5" fill="#5c666a"/>${small?'':'<rect class="ec-lamp" x="96" y="81" width="48" height="10" rx="4"/>'}<path d="M116 104h8v18h-8z" fill="#d6dcdd" stroke="#a2afb4"/><ellipse cx="120" cy="124" rx="16" ry="5" fill="#dce1e0" stroke="#a4afb2"/>`;
+    const marks=P.map(([x,y])=>`<circle class="ec-detect" cx="${x}" cy="${y}" r="${flood?12:17}" stroke-width="1.8"/><circle class="ec-wave" cx="${x}" cy="${y}" r="${flood?12:17}" style="transform-origin:${x}px ${y}px" stroke-width="1.4"/><circle class="ec-live" cx="${x}" cy="${y}" r="${flood?13:19}" stroke-width="1.8"/><path class="ec-privacy" d="M${x-9} ${y-9}l18 18" stroke-width="3.5"/>`).join('');
+    return `<svg class="rc ec ec-front${flood?' ec-dual':''}" viewBox="0 0 240 140" role="img"><defs><linearGradient id="em-shell" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fafbf9"/><stop offset=".5" stop-color="#e2e7e5"/><stop offset="1" stop-color="#b5c1c5"/></linearGradient></defs>${body}<g fill="none" stroke-linecap="round">${marks}<g class="ec-fault" transform="translate(218 15)"><circle r="10" fill="#252d36" stroke-width="2"/><path d="M-4-4l8 8m0-8-8 8" stroke-width="2"/></g><g class="ec-unknown" transform="translate(218 15)"><circle r="10" fill="#252d36" stroke-width="2"/><text text-anchor="middle" y="4" font-size="13" stroke="none" fill="#eeb64e">?</text></g></g></svg>`;
+  };
+  // Verified additional eufy fronts. Hardware names and sold finish aliases are
+  // documented in eufy-camera-closure.md; no transport or feature detection here.
+  const EC_CLOSURE = new Set([
+    'eufy_cam_e330','eufy_solocam_e30','eufy_cam_s4','eufy_poe_s4','eufy_outdoor_e210',
+    'eufy_floodlight_s330','eufy_wall_s100','eufy_indoor_c220','eufy_wired_c31_white',
+    'eufy_wired_c31_black','eufy_wired_c31_green','eufy_lte_s330','eufy_solocam_e50',
+    'eufy_wall_s120','eufy_floodlight_e30','eufy_wall_s4','eufy_cam_c37_2k',
+    'eufy_cam_c37_4k','eufy_cam_e40','eufy_cam_original',
+    'eufy_window_e10','eufy_solocam_e42','eufy_floodlight_e221','eufy_floodlight_original','eufy_outdoor_e220',
+    'eufy_cam_c35_white','eufy_cam_c35_black','eufy_cam_c35_green','eufy_floodlight_e_2k',
+    'eufy_poe_e40','eufy_poe_e41','eufy_solocam_l40','eufy_solocam_e20','eufy_tracklight_s1_white','eufy_tracklight_s1_black',
+  ]);
+  const ecClosureFront = (m) => {
+    const lensPoints = [];
+    let body = '';
+    const shell = 'url(#ecx-shell)', dark = 'url(#ecx-dark)';
+    const isC31 = m.startsWith('eufy_wired_c31_'), isBlack = m.endsWith('_black'), isGreen = m.endsWith('_green');
+    const shellLight = isBlack?'#4d5358':isGreen?'#c6e1ce':'#fafaf8';
+    const shellDark = isBlack?'#242a2d':isGreen?'#8aa996':'#bbc7c9';
+    const stroke = isBlack?'#707d83':isGreen?'#8aa69b':'#aab6b9';
+    const rect = (x,y,w,h,r,fill,edge='#161c21') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${edge}" stroke-width=".8"/>`;
+    const circle = (x,y,r,fill,edge='none') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${edge}" stroke-width=".7"/>`;
+    const lens = (x,y,r) => {
+      lensPoints.push([x,y,r]);
+      return `<g class="ec-real-lens">${circle(x,y,r,'#10151b','#687681')}${circle(x,y,r*.73,'#202c38','#091018')}${circle(x,y,r*.48,'url(#ecx-optic)','#182c42')}${circle(x-r*.19,y-r*.18,r*.17,'#86a9c2')}</g>`;
+    };
+    // Decorative optical/LED material stays neutral; only explicit mapped
+    // light entities can turn the overlay on. No inferred LED or solar flow.
+    const lampRect=(x,y,w,h,r=3,active=false) => rect(x,y,w,h,r,'#d8d9cf','#98a1a2')+(active?`<rect class="ec-lamp" x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"/>`:'');
+    const lampCircle=(x,y,r) => circle(x,y,r,'#d9dace','#969d9a');
+    const speaker=(x,y,w=18) => Array.from({length:3},(_,i)=>Array.from({length:7},(_,j)=>circle(x-w/2+j*w/6+(i%2)*.25,y+i*2.8,.65,isBlack?'#858e8e':'#88979b')).join('')).join('');
+    const word=(x,y)=>`<text x="${x}" y="${y}" fill="${isBlack?'#9ba5a8':'#89999d'}" font-size="6.8" text-anchor="middle">eufy</text>`;
+    const panel=(x,y,w,h)=>rect(x,y,w,h,2,'#d4dadd','#92a4aa')+rect(x+2,y+2,w-4,h-4,1,'#28353f','#637581')+`<path d="${Array.from({length:5},(_,i)=>`M${x+3+(w-6)*i/4} ${y+3}v${h-6}`).join(' ')} M${x+3} ${y+h/2}h${w-6}" stroke="#566c79" stroke-width=".55" fill="none"/>`;
+    const floodPanel=(x,y,w,h,active)=>rect(x,y,w,h,4,shell,stroke)+rect(x+3,y+3,w-6,h-6,3,'#e8ece9','#cad4d4')+Array.from({length:3},(_,i)=>Array.from({length:6},(_,j)=>circle(x+w*(.25+j*.1),y+h*(.3+i*.2),1.3,'#d5d2bf')).join('')).join('')+(active?`<rect class="ec-lamp" x="${x+4}" y="${y+4}" rx="3" width="${w-8}" height="${h-8}"/>`:'');
+    if (m==='eufy_cam_e330') {
+      // Circular wired bullet front: actual lens, top spotlight and neutral LED.
+      body=circle(120,70,53,shell,stroke)+circle(120,70,49,'#10171c','#65727a')+circle(120,70,46,dark,'#11171d')
+        +lampRect(105,37,30,12,6)+lens(120,69,22)+circle(87,69,1.6,'#0c1012')+circle(153,69,1.6,'#0c1012')
+        +rect(117,101,6,9,2,'#545e63','#293341');
+    } else if (m==='eufy_cam_original'||m==='eufy_cam_e40') {
+      const e40=m.endsWith('_e40');
+      body=rect(78,23,84,94,17,shell,stroke)+rect(82,27,76,86,15,'#1c2328','#0d1317');
+      if(e40) body+=`<path d="M86 26h68l-5-5H91z" fill="#34444e" stroke="#81939b"/>`+lampRect(108,34,24,7,3)+circle(151,58,2,'#56636a');
+      body+=lens(120,e40?61:59,17)+circle(92,57,1.4,'#4b555c')+circle(148,57,1.4,'#4b555c')
+        +rect(90,83,60,21,9,'#293238','#131a20');
+      if(!e40) body+=`<path d="M91 81q29 7 58 0" fill="none" stroke="#475157" stroke-width=".8"/>`;
+    } else if (m.startsWith('eufy_cam_c35_')) {
+      // C35: historical/manual existing-entity option only. Single upper
+      // optic, center light and lower PIR dome are physically distinct.
+      body=rect(91,19,58,102,28,shell,stroke)+rect(97,25,46,90,22,'#21272c','#111719')
+        +lens(120,46,15)+lampCircle(120,71,7)+circle(120,94,12,dark,'#101619');
+    } else if(m==='eufy_poe_e40'||m==='eufy_poe_e41') {
+      // Identical single optic hardware face, but physically different
+      // bullet shade versus white ceiling turret mount. Fixed neutral LEDs.
+      const turret=m==='eufy_poe_e41';
+      if(turret)body+=`<path d="M69 15Q120 6 171 15L166 72Q160 111 120 126Q79 111 74 72Z" fill="${shell}" stroke="${stroke}"/>`+rect(77,12,86,15,6,shell,stroke);
+      else body+=rect(66,24,108,94,20,shell,stroke)+rect(71,26,98,91,18,'#33393c','#12171b');
+      body+=rect(79,turret?45:36,82,75,17,'#202528','#11191e')+rect(85,turret?50:41,70,65,13,'#161c20','#475359')
+        +lens(120,turret?80:71,17)+lampCircle(96,turret?79:70,5.5)+lampCircle(144,turret?79:70,5.5)
+        +circle(120,turret?101:92,2.3,'#4a5359','#252a2d')+circle(120,turret?57:48,1,'#737979');
+    } else if(m==='eufy_solocam_l40'||m==='eufy_solocam_e20') {
+      const l40=m.endsWith('_l40');
+      body=rect(69,21,102,98,27,shell,stroke);
+      if(l40)body+=rect(75,27,90,86,24,'#dce0dc','#c3cbca')+rect(87,39,66,63,18,'#202529','#11171c')
+        +lens(120,70,19)+circle(120,47,2.5,'#5c656b','#303639')+circle(94,57,1.4,'#31383c')+circle(145,58,1.4,'#31383c');
+      else body+=rect(75,27,90,86,22,'#161d21','#48575e')+rect(80,32,80,76,19,dark,'#151b20')
+        +lens(120,55,18)+circle(94,55,2.5,'#444c50')+circle(146,55,2.5,'#444c50')
+        +`<path d="M87 80Q120 75 153 80V99Q120 108 87 99Z" fill="#343a3e" stroke="#151a1e"/>`;
+    } else if(m.startsWith('eufy_tracklight_s1_')) {
+      // OEM actual front: upper rounded mounting housing with black radar
+      // band, narrow swivel neck, lower face with left small camera and
+      // below it floodlight; large right TrackLight is NOT a second optic.
+      // Only a generic mapped light status cue, not a guessed beam/lamp.
+      body=rect(78,13,84,54,15,shell,stroke)+rect(82,31,76,20,7,'#172026','#0d1519')
+        +`<path d="M84 48h72l-7 15H91Z" fill="${shell}" stroke="${stroke}"/>`
+        +word(120,26)+rect(114,63,12,14,4,shell,stroke)
+        +rect(85,76,70,58,18,shell,stroke)+rect(90,80,60,50,15,'#1d2226','#0d1216')
+        +lens(105,94,7.5)+lampCircle(105,114,6.5)+circle(132,106,15,'#1d242a','#576069')
+        +circle(132,106,12,'#c4bfaa','#878b7e')+circle(132,106,9,'#393c38','#161b1c')+circle(132,106,4.5,'#c7ba86')
+        +circle(105,104,1.1,'#7a7d78')
+        +`<circle class="ec-lamp" cx="185" cy="71" r="5"/><path class="ec-lamp" d="M185 61v-3m0 26v-3m-10-10h-3m26 0h-3" fill="none" stroke="#fff6d7" stroke-width="1.1"/>`;
+    } else if (m==='eufy_window_e10') {
+      // Square window-mounted lens face; black anti-reflection surround.
+      body=rect(75,25,90,90,25,shell,stroke)+rect(78,28,84,84,22,'#252a2d','#101719')+rect(86,36,68,68,19,'#12191e','#41494e')+circle(120,70,28,dark,'#10151a')+lens(120,70,19);
+    } else if (m==='eufy_outdoor_e210'||m==='eufy_outdoor_e220') {
+      // Rounded magnetic camera face and compact upright magnetic foot.
+      body=rect(93,104,54,19,6,shell,stroke)+circle(120,64,49,shell,stroke)+rect(80,26,80,76,26,'#22292f','#0b1419')
+        +lampRect(105,34,30,9,5)+lens(120,62,20)+circle(120,91,3,'#6b7986','#10171c')+circle(150,62,1.5,'#14191d');
+    } else if (m==='eufy_indoor_c220') {
+      body=rect(80,90,80,35,8,shell,stroke)+`<path d="M83 92h74l7 34H76z" fill="${shell}" stroke="${stroke}"/>`
+        +circle(120,55,45,shell,stroke)+rect(89,24,62,62,21,'#22272d','#0e151a')+lens(120,55,18)
+        +circle(120,77,2.7,'#68747c','#29333a')+word(120,117);
+    } else if (isC31) {
+      // One optical lens plus physically separate passive illumination/sensor
+      // element; the antennas are static and not signal-strength indicators.
+      body=rect(89,89,62,38,7,shell,stroke)+rect(84,85,72,9,4,shell,stroke)
+        +`<path d="M77 72q-7-16-3-45L80 11q2-5 5 0l8 37v23zM163 72q7-16 3-45L160 11q-2-5-5 0l-8 37v23z" fill="${shell}" stroke="${stroke}"/>`
+        +rect(79,32,82,56,22,shell,stroke)+rect(85,39,70,43,13,'#1b2226','#10171b')
+        +lens(105,60,15)+lampCircle(137,60,13)+rect(134,56,6,8,2,'#a4a693','#747d78')+speaker(120,111,19)+word(120,105);
+    } else if (m==='eufy_floodlight_s330'||m==='eufy_floodlight_e30') {
+      const three=m.endsWith('_s330');
+      const positions=three?[24,90,156]:[32,130], w=three?60:78;
+      body=rect(86,33,68,60,14,shell,stroke)+speaker(120,70,17)+word(120,83)
+        +positions.map(x=>floodPanel(x,25,w,35,false)).join('')
+        +rect(91,86,58,14,4,three?dark:shell,three?'#151a1e':stroke)
+        +circle(120,106,28,three?dark:shell,three?'#11181e':stroke)
+        +rect(101,98,38,31,11,'#20262a','#0b1418')+lens(120,113,12);
+    } else if (m==='eufy_floodlight_e_2k') {
+      // Older T8422: round finned lamp cans, separate fixed camera and PIR.
+      // Historical manual existing camera entity only; no inferred detections.
+      const can=(x)=>circle(x,46,25,shell,stroke)+circle(x,46,20,'#dadfdf','#9da9ad')+circle(x,46,16,'#e6e9e5','#becacb')+Array.from({length:10},(_,i)=>{const a=i*Math.PI/5;return circle(x+Math.cos(a)*8,46+Math.sin(a)*8,1.8,'#c8c6b3');}).join('');
+      body=circle(120,47,38,shell,stroke)+can(62)+can(178)+rect(94,60,52,69,9,shell,stroke)
+        +rect(96,103,48,24,5,'#d3d9da','#a9b6b7')+rect(105,65,30,35,12,'#242a2e','#111619')+lens(120,76,11)+speaker(120,90,19);
+    } else if (m==='eufy_floodlight_original'||m==='eufy_floodlight_e221') {
+      // Original 1080p and 2K E221 share dual rounded lamps and fixed camera housing.
+      body=circle(120,48,39,shell,stroke)+rect(92,60,56,69,9,shell,stroke)
+        +rect(93,103,54,24,5,'#d3d9da','#a9b6b7')+rect(104,65,32,35,12,'#242a2e','#111619')
+        +lens(120,76,11)+speaker(120,90,19)
+        +rect(31,28,58,42,17,shell,stroke)+rect(36,33,48,32,13,'#e6ecec','#becacb')
+        +rect(151,28,58,42,17,shell,stroke)+rect(156,33,48,32,13,'#e6ecec','#becacb');
+    } else if (m==='eufy_wall_s100') {
+      body=rect(99,7,42,126,12,'#252d32','#141a1e')
+        +`<path d="M103 14q0-5 7-5h20q7 0 7 5v19q0 14-34 23Z" fill="${shell}" stroke="${stroke}"/>`
+        +`<path d="M103 125q0 5 7 5h20q7 0 7-5v-19q0-14-34-23Z" fill="${shell}" stroke="${stroke}"/>`
+        +`<path class="ec-lamp" d="M103 14q0-5 7-5h20q7 0 7 5v19q0 14-34 23ZM103 125q0 5 7 5h20q7 0 7-5v-19q0-14-34-23Z"/>`
+        +lens(120,69,9)+circle(107,69,1.1,'#6c777d')+word(120,121);
+    } else if (m==='eufy_wall_s120') {
+      body=rect(59,27,122,91,6,'#252d33','#111a20')+panel(61,24,118,21)
+        +rect(66,48,108,21,10,'#161c21','#0b1014')+lens(120,58,9)
+        +rect(61,73,118,43,5,shell,stroke)+`<rect class="ec-lamp" x="62" y="74" width="116" height="41" rx="4"/>`+word(120,105);
+    } else if (m==='eufy_wall_s4') {
+      body=rect(51,35,138,70,9,'#252b31','#10161c')+panel(53,27,134,17)
+        +`<path d="M53 43h134l-5 39H58z" fill="${shell}" stroke="${stroke}"/>`
+        +word(120,58)+`<path d="M58 83h124l-12 15q-6 8-19 8H90q-13 0-19-8Z" fill="${dark}" stroke="#11161b"/>`
+        +rect(98,85,44,24,7,'#232a2e','#172127')+lens(120,97,10);
+    } else if (m==='eufy_cam_s4'||m==='eufy_poe_s4') {
+      const poe=m==='eufy_poe_s4', y=poe?20:44, scale=poe?1:.85;
+      // Exact triple optics: upper fixed lens, two lower PTZ lenses. Both
+      // drawings face the viewer; S4's detachable solar panel is static.
+      if(!poe) body+=panel(74,4,92,31)+rect(114,34,12,10,2,shell,stroke);
+      else body+=rect(101,8,38,12,4,shell,stroke);
+      body+=rect(83,y,74,43*scale,5,shell,stroke)+rect(92,y+5,56,30*scale,8,'#242b30','#10171b')
+        +lens(119,y+18*scale,11*scale)+lampCircle(103,y+15*scale,3.4)+lampCircle(136,y+15*scale,3.4)
+        +rect(87,y+43*scale,66,13*scale,2,'#252b30','#171d22')
+        +circle(120,y+73*scale,30*scale,dark,'#090e12')+rect(94,y+55*scale,52,41*scale,15,'#191f24','#0b1116')
+        +lens(110,y+67*scale,9*scale)+lens(130,y+84*scale,9*scale)
+        +lampCircle(130,y+66*scale,3.5)+lampCircle(109,y+84*scale,3.5);
+    } else if (m==='eufy_solocam_e30'||m==='eufy_solocam_e42'||m==='eufy_lte_s330'||m==='eufy_solocam_e50'||m.startsWith('eufy_cam_c37_')) {
+      const e42=m==='eufy_solocam_e42', e30=m==='eufy_solocam_e30'||e42, lte=m==='eufy_lte_s330', e50=m==='eufy_solocam_e50', c37=m.startsWith('eufy_cam_c37_');
+      const cy=c37?94:104;
+      // C37 uses a separate 3W panel: a static accessory adjacent to the
+      // camera, not an inferred attached/charging state. Other models have
+      // panel shown above; no dynamic pan/tilt, radar or radio drawn.
+      if(c37) body+=panel(43,13,46,76)+`<path d="M89 87q8 8 20 1" fill="none" stroke="#a6b2b6" stroke-width="1.4"/>`;
+      else body+=panel(e50?69:75,5,e50?102:90,33)+rect(116,38,8,6,2,shell,stroke);
+      const top=c37?25:44;
+      body+=rect(87,top,66,c37?42:35,6,shell,stroke)+speaker(120,top+13,17)+word(120,top+27)
+        +rect(92,top+(c37?39:32),56,10,3,c37||e30?shell:dark,c37||e30?stroke:'#141b20')
+        +circle(120,cy,30,c37||e30?shell:dark,c37||e30?stroke:'#10171b');
+      if(e30) body+=rect(e42?94:99,86,e42?52:42,44,12,'#1d2429','#0c1116')+lens(120,102,14)+circle(134,103,2,'#65777c')+(e42?lampRect(96,100,5,13,2)+lampRect(139,100,5,13,2):'');
+      else if(lte) body+=circle(120,cy,25,'#a4a9a7','#5b666b')+circle(120,cy,20,'#182027','#77868d')+lens(120,cy,14);
+      else if(e50) body+=rect(94,86,52,45,16,'#171e24','#0b1015')+lens(109,98,10)+lens(132,113,10)+circle(108,115,7,'#333b40','#171f24')+rect(96,104,3,9,1,'#d3d3c8','#7d888d')+rect(141,104,3,9,1,'#d3d3c8','#7d888d');
+      else body+=rect(93,cy-12,54,34,12,'#192126','#12191d')+circle(108,cy+4,10,'#252e30','#111619')+lampRect(119,cy,4,9,2)+lens(133,cy+4,10);
+    }
+    // State rings are dashboard state, not per-optic streams or physical LEDs.
+    // Large triple-lens cameras have compact concentric marks (no clipping).
+    const marks=lensPoints.map(([x,y,r])=>`<circle class="ec-detect" cx="${x}" cy="${y}" r="${r+2.5}" stroke-width="1.6"/><circle class="ec-wave" cx="${x}" cy="${y}" r="${r+2.5}" stroke-width="1.3" style="transform-origin:${x}px ${y}px"/><circle class="ec-live" cx="${x}" cy="${y}" r="${r+4}" stroke-width="1.6"/><path class="ec-privacy" d="M${x-r*.65} ${y-r*.65}l${r*1.3} ${r*1.3}" stroke-width="3"/>`).join('');
+    return `<svg class="rc ec ec-front ec-closure" viewBox="0 0 240 140" role="img"><defs><linearGradient id="ecx-shell" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${shellLight}"/><stop offset=".62" stop-color="${isBlack?'#353c40':isGreen?'#b8d6c0':'#e4e9e8'}"/><stop offset="1" stop-color="${shellDark}"/></linearGradient><linearGradient id="ecx-dark" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#424a50"/><stop offset="1" stop-color="#11181e"/></linearGradient><radialGradient id="ecx-optic" cx=".36" cy=".35" r=".8"><stop stop-color="#416581"/><stop offset=".45" stop-color="#182d43"/><stop offset="1" stop-color="#080f19"/></radialGradient></defs>${body}<g fill="none" stroke-linecap="round">${marks}<g class="ec-fault" transform="translate(220 18)"><circle r="10" fill="#252d36" stroke-width="2"/><path d="M-4-4l8 8m0-8-8 8" stroke-width="2"/></g><g class="ec-unknown" transform="translate(220 18)"><circle r="10" fill="#252d36" stroke-width="2"/><text text-anchor="middle" y="4" font-size="13" stroke="none" fill="#eeb64e">?</text></g></g></svg>`;
+  };
+  const ecModel = (m, view) => {
+    if (!ecHas(m)) return '';
+    if (EC_CLOSURE.has(m)) return ecClosureFront(m);
+    if (EC_LEGACY.has(m)) return ecLegacyFront(m);
+    if (EC_MODERN.has(m)) return ecModernFront(m);
+    if (EC_VIEWS.has(m) && view !== 'side') return ecFrontModel(m);
+    if (m === 'eufy_indoor_s350' || m === 'eufy_solocam_s340') return ecDualModel(m);
+    const solar = m === 'eufy_cam_s330', outdoor = solar || m === 'eufy_cam_s300', pan = m === 'eufy_indoor_e220';
+    const back = outdoor ? 83 : 120, cy = outdoor ? 74 : pan ? 61 : 49;
+    const lens = `<circle cx="${back}" cy="${cy}" r="17" fill="#141a22" stroke="#444d56" stroke-width="1.7"/><circle cx="${back}" cy="${cy}" r="12.4" fill="#111b28" stroke="#06080c" stroke-width="2"/><circle cx="${back}" cy="${cy}" r="8.5" fill="#243a52"/><circle cx="${back-3}" cy="${cy-3}" r="3" fill="#8faabf" opacity=".7"/>`;
+    const depth = solar ? 85 : 59;
+    const housing = outdoor ? `<path d="M48 42 ${48+depth} 17h65q10 0 11 10v60l-${depth} 28H59z" fill="url(#ec-side)" stroke="#7b8a92"/><path d="M48 42 ${48+depth} 17h65l-${depth} 25z" fill="#f6f7f5" stroke="#a6afb2"/>${solar ? '<path d="M63 38 137 20h52l-69 18z" fill="#263747" stroke="#536b80"/><path d="M81 34h60M99 29h59M118 24h57M151 20l-70 18m88-18-70 18" fill="none" stroke="#819aaa" stroke-width=".65"/>' : ''}<rect x="48" y="42" width="70" height="73" rx="17" fill="url(#ec-face)" stroke="#95a1a7"/><rect x="55" y="49" width="56" height="58" rx="10" fill="#252b31" stroke="#11171d"/><rect x="72" y="52" width="22" height="6" rx="2" fill="#b3b5ae" stroke="#717a80" stroke-width=".7"/>${lens}<circle cx="83" cy="99" r="5.4" fill="#42484b" stroke="#181e23"/><path d="M${116+depth-8} 92v24h18" stroke="#a6b1b6" stroke-width="9" fill="none" stroke-linecap="round"/><ellipse cx="${126+depth-8}" cy="119" rx="13" ry="7" fill="#d9dedc" stroke="#95a3ad"/>` : pan ? `<ellipse cx="120" cy="124" rx="42" ry="9" fill="#b9c2c9"/><path d="M81 91q-3 17 8 30h62q11-13 8-30Z" fill="#e2e6e5" stroke="#a1afb3"/><circle cx="120" cy="61" r="43" fill="#f0f2f1" stroke="#91a0a8"/><ellipse cx="120" cy="61" rx="29" ry="39" fill="#242a30" stroke="#38434a"/>${lens}<circle cx="120" cy="87" r="2" fill="#848d91"/>` : `<ellipse cx="120" cy="125" rx="39" ry="8" fill="#b7c0c3"/><path d="M111 81h18v39h-18z" fill="#dce1e0" stroke="#9ca7ab"/><rect x="85" y="19" width="70" height="76" rx="10" fill="#f0f2f0" stroke="#9ba9af"/><rect x="93" y="26" width="54" height="62" rx="7" fill="#282d33"/>${lens}<circle cx="120" cy="75" r="2" fill="#91999d"/>`;
+    return `<svg class="rc ec" viewBox="0 0 240 140" role="img"><defs><linearGradient id="ec-face" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#c5ced0"/></linearGradient><linearGradient id="ec-side"><stop stop-color="#dce1e2"/><stop offset="1" stop-color="#a2adb4"/></linearGradient></defs>${housing}<g class="ec-state" fill="none" stroke-linecap="round"><circle class="ec-detect" cx="${back}" cy="${cy}" r="22" stroke-width="2"/><circle class="ec-wave" cx="${back}" cy="${cy}" r="22" stroke-width="1.6" style="transform-origin:${back}px ${cy}px"/><circle class="ec-live" cx="${back}" cy="${cy}" r="25" stroke-width="2"/><path class="ec-privacy" d="M${back-12} ${cy-12}l24 24" stroke-width="4"/><g class="ec-fault" transform="translate(198 23)"><circle r="10" fill="#252d36" stroke-width="2"/><path d="M-4-4l8 8m0-8-8 8" stroke-width="2"/></g><g class="ec-unknown" transform="translate(198 23)"><circle r="10" fill="#252d36" stroke-width="2"/><text text-anchor="middle" y="4" font-size="13" stroke="none" fill="#eeb64e">?</text></g></g><text x="${outdoor?83:120}" y="${outdoor?110:pan?113:91}" text-anchor="middle" font-size="6" fill="#78858e">eufy</text></svg>`;
+  };
+  const EC_CSS = `
+.ec-detect,.ec-wave,.ec-live,.ec-privacy,.ec-fault,.ec-unknown,.ec-lamp{opacity:0;transition:opacity .25s}
+.ec-lamp{fill:#fff6d7}.lit:not(.offline):not(.unknown) .ec-lamp{opacity:1;filter:drop-shadow(0 0 5px #ffe5a0)}
+.ec-detect,.ec-wave{stroke:var(--dc)}.motion .ec-detect,.person .ec-detect,.animal .ec-detect,.vehicle .ec-detect,.hit .ec-detect{opacity:1}
+.motion .ec-wave,.person .ec-wave,.animal .ec-wave,.vehicle .ec-wave,.hit .ec-wave{animation:ecPulse 1.8s ease-out infinite}
+@keyframes ecPulse{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.33)}}
+.live .ec-live{opacity:1;stroke:#35a9f0}.recording .ec-live{opacity:1;stroke:#ff594e;animation:cmblink 1.8s ease infinite}
+.privacy .ec-privacy{opacity:1;stroke:#c1cbd1}.offline .ec-fault,.video_loss .ec-fault,.blinded .ec-fault,.siren .ec-fault{opacity:1;stroke:#f26a62}.unknown .ec-unknown{opacity:1;stroke:#eeb64e}.unknown .ec{filter:grayscale(.7)}
+.noanim .ec *, .noanim .ec{animation:none!important;transition:none!important}@media(prefers-reduced-motion:reduce){.ec *, .ec{animation:none!important;transition:none!important}}
+`;
+  const rcMains = (m) => (Object.hasOwn(RC_MODELS, m || '') && RC_MODELS[m][4] === true) || (ecHas(m) && EC_MODELS[m][1]);
   let rcSeq = 0; // every drawing gets its own ids
   const rcModel = (m, finish, view) => { const M = Object.hasOwn(RC_MODELS, m || '') && RC_MODELS[m]; return M ? (view === 'side' && M[3] ? M[3].side : M[2])(RC_FINISHES[M[1].includes(finish) ? finish : M[1][0]][1]).replaceAll('ID-', `rc${++rcSeq}-`) : ''; };
   const RC_CSS = `
@@ -1183,6 +1481,12 @@ ${[-27.5, 27.5].map((x) => rcC(x, 160.8, .9, 'fill="#000" stroke="#6a6c70" strok
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       this._c = { ...this.constructor.DEFAULTS, ...c };
+      const limited=ecLimited(c);
+      if(limited){
+        for(const k of Object.keys(this._c)){if((k.startsWith('entity_')&&!limited.includes(k))||k==='detections'||k==='indicators')delete this._c[k];}
+        for(const k of limited){const id=this._c[k], valid=k==='entity_camera'?/^camera\./:k==='entity_light'?/^light\./:/^(binary_sensor|sensor|event)\./;if(id&&!valid.test(String(id)))delete this._c[k];}
+      }
+
       // Home Assistant gives a wired Ring camera a battery sensor too, always unknown
       if (rcMains(c.model)) { delete this._c.entity_battery; delete this._c.entity_charging; }
       this._built = false;
@@ -1210,9 +1514,9 @@ ${[-27.5, 27.5].map((x) => rcC(x, 160.8, .9, 'fill="#000" stroke="#6a6c70" strok
       const drawing = !im.custom && this.constructor.DRAWING ? this.constructor.DRAWING(c).replace('<svg ', () => `<svg aria-label="${label}" `) : '';
       // les LED ne sont posées que sur la photo du NVR (leurs coordonnées sont celles de cette photo)
       const leds = this.constructor.HASLEDS && !im.custom && !drawing ? (LEDS[this.constructor.IMGKEY(c)] || []).map(([k, x, y, x2]) => `<i class="led ${k}${x2}" style="left:${x}%;top:${y}%"></i>`).join('') : '';
-      root.innerHTML = `<style>${CSS}${RC_CSS}</style><ha-card class="${this.constructor.CLS}">
+      root.innerHTML = `<style>${CSS}${RC_CSS}${EC_CSS}</style><ha-card class="${this.constructor.CLS}">
         <div class="head"><div class="title" id="cmtitle"></div><div class="badge" id="cmbadge"></div></div>
-        <div class="stage${drawing ? ' dr' : ''}${drawing && Object.hasOwn(RC_MODELS, c.model || '') ? ' rg' : ''}"><div class="glow"></div><div class="wave"></div><div class="wave w2"></div>
+        <div class="stage${drawing ? ' dr' : ''}${drawing && (Object.hasOwn(RC_MODELS, c.model || '') || ecHas(c.model)) ? ' rg' : ''}"><div class="glow"></div><div class="wave"></div><div class="wave w2"></div>
           <div class="ph">${drawing || `<img src="${esc(im.uri)}" alt="${label}">`}${leds}</div>${drawing && this.constructor.CLS === 'cam' && uvKey(c.model)[0] ? '<div id="cmsc"></div>' : ''}
           <div class="vf"></div><div class="rec"><i></i>REC</div><div class="lv"><i></i>LIVE</div><div class="marks"></div><div class="moon"><ha-icon icon="mdi:weather-night"></ha-icon></div>
           <div class="det"><ha-icon icon="mdi:motion-sensor" id="cmdi"></ha-icon><span id="cmdt"></span></div></div>${list(c.indicators).length ? '\n        <div class="ind"></div>' : ''}
@@ -1254,7 +1558,7 @@ ${[-27.5, 27.5].map((x) => rcC(x, 160.8, .9, 'fill="#000" stroke="#6a6c70" strok
     static get NAME() { return 'name_camera'; }
     static get CLS() { return 'cam'; }
     static IMGKEY(c) { return ['dome', 'bullet', 'turret', 'blink_mini2', 'blink_outdoor4'].includes(c.model) ? c.model : 'dome'; }
-    static DRAWING(c) { return uvModel(c.model, c.view) || rcModel(c.model, c.finish, c.view); }
+    static DRAWING(c) { return uvModel(c.model, c.view) || rcModel(c.model, c.finish, c.view) || ecModel(c.model, c.view); }
     static get TILES() { return [['motion', 'mdi:motion-sensor'], ['person', 'mdi:walk'], ['animal', 'mdi:paw'], ['vehicle', 'mdi:car'], ['recording', 'mdi:record-rec'], ['bitrate', 'mdi:chart-line'], ['sd', 'mdi:sd'], ['night', 'mdi:theme-light-dark'],
       ['light', 'mdi:lightbulb-outline'], ['siren', 'mdi:alarm-light-outline'], ['motion_detection', 'mdi:motion-sensor'], ['motion_warning', 'mdi:message-alert-outline'], ['battery', 'mdi:battery'], ['signal', 'mdi:wifi'], ['volume', 'mdi:volume-high'], ['last_activity', 'mdi:history'], ['last_recording', 'mdi:filmstrip']]; }
     static getConfigElement() { return document.createElement('appliance-camera-card-editor'); }
@@ -1262,7 +1566,7 @@ ${[-27.5, 27.5].map((x) => rcC(x, 160.8, .9, 'fill="#000" stroke="#6a6c70" strok
       const ids = Object.keys((hass && hass.states) || {});
       return { entity_camera: ids.find((i) => i.startsWith('camera.')) || '' };
     }
-    _main() { const c = this._c; return c.entity_camera || c.entity_person || c.entity_motion || c.entity_animal || c.entity_vehicle || list(c.detections)[0] || ''; }
+    _main() { const c = this._c; if(ecLightOnly(c))return c.entity_light||''; return c.entity_camera || c.entity_person || c.entity_motion || c.entity_animal || c.entity_vehicle || list(c.detections)[0] || ''; }
     // event entities: their state is the time of the last event, « on » for 30 s after it
     _eventLeft(id) { const s = this._st(id), t = /^event\./.test(id || '') && this._ok(s) ? 30 - (Date.now() - Date.parse(String(s.state))) / 1000 : NaN; return t > 0 && t < 90 ? t : 0; }
     _on(id) { return /^event\./.test(id || '') ? this._eventLeft(id) > 0 : super._on(id); }
@@ -1315,6 +1619,7 @@ ${[-27.5, 27.5].map((x) => rcC(x, 160.8, .9, 'fill="#000" stroke="#6a6c70" strok
     _tileClick(k) {
       const c = this._c, id = { light: c.entity_light, siren: c.entity_siren, motion_detection: c.entity_motion_detection, motion_warning: c.entity_motion_warning, battery: c.entity_battery, signal: c.entity_signal, volume: c.entity_volume, last_activity: c.entity_last_activity, last_recording: c.entity_last_recording, motion: c.entity_motion, person: c.entity_person, animal: c.entity_animal, vehicle: c.entity_vehicle, recording: c.entity_recording, bitrate: c.entity_bitrate, sd: c.entity_sd, night: c.entity_night }[k];
       // interrupteur jour / nuit : un clic bascule (switch / input_boolean), sinon fiche de l'entité
+      if (k === 'light' && id && ecLightOnly(c)) { this._more(id);return; }
       if (k === 'light' && id && this._hass) { this._hass.callService('homeassistant', 'toggle', { entity_id: id }); return; }
       if (k === 'night' && id && /^(switch|input_boolean)\./.test(id) && this._hass) { this._hass.callService('homeassistant', 'toggle', { entity_id: id }); return; }
       this._more(id);
@@ -1327,6 +1632,11 @@ ${[-27.5, 27.5].map((x) => rcC(x, 160.8, .9, 'fill="#000" stroke="#6a6c70" strok
       let online = !(ids.length + dets.length) || [...ids, ...dets].some((i) => this._ok(this._st(i)) || (/^event\./.test(i) && (this._st(i) || {}).state === 'unknown'));
       // « connecté » : binary_sensor de l'enregistreur / de l'intégration (off = hors ligne)
       const conn = c.entity_connected ? this._st(c.entity_connected) : null;
+      const eufy = !String(c.image || '').trim() && ecHas(c.model);
+      const ecIds = [...ids, ...dets, ...['connected','privacy','recording','live','light','siren','night'].map(k=>c['entity_'+k])].filter(Boolean);
+      const ecKnown = ecLightOnly(c)?['on','off'].includes(this._st(c.entity_light)?.state):ecIds.some(i => this._ok(this._st(i)) || (/^event\./.test(i) && (this._st(i)||{}).state === 'unknown'));
+      const unknown = eufy && !ecKnown && !ecIds.some(i => (this._st(i)||{}).state === 'unavailable');
+      if (eufy) online = ecKnown;
       if (conn && this._ok(conn) && !this._on(c.entity_connected)) online = false;
       const vloss = this._on(c.entity_video_loss), blind = this._on(c.entity_blinded);
       // détection : priorité personne > animal > véhicule > mouvement, les autres types selon l'ordre de DETS
@@ -1341,21 +1651,22 @@ ${[-27.5, 27.5].map((x) => rcC(x, 160.8, .9, 'fill="#000" stroke="#6a6c70" strok
       const priv = this._on(c.entity_privacy), set = (k) => { const s = this._st(list(c.indicators).find((i) => this._key(i) === k)); return this._ok(s) ? String(s.state) : ''; };
       const ledoff = set('status_light') === 'off', ir = set('infrared_mode');
       const nightS = this._st(c.entity_night), night = this._ok(nightS) && /^(on|night|nuit|true|ir|nachts?)$/i.test(String(nightS.state).trim());
-      const siren = online && this._on(c.entity_siren), lit = online && this._on(c.entity_light), ring = !String(c.image || '').trim() && Object.hasOwn(RC_MODELS, c.model || '');
-      const st = !online ? 'offline' : priv ? 'privacy' : vloss ? 'video_loss' : blind ? 'blinded' : siren ? 'siren' : det || 'idle';
-      const camSt = ring && cam ? String(cam.state) : '', live = online && !priv && (this._on(c.entity_live) || camSt === 'streaming');
-      const recS = this._st(c.entity_recording), recOn = c.entity_recording ? this._on(c.entity_recording) || (!!recS && String(recS.state) === 'recording') : ring ? camSt === 'recording' : set('recording_mode') !== 'never';
+      const siren = online && this._on(c.entity_siren), lit = online && (ecLightOnly(c)?this._st(c.entity_light)?.state==='on':this._on(c.entity_light)), ring = !String(c.image || '').trim() && Object.hasOwn(RC_MODELS, c.model || '');
+      const st = unknown ? 'unknown' : !online ? 'offline' : priv ? 'privacy' : vloss ? 'video_loss' : blind ? 'blinded' : siren ? 'siren' : det || 'idle';
+      const nativeSecurity = ring || eufy;
+      const camSt = nativeSecurity && cam ? String(cam.state) : '', live = online && !priv && (this._on(c.entity_live) || camSt === 'streaming');
+      const recS = this._st(c.entity_recording), recOn = c.entity_recording ? this._on(c.entity_recording) || (!!recS && String(recS.state) === 'recording') : nativeSecurity ? camSt === 'recording' : set('recording_mode') !== 'never';
       const lvS = this._st(c.entity_live), stt = online && !priv ? String((lvS && lvS.attributes && lvS.attributes.status) || '') : '', lvc = stt === 'activating' ? ' starting' : stt === 'failed' ? ' failed' : live ? ' live' : '';
       // PTZ turning: any state but "off" / "stopped" (a patrol select shows the name of the running patrol)
       const ptz = this._st(c.entity_ptz), turning = online && !priv && !vloss && this._ok(ptz) && !/^(off|false|no|0|idle|stop(ped)?|none|still|home|)$/i.test(String(ptz.state).trim());
       // gauges on the picture: every state of these entities has its own look
-      const mk = window.applianceMarks(r.querySelector('.marks'), this._hass, [['link', !ring || online && this._ok(cam) ? '' : c.entity_camera || ids[0]], ['motion', ring ? c.entity_motion : ''], ['live', c.entity_live], ['lamp', c.entity_light], ['siren', c.entity_siren], ['battery', c.entity_battery, { low: Number(c.battery_low ?? 20), charging: this._on(c.entity_charging) }], ['wifi', c.entity_signal], ['volume', c.entity_volume], ['detect', c.entity_motion_detection], ['voice', c.entity_motion_warning], ['clock', c.entity_last_activity], ['film', c.entity_last_recording], ['play', c.entity_event_stream]]);
+      const mk = window.applianceMarks(r.querySelector('.marks'), this._hass, [['link', !nativeSecurity || online && this._ok(cam) ? '' : c.entity_camera || ids[0]], ['motion', nativeSecurity ? c.entity_motion : ''], ['live', c.entity_live], ['lamp', c.entity_light], ['siren', c.entity_siren], ['battery', c.entity_battery, { low: Number(c.battery_low ?? 20), charging: this._on(c.entity_charging) }], ['wifi', c.entity_signal], ['volume', c.entity_volume], ['detect', c.entity_motion_detection], ['voice', c.entity_motion_warning], ['clock', c.entity_last_activity], ['film', c.entity_last_recording], ['play', c.entity_event_stream]]);
       const bS = this._st(c.entity_battery), bat = mk.battery ? mk.battery.value : NaN, lowBat = mk.battery && mk.battery.low, wCat = mk.wifi && mk.wifi.level, wN = this._num(c.entity_signal);
-      card.className = `cam ${st}${recOn ? '' : ' norec'}${night ? ' night' : ''}${lit ? ' lit' : ''}${siren && st === 'siren' ? ' ring-siren' : ''}${siren && st === 'siren' && det ? ' seen' : ''}${turning ? ' ptz' : ''}${lvc}${ring && online && !priv && recOn ? ' recording' : ''}${ledoff ? ' ledoff' : ''}${ir === 'on' ? ' ir-on' : /^(off|.*filter_only)$/.test(ir) ? ' ir-off' : ''}${set('color_night_vision') === 'on' ? ' cnv' : ''}${st === det && det ? ` hit${heard(det) ? ' heard' : ''}${DETS[det][2] === 'A' ? ' alarm' : ''}` : ''}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}`;
+      card.className = `cam ${st}${recOn && (!eufy || online && !priv) ? '' : ' norec'}${night ? ' night' : ''}${lit ? ' lit' : ''}${siren && st === 'siren' ? ' ring-siren' : ''}${siren && st === 'siren' && det ? ' seen' : ''}${turning ? ' ptz' : ''}${lvc}${nativeSecurity && online && !priv && recOn ? ' recording' : ''}${ledoff ? ' ledoff' : ''}${ir === 'on' ? ' ir-on' : /^(off|.*filter_only)$/.test(ir) ? ' ir-off' : ''}${set('color_night_vision') === 'on' ? ' cnv' : ''}${st === det && det ? ` hit${heard(det) ? ' heard' : ''}${DETS[det][2] === 'A' ? ' alarm' : ''}` : ''}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}`;
       card.style.setProperty('--dc', st === 'privacy' ? '#5f6b77' : siren && st === 'siren' ? '#ff3b30' : (DETS[det] || DETS.motion)[0]);
       card.style.setProperty('--lc', (DETS[det] || DETS.motion)[0]);
       r.getElementById('cmtitle').textContent = c.name || this._t('name_camera');
-      const badge = r.getElementById('cmbadge'); badge.textContent = this._t(st); badge.style.display = c.show_status === false ? 'none' : '';
+      const badge = r.getElementById('cmbadge'); badge.textContent = ecLightOnly(c)&&st==='idle'?this._t('light')+': '+this._t(lit?'on':'off'):this._t(st); badge.style.display = c.show_status === false ? 'none' : '';
       if (st === 'privacy') { r.getElementById('cmdi').setAttribute('icon', 'mdi:eye-off'); r.getElementById('cmdt').textContent = this._t('privacy'); }
       else if (st === 'siren' && siren) { r.getElementById('cmdi').setAttribute('icon', 'mdi:alarm-light'); r.getElementById('cmdt').textContent = this._t('siren'); }
       else if (det) { r.getElementById('cmdi').setAttribute('icon', DETS[det][1]); r.getElementById('cmdt').textContent = this._t(det); }
@@ -1365,7 +1676,7 @@ ${[-27.5, 27.5].map((x) => rcC(x, 160.8, .9, 'fill="#000" stroke="#6a6c70" strok
       this._indicators();
       if (r.getElementById('cmsc')) this._scene(st === det && det ? all : [], online);
       const dv = (k, id) => [id, this._ok(this._st(id)) ? (this._on(id) ? this._t('detected') : this._t('clear')) : '--', '', this._on(id) ? 'on' : '', `show_${k}`];
-      const onOff = (k, cls) => { const id = c['entity_' + k], on = this._on(id); return [id, this._ok(this._st(id)) ? this._t(on ? 'on' : 'off') : '--', '', on ? cls : '', `show_${k}`]; };
+      const onOff = (k, cls) => { const id = c['entity_' + k], exact=k==='light'&&ecLightOnly(c), state=this._st(id)?.state, on = exact?state==='on':this._on(id), known=exact?['on','off'].includes(state):this._ok(this._st(id)); return [id, known ? this._t(on ? 'on' : 'off') : '--', '', on ? cls : '', `show_${k}`]; };
       const sdn = this._num(c.entity_sd);
       this._fillTiles({
         motion: dv('motion', c.entity_motion), person: dv('person', c.entity_person), animal: dv('animal', c.entity_animal), vehicle: dv('vehicle', c.entity_vehicle),
@@ -1509,7 +1820,7 @@ ${[-27.5, 27.5].map((x) => rcC(x, 160.8, .9, 'fill="#000" stroke="#6a6c70" strok
     _draw() {
       if (!this._form) {
         this._form = document.createElement('ha-form');
-        this._form.addEventListener('value-changed', (e) => { this._c = { ...e.detail.value }; if (this._c.finish && !(RC_MODELS[this._c.model] || [])[1]?.includes(this._c.finish)) delete this._c.finish; if (this._c.view && !(RC_MODELS[this._c.model] || [])[3] && !(uvKey(this._c.model)[0] || [])[3]) delete this._c.view; this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true })); });
+        this._form.addEventListener('value-changed', (e) => { this._c = { ...e.detail.value }; if (this._c.finish && !(RC_MODELS[this._c.model] || [])[1]?.includes(this._c.finish)) delete this._c.finish; if (this._c.view && !(RC_MODELS[this._c.model] || [])[3] && !(uvKey(this._c.model)[0] || [])[3] && !EC_VIEWS.has(this._c.model)) delete this._c.view; this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true })); });
         this.appendChild(this._form);
       }
       this._form.hass = this._hass; this._form.data = { ...this._c };
@@ -1534,15 +1845,15 @@ ${[-27.5, 27.5].map((x) => rcC(x, 160.8, .9, 'fill="#000" stroke="#6a6c70" strok
   }
   const ent = (name, domain) => ({ name, selector: { entity: domain ? { domain } : {} } });
   class ApplianceCameraCardEditor extends EditorBase {
-    top() { return [{ name: 'model', default: 'dome', selector: { select: { mode: 'dropdown', options: [{ value: 'dome', label: 'Dome' }, { value: 'bullet', label: 'Bullet' }, { value: 'turret', label: 'Turret' }, { value: 'blink_mini2', label: 'Blink Mini 2' }, { value: 'blink_outdoor4', label: 'Blink Outdoor 4' }, ...Object.entries(UV_MODELS).flatMap(([k, [label, , only]]) => (only ? [{ value: k, label }] : [{ value: k, label: `${label} (white)` }, { value: `${k}_black`, label: `${label} (black)` }])), ...Object.entries(RC_MODELS).map(([value, [label]]) => ({ value, label }))] } } }, ...this.finish(), ...this.view()]; }
+    top() { return [{ name: 'model', default: 'dome', selector: { select: { mode: 'dropdown', options: [{ value: 'dome', label: 'Dome' }, { value: 'bullet', label: 'Bullet' }, { value: 'turret', label: 'Turret' }, { value: 'blink_mini2', label: 'Blink Mini 2' }, { value: 'blink_outdoor4', label: 'Blink Outdoor 4' }, ...Object.entries(UV_MODELS).flatMap(([k, [label, , only]]) => (only ? [{ value: k, label }] : [{ value: k, label: `${label} (white)` }, { value: `${k}_black`, label: `${label} (black)` }])), ...Object.entries(RC_MODELS).map(([value, [label]]) => ({ value, label })), ...Object.entries(EC_MODELS).map(([value, [label]]) => ({ value, label }))] } } }, ...this.finish(), ...this.view()]; }
     // front / side where the selected model actually has both drawings
-    view() { const ring = Object.hasOwn(RC_MODELS, this._c.model || '') ? RC_MODELS[this._c.model] : null, other = (uvKey(this._c.model)[0] || [])[3] || (ring && ring[3]); return other ? [{ name: 'view', default: other.front ? 'side' : 'front', selector: { select: { mode: 'dropdown', options: [{ value: 'front', label: 'Vue de face / Front view' }, { value: 'side', label: 'Vue de côté / Side view' }] } } }] : []; }
+    view() { if (EC_VIEWS.has(this._c.model)) return [{ name: 'view', default: 'front', selector: { select: { mode: 'dropdown', options: [{value:'front',label:'Vue de face / Front view'},{value:'side',label:'Vue oblique / Angled view'}] } } }]; const ring = Object.hasOwn(RC_MODELS, this._c.model || '') ? RC_MODELS[this._c.model] : null, other = (uvKey(this._c.model)[0] || [])[3] || (ring && ring[3]); return other ? [{ name: 'view', default: other.front ? 'side' : 'front', selector: { select: { mode: 'dropdown', options: [{ value: 'front', label: 'Vue de face / Front view' }, { value: 'side', label: 'Vue de côté / Side view' }] } } }] : []; }
     // finishes of the chosen Ring model only; UniFi finish is encoded in its model key
     finish() { const f = Object.hasOwn(RC_MODELS, this._c.model || '') ? RC_MODELS[this._c.model][1] : []; return f.length > 1 ? [{ name: 'finish', default: f[0], selector: { select: { mode: 'dropdown', options: f.map((value) => ({ value, label: RC_FINISHES[value][0] })) } } }] : []; }
-    entities() { return [ent('entity_camera', ['camera']), ent('entity_motion', ['binary_sensor', 'event', 'sensor', 'switch']), ent('entity_person', ['binary_sensor', 'sensor', 'switch']), ent('entity_animal', ['binary_sensor', 'sensor', 'switch']), ent('entity_vehicle', ['binary_sensor', 'sensor', 'switch']), { name: 'detections', selector: { entity: { domain: ['binary_sensor', 'event'], multiple: true } } }, ent('entity_privacy', ['switch', 'binary_sensor', 'input_boolean']), { name: 'indicators', selector: { entity: { domain: ['switch', 'binary_sensor', 'select', 'sensor', 'media_player'], multiple: true } } }, ent('entity_recording', ['binary_sensor', 'camera', 'sensor', 'switch']), ent('entity_connected', ['binary_sensor']), ent('entity_video_loss', ['binary_sensor']), ent('entity_blinded', ['binary_sensor']), ent('entity_bitrate', 'sensor'), ent('entity_sd', 'sensor'), ent('entity_night', ['switch', 'input_boolean', 'binary_sensor', 'select', 'sensor']), ent('entity_ptz', ['binary_sensor', 'select', 'sensor', 'switch', 'input_boolean']), { name: 'sd_low', default: 10, selector: { number: { min: 0, max: 100, step: 1, mode: 'box', unit_of_measurement: '%' } } },
+    entities() { const limited=ecLimited(this._c);if(limited)return limited.map(k=>ent(k,k==='entity_camera'?['camera']:k==='entity_light'?['light']:['binary_sensor','event','sensor'])); return [ent('entity_camera', ['camera']), ent('entity_motion', ['binary_sensor', 'event', 'sensor', 'switch']), ent('entity_person', ['binary_sensor', 'sensor', 'switch']), ent('entity_animal', ['binary_sensor', 'sensor', 'switch']), ent('entity_vehicle', ['binary_sensor', 'sensor', 'switch']), { name: 'detections', selector: { entity: { domain: ['binary_sensor', 'event'], multiple: true } } }, ent('entity_privacy', ['switch', 'binary_sensor', 'input_boolean']), { name: 'indicators', selector: { entity: { domain: ['switch', 'binary_sensor', 'select', 'sensor', 'media_player'], multiple: true } } }, ent('entity_recording', ['binary_sensor', 'camera', 'sensor', 'switch']), ent('entity_connected', ['binary_sensor']), ent('entity_video_loss', ['binary_sensor']), ent('entity_blinded', ['binary_sensor']), ent('entity_bitrate', 'sensor'), ent('entity_sd', 'sensor'), ent('entity_night', ['switch', 'input_boolean', 'binary_sensor', 'select', 'sensor']), ent('entity_ptz', ['binary_sensor', 'select', 'sensor', 'switch', 'input_boolean']), { name: 'sd_low', default: 10, selector: { number: { min: 0, max: 100, step: 1, mode: 'box', unit_of_measurement: '%' } } },
       ent('entity_live', ['binary_sensor', 'switch']), ent('entity_light', ['light', 'switch', 'input_boolean']), ent('entity_siren', ['siren', 'switch', 'binary_sensor']), ent('entity_motion_detection', ['switch', 'binary_sensor']), ent('entity_motion_warning', ['switch', 'binary_sensor']), ent('entity_event_stream', ['switch', 'binary_sensor']), ...(rcMains(this._c.model) ? [] : [ent('entity_battery', ['sensor', 'binary_sensor']), ent('entity_charging', ['binary_sensor', 'sensor']), { name: 'battery_low', default: 20, selector: { number: { min: 1, max: 50, step: 1, mode: 'box', unit_of_measurement: '%' } } }]),
       ent('entity_signal', 'sensor'), ent('entity_volume', ['number', 'sensor']), ent('entity_last_activity', 'sensor'), ent('entity_last_recording', 'sensor')]; }
-    flags() { return ['show_motion', 'show_person', 'show_animal', 'show_vehicle', 'show_recording', 'show_bitrate', 'show_sd', 'show_night', 'show_light', 'show_siren', 'show_motion_detection', 'show_motion_warning', ...(rcMains(this._c.model) ? [] : ['show_battery']), 'show_signal', 'show_volume', 'show_last_activity', 'show_last_recording']; }
+    flags() { const limited=ecLimited(this._c); if(limited)return limited.filter(k=>k!=='entity_camera').map(k=>'show_'+k.slice(7)); return ['show_motion', 'show_person', 'show_animal', 'show_vehicle', 'show_recording', 'show_bitrate', 'show_sd', 'show_night', 'show_light', 'show_siren', 'show_motion_detection', 'show_motion_warning', ...(rcMains(this._c.model) ? [] : ['show_battery']), 'show_signal', 'show_volume', 'show_last_activity', 'show_last_recording']; }
   }
   class ApplianceNvrCardEditor extends EditorBase {
     labelKey(n) { return n === 'model' ? 'nvr_model' : n; }

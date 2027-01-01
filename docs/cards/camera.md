@@ -328,3 +328,73 @@ indicators:
 ```
 
 [← All cards](../../README.md#the-cards)
+
+## eufy Security cameras
+
+![Six eufy camera models with simulated Home Assistant states](../eufy-camera-states.gif)
+
+![Five more eufy battery cameras with simulated Home Assistant states](../eufy-camera-legacy-states.gif)
+
+![Six modern eufy camera appearances and genuine lamp states](../eufy-camera-modern-states.gif)
+
+The existing camera card includes a source-verified selection of eufy cameras. Choose these exact model keys and explicitly map your camera's available Home Assistant entities. These are hand-drawn housings, not live camera thumbnails; the coloured rings, crossed lens, and status symbols are dashboard indicators, not claims about the hardware LED colours or actual shutter position.
+
+| `model` | Product / hardware | Verified appearance | Power |
+|---|---|---|---|
+| `eufy_cam_s330` | eufyCam S330 / eufyCam 3 (T8160) | White enclosure, black front and integral solar panel | Rechargeable battery/solar |
+| `eufy_cam_s300` | eufyCam S300 / eufyCam 3C (T8161) | White enclosure, dark front, no integral solar panel | Rechargeable battery |
+| `eufy_indoor_e220` | Indoor Cam E220 (T8410) | White rounded pan-and-tilt housing, dark lens panel | USB mains |
+| `eufy_indoor_c120` | Indoor Cam C120 / Solo IndoorCam C24 (T8400) | White fixed-camera housing and pedestal, dark lens panel | USB mains |
+| `eufy_indoor_s350` | Indoor Cam S350 (T8416) | White rounded rectangular head, two lenses and metallic side pivot | USB mains |
+| `eufy_solocam_s340` | SoloCam S340 (T8170) | White upper housing, black dual-lens lower PTZ head, external solar panel | Rechargeable battery/solar |
+| `eufy_cam_2` | eufyCam S211 / 2 (T8114) | White case and square rounded dark front | Rechargeable battery |
+| `eufy_cam_2_pro` | eufyCam S221 / 2 Pro (T8140) | Same external shape as eufyCam 2 | Rechargeable battery |
+| `eufy_cam_2c` | eufyCam S210 / 2C (T8113) | White case, dark upright face, fixed light element | Rechargeable battery |
+| `eufy_cam_2c_pro` | eufyCam S220 / 2C Pro (T8142) | Same external shape as eufyCam 2C | Rechargeable battery |
+| `eufy_cam_s3_pro` | eufyCam S3 Pro (T8162) | White case, dark front with dual lights and solar top | Rechargeable battery/solar |
+| `eufy_indoor_e30` | Indoor Cam E30 (T8417), white | Rounded head, dark panel and spotlight | USB mains |
+| `eufy_indoor_e30_black` | Indoor Cam E30 (T8417), black | Same case in genuine OEM black finish | USB mains |
+| `eufy_indoor_c210` | Indoor Cam C210 (T8419) | White rounded head and dark lens panel | USB mains |
+| `eufy_solocam_s220` | SoloCam S220 (T8134) | White wide case and dark front | Rechargeable battery/solar |
+| `eufy_solocam_s230` | SoloCam S230 / S40 (T8124) | White solar-top case and dark front | Rechargeable battery/solar |
+| `eufy_floodlight_e340` | Floodlight Cam E340 (T8425) | White dual-panel, black dual-lens head | Mains |
+
+
+| `eufy_cam_e330` | eufyCam E330 Professional T8600 | Round white wired bullet, black central optic and upper light | Mains |
+| `eufy_solocam_e30` | SoloCam E30 T8171 | White PTZ, single dark lower lens, solar panel | Battery/solar |
+| `eufy_cam_s4` | eufyCam S4 T8172 | White fixed upper lens and dual lower optics, detachable solar | Battery/solar |
+| `eufy_poe_s4` | PoE Bullet-PTZ Cam S4 T8E00 | White upper fixed lens and dual lower optics, no battery | PoE |
+| `eufy_outdoor_e210`, `eufy_outdoor_e220` | Outdoor Cam E210 T8442, E220 T8441 | White magnetic rounded camera, single optic | Mains |
+| `eufy_floodlight_s330` | Floodlight Cam S330 T8423 | Three white floodlight panels and single black dome | Mains |
+| `eufy_wall_s100` | Wired Wall Light Cam S100 T84A1 | Vertical black body, frosted white upper/lower lamp | Mains |
+| `eufy_indoor_c220` | Indoor Cam C220 T8W11 | White ball and tapered base, one lens | USB mains |
+| `eufy_wired_c31_white`, `eufy_wired_c31_black`, `eufy_wired_c31_green` | Wired Cam C31 T817L | Three OEM finishes; one camera optic and distinct second element, side antennas | USB mains |
+| `eufy_lte_s330` | 4G LTE Cam S330 T86P2 | Single dark PTZ lens, white top and solar panel; motion-only verified | Battery/solar |
+| `eufy_solocam_e50` | SoloCam E50 T8180 | Two diagonal lenses, white body/solar, verified person and battery only | Battery/solar |
+| `eufy_wall_s120` | Solar Wall Light S120 T81A0 | Wide black housing, top panel, lower white lamp | Battery/solar |
+| `eufy_floodlight_e30` | Floodlight Cam E30 T8426 | Two rectangular panels, single dark lens within white head | Mains |
+| `eufy_wall_s4` | Wall Light Cam S4 T86C1 | White broad panel, black top solar and lower optic | Battery/solar |
+| `eufy_cam_c37_2k`, `eufy_cam_c37_4k` | C37 2K T814X321, 4K T814X32S | Same OEM white single-lens/PIR housing and external solar accessory | Battery/solar |
+| `eufy_cam_e40` | eufyCam E40 T8144 | White solar-top rounded case, central lens | Battery/solar |
+| `eufy_cam_original` | eufyCam T8111 | White compact bullet, black inset lens and lower PIR | Battery |
+| `eufy_window_e10` | Window Camera E10 T8404 | Black rounded-square anti-reflection face on white rim | USB mains |
+| `eufy_solocam_e42` | SoloCam E42 T8173 | White PTZ, single lens, two side lights, solar panel | Battery/solar |
+| `eufy_floodlight_e221`, `eufy_floodlight_original` | Floodlight E221 T8424, original T8420 | Matched white rounded twin lamps, vertical fixed lens and lower PIR | Mains |
+| `eufy_cam_c35_white`, `eufy_cam_c35_black`, `eufy_cam_c35_green` | C35 T8110 (historical/manual only) | Three verified OEM finishes; single lens, central light, lower PIR | Battery |
+| `eufy_floodlight_e_2k` | Floodlight Cam E 2K T8422 (historical/manual only) | White round floodlight cans, fixed optic and lower PIR | Mains |
+| `eufy_poe_e40` | PoE E40 T8P00 (NVR route) | White bullet, black ribbed face, central optic | PoE |
+| `eufy_poe_e41` | PoE E41 T8P10 (partial/manual) | White turret, black rounded-square face | PoE |
+| `eufy_solocam_l40` | SoloCam L40 T8123 (historical motion/person only) | White rounded translucent frame, central dark face | Battery |
+| `eufy_solocam_e20` | SoloCam E20 T8130 (historical/manual) | White rounded square front, dark face | Battery |
+| `eufy_tracklight_s1_white` | TrackLight S1 T8L60 white, HA light-only | White upper radar housing and asymmetric lower head | Battery/solar |
+| `eufy_tracklight_s1_black` | TrackLight S1 T8L60 black, HA light-only | Black upper radar housing and asymmetric lower head | Battery/solar |
+
+All models default to a straight-on front view. [Optional angled views gallery](../eufy-camera-angle.gif). S330/S300/S350/S340 additionally support `view: side` (optional angled illustration), with the same reported-state overlays. E220, C120, eufyCam 2/2 Pro/2C/2C Pro and S3 Pro are front-only, as are Indoor E30/C210, SoloCam S220/S230 and Floodlight E340. The E30 has explicit white and black keys, both from OEM product imagery. No separate unverified colour combinations are offered. The community [eufy_security](https://github.com/fuatakgun/eufy_security) integration and [client hardware support list](https://github.com/bropat/eufy-security-client/blob/master/docs/supported_devices.md) identify most of these exact model IDs (T8142 is instead documented by OEM and the newer community [ha-eufy-cam](https://github.com/keesmod/ha-eufy-cam/blob/main/docs/COMPATIBILITY.md) hardware ledger); available entities and P2P/RTSP streaming depend on firmware, integration and configuration. E220/C120 additionally have OEM-documented HomeKit and NAS/RTSP support, which is not evidence that HomeKit exposes every security feature. No physical device was tested. See [source ledger](../eufy-range-sources.md) and [current catalogue closure ledger](../eufy-camera-closure.md) for exact hardware routes and held models. Every additional model is a straight front; no new angles are required. T8410C uses the existing Indoor E220 artwork with manually verified entities. The C35 three OEM finishes and original T8422 are separate historical/manual options only, not current integration support.
+
+Map `entity_motion`, `entity_person`, `entity_animal`, `detections`, `entity_night`, `entity_privacy`, `entity_recording`, `entity_live`, `entity_battery`, or other existing camera entities only where your setup actually reports them. Idle has no implied recording; a known recording or live state shows its own status, and motion/person events illuminate the lens indicator. Unknown and unavailable show distinct status signs. `animations: false` and reduced motion stop continuous transitions; no model introduces commands or changes the existing manual image option. A solar panel on the S330 drawing is fixed: no solar production or charging is inferred from it. The pan/tilt drawings do not simulate PTZ motion from detection alone. Indoor E30, SoloCam S230, and Floodlight E340 show lamp overlays only for explicitly mapped actual entity_light on-state, not motion detection; they are schematic, not claims about physical LED colour/position. Both lenses on dual models receive the same schematic state overlay, not separate inferred tracking or lens telemetry.
+
+- [29 additional Eufy front appearances (1–15)](../eufy-camera-closure-1.gif) · [16–29](../eufy-camera-closure-2.gif). Actual rendered card states, simulated mapped entities only; see exact compatibility and historical/manual scope in [source ledger](../eufy-camera-closure.md).
+
+The six additional manual/limited native options intentionally restrict their entity fields: E40/E41/E20 only an actual **camera** entity (E41 and E20 partial/historical; no stream guarantee); L40 only actual motion/person (historical; no camera); TrackLight S1 both finishes only a real mapped **light** entity. For TrackLight the badge reports Light On/Off, Unknown or Offline and a generic dashboard light cue, never camera monitoring, live, recording, PTZ, detections or battery state. No implicit light service toggle is provided. A user-supplied explicit custom image retains original manual camera configuration behavior. These choices are not automatically detected by model/SKU, and exact physical HA compatibility remains model/firmware/route dependent. See [evidence ledger](../eufy-camera-closure.md).
+
+<p align="center"><img src="../eufy-camera-limited-states.gif" width="850" alt="Actual Home Assistant card renders: six additional eufy fronts using only reported camera, detection or light entities"></p>

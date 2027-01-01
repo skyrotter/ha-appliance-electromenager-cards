@@ -667,7 +667,45 @@ ha-card.uv.hit,ha-card.uv.ringing,ha-card.uv.person,ha-card.uv.package,ha-card.u
     </g>
   </svg>`;
 
-  const mains = (m) => !!RINGS[m] && !RINGS[m].b; // wired Ring model: no battery
+  // eufy doorbell housings: OEM dark finish with dashboard state marks, not inferred hardware LED colours.
+  const ED_MODELS = {
+    eufy_doorbell_e340: { n: 'eufy Video Doorbell E340 (T8214)', w: 50, h: 138, dual: true, lights: true, battery: true, square:true },
+    eufy_doorbell_s330_battery: { n: 'eufy Video Doorbell S330 Battery (T8213)', w: 55, h: 165, dual: true, battery: true },
+    eufy_doorbell_s330_wired: { n: 'eufy Video Doorbell S330 Wired (T8203)', w: 50, h: 138, dual: true, battery: false },
+    eufy_doorbell_s220: { n: 'eufy Video Doorbell S220 (T8210)', w: 54, h: 140, dual: false, battery: true },
+    eufy_doorbell_c31: { n: 'eufy Video Doorbell C31 (T8223)', w: 52.8, h: 148, dual: false, battery: true, square: true },
+    eufy_doorbell_c30: { n: 'eufy Video Doorbell C30 (T8224)', w: 51.8, h: 146, dual: false, battery: true, square: true },
+    // C210 exact OEM frontal image proportions, not independently verified dimensions.
+    eufy_doorbell_c210: { n: 'eufy Video Doorbell C210 (T8222)', w: 1, h: 2.52, dual: false, battery: true, square: true, slim: true },
+    eufy_doorbell_2k_wired: { n: 'eufy Video Doorbell 2K Wired (T8200)', w: 43, h: 122, dual: false, battery: false, shape:'wired' },
+    eufy_doorbell_1080p_wired: { n: 'eufy Video Doorbell 1080p Wired (T8201)', w: 43, h: 122, dual: false, battery: false, shape:'wired' },
+    eufy_doorbell_slim: { n: 'eufy Video Doorbell Slim (T8220)', w: 45, h: 131, dual: false, battery: true, shape:'slim' },
+    eufy_doorbell_s4: { n: 'eufy Video Doorbell S4 (T8215)', w: 50.8, h: 167, dual: false, battery: true, shape:'panorama' },
+  };
+  const ED = (m) => Object.hasOwn(ED_MODELS, m || '') ? ED_MODELS[m] : null;
+  // Exact classic wired, battery Slim and S4 single panoramic front housings.
+  // All active markings are dashboard status, not inferred physical optical/LED settings.
+  const ED_SPECIAL_SVG=(label,d)=>{
+    const h=150,w=h*d.w/d.h,x=55-w/2,top=12,pan=d.shape==='panorama',slim=d.shape==='slim',cam=top+(pan?23:slim?40:31),btn=top+(pan?127:slim?120:116),r=pan?18.8:slim?14.8:15.1,br=pan?16.2:slim?17.5:18.4,rx=pan?w/2:slim?5:1.4;
+    return `<svg class="ed-bell" data-shape="${d.shape}" viewBox="0 0 110 180" role="img" aria-label="${esc(label)}"><defs><linearGradient id="ed-extra-shell"><stop stop-color="#4b5054"/><stop offset=".12" stop-color="#25292c"/><stop offset=".86" stop-color="#151a1d"/><stop offset="1" stop-color="#555d62"/></linearGradient><linearGradient id="ed-extra-front" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3c4145"/><stop offset=".46" stop-color="#23272a"/><stop offset="1" stop-color="#14191c"/></linearGradient><radialGradient id="ed-extra-glass" cx=".39" cy=".32"><stop stop-color="#465f75"/><stop offset=".45" stop-color="#182b3d"/><stop offset="1" stop-color="#050b11"/></radialGradient></defs><rect class="ed-special-case" x="${x}" y="${top}" width="${w}" height="${h}" rx="${rx}" fill="url(#ed-extra-shell)" stroke="#596169"/><rect x="${x+2.3}" y="${top+2.3}" width="${w-4.6}" height="${h-4.6}" rx="${pan?rx-2.3:slim?3.6:.9}" fill="url(#ed-extra-front)" stroke="#12171b"/>${slim?`<rect class="ed-slim-top" x="${x+4.5}" y="${top+5}" width="${w-9}" height="20" rx="4" fill="#22272b" stroke="#555b5d"/><path d="M${x+3} ${top+75}H${x+w-3}" stroke="#454c4f" stroke-width="1"/>`:pan?`<path d="M${x+2.5} ${top+65}H${x+w-2.5}" stroke="#373e42" stroke-width=".6"/>`:`<path class="ed-wired-gloss" d="M${x+3} ${top+4}H${x+w-4}L${x+3} ${top+72}Z" fill="#687178" opacity=".12"/><circle cx="55" cy="${top+8}" r="1.1" fill="#101518"/>`}<g class="ed-primary"><circle cx="55" cy="${cam}" r="${r+2.9}" fill="${pan?'#858b8e':'#15191c'}" stroke="${pan?'#b1b2b2':'#596166'}" stroke-width="1.1"/><circle cx="55" cy="${cam}" r="${r}" fill="url(#ed-extra-glass)" stroke="#080c10" stroke-width="1.7"/><circle cx="55" cy="${cam}" r="${pan?r*.27:r*.48}" fill="#111e2a" stroke="#293b48" stroke-width=".7"/><circle cx="${55-r*.24}" cy="${cam-r*.22}" r="${r*.16}" fill="#a0bed2" opacity=".65"/></g><circle cx="55" cy="${cam+r+7}" r="1.35" fill="#81888b"/><text x="55" y="${btn-31}" fill="#afb5b7" font-size="7.5" text-anchor="middle">eufy</text>${pan?'':`<text x="55" y="${btn-24}" fill="#90989d" font-size="3.9" text-anchor="middle">SECURITY</text>`}<circle class="ed-special-button" cx="55" cy="${btn}" r="${br}" fill="#171b1d" stroke="#666e72" stroke-width="1.3"/><circle cx="55" cy="${btn}" r="${br-2.1}" fill="#262b2e" stroke="#13171a" stroke-width=".8"/>${pan?`<path d="M50 ${btn+2}h10l-2-3v-3q-3-4-6 0v3z M54 ${btn+5}h2" fill="none" stroke="#9aa2a8" stroke-width="1.2"/>`:''}<g fill="none" stroke-linecap="round"><circle class="ed-ring" cx="55" cy="${btn}" r="${br+3}" stroke-width="2.5"/><circle class="ed-wave" cx="55" cy="${btn}" r="${br+3}" stroke-width="1.7" style="transform-origin:55px ${btn}px"/><circle class="ed-detected" cx="55" cy="${cam}" r="${r+4}" stroke-width="2"/><circle class="ed-watch" cx="55" cy="${cam}" r="${r+5.4}" stroke-width="2"/><path class="ed-privacy" d="M${55-r*.8} ${cam-r*.8}l${r*1.6} ${r*1.6}" stroke-width="4"/><g class="ed-offline" transform="translate(94 16)"><circle r="9" fill="#20252a" stroke-width="2"/><path d="M-4-4l8 8m0-8-8 8" stroke-width="2"/></g><g class="ed-unknown" transform="translate(94 16)"><circle r="9" fill="#20252a" stroke-width="2"/><text text-anchor="middle" y="4" fill="#eeb64e" stroke="none" font-size="12">?</text></g></g><circle class="bell-hit" cx="55" cy="${btn}" r="${br+4}" fill="transparent"/></svg>`;
+  };
+  const ED_SVG = (label, d) => {
+    if(d.shape)return ED_SPECIAL_SVG(label,d);
+    const h = 150, w = h*d.w/d.h, x=55-w/2, top=12, cam=top+(d.slim?38:26), btn=top+(d.slim?115:d.lights?105:d.dual?87:106), bottom=top+h-(d.lights?9:18);
+    const lens = (cy,r,cls) => `<g class="${cls}"><circle cx="55" cy="${cy}" r="${r+3}" fill="#15191e" stroke="#61656a" stroke-width="1"/><circle cx="55" cy="${cy}" r="${r}" fill="url(#ed-glass)" stroke="#050708" stroke-width="1.4"/><circle cx="55" cy="${cy}" r="${r*.48}" fill="#14263a"/><circle cx="${55-r*.25}" cy="${cy-r*.27}" r="${r*.17}" fill="#84a1bf" opacity=".8"/></g>`;
+    return `<svg class="ed-bell" viewBox="0 0 110 180" role="img" aria-label="${esc(label)}"><defs><linearGradient id="ed-case"><stop stop-color="#44494f"/><stop offset=".2" stop-color="#282c30"/><stop offset=".8" stop-color="#161a20"/><stop offset="1" stop-color="#666c70"/></linearGradient><linearGradient id="ed-front" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#24292d"/><stop offset=".48" stop-color="#131619"/><stop offset="1" stop-color="#32373c"/></linearGradient><radialGradient id="ed-glass"><stop stop-color="#35516d"/><stop offset=".5" stop-color="#202d3e"/><stop offset="1" stop-color="#0b121b"/></radialGradient></defs><rect x="${x}" y="${top}" width="${w}" height="${h}" rx="${d.square?1.2:d.lights?7:5}" fill="url(#ed-case)" stroke="#646c72"/><rect x="${x+3}" y="${top+3}" width="${w-6}" height="${h-6}" rx="${d.square?1:d.lights?5:3}" fill="url(#ed-front)" stroke="#111619"/>${lens(cam,d.lights||d.slim?14:12,'ed-primary')}${d.lights?`<path d="M${x+4} ${top+17}H${x+w-4}" stroke="#3a4045" stroke-width=".8"/>`:''}<circle cx="55" cy="${cam+19}" r="1.5" fill="#7f8b92"/><text x="55" y="${btn-19}" fill="#a6adb0" font-size="7" text-anchor="middle">eufy</text><circle cx="55" cy="${btn}" r="15" fill="#14191e" stroke="#5f686f" stroke-width="1.5"/><circle cx="55" cy="${btn}" r="12.5" fill="#23272c" stroke="#11151a"/>${d.square?'':`<path d="M50 ${btn+2}h10l-2-3v-3q-3-4-6 0v3z M54 ${btn+5}h2" fill="none" stroke="#8d979f" stroke-width="1.2"/>`}${d.dual?`<path d="M${x+4} ${bottom-11}h${w-8}v22h-${w-8}z" fill="#171b1f" stroke="#343b42"/>${lens(bottom,d.lights?6.3:8.5,'ed-package-lens')}${d.lights?`<circle cx="${55-17}" cy="${bottom}" r="3.5" fill="#b1b4aa" stroke="#41494b"/><circle cx="${55+17}" cy="${bottom}" r="3.5" fill="#b1b4aa" stroke="#41494b"/>`:''}`:''}<g fill="none" stroke-linecap="round"><circle class="ed-ring" cx="55" cy="${btn}" r="19" stroke-width="2.5"/><circle class="ed-wave" cx="55" cy="${btn}" r="19" stroke-width="1.7" style="transform-origin:55px ${btn}px"/><circle class="ed-detected" cx="55" cy="${cam}" r="18" stroke-width="2"/>${d.dual?`<circle class="ed-pkg" cx="55" cy="${bottom}" r="14" stroke-width="2"/>`:''}<circle class="ed-watch" cx="55" cy="${cam}" r="21" stroke-width="2"/><path class="ed-privacy" d="M43 ${cam-12}l24 24" stroke-width="4"/><g class="ed-offline" transform="translate(94 16)"><circle r="9" fill="#20252a" stroke-width="2"/><path d="M-4-4l8 8m0-8-8 8" stroke-width="2"/></g><g class="ed-unknown" transform="translate(94 16)"><circle r="9" fill="#20252a" stroke-width="2"/><text text-anchor="middle" y="4" fill="#eeb64e" stroke="none" font-size="12">?</text></g></g><circle class="bell-hit" cx="55" cy="${btn}" r="20" fill="transparent"/></svg>`;
+  };
+  const ED_CSS = `
+ha-card.unknown:has(.ed-bell){--db-c:#eeb64e}ha-card.privacy:has(.ed-bell){--db-c:#a1aab4}
+.ed-ring,.ed-wave,.ed-detected,.ed-pkg,.ed-watch,.ed-privacy,.ed-offline,.ed-unknown{opacity:0;transition:opacity .25s}
+.ringing .ed-ring{opacity:1;stroke:#38a9f4}.ringing .ed-wave{stroke:#38a9f4;animation:edPulse 1.6s ease-out infinite}
+@keyframes edPulse{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.5)}}
+.motion .ed-detected,.seen .ed-detected{opacity:1;stroke:#ffb246}.person .ed-detected,.who .ed-detected{opacity:1;stroke:#ff5252}.package .ed-pkg,.package .ed-detected,.ed-package .ed-pkg{opacity:1;stroke:#4fd3ca}
+.watch .ed-watch{opacity:1;stroke:#38a9f4}.recording .ed-watch{stroke:#ff5050;animation:dbblink 2s ease-in-out infinite}.privacy .ed-privacy{opacity:1;stroke:#cbd4dc}
+.unavailable .ed-offline{opacity:1;stroke:#f26a62}.unknown .ed-unknown{opacity:1;stroke:#eeb64e}.unknown .ed-bell,.unavailable .ed-bell{filter:grayscale(.8) brightness(.75)}
+.noanim .ed-bell *{animation:none!important;transition:none!important}@media(prefers-reduced-motion:reduce){.ed-bell *{animation:none!important;transition:none!important}}
+`;
+  const mains = (m) => (!!RINGS[m] && !RINGS[m].b) || (!!ED(m) && !ED(m).battery); // wired Ring model: no battery
   const TILES = [
     ['last_ring', 'mdi:bell-ring-outline', 'entity_last_ring', 'show_last_ring'],
     ['motion', 'mdi:motion-sensor', 'entity_motion', 'show_motion'],
@@ -712,7 +750,7 @@ ha-card.uv.hit,ha-card.uv.ringing,ha-card.uv.person,ha-card.uv.package,ha-card.u
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       this._c = {
         ring_duration: 30, battery_low: 20, confirm_unlock: true,
-        show_status: true, show_snapshot: true, show_controls: true, ...Object.fromEntries(TILES.map(([, , , o]) => [o, true])), ...c,
+        show_status: true, show_snapshot: true, show_controls: !ED(c.model), ...Object.fromEntries(TILES.map(([, , , o]) => [o, true])), ...c,
       };
       // Home Assistant gives a wired Ring doorbell a battery sensor too, always unknown
       if (mains(c.model)) { delete this._c.entity_battery; delete this._c.entity_charging; }
@@ -779,12 +817,12 @@ ha-card.uv.hit,ha-card.uv.ringing,ha-card.uv.person,ha-card.uv.package,ha-card.u
     _build() {
       const root = this._ensureRoot();
       const label = esc(this._c.name || this._t('name'));
-      const uv = UV_BELLS[this._c.model], ring = RINGS[this._c.model], part = PARTS[this._c.model];
+      const uv = UV_BELLS[this._c.model], ring = RINGS[this._c.model], part = PARTS[this._c.model], ed = ED(this._c.model);
       if (uv) { this._uv = UV_SVG(label, uv, this._c.finish); this._sc = this._mk = null; }
-      root.innerHTML = `<style>${CSS}${part ? PART_CSS : ''}</style><ha-card>
+      root.innerHTML = `<style>${CSS}${part ? PART_CSS : ''}${ed ? ED_CSS : ''}</style><ha-card>
         <div class="head"><div class="title" id="dbtitle"></div><div class="badge" id="dbbadge"></div></div>
-        <div class="stage${ring ? ' rs' : part ? ' rkp' : ''}" id="dbstage">
-          <div class="unit${uv ? ' uvp' : ''}" id="dbunit"${uv ? ` style="--vw:${n1(this._uv.w)}"` : ''}>${uv ? `${this._uv.svg}<svg class="sc" viewBox="0 0 ${n1(this._uv.w)} 175" aria-hidden="true" text-rendering="geometricPrecision"></svg>` : part ? RK.svg(this._c.name || this._t('name'), part, this._c.finish) : ring ? BELL(label, ring, this._c.finish) : UNIT_SVG(label)}</div>${uv || ring ? '<div class="marks"></div>' : ''}
+        <div class="stage${ring || ed ? ' rs' : part ? ' rkp' : ''}" id="dbstage">
+          <div class="unit${uv ? ' uvp' : ''}" id="dbunit"${uv ? ` style="--vw:${n1(this._uv.w)}"` : ''}>${uv ? `${this._uv.svg}<svg class="sc" viewBox="0 0 ${n1(this._uv.w)} 175" aria-hidden="true" text-rendering="geometricPrecision"></svg>` : part ? RK.svg(this._c.name || this._t('name'), part, this._c.finish) : ring ? BELL(label, ring, this._c.finish) : ed ? ED_SVG(label, ed) : UNIT_SVG(label)}</div>${uv || ring || ed ? '<div class="marks"></div>' : ''}
           <div class="viewport" id="dbvp">
             <img id="dbimg" alt="${label}" style="display:none">
             <div id="dbscene">${SCENE_SVG}</div>
@@ -953,8 +991,11 @@ ha-card.uv.hit,ha-card.uv.ringing,ha-card.uv.person,ha-card.uv.package,ha-card.u
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card;
       const ids = ['entity_camera', 'entity_image', 'entity_ring', 'entity_last_ring', 'entity_motion', 'entity_person', 'entity_package', 'entity_battery', 'entity_chime', 'entity_lock', ...(PARTS[c.model] ? ['entity_volume', 'entity_snooze', 'entity_unlock_event'] : [])].map((k) => c[k]).filter(Boolean);
-      const uv = UV_BELLS[c.model], dets = uv ? list(c.detections) : [];
-      const online = !(ids.length + dets.length) || ids.some((i) => this._ok(this._st(i)) || (/^(event|siren|button)\./.test(i) && (this._st(i) || {}).state === 'unknown')) || dets.some((i) => this._st(i) && this._st(i).state !== 'unavailable'); // an event that never fired is « unknown »
+      const uv = UV_BELLS[c.model], ed = ED(c.model), dets = uv ? list(c.detections) : [];
+      const edIds = [...ids, c.entity_recording, c.entity_privacy, c.entity_live].filter(Boolean);
+      const edKnown = edIds.some(i => this._ok(this._st(i)) || (/^event\./.test(i) && (this._st(i)||{}).state === 'unknown'));
+      const edUnknown = ed && !edKnown && !edIds.some(i => (this._st(i)||{}).state === 'unavailable');
+      const online = ed ? edKnown : !(ids.length + dets.length) || ids.some((i) => this._ok(this._st(i)) || (/^(event|siren|button)\./.test(i) && (this._st(i) || {}).state === 'unknown')) || dets.some((i) => this._st(i) && this._st(i).state !== 'unavailable'); // an event that never fired is « unknown »
       const ringTs = this._ringTimestamp();
       // entity_ring is an event: it alone rings; entity_last_ring may be a « last activity » sensor that also moves on motion
       const ringEv = /^event\./.test(c.entity_ring || '');
@@ -970,20 +1011,21 @@ ha-card.uv.hit,ha-card.uv.ringing,ha-card.uv.person,ha-card.uv.package,ha-card.u
       const dur = Number(c.ring_duration ?? 30), left = [c.entity_ring, c.entity_motion, c.entity_person, c.entity_package, ...dets].map((i) => dur - this._eventAge(i)).concat(recentRing ? dur - (Date.now() - ringTs) / 1000 : []).filter((n) => n > 0 && n <= dur + 60);
       clearTimeout(this._evT); this._evT = left.length ? setTimeout(() => { if (this.isConnected && this._hass) this._render(); }, Math.min(...left) * 1000 + 200) : 0;
       let all = uv && online ? this._found(ringing, person, pkg, motion, ic && ringEv ? icIds : dets) : [];
-      const priv = !!uv && online && this._on(c.entity_privacy);
+      const priv = (!!uv || !!ed) && online && this._on(c.entity_privacy);
       if (ic && online) { all = this._intercom(all, icIds, priv); ringing = all.includes('ringing'); }
-      const st = !online ? 'unavailable' : ic && onScreen(all[0] || '') ? all[0] : priv ? 'privacy' : uv ? all[0] || 'idle' : ringing ? 'ringing' : person ? 'person' : pkg ? 'package' : motion ? 'motion' : 'idle';
+      const st = edUnknown ? 'unknown' : !online ? 'unavailable' : ic && onScreen(all[0] || '') ? all[0] : priv ? 'privacy' : uv ? all[0] || 'idle' : ringing ? 'ringing' : person ? 'person' : pkg ? 'package' : motion ? 'motion' : 'idle';
 
       // Ring models: live view (the camera entity, or the live stream switch of ring-mqtt), gauges
       const camS = this._st(c.entity_camera), liveS = this._st(c.entity_live), stt = String((liveS && liveS.attributes && liveS.attributes.status) || '');
-      const watch = !RINGS[c.model] || !online ? '' : stt === 'activating' ? ' starting' : stt === 'failed' ? ' failed' : this._on(c.entity_live) || (camS && camS.state === 'streaming') ? ' watch' : camS && camS.state === 'recording' ? ' watch recording' : '';
-      const mk = RINGS[c.model] ? window.applianceMarks(r.querySelector('.marks'), this._hass, [['link', online && this._ok(camS) ? '' : c.entity_camera || ids[0]], ['bell', c.entity_ring], ['motion', c.entity_motion], ['live', c.entity_live], ['battery', c.entity_battery, { low: Number(c.battery_low) }], ['wifi', c.entity_signal], ['volume', c.entity_volume], ['chime', c.entity_chime], ['detect', c.entity_motion_detection], ['voice', c.entity_motion_warning], ['clock', c.entity_last_activity], ['film', c.entity_last_recording], ['play', c.entity_event_stream]]) : {};
+      const edRec = ed && c.entity_recording ? this._on(c.entity_recording) || (this._st(c.entity_recording)||{}).state === 'recording' : camS && camS.state === 'recording';
+      const watch = !(RINGS[c.model] || ed) || !online || (ed && priv) ? '' : ed && edRec ? ' watch recording' : stt === 'activating' ? ' starting' : stt === 'failed' ? ' failed' : this._on(c.entity_live) || (camS && camS.state === 'streaming') ? ' watch' : edRec ? ' watch recording' : '';
+      const mk = (RINGS[c.model] || ed) ? window.applianceMarks(r.querySelector('.marks'), this._hass, [['link', online && this._ok(camS) ? '' : c.entity_camera || ids[0]], ['bell', c.entity_ring], ['motion', c.entity_motion], ['live', c.entity_live], ['battery', c.entity_battery, { low: Number(c.battery_low) }], ['wifi', c.entity_signal], ['volume', c.entity_volume], ['chime', c.entity_chime], ['detect', c.entity_motion_detection], ['voice', c.entity_motion_warning], ['clock', c.entity_last_activity], ['film', c.entity_last_recording], ['play', c.entity_event_stream]]) : {};
       const bS = this._st(c.entity_battery), bBin = !!bS && /^binary_sensor\./.test(c.entity_battery), bat = !bBin ? this._num(c.entity_battery) : NaN;
       const lowBat = bBin ? this._on(c.entity_battery) : isFinite(bat) && bat < Number(c.battery_low);
       // Ring models: motion or a person stays visible on the camera while the button rings
-      const seen = RINGS[c.model] && ringing && (person || pkg || motion) ? ' seen' + (person ? ' who' : '') : '';
+      const seen = (RINGS[c.model] || ed) && !(ed && priv) && ringing && (person || pkg || motion) ? ' seen' + (person ? ' who' : '') : '';
       card.toggleAttribute('data-force-motion', c.animations === true);
-      card.className = `${st}${seen}${c.button_action && (c.button_action.action || c.button_action) !== 'none' ? ' bell-act' : ''}${night ? ' night' : ''}${lowBat ? ' lowbat' : ''}${watch}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}`;
+      card.className = `${st}${seen}${ed && pkg && !priv ? ' ed-package' : ''}${c.button_action && (c.button_action.action || c.button_action) !== 'none' ? ' bell-act' : ''}${night ? ' night' : ''}${lowBat ? ' lowbat' : ''}${watch}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}`;
       if (PARTS[c.model]) {
         const pt = PARTS[c.model], lk = this._st(c.entity_lock), cs = this._st(c.entity_chime), siren = /^siren\./.test(c.entity_chime || ''), snz = this._num(c.entity_snooze_minutes);
         const cls = { snoozed: this._on(c.entity_snooze), nightlight: this._on(c.entity_nightlight), haslock: !!(c.entity_lock || c.entity_unlock_event), opened: (lk && String(lk.state).toLowerCase() === 'unlocked') || this._on(c.entity_unlock_event) };
@@ -994,11 +1036,11 @@ ha-card.uv.hit,ha-card.uv.ringing,ha-card.uv.person,ha-card.uv.package,ha-card.u
 
       if (uv) this._scene(st, priv && !ic ? [] : all, online, night);
 
-      r.getElementById('dbtitle').textContent = c.name || (PARTS[c.model] ? 'Ring ' + PARTS[c.model].n : this._t('name'));
+      r.getElementById('dbtitle').textContent = c.name || (ed ? ed.n : PARTS[c.model] ? 'Ring ' + PARTS[c.model].n : this._t('name'));
       const badge = r.getElementById('dbbadge'); const who = uv ? this._who(st, icIds) : '', cam = uv && st === 'idle' ? String((this._st(c.entity_camera) || {}).state) : '', says = who ? `${who} · ${this._t(st)}` : this._t(lost(cam) ? cam : st.replace(/^lk_/, '')); // no « ready » while the camera itself does not answer
       badge.textContent = says; if (uv) badge.title = says; badge.style.display = c.show_status === false ? 'none' : '';
 
-      const showVp = c.show_snapshot !== false;
+      const showVp = c.show_snapshot !== false && (!ed || (online && !priv && !!this._snapUrl()));
       r.getElementById('dbvp').classList.toggle('hide', !showVp);
       r.getElementById('dbunit').classList.toggle('alone', !showVp);
       const url = showVp ? this._snapUrl() : '';
@@ -1007,7 +1049,7 @@ ha-card.uv.hit,ha-card.uv.ringing,ha-card.uv.person,ha-card.uv.package,ha-card.u
       else { img.style.display = 'none'; sc.style.display = ''; }
 
       r.getElementById('dblive').textContent = ringing ? 'RING' : 'LIVE';
-      const detIco = { ringing: 'mdi:bell-ring', person: 'mdi:walk', package: 'mdi:package-variant-closed', motion: 'mdi:motion-sensor', ...(uv ? { privacy: 'mdi:eye-off', ...Object.fromEntries(Object.entries(DETS).map(([k, v]) => [k, v[1]])) } : {}) }[st];
+      const detIco = { ringing: 'mdi:bell-ring', person: 'mdi:walk', package: 'mdi:package-variant-closed', motion: 'mdi:motion-sensor', ...((uv || ed) ? { privacy: 'mdi:eye-off', ...Object.fromEntries(Object.entries(DETS).map(([k, v]) => [k, v[1]])) } : {}) }[st];
       if (detIco) { r.getElementById('dbdi').setAttribute('icon', detIco); r.getElementById('dbdt').textContent = says; }
       const ago = this._fmtAgo(ringTs);
       const evAge = this._eventAge(c.entity_ring), ovAgo = !ringEv ? ago : isFinite(evAge) ? this._fmtAgo(Date.now() - evAge * 1000) : '--';
@@ -1086,7 +1128,7 @@ ha-card.uv.hit,ha-card.uv.ringing,ha-card.uv.person,ha-card.uv.package,ha-card.u
       this._form.hass = this._hass; this._form.data = { ...this._c };
       this._form.schema = [
         { name: 'name', selector: { text: {} } },
-        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: '', label: (T[window.applianceLang(T, this._c, this._hass)] || T.en).name || T.en.name }, ...Object.entries(UV_BELLS).map(([value, m]) => ({ value, label: m.n })), ...Object.entries(RINGS).map(([value, m]) => ({ value, label: 'Ring ' + m.n })), ...RK.models(PARTS)] } } },
+        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: '', label: (T[window.applianceLang(T, this._c, this._hass)] || T.en).name || T.en.name }, ...Object.entries(UV_BELLS).map(([value, m]) => ({ value, label: m.n })), ...Object.entries(RINGS).map(([value, m]) => ({ value, label: 'Ring ' + m.n })), ...RK.models(PARTS), ...Object.entries(ED_MODELS).map(([value,m])=>({value,label:m.n}))] } } },
         ...(uv && uv.f.length > 1 ? [{ name: 'finish', default: uv.f[0], selector: { select: { mode: 'dropdown', options: uv.f.map((value) => ({ value, label: UV_FIN[value][0] })) } } }] : []),
         ...(ring && ring.f.length > 1 ? [{ name: 'finish', default: ring.f[0], selector: { select: { mode: 'dropdown', options: ring.f.map((value) => ({ value, label: FINISHES[value][0] })) } } }] : []),
         { name: 'device', selector: { device: { multiple: true } } },
@@ -1106,6 +1148,7 @@ ha-card.uv.hit,ha-card.uv.ringing,ha-card.uv.person,ha-card.uv.package,ha-card.u
         ent('entity_lock', ['lock', 'switch', 'button', 'input_button', 'script']),
         ent('entity_light', ['light', 'switch', 'input_boolean']),
         ent('entity_night', ['binary_sensor', 'switch', 'sensor']),
+        ...(ED(this._c.model) ? [ent('entity_recording', ['binary_sensor','camera','switch','input_boolean']), ent('entity_privacy',['switch','binary_sensor','input_boolean'])] : []),
         ...(uv ? [ent('entity_recording', ['binary_sensor', 'camera', 'switch', 'input_boolean']), ent('entity_privacy', ['switch', 'binary_sensor', 'input_boolean']), ent('entity_message', ['text', 'select', 'sensor', 'input_text', 'input_select']),
           { name: 'detections', selector: { entity: { multiple: true, domain: ['binary_sensor', 'event'] } } }, { name: 'indicators', selector: { entity: { multiple: true, domain: ['switch', 'select', 'binary_sensor', 'sensor', 'media_player', ...(UV_BELLS[this._c.model].k === 'ic' ? ['lock', 'cover'] : [])] } } }] : []),
         ent('entity_live', ['switch', 'binary_sensor']), ent('entity_event_stream', ['switch', 'binary_sensor']), ent('entity_volume', ['number', 'sensor']), ent('entity_motion_detection', ['switch', 'binary_sensor']), ent('entity_motion_warning', ['switch', 'binary_sensor']), ent('entity_last_activity', ['sensor']), ent('entity_last_recording', ['sensor']),
@@ -1122,7 +1165,7 @@ ha-card.uv.hit,ha-card.uv.ringing,ha-card.uv.person,ha-card.uv.package,ha-card.u
         ...window.applianceTileFields(this._hass),
         ...window.applianceActionFields,
         window.applianceLanguageField(T),
-        { type: 'grid', name: '', schema: [bool('compact', false), bool('show_status'), bool('show_snapshot'), bool('show_controls'), ...(uv ? [bool('show_person_name', false)] : []), ...TILES.filter(([k]) => k !== 'battery' || !mains(this._c.model)).map(([, , , o]) => bool(o)), bool('animations')] },
+        { type: 'grid', name: '', schema: [bool('compact', false), bool('show_status'), bool('show_snapshot'), bool('show_controls', !ED(this._c.model)), ...(uv ? [bool('show_person_name', false)] : []), ...TILES.filter(([k]) => k !== 'battery' || !mains(this._c.model)).map(([, , , o]) => bool(o)), bool('animations')] },
       ];
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => {
