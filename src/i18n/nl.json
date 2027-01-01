@@ -5,10 +5,6 @@
     "notice": "Secundair scherm. Gebruik de app of meter van de fabrikant voor klinische beslissingen en waarschuwingen.",
     "source": "Bron",
     "entity": "Glucose",
-    "entity_time": "Meettijd",
-    "entity_age": "Ouderdom van meting (LibreLinkUp)",
-    "entity_trend": "Trend (Dexcom)",
-    "entity_stale": "Verouderde gegevens",
     "model": "Model"
   },
   "loader": {

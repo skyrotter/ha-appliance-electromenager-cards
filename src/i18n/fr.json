@@ -5,10 +5,6 @@
     "notice": "Affichage secondaire. Pour les décisions cliniques et les alertes, utilisez l’application ou le lecteur du fabricant.",
     "source": "Source",
     "entity": "Glycémie",
-    "entity_time": "Heure de mesure",
-    "entity_age": "Âge de la mesure (LibreLinkUp)",
-    "entity_trend": "Tendance (Dexcom)",
-    "entity_stale": "Données périmées",
     "model": "Modèle"
   },
   "loader": {

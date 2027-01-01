@@ -5,10 +5,6 @@
     "notice": "Zweitanzeige. Für klinische Entscheidungen und Warnungen die App oder das Messgerät des Herstellers verwenden.",
     "source": "Quelle",
     "entity": "Glukose",
-    "entity_time": "Messzeit",
-    "entity_age": "Alter der Messung (LibreLinkUp)",
-    "entity_trend": "Trend (Dexcom)",
-    "entity_stale": "Veraltete Daten",
     "model": "Modell"
   },
   "loader": {

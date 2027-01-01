@@ -1,13 +1,8 @@
 (() => {
 "use strict";
-const T = {"en":{"name":"Glucose monitor","missing":"No current reading","notice":"Secondary display. Use the manufacturer’s app or monitor for clinical decisions and alerts.","source":"Source","entity":"Glucose","entity_time":"Reading time","entity_age":"Reading age (LibreLinkUp)","entity_trend":"Trend (Dexcom)","entity_stale":"Stale data","model":"Model"},"cs":{"name":"Glukometr","missing":"Bez aktuální hodnoty","notice":"Vedlejší displej. Pro klinická rozhodnutí a upozornění použijte aplikaci nebo přístroj výrobce.","source":"Zdroj","entity":"Glukóza","entity_time":"Čas měření","entity_age":"Stáří měření (LibreLinkUp)","entity_trend":"Trend (Dexcom)","entity_stale":"Zastaralé údaje","model":"Model"},"da":{"name":"Glukosemåler","missing":"Ingen aktuel måling","notice":"Sekundær visning. Brug producentens app eller måler til kliniske beslutninger og alarmer.","source":"Kilde","entity":"Glukose","entity_time":"Måletid","entity_age":"Målingens alder (LibreLinkUp)","entity_trend":"Tendens (Dexcom)","entity_stale":"Forældede data","model":"Model"},"de":{"name":"Glukosemonitor","missing":"Kein aktueller Wert","notice":"Zweitanzeige. Für klinische Entscheidungen und Warnungen die App oder das Messgerät des Herstellers verwenden.","source":"Quelle","entity":"Glukose","entity_time":"Messzeit","entity_age":"Alter der Messung (LibreLinkUp)","entity_trend":"Trend (Dexcom)","entity_stale":"Veraltete Daten","model":"Modell"},"es":{"name":"Monitor de glucosa","missing":"Sin lectura actual","notice":"Pantalla secundaria. Para decisiones clínicas y alertas, use la aplicación o el monitor del fabricante.","source":"Fuente","entity":"Glucosa","entity_time":"Hora de lectura","entity_age":"Antigüedad de la lectura (LibreLinkUp)","entity_trend":"Tendencia (Dexcom)","entity_stale":"Datos caducados","model":"Modelo"},"fr":{"name":"Lecteur de glycémie","missing":"Mesure indisponible","notice":"Affichage secondaire. Pour les décisions cliniques et les alertes, utilisez l’application ou le lecteur du fabricant.","source":"Source","entity":"Glycémie","entity_time":"Heure de mesure","entity_age":"Âge de la mesure (LibreLinkUp)","entity_trend":"Tendance (Dexcom)","entity_stale":"Données périmées","model":"Modèle"},"hu":{"name":"Glükózmérő","missing":"Nincs friss mérés","notice":"Másodlagos kijelző. Klinikai döntésekhez és riasztásokhoz használja a gyártó alkalmazását vagy mérőjét.","source":"Forrás","entity":"Glükóz","entity_time":"Mérés ideje","entity_age":"Mérés kora (LibreLinkUp)","entity_trend":"Tendencia (Dexcom)","entity_stale":"Elavult adatok","model":"Modell"},"it":{"name":"Monitor del glucosio","missing":"Nessuna lettura attuale","notice":"Display secondario. Per decisioni cliniche e avvisi usare l’app o il monitor del produttore.","source":"Fonte","entity":"Glucosio","entity_time":"Ora della lettura","entity_age":"Età della lettura (LibreLinkUp)","entity_trend":"Tendenza (Dexcom)","entity_stale":"Dati obsoleti","model":"Modello"},"nb":{"name":"Glukosemåler","missing":"Ingen aktuell måling","notice":"Sekundær visning. Bruk produsentens app eller måler for kliniske beslutninger og varsler.","source":"Kilde","entity":"Glukose","entity_time":"Måletid","entity_age":"Målingens alder (LibreLinkUp)","entity_trend":"Trend (Dexcom)","entity_stale":"Utdaterte data","model":"Modell"},"nl":{"name":"Glucosemeter","missing":"Geen actuele meting","notice":"Secundair scherm. Gebruik de app of meter van de fabrikant voor klinische beslissingen en waarschuwingen.","source":"Bron","entity":"Glucose","entity_time":"Meettijd","entity_age":"Ouderdom van meting (LibreLinkUp)","entity_trend":"Trend (Dexcom)","entity_stale":"Verouderde gegevens","model":"Model"},"pl":{"name":"Glukometr","missing":"Brak aktualnego odczytu","notice":"Ekran dodatkowy. Do decyzji klinicznych i alertów używaj aplikacji lub urządzenia producenta.","source":"Źródło","entity":"Glukoza","entity_time":"Czas pomiaru","entity_age":"Wiek odczytu (LibreLinkUp)","entity_trend":"Trend (Dexcom)","entity_stale":"Nieaktualne dane","model":"Model"},"pt-BR":{"name":"Monitor de glicose","missing":"Sem leitura atual","notice":"Tela secundária. Para decisões clínicas e alertas, use o aplicativo ou o monitor do fabricante.","source":"Fonte","entity":"Glicose","entity_time":"Hora da leitura","entity_age":"Idade da leitura (LibreLinkUp)","entity_trend":"Tendência (Dexcom)","entity_stale":"Dados desatualizados","model":"Modelo"},"pt-PT":{"name":"Monitor de glicose","missing":"Sem leitura atual","notice":"Ecrã secundário. Para decisões clínicas e alertas, utilize a aplicação ou o monitor do fabricante.","source":"Fonte","entity":"Glicose","entity_time":"Hora da leitura","entity_age":"Idade da leitura (LibreLinkUp)","entity_trend":"Tendência (Dexcom)","entity_stale":"Dados desatualizados","model":"Modelo"},"ro":{"name":"Monitor de glucoză","missing":"Fără citire actuală","notice":"Afișaj secundar. Pentru decizii clinice și alerte folosiți aplicația sau monitorul producătorului.","source":"Sursă","entity":"Glucoză","entity_time":"Ora citirii","entity_age":"Vechimea citirii (LibreLinkUp)","entity_trend":"Tendință (Dexcom)","entity_stale":"Date expirate","model":"Model"},"ru":{"name":"Монитор глюкозы","missing":"Нет свежих данных","notice":"Дополнительный экран. Для клинических решений и оповещений используйте приложение или монитор производителя.","source":"Источник","entity":"Глюкоза","entity_time":"Время измерения","entity_age":"Давность измерения (LibreLinkUp)","entity_trend":"Тенденция (Dexcom)","entity_stale":"Устаревшие данные","model":"Модель"},"sr":{"name":"Мерач глукозе","missing":"Нема свежег мерења","notice":"Помоћни приказ. За клиничке одлуке и упозорења користите апликацију или уређај произвођача.","source":"Извор","entity":"Глукоза","entity_time":"Време мерења","entity_age":"Старост мерења (LibreLinkUp)","entity_trend":"Тренд (Dexcom)","entity_stale":"Застарели подаци","model":"Модел"},"sr-Latn":{"name":"Merač glukoze","missing":"Nema svežeg merenja","notice":"Pomoćni prikaz. Za kliničke odluke i upozorenja koristite aplikaciju ili uređaj proizvođača.","source":"Izvor","entity":"Glukoza","entity_time":"Vreme merenja","entity_age":"Starost merenja (LibreLinkUp)","entity_trend":"Trend (Dexcom)","entity_stale":"Zastareli podaci","model":"Model"},"sv":{"name":"Glukosmätare","missing":"Ingen aktuell mätning","notice":"Sekundär visning. Använd tillverkarens app eller mätare för kliniska beslut och larm.","source":"Källa","entity":"Glukos","entity_time":"Mättid","entity_age":"Mätningens ålder (LibreLinkUp)","entity_trend":"Trend (Dexcom)","entity_stale":"Föråldrade data","model":"Modell"},"tr":{"name":"Glikoz ölçer","missing":"Güncel ölçüm yok","notice":"İkincil ekran. Klinik kararlar ve uyarılar için üreticinin uygulamasını veya cihazını kullanın.","source":"Kaynak","entity":"Glikoz","entity_time":"Ölçüm zamanı","entity_age":"Ölçüm yaşı (LibreLinkUp)","entity_trend":"Eğilim (Dexcom)","entity_stale":"Eski veriler","model":"Model"},"uk":{"name":"Монітор глюкози","missing":"Немає свіжих даних","notice":"Додатковий екран. Для клінічних рішень і сповіщень використовуйте застосунок або монітор виробника.","source":"Джерело","entity":"Глюкоза","entity_time":"Час вимірювання","entity_age":"Давність вимірювання (LibreLinkUp)","entity_trend":"Тенденція (Dexcom)","entity_stale":"Застарілі дані","model":"Модель"}};
+const T = {"en":{"name":"Glucose monitor","missing":"No current reading","notice":"Secondary display. Use the manufacturer’s app or monitor for clinical decisions and alerts.","source":"Source","entity":"Glucose","model":"Model"},"cs":{"name":"Glukometr","missing":"Bez aktuální hodnoty","notice":"Vedlejší displej. Pro klinická rozhodnutí a upozornění použijte aplikaci nebo přístroj výrobce.","source":"Zdroj","entity":"Glukóza","model":"Model"},"da":{"name":"Glukosemåler","missing":"Ingen aktuel måling","notice":"Sekundær visning. Brug producentens app eller måler til kliniske beslutninger og alarmer.","source":"Kilde","entity":"Glukose","model":"Model"},"de":{"name":"Glukosemonitor","missing":"Kein aktueller Wert","notice":"Zweitanzeige. Für klinische Entscheidungen und Warnungen die App oder das Messgerät des Herstellers verwenden.","source":"Quelle","entity":"Glukose","model":"Modell"},"es":{"name":"Monitor de glucosa","missing":"Sin lectura actual","notice":"Pantalla secundaria. Para decisiones clínicas y alertas, use la aplicación o el monitor del fabricante.","source":"Fuente","entity":"Glucosa","model":"Modelo"},"fr":{"name":"Lecteur de glycémie","missing":"Mesure indisponible","notice":"Affichage secondaire. Pour les décisions cliniques et les alertes, utilisez l’application ou le lecteur du fabricant.","source":"Source","entity":"Glycémie","model":"Modèle"},"hu":{"name":"Glükózmérő","missing":"Nincs friss mérés","notice":"Másodlagos kijelző. Klinikai döntésekhez és riasztásokhoz használja a gyártó alkalmazását vagy mérőjét.","source":"Forrás","entity":"Glükóz","model":"Modell"},"it":{"name":"Monitor del glucosio","missing":"Nessuna lettura attuale","notice":"Display secondario. Per decisioni cliniche e avvisi usare l’app o il monitor del produttore.","source":"Fonte","entity":"Glucosio","model":"Modello"},"nb":{"name":"Glukosemåler","missing":"Ingen aktuell måling","notice":"Sekundær visning. Bruk produsentens app eller måler for kliniske beslutninger og varsler.","source":"Kilde","entity":"Glukose","model":"Modell"},"nl":{"name":"Glucosemeter","missing":"Geen actuele meting","notice":"Secundair scherm. Gebruik de app of meter van de fabrikant voor klinische beslissingen en waarschuwingen.","source":"Bron","entity":"Glucose","model":"Model"},"pl":{"name":"Glukometr","missing":"Brak aktualnego odczytu","notice":"Ekran dodatkowy. Do decyzji klinicznych i alertów używaj aplikacji lub urządzenia producenta.","source":"Źródło","entity":"Glukoza","model":"Model"},"pt-BR":{"name":"Monitor de glicose","missing":"Sem leitura atual","notice":"Tela secundária. Para decisões clínicas e alertas, use o aplicativo ou o monitor do fabricante.","source":"Fonte","entity":"Glicose","model":"Modelo"},"pt-PT":{"name":"Monitor de glicose","missing":"Sem leitura atual","notice":"Ecrã secundário. Para decisões clínicas e alertas, utilize a aplicação ou o monitor do fabricante.","source":"Fonte","entity":"Glicose","model":"Modelo"},"ro":{"name":"Monitor de glucoză","missing":"Fără citire actuală","notice":"Afișaj secundar. Pentru decizii clinice și alerte folosiți aplicația sau monitorul producătorului.","source":"Sursă","entity":"Glucoză","model":"Model"},"ru":{"name":"Монитор глюкозы","missing":"Нет свежих данных","notice":"Дополнительный экран. Для клинических решений и оповещений используйте приложение или монитор производителя.","source":"Источник","entity":"Глюкоза","model":"Модель"},"sr":{"name":"Мерач глукозе","missing":"Нема свежег мерења","notice":"Помоћни приказ. За клиничке одлуке и упозорења користите апликацију или уређај произвођача.","source":"Извор","entity":"Глукоза","model":"Модел"},"sr-Latn":{"name":"Merač glukoze","missing":"Nema svežeg merenja","notice":"Pomoćni prikaz. Za kliničke odluke i upozorenja koristite aplikaciju ili uređaj proizvođača.","source":"Izvor","entity":"Glukoza","model":"Model"},"sv":{"name":"Glukosmätare","missing":"Ingen aktuell mätning","notice":"Sekundär visning. Använd tillverkarens app eller mätare för kliniska beslut och larm.","source":"Källa","entity":"Glukos","model":"Modell"},"tr":{"name":"Glikoz ölçer","missing":"Güncel ölçüm yok","notice":"İkincil ekran. Klinik kararlar ve uyarılar için üreticinin uygulamasını veya cihazını kullanın.","source":"Kaynak","entity":"Glikoz","model":"Model"},"uk":{"name":"Монітор глюкози","missing":"Немає свіжих даних","notice":"Додатковий екран. Для клінічних рішень і сповіщень використовуйте застосунок або монітор виробника.","source":"Джерело","entity":"Глюкоза","model":"Модель"}};
 const labels = (h, c) => T[window.applianceLang(T, c, h)] || T.en;
 const models = ['Dexcom G6', 'Dexcom G7', 'FreeStyle Libre 2', 'FreeStyle Libre 2 Plus', 'FreeStyle Libre 3', 'FreeStyle Libre 3 Plus'];
-const sources = ['dexcom', 'nightscout', 'librelinkup'];
-const dexcomArrows = new Map(Object.entries({
-  rising_quickly:'↑↑', rising:'↑', rising_slightly:'↗', steady:'→',
-  falling_slightly:'↘', falling:'↓', falling_quickly:'↓↓'
-}));
 const arrows = new Map(Object.entries({
   DoubleUp:'↑↑', SingleUp:'↑', FortyFiveUp:'↗', Flat:'→', FortyFiveDown:'↘', SingleDown:'↓', DoubleDown:'↓↓'
 }));
@@ -20,61 +15,64 @@ function timestamp(s) {
   return Number.isFinite(+date) && date.toISOString().startsWith(day) ? Date.parse(s) : NaN;
 }
 
+// Only one entity can attest to both the value and the sample time.
+// Separate HA entities have no common sample ID, even on the same device.
 function reading(h, c, now) {
-  const {source, entity} = c;
-  if (!sources.includes(source) || h?.connected === false) return;
-  const registry = h?.entities;
-  const root = registry?.[entity];
-  if (!root || root.platform !== source) return;
-  const single = source === 'nightscout';
-  // Both multi-entity integrations create one device per config entry.
-  const device = h.devices?.[root.device_id];
-  const entries = device?.config_entries ?? [device?.config_entry_id];
-  if (!single && (!root.device_id || !Array.isArray(entries) || entries.length !== 1 ||
-      typeof entries[0] !== 'string' || !entries[0] ||
-      (device?.config_entry_id != null && entries[0] !== device.config_entry_id))) return;
-  function field(id, dc, domain = 'sensor') {
-    const meta = registry[id], state = h.states?.[id];
-    if (!meta || meta.platform !== source || typeof id !== 'string' || !id.startsWith(domain + '.') ||
-        !state?.attributes || state.attributes.device_class !== dc || state.attributes.restored || state.entity_id !== id) return;
-    if (!single && (meta.device_id !== root.device_id || (meta.config_entry_id != null && meta.config_entry_id !== entries[0]))) return;
-    return state;
-  }
-  const value = field(entity, 'blood_glucose_concentration');
-  const unit = value?.attributes.unit_of_measurement;
-  if (!['mg/dL','mmol/L'].includes(unit) || typeof value.state !== 'string' ||
-      !/^\d+(?:\.\d+)?$/.test(value.state) || !(Number(value.state) > 0) || !Number.isFinite(Number(value.state))) return;
-  const libre = source === 'librelinkup';
-  if (libre && field(c.entity_stale, 'problem', 'binary_sensor')?.state !== 'off') return;
-  if (libre && c.entity_age) {
-    const age = field(c.entity_age, undefined);
-    if (age?.attributes.unit_of_measurement !== 'min' || !/^[0-5]$/.test(age.state)) return;
-  }
-  let trend = single ? arrows.get(value.attributes.direction) : undefined;
-  if (source === 'dexcom' && c.entity_trend) {
-    const direction = field(c.entity_trend, 'enum');
-    if (!direction) return;
-    trend = dexcomArrows.get(direction.state);
-  }
-  const time = timestamp(single ? value.attributes.date : field(c.entity_time, 'timestamp')?.state);
-  const expires = time + (libre ? 5 : 10) * 60000;
+  const id = c.entity;
+  if (c.source !== 'nightscout' || typeof id !== 'string' || !id.startsWith('sensor.') ||
+      h?.connected === false || h?.entities?.[id]?.platform !== 'nightscout') return;
+  const value = h.states?.[id];
+  const attrs = value?.attributes;
+  if (value?.entity_id !== id || attrs?.device_class !== 'blood_glucose_concentration' ||
+      attrs.restored || !['mg/dL', 'mmol/L'].includes(attrs.unit_of_measurement)) return;
+  const raw = value.state;
+  if (typeof raw !== 'string' || !/^\d+(?:\.\d+)?$/.test(raw) ||
+      !Number.isFinite(Number(raw)) || Number(raw) <= 0) return;
+  const time = timestamp(attrs.date);
+  const expires = time + 10 * 60000;
   if (!(time <= now && now < expires)) return;
-  return {time, expires, value:value.state, unit, trend};
+  return {time, expires, value:raw, unit:attrs.unit_of_measurement, trend:arrows.get(attrs.direction)};
 }
 
-// Front views, drawn locally. No external assets or sensor-dependent colours.
+// Local front views. Plus versions share the case of their generation.
 function front(model) {
-  const face = model === 'Dexcom G6'
-    ? '<path d="M19 37 Q13 36 13 30 V22 Q13 15 21 14 L76 8 C105 6 105 48 76 46Z"/><text x="54" y="30">DEXCOM G6</text>'
-    : model === 'Dexcom G7'
-    ? '<rect x="29" y="7" width="50" height="40" rx="20" fill="#e6dcd1"/><circle cx="42" cy="32" r="1.4" fill="#68605a"/><text x="56" y="27">DEXCOM</text>'
-    : model.startsWith('FreeStyle')
-    ? '<circle cx="54" cy="27" r="23"/><circle cx="54" cy="' + (model.startsWith('FreeStyle Libre 3') ? 18 : 27) + '" r="' + (model.startsWith('FreeStyle Libre 3') ? 6 : 3.4) + '" fill="url(#well)"/>'
-    : '<rect x="35" y="3" width="38" height="48" rx="10"/><rect x="39" y="8" width="30" height="32" rx="5" fill="#354956"/><path d="M54 15 Q42 31 54 32 Q66 31 54 15" fill="#e5eff5"/><circle cx="54" cy="45" r="2"/>';
+  let face;
+  if (model === 'Dexcom G6') {
+    face = `<rect x="4" y="20" width="10" height="17" rx="4" fill="#a7b8cd"/>
+      <path d="M10 19 Q11 15 22 14 Q52 9 76 7 C108 5 109 51 76 49 Q43 47 20 43 Q10 42 10 37Z" fill="url(#rim)"/>
+      <path d="M11 19Q14 13 73 7C102 5 105 45 76 46Q15 43 11 37Z" fill="url(#steel)"/>
+      <path d="M13 20Q15 15 54 12L63 39Q16 39 13 35Z" fill="#fff" opacity=".27" stroke="none"/>
+      <text x="38" y="29">DEXCOM<tspan font-size="7">G6</tspan></text>`;
+  } else if (model === 'Dexcom G7') {
+    face = `<rect x="25" y="4" width="58" height="47" rx="23" fill="url(#rim)"/>
+      <path d="M26 25H24V30H26M82 25H84V30H82" fill="#eef1f4"/>
+      <rect x="28" y="6" width="52" height="41" rx="20" fill="url(#pearl)"/>
+      <circle cx="42" cy="27" r="2.1" fill="#fff"/><circle cx="42" cy="34" r="1.2" fill="#5b5d62"/>
+      <text x="57" y="29">DEXCOM</text>`;
+  } else if (model.startsWith('FreeStyle')) {
+    const small = model.startsWith('FreeStyle Libre 3');
+    const detail = small
+      ? `<circle cx="54" cy="19" r="6.6" fill="url(#rim)"/><circle cx="54" cy="19" r="5.7" fill="#ebe9e7"/>
+         <rect x="51.8" y="14.5" width="4.4" height="9" rx="2" fill="#fff"/><circle cx="59.6" cy="19" r="1" fill="#bdbab8"/>`
+      : `<circle cx="54" cy="27" r="3.4" fill="#645a48"/>
+         <path d="M53 24h2v2h2v2h-2v2h-2v-2h-2v-2h2Z" fill="#faf8f3" stroke="none"/>
+         <circle cx="54" cy="27" r=".65" fill="#554733"/>
+         <circle cx="67" cy="36" r="1.2" fill="#eeedeb" stroke="#d7d5d4"/>`;
+    face = `<g transform="translate(54 27) scale(${small ? .8 : 1}) translate(-54 -27)">
+      <circle cx="54" cy="27" r="24" fill="url(#rim)"/>
+      <circle cx="54" cy="26.6" r="23.1" fill="url(#porcelain)" stroke="#e5e4e3"/>
+      <path d="M32 28A22 22 0 0 1 46 6" fill="none" stroke="#fff" stroke-width=".85"/>
+      ${detail}</g>`;
+  } else {
+    face = '<rect x="35" y="3" width="38" height="48" rx="10"/><rect x="39" y="8" width="30" height="32" rx="5" fill="#354956"/><path d="M54 15 Q42 31 54 32 Q66 31 54 15" fill="#e5eff5"/><circle cx="54" cy="45" r="2"/>';
+  }
   return `<svg aria-hidden="true" viewBox="0 0 108 54"><defs>
     <linearGradient id="shell" x2=".4" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#c8cdd0"/></linearGradient>
-    <linearGradient id="well"><stop stop-color="#676865"/><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#797876"/></linearGradient>
-    </defs><g fill="url(#shell)" stroke="#a5a8aa" stroke-width=".55">${face}</g></svg>`;
+    <linearGradient id="rim" x2=".7" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#a09fa1"/></linearGradient>
+    <linearGradient id="steel" x2=".1" y2="1"><stop stop-color="#afc0d6"/><stop offset=".65" stop-color="#cdd7e4"/><stop offset="1" stop-color="#a9bacd"/></linearGradient>
+    <linearGradient id="pearl" x2=".3" y2="1"><stop stop-color="#eff1f4"/><stop offset="1" stop-color="#c7c9ce"/></linearGradient>
+    <radialGradient id="porcelain" cx=".3" cy=".4" r=".8"><stop stop-color="#f6f5f5"/><stop offset=".85" stop-color="#e1dfde"/><stop offset="1" stop-color="#c6c4c4"/></radialGradient>
+    </defs><g fill="url(#shell)" stroke="#a5a8aa" stroke-width=".45">${face}</g></svg>`;
 }
 
 class GlucoseMonitor extends HTMLElement {
@@ -85,12 +83,8 @@ class GlucoseMonitor extends HTMLElement {
     const sensor = (device_class, domain = 'sensor') => ({entity:{domain, device_class}});
     return {
       schema: [
-        {name:'source', selector:select(sources)},
+        {name:'source', selector:select(['nightscout'])},
         {name:'entity', selector:sensor('blood_glucose_concentration')},
-        {name:'entity_time', selector:sensor('timestamp')},
-        {name:'entity_stale', selector:sensor('problem','binary_sensor')},
-        {name:'entity_age', selector:{entity:{domain:'sensor'}}},
-        {name:'entity_trend', selector:sensor('enum')},
         {name:'model', selector:select(['generic', ...models])}
       ],
       computeLabel: s => t[s.name]
@@ -111,7 +105,7 @@ class GlucoseMonitor extends HTMLElement {
     this.shadowRoot.replaceChildren();
   }
   setConfig(c) {
-    const key = JSON.stringify([c.source,c.entity,c.entity_time,c.entity_stale]);
+    const key = JSON.stringify([c.source,c.entity]);
     if (key !== this.key) this.latest = 0;
     this.key = key;
     this._config = {...c};

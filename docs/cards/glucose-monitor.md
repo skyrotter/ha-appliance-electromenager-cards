@@ -2,41 +2,31 @@
 
 **Secondary display only. Use the manufacturer’s app or monitor for clinical decisions and alerts.** Dashboard data may be delayed, incomplete or missing. This card shows a reading, its original unit and the source time in browser local time. It has no alarms, controls, thresholds, recommendations or account settings.
 
-Select **Glucose monitor** in the Home category of the single card, or use the standalone type below. Map existing entities manually. Names here are synthetic. Choose just one source.
-
-```yaml
-type: custom:appliance-glucose-monitor-card
-source: dexcom
-entity: sensor.demo_glucose
-entity_time: sensor.demo_reading_time
-entity_trend: sensor.demo_trend  # optional
-model: Dexcom G7                 # optional artwork
-```
+Select **Glucose monitor** in the Home category of the single card, or use the standalone type below. Select Nightscout and manually map its Blood Sugar sensor. The entity in this example is synthetic. Model selection affects only the artwork.
 
 ```yaml
 type: custom:appliance-glucose-monitor-card
 source: nightscout
 entity: sensor.demo_blood_sugar
+model: Dexcom G7  # optional
 ```
 
-```yaml
-type: custom:appliance-glucose-monitor-card
-source: librelinkup
-entity: sensor.demo_glucose
-entity_time: sensor.demo_last_reading
-entity_stale: binary_sensor.demo_data_stale
-entity_age: sensor.demo_reading_age  # optional, disabled by default in the integration
-```
+## Supported source
 
-## Source contracts
+[Nightscout](https://www.home-assistant.io/integrations/nightscout/) exposes the glucose value, source date and optional direction on **one entity**. In Core 2026.12.4 the [coordinator](https://github.com/home-assistant/core/blob/2026.12.4/homeassistant/components/nightscout/coordinator.py) selects the first SGV and the [sensor](https://github.com/home-assistant/core/blob/2026.12.4/homeassistant/components/nightscout/sensor.py) takes all three fields from that reading. [py-nightscout 1.2.2](https://pypi.org/project/py-nightscout/1.2.2/) parses dateString into a datetime when present. The card accepts the serialized date attribute with an explicit zone, for example `2026-12-01T12:30:00+00:00` or `2026-12-01T12:30:00.000Z`. It rejects numeric dates, naive times and missing dates.
 
-- [Dexcom Share](https://www.home-assistant.io/integrations/dexcom/) uses Glucose Value, Glucose Reading Time and optionally Glucose Trend. The [Core 2026.12.4 sensors](https://github.com/home-assistant/core/blob/2026.12.4/homeassistant/components/dexcom/sensor.py) expose separate entities. A later timestamp can accompany the same number.
-- [Nightscout](https://www.home-assistant.io/integrations/nightscout/) uses the Blood Sugar sensor alone. [Core sensor](https://github.com/home-assistant/core/blob/2026.12.4/homeassistant/components/nightscout/sensor.py) and [coordinator](https://github.com/home-assistant/core/blob/2026.12.4/homeassistant/components/nightscout/coordinator.py) expose the source date and optional direction from the same reading. [py-nightscout 1.2.2](https://pypi.org/project/py-nightscout/1.2.2/) parses dateString into a datetime. Only an ISO date with a time zone is accepted. Numeric dates and HA poll times are unsupported.
-- [rumpelbaer/ha-librelinkup 0.1.2](https://github.com/rumpelbaer/ha-librelinkup/tree/0fcb84be0318b84662f49924d7c45a2d73ecae10) uses the per-person device. Data Stale must explicitly read off. If mapped, Reading Age must also be available in whole minutes from 0 through 5. It cannot replace Last Reading. Other integrations under the same name are unverified.
+The card requires a registry platform of nightscout and the blood glucose concentration device class. It does not require a device, which the Blood Sugar sensor need not have. It displays the positive decimal state unchanged in mg/dL or mmol/L. It omits unrecognized directions. Unavailable, restored, invalid, future and out-of-order readings are hidden. It tracks the latest accepted timestamp in memory for the current mapping only. The display expires ten minutes after the source time. A timer and visibility check handle expiry between events. Browser suspension can delay this check. Polling the same old sample never extends its lifetime.
 
-The card checks the registry platform. Separate entities must share one device with one config entry. Missing registry data, conflicting identities, unavailable required fields, restored states, invalid values, future or out-of-order timestamps suppress the number. Only positive decimal states with mg/dL or mmol/L are shown, unchanged. Unknown trend codes have no arrow. There is no unit conversion. Check the mapping manually, as HA can deliver separate entity updates at different times.
+## Why separate sensors are held
 
-Display expiry is 10 minutes for Dexcom and Nightscout and 5 minutes for LibreLinkUp. A local timer and a visibility check enforce these display limits even without a state change. Browser suspension can delay updates. The card makes no requests and calls no services.
+Earlier configurations for dexcom and librelinkup display no reading, even if every entity appears available. This intentionally discards legitimate updates too.
+
+- [Dexcom Share in Core 2026.12.4](https://github.com/home-assistant/core/blob/2026.12.4/homeassistant/components/dexcom/sensor.py) exposes separate value, reading time and trend entities.
+- [rumpelbaer/ha-librelinkup 0.1.2](https://github.com/rumpelbaer/ha-librelinkup/blob/0fcb84be0318b84662f49924d7c45a2d73ecae10/custom_components/librelinkup/sensor.py) exposes a glucose value with a raw glucose attribute. Last Reading, trend, Reading Age and [Data Stale](https://github.com/rumpelbaer/ha-librelinkup/blob/0fcb84be0318b84662f49924d7c45a2d73ecae10/custom_components/librelinkup/binary_sensor.py) are separate. None proves the sample time of the value.
+
+[Core state handling](https://github.com/home-assistant/core/blob/2026.12.4/homeassistant/core.py#L2528-L2566) can emit only state_reported for an unchanged value and attributes. The [entity subscription](https://github.com/home-assistant/core/blob/2026.12.4/homeassistant/components/websocket_api/commands.py#L540-L565) forwards state_changed. The [frontend client](https://unpkg.com/home-assistant-js-websocket@9.9.0/dist/states.js) applies the entity deltas. A timestamp update alone could indicate an unchanged glucose value or a new value still in transit. The reverse order can pair a new value with an old timestamp. Reconnects and delayed events add the same ambiguity.
+
+The [compact registry](https://github.com/home-assistant/core/blob/2026.12.4/homeassistant/helpers/entity_registry.py#L344-L368) supplies platform and optionally device ID. It omits the full entity config entry ID. A [device entry](https://github.com/home-assistant/core/blob/2026.12.4/homeassistant/helpers/device_registry.py#L816-L835) may expose config_entry_id and the compatibility array config_entries. Even a confirmed shared config entry identifies the source only. Neither delivery order, HA update time, a delay nor matching registry metadata proves two entities represent one sample. Support would require a timestamp attached to the value or an explicit shared sample identifier.
 
 ## Illustration and verification
 

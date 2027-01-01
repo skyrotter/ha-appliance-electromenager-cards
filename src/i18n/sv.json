@@ -5,10 +5,6 @@
     "notice": "Sekundär visning. Använd tillverkarens app eller mätare för kliniska beslut och larm.",
     "source": "Källa",
     "entity": "Glukos",
-    "entity_time": "Mättid",
-    "entity_age": "Mätningens ålder (LibreLinkUp)",
-    "entity_trend": "Trend (Dexcom)",
-    "entity_stale": "Föråldrade data",
     "model": "Modell"
   },
   "loader": {

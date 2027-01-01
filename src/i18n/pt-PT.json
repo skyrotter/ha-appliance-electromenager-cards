@@ -5,10 +5,6 @@
     "notice": "Ecrã secundário. Para decisões clínicas e alertas, utilize a aplicação ou o monitor do fabricante.",
     "source": "Fonte",
     "entity": "Glicose",
-    "entity_time": "Hora da leitura",
-    "entity_age": "Idade da leitura (LibreLinkUp)",
-    "entity_trend": "Tendência (Dexcom)",
-    "entity_stale": "Dados desatualizados",
     "model": "Modelo"
   },
   "loader": {

@@ -5,10 +5,6 @@
     "notice": "Másodlagos kijelző. Klinikai döntésekhez és riasztásokhoz használja a gyártó alkalmazását vagy mérőjét.",
     "source": "Forrás",
     "entity": "Glükóz",
-    "entity_time": "Mérés ideje",
-    "entity_age": "Mérés kora (LibreLinkUp)",
-    "entity_trend": "Tendencia (Dexcom)",
-    "entity_stale": "Elavult adatok",
     "model": "Modell"
   },
   "loader": {
