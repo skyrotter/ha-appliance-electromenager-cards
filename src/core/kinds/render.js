@@ -16,7 +16,7 @@ ApplianceCardBase.prototype._render = function (m) {
   const drumEmpty = (kind === "washer" || lgPic) && !unload && (["off", "idle", "standby", "unavailable"].includes(m.status) || /wm-frost/.test(m.wmCls)) && !/^paus/i.test(m.main ? m.main.state : "") && !WD_STOPPED.includes(String(m.main ? m.main.state : "").toLowerCase());
   $("wrap").className = [
     "wrap", c.layout === "split" ? "layout-split" : "", `k-${kind}`, `st-${m.status}`, m.status === "self_test" ? "st-heating" : "", unknown ? "is-unknown" : "", `accent-${m.accent || this._def.accent}`,
-    active ? "active" : "", kind === "generic" && c.dim_when_off === false ? "no-dim" : "", m.dual ? "dual" : "", m.bk ? "has-bk" : "", m.active2 ? "active2" : "", m.phase ? `ph-${m.phase}` : "",
+    active ? "active" : "", kind === "generic" && c.dim_when_off === false ? "no-dim" : "", m.dual ? "dual" : "", m.bk ? "has-bk" : "", m.active2 ? "active2" : "", m.halted ? "halted" : m.phase ? `ph-${m.phase}` : "",
     m.siemensReport ? "so-reported" : "", m.siemensCycle ? "so-running" : "", m.siemensDoor ? "so-open" : "", m.siemensLocked ? "so-locked" : "",
     m.scOpenMain?"sc-open-main":"",m.scOpenFree?"sc-open-free":"",m.scAggMain?"sc-agg-main":"",m.scAggFree?"sc-agg-free":"",m.sdwOpen?"sdw-open":"",m.sdwLocked?"sdw-locked":"",m.sdwCycle?"sdw-running":"",m.ncfCycle?"ncf-running":"",m.alerts.length ? "alert" : "", isOn(m.door) || m.doorErr ? "door-open" : "", m.wmCls || "", drumEmpty ? "drum-empty" : "", m.leak ? "leak" : "", isOn(m.fdoor) ? "fz-open" : "",
     m.alerts.includes("too_warm") ? "warm" : "", m.alerts.includes("humid") ? "humid" : "", kind === "smart_plug" ? this._indClasses() : "", c.animations === false ? "no-anim" : c.animations === true ? "force-anim" : "", m.lights ? "lights-on" : "", kind === "ceiling_fan" && c.show_light === false ? "no-light" : "", m.solarHeat ? "solar-heat" : "", hideWouldApply ? "would-hide" : "", m.acMode ? `mode-${m.acMode}` : "", m.osc ? "osc" : "", m.xbMedia ? `xb-${m.xbMedia}` : "", m.vxDir ? `vx-${m.vxDir}` : kind === "vmc" ? "vx-extract" : "", m.vxSpeed ? `vx-s${m.vxSpeed}` : "", kind === "printer_3d" ? p3Classes(m) : "",
@@ -399,7 +399,7 @@ ApplianceCardBase.prototype._render = function (m) {
   if (spOn && m.app) statusTxt += ` · ${m.app}`;
   if (m.stageEnt) statusTxt += ` · ${stateText(hass, m.stageEnt).replace(/_/g, " ")}`; // imprimante 3D : étape en cours
   if (m.solarHeat && active) statusTxt += ` · ${tr(hass, "solar_surplus")}`;
-  const prog = m.program && active && !BAD.includes(String(m.program.state).toLowerCase()) ? stateText(hass, m.program) : "";
+  const prog = m.program && active && !BAD.includes(String(m.program.state).toLowerCase()) && !(CYCLE_KINDS.includes(kind) && /^off$/i.test(m.program.state)) ? stateText(hass, m.program) : "";
   let sub = "";
   if (active && m.remaining != null && m.remaining > 0) {
     sub = `${tr(hass, m.estimated ? "ends_at_est" : "ends_at")} ${fmtClock(hass, new Date(Date.now() + m.remaining * 60000))}`;

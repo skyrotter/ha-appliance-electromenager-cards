@@ -364,6 +364,7 @@ function buildForm(kind) {
             { name: "filter_alert", selector: { number: { min: 0, max: 50, step: 1, mode: "box", unit_of_measurement: "%" } } },
           ] : []),
           ...(["washer", "dryer", "washer_dryer", "dishwasher"].includes(kind) ? [
+            { name: "show_door_alert", selector: { boolean: {} }, default: true },
             // linge à étendre / vaisselle à ranger (#967) : interrupteur allumé en fin de cycle, éteint par un appui sur la carte
             { name: "unload_entity", selector: { entity: { domain: ["input_boolean", "switch", "binary_sensor"] } } },
             { name: "unload_label", selector: { text: {} } },

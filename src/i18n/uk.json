@@ -2169,7 +2169,8 @@
     "window_model": "Модель вікна або дверей",
     "same_height": "Та сама висота малюнка, що й у картки з дверима",
     "power_toggle": "Одна кнопка увімк. / вимк.",
-    "show_power_buttons": "Показувати кнопки увімк. / вимк."
+    "show_power_buttons": "Показувати кнопки увімк. / вимк.",
+    "show_door_alert": "Показувати червоне попередження «Двері відчинені»"
   },
   "light": {
     "ceiling_globe": "Стельовий світильник-куля",
@@ -2780,8 +2781,11 @@
     "model_sliding_door": "Розсувні двері",
     "model_front_door": "Вхідні двері",
     "model_service_door": "Засклені двері",
+    "model_interior_door": "Міжкімнатні двері",
+    "model_wooden_door": "Дерев’яні двері",
     "model_window": "Вікно",
     "model_double_window": "Двостулкове вікно",
+    "model_wooden_double_window": "Двостулкове дерев’яне вікно",
     "model_roof_window": "Мансардне вікно",
     "closed": "Зачинено",
     "open": "Відчинено",

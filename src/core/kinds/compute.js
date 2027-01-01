@@ -140,7 +140,7 @@ const siemensCoolingReport=(c,m,hass,kind)=>{
 // actual wash temperature, dryer element, interior light or detergent estimate.
 const siemensDwReport=(c,m,hass)=>{
  const S=id=>id?hass.states[id]:null, word=st=>String(st?.state??"unknown").trim().toLowerCase(),raw=word(m.main),online=S(c.online),connection=word(online);
- const state={inactive:"idle",off:"off",ready:"ready",idle:"idle",delayedstart:"idle",run:"running",running:"running",pause:"paused",paused:"paused",actionrequired:"attention",finished:"finished",error:"error",aborting:"idle",on:"powered"};
+ const state={inactive:"idle",off:"off",ready:"ready",idle:"idle",delayedstart:"idle",run:"running",running:"running",pause:"paused",paused:"paused",user_paused:"paused",ending:"running",actionrequired:"attention",finished:"finished",error:"error",aborting:"idle",on:"powered"};
  m.sdw=true;m.sdwRaw=raw;m.status=c.entity?(Object.hasOwn(state,raw)?state[raw]:"unavailable"):online&&connection==="on"?"online":"unavailable";
  const lost=c.online&&(!online||!["on","connected","online"].includes(connection));
  if(lost)m.status="unavailable";
@@ -149,10 +149,12 @@ const siemensDwReport=(c,m,hass)=>{
  m.sdwOpen=doorValid&&(d==="open"||d==="on"&&["binary_sensor","input_boolean"].includes(domainOf(c.door)));
  m.sdwLocked=doorValid&&d==="locked";
  m.door=m.sdwOpen?{...m.door,state:"on"}:null;
- if(m.sdwOpen)m.alerts.push("door_open");
+ m.halted=m.sdwOpen;
+ if(m.sdwOpen&&c.show_door_alert!==false)m.alerts.push("door_open");
  if(m.status==="attention")m.alerts.push("attention");
  if(m.status==="error")m.alerts.push("error");
- const run=m.status==="running";m.sdwCycle=run&&!m.sdwOpen;
+ m.ending=m.status==="running"&&raw==="ending";
+ const run=m.status==="running"&&!m.ending;m.sdwCycle=run&&!m.sdwOpen;
  const decimal=s=>/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(String(s??"").trim())?Number(s):null;
  const p=S(c.progress),pct=decimal(p?.state);m.progress=run&&p?.attributes?.unit_of_measurement==="%"&&Number.isFinite(pct)&&pct>=0&&pct<=100?pct:null;
  const r=S(c.remaining),rs=String(r?.state??"").trim(),u=String(r?.attributes?.unit_of_measurement??"").toLowerCase(),ts=r?.attributes?.device_class==="timestamp"||/^\d{4}-\d{2}-\d{2}T/.test(rs),duration=decimal(rs),clock=/^\d+:[0-5]\d(?::[0-5]\d)?$/.test(rs);
@@ -267,7 +269,7 @@ ApplianceCardBase.prototype._compute = function () {
     .concat(kind === "air_fryer" ? basketList(c).map((b) => b.entity) : [])
     .concat(kind === "power_strip" && Array.isArray(c.outlets) ? c.outlets.filter((i) => typeof i === "string" && i) : []); // multiprise : les prises comptent
   // lave-linge / sèche-linge / lave-vaisselle : « none » (SmartThings job_state au repos) est un état valide = au repos, pas « indisponible »
-  const noneIdle = ["washer", "washer_dryer", "dryer", "dishwasher"].includes(kind);
+  const noneIdle = CYCLE_KINDS.includes(kind);
   const usable = mainIds.some((i) => hass.states[i] && (!BAD.includes(String(hass.states[i].state).toLowerCase()) || (noneIdle && String(hass.states[i].state).toLowerCase() === "none")));
   // LG laundry drawing: more words, more pictures (see LG_MORE)
   const lgPic = ["washer", "washer_dryer", "dryer"].includes(kind) && /^lg/i.test(String(c.model || ""));
@@ -289,6 +291,7 @@ ApplianceCardBase.prototype._compute = function () {
     else if (noneIdle && /^(none|initial|reserved|error|frozen_prevent_(initial|pause))$/.test(s)) { base = "idle"; if (s === "error") m.alerts.push("error"); }
     else if (noneIdle && WD_DONE.includes(s)) base = "finished";
     else if (noneIdle && WD_STOPPED.includes(s)) base = "idle";
+    else if (noneIdle && WASH_PAUSED.includes(s)) base = "paused";
     else if (BAD.includes(s)) base = null;
     else if (DONE_STATES.includes(s)) base = "finished";
     else if (OFF_STATES.includes(s)) {
@@ -976,7 +979,7 @@ ApplianceCardBase.prototype._compute = function () {
       m.status = "running";
       m.phase = "dry";
     } else if (base !== "running" && !explicitState && recentlyActive && (watts === null || watts <= threshold)
-      && !["finished", "off", "idle", "standby", "unavailable"].includes(refBase) && base !== "unavailable" && (!sw || isOn(sw))) {
+      && !["finished", "off", "idle", "standby", "paused", "unavailable"].includes(refBase) && base !== "unavailable" && (!sw || isOn(sw))) {
       m.status = "running";
       m.phase = "dry";
     }
@@ -1012,6 +1015,9 @@ ApplianceCardBase.prototype._compute = function () {
     const ph = c.phase ? phaseOf(hass, hass.states[c.phase], kind, c.phase_map) : lgRun && !lg ? phaseOf({ ...hass, formatEntityState: null }, { entity_id: c.entity, state: lgA.run_state, attributes: {} }, kind, c.phase_map) : null;
     if (ph) { m.phaseText = ph.text; if (ph.key) { m.phase = ph.key; m.wm = null; } }
   }
+  // WashData "ending" (#1153): the power has dropped, the cycle is about to be declared over. Nothing washes or turns any more
+  m.ending = noneIdle && !m.wm && m.status === "running" && word === "ending";
+  if (m.ending) { m.phase = null; m.phaseText = null; }
   if (lgKit) this._lgKitchen(m, S, lgKit);
   if (lgAir) this._lgAir(m, S);
   if (lgTv) this._lgTv(m);
@@ -1066,7 +1072,9 @@ ApplianceCardBase.prototype._compute = function () {
     if (!c.remaining) { if (left >= 1) { m.remaining = left; m.estimated = true; } else m.soon = true; }
     if (!c.progress && m.progress == null) m.progress = Math.max(0, Math.min(99, (el / refMs) * 100));
   }
-  if (isOn(m.door) || isOn(m.fdoor)) m.alerts.unshift("door_open");
+  // an open door stops the movement, whatever the state says (#1085)
+  m.halted = noneIdle && isOn(m.door);
+  if ((isOn(m.door) && !(noneIdle && c.show_door_alert === false)) || isOn(m.fdoor)) m.alerts.unshift("door_open");
   m.alerts = [...new Set(m.alerts)];
   return m;
 };
