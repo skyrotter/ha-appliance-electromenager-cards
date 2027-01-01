@@ -813,6 +813,8 @@ class ApplianceEvChargerCard extends HTMLElement {
     if (ct) ct.textContent = this._climMode() === 'heat' ? this._t('climate_heat_pill') : this._t('climate_pill');
     if (dt) dt.textContent = this._t('doors');
     const colors = { charging: '#43ff64', plugged: '#3fa9ff', done: '#43a047', disconnected: '#d0d0d0' };
+    // Legrand Green'up Home (#1217), installer guide PRT224003: green = ready, blue = charging. The colour at the end of the charge is not given there
+    if (c.charger_model === 'green_up_home' && !c.charger_image) Object.assign(colors, { charging: '#3fa9ff', plugged: '#43ff64' });
     svg.style.setProperty('--st', colors[st]);
     const ratio = Math.min((w || 0) / c.max_power, 1);
     svg.style.setProperty('--sp', `${(1.6 - ratio * 1.2).toFixed(2)}s`);

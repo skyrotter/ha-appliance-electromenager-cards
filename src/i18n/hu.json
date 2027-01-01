@@ -3035,7 +3035,8 @@
     "window_model": "Ablak- vagy ajtómodell",
     "same_height": "Azonos rajzmagasság, mint az ajtós kártyánál",
     "power_toggle": "Egyetlen be / ki gomb",
-    "show_power_buttons": "Be / ki gombok megjelenítése"
+    "show_power_buttons": "Be / ki gombok megjelenítése",
+    "show_door_alert": "A piros „Ajtó nyitva” figyelmeztetés megjelenítése"
   },
   "htpc": {
     "f_switch": "A PC dugalja (kapcsoló)",
@@ -3902,8 +3903,11 @@
     "model_sliding_door": "Tolóajtó",
     "model_front_door": "Bejárati ajtó",
     "model_service_door": "Szolgálati ajtó",
+    "model_interior_door": "Beltéri ajtó",
+    "model_wooden_door": "Faajtó",
     "model_window": "Ablak",
     "model_double_window": "Kétszárnyú ablak",
+    "model_wooden_double_window": "Kétszárnyú faablak",
     "model_roof_window": "Tetőablak",
     "closed": "Zárva",
     "open": "Nyitva",
