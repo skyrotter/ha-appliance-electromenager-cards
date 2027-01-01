@@ -78,30 +78,3 @@ entity_current: sensor.p1_current
 ```
 
 [← All cards](../../README.md#the-cards)
-
-## SONOFF MINI PM and PRO CT
-
-Use individually mapped sensor readings. Confirm the phase or total in Home Assistant. No sums, switch actions, contactor commands or inferred output states are provided. MINI PM is meter-only. The PRO CT dry-contact output is outside this view. Optional index, voltage and current require compatible units and actual exposed entities.
-
-```yaml
-type: custom:appliance-electric-meter-card
-model: sonoff_mini_1gp
-entity_power: sensor.line_power
-entity_index: sensor.line_energy
-```
-
-Check the actual Matter firmware, Zigbee converter or Modbus sensor mapping before selecting entities.
-
-Front is the default. Set `view: side` for the alternate angle. Model selection only changes the presentation. Hardware support depends on the connected integration.
-
-| Model | Selector | Sales SKU |
-|---|---|---|
-| [SONOFF MINI-1GP](https://sonoff.tech/products/sonoff-mini-pm-matter-over-wifi-power-meter-non-switch-mini-1gp) | `sonoff_mini_1gp` | 6979033600546 |
-| [SONOFF MINI-ZB1GP](https://sonoff.tech/products/sonoff-mini-pm-zigbee-power-meter-mini-zb1gp) | `sonoff_mini_zb1gp` | 6979033600522 |
-| [SONOFF PRO-3PCT120](https://sonoff.tech/products/sonoff-pro-ct-3-phase-wi-fi-smart-power-meter-pro-3pct120) | `sonoff_pro_3pct120` | 6979033600997 |
-
-### SONOFF POW Ring
-
-Use `model: sonoff_pow_ring` for the POWCT front view. Set `view: side` for the optional angle. The meter is read-only. Map `entity_power` explicitly to a current power sensor. Optional `entity_index`, `entity_current` and `entity_voltage` must refer to actual measurements from the intended circuit. The clamp direction, contact output and other circuits cannot be inferred from the sign or magnitude of a reading. No retained cloud value proves connectivity. See [SonoffLAN's UIID 190 definition](https://github.com/AlexxIT/SonoffLAN/blob/master/custom_components/sonoff/core/devices.py).
-
-[SONOFF POWCT measured power](../sonoff-pow-ring.gif) — simulated Home Assistant states, including loss of data and recovery.

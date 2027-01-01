@@ -1178,11 +1178,6 @@
     "slider_below": "A rajz alatt, teljes szélességben"
   },
   "shutter": {
-    "unknown": "Ismeretlen",
-    "view": "Nézet",
-    "v_front": "Elölről",
-    "v_side": "Oldalról",
-
     "sliding_curtain": "Elhúzható függönyök",
     "roller_shutter": "Redőny",
     "venetian_blind": "Reluxa",
@@ -1282,10 +1277,6 @@
     "variant_belgian": "Belga (kommunikáló G4 mérő, fotó)"
   },
   "electric_meter": {
-    "unknown": "Ismeretlen",
-    "view": "Nézet",
-    "v_front": "Elölről",
-    "v_side": "Oldalról",
     "name": "Villanyóra",
     "idle": "Nincs fogyasztás",
     "consuming": "Fogyaszt",
@@ -1411,9 +1402,6 @@
     "alarm_short": "Hiba: ellenőrizd a spa-t"
   },
   "room_climate": {
-    "v_front": "Elölről",
-    "v_side": "Oldalról",
-    "unknown": "Ismeretlen",
     "st_vaillant_sensocomfort": "Vaillant sensoCOMFORT",
     "current_room_temp": "Jelenlegi szobahőmérséklet",
     "flow_temp": "Előremenő hőmérséklet",
@@ -2488,6 +2476,7 @@
     "lcd_color": "Screen colour",
     "tap_action": "Tap action",
     "hold_action": "Hold action",
+    "title_tap_action": "Koppintás művelet (név és állapot)",
     "header": "Header (name / icon / both)",
     "minimal": "Minimal (dial only)",
     "big_value": "Large value (target / current)",
@@ -3783,7 +3772,6 @@
     "style_sensor_photo": "Érzékelő (fotó)"
   },
   "bbq_thermometer": {
-    "unknown": "Ismeretlen",
     "name": "Grill húshőmérő",
     "unavailable": "Nem elérhető",
     "off": "Nincs szonda",
@@ -3923,7 +3911,6 @@
     "open": "Nyitva",
     "left_open": "Nyitva hagyva",
     "unavailable": "Nem elérhető",
-    "reported_unknown": "Ismeretlen",
     "unknown": "Nem elérhető",
     "battery": "Akkumulátor",
     "since": "Mióta",
@@ -3938,8 +3925,6 @@
     "leaf_right": "Jobb"
   },
   "motion_sensor": {
-    "presence_detected": "Jelenlét",
-    "presence_clear": "Nincs jelenlét",
     "name": "Mozgásérzékelő",
     "model_room": "Szobajelenet (alapértelmezett)",
     "model_aqara": "Álló érzékelő (Aqara típus)",
@@ -3952,7 +3937,6 @@
     "motion": "Mozgás észlelve",
     "recent": "Friss mozgás",
     "unavailable": "Nem elérhető",
-    "reported_unknown": "Ismeretlen",
     "unknown": "Nem elérhető",
     "battery": "Akkumulátor",
     "since_motion": "Aktív ennyi ideje",
@@ -3969,9 +3953,6 @@
     "glass_break_unifi": "Üvegtörés"
   },
   "air_quality": {
-    "unknown": "Ismeretlen",
-    "v_front": "Elölről",
-    "v_side": "Oldalról",
     "name": "Levegőminőség",
     "good": "Jó",
     "moderate": "Közepes",
@@ -4113,10 +4094,6 @@
     "f_show": "Megjelenítés: {v}"
   },
   "irrigation": {
-    "v_front": "Elölről",
-    "v_side": "Oldalról",
-    "unknown": "Ismeretlen",
-    "volume": "Hangerő",
     "name": "Öntözés",
     "idle": "Tétlen",
     "watering": "Öntözés folyamatban",
@@ -4286,8 +4263,6 @@
     "fan_auto": "Auto"
   },
   "camera": {
-    "v_front": "Elölről",
-    "v_side": "Oldalról",
     "name_camera": "Kamera",
     "name_nvr": "NVR rögzítő",
     "idle": "Megfigyelés",
@@ -4638,7 +4613,6 @@
     "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
-    "unknown": "Ismeretlen",
     "name": "Zigbee koordinátor",
     "online": "Online",
     "offline": "Offline",
@@ -4669,8 +4643,6 @@
     "f_entity_devices": "Párosított eszközök száma (sensor, nem kötelező)"
   },
   "wall_tablet": {
-    "volume": "Hangerő",
-    "unknown": "Ismeretlen",
     "name": "Fali tablet",
     "st_on": "Képernyő be",
     "st_off": "Képernyő ki",
@@ -4948,17 +4920,9 @@
     "alarm_alert": "Túlmelegedés vagy hibavédelem lépett működésbe"
   },
   "simple_switch": {
-    "temperature": "Hőmérséklet",
-    "humidity": "Páratartalom",
-
-    "external_power": "Külső teljesítmény",
     "name": "Egyszerű kapcsoló",
     "on": "Be",
     "off": "Ki",
-    "view": "Nézet",
-    "v_side": "Oldalról",
-    "v_front": "Elölről",
-    "unknown": "Ismeretlen",
     "unavailable": "Nem elérhető",
     "power": "Teljesítmény",
     "since": "Mióta",

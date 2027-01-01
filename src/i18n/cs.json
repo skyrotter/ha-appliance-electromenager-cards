@@ -1612,6 +1612,7 @@
     "lcd_color": "Barva displeje",
     "tap_action": "Akce při klepnutí",
     "hold_action": "Akce při podržení",
+    "title_tap_action": "Akce při klepnutí (název a stav)",
     "header": "Záhlaví (název / ikona / obojí)",
     "minimal": "Minimální (jen číselník)",
     "big_value": "Large value (target / current)",
@@ -2206,11 +2207,6 @@
     "slider_below": "Pod kresbou, plná šířka"
   },
   "shutter": {
-    "unknown": "Neznámé",
-    "view": "Pohled",
-    "v_front": "Zepředu",
-    "v_side": "Z boku",
-
     "sliding_curtain": "Posuvné závěsy",
     "roller_shutter": "Venkovní roleta",
     "venetian_blind": "Žaluzie",
@@ -2310,10 +2306,6 @@
     "variant_belgian": "Belgický (komunikující plynoměr G4, fotografie)"
   },
   "electric_meter": {
-    "unknown": "Neznámé",
-    "view": "Pohled",
-    "v_front": "Zepředu",
-    "v_side": "Z boku",
     "name": "Elektroměr",
     "idle": "Bez odběru",
     "consuming": "Odběr",
@@ -2384,9 +2376,6 @@
     "model_sonoff_trv_zbt": "Hlavice Sonoff TRV-ZBT (2. generace, barevný displej)"
   },
   "room_climate": {
-    "v_front": "Zepředu",
-    "v_side": "Z boku",
-    "unknown": "Neznámé",
     "st_vaillant_sensocomfort": "Vaillant sensoCOMFORT",
     "current_room_temp": "Aktuální teplota v místnosti",
     "flow_temp": "Teplota přívodu",
@@ -3515,7 +3504,6 @@
     "style_sensor_photo": "Senzor (fotografie)"
   },
   "bbq_thermometer": {
-    "unknown": "Neznámé",
     "name": "Grilovací teploměr na maso",
     "unavailable": "Nedostupné",
     "off": "Bez sondy",
@@ -3729,7 +3717,6 @@
     "open": "Otevřeno",
     "left_open": "Ponecháno otevřené",
     "unavailable": "Nedostupné",
-    "reported_unknown": "Neznámé",
     "unknown": "Nedostupné",
     "battery": "Baterie",
     "since": "Od",
@@ -3744,8 +3731,6 @@
     "leaf_right": "Pravé"
   },
   "motion_sensor": {
-    "presence_detected": "Přítomnost",
-    "presence_clear": "Bez přítomnosti",
     "name": "Senzor pohybu",
     "model_room": "Scéna místnosti (výchozí)",
     "model_aqara": "Stojící senzor (typ Aqara)",
@@ -3758,7 +3743,6 @@
     "motion": "Zjištěn pohyb",
     "recent": "Nedávný pohyb",
     "unavailable": "Nedostupné",
-    "reported_unknown": "Neznámé",
     "unknown": "Nedostupné",
     "battery": "Baterie",
     "since_motion": "Aktivní",
@@ -3775,9 +3759,6 @@
     "glass_break_unifi": "Rozbití skla"
   },
   "air_quality": {
-    "unknown": "Neznámé",
-    "v_front": "Zepředu",
-    "v_side": "Z boku",
     "name": "Kvalita vzduchu",
     "good": "Dobrá",
     "moderate": "Střední",
@@ -4075,10 +4056,6 @@
     "f_show": "Zobrazit: {v}"
   },
   "irrigation": {
-    "v_front": "Zepředu",
-    "v_side": "Z boku",
-    "unknown": "Neznámé",
-    "volume": "Hlasitost",
     "name": "Zavlažování",
     "idle": "Nečinné",
     "watering": "Zalévá",
@@ -4286,8 +4263,6 @@
     "fan_auto": "Auto"
   },
   "camera": {
-    "v_front": "Zepředu",
-    "v_side": "Z boku",
     "name_camera": "Kamera",
     "name_nvr": "Záznamník NVR",
     "idle": "Hlídá",
@@ -4638,7 +4613,6 @@
     "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
-    "unknown": "Neznámé",
     "name": "Koordinátor Zigbee",
     "online": "Online",
     "offline": "Offline",
@@ -4669,8 +4643,6 @@
     "f_entity_devices": "Počet spárovaných zařízení (sensor, volitelné)"
   },
   "wall_tablet": {
-    "volume": "Hlasitost",
-    "unknown": "Neznámé",
     "name": "Nástěnný tablet",
     "st_on": "Obrazovka zapnuta",
     "st_off": "Obrazovka vypnuta",
@@ -4948,17 +4920,9 @@
     "alarm_alert": "Aktivovala se ochrana proti přehřátí nebo poruše"
   },
   "simple_switch": {
-    "temperature": "Teplota",
-    "humidity": "Vlhkost",
-
-    "external_power": "Externí výkon",
     "name": "Jednoduchý spínač",
     "on": "Zapnuto",
     "off": "Vypnuto",
-    "view": "Pohled",
-    "v_side": "Z boku",
-    "v_front": "Zepředu",
-    "unknown": "Neznámé",
     "unavailable": "Nedostupné",
     "power": "Výkon",
     "since": "Od",

@@ -1612,6 +1612,7 @@
     "lcd_color": "Skærmfarve",
     "tap_action": "Handling ved tryk",
     "hold_action": "Handling ved langt tryk",
+    "title_tap_action": "Handling ved tryk (navn og status)",
     "header": "Overskrift (navn / ikon / begge)",
     "minimal": "Minimal (kun skive)",
     "big_value": "Stor værdi (mål / aktuel)",
@@ -2206,11 +2207,6 @@
     "slider_below": "Under tegningen, fuld bredde"
   },
   "shutter": {
-    "unknown": "Ukendt",
-    "view": "Visning",
-    "v_front": "Forfra",
-    "v_side": "Fra siden",
-
     "sliding_curtain": "Skydegardiner",
     "roller_shutter": "Rulleskodde",
     "venetian_blind": "Persienne",
@@ -2310,10 +2306,6 @@
     "variant_belgian": "Belgisk (kommunikerende G4-måler, foto)"
   },
   "electric_meter": {
-    "unknown": "Ukendt",
-    "view": "Visning",
-    "v_front": "Forfra",
-    "v_side": "Fra siden",
     "name": "Elmåler",
     "idle": "Intet forbrug",
     "consuming": "Forbruger",
@@ -2384,9 +2376,6 @@
     "model_sonoff_trv_zbt": "Termostathoved Sonoff TRV-ZBT (2. generation, farveskærm)"
   },
   "room_climate": {
-    "v_front": "Forfra",
-    "v_side": "Fra siden",
-    "unknown": "Ukendt",
     "st_vaillant_sensocomfort": "Vaillant sensoCOMFORT",
     "current_room_temp": "Aktuel rumtemperatur",
     "flow_temp": "Fremløbstemperatur",
@@ -3898,7 +3887,6 @@
     "unknown": "Utilgængelig"
   },
   "bbq_thermometer": {
-    "unknown": "Ukendt",
     "name": "BBQ-stegetermometer",
     "unavailable": "Utilgængelig",
     "off": "Ingen probe",
@@ -4038,7 +4026,6 @@
     "open": "Åben",
     "left_open": "Efterladt åben",
     "unavailable": "Utilgængelig",
-    "reported_unknown": "Ukendt",
     "unknown": "Utilgængelig",
     "battery": "Batteri",
     "since": "Siden",
@@ -4053,8 +4040,6 @@
     "leaf_right": "Højre"
   },
   "motion_sensor": {
-    "presence_detected": "Tilstedeværelse",
-    "presence_clear": "Ingen tilstedeværelse",
     "name": "Bevægelsessensor",
     "model_room": "Rumscene (standard)",
     "model_aqara": "Stående sensor (Aqara-type)",
@@ -4067,7 +4052,6 @@
     "motion": "Bevægelse registreret",
     "recent": "Nylig bevægelse",
     "unavailable": "Utilgængelig",
-    "reported_unknown": "Ukendt",
     "unknown": "Utilgængelig",
     "battery": "Batteri",
     "since_motion": "Aktiv i",
@@ -4084,9 +4068,6 @@
     "glass_break_unifi": "Glasbrud"
   },
   "air_quality": {
-    "unknown": "Ukendt",
-    "v_front": "Forfra",
-    "v_side": "Fra siden",
     "name": "Luftkvalitet",
     "good": "God",
     "moderate": "Moderat",
@@ -4228,10 +4209,6 @@
     "f_show": "Vis: {v}"
   },
   "irrigation": {
-    "v_front": "Forfra",
-    "v_side": "Fra siden",
-    "unknown": "Ukendt",
-    "volume": "Lydstyrke",
     "name": "Vanding",
     "idle": "Hviler",
     "watering": "Vander",
@@ -4286,8 +4263,6 @@
     "fan_auto": "Auto"
   },
   "camera": {
-    "v_front": "Forfra",
-    "v_side": "Fra siden",
     "name_camera": "Kamera",
     "name_nvr": "NVR-optager",
     "idle": "Overvåger",
@@ -4638,7 +4613,6 @@
     "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
-    "unknown": "Ukendt",
     "name": "Zigbee-koordinator",
     "online": "Online",
     "offline": "Offline",
@@ -4669,8 +4643,6 @@
     "f_entity_devices": "Antal parrede enheder (sensor, valgfri)"
   },
   "wall_tablet": {
-    "volume": "Lydstyrke",
-    "unknown": "Ukendt",
     "name": "Vægtablet",
     "st_on": "Skærm tændt",
     "st_off": "Skærm slukket",
@@ -4948,17 +4920,9 @@
     "alarm_alert": "Beskyttelse mod overophedning eller fejl er udløst"
   },
   "simple_switch": {
-    "temperature": "Temperatur",
-    "humidity": "Luftfugtighed",
-
-    "external_power": "Ekstern effekt",
     "name": "Simpel switch",
     "on": "Tændt",
     "off": "Slukket",
-    "view": "Visning",
-    "v_side": "Fra siden",
-    "v_front": "Forfra",
-    "unknown": "Ukendt",
     "unavailable": "Utilgængelig",
     "power": "Effekt",
     "since": "Siden",

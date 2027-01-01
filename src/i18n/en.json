@@ -1612,6 +1612,7 @@
     "lcd_color": "Screen colour",
     "tap_action": "Tap action",
     "hold_action": "Hold action",
+    "title_tap_action": "Tap action (name and status)",
     "header": "Header (name / icon / both)",
     "minimal": "Minimal (dial only)",
     "big_value": "Large value (target / current)",
@@ -2206,11 +2207,6 @@
     "slider_below": "Below the drawing, full width"
   },
   "shutter": {
-    "unknown": "Unknown",
-    "view": "View",
-    "v_front": "Front",
-    "v_side": "Side",
-
     "sliding_curtain": "Sliding curtains",
     "roller_shutter": "Roller shutter",
     "venetian_blind": "Venetian blind",
@@ -2310,10 +2306,6 @@
     "variant_belgian": "Belgian (communicating G4 meter, photo)"
   },
   "electric_meter": {
-    "unknown": "Unknown",
-    "view": "View",
-    "v_front": "Front",
-    "v_side": "Side",
     "name": "Electric meter",
     "idle": "No flow",
     "consuming": "Consuming",
@@ -2384,9 +2376,6 @@
     "model_sonoff_trv_zbt": "Sonoff TRV-ZBT radiator valve (2nd gen., colour screen)"
   },
   "room_climate": {
-    "v_front": "Front",
-    "v_side": "Side",
-    "unknown": "Unknown",
     "st_vaillant_sensocomfort": "Vaillant sensoCOMFORT",
     "current_room_temp": "Current room temperature",
     "flow_temp": "Flow temperature",
@@ -2632,7 +2621,6 @@
     "style_sensor_photo": "Sensor (photo)"
   },
   "bbq_thermometer": {
-    "unknown": "Unknown",
     "name": "BBQ meat thermometer",
     "unavailable": "Unavailable",
     "off": "No probe",
@@ -2878,7 +2866,6 @@
     "open": "Open",
     "left_open": "Left open",
     "unavailable": "Unavailable",
-    "reported_unknown": "Unknown",
     "unknown": "Unavailable",
     "battery": "Battery",
     "since": "Since",
@@ -2893,8 +2880,6 @@
     "leaf_right": "Right"
   },
   "motion_sensor": {
-    "presence_detected": "Presence",
-    "presence_clear": "No presence",
     "name": "Motion sensor",
     "model_room": "Room scene (default)",
     "model_aqara": "Stand sensor (Aqara type)",
@@ -2907,7 +2892,6 @@
     "motion": "Motion detected",
     "recent": "Recent motion",
     "unavailable": "Unavailable",
-    "reported_unknown": "Unknown",
     "unknown": "Unavailable",
     "battery": "Battery",
     "since_motion": "Active for",
@@ -2924,9 +2908,6 @@
     "glass_break_unifi": "Glass break"
   },
   "air_quality": {
-    "unknown": "Unknown",
-    "v_front": "Front",
-    "v_side": "Side",
     "name": "Air quality",
     "good": "Good",
     "moderate": "Moderate",
@@ -3385,10 +3366,6 @@
     "f_show": "Show: {v}"
   },
   "irrigation": {
-    "v_front": "Front",
-    "v_side": "Side",
-    "unknown": "Unknown",
-    "volume": "Volume",
     "name": "Irrigation",
     "idle": "Idle",
     "watering": "Watering",
@@ -3596,8 +3573,6 @@
     "fan_auto": "Auto"
   },
   "camera": {
-    "v_front": "Front",
-    "v_side": "Side",
     "name_camera": "Camera",
     "name_nvr": "NVR recorder",
     "idle": "Monitoring",
@@ -3948,7 +3923,6 @@
     "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
-    "unknown": "Unknown",
     "name": "Zigbee coordinator",
     "online": "Online",
     "offline": "Offline",
@@ -3979,8 +3953,6 @@
     "f_entity_devices": "Paired devices count (sensor, optional)"
   },
   "wall_tablet": {
-    "volume": "Volume",
-    "unknown": "Unknown",
     "name": "Wall tablet",
     "st_on": "Screen on",
     "st_off": "Screen off",
@@ -4837,17 +4809,9 @@
     "alarm_alert": "Overheat or fault protection triggered"
   },
   "simple_switch": {
-    "temperature": "Temperature",
-    "humidity": "Humidity",
-
-    "external_power": "External power",
     "name": "Simple switch",
     "on": "On",
     "off": "Off",
-    "view": "View",
-    "v_side": "Side",
-    "v_front": "Front",
-    "unknown": "Unknown",
     "unavailable": "Unavailable",
     "power": "Power",
     "since": "Since",

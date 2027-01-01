@@ -1,0 +1,369 @@
+{
+  "parents": [
+    "1976992ca8ee6e86989f73865ba74887546968a2",
+    "40ab793bfaa3338c69c130a0097ee2fc626eea8c"
+  ],
+  "main": "9838668c44fc2aeaab934764758b5053ac833c82",
+  "exact": {
+    "1976992ca8ee6e86989f73865ba74887546968a2": {
+      "records_exact": {
+        "dist/cards/lights.js": "160019e73f7f43aa5ccb275e3256f878defd7dbb",
+        "docs/cards/lights.md": "a668b2e2e8df32f95e97a7ac9bb6c27da475c794",
+        "docs/cards/shelly-lighting.md": "45c0799fb383108d038d97bbbc493170d3cb46a6",
+        "docs/cards/shelly-wave-light-dimmers.md": "d4a0f8509e6fd62626ed522510ffc4ebe8948211",
+        "docs/cards/sonoff-lighting.md": "20e01fdfba5b0961f348d1450658b869bed91986",
+        "docs/lights-verified-category.gif": "4c395f418174795948d9a72676e01a765ba49a6f",
+        "docs/roadmap-shelly-light-0.gif": "59639d44cb748368871e6dbe13cbca33677b3820",
+        "docs/roadmap-shelly-light-1.gif": "307eaec3cf0cba77c0195587a5c3f3b76792e526",
+        "docs/roadmap-shelly-light-2.gif": "3804cd3fe50ee233b8516016bee4a7c150fc0da6",
+        "docs/sonoff-b05-b-a60.gif": "ce13b9d9ccee7b17a7836054e8ffa07bf14e0a6b",
+        "src/cards/lights.js": "38e1f3f422d1f77af23c2593043e3170edce29f4"
+      },
+      "fixtures_added_lines_exact": 104
+    },
+    "40ab793bfaa3338c69c130a0097ee2fc626eea8c": {
+      "records_exact": {
+        "dist/cards/led-strip.js": "b9aaf53deaff2f13b95f969cf347b94eb2a1b324",
+        "docs/cards/led-strip.md": "a583bff01a1b2824b89db0be9d56445bef2f99e8",
+        "docs/cards/shelly-nolu-strip-models.md": "fbccbc34eebc92308fcd627f67850b62ff64e33e",
+        "docs/cards/sonoff-strip-models.md": "9dd19648261be367d6b46e4cf541ba09e49c8727",
+        "docs/led-strip-native-compact-160.png": "ab7ad5a752933d14550a8bee5fd12147f2a6f540",
+        "docs/led-strip-verified-category.gif": "1948ec6630419ae339df9eb52e87ddc16339f52c",
+        "docs/roadmap-shelly-nolu-0.gif": "387ff4e5a8e598893e94ce86cede14dbef95b261",
+        "src/cards/led-strip.js": "1490e29638dfec9b21314af6a8b4af0735c94eb7"
+      },
+      "fixtures_added_lines_exact": 61
+    }
+  },
+  "all_20_locale_files_unchanged": true,
+  "models": [
+    {
+      "model": "shelly_vintage_a60",
+      "kind": "filament-bulb",
+      "mode": "fixed"
+    },
+    {
+      "model": "shelly_vintage_st64",
+      "kind": "filament-bulb",
+      "mode": "fixed"
+    },
+    {
+      "model": "shelly_vintage_g125",
+      "kind": "filament-bulb",
+      "mode": "fixed"
+    },
+    {
+      "model": "shelly_duo_e27",
+      "kind": "light-bulb",
+      "mode": "ct"
+    },
+    {
+      "model": "shelly_duo_rgbw",
+      "kind": "color-bulb",
+      "mode": "rgb"
+    },
+    {
+      "model": "shelly_duo_gu10",
+      "kind": "light-bulb",
+      "mode": "ct"
+    },
+    {
+      "model": "shelly_duo_rgbw_gu10",
+      "kind": "color-bulb",
+      "mode": "rgbct"
+    },
+    {
+      "model": "shelly_bulb_gen1",
+      "kind": "color-bulb",
+      "mode": "rgbct"
+    },
+    {
+      "model": "shelly_duo_gen3",
+      "kind": "light-bulb",
+      "mode": "ct"
+    },
+    {
+      "model": "shelly_multicolor_gen3",
+      "kind": "color-bulb",
+      "mode": "rgbct"
+    },
+    {
+      "model": "shelly_dimmer2",
+      "kind": "light-bulb",
+      "mode": "dim"
+    },
+    {
+      "model": "shelly_plus_0_10v",
+      "kind": "light-bulb",
+      "mode": "dim"
+    },
+    {
+      "model": "shelly_plus_wall_dimmer",
+      "kind": "light-bulb",
+      "mode": "dim"
+    },
+    {
+      "model": "shelly_dimmer_gen3",
+      "kind": "light-bulb",
+      "mode": "dim"
+    },
+    {
+      "model": "shelly_dimmer_010_gen3",
+      "kind": "light-bulb",
+      "mode": "dim"
+    },
+    {
+      "model": "shelly_dali_dimmer_gen3",
+      "kind": "light-bulb",
+      "mode": "dim"
+    },
+    {
+      "model": "shelly_dimmer_gen4",
+      "kind": "light-bulb",
+      "mode": "dim"
+    },
+    {
+      "model": "shelly_dimmer_gen4_us",
+      "kind": "light-bulb",
+      "mode": "dim"
+    },
+    {
+      "model": "shelly_dimmer_010_gen4",
+      "kind": "light-bulb",
+      "mode": "dim"
+    },
+    {
+      "model": "shelly_pro_dimmer_1pm",
+      "kind": "light-bulb",
+      "mode": "dim"
+    },
+    {
+      "model": "shelly_pro_dimmer_2pm",
+      "kind": "light-bulb",
+      "mode": "dim"
+    },
+    {
+      "model": "shelly_pro_dimmer_010",
+      "kind": "light-bulb",
+      "mode": "dim"
+    },
+    {
+      "model": "shelly_rgbw2",
+      "kind": "color-bulb",
+      "mode": "rgb"
+    },
+    {
+      "model": "shelly_plus_rgbw_pm",
+      "kind": "color-bulb",
+      "mode": "rgb"
+    },
+    {
+      "model": "shelly_pro_rgbww_pm",
+      "kind": "color-bulb",
+      "mode": "rgbct"
+    },
+    {
+      "model": "sonoff_b02_b_a60",
+      "kind": "light-bulb",
+      "mode": "ct"
+    },
+    {
+      "model": "sonoff_b05_b_a60",
+      "kind": "color-bulb",
+      "mode": "rgb"
+    },
+    {
+      "model": "sonoff_b02_bl_a60",
+      "kind": "light-bulb",
+      "mode": "ct"
+    },
+    {
+      "model": "sonoff_b02_bl_a19",
+      "kind": "light-bulb",
+      "mode": "ct"
+    },
+    {
+      "model": "sonoff_b05_bl_a60",
+      "kind": "color-bulb",
+      "mode": "rgb"
+    },
+    {
+      "model": "sonoff_b05_bl_a19",
+      "kind": "color-bulb",
+      "mode": "rgb"
+    },
+    {
+      "model": "sonoff_b02_f_a19",
+      "kind": "filament-bulb",
+      "mode": "ct"
+    },
+    {
+      "model": "sonoff_b02_f_a60",
+      "kind": "filament-bulb",
+      "mode": "ct"
+    },
+    {
+      "model": "sonoff_b02_f_st64",
+      "kind": "filament-bulb",
+      "mode": "ct"
+    },
+    {
+      "model": "sonoff_d1",
+      "kind": "light-bulb",
+      "mode": "dim"
+    },
+    {
+      "model": "sonoff_mini_dim",
+      "kind": "light-bulb",
+      "mode": "dim"
+    },
+    {
+      "model": "sonoff_mini_zbdim",
+      "kind": "light-bulb",
+      "mode": "dim"
+    },
+    {
+      "model": "sonoff_mini_dim_e",
+      "kind": "light-bulb",
+      "mode": "dim"
+    },
+    {
+      "model": "sonoff_mini_zbdim_e",
+      "kind": "light-bulb",
+      "mode": "dim"
+    },
+    {
+      "model": "shelly_wave_dimmer_anz",
+      "kind": "light-bulb",
+      "mode": "dim",
+      "codes": [
+        "QNDM-0A101AUL"
+      ]
+    },
+    {
+      "model": "shelly_wave_dimmer_eu_lr",
+      "kind": "light-bulb",
+      "mode": "dim",
+      "codes": [
+        "QLDM-0A101EUL"
+      ]
+    },
+    {
+      "model": "shelly_wave_dimmer_us_lr",
+      "kind": "light-bulb",
+      "mode": "dim",
+      "codes": [
+        "QNDM-0A101USL"
+      ]
+    },
+    {
+      "model": "shelly_wave_pro_dimmer_1pm",
+      "kind": "light-bulb",
+      "mode": "dim",
+      "codes": [
+        "QPDM-0A1P01EU",
+        "QPDM-0A1P01US",
+        "QPDM-0A1P01AU",
+        "QUDM-0A1P01EU",
+        "QUDM-0A1P01US"
+      ]
+    },
+    {
+      "model": "shelly_wave_pro_dimmer_2pm",
+      "kind": "light-bulb",
+      "mode": "dim",
+      "codes": [
+        "QPDM-0A2P01EU",
+        "QPDM-0A2P01US",
+        "QPDM-0A2P01AU",
+        "QUDM-0A2P01EU",
+        "QUDM-0A2P01US"
+      ]
+    },
+    {
+      "model": "shelly_nolu_neonix",
+      "kind": "led-strip",
+      "mode": "rgb"
+    },
+    {
+      "model": "shelly_nolu_ropix",
+      "kind": "led-strip",
+      "mode": "rgb"
+    },
+    {
+      "model": "shelly_nolu_floor",
+      "kind": "led-strip",
+      "mode": "rgb"
+    },
+    {
+      "model": "shelly_nolu_trigon",
+      "kind": "led-strip",
+      "mode": "rgb"
+    },
+    {
+      "model": "shelly_nolu_hexo",
+      "kind": "led-strip",
+      "mode": "rgb"
+    },
+    {
+      "model": "shelly_nolu_mosaic",
+      "kind": "led-strip",
+      "mode": "rgb"
+    },
+    {
+      "model": "shelly_nolu_bars",
+      "kind": "led-strip",
+      "mode": "rgb"
+    },
+    {
+      "model": "sonoff_l1_2m",
+      "kind": "led-strip",
+      "mode": "rgb"
+    },
+    {
+      "model": "sonoff_l1_5m",
+      "kind": "led-strip",
+      "mode": "rgb"
+    },
+    {
+      "model": "sonoff_l1_lite_5m_eu",
+      "kind": "led-strip",
+      "mode": "rgb"
+    },
+    {
+      "model": "sonoff_l1_lite_5m_us",
+      "kind": "led-strip",
+      "mode": "rgb"
+    },
+    {
+      "model": "sonoff_l2_2m",
+      "kind": "led-strip",
+      "mode": "rgb"
+    },
+    {
+      "model": "sonoff_l2_5m",
+      "kind": "led-strip",
+      "mode": "rgb"
+    },
+    {
+      "model": "sonoff_l2_lite_5m_eu",
+      "kind": "led-strip",
+      "mode": "rgb"
+    },
+    {
+      "model": "sonoff_l2_lite_5m_us",
+      "kind": "led-strip",
+      "mode": "rgb"
+    },
+    {
+      "model": "sonoff_l3_5m",
+      "kind": "led-strip",
+      "mode": "rgb"
+    },
+    {
+      "model": "sonoff_l3_5m_p",
+      "kind": "led-strip",
+      "mode": "rgb"
+    }
+  ]
+}

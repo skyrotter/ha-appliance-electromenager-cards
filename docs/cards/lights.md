@@ -53,6 +53,13 @@ show_effect: true
 
 - `slider_position: below`: with `brightness_slider: true`, the slider leaves the drawing and takes the full width of the card, just below it. The other values are `bottom` (default, in the drawing), `left` and `right`.
 - `power_toggle` (default `false`): one power button instead of **On** and **Off**. It shows the state, lights up when the lamp is on, and switches to the other state.
+- `title_tap_action` (default: nothing): action when tapping the name or the status, apart from `tap_action`, which stays on the drawing. Same values: `more-info`, `toggle`, `navigate`, `url`, `perform-action`, `none`. `confirm_action` applies to it too. For example, tap the drawing to switch the lamp and its name to open the Home Assistant dialog:
+
+  ```yaml
+  tap_action: { action: toggle }
+  title_tap_action: { action: more-info }
+  ```
+
 - `show_power_buttons: false`: hides the power buttons (or the single one) and keeps the **Colour** button. Use it with `tap_action: { action: toggle }`, to switch the light by tapping the drawing.
 - The palette (`color_palette: true`) stays open after a choice, until the **Colour** button is tapped again. It has large swatches, spread over the width of the card, whites and colours in two groups. The current colour of the light is circled when it is close to one of the swatches. With `compact: true`, the swatches stay small.
 
@@ -257,8 +264,17 @@ An entity that is `unknown` shows its sign with a question mark, an `unavailable
 
 A lighting group of ring-mqtt has a light and a motion entity: any of these models shows it.
 
+### Shelly exact light and controller models
+
+See [Shelly lighting scope and sources](shelly-lighting.md) for model keys, physical finishes, verified device-specific capabilities, firmware caveats and held candidates. The dimmer artwork depicts the controller itself with an external reported-level bar, not the connected bulb or a claimed hardware LED. Use individual HA light entities for outputs.
+
+### Shelly Wave exact front models
+
+See [Shelly Wave input, dimmer and sensor catalogue closure](shelly-wave-light-dimmers.md) for exact model alias scope, actual entity capability and source evidence.
 ## SONOFF lighting models
 
 See [SONOFF lighting model range](sonoff-lighting.md) for exact model choices and real HA capability requirements.
 
 [SONOFF B05-B-A60 reported RGB and brightness](../sonoff-b05-b-a60.gif) — simulated Home Assistant states, including loss of data and recovery.
+
+[Consolidated native actual rendered lights / reported-state transition preview](../lights-verified-category.gif) (simulated HA entity data; not real hardware testing).

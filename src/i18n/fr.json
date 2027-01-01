@@ -1612,6 +1612,7 @@
     "lcd_color": "Couleur de l'écran",
     "tap_action": "Action au clic",
     "hold_action": "Action appui long",
+    "title_tap_action": "Action au clic sur le nom et l'état",
     "header": "En-tête (name / icon / both)",
     "minimal": "Minimal (cadran seul)",
     "big_value": "Valeur en grand (target / current)",
@@ -2206,11 +2207,6 @@
     "slider_below": "Sous le dessin, pleine largeur"
   },
   "shutter": {
-    "unknown": "Inconnu",
-    "view": "Vue",
-    "v_front": "Face",
-    "v_side": "Côté",
-
     "sliding_curtain": "Rideaux coulissants",
     "roller_shutter": "Volet roulant",
     "venetian_blind": "Store vénitien",
@@ -2310,10 +2306,6 @@
     "variant_belgian": "Belge (compteur communicant G4, photo)"
   },
   "electric_meter": {
-    "unknown": "Inconnu",
-    "view": "Vue",
-    "v_front": "Face",
-    "v_side": "Côté",
     "name": "Compteur électrique",
     "idle": "Pas de consommation",
     "consuming": "Consommation en cours",
@@ -2384,9 +2376,6 @@
     "model_sonoff_trv_zbt": "Tête Sonoff TRV-ZBT (2e génération, écran couleur)"
   },
   "room_climate": {
-    "v_front": "Face",
-    "v_side": "Côté",
-    "unknown": "Inconnu",
     "st_vaillant_sensocomfort": "Vaillant sensoCOMFORT",
     "current_room_temp": "Température ambiante actuelle",
     "flow_temp": "Température de départ",
@@ -2632,7 +2621,6 @@
     "style_sensor_photo": "Capteur (photo)"
   },
   "bbq_thermometer": {
-    "unknown": "Inconnu",
     "name": "Thermomètre barbecue (sonde)",
     "unavailable": "Indisponible",
     "off": "Pas de sonde",
@@ -2878,7 +2866,6 @@
     "open": "Ouverte",
     "left_open": "Restée ouverte",
     "unavailable": "Indisponible",
-    "reported_unknown": "Inconnu",
     "unknown": "Indisponible",
     "battery": "Batterie",
     "since": "Depuis",
@@ -2893,8 +2880,6 @@
     "leaf_right": "Droit"
   },
   "motion_sensor": {
-    "presence_detected": "Présence",
-    "presence_clear": "Aucune présence",
     "name": "Détecteur de mouvement",
     "model_room": "Scène de pièce (défaut)",
     "model_aqara": "Détecteur sur pied (type Aqara)",
@@ -2907,7 +2892,6 @@
     "motion": "Mouvement détecté",
     "recent": "Mouvement récent",
     "unavailable": "Indisponible",
-    "reported_unknown": "Inconnu",
     "unknown": "Indisponible",
     "battery": "Batterie",
     "since_motion": "Actif depuis",
@@ -2924,9 +2908,6 @@
     "glass_break_unifi": "Bris de verre"
   },
   "air_quality": {
-    "unknown": "Inconnu",
-    "v_front": "Face",
-    "v_side": "Côté",
     "name": "Qualité de l'air",
     "good": "Bon",
     "moderate": "Moyen",
@@ -3385,10 +3366,6 @@
     "f_show": "Afficher : {v}"
   },
   "irrigation": {
-    "v_front": "Face",
-    "v_side": "Côté",
-    "unknown": "Inconnu",
-    "volume": "Volume",
     "name": "Arrosage",
     "idle": "Arrêt",
     "watering": "Arrosage",
@@ -3596,8 +3573,6 @@
     "fan_auto": "Auto"
   },
   "camera": {
-    "v_front": "Face",
-    "v_side": "Côté",
     "name_camera": "Caméra",
     "name_nvr": "Enregistreur NVR",
     "idle": "Surveillance",
@@ -3948,7 +3923,6 @@
     "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
-    "unknown": "Inconnu",
     "name": "Coordinateur Zigbee",
     "online": "En ligne",
     "offline": "Hors ligne",
@@ -3979,8 +3953,6 @@
     "f_entity_devices": "Nombre d’appareils appairés (sensor, optionnel)"
   },
   "wall_tablet": {
-    "volume": "Volume",
-    "unknown": "Inconnu",
     "name": "Tablette murale",
     "st_on": "Écran allumé",
     "st_off": "Écran éteint",
@@ -4837,17 +4809,9 @@
     "alarm_alert": "Protection surchauffe ou défaut déclenchée"
   },
   "simple_switch": {
-    "temperature": "Température",
-    "humidity": "Humidité",
-
-    "external_power": "Puissance externe",
     "name": "Interrupteur simple",
     "on": "Marche",
     "off": "Arrêt",
-    "view": "Vue",
-    "v_side": "Côté",
-    "v_front": "Face",
-    "unknown": "Inconnu",
     "unavailable": "Indisponible",
     "power": "Puissance",
     "since": "Depuis",

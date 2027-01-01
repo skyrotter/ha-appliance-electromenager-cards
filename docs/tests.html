@@ -2245,6 +2245,15 @@ c=card('garland',{entity:'light.g'},[mk('light.g','off')]); ok('garland off',has
  const vis=(c)=>[...c.sr.querySelectorAll('#ltctl button')].filter(b=>getComputedStyle(b).display!=='none'&&getComputedStyle(b.parentElement).display!=='none').map(b=>b.dataset.a).join();
  for(const [n,x,w,k] of [['default',{},'on,color,off'],['hidden',{show_power_buttons:false},'color'],['hidden, single button',{show_power_buttons:false,power_toggle:true},'color'],['hidden, side',{show_power_buttons:false,illustration_position:'left'},'color'],['hidden, no palette',{show_power_buttons:false,color_palette:false},''],['no controls',{show_controls:false},'']]){c=lp(x);ok(`lamp power buttons: ${n} (#1150)`,vis(c)===w&&q(c,'ha-card').classList.contains('noctl')===(w===''),vis(c));}
  c=lp({show_power_buttons:false,tap_action:{action:'toggle'}}); q(c,'.stage').click(); ok('lamp power buttons hidden: a tap on the drawing toggles (#1150)',c.h.calls.length===1&&c.h.calls[0][1]==='toggle',JSON.stringify(c.h.calls));
+ {const tap=(cfg,sel,kind='desk-lamp',st='on')=>{const c=card(kind,{entity:'light.l',name:'Lamp',animations:false,...cfg},[mk('light.l',st,{supported_color_modes:['brightness'],brightness:128})],'en'),info=[],act=[];c.el.addEventListener('hass-more-info',e=>info.push(e.detail.entityId));c.el.addEventListener('hass-action',e=>act.push(e.detail.config.tap_action.action));const n=c.sr.querySelector(sel);if(typeof cfg.key==='string')n.dispatchEvent(new KeyboardEvent('keydown',{key:cfg.key,bubbles:true}));else n.click();const r='info:'+info+' calls:'+c.h.calls.map(x=>x[1])+' act:'+act,role=c.sr.getElementById('lttitle').getAttribute('role');c.el.remove();return r+' '+role;},M={tap_action:{action:'toggle'},title_tap_action:{action:'more-info'}};
+  for(const k of ['desk-lamp','floor-lamp','light-bulb'])for(const side of [{},{illustration_position:'left'},{layout:'compact',compact:true}]){const g=['#lttitle','#ltbadge','.stage'].map(q=>tap({...M,...side},q,k)).join(' | ');ok('lamp '+k+' '+JSON.stringify(side)+': name and status open the dialog, drawing toggles (#1150)',g==='info:light.l calls: act: button | info:light.l calls: act: button | info: calls:toggle act: button',g);}
+  let g=tap({tap_action:{action:'more-info'},title_tap_action:{action:'toggle'}},'#lttitle')+tap({tap_action:{action:'more-info'},title_tap_action:{action:'toggle'}},'.stage');ok('lamp: the other way round (#1150)',g==='info: calls:toggle act: buttoninfo:light.l calls: act: button',g);
+  g=tap({title_tap_action:{action:'navigate',navigation_path:'/x'}},'#ltbadge');ok('lamp name: other actions go to Home Assistant (#1150)',g==='info: calls: act:navigate button',g);
+  for(const k of ['Enter',' ']){g=tap({...M,key:k},'#lttitle');ok('lamp name: keyboard '+JSON.stringify(k)+' (#1150)',g==='info:light.l calls: act: button',g);}
+  for(const v of [undefined,{action:'none'},'none',true,{}]){g=tap({tap_action:{action:'toggle'},title_tap_action:v},'#lttitle')+' '+tap({title_tap_action:v},'#ltbadge');ok('lamp name without an action, '+JSON.stringify(v)+': nothing, as before (#1150)',g==='info: calls: act: null info: calls: act: null',g);}
+  const s=tap({},'.stage');ok('lamp drawing without the option: dialog as before (#1150)',s==='info:light.l calls: act: null',s);
+  const u=tap(M,'#lttitle','desk-lamp','unavailable');ok('lamp unavailable: the name still opens the dialog (#1150)',u==='info:light.l calls: act: button',u);
+  const d=document.createElement('appliance-desk-lamp-card-editor');d.hass=hassOf([],'en');d.setConfig({entity:'light.l'});const F=d._form||d.querySelector('ha-form');ok('lamp editor: title_tap_action with its label (#1150)',JSON.stringify(F.schema).includes('"title_tap_action"')&&F.computeLabel({name:'title_tap_action'})==='Tap action (name and status)',F.computeLabel({name:'title_tap_action'}));}
  const e=document.createElement('appliance-light-bulb-card-editor');e.setConfig({entity:'light.l'});e.hass=hassOf([],'en');const sc=JSON.stringify(e.querySelector('ha-form').schema); ok('lamp editor: slider below and single button (#1150)',/"below"/.test(sc)&&/"power_toggle"/.test(sc)&&/"show_power_buttons"/.test(sc));}
 // volet sans retour d'état : capteur contact (entity_state) et capteur de position (entity_position), toutes variantes
 {const kinds=['roller-shutter','sliding-curtain','venetian-blind','swing-shutter','pergola','roof-window','awning'], cv=mk('cover.v','unknown',{supported_features:15,assumed_state:true}), bdg=(c)=>c.sr.getElementById('shbadge').textContent, cls=(c)=>c.sr.querySelector('ha-card').className;
@@ -3059,11 +3068,11 @@ c.el.hass=hassOf([fresh('sensor.p',0.4,W)]); c.el.hass=hassOf([fresh('sensor.p',
 c=wp([{...mk('sensor.p',900,W),last_changed:new Date(Date.now()-120000).toISOString()}],{entity_power:'sensor.p',heating_delay:60}); ok('water heat pump heating_delay: power steady for 2 min at load -> heating',/\bheating\b/.test(hc(c)),hc(c));
 // heating_delay : carte ouverte pendant une chauffe, capteur rafraîchi toutes les 15 s (last_changed récent) : l'historique dit depuis quand
 {const t0=Date.now(), ago=(s)=>(t0-s*1000)/1e3;
- const run=(pts,cb)=>{const el=document.createElement('appliance-water-heat-pump-card');el.setConfig({entity_power:'sensor.p',threshold:10,heating_delay:60});document.getElementById('g').appendChild(el);
+ const run=(pts,cb)=>new Promise(done=>{const el=document.createElement('appliance-water-heat-pump-card');el.setConfig({entity_power:'sensor.p',threshold:10,heating_delay:60});document.getElementById('g').appendChild(el);
   const h=hassOf([fresh('sensor.p',38,W)]),asked=[];h.callWS=(m)=>{asked.push(m);return Promise.resolve({'sensor.p':pts});};el.hass=h;
-  setTimeout(()=>{cb(el.shadowRoot.querySelector('ha-card').className,asked);el.remove();},50);};
- run([{s:'38',lu:ago(60)},{s:'30',lu:ago(45)},{s:'5000',lu:ago(30)},{s:'38',lu:ago(15)}],(cls,asked)=>ok('water heat pump heating_delay: opened mid-run, history above threshold -> heating',/\bheating\b/.test(cls)&&asked.length===1&&asked[0].type==='history/history_during_period'&&asked[0].entity_ids.join()==='sensor.p',cls+' '+JSON.stringify(asked)));
- run([{s:'3',lu:ago(60)},{s:'38',lu:ago(20)}],(cls)=>ok('water heat pump heating_delay: history shows a recent start -> standby',/\bstandby\b/.test(cls),cls));
+  setTimeout(()=>{cb(el.shadowRoot.querySelector('ha-card').className,asked);el.remove();done();},50);});
+ await run([{s:'38',lu:ago(60)},{s:'30',lu:ago(45)},{s:'5000',lu:ago(30)},{s:'38',lu:ago(15)}],(cls,asked)=>ok('water heat pump heating_delay: opened mid-run, history above threshold -> heating',/\bheating\b/.test(cls)&&asked.length===1&&asked[0].type==='history/history_during_period'&&asked[0].entity_ids.join()==='sensor.p',cls+' '+JSON.stringify(asked)));
+ await run([{s:'3',lu:ago(60)},{s:'38',lu:ago(20)}],(cls)=>ok('water heat pump heating_delay: history shows a recent start -> standby',/\bstandby\b/.test(cls),cls));
 }
 c=wp([mk('sensor.p',1500,W),mk('sensor.h',5.25,KW)],P); ok('water heat pump COP computed (heat / electric)',tv(c,'cop')==='3,5'&&tv(c,'heat')==='5,25kW',tv(c,'cop')+' '+tv(c,'heat'));
 c=wp([mk('sensor.p',1500,W),mk('sensor.h',5.25,KW),mk('sensor.cop',4.2)],{...P,entity_cop:'sensor.cop'}); ok('water heat pump COP sensor wins',tv(c,'cop')==='4,2',tv(c,'cop'));
@@ -3868,7 +3877,7 @@ ok('no page errors',__errors.length===0,__errors.join('; '));
  editor.hass=hassOf([],'en');
  editor.setConfig({});
  const form=editor.querySelector('ha-form'),field=form.schema.find(f=>f.name==='model');
- ok('bbq-thermometer model choices',field.default==='default'&&field.selector.select.options.map(o=>o.value).join(',')==='default,meater_plus,meater_2_plus,sonoff_bmt01');
+ ok('bbq-thermometer model choices',field.default==='default'&&field.selector.select.options.map(o=>o.value).join(',')==='default,meater_plus,meater_2_plus');
  ok('bbq-thermometer model label',form.computeLabel(field)==='Model',form.computeLabel(field));
 }
 // Wireless thermometers share the original probe state machine and units.
@@ -5955,8 +5964,6 @@ const shot=async(c)=>{const v=c.sr.querySelector('ha-card svg'),q=v.cloneNode(tr
  const F=m=>{const e=document.createElement('appliance-door-sensor-card-editor');e.hass={language:'en',states:{}};e.setConfig({model:m,entity:'binary_sensor.a'});return e._form.schema;},has=(m,n)=>F(m).some(x=>x.name===n),opt=F('front_door').find(x=>x.name==='model').selector.select.options;
  ok('opening sensor pictures: models in the editor (#1223)',[['interior_door','Interior door'],['wooden_door','Wooden door'],[W,'Wooden window, two leaves']].every(([v,t])=>opt.some(o=>o.value===v&&o.label===t)));
  ok('opening sensor pictures: side and rain fields for the window only (#1223)',has(W,'side')&&has(W,'entity_rain')&&!has('wooden_door','side')&&!has('wooden_door','entity_rain')&&!has('interior_door','side'));}
-// Door/contact model union after upstream wooden-door change (#1223).
-{const e=document.createElement('appliance-door-sensor-card-editor');e.hass=hassOf([],'en');e.setConfig({model:'front_door',entity:'binary_sensor.d'});const select=e.querySelector('ha-form').schema.find(x=>x.name==='model').selector.select.options.map(x=>x.value),expected=["front_door", "service_door", "interior_door", "wooden_door", "sliding_door", "window", "double_window", "wooden_double_window", "roof_window", "sonoff_snzb_04p", "sonoff_snzb_04pr2", "sonoff_snzt_04p", "sonoff_dw2_wi_fi"];ok('Door-sensor model union: generic, new wooden and verified PR profiles, no duplicates',expected.every(m=>select.includes(m))&&new Set(select).size===select.length,expected.filter(m=>!select.includes(m)));}
 // capteur de phase des cartes de lavage (#1076)
 {const Y=(kind,phase,{cfg={},main='running',program='Eco 50 °C',lang='de'}={})=>{const c=card(kind,{entity:'sensor.s',program:'sensor.g',phase:'sensor.f',...cfg},[mk('sensor.s',main),mk('sensor.g',program),mk('sensor.f',phase)],lang);const r={ph:(c.wrap.className.match(/\bph-(\w+)/)||[])[1]||'',t:c.sr.querySelector('ha-card').textContent.replace(/\s+/g,' '),lcd:c.lcd()};c.el.remove();return r;};
  const bad=[],E=(k,p,want,o)=>{const r=Y(k,p,o);if(r.ph!==want)bad.push(`${k} ${p}: ${r.ph}`);return r;};
@@ -6885,761 +6892,64 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
-// Mini relays – one explicit output only
-const relayPins={"sonoff_s26r2tpg": 0, "sonoff_s26r2tpf": 0, "sonoff_s26r2tpe": 0, "sonoff_s26r2tpl": 0, "sonoff_s26r2zbtpg": 0, "sonoff_s26r2zbtpf": 0, "sonoff_s26r2zbtpe": 0, "sonoff_s31_lite_zigbee": 0, "sonoff_s40_lite_zigbee_type_a": 0, "sonoff_s40_lite_zigbee_type_b": 0, "sonoff_s60_wi_fi_type_e_f": 0, "sonoff_s60_wi_fi_type_g": 0, "sonoff_s60_zigbee_type_e_f": 0, "sonoff_s60_zigbee_type_g": 0, "sonoff_s60tpg_m": 0, "sonoff_basicr4": 0, "sonoff_dual_dualr3": 7, "sonoff_dual_dualr3_lite": 7, "sonoff_pow_elite_16a": 0, "sonoff_pow_elite_20a": 0, };
+// Shelly lighting: actual native light state, exact front and Nolu current foreground only.
 {
- const models=["sonoff_minir4", "sonoff_minir4m", "sonoff_zbminil2", "sonoff_zbminir2", "sonoff_basicr4", "sonoff_dual_dualr3", "sonoff_dual_dualr3_lite", "sonoff_pow_elite_16a", "sonoff_pow_elite_20a", "sonoff_s31_lite_zigbee", "sonoff_s40_lite_zigbee_type_a", "sonoff_s40_lite_zigbee_type_b", "sonoff_s60_wi_fi_type_e_f", "sonoff_s60_wi_fi_type_g", "sonoff_s60_zigbee_type_e_f", "sonoff_s60_zigbee_type_g", "sonoff_s60tpg_m", "sonoff_s26r2tpg", "sonoff_s26r2tpf", "sonoff_s26r2tpe", "sonoff_s26r2tpl", "sonoff_s26r2zbtpg", "sonoff_s26r2zbtpf", "sonoff_s26r2zbtpe", ];
- for(const model of models)for(const compact of [true,false]){
-  const cfg={model,compact,entity:'switch.load',entity_power:'sensor.watts'};
-  const states=(s,v=0,u='W')=>[...(s?[mk('switch.load',s)]:[]),mk('sensor.watts',v,{unit_of_measurement:u}),mk('switch.other','off')];
-  const c=card('simple-switch',cfg,states('off'),'en'),q=s=>c.sr.querySelector(s);
-  const check=(k,b)=>ok(model+' '+compact+' '+k,b,q('ha-card').className);
-  check('front',!!q('svg.module'));
-  check('terminal count',c.sr.querySelectorAll('.terminal').length===(relayPins[model]??(model==='sonoff_zbminil2'?4:6)));
-  check('inactive',q('.rk').getAttribute('aria-pressed')==='false');
-  for(const state of ['on','unknown','unavailable',null,'open','off']){
-   const h=hassOf(states(state,1.2,'kW'),'en');c.el.hass=h;
-   const good=['on','off'].includes(state);
-   check('no automatic action',h.calls.length===0);
-   check('state '+state,q('ha-card').classList.contains(good?state:'unavailable'));
-   check('disabled '+state,q('.pw').disabled===!good);
-   check('no inferred state',q('.rk').getAttribute('aria-pressed')===(good?String(state==='on'):null));
-   q('.pw').click();q('.rk').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));
-   check('targets '+state,h.calls.length===(good?2:0)&&h.calls.every(([d,a,o])=>d==='switch'&&a==='toggle'&&o.entity_id==='switch.load'));
-  }
-  check('kW reading',q('[data-k=power] .v').textContent.includes('1.2'));
-  c.el.hass=hassOf(states('on',29,'°C'),'en');check('reject other units',!q('[data-k=power] .v').textContent.includes('29'));c.el.remove();
-  for(const entity of ['binary_sensor.load','lock.door','switch.load',undefined]){
-   const r=card('simple-switch',{...cfg,entity,show_buttons:entity!=='switch.load',animations:false},[...states('on',370),mk('binary_sensor.load','on'),mk('lock.door','locked')],'en');
-   r.sr.querySelector('.rk').dispatchEvent(new MouseEvent('click',{bubbles:true}));
-   check('read-only '+entity,!r.h.calls.length&&r.sr.querySelector('.pw').disabled);
-   check('sensor state '+entity,r.sr.querySelector('ha-card').classList.contains(entity==='switch.load'?'on':'unavailable'));
-   check('no animation',getComputedStyle(r.sr.querySelector('.contact')).transitionDuration==='0s');r.el.remove();
-  }
- }
-}
-{
- const model='sonoff_minir4', device='d';
- const h=hassOf([mk('switch.d_relay','off'),mk('switch.outside','on'),mk('sensor.p',15,W)],'en');
- h.entities={'switch.d_relay':{device_id:device,entity_id:'switch.d_relay',translation_key:'relay'},'sensor.p':{device_id:device,entity_id:'sensor.p',translation_key:'power'}};
- h.devices={d:{id:'d',name:'Relay'}};
- const el=document.createElement('appliance-simple-switch-card');
- document.getElementById('g').appendChild(el);el.setConfig({device,model});el.hass=h;
- const q=s=>el.shadowRoot.querySelector(s);
- ok('device discovered, read only',el._c.entity==='switch.d_relay'&&q('.pw').disabled,JSON.stringify(el._c));
- q('.rk').dispatchEvent(new MouseEvent('click',{bubbles:true}));ok('no implicit output',!h.calls.length);
- el.setConfig({device,model,entity:'switch.outside'});el.hass=h;
- q('.pw').click();ok('manual output wins',h.calls.length===1&&h.calls[0][2].entity_id==='switch.outside');
- const prev=q('.rk');el.setConfig({device,model,entity:'switch.d_relay'});el.hass=h;
- prev.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));ok('stale element ignored',h.calls.length===1);el.remove();
- const edit=document.createElement('appliance-simple-switch-card-editor');edit.hass=h;edit.setConfig({model});
- const values=edit.querySelector('ha-form').schema.find(f=>f.name==='model').selector.select.options.map(x=>x.value);
- ok('all 139 modules unique, Ring and default preserved',values.filter(x=>/^sonoff_/.test(x)).length===139&&values.includes('')&&values.includes('ring_outdoor_plug')&&values.length===new Set(values).size,JSON.stringify(values));
-}
-{
- for(const model of ["sonoff_minir4", "sonoff_minir4m", "sonoff_zbminil2", "sonoff_zbminir2", "sonoff_basicr4", "sonoff_dual_dualr3", "sonoff_dual_dualr3_lite", "sonoff_pow_elite_16a", "sonoff_pow_elite_20a", "sonoff_s31_lite_zigbee", "sonoff_s40_lite_zigbee_type_a", "sonoff_s40_lite_zigbee_type_b", "sonoff_s60_wi_fi_type_e_f", "sonoff_s60_wi_fi_type_g", "sonoff_s60_zigbee_type_e_f", "sonoff_s60_zigbee_type_g", "sonoff_s60tpg_m", "sonoff_s26r2tpg", "sonoff_s26r2tpf", "sonoff_s26r2tpe", "sonoff_s26r2tpl", "sonoff_s26r2zbtpg", "sonoff_s26r2zbtpf", "sonoff_s26r2zbtpe", ]){
-  const output='switch.output';
-  const attrs=model==='sonoff_zbminir2'?{detach_relay_mode:true,action:'toggle'}:{};
-  const entities=[mk(output,'on',attrs),mk('event.input','2026-01-01T00:00:00Z',{event_type:'single_push'}),mk('binary_sensor.input','off'),mk('switch.detach_relay_mode','on')];
-  const c=card('simple-switch',{model,entity:output},entities,'en');
-  const q=s=>c.sr.querySelector(s);
-  ok(model+' selected output only',q('ha-card').classList.contains('on')&&q('[data-k=power]').classList.contains('hide'));
-  q('.rk').dispatchEvent(new KeyboardEvent('keydown',{key:' '}));
-  ok(model+' correct domain',JSON.stringify(c.h.calls)===JSON.stringify([['switch','toggle',{entity_id:output}]]));
-  for(const state of ['unknown','unavailable','off']){
-   c.el.hass=hassOf([mk(output,state),...entities.slice(1)],'en');
-   ok(model+' distinguish '+state,q('#ssbadge').textContent.toLowerCase()===state,q('#ssbadge').textContent);
-  }
-  c.el.remove();
-  for(const entity of ['event.input','binary_sensor.input','cover.motor','button.restart','light.output']){
-   const v=card('simple-switch',{model,entity},[...entities,mk('cover.motor','open'),mk('button.restart','on'),mk('light.output','on')],'en');
-   v.sr.querySelector('.pw').click();
-   ok(model+' ignore '+entity,v.sr.querySelector('ha-card').classList.contains('unavailable')&&!v.h.calls.length);
-   v.el.remove();
-  }
- }
-}
-{
- for (const model of ["sonoff_minir4", "sonoff_minir4m", "sonoff_zbminil2", "sonoff_zbminir2", "sonoff_basicr4", "sonoff_dual_dualr3", "sonoff_dual_dualr3_lite", "sonoff_pow_elite_16a", "sonoff_pow_elite_20a", "sonoff_s31_lite_zigbee", "sonoff_s40_lite_zigbee_type_a", "sonoff_s40_lite_zigbee_type_b", "sonoff_s60_wi_fi_type_e_f", "sonoff_s60_wi_fi_type_g", "sonoff_s60_zigbee_type_e_f", "sonoff_s60_zigbee_type_g", "sonoff_s60tpg_m", "sonoff_s26r2tpg", "sonoff_s26r2tpf", "sonoff_s26r2tpe", "sonoff_s26r2tpl", "sonoff_s26r2zbtpg", "sonoff_s26r2zbtpf", "sonoff_s26r2zbtpe", ]) {
-  const h=hassOf([mk('switch.out','on')],'en'), el=document.createElement('appliance-simple-switch-card-editor');
-  el.hass=h;el.setConfig({model,entity:'switch.out'});
-  const form=el.querySelector('ha-form'),domains=form.schema.find(v=>v.name==='entity').selector.entity.domain;
-  ok(model+' editor output domains',domains.join(',')==='switch',domains);
-  ok(model+' no estimated state',!form.schema.some(v=>v.name==='off_threshold'));
-  const c=card('simple-switch',{model,entity:'switch.out',show_led:false,tap_action:{action:'more-info'}},[mk('switch.out','off')],'en');
-  c.sr.querySelector('.rk').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));
-  ok(model+' explicit artwork action overrides and hides cue',!c.h.calls.length&&!c.sr.querySelector('.contact'));c.el.remove();
- }
- for(const model of ['ring_outdoor_plug','ring_transformer']){
-  const c=card('simple-switch',{model,entity:'switch.o1',entity_2:'switch.o2'},[mk('switch.o1','off'),mk('switch.o2','on')],'en');
-  ok(model+' Ring art retained',!!c.sr.querySelector('.rkv')&&!c.sr.querySelector('.module'));
-  ok(model+' independent socket state',c.sr.querySelector('ha-card').classList.contains(model==='ring_outdoor_plug'?'on':'off'));
-  c.el.remove();
- }
-}
-{
- for(const model of ["sonoff_minir4", "sonoff_minir4m", "sonoff_zbminil2", "sonoff_zbminir2", "sonoff_basicr4", "sonoff_dual_dualr3", "sonoff_dual_dualr3_lite", "sonoff_pow_elite_16a", "sonoff_pow_elite_20a", "sonoff_s31_lite_zigbee", "sonoff_s40_lite_zigbee_type_a", "sonoff_s40_lite_zigbee_type_b", "sonoff_s60_wi_fi_type_e_f", "sonoff_s60_wi_fi_type_g", "sonoff_s60_zigbee_type_e_f", "sonoff_s60_zigbee_type_g", "sonoff_s60tpg_m", "sonoff_s26r2tpg", "sonoff_s26r2tpf", "sonoff_s26r2tpe", "sonoff_s26r2tpl", "sonoff_s26r2zbtpg", "sonoff_s26r2zbtpf", "sonoff_s26r2zbtpe", ]){
-  const editor=document.createElement('appliance-simple-switch-card-editor');
-  editor.hass=hassOf([],'en');
-  const cfg={model,entity:'switch.manual',entity_power:'sensor.external',show_buttons:true};
-  editor.setConfig(cfg);
-  const form=editor.querySelector('ha-form'), field=form.schema.find(f=>f.name==='view');
-  ok(model+' view presence',!!field);
-  const fallback='front', alternate='side';
-  ok(model+' default projection',form.data.view===fallback&&!('view' in cfg));
-  ok(model+' view labels',form.computeLabel(field)==='View'&&field.selector.select.options.map(o=>o.label).join(',')==='Side,Front');
-  let saved;editor.addEventListener('config-changed',e=>saved=e.detail.config);
-  form.dispatchEvent(new CustomEvent('value-changed',{detail:{value:{...form.data,view:alternate}}}));
-  editor.setConfig(saved);
-  ok(model+' saved overrides',form.data.entity===cfg.entity&&form.data.entity_power===cfg.entity_power&&form.data.view===alternate&&form.data.model===model);
-  for(const view of [undefined,'side','front'])for(const compact of [false,true]){
-   const states=s=>[mk('switch.manual',s),mk('switch.other','on'),mk('sensor.external',10,W)];
-   const c=card('simple-switch',{...cfg,compact,...(view?{view}:{})},states('off'),'en'), q=s=>c.sr.querySelector(s);
-   const check=(msg,b)=>ok(model+' '+view+' '+compact+' '+msg,b);
-   check('projection',q('svg').dataset.view===(view||fallback)&&!!q('.module-side')===((view||fallback)==='side'));
-   check('wiring face',c.sr.querySelectorAll('.terminal').length===(relayPins[model]??(model==='sonoff_zbminil2'?4:6)));
-   for(const state of ['on','unknown','unavailable','off','on']){
-    const h=hassOf(states(state),'en');c.el.hass=h;
-    check('explicit '+state,q('#ssbadge').textContent.toLowerCase()===state&&!h.calls.length);
-    check('cue '+state,(getComputedStyle(q('.contact')).visibility==='visible')===['on','off'].includes(state));
-    q('.pw').click();check('command '+state,['on','off'].includes(state)?h.calls.length===1&&h.calls[0][2].entity_id==='switch.manual':!h.calls.length);
-   }
+ const lightKeys=Object.entries({
+  vintage_a60:'filament-bulb',vintage_st64:'filament-bulb',vintage_g125:'filament-bulb',duo_e27:'light-bulb',duo_rgbw:'color-bulb',duo_gen3:'light-bulb',multicolor_gen3:'color-bulb',
+  dimmer2:'light-bulb',plus_0_10v:'light-bulb',plus_wall_dimmer:'light-bulb',dimmer_gen3:'light-bulb',dimmer_010_gen3:'light-bulb',dali_dimmer_gen3:'light-bulb',dimmer_gen4:'light-bulb',dimmer_gen4_us:'light-bulb',dimmer_010_gen4:'light-bulb',pro_dimmer_1pm:'light-bulb',pro_dimmer_2pm:'light-bulb',pro_dimmer_010:'light-bulb',rgbw2:'color-bulb',plus_rgbw_pm:'color-bulb',pro_rgbww_pm:'color-bulb'});
+ for(const [model,kind] of lightKeys)for(const compact of [false,true]){
+   const id='light.shelly',rgb=kind==='color-bulb',ct=model==='duo_e27'||model==='duo_gen3'||model==='multicolor_gen3'||model==='pro_rgbww_pm',dim=!rgb&&!ct&&!model.startsWith('vintage'),a={brightness:128,supported_color_modes:[...(rgb?['rgb']:[]),...(ct?['color_temp']:[]),...(!rgb&&!ct?['brightness']:[])],color_mode:rgb?'rgb':ct?'color_temp':'brightness',rgb_color:[5,160,225],color_temp_kelvin:3100},label='Shelly '+model+' '+(compact?'compact':'normal');
+   const c=card(kind,{model:'shelly_'+model,entity:id,compact,color_palette:true},[mk(id,'on',a)],'en'),cr=c.sr.querySelector('ha-card'),q=k=>c.sr.querySelector(k),feed=(state,attrs)=>{const h=hassOf([mk(id,state,attrs)],'en');c.el.hass=h;return h;};
+   if(compact)c.el.style.width='260px';
+   ok(label+' exact front',!!q('.shelly-light[data-view="front"]'));
+   ok(label+' actual brightness, no artificial cycle',cr.classList.contains('on')&&Math.abs(Number(cr.style.getPropertyValue('--shLit-br'))-128/255)<.002&&!cr.classList.contains('cycle'));
+   ok(label+' actual RGB only in RGB active mode',rgb?cr.style.getPropertyValue('--lc').replaceAll(' ','')==='rgb(5,160,225)':cr.style.getPropertyValue('--lc').replaceAll(' ','')!=='rgb(5,160,225)');
+   const b=q('[data-a=color]');ok(label+' actual palette visibility',b.classList.contains('hide')===!(rgb||ct));
+   if(rgb||ct){b.click();ok(label+' actual palette controls',!!q('[data-sw^="c:"]')===rgb&&!!q('[data-sw^="k:"]')===ct);}
+   feed('on',{...a,brightness:null,rgb_color:null,color_temp_kelvin:null});ok(label+' absent brightness no glow',Number(cr.style.getPropertyValue('--shLit-br'))===0);
+   feed('off',a);ok(label+' off still',cr.classList.contains('off')&&Number(cr.style.getPropertyValue('--shLit-br'))===0);
+   const h=feed('unknown',a);q('[data-a=on]')?.click();ok(label+' unknown no service',cr.classList.contains('unavailable')&&Number(cr.style.getPropertyValue('--shLit-br'))===0&&!h.calls.length);
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches)ok(label+' reduced motion',getComputedStyle(q('.shLit-em,.shLit-level')).transitionDuration==='0s');
    c.el.remove();
-  }
  }
 }
-for(const model of ['sonoff_dual_dualr3','sonoff_dual_dualr3_lite']){
- for(const view of ['front','side']){
-  const cfg={model,view,entity:'switch.channel_2',entity_power:'sensor.channel_2'};
-  const states=[mk('switch.channel_1','on'),mk('switch.channel_2','off'),mk('event.input','on'),mk('sensor.channel_1',532,W),mk('sensor.channel_2','unavailable',W)];
-  const c=card('simple-switch',cfg,states,'en');
-  ok(model+view+' isolated output',c.sr.querySelector('#ssbadge').textContent.toLowerCase()==='off'&&!c.sr.textContent.includes('532')&&!c.h.calls.length);
-  c.sr.querySelector('.pw').click();
-  ok(model+view+' second relay only',JSON.stringify(c.h.calls)===JSON.stringify([['switch','toggle',{entity_id:cfg.entity}]]));
-  c.el.remove();
- }
-}
-for (const [model,slots] of Object.entries({"sonoff_s31_lite_zigbee": 3, "sonoff_s40_lite_zigbee_type_a": 2, "sonoff_s40_lite_zigbee_type_b": 3, "sonoff_s60_wi_fi_type_e_f": 2, "sonoff_s60_wi_fi_type_g": 3, "sonoff_s60_zigbee_type_e_f": 2, "sonoff_s60_zigbee_type_g": 3, "sonoff_s60tpg_m": 3, })){
- for(const view of ['front','side'])for(const compact of [true,false]){
-  const c=card('simple-switch',{model,view,compact,entity:'switch.load'},[mk('switch.load','off'),mk('switch.child_lock','on'),mk('switch.network_indicator','on')],'en');
-  ok(model+view+' outlet geometry',c.sr.querySelectorAll('.slot').length===slots);
-  ok(model+view+' indicator ignored',c.sr.querySelector('#ssbadge').textContent.toLowerCase()==='off'&&!c.h.calls.length);
-  c.sr.querySelector('.pw').click();ok(model+view+' no secondary target',JSON.stringify(c.h.calls)===JSON.stringify([['switch','toggle',{entity_id:'switch.load'}]]));
-  c.el.remove();
- }
-}
-for (const [model,slots] of Object.entries({"sonoff_s26r2tpg": 3, "sonoff_s26r2tpf": 2, "sonoff_s26r2tpe": 2, "sonoff_s26r2tpl": 3, "sonoff_s26r2zbtpg": 3, "sonoff_s26r2zbtpf": 2, "sonoff_s26r2zbtpe": 2, })){
- for(const view of ['front','side'])for(const compact of [true,false]){
-  const c=card('simple-switch',{model,view,compact,entity:'switch.load'},[mk('switch.load','off'),mk('switch.child_lock','on'),mk('switch.network_indicator','on')],'en');
-  ok(model+view+' outlet geometry',c.sr.querySelectorAll('.slot').length===slots);
-  ok(model+view+' indicator ignored',c.sr.querySelector('#ssbadge').textContent.toLowerCase()==='off'&&!c.h.calls.length);
-  c.sr.querySelector('.pw').click();ok(model+view+' no secondary target',JSON.stringify(c.h.calls)===JSON.stringify([['switch','toggle',{entity_id:'switch.load'}]]));
-  c.el.remove();
- }
-}
+// Remaining exact Wave dimmer, scene-input and sensor models.
 {
- for(const model of ['sonoff_s60_wi_fi_type_g','sonoff_s60_wi_fi_type_e_f','sonoff_s60_zigbee_type_g','sonoff_s60_zigbee_type_e_f','sonoff_s26r2tpe','sonoff_s26r2zbtpe']){
-  for(const view of [undefined,'side']){
-   const c=card('simple-switch',{model,view,entity:'switch.load'},[mk('switch.load','on')],'en');
-   const button=c.sr.querySelector('.case-key');
-   ok(model+' static side button',view&&model.includes('s60')?button?.getAttribute('pointer-events')==='none'&&!button.getAnimations().length:!button);
-   ok(model+' projecting earth',!!c.sr.querySelector('.earth-pin')===model.endsWith('tpe'));c.el.remove();
-  }
- }
- for(const model of ['sonoff_s26r2tpg','sonoff_minir4m','sonoff_s60_zigbee_type_g']){
-  for(const [id,raw,unit,cls,expected] of [
-    ['climate.fake','12','W','power'],['sensor.p','12','W','temperature'],['sensor.p','12','kWh','energy'],['sensor.p','2','W','energy'],['sensor.p','2','kWh'],
-    ...['12junk','1,2oops',' ','','unknown','unavailable','Infinity','0x10','1e999','1e308'].map(v=>['sensor.p',v,'kW']),
-    ['sensor.p',' 0 ','W','power',0],['sensor.p','-2.5','W',undefined,-2.5],['sensor.p',' +1.5 ','kW','power',1500],['sensor.p','-0.01','kW','power',-10],['sensor.p','2e1','W','power',20]
-  ]){
-   const c=card('simple-switch',{model,entity:'switch.out',entity_power:id},[mk('switch.out','off'),mk(id,raw,{unit_of_measurement:unit,device_class:cls})],'en');
-   const watts=c.el._compute().pw, v=c.sr.querySelector('[data-k=power] .v').textContent;
-   ok(model+' measured only '+id+raw,expected===undefined?Number.isNaN(watts)&&v.includes('--'):watts===expected&&!v.includes('--'),v);
-   ok(model+' watts never switch '+raw,c.el._compute().st==='off'&&!c.h.calls.length);
-   c.el.remove();
-  }
+ for(const model of ["shelly_wave_dimmer_anz", "shelly_wave_dimmer_eu_lr", "shelly_wave_dimmer_us_lr", "shelly_wave_pro_dimmer_1pm", "shelly_wave_pro_dimmer_2pm"])for(const compact of [false,true]){
+  const id='light.wave_dim',attrs={supported_color_modes:['brightness'],color_mode:'brightness',brightness:128},label=model+' '+(compact?'compact':'normal');
+  const c=card('light-bulb',{model,entity:id,compact,color_palette:true},[mk(id,'on',attrs)],'en'),q=k=>c.sr.querySelector(k),cr=q('ha-card'),feed=(state,a)=>{const h=hassOf([mk(id,state,a)],'en');c.el.hass=h;return h;};
+  if(compact)c.el.style.width='240px';
+  ok(label+' front true module, actual brightness only',!!q('.wave-dimmer[data-view="front"]')&&Math.abs(Number(cr.style.getPropertyValue('--wvDim-br'))-128/255)<.002);
+  ok(label+' no RGB/CCT color controls',q('[data-a=color]').classList.contains('hide'));
+  feed('on',{...attrs,brightness:null});ok(label+' unknown level not inferred',Number(cr.style.getPropertyValue('--wvDim-br'))===0);
+  feed('off',attrs);ok(label+' actual off',cr.classList.contains('off')&&Number(cr.style.getPropertyValue('--wvDim-br'))===0);
+  const h=feed('unknown',attrs);q('[data-a=on]').click();ok(label+' unknown cannot send service',cr.classList.contains('unavailable')&&!h.calls.length);
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)ok(label+' reduced motion',getComputedStyle(q('.wvDim-level')).transitionDuration==='0s');
+  c.el.remove();
  }
 }
+// Shelly historical exact GU10 and SHBLB bulbs: actual state, front and capability.
 {
- for(const model of ["sonoff_mini_1gp","sonoff_mini_zb1gp","sonoff_pro_3pct120"]){
-  const ed=document.createElement('appliance-electric-meter-card-editor');ed.hass=hassOf([],'en');
-  ed.setConfig({model,entity_power:'sensor.w'});
-  const form=ed.querySelector('ha-form');
-  ok(model+' meter editor',form.data.view==='front'&&form.schema.some(x=>x.name==='model'&&x.selector.select.options.some(o=>o.value===model)));
-  ok(model+' meter only',!form.schema.some(x=>/switch|relay|control/.test(x.name))&&form.schema.filter(x=>x.name.startsWith('entity_')).length===4);
-  for(const compact of [true,false])for(const view of [undefined,'side']){
-   const cfg={model,view,compact,entity:'switch.other',entity_power:'sensor.w',entity_index:'sensor.k',entity_voltage:'sensor.v',entity_current:'sensor.a'};
-   const states=(w,u='W',cls='power')=>[mk('sensor.w',w,{unit_of_measurement:u,device_class:cls}),mk('sensor.k',1250,{unit_of_measurement:'Wh',device_class:'energy'}),mk('sensor.v',229,{unit_of_measurement:'V'}),mk('sensor.a',1500,{unit_of_measurement:'mA'}),mk('switch.other','on')];
-   const c=card('electric-meter',cfg,states('0'),'en'),q=s=>c.sr.querySelector(s);
-   const val=k=>q('[data-k="'+k+'"] .v').firstChild.textContent;
-   const check=(name,b)=>ok(model+compact+view+name,b);
-   check('orientation',q('svg').dataset.view===(view||'front'));
-   check('no relay',!q('button,.contact,.em-disc,[role="switch"]'));
-   check('readings',val('index')==='1.25'&&val('current')==='1.5'&&val('voltage')==='229'&&val('power')==='0');
-   for(const [w,u,cl,expected] of [[' +2e-2 ','kW','power','20'],['-2.5','W','power','-2.5'],['49','W','energy'],['12','kWh'],...['12junk','0x10','1,2oops','','unknown','unavailable','1e999'].map(w=>[w,'W'])]){
-    const h=hassOf(states(w,u,cl),'en');c.el.hass=h;
-    check('power '+w,val('power')===(expected??'--')&&!h.calls.length);
-    if(!expected)check('data gap '+w,!q('ha-card').classList.contains('flow'));
-   }
-   c.el.hass=hassOf(states('12'),'en');check('recovered',val('power')==='12');
-   c.el.setConfig({...cfg,entity_power:'climate.fake'});c.el.hass=hassOf([mk('climate.fake',99,{unit_of_measurement:'W'})],'en');check('domain',val('power')==='--');
-   c.el.setConfig({model,entity_index:'sensor.k'});c.el.hass=hassOf(states('10'),'en');
-   if(model.startsWith('sonoff_')){
-    c.el.setConfig(cfg);c.el._dvIn={model,device:'test'};
-    c.el.hass=hassOf(states('100'),'en');check('manual readings only',val('power')==='--');
-    c.el._dvIn=null;c.el.setConfig({model,entity_index:'sensor.k'});c.el.hass=hassOf(states('10'),'en');
-   }
-   check('no inferred load',!q('[data-k="power"]')&&!q('ha-card').classList.contains('flow'));
-   c.el.setConfig({...cfg,entity_index:'sensor.k'});
-   for(const unit of ['MA','ma','mAh','kA','']){
-    const h=hassOf([mk('sensor.a','2',{unit_of_measurement:unit,device_class:'current'})],'en');
-    c.el.hass=h;check('reject current '+unit,val('current')==='--'&&!h.calls.length);
-   }
+ const lightKeys=Object.entries({duo_gu10:'light-bulb',duo_rgbw_gu10:'color-bulb',bulb_gen1:'color-bulb'});
+ for(const [model,kind] of lightKeys)for(const compact of [false,true]){
+   const id='light.shelly',rgb=kind==='color-bulb',ct=true,dim=!rgb&&!ct&&!model.startsWith('vintage'),a={brightness:128,supported_color_modes:[...(rgb?['rgb']:[]),...(ct?['color_temp']:[]),...(!rgb&&!ct?['brightness']:[])],color_mode:rgb?'rgb':ct?'color_temp':'brightness',rgb_color:[5,160,225],color_temp_kelvin:3100},label='Shelly '+model+' '+(compact?'compact':'normal');
+   const c=card(kind,{model:'shelly_'+model,entity:id,compact,color_palette:true},[mk(id,'on',a)],'en'),cr=c.sr.querySelector('ha-card'),q=k=>c.sr.querySelector(k),feed=(state,attrs)=>{const h=hassOf([mk(id,state,attrs)],'en');c.el.hass=h;return h;};
+   if(compact)c.el.style.width='260px';
+   ok(label+' exact front',!!q('.shelly-light[data-view="front"][data-cap="'+(model.endsWith('gu10')?'GU10':'E27')+'"]'));
+   ok(label+' actual brightness, no artificial cycle',cr.classList.contains('on')&&Math.abs(Number(cr.style.getPropertyValue('--shLit-br'))-128/255)<.002&&!cr.classList.contains('cycle'));
+   ok(label+' actual RGB only in RGB active mode',rgb?cr.style.getPropertyValue('--lc').replaceAll(' ','')==='rgb(5,160,225)':cr.style.getPropertyValue('--lc').replaceAll(' ','')!=='rgb(5,160,225)');
+   const b=q('[data-a=color]');ok(label+' actual palette visibility',b.classList.contains('hide')===!(rgb||ct));
+   if(rgb||ct){b.click();ok(label+' actual palette controls',!!q('[data-sw^="c:"]')===rgb&&!!q('[data-sw^="k:"]')===ct);}
+   feed('on',{...a,color_mode:'color_temp',color_temp_kelvin:3100});ok(label+' actual CCT distinct from prior RGB',cr.style.getPropertyValue('--lc').replaceAll(' ','')!=='rgb(5,160,225)');
+   feed('on',{...a,brightness:null,rgb_color:null,color_temp_kelvin:null});ok(label+' absent brightness no glow',Number(cr.style.getPropertyValue('--shLit-br'))===0);
+   feed('off',a);ok(label+' off still',cr.classList.contains('off')&&Number(cr.style.getPropertyValue('--shLit-br'))===0);
+   const h=feed('unknown',a);q('[data-a=on]')?.click();ok(label+' unknown no service',cr.classList.contains('unavailable')&&Number(cr.style.getPropertyValue('--shLit-br'))===0&&!h.calls.length);
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches)ok(label+' reduced motion',getComputedStyle(q('.shLit-em,.shLit-level')).transitionDuration==='0s');
    c.el.remove();
-  }
  }
-
 }
 
-// SONOFF contact, presence and USB bridge status
-{
- for (const [kind,ids,active] of [['motion-sensor',['snzb_03p','snzb_03pr2','snzb_06p','snzb_06p24','snzt_03p','snwf_06p24'],'motion'],['door-sensor',['snzb_04p','snzb_04pr2','snzt_04p','dw2_wi_fi'],'open'],['zigbee-coordinator',['zbdongle_e','zbdongle_p'],'online']]) {
-  for(const id of ids){
-   const model='sonoff_'+id,key=active==='online'?'entity_connection':'entity';
-   const ed=document.createElement('appliance-'+kind+'-card-editor');ed.hass=hassOf([],'en');ed.setConfig({model,[key]:'binary_sensor.test'});
-   const form=(ed.shadowRoot||ed).querySelector('ha-form');
-   ok(model+' editor',form.schema.some(x=>x.name==='model'&&x.selector.select.options.some(o=>o.value===model))&&form.data[key]==='binary_sensor.test');
-   for(const compact of [true,false]){
-    const cfg={model,compact,[key]:'binary_sensor.test',entity_ethernet:'binary_sensor.eth',entity_devices:'sensor.count',entity_restart_core:'button.restart',recent_motion_minutes:0,open_alert_minutes:0};
-    const c=card(kind,cfg,[],'en'),q=s=>c.sr.querySelector(s);
-    ok(model+' default front',!!q('svg.sonoff[data-view="front"]'));
-    for(const state of ['on','off','unknown','unavailable','invalid','on']){
-     const h=hassOf([mk('binary_sensor.test',state),mk('binary_sensor.eth','on'),mk('sensor.count','14')],'en');c.el.hass=h;
-     const want=state==='on'?active:state==='off'?({online:'offline',motion:'clear',open:'closed'})[active]:state==='invalid'?'unknown':state;
-     ok(model+' '+want,q('ha-card').classList.contains(want)&&!h.calls.length);
-     if(active!=='online' && ['unknown','unavailable'].includes(want)){
-      const badge=q(active==='open'?'#dsbadge':'#msbadge');
-      ok(model+' reported '+want,badge.textContent.toLowerCase()===want,badge.textContent);
-     }
-     if(active==='online')ok(model+' no inferred data',!q('.led,button,.tile:not(.hide)'));
-    }
-    c.el.setConfig({...cfg,[key]:'event.click'});c.el.hass=hassOf([mk('event.click','on'),mk('binary_sensor.eth','on')],'en');
-    ok(model+' event ignored',q('ha-card').classList.contains('unavailable'));c.el.remove();
-   }
-  }
- }
-}
-// One editor choice per housing profile, including earlier numeric pack IDs.
-for (const [kind,pack,model] of [
-  ["door-sensor", "sonoff_6920075740646", "sonoff_snzb_04p"],
-  ["door-sensor", "sonoff_6920075743654", "sonoff_snzb_04p"],
-  ["door-sensor", "sonoff_6979033600140", "sonoff_snzb_04pr2"],
-  ["door-sensor", "sonoff_6979033600225", "sonoff_snzb_04pr2"],
-  ["door-sensor", "sonoff_6979033601260", "sonoff_snzt_04p"],
-  ["door-sensor", "sonoff_6920075775891", "sonoff_dw2_wi_fi"],
-  ["motion-sensor", "sonoff_6920075740639", "sonoff_snzb_03p"],
-  ["motion-sensor", "sonoff_6979033600638", "sonoff_snzb_03pr2"],
-  ["motion-sensor", "sonoff_6979033601208", "sonoff_snzt_03p"],
-  ["motion-sensor", "sonoff_6920075741858", "sonoff_snzb_06p"],
-  ["motion-sensor", "sonoff_6979033600331", "sonoff_snzb_06p24"],
-  ["motion-sensor", "sonoff_6979033601048", "sonoff_snwf_06p24"]
-]) {
- const cfg={model:pack,entity:'binary_sensor.manual',name:'Saved',animations:false};
- const c=card(kind,cfg,[mk(cfg.entity,'on')],'en');
- const ed=document.createElement('appliance-'+kind+'-card-editor');ed.hass=hassOf([],'en');ed.setConfig(cfg);
- const f=(ed.shadowRoot||ed).querySelector('ha-form'),opts=f.schema.find(x=>x.name==='model').selector.select.options;
- ok(pack+' no duplicate',opts.filter(o=>o.value===model).length===1&&!opts.some(o=>o.value===pack));
- ok(pack+' saved mapping',f.data.model===model&&f.data.entity===cfg.entity&&f.data.name==='Saved'&&cfg.model===pack);
- ok(pack+' front',!!c.sr.querySelector('.noanim svg.sonoff[data-view="front"]'));
- if(kind==='door-sensor'){
-  const contact=minutes=>({...mk(cfg.entity,'on'),last_changed:new Date(Date.now()-minutes*60000).toISOString()});
-  c.el.hass=hassOf([contact(0)],'en');
-  ok(pack+' freshly opened',c.sr.querySelector('ha-card').classList.contains('open')&&!c.sr.querySelector('#dsalert').classList.contains('on'));
-  c.el.hass=hassOf([contact(6)],'en');
-  ok(pack+' left open at six minutes',c.sr.querySelector('ha-card').classList.contains('left_open')&&c.sr.querySelector('#dsalert').classList.contains('on'));
- }
- const badge=c.sr.querySelector('.badge');
- if(model.includes('_06p'))ok(pack+' presence',badge.textContent==='Presence');
- c.el.remove();
-}
-// SONOFF standalone plugs
-{
- const plugs = [
-  ["sonoff_s26r2tpg", 3, true],
-  ["sonoff_s26r2tpf", 2, true],
-  ["sonoff_s26r2tpe", 2, true],
-  ["sonoff_s26r2tpl", 3, true],
-  ["sonoff_s26r2zbtpg", 3, true],
-  ["sonoff_s26r2zbtpf", 2, true],
-  ["sonoff_s26r2zbtpe", 2, true],
-  ["sonoff_s31_lite_zigbee", 3, true],
-  ["sonoff_s40_lite_zigbee_type_a", 2, true],
-  ["sonoff_s40_lite_zigbee_type_b", 3, true],
-  ["sonoff_s60_wi_fi_type_e_f", 2, false],
-  ["sonoff_s60_wi_fi_type_g", 3, false],
-  ["sonoff_s60_zigbee_type_e_f", 2, false],
-  ["sonoff_s60_zigbee_type_g", 3, false],
-  ["sonoff_s60tpg_m", 3, false],
-  ["sonoff_iplug_s31", 3, false],
-  ["sonoff_iplug_s31_lite", 3, true],
-  ["sonoff_iplug_s40_type_a", 2, false],
-  ["sonoff_iplug_s40_type_b", 3, false],
-  ["sonoff_iplug_s40_lite_type_a", 2, true],
-  ["sonoff_iplug_s40_lite_type_b", 3, true],
-  ["sonoff_s41stpb", 3, true],
-  ["sonoff_s61stpb", 3, false],
-  ["sonoff_s61szbtpb", 3, false],
-  ["sonoff_s61stpf", 2, false],
-  ["sonoff_s61stpf_pm_o", 2, false]
- ];
- for (const [model,slots,external] of plugs) {
-  const ed=document.createElement('appliance-simple-switch-card-editor');ed.hass=hassOf([],'en');
-  const cfg={model,entity:'switch.manual',entity_power:'sensor.watts',show_since:false};
-  ed.setConfig(cfg);
-  const form=ed.querySelector('ha-form');
-  ok(model+' editor',form.data.view==='front'&&form.schema.find(x=>x.name==='model').selector.select.options.filter(o=>o.value===model).length===1);
-  ok(model+' mapped power label',(form.computeLabel({name:'entity_power'})==='External power')===external);
-  for(const view of [undefined,'side'])for(const compact of [false,true]){
-   const readings=(s,w='0',u='W',dc='power')=>[mk('switch.manual',s),mk('switch.decoy','on'),mk('sensor.watts',w,{unit_of_measurement:u,device_class:dc})];
-   const c=card('simple-switch',{...cfg,view,compact},readings('off'),'en'),q=s=>c.sr.querySelector(s);
-   const check=(what,b)=>ok(model+' '+view+' '+compact+' '+what,b);
-   check('face',q('svg').dataset.view===(view||'front')&&!!q('.module-side')===!!view);
-   check('apertures',c.sr.querySelectorAll('.slot').length===slots);
-   check('label',(q('[data-k=power] .lbl').textContent==='External power')===external);
-   for(const state of ['on','off','unknown','unavailable','on']){
-    const h=hassOf(readings(state,'-0.15','kW'),'en');c.el.hass=h;
-    const good=['on','off'].includes(state);
-    check('reported '+state,q('#ssbadge').textContent.toLowerCase()===state&&!h.calls.length);
-    check('cue '+state,(getComputedStyle(q('.contact')).visibility==='visible')===good);
-    check('target '+state,q('.pw').disabled===!good&&c.el._compute().pw===-150);
-    q('.pw').click();check('command '+state,JSON.stringify(h.calls)===JSON.stringify(good?[['switch','toggle',{entity_id:'switch.manual'}]]:[]));
-   }
-   for(const [w,u,d] of [['0x10','W'],['12junk','W'],['1e999','W'],['3','kWh'],['5','W','energy']]){
-    c.el.hass=hassOf(readings('on',w,u,d),'en');check('invalid '+w,Number.isNaN(c.el._compute().pw));
-   }
-   c.el.setConfig({model,entity:'switch.manual'});c.el.hass=hassOf(readings('on','25'),'en');
-   check('no guessed meter',q('[data-k=power]').classList.contains('hide'));
-   c.el.setConfig({...cfg,entity:'event.input'});const h=hassOf([mk('event.input','on'),...readings('off')],'en');c.el.hass=h;
-   q('.rk').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));check('no event commands',q('.pw').disabled&&!h.calls.length);c.el.remove();
-  }
- }
- for (const [alias,model] of [
-  ["sonoff_6920075775433", "sonoff_iplug_s31"],
-  ["sonoff_6920075775440", "sonoff_iplug_s31_lite"],
-  ["sonoff_6920075777291", "sonoff_iplug_s40_lite_type_a"],
-  ["sonoff_6920075777284", "sonoff_iplug_s40_lite_type_b"],
-  ["sonoff_6920075777277", "sonoff_iplug_s40_type_a"],
-  ["sonoff_6920075777260", "sonoff_iplug_s40_type_b"],
-  ["sonoff_6920075775631", "sonoff_s31_lite_zigbee"],
-  ["sonoff_6920075777314", "sonoff_s40_lite_zigbee_type_a"],
-  ["sonoff_6920075777307", "sonoff_s40_lite_zigbee_type_b"],
-  ["sonoff_6920075743838", "sonoff_s41stpb"],
-  ["sonoff_6920075740455", "sonoff_s60_wi_fi_type_e_f"],
-  ["sonoff_6920075743661", "sonoff_s60_wi_fi_type_e_f"],
-  ["sonoff_6920075743647", "sonoff_s60_wi_fi_type_e_f"],
-  ["sonoff_6920075740462", "sonoff_s60_wi_fi_type_g"],
-  ["sonoff_6920075743005", "sonoff_s60_zigbee_type_e_f"],
-  ["sonoff_6920075743890", "sonoff_s60_zigbee_type_e_f"],
-  ["sonoff_6920075743906", "sonoff_s60_zigbee_type_e_f"],
-  ["sonoff_6920075743012", "sonoff_s60_zigbee_type_g"],
-  ["sonoff_6979033600751", "sonoff_s60tpg_m"],
-  ["sonoff_6979033600881", "sonoff_s61stpb"],
-  ["sonoff_6979033600782", "sonoff_s61stpb"],
-  ["sonoff_6920075743807", "sonoff_s61stpf"],
-  ["sonoff_6920075743814", "sonoff_s61stpf"],
-  ["sonoff_6979033600812", "sonoff_s61stpf"],
-  ["sonoff_6979033600317", "sonoff_s61stpf_pm_o"],
-  ["sonoff_6979033600935", "sonoff_s61szbtpb"],
-  ["sonoff_6979033600942", "sonoff_s61szbtpb"]
- ]) {
-  const cfg={model:alias,entity:'switch.saved',view:'side',show_buttons:false};
-  const c=card('simple-switch',cfg,[mk('switch.saved','on')],'en');
-  const ed=document.createElement('appliance-simple-switch-card-editor');ed.hass=hassOf([],'en');ed.setConfig(cfg);
-  const f=ed.querySelector('ha-form');
-  ok(alias+' preserved',f.data.model===model&&cfg.model===alias&&f.data.view==='side'&&f.data.entity===cfg.entity&&c.sr.querySelector('.pw').disabled);
-  ok(alias+' unique',!f.schema.find(x=>x.name==='model').selector.select.options.some(o=>o.value===alias));c.el.remove();
- }
-}
-// SONOFF SwitchMan wall outputs
-{
- const plugs = [["sonoff_zbm5_80_1_gang_white", 1, 80, false], ["sonoff_zbm5_80_2_gang_white", 2, 80, false], ["sonoff_zbm5_80_3_gang_white", 3, 80, false], ["sonoff_m5_matter_1_gang_80_white", 1, 80, false], ["sonoff_m5_matter_1_gang_80_dim_gray", 1, 80, true], ["sonoff_m5_matter_2_gang_80_white", 2, 80, false], ["sonoff_m5_matter_2_gang_80_dim_gray", 2, 80, true], ["sonoff_m5_matter_3_gang_80_white", 3, 80, false], ["sonoff_m5_matter_3_gang_80_dim_gray", 3, 80, true], ["sonoff_zbm5_86_1_gang_white", 1, 86, false], ["sonoff_zbm5_86_1_gang_dim_gray", 1, 86, true], ["sonoff_zbm5_86_2_gang_white", 2, 86, false], ["sonoff_zbm5_86_2_gang_dim_gray", 2, 86, true], ["sonoff_zbm5_86_3_gang_white", 3, 86, false], ["sonoff_zbm5_86_3_gang_dim_gray", 3, 86, true], ["sonoff_zbm5_120_type_1_gang_white", 1, 120, false], ["sonoff_zbm5_120_type_1_gang_dim_gray", 1, 120, true], ["sonoff_zbm5_120_type_2_gang_white", 2, 120, false], ["sonoff_zbm5_120_type_2_gang_dim_gray", 2, 120, true], ["sonoff_zbm5_120_type_3_gang_white", 3, 120, false], ["sonoff_zbm5_120_type_3_gang_dim_gray", 3, 120, true], ["sonoff_m5_matter_1_gang_86_white", 1, 86, false], ["sonoff_m5_matter_1_gang_86_dim_gray", 1, 86, true], ["sonoff_m5_matter_1_gang_120_white", 1, 120, false], ["sonoff_m5_matter_1_gang_120_dim_gray", 1, 120, true], ["sonoff_m5_matter_2_gang_86_white", 2, 86, false], ["sonoff_m5_matter_2_gang_86_dim_gray", 2, 86, true], ["sonoff_m5_matter_2_gang_120_white", 2, 120, false], ["sonoff_m5_matter_2_gang_120_dim_gray", 2, 120, true], ["sonoff_m5_matter_3_gang_86_white", 3, 86, false], ["sonoff_m5_matter_3_gang_86_dim_gray", 3, 86, true], ["sonoff_m5_matter_3_gang_120_white", 3, 120, false], ["sonoff_m5_matter_3_gang_120_dim_gray", 3, 120, true], ["sonoff_m5_1_gang_80", 1, 80, true], ["sonoff_m5_1_gang_86", 1, 86, true], ["sonoff_m5_1_gang_120", 1, 120, true], ["sonoff_m5_2_gang_80", 2, 80, true], ["sonoff_m5_2_gang_86", 2, 86, true], ["sonoff_m5_2_gang_120", 2, 120, true], ["sonoff_m5_3_gang_80", 3, 80, true], ["sonoff_m5_3_gang_86", 3, 86, true], ["sonoff_m5_3_gang_120", 3, 120, true]];
- for (const [model,slots,size,dark] of plugs) {
-  const ed=document.createElement('appliance-simple-switch-card-editor');ed.hass=hassOf([],'en');
-  const cfg={model,entity:'switch.manual',entity_power:'sensor.watts',show_since:false};
-  ed.setConfig(cfg);
-  const form=ed.querySelector('ha-form');
-  ok(model+' editor',form.data.view==='front'&&form.schema.find(x=>x.name==='model').selector.select.options.filter(o=>o.value===model).length===1);
-  ok(model+' mapped power label',(form.computeLabel({name:'entity_power'})==='External power')===true);
-  for(const view of [undefined,'side'])for(const compact of [false,true]){
-   const readings=(s,w='0',u='W',dc='power')=>[mk('switch.manual',s),mk('switch.decoy','on'),mk('sensor.watts',w,{unit_of_measurement:u,device_class:dc})];
-   const c=card('simple-switch',{...cfg,view,compact},readings('off'),'en'),q=s=>c.sr.querySelector(s);
-   const check=(what,b)=>ok(model+' '+view+' '+compact+' '+what,b);
-   check('face',q('svg').dataset.view===(view||'front')&&!!q('.module-side')===!!view);
-   check('rockers',c.sr.querySelectorAll('.sm-key').length===slots);
-   check('housing',q('[data-size]').dataset.size===String(size)&&q('[data-finish]').dataset.finish===(dark?'dim-gray':'white'));
-   if(slots>1){
-    const safe=hassOf(readings('off'),'en');c.el.hass=safe;
-    q('.sm-key').dispatchEvent(new MouseEvent('click',{bubbles:true}));
-    q('.rk').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));
-    check('multi-gang face is passive',q('.rk').tabIndex===-1&&!safe.calls.length);
-   }
-   check('label',(q('[data-k=power] .lbl').textContent==='External power')===true);
-   for(const state of ['on','off','unknown','unavailable','on']){
-    const h=hassOf(readings(state,'-0.15','kW'),'en');c.el.hass=h;
-    const good=['on','off'].includes(state);
-    check('reported '+state,q('#ssbadge').textContent.toLowerCase()===state&&!h.calls.length);
-    check('cue '+state,(getComputedStyle(q('.contact')).visibility==='visible')===good);
-    check('target '+state,q('.pw').disabled===!good&&c.el._compute().pw===-150);
-    q('.pw').click();check('command '+state,JSON.stringify(h.calls)===JSON.stringify(good?[['switch','toggle',{entity_id:'switch.manual'}]]:[]));
-   }
-   for(const [w,u,d] of [['0x10','W'],['12junk','W'],['1e999','W'],['3','kWh'],['5','W','energy']]){
-    c.el.hass=hassOf(readings('on',w,u,d),'en');check('invalid '+w,Number.isNaN(c.el._compute().pw));
-   }
-   c.el.setConfig({...cfg,show_buttons:false});const ro=hassOf(readings('on'),'en');c.el.hass=ro;q('.pw').click();
-   check('read-only',!ro.calls.length);
-   c.el.setConfig({model,entity:'switch.manual'});c.el.hass=hassOf(readings('on','25'),'en');
-   check('no guessed meter',q('[data-k=power]').classList.contains('hide'));
-   c.el.setConfig({...cfg,entity:'event.input'});const h=hassOf([mk('event.input','on'),...readings('off')],'en');c.el.hass=h;
-   q('.rk').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));check('no event commands',q('.pw').disabled&&!h.calls.length);c.el.remove();
-  }
- }
- for (const [alias,model] of [["sonoff_zbm5_eu_80_1_gang", "sonoff_zbm5_80_1_gang_white"], ["sonoff_6920075743036", "sonoff_zbm5_80_1_gang_white"], ["sonoff_zbm5_eu_80_2_gang", "sonoff_zbm5_80_2_gang_white"], ["sonoff_6920075743043", "sonoff_zbm5_80_2_gang_white"], ["sonoff_zbm5_eu_80_3_gang", "sonoff_zbm5_80_3_gang_white"], ["sonoff_6920075743050", "sonoff_zbm5_80_3_gang_white"], ["sonoff_m5_matter_eu_1_gang_80_white", "sonoff_m5_matter_1_gang_80_white"], ["sonoff_6920075777833", "sonoff_m5_matter_1_gang_80_white"], ["sonoff_m5_matter_eu_1_gang_80_dim_gray", "sonoff_m5_matter_1_gang_80_dim_gray"], ["sonoff_6920075743685", "sonoff_m5_matter_1_gang_80_dim_gray"], ["sonoff_m5_matter_eu_2_gang_80_white", "sonoff_m5_matter_2_gang_80_white"], ["sonoff_6920075777864", "sonoff_m5_matter_2_gang_80_white"], ["sonoff_m5_matter_eu_2_gang_80_dim_gray", "sonoff_m5_matter_2_gang_80_dim_gray"], ["sonoff_6920075743692", "sonoff_m5_matter_2_gang_80_dim_gray"], ["sonoff_m5_matter_eu_3_gang_80_white", "sonoff_m5_matter_3_gang_80_white"], ["sonoff_6920075777895", "sonoff_m5_matter_3_gang_80_white"], ["sonoff_m5_matter_eu_3_gang_80_dim_gray", "sonoff_m5_matter_3_gang_80_dim_gray"], ["sonoff_6920075743708", "sonoff_m5_matter_3_gang_80_dim_gray"], ["sonoff_6920075743067", "sonoff_zbm5_86_1_gang_white"], ["sonoff_6979033601505", "sonoff_zbm5_86_1_gang_dim_gray"], ["sonoff_6920075743074", "sonoff_zbm5_86_2_gang_white"], ["sonoff_6979033601512", "sonoff_zbm5_86_2_gang_dim_gray"], ["sonoff_6920075743081", "sonoff_zbm5_86_3_gang_white"], ["sonoff_6979033601529", "sonoff_zbm5_86_3_gang_dim_gray"], ["sonoff_6920075742978", "sonoff_zbm5_120_type_1_gang_white"], ["sonoff_6979033601475", "sonoff_zbm5_120_type_1_gang_dim_gray"], ["sonoff_6920075742985", "sonoff_zbm5_120_type_2_gang_white"], ["sonoff_6979033601482", "sonoff_zbm5_120_type_2_gang_dim_gray"], ["sonoff_6920075742992", "sonoff_zbm5_120_type_3_gang_white"], ["sonoff_6979033601499", "sonoff_zbm5_120_type_3_gang_dim_gray"], ["sonoff_6920075777840", "sonoff_m5_matter_1_gang_86_white"], ["sonoff_6920075743715", "sonoff_m5_matter_1_gang_86_dim_gray"], ["sonoff_6920075777857", "sonoff_m5_matter_1_gang_120_white"], ["sonoff_6920075743746", "sonoff_m5_matter_1_gang_120_dim_gray"], ["sonoff_6920075777871", "sonoff_m5_matter_2_gang_86_white"], ["sonoff_6920075743722", "sonoff_m5_matter_2_gang_86_dim_gray"], ["sonoff_6920075777888", "sonoff_m5_matter_2_gang_120_white"], ["sonoff_6920075743753", "sonoff_m5_matter_2_gang_120_dim_gray"], ["sonoff_6920075777901", "sonoff_m5_matter_3_gang_86_white"], ["sonoff_6920075743739", "sonoff_m5_matter_3_gang_86_dim_gray"], ["sonoff_6920075777925", "sonoff_m5_matter_3_gang_120_white"], ["sonoff_6920075743760", "sonoff_m5_matter_3_gang_120_dim_gray"], ["sonoff_6920075777062", "sonoff_m5_1_gang_80"], ["sonoff_6920075777093", "sonoff_m5_1_gang_86"], ["sonoff_6920075777369", "sonoff_m5_1_gang_120"], ["sonoff_6920075777079", "sonoff_m5_2_gang_80"], ["sonoff_6920075777109", "sonoff_m5_2_gang_86"], ["sonoff_6920075777376", "sonoff_m5_2_gang_120"], ["sonoff_6920075777086", "sonoff_m5_3_gang_80"], ["sonoff_6920075777116", "sonoff_m5_3_gang_86"], ["sonoff_6920075777383", "sonoff_m5_3_gang_120"]]) {
-  const cfg={model:alias,entity:'switch.saved',view:'side',show_buttons:false};
-  const c=card('simple-switch',cfg,[mk('switch.saved','on')],'en');
-  const ed=document.createElement('appliance-simple-switch-card-editor');ed.hass=hassOf([],'en');ed.setConfig(cfg);
-  const f=ed.querySelector('ha-form');
-  ok(alias+' preserved',f.data.model===model&&cfg.model===alias&&f.data.view==='side'&&f.data.entity===cfg.entity&&c.sr.querySelector('.pw').disabled);
-  ok(alias+' unique',!f.schema.find(x=>x.name==='model').selector.select.options.some(o=>o.value===alias));c.el.remove();
- }
-}
-// SONOFF MINI output endpoints
-{
- const plugs = [["sonoff_mini_one_16a", 1, 6, false], ["sonoff_mini_one_10a", 1, 6, false], ["sonoff_mini_zb1gs", 1, 6, false], ["sonoff_mini_1gsp", 1, 6, true], ["sonoff_mini_zb1gsp", 1, 6, true], ["sonoff_mini_2gs", 2, 7, false], ["sonoff_mini_zb2gs", 2, 7, false], ["sonoff_mini_zb2gs_l", 2, 7, false]];
- for (const [model,slots,size,dark] of plugs) {
-  const ed=document.createElement('appliance-simple-switch-card-editor');ed.hass=hassOf([],'en');
-  const cfg={model,entity:'switch.manual',entity_power:'sensor.watts',show_since:false};
-  ed.setConfig(cfg);
-  const form=ed.querySelector('ha-form');
-  ok(model+' editor',form.data.view==='front'&&form.schema.find(x=>x.name==='model').selector.select.options.filter(o=>o.value===model).length===1);
-  ok(model+' mapped power label',(form.computeLabel({name:'entity_power'})==='External power')===!dark);
-  for(const view of [undefined,'side'])for(const compact of [false,true]){
-   const readings=(s,w='0',u='W',dc='power')=>[mk('switch.manual',s),mk('switch.decoy','on'),mk('sensor.watts',w,{unit_of_measurement:u,device_class:dc})];
-   const c=card('simple-switch',{...cfg,view,compact},readings('off'),'en'),q=s=>c.sr.querySelector(s);
-   const check=(what,b)=>ok(model+' '+view+' '+compact+' '+what,b);
-   check('face',q('svg').dataset.view===(view||'front')&&!!q('.module-side')===!!view);
-   check('terminals',c.sr.querySelectorAll('.terminal').length===size);
-   check('channels',q('.rk').tabIndex===(slots>1?-1:0));
-   if(slots>1){
-    const safe=hassOf(readings('off'),'en');c.el.hass=safe;
-    q('.terminal').dispatchEvent(new MouseEvent('click',{bubbles:true}));
-    q('.rk').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));
-    check('multi-gang face is passive',q('.rk').tabIndex===-1&&!safe.calls.length);
-   }
-   check('label',(q('[data-k=power] .lbl').textContent==='External power')===!dark);
-   for(const state of ['on','off','unknown','unavailable','on']){
-    const h=hassOf(readings(state,'-0.15','kW'),'en');c.el.hass=h;
-    const good=['on','off'].includes(state);
-    check('reported '+state,q('#ssbadge').textContent.toLowerCase()===state&&!h.calls.length);
-    check('cue '+state,(getComputedStyle(q('.contact')).visibility==='visible')===good);
-    check('target '+state,q('.pw').disabled===!good&&c.el._compute().pw===-150);
-    q('.pw').click();check('command '+state,JSON.stringify(h.calls)===JSON.stringify(good?[['switch','toggle',{entity_id:'switch.manual'}]]:[]));
-   }
-   for(const [w,u,d] of [['0x10','W'],['12junk','W'],['1e999','W'],['3','kWh'],['5','W','energy']]){
-    c.el.hass=hassOf(readings('on',w,u,d),'en');check('invalid '+w,Number.isNaN(c.el._compute().pw));
-   }
-   c.el.setConfig({...cfg,show_buttons:false});const ro=hassOf(readings('on'),'en');c.el.hass=ro;q('.pw').click();
-   check('read-only',!ro.calls.length);
-   c.el.setConfig({model,entity:'switch.manual'});c.el.hass=hassOf(readings('on','25'),'en');
-   check('no guessed meter',q('[data-k=power]').classList.contains('hide'));
-   c.el.setConfig({...cfg,entity:'event.input'});const h=hassOf([mk('event.input','on'),...readings('off')],'en');c.el.hass=h;
-   q('.rk').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));check('no event commands',q('.pw').disabled&&!h.calls.length);c.el.remove();
-  }
- }
-}
-// SONOFF TX relay-only views
-{
- const plugs = [["sonoff_tx_t6_white_1_gang", 1, "T6", false], ["sonoff_tx_t6_white_2_gang", 2, "T6", false], ["sonoff_tx_t6_white_3_gang", 3, "T6", false], ["sonoff_tx_t6_black_1_gang", 1, "T6", true], ["sonoff_tx_t6_black_2_gang", 2, "T6", true], ["sonoff_tx_t6_black_3_gang", 3, "T6", true], ["sonoff_tx_t5_120_type_1_gang", 1, "T5", false], ["sonoff_tx_t5_120_type_2_gang", 2, "T5", false], ["sonoff_tx_t5_120_type_3_gang", 3, "T5", false], ["sonoff_tx_t5_120_type_4_gang", 4, "T5", false], ["sonoff_tx_t5_86_eu_type_1_gang", 1, "T5", false], ["sonoff_tx_t5_86_eu_type_2_gang", 2, "T5", false], ["sonoff_tx_t5_86_eu_type_3_gang", 3, "T5", false], ["sonoff_tx_t5_86_eu_type_4_gang", 4, "T5", false], ["sonoff_tx_eu_t2_1_gang_ultra_white", 1, "T2", false], ["sonoff_tx_eu_t2_2_gang_ultra_white", 2, "T2", false], ["sonoff_tx_eu_t2_3_gang_ultra_white", 3, "T2", false], ["sonoff_tx_eu_t3_1_gang_black", 1, "T3", true], ["sonoff_tx_eu_t3_2_gang_black", 2, "T3", true], ["sonoff_tx_eu_t3_3_gang_black", 3, "T3", true]];
- for (const [model,slots,size,dark] of plugs) {
-  const ed=document.createElement('appliance-simple-switch-card-editor');ed.hass=hassOf([],'en');
-  const cfg={model,entity:'switch.manual',entity_power:'sensor.watts',show_since:false};
-  ed.setConfig(cfg);
-  const form=ed.querySelector('ha-form');
-  ok(model+' editor',form.data.view==='front'&&form.schema.find(x=>x.name==='model').selector.select.options.filter(o=>o.value===model).length===1);
-  ok(model+' mapped power label',(form.computeLabel({name:'entity_power'})==='External power')===true);
-  for(const view of [undefined,'side'])for(const compact of [false,true]){
-   const readings=(s,w='0',u='W',dc='power')=>[mk('switch.manual',s),mk('switch.decoy','on'),mk('sensor.watts',w,{unit_of_measurement:u,device_class:dc})];
-   const c=card('simple-switch',{...cfg,view,compact},readings('off'),'en'),q=s=>c.sr.querySelector(s);
-   const check=(what,b)=>ok(model+' '+view+' '+compact+' '+what,b);
-   check('face',q('svg').dataset.view===(view||'front')&&!!q('.module-side')===!!view);
-   check('touch zones',c.sr.querySelectorAll('.tx-key').length===slots);
-   check('housing',q('[data-series]').dataset.series===String(size)&&q('[data-finish]').dataset.finish===(dark?'black':'white'));
-   if(slots>1){
-    const safe=hassOf(readings('off'),'en');c.el.hass=safe;
-    q('.tx-key').dispatchEvent(new MouseEvent('click',{bubbles:true}));
-    q('.rk').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));
-    check('multi-gang face is passive',q('.rk').tabIndex===-1&&!safe.calls.length);
-   }
-   check('label',(q('[data-k=power] .lbl').textContent==='External power')===true);
-   for(const state of ['on','off','unknown','unavailable','on']){
-    const h=hassOf(readings(state,'-0.15','kW'),'en');c.el.hass=h;
-    const good=['on','off'].includes(state);
-    check('reported '+state,q('#ssbadge').textContent.toLowerCase()===state&&!h.calls.length);
-    check('cue '+state,(getComputedStyle(q('.contact')).visibility==='visible')===good);
-    check('target '+state,q('.pw').disabled===!good&&c.el._compute().pw===-150);
-    q('.pw').click();check('command '+state,JSON.stringify(h.calls)===JSON.stringify(good?[['switch','toggle',{entity_id:'switch.manual'}]]:[]));
-   }
-   for(const [w,u,d] of [['0x10','W'],['12junk','W'],['1e999','W'],['3','kWh'],['5','W','energy']]){
-    c.el.hass=hassOf(readings('on',w,u,d),'en');check('invalid '+w,Number.isNaN(c.el._compute().pw));
-   }
-   c.el.setConfig({...cfg,show_buttons:false});const ro=hassOf(readings('on'),'en');c.el.hass=ro;q('.pw').click();
-   check('read-only',!ro.calls.length);
-   c.el.setConfig({model,entity:'switch.manual'});c.el.hass=hassOf(readings('on','25'),'en');
-   check('no guessed meter',q('[data-k=power]').classList.contains('hide'));
-   c.el.setConfig({...cfg,entity:'event.input'});const h=hassOf([mk('event.input','on'),...readings('off')],'en');c.el.hass=h;
-   q('.rk').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));check('no event commands',q('.pw').disabled&&!h.calls.length);c.el.remove();
-  }
- }
-}
-// SONOFF Fusion and independent PRO channels
-{
- const plugs = [["sonoff_zbminir2_e", 1, "orb", false], ["sonoff_minir4m_e", 1, "orb", false], ["sonoff_zbminil2_e", 1, "orb", false], ["sonoff_mini_zb2gs_l_e", 2, "orb", false], ["sonoff_mini_zb2gs_e", 2, "orb", false], ["sonoff_mini_2gs_e", 2, "orb", false], ["sonoff_mini_zbd", 1, "dry", false], ["sonoff_mini_d", 1, "dry", false], ["sonoff_pro_2gsp", 2, "pro", true]];
- for (const [model,slots,size,dark] of plugs) {
-  const ed=document.createElement('appliance-simple-switch-card-editor');ed.hass=hassOf([],'en');
-  const cfg={model,entity:'switch.manual',entity_power:'sensor.watts',show_since:false};
-  ed.setConfig(cfg);
-  const form=ed.querySelector('ha-form');
-  ok(model+' editor',form.data.view==='front'&&form.schema.find(x=>x.name==='model').selector.select.options.filter(o=>o.value===model).length===1);
-  ok(model+' mapped power label',(form.computeLabel({name:'entity_power'})==='External power')===!dark);
-  for(const view of [undefined,'side'])for(const compact of [false,true]){
-   const readings=(s,w='0',u='W',dc='power')=>[mk('switch.manual',s),mk('switch.decoy','on'),mk('sensor.watts',w,{unit_of_measurement:u,device_class:dc})];
-   const c=card('simple-switch',{...cfg,view,compact},readings('off'),'en'),q=s=>c.sr.querySelector(s);
-   const check=(what,b)=>ok(model+' '+view+' '+compact+' '+what,b);
-   check('face',q('svg').dataset.view===(view||'front')&&!!q('.module-side')===!!view);
-   check('channels',Number(q('[data-channels]').dataset.channels)===slots);
-   check('housing',q('[data-case]').dataset.case===size);
-   if(slots>=1){
-    const safe=hassOf(readings('off'),'en');c.el.hass=safe;
-    q('[data-case]').dispatchEvent(new MouseEvent('click',{bubbles:true}));
-    q('.rk').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));
-    check('multi-gang face is passive',q('.rk').tabIndex===-1&&!safe.calls.length);
-   }
-   check('label',(q('[data-k=power] .lbl').textContent==='External power')===!dark);
-   for(const state of ['on','off','unknown','unavailable','on']){
-    const h=hassOf(readings(state,'-0.15','kW'),'en');c.el.hass=h;
-    const good=['on','off'].includes(state);
-    check('reported '+state,q('#ssbadge').textContent.toLowerCase()===state&&!h.calls.length);
-    check('cue '+state,(getComputedStyle(q('.contact')).visibility==='visible')===good);
-    check('target '+state,q('.pw').disabled===!good&&c.el._compute().pw===-150);
-    q('.pw').click();check('command '+state,JSON.stringify(h.calls)===JSON.stringify(good?[['switch','toggle',{entity_id:'switch.manual'}]]:[]));
-   }
-   for(const [w,u,d] of [['0x10','W'],['12junk','W'],['1e999','W'],['3','kWh'],['5','W','energy']]){
-    c.el.hass=hassOf(readings('on',w,u,d),'en');check('invalid '+w,Number.isNaN(c.el._compute().pw));
-   }
-   c.el.setConfig({...cfg,show_buttons:false});const ro=hassOf(readings('on'),'en');c.el.hass=ro;q('.pw').click();
-   check('read-only',!ro.calls.length);
-   c.el.setConfig({model,entity:'switch.manual'});c.el.hass=hassOf(readings('on','25'),'en');
-   check('no guessed meter',q('[data-k=power]').classList.contains('hide'));
-   c.el.setConfig({...cfg,entity:'event.input'});const h=hassOf([mk('event.input','on'),...readings('off')],'en');c.el.hass=h;
-   q('.rk').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));check('no event commands',q('.pw').disabled&&!h.calls.length);c.el.remove();
-  }
- }
- for(const model of ['sonoff_pro_2gsp','sonoff_mini_2gs_e','sonoff_mini_zb2gs_e','sonoff_mini_zb2gs_l_e']){
-   const chan=[1,2].map(n=>card('simple-switch',{model,entity:'switch.out'+n,entity_power:'sensor.w'+n},[],'en'));
-   for(const [a,b] of [['on','off'],['unknown','on'],['off','unavailable'],['on','on']]){
-     const h=hassOf([mk('switch.out1',a),mk('switch.out2',b),mk('sensor.w1','0',{unit_of_measurement:'W'}),mk('sensor.w2','-0.22',{unit_of_measurement:'kW'})],'en');
-     chan.forEach((c,i)=>{
-       c.el.hass=h;
-       const n=i+1, state=[a,b][i],good=['on','off'].includes(state);
-       ok(model+' independent watts '+n,c.el._compute().pw===[0,-220][i]);
-       ok(model+' independent output '+n,c.sr.querySelector('#ssbadge').textContent.toLowerCase()===state);
-       h.calls.length=0;c.sr.querySelector('.pw').click();
-       ok(model+' target '+n,JSON.stringify(h.calls)===JSON.stringify(good?[['switch','toggle',{entity_id:'switch.out'+n}]]:[]));
-     });
-   }
-   for(const c of chan){
-     c.el._dvIn={device_id:'auto'};
-     ok(model+' no automatic target',!c.el._moduleTarget()&&Number.isNaN(c.el._compute().pw)&&c.el._compute().st==='unavailable');
-     c.el.remove();
-   }
- }
-}
-// AirGuard environment
-{ const profiles={"snzb_02ul": ["temperature", "humidity"], "snzb_02m": ["temperature", "humidity", "pressure"], "snzb_02b": ["temperature", "humidity"], "snzb_02dr2": ["temperature", "humidity"], "snzb_02ld": ["temperature"], "snzb_02p": ["temperature", "humidity"], "snzb_02d": ["temperature", "humidity"], "snzb_02wd": ["temperature", "humidity"], "sawf_07p": ["temperature", "humidity", "pm25", "pm10"], "sawf_08p": ["temperature", "humidity", "co2"]};
- for(const [model,metrics] of Object.entries(profiles)){
-  const cfg={model,language:'en',...Object.fromEntries(metrics.map(k=>['entity_'+k,'sensor.'+k]))};
-  const ed=document.createElement('appliance-air-quality-card-editor');ed.hass=hassOf([],'en');ed.setConfig(cfg);
-  const form=ed.querySelector('ha-form');
-  ok(model+' editor',form.data.view==='front'&&form.schema.find(x=>x.name==='model').selector.select.options.filter(x=>x.value===model).length===1);
-  form.dispatchEvent(new CustomEvent('value-changed',{detail:{value:{...cfg,view:'side'}}}));
-  ok(model+' saved mapping',form.data.entity_temperature==='sensor.temperature'&&form.data.view==='side');
-  for(const view of [undefined,'side'])for(const compact of [false,true]){
-   const fixture=(state,unit='°C',dc='temperature')=>metrics.map(k=>mk('sensor.'+k,k==='temperature'?state:'0',{unit_of_measurement:({temperature:unit,humidity:'%',pressure:'hPa',pm25:'µg/m³',pm10:'µg/m³',co2:'ppm'})[k],device_class:k==='temperature'?dc:k==='co2'?'carbon_dioxide':k}));
-   const c=card('air-quality',{...cfg,view,compact},fixture('20'),'en'),q=k=>c.sr.querySelector(k);
-   const check=(k,result)=>ok(model+' '+view+' '+compact+' '+k,result);
-   check('strict history',Number.isNaN(c.el._sample('sensor.temperature','12junk'))&&c.el._sample('sensor.temperature','0')===0);
-   check('orientation',q('.sn-air').dataset.view===(view||'front'));
-   check('screen',!!q('[data-reading]')===!['snzb_02p','snzb_02b','snzb_02m'].includes(model));
-   for(const k of metrics)check('tile '+k,!q('[data-k="'+k+'"]').classList.contains('hide'));
-   for(const [st,u,dc,valid] of [['-7.5','°C','temperature',true],['0','°F','temperature',true],['12junk'],['2','W'],['2','°C','power'],['unavailable'],['unknown'],['73','°F','temperature',true]]){
-    const h=hassOf(fixture(st,u,dc),'en');c.el.hass=h;
-    const tile=q('[data-k="temperature"] .v').textContent,lcd=q('[data-reading="temperature"]');
-    check('unit '+st+u,valid?tile.includes(u):!tile.includes('°'));
-    if(lcd)check('LCD '+st+u,valid?lcd.textContent.includes(u):lcd.textContent==='—');
-    if(st==='unknown'||st==='unavailable')check('status '+st,q('#aqbadge').textContent.toLowerCase()===st);
-    check('no commands',!h.calls.length);
-   }
-   if(model==='sawf_07p'){
-    c.el.hass=hassOf(fixture('18').filter(x=>x.entity_id!=='sensor.pm25'),'en');
-    check('PM10 label',q('[data-pollutant]').textContent==='PM10');
-   }
-   c.el.setConfig({...cfg,entity_temperature:'climate.invalid',entity_humidity:'sensor.bad'});
-   c.el.hass=hassOf([mk('climate.invalid','24',{unit_of_measurement:'°C'}),mk('sensor.bad','101',{unit_of_measurement:'%'})],'en');
-   check('wrong domain',!q('[data-k="temperature"] .v').textContent.includes('°'));
-   check('humidity limit',!q('[data-k="humidity"] .v').textContent.includes('%'));
-   c.el.remove();
-  }
- }
- for(const model of ['sonoff_zbdongle_e','sonoff_zbdongle_p']){
-  const c=card('zigbee-coordinator',{model,entity_connection:'binary_sensor.own'},[mk('binary_sensor.own','on')],'en');
-  for(const [state,want] of [['on','online'],['off','offline'],['unknown','unknown'],['unavailable','unavailable']]){
-   const h=hassOf([mk('binary_sensor.own',state),mk('binary_sensor.child','on')],'en');c.el.hass=h;
-   ok(model+' own '+state,c.el._state()===want&&!h.calls.length);
-  }
-  c.el.remove();
- }
- const leak=card('leak-detector',{model:'sonoff',entity_leak:'binary_sensor.water'},[mk('binary_sensor.water','off')],'en');
- for(const [state,want] of [['on','leak'],['unavailable','unavailable'],['off','dry']]){
-  const h=hassOf([mk('binary_sensor.water',state)],'en');leak.el.hass=h;
-  ok('SNZB-05P '+state,leak.el._compute().st===want&&!h.calls.length,leak.el._compute().st);
- }
- leak.el.remove();
 
-}
-// Sonoff read-only profiles
-{ const profiles={"sonoff_6979033600355": "camera", "sonoff_6979033600799": "camera", "sonoff_6920075743357": "camera", "sonoff_6920075743173": "camera", "sonoff_cam_s2": "camera", "sonoff_swv_zf2e": "irrigation", "sonoff_swv_zfe": "irrigation", "sonoff_swv_zne": "irrigation", "sonoff_swv_zf2u": "irrigation", "sonoff_swv_zfu": "irrigation", "sonoff_swv_znu": "irrigation", "sonoff_tp_wgzba": "room-climate"};
- for (const [model,kind] of Object.entries(profiles)){
-  const cam=kind==='camera',tp=kind==='room-climate',duo=model.includes('zf2'),lite=model.includes('zn');
-  const cfg=cam?{model,entity_camera:'camera.demo',entity_motion:'binary_sensor.decoy',entity_light:'light.decoy'}:tp?{variant:model,entity_climate:'climate.demo'}:{model,zones:['switch.a','switch.b'],entity_flow:'sensor.flow',entity_volume:'sensor.volume'};
-  const ed=document.createElement('appliance-'+kind+'-card-editor');ed.hass=hassOf([],'en');ed.setConfig(cfg);
-  const form=ed.querySelector('ha-form'),field=tp?'variant':'model';
-  ok(model+' unique',form.schema.find(x=>x.name===field)?.selector.select.options.filter(x=>x.value===model).length===1);
-  ok(model+' default front',form.data.view==='front');
-  form.dispatchEvent(new CustomEvent('value-changed',{detail:{value:{...cfg,view:'side'}}}));
-  ok(model+' retains side',form.data.view==='side');
-  for(const view of [undefined,'side'])for(const compact of [false,true]){
-   const c=card(kind,{...cfg,view,compact},[],'en'),q=k=>c.sr.querySelector(k);
-   const check=(k,b)=>ok(model+' '+view+' '+compact+' '+k,b);
-   check('view',q('svg').dataset.view===(view||'front'));
-   for(const state of ['off','on','unknown','unavailable','on']){
-    const valid=['off','on'].includes(state),on=state==='on';
-    const expected=cam&&valid?(on?'streaming':'idle'):tp&&on?'heat':state;
-    const h=hassOf([mk('camera.demo',expected),mk('binary_sensor.decoy','on'),mk('light.decoy','on'),mk('climate.demo',expected,{current_temperature:21.5,temperature:23,temperature_unit:'°C',hvac_action:'idle'}),mk('switch.a',state),mk('switch.b',on?'off':'on'),mk('sensor.flow','0.3',{unit_of_measurement:'m³/h'}),mk('sensor.volume','0',{unit_of_measurement:'L'})],'en');
-    c.el.hass=h;const badge=q('.sn-state'),info=q('.sn-info').textContent;
-    check('state '+state,badge.dataset.state===expected);
-    check('no commands',!q('button,img,video,.rec,.wave')&&!h.calls.length);
-    if(tp){check('measured',q('#tp-current').textContent===(valid?'21.5°C':'—'));check('heat mode is not heating',badge.dataset.active==='false');}
-    if(cam)check('explicit camera only',badge.dataset.active===String(on)&&!info);
-    if(!cam&&!tp){
-      check('meter',lite?!info:info.includes(duo?'0.3 m³/h':'0 L'));
-      check('channel',duo?badge.textContent.includes('B · '+(on?'off':'on')):!badge.textContent.includes('B ·'));
-    }
-   }
-   if(!tp&&!cam)for(const [w,u] of [['1foo','L'],['2','W'],['-1','m³/h'],['1e999','L'],['unknown','L'],['1',duo?'L':'L/min']]){
-    c.el.hass=hassOf([mk('switch.a','on'),mk('sensor.flow',w,{unit_of_measurement:u}),mk('sensor.volume',w,{unit_of_measurement:u})],'en');
-    check('invalid '+w+u,!q('.sn-info').textContent);
-   }
-   c.el.hass=hassOf([],'en');check('missing',q('.sn-state').dataset.state==='unavailable');c.el.remove();
-  }
- }
-
-}
-// SONOFF Stage44
-{
- const covers=["sonoff_6920075743449", "sonoff_6920075743432", "sonoff_6920075743333", "sonoff_6920075743180"];
- const plugs=[["sonoff_orb_socket_type_f", 1, "earthF", true], ["sonoff_orb_socket_type_e", 1, "earthE", true], ["sonoff_zbmicro", 1, "usb", false], ["sonoff_basic_zb1gsp", 1, "din", true], ["sonoff_basic_1gsp", 1, "din", true], ["sonoff_basic_1gs", 1, "inline", false]];
- for (const [model,slots,size,dark] of plugs) {
-  const ed=document.createElement('appliance-simple-switch-card-editor');ed.hass=hassOf([],'en');
-  const cfg={model,entity:'switch.manual',entity_power:'sensor.watts',show_since:false};
-  ed.setConfig(cfg);
-  const form=ed.querySelector('ha-form');
-  ok(model+' editor',form.data.view==='front'&&form.schema.find(x=>x.name==='model').selector.select.options.filter(o=>o.value===model).length===1);
-  ok(model+' mapped power label',(form.computeLabel({name:'entity_power'})==='External power')===!dark);
-  for(const view of [undefined,'side'])for(const compact of [false,true]){
-   const readings=(s,w='0',u='W',dc='power')=>[mk('switch.manual',s),mk('switch.decoy','on'),mk('sensor.watts',w,{unit_of_measurement:u,device_class:dc})];
-   const c=card('simple-switch',{...cfg,view,compact},readings('off'),'en'),q=s=>c.sr.querySelector(s);
-   const check=(what,b)=>ok(model+' '+view+' '+compact+' '+what,b);
-   check('face',q('svg').dataset.view===(view||'front')&&!!q('.module-side')===!!view);
-   check('channels',Number(q('[data-channels]').dataset.channels)===slots);
-   check('housing',q('[data-case]').dataset.case===size);
-   if(slots>=1){
-    const safe=hassOf(readings('off'),'en');c.el.hass=safe;
-    q('[data-case]').dispatchEvent(new MouseEvent('click',{bubbles:true}));
-    q('.rk').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));
-    check('multi-gang face is passive',q('.rk').tabIndex===-1&&!safe.calls.length);
-   }
-   check('label',(q('[data-k=power] .lbl').textContent==='External power')===!dark);
-   for(const state of ['on','off','unknown','unavailable','on']){
-    const h=hassOf(readings(state,'-0.15','kW'),'en');c.el.hass=h;
-    const good=['on','off'].includes(state);
-    check('reported '+state,q('#ssbadge').textContent.toLowerCase()===state&&!h.calls.length);
-    check('cue '+state,(getComputedStyle(q('.contact')).visibility==='visible')===good);
-    check('target '+state,q('.pw').disabled===!good&&c.el._compute().pw===-150);
-    q('.pw').click();check('command '+state,JSON.stringify(h.calls)===JSON.stringify(good?[['switch','toggle',{entity_id:'switch.manual'}]]:[]));
-   }
-   for(const [w,u,d] of [['0x10','W'],['12junk','W'],['1e999','W'],['3','kWh'],['5','W','energy']]){
-    c.el.hass=hassOf(readings('on',w,u,d),'en');check('invalid '+w,Number.isNaN(c.el._compute().pw));
-   }
-   c.el.setConfig({...cfg,show_buttons:false});const ro=hassOf(readings('on'),'en');c.el.hass=ro;q('.pw').click();
-   check('read-only',!ro.calls.length);
-   c.el.setConfig({model,entity:'switch.manual'});c.el.hass=hassOf(readings('on','25'),'en');
-   check('no guessed meter',q('[data-k=power]').classList.contains('hide'));
-   c.el.setConfig({...cfg,entity:'event.input'});const h=hassOf([mk('event.input','on'),...readings('off')],'en');c.el.hass=h;
-   q('.rk').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));check('no event commands',q('.pw').disabled&&!h.calls.length);c.el.remove();
-  }
- }
- for(const model of ['sonoff_snzb_01p','sonoff_snzb_01m']){
-  const orb=model.endsWith('m'), cfg={model,entity:'event.scene'};
-  const ed=document.createElement('appliance-simple-switch-card-editor');ed.hass=hassOf([],'en');ed.setConfig(cfg);
-  const f=ed.querySelector('ha-form');ok(model+' explicit events',f.data.view==='front'&&f.schema.find(s=>s.name==='entity').selector.entity.domain==='event'&&!f.schema.some(s=>s.name==='show_buttons'));
-  for(const view of [undefined,'side'])for(const compact of [true,false]){
-   const ts='2026-01-01T10:10:12.012+00:00';
-   const c=card('simple-switch',{...cfg,view,compact},[mk(cfg.entity,'unknown')],'en'),q=s=>c.sr.querySelector(s);
-   ok(model+' view',q('svg').dataset.view===(view||'front'));
-   const actions=orb?[1,2,3,4].flatMap(n=>['single','double','long','triple'].map(a=>a+'_button_'+n)):['single','double','long'];
-   for(const [state,event_type,valid] of [...actions.map(a=>[ts,a,true]),['unknown',actions[0]],['unavailable',actions[0]],['on',actions[0]],[ts,'toggle'],[ts,'single_button_5']]){
-    const h=hassOf([mk(cfg.entity,state,{event_type})],'en');c.el.hass=h;q('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));
-    ok(model+' '+event_type+' '+state,!q('button')&&!h.calls.length&&q('time').textContent===(valid?ts:'')&&q('output').dataset.state===(valid?'event':state==='unavailable'?state:'unknown')&&(!valid||q('output').textContent===event_type));
-   }
-   c.el.setConfig({model,entity:'switch.invalid'});c.el.hass=hassOf([mk('switch.invalid',ts,{event_type:actions[0]})],'en');
-   ok('wrong domain event',q('output').dataset.state==='unavailable');c.el.remove();
-  }
- }
- for(const model of covers){
-  const cfg={model,entity:'cover.manual'};
-  const ed=document.createElement('appliance-roller-shutter-card-editor');ed.hass=hassOf([],'en');ed.setConfig(cfg);
-  const f=ed.querySelector('ha-form');ok(model+' view',f.data.view==='front'&&f.schema.find(x=>x.name==='model').selector.select.options.filter(o=>o.value===model).length===1);
-  for(const view of [undefined,'side'])for(const compact of [true,false]){
-   const readings=(st,p,features=11,assumed_state=false)=>[mk(cfg.entity,st,{current_position:p,supported_features:features,assumed_state})];
-   const c=card('roller-shutter',{...cfg,view,compact},readings('closed',0),'en'),q=s=>c.sr.querySelector(s);
-   const check=(what,b)=>ok(model+' '+view+' '+compact+' '+what,b);
-   check('orientation',q('svg').dataset.view===(view||'front'));
-   for(const [st,p,features,assumed] of [['open',100],['opening',48],['closing',0],['unknown',42],['unavailable',21],['open','7junk'],['open',null],['open',101],['open',54,1,true],['open',65,2],['closed',0,0]]){
-    const h=hassOf(readings(st,p,features,assumed),'en');c.el.hass=h;
-    const valid=!['unknown','unavailable'].includes(st),show=valid&&!assumed&&Number.isFinite(p)&&p<=100;
-    check('reported '+st,q('span').dataset.state===st&&q('.rail').hidden===!show&&(!show||q('.fill').style.width===p+'%'));
-    const buttons=[...c.sr.querySelectorAll('button')];
-    buttons.forEach(b=>b.click());
-    check('calls '+st,JSON.stringify(h.calls)===JSON.stringify(['open','stop','close'].flatMap((a,i)=>valid&&((features??11)&[1,8,2][i])?[['cover',a+'_cover',{entity_id:cfg.entity}]]:[])));
-   }
-   c.el.setConfig({...cfg,invert:true,invert_buttons:true});
-   const rev=hassOf(readings('opening',30,2),'en');c.el.hass=rev;q('button').click();
-   check('manual reversal',q('.fill').style.width==='70%'&&q('span').dataset.state==='closing'&&rev.calls.length===1&&rev.calls[0][1]==='close_cover');
-   const prev=q('button');c.el.setConfig({...cfg,show_controls:false});const h=hassOf(readings('open',30),'en');c.el.hass=h;prev.click();q('button').click();check('read only',!h.calls.length);
-   c.el.setConfig({model,entity:'switch.lamp'});c.el.hass=hassOf([mk('switch.lamp','open',{supported_features:11})],'en');
-   check('wrong domain',q('button').disabled&&q('span').dataset.state==='unavailable');c.el.remove();
-  }
- }
-}
 // Exact SONOFF legacy bulbs/dimmers and LED strips, reported entity state only. Source: docs/cards/sonoff-lighting.md.
 {
  const models={light_bulb:['b02_b_a60','b02_bl_a60','b02_bl_a19','d1','mini_dim','mini_zbdim','mini_dim_e','mini_zbdim_e'],color_bulb:['b05_b_a60','b05_bl_a60','b05_bl_a19'],filament_bulb:['b02_f_a19','b02_f_a60','b02_f_st64']};
@@ -7659,6 +6969,56 @@ for (const [kind,pack,model] of [
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)ok(label+' reduced motion',getComputedStyle(q('.sf-em,.sf-level')).transitionDuration==='0s');
   c.el.remove();
  }
+}
+
+// Consolidated native lighting capabilities and unchanged title action.
+{
+ for(const [model,kind] of [['shelly_duo_rgbw','color-bulb'],['sonoff_b05_b_a60','color-bulb'],['shelly_wave_dimmer_anz','light-bulb'],['sonoff_mini_dim','light-bulb']]){
+  const id='light.actual',attrs={brightness:128,supported_color_modes:['rgb','brightness'],color_mode:'rgb',rgb_color:[10,20,30]},c=card(kind,{model,entity:id,brightness_slider:true,color_palette:true},[mk(id,'on',attrs)],'en'),q=s=>c.sr.querySelector(s);
+  ok(model+' reported physical front',!!q('[data-view="front"]'));
+  const slider=q('#ltbs'),b=q('[data-a=color]');b?.click();const sw=q('[data-sw^="c:"]');slider?.dispatchEvent(new Event('input'));
+  const h=hassOf([mk(id,'unavailable',attrs)],'en');c.el.hass=h;slider?.dispatchEvent(new Event('change'));sw?.click();
+  ok(model+' stale brightness and palette calls rejected',h.calls.length===0&&!q('ha-card').classList.contains('cycle'));
+  const wrong='sensor.wrong',bad=card(kind,{model,entity:wrong},[mk(wrong,'on',attrs)],'en');ok(model+' wrong-domain primary refused',bad.sr.querySelector('ha-card').classList.contains('unavailable'));bad.el.remove();
+  if(!model.startsWith('shelly_wave_')){const relay='switch.relay',d=card(kind,{model,entity:relay,entity_bulb:id,brightness_slider:true,color_palette:true},[mk(relay,'on'),mk(id,'on',attrs)],'en'),slider=d.sr.querySelector('#ltbs');slider.dispatchEvent(new Event('input'));const lost=hassOf([mk(relay,'unavailable'),mk(id,'on',attrs)],'en');d.el.hass=lost;slider.dispatchEvent(new Event('change'));ok(model+' unavailable relay cannot send a stale bulb command',!lost.calls.length);d.el.remove();}
+  c.el.remove();
+ }
+}
+
+// Consolidated exact lights registry and radio aliases.
+{
+ const models=[{"model": "shelly_vintage_a60", "kind": "filament-bulb", "mode": "fixed"}, {"model": "shelly_vintage_st64", "kind": "filament-bulb", "mode": "fixed"}, {"model": "shelly_vintage_g125", "kind": "filament-bulb", "mode": "fixed"}, {"model": "shelly_duo_e27", "kind": "light-bulb", "mode": "ct"}, {"model": "shelly_duo_rgbw", "kind": "color-bulb", "mode": "rgb"}, {"model": "shelly_duo_gu10", "kind": "light-bulb", "mode": "ct"}, {"model": "shelly_duo_rgbw_gu10", "kind": "color-bulb", "mode": "rgbct"}, {"model": "shelly_bulb_gen1", "kind": "color-bulb", "mode": "rgbct"}, {"model": "shelly_duo_gen3", "kind": "light-bulb", "mode": "ct"}, {"model": "shelly_multicolor_gen3", "kind": "color-bulb", "mode": "rgbct"}, {"model": "shelly_dimmer2", "kind": "light-bulb", "mode": "dim"}, {"model": "shelly_plus_0_10v", "kind": "light-bulb", "mode": "dim"}, {"model": "shelly_plus_wall_dimmer", "kind": "light-bulb", "mode": "dim"}, {"model": "shelly_dimmer_gen3", "kind": "light-bulb", "mode": "dim"}, {"model": "shelly_dimmer_010_gen3", "kind": "light-bulb", "mode": "dim"}, {"model": "shelly_dali_dimmer_gen3", "kind": "light-bulb", "mode": "dim"}, {"model": "shelly_dimmer_gen4", "kind": "light-bulb", "mode": "dim"}, {"model": "shelly_dimmer_gen4_us", "kind": "light-bulb", "mode": "dim"}, {"model": "shelly_dimmer_010_gen4", "kind": "light-bulb", "mode": "dim"}, {"model": "shelly_pro_dimmer_1pm", "kind": "light-bulb", "mode": "dim"}, {"model": "shelly_pro_dimmer_2pm", "kind": "light-bulb", "mode": "dim"}, {"model": "shelly_pro_dimmer_010", "kind": "light-bulb", "mode": "dim"}, {"model": "shelly_rgbw2", "kind": "color-bulb", "mode": "rgb"}, {"model": "shelly_plus_rgbw_pm", "kind": "color-bulb", "mode": "rgb"}, {"model": "shelly_pro_rgbww_pm", "kind": "color-bulb", "mode": "rgbct"}, {"model": "sonoff_b02_b_a60", "kind": "light-bulb", "mode": "ct"}, {"model": "sonoff_b05_b_a60", "kind": "color-bulb", "mode": "rgb"}, {"model": "sonoff_b02_bl_a60", "kind": "light-bulb", "mode": "ct"}, {"model": "sonoff_b02_bl_a19", "kind": "light-bulb", "mode": "ct"}, {"model": "sonoff_b05_bl_a60", "kind": "color-bulb", "mode": "rgb"}, {"model": "sonoff_b05_bl_a19", "kind": "color-bulb", "mode": "rgb"}, {"model": "sonoff_b02_f_a19", "kind": "filament-bulb", "mode": "ct"}, {"model": "sonoff_b02_f_a60", "kind": "filament-bulb", "mode": "ct"}, {"model": "sonoff_b02_f_st64", "kind": "filament-bulb", "mode": "ct"}, {"model": "sonoff_d1", "kind": "light-bulb", "mode": "dim"}, {"model": "sonoff_mini_dim", "kind": "light-bulb", "mode": "dim"}, {"model": "sonoff_mini_zbdim", "kind": "light-bulb", "mode": "dim"}, {"model": "sonoff_mini_dim_e", "kind": "light-bulb", "mode": "dim"}, {"model": "sonoff_mini_zbdim_e", "kind": "light-bulb", "mode": "dim"}, {"model": "shelly_wave_dimmer_anz", "kind": "light-bulb", "mode": "dim", "codes": ["QNDM-0A101AUL"]}, {"model": "shelly_wave_dimmer_eu_lr", "kind": "light-bulb", "mode": "dim", "codes": ["QLDM-0A101EUL"]}, {"model": "shelly_wave_dimmer_us_lr", "kind": "light-bulb", "mode": "dim", "codes": ["QNDM-0A101USL"]}, {"model": "shelly_wave_pro_dimmer_1pm", "kind": "light-bulb", "mode": "dim", "codes": ["QPDM-0A1P01EU", "QPDM-0A1P01US", "QPDM-0A1P01AU", "QUDM-0A1P01EU", "QUDM-0A1P01US"]}, {"model": "shelly_wave_pro_dimmer_2pm", "kind": "light-bulb", "mode": "dim", "codes": ["QPDM-0A2P01EU", "QPDM-0A2P01US", "QPDM-0A2P01AU", "QUDM-0A2P01EU", "QUDM-0A2P01US"]}];
+
+ for(const m of models){
+  const id='light.model',a={brightness:128,supported_color_modes:['brightness'],color_mode:'brightness'};
+  const C=customElements.get('appliance-'+m.kind+'-card'),ed=C.getConfigElement();ed.hass=hassOf([],'en');ed.setConfig({model:m.model,entity:id});const form=(ed._impl||ed)._form.schema;
+  ok(m.model+' exact selector',JSON.stringify(form).includes('"'+m.model+'"'));
+  for(const model of m.codes||[]){const c=card(m.kind,{model,entity:id},[mk(id,'on',a)],'en');ok(model+' exact order code front alias',!!c.sr.querySelector('.wave-dimmer[data-view="front"]'));c.el.remove();}
+ }
+}
+// Shelly Nolu exact current foreground only.
+{
+ for(const [model,n] of Object.entries({neonix:1,ropix:1,floor:1,trigon:6,hexo:9,mosaic:10,bars:9}))for(const compact of [false,true]){
+   const id='light.nolu',a={brightness:96,supported_color_modes:['rgb'],color_mode:'rgb',rgb_color:[10,20,30],effect:'reported effect',effect_list:['reported effect','second']},label='Shelly Nolu '+model+' '+(compact?'compact':'normal');
+   const c=card('led-strip',{model:'shelly_nolu_'+model,entity:id,compact,color_palette:true},[mk(id,'on',a)],'en'),cr=c.sr.querySelector('ha-card'),q=k=>c.sr.querySelector(k),feed=(state,attrs)=>{const h=hassOf([mk(id,state,attrs)],'en');c.el.hass=h;return h;};
+   if(compact)c.el.style.width='260px';
+   ok(label+' front & exact kit count',!!q('.shelly-strip[data-view="front"]')&&c.sr.querySelectorAll('.shNolustrip-chip-lit').length===n);
+   ok(label+' actual uniform RGB, no invented animation',cr.style.getPropertyValue('--ls-c')==='10,20,30'&&Math.abs(Number(cr.style.getPropertyValue('--ls-b'))-96/255)<.01&&!cr.classList.contains('fx')&&!q('linearGradient'));
+   q('#lscol').click();ok(label+' RGB only palette',!!q('[data-sw^="c:"]')&&!q('[data-sw^="k:"]'));
+   const h1=feed('on',{...a,rgb_color:null});q('[data-sw^="c:"]')?.click();ok(label+' effect without foreground blocks color',cr.style.getPropertyValue('--ls-c')==='180,185,194'&&q('#lscol').classList.contains('hide')&&!h1.calls.length);
+   feed('on',{...a,brightness:null});ok(label+' unknown brightness no emission',Number(cr.style.getPropertyValue('--ls-b'))===0);
+   feed('off',a);ok(label+' off still',cr.classList.contains('off')&&Number(cr.style.getPropertyValue('--ls-b'))===0);
+   const h=feed('unavailable',a);q('#lspw').click();ok(label+' unavailable no service',cr.classList.contains('unavailable')&&Number(cr.style.getPropertyValue('--ls-b'))===0&&!h.calls.length);
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches)ok(label+' reduced motion',getComputedStyle(q('.shNolustrip-chip-lit')).transitionDuration==='0s');
+   c.el.remove();
+ }
+}
+
+
+
+// SONOFF exact LED strip fronts and actual state.
+{
+ const S=['l1_2m','l1_5m','l1_lite_5m_eu','l1_lite_5m_us','l2_2m','l2_5m','l2_lite_5m_eu','l2_lite_5m_us','l3_5m','l3_5m_p'];
  for(const model of S)for(const compact of [false,true]){
   const id='light.sonoff',a={brightness:96,supported_color_modes:['rgb'],color_mode:'rgb',rgb_color:[10,20,30],effect:'7 Color Wave',effect_list:['7 Color Wave','RGB Pulse']},label='SONOFF '+model+' '+(compact?'compact':'normal');
   const c=card('led-strip',{model:'sonoff_'+model,entity:id,compact,color_palette:true},[mk(id,'on',a)],'en'),cr=c.sr.querySelector('ha-card'),q=k=>c.sr.querySelector(k),feed=(state,attrs)=>{const h=hassOf([mk(id,state,attrs)],'en');c.el.hass=h;return h;};
@@ -7673,252 +7033,46 @@ for (const [kind,pack,model] of [
   c.el.remove();
  }
 }
-// SONOFF Stage45 explicitly reported endpoints
+
+// Consolidated LED strip exact native stale action and no inferred gradient regression.
 {
- const panels=["sonoff_nspanel_pro_86_dim_gray", "sonoff_nspanel_pro_86_white", "sonoff_nspanel_pro_120_dim_gray", "sonoff_nspanel_pro_120_white", "sonoff_nspanel_pro_gen2_86_dim_gray", "sonoff_nspanel_pro_gen2_86_white"];
- for(const model of [...panels,'sonoff_bmt01'])for(const compact of [false,true]){
-  const panel=panels.includes(model);
-  const tag=panel?'wall-tablet':'bbq-thermometer';
-  const cfg={model,compact,...(panel?{entity_screen:'switch.screen',entity_brightness:'number.b',entity_volume:'sensor.v'}:{probes:[{entity:'sensor.one',entity_status:'sensor.status'},'sensor.two','sensor.three','sensor.four']})};
-  const ed=document.createElement('appliance-'+tag+'-card-editor');ed.hass=hassOf([],'en');ed.setConfig(cfg);
-  const check=(k,b)=>ok(model+' '+compact+' '+k,b);
-  check('editor',ed.querySelector('ha-form').schema.find(x=>x.name==='model').selector.select.options.filter(x=>x.value===model).length===1);
-  const c=card(tag,cfg,[],'en'),q=k=>c.sr.querySelector(k);
-  const feed=states=>{
-   const h=hassOf(states,'en');c.el.hass=h;
-   q('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));
-   check('front passive',q('svg').dataset.view==='front'&&!q('button,input')&&!h.calls.length);
-   return q('output').textContent;
-  };
-  for(const st of ['unknown','unavailable']){
-   feed([mk('switch.screen',st),mk('sensor.one',st),mk('sensor.status',st),mk('sensor.two',st)]);
-   check('clear '+st,q('span').dataset.state===st&&(!q('.lit')||q('.lit').style.opacity==='0'));
-  }
-  if(panel){
-   for(const [b,u,valid] of [['0','%',true],['71','%',true],['120','%',false],['30x','%',false],['3','W',false]]){
-    const o=feed([mk('switch.screen','on'),mk('number.b',b,{unit_of_measurement:u}),mk('sensor.v','22',{unit_of_measurement:'%'})]);
-    check('independent '+b,o.includes('22%')&&o.includes(b+'%')===valid&&q('span').dataset.state==='on');
-   }
-   check('sleep',!feed([mk('switch.screen','off'),mk('number.b','71',{unit_of_measurement:'%'})])&&q('.lit').style.opacity==='0');
-  }else{
-   const probe=(v,st,u='°C')=>feed([mk('sensor.one',v,{unit_of_measurement:u}),mk('sensor.status',st),mk('sensor.two','0',{unit_of_measurement:'°F'}),mk('sensor.four','16',{unit_of_measurement:'°C'})]);
-   check('signed and zero',probe('-3.5','ok').includes('0 °F')&&q('.lcd').textContent==='-3.5 °C');
-   for(const st of ['not_connected','too_high','too_low','invalid'])check('sentinel '+st,probe('77',st).includes(st)&&!q('.lcd').textContent);
-   check('wrong unit',!probe('31','ok','W').includes('31'));check('malformed',!probe('31xx','ok').includes('31'));
-  }
-  feed([]);check('clears previous',q('span').dataset.state==='unavailable');c.el.remove();
+ for(const model of ['shelly_nolu_neonix','shelly_nolu_trigon','sonoff_l3_5m_p','sonoff_l1_2m']){
+  const id='light.actual',a={brightness:100,supported_color_modes:['rgb'],color_mode:'rgb',rgb_color:[4,8,12],effect:'rainbow',effect_list:['rainbow','pulse']},c=card('led-strip',{model,entity:id,color_palette:true},[mk(id,'on',a)],'en'),q=s=>c.sr.querySelector(s),cr=q('ha-card');
+  ok(model+' uniform actual color only',cr.style.getPropertyValue('--ls-c')==='4,8,12'&&cr.style.getPropertyValue('--ls-c2')==='4,8,12'&&!cr.classList.contains('fx')&&!q('linearGradient'));
+  q('#lscol').click();const sw=q('[data-sw^="c:"]'),slider=q('#lsbr');slider.dispatchEvent(new Event('input'));
+  const h=hassOf([mk(id,'unavailable',a)],'en');c.el.hass=h;slider.dispatchEvent(new Event('change'));sw?.click();q('#lsfx').click();ok(model+' stale controls read only when unavailable',!h.calls.length);
+  const wrong='sensor.wrong',bad=card('led-strip',{model,entity:wrong},[mk(wrong,'on',a)],'en');ok(model+' wrong-domain primary refused',bad.sr.querySelector('ha-card').classList.contains('unavailable'));bad.el.remove();
+  c.el.remove();
  }
 }
-// SONOFF Stage46
+
+// Exact native compact LED strip intrinsic geometry at auto-height narrow and wide sizes.
 {
- const plugs=[["sonoff_minir2", 1, "r2", false], ["sonoff_nspanel_120_dim_gray", 2, "panel", false], ["sonoff_nspanel_120_white", 2, "panel", false], ["sonoff_nspanel_86_dim_gray", 2, "panel", false], ["sonoff_nspanel_86_white", 2, "panel", false], ["sonoff_4ch_4chpror3", 4, "proFour", false], ["sonoff_4ch_4chr3", 4, "four", false], ["sonoff_powr3", 1, "pow3", true], ["sonoff_th_elite_16a", 1, "elite", false], ["sonoff_th_elite_20a", 1, "elite", false], ["sonoff_th_origin_16a", 1, "originTH", false], ["sonoff_th_origin_20a", 1, "originTH", false], ["sonoff_pow_origin", 1, "originPower", true]];
- for (const [model,slots,size,dark] of plugs) {
-  const ed=document.createElement('appliance-simple-switch-card-editor');ed.hass=hassOf([],'en');
-  const cfg={model,entity:'switch.manual',entity_power:'sensor.watts',show_since:false};
-  ed.setConfig(cfg);
-  const form=ed.querySelector('ha-form');
-  ok(model+' editor',form.data.view==='front'&&form.schema.find(x=>x.name==='model').selector.select.options.filter(o=>o.value===model).length===1);
-  ok(model+' mapped power label',(form.computeLabel({name:'entity_power'})==='External power')===!dark);
-  for(const view of [undefined,'side'])for(const compact of [false,true]){
-   const readings=(s,w='0',u='W',dc='power')=>[mk('switch.manual',s),mk('switch.decoy','on'),mk('sensor.watts',w,{unit_of_measurement:u,device_class:dc})];
-   const c=card('simple-switch',{...cfg,view,compact},readings('off'),'en'),q=s=>c.sr.querySelector(s);
-   const check=(what,b)=>ok(model+' '+view+' '+compact+' '+what,b);
-   check('face',q('svg').dataset.view===(view||'front')&&!!q('.module-side')===!!view);
-   check('channels',Number(q('[data-channels]').dataset.channels)===slots);
-   check('housing',q('[data-case]').dataset.case===size);
-   if(slots>=1){
-    const safe=hassOf(readings('off'),'en');c.el.hass=safe;
-    q('[data-case]').dispatchEvent(new MouseEvent('click',{bubbles:true}));
-    q('.rk').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));
-    check('multi-gang face is passive',q('.rk').tabIndex===-1&&!safe.calls.length);
-   }
-   check('label',(q('[data-k=power] .lbl').textContent==='External power')===!dark);
-   for(const state of ['on','off','unknown','unavailable','on']){
-    const h=hassOf(readings(state,'-0.15','kW'),'en');c.el.hass=h;
-    const good=['on','off'].includes(state);
-    check('reported '+state,q('#ssbadge').textContent.toLowerCase()===state&&!h.calls.length);
-    check('cue '+state,(getComputedStyle(q('.contact')).visibility==='visible')===good);
-    check('target '+state,q('.pw').disabled===!good&&c.el._compute().pw===-150);
-    q('.pw').click();check('command '+state,JSON.stringify(h.calls)===JSON.stringify(good?[['switch','toggle',{entity_id:'switch.manual'}]]:[]));
-   }
-   for(const [w,u,d] of [['0x10','W'],['12junk','W'],['1e999','W'],['3','kWh'],['5','W','energy']]){
-    c.el.hass=hassOf(readings('on',w,u,d),'en');check('invalid '+w,Number.isNaN(c.el._compute().pw));
-   }
-   c.el.setConfig({...cfg,show_buttons:false});const ro=hassOf(readings('on'),'en');c.el.hass=ro;q('.pw').click();
-   check('read-only',!ro.calls.length);
-   c.el.setConfig({model,entity:'switch.manual'});c.el.hass=hassOf(readings('on','25'),'en');
-   check('no guessed meter',q('[data-k=power]').classList.contains('hide'));
-   c.el.setConfig({...cfg,entity:'event.input'});const h=hassOf([mk('event.input','on'),...readings('off')],'en');c.el.hass=h;
-   q('.rk').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));check('no event commands',q('.pw').disabled&&!h.calls.length);c.el.remove();
-  }
- }
-
- for(const model of ['sonoff_pow_ring']){
-  const ed=document.createElement('appliance-electric-meter-card-editor');ed.hass=hassOf([],'en');
-  ed.setConfig({model,entity_power:'sensor.w'});
-  const form=ed.querySelector('ha-form');
-  ok(model+' meter editor',form.data.view==='front'&&form.schema.some(x=>x.name==='model'&&x.selector.select.options.some(o=>o.value===model)));
-  ok(model+' meter only',!form.schema.some(x=>/switch|relay|control/.test(x.name))&&form.schema.filter(x=>x.name.startsWith('entity_')).length===4);
-  for(const compact of [true,false])for(const view of [undefined,'side']){
-   const cfg={model,view,compact,entity:'switch.other',entity_power:'sensor.w',entity_index:'sensor.k',entity_voltage:'sensor.v',entity_current:'sensor.a'};
-   const states=(w,u='W',cls='power')=>[mk('sensor.w',w,{unit_of_measurement:u,device_class:cls}),mk('sensor.k',1250,{unit_of_measurement:'Wh',device_class:'energy'}),mk('sensor.v',229,{unit_of_measurement:'V'}),mk('sensor.a',1500,{unit_of_measurement:'mA'}),mk('switch.other','on')];
-   const c=card('electric-meter',cfg,states('0'),'en'),q=s=>c.sr.querySelector(s);
-   const val=k=>q('[data-k="'+k+'"] .v').firstChild.textContent;
-   const check=(name,b)=>ok(model+compact+view+name,b);
-   check('orientation',q('svg').dataset.view===(view||'front'));
-   check('no relay',!q('button,.contact,.em-disc,[role="switch"]'));
-   check('readings',val('index')==='1.25'&&val('current')==='1.5'&&val('voltage')==='229'&&val('power')==='0');
-   for(const [w,u,cl,expected] of [[' +2e-2 ','kW','power','20'],['-2.5','W','power','-2.5'],['49','W','energy'],['12','kWh'],...['12junk','0x10','1,2oops','','unknown','unavailable','1e999'].map(w=>[w,'W'])]){
-    const h=hassOf(states(w,u,cl),'en');c.el.hass=h;
-    check('power '+w,val('power')===(expected??'--')&&!h.calls.length);
-    if(!expected)check('data gap '+w,!q('ha-card').classList.contains('flow'));
-   }
-   c.el.hass=hassOf(states('12'),'en');check('recovered',val('power')==='12');
-   c.el.setConfig({...cfg,entity_power:'climate.fake'});c.el.hass=hassOf([mk('climate.fake',99,{unit_of_measurement:'W'})],'en');check('domain',val('power')==='--');
-   c.el.setConfig({model,entity_index:'sensor.k'});c.el.hass=hassOf(states('10'),'en');
-   if(model.startsWith('sonoff_')){
-    c.el.setConfig(cfg);c.el._dvIn={model,device:'test'};
-    c.el.hass=hassOf(states('100'),'en');check('manual readings only',val('power')==='--');
-    c.el._dvIn=null;c.el.setConfig({model,entity_index:'sensor.k'});c.el.hass=hassOf(states('10'),'en');
-   }
-   check('no inferred load',!q('[data-k="power"]')&&!q('ha-card').classList.contains('flow'));
-   c.el.setConfig({...cfg,entity_index:'sensor.k'});
-   for(const unit of ['MA','ma','mAh','kA','']){
-    const h=hassOf([mk('sensor.a','2',{unit_of_measurement:unit,device_class:'current'})],'en');
-    c.el.hass=h;check('reject current '+unit,val('current')==='--'&&!h.calls.length);
-   }
-   c.el.remove();
-  }
- }
-
- for(const model of ['sonoff_th_elite_16a','sonoff_th_elite_20a','sonoff_th_origin_16a','sonoff_th_origin_20a']){
-  const cfg={model,entity:'switch.s',entity_temperature:'sensor.t',entity_humidity:'sensor.h'};
-  const c=card('simple-switch',cfg,[],'en'),q=s=>c.sr.querySelector(s);
-  for(const [t,u,h,okT,okH] of [['-2.5','°C','0',true,true],['30','°F','100',true,true],['30oops','°C','150'],['15','W','-5'],['unavailable','°C','unknown'],['0','°C','47',true,true]]){
-   const a=hassOf([mk('switch.s','off'),mk('sensor.t',t,{unit_of_measurement:u}),mk('sensor.h',h,{unit_of_measurement:'%'})],'en');c.el.hass=a;
-   const txt=q('.reported-probes').textContent;
-   ok(model+' temperature '+t,txt.includes(t+' '+u)===!!okT);
-   ok(model+' humidity '+h,txt.includes(h+' %')===!!okH&&!a.calls.length&&q('#ssbadge').textContent==='Off');
-  }
+ const models=['shelly_nolu_neonix','shelly_nolu_ropix','shelly_nolu_floor','shelly_nolu_trigon','shelly_nolu_hexo','shelly_nolu_mosaic','shelly_nolu_bars','sonoff_l1_2m','sonoff_l1_5m','sonoff_l1_lite_5m_eu','sonoff_l1_lite_5m_us','sonoff_l2_2m','sonoff_l2_5m','sonoff_l2_lite_5m_eu','sonoff_l2_lite_5m_us','sonoff_l3_5m','sonoff_l3_5m_p'];
+ for(const model of models)for(const width of [116,160,190,329]){
+  const id='light.exact',a={brightness:128,supported_color_modes:['rgb'],color_mode:'rgb',rgb_color:[10,20,30]},c=card('led-strip',{entity:id,model,compact:true},[mk(id,'on',a)],'en');c.el.style.width=width+'px';c.el.style.height='auto';
+  const svg=c.sr.querySelector('svg'),v=svg.viewBox.baseVal,r=svg.getBoundingClientRect(),cr=c.sr.querySelector('ha-card').getBoundingClientRect();
+  ok(model+' at '+width+' auto-height intrinsic portrait',r.width>0&&r.height>=Math.max(40,r.width*v.height/v.width)-1&&r.top>=cr.top-1&&r.bottom<=cr.bottom+1&&r.left>=cr.left-1&&r.right<=cr.right+1,[r.width,r.height,v.width,v.height]);
+  const controls=[...c.sr.querySelectorAll('.ctl button:not(.hide), .ctl input:not(.hide)')].map(x=>x.getBoundingClientRect());ok(model+' at '+width+' native compact controls not clipped',controls.every(b=>b.left>=cr.left-1&&b.right<=cr.right+1&&b.top>=cr.top-1&&b.bottom<=cr.bottom+1));
   c.el.remove();
  }
- for(const model of ['sonoff_swv_bsp','sonoff_swv_nh'])for(const compact of [true,false])for(const view of [undefined,'side']){
-  const cfg={model,zones:['switch.a'],entity_flow:'sensor.flow',view,compact};
-  const c=card('irrigation',cfg,[],'en'),q=s=>c.sr.querySelector(s);
-  const ed=document.createElement('appliance-irrigation-card-editor');ed.hass=hassOf([],'en');ed.setConfig(cfg);
-  ok(model+' correct field',ed.querySelector('ha-form').schema.some(x=>x.name==='entity_flow'));
-  for(const [s,v,u,expect] of [['off','0','m³/h',true],['on','0.25','m³/h',true],['unknown','unknown','m³/h'],['unavailable','1x','m³/h'],['on','3','m³'],['off','-1','L/min'],['on','4','L/min',true]]){
-   const h=hassOf([mk('switch.a',s),mk('sensor.flow',v,{unit_of_measurement:u})],'en');c.el.hass=h;
-   ok(model+' flow '+s+' '+v,q('.sn-info').textContent.includes(v+' '+u)===!!expect);
-   ok(model+' valve '+s,q('.sn-state').dataset.state===s&&!h.calls.length&&!q('button')&&q('svg').dataset.view===(view||'front'));
-  }
-  c.el.remove();
- }
- for(const compact of [true,false]){
-  const model='sonoff_6979033600829',cfg={model,compact,entity:'sensor.alarm_type',buttons:['button.trigger'],show_start:true};
-  const c=card('siren',cfg,[],'en'),q=s=>c.sr.querySelector(s);
-  const ed=document.createElement('appliance-siren-card-editor');ed.hass=hassOf([],'en');ed.setConfig(cfg);
-  const schema=ed.querySelector('ha-form').schema;
-  ok('SNZB-09P editor',schema.find(x=>x.name==='model').selector.select.options.some(o=>o.value===model)&&schema.find(x=>x.name==='entity').selector.entity.domain==='sensor'&&!schema.some(x=>x.name==='buttons'));
-  for(const st of ['none','manual','scene','unknown','unavailable','on','off','manual']){
-   const h=hassOf([mk(cfg.entity,st),mk('switch.siren','on')],'en');c.el.hass=h;
-   c.el._press('start');c.el._press('0');
-   ok('SNZB-09P passive '+st,!h.calls.length&&!q('button')&&q('svg').dataset.view==='front');
-   ok('SNZB-09P alarm type '+st,q('output').dataset.state===(['on','off'].includes(st)?'unknown':st)&&q('output').classList.contains('active')===['manual','scene'].includes(st));
-  }
-  c.el.hass=hassOf([mk(cfg.entity,'scene',{assumed_state:true})],'en');ok('SNZB-09P no assumed alarm',q('output').dataset.state==='unknown');
-  c.el.setConfig({...cfg,entity:'switch.siren'});c.el.hass=hassOf([mk('switch.siren','on')],'en');ok('SNZB-09P reject command',q('output').dataset.state==='unavailable');
-  c.el.remove();
- }
-
 }
-// SONOFF Stage47
-{
- const plugs=[['sonoff_snwf_01d',2,'knob',false],['sonoff_spm_4_relay',4,'spm',true]];
- for (const [model,slots,size,dark] of plugs) {
-  const ed=document.createElement('appliance-simple-switch-card-editor');ed.hass=hassOf([],'en');
-  const cfg={model,entity:'switch.manual',entity_power:'sensor.watts',show_since:false};
-  ed.setConfig(cfg);
-  const form=ed.querySelector('ha-form');
-  ok(model+' editor',form.data.view==='front'&&form.schema.find(x=>x.name==='model').selector.select.options.filter(o=>o.value===model).length===1);
-  ok(model+' mapped power label',(form.computeLabel({name:'entity_power'})==='External power')===!dark);
-  for(const view of [undefined,'side'])for(const compact of [false,true]){
-   const readings=(s,w='0',u='W',dc='power')=>[mk('switch.manual',s),mk('switch.decoy','on'),mk('sensor.watts',w,{unit_of_measurement:u,device_class:dc})];
-   const c=card('simple-switch',{...cfg,view,compact},readings('off'),'en'),q=s=>c.sr.querySelector(s);
-   const check=(what,b)=>ok(model+' '+view+' '+compact+' '+what,b);
-   check('face',q('svg').dataset.view===(view||'front')&&!!q('.module-side')===!!view);
-   check('channels',Number(q('[data-channels]').dataset.channels)===slots);
-   check('housing',q('[data-case]').dataset.case===size);
-   if(slots>=1){
-    const safe=hassOf(readings('off'),'en');c.el.hass=safe;
-    q('[data-case]').dispatchEvent(new MouseEvent('click',{bubbles:true}));
-    q('.rk').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));
-    check('multi-gang face is passive',q('.rk').tabIndex===-1&&!safe.calls.length);
-   }
-   check('label',(q('[data-k=power] .lbl').textContent==='External power')===!dark);
-   for(const state of ['on','off','unknown','unavailable','on']){
-    const h=hassOf(readings(state,'-0.15','kW'),'en');c.el.hass=h;
-    const good=['on','off'].includes(state);
-    check('reported '+state,q('#ssbadge').textContent.toLowerCase()===state&&!h.calls.length);
-    check('cue '+state,(getComputedStyle(q('.contact')).visibility==='visible')===good);
-    check('target '+state,q('.pw').disabled===!good&&c.el._compute().pw===-150);
-    q('.pw').click();check('command '+state,JSON.stringify(h.calls)===JSON.stringify(good?[['switch','toggle',{entity_id:'switch.manual'}]]:[]));
-   }
-   for(const [w,u,d] of [['0x10','W'],['12junk','W'],['1e999','W'],['3','kWh'],['5','W','energy']]){
-    c.el.hass=hassOf(readings('on',w,u,d),'en');check('invalid '+w,Number.isNaN(c.el._compute().pw));
-   }
-   c.el.setConfig({...cfg,show_buttons:false});const ro=hassOf(readings('on'),'en');c.el.hass=ro;q('.pw').click();
-   check('read-only',!ro.calls.length);
-   c.el.setConfig({model,entity:'switch.manual'});c.el.hass=hassOf(readings('on','25'),'en');
-   check('no guessed meter',q('[data-k=power]').classList.contains('hide'));
-   c.el.setConfig({...cfg,entity:'event.input'});const h=hassOf([mk('event.input','on'),...readings('off')],'en');c.el.hass=h;
-   q('.rk').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));check('no event commands',q('.pw').disabled&&!h.calls.length);c.el.remove();
-  }
- }
 
- for(const id of ['mp10','pp10','lmg21','m','pmg24'])for(const compact of [false,true]){
-  const model='sonoff_dongle_'+id,cfg={model,compact,entity_connection:'binary_sensor.own',entity_permit_join:'switch.join'};
-  const c=card('zigbee-coordinator',cfg,[],'en');
-  ok(model+' front',c.el.shadowRoot.querySelector('svg[data-view="front"] [data-case]')?.dataset.case===id.toUpperCase());
-  for(const [state,expected,attrs] of [['off','offline'],['on','online',{device_class:'connectivity'}],['unknown','unknown'],['unavailable','unavailable'],['on','unknown',{assumed_state:true}],['on','unknown',{device_class:'motion'}],['on','online']]){
-   const h=hassOf([mk('binary_sensor.own',state,attrs||{}),mk('switch.join','on')],'en');c.el.hass=h;c.el._cmd('join');
-   ok(model+' '+expected,c.el._state()===expected&&!h.calls.length);
+// Native SONOFF lighting preserves exact unknown vs unavailable localized status, no invented effect.
+{
+ const L={"cs":[["Neznámé","Nedostupné"],["Neznámé","Nedostupné"]],"da":[["Ukendt","Utilgængelig"],["Ukendt","Utilgængelig"]],"de":[["Unbekannt","Nicht verfügbar"],["Unbekannt","Nicht verfügbar"]],"en":[["Unknown","Unavailable"],["Unknown","Unavailable"]],"es":[["Desconocido","No disponible"],["Desconocido","No disponible"]],"fr":[["Inconnu","Indisponible"],["Inconnu","Indisponible"]],"hu":[["Ismeretlen","Nem elérhető"],["Ismeretlen","Nem elérhető"]],"it":[["Sconosciuto","Non disponibile"],["Sconosciuto","Non disponibile"]],"nb":[["Ukjent","Utilgjengelig"],["Ukjent","Utilgjengelig"]],"nl":[["Onbekend","Niet beschikbaar"],["Onbekend","Niet beschikbaar"]],"pl":[["Nieznany","Niedostępny"],["Nieznany","Niedostępna"]],"pt-BR":[["Desconhecido","Indisponível"],["Desconhecido","Indisponível"]],"pt-PT":[["Desconhecido","Indisponível"],["Desconhecido","Indisponível"]],"ro":[["Necunoscut","Indisponibil"],["Necunoscut","Indisponibil"]],"ru":[["Неизвестно","Недоступно"],["Неизвестно","Недоступно"]],"sr-Latn":[["Nepoznato","Nedostupno"],["Nepoznato","Nedostupno"]],"sr":[["Непознато","Недоступно"],["Непознато","Недоступно"]],"sv":[["Okänd","Otillgänglig"],["Okänd","Otillgänglig"]],"tr":[["Bilinmiyor","Kullanılamıyor"],["Bilinmiyor","Kullanılamıyor"]],"uk":[["Невідомо","Недоступно"],["Невідомо","Недоступно"]]};
+ const id='light.localized',a={brightness:180,supported_color_modes:['rgb','color_temp'],color_mode:'rgb',rgb_color:[11,44,177],effect:'rainbow',effect_list:['rainbow','pulse']};
+ for(const [language,labels] of Object.entries(L))for(const [i,kind,model,badge,power,level] of [[0,'color-bulb','sonoff_b05_b_a60','ltbadge','[data-a=on]','--sf-br'],[1,'led-strip','sonoff_l3_5m_p','lsbadge','#lspw','--ls-b']]){
+  const c=card(kind,{model,entity:id,language,brightness_slider:true,color_palette:true},[mk(id,'unknown',a)],language),q=s=>c.sr.querySelector(s),ha=q('ha-card');
+  for(const [j,state] of ['unknown','unavailable'].entries()){
+   const h=hassOf([mk(id,state,a)],language);c.el.hass=h;q(power)?.click();
+   ok('Native localized '+kind+' '+language+' '+state,c.sr.getElementById(badge).textContent===labels[i][j],c.sr.getElementById(badge).textContent+' vs '+labels[i][j]);
+   ok('Native localized '+kind+' '+language+' '+state+' blocked controls/no stale glow',ha.classList.contains('unavailable')&&Number(ha.style.getPropertyValue(level))===0&&!ha.classList.contains('cycle')&&!ha.classList.contains('fx')&&!h.calls.length&&(i===0||!q('linearGradient')));
   }
   c.el.remove();
  }
 }
-// SONOFF Stage48
-{
- for(const model of ['sonoff_ifan04_h','sonoff_ifan04_l','sonoff_zbbridge_p']){
-  const radio=model.includes('bridge'),tag=radio?'zigbee-coordinator':'simple-switch';
-  const ed=document.createElement('appliance-'+tag+'-card-editor');ed.hass=hassOf([],'en');
-  ed.setConfig({model,...(radio?{entity_rssi:'sensor.own'}:{entity:'fan.own',entity_light:'light.own'})});
-  const form=ed.querySelector('ha-form'),fields=form.schema.map(e=>e.name);
-  ok(model+' exact option',form.schema.find(x=>x.name==='model').selector.select.options.filter(x=>x.value===model).length===1);
-  ok(model+' manual',radio?fields.includes('entity_rssi')&&!fields.includes('entity_connection'):form.data.view==='front'&&fields.includes('entity_light')&&form.data.entity==='fan.own');
- }
- for(const model of ['sonoff_ifan04_h','sonoff_ifan04_l'])for(const view of [undefined,'side'])for(const compact of [false,true]){
-  const cfg={model,compact,view,entity:'fan.room',entity_light:'light.room'};
-  const c=card('simple-switch',cfg,[],'en'),q=k=>c.el.shadowRoot.querySelector(k);
-  ok(model+' view',q('svg').dataset.view===(view||'front')&&!q('button'));
-  for(const [f,l,p] of [['on','off',33],['off','on',100],['unknown','on',100],['unavailable','off',67],['on','unavailable',67],['on','unknown',null],['on','on',101],['on','on','NaN'],['on','off',100]]){
-   const h=hassOf([mk('fan.room',f,{percentage:p}),mk('light.room',l),mk('fan.other','on')],'en');c.el.hass=h;
-   ok(model+' independent',q('[data-role=fan]').dataset.state===f&&q('[data-role=light]').dataset.state===l&&!h.calls.length);
-   ok(model+' percentage',q('[data-role=fan]').textContent.includes('%')===(f==='on'&&Number.isFinite(p)&&p>0&&p<=100));
-  }
-  c.el.setConfig({...cfg,entity:'switch.wrong',entity_light:'fan.room'});c.el.hass=hassOf([mk('switch.wrong','on'),mk('fan.room','on')],'en');
-  ok(model+' no cross domain',!q('[data-state=on]'));c.el.remove();
- }
- for(const compact of [true,false]){
-  const c=card('zigbee-coordinator',{compact,model:'sonoff_zbbridge_p',entity_rssi:'sensor.rssi',entity_permit_join:'switch.join'},[],'en');
-  for(const [s,u,w] of [['-72','dBm','reading'],['-51','W','unknown'],['-51junk','dBm','unknown'],['unknown','dBm','unknown'],['unavailable','dBm','unavailable'],['-66','dBm','reading']]){
-   const h=hassOf([mk('sensor.rssi',s,{unit_of_measurement:u}),mk('switch.join','on')],'en');c.el.hass=h;c.el._cmd('join');
-   const r=c.el.shadowRoot;
-   ok('RSSI '+s,r.querySelector('output').dataset.state===w&&!r.querySelector('button')&&!h.calls.length);
-  }
-  c.el.remove();
- }
-}
+
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

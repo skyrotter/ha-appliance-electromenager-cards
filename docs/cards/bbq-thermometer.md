@@ -53,18 +53,3 @@ model: meater_2_plus
 entity: sensor.meater_internal_temperature
 entity_ambient: sensor.meater_ambient_temperature
 ```
-
-### SONOFF BMT01
-
-The black 104.6 × 71.4 × 19.2 mm [BMT01](https://support.sonoff.tech/bmt01-usermanual/) needs separately mapped sensors. The [unofficial local BLE integration](https://github.com/Datortarp5/sonoff-bmt01) requires prior eWeLink pairing and a one-time key. Never put that key in card configuration. Map the actual °C or °F temperatures in probe order. Use `entity` for one probe or `probes` for up to four. Each optional `entity_status` must report `ok` for a reading to display. The card shows the reported error code otherwise. A mapped status that is unknown or unavailable suppresses the reading.
-
-```yaml
-type: custom:appliance-bbq-thermometer-card
-model: sonoff_bmt01
-probes:
-  - entity: sensor.probe_1
-    entity_status: sensor.probe_1_status
-  - sensor.probe_2
-```
-
-The display area summarizes probe one. The device's selected screen is unknown. Retained battery readings do not establish a connection. This profile has no timer, target, cooking estimate, battery indicator or controls.

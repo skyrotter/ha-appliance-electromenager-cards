@@ -5,76 +5,6 @@
  * Tuiles : températures (cœur, puce Zigbee), RAM, disponibilité Zigbee, version du bridge.
  */
 (() => {
-  const sonoffStyle = `
-    ha-card.compact:has(svg.sonoff){display:flex;flex-direction:column;padding:6px;box-sizing:border-box}
-    ha-card.compact svg.sonoff{flex:1 1 125px;min-height:0;max-height:140px;width:100%;margin:3px auto}
-    ha-card.compact:has(svg.sonoff) .head{flex:none;gap:3px}
-    ha-card.compact:has(svg.sonoff) .title{font-size:12px;line-height:15px}
-    ha-card.compact:has(svg.sonoff) .badge{font-size:10px;padding:1px 5px}
-    ha-card.compact:has(svg.sonoff) .tiles{grid-template-columns:repeat(auto-fit,minmax(86px,1fr));margin-top:2px;gap:3px}
-    ha-card.compact:has(svg.sonoff) .tile{padding:2px}
-    ha-card.compact:has(svg.sonoff) .line{margin-top:1px}
-
-    .sonoff .signal{opacity:0;transition:opacity .32s ease}
-    .motion .sonoff .signal,.online .sonoff .signal{opacity:1}
-    .sonoff .magnet{transition:transform .32s ease}
-    .open .sonoff .magnet,.left_open .sonoff .magnet{transform:translateX(31px)}
-    .unknown .sonoff .magnet,.unavailable .sonoff .magnet{visibility:hidden}
-    .unknown .sonoff *,.unavailable .sonoff *,.noanim .sonoff *{transition:none}
-    @media(prefers-reduced-motion:reduce){.sonoff *{transition:none!important}}
-  `;
-  const sonoffArt = (label, body) => `<svg class="sonoff" data-view="front" viewBox="0 0 240 200" role="img" aria-label="SONOFF ${label}">
-    <defs>
-      <linearGradient id="shell"><stop stop-color="#c6c7cb"/><stop offset=".04" stop-color="#e9e9ed"/><stop offset=".22" stop-color="#fcfcfe"/><stop offset=".62" stop-color="#f1f0f4"/><stop offset=".95" stop-color="#d6d6db"/><stop offset="1" stop-color="#babcc2"/></linearGradient>
-      <linearGradient id="lip" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".9"/><stop offset=".15" stop-color="#fff" stop-opacity="0"/><stop offset=".7" stop-opacity="0"/><stop offset="1" stop-color="#424054" stop-opacity=".22"/></linearGradient>
-      <radialGradient id="shade"><stop stop-color="#182231" stop-opacity=".31"/><stop offset="1" stop-color="#182231" stop-opacity="0"/></radialGradient>
-    </defs>
-    <ellipse cx="120" cy="178" rx="82" ry="9" fill="url(#shade)"/>${body}</svg>`;
-  function dongleFace(m) {
-    if(m.radio){
-      const twin=['M','MP10'].includes(m.radio), nano=m.radio==='LMG21', left=m.radio==='PP10';
-      const [x,y,w,h]=twin?[36,139,168,31]:nano?[98,137,44,26]:[85,141,70,23];
-      const finish=nano?'#28282b':m.radio.endsWith('10')?'#415952':'#50546b';
-      const aerial=a=>`<g transform="translate(${a} 0)">
-        <rect x="-6" y="${nano?18:11}" width="12" height="145" rx="6" fill="url(#rubber)"/>
-        <rect x="-7" y="113" width="14" height="42" rx="5" fill="url(#rubber)" stroke="#1b1b1c"/>
-        <rect x="-4" y="119" width="1" height="19" fill="#555"/>
-        <circle cy="150" r="7" fill="#222" stroke="#454548"/><circle cy="150" r="3" fill="#17171a"/></g>`;
-      return sonoffArt('Dongle-'+m.radio,`<g data-case="${m.radio}">
-        <defs><linearGradient id="rubber"><stop stop-color="#101014"/><stop offset=".32" stop-color="#444347"/><stop offset=".7" stop-color="#222226"/><stop offset="1" stop-color="#111"/></linearGradient></defs>
-        <g transform="${left?'translate(240 0) scale(-1 1)':''}">
-          ${twin?`<rect x="15" y="142" width="210" height="16" rx="7" fill="url(#rubber)"/>${aerial(15)}`:
-          `<g transform="translate(${x-36} ${y+h/2-12})"><g transform="translate(14 5) scale(.62)"><rect width="38" height="24" rx="1" fill="url(#shell)" stroke="#929598"/><rect width="38" height="24" fill="url(#lip)"/><path fill="#434449" d="M9 4h8v5H9zM9 15h8v5H9z"/></g></g>`}
-          <rect x="${x+w-3}" y="142" width="26" height="16" rx="5" fill="url(#rubber)"/>${aerial(twin?225:x+w+20)}
-          <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${nano?9:4}" fill="${finish}" stroke="#15191f"/>
-          <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="url(#lip)"/>
-          <path d="M${x+4} ${y+2}v${h-4}m${w-8} 0v-${h-4}" stroke="#131419" opacity=".65"/>
-        </g></g>`);
-    }
-    const w = m.usb === 'P' ? 130 : 100;
-    return sonoffArt(m.label,`
-      <defs>
-        <linearGradient id="metal" x2="0" y2="1"><stop stop-color="#131419"/><stop offset=".12" stop-color="#55565b"/><stop offset=".38" stop-color="#222328"/><stop offset=".7" stop-color="#38383e"/><stop offset=".95" stop-color="#121316"/></linearGradient>
-      </defs>
-      <g transform="translate(${(190-w)/2} 73)">
-        <path d="M${w} 16h23v12h-23" fill="#c39a55"/>
-        <path d="M${w+8} 22h19V-41" fill="none" stroke="#16171b" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>
-        <path d="M${w+24} 18V-41" stroke="#494b50" stroke-width="2" stroke-linecap="round"/>
-        <rect width="${w}" height="44" rx="3" fill="url(#metal)" stroke="#15161a"/>
-        ${[3,7,11,33,37,41].map(y=>`<path d="M2 ${y}h${w-4}" stroke="#050607" stroke-width="2"/><path d="M2 ${y+1}h${w-4}" stroke="#686970"/>`).join('')}
-        <text x="7" y="25" font-family="sans-serif" font-size="9" fill="#cecfd4">Sonoff</text>
-        <rect x="-21" y="12" width="21" height="20" fill="url(#shell)" stroke="#8b8b8b"/>
-        <path d="M-15 15h5v4h-5zm0 10h5v4h-5z" fill="#45464a"/>
-      </g>
-      <g transform="translate(83 131)">
-        <rect width="74" height="42" rx="3" fill="url(#metal)" stroke="#17181d"/>
-        ${[5,11,17,23,29,35,41,47,53,59,65].map(x=>`<path d="M${x} 1v6" stroke="#090910" stroke-width="3"/>`).join('')}
-        <rect x="17" y="14" width="40" height="16" fill="#26262a" stroke="#c5c6cc" stroke-width="2"/>
-        <rect x="18" y="15" width="38" height="7" fill="#e5e5e7"/>
-        ${[24,32,40,48].map(x=>`<path d="M${x} 21h3" stroke="#d2b470" stroke-width="2"/>`).join('')}
-      </g>
-      <rect class="signal" x="87" y="187" width="66" height="3" rx="1.5" fill="#199575"/>`);
-  }
   const TAG = 'appliance-zigbee-coordinator-card';
   if (customElements.get(TAG)) return;
 
@@ -84,14 +14,6 @@
   // modèles : photo détourée (pw × ph = repère propre à la photo), box = emplacement dans le viewBox 220×230 de la carte,
   // led_zigbee = LED d'état Zigbee2MQTT (face latérale), led_eth = LED liaison / activité du port Ethernet (RJ45)
   const MODELS = {
-    sonoff_zbbridge_p: {label:'SONOFF ZBBridge-P', signalOnly:true},
-    sonoff_dongle_mp10: { label: 'SONOFF Dongle-MP10', usb: true, radio: 'MP10' },
-    sonoff_dongle_pp10: { label: 'SONOFF Dongle-PP10', usb: true, radio: 'PP10' },
-    sonoff_dongle_lmg21: { label: 'SONOFF Dongle-LMG21', usb: true, radio: 'LMG21' },
-    sonoff_dongle_m: { label: 'SONOFF Dongle-M', usb: true, radio: 'M' },
-    sonoff_dongle_pmg24: { label: 'SONOFF Dongle-PMG24', usb: true, radio: 'PMG24' },
-    sonoff_zbdongle_e: { label: 'SONOFF ZBDongle-E', usb: 'E' },
-    sonoff_zbdongle_p: { label: 'SONOFF ZBDongle-P', usb: 'P' },
     slzb06: {
       label: 'SMLIGHT SLZB-06', pw: 640, ph: 884, box: [45, 14, 130, 179],
       led_zigbee: [113, 665],
@@ -218,9 +140,9 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
       const m = MODELS[modelKey(this._c.model)];
       this._model = m;
-      root.innerHTML = `<style>${CSS}${sonoffStyle}</style><ha-card>
+      root.innerHTML = `<style>${CSS}</style><ha-card>
         <div class="head"><div class="title" id="zctitle"></div><div class="badge" id="zcbadge"></div></div>
-        ${m.usb ? dongleFace(m) : SVG(this._c.name || m.label, m)}
+        ${SVG(this._c.name || m.label, m)}
         <div class="ctrls" id="zcctrls"></div>
         <div class="tiles">
           <div class="tile hide" data-k="temp_core"><div class="l"><ha-icon icon="mdi:thermometer"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>
@@ -240,14 +162,6 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     }
 
     _state() {
-      if (this._model?.usb) {
-        const id = this._c.entity_connection;
-        if(this._model.radio && this._dvIn && this._dvIn.entity_connection!==id) return 'unavailable';
-        const s = /^binary_sensor[.][a-z0-9_]+$/.test(id) && this._st(id);
-        if (!s || s.state === 'unavailable') return 'unavailable';
-        if(this._model.radio && (s.attributes?.assumed_state || (s.attributes?.device_class && s.attributes.device_class!=='connectivity'))) return 'unknown';
-        return s.state === 'on' ? 'online' : s.state === 'off' ? 'offline' : 'unknown';
-      }
       const c = this._c, s = this._st(c.entity_connection) || this._st(c.entity_ethernet);
       if (!s) return 'unavailable';
       if (!this._ok(s)) return 'unavailable';
@@ -255,7 +169,6 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     }
 
     _cmd(k) {
-      if(this._model?.radio || this._model?.signalOnly) return;
       const c = this._c, hass = this._hass; if (!hass) return;
       if (k === 'join' && c.entity_permit_join) {
         const on = this._on(c.entity_permit_join);
@@ -267,43 +180,19 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       }
     }
 
-    _signalOnly(m) {
-      const c=this._c,root=this.shadowRoot||this.attachShadow({mode:'open'});
-      if(!this._built||this._model!==m){
-        this._model=m;
-        root.innerHTML=`<style>ha-card{display:grid;justify-items:center;gap:6px;padding:12px;text-align:center;overflow-wrap:anywhere}
-        svg{width:min(100%,${c.compact?146:212}px)}output{font-variant-numeric:tabular-nums}</style>
-        <ha-card><strong></strong>${sonoffArt('ZBBridge-P',`<rect x="37" y="10" width="166" height="166" rx="17" fill="url(#shell)" stroke="#bdbdc1"/>
-        <rect x="38" y="11" width="164" height="164" rx="16" fill="url(#lip)"/>
-        <path d="M106 24h9m9 0h9" stroke="#79787e" stroke-width="4"/>
-        <rect x="78" y="74" width="84" height="40" fill="#87868a" stroke="#ccc" stroke-width="2"/>
-        <text x="120" y="89" text-anchor="middle" fill="white" font-size="8">Zigbee Bridge</text>
-        <text x="120" y="106" text-anchor="middle" fill="white" font-weight="bold" font-size="16">SONOFF</text>`)}
-        <output></output></ha-card>`;
-        this._built=true;
-      }
-      root.querySelector('strong').textContent=c.name||m.label;
-      const id=c.entity_rssi,s=typeof id==='string'&&/^sensor[.][a-z0-9_]+$/.test(id)&&(!this._dvIn||this._dvIn.entity_rssi===id)&&this._st(id);
-      const a=s?.attributes||{},v=String(s?.state??'').trim(),out=root.querySelector('output');
-      const valid=!a.assumed_state&&a.unit_of_measurement==='dBm'&&(!a.device_class||a.device_class==='signal_strength')&&/^-\d+(?:\.\d+)?$/.test(v)&&Number.isFinite(Number(v))&&Number(v)<0;
-      out.dataset.state=valid?'reading':!s||s.state==='unavailable'?'unavailable':'unknown';
-      out.textContent=valid?'RSSI '+v+' dBm':this._t(out.dataset.state);
-    }
     _render() {
-      const m=MODELS[modelKey(this._c.model)];
-      if(m.signalOnly)return this._signalOnly(m);
       if (!this._built || this._model !== MODELS[modelKey(this._c.model)]) this._build();
       const c = this._c, r = this._root, card = this._card;
-      const st = this._state(), join = !this._model.radio && c.entity_permit_join && this._on(c.entity_permit_join);
-      const restartReq = !this._model.radio && c.entity_restart_required && this._on(c.entity_restart_required);
-      const ethUp = this._model.usb ? false : c.entity_ethernet ? this._on(c.entity_ethernet) : st === 'online';
+      const st = this._state(), join = c.entity_permit_join && this._on(c.entity_permit_join);
+      const restartReq = c.entity_restart_required && this._on(c.entity_restart_required);
+      const ethUp = c.entity_ethernet ? this._on(c.entity_ethernet) : st === 'online';
       card.className = `${st}${ethUp ? ' ethup' : ''}${join ? ' join' : restartReq ? ' restart' : ''}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}`;
 
       r.getElementById('zctitle').textContent = c.name || this._model.label;
       const badge = r.getElementById('zcbadge'); badge.textContent = this._t(st); badge.style.display = c.show_status === false ? 'none' : '';
 
       const ctr = r.getElementById('zcctrls');
-      const btns = this._model.usb ? [] : [
+      const btns = [
         c.entity_permit_join ? ['join', join ? 'mdi:account-check' : 'mdi:account-plus', 'join', join] : null,
         c.entity_restart_core ? ['restart_core', 'mdi:restart', 'restart_core', false] : null,
         c.entity_restart_zigbee ? ['restart_zigbee', 'mdi:zigbee', 'restart_zigbee', false] : null,
@@ -328,7 +217,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       };
       Object.entries(V).forEach(([k, [show, val, unit]]) => {
         const el = r.querySelector(`.tile[data-k="${k}"]`);
-        el.classList.toggle('hide', !!this._model.usb || !show);
+        el.classList.toggle('hide', !show);
         el.querySelector('.lbl').textContent = this._l(k);
         const small = document.createElement('small'); small.textContent = unit;
         el.querySelector('.v').replaceChildren(String(val), small);
@@ -367,13 +256,6 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_status'), bool('compact', false), bool('show_controls'), bool('animations')] },
       ];
-      if (MODELS[modelKey(this._c.model)].signalOnly) {
-        this._form.schema=[...this._form.schema.filter(x=>['model','name','language'].includes(x.name)),ent('entity_rssi','sensor'),bool('compact',false)];
-      }
-      if (MODELS[modelKey(this._c.model)].usb) {
-        this._form.schema = this._form.schema.filter(x => ['model','name','labels','entity_connection','illustration_size','transparent','language'].includes(x.name));
-        this._form.schema.push(bool('show_status'),bool('compact',false),bool('animations'));
-      }
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => { const l = window.applianceLang(T, this._c, this._hass); return T[l][`f_${s.name}`] ?? T.en[`f_${s.name}`] ?? window.applianceEditorLabel(s.name, this._hass); };
     }

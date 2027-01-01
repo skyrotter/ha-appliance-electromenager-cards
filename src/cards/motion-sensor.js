@@ -11,69 +11,6 @@
  * Les arcs, la lueur et le voyant sont animés en CSS ; seule la silhouette est animée en JavaScript, uniquement pendant un mouvement.
  */
 (() => {
-  const sonoffStyle = `
-    ha-card.compact:has(svg.sonoff){display:flex;flex-direction:column;padding:6px;box-sizing:border-box}
-    ha-card.compact svg.sonoff{flex:1 1 125px;min-height:0;max-height:140px;width:100%;margin:3px auto}
-    ha-card.compact:has(svg.sonoff) .head{flex:none;gap:3px}
-    ha-card.compact:has(svg.sonoff) .title{font-size:12px;line-height:15px}
-    ha-card.compact:has(svg.sonoff) .badge{font-size:10px;padding:1px 5px}
-    ha-card.compact:has(svg.sonoff) .tiles{grid-template-columns:repeat(auto-fit,minmax(86px,1fr));margin-top:2px;gap:3px}
-    ha-card.compact:has(svg.sonoff) .tile{padding:2px}
-    ha-card.compact:has(svg.sonoff) .line{margin-top:1px}
-
-    .sonoff .signal{opacity:0;transition:opacity .32s ease}
-    .motion .sonoff .signal,.online .sonoff .signal{opacity:1}
-    .sonoff .magnet{transition:transform .32s ease}
-    .open .sonoff .magnet,.left_open .sonoff .magnet{transform:translateX(31px)}
-    .unknown .sonoff .magnet,.unavailable .sonoff .magnet{visibility:hidden}
-    .unknown .sonoff *,.unavailable .sonoff *,.noanim .sonoff *{transition:none}
-    @media(prefers-reduced-motion:reduce){.sonoff *{transition:none!important}}
-  `;
-  const sonoffArt = (label, body) => `<svg class="sonoff" data-view="front" viewBox="0 0 240 200" role="img" aria-label="SONOFF ${label}">
-    <defs>
-      <linearGradient id="shell"><stop stop-color="#c6c7cb"/><stop offset=".04" stop-color="#e9e9ed"/><stop offset=".22" stop-color="#fcfcfe"/><stop offset=".62" stop-color="#f1f0f4"/><stop offset=".95" stop-color="#d6d6db"/><stop offset="1" stop-color="#babcc2"/></linearGradient>
-      <linearGradient id="lip" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".9"/><stop offset=".15" stop-color="#fff" stop-opacity="0"/><stop offset=".7" stop-opacity="0"/><stop offset="1" stop-color="#424054" stop-opacity=".22"/></linearGradient>
-      <radialGradient id="shade"><stop stop-color="#182231" stop-opacity=".31"/><stop offset="1" stop-color="#182231" stop-opacity="0"/></radialGradient>
-    </defs>
-    <ellipse cx="120" cy="178" rx="82" ry="9" fill="url(#shade)"/>${body}</svg>`;
-  const detectors = {sonoff_snzb_03p:'SNZB-03P',sonoff_snzb_03pr2:'SNZB-03PR2',sonoff_snzb_06p:'SNZB-06P',sonoff_snzb_06p24:'SNZB-06P24',sonoff_snzt_03p:'SNZT-03P',sonoff_snwf_06p24:'SNWF-06P24'};
-  function detectorFace(id) {
-    const pir = id.includes('-03'), second = id === 'SNZT-03P' || id.endsWith('R2') || id.endsWith('24');
-    const y = pir ? 57 : 92;
-    const outline = 'M70 38Q120 33 170 38V110Q169 144 143 156Q120 160 97 156Q71 144 70 110Z';
-    return sonoffArt(id,`
-      <defs><radialGradient id="dome" cx=".42" cy=".28" r=".8"><stop stop-color="white"/><stop offset=".6" stop-color="#e4e6eb"/><stop offset="1" stop-color="#a8a9b2"/></radialGradient></defs>
-      <g class="signal" fill="none" stroke="#2896ad" stroke-linecap="round" stroke-width="3">
-        <path d="M49 76q-14 18 0 36m142-36q14 18 0 36"/><path opacity=".45" d="M37 66q-22 28 0 56m166-56q22 28 0 56"/>
-      </g>
-      <path d="M60 176v-6Q60 151 120 153T180 170v6Q120 181 60 176" fill="url(#shell)" stroke="#cccdd0"/>
-      <ellipse cx="120" cy="156" rx="45" ry="6" fill="url(#shade)"/>
-      ${pir ? `<path d="M98 38A23 21 0 0 1 142 38" fill="url(#dome)" stroke="#d0d1da"/>${[-12,-6,0,6,12].map(x=>`<path d="M${120+x} 37q${-x/3} -13 ${-x*.65} -17" fill="none" stroke="#fff" opacity=".52"/>`).join('')}` : `<path d="M78 39Q86 26 120 26T162 39" fill="url(#dome)" stroke="#bebec8"/>`}
-      <path d="${outline}" fill="url(#shell)" stroke="#c3c4c9"/><path d="${outline}" fill="url(#lip)"/>
-      <path d="M71 ${pir?99:109}h98" stroke="#c8c9ce" opacity=".46"/>
-      <rect x="110" y="${y-7}" width="20" height="14" rx="7" fill="#fafafa" stroke="#a2a1a8"/><rect x="111" y="${y-6}" width="18" height="12" rx="6" fill="url(#lip)"/>
-      ${id === 'SNZT-03P' ? '<text x="120" y="76" font-size="6" font-weight="600" text-anchor="middle" fill="#69696d">Sonoff</text>' : ''}
-      ${id === 'SNWF-06P24' ? '<circle cx="120" cy="92" r="3.2" fill="#c8c7ce"/><path d="M71 53v23m98-16v10" stroke="#929398" stroke-width="1.6"/><path d="M170 173l6-1" stroke="#999"/>' : ''}
-      ${!pir && !second ? '<circle cx="120" cy="92" r="3" fill="#aaaab0"/>' : ''}
-      ${!pir ? '<path d="M71 55v40M169 55v40" stroke="#999" stroke-dasharray="2 2"/>' : ''}
-      ${second?'':'<path d="M68 175h104" stroke="#c6c7cc"/>'}`);
-  }
-  function observation(c,id,state) {
-    if (!detectors[c.model] || !state) return state;
-    if (!/^binary_sensor[.][a-z0-9_]+$/.test(id)) return null;
-    return ['unknown','unavailable','on','off'].includes(state.state) ? state : {...state, state:'unknown'};
-  }
-  // Storefront pack codes from the prototype share one model option.
-  const packIds = {
-    sonoff_6920075740639: 'sonoff_snzb_03p',
-    sonoff_6979033600638: 'sonoff_snzb_03pr2',
-    sonoff_6979033601208: 'sonoff_snzt_03p',
-    sonoff_6920075741858: 'sonoff_snzb_06p',
-    sonoff_6979033600331: 'sonoff_snzb_06p24',
-    sonoff_6979033601048: 'sonoff_snwf_06p24'
-  };
-  const normalizeModel = c => c && Object.prototype.hasOwnProperty.call(packIds, c.model)
-    ? { ...c, model: packIds[c.model] } : c;
   const TAG = 'appliance-motion-sensor-card';
   if (customElements.get(TAG)) return;
 
@@ -309,7 +246,6 @@ ha-card{--p:4.8s}ha-card.motion{--p:1.15s}ha-card.recent{--p:6s}
       return { entity: m, entity_battery: f('battery'), entity_illuminance: f('illuminance'), entity_temperature: f('temperature') };
     }
     setConfig(c) {
-      c = normalizeModel(c);
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object' || (!c.entity && !(c.device && c.device.length))) throw new Error('entity is required');
       this._c = { model: 'room', recent_motion_minutes: 10, battery_low: 20, show_status: true, show_battery: true, show_since: true, show_lux: true, show_temp: true, ...c };
@@ -339,10 +275,10 @@ ha-card{--p:4.8s}ha-card.motion{--p:1.15s}ha-card.recent{--p:6s}
 
     _build() {
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' }), pos = this._c.position, M = placed(MODELS[this._c.model === 'ceiling' ? 'ceiling_' + ({ left: 'right', right: 'left' }[pos] || 'top') : this._c.model] || null, this._c.model === 'room' ? '' : pos);
-      const usp = USP.has(this._c.model), ring = RINGS[this._c.model]; this._photo = !!detectors[this._c.model] || !!M || usp || !!ring;
-      root.innerHTML = `<style>${CSS}${sonoffStyle}${ring ? RING_CSS + (ring.glass ? '' : '.line,.line:empty{display:block;height:16px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}') : ''}</style><ha-card>
+      const usp = USP.has(this._c.model), ring = RINGS[this._c.model]; this._photo = !!M || usp || !!ring;
+      root.innerHTML = `<style>${CSS}${ring ? RING_CSS + (ring.glass ? '' : '.line,.line:empty{display:block;height:16px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}') : ''}</style><ha-card>
         <div class="head"><div class="title" id="mstitle"></div><div class="badge" id="msbadge"></div></div>
-        ${detectors[this._c.model] ? detectorFace(detectors[this._c.model]) : usp ? USP.svg(this._c.name || USP.title(this._c.model)) : ring ? RK.svg(this._c.name || this._t('name'), ring, this._c.finish) : `<svg viewBox="0 0 240 200" role="img" aria-label="${(this._c.name || this._t('name')).replace(/"/g, '')}">${SCENE}${M ? bgImage(this._c.background_image) + photoScene(M) : room()}</svg>`}
+        ${usp ? USP.svg(this._c.name || USP.title(this._c.model)) : ring ? RK.svg(this._c.name || this._t('name'), ring, this._c.finish) : `<svg viewBox="0 0 240 200" role="img" aria-label="${(this._c.name || this._t('name')).replace(/"/g, '')}">${SCENE}${M ? bgImage(this._c.background_image) + photoScene(M) : room()}</svg>`}
         <div class="line" id="msline"></div>
         <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
       </ha-card>`;
@@ -377,22 +313,21 @@ ha-card{--p:4.8s}ha-card.motion{--p:1.15s}ha-card.recent{--p:6s}
 
     _render() {
       if (!this._built) this._build();
-      const c = this._c, r = this._root, card = this._card, s = observation(c,c.entity,this._st(c.entity));
+      const c = this._c, r = this._root, card = this._card, s = this._st(c.entity);
       const raw = s ? String(s.state).toLowerCase() : 'unavailable', alive = this._ok(s), on = alive && /^(on|detected|motion|true|home)$/.test(raw);
       const mins = alive ? (Date.now() - Date.parse(s.last_changed)) / 60000 : 0;
-      const presence = detectors[c.model]?.includes('-06');
-      const recent = !detectors[c.model] && alive && !on && Number(c.recent_motion_minutes) > 0 && mins < Number(c.recent_motion_minutes);
+      const recent = alive && !on && Number(c.recent_motion_minutes) > 0 && mins < Number(c.recent_motion_minutes);
       const usp = USP.has(c.model), glass = usp && (/glass_?break/.test(`${c.entity} ${((this._hass.entities || {})[c.entity] || {}).translation_key || ''}`) || (c.model === 'unifi_glass_break' && !((s && s.attributes) || {}).device_class)); // the entity of the glass break sensor says « broken », not « motion »
       const st = !alive ? (raw === 'unknown' ? 'unknown' : 'unavailable') : on ? 'motion' : recent && !glass ? 'recent' : 'clear';
       const bS = this._st(c.entity_battery), bin = !!bS && /^binary_sensor\./.test(c.entity_battery), bat = !bin ? this._num(bS) : NaN;
       const low = bin ? this._ok(bS) && /^(on|true|low)$/i.test(bS.state) : isFinite(bat) && bat < Number(c.battery_low);
-      card.className = `${st}${detectors[c.model] && c.compact ? ' compact' : ''}${low ? ' lowbat' : ''}${c.animations === false ? ' noanim' : ''}`;
-      r.getElementById('mstitle').textContent = c.name || (detectors[c.model] && 'SONOFF '+detectors[c.model]) || (usp ? USP.title(c.model) : this._t('name'));
+      card.className = `${st}${low ? ' lowbat' : ''}${c.animations === false ? ' noanim' : ''}`;
+      r.getElementById('mstitle').textContent = c.name || (usp ? USP.title(c.model) : this._t('name'));
       const ring = RINGS[c.model];
       if (ring) window.applianceMarks(r.querySelector('.marks'), this._hass, [['link', c.entity], ['battery', c.entity_battery, RK.battery(this._hass, c)], ['tamper', c.entity_tamper], ['bypass', c.entity_bypass], ['tone', c.entity_chirp], ['comm', c.entity_info]]);
-      const badge = r.getElementById('msbadge'); badge.textContent = this._t(st === 'unknown' && Object.hasOwn(detectors, c.model) ? 'reported_unknown' : presence && alive ? (on ? 'presence_detected' : 'presence_clear') : glass && alive ? (on ? 'glass_break_unifi' : 'ok') : ring && ring.glass ? { motion: 'glass_break', recent: 'glass_recent', clear: 'glass_quiet' }[st] || st : st); badge.style.display = c.show_status === false ? 'none' : '';
+      const badge = r.getElementById('msbadge'); badge.textContent = this._t(glass && alive ? (on ? 'glass_break_unifi' : 'ok') : ring && ring.glass ? { motion: 'glass_break', recent: 'glass_recent', clear: 'glass_quiet' }[st] || st : st); badge.style.display = c.show_status === false ? 'none' : '';
       r.getElementById('msline').hidden = glass;
-      r.getElementById('msline').textContent = presence || glass || (ring && ring.glass) ? '' : st === 'motion' ? this._t('motion_for').replace('{time}', this._dur(s)) : st === 'recent' ? this._t('last_motion').replace('{time}', this._dur(s)) : '';
+      r.getElementById('msline').textContent = glass || (ring && ring.glass) ? '' : st === 'motion' ? this._t('motion_for').replace('{time}', this._dur(s)) : st === 'recent' ? this._t('last_motion').replace('{time}', this._dur(s)) : '';
       if (on !== this._motion) { this._motion = on; if (on) this._play(); else setTimeout(() => { if (!this._motion) this._stop(); }, 450); }
       if (usp) USP.draw(this, [[c.entity, glass ? 'glass' : 'motion'], [c.entity_battery, 'battery'], ...(Array.isArray(c.indicators) ? c.indicators : []).map((id) => [id])]);
       // les tuiles : batterie, durée, luminosité, température
@@ -419,7 +354,7 @@ ha-card{--p:4.8s}ha-card.motion{--p:1.15s}ha-card.recent{--p:6s}
 
   /* ---- éditeur visuel ---- */
   class ApplianceMotionSensorCardEditor extends HTMLElement {
-    setConfig(c) { this._c = normalizeModel(c); this._draw(); }
+    setConfig(c) { this._c = c; this._draw(); }
     set hass(h) { this._hass = h; if (this._form) this._form.hass = h; }
     _draw() {
       if (!this._form) {
@@ -437,9 +372,8 @@ ha-card{--p:4.8s}ha-card.motion{--p:1.15s}ha-card.recent{--p:6s}
       this._form.schema = [
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
-        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: 'room', label: tr.model_room }, { value: 'aqara', label: tr.model_aqara }, { value: 'luminea', label: tr.model_luminea }, { value: 'wall', label: tr.model_wall }, { value: 'radar', label: tr.model_radar }, { value: 'ceiling', label: tr.model_ceiling }, ...USP.options('unifi_motion', 'unifi_glass_break', 'unifi_sense'), ...Object.entries(detectors).map(([value, id]) => ({value, label: "SONOFF " + id})), ...RK.models(RINGS)] } } },
+        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: 'room', label: tr.model_room }, { value: 'aqara', label: tr.model_aqara }, { value: 'luminea', label: tr.model_luminea }, { value: 'wall', label: tr.model_wall }, { value: 'radar', label: tr.model_radar }, { value: 'ceiling', label: tr.model_ceiling }, ...USP.options('unifi_motion', 'unifi_glass_break', 'unifi_sense'), ...RK.models(RINGS)] } } },
         ...RK.finish(RINGS, this._c),
-        ...(detectors[this._c.model] ? [{name:'compact', selector:{boolean:{}}}] : []),
         ...(['ceiling', 'aqara', 'luminea', 'wall', 'radar'].includes(this._c.model) ? [{ name: 'position', default: 'top', selector: { select: { mode: 'dropdown', options: [{ value: 'top', label: 'Dessus / Top' }, { value: 'left', label: 'Gauche / Left' }, { value: 'right', label: 'Droite / Right' }] } } }] : []),
         { name: 'entity', required: true, selector: { entity: { domain: 'binary_sensor' } } },
         ...(USP.has(this._c.model) ? [{ name: 'indicators', selector: { entity: { multiple: true } } }] : []),

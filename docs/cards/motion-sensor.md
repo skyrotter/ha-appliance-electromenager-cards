@@ -133,16 +133,3 @@ entity_info: sensor.landing_motion_info
 | `entity_chirp` | chirp tone of the base station: crossed out note (*Disabled*), or one sign for each of the ten tones. Alarm sensors only |
 
 An entity that is `unknown` shows its sign with a question mark, an `unavailable` one with a red cross, and the device turns grey when its main entity gives nothing. The signs only show for the entities you set. The device never moves or changes size with a state.
-
-### SONOFF occupancy
-
-Map a persistent HA binary sensor to `entity`. Use `sonoff_snzb_03p` or `sonoff_snzb_03pr2` for PIR motion, and `sonoff_snzb_06p` or `sonoff_snzb_06p24` for presence. The latter can remain occupied while someone is still. The arcs follow the binary reading only. They convey neither distance nor a physical LED. Device timers can delay clearance. A button event is unsuitable.
-
-```yaml
-type: custom:appliance-motion-sensor-card
-model: sonoff_snzb_06p24
-entity: binary_sensor.office_occupancy
-compact: true
-```
-
-For SenseGuard Motion Gen3 use `sonoff_snzt_03p` and a [Zigbee occupancy binary sensor](https://www.zigbee2mqtt.io/devices/SNZT-03P.html) or its verified Matter equivalent. For the Wi-Fi presence model use `sonoff_snwf_06p24` and an actual [Matter](https://www.home-assistant.io/integrations/matter/) occupancy binary sensor. Check the commissioned device exposes occupancy before mapping. A presence report does not imply movement. No measured distance, detection zone, battery level or illuminance is inferred from presence.

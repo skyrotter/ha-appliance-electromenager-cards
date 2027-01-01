@@ -65,38 +65,3 @@ zones:
 ```
 
 [← All cards](../../README.md#the-cards)
-
-### SONOFF Hydro read-only profiles
-
-Map the physical outlets in order in `zones`. Use switch or valve entities. For DUO, assign the first and second endpoints separately and supply a single shared `entity_flow` only if exposed. For ONE use `entity_volume` for the current irrigation volume in litres, gallons or cubic metres. ONE Lite ignores both sensors. A reported open outlet cannot establish that water is flowing. These views have no start or stop actions. The EU and US fittings have distinct sales codes with shared housing art. The drawings are not installation guides.
-
-```yaml
-type: custom:appliance-irrigation-card
-model: sonoff_swv_zf2e
-zones: [switch.garden_a, switch.garden_b]
-entity_flow: sensor.garden_shared_flow
-```
-
-- [SWV-ZF2E](https://sonoff.tech/products/sonoff-hydro-duo-dual-channel-zigbee-smart-water-valve-swv-zf2e-swv-zf2u) — `sonoff_swv_zf2e`
-
-- [SWV-ZFE](https://sonoff.tech/products/sonoff-hydro-series-hydro-one-zigbee-smart-water-valve-swv-zfu-swv-zfe) — `sonoff_swv_zfe`
-
-- [SWV-ZNE](https://sonoff.tech/products/sonoff-hydro-series-hydro-one-lite-zigbee-smart-water-valve-swv-znu-swv-zne) — `sonoff_swv_zne`
-
-- [SWV-ZF2U](https://sonoff.tech/products/sonoff-hydro-duo-dual-channel-zigbee-smart-water-valve-swv-zf2e-swv-zf2u) — `sonoff_swv_zf2u`
-
-- [SWV-ZFU](https://sonoff.tech/products/sonoff-hydro-series-hydro-one-zigbee-smart-water-valve-swv-zfu-swv-zfe) — `sonoff_swv_zfu`
-
-- [SWV-ZNU](https://sonoff.tech/products/sonoff-hydro-series-hydro-one-lite-zigbee-smart-water-valve-swv-znu-swv-zne) — `sonoff_swv_znu`
-
-### Original SONOFF SWV
-
-Select `sonoff_swv_bsp` or `sonoff_swv_nh` by the physical fitting. The two share a front housing. The two-pack uses the same selector for each individual valve. The [SWV converter](https://www.zigbee2mqtt.io/devices/SWV.html) exposes a single output and instantaneous flow in m³/h. Bind the actual switch in `zones` and, optionally, a flow sensor in `entity_flow`. This read-only view does not estimate consumption or operate a valve.
-
-```yaml
-type: custom:appliance-irrigation-card
-model: sonoff_swv_bsp
-zones:
-  - switch.garden_valve
-entity_flow: sensor.garden_flow
-```

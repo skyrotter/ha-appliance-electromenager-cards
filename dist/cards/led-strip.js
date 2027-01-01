@@ -68,6 +68,12 @@ svg{display:block;width:100%;max-width:calc(270px * var(--illus-scale,1));height
 .on.fx .bled{animation:lsmove 1s linear infinite}
 .unavailable svg{filter:grayscale(.85) opacity(.65)}
 .noanim *{animation:none!important}
+.shNolustrip-chip-lit,.shNolustrip-glow{fill:rgb(var(--ls-c));opacity:0;transition:opacity .35s}
+.on .shNolustrip-chip-lit{opacity:var(--ls-b)}
+.shNolustrip-glow{filter:blur(7px)}
+.on .shNolustrip-glow{opacity:calc(var(--ls-b) * .7)}
+.noanim .shelly-strip *,.unavailable .shelly-strip *{transition:none!important}
+@media(prefers-reduced-motion:reduce){.shelly-strip *{transition:none!important}}
 .sfstrip-chip-lit,.sfstrip-glow{fill:rgb(var(--ls-c));opacity:0;transition:opacity .35s}
 .on .sfstrip-chip-lit{opacity:var(--ls-b)}
 .sfstrip-glow{filter:blur(7px)}
@@ -78,6 +84,12 @@ svg{display:block;width:100%;max-width:calc(270px * var(--illus-scale,1));height
 ha-card.compact{display:flex;flex-direction:column;padding:6px}
 .compact .head{flex:none}.compact .title{font-size:12px;line-height:16px}.compact .badge{font-size:10px;padding:0 6px}
 .compact svg{flex:1 1 0;min-height:40px;width:calc(100% * min(1,var(--illus-scale,1)));max-width:none;height:auto;margin-top:3px}
+/* Exact native strips need their intrinsic viewBox height in auto-height compact cards. */
+.compact svg:is(.shelly-strip,.sonoff-strip){flex:1 1 auto;height:auto;min-height:40px}
+/* Compact native controls must wrap instead of clipping at narrow dashboard widths. */
+.compact:has(svg:is(.shelly-strip,.sonoff-strip)) .ctl{flex-wrap:wrap;gap:4px}
+.compact:has(svg:is(.shelly-strip,.sonoff-strip)) .ctl button{min-width:28px;padding-inline:6px}
+.compact:has(svg:is(.shelly-strip,.sonoff-strip)) .ctl input[type=range]{flex:1 1 45px;min-width:45px}
 .compact .ctl{margin-top:4px}.compact .ctl button{height:24px;font-size:10px;--mdc-icon-size:14px}
 .compact .tiles{margin-top:4px;gap:4px}.compact .tile{padding:2px 5px;border-radius:8px}.compact .tile .v{font-size:12px;line-height:15px}
 `;
@@ -91,6 +103,49 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
   const SVG_BARS = (label) => `<svg viewBox="0 0 270 200" role="img" aria-label="${label}"><defs><linearGradient id="lspic" x1="0" x2="1" y1="0.2" y2="0.8"><stop offset="0" style="stop-color:rgb(var(--ls-c))"/><stop offset="1" style="stop-color:rgb(var(--ls-c2))"/></linearGradient></defs><rect class="wall" width="270" height="168" rx="8"/><rect class="wl" x="6" y="14" width="140" height="140"/><rect class="wr" x="124" y="14" width="140" height="140"/><path class="bglow bgl" d="${BARL}"/><path class="bglow bgr" d="${BARR}"/><rect class="tvscr" x="58" y="30" width="154" height="90" rx="2"/><rect class="tvpic" x="60" y="32" width="150" height="86" fill="url(#lspic)"/><rect class="cam" x="130" y="24" width="10" height="6" rx="3"/><rect class="board" x="10" y="150" width="250" height="20" rx="2"/><path class="boardl" d="M95 150V170M175 150V170"/><path class="bbase" d="${BARL}"/><path class="bled bledl" d="${BARL}"/><path class="bbase" d="${BARR}"/><path class="bled bledr" d="${BARR}"/><rect class="bfoot" x="26" y="148" width="12" height="3" rx="1.5"/><rect class="bfoot" x="232" y="148" width="12" height="3" rx="1.5"/><ellipse class="table" cx="135" cy="182" rx="56" ry="7"/><rect class="tleg" x="125" y="184" width="20" height="14" rx="2"/><ellipse class="spk" cx="118" cy="180" rx="6" ry="2.5"/></svg>`;
   const SVG = (label, shape) => (shape === 'bars' ? SVG_BARS : SVG_STRIP)(label);
 
+  // Shelly Nolu Gen4 RGBIC fixtures. No per-pixel or segment data in HA native Shelly integration.
+  const SHELLY_NOLU=Object.freeze({
+    shelly_nolu_neonix:{label:'Nolu Neonix Gen4 (5 m)',code:'S4IC-0A1PWWMIC',body:'neonix'},
+    shelly_nolu_ropix:{label:'Nolu Ropix Gen4 (5 m)',code:'S4IC-0A1PWW',body:'ropix'},
+    shelly_nolu_floor:{label:'Nolu Floor Gen4',code:'S4NL-0A12EUF',body:'floor'},
+    shelly_nolu_trigon:{label:'Nolu Trigon Gen4 (6 panels)',code:'S4NL-0A11EUT',body:'tri',n:6},
+    shelly_nolu_hexo:{label:'Nolu Hexo Gen4 (9 panels)',code:'S4NL-0A11EUH',body:'hex',n:9},
+    shelly_nolu_mosaic:{label:'Nolu Mosaic Gen4 (10 panels)',code:'S4NL-0A11EUM',body:'hex',n:10},
+    shelly_nolu_bars:{label:'Nolu Bars Gen4 (9 bars)',code:'S4NL-0A11EUB',body:'bars',n:9},
+  });
+  const shNoluStrip=c=>{const k=String(c?.model||'').toLowerCase();return Object.hasOwn(SHELLY_NOLU,k)?SHELLY_NOLU[k]:null;};
+  const shNoluStripValid=(v,min,max)=>typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max;
+  const shNoluStripRGB=v=>Array.isArray(v)&&v.length===3&&v.every(x=>shNoluStripValid(x,0,255))?v.map(Math.round):null;
+  const shNoluStripState=s=>s&&/^(on|off)$/.test(s.state)?s.state:'unavailable';
+  const shNoluStripCaps=s=>{
+    const a=s?.attributes||{},ok=shNoluStripState(s)!=='unavailable'&&String(s.entity_id||'').startsWith('light.'),modes=ok&&Array.isArray(a.supported_color_modes)?a.supported_color_modes:[];
+    // Native RPC RGB is None for effects that have no controllable foreground; don't offer a rejected color service.
+    return {ok,dim:modes.some(x=>['brightness','rgb','hs','xy'].includes(x)),rgb:modes.some(x=>['rgb','hs','xy'].includes(x))&&shNoluStripRGB(a.rgb_color)!==null&&['rgb','hs','xy'].includes(a.color_mode),effects:ok&&Array.isArray(a.effect_list)?a.effect_list.filter(x=>typeof x==='string'):[]};
+  };
+  const shNoluStripColor=s=>shNoluStripState(s)==='on'&&shNoluStripCaps(s).rgb?shNoluStripRGB(s.attributes.rgb_color):[180,185,194];
+  const shNoluStripArt=m=>{
+    // Orthographic example wall layout, not the user's installation or a claimed per-pixel colour map.
+    const emit='class="shNolustrip-chip-lit"';
+    const path=(d,w,substrate='#d9dce0')=>'<path d="'+d+'" fill="none" stroke="'+substrate+'" stroke-width="'+(w+2)+'" stroke-linecap="round" stroke-linejoin="round"/><path d="'+d+'" fill="none" stroke="#f0f1f2" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"/><path '+emit+' d="'+d+'" fill="none" style="fill:none;stroke:rgb(var(--ls-c))" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"/>';
+    const poly=p=>'<polygon points="'+p+'" fill="#edf0f2" stroke="#b6bcc4" stroke-width="1"/><polygon '+emit+' points="'+p+'" stroke="#b6bcc4" stroke-opacity=".3"/>';
+    let art='',view='0 0 270 100';
+    if(m.body==='neonix'||m.body==='ropix'){
+      art=path(m.body==='neonix'?'M25 67C53 14 79 14 104 30S124 80 148 67S186 14 246 37':'M21 45C69 39 102 19 144 23C190 28 175 67 128 65C95 65 67 48 105 39C137 31 190 45 248 56',m.body==='neonix'?3.5:7.5);
+    }else if(m.body==='floor'){
+      view='0 0 270 125';art='<ellipse cx="135" cy="111" rx="16" ry="3.3" fill="#25282d"/><rect x="132.6" y="7" width="4.8" height="102" rx="1.6" fill="#e5e6e7" stroke="#b9bec5" stroke-width=".55"/><rect '+emit+' x="133.5" y="8" width="3" height="99" rx="1" />';
+    }else if(m.body==='tri'){
+      // Six connected equilateral panels, display rotated as in the example merchandising layout.
+      const xy=[[79,70,0],[100,70,1],[121,70,0],[142,33.6,1],[121,33.6,0],[163,33.6,0]];
+      art=xy.map(([x,y,up])=>poly(up?[x-21,y-18.2,x+21,y-18.2,x,y+18.2].join(' '):[x-21,y+18.2,x+21,y+18.2,x,y-18.2].join(' '))).join('');
+    }else if(m.body==='hex'){
+      const n=m.n===9?14:10, dx=n*1.5, dy=n*Math.sqrt(3), origin=m.n===9?73:68, cells=m.n===9?[[0,1],[1,0.5],[1,1.5],[2,0],[2,1],[3,0.5],[4,0],[4,1],[5,0.5]]:[[0,1],[1,0.5],[2,1],[2,2],[3,0.5],[4,1],[5,1.5],[6,1],[6,0],[7,1.5]],xy=cells.map(([q,r])=>[origin+dx*q,18+dy*r]);
+      art=xy.map(([x,y])=>poly(Array.from({length:6},(_,i)=>[x+n*Math.cos(i*Math.PI/3),y+n*Math.sin(i*Math.PI/3)]).map(a=>a.map(z=>z.toFixed(1)).join(',')).join(' '))).join('');
+    }else{
+      const edges=[[42,35,62,48],[62,48,82,27],[62,48,84,64],[84,64,107,43],[107,43,130,22],[130,22,153,40],[153,40,138,62],[153,40,176,57],[176,57,199,33]];
+      art=edges.map(([x,y,u,v])=>path('M'+x+' '+y+'L'+u+' '+v,4)).join('');
+    }
+    return '<svg viewBox="'+view+'" role="img" aria-label="Shelly '+m.label+'" class="shelly-strip" data-model="'+m.label+'" data-view="front" data-code="'+m.code+'">'+art+'</svg>';
+  };
   // Exact documented SONOFF strips. Region on Lite changes the supplied adapter, not the strip.
   const SONOFF_STRIPS = Object.freeze({
     sonoff_l1_2m:{label:'L1-2M',family:1,length:2,coating:true,n:12},
@@ -132,6 +187,9 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       }).join('');
     return `<svg viewBox="0 0 270 100" role="img" aria-label="SONOFF ${m.label}" class="sonoff-strip" data-model="${m.label}" data-view="front"><rect class="sfstrip-glow" x="${x}" y="${y-2}" width="${span}" height="18" rx="4"/>${ctrl}<rect x="${x}" y="${y}" width="${span}" height="13" rx="1.5" fill="${dark?'#33363d':'#ededec'}" stroke="${dark?'#575c63':'#a8aeb8'}" stroke-width=".65"/><path d="M${x+1} ${y+2}H${end-1}M${x+1} ${y+11}H${end-1}" stroke="${dark?'#656d78':'#a8b1bb'}" stroke-width=".45"/>${led}${m.coating?`<rect class="sfstrip-coating" x="${x}" y="${y}" width="${span}" height="13" rx="2" fill="#dce5ef" fill-opacity=".14" stroke="#c6d4e0" stroke-opacity=".45" stroke-width=".7"/>`:''}<text x="135" y="72" text-anchor="middle" fill="var(--secondary-text-color)" font-size="8.3">${m.label}</text></svg>`;
   };
+  const nativeStrip=c=>shNoluStrip(c)||sfStrip(c);
+  const nativeStripCaps=(c,s)=>shNoluStrip(c)?shNoluStripCaps(s):sfStripCaps(s);
+  const nativeStripColor=(c,s)=>shNoluStrip(c)?shNoluStripColor(s):sfStripColor(s);
 
   const PRESETS = [[255, 122, 217], [64, 156, 255], [52, 211, 153], [255, 196, 70], [255, 82, 82], [167, 114, 255]];
   const TILES = [['brightness', 'mdi:brightness-6', 'show_brightness'], ['effect', 'mdi:palette-swatch-variant', 'show_effect'],
@@ -197,27 +255,27 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' }), c = this._c;
       root.innerHTML = `<style>${CSS}</style><ha-card>
         <div class="head"><div class="title" id="lstitle"></div><div class="badge" id="lsbadge"></div></div>
-        ${sfStrip(c)?sfStripArt(sfStrip(c)):SVG((c.name || this._t('name')).replace(/"/g, ''), c.shape)}
+        ${shNoluStrip(c)?shNoluStripArt(shNoluStrip(c)):sfStrip(c)?sfStripArt(sfStrip(c)):SVG((c.name || this._t('name')).replace(/"/g, ''), c.shape)}
         <div class="ctl" id="lsctl"><button id="lspw" aria-pressed="false"><ha-icon icon="mdi:power"></ha-icon></button><input id="lsbr" class="hide" type="range" min="1" max="100" step="1" aria-label="${this._t('brightness')}"><button id="lsfx" class="hide"><ha-icon icon="mdi:palette-swatch-variant"></ha-icon></button><button id="lscol" class="hide"><ha-icon icon="mdi:palette"></ha-icon></button></div>
         <div class="pal" id="lspal"></div>
         <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
       </ha-card>`;
       window.applianceBindIllus(this, root.querySelector('svg'), () => this._more(c.entity));
       root.getElementById('lspw').addEventListener('click', () => {
-        const d = this._dom(); if(sfStrip(c)&&(sfStripState(this._st(c.entity))==='unavailable'||!['light','switch','input_boolean'].includes(d)))return; this._hass.callService(['light', 'switch', 'input_boolean'].includes(d) ? d : 'homeassistant', 'toggle', { entity_id: c.entity });
+        const d = this._dom(); if(nativeStrip(c)&&(shNoluStripState(this._st(c.entity))==='unavailable'||!['light','switch','input_boolean'].includes(d)))return; this._hass.callService(['light', 'switch', 'input_boolean'].includes(d) ? d : 'homeassistant', 'toggle', { entity_id: c.entity });
       });
       const br = root.getElementById('lsbr');
       br.addEventListener('input', () => { this._dragging = true; });
-      br.addEventListener('change', () => { this._dragging = false; if(sfStrip(c)&&(!sfStripCaps(this._st(c.entity)).dim||!sfStripValid(Number(br.value),1,100)))return; this._hass.callService('light', 'turn_on', { entity_id: c.entity, brightness_pct: Number(br.value) }); });
+      br.addEventListener('change', () => { this._dragging = false; if(nativeStrip(c)&&(!nativeStripCaps(c,this._st(c.entity)).dim||!shNoluStripValid(Number(br.value),1,100)))return; this._hass.callService('light', 'turn_on', { entity_id: c.entity, brightness_pct: Number(br.value) }); });
       root.getElementById('lsfx').addEventListener('click', () => {
-        const s = this._st(c.entity), list = sfStrip(c)?sfStripCaps(s).effects:(s && s.attributes && s.attributes.effect_list) || [];
+        const s = this._st(c.entity), list = nativeStrip(c)?nativeStripCaps(c,s).effects:(s && s.attributes && s.attributes.effect_list) || [];
         if (list.length) this._hass.callService('light', 'turn_on', { entity_id: c.entity, effect: list[(list.indexOf(s.attributes.effect) + 1) % list.length] });
       });
-      root.getElementById('lscol').addEventListener('click', () => { this._palOpen = !this._palOpen; this._render(); });
+      root.getElementById('lscol').addEventListener('click', () => { if(nativeStrip(c)&&!nativeStripCaps(c,this._st(c.entity)).rgb)return;this._palOpen = !this._palOpen; this._render(); });
       root.getElementById('lspal').addEventListener('click', (e) => {
         const b = e.target.closest('button[data-sw]'); if (!b || !this._hass) return;
         const [kind, v] = b.dataset.sw.split(':'), data = { entity_id: c.entity };
-        if(sfStrip(c)&&(!sfStripCaps(this._st(c.entity)).rgb||kind!=='c'))return;
+        if(nativeStrip(c)&&(!nativeStripCaps(c,this._st(c.entity)).rgb||kind!=='c'||!sfStripRGB(v.split(',').map(Number))))return;
         if (kind === 'k') data.color_temp_kelvin = Number(v); else data.rgb_color = v.split(',').map(Number);
         this._hass.callService('light', 'turn_on', data);
         this._palOpen = false; this._render();
@@ -246,30 +304,30 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card, s = this._st(c.entity);
       const raw = s ? String(s.state) : '', a = (s && s.attributes) || {};
-      const sf=sfStrip(c), sfC=sf?sfStripCaps(s):null, sfB=sf&&sfC.ok&&sfStripValid(a.brightness,0,255)?a.brightness/255:null;
-      const st = sf?sfStripState(s):!s || BAD_RE.test(raw) ? 'unavailable' : ON_RE.test(raw) ? 'on' : 'off';
-      const dimmable = sfC?(sfC.dim&&(st==='off'||sfB!==null)):this._dom() === 'light' && Array.isArray(a.supported_color_modes) ? a.supported_color_modes.some((m) => m !== 'onoff') : this._dom() === 'light' && a.brightness != null;
-      const bri = sf?(sfB??0):a.brightness != null ? Math.max(0, Math.min(1, Number(a.brightness) / 255)) : 1;
+      const shNolu=nativeStrip(c), shNoluC=shNolu?nativeStripCaps(c,s):null, shNoluB=shNolu&&shNoluC?.ok&&shNoluStripValid(a.brightness,0,255)?a.brightness/255:null;
+      const st = shNolu?(['light','switch','input_boolean'].includes(this._dom())?shNoluStripState(s):'unavailable'):!s || BAD_RE.test(raw) ? 'unavailable' : ON_RE.test(raw) ? 'on' : 'off';
+      const dimmable = shNoluC?(shNoluC.dim&&(st==='off'||shNoluB!==null)):this._dom() === 'light' && Array.isArray(a.supported_color_modes) ? a.supported_color_modes.some((m) => m !== 'onoff') : this._dom() === 'light' && a.brightness != null;
+      const bri = shNolu?(shNoluB??0):a.brightness != null ? Math.max(0, Math.min(1, Number(a.brightness) / 255)) : 1;
       const fx = st === 'on' && !!a.effect && !/^(none|off)$/i.test(String(a.effect));
-      card.className = `${st}${!sf&&fx ? ' fx' : ''}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}`;
-      const col = sf?sfStripColor(s):this._color(a);
+      card.className = `${st}${!shNolu&&fx ? ' fx' : ''}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}`;
+      const col = shNolu?nativeStripColor(c,s):this._color(a);
       card.style.setProperty('--ls-c', col.join(','));
-      card.style.setProperty('--ls-c2', (sf?col:(this._css(c.color2) || shiftHue(col, 150))).join(',')); // barres TV : 2e couleur du mur
-      card.style.setProperty('--ls-b', (st === 'on' ? (sf?bri:Math.max(0.15, bri)) : 0).toFixed(2));
+      card.style.setProperty('--ls-c2', (shNolu?col:(this._css(c.color2) || shiftHue(col, 150))).join(',')); // barres TV : 2e couleur du mur
+      card.style.setProperty('--ls-b', (st === 'on' ? (shNolu?bri:Math.max(0.15, bri)) : 0).toFixed(2));
       r.getElementById('lstitle').textContent = c.name || (s && s.attributes && s.attributes.friendly_name) || this._t('name');
-      const badge = r.getElementById('lsbadge'); badge.textContent = this._t(sf && s?.state==='unknown'?'unknown':st); badge.style.display = c.show_status === false ? 'none' : '';
+      const badge = r.getElementById('lsbadge'); badge.textContent = this._t(shNolu && s?.state==='unknown'?'unknown':st); badge.style.display = c.show_status === false ? 'none' : '';
 
       // commandes
       const ctl = r.getElementById('lsctl'), pw = r.getElementById('lspw'), br = r.getElementById('lsbr'), fxb = r.getElementById('lsfx');
-      ctl.classList.toggle('hide', c.show_controls === false || !s || (sf&&!['light','switch','input_boolean'].includes(this._dom())));
+      ctl.classList.toggle('hide', c.show_controls === false || !s || (shNolu&&!['light','switch','input_boolean'].includes(this._dom())));
       pw.classList.toggle('on', st === 'on'); pw.setAttribute('aria-pressed', String(st === 'on')); pw.disabled = st === 'unavailable'; pw.title = this._t(st === 'on' ? 'turn_off' : 'turn_on');
       br.classList.toggle('hide', !dimmable || st === 'unavailable'); br.disabled = st !== 'on';
       if (!this._dragging) br.value = String(Math.round(bri * 100));
-      const hasFx = sfC?sfC.effects.length>1:Array.isArray(a.effect_list) && a.effect_list.length > 1;
+      const hasFx = shNoluC?shNoluC.effects.length>1:Array.isArray(a.effect_list) && a.effect_list.length > 1;
       fxb.classList.toggle('hide', !hasFx || st === 'unavailable'); fxb.title = this._t('next_effect');
       // palette de couleurs (option color_palette) : entité light qui gère la couleur ou le blanc réglable
       const modes = Array.isArray(a.supported_color_modes) ? a.supported_color_modes : [];
-      const rgbOk = sfC?sfC.rgb:modes.some((m) => ['hs', 'xy', 'rgb', 'rgbw', 'rgbww'].includes(m)), ctOk = sfC?false:modes.some((m) => ['color_temp', 'rgbw', 'rgbww'].includes(m)) || a.min_color_temp_kelvin != null;
+      const rgbOk = shNoluC?shNoluC.rgb:modes.some((m) => ['hs', 'xy', 'rgb', 'rgbw', 'rgbww'].includes(m)), ctOk = shNoluC?false:modes.some((m) => ['color_temp', 'rgbw', 'rgbww'].includes(m)) || a.min_color_temp_kelvin != null;
       const palCan = c.color_palette === true && this._dom() === 'light' && st !== 'unavailable' && (rgbOk || ctOk);
       const colb = r.getElementById('lscol'), pal = r.getElementById('lspal');
       colb.classList.toggle('hide', !palCan); colb.classList.toggle('on', !!(palCan && this._palOpen)); colb.title = this._t('color');
@@ -295,8 +353,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 
       // tuiles
       const V = {
-        brightness: [dimmable && st === 'on'&&(!sf||sfB!==null), this._fmt(bri * 100, 0), '%'],
-        effect: [sf?st==='on'&&!!a.effect:hasFx || fx, a.effect ? String(a.effect) : this._t('none'), ''],
+        brightness: [dimmable && st === 'on'&&(!shNolu||shNoluB!==null), this._fmt(bri * 100, 0), '%'],
+        effect: [shNolu?st==='on'&&!!a.effect:hasFx || fx, a.effect ? String(a.effect) : this._t('none'), ''],
         power: [c.entity_power, this._fmt(this._num(c.entity_power), 0), this._unit(c.entity_power, 'W')],
         energy: [c.entity_energy, this._fmt(this._num(c.entity_energy), 2), this._unit(c.entity_energy, 'kWh')],
       };
@@ -336,7 +394,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         ...window.applianceTileFields(this._hass),
         { name: 'extra_tiles', selector: { object: {} } },
         ...(window.applianceControlFields || []), // extra_controls (#1027)
-        { name:'model',selector:{select:{mode:'dropdown',options:[{value:'',label:window.applianceEditorLabel('bulb_model_drawing',this._hass)},...Object.entries(SONOFF_STRIPS).map(([value,m])=>({value,label:'SONOFF '+m.label}))]}}},
+        { name:'model',selector:{select:{mode:'dropdown',options:[{value:'',label:window.applianceEditorLabel('bulb_model_drawing',this._hass)},...Object.entries(SHELLY_NOLU).map(([value,m])=>({value,label:'Shelly '+m.label})),...Object.entries(SONOFF_STRIPS).map(([value,m])=>({value,label:'SONOFF '+m.label}))]}}},
         { name: 'shape', selector: { select: { mode: 'dropdown', options: [{ value: 'strip', label: window.applianceEditorLabel('shape_strip', this._hass) }, { value: 'bars', label: window.applianceEditorLabel('shape_bars', this._hass) }] } } },
         ent('entity', ['light', 'switch', 'input_boolean']), { name: 'color', selector: { text: {} } }, { name: 'color2', selector: { text: {} } },
         ent('entity_power', 'sensor'), ent('entity_energy', 'sensor'),

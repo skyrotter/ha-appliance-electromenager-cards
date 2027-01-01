@@ -243,21 +243,3 @@ wind_max: 35
 entity_rain: binary_sensor.rain
 color: "#d9cfb4"
 ```
-
-### SONOFF wall controller view
-
-Use the roller-shutter card with a manually mapped Home Assistant cover. These configurations display the controller and reported position. No position is derived from elapsed time or an open or closed label. Assumed positions are hidden. Existing position and button reversal options operate independently. Only open, stop and close actions explicitly advertised by the selected available cover are offered. Disable controls with `show_controls: false`. A bare relay or pair of switch entities cannot substitute for a cover.
-
-| Controller | Zigbee | Matter over Wi-Fi |
-|---|---|---|
-| Orb wall plate | MINI-ZBRBS-E `sonoff_6920075743449` | MINI-RBS-E `sonoff_6920075743432` |
-| In-wall module | MINI-ZBRBS `sonoff_6920075743333` | MINI-RBS `sonoff_6920075743180` |
-
-The MINI-ZBRBS Zigbee2MQTT converter supports lift. Check that your exact adapter exposes the intended cover, especially with Orb kits. Multipacks use one selector per device. The default view is front. Use `view: side` for the angle.
-
-```yaml
-type: custom:appliance-roller-shutter-card
-model: sonoff_6920075743449
-entity: cover.study
-show_controls: false
-```

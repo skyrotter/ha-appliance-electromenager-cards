@@ -1612,6 +1612,7 @@
     "lcd_color": "Цвет экрана",
     "tap_action": "Действие при нажатии",
     "hold_action": "Действие при удержании",
+    "title_tap_action": "Действие при нажатии (название и состояние)",
     "header": "Заголовок (name / icon / both)",
     "minimal": "Минимум (только циферблат)",
     "big_value": "Large value (target / current)",
@@ -2206,11 +2207,6 @@
     "slider_below": "Под рисунком, на всю ширину"
   },
   "shutter": {
-    "unknown": "Неизвестно",
-    "view": "Вид",
-    "v_front": "Спереди",
-    "v_side": "Сбоку",
-
     "sliding_curtain": "Раздвижные шторы",
     "roller_shutter": "Рольставни",
     "venetian_blind": "Жалюзи",
@@ -2310,10 +2306,6 @@
     "variant_belgian": "Бельгийский (умный счётчик G4, фото)"
   },
   "electric_meter": {
-    "unknown": "Неизвестно",
-    "view": "Вид",
-    "v_front": "Спереди",
-    "v_side": "Сбоку",
     "name": "Электросчётчик",
     "idle": "Нет расхода",
     "consuming": "Идёт потребление",
@@ -2384,9 +2376,6 @@
     "model_sonoff_trv_zbt": "Термоголовка Sonoff TRV-ZBT (2-е поколение, цветной экран)"
   },
   "room_climate": {
-    "v_front": "Спереди",
-    "v_side": "Сбоку",
-    "unknown": "Неизвестно",
     "st_vaillant_sensocomfort": "Vaillant sensoCOMFORT",
     "current_room_temp": "Текущая температура в комнате",
     "flow_temp": "Температура подачи",
@@ -2803,7 +2792,6 @@
     "open": "Открыто",
     "left_open": "Оставлено открытым",
     "unavailable": "Недоступно",
-    "reported_unknown": "Неизвестно",
     "unknown": "Недоступно",
     "battery": "Батарея",
     "since": "С",
@@ -2818,8 +2806,6 @@
     "leaf_right": "Правая"
   },
   "motion_sensor": {
-    "presence_detected": "Присутствие",
-    "presence_clear": "Нет присутствия",
     "name": "Датчик движения",
     "model_room": "Сцена комнаты (по умолчанию)",
     "model_aqara": "Датчик на подставке (типа Aqara)",
@@ -2832,7 +2818,6 @@
     "motion": "Обнаружено движение",
     "recent": "Недавнее движение",
     "unavailable": "Недоступно",
-    "reported_unknown": "Неизвестно",
     "unknown": "Недоступно",
     "battery": "Батарея",
     "since_motion": "Активно уже",
@@ -2849,9 +2834,6 @@
     "glass_break_unifi": "Разбитие стекла"
   },
   "air_quality": {
-    "unknown": "Неизвестно",
-    "v_front": "Спереди",
-    "v_side": "Сбоку",
     "name": "Качество воздуха",
     "good": "Хорошее",
     "moderate": "Умеренное",
@@ -3310,10 +3292,6 @@
     "f_show": "Показывать: {v}"
   },
   "irrigation": {
-    "v_front": "Спереди",
-    "v_side": "Сбоку",
-    "unknown": "Неизвестно",
-    "volume": "Громкость",
     "name": "Автополив",
     "idle": "Ожидание",
     "watering": "Полив",
@@ -3521,8 +3499,6 @@
     "fan_auto": "Авто"
   },
   "camera": {
-    "v_front": "Спереди",
-    "v_side": "Сбоку",
     "name_camera": "Камера",
     "name_nvr": "Видеорегистратор NVR",
     "idle": "Наблюдение",
@@ -3873,7 +3849,6 @@
     "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
-    "unknown": "Неизвестно",
     "name": "Координатор Zigbee",
     "online": "В сети",
     "offline": "Не в сети",
@@ -3904,8 +3879,6 @@
     "f_entity_devices": "Количество устройств (sensor, необязательно)"
   },
   "wall_tablet": {
-    "volume": "Громкость",
-    "unknown": "Неизвестно",
     "name": "Настенный планшет",
     "st_on": "Экран включён",
     "st_off": "Экран выключен",
@@ -4738,7 +4711,6 @@
     "unknown": "Недоступно"
   },
   "bbq_thermometer": {
-    "unknown": "Неизвестно",
     "name": "Термометр для мяса на гриле",
     "unavailable": "Недоступно",
     "off": "Нет щупа",
@@ -4948,17 +4920,9 @@
     "alarm_alert": "Сработала защита от перегрева или неисправности"
   },
   "simple_switch": {
-    "temperature": "Температура",
-    "humidity": "Влажность",
-
-    "external_power": "Внешняя мощность",
     "name": "Простой выключатель",
     "on": "Вкл",
     "off": "Выкл",
-    "view": "Вид",
-    "v_side": "Сбоку",
-    "v_front": "Спереди",
-    "unknown": "Неизвестно",
     "unavailable": "Недоступно",
     "power": "Мощность",
     "since": "С",

@@ -1,0 +1,64 @@
+{
+  "original_blobs_exact": {
+    "08f49ab273201a4a05d96b73e0108333604ced54": [
+      {
+        "original_path": "docs/cards/shelly-lighting.md",
+        "retained_path": "docs/lighting-history/PR-1176/shelly-lighting.md",
+        "blob": "4ebf911f563e8223eb86b85873bf4065c369e0b0"
+      },
+      {
+        "original_path": "tests/shelly-lighting-static.cjs",
+        "retained_path": "tests/shelly-lighting-static.cjs",
+        "blob": "66a57794ba4523d3acd5a91098052c283eea3099"
+      },
+      {
+        "original_path": "docs/roadmap-shelly-light-0.gif",
+        "retained_path": "docs/roadmap-shelly-light-0.gif",
+        "blob": "59639d44cb748368871e6dbe13cbca33677b3820"
+      },
+      {
+        "original_path": "docs/roadmap-shelly-light-1.gif",
+        "retained_path": "docs/roadmap-shelly-light-1.gif",
+        "blob": "307eaec3cf0cba77c0195587a5c3f3b76792e526"
+      },
+      {
+        "original_path": "docs/roadmap-shelly-light-2.gif",
+        "retained_path": "docs/roadmap-shelly-light-2.gif",
+        "blob": "3804cd3fe50ee233b8516016bee4a7c150fc0da6"
+      },
+      {
+        "original_path": "docs/roadmap-shelly-nolu-0.gif",
+        "retained_path": "docs/roadmap-shelly-nolu-0.gif",
+        "blob": "387ff4e5a8e598893e94ce86cede14dbef95b261"
+      },
+      {
+        "original_path": "tests/shelly-legacy-static.cjs",
+        "retained_path": "tests/shelly-legacy-static.cjs",
+        "blob": "a4e80a976ccc4252ae044769abfb4b7a11a4e1b0"
+      }
+    ],
+    "9d6b3c7dfdd44cef079c22e00fbee525265a5dec": [
+      {
+        "original_path": "docs/cards/sonoff-lighting.md",
+        "retained_path": "docs/lighting-history/PR-1182/sonoff-lighting.md",
+        "blob": "88a4b465e57cdbe16d4ea124214899c5cd7813bc"
+      },
+      {
+        "original_path": "tests/sonoff-lighting-static.cjs",
+        "retained_path": "tests/sonoff-lighting-static.cjs",
+        "blob": "abaeb4235fdcb6a9cc119defee5a00936b47e5c0"
+      },
+      {
+        "original_path": "docs/sonoff-b05-b-a60.gif",
+        "retained_path": "docs/sonoff-b05-b-a60.gif",
+        "blob": "ce13b9d9ccee7b17a7836054e8ffa07bf14e0a6b"
+      }
+    ]
+  },
+  "original_fixture_comment_lines_retained_here": [
+    "{ // Shelly lighting: actual native light state, exact front and Nolu current foreground only.",
+    "{ // Shelly historical exact GU10 and SHBLB bulbs: actual state, front and capability."
+  ],
+  "active_fixture_comment_format": "Leading standalone comment, then opening brace; retained assertions to allow official sectional test runner to select the actual fixture.",
+  "previous_stage_exact_ledger": "donor-ledger.json"
+}

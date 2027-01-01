@@ -1612,6 +1612,7 @@
     "lcd_color": "Skärmfärg",
     "tap_action": "Tryckåtgärd",
     "hold_action": "Håll-åtgärd",
+    "title_tap_action": "Tryckåtgärd (namn och status)",
     "header": "Rubrik (namn / ikon / båda)",
     "minimal": "Minimal (endast ratten)",
     "big_value": "Stort värde (mål / aktuell)",
@@ -2206,11 +2207,6 @@
     "slider_below": "Under bilden, full bredd"
   },
   "shutter": {
-    "unknown": "Okänd",
-    "view": "Vy",
-    "v_front": "Framifrån",
-    "v_side": "Från sidan",
-
     "sliding_curtain": "Skjutgardiner",
     "roller_shutter": "Rullgardin",
     "venetian_blind": "Persienn",
@@ -2310,10 +2306,6 @@
     "variant_belgian": "Belgisk (kommunicerande G4-mätare, foto)"
   },
   "electric_meter": {
-    "unknown": "Okänd",
-    "view": "Vy",
-    "v_front": "Framifrån",
-    "v_side": "Från sidan",
     "name": "Elmätare",
     "idle": "Ingen förbrukning",
     "consuming": "Förbrukar",
@@ -2384,9 +2376,6 @@
     "model_sonoff_trv_zbt": "Termostathuvud Sonoff TRV-ZBT (generation 2, färgskärm)"
   },
   "room_climate": {
-    "v_front": "Framifrån",
-    "v_side": "Från sidan",
-    "unknown": "Okänd",
     "st_vaillant_sensocomfort": "Vaillant sensoCOMFORT",
     "current_room_temp": "Aktuell rumstemperatur",
     "flow_temp": "Framledningstemperatur",
@@ -2632,7 +2621,6 @@
     "style_sensor_photo": "Sensor (foto)"
   },
   "bbq_thermometer": {
-    "unknown": "Okänd",
     "name": "Grilltermometer",
     "unavailable": "Otillgänglig",
     "off": "Ingen givare",
@@ -2878,7 +2866,6 @@
     "open": "Öppen",
     "left_open": "Lämnad öppen",
     "unavailable": "Otillgänglig",
-    "reported_unknown": "Okänd",
     "unknown": "Otillgänglig",
     "battery": "Batteri",
     "since": "Sedan",
@@ -2893,8 +2880,6 @@
     "leaf_right": "Höger"
   },
   "motion_sensor": {
-    "presence_detected": "Närvaro",
-    "presence_clear": "Ingen närvaro",
     "name": "Rörelsesensor",
     "model_room": "Rumsscen (standard)",
     "model_aqara": "Stående sensor (Aqara-typ)",
@@ -2907,7 +2892,6 @@
     "motion": "Rörelse upptäckt",
     "recent": "Nylig rörelse",
     "unavailable": "Otillgänglig",
-    "reported_unknown": "Okänd",
     "unknown": "Otillgänglig",
     "battery": "Batteri",
     "since_motion": "Aktiv i",
@@ -2924,9 +2908,6 @@
     "glass_break_unifi": "Glaskross"
   },
   "air_quality": {
-    "unknown": "Okänd",
-    "v_front": "Framifrån",
-    "v_side": "Från sidan",
     "name": "Luftkvalitet",
     "good": "Bra",
     "moderate": "Måttlig",
@@ -3385,10 +3366,6 @@
     "f_show": "Visa: {v}"
   },
   "irrigation": {
-    "v_front": "Framifrån",
-    "v_side": "Från sidan",
-    "unknown": "Okänd",
-    "volume": "Volym",
     "name": "Bevattning",
     "idle": "Inaktiv",
     "watering": "Bevattnar",
@@ -3596,8 +3573,6 @@
     "fan_auto": "Auto"
   },
   "camera": {
-    "v_front": "Framifrån",
-    "v_side": "Från sidan",
     "name_camera": "Kamera",
     "name_nvr": "NVR-inspelare",
     "idle": "Övervakning",
@@ -3948,7 +3923,6 @@
     "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
-    "unknown": "Okänd",
     "name": "Zigbee-koordinator",
     "online": "Online",
     "offline": "Offline",
@@ -3979,8 +3953,6 @@
     "f_entity_devices": "Antal parkopplade enheter (sensor, valfri)"
   },
   "wall_tablet": {
-    "volume": "Volym",
-    "unknown": "Okänd",
     "name": "Väggplatta",
     "st_on": "Skärmen på",
     "st_off": "Skärmen av",
@@ -4837,17 +4809,9 @@
     "alarm_alert": "Skydd mot överhettning eller fel har utlösts"
   },
   "simple_switch": {
-    "temperature": "Temperatur",
-    "humidity": "Luftfuktighet",
-
-    "external_power": "Extern effekt",
     "name": "Enkel strömbrytare",
     "on": "På",
     "off": "Av",
-    "view": "Vy",
-    "v_side": "Från sidan",
-    "v_front": "Framifrån",
-    "unknown": "Okänd",
     "unavailable": "Otillgänglig",
     "power": "Effekt",
     "since": "Sedan",

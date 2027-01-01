@@ -1,4 +1,4 @@
-# SONOFF lighting model range (source candidate)
+# SONOFF lighting model range (verified source scope)
 
 Use existing `custom:appliance-light-bulb-card`, `custom:appliance-color-bulb-card`, `custom:appliance-filament-bulb-card`, or `custom:appliance-led-strip-card`. No new card types or removal of generic/Hue/Ring/custom image options. These exact model keys use straight-on elevation. Rotational bulb shapes do not need an extra angle; strip drawings show a representative unrolled LED section, not the full length or a claimed literal count of LEDs or an electrical installation diagram. Physical controller drawings have no invented active LEDs or dial position.
 
@@ -25,25 +25,6 @@ The [official model comparison](https://sonoff.tech/blogs/news/compare-5-sonoff-
 
 B02-BL-A19 is explicitly named in the official compatibility table and quick guide, though the older BL manual specification table omitted the exact B02-BL-A19 row. The drawing uses the documented BL family housing and A19/E26 cap; exact variant-specific dimensions are not separately confirmed. Frosted BL and B family pairs intentionally share the same shapes when the physical exterior is identical. CCT is clipped to the intersection of the documented OEM model range and the actual HA supported range; original non-SONOFF configurations are unchanged. Dimmer brightness is represented as a card-level bar, not an OEM gauge or motor-mounted knob position, and it stays hidden when no valid brightness report exists. Current MINI modules are not shown as mains/relay input controls; this models the actual dimmable light output.
 
-## Ten LED strip selectors
-
-L1/L2 share 30 LED/m black PCB, coated standard / bare Lite and three-LED cut groups. L1/L2 Lite EU/US have different supplied adapter markets; the strip alone intentionally shares the exact shape. The supply plug is not illustrated. L2's manual has a legacy L1 label in the parameter table; the title, product photos and OEM compatibility list establish the L2 family and exact 2m/5m/Lite EU/US variants independently. L3 5m standard RGB has white exposed PCB (90 LEDs/5m), four pad contacts and USB-C controller; L3 Pro RGBIC 150 LEDs/5m, three pads and protective IP54 coating, same controller housing. L3 uses a representative six-chip span vs ten-chip Pro, not a full-reel count. No separate visible IC is invented.
-
-| Selector | Variant | OEM reference | HA path |
-|---|---|---|---|
-| `sonoff_l1_2m` | 2 m coated RGB | [Photo](https://cdn.shopify.com/s/files/1/0742/9963/8001/files/L1_04.jpg?v=1758190292) · [Manual](https://cdn.shopify.com/s/files/1/0742/9963/8001/files/User_Manual_L1_L1_Lite_V1.1_20210305.pdf?v=1758190957) · [Quick guide](https://cdn.shopify.com/s/files/1/0742/9963/8001/files/Quick_Guide_L1_L1_Lite_V2.1_20201130.pdf?v=1758190966) | SonoffLAN XLightL1/XLightL3 |
-| `sonoff_l1_5m` | 5 m coated RGB | [Photo](https://cdn.shopify.com/s/files/1/0742/9963/8001/files/L1_04.jpg?v=1758190292) · [Manual](https://cdn.shopify.com/s/files/1/0742/9963/8001/files/User_Manual_L1_L1_Lite_V1.1_20210305.pdf?v=1758190957) · [Quick guide](https://cdn.shopify.com/s/files/1/0742/9963/8001/files/Quick_Guide_L1_L1_Lite_V2.1_20201130.pdf?v=1758190966) | SonoffLAN XLightL1/XLightL3 |
-| `sonoff_l1_lite_5m_eu` | 5 m bare RGB, EU supply | [Photo](https://cdn.shopify.com/s/files/1/0742/9963/8001/files/L1_LITE.jpg?v=1758190292) · [Manual](https://cdn.shopify.com/s/files/1/0742/9963/8001/files/User_Manual_L1_L1_Lite_V1.1_20210305.pdf?v=1758190957) · [Quick guide](https://cdn.shopify.com/s/files/1/0742/9963/8001/files/Quick_Guide_L1_L1_Lite_V2.1_20201130.pdf?v=1758190966) | SonoffLAN XLightL1/XLightL3 |
-| `sonoff_l1_lite_5m_us` | 5 m bare RGB, US supply | [Photo](https://cdn.shopify.com/s/files/1/0742/9963/8001/files/L1_LITE.jpg?v=1758190292) · [Manual](https://cdn.shopify.com/s/files/1/0742/9963/8001/files/User_Manual_L1_L1_Lite_V1.1_20210305.pdf?v=1758190957) · [Quick guide](https://cdn.shopify.com/s/files/1/0742/9963/8001/files/Quick_Guide_L1_L1_Lite_V2.1_20201130.pdf?v=1758190966) | SonoffLAN XLightL1/XLightL3 |
-| `sonoff_l2_2m` | 2 m coated RGB | [Photo](https://cdn.shopify.com/s/files/1/0742/9963/8001/files/L2_1.jpg?v=1758190292) · [Manual](https://cdn.shopify.com/s/files/1/0742/9963/8001/files/User_Manual_L2_L2_Lite_V1.1_20211206_1.pdf?v=1758190976) · [Quick guide](https://cdn.shopify.com/s/files/1/0742/9963/8001/files/Quick_Guide_L2_L2_Lite_V1.1.pdf?v=1758190972) | SonoffLAN XLightL1/XLightL3 |
-| `sonoff_l2_5m` | 5 m coated RGB | [Photo](https://cdn.shopify.com/s/files/1/0742/9963/8001/files/L2_1.jpg?v=1758190292) · [Manual](https://cdn.shopify.com/s/files/1/0742/9963/8001/files/User_Manual_L2_L2_Lite_V1.1_20211206_1.pdf?v=1758190976) · [Quick guide](https://cdn.shopify.com/s/files/1/0742/9963/8001/files/Quick_Guide_L2_L2_Lite_V1.1.pdf?v=1758190972) | SonoffLAN XLightL1/XLightL3 |
-| `sonoff_l2_lite_5m_eu` | 5 m bare RGB, EU supply | [Photo](https://cdn.shopify.com/s/files/1/0742/9963/8001/files/L2_Lite.jpg?v=1758190292) · [Manual](https://cdn.shopify.com/s/files/1/0742/9963/8001/files/User_Manual_L2_L2_Lite_V1.1_20211206_1.pdf?v=1758190976) · [Quick guide](https://cdn.shopify.com/s/files/1/0742/9963/8001/files/Quick_Guide_L2_L2_Lite_V1.1.pdf?v=1758190972) | SonoffLAN XLightL1/XLightL3 |
-| `sonoff_l2_lite_5m_us` | 5 m bare RGB, US supply | [Photo](https://cdn.shopify.com/s/files/1/0742/9963/8001/files/L2_Lite.jpg?v=1758190292) · [Manual](https://cdn.shopify.com/s/files/1/0742/9963/8001/files/User_Manual_L2_L2_Lite_V1.1_20211206_1.pdf?v=1758190976) · [Quick guide](https://cdn.shopify.com/s/files/1/0742/9963/8001/files/Quick_Guide_L2_L2_Lite_V1.1.pdf?v=1758190972) | SonoffLAN XLightL1/XLightL3 |
-| `sonoff_l3_5m` | 5 m bare RGB / 90 LEDs | [Photo](https://cdn.shopify.com/s/files/1/0742/9963/8001/files/L3-5M_04.jpg?v=1758190292) · [Manual](https://cdn.shopify.com/s/files/1/0742/9963/8001/files/User_Manual_L3_L3_Pro_V1.0_20220715.pdf?v=1758190979) · [Quick guide](https://cdn.shopify.com/s/files/1/0742/9963/8001/files/Quick_Guide_L3_L3_Pro_V2.0.pdf?v=1758190953) | SonoffLAN XLightL1/XLightL3 |
-| `sonoff_l3_5m_p` | 5 m coated RGBIC / 150 LEDs | [Photo](https://cdn.shopify.com/s/files/1/0742/9963/8001/files/L3-5M-P_05.jpg?v=1758190291) · [Manual](https://cdn.shopify.com/s/files/1/0742/9963/8001/files/User_Manual_L3_L3_Pro_V1.0_20220715.pdf?v=1758190979) · [Quick guide](https://cdn.shopify.com/s/files/1/0742/9963/8001/files/Quick_Guide_L3_L3_Pro_V2.0.pdf?v=1758190953) | SonoffLAN XLightL1/XLightL3 |
-
-SonoffLAN maps UIIDs 33/59/137 to XLightL1 and 173 to XLightL3. They provide actual on/off, RGB/HS-derived colour, brightness and effect list if supported by exact firmware. They do not provide per-pixel live RGBIC values in the inspected light implementation. On L3 Pro show only the single actual reported colour and reported effect label; do not construct a rainbow/gradient, segment animation, or mock a reported colour sequence. If current colour is unreported or malformed, a neutral placeholder is used, not a guessed white point. If actual brightness is absent the luminous overlay is suppressed; off/unknown/unavailable are static, with no fabricated active colour. A dedicated RGB-only palette is available only for actual supported light modes. No brightness/color/effect service is sent to unavailable or wrong-domain light entities, or for physically unsupported modes. Explicit user actions and existing generic card configuration remain supported; no automatic service calls on state updates. Use actual HA entity IDs rather than any guessed SKU-specific entity naming.
-
 ## Example
 
 ```yaml
@@ -54,11 +35,5 @@ color_palette: true
 brightness_slider: true
 ```
 
-```yaml
-type: custom:appliance-led-strip-card
-model: sonoff_l3_5m_p
-entity: light.actual_l3_pro
-color_palette: true
-```
 
-Legacy controllers and the Slampher holder remain separate. The strip view cannot reconstruct a per-pixel pattern from a scalar RGB value.
+Legacy controllers and the Slampher holder remain separate.

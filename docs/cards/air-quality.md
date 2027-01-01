@@ -87,32 +87,3 @@ indicators:
 Options: `model`, `indicators`, `name`, `thresholds`, `labels`, `illustration_size`, `transparent`, `tap_action` / `hold_action`, `language`, `show_status`, `show_sparklines`, `show_chart`, `animations`.
 
 [← All cards](../../README.md#the-cards)
-
-
-### SONOFF environmental monitors
-
-Select the model and explicitly map each reading from its own device. Device suggestions should be checked when several devices are selected. Front is the default, with `view: side` as an option. Sensor-only housings show values on the tiles. LCD and e-ink drawings show the mapped Home Assistant values, which can differ from firmware rounding and refresh times. No battery, time, wireless, forecast or comfort icon is inferred. Unknown readings clear independently. Charts and sparklines default off for these profiles.
-
-```yaml
-type: custom:appliance-air-quality-card
-model: snzb_02d
-entity_temperature: sensor.study_temperature
-entity_humidity: sensor.study_humidity
-```
-
-Use °C or °F, percent relative humidity, pressure in Pa, hPa, kPa, mbar or inHg, CO₂ in ppm and particulate mass in µg/m³. The probe model takes only temperature. SAWF-07P prioritizes PM2.5 and can display PM10 when explicitly reported. Check actual Matter endpoints and installed Zigbee converter support before mapping.
-
-| Model | Key | Metrics |
-|---|---|---|
-| [SNZB-02UL](https://sonoff.tech/products/sonoff-airguard-series-e-ink-zigbee-temperature-humidity-sensor-snzb-02ul) | `snzb_02ul` | temperature, humidity |
-| [SNZB-02M](https://sonoff.tech/products/sonoff-airguard-th-pressure-zigbee-temperature-humidity-air-pressure-sensor-snzb-02m) | `snzb_02m` | temperature, humidity, pressure |
-| [SNZB-02B](https://sonoff.tech/products/sonoff-airguard-th-lite-zigbee-temperature-humidity-sensor-snzb-02b) | `snzb_02b` | temperature, humidity |
-| [SNZB-02DR2](https://sonoff.tech/products/sonoff-airguard-th-3-6-lcd-zigbee-temperature-and-humidity-sensor-snzb-02dr2) | `snzb_02dr2` | temperature, humidity |
-| [SNZB-02LD](https://sonoff.tech/products/sonoff-snzb-02ld-ip65-zigbee-lcd-smart-thermometer-probe-version) | `snzb_02ld` | temperature |
-| [SNZB-02P](https://sonoff.tech/products/sonoff-zigbee-temperature-and-humidity-sensor-snzb-02p) | `snzb_02p` | temperature, humidity |
-| [SNZB-02D](https://sonoff.tech/products/sonoff-snzb-02d-zigbee-lcd-smart-temperature-humidity-sensor) | `snzb_02d` | temperature, humidity |
-| [SNZB-02WD](https://sonoff.tech/products/snzb-02wd-ip65-zigbee-lcd-smart-temperature-humidity-sensor) | `snzb_02wd` | temperature, humidity |
-| [SAWF-07P](https://sonoff.tech/products/sonoff-airguard-pm2-5-pm10-matter-over-wi-fi-air-quality-monitor-sawf-07p) | `sawf_07p` | temperature, humidity, pm25, pm10 |
-| [SAWF-08P](https://sonoff.tech/products/sonoff-airguard-co2-matter-over-wi-fi-air-quality-monitor-sawf-08p) | `sawf_08p` | temperature, humidity, co2 |
-
-[SONOFF SNZB-02D reported temperature and humidity](../snzb-02d.gif) — simulated Home Assistant states, including loss of data and recovery.

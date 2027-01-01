@@ -8,7 +8,6 @@
   const TAG = 'appliance-bbq-thermometer-card';
   if (customElements.get(TAG)) return;
 
-  const reportedModels = {"sonoff_bmt01": ["SONOFF BMT01"]};
   const T = /*@i18n bbq_thermometer*/{};
 
   // états d'une sonde, du moins au plus urgent ; couleur de la LED
@@ -298,49 +297,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       this._root = root; this._card = root.querySelector('ha-card'); this._n = n; this._built = true;
     }
 
-    _sonoffReadout(profile) {
-      const c=this._c,root=this.shadowRoot||this.attachShadow({mode:'open'});
-      const read=(id,pattern)=>typeof id==='string'&&pattern.test(id)&&/^[a-z_]+\.[a-z0-9_]+$/.test(id)?this._hass.states[id]:undefined;
-      const missing=s=>!s||s.state==='unavailable'?'unavailable':'unknown';
-      const decimal=v=>typeof v==='string'&&/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(v.trim())?Number(v):NaN;
-      const show=(art,state,badge,level,details)=>{
-        if(!this._built){
-          root.innerHTML=`<style>ha-card{display:grid;justify-items:center;gap:6px;padding:12px;text-align:center;overflow-wrap:anywhere}
-            svg{width:min(100%,${c.compact?138:210}px)}output{white-space:pre-line;font-variant-numeric:tabular-nums}
-            @media(prefers-reduced-motion:no-preference){.lit{transition:${c.animations===false?'none':'opacity .22s,fill .22s'}}}</style>
-            <ha-card><strong></strong><svg aria-hidden="true" data-view="front" viewBox="0 0 160 134">${art}</svg>
-            <span role="status"></span><output></output></ha-card>`;
-          this._built=true;
-        }
-        root.querySelector('strong').textContent=c.name||profile[0];
-        const el=root.querySelector('span');el.textContent=badge;el.dataset.state=state;
-        const luminous=root.querySelector('.lit');if(luminous)luminous.style.opacity=String(level);
-        root.querySelector('output').textContent=details;
-      };
-      const rows=this._probes().map((p,i)=>{
-        const s=read(p.entity,/^sensor\./),a=s?.attributes,unit=a?.unit_of_measurement,value=decimal(s?.state);
-        const status=read(p.entity_status,/^sensor\./);
-        const good=!p.entity_status||status?.state==='ok';
-        const actual=good&&Number.isFinite(value)&&['°C','°F'].includes(unit)&&(!a.device_class||a.device_class==='temperature');
-        const reason=['not_connected','too_low','too_high','invalid'].includes(status?.state)?status.state:this._t(missing(good?s:status));
-        return {actual,label:this._t('probe')+' '+(i+1)+' · '+(actual?value+' '+unit:reason),v:actual?value+' '+unit:''};
-      });
-      const art=`<defs><linearGradient id="bq" x2=".65" y2="1"><stop stop-color="#606063"/><stop offset=".23" stop-color="#303133"/><stop offset=".82" stop-color="#18191b"/><stop offset="1" stop-color="#414243"/></linearGradient>
-      <linearGradient id="lcd" x2=".1" y2="1"><stop stop-color="#747f78"/><stop offset="1" stop-color="#bbc4b9"/></linearGradient></defs>
-      <path d="M76 30C76 19 68 3 80 3S84 19 84 30" fill="none" stroke="#323234" stroke-width="3"/>
-      <rect x="46" y="29" width="68" height="100" rx="13" fill="url(#bq)" stroke="#19191b"/>
-      <rect x="48" y="31" width="64" height="96" rx="11" fill="none" stroke="#ffffff24"/>
-      <text x="80" y="40" text-anchor="middle" font-size="5" fill="#d4d4d5">Sonoff</text>
-      <rect x="56" y="45" width="48" height="38" rx="9" fill="url(#lcd)" stroke="#101111" stroke-width="2"/>
-      <text class="lcd" x="80" y="68" text-anchor="middle" font-size="9" fill="#26302b"></text>
-      <rect x="72" y="96" width="16" height="16" rx="6" fill="#252626" stroke="#d9d9d9" stroke-width="1.6"/>`;
-      const state=rows.some(x=>x.actual)?'measure':rows.some(x=>x.label.endsWith(this._t('unknown')))?'unknown':'unavailable';
-      show(art,state,this._t(state),0,rows.map(x=>x.label).join('\n'));
-      root.querySelector('.lcd').textContent=rows[0]?.v||'';
-    }
-
     _render() {
-      if(Object.hasOwn(reportedModels,this._c.model))return this._sonoffReadout(reportedModels[this._c.model]);
       const c = this._c, { probes, st } = this._compute();
       if (!this._built || this._n !== probes.length) this._build(probes.length);
       const r = this._root, card = this._card;
@@ -434,7 +391,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       if (!this._form) {
         this._form = document.createElement('ha-form');
         this._form.addEventListener('value-changed', (e) => {
-          const changed=this._c.model!==e.detail.value.model; this._c = e.detail.value; if(changed)this._draw();
+          this._c = e.detail.value;
           this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true }));
         });
         this.appendChild(this._form);
@@ -465,13 +422,6 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('compact', false), bool('show_status'), ...TILE_OPTS.map(([, , o]) => bool(o)), bool('animations')] },
       ];
-      const modelField=this._form.schema.find(x=>x.name==='model');
-      if(modelField){
-        modelField.selector.select.options.push(...Object.entries(reportedModels).map(([value,[label]])=>({value,label})));
-        if(Object.hasOwn(reportedModels,this._c.model)){
-          this._form.schema=[modelField,{name:'name',selector:{text:{}}},ent('entity','sensor'),{name:'probes',selector:{object:{}}},bool('compact',false),bool('animations'),window.applianceLanguageField(T)];
-        }
-      }
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => tr[`f_${s.name}`] || window.applianceEditorLabel(s.name, this._hass);
     }

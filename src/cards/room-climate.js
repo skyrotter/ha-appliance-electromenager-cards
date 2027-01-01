@@ -10,23 +10,6 @@
   const TAG = 'appliance-room-climate-card';
   if (customElements.get(TAG)) return;
 
-  function tpBody(side) {
-    return `<svg role="img" aria-label="SONOFF TP-WGZBA" data-view="${side?'side':'front'}" viewBox="0 0 200 164">
-      <defs>
-        <linearGradient id="tpBody" x2=".8" y2="1"><stop stop-color="#f1f1f2"/><stop offset=".48" stop-color="#dededf"/><stop offset="1" stop-color="#c8c8ca"/></linearGradient>
-        <radialGradient id="tpDial"><stop stop-color="#f0f0f1"/><stop offset=".8" stop-color="#e5e5e5"/><stop offset=".87" stop-color="#c4c4c5"/><stop offset=".93" stop-color="#fafafa"/><stop offset="1" stop-color="#a9aaab"/></radialGradient>
-      </defs>
-      <g transform="${side?'matrix(.85 .055 0 .93 6 0)':'translate(0 0)'}">
-        ${side?'<rect x="48" y="6" width="142" height="145" rx="12" fill="#b7b7ba"/>':''}
-        <rect x="28" y="9" width="144" height="144" rx="12" fill="url(#tpBody)" stroke="#b5b5b8"/>
-        <path d="M31 118V23Q31 12 42 12H159" fill="none" stroke="white" opacity=".64"/>
-        <defs><pattern id="tp-dots" width="2.3" height="2.3" patternUnits="userSpaceOnUse"><circle cx="1.15" cy="1.15" r="1.04" fill="#fff"/></pattern></defs>
-        <text id="tp-current" x="100" y="75" font-family="monospace" font-size="29" font-weight="bold" fill="url(#tp-dots)" stroke="#747479" stroke-width=".45"></text>
-        <ellipse cx="102" cy="130" rx="29" ry="27" fill="#88898e" opacity=".4"/>
-        <circle cx="${side?94:100}" cy="125" r="27" fill="url(#tpDial)"/>
-      </g></svg>`;
-  }
-
   const T = /*@i18n room_climate*/{};
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); // texte → HTML sûr
   const BAD = /^(unavailable|unknown|none|)$/i;
@@ -1048,38 +1031,7 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
       if (tl._html !== h) { tl.innerHTML = h; tl._html = h; }
     }
 
-    _sonoffThermostat() {
-      const c=this._c, root=this.shadowRoot||this.attachShadow({mode:'open'});
-      if (!this._built) {
-        root.innerHTML=`<style>
-          :host{display:block}ha-card{display:block;padding:12px;box-sizing:border-box}
-          .sn-head,.sn-info{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px;font-size:13px}
-          .sn-head strong{overflow-wrap:anywhere}.sn-info{justify-content:center;margin-top:4px}
-          .sn-state{padding:3px 9px;background:rgba(128,128,128,.14);border-radius:14px;transition:background-color .28s}
-          .sn-state[data-active="true"]{background:color-mix(in srgb,var(--primary-color,#0284c7) 24%,transparent)}
-          svg{display:block;margin:6px auto;width:100%;height:${c.compact?'108px':'190px'};font:10px sans-serif;text-anchor:middle}
-          @media(prefers-reduced-motion:reduce){.sn-state{transition:none}}
-          ${c.animations===false?'.sn-state{transition:none}':''}
-        </style><ha-card><div class="sn-head"><strong></strong><span role="status" class="sn-state"></span></div>${tpBody(c.view==='side')}<div class="sn-info"></div></ha-card>`;
-        this._built=true;
-      }
-      const badge=root.querySelector('.sn-state'), info=root.querySelector('.sn-info');
-      root.querySelector('strong').textContent=c.name||'SONOFF '+'TP-WGZBA';
-      const label=(s,k)=>['unavailable','unknown'].includes(k)?this._t(k):this._hass.formatEntityState?.(s)||k;
-
-      const s=/^climate[.][a-z0-9_]+$/.test(c.entity_climate)?this._hass.states[c.entity_climate]:null;
-      const state=!s||s.state==='unavailable'?'unavailable':['off','auto','heat'].includes(s.state)?s.state:'unknown';
-      const a=s?.attributes||{}, unit=a.temperature_unit||this._hass.config?.unit_system?.temperature;
-      const good=['off','auto','heat'].includes(state);
-      const value=v=>good&&['°C','°F'].includes(unit)&&Number.isFinite(v)?v+unit:'';
-      const active=good&&state!=='off'&&a.hvac_action==='heating';
-      badge.dataset.state=state;badge.dataset.active=String(active);
-      badge.textContent=active && state==='heat'?this._t('heating'):label(s,state)+(active?' · '+this._t('heating'):'');
-      root.querySelector('#tp-current').textContent=value(a.current_temperature)||'—';
-      info.textContent=value(a.temperature)?this._t('target')+' · '+value(a.temperature):'';
-    }
     _render() {
-      if(this._c.variant==='sonoff_tp_wgzba')return this._sonoffThermostat();
       if (this._built && this._unit !== this._tmp().unit) this._built = false; // les échelles dessinées dépendent de l'unité
       // carte reconstruite : les extra_controls (#1027) sont reposés après le rendu
       if (!this._built) { this._build(); if (window.applianceExtraControls) queueMicrotask(() => window.applianceExtraControls(this, this._c, this._hass)); }
@@ -1768,7 +1720,7 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
       if (!this._form) {
         this._form = document.createElement('ha-form');
         this._form.addEventListener('value-changed', (e) => {
-          const prior=this._c.variant; this._c = e.detail.value; if (prior!==this._c.variant||prior==="sonoff_tp_wgzba") this._draw();
+          this._c = e.detail.value;
           this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true }));
         });
         this.appendChild(this._form);
@@ -1823,15 +1775,6 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
         const hide = new Set([...ROOM_ONLY, 'show_hvac_action', 'show_hvac_modes', 'show_fan_modes', 'show_preset_modes', 'comfort_temp_min', 'comfort_temp_max', 'humidity_min', 'humidity_max', 'mold_humidity', 'window_drop', 'color_humidity', 'color_dry', 'show_outdoor', 'show_valve', 'show_advice']);
         const keep = (l) => l.filter((f) => !hide.has(f.name)).map((f) => (f.schema ? { ...f, schema: keep(f.schema) } : f)).filter((f) => !f.schema || f.schema.length);
         this._form.schema = keep(this._form.schema);
-      }
-      const variant=sel('variant',STYLES.map(v=>[v,'st_'+v]));
-      variant.selector.select.options.push({value:'sonoff_tp_wgzba',label:'SONOFF TP-WGZBA'});
-      if(d.variant==='sonoff_tp_wgzba'){
-        this._form.data={view:'front',...d};
-        this._form.schema=[variant,{name:'view',default:'front',selector:{select:{mode:'dropdown',options:['front','side'].map(value=>({value,label:(T[window.applianceLang(T,this._c,this._hass)]||T.en)['v_'+value]}))}}},ent('entity_climate','climate'),{name:'name',selector:{text:{}}},bool('animations')];
-      }else{
-        const existing=this._form.schema.flatMap(x=>x.schema||[x]).find(x=>x.name==='variant');
-        if(existing)existing.selector=variant.selector;
       }
       this._form.computeLabel = (s) => window.applianceEditorLabel(s.name, this._hass);
     }

@@ -623,28 +623,6 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
 
   // couleur du tablier / des lamelles / des vantaux par défaut, et motifs de nom pour l'éditeur
   // Les commandes sont des repères visuels. Seule la cover fournit l'état et reçoit les actions.
-  const sonoffCovers = {
-    "sonoff_6920075743449": [
-        "SONOFF MINI-ZBRBS-E",
-        true,
-        true
-    ],
-    "sonoff_6920075743432": [
-        "SONOFF MINI-RBS-E",
-        true,
-        false
-    ],
-    "sonoff_6920075743333": [
-        "SONOFF MINI-ZBRBS",
-        false,
-        true
-    ],
-    "sonoff_6920075743180": [
-        "SONOFF MINI-RBS",
-        false,
-        false
-    ]
-};
   const somfyKinds = ['roller_shutter', 'venetian_blind'];
   const somfyControl = (model) => {
     if (!['somfy_smoove_origin_io', 'somfy_situo_1_io'].includes(model)) return '';
@@ -994,60 +972,7 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
       this._winRaf = requestAnimationFrame(step);
     }
 
-    _sonoffCover() {
-      const c=this._c, [name,plate,zig]=sonoffCovers[c.model], side=c.view==='side';
-      const root=this.shadowRoot||this.attachShadow({mode:'open'}), id=c.entity;
-      const state=()=>typeof id==='string' && /^cover\.[a-z0-9_]+$/.test(id) && (!this._dvIn||this._dvIn.entity===id) && this._hass.states[id];
-      const valid=s=>['open','closed','opening','closing'].includes(s?.state);
-      const commands=c.invert_buttons?[['close',2],['stop',8],['open',1]]:[['open',1],['stop',8],['close',2]];
-      const allowed=bit=>{
-        const s=state(), mask=s?.attributes?.supported_features;
-        return this._c===c && c.entity===id && c.show_controls===true && valid(s) && Number.isInteger(mask) && mask>=0 && !!(mask&bit);
-      };
-      if(!this._built){
-        const shell=plate?'<rect x="18" y="4" width="124" height="124" rx="2"':'<rect x="10" y="8" width="140" height="116" rx="15"';
-        const face=plate?`<circle cx="80" cy="66" r="44" fill="url(#rim)"/><circle cx="80" cy="66" r="34" stroke="#9a999b" stroke-width=".7" fill="url(#cap)"/>
-          <path d="M46 66h68M76 47l4-2 4 2M76 85l4 2 4-2" fill="none" stroke="#b9b8bd" stroke-width=".8"/>`:
-          `<text x="21" y="35" font-weight="bold" font-size="13" fill="#979797">Sonoff</text>
-          <circle cx="132" cy="31" r="9" fill="url(#cap)" stroke="#bbb"/>
-          <path d="M10 95H150v14q0 15-15 15H25q-15 0-15-15Z" fill="${zig?'#bc323b':'#9266d1'}"/>
-          ${['N','L','Lout1','Lout2','S1','S2'].map((v,i)=>`<g transform="translate(${35+18*i} 108)">
-          <text y="-18" text-anchor="middle" font-size="5" fill="#626367">${v}</text>
-          <circle r="6.6" fill="#383339"/><circle r="4.6" fill="url(#rim)"/><path d="M-4 0h8M0-4v8" stroke="#5e5552" transform="rotate(${19*i})"/></g>`).join('')}`;
-        root.innerHTML=`<style>ha-card{display:grid;padding:12px;gap:8px;text-align:center;justify-items:center}strong{overflow-wrap:anywhere}svg{width:min(100%,${c.compact?128:194}px)}
-        .rail{width:75%;height:5px;background:var(--divider-color,#ddd);border-radius:5px;overflow:hidden}.fill{height:100%;background:var(--primary-color,#2683ca)}
-        @media(prefers-reduced-motion:no-preference){.known .fill{transition:width .3s}}
-        button{background:var(--secondary-background-color,#eee);border:none;border-radius:14px;color:inherit;padding:10px;margin:2px}button:disabled{opacity:.48}</style>
-        <ha-card><strong></strong><svg viewBox="0 0 160 134" data-view="${side?'side':'front'}" aria-hidden="true">
-        <defs><linearGradient id="cap" x2=".22" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="#dddde0"/></linearGradient>
-        <linearGradient id="rim" x2=".75" y2=".9"><stop stop-color="#aaa"/><stop offset=".52" stop-color="white"/><stop offset="1" stop-color="#acabb0"/></linearGradient></defs>
-        <g transform="${side?'matrix(.84 .07 0 .87 1 9)':''}">
-        ${side?Array.from({length:29},(_,i)=>`${shell} transform="translate(${29-i} ${(i-29)*.27})" fill="${i===22?'#91929a':'#c5c5ca'}"/>`).join(''):''}
-        ${shell} fill="url(#cap)" stroke="#c4c5c9" stroke-width=".7"/>${face}</g></svg>
-        <span role="status"></span><div class="rail"><div class="fill"></div></div><div class="cmd"></div></ha-card>`;
-        commands.forEach(([action,bit],i)=>{
-          const b=document.createElement('button'); b.textContent=this._l('btn_'+['open','stop','close'][i]);
-          b.onclick=()=>{if(root.contains(b)&&!b.disabled&&allowed(bit))this._hass.callService('cover',action+'_cover',{entity_id:id});};
-          root.querySelector('.cmd').append(b);
-        });
-        this._built=true;
-      }
-      const s=state(), a=s?.attributes, raw=a?.current_position, p=c.invert&&Number.isFinite(raw)?100-raw:raw, ok=valid(s)&&!a?.assumed_state&&c.show_position&&Number.isFinite(p)&&p>=0&&p<=100;
-      let status=valid(s)?s.state:s?.state==='unknown'?'unknown':'unavailable';
-      if(c.invert&&valid(s)){
-        if(status==='opening'||status==='closing')status=status==='opening'?'closing':'opening';
-        else status=ok?(p===0?'closed':p===100?'open':'partial'):status==='open'?'closed':'open';
-      }
-      root.querySelector('strong').textContent=c.name||name;
-      const badge=root.querySelector('span');badge.dataset.state=status;
-      badge.textContent=this._l(status)+(ok?' · '+p+'%':'');
-      const rail=root.querySelector('.rail');rail.classList.toggle('known',ok&&!rail.hidden&&c.animations!==false);rail.hidden=!ok;
-      rail.firstChild.style.width=ok?p+'%':'';
-      root.querySelectorAll('button').forEach((b,i)=>{b.disabled=!allowed(commands[i][1]);b.hidden=b.disabled;});
-    }
-
     _render() {
-      if(this.kind==='roller_shutter' && Object.hasOwn(sonoffCovers,this._c.model)) return this._sonoffCover();
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card;
       const { st, pos, known, tilt, s, sensed } = this._compute();
@@ -1194,9 +1119,7 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
       if (!this._form) {
         this._form = document.createElement('ha-form');
         this._form.addEventListener('value-changed', (e) => {
-          const changed=this._c.model!==e.detail.value.model;
           this._c = e.detail.value;
-          if(changed)this._draw();
           this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true }));
         });
         this.appendChild(this._form);
@@ -1250,18 +1173,6 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
           ...(this.kind === 'roof_window' ? [bool('show_blind'), bool('show_rain')] : []), ...(this.kind === 'window' ? [bool('show_rain')] : []), bool('show_since'), bool('animations'),
         ] },
       ];
-      if(this.kind==='roller_shutter'){
-        const model=this._form.schema.find(x=>x.name==='model');
-        model.selector.select.options.push(...Object.entries(sonoffCovers).map(([value,[label]])=>({value,label})));
-        if(Object.hasOwn(sonoffCovers,this._c.model)){
-          this._form.data={view:'front',...this._c};
-          this._form.schema=[model,ent('entity','cover'),{name:'name',selector:{text:{}}},
-            {name:'view',selector:{select:{options:['front','side'].map(value=>({value,label:tr['v_'+value]}))}}},
-            bool('show_position'),bool('show_controls'),bool('animations'),bool('invert',false),bool('invert_buttons',false),bool('compact',false)];
-          this._form.computeLabel=x=>x.name==='view'?tr.view:window.applianceEditorLabel(x.name==='model'?'mini_pc_model':x.name,this._hass);
-          return;
-        }
-      }
       // « color » a le libellé « couleur de la lumière » pour les lampes : ici, couleur du volet
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => window.applianceEditorLabel(s.name === 'model' ? 'mini_pc_model' : s.name === 'color' ? (this.kind === 'pergola' ? 'louvre_color' : this.kind === 'awning' || this.kind === 'double_awning' || this.kind === 'sliding_curtain' ? 'fabric_color' : 'shutter_color') : s.name === 'invert' ? 'invert_position' : s.name, this._hass);
