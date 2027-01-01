@@ -2172,7 +2172,8 @@
     "window_model": "Model okna nebo dveří",
     "same_height": "Stejná výška kresby jako u karty s dveřmi",
     "power_toggle": "Jedno tlačítko zapnout / vypnout",
-    "show_power_buttons": "Zobrazit tlačítka zapnout / vypnout"
+    "show_power_buttons": "Zobrazit tlačítka zapnout / vypnout",
+    "show_door_alert": "Zobrazit červené upozornění „Otevřená dvířka“"
   },
   "light": {
     "white_warm": "Teplá bílá",
@@ -3708,8 +3709,11 @@
     "model_sliding_door": "Posuvné dveře",
     "model_front_door": "Vchodové dveře",
     "model_service_door": "Servisní dveře",
+    "model_interior_door": "Interiérové dveře",
+    "model_wooden_door": "Dřevěné dveře",
     "model_window": "Okno",
     "model_double_window": "Dvoukřídlé okno",
+    "model_wooden_double_window": "Dřevěné dvoukřídlé okno",
     "model_roof_window": "Střešní okno",
     "closed": "Zavřeno",
     "open": "Otevřeno",

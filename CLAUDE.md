@@ -63,6 +63,7 @@ Toute nouvelle option d'une carte doit avoir :
 ## Images et GIF
 
 - Pour nos propres cartes : de préférence une photo détourée et animée, fidèle au modèle demandé, sans rectangle gris derrière. Les dessins SVG des contributeurs sont acceptés.
+- Quand l'auteur d'une demande fournit des images, les utiliser : les détourer et les animer, en séparant les parties mobiles si besoin. Ne pas les redessiner.
 - Faire un GIF de chaque nouveauté visible, dans `docs/<numéro>-<sujet>.gif`.
 - Dans les commentaires GitHub, mettre le GIF en lien, avec le SHA du merge et jamais `main` : `🎬 [Voir la démo animée](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/<SHA>/docs/<fichier>.gif)`.
 - Le texte du lien du GIF suit la langue du message : « See the animated demo » en anglais.

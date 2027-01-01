@@ -2172,7 +2172,8 @@
     "window_model": "Modello di finestra o porta",
     "same_height": "Stessa altezza del disegno di una scheda con porta",
     "power_toggle": "Un solo pulsante acceso / spento",
-    "show_power_buttons": "Mostra i pulsanti acceso / spento"
+    "show_power_buttons": "Mostra i pulsanti acceso / spento",
+    "show_door_alert": "Mostra l'avviso rosso «Sportello aperto»"
   },
   "light": {
     "white_warm": "Bianco caldo",
@@ -4043,8 +4044,11 @@
     "model_sliding_door": "Porta scorrevole",
     "model_front_door": "Porta d'ingresso",
     "model_service_door": "Porta di servizio",
+    "model_interior_door": "Porta interna",
+    "model_wooden_door": "Porta in legno",
     "model_window": "Finestra",
     "model_double_window": "Finestra a due ante",
+    "model_wooden_double_window": "Finestra in legno a due ante",
     "model_roof_window": "Finestra da tetto",
     "closed": "Chiusa",
     "open": "Aperta",

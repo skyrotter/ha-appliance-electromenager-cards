@@ -9,6 +9,7 @@ ApplianceCardBase.prototype._lcdText = function (m) {
     if(m.status==="off")return "OFF";
     if(m.status==="error")return "ERR";
     if(m.status==="attention")return "!";
+    if(m.ending)return "END";
     if(m.status==="finished")return "DONE";
     if(m.status==="paused")return "PAUS";
     if(m.status==="idle")return m.boschDwRaw==="delayedstart"?"WAIT":m.boschDwRaw==="aborting"?"STOP":"RDY";
@@ -144,7 +145,8 @@ ApplianceCardBase.prototype._lcdText = function (m) {
     return fmtClock(hass, new Date());
   }
   if (m.wm && !(active && m.remaining > 0)) return m.wm.lcd;
-  if (m.status === "finished") return "END";
+  if (m.status === "finished" || m.ending) return "END";
+  if (m.status === "paused") return "PAUSE";
   if (!active) return "OFF";
   if (m.remaining != null && m.remaining > 0) return lcdDuration(m.remaining);
   return { wash: "WASH", rinse: "RINSE", spin: "SPIN", dry: "DRY", cool: "COOL", heat: "HEAT" }[m.phase] || "RUN";

@@ -2172,7 +2172,8 @@
     "window_model": "Raam- of deurmodel",
     "same_height": "Zelfde tekeninghoogte als een kaart met deur",
     "power_toggle": "Eén aan/uit-knop",
-    "show_power_buttons": "Aan/uit-knoppen tonen"
+    "show_power_buttons": "Aan/uit-knoppen tonen",
+    "show_door_alert": "Rode waarschuwing ‘Deur open’ tonen"
   },
   "light": {
     "white_warm": "Warmwit",
@@ -4071,8 +4072,11 @@
     "model_sliding_door": "Schuifdeur",
     "model_front_door": "Voordeur",
     "model_service_door": "Dienstdeur",
+    "model_interior_door": "Binnendeur",
+    "model_wooden_door": "Houten deur",
     "model_window": "Raam",
     "model_double_window": "Raam met twee vleugels",
+    "model_wooden_double_window": "Houten raam met twee vleugels",
     "model_roof_window": "Dakraam",
     "closed": "Dicht",
     "open": "Open",
