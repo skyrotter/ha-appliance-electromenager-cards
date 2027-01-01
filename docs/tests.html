@@ -6892,6 +6892,30 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// SONOFF SenseGuard SNZB-09P exact passive alarm type, not actuation
+{
+ for(const compact of [true,false]){
+  const model='sonoff_6979033600829',cfg={model,compact,entity:'sensor.alarm_type',buttons:['button.trigger'],show_start:true};
+  const c=card('siren',cfg,[],'en'),q=s=>c.sr.querySelector(s);
+  const ed=document.createElement('appliance-siren-card-editor');ed.hass=hassOf([],'en');ed.setConfig(cfg);
+  const schema=ed.querySelector('ha-form').schema;
+  ok('SNZB-09P editor',schema.find(x=>x.name==='model').selector.select.options.some(o=>o.value===model)&&schema.find(x=>x.name==='entity').selector.entity.domain==='sensor'&&!schema.some(x=>x.name==='buttons'));
+  for(const st of ['none','manual','scene','unknown','unavailable','on','off','manual']){
+   const h=hassOf([mk(cfg.entity,st),mk('switch.siren','on')],'en');c.el.hass=h;
+   c.el._press('start');c.el._press('0');
+   ok('SNZB-09P passive '+st,!h.calls.length&&!q('button')&&q('svg').dataset.view==='front');
+   ok('SNZB-09P alarm type '+st,q('output').dataset.state===(['on','off'].includes(st)?'unknown':st)&&q('output').classList.contains('active')===['manual','scene'].includes(st));
+  }
+  c.el.hass=hassOf([mk(cfg.entity,'scene',{assumed_state:true})],'en');ok('SNZB-09P no assumed alarm',q('output').dataset.state==='unknown');
+  c.el.setConfig({...cfg,entity:'switch.siren'});c.el.hass=hassOf([mk('switch.siren','on')],'en');ok('SNZB-09P reject command',q('output').dataset.state==='unavailable');
+  c.el.remove();
+ }
+
+
+}
+// Exact siren monitor never accepts actuator config or direct actions.
+{const c=card('siren',{model:'sonoff_6979033600829',entity:'sensor.alarm',buttons:['button.test'],show_start:true,extra_controls:['switch.bad'],tap_action:{action:'toggle'}},[mk('sensor.alarm','scene'),mk('switch.bad','on')],'en');
+c.el._press('start');c.el._press('0');c.el._press('stop');ok('SenseGuard explicit alarm type only; all hidden commands rejected',c.sr.querySelector('output').dataset.state==='scene'&&!c.sr.querySelector('button')&&!c.h.calls.length&&!c.el._c.extra_controls&&!c.el._c.tap_action&&!c.el._c.buttons);c.el.remove();}
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;
