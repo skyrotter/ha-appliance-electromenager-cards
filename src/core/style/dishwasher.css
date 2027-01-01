@@ -28,3 +28,12 @@
 .door-open .dw-f { transform: scaleY(0); transition: transform .4s ease-in; } .door-open .dw-b { transform: none; opacity: 1; transition: transform .3s ease-out .4s, opacity 0s .4s; }
 .dw-s { transform-origin: 36px 119.5px; } .dw-f.dw-s { transform: skewY(-5deg) scaleY(1) skewY(5deg); }
 .dw-b.dw-s, .door-open .dw-f.dw-s { transform: skewY(-5deg) scaleY(0) skewY(5deg); } .door-open .dw-b.dw-s { transform: skewY(-5deg) scaleY(1) skewY(5deg); }
+
+/* Exact Miele closed front: symbolic operation badge, never simulated wash-arm/heat/AutoDos. */
+.miele-dw[data-operation="in_use"][data-fault="false"]:not([data-door="open"]) .miele-dw-dot{fill:#6ee4dc;animation:ac-pulse 2s ease-in-out infinite}
+.miele-dw[data-operation="program_ended"] .miele-dw-dot{fill:#7dbf83}
+.miele-dw[data-operation="unknown"] .miele-dw-dot,.miele-dw[data-door="open"] .miele-dw-dot{fill:#e4b361}
+.miele-dw[data-door="open"] .miele-dw-door{opacity:1}
+.miele-dw[data-fault="true"] .miele-dw-dot{fill:#eb6f63;animation:none}
+.miele-dw[data-operation="unavailable"] .miele-dw-dot{opacity:.42}
+.no-anim .miele-dw-dot{animation:none!important}@media(prefers-reduced-motion:reduce){.wrap:not(.force-anim) .miele-dw-dot{animation:none!important}}

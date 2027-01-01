@@ -122,6 +122,23 @@ ApplianceCardBase.prototype._compute = function () {
     if (t.length) m.tempVal = Math.max(...t);
   }
 
+  if(kind==="dishwasher"&&mieleDwModel(c)){
+    const manual=this._cfgIn||c,op=mieleDwState(manual.entity,S(manual.entity));
+    m.mieleDw=op; m.main=S(manual.entity);
+    const door=mieleDwBinary(manual.door,S(manual.door),"door"), fault=mieleDwBinary(manual.miele_failure,S(manual.miele_failure),"problem")==="on"||op==="failure";
+    m.mieleDoor=door==="on"?"open":door==="off"?"closed":door;
+    m.mieleFault=fault;
+    const rawPhase=mieleDwEnum(manual.phase,S(manual.phase));
+    m.mielePhase=op==="in_use"&&!fault?({pre_dishwash:"prewash",main_dishwash:"wash",rinse:"rinse",interim_rinse:"rinse",final_rinse:"rinse",drying:"dry",reactivating:"reactivating",finished:"finished",not_running:"none"})[rawPhase]||"unknown":"none";
+    if(op==="in_use"&&!fault&&!["unknown","none"].includes(m.mielePhase))m.phaseText=stateText(hass,S(manual.phase));
+    m.status=fault?"error":({off:"off",on:"idle",programmed:"idle",waiting_to_start:"delayed",in_use:"running",pause:"paused",program_ended:"finished",program_interrupted:"paused",idle:"idle",rinse_hold:"paused",service:"idle",autocleaning:"idle"})[op]||"unavailable";
+    // Actual operation enum is authoritative, and stale program or watts never start the illustration.
+    if(m.mieleDoor==="open")m.alerts.push("door_open");if(fault)m.alerts.push("error");
+    const remaining=S(manual.remaining);
+    if(op!=="in_use"||fault||domainOf(manual.remaining)!=="sensor"||remaining?.attributes?.device_class!=="duration"||remaining?.attributes?.unit_of_measurement!=="min"||!/^\d+(?:\.\d+)?$/.test(String(remaining?.state??"")))m.remaining=null;
+    m.door=null;m.program=null;m.progress=null;
+    return m;
+  }
   const ref = main || sw;
   const mainIds = ["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1", "zone_2", "zone_3", "zone_4", "zone_5", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5"].map((k) => c[k]).filter(Boolean)
     .concat(kind === "air_fryer" ? basketList(c).map((b) => b.entity) : [])

@@ -1251,8 +1251,30 @@ const pcTowerSvg = () => `
 <ellipse cx="60" cy="110.5" rx="24" ry="2.4" fill="url(#ID-shadow)"/>
 <g transform="translate(60 110) scale(1.3) translate(-100 -110)">${PC_TOWER}</g>`;
 
+// Miele G7000 exact OEM material identities. Panel-ready products have customer cabinetry,
+// not an exposed OEM steel/black door. The separated report badge is not a physical display.
+const MIELE_DW=Object.freeze({
+ miele_g7410_sc_bw:{label:"Miele G 7410 SC AutoDos · Brilliant White",material:11870240,w:598,h:845,finish:"brilliant_white",panel:"white_fascia",front:"freestanding",handle:"recess"},
+ miele_g7410_sc_clst:{label:"Miele G 7410 SC AutoDos · CleanSteel",material:11870250,w:598,h:845,finish:"cleansteel",panel:"black_fascia",front:"freestanding",handle:"recess"},
+ miele_g7196_scvi_sf:{label:"Miele G 7196 SCVi SF AutoDos · Clean Touch Steel",material:12496710,w:598,h:855,finish:"clean_touch_steel",panel:"hidden_steel",front:"prefinished",handle:"pureline"},
+ miele_g7596_scvi:{label:"Miele G 7596 SCVi · Panel-ready",material:11388280,w:598,h:855,finish:"customer_cabinet",panel:"hidden_black",front:"panel_ready",handle:"none"},
+ miele_g7771_scvi_gala:{label:"Miele G 7771 SCVi AD 125 Gala Ed. · Panel-ready",material:12472510,w:598,h:805,finish:"customer_cabinet",panel:"hidden_obsidian",front:"panel_ready",handle:"cabinet"},
+ miele_g7695_scvi_xxl:{label:"Miele G 7695 SCVi XXL AutoDos K2O · Panel-ready",material:11886930,w:598,h:845,finish:"customer_cabinet",panel:"hidden_cleansteel_obsidian",front:"panel_ready",handle:"none"},
+ miele_g7966_scvi_xxl:{label:"Miele G 7966 SCVi XXL AutoDos · Panel-ready",material:11388300,w:598,h:855,finish:"customer_cabinet",panel:"hidden_mtouch",front:"panel_ready",handle:"none"},
+ miele_g7658_scvi_xxl:{label:"Miele G 7658 SCVi XXL AutoDos · Panel-ready",material:12912190,w:598,h:845,finish:"customer_cabinet",panel:"hidden_obsidian",front:"panel_ready",handle:"cabinet"}
+});
+const mieleDwModel=c=>Object.hasOwn(MIELE_DW,c?.model)?MIELE_DW[c.model]:null;
+const mieleDwState=(id,e)=>!id?"unmapped":!e||e.state==="unavailable"?"unavailable":domainOf(id)!=="sensor"||e.attributes?.device_class!=="enum"?"unknown":String(e.state)==="not_connected"?"unavailable":["off","on","programmed","waiting_to_start","in_use","pause","program_ended","failure","program_interrupted","idle","rinse_hold","service","autocleaning"].includes(String(e.state))?String(e.state):"unknown";
+const mieleDwEnum=(id,e)=>domainOf(id)==="sensor"&&e?.attributes?.device_class==="enum"?String(e.state):"unknown";
+const mieleDwBinary=(id,e,cls)=>!id?"unmapped":!e||e.state==="unavailable"?"unavailable":domainOf(id)!=="binary_sensor"||e.attributes?.device_class!==cls?"unknown":["on","off"].includes(e.state)?e.state:"unknown";
+const mieleDwView=(c,m)=>{
+ const h=117,w=h*m.w/m.h,x=60-w/2,y=5,cab=m.front==="panel_ready",white=m.finish==="brilliant_white",fill=cab?"url(#ID-miel-cab)":white?"url(#ID-miel-white)":"url(#ID-miel-steel)",free=m.front==="freestanding";
+ const fascia=free?`<rect x="${x+1}" y="${y+4}" width="${w-2}" height="17" fill="${fill}"/><rect x="${x+7}" y="${y+9}" width="${w-14}" height="9" rx=".45" fill="${white?'#d3d6d3':'#252829'}" stroke="#747a7f" stroke-width=".35"/><rect x="52" y="${y+10.5}" width="16" height="5.6" fill="#171b20"/><path d="M${x+10} ${y+13}h18M${60+11} ${y+13}h18" stroke="${white?'#8d9394':'#a5a9a9'}" stroke-width=".65" stroke-dasharray="1.1 2"/><text x="${x+w-12}" y="${y+19.5}" fill="#565c62" font-size="2.6" text-anchor="middle">Miele</text><path d="M${x+9} ${y+6}h${w-18}" stroke="#757b80" stroke-width="1.5"/><path d="M${x} ${y+22}h${w}" stroke="#6d7276" stroke-width=".5"/>`:"";
+ const handle=m.handle==="pureline"?`<rect x="${x+4}" y="${y+11}" width="${w-8}" height="5.4" rx=".4" fill="url(#ID-miel-steel)" stroke="#6c7278" stroke-width=".45"/><path d="M${x+4} ${y+15.7}h${w-8}" stroke="#70767b" stroke-width=".75"/>`:m.handle==="cabinet"?`<path d="M${x+14} ${y+12}v5h${w-28}v-5" fill="none" stroke="#808589" stroke-width="2.8" stroke-linejoin="round"/>`:"";
+ return `<defs>${DEFS}<linearGradient id="ID-miel-white"><stop stop-color="#d7d9d7"/><stop offset=".55" stop-color="#f5f6f4"/><stop offset="1" stop-color="#dfe1df"/></linearGradient><linearGradient id="ID-miel-steel"><stop stop-color="#90969a"/><stop offset=".62" stop-color="#d2d5d5"/><stop offset="1" stop-color="#969da0"/></linearGradient><linearGradient id="ID-miel-cab"><stop stop-color="#bdb7ad"/><stop offset=".55" stop-color="#d0c8bd"/><stop offset="1" stop-color="#b8b1a6"/></linearGradient></defs><g class="miele-dw" data-model="${c.model}" data-material="${m.material}" data-view="front" data-finish="${m.finish}" data-panel="${m.panel}" data-front="${m.front}" data-handle="${m.handle}" data-width="${m.w}" data-height="${m.h}" data-operation="unmapped" data-phase="none" data-door="unmapped" data-fault="false"><ellipse cx="60" cy="124" rx="47" ry="3.5" fill="url(#ID-shadow)"/><rect class="miele-dw-chassis" x="${x}" y="${y}" width="${w}" height="${h}" rx=".3" fill="${fill}" stroke="#686e70" stroke-width=".45"/><rect x="${x+1}" y="${y+1}" width="${w-2}" height="${h-10}" rx=".4" fill="${fill}" stroke="#a0a19e" stroke-width=".4"/>${free?`<path d="M${x} ${y+3}h${w}" stroke="#878d91" stroke-width=".8"/>`:""}${fascia}${handle}<rect x="${x}" y="${y+h-10}" width="${w}" height="10" fill="${cab?'#605a54':m.front==='prefinished'?'#20242a':fill}"/><path d="M${x} ${y+h-10}h${w}" stroke="#53595e" stroke-width=".65"/><g class="miele-dw-badge" transform="translate(60 126)"><rect x="-20" y="0" width="40" height="11" rx="2" fill="#15191e" stroke="#6e777c" stroke-width=".5"/><circle class="miele-dw-dot" cx="-15" cy="5.5" r="1.6" fill="#777d82"/><g transform="translate(1 5.5) scale(.52)"><text class="lcd" text-anchor="middle" dominant-baseline="central" fill="#e0e6eb">--</text></g><path class="miele-dw-door" d="M13 2.5v6h3v-6z" fill="none" stroke="#ffcf89" stroke-width=".7" opacity="0"/></g></g>`;
+};
 /* Porte rabattable (#1085) : dw-f = porte fermée (façade autour de la fenêtre), dw-b = porte ouverte à plat devant la cuve. */
-SVG.dishwasher = () => `
+SVG.dishwasher = c => mieleDwModel(c)?mieleDwView(c,mieleDwModel(c)):`
 <defs>${DEFS}<clipPath id="ID-win"><rect x="22" y="38" width="76" height="76" rx="4"/></clipPath>
 <clipPath id="ID-dwd"><path clip-rule="evenodd" d="M13 23H107V118H13ZM26 38H94a4 4 0 0 1 4 4V110a4 4 0 0 1 -4 4H26a4 4 0 0 1 -4 -4V42a4 4 0 0 1 4 -4Z"/></clipPath>
 <linearGradient id="ID-tub" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b646d"/><stop offset="1" stop-color="#2c3238"/></linearGradient></defs>
@@ -1355,7 +1377,7 @@ ${sideBody(`
   </g>
 `, { face: "#ID-inox", edge: "#9aa2ab", sideExtra: '<polygon points="6,114 36,121 36,128 6,121" fill="#2b3036"/>', faceExtra: '<polygon points="36,121 104,114 104,121 36,128" fill="#2b3036"/>' + door })}`;
 };
-SVG.dishwasher = (c) => (c && c.view === "side" ? DISHWASHER_SIDE() : DISHWASHER_FRONT(c));
+SVG.dishwasher = (c) => (mieleDwModel(c) ? DISHWASHER_FRONT(c) : c && c.view === "side" ? DISHWASHER_SIDE() : DISHWASHER_FRONT(c));
 
 /* Pompe doseuse péristaltique (pH+ / pH-) : boîtier bleu, tête transparente, rotor à galets qui tourne, tuyau beige, raccords noirs */
 SVG.dosing_pump = () => `
@@ -7895,7 +7917,7 @@ class ApplianceCardBase extends HTMLElement {
 
   _ids() {
     const c = this._config;
-    return ["entity", "error", "delayed_end", "remote_start", "notification", "status_2", "temperature_2", "target_temperature_2", "remaining_2", "power", "power_factor", "current", "voltage", "power_solar", "energy_solar", "energy", "cost", "remaining", "progress", "program", "phase", "door", "switch",
+    return ["entity", "error", "miele_failure", "delayed_end", "remote_start", "notification", "status_2", "temperature_2", "target_temperature_2", "remaining_2", "power", "power_factor", "current", "voltage", "power_solar", "energy_solar", "energy", "cost", "remaining", "progress", "program", "phase", "door", "switch",
       "switch_low", "switch_high", "direction", "pressure", "runtime_total", "switch_ph_plus", "switch_ph_minus", "switch_electrolysis", "switch_heat_pump", "switch_shower", "presence", "entity_focus", "entity_activity", "entity_presence", "low_water", "water_level", "steam", "incline", "power_level", "pellet_level", "ph", "orp", "dose_interval", "dose_timer", "dose_volume", "dose_time", "pressure", "tds", "salt", "chlorine", "runtime", "usage_time", "speed", "bed_temperature", "humidity", "light", "keg_level", "pouring", "battery_level", "zone2_temperature", "zone_1", "zone_2", "zone_3", "zone_4", "zone_5", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5", "compartment_1", "compartment_2", "compartment_3", "compartment_4", "mode", "window", "temperature", "target_temperature", "freezer_temperature", "flex_temperature", "freezer_door", "target_humidity", "tank_full", "fan_speed", "clean_water", "dirty_water", "hot_water_level", "hot_water_volume", "outlet_temperature", "pm25", "filter",
       // autres entités lues à l'affichage (tuiles de séance, projecteur, encres, message d'imprimante, compteur, boutons, soleil, prix du kWh)
       "cadence", "distance", "heart_rate", "calories", "lamp_hours", "picture_mode", "screen_switch", "ink_black", "ink_cyan", "ink_magenta", "ink_yellow", "ink_color",
@@ -8344,6 +8366,7 @@ class ApplianceCardBase extends HTMLElement {
     // sans horodatage (état simulé), repli sur l'état et les attributs affichés. La tranche de 30 s garde à jour les textes horaires.
     const ATTRS = ["temperature", "current_temperature", "current_humidity", "humidity", "action", "mode", "percentage", "volume_level", "is_volume_muted", "media_title",
       "hvac_action", "preset_mode", "source", "app_name", "sound_mode", "current_position", "direction", "oscillating", "brightness", "rgb_color", "effect", "status"];
+    if(this._kind==="dishwasher"&&mieleDwModel(this._config))ATTRS.push("device_class","unit_of_measurement");
     const key = this._ids().map((i) => {
       const s = hass.states[i];
       if (!s) return "x";
@@ -8824,6 +8847,23 @@ ApplianceCardBase.prototype._compute = function () {
     if (t.length) m.tempVal = Math.max(...t);
   }
 
+  if(kind==="dishwasher"&&mieleDwModel(c)){
+    const manual=this._cfgIn||c,op=mieleDwState(manual.entity,S(manual.entity));
+    m.mieleDw=op; m.main=S(manual.entity);
+    const door=mieleDwBinary(manual.door,S(manual.door),"door"), fault=mieleDwBinary(manual.miele_failure,S(manual.miele_failure),"problem")==="on"||op==="failure";
+    m.mieleDoor=door==="on"?"open":door==="off"?"closed":door;
+    m.mieleFault=fault;
+    const rawPhase=mieleDwEnum(manual.phase,S(manual.phase));
+    m.mielePhase=op==="in_use"&&!fault?({pre_dishwash:"prewash",main_dishwash:"wash",rinse:"rinse",interim_rinse:"rinse",final_rinse:"rinse",drying:"dry",reactivating:"reactivating",finished:"finished",not_running:"none"})[rawPhase]||"unknown":"none";
+    if(op==="in_use"&&!fault&&!["unknown","none"].includes(m.mielePhase))m.phaseText=stateText(hass,S(manual.phase));
+    m.status=fault?"error":({off:"off",on:"idle",programmed:"idle",waiting_to_start:"delayed",in_use:"running",pause:"paused",program_ended:"finished",program_interrupted:"paused",idle:"idle",rinse_hold:"paused",service:"idle",autocleaning:"idle"})[op]||"unavailable";
+    // Actual operation enum is authoritative, and stale program or watts never start the illustration.
+    if(m.mieleDoor==="open")m.alerts.push("door_open");if(fault)m.alerts.push("error");
+    const remaining=S(manual.remaining);
+    if(op!=="in_use"||fault||domainOf(manual.remaining)!=="sensor"||remaining?.attributes?.device_class!=="duration"||remaining?.attributes?.unit_of_measurement!=="min"||!/^\d+(?:\.\d+)?$/.test(String(remaining?.state??"")))m.remaining=null;
+    m.door=null;m.program=null;m.progress=null;
+    return m;
+  }
   const ref = main || sw;
   const mainIds = ["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1", "zone_2", "zone_3", "zone_4", "zone_5", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5"].map((k) => c[k]).filter(Boolean)
     .concat(kind === "air_fryer" ? basketList(c).map((b) => b.entity) : [])
@@ -9639,6 +9679,7 @@ ApplianceCardBase.prototype._lcdText = function (m) {
   // lcd_value : « current » affiche la température actuelle plutôt que la consigne (radiateur, sèche-serviettes, clim)
   const lcdT = () => (c.lcd_value === "current" ? m.tempVal ?? m.targetVal : m.targetVal ?? m.tempVal);
   const active = ["screen_open", "screen_opening", "screen_closing", "lift_down", "lift_lowering", "lift_raising", "lift_partial", "iron_heating", "iron_ready", "steaming", "grilling", "grill_ready", "fryer_heating", "fryer_ready", "running", "heating", "preheating", "cooling", "ignition", "filtering", "dosing", "in_use", "printing", "scanning", "producing", "low", "speed1", "speed2", "cooking", "brewing", "keep_warm", "screen_on", "online", "ac_dry", "ac_fan", "defrost", "pouring", "playing", "muted", "fan_1", "fan_2", "fan_3", "charging", "drying", "boiling", "toasting", "powered", "lit", "wv_cleaning", "wv_selfclean", "wv_drying", "ps_gaming", "mixing", "turbo", "self_test"].includes(m.status);
+  if(m.mieleDw){if(m.mieleFault)return "ERR";if(m.mieleDw==="in_use")return ({prewash:"PRE",wash:"WASH",rinse:"RINSE",dry:"DRY",reactivating:"REACT",finished:"END",none:"RUN",unknown:"RUN"})[m.mielePhase]||"RUN";return ({off:"OFF",on:"READY",programmed:"SET",waiting_to_start:"WAIT",pause:"PAUSE",program_ended:"END",program_interrupted:"STOP",idle:"IDLE",rinse_hold:"HOLD",service:"SERVICE",autocleaning:"CLEAN",unknown:"?",unavailable:"--",unmapped:"--"})[m.mieleDw]||"--";}
   if (m.air) return m.air.lcd;
   if (m.status === "unavailable") return "- - -";
   if (m.kit) return this._lgKitchenLcd(m);
@@ -10465,6 +10506,7 @@ ApplianceCardBase.prototype._render = function (m) {
     this._tvPrev = m.status;
   }
   const sr = this.shadowRoot;
+  const md=sr.querySelector(".miele-dw");if(md){md.dataset.operation=m.mieleDw;md.dataset.phase=m.mielePhase;md.dataset.door=m.mieleDoor;md.dataset.fault=String(m.mieleFault);}
   const lcdEl = sr.querySelector(".lcd");
   if (lcdEl) lcdEl.textContent = this._lcdText(m);
   const lg = this._lg && !this._lgWaits; // an LG drawing (src/lazy/lg) is on the card
@@ -10694,6 +10736,7 @@ ApplianceCardBase.prototype._render = function (m) {
   if (m.xbMedia === "paused" || (m.xbMedia && m.status === "screen_on")) statusTxt = tr(hass, m.xbMedia);
   if (m.wm || m.wmText) statusTxt = m.wm && m.wm.txt ? tr(hass, m.wm.txt) : m.wmText || stateText(hass, m.main); // LG ThinQ washer
   if (m.kitExtra) statusTxt += ` · ${m.kitExtra}`;
+  if(m.mieleDw)statusTxt=m.mieleFault?tr(hass,"error"):m.mieleDw==="unknown"?tr(hass,"unknown"):m.status==="unavailable"?tr(hass,"unavailable"):stateText(hass,m.main);
   if (m.phaseText) statusTxt = m.phaseText; // capteur de phase (#1076) : son nom exact
   if (m.offline && !m.phaseText) statusTxt = tr(hass, "printer_offline");
   // state_labels : texte perso par état (clé = état calculé, ou phase du cycle), prioritaire sur la traduction
@@ -10789,7 +10832,7 @@ ApplianceCardBase.prototype._render = function (m) {
       ${under}`;
   }
 
-  const swId = c.switch || (kind === "dehumidifier" && domainOf(c.entity) === "humidifier" ? c.entity : null)
+  const swId = m.mieleDw ? null : c.switch || (kind === "dehumidifier" && domainOf(c.entity) === "humidifier" ? c.entity : null)
     || (kind === "garland" && domainOf(c.entity) === "light" ? c.entity : null);
   this._sw = null;
   // multiprise sans switch global : le bouton marche / arrêt pilote toutes les prises (une allumée → tout couper, sinon tout allumer)
@@ -11621,13 +11664,13 @@ const lgKitchenForm = (kind) => {
   if (!LG_KITCHEN[kind]) return [];
   const used = Object.values(LG_KITCHEN[kind]).flat(), ent = (name, domain, more) => ({ name, selector: { entity: { ...(domain ? { domain } : {}), ...more } } });
   return [
-    ...(kind === "microwave" ? [] : [{ name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: tr(null, "printer_drawing") }, ...lgKitchenModels(kind)] } } }]),
+    ...(kind === "microwave" ? [] : [{ name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: tr(null, "printer_drawing") }, ...lgKitchenModels(kind), ...(kind==="dishwasher"?Object.entries(MIELE_DW).map(([value,m])=>({value,label:m.label})):[])] } } }]),
     ...(kind === "fridge" || used.length < 2 ? [] : [{ name: "finish", selector: { select: { mode: "dropdown", options: LG_K_FINISH.filter((o) => used.includes(o.value)).map((o) => (kind === "oven" && o.value === "black" ? { ...o, label: "Inox noir / Black Stainless Steel" } : o)) } } }]),
     ...(kind === "beer_tap" ? [ent("program", ["sensor", "select", "input_select"])] : []),
     ...(["microwave", "wine_cooler"].includes(kind) ? [ent("light", ["light", "number", "select", "switch", "binary_sensor"])] : []), ...(kind === "microwave" ? [ent("fan_speed", ["fan", "number", "select", "sensor"])] : []),
     ...(kind === "hob" ? [ent("zone_5", ["sensor", "number", "select", "input_number"]), ...[1, 2, 3, 4, 5].map((i) => ent(`zone_state_${i}`, "sensor"))] : []),
     ...(["fridge", "chest_freezer"].includes(kind) ? [1, 2, 3, 4].map((i) => ent(`compartment_${i}`, ["sensor", "select"])) : []),
-    ent("lamps", null, { multiple: true }), ...(["hob", "range_hood", "beer_tap"].includes(kind) ? [] : [ent("notification", "event")]), ...(kind === "dishwasher" ? [ent("error", ["event", "sensor"]), ent("delayed_end", "sensor")] : []), ...(["dishwasher", "oven", "hob"].includes(kind) ? [ent("remote_start", "binary_sensor")] : []),
+    ent("lamps", null, { multiple: true }), ...(["hob", "range_hood", "beer_tap"].includes(kind) ? [] : [ent("notification", "event")]), ...(kind === "dishwasher" ? [ent("error", ["event", "sensor"]), ent("delayed_end", "sensor"), {...ent("miele_failure","binary_sensor"),label:tr(null,"error")}] : []), ...(["dishwasher", "oven", "hob"].includes(kind) ? [ent("remote_start", "binary_sensor")] : []),
   ];
 };
 // LG air conditioners (src/lazy/lg/4_air.js) and the entities only these drawings read (lg-air.js)
@@ -12620,6 +12663,13 @@ margin-top: 1.5px !important;
 .door-open .dw-f { transform: scaleY(0); transition: transform .4s ease-in; } .door-open .dw-b { transform: none; opacity: 1; transition: transform .3s ease-out .4s, opacity 0s .4s; }
 .dw-s { transform-origin: 36px 119.5px; } .dw-f.dw-s { transform: skewY(-5deg) scaleY(1) skewY(5deg); }
 .dw-b.dw-s, .door-open .dw-f.dw-s { transform: skewY(-5deg) scaleY(0) skewY(5deg); } .door-open .dw-b.dw-s { transform: skewY(-5deg) scaleY(1) skewY(5deg); }
+.miele-dw[data-operation="in_use"][data-fault="false"]:not([data-door="open"]) .miele-dw-dot{fill:#6ee4dc;animation:ac-pulse 2s ease-in-out infinite}
+.miele-dw[data-operation="program_ended"] .miele-dw-dot{fill:#7dbf83}
+.miele-dw[data-operation="unknown"] .miele-dw-dot,.miele-dw[data-door="open"] .miele-dw-dot{fill:#e4b361}
+.miele-dw[data-door="open"] .miele-dw-door{opacity:1}
+.miele-dw[data-fault="true"] .miele-dw-dot{fill:#eb6f63;animation:none}
+.miele-dw[data-operation="unavailable"] .miele-dw-dot{opacity:.42}
+.no-anim .miele-dw-dot{animation:none!important}@media(prefers-reduced-motion:reduce){.wrap:not(.force-anim) .miele-dw-dot{animation:none!important}}
 .needle { transition: transform 1s ease; }
 .gauge-txt { font: 700 5px system-ui, sans-serif; fill: #4b545e; }
 .hw-out { font: 700 5.4px system-ui, sans-serif; fill: #c62828; }
