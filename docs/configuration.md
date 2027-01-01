@@ -295,7 +295,7 @@ Without a device, the editor shows all the fields as before.
 | Pet feeder, fountain, litter box, food recycler, laser engraver, perfume diffuser | status, levels, errors, consumables |
 | Other appliances of the common list | power, energy, cost, temperature, humidity, battery… when the card has the option |
 
-The page of each card lists the options it fills. The option does not exist on the cards that are not about one device: [weather](cards/weather.md), [solar house](cards/solar-house.md), [energy monitor](cards/energy-monitor.md), [kitchen timer](cards/kitchen-timer.md), [waste bin](cards/poubelle.md), and on the [alarm keypad](cards/alarm-keypad.md), where choosing a device must not arm or disarm anything. [Tesla](cards/tesla.md), [toothbrush](cards/toothbrush.md), [anemometer](cards/anemometer.md) and [gateway](cards/gateway.md) have their own way of finding the entities.
+The page of each card lists the options it fills. The option does not exist on the cards that are not about one device: [weather](cards/weather.md), [solar house](cards/solar-house.md), [energy monitor](cards/energy-monitor.md), [kitchen timer](cards/kitchen-timer.md), [waste bin](cards/poubelle.md), and on the [alarm keypad](cards/alarm-keypad.md), where choosing a device must not arm or disarm anything. The [blood pressure monitor](cards/blood-pressure.md) does not have it yet. [Tesla](cards/tesla.md), [toothbrush](cards/toothbrush.md), [anemometer](cards/anemometer.md) and [gateway](cards/gateway.md) have their own way of finding the entities.
 
 ## Several appliances of the same kind
 

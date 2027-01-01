@@ -768,6 +768,15 @@ entity_weight_goal: sensor.withings_weight_goal
 height: 178
 ```
 
+**Tensiomètre** (`custom:appliance-blood-pressure-card`) : dernière mesure sur l'écran de l'appareil, en trois illustrations (`style`) : `photo` (Checkme BP2 Connect, par défaut), `cuff` (brassard tout-en-un dessiné) ou `classic` (tensiomètre avec brassard séparé), les dessins en `finish: black` ou `white`. Le brassard gonfle à chaque nouvelle mesure, la couleur suit la classification ESH ou AHA (`guideline`), une courbe montre les 30 derniers jours et la dernière mesure reste affichée quand l'appareil est éteint. Toutes les options sont dans la [fiche](cards/blood-pressure.md).
+
+```yaml
+type: custom:appliance-blood-pressure-card
+entity_systolic: sensor.bp2_systolic
+entity_diastolic: sensor.bp2_diastolic
+entity_pulse: sensor.bp2_pulse
+```
+
 **Brosse à dents électrique** (`custom:appliance-toothbrush-card`) : brosse dessinée (SVG) posée sur son socle de charge, pour l'intégration **Oral-B**. Pendant le brossage, l'écran montre les secteurs de la bouche (faits en vert, celui en cours clignote) et la progression vers l'objectif (`target_seconds`, 2 min) ; la bague lumineuse prend la couleur de la pression (vert : bonne, rouge : trop forte, blanc : trop faible) et la tête vibre. En charge : batterie avec éclair et socle éclairé en bleu. Au repos : batterie en grand et durée du dernier brossage. Il suffit de choisir l'appareil (`device`) : les autres entités sont trouvées seules. Voir [toothbrush.md](cards/toothbrush.md).
 
 ```yaml
