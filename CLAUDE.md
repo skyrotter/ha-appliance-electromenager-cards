@@ -20,6 +20,14 @@ Toute nouvelle carte (ou nouveau type d'appareil) doit être ajoutée :
 - au tableau « The cards » du `README.md` (et à ses traductions) ;
 - avec sa fiche dans `docs/cards/`.
 
+## Nouvelles options
+
+Toute nouvelle option d'une carte doit avoir :
+- son champ dans l'éditeur visuel ;
+- son libellé dans les 20 fichiers de `src/i18n/` ;
+- sa ligne dans la fiche de la carte (`docs/cards/`) ;
+- un test dans `docs/tests.html`, à côté des tests de la même carte.
+
 ## Travailler avec le mainteneur
 
 - Répondre en français, tutoiement, court, sans récapitulatif final.
@@ -38,7 +46,11 @@ Toute nouvelle carte (ou nouveau type d'appareil) doit être ajoutée :
 
 - Toujours : `node build.js --check`, `node tests/i18n.cjs`, `node tests/portuguese.cjs`.
 - La suite complète de `docs/tests.html` est longue : lancer ici seulement les tests de la carte modifiée et laisser la CI faire le reste.
-- « Browser DevTools timeout » dans la CI : Chrome n'a pas démarré, relancer seulement le job échoué.
+- Tests d'une seule carte : `node build.js`, puis `node tests/card.cjs <nom>` (ex. `desk-lamp`). Plusieurs noms possibles ; `--list` montre les sections trouvées sans les lancer. Certaines cartes (`camera`, `fan`) prennent environ 3 minutes : un texte plus précis va plus vite (ex. `"modèles Blink"`).
+- Sous Windows, `node build.js --check` peut signaler un fichier de `dist/` « out of date » à cause des seules fins de ligne. Lancer `node build.js` puis `git add dist` : si `git diff --cached` ne montre rien pour ce fichier, il est à jour.
+- « Browser DevTools timeout » dans la CI : Chrome n'a pas démarré, même après trois essais : relancer seulement le job échoué.
+- La CI se lance sur les PR et sur `main` : une branche poussée sans PR n'est pas contrôlée.
+- Une PR qui ne change que des `*.md` ou des images et vidéos de `docs/` saute les tests du navigateur. Sinon, compter environ 3 minutes (quatre parts en même temps).
 - Dire clairement ce qui n'a été testé qu'avec des entités simulées.
 
 ## Branches, PR et merge
@@ -51,17 +63,29 @@ Toute nouvelle carte (ou nouveau type d'appareil) doit être ajoutée :
 ## Images et GIF
 
 - Pour nos propres cartes : de préférence une photo détourée et animée, fidèle au modèle demandé, sans rectangle gris derrière. Les dessins SVG des contributeurs sont acceptés.
+- Quand l'auteur d'une demande fournit des images, les utiliser : les détourer et les animer, en séparant les parties mobiles si besoin. Ne pas les redessiner.
 - Faire un GIF de chaque nouveauté visible, dans `docs/<numéro>-<sujet>.gif`.
 - Dans les commentaires GitHub, mettre le GIF en lien, avec le SHA du merge et jamais `main` : `🎬 [Voir la démo animée](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/<SHA>/docs/<fichier>.gif)`.
+- Le texte du lien du GIF suit la langue du message : « See the animated demo » en anglais.
 
 ## Réponses aux utilisateurs
 
 - Répondre dans la langue de l'auteur.
 - Ne jamais dire qu'une nouveauté est publiée avant la release : écrire « sera dans la prochaine version ».
+- Pour l'installation, écrire « Marketplace » de Home Assistant, pas « HACS » (intégré depuis Home Assistant 2026.11). Ne citer HACS que pour les versions plus anciennes.
 
 ## Versions et releases
 
 - `src/core/version.js` se modifie seulement avec l'accord du mainteneur. Après une release, passer `main` à la version suivante, sinon le contrôle « Version bump » échoue.
 - Le mainteneur publie lui-même. Lui donner le lien prérempli `https://github.com/skyrotter/ha-appliance-electromenager-cards/releases/new?tag=vX.Y.Z&target=main&title=vX.Y.Z` et la description dans un bloc à copier.
 - Description : `## 🇬🇧 English`, puis `---`, puis `## 🇫🇷 Français`. Un titre `###` avec emoji par nouveauté, une ligne « **carte / option** · #issue, #PR, merci @auteur », puis des puces. Terminer par la signature ci-dessus.
-- Lister tout ce qui a été mergé depuis le dernier tag, et vérifier avant que `main` est vert.
+- Lister tout ce qui a été mergé depuis le dernier tag.
+- Avant de donner le lien de la release, attendre la fin de tous les jobs de la CI sur le dernier commit de `main` et vérifier qu'ils sont verts.
+
+## Posts Facebook
+
+- Montrer le texte et les images avant de finaliser. Le mainteneur publie lui-même.
+- 4 images au maximum, chacune avec un mélange de cartes. Pour une autre langue, traduire aussi le texte à l'intérieur des cartes.
+- Nombre de cartes : les types `appliance-*-card` enregistrés, sans compter `appliance-card`. Si ce nombre inclut des cartes pas encore publiées, attendre la release pour poster.
+- Dire que des cartes sur mesure sont possibles et donner le lien pour poster une demande sur GitHub.
+- Garder les fichiers dans `facebook/`, sans les commiter.

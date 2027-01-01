@@ -623,8 +623,8 @@ c=card('washer',{entity:'sensor.s',program:'select.p'},[mk('sensor.s','run'),mk(
  c=wm({switch:'switch.p'},mk('sensor.s','detecting'),mk('switch.p','off')); ok('washer LG state with the plug off: off',has(c,'st-off')&&!/wm-/.test(c.wrap.className),c.wrap.className);
  c=wm({model:'lg_series5',animations:false},mk('sensor.s','steam_softening')); ok('washer LG animations: false: nothing moves',moves(c)==='',moves(c));
  // other words are untouched, and so are dryers and dishwashers
- c=wm({},mk('sensor.s','paused')); ok('washer "paused" (not LG): idle as before',has(c,'st-idle')&&!/wm-|ph-/.test(c.wrap.className)&&c.lcd()==='OFF',c.wrap.className);
- for(const [k,v] of [['dryer','pause'],['dishwasher','pause'],['dryer','reserved'],['dishwasher','error']]){c=card(k,{entity:'sensor.s'},[mk('sensor.s',v)],'en'); ok(`${k} ${v}: idle as before`,has(c,'st-idle')&&!/wm-/.test(c.wrap.className),c.wrap.className);}
+ c=wm({},mk('sensor.s','paused')); ok('washer "paused" (not LG): paused, nothing moves (#1153)',has(c,'st-paused')&&!/wm-|ph-/.test(c.wrap.className)&&c.lcd()==='PAUSE',c.wrap.className);
+ for(const [k,v] of [['dryer','reserved'],['dishwasher','error']]){c=card(k,{entity:'sensor.s'},[mk('sensor.s',v)],'en'); ok(`${k} ${v}: idle as before`,has(c,'st-idle')&&!/wm-/.test(c.wrap.className),c.wrap.className);}
 }
 {const lg=(cfg)=>card('washer',{entity:'sensor.s',door:'binary_sensor.d',...cfg},[mk('sensor.s','running'),mk('binary_sensor.d','on')]).sr,n=(r,q)=>r.querySelectorAll(q).length;
  const a=lg({model:'lg_series5'}),b=lg({model:'lg_series5',view:'side'}),k=lg({model:'lg_series5_black'}),g=lg({});
@@ -2151,6 +2151,26 @@ c=card('garland',{entity:'light.g'},[mk('light.g','off')]); ok('garland off',has
  c=rs('open',{}); ok('roller shutter assumed, no position -> all active',!dis(c,'open')&&!dis(c,'close'));
  document.querySelectorAll('appliance-roller-shutter-card').forEach((e)=>e.remove());
 }
+// #1209 : fenêtre oscillo-battante (entity_tilt, tilt_threshold, état « tilted »)
+{const C='binary_sensor.c', A='sensor.a', win=(cfg,sts,lang='en')=>card('window',{animations:false,...cfg},Object.entries(sts).map(([id,v])=>mk(id,...[].concat(v))),lang);
+ const st=(c)=>['tilted','open','partial','closed','unavailable','opening'].filter(x=>c.sr.querySelector('ha-card').classList.contains(x)).join(), bdg=(c)=>c.sr.getElementById('shbadge').textContent, leaf=(c)=>[...c.sr.querySelectorAll('.wn-sash>g')].map(g=>g.innerHTML);
+ const S={entity_state:C,entity_tilt:A}, shut=leaf(win({entity_state:C},{[C]:'off'})), wide=leaf(win({entity_state:C},{[C]:'on'}));
+ let c=win(S,{[C]:'on',[A]:'12'}); const tip=leaf(c); ok('window tilt: badge, right leaf only, no NaN (#1209)',st(c)==='tilted'&&bdg(c)==='Tilted'&&tip[0]===shut[0]&&tip[1]!==shut[1]&&tip[1]!==wide[1]&&!/NaN|undefined/.test(tip.join()),bdg(c));
+ for(const [n,cfg,contact,tilt,want] of [['at the threshold',{},'on','2','open'],['above it',{},'on','2.1','tilted'],['negative angle',{},'on','-8','tilted'],['not calibrated (-1)',{},'on','-1','open'],['own threshold, below',{tilt_threshold:10},'on','8','open'],['own threshold, above',{tilt_threshold:10},'on','11','tilted'],['threshold 0',{tilt_threshold:0},'on','1','tilted'],['empty threshold',{tilt_threshold:''},'on','1','open'],['contact closed wins',{},'off','30','closed'],['contact unavailable',{},'unavailable','30','unavailable'],['tilt unavailable',{},'on','unavailable','open'],['tilt unknown',{},'on','unknown','open'],['binary on',{},'on','on','tilted'],['binary off',{},'on','off','open'],['text',{},'on','Gekippt','tilted'],['inverted contact',{invert:true},'off','30','tilted']]){c=win({...S,...cfg},{[C]:contact,[A]:tilt});ok(`window tilt: ${n} -> ${want} (#1209)`,st(c)===want,st(c));}
+ for(const [v,want] of [['30','tilted'],['0','closed'],['on','tilted'],['off','closed'],['open','open'],['closed','closed'],['unavailable','unavailable']]){c=win({entity_tilt:A},{[A]:v});ok(`window tilt: entity_tilt alone, ${v} -> ${want} (#1209)`,st(c)===want&&(want!=='open'||leaf(c).join()===wide.join()),st(c));}
+ c=win({entity_tilt:A},{}); ok('window tilt: missing sensor (#1209)',st(c)==='unavailable',st(c));
+ for(const k of ['entity_state','entity'])for(const [v,want] of [['tilted','tilted'],['open','open'],['closed','closed']]){c=win({[k]:A},{[A]:v});ok(`window tilt: three states in ${k}, ${v} (#1209)`,st(c)===want&&(want!=='tilted'||leaf(c).join()===tip.join()),st(c));}
+ // fenêtre motorisée : position réelle gardée, mouvement prioritaire, boutons actifs
+ const M={entity:'cover.w',entity_tilt:A}, mv=(s,p,t)=>win(M,{'cover.w':[s,{current_position:p,supported_features:15}],[A]:t});
+ c=mv('open',20,'9'); ok('window tilt: motor, position kept, buttons active (#1209)',st(c)==='tilted'&&leaf(c).join()===tip.join()&&/^20/.test(c.sr.querySelector('.tile[data-k="position"] .v').textContent)&&['open','close'].every(a=>!c.sr.querySelector(`#shctl [data-a="${a}"]`).disabled),st(c));
+ c=mv('opening',20,'9'); ok('window tilt: a movement comes first (#1209)',st(c)==='opening',st(c)); c=mv('closed',0,'9'); ok('window tilt: motor closed (#1209)',st(c)==='closed',st(c));
+ // passage d'un état à l'autre, avec et sans animation
+ c=win(S,{[C]:'off',[A]:'0'}); const up=(o,t)=>{c.el.hass=hassOf([mk(C,o),mk(A,t)],'en');}; up('on','9'); ok('window tilt: closed to tilted (#1209)',leaf(c).join()===tip.join()); up('on','0'); ok('window tilt: tilted to open (#1209)',leaf(c).join()===wide.join()); up('on','9'); up('off','0'); ok('window tilt: back to closed (#1209)',leaf(c).join()===shut.join());
+ c=win({...S,animations:true},{[C]:'off',[A]:'0'}); up('on','9'); await new Promise(r=>setTimeout(r,1300)); ok('window tilt: animation ends tilted (#1209)',leaf(c).join()===tip.join()); up('on','0'); await new Promise(r=>setTimeout(r,1700)); ok('window tilt: animation ends open (#1209)',leaf(c).join()===wide.join());
+ ok('window tilt: German and French (#1209)',bdg(win(S,{[C]:'on',[A]:'9'},'de'))==='Gekippt'&&bdg(win(S,{[C]:'on',[A]:'9'},'fr'))==='Basculée');
+ c=card('roof-window',{animations:false,...S},[mk(C,'on'),mk(A,'9')],'en'); ok('window tilt: window card only (#1209)',st(c)==='open',st(c));
+ const ed=(cfg,k='window')=>{const e=document.createElement(`appliance-${k}-card-editor`);e.setConfig(cfg);e.hass=hassOf([],'en');const f=e.querySelector('ha-form');return [f.schema.map(x=>x.name),f];};
+ const [n,f]=ed(S); ok('window tilt: editor fields (#1209)',n.includes('entity_tilt')&&n.includes('tilt_threshold')&&f.computeLabel({name:'entity_tilt'})==='Tilt sensor (angle or state)'&&f.computeLabel({name:'tilt_threshold'})==='Tilted above (°)'&&!ed({})[0].includes('tilt_threshold')&&!ed(S,'roof-window')[0].includes('entity_tilt'),n.join());}
 // #1159 : fenêtre ou porte animée derrière le volet roulant (entity_window, window_model)
 {const rs=(cfg,pos,win,x={})=>card('roller-shutter',{entity:'cover.v',animations:false,...cfg},[mk('cover.v',pos>0?'open':'closed',{current_position:pos,supported_features:15}),...(win==null?[]:[mk('binary_sensor.w',win,x)])],'en');
  const E={entity_window:'binary_sensor.w'}, cl=(c)=>c.sr.querySelector('ha-card').classList, sash=(c)=>c.sr.querySelector('.rs-win').innerHTML, vb=(c)=>c.sr.querySelector('.scene>svg').getAttribute('viewBox');
@@ -2167,9 +2187,16 @@ c=card('garland',{entity:'light.g'},[mk('light.g','off')]); ok('garland off',has
  up(80,'on'); const s1=sash(c); ok('shutter window: the window opens, the shutter stays (#1159)',s1!==s0&&p0()==='80'); up(30,'on'); ok('shutter window: the shutter moves, the window stays (#1159)',sash(c)===s1&&p0()==='30'); up(30,'off'); ok('shutter window: closes again (#1159)',sash(c)===s0);
  c=rs({...E,animations:true},50,'off'); const a0=sash(c); up(50,'on'); await new Promise(r=>setTimeout(r,1300)); ok('shutter window: animated opening ends open (#1159)',sash(c)===s1&&a0===s0);
  c=rs({...E,window_model:'service_door',model:'somfy_situo_1_io'},50,'on'); ok('shutter window: with a Somfy control (#1159)',vb(c)==='0 0 276 194'&&!!c.sr.querySelector('.somfy'));
+ // same_height : tous les modèles à la hauteur d'une porte, la fenêtre garde sa taille
+ const ht=x=>x.sr.querySelector('.scene>svg').getBoundingClientRect().height, wall=x=>x.sr.querySelector('.scene>svg>rect[fill="#3a3f47"]').getAttribute('height'); const SH={same_height:true}, ref=ht(rs({...E,window_model:'service_door'},50,'on'));
+ for(const m of [null,'window','double_window','service_door','sliding_door']){const o=m?{...E,window_model:m}:{},a=rs({...o,...SH},50,'on'),b=rs(o,50,'on');
+  ok(`shutter same_height ${m||'no window'}: height of a door, window unchanged (#1159)`,vb(a)==='0 0 200 194'&&wall(a)==='168'&&ref>0&&Math.abs(ht(a)-ref)<0.5&&(!m||sash(a)===sash(b)),`${vb(a)} ${wall(a)} ${ht(a)} ${ref}`);}
+ for(const v of [undefined,false,'nope']){c=rs({...E,same_height:v},50,'on');ok(`shutter same_height ${v}: usual height (#1159)`,vb(c)==='0 0 200 172'&&wall(c)==='146');}
+ c=card('venetian-blind',{entity:'cover.v',...SH},[mk('cover.v','open',{current_position:50})],'en'); ok('shutter same_height: roller shutter only (#1159)',vb(c)==='0 0 200 172');
  c=card('venetian-blind',{entity:'cover.v',...E},[mk('cover.v','open',{current_position:50}),mk('binary_sensor.w','on')],'en'); ok('shutter window: roller shutter only (#1159)',!c.sr.querySelector('.rs-win')&&!cl(c).contains('win-open'));
  const names=(cfg,k='roller-shutter')=>{const e=document.createElement(`appliance-${k}-card-editor`);e.setConfig(cfg);e.hass=hassOf([],'en');const f=e.querySelector('ha-form');return [f.schema.map(x=>x.name),f];};
  let [n,f]=names({entity:'cover.v',...E}); const wm=f.schema.find(x=>x.name==='window_model'); ok('shutter window: editor fields (#1159)',n.includes('entity_window')&&wm.selector.select.options.length===4&&wm.selector.select.options.every(o=>o.label)&&f.computeLabel(wm)==='Window or door model',f.computeLabel(wm));
+ {const [a,g]=names({entity:'cover.v'}),s=g.schema.find(x=>x.name==='same_height'); ok('shutter same_height: editor field, roller shutter only (#1159)',!!s&&g.computeLabel(s)==='Same drawing height as a card with a door'&&!names({entity:'cover.v'},'venetian-blind')[0].includes('same_height'));}
  ok('shutter window: editor hides the model without a sensor, and both on other cards (#1159)',!names({entity:'cover.v'})[0].includes('window_model')&&!names({entity:'cover.v'},'venetian-blind')[0].includes('entity_window'));}
 // #1150 : lampes, disposition horizontale (illustration_position) et choix de l'effet (show_effect)
 {const A={supported_color_modes:['color_temp','xy'],brightness:128,rgb_color:[255,0,0],effect_list:['off','candle','fire'],effect:'candle'}, lp=(kind,cfg,a=A,st='on')=>card(kind,{entity:'light.l',...cfg},[mk('light.l',st,a)],'en');
@@ -2218,6 +2245,15 @@ c=card('garland',{entity:'light.g'},[mk('light.g','off')]); ok('garland off',has
  const vis=(c)=>[...c.sr.querySelectorAll('#ltctl button')].filter(b=>getComputedStyle(b).display!=='none'&&getComputedStyle(b.parentElement).display!=='none').map(b=>b.dataset.a).join();
  for(const [n,x,w,k] of [['default',{},'on,color,off'],['hidden',{show_power_buttons:false},'color'],['hidden, single button',{show_power_buttons:false,power_toggle:true},'color'],['hidden, side',{show_power_buttons:false,illustration_position:'left'},'color'],['hidden, no palette',{show_power_buttons:false,color_palette:false},''],['no controls',{show_controls:false},'']]){c=lp(x);ok(`lamp power buttons: ${n} (#1150)`,vis(c)===w&&q(c,'ha-card').classList.contains('noctl')===(w===''),vis(c));}
  c=lp({show_power_buttons:false,tap_action:{action:'toggle'}}); q(c,'.stage').click(); ok('lamp power buttons hidden: a tap on the drawing toggles (#1150)',c.h.calls.length===1&&c.h.calls[0][1]==='toggle',JSON.stringify(c.h.calls));
+ {const tap=(cfg,sel,kind='desk-lamp',st='on')=>{const c=card(kind,{entity:'light.l',name:'Lamp',animations:false,...cfg},[mk('light.l',st,{supported_color_modes:['brightness'],brightness:128})],'en'),info=[],act=[];c.el.addEventListener('hass-more-info',e=>info.push(e.detail.entityId));c.el.addEventListener('hass-action',e=>act.push(e.detail.config.tap_action.action));const n=c.sr.querySelector(sel);if(typeof cfg.key==='string')n.dispatchEvent(new KeyboardEvent('keydown',{key:cfg.key,bubbles:true}));else n.click();const r='info:'+info+' calls:'+c.h.calls.map(x=>x[1])+' act:'+act,role=c.sr.getElementById('lttitle').getAttribute('role');c.el.remove();return r+' '+role;},M={tap_action:{action:'toggle'},title_tap_action:{action:'more-info'}};
+  for(const k of ['desk-lamp','floor-lamp','light-bulb'])for(const side of [{},{illustration_position:'left'},{layout:'compact',compact:true}]){const g=['#lttitle','#ltbadge','.stage'].map(q=>tap({...M,...side},q,k)).join(' | ');ok('lamp '+k+' '+JSON.stringify(side)+': name and status open the dialog, drawing toggles (#1150)',g==='info:light.l calls: act: button | info:light.l calls: act: button | info: calls:toggle act: button',g);}
+  let g=tap({tap_action:{action:'more-info'},title_tap_action:{action:'toggle'}},'#lttitle')+tap({tap_action:{action:'more-info'},title_tap_action:{action:'toggle'}},'.stage');ok('lamp: the other way round (#1150)',g==='info: calls:toggle act: buttoninfo:light.l calls: act: button',g);
+  g=tap({title_tap_action:{action:'navigate',navigation_path:'/x'}},'#ltbadge');ok('lamp name: other actions go to Home Assistant (#1150)',g==='info: calls: act:navigate button',g);
+  for(const k of ['Enter',' ']){g=tap({...M,key:k},'#lttitle');ok('lamp name: keyboard '+JSON.stringify(k)+' (#1150)',g==='info:light.l calls: act: button',g);}
+  for(const v of [undefined,{action:'none'},'none',true,{}]){g=tap({tap_action:{action:'toggle'},title_tap_action:v},'#lttitle')+' '+tap({title_tap_action:v},'#ltbadge');ok('lamp name without an action, '+JSON.stringify(v)+': nothing, as before (#1150)',g==='info: calls: act: null info: calls: act: null',g);}
+  const s=tap({},'.stage');ok('lamp drawing without the option: dialog as before (#1150)',s==='info:light.l calls: act: null',s);
+  const u=tap(M,'#lttitle','desk-lamp','unavailable');ok('lamp unavailable: the name still opens the dialog (#1150)',u==='info:light.l calls: act: button',u);
+  const d=document.createElement('appliance-desk-lamp-card-editor');d.hass=hassOf([],'en');d.setConfig({entity:'light.l'});const F=d._form||d.querySelector('ha-form');ok('lamp editor: title_tap_action with its label (#1150)',JSON.stringify(F.schema).includes('"title_tap_action"')&&F.computeLabel({name:'title_tap_action'})==='Tap action (name and status)',F.computeLabel({name:'title_tap_action'}));}
  const e=document.createElement('appliance-light-bulb-card-editor');e.setConfig({entity:'light.l'});e.hass=hassOf([],'en');const sc=JSON.stringify(e.querySelector('ha-form').schema); ok('lamp editor: slider below and single button (#1150)',/"below"/.test(sc)&&/"power_toggle"/.test(sc)&&/"show_power_buttons"/.test(sc));}
 // volet sans retour d'état : capteur contact (entity_state) et capteur de position (entity_position), toutes variantes
 {const kinds=['roller-shutter','sliding-curtain','venetian-blind','swing-shutter','pergola','roof-window','awning'], cv=mk('cover.v','unknown',{supported_features:15,assumed_state:true}), bdg=(c)=>c.sr.getElementById('shbadge').textContent, cls=(c)=>c.sr.querySelector('ha-card').className;
@@ -2375,6 +2411,52 @@ for(const t of ['aquarium','battery','ev-charger','linky','pellet-boiler','robot
  ok('EV charger power in kW is converted (7.2 kW)',/7\.2 ?kW/.test(ev(7.2,'kW')),ev(7.2,'kW'));
  ok('EV charger power in W (6875.9 W = 6.9 kW)',/6\.9 ?kW/.test(ev(6875.9,'W')),ev(6875.9,'W'));
  ok('EV charger sensor labelled kW but in W (6875.9 → 6.9 kW, not 6875.9 kW)',/6\.9 ?kW/.test(ev(6875.9,'kW'))&&!/6875/.test(ev(6875.9,'kW')),ev(6875.9,'kW'));
+ document.querySelectorAll('appliance-ev-charger-card').forEach((e)=>e.remove());}
+// borne VE : unité de l'autonomie, dernière session, écran, câble et coût d'une charge de nuit (#1216)
+{const wait=(n)=>new Promise((r)=>setTimeout(r,n)),H=3600e3,kwh={unit_of_measurement:'kWh'};
+ const ev=(cfg,o={})=>{const el=document.createElement('appliance-ev-charger-card');el.style.width='400px';el.setConfig({entity_power:'sensor.p',entity_plugged:'binary_sensor.pl',entity_session_energy:'sensor.e',entity_session_miles:'sensor.r',price_per_kwh:0.2,animations:false,language:'fr',...cfg});document.getElementById('g').appendChild(el);
+  const h=hassOf([mk('sensor.p',o.on?7200:0,W),mk('binary_sensor.pl',o.on?'on':'off'),mk('sensor.e',o.e??50,kwh),mk('sensor.r',120,o.u===''?{}:{unit_of_measurement:o.u||'km'}),mk('sensor.price',0.3)]);if(o.ws)h.callWS=o.ws;el.hass=h;return el;};
+ const txt=(el)=>el.shadowRoot.getElementById('stats').textContent.replace(/\s+/g,' ');
+ let t=txt(ev({},{on:1})); ok('EV charger: range in the unit of the sensor (km)',/120\.0 km/.test(t)&&/Autonomie ajoutée/.test(t)&&!/Miles/.test(t),t);
+ t=txt(ev({},{on:1,u:'mi'}))+txt(ev({},{on:1,u:''})); ok('EV charger: range in miles, also without a unit',(t.match(/120\.0 mi/g)||[]).length===2,t);
+ t=txt(ev({},{on:1})); ok('EV charger plugged in: Session and Coût',/Session/.test(t)&&/Coût/.test(t)&&!/Derni/.test(t),t);
+ t=txt(ev({})); ok('EV charger unplugged: last session and last cost',/50\.0 kWhDernière session/.test(t)&&/10\.00 €Dernier coût/.test(t),t);
+ t=txt(ev({},{e:0})); ok('EV charger unplugged, counter back to 0: usual names',!/Derni/.test(t),t);
+ t=txt(ev({labels:{energy:'Ma charge'}})); ok('EV charger unplugged: own label kept',/Ma charge/.test(t)&&!/Dernière session/.test(t),t);
+ const bad=[];for(const language of ['fr','en','de','es','nl','pt-BR','pt-PT','sr','sr-Latn','ru','hu'])for(const car_model of ['generic','tesla_y']){const r=ev({language,car_model,charger_model:'wallbox'}).shadowRoot,s=r.getElementById('scr').getBBox(),b=r.querySelector('rect.scr').getBBox();if(s.width>b.width||s.y<b.y-.5||s.y+s.height>b.y+b.height+.5)bad.push(`${language} ${car_model} ${r.getElementById('scr').textContent} ${s.width.toFixed(1)}×${s.height.toFixed(1)}`);}
+ ok('EV charger screen: the whole word stays inside',!bad.length&&/DÉBRANCHÉE/.test(ev({charger_model:'wallbox'}).shadowRoot.getElementById('scr').textContent),bad.join(' · '));
+ const low=[];for(const charger_model of ['wallbox','schneider','keba_p30','green_up','green_up_wall','green_up_home'])for(const car_model of ['zoe','id3','scenic','puma','megane','tesla_y']){const r=ev({car_model,charger_model},{on:1}).shadowRoot,c=r.querySelector('.plugged-cable .tcable')||r.querySelector('.plugged-cable .cable'),b=c.getBBox();if(b.y+b.height+2.8>190)low.push(`${charger_model} ${car_model} ${(b.y+b.height).toFixed(1)}`);}
+ ok('EV charger: the cable stays above the tiles',!low.length,low.join(' · '));
+ // charge de 21 h à 5 h : 30 kWh à 0,30 avant minuit, 20 kWh à 0,10 après ; coût = 11,00 et non 5,00 (prix depuis minuit)
+ const d=new Date(),day=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime(),y=day-24*H,p=(s,at)=>({s:String(s),lu:at/1000});
+ const P=[p(0.3,y-40*H),p(0.1,day)],ws=(E)=>()=>Promise.resolve({'sensor.price':P,'sensor.e':E});
+ let el=ev({price_per_kwh:'sensor.price'},{ws:ws([p(44,y-40*H),p(0,y+21*H),p(15,y+22*H),p(30,day-1000),p(40,day+1000),p(50,day+2000)])}); await wait(60); t=txt(el); ok('EV charger: night charge priced from the start of the session',/11\.00 €/.test(t),t);
+ el=ev({price_per_kwh:'sensor.price'},{ws:ws([p(44,y-40*H),p(0,y+10*H),p(50,y+12*H)])}); await wait(60); t=txt(el); ok('EV charger: charge of the day before keeps its price',/15\.00 €/.test(t),t);
+ el=ev({price_per_kwh:'sensor.price'},{ws:ws([p(10,y-40*H),p(30,y+20*H),p(50,day+1000)])}); await wait(60); t=txt(el); ok('EV charger: no reset found, price since midnight',/5\.00 €/.test(t),t);
+ document.querySelectorAll('appliance-ev-charger-card').forEach((e)=>e.remove());}
+// borne VE : Green'up Home, durée de la session, limite de charge, rendement (#1217)
+{const wait=(n)=>new Promise((r)=>setTimeout(r,n)),H=3600e3,iso=(t)=>new Date(t).toISOString(),T=Date.now();
+ const ev=(cfg,o={})=>{const el=document.createElement('appliance-ev-charger-card');el.style.width='400px';el.setConfig({entity_power:'sensor.p',entity_plugged:'binary_sensor.pl',entity_session_energy:'sensor.e',entity_car_soc:'sensor.b',price_per_kwh:0.2,animations:false,language:'fr',...cfg});document.getElementById('g').appendChild(el);
+  const h=hassOf([mk('sensor.p',o.on?7200:0,W),mk('binary_sensor.pl',o.on||o.pl?'on':'off'),mk('sensor.e',45,{unit_of_measurement:'kWh'}),mk('sensor.b',60,{unit_of_measurement:'%'}),mk('sensor.d',o.d??'unknown',o.du?{unit_of_measurement:o.du}:{}),mk('sensor.st',o.st??'unknown'),mk('number.lim',o.lim??80),mk('sensor.c',7)]);if(o.ws)h.callWS=o.ws;el.hass=h;return el;};
+ const txt=(el)=>el.shadowRoot.getElementById('stats').textContent.replace(/\s+/g,' ');
+ const D=[[3.5,'h','3h30'],[210,'min','3h30'],[12600,'s','3h30'],[95,'','1h35'],['7:05','','7h05'],['1:02:59','','1h02']].map(([d,du,x])=>{const t=txt(ev({entity_duration:'sensor.d'},{d,du,pl:1}));return t.includes(x+'Durée')?'':`${d} ${du} ${t}`;}).filter(Boolean); ok('EV charger: duration sensor in h, min, s or H:MM, kept after the charge',!D.length,D.join(' · '));
+ let t=txt(ev({entity_duration:'sensor.d'},{d:90,du:'min'})); ok('EV charger unplugged: last duration',/1h30Dernière durée/.test(t),t);
+ t=txt(ev({})); ok('EV charger without the new options: duration as before',/—Durée/.test(t),t);
+ t=txt(ev({entity_session_start:'sensor.st'},{on:1,st:iso(T-2.5*H)})); ok('EV charger: duration since the start while charging',/2h30Durée/.test(t),t);
+ const p=(s,at)=>({s:String(s),lu:at/1000}),ws=(k,L)=>(m)=>Promise.resolve(m.entity_ids[0]===k?{[k]:L}:{});
+ let el=ev({entity_session_start:'sensor.st'},{st:iso(T-10*H),ws:ws('sensor.e',[p(0,T-10*H),p(20,T-8*H),p(45,T-6*H),p('unavailable',T-2*H),p(45,T-1.9*H)])}); await wait(60); t=txt(el); ok('EV charger: duration ends at the last rise of the energy, also after a restart',/4h00Dernière durée/.test(t),t);
+ el=ev({entity_session_start:'sensor.st',entity_session_energy:undefined},{pl:1,st:iso(T-10*H),ws:ws('sensor.p',[p(7200,T-10*H),p(7100,T-8*H),p(0,T-7*H),p(3,T-6*H)])}); await wait(60); t=txt(el); ok('EV charger: without energy, duration ends with the power',/3h00Durée/.test(t),t);
+ t=txt(ev({entity_session_start:'sensor.st'},{on:1,st:'not a date'})); ok('EV charger: unreadable start gives no duration',/—Durée/.test(t)&&!/NaN/.test(t),t);
+ const L=['generic','zoe'].map((car_model)=>{const g=ev({car_model,entity_charge_limit:'number.lim'}).shadowRoot,l=g.getElementById('glim').getBoundingClientRect(),b=g.querySelector('#gauge rect').getBoundingClientRect(),r=((l.left+l.width/2)-b.left)/b.width;return Math.abs(r-(car_model==='generic'?(3+59.2)/80:(3+59.2)/82))<.02?'':`${car_model} ${r.toFixed(3)}`;}).filter(Boolean); ok('EV charger: line of the charge limit at 80 %',!L.length,L.join(' · '));
+ const hid=(e)=>e.shadowRoot.getElementById('glim').style.display==='none'; ok('EV charger: no line without a usable limit',hid(ev({}))&&hid(ev({entity_charge_limit:'number.lim'},{lim:'unknown'}))&&hid(ev({entity_charge_limit:'number.lim'},{lim:0})));
+ t=txt(ev({charge_efficiency:90},{on:1})); ok('EV charger: cost with the losses, kWh unchanged',/10\.00 €/.test(t)&&/45\.0 kWh/.test(t),t);
+ t=txt(ev({charge_efficiency:90,entity_cost:'sensor.c'},{on:1}))+txt(ev({charge_efficiency:0},{on:1})); ok('EV charger: efficiency leaves entity_cost alone and a wrong value is ignored',/7\.00 €/.test(t)&&/9\.00 €/.test(t),t);
+ const G=['generic','tesla_y','id3'].map((car_model)=>{const g=ev({car_model,charger_model:'green_up_home'},{on:1}).shadowRoot,i=[...g.querySelectorAll('image')].find((x)=>x.getBBox().x<60),b=i&&i.getBBox(),l=g.querySelector('.lamp.bar'),q=l&&l.getBBox();return b&&q&&q.x>b.x&&q.x+q.width<b.x+b.width&&q.y>b.y+b.height*.4&&q.y<b.y+b.height*.5?'':car_model;}).filter(Boolean); ok("EV charger: Green'up Home with its light bar on the charger",!G.length,G.join(' '));
+ {const g=ev({car_model:'id3',charger_model:'green_up_home'},{on:1}).shadowRoot,o=[...g.querySelectorAll('.lamp.bar,.plugged-cable,.carimg')].map((x)=>x.classList[0]).join(' '); ok("EV charger: rear socket, cable in front of the Green'up Home and behind the car",o==='lamp plugged-cable carimg',o);}
+ {const col=(m,o,x={})=>ev({charger_model:m,...x},o).shadowRoot.getElementById('svg').style.getPropertyValue('--st'),h=[{},{pl:1},{on:1}].map((o)=>col('green_up_home',o)).join(),w=['green_up','green_up_wall','schneider','keba_p30','wallbox'].map((m)=>[{},{pl:1},{on:1}].map((o)=>col(m,o)).join());
+  ok("EV charger: Green'up Home green when plugged, blue while charging (#1217)",h==='#d0d0d0,#43ff64,#3fa9ff',h); ok('EV charger: colours of the other chargers unchanged (#1217)',w.every((x)=>x==='#d0d0d0,#3fa9ff,#43ff64'),w.join(' | '));
+  const i=col('green_up_home',{on:1},{charger_image:'data:,'}); ok("EV charger: own picture keeps the usual colours (#1217)",i==='#43ff64',i);}
+ const F=customElements.get('appliance-ev-charger-card').getConfigForm(),N=JSON.stringify(F.schema); ok('EV charger: new options in the visual editor',['green_up_home','entity_duration','entity_session_start','entity_charge_limit','charge_efficiency'].every((k)=>N.includes(`"${k}"`)));
  document.querySelectorAll('appliance-ev-charger-card').forEach((e)=>e.remove());}
 // aspirateur / tondeuse : durée selon l'unité du capteur (s, min, h) ou texte H:MM:SS
 {const tm=(t,v,u)=>{const el=document.createElement(`appliance-robot-${t}-solo-card`);el.setConfig({entity:t==='vacuum'?'vacuum.r':'lawn_mower.m',entity_time:'sensor.t',show_time:true});document.getElementById('g').appendChild(el);el.hass=hassOf([mk(t==='vacuum'?'vacuum.r':'lawn_mower.m','docked',{battery_level:80}),mk('sensor.t',v,u?{unit_of_measurement:u}:{})]);return el.shadowRoot.textContent.replace(/\s+/g,' ');};
@@ -2986,11 +3068,11 @@ c.el.hass=hassOf([fresh('sensor.p',0.4,W)]); c.el.hass=hassOf([fresh('sensor.p',
 c=wp([{...mk('sensor.p',900,W),last_changed:new Date(Date.now()-120000).toISOString()}],{entity_power:'sensor.p',heating_delay:60}); ok('water heat pump heating_delay: power steady for 2 min at load -> heating',/\bheating\b/.test(hc(c)),hc(c));
 // heating_delay : carte ouverte pendant une chauffe, capteur rafraîchi toutes les 15 s (last_changed récent) : l'historique dit depuis quand
 {const t0=Date.now(), ago=(s)=>(t0-s*1000)/1e3;
- const run=(pts,cb)=>{const el=document.createElement('appliance-water-heat-pump-card');el.setConfig({entity_power:'sensor.p',threshold:10,heating_delay:60});document.getElementById('g').appendChild(el);
+ const run=(pts,cb)=>new Promise(done=>{const el=document.createElement('appliance-water-heat-pump-card');el.setConfig({entity_power:'sensor.p',threshold:10,heating_delay:60});document.getElementById('g').appendChild(el);
   const h=hassOf([fresh('sensor.p',38,W)]),asked=[];h.callWS=(m)=>{asked.push(m);return Promise.resolve({'sensor.p':pts});};el.hass=h;
-  setTimeout(()=>{cb(el.shadowRoot.querySelector('ha-card').className,asked);el.remove();},50);};
- run([{s:'38',lu:ago(60)},{s:'30',lu:ago(45)},{s:'5000',lu:ago(30)},{s:'38',lu:ago(15)}],(cls,asked)=>ok('water heat pump heating_delay: opened mid-run, history above threshold -> heating',/\bheating\b/.test(cls)&&asked.length===1&&asked[0].type==='history/history_during_period'&&asked[0].entity_ids.join()==='sensor.p',cls+' '+JSON.stringify(asked)));
- run([{s:'3',lu:ago(60)},{s:'38',lu:ago(20)}],(cls)=>ok('water heat pump heating_delay: history shows a recent start -> standby',/\bstandby\b/.test(cls),cls));
+  setTimeout(()=>{cb(el.shadowRoot.querySelector('ha-card').className,asked);el.remove();done();},50);});
+ await run([{s:'38',lu:ago(60)},{s:'30',lu:ago(45)},{s:'5000',lu:ago(30)},{s:'38',lu:ago(15)}],(cls,asked)=>ok('water heat pump heating_delay: opened mid-run, history above threshold -> heating',/\bheating\b/.test(cls)&&asked.length===1&&asked[0].type==='history/history_during_period'&&asked[0].entity_ids.join()==='sensor.p',cls+' '+JSON.stringify(asked)));
+ await run([{s:'3',lu:ago(60)},{s:'38',lu:ago(20)}],(cls)=>ok('water heat pump heating_delay: history shows a recent start -> standby',/\bstandby\b/.test(cls),cls));
 }
 c=wp([mk('sensor.p',1500,W),mk('sensor.h',5.25,KW)],P); ok('water heat pump COP computed (heat / electric)',tv(c,'cop')==='3,5'&&tv(c,'heat')==='5,25kW',tv(c,'cop')+' '+tv(c,'heat'));
 c=wp([mk('sensor.p',1500,W),mk('sensor.h',5.25,KW),mk('sensor.cop',4.2)],{...P,entity_cop:'sensor.cop'}); ok('water heat pump COP sensor wins',tv(c,'cop')==='4,2',tv(c,'cop'));
@@ -5869,6 +5951,19 @@ const shot=async(c)=>{const v=c.sr.querySelector('ha-card svg'),q=v.cloneNode(tr
  const w=X({entity_rain:'binary_sensor.r'},{a:'on',r:'on'});ok('two-leaf window: rain alert (#1061)',w.rain&&/rain_open/.test(w.cls)&&w.n>10,w.cls);
  const s=card('door-sensor',{model:'sliding_door',entity:'binary_sensor.a',animations:false},[mk('binary_sensor.a','on')]),f=card('door-sensor',{model:'window',entity:'binary_sensor.a',animations:false},[mk('binary_sensor.a','on')]);ok('other opening models unchanged (#1061)',s.el._a===1&&!s.el._b&&f.el._a===1&&!f.el._b&&f.sr.querySelectorAll('.led').length===1);s.el.remove();f.el.remove();
  const ed=document.createElement('appliance-door-sensor-card-editor');ed.hass={language:'en',states:{}};ed.setConfig({model:'double_window',entity:'binary_sensor.a'});const n=ed._form.schema.map(x=>x.name);ok('two-leaf window in the editor, with side and rain (#1061)',n.includes('side')&&n.includes('entity_rain')&&ed._form.schema.find(x=>x.name==='model').selector.select.options.some(o=>o.value==='double_window'&&o.label==='Window, two leaves'));}
+// détecteur d'ouverture : porte intérieure, porte en bois et fenêtre en bois, en image (#1223)
+{const X=(model,st,cfg={},rest=[])=>{const c=card('door-sensor',{model,entity:'binary_sensor.a',animations:false,...cfg},[mk('binary_sensor.a',st),...rest].map(s=>({...s,last_changed:new Date().toISOString()}))); /* not the time the page was loaded: after 5 minutes of tests the door would be "left open" */ const q=s=>[...c.sr.querySelectorAll(s)],r={a:c.el._a,b:c.el._b||0,led:q('.led').map(e=>e.dataset.leaf+(e.classList.contains('shut')?'-':'')).join(),uses:q('#dsscene use').length,leaves:q('image[id^="dsleaf"]').length,photo:q('image.dsphoto').every(i=>i.getAttribute('href').startsWith('data:image/webp'))&&q('image.dsphoto').length,rain:!!q('#dsrain').length,nan:/NaN|undefined/.test(c.sr.querySelector('svg').outerHTML),cls:c.sr.querySelector('ha-card').className.split(' ')[0],html:q('#dsscene')[0].innerHTML};c.el.remove();return r;};
+ for(const [m,n] of [['interior_door',1],['wooden_door',1],['wooden_double_window',2]]){const f=X(m,'off'),o=X(m,'on');
+  ok(`opening sensor ${m}: picture of the frame and ${n} moving leaf (#1223)`,f.photo===1&&f.leaves===n&&f.uses===32*n&&!f.nan&&!o.nan,JSON.stringify({...f,html:0}));
+  ok(`opening sensor ${m}: the leaf moves (#1223)`,f.cls==='closed'&&o.cls==='open'&&f.a===0&&o.a===1&&f.html!==o.html,f.cls+' '+o.cls);
+  for(const s of ['unavailable','unknown']){const u=X(m,s);ok(`opening sensor ${m} ${s}: drawn closed (#1223)`,u.cls===s&&u.a===0&&u.html===f.html,u.cls);}}
+ const W='wooden_double_window',two={side:'left',entities:[{entity:'binary_sensor.b',side:'right'}]},l=X(W,'on',two,[mk('binary_sensor.b','off')]),r=X(W,'off',two,[mk('binary_sensor.b','on')]),all=X(W,'on');
+ ok('wooden window: one sensor opens both leaves, side opens only its leaf (#1223)',[all,l,r].map(x=>`${x.a}${x.b}`).join()==='11,01,10'&&l.led==='left,right-'&&r.led==='left-,right',[all,l,r].map(x=>`${x.a}${x.b} ${x.led}`).join('|'));
+ const wet={entity_rain:'binary_sensor.r'},R=[mk('binary_sensor.r','on')];ok('wooden window: rain, not on the doors (#1223)',X(W,'on',wet,R).rain&&!X('wooden_door','on',wet,R).rain&&!X('interior_door','on',wet,R).rain);
+ for(const m of ['front_door','service_door','window','double_window','nope']){const c=X(m,'on');ok(`opening sensor ${m}: still drawn, no picture (#1223)`,!c.photo&&!c.uses&&!c.leaves);}
+ const F=m=>{const e=document.createElement('appliance-door-sensor-card-editor');e.hass={language:'en',states:{}};e.setConfig({model:m,entity:'binary_sensor.a'});return e._form.schema;},has=(m,n)=>F(m).some(x=>x.name===n),opt=F('front_door').find(x=>x.name==='model').selector.select.options;
+ ok('opening sensor pictures: models in the editor (#1223)',[['interior_door','Interior door'],['wooden_door','Wooden door'],[W,'Wooden window, two leaves']].every(([v,t])=>opt.some(o=>o.value===v&&o.label===t)));
+ ok('opening sensor pictures: side and rain fields for the window only (#1223)',has(W,'side')&&has(W,'entity_rain')&&!has('wooden_door','side')&&!has('wooden_door','entity_rain')&&!has('interior_door','side'));}
 // capteur de phase des cartes de lavage (#1076)
 {const Y=(kind,phase,{cfg={},main='running',program='Eco 50 °C',lang='de'}={})=>{const c=card(kind,{entity:'sensor.s',program:'sensor.g',phase:'sensor.f',...cfg},[mk('sensor.s',main),mk('sensor.g',program),mk('sensor.f',phase)],lang);const r={ph:(c.wrap.className.match(/\bph-(\w+)/)||[])[1]||'',t:c.sr.querySelector('ha-card').textContent.replace(/\s+/g,' '),lcd:c.lcd()};c.el.remove();return r;};
  const bad=[],E=(k,p,want,o)=>{const r=Y(k,p,o);if(r.ph!==want)bad.push(`${k} ${p}: ${r.ph}`);return r;};
@@ -6413,9 +6508,23 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
   if(k==='dishwasher')ok('dishwasher WashData clean: END on the display (#1153)',c.sr.querySelector('.lcd').textContent==='END',c.sr.querySelector('.lcd').textContent);
   c.el.remove();
   c=st(k,'clean',{unload_entity:'binary_sensor.u',door:'binary_sensor.d'},[mk('binary_sensor.u','on'),mk('binary_sensor.d','on')]); ok(k+' WashData clean: unload reminder and door kept (#1153)',has(c,'unload')&&has(c,'door-open')&&!has(c,'active'),c.wrap.className); c.el.remove();
-  for(const s of ['interrupted','force_stopped','delay_wait','user_paused']){c=st(k,s);ok(k+' WashData '+s+': at rest, no animation (#1153)',has(c,'st-idle')&&!has(c,'active')&&!has(c,'drum-empty'),c.wrap.className);c.el.remove();}
+  for(const s of ['interrupted','force_stopped','delay_wait']){c=st(k,s);ok(k+' WashData '+s+': at rest, no animation (#1153)',has(c,'st-idle')&&!has(c,'active')&&!has(c,'drum-empty'),c.wrap.className);c.el.remove();}
   c=st(k,'running');ok(k+' WashData running: still animated (#1153)',has(c,'active'),c.wrap.className);c.el.remove();
  }
+ const moving=c=>c.sr.getAnimations().filter(a=>a.animationName&&a.effect.target.closest('.illus svg')&&getComputedStyle(a.effect.target).animationPlayState==='running').map(a=>a.animationName).join(' '),lcd=c=>c.sr.querySelector('.lcd').textContent,A={animations:true};
+ for(const k of ['washer','washer-dryer','dryer','dishwasher']){
+  const D={...A,door:'binary_sensor.d'},d=(s)=>[mk('binary_sensor.d',s)];let c;
+  for(const s of ['paused','pause','user_paused']){c=st(k,s,A);ok(k+' '+s+': paused, PAUSE, laundry kept, nothing moves (#1153)',has(c,'st-paused')&&!has(c,'active')&&!has(c,'drum-empty')&&lcd(c)==='PAUSE'&&/Paused/.test(c.txt())&&moving(c)==='',c.wrap.className+' '+lcd(c)+' '+moving(c));c.el.remove();}
+  c=st(k,'ending',{...A,power:'sensor.p',phase:'sensor.ph'},[mk('sensor.p',3.4,W),mk('sensor.ph','Washing')]);ok(k+' ending: END, text of WashData, no washing animation (#1153)',lcd(c)==='END'&&/ending/i.test(c.txt())&&!/ph-/.test(c.wrap.className),c.wrap.className+' '+lcd(c)+' '+c.txt());c.el.remove();
+  for(const s of ['running','anti_wrinkle','rinsing']){const o=st(k,s,D,d('on')),f=st(k,s,D,d('off'));ok(k+' '+s+': open door stops the movement, closed door does not (#1085)',moving(o)===''&&has(o,'door-open')&&!/ph-/.test(o.wrap.className)&&/ph-/.test(f.wrap.className),o.wrap.className+' | '+moving(o)+' | '+f.wrap.className);o.el.remove();f.el.remove();}
+  for(const s of ['unavailable','unknown']){c=st(k,'running',D,d(s));ok(k+' door '+s+': cycle still animated (#1085)',/ph-/.test(c.wrap.className)&&!has(c,'halted'),c.wrap.className);c.el.remove();}
+  c=st(k,'anti_wrinkle',{program:'sensor.pg'},[mk('sensor.pg','off')]);ok(k+' program off: not shown (#1085)',!/·/.test(c.sr.querySelector('.status').textContent),c.txt());c.el.remove();
+  c=st(k,'running',{program:'sensor.pg'},[mk('sensor.pg','Cotton')]);ok(k+' program name still shown (#1085)',/· Cotton/.test(c.txt()),c.txt());c.el.remove();
+  for(const [v,show] of [[false,false],[true,true],[undefined,true],['x',true]]){c=st(k,'idle',{door:'binary_sensor.d',show_door_alert:v},d('on'));ok(k+' show_door_alert '+v+' (#1085)',/Door open/.test(c.txt())===show&&has(c,'alert')===show&&has(c,'door-open'),c.wrap.className+' '+c.txt());c.el.remove();}
+  const e=customElements.get('appliance-'+k+'-card').getConfigForm();ok(k+' show_door_alert in the editor (#1085)',JSON.stringify(e.schema).includes('"show_door_alert"')&&/Porte ouverte|Door open/.test(e.computeLabel({name:'show_door_alert'})),e.computeLabel({name:'show_door_alert'}));
+  c=st(k,'running',{power:'sensor.p',program:'sensor.pg'},[mk('sensor.p',300,W),mk('sensor.pg','Eco')]);c.el.hass=hassOf([mk('sensor.wd','paused'),mk('sensor.p',2,W),mk('sensor.pg','Eco')],'en');ok(k+' paused in the middle of a cycle, low power: paused (#1153)',has(c,'st-paused')&&lcd(c)==='PAUSE',c.wrap.className);c.el.remove();
+ }
+ {const c=card('fridge',{temperature:'sensor.t',door:'binary_sensor.d',show_door_alert:false},[mk('sensor.t',4,{unit_of_measurement:'°C'}),mk('binary_sensor.d','on')],'en');ok('fridge: show_door_alert has no effect (#1085)',/Door open/.test(c.txt()),c.txt());c.el.remove();}
  const o=st('oven','clean');ok('oven clean: unchanged, still running (#1153)',has(o,'active'),o.wrap.className);o.el.remove();}
 // devise des coûts : celle de Home Assistant, avec son symbole (#1071)
 {
@@ -6783,6 +6892,171 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// LOQED original Touch/Pure exact front and current lock entity, no live operation.
+{
+ for(const model of ['loqed_touch','loqed_pure'])for(const finish of ['silver','black'])for(const width of [360,240]){
+   const cfg={model,finish,entity:'lock.loqed',entity_battery:'sensor.loqed_bat',entity_unlatch:'button.unrelated',entity_lock_n_go:'button.unrelated',confirm_open:true},a={supported_features:1},label=model+' '+finish+' '+width;
+   const c=card('smart-lock',cfg,[mk('lock.loqed','locked',a),mk('sensor.loqed_bat','81',{device_class:'battery',unit_of_measurement:'%'})],'en'),q=k=>c.sr.querySelector(k),cr=q('ha-card'),feed=(state,attr=a,bat='81')=>{const h=hassOf([mk('lock.loqed',state,attr),mk('sensor.loqed_bat',bat,{device_class:'battery',unit_of_measurement:'%'})],'en');c.el.hass=h;return h;};
+   c.el.style.width=width+'px';
+   ok(label+' exact front and finish',!!q('[data-view="front"][data-model="'+model+'"][data-finish="'+finish+'"]'));
+   ok(label+' no fake LED or lever motion',!q('.slv-turn')&&!q('.slv-led'));
+   ok(label+' locked actual state; no invented go',cr.classList.contains('locked')&&q('#slgo').classList.contains('hide'));
+   ok(label+' measured battery',q('.tile[data-k="battery"] .v').textContent.includes('81'));
+   const h=feed('unlocked');q('[data-a=lock]').click();ok(label+' explicit lock actual entity service',h.calls.length===1&&h.calls[0][1]==='lock');
+   for(const st of ['locking','unlocking','opening','jammed','unknown','unavailable']){
+    const ht=feed(st,a,'unknown');q('[data-a=unlock]').click();ok(label+' '+st+' correct state and disabled stale controls',cr.classList.contains(st)&&q('[data-a=unlock]').disabled&&!ht.calls.length&&q('.tile[data-k="battery"] .v').textContent.includes('--'));
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)ok(label+' '+st+' reduced motion',getComputedStyle(q('.slv-arr')).transitionDuration==='0s');
+   }
+   const hm=feed('locked',{supported_features:0});q('[data-a=open]').click();ok(label+' unsupported latch absent and blocked',q('[data-a=open]').classList.contains('hide')&&!hm.calls.length);
+   const ho=feed('locked',a);q('[data-a=open]').click();ok(label+' first open is confirmation only',!ho.calls.length);q('[data-a=open]').click();ok(label+' confirmed supported latch only',ho.calls.length===1&&ho.calls[0][1]==='open'&&ho.calls[0][2].entity_id==='lock.loqed');
+   c.el.remove();
+ }
+ for(const finish of ['silver','black']){const c=card('smart-lock',{model:'loqed_touch',finish,side:'outside',entity:'lock.loqed'},[mk('lock.loqed','locked')],'en');ok('LOQED Touch outside '+finish+' front',!!c.sr.querySelector('[data-view="front"][data-model="loqed_touch"]'));c.el.remove();}
+}
+
+
+// Nuki native model fronts: reported lock enum, optional scoped battery, read-only
+{
+ const models={
+  nuki_1_black:'black',nuki_2_black:'black',nuki_2_white:'white',nuki_3_white:'white',
+  nuki_3_pro_black:'black',nuki_4_white:'white',nuki_4_pro_black:'black',nuki_4_pro_white:'white',
+  nuki_go_white:'white',nuki_ultra_black_ring:'black',nuki_ultra_white_ring:'white'
+ };
+ const ids=['lock.entry_a','sensor.entry_a_battery','binary_sensor.entry_a_low','binary_sensor.entry_a_charge','lock.entry_b','sensor.entry_b_battery','binary_sensor.entry_b_low','binary_sensor.entry_a_door'];
+ const reg=Object.fromEntries(ids.map((id,i)=>[id,{entity_id:id,device_id:i<4||i===7?'a':'b',platform:i<4||i===7?'nuki':'matter'}]));
+ const H=(state,bat,low='off',charging='off',opt={})=>{const h=hassOf([
+   mk(ids[0],state,{supported_features:1,...opt.state}),mk(ids[1],bat,{device_class:'battery',unit_of_measurement:'%',...opt.bat}),
+   mk(ids[2],low,{device_class:'battery',...opt.low}),mk(ids[3],charging,{device_class:'battery_charging',...opt.charging}),
+   mk(ids[4],'locked',{supported_features:1}),mk(ids[5],98,{device_class:'battery',unit_of_measurement:'%'}),mk(ids[6],'off',{device_class:'battery'}),
+   mk(ids[7],'on',{device_class:'door'}),mk('switch.danger','off')
+ ],opt.lang||'en');h.entities=reg;return h;};
+ const make=(model,c={})=>{const el=document.createElement('appliance-smart-lock-card');el.setConfig({model,device:'a',...c});document.getElementById('g').append(el);return el;};
+ const get=(e,id)=>e.shadowRoot.getElementById(id), badge=e=>get(e,'slbadge').textContent, bat=e=>get(e,'sln-battery-value').textContent;
+ const motion=e=>e.shadowRoot.getAnimations().filter(a=>a.animationName==='nukiStateMotion').length;
+ const nofake=e=>!e.shadowRoot.querySelector('.sl-dev,.slv-turn,.sl-ring,.sl-doorpic,.ctl,.slv-lever,.ac-extra-controls,.extra,svg image');
+ const shapes={};for(const [model,finish] of Object.entries(models)){
+  let e=make(model);e.hass=H('locked',79);const art=e.shadowRoot.querySelector('.native-front'),shape=art.innerHTML;shapes[model]=shape;
+  ok('Nuki native exact front '+model,art.dataset.model===model&&art.dataset.finish===finish&&art.dataset.view==='front'&&nofake(e)&&((model.includes('ultra'))===!!art.querySelector('[data-view="side"]')));
+  ok('Nuki native scoped same-lock battery '+model,e._nativeIds.entity===ids[0]&&e._nativeIds.entity_battery===ids[1]&&e._nativeIds.entity_battery_critical===ids[2]&&e._nativeIds.entity_battery_charging===ids[3]&&bat(e)==='79%');
+  const states=['locked','unlocked','locking','unlocking','open','opening','jammed','unknown','unavailable'],labels=['Locked','Unlocked','Locking','Unlocking','Unlatched','Unlatching','Jammed','Unknown','Unavailable'],signs=new Set();
+  for(let i=0;i<states.length;i++){
+   e.hass=H(states[i],79);
+   const glyph=get(e,'sln-glyph');signs.add(glyph.innerHTML);
+   const run=['locking','unlocking','opening'].includes(states[i]);
+   ok('Nuki native actual reported '+states[i]+' '+model,badge(e)===labels[i]&&glyph.dataset.state===states[i]&&motion(e)===(run?1:0)&&art.innerHTML===shape&&nofake(e),badge(e));
+  }
+  ok('Nuki native distinct external signs, identical static hardware '+model,signs.size===states.length);
+  e.hass=H('locking',10,'on','on',{state:{assumed_state:true},bat:{assumed_state:true},low:{assumed_state:true},charging:{assumed_state:true}});
+  ok('Nuki native assumed state and diagnostics suppressed '+model,badge(e)==='Unknown'&&!motion(e)&&bat(e)==='--'&&get(e,'sln-battery-alert').hidden&&get(e,'sln-charging').hidden);
+  e.remove();
+ }
+ ok('Nuki native documented shared shells not fabricated',shapes.nuki_1_black===shapes.nuki_2_black&&shapes.nuki_3_white===shapes.nuki_4_white&&shapes.nuki_4_white===shapes.nuki_go_white&&shapes.nuki_3_pro_black===shapes.nuki_4_pro_black);
+ ok('Nuki native actual finish differences plus Ultra ring side view',shapes.nuki_2_black!==shapes.nuki_2_white&&shapes.nuki_4_pro_black!==shapes.nuki_4_pro_white&&shapes.nuki_ultra_black_ring!==shapes.nuki_ultra_white_ring);
+ const el=make('nuki_go_white');el.hass=H('locked',0,'on','on');
+ ok('Nuki native genuine zero battery and separate reported low/charging',bat(el)==='0%'&&!get(el,'sln-battery-alert').hidden&&!get(el,'sln-charging').hidden&&!motion(el));
+ el.hass=H('locked','84bad','off');ok('Nuki native invalid battery never fabricated',bat(el)==='--'&&get(el,'sln-battery-alert').textContent.includes('off'));
+ el.hass=H('locked',21,'unknown','unknown',{bat:{unit_of_measurement:'V'}});ok('Nuki native mismatched battery unit rejected',bat(el)==='--'&&get(el,'sln-battery-alert').hidden&&get(el,'sln-charging').hidden);
+ el.hass=H('locked',101);ok('Nuki native over-range battery rejected',bat(el)==='--');
+ el.hass=H('open',55,'off','off',{lang:'fr'});ok('Nuki native localized unlatched is not door proof',badge(el)!=='Unlatched'&&nofake(el)&&!motion(el),badge(el));
+ const multi=make('nuki_2_black',{device:['a','b']});multi.hass=H('unlocked',50);
+ ok('Nuki native ambiguous devices never auto-bind',!multi._nativeIds.entity&&!multi._nativeIds.entity_battery&&badge(multi)==='Unavailable');
+ const unset=make('nuki_2_black',{device:undefined});unset.hass=H('unlocked',50);
+ ok('Nuki native no arbitrary default lock',!unset._nativeIds.entity&&badge(unset)==='Unavailable');
+ const manual=make('nuki_4_white',{device:'a',entity:ids[4],entity_battery:ids[5],entity_battery_critical:false,entity_battery_charging:false,animations:false});
+ manual.hass=H('unlocked',32);
+ ok('Nuki native explicit overrides win, no cross-device inference',manual._nativeIds.entity===ids[4]&&manual._nativeIds.entity_battery===ids[5]&&!manual._nativeIds.entity_battery_critical&&!manual._nativeIds.entity_battery_charging&&badge(manual)==='Locked'&&bat(manual)==='98%');
+ const inferred=make('nuki_4_white',{device:undefined,entity:ids[4]});inferred.hass=H('unlocked',32);
+ ok('Nuki native manually mapped lock safely scopes actual battery',inferred._nativeIds.entity_battery===ids[5]&&bat(inferred)==='98%');
+ const blocked=make('nuki_ultra_black_ring',{show_buttons:true,entity_unlatch:'switch.danger',entity_lock_n_go:'switch.danger',tap_action:{action:'toggle',entity:'switch.danger'},hold_action:{action:'call-service',service:'lock.unlock'},extra_controls:[{entity:'switch.danger'}],extra_tiles:[{entity:'switch.danger'}],entity_door:ids[7],animations:false});
+ let calls=H('unlocking',71,'off','off');blocked.hass=calls;await new Promise(r=>setTimeout(r,25));
+ let more=0;blocked.addEventListener('hass-more-info',()=>more++);blocked.shadowRoot.querySelector('.native-front').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+ blocked._action('unlock');blocked._lock('unlock');blocked._press('switch.danger');
+ ok('Nuki native no commands or inferred door status even if configured',calls.calls.length===0&&more===1&&nofake(blocked)&&!motion(blocked));
+ const editor=document.createElement('appliance-smart-lock-card-editor');document.getElementById('g').append(editor);editor.hass=calls;editor.setConfig({model:'nuki_4_pro_white'});
+ const opts=editor._form.schema.find(x=>x.name==='model').selector.select.options;
+ ok('Nuki native models selectable; only read-only input fields',Object.keys(models).every(m=>opts.some(o=>o.value===m))&&!editor._form.schema.some(x=>['entity_unlatch','show_buttons','tap_action','extra_controls','entity_door','entity_lock_n_go'].includes(x.name)));
+ editor.setConfig({model:'nuki_3_pro'});
+ ok('Nuki native legacy photo model and manual commands preserved',editor._form.schema.some(x=>x.name==='entity_unlatch')&&editor._form.schema.some(x=>x.name==='tap_action'));
+ for(const e of [el,multi,unset,manual,inferred,blocked,editor])e.remove();
+}
+
+// Ultraloq and Kwikset Z-Wave native fronts; shared Nuki read-only framework
+{
+ const families={
+  ultraloq_u_bolt_zwave:['black','satin_nickel'],ultraloq_u_bolt_pro_zwave:['black'],
+  kwikset_910_traditional:['satin_nickel','venetian_bronze','lifetime_polished_brass'],
+  kwikset_910_contemporary:['satin_nickel','venetian_bronze','lifetime_polished_brass','polished_chrome','satin_chrome'],
+  kwikset_914_traditional:['satin_nickel','venetian_bronze','lifetime_polished_brass'],
+  kwikset_914_contemporary:['satin_nickel','venetian_bronze','polished_chrome','matte_black'],
+  kwikset_916_traditional:['satin_nickel','venetian_bronze','lifetime_polished_brass'],
+  kwikset_916_contemporary:['satin_nickel','venetian_bronze','polished_chrome','matte_black'],
+  kwikset_620_traditional:['satin_nickel','venetian_bronze','lifetime_polished_brass'],
+  kwikset_620_contemporary:['satin_nickel','venetian_bronze','polished_chrome','matte_black']
+ };
+ const rows=Object.entries(families).flatMap(([k,finishes])=>finishes.map(f=>[k+'_'+f,f,k]));
+ const ids=['lock.zwave_front','sensor.zwave_front_battery','binary_sensor.zwave_front_low','binary_sensor.zwave_front_charge','binary_sensor.zwave_front_door','lock.second','sensor.second_battery'];
+ const reg=Object.fromEntries(ids.map((id,i)=>[id,{entity_id:id,device_id:i<5?'front':'other',platform:'zwave_js'}]));
+ const H=(state,battery,low='off',opt={})=>{let h=hassOf([mk(ids[0],state,{...opt.lock}),mk(ids[1],battery,{unit_of_measurement:'%',device_class:'battery',...opt.battery}),mk(ids[2],low,{device_class:'battery',...opt.low}),mk(ids[3],'on',{device_class:'battery_charging'}),mk(ids[4],'on',{device_class:'door'}),mk(ids[5],'unlocked'),mk(ids[6],99,{unit_of_measurement:'%',device_class:'battery'}),mk('switch.danger','off')],opt.lang||'en');h.entities=reg;return h;};
+ const make=(model,extra={})=>{let e=document.createElement('appliance-smart-lock-card');e.setConfig({model,device:'front',...extra});document.getElementById('g').append(e);return e;};
+ const get=(e,id)=>e.shadowRoot.getElementById(id), badge=e=>get(e,'slbadge').textContent, bat=e=>get(e,'sln-battery-value').textContent;
+ const motions=e=>e.shadowRoot.getAnimations().filter(a=>['nukiStateMotion','zwaveReportMotion'].includes(a.animationName));
+ const nofake=e=>!e.shadowRoot.querySelector('.sl-dev,.slv-turn,.sl-ring,.sl-doorpic,.ctl,.slv-lever,.ac-extra-controls,.extra,svg image');
+ const distinct=new Set();
+ for(const [model,finish,family] of rows){
+  const e=make(model),h=H('locked',81);e.hass=h;
+  const front=e.shadowRoot.querySelector('.native-front'),art=front.innerHTML;
+  ok('Z-Wave lock exact model and finish '+model,front.dataset.model===model&&front.dataset.finish===finish&&front.dataset.view==='front'&&nofake(e)&&!distinct.has(art));distinct.add(art);
+  ok('Z-Wave lock uses per-device actual lock and battery '+model,e._nativeIds.entity===ids[0]&&e._nativeIds.entity_battery===ids[1]&&e._nativeIds.entity_battery_critical===ids[2]&&!e._nativeIds.entity_battery_charging&&bat(e)==='81%');
+  ok('Z-Wave lock initial locked state without fake movement '+model,badge(e)==='Locked'&&!motions(e).length&&h.calls.length===0);
+  e.hass=H('unlocked',81);
+  ok('Z-Wave lock actual report-change pulse '+model,badge(e)==='Unlocked'&&motions(e).length===1&&motions(e)[0].animationName==='zwaveReportMotion'&&front.innerHTML===art&&front.getAnimations({subtree:true}).length===0);
+  e.hass=H('unlocked',80);
+  ok('Z-Wave lock stable state and battery update do not replay movement '+model,!motions(e).length&&bat(e)==='80%');
+  e.hass=H('unknown',80);ok('Z-Wave lock known battery cannot imply lock state '+model,badge(e)==='Unknown'&&!motions(e).length);
+  e.hass=H('locked',79);ok('Z-Wave lock unknown to known not claimed as new movement '+model,badge(e)==='Locked'&&!motions(e).length);
+  e.hass=H('unavailable',78);ok('Z-Wave lock unavailable remains neutral '+model,badge(e)==='Unavailable'&&!motions(e).length);
+  e.hass=H('unlocked',77,'on',{lock:{assumed_state:true},battery:{assumed_state:true},low:{assumed_state:true}});
+  ok('Z-Wave lock assumed state and diagnostics suppressed '+model,badge(e)==='Unknown'&&bat(e)==='--'&&get(e,'sln-battery-alert').hidden&&!motions(e).length);
+  e.hass=H('locked',0,'on');
+  ok('Z-Wave lock real zero percent/low flag; no inferred charging '+model,bat(e)==='0%'&&!get(e,'sln-battery-alert').hidden&&get(e,'sln-charging').hidden);
+  const text=Array.from(front.querySelectorAll('text')).map(n=>n.textContent);
+  ok('Z-Wave lock actual keypad geometry or dormant touchscreen '+model,
+    family.includes('916')?text.length===1&&text[0]==='Kwikset':
+    family.includes('910')?text.some(t=>t==='1 2')&&text.some(t=>t==='9 0'):
+    text.includes('1')&&text.includes('0'),text.join('|'));
+  e.remove();
+ }
+ const manual=make('kwikset_620_contemporary_matte_black',{device:'front',entity:ids[5],entity_battery:ids[6],entity_battery_critical:false,entity_battery_charging:ids[3],animations:false});
+ manual.hass=H('locked',40);
+ ok('Z-Wave lock manual override, true battery mapping and no charge inference',manual._nativeIds.entity===ids[5]&&manual._nativeIds.entity_battery===ids[6]&&!manual._nativeIds.entity_battery_critical&&!manual._nativeIds.entity_battery_charging&&bat(manual)==='99%'&&badge(manual)==='Unlocked'&&!motions(manual).length);
+ const ambiguous=make('ultraloq_u_bolt_pro_zwave_black',{device:['front','other']});ambiguous.hass=H('locked',35);
+ ok('Z-Wave lock ambiguous manual device selections do not auto bind',badge(ambiguous)==='Unavailable'&&!ambiguous._nativeIds.entity);
+ const blocked=make('kwikset_916_traditional_satin_nickel',{entity_door:ids[4],show_buttons:true,extra_controls:[{entity:'switch.danger'}],extra_tiles:[{entity:'switch.danger'}],tap_action:{action:'toggle',entity:'switch.danger'},hold_action:{action:'call-service',service:'lock.unlock'},entity_unlatch:'switch.danger'});
+ blocked.hass=H('locked',76);const audit=H('unlocked',75);blocked.hass=audit;await new Promise(r=>setTimeout(r,25));
+ let more=0;blocked.addEventListener('hass-more-info',()=>more++);blocked.shadowRoot.querySelector('.native-front').dispatchEvent(new MouseEvent('click',{bubbles:true}));blocked._action('unlock');blocked._lock('unlock');blocked._press('switch.danger');
+ ok('Z-Wave lock no services/door state inference even with old action config',audit.calls.length===0&&more===1&&nofake(blocked));
+ blocked.hass=H('unlocked',101,'unknown');ok('Z-Wave lock invalid percent never shown',bat(blocked)==='--'&&get(blocked,'sln-battery-alert').hidden);
+ const ed=document.createElement('appliance-smart-lock-card-editor');document.getElementById('g').append(ed);ed.hass=audit;ed.setConfig({model:'kwikset_910_contemporary_satin_chrome'});
+ const opts=ed._form.schema.find(x=>x.name==='model').selector.select.options;
+ ok('Z-Wave lock editor lists every finish, no unlock/charge/door controls',rows.length===32&&rows.every(([m])=>opts.some(o=>o.value===m))&&!ed._form.schema.some(x=>['entity_unlatch','entity_door','show_buttons','extra_controls','tap_action','entity_battery_charging'].includes(x.name)));
+ ed.setConfig({model:'nuki_ultra_black_ring'});
+ ok('Z-Wave lock Nuki predecessor still has its genuine charging input',ed._form.schema.some(x=>x.name==='entity_battery_charging'));
+ ed.setConfig({model:'nuki_3_pro'});ok('Z-Wave lock original legacy manual actions preserved',ed._form.schema.some(x=>x.name==='entity_unlatch')&&ed._form.schema.some(x=>x.name==='tap_action'));
+ for(const e of [manual,ambiguous,blocked,ed])e.remove();
+}
+
+
+// Exact LOQED compact geometric regression at narrow auto-height widths.
+{
+ for(const model of ['loqed_touch','loqed_pure'])for(const finish of ['silver','black'])for(const side of model==='loqed_touch'?['inside','outside']:[undefined])for(const width of [116,160,190,329]){
+  const id='lock.actual',c=card('smart-lock',{entity:id,model,finish,side,compact:true},[mk(id,'locked',{supported_features:1})],'en');c.el.style.width=width+'px';c.el.style.height='auto';
+  const svg=c.sr.querySelector('svg'),r=svg.getBoundingClientRect(),b=c.sr.querySelector('ha-card').getBoundingClientRect(),art=svg.querySelector('[data-view="front"]')?.getBoundingClientRect(),ctl=[...c.sr.querySelectorAll('.ctl:not(.hide) button:not(.hide)')];
+  ok(model+' '+finish+' '+side+' '+width+' compact native front fits and remains legible',r.width>=Math.min(width-12,170)-2||width>200&&r.width>100);
+  ok(model+' '+finish+' '+side+' '+width+' positive height and bounded portrait',r.height>=64&&art?.width>0&&art.height>=25&&r.left>=b.left-1&&r.right<=b.right+1&&r.top>=b.top-1&&r.bottom<=b.bottom+1);
+  ok(model+' '+finish+' '+side+' '+width+' compact controls remain usable',ctl.every(e=>{const x=e.getBoundingClientRect();return x.width>0&&x.height>0&&x.left>=b.left-1&&x.right<=b.right+1}));
+  c.el.remove();
+ }
+}
 // Exact Somfy IO motor models: stationary front artwork + external HA cover-status cue, no service path.
 {
  const M=[
