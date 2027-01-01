@@ -2168,7 +2168,8 @@
     "window_model": "Fönster- eller dörrmodell",
     "same_height": "Samma ritningshöjd som ett kort med dörr",
     "power_toggle": "En enda av/på-knapp",
-    "show_power_buttons": "Visa av/på-knapparna"
+    "show_power_buttons": "Visa av/på-knapparna",
+    "show_door_alert": "Visa den röda varningen ”Luckan öppen”"
   },
   "light": {
     "white_warm": "Varmvit",

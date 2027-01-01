@@ -2168,7 +2168,8 @@
     "window_model": "Vindues- eller dørmodel",
     "same_height": "Samme tegningshøjde som et kort med dør",
     "power_toggle": "Én tænd/sluk-knap",
-    "show_power_buttons": "Vis tænd/sluk-knapperne"
+    "show_power_buttons": "Vis tænd/sluk-knapperne",
+    "show_door_alert": "Vis den røde advarsel »Dør åben«"
   },
   "light": {
     "white_warm": "Varm hvid",

@@ -2168,7 +2168,8 @@
     "window_model": "Modèle de fenêtre ou de porte",
     "same_height": "Même hauteur de dessin qu'une carte avec porte",
     "power_toggle": "Un seul bouton marche / arrêt",
-    "show_power_buttons": "Afficher les boutons marche / arrêt"
+    "show_power_buttons": "Afficher les boutons marche / arrêt",
+    "show_door_alert": "Afficher l'alerte rouge « Porte ouverte »"
   },
   "light": {
     "white_warm": "Blanc chaud",
