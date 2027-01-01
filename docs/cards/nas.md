@@ -16,6 +16,67 @@
 
 States: off, idle, running, very active (CPU above `cpu_busy` or high throughput), warning and unavailable. Alerts: volume degraded or crashed, disk N problem (DSM status or temperature above `disk_temp_max`), overheating, volume almost full, security warning. A "DSM update available" line shows when `entity_update` is on. Click a bay to open its disk.
 
+### Synology Plus front views
+
+Use `synology_ds220_plus` (covered bays), `synology_ds720_plus`, `synology_ds920_plus`, `synology_ds923_plus`, `synology_ds1621_plus` or `synology_ds1821_plus`. These drawings use the standard NAS editor. The older DS220j selection is a different model. All six are the standard black/charcoal finish; DS920+ and DS923+ share the same physical front geometry and differ by model label, not a claimed color option. Refurbished/drives-included bundles do not create distinct physical finishes. Original drawings represent the measured front proportions and documented controls. The six Synology and four QNAP additions default to a true straight-on `view: front`, without side panel projection. Set `view: side` for the preserved original angled view. Both orientations share exactly the same measured state, drive mapping, controls and animations; the visible tray hit targets track their artwork. Existing older NAS photos and models keep their own appearance.
+
+<p align="center"><img src="../1168-nas-front-views.gif" width="850" alt="All ten Synology and QNAP models from straight in front and the optional original angled view, normal and compact with simulated HA states"></p>
+
+<p align="center"><img src="../roadmap-synology-plus.gif" width="800" alt="Synology Plus NAS original angled-view runtime demo: six chassis, idle, transfer, disk fault and unavailable, normal and compact"></p>
+
+OEM front panel and dimensions: [DS220+](https://global.download.synology.com/download/Document/Hardware/HIG/DiskStation/20-year/DS220%2B/enu/Syno_HIG_DS220_Plus_enu.pdf), [DS720+](https://global.download.synology.com/download/Document/Hardware/DataSheet/DiskStation/20-year/DS720%2B/enu/Synology_DS720_Plus_Data_Sheet_enu.pdf), [DS920+](https://global.download.synology.com/download/Document/Hardware/HIG/DiskStation/20-year/DS920%2B/enu/Syno_HIG_DS920_Plus_enu.pdf), [DS923+](https://kb.synology.com/en-ph/HIGs/DS923p_HIG/1), [DS1621+](https://global.download.synology.com/download/Document/Hardware/DataSheet/DiskStation/21-year/DS1621%2B/enu/Synology_DS1621_Plus_Data_Sheet_enu.pdf) and [DS1821+](https://global.download.synology.com/download/Document/Hardware/HIG/DiskStation/21-year/DS1821%2B/enu/Syno_HIG_DS1821%2B_enu.pdf). Future model candidates are listed in the [manufacturer's catalog](https://www.synology.com/en-uk/products?product_line=ds_plus%2Cds_xs); the six additions here are not an exhaustive Synology range.
+
+Select your [Synology DSM](https://www.home-assistant.io/integrations/synology_dsm/) device or assign sensors directly. Verify the drive numbers against Storage Manager. Some diagnostic entities may need enabling. Example entity IDs are placeholders. The [integration source](https://github.com/home-assistant/core/blob/dev/homeassistant/components/synology_dsm/sensor.py) exposes CPU and memory usage, network rates, volume and drive status/temperatures; there is no electrical power sensor or physical LED state from DSM.
+
+```yaml
+type: custom:appliance-nas-card
+model: synology_ds720_plus
+view: front # default; side selects the original angled view
+entity_cpu: sensor.nas_cpu_total_load
+entity_volume_used: sensor.nas_volume_1_volume_used
+entity_net_down: sensor.nas_download
+entity_drive_1: sensor.nas_drive_1_status
+entity_drive_2: sensor.nas_drive_2_status
+```
+
+Use percentage readings for CPU and volume usage. The flow overlay represents reported network transfer. Steady green marks a recognized healthy drive reading, amber a mapped fault or temperature alert. Unknown or unassigned positions stay dark. The disk count summarizes known readings only. No spindle movement, physical LED pattern or disk I/O is inferred. The activity badge estimates workload from available CPU or transfer rates.
+
+An optional primary `entity` can be a separately configured connectivity sensor. A missing primary, lost connectivity (including disconnected/unreachable) or unknown state makes readings unavailable. Only an explicit power switch reporting off shows power off. Without a primary the card relies on available DSM measurements, which may be delayed. It cannot determine electrical power from reachability.
+
+### QNAP TS-x64 and TS-873A
+
+| Model | Selector | Front | Manufacturer configurations |
+|---|---|---|---|
+| [TS-264](https://www.qnap.com/en/product/ts-264/specs/hardware) | `qnap_ts264` | Covered, two bays | 8G |
+| [TS-464](https://www.qnap.com/en/product/ts-464/specs/hardware) | `qnap_ts464` | Covered, four bays | 4G and 8G |
+| [TS-664](https://www.qnap.com/en/product/ts-664/specs/hardware) | `qnap_ts664` | Covered, six bays | 4G and 8G |
+| [TS-873A](https://www.qnap.com/en/product/ts-873a/specs/hardware) | `qnap_ts873a` | Eight exposed trays | 8G |
+
+<p align="center"><img src="../roadmap-qnap-nas.gif" width="800" alt="QNAP NAS original angled-view runtime demo: four chassis, idle, transfer, drive warning and unavailable, normal and compact"></p>
+
+The 4G and 8G suffixes refer to RAM capacity, not additional finishes; one selector per chassis avoids duplicate artwork. The TS-x64 series has black and champagne trim, while the TS-873A has graphite and black exposed trays. Only these four chassis are added. See the [QNAP product catalog](https://www.qnap.com/en/product/) for other models.
+
+The [QNAP integration](https://www.home-assistant.io/integrations/qnap/) and its [sensor source](https://github.com/home-assistant/core/blob/dev/homeassistant/components/qnap/sensor.py) can provide CPU and memory percentages, system temperature, per-interface RX/TX rates, volume percentage used and individual SMART health and temperature. Availability varies with the NAS and account. Check the interface, volume and drive numbers on your device. Use the standard NAS picker and verify its suggested entities; manually map the correct QNAP SMART/temperature sensors per drive and RX/TX sensors per interface if they are not selected. These example IDs are placeholders.
+
+```yaml
+type: custom:appliance-nas-card
+model: qnap_ts264
+view: front # default; side selects the original angled view
+entity_cpu: sensor.nas_cpu_usage
+entity_ram: sensor.nas_memory_percent_used
+entity_temp: sensor.nas_system_temp
+entity_volume_used: sensor.nas_volume_1_percentage_used
+entity_net_down: sensor.nas_ethernet_1_rx
+entity_net_up: sensor.nas_ethernet_1_tx
+entity_drive_1: sensor.nas_drive_1_smart_status
+entity_drive_1_temp: sensor.nas_drive_1_temperature
+entity_drive_2: sensor.nas_drive_2_smart_status
+```
+
+Without a primary entity, usable readings establish availability. Optionally map a separate connectivity binary sensor to `entity`. A missing or disconnected primary hides readings. Only a mapped power switch reporting off displays power off. A disconnected NIC alone cannot establish electrical power. Map system health to a separate diagnostic view if needed. The primary field is for availability.
+
+Activity uses measured CPU and network rates. Network flow does not imply disk access. Drive lights summarize mapped health or threshold alerts. Missing and unrecognized health readings stay dark and do not count as healthy drives. Use SMART text such as Good or Warning, or a problem binary sensor with on meaning fault. HA Core may use 0 °C for missing QNAP drive temperatures, so that value is suppressed even if genuine. No drive or power commands are added.
+
 ## Options
 
 `device`: choose the device (or several) and the card finds the entities by itself: `entity_volume`, `entity_volume_used`, `entity_volume_free`, `entity_cpu`, `entity_ram`, `entity_temp`, `entity_net_down`, `entity_net_up`, `entity_uptime`, `entity_security`, `entity_update`, `entity_drive_1` to `entity_drive_8`, `entity_drive_1_temp` to `entity_drive_8_temp`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).

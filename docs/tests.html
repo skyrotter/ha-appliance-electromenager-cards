@@ -6992,6 +6992,117 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  ok('PC category consolidated malformed CPU rejected but measured watts preserved',!Number.isFinite(C.el._appleState().cpu)&&C.el._appleState().power===12);
 }
 
+// DiskStation Plus • manual mappings and reachability
+for (const [id,n] of [[220,2],[720,2],[920,4],[923,4],[1621,6],[1821,8]]) {
+ const model='synology_ds'+id+'_plus', link='binary_sensor.nas', cfg={model,entity:link,entity_cpu:'sensor.cpu',entity_net_down:'sensor.rx',entity_drive_1:'sensor.tray',entity_drive_2:'sensor.second'};
+ const data=(cpu=1,s='normal')=>[mk('sensor.cpu',cpu,{unit_of_measurement:'%'}),mk('sensor.rx',cpu>50?1000:0,{unit_of_measurement:'kB/s'}),mk('sensor.tray',s),mk('sensor.second','unknown')];
+ for(const compact of [false,true]){
+  const c=card('nas',{...cfg,compact},[mk(link,'on'),...data()],'en'),q=s=>c.sr.querySelector(s),p=q('ha-card'),has=k=>p.classList.contains(k);
+  const check=(what,b)=>ok(model+(compact?' compact ':' ')+what,b), update=(v,rest=data(88))=>{const h=hassOf([...(v?[mk(link,v)]:[]),...rest],'en');c.el.hass=h;check('no unsolicited action',!h.calls.length)};
+  check('idle and exact tray count',has('idle')&&has('ds')&&has('compact')===compact&&c.sr.querySelectorAll('.bayhit').length===n);
+  check('one known drive only',c.sr.querySelectorAll('.dk:not(.empty)').length===1&&q('.tile[data-k="disks"] .v').textContent==='1/1');
+  check('idle static',getComputedStyle(q('.flow.d')).animationName==='none');
+  update('on');check('measured transfer',has('busy')&&getComputedStyle(q('.flow.d')).display!=='none'&&getComputedStyle(q('.beam')).display==='none');
+  update('on',data(4,'failing'));check('localized drive fault',has('warning')&&q('.dk.bad')?.dataset.i==='0');
+  for(const v of ['unknown','unavailable','off',null]){
+   update(v);check('lost connectivity '+v,has('unavailable')&&!has('off')&&getComputedStyle(q('.hud')).visibility==='hidden'&&!q('.dk.bad'));
+  }
+  update('on',data(0));check('recovered',has('idle')&&getComputedStyle(q('.hud')).visibility==='visible');c.el.remove();
+ }
+ for(const [entity,state,want] of [['switch.feed','off','off'],['sensor.link','offline','unavailable'],['sensor.link','disconnected','unavailable'],['sensor.link','unreachable','unavailable']]){
+  const c=card('nas',{...cfg,entity},[mk(entity,state),...data()]);ok(model+' '+entity,c.sr.querySelector('ha-card').classList.contains(want));c.el.remove();
+ }
+ const a=card('nas',{model,entity_drive_1:'sensor.tray'},[mk('sensor.tray','unavailable')]);
+ ok(model+' no readings',!!a.sr.querySelector('ha-card.unavailable'));a.el.hass=hassOf(data());ok(model+' drive only',!!a.sr.querySelector('ha-card.on'));a.el.remove();
+ const hot=card('nas',{model,entity_drive_1_temp:'sensor.t'},[mk('sensor.t',65,{unit_of_measurement:'°C'})],'en');
+ ok(model+' temperature only signals known fault',!!hot.sr.querySelector('ha-card.warning .led.dk.bad[data-i="0"]'));hot.el.hass=hassOf([mk('sensor.t',30,{unit_of_measurement:'°C'})],'en');
+ ok(model+' normal temperature alone is not proof of drive health',!!hot.sr.querySelector('ha-card.running .led.dk.empty[data-i="0"]'));hot.el.remove();
+}
+// DiskStation Plus exact official proportions and identical four-bay finishes.
+{const ratio={220:108/165,720:106/166,920:199/166,923:199/166,1621:282/166,1821:343/166},pictures={};
+ const e=document.createElement('appliance-nas-card-editor');e.hass=hassOf([],'en');e.setConfig({});const opts=e._form.schema.find(x=>x.name==='model').selector.select.options;
+ for(const [id,r] of Object.entries(ratio)){
+  const model='synology_ds'+id+'_plus',c=card('nas',{model,entity_cpu:'sensor.cpu'},[mk('sensor.cpu',3,{unit_of_measurement:'%'})],'en');
+  const raw=decodeURIComponent(c.sr.querySelector('image.photo').getAttribute('href').split(',').slice(1).join(','));
+  const svg=new DOMParser().parseFromString(raw,'image/svg+xml'),box=svg.querySelector('rect[fill="url(#ds-case)"]');
+  ok(model+' official front proportion and exact editor label',!!box&&Math.abs(Number(box.getAttribute('width'))/Number(box.getAttribute('height'))-r)<.01&&opts.some(x=>x.value===model&&x.label==='Synology DS'+id+'+'));
+  pictures[id]=raw.replaceAll('DS'+id+'+','DS+');c.el.remove();
+ }
+ ok('DS920+/DS923+ share charcoal chassis, not a fabricated finish',pictures[920]===pictures[923]);}
+// QNAP x64 • manual mappings and reachability
+for (const [id,n] of [[264,2],[464,4],[664,6],['873a',8]]) {
+ const model='qnap_ts'+id, link='binary_sensor.nas', cfg={model,entity:link,entity_cpu:'sensor.cpu',entity_net_down:'sensor.rx',entity_drive_1:'sensor.tray',entity_drive_2:'sensor.second'};
+ const data=(cpu=1,s='Good')=>[mk('sensor.cpu',cpu,{unit_of_measurement:'%'}),mk('sensor.rx',cpu>50?100000:0,{unit_of_measurement:'B/s'}),mk('sensor.tray',s),mk('sensor.second','unknown')];
+ for(const compact of [false,true]){
+  const c=card('nas',{...cfg,compact},[mk(link,'on'),...data()],'en'),q=s=>c.sr.querySelector(s),p=q('ha-card'),has=k=>p.classList.contains(k);
+  const check=(what,b)=>ok(model+(compact?' compact ':' ')+what,b), update=(v,rest=data(88))=>{const h=hassOf([...(v?[mk(link,v)]:[]),...rest],'en');c.el.hass=h;check('no unsolicited action',!h.calls.length)};
+  check('idle and exact tray count',has('idle')&&has('ds')&&has('compact')===compact&&c.sr.querySelectorAll('.bayhit').length===n);
+  check('one known drive only',c.sr.querySelectorAll('.dk:not(.empty)').length===1&&q('.tile[data-k="disks"] .v').textContent==='1/1');
+  check('idle static',getComputedStyle(q('.flow.d')).animationName==='none');
+  update('on');check('measured transfer',has('busy')&&getComputedStyle(q('.flow.d')).display!=='none'&&getComputedStyle(q('.beam')).display==='none');
+  update('on',data(4,'Warning'));check('localized drive fault',has('warning')&&q('.dk.bad')?.dataset.i==='0');
+  update('on',data(2,'Bad'));check('bad SMART',has('warning'));
+  update('on',data(2,'unavailable'));check('SMART gap',!has('warning')&&!q('.dk:not(.empty)'));
+  check('covered front',!!q('.bay.cov')===(n<8));
+  for(const v of ['unknown','unavailable','off',null]){
+   update(v);check('lost connectivity '+v,has('unavailable')&&!has('off')&&getComputedStyle(q('.hud')).visibility==='hidden'&&!q('.dk.bad'));
+  }
+  update('on',data(0));check('recovered',has('idle')&&getComputedStyle(q('.hud')).visibility==='visible');c.el.remove();
+ }
+ for(const [entity,state,want] of [['switch.feed','off','off'],['sensor.link','offline','unavailable'],['sensor.link','disconnected','unavailable'],['sensor.link','unreachable','unavailable']]){
+  const c=card('nas',{...cfg,entity},[mk(entity,state),...data()]);ok(model+' '+entity,c.sr.querySelector('ha-card').classList.contains(want));c.el.remove();
+ }
+ const a=card('nas',{model,entity_drive_1:'sensor.tray'},[mk('sensor.tray','unavailable')]);
+ ok(model+' no readings',!!a.sr.querySelector('ha-card.unavailable'));a.el.hass=hassOf(data());ok(model+' drive only',!!a.sr.querySelector('ha-card.on'));a.el.remove();
+}
+{
+ const c=card('nas',{model:'qnap_ts873a',entity_drive_8:'sensor.health',entity_drive_8_temp:'sensor.temp'},[mk('sensor.health','Good'),mk('sensor.temp',0,{unit_of_measurement:'°C'})]);
+ const tip=()=>c.sr.querySelector('.bayhit[data-i="7"] title').textContent;
+ ok('QNAP no missing temperature sentinel',tip().includes('Good')&&!tip().includes('°'));
+ c.el.hass=hassOf([mk('sensor.health','Good'),mk('sensor.temp',56,{unit_of_measurement:'°C'})]);
+ ok('QNAP measured high disk temperature',tip().includes('56')&&!!c.sr.querySelector('.dk.bad[data-i="7"]'));c.el.remove();
+}
+// QNAP chassis match OEM ratios, one editor choice per model rather than RAM suffix.
+{const ratio={264:105/165,464:170/165,664:235/165,'873a':329.3/180.2};
+ const ed=document.createElement('appliance-nas-card-editor');ed.hass=hassOf([],'en');ed.setConfig({});const opts=ed._form.schema.find(x=>x.name==='model').selector.select.options;
+ for(const [id,r] of Object.entries(ratio)){
+  const model='qnap_ts'+id,c=card('nas',{model,entity_cpu:'sensor.cpu'},[mk('sensor.cpu',3,{unit_of_measurement:'%'})],'en');
+  const raw=decodeURIComponent(c.sr.querySelector('image.photo').getAttribute('href').split(',').slice(1).join(','));
+  const svg=new DOMParser().parseFromString(raw,'image/svg+xml'),box=svg.querySelector(id==='873a'?'rect[fill="url(#q-body)"]':'rect[fill="url(#q-gold)"]');
+  ok(model+' official front proportion and single precise editor choice',!!box&&Math.abs(Number(box.getAttribute('width'))/Number(box.getAttribute('height'))-r)<.01&&opts.filter(x=>x.value.startsWith(model)).length===1&&opts.some(x=>x.value===model&&x.label==='QNAP TS-'+id.toUpperCase()));c.el.remove();
+ }
+ const c=card('nas',{model:'qnap_ts264',entity_drive_1_temp:'sensor.t'},[mk('sensor.t',56,{unit_of_measurement:'°C'})],'en');
+ ok('QNAP temperature-only warning without invented health',!!c.sr.querySelector('ha-card.warning .led.dk.bad[data-i="0"]'));
+ c.el.hass=hassOf([mk('sensor.t',30,{unit_of_measurement:'°C'})],'en');ok('QNAP normal temperature alone not healthy',!!c.sr.querySelector('ha-card.running .led.dk.empty[data-i="0"]'));
+ c.el.hass=hassOf([mk('sensor.t',0,{unit_of_measurement:'°C'})],'en');ok('QNAP lone zero sentinel does not establish availability',!!c.sr.querySelector('ha-card.unavailable'));c.el.remove();
+}
+// True front NAS views: original angled artwork optional; shared state and hit targets.
+{const models=[['synology_ds220_plus',2],['synology_ds720_plus',2],['synology_ds920_plus',4],['synology_ds923_plus',4],['synology_ds1621_plus',6],['synology_ds1821_plus',8],['qnap_ts264',2],['qnap_ts464',4],['qnap_ts664',6],['qnap_ts873a',8]];
+ const art=c=>new DOMParser().parseFromString(decodeURIComponent(c.sr.querySelector('image.photo').getAttribute('href').split(',').slice(1).join(',')),'image/svg+xml');
+ const pos=(a,model)=>{const face=a.querySelector(model.startsWith('synology')?'rect[fill="url(#ds-case)"]':model==='qnap_ts873a'?'rect[fill="url(#q-body)"]':'rect[fill="url(#q-gold)"]');const [x,y]=face.parentElement.getAttribute('transform').match(/-?[0-9.]+/g).map(Number);return {x,y,w:+face.getAttribute('width'),h:+face.getAttribute('height')}};
+ for(const [model,n] of models)for(const compact of [false,true]){
+  const cfg={model,compact,entity:'sensor.link',entity_cpu:'sensor.cpu',entity_ram:'sensor.ram',entity_volume_used:'sensor.vol',entity_net_down:'sensor.rx',entity_net_up:'sensor.tx',entity_drive_1:'sensor.first',entity_drive_2:'sensor.second'};
+  const rows=(state)=>[mk('sensor.link',state==='unavailable'?'unreachable':'online'),mk('sensor.cpu',state==='busy'?82:3,{unit_of_measurement:'%'}),mk('sensor.ram',15,{unit_of_measurement:'%'}),mk('sensor.vol',51,{unit_of_measurement:'%'}),mk('sensor.rx',state==='busy'?1000:0,{unit_of_measurement:'kB/s'}),mk('sensor.tx',state==='busy'?200:0,{unit_of_measurement:'kB/s'}),mk('sensor.first','healthy'),mk('sensor.second',state==='warning'?'failing':'healthy')];
+  const check=(name,pass,info)=>ok(model+' '+(compact?'compact':'normal')+' front/side '+name,pass,info);
+  const front=card('nas',cfg,rows('idle'),'en'),side=card('nas',{...cfg,view:'side'},rows('idle'),'en'),unknown=card('nas',{...cfg,view:'nonsense'},rows('idle'),'en');
+  const fa=art(front),sa=art(side),ua=art(unknown),fp=pos(fa,model),sp=pos(sa,model),photo=c=>c.sr.querySelector('image.photo').getAttribute('href');
+  check('default front has no side plane or vents',fa.documentElement.getAttribute('data-view')==='front'&&!fa.querySelector('[data-side-panel]')&&!fa.querySelector('[fill="url(#ds-side)"],[fill="url(#q-side)"]')&&Math.abs(fp.x+fp.w/2-112)<.01);
+  check('explicit angled view retains original side panel',sa.documentElement.getAttribute('data-view')==='side'&&!!sa.querySelector('[data-side-panel]')&&fp.w===sp.w&&fp.h===sp.h&&fp.x>sp.x&&photo(front)!==photo(side));
+  check('unknown view safely falls back',photo(front)===photo(unknown));unknown.el.remove();
+  const boxes=c=>[...c.sr.querySelectorAll('.bayhit')].map(e=>({x:+e.getAttribute('x'),y:+e.getAttribute('y'),w:+e.getAttribute('width'),h:+e.getAttribute('height')}));const f=boxes(front),a=boxes(side),shift=fp.x-sp.x;
+  check('every hit target tracks its physical bay and orientation',f.length===n&&a.length===n&&f.every((v,i)=>Math.abs(v.x-a[i].x-shift)<.001&&v.y===a[i].y&&v.w===a[i].w&&v.h===a[i].h&&v.x>=fp.x&&v.x+v.w<=fp.x+fp.w));
+  for(const state of ['idle','busy','warning','unavailable']){
+   const fh=hassOf(rows(state),'en'),sh=hassOf(rows(state),'en');front.el.hass=fh;side.el.hass=sh;
+   const signature=c=>[c.sr.querySelector('ha-card').className,c.sr.getElementById('nsbadge').textContent,c.sr.getElementById('nsalert').textContent,[...c.sr.querySelectorAll('.tile')].map(e=>[e.className,e.textContent]),[...c.sr.querySelectorAll('.led.dk')].map(e=>e.classList.value)];
+   check(state+' state same in both orientations',front.sr.querySelector('ha-card').classList.contains(state)&&JSON.stringify(signature(front))===JSON.stringify(signature(side))&&!fh.calls.length&&!sh.calls.length);
+  }
+  for(const c of [front,side]){let id='';c.el.addEventListener('hass-more-info',e=>id=e.detail.entityId);c.sr.querySelector('.bayhit[data-i="1"]').dispatchEvent(new MouseEvent('click',{bubbles:true}));check('drive 2 opens exact mapped entity',id==='sensor.second'&&!c.h.calls.length);c.el.remove();}
+ }
+ const e=document.createElement('appliance-nas-card-editor');e.hass=hassOf([],'en');e.setConfig({model:'synology_ds224'});const options=()=>e._form.schema.find(f=>f.name==='view');ok('NAS legacy models retain their prior editor without unsupported view',!options());
+ e._form.dispatchEvent(new CustomEvent('value-changed',{detail:{value:{model:'synology_ds220_plus'}}}));const f=options();ok('NAS same-bay model change exposes front default and side option',!!f&&f.default==='front'&&f.selector.select.options.map(o=>o.value).join(',')==='front,side');
+ e._form.dispatchEvent(new CustomEvent('value-changed',{detail:{value:{model:'synology_ds224'}}}));ok('NAS same-bay switch back removes unsupported editor option',!options());
+ const old=card('nas',{model:'synology_ds224'},[],'en'),oldView=card('nas',{model:'synology_ds224',view:'side'},[],'en');ok('NAS legacy photo not changed by new view option',old.sr.querySelector('image.photo').getAttribute('href')===oldView.sr.querySelector('image.photo').getAttribute('href'));old.el.remove();oldView.el.remove();
+}
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;
