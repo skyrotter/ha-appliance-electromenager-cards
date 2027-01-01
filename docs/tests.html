@@ -6892,6 +6892,110 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// Shelly lighting: actual native light state, exact front and Nolu current foreground only.
+{
+ const lightKeys=Object.entries({
+  vintage_a60:'filament-bulb',vintage_st64:'filament-bulb',vintage_g125:'filament-bulb',duo_e27:'light-bulb',duo_rgbw:'color-bulb',duo_gen3:'light-bulb',multicolor_gen3:'color-bulb',
+  dimmer2:'light-bulb',plus_0_10v:'light-bulb',plus_wall_dimmer:'light-bulb',dimmer_gen3:'light-bulb',dimmer_010_gen3:'light-bulb',dali_dimmer_gen3:'light-bulb',dimmer_gen4:'light-bulb',dimmer_gen4_us:'light-bulb',dimmer_010_gen4:'light-bulb',pro_dimmer_1pm:'light-bulb',pro_dimmer_2pm:'light-bulb',pro_dimmer_010:'light-bulb',rgbw2:'color-bulb',plus_rgbw_pm:'color-bulb',pro_rgbww_pm:'color-bulb'});
+ for(const [model,kind] of lightKeys)for(const compact of [false,true]){
+   const id='light.shelly',rgb=kind==='color-bulb',ct=model==='duo_e27'||model==='duo_gen3'||model==='multicolor_gen3'||model==='pro_rgbww_pm',dim=!rgb&&!ct&&!model.startsWith('vintage'),a={brightness:128,supported_color_modes:[...(rgb?['rgb']:[]),...(ct?['color_temp']:[]),...(!rgb&&!ct?['brightness']:[])],color_mode:rgb?'rgb':ct?'color_temp':'brightness',rgb_color:[5,160,225],color_temp_kelvin:3100},label='Shelly '+model+' '+(compact?'compact':'normal');
+   const c=card(kind,{model:'shelly_'+model,entity:id,compact,color_palette:true},[mk(id,'on',a)],'en'),cr=c.sr.querySelector('ha-card'),q=k=>c.sr.querySelector(k),feed=(state,attrs)=>{const h=hassOf([mk(id,state,attrs)],'en');c.el.hass=h;return h;};
+   if(compact)c.el.style.width='260px';
+   ok(label+' exact front',!!q('.shelly-light[data-view="front"]'));
+   ok(label+' actual brightness, no artificial cycle',cr.classList.contains('on')&&Math.abs(Number(cr.style.getPropertyValue('--shLit-br'))-128/255)<.002&&!cr.classList.contains('cycle'));
+   ok(label+' actual RGB only in RGB active mode',rgb?cr.style.getPropertyValue('--lc').replaceAll(' ','')==='rgb(5,160,225)':cr.style.getPropertyValue('--lc').replaceAll(' ','')!=='rgb(5,160,225)');
+   const b=q('[data-a=color]');ok(label+' actual palette visibility',b.classList.contains('hide')===!(rgb||ct));
+   if(rgb||ct){b.click();ok(label+' actual palette controls',!!q('[data-sw^="c:"]')===rgb&&!!q('[data-sw^="k:"]')===ct);}
+   feed('on',{...a,brightness:null,rgb_color:null,color_temp_kelvin:null});ok(label+' absent brightness no glow',Number(cr.style.getPropertyValue('--shLit-br'))===0);
+   feed('off',a);ok(label+' off still',cr.classList.contains('off')&&Number(cr.style.getPropertyValue('--shLit-br'))===0);
+   const h=feed('unknown',a);q('[data-a=on]')?.click();ok(label+' unknown no service',cr.classList.contains('unavailable')&&Number(cr.style.getPropertyValue('--shLit-br'))===0&&!h.calls.length);
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches)ok(label+' reduced motion',getComputedStyle(q('.shLit-em,.shLit-level')).transitionDuration==='0s');
+   c.el.remove();
+ }
+}
+// Remaining exact Wave dimmer, scene-input and sensor models.
+{
+ for(const model of ["shelly_wave_dimmer_anz", "shelly_wave_dimmer_eu_lr", "shelly_wave_dimmer_us_lr", "shelly_wave_pro_dimmer_1pm", "shelly_wave_pro_dimmer_2pm"])for(const compact of [false,true]){
+  const id='light.wave_dim',attrs={supported_color_modes:['brightness'],color_mode:'brightness',brightness:128},label=model+' '+(compact?'compact':'normal');
+  const c=card('light-bulb',{model,entity:id,compact,color_palette:true},[mk(id,'on',attrs)],'en'),q=k=>c.sr.querySelector(k),cr=q('ha-card'),feed=(state,a)=>{const h=hassOf([mk(id,state,a)],'en');c.el.hass=h;return h;};
+  if(compact)c.el.style.width='240px';
+  ok(label+' front true module, actual brightness only',!!q('.wave-dimmer[data-view="front"]')&&Math.abs(Number(cr.style.getPropertyValue('--wvDim-br'))-128/255)<.002);
+  ok(label+' no RGB/CCT color controls',q('[data-a=color]').classList.contains('hide'));
+  feed('on',{...attrs,brightness:null});ok(label+' unknown level not inferred',Number(cr.style.getPropertyValue('--wvDim-br'))===0);
+  feed('off',attrs);ok(label+' actual off',cr.classList.contains('off')&&Number(cr.style.getPropertyValue('--wvDim-br'))===0);
+  const h=feed('unknown',attrs);q('[data-a=on]').click();ok(label+' unknown cannot send service',cr.classList.contains('unavailable')&&!h.calls.length);
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)ok(label+' reduced motion',getComputedStyle(q('.wvDim-level')).transitionDuration==='0s');
+  c.el.remove();
+ }
+}
+// Shelly historical exact GU10 and SHBLB bulbs: actual state, front and capability.
+{
+ const lightKeys=Object.entries({duo_gu10:'light-bulb',duo_rgbw_gu10:'color-bulb',bulb_gen1:'color-bulb'});
+ for(const [model,kind] of lightKeys)for(const compact of [false,true]){
+   const id='light.shelly',rgb=kind==='color-bulb',ct=true,dim=!rgb&&!ct&&!model.startsWith('vintage'),a={brightness:128,supported_color_modes:[...(rgb?['rgb']:[]),...(ct?['color_temp']:[]),...(!rgb&&!ct?['brightness']:[])],color_mode:rgb?'rgb':ct?'color_temp':'brightness',rgb_color:[5,160,225],color_temp_kelvin:3100},label='Shelly '+model+' '+(compact?'compact':'normal');
+   const c=card(kind,{model:'shelly_'+model,entity:id,compact,color_palette:true},[mk(id,'on',a)],'en'),cr=c.sr.querySelector('ha-card'),q=k=>c.sr.querySelector(k),feed=(state,attrs)=>{const h=hassOf([mk(id,state,attrs)],'en');c.el.hass=h;return h;};
+   if(compact)c.el.style.width='260px';
+   ok(label+' exact front',!!q('.shelly-light[data-view="front"][data-cap="'+(model.endsWith('gu10')?'GU10':'E27')+'"]'));
+   ok(label+' actual brightness, no artificial cycle',cr.classList.contains('on')&&Math.abs(Number(cr.style.getPropertyValue('--shLit-br'))-128/255)<.002&&!cr.classList.contains('cycle'));
+   ok(label+' actual RGB only in RGB active mode',rgb?cr.style.getPropertyValue('--lc').replaceAll(' ','')==='rgb(5,160,225)':cr.style.getPropertyValue('--lc').replaceAll(' ','')!=='rgb(5,160,225)');
+   const b=q('[data-a=color]');ok(label+' actual palette visibility',b.classList.contains('hide')===!(rgb||ct));
+   if(rgb||ct){b.click();ok(label+' actual palette controls',!!q('[data-sw^="c:"]')===rgb&&!!q('[data-sw^="k:"]')===ct);}
+   feed('on',{...a,color_mode:'color_temp',color_temp_kelvin:3100});ok(label+' actual CCT distinct from prior RGB',cr.style.getPropertyValue('--lc').replaceAll(' ','')!=='rgb(5,160,225)');
+   feed('on',{...a,brightness:null,rgb_color:null,color_temp_kelvin:null});ok(label+' absent brightness no glow',Number(cr.style.getPropertyValue('--shLit-br'))===0);
+   feed('off',a);ok(label+' off still',cr.classList.contains('off')&&Number(cr.style.getPropertyValue('--shLit-br'))===0);
+   const h=feed('unknown',a);q('[data-a=on]')?.click();ok(label+' unknown no service',cr.classList.contains('unavailable')&&Number(cr.style.getPropertyValue('--shLit-br'))===0&&!h.calls.length);
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches)ok(label+' reduced motion',getComputedStyle(q('.shLit-em,.shLit-level')).transitionDuration==='0s');
+   c.el.remove();
+ }
+}
+
+
+// Exact SONOFF legacy bulbs/dimmers and LED strips, reported entity state only. Source: docs/cards/sonoff-lighting.md.
+{
+ const models={light_bulb:['b02_b_a60','b02_bl_a60','b02_bl_a19','d1','mini_dim','mini_zbdim','mini_dim_e','mini_zbdim_e'],color_bulb:['b05_b_a60','b05_bl_a60','b05_bl_a19'],filament_bulb:['b02_f_a19','b02_f_a60','b02_f_st64']};
+ const S=['l1_2m','l1_5m','l1_lite_5m_eu','l1_lite_5m_us','l2_2m','l2_5m','l2_lite_5m_eu','l2_lite_5m_us','l3_5m','l3_5m_p'];
+ for(const [kind,rows] of Object.entries(models))for(const model of rows)for(const compact of [false,true]){
+  const id='light.sonoff',isDim=/^(d1|mini)/.test(model),isRGB=kind==='color_bulb',a={brightness:128,supported_color_modes:isDim?['brightness']:isRGB?['rgb','color_temp']:['color_temp'],color_mode:isDim?'brightness':isRGB?'rgb':'color_temp',rgb_color:[5,160,225],color_temp_kelvin:3000},label='SONOFF '+model+' '+(compact?'compact':'normal');
+  const c=card(kind.replaceAll('_','-'),{model:'sonoff_'+model,entity:id,compact,color_palette:true,brightness_slider:false},[mk(id,'on',a)],'en'),cr=c.sr.querySelector('ha-card'),q=k=>c.sr.querySelector(k),feed=(state,attrs)=>{const h=hassOf([mk(id,state,attrs)],'en');c.el.hass=h;return h;};
+  if(compact)c.el.style.width='260px';
+  ok(label+' exact straight front and appearance',!!q('.sonoff-light[data-view="front"]')&&!!q('.sf-level')===isDim&&(!model.startsWith('b02_f_')||!!q('.sonoff-light[data-cap]')));
+  ok(label+' exact reported brightness, no invented cycle',cr.classList.contains('on')&&Math.abs(Number(cr.style.getPropertyValue('--sf-br'))-128/255)<.002&&!cr.classList.contains('cycle'));
+  ok(label+' actual color mode rather than stale RGB',isRGB?cr.style.getPropertyValue('--lc').replaceAll(' ','')==='rgb(5,160,225)':cr.style.getPropertyValue('--lc').replaceAll(' ','')!=='rgb(5,160,225)');
+  if(!isDim){q('[data-a=color]').click();const hasRgb=!!q('#ltpal [data-sw^="c:"]'),hasCt=!!q('#ltpal [data-sw^="k:"]');ok(label+' color controls match actual capability',hasRgb===isRGB&&hasCt);}
+  else ok(label+' dimmer never offers color',q('[data-a=color]').classList.contains('hide'));
+  feed('on',{...a,brightness:null,rgb_color:null,color_temp_kelvin:null});ok(label+' missing brightness does not fake full glow',cr.style.getPropertyValue('--sf-br')==='0'&&!cr.classList.contains('sf-br-real'));
+  feed('off',a);ok(label+' off has no light',cr.classList.contains('off')&&cr.style.getPropertyValue('--sf-br')==='0');
+  const h=feed('unknown',a);q('[data-a=on]')?.click();ok(label+' unknown no brightness or services',cr.classList.contains('unavailable')&&cr.style.getPropertyValue('--sf-br')==='0'&&!h.calls.length);
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)ok(label+' reduced motion',getComputedStyle(q('.sf-em,.sf-level')).transitionDuration==='0s');
+  c.el.remove();
+ }
+}
+
+// Consolidated native lighting capabilities and unchanged title action.
+{
+ for(const [model,kind] of [['shelly_duo_rgbw','color-bulb'],['sonoff_b05_b_a60','color-bulb'],['shelly_wave_dimmer_anz','light-bulb'],['sonoff_mini_dim','light-bulb']]){
+  const id='light.actual',attrs={brightness:128,supported_color_modes:['rgb','brightness'],color_mode:'rgb',rgb_color:[10,20,30]},c=card(kind,{model,entity:id,brightness_slider:true,color_palette:true},[mk(id,'on',attrs)],'en'),q=s=>c.sr.querySelector(s);
+  ok(model+' reported physical front',!!q('[data-view="front"]'));
+  const slider=q('#ltbs'),b=q('[data-a=color]');b?.click();const sw=q('[data-sw^="c:"]');slider?.dispatchEvent(new Event('input'));
+  const h=hassOf([mk(id,'unavailable',attrs)],'en');c.el.hass=h;slider?.dispatchEvent(new Event('change'));sw?.click();
+  ok(model+' stale brightness and palette calls rejected',h.calls.length===0&&!q('ha-card').classList.contains('cycle'));
+  const wrong='sensor.wrong',bad=card(kind,{model,entity:wrong},[mk(wrong,'on',attrs)],'en');ok(model+' wrong-domain primary refused',bad.sr.querySelector('ha-card').classList.contains('unavailable'));bad.el.remove();
+  if(!model.startsWith('shelly_wave_')){const relay='switch.relay',d=card(kind,{model,entity:relay,entity_bulb:id,brightness_slider:true,color_palette:true},[mk(relay,'on'),mk(id,'on',attrs)],'en'),slider=d.sr.querySelector('#ltbs');slider.dispatchEvent(new Event('input'));const lost=hassOf([mk(relay,'unavailable'),mk(id,'on',attrs)],'en');d.el.hass=lost;slider.dispatchEvent(new Event('change'));ok(model+' unavailable relay cannot send a stale bulb command',!lost.calls.length);d.el.remove();}
+  c.el.remove();
+ }
+}
+
+// Consolidated exact lights registry and radio aliases.
+{
+ const models=[{"model": "shelly_vintage_a60", "kind": "filament-bulb", "mode": "fixed"}, {"model": "shelly_vintage_st64", "kind": "filament-bulb", "mode": "fixed"}, {"model": "shelly_vintage_g125", "kind": "filament-bulb", "mode": "fixed"}, {"model": "shelly_duo_e27", "kind": "light-bulb", "mode": "ct"}, {"model": "shelly_duo_rgbw", "kind": "color-bulb", "mode": "rgb"}, {"model": "shelly_duo_gu10", "kind": "light-bulb", "mode": "ct"}, {"model": "shelly_duo_rgbw_gu10", "kind": "color-bulb", "mode": "rgbct"}, {"model": "shelly_bulb_gen1", "kind": "color-bulb", "mode": "rgbct"}, {"model": "shelly_duo_gen3", "kind": "light-bulb", "mode": "ct"}, {"model": "shelly_multicolor_gen3", "kind": "color-bulb", "mode": "rgbct"}, {"model": "shelly_dimmer2", "kind": "light-bulb", "mode": "dim"}, {"model": "shelly_plus_0_10v", "kind": "light-bulb", "mode": "dim"}, {"model": "shelly_plus_wall_dimmer", "kind": "light-bulb", "mode": "dim"}, {"model": "shelly_dimmer_gen3", "kind": "light-bulb", "mode": "dim"}, {"model": "shelly_dimmer_010_gen3", "kind": "light-bulb", "mode": "dim"}, {"model": "shelly_dali_dimmer_gen3", "kind": "light-bulb", "mode": "dim"}, {"model": "shelly_dimmer_gen4", "kind": "light-bulb", "mode": "dim"}, {"model": "shelly_dimmer_gen4_us", "kind": "light-bulb", "mode": "dim"}, {"model": "shelly_dimmer_010_gen4", "kind": "light-bulb", "mode": "dim"}, {"model": "shelly_pro_dimmer_1pm", "kind": "light-bulb", "mode": "dim"}, {"model": "shelly_pro_dimmer_2pm", "kind": "light-bulb", "mode": "dim"}, {"model": "shelly_pro_dimmer_010", "kind": "light-bulb", "mode": "dim"}, {"model": "shelly_rgbw2", "kind": "color-bulb", "mode": "rgb"}, {"model": "shelly_plus_rgbw_pm", "kind": "color-bulb", "mode": "rgb"}, {"model": "shelly_pro_rgbww_pm", "kind": "color-bulb", "mode": "rgbct"}, {"model": "sonoff_b02_b_a60", "kind": "light-bulb", "mode": "ct"}, {"model": "sonoff_b05_b_a60", "kind": "color-bulb", "mode": "rgb"}, {"model": "sonoff_b02_bl_a60", "kind": "light-bulb", "mode": "ct"}, {"model": "sonoff_b02_bl_a19", "kind": "light-bulb", "mode": "ct"}, {"model": "sonoff_b05_bl_a60", "kind": "color-bulb", "mode": "rgb"}, {"model": "sonoff_b05_bl_a19", "kind": "color-bulb", "mode": "rgb"}, {"model": "sonoff_b02_f_a19", "kind": "filament-bulb", "mode": "ct"}, {"model": "sonoff_b02_f_a60", "kind": "filament-bulb", "mode": "ct"}, {"model": "sonoff_b02_f_st64", "kind": "filament-bulb", "mode": "ct"}, {"model": "sonoff_d1", "kind": "light-bulb", "mode": "dim"}, {"model": "sonoff_mini_dim", "kind": "light-bulb", "mode": "dim"}, {"model": "sonoff_mini_zbdim", "kind": "light-bulb", "mode": "dim"}, {"model": "sonoff_mini_dim_e", "kind": "light-bulb", "mode": "dim"}, {"model": "sonoff_mini_zbdim_e", "kind": "light-bulb", "mode": "dim"}, {"model": "shelly_wave_dimmer_anz", "kind": "light-bulb", "mode": "dim", "codes": ["QNDM-0A101AUL"]}, {"model": "shelly_wave_dimmer_eu_lr", "kind": "light-bulb", "mode": "dim", "codes": ["QLDM-0A101EUL"]}, {"model": "shelly_wave_dimmer_us_lr", "kind": "light-bulb", "mode": "dim", "codes": ["QNDM-0A101USL"]}, {"model": "shelly_wave_pro_dimmer_1pm", "kind": "light-bulb", "mode": "dim", "codes": ["QPDM-0A1P01EU", "QPDM-0A1P01US", "QPDM-0A1P01AU", "QUDM-0A1P01EU", "QUDM-0A1P01US"]}, {"model": "shelly_wave_pro_dimmer_2pm", "kind": "light-bulb", "mode": "dim", "codes": ["QPDM-0A2P01EU", "QPDM-0A2P01US", "QPDM-0A2P01AU", "QUDM-0A2P01EU", "QUDM-0A2P01US"]}];
+
+ for(const m of models){
+  const id='light.model',a={brightness:128,supported_color_modes:['brightness'],color_mode:'brightness'};
+  const C=customElements.get('appliance-'+m.kind+'-card'),ed=C.getConfigElement();ed.hass=hassOf([],'en');ed.setConfig({model:m.model,entity:id});const form=(ed._impl||ed)._form.schema;
+  ok(m.model+' exact selector',JSON.stringify(form).includes('"'+m.model+'"'));
+  for(const model of m.codes||[]){const c=card(m.kind,{model,entity:id},[mk(id,'on',a)],'en');ok(model+' exact order code front alias',!!c.sr.querySelector('.wave-dimmer[data-view="front"]'));c.el.remove();}
+ }
+}
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;
