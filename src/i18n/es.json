@@ -356,6 +356,8 @@
     "f_target_temperature_2": "Segunda cavidad: temperatura objetivo",
     "f_remaining_2": "Segunda cavidad: tiempo restante",
     "kettle_error": "Error del hervidor",
+    "dishwasher_salt_alert": "Aviso de sal del lavavajillas",
+    "dishwasher_rinse_aid_alert": "Aviso de abrillantador del lavavajillas",
     "f_error": "Sensor de error (avería)",
     "remaining": "Restante",
     "temperature": "Temperatura",

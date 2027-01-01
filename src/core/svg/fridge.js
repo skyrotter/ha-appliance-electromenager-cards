@@ -229,9 +229,50 @@ ${fridgeFood(62, 7, 43, 120)}
 </g>`,
 };
 
+// hOn exact Haier models verified by community compatibility and OEM physical fronts.
+const HON_FRIDGE = Object.freeze({
+  haier_hdpw5620anpd: { w:595,h:2050,finish:"dark_inox",body:"combi",split:.60,panel:"centre" },
+  haier_hbw5519ecm: { w:540,h:1935,finish:"integrated",body:"combi",split:.67,panel:"none" },
+  haier_hdw5620cnpk: { w:595,h:2000,finish:"silver",body:"combi",split:.60,panel:"centre" },
+  haier_hfw7720enmb: { w:700,h:2006,finish:"black",body:"french",split:.60,panel:"right" },
+  haier_hfw7819ewmp: { w:830,h:1925,finish:"platinum_inox",body:"french",split:.58,panel:"right",dispenser:"right" },
+  haier_hsw59f18eipt: { w:905,h:1775,finish:"slate_black",body:"sbs",panel:"left_dispenser",dispenser:"left" },
+  haier_htw5620dnmg: { w:595,h:2050,finish:"inox",body:"drawers",split:.61,panel:"centre" },
+});
+const honFridgeModel=c=>Object.hasOwn(HON_FRIDGE,c?.model)?HON_FRIDGE[c.model]:null;
+const honFridgeBinary=(id,e,dc)=>!id?"unmapped":!e||e.state==="unavailable"?"unavailable":domainOf(id)!=="binary_sensor"||e.attributes?.device_class!==dc?"unknown":e.state==="on"?"on":e.state==="off"?"off":"unknown";
+const honFridgeNumber=(id,e,target=false)=>{
+  const domain=domainOf(id), unit=e?.attributes?.unit_of_measurement, raw=String(e?.state??"").trim();
+  if(!e||(!target&&(domain!=="sensor"||e.attributes?.device_class!=="temperature"))||(target&&domain!=="number")||!["°C","°F"].includes(unit)||!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw)||!Number.isFinite(Number(raw)))return null;
+  return {id,value:Number(raw),unit};
+};
+const honFridgeView=(c,m)=>{
+  const h=126,w=h*m.w/m.h,x=60-w/2,y=4,bottom=y+h,mid=y+h*(m.split||.6),dark=["dark_inox","black","slate_black"].includes(m.finish),fill=m.finish==="integrated"?"#b5ab99":m.finish==="black"?"url(#ID-hon-blueblack)":m.finish==="slate_black"?"url(#ID-hon-slate)":dark?"url(#ID-hon-dark)":"url(#ID-hon-steel)";
+  const leaf=(n,xx,yy,ww,hh)=>`<rect class="hon-fridge-leaf" data-panel="${n}" x="${xx}" y="${yy}" width="${ww}" height="${hh}" rx=".35" fill="${fill}" stroke="#54595c" stroke-width=".2"/>`;
+  const panel=(cx,yy)=>`<g class="hon-fridge-display"><rect x="${cx-1.6}" y="${yy}" width="3.2" height="13" rx=".25" fill="${dark?'#43484e':'#959a9c'}" opacity=".83"/>${Array.from({length:5},(_,i)=>`<path d="M${cx-.8} ${yy+1.8+i*2.2}h1.6" stroke="${dark?'#bdbfc2':'#e5e7e8'}" stroke-width=".27"/>`).join('')}</g>`;
+  const dispenser=(cx,yy)=>`<g class="hon-fridge-dispenser"><rect x="${cx-6.5}" y="${yy}" width="13" height="21" rx=".47" fill="#202225" stroke="#494d50" stroke-width=".5"/><rect x="${cx-5.6}" y="${yy+3.6}" width="11.2" height="16.6" rx=".25" fill="url(#ID-hon-recess)"/><rect x="${cx-2}" y="${yy+5.3}" width="4" height="10" rx=".25" fill="#94999a"/><path d="M${cx-4.8} ${yy+2}h9.6" stroke="#c5c9cc" stroke-width=".32" stroke-dasharray=".8 1.1"/></g>`;
+  let body="";
+  if(m.body==="sbs"){
+    let s=x+w*.445;body=leaf('left',x,y,s-x-1,h)+leaf('right',s+1,y,x+w-s-1,h)+`<path d="M${s-1} ${y+2}v${h-4}m2 0v-${h-4}" stroke="#17191b" stroke-width="1.1"/>`+dispenser(x+w*.225,y+h*.315);
+  }else{
+    if(m.body==="french")body=leaf('fridge-left',x,y,w/2-.35,mid-y-1)+leaf('fridge-right',60+.35,y,w/2-.35,mid-y-1);
+    else body=leaf('fridge',x,y,w,mid-y-1);
+    body+=`<rect x="${x}" y="${mid-1}" width="${w}" height="2.4" fill="#383b3d"/>`;
+    if(["drawers","french"].includes(m.body)){
+      const s=mid+(bottom-mid)*.44;body+=leaf('freezer-upper',x,mid+1.4,w,s-mid-2)+`<rect x="${x}" y="${s-.8}" width="${w}" height="2" fill="#292d30"/>`+leaf('freezer-lower',x,s+1.2,w,bottom-s-1.2);
+    }else body+=leaf('freezer',x,mid+1.4,w,bottom-mid-1.4);
+    if(m.panel!=="none")body+=panel(m.panel==="right"?60+w*.055:60,y+h*.085);
+    if(m.dispenser==="right")body+=dispenser(60+w*.26,y+h*.25);
+  }
+  const logo=m.finish==="integrated"?"":`<text x="${m.body==='combi'||m.body==='drawers'?60:x+w-8}" y="${y+h*.076}" text-anchor="middle" fill="${dark?'#c3c5c8':'#f7f8f8'}" font-size="2.6" font-weight="600">Haier</text>`;
+  const quick=(z,cy)=>`<g class="hon-fridge-badge" data-zone="${z}" data-quick="unmapped" data-door="unmapped"><circle class="hon-quick" cx="${x+w+5}" cy="${cy}" r="2.1" fill="#717980"/><path class="hon-door" d="M${x+w+9} ${cy-2.5}v5h3v-5z" fill="none" stroke="#ecc07d" stroke-width=".7" opacity="0"/></g>`;
+  return `<defs>${DEFS}<linearGradient id="ID-hon-steel"><stop stop-color="#a1a5a7"/><stop offset=".6" stop-color="#d1d4d3"/><stop offset="1" stop-color="#888f92"/></linearGradient><linearGradient id="ID-hon-dark"><stop stop-color="#3b3e40"/><stop offset=".65" stop-color="#858889"/><stop offset="1" stop-color="#474a4b"/></linearGradient><linearGradient id="ID-hon-blueblack"><stop stop-color="#181d27"/><stop offset=".6" stop-color="#4b515b"/><stop offset="1" stop-color="#1e232c"/></linearGradient><linearGradient id="ID-hon-slate"><stop stop-color="#262626"/><stop offset=".65" stop-color="#535453"/><stop offset="1" stop-color="#252526"/></linearGradient><linearGradient id="ID-hon-recess"><stop stop-color="#16191a"/><stop offset=".6" stop-color="#626667"/><stop offset="1" stop-color="#1a1d1e"/></linearGradient></defs><g class="hon-fridge" data-model="${c.model}" data-view="front" data-finish="${m.finish}" data-body="${m.body}" data-width="${m.w}" data-height="${m.h}" data-dispenser="${m.dispenser||'none'}"><ellipse cx="60" cy="133" rx="${w*.53}" ry="3" fill="url(#ID-shadow)"/><rect class="hon-fridge-chassis" x="${x}" y="${y}" width="${w}" height="${h}" rx=".6" fill="#303335"/>${body}${logo}${quick('fridge',y+h*.22)}${quick('freezer',y+h*.8)}</g>`;
+};
+
 // finition des portes (option finish) : inox (défaut), blanc ou noir
 const fridgeFinish = (c) => ({ white: "fwhite", blanc: "fwhite", black: "fblack", noir: "fblack" }[String(c?.finish || "").toLowerCase()] || "");
 SVG.fridge = (c) => {
+  const hon=honFridgeModel(c);if(hon)return honFridgeView(c,hon);
   const f = fridgeFinish(c), body = FRIDGE[fridgeStyle(c)](!!(c && c.flex_temperature));
   return `${FRIDGE_DEFS}${f ? body.replace(/url\(#ID-inox\)/g, `url(#ID-${f})`) : body}${fridgeMist}`;
 };

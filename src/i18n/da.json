@@ -356,6 +356,8 @@
     "f_target_temperature_2": "Andet rum: måltemperatur",
     "f_remaining_2": "Andet rum: resterende tid",
     "kettle_error": "Fejl på kedel",
+    "dishwasher_salt_alert": "Alarm for opvaskemaskinesalt",
+    "dishwasher_rinse_aid_alert": "Alarm for afspændingsmiddel",
     "f_error": "Fejlsensor (fejl)",
     "remaining": "Tilbage",
     "temperature": "Temperatur",

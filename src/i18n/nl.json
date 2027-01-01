@@ -356,6 +356,8 @@
     "f_target_temperature_2": "Tweede ovenruimte: doeltemperatuur",
     "f_remaining_2": "Tweede ovenruimte: resterende tijd",
     "kettle_error": "Fout waterkoker",
+    "dishwasher_salt_alert": "Zoutwaarschuwing vaatwasser",
+    "dishwasher_rinse_aid_alert": "Glansspoelmiddelwaarschuwing vaatwasser",
     "f_error": "Foutsensor (storing)",
     "remaining": "Resterend",
     "temperature": "Temperatuur",

@@ -615,6 +615,8 @@
     "f_view": "Vista (frente ou lado)",
     "f_remaining_2": "Sensor do tempo restante da segunda cavidade",
     "kettle_error": "Erro da chaleira",
+    "dishwasher_salt_alert": "Alerta de sal da lava-louças",
+    "dishwasher_rinse_aid_alert": "Alerta de líquido secante da lava-louças",
     "f_error": "Sensor de erro (avaria)",
     "f_status_2": "Segunda cavidade: estado",
     "f_target_temperature_2": "Sensor da temperatura desejada da segunda cavidade",

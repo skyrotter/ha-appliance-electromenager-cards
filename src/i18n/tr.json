@@ -356,6 +356,8 @@
     "f_target_temperature_2": "İkinci bölme: hedef sıcaklık",
     "f_remaining_2": "İkinci bölme: kalan süre",
     "kettle_error": "Su ısıtıcı hatası",
+    "dishwasher_salt_alert": "Bulaşık makinesi tuz uyarısı",
+    "dishwasher_rinse_aid_alert": "Bulaşık makinesi parlatıcı uyarısı",
     "f_error": "Hata sensörü (arıza)",
     "remaining": "Kalan",
     "temperature": "Sıcaklık",

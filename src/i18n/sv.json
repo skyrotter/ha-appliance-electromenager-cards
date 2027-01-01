@@ -356,6 +356,8 @@
     "f_target_temperature_2": "Andra utrymmet: måltemperatur",
     "f_remaining_2": "Andra utrymmet: återstående tid",
     "kettle_error": "Fel på vattenkokaren",
+    "dishwasher_salt_alert": "Varning för diskmaskinssalt",
+    "dishwasher_rinse_aid_alert": "Varning för spolglans",
     "f_error": "Felsensor (fel)",
     "remaining": "Kvar",
     "temperature": "Temperatur",

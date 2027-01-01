@@ -356,6 +356,8 @@
     "f_target_temperature_2": "Második sütőtér: célhőmérséklet",
     "f_remaining_2": "Második sütőtér: hátralévő idő",
     "kettle_error": "Vízforraló hiba",
+    "dishwasher_salt_alert": "Mosogatógép sóriasztás",
+    "dishwasher_rinse_aid_alert": "Mosogatógép öblítőszer-riasztás",
     "f_error": "Hibaérzékelő (üzemzavar)",
     "remaining": "Hátralévő",
     "temperature": "Hőmérséklet",

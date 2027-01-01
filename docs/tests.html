@@ -1104,6 +1104,42 @@ c=card('water-heater',{power:'sensor.p',temperature:'sensor.th',outlet_temperatu
   a.el.remove();
  }
 }
+// Exact Haier hOn oven/dishwashers: no physical motion inferred from on/off or power.
+{
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches, R={device_class:'running'},D={device_class:'door'},P={device_class:'problem'};
+ const ovenCfg={model:'haier_hwo60sm2f3xh',entity:'binary_sensor.o',power:'sensor.p',temperature:'sensor.t',target_temperature:'number.tt',program:'sensor.program',switch:'switch.s',view:'side',cavities:2,status_2:'sensor.fake'};
+ const ovenState=(w,dc=R)=>[mk('binary_sensor.o',w,dc),mk('sensor.p',2500,W),mk('sensor.t',130,T),mk('number.tt',220,T),mk('sensor.program','selected'),mk('switch.s','on'),mk('sensor.fake','running')];const a=card('oven',ovenCfg,ovenState('off'),'en');let g=a.sr.querySelector('.hon-oven'),pulse=()=>getComputedStyle(g.querySelector('.hon-oven-status')).animationName!=='none',feed=(...x)=>a.el.hass=hassOf(ovenState(...x),'en');
+ ok('hOn exact oven front single cavity, no fake heater or dual state',g?.dataset.view==='front'&&g.dataset.cavities==='1'&&g.dataset.finish==='stainless'&&!!g.querySelector('.hon-oven-dial')&&!has(a,'dual')&&!g.querySelector('.element,.haze,.ilight'));
+ ok('hOn oven off high power/setpoint no motion',g.dataset.operation==='off'&&!pulse()&&!has(a,'active')&&a.lcd()==='OFF');feed('on');ok('hOn oven actual on only not heating',g.dataset.operation==='on'&&pulse()===!reduced&&!has(a,'active')&&a.lcd()==='ON');ok('hOn oven no native start/power control',!a.sr.querySelector('#actions .toggle'));feed('on',{device_class:'power'});ok('hOn oven wrong binary class no indication',g.dataset.operation==='unknown'&&!pulse());feed('unavailable');ok('hOn oven unavailable still',g.dataset.operation==='unavailable'&&!pulse()&&a.lcd()==='--');a.el.setConfig({...ovenCfg,layout:'split',animations:false});g=a.sr.querySelector('.hon-oven');feed('on');ok('hOn oven exact compact front and disabled motion',g.dataset.view==='front'&&!pulse());a.el.remove();
+ for(const [model,hidden] of [['haier_xib_3b2sfs_80','silver'],['haier_xib_6b2d3fb','black']]){const cfg={model,entity:'sensor.d',phase:'sensor.phase',power:'sensor.p',remaining:'sensor.rem',program:'sensor.program',door:'binary_sensor.door',salt_alert:'binary_sensor.salt',rinse_aid_alert:'binary_sensor.rinse',switch:'switch.s',view:'side'},st=(w,phase='washing',door='off',salt='off',rinse='off')=>[mk('sensor.d',w),mk('sensor.phase',phase),mk('sensor.p',2000,W),mk('sensor.rem','25',{unit_of_measurement:'min'}),mk('sensor.program','selected'),mk('binary_sensor.door',door,D),mk('binary_sensor.salt',salt,P),mk('binary_sensor.rinse',rinse,P),mk('switch.s','on')],b=card('dishwasher',cfg,st('ready'),'en');let g=b.sr.querySelector('.hon-dish');const motion=()=>getComputedStyle(g.querySelector('.hon-dish-dot')).animationName!=='none',f=(...x)=>b.el.hass=hassOf(st(...x),'en');
+  ok(model+' actual integrated cabinet front hidden control and no fictional spray/floor projection',g.dataset.view==='front'&&g.dataset.finish==='customer_cabinet'&&g.dataset.hiddenPanel===hidden&&!g.querySelector('.floorlight,.wash-light,.dw-f'));
+  ok(model+' ready/selected program/power not running',g.dataset.operation==='ready'&&!motion()&&!has(b,'active')&&b.lcd()==='READY');
+  for(const [phase,expected,lcd] of [['prewash','prewash','PRE'],['washing','wash','WASH'],['rinse','rinse','RINSE'],['hot_rinse','rinse','RINSE'],['drying','dry','DRY'],['unrecognised','unknown','RUN']]){f('running',phase);ok(model+' actual phase '+phase,g.dataset.phase===expected&&g.dataset.operation==='running'&&motion()===!reduced&&b.lcd()===lcd);}
+  f('running','washing','on','on','on');ok(model+' actual contact and problem alerts still',g.dataset.door==='open'&&!motion()&&has(b,'alert')&&/Salt/i.test(b.txt())&&/Rinse aid/i.test(b.txt()));
+  for(const [raw,expected,lcd] of [['pause','paused','PAUSE'],['scheduled','delayed','WAIT'],['error','error','ERR'],['test','test','TEST'],['ending','ending','STOP'],['ready','ready','READY'],['unknown','unknown','?'],['unavailable','unavailable','--']]){f(raw);ok(model+' actual still '+raw,g.dataset.operation===expected&&!motion()&&b.lcd()===lcd);}
+  ok(model+' no automatically generated start or stop switch',!b.sr.querySelector('#actions .toggle'));b.el.setConfig({...cfg,layout:'split',animations:false});g=b.sr.querySelector('.hon-dish');f('running');ok(model+' exact front compact no animation',g.dataset.view==='front'&&!motion());b.el.remove();
+ }
+}
+// Exact Haier hOn hob and hood: aggregate report only.
+{
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ for(const [model,layout] of [['haier_ha2mtsj68mc','flex'],['haier_haidsj63mc','three']]){
+  const cfg={model,entity:'binary_sensor.hob',hot_status:'binary_sensor.hot',power:'sensor.p',zone_1:'sensor.zone',view:'side'},st=(a,b,dc='running')=>[mk('binary_sensor.hob',a,{device_class:dc}),mk('binary_sensor.hot',b,{device_class:'heat'}),mk('sensor.p',3000,W),mk('sensor.zone',9)],q=card('hob',cfg,st('off','off'),'en');let g=q.sr.querySelector('.hon-hob');const pulse=()=>getComputedStyle(g.querySelector('.hon-kitchen-dot')).animationName!=='none',feed=(...v)=>q.el.hass=hassOf(st(...v),'en');
+  ok(model+' exact frontal control surface, zone layout',g?.dataset.view==='front'&&g.dataset.layout===layout&&g.dataset.finish==='black_glass');
+  ok(model+' off ignores stale zone/high aggregate power',g.dataset.operation==='off'&&!pulse()&&!has(q,'active')&&!g.querySelector('.zone,.coil,.pot,.pan'));
+  feed('on','off');ok(model+' powered aggregate only, no claimed cooking',g.dataset.operation==='on'&&pulse()===!reduced&&!has(q,'active'));
+  feed('off','on');ok(model+' actual residual heat even when off',g.dataset.hot==='on'&&g.dataset.operation==='off'&&!pulse()&&has(q,'st-residual')&&getComputedStyle(g.querySelector('.hon-hot')).opacity==='1');
+  feed('on','off','power');ok(model+' wrong binary class does not animate',g.dataset.operation==='unknown'&&!pulse());
+  feed('unavailable','unknown');ok(model+' unavailable and unknown heat distinct',g.dataset.operation==='unavailable'&&g.dataset.hot==='unknown'&&!pulse());
+  q.el.setConfig({...cfg,layout:'split',animations:false});g=q.sr.querySelector('.hon-hob');feed('on','off');ok(model+' compact exact front and disabled motion',g.dataset.view==='front'&&!pulse());q.el.remove();
+ }
+ const cfg={model:'haier_hadg6ds46bwifi',entity:'fan.hood',switch:'switch.s',power:'sensor.p',speed:'sensor.speed',light:'light.l',view:'side'},st=w=>[mk('fan.hood',w,{percentage:80}),mk('switch.s','on'),mk('sensor.p',150,W),mk('sensor.speed','high'),mk('light.l','on')],q=card('range-hood',cfg,st('off'),'en');let g=q.sr.querySelector('.hon-hood');const pulse=()=>getComputedStyle(g.querySelector('.hon-kitchen-dot')).animationName!=='none',feed=w=>q.el.hass=hassOf(st(w),'en');
+ ok('Haier hood exact black front no fake air/fan/beam',g?.dataset.view==='front'&&g.dataset.finish==='black_glass'&&!g.querySelector('.hd-fan,.hd-air,.hd-beam,.hd-steam'));
+ ok('Haier hood off ignores watts/selected speed',g.dataset.operation==='off'&&!pulse()&&!has(q,'active'));
+ feed('on');ok('Haier hood reported fan selected on only',g.dataset.operation==='on'&&pulse()===!reduced&&!has(q,'active')&&!q.sr.querySelector('#actions .toggle'));
+ for(const state of ['unknown','unavailable']){feed(state);ok('Haier hood '+state+' remains still',g.dataset.operation===state&&!pulse());}
+ q.el.setConfig({...cfg,layout:'split',animations:false});g=q.sr.querySelector('.hon-hood');feed('on');ok('Haier hood compact exact front disabled motion',g.dataset.view==='front'&&!pulse());q.el.remove();
+}
 // oven
 c=card('oven',{switch:'switch.o',power:'sensor.p',temperature:'sensor.t',target_temperature:'sensor.c'},[mk('switch.o','on'),mk('sensor.p',2500,W),mk('sensor.t',120,T),mk('sensor.c',200,T)]);
 ok('oven preheating',has(c,'st-preheating'),c.wrap.className); ok('oven LCD temp',c.lcd()==='120°',c.lcd());
@@ -2441,6 +2477,30 @@ c=card('tool-charger',{power:'sensor.p',switch:'switch.s'},[mk('switch.s','off')
 // fridge
 c=card('fridge',{power:'sensor.p',temperature:'sensor.t',freezer_temperature:'sensor.f'},[mk('sensor.p',90,W),mk('sensor.t',4,T),mk('sensor.f',-18,T)]);
 ok('fridge cooling',has(c,'st-cooling'),c.wrap.className); ok('fridge LCD 4°',c.lcd()==='4°',c.lcd()); ok('fridge no alert',!has(c,'alert'));
+// Exact Haier hOn fridges: actual quick mode, door and measured vs target data only.
+{
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches, models={haier_hdpw5620anpd:['combi','dark_inox',595,2050,'none',2],haier_hbw5519ecm:['combi','integrated',540,1935,'none',2],haier_hdw5620cnpk:['combi','silver',595,2000,'none',2],haier_hfw7720enmb:['french','black',700,2006,'none',4],haier_hfw7819ewmp:['french','platinum_inox',830,1925,'right',4],haier_hsw59f18eipt:['sbs','slate_black',905,1775,'left',2],haier_htw5620dnmg:['drawers','inox',595,2050,'none',3]};
+ const cfg={entity:'binary_sensor.frq',freezer_quick_mode:'binary_sensor.fzq',door:'binary_sensor.fd',fridge_door_2:'binary_sensor.fd2',freezer_door:'binary_sensor.zd',freezer_door_2:'binary_sensor.zd2',temperature:'sensor.frtemp',freezer_temperature:'sensor.fztemp',target_temperature:'number.frset',freezer_target_temperature:'number.fzset',power:'sensor.p',switch:'switch.s',view:'side',style:'american',finish:'white',max_temperature:0};
+ const R={device_class:'running'}, D={device_class:'door'};
+ const states=(fr='off',fz='off',d1='off',d2='off',z1='off',z2='off',reading='5',frclass=R)=>[mk('binary_sensor.frq',fr,frclass),mk('binary_sensor.fzq',fz,R),mk('binary_sensor.fd',d1,D),mk('binary_sensor.fd2',d2,D),mk('binary_sensor.zd',z1,D),mk('binary_sensor.zd2',z2,D),mk('sensor.frtemp',reading,{...T,state_class:'measurement'}),mk('sensor.fztemp','-17',{...T,state_class:'measurement'}),mk('number.frset','4',T),mk('number.fzset','-18',T),mk('sensor.p',1200,W),mk('switch.s','on')];
+ for(const [model,[body,finish,w,h,disp,n]] of Object.entries(models)){
+  const a=card('fridge',{...cfg,model},states(),'en');let g=a.sr.querySelector('.hon-fridge');const badge=z=>g.querySelector(`[data-zone="${z}"]`),motion=z=>getComputedStyle(badge(z).querySelector('.hon-quick')).animationName!=='none', feed=(...x)=>{a.h=hassOf(states(...x),'en');a.el.hass=a.h;};
+  ok(model+' exact front/body/real finish/dispenser and stale generic settings ignored',g.dataset.model===model&&g.dataset.view==='front'&&g.dataset.finish===finish&&g.dataset.body===body&&g.dataset.dispenser===disp&&g.querySelectorAll('.hon-fridge-leaf').length===n);
+  const ch=g.querySelector('.hon-fridge-chassis');ok(model+' real physical aspect ratio',Math.abs(+ch.getAttribute('width')/+ch.getAttribute('height')-w/h)<.003&&+g.dataset.width===w&&+g.dataset.height===h);
+  ok(model+' no guessed compressor, ice or drawer opening',!g.querySelector('.mist,.ib-drop,.fr-door,.fz-door')&&!motion('fridge')&&!motion('freezer')&&!has(a,'active')&&!has(a,'warm'));
+  const st=a.sr.getElementById('stats');ok(model+' actual measured and separate setpoints',st.querySelector('[data-k="fridge_measured_temperature"]').textContent.includes('5 °C')&&st.querySelector('[data-k="fridge_target_temperature"]').textContent.includes('4 °C')&&st.querySelector('[data-k="freezer_target_temperature"]').textContent.includes('Target'));
+  ok(model+' no generated power/start action',!a.sr.querySelector('#actions .toggle')&&a.h.calls.length===0);
+  feed('on','off');ok(model+' actual super cool only',badge('fridge').dataset.quick==='on'&&motion('fridge')===!reduced&&!motion('freezer')&&/Super Cool/.test(a.txt()));
+  feed('on','on');ok(model+' independent freezer quick update',motion('freezer')===!reduced&&/Super Freeze/.test(a.txt()));
+  feed('on','on','off','on');ok(model+' second fridge contact actual aggregate no door leaf guessed',badge('fridge').dataset.door==='open'&&!motion('fridge')&&motion('freezer')===!reduced&&has(a,'alert'));
+  feed('on','on','off','off','off','on');ok(model+' second freezer contact independently stops only its pulse',badge('freezer').dataset.door==='open'&&!motion('freezer')&&motion('fridge')===!reduced);
+  feed('unknown','unavailable','unknown','off','unavailable','off','not numeric');ok(model+' unknown unavailable distinct and malformed actual measurement omitted',badge('fridge').dataset.quick==='unknown'&&badge('freezer').dataset.quick==='unavailable'&&badge('fridge').dataset.door==='unknown'&&badge('freezer').dataset.door==='unavailable'&&!motion('fridge')&&!motion('freezer')&&!st.querySelector('[data-k="fridge_measured_temperature"]'));
+  feed('on','off','off','off','off','off','5',{device_class:'power'});ok(model+' wrong binary sensor class not quick mode',badge('fridge').dataset.quick==='unknown'&&!motion('fridge'));
+  a.el.setConfig({...cfg,model,layout:'split',animations:false});g=a.sr.querySelector('.hon-fridge');feed('on','on');ok(model+' split compact and reduced/disabled still',a.sr.getElementById('wrap').classList.contains('layout-split')&&!motion('fridge')&&!motion('freezer'));
+  a.el.setConfig({model,temperature:'number.frset',freezer_quick_mode:'binary_sensor.fzq'});g=a.sr.querySelector('.hon-fridge');feed('on','on');ok(model+' stale maps cleared, number target cannot appear as measured',badge('fridge').dataset.quick==='unmapped'&&badge('freezer').dataset.quick==='on'&&!a.sr.getElementById('stats').querySelector('[data-k="fridge_measured_temperature"]'));a.el.remove();
+ }
+ const form=JSON.stringify(customElements.get('appliance-fridge-card').getConfigForm().schema);ok('hOn refrigerator editor exact and legacy LG models',Object.keys(models).every(k=>form.includes(k))&&form.includes('lg_french')&&form.includes('freezer_quick_mode')&&form.includes('fridge_door_2'));
+}
 // #838 : BBQ — LED rouge clignotante à la cible, consigne réglable (number / input_number)
 {const IN=(id,v)=>mk(id,v,{min:40,max:90,step:5});
  c=card('bbq-thermometer',{entity:'sensor.p',target:'input_number.t'},[mk('sensor.p',62,T),IN('input_number.t',60)],'en');

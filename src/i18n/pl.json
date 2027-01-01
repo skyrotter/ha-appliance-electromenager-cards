@@ -356,6 +356,8 @@
     "f_target_temperature_2": "Druga komora: temperatura docelowa",
     "f_remaining_2": "Druga komora: pozostały czas",
     "kettle_error": "Błąd czajnika",
+    "dishwasher_salt_alert": "Alarm soli zmywarki",
+    "dishwasher_rinse_aid_alert": "Alarm nabłyszczacza zmywarki",
     "f_error": "Czujnik błędu (usterka)",
     "remaining": "Pozostało",
     "temperature": "Temperatura",

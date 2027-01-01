@@ -1,4 +1,8 @@
-SVG.hob = () => `
+// Exact Haier hOn black glass surfaces. The published integration reports aggregate status, not zones.
+const HON_HOB=Object.freeze({haier_ha2mtsj68mc:"flex",haier_haidsj63mc:"three"});
+const honHobModel=c=>Object.hasOwn(HON_HOB,c?.model)?HON_HOB[c.model]:null;
+const honHobView=c=>{const model=honHobModel(c);if(!model)return "";return `<defs>${DEFS}<linearGradient id="ID-honhob" x2="1" y2="1"><stop stop-color="#363a3d"/><stop offset=".5" stop-color="#0b0e15"/><stop offset="1" stop-color="#242a30"/></linearGradient></defs><g class="hon-hob" data-model="${c.model}" data-layout="${model}" data-view="front" data-finish="black_glass" data-operation="unmapped" data-hot="unmapped"><rect x="4" y="19" width="112" height="99" rx="1" fill="url(#ID-honhob)"/><text x="60" y="24" fill="#a6acb3" font-size="3.4" text-anchor="middle">Haier</text><g stroke="#777e86" fill="none" stroke-width=".38" opacity=".65">${model==="flex"?`<path d="M15 27h39M66 27h39M15 98h39M66 98h39M25 36h4M76 36h4M25 54h4M76 54h4M25 72h4M76 72h4M25 90h4M76 90h4"/>`:`<path d="M14 42h14m1 0h4m1 0h14M14 83h14m1 0h4m1 0h14M56 64h23m1 0h4m1 0h23"/>`}<path d="M25 106h18M25 110h18M72 106h18M72 110h18"/><circle cx="100" cy="110" r="1.4"/></g><circle class="hon-kitchen-dot" cx="60" cy="126" r="2" fill="#787e84"/><text class="hon-hot" x="60" y="110" font-size="3" text-anchor="middle" fill="#ffb566" opacity="0">H</text></g>`;};
+SVG.hob = c => honHobView(c) || `
 <defs>${DEFS}
 <clipPath id="ID-all"><rect x="0" y="0" width="120" height="140" rx="12"/></clipPath>
 <linearGradient id="ID-glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2d31"/><stop offset="1" stop-color="#0d0e10"/></linearGradient>

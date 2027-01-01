@@ -28,3 +28,5 @@
 .door-open .dw-f { transform: scaleY(0); transition: transform .4s ease-in; } .door-open .dw-b { transform: none; opacity: 1; transition: transform .3s ease-out .4s, opacity 0s .4s; }
 .dw-s { transform-origin: 36px 119.5px; } .dw-f.dw-s { transform: skewY(-5deg) scaleY(1) skewY(5deg); }
 .dw-b.dw-s, .door-open .dw-f.dw-s { transform: skewY(-5deg) scaleY(0) skewY(5deg); } .door-open .dw-b.dw-s { transform: skewY(-5deg) scaleY(1) skewY(5deg); }
+
+.hon-dish[data-operation="running"]:not([data-door="open"]) .hon-dish-dot{fill:#79d8d2;animation:ac-pulse 2s ease-in-out infinite}.hon-dish[data-operation="error"] .hon-dish-dot{fill:#e96b60}.hon-dish[data-operation="unknown"] .hon-dish-dot{fill:#e4b361}.hon-dish[data-door="open"] .hon-dish-door{opacity:1}.hon-dish[data-door="open"] .hon-dish-dot{fill:#ffcf89}.no-anim .hon-dish-dot{animation:none!important}@media(prefers-reduced-motion:reduce){.wrap:not(.force-anim) .hon-dish-dot{animation:none!important}}

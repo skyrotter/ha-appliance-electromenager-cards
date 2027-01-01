@@ -356,6 +356,8 @@
     "f_target_temperature_2": "Second cavity: target temperature",
     "f_remaining_2": "Second cavity: remaining time",
     "kettle_error": "Kettle error",
+    "dishwasher_salt_alert": "Dishwasher salt alert",
+    "dishwasher_rinse_aid_alert": "Dishwasher rinse aid alert",
     "f_error": "Error sensor (fault)",
     "remaining": "Remaining",
     "temperature": "Temperature",

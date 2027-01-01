@@ -356,6 +356,8 @@
     "f_target_temperature_2": "Друга комора: задата температура",
     "f_remaining_2": "Друга комора: преостало време",
     "kettle_error": "Грешка кувала",
+    "dishwasher_salt_alert": "Упозорење на со машине за прање судова",
+    "dishwasher_rinse_aid_alert": "Упозорење на средство за испирање",
     "f_error": "Сензор грешке (квар)",
     "remaining": "Преостало",
     "temperature": "Температура",

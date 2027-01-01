@@ -356,6 +356,8 @@
     "f_target_temperature_2": "Secondo vano: temperatura impostata",
     "f_remaining_2": "Secondo vano: tempo rimanente",
     "kettle_error": "Errore bollitore",
+    "dishwasher_salt_alert": "Avviso sale lavastoviglie",
+    "dishwasher_rinse_aid_alert": "Avviso brillantante lavastoviglie",
     "f_error": "Sensore di errore (guasto)",
     "remaining": "Rimanente",
     "temperature": "Temperatura",

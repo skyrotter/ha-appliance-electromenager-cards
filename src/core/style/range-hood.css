@@ -24,3 +24,9 @@
 .k-range_hood.st-speed1 .hd-zone, .k-range_hood.st-speed2 .hd-zone { opacity: .85; filter: drop-shadow(0 0 1.5px #ff7a2e); }
 @keyframes hd-up { to { stroke-dashoffset: -16; } }
 @keyframes hd-suck { 0% { opacity: 0; transform: translateY(2px) scaleX(1); } 30% { opacity: .7; } 100% { opacity: 0; transform: translateY(-14px) scaleX(.5); } }
+
+/* hOn actual aggregate status: symbolic badge, not physical heat/airflow. */
+.hon-hob[data-operation="on"] .hon-kitchen-dot,.hon-hood[data-operation="on"] .hon-kitchen-dot{fill:#79d8d2;animation:ac-pulse 2s ease-in-out infinite}
+.hon-hob[data-operation="unknown"] .hon-kitchen-dot,.hon-hood[data-operation="unknown"] .hon-kitchen-dot{fill:#e4b361}
+.hon-hob[data-hot="on"] .hon-hot{opacity:1}
+.no-anim .hon-kitchen-dot{animation:none!important}@media(prefers-reduced-motion:reduce){.wrap:not(.force-anim) .hon-kitchen-dot{animation:none!important}}

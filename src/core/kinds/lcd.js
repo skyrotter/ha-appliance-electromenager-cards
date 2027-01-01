@@ -4,6 +4,8 @@ ApplianceCardBase.prototype._lcdText = function (m) {
   // lcd_value : « current » affiche la température actuelle plutôt que la consigne (radiateur, sèche-serviettes, clim)
   const lcdT = () => (c.lcd_value === "current" ? m.tempVal ?? m.targetVal : m.targetVal ?? m.tempVal);
   const active = ["screen_open", "screen_opening", "screen_closing", "lift_down", "lift_lowering", "lift_raising", "lift_partial", "iron_heating", "iron_ready", "steaming", "grilling", "grill_ready", "fryer_heating", "fryer_ready", "running", "heating", "preheating", "cooling", "ignition", "filtering", "dosing", "in_use", "printing", "scanning", "producing", "low", "speed1", "speed2", "cooking", "brewing", "keep_warm", "screen_on", "online", "ac_dry", "ac_fan", "defrost", "pouring", "playing", "muted", "fan_1", "fan_2", "fan_3", "charging", "drying", "boiling", "toasting", "powered", "lit", "wv_cleaning", "wv_selfclean", "wv_drying", "ps_gaming", "mixing", "turbo", "self_test"].includes(m.status);
+  if(m.honOven)return ({on:"ON",off:"OFF",unknown:"?",unavailable:"--",unmapped:"--"})[m.honOven]||"?";
+  if(m.honDish){if(m.honDish==="running")return ({prewash:"PRE",wash:"WASH",rinse:"RINSE",dry:"DRY"})[m.honDishPhase]||"RUN";return ({ready:"READY",off:"OFF",paused:"PAUSE",delayed:"WAIT",error:"ERR",test:"TEST",ending:"STOP",unknown:"?",unavailable:"--",unmapped:"--"})[m.honDish]||"?";}
   if (m.air) return m.air.lcd;
   if (m.status === "unavailable") return "- - -";
   if (m.kit) return this._lgKitchenLcd(m);

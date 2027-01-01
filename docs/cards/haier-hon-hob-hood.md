@@ -1,0 +1,17 @@
+# Haier hOn induction hobs and wall hood
+Exact model selections preserve original generic illustrations. Native artwork only. Set the explicit model and reported entity below; the artwork is manually selected, not an automatic manufacturer/product discriminator. Each source is the exact regional item. No physical hardware or live HA was used.
+
+| Drawing key | OEM exact identity and visual reference | True view and real finish |
+|---|---|---|
+| `haier_ha2mtsj68mc` | [33803006 HA2MTSJ68MC](https://www.haier-europe.com/es_ES/products/33803006-ha2mtsj68mc), [OEM frontal photo](https://cdn.shopify.com/s/files/1/0950/6750/4919/files/640-28_33803006_17_1_a_ha2mtsj68mc-M.jpg?v=1761126878) | black 590×520mm glass, two multizone surfaces, paired control sliders |
+| `haier_haidsj63mc` | [33802773 HAIDSJ63MC](https://www.haier-europe.com/es_ES/products/33802773-haidsj63mc), [OEM frontal photo](https://cdn.shopify.com/s/files/1/0950/6750/4919/files/640-28_33802773_17_01_a_haidsj63mc-29054-M.jpg?v=1762942811) | black 590×520mm glass, two smaller left and larger right positions, horizontal controls |
+| `haier_hadg6ds46bwifi` | [HADG6DS46BWIFI 36901712 exact OEM technical product sheet](https://www.senesi.cz/file/edee/2023/06/productdetails-20230601-114347.pdf), [2023 manufacturer catalogue p18](https://talsuite2.s3.ap-south-1.amazonaws.com/BIZ365/S3ImageUploads/Fliplink/120421/3d8bfbe8~Haier_Katalog_2023_CHE_Schweizerdeutsch2.pdf#page=18) | 60cm black angled/sloped glass, dark chimney, true frontal elevation; real recessed extraction aperture |
+
+These are the exact Haier models listed in the pinned community [hOn tested owner table](https://github.com/poweredbycoffee/hon/blob/bbbe0b6919b5262e3ea2a8dc551926fb09310533/README.md). The two hobs map `entity` to the reported **On** binary sensor (running class) and optional `hot_status` to the actual **Hot Status** heat-class binary sensor. [Integration source](https://github.com/poweredbycoffee/hon/blob/bbbe0b6919b5262e3ea2a8dc551926fb09310533/custom_components/hon/binary_sensor.py#L126-L164). Enabled is not heat; residual heat is independent of enabled and displayed as an aggregate H only. No inferred individual zones, pan, cooking, temperature, or remote heating control.
+
+The hood maps `entity` to actual hOn **Wind Speed fan** entity. The [integration fan source](https://github.com/poweredbycoffee/hon/blob/bbbe0b6919b5262e3ea2a8dc551926fb09310533/custom_components/hon/fan.py#L28-L104) derives its on/off from wind speed setting, not actual RPM or airflow. A symbolic pulse expresses the reported selected on state, not motor, extraction, light or steam. Other candidates and invalid, unknown or unavailable reports remain still; no invented native start/stop controls. Source exposes separate raw status sensors but this drawing does not guess their numeric enums.
+
+The full 13-model Haier tranche spans five existing kitchen card families (7 refrigerator, 2 dishwasher, 1 oven, 2 hob, 1 range hood). Sources and hardware scope are bounded to this exact owner-listed community snapshot; not exhaustive across every regional SKU or historical Haier product, nor Candy or Hoover.
+
+Actual distribution demonstration (simulated reports including deliberately high independent power as stress-test input, not live hardware or typical consumption):
+[Hobs](../roadmap-haier-04-hob.gif) · [Hood](../roadmap-haier-05-range-hood.gif).

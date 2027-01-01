@@ -356,6 +356,8 @@
     "f_target_temperature_2": "Zweiter Garraum: Solltemperatur",
     "f_remaining_2": "Zweiter Garraum: Restzeit",
     "kettle_error": "Wasserkocher-Fehler",
+    "dishwasher_salt_alert": "Geschirrspüler Salz-Warnung",
+    "dishwasher_rinse_aid_alert": "Geschirrspüler Klarspüler-Warnung",
     "f_error": "Fehlersensor (Störung)",
     "remaining": "Restzeit",
     "temperature": "Temperatur",

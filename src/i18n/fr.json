@@ -356,6 +356,8 @@
     "f_target_temperature_2": "Deuxième cavité : consigne",
     "f_remaining_2": "Deuxième cavité : temps restant",
     "kettle_error": "Défaut de la bouilloire",
+    "dishwasher_salt_alert": "Alerte sel du lave-vaisselle",
+    "dishwasher_rinse_aid_alert": "Alerte liquide de rinçage du lave-vaisselle",
     "f_error": "Capteur de défaut",
     "remaining": "Restant",
     "temperature": "Température",

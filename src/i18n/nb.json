@@ -356,6 +356,8 @@
     "f_target_temperature_2": "Andre ovnsrom: måltemperatur",
     "f_remaining_2": "Andre ovnsrom: gjenstående tid",
     "kettle_error": "Feil på vannkokeren",
+    "dishwasher_salt_alert": "Varsel om oppvaskmaskinsalt",
+    "dishwasher_rinse_aid_alert": "Varsel om glansemiddel",
     "f_error": "Feilsensor (feil)",
     "remaining": "Gjenstår",
     "temperature": "Temperatur",

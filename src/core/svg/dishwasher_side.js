@@ -51,4 +51,4 @@ ${sideBody(`
   </g>
 `, { face: "#ID-inox", edge: "#9aa2ab", sideExtra: '<polygon points="6,114 36,121 36,128 6,121" fill="#2b3036"/>', faceExtra: '<polygon points="36,121 104,114 104,121 36,128" fill="#2b3036"/>' + door })}`;
 };
-SVG.dishwasher = (c) => (c && c.view === "side" ? DISHWASHER_SIDE() : DISHWASHER_FRONT(c));
+SVG.dishwasher = (c) => (honDishModel(c) ? DISHWASHER_FRONT(c) : c && c.view === "side" ? DISHWASHER_SIDE() : DISHWASHER_FRONT(c));

@@ -40,3 +40,8 @@
 @keyframes ac-pulse { 0%,100% { opacity: 1; } 50% { opacity: .45; } }
 @keyframes ac-turn { 0% { transform: translateX(0) scaleX(1); } 25% { transform: translateX(7px) scaleX(.86); } 50% { transform: translateX(0) scaleX(1); } 75% { transform: translateX(-7px) scaleX(.86); } 100% { transform: translateX(0) scaleX(1); } }
 @keyframes ac-mist { 0% { opacity: 0; transform: translate(0,0); } 30% { opacity: .8; } 100% { opacity: 0; transform: translate(4px,3px); } }
+
+/* hOn quick mode symbolic dot only; never physical circulation or dispenser. */
+.hon-fridge-badge[data-quick="on"] .hon-quick{fill:#6ee4dc;animation:ac-pulse 2s ease-in-out infinite}.hon-fridge-badge[data-quick="off"] .hon-quick{fill:#737a80}.hon-fridge-badge[data-quick="unknown"] .hon-quick{fill:#f4cc7a}.hon-fridge-badge[data-quick="unavailable"] .hon-quick{fill:#6d747b;opacity:.4}.hon-fridge-badge[data-quick="unmapped"] .hon-quick{opacity:.15}.hon-fridge-badge[data-door="open"] .hon-quick{fill:#f1bd74;animation:none}.hon-fridge-badge[data-door="open"] .hon-door{opacity:1}
+.no-anim .hon-quick{animation:none!important}@media(prefers-reduced-motion:reduce){.wrap:not(.force-anim) .hon-quick{animation:none!important}}
+.hon-fridge-report .lbl,.hon-fridge-report .val{display:block;white-space:normal;overflow-wrap:anywhere;overflow:visible;text-overflow:clip;line-height:1.2}.hon-fridge-report .lbl ha-icon{display:inline-block;vertical-align:middle;margin-inline-end:3px}.hon-fridge-alert .val,.hon-fridge-alert .lbl{color:var(--ac-alert)}

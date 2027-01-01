@@ -356,6 +356,8 @@
     "f_target_temperature_2": "A doua cavitate: temperatură țintă",
     "f_remaining_2": "A doua cavitate: timp rămas",
     "kettle_error": "Eroare fierbător",
+    "dishwasher_salt_alert": "Alertă sare mașină de spălat vase",
+    "dishwasher_rinse_aid_alert": "Alertă agent de clătire mașină de spălat vase",
     "f_error": "Senzor de eroare (defect)",
     "remaining": "Rămas",
     "temperature": "Temperatură",

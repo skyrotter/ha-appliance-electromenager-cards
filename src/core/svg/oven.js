@@ -1,3 +1,6 @@
+// Exact Haier HWO60SM2F3XH 595 mm stainless facade; on/off report is not physical heat.
+const honOvenModel=c=>c?.model==="haier_hwo60sm2f3xh";
+const honOvenView=c=>honOvenModel(c)?`<defs>${DEFS}<linearGradient id="ID-honovglass" x2=".8" y2="1"><stop stop-color="#202225"/><stop offset=".5" stop-color="#060708"/><stop offset="1" stop-color="#242629"/></linearGradient></defs><g class="hon-oven" data-model="${c.model}" data-view="front" data-finish="stainless" data-cavities="1" data-operation="unmapped"><ellipse cx="60" cy="124" rx="55" ry="4" fill="url(#ID-shadow)"/><rect x="6" y="15" width="108" height="108" fill="url(#ID-inox)" rx=".4"/><rect x="6" y="35" width="108" height="80" fill="url(#ID-honovglass)"/><rect x="33" y="15" width="54" height="17.2" rx=".4" fill="#111214"/><rect x="44" y="19" width="32" height="8.3" fill="#060709"/><g transform="translate(60 23.3) scale(.45)"><text class="lcd" text-anchor="middle" dominant-baseline="central" fill="#dce5e9">--</text></g><circle class="hon-oven-dial" cx="60" cy="30" r="4.1" fill="#24272a" stroke="#585b5d" stroke-width=".55"/><circle cx="38" cy="24" r="1" fill="none" stroke="#a5a5a5" stroke-width=".4"/><circle cx="82" cy="24" r="1" fill="none" stroke="#a5a5a5" stroke-width=".4"/><path class="hon-oven-status" d="M39 18h11" stroke="#6fd5c8" stroke-width=".8" opacity="0"/><rect x="8" y="41" width="104" height="4" rx=".25" fill="url(#ID-inox)"/><text x="60" y="44.1" text-anchor="middle" font-size="2.7" fill="#242628" font-weight="700">Haier</text><rect x="20" y="51" width="80" height="56" fill="#090b0c"/><g fill="none" stroke="#63676b" opacity=".20" stroke-width=".55"><circle cx="60" cy="78" r="14"/><circle cx="60" cy="78" r="11"/>${Array.from({length:10},(_,i)=>`<path d="M60 77q5-2 3-8" transform="rotate(${i*36} 60 78)"/>`).join("")}<path d="M22 97h76M22 69h76"/></g><path d="M20 51h39L20 100z" fill="#fff" opacity=".045"/></g>`:"";
 // Four encastré simple, de face. Les vues de côté et double conservent leur géométrie.
 const ovensView = (model) => {
   const brand = new Map([["bosch_hbg7741b1b", "BOSCH"], ["siemens_hb776g1b1b", "SIEMENS"], ["neff_b54cr71n0b", "NEFF"]]).get(model);
@@ -35,7 +38,7 @@ const ovensView = (model) => {
   </g>`;
 };
 
-SVG.oven = (c) => ovensView(c?.model) || `
+SVG.oven = (c) => honOvenView(c) || ovensView(c?.model) || `
 <defs>${DEFS}<clipPath id="ID-win"><rect x="22" y="56" width="76" height="56" rx="4"/></clipPath>
 <linearGradient id="ID-cavity" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3330"/><stop offset="1" stop-color="#181412"/></linearGradient></defs>
 <ellipse cx="60" cy="133" rx="52" ry="5" fill="url(#ID-shadow)"/>

@@ -140,6 +140,9 @@ ApplianceCardBase.prototype._render = function (m) {
     this._tvPrev = m.status;
   }
   const sr = this.shadowRoot;
+  if(m.honFridge)sr.querySelectorAll(".hon-fridge-badge").forEach(g=>{const z=m.honFridge[g.dataset.zone];g.dataset.quick=z.quick;g.dataset.door=z.door;});
+  const honHb=sr.querySelector(".hon-hob"),honHd=sr.querySelector(".hon-hood");if(honHb){honHb.dataset.operation=m.honHob;honHb.dataset.hot=m.honHot;}if(honHd)honHd.dataset.operation=m.honHood;
+  const honOv=sr.querySelector(".hon-oven"),honDw=sr.querySelector(".hon-dish");if(honOv)honOv.dataset.operation=m.honOven;if(honDw){honDw.dataset.operation=m.honDish;honDw.dataset.phase=m.honDishPhase;honDw.dataset.door=m.honDishDoor;}
   const lcdEl = sr.querySelector(".lcd");
   if (lcdEl) lcdEl.textContent = this._lcdText(m);
   const lg = this._lg && !this._lgWaits; // an LG drawing (src/lazy/lg) is on the card
@@ -355,7 +358,12 @@ ApplianceCardBase.prototype._render = function (m) {
 
   // name + status
   const name = c.name || tr(hass, kind === "monitor" && mnCount(c) > 1 ? "monitors" : kind === "desktop_pc" && pcStyle(c) === "tower" ? "pc_tower" : kind === "switch2" && isSwitch1(c) ? (isSwitchOled(c) ? "switch_oled" : "switch1") : kind === "ps5" && isPs4(c) ? "ps4" : kind === "xbox_one" && xsModel(c) ? (isSeriesX(c) ? "xbox_series_x" : "xbox_series_s") : kind);
-  let statusTxt = m.phase ? tr(hass, `ph_${m.phase}`) : tr(hass, m.status);
+  let statusTxt = m.honFridgeUnknown ? tr(hass,"unknown") : m.phase ? tr(hass, `ph_${m.phase}`) : tr(hass, m.status);
+  if(m.honHob)statusTxt=m.honHot==="on"?statusTxt:m.honHob==="on"?"ON":m.honHob==="unknown"?tr(hass,"unknown"):statusTxt;
+  if(m.honHood)statusTxt=m.honHood==="on"?"ON":m.honHood==="unknown"?tr(hass,"unknown"):statusTxt;
+  if(m.honOven)statusTxt=m.honOven==="on"?"ON":m.honOven==="unknown"?tr(hass,"unknown"):statusTxt;
+  if(m.honDish==="unknown")statusTxt=tr(hass,"unknown");
+  if(m.honFridge){const quick=[m.honFridge.fridge.quick==="on"?"Super Cool":null,m.honFridge.freezer.quick==="on"?"Super Freeze":null].filter(Boolean); statusTxt=quick.join(" · ")||(m.status==="unavailable"?statusTxt:"—");}
   if (kind === "monitor" && m.status === "screen_on") statusTxt = tr(hass, mnCount(c) > 1 ? "monitors_on" : "monitor_on");
   if (m.main && ["sensor", "input_select", "select"].includes(domainOf(c.entity)) &&
       active && !["fridge", "water_heater", "printer_3d", "pool_pump", "wet_vacuum", "kettle"].includes(kind) && !(kind === "printer" && /^brother|mfc.?j5955|^epson|ecotank|et.?285|^hp|^320[12]/i.test(String(c.model || "")))) {
@@ -464,7 +472,7 @@ ApplianceCardBase.prototype._render = function (m) {
       ${under}`;
   }
 
-  const swId = c.switch || (kind === "dehumidifier" && domainOf(c.entity) === "humidifier" ? c.entity : null)
+  const swId = m.honFridge || m.honOven || m.honDish || m.honHob || m.honHood ? null : c.switch || (kind === "dehumidifier" && domainOf(c.entity) === "humidifier" ? c.entity : null)
     || (kind === "garland" && domainOf(c.entity) === "light" ? c.entity : null);
   this._sw = null;
   // multiprise sans switch global : le bouton marche / arrêt pilote toutes les prises (une allumée → tout couper, sinon tout allumer)
@@ -902,6 +910,17 @@ ApplianceCardBase.prototype._render = function (m) {
     if (m.tempVal != null) tile("mdi:thermometer", `${fmtNum(hass, m.tempVal, 1, 0, tEntity)} ${m.tempUnit}`, lb(dual ? "zone_top" : "temperature"), tEntity, m.tempVal > max1 ? "warn" : "");
     if (dual && m.zone2 != null) tile("mdi:thermometer-low", `${fmtNum(hass, m.zone2, 1, 0, c.zone2_temperature)} ${m.T ? m.T.unit : m.zone2Ent?.attributes.unit_of_measurement || m.tempUnit}`, lb("zone_bottom"), c.zone2_temperature, m.zone2 > max2 ? "warn" : "");
     if (m.humidity != null) tile("mdi:water-percent", `${fmtNum(hass, m.humidity, 0, 0, c.humidity)} %`, lb("humidity"), c.humidity, m.alerts.includes("humid") ? "warn" : "");
+  } else if(kind==="dishwasher"&&m.honDish){
+    if(m.honSalt)tile("mdi:shaker-outline","!",tr(hass,"dishwasher_salt_alert"),c.salt_alert,"warn","salt_alert");
+    if(m.honRinse)tile("mdi:spray-bottle","!",tr(hass,"dishwasher_rinse_aid_alert"),c.rinse_aid_alert,"warn","rinse_aid_alert");
+  } else if(kind==="fridge"&&m.honFridge){
+    for(const [zone,key] of [["fridge","fridge_temp"],["freezer","freezer_temp"]]){
+      const z=m.honFridge[zone], detail=[z.quick==="on"?tr(hass,"running"):z.quick==="off"?tr(hass,"off"):z.quick!=="unmapped"?tr(hass,z.quick):null,z.door==="open"?tr(hass,"door_open"):["unknown","unavailable"].includes(z.door)?`${tr(hass,"f_door")} ${tr(hass,z.door)}`:null].filter(Boolean).join(" · ");
+      const cls=`hon-fridge-report${z.door==='open'?' hon-fridge-alert':''}`;
+      if(z.temp)tile("mdi:thermometer",`${fmtNum(hass,z.temp.value,1,0,z.temp.id)} ${z.temp.unit}`,lb(key),z.temp.id,"",`${zone}_measured_temperature`);
+      if(z.target)tile("mdi:target",`${fmtNum(hass,z.target.value,1,0,z.target.id)} ${z.target.unit}`,`${lb(key)} · ${tr(hass,"target")}`,z.target.id,"",`${zone}_target_temperature`);
+      if(detail)tile("mdi:snowflake",detail,`${lb(key)} · ${zone==='fridge'?'Super Cool':'Super Freeze'}`,null,cls,`${zone}_quick_mode`);
+    }
   } else if (kind === "fridge") {
     if ((!c.energy || c.layout !== "split") && m.tempVal != null) tile("mdi:thermometer", `${fmtNum(hass, m.tempVal, 1, 0, tEntity)} ${m.tempUnit}`, lb("fridge_temp"), tEntity,
       m.tempVal > m.maxF ? "warn" : "");

@@ -132,13 +132,14 @@ const lgKitchenForm = (kind) => {
   if (!LG_KITCHEN[kind]) return [];
   const used = Object.values(LG_KITCHEN[kind]).flat(), ent = (name, domain, more) => ({ name, selector: { entity: { ...(domain ? { domain } : {}), ...more } } });
   return [
-    ...(kind === "microwave" ? [] : [{ name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: tr(null, "printer_drawing") }, ...lgKitchenModels(kind)] } } }]),
+    ...(kind === "microwave" ? [] : [{ name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: tr(null, "printer_drawing") }, ...lgKitchenModels(kind), ...(kind==="hob"?Object.keys(HON_HOB).map(model=>({value:model,label:`Haier ${model.slice(6).toUpperCase()}`})):[]), ...(kind==="range_hood"?[{value:"haier_hadg6ds46bwifi",label:"Haier HADG6DS46BWIFI"}]:[]), ...(kind==="dishwasher"?Object.keys(HON_DISH).map(model=>({value:model,label:`Haier ${model.slice(6).toUpperCase().replace(/_/g," ")}`})):[]), ...(kind==="fridge"?Object.keys(HON_FRIDGE).map(model=>({value:model,label:`Haier ${model.slice(6).toUpperCase()}`})):[])] } } }]),
     ...(kind === "fridge" || used.length < 2 ? [] : [{ name: "finish", selector: { select: { mode: "dropdown", options: LG_K_FINISH.filter((o) => used.includes(o.value)).map((o) => (kind === "oven" && o.value === "black" ? { ...o, label: "Inox noir / Black Stainless Steel" } : o)) } } }]),
     ...(kind === "beer_tap" ? [ent("program", ["sensor", "select", "input_select"])] : []),
     ...(["microwave", "wine_cooler"].includes(kind) ? [ent("light", ["light", "number", "select", "switch", "binary_sensor"])] : []), ...(kind === "microwave" ? [ent("fan_speed", ["fan", "number", "select", "sensor"])] : []),
-    ...(kind === "hob" ? [ent("zone_5", ["sensor", "number", "select", "input_number"]), ...[1, 2, 3, 4, 5].map((i) => ent(`zone_state_${i}`, "sensor"))] : []),
+    ...(kind === "hob" ? [{...ent("hot_status","binary_sensor"),label:tr(null,"residual")}, ent("zone_5", ["sensor", "number", "select", "input_number"]), ...[1, 2, 3, 4, 5].map((i) => ent(`zone_state_${i}`, "sensor"))] : []),
     ...(["fridge", "chest_freezer"].includes(kind) ? [1, 2, 3, 4].map((i) => ent(`compartment_${i}`, ["sensor", "select"])) : []),
-    ent("lamps", null, { multiple: true }), ...(["hob", "range_hood", "beer_tap"].includes(kind) ? [] : [ent("notification", "event")]), ...(kind === "dishwasher" ? [ent("error", ["event", "sensor"]), ent("delayed_end", "sensor")] : []), ...(["dishwasher", "oven", "hob"].includes(kind) ? [ent("remote_start", "binary_sensor")] : []),
+    ...(kind==="fridge"?[{...ent("freezer_quick_mode","binary_sensor"),label:"hOn Super Freeze"},{...ent("fridge_door_2","binary_sensor"),label:`${edLabel("fridge_temp")} · ${edLabel("f_door")} 2`},{...ent("freezer_door_2","binary_sensor"),label:`${edLabel("freezer_temp")} · ${edLabel("f_door")} 2`},{...ent("target_temperature","number"),label:`${edLabel("fridge_temp")} · ${edLabel("target")}`},{...ent("freezer_target_temperature","number"),label:`${edLabel("freezer_temp")} · ${edLabel("target")}`}]:[]),
+    ent("lamps", null, { multiple: true }), ...(["hob", "range_hood", "beer_tap"].includes(kind) ? [] : [ent("notification", "event")]), ...(kind === "dishwasher" ? [ent("error", ["event", "sensor"]), ent("delayed_end", "sensor"), {...ent("salt_alert","binary_sensor"),label:edLabel("dishwasher_salt_alert")}, {...ent("rinse_aid_alert","binary_sensor"),label:edLabel("dishwasher_rinse_aid_alert")}] : []), ...(["dishwasher", "oven", "hob"].includes(kind) ? [ent("remote_start", "binary_sensor")] : []),
   ];
 };
 // LG air conditioners (src/lazy/lg/4_air.js) and the entities only these drawings read (lg-air.js)
@@ -247,7 +248,7 @@ function buildForm(kind) {
           ...(kind === "oven" ? [
             { name: "model", label: edLabel("f_thermomix_model"), selector: { select: { mode: "dropdown", options: [
               { value: "", label: tr(null, "printer_drawing") },
-              { value: "bosch_hbg7741b1b", label: "Bosch HBG7741B1B" },
+              { value: "bosch_hbg7741b1b", label: "Bosch HBG7741B1B" }, { value:"haier_hwo60sm2f3xh",label:"Haier HWO60SM2F3XH" },
               { value: "siemens_hb776g1b1b", label: "Siemens HB776G1B1B" },
               { value: "neff_b54cr71n0b", label: "NEFF B54CR71N0B" },
             ] } } },

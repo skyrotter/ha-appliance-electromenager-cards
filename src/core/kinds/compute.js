@@ -91,7 +91,7 @@ ApplianceCardBase.prototype._compute = function () {
   m.tempUnit = m.temp?.attributes.unit_of_measurement || hass.config?.unit_system?.temperature || "°C";
   // four à deux cavités (cavities: 2) : température, consigne, temps restant et état de la cavité 2 ; en cuisson d'après l'état (en cours,
   // chauffe…) ou, sans entité d'état, d'après la température ≥ 50 °C
-  if (kind === "oven" && Number(c.cavities) === 2) {
+  if (kind === "oven" && !honOvenModel(c) && Number(c.cavities) === 2) {
     m.dual = true; m.st2 = S(c.status_2);
     m.temp2 = num(S(c.temperature_2)); m.target2 = num(S(c.target_temperature_2)); m.remaining2 = parseRemaining(S(c.remaining_2));
     const raw2 = m.st2 ? String(m.st2.state).toLowerCase() : "";
@@ -120,6 +120,60 @@ ApplianceCardBase.prototype._compute = function () {
   if (m.nozzles.length) {
     const t = m.nozzles.map((i) => num(S(i))).filter((v) => v != null);
     if (t.length) m.tempVal = Math.max(...t);
+  }
+
+  if(kind==="fridge" && honFridgeModel(c)){
+    const manual=this._cfgIn||c, zones=[["fridge",manual.entity,manual.door,manual.fridge_door_2,manual.temperature,manual.target_temperature],["freezer",manual.freezer_quick_mode,manual.freezer_door,manual.freezer_door_2,manual.freezer_temperature,manual.freezer_target_temperature]];
+    m.honFridge=Object.fromEntries(zones.map(([zone,q,d1,d2,temp,target])=>{
+      const doors=[d1,d2].map(id=>honFridgeBinary(id,S(id),"door")).filter(x=>x!=="unmapped");
+      const door=doors.includes("on")?"open":doors.includes("unknown")?"unknown":doors.includes("unavailable")?"unavailable":doors.length&&doors.every(x=>x==="off")?"closed":"unmapped";
+      return [zone,{quick:honFridgeBinary(q,S(q),"running"),door,temp:honFridgeNumber(temp,S(temp)),target:honFridgeNumber(target,S(target),true)}];
+    }));
+    const zonesReports=Object.values(m.honFridge), qw=zonesReports.map(r=>r.quick);
+    m.status=qw.includes("on")?"running":qw.some(x=>x==="off")?"idle":zonesReports.some(z=>z.temp||z.target||["open","closed"].includes(z.door))?"idle":"unavailable";
+    m.honFridgeUnknown=m.status==="unavailable"&&qw.includes("unknown");
+    if(zonesReports.some(z=>z.door==="open"))m.alerts.push("door_open");
+    // A quick-program mode is not compressor/fan telemetry. Ordinary mode remains still.
+    // Only explicit actual tempZ1/Z2 sensor inputs are measured; number inputs are target only.
+    m.tempVal=m.ftempVal=m.flexVal=m.targetVal=null;m.door=m.fdoor=null;m.remaining=null;m.program=null;
+    return m;
+  }
+
+  if(kind==="hob"&&honHobModel(c)){
+    const manual=this._cfgIn||c;
+    m.honHob=honFridgeBinary(manual.entity,S(manual.entity),"running");
+    m.honHot=honFridgeBinary(manual.hot_status,S(manual.hot_status),"heat");
+    m.status=m.honHot==="on"?"residual":m.honHob==="on"?"idle":m.honHob==="off"?"off":"unavailable";
+    m.zones=null;m.remaining=null;m.program=null;return m;
+  }
+  if(kind==="range_hood"&&honHoodModel(c)){
+    const manual=this._cfgIn||c,e=S(manual.entity);
+    // Native hOn fan state is derived from wind-speed setting, not RPM/airflow.
+    m.honHood=!manual.entity?"unmapped":!e||e.state==="unavailable"?"unavailable":domainOf(manual.entity)!=="fan"?"unknown":e.state==="on"?"on":e.state==="off"?"off":"unknown";
+    m.status=m.honHood==="on"?"idle":m.honHood==="off"?"off":"unavailable";
+    m.lights=false;m.speed=null;m.light=null;return m;
+  }
+  if(kind==="oven"&&honOvenModel(c)){
+    const manual=this._cfgIn||c;
+    m.honOven=honFridgeBinary(manual.entity,S(manual.entity),"running");
+    m.status=m.honOven==="on"?"idle":m.honOven==="off"?"off":"unavailable";
+    const temp=honFridgeNumber(manual.temperature,S(manual.temperature)),target=honFridgeNumber(manual.target_temperature,S(manual.target_temperature),true);
+    m.tempVal=temp?.value??null;m.targetVal=target?.value??null;m.tempUnit=temp?.unit||target?.unit||"°C";
+    if(temp&&target&&temp.unit!==target.unit)m.targetVal=null;
+    m.remaining=null;m.program=null;m.door=null;
+    return m;
+  }
+  if(kind==="dishwasher"&&honDishModel(c)){
+    const manual=this._cfgIn||c; m.honDish=honDishState(manual.entity,S(manual.entity));
+    m.status=({unknown:"unavailable",unmapped:"unavailable",test:"idle",ending:"idle"})[m.honDish]||m.honDish;
+    m.honDishPhase=m.honDish==="running"?honDishPhase(manual.phase,S(manual.phase)):"none";
+    if(["prewash","wash","rinse","dry"].includes(m.honDishPhase))m.phase=m.honDishPhase==="prewash"?"wash":m.honDishPhase;
+    const door=honFridgeBinary(manual.door,S(manual.door),"door");m.honDishDoor=door==="on"?"open":door==="off"?"closed":door;
+    if(m.honDishDoor==="open")m.alerts.push("door_open");if(m.honDish==="error")m.alerts.push("error");
+    const alert=(id)=>honFridgeBinary(id,S(id),"problem")==="on";
+    m.honSalt=alert(manual.salt_alert);m.honRinse=alert(manual.rinse_aid_alert);if(m.honSalt)m.alerts.push("dishwasher_salt_alert");if(m.honRinse)m.alerts.push("dishwasher_rinse_aid_alert");
+    const r=S(manual.remaining);if(!["running","paused","delayed"].includes(m.honDish)||domainOf(manual.remaining)!=="sensor"||r?.attributes?.unit_of_measurement!=="min"||!/^\d+(?:\.\d+)?$/.test(String(r?.state??"")))m.remaining=null;
+    m.program=null;m.door=null;return m;
   }
 
   const ref = main || sw;

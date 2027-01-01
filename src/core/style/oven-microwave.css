@@ -16,3 +16,5 @@
 .k-oven.active2 .element2 { stroke: #ff5a1f; filter: drop-shadow(0 0 2px #ff7a2e); animation: ac-pulse 1.8s ease-in-out infinite; }
 .k-oven.active2 .haze2 path { animation: ac-steam 2.4s ease-out infinite; }
 .k-oven.dual:not(.active) .element { animation: none; }
+
+.hon-oven[data-operation="on"] .hon-oven-status{opacity:1;animation:ac-pulse 2s ease-in-out infinite}.no-anim .hon-oven-status{animation:none!important}@media(prefers-reduced-motion:reduce){.wrap:not(.force-anim) .hon-oven-status{animation:none!important}}

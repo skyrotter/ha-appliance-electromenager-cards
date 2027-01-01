@@ -356,6 +356,8 @@
     "f_target_temperature_2": "Druhá komora: cílová teplota",
     "f_remaining_2": "Druhá komora: zbývající čas",
     "kettle_error": "Chyba konvice",
+    "dishwasher_salt_alert": "Upozornění na sůl myčky",
+    "dishwasher_rinse_aid_alert": "Upozornění na leštidlo myčky",
     "f_error": "Senzor chyby (porucha)",
     "remaining": "Zbývá",
     "temperature": "Teplota",
