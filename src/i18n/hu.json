@@ -4177,7 +4177,11 @@
     "v_front": "Elölről",
     "v_side": "Oldalról",
     "air_entity": "A rádió bármelyik entitása: a kártya megtalálja a többit",
-    "more": "További entitások, ha a kártya másokat használjon"
+    "more": "További entitások, ha a kártya másokat használjon",
+    "v_top": "Felülnézet",
+    "v_rear": "Hátul",
+    "omada_managed_externally": "Külső kezelésű",
+    "omada_wan": "Hozzárendelt WAN online észlelés"
   },
   "pet_feeder": {
     "name": "Kisállat-etető",

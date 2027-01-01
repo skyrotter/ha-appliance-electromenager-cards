@@ -3487,7 +3487,11 @@
     "v_front": "Frente",
     "v_side": "Lateral",
     "air_entity": "Cualquier entidad de la radio: la tarjeta encuentra las demás",
-    "more": "Otras entidades, si la tarjeta debe usar otras distintas"
+    "more": "Otras entidades, si la tarjeta debe usar otras distintas",
+    "v_top": "Vista superior",
+    "v_rear": "Trasera",
+    "omada_managed_externally": "Gestionado externamente",
+    "omada_wan": "Detección en línea WAN asignada"
   },
   "pet_feeder": {
     "name": "Comedero para mascotas",

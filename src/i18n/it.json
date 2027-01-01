@@ -4342,7 +4342,11 @@
     "v_front": "Fronte",
     "v_side": "Lato",
     "air_entity": "Un'entità qualsiasi della radio: la scheda trova le altre",
-    "more": "Altre entità, se la scheda deve usarne di diverse"
+    "more": "Altre entità, se la scheda deve usarne di diverse",
+    "v_top": "Vista dall’alto",
+    "v_rear": "Posteriore",
+    "omada_managed_externally": "Gestito esternamente",
+    "omada_wan": "Rilevamento online WAN associato"
   },
   "pet_feeder": {
     "name": "Distributore per animali",

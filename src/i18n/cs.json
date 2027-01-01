@@ -4177,7 +4177,11 @@
     "v_front": "Zepředu",
     "v_side": "Z boku",
     "air_entity": "Libovolná entita rádia: karta najde ostatní",
-    "more": "Další entity, pokud má karta použít jiné"
+    "more": "Další entity, pokud má karta použít jiné",
+    "v_top": "Pohled shora",
+    "v_rear": "Zadní",
+    "omada_managed_externally": "Spravováno externě",
+    "omada_wan": "Přiřazená detekce online WAN"
   },
   "pet_feeder": {
     "name": "Krmítko pro mazlíčky",

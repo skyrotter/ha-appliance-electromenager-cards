@@ -396,3 +396,11 @@ extra_tiles:
   - { entity: sensor.freebox_server_ventilateur_1, name: Fan, icon: mdi:fan }
   - { entity: sensor.freebox_disque_dur_utilisation, name: Disk, icon: mdi:harddisk }
 ```
+
+
+## Exact native router / network equipment ranges
+
+- [FRITZ!Box](fritzbox-exact.md)
+- [TP-Link Omada](omada-exact.md)
+- [ASUS](asus-exact.md)
+- [Combined native internet-box category](internet-box-native-category-scope.md)
