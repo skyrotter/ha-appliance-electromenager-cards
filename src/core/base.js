@@ -100,11 +100,20 @@ class ApplianceCardBase extends HTMLElement {
       if (this._hass && this._config) this._update(true);
     }, { once: true });
     // multiprise : les prises commandées (outlets) suffisent, sans entité globale (ex. Lidl TS011F, un switch par prise)
-    if (!dvIds(config).length && !["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5"].some((f) => config[f]) && !(Array.isArray(config.outlets) && config.outlets.some((i) => typeof i === "string" && i)) && !basketList(config).length) {
+    if (!(this.constructor.kind === "air_purifier" && window.applianceRabbitAir.profile(config)) && !dvIds(config).length && !["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5"].some((f) => config[f]) && !(Array.isArray(config.outlets) && config.outlets.some((i) => typeof i === "string" && i)) && !basketList(config).length) {
       throw new Error(tr(undefined, "err_need_entity"));
     }
     this._clearConfirmation();
     this._cfgIn = { ...config };
+    if (this.constructor.kind === "air_purifier" && window.applianceRabbitAir.profile(config)) {
+      // Exact Rabbit Air profiles are monitor-only and never discover or operate actuators.
+      this._dv = null; this._config = { ...config }; this._kind = this.constructor.kind;
+      this._def = DEF[this._kind]; this._lastKey = null;
+      this._cycResume = null; clearTimeout(this._cycTimer); this._fetchTok = {};
+      window.applianceRabbitAir.build(this, this._config);
+      if (this._hass) this._update(true);
+      return;
+    }
     this._dv = deviceFill(deviceRules(this.constructor.kind), this._cfgIn, this._hass || dvPage());
     this._config = autonotifyFill(this.constructor.kind, this._dv.cfg, this._hass, this._cfgIn);
     this._anSig = this._hass && this._hass.entities; this._anDev = this._hass && this._hass.devices;
@@ -133,6 +142,10 @@ class ApplianceCardBase extends HTMLElement {
     this._hass = hass;
     // registre des entités changé : entités AutoNotify apparues ou retirées → nouvelle config effective, carte reconstruite
     // (ou, avec l'option device, entités de l'appareil trouvées, retirées ou enfin disponibles)
+    if (this._kind === "air_purifier" && window.applianceRabbitAir.profile(this._config)) {
+      if (hass) this._update(false);
+      return;
+    }
     const stale = deviceStale(this._dv, hass);
     if (this._cfgIn && hass && (stale || hass.entities !== this._anSig || hass.devices !== this._anDev)) {
       this._anSig = hass.entities; this._anDev = hass.devices;
@@ -649,6 +662,10 @@ class ApplianceCardBase extends HTMLElement {
 
   _update(force) {
     const hass = this._hass;
+    if (this._kind === "air_purifier" && window.applianceRabbitAir.profile(this._config)) {
+      if (hass) window.applianceRabbitAir.render(this, this._config, hass);
+      return;
+    }
     if (window.applianceMenuOpen && window.applianceMenuOpen(this)) return; // menu d'une tuile ouvert (#1067)
     this._fetchPeriod();
     this._fetchUsage();

@@ -63,3 +63,5 @@ water_low: 20
 [← All cards](../../README.md#the-cards)
 
 **SwitchBot**: see [model and finish choices, actual telemetry and integration limitations](switchbot-aircare.md).
+
+Additional verified model detail: [switchbot-humidifier-models](switchbot-humidifier-models.md).

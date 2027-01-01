@@ -17,3 +17,5 @@ entity: fan.bedroom_fan      # or power: sensor.fan_plug_power
 [← All cards](../../README.md#the-cards)
 
 **SwitchBot**: see [model and finish choices, actual telemetry and integration limitations](switchbot-aircare.md).
+
+Additional verified model detail: [switchbot-fan-models](switchbot-fan-models.md).

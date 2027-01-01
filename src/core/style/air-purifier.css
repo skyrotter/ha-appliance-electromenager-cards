@@ -57,3 +57,6 @@
 
 /* Fan power alone does not prove a running purifier; suppress symbolic airflow. */
 .k-air_purifier.sb-still .sb-purifier :is(.ap-flow path,.ap-dust circle,.ap-out path) {animation:none!important;opacity:0!important}
+
+/* Preserve the entire exact front/angled cabinet in compact split layout. */
+.wrap.layout-split.k-air_purifier .illus svg:has(.sb-purifier) { transform: none; }

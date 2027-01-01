@@ -31,3 +31,6 @@
 
 .sb-still .sb-detail :is(.fn-head,.fn-blades,.fn-blur,.fn-air path) {animation:none!important}
 .sb-still .sb-detail :is(.fn-blur,.fn-air path) {opacity:0!important}
+
+/* Exact OEM portrait must fit fully in the split illustration viewport. */
+.wrap.layout-split.k-fan .illus svg:has(.sb-detail) { transform: none; }

@@ -1,0 +1,23 @@
+# Verified air-care category
+
+18 manufacturer model/finish/physical assembly choices across existing `fan`, `air_purifier` and `humidifier` card types. The original 14 SwitchBot choices are unchanged, and four exact Rabbit Air options add read-only native reporting. Existing generic and LG illustrations remain unchanged.
+
+| Card | New native choices | Default and optional view |
+| --- | ---: | --- |
+| [Fan](switchbot-fan-models.md) | 7 SwitchBot | Actual front; optional retained perspective |
+| [Air purifier](switchbot-purifier-models.md) | 4 SwitchBot | Actual front; optional retained perspective |
+| [Rabbit Air purifier](../rabbitair-native.md) | 4 Rabbit Air | Actual front |
+| [Humidifier](switchbot-humidifier-models.md) | 3 SwitchBot | Actual front; optional retained perspective |
+
+The [original SwitchBot range guide](switchbot-aircare.md) and all six original front/perspective previews are preserved. Individual source-backed guides above describe exact model/finish and integration capabilities. SwitchBot airflow or mist follows validated native reported speed/action and stays still when data are absent, incompatible or stale. A mapped light reflects its actual reported state; SwitchBot purifier RGB is only depicted when a compatible light actually reports colour. The Rabbit Air option uses manually mapped actual compatible fan and air-quality signals only; no guessed air quality, filter life or new service controls.
+
+## Actual card previews
+
+* [Fan state transitions](../fan-verified-category.gif)
+* [Purifier state transitions](../purifier-verified-category.gif)
+* [Rabbit Air state transitions](../rabbitair-native.gif)
+* [Humidifier state transitions](../humidifier-verified-category.gif)
+
+All previews use simulated Home Assistant entities in the actual card runtime; they do not represent physical-device tests.
+
+[Actual 160px compact gallery](../air-care-native-compact-160.png), with the original front and perspective choices. The integrated runtime checks covered 525 observations (480 native and 45 legacy) at normal/160px compact/reduced motion; all native artwork and visible controls stayed within their card, with nonzero visible width and height. The generic legacy split transform remains unchanged.

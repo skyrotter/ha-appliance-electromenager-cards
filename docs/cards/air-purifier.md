@@ -52,3 +52,7 @@ Every tile opens the more-info dialog of its entity.
 [← All cards](../../README.md#the-cards)
 
 **SwitchBot**: see [model and finish choices, actual telemetry and integration limitations](switchbot-aircare.md).
+
+Additional verified model detail: [switchbot-purifier-models](switchbot-purifier-models.md).
+
+[Rabbit Air exact native models](../rabbitair-native.md).
