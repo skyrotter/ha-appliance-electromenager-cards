@@ -13,6 +13,62 @@
 
   // modèles : photo détourée (pw × ph = repère propre à la photo), box = emplacement dans le viewBox 220×230 de la carte,
   // led_zigbee = LED d'état Zigbee2MQTT (face latérale), led_eth = LED liaison / activité du port Ethernet (RJ45)
+  // Physical adapter art is separate from the monitored bridge or native link.
+  const EXACT_COORD = Object.freeze({
+    ha_zbt1: { label: 'Home Assistant Connect ZBT-1', profile: 'zbt1', finish: 'blue', aliases: ['ZBT-1', 'Home Assistant Connect ZBT-1', 'NC-ZBT-9710'], native: false },
+    ha_zbt2: { label: 'Home Assistant Connect ZBT-2', profile: 'zbt2', finish: 'white', aliases: ['ZBT-2', 'Home Assistant Connect ZBT-2'], native: false },
+    smlight_slzb06m: { label: 'SMLIGHT SLZB-06M', profile: 'slzb06', finish: 'charcoal', aliases: ['SLZB-06M', 'SMLIGHT SLZB-06M'], native: true },
+    smlight_slzb06p7: { label: 'SMLIGHT SLZB-06P7', profile: 'slzb06', finish: 'charcoal', aliases: ['SLZB-06P7', 'SMLIGHT SLZB-06P7'], native: true },
+    smlight_slzb07: { label: 'SMLIGHT SLZB-07', profile: 'slzb07', finish: 'charcoal', aliases: ['SLZB-07', 'SMLIGHT SLZB-07'], native: false },
+  });
+  const exactCoordKey = (v) => { const k = String(v ?? '').trim().toLowerCase(); return Object.keys(EXACT_COORD).find(m => k === m || EXACT_COORD[m].aliases.some(x => x.toLowerCase() === k)) || ''; };
+  const exactReg = (h, id) => h?.entities?.[id];
+  const exactCoordEntity = (h, id, domain, platform, role, dc, anchor, expected) => {
+    const s = id && h?.states?.[id], reg = exactReg(h, id);
+    if (!s || !id.startsWith(domain + '.') || (s.entity_id && s.entity_id !== id) || (dc && s.attributes?.device_class !== dc)) return null;
+    if (reg?.platform && reg.platform !== platform) return null;
+    if (role && reg?.translation_key && reg.translation_key !== role) return null;
+    if (anchor && reg?.device_id && reg.device_id !== anchor) return null;
+    if (platform === 'smlight' && expected && reg?.device_id && h?.devices?.[reg.device_id]?.model) {
+      const actual = String(h.devices[reg.device_id].model).trim().toLowerCase().replace(/^smlight /,'');
+      if (actual !== expected.toLowerCase().replace(/^smlight /,'')) return null;
+    }
+    if (platform === 'mqtt' && reg?.device_id && h?.devices?.[reg.device_id]) {
+      const d = h.devices[reg.device_id];
+      if ((d.manufacturer && d.manufacturer !== 'Zigbee2MQTT') || (d.model && d.model !== 'Bridge')) return null;
+    }
+    return s;
+  };
+  const exactCoordStatus = (m, c, h) => {
+    const source = c.entity_connection ? 'bridge' : m.native && c.entity_ethernet ? 'ethernet' : m.native && c.entity_wifi ? 'wifi' : 'bridge';
+    const id = source === 'bridge' ? c.entity_connection : c['entity_' + source];
+    const s = exactCoordEntity(h, id, 'binary_sensor', source === 'bridge' ? 'mqtt' : 'smlight', source === 'bridge' ? 'connection_state' : source, 'connectivity', undefined, m.label);
+    const st = s?.state === 'on' ? 'online' : s?.state === 'off' ? 'offline' : s?.state === 'unavailable' ? 'unavailable' : 'unknown';
+    return { source, st, s, id };
+  };
+  const exactCoordMetric = (h, id, role, dc, units, anchor, expected) => {
+    const s = exactCoordEntity(h, id, 'sensor', 'smlight', role, dc, anchor, expected);
+    if (!s || !units.includes(s.attributes?.unit_of_measurement) || !/^-?(?:\d+(?:\.\d+)?|\.\d+)$/.test(String(s.state))) return null;
+    const n = Number(s.state);
+    return Number.isFinite(n) && (dc !== 'data_size' || n >= 0) ? { n, unit: s.attributes.unit_of_measurement, s } : null;
+  };
+  const exactCoordUptime = (h, id, anchor, expected) => {
+    const s = exactCoordEntity(h, id, 'sensor', 'smlight', 'core_uptime', 'timestamp', anchor, expected);
+    if (!s || !/^\d{4}-\d{2}-\d{2}T/.test(String(s.state))) return null;
+    const ms = Date.now() - Date.parse(s.state); return Number.isFinite(ms) && ms >= 0 ? { n: ms / 1000, s } : null;
+  };
+  const exactCoordArt = (key, m) => {
+    let body;
+    if (m.profile === 'zbt1') body = `<path d="M38 50H78V42H174Q179 42 179 47V104Q179 109 174 109H78V101H38Z" fill="url(#zblue)" stroke="#3897c2"/><path d="M38 50H78V76H38Z" fill="#7bd5fa"/><rect x="54" y="60" width="10" height="13" rx="1" fill="#28343c"/><rect x="54" y="83" width="10" height="13" rx="1" fill="#28343c"/><path d="M107 58H126L147 76L126 95H107Z" fill="#f5fafc"/><path d="M115 68L135 76L115 85" fill="none" stroke="#55bfe6" stroke-width="3"/><circle cx="115" cy="68" r="3" fill="#55bfe6"/><circle cx="135" cy="76" r="3" fill="#55bfe6"/><circle cx="115" cy="85" r="3" fill="#55bfe6"/>`;
+    else if (m.profile === 'zbt2') body = `<path d="M81 121Q81 116 92 114H128Q139 116 139 121V132Q139 136 133 136H87Q81 136 81 132Z" fill="url(#zwhite)" stroke="#92999d"/><path d="M101 29Q101 26 105 26H115Q119 26 119 29V99Q119 110 133 119H87Q101 110 101 99Z" fill="url(#zwhite)" stroke="#aeb4b7"/><rect x="101" y="11" width="18" height="25" rx="4" fill="#d9dce0" stroke="#a9b0b4"/><path d="M103 34H117" stroke="#adb3b6"/>`;
+    else {
+      const usb = m.profile === 'slzb07', x = usb ? 67 : 25, y = 112, w = usb ? 76 : 151, d = usb ? 25 : 21, end = x+w;
+      body = `<rect x="${x}" y="${y}" width="${w}" height="${d}" rx="2" fill="url(#zblack)" stroke="#202224"/>` +
+       (usb ? `<rect x="${x}" y="${y+4}" width="20" height="${d-8}" rx="1" fill="#bfc2c5" stroke="#878c8f"/><path d="M${x+5} ${y+9}h4m4 0h4" stroke="#4c555d" stroke-width="2"/>` : `<path d="M${x+7} ${y+4}H${end-7}" stroke="#676d70" stroke-width="1"/>${Array.from({length:17},(_,i)=>`<rect x="${x+12+i*7.6}" y="${y+7}" width="2" height="7" rx=".4" fill="#25292c"/>`).join('')}`) +
+       `<circle cx="${end-4}" cy="${y+d/2}" r="6" fill="#3a3e41" stroke="#181b1c"/><path d="M${end-4} ${y+d/2}Q${end-9} ${y+d/2-4} ${end-9} ${y+3}L${end-9} ${usb?34:10}Q${end-4} ${usb?29:5} ${end+1} ${usb?34:10}L${end+1} ${y+3}Q${end+1} ${y+d/2} ${end-4} ${y+d/2}Z" fill="url(#zblack)" stroke="#17191a"/>`;
+    }
+    return `<svg class="zc-exact-art" viewBox="0 0 220 166" role="img" aria-label="${esc(m.label)}" data-model="${esc(key)}" data-profile="${esc(m.profile)}" data-finish="${esc(m.finish)}"><defs><linearGradient id="zblue"><stop stop-color="#85d9fa"/><stop offset=".6" stop-color="#55bce9"/><stop offset="1" stop-color="#429dcc"/></linearGradient><linearGradient id="zwhite"><stop stop-color="#bfc5c9"/><stop offset=".35" stop-color="#f8f9fa"/><stop offset=".65" stop-color="#eaedef"/><stop offset="1" stop-color="#a2a8ab"/></linearGradient><linearGradient id="zblack" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#606367"/><stop offset=".5" stop-color="#414548"/><stop offset="1" stop-color="#282b2d"/></linearGradient></defs><g class="zc-body">${body}</g><g class="zc-exact-cue" fill="none" aria-hidden="true"><circle cx="110" cy="153" r="8"/><path class="zc-exact-symbol" d="M106 153h8"/></g></svg>`;
+  };
   const MODELS = {
     slzb06: {
       label: 'SMLIGHT SLZB-06', pw: 640, ph: 884, box: [45, 14, 130, 179],
@@ -21,7 +77,8 @@
       img: window.__acImg("zigbee-coordinator",0),
     },
   };
-  const modelKey = (m) => (MODELS[String(m || '').toLowerCase()] ? String(m).toLowerCase() : 'slzb06');
+  Object.assign(MODELS, EXACT_COORD);
+  const modelKey = (m) => exactCoordKey(m) || (MODELS[String(m || '').toLowerCase()] ? String(m).toLowerCase() : 'slzb06');
 
   const CSS = `
 :host{display:block}:host{height:100%} ha-card{height:100%;box-sizing:border-box}
@@ -44,6 +101,21 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
 .join .zig .ledglow,.join .zig .led{fill:#29b6f6}.join .zig .led{filter:drop-shadow(0 0 2.5px #29b6f6);animation:zcblink .6s steps(1) infinite}.join .zig .ledglow{opacity:.7}
 @keyframes zcblink{0%,100%{opacity:1}50%{opacity:.25}}
 .noanim *{animation:none!important}
+.zc-exact .zc-exact-cue{stroke:#89949c;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.zc-exact.online .zc-exact-cue{stroke:var(--zc-ok)}
+.zc-exact.offline .zc-exact-cue{stroke:var(--zc-warn)}
+.zc-exact.bridge.offline .zc-exact-cue>circle{animation:zc-exact-warning 1.5s ease-in-out infinite}
+@keyframes zc-exact-warning{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.zc-exact .zc-exact-cue>circle{animation:none!important}}
+.zc-exact .ac-xc,.zc-exact .extra{display:none!important}
+ha-card.zc-exact.compact{display:grid;grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);align-items:center;gap:3px;padding:6px}
+ha-card.zc-exact.compact.has-tiles{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.zc-exact.compact .head{grid-column:1/-1}
+.zc-exact.compact svg{grid-column:1;grid-row:2;max-width:130px;margin:0 auto}
+.zc-exact.compact .tiles{grid-column:2;grid-row:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;margin:0}
+.zc-exact.compact .tile{padding:2px 3px}.zc-exact.compact .tile .l{font-size:9px;line-height:12px}.zc-exact.compact .tile .v{font-size:11px;line-height:14px;margin-top:0}
+.zc-exact.compact:not(.has-tiles) .tiles{display:none}
+
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:6px;margin-top:8px}
 .tile{box-sizing:border-box;display:flex;flex-direction:column;background:var(--ac-tile-bg,rgba(127,127,127,.09));border-radius:10px;padding:5px 7px;min-width:0;overflow:hidden;text-align:center;cursor:pointer}
 :host([tile-order="value"]) .tile{flex-direction:column-reverse}:host([tile-order="value"]) .tile .v{margin:0 0 2px}
@@ -118,6 +190,12 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       this._c = { show_status: true, show_controls: true, animations: true, ...c };
+      this._exactKey = exactCoordKey(c.model);
+      if (this._exactKey) {
+        for (const k of ['entity_restart_required','entity_restart_core','entity_restart_zigbee','entity_permit_join','entity_devices','entity_version','extra_controls','extra_tiles','tap_action','hold_action','double_tap_action']) delete this._c[k];
+        if (!EXACT_COORD[this._exactKey].native) for (const k of ['entity_ethernet','entity_wifi','entity_temp_core','entity_temp_zigbee','entity_ram','entity_uptime']) delete this._c[k];
+        this._c.show_controls = false;
+      }
       this._built = false;
       if (this._hass) this._render();
     }
@@ -142,7 +220,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       this._model = m;
       root.innerHTML = `<style>${CSS}</style><ha-card>
         <div class="head"><div class="title" id="zctitle"></div><div class="badge" id="zcbadge"></div></div>
-        ${SVG(this._c.name || m.label, m)}
+        ${this._exactKey ? exactCoordArt(this._exactKey, m) : SVG(this._c.name || m.label, m)}
         <div class="ctrls" id="zcctrls"></div>
         <div class="tiles">
           <div class="tile hide" data-k="temp_core"><div class="l"><ha-icon icon="mdi:thermometer"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>
@@ -154,7 +232,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         </div>
       </ha-card>`;
       this._card = root.querySelector('ha-card');
-      window.applianceBindIllus(this, root.querySelector('svg'), () => this._more(this._c.entity_connection));
+      window.applianceBindIllus(this, root.querySelector('svg'), () => this._more(this._exactKey ? exactCoordStatus(this._model, this._c, this._hass).id : this._c.entity_connection));
       const tgt = { temp_core: 'entity_temp_core', temp_zigbee: 'entity_temp_zigbee', ram: 'entity_ram', uptime: 'entity_uptime', version: 'entity_version', devices: 'entity_devices' };
       root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => this._more(this._c[tgt[el.dataset.k]])));
       root.getElementById('zcctrls').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { e.stopPropagation(); this._cmd(b.dataset.k); } });
@@ -169,6 +247,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     }
 
     _cmd(k) {
+      if (this._exactKey) return;
       const c = this._c, hass = this._hass; if (!hass) return;
       if (k === 'join' && c.entity_permit_join) {
         const on = this._on(c.entity_permit_join);
@@ -180,8 +259,31 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       }
     }
 
+    _renderExact() {
+      const c = this._c, r = this._root, m = this._model, h = this._hass;
+      const status = exactCoordStatus(m, c, h), { st, source } = status;
+      // The primary diagnostic is one explicitly selected source. Never fall back from a silent bridge to a link.
+      const nativeIds = ['entity_ethernet','entity_wifi','entity_temp_core','entity_temp_zigbee','entity_ram','entity_uptime'];
+      const primaryNative = source !== 'bridge' ? exactReg(h,status.id) : null;
+      const anchor = primaryNative?.device_id || nativeIds.map(k => exactReg(h, c[k])).find(e => e?.platform === 'smlight' && e.device_id)?.device_id;
+      const tc = m.native && exactCoordMetric(h,c.entity_temp_core,'core_temperature','temperature',['°C','°F'],anchor,m.label);
+      const tz = m.native && exactCoordMetric(h,c.entity_temp_zigbee,'zigbee_temperature','temperature',['°C','°F'],anchor,m.label);
+      const ram = m.native && exactCoordMetric(h,c.entity_ram,'ram_usage','data_size',['B','kB','KB','KiB','MB','MiB','GB','GiB'],anchor,m.label);
+      const up = m.native && exactCoordUptime(h,c.entity_uptime,anchor,m.label);
+      const V = {temp_core:tc&&[this._fmt(tc.n,1),tc.unit],temp_zigbee:tz&&[this._fmt(tz.n,1),tz.unit],ram:ram&&[this._fmt(ram.n,1),ram.unit],uptime:up&&[fmtUptime(up.n,window.applianceLocale(c,h)),''],version:null,devices:null};
+      this._card.className = `zc-exact ${st} ${source} ${c.compact ? 'compact' : ''} ${Object.values(V).some(Boolean) ? 'has-tiles' : ''} ${c.animations===false ? 'noanim' : ''}`;
+      r.getElementById('zctitle').textContent=c.name || m.label;
+      const title = source === 'bridge' ? 'Zigbee2MQTT' : source === 'ethernet' ? 'Ethernet' : 'Wi-Fi';
+      const badge = r.getElementById('zcbadge'); badge.textContent = title + ': ' + this._t(st); badge.style.display=c.show_status===false?'none':'';
+      r.querySelector('.zc-exact-art').setAttribute('aria-label', (c.name||m.label)+' · '+badge.textContent);
+      r.querySelector('.zc-exact-symbol').setAttribute('d',{online:'M106 153l3 3 5-6',offline:'M106 149l8 8m0-8-8 8',unknown:'M107 149q3-3 6 0t-3 5m0 3v.5',unavailable:'M105 153h10'}[st]);
+      const ctrl=r.getElementById('zcctrls');ctrl.classList.add('hide');ctrl.replaceChildren();
+      for(const [k,v] of Object.entries(V)){const el=r.querySelector(`.tile[data-k="${k}"]`);el.classList.toggle('hide',!v);const label=k==='uptime'?(up?.s?.attributes?.friendly_name||'Core uptime'):k==='temp_zigbee'&&c.compact?'Zigbee':this._l(k);el.querySelector('.lbl').textContent=c.labels?.[k]||label;const small=document.createElement('small');small.textContent=v?.[1]||'';el.querySelector('.v').replaceChildren(v?.[0]||'',small);}
+    }
+
     _render() {
       if (!this._built || this._model !== MODELS[modelKey(this._c.model)]) this._build();
+      if (this._exactKey) { this._renderExact(); return; }
       const c = this._c, r = this._root, card = this._card;
       const st = this._state(), join = c.entity_permit_join && this._on(c.entity_permit_join);
       const restartReq = c.entity_restart_required && this._on(c.entity_restart_required);
@@ -233,13 +335,20 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     _draw() {
       if (!this._form) {
         this._form = document.createElement('ha-form');
-        this._form.addEventListener('value-changed', (e) => { this._c = e.detail.value; this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true })); });
+        this._form.addEventListener('value-changed', (e) => { const old=exactCoordKey(this._c.model); this._c = e.detail.value; if(old!==exactCoordKey(this._c.model))this._draw(); this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true })); });
         this.appendChild(this._form);
       }
       const ent = (name, domain) => ({ name, selector: { entity: domain ? { domain } : {} } });
       const bool = (name, def = true) => ({ name, selector: { boolean: {} }, default: def });
       this._form.hass = this._hass; this._form.data = { ...this._c };
-      this._form.schema = [
+      const exact = EXACT_COORD[exactCoordKey(this._c.model)];
+      const modelField = { name: 'model', default: 'slzb06', selector: { select: { mode: 'dropdown', options: Object.entries(MODELS).map(([value, m]) => ({ value, label: m.label })) } } };
+      if (exact) this._form.schema = [{ name: 'name', selector: { text: {} } }, { name: 'labels', selector: { object: {} } }, modelField,
+        ent('entity_connection','binary_sensor'),...(exact.native?[ent('entity_ethernet','binary_sensor'),ent('entity_wifi','binary_sensor'),ent('entity_temp_core','sensor'),ent('entity_temp_zigbee','sensor'),ent('entity_ram','sensor'),ent('entity_uptime','sensor')]:[]),
+        { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
+        { name: 'transparent', selector: { boolean: {} } },window.applianceLanguageField(T),
+        { type: 'grid',name:'',schema:[bool('show_status'),bool('compact', false),bool('animations')]}];
+      else this._form.schema = [
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } }, { name: 'labels', selector: { object: {} } },
         { name: 'model', default: 'slzb06', selector: { select: { mode: 'dropdown', options: Object.entries(MODELS).map(([value, m]) => ({ value, label: m.label })) } } },
@@ -257,7 +366,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         { type: 'grid', name: '', schema: [bool('show_status'), bool('compact', false), bool('show_controls'), bool('animations')] },
       ];
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
-      this._form.computeLabel = (s) => { const l = window.applianceLang(T, this._c, this._hass); return T[l][`f_${s.name}`] ?? T.en[`f_${s.name}`] ?? window.applianceEditorLabel(s.name, this._hass); };
+      this._form.computeLabel = (s) => { if(exact&&s.name==='entity_wifi')return 'Wi-Fi (binary_sensor)';if(exact&&s.name==='entity_ram')return 'RAM (sensor, kB)';if(exact&&s.name==='entity_uptime')return 'Core uptime (timestamp)'; const l = window.applianceLang(T, this._c, this._hass); return T[l][`f_${s.name}`] ?? T.en[`f_${s.name}`] ?? window.applianceEditorLabel(s.name, this._hass); };
     }
   }
   (window.__acDefine||customElements.define.bind(customElements))(TAG + '-editor', ApplianceZigbeeCoordinatorCardEditor);

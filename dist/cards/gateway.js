@@ -18,6 +18,16 @@
 
   /* Chaque modèle : photo détourée (pw × ph = repère de la photo), intégration Home Assistant par défaut, couleur des voyants,
      voyants (x, y en px de la photo), bande lumineuse (strip, polyligne), anneau (ring : cx, cy, r), lueur interne (glow : cx, cy, rx, ry). */
+  // Exact ZWA-2: native controller_status, independent of the other network nodes.
+  const ZWA2 = { label: 'Home Assistant Connect ZWA-2', integration: '', exact: true, finish: 'white' };
+  const zwa2Key = (v) => ['ha_zwa2','zwa-2','home assistant connect zwa-2'].includes(String(v??'').trim().toLowerCase());
+  const zwa2State = (h,id) => {
+    const s = id && h?.states?.[id], e = id && h?.entities?.[id];
+    if (!s || !id.startsWith('sensor.') || (s.entity_id&&s.entity_id!==id) || (e?.platform&&e.platform!=='zwave_js') || (e?.translation_key&&e.translation_key!=='controller_status')) return { st:'unknown',s:null };
+    const st = ['ready','jammed','unresponsive','unknown','unavailable'].includes(s.state) ? s.state : 'unknown';
+    return { st,s };
+  };
+  const zwa2Art = (m) => `<svg class="zwa2-exact-art" viewBox="0 0 240 180" role="img" aria-label="${esc(m.label)}" data-model="ha_zwa2" data-finish="white"><defs><linearGradient id="zwa2-case"><stop stop-color="#bac0c3"/><stop offset=".36" stop-color="#f7f8f9"/><stop offset=".65" stop-color="#eceeef"/><stop offset="1" stop-color="#aaaeb2"/></linearGradient></defs><g class="zwa2-body"><path d="M90 141Q90 136 100 135H140Q150 136 150 141V149Q150 154 145 154H95Q90 154 90 149Z" fill="url(#zwa2-case)" stroke="#959b9e"/><path d="M114 27Q114 23 117 23H123Q126 23 126 27V120Q126 130 145 140H95Q114 130 114 120Z" fill="url(#zwa2-case)" stroke="#aeb3b6"/><rect x="114" y="4" width="12" height="26" rx="4" fill="#d0d4d6" stroke="#a9afb2"/><path d="M115 29h10" stroke="#adb1b4"/></g><g class="zwa2-exact-cue" fill="none" aria-hidden="true"><circle cx="120" cy="169" r="8"/><path class="zwa2-exact-symbol" d="M115 169h10"/></g></svg>`;
   const MODELS = {
     // tahoma_switch : Somfy TaHoma switch (1870595), vue de trois quarts ; bande jaune en pied = voyant d'état, point blanc sous le logo
     tahoma_switch: {
@@ -51,6 +61,7 @@
       leds: [], glow: [86, 240, 62, 92], img: window.__acImg("gateway",6),
     },
   };
+  MODELS.ha_zwa2 = ZWA2;
   /* Ring range extenders and lighting bridge (model: ring_…): blue radio waves in service, orange on battery (ac: the info sensor of ring-mqtt says acStatus), broken red waves when it no longer answers */
   const RK = window.applianceRing || { css: '', models: () => [], finish: () => [], fields: () => [], label: (n) => n }; // card-helpers périmé (cache)
   const arcs = (cx, cy, r) => '<g class="rk-air">' + [1, 2, 3].map((i) => { const h = 6 + i * 7, x = r + 1 + i * 8; return `<path class="a${i}" d="M${cx - x} ${cy - h}Q${cx - x - 5 - i} ${cy} ${cx - x} ${cy + h}M${cx + x} ${cy - h}Q${cx + x + 5 + i} ${cy} ${cx + x} ${cy + h}"/>`; }).join('') + '</g>';
@@ -68,7 +79,7 @@
 .rk-sw,.rk-wl{fill:#b4bbc1}.rk-g2{opacity:0}.online .rk-sw{fill:#2fb557}.online .rk-wl,.offline .rk-wl{fill:#1f97f0}.online .rk-g2,.offline .rk-wl.rk-g2{opacity:.3}.offline .rk-wl{animation:rkpulse 2.4s infinite}
 .online .rk-halo{opacity:.3}.on_battery .rk-halo{opacity:.45}.rk-air{fill:none;stroke:var(--rk-c);stroke-width:2.6;stroke-linecap:round;opacity:0}.online .rk-air,.on_battery .rk-air,.offline .rk-air{opacity:.9}.online .rk-air path{animation:rkpulse 2.4s infinite}.rk-air .a2{animation-delay:.3s!important}.rk-air .a3{animation-delay:.6s!important}.on_battery .rk-air .a3{opacity:0}.offline .rk-air{stroke-dasharray:2.4 6}`;
   const ALIAS = { tahomaswitch: 'tahoma_switch', switch: 'tahoma_switch', somfy: 'tahoma_switch', tahomapremium: 'tahoma', hue: 'hue_bridge', huebridge: 'hue_bridge', philipshue: 'hue_bridge', legrand: 'legrand_control', control: 'legrand_control', legrandcontrol: 'legrand_control', netatmo: 'legrand_control', legrandmobile: 'legrand_control_mobile', controlmobile: 'legrand_control_mobile', bubendorff: 'idiamant', zwave: 'zwave_stick', zstick: 'zwave_stick', zstick7: 'zwave_stick', aeotec: 'zwave_stick', zwavejs: 'zwave_stick' };
-  const modelKey = (m) => { const k = String(m || '').toLowerCase(); if (MODELS[k] || RINGS[k]) return k; return ALIAS[k.replace(/[^a-z0-9]/g, '')] || 'tahoma_switch'; };
+  const modelKey = (m) => { if(zwa2Key(m))return 'ha_zwa2'; const k = String(m || '').toLowerCase(); if (MODELS[k] || RINGS[k]) return k; return ALIAS[k.replace(/[^a-z0-9]/g, '')] || 'tahoma_switch'; };
 
   const CSS = `
 :host{display:block;height:100%} ha-card{height:100%;box-sizing:border-box}
@@ -103,6 +114,18 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
 @keyframes gwblink{0%,100%{opacity:1}50%{opacity:.25}}
 @keyframes gwflash{0%,100%{opacity:1}50%{opacity:.3}}
 .noanim *{animation:none!important;transition:none!important}
+.zwa2-exact .zwa2-exact-cue{stroke:#89949c;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.zwa2-exact.ready .zwa2-exact-cue{stroke:var(--gw-ok)}
+.zwa2-exact.jammed .zwa2-exact-cue{stroke:var(--gw-warn)}
+.zwa2-exact.unresponsive .zwa2-exact-cue{stroke:var(--gw-alert)}
+.zwa2-exact.jammed .badge{color:var(--gw-warn)}.zwa2-exact.unresponsive .badge{color:var(--gw-alert)}
+.zwa2-exact.jammed .zwa2-exact-cue>circle,.zwa2-exact.unresponsive .zwa2-exact-cue>circle{animation:zwa2-warning 1.5s ease-in-out infinite}
+@keyframes zwa2-warning{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.zwa2-exact .zwa2-exact-cue>circle{animation:none!important}}
+.zwa2-exact .ac-xc,.zwa2-exact .extra,.zwa2-exact .tiles{display:none!important}
+ha-card.zwa2-exact.compact{display:grid;grid-template-rows:auto minmax(0,1fr);align-items:center;padding:6px;gap:3px}
+.zwa2-exact.compact svg{max-width:137px;margin:0 auto}
+
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:6px;margin-top:8px}
 .tile{box-sizing:border-box;display:flex;flex-direction:column;background:var(--ac-tile-bg,rgba(127,127,127,.09));border-radius:10px;padding:5px 7px;min-width:0;overflow:hidden;text-align:center;cursor:pointer}
 :host([tile-order="value"]) .tile{flex-direction:column-reverse}:host([tile-order="value"]) .tile .v{margin:0 0 2px}
@@ -155,6 +178,12 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       this._c = { show_status: true, show_controls: true, show_devices: true, animations: true, ...c };
+      this._zwa2 = zwa2Key(c.model);
+      if(this._zwa2){
+        clearTimeout(this._txT);this._txUntil=0;
+        for(const k of ['entity_restart','entity_devices','entity_update','entity_version','entity_battery','entity_tamper','entity_info','extra_controls','extra_tiles','tap_action','hold_action','double_tap_action'])delete this._c[k];
+        this._c.integration='none';this._c.show_controls=false;this._c.show_devices=false;
+      }
       this._built = false; this._lastAct = null;
       if (this._hass) this._render();
     }
@@ -215,7 +244,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const ring = RINGS[this._mk];
       root.innerHTML = `<style>${CSS}${ring ? RING_CSS : ''}</style><ha-card>
         <div class="head"><div class="title" id="gwtitle"></div><div class="badge" id="gwbadge"></div></div>
-        ${ring ? RK.svg(this._c.name || m.label, ring, this._c.finish) : SVG(this._c.name || m.label, m)}
+        ${this._zwa2 ? zwa2Art(ZWA2) : ring ? RK.svg(this._c.name || m.label, ring, this._c.finish) : SVG(this._c.name || m.label, m)}
         <div class="ctrls hide" id="gwctrls"><button data-k="restart"><ha-icon icon="mdi:restart"></ha-icon><span></span></button></div>
         <div class="tiles">
           <div class="tile hide" data-k="devices"><div class="l"><ha-icon icon="mdi:devices"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>
@@ -229,7 +258,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => this._more(tgt[el.dataset.k]())));
       root.querySelector('#gwctrls button').addEventListener('click', (e) => {
         e.stopPropagation(); const c = this._c;
-        if (!c.entity_restart || !this._hass) return;
+        if (this._zwa2 || !c.entity_restart || !this._hass) return;
         const scr = c.entity_restart.split('.')[0] === 'script';
         window.applianceConfirm(this, { action: 'toggle', confirmation: { text: this._t('restart_confirm') } }, () =>
           this._hass.callService(scr ? 'script' : 'button', scr ? 'turn_on' : 'press', { entity_id: c.entity_restart }));
@@ -237,8 +266,21 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       this._root = root; this._built = true;
     }
 
+    _renderZwa2() {
+      const c=this._c,r=this._root,{st,s}=zwa2State(this._hass,c.entity);
+      this._card.className=`zwa2-exact ${st} ${c.compact?'compact':''} ${c.animations===false?'noanim':''}`;
+      const title=c.name||ZWA2.label;r.getElementById('gwtitle').textContent=title;
+      const badge=r.getElementById('gwbadge'),stateText=s&&typeof this._hass.formatEntityState==='function'&&s.state===st?this._hass.formatEntityState(s):null;
+      badge.textContent=stateText||({ready:'Ready',jammed:'Jammed',unresponsive:'Unresponsive',unknown:'Unknown',unavailable:this._t('unavailable')}[st]);
+      badge.style.display=c.show_status===false?'none':'';
+      const art=r.querySelector('.zwa2-exact-art');art.setAttribute('aria-label',title+' · '+badge.textContent);
+      art.querySelector('.zwa2-exact-symbol').setAttribute('d',{ready:'M115 169l4 4 6-8',jammed:'M120 164v6m0 3v1',unresponsive:'M115 164l10 10m0-10-10 10',unknown:'M117 165q3-3 6 0t-3 5m0 3v.5',unavailable:'M115 169h10'}[st]);
+      const btn=r.querySelector('#gwctrls button');btn.disabled=true;r.getElementById('gwctrls').classList.add('hide');r.querySelectorAll('.tile').forEach(t=>t.classList.add('hide'));
+    }
+
     _render() {
       if (!this._built || this._mk !== modelKey(this._c.model)) this._build();
+      if(this._zwa2){this._renderZwa2();return;}
       const c = this._c, r = this._root, card = this._card, m = this._model();
       const dev = this._devices(), st = this._state(dev);
 
@@ -297,13 +339,17 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     _draw() {
       if (!this._form) {
         this._form = document.createElement('ha-form');
-        this._form.addEventListener('value-changed', (e) => { this._c = e.detail.value; this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true })); });
+        this._form.addEventListener('value-changed', (e) => { const old=zwa2Key(this._c.model);this._c = e.detail.value;if(old!==zwa2Key(this._c.model))this._draw(); this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true })); });
         this.appendChild(this._form);
       }
       const ent = (name, domain) => ({ name, selector: { entity: domain ? { domain } : {} } });
       const bool = (name, def = true) => ({ name, selector: { boolean: {} }, default: def });
       this._form.hass = this._hass; this._form.data = { ...this._c };
-      this._form.schema = [
+      const modelField={name:'model',default:'tahoma_switch',selector:{select:{mode:'dropdown',options:[...Object.entries(MODELS).map(([value,m])=>({value,label:m.label})),...RK.models(RINGS)]}}};
+      if(zwa2Key(this._c.model))this._form.schema=[{name:'name',selector:{text:{}}},modelField,ent('entity','sensor'),
+        {name:'illustration_size',selector:{number:{min:30,max:300,step:5,mode:'slider',unit_of_measurement:'%'}}},{name:'transparent',selector:{boolean:{}}},window.applianceLanguageField(T),
+        {type:'grid',name:'',schema:[bool('show_status'),bool('compact',false),bool('animations')]}];
+      else this._form.schema = [
         { name: 'name', selector: { text: {} } }, { name: 'labels', selector: { object: {} } },
         { name: 'model', default: 'tahoma_switch', selector: { select: { mode: 'dropdown', options: [...Object.entries(MODELS).map(([value, m]) => ({ value, label: m.label })), ...RK.models(RINGS)] } } },
         ent('entity'), { name: 'integration', selector: { text: {} } },
@@ -319,7 +365,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_status'), bool('show_devices'), bool('compact', false), bool('show_controls'), bool('animations')] },
       ];
-      this._form.computeLabel = (s) => { const l = window.applianceLang(T, this._c, this._hass); return T[l][`f_${s.name}`] ?? T.en[`f_${s.name}`] ?? window.applianceEditorLabel(RK.label(s.name, 1), this._hass); };
+      this._form.computeLabel = (s) => { if(zwa2Key(this._c.model)&&s.name==='entity')return 'Z-Wave JS controller status (sensor)'; const l = window.applianceLang(T, this._c, this._hass); return T[l][`f_${s.name}`] ?? T.en[`f_${s.name}`] ?? window.applianceEditorLabel(RK.label(s.name, 1), this._hass); };
     }
   }
   (window.__acDefine||customElements.define.bind(customElements))(TAG + '-editor', ApplianceGatewayCardEditor);
