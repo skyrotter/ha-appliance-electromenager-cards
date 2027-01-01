@@ -2,6 +2,7 @@ name: Validate
 
 on:
   push:
+    branches: [main] # une branche avec une PR est déjà contrôlée par pull_request
   pull_request:
   schedule:
     - cron: "0 3 * * 1"
@@ -21,6 +22,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2 # commit de merge de la PR et sa base
+      - name: La PR change-t-elle autre chose que la doc ?
+        id: changes
+        # dans le doute (diff impossible ou vide), et toujours sur main, la suite complète tourne
+        run: |
+          browser=true
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] && files="$(git diff --no-renames --name-only HEAD^1 HEAD)" && [ -n "$files" ]; then
+            echo "$files"
+            grep -qvE '(\.md|^docs/.*\.(png|webp|gif|jpg|mp4))$' <<< "$files" || browser=false
+          fi
+          echo "browser=$browser" | tee -a "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -32,6 +45,7 @@ jobs:
       - run: find dist/cards -name '*.js' -print0 | xargs -0 -n1 node --check
       - run: find dist/assets -name '*.js' -print0 | xargs -0 -n1 node --check
       - run: node tests/browser.cjs
+        if: steps.changes.outputs.browser == 'true'
   version:
     name: Version bump
     # code modifié sans changer la version : le tag v<VERSION> existe déjà et src/ ou dist/ ont changé depuis
