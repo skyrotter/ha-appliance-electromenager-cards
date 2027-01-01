@@ -22,8 +22,10 @@ Cut-out photos of real cars on a Legrand Green'up pedestal, with the same animat
 
 <p align="center"><img src="../ev-puma.gif" width="480" alt="Yellow Ford Puma Gen-E: unplugged, plugged, charging, complete"></p>
 
+<p align="center"><img src="../1217-ev-green-up-home.gif" width="720" alt="Tesla Model Y and Volkswagen ID.3 on a Legrand Green'up Home wall box: plugged, charging, complete, unplugged, with the charge limit on the battery gauge"></p>
+
 - `car_model`: `generic` (default, drawn side-view car), `zoe` (white Renault Zoé), `id3` (grey Volkswagen ID.3), `scenic` (slate-grey Renault Scénic E-Tech) `puma` (yellow Ford Puma Gen-E) `megane` (silver Renault Mégane E-Tech, the cable plugs in behind the diamond logo) or `tesla_y` (white Tesla Model Y).
-- `charger_model`: `green_up` (Legrand Green'up pedestal, default with a photo car), `green_up_wall` (Legrand Green'up wall socket, without the pedestal), `schneider` (wall-mounted Schneider Charge), `keba_p30` (wall-mounted KEBA KeContact P30 PV Edition, its LED bar follows the state) `wallbox` (drawn wall box), or one of the [drawn wall chargers](#drawn-wall-chargers). It also applies with the drawn car or `car_image` (the charger photo replaces the drawn wall box; `charger_image` still takes priority). With `schneider`, a half ring around the socket stays green while the charger is available and turns blue and "breathes" while charging.
+- `charger_model`: `green_up` (Legrand Green'up pedestal, default with a photo car), `green_up_wall` (Legrand Green'up wall socket, without the pedestal), `green_up_home` (wall-mounted Legrand Green'up Home 7.4 kW, 057001: its light bar follows the state and the cable starts at its socket), `schneider` (wall-mounted Schneider Charge), `keba_p30` (wall-mounted KEBA KeContact P30 PV Edition, its LED bar follows the state) `wallbox` (drawn wall box), or one of the [drawn wall chargers](#drawn-wall-chargers). It also applies with the drawn car or `car_image` (the charger photo replaces the drawn wall box; `charger_image` still takes priority). With `schneider`, a half ring around the socket stays green while the charger is available and turns blue and "breathes" while charging.
 - The pedestal light follows the state (grey unplugged, blue plugged, pulsing green charging, steady green complete); the cable hangs on the pedestal when unplugged, and energy flows through it when charging. On the ID.3 the socket is at the rear: the cable goes behind the car.
 - `entity_plugged`: a binary_sensor / switch for « plugged in » (takes priority over the status entity).
 - `entity_climate`: a `climate`, binary_sensor, switch or sensor. When it is on, waves and an **A/C** badge appear above the roof (blue for cooling, orange for heating).
@@ -198,11 +200,14 @@ The entity names are examples: take the ones of your own integration.
 Every value tile can be hidden with its `show_…` option, and `language: fr|en|de|it|es|nb|nl|pl|ro|ru|sr|sr-Latn` forces the language.
 
 - `entity_power`
-- `entity_session_energy`
-- `entity_session_miles` (device_class: **distance**) – sensor reporting the number of miles added during the current charging session.
+- `entity_session_energy`: while the car is unplugged, this tile and the cost are named « Last session » and « Last cost »
+- `entity_session_miles` (device_class: **distance**) – range added during the current charging session, shown in the unit of the sensor (km, mi…; `mi` when it has none).
 - `entity_car_soc`
 - `entity_status` (charging / connected / complete…)
-- `entity_cost` or `price_per_kwh`
+- `entity_cost` or `price_per_kwh` (a number, or an entity for a tariff that changes, such as peak / off-peak). With an entity, each kWh of the session counts at the price of its moment, even across midnight: the session starts at the last reset of `entity_session_energy`, looked up over 3 days. Without a reset, the average price since midnight is used.
+- `charge_efficiency` (in %, for example `90`): when the energy comes from the car, it is what went into the battery, without the losses. The cost computed from `price_per_kwh` is divided by this efficiency; the kWh shown and `entity_cost` do not change
+- `entity_duration`: duration of the session (h, min, s or `H:MM`; minutes without a unit), or `entity_session_start`: date and time at which it started. The duration then stays once the charge is over, named « Last duration » while the car is unplugged, and a restart of Home Assistant does not change it. With `entity_session_start`, the end is the last rise of `entity_session_energy` in the history (without it, the last time `entity_power` was above 50 W)
+- `entity_charge_limit`: charge limit of the car in % (sensor or number), shown as a line on the battery gauge
 - `max_power` (default 7400 W)
 - `car_color` (drawn car only)
 - `car_image`: your own picture of the vehicle (`/local/tesla.png` or a URL) shown **instead of the drawn car**: side view, front on the right, transparent background (PNG / WebP). One card per vehicle (car, scooter…); the charge gauge stays on top
