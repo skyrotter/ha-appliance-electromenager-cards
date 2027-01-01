@@ -19,7 +19,7 @@ for(const model of keys){
  for(const [raw,expected] of [["idle","standby"],["printing","printing"],["processing","running"],["warmup","running"],["scanning","scanning"],["stopped","failed"],["offline","unavailable"],["unknown","unavailable"],["unavailable","unavailable"],["other","unavailable"],["weird","unavailable"]]){
   const data=[st("sensor.job",raw),st("sensor.power",2000,"W"),st("sensor.black",42,"%"),st("sensor.cyan",99,"%"),st("sensor.magenta",70,"%"),st("sensor.yellow",0,"%"),st("sensor.pages",1234),st("sensor.message","ready")],h={states:Object.fromEntries(data.map(x=>[x.entity_id,x]))};
   const m=K.ApplianceCardBase.prototype._compute.call({_hass:h,_config:c,_def:K.DEF.printer,_kind:"printer"});
-  ck(m.status===expected,model+raw+" "+m.status);ck(m.offline===(raw==="offline"),"explicit connectivity status");ck(m.ink?.length===(def.colour?4:1),"reported channel count");
+  ck(m.status===(raw==="scanning"&&def.shape==="single"?"unavailable":expected),model+raw+" "+m.status);ck(m.offline===(raw==="offline"),"explicit connectivity status");ck(m.ink?.length===(def.colour?4:1),"reported channel count");
   ck(m.ink[0].v===42&&m.broOfficePages===1234&&m.watts===2000,"actual measurements");ck(!m.sw&&!m.lights&&m.progress===null,"no invented controls/status");
  }
  let h={states:{"sensor.job":st("sensor.job","idle"),"sensor.black":st("sensor.black",101,"%"),"sensor.cyan":st("sensor.cyan",-1,"%"),"sensor.magenta":st("sensor.magenta",7,"ppm"),"sensor.yellow":st("sensor.yellow","unknown","%"),"sensor.pages":st("sensor.pages",12.5),"sensor.power":st("sensor.power",2000,"A"),"sensor.message":st("sensor.message","paper jam")}};

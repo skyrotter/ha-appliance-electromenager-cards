@@ -16,7 +16,7 @@ ApplianceCardBase.prototype._render = function (m) {
   const drumEmpty = (kind === "washer" || lgPic) && !unload && (["off", "idle", "standby", "unavailable"].includes(m.status) || /wm-frost/.test(m.wmCls)) && !/^paus/i.test(m.main ? m.main.state : "") && !WD_STOPPED.includes(String(m.main ? m.main.state : "").toLowerCase());
   $("wrap").className = [
     "wrap", c.layout === "split" ? "layout-split" : "", `k-${kind}`, `st-${m.status}`, m.status === "self_test" ? "st-heating" : "", unknown ? "is-unknown" : "", `accent-${m.accent || this._def.accent}`,
-    active ? "active" : "", kind === "generic" && c.dim_when_off === false ? "no-dim" : "", m.dual ? "dual" : "", m.bk ? "has-bk" : "", m.active2 ? "active2" : "", m.phase ? `ph-${m.phase}` : "",
+    active ? "active" : "", kind === "generic" && c.dim_when_off === false ? "no-dim" : "", m.dual ? "dual" : "", m.bk ? "has-bk" : "", m.active2 ? "active2" : "", m.halted ? "halted" : m.phase ? `ph-${m.phase}` : "",
     m.alerts.length ? "alert" : "", isOn(m.door) || m.doorErr ? "door-open" : "", m.wmCls || "", drumEmpty ? "drum-empty" : "", m.leak ? "leak" : "", isOn(m.fdoor) ? "fz-open" : "",
     m.alerts.includes("too_warm") ? "warm" : "", m.alerts.includes("humid") ? "humid" : "", kind === "smart_plug" ? this._indClasses() : "", c.animations === false ? "no-anim" : c.animations === true ? "force-anim" : "", m.lights ? "lights-on" : "", kind === "ceiling_fan" && c.show_light === false ? "no-light" : "", m.solarHeat ? "solar-heat" : "", hideWouldApply ? "would-hide" : "", m.acMode ? `mode-${m.acMode}` : "", m.osc ? "osc" : "", m.xbMedia ? `xb-${m.xbMedia}` : "", m.vxDir ? `vx-${m.vxDir}` : kind === "vmc" ? "vx-extract" : "", m.vxSpeed ? `vx-s${m.vxSpeed}` : "", kind === "printer_3d" ? p3Classes(m) : "",
   ].filter(Boolean).join(" ");
@@ -57,7 +57,7 @@ ApplianceCardBase.prototype._render = function (m) {
   if (kind === "projector_screen") $("wrap").style.setProperty("--sp", (m.scrPos ?? 0).toFixed(3));
   if (kind === "projector_lift") { $("wrap").style.setProperty("--lp", (m.liftPos ?? 0).toFixed(3)); $("wrap").classList.toggle("beam-on", !!m.beam); }
   // réservoirs de l'imprimante (Epson ET-2850) : niveau de chaque encre ; sans capteur, la photo reste telle quelle
-  if (kind === "printer" && brotherOfficeModel(c)) { const g=this.shadowRoot.querySelector(".bro-office-cue");if(g)g.setAttribute("data-job",m.status==="failed"?"failed":m.status==="unavailable"?"unavailable":m.broOfficeJob); }
+  if (kind === "printer" && officePrinterModel(c)) { const g=this.shadowRoot.querySelector(".bro-office-cue,.eps-office-cue,.can-office-cue,.hp-office-cue");if(g)g.setAttribute("data-job",m.status==="failed"?"failed":m.status==="unavailable"?"unavailable":m.officeJob); }
   if (kind === "printer") for (const k of ["k", "c", "m", "y"]) {
     const i = (m.ink || []).find((x) => x.k === k), w = $("wrap");
     w.classList.toggle(`tk-${k}`, !!i && i.v != null); w.classList.toggle(`tl-${k}`, !!i && i.low);
@@ -365,7 +365,7 @@ ApplianceCardBase.prototype._render = function (m) {
   }
   if (ufText) statusTxt = ufText;
   if (kind === "kettle" && (m.kettleLifted || m.kettleForeign)) statusTxt = stateText(hass, m.main);
-  if(kind==="printer"&&brotherOfficeModel(c)&&(m.status==="running"||m.broOfficeJob==="other")&&m.main)statusTxt=stateText(hass,m.main);
+  if(kind==="printer"&&officePrinterModel(c)&&(m.status==="running"||m.officeJob==="other")&&m.main)statusTxt=stateText(hass,m.main);
   if (m.stageText) statusTxt = m.stageText; // Elegoo: what it is doing, in the words of the integration
   if (unknown) statusTxt = tr(hass, "ams_unknown");
   if (m.xbMedia === "paused" || (m.xbMedia && m.status === "screen_on")) statusTxt = tr(hass, m.xbMedia);
@@ -396,7 +396,7 @@ ApplianceCardBase.prototype._render = function (m) {
   if (spOn && m.app) statusTxt += ` · ${m.app}`;
   if (m.stageEnt) statusTxt += ` · ${stateText(hass, m.stageEnt).replace(/_/g, " ")}`; // imprimante 3D : étape en cours
   if (m.solarHeat && active) statusTxt += ` · ${tr(hass, "solar_surplus")}`;
-  const prog = m.program && active && !BAD.includes(String(m.program.state).toLowerCase()) ? stateText(hass, m.program) : "";
+  const prog = m.program && active && !BAD.includes(String(m.program.state).toLowerCase()) && !(CYCLE_KINDS.includes(kind) && /^off$/i.test(m.program.state)) ? stateText(hass, m.program) : "";
   let sub = "";
   if (active && m.remaining != null && m.remaining > 0) {
     sub = `${tr(hass, m.estimated ? "ends_at_est" : "ends_at")} ${fmtClock(hass, new Date(Date.now() + m.remaining * 60000))}`;
@@ -895,7 +895,7 @@ ApplianceCardBase.prototype._render = function (m) {
     if (c.counter && hass.states[c.counter] && !BAD.includes(String(hass.states[c.counter].state).toLowerCase())) tile("mdi:counter", fmtUnit(hass, hass.states[c.counter], 0), lb("counter"), c.counter);
   } else if (kind === "printer") {
     // compteur de pages (#1088)
-    const pg = brotherOfficeModel(c) ? m.broOfficePages : c.counter ? num(hass.states[c.counter]) : null;
+    const pg = officePrinterModel(c) ? m.officePages : c.counter ? num(hass.states[c.counter]) : null;
     if (pg != null) tile("mdi:file-document-multiple-outline", fmtNum(hass, pg, 0, 0, c.counter), lb("pages_printed"), c.counter);
   } else if (kind === "tool_charger") {
     if (m.batt != null) tile(m.status === "charging" ? "mdi:battery-charging" : "mdi:battery", `${fmtNum(hass, m.batt, 0, 0, c.battery_level)} %`, lb("battery"), c.battery_level);

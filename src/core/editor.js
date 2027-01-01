@@ -359,6 +359,7 @@ function buildForm(kind) {
             { name: "filter_alert", selector: { number: { min: 0, max: 50, step: 1, mode: "box", unit_of_measurement: "%" } } },
           ] : []),
           ...(["washer", "dryer", "washer_dryer", "dishwasher"].includes(kind) ? [
+            { name: "show_door_alert", selector: { boolean: {} }, default: true },
             // linge à étendre / vaisselle à ranger (#967) : interrupteur allumé en fin de cycle, éteint par un appui sur la carte
             { name: "unload_entity", selector: { entity: { domain: ["input_boolean", "switch", "binary_sensor"] } } },
             { name: "unload_label", selector: { text: {} } },
@@ -551,7 +552,7 @@ function buildForm(kind) {
           ] : []),
           ...(kind === "printer" ? [
             { name: "model", selector: { select: { mode: "dropdown", options: [
-              { value: "", label: tr(null, "printer_drawing") }, { value: "samsung_c480", label: "Samsung Xpress C480W (photo)" }, { value: "brother_mfcj5955dw", label: "Brother MFC-J5955DW (photo)" }, { value: "brother_hl3270cdw", label: "Brother HL-L3270CDW (photo)" }, { value: "epson_et2850", label: "Epson EcoTank ET-2850 (photo)" }, { value: "hp_3202dw", label: "HP Color LaserJet Pro 3202dw (photo)" }, { value: "hp_3201dw", label: "HP Color LaserJet Pro 3201dw (photo)" }, ...Object.entries(BROTHER_OFFICE).map(([value,m])=>({value,label:"Brother "+m.sku+" (SVG)"}))] } } },
+              { value: "", label: tr(null, "printer_drawing") }, { value: "samsung_c480", label: "Samsung Xpress C480W (photo)" }, { value: "brother_mfcj5955dw", label: "Brother MFC-J5955DW (photo)" }, { value: "brother_hl3270cdw", label: "Brother HL-L3270CDW (photo)" }, { value: "epson_et2850", label: "Epson EcoTank ET-2850 (photo)" }, { value: "hp_3202dw", label: "HP Color LaserJet Pro 3202dw (photo)" }, { value: "hp_3201dw", label: "HP Color LaserJet Pro 3201dw (photo)" }, ...Object.entries(BROTHER_OFFICE).map(([value,m])=>({value,label:"Brother "+m.sku+" (SVG)"})), ...Object.entries(HP_OFFICE).map(([value,m])=>({value,label:"HP "+m.sku+" (SVG)"})), ...Object.entries(CANON_OFFICE).map(([value,m])=>({value,label:"Canon "+m.sku+" (SVG)"})), ...Object.entries(EPSON_OFFICE).map(([value,m])=>({value,label:"Epson EcoTank "+m.sku+" (SVG)"}))] } } },
             // niveaux d'encre (tous les modèles), message d'état (Brother) et seuil d'encre faible
             ...["ink_black", "ink_cyan", "ink_magenta", "ink_yellow", "ink_color", "status_message"].map((name) => ({ name, selector: { entity: { domain: "sensor" } } })),
             { name: "ink_low", selector: { number: { min: 1, max: 100, step: 1, mode: "box", unit_of_measurement: "%" } } },

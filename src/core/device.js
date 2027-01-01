@@ -181,6 +181,28 @@ const deviceRules = (kind,c) => {
       ...Object.fromEntries(words.map(k=>["ink_"+k,"brother.sensor:"+k+"_toner_remaining;ipp.sensor:"+k+"_toner|"+k+"_toner_remaining|"+k+"_level;sensor:"+k+"_toner_remaining|toner_"+k+"!drum|low|empty"]))
     };
   }
+  if(kind==="printer"&&epsonOfficeModel(c)){
+    return {
+      entity:"ipp.sensor:printer|printer_state|state;sensor:printer_status|printer_state",
+      counter:"ipp.sensor:pages_completed;sensor:page_counter|total_pages|pages_completed",
+      ...Object.fromEntries(["black","cyan","magenta","yellow"].map(k=>["ink_"+k,"ipp.sensor:"+k+"_ink|"+k+"_ink_remaining|"+k+"_level;sensor:"+k+"_ink_remaining|ink_"+k+"!photo|matte|light|low|empty|waste|maintenance|drum"]))
+    };
+  }
+  if(kind==="printer"&&canonOfficeModel(c)){
+    return {
+      entity:"ipp.sensor:printer|printer_state|state;sensor:printer_status|printer_state",
+      counter:"ipp.sensor:pages_completed;sensor:page_counter|total_pages|pages_completed",
+      ...Object.fromEntries(["black","cyan","magenta","yellow"].map(k=>["ink_"+k,"ipp.sensor:"+k+"_ink|"+k+"_ink_remaining|"+k+"_level;sensor:"+k+"_ink_remaining|ink_"+k+"!photo|matte|light|low|empty|waste|maintenance|drum"]))
+    };
+  }
+  if(kind==="printer"&&hpOfficeModel(c)){
+    const model=hpOfficeModel(c),words=model.colour?["black","cyan","magenta","yellow"]:["black"],supply=model.colour?"ink":"toner";
+    return {
+      entity:"ipp.sensor:printer|printer_state|state;sensor:printer_status|printer_state",
+      counter:"ipp.sensor:pages_completed;sensor:page_counter|total_pages|pages_completed",
+      ...Object.fromEntries(words.map(k=>["ink_"+k,"ipp.sensor:"+k+"_"+supply+"|"+k+"_"+supply+"_remaining|"+k+"_level;sensor:"+k+"_"+supply+"_remaining|"+supply+"_"+k+"!photo|matte|light|low|empty|waste|maintenance|drum|fuser|transfer"]))
+    };
+  }
   const own = DV_KINDS[kind] || {};
   return { ...Object.fromEntries(DEF[kind].fields.filter((f) => DV_COMMON[f]).map((f) => [f, DV_COMMON[f]])), ...own };
 };

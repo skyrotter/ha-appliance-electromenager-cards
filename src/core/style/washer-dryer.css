@@ -56,5 +56,7 @@
 .k-dryer.st-paused .shake-soft, .k-dryer.st-paused .shake-soft *, .k-dryer.st-error .shake-soft, .k-dryer.st-error .shake-soft *,
 .k-washer.st-paused .shake, .k-washer.st-paused .shake *, .k-washer_dryer.st-paused .shake, .k-washer_dryer.st-paused .shake *,
 .k-washer.st-error .shake, .k-washer.st-error .shake *, .k-washer_dryer.st-error .shake, .k-washer_dryer.st-error .shake * { animation-play-state: paused; }
+/* door open (#1085): no step class, and what the LG drawings still move stands still */
+.halted .illus svg * { animation-play-state: paused !important; }
 @keyframes wm-rock { 0%,100% { transform: rotate(-24deg); } 50% { transform: rotate(24deg); } }
 @keyframes wm-drain { 0%,10% { transform: translateY(0); } 80%,100% { transform: translateY(22px); } }

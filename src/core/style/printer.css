@@ -68,3 +68,33 @@
 @keyframes bro-office-pulse { 0%,100% { opacity:1; } 50% { opacity:.36; } }
 .no-anim .bro-office-cue { animation:none!important; }
 @media (prefers-reduced-motion:reduce) { .bro-office-cue { animation:none!important; } }
+
+/* Separate symbolic job cue, not a hardware LED, actual tank fill or motion. */
+.eps-office-cue { fill: #94a3b8; }
+.eps-office-cue[data-job="printing"], .eps-office-cue[data-job="scanning"] { fill: #38bdf8; animation: eps-office-pulse 1.6s ease-in-out infinite; }
+.eps-office-cue[data-job="processing"] { fill: #818cf8; }
+.eps-office-cue[data-job="warmup"], .eps-office-cue[data-job="warming_up"] { fill: #f59e0b; }
+.eps-office-cue[data-job="failed"] { fill: #ef4444; }
+@keyframes eps-office-pulse { 0%,100% { opacity:1; } 50% { opacity:.36; } }
+.no-anim .eps-office-cue { animation:none!important; }
+@media (prefers-reduced-motion:reduce) { .eps-office-cue { animation:none!important; } }
+
+/* Separate symbolic job cue, not a hardware LED, actual tank fill or motion. */
+.can-office-cue { fill: #94a3b8; }
+.can-office-cue[data-job="printing"], .can-office-cue[data-job="scanning"] { fill: #38bdf8; animation: can-office-pulse 1.6s ease-in-out infinite; }
+.can-office-cue[data-job="processing"] { fill: #818cf8; }
+.can-office-cue[data-job="warmup"], .can-office-cue[data-job="warming_up"] { fill: #f59e0b; }
+.can-office-cue[data-job="failed"] { fill: #ef4444; }
+@keyframes can-office-pulse { 0%,100% { opacity:1; } 50% { opacity:.36; } }
+.no-anim .can-office-cue { animation:none!important; }
+@media (prefers-reduced-motion:reduce) { .can-office-cue { animation:none!important; } }
+
+/* Separate symbolic job cue, not a hardware LED, actual tank fill or motion. */
+.hp-office-cue { fill: #94a3b8; }
+.hp-office-cue[data-job="printing"], .hp-office-cue[data-job="scanning"] { fill: #38bdf8; animation: hp-office-pulse 1.6s ease-in-out infinite; }
+.hp-office-cue[data-job="processing"] { fill: #818cf8; }
+.hp-office-cue[data-job="warmup"], .hp-office-cue[data-job="warming_up"] { fill: #f59e0b; }
+.hp-office-cue[data-job="failed"] { fill: #ef4444; }
+@keyframes hp-office-pulse { 0%,100% { opacity:1; } 50% { opacity:.36; } }
+.no-anim .hp-office-cue { animation:none!important; }
+@media (prefers-reduced-motion:reduce) { .hp-office-cue { animation:none!important; } }

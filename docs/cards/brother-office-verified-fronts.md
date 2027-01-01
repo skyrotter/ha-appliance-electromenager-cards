@@ -33,3 +33,5 @@ Actual distribution gallery recorded 42 profile/state scenes and 168 exact model
 - [Both colour printer fronts, compact](../roadmap-brother-colour-compact.gif)
 
 Every image comes from actual generated distribution cards. The pulse is a detached symbolic status cue, not a physical LED. Toner bars are actual mapped percent sensors only; unavailable or invalid reports show em dash.
+
+The single-function HL-L2400DW and HL-L2865DW have no scanner. An erroneously mapped scanning state is treated as unavailable and does not animate. Actual printing, errors and independently measured toner remain supported.
