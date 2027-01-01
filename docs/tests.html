@@ -1306,6 +1306,29 @@ c=card('beer-tap',{entity:'switch.b',power:'sensor.p'},[mk('switch.b','off'),mk(
   a.el.remove();
  }
 }
+// Pioneer / Integra native AV receiver portraits (Onkyo eISCP; real power state, no inferred audio output)
+{
+ const models=['pioneer_vsx_lx305_black','pioneer_vsx_lx305_silver','pioneer_vsx_lx505_black','pioneer_vsx_lx505_silver','integra_drx_34','integra_drx_54'];
+ for(const model of models){
+  const cfg={model,entity:'media_player.pi',power:'sensor.w',switch:'switch.plug',show_controls:true};
+  const a=card('av-receiver',cfg,[mk(cfg.entity,'on',{volume_level:.45,source:'TV',sound_mode:'Stereo',supported_features:65535}),mk('sensor.w',650,W)]);
+  const face=a.sr.querySelector('.pi-front');
+  ok(model+' native on is powered, not playing',face?.dataset.model===model&&has(a,'st-powered')&&!has(a,'st-playing')&&a.lcd()==='TV'&&/45 %/.test(a.txt())&&/Stereo/.test(a.sr.getElementById('stats').textContent),a.txt());
+  ok(model+' no fabricated channel meter or rotary position',!face.querySelector('.av-eq,.av-ring,.av-knob')&&!a.sr.querySelector('.av-waves,.av-notes'));
+  ok(model+' read only even with controls requested',!a.sr.querySelector('.sp-btn,.av-vol,.toggle')&&a.h.calls.length===0);
+  for(const [st,attrs,expected,lcd] of [['on',{is_volume_muted:true},'muted','MUTE'],['playing',{source:'NET'},'playing','NET'],['buffering',{},'buffering','ON'],['paused',{},'paused','PAUSE'],['idle',{},'idle','ON'],['standby',{source:'TV',volume_level:.6},'standby',''],['off',{source:'TV',volume_level:.6},'off',''],['unavailable',{source:'TV',volume_level:.6},'unavailable','- - -'],['unknown',{},'unavailable','- - -'],['constructor',{},'unavailable','- - -']]){
+   a.el.hass=hassOf([mk(cfg.entity,st,attrs),mk('sensor.w',999,W)]);
+   ok(model+' '+st+' '+expected,has(a,'st-'+expected)&&a.lcd()===lcd,a.wrap.className+' '+a.lcd());
+  }
+  a.el.hass=hassOf([mk(cfg.entity,'on',{volume_level:'0.8',source:'unknown',is_volume_muted:'false'})]);
+  ok(model+' invalid attributes not fabricated',has(a,'st-powered')&&a.lcd()==='ON'&&!/80 %/.test(a.txt()));
+  a.el.hass=hassOf([mk('sensor.w',999,W)]);
+  ok(model+' missing source entity unavailable not plug inference',has(a,'st-unavailable')&&a.lcd()==='- - -');
+  a.el.setConfig({...cfg,model:'constructor'});
+  ok(model+' unknown model keeps legacy receiver',!a.sr.querySelector('.pi-front')&&a.sr.querySelector('.av-waves'));
+  a.el.remove();
+ }
+}
 // av receiver
 c=card('av-receiver',{entity:'media_player.avr'},[mk('media_player.avr','on',{volume_level:0.45,source:'TV'})]); ok('avr playing + source + vol',has(c,'st-playing')&&c.lcd()==='TV'&&/Vol 45 %/.test(c.txt()),c.lcd()+' '+c.txt());
 c=card('avr'==='x'?'':'av-receiver',{entity:'media_player.avr'},[mk('media_player.avr','on',{volume_level:0.3,is_volume_muted:true})]); ok('avr muted',has(c,'st-muted')&&c.lcd()==='MUTE',c.lcd());
@@ -6892,6 +6915,137 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// Marantz native HEOS / Denon AVR front models: actual state, volume and explicit media capability gates.
+{
+ const variants=["cinema30","cinema40","cinema50","cinema60","cinema70s","model40n","model60n","stereo70s"].flatMap(n=>["black","silver_gold"].map(f=>n+"_"+f)).concat(["modelm1_black","modelm4_black"]);
+ const base={entity:"media_player.mz",power:"sensor.mz_w",switch:"switch.mz",extra_controls:["switch.mz"],tap_action:{action:"toggle"}},f={supported_features:1|4|8|16|32|128|256|1024|2048|16384|65536,volume_level:.37,is_volume_muted:false,source:"HDMI 1",source_list:["HDMI 1","TV"],sound_mode:"Stereo",sound_mode_list:["Stereo","Direct"]};
+ const state=(s,a={})=>[mk(base.entity,s,a),mk(base.power,1500,W),mk(base.switch,"on")];
+ const editor=JSON.stringify(customElements.get("appliance-av-receiver-card").getConfigForm().schema);
+ for(const v of variants)for(const layout of ["stack","split"]){
+  const model="marantz_"+v,c=card("av-receiver",{...base,model,layout},state("playing",f),"en"),art=c.sr.querySelector(".mz-front");
+  ok("Marantz exact model front "+v+" "+layout,art?.dataset.model===model&&editor.includes('"value":"'+model+'"'));
+  ok("Marantz real state and volume "+v+" "+layout,has(c,"st-playing")&&c.sr.querySelector(".mz-vol")?.textContent==="37%"&&c.sr.querySelector(".mz-status")?.textContent==="Playing");
+  ok("Marantz no physical invented meter/LED or generic switch "+v+" "+layout,!c.sr.querySelector(".av-eq")&&!c.el._sw&&!c.sr.querySelector(".ac-xc"));
+  ok("Marantz explicit controls "+v+" "+layout,!!c.sr.querySelector(".av-vol")&&!!c.sr.querySelector("[data-sp=play_pause]")&&!!c.sr.querySelector("[data-sp=source]"));
+  c.el._spkCmd("play_pause");c.el._spkCmd("vol_up");c.el._spkCmd("source");c.el._spkCmd("sound_mode");
+  ok("Marantz exact native service payload "+v+" "+layout,c.h.calls.length===4&&c.h.calls[0][1]==="media_pause"&&c.h.calls[1][2].volume_level===.42&&c.h.calls[2][2].source==="TV"&&c.h.calls[3][2].sound_mode==="Direct");
+  const stale=hassOf(state("on",{volume_level:"0.37",source:"unknown",supported_features:0}),"en");c.el.hass=stale;
+  ok("Marantz on not invented playback and invalid volume ignored "+v+" "+layout,has(c,"st-powered")&&!has(c,"st-playing")&&c.sr.querySelector(".mz-vol").textContent===""&&!c.sr.querySelector(".av-vol")&&!c.sr.querySelector("[data-sp]"));
+  c.el._spkCmd("power");c.el._spkCmd("vol_up");c.el._spkCmd("play_pause");
+  ok("Marantz no unadvertised direct commands "+v+" "+layout,stale.calls.length===0);
+  c.el.hass=hassOf(state("idle",{...f,volume_level:0}),"en");
+  ok("Marantz idle true zero volume "+v+" "+layout,has(c,"st-idle")&&c.sr.querySelector(".mz-vol").textContent==="0%");
+  c.el.hass=hassOf(state("paused",{...f,volume_level:.5}),"en");
+  ok("Marantz paused distinct "+v+" "+layout,has(c,"st-paused")&&c.sr.querySelector("[data-sp=play_pause]"));
+  c.el.hass=hassOf(state("playing",{...f,is_volume_muted:true}),"en");
+  ok("Marantz mute real boolean only "+v+" "+layout,has(c,"st-muted"));
+  c.el.hass=hassOf(state("off",f),"en");
+  ok("Marantz off suppress stale source and volume "+v+" "+layout,has(c,"st-off")&&c.sr.querySelector(".mz-vol").textContent===""&&c.sr.querySelector("[data-sp=power]"));
+  const unav=hassOf(state("unavailable",f),"en");c.el.hass=unav;
+  c.el._spkCmd("power");ok("Marantz unavailable no commands "+v+" "+layout,has(c,"st-unavailable")&&!c.sr.querySelector("[data-sp]")&&unav.calls.length===0);
+  c.el.hass=hassOf(state("playing",{volume_level:.55}),"en");
+  ok("Marantz absent features do not enable control "+v+" "+layout,has(c,"st-playing")&&c.sr.querySelector(".mz-vol").textContent==="55%"&&!c.sr.querySelector("[data-sp]")&&!c.sr.querySelector(".av-vol"));
+  c.el.remove();
+ }
+ const bad=card("av-receiver",{...base,model:"marantz_modelm4_black",entity:"sensor.mz_w"},state("playing",f),"en");
+ ok("Marantz wrong domain no inferred state",has(bad,"st-unavailable"));bad.el.remove();
+}
+// Exact receiver fronts: only reported playback, capability flags and measured attributes.
+{
+ const models = {yamaha_rx_v4a:"435x171",yamaha_rx_v6a:"435x171",yamaha_rx_a2a:"435x171",yamaha_rx_a4a:"435x191",yamaha_rx_a6a:"435x192",yamaha_rx_a8a:"435x192",onkyo_tx_nr5100:"435x160",onkyo_tx_nr6100:"435x173.5",onkyo_tx_nr7100:"435x173.5",onkyo_tx_rz30:"435x177.5",onkyo_tx_rz50:"435x201.5",onkyo_tx_rz70:"435x201.5",denon_avr_x4800h:"434x167",denon_avr_x6800h:"434x167",denon_avr_s670h:"434x151",denon_avr_s770h:"434x151",denon_avr_s970h:"434x167"};
+ const id="media_player.avr_exact", form=JSON.stringify(await customElements.get("appliance-av-receiver-card").getConfigForm()), states=["on","idle","playing","paused","buffering","standby","off","unavailable","unknown"];
+ for(const [model,dim] of Object.entries(models)){
+  ok("Exact receiver editor "+model,form.includes(JSON.stringify(model)));
+  for(const width of [460,220]){
+   const a=card("av-receiver",{entity:id,model,show_controls:true},[mk(id,"on")]);a.el.style.width=width+"px";
+   for(const state of states){
+    a.el.hass=hassOf([mk(id,state)]);
+    const g=a.sr.querySelector(".avr-exact"), svg=a.sr.querySelector(".illus svg"), ct=svg.getScreenCTM(), scene=state==="unknown"?"unavailable":state;
+    ok("Receiver front "+model+" "+width+" "+state,g?.matches(".view-front.f-black.m-"+model)&&g.dataset.oemSize===dim&&ct?.b===0&&ct?.c===0&&a.wrap.classList.contains("avr-scene-"+scene));
+   }
+   a.el.remove();
+  }
+ }
+ const a=card("av-receiver",{entity:id,model:"denon_avr_x4800h",finish:"silver",show_controls:true},[mk(id,"on")]), feed=(st,attrs={})=>{a.el.hass=hassOf([mk(id,st,attrs)]);return a.sr;}, buttons=r=>[...r.querySelectorAll("button[data-sp]")].map(b=>b.dataset.sp);
+ ok("Receiver exact finish",a.sr.querySelector(".avr-exact.f-silver"));
+ ok("Receiver no feature guesses",buttons(feed("on")).length===0&&!a.sr.querySelector(".av-vol"));
+ ok("Receiver no on playback inferred",!buttons(feed("on",{supported_features:16385,source:"TV"})).includes("play_pause")&&a.lcd()==="TV");
+ ok("Receiver actual playback capability",buttons(feed("playing",{supported_features:1})).includes("play_pause")&&!buttons(feed("playing",{supported_features:16384})).includes("play_pause"));
+ ok("Receiver actual pause capability",buttons(feed("paused",{supported_features:16384})).includes("play_pause"));
+ ok("Receiver invalid volume does not produce slider",!feed("on",{supported_features:4,volume_level:"0.5"}).querySelector(".av-vol")&&buttons(a.sr).length===0);
+ ok("Receiver valid volume",!!feed("on",{supported_features:4,volume_level:.45}).querySelector(".av-vol")&&buttons(a.sr).includes("vol_up"));
+ ok("Receiver mute only real boolean",!buttons(feed("playing",{supported_features:8,is_volume_muted:"false"})).includes("mute")&&!a.wrap.classList.contains("avr-muted")&&buttons(feed("playing",{supported_features:8,is_volume_muted:true})).includes("mute")&&a.wrap.classList.contains("avr-muted"));
+ const motion=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ ok("Receiver signal moves only for reported playing",getComputedStyle(feed("playing").querySelector(".avr-play-wave")).animationName===(motion?"none":"avr-signal")&&getComputedStyle(feed("on").querySelector(".avr-play-wave")).animationName==="none");
+ ok("Receiver buffering cue",getComputedStyle(feed("buffering").querySelector(".avr-buffer-cue")).animationName===(motion?"none":"avr-buffer"));
+ ok("Receiver unavailable dark",feed("unknown").querySelector(".avr-reported-lcd").textContent==="");
+ a.el.remove();
+ const b=card("av-receiver",{entity:id,model:"yamaha_rx_v6a",finish:"silver"},[mk(id,"on")]);ok("Receiver invalid finish fallback",!!b.sr.querySelector(".f-black"));b.el.remove();
+ for(const model of ["","denon_avr_x1800h","denon_avr_x2800h","denon_avr_x3800h"]){const old=card("av-receiver",{entity:id,model},[mk(id,"on")]);ok("Receiver preserves original "+model,!old.sr.querySelector(".avr-exact")&&old.wrap.classList.contains("st-playing"));old.el.remove();}
+}
+
+// Extended exact receiver / HEOS and MusicCast cases, independently sourced actual finishes and current service guards.
+{
+ const id='media_player.audio_range',sub='switch.real_subwoofer',flag=1|4|8|16|32|128|256|1024|2048|16384|65536;
+ const receivers={
+ yamaha_rx_v485:['435x161',['black']],yamaha_rx_v585:['435x161',['black']],yamaha_rx_a1080:['435x182',['black','titanium']],yamaha_rx_a2080:['435x192',['black','titanium']],yamaha_rx_a3080:['435x192',['black','titanium']],
+ onkyo_tx_nr676e:['435x173.5',['black','silver']],onkyo_tx_nr696:['435x173.5',['black','silver']],onkyo_tx_nr6100:['435x173.5',['silver']],onkyo_tx_rz50:['435x201.5',['silver']],
+ denon_avc_x2850h:['434x167',['black']],denon_avc_x3900h:['434.3x167.6',['black']],denon_avc_a10h:['434x195',['black','silver']],denon_avc_a1h:['434x195',['black','silver']],denon_avr_x8500h:['434x195',['black','silver']],denon_avc_x8500ha:['434x195',['black','silver']],denon_avr_x6800h:['434x167',['silver']]};
+ for(const [kind,models] of [['av-receiver',receivers]]){
+  const form=kind==='soundbar'?null:JSON.stringify(await customElements.get('appliance-'+kind+'-card').getConfigForm());
+  for(const [model,[size,finishes,subsize]] of Object.entries(models)){
+   if(form)ok('Extended audio editor '+model,form.includes(JSON.stringify(model)));
+   for(const finish of finishes)for(const width of [460,220]){
+    const a=card(kind,{entity:id,model,finish,entity_subwoofer:sub,show_controls:true},[mk(id,'on'),mk(sub,'on')],'en');a.el.style.width=width+'px';
+    const selector=kind==='av-receiver'?'.avr-exact':kind==='smart-speaker'?'.home-spk':'.exact-sb';
+    for(const state of ['on','idle','playing','paused','buffering','off','standby','unavailable','unknown']){
+     a.el.hass=hassOf([mk(id,state),mk(sub,'on')],'en');
+     const g=a.sr.querySelector(selector), m=g?.getScreenCTM(), actual=kind==='soundbar'?g?.querySelector('.sbx-bar')?.dataset.oemSize:g?.dataset.oemSize, expected=state==='unknown'?'unavailable':state, owner=kind==='soundbar'?a.sr.querySelector('ha-card'):a.wrap, prefix=kind==='av-receiver'?'avr-scene-':kind==='smart-speaker'?'home-spk-scene-':'sbx-scene-';
+     ok('Extended audio front '+model+' '+finish+' '+width+' '+state,!!g&&g.classList.contains('view-front')&&g.classList.contains('f-'+finish)&&actual===size&&m?.b===0&&m?.c===0&&owner.classList.contains(prefix+expected));
+    }
+    if(kind==='soundbar'){
+     const g=a.sr.querySelector(selector), real=g?.querySelector('.sbx-sub');
+     ok('Extended soundbar sub geometry '+model+' '+finish+' '+width,subsize?real?.dataset.oemSize===subsize:!real);
+    }
+    a.el.remove();
+   }
+  }
+ }
+ for(const kind of ['av-receiver']){
+  const model=kind==='av-receiver'?'denon_avc_a10h':'denon_heos_7_hs2', a=card(kind,{entity:id,model,show_controls:true},[mk(id,'on')],'en');
+  const feed=(st,at)=>{const h=hassOf([mk(id,st,at)],'en');a.el.hass=h;return h;};
+  let h=feed('on',{supported_features:String(flag),volume_level:.4,source:'TV',source_list:['TV','HDMI']});for(const k of ['power','play_pause','mute','vol_up','source','prev_track','sound_mode'])a.el._spkCmd(k);
+  ok('Extended audio rejects malformed feature bits '+kind,h.calls.length===0);
+  h=feed('on',{supported_features:1|16384,source:'TV'});a.el._spkCmd('play_pause');ok('Extended audio app/source not playback '+kind,h.calls.length===0);
+  h=feed('playing',{supported_features:1});a.el._spkCmd('play_pause');ok('Extended audio actual pause '+kind,h.calls[0]?.[1]==='media_pause');
+  h=feed('paused',{supported_features:16384});a.el._spkCmd('play_pause');ok('Extended audio actual play '+kind,h.calls[0]?.[1]==='media_play');
+  h=feed('on',{supported_features:4,volume_level:null});a.el._spkCmd('vol_up');ok('Extended audio null volume rejected '+kind,h.calls.length===0);
+  h=feed('on',{supported_features:1024,volume_level:null});a.el._spkCmd('vol_up');ok('Extended audio actual volume step '+kind,h.calls[0]?.[1]==='volume_up');
+  const before=feed('on',{supported_features:4,volume_level:.4}), slider=a.sr.querySelector('.av-vol');slider?.dispatchEvent(new Event('input'));
+  h=feed('unavailable',{supported_features:flag,volume_level:.4});slider?.dispatchEvent(new Event('change'));ok('Extended audio stale slider rejected '+kind,!!slider&&h.calls.length===0&&before.calls.length===0);
+  h=feed('unknown',{supported_features:flag});a.el._spkCmd('power');ok('Extended audio unavailable direct power rejected '+kind,h.calls.length===0);a.el.remove();
+ }
+}
+
+// Consolidated AV receiver native guards and exact category parity.
+{
+ const id='media_player.receiver_category',attrs={supported_features:65535,volume_level:.5,source:'TV',source_list:['TV','HDMI']};
+ for(const model of ['pioneer_vsx_lx305_black','integra_drx_34','marantz_cinema30_black']){
+  const c=card('av-receiver',{model,entity:id,show_controls:false,extra_controls:[{entity:'switch.forbidden'}],tap_action:{action:'toggle',entity:'switch.forbidden'}},[mk(id,'on',attrs),mk('switch.forbidden','off')],'en');
+  let actions=0;c.el.addEventListener('hass-action',()=>actions++);c.el._spkCmd('power');c.el._spkCmd('vol_up');c.el._action1({action:'toggle',entity:'switch.forbidden'});
+  ok('consolidated AV receiver '+model+' disabled/read-only commands blocked',c.h.calls.length===0&&actions===0&&!c.sr.querySelector('.sp-btn,.av-vol,.toggle'));c.el.remove();
+ }
+}
+
+// Consolidated AV receiver artwork scale: exact front portraits have matching readable card geometry at all widths.
+{
+ const id='media_player.av_category_view';
+ for(const model of ['yamaha_rx_v4a','onkyo_tx_nr5100','denon_avr_x4800h','marantz_cinema30_black','pioneer_vsx_lx305_black'])for(const width of [190,329]){
+  const c=card('av-receiver',{model,entity:id},[mk(id,'on',{source:'TV'})],'en');c.el.style.width=width+'px';const rect=c.sr.querySelector('.illus').getBoundingClientRect();
+  ok('consolidated AV receiver readable front '+model+' '+width,rect.width>=Math.min(width-40,150),rect.width);c.el.remove();
+ }
+}
+
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

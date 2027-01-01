@@ -36,3 +36,41 @@
 .av-vol-row ha-icon { --mdc-icon-size: 18px; flex: none; }
 .av-vol { flex: 1; min-width: 0; accent-color: var(--c, #38d9ff); margin: 0; }
 .av-vol-v { flex: none; min-width: 3.2em; text-align: right; font-size: 12px; font-variant-numeric: tabular-nums; }
+
+/* Marantz: card-only state cue. No audio level meter, physical LEDs or channel animation. */
+.mz-cue { opacity: 1; }
+.st-playing .mz-dot { fill:#39c9dc; }
+.st-powered .mz-dot,.st-idle .mz-dot { fill:#84b7ce; }
+.st-paused .mz-dot { fill:#e8b85e; }
+.st-muted .mz-dot { fill:#de7b77; }
+.st-buffering .mz-dot { fill:#a099d7; }
+.st-unavailable .mz-dot,.st-off .mz-dot,.st-standby .mz-dot { fill:#727c84; }
+/* Native receiver portraits: no equalizer or movement of endless rotary dials. The dot is a card state cue. */
+.pi-front .pi-cue { fill: #777; opacity: .5; }
+.k-av_receiver .pi-front .lcd { fill: #c8d4d5; }
+.k-av_receiver.st-powered .pi-front .pi-cue,.k-av_receiver.st-idle .pi-front .pi-cue { fill: #7ed4fb; opacity: 1; }
+.k-av_receiver.st-playing .pi-front .pi-cue { fill: #7ed4fb; opacity: 1; animation: pi-state 2s ease-in-out infinite; }
+.k-av_receiver.st-paused .pi-front .pi-cue,.k-av_receiver.st-muted .pi-front .pi-cue { fill: #ffa853; opacity: 1; }
+.k-av_receiver.st-buffering .pi-front .pi-cue { fill: #7ed4fb; opacity: 1; animation: pi-state 1s ease-in-out infinite; }
+.k-av_receiver.st-standby .pi-front .pi-cue { fill: #bd8d7a; opacity: 1; }
+.k-av_receiver.st-unavailable .pi-front .pi-cue { fill: #777; opacity: .25; }
+.k-av_receiver.st-powered .pi-front .pi-ind,.k-av_receiver.st-playing .pi-front .pi-ind,.k-av_receiver.st-paused .pi-front .pi-ind,.k-av_receiver.st-muted .pi-front .pi-ind,.k-av_receiver.st-idle .pi-front .pi-ind,.k-av_receiver.st-buffering .pi-front .pi-ind { fill: #87b9e0; }
+@keyframes pi-state { 0%,100% { opacity: 1; } 50% { opacity: .4; } }
+.no-anim .pi-front * { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .wrap:not(.force-anim) .pi-front * { animation: none !important; transition: none !important; } }
+.k-av_receiver:has(.pi-front, .avr-exact, .mz-front) .illus { background: var(--ac-illus-bg, none); }
+.k-av_receiver:not(.layout-split):has(.pi-front, .avr-exact, .mz-front) .illus { width: calc(var(--appliance-illustration-size, 232px) * var(--illus-scale,1)); max-width:calc(100% - 8px); }
+.k-av_receiver:has(.pi-front, .avr-exact, .mz-front) .tile .lbl,.k-av_receiver:has(.pi-front, .avr-exact, .mz-front) .tile .val { white-space:normal; overflow-wrap:anywhere; }
+.k-av_receiver:has(.pi-front, .avr-exact, .mz-front) .status span:last-child,.k-av_receiver:has(.pi-front, .avr-exact, .mz-front) .name { white-space:normal; overflow-wrap:anywhere; }
+@container(max-width:240px){.k-av_receiver:not(.layout-split):has(.pi-front, .avr-exact, .mz-front) .stats{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.k-av_receiver:has(.pi-front, .avr-exact, .mz-front),.k-av_receiver:has(.pi-front, .avr-exact, .mz-front) *{animation:none!important;transition:none!important}}
+/* External symbols are reported HA playback, never decoder/zone LEDs or signal level. */
+.avr-exact .avr-display-light,.avr-exact .avr-play-cue,.avr-exact .avr-pause-cue,.avr-exact .avr-buffer-cue { opacity:0; }
+.avr-reported:is(.avr-scene-on,.avr-scene-idle,.avr-scene-playing,.avr-scene-paused,.avr-scene-buffering) .avr-display-light { opacity:.5; }
+.avr-reported .avr-exact .avr-reported-lcd { fill:#a8d8ba; }
+.avr-reported.avr-muted .avr-reported-lcd { fill:#f5ad7d; }
+.avr-scene-playing .avr-play-cue,.avr-scene-paused .avr-pause-cue,.avr-scene-buffering .avr-buffer-cue { opacity:1; }
+.avr-scene-playing .avr-play-wave { animation:avr-signal 1.4s ease-in-out infinite alternate; }
+.avr-scene-buffering .avr-buffer-cue { transform-box:fill-box;transform-origin:center;animation:avr-buffer 1.2s linear infinite; }
+@keyframes avr-signal { from {opacity:.25} to {opacity:1} }
+@keyframes avr-buffer { to {transform:rotate(360deg)} }

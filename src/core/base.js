@@ -83,6 +83,33 @@ const OFFSCREEN_OBSERVER = (typeof IntersectionObserver !== "undefined")
       }
     }, { rootMargin: "100px" })
   : null;
+// Strict normalized media state/capabilities for the newly sourced audio model ranges only.
+const sourcedAudio = (kind,c) => kind==="av_receiver" && !!exactAvFront(c);
+const sourcedAudioHas = (a,bit) => Number.isSafeInteger(a?.supported_features) && a.supported_features>=0 && !!(a.supported_features&bit);
+const sourcedAudioVol = a => typeof a?.volume_level==="number" && Number.isFinite(a.volume_level) && a.volume_level>=0 && a.volume_level<=1;
+const sourcedAudioList = (a,key) => Array.isArray(a?.[key]) ? [...new Set(a[key].filter(x=>typeof x==="string"&&x.trim()))] : [];
+const sourcedAudioLive = (st,hass,c) => ["on","idle","playing","paused","buffering"].includes(st?.state) && hass.states[c.switch]?.state!=="off";
+const sourcedAudioAction = (kind,c,hass,key,requestedVolume) => {
+ const id=c.entity,st=hass.states[id],a=st?.attributes||{},state=st?.state,off=["off","standby"].includes(state),has=bit=>sourcedAudioHas(a,bit);
+ if(!sourcedAudio(kind,c)||!/^media_player\./.test(id||"")||c.show_controls===false||!["on","idle","playing","paused","buffering","off","standby"].includes(state))return null;
+ const call=(svc,data={})=>[svc,{entity_id:id,...data}];
+ if(key==="power")return has(off?128:256)?call(off?"turn_on":"turn_off"):null;
+ if(!sourcedAudioLive(st,hass,c))return null;
+ if(key==="play_pause")return state==="playing"&&has(1)?call("media_pause"):state==="paused"&&has(16384)?call("media_play"):null;
+ if(key==="prev_track"||key==="next_track")return has(key==="prev_track"?16:32)?call(key==="prev_track"?"media_previous_track":"media_next_track"):null;
+ if(key==="mute")return has(8)&&typeof a.is_volume_muted==="boolean"?call("volume_mute",{is_volume_muted:!a.is_volume_muted}):null;
+ if(key==="source"||key==="sound_mode"){
+  if(kind!=="av_receiver")return null;
+  const source=key==="source",list=sourcedAudioList(a,source?"source_list":"sound_mode_list"),current=a[source?"source":"sound_mode"];
+  return has(source?2048:65536)&&list.length>1?call(source?"select_source":"select_sound_mode",{[source?"source":"sound_mode"]:list[(list.indexOf(current)+1)%list.length]}):null;
+ }
+ if(key==="volume_set")return has(4)&&sourcedAudioVol(a)&&typeof requestedVolume==="number"&&Number.isFinite(requestedVolume)&&requestedVolume>=0&&requestedVolume<=1&&c.show_volume_slider!==false?call("volume_set",{volume_level:requestedVolume}):null;
+ if(key==="vol_up"||key==="vol_down"){
+  const n=Number(c.volume_step), step=Number.isFinite(n)&&n>0&&n<=1?n:.05,up=key==="vol_up";
+  return has(4)&&sourcedAudioVol(a)?call("volume_set",{volume_level:Math.round(Math.max(0,Math.min(1,a.volume_level+(up?step:-step)))*100)/100}):has(1024)?call(up?"volume_up":"volume_down"):null;
+ }
+ return null;
+};
 class ApplianceCardBase extends HTMLElement {
   static get kind() { return "washer"; }
   static getConfigForm() { return buildForm(this.kind); }
@@ -105,7 +132,7 @@ class ApplianceCardBase extends HTMLElement {
     }
     this._clearConfirmation();
     this._cfgIn = { ...config };
-    this._dv = deviceFill(deviceRules(this.constructor.kind), this._cfgIn, this._hass || dvPage());
+    this._dv = deviceFill(this.constructor.kind==="av_receiver" && mzModel(config) ? null : deviceRules(this.constructor.kind), this._cfgIn, this._hass || dvPage());
     this._config = autonotifyFill(this.constructor.kind, this._dv.cfg, this._hass, this._cfgIn);
     this._anSig = this._hass && this._hass.entities; this._anDev = this._hass && this._hass.devices;
     // options des lectures d'historique changées : on oublie ce qui a été lu (dernier cycle, durée de référence, période, durée d'utilisation)
@@ -136,7 +163,7 @@ class ApplianceCardBase extends HTMLElement {
     const stale = deviceStale(this._dv, hass);
     if (this._cfgIn && hass && (stale || hass.entities !== this._anSig || hass.devices !== this._anDev)) {
       this._anSig = hass.entities; this._anDev = hass.devices;
-      if (stale) this._dv = deviceFill(deviceRules(this._kind), this._cfgIn, hass);
+      if (stale) this._dv = deviceFill(this._kind==="av_receiver" && mzModel(this._cfgIn) ? null : deviceRules(this._kind), this._cfgIn, hass);
       const nc = autonotifyFill(this._kind, this._dv.cfg, hass, this._cfgIn);
       if (nc.entity !== this._config.entity || nc.unload_entity !== this._config.unload_entity || (stale && JSON.stringify(nc) !== JSON.stringify(this._config))) { this.setConfig(this._cfgIn); return; }
     }
@@ -358,6 +385,7 @@ class ApplianceCardBase extends HTMLElement {
     const type = typeof a === "string" ? a : a.action;
     const dflt = c.entity || c.power || c.switch || c.temperature || (Array.isArray(c.outlets) && c.outlets[0]);
     if (!type || type === "none") return;
+    if (this._kind==="av_receiver" && (mzModel(c)||piAvModel(c)) && !["more-info","navigate","url"].includes(type)) return;
     if (type === "more-info") { const e = a.entity || dflt; if (e) this._moreInfo(e); return; }
     if (type === "toggle" && this._sw) { this._toggleSw(); return; }
     this.dispatchEvent(new CustomEvent("hass-action", { detail: { config: { entity: dflt, tap_action: typeof a === "string" ? { action: a } : a }, action: "tap" }, bubbles: true, composed: true }));
@@ -662,8 +690,12 @@ class ApplianceCardBase extends HTMLElement {
       if (!s) return "x";
       if (s.last_updated) return `${s.state}|${s.last_updated}`;
       const a = s.attributes || {};
-      return `${s.state}|${ATTRS.map((k) => (a[k] == null ? "" : String(a[k]))).join("|")}`;
-    }).join(";") + "|" + lang(hass) + "|" + numLoc(hass) + "|" + Math.floor(Date.now() / 30000);
+      // Sourced audio controls depend on typed capabilities, values and lists as well as state.
+      // Simulated / imported entities may not carry last_updated; retain type distinctions.
+      const audio = sourcedAudio(this._kind,this._config) && i===this._config.entity
+        ? JSON.stringify([a.supported_features,a.volume_level,a.is_volume_muted,a.source_list,a.sound_mode_list,a.media_artist,a.entity_picture,a.entity_picture_local]) : "";
+      return `${s.state}|${ATTRS.map((k) => (a[k] == null ? "" : String(a[k]))).join("|")}|${audio}`;
+    }).join(";") + "|" + lang(hass) + "|" + numLoc(hass) + "|" + Math.floor(Date.now() / 30000) + (this._kind==="av_receiver" && mzModel(this._config) ? "|"+JSON.stringify(mzEntity(hass,this._cfgIn)?.attributes||{}) : "");
     if (!force && key === this._lastKey) return;
     this._lastKey = key;
     this._render(this._compute());
@@ -858,9 +890,12 @@ class ApplianceCardBase extends HTMLElement {
   _spkCmd(key) {
     const hass = this._hass, id = this._config.entity, st = id && hass.states[id];
     if (!st) return;
+    if(this._kind==="av_receiver" && piAvModel(this._config))return;
+    if(this._kind==="av_receiver" && mzModel(this._config)){const plan=this._config.show_controls===false?null:mzCommand(hass,this._cfgIn,key);if(plan)hass.callService("media_player",plan[0],{entity_id:id,...plan[1]});return;}
     // pas de volume par défaut : 1 % pour un téléviseur (échelle 0-100 : Samsung, LG…), 5 % pour une enceinte ; volume_step le remplace
     const a = st.attributes || {}, sf = Number(a.supported_features), step = Number(this._config.volume_step) || (this._kind === "tv" ? 0.01 : 0.05);
     const call = (svc, data = {}) => hass.callService("media_player", svc, { entity_id: id, ...data });
+    if(sourcedAudio(this._kind,this._config)){const job=sourcedAudioAction(this._kind,this._config,hass,key);if(job)call(...job);return;}
     if (key === "power") call(["off", "standby"].includes(String(st.state).toLowerCase()) ? "turn_on" : "turn_off");
     else if (key === "play_pause") {
       // État de lecture : « playing » / « paused » si l'intégration les remonte. Beaucoup de téléviseurs (LG webOS, Samsung…) ne
