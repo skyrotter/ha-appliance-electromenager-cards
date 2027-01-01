@@ -171,7 +171,14 @@ const deviceFill = (rules, cfg, hass) => {
   }
   return { cfg: out, reg, dev: hass.devices, miss: all.concat(kids).map((e) => e.entity_id).filter((i) => !S[i]) };
 };
-const deviceRules = (kind) => {
+const deviceRules = (kind,c) => {
+  if(kind==="printer"&&epsonOfficeModel(c)){
+    return {
+      entity:"ipp.sensor:printer|printer_state|state;sensor:printer_status|printer_state",
+      counter:"ipp.sensor:pages_completed;sensor:page_counter|total_pages|pages_completed",
+      ...Object.fromEntries(["black","cyan","magenta","yellow"].map(k=>["ink_"+k,"ipp.sensor:"+k+"_ink|"+k+"_ink_remaining|"+k+"_level;sensor:"+k+"_ink_remaining|ink_"+k+"!photo|matte|light|low|empty|waste|maintenance|drum"]))
+    };
+  }
   const own = DV_KINDS[kind] || {};
   return { ...Object.fromEntries(DEF[kind].fields.filter((f) => DV_COMMON[f]).map((f) => [f, DV_COMMON[f]])), ...own };
 };

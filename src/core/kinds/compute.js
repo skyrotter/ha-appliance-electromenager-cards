@@ -122,6 +122,7 @@ ApplianceCardBase.prototype._compute = function () {
     if (t.length) m.tempVal = Math.max(...t);
   }
 
+  if(kind==="printer"&&epsonOfficeModel(c)) return epsonOfficeCompute(hass,c,m);
   const ref = main || sw;
   const mainIds = ["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1", "zone_2", "zone_3", "zone_4", "zone_5", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5"].map((k) => c[k]).filter(Boolean)
     .concat(kind === "air_fryer" ? basketList(c).map((b) => b.entity) : [])
