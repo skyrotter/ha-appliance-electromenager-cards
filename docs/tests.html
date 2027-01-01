@@ -903,6 +903,33 @@ const lgSome=(list,full)=>full||/[?&]all\b/.test(location.search)?list:list.filt
   {const go=make('ac-split',{entity:s,model:'lg_dualcool_ai'}),no=make('ac-split',{entity:s,model:'lg_dualcool_ai',animations:false}),n=(k,st)=>k.feed({[s]:[st,{...base,swing_mode:'on'}]}).getAnimations().filter(a=>a.animationName&&a.effect.target.closest('svg')&&getComputedStyle(a.effect.target).animationPlayState==='running'&&getComputedStyle(a.effect.target).opacity!=='0').length;ok('ac-split LG: moves while working, still when off or with animations: false',n(go,'cool')>0&&n(go,'off')===0&&n(no,'cool')===0,[n(go,'cool'),n(go,'off'),n(no,'cool')].join());go.el.remove();no.el.remove();}
   {const f=JSON.stringify(customElements.get('appliance-ac-split-card').getConfigForm().schema);ok('ac-split editor: the LG models, lamps and notification',AIR.every(m=>f.includes('"lg_'+m+'"'))&&f.includes('"lamps"')&&f.includes('"notification"'));}
  }
+ // Panasonic exact VIERA fronts, mounts and guarded real-state controls.
+ {
+  const e='media_player.viera_tv',sc='switch.viera_panel',rem='remote.viera';
+  const expected={"panasonic_tx48jz980e":[1069,622,"black",["feet","feet_narrow","wall"]],"panasonic_tx55fz802b":[1228,713,"black",["stand","wall"]],"panasonic_tx65gz1000e":[1449,837,"black",["stand","wall"]],"panasonic_tx65hz1500b":[1449,874,"black",["stand","wall"]],"panasonic_tx40dx700b":[895,514,"silver",["feet","wall"]],"panasonic_tx50dx700b":[1115,647,"silver",["feet","feet_narrow","wall"]],"panasonic_tx58dx700b":[1290,753,"silver",["feet","feet_narrow","wall"]],"panasonic_tx55cx680b":[1242,719,"black",["stand","wall"]],"panasonic_txp50gt60e":[1170,697,"black",["stand","wall"]],"panasonic_tx65exw784":[1457,841,"silver",["stand","wall"]],"panasonic_tx58dx800e":[1290,753,"silver",["stand","wall"]],"panasonic_tx58ax802b":[1306,779,"black",["stand","wall"]]};
+  const form=JSON.stringify(customElements.get('appliance-tv-card').getConfigForm().schema);
+  for(const [model,[w,h,finish,mounts]] of Object.entries(expected)){
+   ok('Panasonic editor '+model,form.includes(JSON.stringify(model)));
+   for(const layout of ['','compact'])for(const mount of [...mounts,'other']){
+    const k=make('tv',{entity:e,model,finish:'unsupported',style:mount,layout,screen_switch:sc,show_controls:true});k.el.style.cssText='display:block;width:'+(layout?220:460)+'px';
+    for(const state of ['off','standby','on','idle','playing','paused','buffering','unknown','unavailable']){
+     const r=k.feed({[e]:state,[sc]:'on'}),v=r.querySelector('.panasonic-tv.view-front.f-'+finish+'.mount-'+(mount==='other'?mounts[0]:mount)),m=v?.getScreenCTM(),b=v?.getBoundingClientRect(),svg=r.querySelector('svg')?.getBoundingClientRect();
+     ok('Panasonic front '+model+' '+layout+' '+mount+' '+state,!!m&&m.b===0&&m.c===0&&v.dataset.oemSize===w+'x'+h&&b.width>0&&b.left>=svg.left-1&&b.right<=svg.right+1&&b.top>=svg.top-1&&b.bottom<=svg.bottom+1&&r.querySelector('#wrap').classList.contains('panasonic-scene-'+(state==='unknown'?'unavailable':state)));
+    }
+    k.el.remove();
+   }
+  }
+  const a=make('tv',{entity:e,model:'panasonic_tx48jz980e',style:'feet_narrow',show_controls:true,screen_switch:sc,screen:'source',entity_remote:rem,show_navigation:true});
+  const r=(s,x={},on='on',rp='panasonic_viera')=>a.feed({[e]:[s,x],[sc]:on,[rem]:'on'},{[rem]:{platform:rp}}),moves=el=>[...el.querySelectorAll('.panasonic-tv *')].map(n=>getComputedStyle(n).animationName).filter(n=>n!=='none').join(),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  ok('Panasonic no playback inferred from app/source',!moves(r('on',{app_name:'Netflix'}))&&!moves(r('paused'))&&moves(r('playing'))===(reduced?'':'panasonic-tv-flow')&&moves(r('buffering'))===(reduced?'':'panasonic-tv-turn'));
+  const controls=el=>[...el.querySelectorAll('button[data-sp]')].map(x=>x.dataset.sp),sf=1|128|256|16384|4|8|2048;
+  ok('Panasonic reported supported features only',!controls(r('on')).length&&!controls(r('on',{source:'HDMI 1',supported_features:sf})).includes('play_pause')&&controls(r('playing',{supported_features:1})).includes('play_pause')&&!controls(r('playing',{supported_features:16384})).includes('play_pause'));
+  ok('Panasonic typed volume guard',!controls(r('on',{supported_features:4,volume_level:'0.5'})).includes('vol_up')&&controls(r('on',{supported_features:4,volume_level:.5})).includes('vol_up'));
+  ok('Panasonic explicit native remote',!!r('on',{},'on','panasonic_viera').querySelector('.tv-nav')&&a.el._tvWay()?.map.ok==='enter'&&!r('on',{},'on','roku').querySelector('.tv-nav'));
+  ok('Panasonic screen switch hides actual source',!!r('playing',{source:'HDMI 1'}).querySelector('.tv-src')&&!r('playing',{source:'HDMI 1'},'off').querySelector('.tv-src'));
+  ok('Panasonic tracks not channels',!controls(r('playing',{supported_features:16|32})).some(x=>x==='ch_up'||x==='ch_down'));
+  a.el.remove();
+ }
  // televisions: every state of webostv, lg_netcast, lg_tv_rs232 and lg_infrared, the "Screen" switch of webostv, and idle, buffering, standby of the cast integration
  {const TV=['oled_g','oled_w6','oled_m5','oled_c','oled_c42','oled_c6e','oled_b','oled_b6e','oled_b4','oled_b2','oled_c1','oled_t','pose','mrgb','qned93','qned85','qned87','qned81','nano81','nu80','nu80_43','ur78','lx7','stanbyme','stanbyme2','lq63','lb65','lr60'],s='media_player.tv',b={volume_level:.24,is_volume_muted:false,source:'HDMI 1',source_list:['HDMI 1','HDMI 2'],sound_output:'tv_speaker',supported_features:24509};
   const c=[['off',{[s]:['off',{supported_features:24509}]}],...['on','idle','playing','paused','buffering','standby','unknown','unavailable'].map(x=>[x,{[s]:[x,['on','idle','playing','paused','buffering'].includes(x)?b:{}]}])],on=(l,a,more={})=>c.push([l,{[s]:['playing',{...b,...a}],...more}]);

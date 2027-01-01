@@ -90,3 +90,19 @@
 .tv-nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; max-width: 300px; margin: 2px auto 0; }
 .k-tv .tv-nav button { min-height: 42px; color: var(--primary-text-color); } .k-tv .tv-nav ha-icon { --mdc-icon-size: 24px; }
 .tv-nav .n-up { grid-column: 2; } .tv-nav .n-left { grid-column: 1; } .k-tv .tv-nav .n-ok { font-weight: 700; font-size: 14px; background: color-mix(in srgb, var(--c) 30%, transparent); }
+
+/* Panasonic front: only an actual media_player state starts its display animation. */
+.panasonic-tv-play,.panasonic-tv-pause,.panasonic-tv-buffer,.panasonic-tv-mute { opacity: 0; }
+.panasonic-scene-playing .panasonic-tv-play,.panasonic-scene-paused .panasonic-tv-pause,
+.panasonic-scene-buffering .panasonic-tv-buffer,.panasonic-muted:not(.panasonic-scene-dark) .panasonic-tv-mute { opacity: 1; }
+.k-tv.panasonic-scene-dark .tv-content,.k-tv.panasonic-scene-dark .tv-ambi { opacity: 0 !important; }
+.k-tv.panasonic-tv-active.tv-big .illus { aspect-ratio: 120 / 125; }
+.k-tv.panasonic-tv-active:not(.panasonic-scene-playing) .tv-ambi .tv-am,
+.k-tv.panasonic-tv-active:not(.panasonic-scene-playing) .tv-src :is(ha-icon,img),
+.k-tv.panasonic-tv-active .tv-src,.k-tv.panasonic-tv-active .tv-boot .tv-content { animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+ .panasonic-scene-playing:not(.no-anim) .panasonic-tv-track { animation: panasonic-tv-flow 2s linear infinite; }
+ .panasonic-scene-buffering:not(.no-anim) .panasonic-tv-buffer { animation: panasonic-tv-turn 1.05s linear infinite; transform-origin: center; transform-box: fill-box; }
+}
+@keyframes panasonic-tv-flow { to { stroke-dashoffset: -58; } }
+@keyframes panasonic-tv-turn { to { transform: rotate(1turn); } }
