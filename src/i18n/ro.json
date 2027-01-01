@@ -1612,6 +1612,7 @@
     "lcd_color": "Culoarea ecranului",
     "tap_action": "Acțiune la atingere",
     "hold_action": "Acțiune la apăsare lungă",
+    "title_tap_action": "Acțiune la atingere (nume și stare)",
     "header": "Antet (name / icon / both)",
     "minimal": "Minimal (doar cadranul)",
     "big_value": "Large value (target / current)",

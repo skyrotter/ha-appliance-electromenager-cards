@@ -1557,6 +1557,7 @@
     "lcd_color": "Cor da tela",
     "tap_action": "Ação ao tocar",
     "hold_action": "Ação ao manter pressionado",
+    "title_tap_action": "Ação ao tocar (nome e estado)",
     "header": "Cabeçalho (nome / ícone / ambos)",
     "minimal": "Mínimo (apenas mostrador)",
     "big_value": "Valor grande (desejado / atual)",

@@ -1612,6 +1612,7 @@
     "lcd_color": "Skjermfarge",
     "tap_action": "Trykkhandling",
     "hold_action": "Holdhandling",
+    "title_tap_action": "Trykkhandling (navn og status)",
     "header": "Topptekst (name / icon / both)",
     "minimal": "Minimal (kun skive)",
     "big_value": "Large value (target / current)",
