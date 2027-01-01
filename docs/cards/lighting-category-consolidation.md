@@ -25,3 +25,5 @@ Native model rendering follows the real mapped Home Assistant entity: availabili
 The preview uses synthetic Home Assistant reports in Chromium; no hardware or production installation was accessed.
 
 The original [Shelly guide](../lighting-history/PR-1176/shelly-lighting.md) and [SONOFF guide](../lighting-history/PR-1182/sonoff-lighting.md) are also stored byte-for-byte for historical provenance (their original relative links reflect the donor trees). The original compiled static test files remain runnable, and [the exact SONOFF localized unknown labels](../lighting-history/unknown-localization-exact.json) are retained in all twenty source locales. Reported unknown is distinguishable from unavailable without enabling stale controls or glow.
+
+[Historical mixed SONOFF #1182 documentation](../donor-archive/1182/README.md) preserves the complete original 221-profile catalogue as exact donor provenance, not as the active lighting-only selector list.
