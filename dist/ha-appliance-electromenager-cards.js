@@ -2492,7 +2492,85 @@ const phnPad = (cx, cy, rx, ry, h) => `
 <ellipse class="phn-ring" cx="${cx}" cy="${cy}" rx="${rx - 3.5}" ry="${ry - 1.6}" fill="none" stroke-width="1.8"/>
 <circle class="phn-ring" cx="${cx + rx * .55}" cy="${cy + ry * .84 + h * .5}" r="1.1" fill="#38a8ff" stroke-width="0"/>
 <path d="${PHN_APPLE}" fill="#fff" opacity=".55" transform="translate(${cx - 2.6} ${cy + ry + h * .5 - 2.9}) scale(.22)"/>`;
+// Apple Support model identification (108044) + respective technical specification IDs.
+// Exact marketed finishes, proportional body size, approximate visible frame swatches only.
+const IPH_FRAME = {
+  midnight:"#30343e", starlight:"#d9d3c5", red:"#a71830", blue:"#476782", pink:"#ead0d5", green:"#4b6450",
+  graphite:"#4f5054", gold:"#d5bd89", silver:"#d4d9dd", sierra_blue:"#8ca8bf", alpine_green:"#53665e",
+  purple:"#c9b9d7", yellow:"#eacb63", space_black:"#3d3c40", deep_purple:"#62576d",
+  black:"#34363a", white:"#e0e0dd", light_blue:"#bfced7", light_green:"#c8d9c9", light_yellow:"#e7dfad", light_pink:"#e5bdc8",
+  black_titanium:"#45464a", white_titanium:"#d5d6d3", blue_titanium:"#536076", natural_titanium:"#b1a69a", desert_titanium:"#bb967e",
+  teal:"#457f84", ultramarine:"#5a6cab", mist_blue:"#b7cbd7", sage:"#9ea992", lavender:"#c8b9db", cosmic_orange:"#d06e37",
+  deep_blue:"#36465f", space_black_air:"#38383b", cloud_white:"#dcdbd9", light_gold:"#d5c7a7", sky_blue:"#b8d0e0", soft_pink:"#ebd5dd",
+};
+const IPH_FINISH_NAME = {red:"(PRODUCT)RED",light_blue:"Blue",light_green:"Green",light_yellow:"Yellow",light_pink:"Pink",space_black_air:"Space Black"};
+// key, name, W/H (mm), front cutout, action button, camera control, material, source ID, finishes.
+const IPH_FAMILIES = [
+  ["13_mini","13 mini",64.2,131.5,"notch",false,false,"aluminium",111873,"red starlight midnight blue pink green"],
+  ["13","13",71.5,146.7,"notch",false,false,"aluminium",111872,"red starlight midnight blue pink green"],
+  ["13_pro","13 Pro",71.5,146.7,"notch",false,false,"steel",111871,"graphite gold silver sierra_blue alpine_green"],
+  ["13_pro_max","13 Pro Max",78.1,160.8,"notch",false,false,"steel",111870,"graphite gold silver sierra_blue alpine_green"],
+  ["14","14",71.5,146.7,"notch",false,false,"aluminium",111850,"midnight starlight red blue purple yellow"],
+  ["14_plus","14 Plus",78.1,160.8,"notch",false,false,"aluminium",111854,"midnight starlight red blue purple yellow"],
+  ["14_pro","14 Pro",71.5,147.5,"island",false,false,"steel",111849,"silver gold space_black deep_purple"],
+  ["14_pro_max","14 Pro Max",77.6,160.7,"island",false,false,"steel",111846,"silver gold space_black deep_purple"],
+  ["15","15",71.6,147.6,"island",false,false,"aluminium",111831,"black light_blue light_green light_yellow light_pink"],
+  ["15_plus","15 Plus",77.8,160.9,"island",false,false,"aluminium",111830,"black light_blue light_green light_yellow light_pink"],
+  ["15_pro","15 Pro",70.6,146.6,"island",true,false,"titanium",111829,"black_titanium white_titanium blue_titanium natural_titanium"],
+  ["15_pro_max","15 Pro Max",76.7,159.9,"island",true,false,"titanium",111828,"black_titanium white_titanium blue_titanium natural_titanium"],
+  ["16","16",71.6,147.6,"island",true,true,"aluminium",121029,"black white pink teal ultramarine"],
+  ["16_plus","16 Plus",77.8,160.9,"island",true,true,"aluminium",121030,"black white pink teal ultramarine"],
+  ["16_pro","16 Pro",71.5,149.6,"island",true,true,"titanium",121031,"black_titanium white_titanium natural_titanium desert_titanium"],
+  ["16_pro_max","16 Pro Max",77.6,163,"island",true,true,"titanium",121032,"black_titanium white_titanium natural_titanium desert_titanium"],
+  ["16e","16e",71.5,146.7,"notch",true,false,"aluminium",122208,"black white"],
+  ["17","17",71.5,149.6,"island",true,true,"aluminium",125089,"black white mist_blue sage lavender"],
+  ["17_pro","17 Pro",71.9,150,"island",true,true,"aluminium",125090,"silver cosmic_orange deep_blue"],
+  ["17_pro_max","17 Pro Max",78,163.4,"island",true,true,"aluminium",125091,"silver cosmic_orange deep_blue"],
+  ["air","Air",74.7,156.2,"island",true,true,"titanium",125092,"space_black_air cloud_white light_gold sky_blue"],
+  ["17e","17e",71.5,146.7,"notch",true,false,"aluminium",126470,"black white soft_pink"],
+];
+const IPH_MODELS = Object.fromEntries(IPH_FAMILIES.flatMap(([key,name,w,h,cut,action,camera,material,spec,colors]) =>
+  colors.split(" ").map(finish => ["iphone_"+key+"_"+finish, {name:"iPhone "+name, w,h,cut,action,camera,material,spec,finish,color:IPH_FRAME[finish],
+    label:"iPhone "+name+" — "+(IPH_FINISH_NAME[finish] || finish.replace(/_/g," ").replace(/\b\w/g,c=>c.toUpperCase()))}])));
+const iphModel = c => Object.prototype.hasOwnProperty.call(IPH_MODELS, c?.model) ? IPH_MODELS[c.model] : null;
+const iphBattery = st => {
+  const raw=String(st?.state ?? "").trim(), unit=st?.attributes?.unit_of_measurement;
+  return /^(?:\d+(?:\.\d+)?|\.\d+)$/.test(raw) && (unit==null || unit==="%") && Number(raw)<=100 ? Number(raw) : null;
+};
+const iphState = (main, entity) => {
+  if (!main) return "unavailable";
+  if (!/^(sensor|input_select|select)\./.test(String(entity))) return "unknown";
+  const bs = String(main.state).trim().toLowerCase().replace(/[_-]+/g," ");
+  return bs==="charging"?"charging":bs==="full"?"charged":bs==="not charging"?"idle":bs==="unavailable"?"unavailable":"unknown";
+};
+// Straight-on physical front with diagram overlay (not a claim that the real display is illuminated).
+// The device does not report its physical screen state, charger hardware, lock state or accessories.
+const iphFront = p => {
+  const w=p.w*.69,h=p.h*.69,x=60-w/2,y=70-h/2, r=w*.147;
+  const border=p.cut==="notch"?2.7:(p.spec>=121029?1.85:2.25), sx=x+border, sy=y+border, sw=w-2*border, sh=h-2*border;
+  const notch=p.cut==="notch" ? `<path d="M${60-sw*.25} ${sy}h${sw*.5}v2.6q0 2 -2 2h-${sw*.5-4}q-2 0 -2 -2z" fill="#08090b"/><path d="M57.3 ${sy+1.1}h5.4" stroke="#34383c" stroke-width=".6"/><circle cx="67.2" cy="${sy+2.4}" r=".9" fill="#293747"/>`
+    : `<rect x="${60-sw*.19}" y="${sy+1.8}" width="${sw*.38}" height="4.3" rx="2.15" fill="#050608"/><circle cx="65.4" cy="${sy+3.95}" r=".82" fill="#293747"/>`;
+  const side=(xx,yy,hh)=>`<rect x="${xx}" y="${y+h*yy}" width="1.05" height="${h*hh}" rx=".44" fill="${p.color}"/>`;
+  return `<defs><linearGradient id="ID-iph-frame" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${p.color}"/><stop offset=".10" stop-color="#fff" stop-opacity=".65"/><stop offset=".24" stop-color="${p.color}"/><stop offset=".85" stop-color="${p.color}"/><stop offset="1" stop-color="#171a1d"/></linearGradient><linearGradient id="ID-iph-glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#202932"/><stop offset=".38" stop-color="#11181e"/><stop offset="1" stop-color="#040609"/></linearGradient></defs>
+  <g class="iph-native" data-finish="${p.finish}" data-body-width="${p.w}" data-body-height="${p.h}" data-cutout="${p.cut}">
+    ${side(x-.65,.18,p.action ? .045 : .037)}${side(x-.65,.265,.067)}${side(x-.65,.345,.067)}${side(x+w-.4,.25,.115)}${p.camera?side(x+w-.15,.68,.085):""}
+    <rect class="iph-body" x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="url(#ID-iph-frame)" stroke="${p.color}" stroke-width=".7"/>
+    <rect x="${x+.72}" y="${y+.72}" width="${w-1.44}" height="${h-1.44}" rx="${r-.72}" fill="#07090b"/>
+    <rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="${Math.max(3,r-border)}" fill="url(#ID-iph-glass)"/>
+    ${notch}
+    <g class="iph-telemetry">
+      <rect x="43" y="61" width="32" height="14" rx="3" fill="none" stroke="#afbeca" stroke-width="1.3"/>
+      <rect x="76" y="65.5" width="2.5" height="5" rx="1" fill="#afbeca"/>
+      <rect class="iph-meter" x="45" y="63" width="0" height="10" rx="1.6" fill="#43c07a"/>
+      <path class="iph-charge" d="M61 45l-5 8h4l-1 5 6-9h-4z" fill="#65e8a0"/>
+      <text class="iph-pct" x="60" y="88" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="600" fill="#e8eef3">—</text>
+    </g>
+    <rect x="50" y="${y+h-5}" width="20" height="1.3" rx=".65" fill="#81909c" opacity=".5"/>
+  </g>`;
+};
+
 SVG.phone_charger = (c) => {
+  const native = iphModel(c); if (native) return iphFront(native);
   const model = c && ["ipad", "apple_watch"].includes(c.model) ? c.model : "iphone";
   const defs = `<defs>${DEFS}${PHN_DEFS}</defs>`;
   if (model === "ipad") return `${defs}
@@ -7487,6 +7565,8 @@ const dvIds = (c) => (c ? [].concat(c.device) : []).filter((i) => typeof i === "
 // { cfg: config with the options found, reg, dev: registries read, miss: entities that had no state yet }
 const deviceFill = (rules, cfg, hass) => {
   const ids = dvIds(cfg), reg = hass && hass.entities;
+  // Exact handset display: only same-device non-Watch Companion telemetry; ambiguity stays manual.
+  if (iphModel(cfg)) rules = ids.length === 1 ? {entity:"mobile_app.sensor:battery_state!watch+one",battery_level:"mobile_app.sensor:battery_level!watch+one"} : {};
   if (!rules || !ids.length) return { cfg };
   if (!reg) return { cfg, wait: true };
   const S = hass.states || {}, D = hass.devices || {}, rank = (e) => ids.indexOf(e.device_id);
@@ -7787,7 +7867,7 @@ class ApplianceCardBase extends HTMLElement {
       if (this._hass && this._config) this._update(true);
     }, { once: true });
     // multiprise : les prises commandées (outlets) suffisent, sans entité globale (ex. Lidl TS011F, un switch par prise)
-    if (!dvIds(config).length && !["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5"].some((f) => config[f]) && !(Array.isArray(config.outlets) && config.outlets.some((i) => typeof i === "string" && i)) && !basketList(config).length) {
+    if (!(this.constructor.kind === "phone_charger" && iphModel(config) && config.battery_level) && !dvIds(config).length && !["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5"].some((f) => config[f]) && !(Array.isArray(config.outlets) && config.outlets.some((i) => typeof i === "string" && i)) && !basketList(config).length) {
       throw new Error(tr(undefined, "err_need_entity"));
     }
     this._clearConfirmation();
@@ -7954,6 +8034,7 @@ class ApplianceCardBase extends HTMLElement {
     if (!this.shadowRoot) this.attachShadow({ mode: "open" });
     const id = `ac${++SEQ}`;
     this._lg = lgOf(this._kind, this._config); this._lgWaits = !!this._lg && !lgArt(); // LG drawings are in a file of their own (kinds/lg.js)
+    const viewBox = this._kind === "phone_charger" && iphModel(this._config) ? "28 8 64 124" : "0 0 120 140";
     const svg = (this._lgWaits ? lgWait(this._kind, this._lg[0], this._config) : SVG[this._kind](this._config)).replace(/ID-/g, `${id}-`);
     const useAdopted = Boolean(STYLE_SHEET && "adoptedStyleSheets" in this.shadowRoot);
     if (useAdopted) {
@@ -7964,7 +8045,7 @@ class ApplianceCardBase extends HTMLElement {
       <ha-card>
         <div class="wrap" id="wrap">
           <div class="top">
-            <div class="illus"><svg viewBox="0 0 120 140" aria-hidden="true">${svg}</svg></div>
+            <div class="illus"><svg viewBox="${viewBox}" aria-hidden="true">${svg}</svg></div>
             <div class="right-col" id="right-col">
               <div class="head">
                 <div class="info" id="info"></div>
@@ -8770,6 +8851,14 @@ ApplianceCardBase.prototype._compute = function () {
     lampE: S(c.lamp_hours), picMode: S(c.picture_mode), tank: S(c.tank_full), fanSpeed: S(c.fan_speed), targetHum: S(c.target_humidity), cleanW: S(c.clean_water), dirtyW: S(c.dirty_water), pm25: S(c.pm25), filterE: S(c.filter),
     status: "idle", phase: null, alerts: [],
   };
+  // Exact phone models use reported Companion app battery entities, never watts as proxy.
+  if (kind === "phone_charger" && iphModel(c)) {
+    m.status = iphState(main, c.entity);
+    m.batt = iphBattery(S(c.battery_level));
+    m.watts = m.wGrid = m.wSolar = null;
+    m.energy = m.energyS = m.cost = null;
+    return m;
+  }
   if (main && ["water_heater", "climate"].includes(domainOf(c.entity))) {
     if (!m.temp && main.attributes.current_temperature != null) m.tempVal = main.attributes.current_temperature;
     if (!m.target && main.attributes.temperature != null) m.targetVal = main.attributes.temperature;
@@ -10397,7 +10486,12 @@ ApplianceCardBase.prototype._render = function (m) {
       g.classList.toggle("on", on && (outs.length ? !!outs[i] : plug));
     });
   }
-  if (kind === "phone_charger") {
+  if (kind === "phone_charger" && iphModel(c)) {
+    const meter = this.shadowRoot.querySelector(".iph-meter"), pct = this.shadowRoot.querySelector(".iph-pct");
+    meter.setAttribute("width", m.batt == null ? "0" : String(28*m.batt/100));
+    meter.setAttribute("fill", m.batt != null && m.batt <= 20 ? "#ef6b67" : "#43c07a");
+    pct.textContent = m.batt == null ? "—" : fmtNum(hass,m.batt,0,0,c.battery_level)+" %";
+  } else if (kind === "phone_charger") {
     const lv = m.batt != null ? Math.max(0, Math.min(100, m.batt)) : null;
     $("wrap").style.setProperty("--batt", String(lv != null ? Math.max(.04, lv / 100) : m.status === "charged" ? 1 : .6));
     $("wrap").classList.toggle("seq", m.status === "charging" && lv == null);
@@ -10679,7 +10773,7 @@ ApplianceCardBase.prototype._render = function (m) {
   if (lg) this._lgDraw(m, sr, $("wrap"));
 
   // name + status
-  const name = c.name || tr(hass, kind === "monitor" && mnCount(c) > 1 ? "monitors" : kind === "desktop_pc" && pcStyle(c) === "tower" ? "pc_tower" : kind === "switch2" && isSwitch1(c) ? (isSwitchOled(c) ? "switch_oled" : "switch1") : kind === "ps5" && isPs4(c) ? "ps4" : kind === "xbox_one" && xsModel(c) ? (isSeriesX(c) ? "xbox_series_x" : "xbox_series_s") : kind);
+  const name = c.name || (kind === "phone_charger" && iphModel(c)?.label) || tr(hass, kind === "monitor" && mnCount(c) > 1 ? "monitors" : kind === "desktop_pc" && pcStyle(c) === "tower" ? "pc_tower" : kind === "switch2" && isSwitch1(c) ? (isSwitchOled(c) ? "switch_oled" : "switch1") : kind === "ps5" && isPs4(c) ? "ps4" : kind === "xbox_one" && xsModel(c) ? (isSeriesX(c) ? "xbox_series_x" : "xbox_series_s") : kind);
   let statusTxt = m.phase ? tr(hass, `ph_${m.phase}`) : tr(hass, m.status);
   if (kind === "monitor" && m.status === "screen_on") statusTxt = tr(hass, mnCount(c) > 1 ? "monitors_on" : "monitor_on");
   if (m.main && ["sensor", "input_select", "select"].includes(domainOf(c.entity)) &&
@@ -10789,7 +10883,7 @@ ApplianceCardBase.prototype._render = function (m) {
       ${under}`;
   }
 
-  const swId = c.switch || (kind === "dehumidifier" && domainOf(c.entity) === "humidifier" ? c.entity : null)
+  const swId = (kind === "phone_charger" && iphModel(c)) ? null : c.switch || (kind === "dehumidifier" && domainOf(c.entity) === "humidifier" ? c.entity : null)
     || (kind === "garland" && domainOf(c.entity) === "light" ? c.entity : null);
   this._sw = null;
   // multiprise sans switch global : le bouton marche / arrêt pilote toutes les prises (une allumée → tout couper, sinon tout allumer)
@@ -12058,7 +12152,7 @@ function buildForm(kind) {
               { value: "glow", label: tr(null, "ind_glow") }, { value: "flow", label: tr(null, "ind_flow") }] } } },
           ] : []),
           ...(kind === "phone_charger" ? [{ name: "always_on_screen", selector: { boolean: {} }, default: true }] : []),
-          ...(kind === "phone_charger" ? [{ name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: "iPhone / " + tr(null, "printer_drawing") }, { value: "ipad", label: "iPad" }, { value: "apple_watch", label: "Apple Watch" }] } } }] : []),
+          ...(kind === "phone_charger" ? [{ name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: "iPhone / " + tr(null, "printer_drawing") }, { value: "ipad", label: "iPad" }, { value: "apple_watch", label: "Apple Watch" }, ...Object.entries(IPH_MODELS).map(([value,p])=>({value,label:p.label}))] } } }] : []),
           ...(["phone_charger", "piano"].includes(kind) ? [
             { name: "standby_threshold", selector: { number: { min: 0, max: 10, step: 0.1, mode: "box", unit_of_measurement: "W" } } },
           ] : []),
@@ -14092,6 +14186,20 @@ fill: var(--ac-alert, #ff3b30) !important;
 .k-phone_charger.aod .phn-aod { opacity: .85; }
 .phn-aico { transition: opacity .3s; }
 @keyframes phn-seq { from { transform: scaleX(.05); } to { transform: scaleX(1); } }
+.k-phone_charger:has(.iph-native) .name { white-space: normal; overflow-wrap: anywhere; overflow: visible; text-overflow: clip; }
+.k-phone_charger:has(.iph-native) .illus { width: min(calc(108px * var(--illus-scale,1)),calc(100% - 8px)); aspect-ratio: 64 / 124; }
+@container (max-width: 280px) {
+.k-phone_charger:has(.iph-native) .illus { width: min(calc(76px * var(--illus-scale,1)),calc(100% - 8px)); }
+.k-phone_charger:has(.iph-native) .stats { grid-template-columns: minmax(0,1fr); }
+}
+.iph-meter { transition: width .4s ease, fill .3s ease; }
+.iph-charge { opacity: 0; }
+.k-phone_charger.st-charging .iph-charge { opacity: 1; animation: ac-pulse 1.2s ease-in-out infinite; }
+.k-phone_charger.st-charged .iph-telemetry > rect:first-child { stroke: #43c07a; }
+.k-phone_charger.st-idle .iph-telemetry > rect:first-child { stroke: #afbeca; }
+.k-phone_charger.st-unknown .iph-telemetry > rect:first-child,.k-phone_charger.st-unavailable .iph-telemetry > rect:first-child { stroke-dasharray: 2 2; stroke: #8d969d; }
+.no-anim .iph-meter { transition: none!important; }
+@media (prefers-reduced-motion: reduce) { .iph-charge { animation: none!important; } .iph-meter { transition: none!important; } }
 .pn-scr { fill: #10161c; transition: fill .3s; }
 .k-piano.st-powered .pn-scr { fill: #1aa3ff; filter: drop-shadow(0 0 2px #1aa3ff); }
 .pn-led { fill: #3a414b; }

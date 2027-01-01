@@ -55,6 +55,21 @@
 .k-phone_charger.aod .phn-aod { opacity: .85; }
 .phn-aico { transition: opacity .3s; }
 @keyframes phn-seq { from { transform: scaleX(.05); } to { transform: scaleX(1); } }
+/* Exact phone models: telemetry diagram, not a replica of the actual lock screen. */
+.k-phone_charger:has(.iph-native) .name { white-space: normal; overflow-wrap: anywhere; overflow: visible; text-overflow: clip; }
+.k-phone_charger:has(.iph-native) .illus { width: min(calc(108px * var(--illus-scale,1)),calc(100% - 8px)); aspect-ratio: 64 / 124; }
+@container (max-width: 280px) {
+  .k-phone_charger:has(.iph-native) .illus { width: min(calc(76px * var(--illus-scale,1)),calc(100% - 8px)); }
+  .k-phone_charger:has(.iph-native) .stats { grid-template-columns: minmax(0,1fr); }
+}
+.iph-meter { transition: width .4s ease, fill .3s ease; }
+.iph-charge { opacity: 0; }
+.k-phone_charger.st-charging .iph-charge { opacity: 1; animation: ac-pulse 1.2s ease-in-out infinite; }
+.k-phone_charger.st-charged .iph-telemetry > rect:first-child { stroke: #43c07a; }
+.k-phone_charger.st-idle .iph-telemetry > rect:first-child { stroke: #afbeca; }
+.k-phone_charger.st-unknown .iph-telemetry > rect:first-child,.k-phone_charger.st-unavailable .iph-telemetry > rect:first-child { stroke-dasharray: 2 2; stroke: #8d969d; }
+.no-anim .iph-meter { transition: none!important; }
+@media (prefers-reduced-motion: reduce) { .iph-charge { animation: none!important; } .iph-meter { transition: none!important; } }
 /* ---------- piano ---------- */
 .pn-scr { fill: #10161c; transition: fill .3s; }
 .k-piano.st-powered .pn-scr { fill: #1aa3ff; filter: drop-shadow(0 0 2px #1aa3ff); }
