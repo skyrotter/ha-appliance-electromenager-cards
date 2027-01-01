@@ -138,3 +138,50 @@ With **Glances**: `sensor.<host>_cpu_usage`, `sensor.<host>_cpu_thermal_0_temper
 
 ## Exact HP Desktop Mini fronts
 [HP EliteDesk 800 G3/G4/G5/G6/G8 and verified ProDesk range: model evidence and measured-host configuration](hp-desktop-mini.md).
+
+## Exact Dell OptiPlex Micro fronts
+[Dell OptiPlex 3050/3060/3070/3080/3090/7000 Micro: verified front variants and true host reporting](dell-optiplex-micro.md).
+
+## Exact Lenovo ThinkCentre Tiny fronts
+
+Ten Lenovo model selections with independently verified front connector layouts and real manually mapped host telemetry. See [Lenovo ThinkCentre Tiny models](lenovo-thinkcentre-tiny.md).
+
+## Apple Mac mini and Mac Studio (explicit telemetry)
+
+![Mac mini and Mac Studio CPU telemetry animation](../apple-mac-native.gif)
+
+These sixteen model choices have original, front-on illustrations derived from the UK Apple support model-identification photographs. Hardware finishes and front controls/ports are sourced from Apple. Chip variants with identical exterior geometry intentionally share artwork: a chip name, RAM or storage capacity does not change the outside of the case. Existing `mac_mini` remains unchanged.
+
+| Model | Apple identifier | Finish | Model key |
+|---|---|---|---|
+| Mac mini Intel (2018) | Macmini8,1 | Space Grey | `apple_mini_intel_2018` |
+| Mac mini M1 (2020) | Macmini9,1 | Silver | `apple_mini_m1_2020` |
+| Mac mini M2 (2023) | Mac14,3 | Silver | `apple_mini_m2_2023` |
+| Mac mini M2 Pro (2023) | Mac14,12 | Silver | `apple_mini_m2_pro_2023` |
+| Mac mini M4 (2024) | Mac16,10 | Silver | `apple_mini_m4_2024` |
+| Mac mini M4 Pro (2024) | Mac16,11 | Silver | `apple_mini_m4_pro_2024` |
+| Mac mini M6 (2026) | Mac18,5 | Silver | `apple_mini_m6_2026` |
+| Mac mini M5 Pro (2026) | Mac17,16 | Silver | `apple_mini_m5_pro_2026` |
+| Mac Studio M1 Max (2022) | Mac13,1 | Silver | `apple_studio_m1_max_2022` |
+| Mac Studio M1 Ultra (2022) | Mac13,2 | Silver | `apple_studio_m1_ultra_2022` |
+| Mac Studio M2 Max (2023) | Mac14,13 | Silver | `apple_studio_m2_max_2023` |
+| Mac Studio M2 Ultra (2023) | Mac14,14 | Silver | `apple_studio_m2_ultra_2023` |
+| Mac Studio M4 Max (2025) | Mac16,9 | Silver | `apple_studio_m4_max_2025` |
+| Mac Studio M3 Ultra (2025) | Mac15,14 | Silver | `apple_studio_m3_ultra_2025` |
+| Mac Studio M5 Max (2026) | Mac17,14 | Silver | `apple_studio_m5_max_2026` |
+| Mac Studio M5 Ultra (2026) | Mac17,15 | Silver | `apple_studio_m5_ultra_2026` |
+
+Sources: Apple UK [Mac mini model identification](https://support.apple.com/en-gb/102852), [2018](https://support.apple.com/en-gb/111912), [M1](https://support.apple.com/en-gb/111894), [M2/M2 Pro](https://support.apple.com/en-gb/111837), [M4/M4 Pro](https://support.apple.com/en-gb/121555), [M6/M5 Pro](https://support.apple.com/en-gb/128108); [Mac Studio identification](https://support.apple.com/en-gb/102231), [2022](https://support.apple.com/en-gb/111900), [2023](https://support.apple.com/en-gb/111835), [2025](https://support.apple.com/en-gb/122211), [2026](https://support.apple.com/en-gb/128107). Older 2014 and earlier Intel hardware is excluded from this bounded set; current host telemetry agent/OS support was not established for those Macs.
+
+Home Assistant does not have a native model-specific Mac hardware integration. Install a compatible host monitor such as [Glances](https://nicolargo.github.io/glances/) on macOS and use the [HA Glances integration](https://www.home-assistant.io/integrations/glances/) for CPU utilisation, with temperature only if that host actually supplies a CPU temperature sensor. [Ping](https://www.home-assistant.io/integrations/ping/) can optionally supply a `binary_sensor` whose device class is `connectivity`. The optional power measurement must be a dedicated input-power entity from a separate meter or metering plug, not an estimated package power. These are manual, explicitly bound entities; no other PC model, discovered device, person, device tracker, switch or inferred presence is used as the source. No model-specific physical Mac has been tested; browser tests validate the entity contract.
+
+```yaml
+type: custom:appliance-mini-pc-card
+model: apple_mini_m4_2024
+entity_apple_cpu: sensor.mac_cpu_usage
+entity_apple_reachability: binary_sensor.mac_ping
+entity_apple_temp: sensor.mac_cpu_temperature # optional, only when genuinely measured
+entity_apple_power: sensor.mac_input_power # optional, measured W or kW
+```
+
+The horizontal CPU gauge shows valid 0–100% usage. A low/zero value gives a still bar, active utilisation (8% or above) gives a smooth pulse, and the configured `cpu_busy` threshold changes the gauge to amber. No pulse when the sensor is invalid or missing, when configured reachability is unknown/unreachable, or when animation or reduced-motion preference is disabled. A reachable Ping sensor reports only network reachability; it is not proof of physical power. Without Ping, valid host telemetry is labelled as telemetry available, not network reachable. The optional meter reading remains independent of network availability. The chassis, ports, and status LED are static; neither fan speed, physical LED, power, heat, storage activity nor remote start/shutdown is inferred. No new control/service call is provided. The existing generic Mac mini photo and behavior remain available for backwards compatibility.

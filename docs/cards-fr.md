@@ -154,6 +154,8 @@ entity_cartridge: binary_sensor.genie_cartridge
 entity_room_size: select.genie_room_size
 ```
 
+**Détecteur d'ouverture, modèles en image** : `model: interior_door` (porte intérieure blanche), `wooden_door` (porte en bois) ou `wooden_double_window` (fenêtre en bois à deux vantaux, mêmes options que `double_window`).
+
 **Détecteur d'ouverture de fenêtre à deux vantaux** : `custom:appliance-door-sensor-card` avec `model: double_window`. Un seul détecteur ouvre les deux vantaux ; avec un détecteur par vantail, `side: left` ou `side: right` dit lequel chacun surveille.
 
 ```yaml
