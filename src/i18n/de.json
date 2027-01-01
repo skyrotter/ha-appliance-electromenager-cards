@@ -3258,6 +3258,11 @@
     "f_show": "Anzeigen: {v}"
   },
   "irrigation": {
+    "program": "Programm",
+    "running": "Läuft",
+    "unknown": "Unbekannt",
+    "remaining": "Restzeit",
+    "queued": "In Warteschlange",
     "name": "Bewässerung",
     "idle": "Bereit",
     "watering": "Bewässert",

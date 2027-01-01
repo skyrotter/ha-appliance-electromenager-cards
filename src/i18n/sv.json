@@ -3364,6 +3364,11 @@
     "f_show": "Visa: {v}"
   },
   "irrigation": {
+    "program": "Program",
+    "running": "Pågår",
+    "unknown": "Okänd",
+    "remaining": "Kvar",
+    "queued": "I kö",
     "name": "Bevattning",
     "idle": "Inaktiv",
     "watering": "Bevattnar",

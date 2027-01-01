@@ -65,3 +65,7 @@ zones:
 ```
 
 [← All cards](../../README.md#the-cards)
+
+## RainMachine
+
+See the [RainMachine read-only model guide](rainmachine-irrigation-models.md) for native zone/program run-state front models, actual reported timers and limitations.

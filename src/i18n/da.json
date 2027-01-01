@@ -4207,6 +4207,11 @@
     "f_show": "Vis: {v}"
   },
   "irrigation": {
+    "program": "Program",
+    "running": "Kører",
+    "unknown": "Ukendt",
+    "remaining": "Tilbage",
+    "queued": "I kø",
     "name": "Vanding",
     "idle": "Hviler",
     "watering": "Vander",

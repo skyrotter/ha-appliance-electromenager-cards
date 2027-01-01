@@ -4165,6 +4165,11 @@
     "f_show": "Afișează: {v}"
   },
   "irrigation": {
+    "program": "Program",
+    "running": "Funcționează",
+    "unknown": "Necunoscut",
+    "remaining": "Rămas",
+    "queued": "În așteptare",
     "name": "Irigații",
     "idle": "Inactiv",
     "watering": "Udare",

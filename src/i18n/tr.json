@@ -3364,6 +3364,11 @@
     "f_show": "Göster: {v}"
   },
   "irrigation": {
+    "program": "Program",
+    "running": "Çalışıyor",
+    "unknown": "Bilinmiyor",
+    "remaining": "Kalan",
+    "queued": "Sırada",
     "name": "Sulama",
     "idle": "Boşta",
     "watering": "Suluyor",

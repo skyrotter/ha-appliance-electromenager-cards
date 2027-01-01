@@ -4054,6 +4054,11 @@
     "f_show": "Pokaż: {v}"
   },
   "irrigation": {
+    "program": "Program",
+    "running": "Pracuje",
+    "unknown": "Nieznany",
+    "remaining": "Pozostało",
+    "queued": "W kolejce",
     "name": "Nawadnianie",
     "idle": "Bezczynne",
     "watering": "Podlewanie",

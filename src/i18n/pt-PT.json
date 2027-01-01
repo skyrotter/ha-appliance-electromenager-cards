@@ -3336,6 +3336,11 @@
     "f_show": "Mostrar: {v}"
   },
   "irrigation": {
+    "program": "Programa",
+    "running": "Em funcionamento",
+    "unknown": "Desconhecido",
+    "remaining": "Restante",
+    "queued": "Em fila",
     "name": "Rega",
     "idle": "Inativo",
     "watering": "A regar",

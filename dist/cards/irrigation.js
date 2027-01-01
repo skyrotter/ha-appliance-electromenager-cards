@@ -7,7 +7,7 @@
   const TAG = 'appliance-irrigation-card';
   if ((window.__acHasReal||customElements.get.bind(customElements))(TAG)) return;
 
-  const T = {"en":{"name":"Irrigation","idle":"Idle","watering":"Watering","rain":"Rain","dry":"Dry","unavailable":"Unavailable","zones":"zones","stop":"Stop all","auto":"Auto","blocked":"Blocked: rain","on":"On","off":"Off","flow":"Flow","soil":"Soil moisture","today":"Today","next":"Next run","pressure":"Pressure","pump":"Well pump","power":"Power"},"cs":{"name":"Zavlažování","idle":"Nečinné","watering":"Zalévá","rain":"Déšť","dry":"Sucho","unavailable":"Nedostupné","zones":"zón","stop":"Zastavit vše","auto":"Auto","blocked":"Zablokováno: déšť","on":"Zapnuto","off":"Vypnuto","flow":"Průtok","soil":"Vlhkost půdy","today":"Dnes","next":"Další spuštění","pressure":"Tlak","pump":"Čerpadlo studny","power":"Výkon"},"da":{"name":"Vanding","idle":"Hviler","watering":"Vander","rain":"Regn","dry":"Tør","unavailable":"Utilgængelig","zones":"zoner","stop":"Stop alle","auto":"Auto","blocked":"Blokeret: regn","on":"Tændt","off":"Slukket","flow":"Flow","soil":"Jordfugtighed","today":"I dag","next":"Næste kørsel","pressure":"Tryk","pump":"Brøndpumpe","power":"Effekt"},"de":{"name":"Bewässerung","idle":"Bereit","watering":"Bewässert","rain":"Regen","dry":"Trocken","unavailable":"Nicht verfügbar","zones":"Zonen","stop":"Alle stoppen","auto":"Auto","blocked":"Gesperrt: Regen","on":"Ein","off":"Aus","flow":"Durchfluss","soil":"Bodenfeuchtigkeit","today":"Heute","next":"Nächster Lauf","pressure":"Druck","pump":"Brunnenpumpe","power":"Leistung"},"es":{"name":"Riego","idle":"Inactivo","watering":"Regando","rain":"Lluvia","dry":"Seco","unavailable":"No disponible","zones":"zonas","stop":"Parar todo","auto":"Auto","blocked":"Bloqueado: lluvia","on":"Encendida","off":"Apagada","flow":"Caudal","soil":"Humedad del suelo","today":"Hoy","next":"Próximo riego","pressure":"Presión","pump":"Bomba del pozo","power":"Potencia"},"fr":{"name":"Arrosage","idle":"Arrêt","watering":"Arrosage","rain":"Pluie","dry":"Sec","unavailable":"Indisponible","zones":"zones","stop":"Tout arrêter","auto":"Auto","blocked":"Bloqué : pluie","on":"Marche","off":"Arrêt","flow":"Débit","soil":"Humidité sol","today":"Aujourd'hui","next":"Prochain","pressure":"Pression","pump":"Pompe de puits","power":"Puissance"},"hu":{"name":"Öntözés","idle":"Tétlen","watering":"Öntözés folyamatban","rain":"Eső","dry":"Száraz","unavailable":"Nem elérhető","zones":"zóna","stop":"Mind leáll","auto":"Auto","blocked":"Tiltva: eső","on":"Be","off":"Ki","flow":"Átfolyás","soil":"Talajnedvesség","today":"Ma","next":"Következő indítás","pressure":"Nyomás","pump":"Kútszivattyú","power":"Teljesítmény"},"it":{"name":"Irrigazione","idle":"A riposo","watering":"Irrigazione in corso","rain":"Pioggia","dry":"Secco","unavailable":"Non disponibile","zones":"zone","stop":"Ferma tutto","auto":"Auto","blocked":"Bloccata: pioggia","on":"Acceso","off":"Spento","flow":"Portata","soil":"Umidità del terreno","today":"Oggi","next":"Prossima esecuzione","pressure":"Pressione","pump":"Pompa del pozzo","power":"Potenza"},"nb":{"name":"Vanning","idle":"Hvile","watering":"Vanner","rain":"Regn","dry":"Tørt","unavailable":"Utilgjengelig","zones":"soner","stop":"Stopp alle","auto":"Auto","blocked":"Blokkert: regn","on":"På","off":"Av","flow":"Gjennomstrømning","soil":"Jordfuktighet","today":"I dag","next":"Neste kjøring","pressure":"Trykk","pump":"Brønnpumpe","power":"Effekt"},"nl":{"name":"Beregening","idle":"Inactief","watering":"Sproeien","rain":"Regen","dry":"Droog","unavailable":"Niet beschikbaar","zones":"zones","stop":"Alles stoppen","auto":"Auto","blocked":"Geblokkeerd: regen","on":"Aan","off":"Uit","flow":"Debiet","soil":"Bodemvocht","today":"Vandaag","next":"Volgende beurt","pressure":"Druk","pump":"Putpomp","power":"Vermogen"},"pl":{"name":"Nawadnianie","idle":"Bezczynne","watering":"Podlewanie","rain":"Deszcz","dry":"Sucho","unavailable":"Niedostępne","zones":"strefy","stop":"Zatrzymaj wszystko","auto":"Auto","blocked":"Zablokowane: deszcz","on":"Włączone","off":"Wyłączone","flow":"Przepływ","soil":"Wilgotność gleby","today":"Dziś","next":"Następne uruchomienie","pressure":"Ciśnienie","pump":"Pompa studni","power":"Moc"},"pt-BR":{"name":"Rega","idle":"Inativo","watering":"Regando","rain":"Chuva","dry":"Seco","unavailable":"Indisponível","zones":"zonas","stop":"Parar tudo","auto":"Auto","blocked":"Bloqueado: chuva","on":"Ligado","off":"Desligado","flow":"Vazão","soil":"Umidade do solo","today":"Hoje","next":"Próxima execução","pressure":"Pressão","pump":"Bomba de poço","power":"Potência"},"pt-PT":{"name":"Rega","idle":"Inativo","watering":"A regar","rain":"Chuva","dry":"Seco","unavailable":"Indisponível","zones":"zonas","stop":"Parar tudo","auto":"Auto","blocked":"Bloqueado: chuva","on":"Ligado","off":"Desligado","flow":"Caudal","soil":"Humidade do solo","today":"Hoje","next":"Próxima execução","pressure":"Pressão","pump":"Bomba de poço","power":"Potência"},"ro":{"name":"Irigații","idle":"Inactiv","watering":"Udare","rain":"Ploaie","dry":"Uscat","unavailable":"Indisponibil","zones":"zone","stop":"Oprește tot","auto":"Auto","blocked":"Blocat: ploaie","on":"Pornit","off":"Oprit","flow":"Debit","soil":"Umiditatea solului","today":"Azi","next":"Următoarea rulare","pressure":"Presiune","pump":"Pompă de fântână","power":"Putere"},"ru":{"name":"Автополив","idle":"Ожидание","watering":"Полив","rain":"Дождь","dry":"Сухо","unavailable":"Недоступно","zones":"зон","stop":"Остановить всё","auto":"Авто","blocked":"Заблокировано: дождь","on":"Вкл","off":"Выкл","flow":"Поток","soil":"Влажность почвы","today":"Сегодня","next":"Следующий запуск","pressure":"Давление","pump":"Скважинный насос","power":"Мощность"},"sr":{"name":"Наводњавање","idle":"Мировање","watering":"Заливање","rain":"Киша","dry":"Суво","unavailable":"Недоступно","zones":"зоне","stop":"Заустави све","auto":"Аутоматски","blocked":"Блокирано: киша","on":"Укључено","off":"Искључено","flow":"Проток","soil":"Влажност земљишта","today":"Данас","next":"Следеће покретање","pressure":"Притисак","pump":"Бунарска пумпа","power":"Снага"},"sr-Latn":{"name":"Navodnjavanje","idle":"Mirovanje","watering":"Zalivanje","rain":"Kiša","dry":"Suvo","unavailable":"Nedostupno","zones":"zone","stop":"Zaustavi sve","auto":"Automatski","blocked":"Blokirano: kiša","on":"Uključeno","off":"Isključeno","flow":"Protok","soil":"Vlažnost zemljišta","today":"Danas","next":"Sledeće pokretanje","pressure":"Pritisak","pump":"Bunarska pumpa","power":"Snaga"},"sv":{"name":"Bevattning","idle":"Inaktiv","watering":"Bevattnar","rain":"Regn","dry":"Torrt","unavailable":"Otillgänglig","zones":"zoner","stop":"Stoppa alla","auto":"Auto","blocked":"Blockerad: regn","on":"På","off":"Av","flow":"Flöde","soil":"Jordfuktighet","today":"Idag","next":"Nästa körning","pressure":"Tryck","pump":"Brunnspump","power":"Effekt"},"tr":{"name":"Sulama","idle":"Boşta","watering":"Suluyor","rain":"Yağmur","dry":"Kuru","unavailable":"Kullanılamıyor","zones":"bölge","stop":"Tümünü durdur","auto":"Otomatik","blocked":"Engellendi: yağmur","on":"Açık","off":"Kapalı","flow":"Debi","soil":"Toprak nemi","today":"Bugün","next":"Sonraki çalıştırma","pressure":"Basınç","pump":"Kuyu pompası","power":"Güç"},"uk":{"name":"Зрошення","idle":"Очікування","watering":"Полив","rain":"Дощ","dry":"Сухо","unavailable":"Недоступно","zones":"зони","stop":"Зупинити все","auto":"Авто","blocked":"Заблоковано: дощ","on":"Увімк.","off":"Вимк.","flow":"Витрата","soil":"Вологість ґрунту","today":"Сьогодні","next":"Наступний запуск","pressure":"Тиск","pump":"Насос свердловини","power":"Потужність"}};
+  const T = {"en":{"program":"Program","running":"Running","unknown":"Unknown","remaining":"Remaining","queued":"Queued","name":"Irrigation","idle":"Idle","watering":"Watering","rain":"Rain","dry":"Dry","unavailable":"Unavailable","zones":"zones","stop":"Stop all","auto":"Auto","blocked":"Blocked: rain","on":"On","off":"Off","flow":"Flow","soil":"Soil moisture","today":"Today","next":"Next run","pressure":"Pressure","pump":"Well pump","power":"Power"},"cs":{"program":"Program","running":"Běží","unknown":"Neznámé","remaining":"Zbývá","queued":"Ve frontě","name":"Zavlažování","idle":"Nečinné","watering":"Zalévá","rain":"Déšť","dry":"Sucho","unavailable":"Nedostupné","zones":"zón","stop":"Zastavit vše","auto":"Auto","blocked":"Zablokováno: déšť","on":"Zapnuto","off":"Vypnuto","flow":"Průtok","soil":"Vlhkost půdy","today":"Dnes","next":"Další spuštění","pressure":"Tlak","pump":"Čerpadlo studny","power":"Výkon"},"da":{"program":"Program","running":"Kører","unknown":"Ukendt","remaining":"Tilbage","queued":"I kø","name":"Vanding","idle":"Hviler","watering":"Vander","rain":"Regn","dry":"Tør","unavailable":"Utilgængelig","zones":"zoner","stop":"Stop alle","auto":"Auto","blocked":"Blokeret: regn","on":"Tændt","off":"Slukket","flow":"Flow","soil":"Jordfugtighed","today":"I dag","next":"Næste kørsel","pressure":"Tryk","pump":"Brøndpumpe","power":"Effekt"},"de":{"program":"Programm","running":"Läuft","unknown":"Unbekannt","remaining":"Restzeit","queued":"In Warteschlange","name":"Bewässerung","idle":"Bereit","watering":"Bewässert","rain":"Regen","dry":"Trocken","unavailable":"Nicht verfügbar","zones":"Zonen","stop":"Alle stoppen","auto":"Auto","blocked":"Gesperrt: Regen","on":"Ein","off":"Aus","flow":"Durchfluss","soil":"Bodenfeuchtigkeit","today":"Heute","next":"Nächster Lauf","pressure":"Druck","pump":"Brunnenpumpe","power":"Leistung"},"es":{"program":"Programa","running":"En marcha","unknown":"Desconocido","remaining":"Restante","queued":"En cola","name":"Riego","idle":"Inactivo","watering":"Regando","rain":"Lluvia","dry":"Seco","unavailable":"No disponible","zones":"zonas","stop":"Parar todo","auto":"Auto","blocked":"Bloqueado: lluvia","on":"Encendida","off":"Apagada","flow":"Caudal","soil":"Humedad del suelo","today":"Hoy","next":"Próximo riego","pressure":"Presión","pump":"Bomba del pozo","power":"Potencia"},"fr":{"program":"Programme","running":"En cours","unknown":"Inconnu","remaining":"Restant","queued":"En attente","name":"Arrosage","idle":"Arrêt","watering":"Arrosage","rain":"Pluie","dry":"Sec","unavailable":"Indisponible","zones":"zones","stop":"Tout arrêter","auto":"Auto","blocked":"Bloqué : pluie","on":"Marche","off":"Arrêt","flow":"Débit","soil":"Humidité sol","today":"Aujourd'hui","next":"Prochain","pressure":"Pression","pump":"Pompe de puits","power":"Puissance"},"hu":{"program":"Program","running":"Fut","unknown":"Ismeretlen","remaining":"Hátralévő","queued":"Sorban","name":"Öntözés","idle":"Tétlen","watering":"Öntözés folyamatban","rain":"Eső","dry":"Száraz","unavailable":"Nem elérhető","zones":"zóna","stop":"Mind leáll","auto":"Auto","blocked":"Tiltva: eső","on":"Be","off":"Ki","flow":"Átfolyás","soil":"Talajnedvesség","today":"Ma","next":"Következő indítás","pressure":"Nyomás","pump":"Kútszivattyú","power":"Teljesítmény"},"it":{"program":"Programma","running":"In funzione","unknown":"Sconosciuto","remaining":"Rimanente","queued":"In coda","name":"Irrigazione","idle":"A riposo","watering":"Irrigazione in corso","rain":"Pioggia","dry":"Secco","unavailable":"Non disponibile","zones":"zone","stop":"Ferma tutto","auto":"Auto","blocked":"Bloccata: pioggia","on":"Acceso","off":"Spento","flow":"Portata","soil":"Umidità del terreno","today":"Oggi","next":"Prossima esecuzione","pressure":"Pressione","pump":"Pompa del pozzo","power":"Potenza"},"nb":{"program":"Program","running":"I gang","unknown":"Ukjent","remaining":"Gjenstår","queued":"I kø","name":"Vanning","idle":"Hvile","watering":"Vanner","rain":"Regn","dry":"Tørt","unavailable":"Utilgjengelig","zones":"soner","stop":"Stopp alle","auto":"Auto","blocked":"Blokkert: regn","on":"På","off":"Av","flow":"Gjennomstrømning","soil":"Jordfuktighet","today":"I dag","next":"Neste kjøring","pressure":"Trykk","pump":"Brønnpumpe","power":"Effekt"},"nl":{"program":"Programma","running":"Bezig","unknown":"Onbekend","remaining":"Resterend","queued":"In wachtrij","name":"Beregening","idle":"Inactief","watering":"Sproeien","rain":"Regen","dry":"Droog","unavailable":"Niet beschikbaar","zones":"zones","stop":"Alles stoppen","auto":"Auto","blocked":"Geblokkeerd: regen","on":"Aan","off":"Uit","flow":"Debiet","soil":"Bodemvocht","today":"Vandaag","next":"Volgende beurt","pressure":"Druk","pump":"Putpomp","power":"Vermogen"},"pl":{"program":"Program","running":"Pracuje","unknown":"Nieznany","remaining":"Pozostało","queued":"W kolejce","name":"Nawadnianie","idle":"Bezczynne","watering":"Podlewanie","rain":"Deszcz","dry":"Sucho","unavailable":"Niedostępne","zones":"strefy","stop":"Zatrzymaj wszystko","auto":"Auto","blocked":"Zablokowane: deszcz","on":"Włączone","off":"Wyłączone","flow":"Przepływ","soil":"Wilgotność gleby","today":"Dziś","next":"Następne uruchomienie","pressure":"Ciśnienie","pump":"Pompa studni","power":"Moc"},"pt-BR":{"program":"Programa","running":"Em funcionamento","unknown":"Desconhecido","remaining":"Restante","queued":"Na fila","name":"Rega","idle":"Inativo","watering":"Regando","rain":"Chuva","dry":"Seco","unavailable":"Indisponível","zones":"zonas","stop":"Parar tudo","auto":"Auto","blocked":"Bloqueado: chuva","on":"Ligado","off":"Desligado","flow":"Vazão","soil":"Umidade do solo","today":"Hoje","next":"Próxima execução","pressure":"Pressão","pump":"Bomba de poço","power":"Potência"},"pt-PT":{"program":"Programa","running":"Em funcionamento","unknown":"Desconhecido","remaining":"Restante","queued":"Em fila","name":"Rega","idle":"Inativo","watering":"A regar","rain":"Chuva","dry":"Seco","unavailable":"Indisponível","zones":"zonas","stop":"Parar tudo","auto":"Auto","blocked":"Bloqueado: chuva","on":"Ligado","off":"Desligado","flow":"Caudal","soil":"Humidade do solo","today":"Hoje","next":"Próxima execução","pressure":"Pressão","pump":"Bomba de poço","power":"Potência"},"ro":{"program":"Program","running":"Funcționează","unknown":"Necunoscut","remaining":"Rămas","queued":"În așteptare","name":"Irigații","idle":"Inactiv","watering":"Udare","rain":"Ploaie","dry":"Uscat","unavailable":"Indisponibil","zones":"zone","stop":"Oprește tot","auto":"Auto","blocked":"Blocat: ploaie","on":"Pornit","off":"Oprit","flow":"Debit","soil":"Umiditatea solului","today":"Azi","next":"Următoarea rulare","pressure":"Presiune","pump":"Pompă de fântână","power":"Putere"},"ru":{"program":"Программа","running":"Работает","unknown":"Неизвестно","remaining":"Осталось","queued":"В очереди","name":"Автополив","idle":"Ожидание","watering":"Полив","rain":"Дождь","dry":"Сухо","unavailable":"Недоступно","zones":"зон","stop":"Остановить всё","auto":"Авто","blocked":"Заблокировано: дождь","on":"Вкл","off":"Выкл","flow":"Поток","soil":"Влажность почвы","today":"Сегодня","next":"Следующий запуск","pressure":"Давление","pump":"Скважинный насос","power":"Мощность"},"sr":{"program":"Програм","running":"У раду","unknown":"Непознато","remaining":"Преостало","queued":"На чекању","name":"Наводњавање","idle":"Мировање","watering":"Заливање","rain":"Киша","dry":"Суво","unavailable":"Недоступно","zones":"зоне","stop":"Заустави све","auto":"Аутоматски","blocked":"Блокирано: киша","on":"Укључено","off":"Искључено","flow":"Проток","soil":"Влажност земљишта","today":"Данас","next":"Следеће покретање","pressure":"Притисак","pump":"Бунарска пумпа","power":"Снага"},"sr-Latn":{"program":"Program","running":"U radu","unknown":"Nepoznato","remaining":"Preostalo","queued":"Na čekanju","name":"Navodnjavanje","idle":"Mirovanje","watering":"Zalivanje","rain":"Kiša","dry":"Suvo","unavailable":"Nedostupno","zones":"zone","stop":"Zaustavi sve","auto":"Automatski","blocked":"Blokirano: kiša","on":"Uključeno","off":"Isključeno","flow":"Protok","soil":"Vlažnost zemljišta","today":"Danas","next":"Sledeće pokretanje","pressure":"Pritisak","pump":"Bunarska pumpa","power":"Snaga"},"sv":{"program":"Program","running":"Pågår","unknown":"Okänd","remaining":"Kvar","queued":"I kö","name":"Bevattning","idle":"Inaktiv","watering":"Bevattnar","rain":"Regn","dry":"Torrt","unavailable":"Otillgänglig","zones":"zoner","stop":"Stoppa alla","auto":"Auto","blocked":"Blockerad: regn","on":"På","off":"Av","flow":"Flöde","soil":"Jordfuktighet","today":"Idag","next":"Nästa körning","pressure":"Tryck","pump":"Brunnspump","power":"Effekt"},"tr":{"program":"Program","running":"Çalışıyor","unknown":"Bilinmiyor","remaining":"Kalan","queued":"Sırada","name":"Sulama","idle":"Boşta","watering":"Suluyor","rain":"Yağmur","dry":"Kuru","unavailable":"Kullanılamıyor","zones":"bölge","stop":"Tümünü durdur","auto":"Otomatik","blocked":"Engellendi: yağmur","on":"Açık","off":"Kapalı","flow":"Debi","soil":"Toprak nemi","today":"Bugün","next":"Sonraki çalıştırma","pressure":"Basınç","pump":"Kuyu pompası","power":"Güç"},"uk":{"program":"Програма","running":"Працює","unknown":"Невідомо","remaining":"Залишилось","queued":"У черзі","name":"Зрошення","idle":"Очікування","watering":"Полив","rain":"Дощ","dry":"Сухо","unavailable":"Недоступно","zones":"зони","stop":"Зупинити все","auto":"Авто","blocked":"Заблоковано: дощ","on":"Увімк.","off":"Вимк.","flow":"Витрата","soil":"Вологість ґрунту","today":"Сьогодні","next":"Наступний запуск","pressure":"Тиск","pump":"Насос свердловини","power":"Потужність"}};
 
   const ON_RE = /^(on|open|opening|true|yes|1|running|watering|irrigating|active)$/i;
   const RAIN_RE = /^(on|true|yes|1|rain|raining|wet|detected|pluie)$/i;
@@ -90,9 +90,90 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     return o.entity ? { id: String(o.entity), name: o.name || '', icon: o.icon || '', x: x != null && y != null ? x : null, y: x != null && y != null ? y : null } : null;
   }).filter(Boolean).slice(0, 8);
 
+  // Exact RainMachine closed-cover hardware fronts. Read-only native activity telemetry, never inferred flow.
+  const RM_MODELS = {
+    rainmachine_mini8: { name:'RainMachine Mini-8', sku:'SPK2-8', shape:'mini', w:115,h:115,capacity:8 },
+    rainmachine_touch_hd12: { name:'RainMachine Touch HD-12', sku:'SPK3-12', shape:'hd', w:150,h:115,capacity:12 },
+    rainmachine_touch_hd16: { name:'RainMachine Touch HD-16', sku:'SPK3-16', shape:'hd', w:150,h:115,capacity:16 },
+    rainmachine_pro8: { name:'RainMachine Pro-8', sku:'SPK5-8', shape:'pro', w:150,h:150,capacity:8 },
+    rainmachine_pro16: { name:'RainMachine Pro-16', sku:'SPK5-16', shape:'pro', w:150,h:150,capacity:16 },
+  };
+  const rmModel=c=>Object.hasOwn(RM_MODELS,c?.model)?RM_MODELS[c.model]:null;
+  const rmEscape=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const rmList=(v,limit=Infinity)=>{
+    const result=[], used=new Set();
+    for(const item of Array.isArray(v)?v:typeof v==='string'?v.split(','):[]){
+      const o=typeof item==='string'?{entity:item.trim()}:item||{}, id=o.entity;
+      if(typeof id!=='string'||!id||used.has(id))continue;
+      used.add(id); result.push({ id,name:typeof o.name==='string'?o.name:'' });
+      if(result.length>=limit)break;
+    }
+    return result;
+  };
+  const rmConfig=c=>{
+    if(!rmModel(c))return c;
+    const out={...c,show_buttons:false};
+    for(const k of ['entity_pump','entity_master','entity_flow','entity_soil','entity_today','entity_next','entity_pressure','entity_power','entity_rain','image','extra_tiles','extra_controls','tap_action','hold_action','double_tap_action'])delete out[k];
+    return out;
+  };
+  // The HA integration uses both run switches and enabled/config switches. The latter have no status/id.
+  // "on" alone also includes queued runs, so only the actual native status attribute decides activity.
+  const rmState=(id,s,kind,reg)=>{
+    if(!/^switch\./.test(String(id)))return 'unknown';
+    if(reg&&(reg.platform!=='rainmachine'||reg.entity_category==='config'))return 'unknown';
+    if(!s||s.state==='unavailable')return 'unavailable';
+    if(s.state==='unknown')return 'unknown';
+    const a=s.attributes||{};
+    if(a.activity_type!==kind||!Number.isInteger(a.id)||a.id<0)return 'unknown';
+    if(a.status==='Running'&&s.state==='on')return 'running';
+    if(a.status==='Queued'&&s.state==='on')return 'queued';
+    if(a.status==='Not Running'&&s.state==='off')return 'idle';
+    return 'unknown';
+  };
+  const rmRemaining=(s,status,kind)=>{
+    const n=s?.attributes?.remaining;
+    return kind==='zone'&&['queued','running'].includes(status)&&typeof n==='number'&&Number.isFinite(n)&&n>=0?Math.floor(n):null;
+  };
+  const rmClock=n=>n==null?'—':Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
+  const rmArt=m=>{
+    const H=102,W=H*m.w/m.h,x=125-W/2,y=10,hd=m.shape==='hd',mini=m.shape==='mini',panel=mini?31:hd?68:32,bot=y+H;
+    const button=(a,b,label)=>`<g><circle cx="${a}" cy="${b}" r="5.4" fill="#13191d" stroke="#879298" stroke-width=".55"/><text x="${a}" y="${b+1.3}" text-anchor="middle" font-size="5.4" font-weight="bold" fill="#e5e9ec">${label}</text></g>`;
+    const black=`<path d="M${x} ${y+9} Q${x} ${y} ${x+9} ${y} H${x+W-9}Q${x+W} ${y} ${x+W} ${y+9}V${y+panel}H${x}Z" fill="url(#rm-black)" stroke="#292f34" stroke-width=".65"/>`;
+    const display=hd?`<rect x="${x+W*.17}" y="${y+8}" width="${W*.66}" height="${panel-15}" rx=".7" fill="url(#rm-screen)" stroke="#4d5b65" stroke-width=".55"/>
+       <path d="M${x+W*.19} ${y+10}H${x+W*.80}" stroke="#b6c1c7" stroke-opacity=".21" stroke-width=".5"/>
+       <text x="${x+W*.083}" y="${y+13}" font-size="7" fill="#c6d1d7" text-anchor="middle">?</text><text x="${x+W*.083}" y="${y+37}" font-size="6.2" fill="#bac5cc" text-anchor="middle">·</text><text x="${x+W*.083}" y="${y+57}" font-size="7" fill="#b9c5cc" text-anchor="middle">⚙</text>
+       <path d="M${x+W*.89} ${y+13}h7q4 0 4 4t-4 4h-3m-4 -8 4 -3m-4 3 4 3" stroke="#d7e1e6" stroke-width=".75" fill="none"/><path d="M${x+W*.89} ${y+36}l4 -3 4 3v6h-8Z" fill="#d8e0e3"/>`
+       :`<path d="M${x+8} ${y+11}q4 -3 8 0m-6 2q2 -2 4 0m-2 2v.2" stroke="#c3cbd0" stroke-width=".9" stroke-linecap="round" fill="none"/>
+       ${mini?`<rect x="${x+22}" y="${y+5}" width="14" height="19" rx="2" fill="#10171b" stroke="#30383e" stroke-width=".3"/><path d="M${x+25} ${y+14}h7" stroke="#56616a" stroke-width="1.5" stroke-linecap="round"/>`:`<rect x="${x+21}" y="${y+5}" width="32" height="21" rx="1.1" fill="url(#rm-screen)"/><path d="M${x+25} ${y+12}h15m-15 5h10" stroke="#39444d" stroke-width="1.1" stroke-linecap="round"/><path d="M${x+8} ${y+21}h6q3 0 3 2t-3 2h-2" fill="none" stroke="#b9c2c6" stroke-width=".8"/>`}
+       ${button(x+W*.58,y+15,'⌄')}${button(x+W*.75,y+15,'⌃')}${button(x+W*.90,y+15,'·')}`;
+    return `<svg viewBox="45 0 160 150" class="rm-svg" role="img" aria-label="${rmEscape(m.name)}">
+      <defs><linearGradient id="rm-body" x1="0" y1="0" x2=".5" y2="1"><stop stop-color="#f7f8f8"/><stop offset=".4" stop-color="#e6e8e9"/><stop offset=".85" stop-color="#cdd1d3"/><stop offset="1" stop-color="#e6e8e9"/></linearGradient>
+      <linearGradient id="rm-lid" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8f9f9"/><stop offset=".35" stop-color="#e9eaec"/><stop offset="1" stop-color="#d6dadd"/></linearGradient>
+      <linearGradient id="rm-black" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#33383e"/><stop offset=".42" stop-color="#11161a"/><stop offset="1" stop-color="#080c0f"/></linearGradient>
+      <linearGradient id="rm-screen" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#27323a"/><stop offset=".44" stop-color="#141c22"/><stop offset="1" stop-color="#101519"/></linearGradient>
+      <radialGradient id="rm-shadow"><stop stop-color="#000" stop-opacity=".30"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>
+      <g class="rm-shell" data-model="${m.sku}" data-shape="${m.shape}" data-finish="white-black" data-width="${m.w}" data-height="${m.h}">
+       <ellipse cx="125" cy="${bot+3}" rx="${W*.55}" ry="5.5" fill="url(#rm-shadow)"/>
+       ${hd?`<rect x="${x+W*.79}" y="${y-6}" width="10" height="6" rx="1.2" fill="#e1e3e4" stroke="#a9b0b4" stroke-width=".35"/>`:''}
+       <rect x="${x}" y="${y}" width="${W}" height="${H}" rx="9" fill="url(#rm-body)" stroke="#a8aeb2" stroke-width=".7"/>
+       ${black}${display}
+       <path d="M${x+.6} ${y+panel+.5}H${x+W-.6}V${bot-8}Q${x+W-.6} ${bot-.6} ${x+W-8} ${bot-.6}H${x+8}Q${x+.6} ${bot-.6} ${x+.6} ${bot-8}Z" fill="url(#rm-lid)" stroke="#b5bbbe" stroke-width=".45"/>
+       <path d="M${x+3} ${y+panel+1.3}H${x+W-3}" stroke="#f9fafb" stroke-width=".8"/>
+       ${[x+7,x+W-7].map(a=>`<circle cx="${a}" cy="${y+panel+9}" r="3.3" fill="#d2d6d9" opacity=".45"/><path d="M${a-2.4} ${y+panel+8.4}q2 -2 4 0" stroke="#fff" stroke-opacity=".62" stroke-width=".55" fill="none"/>`).join('')}
+       <rect x="${x+W-.2}" y="${y+panel+9}" width="2" height="9" rx="1" fill="#a9b0b3"/>
+      </g>
+      <g class="rm-report" transform="translate(69 125)">
+        <rect class="rm-border" width="112" height="17" rx="5.5" fill="#27333b" stroke="#65737d" stroke-width=".65"/>
+        <circle class="rm-dot" cx="9.2" cy="8.5" r="3" fill="#97a5ae"/>
+        <text class="rm-status" x="17" y="10.9" font-size="7.1" fill="#dce8ec" font-weight="600">—</text>
+        <text class="rm-count" x="105" y="10.9" font-size="6.4" fill="#dce8ec" text-anchor="end">—</text>
+      </g></svg>`;
+  };
+
   class ApplianceIrrigationCard extends HTMLElement {
     // option `device` (see core/device.js)
-    static get deviceRules() {
+    static deviceRules(c) {
+      if (rmModel(c)) return {};
       return {
         _: 'power', entity_rain: 'binary_sensor:rain_sensor|rain|rainsensor', entity_flow: 'sensor@volume_flow_rate!peak|max', entity_soil: 'sensor@moisture',
         entity_today: 'sensor@water:daily_total_water_use|today', entity_next: 'sensor@timestamp:next_cycle', entity_pressure: 'sensor@pressure',
@@ -107,12 +188,14 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       this._c = { show_flow: true, show_soil: true, show_today: true, show_next: true, show_pressure: true, show_pump: true, show_power: true, show_rain: true, show_buttons: true, ...c };
+      this._c = rmConfig(this._c);
       this._zones = parseZones(this._c.zones);
+      this._rmAuto = {zone:[],program:[]};
       this._built = false;
       if (this._hass) this._render();
     }
-    set hass(h) { const ch = this._c && window.applianceChanged(this, h, this._c); this._hass = h; if (ch) this._render(); }
-    getCardSize() { return 5; }
+    set hass(h) { const ch = this._c && window.applianceChanged(this, h, this._c); this._hass = h; if (ch || rmModel(this._c)) this._render(); }
+    getCardSize() { return rmModel(this._c)?4:5; }
     getGridOptions() { return { columns: 6, min_columns: 3, rows: 'auto', min_rows: 1 }; }
 
     _lang() { return window.applianceLang(T, this._c, this._hass); }
@@ -128,6 +211,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     _more(id) { if (id) this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: id }, bubbles: true, composed: true })); }
     // marche / arrêt d'une entité : valve (open_valve / close_valve), switch / input_boolean / autre (turn_on / turn_off)
     _set(id, on) {
+      if(rmModel(this._c))return;
       const d = this._dom(id);
       if (d === 'valve') this._hass.callService('valve', on ? 'open_valve' : 'close_valve', { entity_id: id });
       else this._hass.callService(['switch', 'input_boolean', 'light', 'fan'].includes(d) ? d : 'homeassistant', on ? 'turn_on' : 'turn_off', { entity_id: id });
@@ -215,7 +299,73 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       return { phase, active, rain, pump, flow };
     }
 
+    _rmEntries(kind,m) {
+      const c=this._c,h=this._hass||{},limit=kind==='zone'?m.capacity:Infinity,key=kind==='zone'?'zones':'programs';
+      if(c[key]!=null)return rmList(c[key],limit);
+      // Only discover read-only native run observations belonging to one explicitly selected device.
+      const device=[].concat(c.device||[]).filter(Boolean);
+      if(device.length!==1||!h.entities)return [];
+      const cache=this._rmAuto[kind]||[];
+      const candidates=Object.values(h.entities).filter(e=>e&&e.platform==='rainmachine'&&e.device_id===device[0]&&!e.entity_category&&!e.disabled_by&&!e.hidden_by&&!e.hidden&&/^switch\./.test(e.entity_id));
+      const found=candidates.filter(e=>{
+        const a=h.states?.[e.entity_id]?.attributes||{};
+        return a.activity_type===kind&&Number.isInteger(a.id)&&['Running','Queued','Not Running'].includes(a.status)||cache.some(z=>z.id===e.entity_id);
+      }).sort((a,b)=>((h.states?.[a.entity_id]?.attributes?.id??999)-(h.states?.[b.entity_id]?.attributes?.id??999))||a.entity_id.localeCompare(b.entity_id));
+      this._rmAuto[kind]=rmList(found.map(e=>e.entity_id),limit);return this._rmAuto[kind];
+    }
+    _renderRM() {
+      const c=this._c,m=rmModel(c),h=this._hass||{};
+      if(!this._built){
+        const root=this.shadowRoot||this.attachShadow({mode:'open'});
+        root.innerHTML=`<style>
+          :host{display:block;height:100%;container-type:inline-size}ha-card{height:100%;box-sizing:border-box;overflow:hidden;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+          .rm-title{font-size:14px;font-weight:600;overflow-wrap:anywhere;line-height:1.25;color:var(--primary-text-color,#ddd)}
+          .rm-art{width:min(100%,calc(250px * var(--illus-scale,1)));max-width:100%;margin:auto}.rm-art svg{width:100%;height:auto;display:block}
+          .rm-summary{display:flex;flex-direction:column;gap:4px;min-width:0}.rm-sub{font-size:12px;color:var(--secondary-text-color,#9aa3aa);overflow-wrap:anywhere}
+          .rm-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;min-width:0}.rm-list:empty{display:none}
+          .rm-row{padding:6px 7px;background:var(--ac-tile-bg,rgba(127,127,127,.10));border-radius:8px;min-width:0;overflow-wrap:anywhere;font-size:12px}
+          .rm-row-name{font-weight:600;color:var(--primary-text-color,#ddd)}
+          .rm-row-state{color:var(--secondary-text-color,#a7afb7);font-size:11px}
+          .rm-timer{font-size:12px;font-weight:600;color:var(--primary-text-color,#ddd)}
+          .rm-row[data-state="running"] .rm-row-state{color:#58c5ed}.rm-row[data-state="queued"] .rm-row-state{color:#e8bc60}
+          .rm-dot{transition:fill .25s}.rm-svg.running .rm-dot{fill:#60c7e8;animation:rm-pulse 2.4s ease-in-out infinite}.rm-svg.program .rm-dot{fill:#79bba2;animation:rm-pulse 2.4s ease-in-out infinite}.rm-svg.queued .rm-dot{fill:#e8bd60}
+          .rm-svg.unavailable .rm-border,.rm-svg.unknown .rm-border{stroke-dasharray:1 1}
+          .rm-svg.unavailable .rm-shell,.rm-svg.unknown .rm-shell{opacity:.58}
+          @keyframes rm-pulse{50%{opacity:.42}}
+          @media(prefers-reduced-motion:reduce){.rm-svg *{animation:none!important;transition:none!important}}
+          .rm-noanim .rm-svg *{animation:none!important;transition:none!important}
+          ha-card.rm-compact{padding:7px;gap:5px}.rm-compact .rm-art{width:min(100%,185px)}
+          @container(max-width:200px){ha-card{padding:7px;gap:6px}.rm-title{font-size:12px}.rm-list{grid-template-columns:minmax(0,1fr)}.rm-row{padding:5px}.rm-sub{font-size:11px}}
+        </style><ha-card class="${c.compact?'rm-compact ':''}${c.animations===false?'rm-noanim':''}">
+        <div class="rm-title">${rmEscape(c.name||m.name)}</div><div class="rm-art">${rmArt(m)}</div>
+        <div class="rm-summary"><div class="rm-sub" id="rm-summary"></div>
+        <div class="rm-list" id="rm-zones"></div><div class="rm-sub" id="rm-program-title"></div><div class="rm-list" id="rm-programs"></div></div>
+        </ha-card>`;
+        this._root=root;this._card=root.querySelector('ha-card');this._built=true;
+      }
+      const r=this._root,svg=r.querySelector('.rm-svg');
+      const zone=this._rmEntries('zone',m),program=this._rmEntries('program',m);
+      const enrich=(list,kind)=>list.map(z=>{
+        const s=h.states?.[z.id],reg=h.entities?.[z.id],status=rmState(z.id,s,kind,reg),time=rmRemaining(s,status,kind);
+        return {...z,status,time,name:z.name||s?.attributes?.friendly_name||z.id};
+      });
+      const zs=enrich(zone,'zone'),ps=enrich(program,'program'),all=[...zs,...ps];
+      const running=zs.filter(z=>z.status==='running').length,prunning=ps.some(z=>z.status==='running');
+      const unknown=all.some(z=>z.status==='unknown'||z.status==='unavailable');
+      const phase=running?'running':prunning?'program':all.some(z=>z.status==='queued')?'queued':!all.length||all.every(z=>z.status==='unavailable')?'unavailable':unknown?'unknown':'idle';
+      const stateLabel=phase==='running'?this._t('watering'):phase==='program'?this._t('program')+': '+this._t('running'):this._t(phase);
+      svg.setAttribute('class','rm-svg '+phase);this._card.dataset.state=phase;
+      svg.querySelector('.rm-status').textContent={running:'WATER',program:'PROGRAM',queued:'QUEUE',unavailable:'—',unknown:'?',idle:'IDLE'}[phase];
+      svg.querySelector('.rm-count').textContent=running?String(running)+' / '+String(zs.length):'—';
+      r.querySelector('#rm-summary').textContent=stateLabel+(zs.length?' · '+(unknown&&!running?'—':running)+' / '+zs.length+' '+this._t('zones'):'');
+      const row=z=>`<div class="rm-row" data-state="${z.status}"><div class="rm-row-name">${rmEscape(z.name)}</div><div class="rm-row-state">${rmEscape(this._t(z.status))}</div>${z.time!=null?`<div class="rm-timer">${rmEscape(this._t('remaining'))}: ${rmClock(z.time)}</div>`:''}</div>`;
+      r.querySelector('#rm-zones').innerHTML=zs.map(row).join('');
+      r.querySelector('#rm-program-title').textContent=ps.length?this._t('program'):'';
+      r.querySelector('#rm-programs').innerHTML=ps.map(row).join('');
+    }
+
     _render() {
+      if(rmModel(this._c))return this._renderRM();
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card;
       const { phase, active, rain, pump, flow } = this._compute();
@@ -290,6 +440,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       this._form.schema = [
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
+        { name: 'model', selector: { select: { mode:'dropdown', options:[{value:'default',label:window.applianceEditorLabel('bulb_model_drawing',this._hass)},...Object.entries(RM_MODELS).map(([value,m])=>({value,label:m.name}))] } } },
+        ...(rmModel(this._c)?[{name:'programs',selector:{entity:{domain:'switch',multiple:true}}}]:[]),
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },
@@ -318,7 +470,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         { type: 'grid', name: '', schema: [bool('compact', false), bool('show_buttons'), ...TILES.map(([, , o]) => bool(o)), bool('animations')] },
       ];
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
-      this._form.computeLabel = (s) => window.applianceEditorLabel(s.name, this._hass);
+      this._form.computeLabel = (s) => s.name==='programs'?(T[window.applianceLang(T,this._c,this._hass)]||T.en).program:window.applianceEditorLabel(s.name, this._hass);
     }
   }
   (window.__acDefine||customElements.define.bind(customElements))(TAG + '-editor', ApplianceIrrigationCardEditor);

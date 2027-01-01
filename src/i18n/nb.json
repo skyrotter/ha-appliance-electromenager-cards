@@ -4203,6 +4203,11 @@
     "f_show": "Vis: {v}"
   },
   "irrigation": {
+    "program": "Program",
+    "running": "I gang",
+    "unknown": "Ukjent",
+    "remaining": "Gjenstår",
+    "queued": "I kø",
     "name": "Vanning",
     "idle": "Hvile",
     "watering": "Vanner",

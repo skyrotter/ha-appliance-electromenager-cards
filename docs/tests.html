@@ -6892,6 +6892,35 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// Exact RainMachine native zone/program report: Running and Queued are different, enabled is not watering.
+{
+ const models={rainmachine_mini8:['SPK2-8','mini',8],rainmachine_touch_hd12:['SPK3-12','hd',12],rainmachine_touch_hd16:['SPK3-16','hd',16],rainmachine_pro8:['SPK5-8','pro',8],rainmachine_pro16:['SPK5-16','pro',16]};
+ const z='switch.rose',p='switch.evening',cfg={zones:[{entity:z,name:'Rose border'}],programs:[p],entity_flow:'sensor.flow',entity_pump:'switch.pump',entity_master:'switch.auto',extra_controls:['switch.pump'],extra_tiles:['switch.pump'],tap_action:{action:'toggle'},hold_action:{action:'call-service',service:'switch.turn_on'},show_buttons:true,image:'/local/garden.png'};
+ const state=(status,remaining=95,pstate='Not Running',zoneState=null)=>[mk(z,zoneState||(status==='Not Running'?'off':status==='unknown'?'unknown':status==='unavailable'?'unavailable':'on'),{activity_type:'zone',id:2,status,remaining}),mk(p,pstate==='Not Running'?'off':pstate==='unavailable'?'unavailable':'on',{activity_type:'program',id:1,status:pstate}),mk('sensor.flow',20,{unit_of_measurement:'L/min'}),mk('switch.pump','on'),mk('switch.auto','on')];
+ for(const [model,[sku,shape,n]] of Object.entries(models))for(const compact of [false,true]){
+  const a=card('irrigation',{...cfg,model,compact},state('Running'),'en'),q=s=>a.sr.querySelector(s),svg=q('.rm-svg'),shell=q('.rm-shell'),check=(n,v)=>ok('RainMachine '+model+' '+compact+' '+n,!!v);
+  check('exact front',shell&&shell.dataset.model===sku&&shell.dataset.shape===shape&&shell.dataset.finish==='white-black');
+  check('actual zone and remaining seconds',svg.matches('.running')&&q('#rm-summary').textContent.includes('Watering')&&q('.rm-timer').textContent.includes('1:35')&&q('#rm-zones .rm-row-name').textContent==='Rose border');
+  check('no flow inference or commands',!q('button,.spr,.pump,.map,ha-icon,.ac-xc')&&!a.el._c.extra_controls&&!a.el._c.tap_action&&!a.el._c.entity_flow&&!a.el._c.image);
+  let calls=0;a.el.addEventListener('hass-action',()=>calls++);svg.dispatchEvent(new Event('click',{bubbles:true}));a.el._set(z,true);check('explicit stale action suppressed',calls===0&&a.h.calls.length===0);
+  for(const [zone,prog,time,expected,remaining,word] of [['Queued','Not Running',180,'queued','3:00','QUEUE'],['Not Running','Running',95,'program','','PROGRAM'],['Not Running','Not Running',95,'idle','','IDLE'],['Running','Queued',0,'running','0:00','WATER'],['Running','Not Running',-3,'running','','WATER'],['Running','Not Running','95','running','','WATER'],['unavailable','unavailable',95,'unavailable','','—'],['unknown','Not Running',95,'unknown','','?']]){
+   a.el.hass=hassOf(state(zone,time,prog),'en');check('reported '+zone+' '+prog+' '+time,svg.classList.contains(expected)&&q('.rm-status').textContent===word&&(q('.rm-timer')?.textContent?.includes(remaining)||!remaining&&!q('.rm-timer'))&&q('.rm-shell')===shell&&getComputedStyle(shell).animationName==='none');
+  }
+  a.el.hass=hassOf([mk(z,'on',{activity_type:'zone',id:2}),mk(p,'off',{activity_type:'program',id:1,status:'Not Running'})],'en');check('enabled switch is unknown, not watering',svg.matches('.unknown')&&!q('.rm-timer'));
+  a.el.hass=hassOf(state('Running',95,'Not Running','off'),'en');check('inconsistent switch state unknown',svg.matches('.unknown'));
+  a.el.hass=hassOf([],'en');check('missing native reports unavailable',svg.matches('.unavailable')&&!q('.rm-timer'));
+  a.el.remove();
+  const many=Array.from({length:n},(_,i)=>'switch.zone_'+(i+1)),b=card('irrigation',{model,compact,zones:many},many.map((id,i)=>mk(id,'off',{activity_type:'zone',id:i+1,status:'Not Running'})),'en');
+  check('controller exact capacity '+n,b.sr.querySelectorAll('#rm-zones .rm-row').length===n);b.el.remove();
+ }
+ const d=card('irrigation',{device:'rm',model:'rainmachine_pro16'},state('Running'),'en');
+ d.el.hass={...hassOf([...state('Running'),mk('switch.enabled','on',{activity_type:'zone',id:9,status:'Running'})],'en'),entities:{[z]:{entity_id:z,device_id:'rm',platform:'rainmachine'},[p]:{entity_id:p,device_id:'rm',platform:'rainmachine'},'switch.enabled':{entity_id:'switch.enabled',device_id:'rm',platform:'rainmachine',entity_category:'config'},'switch.pump':{entity_id:'switch.pump',device_id:'rm',platform:'other'}},devices:{rm:{name:'RainMachine'}}};
+ ok('RainMachine single device auto-discovery exact run switches only',d.el.shadowRoot.querySelectorAll('#rm-zones .rm-row').length===1&&d.el.shadowRoot.querySelectorAll('#rm-programs .rm-row').length===1&&d.el.shadowRoot.querySelector('.rm-svg').matches('.running'));d.el.remove();
+ const off=card('irrigation',{...cfg,model:'rainmachine_mini8',animations:false},state('Running'),'en');ok('RainMachine no motion when disabled',getComputedStyle(off.sr.querySelector('.rm-dot')).animationName==='none');off.el.remove();
+ const ed=document.createElement('appliance-irrigation-card-editor');ed.setConfig({model:'rainmachine_mini8'});const form=ed.querySelector('ha-form');ok('RainMachine editor model options and programs',Object.keys(models).every(m=>form.schema.find(s=>s.name==='model').selector.select.options.some(o=>o.value===m))&&form.schema.some(s=>s.name==='programs'));
+ const legacy=card('irrigation',{zones:[z]},[mk(z,'on')],'en');ok('RainMachine leaves legacy irrigation map and controls unchanged',!!legacy.sr.querySelector('.spr.on')&&!!legacy.sr.querySelector('button.zb'));legacy.el.remove();
+}
+
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;
