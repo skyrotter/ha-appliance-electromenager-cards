@@ -72,7 +72,13 @@ ApplianceCardBase.prototype._render = function (m) {
       g.classList.toggle("on", on && (outs.length ? !!outs[i] : plug));
     });
   }
-  if (kind === "phone_charger") {
+  if (kind==="phone_charger" && oppoModel(c)) {
+    const sr=this.shadowRoot,fill=sr.querySelector(".oppo-batt-fill"),lv=m.batt;
+    fill.setAttribute("width",lv==null?0:27*lv/100);
+    fill.setAttribute("fill",lv!=null&&lv<=20?"#ef6b67":["charging","charged"].includes(m.status)?"#78d7a6":"#b9c4d5");
+    sr.querySelector(".oppo-pct").textContent=lv==null?"— %":fmtNum(hass,lv,0,0,c.battery_level)+" %";
+    sr.querySelector(".oppo-bolt").setAttribute("opacity",m.status==="charging"?"1":"0");
+  } else if (kind === "phone_charger") {
     const lv = m.batt != null ? Math.max(0, Math.min(100, m.batt)) : null;
     $("wrap").style.setProperty("--batt", String(lv != null ? Math.max(.04, lv / 100) : m.status === "charged" ? 1 : .6));
     $("wrap").classList.toggle("seq", m.status === "charging" && lv == null);
@@ -354,7 +360,7 @@ ApplianceCardBase.prototype._render = function (m) {
   if (lg) this._lgDraw(m, sr, $("wrap"));
 
   // name + status
-  const name = c.name || tr(hass, kind === "monitor" && mnCount(c) > 1 ? "monitors" : kind === "desktop_pc" && pcStyle(c) === "tower" ? "pc_tower" : kind === "switch2" && isSwitch1(c) ? (isSwitchOled(c) ? "switch_oled" : "switch1") : kind === "ps5" && isPs4(c) ? "ps4" : kind === "xbox_one" && xsModel(c) ? (isSeriesX(c) ? "xbox_series_x" : "xbox_series_s") : kind);
+  const name = c.name || (kind==="phone_charger" && oppoModel(c) && oppoModel(c).model+" — "+oppoModel(c).finish) || tr(hass, kind === "monitor" && mnCount(c) > 1 ? "monitors" : kind === "desktop_pc" && pcStyle(c) === "tower" ? "pc_tower" : kind === "switch2" && isSwitch1(c) ? (isSwitchOled(c) ? "switch_oled" : "switch1") : kind === "ps5" && isPs4(c) ? "ps4" : kind === "xbox_one" && xsModel(c) ? (isSeriesX(c) ? "xbox_series_x" : "xbox_series_s") : kind);
   let statusTxt = m.phase ? tr(hass, `ph_${m.phase}`) : tr(hass, m.status);
   if (kind === "monitor" && m.status === "screen_on") statusTxt = tr(hass, mnCount(c) > 1 ? "monitors_on" : "monitor_on");
   if (m.main && ["sensor", "input_select", "select"].includes(domainOf(c.entity)) &&
@@ -362,6 +368,7 @@ ApplianceCardBase.prototype._render = function (m) {
     const raw = String(m.main.state).toLowerCase();
     if (![...OFF_STATES, ...DONE_STATES, "on", "running", "run"].includes(raw)) statusTxt = stateText(hass, m.main);
   }
+  if(kind==="phone_charger" && oppoModel(c)) statusTxt=tr(hass,m.status);
   if (ufText) statusTxt = ufText;
   if (kind === "kettle" && (m.kettleLifted || m.kettleForeign)) statusTxt = stateText(hass, m.main);
   if (m.stageText) statusTxt = m.stageText; // Elegoo: what it is doing, in the words of the integration
@@ -464,7 +471,7 @@ ApplianceCardBase.prototype._render = function (m) {
       ${under}`;
   }
 
-  const swId = c.switch || (kind === "dehumidifier" && domainOf(c.entity) === "humidifier" ? c.entity : null)
+  const swId = (kind==="phone_charger" && oppoModel(c))?null:c.switch || (kind === "dehumidifier" && domainOf(c.entity) === "humidifier" ? c.entity : null)
     || (kind === "garland" && domainOf(c.entity) === "light" ? c.entity : null);
   this._sw = null;
   // multiprise sans switch global : le bouton marche / arrêt pilote toutes les prises (une allumée → tout couper, sinon tout allumer)

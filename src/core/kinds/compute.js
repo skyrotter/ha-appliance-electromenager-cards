@@ -68,6 +68,10 @@ ApplianceCardBase.prototype._compute = function () {
     lampE: S(c.lamp_hours), picMode: S(c.picture_mode), tank: S(c.tank_full), fanSpeed: S(c.fan_speed), targetHum: S(c.target_humidity), cleanW: S(c.clean_water), dirtyW: S(c.dirty_water), pm25: S(c.pm25), filterE: S(c.filter),
     status: "idle", phase: null, alerts: [],
   };
+  if (kind==="phone_charger" && oppoModel(c)) {
+    m.status=oppoState(main,c.entity);m.batt=oppoBattery(S(c.battery_level),c.battery_level);
+    m.watts=m.wGrid=m.wSolar=m.pw=m.pwS=m.sw=null;m.energy=m.energyS=m.cost=null;return m;
+  }
   if (main && ["water_heater", "climate"].includes(domainOf(c.entity))) {
     if (!m.temp && main.attributes.current_temperature != null) m.tempVal = main.attributes.current_temperature;
     if (!m.target && main.attributes.temperature != null) m.targetVal = main.attributes.temperature;

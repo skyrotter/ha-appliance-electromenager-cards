@@ -13,6 +13,7 @@ Five cards driven by a smart plug (`power`), with an optional `switch`.
 
   - `entity` can also be the Companion app `battery_state` (or `watch_battery_state`) text sensor: Charging = charging, Full = charged, Not Charging = idle.
   - `model`: `iphone` (default), `ipad` (tablet on its stand) or `apple_watch` (watch on its magnetic charger).
+  - [OPPO Android phone models](oppo-models.md): exact UK front/finish and manual Fold cover choices; native Companion battery status only, no charging stand or power inference.
   - **Always-on screen** (when not charging, `always_on_screen: false` to disable): the screen stays lit at reduced brightness with the time and, if you give them, the **Focus mode** (`entity_focus`: a binary sensor, or a sensor with the mode name: moon for Sleep, briefcase for Work, do not disturb…) or else the **activity** (`entity_activity`: Stationary, Walking, Running, Automotive, Cycling, with its icon), then the presence.
   - Optional tiles: `entity_focus`, `entity_activity` and `entity_presence` (a `person` or `device_tracker`: Home / Away). For a watch, point `battery_level` at the watch battery sensor.
 - **Digital piano** (`custom:appliance-piano-card`): above `threshold` (3 W) the screen lights up, keys are played and notes float up. Between `standby_threshold` (0.3 W) and the threshold: standby.
