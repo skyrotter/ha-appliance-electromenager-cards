@@ -90,3 +90,109 @@
 .tv-nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; max-width: 300px; margin: 2px auto 0; }
 .k-tv .tv-nav button { min-height: 42px; color: var(--primary-text-color); } .k-tv .tv-nav ha-icon { --mdc-icon-size: 24px; }
 .tv-nav .n-up { grid-column: 2; } .tv-nav .n-left { grid-column: 1; } .k-tv .tv-nav .n-ok { font-weight: 700; font-size: 14px; background: color-mix(in srgb, var(--c) 30%, transparent); }
+
+/* Philips front: only an actual media_player state starts its display animation. */
+.philips-tv-play,.philips-tv-pause,.philips-tv-buffer,.philips-tv-mute { opacity: 0; }
+.philips-scene-playing .philips-tv-play,.philips-scene-paused .philips-tv-pause,
+.philips-scene-buffering .philips-tv-buffer,.philips-muted:not(.philips-scene-dark) .philips-tv-mute { opacity: 1; }
+.k-tv.philips-scene-dark .tv-content,.k-tv.philips-scene-dark .tv-ambi { opacity: 0 !important; }
+.k-tv.philips-tv-active.tv-big .illus { aspect-ratio: 120 / 125; }
+.k-tv.philips-tv-active:not(.philips-scene-playing) .tv-ambi .tv-am,
+.k-tv.philips-tv-active:not(.philips-scene-playing) .tv-src :is(ha-icon,img),
+.k-tv.philips-tv-active .tv-src,.k-tv.philips-tv-active .tv-boot .tv-content { animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+ .philips-scene-playing:not(.no-anim) .philips-tv-track { animation: philips-tv-flow 2s linear infinite; }
+ .philips-scene-buffering:not(.no-anim) .philips-tv-buffer { animation: philips-tv-turn 1.05s linear infinite; transform-origin: center; transform-box: fill-box; }
+}
+@keyframes philips-tv-flow { to { stroke-dashoffset: -58; } }
+@keyframes philips-tv-turn { to { transform: rotate(1turn); } }
+.philips-ambi-light { opacity:0; filter:blur(2.4px); pointer-events:none; }
+.philips-ambi-reported .philips-ambi-light { opacity:var(--philips-ambi-opacity,0); }
+/* Hisense symbolic native media-player status; never simulated programmes or video. */
+.hisense-tv .his-status { opacity: 0; }
+.st-screen_on .hisense-tv .his-status { opacity: 1; }
+.hisense-tv .his-progress { opacity: 0; }
+.hisense-tv[data-his-reported="playing"] .his-progress,
+.hisense-tv[data-his-reported="buffering"] .his-progress { opacity: .9; stroke-dasharray: 10 26; animation: hisense-status-sweep 1.6s linear infinite; }
+.hisense-tv[data-his-reported="paused"] .his-progress { stroke: #e0b061; stroke-dasharray: 15 6 15; opacity: .8; }
+.hisense-tv[data-his-reported="buffering"] .his-progress { stroke: #d7b36c; }
+.st-standby .hisense-tv .his-led { fill: #c88079; opacity: .9; }
+.st-off .hisense-tv .his-led,.st-unavailable .hisense-tv .his-led { opacity: .15; }
+.st-screen_on .hisense-tv .his-led { fill: #a7bfc8; opacity: .75; }
+@keyframes hisense-status-sweep { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -36; } }
+.no-anim .hisense-tv .his-progress { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .wrap:not(.force-anim) .hisense-tv .his-progress { animation: none !important; } }
+
+.k-tv.hisense-wide .illus { background: none; }
+.k-tv.hisense-wide:not(.layout-split) .illus { width: calc(min(100cqw - 8px,220px) * var(--illus-scale,1)); max-width: calc(100% - 8px); }
+
+/* Samsung drawings animate only explicit playback and buffering states. */
+.samsung-tv-play,.samsung-tv-pause,.samsung-tv-buffer,.samsung-tv-mute { opacity: 0; }
+.samsung-scene-playing .samsung-tv-play,.samsung-scene-paused .samsung-tv-pause,
+.samsung-scene-buffering .samsung-tv-buffer,.samsung-muted:not(.samsung-scene-dark) .samsung-tv-mute { opacity: 1; }
+.k-tv.samsung-scene-dark .tv-content,.k-tv.samsung-scene-dark .tv-ambi { opacity: 0 !important; }
+.k-tv.samsung-tv-active.tv-big .illus { aspect-ratio: 120 / 125; }
+.k-tv.samsung-tv-active:not(.samsung-scene-playing) .tv-ambi .tv-am,
+.k-tv.samsung-tv-active:not(.samsung-scene-playing) .tv-src :is(ha-icon,img),
+.k-tv.samsung-tv-active .tv-src,.k-tv.samsung-tv-active .tv-boot .tv-content { animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+ .samsung-scene-playing:not(.no-anim) .samsung-tv-track { animation: samsung-tv-flow 2.8s linear infinite; }
+ .samsung-scene-buffering:not(.no-anim) .samsung-tv-buffer { animation: samsung-tv-turn 1.05s linear infinite; transform-origin: center; transform-box: fill-box; }
+}
+@keyframes samsung-tv-flow { to { stroke-dashoffset: -68; } }
+@keyframes samsung-tv-turn { to { transform: rotate(1turn); } }
+
+/* A manual portrait drawing, not a claim about the Sero rotation sensor. */
+.k-tv.samsung-tv-active:has(.samsung-tv:is(.mount-portrait,.mount-portrait_wall)) .tv-src { width: calc((100% - 8px) * .525 + 1px); aspect-ratio: 63 / 112; }
+
+/* TCL front: only an actual media_player state starts its display animation. */
+.tcl-tv-play,.tcl-tv-pause,.tcl-tv-buffer,.tcl-tv-mute { opacity: 0; }
+.tcl-scene-playing .tcl-tv-play,.tcl-scene-paused .tcl-tv-pause,
+.tcl-scene-buffering .tcl-tv-buffer,.tcl-muted:not(.tcl-scene-dark) .tcl-tv-mute { opacity: 1; }
+.k-tv.tcl-scene-dark .tv-content,.k-tv.tcl-scene-dark .tv-ambi { opacity: 0 !important; }
+.k-tv.tcl-tv-active.tv-big .illus { aspect-ratio: 120 / 125; }
+.k-tv.tcl-tv-active:not(.tcl-scene-playing) .tv-ambi .tv-am,
+.k-tv.tcl-tv-active:not(.tcl-scene-playing) .tv-src :is(ha-icon,img),
+.k-tv.tcl-tv-active .tv-src,.k-tv.tcl-tv-active .tv-boot .tv-content { animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+ .tcl-scene-playing:not(.no-anim) .tcl-tv-track { animation: tcl-tv-flow 2s linear infinite; }
+ .tcl-scene-buffering:not(.no-anim) .tcl-tv-buffer { animation: tcl-tv-turn 1.05s linear infinite; transform-origin: center; transform-box: fill-box; }
+}
+@keyframes tcl-tv-flow { to { stroke-dashoffset: -58; } }
+@keyframes tcl-tv-turn { to { transform: rotate(1turn); } }
+
+/* Sony front faces: only explicit playback animates, never an app or input name. */
+.sony-tv-play,.sony-tv-pause,.sony-tv-buffer,.sony-tv-mute { opacity: 0; }
+.sony-scene-playing .sony-tv-play,.sony-scene-paused .sony-tv-pause,
+.sony-scene-buffering .sony-tv-buffer,.sony-muted:not(.sony-scene-dark) .sony-tv-mute { opacity: 1; }
+.k-tv.sony-scene-dark .tv-content,.k-tv.sony-scene-dark .tv-ambi { opacity: 0 !important; }
+.k-tv.sony-tv-active.tv-big .illus { aspect-ratio: 120 / 125; }
+.k-tv.sony-tv-active:not(.sony-scene-playing) .tv-ambi .tv-am,
+.k-tv.sony-tv-active:not(.sony-scene-playing) .tv-src :is(ha-icon,img),
+.k-tv.sony-tv-active .tv-src,.k-tv.sony-tv-active .tv-boot .tv-content { animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+ .sony-scene-playing:not(.no-anim) .sony-tv-track { animation: sony-tv-flow 2s linear infinite; }
+ .sony-scene-buffering:not(.no-anim) .sony-tv-buffer { animation: sony-tv-turn 1.05s linear infinite; transform-origin: center; transform-box: fill-box; }
+}
+@keyframes sony-tv-flow { to { stroke-dashoffset: -46; } }
+@keyframes sony-tv-turn { to { transform: rotate(1turn); } }
+
+/* Exact Epson projector optical indication, not a measured lamp status. */
+.k-tv.no-anim .epson-optical-light { transition: none; }
+@media (prefers-reduced-motion: reduce) { .epson-optical-light { transition: none; } }
+
+/* Panasonic front: only an actual media_player state starts its display animation. */
+.panasonic-tv-play,.panasonic-tv-pause,.panasonic-tv-buffer,.panasonic-tv-mute { opacity: 0; }
+.panasonic-scene-playing .panasonic-tv-play,.panasonic-scene-paused .panasonic-tv-pause,
+.panasonic-scene-buffering .panasonic-tv-buffer,.panasonic-muted:not(.panasonic-scene-dark) .panasonic-tv-mute { opacity: 1; }
+.k-tv.panasonic-scene-dark .tv-content,.k-tv.panasonic-scene-dark .tv-ambi { opacity: 0 !important; }
+.k-tv.panasonic-tv-active.tv-big .illus { aspect-ratio: 120 / 125; }
+.k-tv.panasonic-tv-active:not(.panasonic-scene-playing) .tv-ambi .tv-am,
+.k-tv.panasonic-tv-active:not(.panasonic-scene-playing) .tv-src :is(ha-icon,img),
+.k-tv.panasonic-tv-active .tv-src,.k-tv.panasonic-tv-active .tv-boot .tv-content { animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+ .panasonic-scene-playing:not(.no-anim) .panasonic-tv-track { animation: panasonic-tv-flow 2s linear infinite; }
+ .panasonic-scene-buffering:not(.no-anim) .panasonic-tv-buffer { animation: panasonic-tv-turn 1.05s linear infinite; transform-origin: center; transform-box: fill-box; }
+}
+@keyframes panasonic-tv-flow { to { stroke-dashoffset: -58; } }
+@keyframes panasonic-tv-turn { to { transform: rotate(1turn); } }

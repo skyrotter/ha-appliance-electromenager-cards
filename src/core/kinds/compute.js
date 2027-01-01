@@ -47,6 +47,24 @@ const LG_NOTES = [[/leak/, "leak"], [/drying_failed/, "warn", "dry"], [/error_du
 // on / off features of the same integration (attributes of the main sensor) -> lamp; the warnings first
 const LG_LAMPS = { detergent_low: "detlow", softener_low: "softlow", door_lock: "doorlock", child_lock: "child", remote_start: "remote", standby: "standby", detergent: "detergent", softener: "softener", steam: "steam", steam_softener: "steamsoft", turbo_wash: "turbo", pre_wash: "prewash",
   medic_rinse: "medic", crease_care: "crease", anti_crease: "anticrease", hand_iron: "handiron", damp_dry_beep: "beep", self_clean: "tubclean", night_dry: "night", delay_start: "clock", reservation: "calendar" };
+// A native manually mapped Hisense media_player is the only source of TV
+// status. A plug, source/casting or an app name does not imply playback.
+const HISENSE_STATE = Object.freeze({ off:"off", standby:"standby", on:"screen_on", idle:"screen_on", playing:"screen_on", paused:"screen_on", buffering:"screen_on" });
+const HISENSE_LABEL = Object.freeze({off:"OFF",standby:"STBY",on:"ON",idle:"IDLE",playing:"PLAY",paused:"PAUSE",buffering:"WAIT"});
+function hisenseTvReport(m,c,hass) {
+  let raw=m.main&&domainOf(c.entity)==="media_player"?String(m.main.state).trim().toLowerCase():"";
+  // A user may map a remote integration that only estimates playback. Keep it on, not playing.
+  if(["playing","paused","buffering","idle"].includes(raw)&&!philipsReportedPlayback(hass,c,m.main))raw="on";
+  const valid=Object.prototype.hasOwnProperty.call(HISENSE_STATE,raw);
+  m.status=valid?HISENSE_STATE[raw]:"unavailable";
+  const a=valid&&m.status==="screen_on"?(m.main.attributes||{}):{};
+  const txt=v=>typeof v==="string"&&v.trim()&&!BAD.includes(v.trim().toLowerCase())?v.trim():null;
+  const volume=typeof a.volume_level==="number"&&Number.isFinite(a.volume_level)&&a.volume_level>=0&&a.volume_level<=1?a.volume_level:null;
+  m.hisense={raw:valid?raw:null,display:valid?HISENSE_LABEL[raw]:"—",source:txt(a.source),app:txt(a.app_name),title:["playing","paused","buffering"].includes(raw)?txt(a.media_title):null,volume,muted:typeof a.is_volume_muted==="boolean"?a.is_volume_muted:null};
+  // Drop optional generic media/temperature/lamp inference; keep independently mapped power/energy/cost.
+  m.lampE=null;m.picMode=null;m.tempVal=null;m.remaining=null;m.progress=null;m.program=null;
+  return m;
+}
 ApplianceCardBase.prototype._compute = function () {
   const hass = this._hass, c = this._config, d = this._def, kind = this._kind;
   const S = (i) => (i ? hass.states[i] : undefined);
@@ -68,6 +86,7 @@ ApplianceCardBase.prototype._compute = function () {
     lampE: S(c.lamp_hours), picMode: S(c.picture_mode), tank: S(c.tank_full), fanSpeed: S(c.fan_speed), targetHum: S(c.target_humidity), cleanW: S(c.clean_water), dirtyW: S(c.dirty_water), pm25: S(c.pm25), filterE: S(c.filter),
     status: "idle", phase: null, alerts: [],
   };
+  if (kind==="tv" && hisenseTvModel(c)) return hisenseTvReport(m,c,hass);
   if (main && ["water_heater", "climate"].includes(domainOf(c.entity))) {
     if (!m.temp && main.attributes.current_temperature != null) m.tempVal = main.attributes.current_temperature;
     if (!m.target && main.attributes.temperature != null) m.targetVal = main.attributes.temperature;
@@ -134,6 +153,8 @@ ApplianceCardBase.prototype._compute = function () {
   const lgKit = m.kit = lgKitOf(kind, c); // LG kitchen drawing (lg-kitchen.js)
   const lgAir = lgAirOf(kind, c); // LG air conditioner drawing (lg-air.js)
   const lgTv = lgTvOf(kind, c); // LG television drawing (lg-tv.js)
+  const tvBrand = kind === "tv" && reportedTvBrand(c);
+  if (tvBrand) { m.reportedTvBrand = tvBrand; m.reportedTvScene = "unavailable"; } // kept when the common no-entity guard returns early
   const lgCare = lgCareOf(kind, c); // LG air purifier, dehumidifier, stick vacuum (lg-care.js)
   if (!usable && !(kind === "printer_3d" && main && String(main.state).toLowerCase() === "unknown" && egState(hass, c, m.progress))) { m.status = "unavailable"; if (kind === "printer_3d") p3Extra(hass, c, m); if (lgPic || lgKit || (kind === "ceiling_fan" && lgLaundry(c, LG_CARE[kind]))) { const st = main || hass.states[mainIds[0]]; m.sy = st && String(st.state).toLowerCase() === "unknown" ? "unknown" : "nolink"; if (m.sy === "unknown") m.wmText = tr(hass, "unknown"); } if (lgAir) this._lgAir(m, S); if (lgTv) this._lgTv(m); if (lgCare) this._lgCare(m, S); return m; }
   let base = null;
@@ -501,6 +522,19 @@ ApplianceCardBase.prototype._compute = function () {
     else if (watts !== null) m.status = watts > threshold ? "screen_on" : watts >= (c.standby_threshold ?? 0.2) ? "standby" : "off";
     else m.status = base === "running" ? "screen_on" : "standby";
     if (sw && String(sw.state).toLowerCase() === "off") m.status = "off";
+    // Power alone must not imply playback, Art Mode, or rotation.
+    if (tvBrand) {
+      if (dom === "media_player") {
+        m.status = ["on","playing","paused","idle","buffering"].includes(ms) ? "screen_on" :
+          ["off","standby"].includes(ms) ? ms : "unavailable";
+        if (sw?.state === "off") m.status = "off";
+      } else if (c.entity && !main && sw?.state !== "off") m.status = "unavailable";
+      const display = S(c.screen_switch);
+      m.reportedTvPlayback=dom === "media_player" && philipsReportedPlayback(hass,c,main);
+      m.reportedTvScene = m.status !== "screen_on" ? m.status : display?.state === "off" ? "dark" :
+        m.reportedTvPlayback && ["playing","paused","buffering","idle"].includes(ms) ? ms : "on";
+      m.reportedTvMuted = dom === "media_player" && m.status === "screen_on" && main?.attributes?.is_volume_muted === true;
+    }
   } else if (kind === "range_hood") {
     const sp = m.speed ? String(m.speed.state).toLowerCase() : "", spn = num(m.speed);
     const hi = c.high_threshold ?? 130, lightT = c.light_threshold ?? 3;

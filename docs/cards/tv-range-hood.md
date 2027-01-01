@@ -116,3 +116,8 @@ light: light.hood_light         # optional
 **LG**: `model` draws the LG televisions: see [LG televisions and soundbars](lg-tv.md). `model` draws the LG wall hood (range hood card), with every state of LG ThinQ: see [LG kitchen range](lg-kitchen.md).
 
 [← All cards](../../README.md#the-cards)
+
+
+## Exact television hardware profiles
+
+The existing television card supports verified manufacturer fronts and their documented finishes/mount options. Choose the physical model in the Model selector, then map the correct actual media player. See [Samsung](samsung-tv.md), [Sony BRAVIA](sony-tv.md), [TCL / Roku TV](tcl-tv.md), [Panasonic VIERA](panasonic-viera.md), [Philips Google TV](philips-google-tv.md) and [Hisense VIDAA](hisense-tv.md). All original LG and generic TV/projector options remain available. These model profiles do not add a separate TV-box or projector card.

@@ -903,6 +903,268 @@ const lgSome=(list,full)=>full||/[?&]all\b/.test(location.search)?list:list.filt
   {const go=make('ac-split',{entity:s,model:'lg_dualcool_ai'}),no=make('ac-split',{entity:s,model:'lg_dualcool_ai',animations:false}),n=(k,st)=>k.feed({[s]:[st,{...base,swing_mode:'on'}]}).getAnimations().filter(a=>a.animationName&&a.effect.target.closest('svg')&&getComputedStyle(a.effect.target).animationPlayState==='running'&&getComputedStyle(a.effect.target).opacity!=='0').length;ok('ac-split LG: moves while working, still when off or with animations: false',n(go,'cool')>0&&n(go,'off')===0&&n(no,'cool')===0,[n(go,'cool'),n(go,'off'),n(no,'cool')].join());go.el.remove();no.el.remove();}
   {const f=JSON.stringify(customElements.get('appliance-ac-split-card').getConfigForm().schema);ok('ac-split editor: the LG models, lamps and notification',AIR.every(m=>f.includes('"lg_'+m+'"'))&&f.includes('"lamps"')&&f.includes('"notification"'));}
  }
+
+ // Samsung televisions: exact selector/finish/mount variants and actual reported media states.
+ {
+   const e='media_player.samsung_test', sc='switch.samsung_screen';
+   const expected={
+     samsung_serif_mini_24:['white','stand'],samsung_frame_ls03n:['black','wall'],samsung_frame_ls03t_32:['black','wall'],samsung_frame_ls03t:['black','wall'],samsung_frame_ls03a_65_au:['black','wall'],samsung_frame_disney100:['platinum_silver','wall'],samsung_s90c:['black','stand'],samsung_s90c_77:['black','stand'],samsung_terrace_lst7d:['titan_black_hairline','wall'],samsung_frame_ls03c_32:['black','wall'],samsung_frame:['black','wall'],samsung_frame_pro:['black','wall'],samsung_serif:['white','feet'],
+     samsung_serif_ls01d:['ivy_green','feet'],samsung_terrace:['black','wall'],samsung_sero:['navy_blue','stand'],
+     samsung_qn90f_115:['black','feet'],samsung_qn90f:['black','stand'],samsung_qn80f:['silver','stand'],samsung_s90f:['black','stand'],samsung_s95f:['black','stand'],
+     samsung_frame_ls03ha:['black','wall'],samsung_frame_ls03he_43:['black','wall'],samsung_frame_pro_ls03hw:['black','wall'],
+     samsung_terrace_lst9c:['black','wall'],samsung_qn90c_eclipse:['black','stand'],samsung_qn90h:['black','feet'],samsung_qn80f_100:['silver','feet'],samsung_qn80h_100:['black','feet'],samsung_qn80h:['black','feet'],samsung_s90f_42:['black','feet'],samsung_s90f_48_au:['black','feet'],samsung_s90h:['black','stand'],samsung_s95h:['black','stand'],samsung_serif_ls001:['white','feet'],samsung_serif_ls01r:['burgundy_red','feet'],samsung_qn90b:['black','stand'],samsung_s95b:['silver','stand'],
+   };
+   const form=JSON.stringify(customElements.get('appliance-tv-card').getConfigForm().schema);
+   const states=['off','standby','on','idle','playing','paused','buffering','unknown','unavailable'];
+   for(const [model,[finish,mount]] of Object.entries(expected)) {
+     ok('Samsung TV editor: '+model,form.includes(JSON.stringify(model)));
+     for(const layout of ['normal','compact']) {
+       const k=make('tv',{entity:e,model,finish:'not-real',style:'not-real',screen_switch:sc,...(layout==='compact'?{layout}:{})});
+       k.el.style.cssText='display:block;width:'+(layout==='compact'?220:460)+'px';
+       for(const state of states) {
+         const r=k.feed({[e]:state,[sc]:'on'}), w=r.querySelector('#wrap'), svg=r.querySelector('.samsung-tv');
+         const scene=state==='unknown'?'unavailable':state;
+         ok('Samsung TV '+model+' '+layout+' '+state,!!svg?.matches('.m-'+model+'.f-'+finish+'.mount-'+mount+'.view-front') && svg.getScreenCTM()?.b===0 && svg.getScreenCTM()?.c===0 && w?.classList.contains('samsung-scene-'+scene));
+       }
+       const r=k.feed({[e]:'playing',[sc]:'off'}), panel=r.querySelector('.samsung-tv')?.getBoundingClientRect(), fit=r.querySelector('.illus')?.getBoundingClientRect();
+       ok('Samsung TV '+model+' '+layout+' explicit dark screen, and picture fits',r.querySelector('#wrap')?.classList.contains('samsung-scene-dark')&&panel?.width>0&&fit?.height>0&&panel.left>=fit.left-1&&panel.right<=fit.right+1&&panel.top>=fit.top-1&&panel.bottom<=fit.bottom+1);
+       k.el.remove();
+     }
+   }
+   for(const [model,finish,style] of [['samsung_frame_ls03t_32','brown','wall'],['samsung_frame_ls03t_32','beige_wood','wall'],['samsung_frame_ls03t_32','vivid_lemon','feet'],['samsung_frame_ls03t_32','natural_pink','portrait'],['samsung_frame_ls03t_32','platinum_silver','portrait_wall'],['samsung_serif_mini_24','serif_red','stand'],['samsung_serif_mini_32_red','serif_red','stand'],['samsung_serif_ls01r','white','feet'],['samsung_frame_ls03n','legacy_red','wall'],['samsung_frame_ls03t','warm_walnut','feet'],['samsung_frame_ls03t','beige_wood','wall'],['samsung_frame_ls03a_65_au','brick_red','feet'],['samsung_frame_ls03a_65_au','white_beveled','wall'],['samsung_frame_ls03a_65_au','beige_wood','feet'],['samsung_serif_ls01d','white','stand'],['samsung_s90c','black','wall'],['samsung_frame_ls003','oak','wall'],['samsung_frame','teak','feet'],['samsung_frame_pro','sand_gold','feet'],['samsung_serif','white','stand'],['samsung_qn80f','black','wall'],['samsung_s95f','black','wall'],['samsung_serif','cotton_blue','feet'],['samsung_frame_ls03ha','teak','feet'],['samsung_frame_pro_ls03hw','sand_gold','feet'],['samsung_qn80h','black','wall'],['samsung_s90f_42','black','feet'],['samsung_s90f_48_au','black','wall'],['samsung_s90h','black','stand'],['samsung_qn90h','black','feet_narrow'],['samsung_serif_ls001','serif_dark_blue','feet'],['samsung_serif_ls01r','burgundy_red','stand'],['samsung_qn90b','black','wall'],['samsung_s95b','silver','wall'],['samsung_qn90f_115','black','feet_narrow'],['samsung_frame_ls03c_32','sand_gold','portrait_wall'],['samsung_qn80f_100','silver','wall']]) {
+     const k=make('tv',{entity:e,model,finish,style});
+     ok('Samsung TV exact option '+model,!!k.feed({[e]:'on'}).querySelector('.samsung-tv.f-'+finish+'.mount-'+style));
+     k.el.remove();
+   }
+   for(const [model,style,box] of [['samsung_frame_ls03t_32','wall','mini'],['samsung_frame_ls03n','wall','legacy'],['samsung_frame_ls03t','feet','legacy'],['samsung_frame_disney100','wall','wired'],['samsung_s90c','wall',''],['samsung_frame','wall','wired'],['samsung_frame_pro','wall','wireless'],['samsung_s95f','wall','wired'],['samsung_s95f','stand',''],['samsung_s90f','wall',''],['samsung_frame_ls03ha','wall','wired'],['samsung_frame_ls03he_43','wall',''],['samsung_frame_pro_ls03hw','wall','wireless'],['samsung_s95h','wall','wired'],['samsung_s95h','stand',''],['samsung_s95b','wall',''],['samsung_s95c','wall','wired'],['samsung_frame_ls03c_32','wall','mini'],['samsung_qn90f_115','wall','']]) {
+     const card=make('tv',{entity:e,model,style}),port=card.feed({[e]:'off'}).querySelector('.samsung-connect');
+     ok('Samsung TV One Connect cabinet '+model+' '+style,box?port?.classList.contains(box):!port);
+     card.el.remove();
+   }
+   for(const [alias,original] of Object.entries({samsung_s90c_83:'samsung_s90c_77',samsung_s90d_42:'samsung_s90f_42',samsung_s90d_48_nz:'samsung_s90f_48_au',samsung_s90h_48_nz:'samsung_s90f_48_au',samsung_serif_medium_32:'samsung_serif_ls001',samsung_frame_ls003:'samsung_frame_ls03n',samsung_frame_ls03r:'samsung_frame_ls03n',samsung_frame_ls03a:'samsung_frame',samsung_frame_ls03b:'samsung_frame',samsung_frame_ls03bg:'samsung_frame',samsung_frame_ls03d:'samsung_frame',samsung_serif_ls01t:'samsung_serif',samsung_terrace_lst7c:'samsung_terrace_lst9c',samsung_sero_ls05t:'samsung_sero',samsung_terrace_lst9t:'samsung_terrace_lst9c',samsung_qn90a:'samsung_qn90b',samsung_qn90c_ca:'samsung_qn90f',samsung_qn90d:'samsung_qn90f',samsung_s90h_42:'samsung_s90f_42',samsung_s90d:'samsung_s90f',samsung_s95c:'samsung_s95f',samsung_s95d:'samsung_s95f'})){
+     const a=make('tv',{entity:e,model:alias}),b=make('tv',{entity:e,model:original});
+     const draw=(o)=>o.feed({[e]:'on'}).querySelector('.samsung-tv.view-front')?.innerHTML.replace(/<title>[^<]*<\/title>/,'').replace(/ac\d+-/g,'ID-');
+     ok('Samsung exact historical front alias '+alias,!!draw(a)&&draw(a)===draw(b)&&a.sr.querySelector('.samsung-tv title').textContent!==b.sr.querySelector('.samsung-tv title').textContent);
+     a.el.remove();b.el.remove();
+   }
+   for(const [model,finish,shape,present] of [['samsung_s90f_48_au','black','.samsung-simple-blade-wide',true],['samsung_s90f_42','black','.samsung-simple-blade-wide',false],['samsung_s90f','black','.samsung-simple-blade-wide',false],['samsung_s90c','black','.samsung-simple-plus-metal',true],['samsung_s90c_77','black','.samsung-simple-plus-metal',true],['samsung_s90f','black','.samsung-simple-plus-metal',false],['samsung_frame_ls03a_65_au','brick_red','.samsung-beveled-bezel',true],['samsung_frame_ls03a_65_au','white_beveled','.samsung-beveled-bezel',true],['samsung_frame_disney100','platinum_silver','.samsung-beveled-bezel',false],['samsung_terrace_lst7d','titan_black_hairline','.samsung-hairline',true],['samsung_terrace','black','.samsung-hairline',false]]){
+     const c=make('tv',{entity:e,model,finish});ok('Samsung distinct verified historical face '+model+' '+finish,!!c.feed({[e]:'on'}).querySelector(shape)===present);c.el.remove();
+   }
+   const reject=make('tv',{entity:e,model:'samsung_frame_ls03he_43',finish:'brick_red'});
+   ok('Samsung unverified new regional bezel not accepted on 43-inch compact',!!reject.feed({[e]:'on'}).querySelector('.samsung-tv.f-black')&&!reject.sr.querySelector('.samsung-beveled-bezel'));reject.el.remove();
+   for(const width of [460,220]){
+     const p=make('tv',{entity:e,model:'samsung_sero',style:'portrait',screen:'source',screen_switch:sc});
+     p.el.style.cssText='display:block;width:'+width+'px';
+     const states=(state,panel='on')=>p.feed({[e]:[state,{source:'HDMI 1'}],[sc]:panel});
+     const r=states('on'), v=r.querySelector('.samsung-tv.view-front.mount-portrait'),pane=r.querySelector('.samsung-tv-pane'), w=v.getScreenCTM();
+     ok('Sero manual portrait orthographic '+width,pane.getAttribute('width')==='63'&&pane.getAttribute('height')==='112'&&w.b===0&&w.c===0);
+     ok('Sero portrait source fits the correct aspect '+width,getComputedStyle(r.querySelector('.tv-src')).aspectRatio==='63 / 112');
+     ok('Sero portrait explicit dark and reported play '+width,!states('playing','off').querySelector('.tv-src')&&states('playing').querySelector('#wrap').classList.contains('samsung-scene-playing'));
+     p.el.remove();
+   }
+   for(const width of [460,220]) for(const style of ['portrait','portrait_wall']){
+     const p=make('tv',{entity:e,model:'samsung_frame_ls03c_32',style,screen:'source',screen_switch:sc});
+     p.el.style.cssText='display:block;width:'+width+'px';
+     const r=p.feed({[e]:['on',{source:'HDMI 1'}],[sc]:'on'}),pane=r.querySelector('.samsung-tv-pane'),g=r.querySelector('.samsung-tv');
+     ok('Frame 32 exact portrait fitting '+width+' '+style,pane?.getAttribute('width')==='63'&&pane?.getAttribute('height')==='112'&&g.getScreenCTM()?.b===0&&g.getScreenCTM()?.c===0&&getComputedStyle(r.querySelector('.tv-src')).aspectRatio==='63 / 112');
+     ok('Frame 32 only mapped manual feet '+style,!!r.querySelector('.samsung-frame32-portrait-feet')===(style==='portrait')&&!!r.querySelector('.samsung-connect.mini'));
+     p.el.remove();
+   }
+   const k=make('tv',{entity:e,model:'samsung_frame',screen_switch:sc,screen:'source',show_controls:true});
+   const feed=(state,attributes={},screen='on')=>k.feed({[e]:[state,attributes],[sc]:screen});
+   const features=1|8|128|256|1024|16384, buttons=(r)=>[...r.querySelectorAll('button[data-sp]')].map(x=>x.dataset.sp);
+   const moves=(r)=>[...r.querySelectorAll('.samsung-tv *')].map(x=>getComputedStyle(x).animationName).filter(x=>x!=='none').join();
+   const motion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+   ok('Samsung TV only reported playing/buffering animates',moves(feed('playing'))===(motion?'':'samsung-tv-flow')&&moves(feed('buffering'))===(motion?'':'samsung-tv-turn')&&!moves(feed('paused'))&&!moves(feed('unavailable')));
+   ok('Samsung TV source not invented and dark screen has no overlay',!feed('on').querySelector('.tv-src')&&!!feed('playing',{source:'HDMI 1'}).querySelector('.tv-src')&&!feed('playing',{source:'HDMI 1'},'off').querySelector('.tv-src'));
+   ok('Samsung TV controls need features and reported playback',!buttons(feed('on')).length&&!buttons(feed('on',{supported_features:features,app_name:'Netflix'})).includes('play_pause')&&buttons(feed('playing',{supported_features:features})).includes('play_pause')&&!buttons(feed('playing',{supported_features:16384})).includes('play_pause')&&buttons(feed('paused',{supported_features:16384})).includes('play_pause'));
+   ok('Samsung TV mute uses actual boolean only',feed('playing',{is_volume_muted:true}).querySelector('#wrap').classList.contains('samsung-muted')&&!feed('playing',{is_volume_muted:'true'}).querySelector('#wrap').classList.contains('samsung-muted'));
+   ok('Samsung TV volume_set and mute need measured attributes',!buttons(feed('on',{supported_features:12})).includes('vol_up')&&!buttons(feed('on',{supported_features:12})).includes('mute')&&buttons(feed('on',{supported_features:12,volume_level:.2,is_volume_muted:false})).join()===['mute','vol_up','vol_down'].join());
+   ok('Samsung exact measured volume rejects strings or out-of-range',!buttons(feed('on',{supported_features:4,volume_level:'0.2'})).includes('vol_up')&&!buttons(feed('on',{supported_features:4,volume_level:1.2})).includes('vol_up'));
+   ok('Samsung exact source rejects non-string values',!feed('on',{source:{input:'HDMI'}}).querySelector('.tv-src'));
+   const serviceCalls=[], send=(state,attrs,key)=>{feed(state,attrs);k.el._hass.callService=(...args)=>serviceCalls.push(args);k.el._spkCmd(key);};
+   send('on',{supported_features:4,volume_level:'0.2'},'vol_up');
+   send('on',{supported_features:1|16384,app_name:'Netflix'},'play_pause');
+   ok('Samsung exact action guards reject direct inferred command',serviceCalls.length===0);
+   send('on',{supported_features:4,volume_level:.2},'vol_up');
+   ok('Samsung exact action sends normalized measured volume',serviceCalls.at(-1)?.[1]==='volume_set'&&serviceCalls.at(-1)?.[2]?.volume_level===.21);
+   send('paused',{supported_features:16384},'play_pause');
+   ok('Samsung exact action sends advertised play',serviceCalls.at(-1)?.[1]==='media_play');
+   const source=feed('on',{source:'HDMI 1'}), slot=source.querySelector('.illus'), srcStyle=getComputedStyle(slot);
+   ok('Samsung TV large view matches its taller illustration slot',slot.querySelector('svg').getAttribute('viewBox')==='0 7 120 125'&&srcStyle.aspectRatio==='120 / 125');
+   for(const model of ['', 'lg_oled_c']){
+     const old=make('tv',{entity:e,model,screen:'source',show_controls:true}), r=old.feed({[e]:['on',{source:'HDMI 1'}]});
+     ok('Unchanged existing TV branch '+(model||'generic'),!r.querySelector('.samsung-tv')&&!r.querySelector('#wrap').classList.contains('samsung-tv-active')&&(model||r.querySelector('.illus svg').getAttribute('viewBox')==='0 23 120 93'));
+     old.el.remove();
+   }
+   k.el.remove();
+ }
+ // TCL C-series and Roku TV: physical fronts plus reported, capability-gated states.
+ {
+  const e='media_player.tcl_tv',sc='switch.tcl_screen';
+  const expected={tcl_c655_55:["black","feet"],tcl_c755_55:["black","stand"],tcl_roku_rc650k_55:["brushed_metal","feet"],tcl_roku_rp630k_55:["brushed_metal","feet"],tcl_c7k_98:["black","feet"],tcl_c8k_98:["black","feet"],tcl_c7l_75:["black","stand"],tcl_c7l_98:["black","feet"],tcl_c8l_98:["black","feet"],tcl_c645_55:["black","feet"],tcl_c745_55:["black","stand"],tcl_c845_65:["black","stand"],tcl_roku_s325_32:["black","feet"],tcl_roku_s435_55:["black","feet"],tcl_roku_s535_55:["brushed_metal","feet"],tcl_roku_q825_65:["brushed_metal","stand"],tcl_c6k:['black','feet'],tcl_c7k:['black','stand'],tcl_c8k:['black','stand'],tcl_c8l:['black','stand'],tcl_c855k:['black','stand'],tcl_roku_6_2018:['brushed_metal','feet'],tcl_roku_r635_65:['brushed_metal','feet'],tcl_roku_r655_65:['black','stand']};
+  const form=JSON.stringify(customElements.get('appliance-tv-card').getConfigForm().schema);
+  for(const [model,[finish,mount]] of Object.entries(expected)){
+   ok('TCL editor exact '+model,form.includes(JSON.stringify(model)));
+   for(const width of [460,220]){
+    const k=make('tv',{entity:e,model,finish:'not-real',style:'other',screen_switch:sc});k.el.style.cssText='display:block;width:'+width+'px';
+    for(const state of ['off','standby','on','idle','playing','paused','buffering','unknown','unavailable']){
+     const r=k.feed({[e]:state,[sc]:'on'}),v=r.querySelector('.tcl-tv.view-front.f-'+finish+'.mount-'+mount),m=v?.getScreenCTM(),f=v?.getBoundingClientRect(),b=r.querySelector('.illus')?.getBoundingClientRect();
+     ok('TCL front '+model+' '+width+' '+state,!!m&&m.b===0&&m.c===0&&f.width>0&&f.left>=b.left-1&&f.right<=b.right+1&&f.top>=b.top-1&&f.bottom<=b.bottom+1&&r.querySelector('#wrap').classList.contains('tcl-scene-'+(state==='unknown'?'unavailable':state)));
+    }
+    k.el.remove();
+   }
+  }
+  const makeTv=(model,style)=>make('tv',{entity:e,model,style,show_controls:true,screen_switch:sc,screen:'source'});
+  const a=makeTv('tcl_roku_r635_65','feet_narrow'),b=makeTv('tcl_c6k','feet_narrow'),c=makeTv('tcl_c8l','wall');
+  const r=(o,s,x={},on='on')=>o.feed({[e]:[s,x],[sc]:on}),moves=el=>[...el.querySelectorAll('.tcl-tv *')].map(n=>getComputedStyle(n).animationName).filter(n=>n!=='none').join(),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  ok('TCL manual mounts do not rotate fronts',!!r(a,'on').querySelector('.tcl-tv.view-front.mount-feet_narrow .tcl-tv-feet')&&!!r(b,'on').querySelector('.tcl-tv.view-front.mount-feet')&&!!r(c,'on').querySelector('.tcl-tv.view-front.mount-wall')&&!c.sr.querySelector('.tcl-tv-stand'));
+  ok('TCL Roku app is not playback and reported motion honors preference',!moves(r(a,'on',{app_name:'Netflix'}))&&!moves(r(a,'paused'))&&moves(r(a,'playing'))===(reduce?'':'tcl-tv-flow')&&moves(r(a,'buffering'))===(reduce?'':'tcl-tv-turn'));
+  const controls=sr=>[...sr.querySelectorAll('button[data-sp]')].map(x=>x.dataset.sp), sf=1|128|256|16384;
+  ok('TCL uses only sourced media features',!controls(r(a,'on')).length&&!controls(r(a,'on',{app_name:'Netflix',supported_features:sf})).includes('play_pause')&&controls(r(a,'playing',{supported_features:sf})).includes('play_pause'));
+  ok('TCL tracks not channels',!controls(r(a,'playing',{supported_features:16|32})).some(k=>k==='ch_up'||k==='ch_down'));
+  ok('TCL actual source overlay hides when screen explicitly off',!r(a,'on').querySelector('.tv-src')&&!!r(a,'playing',{source:'HDMI 1'}).querySelector('.tv-src')&&!r(a,'playing',{source:'HDMI 1'},'off').querySelector('.tv-src'));
+  // Regional TCL 55-inch exact fronts: wall mount, native stands, state and command guards.
+  for(const model of ['tcl_c655_55','tcl_c755_55','tcl_roku_rc650k_55','tcl_roku_rp630k_55']){
+   const k=makeTv(model,'wall'),v=r(k,'on').querySelector('.tcl-tv.mount-wall');
+   ok('TCL regional wall '+model,!!v&&!v.querySelector('.tcl-tv-feet,.tcl-tv-stand'));
+   k.el.remove();
+   const rem='remote.tcl', t=make('tv',{entity:e,model,entity_remote:rem,show_navigation:true,show_controls:true}), isRoku=model.includes('roku'), good=isRoku?'roku':'androidtv_remote', wrong=isRoku?'androidtv_remote':'roku';
+   const nav=(rp,remoteState)=>t.feed({[e]:'on',[rem]:remoteState},{[rem]:{platform:rp}});
+   ok('TCL regional native remote '+model,!!nav(good,'on').querySelector('button[data-nav="home"]')&&!!t.el._tvWay());
+   ok('TCL regional wrong-platform remote '+model,!nav(wrong,'on').querySelector('button[data-nav]')&&!t.el._tvWay());
+   ok('TCL regional unavailable remote '+model,!nav(good,'unavailable').querySelector('button[data-nav]')&&!t.el._tvWay());
+   t.el.remove();
+  }
+  const g=makeTv('tcl_c655_55','feet'), gp={[e]:{platform:'androidtv_remote'}}, real={[e]:{platform:'cast'}};
+  const playAttrs={supported_features:1|16384};
+  const ass=g.feed({[e]:['playing',playAttrs],[sc]:'on'},gp);
+  ok('TCL Android TV Remote assumed playback is inert',ass.querySelector('#wrap').classList.contains('tcl-scene-on')&&!moves(ass)&&!controls(ass).includes('play_pause'));
+  const calls=[];g.el._hass.callService=(...args)=>calls.push(args);g.el._spkCmd('play_pause');
+  ok('TCL direct assumed playback command rejected',calls.length===0);
+  const explicit=g.feed({[e]:['playing',{...playAttrs,assumed_state:true}],[sc]:'on'},real);
+  ok('TCL assumed_state flag is inert',explicit.querySelector('#wrap').classList.contains('tcl-scene-on')&&!moves(explicit));
+  const verified=g.feed({[e]:['playing',playAttrs],[sc]:'on'},real);
+  ok('TCL actual separately mapped playback allowed',verified.querySelector('#wrap').classList.contains('tcl-scene-playing')&&controls(verified).includes('play_pause'));
+  g.el.remove();
+  for(const o of [a,b,c])o.el.remove();
+ }
+ // Sony BRAVIA models: orthographic fronts and exact mounting variants observe reported states only.
+ {
+   const e='media_player.bravia', sc='switch.bravia_panel';
+   const models={sony_bravia_a80j:'titanium_black',sony_bravia_a80k:'titanium_black',sony_bravia_a80l:'titanium_black',sony_bravia_a95l:'black',sony_bravia_3:'black',sony_bravia_7:'dark_silver',sony_bravia_8:'dark_silver',sony_bravia_9:'dark_silver',sony_bravia_a95l_77:'black',sony_bravia_a95k:'titanium_black',sony_bravia_3_ii:'black',sony_bravia_7_ii:'black',sony_bravia_8_ii:'black',sony_bravia_9_ii:'black',sony_bravia_a80j_65:'titanium_black',sony_bravia_a80j_77:'titanium_black',sony_bravia_a80k_65:'titanium_black',sony_bravia_a80k_77:'titanium_black',sony_bravia_a80l_65:'titanium_black',sony_bravia_a80l_77:'titanium_black',sony_bravia_a80l_83:'titanium_black',sony_bravia_3_43:'black',sony_bravia_3_50:'black',sony_bravia_3_85:'black',sony_bravia_3_ii_43:'black',sony_bravia_7_ii_98:'black',sony_bravia_9_ii_115:'aluminum_black'};
+   const form=JSON.stringify(customElements.get('appliance-tv-card').getConfigForm().schema);
+   const states=['off','standby','on','idle','playing','paused','buffering','unavailable','unknown'];
+   for(const [model,finish] of Object.entries(models)){
+     ok('Sony TV editor '+model,form.includes(JSON.stringify(model)));
+     for(const width of [460,220]){
+       const k=make('tv',{entity:e,model,style:'unsupported',screen_switch:sc});
+       const mast=['sony_bravia_a95k','sony_bravia_7_ii','sony_bravia_9_ii'].includes(model)?'stand':'feet';
+       k.el.style.cssText='display:block;width:'+width+'px';
+       for(const state of states){
+         const r=k.feed({[e]:state,[sc]:'on'}),picture=r.querySelector('.sony-tv.view-front.f-'+finish+'.mount-'+mast),
+           wrap=r.querySelector('#wrap'), m=picture?.getScreenCTM(), panel=picture?.getBoundingClientRect(), fit=r.querySelector('.illus')?.getBoundingClientRect();
+         ok('Sony TV front '+model+' '+width+' '+state,wrap.classList.contains('sony-scene-'+(state==='unknown'?'unavailable':state))&&m&&m.b===0&&m.c===0&&panel.width>0&&panel.left>=fit.left-1&&panel.right<=fit.right+1&&panel.top>=fit.top-1&&panel.bottom<=fit.bottom+1);
+       }
+       ok('Sony TV explicit dark screen '+model+' '+width,k.feed({[e]:'playing',[sc]:'off'}).querySelector('#wrap').classList.contains('sony-scene-dark'));
+       k.el.remove();
+     }
+   }
+   for(const [model,style,expected] of [['sony_bravia_a80l','wall','wall'],['sony_bravia_a80l','feet_narrow','feet_narrow'],['sony_bravia_a95l','feet_narrow','feet'],['sony_bravia_3','feet_soundbar','feet'],['sony_bravia_7','feet_soundbar','feet_soundbar'],['sony_bravia_8','feet_narrow','feet_narrow'],['sony_bravia_9','feet_narrow_soundbar','feet_narrow_soundbar']]){
+     const k=make('tv',{entity:e,model,style}),drawing=k.feed({[e]:'on'}).querySelector('.sony-tv.view-front.mount-'+expected);
+     ok('Sony TV real foot positions '+model+' '+style,!!drawing&&(expected==='wall')===!drawing.querySelector('.sony-tv-feet'));
+     k.el.remove();
+   }
+   for(const [model,style,front,support] of [['sony_bravia_a80j','feet_narrow','feet_narrow','feet'],['sony_bravia_a80k','feet_soundbar','feet_soundbar','feet'],['sony_bravia_a95l_77','feet_narrow','feet_narrow','feet'],['sony_bravia_a95k','feet','stand','slab'],['sony_bravia_7_ii','feet_narrow','stand','mirage'],['sony_bravia_8_ii','feet_narrow','feet','feet'],['sony_bravia_8_ii','feet_soundbar','feet_soundbar','feet'],['sony_bravia_9_ii','wall','wall',''],['sony_bravia_3_43','feet_narrow','feet','feet'],['sony_bravia_3_50','feet_narrow','feet','feet'],['sony_bravia_3_ii_43','feet_narrow','feet','feet'],['sony_bravia_3_85','feet_narrow','feet_narrow','feet'],['sony_bravia_7_ii_98','stand','feet','feet'],['sony_bravia_9_ii_115','feet_narrow','feet','feet'],['sony_bravia_a80l_83','feet_soundbar','feet_soundbar','feet']]){
+     const k=make('tv',{entity:e,model,style}),v=k.feed({[e]:'on'}).querySelector('.sony-tv.view-front.mount-'+front);
+     ok('Sony verified new-generation stand '+model+' '+style,!!v&&(support?!!v.querySelector('.sony-tv-'+support):!v.querySelector('.sony-tv-mirage')));
+     k.el.remove();
+   }
+   const k=make('tv',{entity:e,model:'sony_bravia_9',screen:'source',show_controls:true,screen_switch:sc});
+   const feed=(state,attributes={},panel='on')=>k.feed({[e]:[state,attributes],[sc]:panel});
+   const moving=r=>[...r.querySelectorAll('.sony-tv *')].map(x=>getComputedStyle(x).animationName).filter(s=>s!=='none').join();
+   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+   const buttons=r=>[...r.querySelectorAll('button[data-sp]')].map(x=>x.dataset.sp);
+   const flags=1|8|128|256|1024|16384;
+   ok('Sony TV actual playback only',moving(feed('playing'))===(reduce?'':'sony-tv-flow')&&moving(feed('buffering'))===(reduce?'':'sony-tv-turn')&&!moving(feed('paused'))&&!moving(feed('on',{app_name:'Netflix'}))&&!moving(feed('unavailable')));
+   ok('Sony TV missing features/current playback are not inferred',!buttons(feed('on')).length&&!buttons(feed('on',{app_name:'Netflix',supported_features:flags})).includes('play_pause')&&buttons(feed('playing',{supported_features:flags})).includes('play_pause')&&!buttons(feed('playing',{supported_features:16384})).includes('play_pause'));
+   ok('Sony TV real source, suppressed on explicitly dark switch',!feed('on').querySelector('.tv-src')&&!!feed('on',{source:'HDMI 1'}).querySelector('.tv-src')&&!feed('playing',{source:'HDMI 1'},'off').querySelector('.tv-src'));
+   ok('Sony TV measured attributes only',!buttons(feed('on',{supported_features:4,volume_level:'0.2'})).includes('vol_up')&&!buttons(feed('on',{supported_features:4,volume_level:1.2})).includes('vol_up')&&buttons(feed('on',{supported_features:4,volume_level:.2})).includes('vol_up')&&!feed('on',{source:{input:'HDMI'}}).querySelector('.tv-src'));
+   const services=[], invoke=(state,attrs,key)=>{feed(state,attrs);k.el._hass.callService=(...args)=>services.push(args);k.el._spkCmd(key);};
+   invoke('on',{supported_features:4,volume_level:'0.2'},'vol_up');invoke('on',{supported_features:1|16384,app_name:'Netflix'},'play_pause');
+   ok('Sony TV direct commands do not infer volume/playback',services.length===0);
+   invoke('on',{supported_features:4,volume_level:.2},'vol_up');ok('Sony TV normalized measured volume action',services.at(-1)?.[1]==='volume_set'&&services.at(-1)?.[2]?.volume_level===.21);
+   invoke('paused',{supported_features:16384},'play_pause');ok('Sony TV advertised play action',services.at(-1)?.[1]==='media_play');
+   k.el.remove();
+ }
+ // Panasonic exact VIERA fronts, mounts and guarded real-state controls.
+ {
+  const e='media_player.viera_tv',sc='switch.viera_panel',rem='remote.viera';
+  const expected={"panasonic_tx48jz980e":[1069,622,"black",["feet","feet_narrow","wall"]],"panasonic_tx55fz802b":[1228,713,"black",["stand","wall"]],"panasonic_tx65gz1000e":[1449,837,"black",["stand","wall"]],"panasonic_tx65hz1500b":[1449,874,"black",["stand","wall"]],"panasonic_tx40dx700b":[895,514,"silver",["feet","wall"]],"panasonic_tx50dx700b":[1115,647,"silver",["feet","feet_narrow","wall"]],"panasonic_tx58dx700b":[1290,753,"silver",["feet","feet_narrow","wall"]],"panasonic_tx55cx680b":[1242,719,"black",["stand","wall"]],"panasonic_txp50gt60e":[1170,697,"black",["stand","wall"]],"panasonic_tx65exw784":[1457,841,"silver",["stand","wall"]],"panasonic_tx58dx800e":[1290,753,"silver",["stand","wall"]],"panasonic_tx58ax802b":[1306,779,"black",["stand","wall"]]};
+  const form=JSON.stringify(customElements.get('appliance-tv-card').getConfigForm().schema);
+  for(const [model,[w,h,finish,mounts]] of Object.entries(expected)){
+   ok('Panasonic editor '+model,form.includes(JSON.stringify(model)));
+   for(const layout of ['','compact'])for(const mount of [...mounts,'other']){
+    const k=make('tv',{entity:e,model,finish:'unsupported',style:mount,layout,screen_switch:sc,show_controls:true});k.el.style.cssText='display:block;width:'+(layout?220:460)+'px';
+    for(const state of ['off','standby','on','idle','playing','paused','buffering','unknown','unavailable']){
+     const r=k.feed({[e]:state,[sc]:'on'}),v=r.querySelector('.panasonic-tv.view-front.f-'+finish+'.mount-'+(mount==='other'?mounts[0]:mount)),m=v?.getScreenCTM(),b=v?.getBoundingClientRect(),svg=r.querySelector('svg')?.getBoundingClientRect();
+     ok('Panasonic front '+model+' '+layout+' '+mount+' '+state,!!m&&m.b===0&&m.c===0&&v.dataset.oemSize===w+'x'+h&&b.width>0&&b.left>=svg.left-1&&b.right<=svg.right+1&&b.top>=svg.top-1&&b.bottom<=svg.bottom+1&&r.querySelector('#wrap').classList.contains('panasonic-scene-'+(state==='unknown'?'unavailable':state)));
+    }
+    k.el.remove();
+   }
+  }
+  const a=make('tv',{entity:e,model:'panasonic_tx48jz980e',style:'feet_narrow',show_controls:true,screen_switch:sc,screen:'source',entity_remote:rem,show_navigation:true});
+  const r=(s,x={},on='on',rp='panasonic_viera')=>a.feed({[e]:[s,x],[sc]:on,[rem]:'on'},{[rem]:{platform:rp}}),moves=el=>[...el.querySelectorAll('.panasonic-tv *')].map(n=>getComputedStyle(n).animationName).filter(n=>n!=='none').join(),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  ok('Panasonic no playback inferred from app/source',!moves(r('on',{app_name:'Netflix'}))&&!moves(r('paused'))&&moves(r('playing'))===(reduced?'':'panasonic-tv-flow')&&moves(r('buffering'))===(reduced?'':'panasonic-tv-turn'));
+  const controls=el=>[...el.querySelectorAll('button[data-sp]')].map(x=>x.dataset.sp),sf=1|128|256|16384|4|8|2048;
+  ok('Panasonic reported supported features only',!controls(r('on')).length&&!controls(r('on',{source:'HDMI 1',supported_features:sf})).includes('play_pause')&&controls(r('playing',{supported_features:1})).includes('play_pause')&&!controls(r('playing',{supported_features:16384})).includes('play_pause'));
+  ok('Panasonic typed volume guard',!controls(r('on',{supported_features:4,volume_level:'0.5'})).includes('vol_up')&&controls(r('on',{supported_features:4,volume_level:.5})).includes('vol_up'));
+  ok('Panasonic explicit native remote',!!r('on',{},'on','panasonic_viera').querySelector('.tv-nav')&&a.el._tvWay()?.map.ok==='enter'&&!r('on',{},'on','roku').querySelector('.tv-nav'));
+  ok('Panasonic screen switch hides actual source',!!r('playing',{source:'HDMI 1'}).querySelector('.tv-src')&&!r('playing',{source:'HDMI 1'},'off').querySelector('.tv-src'));
+  ok('Panasonic tracks not channels',!controls(r('playing',{supported_features:16|32})).some(x=>x==='ch_up'||x==='ch_down'));
+  a.el.remove();
+ }
+ // Philips exact Google TV frontal models, actual playback vs assumed Android TV Remote state.
+ {
+  const e='media_player.philips_tv',sc='switch.philips_panel',rem='remote.philips_tv',lt='light.philips_ambi';
+  const expected={"philips_42oled809":[932,541,"metal_bezel",3,["stand","wall"]],"philips_48oled809":[1070,618,"metal_bezel",3,["stand","wall"]],"philips_55oled809":[1225,701,"metal_bezel",3,["stand","wall"]],"philips_65oled809":[1444,831,"metal_bezel",3,["stand","wall"]],"philips_77oled809":[1723,991,"metal_bezel",3,["feet","feet_soundbar","wall"]],"philips_42oled810":[932,541,"metal_bezel",3,["stand","wall"]],"philips_48oled810":[1068,618,"metal_bezel",3,["stand","wall"]],"philips_55oled810":[1226,708,"metal_bezel",3,["stand","wall"]],"philips_65oled810":[1444,831,"metal_bezel",3,["stand","wall"]],"philips_77oled810":[1723,991,"metal_bezel",3,["feet","wall"]],"philips_55oled909":[1225,740,"metal_bezel",4,["feet","wall"]],"philips_65oled909":[1444,863,"metal_bezel",4,["feet","wall"]],"philips_77oled909":[1712,1017,"metal_bezel",4,["feet","wall"]],"philips_55oled910":[1225,740,"metal_bezel",4,["feet","wall"]],"philips_65oled910":[1444,863,"metal_bezel",4,["feet","wall"]],"philips_77oled910":[1712,1017,"metal_bezel",4,["feet","wall"]],"philips_65oled950":[1444,831,"metal_bezel",4,["feet","wall"]],"philips_77oled950":[1712,991,"metal_bezel",4,["feet","wall"]],"philips_65oled959":[1444,863,"metal_bezel",3,["stand","wall"]],"philips_43pus8808":[963,570,"anthracite_grey",3,["stand","wall"]],"philips_50pus8808":[1116,655,"anthracite_grey",3,["stand","wall"]],"philips_55pus8808":[1231,720,"anthracite_grey",3,["stand","wall"]],"philips_65pus8808":[1451,844,"anthracite_grey",3,["stand","wall"]],"philips_75pus8808":[1671,970,"anthracite_grey",3,["feet","feet_narrow","wall"]],"philips_85pus8808":[1894,1097,"anthracite_grey",3,["feet","feet_narrow","wall"]]};
+  const form=JSON.stringify(customElements.get('appliance-tv-card').getConfigForm().schema);
+  for(const [model,[w,h,finish,sides,mounts]] of Object.entries(expected)){
+   ok('Philips editor '+model,form.includes(JSON.stringify(model)));
+   for(const layout of ['','compact'])for(const mount of [...mounts,'other']){
+    const k=make('tv',{entity:e,model,finish:'unsupported',style:mount,layout,screen_switch:sc,show_controls:true});k.el.style.cssText='display:block;width:'+(layout?220:460)+'px';
+    for(const state of ['off','standby','on','idle','playing','paused','buffering','unknown','unavailable']){
+     const r=k.feed({[e]:state,[sc]:'on'}),v=r.querySelector('.philips-tv.view-front.f-'+finish+'.mount-'+(mount==='other'?mounts[0]:mount)),m=v?.getScreenCTM(),b=v?.getBoundingClientRect(),svg=r.querySelector('svg')?.getBoundingClientRect();
+     ok('Philips exact front '+model+' '+layout+' '+mount+' '+state,!!m&&m.b===0&&m.c===0&&v.dataset.oemSize===w+'x'+h&&v.dataset.ambiSides===String(sides)&&b.width>0&&b.left>=svg.left-1&&b.right<=svg.right+1&&b.top>=svg.top-1&&b.bottom<=svg.bottom+1&&r.querySelector('#wrap').classList.contains('philips-scene-'+(state==='unknown'?'unavailable':state)));
+    }
+    k.el.remove();
+   }
+  }
+  const a=make('tv',{entity:e,model:'philips_65oled959',show_controls:true,screen_switch:sc,screen:'source',entity_remote:rem,show_navigation:true,ambilight:lt,ambilight_mode:'light'});
+  const r=(s,x={},on='on',rp='androidtv_remote',mp='cast',light='off')=>a.feed({[e]:[s,x],[sc]:on,[rem]:'on',[lt]:light},{[rem]:{platform:rp},[e]:{platform:mp}}),moves=el=>[...el.querySelectorAll('.philips-tv *')].map(n=>getComputedStyle(n).animationName).filter(n=>n!=='none').join(),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const controls=el=>[...el.querySelectorAll('button[data-sp]')].map(x=>x.dataset.sp),sf=1|128|256|16384|4|8|2048;
+  ok('Philips no playback inferred from source/app',!moves(r('on',{app_name:'Netflix'}))&&!moves(r('paused'))&&moves(r('playing'))===(reduced?'':'philips-tv-flow')&&moves(r('buffering'))===(reduced?'':'philips-tv-turn'));
+  for(const state of ['playing','paused','buffering']){
+    const sr=r(state,{app_name:'Netflix',supported_features:sf,media_title:'Not actually reported'},'on','androidtv_remote','androidtv_remote');
+    ok('Philips raw Android remote state not actual '+state,sr.querySelector('#wrap').classList.contains('philips-scene-on')&&!moves(sr)&&!controls(sr).includes('play_pause')&&!sr.querySelector('#info').textContent.includes('Not actually reported'));
+    const t=r(state,{assumed_state:true,supported_features:sf});ok('Philips assumed state guard '+state,t.querySelector('#wrap').classList.contains('philips-scene-on')&&!controls(t).includes('play_pause')&&!moves(t));
+  }
+  ok('Philips supported actual features only',!controls(r('on')).length&&!controls(r('on',{source:'HDMI 1',supported_features:sf})).includes('play_pause')&&controls(r('playing',{supported_features:1})).includes('play_pause')&&!controls(r('playing',{supported_features:16384})).includes('play_pause'));
+  ok('Philips typed volume guard',!controls(r('on',{supported_features:4,volume_level:'0.5'})).includes('vol_up')&&controls(r('on',{supported_features:4,volume_level:.5})).includes('vol_up'));
+  ok('Philips explicit supported remote route',!!r('on').querySelector('.tv-nav')&&a.el._tvWay()?.map.ok==='DPAD_CENTER'&&!!r('on',{},'on','philips_js').querySelector('.tv-nav')&&a.el._tvWay()?.map.ok==='Confirm'&&!r('on',{},'on','roku').querySelector('.tv-nav'));
+  const overlay=r('on',{source:'HDMI 1'}), b=overlay.querySelector('.tv-src')?.getBoundingClientRect(), pane=overlay.querySelector('.philips-tv-pane')?.getBoundingClientRect();ok('Philips floor source overlay stays in physical panel',b&&pane&&Math.abs((b.top+b.bottom)-(pane.top+pane.bottom))<5&&b.width<=pane.width+3);
+  ok('Philips mapped screen switch hides actual source',!r('playing',{source:'HDMI 1'},'off').querySelector('.tv-src'));
+  ok('Philips tracks not channels',!controls(r('playing',{supported_features:16|32})).some(x=>x==='ch_up'||x==='ch_down'));
+  ok('Philips no invented Ambilight RGB',!r('on',{},'on','androidtv_remote','cast',['on',{}]).querySelector('#wrap').classList.contains('philips-ambi-reported')&&!r('on',{},'on','androidtv_remote','cast',['on',{rgb_color:['1',2,3]}]).querySelector('#wrap').classList.contains('philips-ambi-reported'));
+  ok('Philips static actual mapped Ambilight RGB',r('off',{},'on','androidtv_remote','cast',['on',{rgb_color:[12,48,100],brightness:128}]).querySelector('#wrap').classList.contains('philips-ambi-reported')&&a.sr.querySelector('#wrap').style.getPropertyValue('--philips-ambi-rgb')==='rgb(12,48,100)');
+  ok('Philips no fabricated dynamic television colours',!r('on',{},'on','androidtv_remote','cast',['on',{rgb_color:[12,48,100],effect:'video'}]).querySelector('#wrap').classList.contains('philips-ambi-reported')&&!r('on',{},'on','androidtv_remote','cast','unavailable').querySelector('#wrap').classList.contains('philips-ambi-reported'));
+  a.el.remove();
+  const bcard=card('tv',{entity:e,model:'philips_55oled810',show_controls:true},[mk(e,'playing',{supported_features:1})],'en');
+  const stale=(platform,raw)=>{const h=hassOf([mk(e,'playing',{supported_features:1,...raw})],'en');h.entities={[e]:{platform}};bcard.el.hass=h;return h;};
+  const h1=stale('cast',{});ok('Philips actual play control before registry change',controls(bcard.sr).includes('play_pause'));bcard.el._spkCmd('play_pause');ok('Philips actual media_pause call',h1.calls.some(x=>x[0]==='media_player'&&x[1]==='media_pause'));
+  const h2=stale('androidtv_remote',{});ok('Philips same state registry change disables assumed play',!controls(bcard.sr).includes('play_pause'));bcard.el._spkCmd('play_pause');ok('Philips stale command rejected on assumed state',h2.calls.length===0);
+  const h3=stale('cast',{assumed_state:true});ok('Philips same state assumed attribute guard',!controls(bcard.sr).includes('play_pause'));bcard.el._spkCmd('play_pause');ok('Philips assumed attribute direct rejection',h3.calls.length===0);bcard.el.remove();
+ }
  // televisions: every state of webostv, lg_netcast, lg_tv_rs232 and lg_infrared, the "Screen" switch of webostv, and idle, buffering, standby of the cast integration
  {const TV=['oled_g','oled_w6','oled_m5','oled_c','oled_c42','oled_c6e','oled_b','oled_b6e','oled_b4','oled_b2','oled_c1','oled_t','pose','mrgb','qned93','qned85','qned87','qned81','nano81','nu80','nu80_43','ur78','lx7','stanbyme','stanbyme2','lq63','lb65','lr60'],s='media_player.tv',b={volume_level:.24,is_volume_muted:false,source:'HDMI 1',source_list:['HDMI 1','HDMI 2'],sound_output:'tv_speaker',supported_features:24509};
   const c=[['off',{[s]:['off',{supported_features:24509}]}],...['on','idle','playing','paused','buffering','standby','unknown','unavailable'].map(x=>[x,{[s]:[x,['on','idle','playing','paused','buffering'].includes(x)?b:{}]}])],on=(l,a,more={})=>c.push([l,{[s]:['playing',{...b,...a}],...more}]);
@@ -6892,6 +7154,51 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// Hisense UK exact VIDAA television fronts, mounts and reported media player state.
+{
+ const M={"hisense_55u7stuk":{"sku":"55U7STUK","finish":"Black/Dark grey","standColour":"Black","mount":"trapezoid","w":1226.0,"h":715.0,"withH":772.0,"top":1.2,"left":1.2,"right":1.2,"bottom":15.6,"footWidth":397.0,"innerWidth":null,"vesa":"200x300"},"hisense_55u7stuk_pro":{"sku":"55U7STUK PRO","finish":"Black/Dark grey","standColour":"Black/Dark Grey","mount":"loop","w":1226.0,"h":714.0,"withH":744.0,"top":1.0,"left":1.0,"right":1.0,"bottom":15.6,"footWidth":377.0,"innerWidth":null,"vesa":"400x400"},"hisense_65u7stuk":{"sku":"65U7STUK","finish":"Black/Dark grey","standColour":"Black","mount":"trapezoid","w":1445.0,"h":837.0,"withH":895.0,"top":1.4,"left":1.4,"right":1.4,"bottom":14.3,"footWidth":325.0,"innerWidth":null,"vesa":"400x300"},"hisense_50u7stuk":{"sku":"50U7STUK","finish":"Black/Dark grey","standColour":"Black","mount":"trapezoid","w":1110.0,"h":648.0,"withH":705.0,"top":2.3,"left":2.3,"right":2.3,"bottom":14.6,"footWidth":397.0,"innerWidth":null,"vesa":"400x300"},"hisense_75u7stuk":{"sku":"75U7STUK","finish":"Black/Dark grey","standColour":"Black","mount":"trapezoid","w":1668.0,"h":963.0,"withH":1024.0,"top":1.6,"left":1.6,"right":1.6,"bottom":16.0,"footWidth":425.0,"innerWidth":null,"vesa":"500x400"},"hisense_85u7stuk":{"sku":"85U7STUK","finish":"Black/Dark grey","standColour":"Black","mount":"trapezoid","w":1891.0,"h":1087.0,"withH":1150.0,"top":1.6,"left":1.6,"right":1.6,"bottom":17.9,"footWidth":425.0,"innerWidth":null,"vesa":"600x400"},"hisense_100u7stuk":{"sku":"100U7STUK","finish":"Black/Dark grey","standColour":"Black/Dark Grey","mount":"feet","w":2229.0,"h":1282.0,"withH":1317.0,"top":2.2,"left":2.2,"right":2.2,"bottom":17.5,"footWidth":1735.0,"innerWidth":null,"vesa":"800x400"},"hisense_75u7stuk_pro":{"sku":"75U7STUK PRO","finish":"Black/Dark grey","standColour":"Black/Dark Grey","mount":"loop","w":1668.0,"h":963.0,"withH":997.0,"top":1.6,"left":1.6,"right":1.6,"bottom":14.0,"footWidth":427.0,"innerWidth":null,"vesa":"400x400"},"hisense_85u7stuk_pro":{"sku":"85U7STUK PRO","finish":"Black/Dark grey","standColour":"Black/Dark Grey","mount":"loop","w":1890.0,"h":1088.0,"withH":1120.0,"top":1.6,"left":1.6,"right":1.6,"bottom":14.9,"footWidth":430.0,"innerWidth":null,"vesa":"600x400"},"hisense_65u7stuk_pro":{"sku":"65U7STUK PRO","finish":"Black/Dark grey","standColour":"Black/Dark Grey","mount":"loop","w":1446.0,"h":837.0,"withH":867.0,"top":1.2,"left":1.2,"right":1.2,"bottom":14.3,"footWidth":397.0,"innerWidth":null,"vesa":"400x300"},"hisense_100u7stuk_pro":{"sku":"100U7STUK PRO","finish":"Black/Dark grey","standColour":"Black/Dark Grey","mount":"feet","w":2229.0,"h":1282.0,"withH":1317.0,"top":2.2,"left":2.2,"right":2.2,"bottom":17.5,"footWidth":1735.0,"innerWidth":null,"vesa":"800x400"},"hisense_100u7qtuk_pro":{"sku":"100U7QTUK PRO","finish":"Black/Dark grey","standColour":"Black/Dark Grey","mount":"feet","w":2229.0,"h":1282.0,"withH":1317.0,"top":2.2,"left":2.2,"right":2.2,"bottom":17.5,"footWidth":1735.0,"innerWidth":null,"vesa":"800x400"},"hisense_50u7qtuk":{"sku":"50U7QTUK","finish":"Black","standColour":"Black","mount":"trapezoid","w":1111.0,"h":647.0,"withH":712.0,"top":2,"left":2,"right":2,"bottom":12.9,"footWidth":400.0,"innerWidth":null,"vesa":"300x200"},"hisense_75u7qtuk":{"sku":"75U7QTUK","finish":"Black","standColour":"Black","mount":"trapezoid","w":1668.0,"h":961.0,"withH":1019.0,"top":1.6,"left":1.6,"right":1.6,"bottom":13.5,"footWidth":431.0,"innerWidth":null,"vesa":"600x400"},"hisense_55u7qtuk_pro":{"sku":"55U7QTUK PRO","finish":"Black","standColour":"Black","mount":"trapezoid","w":1226.0,"h":713.0,"withH":773.0,"top":2.9,"left":2.4,"right":2.4,"bottom":12.7,"footWidth":400.0,"innerWidth":null,"vesa":"400x200"},"hisense_85u7qtuk_pro":{"sku":"85U7QTUK PRO","finish":"Black","standColour":"Black","mount":"loop","w":1892.0,"h":1091.0,"withH":1155.0,"top":1.8,"left":1.8,"right":1.8,"bottom":17.5,"footWidth":551.0,"innerWidth":null,"vesa":"600x400"},"hisense_55u7qtuk":{"sku":"55U7QTUK","finish":"Black","standColour":"Black","mount":"trapezoid","w":1226.0,"h":713.0,"withH":773.0,"top":2.9,"left":2.4,"right":2.4,"bottom":12.7,"footWidth":400.0,"innerWidth":null,"vesa":"400x200"},"hisense_85u7qtuk":{"sku":"85U7QTUK","finish":"Black/Dark grey","standColour":"Black","mount":"feet","w":1892.0,"h":1091.0,"withH":1155.0,"top":1.8,"left":1.8,"right":1.8,"bottom":17.5,"footWidth":1573.0,"innerWidth":null,"vesa":"600x400"},"hisense_65u7qtuk":{"sku":"65U7QTUK","finish":"Black","standColour":"Black","mount":"trapezoid","w":1446.0,"h":837.0,"withH":896.0,"top":1.4,"left":1.4,"right":1.4,"bottom":13.7,"footWidth":401.0,"innerWidth":null,"vesa":"400x400"},"hisense_65u7qtuk_pro":{"sku":"65U7QTUK PRO","finish":"Black","standColour":"Black","mount":"trapezoid","w":1446.0,"h":837.0,"withH":896.0,"top":1.4,"left":1.4,"right":1.4,"bottom":13.7,"footWidth":401.0,"innerWidth":null,"vesa":"400x400"},"hisense_75u7qtuk_pro":{"sku":"75U7QTUK PRO","finish":"Black","standColour":"Black","mount":"trapezoid","w":1668.0,"h":961.0,"withH":1019.0,"top":1.6,"left":1.6,"right":1.6,"bottom":13.5,"footWidth":431.0,"innerWidth":null,"vesa":"600x400"},"hisense_100u7qtuk":{"sku":"100U7QTUK","finish":"Black/Dark grey","standColour":"Black/Dark Grey","mount":"feet","w":2229.0,"h":1282.0,"withH":1317.0,"top":2.2,"left":2.2,"right":2.2,"bottom":17.5,"footWidth":1735.0,"innerWidth":null,"vesa":"800x400"},"hisense_55u8qtuk":{"sku":"55U8QTUK","finish":"Black/Dark grey","standColour":"Black/Dark Grey","mount":"plate","w":1229.0,"h":714.0,"withH":748.0,"top":1.9,"left":1.9,"right":1.9,"bottom":15.3,"footWidth":400.0,"innerWidth":null,"vesa":"400x400"},"hisense_65u8qtuk":{"sku":"65U8QTUK","finish":"Black/Dark grey","standColour":"Black/Dark Grey","mount":"plate","w":1448.0,"h":838.0,"withH":914.0,"top":2.4,"left":2.4,"right":2.4,"bottom":15.6,"footWidth":400.0,"innerWidth":null,"vesa":"400x400"},"hisense_75u8qtuk":{"sku":"75U8QTUK","finish":"Black/Dark grey","standColour":"Black/Dark Grey","mount":"plate","w":1670.0,"h":963.0,"withH":995.0,"top":2.4,"left":2.4,"right":2.4,"bottom":15.6,"footWidth":400.0,"innerWidth":null,"vesa":"600x400"},"hisense_85u8qtuk":{"sku":"85U8QTUK","finish":"Black/Dark grey","standColour":"Black/Dark Grey","mount":"plate","w":1894.0,"h":1092.0,"withH":1126.0,"top":2.4,"left":2.4,"right":2.4,"bottom":15.6,"footWidth":440.0,"innerWidth":null,"vesa":"600x400"},"hisense_110uxnqtuk":{"sku":"110UXNQTUK","finish":"Black","standColour":"Black/Dark Grey","mount":"feet","w":2530.0,"h":1425.0,"withH":1470.0,"top":16.1,"left":11.5,"right":22.3,"bottom":11.5,"footWidth":2190.0,"innerWidth":null,"vesa":"600x1100"},"hisense_85u7nqtuk":{"sku":"85U7NQTUK","finish":"Dark frame (photo only)","standColour":"Dark (photo)","mount":"bridge","w":1892.0,"h":1093.0,"withH":1158.0,"top":1.8,"left":1.8,"right":1.8,"bottom":17.5,"footWidth":547.0,"innerWidth":null,"vesa":"600x400"},"hisense_100u7nqtuk":{"sku":"100U7NQTUK","finish":"Black/Dark grey","standColour":"Black/Dark Grey","mount":"feet","w":2235.0,"h":1286.0,"withH":1322.0,"top":13.2,"left":13.2,"right":13.2,"bottom":19.2,"footWidth":1393.0,"innerWidth":null,"vesa":"600x400"},"hisense_55u6nqtuk":{"sku":"55U6NQTUK","finish":"Black/Dark grey","standColour":"Black/Dark Grey","mount":"feet","w":1232.0,"h":711.0,"withH":778.0,"top":3.9,"left":4.2,"right":4.2,"bottom":12.9,"footWidth":1004.0,"innerWidth":null,"vesa":"400x200"},"hisense_65u6nqtuk":{"sku":"65U6NQTUK","finish":"Black/Dark grey","standColour":"Black/Dark Grey","mount":"feet","w":1451.0,"h":836.0,"withH":901.0,"top":5.101,"left":5.101,"right":5.101,"bottom":13.2,"footWidth":1173.0,"innerWidth":703.0,"vesa":"400x300"},"hisense_75u6nqtuk":{"sku":"75U6NQTUK","finish":"Black/Dark grey","standColour":"Black/Dark Grey","mount":"feet","w":1673.0,"h":960.0,"withH":1026.0,"top":3.6,"left":3.6,"right":3.6,"bottom":12.9,"footWidth":1399.0,"innerWidth":583.0,"vesa":"400x400"},"hisense_65u7nqtuk":{"sku":"65U7NQTUK","finish":"Black/Dark grey","standColour":"Black","mount":"bridge","w":1449.0,"h":838.0,"withH":899.0,"top":3.5,"left":3.5,"right":3.5,"bottom":13.2,"footWidth":741.0,"innerWidth":null,"vesa":"400x300"},"hisense_75u7nqtuk":{"sku":"75U7NQTUK","finish":"Black/Dark grey","standColour":"Black","mount":"bridge","w":1673.0,"h":966.0,"withH":1032.0,"top":3.6,"left":3.6,"right":3.6,"bottom":12.9,"footWidth":534.0,"innerWidth":null,"vesa":"400x400"},"hisense_75u8nqtuk":{"sku":"75U8NQTUK","finish":"Black/Dark grey","standColour":"Black/Dark Grey","mount":"plate","w":1671.0,"h":968.0,"withH":1044.0,"top":3.3,"left":3.3,"right":3.3,"bottom":28.2,"footWidth":400.0,"innerWidth":null,"vesa":"600x400"},"hisense_50u6nqtuk":{"sku":"50U6NQTUK","finish":"Black/Dark grey","standColour":"Black/Dark Grey","mount":"feet","w":1117.0,"h":647.0,"withH":703.0,"top":2.0,"left":2.0,"right":2.0,"bottom":13.5,"footWidth":703.0,"innerWidth":null,"vesa":"300x200"},"hisense_55u7nqtuk":{"sku":"55U7NQTUK","finish":"Black/Dark grey","standColour":"Black","mount":"bridge","w":1231.0,"h":717.0,"withH":781.0,"top":3.5,"left":3.5,"right":3.5,"bottom":12.9,"footWidth":741.0,"innerWidth":null,"vesa":"400x200"},"hisense_65u8nqtuk":{"sku":"65U8NQTUK","finish":"Black/Dark grey","standColour":"Black/Dark Grey","mount":"plate","w":1449.0,"h":843.0,"withH":916.0,"top":3.3,"left":3.3,"right":3.3,"bottom":28.2,"footWidth":400.0,"innerWidth":null,"vesa":"600x400"},"hisense_65ur8stuk":{"sku":"65UR8STUK","finish":"Black/Dark grey","standColour":"Black/Dark Grey","mount":"loop","w":1446.0,"h":837.0,"withH":867.0,"top":1.2,"left":1.2,"right":1.2,"bottom":14.3,"footWidth":398.0,"innerWidth":null,"vesa":"400x300"},"hisense_55ur8stuk":{"sku":"55UR8STUK","finish":"Black/Dark grey","standColour":"Black/Dark Grey","mount":"loop","w":1226.0,"h":714.0,"withH":744.0,"top":1.0,"left":1.0,"right":1.0,"bottom":15.6,"footWidth":377.0,"innerWidth":null,"vesa":"400x400"},"hisense_75ur8stuk":{"sku":"75UR8STUK","finish":"Black/Dark grey","standColour":"Black/Dark Grey","mount":"loop","w":1668.0,"h":963.0,"withH":997.0,"top":1.6,"left":1.6,"right":1.6,"bottom":14.0,"footWidth":427.0,"innerWidth":null,"vesa":"400x400"},"hisense_85ur8stuk":{"sku":"85UR8STUK","finish":"Black/Dark grey","standColour":"Black/Dark Grey","mount":"loop","w":1890.0,"h":1088.0,"withH":1120.0,"top":1.6,"left":1.6,"right":1.6,"bottom":14.9,"footWidth":430.0,"innerWidth":null,"vesa":"600x400"},"hisense_100ur8stuk":{"sku":"100UR8STUK","finish":"Black/Dark grey","standColour":"Black/Dark Grey","mount":"feet","w":2228.0,"h":1280.0,"withH":1317.0,"top":4.0,"left":4.0,"right":4.0,"bottom":18.0,"footWidth":2005,"innerWidth":null,"vesa":"800x400"},"hisense_100uxqtuk":{"sku":"100UXQTUK","finish":"Black/Dark grey","standColour":"Black/Dark Grey","mount":"feet","w":2274.0,"h":1284.0,"withH":1326.0,"top":4.7,"left":5.0,"right":5.0,"bottom":17.5,"footWidth":1671.0,"innerWidth":1119.0,"vesa":"1000x600"},"hisense_116uxqtuk":{"sku":"116UXQTUK","finish":"Black/Dark grey","standColour":"Black/Dark Grey","mount":"feet","w":2631.0,"h":1489.0,"withH":1543.0,"top":5.101,"left":4.3,"right":4.3,"bottom":17.0,"footWidth":1981.0,"innerWidth":459.0,"vesa":"800x600"}};
+ const flat=a=>a.flatMap(x=>x.schema?flat(x.schema):[x]);
+ const opt=flat(customElements.get('appliance-tv-card').getConfigForm().schema).find(x=>x.name==='model').selector.select.options;
+ const H=(raw='playing',a={source:'HDMI 1',app_name:'Actual app',media_title:'Reported title',volume_level:.25,is_volume_muted:false,supported_features:65535})=>[mk('media_player.hisense',raw,a),mk('sensor.tv_power',250,{unit_of_measurement:'W'}),mk('switch.not_tv','on')];
+ const states=[['off','off'],['standby','standby'],['on','screen_on'],['idle','screen_on'],['playing','screen_on'],['paused','screen_on'],['buffering','screen_on'],['unavailable','unavailable'],['unknown','unavailable'],['__proto__','unavailable'],['cast','unavailable']];
+ for(const [model,p] of Object.entries(M)){
+   ok(model+' selector exact once',opt.filter(x=>x.value===model).length===1);
+   for(const style of ['wall','stand',...(p.innerWidth?['feet_inner']:[])])for(const layout of [undefined,'split']){
+    const name=model+' '+style+' '+(layout||'normal'),cfg={model,style,layout,finish:'white',entity:'media_player.hisense',power:'sensor.tv_power',show_controls:true,show_navigation:true,shortcuts:{Test:'HDMI 1'},show_source:true,show_volume:true,ambilight:true,screen:'home'};
+    const c=card('tv',cfg,H(),'en'),g=c.sr.querySelector('.hisense-tv'),cue=g.querySelector('.his-progress'),mount=style==='wall'?'wall':style==='feet_inner'?'feet_inner':p.mount;
+    ok(name+' exact front finish and mount',g.dataset.hisenseModel===p.sku&&g.dataset.hisenseFinish===p.finish&&g.dataset.hisenseMount===mount&&g.dataset.hisenseView==='front'&&+g.dataset.hisenseWidth===p.w&&+g.dataset.hisenseHeight===p.h);
+    const b=g.getBBox();ok(name+' bounded geometry',b.x>=0&&b.y>=0&&b.x+b.width<=120&&b.y+b.height<=140);
+    ok(name+' no invented content or controls',!c.sr.querySelector('.tv-content,.tv-ambi,.tv-row,.sp-btn,[data-nav]')&&!c.h.calls.length);
+    for(const [raw,want] of states){
+      const hass=hassOf(H(raw),'en');c.el.hass=hass;const m=c.el._compute(),known=want!=='unavailable',on=want==='screen_on',moving=['playing','buffering'].includes(raw);
+      ok(name+' reported '+raw,m.status===want&&g.dataset.hisReported===(known?raw:'unavailable')&&!hass.calls.length,c.wrap.className);
+      ok(name+' animation only on actual report '+raw,getComputedStyle(cue).animationName===(moving&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'hisense-status-sweep':'none'));
+      ok(name+' telemetry cleared '+raw,on?m.hisense.source==='HDMI 1'&&m.hisense.app==='Actual app'&&m.hisense.volume===.25&&m.hisense.title===(['playing','paused','buffering'].includes(raw)?'Reported title':null):m.hisense.source===null&&m.hisense.app===null&&m.hisense.title===null&&m.hisense.volume===null);
+    }
+    c.el.hass=hassOf(H('on',{source:'Cast',app_name:'Chromecast',media_title:'Old title',volume_level:2,is_volume_muted:'false'}),'en');let z=c.el._compute();
+    ok(name+' cast does not prove play, stale/invalid fields clear',z.hisense.raw==='on'&&z.hisense.title===null&&z.hisense.volume===null&&z.hisense.muted===null&&getComputedStyle(cue).animationName==='none');
+    c.el.remove();
+    const still=card('tv',{...cfg,animations:false},H(),'en');ok(name+' explicit reduced',getComputedStyle(still.sr.querySelector('.his-progress')).animationName==='none');still.el.remove();
+   }
+ }
+ const k=Object.keys(M)[0],w=card('tv',{model:k,entity:'switch.not_tv',power:'sensor.tv_power'},H(),'en');
+ ok('Hisense wrong domain, 250 watts no operation inference',w.el._compute().status==='unavailable'&&!w.h.calls.length);w.el.remove();
+ const hostile=card('tv',{model:k,entity:'media_player.hisense',show_source:true},H('playing',{source:'<img src=x onerror=alert(1)>',media_title:'<b>title</b>'}),'en');ok('Hisense text metadata escaped',!hostile.sr.querySelector('img[src=x],b'));hostile.el.remove();
+}
+
+
+// Consolidated television category: exact picker parity and conservative reported playback.
+{
+  const newKeys=["samsung_frame_ls03n", "samsung_frame_ls03t_32", "samsung_frame_ls03t", "samsung_frame_ls03a_65_au", "samsung_frame_disney100", "samsung_frame_ls03c_32", "samsung_frame", "samsung_frame_pro", "samsung_frame_ls03ha", "samsung_frame_ls03he_43", "samsung_frame_pro_ls03hw", "samsung_serif_mini_24", "samsung_serif_ls001", "samsung_serif_ls01r", "samsung_serif", "samsung_serif_ls01d", "samsung_terrace", "samsung_terrace_lst7d", "samsung_terrace_lst9c", "samsung_sero", "samsung_qn90b", "samsung_qn90c_eclipse", "samsung_qn90f_115", "samsung_qn90f", "samsung_qn90h", "samsung_qn80f", "samsung_qn80f_100", "samsung_qn80h_100", "samsung_qn80h", "samsung_s90c", "samsung_s90c_77", "samsung_s90f", "samsung_s90f_42", "samsung_s90f_48_au", "samsung_s90h", "samsung_s95b", "samsung_s95f", "samsung_s95h", "sony_bravia_a80j", "sony_bravia_a80j_65", "sony_bravia_a80j_77", "sony_bravia_a80k", "sony_bravia_a80k_65", "sony_bravia_a80k_77", "sony_bravia_a80l", "sony_bravia_a80l_65", "sony_bravia_a80l_77", "sony_bravia_a80l_83", "sony_bravia_a95l", "sony_bravia_a95l_77", "sony_bravia_a95k", "sony_bravia_3", "sony_bravia_3_43", "sony_bravia_3_50", "sony_bravia_3_85", "sony_bravia_3_ii", "sony_bravia_3_ii_43", "sony_bravia_7", "sony_bravia_7_ii", "sony_bravia_7_ii_98", "sony_bravia_8", "sony_bravia_8_ii", "sony_bravia_9", "sony_bravia_9_ii", "sony_bravia_9_ii_115", "tcl_c655_55", "tcl_c755_55", "tcl_roku_rc650k_55", "tcl_roku_rp630k_55", "tcl_c7k_98", "tcl_c8k_98", "tcl_c7l_75", "tcl_c7l_98", "tcl_c8l_98", "tcl_c645_55", "tcl_c745_55", "tcl_c845_65", "tcl_roku_s325_32", "tcl_roku_s435_55", "tcl_roku_s535_55", "tcl_roku_q825_65", "tcl_c6k", "tcl_c7k", "tcl_c8k", "tcl_c8l", "tcl_c855k", "tcl_roku_6_2018", "tcl_roku_r635_65", "tcl_roku_r655_65", "panasonic_tx48jz980e", "panasonic_tx55fz802b", "panasonic_tx65gz1000e", "panasonic_tx65hz1500b", "panasonic_tx40dx700b", "panasonic_tx50dx700b", "panasonic_tx58dx700b", "panasonic_tx55cx680b", "panasonic_txp50gt60e", "panasonic_tx65exw784", "panasonic_tx58dx800e", "panasonic_tx58ax802b", "philips_42oled809", "philips_48oled809", "philips_55oled809", "philips_65oled809", "philips_77oled809", "philips_42oled810", "philips_48oled810", "philips_55oled810", "philips_65oled810", "philips_77oled810", "philips_55oled909", "philips_65oled909", "philips_77oled909", "philips_55oled910", "philips_65oled910", "philips_77oled910", "philips_65oled950", "philips_77oled950", "philips_65oled959", "philips_43pus8808", "philips_50pus8808", "philips_55pus8808", "philips_65pus8808", "philips_75pus8808", "philips_85pus8808", "hisense_55u7stuk", "hisense_55u7stuk_pro", "hisense_65u7stuk", "hisense_50u7stuk", "hisense_75u7stuk", "hisense_85u7stuk", "hisense_100u7stuk", "hisense_75u7stuk_pro", "hisense_85u7stuk_pro", "hisense_65u7stuk_pro", "hisense_100u7stuk_pro", "hisense_100u7qtuk_pro", "hisense_50u7qtuk", "hisense_75u7qtuk", "hisense_55u7qtuk_pro", "hisense_85u7qtuk_pro", "hisense_55u7qtuk", "hisense_85u7qtuk", "hisense_65u7qtuk", "hisense_65u7qtuk_pro", "hisense_75u7qtuk_pro", "hisense_100u7qtuk", "hisense_55u8qtuk", "hisense_65u8qtuk", "hisense_75u8qtuk", "hisense_85u8qtuk", "hisense_110uxnqtuk", "hisense_85u7nqtuk", "hisense_100u7nqtuk", "hisense_55u6nqtuk", "hisense_65u6nqtuk", "hisense_75u6nqtuk", "hisense_65u7nqtuk", "hisense_75u7nqtuk", "hisense_75u8nqtuk", "hisense_50u6nqtuk", "hisense_55u7nqtuk", "hisense_65u8nqtuk", "hisense_65ur8stuk", "hisense_55ur8stuk", "hisense_75ur8stuk", "hisense_85ur8stuk", "hisense_100ur8stuk", "hisense_100uxqtuk", "hisense_116uxqtuk"]; const options=customElements.get('appliance-tv-card').getConfigForm().schema;
+  const find=(S,name)=>{for(const f of S){if(f.name===name)return f.selector.select.options;if(f.schema){const v=find(f.schema,name);if(v)return v;}}};
+  const opts=find(options,'model').map(x=>x.value);
+  ok('TV category 202 distinct picker choices including 171 manufacturer fronts',opts.length===202&&new Set(opts).size===202&&newKeys.every(k=>opts.includes(k)),opts.length);
+  const cfg={model:'hisense_55u7stuk',entity:'media_player.tv',show_controls:true,show_navigation:true,show_source:true};
+  const h=[mk('media_player.tv','playing',{assumed_state:true,volume_level:.3,supported_features:24509,source:'HDMI 1',source_list:['HDMI 1','HDMI 2']})];
+  const C=card('tv',cfg,h,'en');C.el._spkCmd('power');C.el._sourcePopup();C.el._tvKey('home');
+  ok('TV category Hisense assumed playback becomes on and direct native controls are rejected',C.el._compute().hisense.raw==='on'&&!C.h.calls.length&&!C.sr.querySelector('.tv-row'),C.el._compute().hisense.raw);
+}
+
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;
