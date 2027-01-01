@@ -2168,7 +2168,8 @@
     "window_model": "Window or door model",
     "same_height": "Same drawing height as a card with a door",
     "power_toggle": "Single on / off button",
-    "show_power_buttons": "Show the power buttons"
+    "show_power_buttons": "Show the power buttons",
+    "show_door_alert": "Show the red “Door open” warning"
   },
   "light": {
     "white_warm": "Warm white",
