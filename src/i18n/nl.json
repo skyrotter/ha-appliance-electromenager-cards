@@ -2562,6 +2562,9 @@
     "ok": "OK"
   },
   "humidifier": {
+    "powered": "Aan",
+    "idle": "Inactief",
+    "unknown": "Onbekend",
     "name": "Luchtbevochtiger",
     "off": "Uit",
     "humidifying": "Bevochtigt",

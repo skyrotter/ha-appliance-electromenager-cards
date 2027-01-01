@@ -656,7 +656,7 @@ class ApplianceCardBase extends HTMLElement {
     // clé de rendu : last_updated change à chaque changement d'état OU d'attribut de l'entité (Home Assistant) ;
     // sans horodatage (état simulé), repli sur l'état et les attributs affichés. La tranche de 30 s garde à jour les textes horaires.
     const ATTRS = ["temperature", "current_temperature", "current_humidity", "humidity", "action", "mode", "percentage", "volume_level", "is_volume_muted", "media_title",
-      "hvac_action", "preset_mode", "source", "app_name", "sound_mode", "current_position", "direction", "oscillating", "brightness", "rgb_color", "effect", "status"];
+      "hvac_action", "preset_mode", "source", "app_name", "sound_mode", "current_position", "direction", "oscillating", "brightness", "rgb_color", "color_mode", "effect", "status", "device_class", "unit_of_measurement"];
     const key = this._ids().map((i) => {
       const s = hass.states[i];
       if (!s) return "x";

@@ -2562,6 +2562,9 @@
     "ok": "OK"
   },
   "humidifier": {
+    "powered": "Tændt",
+    "idle": "Inaktiv",
+    "unknown": "Ukendt",
     "name": "Luftfugter",
     "off": "Slukket",
     "humidifying": "Fugter",

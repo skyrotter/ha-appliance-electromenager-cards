@@ -47,6 +47,38 @@ const LG_NOTES = [[/leak/, "leak"], [/drying_failed/, "warn", "dry"], [/error_du
 // on / off features of the same integration (attributes of the main sensor) -> lamp; the warnings first
 const LG_LAMPS = { detergent_low: "detlow", softener_low: "softlow", door_lock: "doorlock", child_lock: "child", remote_start: "remote", standby: "standby", detergent: "detergent", softener: "softener", steam: "steam", steam_softener: "steamsoft", turbo_wash: "turbo", pre_wash: "prewash",
   medic_rinse: "medic", crease_care: "crease", anti_crease: "anticrease", hand_iron: "handiron", damp_dry_beep: "beep", self_clean: "tubclean", night_dry: "night", delay_start: "clock", reservation: "calendar" };
+// SwitchBot portraits are independent of the generic wattage-to-speed illustration.
+// A reported percentage or an explicitly configured current-speed entity may animate;
+// power alone, auto/sleep preset and stale or missing reports cannot.
+function switchBotAirReport(c,m,isPurifier) {
+  const primary=m.main, raw=String(primary?.state || '').toLowerCase();
+  const invalid=!!c.entity&&(!primary||BAD.includes(raw))||!!c.switch&&(!m.sw||BAD.includes(String(m.sw.state).toLowerCase()));
+  const powered=!invalid&&!['off','standby','unavailable'].includes(m.status);
+  const validNumber=v=> (typeof v==='number'||typeof v==='string'&&v.trim())&&Number.isFinite(Number(v));
+  const percentage=v=>validNumber(v)&&Number(v)>=0&&Number(v)<=100?Number(v):null;
+  let pct=null,band=null,reported=false,moving=false;
+  const signal=c.fan_speed?m.fanSpeed:null;
+  if(c.fan_speed) {
+    if(signal&&!BAD.includes(String(signal.state).toLowerCase())) {
+      const t=String(signal.state).toLowerCase().trim(), domain=domainOf(c.fan_speed), unit=String(signal.attributes?.unit_of_measurement||'').trim();
+      if(domain==='fan') pct=signal.state==='off'?0:percentage(signal.attributes?.percentage);
+      else if(unit==='%') pct=percentage(signal.state);
+      else if(t==='off'||t==='0') { reported=true; moving=false; }
+      else if(isPurifier&&!unit&&validNumber(t)&&[1,2,3].includes(Number(t))) {band=Number(t);reported=true;moving=true;}
+      else if(!unit&&['low','medium','high'].includes(t)) {band=['low','medium','high'].indexOf(t)+1;reported=true;moving=true;}
+      else if(!unit&&validNumber(t)&&Number(t)>0&&Number(t)<=100) {reported=true;moving=true;band=2;} // unscaled explicit speed, not a guessed percent
+    }
+  } else if(primary&&domainOf(c.entity)==='fan') pct=percentage(primary.attributes?.percentage);
+  if(pct!==null){reported=true;moving=pct>0;band=pct<=34?1:pct<=67?2:3;}
+  m.sbSpeedReported=reported;
+  m.sbMoving=powered&&moving&&reported;
+  m.pct=powered&&pct!==null?pct:null;
+  if(invalid) m.status='unavailable';
+  else if(powered) m.status=`fan_${m.sbMoving?(band||2):2}`; // visual bands only
+  const light=m.light;
+  m.lights=isOn(light)&&light?.attributes?.brightness!==0;
+}
+
 ApplianceCardBase.prototype._compute = function () {
   const hass = this._hass, c = this._config, d = this._def, kind = this._kind;
   const S = (i) => (i ? hass.states[i] : undefined);
@@ -422,8 +454,12 @@ ApplianceCardBase.prototype._compute = function () {
     } else lvl = ["running", "on"].includes(base) ? 2 : 0;
     m.status = st || (lvl ? `fan_${lvl}` : "off");
     if (sw && String(sw.state).toLowerCase() === "off") m.status = "off";
-    if (kind === "fan") m.osc = isFan && main.attributes.oscillating != null ? !!main.attributes.oscillating : c.oscillating !== false;
-    else {
+    if (kind === "fan") {
+      if (Object.hasOwn(CC_FANS,c.model)) {
+        switchBotAirReport(c,m,false);
+        m.osc = m.sbMoving && main?.attributes?.oscillating === true && c.oscillating !== false;
+      } else m.osc = isFan && main.attributes.oscillating != null ? !!main.attributes.oscillating : c.oscillating !== false;
+    } else {
       // ventilateur de plafond : lampe intégrée (entité `light`), « lumière seule » si les pales sont à l'arrêt
       m.lights = c.show_light !== false && isOn(m.light);
       if (m.lights && m.status === "off" && base !== "unavailable") m.status = "lights";
@@ -449,6 +485,18 @@ ApplianceCardBase.prototype._compute = function () {
     m.status = st || (lvl ? `fan_${lvl}` : "off");
     if (sw && String(sw.state).toLowerCase() === "off") m.status = "off";
     // qualité de l'air (PM2.5, µg/m³) et filtre (% de vie restante, ou binary_sensor « à remplacer »)
+    if (Object.hasOwn(CC_PURIFIERS,c.model)) {
+      switchBotAirReport(c,m,true);
+      // Manufacturer diagnostic sensor reports hours used, never percent remaining.
+      // Also reject other numeric units and unknown numeric semantics.
+      const v=m.filterE, u=String(v?.attributes?.unit_of_measurement||'').trim(), n=num(v);
+      if(v&&n!==null&&(u!=="%"||n<0||n>100)) m.filterE=null;
+      // Reject an explicitly mis-mapped VOC or differently dimensioned sensor;
+      // an unspecified device class/unit remains a deliberate manual mapping.
+      const pm=m.pm25, dc=String(pm?.attributes?.device_class||'').toLowerCase(), pu=String(pm?.attributes?.unit_of_measurement||'').trim().replace(/μ/g,'µ'), pn=(typeof pm?.state==="number"||typeof pm?.state==="string"&&pm.state.trim())?Number(pm.state):NaN;
+      if(pm&&((dc&&dc!=="pm25")||(pu&&pu!=="µg/m³"&&pu!=="ug/m3"&&pu!=="µg/m3")||!Number.isFinite(pn)||pn<0||/volatile_organic_compounds|(?:^|[._])voc(?:_|$)/i.test(pm.entity_id||''))) m.pm25=null;
+
+    }
     m.pm = num(m.pm25);
     if (m.pm != null && m.pm > (c.pm25_max ?? 35)) m.alerts.push("air_poor");
     const fv = m.filterE && !BAD.includes(String(m.filterE.state).toLowerCase()) ? m.filterE : null;

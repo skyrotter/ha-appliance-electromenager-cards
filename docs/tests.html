@@ -6783,6 +6783,77 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// SwitchBot air care — actual telemetry, distinct physical variants, no inferred motion.
+{
+ const fans=['switchbot_circulator_fan','switchbot_battery_circulator_fan','switchbot_circulator_fan_pro_white','switchbot_circulator_fan_pro_black','switchbot_standing_circulator_fan','switchbot_standing_circulator_fan_middle','switchbot_standing_circulator_fan_tabletop'];
+ const purifiers=['switchbot_air_purifier','switchbot_air_purifier_table_white','switchbot_air_purifier_table_wood','switchbot_air_purifier_table_walnut'];
+ for(const [kind,models] of [['fan',fans],['air-purifier',purifiers],['humidifier',['switchbot_humidifier','switchbot_evaporative','switchbot_evaporative_standalone']]]){const C=customElements.get(`appliance-${kind}-card`);let fields;if(C.getConfigForm)fields=C.getConfigForm().schema;else {const e=C.getConfigElement(); e.hass=hassOf([],'en');e.setConfig({});fields=(e._impl||e)._form.schema;}const schema=JSON.stringify(fields);ok(kind+' exposes front and angled in editor',schema.includes('"name":"view"')&&schema.includes('"value":"front"')&&schema.includes('"value":"angled"'));for(const model of models)ok(model+' selectable in editor',schema.includes(`"value":"${model}"`));}
+
+ for(const [kind,models] of [['fan',fans],['air-purifier',purifiers],['humidifier',['switchbot_humidifier','switchbot_evaporative','switchbot_evaporative_standalone']]])for(const model of models){
+  const c=card(kind,kind==='humidifier'?{style:model,entity:'humidifier.h'}:{model,entity:'fan.f'},[],'en');
+  ok(model+' default true front',!!c.sr.querySelector('[data-view="front"]'));c.el.remove();
+ }
+ for(const [kind,models,selector] of [['fan',fans,'.fn-blades'],['air-purifier',purifiers,'.ap-flow path']])for(const model of models)for(const view of ["front","angled"])for(const compact of [false,true]){
+  const c=card(kind,{entity:'fan.f',model,view,layout:compact?'split':undefined,light:'light.l',filter:'sensor.filter'},[mk('fan.f','on',{percentage:30})],'en');
+  const el=c.sr.querySelector(selector), name=model+' '+view+(compact?' split':' normal');
+  ok(name+' model geometry',!!c.sr.querySelector(`[data-model="${model}"][data-view="${view}"]`)&&!!el&&!!c.sr.querySelector(kind==='fan'?'.cc-fan-light':'.cc-ap-light'));
+  for(const [state,p,run,status] of [['on',20,true,'fan_1'],['on',50,true,'fan_2'],['on',90,true,'fan_3'],['on',0,false,'fan_2'],['on',null,false,'fan_2'],['on',undefined,false,'fan_2'],['on',101,false,'fan_2'],['off',90,false,'off'],['unknown',90,false,'unavailable'],['unavailable',90,false,'unavailable']]){
+   const h=hassOf([mk('fan.f',state,{percentage:p,oscillating:true}),mk('sensor.filter','10',{unit_of_measurement:'h'})],'en');c.el.hass=h;
+   ok(name+' actual state '+state+' '+String(p),c.wrap.classList.contains('st-'+status)&&c.wrap.classList.contains('sb-still')!==run&&!h.calls.length&&(matchMedia('(prefers-reduced-motion: reduce)').matches||((getComputedStyle(el).animationName!=='none')===run)));
+   if(kind==='air-purifier')ok(name+' hours not percent '+state+String(p),!c.wrap.classList.contains('filter-bad'));
+  }
+  for(const [state,mode,b] of [['on','rgb',128],['on','brightness',128],['on','rgb',0],['off','rgb',128],['unavailable','rgb',128]]){
+   const h=hassOf([mk('fan.f','off'),mk('light.l',state,{color_mode:mode,rgb_color:[255,30,10],brightness:b})],'en');c.el.hass=h;
+   ok(name+' independent lamp '+state+mode+b,c.wrap.classList.contains('lights-on')===(state==='on'&&b>0)&&!!c.wrap.style.getPropertyValue('--cc-light')===(kind==='air-purifier'&&state==='on'&&mode==='rgb'&&b>0)&&!h.calls.length);
+  }
+  c.el.remove();
+  const o=card(kind,{entity:'fan.f',model,view,layout:compact?'split':undefined,fan_speed:'sensor.speed'},[mk('fan.f','on',{percentage:90})],'en');
+  for(const [state,unit,run] of [['50','%',true],['0','%',false],['1000','%',false],['unknown','%',false],['unavailable','%',false],['auto','',false],['high','',true]]){
+   o.el.hass=hassOf([mk('fan.f','on',{percentage:90}),mk('sensor.speed',state,{unit_of_measurement:unit})],'en');ok(name+' explicit speed '+state,o.wrap.classList.contains('sb-still')!==run);
+  }
+  o.el.remove();
+  if(kind==='air-purifier'){
+   const p=card(kind,{entity:'fan.f',model,view,layout:compact?'split':undefined,pm25:'sensor.air',fan_speed:'fan.speed'},[],'en');
+   for(const [dc,u,v,want] of [['pm25','µg/m³','55',true],['volatile_organic_compounds','µg/m³','55',false],['','ppb','55',false],['pm25','µg/m³','-2',false],['pm25','µg/m³','55x',false]]){
+    p.el.hass=hassOf([mk('fan.f','on'),mk('sensor.air',v,{device_class:dc,unit_of_measurement:u}),mk('fan.speed','on')],'en');
+    ok(name+' reject non PM25 '+dc+u+v,p.sr.textContent.includes('55 µg/m³')===want);
+    ok(name+' missing explicit fan percentage not 0%',!p.sr.textContent.includes('0 %'));
+   }
+   p.el.hass=hassOf([mk('fan.f','on'),mk('fan.speed','off',{percentage:90})],'en');
+   ok(name+' explicit off speed rejects stale positive percentage',p.wrap.classList.contains('sb-still')&&!p.sr.textContent.includes('90 %'));
+   p.el.remove();
+   const w=card(kind,{entity:'fan.f',model,view,fan_speed:'sensor.speed'},[mk('fan.f','on'),mk('sensor.speed','2',{unit_of_measurement:'W'})],'en');
+   ok(name+' incompatible speed unit not animated',w.wrap.classList.contains('sb-still'));w.el.remove();
+  }
+  const still=card(kind,{entity:'fan.f',model,view,layout:compact?'split':undefined,animations:false},[mk('fan.f','on',{percentage:80,oscillating:true})],'en');
+  ok(name+' animations disabled',getComputedStyle(still.sr.querySelector(selector)).animationName==='none');still.el.remove();
+ }
+ for(const style of ['switchbot_humidifier','switchbot_evaporative','switchbot_evaporative_standalone'])for(const view of ["front","angled"])for(const compact of [false,true]){
+  const c=card('humidifier',{entity:'humidifier.h',style,view,compact,low_water:'binary_sensor.low',water_level:'sensor.tank'},[mk('humidifier.h','on',{action:'humidifying'})],'en'),s=c.sr.querySelector('svg'),name=style+' '+view+(compact?' compact':' normal');
+  ok(name+' model geometry',!!s.querySelector(`[data-model="${style}"][data-view="${view}"]`));
+  for(const [state,action,expected] of [['on','humidifying','humidifying'],['on','drying',style.startsWith('switchbot_evaporative')?'dry':'powered'],['on','idle','idle'],['on',undefined,'powered'],['on','unknown','powered'],['off','humidifying','off'],['unavailable','humidifying','unavailable'],['unknown','humidifying','unavailable']]){
+   const h=hassOf([mk('humidifier.h',state,{current_humidity:80,humidity:40,action}),mk('sensor.tank','650',{unit_of_measurement:'mL'})],'en');c.el.hass=h;
+   ok(name+' action '+state+String(action),c.sr.querySelector('ha-card').classList.contains(expected)&&!h.calls.length);
+   if(style.startsWith('switchbot_evaporative'))ok(name+' no mist '+state+String(action),getComputedStyle(s.querySelector('.mist').parentNode).display==='none');
+  }
+  c.el.hass=hassOf([mk('humidifier.h','on',{action:'humidifying'}),mk('binary_sensor.low','on')],'en');
+  ok(name+' binary low is not measured percentage',Number(c.sr.querySelector('#hmxw')?.getAttribute('height')||0)===0);
+  if(style.startsWith('switchbot_evaporative')){
+   c.el.hass=hassOf([mk('humidifier.h','on',{action:'drying'}),mk('binary_sensor.low','on')],'en');
+   ok(name+' dry report remains airflow despite low tank',c.sr.querySelector('ha-card').classList.contains('dry')&&(matchMedia('(prefers-reduced-motion: reduce)').matches||getComputedStyle(s.querySelector('.hm-evap-air')).animationName!=='none'));
+  }
+  if(style==='switchbot_evaporative')ok(name+' side refill port only in angled view',!!s.querySelector('.hm-refill-port')===(view==='angled'));
+  c.el.remove();
+  const d=card('humidifier',{entity:'humidifier.h',style,view,compact,switch:'switch.power',target_humidity:'number.goal'},[],'en');
+  for(const state of ['unknown','unavailable','on']){
+   const h=hassOf([mk('humidifier.h','on',{humidity:55}),mk('switch.power',state),mk('number.goal',state==='on'?'48':state)],'en');d.el.hass=h;d.sr.getElementById('hmup').click();d.sr.getElementById('hmpw').click();
+   ok(name+' explicit controls '+state,state==='on'?h.calls.length===2&&h.calls[0][2].entity_id==='number.goal'&&h.calls[1][2].entity_id==='switch.power':!h.calls.length);
+  }
+  d.el.remove();
+  const still=card('humidifier',{entity:'humidifier.h',style,view,compact,animations:false},[mk('humidifier.h','on',{action:'humidifying'})],'en');
+  ok(name+' animations disabled',getComputedStyle(still.sr.querySelector(style.startsWith('switchbot_evaporative')?'.hm-evap-air':'.mist')).animationName==='none');still.el.remove();
+ }
+}
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

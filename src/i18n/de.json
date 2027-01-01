@@ -2562,6 +2562,9 @@
     "ok": "OK"
   },
   "humidifier": {
+    "powered": "An",
+    "idle": "Inaktiv",
+    "unknown": "Unbekannt",
     "name": "Luftbefeuchter",
     "off": "Aus",
     "humidifying": "Befeuchtet",

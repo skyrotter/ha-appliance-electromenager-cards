@@ -3713,6 +3713,9 @@
     "unknown": "Nem elérhető"
   },
   "humidifier": {
+    "powered": "Be",
+    "idle": "Tétlen",
+    "unknown": "Ismeretlen",
     "name": "Párásító",
     "off": "Ki",
     "humidifying": "Párásítás",

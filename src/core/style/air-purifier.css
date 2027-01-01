@@ -36,3 +36,24 @@
 
 /* écran : PM2.5 */
 .wrap.k-air_purifier svg text.lcd, .wrap.k-air_purifier .lcd { font-size: 7.5px !important; letter-spacing: 0 !important; }
+.cc-ap-light { opacity:.25; }
+.k-air_purifier.lights-on .cc-ap-light { fill:var(--cc-light,#f4f4f4);opacity:.85; }
+
+/* Keep explicit side, split and tile placement intact. */
+:host(:not([tiles-pos]):not([illus-pos]):not([progress-top]):not([title-layout])) .wrap.k-air_purifier:not(.layout-split) .top:has(.sb-purifier):has(.stats:empty) {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "head" "illus" "stats";
+}
+.k-air_purifier .illus:has(.sb-purifier) { justify-self:center;max-width:calc(100% - 8px) }
+.k-air_purifier .sb-purifier .ap-flow path { stroke:#609dc7 }
+.k-air_purifier .sb-purifier .ap-out path { stroke:#77b7de }
+.k-air_purifier:not(.lights-on) .sb-purifier .cc-ap-light { opacity:0 }
+:host(:not([tiles-pos]):not([illus-pos]):not([progress-top]):not([title-layout])) .wrap.k-air_purifier:not(.layout-split) .top:has(.stats:empty) .illus:has(.sb-purifier) {
+  width:calc(var(--appliance-illustration-size, 150px) * var(--illus-scale, 1));
+}
+
+.k-air_purifier.active .sb-purifier .ap-flow path { opacity:.65;stroke-width:1.55; }
+@media (prefers-reduced-motion: reduce) { .sb-detail * { animation:none!important; transition:none!important; } }
+
+/* Fan power alone does not prove a running purifier; suppress symbolic airflow. */
+.k-air_purifier.sb-still .sb-purifier :is(.ap-flow path,.ap-dust circle,.ap-out path) {animation:none!important;opacity:0!important}

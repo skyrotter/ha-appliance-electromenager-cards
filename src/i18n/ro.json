@@ -3556,6 +3556,9 @@
     "unknown": "Indisponibil"
   },
   "humidifier": {
+    "powered": "Pornit",
+    "idle": "Inactiv",
+    "unknown": "Necunoscut",
     "name": "Umidificator",
     "off": "Oprit",
     "humidifying": "Umidifică",

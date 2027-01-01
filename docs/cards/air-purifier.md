@@ -50,3 +50,5 @@ Every tile opens the more-info dialog of its entity.
 **LG**: `model: lg_…` draws the LG PuriCare air purifiers, with every state of LG ThinQ and SmartThinQ: see [LG air care and vacuums](lg-air-care.md).
 
 [← All cards](../../README.md#the-cards)
+
+**SwitchBot**: see [model and finish choices, actual telemetry and integration limitations](switchbot-aircare.md).

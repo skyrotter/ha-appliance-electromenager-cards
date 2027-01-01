@@ -2562,6 +2562,9 @@
     "ok": "OK"
   },
   "humidifier": {
+    "powered": "On",
+    "idle": "Idle",
+    "unknown": "Unknown",
     "name": "Humidifier",
     "off": "Off",
     "humidifying": "Humidifying",

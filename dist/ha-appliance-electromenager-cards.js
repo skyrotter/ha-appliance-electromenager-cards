@@ -380,6 +380,89 @@ SVG.air_purifier = () => `
 ${lcd(45, 102, 30, 11)}
 <rect x="34" y="124" width="52" height="5" rx="2" fill="#3a3f45"/>`;
 
+const CC_PURIFIERS = {
+  switchbot_air_purifier: ['SwitchBot Air Purifier', ''],
+  switchbot_air_purifier_table_white: ['SwitchBot Air Purifier Table White', '#f5f6f7'],
+  switchbot_air_purifier_table_walnut: ['SwitchBot Air Purifier Table Walnut', '#594139'],
+  switchbot_air_purifier_table_wood: ['SwitchBot Air Purifier Table Natural Wood', '#cba778'],
+};
+const ccPurifierOriginal = SVG.air_purifier;
+SVG.air_purifier = c => {
+  const model = c && CC_PURIFIERS[c.model]; if (!model || !Object.hasOwn(CC_PURIFIERS,c.model)) return ccPurifierOriginal(c);
+  const [label, table] = model, wood = !!table, walnut = table === '#594139', timber = walnut || table === '#cba778';
+  // Project the inlet ribs around a cylinder. Their spacing contracts at each edge.
+  const ribs = Array.from({length: 35}, (_, i) => {
+    const a = (i - 17) * Math.PI / 36;
+    const z = Math.cos(a), x = 60 + 29 * Math.sin(a);
+    return `<path d="M${x} ${49+z*6}v73" stroke-width="${.35+z*1.42}" stroke="${walnut?'url(#ID-ap-case)':timber?'#bd946b':'url(#ID-ap-rib)'}"/>`;
+  }).join('');
+  const vanes = Array.from({length: 22}, (_, i) => `<path d="M-8 0Q-14-4-23 0" transform="rotate(${i*360/22})"/>`).join('');
+  const grain = wood ? Array.from({length: 16}, (_,i) => {
+    const y = 4+i*1.3;
+    return `<path d="M2 ${y}q30-3 48-1t68-2" stroke="${walnut?(i%3?'#24140d':'#c0a48d'):i%3?'#915327':'#fff4cf'}" stroke-width="${.24+.12*(i%4)}"/>`;
+  }).join('') : '';
+  return `<defs>${DEFS}
+    <pattern id="ID-oak" width="3.8" height="32" patternUnits="userSpaceOnUse">
+      <path d="M.5 0Q1 18 .5 32M2 0L2.3 22M3 11V32" stroke="#693814" opacity=".22" stroke-width=".3" fill="none"/>
+    </pattern>
+    <linearGradient id="ID-ap-case" gradientUnits="userSpaceOnUse" x1="31" x2="89">
+      ${walnut?`<stop stop-color="#392720"/><stop offset=".22" stop-color="#856d60"/><stop offset=".39" stop-color="#59463e"/><stop offset=".88" stop-color="#241916"/><stop offset="1" stop-color="#50382e"/>`:timber?`<stop stop-color="#8b6442"/><stop offset=".12" stop-color="#c3966b"/><stop offset=".27" stop-color="#e5c298"/><stop offset=".55" stop-color="#b68b62"/><stop offset=".87" stop-color="#876044"/><stop offset="1" stop-color="#ac8561"/>`: `
+      <stop stop-color="#c0c6cb"/><stop offset=".08" stop-color="#e6eaee"/><stop offset=".25" stop-color="#fff"/>
+      <stop offset=".5" stop-color="#f7f8fa"/><stop offset=".89" stop-color="#b8bdc2"/><stop offset="1" stop-color="#dadfe3"/>`}
+    </linearGradient>
+    <linearGradient id="ID-ap-intake"><stop stop-color="#b0b6bd"/><stop offset=".2" stop-color="#9ea4a9"/><stop offset=".7" stop-color="#49494a"/><stop offset="1" stop-color="#a9afb3"/></linearGradient>
+    <linearGradient id="ID-ap-rib" gradientUnits="userSpaceOnUse" x1="0" y1="47" x2="0" y2="127"><stop stop-color="#fafafa"/><stop offset=".65" stop-color="#eef0f2"/><stop offset="1" stop-color="#cbd0d5"/></linearGradient>
+    <linearGradient id="ID-ap-lid" x2=".92" y2=".38">
+      <stop stop-color="${walnut?'#50392f':wood?'#fbd198':'#eeeef1'}"/><stop offset=".42" stop-color="${walnut?'#8b7162':wood?'#f9dcaf':'#fff'}"/><stop offset="1" stop-color="${walnut?'#38241b':wood?'#c08e60':'#d3d8dc'}"/>
+    </linearGradient>
+    <clipPath id="ID-ap-board"><ellipse cx="60" cy="13" rx="52" ry="10.8"/></clipPath>
+    <clipPath id="ID-ap-screen"><path d="M31 49Q60 61 89 49V121Q60 134 31 121Z"/></clipPath>
+    <filter id="ID-ap-diffuse" x="-40%" y="-65%" width="180%" height="230%"><feGaussianBlur stdDeviation="2.3"/></filter>
+  </defs>
+  <g class="sb-purifier sb-detail" role="img" data-model="${c.model}" data-view="angled" aria-label="${label}">
+    <ellipse cx="61" cy="132" rx="42" ry="6" fill="url(#ID-shadow)"/>
+    <path d="M31 28H89V124C89 135 31 135 31 124Z" fill="url(#ID-ap-case)" stroke="#aeb7bf" stroke-width=".45"/>
+    <path d="M31 124C31 134 89 134 89 124" stroke="#9fa5aa" stroke-width=".6" fill="none"/>
+    <g clip-path="url(#ID-ap-screen)">
+      <path d="M30 48h60v83H30z" fill="${walnut?'#100d0e':timber?'#362219':'url(#ID-ap-intake)'}"/>
+      <path d="M30 48h60v11Q60 71 30 59ZM30 129h60v-14Q60 127 30 115Z" fill="url(#ID-ap-case)"/>
+      <g stroke="#d2d6da" stroke-width=".6" fill="none"><path d="M30 73Q60 84 90 73M30 87Q60 98 90 87M30 101Q60 112 90 101"/></g>
+      ${ribs}
+      <path d="M30 48h60v83H30z" fill="url(#ID-ap-case)" opacity=".11"/>
+    </g>
+    ${timber?'<path d="M31 28H89V124C89 135 31 135 31 124Z" fill="url(#ID-oak)"/>':''}
+    <path d="M32 127Q60 137 88 127" stroke="#fff" fill="none" stroke-width=".6"/>
+    <path d="M34 32V120" stroke="white" stroke-width="2" opacity=".18"/>
+    <text x="60" y="43" fill="#b3b5b6" font-size="3.4" font-family="sans-serif" text-anchor="middle">SwitchBot</text>
+    <ellipse cx="60" cy="28" rx="29" ry="7" fill="#e9edf0" stroke="#c7cccf" stroke-width=".45"/>
+    <g transform="translate(60 28) scale(1 .26)">
+      <circle r="25" fill="#8d979c"/><g fill="none" stroke="${walnut?'#b8824e':'#edf0f2'}" stroke-width="2.1">${vanes}</g>
+    </g>
+    <path d="M31 13Q43 31 60 26T89 13Z" fill="url(#ID-ap-case)"/>
+    <ellipse class="cc-ap-light" cx="60" cy="24" rx="27" ry="7" filter="url(#ID-ap-diffuse)"/>
+    <path class="cc-ap-light" d="M34 18Q60 25 86 18Q60 40 34 18Z"/>
+    ${table ? `<path d="M8 13A52 10.8 0 0 0 112 13v3A52 10.8 0 0 1 8 16Z" fill="${walnut?'#33211b':wood?'#b28256':'#bfc4ca'}"/>
+    <ellipse cx="60" cy="13" rx="52" ry="10.8" fill="url(#ID-ap-lid)" stroke="#b2906c" stroke-width=".6"/>
+    <g clip-path="url(#ID-ap-board)" fill="none" opacity=".48" transform="rotate(-2 60 13)">${grain}</g>
+    <ellipse cx="85" cy="11" rx="11" ry="2.6" fill="none" stroke="#67543e" stroke-opacity=".35" stroke-width=".38"/>`
+    : '<ellipse cx="60" cy="13" rx="29" ry="5" fill="url(#ID-ap-case)"/><ellipse cx="60" cy="11" rx="29" ry="5" fill="url(#ID-ap-lid)" stroke="#c5cacf" stroke-width=".45"/><ellipse cx="60" cy="10" rx="27" ry="4.2" fill="#fbfbfc" opacity=".55"/>'}
+    <g class="ap-dust" opacity=".35">${[61,72,84,95,109].map((y,i)=>`<circle cx="${7+i%3*5}" cy="${y}" r="1.2"/>`).join('')}</g>
+    <g class="ap-flow" fill="none"><path d="M14 70q7-7 20-5"/><path d="M10 101q11-10 24-11"/><path d="M111 80q-14-8-25-8"/><path d="M106 112q-7-10-20-12"/></g>
+    <g class="ap-out" fill="none"><path d="M36 27Q20 23 9 33"/><path d="M43 31Q22 30 15 46"/><path d="M77 31Q98 30 105 46"/><path d="M84 27Q100 23 111 33"/></g>
+  </g>`;
+};
+
+// True front projection, with no view of the top charging pad or top grille.
+const ccPurifierAngled=SVG.air_purifier;
+SVG.air_purifier=c=>{
+ if(!c||!Object.hasOwn(CC_PURIFIERS,c.model)||c.view==='angled')return ccPurifierAngled(c);
+ const [label,table]=CC_PURIFIERS[c.model],walnut=table==='#594139',timber=walnut||table==='#cba778';
+ const colors=walnut?['#35241e','#7a6155','#503a31','#34221e']:timber?['#876044','#ddbb8d','#b58b61','#8b6442']:['#b7bec4','#f9fafb','#e6e8ea','#bbc1c7'];
+ const caseFill=`<linearGradient id="ID-frontcase">${colors.map((x,i)=>`<stop offset="${i/(colors.length-1)}" stop-color="${x}"/>`).join('')}</linearGradient>`;
+ const ribs=Array.from({length:35},(_,i)=>{const a=(i-17)*Math.PI/36,z=Math.cos(a),x=60+29*Math.sin(a);return `<path d="M${x} 55V125" stroke="${timber?(walnut?'#806858':'#ba936b'):'#f0f2f3'}" stroke-width="${.35+1.42*z}"/>`;}).join('');
+ return `<defs>${DEFS}${caseFill}<clipPath id="ID-frontscreen"><rect x="31" y="53" width="58" height="74" rx="1.5"/></clipPath><filter id="ID-frontglow" x="-40%" y="-80%" width="180%" height="260%"><feGaussianBlur stdDeviation="2.3"/></filter></defs><g class="sb-purifier sb-detail" role="img" data-model="${c.model}" data-view="front" aria-label="${label}"><ellipse cx="60" cy="133" rx="40" ry="4" fill="url(#ID-shadow)"/><rect x="31" y="30" width="58" height="99" rx="3" fill="url(#ID-frontcase)" stroke="#aeb7bf" stroke-width=".4"/><rect x="31" y="53" width="58" height="74" rx="1.5" fill="${timber?(walnut?'#251a16':'#64452d'):'#7c8085'}"/><g clip-path="url(#ID-frontscreen)">${[72,88,104,120].map(y=>`<path d="M31 ${y}H89" stroke="#ccc" opacity=".35" stroke-width=".5"/>`).join('')}${ribs}</g><text x="60" y="44" fill="#a7a7a7" font-size="3.4" text-anchor="middle" font-family="sans-serif">SwitchBot</text><path d="M31 23Q34 28 37 29H83Q86 28 89 23" fill="url(#ID-frontcase)" stroke="#aeb7bf" stroke-width=".45"/><path class="cc-ap-light" d="M34 25H86V29H34Z" filter="url(#ID-frontglow)"/><rect class="cc-ap-light" x="35" y="25" width="50" height="3" rx="1"/><rect x="${table?8:31}" y="16" width="${table?104:58}" height="${table?7:5}" rx="${table?2:1.5}" fill="${table?(walnut?'#594139':'#cba778'):'#e8eaed'}" stroke="${table?'#ad8962':'#bdc4c7'}" stroke-width=".5"/><path d="M${table?10:33} 17H${table?110:87}" stroke="#fff" opacity=".45" stroke-width=".7"/><g class="ap-dust" opacity=".35">${[61,72,84,95,109].map((y,i)=>`<circle cx="${7+i%3*5}" cy="${y}" r="1.2"/>`).join('')}</g><g class="ap-flow" fill="none"><path d="M14 70q7-7 20-5"/><path d="M10 101q11-10 24-11"/><path d="M111 80q-14-8-25-8"/><path d="M106 112q-7-10-20-12"/></g><g class="ap-out" fill="none"><path d="M36 27Q20 23 9 33"/><path d="M43 31Q22 30 15 46"/><path d="M77 31Q98 30 105 46"/><path d="M84 27Q100 23 111 33"/></g></g>`;
+};
+
 /* assainisseur d'air Airbowl (proWIN) : dôme métal + cuve d'eau ; on/off seul. Les parties actives (vagues, bulles, LEDs) sont pilotées par la classe .st-running en CSS */
 SVG.airbowl = () => `
   <defs>${DEFS}
@@ -1579,6 +1662,104 @@ SVG.fan = () => `
   <path d="M34 34a35 35 0 0 1 22-15" stroke="#fff" stroke-opacity=".6" stroke-width="1.4" fill="none" stroke-linecap="round"/>
   <g class="fn-ribbon"><path d="M93 44q8 2 12 -2q-4 6 -12 6z" fill="#ff7a59"/></g>
 </g>`;
+
+const CC_FANS = {
+  switchbot_standing_circulator_fan: ['SwitchBot Standing Circulator Fan · Full height', '#f3f1ee', '#9c7555', true],
+  switchbot_standing_circulator_fan_middle: ['SwitchBot Standing Circulator Fan · Middle height', '#f3f1ee', '#9c7555', true],
+  switchbot_standing_circulator_fan_tabletop: ['SwitchBot Standing Circulator Fan · Tabletop', '#f3f1ee', '#9c7555', true],
+  switchbot_circulator_fan: ['SwitchBot Circulator Fan', '#f2f4f6', '#242b32', false],
+  switchbot_battery_circulator_fan: ['SwitchBot Battery Circulator Fan', '#f2f4f6', '#242b32', true],
+  switchbot_circulator_fan_pro_white: ['SwitchBot Battery Circulator Fan 2 Pro White', '#f3f0eb', '#896b53', true],
+  switchbot_circulator_fan_pro_black: ['SwitchBot Battery Circulator Fan 2 Pro Black', '#282d33', '#3f464e', true],
+};
+const ccFanOriginal = SVG.fan;
+SVG.fan = c => {
+  const m = c && Object.hasOwn(CC_FANS,c.model) && CC_FANS[c.model];if(!m)return ccFanOriginal(c);
+  const [label, shell, grille, battery] = m, pro = c.model.includes('_pro_');
+  // An oblique housing with the rotor in its own plane behind the spiral guard.
+  if (c.model.startsWith('switchbot_standing_circulator_fan')) {
+    // User selects physical rod assembly only; never infer extension or position from HA.
+    const tabletop=c.model.endsWith('_tabletop'), middle=c.model.endsWith('_middle');
+    const k=tabletop?.84:middle?.58:.43, headY=tabletop?9:middle?4:3, x=60-60*k;
+    const poleTop=headY+105*k, foot=20*k/.43;
+
+    const bevel = (name,colors) => `<linearGradient id="ID-stand-${name}">${colors.map((v,i)=>`<stop offset="${i/(colors.length-1)}" stop-color="${v}"/>`).join('')}</linearGradient>`;
+    return `<defs>${DEFS}
+      ${bevel('pole',['#a3a09f','#fcfcfb','#f6f5f4','#d4d3d0','#aaa9a8'])}
+      ${bevel('grille',['#775241','#c19578','#f3d3ae','#a9795c','#755140'])}
+      <radialGradient id="ID-stand-depth"><stop stop-color="#82817e"/><stop offset="1" stop-color="#343031"/></radialGradient>
+    </defs><g class="sb-detail" data-model="${c.model}" data-view="angled" role="img" aria-label="${label}">
+      <ellipse cx="60" cy="133" rx="${foot+4}" ry="3" fill="#15131a" opacity=".12"/>
+      <path d="M${60-foot} 128v3a${foot} 3 0 0 0 ${2*foot} 0v-3Z" fill="url(#ID-stand-pole)"/>
+      <ellipse cx="60" cy="128" rx="${foot}" ry="3" fill="#eeedec" stroke="#cbc8c4" stroke-width=".35"/>
+      <path d="M${60-3*k/.43} ${poleTop}h${6*k/.43}V128q-${3*k/.43} 1-${6*k/.43} 0Z" fill="url(#ID-stand-pole)"/>
+      <rect x="${60-3.7*k/.43}" y="${poleTop-2}" width="${7.4*k/.43}" height="${10*k/.43}" rx="1.1" fill="url(#ID-stand-pole)"/>
+      <path d="M${60-foot*.55} 131Q60 134 ${60+foot*.55} 131" class="cc-fan-light" stroke="#bbb7ad" fill="none" stroke-width="1.2"/>
+      <path d="M57.4 119h5.2M58 130h4" stroke="#96928f" stroke-width=".45"/>
+      <g transform="translate(${x} ${headY}) scale(${k})">
+        <path d="M10 48Q10 106 60 106T111 48" stroke="url(#ID-stand-pole)" stroke-width="8" fill="none"/>
+        <g class="fn-head">
+          <ellipse cx="64" cy="52" rx="43" ry="46" fill="url(#ID-stand-pole)"/>
+          <g transform="translate(0 -1) scale(.84 1)">
+            <circle cx="60" cy="52" r="45" fill="url(#ID-stand-depth)" stroke="#e7ddd5" stroke-width="3"/>
+            <g class="fn-blades" fill="#eae9e5">${[0,120,240].map(a=>`<path transform="rotate(${a} 60 52)" d="M57 51Q23 25 49 13Q70 6 84 21Q65 24 62 52Z"/>`).join('')}</g>
+            <g stroke="url(#ID-stand-grille)" stroke-width="2.4" fill="none">${Array.from({length:42},(_,i)=>`<path transform="rotate(${i*360/42} 60 52)" d="M60 41Q46 25 60 7"/>`).join('')}</g>
+            <circle cx="60" cy="52" r="12" fill="url(#ID-stand-grille)" stroke="#edc8a4"/>
+            <circle cx="60" cy="52" r="44.5" stroke="#dbb18d" fill="none" stroke-width="1.8"/>
+          </g>
+        </g>
+      </g>
+    </g>`;
+  }
+  const dark = c.model === 'switchbot_circulator_fan_pro_black';
+  const finish = dark ? ['#080808','#383739','#1d1e22','#050506'] : pro ? ['#604532','#d6ae86','#f7dcad','#997050'] : ['#111419','#414449','#64666a','#111318'];
+    const metal = (id, colors) => `<linearGradient id="ID-${id}">${colors.map((v,i)=>`<stop offset="${i/(colors.length-1)}" stop-color="${v}"/>`).join('')}</linearGradient>`;
+    return `<defs>${DEFS}
+      ${metal('bowl',dark?['#161619','#48494e','#323337','#141417']:pro?['#b7aa98','#fffcf7','#ede8e1','#b9ad9e']:['#a2a6aa','#fafafb','#f2f3f4','#93969a'])}
+      ${metal('guard',finish)}
+      ${metal('rotor',['#16181c','#797d81','#272b2e'])}
+      <radialGradient id="ID-deep"><stop stop-color="#58595a"/><stop offset=".8" stop-color="#1b1c1d"/><stop offset="1" stop-color="#090a0b"/></radialGradient>
+      <pattern id="ID-grain" width="6" height="2" patternUnits="userSpaceOnUse"><path d="M0 .3l6 .2M0 1.6l6-.4" stroke="${dark?'#777':'#92633f'}" stroke-width=".3" opacity=".45"/></pattern>
+    </defs><g class="sb-detail" data-model="${c.model}" data-view="angled" role="img" aria-label="${label}">
+      <ellipse cx="61" cy="129" rx="49" ry="6" fill="url(#ID-shadow)"/>
+      ${battery?'':'<path d="M88 117Q98 117 102 121T119 128" fill="none" stroke="#282931" stroke-width="2.2"/>'}
+      <ellipse cx="61" cy="122" rx="31" ry="7" fill="#66696b"/>
+      <path d="M15 47Q9 48 11 69Q11 106 28 121Q57 132 94 121Q109 111 110 53L101 53Q97 98 86 102Q54 109 35 100Q21 87 22 49Z" fill="url(#ID-bowl)" stroke="#9b9893" stroke-width=".5"/>
+      <path d="M28 110Q30 91 60 92T96 110Q64 122 28 110" fill="url(#ID-bowl)"/>
+      <path d="M31 110Q60 116 95 110" fill="none" stroke="${dark?'#696a6d':'#fff'}" stroke-width="1"/>
+      ${pro?`<ellipse cx="59" cy="103" rx="6" ry="5.3" fill="#262320"/><path d="M33 122Q60 128 90 122" class="cc-fan-light" stroke-width="1.4" stroke="#98908a" fill="none"/>`:'<path d="M32 110L37 100Q56 95 83 100L89 110Q59 116 32 110" fill="url(#ID-guard)"/><path d="M48 99Q60 101 72 99" class="cc-fan-light" stroke="#d8d5ca" fill="none" stroke-width="2.1" stroke-linecap="round"/>'}
+      <g fill="none" stroke="${pro?'#a89582':'#aaa'}" stroke-width=".48">${[40,46,72,78].map(x=>`<circle cx="${x}" cy="105" r="1.25"/>`).join('')}</g>
+      <g class="fn-head">
+        <path d="M53 7C94 7 108 23 108 53S89 97 53 96Z" fill="url(#ID-bowl)" stroke="${dark?'#232327':'#bcbcc0'}" stroke-width=".4"/>
+        <path d="M101 47Q103 38 111 44Q115 48 109 85L99 80Z" fill="url(#ID-bowl)"/>
+        <g transform="translate(-1 0) scale(.88 1)">
+          <circle cx="60" cy="52" r="45" fill="url(#ID-bowl)"/>
+          <circle cx="60" cy="52" r="43" fill="url(#ID-deep)" stroke="url(#ID-guard)" stroke-width="1.8"/>
+          <g class="fn-blades" fill="${pro?'url(#ID-rotor)':'#dadbdc'}">${[0,120,240].map(a=>`<path transform="rotate(${a} 60 52)" d="M56 55Q26 39 48 14Q59 9 77 17Q53 24 65 50Z"/>`).join('')}</g>
+          <circle cx="60" cy="52" r="39" class="fn-blur" fill="#eee"/>
+          <g fill="none" stroke="url(#ID-guard)" stroke-width="1.4">${Array.from({length:48},(_,i)=>`<path transform="rotate(${7.5*i} 60 52)" d="M60 41C71 38 80 21 71 10.6"/>`).join('')}</g>
+          <circle cx="60" cy="52" r="11.8" fill="${dark?'#28282b':pro?'#d9b998':'#36383c'}" stroke="url(#ID-guard)" stroke-width=".8"/>
+          ${dark?'<circle cx="60" cy="52" r="11.5" fill="url(#ID-grain)"/>':pro?'<circle cx="60" cy="52" r="11.5" fill="url(#ID-grain)"/>':'<text x="60" y="53" text-anchor="middle" font-size="3" fill="#eee">SwitchBot</text>'}
+        </g>
+      </g>
+    </g>`;
+};
+
+// Orthographic front: centered grille, balanced yoke, straight-on base.
+// The earlier oblique portrait remains available explicitly via view: angled.
+const ccFanAngled = SVG.fan;
+SVG.fan = c => {
+  if(!c || !Object.hasOwn(CC_FANS,c.model) || c.view === 'angled') return ccFanAngled(c);
+  const [label,shell,grille,battery] = CC_FANS[c.model], standing=c.model.startsWith('switchbot_standing'), pro=c.model.includes('_pro_'), dark=c.model.endsWith('_black');
+  const metal=(id,colors)=>`<linearGradient id="ID-${id}">${colors.map((v,i)=>`<stop offset="${i/(colors.length-1)}" stop-color="${v}"/>`).join('')}</linearGradient>`;
+  const body=dark?['#161619','#48494e','#323337','#141417']:['#a9a7a4',shell,'#fcfbf9','#b0afac'];
+  const guard=pro||standing?(dark?['#1b1c1f','#4d5358','#26262a']:['#795740','#ddba96','#f6deba','#977352']):['#111419','#414449','#64666a','#111318'];
+  const head=`<g class="fn-head"><circle cx="60" cy="52" r="46" fill="url(#ID-frontbody)" stroke="#a8a5a3" stroke-width=".45"/><circle cx="60" cy="52" r="43" fill="#22272a" stroke="url(#ID-frontguard)" stroke-width="1.4"/><g class="fn-blades" fill="${dark?'#62666c':'#d8dbdd'}">${[0,120,240].map(a=>`<path transform="rotate(${a} 60 52)" d="M56 55Q26 39 48 14Q59 9 77 17Q53 24 65 50Z"/>`).join('')}</g><circle cx="60" cy="52" r="40" class="fn-blur" fill="#eee"/><g fill="none" stroke="url(#ID-frontguard)" stroke-width="1.5">${Array.from({length:48},(_,i)=>`<path transform="rotate(${i*7.5} 60 52)" d="M60 41C71 38 80 21 71 10.6"/>`).join('')}</g><circle cx="60" cy="52" r="12" fill="url(#ID-frontguard)" stroke="${dark?'#484a4c':'#9c9b95'}" stroke-width=".7"/>${pro||standing?'': '<text x="60" y="53" text-anchor="middle" font-size="3" fill="#eee">SwitchBot</text>'}</g>`;
+  const tabletop=c.model.endsWith('_tabletop'),middle=c.model.endsWith('_middle'),k=tabletop?.84:middle?.58:.43,hy=tabletop?6:middle?5:3,foot=20*k/.43,poleTop=hy+105*k;
+  return `<defs>${DEFS}${metal('frontbody',body)}${metal('frontguard',guard)}</defs><g class="sb-detail" data-model="${c.model}" data-view="front" role="img" aria-label="${label}"><ellipse cx="60" cy="133" rx="${standing?foot+4:49}" ry="4" fill="url(#ID-shadow)"/>${standing?
+    `<rect x="${60-foot}" y="125" width="${foot*2}" height="6" rx="2.5" fill="url(#ID-frontbody)"/><rect x="${60-3*k/.43}" y="${poleTop}" width="${6*k/.43}" height="${125-poleTop}" rx="1.1" fill="url(#ID-frontbody)"/><rect x="${60-3.7*k/.43}" y="${poleTop-2}" width="${7.4*k/.43}" height="${10*k/.43}" rx="1" fill="url(#ID-frontbody)"/><path d="M${60-foot*.55} 128H${60+foot*.55}" class="cc-fan-light" stroke="#bbb7ad" stroke-width="1.2"/><g transform="translate(${60-60*k} ${hy}) scale(${k})"><path d="M10 48V72Q10 106 60 106Q110 106 110 72V48" fill="none" stroke="url(#ID-frontbody)" stroke-width="8"/>${head}</g>`
+    :` ${battery?'':'<path d="M88 120Q101 120 105 124L118 128" fill="none" stroke="#282931" stroke-width="2.2"/>'}<path d="M13 46H22V74Q22 96 42 99H78Q98 96 98 74V46H107V76Q107 115 82 124H38Q13 115 13 76Z" fill="url(#ID-frontbody)" stroke="#a8a5a3" stroke-width=".45"/><path d="M28 102Q60 96 92 102L96 113Q60 119 24 113Z" fill="${pro?'url(#ID-frontbody)':'#303439'}"/>${pro?'<circle cx="60" cy="106" r="5" fill="#262320"/><path d="M35 120H85" class="cc-fan-light" stroke="#98908a" fill="none" stroke-width="1.5"/>':'<path d="M48 101H72" class="cc-fan-light" stroke="#d8d5ca" fill="none" stroke-width="2"/>'}<g fill="none" stroke="${pro?'#a89582':'#aaa'}" stroke-width=".55">${[36,43,77,84].map(x=>`<circle cx="${x}" cy="107" r="1.3"/>`).join('')}</g>${head}`}</g>`;
+};
 
 /* style de réfrigérateur : congélateur en haut (défaut), en bas (tiroirs ou porte), French door, 4 portes, américain, une porte (sans congélateur) */
 const fridgeStyle = (c) => ({ top: "top", haut: "top", bottom: "bottom", bas: "bottom", combi: "bottom", french: "french", french_door: "french", bottom_door: "bottom_door", "bottom-door": "bottom_door", combi_door: "bottom_door", combi_porte: "bottom_door", combi_clean: "combi_clean", "combi-clean": "combi_clean", clean: "combi_clean", modern: "combi_clean", four_door: "four_door", "4_door": "four_door", "4-door": "four_door", cross_door: "four_door", american: "american", americain: "american", side_by_side: "american", us: "american", single: "single", one_door: "single", "one-door": "single", une_porte: "single", "1_door": "single", larder: "single", tall: "single" }[String(c?.style || "top").toLowerCase()] || "top");
@@ -8343,7 +8524,7 @@ class ApplianceCardBase extends HTMLElement {
     // clé de rendu : last_updated change à chaque changement d'état OU d'attribut de l'entité (Home Assistant) ;
     // sans horodatage (état simulé), repli sur l'état et les attributs affichés. La tranche de 30 s garde à jour les textes horaires.
     const ATTRS = ["temperature", "current_temperature", "current_humidity", "humidity", "action", "mode", "percentage", "volume_level", "is_volume_muted", "media_title",
-      "hvac_action", "preset_mode", "source", "app_name", "sound_mode", "current_position", "direction", "oscillating", "brightness", "rgb_color", "effect", "status"];
+      "hvac_action", "preset_mode", "source", "app_name", "sound_mode", "current_position", "direction", "oscillating", "brightness", "rgb_color", "color_mode", "effect", "status", "device_class", "unit_of_measurement"];
     const key = this._ids().map((i) => {
       const s = hass.states[i];
       if (!s) return "x";
@@ -8749,6 +8930,38 @@ const LG_NOTES = [[/leak/, "leak"], [/drying_failed/, "warn", "dry"], [/error_du
 // on / off features of the same integration (attributes of the main sensor) -> lamp; the warnings first
 const LG_LAMPS = { detergent_low: "detlow", softener_low: "softlow", door_lock: "doorlock", child_lock: "child", remote_start: "remote", standby: "standby", detergent: "detergent", softener: "softener", steam: "steam", steam_softener: "steamsoft", turbo_wash: "turbo", pre_wash: "prewash",
   medic_rinse: "medic", crease_care: "crease", anti_crease: "anticrease", hand_iron: "handiron", damp_dry_beep: "beep", self_clean: "tubclean", night_dry: "night", delay_start: "clock", reservation: "calendar" };
+// SwitchBot portraits are independent of the generic wattage-to-speed illustration.
+// A reported percentage or an explicitly configured current-speed entity may animate;
+// power alone, auto/sleep preset and stale or missing reports cannot.
+function switchBotAirReport(c,m,isPurifier) {
+  const primary=m.main, raw=String(primary?.state || '').toLowerCase();
+  const invalid=!!c.entity&&(!primary||BAD.includes(raw))||!!c.switch&&(!m.sw||BAD.includes(String(m.sw.state).toLowerCase()));
+  const powered=!invalid&&!['off','standby','unavailable'].includes(m.status);
+  const validNumber=v=> (typeof v==='number'||typeof v==='string'&&v.trim())&&Number.isFinite(Number(v));
+  const percentage=v=>validNumber(v)&&Number(v)>=0&&Number(v)<=100?Number(v):null;
+  let pct=null,band=null,reported=false,moving=false;
+  const signal=c.fan_speed?m.fanSpeed:null;
+  if(c.fan_speed) {
+    if(signal&&!BAD.includes(String(signal.state).toLowerCase())) {
+      const t=String(signal.state).toLowerCase().trim(), domain=domainOf(c.fan_speed), unit=String(signal.attributes?.unit_of_measurement||'').trim();
+      if(domain==='fan') pct=signal.state==='off'?0:percentage(signal.attributes?.percentage);
+      else if(unit==='%') pct=percentage(signal.state);
+      else if(t==='off'||t==='0') { reported=true; moving=false; }
+      else if(isPurifier&&!unit&&validNumber(t)&&[1,2,3].includes(Number(t))) {band=Number(t);reported=true;moving=true;}
+      else if(!unit&&['low','medium','high'].includes(t)) {band=['low','medium','high'].indexOf(t)+1;reported=true;moving=true;}
+      else if(!unit&&validNumber(t)&&Number(t)>0&&Number(t)<=100) {reported=true;moving=true;band=2;} // unscaled explicit speed, not a guessed percent
+    }
+  } else if(primary&&domainOf(c.entity)==='fan') pct=percentage(primary.attributes?.percentage);
+  if(pct!==null){reported=true;moving=pct>0;band=pct<=34?1:pct<=67?2:3;}
+  m.sbSpeedReported=reported;
+  m.sbMoving=powered&&moving&&reported;
+  m.pct=powered&&pct!==null?pct:null;
+  if(invalid) m.status='unavailable';
+  else if(powered) m.status=`fan_${m.sbMoving?(band||2):2}`; // visual bands only
+  const light=m.light;
+  m.lights=isOn(light)&&light?.attributes?.brightness!==0;
+}
+
 ApplianceCardBase.prototype._compute = function () {
   const hass = this._hass, c = this._config, d = this._def, kind = this._kind;
   const S = (i) => (i ? hass.states[i] : undefined);
@@ -9124,8 +9337,12 @@ ApplianceCardBase.prototype._compute = function () {
     } else lvl = ["running", "on"].includes(base) ? 2 : 0;
     m.status = st || (lvl ? `fan_${lvl}` : "off");
     if (sw && String(sw.state).toLowerCase() === "off") m.status = "off";
-    if (kind === "fan") m.osc = isFan && main.attributes.oscillating != null ? !!main.attributes.oscillating : c.oscillating !== false;
-    else {
+    if (kind === "fan") {
+      if (Object.hasOwn(CC_FANS,c.model)) {
+        switchBotAirReport(c,m,false);
+        m.osc = m.sbMoving && main?.attributes?.oscillating === true && c.oscillating !== false;
+      } else m.osc = isFan && main.attributes.oscillating != null ? !!main.attributes.oscillating : c.oscillating !== false;
+    } else {
       // ventilateur de plafond : lampe intégrée (entité `light`), « lumière seule » si les pales sont à l'arrêt
       m.lights = c.show_light !== false && isOn(m.light);
       if (m.lights && m.status === "off" && base !== "unavailable") m.status = "lights";
@@ -9151,6 +9368,18 @@ ApplianceCardBase.prototype._compute = function () {
     m.status = st || (lvl ? `fan_${lvl}` : "off");
     if (sw && String(sw.state).toLowerCase() === "off") m.status = "off";
     // qualité de l'air (PM2.5, µg/m³) et filtre (% de vie restante, ou binary_sensor « à remplacer »)
+    if (Object.hasOwn(CC_PURIFIERS,c.model)) {
+      switchBotAirReport(c,m,true);
+      // Manufacturer diagnostic sensor reports hours used, never percent remaining.
+      // Also reject other numeric units and unknown numeric semantics.
+      const v=m.filterE, u=String(v?.attributes?.unit_of_measurement||'').trim(), n=num(v);
+      if(v&&n!==null&&(u!=="%"||n<0||n>100)) m.filterE=null;
+      // Reject an explicitly mis-mapped VOC or differently dimensioned sensor;
+      // an unspecified device class/unit remains a deliberate manual mapping.
+      const pm=m.pm25, dc=String(pm?.attributes?.device_class||'').toLowerCase(), pu=String(pm?.attributes?.unit_of_measurement||'').trim().replace(/μ/g,'µ'), pn=(typeof pm?.state==="number"||typeof pm?.state==="string"&&pm.state.trim())?Number(pm.state):NaN;
+      if(pm&&((dc&&dc!=="pm25")||(pu&&pu!=="µg/m³"&&pu!=="ug/m3"&&pu!=="µg/m3")||!Number.isFinite(pn)||pn<0||/volatile_organic_compounds|(?:^|[._])voc(?:_|$)/i.test(pm.entity_id||''))) m.pm25=null;
+
+    }
     m.pm = num(m.pm25);
     if (m.pm != null && m.pm > (c.pm25_max ?? 35)) m.alerts.push("air_poor");
     const fv = m.filterE && !BAD.includes(String(m.filterE.state).toLowerCase()) ? m.filterE : null;
@@ -10346,6 +10575,14 @@ ApplianceCardBase.prototype._render = function (m) {
     m.alerts.includes("too_warm") ? "warm" : "", m.alerts.includes("humid") ? "humid" : "", kind === "smart_plug" ? this._indClasses() : "", c.animations === false ? "no-anim" : c.animations === true ? "force-anim" : "", m.lights ? "lights-on" : "", kind === "ceiling_fan" && c.show_light === false ? "no-light" : "", m.solarHeat ? "solar-heat" : "", hideWouldApply ? "would-hide" : "", m.acMode ? `mode-${m.acMode}` : "", m.osc ? "osc" : "", m.xbMedia ? `xb-${m.xbMedia}` : "", m.vxDir ? `vx-${m.vxDir}` : kind === "vmc" ? "vx-extract" : "", m.vxSpeed ? `vx-s${m.vxSpeed}` : "", kind === "printer_3d" ? p3Classes(m) : "",
   ].filter(Boolean).join(" ");
 
+  const switchBotAir = (kind === "fan" && Object.hasOwn(CC_FANS,c.model)) || (kind === "air_purifier" && Object.hasOwn(CC_PURIFIERS,c.model));
+  if (switchBotAir) {
+    $("wrap").classList.toggle("sb-still",!m.sbMoving);
+    const la=m.light?.attributes;
+    const rgb=kind==="air_purifier"&&m.lights&&["rgb","rgbw","rgbww","hs","xy"].includes(la?.color_mode)?la?.rgb_color:null;
+    if(Array.isArray(rgb)&&rgb.length===3&&rgb.every(v=>Number.isFinite(v)&&v>=0&&v<=255)) $("wrap").style.setProperty("--cc-light",`rgb(${rgb.join(',')})`);
+    else $("wrap").style.removeProperty("--cc-light");
+  }
   // illustration dynamic parts
   if (kind === "av_receiver") {
     // Only signal a change. A resting device stays still and a refresh does not replay it.
@@ -10707,6 +10944,9 @@ ApplianceCardBase.prototype._render = function (m) {
   $("wrap").classList.toggle("unload", unload);
   const hc = this.shadowRoot.querySelector("ha-card"); if (hc) hc.classList.toggle("ac-unload", unload);
   if ((kind === "radiator" || kind === "towel_dryer") && m.radMode && m.radMode !== "off" && m.status !== "off" && m.status !== "unavailable") statusTxt += ` · ${tr(hass, m.radMode === "none" ? "mode_none" : m.radMode)}`;
+  // Bands drive illustration only, not a device speed label.
+  if(switchBotAir&&/^fan_/.test(m.status)) statusTxt=m.main?.state==="on"?stateText(hass,m.main):tr(hass,"powered");
+  if(switchBotAir&&m.main?.state==="unknown") statusTxt=stateText(hass,m.main);
   if ((kind === "fan" || kind === "ceiling_fan" || kind === "air_purifier") && m.pct != null && /^fan_/.test(m.status)) statusTxt += ` · ${Math.round(m.pct)} %`;
   if (kind === "av_receiver" && m.vol != null && ["playing", "paused"].includes(m.status)) statusTxt += ` · Vol ${Math.round(m.vol * 100)} %`;
   if (kind === "av_receiver" && m.source && ["playing", "paused", "muted"].includes(m.status)) statusTxt += ` · ${m.source}`;
@@ -11249,7 +11489,7 @@ ApplianceCardBase.prototype._render = function (m) {
     if (m.dhMode) tile("mdi:tune-variant", m.dhMode, lb("mode"), c.mode || c.entity);
   } else if (kind === "air_purifier") {
     if (m.pm != null) tile("mdi:blur", `${fmtNum(hass, m.pm, 0, 0, c.pm25)} µg/m³`, lb("pm25"), c.pm25, m.alerts.includes("air_poor") ? "warn" : "");
-    if (m.fanSpeed && !BAD.includes(String(m.fanSpeed.state).toLowerCase())) tile("mdi:fan", domainOf(c.fan_speed) === "fan" ? `${fmtNum(hass, Number(m.fanSpeed.attributes.percentage) || 0, 0, 0, c.fan_speed)} %` : stateText(hass, m.fanSpeed), lb("fan_speed"), c.fan_speed);
+    if (m.fanSpeed && !BAD.includes(String(m.fanSpeed.state).toLowerCase()) && (!switchBotAir || m.sbSpeedReported && (domainOf(c.fan_speed)!=="fan" || m.pct!==null))) tile("mdi:fan", domainOf(c.fan_speed) === "fan" ? `${fmtNum(hass, switchBotAir ? m.pct : Number(m.fanSpeed.attributes.percentage) || 0, 0, 0, c.fan_speed)} %` : stateText(hass, m.fanSpeed), lb("fan_speed"), c.fan_speed);
     if (m.filterE && !BAD.includes(String(m.filterE.state).toLowerCase())) tile("mdi:air-filter", m.filterPct != null ? `${fmtNum(hass, m.filterPct, 0, 0, c.filter)} %` : tr(hass, m.filterBad ? "replace_short" : "tank_ok"), lb("filter"), c.filter, m.filterBad ? "warn" : "");
     if (m.care && m.mode && !BAD.includes(String(m.mode.state).toLowerCase())) tile("mdi:tune-variant", stateText(hass, m.mode), lb("mode"), c.mode);
   } else if (kind === "wet_vacuum") {
@@ -11647,7 +11887,7 @@ const lgCareForm = (kind) => {
   if (!LG_C_MODELS[kind]) return [];
   const used = Object.values(LG_CARE[kind]).flat(), home = /^(thermo|air_water|water_f|ceiling|plant|heat_r)/.test(kind); // no notifications
   return [
-    { name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: tr(null, "printer_drawing") }, ...LG_C_MODELS[kind].map(([v, l]) => ({ value: `lg_${v}`, label: `LG ${l} (drawing)` }))] } } },
+    { name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: tr(null, "printer_drawing") }, ...LG_C_MODELS[kind].map(([v, l]) => ({ value: `lg_${v}`, label: `LG ${l} (drawing)` })), ...(kind === "air_purifier" ? Object.entries(CC_PURIFIERS).map(([value,[label]]) => ({ value,label })) : [])] } } },
     ...(new Set(used).size > 1 ? [{ name: "finish", selector: { select: { mode: "dropdown", options: LG_C_FINISH.filter((o) => used.includes(o.value)) } } }] : []),
     ...(["air_purifier", "robot_vacuum"].includes(kind) ? [{ name: "mode", selector: { entity: { domain: ["select", "sensor", "input_select"] } } }] : []), ...(kind === "ceiling_fan" ? [] : [{ name: "lamps", selector: { entity: { multiple: true } } }]), ...(home ? [] : [{ name: "notification", selector: { entity: { domain: "event" } } }]),
     ...(kind === "robot_vacuum" ? [{ name: "error", selector: { entity: { domain: "event" } } }] : []),
@@ -11836,12 +12076,17 @@ function buildForm(kind) {
             { name: "mid_threshold", selector: { number: { min: 5, max: 200, step: 1, mode: "box", unit_of_measurement: "W" } } },
             { name: "high_threshold", selector: { number: { min: 5, max: 300, step: 1, mode: "box", unit_of_measurement: "W" } } },
           ] : []),
+          ...(["fan","air_purifier"].includes(kind) ? [{ name: "view", selector: { select: { mode: "dropdown", options: [{value:"front",label:"Vue de face / Front view"},{value:"angled",label:"Vue en perspective / Angled view"}] } } }] : []),
           ...(kind === "fan" ? [
+            { name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: tr(null, "printer_drawing") }, ...Object.entries(CC_FANS).map(([value,[label]]) => ({ value,label }))] } } },
+            { name: "light", selector: { entity: { domain: "light" } } },
+            { name: "fan_speed", selector: { entity: { domain: ["select","input_select","sensor","number","input_number","fan"] } } },
             { name: "oscillating", selector: { boolean: {} }, default: true },
             { name: "mid_threshold", selector: { number: { min: 5, max: 200, step: 1, mode: "box", unit_of_measurement: "W" } } },
             { name: "high_threshold", selector: { number: { min: 5, max: 300, step: 1, mode: "box", unit_of_measurement: "W" } } },
           ] : []),
           ...(kind === "air_purifier" ? [
+            { name: "light", selector: { entity: { domain: "light" } } },
             { name: "mid_threshold", selector: { number: { min: 1, max: 200, step: 0.5, mode: "box", unit_of_measurement: "W" } } },
             { name: "high_threshold", selector: { number: { min: 1, max: 300, step: 0.5, mode: "box", unit_of_measurement: "W" } } },
             { name: "pm25_max", selector: { number: { min: 5, max: 500, step: 1, mode: "box", unit_of_measurement: "µg/m³" } } },
@@ -13751,6 +13996,15 @@ background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--sc, #5b7
 .k-fan.st-standby .l1 { fill: #ff8a3d; }
 @keyframes fn-osc { 0%, 100% { transform: scaleX(1) translateX(0); } 25% { transform: scaleX(.82) translateX(-4px); } 50% { transform: scaleX(1) translateX(0); } 75% { transform: scaleX(.82) translateX(4px); } }
 @keyframes fn-flap { from { transform: rotate(-12deg) scaleY(.8); } to { transform: rotate(14deg) scaleY(1.1); } }
+.cc-fan-light { opacity:0; }
+.k-fan.lights-on .cc-fan-light { stroke:var(--cc-light,#fff1bf);opacity:1; }
+:host(:not([tiles-pos]):not([illus-pos]):not([progress-top]):not([title-layout])) .wrap.k-fan:not(.layout-split) .top:has(.stats:empty) .illus:has(.sb-detail) {
+width:calc(var(--appliance-illustration-size, 150px) * var(--illus-scale, 1));
+max-width:100%;
+}
+@media (prefers-reduced-motion: reduce) { .sb-detail * { animation:none!important; transition:none!important; } }
+.sb-still .sb-detail :is(.fn-head,.fn-blades,.fn-blur,.fn-air path) {animation:none!important}
+.sb-still .sb-detail :is(.fn-blur,.fn-air path) {opacity:0!important}
 .k-generic svg { overflow: visible; }
 .gn-img { transition: opacity .4s, filter .4s; }
 .k-generic.st-off .gn-img, .k-generic.st-unavailable .gn-img { opacity: .45; filter: grayscale(1); }
@@ -13908,6 +14162,22 @@ fill: var(--ac-alert, #ff3b30) !important;
 @keyframes ap-dust { 0% { opacity: 0; transform: translateX(0); } 20% { opacity: .9; } 80% { opacity: .6; } 100% { opacity: 0; transform: translateX(26px); } }
 @keyframes ap-up { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -20; } }
 .wrap.k-air_purifier svg text.lcd, .wrap.k-air_purifier .lcd { font-size: 7.5px !important; letter-spacing: 0 !important; }
+.cc-ap-light { opacity:.25; }
+.k-air_purifier.lights-on .cc-ap-light { fill:var(--cc-light,#f4f4f4);opacity:.85; }
+:host(:not([tiles-pos]):not([illus-pos]):not([progress-top]):not([title-layout])) .wrap.k-air_purifier:not(.layout-split) .top:has(.sb-purifier):has(.stats:empty) {
+grid-template-columns: minmax(0, 1fr);
+grid-template-areas: "head" "illus" "stats";
+}
+.k-air_purifier .illus:has(.sb-purifier) { justify-self:center;max-width:calc(100% - 8px) }
+.k-air_purifier .sb-purifier .ap-flow path { stroke:#609dc7 }
+.k-air_purifier .sb-purifier .ap-out path { stroke:#77b7de }
+.k-air_purifier:not(.lights-on) .sb-purifier .cc-ap-light { opacity:0 }
+:host(:not([tiles-pos]):not([illus-pos]):not([progress-top]):not([title-layout])) .wrap.k-air_purifier:not(.layout-split) .top:has(.stats:empty) .illus:has(.sb-purifier) {
+width:calc(var(--appliance-illustration-size, 150px) * var(--illus-scale, 1));
+}
+.k-air_purifier.active .sb-purifier .ap-flow path { opacity:.65;stroke-width:1.55; }
+@media (prefers-reduced-motion: reduce) { .sb-detail * { animation:none!important; transition:none!important; } }
+.k-air_purifier.sb-still .sb-purifier :is(.ap-flow path,.ap-dust circle,.ap-out path) {animation:none!important;opacity:0!important}
 .k-airbowl svg { overflow: visible; }
 .ab-pw { stroke: #64748b; transition: stroke .3s; }
 .k-airbowl.st-running .ab-pw { stroke: #e2e8f0; }

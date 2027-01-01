@@ -3726,6 +3726,9 @@
     "unknown": "Utilgjengelig"
   },
   "humidifier": {
+    "powered": "På",
+    "idle": "Inaktiv",
+    "unknown": "Ukjent",
     "name": "Luftfukter",
     "off": "Av",
     "humidifying": "Fukter",

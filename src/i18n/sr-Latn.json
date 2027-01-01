@@ -2562,6 +2562,9 @@
     "ok": "OK"
   },
   "humidifier": {
+    "powered": "Uključeno",
+    "idle": "Mirovanje",
+    "unknown": "Nepoznato",
     "name": "Ovlaživač vazduha",
     "off": "Isključeno",
     "humidifying": "Ovlaživanje",
