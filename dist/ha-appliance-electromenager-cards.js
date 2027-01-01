@@ -6175,7 +6175,74 @@ const tvAmbi = (c) => {
   return `<g class="tv-ambi">${AMBI_COLORS.map((_, n) => img(n, `tv-am tv-am${n}`)).join("")}</g>`;
 };
 
-SVG.tv = (c) => `
+/* Exact Philips /12 Google TV cabinet references. OEM leaflets in docs/cards/philips-google-tv.md. */
+const PHILIPS_TV = {
+ philips_42oled809:["Philips 42OLED809/12 (2024)",932,541,606,400,"metal_bezel","octagon",3,0,0,["stand","wall"]],
+ philips_48oled809:["Philips 48OLED809/12 (2024)",1070,618,684,450,"metal_bezel","octagon",3,0,0,["stand","wall"]],
+ philips_55oled809:["Philips 55OLED809/12 (2024)",1225,701,773,500,"metal_bezel","octagon",3,0,0,["stand","wall"]],
+ philips_65oled809:["Philips 65OLED809/12 (2024)",1444,831,900,550,"metal_bezel","octagon",3,0,0,["stand","wall"]],
+ philips_77oled809:["Philips 77OLED809/12 (2024)",1723,991,1011,805,"metal_bezel","stick_chrome",3,1057,0,["feet","feet_soundbar","wall"]],
+ philips_42oled810:["Philips 42OLED810/12 (2025)",932,541,606,400,"metal_bezel","pill",3,0,0,["stand","wall"]],
+ philips_48oled810:["Philips 48OLED810/12 (2025)",1068,618,684,450,"metal_bezel","pill",3,0,0,["stand","wall"]],
+ philips_55oled810:["Philips 55OLED810/12 (2025)",1226,708,773,500,"metal_bezel","pill",3,0,0,["stand","wall"]],
+ philips_65oled810:["Philips 65OLED810/12 (2025)",1444,831,896,550,"metal_bezel","pill",3,0,0,["stand","wall"]],
+ philips_77oled810:["Philips 77OLED810/12 (2025)",1723,991,1059,801,"metal_bezel","stick_chrome",3,0,0,["feet","wall"]],
+ philips_55oled909:["Philips 55OLED909/12 (2024)",1225,740,761,631,"metal_bezel","stick_black_grille",4,0,0,["feet","wall"]],
+ philips_65oled909:["Philips 65OLED909/12 (2024)",1444,863,885,801,"metal_bezel","stick_black_grille",4,0,0,["feet","wall"]],
+ philips_77oled909:["Philips 77OLED909/12 (2024)",1712,1017,1040,805,"metal_bezel","stick_black_grille",4,0,0,["feet","wall"]],
+ philips_55oled910:["Philips 55OLED910/12 (2025)",1225,740,762,625,"metal_bezel","diamond_grey_grille",4,0,0,["feet","wall"]],
+ philips_65oled910:["Philips 65OLED910/12 (2025)",1444,863,888,795,"metal_bezel","diamond_grey_grille",4,0,0,["feet","wall"]],
+ philips_77oled910:["Philips 77OLED910/12 (2025)",1712,1017,1042,798,"metal_bezel","diamond_grey_grille",4,0,0,["feet","wall"]],
+ philips_65oled950:["Philips 65OLED950/12 (2025)",1444,831,843,795,"metal_bezel","diamond_black",4,0,0,["feet","wall"]],
+ philips_77oled950:["Philips 77OLED950/12 (2025)",1712,991,1011,798,"metal_bezel","diamond_black",4,0,0,["feet","wall"]],
+ philips_65oled959:["Philips 65OLED959/12 (2024)",1444,863,1336,720,"metal_bezel","floor_grille",3,0,0,["stand","wall"]],
+ philips_43pus8808:["Philips 43PUS8808/12 (2023)",963,570,628,400,"anthracite_grey","central_grey",3,0,0,["stand","wall"]],
+ philips_50pus8808:["Philips 50PUS8808/12 (2023)",1116,655,715,500,"anthracite_grey","central_grey",3,0,0,["stand","wall"]],
+ philips_55pus8808:["Philips 55PUS8808/12 (2023)",1231,720,783,500,"anthracite_grey","central_grey",3,0,0,["stand","wall"]],
+ philips_65pus8808:["Philips 65PUS8808/12 (2023)",1451,844,905,550,"anthracite_grey","central_grey",3,0,0,["stand","wall"]],
+ philips_75pus8808:["Philips 75PUS8808/12 (2023)",1671,970,1032,1450,"anthracite_grey","feet_grey",3,0,808,["feet","feet_narrow","wall"]],
+ philips_85pus8808:["Philips 85PUS8808/12 (2023)",1894,1097,1158,1450,"anthracite_grey","feet_grey",3,0,811,["feet","feet_narrow","wall"]],
+};
+const philipsTvModel=c=>Object.hasOwn(PHILIPS_TV,c?.model)?PHILIPS_TV[c.model]:null;
+const reportedTvBrand=c=>philipsTvModel(c)?"philips":"";
+const reportedTvMeasuredVolume=a=>typeof a?.volume_level==="number"&&Number.isFinite(a.volume_level)&&a.volume_level>=0&&a.volume_level<=1;
+// Android TV Remote API publishes an assumed playback state, not actual playback (HA docs).
+const philipsReportedPlayback=(hass,c,st)=>!!st && (st.attributes?.assumed_state===undefined||st.attributes?.assumed_state===false) && hass?.entities?.[c.entity]?.platform!=="androidtv_remote";
+const philipsReportedAmbilight=(hass,c)=>{
+ if(!/^light\./.test(c?.ambilight||"")||c.ambilight_mode!=="light")return null;
+ const st=hass?.states?.[c.ambilight],a=st?.attributes||{},rgb=a.rgb_color;
+ if(st?.state!=="on"||!Array.isArray(rgb)||rgb.length!==3||!rgb.every(v=>typeof v==="number"&&Number.isFinite(v)&&v>=0&&v<=255)|| (a.effect&& !["none","off"].includes(String(a.effect).toLowerCase())))return null;
+ const opacity=typeof a.brightness==="number"&&Number.isFinite(a.brightness)&&a.brightness>=0&&a.brightness<=255?a.brightness/255:0.65;
+ return {rgb,opacity};
+};
+const philipsTvView=c=>{
+ const d=philipsTvModel(c);if(!d)return "";
+ const [label,w,h,total,span,finish,body,sides,raised,narrow,mounts]=d;
+ const requested=({wall:"wall",mural:"wall",stand:"stand",pied:"stand",base:"stand",feet:"feet",pieds:"feet",legs:"feet",feet_narrow:"feet_narrow",feet_soundbar:"feet_soundbar"})[String(c.style||"").toLowerCase()]||mounts[0], mount=mounts.includes(requested)?requested:mounts[0];
+ const scale=116/w,x=2,y=body==="floor_grille"&&mount==="stand"?14:36,bh=h*scale,end=y+bh,
+ sh=mount==="wall"?0:((mount==="feet_soundbar"?raised:total)-h)*scale,bottom=end+sh,sw=(mount==="feet_narrow"?narrow:span)*scale,left=60-sw/2,right=60+sw/2;
+ const grille=body.endsWith("grille"), grey=finish==="anthracite_grey", top=y+(grey?1.6:1.1), screenW=grey?112:113.5,sx=(120-screenW)/2,screenH=Math.min(screenW*9/16,bh-(top-y)-.7),center=top+screenH/2;
+ const metal=["octagon","pill","stick_chrome"].includes(body)?"#9ba1a5":body==="diamond_grey_grille"||body==="floor_grille"?"#767d83":"#30383f", edge=grey?"#48535c":"#292f35";
+ let support="";
+ if(mount!=="wall"){
+  if(body==="floor_grille")support=`<g class="philips-floor-stand"><rect x="58.2" y="${end-.15}" width="3.6" height="${sh-.7}" fill="#6e787e" stroke="#9ba3a9" stroke-width=".25"/><rect x="${left}" y="${bottom-1.25}" width="${sw}" height="1.25" rx=".35" fill="#4e585f" stroke="#8b969c" stroke-width=".35"/></g>`;
+  else if(["octagon","pill","central_grey"].includes(body)){
+   const plate=body==="octagon"?`M${left} ${bottom-1.35}l2 -1.1h${sw-4}l2 1.1-2 1.35h${-sw+4}z`:body==="pill"?`M${left+2} ${bottom}q-2 0 -2 -1.1t2 -1.1h${sw-4}q2 0 2 1.1t-2 1.1z`:`M${left} ${bottom-1.5}l2-1h${sw-4}l2 1v1.5H${left}z`;
+   support=`<g class="philips-center-stand" fill="${metal}" stroke="#6b757d" stroke-width=".35"><rect x="${body==="pill"?55:57}" y="${end-.2}" width="${body==="pill"?10:6}" height="${Math.max(.6,sh-1.1)}" rx=".25"/><path d="${plate}"/></g>`;
+  }else{
+   const diamond=body.startsWith("diamond"),stick=body.startsWith("stick"),fp=diamond?`M-1 ${end-.15}h2.5l3 ${sh}H1.5L0 ${end+sh*.65}l-1 ${sh*.35}h-2z`:stick?`M-.7 ${end-.2}h2l2.1 ${sh}H1l-.8-${sh*.6}-1 ${sh*.6}h-1.6z`:`M-.7 ${end-.2}h3l4 ${sh}H1l-2-1.2-2 1.2h-2z`;
+   support=`<g class="philips-feet" fill="${metal}" stroke="#676e75" stroke-width=".3"><path d="${fp}" transform="translate(${left+2} 0)"/><path d="${fp}" transform="translate(${right-2} 0) scale(-1 1)"/></g>`;
+  }
+ }
+ const halo=typeof c.ambilight==="string"&&c.ambilight_mode==="light"?`<g class="philips-ambi-light" fill="none" stroke="var(--philips-ambi-rgb,transparent)" stroke-width="3.5" stroke-linecap="round"><path d="M${x+1} ${end-1}V${y+1}H${118-1}V${end-1}${sides===4?'H'+(x+1):''}"/></g>`:"";
+ return `<defs><clipPath id="ID-philips-pane"><rect x="${sx}" y="${top}" width="${screenW}" height="${screenH}" rx=".25"/></clipPath><linearGradient id="ID-philips-case" x2="0" y2="1"><stop stop-color="${grey?"#79818a":"#3e474e"}"/><stop offset=".6" stop-color="${grey?"#414950":"#20272d"}"/><stop offset="1" stop-color="${grey?"#56606a":"#343d43"}"/></linearGradient><linearGradient id="ID-philips-off" x2="1" y2="1"><stop stop-color="#1c252e"/><stop offset="1" stop-color="#0b1016"/></linearGradient><linearGradient id="ID-philips-on" x2="1" y2="1"><stop stop-color="#213c51"/><stop offset="1" stop-color="#182033"/></linearGradient></defs>
+ <g class="philips-tv m-${c.model} f-${finish} mount-${mount} view-front" data-oem-size="${w}x${h}" data-ambi-sides="${sides}"><title>${label}</title>${halo}${support}<rect x="${x}" y="${y}" width="116" height="${bh}" rx=".35" fill="url(#ID-philips-case)" stroke="${edge}" stroke-width=".45"/>
+ ${grille?`<rect x="${x+.7}" y="${top+screenH+.35}" width="114.6" height="${Math.max(.55,end-top-screenH-.65)}" rx=".22" fill="#30383e"/><path d="M${x+2} ${end-.7}h112" stroke="#667078" stroke-opacity=".6" stroke-width=".3" stroke-dasharray=".35 .65"/>`:''}
+ <rect class="philips-tv-pane" x="${sx}" y="${top}" width="${screenW}" height="${screenH}" rx=".25" fill="url(#ID-philips-off)"/><g class="tv-content" clip-path="url(#ID-philips-pane)"><rect x="${sx}" y="${top}" width="${screenW}" height="${screenH}" fill="url(#ID-philips-on)"/>
+ <g transform="translate(0 ${center-69.5})"><g class="philips-tv-play"><path class="philips-tv-track" d="M24 73h11v-4h11v8h11v-4h11v-4h11v4h17" fill="none" stroke="#9bcdea" stroke-width="1.25" stroke-linejoin="round" stroke-dasharray="17 12"/><path d="m55 59 13 8-13 8z" fill="#e7f3fb"/></g><g class="philips-tv-pause" fill="#e7f3fb"><rect x="54" y="62" width="4" height="14" rx=".6"/><rect x="62" y="62" width="4" height="14" rx=".6"/></g><g class="philips-tv-buffer"><circle cx="60" cy="69.5" r="8" fill="none" stroke="#587d9c" stroke-width="1.6"/><path d="M60 61.5a8 8 0 0 1 8 8" fill="none" stroke="#e7f3fb" stroke-width="1.8" stroke-linecap="round"/></g><path class="philips-tv-mute" d="M97 48h3l4-3v9l-4-3h-3zm9-1 4 5m0-5-4 5" fill="none" stroke="#eac9a8" stroke-width="1"/></g></g></g>`;
+};
+
+SVG.tv = (c) => philipsTvView(c) || `
 <defs>${DEFS}<clipPath id="ID-scr"><rect x="4" y="38" width="112" height="63" rx="1"/></clipPath>
 <linearGradient id="ID-off" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b2027"/><stop offset=".6" stop-color="#0a0c0f"/><stop offset="1" stop-color="#14181d"/></linearGradient>
 <linearGradient id="ID-hero" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f5a73"/><stop offset=".55" stop-color="#3b2a7a"/><stop offset="1" stop-color="#0f1420"/></linearGradient>
@@ -8344,13 +8411,17 @@ class ApplianceCardBase extends HTMLElement {
     // sans horodatage (état simulé), repli sur l'état et les attributs affichés. La tranche de 30 s garde à jour les textes horaires.
     const ATTRS = ["temperature", "current_temperature", "current_humidity", "humidity", "action", "mode", "percentage", "volume_level", "is_volume_muted", "media_title",
       "hvac_action", "preset_mode", "source", "app_name", "sound_mode", "current_position", "direction", "oscillating", "brightness", "rgb_color", "effect", "status"];
+    const philipsScoped=this._kind==="tv"&&reportedTvBrand(this._config)==="philips";
+    const scopedRegistry=philipsScoped?JSON.stringify([hass.entities?.[this._config.entity]?.platform,hass.entities?.[this._config.entity_remote]?.platform,hass.states[this._config.entity]?.attributes?.assumed_state]):"";
     const key = this._ids().map((i) => {
       const s = hass.states[i];
       if (!s) return "x";
       if (s.last_updated) return `${s.state}|${s.last_updated}`;
       const a = s.attributes || {};
-      return `${s.state}|${ATTRS.map((k) => (a[k] == null ? "" : String(a[k]))).join("|")}`;
-    }).join(";") + "|" + lang(hass) + "|" + numLoc(hass) + "|" + Math.floor(Date.now() / 30000);
+      const tvActual = this._kind==="tv" && reportedTvBrand(this._config) && i===this._config.entity ? JSON.stringify([a.supported_features,a.volume_level,a.is_volume_muted,a.source_list,a.app_name,a.source,a.assumed_state,a.media_title]) : "";
+      const ambi=philipsScoped&&i===this._config.ambilight?JSON.stringify([a.rgb_color,a.brightness,a.effect]):"";
+      return `${s.state}|${ATTRS.map((k) => (a[k] == null ? "" : String(a[k]))).join("|")}|${tvActual}|${ambi}`;
+    }).join(";") + "|" + scopedRegistry + "|" + lang(hass) + "|" + numLoc(hass) + "|" + Math.floor(Date.now() / 30000);
     if (!force && key === this._lastKey) return;
     this._lastKey = key;
     this._render(this._compute());
@@ -8481,7 +8552,8 @@ class ApplianceCardBase extends HTMLElement {
   _sourcePopup() {
     const hass = this._hass, c = this._config, id = c.entity, st = id && hass.states[id];
     if (!st) return;
-    const a = st.attributes || {}, list = Array.isArray(a.source_list) ? a.source_list : [];
+    const a = st.attributes || {}, scoped=this._kind==="tv"&&reportedTvBrand(c), list = Array.isArray(a.source_list) ? (scoped?[...new Set(a.source_list.filter(x=>typeof x==="string"&&x.trim()))]:a.source_list) : [];
+    if (scoped && (!["playing","paused","buffering","idle","on"].includes(st.state) || !Number.isSafeInteger(a.supported_features) || a.supported_features<0 || !(a.supported_features&2048) || hass.states[c.switch]?.state==="off")) return;
     if (!list.length) return;
     this._closeSourcePopup();
     // source active : correspondance tolérante (casse, espaces, tirets) sur « source », puis « app_name » ; sinon correspondance partielle
@@ -8531,7 +8603,8 @@ class ApplianceCardBase extends HTMLElement {
     root.querySelectorAll(".tile").forEach((b) => {
       b.onclick = () => {
         this._press(b);
-        hass.callService("media_player", "select_source", { entity_id: id, source: b.dataset.n });
+        if(scoped){const latest=this._hass?.states[id],a=latest?.attributes||{};if(!["playing","paused","buffering","idle","on"].includes(latest?.state)||!Number.isSafeInteger(a.supported_features)||a.supported_features<0||!(a.supported_features&2048)||!Array.isArray(a.source_list)||!a.source_list.includes(b.dataset.n)||this._hass.states[c.switch]?.state==="off"){close();return;}}
+        (scoped?this._hass:hass).callService("media_player", "select_source", { entity_id: id, source: b.dataset.n });
         setTimeout(close, 180);
       };
     });
@@ -8548,6 +8621,21 @@ class ApplianceCardBase extends HTMLElement {
     // pas de volume par défaut : 1 % pour un téléviseur (échelle 0-100 : Samsung, LG…), 5 % pour une enceinte ; volume_step le remplace
     const a = st.attributes || {}, sf = Number(a.supported_features), step = Number(this._config.volume_step) || (this._kind === "tv" ? 0.01 : 0.05);
     const call = (svc, data = {}) => hass.callService("media_player", svc, { entity_id: id, ...data });
+    if (this._kind === "tv" && reportedTvBrand(this._config)) {
+      const state=String(st.state).toLowerCase(), has=bit=>Number.isSafeInteger(a.supported_features)&&a.supported_features>=0&&(sf&bit)!==0, off=["off","standby"].includes(state);
+      if (!["off","standby","on","idle","playing","paused","buffering"].includes(state)) return;
+      if (key==="power") {if(has(off?128:256))call(off?"turn_on":"turn_off");return;}
+      if(off || hass.states[this._config.switch]?.state==="off") return;
+      if(key==="play_pause") {if(!philipsReportedPlayback(hass,this._config,st))return;if(state==="paused"&&has(16384))call("media_play");else if(state==="playing"&&has(1))call("media_pause");return;}
+      if(key==="mute"){if(has(8)&&typeof a.is_volume_muted==="boolean")call("volume_mute",{is_volume_muted:!a.is_volume_muted});return;}
+      if(key==="ch_up"||key==="ch_down")return;
+      if(key==="source_menu"){if(has(2048)&&Array.isArray(a.source_list)&&a.source_list.filter(x=>typeof x==="string"&&x.trim()).length>1)this._sourcePopup();return;}
+      if(key==="vol_up"||key==="vol_down"){
+        if(has(4)&&reportedTvMeasuredVolume(a))call("volume_set",{volume_level:Math.round(Math.max(0,Math.min(1,a.volume_level+(key==="vol_up"?step:-step)))*100)/100});
+        else if(has(1024))call(key==="vol_up"?"volume_up":"volume_down");return;
+      }
+      return;
+    }
     if (key === "power") call(["off", "standby"].includes(String(st.state).toLowerCase()) ? "turn_on" : "turn_off");
     else if (key === "play_pause") {
       // État de lecture : « playing » / « paused » si l'intégration les remonte. Beaucoup de téléviseurs (LG webOS, Samsung…) ne
@@ -8633,6 +8721,12 @@ const tvPicGuard = (root) => root.querySelectorAll("img[data-fb]").forEach((im) 
 // comment envoyer une touche : { how, id, map } ; null si l'intégration n'a aucun moyen connu
 ApplianceCardBase.prototype._tvWay = function () {
   const c = this._config, reg = (this._hass && this._hass.entities) || {}, me = reg[c.entity] || {}, p = me.platform;
+  if (reportedTvBrand(c)) {
+    const id=c.entity_remote, rp=(reg[id]||{}).platform;
+    const accepted=["androidtv_remote","philips_js"];
+    if (!/^remote\./.test(id||"") || !accepted.includes(rp) || this._hass?.states[id]?.state!=="on") return null;
+    return {how:"remote",id,map:TV_KEYS[rp]};
+  }
   const remote = (id) => ({ how: "remote", id, map: TV_KEYS[(reg[id] || {}).platform] || TV_KEYS[p] || TV_KEYS.samsungtv });
   if (c.entity_remote) return remote(c.entity_remote);
   if (p === "webostv") return { how: "webos", id: c.entity, map: TV_KEYS.webostv };
@@ -8645,6 +8739,7 @@ ApplianceCardBase.prototype._tvKey = function (k) {
   const hass = this._hass, own = (this._config.keys || {})[k], w = this._tvWay();
   if (own && typeof own === "object") { window.applianceRunAction(this, own); return; }
   if (!w) return;
+  if(reportedTvBrand(this._config) && (this._config.show_navigation!==true || !["on","idle","playing","paused","buffering"].includes(hass.states[this._config.entity]?.state) || hass.states[this._config.switch]?.state==="off" || !TV_NAV.includes(k)))return;
   const key = own || w.map[k];
   if (w.how === "remote") hass.callService("remote", "send_command", { entity_id: w.id, command: key });
   else if (w.how === "webos") hass.callService("webostv", "button", { entity_id: w.id, button: key });
@@ -8654,6 +8749,11 @@ ApplianceCardBase.prototype._tvKey = function (k) {
 ApplianceCardBase.prototype._tvShortcut = async function (s) {
   const hass = this._hass, c = this._config, id = c.entity;
   if (s.tap_action) { window.applianceRunAction(this, s.tap_action); return; }
+  if (reportedTvBrand(c)) {
+    const st=hass.states[id], a=st?.attributes||{};
+    if (["playing","paused","buffering","idle","on"].includes(st?.state) && Number.isSafeInteger(a.supported_features) && a.supported_features>=0 && (a.supported_features&2048) && typeof s.source==="string" && Array.isArray(a.source_list) && a.source_list.includes(s.source) && !s.channel && !s.app && hass.states[c.switch]?.state!=="off") hass.callService("media_player","select_source",{entity_id:id,source:s.source});
+    return;
+  }
   const call = (svc, data) => hass.callService("media_player", svc, { entity_id: id, ...data });
   const ch = s.channel != null && s.channel !== "" ? String(s.channel).trim() : "", cur = ((hass.states[id] || {}).attributes || {}).source;
   if (s.source && !(ch && tvNorm(cur) === tvNorm(s.source))) {
@@ -8670,11 +8770,11 @@ ApplianceCardBase.prototype._tvShortcut = async function (s) {
 const tvShortcuts = (c) => (Array.isArray(c.shortcuts) ? c.shortcuts.filter((s) => s && typeof s === "object" && (s.tap_action || s.source || s.app || (s.channel != null && s.channel !== ""))) : []);
 // raccourcis ronds puis pavé, sous les boutons de commande
 ApplianceCardBase.prototype._tvPadHtml = function (off, unavailable) {
-  const c = this._config, hass = this._hass, sc = tvShortcuts(c), nav = c.show_navigation === true && (this._tvWay() || c.keys);
+  const c = this._config, hass = this._hass, sc = tvShortcuts(c), nav = c.show_navigation === true && (this._tvWay() || (!reportedTvBrand(c) && c.keys));
   const row = sc.length ? `<div class="tv-sc">${sc.map((s, i) => {
     const name = s.name || s.source || s.channel || s.app || "", v = s.image || s.icon || tvLogo(c, s.name, s.source), inf = this._srcInfo(s.name || s.source || ""), known = v || inf.icon !== "mdi:apps";
     const col = c.shortcut_colors === false ? "" : s.color || tvColor(s.name || s.source);
-    return `<button class="mode-btn sp-btn tv-scb${v && !tvIsIcon(v) ? " pic" : ""}" data-sc="${i}" title="${esc(name)}" aria-label="${esc(name)}"${/^[#\w(),.%\s-]+$/.test(col) ? ` style="--sc:${esc(col)}"` : ""}${unavailable || (off && !s.tap_action) ? " disabled" : ""}>${known ? tvPic(v, inf.icon) : `<span>${esc(name)}</span>`}</button>`;
+    return `<button class="mode-btn sp-btn tv-scb${v && !tvIsIcon(v) ? " pic" : ""}" data-sc="${i}" title="${esc(name)}" aria-label="${esc(name)}"${/^[#\w(),.%\s-]+$/.test(col) ? ` style="--sc:${esc(col)}"` : ""}${unavailable || (off && !s.tap_action) || (reportedTvBrand(c) && !s.tap_action && (s.channel || s.app || !Number.isSafeInteger(hass.states[c.entity]?.attributes?.supported_features) || hass.states[c.entity].attributes.supported_features<0 || !(hass.states[c.entity].attributes.supported_features&2048) || !Array.isArray(hass.states[c.entity].attributes.source_list) || !hass.states[c.entity].attributes.source_list.includes(s.source))) ? " disabled" : ""}>${known ? tvPic(v, inf.icon) : `<span>${esc(name)}</span>`}</button>`;
   }).join("")}</div>` : "";
   return row + (nav ? `<div class="tv-nav">${TV_NAV.map((k) => `<button class="mode-btn sp-btn n-${k}" data-nav="${k}" title="${esc(tr(hass, `nav_${k}`))}" aria-label="${esc(tr(hass, `nav_${k}`))}"${off ? " disabled" : ""}>${k === "ok" ? "OK" : `<ha-icon icon="${TV_NAV_ICON[k]}"></ha-icon>`}</button>`).join("")}</div>` : "");
 };
@@ -8684,18 +8784,24 @@ ApplianceCardBase.prototype._tvScreen = function (m) {
   if (!il || !il.querySelector(".tv-content")) return;
   // en télécommande, la télé est au milieu et plus grande, tuiles dessous (sauf position choisie par l'utilisateur ou layout: split)
   const big = (c.screen === "source" || c.show_navigation === true || tvShortcuts(c).length > 0) && !c.tiles_position && !c.illustration_position && c.layout !== "split";
-  if (big) { this.setAttribute("tiles-pos", "bottom"); il.querySelector("svg").setAttribute("viewBox", "0 23 120 93"); } // même centre que l'écran, sans le vide au-dessus et en dessous
+  if (big) { this.setAttribute("tiles-pos", "bottom"); il.querySelector("svg").setAttribute("viewBox", m.reportedTvScene ? "0 7 120 125" : "0 23 120 93"); } // même centre que l'écran, sans le vide au-dessus et en dessous
   this.shadowRoot.getElementById("wrap").classList.toggle("tv-big", big);
   let el = il.querySelector(".tv-src");
-  const a = c.screen === "source" && m.status === "screen_on" && m.main && domainOf(c.entity) === "media_player" ? m.main.attributes || {} : null;
-  const src = a && (a.app_name || a.source), inf = src ? this._srcInfo(src) : null;
+  const a = c.screen === "source" && m.status === "screen_on" && m.reportedTvScene !== "dark" && m.main && domainOf(c.entity) === "media_player" ? m.main.attributes || {} : null;
+  const src = a && (m.reportedTvScene ? [a.app_name,a.source].find(x=>typeof x==="string"&&x.trim()) : (a.app_name || a.source)), inf = src ? this._srcInfo(src) : null;
   this.shadowRoot.getElementById("wrap").classList.toggle("src-on", !!inf); // l'accueil animé s'efface derrière
   if (!inf) { if (el) el.remove(); return; }
   // en direct (tuner), le nom de la chaîne compte plus que « TV »
-  const live = inf.kind === "input" && !/hdmi/i.test(src), title = live && (a.media_channel || a.media_title) ? String(a.media_channel || a.media_title) : String(src);
-  const v = tvLogo(c, a.media_channel, a.media_title, a.app_name, a.source) || (live ? a.entity_picture_local || a.entity_picture || "" : "");
+  const live = inf.kind === "input" && !/hdmi/i.test(src) && (!m.reportedTvScene || m.reportedTvPlayback), title = live && (a.media_channel || a.media_title) ? String(a.media_channel || a.media_title) : String(src);
+  const v = tvLogo(c, ...(m.reportedTvScene&&!m.reportedTvPlayback?[a.app_name,a.source]:[a.media_channel,a.media_title,a.app_name,a.source])) || (live ? a.entity_picture_local || a.entity_picture || "" : "");
   const html = `${tvPic(v, inf.icon)}<span>${esc(title)}</span>`;
   if (!el) { el = document.createElement("div"); el.className = "tv-src"; il.append(el); }
+  if (reportedTvBrand(c)==="philips") {
+    const pane=il.querySelector(".philips-tv-pane"),svg=il.querySelector("svg");
+    if(pane&&svg){const vb=svg.viewBox.baseVal,cy=Number(pane.getAttribute("y"))+Number(pane.getAttribute("height"))/2;
+      // The illustration has 4px of padding on each side. Align to the SVG content box, not its padded parent.
+      el.style.top=`calc(4px + (100% - 8px) * ${(cy-vb.y)/vb.height})`;el.style.width=`calc((100% - 8px) * ${Number(pane.getAttribute("width"))/vb.width})`;}
+  }
   const col = tvColor(src); if (col) el.style.setProperty("--sc", col); else el.style.removeProperty("--sc");
   if (el._h !== html) { el._h = html; el.innerHTML = html; tvPicGuard(el); }
 };
@@ -8836,6 +8942,8 @@ ApplianceCardBase.prototype._compute = function () {
   const lgKit = m.kit = lgKitOf(kind, c); // LG kitchen drawing (lg-kitchen.js)
   const lgAir = lgAirOf(kind, c); // LG air conditioner drawing (lg-air.js)
   const lgTv = lgTvOf(kind, c); // LG television drawing (lg-tv.js)
+  const tvBrand = kind === "tv" && reportedTvBrand(c);
+  if (tvBrand) { m.reportedTvBrand = tvBrand; m.reportedTvScene = "unavailable"; } // kept when the common no-entity guard returns early
   const lgCare = lgCareOf(kind, c); // LG air purifier, dehumidifier, stick vacuum (lg-care.js)
   if (!usable && !(kind === "printer_3d" && main && String(main.state).toLowerCase() === "unknown" && egState(hass, c, m.progress))) { m.status = "unavailable"; if (kind === "printer_3d") p3Extra(hass, c, m); if (lgPic || lgKit || (kind === "ceiling_fan" && lgLaundry(c, LG_CARE[kind]))) { const st = main || hass.states[mainIds[0]]; m.sy = st && String(st.state).toLowerCase() === "unknown" ? "unknown" : "nolink"; if (m.sy === "unknown") m.wmText = tr(hass, "unknown"); } if (lgAir) this._lgAir(m, S); if (lgTv) this._lgTv(m); if (lgCare) this._lgCare(m, S); return m; }
   let base = null;
@@ -9202,6 +9310,19 @@ ApplianceCardBase.prototype._compute = function () {
     else if (watts !== null) m.status = watts > threshold ? "screen_on" : watts >= (c.standby_threshold ?? 0.2) ? "standby" : "off";
     else m.status = base === "running" ? "screen_on" : "standby";
     if (sw && String(sw.state).toLowerCase() === "off") m.status = "off";
+    // Power alone must not imply playback, Art Mode, or rotation.
+    if (tvBrand) {
+      if (dom === "media_player") {
+        m.status = ["on","playing","paused","idle","buffering"].includes(ms) ? "screen_on" :
+          ["off","standby"].includes(ms) ? ms : "unavailable";
+        if (sw?.state === "off") m.status = "off";
+      } else if (c.entity && !main && sw?.state !== "off") m.status = "unavailable";
+      const display = S(c.screen_switch);
+      m.reportedTvPlayback=dom === "media_player" && philipsReportedPlayback(hass,c,main);
+      m.reportedTvScene = m.status !== "screen_on" ? m.status : display?.state === "off" ? "dark" :
+        m.reportedTvPlayback && ["playing","paused","buffering","idle"].includes(ms) ? ms : "on";
+      m.reportedTvMuted = dom === "media_player" && m.status === "screen_on" && main?.attributes?.is_volume_muted === true;
+    }
   } else if (kind === "range_hood") {
     const sp = m.speed ? String(m.speed.state).toLowerCase() : "", spn = num(m.speed);
     const hi = c.high_threshold ?? 130, lightT = c.light_threshold ?? 3;
@@ -10346,6 +10467,11 @@ ApplianceCardBase.prototype._render = function (m) {
     m.alerts.includes("too_warm") ? "warm" : "", m.alerts.includes("humid") ? "humid" : "", kind === "smart_plug" ? this._indClasses() : "", c.animations === false ? "no-anim" : c.animations === true ? "force-anim" : "", m.lights ? "lights-on" : "", kind === "ceiling_fan" && c.show_light === false ? "no-light" : "", m.solarHeat ? "solar-heat" : "", hideWouldApply ? "would-hide" : "", m.acMode ? `mode-${m.acMode}` : "", m.osc ? "osc" : "", m.xbMedia ? `xb-${m.xbMedia}` : "", m.vxDir ? `vx-${m.vxDir}` : kind === "vmc" ? "vx-extract" : "", m.vxSpeed ? `vx-s${m.vxSpeed}` : "", kind === "printer_3d" ? p3Classes(m) : "",
   ].filter(Boolean).join(" ");
 
+  if (kind === "tv" && m.reportedTvScene) {
+    const brand = m.reportedTvBrand;
+    $("wrap").classList.add(brand + "-tv-active", brand + "-scene-" + m.reportedTvScene);
+    $("wrap").classList.toggle(brand + "-muted", m.reportedTvMuted);
+  }
   // illustration dynamic parts
   if (kind === "av_receiver") {
     // Only signal a change. A resting device stays still and a refresh does not replay it.
@@ -10369,7 +10495,13 @@ ApplianceCardBase.prototype._render = function (m) {
     else $("wrap").style.removeProperty("--lum");
   }
   // Ambilight (#1100) : entité light / switch, ou true = allumé avec la télé ; la lueur suit la luminosité et, en mode « light », la couleur
-  if (kind === "tv" && c.ambilight) {
+  if (kind === "tv" && reportedTvBrand(c)==="philips") {
+    // Native video-following colours are not available from a static light entity. Only show explicitly mapped fixed RGB.
+    const ambi=philipsReportedAmbilight(hass,c),w=$("wrap");
+    w.classList.toggle("philips-ambi-reported",!!ambi);
+    if(ambi){w.style.setProperty("--philips-ambi-rgb",`rgb(${ambi.rgb.join(",")})`);w.style.setProperty("--philips-ambi-opacity",String(ambi.opacity));}
+    else {w.style.removeProperty("--philips-ambi-rgb");w.style.removeProperty("--philips-ambi-opacity");}
+  } else if (kind === "tv" && c.ambilight) {
     const al = typeof c.ambilight === "string" ? hass.states[c.ambilight] : null, a = (al && al.attributes) || {}, w = $("wrap");
     w.classList.toggle("ambi-on", c.ambilight === true || (!!al && isOn(al)));
     w.style.setProperty("--ambi", (a.brightness != null && Number.isFinite(Number(a.brightness)) ? .35 + .65 * Math.min(1, Number(a.brightness) / 255) : 1).toFixed(2));
@@ -10681,6 +10813,9 @@ ApplianceCardBase.prototype._render = function (m) {
   // name + status
   const name = c.name || tr(hass, kind === "monitor" && mnCount(c) > 1 ? "monitors" : kind === "desktop_pc" && pcStyle(c) === "tower" ? "pc_tower" : kind === "switch2" && isSwitch1(c) ? (isSwitchOled(c) ? "switch_oled" : "switch1") : kind === "ps5" && isPs4(c) ? "ps4" : kind === "xbox_one" && xsModel(c) ? (isSeriesX(c) ? "xbox_series_x" : "xbox_series_s") : kind);
   let statusTxt = m.phase ? tr(hass, `ph_${m.phase}`) : tr(hass, m.status);
+  if (m.reportedTvScene === "dark") statusTxt = tr(hass, "screen_dark");
+  else if (m.main && m.reportedTvScene && domainOf(c.entity) === "media_player" && m.status === "screen_on")
+    statusTxt = stateText(hass, m.reportedTvPlayback ? m.main : {...m.main,state:"on"}); // integration's reported state, not inferred Art Mode or a lit panel
   if (kind === "monitor" && m.status === "screen_on") statusTxt = tr(hass, mnCount(c) > 1 ? "monitors_on" : "monitor_on");
   if (m.main && ["sensor", "input_select", "select"].includes(domainOf(c.entity)) &&
       active && !["fridge", "water_heater", "printer_3d", "pool_pump", "wet_vacuum", "kettle"].includes(kind) && !(kind === "printer" && /^brother|mfc.?j5955|^epson|ecotank|et.?285|^hp|^320[12]/i.test(String(c.model || "")))) {
@@ -10711,7 +10846,7 @@ ApplianceCardBase.prototype._render = function (m) {
   if (kind === "av_receiver" && m.vol != null && ["playing", "paused"].includes(m.status)) statusTxt += ` · Vol ${Math.round(m.vol * 100)} %`;
   if (kind === "av_receiver" && m.source && ["playing", "paused", "muted"].includes(m.status)) statusTxt += ` · ${m.source}`;
   if (kind === "tv" && c.show_media !== false && m.status === "screen_on" && m.main && domainOf(c.entity) === "media_player") {
-    const a = m.main.attributes || {}, what = m.tv ? m.tv.src : a.app_name || a.media_title || a.source;
+    const a = m.main.attributes || {}, what = m.tv ? m.tv.src : m.reportedTvScene ? [a.app_name,m.reportedTvPlayback?a.media_title:null,a.source].find(v=>typeof v==="string"&&v.trim()) : a.app_name || a.media_title || a.source;
     if (what) statusTxt += ` · ${what}`;
   }
   if ((kind === "ps5" || kind === "xbox_one") && m.game) statusTxt += ` · ${m.game}`;
@@ -10734,7 +10869,7 @@ ApplianceCardBase.prototype._render = function (m) {
   let subMute = false;
   if (kind === "tv" && !sub && m.status === "screen_on" && (c.show_controls ?? tvProjector(c)) && m.main && domainOf(c.entity) === "media_player") {
     const a = m.main.attributes || {}, v = Number(a.volume_level);
-    if (a.volume_level != null && Number.isFinite(v)) { subMute = !!a.is_volume_muted; sub = subMute ? tr(hass, "mute") : `${tr(hass, "volume")} ${Math.round(v * 100)} %`; }
+    if (m.reportedTvScene ? reportedTvMeasuredVolume(a) : a.volume_level != null && Number.isFinite(v)) { subMute = m.reportedTvScene ? a.is_volume_muted === true : !!a.is_volume_muted; sub = subMute ? tr(hass, "mute") : `${tr(hass, "volume")} ${Math.round(v * 100)} %`; }
   }
   const alertTxt = m.alerts.map((a) => (a === "kettle_error" && m.kettleErr ? `${tr(hass, a)} : ${m.kettleErr}` : a === "error" && m.wm ? m.errText : tr(hass, a))).filter(Boolean).join(" · ");
   let frPill = "";
@@ -11057,17 +11192,20 @@ ApplianceCardBase.prototype._render = function (m) {
     // sourdine (rouge), volume +, volume −, source (fenêtre de choix avec icônes)
     const a = hass.states[c.entity].attributes || {}, sf = Number(a.supported_features);
     // MediaPlayerEntityFeature : PAUSE 1, VOLUME_SET 4, VOLUME_MUTE 8, PREVIOUS_TRACK 16, NEXT_TRACK 32, TURN_ON 128, TURN_OFF 256, VOLUME_STEP 1024, SELECT_SOURCE 2048, PLAY 16384
-    const has = (bit) => !Number.isFinite(sf) || (sf & bit) !== 0;
-    const off = m.status !== "screen_on", muted = !!a.is_volume_muted, vol = has(4) || has(1024), pp = this._playState(hass.states[c.entity]);
+    const has = (bit) => m.reportedTvScene ? Number.isSafeInteger(a.supported_features) && a.supported_features>=0 && (sf&bit)!==0 : !Number.isFinite(sf) || (sf&bit)!==0;
+    const off = m.status !== "screen_on", pp = this._playState(hass.states[c.entity]);
+    const actualOff = m.reportedTvScene ? ["off","standby"].includes(String(m.main?.state).toLowerCase()) : off;
+    const muted = m.reportedTvScene ? a.is_volume_muted === true : !!a.is_volume_muted;
+    const vol = has(1024) || (has(4) && (!m.reportedTvScene || reportedTvMeasuredVolume(a)));
     const btns = !(c.show_controls ?? tvProjector(c)) ? [] : [
-      has(128) || has(256) ? ["power", "mdi:power", "toggle", !off] : null,
-      has(32) ? ["ch_up", "mdi:chevron-up", "channel_up", null] : null,
-      has(16) ? ["ch_down", "mdi:chevron-down", "channel_down", null] : null,
-      Number.isFinite(sf) && ((sf & 1) || (sf & 16384)) ? ["play_pause", off ? "mdi:play-pause" : pp.paused ? "mdi:play" : "mdi:pause", pp.paused ? "play" : "pause", !off && pp.paused] : null,
-      has(8) ? ["mute", muted ? "mdi:volume-off" : "mdi:volume-high", "mute", muted] : null,
+      (m.reportedTvScene ? has(actualOff ? 128 : 256) : has(128) || has(256)) ? ["power", "mdi:power", "toggle", !actualOff] : null,
+      !m.reportedTvScene && has(32) ? ["ch_up", "mdi:chevron-up", "channel_up", null] : null,
+      !m.reportedTvScene && has(16) ? ["ch_down", "mdi:chevron-down", "channel_down", null] : null,
+      (m.reportedTvScene ? m.reportedTvPlayback && ["playing","paused"].includes(String(m.main?.state)) && has(pp.paused ? 16384 : 1) : Number.isFinite(sf) && ((sf & 1) || (sf & 16384))) ? ["play_pause", off ? "mdi:play-pause" : pp.paused ? "mdi:play" : "mdi:pause", pp.paused ? "play" : "pause", !off && pp.paused] : null,
+      has(8) && (!m.reportedTvScene || typeof a.is_volume_muted === "boolean") ? ["mute", muted ? "mdi:volume-off" : "mdi:volume-high", "mute", muted] : null,
       vol ? ["vol_up", "mdi:volume-plus", "volume_up", null] : null,
       vol ? ["vol_down", "mdi:volume-minus", "volume_down", null] : null,
-      has(2048) && (m.tv || (Array.isArray(a.source_list) && a.source_list.length > 1)) ? ["source_menu", "mdi:video-input-hdmi", "source_select", null] : null,
+      has(2048) && ((!m.reportedTvScene && m.tv) || (Array.isArray(a.source_list) && (m.reportedTvScene ? a.source_list.filter(x=>typeof x==="string"&&x.trim()).length : a.source_list.length) > 1)) ? ["source_menu", "mdi:video-input-hdmi", "source_select", null] : null,
     ].filter(Boolean);
     const html = btns.map(([k, icon, lbl, on]) => {
       const dis = m.status === "unavailable" || (off && k !== "power") || (k === "source_menu" && !(Array.isArray(a.source_list) && a.source_list.length > 1));
@@ -11282,13 +11420,13 @@ ApplianceCardBase.prototype._render = function (m) {
   } else if (kind === "tv") {
     // télé / vidéoprojecteur : source, volume (media_player), heures de lampe, mode d'image, température
     const pj = tvProjector(c), on = m.status === "screen_on";
-    const a = m.main && domainOf(c.entity) === "media_player" ? m.main.attributes || {} : {}, has = on && a.volume_level != null && Number.isFinite(Number(a.volume_level));
+    const a = m.main && domainOf(c.entity) === "media_player" ? m.main.attributes || {} : {}, has = on && (m.reportedTvScene ? reportedTvMeasuredVolume(a) : a.volume_level != null && Number.isFinite(Number(a.volume_level)));
     // LG television: a chosen tile stays while the set is off, so that the card keeps its height
     if (m.tv && !(on && a.source) && c.show_source) tile("mdi:video-input-hdmi", "—", lb("source"), c.entity);
-    if (on && a.source && (c.show_source ?? pj)) tile("mdi:video-input-hdmi", String(a.source), lb("source"), c.entity);
+    if (on && (m.reportedTvScene ? typeof a.source==="string"&&a.source.trim() : a.source) && (c.show_source ?? pj)) tile("mdi:video-input-hdmi", String(a.source), lb("source"), c.entity);
     if (m.tv && !has && c.show_volume) tile("mdi:volume-high", "—", lb("volume"), c.entity);
     if (has && (c.show_volume ?? pj))
-      tile(a.is_volume_muted ? "mdi:volume-off" : "mdi:volume-high", `${Math.round(Number(a.volume_level) * 100)} %`, lb("volume"), c.entity, a.is_volume_muted ? "warn" : "");
+      tile((m.reportedTvScene ? a.is_volume_muted===true : a.is_volume_muted) ? "mdi:volume-off" : "mdi:volume-high", `${Math.round(Number(a.volume_level) * 100)} %`, lb("volume"), c.entity, (m.reportedTvScene ? a.is_volume_muted===true : a.is_volume_muted) ? "warn" : "");
     if (m.lampE && c.show_lamp !== false && !BAD.includes(String(m.lampE.state).toLowerCase()))
       tile("mdi:lightbulb-on-outline", num(m.lampE) != null ? `${fmtNum(hass, num(m.lampE), 0, 0, c.lamp_hours)} ${m.lampE.attributes.unit_of_measurement || "h"}` : stateText(hass, m.lampE), lb("lamp"), c.lamp_hours);
     if (m.picMode && c.show_picture_mode !== false && !BAD.includes(String(m.picMode.state).toLowerCase()))
@@ -11915,11 +12053,11 @@ function buildForm(kind) {
             { name: "model", selector: { select: { mode: "dropdown", options: [
               { value: "", label: "Télé (dessin) / TV (drawing)" },
               { value: "projector", label: "Vidéoprojecteur classique / Projector (short throw)" },
-              { value: "projector_compact", label: "Vidéoprojecteur compact laser / Compact laser projector" }, ...LG_T_MODELS.map(([v, l]) => ({ value: `lg_${v}`, label: `LG ${l} (drawing)` }))] } } },
+              { value: "projector_compact", label: "Vidéoprojecteur compact laser / Compact laser projector" }, ...Object.entries(PHILIPS_TV).map(([value,m])=>({value,label:m[0]})), ...LG_T_MODELS.map(([v, l]) => ({ value: `lg_${v}`, label: `LG ${l} (drawing)` }))] } } },
             { name: "finish", selector: { select: { mode: "dropdown", options: [{ value: "black", label: "Noir / Black" }, { value: "white", label: "Blanc / White" }, { value: "snow_white", label: "Snow White" }, { value: "warm_walnut", label: "Warm Walnut" }] } } }, // LG LQ63, Gallery TV
             { name: "screen_switch", selector: { entity: { domain: ["switch", "binary_sensor", "input_boolean"] } } }, // LG televisions: on = the screen is lit
             { name: "style", selector: { select: { mode: "dropdown", options: [
-              { value: "wall", label: "Murale, sans pied / Wall-mounted, no stand" }, { value: "stand", label: "Pied central / Center stand" }, { value: "feet", label: "Deux pieds / Two feet" }] } } },
+              { value: "wall", label: "Murale, sans pied / Wall-mounted, no stand" }, { value: "stand", label: "Pied central / Center stand" }, { value: "feet", label: "Deux pieds / Two feet" }, {value:"feet_narrow",label:"Narrow feet (Philips)"}, {value:"feet_soundbar",label:"Raised feet (Philips)"}] } } },
             // source à l'écran, pavé de navigation, raccourcis (#1093)
             { name: "screen", selector: { select: { mode: "dropdown", options: [
               { value: "home", label: "Accueil animé / Animated home screen" }, { value: "source", label: "Source, appli ou chaîne / Source, app or channel" }] } } },
@@ -13335,6 +13473,22 @@ background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--sc, #5b7
 .tv-nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; max-width: 300px; margin: 2px auto 0; }
 .k-tv .tv-nav button { min-height: 42px; color: var(--primary-text-color); } .k-tv .tv-nav ha-icon { --mdc-icon-size: 24px; }
 .tv-nav .n-up { grid-column: 2; } .tv-nav .n-left { grid-column: 1; } .k-tv .tv-nav .n-ok { font-weight: 700; font-size: 14px; background: color-mix(in srgb, var(--c) 30%, transparent); }
+.philips-tv-play,.philips-tv-pause,.philips-tv-buffer,.philips-tv-mute { opacity: 0; }
+.philips-scene-playing .philips-tv-play,.philips-scene-paused .philips-tv-pause,
+.philips-scene-buffering .philips-tv-buffer,.philips-muted:not(.philips-scene-dark) .philips-tv-mute { opacity: 1; }
+.k-tv.philips-scene-dark .tv-content,.k-tv.philips-scene-dark .tv-ambi { opacity: 0 !important; }
+.k-tv.philips-tv-active.tv-big .illus { aspect-ratio: 120 / 125; }
+.k-tv.philips-tv-active:not(.philips-scene-playing) .tv-ambi .tv-am,
+.k-tv.philips-tv-active:not(.philips-scene-playing) .tv-src :is(ha-icon,img),
+.k-tv.philips-tv-active .tv-src,.k-tv.philips-tv-active .tv-boot .tv-content { animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+.philips-scene-playing:not(.no-anim) .philips-tv-track { animation: philips-tv-flow 2s linear infinite; }
+.philips-scene-buffering:not(.no-anim) .philips-tv-buffer { animation: philips-tv-turn 1.05s linear infinite; transform-origin: center; transform-box: fill-box; }
+}
+@keyframes philips-tv-flow { to { stroke-dashoffset: -58; } }
+@keyframes philips-tv-turn { to { transform: rotate(1turn); } }
+.philips-ambi-light { opacity:0; filter:blur(2.4px); pointer-events:none; }
+.philips-ambi-reported .philips-ambi-light { opacity:var(--philips-ambi-opacity,0); }
 .hd-fan { transform-box: view-box; transform-origin: 60px 60px; }
 .k-range_hood.st-speed1 .hd-fan { animation: ac-rot .9s linear infinite; }
 .k-range_hood.st-speed2 .hd-fan { animation: ac-rot .28s linear infinite; }

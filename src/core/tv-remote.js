@@ -37,6 +37,12 @@ const tvPicGuard = (root) => root.querySelectorAll("img[data-fb]").forEach((im) 
 // comment envoyer une touche : { how, id, map } ; null si l'intégration n'a aucun moyen connu
 ApplianceCardBase.prototype._tvWay = function () {
   const c = this._config, reg = (this._hass && this._hass.entities) || {}, me = reg[c.entity] || {}, p = me.platform;
+  if (reportedTvBrand(c)) {
+    const id=c.entity_remote, rp=(reg[id]||{}).platform;
+    const accepted=["androidtv_remote","philips_js"];
+    if (!/^remote\./.test(id||"") || !accepted.includes(rp) || this._hass?.states[id]?.state!=="on") return null;
+    return {how:"remote",id,map:TV_KEYS[rp]};
+  }
   const remote = (id) => ({ how: "remote", id, map: TV_KEYS[(reg[id] || {}).platform] || TV_KEYS[p] || TV_KEYS.samsungtv });
   if (c.entity_remote) return remote(c.entity_remote);
   if (p === "webostv") return { how: "webos", id: c.entity, map: TV_KEYS.webostv };
@@ -49,6 +55,7 @@ ApplianceCardBase.prototype._tvKey = function (k) {
   const hass = this._hass, own = (this._config.keys || {})[k], w = this._tvWay();
   if (own && typeof own === "object") { window.applianceRunAction(this, own); return; }
   if (!w) return;
+  if(reportedTvBrand(this._config) && (this._config.show_navigation!==true || !["on","idle","playing","paused","buffering"].includes(hass.states[this._config.entity]?.state) || hass.states[this._config.switch]?.state==="off" || !TV_NAV.includes(k)))return;
   const key = own || w.map[k];
   if (w.how === "remote") hass.callService("remote", "send_command", { entity_id: w.id, command: key });
   else if (w.how === "webos") hass.callService("webostv", "button", { entity_id: w.id, button: key });
@@ -58,6 +65,11 @@ ApplianceCardBase.prototype._tvKey = function (k) {
 ApplianceCardBase.prototype._tvShortcut = async function (s) {
   const hass = this._hass, c = this._config, id = c.entity;
   if (s.tap_action) { window.applianceRunAction(this, s.tap_action); return; }
+  if (reportedTvBrand(c)) {
+    const st=hass.states[id], a=st?.attributes||{};
+    if (["playing","paused","buffering","idle","on"].includes(st?.state) && Number.isSafeInteger(a.supported_features) && a.supported_features>=0 && (a.supported_features&2048) && typeof s.source==="string" && Array.isArray(a.source_list) && a.source_list.includes(s.source) && !s.channel && !s.app && hass.states[c.switch]?.state!=="off") hass.callService("media_player","select_source",{entity_id:id,source:s.source});
+    return;
+  }
   const call = (svc, data) => hass.callService("media_player", svc, { entity_id: id, ...data });
   const ch = s.channel != null && s.channel !== "" ? String(s.channel).trim() : "", cur = ((hass.states[id] || {}).attributes || {}).source;
   if (s.source && !(ch && tvNorm(cur) === tvNorm(s.source))) {
@@ -74,11 +86,11 @@ ApplianceCardBase.prototype._tvShortcut = async function (s) {
 const tvShortcuts = (c) => (Array.isArray(c.shortcuts) ? c.shortcuts.filter((s) => s && typeof s === "object" && (s.tap_action || s.source || s.app || (s.channel != null && s.channel !== ""))) : []);
 // raccourcis ronds puis pavé, sous les boutons de commande
 ApplianceCardBase.prototype._tvPadHtml = function (off, unavailable) {
-  const c = this._config, hass = this._hass, sc = tvShortcuts(c), nav = c.show_navigation === true && (this._tvWay() || c.keys);
+  const c = this._config, hass = this._hass, sc = tvShortcuts(c), nav = c.show_navigation === true && (this._tvWay() || (!reportedTvBrand(c) && c.keys));
   const row = sc.length ? `<div class="tv-sc">${sc.map((s, i) => {
     const name = s.name || s.source || s.channel || s.app || "", v = s.image || s.icon || tvLogo(c, s.name, s.source), inf = this._srcInfo(s.name || s.source || ""), known = v || inf.icon !== "mdi:apps";
     const col = c.shortcut_colors === false ? "" : s.color || tvColor(s.name || s.source);
-    return `<button class="mode-btn sp-btn tv-scb${v && !tvIsIcon(v) ? " pic" : ""}" data-sc="${i}" title="${esc(name)}" aria-label="${esc(name)}"${/^[#\w(),.%\s-]+$/.test(col) ? ` style="--sc:${esc(col)}"` : ""}${unavailable || (off && !s.tap_action) ? " disabled" : ""}>${known ? tvPic(v, inf.icon) : `<span>${esc(name)}</span>`}</button>`;
+    return `<button class="mode-btn sp-btn tv-scb${v && !tvIsIcon(v) ? " pic" : ""}" data-sc="${i}" title="${esc(name)}" aria-label="${esc(name)}"${/^[#\w(),.%\s-]+$/.test(col) ? ` style="--sc:${esc(col)}"` : ""}${unavailable || (off && !s.tap_action) || (reportedTvBrand(c) && !s.tap_action && (s.channel || s.app || !Number.isSafeInteger(hass.states[c.entity]?.attributes?.supported_features) || hass.states[c.entity].attributes.supported_features<0 || !(hass.states[c.entity].attributes.supported_features&2048) || !Array.isArray(hass.states[c.entity].attributes.source_list) || !hass.states[c.entity].attributes.source_list.includes(s.source))) ? " disabled" : ""}>${known ? tvPic(v, inf.icon) : `<span>${esc(name)}</span>`}</button>`;
   }).join("")}</div>` : "";
   return row + (nav ? `<div class="tv-nav">${TV_NAV.map((k) => `<button class="mode-btn sp-btn n-${k}" data-nav="${k}" title="${esc(tr(hass, `nav_${k}`))}" aria-label="${esc(tr(hass, `nav_${k}`))}"${off ? " disabled" : ""}>${k === "ok" ? "OK" : `<ha-icon icon="${TV_NAV_ICON[k]}"></ha-icon>`}</button>`).join("")}</div>` : "");
 };
@@ -88,18 +100,24 @@ ApplianceCardBase.prototype._tvScreen = function (m) {
   if (!il || !il.querySelector(".tv-content")) return;
   // en télécommande, la télé est au milieu et plus grande, tuiles dessous (sauf position choisie par l'utilisateur ou layout: split)
   const big = (c.screen === "source" || c.show_navigation === true || tvShortcuts(c).length > 0) && !c.tiles_position && !c.illustration_position && c.layout !== "split";
-  if (big) { this.setAttribute("tiles-pos", "bottom"); il.querySelector("svg").setAttribute("viewBox", "0 23 120 93"); } // même centre que l'écran, sans le vide au-dessus et en dessous
+  if (big) { this.setAttribute("tiles-pos", "bottom"); il.querySelector("svg").setAttribute("viewBox", m.reportedTvScene ? "0 7 120 125" : "0 23 120 93"); } // même centre que l'écran, sans le vide au-dessus et en dessous
   this.shadowRoot.getElementById("wrap").classList.toggle("tv-big", big);
   let el = il.querySelector(".tv-src");
-  const a = c.screen === "source" && m.status === "screen_on" && m.main && domainOf(c.entity) === "media_player" ? m.main.attributes || {} : null;
-  const src = a && (a.app_name || a.source), inf = src ? this._srcInfo(src) : null;
+  const a = c.screen === "source" && m.status === "screen_on" && m.reportedTvScene !== "dark" && m.main && domainOf(c.entity) === "media_player" ? m.main.attributes || {} : null;
+  const src = a && (m.reportedTvScene ? [a.app_name,a.source].find(x=>typeof x==="string"&&x.trim()) : (a.app_name || a.source)), inf = src ? this._srcInfo(src) : null;
   this.shadowRoot.getElementById("wrap").classList.toggle("src-on", !!inf); // l'accueil animé s'efface derrière
   if (!inf) { if (el) el.remove(); return; }
   // en direct (tuner), le nom de la chaîne compte plus que « TV »
-  const live = inf.kind === "input" && !/hdmi/i.test(src), title = live && (a.media_channel || a.media_title) ? String(a.media_channel || a.media_title) : String(src);
-  const v = tvLogo(c, a.media_channel, a.media_title, a.app_name, a.source) || (live ? a.entity_picture_local || a.entity_picture || "" : "");
+  const live = inf.kind === "input" && !/hdmi/i.test(src) && (!m.reportedTvScene || m.reportedTvPlayback), title = live && (a.media_channel || a.media_title) ? String(a.media_channel || a.media_title) : String(src);
+  const v = tvLogo(c, ...(m.reportedTvScene&&!m.reportedTvPlayback?[a.app_name,a.source]:[a.media_channel,a.media_title,a.app_name,a.source])) || (live ? a.entity_picture_local || a.entity_picture || "" : "");
   const html = `${tvPic(v, inf.icon)}<span>${esc(title)}</span>`;
   if (!el) { el = document.createElement("div"); el.className = "tv-src"; il.append(el); }
+  if (reportedTvBrand(c)==="philips") {
+    const pane=il.querySelector(".philips-tv-pane"),svg=il.querySelector("svg");
+    if(pane&&svg){const vb=svg.viewBox.baseVal,cy=Number(pane.getAttribute("y"))+Number(pane.getAttribute("height"))/2;
+      // The illustration has 4px of padding on each side. Align to the SVG content box, not its padded parent.
+      el.style.top=`calc(4px + (100% - 8px) * ${(cy-vb.y)/vb.height})`;el.style.width=`calc((100% - 8px) * ${Number(pane.getAttribute("width"))/vb.width})`;}
+  }
   const col = tvColor(src); if (col) el.style.setProperty("--sc", col); else el.style.removeProperty("--sc");
   if (el._h !== html) { el._h = html; el.innerHTML = html; tvPicGuard(el); }
 };

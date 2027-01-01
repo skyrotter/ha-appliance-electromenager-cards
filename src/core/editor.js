@@ -426,11 +426,11 @@ function buildForm(kind) {
             { name: "model", selector: { select: { mode: "dropdown", options: [
               { value: "", label: "Télé (dessin) / TV (drawing)" },
               { value: "projector", label: "Vidéoprojecteur classique / Projector (short throw)" },
-              { value: "projector_compact", label: "Vidéoprojecteur compact laser / Compact laser projector" }, ...LG_T_MODELS.map(([v, l]) => ({ value: `lg_${v}`, label: `LG ${l} (drawing)` }))] } } },
+              { value: "projector_compact", label: "Vidéoprojecteur compact laser / Compact laser projector" }, ...Object.entries(PHILIPS_TV).map(([value,m])=>({value,label:m[0]})), ...LG_T_MODELS.map(([v, l]) => ({ value: `lg_${v}`, label: `LG ${l} (drawing)` }))] } } },
             { name: "finish", selector: { select: { mode: "dropdown", options: [{ value: "black", label: "Noir / Black" }, { value: "white", label: "Blanc / White" }, { value: "snow_white", label: "Snow White" }, { value: "warm_walnut", label: "Warm Walnut" }] } } }, // LG LQ63, Gallery TV
             { name: "screen_switch", selector: { entity: { domain: ["switch", "binary_sensor", "input_boolean"] } } }, // LG televisions: on = the screen is lit
             { name: "style", selector: { select: { mode: "dropdown", options: [
-              { value: "wall", label: "Murale, sans pied / Wall-mounted, no stand" }, { value: "stand", label: "Pied central / Center stand" }, { value: "feet", label: "Deux pieds / Two feet" }] } } },
+              { value: "wall", label: "Murale, sans pied / Wall-mounted, no stand" }, { value: "stand", label: "Pied central / Center stand" }, { value: "feet", label: "Deux pieds / Two feet" }, {value:"feet_narrow",label:"Narrow feet (Philips)"}, {value:"feet_soundbar",label:"Raised feet (Philips)"}] } } },
             // source à l'écran, pavé de navigation, raccourcis (#1093)
             { name: "screen", selector: { select: { mode: "dropdown", options: [
               { value: "home", label: "Accueil animé / Animated home screen" }, { value: "source", label: "Source, appli ou chaîne / Source, app or channel" }] } } },

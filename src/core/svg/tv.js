@@ -60,7 +60,74 @@ const tvAmbi = (c) => {
   return `<g class="tv-ambi">${AMBI_COLORS.map((_, n) => img(n, `tv-am tv-am${n}`)).join("")}</g>`;
 };
 
-SVG.tv = (c) => `
+/* Exact Philips /12 Google TV cabinet references. OEM leaflets in docs/cards/philips-google-tv.md. */
+const PHILIPS_TV = {
+ philips_42oled809:["Philips 42OLED809/12 (2024)",932,541,606,400,"metal_bezel","octagon",3,0,0,["stand","wall"]],
+ philips_48oled809:["Philips 48OLED809/12 (2024)",1070,618,684,450,"metal_bezel","octagon",3,0,0,["stand","wall"]],
+ philips_55oled809:["Philips 55OLED809/12 (2024)",1225,701,773,500,"metal_bezel","octagon",3,0,0,["stand","wall"]],
+ philips_65oled809:["Philips 65OLED809/12 (2024)",1444,831,900,550,"metal_bezel","octagon",3,0,0,["stand","wall"]],
+ philips_77oled809:["Philips 77OLED809/12 (2024)",1723,991,1011,805,"metal_bezel","stick_chrome",3,1057,0,["feet","feet_soundbar","wall"]],
+ philips_42oled810:["Philips 42OLED810/12 (2025)",932,541,606,400,"metal_bezel","pill",3,0,0,["stand","wall"]],
+ philips_48oled810:["Philips 48OLED810/12 (2025)",1068,618,684,450,"metal_bezel","pill",3,0,0,["stand","wall"]],
+ philips_55oled810:["Philips 55OLED810/12 (2025)",1226,708,773,500,"metal_bezel","pill",3,0,0,["stand","wall"]],
+ philips_65oled810:["Philips 65OLED810/12 (2025)",1444,831,896,550,"metal_bezel","pill",3,0,0,["stand","wall"]],
+ philips_77oled810:["Philips 77OLED810/12 (2025)",1723,991,1059,801,"metal_bezel","stick_chrome",3,0,0,["feet","wall"]],
+ philips_55oled909:["Philips 55OLED909/12 (2024)",1225,740,761,631,"metal_bezel","stick_black_grille",4,0,0,["feet","wall"]],
+ philips_65oled909:["Philips 65OLED909/12 (2024)",1444,863,885,801,"metal_bezel","stick_black_grille",4,0,0,["feet","wall"]],
+ philips_77oled909:["Philips 77OLED909/12 (2024)",1712,1017,1040,805,"metal_bezel","stick_black_grille",4,0,0,["feet","wall"]],
+ philips_55oled910:["Philips 55OLED910/12 (2025)",1225,740,762,625,"metal_bezel","diamond_grey_grille",4,0,0,["feet","wall"]],
+ philips_65oled910:["Philips 65OLED910/12 (2025)",1444,863,888,795,"metal_bezel","diamond_grey_grille",4,0,0,["feet","wall"]],
+ philips_77oled910:["Philips 77OLED910/12 (2025)",1712,1017,1042,798,"metal_bezel","diamond_grey_grille",4,0,0,["feet","wall"]],
+ philips_65oled950:["Philips 65OLED950/12 (2025)",1444,831,843,795,"metal_bezel","diamond_black",4,0,0,["feet","wall"]],
+ philips_77oled950:["Philips 77OLED950/12 (2025)",1712,991,1011,798,"metal_bezel","diamond_black",4,0,0,["feet","wall"]],
+ philips_65oled959:["Philips 65OLED959/12 (2024)",1444,863,1336,720,"metal_bezel","floor_grille",3,0,0,["stand","wall"]],
+ philips_43pus8808:["Philips 43PUS8808/12 (2023)",963,570,628,400,"anthracite_grey","central_grey",3,0,0,["stand","wall"]],
+ philips_50pus8808:["Philips 50PUS8808/12 (2023)",1116,655,715,500,"anthracite_grey","central_grey",3,0,0,["stand","wall"]],
+ philips_55pus8808:["Philips 55PUS8808/12 (2023)",1231,720,783,500,"anthracite_grey","central_grey",3,0,0,["stand","wall"]],
+ philips_65pus8808:["Philips 65PUS8808/12 (2023)",1451,844,905,550,"anthracite_grey","central_grey",3,0,0,["stand","wall"]],
+ philips_75pus8808:["Philips 75PUS8808/12 (2023)",1671,970,1032,1450,"anthracite_grey","feet_grey",3,0,808,["feet","feet_narrow","wall"]],
+ philips_85pus8808:["Philips 85PUS8808/12 (2023)",1894,1097,1158,1450,"anthracite_grey","feet_grey",3,0,811,["feet","feet_narrow","wall"]],
+};
+const philipsTvModel=c=>Object.hasOwn(PHILIPS_TV,c?.model)?PHILIPS_TV[c.model]:null;
+const reportedTvBrand=c=>philipsTvModel(c)?"philips":"";
+const reportedTvMeasuredVolume=a=>typeof a?.volume_level==="number"&&Number.isFinite(a.volume_level)&&a.volume_level>=0&&a.volume_level<=1;
+// Android TV Remote API publishes an assumed playback state, not actual playback (HA docs).
+const philipsReportedPlayback=(hass,c,st)=>!!st && (st.attributes?.assumed_state===undefined||st.attributes?.assumed_state===false) && hass?.entities?.[c.entity]?.platform!=="androidtv_remote";
+const philipsReportedAmbilight=(hass,c)=>{
+ if(!/^light\./.test(c?.ambilight||"")||c.ambilight_mode!=="light")return null;
+ const st=hass?.states?.[c.ambilight],a=st?.attributes||{},rgb=a.rgb_color;
+ if(st?.state!=="on"||!Array.isArray(rgb)||rgb.length!==3||!rgb.every(v=>typeof v==="number"&&Number.isFinite(v)&&v>=0&&v<=255)|| (a.effect&& !["none","off"].includes(String(a.effect).toLowerCase())))return null;
+ const opacity=typeof a.brightness==="number"&&Number.isFinite(a.brightness)&&a.brightness>=0&&a.brightness<=255?a.brightness/255:0.65;
+ return {rgb,opacity};
+};
+const philipsTvView=c=>{
+ const d=philipsTvModel(c);if(!d)return "";
+ const [label,w,h,total,span,finish,body,sides,raised,narrow,mounts]=d;
+ const requested=({wall:"wall",mural:"wall",stand:"stand",pied:"stand",base:"stand",feet:"feet",pieds:"feet",legs:"feet",feet_narrow:"feet_narrow",feet_soundbar:"feet_soundbar"})[String(c.style||"").toLowerCase()]||mounts[0], mount=mounts.includes(requested)?requested:mounts[0];
+ const scale=116/w,x=2,y=body==="floor_grille"&&mount==="stand"?14:36,bh=h*scale,end=y+bh,
+ sh=mount==="wall"?0:((mount==="feet_soundbar"?raised:total)-h)*scale,bottom=end+sh,sw=(mount==="feet_narrow"?narrow:span)*scale,left=60-sw/2,right=60+sw/2;
+ const grille=body.endsWith("grille"), grey=finish==="anthracite_grey", top=y+(grey?1.6:1.1), screenW=grey?112:113.5,sx=(120-screenW)/2,screenH=Math.min(screenW*9/16,bh-(top-y)-.7),center=top+screenH/2;
+ const metal=["octagon","pill","stick_chrome"].includes(body)?"#9ba1a5":body==="diamond_grey_grille"||body==="floor_grille"?"#767d83":"#30383f", edge=grey?"#48535c":"#292f35";
+ let support="";
+ if(mount!=="wall"){
+  if(body==="floor_grille")support=`<g class="philips-floor-stand"><rect x="58.2" y="${end-.15}" width="3.6" height="${sh-.7}" fill="#6e787e" stroke="#9ba3a9" stroke-width=".25"/><rect x="${left}" y="${bottom-1.25}" width="${sw}" height="1.25" rx=".35" fill="#4e585f" stroke="#8b969c" stroke-width=".35"/></g>`;
+  else if(["octagon","pill","central_grey"].includes(body)){
+   const plate=body==="octagon"?`M${left} ${bottom-1.35}l2 -1.1h${sw-4}l2 1.1-2 1.35h${-sw+4}z`:body==="pill"?`M${left+2} ${bottom}q-2 0 -2 -1.1t2 -1.1h${sw-4}q2 0 2 1.1t-2 1.1z`:`M${left} ${bottom-1.5}l2-1h${sw-4}l2 1v1.5H${left}z`;
+   support=`<g class="philips-center-stand" fill="${metal}" stroke="#6b757d" stroke-width=".35"><rect x="${body==="pill"?55:57}" y="${end-.2}" width="${body==="pill"?10:6}" height="${Math.max(.6,sh-1.1)}" rx=".25"/><path d="${plate}"/></g>`;
+  }else{
+   const diamond=body.startsWith("diamond"),stick=body.startsWith("stick"),fp=diamond?`M-1 ${end-.15}h2.5l3 ${sh}H1.5L0 ${end+sh*.65}l-1 ${sh*.35}h-2z`:stick?`M-.7 ${end-.2}h2l2.1 ${sh}H1l-.8-${sh*.6}-1 ${sh*.6}h-1.6z`:`M-.7 ${end-.2}h3l4 ${sh}H1l-2-1.2-2 1.2h-2z`;
+   support=`<g class="philips-feet" fill="${metal}" stroke="#676e75" stroke-width=".3"><path d="${fp}" transform="translate(${left+2} 0)"/><path d="${fp}" transform="translate(${right-2} 0) scale(-1 1)"/></g>`;
+  }
+ }
+ const halo=typeof c.ambilight==="string"&&c.ambilight_mode==="light"?`<g class="philips-ambi-light" fill="none" stroke="var(--philips-ambi-rgb,transparent)" stroke-width="3.5" stroke-linecap="round"><path d="M${x+1} ${end-1}V${y+1}H${118-1}V${end-1}${sides===4?'H'+(x+1):''}"/></g>`:"";
+ return `<defs><clipPath id="ID-philips-pane"><rect x="${sx}" y="${top}" width="${screenW}" height="${screenH}" rx=".25"/></clipPath><linearGradient id="ID-philips-case" x2="0" y2="1"><stop stop-color="${grey?"#79818a":"#3e474e"}"/><stop offset=".6" stop-color="${grey?"#414950":"#20272d"}"/><stop offset="1" stop-color="${grey?"#56606a":"#343d43"}"/></linearGradient><linearGradient id="ID-philips-off" x2="1" y2="1"><stop stop-color="#1c252e"/><stop offset="1" stop-color="#0b1016"/></linearGradient><linearGradient id="ID-philips-on" x2="1" y2="1"><stop stop-color="#213c51"/><stop offset="1" stop-color="#182033"/></linearGradient></defs>
+ <g class="philips-tv m-${c.model} f-${finish} mount-${mount} view-front" data-oem-size="${w}x${h}" data-ambi-sides="${sides}"><title>${label}</title>${halo}${support}<rect x="${x}" y="${y}" width="116" height="${bh}" rx=".35" fill="url(#ID-philips-case)" stroke="${edge}" stroke-width=".45"/>
+ ${grille?`<rect x="${x+.7}" y="${top+screenH+.35}" width="114.6" height="${Math.max(.55,end-top-screenH-.65)}" rx=".22" fill="#30383e"/><path d="M${x+2} ${end-.7}h112" stroke="#667078" stroke-opacity=".6" stroke-width=".3" stroke-dasharray=".35 .65"/>`:''}
+ <rect class="philips-tv-pane" x="${sx}" y="${top}" width="${screenW}" height="${screenH}" rx=".25" fill="url(#ID-philips-off)"/><g class="tv-content" clip-path="url(#ID-philips-pane)"><rect x="${sx}" y="${top}" width="${screenW}" height="${screenH}" fill="url(#ID-philips-on)"/>
+ <g transform="translate(0 ${center-69.5})"><g class="philips-tv-play"><path class="philips-tv-track" d="M24 73h11v-4h11v8h11v-4h11v-4h11v4h17" fill="none" stroke="#9bcdea" stroke-width="1.25" stroke-linejoin="round" stroke-dasharray="17 12"/><path d="m55 59 13 8-13 8z" fill="#e7f3fb"/></g><g class="philips-tv-pause" fill="#e7f3fb"><rect x="54" y="62" width="4" height="14" rx=".6"/><rect x="62" y="62" width="4" height="14" rx=".6"/></g><g class="philips-tv-buffer"><circle cx="60" cy="69.5" r="8" fill="none" stroke="#587d9c" stroke-width="1.6"/><path d="M60 61.5a8 8 0 0 1 8 8" fill="none" stroke="#e7f3fb" stroke-width="1.8" stroke-linecap="round"/></g><path class="philips-tv-mute" d="M97 48h3l4-3v9l-4-3h-3zm9-1 4 5m0-5-4 5" fill="none" stroke="#eac9a8" stroke-width="1"/></g></g></g>`;
+};
+
+SVG.tv = (c) => philipsTvView(c) || `
 <defs>${DEFS}<clipPath id="ID-scr"><rect x="4" y="38" width="112" height="63" rx="1"/></clipPath>
 <linearGradient id="ID-off" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b2027"/><stop offset=".6" stop-color="#0a0c0f"/><stop offset="1" stop-color="#14181d"/></linearGradient>
 <linearGradient id="ID-hero" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f5a73"/><stop offset=".55" stop-color="#3b2a7a"/><stop offset="1" stop-color="#0f1420"/></linearGradient>

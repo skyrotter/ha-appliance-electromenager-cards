@@ -90,3 +90,21 @@
 .tv-nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; max-width: 300px; margin: 2px auto 0; }
 .k-tv .tv-nav button { min-height: 42px; color: var(--primary-text-color); } .k-tv .tv-nav ha-icon { --mdc-icon-size: 24px; }
 .tv-nav .n-up { grid-column: 2; } .tv-nav .n-left { grid-column: 1; } .k-tv .tv-nav .n-ok { font-weight: 700; font-size: 14px; background: color-mix(in srgb, var(--c) 30%, transparent); }
+
+/* Philips front: only an actual media_player state starts its display animation. */
+.philips-tv-play,.philips-tv-pause,.philips-tv-buffer,.philips-tv-mute { opacity: 0; }
+.philips-scene-playing .philips-tv-play,.philips-scene-paused .philips-tv-pause,
+.philips-scene-buffering .philips-tv-buffer,.philips-muted:not(.philips-scene-dark) .philips-tv-mute { opacity: 1; }
+.k-tv.philips-scene-dark .tv-content,.k-tv.philips-scene-dark .tv-ambi { opacity: 0 !important; }
+.k-tv.philips-tv-active.tv-big .illus { aspect-ratio: 120 / 125; }
+.k-tv.philips-tv-active:not(.philips-scene-playing) .tv-ambi .tv-am,
+.k-tv.philips-tv-active:not(.philips-scene-playing) .tv-src :is(ha-icon,img),
+.k-tv.philips-tv-active .tv-src,.k-tv.philips-tv-active .tv-boot .tv-content { animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+ .philips-scene-playing:not(.no-anim) .philips-tv-track { animation: philips-tv-flow 2s linear infinite; }
+ .philips-scene-buffering:not(.no-anim) .philips-tv-buffer { animation: philips-tv-turn 1.05s linear infinite; transform-origin: center; transform-box: fill-box; }
+}
+@keyframes philips-tv-flow { to { stroke-dashoffset: -58; } }
+@keyframes philips-tv-turn { to { transform: rotate(1turn); } }
+.philips-ambi-light { opacity:0; filter:blur(2.4px); pointer-events:none; }
+.philips-ambi-reported .philips-ambi-light { opacity:var(--philips-ambi-opacity,0); }
