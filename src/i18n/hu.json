@@ -5708,5 +5708,13 @@
     "p_more": "Nem szerepel a listán: {n}. Kábellel csatlakoznak, vagy nincs engedélyezett követőjük a Home Assistantban. A követők a UniFi integráció oldalán engedélyezhetők.",
     "p_off": "Letiltva a Home Assistantban",
     "p_anon": "Névtelen eszköz"
+  },
+  "inkbird": {
+    "temperature": "Hőmérséklet",
+    "humidity": "Páratartalom",
+    "battery": "Akkumulátor",
+    "pressure": "Nyomás",
+    "co2": "CO₂",
+    "probe": "Szonda"
   }
 }

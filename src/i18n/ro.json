@@ -5708,5 +5708,13 @@
     "p_more": "Neafișate: {n}. Sunt conectate prin cablu sau nu au un tracker activat în Home Assistant. Trackerele se activează pe pagina integrării UniFi.",
     "p_off": "Dezactivat în Home Assistant",
     "p_anon": "Dispozitiv fără nume"
+  },
+  "inkbird": {
+    "temperature": "Temperatură",
+    "humidity": "Umiditate",
+    "battery": "Baterie",
+    "pressure": "Presiune",
+    "co2": "CO₂",
+    "probe": "Sondă"
   }
 }

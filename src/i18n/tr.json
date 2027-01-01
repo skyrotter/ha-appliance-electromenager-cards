@@ -5708,5 +5708,13 @@
     "p_more": "Listelenmeyen: {n}. Kabloyla bağlılar ya da Home Assistant’ta etkin bir izleyicileri yok. İzleyiciler UniFi entegrasyonunun sayfasında etkinleştirilebilir.",
     "p_off": "Home Assistant’ta devre dışı",
     "p_anon": "Adsız cihaz"
+  },
+  "inkbird": {
+    "temperature": "Sıcaklık",
+    "humidity": "Nem",
+    "battery": "Pil",
+    "pressure": "Basınç",
+    "co2": "CO₂",
+    "probe": "Prob"
   }
 }

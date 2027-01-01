@@ -5708,5 +5708,13 @@
     "p_more": "Ikke vist: {n}. De er tilkoblet med kabel eller har ingen aktivert sporer i Home Assistant. Sporere kan aktiveres på siden til UniFi-integrasjonen.",
     "p_off": "Deaktivert i Home Assistant",
     "p_anon": "Enhet uten navn"
+  },
+  "inkbird": {
+    "temperature": "Temperatur",
+    "humidity": "Fuktighet",
+    "battery": "Batteri",
+    "pressure": "Trykk",
+    "co2": "CO₂",
+    "probe": "Sonde"
   }
 }

@@ -5708,5 +5708,13 @@
     "p_more": "Nije prikazano: {n}. Povezani su kablom ili nemaju omogućen tragač u Home Assistant-u. Tragači se omogućavaju na stranici UniFi integracije.",
     "p_off": "Onemogućeno u Home Assistant-u",
     "p_anon": "Neimenovan uređaj"
+  },
+  "inkbird": {
+    "temperature": "Temperatura",
+    "humidity": "Vlažnost",
+    "battery": "Baterija",
+    "pressure": "Pritisak",
+    "co2": "CO₂",
+    "probe": "Sonda"
   }
 }

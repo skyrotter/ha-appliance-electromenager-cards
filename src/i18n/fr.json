@@ -5708,5 +5708,13 @@
     "p_more": "Non affichés : {n}. Ils sont connectés par câble, ou n’ont pas de traqueur activé dans Home Assistant. Les traqueurs s’activent sur la page de l’intégration UniFi.",
     "p_off": "Désactivé dans Home Assistant",
     "p_anon": "Appareil sans nom"
+  },
+  "inkbird": {
+    "temperature": "Température",
+    "humidity": "Humidité",
+    "battery": "Batterie",
+    "pressure": "Pression",
+    "co2": "CO₂",
+    "probe": "Sonde"
   }
 }

@@ -5708,5 +5708,13 @@
     "p_more": "Fora da lista: {n}. Estão ligados por cabo ou não têm um rastreador ativado no Home Assistant. Os rastreadores ativam-se na página da integração UniFi.",
     "p_off": "Desativado no Home Assistant",
     "p_anon": "Dispositivo sem nome"
+  },
+  "inkbird": {
+    "temperature": "Temperatura",
+    "humidity": "Humidade",
+    "battery": "Bateria",
+    "pressure": "Pressão",
+    "co2": "CO₂",
+    "probe": "Sonda"
   }
 }

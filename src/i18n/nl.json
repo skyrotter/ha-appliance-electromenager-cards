@@ -5708,5 +5708,13 @@
     "p_more": "Niet in de lijst: {n}. Ze zijn met een kabel verbonden of hebben geen ingeschakelde tracker in Home Assistant. Trackers schakel je in op de pagina van de UniFi-integratie.",
     "p_off": "Uitgeschakeld in Home Assistant",
     "p_anon": "Naamloos apparaat"
+  },
+  "inkbird": {
+    "temperature": "Temperatuur",
+    "humidity": "Vochtigheid",
+    "battery": "Accu",
+    "pressure": "Druk",
+    "co2": "CO₂",
+    "probe": "Sonde"
   }
 }

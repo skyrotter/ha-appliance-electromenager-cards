@@ -347,6 +347,145 @@ svg.usp{display:block;width:100%;max-width:calc(320px * var(--illus-scale,1));he
       },
     };
   })();
+  // INKBIRD front views: native HA Bluetooth sensor entities only. Source ledger in docs/cards/inkbird.md.
+  const INK_T = {"en":{"temperature":"Temperature","humidity":"Humidity","battery":"Battery","pressure":"Pressure","co2":"CO₂","probe":"Probe"},"cs":{"temperature":"Teplota","humidity":"Vlhkost","battery":"Baterie","pressure":"Tlak","co2":"CO₂","probe":"Sonda"},"da":{"temperature":"Temperatur","humidity":"Luftfugtighed","battery":"Batteri","pressure":"Tryk","co2":"CO₂","probe":"Probe"},"de":{"temperature":"Temperatur","humidity":"Luftfeuchtigkeit","battery":"Akku","pressure":"Druck","co2":"CO₂","probe":"Sonde"},"es":{"temperature":"Temperatura","humidity":"Humedad","battery":"Batería","pressure":"Presión","co2":"CO₂","probe":"Sonda"},"fr":{"temperature":"Température","humidity":"Humidité","battery":"Batterie","pressure":"Pression","co2":"CO₂","probe":"Sonde"},"hu":{"temperature":"Hőmérséklet","humidity":"Páratartalom","battery":"Akkumulátor","pressure":"Nyomás","co2":"CO₂","probe":"Szonda"},"it":{"temperature":"Temperatura","humidity":"Umidità","battery":"Batteria","pressure":"Pressione","co2":"CO₂","probe":"Sonda"},"nb":{"temperature":"Temperatur","humidity":"Fuktighet","battery":"Batteri","pressure":"Trykk","co2":"CO₂","probe":"Sonde"},"nl":{"temperature":"Temperatuur","humidity":"Vochtigheid","battery":"Accu","pressure":"Druk","co2":"CO₂","probe":"Sonde"},"pl":{"temperature":"Temperatura","humidity":"Wilgotność","battery":"Bateria","pressure":"Ciśnienie","co2":"CO₂","probe":"Sonda"},"pt-BR":{"temperature":"Temperatura","humidity":"Umidade","battery":"Bateria","pressure":"Pressão","co2":"CO₂","probe":"Sonda"},"pt-PT":{"temperature":"Temperatura","humidity":"Humidade","battery":"Bateria","pressure":"Pressão","co2":"CO₂","probe":"Sonda"},"ro":{"temperature":"Temperatură","humidity":"Umiditate","battery":"Baterie","pressure":"Presiune","co2":"CO₂","probe":"Sondă"},"ru":{"temperature":"Температура","humidity":"Влажность","battery":"Батарея","pressure":"Давление","co2":"CO₂","probe":"Щуп"},"sr":{"temperature":"Температура","humidity":"Влажност","battery":"Батерија","pressure":"Притисак","co2":"CO₂","probe":"Сонда"},"sr-Latn":{"temperature":"Temperatura","humidity":"Vlažnost","battery":"Baterija","pressure":"Pritisak","co2":"CO₂","probe":"Sonda"},"sv":{"temperature":"Temperatur","humidity":"Luftfuktighet","battery":"Batteri","pressure":"Tryck","co2":"CO₂","probe":"Givare"},"tr":{"temperature":"Sıcaklık","humidity":"Nem","battery":"Pil","pressure":"Basınç","co2":"CO₂","probe":"Prob"},"uk":{"temperature":"Температура","humidity":"Вологість","battery":"Батарея","pressure":"Тиск","co2":"CO₂","probe":"Щуп"}};
+  const INKBIRD = Object.freeze({
+    inkbird_ibs_th1: {group:'room',label:'IBS-TH1',finish:'White', shape:'disc', keys:['temperature','humidity','battery']},
+    inkbird_ibs_th2: {group:'room',label:'IBS-TH2',finish:'White',shape:'square',keys:['temperature','humidity','battery']},
+    inkbird_ibs_p01b: {group:'room',label:'IBS-P01B',finish:'White',shape:'pool',keys:['temperature','battery']},
+    inkbird_ith_12s: {group:'room',label:'ITH-12S',finish:'White',shape:'slim',keys:['temperature','humidity','battery']},
+    inkbird_ith_11_b: {group:'room',label:'ITH-11-B',finish:'White',shape:'pill',keys:['temperature','humidity','battery']},
+    inkbird_ith_13_b: {group:'room',label:'ITH-13-B',finish:'White',shape:'lcd13',keys:['temperature','humidity','battery']},
+    inkbird_ith_21_b: {group:'room',label:'ITH-21-B',finish:'White',shape:'lcd21',keys:['temperature','humidity','battery']},
+    inkbird_iam_t1: {group:'air',label:'IAM-T1',finish:'White / Grey',shape:'eink',keys:['co2','temperature','humidity','pressure']},
+    inkbird_iam_t2: {group:'air',label:'IAM-T2',finish:'White',shape:'circle',keys:['co2','temperature','humidity']},
+    inkbird_ibt_2x: {group:'bbq',label:'IBT-2X',finish:'Black',shape:'bbq2',ports:2},
+    inkbird_ibt_4xs: {group:'bbq',label:'IBT-4XS',finish:'Black / Orange',shape:'bbq4',ports:4},
+    inkbird_ibt_6xs_black: {group:'bbq',label:'IBT-6XS',finish:'Black',shape:'bbq6',ports:6},
+    inkbird_ibt_6xs_red: {group:'bbq',label:'IBT-6XS',finish:'Black / Red',shape:'bbq6',ports:6},
+  });
+  const inkModel = (key,group) => Object.prototype.hasOwnProperty.call(INKBIRD,key) && INKBIRD[key].group===group ? INKBIRD[key] : null;
+  const inkOptions = group => Object.entries(INKBIRD).filter(([,m])=>m.group===group).map(([value,m])=>({value,label:'INKBIRD '+m.label+' — '+m.finish}));
+  // Explicit sensor domain and reported units; no unit defaults or inferred alarm/occupancy.
+  const INK_METRICS = {temperature:{dc:['temperature'],unit:['°C','°F','K']},humidity:{dc:['humidity'],unit:['%']},battery:{dc:['battery'],unit:['%']},co2:{dc:['carbon_dioxide'],unit:['ppm']},pressure:{dc:['pressure','atmospheric_pressure'],unit:['hPa','mbar','Pa','kPa','bar','inHg','mmHg','psi']}};
+  const inkRead = (h,id,k) => {
+    const s=typeof id==='string' && id.startsWith('sensor.') && h?.states?.[id], a=s?.attributes||{}, raw=String(s?.state??'').trim(), metric=INK_METRICS[k], unit=a.unit_of_measurement;
+    if(!s || !metric || !metric.unit.includes(unit) || (a.device_class&&!metric.dc.includes(a.device_class)) || !/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(raw))return null;
+    const v=Number(raw);if(!Number.isFinite(v)||(k==='battery'||k==='humidity')&&(v<0||v>100)||(k==='co2'||k==='pressure')&&v<0)return null;
+    return {v,unit};
+  };
+  const inkSafeConfig=(c,m)=>{
+    if(!m)return c;const wh=['device','model','variant','style','name','language','locale','animations','compact','transparent','illustration_size','show_status','entity_temperature','entity_humidity','entity_battery','entity_co2','entity_pressure','entity','probes'];
+    return Object.fromEntries(Object.entries(c).filter(([k])=>wh.includes(k)));
+  };
+  const inkCSS=`
+    :host{display:block;min-width:0}
+    ha-card.inkbird{padding:12px;box-sizing:border-box;min-width:0;overflow:hidden;font-family:var(--paper-font-body1_-_font-family,system-ui,sans-serif);container-type:inline-size}
+    .ink-head{font-size:14px;font-weight:600;line-height:1.3;overflow-wrap:anywhere;margin-bottom:5px;color:var(--primary-text-color)}
+    .ink-front{width:min(100%,calc(218px * var(--illus-scale,1)));height:auto;display:block;margin:0 auto 6px;overflow:visible}
+    .ink-readings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,84px),1fr));gap:6px}
+    .ink-row{appearance:none;border:0;border-radius:10px;text-align:left;background:var(--secondary-background-color,rgba(127,127,127,.12));color:var(--primary-text-color);padding:7px;min-width:0;font:inherit;cursor:pointer}
+    .ink-row:disabled{cursor:default;opacity:.7}
+    .ink-row span{display:block;overflow-wrap:anywhere;font-size:10px;line-height:1.2;color:var(--secondary-text-color)}
+    .ink-row b{font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+    .ink-row[data-known="false"] b{color:var(--secondary-text-color)}
+    .ink-live{opacity:.9}.inkbird[data-known="false"] .ink-live{opacity:.38}
+    .ink-progress{background:rgba(127,127,127,.22);height:3px;border-radius:2px;margin-top:4px;overflow:hidden}
+    .ink-progress i{display:block;background:#3299c1;width:0%;height:100%;transition:width .45s ease-out}
+    .ink-change{animation:inkbird-sample .68s ease-out}
+    @keyframes inkbird-sample{0%{opacity:.4}100%{opacity:1}}
+    .inkbird.noanim .ink-change{animation:none}.inkbird.noanim .ink-progress i{transition:none}
+    .inkbird.transparent{background:transparent!important;box-shadow:none!important;}
+    @container(max-width:180px){.ink-head{font-size:12px}.ink-row{padding:5px}.ink-row b{font-size:11px}.ink-readings{gap:4px}.ink-front{width:100%}}
+    @media(prefers-reduced-motion:reduce){.ink-change{animation:none}.ink-progress i{transition:none}}
+  `;
+  const inkSVG=m=>{
+    const sh=m.shape, label=m.label, finish=m.finish;
+    const r=(x,y,w,h,rx,fill,stroke='#aeb4b7')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" stroke="${stroke}" stroke-width=".55"/>`;
+    const widthMap={pool:{temperature:43},slim:{temperature:43,humidity:41},lcd13:{temperature:67,humidity:67},lcd21:{temperature:75,humidity:75},eink:{co2:50,temperature:29,humidity:29},circle:{co2:55,humidity:29,temperature:29},bbq2:{probe1:65,'probe-index':18},bbq4:{probe1:65,'probe-index':18},bbq6:{probe1:69,'probe-index':18}};
+    const t=(x,y,sz,key,fill='#202d30',extra='')=>`<text x="${x}" y="${y}" font-size="${sz}" font-weight="600" text-anchor="middle" fill="${fill}" ${key?'data-ink="'+key+'" data-ink-max="'+(widthMap[sh]?.[key]||60)+'" class="ink-live"':''} ${extra}>${key?'—':label}</text>`;
+    const brand=(x,y,fill='#4e6a78',sz=5.5)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${sz}" font-weight="700" fill="${fill}">INKBIRD</text>`;
+    const lcd=(x,y,w,h,rx=3)=>r(x,y,w,h,rx,'url(#ink-lcd)','#b7c1bb');
+    const body=(x,y,w,h,rx)=>r(x,y,w,h,rx,'url(#ink-white)');
+    const bevel=(x,y,w,h,rx)=>r(x,y,w,h,rx,'none','#fff');
+    const display=(x,y,w,h)=>r(x,y,w,h,3,'url(#ink-glass)','#303740');
+    let a='';
+    if(sh==='disc'){
+      a=`<ellipse cx="120" cy="118" rx="56" ry="5" fill="#20323c" opacity=".16"/><circle cx="120" cy="65" r="53" fill="url(#ink-white)" stroke="#bfc6ca" stroke-width=".65"/><circle cx="120" cy="65" r="30" fill="url(#ink-dish)" stroke="#e4e7e9" stroke-width=".55"/>${brand(120,68,'#505962',8)}<path d="M109 112h22m-19 3h16" stroke="#bac2c7" stroke-width="1.4" stroke-linecap="round"/>`;
+    }else if(sh==='square'){
+      a=body(68,12,104,104,18)+bevel(70,14,100,100,16)+`<circle cx="151" cy="28" r="6.5" fill="#c8cdd0"/><circle cx="85" cy="45" r="2.4" fill="#252b31"/>`+brand(120,89,'#20a4d3',8);
+    }else if(sh==='pill'){
+      a=body(87,9,66,112,13)+bevel(89,11,62,108,11)+r(93,17,54,94,10,'#f1f2f2','#d4d8da')+brand(120,67,'#a2a9ac',7)+`<path d="M112 115h16" stroke="#c2c8cb" stroke-width="2" stroke-linecap="round"/>`;
+    }else if(sh==='pool'){
+      a=`<path d="M88 62 L91 108 Q120 125 149 108 L152 62Z" fill="url(#ink-white)" stroke="#c6cbcf" stroke-width=".8"/><ellipse cx="120" cy="54" rx="55" ry="28" fill="url(#ink-white)" stroke="#c5cbd0" stroke-width=".75"/><ellipse cx="120" cy="50" rx="48" ry="20" fill="#e5e9e9" stroke="#fff" stroke-width=".65"/><ellipse cx="120" cy="50" rx="25" ry="13.5" fill="url(#ink-lcd)" stroke="#9facaa" stroke-width=".65"/><path d="M163 35v-11q2-8 7 0v12" fill="#e5e9e9" stroke="#d0d6d8" stroke-width=".6"/><circle cx="99" cy="64" r="2" fill="#29353d"/>`+t(120,54,11,'temperature')+brand(120,74,'#79818a',4.8);
+    }else if(sh==='slim'){
+      a=body(24,40,192,67,9)+bevel(26,42,188,63,8)+lcd(49,48,92,47,4)+t(73,77,14,'temperature')+t(117,77,14,'humidity')+r(151,50,17,9,5,'#e0e3e4')+r(151,82,17,9,5,'#e0e3e4')+`<circle cx="38" cy="71" r="3.2" fill="#283137"/><path d="M176 50l4 4-4 4v-8" fill="none" stroke="#647178" stroke-width=".7"/><text x="189" y="90" font-size="4.5" text-anchor="middle" fill="#677176">MIN/MAX</text>`+brand(180,74,'#20a4d3',8);
+    }else if(sh==='lcd13'||sh==='lcd21'){
+      const large=sh==='lcd21',x=large?30:50,w=large?180:140,y=14,h=105;
+      a=body(x,y,w,h,8)+bevel(x+2,y+2,w-4,h-4,7)+lcd(x+9,y+8,w-18,h-32,3);
+      a+=large?t(80,79,23,'temperature')+t(157,79,23,'humidity')+`<path d="M${x+17} 38h${w-34}" stroke="#75857c" stroke-opacity=".25"/><text x="120" y="35" font-size="9" text-anchor="middle" fill="#61736c">— : —</text>`:t(91,52,20,'temperature')+t(91,84,20,'humidity')+`<path d="M61 61h118M133 26v65" stroke="#63716a" stroke-opacity=".33"/><text x="155" y="43" font-size="7" text-anchor="middle" fill="#5a6761">MAX —</text><text x="155" y="54" font-size="7" text-anchor="middle" fill="#5a6761">MIN —</text><text x="155" y="75" font-size="7" text-anchor="middle" fill="#5a6761">MAX —</text><text x="155" y="86" font-size="7" text-anchor="middle" fill="#5a6761">MIN —</text>`;
+      a+=brand(120,110,'#849197',7);
+    }else if(sh==='eink'){
+      a=body(67,9,106,112,7)+bevel(69,11,102,108,6)+r(77,23,86,65,1,'#e3e7e7','#ccd1d0')+t(111,59,24,'co2')+t(148,46,10,'temperature')+t(148,71,10,'humidity')+`<path d="M83 75H158" stroke="#a3aaad" stroke-dasharray="2 1.7" stroke-width="4"/>`+r(67,93,106,28,4,'url(#ink-fabric)','#777b7e')+brand(120,111,'#f0f2f2',7);
+    }else if(sh==='circle'){
+      a=body(75,6,90,120,13)+bevel(77,8,86,116,11)+`<circle cx="120" cy="49" r="35" fill="#c7e7f2" stroke="#b9d6e3" stroke-width=".7"/><circle cx="120" cy="49" r="31.5" fill="url(#ink-lcd)" stroke="#eef9ff" stroke-width=".85"/>`+t(120,47,20,'co2')+t(105,64,10,'humidity')+t(138,64,10,'temperature')+brand(120,75,'#6e838a',4.5)+r(118,91,4,19,2,'#a0aeb2','#8f9ea4');
+    }else{
+      const hex=sh==='bbq6',two=sh==='bbq2',accent=m.finish.includes('Red')?'#bd3e3b':sh==='bbq4'?'#f48014':'#555d62';
+      if(hex){
+        a=`<path d="M83 7H157L190 66L157 125H83L50 66Z" fill="url(#ink-black)" stroke="#15191c" stroke-width="1.4"/><path d="M85 17H155L182 66L155 115H85L58 66Z" fill="${accent}" stroke="#34393d" stroke-width=".8"/><path d="M87 21H153L178 66L153 111H87L62 66Z" fill="url(#ink-glass)" stroke="#151a1e" stroke-width=".75"/>`;
+      }else{
+        a=r(61,13,118,106,28,accent,'#30363b')+r(63,15,114,102,26,'url(#ink-black)','#21272a')+r(72,26,96,80,14,'url(#ink-glass)','#3a4145')+(sh==='bbq4'?r(99,110,42,8,2,accent,'#af641b'):'');
+      }
+      a+=brand(120,37,'#7a8083',7)+t(128,72,25,'probe1','#e04235')+r(72,61,13,16,3,'#2a2f32','#596066')+t(78.5,72,10,'probe-index','#f46b5f')+r(112,85,16,11,5,'#343a40','#373c40');
+      // Physical port count is static; separate numbered readouts are dashboard telemetry, not the physical screen multiplex state.
+      const ports=Array.from({length:m.ports},(_,i)=>{if(hex){const [px,py]=[[59,83],[68,97],[181,83],[172,97],[110,13],[130,13]][i];return `<text x="${px}" y="${py}" font-size="4.5" fill="#c3c7c9" text-anchor="middle">${i+1}</text>`;}const px=two?(i===0?70:170):80+i*27;return `<circle cx="${px}" cy="20" r="2.6" fill="#080b0d" stroke="#697074" stroke-width=".7"/>`;}).join('');a+=ports;
+    }
+    return `<svg class="ink-front" data-model="${label}" data-finish="${finish}" data-view="front" viewBox="0 0 240 130" role="img" aria-label="INKBIRD ${label} front">
+      <defs>
+      <linearGradient id="ink-white" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".4" stop-color="#e9edf0"/><stop offset=".8" stop-color="#ced5d9"/><stop offset="1" stop-color="#adb7be"/></linearGradient>
+      <radialGradient id="ink-dish"><stop stop-color="#d4dbe0"/><stop offset=".62" stop-color="#e9edef"/><stop offset="1" stop-color="#fdfefe"/></radialGradient>
+      <linearGradient id="ink-lcd" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e3e9df"/><stop offset=".5" stop-color="#c8d4c8"/><stop offset="1" stop-color="#aab8ae"/></linearGradient>
+      <linearGradient id="ink-black" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#686e72"/><stop offset=".5" stop-color="#30353a"/><stop offset="1" stop-color="#171c21"/></linearGradient>
+      <linearGradient id="ink-glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#555c62"/><stop offset=".28" stop-color="#23282c"/><stop offset=".52" stop-color="#111519"/><stop offset="1" stop-color="#05080a"/></linearGradient>
+      <pattern id="ink-fabric" width="2" height="2" patternUnits="userSpaceOnUse"><rect width="2" height="2" fill="#757b7d"/><path d="M0 0h1v1H0zM1 1h1v1H1z" fill="#a7afb0" opacity=".38"/></pattern>
+      </defs><g font-family="system-ui,sans-serif">${a}</g></svg>`;
+  };
+  const inkFields = (c,m)=>{
+    if(m.ports){
+      const raw=Array.isArray(c.probes)?c.probes:[c.entity];
+      return Array.from({length:m.ports},(_,i)=>({key:'probe'+(i+1),metric:'temperature',id:typeof raw[i]==='string'?raw[i]:raw[i]?.entity,index:i+1}));
+    }
+    return m.keys.map(key=>({key,metric:key,id:c['entity_'+key]}));
+  };
+  const inkRender=(el,m)=>{
+    const c=el._c,h=el._hass,root=el.shadowRoot||el.attachShadow({mode:'open'}),fields=inkFields(c,m);
+    const signature=m.label+'|'+m.finish+'|'+fields.map(x=>x.id||'').join('|');
+    if(!el._built||el._inkSignature!==signature||!root.querySelector('.inkbird')){
+      root.innerHTML='<style>'+inkCSS+'</style><ha-card class="inkbird"><div class="ink-head"></div>'+inkSVG(m)+'<div class="ink-readings"></div></ha-card>';
+      const grid=root.querySelector('.ink-readings');fields.forEach(f=>{
+        const button=document.createElement('button');button.className='ink-row';button.type='button';button.dataset.key=f.key;button.disabled=typeof f.id!=='string'||!f.id.startsWith('sensor.');
+        button.innerHTML='<span></span><b>—</b>'+(['humidity','battery'].includes(f.key)?'<div class="ink-progress"><i></i></div>':'');
+        if(!button.disabled)button.addEventListener('click',()=>el._more(f.id));
+        grid.appendChild(button);
+      });el._built=true;el._inkSignature=signature;el._root=root;el._card=root.querySelector('ha-card');
+    }
+    const card=el._card,locale=window.applianceLocale(c,h),fmt=(r,short=false)=>r?r.v.toLocaleString(locale,{maximumFractionDigits:1})+(short?'':' ')+r.unit:'—';
+    card.className='inkbird'+(c.animations===false?' noanim':'')+(c.transparent?' transparent':'');card.dataset.known='false';root.querySelector('.ink-head').textContent=c.name||'INKBIRD '+m.label;
+    let first=null;
+    fields.forEach(f=>{
+      const rd=inkRead(h,f.id,f.metric),row=root.querySelector('.ink-row[data-key="'+f.key+'"]');
+      const labels=INK_T[window.applianceLang(INK_T,c,h)]||INK_T.en;const cap=f.index?labels.probe+' '+f.index:labels[f.key];
+      row.querySelector('span').textContent=cap;row.dataset.known=String(!!rd);if(rd){card.dataset.known='true';if(!first&&f.index)first={rd,index:f.index};}
+      const value=fmt(rd);const b=row.querySelector('b');
+      if(b.textContent!==value){b.textContent=value;if(c.animations!==false&&rd){b.classList.remove('ink-change');void b.offsetWidth;b.classList.add('ink-change');}}
+      const p=row.querySelector('.ink-progress i');if(p)p.style.width=rd?rd.v+'%':'0%';
+      const dt=!m.ports&&root.querySelector('[data-ink="'+f.key+'"]');if(dt&&dt.textContent!==fmt(rd,true)){dt.textContent=fmt(rd,true);if(rd&&c.animations!==false){dt.classList.remove('ink-change');void dt.getBoundingClientRect();dt.classList.add('ink-change');}}
+    });
+    // Physical BBQ display is a symbolic first available mapped probe; not the device's
+    // own rotation programme or alarm. All hardware slots remain visible as dashboard readings.
+    if(m.ports){const a=root.querySelector('[data-ink="probe1"]'),b=root.querySelector('[data-ink="probe-index"]');const val=first?fmt(first.rd,true):'—';if(a.textContent!==val){a.textContent=val;if(first&&c.animations!==false){a.classList.remove('ink-change');void a.getBoundingClientRect();a.classList.add('ink-change');}}b.textContent=first?String(first.index):'—';}
+    root.querySelectorAll('[data-ink-max]').forEach(t=>{t.removeAttribute('textLength');const max=+t.dataset.inkMax;if(t.getComputedTextLength()>max){t.setAttribute('textLength',max);t.setAttribute('lengthAdjust','spacingAndGlyphs');}});
+  };
   const NF_CACHE = new Map();
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
@@ -383,6 +522,51 @@ svg.usp{display:block;width:100%;max-width:calc(320px * var(--illus-scale,1));he
   const dec = (k, v) => (k === 'pressure' && v < 200 ? 2 : (METRICS[k] && METRICS[k].d) ?? 1); // pression en inHg : 2 décimales
   const LEVELS = ['good', 'moderate', 'poor', 'bad'];
 
+  const Q_AIR = Object.assign(Object.create(null), {
+    qingping_air_monitor_lite_cgdn1_white: { label: 'Qingping Air Monitor Lite (CGDN1)', pm: true },
+    qingping_co2_temp_rh_cgp22c_white: { label: 'Qingping CO₂ Temp & RH Monitor (CGP22C)', pm: false },
+    qingping_baro_pro_s_cgp23w_white: { label: 'Qingping Temp & RH Barometer Pro S (CGP23W)', pm: false, pressure: true },
+  });
+  const QB = {"en":{"name":"Cat flap","mode_unlocked":"Open","mode_locked_all":"Locked","mode_locked_in":"In only","mode_locked_out":"Out only","mode_curfew":"Curfew","mode_unknown":"Unknown","mode_unavailable":"Unavailable","curfew":"Curfew","inside":"Inside","outside":"Outside","unknown":"Unknown","went_in":"{n} came in","went_out":"{n} went out","intruder_detail":"Unknown animal at the flap","battery_low":"Low battery: replace the batteries","battery":"Battery","since":"Last pass","on":"On","off":"Off","low":"Low","ok":"OK"},"cs":{"name":"Kočičí dvířka","mode_unlocked":"Otevřeno","mode_locked_all":"Zamčeno","mode_locked_in":"Pouze dovnitř","mode_locked_out":"Pouze ven","mode_curfew":"Zákaz vycházení","mode_unknown":"Neznámé","mode_unavailable":"Nedostupné","curfew":"Zákaz vycházení","inside":"Uvnitř","outside":"Venku","unknown":"Neznámé","went_in":"{n} vstoupil(a)","went_out":"{n} vyšel(a)","intruder_detail":"Neznámé zvíře u dvířek","battery_low":"Slabá baterie: vyměňte baterie","battery":"Baterie","since":"Poslední průchod","on":"Zapnuto","off":"Vypnuto","low":"Slabá","ok":"OK"},"da":{"name":"Kattelem","mode_unlocked":"Åben","mode_locked_all":"Låst","mode_locked_in":"Kun ind","mode_locked_out":"Kun ud","mode_curfew":"Udgangsforbud","mode_unknown":"Ukendt","mode_unavailable":"Utilgængelig","curfew":"Udgangsforbud","inside":"Inde","outside":"Ude","unknown":"Ukendt","went_in":"{n} kom ind","went_out":"{n} gik ud","intruder_detail":"Ukendt dyr ved lemmen","battery_low":"Lavt batteri: skift batterierne","battery":"Batteri","since":"Seneste passage","on":"Til","off":"Fra","low":"Lav","ok":"OK"},"de":{"name":"Katzenklappe","mode_unlocked":"Offen","mode_locked_all":"Gesperrt","mode_locked_in":"Nur rein","mode_locked_out":"Nur raus","mode_curfew":"Ausgangssperre","mode_unknown":"Unbekannt","mode_unavailable":"Nicht verfügbar","curfew":"Ausgangssperre","inside":"Drinnen","outside":"Draußen","unknown":"Unbekannt","went_in":"{n} ist reingekommen","went_out":"{n} ist rausgegangen","intruder_detail":"Fremdes Tier an der Klappe","battery_low":"Batterie schwach: bitte wechseln","battery":"Batterie","since":"Letzter Durchgang","on":"An","off":"Aus","low":"Schwach","ok":"OK"},"es":{"name":"Gatera","mode_unlocked":"Abierta","mode_locked_all":"Bloqueada","mode_locked_in":"Solo entrada","mode_locked_out":"Solo salida","mode_curfew":"Toque de queda","mode_unknown":"Desconocido","mode_unavailable":"No disponible","curfew":"Toque de queda","inside":"Dentro","outside":"Fuera","unknown":"Desconocido","went_in":"{n} ha entrado","went_out":"{n} ha salido","intruder_detail":"Animal desconocido en la gatera","battery_low":"Batería baja: cambia las pilas","battery":"Batería","since":"Último paso","on":"Activado","off":"Desactivado","low":"Baja","ok":"OK"},"fr":{"name":"Chatière","mode_unlocked":"Ouverte","mode_locked_all":"Verrouillée","mode_locked_in":"Entrée seule","mode_locked_out":"Sortie seule","mode_curfew":"Couvre-feu","mode_unknown":"Inconnu","mode_unavailable":"Indisponible","curfew":"Couvre-feu","inside":"Dedans","outside":"Dehors","unknown":"Inconnu","went_in":"{n} est rentré","went_out":"{n} est sorti","intruder_detail":"Animal inconnu devant la chatière","battery_low":"Piles faibles : à remplacer","battery":"Piles","since":"Dernier passage","on":"Actif","off":"Inactif","low":"Faible","ok":"OK"},"hu":{"name":"Macskaajtó","mode_unlocked":"Nyitva","mode_locked_all":"Zárva","mode_locked_in":"Csak be","mode_locked_out":"Csak ki","mode_curfew":"Éjszakai zárás","mode_unknown":"Ismeretlen","mode_unavailable":"Nem elérhető","curfew":"Éjszakai zárás","inside":"Bent","outside":"Kint","unknown":"Ismeretlen","went_in":"{n} bejött","went_out":"{n} kiment","intruder_detail":"Ismeretlen állat az ajtónál","battery_low":"Alacsony akkuszint: cseréld az elemeket","battery":"Akkumulátor","since":"Utolsó átjárás","on":"Be","off":"Ki","low":"Alacsony","ok":"OK"},"it":{"name":"Gattaiola","mode_unlocked":"Aperta","mode_locked_all":"Bloccata","mode_locked_in":"Solo entrata","mode_locked_out":"Solo uscita","mode_curfew":"Coprifuoco","mode_unknown":"Sconosciuto","mode_unavailable":"Non disponibile","curfew":"Coprifuoco","inside":"Dentro","outside":"Fuori","unknown":"Sconosciuto","went_in":"{n} è rientrato","went_out":"{n} è uscito","intruder_detail":"Animale sconosciuto alla gattaiola","battery_low":"Batterie scariche: sostituirle","battery":"Batterie","since":"Ultimo passaggio","on":"Attivo","off":"Spento","low":"Scarica","ok":"OK"},"nb":{"name":"Katteluke","mode_unlocked":"Åpen","mode_locked_all":"Låst","mode_locked_in":"Bare inn","mode_locked_out":"Bare ut","mode_curfew":"Portforbud","mode_unknown":"Ukjent","mode_unavailable":"Utilgjengelig","curfew":"Portforbud","inside":"Inne","outside":"Ute","unknown":"Ukjent","went_in":"{n} kom inn","went_out":"{n} gikk ut","intruder_detail":"Ukjent dyr ved luken","battery_low":"Lavt batteri: bytt batteriene","battery":"Batteri","since":"Siste passering","on":"På","off":"Av","low":"Lav","ok":"OK"},"nl":{"name":"Kattenluik","mode_unlocked":"Open","mode_locked_all":"Vergrendeld","mode_locked_in":"Alleen in","mode_locked_out":"Alleen uit","mode_curfew":"Avondklok","mode_unknown":"Onbekend","mode_unavailable":"Niet beschikbaar","curfew":"Avondklok","inside":"Binnen","outside":"Buiten","unknown":"Onbekend","went_in":"{n} is binnengekomen","went_out":"{n} is naar buiten gegaan","intruder_detail":"Onbekend dier bij het luik","battery_low":"Batterij bijna leeg: vervangen","battery":"Batterij","since":"Laatste doorgang","on":"Aan","off":"Uit","low":"Laag","ok":"OK"},"pl":{"name":"Klapka dla kota","mode_unlocked":"Otwarta","mode_locked_all":"Zamknięty","mode_locked_in":"Tylko wejście","mode_locked_out":"Tylko wyjście","mode_curfew":"Godzina policyjna","mode_unknown":"Nieznany","mode_unavailable":"Niedostępny","curfew":"Godzina policyjna","inside":"W środku","outside":"Na zewnątrz","unknown":"Nieznany","went_in":"{n} wszedł","went_out":"{n} wyszedł","intruder_detail":"Nieznane zwierzę przy klapce","battery_low":"Niski poziom baterii: wymień baterie","battery":"Bateria","since":"Ostatnie przejście","on":"Wł.","off":"Wył.","low":"Niski","ok":"OK"},"pt-BR":{"name":"Portinhola para gatos","mode_unlocked":"Aberta","mode_locked_all":"Trancada","mode_locked_in":"Só entrada","mode_locked_out":"Só saída","mode_curfew":"Horário de recolher","mode_unknown":"Desconhecido","mode_unavailable":"Indisponível","curfew":"Horário de recolher","inside":"Dentro de casa","outside":"Fora de casa","unknown":"Desconhecido","went_in":"{n} entrou","went_out":"{n} saiu","intruder_detail":"Animal desconhecido na portinhola","battery_low":"Bateria fraca: substitua as pilhas","battery":"Bateria","since":"Última passagem","on":"Ligado","off":"Desligado","low":"Baixo","ok":"OK"},"pt-PT":{"name":"Portinhola para gatos","mode_unlocked":"Aberta","mode_locked_all":"Trancada","mode_locked_in":"Só entrada","mode_locked_out":"Só saída","mode_curfew":"Horário de recolher","mode_unknown":"Desconhecido","mode_unavailable":"Indisponível","curfew":"Horário de recolher","inside":"No interior","outside":"Exterior","unknown":"Desconhecido","went_in":"{n} entrou","went_out":"{n} saiu","intruder_detail":"Animal desconhecido na portinhola","battery_low":"Bateria fraca: substitua as pilhas","battery":"Bateria","since":"Última passagem","on":"Ligado","off":"Desligado","low":"Baixo","ok":"OK"},"ro":{"name":"Ușiță pentru pisici","mode_unlocked":"Deschis","mode_locked_all":"Blocat","mode_locked_in":"Doar intrare","mode_locked_out":"Doar ieșire","mode_curfew":"Restricție orară","mode_unknown":"Necunoscut","mode_unavailable":"Indisponibil","curfew":"Restricție orară","inside":"Înăuntru","outside":"Afară","unknown":"Necunoscut","went_in":"{n} a intrat","went_out":"{n} a ieșit","intruder_detail":"Animal necunoscut la ușiță","battery_low":"Baterie descărcată: schimbă bateriile","battery":"Baterie","since":"Ultima trecere","on":"Pornit","off":"Oprit","low":"Scăzută","ok":"OK"},"ru":{"name":"Дверца для кошки","mode_unlocked":"Открыта","mode_locked_all":"Заблокирована","mode_locked_in":"Только вход","mode_locked_out":"Только выход","mode_curfew":"Ночной режим","mode_unknown":"Неизвестно","mode_unavailable":"Недоступно","curfew":"Ночной режим","inside":"Внутри","outside":"Снаружи","unknown":"Неизвестно","went_in":"{n} вошёл","went_out":"{n} вышел","intruder_detail":"Чужое животное у дверцы","battery_low":"Батарея разряжена: замените батарейки","battery":"Батарея","since":"Последний проход","on":"Вкл","off":"Выкл","low":"Низкий","ok":"ОК"},"sr":{"name":"Вратанца за мачке","mode_unlocked":"Отворено","mode_locked_all":"Закључано","mode_locked_in":"Само улаз","mode_locked_out":"Само излаз","mode_curfew":"Забрана изласка","mode_unknown":"Непознато","mode_unavailable":"Недоступно","curfew":"Забрана изласка","inside":"Унутра","outside":"Напољу","unknown":"Непознато","went_in":"{n}: улазак","went_out":"{n}: излазак","intruder_detail":"Непозната животиња код вратанаца","battery_low":"Слаба батерија: замените батерије","battery":"Батерија","since":"Последњи пролазак","on":"Укључено","off":"Искључено","low":"Слабо","ok":"OK"},"sr-Latn":{"name":"Vratanca za mačke","mode_unlocked":"Otvoreno","mode_locked_all":"Zaključano","mode_locked_in":"Samo ulaz","mode_locked_out":"Samo izlaz","mode_curfew":"Zabrana izlaska","mode_unknown":"Nepoznato","mode_unavailable":"Nedostupno","curfew":"Zabrana izlaska","inside":"Unutra","outside":"Napolju","unknown":"Nepoznato","went_in":"{n}: ulazak","went_out":"{n}: izlazak","intruder_detail":"Nepoznata životinja kod vratanaca","battery_low":"Slaba baterija: zamenite baterije","battery":"Baterija","since":"Poslednji prolazak","on":"Uključeno","off":"Isključeno","low":"Slabo","ok":"OK"},"sv":{"name":"Kattlucka","mode_unlocked":"Öppen","mode_locked_all":"Låst","mode_locked_in":"Endast in","mode_locked_out":"Endast ut","mode_curfew":"Utegångsförbud","mode_unknown":"Okänd","mode_unavailable":"Otillgänglig","curfew":"Utegångsförbud","inside":"Inne","outside":"Ute","unknown":"Okänd","went_in":"{n} kom in","went_out":"{n} gick ut","intruder_detail":"Okänt djur vid luckan","battery_low":"Lågt batteri: byt batterierna","battery":"Batteri","since":"Senaste passage","on":"På","off":"Av","low":"Låg","ok":"OK"},"tr":{"name":"Kedi kapısı","mode_unlocked":"Açık","mode_locked_all":"Kilitli","mode_locked_in":"Sadece içeri","mode_locked_out":"Sadece dışarı","mode_curfew":"Gece sınırı","mode_unknown":"Bilinmiyor","mode_unavailable":"Kullanılamıyor","curfew":"Gece sınırı","inside":"İçeride","outside":"Dışarıda","unknown":"Bilinmiyor","went_in":"{n} içeri girdi","went_out":"{n} dışarı çıktı","intruder_detail":"Kapıda bilinmeyen hayvan","battery_low":"Düşük pil: pilleri değiştirin","battery":"Pil","since":"Son geçiş","on":"Açık","off":"Kapalı","low":"Düşük","ok":"Tamam"},"uk":{"name":"Котячий лаз","mode_unlocked":"Відчинено","mode_locked_all":"Зачинено","mode_locked_in":"Лише всередину","mode_locked_out":"Лише назовні","mode_curfew":"Комендантська година","mode_unknown":"Невідомо","mode_unavailable":"Недоступно","curfew":"Комендантська година","inside":"Всередині","outside":"Надворі","unknown":"Невідомо","went_in":"{n} зайшов","went_out":"{n} вийшов","intruder_detail":"Невідома тварина біля лазу","battery_low":"Низький заряд: замініть батарейки","battery":"Батарея","since":"Останній прохід","on":"Увімк.","off":"Вимк.","low":"Низький","ok":"ОК"}};
+  const QACSS = `
+ha-card.q-air{padding:10px;display:flex;flex-direction:column;container-type:inline-size;gap:5px}
+.q-air .qtitle{display:grid;place-items:center;min-height:2.5em;text-align:center;font-size:13px;line-height:1.25;font-weight:600;color:var(--primary-text-color);overflow-wrap:anywhere}
+.q-air .qair-front{width:calc(220px * var(--illus-scale,1));max-width:100%;display:block;margin:0 auto;cursor:pointer;height:auto}
+.q-air .qa-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(75px,1fr));gap:5px}
+.q-air .qa-value{display:grid;gap:3px;padding:5px 3px;text-align:center;border-radius:9px;background:var(--ac-tile-bg,rgba(127,127,127,.09));cursor:pointer;min-width:0;overflow:hidden}
+.q-air .qa-value[hidden]{display:none}.q-air .qa-label{font-size:10px;color:var(--secondary-text-color);overflow-wrap:anywhere}.q-air .qa-num{font-size:13px;color:var(--primary-text-color);font-weight:600;white-space:nowrap}
+.q-air .qa-num small{font-size:9px;font-weight:500}.q-air .qa-low .qa-num{color:var(--appliance-alert-color,#db4437)}
+.q-air .qa-change{opacity:.25;fill:#9aa3ad}.q-air .qa-change.on{fill:#3593cc;opacity:1}
+.q-air .qa-batt{opacity:0}.q-air.qa-low .qa-batt{opacity:1;animation:qairbat 1.6s ease-in-out infinite}
+@keyframes qairbat{0%,100%{opacity:1}50%{opacity:.35}}
+.q-air.noanim *{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){.q-air *{animation:none!important;transition:none!important}}
+@container(max-width:170px){.q-air .qtitle{font-size:12px}.q-air .qa-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.q-air .qa-num{font-size:11px}}
+`;
+  const qairSVG = (key) => {
+    const m=Q_AIR[key],lite=m.pm;
+    // Exact original front. Reported HA measurements are represented on a fixed dashboard
+    // view; actual physical display selection, brightness, alarm LED and charging aren't reported.
+    const w=lite?164:144,h=lite?164*54.6/63.6:144, x=(240-w)/2,y=9+(144-h)/2,
+      sw=lite?w*59.9/63.6:m.pressure?w*61.21/77.2:w*61/77,sh=lite?h*49.9/54.6:m.pressure?h*48.72/77.2:h*49/77,sx=(240-sw)/2,sy=y+(h-sh)/2;
+    return `<svg class="qair-front" data-model="${key}" data-view="front" viewBox="0 0 240 184" role="img" aria-label="${esc(m.label)}">
+      <defs><linearGradient id="qa-body" x2=".8" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#f2f4f5"/><stop offset="1" stop-color="#bbc6cb"/></linearGradient>
+        <linearGradient id="qa-screen" x2=".8" y2="1"><stop stop-color="${lite?'#20252a':'#d8dfd9'}"/><stop offset="1" stop-color="${lite?'#07090a':'#b2c0b7'}"/></linearGradient></defs>
+      <ellipse cx="120" cy="${y+h+3}" rx="${w*.43}" ry="4" fill="#000" opacity=".18"/>
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="17" stroke="#b7c3c8" fill="url(#qa-body)"/>
+      <rect x="${x+3}" y="${y+3}" width="${w-6}" height="${h-6}" rx="14" fill="none" stroke="#fff"/>
+      <rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="${lite?13:7}" fill="url(#qa-screen)" stroke="${lite?'#5e696d':'#aab9b1'}"/>
+      ${lite?`<rect x="106" y="${sy+10}" width="28" height="2.6" rx="1.3" fill="#3b454a"/>`:`<rect x="${sx+sw-5}" y="${sy+9}" width="2.5" height="${sh*.63}" rx="1.2" fill="#96a39a"/>`}
+      <text id="qaco2" x="120" y="${sy+sh*.51}" fill="${lite?'#e4eef0':'#2a3730'}" text-anchor="middle" font-size="${lite?34:31}" font-weight="600" font-family="ui-monospace,monospace">--</text>
+      <text id="qaco2unit" x="120" y="${sy+sh*.66}" fill="${lite?'#bccacf':'#465b50'}" text-anchor="middle" font-size="9" font-family="system-ui">${m.pressure?'°C':'CO₂'}</text>
+      ${lite?'':`<path d="M${sx+8} ${sy+sh*.72}H${sx+sw-8}" stroke="#8e9f95" stroke-width=".7"/>
+        <text id="qahum" x="${sx+sw*.27}" y="${sy+sh*.9}" fill="#34443a" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11">--</text>
+        <text id="${m.pressure?'qapressure':'qatemp'}" x="${m.pressure?sx+sw-5:sx+sw*.73}" y="${sy+sh*.9}" fill="#34443a" text-anchor="${m.pressure?'end':'middle'}" font-family="ui-monospace,monospace" font-size="${m.pressure?8.5:11}">--</text>`}
+      <path d="M${sx+6} ${sy+5} h${sw*.12} l${-sw*.09} ${sh*.27}Z" fill="#fff" opacity=".13"/>
+      <rect id="qachange" class="qa-change" x="109" y="166" width="22" height="3" rx="1.5"/>
+      <g class="qa-batt" aria-hidden="true" transform="translate(153 160)" stroke="#db4437" stroke-width="1.8" fill="none"><rect width="19" height="11" rx="2"/><rect x="19" y="3" width="3" height="5" fill="#db4437" stroke="none"/><rect x="3" y="3" width="4" height="5" fill="#db4437" stroke="none"/></g>
+    </svg>`;
+  };
   const CSS = `
 :host{display:block;height:100%} ha-card{height:100%;box-sizing:border-box;container-type:inline-size}
 ha-card{position:relative;display:block;padding:10px 12px 12px;overflow:hidden;--aq-c0:var(--appliance-ok-color,#43a047);--aq-c1:#f9a825;--aq-c2:#f4511e;--aq-c3:var(--appliance-alert-color,#d32f2f);--aq-c:var(--aq-c0)}
@@ -439,7 +623,119 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
 @keyframes aqdust{0%{opacity:0;transform:translate(0,0)}15%{opacity:.7}85%{opacity:.55}100%{opacity:0;transform:translate(var(--dx,12px),var(--dy,-30px))}}
 @keyframes aqspark{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:.95;transform:scale(1)}}
 @keyframes aqshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-1.2px)}75%{transform:translateX(1.2px)}}
+.airthings-front .at-cue{opacity:0}
+.airthings-front[data-at-report="ready"] .at-cue{opacity:1;stroke-dasharray:10 30;animation:at-data-sweep 1.6s linear infinite}
+.airthings-front[data-at-report="partial"] .at-cue{opacity:.7;stroke:#889aa4;stroke-dasharray:7 33;animation:at-data-sweep 1.6s linear infinite}
+.noanim .airthings-front .at-cue{animation:none!important}
+@media(prefers-reduced-motion:reduce){.airthings-front .at-cue{animation:none!important}}
+@keyframes at-data-sweep{from{stroke-dashoffset:0}to{stroke-dashoffset:-40}}
+ha-card.airthings{--aq-c:#617a8b!important}
+.airgradient-front .ag-cue{opacity:0}
+.airgradient-front[data-ag-report="ready"] .ag-cue{opacity:1;stroke-dasharray:10 30;animation:ag-data-sweep 1.6s linear infinite}
+.airgradient-front[data-ag-report="partial"] .ag-cue{opacity:.7;stroke:#889aa4;stroke-dasharray:7 33;animation:ag-data-sweep 1.6s linear infinite}
+@keyframes ag-data-sweep{from{stroke-dashoffset:0}to{stroke-dashoffset:-40}}
+@media(prefers-reduced-motion:reduce){.airgradient-front .ag-cue{animation:none!important}}
+ha-card.airgradient{--aq-c:#617a8b!important}
+.noanim *{animation:none!important;transition:none!important}
+.noanim .dust circle{opacity:.5}.noanim .spark{opacity:.8}
+@container (min-width:440px){
+  :host(:not([tiles-pos])) .aq-wrap{display:grid;grid-template-columns:clamp(120px,24%,164px) minmax(0,1fr);column-gap:12px;align-items:center}
+  :host(:not([tiles-pos])) .head,:host(:not([tiles-pos])) .chart{grid-column:1/-1}
+  :host(:not([tiles-pos])) .hero{margin-top:0}
+  :host(:not([tiles-pos])) svg.face{max-width:calc(146px * var(--illus-scale,1))}
+  :host(:not([tiles-pos])) .tiles{margin-top:6px;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));align-self:stretch;align-content:center}
+}
+@keyframes aqglow{50%{opacity:.34}}
+@keyframes aqblink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@keyframes aqdust{0%{opacity:0;transform:translate(0,0)}15%{opacity:.7}85%{opacity:.55}100%{opacity:0;transform:translate(var(--dx,12px),var(--dy,-30px))}}
+@keyframes aqspark{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:.95;transform:scale(1)}}
+@keyframes aqshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-1.2px)}75%{transform:translateX(1.2px)}}
+.awair-uhoo-front .au-cue{opacity:0}
+.awair-uhoo-front[data-au-report="ready"] .au-cue{opacity:1;stroke-dasharray:10 30;animation:au-data-sweep 1.6s linear infinite}
+.awair-uhoo-front[data-au-report="partial"] .au-cue{opacity:.7;stroke:#889aa4;stroke-dasharray:7 33;animation:au-data-sweep 1.6s linear infinite}
+@keyframes au-data-sweep{from{stroke-dashoffset:0}to{stroke-dashoffset:-40}}
+@media(prefers-reduced-motion:reduce){.awair-uhoo-front .au-cue{animation:none!important}}
+ha-card.awair-uhoo{--aq-c:#617a8b!important}
+.noanim *{animation:none!important;transition:none!important}
+.noanim .dust circle{opacity:.5}.noanim .spark{opacity:.8}
+@container (min-width:440px){
+  :host(:not([tiles-pos])) .aq-wrap{display:grid;grid-template-columns:clamp(120px,24%,164px) minmax(0,1fr);column-gap:12px;align-items:center}
+  :host(:not([tiles-pos])) .head,:host(:not([tiles-pos])) .chart{grid-column:1/-1}
+  :host(:not([tiles-pos])) .hero{margin-top:0}
+  :host(:not([tiles-pos])) svg.face{max-width:calc(146px * var(--illus-scale,1))}
+  :host(:not([tiles-pos])) .tiles{margin-top:6px;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));align-self:stretch;align-content:center}
+}
+@keyframes aqglow{50%{opacity:.34}}
+@keyframes aqblink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@keyframes aqdust{0%{opacity:0;transform:translate(0,0)}15%{opacity:.7}85%{opacity:.55}100%{opacity:0;transform:translate(var(--dx,12px),var(--dy,-30px))}}
+@keyframes aqspark{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:.95;transform:scale(1)}}
+@keyframes aqshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-1.2px)}75%{transform:translateX(1.2px)}}
 ` + USP.css;
+
+  // The exact named model is a read-only view of explicitly mapped supported
+  // measurements, not a representation of the physical LED/display or a safety alarm.
+  const AIRTHINGS = Object.freeze({
+    airthings_wave_gen1: { name:'Wave Gen 1 · 2900', code:'2900', finish:'white', shape:'gen1', metrics:['radon','radon_long_term','humidity','temperature'] },
+    airthings_wave_radon: { name:'Wave Radon · 2950', code:'2950', finish:'white', shape:'radon', metrics:['radon','radon_long_term','humidity','temperature'] },
+    airthings_wave_mini: { name:'Wave Mini · 2920', code:'2920', finish:'white', shape:'mini', metrics:['voc','humidity','temperature'] },
+    airthings_wave_plus_white: { name:'Wave Plus · 2930 White', code:'2930', finish:'white', shape:'plus', metrics:['radon','radon_long_term','co2','voc','humidity','temperature','pressure'] },
+    airthings_wave_plus_black: { name:'Wave Plus · 2930 Black', code:'2930', finish:'black', shape:'plus', metrics:['radon','radon_long_term','co2','voc','humidity','temperature','pressure'] },
+    airthings_wave_enhance_eu: { name:'Wave Enhance · 3210 EU', code:'3210', finish:'white', shape:'enhance', metrics:['co2','voc','humidity','temperature','pressure','noise','illuminance'] },
+    airthings_wave_enhance_us: { name:'Wave Enhance · 3220 NA', code:'3220', finish:'white', shape:'enhance', metrics:['co2','voc','humidity','temperature','pressure','noise','illuminance'] },
+    airthings_corentium_home2: { name:'Corentium Home 2 · 325', code:'325', finish:'grey_black', shape:'home2', metrics:['radon','radon_long_term','humidity','temperature'] },
+    airthings_view_plus: { name:'View Plus · 2960', code:'2960', finish:'white', shape:'view', metrics:['radon','co2','voc','pm1','pm25','humidity','temperature','pressure'] },
+    airthings_view_radon: { name:'View Radon · 2989', code:'2989', finish:'white', shape:'view', metrics:['radon','humidity','temperature'] },
+    airthings_view_pollution: { name:'View Pollution · 2980', code:'2980', finish:'white', shape:'view', metrics:['pm25','humidity','temperature'] },
+  });
+  const airthingsProfile = c => Object.prototype.hasOwnProperty.call(AIRTHINGS,String(c?.model||'')) ? AIRTHINGS[c.model] : null;
+  const airthingsOptions = () => Object.entries(AIRTHINGS).map(([value,p])=>({value,label:'Airthings '+p.name}));
+  const AIR_UNITS = {
+    radon:/^(bq\/m[³3]|pci\/l)$/i,radon_long_term:/^(bq\/m[³3]|pci\/l)$/i,co2:/^(ppm|%)$/i,
+    voc:/^(ppb|ppm|[µμu]g\/m[³3]|mg\/m[³3])$/i,pm1:/^[µμu]g\/m[³3]$/i,pm25:/^[µμu]g\/m[³3]$/i,
+    humidity:/^%$/,temperature:/^(°[cf]|c|f)$/i,pressure:/^(hpa|mbar|kpa|pa|inhg|mmhg)$/i,
+    noise:/^(db|dba|db\(a\))$/i,illuminance:/^(lx|lux)$/i
+  };
+  const AIR_CLASSES = { radon:['radon'],radon_long_term:['radon'],co2:['carbon_dioxide'],voc:['volatile_organic_compounds','volatile_organic_compounds_parts'],pm1:['pm1'],pm25:['pm25'],humidity:['humidity'],temperature:['temperature'],pressure:['atmospheric_pressure','pressure'],noise:['sound_pressure'],illuminance:['illuminance'] };
+  const strictAir = v => /^-?\d+(?:[.,]\d+)?(?:e[+-]?\d+)?$/i.test(String(v).trim()) ? Number(String(v).replace(',','.')) : NaN;
+  const airthingsMeasurement = (k,id,s,registry) => {
+    if (!String(id||'').startsWith('sensor.') || !s || !AIR_UNITS[k]?.test(String(s.attributes?.unit_of_measurement||'').replace(/\s/g,''))) return NaN;
+    const dc=s.attributes?.device_class; if(dc&&!AIR_CLASSES[k]?.includes(dc)) return NaN;
+    const tk=registry?.[id]?.translation_key||'';
+    if(/(?:^|[_.])(?:raw|dew_point|absolute_humidity)(?:[_.]|$)/i.test(id)||/^(raw_|dew_point$|absolute_humidity$)/i.test(tk))return NaN;
+    const n=strictAir(s.state);
+    if (!Number.isFinite(n) || (k!=='temperature'&&n<0) || (k==='humidity'&&n>100) || (k==='pressure'&&n<=0)) return NaN;
+    return n;
+  };
+  const airthingsFront=(p,name)=>{
+    const black=p.finish==='black',faceHi=black?'#424548':'#fff',faceLo=black?'#25282c':'#d5d9dc',edge=black?'#15191d':'#a9b0b5';
+    const dots=(r,inner,step)=>{let a=[];for(let y=-r;y<=r;y+=step)for(let x=-r;x<=r;x+=step){let xx=x+((Math.round(y/step)&1)*step/2);const d=Math.hypot(xx,y); if(d<=r&&d>=inner&&!(Math.abs(xx)<8&&y>r-8))a.push(`<circle cx="${xx}" cy="${y}" r=".75" fill="${black?'#121517':'#9ba4a9'}" opacity="${black?.66:.53}"/>`)}return a.join('')};
+    let body='';
+    if(['gen1','radon','plus'].includes(p.shape)){
+      body=`<circle r="56" cy="2" fill="#000" opacity=".13"/><circle r="55" fill="${edge}"/><circle r="53.6" fill="url(#at-shell)" stroke="${black?'#55595b':'#e7e9e9'}" stroke-width=".65"/>
+      ${dots(48,17,4.3)}<circle r="15.2" fill="${black?'#383a3b':'#eef0f1'}" stroke="${edge}" stroke-width=".65"/><circle r="11.9" fill="none" stroke="${black?'#626466':'#c5cbd0'}" stroke-width="2.9"/><g fill="none" stroke="${black?'#777a7b':'#b7bfc2'}" stroke-width="1.05"><circle r="6.7"/><path d="M-3.1 3L0 -3.8 3.1 3M-1.5 .5h3"/></g>
+      <circle cx="-14" cy="46" r="1.1" fill="${black?'#191c20':'#788287'}"/><circle cx="14" cy="46" r="1.1" fill="${black?'#191c20':'#788287'}"/>
+      ${p.shape==='gen1'?'<circle r="1" cy="-9" fill="#879095"/>':''}`;
+    }else if(p.shape==='mini'||p.shape==='enhance'){
+      body=`<circle r="38" cy="1.7" fill="#000" opacity=".12"/><circle r="37.8" fill="#b7bdc1"/><circle r="36.3" fill="url(#at-shell)" stroke="#e9ebeb" stroke-width=".7"/>
+      ${p.shape==='mini'?'<circle cx="0" cy="-3" r="2.3" fill="#d7dddf" stroke="#c2c9cd" stroke-width=".4"/><circle cx="-9" cy="24" r=".85" fill="#a9b0b4"/><circle cx="9" cy="24" r=".85" fill="#a9b0b4"/>':'<g fill="none" stroke="#c1c7c9" stroke-width=".7"><circle r="4.6" cy="18"/><path d="M-2 20 0 15.7 2 20M-1 18.3h2"/></g><circle cx="0" cy="-13" r="1.3" fill="#c7cdcf"/><path d="M-8 29h16" stroke="#c0c6c7" stroke-width=".6" stroke-dasharray="1 2"/>'}`;
+    }else if(p.shape==='view'){
+      body=`<rect x="-75" y="-39" width="150" height="79" rx="39.2" fill="#000" opacity=".13" transform="translate(0 2)"/><rect x="-75" y="-39" width="150" height="79" rx="39.2" fill="url(#at-shell)" stroke="#b7bfc4" stroke-width=".75"/>
+      <rect x="-30.2" y="-13.1" width="60.4" height="25.2" rx="12.4" fill="#cbd0cc" stroke="#b6bcb8" stroke-width=".65"/><rect x="-28.6" y="-11.5" width="57.2" height="22.1" rx="10.8" fill="#e2e4dd"/>
+      <circle cx="-7.2" cy="-21" r="1" fill="#747e82"/><circle cx="0" cy="-21" r="2" fill="#c7cdcf"/><circle cx="7.2" cy="-21" r="1" fill="#747e82"/>
+      <g fill="none" stroke="#939b9e" stroke-width=".9"><circle r="5.2" cy="23.1"/><path d="M-2.5 25.4 0 20.2 2.5 25.4M-1.2 23.4h2.4"/></g>`;
+    }else{
+      body=`<rect x="-28.5" y="-52.7" width="57" height="105.4" rx="8.9" fill="#171b21" stroke="#555b63" stroke-width=".8"/><rect x="-27.4" y="-51.5" width="54.8" height="103" rx="8" fill="url(#at-home)" stroke="#8b939b" stroke-width=".5"/>
+      <rect x="-25.6" y="-49.6" width="51.2" height="54.3" rx="9" fill="#14191f" stroke="#555d63" stroke-width=".9"/><rect x="-21.2" y="-38.6" width="42.4" height="38" rx="4.1" fill="#b9c4b0" stroke="#687363" stroke-width=".75"/>
+      <text x="0" y="-43.5" fill="#c9ced0" text-anchor="middle" font-size="3.2" font-weight="600">AIRTHINGS</text><path d="M-14 -41.6h6m4 0h6m4 0h6" stroke="#555b60" stroke-width="1.4" stroke-linecap="round"/>
+      <text x="0" y="2.1" fill="#aab2b5" text-anchor="middle" font-size="2.5">CORENTIUM HOME 2</text><g fill="none" stroke="#c4c8cb" stroke-width=".85"><circle r="6" cy="24"/><path d="M-3 26.2 0 20.9 3 26.2M-1.4 24h2.8"/></g>`;
+    }
+    return `<svg class="face airthings-front" viewBox="-90 -80 180 160" role="img" aria-label="${esc(name)}" data-at-code="${p.code}" data-at-finish="${p.finish}" data-at-shape="${p.shape}" data-at-view="front" data-at-report="missing">
+    <defs><radialGradient id="at-shell" cx=".28" cy=".18" r=".88"><stop stop-color="${faceHi}"/><stop offset=".72" stop-color="${black?'#303337':'#ecedef'}"/><stop offset="1" stop-color="${faceLo}"/></radialGradient><linearGradient id="at-home" x2="1" y2="1"><stop stop-color="#9da1a8"/><stop offset="1" stop-color="#686e77"/></linearGradient></defs>
+    <g class="at-body">${body}</g>
+    <!-- Separate symbolic HA data cue; not a physical lamp or hazard indicator. -->
+    <g class="at-ui" transform="translate(0 68)"><path d="M-20 0h40" stroke="#8b949d" stroke-width="1.6" opacity=".4"/><path class="at-cue" d="M-20 0h40" stroke="#37a5bf" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+    </svg>`;
+  };
 
   // visage : bouche selon le niveau (0 bon … 3 mauvais)
   const MOUTH = ['M-15 8 Q0 24 15 8', 'M-13 11 Q0 18 13 11', 'M-12 15 H12', 'M-14 19 Q0 4 14 19'];
@@ -457,9 +753,133 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
       <g class="dust">${dust}</g>${spk}</svg>`;
   };
 
+  // AirGradient fronts use explicitly mapped native Home Assistant measurements.
+  // The data cue is outside the hardware and is not its display, LED or alarm.
+  const AG_METRICS = ['co2','pm1','pm25','pm10','voc','nox','humidity','temperature'];
+  const AIRGRADIENT = Object.freeze({
+    airgradient_one_i9psl_de:{name:'ONE · I-9PSL-DE',code:'I-9PSL-DE',shape:'one',finish:'white',metrics:AG_METRICS},
+    airgradient_open_air_o1pst:{name:'Open Air · O-1PST',code:'O-1PST',shape:'open',finish:'white_blue',metrics:AG_METRICS},
+    airgradient_open_air_o1ppt:{name:'Open Air · O-1PPT',code:'O-1PPT',shape:'open',finish:'white_blue',metrics:AG_METRICS.filter(k=>k!=='co2')},
+    airgradient_go_p1psg:{name:'Go · P-1PSG',code:'P-1PSG',shape:'go',finish:'translucent_blue',metrics:AG_METRICS}
+  });
+  const airgradientOptions = () => Object.entries(AIRGRADIENT).map(([value,p])=>({value,label:'AirGradient '+p.name}));
+  const AG_UNITS = {co2:/^ppm$/i,pm1:/^[µμu]g\/m[³3]$/i,pm25:/^[µμu]g\/m[³3]$/i,pm10:/^[µμu]g\/m[³3]$/i,voc:/^(index)?$/i,nox:/^(index)?$/i,humidity:/^%$/,temperature:/^(°[cf]|c|f)$/i};
+  const AG_CLASSES = {co2:['carbon_dioxide'],pm1:['pm1'],pm25:['pm25'],pm10:['pm10'],voc:[],nox:[],humidity:['humidity'],temperature:['temperature']};
+  const agMeasurement=(k,id,s,registry)=>{
+    if(!String(id||'').startsWith('sensor.')||!s||!AG_UNITS[k]?.test(String(s.attributes?.unit_of_measurement||'').replace(/\s/g,'')))return NaN;
+    const dc=s.attributes?.device_class; if(dc&&!AG_CLASSES[k]?.includes(dc))return NaN;
+    // Reject explicitly encoded raw PM/gas signals; unsupported count/tick units never qualify.
+    if(/(?:^|[_.])raw(?:[_.]|$)/i.test(id)||/^raw_/i.test(registry?.[id]?.translation_key||''))return NaN;
+    const n=strictAir(s.state);if(!Number.isFinite(n)||(k!=='temperature'&&n<0)||(k==='humidity'&&n>100)||(['voc','nox'].includes(k)&&n>500))return NaN;
+    return n;
+  };
+  const agFront=(p,name)=>{
+    const brand=(x,y,fill='#7b8389')=>`<g transform="translate(${x} ${y})" fill="${fill}"><circle r="5.2" fill="none" stroke="${fill}" stroke-width=".6" stroke-dasharray="20 10"/><text x="-3" y="1.8" font-size="3.6" font-family="sans-serif" font-weight="600">airgradient</text></g>`;
+    let b='';
+    if(p.shape==='one'){
+      const leds=Array.from({length:11},(_,i)=>`<ellipse cx="${-37+i*7.4}" cy="-42" rx="2.5" ry="1.5" fill="#aab3b6" stroke="#929ba0" stroke-width=".25"/>`).join('');
+      b=`<rect x="-56" y="-54" width="112" height="112" rx="10" fill="#000" opacity=".11"/><rect x="-56" y="-56" width="112" height="112" rx="10" fill="#b3bbbf"/><rect x="-54.7" y="-55.2" width="109.4" height="108.5" rx="9" fill="url(#ag-white)" stroke="#e4e8e9" stroke-width=".65"/>${leds}
+        <rect x="5" y="19" width="34" height="18" rx=".8" fill="#171c20" stroke="#a6afb4" stroke-width=".6"/><rect x="7" y="20.5" width="30" height="14.9" fill="#242c2f"/><path d="M-45 52h90" stroke="#b5bec1" stroke-width=".9"/>${brand(-37,29)}`;
+    }else if(p.shape==='open'){
+      b=`<path d="M-51 54L-44-39Q-42-53-27-56Q0-60 27-56Q42-53 44-39L51 54Z" fill="#000" opacity=".12" transform="translate(0 2)"/>
+      <path d="M-51 49L-44-39Q-42-53-27-56Q0-60 27-56Q42-53 44-39L51 49Q48 56 0 56Q-48 56-51 49Z" fill="url(#ag-blue)" stroke="#6595b3" stroke-width=".7"/>
+      <path d="M-51 47L-44-39Q-42-53-27-56Q0-60 27-56Q42-53 44-39L51 47Q33 41 14 41Q9 33 0 33Q-9 33-14 41Q-33 41-51 47Z" fill="url(#ag-white)" stroke="#c4cbce" stroke-width=".6"/>
+      <path d="M-49 48Q-30 42-13 42Q-8 34 0 34Q8 34 13 42Q30 42 49 48" fill="none" stroke="#ecf1f2" stroke-width="1.1"/><ellipse cy="52" rx="3" ry=".75" fill="#477997"/>${brand(-9,16)}`;
+    }else{
+      b=`<rect x="-38" y="-59" width="76" height="116" rx="3.5" fill="#000" opacity=".13" transform="translate(0 2)"/>
+      <rect x="-38" y="-59" width="76" height="103" rx="3.5" fill="#c7d8d9" fill-opacity=".88" stroke="#9caeb2" stroke-width=".7"/>
+      <rect x="-34.7" y="-55" width="69.4" height="90" rx="1.8" fill="#a0c3ba" opacity=".7"/><rect x="-19" y="-50" width="38" height="71" rx="1" fill="#dedacc" stroke="#929d98" stroke-width=".45"/><rect x="-15.6" y="-43" width="31.2" height="58.5" rx=".4" fill="#e3e2d9" stroke="#bfc5bd" stroke-width=".6"/>
+      <circle cx="-23" cy="-27" r="1.8" fill="#e3e8e1"/><circle cx="23" cy="-27" r="1.8" fill="#e3e8e1"/><circle cx="-23" cy="-12" r="1.8" fill="#e3e8e1"/><path d="M-29 27h12v8h-12z" fill="#d2ddda" opacity=".65"/>
+      <path d="M-38 38h10l3-5h50l3 5h10v19H15q-4 0-4-4v-2q0-3-3-3H-8q-3 0-3 3v2q0 4-4 4h-23z" fill="url(#ag-go-blue)" stroke="#7685b0" stroke-width=".6"/>
+      <circle cx="-19" cy="52" r="2.5" fill="#526ea1"/><circle cx="19" cy="52" r="2.5" fill="#526ea1"/>${brand(-5,9,'#79817f')}<rect x="-37" y="-58" width="74" height="97" rx="2.7" fill="url(#ag-glass)" opacity=".27"/>`;
+    }
+    return `<svg class="face airgradient-front" viewBox="-90 -80 180 160" role="img" aria-label="${esc(name)}" data-ag-code="${p.code}" data-ag-finish="${p.finish}" data-ag-shape="${p.shape}" data-ag-view="front" data-ag-report="missing"><defs>
+      <linearGradient id="ag-white" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#fff"/><stop offset=".62" stop-color="#e9ecec"/><stop offset="1" stop-color="#cdd3d5"/></linearGradient>
+      <linearGradient id="ag-blue" x2="0" y2="1"><stop stop-color="#9bd5f6"/><stop offset="1" stop-color="#408fc2"/></linearGradient>
+      <linearGradient id="ag-go-blue" x2="0" y2="1"><stop stop-color="#748bd4"/><stop offset="1" stop-color="#465db8"/></linearGradient>
+      <linearGradient id="ag-glass" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient>
+      </defs><g class="ag-body">${b}</g><g transform="translate(0 68)"><path d="M-20 0h40" stroke="#8b949d" stroke-width="1.6" opacity=".4"/><path class="ag-cue" d="M-20 0h40" stroke="#37a5bf" stroke-width="2" fill="none" stroke-linecap="round"/></g></svg>`;
+  };
+
+  // Named fronts, manually mapped native Awair/uHoo sensor entities only.
+  // The separate availability cue is not the physical display/LED or alarm.
+  const AWAIR_METRICS=['co2','pm25','voc','humidity','temperature'];
+  const UHOO_METRICS=[...AWAIR_METRICS,'co','no2','o3','pressure'];
+  const AWAIR_UHOO=Object.freeze({
+    awair_2nd_edition:{name:'Awair 2nd Edition',code:'Awair Rev2',shape:'awair',finish:'walnut_white',metrics:AWAIR_METRICS},
+    awair_element:{name:'Awair Element',code:'Awair Element',shape:'awair',finish:'white',metrics:AWAIR_METRICS},
+    uhoo_smart_air_monitor:{name:'uHoo Smart Air Monitor',code:'Smart Air Monitor',shape:'cylinder',finish:'white',metrics:UHOO_METRICS},
+    uhoo_caeli:{name:'uHoo Caeli',code:'Caeli',shape:'caeli',finish:'white_grey',metrics:UHOO_METRICS}
+  });
+  const auOptions=()=>Object.entries(AWAIR_UHOO).map(([value,p])=>({value,label:p.name}));
+  const AU_UNITS={co2:/^ppm$/i,co:/^ppm$/i,pm25:/^[µμu]g\/m[³3]$/i,voc:/^ppb$/i,no2:/^ppb$/i,o3:/^ppb$/i,humidity:/^%$/,temperature:/^(°[cf]|c|f)$/i,pressure:/^(hpa|mbar|kpa|pa|inhg|mmhg)$/i};
+  const AU_CLASSES={co2:['carbon_dioxide'],co:['carbon_monoxide'],pm25:['pm25'],voc:['volatile_organic_compounds_parts'],no2:['nitrogen_dioxide'],o3:['ozone'],humidity:['humidity'],temperature:['temperature'],pressure:['atmospheric_pressure','pressure']};
+  const auMeasurement=(k,id,s,registry)=>{
+    if(!String(id||'').startsWith('sensor.')||!s||!AU_UNITS[k]?.test(String(s.attributes?.unit_of_measurement||'').replace(/\s/g,'')))return NaN;
+    const dc=s.attributes?.device_class;if(dc&&!AU_CLASSES[k]?.includes(dc))return NaN;
+    const tk=registry?.[id]?.translation_key||'';
+    if(/(?:^|[_.])(?:raw|dew_point|absolute_humidity)(?:[_.]|$)/i.test(id)||/^(raw_|dew_point$|absolute_humidity$)/i.test(tk))return NaN;
+    const n=strictAir(s.state);if(!Number.isFinite(n)||(k!=='temperature'&&n<0)||(k==='humidity'&&n>100)||(k==='pressure'&&n<=0))return NaN;
+    return n;
+  };
+  const auFront=(p,name)=>{
+    const emblem=(x,y,scale=1)=>`<g transform="translate(${x} ${y}) scale(${scale})" fill="#aeb5ba"><path d="M-1.6-6Q-10 0-7 4Q-4 7-1.6 6Z"/><path d="M1.6-6Q10 0 7 4Q4 7 1.6 6Z"/></g>`;
+    let b='';
+    if(p.shape==='awair'){
+      const wood=p.finish==='walnut_white';const perforation=[];
+      for(let y=-30;y<=30;y+=2.3)for(let x=-20;x<62;x+=2.5){const xx=x+((Math.round((y+30)/2.3)&1)*1.25);if(xx<63)perforation.push(`<circle cx="${xx.toFixed(2)}" cy="${y.toFixed(2)}" r=".46" fill="#787f83" opacity=".77"/>`);}
+      const grain=wood?Array.from({length:12},(_,i)=>`<path d="M-77 ${-36+i*.62}Q-35 ${-38+i*.75} 0 ${-36+i*.62}T77 ${-36+i*.62}M-77 ${34+i*.6}Q-24 ${32+i*.7} 12 ${34+i*.6}T77 ${34+i*.6}" stroke="#352219" stroke-width=".26" opacity=".36" fill="none"/>`).join(''):'';
+      b=`<rect x="-80" y="-38" width="160" height="80" rx="${wood?1:13}" fill="#000" opacity=".12" transform="translate(0 2)"/><rect x="-80" y="-40" width="160" height="80" rx="${wood?1:13}" fill="${wood?'url(#au-wood)':'url(#au-frame)'}" stroke="${wood?'#6b4531':'#bbc2c5'}" stroke-width=".7"/>${grain}<rect x="-70" y="-32.5" width="140" height="65" rx="${wood?.5:7}" fill="url(#au-white)" stroke="${wood?'#5b4237':'#c3c9cb'}" stroke-width=".7"/>${perforation.join('')}<circle cx="-47" cy="0" r="4.4" fill="#2b3031" stroke="#8f9598" stroke-width=".5"/><rect x="-49.4" y="-.6" width="4.8" height="1.2" rx=".6" fill="#15181a"/><circle cx="59.5" cy="-24.8" r="1.65" fill="#aeb6b8" stroke="#848b8e" stroke-width=".3"/>`;
+    }else if(p.shape==='cylinder'){
+      b=`<ellipse cy="55" rx="30" ry="3" fill="#000" opacity=".12"/>
+        <path d="M-30-49Q0-53 30-49L25-42Q0-40-25-42Z" fill="#bac1c4"/><ellipse cy="-49" rx="30" ry="3.7" fill="#eceded" stroke="#d8dedf" stroke-width=".6"/>
+        <path d="M-29-40Q-21-7-24 20L-27 51Q0 56 27 51L24 20Q21-7 29-40Z" fill="url(#au-white)" stroke="#c1c6c9" stroke-width=".6"/>
+        <path d="M-27 50Q0 54 27 50L27 53Q0 57-27 53Z" fill="#a3aaaf" stroke="#a8b0b3" stroke-width=".4"/>
+        <path d="M-20 46Q0 48 20 46" fill="none" stroke="#7d8689" stroke-width="4" stroke-linecap="round"/><path d="M-20 46Q0 48 20 46" stroke="#252c30" stroke-width="2.4" stroke-linecap="round" fill="none"/>${emblem(0,33,.8)}`;
+    }else{
+      b=`<ellipse cy="56" rx="28" ry="3" fill="#000" opacity=".13"/><path d="M-30-56Q-27-52-27-45V49Q-27 53-31 55Q0 59 31 55Q27 53 27 49V-45Q27-52 30-56Z" fill="#aeb6bd" stroke="#9da6ab" stroke-width=".7"/>
+        <path d="M-27-55Q-24-51-24-44V49Q-24 53-28 55Q0 57 28 55Q24 53 24 49V-44Q24-51 27-55Z" fill="url(#au-white)" stroke="#dce0e1" stroke-width=".6"/><path d="M-28-55Q0-57 28-55" stroke="#fff" stroke-width="1" fill="none"/>
+        ${emblem(0,39,.8)}<rect x="-13" y="48" width="26" height="3.5" rx="1.6" fill="#2b3034" stroke="#a0a7aa" stroke-width=".55"/><path d="M-28 55Q0 58 28 55" stroke="#9ba3a8" stroke-width="1" fill="none"/>`;
+    }
+    return `<svg class="face awair-uhoo-front" viewBox="-90 -80 180 160" role="img" aria-label="${esc(name)}" data-au-code="${p.code}" data-au-finish="${p.finish}" data-au-shape="${p.shape}" data-au-view="front" data-au-report="missing"><defs>
+      <linearGradient id="au-wood" x2="1" y2="1"><stop stop-color="#8c6750"/><stop offset=".45" stop-color="#5a3e2f"/><stop offset="1" stop-color="#825a42"/></linearGradient>
+      <linearGradient id="au-frame" x2="0" y2="1"><stop stop-color="#f3f4f4"/><stop offset="1" stop-color="#bcc4c8"/></linearGradient>
+      <linearGradient id="au-white" x2="1" y2="0"><stop stop-color="#d1d8da"/><stop offset=".15" stop-color="#f2f4f4"/><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#cdd3d5"/></linearGradient>
+      </defs><g class="au-body">${b}</g><g transform="translate(0 68)"><path d="M-20 0h40" stroke="#8b949d" stroke-width="1.6" opacity=".4"/><path class="au-cue" d="M-20 0h40" stroke="#37a5bf" stroke-width="2" fill="none" stroke-linecap="round"/></g></svg>`;
+  };
+
+
+  // Shared chart-capable registry. Preserve exact brand-specific fronts and unit gates.
+  const nativeGroups = [
+    {models:AIRTHINGS, options:airthingsOptions, prefix:'at', cls:'airthings', title:p=>'Airthings '+p.name, front:airthingsFront, read:airthingsMeasurement},
+    {models:AIRGRADIENT, options:airgradientOptions, prefix:'ag', cls:'airgradient', title:p=>'AirGradient '+p.name, front:agFront, read:agMeasurement},
+    {models:AWAIR_UHOO, options:auOptions, prefix:'au', cls:'awair-uhoo', title:p=>p.name, front:auFront, read:auMeasurement},
+  ];
+  const categoryRegistry = new Map([
+    ...nativeGroups.flatMap(g=>g.options().map(o=>[o.value,{...g,p:g.models[o.value],kind:'chart',label:o.label}])),
+    ...inkOptions('air').map(o=>[o.value,{kind:'ink',p:inkModel(o.value,'air'),label:o.label}]),
+    ...Object.entries(Q_AIR).map(([key,p])=>[key,{kind:'qingping',p,label:p.label}]),
+  ]);
+  const categoryProfile = c => categoryRegistry.get(c?.model);
+  const nativeProfile = c => {const p=categoryProfile(c);return p?.kind==='chart'?p:null;};
+  const namedOptions = () => [...categoryRegistry].map(([value,p])=>({value,label:p.label}));
+  const namedModel = c => !!categoryProfile(c);
+  // Never auto-combine two selected hardware devices into a single named front.
+  // Explicit manual overrides, including false, retain precedence.
+  const namedConfig = (c,input,keys) => {
+    const one=[].concat(input.device||[]).filter(Boolean).length===1;
+    const out={...c,tap_action:null,hold_action:null,double_tap_action:null,extra_controls:[],extra_tiles:[]};
+    for(const k of Object.keys(out))if(k.startsWith('entity_')&&!keys.includes(k))out[k]=false;
+    for(const k of keys)out[k]=Object.prototype.hasOwnProperty.call(input,k)?input[k]:(one?c[k]:undefined);
+    return out;
+  };
   class ApplianceAirQualityCard extends HTMLElement {
     // option `device` (see core/device.js)
-    static get deviceRules() {
+    static deviceRules(c) {
+      if (Q_AIR[c?.model]) return { _: 'humidity battery', entity_temperature: '$temperature', ...(Q_AIR[c.model].pressure?{entity_pressure:'sensor@atmospheric_pressure;sensor@pressure'}:{entity_co2:'sensor@carbon_dioxide'}),
+        ...(Q_AIR[c.model].pm ? { entity_pm25: 'sensor@pm25', entity_pm10: 'sensor@pm10' } : {}) };
+
+      if(nativeProfile(c)?.cls==='airgradient')return {_: 'humidity',entity_temperature:'$temperature',entity_co2:'sensor@carbon_dioxide',entity_pm1:'sensor@pm1!raw',entity_pm25:'sensor@pm25!raw',entity_pm10:'sensor@pm10!raw',entity_voc:'sensor:voc_index',entity_nox:'sensor:nox_index'};
       return {
         _: 'humidity', entity_co2: 'sensor@carbon_dioxide', entity_pm1: 'sensor@pm1', entity_pm25: 'sensor@pm25', entity_pm4: 'sensor@pm4', entity_pm10: 'sensor@pm10',
         entity_voc: 'sensor@volatile_organic_compounds_parts;sensor@volatile_organic_compounds!formaldehyde|hcho', entity_temperature: '$temperature', entity_nox: 'sensor:nox_index',
@@ -479,11 +899,18 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
       return cfg;
     }
     setConfig(c) {
-      if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
-      if (!(c.device && c.device.length) && !ORDER.some((k) => c[METRICS[k].opt])) throw new Error('At least one sensor is required (entity_co2, entity_pm25, entity_pm10, entity_voc, entity_nox, entity_co, ...)');
+      const model=nativeProfile(c), profile=categoryProfile(c), ink=profile?.kind==='ink'?profile.p:null, qm=profile?.kind==='qingping'?profile.p:null;
+      const keys= model?model.p.metrics.map(k=>METRICS[k].opt):ink?ink.keys.map(k=>'entity_'+k):qm?[qm.pressure?'entity_pressure':'entity_co2','entity_temperature','entity_humidity','entity_battery',...(qm.pm?['entity_pm25','entity_pm10']:[])]:[];
+      if(namedModel(c))c=namedConfig(c,this._dvIn||c,keys);
+      if(qm)c={...c,show_status:false,show_chart:false,show_sparklines:false};
+      if(ink)c=inkSafeConfig(c,ink);
+      if (window.applianceSize) window.applianceSize(this, c);
+      if (!namedModel(c) && !(c.device && c.device.length) && !ORDER.some((k) => c[METRICS[k].opt])) throw new Error('At least one sensor is required (entity_co2, entity_pm25, entity_pm10, entity_voc, entity_nox, entity_co, ...)');
       this._c = { show_status: true, show_chart: true, show_sparklines: true, ...c };
-      this._built = false; this._hist = null; this._histAt = 0; this._live = {}; this._spkCache = {};
+      const ap=nativeProfile(c); this._airMapped=ap?ap.p.metrics.filter(k=>typeof c[METRICS[k].opt]==="string"&&c[METRICS[k].opt]):null;
+      if(this._ro){this._ro.disconnect();this._ro=null;}
+      this._built = false; this._qaCue?.cancel(); this._qaLast=null; this._qaCue=null; this._hist = null; this._histAt = 0; this._live = {}; this._spkCache = {};
       if (this._hass) this._render();
     }
     set hass(h) { const ch = this._c && window.applianceChanged(this, h, this._c, this._c.show_chart === false && this._c.show_sparklines === false ? 0 : 60000); this._hass = h; if (ch) this._render(); }
@@ -495,6 +922,9 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
     _t(k) { return (T[this._lang()] || {})[k] ?? T.en[k] ?? k; }
     _l(k) { const L = this._c && this._c.labels; return L && L[k] != null && L[k] !== '' ? String(L[k]) : this._t(k); }
     _st(id) { return id && this._hass.states[id]; }
+    _metricKeys() { return this._airMapped || ORDER; }
+    _airValue(k,id,s) { const p=nativeProfile(this._c); return p?p.read(k,id,s,this._hass?.entities):this._num(s); }
+    _dec(k,v,unit) { return airthingsProfile(this._c)&&["radon","radon_long_term"].includes(k)&&/^pci/i.test(String(unit))?2:dec(k,v); }
     _ok(s) { return !!s && !/^(unavailable|unknown)$/i.test(String(s.state)); }
     _num(s) { if (!this._ok(s)) return NaN; const v = parseFloat(String(s.state).replace(',', '.')); return isFinite(v) ? v : NaN; }
     _more(id) { if (window.applianceMore) window.applianceMore(this, id); else if (id) this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: id }, bubbles: true, composed: true })); }
@@ -517,7 +947,8 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
       const o = this._c.thresholds && this._c.thresholds[k];
       if (Array.isArray(o) && o.length === 3 && o.every((x) => isFinite(Number(x)))) return o.map(Number);
       if (!METRICS[k].th) return null;
-      const u = String((s && s.attributes && s.attributes.unit_of_measurement) || '').toLowerCase();
+      const rawUnit = String((s && s.attributes && s.attributes.unit_of_measurement) || '').toLowerCase();
+      const u=nativeProfile(this._c)?rawUnit.replace(/μ/g,'µ').replace(/\s/g,''):rawUnit;
       if (k === 'voc') return u.includes('µg') || u.includes('ug') || u.includes('mg') ? (u.includes('mg') ? [.3, 1, 3] : [300, 1000, 3000]) : u === 'ppm' ? [.22, .66, 2.2] : u === '' || u.includes('index') ? [100, 200, 300] : METRICS.voc.th;
       // formaldéhyde : seuils en µg/m³ convertis (mg/m³ ÷ 1000 ; 1 ppb ≈ 1,23 µg/m³)
       if (k === 'hcho') return u.includes('mg') ? [.03, .06, .1] : u === 'ppb' ? [24, 49, 81] : u === 'ppm' ? [.024, .049, .081] : METRICS.hcho.th;
@@ -549,23 +980,24 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
 
     // historique 24 h du recorder (toutes les entités en un appel, rafraîchi toutes les 10 min) + valeurs vues en direct
     _loadHist() {
-      const h = this._hass, ids = ORDER.map((k) => this._c[METRICS[k].opt]).filter(Boolean);
+      const h = this._hass, ids = this._metricKeys().map((k) => this._c[METRICS[k].opt]).filter(Boolean);
       if (!ids.length || this._histBusy || Date.now() - this._histAt < 10 * 60000 || !h || typeof h.callWS !== 'function') return;
       this._histBusy = true; this._histAt = Date.now();
       const end = Date.now(), start = end - 24 * 3600e3;
       h.callWS({ type: 'history/history_during_period', start_time: new Date(start).toISOString(), end_time: new Date(end).toISOString(), entity_ids: ids, minimal_response: true, no_attributes: true, significant_changes_only: false })
         .then((r) => {
           const out = {};
-          ids.forEach((id) => { out[id] = ((r && r[id]) || []).map((p) => ({ t: (p.lu ?? p.lc) * 1000, v: parseFloat(p.s) })).filter((p) => isFinite(p.v) && isFinite(p.t)); });
+          ids.forEach((id) => { out[id] = ((r && r[id]) || []).map((p) => ({ t: (p.lu ?? p.lc) * 1000, v: nativeProfile(this._c)?this._airValue(this._metricKeys().find(k=>this._c[METRICS[k].opt]===id),id,{...this._st(id),state:p.s}):parseFloat(p.s) })).filter((p) => isFinite(p.v) && isFinite(p.t)); });
           this._hist = out;
         }).catch(() => { this._hist = null; })
         // l'historique vient d'arriver : les courbes des tuiles, dessinées vides en attendant, sont à refaire (#1051)
         .finally(() => { this._histBusy = false; this._spkCache = {}; if (this._hass) this._render(); });
     }
     _series(id) {
-      const now = Date.now(), cur = this._num(this._st(id)), L = (this._live[id] = this._live[id] || []);
+      const now = Date.now(), k=this._metricKeys().find(k=>this._c[METRICS[k].opt]===id),cur = this._airValue(k,id,this._st(id)), L = (this._live[id] = this._live[id] || []);
       if (isFinite(cur) && (!L.length || now - L[L.length - 1].t > 60000)) L.push({ t: now, v: cur });
       while (L.length && L[0].t < now - 24 * 3600e3) L.shift();
+      if(nativeProfile(this._c)&&!Number.isFinite(cur))return [];
       const H = ((this._hist && this._hist[id]) || []).filter((p) => p.t >= now - 24 * 3600e3);
       const lastH = H.length ? H[H.length - 1].t : 0;
       const pts = [...H, ...L.filter((p) => p.t > lastH)];
@@ -601,14 +1033,14 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
       this._ro.observe(this._card);
     }
 
-    _title() { return this._c.name || (USP.has(this._c.model) ? USP.title(this._c.model) : this._t('name')); }
+    _title() { const ap=nativeProfile(this._c); return this._c.name || (ap?ap.title(ap.p):USP.has(this._c.model) ? USP.title(this._c.model) : this._t('name')); }
 
     _build() {
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
       const tileHtml = (k) => `<div class="tile hide" data-k="${k}" role="button" tabindex="0"><div class="l"><ha-icon icon="${METRICS[k].icon}"></ha-icon><span></span></div><div class="v"></div><svg viewBox="0 0 100 22" preserveAspectRatio="none"></svg></div>`;
       root.innerHTML = `<style>${CSS}</style><ha-card><div class="aq-wrap">
         <div class="head"><div class="title" id="aqtitle"></div><div class="badge" id="aqbadge"></div></div>
-        <div class="hero">${USP.has(this._c.model) ? USP.svg(this._title()) : face(this._title())}<div class="sub" id="aqsub"></div><div class="hero-extra">${tileHtml('illuminance')}</div></div>
+        <div class="hero">${nativeProfile(this._c)?nativeProfile(this._c).front(nativeProfile(this._c).p,this._title()):USP.has(this._c.model) ? USP.svg(this._title()) : face(this._title())}<div class="sub" id="aqsub"></div><div class="hero-extra">${tileHtml('illuminance')}</div></div>
         <div class="tiles">${ORDER.filter((k) => k !== 'illuminance').map(tileHtml).join('')}</div>
         <div class="chart hide" id="aqchart"><div class="ct"><b id="aqct"></b><span class="cv" id="aqcv"></span></div><div id="aqcc"></div></div>
       </div></ha-card>`;
@@ -623,12 +1055,64 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
       this._observeResize();
     }
 
+    _qaRead(id,k) {
+      const s=/^sensor[.]/.test(id||'')?this._st(id):null,a=s?.attributes||{},raw=s?.state;
+      const cls={co2:'carbon_dioxide',pm25:'pm25',pm10:'pm10',temperature:'temperature',humidity:'humidity',battery:'battery',pressure:'atmospheric_pressure'}[k],
+        units={co2:['ppm'],pm25:['µg/m³','μg/m³','ug/m³'],pm10:['µg/m³','μg/m³','ug/m³'],temperature:['°C','°F'],humidity:['%'],battery:['%'],pressure:['hPa','mbar','kPa','Pa','bar','inHg','mmHg']}[k];
+      if(!s||(a.device_class&&a.device_class!==cls&&!(k==='pressure'&&a.device_class==='pressure'))||!units.includes(a.unit_of_measurement)||!/^-?[0-9]+(?:[.][0-9]+)?$/.test(String(raw)))return {v:NaN,unit:''};
+      let v=Number(raw),u=a.unit_of_measurement;
+      if(!Number.isFinite(v)||(k!=='temperature'&&v<0)||(['humidity','battery'].includes(k)&&v>100))return {v:NaN,unit:''};
+      if(k==='temperature'&&window.applianceTemp){const tmp=window.applianceTemp(this._hass,this._c);v=tmp.conv(v,s);u=tmp.unit;}
+      return {v,unit:u};
+    }
+    _qaBuild() {
+      const r=this.shadowRoot||this.attachShadow({mode:'open'}),c=this._c,m=Q_AIR[c.model],
+        keys=[m.pressure?'pressure':'co2',...(m.pm?['pm25','pm10']:[]),'temperature','humidity','battery'];
+      r.innerHTML=`<style>${CSS}${QACSS}</style><ha-card class="q-air"><div class="qtitle" id="qatitle"></div>${qairSVG(c.model)}
+      <div class="qa-grid">${keys.map(k=>`<div class="qa-value" data-k="${k}" role="button" tabindex="0"><span class="qa-label"></span><span class="qa-num"></span></div>`).join('')}</div></ha-card>`;
+      const front=r.querySelector('.qair-front'),moreFront=()=>this._more(this._c.entity_co2||this._c.entity_pressure||this._c.entity_temperature||this._c.entity_humidity);
+      front.setAttribute('tabindex','0');front.setAttribute('role','button');front.addEventListener('click',moreFront);front.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();moreFront();}});
+      for(const el of r.querySelectorAll('.qa-value')){const more=()=>this._more(this._c['entity_'+el.dataset.k]);el.addEventListener('click',more);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();more()}})}
+      this._root=r;this._card=r.querySelector('ha-card');this._built=true;
+    }
+    _qaRender() {
+      if(!this._built)this._qaBuild();
+      const c=this._c,r=this._root,$=id=>r.getElementById(id),m=Q_AIR[c.model],
+        keys=[m.pressure?'pressure':'co2',...(m.pm?['pm25','pm10']:[]),'temperature','humidity','battery'], values=Object.fromEntries(keys.map(k=>[k,this._qaRead(c['entity_'+k],k)])),
+        low=Number.isFinite(values.battery.v)&&values.battery.v<(Number(c.battery_low)>=0?Number(c.battery_low):20);
+      this._card.className=`q-air${low?' qa-low':''}${c.animations===false?' noanim':''}`;
+      $('qatitle').textContent=c.name||m.label;
+      const format=(k)=>{const {v,unit}=values[k];return Number.isFinite(v)?this._fmt(v,k==='temperature'||k==='pressure'?1:0)+(unit?' '+unit:''):'--'};
+      const main=values[m.pressure?'temperature':'co2'];
+      $('qaco2').textContent=Number.isFinite(main.v)?this._fmt(main.v,m.pressure?1:0):'--';
+      $('qaco2unit').textContent=m.pressure?(Number.isFinite(main.v)?main.unit:''):Number.isFinite(main.v)?'CO₂ · ppm':'CO₂';
+      if($('qapressure')){
+        const p=values.pressure,fac={hPa:.1,mbar:.1,kPa:1,Pa:.001,bar:100,inHg:3.386389,mmHg:.133322}[p.unit];
+        $('qapressure').textContent=Number.isFinite(p.v)&&fac?this._fmt(p.v*fac,2)+' kPa':'--';
+      }
+      if($('qatemp'))$('qatemp').textContent=format('temperature');
+      if($('qahum'))$('qahum').textContent=format('humidity');
+      for(const el of r.querySelectorAll('.qa-value')){const k=el.dataset.k,{v,unit}=values[k];el.hidden=!c['entity_'+k];el.classList.toggle('qa-low',k==='battery'&&low);
+        el.querySelector('.qa-label').textContent=k==='battery'?QB[this._lang()]?.battery||QB.en.battery:this._l(k);
+        const val=el.querySelector('.qa-num');val.replaceChildren(Number.isFinite(v)?this._fmt(v,k==='temperature'||k==='pressure'?1:0):'--');if(Number.isFinite(v)&&unit){const sm=document.createElement('small');sm.textContent=' '+unit;val.append(sm)}}
+      r.querySelector('.qair-front').setAttribute('aria-label',[c.name||m.label,...keys.filter(k=>k!=='battery'&&c['entity_'+k]).map(k=>this._l(k)+' '+format(k))].join(' · '));
+      const next=keys.filter(k=>k!=='battery').map(k=>Number.isFinite(values[k].v)?values[k].v:null),
+        changed=!!this._qaLast&&next.some((v,i)=>v!==null&&v!==this._qaLast[i]),lost=!!this._qaLast&&next.some((v,i)=>v===null&&this._qaLast[i]!==null),cue=$('qachange'),reduced=c.animations===false||matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if(this._qaCue&&(lost||reduced)){this._qaCue.cancel();this._qaCue=null;cue.classList.remove('on')}
+      if(changed&&!reduced){if(this._qaCue)this._qaCue.cancel();cue.classList.add('on');const a=cue.animate([{opacity:1},{opacity:.25}],{duration:550,easing:'ease-out'});this._qaCue=a;a.onfinish=()=>{if(this._qaCue===a){cue.classList.remove('on');this._qaCue=null;}}}
+      this._qaLast=next;
+    }
+
     _render() {
+      const profile=categoryProfile(this._c);
+      if(profile?.kind==='qingping')return this._qaRender();
+      if(profile?.kind==='ink')return inkRender(this,profile.p);
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card;
       if (c.show_chart !== false || c.show_sparklines !== false) this._loadHist();
-      const rows = ORDER.filter((k) => c[METRICS[k].opt]).map((k) => {
-        const id = c[METRICS[k].opt], s = this._st(id), v = this._num(s), lv = this._level(k, v, s);
+      const ap=nativeProfile(c);
+      const rows = this._metricKeys().filter((k) => c[METRICS[k].opt]).map((k) => {
+        const id = c[METRICS[k].opt], s = this._st(id), v = this._airValue(k,id,s), lv = this._level(k, v, s);
         const u = s && s.attributes && s.attributes.unit_of_measurement;
         return { k, id, s, v, lv, M: METRICS[k], unit: u || (k === 'voc' && s ? 'index' : METRICS[k].unit) };
       });
@@ -638,14 +1122,15 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
       const worst = pol.reduce((a, x) => (!a || x.lv > a.lv ? x : a), null);
       const level = !live.length ? -1 : worst ? worst.lv : Math.max(...live.map((x) => x.lv));
       const lvC = Math.max(0, level);
-      card.className = `${level < 0 ? 'unavailable' : 'lv' + lvC}${c.animations === false ? ' noanim' : ''}`;
+      card.className = `${level < 0 ? 'unavailable' : 'lv' + lvC}${c.animations === false ? ' noanim' : ''}${ap?' '+ap.cls:''}`;
       r.getElementById('aqtitle').textContent = this._title();
-      const badge = r.getElementById('aqbadge'); badge.textContent = level < 0 ? this._t('unavailable') : this._t(LEVELS[lvC]); badge.style.display = c.show_status === false ? 'none' : '';
+      const badge = r.getElementById('aqbadge'); badge.textContent = ap ? (live.length ? `${live.length}/${rows.length}` : this._t('unavailable')) : level < 0 ? this._t('unavailable') : this._t(LEVELS[lvC]); badge.style.display = c.show_status === false ? 'none' : '';
       // anneau : remplissage = niveau (¼ → plein), visage et bouche
-      if (USP.has(c.model)) USP.draw(this, (Array.isArray(c.indicators) ? c.indicators : []).map((id) => [id]), level < 0 && rows.some((x) => x.s && x.s.state === 'unknown') && !rows.some((x) => !x.s || x.s.state === 'unavailable') ? -2 : level);
+      if (ap) r.querySelector("."+ap.cls+"-front").setAttribute("data-"+ap.prefix+"-report",live.length===0?"missing":live.length<rows.length?"partial":"ready");
+      else if (USP.has(c.model)) USP.draw(this, (Array.isArray(c.indicators) ? c.indicators : []).map((id) => [id]), level < 0 && rows.some((x) => x.s && x.s.state === 'unknown') && !rows.some((x) => !x.s || x.s.state === 'unavailable') ? -2 : level);
       else r.getElementById('aqring').setAttribute('stroke-dasharray', `${(level < 0 ? 0 : (lvC + 1) / 4 * 414.7).toFixed(1)} 415`), r.getElementById('aqmouth').setAttribute('d', MOUTH[lvC]);
-      if (!USP.has(c.model)) r.getElementById('aqextra').innerHTML = lvC === 3 ? '<path d="M-26 -22 L-10 -17M26 -22 L10 -17" stroke="#2b2f36" stroke-width="3" stroke-linecap="round"/>' : lvC === 2 ? '<path d="M30 -2 q4 7 0 11 q-4 -4 0 -11Z" fill="#6ab7ff"/>' : '';
-      r.getElementById('aqsub').textContent = level < 0 ? '' : lvC === 0 || !worst ? this._t('all_good') : `${this._t('main')} : ${this._l(worst.k)} ${this._fmt(worst.v, dec(worst.k, worst.v))} ${worst.unit}`;
+      if (!ap && !USP.has(c.model)) r.getElementById('aqextra').innerHTML = lvC === 3 ? '<path d="M-26 -22 L-10 -17M26 -22 L10 -17" stroke="#2b2f36" stroke-width="3" stroke-linecap="round"/>' : lvC === 2 ? '<path d="M30 -2 q4 7 0 11 q-4 -4 0 -11Z" fill="#6ab7ff"/>' : '';
+      r.getElementById('aqsub').textContent = ap ? '' : level < 0 ? '' : lvC === 0 || !worst ? this._t('all_good') : `${this._t('main')} : ${this._l(worst.k)} ${this._fmt(worst.v, dec(worst.k, worst.v))} ${worst.unit}`;
 
       // choix de la mesure du graphique : celle cliquée, sinon la pire, sinon la première
       if (!this._sel || !rows.find((x) => x.k === this._sel) || !this._userSel) this._sel = (worst || rows[0] || {}).k;
@@ -654,12 +1139,12 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
         const el = r.querySelector(`.tile[data-k="${k}"]`), x = rows.find((y) => y.k === k);
         el.classList.toggle('hide', !x);
         if (!x) return;
-        el.style.setProperty('--tc', x.lv < 0 ? '#8a929a' : COL[x.lv]);
+        el.style.setProperty('--tc', x.lv < 0 ? '#8a929a' : ap&&k==='illuminance'&&!this._th(k,x.s)?'#617a8b':COL[x.lv]);
         el.classList.toggle('sel', this._sel === k && c.show_chart !== false);
         const ic = window.applianceIcon ? window.applianceIcon(c, k, METRICS[k].icon) : METRICS[k].icon;
         const ico = el.querySelector('.l ha-icon'); if (ico && ico.getAttribute('icon') !== ic) ico.setAttribute('icon', ic);
         el.querySelector('.l span').textContent = this._l(k);
-        const d = dec(k, x.v), small = document.createElement('small'); small.textContent = isFinite(x.v) ? x.unit : '';
+        const d = this._dec(k, x.v, x.unit), small = document.createElement('small'); small.textContent = isFinite(x.v) ? x.unit : '';
         el.querySelector('.v').replaceChildren(isFinite(x.v) ? this._fmt(x.v, d) : '--', small);
         const sv = el.querySelector('svg'); sv.style.display = c.show_sparklines === false ? 'none' : '';
         if (c.show_sparklines !== false) {
@@ -686,7 +1171,7 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
       if (!x || c.show_chart === false) return;
       const COL = ['var(--aq-c0)', 'var(--aq-c1)', 'var(--aq-c2)', 'var(--aq-c3)'];
       r.getElementById('aqct').textContent = `${this._l(x.k)} · ${this._t('last24')}`;
-      const cv = r.getElementById('aqcv'); cv.textContent = isFinite(x.v) ? `${this._fmt(x.v, dec(x.k, x.v))} ${x.unit}` : ''; box.style.setProperty('--tc', x.lv < 0 ? '#8a929a' : COL[x.lv]);
+      const cv = r.getElementById('aqcv'); cv.textContent = isFinite(x.v) ? `${this._fmt(x.v, this._dec(x.k, x.v, x.unit))} ${x.unit}` : ''; box.style.setProperty('--tc', x.lv < 0 ? '#8a929a' : airthingsProfile(c)&&x.k==='illuminance'&&!this._th(x.k,x.s)?'#617a8b':COL[x.lv]);
       const cc = r.getElementById('aqcc'), pts = this._series(x.id).filter((p) => isFinite(p.v));
       this._lastW = Math.round((this._card && this._card.clientWidth) || 0);
       if (USP.has(c.model)) { const w = cc.clientWidth || 320; box.classList.add('usp-chart'); box.style.setProperty('--uh', `${Math.round(115 * Math.min(1, w / 320))}px`); }
@@ -710,7 +1195,7 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
       }
       // axe du bas : -24 h, -12 h, maintenant
       [[0, '-24 h'], [.5, '-12 h'], [1, this._t('now')]].forEach(([f, lab]) => { g += `<text x="${(L + f * iw).toFixed(1)}" y="${H - 5}" text-anchor="${f === 0 ? 'start' : f === 1 ? 'end' : 'middle'}" font-size="9" fill="var(--secondary-text-color)">${esc(lab)}</text>`; });
-      [lo, hi].forEach((v) => { if (!th) g += `<text x="${L - 4}" y="${(Y(v) + 3).toFixed(1)}" text-anchor="end" font-size="9" fill="var(--secondary-text-color)">${this._fmt(v, hi - lo < 5 ? Math.max(1, dec(x.k, v)) : dec(x.k, v))}</text>`; });
+      [lo, hi].forEach((v) => { if (!th) g += `<text x="${L - 4}" y="${(Y(v) + 3).toFixed(1)}" text-anchor="end" font-size="9" fill="var(--secondary-text-color)">${this._fmt(v, hi - lo < 5 ? Math.max(1, this._dec(x.k, v, x.unit)) : this._dec(x.k, v, x.unit))}</text>`; });
       const path = pts.map((p, i) => `${i ? 'L' : 'M'}${X(p.t).toFixed(1)} ${Y(p.v).toFixed(1)}`).join('');
       const col = x.lv < 0 ? '#8a929a' : COL[x.lv];
       g += `<path d="${path}L${X(pts[pts.length - 1].t).toFixed(1)} ${Y(lo).toFixed(1)}L${X(pts[0].t).toFixed(1)} ${Y(lo).toFixed(1)}Z" fill="${col}" opacity=".16"/><path d="${path}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
@@ -724,7 +1209,7 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
         let best = pts[0]; for (const p of pts) if (Math.abs(p.t - t) < Math.abs(best.t - t)) best = p;
         cur.style.display = ''; cur.setAttribute('transform', `translate(${X(best.t).toFixed(1)} 0)`); cur.querySelector('circle').setAttribute('cy', Y(best.v).toFixed(1));
         const hhmm = window.applianceClock(this._hass, new Date(best.t), this._locale(true));
-        vEl.textContent = `${this._fmt(best.v, dec(x.k, best.v))} ${x.unit} · ${hhmm}`;
+        vEl.textContent = `${this._fmt(best.v, this._dec(x.k, best.v, x.unit))} ${x.unit} · ${hhmm}`;
       };
       const leave = () => { cur.style.display = 'none'; vEl.textContent = base; };
       hit.addEventListener('pointermove', move); hit.addEventListener('pointerdown', move); hit.addEventListener('pointerleave', leave);
@@ -756,7 +1241,7 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
       this._form.schema = [
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
-        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: '', label: tr.model_face }, ...USP.options('unifi_air_quality')] } } },
+        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: '', label: tr.model_face }, ...USP.options('unifi_air_quality'), ...namedOptions()] } } },
         ...(USP.has(this._c.model) ? [{ name: 'indicators', selector: { entity: { multiple: true } } }] : []),
         ...PRIMARY_ED.map((k) => ent(METRICS[k].opt)),
         { type: 'expandable', name: '', title: moreTitle, flatten: true, schema: EXTRA_ED.map((k) => ent(METRICS[k].opt)) },
@@ -772,6 +1257,22 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
         { type: 'grid', name: '', schema: [bool('show_status'), bool('show_sparklines'), bool('show_chart'), bool('animations')] },
       ];
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
+      const ap=nativeProfile(this._c), ink=inkModel(this._c.model,'air');
+      const basic=this._form.schema.filter(f=>['device','name','model','illustration_size','transparent'].includes(f.name));
+      if(ap||ink){
+        basic[0]={name:'device',selector:{device:{multiple:false}}};
+        this._form.schema=[...basic,...(ap?ap.p.metrics:ink.keys).map(k=>ent('entity_'+k)),
+          ...(ap?this._form.schema.filter(f=>['thresholds','labels'].includes(f.name)):[]),
+          ...(ap?[bool('show_status'),bool('show_sparklines'),bool('show_chart')]:[]),bool('animations'),window.applianceLanguageField(T)];
+      }
+      if (Q_AIR[this._c.model]) this._form.schema = [
+        { name:'device',selector:{device:{multiple:false}} }, {name:'name',selector:{text:{}}},
+        { name:'model',selector:{select:{mode:'dropdown',options:[{value:'',label:tr.model_face},...USP.options('unifi_air_quality'),...namedOptions()]}} },
+        ...[Q_AIR[this._c.model].pressure?'entity_pressure':'entity_co2',...(Q_AIR[this._c.model].pm?['entity_pm25','entity_pm10']:[]),'entity_temperature','entity_humidity','entity_battery'].map(ent),
+        {name:'battery_low',selector:{number:{min:1,max:100,step:1,mode:'box',unit_of_measurement:'%'}}}, window.applianceTempField,window.applianceLanguageField(T),
+        {name:'illustration_size',selector:{number:{min:30,max:300,step:5,mode:'slider',unit_of_measurement:'%'}}},
+        {type:'grid',name:'',schema:[bool('animations'),{name:'transparent',selector:{boolean:{}}}]}
+      ];
       this._form.computeLabel = (s) => window.applianceEditorLabel(s.name, this._hass);
     }
   }

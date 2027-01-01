@@ -5708,5 +5708,13 @@
     "p_more": "Visas inte: {n}. De är anslutna med kabel eller har ingen aktiverad spårare i Home Assistant. Spårare kan aktiveras på UniFi-integrationens sida.",
     "p_off": "Inaktiverad i Home Assistant",
     "p_anon": "Namnlös enhet"
+  },
+  "inkbird": {
+    "temperature": "Temperatur",
+    "humidity": "Luftfuktighet",
+    "battery": "Batteri",
+    "pressure": "Tryck",
+    "co2": "CO₂",
+    "probe": "Givare"
   }
 }

@@ -5708,5 +5708,13 @@
     "p_more": "Not listed: {n}. They are connected by cable, or have no enabled tracker in Home Assistant. Trackers can be enabled on the page of the UniFi integration.",
     "p_off": "Disabled in Home Assistant",
     "p_anon": "Unnamed device"
+  },
+  "inkbird": {
+    "temperature": "Temperature",
+    "humidity": "Humidity",
+    "battery": "Battery",
+    "pressure": "Pressure",
+    "co2": "CO₂",
+    "probe": "Probe"
   }
 }
