@@ -3860,16 +3860,24 @@ ok('no page errors',__errors.length===0,__errors.join('; '));
  const mke=(ago,extra={},states=[])=>{const c=card('dishwasher',{power:'sensor.p',estimate:true,...extra},[mk('sensor.p',1900,W),...states]);c.h.callWS=()=>Promise.resolve(hist(ago));c.el.hass={...c.h,states:{...c.h.states}};c.el._update(true);return c;};
  const e1=mke(30), e2=mke(130), e3=mke(30,{remaining:'sensor.r'},[mk('sensor.r',10,{unit_of_measurement:'min'})]);
  const e4=mke(130,{typical_duration:200}), e5=card('dishwasher',{entity:'input_boolean.run',estimate:true,typical_duration:150},[{...mk('input_boolean.run','on'),last_changed:new Date(now-30*60000).toISOString()}]);
- setTimeout(()=>{
+ await new Promise(done=>setTimeout(()=>{
   const all=(c)=>c.sr.getElementById('wrap').textContent.replace(/\s+/g,' ');
-  ok('estimate: remaining from median (120 min) - 30',/≈ 1 h 30/.test(all(e1))&&/Fin estimée à/.test(all(e1)),all(e1));
-  ok('estimate: progress bar',Math.abs(parseFloat(e1.sr.getElementById('barfill').style.width)-25)<1,e1.sr.getElementById('barfill').style.width);
-  ok('estimate: over the median -> almost done',/Bientôt fini/.test(all(e2))&&!/≈/.test(all(e2)),all(e2));
-  ok('estimate: remaining sensor wins',!/≈/.test(all(e3))&&/Fin à/.test(all(e3)),all(e3));
+  // The history timestamp is fixed, but heavy browser sections can delay this callback.
+  // Check the actual elapsed time, then render and verify the exact rounded duration.
+  const dur=min=>{const m=Math.round(min),h=Math.floor(m/60),r=m%60;return m<60?m+' min':h+' h'+(r?' '+String(r).padStart(2,'0'):'');};
+  const shown=text=>{const z=/≈\s*(?:(\d+) h(?: (\d{2}))?|(\d+) min)/.exec(text);return z?(z[3]?Number(z[3]):60*Number(z[1])+Number(z[2]||0)):NaN;};
+  const snapshot=(c)=>{const before=all(c),elapsed=(Date.now()-now)/60000,m=c.el._compute();c.el._render(m);return {m,elapsed,before,text:all(c),bar:parseFloat(c.sr.getElementById('barfill').style.width)};};
+  const verifies=(q,ref,ago)=>q.m.estimated===true&&Math.abs(q.m.remaining-(ref-ago-q.elapsed))<.05&&shown(q.before)>=Math.round(ref-ago-q.elapsed)&&shown(q.before)<=ref-ago&&/Fin estimée à/.test(q.before)&&q.text.includes('≈ '+dur(q.m.remaining))&&/Fin estimée à/.test(q.text);
+  const a=snapshot(e1), b=snapshot(e2), c=snapshot(e3), d=snapshot(e4), e=snapshot(e5);
+  ok('estimate: remaining from median (120 min) - 30',Math.abs(e1.el._refDur-120*60000)<1&&verifies(a,120,30),a.text);
+  ok('estimate: progress bar',Math.abs(a.bar-(30+a.elapsed)/120*100)<1,a.bar);
+  ok('estimate: over the median -> almost done',b.m.soon===true&&/Bientôt fini/.test(b.text)&&!/≈/.test(b.text),b.text);
+  ok('estimate: remaining sensor wins',c.m.remaining===10&&!c.m.estimated&&!/≈/.test(c.text)&&/Fin à/.test(c.text),c.text);
   // #882 : typical_duration remplace la médiane, et marche sans capteur de puissance (départ = dernier changement d'état de l'entité)
-  ok('estimate: typical_duration overrides the history median',/≈ 1 h 10/.test(all(e4))&&!/Bientôt fini/.test(all(e4)),all(e4));
-  ok('estimate: typical_duration without power sensor, start from the entity state',/≈ 2 h/.test(all(e5))&&parseFloat(e5.sr.getElementById('barfill').style.width)>15,all(e5)+e5.sr.getElementById('barfill').style.width);
- },300);}
+  ok('estimate: typical_duration overrides the history median',verifies(d,200,130)&&!/Bientôt fini/.test(d.text),d.text);
+  ok('estimate: typical_duration without power sensor, start from the entity state',verifies(e,150,30)&&Math.abs(e.bar-(30+e.elapsed)/150*100)<1,e.text+e.bar);
+  done();
+ },300));}
 // PlayStation 5: plug decides off / rest / on / gaming, PSN media_player adds the game
 {const ps=(w,ms,extra={})=>card('ps5',{entity:'media_player.ps5',power:'sensor.p',switch:'switch.s',...extra},[mk('sensor.p',w,W),mk('switch.s','on'),mk('media_player.ps5',ms,{media_title:'Astro Bot'})]);
  let c=ps(0.2,'off'); ok('ps5 off',has(c,'st-off'),c.wrap.className);
