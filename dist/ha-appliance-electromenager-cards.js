@@ -4831,6 +4831,145 @@ ${prScreen(583, 650.5, 104, 51, 22.5)}${prKnob(703, 674, 12)}<rect x="693" y="69
 };
 Object.assign(PR_MODELS, { xl: prXl(1), xl2: prXl(2), xl5: prXl(5), xlplus: prXl(1, true), xlplus2: prXl(2, true), xlplus5: prXl(5, true) });
 
+// Original front-on drawings, proportional to official QIDI chassis dimensions.
+// Toolhead, bed, doors and decorative surfaces remain still because Moonraker print state does not report their positions.
+const qdDefs = `<defs>
+ <linearGradient id="ID-qd-metal" x1="0" x2="1"><stop stop-color="#b2b6b9"/><stop offset=".10" stop-color="#e1e3e4"/><stop offset=".35" stop-color="#999da1"/><stop offset=".72" stop-color="#777d81"/><stop offset="1" stop-color="#cfd1d3"/></linearGradient>
+ <linearGradient id="ID-qd-top" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b8bbbf"/><stop offset=".5" stop-color="#777c7f"/><stop offset="1" stop-color="#b8bdc0"/></linearGradient>
+ <linearGradient id="ID-qd-graphite" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="#626568"/><stop offset=".18" stop-color="#3e4143"/><stop offset=".68" stop-color="#303335"/><stop offset="1" stop-color="#171a1c"/></linearGradient>
+ <linearGradient id="ID-qd-dark" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#2e3235"/><stop offset=".35" stop-color="#16191c"/><stop offset="1" stop-color="#101214"/></linearGradient>
+ <linearGradient id="ID-qd-rod" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#5d6369"/><stop offset=".25" stop-color="#d7dadd"/><stop offset=".55" stop-color="#879096"/><stop offset="1" stop-color="#30373d"/></linearGradient>
+ <linearGradient id="ID-qd-glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c4d2d7" stop-opacity=".11"/><stop offset=".42" stop-color="#82909a" stop-opacity=".02"/><stop offset=".55" stop-color="#e0e6e9" stop-opacity=".10"/><stop offset=".58" stop-color="#cbd7dc" stop-opacity=".03"/><stop offset="1" stop-color="#1c2731" stop-opacity=".12"/></linearGradient>
+ <linearGradient id="ID-qd-scr" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#25333e"/><stop offset="1" stop-color="#080e12"/></linearGradient>
+ <pattern id="ID-qd-vent" width="1.4" height="1.4" patternUnits="userSpaceOnUse"><circle cx=".7" cy=".7" r=".37" fill="#0d1011"/><circle cx=".75" cy=".92" r=".37" fill="#aab1b5" opacity=".13"/></pattern>
+ </defs>`;
+const qdScreen = (x,y,w,h,portrait=false) => `<g class="qd-screen">
+ <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.2" fill="#1d2227" stroke="#879095" stroke-width=".6"/>
+ <rect x="${x+.8}" y="${y+.8}" width="${w-1.6}" height="${h-1.6}" rx=".45" fill="url(#ID-qd-scr)" stroke="#0b1014" stroke-width=".6"/>
+ <path d="M${x+1.1} ${y+1.2}H${x+w-1.2}" stroke="#d2d8dc" opacity=".25" stroke-width=".35"/>
+ <text class="qd-lcd" x="${x+w/2}" y="${y+h*(portrait?.46:.48)}" fill="#c3d2dc" font-size="${portrait?2.2:3.3}" font-weight="700" text-anchor="middle">—</text>
+ <rect x="${x+w*.12}" y="${y+h*.68}" width="${w*.76}" height="${Math.max(.6,h*.09)}" rx=".4" fill="#404b53"/>
+ <rect class="qd-screen-progress qd-progress" x="${x+w*.12}" y="${y+h*.68}" width="${w*.76}" height="${Math.max(.6,h*.09)}" rx=".4" fill="#45c987"/>
+ </g>`;
+const qdScrews = (x,y,w,h) => [[x+2,y+3],[x+w-2,y+3],[x+2,y+h-3],[x+w-2,y+h-3]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r=".7" fill="#939a9e" stroke="#101415" stroke-width=".25"/><path d="M${a-.3} ${b}h.6" stroke="#30363a" stroke-width=".22"/>`).join("");
+const qdInterior = (x,y,w,h,kind) => {
+ const q1=kind==="q1", max=kind==="max4", plus=kind==="plus4", xx=x+w*.06,ww=w*.88,
+  ry=y+h*.13, bed=y+h*(max?.82:.78), hx=q1?x+w*.81:x+w*.5, hw=w*(q1?.15:plus?.17:.14), hy=y+h*.035, hh=h*(q1?.18:plus?.17:max?.155:.23);
+ const zRod=(a)=>`<rect x="${a}" y="${ry+5}" width="1.2" height="${h*.77}" rx=".45" fill="url(#ID-qd-rod)"/><path d="M${a+.15} ${ry+6}v${h*.73}" stroke="#222" stroke-width=".4" stroke-dasharray="1 .5"/>`;
+ const vents=(a,b,ww,hh)=>`<rect x="${a}" y="${b}" width="${ww}" height="${hh}" rx=".7" fill="#282c2e" stroke="#121516" stroke-width=".4"/><rect x="${a+.8}" y="${b+.8}" width="${ww-1.6}" height="${hh-1.6}" fill="url(#ID-qd-vent)"/>`;
+ return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx=".8" fill="url(#ID-qd-dark)" stroke="#0a0d0e" stroke-width="1"/>
+ <path d="M${x+3} ${y+3}H${x+w-3}V${y+h-3}H${x+3}Z" fill="#23272a"/>
+ <path d="M${x+2} ${y+h-2}L${x+8} ${y+h*.74}H${x+w-8}L${x+w-2} ${y+h-2}Z" fill="#101314"/>
+ ${q1?`<rect x="${x+w*.33}" y="${y+h*.31}" width="${w*.30}" height="${h*.29}" rx="1" fill="#282c2f" stroke="#3b4043" stroke-width=".65"/>`:plus?`<rect x="${x+5}" y="${y+5}" width="${w-10}" height="${h*.25}" fill="#767b7d" opacity=".56"/>`:`<path d="M${x+w*.33} ${y+h*.13}V${y+h*.38}q0 2 2 2h${w*.34}q2 0 2-2V${y+h*.15}" fill="none" stroke="#4d5358" stroke-width=".8"/>${vents(x+w*.60,y+h*.38,w*.21,h*.30)}${max?vents(x+w*.17,y+h*.50,w*.17,h*.23):""}`}
+ ${zRod(xx)}${zRod(x+w*.94-1.2)}
+ <rect x="${xx}" y="${ry-3}" width="${ww}" height="3.8" rx=".5" fill="url(#ID-qd-rod)"/>
+ <path d="M${xx+1} ${ry-1.2}H${xx+ww-1}" stroke="#252a2f" stroke-width=".6" stroke-dasharray=".8 2"/>
+ <rect x="${xx}" y="${ry+2.3}" width="${ww}" height=".8" fill="#7b8287"/>
+ <rect x="${hx-hw/2}" y="${hy}" width="${hw}" height="${hh}" rx="1" fill="url(#ID-qd-metal)" stroke="#53585b" stroke-width=".5"/>
+ ${q1?`<circle cx="${hx}" cy="${hy+hh*.40}" r="${hw*.32}" fill="#62696d" stroke="#8b9195" stroke-width=".4"/><circle cx="${hx}" cy="${hy+hh*.40}" r="${hw*.23}" fill="#3b4145"/>`:plus?`<text x="${hx}" y="${hy+hh*.37}" font-size="2.5" fill="#414649" font-weight="bold" text-anchor="middle">PLUS4</text><text x="${hx}" y="${hy+hh*.80}" font-size="1.8" fill="#414649" font-weight="bold" text-anchor="middle">QIDI</text>`:`<text x="${hx}" y="${hy+hh*.27}" font-size="2.1" fill="#313537" font-weight="bold" text-anchor="middle">QIDI</text>${Array.from({length:8},(_,i)=>`<rect x="${hx-hw*.28+i*hw*.08}" y="${hy+hh*.55}" width=".42" height="${hh*.28}" rx=".16" fill="#313538"/>`).join("")}`}
+ <path d="M${hx-1.6} ${hy+hh}h3.2l-1.1 2h-1Z" fill="#555b5e" stroke="#2d3336" stroke-width=".4"/>
+ <path d="M${x+w*.10} ${bed}L${x+w*.16} ${bed-4}H${x+w*.84}L${x+w*.90} ${bed}Z" fill="${q1?"#77704d":"#3c4143"}" stroke="#202424" stroke-width=".5"/>
+ <rect x="${x+w*.07}" y="${bed}" width="${w*.86}" height="3.5" rx=".35" fill="url(#ID-qd-metal)" stroke="#575c60" stroke-width=".5"/>
+ ${max?`<rect x="${x+w*.07}" y="${bed+3.5}" width="${w*.86}" height="1.1" fill="#98a9b5"/>`:""}
+ ${qdScrews(x,y,w,h)}`;
+};
+const qdFront = m => {
+ const q1=m.front==="q1",plus=m.front==="plus4",q2=m.front==="q2"||m.front==="q2c",dark=m.front==="q2c",max=m.front==="max4",
+   H=110,W=H*m.w/m.h,x=60-W/2,yt=10,bodyY=yt+(plus||q2?5:0),bodyH=H-(bodyY-yt),bottom=yt+H,
+   left=x+(q1?2:W*.10),right=x+W*(q1?.79:.90),top=bodyY+bodyH*(q1?.07:max?.155:.13),bot=bottom-bodyH*(q1?.15:.10),cw=right-left,ch=bot-top;
+ const shell=q1?`<rect x="${x}" y="${bodyY}" width="${W}" height="${bodyH}" rx="6" fill="url(#ID-qd-graphite)" stroke="#656a6e" stroke-width=".65"/>
+ <path d="M${x+.6} ${bottom-12}Q${x+2} ${bottom-1} ${x+7} ${bottom}H${x+W-7}Q${x+W-2} ${bottom-1} ${x+W-.6} ${bottom-12}Z" fill="#202426"/>
+ <path d="M${x+W*.20} ${bottom-2}q2 -7 7 -7H${x+W*.80-7}q7 0 7 7" fill="#151819" stroke="#33383b" stroke-width="1.1"/>
+ <rect x="${right+.8}" y="${bodyY+3}" width="${x+W-right-3}" height="${bodyH-20}" rx="4" fill="#272b2e" stroke="#4f5355" stroke-width=".5"/>
+ <rect x="${left}" y="${top}" width="${cw}" height="${ch}" rx="5.4" fill="#1a1e21" stroke="#aeb5b7" stroke-width=".7"/> `:`<rect x="${x}" y="${bodyY}" width="${W}" height="${bodyH}" rx=".5" fill="url(#ID-qd-${dark?"graphite":"metal"})" stroke="${dark?"#5b5e60":"#aaaeb0"}" stroke-width=".7"/>
+ <path d="M${x} ${bodyY}H${x+W}L${right} ${top}H${left}Z" fill="url(#ID-qd-${dark?"graphite":"top"})"/>
+ <path d="M${x} ${bottom}H${x+W}L${right} ${bot}H${left}Z" fill="${dark?"#333638":"#6f767a"}"/>
+ <path d="M${x} ${bodyY}L${left} ${top}V${bot}L${x} ${bottom}Z" fill="${dark?"#45494b":"#d1d4d6"}" opacity=".62"/>
+ <path d="M${x+W} ${bodyY}L${right} ${top}V${bot}L${x+W} ${bottom}Z" fill="${dark?"#303537":"#9ca2a6"}" opacity=".60"/>
+ <path d="M${x+.65} ${bodyY+1}H${x+W-.65}" stroke="${dark?"#6d7275":"#eceff0"}" stroke-width=".65"/>
+ <rect x="${left}" y="${top}" width="${cw}" height="${ch}" rx=".8" fill="#111516" stroke="#222728" stroke-width="2"/> `;
+ const body=qdInterior(left+1.7,top+1.9,cw-3.4,ch-3.8,m.front);
+ const feet=q1||plus?`<rect x="${x+W*.10}" y="${bottom}" width="5" height="1.5" rx=".5" fill="#171b1d"/><rect x="${x+W*.86}" y="${bottom}" width="5" height="1.5" rx=".5" fill="#171b1d"/>`:"";
+ const glass=`<rect x="${left+.2}" y="${top+.2}" width="${cw-.4}" height="${ch-.4}" rx="${q1?4.8:1}" fill="url(#ID-qd-glass)" stroke="#adb6ba" stroke-opacity=".32" stroke-width=".6"/>
+ ${q1?`<path d="M${left+2} ${top+1}H${right-5}L${right-13} ${top+12}H${left+2}Z" fill="#b8c1c4" opacity=".20"/><path d="M${right-.5} ${top+2}L${right-7} ${top+14}L${right-1} ${bot-3}Z" fill="#c4d0d5" opacity=".11"/>`:""}
+ ${[.20,.80].map(p=>`<rect x="${left-1.2}" y="${top+ch*p-3}" width="${q1?1.9:1.4}" height="6" rx=".3" fill="url(#ID-qd-rod)" stroke="#343b3f" stroke-width=".3"/>`).join("")}
+ ${q2?`<path d="M${right-4} ${top+ch*.47}l3 1.8v3.6l-3 1.8-3-1.8v-3.6z" fill="#343b40" stroke="#99a1a6" stroke-width=".65"/>`:`<rect x="${right-2.7}" y="${top+ch*.36}" width="1.5" height="${ch*.19}" rx=".55" fill="#92989a" stroke="#34383b" stroke-width=".25"/>`}`;
+ const screen=q1?qdScreen(right+3.2,bodyY+bodyH*.23,x+W-right-7,bodyH*.23,true):max?qdScreen(x+W*.15,bodyY+1.1,W*.24,bodyH*.136):qdScreen(60-W*.14,yt-1,W*.28,bodyH*.15);
+ const brand=q1?`<text x="${right+(x+W-right)/2}" y="${bodyY+bodyH*.11}" font-size="2.0" text-anchor="middle" font-weight="bold" fill="#bfc6c9">QIDI TECH</text><text x="${right+(x+W-right)/2}" y="${bodyY+bodyH*.17}" font-size="4.1" text-anchor="middle" font-weight="bold" fill="#d7dcdf">Q1 Pro</text>`:max?`<text x="${x+W*.74}" y="${bodyY+bodyH*.09}" font-size="3.8" text-anchor="middle" font-weight="bold" fill="#222628">QIDI MAX4</text>`:`<text x="${q2?60:right-cw*.16}" y="${bot-ch*.035-1}" font-size="${q2?3.8:2.8}" text-anchor="middle" font-weight="bold" fill="${q2?"#d4d8d9":"#72787a"}">QIDI ${q2?(dark?"Q2C":"Q2"):"PLUS4"}</text>`;
+ return qdDefs+`<g class="qd-front" data-model="${m.front}" data-finish="${m.finish}" data-width="${m.w}" data-height="${m.h}">
+ <ellipse cx="60" cy="${bottom+2}" rx="${W*.50}" ry="2" fill="#000" opacity=".25"/>
+ <g class="qd-shell">${feet}${shell}${body}${glass}${screen}${brand}</g>
+ <g class="qd-telemetry" aria-hidden="true"><rect x="28" y="126" width="64" height="10" rx="3" fill="#202932" stroke="#535f68" stroke-width=".5"/>
+ <rect x="31" y="130" width="36" height="2.7" rx="1.3" fill="#515b64"/>
+ <rect class="qd-progress" x="31" y="130" width="36" height="2.7" rx="1.3" fill="#50cba0"/>
+ <text class="qd-progress-value" x="79" y="133" font-size="5.3" text-anchor="middle" font-weight="600" fill="#dce7ef">—</text>
+ </g></g>`;
+};
+const QIDI_PREV=SVG.printer_3d;
+SVG.printer_3d=c=>qidiModel(c?.model)?qdFront(qidiModel(c.model)):QIDI_PREV(c);
+
+// Original illustrated front elevation. Geometry follows the OEM and reference-build photos.
+// No depicted machine motion: Moonraker print_stats does not carry live axis coordinates.
+const svvDefs = `<defs>
+<linearGradient id="ID-svv-silver"><stop stop-color="#6d747b"/><stop offset=".17" stop-color="#d1d4d8"/><stop offset=".37" stop-color="#929aa3"/><stop offset=".77" stop-color="#c9ccd1"/><stop offset="1" stop-color="#656c75"/></linearGradient>
+<linearGradient id="ID-svv-black" x2="0" y2="1"><stop stop-color="#51565c"/><stop offset=".35" stop-color="#20252b"/><stop offset="1" stop-color="#101419"/></linearGradient>
+<linearGradient id="ID-svv-bed" x2="0" y2="1"><stop stop-color="#55595c"/><stop offset=".15" stop-color="#282d33"/><stop offset=".85" stop-color="#161a20"/><stop offset="1" stop-color="#484e55"/></linearGradient>
+<linearGradient id="ID-svv-blue" x2="1" y2="1"><stop stop-color="#91dced"/><stop offset=".4" stop-color="#45a8d2"/><stop offset="1" stop-color="#1d607d"/></linearGradient>
+<linearGradient id="ID-svv-red" x2="1" y2="1"><stop stop-color="#fc7770"/><stop offset=".45" stop-color="#b52d2b"/><stop offset="1" stop-color="#651b1c"/></linearGradient>
+<linearGradient id="ID-svv-glass" x2="1" y2="1"><stop stop-color="#d0e2ee" stop-opacity=".17"/><stop offset=".36" stop-color="#93a5b4" stop-opacity=".025"/><stop offset=".48" stop-color="#c1d4dd" stop-opacity=".15"/><stop offset=".51" stop-color="#b3ccd8" stop-opacity=".045"/><stop offset="1" stop-color="#637080" stop-opacity=".14"/></linearGradient>
+<linearGradient id="ID-svv-darkpanel" x2="1" y2="1"><stop stop-color="#333840"/><stop offset=".7" stop-color="#151b21"/><stop offset="1" stop-color="#20252a"/></linearGradient>
+<pattern id="ID-svv-mesh" width="2" height="2" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".54" fill="#070a0e"/></pattern>
+</defs>`;
+const svvRect=(x,y,w,h,mat,rx=.7)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="url(#ID-svv-${mat})" stroke="#11161a" stroke-width=".4"/>`;
+const svvRail=(x,y,w,h,silver)=>svvRect(x,y,w,h,silver?"silver":"black",.25)+`<path d="M${x+w*.47} ${y+1}v${h-2}" stroke="#151a20" stroke-width=".48"/><path d="M${x+w*.60} ${y+1}v${h-2}" stroke="#eee" stroke-opacity=".23" stroke-width=".27"/>`;
+const svvBeam=(x,y,w,h,silver)=>svvRect(x,y,w,h,silver?"silver":"black",.25)+`<path d="M${x+1} ${y+h*.47}H${x+w-1}" stroke="#14191f" stroke-width=".5"/><path d="M${x+1} ${y+h*.7}H${x+w-1}" stroke="#eee" stroke-opacity=".22" stroke-width=".3"/>`;
+const svvScrew=(x,y)=>`<circle cx="${x}" cy="${y}" r=".67" fill="#b0b8bc" stroke="#171c22" stroke-width=".23"/><path d="M${x-.31} ${y}h.62" stroke="#323940" stroke-width=".2"/>`;
+const svvScreen=(x,y,w,h,red=false)=>`<g class="svv-screen">${svvRect(x,y,w,h,red?"red":"black",1)}<rect x="${x+1.2}" y="${y+1.3}" width="${w-2.4}" height="${h-2.6}" rx=".6" fill="#0b1219" stroke="#75818a" stroke-width=".3"/><text class="svv-lcd" x="${x+w/2}" y="${y+h*.53}" font-size="${Math.min(3.1,w*.15)}" fill="#c2d5e1" font-weight="bold" text-anchor="middle">—</text><rect x="${x+w*.16}" y="${y+h*.68}" width="${w*.68}" height=".9" rx=".44" fill="#39444e"/><rect class="svv-progress" x="${x+w*.16}" y="${y+h*.68}" width="${w*.68}" height=".9" rx=".44" fill="#5ac99e"/></g>`;
+const svvHead=(x,y,w,h,voron,small)=>`<g>${svvRect(x-w/2,y,w,h,voron?"red":"black",1.2)}
+${voron?`<path d="M${x-w*.41} ${y+1}h${w*.26}v${h*.72}l-${w*.18} 2Z M${x+w*.15} ${y+1}h${w*.26}v${h*.72}l-${w*.17} 2Z" fill="#ec4c45" opacity=".65"/>`:`<rect x="${x-w*.37}" y="${y+1}" width="${w*.74}" height="${h*.70}" rx="1.2" fill="url(#ID-svv-blue)"/>`}
+<circle cx="${x}" cy="${y+h*.36}" r="${w*.27}" fill="#151b20" stroke="#67737e" stroke-width=".4"/>
+${Array.from({length:5},(_,i)=>`<path d="M${x} ${y+h*.36}q-${w*.15} -${w*.13} 0 -${w*.21}" transform="rotate(${i*72} ${x} ${y+h*.36})" stroke="#7d8790" stroke-width=".7" fill="none"/>`).join("")}
+<circle cx="${x}" cy="${y+h*.36}" r="1" fill="#515b61"/>
+${voron&&!small?`<circle cx="${x}" cy="${y+h*.75}" r="${w*.19}" fill="#15191d" stroke="#332f30" stroke-width=".7"/>`:""}
+<path d="M${x-1.7} ${y+h}h3.4l-1.1 2h-1.2Z" fill="#888b8c"/></g>`;
+const svvFront=m=>{
+ const f=m.front,ace=f==="ace"||f==="plus",plus=f==="plus",v=f.startsWith("v"),small=f==="v0",vt=f==="vt",max=f.startsWith("max"),glass=v||f.endsWith("glass"),
+ H=ace?100:small?104:108,W=ace?(plus?83:76):Math.min(106,H*m.w/m.h),x=60-W/2,y=ace?18:10,b=y+H,frame=ace?4.6:small?3.8:max?6:5,base=ace?12:small?13:max?13:v?15:12,top=v&&small?y+14:y,bot=b-base,
+ l=x+frame,r=x+W-frame,iw=r-l,gy=ace?top+(plus?24:29):v?(small?top+12:vt?top+22:bot-38):max?bot-23:top+37,
+ headX=ace?60:v?60:60+W*.20,headW=ace?13:small?12:max?12:14,bedY=ace?bot-4:vt?top+43:small?bot-19:bot-6,
+ screenW=ace?18:small?16:max?22:v?18:20,screenX=ace?Math.min(102-screenW/2,x+W+screenW*.28):60,
+ silver=!ace&&!v,accent=v?"red":"blue";
+ const baseBody=svvRect(x,bot,W,base,"black",ace?1.4:.6)
+  +(ace?`<path d="M${x+1} ${bot+1}L${x+W-1} ${bot+1}l-4 4H${x+5}Z" fill="#4b5158"/><circle cx="60" cy="${bot+7}" r="4.1" fill="url(#ID-svv-blue)" stroke="#111a20" stroke-width=".6"/><path d="M58 ${bot+7}l2 -2 2 2 -2 2Z" fill="#235e72"/>`:max?`<rect x="${x+2}" y="${bot+1}" width="${W-4}" height="${base-2}" fill="url(#ID-svv-silver)" opacity=".65"/>`:`${Array.from({length:Math.floor(W/8)},(_,i)=>`<path d="M${x+2+i*8} ${bot+2}l6 ${base-4}m0 -${base-4}l-6 ${base-4}" stroke="${v?"#692e2f":"#696f76"}" stroke-width="1.05"/>`).join("")}`);
+ const voronSkirt=v?`<rect x="${x+1}" y="${bot+1}" width="${W-2}" height="${base-2}" rx="1" fill="#1b2025"/>${Array.from({length:Math.floor(W/6)},(_,i)=>`<path d="M${x+3+i*6} ${bot+3}l2.2 -1.3 2.2 1.3v3l-2.2 1.3-2.2 -1.3Z" fill="#0b0e11" stroke="#704342" stroke-width=".42"/>`).join("")}<rect x="${x+3}" y="${b-2}" width="5" height="1" rx=".5" fill="#8d3130"/><rect x="${x+W-8}" y="${b-2}" width="5" height="1" rx=".5" fill="#8d3130"/>`:"";
+ const bed=`<path d="M${l+2} ${bedY}l5 -4H${r-7}l5 4Z" fill="${v?"#8d774d":"#4d5153"}" stroke="#6c7071" stroke-width=".45"/>${svvRect(l+2,bedY,iw-4,2.4,"bed",.3)}`;
+ const interior=glass?`<rect x="${l}" y="${top+frame}" width="${iw}" height="${bot-top-frame}" fill="url(#ID-svv-darkpanel)"/>`:"";
+ const rear=ace?"":`<g opacity=".78">${svvRail(l+7,top+frame+2,1.75,bot-top-frame-3,silver)}${svvRail(r-8.75,top+frame+2,1.75,bot-top-frame-3,silver)}${svvBeam(l+7,top+frame+2,iw-14,2.8,silver)}</g>`;
+ const support=ace?`${svvRail(l+2,top+frame,1.75,bot-top-frame,true)}${svvRail(r-3.75,top+frame,1.75,bot-top-frame,true)}${svvRect(r-11,top+35,8,bot-top-38,"black",.5)}`:vt||small?`<rect x="59.35" y="${top+frame+10}" width="1.3" height="${bot-top-frame-12}" fill="url(#ID-svv-silver)"/>`:"";
+ const beam=svvBeam(l,gy,iw,4.3,false)+`<path d="M${l+1} ${gy+3.4}H${r-1}" stroke="#92999e" stroke-width=".5" stroke-dasharray=".5 1.2"/>`
+  +svvRect(l-1,gy-2,6,8,accent,.7)+svvRect(r-5,gy-2,6,8,accent,.7)
+  +svvHead(headX,gy-3,headW,13,v,small)+`<path d="M${headX} ${gy-3}Q${headX+9} ${gy-17} ${r-8} ${gy-12}L${r-3} ${top+frame+3}" stroke="#171b21" stroke-width="1.1" fill="none"/>`;
+ const glassPane=glass?`<rect x="${l+.4}" y="${top+frame+.6}" width="${iw-.8}" height="${bot-top-frame-1.2}" fill="url(#ID-svv-glass)" stroke="#9faeb8" stroke-width=".46" stroke-opacity=".52"/>
+ ${small?`<rect x="${r-4}" y="${top+35}" width="1.8" height="8" rx=".7" fill="#7d8589"/>`:`<path d="M60 ${top+frame+1}V${bot-1}" stroke="#8595a0" stroke-opacity=".6" stroke-width=".5"/><rect x="57.8" y="${top+(bot-top)*.53}" width="1" height="6" rx=".5" fill="#a2abb1"/><rect x="61.3" y="${top+(bot-top)*.53}" width="1" height="6" rx=".5" fill="#a2abb1"/>`}
+ ${[[l+.1,top+frame+4],[l+.1,bot-5],[r-1.4,top+frame+4],[r-1.4,bot-5]].map(([a,b])=>`<rect x="${a}" y="${b}" width="1.3" height="4.2" rx=".3" fill="#9299a0" opacity=".7"/>`).join("")}
+ <path d="M${l+2} ${top+frame+2}l12 0 -12 19Z" fill="#c0d2db" opacity=".12"/>`:"";
+ const aceHolder=ace?`<path d="M61 ${top}l3 -8 8 -5" stroke="#232a31" stroke-width="2.4" fill="none"/><circle cx="72" cy="${top-13}" r="2" fill="#313943" stroke="#77818a" stroke-width=".6"/>`:"";
+ const outer=aceHolder+svvRail(x,top,frame,bot-top,silver)+svvRail(r,top,frame,bot-top,silver)+svvBeam(x,top,W,frame,silver)
+  +(small?`<rect x="${x}" y="${y}" width="${W}" height="14" rx="1" fill="url(#ID-svv-darkpanel)" stroke="#474e54" stroke-width=".8"/>${svvBeam(x,y,W,frame,false)}${svvRail(x,y,frame,14,false)}${svvRail(r,y,frame,14,false)}`:"")
+  +(ace?`${svvRect(x-1,top-1,8,3,"blue")}${svvRect(r-2,top-1,8,3,"blue")}`:"")
+  +svvScrew(x+frame/2,top+frame/2)+svvScrew(r+frame/2,top+frame/2);
+ const brace=max?`<path d="M${l} ${top+frame}l9 0 -9 9Z M${r} ${top+frame}l-9 0 9 9Z M${l} ${bot}l9 0 -9 -9Z M${r} ${bot}l-9 0 9 -9Z" fill="url(#ID-svv-silver)" stroke="#525962" stroke-width=".4"/>`:"";
+ const label=v?(small?"VORON 0.2":vt?"VORON TRIDENT":"VORON 2.4"):ace?"SOVOL":max?"SOVOL SV08 MAX":"SOVOL SV08";
+ return svvDefs+`<g class="svv-front" data-model="${f}" data-finish="${m.finish}" data-width="${m.w}" data-height="${m.h}"><ellipse cx="60" cy="${b+2}" rx="${W*.51}" ry="1.8" fill="#000" opacity=".25"/>
+ <g class="svv-shell">${interior}${rear}${support}${bed}${beam}${outer}${brace}${glassPane}${baseBody}${voronSkirt}
+ <rect x="${x+2}" y="${b}" width="5" height="1.7" rx=".4" fill="#14191f"/><rect x="${x+W-7}" y="${b}" width="5" height="1.7" rx=".4" fill="#14191f"/>
+ <text x="60" y="${top+frame*.72}" font-size="${ace?3.3:2.8}" fill="${silver?"#2d353a":"#c1c8cc"}" font-weight="bold" text-anchor="middle">${label}</text>
+ ${svvScreen(screenX-screenW/2,ace?bot+1:bot+2,screenW,ace?9:base-3,small)}
+ </g><g class="svv-telemetry" aria-hidden="true"><rect x="28" y="126" width="64" height="10" rx="3" fill="#202932" stroke="#535f68" stroke-width=".5"/><rect x="31" y="130" width="36" height="2.7" rx="1.3" fill="#515b64"/><rect class="svv-progress" x="31" y="130" width="36" height="2.7" rx="1.3" fill="#50cba0"/><text class="svv-progress-value" x="79" y="133" font-size="5.3" text-anchor="middle" font-weight="600" fill="#dce7ef">—</text></g></g>`;
+};
+const SVV_PREV=SVG.printer_3d;
+SVG.printer_3d=c=>svvModel(c?.model)?svvFront(svvModel(c.model)):SVV_PREV(c);
+
 /* Round marks in the corners, for the options that a drawing has no place for. Every printer model gets them, photos included, and only when one of these options is set.
    The stage mark: one symbol per kind of stage (see P3_STAGE in kinds/printer_3d.js), drawn 16 wide around 0, 0 */
 const PD_ICON = {
@@ -4865,6 +5004,55 @@ const pdMarks = (c, drawn) => {
 };
 const P3D_BEFORE_MARKS = SVG.printer_3d;
 SVG.printer_3d = (c) => { const d = P3D_BEFORE_MARKS(c); return d + pdMarks(c, d); };
+
+/* Verified manufacturer front elevations. Status strip is card telemetry, never
+   a reproduction of the physical LCD. Nothing moving is inferred from a job. */
+const P3_VERIFIED = Object.freeze({
+  anycubic_kobra2pro_svg:{label:"Anycubic Kobra 2 Pro",body:"k2",w:95,h:108,finish:"black-blue-red"},
+  anycubic_kobra2max_svg:{label:"Anycubic Kobra 2 Max",body:"k2max",w:104,h:111,finish:"black-blue-red"},
+  anycubic_kobra3_svg:{label:"Anycubic Kobra 3",body:"k3",w:102,h:108,finish:"silver-black-orange"},
+  anycubic_kobra3v2_svg:{label:"Anycubic Kobra 3 V2",body:"k3v2",w:102,h:108,finish:"silver-black-orange"},
+  anycubic_kobra3max_svg:{label:"Anycubic Kobra 3 Max",body:"k3max",w:112,h:111,finish:"silver-black-orange"},
+  anycubic_kobras1_svg:{label:"Anycubic Kobra S1",body:"s1",w:86,h:105,finish:"black-silver"},
+  anycubic_kobras1max_svg:{label:"Anycubic Kobra S1 Max",body:"s1max",w:102,h:109,finish:"black-silver"},
+  neptune4max_svg:{label:"Elegoo Neptune 4 Max",body:"n4max",w:104,h:110,finish:"charcoal-blue"},
+});
+const p3VerifiedModel = c => c && Object.hasOwn(P3_VERIFIED,c.model) ? P3_VERIFIED[c.model] : null;
+const pvRect = (x,y,w,h,fill,r=1,stroke="#22262a") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width=".55"/>`;
+const p3VerifiedArt = c => {
+  const m=p3VerifiedModel(c); if(!m)return null;
+  const left=(120-m.w)/2, top=119-m.h, scaleX=m.w/100, scaleY=m.h/110;
+  const r=pvRect, black="#282c31", dark="#14191d", silver="#b5bcc1", glass="#26323c";
+  const screen=(x,y,w,h)=>r(x,y,w,h,dark,1.5)+r(x+1.7,y+1.7,w-3.4,h-3.4,"#45525a",.8);
+  let body="";
+  if(m.body.startsWith("s1")){
+    const max=m.body==="s1max";
+    body=r(1,4,98,105,"#343a40",3)+r(4,7,92,17,max?"#8a9095":"#252a30",1)
+      +r(6,25,88,68,silver,2)+r(8,27,84,64,glass,2)+r(14,29,72,58,"#172027",1)
+      +r(20,34,58,4,"#52575b",1)+r(44,34,13,15,black,1)+r(23,81,56,3,"#54595c",.5)
+      +r(6,95,88,11,black,1)+r(85,39,3,max?28:30,"#b0b6bb",1)
+      +r(10,107,13,3,dark)+r(78,107,13,3,dark)
+      +(max?screen(74,9,20,12):r(73,0,24,12,black,1)+screen(75,1,20,10));
+  }else{
+    const k3=m.body.startsWith("k3"), neptune=m.body==="n4max", large=m.body.endsWith("max"), rail=k3?silver:neptune?"#586571":"#2c3034";
+    const upr=large?8:7, baseY=91, crossY=41, headX=m.body==="k3v2"?43:45;
+    body=r(4,baseY,91,15,black,2)+r(5,106,14,4,dark)+r(79,106,14,4,dark)
+      +r(9,7,upr,86,rail)+r(83,7,upr,86,rail)+r(9,7,82,7,rail)
+      +r(11,9,78,1,k3?"#b7bec1":neptune?"#a7c3d4":"#137db5",.3)
+      +r(14,crossY,72,7,k3?"#aeb7bd":"#353d44")
+      +r(13,84,70,4,large?"#515961":"#4c5156",.6)+r(20,88,56,4,dark,.7)
+      +r(headX,crossY-4,14,17,k3?dark:"#25303a",2)+r(headX+2,crossY-2,10,10,k3?"#363c41":"#32546d",1)
+      +r(headX+4,crossY+13,6,2,"#b7a181",.5)
+      +`<path d="M${k3?12:headX+7} ${k3?42:37} C12 13 36 16 ${headX+7} 37" fill="none" stroke="${k3?"#e98938":"#24282b"}" stroke-width="1.4"/>`
+      +screen(84,91,15,12);
+    if(neptune) body+=r(20,50,59,8,"#39434a",1)+r(43,0,14,5,black)+r(47,5,6,3,black)+r(11,16,2,13,"#a7c3d4",.3);
+    if(!k3&&!neptune)body+=r(26,99,15,2,"#b43132",.5)+r(62,99,15,2,"#b43132",.5)+r(46,98,7,4,"#a62d32",1);
+    if(k3)body+=r(16,94,50,5,"#202629",1)+`<text x="50" y="12" text-anchor="middle" fill="#313a42" font-size="2.2" font-family="sans-serif">${m.body==="k3v2"?"ANYCUBIC KOBRA 3 V2":""}</text>`;
+  }
+  return `<g data-model="${m.label}" data-view="front" data-finish="${m.finish}"><g transform="translate(${left} ${top}) scale(${scaleX} ${scaleY})">${body}</g><g class="p3v-job" data-job="unavailable"><circle class="p3v-dot" cx="14" cy="127" r="3"/><rect class="p3v-track" x="21" y="125" width="85" height="4" rx="2"/><rect class="p3v-fill" x="21" y="125" width="0" height="4" rx="2"/></g></g>`;
+};
+const P3_BEFORE_VERIFIED=SVG.printer_3d;
+SVG.printer_3d=c=>p3VerifiedArt(c)||P3_BEFORE_VERIFIED(c);
 
 /* Epson EcoTank ET-2850 (#1081), option model: epson_et2850 : photo détourée + calques animés (voir style/printer.css) :
    feuille imprimée qui sort sur le plateau, écran, anneau du bouton marche, trait du scanner, niveau des quatre réservoirs.
@@ -7522,7 +7710,15 @@ const deviceFill = (rules, cfg, hass) => {
   }
   return { cfg: out, reg, dev: hass.devices, miss: all.concat(kids).map((e) => e.entity_id).filter((i) => !S[i]) };
 };
-const deviceRules = (kind) => {
+const deviceRules = (kind,c) => {
+  if(kind==="printer_3d" && p3MoonModel(c?.model)) return dvIds(c).length===1?p3MoonRules:{};
+  if(kind==="printer_3d"&&p3VerifiedModel(c)) return dvIds(c).length>1?{}:{
+    entity:"sensor:current_print_state|print_state|print_status|printer_status|job_state;anycubic.sensor:status;anycubic_cloud.sensor:status",
+    progress:"sensor:print_progress|job_progress|progress",
+    temperature:"sensor:nozzle_temperature|nozzle_temp|extruder_temperature|curr_nozzle_temp!target|max|min|setpoint|desired",
+    bed_temperature:"sensor:bed_temperature|bed_temp|heatbed_temperature|curr_hotbed_temp!target|max|min|setpoint|desired",
+    online:"binary_sensor:online|connected",print_error:"binary_sensor:print_error",camera:"camera:printer_camera"
+  };
   const own = DV_KINDS[kind] || {};
   return { ...Object.fromEntries(DEF[kind].fields.filter((f) => DV_COMMON[f]).map((f) => [f, DV_COMMON[f]])), ...own };
 };
@@ -7610,9 +7806,9 @@ const dvContext = (rules, cfg, hass) => {
   const ctx = { fields: [] };
   let r, key, from;
   const found = () => {
-    const ids = dvIds(cfg()), k = ids.join(), h = hass();
+    const ids = dvIds(cfg()), activeRules = rules(), k = ids.join()+"|"+JSON.stringify(activeRules), h = hass();
     if (!r || k !== key || deviceStale(r, h)) {
-      key = k; r = deviceFill(rules(), { device: ids }, h);
+      key = k; r = deviceFill(activeRules, { device: ids }, h);
       from = r.reg && new Set(Object.values(r.reg).filter((e) => e && ids.includes(e.device_id)).map((e) => e.platform));
     }
     return r.cfg;
@@ -7659,9 +7855,16 @@ const dvContext = (rules, cfg, hass) => {
 const deviceForm = (form, rules) => {
   if (!rules || !form || !Array.isArray(form.schema) || !form.schema.some((x) => x.name === "device")) return form;
   const base = form.schema, assert = form.assertConfig;
-  let cfg, el, laid;
-  const ctx = dvContext(() => rules, () => cfg, () => (el && el.hass) || dvPage());
-  const schemaFor = (c, e) => { cfg = c; if (e) el = e; return dvIds(c).length ? (laid ??= dvLayout(base, rules, ctx))() : base; };
+  let cfg, el, laid, ruleKey;
+  const current = () => typeof rules === "function" ? rules(cfg) : rules;
+  const ctx = dvContext(current, () => cfg, () => (el && el.hass) || dvPage());
+  const schemaFor = (c, e) => {
+    cfg = c; if (e) el = e;
+    if (!dvIds(c).length) return base;
+    const r = current(), key = typeof rules === "function" ? JSON.stringify(r) : null;
+    if (!laid || key !== ruleKey) { ruleKey = key; laid = dvLayout(base, r, ctx); }
+    return laid();
+  };
   return { ...form, schemaFor, computeHelper: ctx.helper(form.computeHelper),
     assertConfig(c) { if (assert) assert.call(this, c); if (this) this.schema = schemaFor(c, this); } };
 };
@@ -7795,8 +7998,8 @@ class ApplianceCardBase extends HTMLElement {
     }
     this._clearConfirmation();
     this._cfgIn = { ...config };
-    this._dv = deviceFill(deviceRules(this.constructor.kind), this._cfgIn, this._hass || dvPage());
-    this._config = autonotifyFill(this.constructor.kind, this._dv.cfg, this._hass, this._cfgIn);
+    this._dv = deviceFill(deviceRules(this.constructor.kind,this._cfgIn), this._cfgIn, this._hass || dvPage());
+    this._config = p3NativeConfig(this.constructor.kind, autonotifyFill(this.constructor.kind, this._dv.cfg, this._hass, this._cfgIn));
     this._anSig = this._hass && this._hass.entities; this._anDev = this._hass && this._hass.devices;
     // options des lectures d'historique changées : on oublie ce qui a été lu (dernier cycle, durée de référence, période, durée d'utilisation)
     // et les lectures encore en cours pour l'ancienne config sont ignorées (jeton _fetchTok)
@@ -7826,8 +8029,8 @@ class ApplianceCardBase extends HTMLElement {
     const stale = deviceStale(this._dv, hass);
     if (this._cfgIn && hass && (stale || hass.entities !== this._anSig || hass.devices !== this._anDev)) {
       this._anSig = hass.entities; this._anDev = hass.devices;
-      if (stale) this._dv = deviceFill(deviceRules(this._kind), this._cfgIn, hass);
-      const nc = autonotifyFill(this._kind, this._dv.cfg, hass, this._cfgIn);
+      if (stale) this._dv = deviceFill(deviceRules(this._kind,this._cfgIn), this._cfgIn, hass);
+      const nc = p3NativeConfig(this._kind, autonotifyFill(this._kind, this._dv.cfg, hass, this._cfgIn));
       if (nc.entity !== this._config.entity || nc.unload_entity !== this._config.unload_entity || (stale && JSON.stringify(nc) !== JSON.stringify(this._config))) { this.setConfig(this._cfgIn); return; }
     }
     if (this._config) this._update(false);
@@ -8048,6 +8251,7 @@ class ApplianceCardBase extends HTMLElement {
     const type = typeof a === "string" ? a : a.action;
     const dflt = c.entity || c.power || c.switch || c.temperature || (Array.isArray(c.outlets) && c.outlets[0]);
     if (!type || type === "none") return;
+    if(this._kind==="printer_3d" && p3NativeModel(c) && !["more-info","navigate","url"].includes(type))return;
     if (type === "more-info") { const e = a.entity || dflt; if (e) this._moreInfo(e); return; }
     if (type === "toggle" && this._sw) { this._toggleSw(); return; }
     this.dispatchEvent(new CustomEvent("hass-action", { detail: { config: { entity: dflt, tap_action: typeof a === "string" ? { action: a } : a }, action: "tap" }, bubbles: true, composed: true }));
@@ -8773,6 +8977,7 @@ ApplianceCardBase.prototype._compute = function () {
     lampE: S(c.lamp_hours), picMode: S(c.picture_mode), tank: S(c.tank_full), fanSpeed: S(c.fan_speed), targetHum: S(c.target_humidity), cleanW: S(c.clean_water), dirtyW: S(c.dirty_water), pm25: S(c.pm25), filterE: S(c.filter),
     status: "idle", phase: null, alerts: [],
   };
+  if (kind === "printer_3d" && p3MoonModel(c.model)) return p3MoonCompute(c, m, S);
   if (main && ["water_heater", "climate"].includes(domainOf(c.entity))) {
     if (!m.temp && main.attributes.current_temperature != null) m.tempVal = main.attributes.current_temperature;
     if (!m.target && main.attributes.temperature != null) m.targetVal = main.attributes.temperature;
@@ -8827,6 +9032,7 @@ ApplianceCardBase.prototype._compute = function () {
     if (t.length) m.tempVal = Math.max(...t);
   }
 
+  if(kind === "printer_3d" && p3VerifiedModel(c)) return p3VerifiedState(hass,c,m);
   const ref = main || sw;
   const mainIds = ["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1", "zone_2", "zone_3", "zone_4", "zone_5", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5"].map((k) => c[k]).filter(Boolean)
     .concat(kind === "air_fryer" ? basketList(c).map((b) => b.entity) : [])
@@ -9675,6 +9881,7 @@ ApplianceCardBase.prototype._lcdText = function (m) {
     return m.watts >= 1000 ? `${(m.watts / 1000).toFixed(m.watts >= 10000 ? 0 : 1)}kW` : `${Math.round(m.watts)}W`;
   }
   if (kind === "printer_3d") {
+    if (m.p3v && m.status === "unavailable") return "—";
     if (m.eg && EG_LCD[m.stage]) return EG_LCD[m.stage];
     if (m.status === "printing") return m.progress != null ? `${Math.round(m.progress)}%` : m.remaining ? lcdDuration(m.remaining) : "PRINT";
     if (m.status === "heating") return m.tempVal != null ? `${Math.round(m.tempVal)}°` : "HEAT";
@@ -10333,6 +10540,123 @@ const egSlots = (hass, c, m) => {
   });
 };
 
+// Verified QIDI physical models. Moonraker's print_stats.state is not printer.info.state.
+// Never infer axis movement, a part, readiness, a heater state, or print progress from other telemetry.
+const QIDI_MODELS = {
+  qidi_q1_pro_svg: { name: "QIDI Q1 Pro", w: 477, h: 489, depth: 467, finish: "graphite", front: "q1" },
+  qidi_plus4_svg: { name: "QIDI Plus4", w: 505, h: 550, depth: 487, finish: "silver", front: "plus4" },
+  qidi_q2_svg: { name: "QIDI Q2", w: 402, h: 494, depth: 438, finish: "silver", front: "q2" },
+  qidi_q2c_svg: { name: "QIDI Q2C", w: 402, h: 494, depth: 438, finish: "graphite", front: "q2c" },
+  qidi_max4_svg: { name: "QIDI Max4", w: 558, h: 612, depth: 578, finish: "silver", front: "max4" },
+};
+const qidiModel = model => Object.hasOwn(QIDI_MODELS, model) ? QIDI_MODELS[model] : null;
+
+// Sovol physical models and representative Voron Design configurations, not generic stock firmware claims.
+const SVV_MODELS = {
+  sovol_sv06_ace_svg: { name: "Sovol SV06 ACE", w: 410, h: 600, finish: "black-cyan", front: "ace" },
+  sovol_sv06_plus_ace_svg: { name: "Sovol SV06 Plus ACE", w: 575, h: 710, finish: "black-cyan", front: "plus" },
+  sovol_sv08_svg: { name: "Sovol SV08", w: 550, h: 575, finish: "silver-cyan", front: "sv08" },
+  sovol_sv08_enclosed_svg: { name: "Sovol SV08 (glass enclosure)", w: 550, h: 575, finish: "silver-cyan", front: "sv08-glass" },
+  sovol_sv08_max_svg: { name: "Sovol SV08 Max", w: 700, h: 750, finish: "silver-blue", front: "max" },
+  sovol_sv08_max_enclosed_svg: { name: "Sovol SV08 Max (enclosure)", w: 700, h: 750, finish: "silver-blue", front: "max-glass" },
+  voron_zero_02r1_svg: { name: "Voron 0.2r1 (reference kit)", w: 200, h: 300, finish: "reference-black-red", front: "v0" },
+  voron_24r2_250_svg: { name: "Voron 2.4r2 250 (reference kit)", w: 410, h: 430, finish: "reference-black-red", front: "v2" },
+  voron_trident_250_svg: { name: "Voron Trident 250 (reference kit)", w: 410, h: 500, finish: "reference-black-red", front: "vt" },
+};
+const svvModel = model => Object.hasOwn(SVV_MODELS, model) ? SVV_MODELS[model] : null;
+
+const p3MoonModel = model => qidiModel(model)||svvModel(model);
+const p3MoonFields = ["entity", "progress", "temperature", "bed_temperature"];
+const p3MoonRules = { entity: "moonraker.sensor:print_state+one", progress: "moonraker.sensor:progress+one", temperature: "moonraker.sensor:heater_temperature+one", bed_temperature: "moonraker.sensor:bed_temperature+one" };
+const p3MoonConfig = (kind, c) => {
+  if (kind !== "printer_3d" || !p3MoonModel(c?.model)) return c;
+  const out = { ...c };
+  for (const k of [...DEF.printer_3d.fields, ...P3_ONE, ...P3_LISTS, "camera", "nozzle_temperatures", "ams", "power_solar", "energy_solar", "price_per_kwh", "switch_low", "switch_high", "extra_tiles", "extra_controls", "estimate", "last_cycle", "unload_entity", "target_temperature", "outlets", "progress_reverse"]) {
+    if (!p3MoonFields.includes(k)) delete out[k];
+  }
+  for(const k of ["tap_action","hold_action","double_tap_action","title_tap_action","status_tap_action"]){
+    const a=out[k]; if(a && !["more-info","navigate","url","none"].includes(typeof a==="string"?a:a.action))delete out[k];
+  }
+  return out;
+};
+const p3MoonNumber = (st, id, isTemp) => {
+  if (!st || !/^sensor\./.test(String(id))) return null;
+  const raw = String(st.state).trim(), val = Number(raw), unit = st.attributes?.unit_of_measurement;
+  if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw) || !Number.isFinite(val) || /target|setpoint|desired/.test(id)) return null;
+  if (!isTemp) return unit === "%" && val >= 0 && val <= 100 ? val : null;
+  if (!["°C", "°F"].includes(unit)) return null;
+  return unit === "°F" ? (val - 32) * 5 / 9 : val;
+};
+const p3MoonState = (main, id) => {
+  if (!main) return "unavailable";
+  if (!/^sensor\./.test(String(id))) return "unknown";
+  const word = String(main.state).toLowerCase().trim();
+  const map = { standby: "standby", printing: "printing", paused: "paused", complete: "finished", cancelled: "stopped", error: "failed", unavailable: "unavailable" };
+  return Object.hasOwn(map, word) ? map[word] : "unknown";
+};
+const p3MoonCompute = (c, m, S) => {
+  m.status = p3MoonState(m.main, c.entity);
+  m.progress = ["standby", "unavailable", "unknown"].includes(m.status) ? null : p3MoonNumber(S(c.progress), c.progress, false);
+  m.tempVal = p3MoonNumber(S(c.temperature), c.temperature, true);
+  m.bedTemp = p3MoonNumber(S(c.bed_temperature), c.bed_temperature, true);
+  m.tempUnit = "°C";
+  m.watts = m.wGrid = m.wSolar = m.pw = m.pwS = m.sw = m.energy = m.energyS = m.cost = m.remaining = null;
+  m.nozzles = []; m.ams = []; m.fans = []; m.amsHum = [];
+  m.lights = false;
+  return m;
+};
+const p3MoonRender = (sr, m) => {
+  const p=sr.querySelector(".qd-front")?"qd":"svv";
+  const g = sr.querySelector("."+p+"-front");
+  if (!g) return;
+  const pct = g.querySelector("."+p+"-progress-value"), text = g.querySelector("."+p+"-lcd");
+  const word = { standby:"STBY", printing:"PRINT", paused:"PAUSE", finished:"DONE", stopped:"STOP", failed:"ERROR", unavailable:"—", unknown:"?" }[m.status] || "?";
+  text.textContent = word;
+  pct.textContent = m.progress == null ? "—" : `${Math.round(m.progress)} %`;
+  g.querySelectorAll("."+p+"-progress").forEach(el=>el.style.setProperty("--"+p+"-progress", m.progress == null ? "0" : String(m.progress / 100)));
+  g.classList.toggle(p+"-no-progress", m.progress == null);
+};
+
+/* Explicitly mapped print jobs only; no power/temperature fallback and no
+   synthetic 100%, toolhead movement, filament, lighting or heater telemetry. */
+const p3VerifiedConfig = (kind,c) => {
+  if(kind!=="printer_3d"||!p3VerifiedModel(c))return c;
+  return {...c, switch:null, extra_controls:[], extra_tiles:[], light:null, bed_light:null,
+    ams:[], nozzle_temperatures:[], stage:null, program:null, filament_status:null,
+    fans:[], ams_humidity:[], ams_temperature:[], ams_drying:[], ams_drying_time:[],
+    release_film:null, release_film_max:null, vat_target:null, vat_heating:null,
+    door:null, top_cover:null, hms:null, ams_connected:null,
+    tap_action:{action:"more-info"}, hold_action:{action:"none"}, double_tap_action:{action:"none"}, title_tap_action:{action:"none"}, status_tap_action:{action:"none"}};
+};
+const p3VerifiedNumeric=(s,rx)=>s && domainOf(s.entity_id)==="sensor" &&
+  !/target|setpoint|desired/.test(s.entity_id) && rx.test(s.attributes?.unit_of_measurement||"") &&
+  /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(String(s.state).trim()) && Number.isFinite(Number(s.state)) ? Number(s.state):null;
+const p3VerifiedState=(hass,c,m)=>{
+  const S=i=>hass.states[i], main=m.main;
+  const raw=main&&domainOf(main.entity_id)==="sensor" ?String(main.state).toLowerCase().trim().replace(/[ -]+/g,"_"):"";
+  const states={idle:"idle",ready:"ready",standby:"idle",printing:"printing",paused:"paused",pausing:"paused",
+    complete:"finished",completed:"finished",finished:"finished",done:"finished",
+    stopped:"stopped",stoped:"stopped",stopping:"stopped",cancelled:"stopped",canceled:"stopped",
+    error:"failed",failed:"failed",shutdown:"failed",offline:"off",off:"off",
+    busy:"busy",preparing:"busy",auto_leveling:"busy",vibrating:"busy",flow_calibrating:"busy",
+    homing:"busy",resuming:"busy",resumed:"busy",preheating:"heating",heating:"heating"};
+  m.status=Object.hasOwn(states,raw)?states[raw]:"unavailable";
+  if(c.online && domainOf(c.online)==="binary_sensor" && S(c.online)?.state==="off")m.status="off";
+  if(!["off","unavailable"].includes(m.status)&&c.print_error&&domainOf(c.print_error)==="binary_sensor"&&S(c.print_error)?.state==="on")m.status="failed";
+  const progress=p3VerifiedNumeric(S(c.progress),/^%$/);
+  m.progress=["printing","paused","finished"].includes(m.status)&&progress!==null&&progress>=0&&progress<=100?progress:null;
+  m.tempVal=p3VerifiedNumeric(S(c.temperature),/^(°?[CF])$/);m.bedTemp=p3VerifiedNumeric(S(c.bed_temperature),/^(°?[CF])$/);
+  m.tempUnit=m.tempVal===null?"":S(c.temperature).attributes.unit_of_measurement;
+  m.bedUnit=m.bedTemp===null?"":S(c.bed_temperature).attributes.unit_of_measurement;
+  if(m.status==="failed")m.alerts.push("print_error");
+  m.p3v={job:raw};m.fans=[];m.amsHum=[];m.ams=[];m.nozzles=[];m.lights=false;m.hotNozzle=false;m.hotBed=false;m.sw=null;
+  m.program=null;m.stage=null;m.remaining=null;m.offline=raw==="offline"||(c.online&&S(c.online)?.state==="off");m.vatHeat=false;m.targetVal=null;
+  return m;
+};
+
+const p3NativeModel = c=>p3VerifiedModel(c)||p3MoonModel(c?.model);
+const p3NativeConfig = (kind,c)=>kind==="printer_3d"&&p3MoonModel(c?.model)?p3MoonConfig(kind,c):p3VerifiedConfig(kind,c);
+
 /* DOM, illustration and telemetry tile rendering per appliance kind (split out of base.js). */
 ApplianceCardBase.prototype._render = function (m) {
   const hass = this._hass, c = this._config, kind = this._kind;
@@ -10607,7 +10931,11 @@ ApplianceCardBase.prototype._render = function (m) {
     $("wrap").classList.toggle("pot-boil", m.zones[0] >= 7);
     $("wrap").classList.toggle("pan-on", m.zones[3] > 0);
   }
-  if (kind === "printer_3d") {
+  if (kind === "printer_3d" && p3MoonModel(c.model)) p3MoonRender(sr,m);
+  else if (kind === "printer_3d" && m.p3v) {
+    const g=sr.querySelector(".p3v-job");
+    if(g){g.setAttribute("data-job",m.status);g.querySelector(".p3v-fill").setAttribute("width",m.progress===null?0:m.progress*.85);g.querySelector(".p3v-track").style.opacity=m.progress===null?"0":"1";}
+  } else if (kind === "printer_3d") {
     const H = 38;
     let frac = m.progress != null ? Math.max(0, Math.min(1, m.progress / 100)) : null;
     if (m.status === "finished") frac = 1;
@@ -10689,7 +11017,7 @@ ApplianceCardBase.prototype._render = function (m) {
   if (lg) this._lgDraw(m, sr, $("wrap"));
 
   // name + status
-  const name = c.name || tr(hass, kind === "monitor" && mnCount(c) > 1 ? "monitors" : kind === "desktop_pc" && pcStyle(c) === "tower" ? "pc_tower" : kind === "switch2" && isSwitch1(c) ? (isSwitchOled(c) ? "switch_oled" : "switch1") : kind === "ps5" && isPs4(c) ? "ps4" : kind === "xbox_one" && xsModel(c) ? (isSeriesX(c) ? "xbox_series_x" : "xbox_series_s") : kind);
+  const name = c.name || (kind==="printer_3d" && (p3MoonModel(c.model)?.name || p3VerifiedModel(c)?.label)) || tr(hass, kind === "monitor" && mnCount(c) > 1 ? "monitors" : kind === "desktop_pc" && pcStyle(c) === "tower" ? "pc_tower" : kind === "switch2" && isSwitch1(c) ? (isSwitchOled(c) ? "switch_oled" : "switch1") : kind === "ps5" && isPs4(c) ? "ps4" : kind === "xbox_one" && xsModel(c) ? (isSeriesX(c) ? "xbox_series_x" : "xbox_series_s") : kind);
   let statusTxt = m.phase ? tr(hass, `ph_${m.phase}`) : tr(hass, m.status);
   if (kind === "monitor" && m.status === "screen_on") statusTxt = tr(hass, mnCount(c) > 1 ? "monitors_on" : "monitor_on");
   if (m.main && ["sensor", "input_select", "select"].includes(domainOf(c.entity)) &&
@@ -10848,7 +11176,7 @@ ApplianceCardBase.prototype._render = function (m) {
   // progress bar
   let pct = null;
   if (active && m.progress != null) pct = m.progress;
-  else if (m.eg && ["paused", "attention"].includes(m.status)) pct = m.progress; // Elegoo: a print that waits keeps its bar, in a calm colour (printer-3d.css)
+  else if ((m.p3v && ["paused","finished"].includes(m.status)) || (m.eg && ["paused", "attention"].includes(m.status))) pct = m.progress; // Elegoo: a print that waits keeps its bar, in a calm colour (printer-3d.css)
   else if (["tool_charger", "phone_charger", "wet_vacuum"].includes(kind) && m.status === "charging" && m.batt != null && !m.care) pct = m.batt; // LG stick vacuums: the number and the ring of the display
   else if (kind === "kettle" && m.status === "boiling" && m.tempVal != null) pct = ((toDegC(m.tempVal, m.tempUnit) - 15) / 85) * 100; // de 15 à 100 °C
   else if ((kind === "oven" && m.status === "preheating") || (kind === "water_heater" && m.status !== "off")) {
@@ -11287,7 +11615,7 @@ ApplianceCardBase.prototype._render = function (m) {
       });
     } else if (m.tempVal != null || c.temperature) tile("mdi:printer-3d-nozzle-heat", m.tempVal == null ? "—" : `${fmtNum(hass, m.tempVal, 0, 0, tEntity)} ${m.tempUnit}`, lb(rsOn(c) ? "uv_led" : "nozzle"), tEntity);
     const vt = c.vat_target ? num(hass.states[c.vat_target]) : null;
-    if (m.bedTemp != null || c.bed_temperature) tile("mdi:heat-wave", m.bedTemp == null ? "—" : `${fmtNum(hass, m.bedTemp, 0, 0, c.bed_temperature)}${vt == null ? "" : `/${fmtNum(hass, vt, 0, 0, c.vat_target)}`} ${m.tempUnit}`, lb(rsOn(c) ? "vat" : "bed"), c.bed_temperature, m.vatHeat ? "hot" : "");
+    if (m.bedTemp != null || c.bed_temperature) tile("mdi:heat-wave", m.bedTemp == null ? "—" : `${fmtNum(hass, m.bedTemp, 0, 0, c.bed_temperature)}${vt == null ? "" : `/${fmtNum(hass, vt, 0, 0, c.vat_target)}`} ${m.bedUnit ?? m.tempUnit}`, lb(rsOn(c) ? "vat" : "bed"), c.bed_temperature, m.vatHeat ? "hot" : "");
     if (c.release_film) { const f = num(hass.states[c.release_film]), fm = num(hass.states[c.release_film_max]); tile("mdi:layers-outline", f == null ? "—" : `${fmtNum(hass, f, 0)}${fm ? `/${fmtNum(hass, fm, 0)}` : ""}`, lb("release_film"), c.release_film, m.film === "low" || m.film === "worn" ? "warn" : ""); }
   } else if (kind === "tv") {
     // télé / vidéoprojecteur : source, volume (media_player), heures de lampe, mode d'image, température
@@ -11804,6 +12132,8 @@ function buildForm(kind) {
               { value: "centauricarbon_svg", label: "Elegoo Centauri Carbon (SVG)" }, { value: "centauricarbon_canvas_svg", label: "Elegoo Centauri Carbon + CANVAS (SVG)" },
               { value: "centauricarbon2_svg", label: "Elegoo Centauri Carbon 2 (SVG)" }, { value: "centauricarbon2_combo_svg", label: "Elegoo Centauri Carbon 2 Combo, CANVAS (SVG)" },
               { value: "neptune4_svg", label: "Elegoo Neptune 4 (SVG)" }, { value: "neptune4pro_svg", label: "Elegoo Neptune 4 Pro (SVG)" }, { value: "neptune4plus_svg", label: "Elegoo Neptune 4 Plus (SVG)" },
+              ...Object.entries(P3_VERIFIED).map(([value,x])=>({value,label:x.label+" (SVG)"})),
+              ...Object.entries({...QIDI_MODELS,...SVV_MODELS}).map(([value,p])=>({value,label:p.name+" (SVG)"})),
               { value: "mars5_svg", label: "Elegoo Mars 5 (SVG)" }, { value: "mars5ultra_svg", label: "Elegoo Mars 5 Ultra (SVG)" }, { value: "saturn4_svg", label: "Elegoo Saturn 4 (SVG)" },
               { value: "saturn4ultra_svg", label: "Elegoo Saturn 4 Ultra (SVG)" }, { value: "saturn4ultra16k_svg", label: "Elegoo Saturn 4 Ultra 16K (SVG)" },
               { value: "mars3_svg", label: "Elegoo Mars 3 (SVG)" }, { value: "mars4ultra_svg", label: "Elegoo Mars 4 Ultra (SVG)" }, { value: "saturn2_svg", label: "Elegoo Saturn 2 (SVG)" }, { value: "saturn3ultra_svg", label: "Elegoo Saturn 3 Ultra (SVG)" },
@@ -12121,7 +12451,7 @@ function buildForm(kind) {
     ],
     computeHelper: (s) => (s.name === "device" ? edLabel("f_device_help") : undefined),
     computeLabel: (s) => (/^(zone_state|compartment)_\d$/.test(s.name) ? `${edLabel(`f_${s.name.slice(0, -2)}`)} ${s.name.slice(-1)}` : s.name ? edLabel(kind === "printer" && s.name === "counter" ? "f_page_counter" : kind === "solar" && s.name === "max_power" ? "f_max_power_solar" : kind === "wine_cooler" && s.name === "max_temperature" ? "f_max_temperature_wine" : kind === "air_compressor" && s.name === "pressure" ? "f_pressure_tank" : ["contact_grill", "iron", "steam_station"].includes(kind) && s.name === "ready_minutes" ? "f_grill_ready_minutes" : kind === "cookeo" && s.name === "style" ? "f_cookeo_style" : kind === "fridge" && s.name === "style" ? "f_fridge_style" : kind === "fridge" && s.name === "finish" ? "f_fridge_finish" : kind === "tv" && s.name === "style" ? "f_tv_style" : kind === "tv" && s.name === "model" ? "f_tv_model" : kind === "ceiling_fan" && s.name === "show_controls" ? "f_show_fan_controls" : kind === "tv" && s.name === "show_controls" ? "f_show_controls_tv" : kind === "tv" && s.name === "show_media" ? "f_show_media_tv" : kind === "desktop_pc" && s.name === "style" ? "f_pc_style" : ["thermomix", "microwave", "vmc", "kettle", "phone_charger", "deep_fryer", "switch2"].includes(kind) && s.name === "model" ? "f_thermomix_model" : kind === "air_fryer" && s.name === "model" ? "f_thermomix_model" : kind === "smart_speaker" && s.name === "model" ? "f_speaker_model" : kind === "smart_speaker" && s.name === "finish" ? "f_speaker_finish" : ["printer_3d", "printer"].includes(kind) && s.name === "model" ? "f_printer_model" : ["monitor", "phone_charger", "piano", "thermomix", "printer"].includes(kind) && s.name === "standby_threshold" ? "f_standby_threshold_monitor" : ["ps5", "xbox_one"].includes(kind) && s.name === "standby_threshold" ? "f_standby_threshold_ps5" : kind === "switch2" && s.name === "standby_threshold" ? "f_standby_threshold_switch2" : kind === "server_rack" && s.name === "max_power" ? "f_max_power_rack" : kind === "radiator" && s.name === "max_power" ? "f_max_power_rad" : kind === "radiator" && s.name === "style" ? "f_radiator_style" : s.name === "view" ? "f_view" : `f_${s.name}`) : undefined),
-  }, deviceRules(kind));
+  }, kind==="printer_3d" ? (c)=>deviceRules(kind,c) : deviceRules(kind));
 }
 
 /* ------------------------------------------------------------------ */
@@ -13087,6 +13417,63 @@ margin-top: 1.5px !important;
 .k-printer_3d .info :is(.sub, .alert-line) { box-sizing: border-box; height: 18px; line-height: 18px; min-width: 0; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @container (max-width: 280px) { :host(:not([title-layout="stacked"])) .wrap.k-printer_3d:not(.layout-split) .info .name { flex: 0 0 calc(55% - 8px); min-width: 0; } :host(:not([title-layout="stacked"])) .wrap.k-printer_3d:not(.layout-split) .info .status { flex: 0 0 45%; } }
 @container (max-width: 320px) { :host(:not([title-layout="stacked"])[illus-big]) .wrap.k-printer_3d:not(.layout-split) .info .name { flex: 0 0 calc(55% - 8px); min-width: 0; } :host(:not([title-layout="stacked"])[illus-big]) .wrap.k-printer_3d:not(.layout-split) .info .status { flex: 0 0 45%; } }
+.p3v-dot { fill: #94a3b8; }
+.p3v-track { fill: #64748b; opacity: 0; }
+.p3v-fill { fill: #38bdf8; }
+.p3v-job[data-job="printing"] .p3v-dot { fill: #38bdf8; animation: p3v-job-pulse 1.5s ease-in-out infinite; }
+.p3v-job[data-job="heating"] .p3v-dot { fill: #fb923c; animation: p3v-job-pulse 2s ease-in-out infinite; }
+.p3v-job[data-job="paused"] .p3v-dot { fill: #fbbf24; }
+.p3v-job[data-job="finished"] .p3v-dot { fill: #22c55e; }
+.p3v-job[data-job="failed"] .p3v-dot { fill: #ef4444; }
+.p3v-job[data-job="busy"] .p3v-dot { fill: #a78bfa; }
+@keyframes p3v-job-pulse { 0%,100% { opacity: 1; } 50% { opacity: .4; } }
+.no-anim .p3v-dot { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .p3v-dot { animation: none !important; } }
+.qd-front .qd-progress { --qd-progress: 0; transform-box: fill-box; transform-origin: left center; transform: scaleX(var(--qd-progress)); transition: transform .45s ease-out, fill .25s linear; }
+.qd-front.qd-no-progress .qd-progress { opacity: 0; }
+.k-printer_3d.st-printing .qd-telemetry > rect:first-child { stroke: #56c6df; animation: qd-report-pulse 2.4s ease-in-out infinite; }
+@keyframes qd-report-pulse { 0%,100% { stroke-opacity:.55; } 50% { stroke-opacity:1; } }
+.k-printer_3d.st-printing .qd-progress { fill:#49cdea; }.k-printer_3d.st-paused .qd-progress { fill:#edb34f; }.k-printer_3d.st-stopped .qd-progress { fill:#a0a9b2; }.k-printer_3d.st-finished .qd-progress { fill:#54d697; }.k-printer_3d.st-failed .qd-progress { fill:#fa716d; }
+.k-printer_3d.st-paused .qd-lcd { fill:#edb34f; }.k-printer_3d.st-failed .qd-lcd { fill:#fa716d; }.k-printer_3d.st-finished .qd-lcd { fill:#54d697; }
+.k-printer_3d:is(.st-unknown,.st-unavailable) .qd-telemetry > rect:first-child { stroke-dasharray: 1 1; stroke:#9a9fa4; }.k-printer_3d:is(.st-unknown,.st-unavailable) .qd-lcd { fill:#98a2af; }
+.no-anim .qd-front, .no-anim .qd-front * { animation:none!important; transition:none!important; }
+@media (prefers-reduced-motion:reduce) { .qd-front,.qd-front * { animation:none!important; transition:none!important; } }
+.wrap.k-printer_3d:has(.qd-front) .illus { width:min(calc(148px * var(--illus-scale,1)),calc(100% - 8px)); aspect-ratio:120 / 140; }
+@container (max-width: 200px) {
+:host(:not([title-layout="stacked"])) .wrap.k-printer_3d:has(.qd-front):not(.layout-split) .info { flex-direction:column; align-items:stretch; text-align:left; }
+:host(:not([title-layout="stacked"])) .wrap.k-printer_3d:has(.qd-front):not(.layout-split) .info .name,
+:host(:not([title-layout="stacked"])) .wrap.k-printer_3d:has(.qd-front):not(.layout-split) .info .status { flex:none; width:100%; max-width:100%; }
+.wrap.k-printer_3d:has(.qd-front) .info .status { justify-content:flex-start; }
+.wrap.k-printer_3d:has(.qd-front) .info .status span:last-child { white-space:normal; overflow:visible; overflow-wrap:anywhere; text-overflow:clip; }
+.wrap.k-printer_3d:has(.qd-front) .stats { grid-template-columns:minmax(0,1fr); }
+}
+.svv-front .svv-progress { --svv-progress: 0; transform-box: fill-box; transform-origin: left center; transform: scaleX(var(--svv-progress)); transition: transform .45s ease-out, fill .25s linear; }
+.svv-front.svv-no-progress .svv-progress { opacity: 0; }
+.k-printer_3d.st-printing .svv-telemetry > rect:first-child { stroke: #56c6df; animation: svv-report-pulse 2.4s ease-in-out infinite; }
+@keyframes svv-report-pulse { 0%,100% { stroke-opacity:.55; } 50% { stroke-opacity:1; } }
+.k-printer_3d.st-printing .svv-progress { fill:#49cdea; }.k-printer_3d.st-paused .svv-progress { fill:#edb34f; }.k-printer_3d.st-stopped .svv-progress { fill:#a0a9b2; }.k-printer_3d.st-finished .svv-progress { fill:#54d697; }.k-printer_3d.st-failed .svv-progress { fill:#fa716d; }
+.k-printer_3d.st-paused .svv-lcd { fill:#edb34f; }.k-printer_3d.st-failed .svv-lcd { fill:#fa716d; }.k-printer_3d.st-finished .svv-lcd { fill:#54d697; }
+.k-printer_3d:is(.st-unknown,.st-unavailable) .svv-telemetry > rect:first-child { stroke-dasharray: 1 1; stroke:#9a9fa4; }.k-printer_3d:is(.st-unknown,.st-unavailable) .svv-lcd { fill:#98a2af; }
+.no-anim .svv-front, .no-anim .svv-front * { animation:none!important; transition:none!important; }
+@media (prefers-reduced-motion:reduce) { .svv-front,.svv-front * { animation:none!important; transition:none!important; } }
+.wrap.k-printer_3d:has(.svv-front) .illus { width:min(calc(148px * var(--illus-scale,1)),calc(100% - 8px)); aspect-ratio:120 / 140; }
+@container (max-width: 200px) {
+:host(:not([title-layout="stacked"])) .wrap.k-printer_3d:has(.svv-front):not(.layout-split) .info { flex-direction:column; align-items:stretch; text-align:left; }
+:host(:not([title-layout="stacked"])) .wrap.k-printer_3d:has(.svv-front):not(.layout-split) .info .name,
+:host(:not([title-layout="stacked"])) .wrap.k-printer_3d:has(.svv-front):not(.layout-split) .info .status { flex:none; width:100%; max-width:100%; }
+.wrap.k-printer_3d:has(.svv-front) .info .status { justify-content:flex-start; }
+.wrap.k-printer_3d:has(.svv-front) .info .status span:last-child { white-space:normal; overflow:visible; overflow-wrap:anywhere; text-overflow:clip; }
+.wrap.k-printer_3d:has(.svv-front) .stats { grid-template-columns:minmax(0,1fr); }
+}
+.wrap.k-printer_3d:has(.svv-front) .info .name { white-space:normal; overflow-wrap:anywhere; overflow:visible; text-overflow:clip; line-height:1.2; height:auto; }
+.wrap.k-printer_3d:has(.p3v-job) .illus { width:min(calc(148px * var(--illus-scale,1)),calc(100% - 8px)); aspect-ratio:120 / 140; }
+@container (max-width:200px) {
+:host(:not([title-layout="stacked"])) .wrap.k-printer_3d:has(.p3v-job):not(.layout-split) .info { flex-direction:column; align-items:stretch; text-align:left; }
+:host(:not([title-layout="stacked"])) .wrap.k-printer_3d:has(.p3v-job):not(.layout-split) .info .name,
+:host(:not([title-layout="stacked"])) .wrap.k-printer_3d:has(.p3v-job):not(.layout-split) .info .status { flex:none; width:100%; max-width:100%; }
+.wrap.k-printer_3d:has(.p3v-job) .info .status { justify-content:flex-start; }
+.wrap.k-printer_3d:has(.p3v-job) .info .status span:last-child { white-space:normal; overflow:visible; overflow-wrap:anywhere; text-overflow:clip; }
+}
 .k-pool_pump { --spd: 1; }
 .flow { fill: none; stroke: #36b4f5; stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 3 5; opacity: 0; transition: opacity .6s; }
 .k-pool_pump.st-filtering .flow { opacity: .95; animation: ac-flow calc(.7s / var(--spd)) linear infinite; }

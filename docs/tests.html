@@ -6892,6 +6892,98 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// Exact QIDI Moonraker print-state telemetry: physical fronts stay still and never infer power or progress.
+{
+ const models={qidi_q1_pro_svg:["q1","graphite","477","489"],qidi_plus4_svg:["plus4","silver","505","550"],qidi_q2_svg:["q2","silver","402","494"],qidi_q2c_svg:["q2c","graphite","402","494"],qidi_max4_svg:["max4","silver","558","612"]};
+ const cfg={entity:"sensor.q_print_state",progress:"sensor.q_progress",temperature:"sensor.q_nozzle",bed_temperature:"sensor.q_bed",power:"sensor.q_watts",switch:"switch.q_plug",remaining:"sensor.q_elapsed",light:"light.q_chamber",fans:["sensor.q_fan"],door:"binary_sensor.q_door",extra_controls:["switch.q_plug"],extra_tiles:["sensor.q_elapsed"],tap_action:{action:"toggle"}};
+ const S=(raw,pct,unit="%",nozzle=210,bed=60,tUnit="°C")=>[mk(cfg.entity,raw),mk(cfg.progress,pct,{unit_of_measurement:unit}),mk(cfg.temperature,nozzle,{unit_of_measurement:tUnit}),mk(cfg.bed_temperature,bed,T),mk(cfg.power,1500,W),mk(cfg.switch,"on"),mk(cfg.remaining,180,{unit_of_measurement:"min"}),mk(cfg.light,"on"),mk("sensor.q_fan",100,{unit_of_measurement:"%"}),mk(cfg.door,"on")];
+ const form=JSON.stringify(customElements.get("appliance-printer-3d-card").getConfigForm().schema);
+ for(const [model,profile] of Object.entries(models)){
+  ok("QIDI exact profile selector "+model,form.includes('"value":"'+model+'"'));
+  for(const layout of ["stack","split"]){
+   const a=card("printer-3d",{...cfg,model,layout},S("printing",42),"en"),f=a.sr.querySelector(".qd-front"),p=a.sr.querySelector(".qd-progress-value"),l=a.sr.querySelector(".qd-lcd"),shell=a.sr.querySelector(".qd-shell"),view=a.sr.querySelector("svg");
+   ok("QIDI exact front profile "+model+" "+layout,[f.dataset.model,f.dataset.finish,f.dataset.width,f.dataset.height].join()===profile.join()&&!!shell&&!f.querySelector(".object,.head,.gantry,.spool,.pd-fan,.objclip")&&view.getAttribute("viewBox")==="0 0 120 140");
+   ok("QIDI actual printing + percentage and temperatures "+model+" "+layout,has(a,"st-printing")&&p.textContent==="42 %"&&l.textContent==="PRINT"&&a.el._compute().tempVal===210&&a.el._compute().bedTemp===60&&[...f.querySelectorAll(".qd-progress")].every(el=>el.style.getPropertyValue("--qd-progress")==="0.42"));
+   ok("QIDI no inferred power/light/fan/door/control "+model+" "+layout,!a.el._sw&&!a.el._config.switch&&!a.el._config.power&&!a.el._config.light&&!a.el._config.remaining&&!a.el._config.fans&&!a.el._config.extra_controls&&!has(a,"lights-on")&&!has(a,"door-open")&&!a.sr.querySelector(".toggle,.ac-xc")&&a.el._compute().watts===null);
+   let emitted=0;a.el.addEventListener("hass-action",()=>emitted++);a.el._action1({action:"toggle"});a.el._action1({action:"call-service",service:"switch.turn_off"});ok("QIDI no explicit actuator actions "+model+" "+layout,emitted===0&&a.h.calls.length===0);
+   for(const [state,expect,word,pg,out] of [["standby","standby","STBY",42,"—"],["paused","paused","PAUSE",42,"42 %"],["complete","finished","DONE","unknown","—"],["cancelled","stopped","STOP",17,"17 %"],["error","failed","ERROR",19,"19 %"],["unknown","unknown","?",50,"—"],["unavailable","unavailable","—",50,"—"],["ready","unknown","?",80,"—"],["printing","printing","PRINT",0,"0 %"],["printing","printing","PRINT",120,"—"]]){
+    a.el.hass=hassOf(S(state,pg),"en");
+    ok("QIDI exact Moonraker state "+model+" "+layout+" "+state+" "+pg,has(a,"st-"+expect)&&l.textContent===word&&p.textContent===out&&getComputedStyle(shell).animationName==="none"&&getComputedStyle(shell).transform==="none"&&(!has(a,"indeterminate")));
+   }
+   a.el.hass=hassOf(S("printing",42,"W",400,60,"W"),"en");
+   ok("QIDI rejects malformed units "+model+" "+layout,a.el._compute().progress===null&&a.el._compute().tempVal===null&&p.textContent==="—");
+   a.el.hass=hassOf(S("printing",42,"%",212,60,"°F"),"en");ok("QIDI real Fahrenheit normalization "+model+" "+layout,a.el._compute().tempVal===100&&a.el._compute().bedTemp===60);
+   a.el.remove();
+  }
+ }
+ const bad=card("printer-3d",{...cfg,model:"qidi_q1_pro_svg",entity:cfg.switch,temperature:cfg.switch,progress:cfg.power},S("printing",42),"en");
+ ok("QIDI rejects actuator state, power and unsupported temperature domains",has(bad,"st-unknown")&&bad.el._compute().tempVal===null&&bad.el._compute().progress===null);bad.el.remove();
+ const off=card("printer-3d",{...cfg,model:"qidi_q2_svg",animations:false},S("printing",30),"en");ok("QIDI disabled animation stays still",getComputedStyle(off.sr.querySelector(".qd-telemetry > rect:first-child")).animationName==="none");off.el.remove();
+ const d=card("printer-3d",{device:"qd",model:"qidi_max4_svg"},S("printing",42),"en");
+ d.el.hass={...hassOf(S("printing",42),"en"),entities:Object.fromEntries([[cfg.entity,"print_state"],[cfg.progress,"progress"],[cfg.temperature,"heater_temperature"],[cfg.bed_temperature,"bed_temperature"]].map(([id,key])=>[id,{entity_id:id,device_id:"qd",platform:"moonraker",translation_key:key}])),devices:{qd:{name:"QIDI Max4"}}};
+ ok("QIDI exact Moonraker device mapping",d.el._config.entity===cfg.entity&&d.el._config.progress===cfg.progress&&d.el._config.temperature===cfg.temperature&&d.el._config.bed_temperature===cfg.bed_temperature&&d.el.shadowRoot.getElementById("wrap").classList.contains("st-printing"));d.el.remove();
+ const old=card("printer-3d",{entity:"sensor.q_print_state",progress:cfg.progress},S("printing",42),"en");ok("QIDI additions preserve legacy physical model drawing",!!old.sr.querySelector(".head,.gantry")&&!old.sr.querySelector(".qd-front")&&has(old,"st-printing"));old.el.remove();
+}
+// Exact Sovol/Voron Moonraker print-state telemetry: physical fronts stay still and never infer power or progress.
+{
+ const models={"sovol_sv06_ace_svg":["ace","black-cyan",410,600],"sovol_sv06_plus_ace_svg":["plus","black-cyan",575,710],"sovol_sv08_svg":["sv08","silver-cyan",550,575],"sovol_sv08_enclosed_svg":["sv08-glass","silver-cyan",550,575],"sovol_sv08_max_svg":["max","silver-blue",700,750],"sovol_sv08_max_enclosed_svg":["max-glass","silver-blue",700,750],"voron_zero_02r1_svg":["v0","reference-black-red",200,300],"voron_24r2_250_svg":["v2","reference-black-red",410,430],"voron_trident_250_svg":["vt","reference-black-red",410,500]};
+ const cfg={entity:"sensor.q_print_state",progress:"sensor.q_progress",temperature:"sensor.q_nozzle",bed_temperature:"sensor.q_bed",power:"sensor.q_watts",switch:"switch.q_plug",remaining:"sensor.q_elapsed",light:"light.q_chamber",fans:["sensor.q_fan"],door:"binary_sensor.q_door",extra_controls:["switch.q_plug"],extra_tiles:["sensor.q_elapsed"],tap_action:{action:"toggle"}};
+ const S=(raw,pct,unit="%",nozzle=210,bed=60,tUnit="°C")=>[mk(cfg.entity,raw),mk(cfg.progress,pct,{unit_of_measurement:unit}),mk(cfg.temperature,nozzle,{unit_of_measurement:tUnit}),mk(cfg.bed_temperature,bed,T),mk(cfg.power,1500,W),mk(cfg.switch,"on"),mk(cfg.remaining,180,{unit_of_measurement:"min"}),mk(cfg.light,"on"),mk("sensor.q_fan",100,{unit_of_measurement:"%"}),mk(cfg.door,"on")];
+ const form=JSON.stringify(customElements.get("appliance-printer-3d-card").getConfigForm().schema);
+ for(const [model,profile] of Object.entries(models)){
+  ok("Sovol/Voron exact profile selector "+model,form.includes('"value":"'+model+'"'));
+  for(const layout of ["stack","split"]){
+   const a=card("printer-3d",{...cfg,model,layout},S("printing",42),"en"),f=a.sr.querySelector(".svv-front"),p=a.sr.querySelector(".svv-progress-value"),l=a.sr.querySelector(".svv-lcd"),shell=a.sr.querySelector(".svv-shell"),view=a.sr.querySelector("svg");
+   ok("Sovol/Voron exact front profile "+model+" "+layout,[f.dataset.model,f.dataset.finish,f.dataset.width,f.dataset.height].join()===profile.join()&&!!shell&&!f.querySelector(".object,.head,.gantry,.spool,.pd-fan,.objclip")&&view.getAttribute("viewBox")==="0 0 120 140");
+   ok("Sovol/Voron actual printing + percentage and temperatures "+model+" "+layout,has(a,"st-printing")&&p.textContent==="42 %"&&l.textContent==="PRINT"&&a.el._compute().tempVal===210&&a.el._compute().bedTemp===60&&[...f.querySelectorAll(".svv-progress")].every(el=>el.style.getPropertyValue("--svv-progress")==="0.42"));
+   ok("Sovol/Voron no inferred power/light/fan/door/control "+model+" "+layout,!a.el._sw&&!a.el._config.switch&&!a.el._config.power&&!a.el._config.light&&!a.el._config.remaining&&!a.el._config.fans&&!a.el._config.extra_controls&&!has(a,"lights-on")&&!has(a,"door-open")&&!a.sr.querySelector(".toggle,.ac-xc")&&a.el._compute().watts===null);
+   let emitted=0;a.el.addEventListener("hass-action",()=>emitted++);a.el._action1({action:"toggle"});a.el._action1({action:"call-service",service:"switch.turn_off"});ok("Sovol/Voron no explicit actuator actions "+model+" "+layout,emitted===0&&a.h.calls.length===0);
+   for(const [state,expect,word,pg,out] of [["standby","standby","STBY",42,"—"],["paused","paused","PAUSE",42,"42 %"],["complete","finished","DONE","unknown","—"],["cancelled","stopped","STOP",17,"17 %"],["error","failed","ERROR",19,"19 %"],["unknown","unknown","?",50,"—"],["unavailable","unavailable","—",50,"—"],["ready","unknown","?",80,"—"],["printing","printing","PRINT",0,"0 %"],["printing","printing","PRINT",120,"—"]]){
+    a.el.hass=hassOf(S(state,pg),"en");
+    ok("Sovol/Voron exact Moonraker state "+model+" "+layout+" "+state+" "+pg,has(a,"st-"+expect)&&l.textContent===word&&p.textContent===out&&getComputedStyle(shell).animationName==="none"&&getComputedStyle(shell).transform==="none"&&(!has(a,"indeterminate")));
+   }
+   a.el.hass=hassOf(S("printing",42,"W",400,60,"W"),"en");
+   ok("Sovol/Voron rejects malformed units "+model+" "+layout,a.el._compute().progress===null&&a.el._compute().tempVal===null&&p.textContent==="—");
+   a.el.hass=hassOf(S("printing",42,"%",212,60,"°F"),"en");ok("Sovol/Voron real Fahrenheit normalization "+model+" "+layout,a.el._compute().tempVal===100&&a.el._compute().bedTemp===60);
+   a.el.remove();
+  }
+ }
+ const bad=card("printer-3d",{...cfg,model:"sovol_sv06_ace_svg",entity:cfg.switch,temperature:cfg.switch,progress:cfg.power},S("printing",42),"en");
+ ok("Sovol/Voron rejects actuator state, power and unsupported temperature domains",has(bad,"st-unknown")&&bad.el._compute().tempVal===null&&bad.el._compute().progress===null);bad.el.remove();
+ const off=card("printer-3d",{...cfg,model:"sovol_sv08_svg",animations:false},S("printing",30),"en");ok("Sovol/Voron disabled animation stays still",getComputedStyle(off.sr.querySelector(".svv-telemetry > rect:first-child")).animationName==="none");off.el.remove();
+ const d=card("printer-3d",{device:"qd",model:"voron_trident_250_svg"},S("printing",42),"en");
+ d.el.hass={...hassOf(S("printing",42),"en"),entities:Object.fromEntries([[cfg.entity,"print_state"],[cfg.progress,"progress"],[cfg.temperature,"heater_temperature"],[cfg.bed_temperature,"bed_temperature"]].map(([id,key])=>[id,{entity_id:id,device_id:"qd",platform:"moonraker",translation_key:key}])),devices:{qd:{name:"Sovol/Voron Max4"}}};
+ ok("Sovol/Voron exact Moonraker device mapping",d.el._config.entity===cfg.entity&&d.el._config.progress===cfg.progress&&d.el._config.temperature===cfg.temperature&&d.el._config.bed_temperature===cfg.bed_temperature&&d.el.shadowRoot.getElementById("wrap").classList.contains("st-printing"));d.el.remove();
+ const old=card("printer-3d",{entity:"sensor.q_print_state",progress:cfg.progress},S("printing",42),"en");ok("Sovol/Voron additions preserve legacy physical model drawing",!!old.sr.querySelector(".head,.gantry")&&!old.sr.querySelector(".svv-front")&&has(old,"st-printing"));old.el.remove();
+}
+// 3D printer category model inventory, telemetry boundaries and reversible switching.
+{const flatten=l=>l.flatMap(x=>Array.isArray(x.schema)?[x,...flatten(x.schema)]:[x]),C=customElements.get('appliance-printer-3d-card'),form=C.getConfigForm(),opts=flatten(form.schema).find(x=>x.name==='model').selector.select.options.map(x=>x.value);
+ const legacy=["", "neptune4pro", "kobrax", "a1", "p1s", "x1c", "x1c_svg", "h2d", "h2d_svg", "a1_front_svg", "p1s_front_svg", "x1c_front_svg", "h2d_front_svg", "a1mini_svg", "a2l_svg", "p1p_svg", "p2s_svg", "x1e_svg", "x2d_svg", "h2s_svg", "h2c_svg", "h2dpro_svg", "p3c_svg", "h3c_svg", "k2_svg", "k2_solo_svg", "k2pro_svg", "k2pro_solo_svg", "k2plus_svg", "k2plus_solo_svg", "ender3v3_svg", "ender3v3plus_svg", "ender3v3ke_svg", "centauricarbon_svg", "centauricarbon_canvas_svg", "centauricarbon2_svg", "centauricarbon2_combo_svg", "neptune4_svg", "neptune4pro_svg", "neptune4plus_svg", "mars5_svg", "mars5ultra_svg", "saturn4_svg", "saturn4ultra_svg", "saturn4ultra16k_svg", "mars3_svg", "mars4ultra_svg", "saturn2_svg", "saturn3ultra_svg", "jupiter_svg", "jupiterse_svg", "jupiter2_svg", "mk4", "mk3", "mk4s_svg", "mk39s_svg", "mk39_svg", "mk35s_svg", "mini_svg", "coreone_svg", "coreoneplus_svg", "coreoneplus_indx_svg", "coreoneplus_indx4_svg", "coreonelplus_svg", "coreonelplus_indx_svg", "coreonelplus_indx4_svg", "xl_svg", "xl2_svg", "xl5_svg", "xlplus_svg", "xlplus2_svg", "xlplus5_svg"];
+ const native=opts.filter(x=>/^(anycubic_|neptune4max_svg|qidi_|sovol_|voron_)/.test(x));
+ ok('3D printer category exact registry preserves 72 upstream selector choices and adds 22',legacy.every(x=>opts.includes(x))&&native.length===22&&opts.length===94&&new Set(opts).size===opts.length);
+ const el=document.createElement('appliance-printer-3d-card');document.getElementById('g').appendChild(el);
+ for(const model of native){const cfg={model,entity:'sensor.job',progress:'sensor.progress',temperature:'sensor.target_nozzle',bed_temperature:'sensor.bed',extra_tiles:[{entity:'switch.bad'}],extra_controls:[{entity:'switch.bad'}],switch:'switch.bad',tap_action:{action:'call-service',service:'switch.turn_on'},hold_action:{action:'toggle'}},h=hassOf([mk('sensor.job','printing'),mk('sensor.progress','0x20',{unit_of_measurement:'%'}),mk('sensor.target_nozzle',210,T),mk('sensor.bed',60,T),mk('switch.bad','off')],'en');el.setConfig(cfg);el.hass=h;const m=el._compute(),r=el.shadowRoot;let act=0;el.addEventListener('hass-action',()=>act++,{once:true});el._action1({action:'call-service',service:'switch.turn_on'});
+  ok('3D printer category '+model+' rejects target and nondecimal progress and remote actions',m.tempVal===null&&m.progress===null&&m.bedTemp===60&&act===0&&h.calls.length===0&&!r.querySelector('.toggle,.ac-xc')&&!el._config.extra_controls?.length&&!el._config.extra_tiles?.length);
+  el.setConfig({model:'k2pro_svg',entity:'sensor.job',progress:'sensor.progress'});el.hass=hassOf([mk('sensor.job','printing'),mk('sensor.progress',50,{unit_of_measurement:'%'})],'en');ok('3D printer category returns to exact legacy K2 Pro '+model,!!r.querySelector('.cr-k2')&&!r.querySelector('.qd-front,.svv-front,.p3v-job')&&!!r.querySelector('.objclip'));
+ }
+ el.remove();
+}
+// Verified Anycubic and Neptune front models; exact reported job/measurements only.
+{
+ const models=['anycubic_kobra2pro_svg','anycubic_kobra2max_svg','anycubic_kobra3_svg','anycubic_kobra3v2_svg','anycubic_kobra3max_svg','anycubic_kobras1_svg','anycubic_kobras1max_svg','neptune4max_svg'];
+ for(const model of models)for(const layout of ['normal','split'])for(const [raw,expected,pct,animated] of [['ready','ready',0,false],['printing','printing',35.7,true],['paused','paused',35.7,false],['finished','finished',35.7,false],['failed','failed',0,false],['busy','busy',0,false],['preheating','heating',0,true],['unknown','unavailable',0,false],['offline','off',0,false]]) {
+  const c=card('printer-3d',{model,layout,entity:'sensor.job',progress:'sensor.progress',temperature:'sensor.nozzle',bed_temperature:'sensor.bed',power:'sensor.power',switch:'switch.power'},[mk('sensor.job',raw),mk('sensor.progress','42',{unit_of_measurement:'%'}),mk('sensor.nozzle','215',T),mk('sensor.bed','140',{unit_of_measurement:'°F',device_class:'temperature'}),mk('sensor.power','2000',W),mk('switch.power','on')],'en');
+  const g=c.sr.querySelector('.p3v-job'),dot=g?.querySelector('.p3v-dot'),fill=g?.querySelector('.p3v-fill');
+  const k=model+' '+layout+' '+raw;
+  ok(k+' exact front and reported state',!!g&&!!c.sr.querySelector('[data-view="front"]')&&g.dataset.job===expected,g?.dataset.job);
+  ok(k+' actual progress only',Math.abs(Number(fill?.getAttribute('width'))-pct)<.01,fill?.getAttribute('width'));
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  ok(k+' job cue motion only',dot&&((getComputedStyle(dot).animationName!=='none')===(animated&&!reduced)),dot&&getComputedStyle(dot).animationName);
+  ok(k+' no fabricated heat or object position',!has(c,'hot-nozzle')&&!has(c,'hot-bed')&&!has(c,'lights-on')&&!c.sr.querySelector('.objclip'));
+  ok(k+' no action service',c.h.calls.length===0);
+  c.el.remove();
+ }
+}
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;
