@@ -17,6 +17,21 @@ model: Dexcom G7  # optional
 
 The card requires a registry platform of nightscout and the blood glucose concentration device class. It does not require a device, which the Blood Sugar sensor need not have. It displays the positive decimal state unchanged in mg/dL or mmol/L. It omits unrecognized directions. Unavailable, restored, invalid, future and out-of-order readings are hidden. It tracks the latest accepted timestamp in memory for the current mapping only. The display expires ten minutes after the source time. A timer and visibility check handle expiry between events. Browser suspension can delay this check. Polling the same old sample never extends its lifetime.
 
+## Using an existing Nightscout feed
+
+If your sensor already feeds Nightscout, select the Home Assistant Nightscout Blood Sugar entity above. The artwork does not select an uploader or verify the sensor model. Keep using the manufacturer’s app or monitor for clinical decisions and alerts.
+
+- **Dexcom G6 and G7.** [Nightscout’s uploader guide](https://nightscout.github.io/uploader/uploaders/#dexcom-g6-one-one-g7-stelo) describes the Dexcom app → Dexcom Share → Nightscout Connect route.
+- **FreeStyle Libre 2, 2 Plus, 3 and 3 Plus.** [Nightscout’s Libre guide](https://nightscout.github.io/uploader/uploaders/#libre-2-2-3-3) lists the community [LibreView / LibreLinkUp bridge](https://github.com/timoschlueter/nightscout-librelink-up) and other compatible uploaders.
+
+These routes depend on the existing uploader, region and services. The card only reads Home Assistant. It cannot check for data delays upstream or correct a timestamp assigned incorrectly by an uploader.
+
+## Direct LibreView remains on hold
+
+[PTST LibreView 1.1.9](https://github.com/PTST/LibreView-HomeAssistant/blob/3c064940830279dec5da7445f89ac12cf3dc00c5/custom_components/libreview/manifest.json) uses the registry platform `libreview`. Its [coordinator](https://github.com/PTST/LibreView-HomeAssistant/blob/3c064940830279dec5da7445f89ac12cf3dc00c5/custom_components/libreview/coordinator.py) refreshes connections and propagates poll errors. The [glucose entity](https://github.com/PTST/LibreView-HomeAssistant/blob/3c064940830279dec5da7445f89ac12cf3dc00c5/custom_components/libreview/sensor.py#L92-L168) takes its value, trend and `measurement_timestamp` from one connection’s glucose measurement. It has measurement state class and no declared glucose device class. Its [unit strings](https://github.com/PTST/LibreView-HomeAssistant/blob/3c064940830279dec5da7445f89ac12cf3dc00c5/custom_components/libreview/const.py) are `mg/dl` and `mmol/L`.
+
+The unresolved issue is the original clock. The [LibreView 0.3.0 SDK](https://pypi.org/project/LibreView/0.3.0/) [model](https://github.com/PTST/LibreView_Py/blob/ddada7939cc7826002b7372b993e1dc3e6ddfe35/LibreView/models/GlucoseMeasurement.py#L22-L57) describes both timestamps as UTC but parses `FactoryTimestamp` without an offset. The integration assigns UTC with `replace(tzinfo=timezone.utc)`. A [community uploader test](https://github.com/timoschlueter/nightscout-librelink-up/blob/bff2317f5cc0db4a1a40971bbf601c87ab0e856d/tests/unit-tests/helpers/helpers.test.ts#L15-L20) uses the same convention. That verifies agreement between implementations. It does not independently establish the upstream clock across regions. A wrong offset could make an old reading look recent. Direct support is held pending a verifiable source time contract or an offset-bearing original measurement time.
+
 ## Why separate sensors are held
 
 Earlier configurations for dexcom and librelinkup display no reading, even if every entity appears available. This intentionally discards legitimate updates too.
@@ -27,6 +42,10 @@ Earlier configurations for dexcom and librelinkup display no reading, even if ev
 [Core state handling](https://github.com/home-assistant/core/blob/2026.12.4/homeassistant/core.py#L2528-L2566) can emit only state_reported for an unchanged value and attributes. The [entity subscription](https://github.com/home-assistant/core/blob/2026.12.4/homeassistant/components/websocket_api/commands.py#L540-L565) forwards state_changed. The [frontend client](https://unpkg.com/home-assistant-js-websocket@9.9.0/dist/states.js) applies the entity deltas. A timestamp update alone could indicate an unchanged glucose value or a new value still in transit. The reverse order can pair a new value with an old timestamp. Reconnects and delayed events add the same ambiguity.
 
 The [compact registry](https://github.com/home-assistant/core/blob/2026.12.4/homeassistant/helpers/entity_registry.py#L344-L368) supplies platform and optionally device ID. It omits the full entity config entry ID. A [device entry](https://github.com/home-assistant/core/blob/2026.12.4/homeassistant/helpers/device_registry.py#L816-L835) may expose config_entry_id and the compatibility array config_entries. Even a confirmed shared config entry identifies the source only. Neither delivery order, HA update time, a delay nor matching registry metadata proves two entities represent one sample. Support would require a timestamp attached to the value or an explicit shared sample identifier.
+
+## Proposed native Dexcom change
+
+A future Core change could expose a timezone-aware `measurement_timestamp` attribute on the existing Glucose Value sensor, taken from the same coordinator reading as its value. Clear the attribute when there is no reading. A new timestamp would then change the entity attributes even when glucose stays constant. Keep the existing time sensor for compatibility. Omit trend unless it also comes with the same reading. Home Assistant’s `last_changed` and `last_updated` describe entity activity and cannot substitute for measurement time. This is a proposal only.
 
 ## Illustration and verification
 
