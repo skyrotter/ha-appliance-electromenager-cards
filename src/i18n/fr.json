@@ -5342,6 +5342,9 @@
     "f_auto_entities": "Trouver les autres capteurs de l'appareil"
   },
   "gateway": {
+    "view": "Vue",
+    "v_front": "Face",
+    "v_side": "Côté",
     "name": "Passerelle domotique",
     "online": "En ligne",
     "offline": "Hors ligne",

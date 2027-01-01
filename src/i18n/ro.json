@@ -3546,6 +3546,9 @@
     "f_auto_entities": "Găsește ceilalți senzori ai dispozitivului"
   },
   "gateway": {
+    "view": "Vedere",
+    "v_front": "Față",
+    "v_side": "Lateral",
     "name": "Gateway casă inteligentă",
     "online": "Online",
     "offline": "Offline",

@@ -5269,6 +5269,9 @@
     "f_auto_entities": "Hitta enhetens andra sensorer"
   },
   "gateway": {
+    "view": "Vy",
+    "v_front": "Framifrån",
+    "v_side": "Från sidan",
     "name": "Hemautomationsgateway",
     "online": "Online",
     "offline": "Offline",

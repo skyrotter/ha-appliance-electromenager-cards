@@ -4569,6 +4569,9 @@
     "f_auto_entities": "Andere Sensoren des Geräts finden"
   },
   "gateway": {
+    "view": "Ansicht",
+    "v_front": "Vorne",
+    "v_side": "Seite",
     "name": "Smart-Home-Gateway",
     "online": "Online",
     "offline": "Offline",

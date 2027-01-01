@@ -5170,6 +5170,9 @@
     "f_auto_entities": "Buscar los demás sensores del dispositivo"
   },
   "gateway": {
+    "view": "Vista",
+    "v_front": "Frente",
+    "v_side": "Lateral",
     "name": "Pasarela domótica",
     "online": "En línea",
     "offline": "Sin conexión",

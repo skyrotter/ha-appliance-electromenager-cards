@@ -3716,6 +3716,9 @@
     "f_auto_entities": "Finn enhetens andre sensorer"
   },
   "gateway": {
+    "view": "Visning",
+    "v_front": "Forfra",
+    "v_side": "Fra siden",
     "name": "Smarthus-gateway",
     "online": "Tilkoblet",
     "offline": "Frakoblet",

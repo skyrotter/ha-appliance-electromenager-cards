@@ -5342,6 +5342,9 @@
     "f_auto_entities": "Cihazın diğer sensörlerini bul"
   },
   "gateway": {
+    "view": "Görünüm",
+    "v_front": "Önden",
+    "v_side": "Yandan",
     "name": "Akıllı ev ağ geçidi",
     "online": "Çevrimiçi",
     "offline": "Çevrimdışı",

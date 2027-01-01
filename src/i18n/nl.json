@@ -3917,6 +3917,9 @@
     "f_auto_entities": "De andere sensoren van het apparaat vinden"
   },
   "gateway": {
+    "view": "Aanzicht",
+    "v_front": "Voorkant",
+    "v_side": "Zijkant",
     "name": "Domoticagateway",
     "online": "Online",
     "offline": "Offline",
