@@ -3,6 +3,10 @@
     "retry": "Échec du chargement. Réessayer"
   },
   "common": {
+    "rabbit_speed": "Vitesse du ventilateur rapportée",
+    "rabbit_preset": "Mode rapporté",
+    "rabbit_quality": "Qualité de l’air rapportée",
+    "f_rabbit_quality": "Capteur de qualité de l’air Rabbit Air",
     "wm_weighing": "Pesée du linge",
     "wm_detergent": "Dosage de la lessive",
     "wm_draining": "Vidange",
@@ -2586,6 +2590,9 @@
     "ok": "OK"
   },
   "humidifier": {
+    "powered": "En marche",
+    "idle": "Inactif",
+    "unknown": "Inconnu",
     "name": "Humidificateur",
     "off": "Arrêt",
     "humidifying": "Humidification",

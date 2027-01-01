@@ -3,6 +3,10 @@
     "retry": "Loading failed. Retry"
   },
   "common": {
+    "rabbit_speed": "Reported fan speed",
+    "rabbit_preset": "Reported preset",
+    "rabbit_quality": "Reported air quality",
+    "f_rabbit_quality": "Rabbit Air air quality enum sensor",
     "wm_weighing": "Weighing the load",
     "wm_detergent": "Measuring detergent",
     "wm_draining": "Draining",
@@ -2586,6 +2590,9 @@
     "ok": "OK"
   },
   "humidifier": {
+    "powered": "On",
+    "idle": "Idle",
+    "unknown": "Unknown",
     "name": "Humidifier",
     "off": "Off",
     "humidifying": "Humidifying",

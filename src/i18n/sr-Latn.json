@@ -3,6 +3,10 @@
     "retry": "Učitavanje nije uspelo. Pokušaj ponovo"
   },
   "common": {
+    "rabbit_speed": "Prijavljena brzina ventilatora",
+    "rabbit_preset": "Prijavljeni režim",
+    "rabbit_quality": "Prijavljeni kvalitet vazduha",
+    "f_rabbit_quality": "Senzor kvaliteta vazduha Rabbit Air",
     "wm_weighing": "Merenje veša",
     "wm_detergent": "Odmeravanje deterdženta",
     "wm_draining": "Ispuštanje vode",
@@ -2586,6 +2590,9 @@
     "ok": "OK"
   },
   "humidifier": {
+    "powered": "Uključeno",
+    "idle": "Mirovanje",
+    "unknown": "Nepoznato",
     "name": "Ovlaživač vazduha",
     "off": "Isključeno",
     "humidifying": "Ovlaživanje",

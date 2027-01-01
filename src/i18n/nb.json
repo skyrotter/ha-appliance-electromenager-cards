@@ -3,6 +3,10 @@
     "retry": "Innlasting mislyktes. Prøv igjen"
   },
   "common": {
+    "rabbit_speed": "Rapportert viftehastighet",
+    "rabbit_preset": "Rapportert modus",
+    "rabbit_quality": "Rapportert luftkvalitet",
+    "f_rabbit_quality": "Rabbit Air luftkvalitetssensor",
     "wm_weighing": "Veier tøyet",
     "wm_detergent": "Måler opp vaskemiddel",
     "wm_draining": "Tømmer ut vann",
@@ -3750,6 +3754,9 @@
     "unknown": "Utilgjengelig"
   },
   "humidifier": {
+    "powered": "På",
+    "idle": "Inaktiv",
+    "unknown": "Ukjent",
     "name": "Luftfukter",
     "off": "Av",
     "humidifying": "Fukter",

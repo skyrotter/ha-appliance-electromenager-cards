@@ -3,6 +3,10 @@
     "retry": "Error de carga. Reintentar"
   },
   "common": {
+    "rabbit_speed": "Velocidad del ventilador informada",
+    "rabbit_preset": "Modo informado",
+    "rabbit_quality": "Calidad del aire informada",
+    "f_rabbit_quality": "Sensor de calidad del aire Rabbit Air",
     "wm_weighing": "Pesando la carga",
     "wm_detergent": "Midiendo el detergente",
     "wm_draining": "Desaguando",
@@ -2586,6 +2590,9 @@
     "ok": "OK"
   },
   "humidifier": {
+    "powered": "Encendida",
+    "idle": "Inactivo",
+    "unknown": "Desconocido",
     "name": "Humidificador",
     "off": "Apagado",
     "humidifying": "Humidificando",

@@ -3,6 +3,10 @@
     "retry": "Laden mislukt. Opnieuw proberen"
   },
   "common": {
+    "rabbit_speed": "Gemelde ventilatorsnelheid",
+    "rabbit_preset": "Gemelde modus",
+    "rabbit_quality": "Gemelde luchtkwaliteit",
+    "f_rabbit_quality": "Rabbit Air luchtkwaliteitssensor",
     "wm_weighing": "Lading wegen",
     "wm_detergent": "Wasmiddel afmeten",
     "wm_draining": "Afpompen",
@@ -2586,6 +2590,9 @@
     "ok": "OK"
   },
   "humidifier": {
+    "powered": "Aan",
+    "idle": "Inactief",
+    "unknown": "Onbekend",
     "name": "Luchtbevochtiger",
     "off": "Uit",
     "humidifying": "Bevochtigt",

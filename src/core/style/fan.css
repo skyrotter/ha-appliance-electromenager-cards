@@ -20,3 +20,17 @@
 .k-fan.st-standby .l1 { fill: #ff8a3d; }
 @keyframes fn-osc { 0%, 100% { transform: scaleX(1) translateX(0); } 25% { transform: scaleX(.82) translateX(-4px); } 50% { transform: scaleX(1) translateX(0); } 75% { transform: scaleX(.82) translateX(4px); } }
 @keyframes fn-flap { from { transform: rotate(-12deg) scaleY(.8); } to { transform: rotate(14deg) scaleY(1.1); } }
+.cc-fan-light { opacity:0; }
+.k-fan.lights-on .cc-fan-light { stroke:var(--cc-light,#fff1bf);opacity:1; }
+
+:host(:not([tiles-pos]):not([illus-pos]):not([progress-top]):not([title-layout])) .wrap.k-fan:not(.layout-split) .top:has(.stats:empty) .illus:has(.sb-detail) {
+  width:calc(var(--appliance-illustration-size, 150px) * var(--illus-scale, 1));
+  max-width:100%;
+}
+@media (prefers-reduced-motion: reduce) { .sb-detail * { animation:none!important; transition:none!important; } }
+
+.sb-still .sb-detail :is(.fn-head,.fn-blades,.fn-blur,.fn-air path) {animation:none!important}
+.sb-still .sb-detail :is(.fn-blur,.fn-air path) {opacity:0!important}
+
+/* Exact OEM portrait must fit fully in the split illustration viewport. */
+.wrap.layout-split.k-fan .illus svg:has(.sb-detail) { transform: none; }

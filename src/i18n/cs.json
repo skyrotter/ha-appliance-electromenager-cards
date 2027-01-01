@@ -3,6 +3,10 @@
     "retry": "Načtení selhalo. Zkusit znovu"
   },
   "common": {
+    "rabbit_speed": "Hlášená rychlost ventilátoru",
+    "rabbit_preset": "Hlášený režim",
+    "rabbit_quality": "Hlášená kvalita vzduchu",
+    "f_rabbit_quality": "Snímač kvality vzduchu Rabbit Air",
     "wm_weighing": "Vážení prádla",
     "wm_detergent": "Odměřování pracího prostředku",
     "wm_draining": "Vypouštění vody",
@@ -3469,6 +3473,9 @@
     "unknown": "Nedostupné"
   },
   "humidifier": {
+    "powered": "Zapnuto",
+    "idle": "Nečinný",
+    "unknown": "Neznámé",
     "name": "Zvlhčovač",
     "off": "Vypnuto",
     "humidifying": "Zvlhčuje",

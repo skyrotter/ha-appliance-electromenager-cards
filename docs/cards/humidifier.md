@@ -61,3 +61,7 @@ water_low: 20
 **LG**: `model: lg_…` draws the LG HydroTower and HydroEssential, with every state of LG ThinQ: see [LG air care and vacuums](lg-air-care.md). It takes the place of `style`.
 
 [← All cards](../../README.md#the-cards)
+
+**SwitchBot**: see [model and finish choices, actual telemetry and integration limitations](switchbot-aircare.md).
+
+Additional verified model detail: [switchbot-humidifier-models](switchbot-humidifier-models.md).

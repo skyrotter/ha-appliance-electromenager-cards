@@ -3,6 +3,10 @@
     "retry": "Încărcarea a eșuat. Reîncearcă"
   },
   "common": {
+    "rabbit_speed": "Viteza ventilatorului raportată",
+    "rabbit_preset": "Mod raportat",
+    "rabbit_quality": "Calitatea aerului raportată",
+    "f_rabbit_quality": "Senzor calitate aer Rabbit Air",
     "wm_weighing": "Cântărirea rufelor",
     "wm_detergent": "Măsurarea detergentului",
     "wm_draining": "Evacuarea apei",
@@ -3580,6 +3584,9 @@
     "unknown": "Indisponibil"
   },
   "humidifier": {
+    "powered": "Pornit",
+    "idle": "Inactiv",
+    "unknown": "Necunoscut",
     "name": "Umidificator",
     "off": "Oprit",
     "humidifying": "Umidifică",

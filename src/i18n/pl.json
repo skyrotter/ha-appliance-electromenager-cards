@@ -3,6 +3,10 @@
     "retry": "Ładowanie nie powiodło się. Spróbuj ponownie"
   },
   "common": {
+    "rabbit_speed": "Zgłoszona prędkość wentylatora",
+    "rabbit_preset": "Zgłoszony tryb",
+    "rabbit_quality": "Zgłoszona jakość powietrza",
+    "f_rabbit_quality": "Czujnik jakości powietrza Rabbit Air",
     "wm_weighing": "Ważenie prania",
     "wm_detergent": "Odmierzanie detergentu",
     "wm_draining": "Odpompowywanie wody",
@@ -3557,6 +3561,9 @@
     "unknown": "Niedostępny"
   },
   "humidifier": {
+    "powered": "Wł.",
+    "idle": "Bezczynny",
+    "unknown": "Nieznane",
     "name": "Nawilżacz",
     "off": "Wyłączony",
     "humidifying": "Nawilża",

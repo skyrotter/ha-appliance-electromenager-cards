@@ -3,6 +3,10 @@
     "retry": "A betöltés sikertelen. Újra"
   },
   "common": {
+    "rabbit_speed": "Jelentett ventilátorsebesség",
+    "rabbit_preset": "Jelentett üzemmód",
+    "rabbit_quality": "Jelentett levegőminőség",
+    "f_rabbit_quality": "Rabbit Air levegőminőség-érzékelő",
     "wm_weighing": "Ruhák mérése",
     "wm_detergent": "Mosószer adagolása",
     "wm_draining": "Vízleeresztés",
@@ -3737,6 +3741,9 @@
     "unknown": "Nem elérhető"
   },
   "humidifier": {
+    "powered": "Be",
+    "idle": "Tétlen",
+    "unknown": "Ismeretlen",
     "name": "Párásító",
     "off": "Ki",
     "humidifying": "Párásítás",

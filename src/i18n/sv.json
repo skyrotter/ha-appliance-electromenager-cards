@@ -3,6 +3,10 @@
     "retry": "Det gick inte att ladda. Försök igen"
   },
   "common": {
+    "rabbit_speed": "Rapporterad fläkthastighet",
+    "rabbit_preset": "Rapporterat läge",
+    "rabbit_quality": "Rapporterad luftkvalitet",
+    "f_rabbit_quality": "Rabbit Air luftkvalitetssensor",
     "wm_weighing": "Väger tvätten",
     "wm_detergent": "Mäter upp tvättmedel",
     "wm_draining": "Tömmer ut vatten",
@@ -2586,6 +2590,9 @@
     "ok": "OK"
   },
   "humidifier": {
+    "powered": "På",
+    "idle": "Inaktiv",
+    "unknown": "Okänt",
     "name": "Luftfuktare",
     "off": "Av",
     "humidifying": "Fuktar",

@@ -3,6 +3,10 @@
     "retry": "Yükleme başarısız. Tekrar dene"
   },
   "common": {
+    "rabbit_speed": "Bildirilen fan hızı",
+    "rabbit_preset": "Bildirilen mod",
+    "rabbit_quality": "Bildirilen hava kalitesi",
+    "f_rabbit_quality": "Rabbit Air hava kalitesi sensörü",
     "wm_weighing": "Çamaşır tartılıyor",
     "wm_detergent": "Deterjan ölçülüyor",
     "wm_draining": "Su boşaltılıyor",
@@ -2586,6 +2590,9 @@
     "ok": "Tamam"
   },
   "humidifier": {
+    "powered": "Açık",
+    "idle": "Boşta",
+    "unknown": "Bilinmiyor",
     "name": "Nemlendirici",
     "off": "Kapalı",
     "humidifying": "Nemlendiriyor",

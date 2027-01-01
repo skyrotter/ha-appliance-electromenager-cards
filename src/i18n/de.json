@@ -3,6 +3,10 @@
     "retry": "Laden fehlgeschlagen. Erneut versuchen"
   },
   "common": {
+    "rabbit_speed": "Gemeldete Lüfterstufe",
+    "rabbit_preset": "Gemeldeter Modus",
+    "rabbit_quality": "Gemeldete Luftqualität",
+    "f_rabbit_quality": "Rabbit Air Luftqualitätssensor",
     "wm_weighing": "Beladung wird gewogen",
     "wm_detergent": "Waschmittel wird abgemessen",
     "wm_draining": "Abpumpen",
@@ -2586,6 +2590,9 @@
     "ok": "OK"
   },
   "humidifier": {
+    "powered": "An",
+    "idle": "Inaktiv",
+    "unknown": "Unbekannt",
     "name": "Luftbefeuchter",
     "off": "Aus",
     "humidifying": "Befeuchtet",
