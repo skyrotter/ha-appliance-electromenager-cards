@@ -6783,6 +6783,47 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// Exact Omada model elevations and read-only HA device diagnostic state.
+{
+ const models=[['omada_eap610_v3','EAP610','V3','ap',['front','side'],'white'],['omada_eap650_v120','EAP650','V1.20','ap',['front','side'],'white'],['omada_eap670_v220','EAP670','V2.20','ap',['front','side'],'white'],['omada_eap773_v1','EAP773','V1','ap',['front','side'],'white'],['omada_er605_v230','ER605','V2.30','gateway',['front'],'charcoal'],['omada_er7206_v220','ER7206','V2.20','gateway',['front'],'charcoal'],['omada_er8411_v1','ER8411','V1','gateway',['front'],'charcoal'],['omada_sg2008p_v330','SG2008P','V3.30','switch',['front','rear'],'charcoal'],['omada_sg2210p_v520','SG2210P','V5.20','switch',['front','rear'],'charcoal'],['omada_sg2428p_v520','SG2428P','V5.20','switch',['front'],'charcoal'],['omada_sg3428_v240','SG3428','V2.40','switch',['front'],'charcoal'],['omada_oc200_v3','OC200','V3','controller',['front'],'charcoal'],['omada_oc300_v120','OC300','V1.20','controller',['front'],'charcoal']];
+ const id='sensor.omada_status', cpu='sensor.omada_cpu',mem='sensor.omada_memory',fw='update.omada_firmware',wan='binary_sensor.omada_wan';
+ const status=(v)=>mk(id,v,{device_class:'enum'}),pct=(id,v)=>mk(id,v,{unit_of_measurement:'%'}),F=(v='off')=>mk(fw,v,{device_class:'firmware',installed_version:'1.2.3'}),W=(v)=>mk(wan,v,{device_class:'connectivity'});
+ const S=(v='connected',a='20',b='31',w='on')=>[status(v),pct(cpu,a),pct(mem,b),F(),W(w),mk('sensor.decoy_rate','30',{unit_of_measurement:'Mbit/s'})];
+ for(const [model,code,rev,kind,views,finish] of models)for(const view of views)for(const compact of [false,true]){
+  const cfg={model,view,compact,entity:id,entity_cpu:cpu,entity_memory:mem,entity_firmware:fw,entity_wan:wan,entity_download:'sensor.decoy_rate',entity_wifi:'switch.decoy',entity_reboot:'button.restart',extra_controls:[{entity:'button.restart'}],tap_action:{action:'toggle',entity:'switch.decoy'}},c=card('internet-box',cfg,S(),'en'),q=k=>c.sr.querySelector(k),ck=(n,v)=>ok(model+' '+view+' '+compact+' '+n,v),cr=q('ha-card');
+  ck('exact front / optional orthographic face',q('.omada-art')?.dataset.model===code&&q('.omada-art').dataset.revision===rev&&q('.omada-art').dataset.view===view&&q('.omada-art').dataset.finish===finish);
+  ck('connected means device adopted, not traffic LED',cr.classList.contains('omada-connected')&&!q('.led,.waves,.pk,.port')&&!q('.omada-art .lcd')&&!c.el._config.entity_download);
+  ck('only actual diagnostics',kind==='controller'?q('.tile[data-k="cpu"]').classList.contains('hide')&&q('.tile[data-k="memory"]').classList.contains('hide'):q('.tile[data-k="cpu"] .v').textContent.startsWith('20')&&q('.tile[data-k="memory"] .v').textContent.startsWith('31'));
+  ck('actual installed firmware',q('.tile[data-k="firmware"] .v')?.textContent==='1.2.3');
+  ck('only gateway actual mapped detection',q('.omada-art').dataset.reportedWan===(kind==='gateway'?'on':'unknown'));
+  ck('read-only guards remove reboot, toggle, extra controls',!c.el._config.entity_reboot&&!c.el._config.entity_wifi&&!c.el._config.extra_controls&&!c.el._config.tap_action&&q('#ibctrls').classList.contains('hide'));
+  c.el._cmd('reboot');c.el._cmd('wifi');q('.omada-art').dispatchEvent(new MouseEvent('click',{bubbles:true}));ck('no service dispatch',c.h.calls.length===0);
+  for(const state of ['pending','heartbeat_missed','isolated','adopt_failed','managed_externally','disconnected','unavailable','unknown','unexpected']){
+   c.el.hass=hassOf(S(state),'en');const expected=kind==='controller'||['unknown','unexpected'].includes(state)?'unavailable':state;
+   ck('exact state '+state,q('.omada-art').dataset.reportedStatus===expected&&cr.classList.contains('omada-'+expected)&&q('.omada-art').dataset.reportedWan==='unknown');
+   ck('still unless actual pending '+state,getComputedStyle(q('.omada-status-ring')).animationName===(expected==='pending'&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'omada-report':'none'));
+   if(kind!=='controller')ck('no stale percentages '+state,q('.tile[data-k="cpu"] .v').textContent.startsWith('--'));
+  }
+  c.el.hass=hassOf(S('connected','20watts','105','off'),'en');if(kind!=='controller')ck('invalid percentages neutral',q('.tile[data-k="cpu"] .v').textContent.startsWith('--')&&q('.tile[data-k="memory"] .v').textContent.startsWith('--'));
+  if(kind==='gateway'){ck('explicit negative single-port WAN detection',q('.omada-art').dataset.reportedWan==='off');ck('compact WAN tile has legible value and descriptive accessible label',q('.tile[data-k="omada_wan"] .lbl').textContent==='WAN'&&q('.tile[data-k="omada_wan"] .v').textContent==='Off'&&/Mapped WAN online detection: Off/.test(q('.tile[data-k="omada_wan"]').getAttribute('aria-label')));}
+  const h=hassOf([mk(id,'connected',{device_class:'enum'}),pct(cpu,'40'),pct(mem,'50'),F(),W('on')],'en');h.entities={[id]:{platform:'tplink_omada',translation_key:'device_status',device_id:'net'},[cpu]:{platform:'tplink_omada',translation_key:'mem_usage',device_id:'net'},[mem]:{platform:'tplink_omada',translation_key:'mem_usage',device_id:'unrelated'},[fw]:{platform:'tplink_omada',device_id:'net'},[wan]:{platform:'tplink_omada',translation_key:'wan_link',device_id:'net'}};c.el.hass=h;
+  if(kind!=='controller')ck('wrong role and other device rejected',q('.tile[data-k="cpu"] .v').textContent.startsWith('--')&&q('.tile[data-k="memory"] .v').textContent.startsWith('--'));
+  ck('physical WAN link not Internet online detection',q('.omada-art').dataset.reportedWan==='unknown');
+  c.el.hass=hassOf([mk(id,'connected',{device_class:'power'}),pct(cpu,'40')],'en');ck('wrong diagnostic class not connected',q('.omada-art').dataset.reportedStatus==='unavailable');
+  if(compact){c.el.style.width='257px';c.el.style.height='145px';const current=q('ha-card'),a=q('.omada-art').getBoundingClientRect(),b=current.getBoundingClientRect();ck('registry rebuild replaced previous card',!cr.isConnected&&current!==cr);ck('compact art fits current card',a.height>5&&a.bottom<=b.bottom+3&&a.right<=b.right+3);}
+  c.el.remove();
+ }
+ for(const [model,code,rev,kind,views,finish] of models)for(const alias of [code+' '+rev,'Omada '+code+' '+rev,'TP-Link Omada '+code+' '+rev]){const c=card('internet-box',{model:alias,entity:id,animations:false},S('pending'),'en');ok(model+' exact alias '+alias,c.sr.querySelector('.omada-art')?.dataset.revision===rev&&c.sr.querySelector('.omada-art')?.dataset.model===code&&getComputedStyle(c.sr.querySelector('.omada-status-ring')).animationName==='none'&&c.sr.querySelector('.omada-art').dataset.reportedStatus===(kind==='controller'?'unavailable':'pending'));c.el.remove();}
+ const ed=document.createElement('appliance-internet-box-card-editor');ed.setConfig({model:'omada_sg2008p_v330'});ed.hass=hassOf([],'en');const fields=ed._form.schema,options=fields.find(f=>f.name==='model').selector.select.options.map(o=>o.value);
+ ok('exact Omada choices and old FRITZ/UniFi/ASUS retained',models.every(m=>options.includes(m[0]))&&['fritzbox','unifi_udr7','asus_rt_ac88u'].every(k=>options.includes(k)));
+ ok('rear selector and no reboot/extra controls',fields.find(f=>f.name==='view').selector.select.options.map(o=>o.value).join()==='front,rear'&&!fields.some(f=>['entity_reboot','extra_controls','tap_action'].includes(f.name)));ed.remove();
+ const old=card('internet-box',{model:'fritzbox',entity:'binary_sensor.link'},[mk('binary_sensor.link','on',{device_class:'connectivity'})],'en');ok('legacy FRITZ card unchanged',!!old.sr.querySelector('svg .fbl')&&!old.sr.querySelector('.omada-art'));old.el.remove();
+ // Same-device native registry discovery is optional; manual override/opt-out remains authoritative.
+ const h=hassOf(S(),'en');h.entities={[id]:{entity_id:id,platform:'tplink_omada',translation_key:'device_status',device_id:'net'},[cpu]:{entity_id:cpu,platform:'tplink_omada',translation_key:'cpu_usage',device_id:'net'},[mem]:{entity_id:mem,platform:'tplink_omada',translation_key:'mem_usage',device_id:'net'},[fw]:{entity_id:fw,platform:'tplink_omada',device_id:'net'},[wan]:{entity_id:wan,platform:'tplink_omada',translation_key:'online_detection',device_id:'net'}};
+ const discovery=document.createElement('appliance-internet-box-card');document.getElementById('g').append(discovery);discovery.setConfig({model:'omada_er605_v230',entity:id,entity_memory:false});discovery.hass=h;
+ ok('native status anchored lookup, firmware role, explicit false and no automatic WAN mapping',discovery._config.entity_cpu===cpu&&discovery._config.entity_firmware===fw&&!discovery._config.entity_memory&&!discovery._config.entity_wan);discovery.remove();
+}
+
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

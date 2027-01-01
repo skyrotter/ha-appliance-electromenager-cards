@@ -3471,7 +3471,10 @@
     "v_front": "Framifrån",
     "v_side": "Från sidan",
     "air_entity": "Valfri entitet från radion: kortet hittar de andra",
-    "more": "Andra entiteter, om kortet ska använda andra"
+    "more": "Andra entiteter, om kortet ska använda andra",
+    "v_rear": "Bak",
+    "omada_managed_externally": "Externt hanterad",
+    "omada_wan": "Kopplad WAN-onlinedetektering"
   },
   "pet_feeder": {
     "name": "Djurmatare",

@@ -3330,7 +3330,10 @@
     "v_front": "Vorne",
     "v_side": "Seite",
     "air_entity": "Eine beliebige Entität des Funkgeräts: die Karte findet die übrigen",
-    "more": "Weitere Entitäten, wenn die Karte andere verwenden soll"
+    "more": "Weitere Entitäten, wenn die Karte andere verwenden soll",
+    "v_rear": "Hinten",
+    "omada_managed_externally": "Extern verwaltet",
+    "omada_wan": "Zugeordnete WAN-Online-Erkennung"
   },
   "pet_feeder": {
     "name": "Futterautomat",

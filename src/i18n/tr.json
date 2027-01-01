@@ -3471,7 +3471,10 @@
     "v_front": "Önden",
     "v_side": "Yandan",
     "air_entity": "Telsizin herhangi bir varlığı: kart diğerlerini bulur",
-    "more": "Kart farklı varlıklar kullanacaksa diğer varlıklar"
+    "more": "Kart farklı varlıklar kullanacaksa diğer varlıklar",
+    "v_rear": "Arka",
+    "omada_managed_externally": "Harici yönetiliyor",
+    "omada_wan": "Eşlenen WAN çevrimiçi algılama"
   },
   "pet_feeder": {
     "name": "Mama kabı",

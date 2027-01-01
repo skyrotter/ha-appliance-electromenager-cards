@@ -3132,7 +3132,10 @@
     "v_front": "Forfra",
     "v_side": "Fra siden",
     "air_entity": "En vilkårlig entitet fra radioen: kortet finder de andre",
-    "more": "Andre entiteter, hvis kortet skal bruge andre"
+    "more": "Andre entiteter, hvis kortet skal bruge andre",
+    "v_rear": "Bagside",
+    "omada_managed_externally": "Eksternt administreret",
+    "omada_wan": "Tilknyttet WAN-onlinekontrol"
   },
   "pet_feeder": {
     "name": "Foderautomat",

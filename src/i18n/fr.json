@@ -3471,7 +3471,10 @@
     "v_front": "Face",
     "v_side": "Côté",
     "air_entity": "N'importe quelle entité de la radio : la carte trouve les autres",
-    "more": "Autres entités, si la carte doit en utiliser de différentes"
+    "more": "Autres entités, si la carte doit en utiliser de différentes",
+    "v_rear": "Arrière",
+    "omada_managed_externally": "Géré en externe",
+    "omada_wan": "Détection en ligne WAN associée"
   },
   "pet_feeder": {
     "name": "Distributeur de croquettes",

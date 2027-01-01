@@ -440,7 +440,77 @@
         <path d="M0 90.4L4 88H113L117 90.4Z" fill="url(#ib-ufac)"/><g transform="translate(0 90)">${window.applianceFront('ib-ufd', { size: [117, 26.5, 32.5], r: 30, inset: 10, dip: .02, col: ['#4a4c4c', ['#1b1c1c', '#333434'], ['#4c4f4e', '#6e7170']], foot: ['#303131', '#1c1d1d'], rim: ['#9a9d9c', .5], shade: [.02, .12] })}</g>
         ${scr}${ufSign(58.5, 114, 10, 2.9, '#191a1a', 'AirWire')}` }; })(),
   };
+  /* Exact UK OEM pictured Omada hardware revisions. Native HA device-status only, never physical LEDs or inferred traffic. */
+  const OMADA_ROWS = [
+    ['eap610_v3','EAP610','V3','ap',160,33.6,'white','tp-link','disk'],
+    ['eap650_v120','EAP650','V1.20','ap',160,33.6,'white','tp-link','disk'],
+    ['eap670_v220','EAP670','V2.20','ap',220,32.5,'white','Omada','disk_wide'],
+    ['eap773_v1','EAP773','V1','ap',220,32.5,'white','tp-link','disk_rim'],
+    ['er605_v230','ER605','V2.30','gateway',158,25,'charcoal','Omada','er605'],
+    ['er7206_v220','ER7206','V2.20','gateway',226,35,'charcoal','tp-link','er7206'],
+    ['er8411_v1','ER8411','V1','gateway',440,44,'charcoal','tp-link','er8411'],
+    ['sg2008p_v330','SG2008P','V3.30','switch',209,26,'charcoal','tp-link | Omada','sg2008p',true],
+    ['sg2210p_v520','SG2210P','V5.20','switch',209,26,'charcoal','tp-link | Omada','sg2210p',true],
+    ['sg2428p_v520','SG2428P','V5.20','switch',440,44,'charcoal','tp-link | Omada','sg2428p',true],
+    ['sg3428_v240','SG3428','V2.40','switch',440,44,'charcoal','Omada','sg3428'],
+    ['oc200_v3','OC200','V3','controller',100,25,'charcoal','Omada','oc200'],
+    ['oc300_v120','OC300','V1.20','controller',294,44,'charcoal','Omada','oc300']
+  ];
+  const OMADA_MODELS=Object.fromEntries(OMADA_ROWS.map(([id,code,revision,kind,w,h,finish,logo,profile,poe])=>['omada_'+id,{omada:true,label:'TP-Link Omada '+code+' '+revision,code,revision,kind,w,h,finish,logo,profile,poe:!!poe,views:profile==='sg2008p'||profile==='sg2210p'?['front','rear']:kind==='ap'?['front','side']:['front']} ]));
+  const omadaNormal=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const OMADA_ALIASES=Object.fromEntries(Object.entries(OMADA_MODELS).flatMap(([k,m])=>[m.code+' '+m.revision,'Omada '+m.code+' '+m.revision,'TP-Link Omada '+m.code+' '+m.revision].map(a=>[omadaNormal(a),k])));
+  const OMADA_STATUS=['connected','disconnected','pending','heartbeat_missed','isolated','adopt_failed','managed_externally'];
+  const omadaRegistry=(h,id,key,device)=>{const r=h?.entities?.[id];return !r||r.platform==='tplink_omada'&&(key==='firmware'?/^update\./.test(id):r.translation_key===key)&&(!device||r.device_id===device);};
+  const omadaStatus=(s,h,id,kind)=>s&&/^sensor\./.test(s.entity_id||'')&&s.attributes?.device_class==='enum'&&omadaRegistry(h,id,'device_status')&&OMADA_STATUS.includes(s.state)&&(kind!=='controller'||s.state==='connected')?s.state:'unavailable';
+  const omadaPercent=(s,h,id,key,device)=>{if(!s||!/^sensor\./.test(s.entity_id||'')||s.attributes?.unit_of_measurement!=='%'||!omadaRegistry(h,id,key,device)||!/^\d+(?:\.\d+)?$/.test(String(s.state).trim()))return NaN;const v=Number(s.state);return v<=100?v:NaN;};
+  // Explicit online-detection of a single mapped WAN port. LAN connectivity or WAN physical link are not internet detection.
+  const omadaWan=(s,h,id,device)=>/^binary_sensor\./.test(s?.entity_id||'')&&s.attributes?.device_class==='connectivity'&&omadaRegistry(h,id,'online_detection',device)&&['on','off'].includes(s.state)?s.state:'unknown';
+  const omadaArt=(label,m,c)=>{
+    const view=m.views.includes(c.view)?c.view:'front',n=v=>Math.round(v*100)/100,rect=(x,y,w,h,rx,fill,stroke='none',sw=.55)=>'<rect x="'+n(x)+'" y="'+n(y)+'" width="'+n(w)+'" height="'+n(h)+'" rx="'+rx+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'"/>',text=(x,y,t,size=3.1,fill='#c1c8ce',anchor='start')=>'<text x="'+n(x)+'" y="'+n(y)+'" text-anchor="'+anchor+'" fill="'+fill+'" font-size="'+size+'" font-family="Arial,sans-serif">'+esc(t)+'</text>',dot=(x,y,r=.85)=>'<circle cx="'+n(x)+'" cy="'+n(y)+'" r="'+r+'" fill="#819086" stroke="#272e30" stroke-width=".35"/>',dark='#2e353a',caseFill='url(#omada-dark)',port=(x,y,w=9,h=7)=>'<g data-physical-socket="rj45">'+rect(x,y,w,h,.5,'#adb3b6','#75818a')+rect(x+.85,y+1,w-1.7,h-1.65,.25,'#10171c')+rect(x+w*.27,y+h*.72,w*.46,h*.21,.1,'#3d4549')+Array.from({length:6},(_,i)=>rect(x+w*.2+i*w*.12,y+h*.18,.35,h*.32,.08,'#78806f')).join('')+'</g>',sfp=(x,y,w=9,h=5)=>'<g data-physical-socket="sfp">'+rect(x,y,w,h,.2,'#9ba3a6','#7d868a')+rect(x+.6,y+.6,w-1.2,h-1.2,.1,'#1b2024')+'</g>',usb=(x,y,w=9,h=3,blue=false)=>'<g data-physical-socket="usb">'+rect(x,y,w,h,.25,'#a9b3b7')+rect(x+.7,y+.55,w-1.4,h-1.1,.1,blue?'#267ba1':'#1a1d20')+'</g>';
+    let art='';
+    if(m.kind==='ap'){
+      if(view==='front'){
+        const rad=m.w===160?53:59; art='<circle cx="150" cy="77" r="'+rad+'" fill="url(#omada-white)" stroke="#d8dce0" stroke-width=".8"/>';
+        if(m.profile==='disk_rim')art+='<circle cx="150" cy="77" r="'+(rad-2.1)+'" fill="none" stroke="#dfe4e7" stroke-width="1.1"/>';
+        art+='<circle cx="150" cy="77" r="'+n(rad*.335)+'" fill="url(#omada-center)" stroke="#dce0e3" stroke-width=".8"/>'+text(150,78,m.logo,5.6,'#92999f','middle')+(m.logo==='Omada'?text(150,84,'by TP-Link',2.8,'#999fa3','middle'):'');
+        art+=rect(149,77+rad*.82,2,3,.7,'#aebec2');
+      } else {
+        const w=166,h=w*m.h/m.w,x=150-w/2,y=78-h/2;
+        art=rect(x,y,w,h/2,3,'url(#omada-white)','#d1d7da')+'<path d="M'+x+' '+n(y+h*.48)+'L'+n(x+w*.095)+' '+n(y+h)+'H'+n(x+w*.905)+'L'+n(x+w)+' '+n(y+h*.48)+'Z" fill="#d6dade" stroke="#bfc5ca" stroke-width=".45"/>';
+        art+=Array.from({length:27},(_,i)=>'<path d="M'+n(x+w*.12+i*w*.029)+' '+n(y+h*.54)+'l2 '+n(h*.39)+'" stroke="#a9b0b5" stroke-width=".65"/>').join('');
+      }
+    }else{
+      const w=m.w>=294?270:m.w>=200?244:m.w>=150?210:160,h=w*m.h/m.w,x=(300-w)/2,y=75-h/2,top=y+h*.22,ph=h*.44;
+      const X=p=>x+w*p, Y=p=>y+h*p, R=(a,b,c,d,rx,f,s)=>rect(X(a),Y(b),w*c,h*d,rx,f,s),P=(a,b,width=.068,height=.53)=>port(X(a),Y(b),w*width,h*height),S=(a,b,width=.048,height=.33)=>sfp(X(a),Y(b),w*width,h*height),U=(a,b,width=.045,height=.12,blue=false)=>usb(X(a),Y(b),w*width,h*height,blue),D=(a,b)=>dot(X(a),Y(b),Math.min(1.05,h*.04)),cols=(start,count,pitch,at=.28,width=.062,height=.5)=>Array.from({length:count},(_,i)=>P(start+i*pitch,at,width,height)).join('');
+      art=rect(x,y,w,h,1.2,caseFill,'#575e64')+R(.009,.06,.982,.87,1.05,'#363b40','#252c30');
+      if(view==='rear'){
+        art+=R(.035,.28,.05,.43,.4,'#9ea4aa')+R(.04,.32,.04,.34,.2,'#14191d')+cols(.185,8,.073,.24,.061,.57);if(m.profile==='sg2210p') art+=S(.79,.38,.065,.36)+S(.87,.38,.065,.36);
+      } else if(m.profile==='er605'){
+        art+=text(X(.025),Y(.24),m.logo,4.9)+text(X(.14),Y(.18),'PWR')+text(X(.14),Y(.41),'SYS')+text(X(.14),Y(.64),'USB')+D(.19,.18)+D(.19,.41)+D(.19,.64)+R(.25,.17,.035,.59,.35,'#b2b6bc','#79838a')+R(.256,.24,.023,.45,.1,'#171d22')+cols(.335,5,.101,.17,.088,.59)+D(.89,.69)+text(X(.96),Y(.14),m.code,3.2,'#d5dce2','end');
+      } else if(m.profile==='er7206'){
+        art+=text(X(.03),Y(.27),m.logo,5)+text(X(.035),Y(.80),m.code,4)+D(.16,.45)+D(.20,.45)+D(.16,.65)+D(.20,.65)+R(.25,.21,.035,.50,.3,'#a8b1b7')+R(.256,.26,.023,.40,.1,'#2d89b5')+S(.41,.34,.068,.36)+cols(.54,5,.076,.24,.066,.53)+D(.96,.7);
+      } else if(m.profile==='er8411'){
+        art+=text(X(.025),Y(.24),m.logo,4.8)+text(X(.025),Y(.78),m.code)+Array.from({length:8},(_,i)=>D(.12+.022*(i%4),.30+.3*Math.floor(i/4))).join('')+U(.31,.60,.035,.16,true)+U(.39,.60,.035,.16,true)+P(.455,.39,.038,.38)+S(.505,.49,.034,.29)+S(.55,.49,.034,.29)+S(.595,.49,.034,.29)+cols(.64,8,.043,.35,.038,.44);
+      } else if(/^sg2(?:008|210)p$/.test(m.profile)){
+        const nPort=m.profile==='sg2008p'?8:10;art+=text(X(.035),Y(.26),m.logo,5)+text(X(.035),Y(.56),m.code,4)+text(X(.035),Y(.76),'Gigabit Switch',3)+[.21,.37,.53,.69].map(p=>D(.26,p)).join('');
+        art+=Array.from({length:nPort},(_,i)=>D(.42+i*.048,.68)).join('')+Array.from({length:m.profile==='sg2008p'?4:8},(_,i)=>D(.42+i*.048,.39)).join('')+D(.89,.67)+D(.94,.30)+D(.94,.48)+D(.94,.66);
+      } else if(['sg2428p','sg3428'].includes(m.profile)){
+        art+=text(X(.026),Y(.25),m.logo,4.3)+text(X(.026),Y(.72),m.code,3.4)+Array.from({length:24},(_,i)=>D(.12+.0105*(i%12),.38+.24*Math.floor(i/12))).join('');
+        if(m.profile==='sg3428'){art+=P(.292,.53,.036,.33)+U(.332,.67,.028,.11);}
+        else art+=R(.255,.32,.06,.42,.3,'#31393d','#707a81')+D(.34,.23)+D(.34,.46)+D(.34,.68);
+        for(let g=0;g<3;g++)for(let row=0;row<2;row++)art+=cols(.375+g*.144,4,.031,.17+row*.38,.028,.34);
+        art+=Array.from({length:4},(_,i)=>S(.83+i*.037,.58,.033,.24)).join('');
+      } else if(m.profile==='oc200'){
+        art+=D(.07,.38)+D(.07,.62)+text(X(.025),Y(.2),'Cloud',4)+text(X(.025),Y(.83),'Power',3.8)+P(.15,.17,.17,.61)+P(.36,.17,.17,.61)+U(.57,.44,.13,.19)+D(.76,.55)+text(X(.975),Y(.16),m.code,4,'#cbd0d4','end')+text(X(.975),Y(.82),m.logo,5,'#d6dce1','end');
+      } else if(m.profile==='oc300'){
+        art+=text(X(.035),Y(.22),m.logo,5)+text(X(.035),Y(.77),m.code,3.5)+D(.57,.70)+D(.61,.48)+D(.61,.73)+P(.65,.35,.064,.53)+P(.73,.35,.064,.53)+U(.83,.62,.065,.18,true);
+      }
+    }
+    return '<svg viewBox="0 0 300 180" role="img" aria-label="'+esc(label)+'" data-view="'+view+'" data-model="'+m.code+'" data-revision="'+m.revision+'" data-finish="'+m.finish+'" class="omada-art"><defs><linearGradient id="omada-dark" x2="0" y2="1"><stop stop-color="#4b5156"/><stop offset="1" stop-color="#22292e"/></linearGradient><linearGradient id="omada-white" x2="0" y2="1"><stop stop-color="#fafbfc"/><stop offset="1" stop-color="#e0e4e7"/></linearGradient><radialGradient id="omada-center"><stop stop-color="#f5f6f6"/><stop offset=".88" stop-color="#e5e8ea"/><stop offset="1" stop-color="#ced4d8"/></radialGradient></defs>'+art+'<g class="omada-cue" aria-hidden="true"><circle class="omada-status-dot" cx="111" cy="147" r="4"/><circle class="omada-status-ring" cx="111" cy="147" r="6" fill="none" stroke-width="1.3"/><rect class="omada-wan-track" x="146" y="145" width="44" height="4" rx="2"/><rect class="omada-wan-fill" x="146" y="145" width="44" height="4" rx="2"/></g>'+text(150,169,m.code+' '+m.revision,8,'var(--secondary-text-color)','middle')+'</svg>';
+  };
+
   const MODELS = {
+    ...OMADA_MODELS,
     freebox_pop: {
       label: 'Freebox Pop', pw: 601, ph: 335, box: [70, 56, 160, 89], wave: [150, 52],
       img: 'data:image/webp;base64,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',
@@ -640,7 +710,7 @@
   for (const k in MODELS) if (/^unifi_(.*_black|u7_industrial|airwire)$/.test(k)) MODELS[k].ink = true; // black cases: offline they get a thin pale edge
   const UNIFI_KEYS = Object.fromEntries(Object.keys(MODELS).filter((k) => MODELS[k].uf).flatMap((k) => [[ufName(MODELS[k].label), k], [ufName(k), k]]));
   Object.assign(ALIAS, AIR.ALIAS, Object.fromEntries('erx x,erxsfp x_sfp,er4 4,er6p 6p,er10x 10x,er12 12,er12p 12p,erlite3 lite,erpoe5 poe,er8 8,er8xg infinity,edgerouter8xg infinity'.split(',').map((a) => a.split(' ')).map(([a, k]) => [a, 'edgerouter_' + k])));
-  const modelKey = (m) => { const k = String(m || '').toLowerCase(); if (MODELS[k]) return k; const n = k.replace(/[^a-z0-9]/g, ''); return ALIAS[n] || UNIFI_KEYS[ufName(k)] || ALIAS[ufName(k)] || 'freebox_pop'; };
+  const modelKey = (m) => { const k = String(m || '').toLowerCase(); if (MODELS[k]) return k; const n = k.replace(/[^a-z0-9]/g, ''); return OMADA_ALIASES[n] || ALIAS[n] || UNIFI_KEYS[ufName(k)] || ALIAS[ufName(k)] || 'freebox_pop'; };
   // the drawing: an airMAX radio with a side view shows it with view: side
   const pick = (c) => { const m = MODELS[modelKey(c.model)]; return m.side && /^side$/i.test(String(c.view || '').trim()) ? m.side : m; };
 
@@ -651,6 +721,21 @@
 
   const UF = window.applianceUnifi; // states of the UniFi devices (card-helpers.js)
   const CSS = `
+.omada-art{max-width:calc(100% * min(1,var(--illus-scale,1)))}
+.omada-status-dot{fill:#71808b}.omada-status-ring{stroke:#71808b;opacity:0}
+.omada-exact.omada-connected .omada-status-dot{fill:var(--ib-ok)}
+.omada-exact:is(.omada-disconnected,.omada-isolated,.omada-adopt_failed,.omada-heartbeat_missed) .omada-status-dot{fill:var(--ib-alert)}
+.omada-exact:is(.omada-pending,.omada-managed_externally) .omada-status-dot{fill:#e9a746}
+.omada-exact.omada-pending .omada-status-ring{stroke:#e9a746;opacity:1;animation:omada-report 1.8s ease-in-out infinite}
+@keyframes omada-report{0%,100%{opacity:.5;transform:scale(.9)}50%{opacity:1;transform:scale(1.5)}}
+.omada-status-ring{transform-box:fill-box;transform-origin:center}
+.omada-exact.noanim .omada-status-ring{animation:none!important}
+@media(prefers-reduced-motion:reduce){.omada-exact .omada-status-ring{animation:none!important}}
+.omada-wan-track,.omada-wan-fill{opacity:0;fill:#71808b}.omada-exact.omada-wan-visible .omada-wan-track{opacity:.38}.omada-exact.omada-wan-on .omada-wan-fill{fill:var(--ib-ok);opacity:.9}.omada-exact.omada-wan-off .omada-wan-fill{fill:var(--ib-alert);opacity:.9}
+ha-card.compact.omada-exact>svg{flex:1 1 0;min-height:0;height:0;width:100%;max-width:100%;margin:0 auto}
+ha-card.compact.omada-exact>.tiles{flex:0 1 auto;min-height:0;max-height:65px;overflow:auto;scrollbar-width:thin}
+.omada-exact:is(.omada-pending,.omada-managed_externally) .badge{background:#6f4d21;color:#ffe2b0}
+
 :host{display:block;height:100%}ha-card{height:100%;box-sizing:border-box;display:block;padding:10px 12px 12px;overflow:hidden;
   --ib-ok:var(--appliance-ok-color,#43a047);--ib-alert:var(--appliance-alert-color,#db4437);--dn:#2f9bff;--up:#ff9f1a;--wifi:#4db2ff;--act:0;--spd:2s}
 .head{display:flex;flex-wrap:wrap;align-items:center;align-content:flex-start;justify-content:space-between;gap:4px 8px;min-height:var(--ac-head-min,0)}
@@ -944,6 +1029,7 @@ ${AIR.css}${UFR.dead}.dead .ufd *,.dead .desk .port .led{opacity:0!important;ani
   };
 
   const SVG = (label, m, drawing, c) => {
+    if (m.omada) return omadaArt(label,m,c);
     if (m.link) return LINK(label);
     if (m.air) return AIR.SVG(label, m, c, esc, UF.chip(Math.min(m.box[0] + m.box[2] - 4, 236), m.box[1] + 10, Math.max(m.box[0] + 4, 64), m.box[1] + 10));
     if (m.umr) return UMR(label, m.umr === 'max');
@@ -1026,7 +1112,13 @@ ${AIR.css}${UFR.dead}.dead .ufd *,.dead .desk .port .led{opacity:0!important;ani
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       this._c = { show_status: true, show_controls: true, show_download: true, show_upload: true, show_devices: true, show_wifi: true, ...c };
       // rack gateways with a prefix: the entities of their ports are followed too
-      this._watch = c.prefix ? { ...this._c, _ports: this._keys(MODELS[modelKey(this._c.model)]).map((n) => this._port(n)) } : this._c;
+      if (MODELS[modelKey(this._c.model)].omada) {
+        // Keep only the explicit read-only device fields and presentation settings. No generic auto-toggles, event actions or ports.
+        for(const k of Object.keys(this._c))if((/^entity_/.test(k)&&!['entity_cpu','entity_memory','entity_firmware','entity_wan'].includes(k))||['prefix','ports','extra_controls','tap_action','hold_action','double_tap_action','extra_tiles'].includes(k))delete this._c[k];
+        this._c.show_controls=false;
+        const m=MODELS[modelKey(this._c.model)];if(m.kind==='controller'){delete this._c.entity_cpu;delete this._c.entity_memory;}if(m.kind!=='gateway')delete this._c.entity_wan;
+      }
+      this._watch = this._c.prefix ? { ...this._c, _ports: this._keys(MODELS[modelKey(this._c.model)]).map((n) => this._port(n)) } : this._c;
       this._own = this._c; this._reg = null; this._tap = ''; this._find(this._hass);
       this._open = ''; // panel under the drawing: 'wifi' (Wi-Fi clients) or 'p' and the name of a port
       this._built = false;
@@ -1035,6 +1127,18 @@ ${AIR.css}${UFR.dead}.dead .ufd *,.dead .desk .port .led{opacity:0!important;ani
     set hass(h) { this._find(h); const ch = this._c && window.applianceChanged(this, h, this._watch); this._hass = h; if (ch) this._render(); else if (this._built && this._open) this._panel(); }
     // airMAX radio: one of its entities is enough, the others are those of the same device. That entity is no state of its own
     _find(h) {
+      if(this._own&&MODELS[modelKey(this._own.model)].omada){
+        if(!h||this._reg===h.entities)return;
+        this._reg=h.entities;const raw=this._dvIn||this._own, own={...this._own}, m=MODELS[modelKey(own.model)], devices=Array.isArray(raw.device)?raw.device:raw.device?[raw.device]:[], entries=Object.values(h.entities||{}), anchor=entries.find(e=>e.entity_id===raw.entity&&e.platform==='tplink_omada'&&e.translation_key==='device_status'), device=anchor?.device_id||(devices.length===1?devices[0]:null);
+        // Explicit mappings (including explicit false/null) win; generic picker suggestions must not override native semantics.
+        for(const [k,key] of [['entity','device_status'],['entity_cpu','cpu_usage'],['entity_memory','mem_usage'],['entity_firmware','firmware']]){
+          if(k!=='entity'&&m.kind==='controller'&&k!=='entity_firmware'){delete own[k];continue;}
+          if(Object.hasOwn(raw,k)){own[k]=raw[k];continue;}
+          delete own[k];if(device){const found=entries.filter(e=>e.device_id===device&&e.platform==='tplink_omada'&&(key==='firmware'?/^update\./.test(e.entity_id||'')&&h.states?.[e.entity_id]?.attributes?.device_class==='firmware':e.translation_key===key)&&!e.hidden&&!e.hidden_by&&!e.disabled_by);if(found.length===1)own[k]=found[0].entity_id;}
+        }
+        if(m.kind==='gateway'&&Object.hasOwn(raw,'entity_wan'))own.entity_wan=raw.entity_wan;else delete own.entity_wan;
+        this._c=this._watch=own;this._built=false;return;
+      }
       if (!this._own || !h || this._reg === h.entities || !MODELS[modelKey(this._own.model)].air) return;
       const own = this._own, raw = this._dvIn || own, devices = Array.isArray(own.device) ? own.device : own.device ? [own.device] : [];
       // The generic picker may not know airOS-specific sensor keys; use the selected device only as a discovery anchor.
@@ -1165,7 +1269,7 @@ ${m.uf ? '        <div class="udr hide" id="ibports"></div><div class="udp hide"
     }
 
     _cmd(k) {
-      const c = this._c, hass = this._hass; if (!hass) return;
+      const c = this._c, hass = this._hass; if (!hass || MODELS[modelKey(c.model)].omada) return;
       // Wi-Fi (ou une bande) : couper demande confirmation (désactivable avec confirm_actions: false), rallumer se fait d'un appui
       const wid = k === 'wifi' ? c.entity_wifi : BANDS.some((b) => b[0] === k) ? c['entity_' + k] : '';
       if (wid) {
@@ -1344,9 +1448,28 @@ ${m.uf ? '        <div class="udr hide" id="ibports"></div><div class="udp hide"
       const poe = v('poe'); set('poeon', poe != null); this._root.querySelector('.poep').classList.toggle('on', poe === 'on'); set('locon', v('locate') === 'on');
     }
 
+    _renderOmada(){
+      const c=this._c,r=this._root,m=this._model,card=this._card,h=this._hass,s=this._st(c.entity),status=omadaStatus(s,h,c.entity,m.kind),device=h?.entities?.[c.entity]?.device_id,base=status==='connected'?'online':status==='unavailable'?'unavailable':['pending','managed_externally'].includes(status)?'pending':'offline';
+      const wan=m.kind==='gateway'&&status==='connected'?omadaWan(this._st(c.entity_wan),h,c.entity_wan,device):'unknown';
+      card.className=base+' omada-exact omada-'+status+(c.animations===false?' noanim':'')+(c.compact===true?' compact':'')+(m.kind==='gateway'&&c.entity_wan?' omada-wan-visible omada-wan-'+wan:'');
+      const art=r.querySelector('.omada-art');art.dataset.reportedStatus=status;art.dataset.reportedWan=wan;
+      r.getElementById('ibtitle').textContent=c.name||m.label;
+      const badge=r.getElementById('ibbadge');const labels={connected:'p_yes',disconnected:'p_no',adopt_failed:'adoption_failed',managed_externally:'omada_managed_externally'};
+      badge.textContent=status!=='unavailable'&&typeof h?.formatEntityState==='function'?h.formatEntityState(s):this._t(labels[status]||status);badge.style.display=c.show_status===false?'none':'';
+      const ctr=r.getElementById('ibctrls');ctr.classList.add('hide');ctr.replaceChildren();
+      r.querySelectorAll('.tile').forEach(t=>t.classList.add('hide'));
+      const tile=(k,id,value,unit='')=>{if(!id)return;let el=r.querySelector('.tile[data-k="'+k+'"]');if(!el){el=document.createElement('div');el.className='tile';el.dataset.k=k;el.innerHTML='<div class="l"><span class="lbl"></span></div><div class="v"></div>';r.querySelector('.tiles').append(el);el.addEventListener('click',()=>this._more(id));}el.classList.remove('hide');el.querySelector('.lbl').textContent=this._l(k);const small=document.createElement('small');small.textContent=unit;el.querySelector('.v').replaceChildren(String(value),small);};
+      if(m.kind!=='controller')for(const [k,key] of [['cpu','cpu_usage'],['memory','mem_usage']])if(c['show_'+k]!==false){const id=c['entity_'+k],v=status==='connected'?omadaPercent(this._st(id),h,id,key,device):NaN;tile(k,id,this._fmt(v,1),'%');}
+      const fw=this._st(c.entity_firmware);if(c.entity_firmware&&/^update\./.test(fw?.entity_id||'')&&fw.attributes?.device_class==='firmware'&&omadaRegistry(h,c.entity_firmware,'firmware',device))tile('firmware',c.entity_firmware,status==='connected'&&['on','off'].includes(fw.state)&&typeof fw.attributes?.installed_version==='string'?fw.attributes.installed_version:'--');
+      if(m.kind==='gateway'&&c.entity_wan){
+        tile('omada_wan',c.entity_wan,wan==='unknown'?'--':this._t(wan==='on'?'on':'off'));
+        const t=r.querySelector('.tile[data-k="omada_wan"]'),description=this._l('omada_wan');t.querySelector('.lbl').textContent='WAN';t.title=description+': '+t.querySelector('.v').textContent;t.setAttribute('aria-label',t.title);
+      }
+    }
     _render() {
       if (!this._built || this._model !== pick(this._c) || this._drawing !== (!pick(this._c).img || /^(svg|drawing|dessin)$/i.test(String(this._c.illustration || '')))) this._build();
       const c = this._c, r = this._root, card = this._card, m = this._model;
+      if(m.omada){this._renderOmada();return;}
       const key = !m.uf ? '' : m.link ? this._link() : m.air ? this._airkey() : this._uf(), st = m.uf ? UF.base(key) : this._state();
       this._clock();
       const wifiS = this._st(c.entity_wifi), bandS = BANDS.map((b) => this._st(c['entity_' + b[0]])).filter(Boolean);
@@ -1442,10 +1565,11 @@ ${m.uf ? '        <div class="udr hide" id="ibports"></div><div class="udp hide"
       const bool = (name, def = true) => ({ name, selector: { boolean: {} }, default: def });
       this._form.hass = this._hass;
       this._form.data = this._c;
-      const { uf, cell, rack, air, side } = MODELS[modelKey(this._c.model)] || {};
+      const { uf, cell, rack, air, side, omada, views, kind } = MODELS[modelKey(this._c.model)] || {};
       const model = { name: 'model', selector: { select: { mode: 'dropdown', options: Object.entries(MODELS).map(([value, m]) => ({ value, label: m.label })) } } };
       // airMAX radio: one entity is enough, the others are there to replace what the card finds
-      if (air) this._form.schema = [
+      if (omada) this._form.schema=[{name:'device',selector:{device:{multiple:false}}},{name:'name',selector:{text:{}}},model,...(views.length>1?[{name:'view',selector:{select:{mode:'dropdown',options:views.map(value=>({value,label:this._own('v_'+value,'')}))}}}]:[]),ent('entity','sensor'),...(kind==='controller'?[]:[ent('entity_cpu','sensor'),ent('entity_memory','sensor')]),ent('entity_firmware','update'),...(kind==='gateway'?[{...ent('entity_wan','binary_sensor'),label:this._own('omada_wan','')}]:[]),{name:'labels',selector:{object:{}}},{name:'illustration_size',selector:{number:{min:30,max:300,step:5,mode:'slider',unit_of_measurement:'%'}}},{name:'transparent',selector:{boolean:{}}},window.applianceLanguageField(T),{type:'grid',name:'',schema:[bool('show_status'),bool('compact',false),bool('animations')]}];
+      else if (air) this._form.schema = [
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } }, model, ...(side ? [{ name: 'view', selector: { select: { mode: 'dropdown', options: ['front', 'side'].map((value) => ({ value, label: this._own('v_' + value, '') })) } } }] : []), ent('entity'),
         { type: 'expandable', name: '', title: this._own('more', ''), flatten: true, schema: [ent('entity_link'), ent('entity_signal', 'sensor'), ...Object.keys(AIR.KEYS).map((k) => ent('entity_' + k, AIR.TAGS[k] ? 'binary_sensor' : 'sensor')), ent('entity_firmware', 'update'), ent('entity_reboot', 'button'), { name: 'max_speed', selector: { number: { min: 10, max: 10000, step: 10, mode: 'box', unit_of_measurement: 'Mb/s' } } }] },

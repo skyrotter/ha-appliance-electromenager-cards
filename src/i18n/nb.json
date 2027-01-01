@@ -4272,7 +4272,10 @@
     "v_front": "Forfra",
     "v_side": "Fra siden",
     "air_entity": "En hvilken som helst entitet fra radioen: kortet finner de andre",
-    "more": "Andre entiteter, hvis kortet skal bruke andre"
+    "more": "Andre entiteter, hvis kortet skal bruke andre",
+    "v_rear": "Bak",
+    "omada_managed_externally": "Administrert eksternt",
+    "omada_wan": "Tilknyttet WAN-nettdeteksjon"
   },
   "pet_feeder": {
     "name": "Automatisk matmater",

@@ -4354,7 +4354,10 @@
     "v_front": "Voorkant",
     "v_side": "Zijkant",
     "air_entity": "Een willekeurige entiteit van de radio: de kaart vindt de andere",
-    "more": "Andere entiteiten, als de kaart andere moet gebruiken"
+    "more": "Andere entiteiten, als de kaart andere moet gebruiken",
+    "v_rear": "Achter",
+    "omada_managed_externally": "Extern beheerd",
+    "omada_wan": "Gekoppelde WAN-onlinedetectie"
   },
   "pet_feeder": {
     "name": "Voerautomaat",

@@ -3443,7 +3443,10 @@
     "v_front": "Frente",
     "v_side": "Lado",
     "air_entity": "Qualquer entidade do rádio: o cartão encontra as restantes",
-    "more": "Outras entidades, se o cartão dever usar outras"
+    "more": "Outras entidades, se o cartão dever usar outras",
+    "v_rear": "Traseira",
+    "omada_managed_externally": "Gerido externamente",
+    "omada_wan": "Deteção online WAN associada"
   },
   "pet_feeder": {
     "name": "Alimentador de animais",

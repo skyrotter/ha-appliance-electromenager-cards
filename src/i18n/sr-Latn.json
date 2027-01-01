@@ -3471,7 +3471,10 @@
     "v_front": "Spreda",
     "v_side": "Sa strane",
     "air_entity": "Bilo koji entitet radija: kartica nalazi ostale",
-    "more": "Ostali entiteti, ako kartica treba da koristi druge"
+    "more": "Ostali entiteti, ako kartica treba da koristi druge",
+    "v_rear": "Zadnja strana",
+    "omada_managed_externally": "Spoljno upravljanje",
+    "omada_wan": "Povezana WAN provera na mreži"
   },
   "pet_feeder": {
     "name": "Hranilica za ljubimce",

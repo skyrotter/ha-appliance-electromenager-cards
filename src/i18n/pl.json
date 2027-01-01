@@ -4161,7 +4161,10 @@
     "v_front": "Przód",
     "v_side": "Bok",
     "air_entity": "Dowolna encja radia: karta znajdzie pozostałe",
-    "more": "Inne encje, jeśli karta ma używać innych"
+    "more": "Inne encje, jeśli karta ma używać innych",
+    "v_rear": "Tył",
+    "omada_managed_externally": "Zarządzane zewnętrznie",
+    "omada_wan": "Przypisane wykrywanie online WAN"
   },
   "pet_feeder": {
     "name": "Karmnik dla zwierząt",

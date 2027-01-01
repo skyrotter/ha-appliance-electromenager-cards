@@ -3471,7 +3471,10 @@
     "v_front": "Front",
     "v_side": "Side",
     "air_entity": "Any entity of the radio: the card finds the others",
-    "more": "Other entities, when the card should use different ones"
+    "more": "Other entities, when the card should use different ones",
+    "v_rear": "Rear",
+    "omada_managed_externally": "Managed externally",
+    "omada_wan": "Mapped WAN online detection"
   },
   "pet_feeder": {
     "name": "Pet feeder",

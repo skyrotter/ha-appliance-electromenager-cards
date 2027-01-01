@@ -396,3 +396,7 @@ extra_tiles:
   - { entity: sensor.freebox_server_ventilateur_1, name: Fan, icon: mdi:fan }
   - { entity: sensor.freebox_disque_dur_utilisation, name: Disk, icon: mdi:harddisk }
 ```
+
+### TP-Link Omada (read-only device diagnostics)
+
+[Exact supported Omada model revisions and actual HA capability mapping](omada-exact.md) cover 13 named AP, gateway, managed-switch and local controller faces, including optional AP sides and the two desk-switch rear views. Use the actual adopted-device/controller status entity, not an inferred internet/traffic/physical LED report. Existing PoE-switch/UniFi card choices are unchanged.

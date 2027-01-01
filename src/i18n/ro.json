@@ -4272,7 +4272,10 @@
     "v_front": "Față",
     "v_side": "Lateral",
     "air_entity": "Orice entitate a radioului: cardul le găsește pe celelalte",
-    "more": "Alte entități, dacă trebuie folosite altele"
+    "more": "Alte entități, dacă trebuie folosite altele",
+    "v_rear": "Spate",
+    "omada_managed_externally": "Gestionat extern",
+    "omada_wan": "Detectare online WAN asociată"
   },
   "pet_feeder": {
     "name": "Hrănitor pentru animale",
