@@ -153,7 +153,7 @@ ApplianceCardBase.prototype._compute = function () {
     .concat(kind === "air_fryer" ? basketList(c).map((b) => b.entity) : [])
     .concat(kind === "power_strip" && Array.isArray(c.outlets) ? c.outlets.filter((i) => typeof i === "string" && i) : []); // multiprise : les prises comptent
   // lave-linge / sèche-linge / lave-vaisselle : « none » (SmartThings job_state au repos) est un état valide = au repos, pas « indisponible »
-  const noneIdle = ["washer", "washer_dryer", "dryer", "dishwasher"].includes(kind);
+  const noneIdle = CYCLE_KINDS.includes(kind);
   const usable = (sf && !!(m.door || m.fdoor || m.temp || m.ftemp || m.sfCool || m.sfFreeze || pw || pwS)) || mainIds.filter(i => !sf || ![c.temperature,c.power,c.power_solar].includes(i)).some((i) => hass.states[i] && (!BAD.includes(String(hass.states[i].state).toLowerCase()) || (noneIdle && String(hass.states[i].state).toLowerCase() === "none")));
   // LG laundry drawing: more words, more pictures (see LG_MORE)
   const lgPic = ["washer", "washer_dryer", "dryer"].includes(kind) && /^lg/i.test(String(c.model || ""));
@@ -175,6 +175,7 @@ ApplianceCardBase.prototype._compute = function () {
     else if (noneIdle && /^(none|initial|reserved|error|frozen_prevent_(initial|pause))$/.test(s)) { base = "idle"; if (s === "error") m.alerts.push("error"); }
     else if (noneIdle && WD_DONE.includes(s)) base = "finished";
     else if (noneIdle && WD_STOPPED.includes(s)) base = "idle";
+    else if (noneIdle && WASH_PAUSED.includes(s)) base = "paused";
     else if (BAD.includes(s)) base = null;
     else if (DONE_STATES.includes(s)) base = "finished";
     else if (OFF_STATES.includes(s)) {
@@ -877,7 +878,7 @@ ApplianceCardBase.prototype._compute = function () {
       m.status = "running";
       m.phase = "dry";
     } else if (base !== "running" && !explicitState && recentlyActive && (watts === null || watts <= threshold)
-      && !["finished", "off", "idle", "standby", "unavailable"].includes(refBase) && base !== "unavailable" && (!sw || isOn(sw))) {
+      && !["finished", "off", "idle", "standby", "paused", "unavailable"].includes(refBase) && base !== "unavailable" && (!sw || isOn(sw))) {
       m.status = "running";
       m.phase = "dry";
     }
@@ -913,6 +914,9 @@ ApplianceCardBase.prototype._compute = function () {
     const ph = c.phase ? phaseOf(hass, hass.states[c.phase], kind, c.phase_map) : lgRun && !lg ? phaseOf({ ...hass, formatEntityState: null }, { entity_id: c.entity, state: lgA.run_state, attributes: {} }, kind, c.phase_map) : null;
     if (ph) { m.phaseText = ph.text; if (ph.key) { m.phase = ph.key; m.wm = null; } }
   }
+  // WashData "ending" (#1153): the power has dropped, the cycle is about to be declared over. Nothing washes or turns any more
+  m.ending = noneIdle && !m.wm && m.status === "running" && word === "ending";
+  if (m.ending) { m.phase = null; m.phaseText = null; }
   if (lgKit) this._lgKitchen(m, S, lgKit);
   if (lgAir) this._lgAir(m, S);
   if (lgTv) this._lgTv(m);
@@ -967,7 +971,9 @@ ApplianceCardBase.prototype._compute = function () {
     if (!c.remaining) { if (left >= 1) { m.remaining = left; m.estimated = true; } else m.soon = true; }
     if (!c.progress && m.progress == null) m.progress = Math.max(0, Math.min(99, (el / refMs) * 100));
   }
-  if (isOn(m.door) || isOn(m.fdoor)) m.alerts.unshift("door_open");
+  // an open door stops the movement, whatever the state says (#1085)
+  m.halted = noneIdle && isOn(m.door);
+  if ((isOn(m.door) && !(noneIdle && c.show_door_alert === false)) || isOn(m.fdoor)) m.alerts.unshift("door_open");
   m.alerts = [...new Set(m.alerts)];
   return m;
 };
