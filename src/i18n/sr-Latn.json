@@ -2170,7 +2170,12 @@
     "same_height": "Ista visina crteža kao na kartici sa vratima",
     "power_toggle": "Jedno dugme za uključivanje / isključivanje",
     "show_power_buttons": "Prikaži dugmad za uključivanje / isključivanje",
-    "show_door_alert": "Prikaži crveno upozorenje „Vrata otvorena“"
+    "show_door_alert": "Prikaži crveno upozorenje „Vrata otvorena“",
+    "entity_top_rail": "Gornja šina",
+    "entity_bottom_rail": "Donja šina",
+    "shade_width_cm": "Širina",
+    "shade_height_cm": "Visina",
+    "shade_rails_absolute": "Apsolutni položaji šina (0 dole, 100 gore)"
   },
   "light": {
     "white_warm": "Topla bela",
@@ -2260,7 +2265,13 @@
     "wm_window": "Jednokrilni prozor",
     "wm_double_window": "Dvokrilni prozor",
     "wm_service_door": "Zastakljena balkonska vrata",
-    "wm_sliding_door": "Klizna vrata"
+    "wm_sliding_door": "Klizna vrata",
+    "view": "Pogled",
+    "v_front": "Spreda",
+    "v_side": "Sa strane",
+    "unknown": "Nepoznato",
+    "shade_top_rail": "Gornja šina",
+    "shade_bottom_rail": "Donja šina"
   },
   "water_meter": {
     "name": "Vodomer",
@@ -2328,7 +2339,14 @@
     "avg": "Prosečna potražnja",
     "voltage": "Napon",
     "current": "Struja",
-    "battery": "Baterije"
+    "battery": "Baterije",
+    "breaker_output": "Izlaz",
+    "on": "Uključeno",
+    "off": "Isključeno",
+    "unknown": "Nepoznato",
+    "view": "Pogled",
+    "v_front": "Spreda",
+    "v_side": "Sa strane"
   },
   "trv": {
     "name": "Ventil radijatora",
@@ -3951,6 +3969,15 @@
     "f_entity_devices": "Broj uparenih uređaja (senzor, opciono)"
   },
   "wall_tablet": {
+    "view": "Pogled",
+    "v_front": "Spreda",
+    "v_side": "Sa strane",
+    "unknown": "Nepoznato",
+    "on": "Uključeno",
+    "off": "Isključeno",
+    "unavailable": "Nedostupno",
+    "output": "Izlaz",
+    "volume": "Jačina zvuka",
     "name": "Zidni tablet",
     "st_on": "Ekran uključen",
     "st_off": "Ekran isključen",
@@ -4807,6 +4834,15 @@
     "alarm_alert": "Aktivirana zaštita od pregrevanja ili kvara"
   },
   "simple_switch": {
+    "input_event": "Poslednji ulazni događaj",
+    "input_state": "Stanje ulaza",
+    "view": "Pogled",
+    "v_side": "Sa strane",
+    "v_front": "Spreda",
+    "unknown": "Nepoznato",
+    "temperature": "Temperatura",
+    "humidity": "Vlažnost",
+    "external_power": "Spoljna snaga",
     "name": "Jednostavan prekidač",
     "on": "Uključeno",
     "off": "Isključeno",

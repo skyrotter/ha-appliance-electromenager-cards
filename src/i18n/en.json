@@ -2170,7 +2170,12 @@
     "same_height": "Same drawing height as a card with a door",
     "power_toggle": "Single on / off button",
     "show_power_buttons": "Show the power buttons",
-    "show_door_alert": "Show the red “Door open” warning"
+    "show_door_alert": "Show the red “Door open” warning",
+    "entity_top_rail": "Top rail",
+    "entity_bottom_rail": "Bottom rail",
+    "shade_width_cm": "Width",
+    "shade_height_cm": "Height",
+    "shade_rails_absolute": "Rail coordinates are absolute (0 bottom, 100 top)"
   },
   "light": {
     "white_warm": "Warm white",
@@ -2260,7 +2265,13 @@
     "wm_window": "Window, one leaf",
     "wm_double_window": "Window, two leaves",
     "wm_service_door": "Glazed balcony door",
-    "wm_sliding_door": "Sliding patio door"
+    "wm_sliding_door": "Sliding patio door",
+    "view": "View",
+    "v_front": "Front",
+    "v_side": "Side",
+    "unknown": "Unknown",
+    "shade_top_rail": "Top rail",
+    "shade_bottom_rail": "Bottom rail"
   },
   "water_meter": {
     "name": "Water meter",
@@ -2328,7 +2339,14 @@
     "avg": "Average demand",
     "voltage": "Voltage",
     "current": "Current",
-    "battery": "Batteries"
+    "battery": "Batteries",
+    "breaker_output": "Output",
+    "on": "On",
+    "off": "Off",
+    "unknown": "Unknown",
+    "view": "View",
+    "v_front": "Front",
+    "v_side": "Side"
   },
   "trv": {
     "name": "Radiator valve",
@@ -3951,6 +3969,15 @@
     "f_entity_devices": "Paired devices count (sensor, optional)"
   },
   "wall_tablet": {
+    "view": "View",
+    "v_front": "Front",
+    "v_side": "Side",
+    "unknown": "Unknown",
+    "on": "On",
+    "off": "Off",
+    "unavailable": "Unavailable",
+    "output": "Output",
+    "volume": "Volume",
     "name": "Wall tablet",
     "st_on": "Screen on",
     "st_off": "Screen off",
@@ -4807,6 +4834,15 @@
     "alarm_alert": "Overheat or fault protection triggered"
   },
   "simple_switch": {
+    "input_event": "Last input event",
+    "input_state": "Input state",
+    "view": "View",
+    "v_side": "Side",
+    "v_front": "Front",
+    "unknown": "Unknown",
+    "temperature": "Temperature",
+    "humidity": "Humidity",
+    "external_power": "External power",
     "name": "Simple switch",
     "on": "On",
     "off": "Off",

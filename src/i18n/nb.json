@@ -2170,7 +2170,12 @@
     "same_height": "Samme tegningshøyde som et kort med dør",
     "power_toggle": "Én av/på-knapp",
     "show_power_buttons": "Vis av/på-knappene",
-    "show_door_alert": "Vis det røde varselet «Døren er åpen»"
+    "show_door_alert": "Vis det røde varselet «Døren er åpen»",
+    "entity_top_rail": "Øvre skinne",
+    "entity_bottom_rail": "Nedre skinne",
+    "shade_width_cm": "Bredde",
+    "shade_height_cm": "Høyde",
+    "shade_rails_absolute": "Absolutte skinneposisjoner (0 nederst, 100 øverst)"
   },
   "light": {
     "white_warm": "Varmhvit",
@@ -2260,7 +2265,13 @@
     "wm_window": "Vindu, én ramme",
     "wm_double_window": "Vindu, to rammer",
     "wm_service_door": "Balkongdør med glass",
-    "wm_sliding_door": "Skyvedør"
+    "wm_sliding_door": "Skyvedør",
+    "view": "Visning",
+    "v_front": "Forfra",
+    "v_side": "Fra siden",
+    "unknown": "Ukjent",
+    "shade_top_rail": "Øvre skinne",
+    "shade_bottom_rail": "Nedre skinne"
   },
   "water_meter": {
     "name": "Vannmåler",
@@ -2328,7 +2339,14 @@
     "avg": "Gjennomsnittlig effektuttak",
     "voltage": "Spenning",
     "current": "Strøm",
-    "battery": "Batterier"
+    "battery": "Batterier",
+    "breaker_output": "Utgang",
+    "on": "På",
+    "off": "Av",
+    "unknown": "Ukjent",
+    "view": "Visning",
+    "v_front": "Forfra",
+    "v_side": "Fra siden"
   },
   "trv": {
     "name": "Radiatortermostat",
@@ -4752,6 +4770,15 @@
     "f_entity_devices": "Antall parede enheter (sensor, valgfri)"
   },
   "wall_tablet": {
+    "view": "Visning",
+    "v_front": "Forfra",
+    "v_side": "Fra siden",
+    "unknown": "Ukjent",
+    "on": "På",
+    "off": "Av",
+    "unavailable": "Utilgjengelig",
+    "output": "Utgang",
+    "volume": "Volum",
     "name": "Veggbrett",
     "st_on": "Skjerm på",
     "st_off": "Skjerm av",
@@ -5029,6 +5056,15 @@
     "alarm_alert": "Vern mot overoppheting eller feil utløst"
   },
   "simple_switch": {
+    "input_event": "Siste inngangshendelse",
+    "input_state": "Inngangsstatus",
+    "view": "Visning",
+    "v_side": "Fra siden",
+    "v_front": "Forfra",
+    "unknown": "Ukjent",
+    "temperature": "Temperatur",
+    "humidity": "Fuktighet",
+    "external_power": "Ekstern effekt",
     "name": "Enkel bryter",
     "on": "På",
     "off": "Av",

@@ -2170,7 +2170,12 @@
     "same_height": "Kapılı kartla aynı çizim yüksekliği",
     "power_toggle": "Tek açma / kapama düğmesi",
     "show_power_buttons": "Açma / kapama düğmelerini göster",
-    "show_door_alert": "Kırmızı “Kapak açık” uyarısını göster"
+    "show_door_alert": "Kırmızı “Kapak açık” uyarısını göster",
+    "entity_top_rail": "Üst ray",
+    "entity_bottom_rail": "Alt ray",
+    "shade_width_cm": "Genişlik",
+    "shade_height_cm": "Yükseklik",
+    "shade_rails_absolute": "Mutlak ray konumları (0 alt, 100 üst)"
   },
   "light": {
     "white_warm": "Sıcak beyaz",
@@ -2260,7 +2265,13 @@
     "wm_window": "Tek kanatlı pencere",
     "wm_double_window": "Çift kanatlı pencere",
     "wm_service_door": "Camlı balkon kapısı",
-    "wm_sliding_door": "Sürgülü kapı"
+    "wm_sliding_door": "Sürgülü kapı",
+    "view": "Görünüm",
+    "v_front": "Önden",
+    "v_side": "Yandan",
+    "unknown": "Bilinmiyor",
+    "shade_top_rail": "Üst ray",
+    "shade_bottom_rail": "Alt ray"
   },
   "water_meter": {
     "name": "Su sayacı",
@@ -2328,7 +2339,14 @@
     "avg": "Ortalama talep",
     "voltage": "Gerilim",
     "current": "Akım",
-    "battery": "Piller"
+    "battery": "Piller",
+    "breaker_output": "Çıkış",
+    "on": "Açık",
+    "off": "Kapalı",
+    "unknown": "Bilinmiyor",
+    "view": "Görünüm",
+    "v_front": "Önden",
+    "v_side": "Yandan"
   },
   "trv": {
     "name": "Termostatik vana",
@@ -3951,6 +3969,15 @@
     "f_entity_devices": "Eşleşmiş cihaz sayısı (sensor, isteğe bağlı)"
   },
   "wall_tablet": {
+    "view": "Görünüm",
+    "v_front": "Önden",
+    "v_side": "Yandan",
+    "unknown": "Bilinmiyor",
+    "on": "Açık",
+    "off": "Kapalı",
+    "unavailable": "Kullanılamıyor",
+    "output": "Çıkış",
+    "volume": "Ses seviyesi",
     "name": "Duvar tableti",
     "st_on": "Ekran açık",
     "st_off": "Ekran kapalı",
@@ -4807,6 +4834,15 @@
     "alarm_alert": "Aşırı ısınma veya arıza koruması devreye girdi"
   },
   "simple_switch": {
+    "input_event": "Son giriş olayı",
+    "input_state": "Giriş durumu",
+    "view": "Görünüm",
+    "v_side": "Yandan",
+    "v_front": "Önden",
+    "unknown": "Bilinmiyor",
+    "temperature": "Sıcaklık",
+    "humidity": "Nem",
+    "external_power": "Harici güç",
     "name": "Basit anahtar",
     "on": "Açık",
     "off": "Kapalı",

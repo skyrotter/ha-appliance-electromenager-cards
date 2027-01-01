@@ -2170,7 +2170,12 @@
     "same_height": "Zelfde tekeninghoogte als een kaart met deur",
     "power_toggle": "Eén aan/uit-knop",
     "show_power_buttons": "Aan/uit-knoppen tonen",
-    "show_door_alert": "Rode waarschuwing ‘Deur open’ tonen"
+    "show_door_alert": "Rode waarschuwing ‘Deur open’ tonen",
+    "entity_top_rail": "Bovenrail",
+    "entity_bottom_rail": "Onderrail",
+    "shade_width_cm": "Breedte",
+    "shade_height_cm": "Hoogte",
+    "shade_rails_absolute": "Absolute railposities (0 onder, 100 boven)"
   },
   "light": {
     "white_warm": "Warmwit",
@@ -2260,7 +2265,13 @@
     "wm_window": "Raam, één vleugel",
     "wm_double_window": "Raam, twee vleugels",
     "wm_service_door": "Balkondeur met glas",
-    "wm_sliding_door": "Schuifpui"
+    "wm_sliding_door": "Schuifpui",
+    "view": "Aanzicht",
+    "v_front": "Voorkant",
+    "v_side": "Zijkant",
+    "unknown": "Onbekend",
+    "shade_top_rail": "Bovenrail",
+    "shade_bottom_rail": "Onderrail"
   },
   "water_meter": {
     "name": "Watermeter",
@@ -2328,7 +2339,14 @@
     "avg": "Gemiddelde vraag",
     "voltage": "Spanning",
     "current": "Stroom",
-    "battery": "Batterijen"
+    "battery": "Batterijen",
+    "breaker_output": "Uitgang",
+    "on": "Aan",
+    "off": "Uit",
+    "unknown": "Onbekend",
+    "view": "Aanzicht",
+    "v_front": "Voorkant",
+    "v_side": "Zijkant"
   },
   "trv": {
     "name": "Radiatorkraan",
@@ -4834,6 +4852,15 @@
     "f_entity_devices": "Aantal gekoppelde apparaten (sensor, optioneel)"
   },
   "wall_tablet": {
+    "view": "Aanzicht",
+    "v_front": "Voorkant",
+    "v_side": "Zijkant",
+    "unknown": "Onbekend",
+    "on": "Aan",
+    "off": "Uit",
+    "unavailable": "Niet beschikbaar",
+    "output": "Uitgang",
+    "volume": "Volume",
     "name": "Wandtablet",
     "st_on": "Scherm aan",
     "st_off": "Scherm uit",
@@ -5083,6 +5110,15 @@
     "f_animations": "Animaties"
   },
   "simple_switch": {
+    "input_event": "Laatste invoergebeurtenis",
+    "input_state": "Ingangsstatus",
+    "view": "Aanzicht",
+    "v_side": "Zijkant",
+    "v_front": "Voorkant",
+    "unknown": "Onbekend",
+    "temperature": "Temperatuur",
+    "humidity": "Vochtigheid",
+    "external_power": "Extern vermogen",
     "name": "Eenvoudige schakelaar",
     "on": "Aan",
     "off": "Uit",

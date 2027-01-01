@@ -243,3 +243,43 @@ wind_max: 35
 entity_rain: binary_sensor.rain
 color: "#d9cfb4"
 ```
+
+### Shelly Pro Dual Cover / Shutter PM
+
+In the roller shutter or Venetian blind card choose `model: shelly_pro_dual_cover_pm` (SPSH-002PE16EU) and explicitly select **one actual cover entity** from the [native Shelly integration](https://www.home-assistant.io/integrations/shelly/). Repeat the card for the second channel. The controller screen and case markings are illustrative and not live hardware indicators. The adjacent window/blind moves only from reported native cover position; state without position is shown but no position is invented. Missing, unknown, assumed or unavailable position leaves the shutter illustration subdued. Use `view: front` (default) or `view: side` and optional `compact: true`. The artwork does not issue commands. Actual native open/close/stop/position and tilt controls are limited to manually selected available cover entities with explicit supported features. Separate script/switch action fallback is not used by this model. Optionally map the matching actual W/kW sensor. No alternate protocol, firmware or motor behavior is inferred.
+
+### Additional native Shelly cover profiles
+`shelly_shutter_gen3` represents the actual S3SH-0A2P4EU Shelly Shutter; `shelly_plus_2pm_cover`, `shelly_2pm_gen3_cover`, `shelly_2pm_gen4_cover` represent the respective same hardware in genuine OEM cover profiles. These are alternate use-case choices, not four new enclosure SKUs versus the relay profiles. The previously documented strict manual cover-entity and actual supported-feature/position guards apply to all. No invented tilt/position, no command via unrelated input/script. Front default and optional angled view.
+
+Legacy `shelly_25_gen1_cover` and DIN `shelly_pro_2pm_cover` are additional verified actual cover profiles of those same OEM relay devices, not duplicate hardware models. They use the shared native strict one-cover entity mapping and reported supported features/position, without independent action fallback.
+
+### Shelly Wave exact device ranges
+
+See [Shelly Wave relay, meter and shutter exact scope](shelly-wave-relays.md) for supported selectors, all explicit model-code aliases, actual entity capabilities, source photos and held variants.
+
+### Original Shelly 2 cover profile
+
+`shelly_2_gen1_cover` depicts the same original SHSW-21 case as the simple-switch model, using a separate actual configured native roller profile per [OEM Gen1 API](https://shelly-api-docs.shelly.cloud/gen1/#shelly2). Select the real HA cover entity; position and actions are constrained to its actual reported state/features. Missing position never implies travel or a safe position. Not an additional physical enclosure.
+
+### SONOFF wall controller view
+
+Use the roller-shutter card with a manually mapped Home Assistant cover. These configurations display the controller and reported position. No position is derived from elapsed time or an open or closed label. Assumed positions are hidden. Existing position and button reversal options operate independently. Only open, stop and close actions explicitly advertised by the selected available cover are offered. Disable controls with `show_controls: false`. A bare relay or pair of switch entities cannot substitute for a cover.
+
+| Controller | Zigbee | Matter over Wi-Fi |
+|---|---|---|
+| Orb wall plate | MINI-ZBRBS-E `sonoff_6920075743449` | MINI-RBS-E `sonoff_6920075743432` |
+| In-wall module | MINI-ZBRBS `sonoff_6920075743333` | MINI-RBS `sonoff_6920075743180` |
+
+The MINI-ZBRBS Zigbee2MQTT converter supports lift. Check that your exact adapter exposes the intended cover, especially with Orb kits. Multipacks use one selector per device. The default view is front. Use `view: side` for the angle.
+
+```yaml
+type: custom:appliance-roller-shutter-card
+model: sonoff_6920075743449
+entity: cover.study
+show_controls: false
+```
+
+### Read-only Eve Motionblinds and IKEA native shade fronts
+Manual, brand-specific native shading styles using actual HA cover position (and independently reported tilt or calibrated absolute TDBU rails). 11 Eve motor/style options and 44 verified IKEA historic size/finish choices. These options intentionally do not render motor controls or infer movement, and make unknown geometry explicit. See [model inventory, OEM sources and native mapping](../native-shades-scope.md).
+
+[Coordinated exact shutter and shade category](shutters-category-scope.md): shared roller/Venetian card implementation with verified Shelly/Wave, SONOFF, Eve Motionblinds and IKEA model options, preserving original source and guides. Native shade and controller scopes remain distinct; no inferred position/tilt.

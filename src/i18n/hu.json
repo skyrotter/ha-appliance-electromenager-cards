@@ -1231,7 +1231,13 @@
     "wm_window": "Egyszárnyú ablak",
     "wm_double_window": "Kétszárnyú ablak",
     "wm_service_door": "Üvegezett erkélyajtó",
-    "wm_sliding_door": "Tolóajtó"
+    "wm_sliding_door": "Tolóajtó",
+    "view": "Nézet",
+    "v_front": "Elölről",
+    "v_side": "Oldalról",
+    "unknown": "Ismeretlen",
+    "shade_top_rail": "Felső sín",
+    "shade_bottom_rail": "Alsó sín"
   },
   "water_meter": {
     "name": "Vízóra",
@@ -1299,7 +1305,14 @@
     "avg": "Átlagos igény",
     "voltage": "Feszültség",
     "current": "Áram",
-    "battery": "Akkumulátorok"
+    "battery": "Akkumulátorok",
+    "breaker_output": "Kimenet",
+    "on": "Be",
+    "off": "Ki",
+    "unknown": "Ismeretlen",
+    "view": "Nézet",
+    "v_front": "Elölről",
+    "v_side": "Oldalról"
   },
   "trv": {
     "name": "Radiátorszelep",
@@ -3033,7 +3046,12 @@
     "same_height": "Azonos rajzmagasság, mint az ajtós kártyánál",
     "power_toggle": "Egyetlen be / ki gomb",
     "show_power_buttons": "Be / ki gombok megjelenítése",
-    "show_door_alert": "A piros „Ajtó nyitva” figyelmeztetés megjelenítése"
+    "show_door_alert": "A piros „Ajtó nyitva” figyelmeztetés megjelenítése",
+    "entity_top_rail": "Felső sín",
+    "entity_bottom_rail": "Alsó sín",
+    "shade_width_cm": "Szélesség",
+    "shade_height_cm": "Magasság",
+    "shade_rails_absolute": "Abszolút sínpozíciók (0 alul, 100 felül)"
   },
   "htpc": {
     "f_switch": "A PC dugalja (kapcsoló)",
@@ -4641,6 +4659,15 @@
     "f_entity_devices": "Párosított eszközök száma (sensor, nem kötelező)"
   },
   "wall_tablet": {
+    "view": "Nézet",
+    "v_front": "Elölről",
+    "v_side": "Oldalról",
+    "unknown": "Ismeretlen",
+    "on": "Be",
+    "off": "Ki",
+    "unavailable": "Nem elérhető",
+    "output": "Kimenet",
+    "volume": "Hangerő",
     "name": "Fali tablet",
     "st_on": "Képernyő be",
     "st_off": "Képernyő ki",
@@ -4918,6 +4945,15 @@
     "alarm_alert": "Túlmelegedés vagy hibavédelem lépett működésbe"
   },
   "simple_switch": {
+    "input_event": "Utolsó bemeneti esemény",
+    "input_state": "Bemeneti állapot",
+    "view": "Nézet",
+    "v_side": "Oldalról",
+    "v_front": "Elölről",
+    "unknown": "Ismeretlen",
+    "temperature": "Hőmérséklet",
+    "humidity": "Páratartalom",
+    "external_power": "Külső teljesítmény",
     "name": "Egyszerű kapcsoló",
     "on": "Be",
     "off": "Ki",

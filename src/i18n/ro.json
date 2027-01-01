@@ -2170,7 +2170,12 @@
     "same_height": "Aceeași înălțime a desenului ca la un card cu ușă",
     "power_toggle": "Un singur buton pornit / oprit",
     "show_power_buttons": "Afișează butoanele pornit / oprit",
-    "show_door_alert": "Afișează avertizarea roșie „Ușă deschisă”"
+    "show_door_alert": "Afișează avertizarea roșie „Ușă deschisă”",
+    "entity_top_rail": "Șină superioară",
+    "entity_bottom_rail": "Șină inferioară",
+    "shade_width_cm": "Lățime",
+    "shade_height_cm": "Înălțime",
+    "shade_rails_absolute": "Poziții absolute ale șinelor (0 jos, 100 sus)"
   },
   "light": {
     "white_warm": "Alb cald",
@@ -2260,7 +2265,13 @@
     "wm_window": "Fereastră cu un canat",
     "wm_double_window": "Fereastră cu două canate",
     "wm_service_door": "Ușă de balcon vitrată",
-    "wm_sliding_door": "Ușă glisantă"
+    "wm_sliding_door": "Ușă glisantă",
+    "view": "Vedere",
+    "v_front": "Față",
+    "v_side": "Lateral",
+    "unknown": "Necunoscut",
+    "shade_top_rail": "Șină superioară",
+    "shade_bottom_rail": "Șină inferioară"
   },
   "water_meter": {
     "name": "Contor de apă",
@@ -2328,7 +2339,14 @@
     "avg": "Putere medie",
     "voltage": "Tensiune",
     "current": "Curent",
-    "battery": "Baterii"
+    "battery": "Baterii",
+    "breaker_output": "Ieșire",
+    "on": "Pornit",
+    "off": "Oprit",
+    "unknown": "Necunoscut",
+    "view": "Vedere",
+    "v_front": "Față",
+    "v_side": "Lateral"
   },
   "trv": {
     "name": "Cap termostatic",
@@ -4752,6 +4770,15 @@
     "f_entity_devices": "Număr de dispozitive asociate (sensor, opțional)"
   },
   "wall_tablet": {
+    "view": "Vedere",
+    "v_front": "Față",
+    "v_side": "Lateral",
+    "unknown": "Necunoscut",
+    "on": "Pornit",
+    "off": "Oprit",
+    "unavailable": "Indisponibil",
+    "output": "Ieșire",
+    "volume": "Volum",
     "name": "Tabletă de perete",
     "st_on": "Ecran pornit",
     "st_off": "Ecran oprit",
@@ -5029,6 +5056,15 @@
     "alarm_alert": "Protecția la supraîncălzire sau defect a fost declanșată"
   },
   "simple_switch": {
+    "input_event": "Ultimul eveniment de intrare",
+    "input_state": "Starea intrării",
+    "view": "Vedere",
+    "v_side": "Lateral",
+    "v_front": "Față",
+    "unknown": "Necunoscut",
+    "temperature": "Temperatură",
+    "humidity": "Umiditate",
+    "external_power": "Putere externă",
     "name": "Comutator simplu",
     "on": "Pornit",
     "off": "Oprit",

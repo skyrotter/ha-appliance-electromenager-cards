@@ -2170,7 +2170,12 @@
     "same_height": "Stessa altezza del disegno di una scheda con porta",
     "power_toggle": "Un solo pulsante acceso / spento",
     "show_power_buttons": "Mostra i pulsanti acceso / spento",
-    "show_door_alert": "Mostra l'avviso rosso «Sportello aperto»"
+    "show_door_alert": "Mostra l'avviso rosso «Sportello aperto»",
+    "entity_top_rail": "Barra superiore",
+    "entity_bottom_rail": "Barra inferiore",
+    "shade_width_cm": "Larghezza",
+    "shade_height_cm": "Altezza",
+    "shade_rails_absolute": "Posizioni assolute delle barre (0 in basso, 100 in alto)"
   },
   "light": {
     "white_warm": "Bianco caldo",
@@ -2260,7 +2265,13 @@
     "wm_window": "Finestra a un’anta",
     "wm_double_window": "Finestra a due ante",
     "wm_service_door": "Portafinestra",
-    "wm_sliding_door": "Porta scorrevole"
+    "wm_sliding_door": "Porta scorrevole",
+    "view": "Vista",
+    "v_front": "Fronte",
+    "v_side": "Lato",
+    "unknown": "Sconosciuto",
+    "shade_top_rail": "Barra superiore",
+    "shade_bottom_rail": "Barra inferiore"
   },
   "water_meter": {
     "name": "Contatore dell'acqua",
@@ -2328,7 +2339,14 @@
     "avg": "Potenza media",
     "voltage": "Tensione",
     "current": "Corrente",
-    "battery": "Batterie"
+    "battery": "Batterie",
+    "breaker_output": "Uscita",
+    "on": "Acceso",
+    "off": "Spento",
+    "unknown": "Sconosciuto",
+    "view": "Vista",
+    "v_front": "Fronte",
+    "v_side": "Lato"
   },
   "trv": {
     "name": "Valvola termostatica",
@@ -4806,6 +4824,15 @@
     "f_entity_devices": "Numero di dispositivi associati (sensor, opzionale)"
   },
   "wall_tablet": {
+    "view": "Vista",
+    "v_front": "Fronte",
+    "v_side": "Lato",
+    "unknown": "Sconosciuto",
+    "on": "Acceso",
+    "off": "Spento",
+    "unavailable": "Non disponibile",
+    "output": "Uscita",
+    "volume": "Volume",
     "name": "Tablet a muro",
     "st_on": "Schermo acceso",
     "st_off": "Schermo spento",
@@ -5083,6 +5110,15 @@
     "alarm_alert": "Protezione da surriscaldamento o guasto attivata"
   },
   "simple_switch": {
+    "input_event": "Ultimo evento di ingresso",
+    "input_state": "Stato ingresso",
+    "view": "Vista",
+    "v_side": "Lato",
+    "v_front": "Fronte",
+    "unknown": "Sconosciuto",
+    "temperature": "Temperatura",
+    "humidity": "Umidità",
+    "external_power": "Potenza esterna",
     "name": "Interruttore semplice",
     "on": "Acceso",
     "off": "Spento",

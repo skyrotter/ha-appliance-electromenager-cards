@@ -2170,7 +2170,12 @@
     "same_height": "Samma ritningshöjd som ett kort med dörr",
     "power_toggle": "En enda av/på-knapp",
     "show_power_buttons": "Visa av/på-knapparna",
-    "show_door_alert": "Visa den röda varningen ”Luckan öppen”"
+    "show_door_alert": "Visa den röda varningen ”Luckan öppen”",
+    "entity_top_rail": "Övre skena",
+    "entity_bottom_rail": "Nedre skena",
+    "shade_width_cm": "Bredd",
+    "shade_height_cm": "Höjd",
+    "shade_rails_absolute": "Absoluta skenpositioner (0 nederst, 100 överst)"
   },
   "light": {
     "white_warm": "Varmvit",
@@ -2260,7 +2265,13 @@
     "wm_window": "Fönster, en båge",
     "wm_double_window": "Fönster, två bågar",
     "wm_service_door": "Balkongdörr med glas",
-    "wm_sliding_door": "Skjutdörr"
+    "wm_sliding_door": "Skjutdörr",
+    "view": "Vy",
+    "v_front": "Framifrån",
+    "v_side": "Från sidan",
+    "unknown": "Okänd",
+    "shade_top_rail": "Övre skena",
+    "shade_bottom_rail": "Nedre skena"
   },
   "water_meter": {
     "name": "Vattenmätare",
@@ -2328,7 +2339,14 @@
     "avg": "Medeleffekt",
     "voltage": "Spänning",
     "current": "Ström",
-    "battery": "Batterier"
+    "battery": "Batterier",
+    "breaker_output": "Utgång",
+    "on": "På",
+    "off": "Av",
+    "unknown": "Okänd",
+    "view": "Vy",
+    "v_front": "Framifrån",
+    "v_side": "Från sidan"
   },
   "trv": {
     "name": "Elementventil",
@@ -3951,6 +3969,15 @@
     "f_entity_devices": "Antal parkopplade enheter (sensor, valfri)"
   },
   "wall_tablet": {
+    "view": "Vy",
+    "v_front": "Framifrån",
+    "v_side": "Från sidan",
+    "unknown": "Okänd",
+    "on": "På",
+    "off": "Av",
+    "unavailable": "Otillgänglig",
+    "output": "Utgång",
+    "volume": "Volym",
     "name": "Väggplatta",
     "st_on": "Skärmen på",
     "st_off": "Skärmen av",
@@ -4807,6 +4834,15 @@
     "alarm_alert": "Skydd mot överhettning eller fel har utlösts"
   },
   "simple_switch": {
+    "input_event": "Senaste ingångshändelse",
+    "input_state": "Ingångsstatus",
+    "view": "Vy",
+    "v_side": "Från sidan",
+    "v_front": "Framifrån",
+    "unknown": "Okänd",
+    "temperature": "Temperatur",
+    "humidity": "Luftfuktighet",
+    "external_power": "Extern effekt",
     "name": "Enkel strömbrytare",
     "on": "På",
     "off": "Av",
