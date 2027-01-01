@@ -6783,6 +6783,22 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// Verified Anycubic and Neptune front models; exact reported job/measurements only.
+{
+ const models=['anycubic_kobra2pro_svg','anycubic_kobra2max_svg','anycubic_kobra3_svg','anycubic_kobra3v2_svg','anycubic_kobra3max_svg','anycubic_kobras1_svg','anycubic_kobras1max_svg','neptune4max_svg'];
+ for(const model of models)for(const layout of ['normal','split'])for(const [raw,expected,pct,animated] of [['ready','ready',0,false],['printing','printing',35.7,true],['paused','paused',35.7,false],['finished','finished',35.7,false],['failed','failed',0,false],['busy','busy',0,false],['preheating','heating',0,true],['unknown','unavailable',0,false],['offline','off',0,false]]) {
+  const c=card('printer-3d',{model,layout,entity:'sensor.job',progress:'sensor.progress',temperature:'sensor.nozzle',bed_temperature:'sensor.bed',power:'sensor.power',switch:'switch.power'},[mk('sensor.job',raw),mk('sensor.progress','42',{unit_of_measurement:'%'}),mk('sensor.nozzle','215',T),mk('sensor.bed','140',{unit_of_measurement:'°F',device_class:'temperature'}),mk('sensor.power','2000',W),mk('switch.power','on')],'en');
+  const g=c.sr.querySelector('.p3v-job'),dot=g?.querySelector('.p3v-dot'),fill=g?.querySelector('.p3v-fill');
+  const k=model+' '+layout+' '+raw;
+  ok(k+' exact front and reported state',!!g&&!!c.sr.querySelector('[data-view="front"]')&&g.dataset.job===expected,g?.dataset.job);
+  ok(k+' actual progress only',Math.abs(Number(fill?.getAttribute('width'))-pct)<.01,fill?.getAttribute('width'));
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  ok(k+' job cue motion only',dot&&((getComputedStyle(dot).animationName!=='none')===(animated&&!reduced)),dot&&getComputedStyle(dot).animationName);
+  ok(k+' no fabricated heat or object position',!has(c,'hot-nozzle')&&!has(c,'hot-bed')&&!has(c,'lights-on')&&!c.sr.querySelector('.objclip'));
+  ok(k+' no action service',c.h.calls.length===0);
+  c.el.remove();
+ }
+}
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

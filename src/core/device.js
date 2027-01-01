@@ -171,7 +171,14 @@ const deviceFill = (rules, cfg, hass) => {
   }
   return { cfg: out, reg, dev: hass.devices, miss: all.concat(kids).map((e) => e.entity_id).filter((i) => !S[i]) };
 };
-const deviceRules = (kind) => {
+const deviceRules = (kind,c) => {
+  if(kind==="printer_3d"&&p3VerifiedModel(c)) return {
+    entity:"sensor:current_print_state|print_state|print_status|printer_status|job_state;anycubic.sensor:status;anycubic_cloud.sensor:status",
+    progress:"sensor:print_progress|job_progress|progress",
+    temperature:"sensor:nozzle_temperature|nozzle_temp|extruder_temperature|curr_nozzle_temp!target|max|min|setpoint|desired",
+    bed_temperature:"sensor:bed_temperature|bed_temp|heatbed_temperature|curr_hotbed_temp!target|max|min|setpoint|desired",
+    online:"binary_sensor:online|connected",print_error:"binary_sensor:print_error",camera:"camera:printer_camera"
+  };
   const own = DV_KINDS[kind] || {};
   return { ...Object.fromEntries(DEF[kind].fields.filter((f) => DV_COMMON[f]).map((f) => [f, DV_COMMON[f]])), ...own };
 };

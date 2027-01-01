@@ -298,3 +298,17 @@
 .k-printer_3d .info :is(.sub, .alert-line) { box-sizing: border-box; height: 18px; line-height: 18px; min-width: 0; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @container (max-width: 280px) { :host(:not([title-layout="stacked"])) .wrap.k-printer_3d:not(.layout-split) .info .name { flex: 0 0 calc(55% - 8px); min-width: 0; } :host(:not([title-layout="stacked"])) .wrap.k-printer_3d:not(.layout-split) .info .status { flex: 0 0 45%; } }
 @container (max-width: 320px) { :host(:not([title-layout="stacked"])[illus-big]) .wrap.k-printer_3d:not(.layout-split) .info .name { flex: 0 0 calc(55% - 8px); min-width: 0; } :host(:not([title-layout="stacked"])[illus-big]) .wrap.k-printer_3d:not(.layout-split) .info .status { flex: 0 0 45%; } }
+
+/* Separate status cue, not a claim about a physical light or machine motion. */
+.p3v-dot { fill: #94a3b8; }
+.p3v-track { fill: #64748b; opacity: 0; }
+.p3v-fill { fill: #38bdf8; }
+.p3v-job[data-job="printing"] .p3v-dot { fill: #38bdf8; animation: p3v-job-pulse 1.5s ease-in-out infinite; }
+.p3v-job[data-job="heating"] .p3v-dot { fill: #fb923c; animation: p3v-job-pulse 2s ease-in-out infinite; }
+.p3v-job[data-job="paused"] .p3v-dot { fill: #fbbf24; }
+.p3v-job[data-job="finished"] .p3v-dot { fill: #22c55e; }
+.p3v-job[data-job="failed"] .p3v-dot { fill: #ef4444; }
+.p3v-job[data-job="busy"] .p3v-dot { fill: #a78bfa; }
+@keyframes p3v-job-pulse { 0%,100% { opacity: 1; } 50% { opacity: .4; } }
+.no-anim .p3v-dot { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .p3v-dot { animation: none !important; } }

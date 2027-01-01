@@ -4866,6 +4866,55 @@ const pdMarks = (c, drawn) => {
 const P3D_BEFORE_MARKS = SVG.printer_3d;
 SVG.printer_3d = (c) => { const d = P3D_BEFORE_MARKS(c); return d + pdMarks(c, d); };
 
+/* Verified manufacturer front elevations. Status strip is card telemetry, never
+   a reproduction of the physical LCD. Nothing moving is inferred from a job. */
+const P3_VERIFIED = Object.freeze({
+  anycubic_kobra2pro_svg:{label:"Anycubic Kobra 2 Pro",body:"k2",w:95,h:108,finish:"black-blue-red"},
+  anycubic_kobra2max_svg:{label:"Anycubic Kobra 2 Max",body:"k2max",w:104,h:111,finish:"black-blue-red"},
+  anycubic_kobra3_svg:{label:"Anycubic Kobra 3",body:"k3",w:102,h:108,finish:"silver-black-orange"},
+  anycubic_kobra3v2_svg:{label:"Anycubic Kobra 3 V2",body:"k3v2",w:102,h:108,finish:"silver-black-orange"},
+  anycubic_kobra3max_svg:{label:"Anycubic Kobra 3 Max",body:"k3max",w:112,h:111,finish:"silver-black-orange"},
+  anycubic_kobras1_svg:{label:"Anycubic Kobra S1",body:"s1",w:86,h:105,finish:"black-silver"},
+  anycubic_kobras1max_svg:{label:"Anycubic Kobra S1 Max",body:"s1max",w:102,h:109,finish:"black-silver"},
+  neptune4max_svg:{label:"Elegoo Neptune 4 Max",body:"n4max",w:104,h:110,finish:"charcoal-blue"},
+});
+const p3VerifiedModel = c => c && Object.hasOwn(P3_VERIFIED,c.model) ? P3_VERIFIED[c.model] : null;
+const pvRect = (x,y,w,h,fill,r=1,stroke="#22262a") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width=".55"/>`;
+const p3VerifiedArt = c => {
+  const m=p3VerifiedModel(c); if(!m)return null;
+  const left=(120-m.w)/2, top=119-m.h, scaleX=m.w/100, scaleY=m.h/110;
+  const r=pvRect, black="#282c31", dark="#14191d", silver="#b5bcc1", glass="#26323c";
+  const screen=(x,y,w,h)=>r(x,y,w,h,dark,1.5)+r(x+1.7,y+1.7,w-3.4,h-3.4,"#45525a",.8);
+  let body="";
+  if(m.body.startsWith("s1")){
+    const max=m.body==="s1max";
+    body=r(1,4,98,105,"#343a40",3)+r(4,7,92,17,max?"#8a9095":"#252a30",1)
+      +r(6,25,88,68,silver,2)+r(8,27,84,64,glass,2)+r(14,29,72,58,"#172027",1)
+      +r(20,34,58,4,"#52575b",1)+r(44,34,13,15,black,1)+r(23,81,56,3,"#54595c",.5)
+      +r(6,95,88,11,black,1)+r(85,39,3,max?28:30,"#b0b6bb",1)
+      +r(10,107,13,3,dark)+r(78,107,13,3,dark)
+      +(max?screen(74,9,20,12):r(73,0,24,12,black,1)+screen(75,1,20,10));
+  }else{
+    const k3=m.body.startsWith("k3"), neptune=m.body==="n4max", large=m.body.endsWith("max"), rail=k3?silver:neptune?"#586571":"#2c3034";
+    const upr=large?8:7, baseY=91, crossY=41, headX=m.body==="k3v2"?43:45;
+    body=r(4,baseY,91,15,black,2)+r(5,106,14,4,dark)+r(79,106,14,4,dark)
+      +r(9,7,upr,86,rail)+r(83,7,upr,86,rail)+r(9,7,82,7,rail)
+      +r(11,9,78,1,k3?"#b7bec1":neptune?"#a7c3d4":"#137db5",.3)
+      +r(14,crossY,72,7,k3?"#aeb7bd":"#353d44")
+      +r(13,84,70,4,large?"#515961":"#4c5156",.6)+r(20,88,56,4,dark,.7)
+      +r(headX,crossY-4,14,17,k3?dark:"#25303a",2)+r(headX+2,crossY-2,10,10,k3?"#363c41":"#32546d",1)
+      +r(headX+4,crossY+13,6,2,"#b7a181",.5)
+      +`<path d="M${k3?12:headX+7} ${k3?42:37} C12 13 36 16 ${headX+7} 37" fill="none" stroke="${k3?"#e98938":"#24282b"}" stroke-width="1.4"/>`
+      +screen(84,91,15,12);
+    if(neptune) body+=r(20,50,59,8,"#39434a",1)+r(43,0,14,5,black)+r(47,5,6,3,black)+r(11,16,2,13,"#a7c3d4",.3);
+    if(!k3&&!neptune)body+=r(26,99,15,2,"#b43132",.5)+r(62,99,15,2,"#b43132",.5)+r(46,98,7,4,"#a62d32",1);
+    if(k3)body+=r(16,94,50,5,"#202629",1)+`<text x="50" y="12" text-anchor="middle" fill="#313a42" font-size="2.2" font-family="sans-serif">${m.body==="k3v2"?"ANYCUBIC KOBRA 3 V2":""}</text>`;
+  }
+  return `<g data-model="${m.label}" data-view="front" data-finish="${m.finish}"><g transform="translate(${left} ${top}) scale(${scaleX} ${scaleY})">${body}</g><g class="p3v-job" data-job="unavailable"><circle class="p3v-dot" cx="14" cy="127" r="3"/><rect class="p3v-track" x="21" y="125" width="85" height="4" rx="2"/><rect class="p3v-fill" x="21" y="125" width="0" height="4" rx="2"/></g></g>`;
+};
+const P3_BEFORE_VERIFIED=SVG.printer_3d;
+SVG.printer_3d=c=>p3VerifiedArt(c)||P3_BEFORE_VERIFIED(c);
+
 /* Epson EcoTank ET-2850 (#1081), option model: epson_et2850 : photo détourée + calques animés (voir style/printer.css) :
    feuille imprimée qui sort sur le plateau, écran, anneau du bouton marche, trait du scanner, niveau des quatre réservoirs.
    Chargé après printer.js (ordre alphabétique) : il complète PRINTER_PHOTO et PRINTER_ALIAS. Repère de la photo d'origine (1600 × 1600). */
@@ -7519,7 +7568,14 @@ const deviceFill = (rules, cfg, hass) => {
   }
   return { cfg: out, reg, dev: hass.devices, miss: all.concat(kids).map((e) => e.entity_id).filter((i) => !S[i]) };
 };
-const deviceRules = (kind) => {
+const deviceRules = (kind,c) => {
+  if(kind==="printer_3d"&&p3VerifiedModel(c)) return {
+    entity:"sensor:current_print_state|print_state|print_status|printer_status|job_state;anycubic.sensor:status;anycubic_cloud.sensor:status",
+    progress:"sensor:print_progress|job_progress|progress",
+    temperature:"sensor:nozzle_temperature|nozzle_temp|extruder_temperature|curr_nozzle_temp!target|max|min|setpoint|desired",
+    bed_temperature:"sensor:bed_temperature|bed_temp|heatbed_temperature|curr_hotbed_temp!target|max|min|setpoint|desired",
+    online:"binary_sensor:online|connected",print_error:"binary_sensor:print_error",camera:"camera:printer_camera"
+  };
   const own = DV_KINDS[kind] || {};
   return { ...Object.fromEntries(DEF[kind].fields.filter((f) => DV_COMMON[f]).map((f) => [f, DV_COMMON[f]])), ...own };
 };
@@ -7607,9 +7663,9 @@ const dvContext = (rules, cfg, hass) => {
   const ctx = { fields: [] };
   let r, key, from;
   const found = () => {
-    const ids = dvIds(cfg()), k = ids.join(), h = hass();
+    const ids = dvIds(cfg()), activeRules = rules(), k = ids.join()+"|"+JSON.stringify(activeRules), h = hass();
     if (!r || k !== key || deviceStale(r, h)) {
-      key = k; r = deviceFill(rules(), { device: ids }, h);
+      key = k; r = deviceFill(activeRules, { device: ids }, h);
       from = r.reg && new Set(Object.values(r.reg).filter((e) => e && ids.includes(e.device_id)).map((e) => e.platform));
     }
     return r.cfg;
@@ -7656,9 +7712,16 @@ const dvContext = (rules, cfg, hass) => {
 const deviceForm = (form, rules) => {
   if (!rules || !form || !Array.isArray(form.schema) || !form.schema.some((x) => x.name === "device")) return form;
   const base = form.schema, assert = form.assertConfig;
-  let cfg, el, laid;
-  const ctx = dvContext(() => rules, () => cfg, () => (el && el.hass) || dvPage());
-  const schemaFor = (c, e) => { cfg = c; if (e) el = e; return dvIds(c).length ? (laid ??= dvLayout(base, rules, ctx))() : base; };
+  let cfg, el, laid, ruleKey;
+  const current = () => typeof rules === "function" ? rules(cfg) : rules;
+  const ctx = dvContext(current, () => cfg, () => (el && el.hass) || dvPage());
+  const schemaFor = (c, e) => {
+    cfg = c; if (e) el = e;
+    if (!dvIds(c).length) return base;
+    const r = current(), key = typeof rules === "function" ? JSON.stringify(r) : null;
+    if (!laid || key !== ruleKey) { ruleKey = key; laid = dvLayout(base, r, ctx); }
+    return laid();
+  };
   return { ...form, schemaFor, computeHelper: ctx.helper(form.computeHelper),
     assertConfig(c) { if (assert) assert.call(this, c); if (this) this.schema = schemaFor(c, this); } };
 };
@@ -7792,8 +7855,8 @@ class ApplianceCardBase extends HTMLElement {
     }
     this._clearConfirmation();
     this._cfgIn = { ...config };
-    this._dv = deviceFill(deviceRules(this.constructor.kind), this._cfgIn, this._hass || dvPage());
-    this._config = autonotifyFill(this.constructor.kind, this._dv.cfg, this._hass, this._cfgIn);
+    this._dv = deviceFill(deviceRules(this.constructor.kind,this._cfgIn), this._cfgIn, this._hass || dvPage());
+    this._config = p3VerifiedConfig(this.constructor.kind, autonotifyFill(this.constructor.kind, this._dv.cfg, this._hass, this._cfgIn));
     this._anSig = this._hass && this._hass.entities; this._anDev = this._hass && this._hass.devices;
     // options des lectures d'historique changées : on oublie ce qui a été lu (dernier cycle, durée de référence, période, durée d'utilisation)
     // et les lectures encore en cours pour l'ancienne config sont ignorées (jeton _fetchTok)
@@ -7823,8 +7886,8 @@ class ApplianceCardBase extends HTMLElement {
     const stale = deviceStale(this._dv, hass);
     if (this._cfgIn && hass && (stale || hass.entities !== this._anSig || hass.devices !== this._anDev)) {
       this._anSig = hass.entities; this._anDev = hass.devices;
-      if (stale) this._dv = deviceFill(deviceRules(this._kind), this._cfgIn, hass);
-      const nc = autonotifyFill(this._kind, this._dv.cfg, hass, this._cfgIn);
+      if (stale) this._dv = deviceFill(deviceRules(this._kind,this._cfgIn), this._cfgIn, hass);
+      const nc = p3VerifiedConfig(this._kind, autonotifyFill(this._kind, this._dv.cfg, hass, this._cfgIn));
       if (nc.entity !== this._config.entity || nc.unload_entity !== this._config.unload_entity || (stale && JSON.stringify(nc) !== JSON.stringify(this._config))) { this.setConfig(this._cfgIn); return; }
     }
     if (this._config) this._update(false);
@@ -8824,6 +8887,7 @@ ApplianceCardBase.prototype._compute = function () {
     if (t.length) m.tempVal = Math.max(...t);
   }
 
+  if(kind === "printer_3d" && p3VerifiedModel(c)) return p3VerifiedState(hass,c,m);
   const ref = main || sw;
   const mainIds = ["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1", "zone_2", "zone_3", "zone_4", "zone_5", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5"].map((k) => c[k]).filter(Boolean)
     .concat(kind === "air_fryer" ? basketList(c).map((b) => b.entity) : [])
@@ -9666,6 +9730,7 @@ ApplianceCardBase.prototype._lcdText = function (m) {
     return m.watts >= 1000 ? `${(m.watts / 1000).toFixed(m.watts >= 10000 ? 0 : 1)}kW` : `${Math.round(m.watts)}W`;
   }
   if (kind === "printer_3d") {
+    if (m.p3v && m.status === "unavailable") return "—";
     if (m.eg && EG_LCD[m.stage]) return EG_LCD[m.stage];
     if (m.status === "printing") return m.progress != null ? `${Math.round(m.progress)}%` : m.remaining ? lcdDuration(m.remaining) : "PRINT";
     if (m.status === "heating") return m.tempVal != null ? `${Math.round(m.tempVal)}°` : "HEAT";
@@ -10323,6 +10388,43 @@ const egSlots = (hass, c, m) => {
   });
 };
 
+/* Explicitly mapped print jobs only; no power/temperature fallback and no
+   synthetic 100%, toolhead movement, filament, lighting or heater telemetry. */
+const p3VerifiedConfig = (kind,c) => {
+  if(kind!=="printer_3d"||!p3VerifiedModel(c))return c;
+  return {...c, switch:null, extra_controls:[], light:null, bed_light:null,
+    ams:[], nozzle_temperatures:[], stage:null, program:null, filament_status:null,
+    fans:[], ams_humidity:[], ams_temperature:[], ams_drying:[], ams_drying_time:[],
+    release_film:null, release_film_max:null, vat_target:null, vat_heating:null,
+    door:null, top_cover:null, hms:null, ams_connected:null,
+    tap_action:{action:"more-info"}, hold_action:{action:"none"}, double_tap_action:{action:"none"}};
+};
+const p3VerifiedNumeric=(s,rx)=>s && domainOf(s.entity_id)==="sensor" &&
+  !/target|setpoint|desired/.test(s.entity_id) && rx.test(s.attributes?.unit_of_measurement||"") &&
+  /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(String(s.state).trim()) && Number.isFinite(Number(s.state)) ? Number(s.state):null;
+const p3VerifiedState=(hass,c,m)=>{
+  const S=i=>hass.states[i], main=m.main;
+  const raw=main&&domainOf(main.entity_id)==="sensor" ?String(main.state).toLowerCase().trim().replace(/[ -]+/g,"_"):"";
+  const states={idle:"idle",ready:"ready",standby:"idle",printing:"printing",paused:"paused",pausing:"paused",
+    complete:"finished",completed:"finished",finished:"finished",done:"finished",
+    stopped:"stopped",stoped:"stopped",stopping:"stopped",cancelled:"stopped",canceled:"stopped",
+    error:"failed",failed:"failed",shutdown:"failed",offline:"off",off:"off",
+    busy:"busy",preparing:"busy",auto_leveling:"busy",vibrating:"busy",flow_calibrating:"busy",
+    homing:"busy",resuming:"busy",resumed:"busy",preheating:"heating",heating:"heating"};
+  m.status=Object.hasOwn(states,raw)?states[raw]:"unavailable";
+  if(c.online && domainOf(c.online)==="binary_sensor" && S(c.online)?.state==="off")m.status="off";
+  if(!["off","unavailable"].includes(m.status)&&c.print_error&&domainOf(c.print_error)==="binary_sensor"&&S(c.print_error)?.state==="on")m.status="failed";
+  const progress=p3VerifiedNumeric(S(c.progress),/^%$/);
+  m.progress=["printing","paused","finished"].includes(m.status)&&progress!==null&&progress>=0&&progress<=100?progress:null;
+  m.tempVal=p3VerifiedNumeric(S(c.temperature),/^(°?[CF])$/);m.bedTemp=p3VerifiedNumeric(S(c.bed_temperature),/^(°?[CF])$/);
+  m.tempUnit=m.tempVal===null?"":S(c.temperature).attributes.unit_of_measurement;
+  m.bedUnit=m.bedTemp===null?"":S(c.bed_temperature).attributes.unit_of_measurement;
+  if(m.status==="failed")m.alerts.push("print_error");
+  m.p3v={job:raw};m.fans=[];m.amsHum=[];m.ams=[];m.nozzles=[];m.lights=false;m.hotNozzle=false;m.hotBed=false;m.sw=null;
+  m.program=null;m.stage=null;m.remaining=null;m.offline=raw==="offline"||(c.online&&S(c.online)?.state==="off");m.vatHeat=false;m.targetVal=null;
+  return m;
+};
+
 /* DOM, illustration and telemetry tile rendering per appliance kind (split out of base.js). */
 ApplianceCardBase.prototype._render = function (m) {
   const hass = this._hass, c = this._config, kind = this._kind;
@@ -10597,7 +10699,10 @@ ApplianceCardBase.prototype._render = function (m) {
     $("wrap").classList.toggle("pot-boil", m.zones[0] >= 7);
     $("wrap").classList.toggle("pan-on", m.zones[3] > 0);
   }
-  if (kind === "printer_3d") {
+  if (kind === "printer_3d" && m.p3v) {
+    const g=sr.querySelector(".p3v-job");
+    if(g){g.setAttribute("data-job",m.status);g.querySelector(".p3v-fill").setAttribute("width",m.progress===null?0:m.progress*.85);g.querySelector(".p3v-track").style.opacity=m.progress===null?"0":"1";}
+  } else if (kind === "printer_3d") {
     const H = 38;
     let frac = m.progress != null ? Math.max(0, Math.min(1, m.progress / 100)) : null;
     if (m.status === "finished") frac = 1;
@@ -10838,7 +10943,7 @@ ApplianceCardBase.prototype._render = function (m) {
   // progress bar
   let pct = null;
   if (active && m.progress != null) pct = m.progress;
-  else if (m.eg && ["paused", "attention"].includes(m.status)) pct = m.progress; // Elegoo: a print that waits keeps its bar, in a calm colour (printer-3d.css)
+  else if ((m.p3v && ["paused","finished"].includes(m.status)) || (m.eg && ["paused", "attention"].includes(m.status))) pct = m.progress; // Elegoo: a print that waits keeps its bar, in a calm colour (printer-3d.css)
   else if (["tool_charger", "phone_charger", "wet_vacuum"].includes(kind) && m.status === "charging" && m.batt != null && !m.care) pct = m.batt; // LG stick vacuums: the number and the ring of the display
   else if (kind === "kettle" && m.status === "boiling" && m.tempVal != null) pct = ((toDegC(m.tempVal, m.tempUnit) - 15) / 85) * 100; // de 15 à 100 °C
   else if ((kind === "oven" && m.status === "preheating") || (kind === "water_heater" && m.status !== "off")) {
@@ -11277,7 +11382,7 @@ ApplianceCardBase.prototype._render = function (m) {
       });
     } else if (m.tempVal != null || c.temperature) tile("mdi:printer-3d-nozzle-heat", m.tempVal == null ? "—" : `${fmtNum(hass, m.tempVal, 0, 0, tEntity)} ${m.tempUnit}`, lb(rsOn(c) ? "uv_led" : "nozzle"), tEntity);
     const vt = c.vat_target ? num(hass.states[c.vat_target]) : null;
-    if (m.bedTemp != null || c.bed_temperature) tile("mdi:heat-wave", m.bedTemp == null ? "—" : `${fmtNum(hass, m.bedTemp, 0, 0, c.bed_temperature)}${vt == null ? "" : `/${fmtNum(hass, vt, 0, 0, c.vat_target)}`} ${m.tempUnit}`, lb(rsOn(c) ? "vat" : "bed"), c.bed_temperature, m.vatHeat ? "hot" : "");
+    if (m.bedTemp != null || c.bed_temperature) tile("mdi:heat-wave", m.bedTemp == null ? "—" : `${fmtNum(hass, m.bedTemp, 0, 0, c.bed_temperature)}${vt == null ? "" : `/${fmtNum(hass, vt, 0, 0, c.vat_target)}`} ${m.bedUnit ?? m.tempUnit}`, lb(rsOn(c) ? "vat" : "bed"), c.bed_temperature, m.vatHeat ? "hot" : "");
     if (c.release_film) { const f = num(hass.states[c.release_film]), fm = num(hass.states[c.release_film_max]); tile("mdi:layers-outline", f == null ? "—" : `${fmtNum(hass, f, 0)}${fm ? `/${fmtNum(hass, fm, 0)}` : ""}`, lb("release_film"), c.release_film, m.film === "low" || m.film === "worn" ? "warn" : ""); }
   } else if (kind === "tv") {
     // télé / vidéoprojecteur : source, volume (media_player), heures de lampe, mode d'image, température
@@ -11794,6 +11899,7 @@ function buildForm(kind) {
               { value: "centauricarbon_svg", label: "Elegoo Centauri Carbon (SVG)" }, { value: "centauricarbon_canvas_svg", label: "Elegoo Centauri Carbon + CANVAS (SVG)" },
               { value: "centauricarbon2_svg", label: "Elegoo Centauri Carbon 2 (SVG)" }, { value: "centauricarbon2_combo_svg", label: "Elegoo Centauri Carbon 2 Combo, CANVAS (SVG)" },
               { value: "neptune4_svg", label: "Elegoo Neptune 4 (SVG)" }, { value: "neptune4pro_svg", label: "Elegoo Neptune 4 Pro (SVG)" }, { value: "neptune4plus_svg", label: "Elegoo Neptune 4 Plus (SVG)" },
+              ...Object.entries(P3_VERIFIED).map(([value,x])=>({value,label:x.label+" (SVG)"})),
               { value: "mars5_svg", label: "Elegoo Mars 5 (SVG)" }, { value: "mars5ultra_svg", label: "Elegoo Mars 5 Ultra (SVG)" }, { value: "saturn4_svg", label: "Elegoo Saturn 4 (SVG)" },
               { value: "saturn4ultra_svg", label: "Elegoo Saturn 4 Ultra (SVG)" }, { value: "saturn4ultra16k_svg", label: "Elegoo Saturn 4 Ultra 16K (SVG)" },
               { value: "mars3_svg", label: "Elegoo Mars 3 (SVG)" }, { value: "mars4ultra_svg", label: "Elegoo Mars 4 Ultra (SVG)" }, { value: "saturn2_svg", label: "Elegoo Saturn 2 (SVG)" }, { value: "saturn3ultra_svg", label: "Elegoo Saturn 3 Ultra (SVG)" },
@@ -12110,7 +12216,7 @@ function buildForm(kind) {
     ],
     computeHelper: (s) => (s.name === "device" ? edLabel("f_device_help") : undefined),
     computeLabel: (s) => (/^(zone_state|compartment)_\d$/.test(s.name) ? `${edLabel(`f_${s.name.slice(0, -2)}`)} ${s.name.slice(-1)}` : s.name ? edLabel(kind === "printer" && s.name === "counter" ? "f_page_counter" : kind === "solar" && s.name === "max_power" ? "f_max_power_solar" : kind === "wine_cooler" && s.name === "max_temperature" ? "f_max_temperature_wine" : kind === "air_compressor" && s.name === "pressure" ? "f_pressure_tank" : ["contact_grill", "iron", "steam_station"].includes(kind) && s.name === "ready_minutes" ? "f_grill_ready_minutes" : kind === "cookeo" && s.name === "style" ? "f_cookeo_style" : kind === "fridge" && s.name === "style" ? "f_fridge_style" : kind === "fridge" && s.name === "finish" ? "f_fridge_finish" : kind === "tv" && s.name === "style" ? "f_tv_style" : kind === "tv" && s.name === "model" ? "f_tv_model" : kind === "ceiling_fan" && s.name === "show_controls" ? "f_show_fan_controls" : kind === "tv" && s.name === "show_controls" ? "f_show_controls_tv" : kind === "tv" && s.name === "show_media" ? "f_show_media_tv" : kind === "desktop_pc" && s.name === "style" ? "f_pc_style" : ["thermomix", "microwave", "vmc", "kettle", "phone_charger", "deep_fryer", "switch2"].includes(kind) && s.name === "model" ? "f_thermomix_model" : kind === "air_fryer" && s.name === "model" ? "f_thermomix_model" : kind === "smart_speaker" && s.name === "model" ? "f_speaker_model" : kind === "smart_speaker" && s.name === "finish" ? "f_speaker_finish" : ["printer_3d", "printer"].includes(kind) && s.name === "model" ? "f_printer_model" : ["monitor", "phone_charger", "piano", "thermomix", "printer"].includes(kind) && s.name === "standby_threshold" ? "f_standby_threshold_monitor" : ["ps5", "xbox_one"].includes(kind) && s.name === "standby_threshold" ? "f_standby_threshold_ps5" : kind === "switch2" && s.name === "standby_threshold" ? "f_standby_threshold_switch2" : kind === "server_rack" && s.name === "max_power" ? "f_max_power_rack" : kind === "radiator" && s.name === "max_power" ? "f_max_power_rad" : kind === "radiator" && s.name === "style" ? "f_radiator_style" : s.name === "view" ? "f_view" : `f_${s.name}`) : undefined),
-  }, deviceRules(kind));
+  }, kind==="printer_3d" ? (c)=>deviceRules(kind,c) : deviceRules(kind));
 }
 
 /* ------------------------------------------------------------------ */
@@ -13075,6 +13181,18 @@ margin-top: 1.5px !important;
 .k-printer_3d .info :is(.sub, .alert-line) { box-sizing: border-box; height: 18px; line-height: 18px; min-width: 0; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @container (max-width: 280px) { :host(:not([title-layout="stacked"])) .wrap.k-printer_3d:not(.layout-split) .info .name { flex: 0 0 calc(55% - 8px); min-width: 0; } :host(:not([title-layout="stacked"])) .wrap.k-printer_3d:not(.layout-split) .info .status { flex: 0 0 45%; } }
 @container (max-width: 320px) { :host(:not([title-layout="stacked"])[illus-big]) .wrap.k-printer_3d:not(.layout-split) .info .name { flex: 0 0 calc(55% - 8px); min-width: 0; } :host(:not([title-layout="stacked"])[illus-big]) .wrap.k-printer_3d:not(.layout-split) .info .status { flex: 0 0 45%; } }
+.p3v-dot { fill: #94a3b8; }
+.p3v-track { fill: #64748b; opacity: 0; }
+.p3v-fill { fill: #38bdf8; }
+.p3v-job[data-job="printing"] .p3v-dot { fill: #38bdf8; animation: p3v-job-pulse 1.5s ease-in-out infinite; }
+.p3v-job[data-job="heating"] .p3v-dot { fill: #fb923c; animation: p3v-job-pulse 2s ease-in-out infinite; }
+.p3v-job[data-job="paused"] .p3v-dot { fill: #fbbf24; }
+.p3v-job[data-job="finished"] .p3v-dot { fill: #22c55e; }
+.p3v-job[data-job="failed"] .p3v-dot { fill: #ef4444; }
+.p3v-job[data-job="busy"] .p3v-dot { fill: #a78bfa; }
+@keyframes p3v-job-pulse { 0%,100% { opacity: 1; } 50% { opacity: .4; } }
+.no-anim .p3v-dot { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .p3v-dot { animation: none !important; } }
 .k-pool_pump { --spd: 1; }
 .flow { fill: none; stroke: #36b4f5; stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 3 5; opacity: 0; transition: opacity .6s; }
 .k-pool_pump.st-filtering .flow { opacity: .95; animation: ac-flow calc(.7s / var(--spd)) linear infinite; }
