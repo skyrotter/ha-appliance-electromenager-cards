@@ -392,6 +392,7 @@
     "f_temperature": "Capteur de température",
     "f_target_temperature": "Capteur de consigne",
     "f_freezer_temperature": "Capteur température congélateur",
+    "f_freezer_target_temperature": "Capteur de consigne · Capteur température congélateur",
     "f_freezer_door": "Capteur porte congélateur",
     "f_max_temperature": "Alerte frigo au-dessus de (°C)",
     "f_temperature_unit": "Unité de température (vide : automatique)",

@@ -51,6 +51,7 @@ const SEL = {
   temperature: { entity: { filter: [{ domain: ["sensor", "input_number"], device_class: "temperature" }, { domain: ["climate", "water_heater"] }] } },
   target_temperature: { entity: { domain: ["sensor", "input_number", "number", "climate", "water_heater"] } },
   freezer_temperature: { entity: { domain: "sensor", device_class: "temperature" } },
+  freezer_target_temperature: { entity: { domain: ["sensor","number","input_number"] } },
   flex_temperature: { entity: { domain: ["sensor", "climate"] } },
   power_level: { entity: { domain: ["sensor", "number", "input_number", "select", "input_select"] } },
   pellet_level: { entity: { domain: ["sensor", "number", "input_number"] } },
@@ -128,11 +129,12 @@ const LG_K_MODELS = {
   hob: [["induction", "Induction hob"], ["range_glass", "Range top, glass"], ["range_gas", "Range top, gas"]], range_hood: [["hood", "Wall hood"]], beer_tap: [["homebrew", "HomeBrew"]],
 };
 const LG_K_FINISH = [{ value: "stainless", label: "Inox / Stainless steel" }, { value: "silver", label: "Argent / Silver" }, { value: "platinum", label: "Platine / Platinum silver" }, { value: "black_steel", label: "Acier noir / Black steel" }, { value: "black", label: "Noir / Black" }, { value: "white", label: "Blanc / White" }, { value: "beige", label: "Beige" }, { value: "pink", label: "Rose / Pink" }, { value: "green", label: "Vert / Green" }, { value: "lux", label: "Lux Gray / Lux White" }];
+const siemensCoolingOptions=kind=>Object.entries(SIEMENS_COOLING).filter(([,p])=>p[1]===kind).map(([value,p])=>({value,label:"Siemens "+p[0]}));
 const lgKitchenForm = (kind) => {
   if (!LG_KITCHEN[kind]) return [];
   const used = Object.values(LG_KITCHEN[kind]).flat(), ent = (name, domain, more) => ({ name, selector: { entity: { ...(domain ? { domain } : {}), ...more } } });
   return [
-    ...(kind === "microwave" ? [] : [{ name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: tr(null, "printer_drawing") }, ...lgKitchenModels(kind)] } } }]),
+    ...(["microwave","oven"].includes(kind) ? [] : [{ name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: tr(null, "printer_drawing") }, ...lgKitchenModels(kind), ...siemensCoolingOptions(kind), ...(kind==="dishwasher"?Object.entries(SIEMENS_DISHWASHERS).map(([value,m])=>({value,label:"Siemens "+m[0]})):[])] } } }]),
     ...(kind === "fridge" || used.length < 2 ? [] : [{ name: "finish", selector: { select: { mode: "dropdown", options: LG_K_FINISH.filter((o) => used.includes(o.value)).map((o) => (kind === "oven" && o.value === "black" ? { ...o, label: "Inox noir / Black Stainless Steel" } : o)) } } }]),
     ...(kind === "beer_tap" ? [ent("program", ["sensor", "select", "input_select"])] : []),
     ...(["microwave", "wine_cooler"].includes(kind) ? [ent("light", ["light", "number", "select", "switch", "binary_sensor"])] : []), ...(kind === "microwave" ? [ent("fan_speed", ["fan", "number", "select", "sensor"])] : []),
@@ -178,7 +180,7 @@ function buildForm(kind) {
       { name: "device", selector: { device: { multiple: true } } },
       { name: "labels", selector: { object: {} } },
       // hood: the fan and the light can also be a fan and a number entity (LG ThinQ, SmartThinQ); fridge and wine cooler: LG ThinQ has only the set temperature, a number entity
-      ...d.fields.map((f) => ({ name: f, selector: kind === "range_hood" && ["speed", "light"].includes(f) ? { entity: { domain: [...SEL[f].entity.domain, f === "speed" ? "fan" : "number"] } } : ["fridge", "wine_cooler"].includes(kind) && ["temperature", "freezer_temperature", "zone2_temperature"].includes(f) ? { entity: { filter: [].concat(SEL[f].entity.filter || SEL[f].entity, { domain: "number" }) } } : SEL[f] })),
+      ...d.fields.map((f) => ({ name: f, selector: kind === "oven" && f === "door" ? { entity: { domain: ["binary_sensor", "sensor"] } } : kind==="dishwasher"&&f==="door"?{entity:{domain:["sensor","binary_sensor"]}}:["fridge","drawer_freezer"].includes(kind)&&["door","freezer_door"].includes(f)?{entity:{domain:["binary_sensor","sensor"]}}:kind === "range_hood" && ["speed", "light"].includes(f) ? { entity: { domain: [...SEL[f].entity.domain, f === "speed" ? "fan" : "number"] } } : ["fridge", "wine_cooler","drawer_freezer"].includes(kind) && ["temperature", "freezer_temperature", "zone2_temperature"].includes(f) ? { entity: { filter: [].concat(SEL[f].entity.filter || SEL[f].entity, { domain: "number" }) } } : SEL[f] })),
       {
         type: "expandable", name: "", title: "Options", flatten: true, schema: [
           { name: "threshold", selector: { number: { min: 0, max: 3000, step: 1, mode: "box", unit_of_measurement: "W" } } },
@@ -241,6 +243,7 @@ function buildForm(kind) {
             { name: "finish", selector: { select: { mode: "dropdown", options: [{ value: "black", label: "Noir mat / Matte black" }, { value: "onyx", label: "Noir / Onyx black" }, { value: "white", label: "Blanc / White" }, { value: "silver", label: "Argent / Silver" }, { value: "grey", label: "Gris / Grey" }, { value: "green", label: "Vert / Green" }, { value: "green_beige", label: "Vert et beige, 24 pouces / Green and beige, 24 in" }, { value: "white_24", label: "Blanc, 24 pouces / White, 24 in" }, { value: "black_steel", label: "Acier noir / Black steel" }, { value: "graphite_steel", label: "Acier graphite / Graphite steel" }, { value: "platinum_black", label: "Noir platine / Platinum black" }, { value: "white_ez", label: "Blanc, ezDispense / White, ezDispense" }, { value: "red", label: "Rouge / Red" }, { value: "mirror", label: "Miroir / Mirror" }, { value: "espresso", label: "Espresso" }, { value: "beige", label: "Beige" }]
               .filter((o) => ({ washer: ["black", "platinum_black", "silver", "onyx", "grey", "white", "white_ez", "white_24", "green_beige", "green", "graphite_steel", "black_steel", "red"], washer_dryer: ["black", "platinum_black", "white", "onyx", "black_steel", "graphite_steel"], dryer: ["black", "platinum_black", "onyx", "white", "grey", "white_24", "green_beige", "green", "black_steel", "graphite_steel", "red", "mirror", "espresso", "beige"] })[kind].includes(o.value)) } } },
           ] : []),
+          ...(kind==="drawer_freezer"?[{name:"model",selector:{select:{mode:"dropdown",options:[{value:"",label:tr(null,"printer_drawing")},...siemensCoolingOptions(kind)]}}},{name:"finish",selector:{select:{mode:"dropdown",options:[{value:"white",label:"Blanc / White"},{value:"black",label:"Noir / Black"},{value:"inox",label:"Inox / Stainless steel"}]}}}]:[]),
           ...lgKitchenForm(kind), ...lgCareForm(kind),
           ...(kind === "ac_split" ? lgAirForm() : []),
           ...(kind === "kettle" ? [{ name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: "Dessin / Drawing" }, { value: "proficook", label: "ProfiCook PC-WKS 1167G (photo)" }] } } }] : []),
@@ -250,6 +253,8 @@ function buildForm(kind) {
               { value: "bosch_hbg7741b1b", label: "Bosch HBG7741B1B" },
               { value: "siemens_hb776g1b1b", label: "Siemens HB776G1B1B" },
               { value: "neff_b54cr71n0b", label: "NEFF B54CR71N0B" },
+              ...lgKitchenModels(kind),
+              ...Object.entries(SIEMENS_OVENS).map(([value,[sku,compact]])=>({value,label:`Siemens ${sku} (${compact?"45 cm":"60 cm"})`})),
             ] } } },
            { name: "last_cycle", selector: { boolean: {} } }, { name: "cavities", selector: { number: { min: 1, max: 2, step: 1, mode: "box" } } }] : []),
           ...(kind === "water_heater" ? [{ name: "last_cycle", selector: { boolean: {} } }, { name: "show_outlet_temperature", selector: { boolean: {} }, default: true }, { name: "show_leak", selector: { boolean: {} }, default: true },
@@ -506,7 +511,8 @@ function buildForm(kind) {
           ] : []),
           ...(kind === "coffee_maker" ? [
             { name: "style", selector: { select: { mode: "dropdown", options: [
-              { value: "filtre", label: "Filtre / Drip" }, { value: "dosette", label: "Dosettes / Pods" }, { value: "expresso", label: "Expresso / Bean-to-cup" }, { value: "e61", label: "Porte-filtre E61 / Portafilter E61" }, { value: "latte", label: "Philips 5400 LatteGo (photo)" }, { value: "eletta_explore", label: "De'Longhi Eletta Explore (photo)" }] } } },
+              { value: "filtre", label: "Filtre / Drip" }, { value: "dosette", label: "Dosettes / Pods" }, { value: "expresso", label: "Expresso / Bean-to-cup" }, { value: "e61", label: "Porte-filtre E61 / Portafilter E61" }, { value: "latte", label: "Philips 5400 LatteGo (photo)" }, { value: "eletta_explore", label: "De'Longhi Eletta Explore (photo)" },...Object.entries(NEFF_COFFEE).map(([value,m])=>({value,label:"NEFF "+m[0]}))] } } },
+            {name:"finish",selector:{select:{mode:"dropdown",options:[{value:"deep_black",label:"NEFF Flex: Deep Black"},{value:"anthracite_grey",label:"NEFF Flex: Anthracite Grey"},{value:"metallic_silver",label:"NEFF Flex: Metallic Silver"},{value:"brushed_bronze",label:"NEFF Flex: Brushed Bronze"}]}}},
             { name: "warm_threshold", selector: { number: { min: 0, max: 300, step: 1, mode: "box", unit_of_measurement: "W" } } },
           ] : []),
           ...(kind === "cookeo" ? [

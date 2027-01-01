@@ -1,0 +1,22 @@
+# NEFF UK connected built-in coffee machines
+
+NEFF's [current UK built-in coffee catalogue](https://www.neff-home.com/uk/en/mkt-category/built-in-coffee-machines) lists exactly two products, CL4TT11G0 and CL9TX11Y0. Both and two precisely identified older models (C17KS61G0 and CL9TX11X0) have independently affirmative Home Connect specifications on their manufacturer pages. This covers all two current listed UK choices plus two verified legacy choices, not a claim about all worldwide historical models.
+
+| Existing coffee card style key | Exact physical evidence | OEM sources |
+|---|---|---|
+| `neff_cl9tx11x0` | legacy Flex, 455×596×385 mm; plumbed direct water supply; 6.8-in central TFT and interchangeable side trim | [Exact product / Yes connectivity](https://www.neff-home.com/uk/en/mkt-product/CL9TX11X0) · [OEM front reference](https://media3.bsh-group.com/Product_Shots/5120x/21795583_CL9TX11Y0_STP_def.webp) |
+| `neff_c17ks61g0` | legacy Graphite-Grey, 455×596×377 mm; smaller center TFT with physical control strip; tank | [Exact product / Yes connectivity](https://www.neff-home.com/uk/en/mkt-product/built-in-coffee-machines/fully-automatic-coffee-machines/C17KS61G0) · [OEM front reference](https://media3.bsh-group.com/Product_Shots/5120x/15931496_C17KS61G0_STP_def.webp) |
+| `neff_cl4tt11g0` | current Graphite-Grey, 455×596×385 mm; widescreen TFT, fixed graphite side trim; tank | [Exact product / Yes connectivity](https://www.neff-home.com/uk/en/mkt-product/built-in-coffee-machines/fully-automatic-coffee-machines/CL4TT11G0) · [OEM front reference](https://media3.bsh-group.com/Product_Shots/5120x/22042855_CL4TT11G0_STP_def.webp) |
+| `neff_cl9tx11y0` | current Flex, 455×596×385 mm; 6.8-in central TFT and interchangeable side trim; 2.4L reservoir | [Exact product / Yes connectivity](https://www.neff-home.com/uk/en/mkt-product/built-in-coffee-machines/fully-automatic-coffee-machines/CL9TX11Y0) · [OEM front reference](https://media3.bsh-group.com/Product_Shots/5120x/21795583_CL9TX11Y0_STP_def.webp) |
+
+The CL9TX11X0 and CL9TX11Y0 official product galleries use the same exact image and dimensions; distinct hardware water supply and model identifiers are retained, with an intentionally shared native front. The manufacturer's [Flex Design page](https://www.neff-home.com/uk/flex-design) explicitly identifies four separately changeable colours available for built-in coffee machines. Use `finish: deep_black | anthracite_grey | metallic_silver | brushed_bronze` on the two Flex models. These are optional **side trim** accessories, not full chassis recolours. The fixed Graphite-Grey models do not accept those trims. The optional magnetic Twist Pad Flex is not assumed to be installed. Manufacturer photos are references only; the distributed portrait is independent native SVG.
+
+Use the existing coffee maker card with `style: neff_cl9tx11y0` (or other listed exact style), optional `finish`, actual operation-state `entity`, optional native connectivity `online`, `program` (active program), `progress`, `remaining` and usual manual power/energy fields. [Home Assistant Home Connect](https://www.home-assistant.io/integrations/home_connect/) publishes model/API-dependent operation state, active program and supported sensors. The symbolic external cycle cue runs only for an explicit operation/brewing report; it never claims coffee is flowing, a cup is present, milk is steaming, a grinder is turning, or hot water is available. Power, selection and online status do not establish a running cycle. Actual valid percent/time are accepted only while running; selected program registry keys are rejected as active; stale or malformed values are cleared. No remote start, drink order, estimated water/bin/beans or live dispenser animation. Manual existing switch configuration is preserved without automatic start.
+
+No live Home Assistant / physical-device checks performed.
+
+## Actual distribution previews
+
+All 10 new exact model/finish configurations were rendered at normal dashboard and compact split widths; reduced-motion computed animations were disabled for every configuration. The 1,216 category-focused browser assertions exercise the actual built distribution, not a mock SVG. The media below records simulated explicit HA entity states in the real card; it does not establish physical appliance behavior.
+
+[Coffee gallery 1](../roadmap-neff-coffee-01.gif) · [Coffee gallery 2](../roadmap-neff-coffee-02.gif)

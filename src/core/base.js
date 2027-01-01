@@ -100,7 +100,15 @@ class ApplianceCardBase extends HTMLElement {
       if (this._hass && this._config) this._update(true);
     }, { once: true });
     // multiprise : les prises commandées (outlets) suffisent, sans entité globale (ex. Lidl TS011F, un switch par prise)
-    if (!dvIds(config).length && !["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5"].some((f) => config[f]) && !(Array.isArray(config.outlets) && config.outlets.some((i) => typeof i === "string" && i)) && !basketList(config).length) {
+    // Native kitchen portraits may have only their verified connection, contact or target entities.
+    // Do not force an unrelated power/operation mapping or infer that these readings mean running.
+    const kind=this.constructor.kind;
+    const nativeKitchenRead=(["fridge","drawer_freezer"].includes(kind)&&siemensCoolingModel(config,kind))
+      ? ["online","door","freezer_door","target_temperature","freezer_temperature","freezer_target_temperature"].some(f=>config[f])
+      : (kind==="oven"&&siemensOvenModel(config)||kind==="dishwasher"&&siemensDwModel(config))
+        ? ["online","door"].some(f=>config[f])
+        : kind==="coffee_maker"&&neffCoffeeModel(config)?!!config.online:false;
+    if (!nativeKitchenRead && !dvIds(config).length && !["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5"].some((f) => config[f]) && !(Array.isArray(config.outlets) && config.outlets.some((i) => typeof i === "string" && i)) && !basketList(config).length) {
       throw new Error(tr(undefined, "err_need_entity"));
     }
     this._clearConfirmation();

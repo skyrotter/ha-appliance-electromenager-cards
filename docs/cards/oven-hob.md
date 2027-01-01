@@ -42,4 +42,6 @@ Common options (`name`, `illustration_size`, `transparent`, `tap_action`, `hold_
 
 ⚠️ A hob is wired on a dedicated 20–32 A circuit, **never on a smart plug**: measure it with a DIN-rail energy meter or a CT clamp at the electrical panel.
 
+**Siemens**: [25 exact iQ500/iQ700 single-oven Home Connect fronts](siemens-ovens.md). The card depicts reported operation rather than guessed heat, steam or fan status.
+
 [← All cards](../../README.md#the-cards)

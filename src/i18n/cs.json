@@ -392,6 +392,7 @@
     "f_temperature": "Senzor teploty",
     "f_target_temperature": "Senzor cílové teploty",
     "f_freezer_temperature": "Senzor teploty mrazáku",
+    "f_freezer_target_temperature": "Senzor cílové teploty · Senzor teploty mrazáku",
     "f_freezer_door": "Senzor dvířek mrazáku",
     "f_max_temperature": "Upozornění chladničky nad (°C)",
     "f_temperature_unit": "Jednotka teploty (prázdné: automaticky)",

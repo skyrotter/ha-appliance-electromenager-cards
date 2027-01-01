@@ -392,6 +392,7 @@
     "f_temperature": "Temperature sensor",
     "f_target_temperature": "Target temperature sensor",
     "f_freezer_temperature": "Freezer temperature sensor",
+    "f_freezer_target_temperature": "Target temperature sensor · Freezer temperature sensor",
     "f_freezer_door": "Freezer door sensor",
     "f_max_temperature": "Fridge alert above (°C)",
     "f_temperature_unit": "Temperature unit (empty: automatic)",

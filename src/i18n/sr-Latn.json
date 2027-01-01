@@ -392,6 +392,7 @@
     "f_temperature": "Senzor temperature",
     "f_target_temperature": "Senzor zadate temperature",
     "f_freezer_temperature": "Senzor temperature zamrzivača",
+    "f_freezer_target_temperature": "Senzor zadate temperature · Senzor temperature zamrzivača",
     "f_freezer_door": "Senzor vrata zamrzivača",
     "f_max_temperature": "Upozorenje za frižider iznad (°C)",
     "f_temperature_unit": "Jedinica temperature (prazno: automatski)",

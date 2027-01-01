@@ -57,3 +57,5 @@ On the microwave card, `model: samsung_ms23f301tak` shows the Samsung MS23F301TA
 
 
 [← All cards](../../README.md#the-cards)
+
+See the [NEFF exact connected built-in coffee machine range and Flex trim options](neff-coffee.md).

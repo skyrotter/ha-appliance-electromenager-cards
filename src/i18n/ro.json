@@ -392,6 +392,7 @@
     "f_temperature": "Senzor de temperatură",
     "f_target_temperature": "Senzor temperatură țintă",
     "f_freezer_temperature": "Senzor temperatură congelator",
+    "f_freezer_target_temperature": "Senzor temperatură țintă · Senzor temperatură congelator",
     "f_freezer_door": "Senzor ușă congelator",
     "f_max_temperature": "Alertă frigider peste (°C)",
     "f_temperature_unit": "Unitate de temperatură (gol: automat)",

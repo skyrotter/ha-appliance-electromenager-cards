@@ -28,3 +28,13 @@
 .door-open .dw-f { transform: scaleY(0); transition: transform .4s ease-in; } .door-open .dw-b { transform: none; opacity: 1; transition: transform .3s ease-out .4s, opacity 0s .4s; }
 .dw-s { transform-origin: 36px 119.5px; } .dw-f.dw-s { transform: skewY(-5deg) scaleY(1) skewY(5deg); }
 .dw-b.dw-s, .door-open .dw-f.dw-s { transform: skewY(-5deg) scaleY(0) skewY(5deg); } .door-open .dw-b.dw-s { transform: skewY(-5deg) scaleY(1) skewY(5deg); }
+
+/* Siemens exact hardware fronts: generic physical components are never shown. */
+.sdw-door { transition:transform .55s cubic-bezier(.3,.7,.3,1); }
+.sdw-open .sdw-door { transform:scaleY(.065); }
+.sdw-open-top,.sdw-cycle,.sdw-lock { opacity:0; transition:opacity .25s; }
+.sdw-open .sdw-open-top,.sdw-locked .sdw-lock { opacity:1; }
+.sdw-running .sdw-cycle { opacity:1; animation:sdw-cycle 2s linear infinite; transform-box:fill-box; transform-origin:center; }
+@keyframes sdw-cycle { from { stroke-dashoffset:0; } to { stroke-dashoffset:-10; } }
+.no-anim .siemens-dw * { animation:none!important; transition:none!important; }
+@media (prefers-reduced-motion:reduce) { .siemens-dw * { animation:none!important; transition:none!important; } }

@@ -392,6 +392,7 @@
     "f_temperature": "Temperatursensor",
     "f_target_temperature": "Sensor for måltemperatur",
     "f_freezer_temperature": "Temperatursensor for fryser",
+    "f_freezer_target_temperature": "Sensor for måltemperatur · Temperatursensor for fryser",
     "f_freezer_door": "Dørsensor for fryser",
     "f_max_temperature": "Alarm for køleskab over (°C)",
     "f_temperature_unit": "Temperaturenhed (tom: automatisk)",

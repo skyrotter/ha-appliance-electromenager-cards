@@ -360,6 +360,7 @@
     "f_temperature": "Sensor de temperatura",
     "f_target_temperature": "Sensor da temperatura desejada",
     "f_freezer_temperature": "Sensor de temperatura do freezer",
+    "f_freezer_target_temperature": "Sensor da temperatura desejada · Sensor de temperatura do freezer",
     "f_freezer_door": "Sensor da porta do freezer",
     "f_max_temperature": "Alerta da geladeira acima de (°C)",
     "f_temperature_unit": "Unidade de temperatura (vazio: automático)",

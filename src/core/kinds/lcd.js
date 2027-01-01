@@ -63,6 +63,17 @@ ApplianceCardBase.prototype._lcdText = function (m) {
     return fmtClock(hass, new Date());
   }
   if (kind === "oven") {
+    if(m.siemensReport){
+      if(m.status==='off')return 'OFF';
+      if(m.siemensRaw==='delayedstart')return 'WAIT';
+      if(m.siemensRaw==='aborting')return 'STOP';
+      if(m.status==='paused')return 'Ⅱ';
+      if(m.status==='finished')return '✓';
+      if(m.status==='error'||m.status==='attention')return '!';
+      if(m.status==='running')return m.progress!=null?`${Math.round(m.progress)}%`:m.remaining!=null?lcdDuration(m.remaining):'▶';
+      if(m.status==='heating'||m.status==='preheating')return m.tempVal!=null?`${Math.round(m.tempVal)}°`:'▶';
+      return m.status==='ready'?'READY':'--';
+    }
     if (active && m.tempVal != null) return `${Math.round(m.tempVal)}°`;
     if (active) return m.remaining ? lcdDuration(m.remaining) : "ON";
     return fmtClock(hass, new Date());

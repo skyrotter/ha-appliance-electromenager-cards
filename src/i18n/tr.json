@@ -392,6 +392,7 @@
     "f_temperature": "Sıcaklık sensörü",
     "f_target_temperature": "Hedef sıcaklık sensörü",
     "f_freezer_temperature": "Dondurucu sıcaklık sensörü",
+    "f_freezer_target_temperature": "Hedef sıcaklık sensörü · Dondurucu sıcaklık sensörü",
     "f_freezer_door": "Dondurucu kapağı sensörü",
     "f_max_temperature": "Buzdolabı üst sıcaklık uyarısı (°C)",
     "f_temperature_unit": "Sıcaklık birimi (boş: otomatik)",

@@ -392,6 +392,7 @@
     "f_temperature": "Czujnik temperatury",
     "f_target_temperature": "Czujnik temperatury docelowej",
     "f_freezer_temperature": "Czujnik temperatury zamrażarki",
+    "f_freezer_target_temperature": "Czujnik temperatury docelowej · Czujnik temperatury zamrażarki",
     "f_freezer_door": "Czujnik drzwi zamrażarki",
     "f_max_temperature": "Alarm lodówki powyżej (°C)",
     "f_temperature_unit": "Jednostka temperatury (puste: automatycznie)",

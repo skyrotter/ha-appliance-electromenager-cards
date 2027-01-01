@@ -16,3 +16,21 @@
 .k-oven.active2 .element2 { stroke: #ff5a1f; filter: drop-shadow(0 0 2px #ff7a2e); animation: ac-pulse 1.8s ease-in-out infinite; }
 .k-oven.active2 .haze2 path { animation: ac-steam 2.4s ease-out infinite; }
 .k-oven.dual:not(.active) .element { animation: none; }
+
+/* Siemens front: only mapped operation/door changes, never fictional heat/steam. */
+.siemens-oven .so-door { transform-box:view-box;transform-origin:60px var(--so-hinge);transition:transform .32s ease; }
+.so-open .siemens-oven .so-door { transform:scaleY(.24); }
+.siemens-oven .so-cycle,.siemens-oven .so-locked { opacity:0; }
+.so-locked .siemens-oven .so-locked { opacity:1; }
+.so-running .siemens-oven .so-cycle { opacity:1;animation:so-cycle 1.25s linear infinite; }
+.wrap.k-oven svg .siemens-oven text.so-lcd { font-size:3.65px!important;letter-spacing:0!important;fill:#cde6f4!important; }
+.wrap.k-oven svg .siemens-oven[data-panel="pro"] text.so-lcd { font-size:4.2px!important; }
+.wrap.k-oven svg .siemens-oven[data-panel="dial"] text.so-lcd { font-size:3.2px!important;fill:#f5f5f3!important; }
+.so-reported.st-running .siemens-oven .so-screen { stroke:#79b5e0; }
+.so-reported.st-paused .siemens-oven .so-screen,.so-reported.st-attention .siemens-oven .so-screen { stroke:#e0b571; }
+.so-reported.st-error .siemens-oven .so-screen { stroke:#f16c6c; }
+.so-reported.st-finished .siemens-oven .so-screen { stroke:#76c591; }
+.so-reported.st-off .siemens-oven .so-screen-glow,.so-reported.st-unavailable .siemens-oven .so-screen-glow { opacity:.12; }
+@keyframes so-cycle { to { stroke-dashoffset:-7; } }
+@media (prefers-reduced-motion:reduce) { .siemens-oven * { animation:none!important;transition:none!important; } }
+.no-anim .siemens-oven * { animation:none!important;transition:none!important; }

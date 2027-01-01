@@ -392,6 +392,7 @@
     "f_temperature": "Temperatursensor",
     "f_target_temperature": "Sollwertsensor",
     "f_freezer_temperature": "Gefrierfach-Temperatursensor",
+    "f_freezer_target_temperature": "Sollwertsensor · Gefrierfach-Temperatursensor",
     "f_freezer_door": "Gefrierfach-Türsensor",
     "f_max_temperature": "Kühlschrankalarm über (°C)",
     "f_temperature_unit": "Temperatureinheit (leer: automatisch)",

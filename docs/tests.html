@@ -6783,6 +6783,188 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// Siemens current connected iQ500/iQ700 exact native fronts, genuine reported states.
+{
+ const M={
+  hb578gbs7b:['full','steel','dial','silver'],hb736g1b1b:['full','black','tft','slim'],hb976gmb1b:['full','black','tft','wide'],hb978gnb1b:['full','black','pro','wide'],hn778gmb1b:['full','black','pro','slim'],hn978gqm1:['full','matt','pro','wide'],hr776g1b1b:['full','black','tft','slim'],hr976gmb1b:['full','black','tft','wide'],hs736g1b1b:['full','black','tft','slim'],hs738g3b2:['full','black','pro','slim'],hs938gdm1:['full','matt','pro','wide'],hs936gcb1:['full','black','tft','wide'],hs938ged2:['full','black','pro','wide'],hs958kdb1:['full','black','pro','wide'],hm776g1b1b:['full','black','tft','slim'],hm976gmb1b:['full','black','tft','wide'],hm778gmb1b:['full','black','pro','slim'],
+  cm778gnb1b:['compact','black','pro','slim'],cm776g1b1b:['compact','black','tft','slim'],cm736g1b1:['compact','black','tft','slim'],cm936g1b1:['compact','black','tft','wide'],cm976gmb1b:['compact','black','tft','wide'],cm978gmm1:['compact','matt','pro','wide'],cm978gnb1b:['compact','black','pro','wide'],cs736g1b1:['compact','black','tft','slim'],cs936gcb1:['compact','black','tft','wide'],cs938gcm1:['compact','matt','pro','wide'],cs958gdd1:['compact','black','pro','wide']
+ };
+ const schema=customElements.get('appliance-oven-card').getConfigForm().schema,flatten=a=>a.flatMap(x=>x.schema?flatten(x.schema):[x]),fields=flatten(schema),opts=fields.find(f=>f.name==='model')?.selector.select.options||[];
+ const cfg0={entity:'sensor.oven_operation_state',door:'sensor.oven_door_state',progress:'sensor.oven_program_progress',remaining:'sensor.oven_finish_time',program:'select.oven_active_program',target_temperature:'number.oven_setpoint',temperature:'sensor.actual_temp',power:'sensor.watts',show_power:false,show_energy:false,show_cost:false};
+ const H=(state,door='closed',progress='42',unit='%',actual='147',actualUnit='°C',target='201',targetUnit='°C',remaining=new Date(Date.now()+27*60000).toISOString(),remainAttrs={device_class:'timestamp'})=>[mk('sensor.oven_operation_state',state),mk('sensor.oven_door_state',door),mk('sensor.oven_program_progress',progress,{unit_of_measurement:unit}),mk('sensor.oven_finish_time',remaining,remainAttrs),mk('select.oven_active_program','active_opaque_hc_program'),mk('select.oven_selected_program','selected_opaque_hc_program'),mk('number.oven_setpoint',target,{unit_of_measurement:targetUnit}),mk('sensor.actual_temp',actual,{unit_of_measurement:actualUnit}),mk('sensor.watts',1800,W)];
+ const stateRows=[['inactive','idle',false,'--'],['ready','ready',false,'READY'],['delayedstart','idle',false,'WAIT'],['run','running',true,'42%'],['pause','paused',false,'Ⅱ'],['actionrequired','attention',false,'!'],['finished','finished',false,'✓'],['error','error',false,'!'],['aborting','idle',false,'STOP'],['off','off',false,'OFF'],['on','ready',false,'READY'],['unknown','unavailable',false,'- - -'],['unavailable','unavailable',false,'- - -'],['unexpected','unavailable',false,'- - -']];
+ for(const [sku,shape] of Object.entries(M)){
+  const model='siemens_'+sku;
+  ok(model+' exact model selector once',fields.filter(f=>f.name==='model').length===1&&opts.filter(o=>o.value===model).length===1&&opts.some(o=>o.value==='siemens_hb776g1b1b')&&opts.some(o=>o.value.startsWith('lg_')));
+  for(const layout of [undefined,'split']){
+   const name=model+(layout?' split':' normal'),cfg={...cfg0,model,layout};
+   const c=card('oven',cfg,H('run'),'en'),art=c.sr.querySelector('.siemens-oven'),cyc=c.sr.querySelector('.so-cycle'),body=c.sr.querySelector('.so-body');
+   const actual=[art?.dataset.housing,art?.dataset.finish,art?.dataset.panel,art?.dataset.handle];
+   ok(name+' physically verified front and shape',art?.dataset.model===model&&art.dataset.view==='front'&&actual.join()===shape.join()&&!!cyc&&!!body,actual.join());
+   const bb=body.getBBox();ok(name+' correct aspect and in-bounds elevation',bb.width===106&&Math.abs(bb.height-(shape[0]==='compact'?81.2:106.2))<.01&&bb.x>=0&&bb.y>=0&&bb.x+bb.width<=120&&bb.y+bb.height<=140&&!art.hasAttribute('transform'),JSON.stringify([bb.x,bb.y,bb.width,bb.height]));
+   const ids=[...c.sr.querySelectorAll('svg [id]')].map(x=>x.id),refs=[...c.sr.querySelector('svg').innerHTML.matchAll(/url\(#([\w-]+)\)/g)].map(x=>x[1]);ok(name+' SVG IDs unique and all references valid',new Set(ids).size===ids.length&&refs.every(x=>ids.includes(x)),refs.filter(x=>!ids.includes(x)).join());
+   const doorPath=c.sr.querySelector('.so-door path').getAttribute('d'),bodySize=[body.getAttribute('x'),body.getAttribute('y'),body.getAttribute('width'),body.getAttribute('height')].join();
+   for(const [raw,st,run,lcd] of stateRows){
+    const h=hassOf(H(raw),'en');c.el.hass=h;const m=c.el._compute();
+    ok(name+' exact operation '+raw,has(c,'st-'+st)&&has(c,'so-running')===run&&c.lcd()===lcd&&!h.calls.length,c.wrap.className+' '+c.lcd());
+    ok(name+' no fictitious element, steam, lamp, turntable '+raw,!c.sr.querySelector('.element,.haze,.ilight,.bowl')&&(run?!!m.program:m.program===null)&&(!run?m.progress===null&&m.remaining===null:m.progress===42&&m.remaining>0),JSON.stringify([m.status,m.progress,m.remaining]));
+    const motion=getComputedStyle(cyc).animationName;ok(name+' actual report motion '+raw,motion===(run&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'so-cycle':'none'),motion);
+    ok(name+' stable front geometry '+raw,c.sr.querySelector('.so-door path').getAttribute('d')===doorPath&&[body.getAttribute('x'),body.getAttribute('y'),body.getAttribute('width'),body.getAttribute('height')].join()===bodySize);
+   }
+   for(const [door,opened,locked] of [['open',true,false],['closed',false,false],['locked',false,true],['unknown',false,false],['unavailable',false,false]]){const h=hassOf(H('run',door),'en');c.el.hass=h;ok(name+' explicit door '+door,has(c,'so-open')===opened&&has(c,'so-locked')===locked&&has(c,'so-running')!==opened&&!h.calls.length,c.wrap.className);}
+   for(const [value,unit,expected] of [['0','%',0],['42.5','%',42.5],['100','%',100],['-1','%',null],['101','%',null],['42oops','%',null],['4e1','%',null],['','%',null],['unknown','%',null],['42','s',null],['42','',null]]){c.el.hass=hassOf(H('run','closed',value,unit),'en');const m=c.el._compute();ok(name+' strict progress '+value+unit,m.progress===expected&&(c.sr.getElementById('bar').style.display!=='none')===(expected!==null),String(m.progress));}
+   c.el.hass=hassOf(H('run','closed','42','%','147','°C','392','°F'),'en');let m=c.el._compute();ok(name+' target is not measured temp and converted unit',m.tempVal===147&&m.targetVal===200&&m.tempUnit==='°C'&&c.sr.getElementById('stats').textContent.includes('147 °C')&&c.sr.getElementById('stats').textContent.includes('200 °C'));
+   c.el.hass=hassOf(H('run','closed','42','%','unknown','°C','392','°F'),'en');m=c.el._compute();ok(name+' target-only actual unit no measured temp',m.tempVal===null&&m.targetVal===392&&m.tempUnit==='°F');
+   c.el.hass=hassOf(H('run','closed','42','%','147bad','°C','201',''),'en');m=c.el._compute();ok(name+' reject malformed/unlabelled temperature',m.tempVal===null&&m.targetVal===null);
+   c.el.hass=hassOf(H('run','closed','42','%','147','°C','201','°C','45bad',{unit_of_measurement:'min'}),'en');ok(name+' malformed duration hidden',c.el._compute().remaining===null);
+   c.el.hass=hassOf(H('unavailable','open'),'en');m=c.el._compute();ok(name+' lost operation clears stale current/target/time/program while independent explicit open door remains',m.tempVal===null&&m.targetVal===null&&m.remaining===null&&m.progress===null&&m.program===null&&has(c,'so-open')&&!has(c,'so-running')&&!c.sr.querySelector('button.toggle'));
+   c.el.remove();const still=card('oven',{...cfg,animations:false},H('run'),'en');ok(name+' disabled animation',getComputedStyle(still.sr.querySelector('.so-cycle')).animationName==='none');still.el.remove();
+  }
+  const side=card('oven',{...cfg0,model,view:'side'},H('run'),'en');ok(model+' no incorrect generic side substitution',side.sr.querySelector('.siemens-oven')?.dataset.view==='front'&&has(side,'so-running'));side.el.remove();
+ }
+ const model='siemens_hb578gbs7b';
+ let c=card('oven',{...cfg0,model,program:'select.oven_selected_program'},H('ready'),'en');ok('Siemens selected program/power never implies run and ignores selected-program display',!has(c,'so-running')&&!c.txt().includes('selected_opaque')&&!c.h.calls.length);c.el.hass=hassOf(H('run'),'en');ok('Siemens explicit selected program not mistaken for actual operation program',c.el._compute().program===null&&!c.txt().includes('selected_opaque'));c.el.remove();
+ c=card('oven',{model,power:'sensor.watts'},[mk('sensor.watts',1800,W)],'en');ok('Siemens power alone cannot invent run',has(c,'st-unavailable')&&!has(c,'so-running')&&c.lcd()==='- - -');c.el.remove();
+ c=card('oven',{...cfg0,model,switch:'switch.explicit'},[...H('run'),mk('switch.explicit','off')],'en');ok('Siemens explicit switch off overrides operation without sending action',has(c,'st-off')&&!has(c,'so-running')&&!c.h.calls.length);c.el.hass=hassOf([...H('run'),mk('switch.explicit','unavailable')],'en');ok('Siemens lost explicit switch clears action and cycle',has(c,'st-unavailable')&&!has(c,'so-running')&&!c.sr.querySelector('button.toggle'));c.el.remove();
+ c=card('oven',{...cfg0,model,door:'binary_sensor.manual'},[...H('run'),mk('binary_sensor.manual','on')],'en');ok('Siemens manual binary door preserved',has(c,'so-open')&&!has(c,'so-running'));c.el.remove();
+ c=card('oven',{...cfg0,model,online:'binary_sensor.oven_connected'},[...H('run','open'),mk('binary_sensor.oven_connected','off',{device_class:'connectivity'})],'en');let lost=c.el._compute();ok('Siemens oven explicit offline suppresses stale operation and door',has(c,'st-unavailable')&&!has(c,'so-running')&&!has(c,'so-open')&&lost.progress===null&&lost.tempVal===null);c.el.hass=hassOf([...H('run'),mk('binary_sensor.oven_connected','on',{device_class:'connectivity'})],'en');ok('Siemens oven explicit online restores actual operation',has(c,'so-running'));c.el.remove();
+ c=card('oven',{...cfg0,model,program:'select.renamed'},[...H('run'),mk('select.renamed','hot_air')],'en');const reg=hassOf([...H('run'),mk('select.renamed','hot_air')],'en');reg.entities={'select.renamed':{entity_id:'select.renamed',translation_key:'selected_program'}};c.el.hass=reg;ok('Siemens oven registry selected program never shown active',c.el._compute().program===null);c.el.remove();
+ c=card('oven',{model,online:'binary_sensor.oven_connected'},[mk('binary_sensor.oven_connected','on',{device_class:'connectivity'})],'en');ok('Siemens oven connection-only real telemetry is online, not running',has(c,'st-online')&&!has(c,'so-running'));c.el.remove();
+ c=card('oven',{model,door:'binary_sensor.manual'},[mk('binary_sensor.manual','on')],'en');ok('Siemens oven door-only valid without inferred run',has(c,'so-open')&&!has(c,'so-running'));c.el.remove();
+ const defaults=card('oven',{entity:'sensor.oven_operation_state',model:'siemens_hb776g1b1b'},H('run'),'en');ok('Siemens legacy selector preserved',!defaults.sr.querySelector('.siemens-oven')&&!!defaults.sr.querySelector('.built-in'));defaults.el.remove();
+ const dual=card('oven',{entity:'sensor.oven_operation_state',model,cavities:2},H('run'),'en');ok('Siemens explicit dual oven retains generic dual model',!dual.sr.querySelector('.siemens-oven')&&has(dual,'dual'));dual.el.remove();
+ const h=hassOf([...H('ready'),mk('sensor.manual','run'),mk('switch.oven_power','off')],'en'); h.entities=Object.fromEntries(Object.keys(h.states).map(id=>[id,{entity_id:id,device_id:id==='sensor.manual'?'manual':'oven',platform:'home_connect',translation_key:id.split('.')[1].replace(/^oven_/,'')} ]));
+ const picked=window.applianceDeviceFill(window.applianceDeviceRules('appliance-oven-card'),{model,device:'oven',entity:'sensor.manual'},h);
+ ok('Siemens picker preserves manual operation and maps real door/progress/finish, not switch/selected',picked.entity==='sensor.manual'&&picked.door==='sensor.oven_door_state'&&picked.progress==='sensor.oven_program_progress'&&picked.remaining==='sensor.oven_finish_time'&&picked.program==='select.oven_active_program'&&!picked.switch,JSON.stringify(picked));
+ ok('Siemens editor door accepts Home Connect enum and binary, progress is explicit',fields.find(f=>f.name==='door')?.selector.entity.domain.includes('sensor')&&fields.find(f=>f.name==='door')?.selector.entity.domain.includes('binary_sensor')&&fields.some(f=>f.name==='progress'));
+}
+
+// Siemens native connected cooling: exact front art, measured vs target, real doors and connectivity.
+{
+ const M={kf96rsbea:['fridge','beverage','glass'],kf96naxeag:['fridge','four','dark'],kf96dpxea:['fridge','dispenser','dark'],ks36nvicgg:['fridge','larder','inox'],ks36naxcg:['fridge','larder','dark'],gs36nvicgg:['drawer-freezer','upright','inox'],gs36naxcg:['drawer-freezer','upright','dark'],kb96nadd1:['fridge','combi','cabinet'],kb96nnse0:['fridge','combi','cabinet'],ki81fhod0:['fridge','integrated_fridge','cabinet'],gi81nhne0g:['drawer-freezer','integrated_freezer','cabinet']};
+ const flatten=a=>a.flatMap(x=>x.schema?flatten(x.schema):[x]);
+ const config={entity:'sensor.cooling_operation',online:'binary_sensor.fridge_connected',temperature:'sensor.fridge_measured',target_temperature:'number.fridge_target',freezer_temperature:'sensor.freezer_measured',freezer_target_temperature:'number.freezer_target',door:'sensor.refrigerator_door_state',freezer_door:'binary_sensor.freezer_door',power:'sensor.w'};
+ const H=(state='cooling',connection='on',door='closed',fz='off',actual='4',aUnit='°C',target='3',tUnit='°C',fActual='-18',fTarget='-20')=>[
+  mk('sensor.cooling_operation',state),mk('binary_sensor.fridge_connected',connection,{device_class:'connectivity'}),mk('sensor.fridge_measured',actual,{unit_of_measurement:aUnit,device_class:'temperature'}),mk('number.fridge_target',target,{unit_of_measurement:tUnit,device_class:'temperature'}),mk('sensor.freezer_measured',fActual,T),mk('number.freezer_target',fTarget,T),mk('sensor.refrigerator_door_state',door),mk('binary_sensor.freezer_door',fz,{device_class:'door'}),mk('sensor.w',300,W)];
+ for (const [sku,[kind,shape,finish]] of Object.entries(M)){
+  const model='siemens_'+sku, multi=['beverage','four','dispenser'].includes(shape), dual=multi||shape==='combi',free=kind==='drawer-freezer';
+  const fields=flatten(customElements.get('appliance-'+kind+'-card').getConfigForm().schema),opts=fields.find(f=>f.name==='model')?.selector?.select?.options||[];
+  ok(model+' exact model selector once',opts.filter(o=>o.value===model).length===1);
+  ok(model+' real manual status, online, door and target mapping',fields.some(f=>f.name==='online')&&fields.some(f=>f.name==='target_temperature')&&fields.some(f=>f.name==='door'));
+  for(const layout of [undefined,'split']){
+   const name=model+' '+(layout||'normal'),cfg={...config,model,layout};
+   if(free){cfg.temperature='sensor.freezer_measured';cfg.target_temperature='number.freezer_target';}
+   const c=card(kind,cfg,H(),'en'),art=c.sr.querySelector('.sc-portrait'),cue=c.sr.querySelector('.sc-cooling-cue');
+   ok(name+' exact hardware front and finish',art?.dataset.model===sku.toUpperCase()&&art.dataset.view==='front'&&art.dataset.shape===shape&&art.dataset.finish===finish,art?.outerHTML.slice(0,220));
+   ok(name+' no fabricated hardware display, ice, food or lights',!art?.querySelector('.lcd,.ib-drop,.ib-ice,.ib-light,.flight,.mist,.led')&&!!cue);
+   const bb=art.getBBox();ok(name+' art within SVG',bb.x>=0&&bb.y>=0&&bb.x+bb.width<=120&&bb.y+bb.height<=140,JSON.stringify(bb));
+   for(const [raw,online,want,run] of [['cooling','on','cooling',true],['compressor_on','on','cooling',true],['on','on','idle',false],['idle','on','idle',false],['off','on','off',false],['error','on','error',false],['cooling','off','unavailable',false],['unknown','on','unavailable',false],['unavailable','on','unavailable',false]]){
+    const h=hassOf(H(raw,online),'en');c.el.hass=h;
+    ok(name+' exact state '+raw+'/'+online,has(c,'st-'+want)&&!h.calls.length,c.wrap.className);
+    const motion=getComputedStyle(cue).animationName;ok(name+' symbolic compressor report only '+raw+'/'+online,motion===(run&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'ac-pulse':'none'),motion);
+    const m=c.el._compute();ok(name+' unavailable clears stale telemetry '+raw+'/'+online,want!=='unavailable'||(m.tempVal===null&&m.ftempVal===null&&m.scTarget===null&&m.scFreeTarget===null));
+   }
+   c.el.hass=hassOf(H('idle','on','open','on'),'en');let m=c.el._compute();
+   ok(name+' compartment open truthfully',has(c,multi?'sc-agg-main':'sc-open-main')&&has(c,multi?'sc-agg-free':'sc-open-free')===dual&&m.alerts.includes('door_open'),c.wrap.className);
+   ok(name+' unknown physical side never guessed',!multi||!c.sr.querySelector('.sc-door'));
+   c.el.hass=hassOf(H('idle','on','unknown','unavailable'),'en');ok(name+' unknown door clear',!has(c,'sc-open-main')&&!has(c,'sc-open-free')&&!has(c,'sc-agg-main')&&!has(c,'sc-agg-free'));
+   c.el.hass=hassOf(H('idle','on'),'en');m=c.el._compute();
+   ok(name+' measured vs target real data',m.tempVal===(free?-18:4)&&m.scTarget===(free?-20:3)&&m.ftempVal===(dual?-18:null)&&m.scFreeTarget===(dual?-20:null),JSON.stringify([m.tempVal,m.scTarget,m.ftempVal,m.scFreeTarget]));
+   if (!free){c.el.hass=hassOf(H('idle','on','closed','off','50','°F','39.2','°F'),'en');m=c.el._compute();ok(name+' precise conversions',Math.abs(m.tempVal-10)<1e-6&&Math.abs(m.scTarget-4)<1e-6&&m.alerts.includes('too_warm')&&m.tempUnit==='°C');}
+   c.el.hass=hassOf(H('idle','on','closed','off','5bad','°C','unknown','°C','unknown','-20'),'en');m=c.el._compute();ok(name+' malformed measurement not invented',m.tempVal===null&&(free?m.scTarget===-20:m.scTarget===null));
+   c.el.remove();
+   const still=card(kind,{...cfg,animations:false},H(),'en');ok(name+' disabled animation actual CSS',getComputedStyle(still.sr.querySelector('.sc-cooling-cue')).animationName==='none');still.el.remove();
+  }
+  const side=card(kind,{...config,model,view:'side'},H(),'en');ok(model+' always verified front not generic side',side.sr.querySelector('.sc-portrait')?.dataset.view==='front');side.el.remove();
+  const con=card(kind,{model,online:config.online,power:config.power},H(),'en');ok(model+' connected/power never implies compressor',has(con,'st-online')&&getComputedStyle(con.sr.querySelector('.sc-cooling-cue')).animationName==='none');con.el.remove();
+ }
+ const cfg={model:'siemens_kf96naxeag',temperature:'number.fridge_target',freezer_temperature:'number.freezer_target'};
+ let c=card('fridge',cfg,H('idle','on','closed','off','4','°C','70','°C','-18','50'),'en'),m=c.el._compute();
+ ok('Siemens native number setpoints never create measured temperature or alerts',m.tempVal===null&&m.ftempVal===null&&m.scTarget===70&&m.scFreeTarget===50&&!m.alerts.includes('too_warm'));c.el.remove();
+ c=card('fridge',{...cfg,target_temperature:false,freezer_target_temperature:false},H(),'en');m=c.el._compute();ok('Siemens explicit false target overrides preserved',m.scTarget===null&&m.scFreeTarget===null);c.el.remove();
+ c=card('fridge',{model:'siemens_kb96nadd1',finish:'black',door:config.door,freezer_door:config.freezer_door},H('idle','on','open','on'),'en');ok('Siemens customer cabinet panel choice',c.sr.querySelector('.sc-portrait')?.dataset.panel==='dark'&&has(c,'sc-open-main')&&has(c,'sc-open-free'));c.el.remove();
+ c=card('fridge',{model:'siemens_ks36nvicgg',temperature:'sensor.renamed'},[mk('sensor.renamed',60,T)],'en');const reg=hassOf([mk('sensor.renamed',60,T)],'en');reg.entities={'sensor.renamed':{entity_id:'sensor.renamed',translation_key:'refrigerator_setpoint_temperature'}};c.el.hass=reg;m=c.el._compute();ok('Siemens fridge registry-renamed setpoint never measured or warm alert',m.tempVal===null&&m.scTarget===60&&!m.alerts.includes('too_warm'));c.el.remove();
+ c=card('fridge',{model:'siemens_ks36nvicgg',online:config.online},H(),'en');ok('Siemens fridge connection-only configuration accepted',has(c,'st-online')&&!has(c,'st-cooling'));c.el.remove();
+ c=card('fridge',{model:'siemens_ks36nvicgg',target_temperature:config.target_temperature},H(),'en');m=c.el._compute();ok('Siemens fridge target-only configuration reports target, no measured value',m.scTarget===3&&m.tempVal===null);c.el.remove();
+ c=card('fridge',{model:'siemens_ks36nvicgg',finish:'black',door:config.door},H(),'en');ok('Siemens fixed OEM finish overrides cosmetic generic control',c.sr.querySelector('.sc-portrait')?.dataset.panel==='inox');c.el.remove();
+}
+
+// Siemens current UK Home Connect dishwasher range: exact native fronts and truthful reported cycle.
+{
+ const M={sn95ex12cg:[815,598,'built','cabinet','dark'],sn95zx62cg:[815,598,'built','cabinet','dark'],sn97t801ce:[815,598,'built','cabinet','premium'],sn97tx02ce:[815,598,'built','cabinet','premium'],sn61hx02tg:[815,598,'built','cabinet','entry'],sn61ix00tg:[815,598,'built','cabinet','entry'],sr93ex25mg:[815,448,'built','cabinet','silver'],sx97t801ce:[865,598,'built','cabinet','premium'],sn95yx02cg:[815,598,'built','cabinet','dark'],sn73hx03vg:[815,598,'built','cabinet','silver'],sn61hx00kg:[815,598,'built','cabinet','entry'],sx73hx03vg:[865,598,'built','cabinet','silver'],sn27ti02ce:[845,600,'free','steel','center'],sn25ei13ce:[845,600,'free','steel','strip'],sn25ew13ce:[845,600,'free','white','strip'],sn25ec13ce:[845,600,'free','darksteel','strip']};
+ const cfg0={entity:'sensor.dw_operation_state',online:'binary_sensor.dw_connected',door:'sensor.dw_door_state',progress:'sensor.dw_program_progress',remaining:'sensor.dw_finish_time',program:'select.dw_active_program',power:'sensor.dw_watts'};
+ const H=(raw='run',conn='on',door='closed',p='42',unit='%',remaining=new Date(Date.now()+30*60000).toISOString(),remAttr={device_class:'timestamp'})=>[mk('sensor.dw_operation_state',raw),mk('binary_sensor.dw_connected',conn,{device_class:'connectivity'}),mk('sensor.dw_door_state',door),mk('sensor.dw_program_progress',p,{unit_of_measurement:unit}),mk('sensor.dw_finish_time',remaining,remAttr),mk('select.dw_active_program','Eco 50'),mk('select.dw_selected_program','Intensive 70'),mk('sensor.dw_watts',1300,W)];
+ const flatten=a=>a.flatMap(f=>f.schema?flatten(f.schema):[f]),fields=flatten(customElements.get('appliance-dishwasher-card').getConfigForm().schema),opts=fields.find(f=>f.name==='model').selector.select.options;
+ for(const [sku,expected] of Object.entries(M)){
+  const model='siemens_'+sku;
+  ok(model+' exact editor model once',opts.filter(o=>o.value===model).length===1&&fields.some(f=>f.name==='online'));
+  for(const layout of [undefined,'split']){
+   const name=model+' '+(layout||'normal'),cfg={...cfg0,model,layout},c=card('dishwasher',cfg,H(),'en'),a=c.sr.querySelector('.siemens-dw'),cue=c.sr.querySelector('.sdw-cycle'),panel=c.sr.querySelector('.sdw-hidden-control');
+   const actual=[Number(a?.dataset.height),Number(a?.dataset.width),a?.dataset.installation,a?.dataset.finish,a?.dataset.panel];
+   ok(name+' exact front and shape/finish/control grouping',a?.dataset.model===sku.toUpperCase()&&a.dataset.view==='front'&&actual.join()===expected.join(),actual.join());
+   const box=a.getBBox();ok(name+' art in bounds',box.x>=0&&box.y>=0&&box.x+box.width<=120&&box.y+box.height<=140,JSON.stringify(box));
+   ok(name+' no invented physical jets, lights, steam, dishes, LCD or rotor',!!cue&&!a.querySelector('.jets,.steam-in,.arm,.wash-light,.lcd,.drops,.led'));
+   for(const [raw,conn,want,run] of [['inactive','on','idle',false],['ready','on','ready',false],['delayedstart','on','idle',false],['run','on','running',true],['pause','on','paused',false],['actionrequired','on','attention',false],['error','on','error',false],['finished','on','finished',false],['aborting','on','idle',false],['on','on','powered',false],['run','off','unavailable',false],['unknown','on','unavailable',false],['unavailable','on','unavailable',false]]){
+    const h=hassOf(H(raw,conn),'en');c.el.hass=h;const m=c.el._compute(),motion=getComputedStyle(cue).animationName;
+    ok(name+' operation '+raw+'/'+conn,has(c,'st-'+want)&&has(c,'sdw-running')===run&&!h.calls.length,c.wrap.className);
+    ok(name+' genuine run motion only '+raw+'/'+conn,motion===(run&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'sdw-cycle':'none'),motion);
+    ok(name+' stale programme/time/progress suppressed '+raw+'/'+conn,run?m.progress===42&&m.remaining>0&&!!m.program:m.progress===null&&m.remaining===null&&m.program===null);
+   }
+   for(const [door,open,locked] of [['open',true,false],['closed',false,false],['locked',false,true],['unknown',false,false],['unavailable',false,false]]){c.el.hass=hassOf(H('run','on',door),'en');ok(name+' actual door/lock '+door,has(c,'sdw-open')===open&&has(c,'sdw-locked')===locked&&has(c,'sdw-running')===!open,c.wrap.className);}
+   ok(name+' correct integrated hidden real control',expected[2]==='built'?!!panel&&!c.sr.querySelector('.sdw-free-control'):!panel&&!!c.sr.querySelector('.sdw-free-control'));
+   for(const [v,u,out] of [['0','%',0],['42.5','%',42.5],['100','%',100],['-1','%',null],['101','%',null],['42oops','%',null],['4e1','%',null],['','%',null],['unknown','%',null],['42','s',null],['42','',null]]){c.el.hass=hassOf(H('run','on','closed',v,u),'en');ok(name+' strict progress '+v+' '+u,c.el._compute().progress===out);}
+   c.el.hass=hassOf(H('run','on','closed','42','%','45bad',{unit_of_measurement:'min'}),'en');ok(name+' malformed duration hidden',c.el._compute().remaining===null);
+   c.el.hass=hassOf(H('run','on','closed','42','%','45',{unit_of_measurement:'min'}),'en');ok(name+' exact sent duration',c.el._compute().remaining===45);
+   c.el.remove();const still=card('dishwasher',{...cfg,animations:false},H(),'en');ok(name+' animation disabled via actual CSS',getComputedStyle(still.sr.querySelector('.sdw-cycle')).animationName==='none');still.el.remove();
+  }
+  const side=card('dishwasher',{...cfg0,model,view:'side'},H(),'en');ok(model+' exact native front retained with view side',side.sr.querySelector('.siemens-dw')?.dataset.view==='front');side.el.remove();
+ }
+ const model='siemens_sn25ei13ce';
+ let c=card('dishwasher',{model,power:cfg0.power,online:cfg0.online},H(),'en');ok('Siemens dishwasher connectivity and high watts never invent actual run',has(c,'st-online')&&!has(c,'sdw-running'));c.el.remove();
+ c=card('dishwasher',{model,online:cfg0.online},H(),'en');ok('Siemens dishwasher explicit connection alone shows online, not running',has(c,'st-online')&&!has(c,'sdw-running'));c.el.remove();
+ c=card('dishwasher',{model,power:cfg0.power,estimate:true},H(),'en');ok('Siemens dishwasher power/estimate without operation stays unavailable',has(c,'st-unavailable')&&!has(c,'sdw-running')&&c.el._compute().remaining===null);c.el.remove();
+ c=card('dishwasher',{...cfg0,model,program:'select.dw_selected_program'},H(),'en');ok('Siemens dishwasher selected program is not active',c.el._compute().program===null);c.el.remove();
+ c=card('dishwasher',{...cfg0,model,switch:'switch.manual'},[...H(),mk('switch.manual','off')],'en');ok('Siemens dishwasher explicit switch overrides status no action called',has(c,'st-off')&&!has(c,'sdw-running')&&!c.h.calls.length);c.el.remove();
+ c=card('dishwasher',{model:'siemens_sn61hx02tg',online:cfg0.online,entity:cfg0.entity,door:'binary_sensor.manual'},[...H(),mk('binary_sensor.manual','on')],'en');ok('Siemens dishwasher explicit manual binary door preserved',has(c,'sdw-open')&&!has(c,'sdw-running'));c.el.remove();
+ c=card('dishwasher',{...cfg0,model:'siemens_sn25ew13ce',finish:'black'},H(),'en');ok('Siemens exact free-standing factory finish fixed',c.sr.querySelector('.siemens-dw').dataset.finish==='white');c.el.remove();
+}
+
+// NEFF exact built-in coffee range plus actual four Flex side trims on both compatible units.
+{
+ const M=[['c17ks61g0','legacy','graphite','deep_black','graphite'],['cl4tt11g0','modern','graphite','brushed_bronze','graphite'],...['cl9tx11x0','cl9tx11y0'].flatMap(sku=>['deep_black','anthracite_grey','metallic_silver','brushed_bronze'].map(trim=>[sku,'modern','flex',trim,trim]))];
+ const colors={graphite:'#737779',deep_black:'#27272a',anthracite_grey:'#727476',metallic_silver:'#c5c8cb',brushed_bronze:'#99705d'};
+ const flatten=a=>a.flatMap(x=>x.schema?flatten(x.schema):[x]),fields=flatten(customElements.get('appliance-coffee-maker-card').getConfigForm().schema),opts=fields.find(f=>f.name==='style').selector.select.options,fin=fields.find(f=>f.name==='finish').selector.select.options;
+ const cfg0={entity:'sensor.cf_operation_state',online:'binary_sensor.cf_connected',program:'select.cf_active_program',progress:'sensor.cf_program_progress',remaining:'sensor.cf_finish_time',power:'sensor.cf_power'};
+ const H=(raw='run',conn='on',p='42',unit='%',remaining=new Date(Date.now()+8*60000).toISOString(),remAttr={device_class:'timestamp'})=>[mk('sensor.cf_operation_state',raw),mk('binary_sensor.cf_connected',conn,{device_class:'connectivity'}),mk('select.cf_active_program','Coffee'),mk('select.cf_selected_program','Cappuccino'),mk('sensor.cf_program_progress',p,{unit_of_measurement:unit}),mk('sensor.cf_finish_time',remaining,remAttr),mk('sensor.cf_power',1100,W)];
+ for(const [sku,shape,finish,requested,trim] of M){
+  const style='neff_'+sku;ok(style+' exact selector once '+requested,opts.filter(o=>o.value===style).length===1&&fin.filter(o=>o.value===requested).length===1);
+  for(const layout of [undefined,'split']){
+   const name=style+' '+requested+' '+(layout||'normal'),cfg={...cfg0,style,finish:requested,layout},c=card('coffee-maker',cfg,H(),'en'),a=c.sr.querySelector('.neff-coffee'),cue=c.sr.querySelector('.ncf-cycle');
+   ok(name+' exact front, original housing and allowed side trim',a?.dataset.model===sku.toUpperCase()&&a.dataset.view==='front'&&a.dataset.shape===shape&&a.dataset.finish===finish&&a.dataset.trim===trim,JSON.stringify(a?.dataset));
+   ok(name+' trim only on two side bars',a?.querySelectorAll(`rect[fill="${colors[trim]}"]`).length===2,colors[trim]);
+   const bb=a.getBBox();ok(name+' native portrait inside SVG bounds',bb.x>=0&&bb.y>=0&&bb.x+bb.width<=120&&bb.y+bb.height<=140,JSON.stringify(bb));
+   ok(name+' no invented pouring, cup, liquid, steam, grinder, LCD, bean/water/milk level',!!cue&&!a.querySelector('.cf-level,.cf-stream,.cf-steam,.lcd,.cup,.beans,.tank,.milk'));
+   for(const [raw,conn,want,run] of [['inactive','on','idle',false],['ready','on','ready',false],['delayedstart','on','idle',false],['run','on','running',true],['brewing','on','running',true],['pause','on','paused',false],['actionrequired','on','attention',false],['error','on','error',false],['finished','on','finished',false],['aborting','on','idle',false],['on','on','powered',false],['run','off','unavailable',false],['unknown','on','unavailable',false],['unavailable','on','unavailable',false]]){
+    const h=hassOf(H(raw,conn),'en');c.el.hass=h;const m=c.el._compute(),motion=getComputedStyle(cue).animationName;
+    ok(name+' operation '+raw+'/'+conn,has(c,'st-'+want)&&has(c,'ncf-running')===run&&!h.calls.length,c.wrap.className);
+    ok(name+' symbolic cycle only '+raw+'/'+conn,motion===(run&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'ncf-cycle':'none'),motion);
+    ok(name+' truthful current telemetry '+raw+'/'+conn,run?m.progress===42&&m.remaining>0&&!!m.program:m.progress===null&&m.remaining===null&&m.program===null);
+   }
+   for(const [v,u,out] of [['0','%',0],['42.5','%',42.5],['100','%',100],['-1','%',null],['101','%',null],['42oops','%',null],['4e1','%',null],['','%',null],['unknown','%',null],['42','s',null],['42','',null]]){c.el.hass=hassOf(H('run','on',v,u),'en');ok(name+' strict percent '+v+' '+u,c.el._compute().progress===out);}
+   c.el.hass=hassOf(H('run','on','42','%','8bad',{unit_of_measurement:'min'}),'en');ok(name+' malformed time hidden',c.el._compute().remaining===null);
+   c.el.hass=hassOf(H('run','on','42','%','8',{unit_of_measurement:'min'}),'en');ok(name+' exact explicit duration',c.el._compute().remaining===8);c.el.remove();
+   const still=card('coffee-maker',{...cfg,animations:false},H(),'en');ok(name+' CSS explicit disable',getComputedStyle(still.sr.querySelector('.ncf-cycle')).animationName==='none');still.el.remove();
+  }
+ }
+ const style='neff_cl9tx11y0';
+ let c=card('coffee-maker',{style,power:cfg0.power,online:cfg0.online},H(),'en');ok('NEFF connection and watts cannot imply brew or pour',has(c,'st-online')&&!has(c,'ncf-running'));c.el.remove();
+ c=card('coffee-maker',{style,online:cfg0.online},H(),'en');ok('NEFF connectivity-only mapping valid with no inferred activity',has(c,'st-online')&&!has(c,'ncf-running'));c.el.remove();
+ c=card('coffee-maker',{style,power:cfg0.power},H(),'en');ok('NEFF high power only stays operation unknown',has(c,'st-unavailable')&&!has(c,'ncf-running'));c.el.remove();
+ c=card('coffee-maker',{...cfg0,style,program:'select.cf_selected_program'},H(),'en');ok('NEFF selected drink never shown as active',c.el._compute().program===null);c.el.remove();
+ c=card('coffee-maker',{...cfg0,style,switch:'switch.manual'},[...H(),mk('switch.manual','off')],'en');ok('NEFF explicit switch state overrides with no automatic action',has(c,'st-off')&&!has(c,'ncf-running')&&!c.h.calls.length);c.el.remove();
+ c=card('coffee-maker',{...cfg0,style,finish:'not_a_colour'},H(),'en');ok('NEFF unverified trim defaults to deep black',c.sr.querySelector('.neff-coffee').dataset.trim==='deep_black');c.el.remove();
+}
+
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

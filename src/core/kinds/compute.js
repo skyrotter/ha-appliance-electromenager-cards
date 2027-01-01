@@ -47,6 +47,142 @@ const LG_NOTES = [[/leak/, "leak"], [/drying_failed/, "warn", "dry"], [/error_du
 // on / off features of the same integration (attributes of the main sensor) -> lamp; the warnings first
 const LG_LAMPS = { detergent_low: "detlow", softener_low: "softlow", door_lock: "doorlock", child_lock: "child", remote_start: "remote", standby: "standby", detergent: "detergent", softener: "softener", steam: "steam", steam_softener: "steamsoft", turbo_wash: "turbo", pre_wash: "prewash",
   medic_rinse: "medic", crease_care: "crease", anti_crease: "anticrease", hand_iron: "handiron", damp_dry_beep: "beep", self_clean: "tubclean", night_dry: "night", delay_start: "clock", reservation: "calendar" };
+// Home Connect operation reports describe the program, never heater relay,
+// fan speed, cavity lighting, steam, turntable or camera state.
+const siemensOvenReport = (c,m,hass) => {
+  const S=id=>id?hass.states[id]:undefined;
+  const raw=String(m.main?.state??"unknown").trim().toLowerCase();
+  const states={inactive:'idle',idle:'idle',off:'off',standby:'idle',ready:'ready',delayedstart:'idle',run:'running',running:'running',pause:'paused',paused:'paused',actionrequired:'attention',finished:'finished',error:'error',aborting:'idle',on:'ready',heating:'heating',preheating:'preheating'};
+  m.siemensReport=true;m.siemensRaw=raw;m.siemensModel=c.model;m.accent='active';
+  m.status=Object.hasOwn(states,raw)?states[raw]:'unavailable';
+  m.siemensUnknown=m.status==='unavailable'&&raw!=='unavailable';
+  const connection=String(S(c.online)?.state??'unknown').trim().toLowerCase(),lost=c.online&&!['on','connected','online'].includes(connection);
+  if(lost){m.status='unavailable';m.siemensUnknown=false;}else if(!c.entity&&c.online&&['on','connected','online'].includes(connection)){m.status='online';m.siemensUnknown=false;}
+  // A manually configured power switch may be read as an override; never
+  // select or start a program, and never infer running from a powered switch.
+  if(c.switch){const sw=String(m.sw?.state??'unknown').trim().toLowerCase();if(BAD.includes(sw)){m.status='unavailable';m.siemensUnknown=false;}else if(sw==='off'&&m.status!=='unavailable')m.status='off';}
+  const d=String(m.door?.state??'unknown').trim().toLowerCase();
+  m.siemensDoor=!lost&&(d==='open'||(d==='on'&&['binary_sensor','input_boolean'].includes(domainOf(c.door))));
+  m.siemensLocked=!lost&&d==='locked';if(lost)m.door=null;
+  if(m.siemensDoor){m.door={...m.door,state:'on'};m.alerts.push('door_open');}
+  if(m.status==='attention')m.alerts.push('attention');
+  if(m.status==='error')m.alerts.push('error');
+  const run=m.status==='running';
+  m.siemensCycle=run&&!m.siemensDoor;
+  const decimal=s=>/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(String(s??'').trim())?Number(s):null;
+  const p=S(c.progress),pct=decimal(p?.state);
+  m.progress=run&&p?.attributes?.unit_of_measurement==='%'&&Number.isFinite(pct)&&pct>=0&&pct<=100?pct:null;
+  const r=S(c.remaining),rs=String(r?.state??'').trim(),u=String(r?.attributes?.unit_of_measurement??'').toLowerCase();
+  const ts=r?.attributes?.device_class==='timestamp'||/^\d{4}-\d{2}-\d{2}T/.test(rs);
+  const duration=decimal(rs),clock=/^\d+:[0-5]\d(?::[0-5]\d)?$/.test(rs);
+  if(!run||!r||!(ts?Number.isFinite(Date.parse(rs)):clock||Number.isFinite(duration)&&duration>=0&&['s','min','h','d'].includes(u))||!Number.isFinite(m.remaining)||m.remaining<=0)m.remaining=null;
+  // A selected program is not an active program. Explicit active program
+  // readouts only while the operation report is running.
+  if(!run||!m.program||BAD.includes(String(m.program.state).trim().toLowerCase())||/selected_program/i.test(String(c.program||'')+' '+String(hass.entities?.[c.program]?.translation_key||'')))m.program=null;
+  const actual=S(c.temperature),target=S(c.target_temperature),unit=st=>String(st?.attributes?.unit_of_measurement??'').trim().toUpperCase().replace('°','');
+  const au=unit(actual),tu=unit(target),av=decimal(actual?.state),tv=decimal(target?.state);
+  m.tempVal=['C','F'].includes(au)&&Number.isFinite(av)?av:null;
+  m.targetVal=['C','F'].includes(tu)&&Number.isFinite(tv)?tv:null;
+  if(m.status==='unavailable'){m.tempVal=null;m.targetVal=null;}
+  if(m.tempVal!=null)m.tempUnit=au==='F'?'°F':'°C';else if(m.targetVal!=null)m.tempUnit=tu==='F'?'°F':'°C';
+  if(m.tempVal!=null&&m.targetVal!=null&&au!==tu)m.targetVal=au==='F'?m.targetVal*1.8+32:(m.targetVal-32)/1.8;
+  return m;
+};
+
+
+// Native Home Connect often publishes setpoints and door enums, not measured
+// temperatures or compressor activity. These semantics apply only to exact
+// Siemens portraits; the existing generic power-threshold card is unchanged.
+const siemensCoolingReport=(c,m,hass,kind)=>{
+  const model=siemensCoolingModel(c,kind),shape=model[2],multi=["four","dispenser","beverage"].includes(shape),dual=multi||shape==="combi",isFree=kind==="drawer_freezer";
+  const S=id=>id?hass.states[id]:null,word=st=>String(st?.state??"").trim().toLowerCase();
+  const good=st=>!!st&&!BAD.includes(word(st))&&word(st)!=="";
+  const target=st=>!!st&&(["number","input_number"].includes(domainOf(st.entity_id))||/setpoint|target|set_temperature/i.test((st.entity_id||"")+" "+String(hass.entities?.[st.entity_id]?.translation_key||"")));
+  const unit=st=>String(st?.attributes?.unit_of_measurement||"").replace(/\s|°/g,"").toUpperCase();
+  const preferred=String(c.temperature_unit||hass.config?.unit_system?.temperature||"C").replace(/\s|°/g,"").toUpperCase()==="F"?"F":"C";
+  const temp=st=>{
+    if(!good(st)||!/^[-+]?\d+(?:\.\d+)?$/.test(word(st))||!["C","F"].includes(unit(st)))return null;
+    const v=Number(st.state);
+    if(!Number.isFinite(v))return null;
+    return unit(st)===preferred?v:preferred==="F"?v*9/5+32:(v-32)*5/9;
+  };
+  const door=st=>good(st)?["open","on"].includes(word(st))?true:["closed","off","locked"].includes(word(st))?false:null:null;
+  const raw=word(m.main),switchState=S(c.switch),online=S(c.online),connection=word(online);
+  const connectivity=/connectivity|connected|connection_status/i.test(m.main?.entity_id||"")||m.main?.attributes?.device_class==="connectivity";
+  const unavailable=(c.online&&(!good(online)||!["on","connected","online"].includes(connection)))||(c.entity&&(!good(m.main)||["disconnected","offline"].includes(raw)||(connectivity&&raw==="off")))||(c.switch&&!good(switchState));
+  const off=!unavailable&&((c.switch&&word(switchState)==="off")||(!connectivity&&raw==="off"));
+  const actual1=target(m.temp)?null:temp(m.temp),actual2=dual&&!target(m.ftemp)?temp(m.ftemp):null;
+  m.scTarget=c.target_temperature!==undefined?temp(S(c.target_temperature)):target(m.temp)?temp(m.temp):null;
+  m.scFreeTarget=dual?(c.freezer_target_temperature!==undefined?temp(S(c.freezer_target_temperature)):target(m.ftemp)?temp(m.ftemp):null):null;
+  m.scTargetId=c.target_temperature!==undefined?c.target_temperature:c.temperature;m.scFreeTargetId=c.freezer_target_temperature!==undefined?c.freezer_target_temperature:c.freezer_temperature;
+  m.scCooling=true;m.tempUnit="°"+preferred;m.tempVal=actual1;m.ftempVal=actual2;m.targetVal=null;m.flexVal=null;
+  const a=door(m.door),z=dual?door(m.fdoor):null;
+  m.scOpenMain=!multi&&a===true&&!unavailable;m.scOpenFree=!multi&&dual&&z===true&&!unavailable;
+  m.scAggMain=multi&&a===true&&!unavailable;m.scAggFree=multi&&z===true&&!unavailable;
+  m.door=null;m.fdoor=null;m.ftemp=actual2!=null?{...m.ftemp,state:String(actual2),attributes:{...m.ftemp.attributes,unit_of_measurement:m.tempUnit}}:null;
+  const any=[m.tempVal,m.ftempVal,m.scTarget,m.scFreeTarget,a,z].some(v=>v!==null);
+  m.status=unavailable?"unavailable":off?"off":["error","fault"].includes(raw)?"error":["cooling","compressor_on"].includes(raw)?"cooling":m.main&&good(m.main)?(connectivity?"online":"idle"):online&&good(online)?"online":any?"idle":"unavailable";
+  if(m.status==="unavailable"){m.tempVal=m.ftempVal=m.scTarget=m.scFreeTarget=null;m.ftemp=null;return m;}
+  const cv=v=>preferred==="F"?v*9/5+32:v;
+  m.maxF=c.max_temperature??cv(8);m.maxZ=c.freezer_max_temperature??(isFree?c.max_temperature:undefined)??cv(-12);
+  m.minF=c.min_temperature;m.minZ=c.freezer_min_temperature??(isFree?c.min_temperature:undefined);
+  const mx=isFree?m.maxZ:m.maxF,mn=isFree?m.minZ:m.minF;
+  if(m.tempVal!=null&&m.tempVal>mx||m.ftempVal!=null&&m.ftempVal>m.maxZ)m.alerts.push("too_warm");
+  if(m.tempVal!=null&&mn!=null&&m.tempVal<mn||m.ftempVal!=null&&m.minZ!=null&&m.ftempVal<m.minZ)m.alerts.push("too_cold");
+  if(a===true||z===true)m.alerts.unshift("door_open");
+  if(m.status==="error")m.alerts.push("error");
+  return m;
+};
+
+
+// Siemens integrated Home Connect operation state, rather than power draw or
+// program selection, drives a symbolic cycle indicator. No reported arm motion,
+// actual wash temperature, dryer element, interior light or detergent estimate.
+const siemensDwReport=(c,m,hass)=>{
+ const S=id=>id?hass.states[id]:null, word=st=>String(st?.state??"unknown").trim().toLowerCase(),raw=word(m.main),online=S(c.online),connection=word(online);
+ const state={inactive:"idle",off:"off",ready:"ready",idle:"idle",delayedstart:"idle",run:"running",running:"running",pause:"paused",paused:"paused",actionrequired:"attention",finished:"finished",error:"error",aborting:"idle",on:"powered"};
+ m.sdw=true;m.sdwRaw=raw;m.status=c.entity?(Object.hasOwn(state,raw)?state[raw]:"unavailable"):online&&connection==="on"?"online":"unavailable";
+ const lost=c.online&&(!online||!["on","connected","online"].includes(connection));
+ if(lost)m.status="unavailable";
+ if(c.switch){const sw=word(m.sw);if(!m.sw||BAD.includes(sw))m.status="unavailable";else if(sw==="off"&&m.status!=="unavailable")m.status="off";}
+ const d=word(m.door),doorValid=!lost&&m.status!=="unavailable";
+ m.sdwOpen=doorValid&&(d==="open"||d==="on"&&["binary_sensor","input_boolean"].includes(domainOf(c.door)));
+ m.sdwLocked=doorValid&&d==="locked";
+ m.door=m.sdwOpen?{...m.door,state:"on"}:null;
+ if(m.sdwOpen)m.alerts.push("door_open");
+ if(m.status==="attention")m.alerts.push("attention");
+ if(m.status==="error")m.alerts.push("error");
+ const run=m.status==="running";m.sdwCycle=run&&!m.sdwOpen;
+ const decimal=s=>/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(String(s??"").trim())?Number(s):null;
+ const p=S(c.progress),pct=decimal(p?.state);m.progress=run&&p?.attributes?.unit_of_measurement==="%"&&Number.isFinite(pct)&&pct>=0&&pct<=100?pct:null;
+ const r=S(c.remaining),rs=String(r?.state??"").trim(),u=String(r?.attributes?.unit_of_measurement??"").toLowerCase(),ts=r?.attributes?.device_class==="timestamp"||/^\d{4}-\d{2}-\d{2}T/.test(rs),duration=decimal(rs),clock=/^\d+:[0-5]\d(?::[0-5]\d)?$/.test(rs);
+ if(!run||!r||!(ts?Number.isFinite(Date.parse(rs)):clock||Number.isFinite(duration)&&duration>=0&&["s","min","h","d"].includes(u))||!Number.isFinite(m.remaining)||m.remaining<=0)m.remaining=null;
+ if(!run||!m.program||BAD.includes(word(m.program))||/selected_program/i.test(String(c.program||"")+" "+String(hass.entities?.[c.program]?.translation_key||"")))m.program=null;
+ const ph=run&&c.phase?phaseOf(hass,S(c.phase),"dishwasher",c.phase_map):null;
+ m.phase=ph?.key||null;m.phaseText=ph?.text||null;
+ return m;
+};
+
+// NEFF operation report means a cycle (may grind, rinse or heat); never infer dispensing, milk, beans or water level.
+const neffCoffeeReport=(c,m,hass)=>{
+ const S=id=>id?hass.states[id]:null, word=st=>String(st?.state??"unknown").trim().toLowerCase(),raw=word(m.main),online=S(c.online),connection=word(online);
+ const state={inactive:"idle",off:"off",ready:"ready",idle:"idle",delayedstart:"idle",run:"running",running:"running",brewing:"running",pause:"paused",paused:"paused",actionrequired:"attention",finished:"finished",error:"error",aborting:"idle",on:"powered"};
+ m.ncf=true;m.ncfRaw=raw;m.status=c.entity?(Object.hasOwn(state,raw)?state[raw]:"unavailable"):online&&connection==="on"?"online":"unavailable";
+ const lost=c.online&&(!online||!["on","connected","online"].includes(connection));
+ if(lost)m.status="unavailable";
+ if(c.switch){const sw=word(m.sw);if(!m.sw||BAD.includes(sw))m.status="unavailable";else if(sw==="off"&&m.status!=="unavailable")m.status="off";}
+ if(m.status==="attention")m.alerts.push("attention");
+ if(m.status==="error")m.alerts.push("error");
+ const run=m.status==="running";m.ncfCycle=run;
+ const decimal=s=>/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(String(s??"").trim())?Number(s):null;
+ const p=S(c.progress),pct=decimal(p?.state);m.progress=run&&p?.attributes?.unit_of_measurement==="%"&&Number.isFinite(pct)&&pct>=0&&pct<=100?pct:null;
+ const r=S(c.remaining),rs=String(r?.state??"").trim(),u=String(r?.attributes?.unit_of_measurement??"").toLowerCase(),ts=r?.attributes?.device_class==="timestamp"||/^\d{4}-\d{2}-\d{2}T/.test(rs),duration=decimal(rs),clock=/^\d+:[0-5]\d(?::[0-5]\d)?$/.test(rs);
+ if(!run||!r||!(ts?Number.isFinite(Date.parse(rs)):clock||Number.isFinite(duration)&&duration>=0&&["s","min","h","d"].includes(u))||!Number.isFinite(m.remaining)||m.remaining<=0)m.remaining=null;
+ if(!run||!m.program||BAD.includes(word(m.program))||/selected_program/i.test(String(c.program||"")+" "+String(hass.entities?.[c.program]?.translation_key||"")))m.program=null;
+ return m;
+};
+
+
 ApplianceCardBase.prototype._compute = function () {
   const hass = this._hass, c = this._config, d = this._def, kind = this._kind;
   const S = (i) => (i ? hass.states[i] : undefined);
@@ -89,6 +225,10 @@ ApplianceCardBase.prototype._compute = function () {
   if (m.tempVal == null) m.tempVal = tOf(m.temp, "current_temperature");
   if (m.targetVal == null) m.targetVal = tOf(m.target, "temperature");
   m.tempUnit = m.temp?.attributes.unit_of_measurement || hass.config?.unit_system?.temperature || "°C";
+  if (kind === "oven" && siemensOvenModel(c)) return siemensOvenReport(c,m,hass);
+  if (["fridge","drawer_freezer"].includes(kind)&&siemensCoolingModel(c,kind))return siemensCoolingReport(c,m,hass,kind);
+  if(kind==="dishwasher"&&siemensDwModel(c))return siemensDwReport(c,m,hass);
+  if(kind==="coffee_maker"&&neffCoffeeModel(c))return neffCoffeeReport(c,m,hass);
   // four à deux cavités (cavities: 2) : température, consigne, temps restant et état de la cavité 2 ; en cuisson d'après l'état (en cours,
   // chauffe…) ou, sans entité d'état, d'après la température ≥ 50 °C
   if (kind === "oven" && Number(c.cavities) === 2) {

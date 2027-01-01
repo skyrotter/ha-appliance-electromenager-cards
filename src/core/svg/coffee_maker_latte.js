@@ -19,3 +19,42 @@ SVG.coffee_maker = (c) => {
 <g class="cf-steam"><path d="M57 96q-3-5 0-9t0-9"/><path d="M64 96q-3-5 0-9t0-9"/></g>
 </g>`;
 };
+
+// NEFF current UK built-in connected machines plus two exact legacy models.
+// The CL9 X/Y product pages use the same OEM face, verified geometry; X is
+// plumbed and Y tank-fed. Neither property is a detected live water level.
+const NEFF_COFFEE=Object.freeze({
+ neff_c17ks61g0:["C17KS61G0","legacy","graphite",false],
+ neff_cl4tt11g0:["CL4TT11G0","modern","graphite",false],
+ neff_cl9tx11x0:["CL9TX11X0","modern","flex",true],
+ neff_cl9tx11y0:["CL9TX11Y0","modern","flex",true],
+});
+const NEFF_COFFEE_TRIMS=Object.freeze({deep_black:"#27272a",anthracite_grey:"#727476",metallic_silver:"#c5c8cb",brushed_bronze:"#99705d"});
+const neffCoffeeModel=c=>Object.hasOwn(NEFF_COFFEE,c?.style)?NEFF_COFFEE[c.style]:null;
+const neffCoffeeFront=c=>{
+ const [sku,shape,finish,flex]=neffCoffeeModel(c),old=shape==="legacy",trim=flex&&Object.hasOwn(NEFF_COFFEE_TRIMS,c.finish)?c.finish:flex?"deep_black":"graphite",trimColor=flex?NEFF_COFFEE_TRIMS[trim]:"#737779";
+ const x=7,y=29,w=106,h=106*455/596,bot=y+h,controlBottom=y+17,wellY=controlBottom+6,wellBottom=bot-10,wellX=34,wellW=52;
+ return `<defs>${DEFS}<linearGradient id="ID-ncf-black" x1="0" y1="0" x2="1" y2=".45"><stop stop-color="#101418"/><stop offset=".54" stop-color="#303438"/><stop offset="1" stop-color="#181b1e"/></linearGradient><linearGradient id="ID-ncf-glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#24272a"/><stop offset=".45" stop-color="#121619"/><stop offset="1" stop-color="#2e3235"/></linearGradient><linearGradient id="ID-ncf-well" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#131719"/><stop offset=".6" stop-color="#262b2e"/><stop offset="1" stop-color="#41474b"/></linearGradient><linearGradient id="ID-ncf-tray" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d2d5d5"/><stop offset=".5" stop-color="#8b9094"/><stop offset="1" stop-color="#4e5358"/></linearGradient></defs>
+ <g class="neff-coffee" data-model="${sku}" data-view="front" data-shape="${shape}" data-finish="${finish}" data-trim="${trim}" role="img" aria-label="NEFF ${sku}">
+ <ellipse cx="60" cy="${bot+3}" rx="53" ry="3.5" fill="url(#ID-shadow)"/>
+ <rect x="${x}" y="${y}" width="${w}" height="${h}" rx=".35" fill="url(#ID-ncf-black)" stroke="#26292b" stroke-width=".55"/>
+ <rect x="${x}" y="${y}" width="3.6" height="${h}" fill="${trimColor}"/><rect x="${x+w-3.6}" y="${y}" width="3.6" height="${h}" fill="${trimColor}"/>
+ <path d="M${x+.8} ${y+.5}v${h-1}M${x+w-.8} ${y+.5}v${h-1}" stroke="#fff" stroke-opacity=".18" stroke-width=".4"/>
+ <rect x="${x+3.6}" y="${y}" width="${w-7.2}" height="17" fill="url(#ID-ncf-glass)"/>
+ <rect x="${old?50:45}" y="${y+2.7}" width="${old?20:30}" height="${old?7.4:11.3}" rx=".3" fill="#0f1418" stroke="#42494d" stroke-width=".34"/>
+ <path d="M${old?51:46} ${y+3.4}h${old?18:28}" stroke="#586066" stroke-opacity=".35" stroke-width=".4"/>
+ ${old?[-23,-15,-7,7,15,23].map(v=>`<circle cx="${60+v}" cy="${y+13}" r=".65" fill="none" stroke="#747b80" stroke-width=".35"/>`).join(""):`<circle cx="35" cy="${y+8.5}" r=".75" fill="none" stroke="#7c858a" stroke-width=".4"/><circle cx="86" cy="${y+8.5}" r=".65" fill="none" stroke="#7c858a" stroke-width=".4"/>`}
+ <path d="M${x+4} ${controlBottom}h${w-8}" stroke="#121619" stroke-width=".8"/>
+ <rect x="${wellX}" y="${wellY}" width="${wellW}" height="${wellBottom-wellY}" fill="url(#ID-ncf-well)" stroke="#31363b" stroke-width=".45"/>
+ <rect x="${wellX}" y="${wellY}" width="${wellW}" height="4.2" fill="#25292c"/>
+ <text x="60" y="${controlBottom+4.2}" font-size="2.5" font-weight="700" letter-spacing=".18" text-anchor="middle" fill="#cdd0d1">NEFF</text>
+ <rect x="${old?53.2:53.8}" y="${wellY+5}" width="${old?13.6:12.4}" height="${old?17.8:15.5}" rx=".45" fill="#20262a" stroke="#646b72" stroke-width=".45"/>
+ <rect x="55" y="${wellY+6.3}" width="10" height="${old?14:12}" fill="#15191d" stroke="#41484d" stroke-width=".3"/>
+ <path d="M56.5 ${wellY+(old?24:21)}v2m7-2v2" stroke="#646c70" stroke-width="1.1" stroke-linecap="round"/>
+ <path d="M${wellX+1.5} ${wellBottom}h${wellW-3}l5 3h-${wellW+7}Z" fill="url(#ID-ncf-tray)" stroke="#969b9d" stroke-width=".4"/>
+ <rect x="${wellX-4}" y="${wellBottom+3}" width="${wellW+8}" height="${bot-(wellBottom+3)}" fill="#1c2124"/>
+ <g transform="translate(60 ${bot+10})"><g class="ncf-cycle" aria-hidden="true"><circle r="3.2" fill="none" stroke="var(--ac-hi,#5b9ad9)" stroke-width="1.1" stroke-dasharray="3 2"/></g></g>
+ </g>`;
+};
+const NCF_BASE=SVG.coffee_maker;
+SVG.coffee_maker=c=>neffCoffeeModel(c)?neffCoffeeFront(c):NCF_BASE(c);

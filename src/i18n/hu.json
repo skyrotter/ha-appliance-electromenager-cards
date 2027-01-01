@@ -392,6 +392,7 @@
     "f_temperature": "Hőmérséklet szenzor",
     "f_target_temperature": "Célhőmérséklet szenzor",
     "f_freezer_temperature": "Fagyasztó hőmérséklet szenzor",
+    "f_freezer_target_temperature": "Célhőmérséklet szenzor · Fagyasztó hőmérséklet szenzor",
     "f_freezer_door": "Fagyasztó ajtó szenzor",
     "f_max_temperature": "Hűtő riasztás felett (°C)",
     "f_temperature_unit": "Hőmérséklet egység (üres: automatikus)",

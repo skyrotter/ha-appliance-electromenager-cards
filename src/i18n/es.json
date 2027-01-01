@@ -392,6 +392,7 @@
     "f_temperature": "Sensor de temperatura",
     "f_target_temperature": "Sensor de temperatura objetivo",
     "f_freezer_temperature": "Sensor de temperatura del congelador",
+    "f_freezer_target_temperature": "Sensor de temperatura objetivo · Sensor de temperatura del congelador",
     "f_freezer_door": "Sensor de puerta del congelador",
     "f_max_temperature": "Alerta del frigorífico por encima de (°C)",
     "f_temperature_unit": "Unidad de temperatura (vacío: automática)",

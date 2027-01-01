@@ -392,6 +392,7 @@
     "f_temperature": "Temperatuursensor",
     "f_target_temperature": "Sensor doeltemperatuur",
     "f_freezer_temperature": "Temperatuursensor diepvries",
+    "f_freezer_target_temperature": "Sensor doeltemperatuur · Temperatuursensor diepvries",
     "f_freezer_door": "Deursensor diepvries",
     "f_max_temperature": "Alarm koelkast boven (°C)",
     "f_temperature_unit": "Temperatuureenheid (leeg: automatisch)",

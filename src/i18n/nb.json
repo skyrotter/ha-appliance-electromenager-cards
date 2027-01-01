@@ -392,6 +392,7 @@
     "f_temperature": "Temperatursensor",
     "f_target_temperature": "Sensor for måltemperatur",
     "f_freezer_temperature": "Temperatursensor fryser",
+    "f_freezer_target_temperature": "Sensor for måltemperatur · Temperatursensor fryser",
     "f_freezer_door": "Dørsensor fryser",
     "f_max_temperature": "Varsel kjøleskap over (°C)",
     "f_temperature_unit": "Temperaturenhet (tom: automatisk)",

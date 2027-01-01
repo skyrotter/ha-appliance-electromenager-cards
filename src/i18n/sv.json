@@ -392,6 +392,7 @@
     "f_temperature": "Temperatursensor",
     "f_target_temperature": "Sensor för måltemperatur",
     "f_freezer_temperature": "Temperatursensor för frys",
+    "f_freezer_target_temperature": "Sensor för måltemperatur · Temperatursensor för frys",
     "f_freezer_door": "Dörrsensor för frys",
     "f_max_temperature": "Larma för kylskåp över (°C)",
     "f_temperature_unit": "Temperaturenhet (tomt: automatiskt)",

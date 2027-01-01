@@ -48,3 +48,51 @@ SVG.dishwasher = () => `
   <g class="dw-b"><path d="M15 118H105L112 131H8Z" fill="url(#ID-inox)" stroke="#8a929b" stroke-width=".6"/><path d="M8 131H112V134.5Q112 136 110.5 136H9.5Q8 136 8 134.5Z" fill="#8b939c"/>
     <path d="M20 119.8H100L105 129H15Z" fill="#dfe3e7" stroke="#a7afb8" stroke-width=".5"/><path d="M48 122H62L63 127H47Z" fill="#59616a"/><path d="M66 122H73L74.4 127H66.8Z" fill="#7d868f"/></g>
 </g>`;
+
+// Verified Siemens exact UK Home Connect dishwasher fronts. Fully integrated
+// facade is customer-supplied; only the open top control panel is OEM-visible.
+const SIEMENS_DISHWASHERS = Object.freeze({
+ siemens_sn95ex12cg:["SN95EX12CG",815,598,"built","cabinet","dark"],
+ siemens_sn95zx62cg:["SN95ZX62CG",815,598,"built","cabinet","dark"],
+ siemens_sn97t801ce:["SN97T801CE",815,598,"built","cabinet","premium"],
+ siemens_sn97tx02ce:["SN97TX02CE",815,598,"built","cabinet","premium"],
+ siemens_sn61hx02tg:["SN61HX02TG",815,598,"built","cabinet","entry"],
+ siemens_sn61ix00tg:["SN61IX00TG",815,598,"built","cabinet","entry"],
+ siemens_sr93ex25mg:["SR93EX25MG",815,448,"built","cabinet","silver"],
+ siemens_sx97t801ce:["SX97T801CE",865,598,"built","cabinet","premium"],
+ siemens_sn95yx02cg:["SN95YX02CG",815,598,"built","cabinet","dark"],
+ siemens_sn73hx03vg:["SN73HX03VG",815,598,"built","cabinet","silver"],
+ siemens_sn61hx00kg:["SN61HX00KG",815,598,"built","cabinet","entry"],
+ siemens_sx73hx03vg:["SX73HX03VG",865,598,"built","cabinet","silver"],
+ siemens_sn27ti02ce:["SN27TI02CE",845,600,"free","steel","center"],
+ siemens_sn25ei13ce:["SN25EI13CE",845,600,"free","steel","strip"],
+ siemens_sn25ew13ce:["SN25EW13CE",845,600,"free","white","strip"],
+ siemens_sn25ec13ce:["SN25EC13CE",845,600,"free","darksteel","strip"],
+});
+const siemensDwModel=c=>Object.hasOwn(SIEMENS_DISHWASHERS,c?.model)?SIEMENS_DISHWASHERS[c.model]:null;
+const siemensDwFront=c=>{
+ const [sku,hh,ww,form,finish,panel]=siemensDwModel(c),built=form==="built",h=hh*120/845,w=ww*120/845,x=60-w/2,b=130,y=b-h,doorY=built?y+1:y+4,doorH=b-doorY-11,plinth=b-10;
+ const material=built?({white:"white",black:"darksteel",stainless:"steel",inox:"steel",black_steel:"darksteel"}[c.finish]||"cabinet"):finish;
+ const controls=(cy,hidden=false)=>{
+  const dark=panel!=="silver",wide=panel!=="center",px=wide?x+3:60-w*.15,pw=wide?w-6:w*.3,ph=hidden?5.4:panel==="center"?10.5:6.7,dy=cy+ph/2-1.5;
+  return `<g class="${hidden?"sdw-hidden-control":"sdw-free-control"}"><rect x="${px}" y="${cy}" width="${pw}" height="${ph}" rx=".35" fill="${dark?"#22262b":"#aeb3b8"}" stroke="#62676d" stroke-width=".35"/><rect x="${60-5}" y="${cy+.65}" width="10" height="${ph-1.3}" rx=".35" fill="#11161b"/> ${wide?Array.from({length:12},(_,i)=>{const xx=px+2+i*(pw-4)/11;return Math.abs(xx-60)<6?"":`<path d="M${xx} ${dy}v1.1" stroke="${dark?"#666d73":"#5c6269"}" stroke-width=".45" stroke-linecap="round"/>`;}).join(""):""}</g>`;
+ };
+ const rack=(r)=>`<g fill="none" stroke="#aeb6be" stroke-width=".65"><rect x="${x+7}" y="${r-10}" width="${w-14}" height="12" rx=".8"/><path d="M${x+7} ${r-1}h${w-14}M${x+7} ${r+2}h${w-14}"/>${Array.from({length:Math.floor(w/6)},(_,i)=>`<path d="M${x+8+i*(w-16)/(Math.floor(w/6)-1)} ${r-8}v8"/>`).join("")}</g>`;
+ return `<defs>${DEFS}<linearGradient id="ID-sdw-steel" x1="0" y1="0" x2="1" y2=".12"><stop stop-color="#7d8184"/><stop offset=".22" stop-color="#b7bbbd"/><stop offset=".51" stop-color="#d3d5d5"/><stop offset=".84" stop-color="#a5a9ac"/><stop offset="1" stop-color="#777a7e"/></linearGradient><linearGradient id="ID-sdw-darksteel" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#222629"/><stop offset=".54" stop-color="#535658"/><stop offset="1" stop-color="#202427"/></linearGradient><linearGradient id="ID-sdw-white" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#d6d9da"/><stop offset=".5" stop-color="#f7f7f5"/><stop offset="1" stop-color="#d3d5d6"/></linearGradient><linearGradient id="ID-sdw-cabinet" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#d9d7d1"/><stop offset=".5" stop-color="#efede6"/><stop offset="1" stop-color="#d4d2cc"/></linearGradient><linearGradient id="ID-sdw-tub" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#656a70"/><stop offset="1" stop-color="#353a42"/></linearGradient></defs>
+ <g class="siemens-dw" data-model="${sku}" data-view="front" data-installation="${form}" data-finish="${finish}" data-panel="${panel}" data-width="${ww}" data-height="${hh}" role="img" aria-label="Siemens ${sku}">
+ <ellipse cx="60" cy="134" rx="${w*.55}" ry="3" fill="url(#ID-shadow)"/>
+ <rect x="${x}" y="${y}" width="${w}" height="${h}" rx=".7" fill="url(#ID-sdw-steel)" stroke="#3d4246" stroke-width=".5"/>
+ <rect x="${x+3}" y="${doorY+1}" width="${w-6}" height="${doorH-1}" rx="1.7" fill="url(#ID-sdw-tub)" stroke="#949ca5" stroke-width=".7"/>
+ <g class="sdw-racks">${rack(doorY+26)}${rack(doorY+57)}${rack(plinth-13)}</g>
+ <g class="sdw-door" style="transform-origin:60px ${plinth}px"><rect x="${x+1}" y="${doorY}" width="${w-2}" height="${doorH}" rx=".45" fill="url(#ID-sdw-${material})" stroke="#6d7073" stroke-width=".4"/><path d="M${x+2} ${doorY+1}h${w-4}" stroke="#fff" stroke-opacity=".35" stroke-width=".45"/>
+ ${built?"":controls(doorY+1)+`<rect x="${60-w*.135}" y="${doorY+(panel==="center"?8.6:8.0)}" width="${w*.27}" height="4.1" rx=".65" fill="#353a3e" stroke="#777c80" stroke-width=".25"/><path d="M${60-w*.12} ${doorY+(panel==="center"?9:8.4)}h${w*.24}" stroke="#c9cbcb" stroke-width=".6"/>`}
+ ${built?"":`<text x="${x+w-2.8}" y="${doorY+14}" text-anchor="end" font-size="2.1" font-weight="700" fill="${finish==="darksteel"?"#d1d3d4":"#5a5d5f"}">SIEMENS</text>`}</g>
+ <rect x="${x+1}" y="${plinth+.3}" width="${w-2}" height="9" rx=".4" fill="${built?"#32363a":`url(#ID-sdw-${material})`}"/>
+ <path d="M${x+1} ${plinth}h${w-2}" stroke="#13171b" stroke-width="1.4"/>
+ <g class="sdw-open-top"><path d="M${x+3} ${plinth-1}h${w-6}l2.5 10h-${w-1}Z" fill="url(#ID-sdw-steel)" stroke="#71777d" stroke-width=".45"/>${built?controls(plinth+1,true):""}</g>
+ <g class="sdw-cycle" aria-hidden="true" transform="translate(${x+w+9} ${y+9})"><circle r="3.4" fill="none" stroke="var(--ac-hi,#5b9ad9)" stroke-width="1.15" stroke-dasharray="3 2"/></g>
+ <g class="sdw-lock" aria-hidden="true" fill="none" stroke="#8a9eaa" stroke-width=".8" transform="translate(${x+w+9} ${y+21})"><rect x="-2" y="0" width="4" height="3" rx=".5"/><path d="M-1.2 0v-1.5a1.2 1.2 0 0 1 2.4 0v1.5"/></g>
+ </g>`;
+};
+const SIEMENS_DW_BASE=SVG.dishwasher;
+SVG.dishwasher=c=>siemensDwModel(c)?siemensDwFront(c):SIEMENS_DW_BASE(c);
