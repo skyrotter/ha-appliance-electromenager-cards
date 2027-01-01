@@ -3846,6 +3846,9 @@
     "glass_break_unifi": "Tłuczone szkło"
   },
   "air_quality": {
+    "unknown": "Nieznany",
+    "v_front": "Przód",
+    "v_side": "Bok",
     "name": "Jakość powietrza",
     "good": "Dobra",
     "moderate": "Umiarkowana",
@@ -5708,5 +5711,13 @@
     "p_more": "Poza listą: {n}. Są połączone kablem albo nie mają włączonego trackera w Home Assistant. Trackery można włączyć na stronie integracji UniFi.",
     "p_off": "Wyłączone w Home Assistant",
     "p_anon": "Urządzenie bez nazwy"
+  },
+  "inkbird": {
+    "temperature": "Temperatura",
+    "humidity": "Wilgotność",
+    "battery": "Bateria",
+    "pressure": "Ciśnienie",
+    "co2": "CO₂",
+    "probe": "Sonda"
   }
 }

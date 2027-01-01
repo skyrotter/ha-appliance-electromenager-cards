@@ -2907,6 +2907,9 @@
     "glass_break_unifi": "Bris de verre"
   },
   "air_quality": {
+    "unknown": "Inconnu",
+    "v_front": "Face",
+    "v_side": "Côté",
     "name": "Qualité de l'air",
     "good": "Bon",
     "moderate": "Moyen",
@@ -5708,5 +5711,13 @@
     "p_more": "Non affichés : {n}. Ils sont connectés par câble, ou n’ont pas de traqueur activé dans Home Assistant. Les traqueurs s’activent sur la page de l’intégration UniFi.",
     "p_off": "Désactivé dans Home Assistant",
     "p_anon": "Appareil sans nom"
+  },
+  "inkbird": {
+    "temperature": "Température",
+    "humidity": "Humidité",
+    "battery": "Batterie",
+    "pressure": "Pression",
+    "co2": "CO₂",
+    "probe": "Sonde"
   }
 }

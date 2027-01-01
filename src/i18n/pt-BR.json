@@ -2879,6 +2879,9 @@
     "glass_break_unifi": "Quebra de vidro"
   },
   "air_quality": {
+    "unknown": "Desconhecido",
+    "v_front": "Frente",
+    "v_side": "Lateral",
     "name": "Qualidade do ar",
     "good": "Boa",
     "moderate": "Moderada",
@@ -5708,5 +5711,13 @@
     "p_more": "Fora da lista: {n}. Estão conectados por cabo ou não têm um rastreador ativado no Home Assistant. Os rastreadores são ativados na página da integração UniFi.",
     "p_off": "Desativado no Home Assistant",
     "p_anon": "Dispositivo sem nome"
+  },
+  "inkbird": {
+    "temperature": "Temperatura",
+    "humidity": "Umidade",
+    "battery": "Bateria",
+    "pressure": "Pressão",
+    "co2": "CO₂",
+    "probe": "Sonda"
   }
 }

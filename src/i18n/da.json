@@ -4067,6 +4067,9 @@
     "glass_break_unifi": "Glasbrud"
   },
   "air_quality": {
+    "unknown": "Ukendt",
+    "v_front": "Forfra",
+    "v_side": "Fra siden",
     "name": "Luftkvalitet",
     "good": "God",
     "moderate": "Moderat",
@@ -5708,5 +5711,13 @@
     "p_more": "Ikke vist: {n}. De er forbundet med kabel eller har ingen aktiveret tracker i Home Assistant. Trackere kan aktiveres på siden for UniFi-integrationen.",
     "p_off": "Deaktiveret i Home Assistant",
     "p_anon": "Enhed uden navn"
+  },
+  "inkbird": {
+    "temperature": "Temperatur",
+    "humidity": "Luftfugtighed",
+    "battery": "Batteri",
+    "pressure": "Tryk",
+    "co2": "CO₂",
+    "probe": "Probe"
   }
 }

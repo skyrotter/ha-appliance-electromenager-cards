@@ -2907,6 +2907,9 @@
     "glass_break_unifi": "Glaskross"
   },
   "air_quality": {
+    "unknown": "Okänd",
+    "v_front": "Framifrån",
+    "v_side": "Från sidan",
     "name": "Luftkvalitet",
     "good": "Bra",
     "moderate": "Måttlig",
@@ -5708,5 +5711,13 @@
     "p_more": "Visas inte: {n}. De är anslutna med kabel eller har ingen aktiverad spårare i Home Assistant. Spårare kan aktiveras på UniFi-integrationens sida.",
     "p_off": "Inaktiverad i Home Assistant",
     "p_anon": "Namnlös enhet"
+  },
+  "inkbird": {
+    "temperature": "Temperatur",
+    "humidity": "Luftfuktighet",
+    "battery": "Batteri",
+    "pressure": "Tryck",
+    "co2": "CO₂",
+    "probe": "Givare"
   }
 }

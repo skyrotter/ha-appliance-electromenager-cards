@@ -3758,6 +3758,9 @@
     "glass_break_unifi": "Rozbití skla"
   },
   "air_quality": {
+    "unknown": "Neznámé",
+    "v_front": "Zepředu",
+    "v_side": "Z boku",
     "name": "Kvalita vzduchu",
     "good": "Dobrá",
     "moderate": "Střední",
@@ -5708,5 +5711,13 @@
     "p_more": "Mimo seznam: {n}. Jsou připojena kabelem, nebo nemají v Home Assistantu povolený sledovač. Sledovače lze povolit na stránce integrace UniFi.",
     "p_off": "Zakázáno v Home Assistantu",
     "p_anon": "Nepojmenované zařízení"
+  },
+  "inkbird": {
+    "temperature": "Teplota",
+    "humidity": "Vlhkost",
+    "battery": "Baterie",
+    "pressure": "Tlak",
+    "co2": "CO₂",
+    "probe": "Sonda"
   }
 }

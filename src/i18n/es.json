@@ -2907,6 +2907,9 @@
     "glass_break_unifi": "Rotura de cristal"
   },
   "air_quality": {
+    "unknown": "Desconocido",
+    "v_front": "Frente",
+    "v_side": "Lateral",
     "name": "Calidad del aire",
     "good": "Buena",
     "moderate": "Moderada",
@@ -5708,5 +5711,13 @@
     "p_more": "Sin mostrar: {n}. Están conectados por cable o no tienen un rastreador habilitado en Home Assistant. Los rastreadores se habilitan en la página de la integración UniFi.",
     "p_off": "Deshabilitado en Home Assistant",
     "p_anon": "Dispositivo sin nombre"
+  },
+  "inkbird": {
+    "temperature": "Temperatura",
+    "humidity": "Humedad",
+    "battery": "Batería",
+    "pressure": "Presión",
+    "co2": "CO₂",
+    "probe": "Sonda"
   }
 }

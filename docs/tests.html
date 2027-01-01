@@ -6892,6 +6892,232 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// Airthings exact sensor fronts, actual data, native units and truthful unavailable state.
+{
+ const M=[["airthings_wave_gen1","Wave Gen 1 \u00b7 2900","2900","white","gen1",["radon","radon_long_term","humidity","temperature"]],["airthings_wave_radon","Wave Radon \u00b7 2950","2950","white","radon",["radon","radon_long_term","humidity","temperature"]],["airthings_wave_mini","Wave Mini \u00b7 2920","2920","white","mini",["voc","humidity","temperature"]],["airthings_wave_plus_white","Wave Plus \u00b7 2930 White","2930","white","plus",["radon","radon_long_term","co2","voc","humidity","temperature","pressure"]],["airthings_wave_plus_black","Wave Plus \u00b7 2930 Black","2930","black","plus",["radon","radon_long_term","co2","voc","humidity","temperature","pressure"]],["airthings_wave_enhance_eu","Wave Enhance \u00b7 3210 EU","3210","white","enhance",["co2","voc","humidity","temperature","pressure","noise","illuminance"]],["airthings_wave_enhance_us","Wave Enhance \u00b7 3220 NA","3220","white","enhance",["co2","voc","humidity","temperature","pressure","noise","illuminance"]],["airthings_corentium_home2","Corentium Home 2 \u00b7 325","325","grey_black","home2",["radon","radon_long_term","humidity","temperature"]],["airthings_view_plus","View Plus \u00b7 2960","2960","white","view",["radon","co2","voc","pm1","pm25","humidity","temperature","pressure"]],["airthings_view_radon","View Radon \u00b7 2989","2989","white","view",["radon","humidity","temperature"]],["airthings_view_pollution","View Pollution \u00b7 2980","2980","white","view",["pm25","humidity","temperature"]]];
+ const U={radon:['Bq/m³','radon',160],radon_long_term:['pCi/L','radon',4.2],co2:['ppm','carbon_dioxide',930],voc:['ppb','volatile_organic_compounds_parts',235],humidity:['%','humidity',42],temperature:['°C','temperature',21],pressure:['mbar','atmospheric_pressure',1012],noise:['dB(A)','sound_pressure',30],illuminance:['lx','illuminance',12],pm1:['µg/m³','pm1',14],pm25:['µg/m³','pm25',18]};
+ const H=(keys,mode='ready')=>keys.map((k,i)=>{const [unit,cls,v]=U[k];let state=mode==='missing'?'unavailable':mode==='unknown'?'unknown':mode==='partial'&&i===0?'unavailable':mode==='wrongunit'?'22':mode==='badnumber'?'23xyz':mode==='wrongclass'?'18':v;return mk('sensor.at_'+k,state,{device_class:mode==='wrongclass'?'battery':cls,unit_of_measurement:mode==='wrongunit'?'garbage':unit});});
+ const ed=document.createElement('appliance-air-quality-card-editor');ed.hass=hassOf([],'en');ed.setConfig({});const opts=ed.querySelector('ha-form').schema.find(x=>x.name==='model').selector.select.options;
+ for(const [model,name,code,finish,shape,keys] of M){
+   ok(model+' selector exactly once',opts.filter(x=>x.value===model).length===1);
+   for(const width of [329,160]){
+    const extra=Object.keys(U).find(k=>!keys.includes(k)),cfg={model,show_chart:false,show_sparklines:false,language:'en',...Object.fromEntries(keys.concat(extra?[extra]:[]).map(k=>['entity_'+k,'sensor.at_'+k]))},label=model+' '+width;
+    let c=document.createElement('appliance-air-quality-card');c.style.width=width+'px';c.setConfig(cfg);document.getElementById('g').appendChild(c);c.hass=hassOf(H(keys.concat(extra?[extra]:[])),'en');let r=c.shadowRoot,g=r.querySelector('.airthings-front'),cue=g.querySelector('.at-cue'),bb=g.getBBox();
+    ok(label+' exact front code finish shape',g.dataset.atCode===code&&g.dataset.atFinish===finish&&g.dataset.atShape===shape&&g.dataset.atView==='front');
+    ok(label+' bounded profile',bb.x>=-90&&bb.y>=-80&&bb.x+bb.width<=90&&bb.y+bb.height<=80);
+    ok(label+' only model-supported configured tiles',Array.from(r.querySelectorAll('.tile:not(.hide)')).map(x=>x.dataset.k).sort().join(',')===keys.slice().sort().join(','));
+    for(const [mode,want] of [['ready','ready'],['partial','partial'],['missing','missing'],['unknown','missing'],['wrongunit','missing'],['wrongclass','missing'],['badnumber','missing']]){
+      const h=hassOf(H(keys,mode),'en');c.hass=h;const badge=r.getElementById('aqbadge').textContent;
+      const active=want!=='missing';
+      ok(label+' '+mode+' exact data availability',g.dataset.atReport===want&&badge===(want==='ready'?keys.length+'/'+keys.length:want==='partial'?(keys.length-1)+'/'+keys.length:'Unavailable')&&!h.calls.length,badge);
+      ok(label+' '+mode+' neutral UI cue',getComputedStyle(cue).animationName===(active&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'at-data-sweep':'none'));
+      ok(label+' '+mode+' no fabricated physical alarm/LED/battery/occupied data',!g.querySelector('.ring,.battery,.dust,.spark,.occupied,.alert')&&g.querySelector('.at-body').textContent.indexOf('160')===-1);
+      if(want==='missing')ok(label+' '+mode+' all values missing',Array.from(r.querySelectorAll('.tile:not(.hide) .v')).every(x=>x.textContent==='--'));
+      if(want==='ready')for(const k of keys)ok(label+' actual '+k+' units rendered',r.querySelector('.tile[data-k="'+k+'"] .v').textContent.includes(U[k][0]),r.querySelector('.tile[data-k="'+k+'"] .v').textContent);
+    }
+    c.remove();
+    c=document.createElement('appliance-air-quality-card');c.setConfig({...cfg,animations:false});document.getElementById('g').appendChild(c);c.hass=hassOf(H(keys),'en');ok(label+' explicit disabled',getComputedStyle(c.shadowRoot.querySelector('.at-cue')).animationName==='none');c.remove();
+   }
+ }
+ const el=document.createElement('appliance-air-quality-card');el.setConfig({model:'airthings_wave_radon',entity_radon:'sensor.r',entity_humidity:'sensor.h',show_chart:false,show_sparklines:false,language:'en'});document.getElementById('g').appendChild(el);
+ el.hass=hassOf([mk('sensor.r','4.2',{unit_of_measurement:'pCi/L',device_class:'radon'}),mk('sensor.h',0,{unit_of_measurement:'%',device_class:'humidity'})],'en');ok('Airthings true zero and existing pCi/L conversion',el.shadowRoot.querySelector('[data-k="humidity"] .v').textContent==='0%'&&el.shadowRoot.querySelector('[data-k="radon"] .v').textContent==='4.2pCi/L'&&el.shadowRoot.querySelector('[data-k="radon"]').style.getPropertyValue('--tc')==='var(--aq-c2)');
+ el.hass=hassOf([mk('sensor.r','-1',{unit_of_measurement:'Bq/m³',device_class:'radon'}),mk('sensor.h','120',{unit_of_measurement:'%',device_class:'humidity'})],'en');ok('Airthings impossible negatives and humidity invalid',el.shadowRoot.querySelector('.airthings-front').dataset.atReport==='missing');el.remove();
+}
+
+
+// AirGradient exact sensor fronts, actual data, native units and truthful unavailable state.
+{
+ const M=[["airgradient_one_i9psl_de", "ONE · I-9PSL-DE", "I-9PSL-DE", "white", "one", ["co2", "pm1", "pm25", "pm10", "voc", "nox", "humidity", "temperature"]], ["airgradient_open_air_o1pst", "Open Air · O-1PST", "O-1PST", "white_blue", "open", ["co2", "pm1", "pm25", "pm10", "voc", "nox", "humidity", "temperature"]], ["airgradient_open_air_o1ppt", "Open Air · O-1PPT", "O-1PPT", "white_blue", "open", ["pm1", "pm25", "pm10", "voc", "nox", "humidity", "temperature"]], ["airgradient_go_p1psg", "Go · P-1PSG", "P-1PSG", "translucent_blue", "go", ["co2", "pm1", "pm25", "pm10", "voc", "nox", "humidity", "temperature"]]];
+ const U={co2:['ppm','carbon_dioxide',930],voc:['','',235],nox:['','',110],humidity:['%','humidity',42],temperature:['°C','temperature',21],pm1:['µg/m³','pm1',14],pm25:['µg/m³','pm25',18],pm10:['µg/m³','pm10',21],pm03:['particles/dL','',15]};
+ const H=(keys,mode='ready')=>keys.map((k,i)=>{const [unit,cls,v]=U[k];let state=mode==='missing'?'unavailable':mode==='unknown'?'unknown':mode==='partial'&&i===0?'unavailable':mode==='wrongunit'?'22':mode==='badnumber'?'23xyz':mode==='wrongclass'?'18':v;return mk('sensor.ag_'+k,state,{device_class:mode==='wrongclass'?'battery':cls,unit_of_measurement:mode==='wrongunit'?'garbage':unit});});
+ const ed=document.createElement('appliance-air-quality-card-editor');ed.hass=hassOf([],'en');ed.setConfig({});const opts=ed.querySelector('ha-form').schema.find(x=>x.name==='model').selector.select.options;
+ for(const [model,name,code,finish,shape,keys] of M){
+   ok(model+' selector exactly once',opts.filter(x=>x.value===model).length===1);
+   for(const width of [329,160]){
+    const extra=Object.keys(U).find(k=>!keys.includes(k)),cfg={model,show_chart:false,show_sparklines:false,language:'en',...Object.fromEntries(keys.concat(extra?[extra]:[]).map(k=>['entity_'+k,'sensor.ag_'+k]))},label=model+' '+width;
+    let c=document.createElement('appliance-air-quality-card');c.style.width=width+'px';c.setConfig(cfg);document.getElementById('g').appendChild(c);c.hass=hassOf(H(keys.concat(extra?[extra]:[])),'en');let r=c.shadowRoot,g=r.querySelector('.airgradient-front'),cue=g.querySelector('.ag-cue'),bb=g.getBBox();
+    ok(label+' exact front code finish shape',g.dataset.agCode===code&&g.dataset.agFinish===finish&&g.dataset.agShape===shape&&g.dataset.agView==='front');
+    ok(label+' bounded profile',bb.x>=-90&&bb.y>=-80&&bb.x+bb.width<=90&&bb.y+bb.height<=80);
+    ok(label+' only model-supported configured tiles',Array.from(r.querySelectorAll('.tile:not(.hide)')).map(x=>x.dataset.k).sort().join(',')===keys.slice().sort().join(','));
+    for(const [mode,want] of [['ready','ready'],['partial','partial'],['missing','missing'],['unknown','missing'],['wrongunit','missing'],['wrongclass','missing'],['badnumber','missing']]){
+      const h=hassOf(H(keys,mode),'en');c.hass=h;const badge=r.getElementById('aqbadge').textContent;
+      const active=want!=='missing';
+      ok(label+' '+mode+' exact data availability',g.dataset.agReport===want&&badge===(want==='ready'?keys.length+'/'+keys.length:want==='partial'?(keys.length-1)+'/'+keys.length:'Unavailable')&&!h.calls.length,badge);
+      ok(label+' '+mode+' neutral UI cue',getComputedStyle(cue).animationName===(active&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'ag-data-sweep':'none'));
+      ok(label+' '+mode+' no fabricated physical alarm/LED/battery/occupied data',!g.querySelector('.ring,.battery,.dust,.spark,.occupied,.alert')&&g.querySelector('.ag-body').textContent.indexOf('160')===-1);
+      if(want==='missing')ok(label+' '+mode+' all values missing',Array.from(r.querySelectorAll('.tile:not(.hide) .v')).every(x=>x.textContent==='--'));
+      if(want==='ready')for(const k of keys)ok(label+' actual '+k+' units rendered',r.querySelector('.tile[data-k="'+k+'"] .v').textContent.includes(U[k][0]||'index'),r.querySelector('.tile[data-k="'+k+'"] .v').textContent);
+    }
+    c.remove();
+    c=document.createElement('appliance-air-quality-card');c.setConfig({...cfg,animations:false});document.getElementById('g').appendChild(c);c.hass=hassOf(H(keys),'en');ok(label+' explicit disabled',getComputedStyle(c.shadowRoot.querySelector('.ag-cue')).animationName==='none');c.remove();
+   }
+ }
+
+ const el=document.createElement('appliance-air-quality-card');el.setConfig({model:'airgradient_go_p1psg',entity_voc:'sensor.voc',entity_nox:'sensor.nox',entity_pm25:'sensor.raw_pm25',entity_humidity:'sensor.h',show_chart:false,show_sparklines:false,language:'en'});document.getElementById('g').appendChild(el);
+ el.hass=hassOf([mk('sensor.voc',0,{}),mk('sensor.nox',500,{}),mk('sensor.raw_pm25',22,{unit_of_measurement:'µg/m³',device_class:'pm25'}),mk('sensor.h',0,{unit_of_measurement:'%',device_class:'humidity'})],'en');
+ ok('AirGradient true zero, unitless indexes, raw PM rejected',el.shadowRoot.querySelector('[data-k="humidity"] .v').textContent==='0%'&&el.shadowRoot.querySelector('[data-k="voc"] .v').textContent==='0index'&&el.shadowRoot.querySelector('[data-k="pm25"] .v').textContent==='--'&&el.shadowRoot.querySelector('.airgradient-front').dataset.agReport==='partial');
+ el.hass=hassOf([mk('sensor.voc',23,{unit_of_measurement:'ticks'}),mk('sensor.nox',501,{}),mk('sensor.raw_pm25',22,{unit_of_measurement:'µg/m³',device_class:'pm25'}),mk('sensor.h','120',{unit_of_measurement:'%',device_class:'humidity'})],'en');ok('AirGradient ticks, out of range index, raw PM and humidity rejected',el.shadowRoot.querySelector('.airgradient-front').dataset.agReport==='missing');el.remove();
+}
+
+
+// Awair/uHoo exact sensor fronts, actual data, native units and truthful unavailable state.
+{
+ const M=[["awair_2nd_edition", "Awair 2nd Edition", "Awair Rev2", "walnut_white", "awair", ["co2", "pm25", "voc", "humidity", "temperature"]], ["awair_element", "Awair Element", "Awair Element", "white", "awair", ["co2", "pm25", "voc", "humidity", "temperature"]], ["uhoo_smart_air_monitor", "uHoo Smart Air Monitor", "Smart Air Monitor", "white", "cylinder", ["co2", "pm25", "voc", "humidity", "temperature", "co", "no2", "o3", "pressure"]], ["uhoo_caeli", "uHoo Caeli", "Caeli", "white_grey", "caeli", ["co2", "pm25", "voc", "humidity", "temperature", "co", "no2", "o3", "pressure"]]];
+ const U={co2:['ppm','carbon_dioxide',930],voc:['ppb','volatile_organic_compounds_parts',235],humidity:['%','humidity',42],temperature:['°C','temperature',21],pm25:['µg/m³','pm25',18],co:['ppm','carbon_monoxide',3],no2:['ppb','',40],o3:['ppb','',30],pressure:['hPa','pressure',1012],pm03:['particles/dL','',15]};
+ const H=(keys,mode='ready')=>keys.map((k,i)=>{const [unit,cls,v]=U[k];let state=mode==='missing'?'unavailable':mode==='unknown'?'unknown':mode==='partial'&&i===0?'unavailable':mode==='wrongunit'?'22':mode==='badnumber'?'23xyz':mode==='wrongclass'?'18':v;return mk('sensor.au_'+k,state,{device_class:mode==='wrongclass'?'battery':cls,unit_of_measurement:mode==='wrongunit'?'garbage':unit});});
+ const ed=document.createElement('appliance-air-quality-card-editor');ed.hass=hassOf([],'en');ed.setConfig({});const opts=ed.querySelector('ha-form').schema.find(x=>x.name==='model').selector.select.options;
+ for(const [model,name,code,finish,shape,keys] of M){
+   ok(model+' selector exactly once',opts.filter(x=>x.value===model).length===1);
+   for(const width of [329,160]){
+    const extra=Object.keys(U).find(k=>!keys.includes(k)),cfg={model,show_chart:false,show_sparklines:false,language:'en',...Object.fromEntries(keys.concat(extra?[extra]:[]).map(k=>['entity_'+k,'sensor.au_'+k]))},label=model+' '+width;
+    let c=document.createElement('appliance-air-quality-card');c.style.width=width+'px';c.setConfig(cfg);document.getElementById('g').appendChild(c);c.hass=hassOf(H(keys.concat(extra?[extra]:[])),'en');let r=c.shadowRoot,g=r.querySelector('.awair-uhoo-front'),cue=g.querySelector('.au-cue'),bb=g.getBBox();
+    ok(label+' exact front code finish shape',g.dataset.auCode===code&&g.dataset.auFinish===finish&&g.dataset.auShape===shape&&g.dataset.auView==='front');
+    ok(label+' bounded profile',bb.x>=-90&&bb.y>=-80&&bb.x+bb.width<=90&&bb.y+bb.height<=80);
+    ok(label+' only model-supported configured tiles',Array.from(r.querySelectorAll('.tile:not(.hide)')).map(x=>x.dataset.k).sort().join(',')===keys.slice().sort().join(','));
+    for(const [mode,want] of [['ready','ready'],['partial','partial'],['missing','missing'],['unknown','missing'],['wrongunit','missing'],['wrongclass','missing'],['badnumber','missing']]){
+      const h=hassOf(H(keys,mode),'en');c.hass=h;const badge=r.getElementById('aqbadge').textContent;
+      const active=want!=='missing';
+      ok(label+' '+mode+' exact data availability',g.dataset.auReport===want&&badge===(want==='ready'?keys.length+'/'+keys.length:want==='partial'?(keys.length-1)+'/'+keys.length:'Unavailable')&&!h.calls.length,badge);
+      ok(label+' '+mode+' neutral UI cue',getComputedStyle(cue).animationName===(active&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'au-data-sweep':'none'));
+      ok(label+' '+mode+' no fabricated physical alarm/LED/battery/occupied data',!g.querySelector('.ring,.battery,.dust,.spark,.occupied,.alert')&&g.querySelector('.au-body').textContent.indexOf('160')===-1);
+      if(want==='missing')ok(label+' '+mode+' all values missing',Array.from(r.querySelectorAll('.tile:not(.hide) .v')).every(x=>x.textContent==='--'));
+      if(want==='ready')for(const k of keys)ok(label+' actual '+k+' units rendered',r.querySelector('.tile[data-k="'+k+'"] .v').textContent.includes(U[k][0]||'index'),r.querySelector('.tile[data-k="'+k+'"] .v').textContent);
+    }
+    c.remove();
+    c=document.createElement('appliance-air-quality-card');c.setConfig({...cfg,animations:false});document.getElementById('g').appendChild(c);c.hass=hassOf(H(keys),'en');ok(label+' explicit disabled',getComputedStyle(c.shadowRoot.querySelector('.au-cue')).animationName==='none');c.remove();
+   }
+ }
+
+
+ const el=document.createElement('appliance-air-quality-card');el.setConfig({model:'uhoo_caeli',entity_voc:'sensor.voc',entity_no2:'sensor.no2',entity_o3:'sensor.o3',entity_pressure:'sensor.pressure',entity_temperature:'sensor.dew_point',entity_humidity:'sensor.h',show_chart:false,show_sparklines:false,language:'en'});document.getElementById('g').appendChild(el);
+ el.hass=hassOf([mk('sensor.voc',0,{unit_of_measurement:'ppb',device_class:'volatile_organic_compounds_parts'}),mk('sensor.no2',22,{unit_of_measurement:'ppb'}),mk('sensor.o3',40,{unit_of_measurement:'ppb'}),mk('sensor.pressure',1010,{unit_of_measurement:'hPa',device_class:'pressure'}),mk('sensor.dew_point',11,{unit_of_measurement:'°C',device_class:'temperature'}),mk('sensor.h',0,{unit_of_measurement:'%',device_class:'humidity'})],'en');
+ ok('Awair/uHoo true zero, native ppb, dew point rejected and converted gas threshold',el.shadowRoot.querySelector('[data-k="humidity"] .v').textContent==='0%'&&el.shadowRoot.querySelector('[data-k="voc"] .v').textContent==='0ppb'&&el.shadowRoot.querySelector('[data-k="temperature"] .v').textContent==='--'&&el.shadowRoot.querySelector('[data-k="no2"]').style.getPropertyValue('--tc')==='var(--aq-c1)'&&el.shadowRoot.querySelector('.awair-uhoo-front').dataset.auReport==='partial');
+ el.hass=hassOf([mk('sensor.voc',23,{unit_of_measurement:'index'}),mk('sensor.no2',501,{unit_of_measurement:'µg/m³'}),mk('sensor.o3',22,{unit_of_measurement:'ppm'}),mk('sensor.pressure',0,{unit_of_measurement:'hPa'}),mk('sensor.dew_point',20,{unit_of_measurement:'°C'}),mk('sensor.h','120',{unit_of_measurement:'%',device_class:'humidity'})],'en');ok('Awair/uHoo wrong units, invalid pressure and humidity rejected',el.shadowRoot.querySelector('.awair-uhoo-front').dataset.auReport==='missing');el.remove();
+}
+
+
+// INKBIRD exact native BLE sensor fronts, read-only telemetry and no fabricated cooking states.
+{
+ const models=[
+ ['air-quality','inkbird_iam_t1','IAM-T1',['co2','temperature','humidity','pressure']],
+ ['air-quality','inkbird_iam_t2','IAM-T2',['co2','temperature','humidity']],
+ ];
+ const spec={temperature:[23.4,'°C','temperature'],humidity:[57,'%','humidity'],battery:[70,'%','battery'],co2:[875,'ppm','carbon_dioxide'],pressure:[1012,'hPa','pressure']};
+ const states=(keys,variant)=>keys.map((k,i)=>{let [v,u,dc]=spec[k]||[48+i,'°C','temperature'];if(variant==='zero'&&['humidity','battery'].includes(k))v=0;else if(variant==='zero'&&dc==='temperature')v=-5;else if(variant==='unavailable')v='unavailable';else if(variant==='invalid')u='W';return mk('sensor.ink_'+k,v,{unit_of_measurement:u,device_class:dc});});
+ for(const [kind,model,label,keys] of models){
+  const config={model,variant:model,animations:false,entity:'sensor.fake',entity_temperature:'sensor.ink_temperature',entity_humidity:'sensor.ink_humidity',entity_battery:'sensor.ink_battery',entity_co2:'sensor.ink_co2',entity_pressure:'sensor.ink_pressure',entity_climate:'climate.bad',extra_controls:[{entity:'switch.bad'}],target:70,probes:keys.filter(k=>k.startsWith('probe')).map(k=>({entity:'sensor.ink_'+k,target:'number.bad'}))};
+  const a=card(kind,config,states(keys,'normal'),'en');
+  const front=a.sr.querySelector('.ink-front'),rows=Array.from(a.sr.querySelectorAll('.ink-row'));
+  ok('INKBIRD front '+model,front?.dataset.model===label&&front.dataset.view==='front'&&rows.length===keys.length&&rows.every((r,i)=>r.dataset.key===keys[i]&&r.dataset.known==='true'&&!/^f_|^entity_|^undefined$/.test(r.querySelector('span').textContent))&&!a.sr.querySelector('.flame,.coal,.meat,.toggle,.controls,.cmodes,.tb')&&a.h.calls.length===0);
+  ok('INKBIRD still when animations disabled '+model,!a.sr.querySelector('.ink-change')&&a.sr.querySelector('ha-card').classList.contains('noanim'));
+  for(const variant of ['zero','unavailable','invalid','normal']){
+   a.el.hass=hassOf(states(keys,variant),'en');const actual=Array.from(a.sr.querySelectorAll('.ink-row'));
+   ok('INKBIRD telemetry '+model+' '+variant,actual.every(r=>r.dataset.known===String(variant==='zero'||variant==='normal'))&&((variant==='invalid'||variant==='unavailable')?actual.every(r=>r.querySelector('b').textContent==='—'):actual.every(r=>r.querySelector('b').textContent!=='—'))&&!(a.el._hass.calls||[]).length);
+  }
+  a.el.remove();
+  const ed=document.createElement('appliance-'+kind+'-card-editor');ed.hass=hassOf([],'en');ed.setConfig(config);const fs=ed.querySelector('ha-form').schema;
+  const field=fs.find(x=>x.name===(kind==='room-climate'?'variant':'model'));
+  ok('INKBIRD editor exact readonly '+model,field?.selector.select.options.some(o=>o.value===model)&&!fs.some(f=>['target','target_controls','extra_controls','entity_climate','thresholds'].includes(f.name)));
+ }
+}
+
+// Xiaomi/Qingping native sensor fronts: exact variant, measured telemetry and no fake state or controls
+{
+ const st=(t,h,b)=>[mk('sensor.s_t',t,{device_class:'temperature',unit_of_measurement:'°C'}),mk('sensor.s_h',h,{device_class:'humidity',unit_of_measurement:'%'}),mk('sensor.s_b',b,{device_class:'battery',unit_of_measurement:'%'}),mk('binary_sensor.fake','on'),mk('climate.fake','heat',{hvac_action:'heating',temperature:27})];
+ const ac={entity_co2:'sensor.s_co2',entity_pressure:'sensor.s_press',entity_pm25:'sensor.s_pm25',entity_pm10:'sensor.s_pm10',entity_temperature:'sensor.s_t',entity_humidity:'sensor.s_h',entity_battery:'sensor.s_b',entity_voc:'sensor.s_voc',extra_controls:['switch.fake'],tap_action:{action:'call-service',service:'switch.turn_on'}};
+ const ast=(co2,pm25,pm10,t,h,b,p)=>[...st(t,h,b),mk('sensor.s_co2',co2,{device_class:'carbon_dioxide',unit_of_measurement:'ppm'}),mk('sensor.s_pm25',pm25,{device_class:'pm25',unit_of_measurement:'µg/m³'}),mk('sensor.s_pm10',pm10,{device_class:'pm10',unit_of_measurement:'µg/m³'}),mk('sensor.s_press',p,{device_class:'atmospheric_pressure',unit_of_measurement:'hPa'}),mk('sensor.s_voc',17,{unit_of_measurement:'ppm'})];
+ for(const [model,pm,baro] of [['qingping_air_monitor_lite_cgdn1_white',true,false],['qingping_co2_temp_rh_cgp22c_white',false,false],['qingping_baro_pro_s_cgp23w_white',false,true]]){
+  const o=card('air-quality',{...ac,model},ast(820,12,23,22,51,77,1009.8),'en'),r=o.sr;
+  ok('Xiaomi/Qingping native air exact front '+model,r.querySelector('.qair-front').dataset.model===model&&r.querySelector('.qair-front').dataset.view==='front');
+  ok('Xiaomi/Qingping native air model-specific actual metrics '+model,r.getElementById('qaco2').textContent===(baro?'22':'820')&&(!baro||r.getElementById('qapressure').textContent==='100.98 kPa')&&!!r.querySelector('[data-k="pm25"]')===pm&&!!r.querySelector('[data-k="pressure"]')===baro&&!!r.querySelector('[data-k="co2"]')!==baro&&!r.querySelector('[data-k="voc"]')&&r.querySelector('.qair-front').getAttribute('aria-label').includes('Temperature'));
+  ok('Xiaomi/Qingping native air no guessed alarm/activity/control '+model,!r.querySelector('.face,.dust,.aqbadge,.led,.ctrls')&&!o.el._c.tap_action&&!o.el._c.extra_controls.length&&!o.h.calls.length);
+  o.el.hass=hassOf(ast('unavailable',0,28,23,52,5,'unknown'),'en');
+  ok('Xiaomi/Qingping native air independent data and low battery '+model,(baro?r.getElementById('qapressure').textContent==='--':r.getElementById('qaco2').textContent==='--')&&r.querySelector('ha-card').classList.contains('qa-low')&&r.querySelector('[data-k="battery"] .qa-num').textContent==='5 %'&&(!pm||r.querySelector('[data-k="pm25"] .qa-num').textContent==='0 µg/m³'));
+  o.el.hass=hassOf(ast(-1,-2,'NaN','bad',101,102,-1),'en');
+  ok('Xiaomi/Qingping native air strict invalid data '+model,r.getElementById('qaco2').textContent==='--'&&r.querySelector('[data-k="humidity"] .qa-num').textContent==='--'&&r.querySelector('[data-k="battery"] .qa-num').textContent==='--'&&!r.querySelector('ha-card').classList.contains('qa-low'));
+  o.el.remove();
+ }
+ // Native picker uses the chosen device only; manual entity mappings still win.
+ const devst=[...st(19.1,34,83),mk('sensor.other_t','27',{device_class:'temperature',unit_of_measurement:'°C'}),mk('sensor.s_co2','800',{device_class:'carbon_dioxide',unit_of_measurement:'ppm'})];
+ const hh=hassOf(devst,'en');hh.entities=Object.fromEntries(devst.map(s=>[s.entity_id,{entity_id:s.entity_id,device_id:s.entity_id.startsWith('sensor.s_')?'sensor_a':'sensor_b',platform:'qingping',translation_key:s.attributes.device_class||''}]));
+ for(const [kind,variant] of [['air-quality',{model:'qingping_co2_temp_rh_cgp22c_white'}]]){
+   const e=document.createElement('appliance-'+kind+'-card');e.setConfig({...variant,device:'sensor_a'});document.getElementById('g').append(e);e.hass=hh;
+   ok('Xiaomi/Qingping native exact device binding '+kind,e._c.entity_temperature==='sensor.s_t'&&e._c.entity_humidity==='sensor.s_h'&&e._c.entity_battery==='sensor.s_b',JSON.stringify(e._c));
+   if(kind==='air-quality')ok('Xiaomi/Qingping native exact CO₂ binding',e._c.entity_co2==='sensor.s_co2',JSON.stringify(e._c));
+   e.setConfig({...variant,device:'sensor_a',entity_temperature:'sensor.other_t'});
+   ok('Xiaomi/Qingping native manual device override '+kind,e._c.entity_temperature==='sensor.other_t');
+   e.setConfig({...variant,device:['sensor_a','sensor_b']});
+   ok('Xiaomi/Qingping native no multi-device automatic mixing '+kind,!e._c.entity_temperature&&!e._c.entity_humidity&&!e._c.entity_battery);
+   e.remove();
+ }
+ const badAir=card('air-quality',{model:'constructor',entity_co2:'sensor.s_co2'},ast(700,0,0,20,50,80,1000),'en');
+ ok('Xiaomi/Qingping native unknown air model retains generic fallback',!!badAir.sr.querySelector('svg.face')&&!badAir.sr.querySelector('.qair-front'));badAir.el.remove();
+}
+
+
+
+// Air-quality category union: exact 24 additions, generic/UniFi retained, one-device/manual mapping and safe model switching.
+{
+ const modelKeys=["airthings_wave_gen1", "airthings_wave_radon", "airthings_wave_mini", "airthings_wave_plus_white", "airthings_wave_plus_black", "airthings_wave_enhance_eu", "airthings_wave_enhance_us", "airthings_corentium_home2", "airthings_view_plus", "airthings_view_radon", "airthings_view_pollution", "airgradient_one_i9psl_de", "airgradient_open_air_o1pst", "airgradient_open_air_o1ppt", "airgradient_go_p1psg", "awair_2nd_edition", "awair_element", "uhoo_smart_air_monitor", "uhoo_caeli", "inkbird_iam_t1", "inkbird_iam_t2", "qingping_air_monitor_lite_cgdn1_white", "qingping_co2_temp_rh_cgp22c_white", "qingping_baro_pro_s_cgp23w_white","snzb_02ul","snzb_02m","snzb_02b","snzb_02dr2","snzb_02ld","snzb_02p","snzb_02d","snzb_02wd","sawf_07p","sawf_08p"];
+ const options=model=>{const ed=document.createElement('appliance-air-quality-card-editor');ed.hass=hassOf([],'en');ed.setConfig({model});return ed.querySelector('ha-form').schema.find(x=>x.name==='model').selector.select.options.map(o=>o.value)};
+ const all=options('');
+ ok('air-quality category exact unique 34 + generic/UniFi',all.length===36&&new Set(all).size===36&&all.includes('')&&all.includes('unifi_air_quality')&&modelKeys.every(k=>all.includes(k)),all.join(','));
+ for(const model of modelKeys)ok('air-quality category editor retains full choices '+model,options(model).join()===all.join());
+ const sensors=[mk('sensor.test_co2',810,{device_class:'carbon_dioxide',unit_of_measurement:'ppm'}),mk('sensor.test_humidity',45,{device_class:'humidity',unit_of_measurement:'%'}),mk('sensor.test_temperature',20,{device_class:'temperature',unit_of_measurement:'°C'}),mk('sensor.other_temperature',27,{device_class:'temperature',unit_of_measurement:'°C'}),mk('sensor.test_voc_index',95,{}),mk('sensor.test_nox_index',20,{})];
+ const h=hassOf(sensors,'en');h.entities=Object.fromEntries(sensors.map(s=>[s.entity_id,{entity_id:s.entity_id,device_id:s.entity_id.includes('other')?'b':'a',platform:'test',translation_key:s.entity_id.includes('voc_index')?'voc_index':s.entity_id.includes('nox_index')?'nox_index':s.attributes.device_class||''}]));
+ const e=document.createElement('appliance-air-quality-card');document.getElementById('g').append(e);
+ for(const [model,front] of [['airthings_wave_plus_white','.airthings-front'],['airgradient_one_i9psl_de','.airgradient-front'],['awair_element','.awair-uhoo-front'],['inkbird_iam_t1','.ink-front'],['qingping_co2_temp_rh_cgp22c_white','.qair-front'],['snzb_02d','.sn-air']]){
+  e.setConfig({model,device:'a',show_chart:false,show_sparklines:false,animations:false});e.hass=h;
+  ok('air-quality category selected single device '+model,e._c.entity_temperature==='sensor.test_temperature'&&e._c.entity_humidity==='sensor.test_humidity'&&!!e.shadowRoot.querySelector(front));
+  if(model.startsWith('airgradient'))ok('air-quality category exact native VOC/NOx index discovery',e._c.entity_voc==='sensor.test_voc_index'&&e._c.entity_nox==='sensor.test_nox_index');
+  e.setConfig({model,device:'a',entity_temperature:'sensor.other_temperature',entity_humidity:false,show_chart:false,show_sparklines:false,animations:false});e.hass=h;
+  ok('air-quality category preserves manual override and false '+model,e._c.entity_temperature==='sensor.other_temperature'&&e._c.entity_humidity===false&&!!e.shadowRoot.querySelector(front));
+  e.setConfig({model,device:['a','b'],show_chart:false,show_sparklines:false,animations:false});e.hass=h;
+  ok('air-quality category no multi-device auto mix '+model,!e._c.entity_temperature&&!e._c.entity_humidity&&!!e.shadowRoot.querySelector(front));
+ }
+ e.setConfig({entity_co2:'sensor.test_co2',show_chart:false,animations:false});e.hass=h;
+ ok('air-quality category switches back to generic without stale native panel',!!e.shadowRoot.querySelector('svg.face:not(.airthings-front):not(.airgradient-front):not(.awair-uhoo-front)')&&!e.shadowRoot.querySelector('.ink-front,.qair-front,.sn-air')&&h.calls.length===0);
+ e.remove();
+}
+
+// AirGuard environment
+{ const profiles={"snzb_02ul": ["temperature", "humidity"], "snzb_02m": ["temperature", "humidity", "pressure"], "snzb_02b": ["temperature", "humidity"], "snzb_02dr2": ["temperature", "humidity"], "snzb_02ld": ["temperature"], "snzb_02p": ["temperature", "humidity"], "snzb_02d": ["temperature", "humidity"], "snzb_02wd": ["temperature", "humidity"], "sawf_07p": ["temperature", "humidity", "pm25", "pm10"], "sawf_08p": ["temperature", "humidity", "co2"]};
+ for(const [model,metrics] of Object.entries(profiles)){
+  const cfg={model,language:'en',...Object.fromEntries(metrics.map(k=>['entity_'+k,'sensor.'+k]))};
+  const ed=document.createElement('appliance-air-quality-card-editor');ed.hass=hassOf([],'en');ed.setConfig(cfg);
+  const form=ed.querySelector('ha-form');
+  ok(model+' editor',form.data.view==='front'&&form.schema.find(x=>x.name==='model').selector.select.options.filter(x=>x.value===model).length===1);
+  form.dispatchEvent(new CustomEvent('value-changed',{detail:{value:{...cfg,view:'side'}}}));
+  ok(model+' saved mapping',form.data.entity_temperature==='sensor.temperature'&&form.data.view==='side');
+  for(const view of [undefined,'side'])for(const compact of [false,true]){
+   const fixture=(state,unit='°C',dc='temperature')=>metrics.map(k=>mk('sensor.'+k,k==='temperature'?state:'0',{unit_of_measurement:({temperature:unit,humidity:'%',pressure:'hPa',pm25:'µg/m³',pm10:'µg/m³',co2:'ppm'})[k],device_class:k==='temperature'?dc:k==='co2'?'carbon_dioxide':k}));
+   const c=card('air-quality',{...cfg,view,compact},fixture('20'),'en'),q=k=>c.sr.querySelector(k);
+   const check=(k,result)=>ok(model+' '+view+' '+compact+' '+k,result);
+   check('strict history',Number.isNaN(c.el._sample('sensor.temperature','12junk'))&&c.el._sample('sensor.temperature','0')===0);
+   check('orientation',q('.sn-air').dataset.view===(view||'front'));
+   check('screen',!!q('[data-reading]')===!['snzb_02p','snzb_02b','snzb_02m'].includes(model));
+   for(const k of metrics)check('tile '+k,!q('[data-k="'+k+'"]').classList.contains('hide'));
+   for(const [st,u,dc,valid] of [['-7.5','°C','temperature',true],['0','°F','temperature',true],['12junk'],['2','W'],['2','°C','power'],['unavailable'],['unknown'],['73','°F','temperature',true]]){
+    const h=hassOf(fixture(st,u,dc),'en');c.el.hass=h;
+    const tile=q('[data-k="temperature"] .v').textContent,lcd=q('[data-reading="temperature"]');
+    check('unit '+st+u,valid?tile.includes(u):!tile.includes('°'));
+    if(lcd)check('LCD '+st+u,valid?lcd.textContent.includes(u):lcd.textContent==='—');
+    if(st==='unknown'||st==='unavailable')check('status '+st,q('#aqbadge').textContent.toLowerCase()===st);
+    check('no commands',!h.calls.length);
+   }
+   if(model==='sawf_07p'){
+    c.el.hass=hassOf(fixture('18').filter(x=>x.entity_id!=='sensor.pm25'),'en');
+    check('PM10 label',q('[data-pollutant]').textContent==='PM10');
+   }
+   c.el.setConfig({...cfg,entity_temperature:'climate.invalid',entity_humidity:'sensor.bad'});
+   c.el.hass=hassOf([mk('climate.invalid','24',{unit_of_measurement:'°C'}),mk('sensor.bad','101',{unit_of_measurement:'%'})],'en');
+   check('wrong domain',!q('[data-k="temperature"] .v').textContent.includes('°'));
+   check('humidity limit',!q('[data-k="humidity"] .v').textContent.includes('%'));
+   c.el.remove();
+  }
+ }
+}
+
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

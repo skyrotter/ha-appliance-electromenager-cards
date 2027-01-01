@@ -4093,6 +4093,9 @@
     "glass_break_unifi": "Rottura vetro"
   },
   "air_quality": {
+    "unknown": "Sconosciuto",
+    "v_front": "Fronte",
+    "v_side": "Lato",
     "name": "Qualità dell'aria",
     "good": "Buona",
     "moderate": "Moderata",
@@ -5708,5 +5711,13 @@
     "p_more": "Non elencati: {n}. Sono connessi via cavo o non hanno un tracker abilitato in Home Assistant. I tracker si abilitano nella pagina dell’integrazione UniFi.",
     "p_off": "Disabilitato in Home Assistant",
     "p_anon": "Dispositivo senza nome"
+  },
+  "inkbird": {
+    "temperature": "Temperatura",
+    "humidity": "Umidità",
+    "battery": "Batteria",
+    "pressure": "Pressione",
+    "co2": "CO₂",
+    "probe": "Sonda"
   }
 }

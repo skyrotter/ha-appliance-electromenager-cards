@@ -2907,6 +2907,9 @@
     "glass_break_unifi": "Cam kırılması"
   },
   "air_quality": {
+    "unknown": "Bilinmiyor",
+    "v_front": "Önden",
+    "v_side": "Yandan",
     "name": "Hava kalitesi",
     "good": "İyi",
     "moderate": "Orta",
@@ -5708,5 +5711,13 @@
     "p_more": "Listelenmeyen: {n}. Kabloyla bağlılar ya da Home Assistant’ta etkin bir izleyicileri yok. İzleyiciler UniFi entegrasyonunun sayfasında etkinleştirilebilir.",
     "p_off": "Home Assistant’ta devre dışı",
     "p_anon": "Adsız cihaz"
+  },
+  "inkbird": {
+    "temperature": "Sıcaklık",
+    "humidity": "Nem",
+    "battery": "Pil",
+    "pressure": "Basınç",
+    "co2": "CO₂",
+    "probe": "Prob"
   }
 }
