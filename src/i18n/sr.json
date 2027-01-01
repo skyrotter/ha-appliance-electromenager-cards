@@ -2331,6 +2331,11 @@
     "battery": "Батерије"
   },
   "trv": {
+    "view": "Поглед",
+    "v_front": "Спреда",
+    "v_side": "Са стране",
+    "unknown": "Непознато",
+    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
     "name": "Вентил радијатора",
     "idle": "Задато достигнуто",
     "heating": "Грејање",
@@ -2913,6 +2918,9 @@
     "glass_break_unifi": "Лом стакла"
   },
   "air_quality": {
+    "unknown": "Непознато",
+    "v_front": "Спреда",
+    "v_side": "Са стране",
     "name": "Квалитет ваздуха",
     "good": "Добар",
     "moderate": "Умерен",

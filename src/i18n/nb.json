@@ -2331,6 +2331,11 @@
     "battery": "Batterier"
   },
   "trv": {
+    "view": "Visning",
+    "v_front": "Forfra",
+    "v_side": "Fra siden",
+    "unknown": "Ukjent",
+    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
     "name": "Radiatortermostat",
     "idle": "Måltemperatur nådd",
     "heating": "Varmer",
@@ -4045,6 +4050,9 @@
     "glass_break_unifi": "Glassbrudd"
   },
   "air_quality": {
+    "unknown": "Ukjent",
+    "v_front": "Forfra",
+    "v_side": "Fra siden",
     "name": "Luftkvalitet",
     "good": "God",
     "moderate": "Moderat",

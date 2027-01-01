@@ -135,7 +135,7 @@ ApplianceCardBase.prototype._compute = function () {
   const lgAir = lgAirOf(kind, c); // LG air conditioner drawing (lg-air.js)
   const lgTv = lgTvOf(kind, c); // LG television drawing (lg-tv.js)
   const lgCare = lgCareOf(kind, c); // LG air purifier, dehumidifier, stick vacuum (lg-care.js)
-  if (!usable && !(kind === "printer_3d" && main && String(main.state).toLowerCase() === "unknown" && egState(hass, c, m.progress))) { m.status = "unavailable"; if (kind === "printer_3d") p3Extra(hass, c, m); if (lgPic || lgKit || (kind === "ceiling_fan" && lgLaundry(c, LG_CARE[kind]))) { const st = main || hass.states[mainIds[0]]; m.sy = st && String(st.state).toLowerCase() === "unknown" ? "unknown" : "nolink"; if (m.sy === "unknown") m.wmText = tr(hass, "unknown"); } if (lgAir) this._lgAir(m, S); if (lgTv) this._lgTv(m); if (lgCare) this._lgCare(m, S); return m; }
+  if (!usable && !(kind === "printer_3d" && main && String(main.state).toLowerCase() === "unknown" && egState(hass, c, m.progress))) { m.status = "unavailable"; const dm=climateModelState(kind,c,main); if(dm){Object.assign(m,dm);climateMeasured(m,c,S);} if (kind === "printer_3d") p3Extra(hass, c, m); if (lgPic || lgKit || (kind === "ceiling_fan" && lgLaundry(c, LG_CARE[kind]))) { const st = main || hass.states[mainIds[0]]; m.sy = st && String(st.state).toLowerCase() === "unknown" ? "unknown" : "nolink"; if (m.sy === "unknown") m.wmText = tr(hass, "unknown"); } if (lgAir) this._lgAir(m, S); if (lgTv) this._lgTv(m); if (lgCare) this._lgCare(m, S); return m; }
   let base = null;
   const lgA = lgPic && main && main.attributes ? main.attributes : {}, lgRun = typeof lgA.run_state === "string";
   const word = !main ? "" : !lgPic ? String(main.state).toLowerCase()
@@ -411,6 +411,10 @@ ApplianceCardBase.prototype._compute = function () {
     if (sw && String(sw.state).toLowerCase() === "off") m.status = "off";
     m.acMode = mode && mode !== "off" ? mode : null;
     m.accent = m.status === "heating" ? "heat" : "cold";
+    const namedClimate=climateModelState(kind,c,main);
+    if(namedClimate){Object.assign(m,namedClimate);m.accent=m.status==="heating"?"heat":"cold";
+      climateMeasured(m,c,S);
+    }
   } else if (kind === "fan" || kind === "ceiling_fan") {
     const isFan = main && domainOf(c.entity) === "fan", fs = isFan ? String(main.state).toLowerCase() : "";
     let lvl = 0, st = null;

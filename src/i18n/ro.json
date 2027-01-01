@@ -2331,6 +2331,11 @@
     "battery": "Baterii"
   },
   "trv": {
+    "view": "Vedere",
+    "v_front": "Față",
+    "v_side": "Lateral",
+    "unknown": "Necunoscut",
+    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
     "name": "Cap termostatic",
     "idle": "Temperatură atinsă",
     "heating": "Încălzește",
@@ -3875,6 +3880,9 @@
     "glass_break_unifi": "Geam spart"
   },
   "air_quality": {
+    "unknown": "Necunoscut",
+    "v_front": "Față",
+    "v_side": "Lateral",
     "name": "Calitatea aerului",
     "good": "Bună",
     "moderate": "Moderată",

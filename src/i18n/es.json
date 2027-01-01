@@ -2331,6 +2331,11 @@
     "battery": "Baterías"
   },
   "trv": {
+    "view": "Vista",
+    "v_front": "Frente",
+    "v_side": "Lateral",
+    "unknown": "Desconocido",
+    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
     "name": "Válvula de radiador",
     "idle": "En objetivo",
     "heating": "Calentando",
@@ -2913,6 +2918,9 @@
     "glass_break_unifi": "Rotura de cristal"
   },
   "air_quality": {
+    "unknown": "Desconocido",
+    "v_front": "Frente",
+    "v_side": "Lateral",
     "name": "Calidad del aire",
     "good": "Buena",
     "moderate": "Moderada",

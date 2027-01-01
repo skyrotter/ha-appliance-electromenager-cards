@@ -2331,6 +2331,11 @@
     "battery": "Batterien"
   },
   "trv": {
+    "view": "Ansicht",
+    "v_front": "Vorne",
+    "v_side": "Seite",
+    "unknown": "Unbekannt",
+    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
     "name": "Heizkörperthermostat",
     "idle": "Temperatur erreicht",
     "heating": "Heizt",
@@ -4705,6 +4710,9 @@
     "glass_break_unifi": "Glasbruch"
   },
   "air_quality": {
+    "unknown": "Unbekannt",
+    "v_front": "Vorne",
+    "v_side": "Seite",
     "name": "Luftqualität",
     "good": "Gut",
     "moderate": "Mäßig",

@@ -2331,6 +2331,11 @@
     "battery": "Батареї"
   },
   "trv": {
+    "view": "Вигляд",
+    "v_front": "Спереду",
+    "v_side": "Збоку",
+    "unknown": "Невідомо",
+    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
     "name": "Радіаторний клапан",
     "idle": "Ціль досягнуто",
     "heating": "Нагрівання",
@@ -2839,6 +2844,9 @@
     "glass_break_unifi": "Розбиття скла"
   },
   "air_quality": {
+    "unknown": "Невідомо",
+    "v_front": "Спереду",
+    "v_side": "Збоку",
     "name": "Якість повітря",
     "good": "Добра",
     "moderate": "Помірна",

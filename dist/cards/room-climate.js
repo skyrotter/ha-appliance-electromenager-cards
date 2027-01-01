@@ -51,7 +51,7 @@
   const INK_METRICS = {temperature:{dc:['temperature'],unit:['°C','°F','K']},humidity:{dc:['humidity'],unit:['%']},battery:{dc:['battery'],unit:['%']},co2:{dc:['carbon_dioxide'],unit:['ppm']},pressure:{dc:['pressure','atmospheric_pressure'],unit:['hPa','mbar','Pa','kPa','bar','inHg','mmHg','psi']}};
   const inkRead = (h,id,k) => {
     const s=typeof id==='string' && id.startsWith('sensor.') && h?.states?.[id], a=s?.attributes||{}, raw=String(s?.state??'').trim(), metric=INK_METRICS[k], unit=a.unit_of_measurement;
-    if(!s || !metric || !metric.unit.includes(unit) || (a.device_class&&!metric.dc.includes(a.device_class)) || !/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(raw))return null;
+    if(!s || a.assumed_state || !metric || !metric.unit.includes(unit) || (a.device_class&&!metric.dc.includes(a.device_class)) || !/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(raw))return null;
     const v=Number(raw);if(!Number.isFinite(v)||(k==='battery'||k==='humidity')&&(v<0||v>100)||(k==='co2'||k==='pressure')&&v<0)return null;
     return {v,unit};
   };
@@ -61,7 +61,7 @@
   };
   const inkCSS=`
     :host{display:block;min-width:0}
-    ha-card.inkbird{padding:12px;box-sizing:border-box;min-width:0;overflow:hidden;font-family:var(--paper-font-body1_-_font-family,system-ui,sans-serif);container-type:inline-size}
+    ha-card.inkbird{display:block;height:auto;padding:12px;box-sizing:border-box;min-width:0;overflow:hidden;font-family:var(--paper-font-body1_-_font-family,system-ui,sans-serif);container-type:inline-size}
     .ink-head{font-size:14px;font-weight:600;line-height:1.3;overflow-wrap:anywhere;margin-bottom:5px;color:var(--primary-text-color)}
     .ink-front{width:min(100%,calc(218px * var(--illus-scale,1)));height:auto;display:block;margin:0 auto 6px;overflow:visible}
     .ink-readings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,84px),1fr));gap:6px}

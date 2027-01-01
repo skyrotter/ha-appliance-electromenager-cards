@@ -38,7 +38,7 @@ States: **Heating** (from `hvac_action`, or the valve opening when there is no `
 - **Netatmo 1st gen.** (`netatmo_trv`): e-ink digits drawn live (target), the two orange rings light up while heating.
 - **Netatmo new** (`netatmo_trv2`) and **Somfy io** (`somfy`): no screen, orange halo while heating.
 - **Danfoss Ally** (`danfoss`): green LCD with the target drawn live.
-- **Shelly TRV** (`shelly`): the LED under the logo is blue at rest, orange while heating, blinks when a window is open.
+- **Shelly TRV** (`shelly`): the retained angled photograph shows the physical enclosure; on native profiles an external symbolic status cue follows reported HVAC action instead of an unreported physical LED.
 
 ## Homematic
 
@@ -134,3 +134,10 @@ entity_battery: sensor.bedroom_valve_battery    # optional
 
 
 [← All cards](../../README.md#the-cards)
+
+### Shelly TRVs
+The existing `model: shelly` retains its legacy angle by default; set `view: front` for the actual square front face of Shelly TRV (SHTRV-01). `model: shelly_blu_trv` is the genuine Shelly BLU TRV (SBTR-001AEU) with front default and optional `view: side`. Both support optional compact layout. Use a manually selected real `climate` entity from the [Shelly integration](https://www.home-assistant.io/integrations/shelly/). BLU TRV requires a compatible associated BLU Gateway Gen3 or IR Controller Gen4. The native Home Assistant BLU climate entity supports heat only, not a fabricated off/cool/preset mode. Temperature and target are reported by HA; heating status tracks actual reported `hvac_action` (valve demand, not proof of boiler operation or room heating). Missing action/target/current position remains unknown; no below-setpoint heat calculation or fake battery/valve percentage. Optional actual battery/valve percent sensors only. Controls require explicit available native climate, supported feature and reported bounds/modes. No arbitrary illustration action. The [V2 OEM product page](https://www.shelly.com/products/shelly-blu-trv-v2-single) identifies the same SBTR-001AEU model code and compatible local BLU Gateway Gen3 route. Alias `shelly_blu_trv_v2` maps the same illustrated front/cylinder and manual native climate contract; this does not claim Zigbee coordinator/firmware equivalence or actual device pairing. V2 SKU FG3800238074746 is a separate marketed package, not another duplicate front selector.
+
+The Shelly-specific compact layout retains the genuine plus/minus temperature controls without overlap at 160px, including auto-height dashboard rows. The native angled photograph now uses the same external symbolic reported-heating cue as the front; unreported physical LED animation is disabled. An automatically suggested PI heating-demand percentage is not valve position. Explicit valid valve-position percentage measurement is required; the temperature/target remains the native climate report. The original Sonoff, generic and other TRV models remain unchanged.
+
+![Demonstration of actual built Shelly TRV reported states](../trv-category-native-states.gif)

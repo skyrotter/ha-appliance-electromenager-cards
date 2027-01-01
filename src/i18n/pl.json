@@ -2331,6 +2331,11 @@
     "battery": "Baterie"
   },
   "trv": {
+    "view": "Widok",
+    "v_front": "Przód",
+    "v_side": "Bok",
+    "unknown": "Nieznany",
+    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
     "name": "Zawór grzejnikowy",
     "idle": "Osiągnięto cel",
     "heating": "Grzanie",
@@ -3852,6 +3857,9 @@
     "glass_break_unifi": "Tłuczone szkło"
   },
   "air_quality": {
+    "unknown": "Nieznany",
+    "v_front": "Przód",
+    "v_side": "Bok",
     "name": "Jakość powietrza",
     "good": "Dobra",
     "moderate": "Umiarkowana",

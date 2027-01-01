@@ -2331,6 +2331,11 @@
     "battery": "Batteries"
   },
   "trv": {
+    "view": "Vue",
+    "v_front": "Face",
+    "v_side": "Côté",
+    "unknown": "Inconnu",
+    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
     "name": "Tête thermostatique",
     "idle": "En pause",
     "heating": "En chauffe",
@@ -2913,6 +2918,9 @@
     "glass_break_unifi": "Bris de verre"
   },
   "air_quality": {
+    "unknown": "Inconnu",
+    "v_front": "Face",
+    "v_side": "Côté",
     "name": "Qualité de l'air",
     "good": "Bon",
     "moderate": "Moyen",

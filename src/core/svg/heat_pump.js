@@ -1,4 +1,4 @@
-SVG.heat_pump = () => `
+SVG.heat_pump = (c) => climateModelOf("heat_pump",c) ? climateArt(climateModelOf("heat_pump",c)) : `
 <defs>${DEFS}
 <linearGradient id="ID-hp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#cfd5db"/></linearGradient>
 <radialGradient id="ID-grill" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#3a4048"/><stop offset="1" stop-color="#1c2025"/></radialGradient></defs>

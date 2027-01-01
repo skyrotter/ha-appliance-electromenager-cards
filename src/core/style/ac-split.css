@@ -41,3 +41,31 @@
 /* humidité sous la température sur l'écran du split */
 .wrap.k-ac_split svg text.lcd.with-hum { font-size: 7.6px !important; }
 .k-ac_split .lcdh { fill: var(--acc); font: 700 5.4px var(--paper-font-body1_-_font-family, Roboto, sans-serif); text-anchor: middle; opacity: .9; }
+
+/* Daikin/Mitsubishi named climate drawings: coloured external app cue, not physical LED/fan/position telemetry. */
+.dm-art .dm-track{fill:#687780;opacity:.35}.dm-art .dm-pulse{fill:#75818a;opacity:0}
+.wrap:is(.mode-cool) .dm-art .dm-track,.wrap.st-cooling .dm-art .dm-track{fill:#4fc3f7;opacity:.9}
+.wrap:is(.mode-heat) .dm-art .dm-track,.wrap.st-heating .dm-art .dm-track,.wrap.st-preheating .dm-art .dm-track{fill:#ff9e53;opacity:.9}
+.wrap.mode-dry .dm-art .dm-track,.wrap.st-ac_dry .dm-art .dm-track{fill:#68c8b7;opacity:.9}
+.wrap.mode-fan_only .dm-art .dm-track,.wrap.st-ac_fan .dm-art .dm-track{fill:#c4cbd0;opacity:.9}
+.wrap:is(.mode-auto,.mode-heat_cool) .dm-art .dm-track{fill:#ad9bd5;opacity:.9}
+/* Live reported action wins over selected mode colour, including auto mode. */
+.wrap.st-cooling .dm-art .dm-track{fill:#4fc3f7;opacity:.9}
+.wrap.st-heating .dm-art .dm-track,.wrap.st-preheating .dm-art .dm-track{fill:#ff9e53;opacity:.9}
+.wrap.st-ac_dry .dm-art .dm-track{fill:#68c8b7;opacity:.9}
+.wrap.st-ac_fan .dm-art .dm-track{fill:#c4cbd0;opacity:.9}
+.wrap.st-at_target .dm-art .dm-track,.wrap.st-idle .dm-art .dm-track{opacity:.65}
+.wrap.st-defrost .dm-art .dm-track{fill:#e3e8ed;opacity:.8}
+.wrap.st-off .dm-art .dm-track,.wrap.st-unavailable .dm-art .dm-track{fill:#687780;opacity:.22}
+.wrap.st-unavailable .dm-art{opacity:.48}
+.wrap:is(.st-cooling,.st-heating,.st-preheating,.st-ac_dry,.st-ac_fan,.st-defrost) .dm-art .dm-pulse{fill:#fff;opacity:.8;animation:dm-report 1.8s linear infinite}
+@keyframes dm-report{from{transform:translateX(0)}to{transform:translateX(40px)}}
+.wrap.no-anim .dm-art .dm-pulse{animation:none!important;transform:translateX(20px)}
+@media(prefers-reduced-motion:reduce){.wrap .dm-art .dm-pulse{animation:none!important;transform:translateX(20px)}}
+
+/* Symbolic reported indoor airflow, separated from the stationary physical front. */
+.dm-art .dm-flow path{stroke:var(--acc);fill:none;stroke-width:.9;stroke-linecap:round;stroke-dasharray:2 2;opacity:0}
+.wrap:is(.st-cooling,.st-heating,.st-preheating,.st-ac_dry,.st-ac_fan) .dm-art .dm-flow path{opacity:.72;animation:dm-flow-report 1.4s linear infinite}
+@keyframes dm-flow-report{to{stroke-dashoffset:-8}}
+.wrap.no-anim .dm-art .dm-flow path{animation:none!important}
+@media(prefers-reduced-motion:reduce){.wrap .dm-art .dm-flow path{animation:none!important}}

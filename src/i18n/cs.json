@@ -2331,6 +2331,11 @@
     "battery": "Baterie"
   },
   "trv": {
+    "view": "Pohled",
+    "v_front": "Zepředu",
+    "v_side": "Z boku",
+    "unknown": "Neznámé",
+    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
     "name": "Termostatická hlavice",
     "idle": "Na cílové teplotě",
     "heating": "Topí",
@@ -3764,6 +3769,9 @@
     "glass_break_unifi": "Rozbití skla"
   },
   "air_quality": {
+    "unknown": "Neznámé",
+    "v_front": "Zepředu",
+    "v_side": "Z boku",
     "name": "Kvalita vzduchu",
     "good": "Dobrá",
     "moderate": "Střední",

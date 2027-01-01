@@ -2331,6 +2331,11 @@
     "battery": "Baterije"
   },
   "trv": {
+    "view": "Pogled",
+    "v_front": "Spreda",
+    "v_side": "Sa strane",
+    "unknown": "Nepoznato",
+    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
     "name": "Ventil radijatora",
     "idle": "Zadato dostignuto",
     "heating": "Grejanje",
@@ -2913,6 +2918,9 @@
     "glass_break_unifi": "Lom stakla"
   },
   "air_quality": {
+    "unknown": "Nepoznato",
+    "v_front": "Spreda",
+    "v_side": "Sa strane",
     "name": "Kvalitet vazduha",
     "good": "Dobar",
     "moderate": "Umeren",
