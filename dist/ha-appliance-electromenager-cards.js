@@ -194,7 +194,181 @@ const cfStyle = (c) => ({ filtre: "filtre", filter: "filtre", drip: "filtre", do
   eletta_explore: "eletta_explore", "eletta-explore": "eletta_explore", "eletta explore": "eletta_explore", eletta: "eletta_explore", delonghi_eletta_explore: "eletta_explore", ecam450: "eletta_explore" }[String(c?.style || "filtre").toLowerCase()] || "filtre");
 const SVG = {};
 
-SVG.ac_split = () => `
+/* Exact OEM front profiles. See docs/cards/daikin-mitsubishi-climate.md. */
+const CLIMATE_MODELS = Object.freeze({
+  "daikin_ftxm20qvma": {"label":"Daikin FTXM20QVMA","code":"FTXM20QVMA","profile":"cora","w":770,"h":285,"finish":"white","kind":"ac_split","route":"Cora; BRP072A42 or actual supported controller (exact 25QVMA confirmed)"},
+  "daikin_rxm20qvma": {"label":"Daikin RXM20QVMA","code":"RXM20QVMA","profile":"daikin_out","w":675,"h":550,"finish":"cream","kind":"heat_pump","route":"paired Cora climate only; no fan/compressor proof"},
+  "daikin_ftxm25qvma": {"label":"Daikin FTXM25QVMA","code":"FTXM25QVMA","profile":"cora","w":770,"h":285,"finish":"white","kind":"ac_split","route":"Cora; BRP072A42 or actual supported controller (exact 25QVMA confirmed)"},
+  "daikin_rxm25qvma": {"label":"Daikin RXM25QVMA","code":"RXM25QVMA","profile":"daikin_out","w":675,"h":550,"finish":"cream","kind":"heat_pump","route":"paired Cora climate only; no fan/compressor proof"},
+  "daikin_ftxm35qvma": {"label":"Daikin FTXM35QVMA","code":"FTXM35QVMA","profile":"cora","w":770,"h":285,"finish":"white","kind":"ac_split","route":"Cora; BRP072A42 or actual supported controller (exact 25QVMA confirmed)"},
+  "daikin_rxm35qvma": {"label":"Daikin RXM35QVMA","code":"RXM35QVMA","profile":"daikin_out","w":675,"h":550,"finish":"cream","kind":"heat_pump","route":"paired Cora climate only; no fan/compressor proof"},
+  "daikin_ftxm46qvma": {"label":"Daikin FTXM46QVMA","code":"FTXM46QVMA","profile":"cora","w":770,"h":285,"finish":"white","kind":"ac_split","route":"Cora; BRP072A42 or actual supported controller (exact 25QVMA confirmed)"},
+  "daikin_rxm46qvma": {"label":"Daikin RXM46QVMA","code":"RXM46QVMA","profile":"daikin_out","w":930,"h":695,"finish":"cream","kind":"heat_pump","route":"paired Cora climate only; no fan/compressor proof"},
+  "daikin_ftxm50qvma": {"label":"Daikin FTXM50QVMA","code":"FTXM50QVMA","profile":"cora","w":990,"h":295,"finish":"white","kind":"ac_split","route":"Cora; BRP072A42 or actual supported controller (exact 25QVMA confirmed)"},
+  "daikin_rxm50qvma": {"label":"Daikin RXM50QVMA","code":"RXM50QVMA","profile":"daikin_out","w":930,"h":695,"finish":"cream","kind":"heat_pump","route":"paired Cora climate only; no fan/compressor proof"},
+  "daikin_ftxm60qvma": {"label":"Daikin FTXM60QVMA","code":"FTXM60QVMA","profile":"cora","w":990,"h":295,"finish":"white","kind":"ac_split","route":"Cora; BRP072A42 or actual supported controller (exact 25QVMA confirmed)"},
+  "daikin_rxm60qvma": {"label":"Daikin RXM60QVMA","code":"RXM60QVMA","profile":"daikin_out","w":930,"h":695,"finish":"cream","kind":"heat_pump","route":"paired Cora climate only; no fan/compressor proof"},
+  "daikin_ftxm71qvma": {"label":"Daikin FTXM71QVMA","code":"FTXM71QVMA","profile":"cora","w":990,"h":295,"finish":"white","kind":"ac_split","route":"Cora; BRP072A42 or actual supported controller (exact 25QVMA confirmed)"},
+  "daikin_rxm71qvma": {"label":"Daikin RXM71QVMA","code":"RXM71QVMA","profile":"daikin_out","w":930,"h":695,"finish":"cream","kind":"heat_pump","route":"paired Cora climate only; no fan/compressor proof"},
+  "daikin_ftxm85pvma": {"label":"Daikin FTXM85PVMA","code":"FTXM85PVMA","profile":"cora_large","w":1200,"h":340,"finish":"white","kind":"ac_split","route":"Cora; BRP072A42 or actual supported controller (exact 25QVMA confirmed)"},
+  "daikin_rxm85pvma": {"label":"Daikin RXM85PVMA","code":"RXM85PVMA","profile":"daikin_out_tall","w":940,"h":990,"finish":"cream","kind":"heat_pump","route":"paired Cora climate only; no fan/compressor proof"},
+  "daikin_ftxm95pvma": {"label":"Daikin FTXM95PVMA","code":"FTXM95PVMA","profile":"cora_large","w":1200,"h":340,"finish":"white","kind":"ac_split","route":"Cora; BRP072A42 or actual supported controller (exact 25QVMA confirmed)"},
+  "daikin_rxm95pvma": {"label":"Daikin RXM95PVMA","code":"RXM95PVMA","profile":"daikin_out_tall","w":940,"h":990,"finish":"cream","kind":"heat_pump","route":"paired Cora climate only; no fan/compressor proof"},
+  "daikin_ftxm20yvma": {"label":"Daikin FTXM20YVMA","code":"FTXM20YVMA","profile":"alira_sensor","w":838,"h":299,"finish":"white","kind":"ac_split","route":"Alira X; actual supported controller; exact 20YVMA/60WVMA confirmed"},
+  "daikin_ftxm25yvma": {"label":"Daikin FTXM25YVMA","code":"FTXM25YVMA","profile":"alira_sensor","w":838,"h":299,"finish":"white","kind":"ac_split","route":"Alira X; actual supported controller; exact 20YVMA/60WVMA confirmed"},
+  "daikin_ftxm35yvma": {"label":"Daikin FTXM35YVMA","code":"FTXM35YVMA","profile":"alira_sensor","w":838,"h":299,"finish":"white","kind":"ac_split","route":"Alira X; actual supported controller; exact 20YVMA/60WVMA confirmed"},
+  "daikin_ftxm46wvma": {"label":"Daikin FTXM46WVMA","code":"FTXM46WVMA","profile":"alira_sensor","w":920,"h":299,"finish":"white","kind":"ac_split","route":"Alira X; actual supported controller; exact 20YVMA/60WVMA confirmed"},
+  "daikin_ftxm50wvma": {"label":"Daikin FTXM50WVMA","code":"FTXM50WVMA","profile":"alira","w":1100,"h":299,"finish":"white","kind":"ac_split","route":"Alira X; actual supported controller; exact 20YVMA/60WVMA confirmed"},
+  "daikin_ftxm60wvma": {"label":"Daikin FTXM60WVMA","code":"FTXM60WVMA","profile":"alira","w":1100,"h":299,"finish":"white","kind":"ac_split","route":"Alira X; actual supported controller; exact 20YVMA/60WVMA confirmed"},
+  "daikin_ftxm71wvma": {"label":"Daikin FTXM71WVMA","code":"FTXM71WVMA","profile":"alira","w":1100,"h":299,"finish":"white","kind":"ac_split","route":"Alira X; actual supported controller; exact 20YVMA/60WVMA confirmed"},
+  "daikin_fdyan50av1": {"label":"Daikin FDYAN50AV1","code":"FDYAN50AV1","profile":"ducted","w":1210,"h":300,"finish":"galvanised","kind":"ac_split","route":"AirBase/AirHub supported controller; concealed unit service front; zone mapped climate"},
+  "daikin_fdyan60av1": {"label":"Daikin FDYAN60AV1","code":"FDYAN60AV1","profile":"ducted","w":1210,"h":300,"finish":"galvanised","kind":"ac_split","route":"AirBase/AirHub supported controller; concealed unit service front; zone mapped climate"},
+  "daikin_fdyan71av1": {"label":"Daikin FDYAN71AV1","code":"FDYAN71AV1","profile":"ducted","w":1210,"h":300,"finish":"galvanised","kind":"ac_split","route":"AirBase/AirHub supported controller; concealed unit service front; zone mapped climate"},
+  "daikin_fdyan85av1": {"label":"Daikin FDYAN85AV1","code":"FDYAN85AV1","profile":"ducted","w":1210,"h":300,"finish":"galvanised","kind":"ac_split","route":"AirBase/AirHub supported controller; concealed unit service front; zone mapped climate"},
+  "daikin_fdyan100av1": {"label":"Daikin FDYAN100AV1","code":"FDYAN100AV1","profile":"ducted","w":1210,"h":300,"finish":"galvanised","kind":"ac_split","route":"AirBase/AirHub supported controller; concealed unit service front; zone mapped climate"},
+  "daikin_fdyan125av1": {"label":"Daikin FDYAN125AV1","code":"FDYAN125AV1","profile":"ducted","w":1520,"h":360,"finish":"galvanised","kind":"ac_split","route":"AirBase/AirHub supported controller; concealed unit service front; zone mapped climate"},
+  "daikin_fdyan140av1": {"label":"Daikin FDYAN140AV1","code":"FDYAN140AV1","profile":"ducted","w":1520,"h":360,"finish":"galvanised","kind":"ac_split","route":"AirBase/AirHub supported controller; concealed unit service front; zone mapped climate"},
+  "daikin_fdyan160av1": {"label":"Daikin FDYAN160AV1","code":"FDYAN160AV1","profile":"ducted","w":1520,"h":360,"finish":"galvanised","kind":"ac_split","route":"AirBase/AirHub supported controller; concealed unit service front; zone mapped climate"},
+  "mitsubishi_msz_ln18vg2r": {"label":"Mitsubishi Electric MSZ-LN18VG2R","code":"MSZ-LN18VG2R","profile":"ln","w":890,"h":307,"finish":"ruby_red","kind":"ac_split","route":"MELCloud-compatible built-in Wi-Fi; match actual climate entity"},
+  "mitsubishi_msz_ln18vg2b": {"label":"Mitsubishi Electric MSZ-LN18VG2B","code":"MSZ-LN18VG2B","profile":"ln","w":890,"h":307,"finish":"onyx_black","kind":"ac_split","route":"MELCloud-compatible built-in Wi-Fi; match actual climate entity"},
+  "mitsubishi_msz_ln18vg2v": {"label":"Mitsubishi Electric MSZ-LN18VG2V","code":"MSZ-LN18VG2V","profile":"ln","w":890,"h":307,"finish":"pearl_white","kind":"ac_split","route":"MELCloud-compatible built-in Wi-Fi; match actual climate entity"},
+  "mitsubishi_msz_ln18vg2w": {"label":"Mitsubishi Electric MSZ-LN18VG2W","code":"MSZ-LN18VG2W","profile":"ln","w":890,"h":307,"finish":"natural_white","kind":"ac_split","route":"MELCloud-compatible built-in Wi-Fi; match actual climate entity"},
+  "mitsubishi_msz_ln25vg2r": {"label":"Mitsubishi Electric MSZ-LN25VG2R","code":"MSZ-LN25VG2R","profile":"ln","w":890,"h":307,"finish":"ruby_red","kind":"ac_split","route":"MELCloud-compatible built-in Wi-Fi; match actual climate entity"},
+  "mitsubishi_msz_ln25vg2b": {"label":"Mitsubishi Electric MSZ-LN25VG2B","code":"MSZ-LN25VG2B","profile":"ln","w":890,"h":307,"finish":"onyx_black","kind":"ac_split","route":"MELCloud-compatible built-in Wi-Fi; match actual climate entity"},
+  "mitsubishi_msz_ln25vg2v": {"label":"Mitsubishi Electric MSZ-LN25VG2V","code":"MSZ-LN25VG2V","profile":"ln","w":890,"h":307,"finish":"pearl_white","kind":"ac_split","route":"MELCloud-compatible built-in Wi-Fi; match actual climate entity"},
+  "mitsubishi_msz_ln25vg2w": {"label":"Mitsubishi Electric MSZ-LN25VG2W","code":"MSZ-LN25VG2W","profile":"ln","w":890,"h":307,"finish":"natural_white","kind":"ac_split","route":"MELCloud-compatible built-in Wi-Fi; match actual climate entity"},
+  "mitsubishi_msz_ln35vg2r": {"label":"Mitsubishi Electric MSZ-LN35VG2R","code":"MSZ-LN35VG2R","profile":"ln","w":890,"h":307,"finish":"ruby_red","kind":"ac_split","route":"MELCloud-compatible built-in Wi-Fi; match actual climate entity"},
+  "mitsubishi_msz_ln35vg2b": {"label":"Mitsubishi Electric MSZ-LN35VG2B","code":"MSZ-LN35VG2B","profile":"ln","w":890,"h":307,"finish":"onyx_black","kind":"ac_split","route":"MELCloud-compatible built-in Wi-Fi; match actual climate entity"},
+  "mitsubishi_msz_ln35vg2v": {"label":"Mitsubishi Electric MSZ-LN35VG2V","code":"MSZ-LN35VG2V","profile":"ln","w":890,"h":307,"finish":"pearl_white","kind":"ac_split","route":"MELCloud-compatible built-in Wi-Fi; match actual climate entity"},
+  "mitsubishi_msz_ln35vg2w": {"label":"Mitsubishi Electric MSZ-LN35VG2W","code":"MSZ-LN35VG2W","profile":"ln","w":890,"h":307,"finish":"natural_white","kind":"ac_split","route":"MELCloud-compatible built-in Wi-Fi; match actual climate entity"},
+  "mitsubishi_msz_ln50vg2r": {"label":"Mitsubishi Electric MSZ-LN50VG2R","code":"MSZ-LN50VG2R","profile":"ln","w":890,"h":307,"finish":"ruby_red","kind":"ac_split","route":"MELCloud-compatible built-in Wi-Fi; match actual climate entity"},
+  "mitsubishi_msz_ln50vg2b": {"label":"Mitsubishi Electric MSZ-LN50VG2B","code":"MSZ-LN50VG2B","profile":"ln","w":890,"h":307,"finish":"onyx_black","kind":"ac_split","route":"MELCloud-compatible built-in Wi-Fi; match actual climate entity"},
+  "mitsubishi_msz_ln50vg2v": {"label":"Mitsubishi Electric MSZ-LN50VG2V","code":"MSZ-LN50VG2V","profile":"ln","w":890,"h":307,"finish":"pearl_white","kind":"ac_split","route":"MELCloud-compatible built-in Wi-Fi; match actual climate entity"},
+  "mitsubishi_msz_ln50vg2w": {"label":"Mitsubishi Electric MSZ-LN50VG2W","code":"MSZ-LN50VG2W","profile":"ln","w":890,"h":307,"finish":"natural_white","kind":"ac_split","route":"MELCloud-compatible built-in Wi-Fi; match actual climate entity"},
+  "mitsubishi_msz_ln60vg2r": {"label":"Mitsubishi Electric MSZ-LN60VG2R","code":"MSZ-LN60VG2R","profile":"ln","w":890,"h":307,"finish":"ruby_red","kind":"ac_split","route":"MELCloud-compatible built-in Wi-Fi; match actual climate entity"},
+  "mitsubishi_msz_ln60vg2b": {"label":"Mitsubishi Electric MSZ-LN60VG2B","code":"MSZ-LN60VG2B","profile":"ln","w":890,"h":307,"finish":"onyx_black","kind":"ac_split","route":"MELCloud-compatible built-in Wi-Fi; match actual climate entity"},
+  "mitsubishi_msz_ln60vg2v": {"label":"Mitsubishi Electric MSZ-LN60VG2V","code":"MSZ-LN60VG2V","profile":"ln","w":890,"h":307,"finish":"pearl_white","kind":"ac_split","route":"MELCloud-compatible built-in Wi-Fi; match actual climate entity"},
+  "mitsubishi_msz_ln60vg2w": {"label":"Mitsubishi Electric MSZ-LN60VG2W","code":"MSZ-LN60VG2W","profile":"ln","w":890,"h":307,"finish":"natural_white","kind":"ac_split","route":"MELCloud-compatible built-in Wi-Fi; match actual climate entity"},
+  "mitsubishi_msz_ef18vgkb": {"label":"Mitsubishi Electric MSZ-EF18VGKB","code":"MSZ-EF18VGKB","profile":"ef","w":885,"h":299,"finish":"black","kind":"ac_split","route":"MELCloud-compatible built-in Wi-Fi"},
+  "mitsubishi_msz_ef18vgks": {"label":"Mitsubishi Electric MSZ-EF18VGKS","code":"MSZ-EF18VGKS","profile":"ef","w":885,"h":299,"finish":"silver","kind":"ac_split","route":"MELCloud-compatible built-in Wi-Fi"},
+  "mitsubishi_msz_ef18vgkw": {"label":"Mitsubishi Electric MSZ-EF18VGKW","code":"MSZ-EF18VGKW","profile":"ef","w":885,"h":299,"finish":"white","kind":"ac_split","route":"MELCloud-compatible built-in Wi-Fi"},
+  "mitsubishi_msz_ef22vgkb": {"label":"Mitsubishi Electric MSZ-EF22VGKB","code":"MSZ-EF22VGKB","profile":"ef","w":885,"h":299,"finish":"black","kind":"ac_split","route":"MELCloud-compatible built-in Wi-Fi"},
+  "mitsubishi_msz_ef22vgks": {"label":"Mitsubishi Electric MSZ-EF22VGKS","code":"MSZ-EF22VGKS","profile":"ef","w":885,"h":299,"finish":"silver","kind":"ac_split","route":"MELCloud-compatible built-in Wi-Fi"},
+  "mitsubishi_msz_ef22vgkw": {"label":"Mitsubishi Electric MSZ-EF22VGKW","code":"MSZ-EF22VGKW","profile":"ef","w":885,"h":299,"finish":"white","kind":"ac_split","route":"MELCloud-compatible built-in Wi-Fi"},
+  "mitsubishi_msz_ef25vgkb": {"label":"Mitsubishi Electric MSZ-EF25VGKB","code":"MSZ-EF25VGKB","profile":"ef","w":885,"h":299,"finish":"black","kind":"ac_split","route":"MELCloud-compatible built-in Wi-Fi"},
+  "mitsubishi_msz_ef25vgks": {"label":"Mitsubishi Electric MSZ-EF25VGKS","code":"MSZ-EF25VGKS","profile":"ef","w":885,"h":299,"finish":"silver","kind":"ac_split","route":"MELCloud-compatible built-in Wi-Fi"},
+  "mitsubishi_msz_ef25vgkw": {"label":"Mitsubishi Electric MSZ-EF25VGKW","code":"MSZ-EF25VGKW","profile":"ef","w":885,"h":299,"finish":"white","kind":"ac_split","route":"MELCloud-compatible built-in Wi-Fi"},
+  "mitsubishi_msz_ef35vgkb": {"label":"Mitsubishi Electric MSZ-EF35VGKB","code":"MSZ-EF35VGKB","profile":"ef","w":885,"h":299,"finish":"black","kind":"ac_split","route":"MELCloud-compatible built-in Wi-Fi"},
+  "mitsubishi_msz_ef35vgks": {"label":"Mitsubishi Electric MSZ-EF35VGKS","code":"MSZ-EF35VGKS","profile":"ef","w":885,"h":299,"finish":"silver","kind":"ac_split","route":"MELCloud-compatible built-in Wi-Fi"},
+  "mitsubishi_msz_ef35vgkw": {"label":"Mitsubishi Electric MSZ-EF35VGKW","code":"MSZ-EF35VGKW","profile":"ef","w":885,"h":299,"finish":"white","kind":"ac_split","route":"MELCloud-compatible built-in Wi-Fi"},
+  "mitsubishi_msz_ef50vgkb": {"label":"Mitsubishi Electric MSZ-EF50VGKB","code":"MSZ-EF50VGKB","profile":"ef","w":885,"h":299,"finish":"black","kind":"ac_split","route":"MELCloud-compatible built-in Wi-Fi"},
+  "mitsubishi_msz_ef50vgks": {"label":"Mitsubishi Electric MSZ-EF50VGKS","code":"MSZ-EF50VGKS","profile":"ef","w":885,"h":299,"finish":"silver","kind":"ac_split","route":"MELCloud-compatible built-in Wi-Fi"},
+  "mitsubishi_msz_ef50vgkw": {"label":"Mitsubishi Electric MSZ-EF50VGKW","code":"MSZ-EF50VGKW","profile":"ef","w":885,"h":299,"finish":"white","kind":"ac_split","route":"MELCloud-compatible built-in Wi-Fi"},
+  "mitsubishi_msz_ay15vgk": {"label":"Mitsubishi Electric MSZ-AY15VGK","code":"MSZ-AY15VGK","profile":"ay_small","w":760,"h":250,"finish":"white","kind":"ac_split","route":"MELCloud-compatible built-in Wi-Fi"},
+  "mitsubishi_msz_ay20vgk": {"label":"Mitsubishi Electric MSZ-AY20VGK","code":"MSZ-AY20VGK","profile":"ay_small","w":760,"h":250,"finish":"white","kind":"ac_split","route":"MELCloud-compatible built-in Wi-Fi"},
+  "mitsubishi_msz_ay25vgk": {"label":"Mitsubishi Electric MSZ-AY25VGK","code":"MSZ-AY25VGK","profile":"ay","w":798,"h":299,"finish":"white","kind":"ac_split","route":"MELCloud-compatible built-in Wi-Fi"},
+  "mitsubishi_msz_ay35vgk": {"label":"Mitsubishi Electric MSZ-AY35VGK","code":"MSZ-AY35VGK","profile":"ay","w":798,"h":299,"finish":"white","kind":"ac_split","route":"MELCloud-compatible built-in Wi-Fi"},
+  "mitsubishi_msz_ay42vgk": {"label":"Mitsubishi Electric MSZ-AY42VGK","code":"MSZ-AY42VGK","profile":"ay","w":798,"h":299,"finish":"white","kind":"ac_split","route":"MELCloud-compatible built-in Wi-Fi"},
+  "mitsubishi_msz_ay50vgk": {"label":"Mitsubishi Electric MSZ-AY50VGK","code":"MSZ-AY50VGK","profile":"ay","w":798,"h":299,"finish":"white","kind":"ac_split","route":"MELCloud-compatible built-in Wi-Fi"},
+  "mitsubishi_msz_ap60vgk": {"label":"Mitsubishi Electric MSZ-AP60VGK","code":"MSZ-AP60VGK","profile":"ap","w":1100,"h":325,"finish":"white","kind":"ac_split","route":"MELCloud-compatible built-in Wi-Fi"},
+  "mitsubishi_msz_ap71vgk": {"label":"Mitsubishi Electric MSZ-AP71VGK","code":"MSZ-AP71VGK","profile":"ap","w":1100,"h":325,"finish":"white","kind":"ac_split","route":"MELCloud-compatible built-in Wi-Fi"},
+  "mitsubishi_msz_hr25vf": {"label":"Mitsubishi Electric MSZ-HR25VF","code":"MSZ-HR25VF","profile":"hr","w":838,"h":280,"finish":"white","kind":"ac_split","route":"optional compatible MELCloud Wi-Fi module"},
+  "mitsubishi_msz_hr35vf": {"label":"Mitsubishi Electric MSZ-HR35VF","code":"MSZ-HR35VF","profile":"hr","w":838,"h":280,"finish":"white","kind":"ac_split","route":"optional compatible MELCloud Wi-Fi module"},
+  "mitsubishi_msz_hr50vf": {"label":"Mitsubishi Electric MSZ-HR50VF","code":"MSZ-HR50VF","profile":"hr","w":838,"h":280,"finish":"white","kind":"ac_split","route":"optional compatible MELCloud Wi-Fi module"},
+  "mitsubishi_msz_hr60vf": {"label":"Mitsubishi Electric MSZ-HR60VF","code":"MSZ-HR60VF","profile":"hr","w":923,"h":305,"finish":"white","kind":"ac_split","route":"optional compatible MELCloud Wi-Fi module"},
+  "mitsubishi_msz_hr71vf": {"label":"Mitsubishi Electric MSZ-HR71VF","code":"MSZ-HR71VF","profile":"hr","w":923,"h":305,"finish":"white","kind":"ac_split","route":"optional compatible MELCloud Wi-Fi module"},
+  "mitsubishi_msz_rz25vu": {"label":"Mitsubishi Electric MSZ-RZ25VU","code":"MSZ-RZ25VU","profile":"rz","w":998,"h":305,"finish":"white","kind":"ac_split","route":"MELCloud-compatible built-in Wi-Fi"},
+  "mitsubishi_msz_rz35vu": {"label":"Mitsubishi Electric MSZ-RZ35VU","code":"MSZ-RZ35VU","profile":"rz","w":998,"h":305,"finish":"white","kind":"ac_split","route":"MELCloud-compatible built-in Wi-Fi"},
+  "mitsubishi_mlz_kp25vf": {"label":"Mitsubishi Electric MLZ-KP25VF","code":"MLZ-KP25VF","profile":"cassette_1","w":1200,"h":424,"finish":"natural_white","kind":"ac_split","route":"optional MAC-567IF-E MELCloud adapter; user-facing underside"},
+  "mitsubishi_mlz_kp35vf": {"label":"Mitsubishi Electric MLZ-KP35VF","code":"MLZ-KP35VF","profile":"cassette_1","w":1200,"h":424,"finish":"natural_white","kind":"ac_split","route":"optional MAC-567IF-E MELCloud adapter; user-facing underside"},
+  "mitsubishi_mlz_kp50vf": {"label":"Mitsubishi Electric MLZ-KP50VF","code":"MLZ-KP50VF","profile":"cassette_1","w":1200,"h":424,"finish":"natural_white","kind":"ac_split","route":"optional MAC-567IF-E MELCloud adapter; user-facing underside"},
+  "mitsubishi_slz_m15fa": {"label":"Mitsubishi Electric SLZ-M15FA","code":"SLZ-M15FA","profile":"cassette_4","w":625,"h":625,"finish":"white","kind":"ac_split","route":"optional compatible MELCloud Wi-Fi; SLP-2FALM panel; user-facing underside"},
+  "mitsubishi_slz_m25fa": {"label":"Mitsubishi Electric SLZ-M25FA","code":"SLZ-M25FA","profile":"cassette_4","w":625,"h":625,"finish":"white","kind":"ac_split","route":"optional compatible MELCloud Wi-Fi; SLP-2FALM panel; user-facing underside"},
+  "mitsubishi_slz_m35fa": {"label":"Mitsubishi Electric SLZ-M35FA","code":"SLZ-M35FA","profile":"cassette_4","w":625,"h":625,"finish":"white","kind":"ac_split","route":"optional compatible MELCloud Wi-Fi; SLP-2FALM panel; user-facing underside"},
+  "mitsubishi_slz_m50fa": {"label":"Mitsubishi Electric SLZ-M50FA","code":"SLZ-M50FA","profile":"cassette_4","w":625,"h":625,"finish":"white","kind":"ac_split","route":"optional compatible MELCloud Wi-Fi; SLP-2FALM panel; user-facing underside"},
+  "mitsubishi_slz_m60fa": {"label":"Mitsubishi Electric SLZ-M60FA","code":"SLZ-M60FA","profile":"cassette_4","w":625,"h":625,"finish":"white","kind":"ac_split","route":"optional compatible MELCloud Wi-Fi; SLP-2FALM panel; user-facing underside"},
+  "mitsubishi_puz_wm85vaa": {"label":"Mitsubishi Electric PUZ-WM85VAA","code":"PUZ-WM85VAA","profile":"ecodan","w":1050,"h":1020,"finish":"white","kind":"heat_pump","route":"MELCloud enabled Ecodan system/zone climate; read system mode only, not compressor or fan"}
+});
+// Model key identifies the marketed finish; case-insensitive exact OEM codes are explicit aliases.
+const CLIMATE_CODES=Object.fromEntries(Object.entries(CLIMATE_MODELS).map(([key,m])=>[m.code.toLowerCase(),key]));
+const climateModelOf = (kind,c) => {
+  if(kind!=="ac_split"&&kind!=="heat_pump")return null;
+  const raw=String(c?.model||'').trim().toLowerCase();
+  if(!raw)return null;
+  const key=raw==='puz-wm85vaa-bs'?'mitsubishi_puz_wm85vaa':Object.hasOwn(CLIMATE_MODELS,raw)?raw:(Object.hasOwn(CLIMATE_CODES,raw)?CLIMATE_CODES[raw]:null);
+  const m=key&&CLIMATE_MODELS[key];return m?.kind===kind?m:null;
+};
+const climateModelsFor = kind => Object.entries(CLIMATE_MODELS).filter(([,m])=>m.kind===kind).map(([value,m])=>({value,label:m.label+' ('+m.finish.replaceAll('_',' ')+')'}));
+// App status cue reflects reported climate action or selected mode. No guessed mechanical state, season, fan, wattage or physical LCD.
+const climateModelState = (kind,c,main) => {
+  if(!climateModelOf(kind,c))return null;
+  const raw=typeof main?.entity_id==='string'&&main.entity_id.startsWith('climate.')?String(main.state||'').toLowerCase():'';
+  const modes=['off','heat','cool','heat_cool','auto','dry','fan_only'];
+  if(!modes.includes(raw))return {status:'unavailable',acMode:null,dmUnknown:raw==='unknown'};
+  if(raw==='off')return {status:'off',acMode:null,dmUnknown:false};
+  const reported=String(main.attributes?.hvac_action||'').toLowerCase();
+  const status={off:'off',cooling:'cooling',heating:'heating',preheating:'preheating',drying:'ac_dry',fan:'ac_fan',idle:'idle',defrosting:'defrost'}[reported]||'on';
+  return {status,acMode:raw,dmUnknown:false};
+};
+const climateMeasured = (m,c,S) => {
+  for(const [value,field] of [["tempVal","temperature"],["targetVal","target_temperature"],["humidity","humidity"]]){
+    const selected=c[field]&&S(c[field]),v=m[value];
+    if((c[field]&&(!selected||["unknown","unavailable","none",""].includes(String(selected.state||"").toLowerCase())))||(!c[field]&&m.status==="unavailable")||v==null||typeof v==="boolean"||String(v).trim()===""||!Number.isFinite(Number(v))||(field==="humidity"&&(Number(v)<0||Number(v)>100)))m[value]=null;
+    else m[value]=Number(v);
+  }
+};
+const climateArt = m => {
+  const palettes={white:['#f5f7f8','#d6dadd','#bac0c6'],natural_white:['#f0f0eb','#dcded9','#c0c4c1'],pearl_white:['#f5f7fc','#ccd5e0','#abb6c5'],ruby_red:['#a3262b','#660b14','#34080c'],onyx_black:['#25252c','#101116','#09090b'],black:['#34363a','#111317','#0f1013'],silver:['#b4b8bd','#868e97','#6c747e'],cream:['#f3f1e7','#cbc8bd','#aaa99f'],galvanised:['#c8cdd0','#90999f','#747e85']};
+  const [top,bottom,edge]=palettes[m.finish],dark=['ruby_red','onyx_black','black'].includes(m.finish),out=m.kind==='heat_pump',cass=m.profile.startsWith('cassette'),duct=m.profile==='ducted';
+  const w=Math.min(106,100*m.w/m.h),h=w*m.h/m.w,x=(120-w)/2,y=61-h/2,rr=(v)=>Math.round(v*100)/100, n=(v)=>rr(v), box=(a,b,c,d,r,f,s='none')=>'<rect x="'+n(a)+'" y="'+n(b)+'" width="'+n(c)+'" height="'+n(d)+'" rx="'+r+'" fill="'+f+'" stroke="'+s+'" stroke-width=".38"/>';
+  let art='';
+  const bx=x+w*.045,by=y+h*.08,bw=w*.91,bh=h*.84,body='url(#ID-dmcase)',line=dark?'#08090b':'#929da6',logo=dark?'#b8bbc0':'#737b80';
+  const brand=(a,b,t,sz=2.5)=>'<text x="'+n(a)+'" y="'+n(b)+'" font-size="'+sz+'" text-anchor="middle" fill="'+logo+'">'+t+'</text>';
+  const grills=(a,b,c,d,count)=>Array.from({length:count},(_,i)=>'<path d="M'+n(a)+' '+n(b+d*(i+1)/(count+1))+'h'+n(c)+'" stroke="#767f85" stroke-width=".35"/>').join('');
+  if(out){
+    const ec=m.profile==='ecodan',fx=x+w*(ec?.38:.40),fy=y+h*.51,rad=Math.min(w*(ec?.32:.32),h*.40);
+    art+=box(x,y,w,h,1.5,body,edge)+box(x+w*.025,y+h*.025,w*.95,h*.035,.8,top);
+    if(ec)art+=box(x+w*.055,y+h*.05,w*.63,h*.9,.5,'#252a2e',edge);
+    else art+=box(x+w*.045,y+h*.08,w*.68,h*.84,1,'#a8adb0',edge);
+    art+='<circle cx="'+n(fx)+'" cy="'+n(fy)+'" r="'+n(rad)+'" fill="#252b30" stroke="#8c9499" stroke-width="1"/><circle cx="'+n(fx)+'" cy="'+n(fy)+'" r="'+n(rad*.22)+'" fill="#5b6267"/>';
+    // Static visible fan behind grille. Never animate it from a zone or indoor climate report.
+    art+=Array.from({length:5},(_,i)=>'<path d="M'+n(fx)+' '+n(fy)+'q'+n(rad*.8)+' '+n(-rad*.88)+' '+n(rad*.9)+' '+n(-rad*.29)+'q'+n(-rad*.2)+' '+n(rad*.4)+' '+n(-rad*.9)+' '+n(rad*.29)+'" fill="#4b5358" transform="rotate('+72*i+' '+n(fx)+' '+n(fy)+')"/>').join('');
+    art+=grills(x+w*.07,y+h*.08,w*.63,h*.84,24)+Array.from({length:17},(_,i)=>'<path d="M'+n(x+w*.07+w*.63*(i+1)/18)+' '+n(y+h*.08)+'v'+n(h*.84)+'" stroke="#8a9399" stroke-width=".33"/>').join('');
+    art+=box(x+w*.73,y+h*.07,w*.24,h*.87,1,body,edge)+brand(x+w*.85,y+h*.20,ec?'ecodan':'DAIKIN',ec?3.3:2.6);
+    art+=box(x+w*.12,y+h,w*.11,2,.3,'#777f84')+box(x+w*.77,y+h,w*.11,2,.3,'#777f84');
+  }else if(duct){
+    // Concealed casing service face, not an installed room grille or fake display.
+    art+=box(x,y,w,h,1.3,body,edge)+box(x+w*.04,y+h*.105,w*.80,h*.73,.6,'#30373b',line);
+    art+=grills(x+w*.065,y+h*.14,w*.75,h*.66,10)+box(x+w*.87,y+h*.075,w*.09,h*.82,.5,'#b2b9bd',edge)+brand(x+w*.91,y+h*.58,'DAIKIN',2.2);
+  }else if(cass){
+    art+=box(x,y,w,h,2,body,edge);
+    const four=m.profile==='cassette_4',a=x+w*.11,b=y+h*.12,c=w*.78,d=h*.76;
+    if(four){art+=box(x+w*.20,y+h*.20,w*.60,h*.60,2,'#cfd6d9',line)+grills(x+w*.23,y+h*.23,w*.54,h*.54,18);art+=box(a,y+h*.08,c,h*.075,.6,'#69767e')+box(a,y+h*.845,c,h*.075,.6,'#69767e')+box(x+w*.08,b,w*.075,d,.6,'#69767e')+box(x+w*.845,b,w*.075,d,.6,'#69767e');}
+    else {art+=box(a,y+h*.14,c,h*.30,1,'#c8cfd2',line)+grills(a+1,y+h*.16,c-2,h*.25,7)+box(a,y+h*.54,c,h*.24,1,'#858f93',line)+box(a+2,y+h*.58,c-4,h*.15,.6,top);}
+    art+=brand(x+w*.87,y+h*.91,'M',2);
+  }else{
+    const p=m.profile,ln=p==='ln',ef=p==='ef',cora=p.startsWith('cora'),ali=p.startsWith('alira'),ap=p==='ap',hr=p==='hr',rz=p==='rz';
+    art+=box(x,y,w,h,ln||ef?1.2:2.7,body,edge);
+    const slotY=y+h*(ln?.49:ap?.60:ef?.81:.80),slotH=h*(ln?.06:ap?.055:ef?.06:.08);
+    if(ln){art+=box(x+w*.014,y+h*.035,w*.97,h*.43,1,top,edge)+box(x+w*.014,y+h*.55,w*.97,h*.41,1,body,edge);}
+    else if(ef){art+=box(x+w*.02,y+h*.04,w*.96,h*.75,.5,body,edge);if(dark)art+='<path d="M'+n(x+w*.66)+' '+n(y+h*.04)+'h'+n(w*.32)+'v'+n(h*.75)+'h-'+n(w*.48)+'z" fill="#fff" opacity=".09"/>';}
+    else if(ap||hr)art+=box(x+w*.06,y+h*(ap?.60:.71),w*.88,.55,.2,'#9da6ab');
+    else if(ali)art+=box(x+w*.04,y+h*.07,w*.92,h*.65,1.2,top);
+    else if(cora)art+='<path d="M'+n(x+w*.035)+' '+n(y+h*.69)+'Q'+n(x+w*.5)+' '+n(y+h*.79)+' '+n(x+w*.965)+' '+n(y+h*.69)+'" fill="none" stroke="#b8c0c7" stroke-width=".7"/>';
+    art+=box(x+w*.062,slotY,w*(ali?.73:ln?.88:.78),slotH,.35,line)+box(x+w*.069,slotY+slotH*.56,w*(ali?.716:ln?.866:.766),h*.05,.3,top);
+    if(ali||cora){art+=brand(x+w*.125,y+h*.69,'DAIKIN',2.6);if(p==='alira_sensor')art+='<circle cx="'+n(x+w*.86)+'" cy="'+n(y+h*.86)+'" r="'+n(h*.031)+'" fill="#bac4ca" stroke="#78858d" stroke-width=".25"/>';art+=box(x+w*.82,y+h*.91,w*.10,.8,.3,'#8a969e');}
+    else{art+=brand(ln?x+w*.07:ef||hr?x+w*.50:x+w*.89,y+h*(ln?.91:ef?.76:hr?.69:.91),'M',2.5);if(ln||rz)art+=box(x+w*.83,y+h*.95,w*.045,h*.07,.4,'#747f86');}
+  }
+  // Separate application cue. Nothing here purports to be a physical LED or screen.
+  const cueY=Math.min(127,y+h+15),labelY=Math.min(137,cueY+7);
+  const flow=out?'':'<g class="dm-flow" aria-hidden="true">'+[-18,0,18].map(dx=>'<path d="M'+(60+dx)+' '+n(y+h+2)+'q-2 3 0 6t0 5"/>').join('')+'</g>';
+  return '<defs><linearGradient id="ID-dmcase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+top+'"/><stop offset=".72" stop-color="'+top+'"/><stop offset="1" stop-color="'+bottom+'"/></linearGradient></defs>'+
+    '<g class="dm-art" data-view="front" data-model="'+m.code+'" data-finish="'+m.finish+'" data-profile="'+m.profile+'"><title>'+m.label+' — '+m.finish+'</title>'+art+flow+
+    '<g class="dm-cue" aria-hidden="true" transform="translate(60 '+n(cueY)+')"><rect class="dm-track" x="-27" y="-1.8" width="54" height="3.6" rx="1.8"/><rect class="dm-pulse" x="-26" y="-1.05" width="12" height="2.1" rx="1.05"/></g>'+
+    '<text x="60" y="'+n(labelY)+'" text-anchor="middle" font-size="5.1" fill="var(--secondary-text-color)" class="dm-label">'+m.code+'</text></g>';
+};
+
+SVG.ac_split = (c) => climateModelOf("ac_split",c) ? climateArt(climateModelOf("ac_split",c)) : `
 <defs>${DEFS}
 <radialGradient id="ID-acheat" cx=".5" cy=".3" r=".6"><stop offset="0" stop-color="#ff9a4a" stop-opacity=".45"/><stop offset=".6" stop-color="#ff7a2e" stop-opacity=".15"/><stop offset="1" stop-color="#ff7a2e" stop-opacity="0"/></radialGradient>
 <linearGradient id="ID-split" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#eef1f4"/><stop offset="1" stop-color="#cfd5db"/></linearGradient></defs>
@@ -1880,7 +2054,7 @@ SVG.generic = (c = {}) => {
   return `<ellipse cx="60" cy="128" rx="34" ry="4" fill="#000" opacity=".18"/>${ringG(true)}${art}${ringG(false)}`;
 };
 
-SVG.heat_pump = () => `
+SVG.heat_pump = (c) => climateModelOf("heat_pump",c) ? climateArt(climateModelOf("heat_pump",c)) : `
 <defs>${DEFS}
 <linearGradient id="ID-hp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#cfd5db"/></linearGradient>
 <radialGradient id="ID-grill" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#3a4048"/><stop offset="1" stop-color="#1c2025"/></radialGradient></defs>
@@ -8837,7 +9011,7 @@ ApplianceCardBase.prototype._compute = function () {
   const lgAir = lgAirOf(kind, c); // LG air conditioner drawing (lg-air.js)
   const lgTv = lgTvOf(kind, c); // LG television drawing (lg-tv.js)
   const lgCare = lgCareOf(kind, c); // LG air purifier, dehumidifier, stick vacuum (lg-care.js)
-  if (!usable && !(kind === "printer_3d" && main && String(main.state).toLowerCase() === "unknown" && egState(hass, c, m.progress))) { m.status = "unavailable"; if (kind === "printer_3d") p3Extra(hass, c, m); if (lgPic || lgKit || (kind === "ceiling_fan" && lgLaundry(c, LG_CARE[kind]))) { const st = main || hass.states[mainIds[0]]; m.sy = st && String(st.state).toLowerCase() === "unknown" ? "unknown" : "nolink"; if (m.sy === "unknown") m.wmText = tr(hass, "unknown"); } if (lgAir) this._lgAir(m, S); if (lgTv) this._lgTv(m); if (lgCare) this._lgCare(m, S); return m; }
+  if (!usable && !(kind === "printer_3d" && main && String(main.state).toLowerCase() === "unknown" && egState(hass, c, m.progress))) { m.status = "unavailable"; const dm=climateModelState(kind,c,main); if(dm){Object.assign(m,dm);climateMeasured(m,c,S);} if (kind === "printer_3d") p3Extra(hass, c, m); if (lgPic || lgKit || (kind === "ceiling_fan" && lgLaundry(c, LG_CARE[kind]))) { const st = main || hass.states[mainIds[0]]; m.sy = st && String(st.state).toLowerCase() === "unknown" ? "unknown" : "nolink"; if (m.sy === "unknown") m.wmText = tr(hass, "unknown"); } if (lgAir) this._lgAir(m, S); if (lgTv) this._lgTv(m); if (lgCare) this._lgCare(m, S); return m; }
   let base = null;
   const lgA = lgPic && main && main.attributes ? main.attributes : {}, lgRun = typeof lgA.run_state === "string";
   const word = !main ? "" : !lgPic ? String(main.state).toLowerCase()
@@ -9112,6 +9286,10 @@ ApplianceCardBase.prototype._compute = function () {
     if (sw && String(sw.state).toLowerCase() === "off") m.status = "off";
     m.acMode = mode && mode !== "off" ? mode : null;
     m.accent = m.status === "heating" ? "heat" : "cold";
+    const namedClimate=climateModelState(kind,c,main);
+    if(namedClimate){Object.assign(m,namedClimate);m.accent=m.status==="heating"?"heat":"cold";
+      climateMeasured(m,c,S);
+    }
   } else if (kind === "fan" || kind === "ceiling_fan") {
     const isFan = main && domainOf(c.entity) === "fan", fs = isFan ? String(main.state).toLowerCase() : "";
     let lvl = 0, st = null;
@@ -10335,7 +10513,7 @@ ApplianceCardBase.prototype._render = function (m) {
   const hideWouldApply = this._applyHide(active || !!(m.oven2 && m.oven2.on), m.alerts.length > 0 || unload || (!!m.bk && ["paused", "bk_out", "bk_wait", "ready"].includes(m.status)));
   this._fit(active);
   // imprimantes 3D dessinées avec le repère « ? » : « unknown » (état annoncé par l'intégration) se distingue de « unavailable »
-  const unknown = kind === "printer_3d" && m.status === "unavailable" && !!m.main && String(m.main.state).toLowerCase() === "unknown" && !!this.shadowRoot.querySelector(".pd-unk");
+  const unknown = m.dmUnknown || kind === "printer_3d" && m.status === "unavailable" && !!m.main && String(m.main.state).toLowerCase() === "unknown" && !!this.shadowRoot.querySelector(".pd-unk");
   // LG drawings of the washer: no sensor says whether laundry is in the drum, so it is worked out from the cycle and from unload_entity
   const lgPic = ["washer", "washer_dryer", "dryer"].includes(kind) && /^lg/i.test(String(c.model || ""));
   const drumEmpty = (kind === "washer" || lgPic) && !unload && (["off", "idle", "standby", "unavailable"].includes(m.status) || /wm-frost/.test(m.wmCls)) && !/^paus/i.test(m.main ? m.main.state : "") && !WD_STOPPED.includes(String(m.main ? m.main.state : "").toLowerCase());
@@ -10690,7 +10868,7 @@ ApplianceCardBase.prototype._render = function (m) {
   if (ufText) statusTxt = ufText;
   if (kind === "kettle" && (m.kettleLifted || m.kettleForeign)) statusTxt = stateText(hass, m.main);
   if (m.stageText) statusTxt = m.stageText; // Elegoo: what it is doing, in the words of the integration
-  if (unknown) statusTxt = tr(hass, "ams_unknown");
+  if (unknown) statusTxt = tr(hass, m.dmUnknown?"unknown":"ams_unknown");
   if (m.xbMedia === "paused" || (m.xbMedia && m.status === "screen_on")) statusTxt = tr(hass, m.xbMedia);
   if (m.wm || m.wmText) statusTxt = m.wm && m.wm.txt ? tr(hass, m.wm.txt) : m.wmText || stateText(hass, m.main); // LG ThinQ washer
   if (m.kitExtra) statusTxt += ` · ${m.kitExtra}`;
@@ -10706,6 +10884,7 @@ ApplianceCardBase.prototype._render = function (m) {
   if (unload) statusTxt = c.unload_label ? String(c.unload_label) : tr(hass, `unload_${kind}`);
   $("wrap").classList.toggle("unload", unload);
   const hc = this.shadowRoot.querySelector("ha-card"); if (hc) hc.classList.toggle("ac-unload", unload);
+  if (climateModelOf(kind,c) && m.acMode && m.main) { const reportedMode=stateText(hass,m.main);if(m.status==="on")statusTxt=reportedMode;else if(m.status==="idle")statusTxt += " · " + reportedMode; }
   if ((kind === "radiator" || kind === "towel_dryer") && m.radMode && m.radMode !== "off" && m.status !== "off" && m.status !== "unavailable") statusTxt += ` · ${tr(hass, m.radMode === "none" ? "mode_none" : m.radMode)}`;
   if ((kind === "fan" || kind === "ceiling_fan" || kind === "air_purifier") && m.pct != null && /^fan_/.test(m.status)) statusTxt += ` · ${Math.round(m.pct)} %`;
   if (kind === "av_receiver" && m.vol != null && ["playing", "paused"].includes(m.status)) statusTxt += ` · Vol ${Math.round(m.vol * 100)} %`;
@@ -11634,7 +11813,7 @@ const lgKitchenForm = (kind) => {
 const LG_A_MODELS = [["dualcool_ai", "DUALCOOL AI Air"], ["artcool_ai", "ARTCOOL AI Air"], ["dualcool", "DUALCOOL"], ["dualcool_standard", "DUALCOOL Standard Plus"], ["dualcool_wz", "DUALCOOL Special WZ"], ["dualcool_prestige", "DUALCOOL Prestige"], ["artcool_mirror", "ARTCOOL Mirror"], ["gallery", "ARTCOOL Gallery Premium, screen"], ["gallery_special", "ARTCOOL Gallery Special, picture"], ["console", "Floor console"], ["cassette", "Ceiling cassette, Dual Vane"], ["cassette_mini", "Ceiling cassette, small"], ["portable", "Portable, DUAL Inverter"], ["window", "Window unit, DUAL Inverter"], ["tower", "AirTower"],
   ["one_way", "Ceiling cassette, one way"], ["round", "Ceiling cassette, round"], ["floor", "Floor unit for shops"], ["whisen_tower_i", "Whisen Tower I, black display"], ["whisen_tower_i_mood", "Whisen Tower I, metal display"], ["whisen_tower_heat", "Whisen Tower Heat"], ["whisen_view_i_pro", "Whisen View I Pro"], ["whisen_view_i", "Whisen View I"], ["whisen_view_ii", "Whisen View II"], ["whisen_cool_pro", "Whisen Cool Pro"], ["whisen_cool", "Whisen Cool"], ["whisen_winner", "Whisen Winner"], ["whisen_kan", "Whisen Kan"]];
 const LG_A_FINISH = ["white", "beige", "black", "silver", "gold", "grey", "rose"]; // only some models are sold in more than one
-const lgAirForm = () => [{ name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: tr(null, "printer_drawing") }, ...LG_A_MODELS.map(([v, l]) => ({ value: `lg_${v}`, label: `LG ${l} (drawing)` }))] } } }, { name: "finish", selector: { select: { mode: "dropdown", options: LG_C_FINISH.filter((o) => LG_A_FINISH.includes(o.value)) } } }, { name: "lamps", selector: { entity: { multiple: true } } }, { name: "notification", selector: { entity: { domain: "event" } } }];
+const lgAirForm = () => [{ name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: tr(null, "printer_drawing") }, ...LG_A_MODELS.map(([v, l]) => ({ value: `lg_${v}`, label: `LG ${l} (drawing)` })), ...climateModelsFor("ac_split")] } } }, { name: "finish", selector: { select: { mode: "dropdown", options: LG_C_FINISH.filter((o) => LG_A_FINISH.includes(o.value)) } } }, { name: "lamps", selector: { entity: { multiple: true } } }, { name: "notification", selector: { entity: { domain: "event" } } }];
 // LG air purifiers, dehumidifiers, humidifiers and vacuums (src/lazy/lg/4b_care.js, 4c_vacuum.js); the humidifier and the robot vacuum have a form of their own
 const LG_C_MODELS = {
   air_purifier: [["360double", "PuriCare 360 Double"], ["360", "PuriCare 360"], ["360hit", "PuriCare 360 Hit"], ["aerohit", "PuriCare AeroHit"], ["aeromini", "PuriCare AeroMini"], ["aerobooster", "PuriCare AeroBooster"], ["aerotower", "PuriCare AeroTower"], ["aerofurniture", "PuriCare AeroFurniture"], ["aerospeaker", "PuriCare AeroSpeaker"], ["aerocattower", "PuriCare AeroCatTower"], ["wallfit", "PuriCare WallFit"]],
@@ -11732,6 +11911,7 @@ function buildForm(kind) {
           ] : []),
           ...lgKitchenForm(kind), ...lgCareForm(kind),
           ...(kind === "ac_split" ? lgAirForm() : []),
+          ...(kind === "heat_pump" ? [{name:"model",selector:{select:{mode:"dropdown",options:[{value:"",label:tr(null,"printer_drawing")},...climateModelsFor("heat_pump")]}}}] : []),
           ...(kind === "kettle" ? [{ name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: "Dessin / Drawing" }, { value: "proficook", label: "ProfiCook PC-WKS 1167G (photo)" }] } } }] : []),
           ...(kind === "oven" ? [
             { name: "model", label: edLabel("f_thermomix_model"), selector: { select: { mode: "dropdown", options: [
@@ -13401,6 +13581,29 @@ background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--sc, #5b7
 @keyframes ac-swing { 0%, 100% { transform: translateY(4.5px) scaleY(.75); } 50% { transform: translateY(5.5px) scaleY(.55); } }
 .wrap.k-ac_split svg text.lcd.with-hum { font-size: 7.6px !important; }
 .k-ac_split .lcdh { fill: var(--acc); font: 700 5.4px var(--paper-font-body1_-_font-family, Roboto, sans-serif); text-anchor: middle; opacity: .9; }
+.dm-art .dm-track{fill:#687780;opacity:.35}.dm-art .dm-pulse{fill:#75818a;opacity:0}
+.wrap:is(.mode-cool) .dm-art .dm-track,.wrap.st-cooling .dm-art .dm-track{fill:#4fc3f7;opacity:.9}
+.wrap:is(.mode-heat) .dm-art .dm-track,.wrap.st-heating .dm-art .dm-track,.wrap.st-preheating .dm-art .dm-track{fill:#ff9e53;opacity:.9}
+.wrap.mode-dry .dm-art .dm-track,.wrap.st-ac_dry .dm-art .dm-track{fill:#68c8b7;opacity:.9}
+.wrap.mode-fan_only .dm-art .dm-track,.wrap.st-ac_fan .dm-art .dm-track{fill:#c4cbd0;opacity:.9}
+.wrap:is(.mode-auto,.mode-heat_cool) .dm-art .dm-track{fill:#ad9bd5;opacity:.9}
+.wrap.st-cooling .dm-art .dm-track{fill:#4fc3f7;opacity:.9}
+.wrap.st-heating .dm-art .dm-track,.wrap.st-preheating .dm-art .dm-track{fill:#ff9e53;opacity:.9}
+.wrap.st-ac_dry .dm-art .dm-track{fill:#68c8b7;opacity:.9}
+.wrap.st-ac_fan .dm-art .dm-track{fill:#c4cbd0;opacity:.9}
+.wrap.st-at_target .dm-art .dm-track,.wrap.st-idle .dm-art .dm-track{opacity:.65}
+.wrap.st-defrost .dm-art .dm-track{fill:#e3e8ed;opacity:.8}
+.wrap.st-off .dm-art .dm-track,.wrap.st-unavailable .dm-art .dm-track{fill:#687780;opacity:.22}
+.wrap.st-unavailable .dm-art{opacity:.48}
+.wrap:is(.st-cooling,.st-heating,.st-preheating,.st-ac_dry,.st-ac_fan,.st-defrost) .dm-art .dm-pulse{fill:#fff;opacity:.8;animation:dm-report 1.8s linear infinite}
+@keyframes dm-report{from{transform:translateX(0)}to{transform:translateX(40px)}}
+.wrap.no-anim .dm-art .dm-pulse{animation:none!important;transform:translateX(20px)}
+@media(prefers-reduced-motion:reduce){.wrap .dm-art .dm-pulse{animation:none!important;transform:translateX(20px)}}
+.dm-art .dm-flow path{stroke:var(--acc);fill:none;stroke-width:.9;stroke-linecap:round;stroke-dasharray:2 2;opacity:0}
+.wrap:is(.st-cooling,.st-heating,.st-preheating,.st-ac_dry,.st-ac_fan) .dm-art .dm-flow path{opacity:.72;animation:dm-flow-report 1.4s linear infinite}
+@keyframes dm-flow-report{to{stroke-dashoffset:-8}}
+.wrap.no-anim .dm-art .dm-flow path{animation:none!important}
+@media(prefers-reduced-motion:reduce){.wrap .dm-art .dm-flow path{animation:none!important}}
 .hp-fan { transform-box: view-box; transform-origin: 46px 75px; }
 .k-heat_pump.st-cooling .hp-fan, .k-heat_pump.st-heating .hp-fan, .k-heat_pump.st-ac_dry .hp-fan { animation: ac-rot .45s linear infinite; }
 .k-heat_pump.st-ac_fan .hp-fan { animation: ac-rot 2.5s linear infinite; }

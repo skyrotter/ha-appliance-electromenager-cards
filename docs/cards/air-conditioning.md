@@ -101,3 +101,7 @@ lamps:
 
 
 [← All cards](../../README.md#the-cards)
+
+## Daikin and Mitsubishi Electric exact fronts
+
+See [the verified Daikin and Mitsubishi Electric model range](daikin-mitsubishi-climate.md), including exact OEM SKU/finish options, conditional HA adapters and truthful reported-state animations. Existing generic and LG options are unchanged.
