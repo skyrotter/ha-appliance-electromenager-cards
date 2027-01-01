@@ -2194,6 +2194,10 @@
     "slider_below": "Pod rysunkiem, pełna szerokość"
   },
   "shutter": {
+    "view": "Widok",
+    "v_front": "Przód",
+    "v_side": "Bok",
+    "unknown": "Nieznany",
     "sliding_curtain": "Zasłony przesuwne",
     "roller_shutter": "Roleta zewnętrzna",
     "venetian_blind": "Żaluzja",
@@ -2292,6 +2296,13 @@
     "variant_belgian": "Belgijski (komunikujący licznik G4, zdjęcie)"
   },
   "electric_meter": {
+    "breaker_output": "Wyjście",
+    "on": "Włączony",
+    "off": "Wyłączony",
+    "unknown": "Nieznany",
+    "view": "Widok",
+    "v_front": "Przód",
+    "v_side": "Bok",
     "name": "Licznik energii elektrycznej",
     "idle": "Brak przepływu",
     "consuming": "Pobór",
@@ -2318,6 +2329,11 @@
     "battery": "Baterie"
   },
   "trv": {
+    "view": "Widok",
+    "v_front": "Przód",
+    "v_side": "Bok",
+    "unknown": "Nieznany",
+    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
     "name": "Zawór grzejnikowy",
     "idle": "Osiągnięto cel",
     "heating": "Grzanie",
@@ -2362,6 +2378,12 @@
     "model_sonoff_trv_zbt": "Głowica Sonoff TRV-ZBT (2. generacja, kolorowy ekran)"
   },
   "room_climate": {
+    "view": "Widok",
+    "v_front": "Przód",
+    "v_side": "Bok",
+    "unknown": "Nieznany",
+    "partial": "Częściowe dane",
+    "reading": "Pomiary",
     "st_vaillant_sensocomfort": "Vaillant sensoCOMFORT",
     "current_room_temp": "Aktualna temperatura pokoju",
     "flow_temp": "Temperatura zasilania",
@@ -2423,7 +2445,7 @@
     "st_dial": "Tarcza ze wskazówką",
     "st_neon": "Neon",
     "st_netatmo": "Netatmo",
-    "st_shelly": "Shelly BLU H&T (e-ink)",
+    "st_shelly": "Shelly (dawna ilustracja wyświetlacza)",
     "st_tado_v3": "Tado V3+ (biały, matryca punktowa)",
     "st_tado_x": "Tado X (czarny)",
     "shelly_white": "Biała obudowa",
@@ -2496,6 +2518,10 @@
     "model_boks": "BOKS (skrzynka na paczki)"
   },
   "smoke_detector": {
+    "view": "Widok",
+    "v_front": "Przód",
+    "v_side": "Bok",
+    "unknown": "Nieznany",
     "name": "Czujnik dymu",
     "ok": "OK",
     "alarm": "Dym!",
@@ -2535,6 +2561,10 @@
     "close_valve": "Zamknij zawór"
   },
   "leak_detector": {
+    "view": "Widok",
+    "v_front": "Przód",
+    "v_side": "Bok",
+    "unknown": "Nieznany",
     "name": "Czujnik wycieku",
     "dry": "Sucho",
     "leak": "Wyciek!",
@@ -3510,6 +3540,9 @@
     "f_auto_entities": "Znajdź pozostałe czujniki urządzenia"
   },
   "gateway": {
+    "view": "Widok",
+    "v_front": "Przód",
+    "v_side": "Bok",
     "name": "Bramka inteligentnego domu",
     "online": "Online",
     "offline": "Offline",
@@ -3773,6 +3806,9 @@
     "siren_off": "Syrena wyłączona"
   },
   "door_sensor": {
+    "view": "Widok",
+    "v_front": "Przód",
+    "v_side": "Bok",
     "name": "Czujnik drzwi",
     "name_service_door": "Czujnik drzwi technicznych",
     "name_window": "Czujnik okna",
@@ -3802,6 +3838,10 @@
     "leaf_right": "Prawe"
   },
   "motion_sensor": {
+    "view": "Widok",
+    "v_front": "Przód",
+    "v_side": "Bok",
+    "objects": "Obiekty",
     "name": "Czujnik ruchu",
     "model_room": "Scena pokoju (domyślnie)",
     "model_aqara": "Czujnik stojący (typ Aqara)",
@@ -4625,6 +4665,14 @@
     "f_entity_devices": "Liczba sparowanych urządzeń (sensor, opcjonalnie)"
   },
   "wall_tablet": {
+    "view": "Widok",
+    "v_front": "Przód",
+    "v_side": "Bok",
+    "unknown": "Nieznany",
+    "on": "Włączony",
+    "off": "Wyłączony",
+    "unavailable": "Niedostępny",
+    "output": "Wyjście",
     "name": "Tablet ścienny",
     "st_on": "Ekran włączony",
     "st_off": "Ekran wyłączony",
@@ -4902,6 +4950,12 @@
     "alarm_alert": "Zadziałało zabezpieczenie przed przegrzaniem lub usterką"
   },
   "simple_switch": {
+    "input_event": "Ostatnie zdarzenie wejścia",
+    "input_state": "Stan wejścia",
+    "view": "Widok",
+    "v_side": "Bok",
+    "v_front": "Przód",
+    "unknown": "Nieznany",
     "name": "Prosty przełącznik",
     "on": "Włączony",
     "off": "Wyłączony",

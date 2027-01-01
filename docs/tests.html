@@ -6783,6 +6783,868 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// Shelly standalone plugs
+{
+ const plugs = [
+  [
+    "shelly_plug_m_gen3_black",
+    2,
+    "black"
+  ],
+  [
+    "shelly_plug_m_gen3_white",
+    2,
+    "white"
+  ],
+  [
+    "shelly_plus_plug_s_black",
+    2,
+    "black"
+  ],
+  [
+    "shelly_plug_s",
+    2,
+    "white"
+  ],
+  [
+    "shelly_plug_s_gen3_white",
+    2,
+    "white"
+  ],
+  [
+    "shelly_plug_s_gen3_black",
+    2,
+    "black"
+  ],
+  [
+    "shelly_plug_us",
+    3,
+    "white"
+  ],
+  [
+    "shelly_plug_us_gen4",
+    3,
+    "white"
+  ],
+  [
+    "shelly_plug_us_gen4",
+    3,
+    "black"
+  ],
+  [
+    "shelly_plus_plug_it",
+    3,
+    "white"
+  ],
+  [
+    "shelly_plus_plug_s_white",
+    2,
+    "white"
+  ],
+  [
+    "shelly_plus_plug_uk",
+    3,
+    "white"
+  ],
+  [
+    "shelly_1l_gen3",
+    0,
+    ""
+  ],
+  [
+    "shelly_2l_gen3",
+    0,
+    ""
+  ],
+  [
+    "shelly_1l_gen4",
+    0,
+    ""
+  ],
+  [
+    "shelly_plus_1",
+    0,
+    ""
+  ],
+  [
+    "shelly_plus_1pm",
+    0,
+    ""
+  ],
+  [
+    "shelly_plus_2pm",
+    0,
+    ""
+  ],
+  [
+    "shelly_plus_1_mini",
+    0,
+    ""
+  ],
+  [
+    "shelly_plus_1pm_mini",
+    0,
+    ""
+  ],
+  [
+    "shelly_1_gen3",
+    0,
+    ""
+  ],
+  [
+    "shelly_1_gen4",
+    0,
+    ""
+  ],
+  [
+    "shelly_1pm_gen3",
+    0,
+    ""
+  ],
+  [
+    "shelly_1pm_gen4",
+    0,
+    ""
+  ],
+  [
+    "shelly_2pm_gen3",
+    0,
+    ""
+  ],
+  [
+    "shelly_2pm_gen4",
+    0,
+    ""
+  ],
+  [
+    "shelly_mini_1_gen3",
+    0,
+    ""
+  ],
+  [
+    "shelly_mini_1_gen4",
+    0,
+    ""
+  ],
+  [
+    "shelly_mini_1pm_gen3",
+    0,
+    ""
+  ],
+  [
+    "shelly_mini_1pm_gen4",
+    0,
+    ""
+  ],
+  [
+    "shelly_1_gen1",
+    0,
+    ""
+  ],
+  [
+    "shelly_1pm_gen1",
+    0,
+    ""
+  ],
+  [
+    "shelly_1l_gen1",
+    0,
+    ""
+  ],
+  [
+    "shelly_25_gen1",
+    0,
+    ""
+  ],
+  [
+    "shelly_pro_1",
+    0,
+    ""
+  ],
+  [
+    "shelly_pro_1pm",
+    0,
+    ""
+  ],
+  [
+    "shelly_pro_2",
+    0,
+    ""
+  ],
+  [
+    "shelly_pro_2pm",
+    0,
+    ""
+  ],
+  [
+    "shelly_pro_3",
+    0,
+    ""
+  ],
+  [
+    "shelly_pro_4pm",
+    0,
+    ""
+  ],
+  [
+    "shelly_uni",
+    0,
+    ""
+  ],
+  [
+    "shelly_plus_uni",
+    0,
+    ""
+  ],
+  [
+    "shelly_the_pill",
+    0,
+    ""
+  ]
+];
+ for (const [model,slots,finish] of plugs) {
+  const ed=document.createElement('appliance-simple-switch-card-editor');ed.hass=hassOf([],'en');
+  const cfg={model,...(model==='shelly_plug_us_gen4'?{finish}:{}),entity:'switch.manual',entity_power:'sensor.watts',show_since:false};
+  ed.setConfig(cfg);
+  const form=ed.querySelector('ha-form');
+  ok(model+' editor',form.data.view==='front'&&form.schema.find(x=>x.name==='model').selector.select.options.filter(o=>o.value===model).length===1);
+  ok(model+' mapped power label',(form.computeLabel({name:'entity_power'})==='External power')===false);
+  for(const view of [undefined,'side'])for(const compact of [false,true]){
+   const readings=(s,w='0',u='W',dc='power')=>[mk('switch.manual',s),mk('switch.decoy','on'),mk('sensor.watts',w,{unit_of_measurement:u,device_class:dc})];
+   const c=card('simple-switch',{...cfg,view,compact},readings('off'),'en'),q=s=>c.sr.querySelector(s);
+   const check=(what,b)=>ok(model+' '+view+' '+compact+' '+what,b);
+   check('face',q('svg').dataset.view===(view||'front')&&!!q('.module-side')===!!view);
+   check('apertures',c.sr.querySelectorAll('.slot').length===slots);
+   if(model==='shelly_plug_us_gen4')check('finish',q('[data-finish]').dataset.finish===finish);
+   check('label',(q('[data-k=power] .lbl').textContent==='External power')===false);
+   for(const state of ['on','off','unknown','unavailable','on']){
+    const h=hassOf(readings(state,'-0.15','kW'),'en');c.el.hass=h;
+    const good=['on','off'].includes(state);
+    check('reported '+state,q('#ssbadge').textContent.toLowerCase()===state&&!h.calls.length);
+    check('cue '+state,(getComputedStyle(q('.contact')).visibility==='visible')===good);
+    check('target '+state,q('.pw').disabled===!good&&c.el._compute().pw===-150);
+    q('.pw').click();check('command '+state,JSON.stringify(h.calls)===JSON.stringify(good?[['switch','toggle',{entity_id:'switch.manual'}]]:[]));
+   }
+   for(const [w,u,d] of [['0x10','W'],['','W'],['1,2oops','W'],['1','KW'],['12junk','W'],['1e999','W'],['3','kWh'],['5','W','energy']]){
+    c.el.hass=hassOf(readings('on',w,u,d),'en');check('invalid '+w,Number.isNaN(c.el._compute().pw));
+   }
+   for(const w of ['0','-17','+2.5e1']){
+    c.el.hass=hassOf([mk('switch.manual','off'),mk('sensor.watts',w,{unit_of_measurement:'W'})],'en');
+    check('power independent of output '+w,c.el._compute().pw===Number(w)&&q('#ssbadge').textContent.toLowerCase()==='off');
+   }
+   c.el.setConfig({...cfg,entity_power:'climate.fake'});
+   c.el.hass=hassOf([mk('climate.fake','20',{unit_of_measurement:'W'}),...readings('on')],'en');
+   check('wrong domain',Number.isNaN(c.el._compute().pw));
+   c.el.setConfig(cfg);c.el._dvIn={model,device:'fixture'};
+   const device=hassOf(readings('on','21'),'en');c.el.hass=device;q('.pw').click();
+   check('no implicit command or power',!device.calls.length&&Number.isNaN(c.el._compute().pw));
+   c.el._dvIn=null;
+   c.el.setConfig({...cfg,show_buttons:false});const ro=hassOf(readings('on'),'en');c.el.hass=ro;q('.pw').click();check('read only',!ro.calls.length);
+   c.el.setConfig({...cfg,entity:'light.outlet'});const lit=hassOf([mk('light.outlet','off'),...readings('on')],'en');c.el.hass=lit;q('.pw').click();check('light target',JSON.stringify(lit.calls)===JSON.stringify([['light','toggle',{entity_id:'light.outlet'}]]));
+   c.el.setConfig({model,entity:'switch.manual'});c.el.hass=hassOf(readings('on','25'),'en');
+   check('no guessed meter',q('[data-k=power]').classList.contains('hide'));
+   c.el.setConfig({...cfg,entity:'event.input'});const h=hassOf([mk('event.input','on'),...readings('off')],'en');c.el.hass=h;
+   q('.rk').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));check('no event commands',q('.pw').disabled&&!h.calls.length);c.el.remove();
+  }
+ }
+}
+// Shelly standalone read-only meters
+{
+ for(const model of ["shelly_plug_pm_gen3_black", "shelly_plug_pm_gen3_white", "shelly_em_gen3", "shelly_pro_em_50", "shelly_pro_3em","shelly_pro_3em_400","shelly_pro_3em_3ct_63", "shelly_plus_pm_mini", "shelly_pm_mini_gen3", "shelly_3em_63w_gen3", "shelly_3em_63t_gen3", "shelly_em_gen4", "shelly_em_mini_gen4", "shelly_em_gen1", "shelly_3em_gen1"]){
+  const ed=document.createElement('appliance-electric-meter-card-editor');ed.hass=hassOf([],'en');
+  ed.setConfig({model,entity_power:'sensor.w'});
+  const form=ed.querySelector('ha-form');
+  ok(model+' meter editor',form.data.view==='front'&&form.schema.some(x=>x.name==='model'&&x.selector.select.options.some(o=>o.value===model)));
+  ok(model+' meter only',!form.schema.some(x=>/switch|relay|control/.test(x.name))&&form.schema.filter(x=>x.name.startsWith('entity_')).length===4);
+  for(const compact of [true,false])for(const view of [undefined,'side']){
+   const cfg={model,view,compact,entity:'switch.other',entity_power:'sensor.w',entity_index:'sensor.k',entity_voltage:'sensor.v',entity_current:'sensor.a'};
+   const states=(w,u='W',cls='power')=>[mk('sensor.w',w,{unit_of_measurement:u,device_class:cls}),mk('sensor.k',1250,{unit_of_measurement:'Wh',device_class:'energy'}),mk('sensor.v',229,{unit_of_measurement:'V'}),mk('sensor.a',1500,{unit_of_measurement:'mA'}),mk('switch.other','on')];
+   const c=card('electric-meter',cfg,states('0'),'en'),q=s=>c.sr.querySelector(s);
+   const val=k=>q('[data-k="'+k+'"] .v').firstChild.textContent;
+   const check=(name,b)=>ok(model+compact+view+name,b);
+   check('orientation',q('svg').dataset.view===(view||'front'));
+   check('no relay',!q('button,.contact,.em-disc,[role="switch"]'));
+   if(model.startsWith('shelly_3em_63'))check('physical terminals',q('.meter-63').dataset.terminal===(model.includes('63t')?'flat':'wire'));
+   check('readings',val('index')==='1.25'&&val('current')==='1.5'&&val('voltage')==='229'&&val('power')==='0');
+   for(const [w,u,cl,expected] of [[' +2e-2 ','kW','power','20'],['-2.5','W','power','-2.5'],['49','W','energy'],['12','kWh'],...['12junk','0x10','1,2oops','','unknown','unavailable','1e999'].map(w=>[w,'W'])]){
+    const h=hassOf(states(w,u,cl),'en');c.el.hass=h;
+    check('power '+w,val('power')===(expected??'--')&&!h.calls.length);
+    if(!expected)check('data gap '+w,!q('ha-card').classList.contains('flow'));
+   }
+   c.el.hass=hassOf(states('12'),'en');check('recovered',val('power')==='12');
+   c.el.setConfig({...cfg,entity_power:'climate.fake'});c.el.hass=hassOf([mk('climate.fake',99,{unit_of_measurement:'W'})],'en');check('domain',val('power')==='--');
+   c.el.setConfig({model,entity_index:'sensor.k'});c.el.hass=hassOf(states('10'),'en');
+   check('no inferred load',!q('[data-k="power"]')&&!q('ha-card').classList.contains('flow'));
+   c.el.setConfig({...cfg,entity_index:'sensor.k'});
+   for(const unit of ['MA','ma','mAh','kA','']){
+    const h=hassOf([mk('sensor.a','2',{unit_of_measurement:unit,device_class:'current'})],'en');
+    c.el.hass=h;check('reject current '+unit,val('current')==='--'&&!h.calls.length);
+   }
+   c.el.remove();
+  }
+ }
+
+ for(const [alias,model] of [['shelly_pro_em','shelly_pro_em_50'],['shelly_pro_3em_v2','shelly_pro_3em']]){
+  const cfg={model:alias,view:'side',entity_power:'sensor.custom',name:'Channel B'};
+  const c=card('electric-meter',cfg,[mk('sensor.custom','-1.5',{unit_of_measurement:'kW'})],'en');
+  const ed=document.createElement('appliance-electric-meter-card-editor');ed.hass=hassOf([],'en');ed.setConfig(cfg);
+  const form=ed.querySelector('ha-form'), options=form.schema.find(x=>x.name==='model').selector.select.options;
+  ok(alias+' unique',options.filter(o=>o.value===model).length===1&&!options.some(o=>o.value===alias));
+  ok(alias+' override',form.data.model===model&&form.data.entity_power==='sensor.custom'&&form.data.view==='side'&&cfg.model===alias);
+  ok(alias+' signed kW',c.sr.querySelector('svg').dataset.view==='side'&&c.sr.querySelector('#embadge').textContent.replace(',','')==='-1500 W');
+  c.el.remove();
+ }
+}
+
+
+// Shelly Pro CB diagnostic only: six ratings, four widths; never invoke a switch or custom illustration action.
+{
+ for(const poles of [1,2,3,4])for(const rating of [10,16,25,32,40,63]){
+  const model='shelly_pro_'+poles+'cb_c'+rating;
+  const cfg={model,entity_breaker_output:'binary_sensor.output',entity_voltage:'sensor.v',entity_power:'sensor.decoy',entity:'switch.breaker',tap_action:{action:'toggle'}};
+  const ed=document.createElement('appliance-electric-meter-card-editor');ed.hass=hassOf([],'en');ed.setConfig(cfg);
+  const form=ed.querySelector('ha-form');
+  ok(model+' editor',form.schema.find(x=>x.name==='model').selector.select.options.some(o=>o.value===model)&&form.schema.some(x=>x.name==='entity_breaker_output')&&!form.schema.some(x=>x.name==='entity_power'));
+  for(const compact of [true,false])for(const view of ['front','side']){
+   const states=(out,v='230')=>[mk('binary_sensor.output',out,{device_class:'power'}),mk('sensor.v',v,{device_class:'voltage',unit_of_measurement:'V'}),mk('sensor.decoy','999',{device_class:'power',unit_of_measurement:'W'}),mk('switch.breaker','off')];
+   const c=card('electric-meter',{...cfg,view,compact},states('on'),'en'),q=s=>c.sr.querySelector(s);
+   const check=(name,b)=>ok(model+view+compact+name,b);
+   check('label',q('.cb-face').dataset.poles===String(poles)&&q('.cb-face').dataset.rating==='C'+rating);
+   check('view',q('svg').dataset.view===view);
+   for(const state of ['on','off','unknown','unavailable','on']){
+    const h=hassOf(states(state),'en');c.el.hass=h;
+    check('output '+state,q('ha-card').dataset.output===state);
+    q('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+    check('no operation '+state,!h.calls.length&&!q('button,.contact,.em-disc,[role="switch"]')&&!q('[data-k="power"]'));
+   }
+   c.el.hass=hassOf(states('off','bad'),'en');
+   check('invalid voltage',q('[data-k="voltage"] .v').textContent==='--');
+   c.el.hass=hassOf(states('off','0'),'en');
+   check('voltage independent',q('[data-k="voltage"] .v').textContent.includes('0')&&q('ha-card').dataset.output==='off');
+   c.el.setConfig({...cfg,entity_breaker_output:'switch.breaker'});c.el.hass=hassOf(states('on'),'en');
+   check('reject actionable domain',q('ha-card').dataset.output==='unavailable');
+   c.el.remove();
+  }
+ }
+}
+// Explicit Plus US alias: OEM photos of old and Plus are byte-identical.
+{
+ const cfg={model:'shelly_plus_plug_us',entity:'switch.manual',view:'side'};
+ const ed=document.createElement('appliance-simple-switch-card-editor');ed.hass=hassOf([],'en');ed.setConfig(cfg);
+ const form=ed.querySelector('ha-form');
+ ok('US alias unique',form.data.model==='shelly_plug_us'&&!form.schema.find(x=>x.name==='model').selector.select.options.some(o=>o.value==='shelly_plus_plug_us')&&cfg.model==='shelly_plus_plug_us');
+ const c=card('simple-switch',cfg,[mk('switch.manual','on')],'en');
+ ok('US alias rendered',c.sr.querySelector('svg').dataset.view==='side'&&c.sr.querySelectorAll('.slot').length===3);
+ c.el.remove();
+}
+// Pro Dual Cover: visual controller is static, only reported cover position animates.
+{
+ for(const model of ['shelly_pro_dual_cover_pm','shelly_shutter_gen3','shelly_plus_2pm_cover','shelly_2pm_gen3_cover','shelly_2pm_gen4_cover','shelly_pro_2pm_cover','shelly_25_gen1_cover']){
+ const cfg={model,entity:'cover.manual',entity_power:'sensor.w',entity_open:'switch.decoy',entity_position:'sensor.decoy'};
+ for(const view of ['front','side'])for(const compact of [true,false]){
+   const states=(st,p,sf=15)=>[mk('cover.manual',st,{current_position:p,supported_features:sf}),mk('switch.decoy','on'),mk('sensor.decoy','99'),mk('sensor.w','48',{unit_of_measurement:'W',device_class:'power'})];
+   const c=card('roller-shutter',{...cfg,view,compact},states('closed',0),'en'),q=s=>c.sr.querySelector(s);
+   const check=(name,b)=>ok(model+view+compact+name,b);
+   check('exact view',q('.shelly-cover').dataset.view===view&&q('ha-card').classList.contains('shelly-compact')===compact);
+   const h=hassOf(states('closed',0),'en');c.el.hass=h;q('[data-a="open"]').click();
+   check('manual target only',JSON.stringify(h.calls)===JSON.stringify([['cover','open_cover',{entity_id:'cover.manual'}]]));
+   for(const [state,pos] of [['opening',25],['open',100],['closing',65],['closed',0]]){
+      c.el.hass=hassOf(states(state,pos),'en');check('real '+state,c.el._compute().pos===pos&&c.el._compute().known&&c.el._compute().st===state);
+   }
+   for(const state of ['unknown','unavailable']){
+     const h=hassOf(states(state,null),'en');c.el.hass=h;q('[data-a="open"]').click();
+     check('no stale state '+state,!c.el._compute().known&&q('ha-card').classList.contains('shelly-no-position')&&!h.calls.length);
+   }
+   const wrong=hassOf(states('closed',0,0),'en');c.el.hass=wrong;q('[data-a="open"]').click();
+   check('supported feature guard',!wrong.calls.length);
+   const missing=hassOf(states('opening',null),'en');c.el.hass=missing;
+   check('no guessed position',!c.el._compute().known&&c.el._compute().st==='opening');
+   c.el.setConfig({...cfg,entity:'switch.decoy'});c.el.hass=hassOf(states('closed',0),'en');
+   check('switch not accepted',c.el._compute().st==='unavailable');
+   c.el.remove();
+ }
+}
+
+}
+
+// Shelly source tranche 2: motion and actual presence/zone object count
+{
+ for(const model of ['shelly_motion','shelly_motion_2','shelly_blu_motion','shelly_blu_motion_zb','shelly_presence_gen4_white','shelly_presence_gen4_black'])
+  for(const view of ['front','side'])for(const compact of [true,false]){
+   const cfg={model,view,compact,entity:'binary_sensor.motion',entity_count:'sensor.count',recent_motion_minutes:0,tap_action:{action:'toggle'}};
+   const states=(st,n='3',dc='motion')=>[mk('binary_sensor.motion',st,{device_class:dc}),mk('sensor.count',n),mk('switch.decoy','on')];
+   const c=card('motion-sensor',cfg,states('off'),'en'),q=s=>c.sr.querySelector(s);const ck=(n,b)=>ok(model+view+compact+n,b);
+   ck('view',q('svg.shelly-art').dataset.view===view&&q('ha-card').classList.contains('shelly-compact')===compact);
+   for(const [v,k] of [['on','motion'],['off','clear'],['unknown','unknown'],['unavailable','unavailable'],['on','motion']]){
+     const h=hassOf(states(v),'en');c.el.hass=h;q('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+     ck('reported '+v,q('ha-card').classList.contains(k)&&!h.calls.length);
+     ck('count explicit',model.includes('presence')?q('[data-k="objects"] .v').textContent==='3':!q('[data-k="objects"]'));
+   }
+   c.el.hass=hassOf(states('on','bad','power'),'en');
+   ck('wrong primary class',q('ha-card').classList.contains('unavailable'));
+   if(model.includes('presence'))ck('no invented count',q('[data-k="objects"] .v').textContent==='--');
+   c.el.remove();
+  }
+}
+// Shelly Flood variants: confirmed binary moisture only; no water-control operation.
+{
+ for(const model of ['shelly_flood','shelly_flood_gen4','shelly_flood_s_gen4'])
+  for(const view of ['front','side'])for(const compact of [false,true]){
+   const cfg={model,view,compact,entity_leak:['binary_sensor.probe'],entity_valve:'switch.valve',entity_siren:'switch.siren',tap_action:{action:'toggle'}};
+   const states=(v,dc='moisture')=>[mk('binary_sensor.probe',v,{device_class:dc}),mk('switch.valve','on'),mk('switch.siren','on')];
+   const c=card('leak-detector',cfg,states('off'),'en'),q=s=>c.sr.querySelector(s);const ck=(n,b)=>ok(model+view+compact+n,b);
+   ck('view',q('svg.shelly-art').dataset.view===view&&q('ha-card').classList.contains('shelly-compact')===compact);
+   for(const [v,k] of [['on','leak'],['off','dry'],['unknown','unknown'],['unavailable','unavailable'],['on','leak']]){
+    const h=hassOf(states(v),'en');c.el.hass=h;
+    q('#lkvalve').click();q('#lksiren').click();q('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+    ck('reported '+v,q('ha-card').classList.contains(k)&&q('#lkctl').classList.contains('hide')&&!h.calls.length);
+   }
+   c.el.hass=hassOf(states('on','power'),'en');ck('invalid class',q('ha-card').classList.contains('unavailable'));
+   c.el.remove();
+  }
+}
+// Shelly BTHome contact sensors: one exact primary point, no decoy aggregation.
+{
+ const models=['shelly_door_window_2','shelly_blu_door_window_white','shelly_blu_door_window_black','shelly_blu_door_window_brown','shelly_blu_door_window_zb_white','shelly_blu_door_window_zb_black','shelly_blu_door_window_zb_brown','shelly_blu_door_window_mini_zb_white','shelly_blu_door_window_mini_zb_black','shelly_blu_door_window_outdoor_zb_ivory','shelly_blu_door_window_outdoor_zb_black','shelly_blu_door_window_outdoor_zb_mocha'];
+ for(const model of models)for(const view of ['front','side'])for(const compact of [false,true]){
+   const cfg={model,view,compact,entity:'binary_sensor.contact',entities:['binary_sensor.decoy'],open_alert_minutes:0,tap_action:{action:'toggle'}};
+   const states=(st,dc='opening')=>[mk('binary_sensor.contact',st,{device_class:dc}),mk('binary_sensor.decoy','on',{device_class:'opening'})];
+   const c=card('door-sensor',cfg,states('off'),'en'),q=s=>c.sr.querySelector(s);const ck=(n,b)=>ok(model+view+compact+n,b);
+   ck('view and finish',q('svg.shelly-art').dataset.view===view&&q('svg.shelly-art').dataset.finish===(model==='shelly_door_window_2'?'white':model.split('_').at(-1)));
+   for(const [v,k] of [['on','open'],['off','closed'],['unknown','unknown'],['unavailable','unavailable'],['on','open']]){
+     const h=hassOf(states(v),'en');c.el.hass=h;q('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));ck('reported '+v,q('ha-card').classList.contains(k)&&!h.calls.length);
+   }
+   c.el.hass=hassOf(states('on','power'),'en');ck('invalid class',q('ha-card').classList.contains('unavailable'));
+   c.el.remove();
+ }
+}
+// Shelly Wall Displays: configuration brightness only, never live panel or relay control.
+{
+ const models=['shelly_wall_display_white','shelly_wall_display_black','shelly_wall_display_x2_silver','shelly_wall_display_x2_black','shelly_wall_display_x1i_silver','shelly_wall_display_x1i_black','shelly_wall_display_x2i_silver','shelly_wall_display_x2i_black','shelly_wall_display_xl_black','shelly_wall_display_xl_grey'];
+ for(const model of models)for(const view of ['front','side'])for(const compact of [true,false]){
+   const cfg={model,view,compact,entity_brightness:'number.level',entity_output:'switch.output',entity_screen:'switch.decoy',entity_reboot:'button.restart',tap_action:{action:'toggle'}};
+   const states=(v,o='on',unit='%')=>[mk('number.level',v,{unit_of_measurement:unit,min:0,max:100}),mk('switch.output',o),mk('switch.decoy','on'),mk('button.restart','unknown')];
+   const c=card('wall-tablet',cfg,states('42'),'en'),q=s=>c.sr.querySelector(s);const ck=(n,b)=>ok(model+view+compact+n,b);
+   ck('actual case',q('.shelly-display-art').dataset.view===view&&q('.shelly-display-art').dataset.finish===model.split('_').at(-1)&&q('ha-card').classList.contains('compact')===compact);
+   for(const [val,o,kind] of [['0','off','reading'],['65','on','reading'],['unknown','unknown','unknown'],['unavailable','unavailable','unavailable'],['108','on','unavailable'],['2junk','off','unavailable']]){
+      const h=hassOf(states(val,o),'en');c.el.hass=h;q('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));c.el._cmd('reboot');
+      ck('real data '+val,q('ha-card').dataset.setting===kind&&q('ha-card').dataset.output===o&&q('#wtctrls').classList.contains('hide')&&!q('button,.ui,.slides')&&!h.calls.length);
+   }
+   c.el.remove();
+ }
+}
+// Shelly gateways: no integration-wide inferred availability or restart.
+{
+ for(const model of ['shelly_blu_gateway','shelly_blu_gateway_gen3','shelly_ir_controller_gen4'])for(const view of ['front','side'])for(const compact of [false,true]){
+   const cfg={model,view,compact,entity:'binary_sensor.link',entity_restart:'button.restart',integration:'shelly',tap_action:{action:'toggle'}};
+   const states=(v,dc='connectivity')=>[mk('binary_sensor.link',v,{device_class:dc}),mk('button.restart','unknown'),mk('switch.decoy','on')];
+   const c=card('gateway',cfg,states('on'),'en'),q=s=>c.sr.querySelector(s);const ck=(n,b)=>ok(model+view+compact+n,b);
+   ck('view',q('.shelly-gateway-art').dataset.view===view);
+   for(const [v,k] of [['on','online'],['off','offline'],['unknown','unknown'],['unavailable','unavailable']]){
+    const h=hassOf(states(v),'en');c.el.hass=h;q('#gwctrls button').click();q('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+    ck('explicit link '+v,q('ha-card').classList.contains(k)&&q('#gwctrls').classList.contains('hide')&&!h.calls.length);
+   }
+   c.el.hass=hassOf(states('on','power'),'en');ck('wrong connection class',q('ha-card').classList.contains('unavailable'));c.el.remove();
+ }
+}
+// Actual configured Pill output only.
+{
+ const model='shelly_the_pill',cfg={model,entity:'switch.output'};
+ const c=card('simple-switch',cfg,[mk('switch.output','on')],'en'),q=s=>c.sr.querySelector(s);
+ ok('Pill actual output',q('ha-card').classList.contains('on')&&q('svg').dataset.view==='front');
+ c.el.setConfig({...cfg,entity:'event.input'});const h=hassOf([mk('event.input','on')],'en');c.el.hass=h;q('.pw').click();
+ ok('Pill rejects input event',q('.pw').disabled&&!h.calls.length);c.el.remove();
+}
+
+
+// Exact Shelly sensor-only climate model and finish variants.
+{
+ const models=['shelly_ht_white','shelly_ht_black','shelly_plus_ht','shelly_ht_gen3_white','shelly_ht_gen3_black','shelly_ht_gen3_ivory','shelly_ht_gen3_mocha','shelly_blu_ht_ivory','shelly_blu_ht_black','shelly_blu_ht_mocha','shelly_blu_ht_zb_ivory','shelly_blu_ht_zb_black','shelly_blu_ht_zb_mocha','shelly_blu_ht_display_zb_white','shelly_blu_ht_display_zb_black'];
+ for(const variant of models)for(const view of ['front','side'])for(const compact of [false,true]){
+   const cfg={variant,view,compact,entity_temperature:'sensor.t',entity_humidity:'sensor.h',entity_battery:'sensor.b',entity_climate:'climate.decoy',tap_action:'more-info'};
+   const states=(t,h,b)=>[mk('sensor.t',t,{device_class:'temperature',unit_of_measurement:'°C'}),mk('sensor.h',h,{device_class:'humidity',unit_of_measurement:'%'}),mk('sensor.b',b,{device_class:'battery',unit_of_measurement:'%'}),mk('climate.decoy','heat',{temperature:22,current_temperature:20})];
+   const c=card('room-climate',cfg,states('21.5','55','80'),'en'),q=s=>c.sr.querySelector(s);const ck=(n,b)=>ok(variant+view+compact+n,b);
+   const ed=document.createElement('appliance-room-climate-card-editor');ed.hass=hassOf([],'en');ed.setConfig(cfg);
+   ck('native view',q('.shelly-ht-art').dataset.view===view&&q('ha-card').classList.contains('compact')===compact);
+   ck('actual readings',q('[data-k="temperature"] b').textContent.includes('21.5')&&q('[data-k="humidity"] b').textContent==='55%'&&q('[data-k="battery"] b').textContent==='80%');
+   const h=hassOf(states('unavailable','55','unknown'),'en');c.el.hass=h;c.el._climCall('set_temperature',{temperature:26});q('ha-card').click();
+   ck('partial data, no control',q('ha-card').dataset.state==='partial'&&q('[data-k="temperature"] b').textContent==='--'&&q('[data-k="battery"] b').textContent==='--'&&!h.calls.length&&!q('button'));
+   c.el.hass=hassOf(states('bad','-20','999'),'en');ck('invalid data',q('ha-card').dataset.state==='unavailable'&&q('[data-k="humidity"] b').textContent==='--');
+   c.el.hass=hassOf(states('unknown','unknown','unknown'),'en');ck('unknown',q('ha-card').dataset.state==='unknown');
+   c.el.hass=hassOf(states('17.2','60','0'),'en');ck('recovery/zero',q('[data-k="battery"] b').textContent==='0%'&&q('ha-card').dataset.state==='reading');
+   c.el.remove();
+ }
+}
+// Exact Shelly legacy front/angle and BLU TRV. No inferred heat from below-target temperature.
+{
+ for(const model of ['shelly','shelly_blu_trv'])for(const view of ['front','side'])for(const compact of [false,true]){
+   const cfg={model,view,compact,entity:'climate.manual',entity_battery:'sensor.b',entity_valve_position:'sensor.valve'};
+   const states=(mode,action,p=28)=>[mk('climate.manual',mode,{hvac_action:action,temperature:22,current_temperature:16,supported_features:1,min_temp:5,max_temp:30,hvac_modes:model==='shelly'?['heat','off']:['heat']}),mk('sensor.b','70',{unit_of_measurement:'%',device_class:'battery'}),mk('sensor.valve',p,{unit_of_measurement:'%'})];
+   const c=card('trv',cfg,states('heat','idle'),'en'),q=s=>c.sr.querySelector(s);const ck=(n,b)=>ok(model+view+compact+n,b);
+   ck('view',q('svg').dataset.view===view&&q('ha-card').classList.contains('shelly-compact')===compact);
+   ck('actual idle despite setpoint gap',c.el._compute().st==='idle'&&c.el._compute().valve===28);
+   c.el.hass=hassOf(states('heat','heating'),'en');ck('actual reported heating',c.el._compute().st==='heating');
+   c.el.hass=hassOf(states('heat',''),'en');ck('no inferred heat',c.el._compute().st==='unknown');
+   const h=hassOf(states('unavailable','heating'),'en');c.el.hass=h;q('#tvp').click();
+   ck('unavailable no stale target',c.el._compute().dead&&Number.isNaN(c.el._compute().target)&&!h.calls.length&&q('#tvp').disabled);
+   c.el.hass=hassOf(states('heat','idle','99bad'),'en');ck('invalid valve no inferred percentage',Number.isNaN(c.el._compute().valve));
+   const d=hassOf([mk('climate.manual','heat',{current_temperature:15,temperature:21,min_temp:5,max_temp:30,supported_features:0})],'en');c.el.hass=d;q('#tvp').click();ck('feature guard',q('#tvp').disabled&&!d.calls.length);
+   c.el.remove();
+ }
+}
+// V2 OEM same model code, actual gateway association still required: one canonical selector.
+{
+ const cfg={model:'shelly_blu_trv_v2',entity:'climate.native',view:'front'};
+ const ed=document.createElement('appliance-trv-card-editor');ed.hass=hassOf([],'en');ed.setConfig(cfg);
+ const form=ed.querySelector('ha-form');
+ ok('BLU TRV V2 alias',form.data.model==='shelly_blu_trv'&&cfg.model==='shelly_blu_trv_v2');
+ const c=card('trv',cfg,[mk('climate.native','heat',{hvac_action:'idle',supported_features:1,current_temperature:18,temperature:21,min_temp:5,max_temp:30,hvac_modes:['heat']})],'en');
+ ok('BLU TRV V2 native route',c.el._model()==='shelly_blu_trv'&&c.sr.querySelector('svg').dataset.view==='front'&&c.el._compute().st==='idle');c.el.remove();
+}
+// Native i4 input only: real event timestamps and binary inputs, never state inference or output service.
+{
+ for(const model of ['shelly_plus_i4','shelly_plus_i4dc','shelly_i4_gen3','shelly_i4_gen4'])for(const view of ['front','side'])for(const compact of [true,false]){
+   const cfg={model,view,compact,entity:'event.input',tap_action:{action:'toggle'}};
+   const date=new Date(Date.now()-5000).toISOString(),c=card('simple-switch',cfg,[mk('event.input',date,{event_type:'single_push',event_types:['single_push','double_push']})],'en'),q=s=>c.sr.querySelector(s);const ck=(n,b)=>ok(model+view+compact+n,b);
+   ck('true front/angle',q('.shelly-input-art').dataset.view===view&&q('ha-card').classList.contains('compact')===compact);
+   ck('last input event',q('ha-card').dataset.state==='event'&&q('#ssinputevent').textContent==='single_push'&&!q('button,.rk,.contact'));
+   const h=hassOf([mk('event.input',new Date().toISOString(),{event_type:'double_push',event_types:['single_push','double_push']})],'en');c.el.hass=h;q('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+   ck('real new event no service',q('#ssinputevent').textContent==='double_push'&&!h.calls.length&&!c.el._moduleTarget());
+   c.el.hass=hassOf([mk('event.input','unavailable',{event_type:'double_push'})],'en');ck('unavailable no stale event',q('ha-card').dataset.state==='unavailable'&&q('#ssinputevent').textContent==='--');
+   c.el.setConfig({...cfg,entity:'binary_sensor.input'});c.el.hass=hassOf([mk('binary_sensor.input','on')],'en');ck('actual input on',q('ha-card').dataset.state==='input-on');
+   c.el.hass=hassOf([mk('binary_sensor.input','off')],'en');ck('actual input off',q('ha-card').dataset.state==='input-off');
+   c.el.setConfig({...cfg,entity:'switch.decoy'});const s=hassOf([mk('switch.decoy','on')],'en');c.el.hass=s;q('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));ck('wrong domain no action',q('ha-card').dataset.state==='unavailable'&&!s.calls.length);
+   c.el.remove();
+ }
+}
+// Life-safety named illustrations are read-only, actual alarm state only.
+{
+ for(const model of ['shelly_plus_smoke','shelly_gas_cng','shelly_gas_lpg'])for(const view of ['front','side'])for(const compact of [true,false]){
+   const cfg={model,view,compact,entity_smoke:'binary_sensor.alarm',entity_test_button:'button.test',entity_silence:'switch.silence',entity_valve:'switch.valve',tap_action:{action:'toggle'}};
+   const states=(v,dc=model==='shelly_plus_smoke'?'smoke':'gas')=>[mk('binary_sensor.alarm',v,{device_class:dc}),mk('button.test','unknown'),mk('switch.silence','on'),mk('switch.valve','on')];
+   const c=card('smoke-detector',cfg,states('off'),'en'),q=s=>c.sr.querySelector(s);const ck=(n,b)=>ok(model+view+compact+n,b);
+   ck('view',q('.shelly-alarm-art').dataset.view===view&&q('ha-card').classList.contains('shelly-compact')===compact);
+   for(const [v,k] of [['off','ok'],['on','alarm'],['unknown','unknown'],['unavailable','unavailable']]){
+     const h=hassOf(states(v),'en');c.el.hass=h;q('#sdtest').click();q('#sdmute').click();q('#sdvalve').click();q('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+     ck('state and no dangerous commands '+v,q('ha-card').classList.contains(k)&&q('#sdctl').classList.contains('hide')&&!h.calls.length);
+   }
+   c.el.hass=hassOf(states('off','power'),'en');ck('wrong class cannot say normal',q('ha-card').classList.contains('unavailable'));
+   c.el.remove();
+ }
+}
+
+
+// Shelly legacy and BLU controls, read-only actual reported event per explicitly mapped channel.
+{
+ const inputModels=[["shelly_blu_button1_white", "white"], ["shelly_blu_button1_black", "black"], ["shelly_blu_button1_red", "red"], ["shelly_blu_button1_blue", "blue"], ["shelly_blu_tough1_ivory", "ivory"], ["shelly_blu_tough1_black", "black"], ["shelly_blu_tough1_mocha", "mocha"], ["shelly_blu_tough1_zb_ivory", "ivory"], ["shelly_blu_tough1_zb_black", "black"], ["shelly_blu_tough1_zb_mocha", "mocha"], ["shelly_button1_gen1_black", "black"], ["shelly_button1_gen1_white", "white"], ["shelly_blu_remote_zb_white", "white"], ["shelly_blu_remote_zb_black", "black"], ["shelly_i3_gen1", "orange"], ["shelly_blu_rc4", "white"], ["shelly_blu_rc4_zb", "white"], ["shelly_blu_wall_switch4", "white"], ["shelly_blu_wall_switch4_zb", "white"], ["shelly_blu_wall_switch4_zb_dk_white", "white"]];
+ for(const [model,finish] of inputModels)for(const view of ['front','side'])for(const compact of [true,false]){
+  const cfg={model,view,compact,entity:'event.input',tap_action:{action:'toggle'}},DateOld=new Date(Date.now()-5000).toISOString();
+  const c=card('simple-switch',cfg,[mk('event.input',DateOld,{event_type:'press',event_types:['press','double_press']})],'en'),q=s=>c.sr.querySelector(s),ck=(n,b)=>ok(model+view+compact+n,b);
+  ck('exact front finish',q('.shelly-input-art').dataset.view===view&&q('.shelly-input-art').dataset.finish===finish);
+  ck('actual event, no action',q('ha-card').dataset.state==='event'&&q('#ssinputevent').textContent==='press'&&!q('button,.rk,.contact'));
+  const h=hassOf([mk('event.input',new Date().toISOString(),{event_type:'double_press',event_types:['press','double_press']})],'en');c.el.hass=h;q('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+  ck('fresh event only no service',q('#ssinputevent').textContent==='double_press'&&!h.calls.length&&!c.el._moduleTarget());
+  c.el.hass=hassOf([mk('event.input','unavailable',{event_type:'press'})],'en');ck('unavailable clears stale',q('#ssinputevent').textContent==='--'&&q('ha-card').dataset.state==='unavailable');
+  c.el.setConfig({...cfg,entity:'binary_sensor.decoy'});c.el.hass=hassOf([mk('binary_sensor.decoy','on')],'en');ck('binary valid only real i3 profile',q('ha-card').dataset.state===(model==='shelly_i3_gen1'?'input-on':'unavailable'));
+  c.el.setConfig({...cfg,entity:'switch.decoy'});const bad=hassOf([mk('switch.decoy','on')],'en');c.el.hass=bad;q('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));ck('wrong domain never switch',q('ha-card').dataset.state==='unavailable'&&!bad.calls.length);
+  c.el.remove();
+ }
+}
+// Additional Shelly actual selected output only; strip never invents sockets/USB state.
+{
+ for(const model of ['shelly_plug_gen1','shelly_outdoor_plug_s_gen3','shelly_power_strip_gen4_white','shelly_power_strip_gen4_black','shelly_2l_gen4'])for(const view of ['front','side'])for(const compact of [true,false]){
+  const cfg={model,view,compact,entity:'switch.selected',entity_power:'sensor.selected'},c=card('simple-switch',cfg,[mk('switch.selected','off'),mk('sensor.selected','unavailable')],'en'),q=s=>c.sr.querySelector(s),ck=(n,b)=>ok(model+view+compact+n,b);
+  ck('true view one selected channel',q('svg.module').dataset.view===view&&q('ha-card').classList.contains('off'));
+  const on=hassOf([mk('switch.selected','on'),mk('sensor.selected','12',{device_class:'power',unit_of_measurement:'W'})],'en');c.el.hass=on;ck('actual switch and power',q('ha-card').classList.contains('on')&&c.el._compute().pw===12);
+  q('.pw').click();ck('selected explicit switch action',on.calls.length===1);
+  const unavailable=hassOf([mk('switch.selected','unavailable'),mk('sensor.selected','unknown')],'en');c.el.hass=unavailable;q('.pw').click();ck('unavailable and no command',q('ha-card').classList.contains('unavailable')&&!unavailable.calls.length&&!Number.isFinite(c.el._compute().pw));
+  if(model.startsWith('shelly_power_strip')){
+   c.el.setConfig({...cfg,entity:'light.decoy'});const wrong=hassOf([mk('light.decoy','on')],'en');c.el.hass=wrong;q('.pw').click();ck('strip rejects light mapping',q('ha-card').classList.contains('unavailable')&&!wrong.calls.length);
+  }
+  c.el.remove();
+ }
+}
+
+
+// Exact regional Shelly UL cases; verified individual output only, preserve manual overrides.
+{
+ for(const model of ["shelly_plus_1_ul", "shelly_plus_1pm_ul", "shelly_plus_2pm_ul", "shelly_1_gen4_ul", "shelly_1pm_gen4_ul", "shelly_2pm_gen4_ul", "shelly_pro_1_ul", "shelly_pro_1pm_ul", "shelly_pro_2_ul", "shelly_pro_2pm_ul"])for(const view of ['front','side'])for(const compact of [false,true]){
+   const cfg={model,view,compact,entity:'switch.ul'},c=card('simple-switch',cfg,[mk('switch.ul','off')],'en'),q=s=>c.sr.querySelector(s),ck=(n,b)=>ok(model+view+compact+n,b);
+   ck('view and physical selector',q('svg.module').dataset.view===view&&q('svg.module').getAttribute('aria-label').includes('UL'));
+   ck('off state',q('ha-card').classList.contains('off'));
+   const h=hassOf([mk('switch.ul','on')],'en');c.el.hass=h;ck('reported on',q('ha-card').classList.contains('on'));q('.pw').click();ck('manual one output',h.calls.length===1);
+   const dead=hassOf([mk('switch.ul','unavailable')],'en');c.el.hass=dead;q('.pw').click();ck('unavailable no write',q('ha-card').classList.contains('unavailable')&&!dead.calls.length);c.el.remove();
+ }
+ for(const [alias,canonical] of [['shelly_1_gen4_anz','shelly_1_gen4'],['shelly_1pm_gen4_anz','shelly_1pm_gen4'],['shelly_2pm_gen4_anz','shelly_2pm_gen4'],['shelly_mini_1_gen4_anz','shelly_mini_1_gen4']]){
+  const cfg={model:alias,entity:'switch.ul'},c=card('simple-switch',cfg,[mk('switch.ul','off')],'en');ok(alias+' canonical model',c.el._c.model===canonical&&cfg.model===alias);c.el.remove();
+ }
+}
+// Native Shelly RTSP cameras. Actual camera state, privacy and motion; no speculative flags or commands.
+{
+ for(const [model,finish] of [['shelly_camera_white','white'],['shelly_camera_black','black'],['shelly_window_camera','white']])for(const view of ['front','side'])for(const compact of [false,true]){
+  const cfg={model,view,compact,entity_camera:'camera.native',entity_privacy:'switch.native_privacy',entity_motion:'binary_sensor.motion',entity_live:'switch.decoy',entity_siren:'switch.decoy',entity_person:'binary_sensor.decoy',tap_action:{action:'toggle'}};
+  const states=(cam,privacy='off',motion='off')=>[mk('camera.native',cam),mk('switch.native_privacy',privacy),mk('binary_sensor.motion',motion,{device_class:'motion'}),mk('switch.decoy','on'),mk('binary_sensor.decoy','on')];
+  const c=card('camera',cfg,states('idle'),'en'),q=s=>c.sr.querySelector(s),ck=(n,b)=>ok(model+view+compact+n,b);
+  ck('exact orientation/finish',q('.shelly-cam-art').dataset.view===view&&q('.shelly-cam-art').dataset.finish===finish&&q('ha-card').classList.contains('compact')===compact);
+  for(const [raw,priv,mot,want] of [['idle','off','off','idle'],['idle','off','on','motion'],['streaming','off','on','streaming'],['recording','off','on','recording'],['unavailable','off','on','offline'],['unavailable','on','on','privacy'],['unknown','off','on','unknown'],['off','off','on','off']]){
+   const h=hassOf(states(raw,priv,mot),'en');c.el.hass=h;
+   ck('native state '+want,q('ha-card').dataset.state===want&&q('.sh-motion').hidden===!(mot==='on'&&['idle','streaming','recording'].includes(raw)&&priv!=='on')&&!q('.rec,.lv,.rc-led,.uv-stat')&&!h.calls.length);
+  }
+  const bad=hassOf(states('unavailable','on','on'),'en');c.el.hass=bad;q('.stage').click();ck('privacy click no command',!bad.calls.length);
+  c.el.setConfig({...cfg,image:'data:image/gif;base64,R0lGODlhAQABAAAAACw='});c.el.hass=hassOf(states('idle'),'en');ck('custom image preserved',!!q('.ph img')&&!q('svg.shelly-cam-art'));
+  c.el.remove();
+ }
+}
+
+
+{ // Shelly lighting: actual native light state, exact front and Nolu current foreground only.
+ const lightKeys=Object.entries({
+  vintage_a60:'filament-bulb',vintage_st64:'filament-bulb',vintage_g125:'filament-bulb',duo_e27:'light-bulb',duo_rgbw:'color-bulb',duo_gen3:'light-bulb',multicolor_gen3:'color-bulb',
+  dimmer2:'light-bulb',plus_0_10v:'light-bulb',plus_wall_dimmer:'light-bulb',dimmer_gen3:'light-bulb',dimmer_010_gen3:'light-bulb',dali_dimmer_gen3:'light-bulb',dimmer_gen4:'light-bulb',dimmer_gen4_us:'light-bulb',dimmer_010_gen4:'light-bulb',pro_dimmer_1pm:'light-bulb',pro_dimmer_2pm:'light-bulb',pro_dimmer_010:'light-bulb',rgbw2:'color-bulb',plus_rgbw_pm:'color-bulb',pro_rgbww_pm:'color-bulb'});
+ for(const [model,kind] of lightKeys)for(const compact of [false,true]){
+   const id='light.shelly',rgb=kind==='color-bulb',ct=model==='duo_e27'||model==='duo_gen3'||model==='multicolor_gen3'||model==='pro_rgbww_pm',dim=!rgb&&!ct&&!model.startsWith('vintage'),a={brightness:128,supported_color_modes:[...(rgb?['rgb']:[]),...(ct?['color_temp']:[]),...(!rgb&&!ct?['brightness']:[])],color_mode:rgb?'rgb':ct?'color_temp':'brightness',rgb_color:[5,160,225],color_temp_kelvin:3100},label='Shelly '+model+' '+(compact?'compact':'normal');
+   const c=card(kind,{model:'shelly_'+model,entity:id,compact,color_palette:true},[mk(id,'on',a)],'en'),cr=c.sr.querySelector('ha-card'),q=k=>c.sr.querySelector(k),feed=(state,attrs)=>{const h=hassOf([mk(id,state,attrs)],'en');c.el.hass=h;return h;};
+   if(compact)c.el.style.width='260px';
+   ok(label+' exact front',!!q('.shelly-light[data-view="front"]'));
+   ok(label+' actual brightness, no artificial cycle',cr.classList.contains('on')&&Math.abs(Number(cr.style.getPropertyValue('--shLit-br'))-128/255)<.002&&!cr.classList.contains('cycle'));
+   ok(label+' actual RGB only in RGB active mode',rgb?cr.style.getPropertyValue('--lc').replaceAll(' ','')==='rgb(5,160,225)':cr.style.getPropertyValue('--lc').replaceAll(' ','')!=='rgb(5,160,225)');
+   const b=q('[data-a=color]');ok(label+' actual palette visibility',b.classList.contains('hide')===!(rgb||ct));
+   if(rgb||ct){b.click();ok(label+' actual palette controls',!!q('[data-sw^="c:"]')===rgb&&!!q('[data-sw^="k:"]')===ct);}
+   feed('on',{...a,brightness:null,rgb_color:null,color_temp_kelvin:null});ok(label+' absent brightness no glow',Number(cr.style.getPropertyValue('--shLit-br'))===0);
+   feed('off',a);ok(label+' off still',cr.classList.contains('off')&&Number(cr.style.getPropertyValue('--shLit-br'))===0);
+   const h=feed('unknown',a);q('[data-a=on]')?.click();ok(label+' unknown no service',cr.classList.contains('unavailable')&&Number(cr.style.getPropertyValue('--shLit-br'))===0&&!h.calls.length);
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches)ok(label+' reduced motion',getComputedStyle(q('.shLit-em,.shLit-level')).transitionDuration==='0s');
+   c.el.remove();
+ }
+ for(const [model,n] of Object.entries({neonix:1,ropix:1,floor:1,trigon:6,hexo:9,mosaic:10,bars:9}))for(const compact of [false,true]){
+   const id='light.nolu',a={brightness:96,supported_color_modes:['rgb'],color_mode:'rgb',rgb_color:[10,20,30],effect:'reported effect',effect_list:['reported effect','second']},label='Shelly Nolu '+model+' '+(compact?'compact':'normal');
+   const c=card('led-strip',{model:'shelly_nolu_'+model,entity:id,compact,color_palette:true},[mk(id,'on',a)],'en'),cr=c.sr.querySelector('ha-card'),q=k=>c.sr.querySelector(k),feed=(state,attrs)=>{const h=hassOf([mk(id,state,attrs)],'en');c.el.hass=h;return h;};
+   if(compact)c.el.style.width='260px';
+   ok(label+' front & exact kit count',!!q('.shelly-strip[data-view="front"]')&&c.sr.querySelectorAll('.shNolustrip-chip-lit').length===n);
+   ok(label+' actual uniform RGB, no invented animation',cr.style.getPropertyValue('--ls-c')==='10,20,30'&&Math.abs(Number(cr.style.getPropertyValue('--ls-b'))-96/255)<.01&&!cr.classList.contains('fx')&&!q('linearGradient'));
+   q('#lscol').click();ok(label+' RGB only palette',!!q('[data-sw^="c:"]')&&!q('[data-sw^="k:"]'));
+   const h1=feed('on',{...a,rgb_color:null});q('[data-sw^="c:"]')?.click();ok(label+' effect without foreground blocks color',cr.style.getPropertyValue('--ls-c')==='180,185,194'&&q('#lscol').classList.contains('hide')&&!h1.calls.length);
+   feed('on',{...a,brightness:null});ok(label+' unknown brightness no emission',Number(cr.style.getPropertyValue('--ls-b'))===0);
+   feed('off',a);ok(label+' off still',cr.classList.contains('off')&&Number(cr.style.getPropertyValue('--ls-b'))===0);
+   const h=feed('unavailable',a);q('#lspw').click();ok(label+' unavailable no service',cr.classList.contains('unavailable')&&Number(cr.style.getPropertyValue('--ls-b'))===0&&!h.calls.length);
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches)ok(label+' reduced motion',getComputedStyle(q('.shNolustrip-chip-lit')).transitionDuration==='0s');
+   c.el.remove();
+ }
+}
+
+
+
+{ // LOQED original Touch/Pure exact front and current lock entity, no live operation.
+ for(const model of ['loqed_touch','loqed_pure'])for(const finish of ['silver','black'])for(const width of [360,240]){
+   const cfg={model,finish,entity:'lock.loqed',entity_battery:'sensor.loqed_bat',entity_unlatch:'button.unrelated',entity_lock_n_go:'button.unrelated',confirm_open:true},a={supported_features:1},label=model+' '+finish+' '+width;
+   const c=card('smart-lock',cfg,[mk('lock.loqed','locked',a),mk('sensor.loqed_bat','81',{device_class:'battery',unit_of_measurement:'%'})],'en'),q=k=>c.sr.querySelector(k),cr=q('ha-card'),feed=(state,attr=a,bat='81')=>{const h=hassOf([mk('lock.loqed',state,attr),mk('sensor.loqed_bat',bat,{device_class:'battery',unit_of_measurement:'%'})],'en');c.el.hass=h;return h;};
+   c.el.style.width=width+'px';
+   ok(label+' exact front and finish',!!q('[data-view="front"][data-model="'+model+'"][data-finish="'+finish+'"]'));
+   ok(label+' no fake LED or lever motion',!q('.slv-turn')&&!q('.slv-led'));
+   ok(label+' locked actual state; no invented go',cr.classList.contains('locked')&&q('#slgo').classList.contains('hide'));
+   ok(label+' measured battery',q('.tile[data-k="battery"] .v').textContent.includes('81'));
+   const h=feed('unlocked');q('[data-a=lock]').click();ok(label+' explicit lock actual entity service',h.calls.length===1&&h.calls[0][1]==='lock');
+   for(const st of ['locking','unlocking','opening','jammed','unknown','unavailable']){
+    const ht=feed(st,a,'unknown');q('[data-a=unlock]').click();ok(label+' '+st+' correct state and disabled stale controls',cr.classList.contains(st)&&q('[data-a=unlock]').disabled&&!ht.calls.length&&q('.tile[data-k="battery"] .v').textContent.includes('--'));
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)ok(label+' '+st+' reduced motion',getComputedStyle(q('.slv-arr')).transitionDuration==='0s');
+   }
+   const hm=feed('locked',{supported_features:0});q('[data-a=open]').click();ok(label+' unsupported latch absent and blocked',q('[data-a=open]').classList.contains('hide')&&!hm.calls.length);
+   const ho=feed('locked',a);q('[data-a=open]').click();ok(label+' first open is confirmation only',!ho.calls.length);q('[data-a=open]').click();ok(label+' confirmed supported latch only',ho.calls.length===1&&ho.calls[0][1]==='open'&&ho.calls[0][2].entity_id==='lock.loqed');
+   c.el.remove();
+ }
+ for(const finish of ['silver','black']){const c=card('smart-lock',{model:'loqed_touch',finish,side:'outside',entity:'lock.loqed'},[mk('lock.loqed','locked')],'en');ok('LOQED Touch outside '+finish+' front',!!c.sr.querySelector('[data-view="front"][data-model="loqed_touch"]'));c.el.remove();}
+}
+
+
+{ // Exact Wave plug Z-Wave radio variants; front face and actual relay state only.
+ const models={shelly_wave_plug_s:['white'],shelly_wave_plug_s_lr:['white','black'],shelly_wave_plug_uk:['white'],shelly_wave_plug_uk_lr:['white'],shelly_wave_plug_us:['white'],shelly_wave_plug_us_lr:['white'],shelly_wave_outdoor_plug_s_lr:['beige']};
+ for(const [model,finishes] of Object.entries(models))for(const finish of finishes)for(const compact of [false,true]){
+   const id='switch.wave',p='sensor.wave_power',a={device_class:'power',unit_of_measurement:'W'},label=model+' '+finish+' '+(compact?'compact':'normal');
+   const c=card('simple-switch',{model,finish,entity:id,entity_power:p,compact},[mk(id,'off'),mk(p,'72',a)],'en'),q=k=>c.sr.querySelector(k),cr=q('ha-card'),feed=(state,pw,attrs=a)=>{const h=hassOf([mk(id,state),mk(p,pw,attrs)],'en');c.el.hass=h;return h;};
+   if(compact)c.el.style.width='240px';
+   ok(label+' front real finish',!!q('.wave-plug[data-view="front"][data-finish="'+finish+'"]'));
+   ok(label+' real measured watts do not infer on',cr.classList.contains('off')&&q('.tile[data-k="power"] .v').textContent.includes('72'));
+   const h=feed('on','0');ok(label+' on with actual zero load',cr.classList.contains('on')&&q('.tile[data-k="power"] .v').textContent.includes('0'));
+   q('.pw').click();ok(label+' explicit available switch toggle',h.calls.length===1&&h.calls[0][0]==='switch'&&h.calls[0][1]==='toggle');
+   for(const state of ['unknown','unavailable','open','garbage']){
+     const hu=feed(state,'50');q('.pw').click();q('.rk').dispatchEvent(new MouseEvent('click',{bubbles:true}));ok(label+' '+state+' no default service',cr.classList.contains('unavailable')&&!hu.calls.length&&q('.pw').disabled);
+   }
+   feed('on','12',{unit_of_measurement:'VA'});ok(label+' invalid meter unit no invented watts',q('.tile[data-k="power"] .v').textContent.includes('--'));
+   feed('off','1.2',{unit_of_measurement:'kW'});ok(label+' actual kW conversion',q('.tile[data-k="power"] .v').textContent.includes('1.2'));
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches)ok(label+' reduced motion',getComputedStyle(q('.wave-output')).transitionDuration==='0s');
+   c.el.remove();
+ }
+}
+
+
+{ // Exact 29 Wave relay/meter/cover selector examples; 59 code aliases tested in compiled static runner.
+ const relay={"shelly_wave_1_au": false, "shelly_wave_1_eu": false, "shelly_wave_1_mini": false, "shelly_wave_1_mini_lr": false, "shelly_wave_1_us": false, "shelly_wave_1pm_au": true, "shelly_wave_1pm_eu": true, "shelly_wave_1pm_mini": true, "shelly_wave_1pm_mini_lr": true, "shelly_wave_1pm_us": true, "shelly_wave_2pm_au": true, "shelly_wave_2pm_eu": true, "shelly_wave_2pm_us": true, "shelly_wave_pro_1": false, "shelly_wave_pro_1_lr": false, "shelly_wave_pro_1pm": true, "shelly_wave_pro_1pm_lr": true, "shelly_wave_pro_2": false, "shelly_wave_pro_2_lr": false, "shelly_wave_pro_2pm": true, "shelly_wave_pro_2pm_lr": true, "shelly_wave_pro_3": false, "shelly_wave_pro_3_lr": false};
+ for(const [model,pm] of Object.entries(relay))for(const compact of [false,true]){
+   const id='switch.wave_r',p='sensor.wave_w',a={device_class:'power',unit_of_measurement:'W'},label=model+' '+(compact?'compact':'normal');
+   const c=card('simple-switch',{model,entity:id,entity_power:p,compact},[mk(id,'off'),mk(p,'72',a)],'en'),q=k=>c.sr.querySelector(k),cr=q('ha-card'),feed=(state,pw,attrs=a)=>{const h=hassOf([mk(id,state),mk(p,pw,attrs)],'en');c.el.hass=h;return h;};
+   if(compact)c.el.style.width='240px';
+   ok(label+' real orthographic front',!!q('.wave-relay[data-view="front"]'));
+   ok(label+' off independent of power, only PM measured tile',cr.classList.contains('off')&&q('.tile[data-k="power"]').classList.contains('hide')===!pm);
+   if(pm)ok(label+' measured W',q('.tile[data-k="power"] .v').textContent.includes('72'));
+   const h=feed('on','0');ok(label+' real on at zero measured load',cr.classList.contains('on'));q('.pw').click();ok(label+' available actual switch toggled',h.calls.length===1&&h.calls[0][2].entity_id===id);
+   for(const state of ['unknown','unavailable','garbage']){const hu=feed(state,'100');q('.pw').click();q('.rk').dispatchEvent(new MouseEvent('click',{bubbles:true}));ok(label+' '+state+' no inferred action',cr.classList.contains('unavailable')&&!hu.calls.length&&q('.pw').disabled);}
+   if(pm){feed('on','72',{unit_of_measurement:'VA'});ok(label+' wrong unit neutral',q('.tile[data-k="power"] .v').textContent.includes('--'));}
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches)ok(label+' reduced motion',getComputedStyle(q('.wr-ind')).transitionDuration==='0s');
+   c.el.remove();
+ }
+ for(const model of ["shelly_wave_pm_mini", "shelly_wave_pm_mini_lr"])for(const width of [360,240]){
+   const p='sensor.wave_w',e='sensor.wave_kwh',a={device_class:'power',unit_of_measurement:'W'},b={device_class:'energy',unit_of_measurement:'Wh'},label=model+' '+width;
+   const c=card('electric-meter',{model,entity_power:p,entity_index:e},[mk(p,'0',a),mk(e,'1234',b)],'en'),q=k=>c.sr.querySelector(k),cr=q('ha-card'),feed=(v,attrs=a)=>{const h=hassOf([mk(p,v,attrs),mk(e,'1234',b)],'en');c.el.hass=h;return h;};
+   c.el.style.width=width+'px';
+   ok(label+' exact meter front, no switch',!!q('.wave-meter[data-view="front"]')&&!q('button')&&!q('.em-d'));
+   ok(label+' measured zero idle',cr.classList.contains('idle'));
+   feed('2',{device_class:'power',unit_of_measurement:'kW'});ok(label+' measured active',cr.classList.contains('consuming')&&q('.tile[data-k="power"] .v').textContent.includes('2,000'));
+   feed('unavailable');ok(label+' absent power not inferred from index',cr.classList.contains('unavailable'));
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches)ok(label+' reduced motion',getComputedStyle(q('.wave-meter-active')).transitionDuration==='0s');
+   c.el.remove();
+ }
+ for(const model of ["shelly_wave_pro_shutter_lr", "shelly_wave_shutter_eu_au", "shelly_wave_shutter_eu_lr", "shelly_wave_shutter_us"])for(const kind of ['roller-shutter','venetian-blind'])for(const compact of [false,true]){
+   const id='cover.wave_c',p='sensor.wave_w',a={current_position:28,current_tilt_position:40,supported_features:15|128},label=model+' '+kind+' '+(compact?'compact':'normal');
+   const c=card(kind,{model,entity:id,entity_power:p,compact,half_position:55},[mk(id,'open',a),mk(p,'44',{device_class:'power',unit_of_measurement:'W'})],'en'),q=k=>c.sr.querySelector(k),cr=q('ha-card'),feed=(state,attrs=a)=>{const h=hassOf([mk(id,state,attrs),mk(p,'44',{device_class:'power',unit_of_measurement:'W'})],'en');c.el.hass=h;return h;};
+   if(compact)c.el.style.width='240px';
+   ok(label+' exact module front',!!q('.wave-cover-front[data-view="front"]'));
+   ok(label+' actual current position/tilt',cr.classList.contains('partial')&&Number(cr.style.getPropertyValue('--wave-pos'))===.28&&Number(cr.style.getPropertyValue('--wave-tilt'))===.4);
+   const h=feed('open',a);q('[data-a=half]').click();ok(label+' real feature-bit half position',h.calls.length===1&&h.calls[0][1]==='set_cover_position'&&h.calls[0][2].position===55);
+   feed('opening',{...a,current_position:34});ok(label+' actual movement',cr.classList.contains('opening')&&Number(cr.style.getPropertyValue('--wave-pos'))===.34);
+   for(const state of ['unknown','unavailable']){const hu=feed(state,a);q('[data-a=half]').click();q('#shpos input').dispatchEvent(new Event('change',{bubbles:true}));ok(label+' '+state+' no inferred position or service',cr.classList.contains('wave-no-pos')&&!hu.calls.length&&q('#shpos').classList.contains('hide'));}
+   const hu=feed('open',{supported_features:1,current_position:null});q('[data-a=half]').click();ok(label+' unreported position no slats/no fake action',cr.classList.contains('wave-no-pos')&&!hu.calls.length);
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches)ok(label+' reduced motion',getComputedStyle(q('.wave-cover-pos')).transitionDuration==='0s');
+   c.el.remove();
+ }
+}
+
+
+{ // Remaining exact Wave dimmer, scene-input and sensor models.
+ for(const model of ["shelly_wave_dimmer_anz", "shelly_wave_dimmer_eu_lr", "shelly_wave_dimmer_us_lr", "shelly_wave_pro_dimmer_1pm", "shelly_wave_pro_dimmer_2pm"])for(const compact of [false,true]){
+  const id='light.wave_dim',attrs={supported_color_modes:['brightness'],color_mode:'brightness',brightness:128},label=model+' '+(compact?'compact':'normal');
+  const c=card('light-bulb',{model,entity:id,compact,color_palette:true},[mk(id,'on',attrs)],'en'),q=k=>c.sr.querySelector(k),cr=q('ha-card'),feed=(state,a)=>{const h=hassOf([mk(id,state,a)],'en');c.el.hass=h;return h;};
+  if(compact)c.el.style.width='240px';
+  ok(label+' front true module, actual brightness only',!!q('.wave-dimmer[data-view="front"]')&&Math.abs(Number(cr.style.getPropertyValue('--wvDim-br'))-128/255)<.002);
+  ok(label+' no RGB/CCT color controls',q('[data-a=color]').classList.contains('hide'));
+  feed('on',{...attrs,brightness:null});ok(label+' unknown level not inferred',Number(cr.style.getPropertyValue('--wvDim-br'))===0);
+  feed('off',attrs);ok(label+' actual off',cr.classList.contains('off')&&Number(cr.style.getPropertyValue('--wvDim-br'))===0);
+  const h=feed('unknown',attrs);q('[data-a=on]').click();ok(label+' unknown cannot send service',cr.classList.contains('unavailable')&&!h.calls.length);
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)ok(label+' reduced motion',getComputedStyle(q('.wvDim-level')).transitionDuration==='0s');
+  c.el.remove();
+ }
+ for(const model of ["shelly_wave_i4", "shelly_wave_i4_dc", "shelly_wave_i4_dc_lr", "shelly_wave_i4_lr"])for(const compact of [false,true]){
+  const i1='binary_sensor.wave_input1',i2='binary_sensor.wave_input2',ev='event.wave_input3',t=new Date(Date.now()-10000).toISOString(),label=model+' '+(compact?'compact':'normal');
+  const c=card('simple-switch',{model,compact,entity_input_1:i1,entity_input_2:i2,entity_event_3:ev,entity:'switch.unrelated'},[mk(i1,'on'),mk(i2,'off'),mk(ev,t,{event_type:'KeyPressed'})],'en'),q=k=>c.sr.querySelector(k),cr=q('ha-card');
+  if(compact)c.el.style.width='240px';
+  ok(label+' true front no controls',!!q('.wave-input[data-view="front"]')&&!q('button')&&!q('.rk[role=button]'));
+  ok(label+' actual independent binary input indicators',q('#wi1').classList.contains('on')&&q('#wi2').classList.contains('off')&&q('#wi4').classList.contains('unknown'));
+  ok(label+' actual last event not active relay',q('#wi3').textContent.includes('KeyPressed')&&q('#wi3').classList.contains('unknown')&&!q('#wi3').classList.contains('new-event'));
+  const h=hassOf([mk(i1,'unknown'),mk(i2,'on'),mk(ev,new Date().toISOString(),{event_type:'KeyPressed2x'})],'en');c.el.hass=h;q('.wave-input').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+  ok(label+' new reported event and no side-effect',q('#wi1').classList.contains('unknown')&&q('#wi2').classList.contains('on')&&q('#wi3').textContent.includes('KeyPressed2x')&&!h.calls.length);
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)ok(label+' reduced motion',getComputedStyle(q('#wi3')).animationName==='none');
+  c.el.remove();
+ }
+ for(const width of [360,240]){
+  const id='binary_sensor.wave_door',bat='sensor.wave_battery',lux='sensor.wave_lux',ti='sensor.wave_angle',cfg={model:'shelly_wave_door_window',entity:id,entity_battery:bat,entity_illuminance:lux,entity_tilt:ti},label='Wave Door/Window '+width;
+  const c=card('door-sensor',cfg,[mk(id,'on'),mk(bat,'81',{device_class:'battery',unit_of_measurement:'%'}),mk(lux,'34',{unit_of_measurement:'lx'}),mk(ti,'29',{unit_of_measurement:'°'})],'en'),q=k=>c.sr.querySelector(k),cr=q('ha-card');c.el.style.width=width+'px';
+  ok(label+' actual front and state',!!q('.wave-door[data-view="front"]')&&cr.classList.contains('open'));
+  ok(label+' measured lux/tilt',q('#wdlux').textContent.includes('34')&&q('#wdtilt').textContent.includes('29'));
+  c.el.hass=hassOf([mk(id,'off')],'en');ok(label+' closed actual and missing measure neutral',cr.classList.contains('closed')&&!q('#wdlux').textContent&&!q('#wdtilt').textContent);
+  c.el.hass=hassOf([mk(id,'unknown')],'en');ok(label+' unknown not closed',cr.classList.contains('unknown')&&!cr.classList.contains('closed'));
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)ok(label+' reduced motion',getComputedStyle(q('.wave-door-overlay')).transitionDuration==='0s');
+  c.el.remove();
+  const mid='binary_sensor.wave_motion',mc=card('motion-sensor',{model:'shelly_wave_motion',entity:mid,entity_battery:bat,entity_illuminance:lux},[mk(mid,'on'),mk(bat,'81',{device_class:'battery',unit_of_measurement:'%'}),mk(lux,'34',{device_class:'illuminance',unit_of_measurement:'lx'})],'en'),mq=k=>mc.sr.querySelector(k),mcr=mq('ha-card');mc.el.style.width=width+'px';
+  ok('Wave motion '+width+' actual front and motion',!!mq('.wave-motion[data-view="front"]')&&mcr.classList.contains('motion'));
+  mc.el.hass=hassOf([mk(mid,'off')],'en');ok('Wave motion '+width+' actual clear no guessed recent motion',mcr.classList.contains('clear'));
+  mc.el.hass=hassOf([mk(mid,'unavailable')],'en');ok('Wave motion '+width+' unavailable neutral',mcr.classList.contains('unavailable'));
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)ok('Wave motion '+width+' reduced motion',getComputedStyle(mq('.wave-motion-ring')).animationName==='none');
+  mc.el.remove();
+  const temp='sensor.wave_temp',hum='sensor.wave_hum',hc=card('room-climate',{variant:'shelly_wave_ht',entity_temperature:temp,entity_humidity:hum,show_graph:false},[mk(temp,'22',{device_class:'temperature',unit_of_measurement:'°C'}),mk(hum,'54',{device_class:'humidity',unit_of_measurement:'%'})],'en'),hq=k=>hc.sr.querySelector(k);hc.el.style.width=width+'px';
+  ok('Wave H&T '+width+' actual face separate real values',!!hq('.wave-ht[data-view="front"]')&&hq('#whttemp').textContent.includes('22')&&hq('#whthum').textContent.includes('54'));
+  hc.el.hass=hassOf([mk(temp,'unavailable'),mk(hum,'invalid')],'en');ok('Wave H&T '+width+' missing values neutral',hq('#whttemp').textContent==='--'&&hq('#whthum').textContent==='--');
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)ok('Wave H&T '+width+' reduced motion',getComputedStyle(hq('.wave-ht-band')).transitionDuration==='0s');
+  hc.el.remove();
+ }
+}
+{ // Shelly historical exact GU10 and SHBLB bulbs: actual state, front and capability.
+ const lightKeys=Object.entries({duo_gu10:'light-bulb',duo_rgbw_gu10:'color-bulb',bulb_gen1:'color-bulb'});
+ for(const [model,kind] of lightKeys)for(const compact of [false,true]){
+   const id='light.shelly',rgb=kind==='color-bulb',ct=true,dim=!rgb&&!ct&&!model.startsWith('vintage'),a={brightness:128,supported_color_modes:[...(rgb?['rgb']:[]),...(ct?['color_temp']:[]),...(!rgb&&!ct?['brightness']:[])],color_mode:rgb?'rgb':ct?'color_temp':'brightness',rgb_color:[5,160,225],color_temp_kelvin:3100},label='Shelly '+model+' '+(compact?'compact':'normal');
+   const c=card(kind,{model:'shelly_'+model,entity:id,compact,color_palette:true},[mk(id,'on',a)],'en'),cr=c.sr.querySelector('ha-card'),q=k=>c.sr.querySelector(k),feed=(state,attrs)=>{const h=hassOf([mk(id,state,attrs)],'en');c.el.hass=h;return h;};
+   if(compact)c.el.style.width='260px';
+   ok(label+' exact front',!!q('.shelly-light[data-view="front"][data-cap="'+(model.endsWith('gu10')?'GU10':'E27')+'"]'));
+   ok(label+' actual brightness, no artificial cycle',cr.classList.contains('on')&&Math.abs(Number(cr.style.getPropertyValue('--shLit-br'))-128/255)<.002&&!cr.classList.contains('cycle'));
+   ok(label+' actual RGB only in RGB active mode',rgb?cr.style.getPropertyValue('--lc').replaceAll(' ','')==='rgb(5,160,225)':cr.style.getPropertyValue('--lc').replaceAll(' ','')!=='rgb(5,160,225)');
+   const b=q('[data-a=color]');ok(label+' actual palette visibility',b.classList.contains('hide')===!(rgb||ct));
+   if(rgb||ct){b.click();ok(label+' actual palette controls',!!q('[data-sw^="c:"]')===rgb&&!!q('[data-sw^="k:"]')===ct);}
+   feed('on',{...a,color_mode:'color_temp',color_temp_kelvin:3100});ok(label+' actual CCT distinct from prior RGB',cr.style.getPropertyValue('--lc').replaceAll(' ','')!=='rgb(5,160,225)');
+   feed('on',{...a,brightness:null,rgb_color:null,color_temp_kelvin:null});ok(label+' absent brightness no glow',Number(cr.style.getPropertyValue('--shLit-br'))===0);
+   feed('off',a);ok(label+' off still',cr.classList.contains('off')&&Number(cr.style.getPropertyValue('--shLit-br'))===0);
+   const h=feed('unknown',a);q('[data-a=on]')?.click();ok(label+' unknown no service',cr.classList.contains('unavailable')&&Number(cr.style.getPropertyValue('--shLit-br'))===0&&!h.calls.length);
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches)ok(label+' reduced motion',getComputedStyle(q('.shLit-em,.shLit-level')).transitionDuration==='0s');
+   c.el.remove();
+ }
+}
+
+
+// Late exact verified Shelly historical devices: real on/off, alarm, contact and native cover.
+{
+ for(const model of ['shelly_plug_cn_gen3','shelly_2_gen1'])for(const view of ['front','side'])for(const compact of [false,true]){
+   const cfg={model,view,compact,entity:'switch.actual',entity_power:'sensor.power'},a={device_class:'power',unit_of_measurement:'W'},c=card('simple-switch',cfg,[mk('switch.actual','off'),mk('sensor.power','0',a)],'en'),q=s=>c.sr.querySelector(s),ck=(n,b)=>ok(model+view+compact+n,b);
+   ck('exact front or angle',q('svg.module').dataset.view===view&&q('ha-card').classList.contains('off'));
+   if(model==='shelly_plug_cn_gen3')ck('exact CN face',q('svg .slot')&&c.sr.querySelectorAll('.slot').length===5);
+   const h=hassOf([mk('switch.actual','on'),mk('sensor.power','12',a)],'en');c.el.hass=h;ck('real output and measured W',q('ha-card').classList.contains('on')&&c.el._compute().pw===12);q('.pw').click();ck('explicit selected output',h.calls.length===1&&h.calls[0][2].entity_id==='switch.actual');
+   const bad=hassOf([mk('switch.actual','unavailable')],'en');c.el.hass=bad;q('.pw').click();ck('unavailable not controllable',q('ha-card').classList.contains('unavailable')&&!bad.calls.length);c.el.remove();
+ }
+ for(const view of ['front','side'])for(const compact of [false,true]){
+   const cfg={model:'shelly_door_window_1',view,compact,entity:'binary_sensor.actual'},c=card('door-sensor',cfg,[mk('binary_sensor.actual','off',{device_class:'door'})],'en'),q=s=>c.sr.querySelector(s);
+   ok('DW1 true front/angle '+view+compact,q('.shelly-art').dataset.view===view&&q('ha-card').classList.contains('closed'));
+   c.el.hass=hassOf([mk('binary_sensor.actual','on',{device_class:'door'})],'en');ok('DW1 actual open',q('ha-card').classList.contains('open'));
+   c.el.hass=hassOf([mk('binary_sensor.actual','unknown',{device_class:'door'})],'en');ok('DW1 unknown neutral',q('ha-card').classList.contains('unknown'));c.el.remove();
+   const sc={model:'shelly_smoke_gen1',view,compact,entity_smoke:'binary_sensor.smoke',entity_test_button:'button.test',entity_silence:'switch.silence',entity_valve:'switch.valve',tap_action:{action:'toggle'}},states=v=>[mk('binary_sensor.smoke',v,{device_class:'smoke'}),mk('button.test','unknown'),mk('switch.silence','on'),mk('switch.valve','on')],a=card('smoke-detector',sc,states('off'),'en'),z=s=>a.sr.querySelector(s);
+   ok('SHSM01 exact art '+view+compact,z('.shelly-alarm-art').dataset.view===view&&a.el._c.detector==='smoke'&&z('ha-card').classList.contains('ok'));
+   for(const [v,k] of [['on','alarm'],['unknown','unknown'],['unavailable','unavailable']]){
+    const h=hassOf(states(v),'en');a.el.hass=h;z('#sdtest').click();z('#sdmute').click();z('#sdvalve').click();z('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));ok('SHSM01 actual '+v,z('ha-card').classList.contains(k)&&!h.calls.length);
+   }a.el.remove();
+   const cc={model:'shelly_2_gen1_cover',view,compact,entity:'cover.actual',entity_open:'switch.decoy'},cover=(v,pos,sf=15)=>[mk('cover.actual',v,{current_position:pos,supported_features:sf}),mk('switch.decoy','off')],cv=card('roller-shutter',cc,cover('closed',0),'en'),f=s=>cv.sr.querySelector(s);
+   ok('SHSW21 cover profile true view '+view+compact,f('.shelly-cover').dataset.view===view&&cv.el._compute().pos===0);
+   const open=hassOf(cover('closed',0),'en');cv.el.hass=open;f('[data-a="open"]').click();ok('SHSW21 true selected cover service',open.calls.length===1&&open.calls[0][2].entity_id==='cover.actual');
+   cv.el.hass=hassOf(cover('opening',38),'en');ok('SHSW21 actual position',cv.el._compute().pos===38&&cv.el._compute().st==='opening');
+   const bad=hassOf(cover('unavailable',null),'en');cv.el.hass=bad;f('[data-a="open"]').click();ok('SHSW21 unavailable no false position or action',!cv.el._compute().known&&!bad.calls.length);cv.el.remove();
+ }
+}
+
+// Every exact supported radio order code resolves through the actual card, not only static lookup.
+{
+ const aliases=[["QNSW-001X15US", "shelly_wave_1_us", "relay"], ["QLSW-001X16EU", "shelly_wave_1_eu", "relay"], ["QLSW-001X15US", "shelly_wave_1_us", "relay"], ["QNSW-001P15US", "shelly_wave_1pm_us", "relay"], ["QLSW-001P16EU", "shelly_wave_1pm_eu", "relay"], ["QLSW-001P15US", "shelly_wave_1pm_us", "relay"], ["QNSW-002P14US", "shelly_wave_2pm_us", "relay"], ["QLSW-002P16EU", "shelly_wave_2pm_eu", "relay"], ["QLSW-002P14US", "shelly_wave_2pm_us", "relay"], ["QLSH-001P10EU", "shelly_wave_shutter_eu_lr", "cover"], ["QNSH-001P07US", "shelly_wave_shutter_us", "cover"], ["QLSH-001P07US", "shelly_wave_shutter_us", "cover"], ["QPDM-0A1P01EU", "shelly_wave_pro_dimmer_1pm", "dimmer"], ["QPDM-0A1P01US", "shelly_wave_pro_dimmer_1pm", "dimmer"], ["QPDM-0A1P01AU", "shelly_wave_pro_dimmer_1pm", "dimmer"], ["QUDM-0A1P01EU", "shelly_wave_pro_dimmer_1pm", "dimmer"], ["QUDM-0A1P01US", "shelly_wave_pro_dimmer_1pm", "dimmer"], ["QPDM-0A2P01EU", "shelly_wave_pro_dimmer_2pm", "dimmer"], ["QPDM-0A2P01US", "shelly_wave_pro_dimmer_2pm", "dimmer"], ["QPDM-0A2P01AU", "shelly_wave_pro_dimmer_2pm", "dimmer"], ["QUDM-0A2P01EU", "shelly_wave_pro_dimmer_2pm", "dimmer"], ["QUDM-0A2P01US", "shelly_wave_pro_dimmer_2pm", "dimmer"], ["QNDW-002CEU", "shelly_wave_door_window", "door"], ["QLDW-002CUS", "shelly_wave_door_window", "door"], ["QLDW-002CEU", "shelly_wave_door_window", "door"], ["QLHT-0U2ZEU", "shelly_wave_ht", "ht"], ["QLHT-0U2ZUS", "shelly_wave_ht", "ht"], ["QNHT-0U2ZAU", "shelly_wave_ht", "ht"], ["QLDM-0A101EUL", "shelly_wave_dimmer_eu_lr", "dimmer"], ["QNDM-0A101AUL", "shelly_wave_dimmer_anz", "dimmer"], ["QNDM-0A101USL", "shelly_wave_dimmer_us_lr", "dimmer"], ["QTSW-0A1X8US", "shelly_wave_1_mini_lr", "relay"], ["QTSW-0A1X8EU", "shelly_wave_1_mini_lr", "relay"], ["QTSW-0A1P8EU", "shelly_wave_1pm_mini_lr", "relay"], ["QTSW-0A1P8US", "shelly_wave_1pm_mini_lr", "relay"], ["QTEM-0A1PC16EU", "shelly_wave_pm_mini_lr", "meter"], ["QTEM-0A1PC16US", "shelly_wave_pm_mini_lr", "meter"], ["QLSN-0A24XEU", "shelly_wave_i4_lr", "input"], ["QLSN-0A24XUS", "shelly_wave_i4_lr", "input"], ["QLSN-0D24XEU", "shelly_wave_i4_dc_lr", "input"], ["QLSN-0D24XUS", "shelly_wave_i4_dc_lr", "input"], ["QUSW-0A1P15US", "shelly_wave_pro_1pm_lr", "relay"], ["QUSW-0A2P16EU", "shelly_wave_pro_2pm_lr", "relay"], ["QUSW-0A2P25US", "shelly_wave_pro_2pm_lr", "relay"], ["QLMO-003FUS", "shelly_wave_motion", "motion"], ["QLMO-003FEU", "shelly_wave_motion", "motion"], ["QUSW-0A1X15US", "shelly_wave_pro_1_lr", "relay"], ["QUSW-0A2X25US", "shelly_wave_pro_2_lr", "relay"], ["QUSW-0A3X16US", "shelly_wave_pro_3_lr", "relay"], ["QUSW-0A3X16EU", "shelly_wave_pro_3_lr", "relay"], ["QNPL-0A112EU", "shelly_wave_plug_s", "plug"], ["QLPL-0A112EU", "shelly_wave_plug_s_lr", "plug"], ["QLPL-001X16US", "shelly_wave_plug_us_lr", "plug"], ["QLPL-001X12UK", "shelly_wave_plug_uk_lr", "plug"], ["QUSH-0A1P10US", "shelly_wave_pro_shutter_lr", "cover"], ["QUSH-0A1P10EU", "shelly_wave_pro_shutter_lr", "cover"], ["QLPL-2A112EU", "shelly_wave_outdoor_plug_s_lr", "plug"], ["QNSW-001X16EU", "shelly_wave_1_eu", "relay"], ["QNSW-001X16AU", "shelly_wave_1_au", "relay"], ["QNSW-001P16EU", "shelly_wave_1pm_eu", "relay"], ["QNSW-001P16AU", "shelly_wave_1pm_au", "relay"], ["QNSW-002P16EU", "shelly_wave_2pm_eu", "relay"], ["QNSW-002P16AU", "shelly_wave_2pm_au", "relay"], ["QNSH-001P10EU", "shelly_wave_shutter_eu_au", "cover"], ["QNSH-001P10AU", "shelly_wave_shutter_eu_au", "cover"], ["QNSN-0A24XEU", "shelly_wave_i4", "input"], ["QNSN-0A24XUS", "shelly_wave_i4", "input"], ["QNSN-0A24XAU", "shelly_wave_i4", "input"], ["QNSN-0D24XEU", "shelly_wave_i4_dc", "input"], ["QNSN-0D24XUS", "shelly_wave_i4_dc", "input"], ["QNSN-0D24XAU", "shelly_wave_i4_dc", "input"], ["QPSW-0A1X16EU", "shelly_wave_pro_1", "relay"], ["QPSW-0A1X16US", "shelly_wave_pro_1", "relay"], ["QPSW-0A1X16AU", "shelly_wave_pro_1", "relay"], ["QPSW-0A2X16EU", "shelly_wave_pro_2", "relay"], ["QPSW-0A2X16US", "shelly_wave_pro_2", "relay"], ["QPSW-0A2X16AU", "shelly_wave_pro_2", "relay"], ["QPSW-0A1P16EU", "shelly_wave_pro_1pm", "relay"], ["QPSW-0A1P16US", "shelly_wave_pro_1pm", "relay"], ["QPSW-0A1P16AU", "shelly_wave_pro_1pm", "relay"], ["QPSW-0A2P16EU", "shelly_wave_pro_2pm", "relay"], ["QPSW-0A2P16US", "shelly_wave_pro_2pm", "relay"], ["QPSW-0A2P16AU", "shelly_wave_pro_2pm", "relay"], ["QPSW-0A3X16EU", "shelly_wave_pro_3", "relay"], ["QPSW-0A3X16US", "shelly_wave_pro_3", "relay"], ["QPSW-0A3X16AU", "shelly_wave_pro_3", "relay"], ["QMSW-0A1X8EU", "shelly_wave_1_mini", "relay"], ["QMSW-0A1X8US", "shelly_wave_1_mini", "relay"], ["QMSW-0A1X8AU", "shelly_wave_1_mini", "relay"], ["QMSW-0A1P8EU", "shelly_wave_1pm_mini", "relay"], ["QMSW-0A1P8US", "shelly_wave_1pm_mini", "relay"], ["QMSW-0A1P8AU", "shelly_wave_1pm_mini", "relay"], ["QMEM-0A1PC16EU", "shelly_wave_pm_mini", "meter"], ["QMEM-0A1PC16US", "shelly_wave_pm_mini", "meter"], ["QMEM-0A1PC16AU", "shelly_wave_pm_mini", "meter"], ["QNPL-001X12UK", "shelly_wave_plug_uk", "plug"], ["QNPL-001X16US", "shelly_wave_plug_us", "plug"]];
+ const ctype={plug:['simple-switch','.wave-plug'],relay:['simple-switch','.wave-relay'],input:['simple-switch','.wave-input'],meter:['electric-meter','.wave-meter'],cover:['roller-shutter','.wave-cover-front'],door:['door-sensor','.wave-door'],motion:['motion-sensor','.wave-motion'],ht:['room-climate','.wave-ht'],dimmer:['light-bulb','.wave-dimmer']};
+ function cfgFor(t,key,compact){
+   const cfg={model:key,compact};let states,alternate;
+   if(['relay','plug'].includes(t)){cfg.entity='switch.wave';states=[mk(cfg.entity,'on')];alternate=[mk(cfg.entity,'off')];}
+   if(t==='input'){cfg.entity_input_1='binary_sensor.wave';states=[mk(cfg.entity_input_1,'on')];alternate=[mk(cfg.entity_input_1,'off')];}
+   if(t==='meter'){cfg.entity_power='sensor.wave';const a={device_class:'power',unit_of_measurement:'W'};states=[mk(cfg.entity_power,'24',a)];alternate=[mk(cfg.entity_power,'0',a)];}
+   if(t==='cover'){cfg.entity='cover.wave';states=[mk(cfg.entity,'open',{current_position:40,supported_features:15})];alternate=[mk(cfg.entity,'closed',{current_position:0,supported_features:15})];}
+   if(t==='door'||t==='motion'){cfg.entity='binary_sensor.wave';const a={device_class:t==='door'?'door':'motion'};states=[mk(cfg.entity,'on',a)];alternate=[mk(cfg.entity,'off',a)];}
+   if(t==='ht'){cfg.variant=key;cfg.entity_temperature='sensor.wave';cfg.show_graph=false;const a={device_class:'temperature',unit_of_measurement:'°C'};states=[mk(cfg.entity_temperature,'22',a)];alternate=[mk(cfg.entity_temperature,'18',a)];}
+   if(t==='dimmer'){cfg.entity='light.wave';const a={brightness:128,color_mode:'brightness',supported_color_modes:['brightness']};states=[mk(cfg.entity,'on',a)];alternate=[mk(cfg.entity,'off',a)];}
+   return {cfg,states,alternate};
+ }
+ for(const [code,key,t] of aliases)for(const compact of [false,true]){
+  const [kind,selector]=ctype[t],a=cfgFor(t,code,compact),b=cfgFor(t,key,compact),x=card(kind,a.cfg,a.states,'en'),y=card(kind,b.cfg,b.states,'en'),xr=x.sr.querySelector(selector),yr=y.sr.querySelector(selector),hasCode=z=>z&&((z.dataset.orderCodes||z.dataset.variant||'').split(' ').includes(code));
+  ok(code+' actual alias '+compact,!!xr&&!!yr&&xr.dataset.view==='front'&&yr.dataset.view==='front'&&hasCode(xr)&&hasCode(yr)&&(xr.dataset.model||xr.dataset.variant)===(yr.dataset.model||yr.dataset.variant));
+  ok(code+' equivalent report '+compact,x.sr.querySelector('ha-card').className===y.sr.querySelector('ha-card').className);
+  x.el.hass=hassOf(a.alternate,'en');y.el.hass=hassOf(b.alternate,'en');
+  ok(code+' equivalent changed report '+compact,x.sr.querySelector('ha-card').className===y.sr.querySelector('ha-card').className);
+  x.el.remove();y.el.remove();
+ }
+}
+// Native meter aliases remain identical manual model mappings, no extra physical selectors.
+{
+ for(const [alias,canonical] of [['shelly_pro_em','shelly_pro_em_50'],['shelly_pro_3em_v2','shelly_pro_3em']]){
+  const cfg={model:alias,entity_power:'sensor.real'},c=card('electric-meter',cfg,[mk('sensor.real','12',{device_class:'power',unit_of_measurement:'W'})],'en');
+  ok(alias+' native canonical case',c.el._c.model===canonical&&cfg.model===alias&&c.sr.querySelector('svg').dataset.view==='front');c.el.remove();
+ }
+}
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

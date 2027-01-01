@@ -30,3 +30,12 @@ orientation: landscape                           # or portrait
 | `show_controls`, `show_status`, `show_brightness`, `show_battery`, `show_cpu`, `show_ram`, `show_uptime`, `show_power`, `show_energy`, `compact`, `animations`, `extra_tiles`, `labels`, `language`, `illustration_size`, `transparent`, `tile_background`, `tile_order`, `tap_action`, `hold_action` | the usual options |
 
 States: **Screen on**, **Slideshow**, **Screen off**, **Unavailable** (no entity answers). Tapping the tablet opens the details of the screen entity.
+
+### Shelly wall panel read-only profiles
+The native [Shelly integration](https://www.home-assistant.io/integrations/shelly/) exposes display brightness **configuration**, including the manual level (unavailable when automatic brightness is active). This is not actual emitted brightness, touchscreen UI state or screen-power telemetry. Select the model and finish, then optionally map a genuine `number` display brightness level with percentage units. Optionally map an actual relay switch as `entity_output` for read-only output status, not screen state. These profiles deliberately do not show a fake live dashboard/clock, send switch/brightness/reboot commands, or infer activity from unrelated sensors. The abstract setting bar outside the glass shows only valid 0–100% configuration. Other wall tablet models retain existing behavior. Front default, optional `view: side` and `compact: true`.
+- `shelly_wall_display_white`, `shelly_wall_display_black`
+- `shelly_wall_display_x2_silver`, `shelly_wall_display_x2_black`
+- `shelly_wall_display_x1i_silver`, `shelly_wall_display_x1i_black`
+- `shelly_wall_display_x2i_silver`, `shelly_wall_display_x2i_black`
+- `shelly_wall_display_xl_grey`, `shelly_wall_display_xl_black`
+Power-base/stand/bundled H&T accessories do not create duplicate panels. See exact OEM product and finish identification. Real firmware feature availability varies.

@@ -2194,6 +2194,10 @@
     "slider_below": "Unter der Zeichnung, volle Breite"
   },
   "shutter": {
+    "view": "Ansicht",
+    "v_front": "Vorne",
+    "v_side": "Seite",
+    "unknown": "Unbekannt",
     "sliding_curtain": "Schiebevorhänge",
     "roller_shutter": "Rollladen",
     "venetian_blind": "Jalousie",
@@ -2292,6 +2296,13 @@
     "variant_belgian": "Belgisch (kommunizierender G4-Zähler, Foto)"
   },
   "electric_meter": {
+    "breaker_output": "Ausgang",
+    "on": "An",
+    "off": "Aus",
+    "unknown": "Unbekannt",
+    "view": "Ansicht",
+    "v_front": "Vorne",
+    "v_side": "Seite",
     "name": "Stromzähler",
     "idle": "Kein Verbrauch",
     "consuming": "Verbrauch läuft",
@@ -2318,6 +2329,11 @@
     "battery": "Batterien"
   },
   "trv": {
+    "view": "Ansicht",
+    "v_front": "Vorne",
+    "v_side": "Seite",
+    "unknown": "Unbekannt",
+    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
     "name": "Heizkörperthermostat",
     "idle": "Temperatur erreicht",
     "heating": "Heizt",
@@ -2362,6 +2378,12 @@
     "model_sonoff_trv_zbt": "Thermostatkopf Sonoff TRV-ZBT (2. Generation, Farbdisplay)"
   },
   "room_climate": {
+    "view": "Ansicht",
+    "v_front": "Vorne",
+    "v_side": "Seite",
+    "unknown": "Unbekannt",
+    "partial": "Teildaten",
+    "reading": "Messwerte",
     "st_vaillant_sensocomfort": "Vaillant sensoCOMFORT",
     "current_room_temp": "Aktuelle Raumtemperatur",
     "flow_temp": "Vorlauftemperatur",
@@ -2423,7 +2445,7 @@
     "st_dial": "Zeigerinstrument",
     "st_neon": "Neon",
     "st_netatmo": "Netatmo",
-    "st_shelly": "Shelly BLU H&T (E-Ink)",
+    "st_shelly": "Shelly (frühere Display-Illustration)",
     "st_tado_v3": "Tado V3+ (weiß, Punktmatrix)",
     "st_tado_x": "Tado X (schwarz)",
     "shelly_white": "Weißes Gehäuse",
@@ -2496,6 +2518,10 @@
     "model_boks": "BOKS (Paketbox)"
   },
   "smoke_detector": {
+    "view": "Ansicht",
+    "v_front": "Vorne",
+    "v_side": "Seite",
+    "unknown": "Unbekannt",
     "name": "Rauchmelder",
     "ok": "OK",
     "alarm": "Rauch!",
@@ -2535,6 +2561,10 @@
     "close_valve": "Ventil schließen"
   },
   "leak_detector": {
+    "view": "Ansicht",
+    "v_front": "Vorne",
+    "v_side": "Seite",
+    "unknown": "Unbekannt",
     "name": "Wassermelder",
     "dry": "Trocken",
     "leak": "Leck!",
@@ -4021,6 +4051,12 @@
     "alarm_alert": "Überhitzungs- oder Fehlerschutz ausgelöst"
   },
   "simple_switch": {
+    "input_event": "Letztes Eingabeereignis",
+    "input_state": "Eingangszustand",
+    "view": "Ansicht",
+    "v_side": "Seite",
+    "v_front": "Vorne",
+    "unknown": "Unbekannt",
     "name": "Einfacher Schalter",
     "on": "An",
     "off": "Aus",
@@ -4556,6 +4592,9 @@
     "f_auto_entities": "Andere Sensoren des Geräts finden"
   },
   "gateway": {
+    "view": "Ansicht",
+    "v_front": "Vorne",
+    "v_side": "Seite",
     "name": "Smart-Home-Gateway",
     "online": "Online",
     "offline": "Offline",
@@ -4626,6 +4665,9 @@
     "siren_off": "Sirene aus"
   },
   "door_sensor": {
+    "view": "Ansicht",
+    "v_front": "Vorne",
+    "v_side": "Seite",
     "name": "Türsensor",
     "name_service_door": "Nebentürsensor",
     "name_window": "Fenstersensor",
@@ -4655,6 +4697,10 @@
     "leaf_right": "Rechts"
   },
   "motion_sensor": {
+    "view": "Ansicht",
+    "v_front": "Vorne",
+    "v_side": "Seite",
+    "objects": "Objekte",
     "name": "Bewegungsmelder",
     "model_room": "Raumszene (Standard)",
     "model_aqara": "Standmelder (Typ Aqara)",
@@ -5100,6 +5146,14 @@
     "f_entity_devices": "Anzahl angelernter Geräte (sensor, optional)"
   },
   "wall_tablet": {
+    "view": "Ansicht",
+    "v_front": "Vorne",
+    "v_side": "Seite",
+    "unknown": "Unbekannt",
+    "on": "An",
+    "off": "Aus",
+    "unavailable": "Nicht verfügbar",
+    "output": "Ausgang",
     "name": "Wandtablet",
     "st_on": "Display an",
     "st_off": "Display aus",

@@ -1174,6 +1174,10 @@
     "slider_below": "A rajz alatt, teljes szélességben"
   },
   "shutter": {
+    "view": "Nézet",
+    "v_front": "Elölről",
+    "v_side": "Oldalról",
+    "unknown": "Ismeretlen",
     "sliding_curtain": "Elhúzható függönyök",
     "roller_shutter": "Redőny",
     "venetian_blind": "Reluxa",
@@ -1272,6 +1276,13 @@
     "variant_belgian": "Belga (kommunikáló G4 mérő, fotó)"
   },
   "electric_meter": {
+    "breaker_output": "Kimenet",
+    "on": "Be",
+    "off": "Ki",
+    "unknown": "Ismeretlen",
+    "view": "Nézet",
+    "v_front": "Elölről",
+    "v_side": "Oldalról",
     "name": "Villanyóra",
     "idle": "Nincs fogyasztás",
     "consuming": "Fogyaszt",
@@ -1298,6 +1309,11 @@
     "battery": "Akkumulátorok"
   },
   "trv": {
+    "view": "Nézet",
+    "v_front": "Elölről",
+    "v_side": "Oldalról",
+    "unknown": "Ismeretlen",
+    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
     "name": "Radiátorszelep",
     "idle": "Célértéken",
     "heating": "Fűtés",
@@ -1397,6 +1413,12 @@
     "alarm_short": "Hiba: ellenőrizd a spa-t"
   },
   "room_climate": {
+    "view": "Nézet",
+    "v_front": "Elölről",
+    "v_side": "Oldalról",
+    "unknown": "Ismeretlen",
+    "partial": "Részleges adatok",
+    "reading": "Mérések",
     "st_vaillant_sensocomfort": "Vaillant sensoCOMFORT",
     "current_room_temp": "Jelenlegi szobahőmérséklet",
     "flow_temp": "Előremenő hőmérséklet",
@@ -1458,7 +1480,7 @@
     "st_dial": "Mutatós",
     "st_neon": "Neon",
     "st_netatmo": "Netatmo",
-    "st_shelly": "Shelly BLU H&T (e-ink)",
+    "st_shelly": "Shelly (korábbi kijelzőillusztráció)",
     "st_tado_v3": "Tado V3+ (fehér, pontmátrix)",
     "st_tado_x": "Tado X (fekete)",
     "shelly_white": "Fehér ház",
@@ -1531,6 +1553,10 @@
     "model_boks": "BOKS (csomagbox)"
   },
   "smoke_detector": {
+    "view": "Nézet",
+    "v_front": "Elölről",
+    "v_side": "Oldalról",
+    "unknown": "Ismeretlen",
     "name": "Füstérzékelő",
     "ok": "OK",
     "alarm": "Füst!",
@@ -1570,6 +1596,10 @@
     "close_valve": "Szelep zárása"
   },
   "leak_detector": {
+    "view": "Nézet",
+    "v_front": "Elölről",
+    "v_side": "Oldalról",
+    "unknown": "Ismeretlen",
     "name": "Szivárgásérzékelő",
     "dry": "Száraz",
     "leak": "Szivárgás!",
@@ -3690,6 +3720,9 @@
     "f_auto_entities": "Az eszköz többi érzékelőjének keresése"
   },
   "gateway": {
+    "view": "Nézet",
+    "v_front": "Elölről",
+    "v_side": "Oldalról",
     "name": "Okosotthon-átjáró",
     "online": "Online",
     "offline": "Offline",
@@ -3879,6 +3912,9 @@
     "siren_off": "Sziréna ki"
   },
   "door_sensor": {
+    "view": "Nézet",
+    "v_front": "Elölről",
+    "v_side": "Oldalról",
     "name": "Ajtóérzékelő",
     "name_service_door": "Szolgálati ajtó érzékelő",
     "name_window": "Ablakérzékelő",
@@ -3908,6 +3944,10 @@
     "leaf_right": "Jobb"
   },
   "motion_sensor": {
+    "view": "Nézet",
+    "v_front": "Elölről",
+    "v_side": "Oldalról",
+    "objects": "Objektumok",
     "name": "Mozgásérzékelő",
     "model_room": "Szobajelenet (alapértelmezett)",
     "model_aqara": "Álló érzékelő (Aqara típus)",
@@ -4625,6 +4665,14 @@
     "f_entity_devices": "Párosított eszközök száma (sensor, nem kötelező)"
   },
   "wall_tablet": {
+    "view": "Nézet",
+    "v_front": "Elölről",
+    "v_side": "Oldalról",
+    "unknown": "Ismeretlen",
+    "on": "Be",
+    "off": "Ki",
+    "unavailable": "Nem elérhető",
+    "output": "Kimenet",
     "name": "Fali tablet",
     "st_on": "Képernyő be",
     "st_off": "Képernyő ki",
@@ -4902,6 +4950,12 @@
     "alarm_alert": "Túlmelegedés vagy hibavédelem lépett működésbe"
   },
   "simple_switch": {
+    "input_event": "Utolsó bemeneti esemény",
+    "input_state": "Bemeneti állapot",
+    "view": "Nézet",
+    "v_side": "Oldalról",
+    "v_front": "Elölről",
+    "unknown": "Ismeretlen",
     "name": "Egyszerű kapcsoló",
     "on": "Be",
     "off": "Ki",

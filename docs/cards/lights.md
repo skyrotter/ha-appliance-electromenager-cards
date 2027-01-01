@@ -256,3 +256,11 @@ entity_info: sensor.drive_pathlight_info
 An entity that is `unknown` shows its sign with a question mark, an `unavailable` one with a red cross, and the device turns grey when its main entity gives nothing. The signs only show for the entities you set. The device never moves or changes size with a state.
 
 A lighting group of ring-mqtt has a light and a motion entity: any of these models shows it.
+
+### Shelly exact light and controller models
+
+See [Shelly lighting scope and sources](shelly-lighting.md) for model keys, physical finishes, verified device-specific capabilities, firmware caveats and held candidates. The dimmer artwork depicts the controller itself with an external reported-level bar, not the connected bulb or a claimed hardware LED. Use individual HA light entities for outputs.
+
+### Shelly Wave exact front models
+
+See [Shelly Wave input, dimmer and sensor catalogue closure](shelly-wave-input-dimmer-sensors.md) for exact model alias scope, actual entity capability and source evidence.

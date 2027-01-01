@@ -2194,6 +2194,10 @@
     "slider_below": "Под рисунком, на всю ширину"
   },
   "shutter": {
+    "view": "Вид",
+    "v_front": "Спереди",
+    "v_side": "Сбоку",
+    "unknown": "Неизвестно",
     "sliding_curtain": "Раздвижные шторы",
     "roller_shutter": "Рольставни",
     "venetian_blind": "Жалюзи",
@@ -2292,6 +2296,13 @@
     "variant_belgian": "Бельгийский (умный счётчик G4, фото)"
   },
   "electric_meter": {
+    "breaker_output": "Выход",
+    "on": "Вкл",
+    "off": "Выкл",
+    "unknown": "Неизвестно",
+    "view": "Вид",
+    "v_front": "Спереди",
+    "v_side": "Сбоку",
     "name": "Электросчётчик",
     "idle": "Нет расхода",
     "consuming": "Идёт потребление",
@@ -2318,6 +2329,11 @@
     "battery": "Батареи"
   },
   "trv": {
+    "view": "Вид",
+    "v_front": "Спереди",
+    "v_side": "Сбоку",
+    "unknown": "Неизвестно",
+    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
     "name": "Термоголовка радиатора",
     "idle": "Температура достигнута",
     "heating": "Нагрев",
@@ -2362,6 +2378,12 @@
     "model_sonoff_trv_zbt": "Термоголовка Sonoff TRV-ZBT (2-е поколение, цветной экран)"
   },
   "room_climate": {
+    "view": "Вид",
+    "v_front": "Спереди",
+    "v_side": "Сбоку",
+    "unknown": "Неизвестно",
+    "partial": "Частичные данные",
+    "reading": "Измерения",
     "st_vaillant_sensocomfort": "Vaillant sensoCOMFORT",
     "current_room_temp": "Текущая температура в комнате",
     "flow_temp": "Температура подачи",
@@ -2423,7 +2445,7 @@
     "st_dial": "Стрелочный циферблат",
     "st_neon": "Неон",
     "st_netatmo": "Netatmo",
-    "st_shelly": "Shelly BLU H&T (E-ink)",
+    "st_shelly": "Shelly (прежняя иллюстрация дисплея)",
     "st_tado_v3": "Tado V3+ (белый, матричный)",
     "st_tado_x": "Tado X (чёрный)",
     "shelly_white": "Белый корпус",
@@ -2496,6 +2518,10 @@
     "model_boks": "BOKS (ящик для посылок)"
   },
   "smoke_detector": {
+    "view": "Вид",
+    "v_front": "Спереди",
+    "v_side": "Сбоку",
+    "unknown": "Неизвестно",
     "name": "Датчик дыма",
     "ok": "Норма",
     "alarm": "Дым!",
@@ -2535,6 +2561,10 @@
     "close_valve": "Закрыть клапан"
   },
   "leak_detector": {
+    "view": "Вид",
+    "v_front": "Спереди",
+    "v_side": "Сбоку",
+    "unknown": "Неизвестно",
     "name": "Датчик протечки",
     "dry": "Сухо",
     "leak": "Протечка!",
@@ -2760,6 +2790,9 @@
     "siren_off": "Сирена выключена"
   },
   "door_sensor": {
+    "view": "Вид",
+    "v_front": "Спереди",
+    "v_side": "Сбоку",
     "name": "Датчик двери",
     "name_service_door": "Датчик технической двери",
     "name_window": "Датчик окна",
@@ -2789,6 +2822,10 @@
     "leaf_right": "Правая"
   },
   "motion_sensor": {
+    "view": "Вид",
+    "v_front": "Спереди",
+    "v_side": "Сбоку",
+    "objects": "Объекты",
     "name": "Датчик движения",
     "model_room": "Сцена комнаты (по умолчанию)",
     "model_aqara": "Датчик на подставке (типа Aqara)",
@@ -3861,6 +3898,14 @@
     "f_entity_devices": "Количество устройств (sensor, необязательно)"
   },
   "wall_tablet": {
+    "view": "Вид",
+    "v_front": "Спереди",
+    "v_side": "Сбоку",
+    "unknown": "Неизвестно",
+    "on": "Вкл",
+    "off": "Выкл",
+    "unavailable": "Недоступно",
+    "output": "Выход",
     "name": "Настенный планшет",
     "st_on": "Экран включён",
     "st_off": "Экран выключен",
@@ -4670,6 +4715,9 @@
     "f_auto_entities": "Искать остальные датчики устройства"
   },
   "gateway": {
+    "view": "Вид",
+    "v_front": "Спереди",
+    "v_side": "Сбоку",
     "name": "Шлюз умного дома",
     "online": "В сети",
     "offline": "Не в сети",
@@ -4902,6 +4950,12 @@
     "alarm_alert": "Сработала защита от перегрева или неисправности"
   },
   "simple_switch": {
+    "input_event": "Последнее событие входа",
+    "input_state": "Состояние входа",
+    "view": "Вид",
+    "v_side": "Сбоку",
+    "v_front": "Спереди",
+    "unknown": "Неизвестно",
     "name": "Простой выключатель",
     "on": "Вкл",
     "off": "Выкл",

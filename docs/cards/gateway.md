@@ -57,3 +57,6 @@ entity_tamper: binary_sensor.landing_extender_tamper
 | `entity_tamper` | closed case in green, open case in red and blinking when the device was opened or removed |
 
 An entity that is `unknown` shows its sign with a question mark, an `unavailable` one with a red cross, and the device turns grey when its main entity gives nothing. The signs only show for the entities you set. The device never moves or changes size with a state.
+
+### Shelly gateways (conditional diagnostics)
+`shelly_blu_gateway`, `shelly_blu_gateway_gen3`, `shelly_ir_controller_gen4` represent the exact OEM USB dongles and IR puck. For reachability map only a real connectivity binary sensor (on/off/unknown/unavailable), if independently available in your installation. Native Shelly may expose firmware/update diagnostics separately, but not every gateway has a connectivity binary sensor by default; no integration-wide device count or availability is inferred, and a BLU/Zigbee/IR remote event does not prove another appliance's state. Optionally map an actual update/version entity. No gateway restart, IR transmission, control or service call. Front default, optional `view: side` and `compact: true`. Static badge cues are not real RF traffic.

@@ -145,3 +145,10 @@ entity_info: sensor.landing_listener_info
 | `entity_info` | *Info* sensor of ring-mqtt: radio waves in green, red and crossed out when the connection is lost |
 
 An entity that is `unknown` shows its sign with a question mark, an `unavailable` one with a red cross, and the device turns grey when its main entity gives nothing. The signs only show for the entities you set. The device never moves or changes size with a state.
+
+### Shelly native alarm profiles (read-only)
+`shelly_plus_smoke`, `shelly_gas_cng`, `shelly_gas_lpg` correspond to actual Shelly Plus Smoke and the two functional GAS variants (same visible shell; select the right actual gas type). Map the actual [native Shelly](https://www.home-assistant.io/integrations/shelly/) smoke or gas binary sensor. GAS may have actual explicitly mapped native alarm-state and operation-state sensors; known mild/heavy, warmup/fault/test are shown independently of the binary alarm. Use only genuine measured gas concentration in ppm, if available, and explicit battery percent. Unknown/unavailable/invalid readings do not imply normal. The visual shows dashboard-reported state, not a safety assurance, gas concentration reconstruction or hardware LED telemetry. Front default and optional `view: side`, compact layout. No test, silence, valve, reset, custom illustration action or other alarm-service operation. Existing generic artwork remains; use these exact named read-only profiles for the devices.
+
+### Original Shelly Smoke (SHSM-01)
+
+`shelly_smoke_gen1` depicts the [original exact OEM circular perforated case](https://shelly-api-docs.shelly.cloud/gen1/images/shelly/shellysmoke-product-a727a4f4.png), not Plus Smoke. The native reported smoke binary sensor is the primary alarm state, optional real diagnostics/battery only when supplied. The alert cue is a UI indicator, not the hardware LED. No test, mute, reset, valve or other action; unavailable is not a safety statement.

@@ -78,3 +78,58 @@ entity_current: sensor.p1_current
 ```
 
 [← All cards](../../README.md#the-cards)
+
+### Shelly read-only instruments
+
+Select `shelly_plug_pm_gen3_white`, `shelly_plug_pm_gen3_black`, `shelly_em_gen3`, `shelly_pro_em_50` or `shelly_pro_3em`. The Plug PM has no relay. Auxiliary contactors are outside this view. Front is the default. Set `view: side` for an angled view.
+
+```yaml
+type: custom:appliance-electric-meter-card
+model: shelly_pro_em_50
+entity_power: sensor.channel_a_power
+entity_index: sensor.channel_a_energy
+entity_voltage: sensor.channel_a_voltage
+entity_current: sensor.channel_a_current
+```
+
+Replace the example IDs with actual [Shelly](https://www.home-assistant.io/integrations/shelly/) or manually mapped sensors. Omit missing channels. Use one measurement point per card, including a single phase or an explicitly reported aggregate on Pro 3EM. Confirm availability in the selected device profile and firmware. Power requires W or kW, energy Wh or kWh, voltage V and current A or mA. No phase totals, power from energy deltas, connectivity, relay position or LED states are inferred. The badge tint responds to a valid nonzero power reading. Zero is a measurement and does not imply disconnection.
+
+### Shelly Pro DIN meters
+
+| Profile | Meter | Measurement point |
+|---|---|---|
+| `shelly_pro_em_50` | [Pro EM-50](https://kb.shelly.cloud/knowledge-base/shelly-pro-em-50) | One of two single-phase CT channels |
+| `shelly_pro_3em` | [Pro 3EM](https://kb.shelly.cloud/knowledge-base/shelly-pro-3em) including [v2](https://www.shelly.com/products/shelly-pro-3em-v2) | Explicit phase, independent channel or reported total |
+| `shelly_pro_3em_400` | [Pro 3EM-400](https://kb.shelly.cloud/knowledge-base/shelly-pro-3em-400) | Same mapping with the 400 A kit |
+| `shelly_pro_3em_3ct_63` | [Pro 3EM-3CT63](https://kb.shelly.cloud/knowledge-base/shelly-pro-3em-3ct63) | Same mapping with the 63 A assembly |
+
+The front shows the meter. Set `view: side` for an angled view. All three Pro 3EM kits share the meter housing. External transformers are omitted. Kit names do not scale readings. The earlier `shelly_pro_em` and `shelly_pro_3em_v2` keys select EM-50 and 3EM respectively.
+
+```yaml
+type: custom:appliance-electric-meter-card
+model: shelly_pro_3em_400
+entity_power: sensor.phase_a_active_power
+entity_index: sensor.phase_a_energy
+entity_voltage: sensor.phase_a_voltage
+entity_current: sensor.phase_a_current
+```
+
+Use real [Home Assistant Shelly](https://www.home-assistant.io/integrations/shelly/) sensor IDs for one measurement point. Available entities depend on the firmware, device profile and enabled diagnostics. Only map reported readings. Omit missing channels. Power accepts W or kW, energy Wh or kWh, voltage V and current A or mA. Use exact unit case. Negative power retains its sign. Zero watts does not imply a disconnected device. A dashboard highlight follows nonzero measured power. Enclosure indicators remain static. No energy deltas, phase totals or relay states are calculated. This view has no built-in contactor, add-on or reset commands.
+
+### Additional Shelly read-only profiles
+
+Use the exact model and explicitly select actual matching sensors through the native [Shelly integration](https://www.home-assistant.io/integrations/shelly/). The card never creates a reading from another measurement or operates a relay.
+
+- `shelly_plus_pm_mini`, `shelly_pm_mini_gen3`, `shelly_em_mini_gen4`: miniature always-on metering cases (not relay controls).
+- `shelly_em_gen4`: white EM Gen4 instrument; use one verified channel or total, never an inferred aggregate.
+- `shelly_3em_63w_gen3`, `shelly_3em_63t_gen3`: same S3EM-003CXCEU63 model family with the respective wire or flat-terminal physical variants. A separately reported point/phase/total must be mapped; no CT rating scaling or aggregation.
+- `shelly_pro_1cb_c10` through `shelly_pro_4cb_c63`: [Shelly Pro CB OEM](https://kb.shelly.cloud/knowledge-base/shelly-pro-cbs) one-, two-, three- and four-pole cases with C10, C16, C25, C32, C40 and C63 printed rating identities. The illustration's orange lever is static, not a reported contact or mechanical trip position. `entity_voltage` accepts only an actual voltage sensor. For diagnostic output use optional `entity_breaker_output` mapping to the actual native Shelly **binary sensor** (POWER class, `cb_output`); on/off indicates reported output, not proof of safety, isolation, trip cause or protection status. Unavailable and unknown remain explicit. No switch-domain mapping, toggle, reset, reclose, custom illustration action, or protection control. Nondiagnostic channels are suppressed. Do not rely on this dashboard for electrical safety.
+
+All profiles default to front and retain an optional `view: side`. Cases, markings, colours and accessories are illustrations. Physical firmware support, sensor enablement, calibration and operation need real-device verification. See [OEM API model documentation](https://shelly-api-docs.shelly.cloud/gen2/Devices/).
+
+### Legacy Shelly EM and 3EM
+`shelly_em_gen1` (legacy Shelly EM) and `shelly_3em_gen1` (legacy Shelly 3EM) supplement the prior Gen3/4 and Pro choices. Map explicit real native sensor readings from the intended measurement point/phase or directly reported total. Front default and optional angled case. No relay operation, power from energy inference, aggregation, scaling by clamp rating or physical indicator claims. Earlier Pro CB display-only protection is unchanged.
+
+### Shelly Wave exact device ranges
+
+See [Shelly Wave relay, meter and shutter exact scope](shelly-wave-relays.md) for supported selectors, all explicit model-code aliases, actual entity capabilities, source photos and held variants.

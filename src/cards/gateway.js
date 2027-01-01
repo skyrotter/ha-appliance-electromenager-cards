@@ -67,10 +67,37 @@
   const RING_CSS = RK.css + `.online{--rk-c:#35b4ff}.on_battery{--rk-c:#ff9f1c}.offline{--rk-c:var(--gw-alert)}.on_battery .badge{background:color-mix(in srgb,var(--gw-warn) 22%,transparent);color:var(--gw-warn)}.rk-lr,.rk-lg{fill:none;stroke:#35b35a;stroke-width:1.7;opacity:0}.rk-lg{stroke-width:5}.blue .rk-lr,.blue .rk-lg{stroke:#1f97f0}.online .rk-lr{opacity:1}.online .rk-lg{opacity:.3}.on_battery .rk-lr,.offline .rk-lr{stroke:var(--rk-c);opacity:1;animation:rkpulse 1s infinite}.on_battery .rk-lg,.offline .rk-lg{stroke:var(--rk-c);opacity:.35;animation:rkpulse 1s infinite}
 .rk-sw,.rk-wl{fill:#b4bbc1}.rk-g2{opacity:0}.online .rk-sw{fill:#2fb557}.online .rk-wl,.offline .rk-wl{fill:#1f97f0}.online .rk-g2,.offline .rk-wl.rk-g2{opacity:.3}.offline .rk-wl{animation:rkpulse 2.4s infinite}
 .online .rk-halo{opacity:.3}.on_battery .rk-halo{opacity:.45}.rk-air{fill:none;stroke:var(--rk-c);stroke-width:2.6;stroke-linecap:round;opacity:0}.online .rk-air,.on_battery .rk-air,.offline .rk-air{opacity:.9}.online .rk-air path{animation:rkpulse 2.4s infinite}.rk-air .a2{animation-delay:.3s!important}.rk-air .a3{animation-delay:.6s!important}.on_battery .rk-air .a3{opacity:0}.offline .rk-air{stroke-dasharray:2.4 6}`;
+  const SHELLY_GATEWAYS = {
+  "shelly_blu_gateway": [
+    "Shelly BLU Gateway",
+    "stick"
+  ],
+  "shelly_blu_gateway_gen3": [
+    "Shelly BLU Gateway Gen3",
+    "stick3"
+  ],
+  "shelly_ir_controller_gen4": [
+    "Shelly IR Controller Gen4",
+    "disc"
+  ]
+};
+
+  const shellyGatewayArt=(model,view)=>{
+    const [title,kind]=SHELLY_GATEWAYS[model],side=view==='side';
+    const face=kind==='disc'?`<circle cx="120" cy="81" r="66" fill="#253037" stroke="#192024"/><circle cx="120" cy="81" r="59" fill="#2d383f"/><circle cx="120" cy="81" r="15" fill="none" stroke="#40637e" stroke-width="2.1"/><path d="M126 74q-12-3-12 5t10 5q4 8-8 9" stroke="#527c9a" stroke-width="1.8" fill="none"/>`:`<rect x="49" y="48" width="117" height="72" rx="8" fill="#f4f4f5" stroke="#bfc2c8"/><rect x="164" y="65" width="41" height="38" rx="2" fill="#b3b0a8" stroke="#85837f"/><rect x="190" y="70" width="8" height="7" rx="1" fill="#555"/><rect x="190" y="91" width="8" height="7" rx="1" fill="#555"/>${kind==='stick3'?'<text x="99" y="69" text-anchor="middle" font-size="11" font-style="italic" font-weight="bold" fill="#6d7078">Shelly</text><rect x="68" y="86" width="23" height="11" rx="3.5" fill="#e7e7e9" stroke="#b4b4ba"/><rect x="111" y="86" width="23" height="11" rx="3.5" fill="#e7e7e9" stroke="#b4b4ba"/>':'<rect x="96" y="82" width="11" height="3" rx="1.5" fill="#9da3a6"/>'}`;
+    return `<svg class="shelly-gateway-art" data-view="${side?'side':'front'}" viewBox="0 0 240 170" role="img" aria-label="${title}">
+    <ellipse cx="120" cy="152" rx="83" ry="5" fill="#0002"/>
+    <g transform="${side?'matrix(.88 .06 0 .94 2 1)':'translate(0 0)'}">${side?kind==='disc'?'<circle cx="135" cy="75" r="67" fill="#172126" stroke="#29343a"/>':'<rect x="69" y="43" width="117" height="72" rx="8" fill="#a9adb3" stroke="#9ea2a9"/>':''}${face}</g>
+    <g class="shelly-reachability" fill="none" stroke="var(--gw-ok)" stroke-width="2.1"><path d="M29 60q-13 20 0 40M211 60q13 20 0 40"/><path d="M19 46q-20 35 0 67M221 46q20 35 0 67"/></g></svg>`;
+  };
   const ALIAS = { tahomaswitch: 'tahoma_switch', switch: 'tahoma_switch', somfy: 'tahoma_switch', tahomapremium: 'tahoma', hue: 'hue_bridge', huebridge: 'hue_bridge', philipshue: 'hue_bridge', legrand: 'legrand_control', control: 'legrand_control', legrandcontrol: 'legrand_control', netatmo: 'legrand_control', legrandmobile: 'legrand_control_mobile', controlmobile: 'legrand_control_mobile', bubendorff: 'idiamant', zwave: 'zwave_stick', zstick: 'zwave_stick', zstick7: 'zwave_stick', aeotec: 'zwave_stick', zwavejs: 'zwave_stick' };
-  const modelKey = (m) => { const k = String(m || '').toLowerCase(); if (MODELS[k] || RINGS[k]) return k; return ALIAS[k.replace(/[^a-z0-9]/g, '')] || 'tahoma_switch'; };
+  const modelKey = (m) => { const k = String(m || '').toLowerCase(); if (MODELS[k] || RINGS[k] || SHELLY_GATEWAYS[k]) return k; return ALIAS[k.replace(/[^a-z0-9]/g, '')] || 'tahoma_switch'; };
 
   const CSS = `
+ha-card.compact:has(>svg.shelly-gateway-art){display:flex;flex-direction:column}ha-card.compact:has(>svg.shelly-gateway-art)>.head,ha-card.compact:has(>svg.shelly-gateway-art)>.tiles,ha-card.compact:has(>svg.shelly-gateway-art)>.ctrls{flex:none}ha-card.compact>svg.shelly-gateway-art{flex:1 1 0;min-height:0;height:0;width:100%;max-width:100%;margin:2px auto 0}
+
+.shelly-reachability{opacity:0}.online .shelly-reachability{opacity:1}.shelly-reachability{transition:opacity .35s}.offline .shelly-reachability{opacity:.65;stroke:var(--gw-alert);stroke-dasharray:3 5}.unknown .shelly-gateway-art,.unavailable .shelly-gateway-art{opacity:.45}.noanim .shelly-reachability{transition:none!important;animation:none!important}@media(prefers-reduced-motion:reduce){.shelly-reachability{transition:none!important;animation:none!important}}@keyframes shelly-reach{0%{opacity:.4}100%{opacity:1}}
+
 :host{display:block;height:100%} ha-card{height:100%;box-sizing:border-box}
 ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--gw-c:#ffb300;--gw-ok:var(--appliance-ok-color,#43a047);--gw-warn:var(--appliance-warn-color,#ffa000);--gw-alert:var(--appliance-alert-color,#db4437)}
 .head{display:flex;flex-wrap:wrap;align-items:center;align-content:flex-start;justify-content:space-between;gap:4px 8px;min-height:var(--ac-head-min,0)}
@@ -174,8 +201,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     _st(id) { return id && this._hass && this._hass.states[id]; }
     _ok(s) { return !!s && !/^(unavailable|unknown)$/i.test(String(s.state)); }
     _more(id) { if (id && window.applianceMore) window.applianceMore(this, id); }
-    _model() { const k = modelKey(this._c.model); return MODELS[k] || { label: 'Ring ' + RINGS[k].n, integration: '' }; }
-    _integration() { const v = this._c.integration; return v === false || v === 'none' ? '' : String(v || this._model().integration || ''); }
+    _model() { const k = modelKey(this._c.model); return MODELS[k] || (SHELLY_GATEWAYS[k]?{label:SHELLY_GATEWAYS[k][0],integration:'',color:'#6ba56e'}:null) || { label: 'Ring ' + RINGS[k].n, integration: '' }; }
+    _integration() { if(Object.hasOwn(SHELLY_GATEWAYS,this._c.model))return ''; const v = this._c.integration; return v === false || v === 'none' ? '' : String(v || this._model().integration || ''); }
 
     // entités de l'intégration (registre hass.entities), mises en cache tant que le registre ne change pas
     _intIds(h) {
@@ -195,6 +222,11 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 
     _state(dev) {
       const c = this._c;
+      if(Object.hasOwn(SHELLY_GATEWAYS,c.model)){
+        const id=c.entity,st=(!this._dvIn||this._dvIn.entity===id)?this._st(id):null;
+        if(!st||!/^binary_sensor[.][a-z0-9_]+$/.test(id)||st.attributes?.device_class!=='connectivity')return 'unavailable';
+        return st.state==='on'?'online':st.state==='off'?'offline':st.state==='unknown'?'unknown':'unavailable';
+      }
       if (c.entity) {
         const s = this._st(c.entity);
         if (!s) return 'unavailable';
@@ -215,7 +247,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const ring = RINGS[this._mk];
       root.innerHTML = `<style>${CSS}${ring ? RING_CSS : ''}</style><ha-card>
         <div class="head"><div class="title" id="gwtitle"></div><div class="badge" id="gwbadge"></div></div>
-        ${ring ? RK.svg(this._c.name || m.label, ring, this._c.finish) : SVG(this._c.name || m.label, m)}
+        ${Object.hasOwn(SHELLY_GATEWAYS,this._mk)?shellyGatewayArt(this._mk,this._c.view):ring ? RK.svg(this._c.name || m.label, ring, this._c.finish) : SVG(this._c.name || m.label, m)}
         <div class="ctrls hide" id="gwctrls"><button data-k="restart"><ha-icon icon="mdi:restart"></ha-icon><span></span></button></div>
         <div class="tiles">
           <div class="tile hide" data-k="devices"><div class="l"><ha-icon icon="mdi:devices"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>
@@ -224,12 +256,12 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         </div>
       </ha-card>`;
       this._card = root.querySelector('ha-card');
-      window.applianceBindIllus(this, root.querySelector('svg'), () => this._more(this._c.entity || this._c.entity_update));
+      if(!Object.hasOwn(SHELLY_GATEWAYS,this._mk))window.applianceBindIllus(this, root.querySelector('svg'), () => this._more(this._c.entity || this._c.entity_update));
       const tgt = { devices: () => this._c.entity_devices, devices_offline: () => this._c.entity_devices, firmware: () => this._c.entity_update || this._c.entity_version };
-      root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => this._more(tgt[el.dataset.k]())));
+      root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => !Object.hasOwn(SHELLY_GATEWAYS,this._mk)&&this._more(tgt[el.dataset.k]())));
       root.querySelector('#gwctrls button').addEventListener('click', (e) => {
         e.stopPropagation(); const c = this._c;
-        if (!c.entity_restart || !this._hass) return;
+        if (Object.hasOwn(SHELLY_GATEWAYS,this._mk)||!c.entity_restart || !this._hass) return;
         const scr = c.entity_restart.split('.')[0] === 'script';
         window.applianceConfirm(this, { action: 'toggle', confirmation: { text: this._t('restart_confirm') } }, () =>
           this._hass.callService(scr ? 'script' : 'button', scr ? 'turn_on' : 'press', { entity_id: c.entity_restart }));
@@ -250,7 +282,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       }
       this._lastAct = last;
 
-      const upS = this._st(c.entity_update), upd = this._ok(upS) && String(upS.state) === 'on';
+      const named=Object.hasOwn(SHELLY_GATEWAYS,this._mk);
+      const upS = !named||(/^update[.][a-z0-9_]+$/.test(c.entity_update)&&(!this._dvIn||this._dvIn.entity_update===c.entity_update))?this._st(c.entity_update):null, upd = this._ok(upS) && String(upS.state) === 'on';
       const tx = this._txUntil && Date.now() < this._txUntil;
       card.className = `${st}${upd ? ' upd' : ''}${tx ? ' tx' : ''}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}`;
       card.style.setProperty('--gw-c', c.color || m.color);
@@ -263,15 +296,15 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       badge.style.display = c.show_status === false ? 'none' : '';
 
       const ctr = r.getElementById('gwctrls');
-      ctr.classList.toggle('hide', !c.entity_restart || c.show_controls === false);
+      ctr.classList.toggle('hide', Object.hasOwn(SHELLY_GATEWAYS,this._mk)||!c.entity_restart || c.show_controls === false);
       ctr.querySelector('span').textContent = this._l('restart');
 
       // tuiles : nombre d'appareils (capteur entity_devices, sinon compté dans l'intégration), hors ligne, micrologiciel
       const loc = window.applianceLocale(c, this._hass);
       const nS = this._st(c.entity_devices), nV = nS && this._ok(nS) ? parseFloat(String(nS.state).replace(',', '.')) : NaN;
       const total = isFinite(nV) ? nV : dev.total;
-      const showDev = c.show_devices !== false && (isFinite(nV) || dev.total > 0);
-      const verS = this._st(c.entity_version), ua = (upS && upS.attributes) || {};
+      const showDev = !Object.hasOwn(SHELLY_GATEWAYS,this._mk)&&c.show_devices !== false && (isFinite(nV) || dev.total > 0);
+      const verS = !named||(/^sensor[.][a-z0-9_]+$/.test(c.entity_version)&&(!this._dvIn||this._dvIn.entity_version===c.entity_version))?this._st(c.entity_version):null, ua = (upS && upS.attributes) || {};
       const ver = this._ok(upS) && ua.installed_version ? String(ua.installed_version) : this._ok(verS) ? String(verS.state) : '';
       const latest = upd && ua.latest_version ? String(ua.latest_version) : '';
       const V = {
@@ -305,7 +338,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       this._form.hass = this._hass; this._form.data = { ...this._c };
       this._form.schema = [
         { name: 'name', selector: { text: {} } }, { name: 'labels', selector: { object: {} } },
-        { name: 'model', default: 'tahoma_switch', selector: { select: { mode: 'dropdown', options: [...Object.entries(MODELS).map(([value, m]) => ({ value, label: m.label })), ...RK.models(RINGS)] } } },
+        { name: 'model', default: 'tahoma_switch', selector: { select: { mode: 'dropdown', options: [...Object.entries(MODELS).map(([value, m]) => ({ value, label: m.label })), ...Object.entries(SHELLY_GATEWAYS).map(([value,m])=>({value,label:m[0]})), ...RK.models(RINGS)] } } },
         ent('entity'), { name: 'integration', selector: { text: {} } },
         ent('entity_update', 'update'), ent('entity_version', 'sensor'), ent('entity_devices', 'sensor'), ent('entity_restart'),
         ...(RINGS[this._c.model] ? [{ name: 'entity_battery', selector: { entity: { domain: ['sensor', 'binary_sensor'] } } }, ...RK.fields('tamper info')] : []),
@@ -319,7 +352,15 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_status'), bool('show_devices'), bool('compact', false), bool('show_controls'), bool('animations')] },
       ];
-      this._form.computeLabel = (s) => { const l = window.applianceLang(T, this._c, this._hass); return T[l][`f_${s.name}`] ?? T.en[`f_${s.name}`] ?? window.applianceEditorLabel(RK.label(s.name, 1), this._hass); };
+      if(Object.hasOwn(SHELLY_GATEWAYS,this._c.model)){
+        const tr={...T.en,...T[window.applianceLang(T,this._c,this._hass)]};
+        this._form.data={...this._c,view:this._c.view==='side'?'side':'front'};
+        this._form.schema=[...this._form.schema.filter(f=>['name','model','labels','illustration_size','transparent','entity_update','entity_version'].includes(f.name)),
+          {name:'view',selector:{select:{mode:'dropdown',options:['front','side'].map(value=>({value,label:tr['v_'+value]}))}}},
+          {name:'entity',selector:{entity:{domain:'binary_sensor',device_class:'connectivity'}}},
+          bool('compact',false),bool('show_status'),bool('animations'),window.applianceLanguageField(T)];
+      }
+      this._form.computeLabel = (s) => { const l = window.applianceLang(T, this._c, this._hass); return s.name==='view'?T[l].view: T[l][`f_${s.name}`] ?? T.en[`f_${s.name}`] ?? window.applianceEditorLabel(RK.label(s.name, 1), this._hass); };
     }
   }
   customElements.define(TAG + '-editor', ApplianceGatewayCardEditor);

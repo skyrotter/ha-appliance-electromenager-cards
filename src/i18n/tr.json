@@ -2194,6 +2194,10 @@
     "slider_below": "Çizimin altında, tam genişlik"
   },
   "shutter": {
+    "view": "Görünüm",
+    "v_front": "Önden",
+    "v_side": "Yandan",
+    "unknown": "Bilinmiyor",
     "sliding_curtain": "Sürgülü perdeler",
     "roller_shutter": "Panjur",
     "venetian_blind": "Jaluzi",
@@ -2292,6 +2296,13 @@
     "variant_belgian": "Belçika (akıllı G4 sayaç, fotoğraf)"
   },
   "electric_meter": {
+    "breaker_output": "Çıkış",
+    "on": "Açık",
+    "off": "Kapalı",
+    "unknown": "Bilinmiyor",
+    "view": "Görünüm",
+    "v_front": "Önden",
+    "v_side": "Yandan",
     "name": "Elektrik sayacı",
     "idle": "Akış yok",
     "consuming": "Tüketiyor",
@@ -2318,6 +2329,11 @@
     "battery": "Piller"
   },
   "trv": {
+    "view": "Görünüm",
+    "v_front": "Önden",
+    "v_side": "Yandan",
+    "unknown": "Bilinmiyor",
+    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
     "name": "Termostatik vana",
     "idle": "Hedefte",
     "heating": "Isıtıyor",
@@ -2362,6 +2378,12 @@
     "model_sonoff_trv_zbt": "Sonoff TRV-ZBT termostatik vana (2. nesil, renkli ekran)"
   },
   "room_climate": {
+    "view": "Görünüm",
+    "v_front": "Önden",
+    "v_side": "Yandan",
+    "unknown": "Bilinmiyor",
+    "partial": "Kısmi veriler",
+    "reading": "Ölçümler",
     "st_vaillant_sensocomfort": "Vaillant sensoCOMFORT",
     "current_room_temp": "Mevcut oda sıcaklığı",
     "flow_temp": "Gidiş sıcaklığı",
@@ -2423,7 +2445,7 @@
     "st_dial": "İbreli kadran",
     "st_neon": "Neon",
     "st_netatmo": "Netatmo",
-    "st_shelly": "Shelly BLU H&T (e-ink)",
+    "st_shelly": "Shelly (eski ekran çizimi)",
     "st_tado_v3": "Tado V3+ (beyaz, nokta matris)",
     "st_tado_x": "Tado X (siyah)",
     "shelly_white": "Beyaz kasa",
@@ -2496,6 +2518,10 @@
     "model_boks": "BOKS (kargo kutusu)"
   },
   "smoke_detector": {
+    "view": "Görünüm",
+    "v_front": "Önden",
+    "v_side": "Yandan",
+    "unknown": "Bilinmiyor",
     "name": "Duman dedektörü",
     "ok": "Tamam",
     "alarm": "Duman!",
@@ -2535,6 +2561,10 @@
     "close_valve": "Vanayı kapat"
   },
   "leak_detector": {
+    "view": "Görünüm",
+    "v_front": "Önden",
+    "v_side": "Yandan",
+    "unknown": "Bilinmiyor",
     "name": "Su kaçak dedektörü",
     "dry": "Kuru",
     "leak": "Kaçak!",
@@ -2834,6 +2864,9 @@
     "siren_off": "Siren kapalı"
   },
   "door_sensor": {
+    "view": "Görünüm",
+    "v_front": "Önden",
+    "v_side": "Yandan",
     "name": "Kapı sensörü",
     "name_service_door": "Servis kapısı sensörü",
     "name_window": "Pencere sensörü",
@@ -2863,6 +2896,10 @@
     "leaf_right": "Sağ"
   },
   "motion_sensor": {
+    "view": "Görünüm",
+    "v_front": "Önden",
+    "v_side": "Yandan",
+    "objects": "Nesneler",
     "name": "Hareket sensörü",
     "model_room": "Oda sahnesi (varsayılan)",
     "model_aqara": "Ayaklı sensör (Aqara tipi)",
@@ -3935,6 +3972,14 @@
     "f_entity_devices": "Eşleşmiş cihaz sayısı (sensor, isteğe bağlı)"
   },
   "wall_tablet": {
+    "view": "Görünüm",
+    "v_front": "Önden",
+    "v_side": "Yandan",
+    "unknown": "Bilinmiyor",
+    "on": "Açık",
+    "off": "Kapalı",
+    "unavailable": "Kullanılamıyor",
+    "output": "Çıkış",
     "name": "Duvar tableti",
     "st_on": "Ekran açık",
     "st_off": "Ekran kapalı",
@@ -4791,6 +4836,12 @@
     "alarm_alert": "Aşırı ısınma veya arıza koruması devreye girdi"
   },
   "simple_switch": {
+    "input_event": "Son giriş olayı",
+    "input_state": "Giriş durumu",
+    "view": "Görünüm",
+    "v_side": "Yandan",
+    "v_front": "Önden",
+    "unknown": "Bilinmiyor",
     "name": "Basit anahtar",
     "on": "Açık",
     "off": "Kapalı",
@@ -5326,6 +5377,9 @@
     "f_auto_entities": "Cihazın diğer sensörlerini bul"
   },
   "gateway": {
+    "view": "Görünüm",
+    "v_front": "Önden",
+    "v_side": "Yandan",
     "name": "Akıllı ev ağ geçidi",
     "online": "Çevrimiçi",
     "offline": "Çevrimdışı",

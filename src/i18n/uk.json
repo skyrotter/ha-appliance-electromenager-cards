@@ -2194,6 +2194,10 @@
     "slider_below": "Під малюнком, на всю ширину"
   },
   "shutter": {
+    "view": "Вигляд",
+    "v_front": "Спереду",
+    "v_side": "Збоку",
+    "unknown": "Невідомо",
     "sliding_curtain": "Розсувні штори",
     "roller_shutter": "Рольставні",
     "venetian_blind": "Жалюзі",
@@ -2292,6 +2296,13 @@
     "variant_belgian": "Бельгійський (комунікаційний лічильник G4, фото)"
   },
   "electric_meter": {
+    "breaker_output": "Вихід",
+    "on": "Увімк",
+    "off": "Вимк",
+    "unknown": "Невідомо",
+    "view": "Вигляд",
+    "v_front": "Спереду",
+    "v_side": "Збоку",
     "name": "Лічильник електроенергії",
     "idle": "Немає потоку",
     "consuming": "Споживає",
@@ -2318,6 +2329,11 @@
     "battery": "Батареї"
   },
   "trv": {
+    "view": "Вигляд",
+    "v_front": "Спереду",
+    "v_side": "Збоку",
+    "unknown": "Невідомо",
+    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
     "name": "Радіаторний клапан",
     "idle": "Ціль досягнуто",
     "heating": "Нагрівання",
@@ -2362,6 +2378,12 @@
     "model_sonoff_trv_zbt": "Термоголовка Sonoff TRV-ZBT (2-ге покоління, кольоровий екран)"
   },
   "room_climate": {
+    "view": "Вигляд",
+    "v_front": "Спереду",
+    "v_side": "Збоку",
+    "unknown": "Невідомо",
+    "partial": "Часткові дані",
+    "reading": "Вимірювання",
     "st_vaillant_sensocomfort": "Vaillant sensoCOMFORT",
     "current_room_temp": "Поточна температура в кімнаті",
     "flow_temp": "Температура подачі",
@@ -2423,7 +2445,7 @@
     "st_dial": "Стрілковий циферблат",
     "st_neon": "Неон",
     "st_netatmo": "Netatmo",
-    "st_shelly": "Shelly BLU H&T (E-ink)",
+    "st_shelly": "Shelly (попередня ілюстрація дисплея)",
     "st_tado_v3": "Tado V3+ (білий, матричний)",
     "st_tado_x": "Tado X (чорний)",
     "shelly_white": "Білий корпус",
@@ -2496,6 +2518,10 @@
     "model_boks": "BOKS (скринька для посилок)"
   },
   "smoke_detector": {
+    "view": "Вигляд",
+    "v_front": "Спереду",
+    "v_side": "Збоку",
+    "unknown": "Невідомо",
     "name": "Димовий датчик",
     "ok": "ОК",
     "alarm": "Дим!",
@@ -2535,6 +2561,10 @@
     "close_valve": "Закрити кран"
   },
   "leak_detector": {
+    "view": "Вигляд",
+    "v_front": "Спереду",
+    "v_side": "Збоку",
+    "unknown": "Невідомо",
     "name": "Датчик протікання",
     "dry": "Сухо",
     "leak": "Протікання!",
@@ -2760,6 +2790,9 @@
     "siren_off": "Сирену вимкнено"
   },
   "door_sensor": {
+    "view": "Вигляд",
+    "v_front": "Спереду",
+    "v_side": "Збоку",
     "name": "Датчик дверей",
     "name_service_door": "Датчик засклених дверей",
     "name_window": "Датчик вікна",
@@ -2789,6 +2822,10 @@
     "leaf_right": "Права"
   },
   "motion_sensor": {
+    "view": "Вигляд",
+    "v_front": "Спереду",
+    "v_side": "Збоку",
+    "objects": "Об’єкти",
     "name": "Датчик руху",
     "model_room": "Кімната (типово)",
     "model_aqara": "Датчик на підставці (типу Aqara)",
@@ -3861,6 +3898,14 @@
     "f_entity_devices": "Кількість підключених пристроїв (sensor, необов'язково)"
   },
   "wall_tablet": {
+    "view": "Вигляд",
+    "v_front": "Спереду",
+    "v_side": "Збоку",
+    "unknown": "Невідомо",
+    "on": "Увімк",
+    "off": "Вимк",
+    "unavailable": "Недоступно",
+    "output": "Вихід",
     "name": "Настінний планшет",
     "st_on": "Екран увімкнено",
     "st_off": "Екран вимкнено",
@@ -4605,6 +4650,9 @@
     "f_auto_entities": "Шукати інші датчики пристрою"
   },
   "gateway": {
+    "view": "Вигляд",
+    "v_front": "Спереду",
+    "v_side": "Збоку",
     "name": "Шлюз розумного дому",
     "online": "У мережі",
     "offline": "Не в мережі",
@@ -4902,6 +4950,12 @@
     "alarm_alert": "Спрацював захист від перегріву або несправності"
   },
   "simple_switch": {
+    "input_event": "Остання подія входу",
+    "input_state": "Стан входу",
+    "view": "Вигляд",
+    "v_side": "Збоку",
+    "v_front": "Спереду",
+    "unknown": "Невідомо",
     "name": "Простий вимикач",
     "on": "Увімк",
     "off": "Вимк",

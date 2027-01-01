@@ -225,6 +225,7 @@
       <text id="tvsmall" display="none"></text>
       ${SNOW(51, 82, 10, '#16181b')}` },
     // Shelly TRV : LED sous le logo (bleue au repos, orange en chauffe, clignote fenêtre ouverte)
+    shelly_blu_trv: { w: 240,h:190,mw:180,big:'target',glow:[120,91,70,70],svg:()=>NOTXT },
     shelly: { w: 250, h: 399, mw: 128, big: 'target', glow: [125, 200, 150, 210], svg: () => `
       <defs><filter id="tvledf" x="-200%" y="-60%" width="500%" height="220%"><feGaussianBlur stdDeviation="3"/></filter></defs>
       <rect class="tv-led" x="133" y="211" width="14" height="34" rx="7" filter="url(#tvledf)"/>
@@ -308,6 +309,12 @@
   const ARC = (() => { const c = 199, r = 150, a0 = 135 * Math.PI / 180, a1 = 405 * Math.PI / 180, p = (a) => `${(c + r * Math.cos(a)).toFixed(1)} ${(c + r * Math.sin(a)).toFixed(1)}`; return `M${p(a0)} A${r} ${r} 0 1 1 ${p(a1)}`; })();
 
   const CSS = `
+ha-card.shelly-compact .shelly-layout-controls .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}ha-card.shelly-compact .shelly-layout-controls .tile .v{font-size:12px;line-height:14px;margin-top:0}
+ha-card.shelly-compact,ha-card.wave-cover-compact,ha-card.shelly-lock-compact{display:grid;grid-template-columns:minmax(0,43%) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:3px;padding:6px}ha-card.shelly-compact>.head,ha-card.wave-cover-compact>.head,ha-card.shelly-lock-compact>.head{grid-column:1/-1;grid-row:1;min-width:0}ha-card.shelly-compact>.scene,ha-card.wave-cover-compact>.scene,ha-card.shelly-compact>svg,ha-card.shelly-lock-compact>svg{grid-column:1;grid-row:2;min-height:0;height:100%;max-height:100%;width:100%;margin:0;align-self:center}ha-card.shelly-compact>.scene>svg,ha-card.wave-cover-compact>.scene>svg{width:100%;height:100%;max-height:100%}.shelly-layout-controls{display:contents}ha-card.shelly-compact>.shelly-layout-controls,ha-card.wave-cover-compact>.shelly-layout-controls,ha-card.shelly-lock-compact>.shelly-layout-controls{grid-row:2;grid-column:2;display:flex;flex-direction:column;gap:2px;min-height:0;min-width:0;overflow:auto;scrollbar-width:thin}ha-card.shelly-compact>.shelly-layout-controls>*,ha-card.wave-cover-compact>.shelly-layout-controls>*,ha-card.shelly-lock-compact>.shelly-layout-controls>*{flex:none;min-width:0;margin:0}ha-card.shelly-compact .shelly-layout-controls .ctl:not(.hide),ha-card.wave-cover-compact .shelly-layout-controls .ctl:not(.hide),ha-card.shelly-lock-compact .shelly-layout-controls .ctl:not(.hide){display:flex;flex-wrap:wrap;gap:2px}ha-card.shelly-compact .shelly-layout-controls .ctl button,ha-card.wave-cover-compact .shelly-layout-controls .ctl button,ha-card.shelly-lock-compact .shelly-layout-controls .ctl button{padding:3px 2px;min-width:0;font-size:10px;flex:1 1 43%}ha-card.shelly-compact .shelly-layout-controls .tile,ha-card.wave-cover-compact .shelly-layout-controls .tile,ha-card.shelly-lock-compact .shelly-layout-controls .tile{padding:2px 3px}
+ha-card.shelly-compact .set{padding:2px;gap:3px}ha-card.shelly-compact .set button{width:25px;height:25px}ha-card.shelly-compact .set b{min-width:36px;font-size:12px}ha-card.shelly-compact .set .sl{font-size:10px}
+
+.shelly-trv-art .shelly-trv-cue{opacity:0;transition:opacity .35s}.heating .shelly-trv-cue{opacity:1;animation:shelly-trv-heat 2s ease-in-out infinite alternate}.unavailable .shelly-trv-art,.unknown .shelly-trv-art{opacity:.5}.shelly-compact{padding:6px}.shelly-compact .shelly-trv-art{max-width:145px}.noanim .shelly-trv-cue{animation:none!important;transition:none!important}@media(prefers-reduced-motion:reduce){.shelly-trv-cue{animation:none!important;transition:none!important}}@keyframes shelly-trv-heat{to{opacity:.4}}
+
 :host{display:block}:host{height:100%} ha-card{height:100%;box-sizing:border-box}
 ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--tv-heat:var(--appliance-heat-color,#ff8a00);--tv-cold:var(--appliance-cold-color,#2b9af9);
   --tv-alert:var(--appliance-alert-color,#db4437);--tv-ok:var(--appliance-ok-color,#43a047)}
@@ -409,7 +416,22 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
 @keyframes tvflame{from{opacity:.55}to{opacity:1}}
 `;
 
-  const SVG = (label, model, rad) => { const M = MODELS[model]; const [gx, gy, grx, gry] = M.glow, R = rad && M.rad, mw = R ? 260 : M.mw; return `<svg viewBox="${R ? `-244 -30 ${M.w + 256} ${M.h + 130}` : `-12 -12 ${M.w + 24} ${M.h + 24}`}" role="img" aria-label="${esc(label)}"${mw ? ` style="max-width:calc(${mw}px * var(--illus-scale,1))"` : ''}><defs>
+
+  const nativeShellyTrv=(model)=>model==='shelly'||model==='shelly_blu_trv'||model==='shelly_blu_trv_v2';
+  const shellyTrvConfig=c=>c?.model==='shelly_blu_trv_v2'?{...c,model:'shelly_blu_trv'}:c;
+  const shellyTrvArt=(model,view)=>{
+    const blu=model==='shelly_blu_trv',side=view==='side',name=blu?'Shelly BLU TRV':'Shelly TRV';
+    const face=blu?`<circle cx="120" cy="91" r="69" fill="#eeeeef" stroke="#b9bdc4"/><circle cx="120" cy="91" r="65" fill="#f8f8f9" stroke="#dadcdf"/><text id="tvbig" x="120" y="94" font-size="33" font-weight="700" text-anchor="middle" fill="#a1a5aa">--</text><circle cx="120" cy="133" r="3.1" fill="#bdc0c6"/><text id="tvsmall" display="none"></text>`:`<rect x="53" y="20" width="134" height="143" rx="29" fill="#eeeeef" stroke="#b5b9c1"/><rect x="60" y="27" width="120" height="129" rx="24" fill="#f5f5f6" stroke="#c6c8ce"/>
+     <rect x="78" y="47" width="84" height="90" rx="17" fill="#dfe1e5" stroke="#b9bdc3"/><rect x="89" y="55" width="62" height="32" rx="10" fill="#bfc2c7"/><rect x="89" y="96" width="62" height="32" rx="10" fill="#bfc2c7"/>${NOTXT}`;
+    return `<svg class="shelly-trv-art" data-view="${side?'side':'front'}" viewBox="0 0 240 190" role="img" aria-label="${name}">
+    <defs><linearGradient id="shtrv-shell" x2=".65" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#d8dade"/></linearGradient></defs>
+    <ellipse cx="120" cy="175" rx="80" ry="6" fill="#0002"/>
+    <g transform="${side?'matrix(.83 .075 0 .95 5 0)':'translate(0 0)'}">
+     ${side?blu?'<path d="M120 22L197 10Q217 15 217 77V112Q217 146 197 150L120 160Z" fill="url(#shtrv-shell)" stroke="#b6bbc2"/><rect x="199" y="58" width="21" height="51" rx="6" fill="#babdc3"/>':'<path d="M68 21L177 11H209Q230 11 230 34V124Q230 142 208 145L171 162H68Z" fill="url(#shtrv-shell)" stroke="#b6bbc2"/>':''}
+     ${face}
+    </g><path class="shelly-trv-cue" d="M94 183h52" stroke="var(--appliance-heat-color,#ff8a30)" stroke-width="3" stroke-linecap="round"/></svg>`;
+  };
+  const SVG = (label, model, rad, view) => { if(model==='shelly_blu_trv'||model==='shelly'&&view==='front')return shellyTrvArt(model,view); const M = MODELS[model]; const [gx, gy, grx, gry] = M.glow, R = rad && M.rad, mw = R ? 260 : M.mw; return `<svg ${model==='shelly'?'data-view="side"':''} viewBox="${R ? `-244 -30 ${M.w + 256} ${M.h + 130}` : `-12 -12 ${M.w + 24} ${M.h + 24}`}" role="img" aria-label="${esc(label)}"${mw ? ` style="max-width:calc(${mw}px * var(--illus-scale,1))"` : ''}><defs>
     <radialGradient id="tvglowg" cx=".5" cy=".5" r=".5"><stop offset=".6" stop-color="#ff8a00" stop-opacity=".55"/><stop offset="1" stop-color="#ff8a00" stop-opacity="0"/></radialGradient>
     <radialGradient id="tvscr" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#3a3d42"/><stop offset="1" stop-color="#1c1e21"/></radialGradient>
     <linearGradient id="tvink" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#c3c3c3"/><stop offset="1" stop-color="#b3b3b3"/></linearGradient>
@@ -448,6 +470,8 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
       return { entity: ids.find((i) => /(trv|vanne|valve|thermostati|radiat|tado|tete|tête)/i.test(i)) || ids[0] || '' };
     }
     setConfig(c) {
+      c=shellyTrvConfig(c);
+      if(nativeShellyTrv(c?.model)||nativeShellyTrv(this._c?.model)){clearTimeout(this._timer);clearTimeout(this._clr);this._timer=null;this._clr=null;this._pending=null;}
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       this._c = { show_status: true, show_hvac_modes: true, show_temperature: true, show_valve: true, show_battery: true, show_window: true, ...c };
@@ -515,12 +539,12 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
         .finally(() => { this._coldBusy = false; if (this._hass && this._built) this._render(); });
     }
     // dérogation : active pour une entité de l'intégration Netatmo (ou override: true), désactivée par override: false
-    _ovr() { const c = this._c; if (c.override === false) return false; return c.override === true || (this._hass?.entities?.[c.entity]?.platform === 'netatmo'); }
+    _ovr() { if(nativeShellyTrv(this._model()))return false; const c = this._c; if (c.override === false) return false; return c.override === true || (this._hass?.entities?.[c.entity]?.platform === 'netatmo'); }
     _durs() { const l = Array.isArray(this._c.override_durations) ? this._c.override_durations.map(Number).filter((n) => n > 0 && n <= 1440).map(Math.round) : []; return l.length ? [...new Set(l)] : [45, 180, 720]; }
     _unit() { return String(this._hass?.config?.unit_system?.temperature || '°C'); }
     _more(id) { if (id) this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: id }, bubbles: true, composed: true })); }
     // presets : climate de preset_entity (ex. Versatile Thermostat au-dessus de la tête), sinon l'entité de la carte
-    _presetId() { return this._c.preset_entity || this._c.entity; }
+    _presetId() { return nativeShellyTrv(this._model())?this._c.entity:this._c.preset_entity || this._c.entity; }
     _presetLabel(ps, v) {
       try { if (this._hass.formatEntityAttributeValue) { const t = this._hass.formatEntityAttributeValue(ps, 'preset_mode', v); if (t && t !== v) return t; } } catch (e) { /* ancienne version de HA */ }
       const t = String(v).replace(/_/g, ' '); return t.charAt(0).toUpperCase() + t.slice(1);
@@ -531,16 +555,16 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
       root.innerHTML = `<style>${CSS}</style><ha-card>
         <div class="head"><div class="title" id="tvtitle"></div><div class="badge" id="tvbadge"></div></div>
-        ${SVG(this._c.name || this._t('name'), this._model(), this._c.show_radiator !== false)}
-        <div class="alert" id="tvalert"></div>
+        ${SVG(this._c.name || this._t('name'), this._model(), this._c.show_radiator !== false,this._c.view)}
+        ${nativeShellyTrv(this._model())?'<div class="shelly-layout-controls">':''}<div class="alert" id="tvalert"></div>
         <div class="set" id="tvsetrow"><ha-icon icon="mdi:thermostat"></ha-icon><span class="sl" id="tvsl"></span><button id="tvm" type="button">−</button><b id="tvt"></b><button id="tvp" type="button">+</button></div>
         <div class="dur" id="tvdur" hidden><ha-icon icon="mdi:timer-outline"></ha-icon><span id="tvdurl"></span><div class="chips" id="tvchips"></div>
           <button type="button" class="res" id="tvres" hidden><ha-icon icon="mdi:calendar-sync"></ha-icon><span id="tvresl"></span></button></div>
         <div class="modes" id="tvmodes" role="group" hidden></div>
         <div class="modes presets" id="tvpresets" role="group" hidden></div>
         <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
-      </ha-card>`;
-      window.applianceBindIllus(this, root.querySelector('svg'), () => this._more(this._c.entity));
+      ${nativeShellyTrv(this._model())?'</div>':''}</ha-card>`;
+      if(!nativeShellyTrv(this._model()))window.applianceBindIllus(this, root.querySelector('svg'), () => this._more(this._c.entity));
       root.getElementById('tvsl').addEventListener('click', () => this._more(this._c.entity));
       // Nest : on règle la consigne en faisant glisser l'arc (un simple clic ouvre toujours la fiche de l'entité)
       const hit = root.getElementById('tvhit');
@@ -553,15 +577,15 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
         this._dur = Number(b.dataset.d); this._render();
       });
       root.getElementById('tvres').addEventListener('click', () => {
-        if (this._hass) this._hass.callService('climate', 'set_hvac_mode', { entity_id: this._c.entity, hvac_mode: 'auto' });
+        if (this._hass && this._shellyControl('mode','auto')) this._hass.callService('climate','set_hvac_mode',{entity_id:this._c.entity,hvac_mode:'auto'});
       });
       root.getElementById('tvmodes').addEventListener('click', (e) => {
         const b = e.target.closest('button[data-m]');
-        if (b && !b.disabled && this._hass) this._hass.callService('climate', 'set_hvac_mode', { entity_id: this._c.entity, hvac_mode: b.dataset.m });
+        if (b && !b.disabled && this._hass&&this._shellyControl('mode',b.dataset.m)) this._hass.callService('climate', 'set_hvac_mode', { entity_id: this._c.entity, hvac_mode: b.dataset.m });
       });
       root.getElementById('tvpresets').addEventListener('click', (e) => {
         const b = e.target.closest('button[data-p]');
-        if (b && !b.disabled && this._hass) this._hass.callService('climate', 'set_preset_mode', { entity_id: this._presetId(), preset_mode: b.dataset.p });
+        if (b && !b.disabled && this._hass&&this._shellyControl('preset',b.dataset.p)) this._hass.callService('climate', 'set_preset_mode', { entity_id: this._presetId(), preset_mode: b.dataset.p });
       });
       root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => {
         const c = this._c; this._more({ temperature: c.entity_temperature || c.entity, valve: this._eid('valve_position') || c.entity, battery: this._eid('battery') || c.entity, window: this._eid('window') || c.entity, child_lock: this._eid('child_lock') }[el.dataset.k]);
@@ -571,6 +595,16 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
 
     _compute() {
       const c = this._c, cs = this._st(c.entity), a = (cs && cs.attributes) || {};
+      if(nativeShellyTrv(this._model())){
+        const strict=(v)=>{const raw=String(v??'').trim();return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(raw)&&Number.isFinite(Number(raw))?Number(raw):NaN;};
+        const dead=!/^climate[.][a-z0-9_]+$/.test(c.entity)||!cs||!['heat','off'].includes(cs.state);
+        const raw=dead?cs?.state:'',cur=dead?NaN:strict(a.current_temperature),target=dead?NaN:strict(a.temperature);
+        const bs=this._st(c.entity_battery),bn=strict(bs?.state),bat=/^sensor[.][a-z0-9_]+$/.test(c.entity_battery)&&(!bs?.attributes?.device_class||bs.attributes.device_class==='battery')&&bs?.attributes?.unit_of_measurement==='%'&&bn>=0&&bn<=100?bn:NaN;
+        const vs=this._st(c.entity_valve_position),vn=strict(vs?.state),valve=!dead&&/^sensor[.][a-z0-9_]+$/.test(c.entity_valve_position)&&vs?.attributes?.unit_of_measurement==='%'&&vn>=0&&vn<=100?vn:NaN;
+        const act=String(a.hvac_action||''),off=!dead&&(cs.state==='off'||act==='off');
+        const st=dead?(raw==='unknown'?'unknown':'unavailable'):off?'off':act==='heating'?'heating':act==='idle'?'idle':'unknown';
+        return {cs,a,cur,target,st,win:false,bat,valve,off,dead,lockOk:false,locked:false};
+      }
       // température mesurée : capteur externe (entity_temperature) si renseigné et lisible, sinon celle de la tête (current_temperature)
       const xs = this._st(c.entity_temperature), xv = xs ? this._num(xs.state) : NaN;
       const cur = fin(xv) ? xv : this._num(a.current_temperature), target = this._num(a.temperature);
@@ -602,7 +636,8 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card, k = this._compute(), u = this._unit();
       card.className = `${k.st}${/^easycontrol/.test(this._model()) ? ` ${this._model()}` : ''}${c.animations === false ? ' noanim' : ''}${this._drag ? ' dragging' : ''}${k.locked ? ' locked' : ''}${k.cs && k.cs.state === 'auto' ? ' auto' : ''}`;
-      card.style.setProperty('--tv-open', String(fin(k.valve) ? Math.max(0, Math.min(1, k.valve / 100)) : 1));
+      card.style.setProperty('--tv-open', String(fin(k.valve) ? Math.max(0, Math.min(1, k.valve / 100)) : nativeShellyTrv(this._model())?0:1));
+      card.classList.toggle('shelly-compact',nativeShellyTrv(this._model())&&c.compact===true);
       this._checkCold(k);
       // en-tête : nom (défaut), icône seule ou les deux (header: name / icon / both, icône au choix avec icon)
       const hd = ['icon', 'both'].includes(c.header) ? c.header : 'name', title = r.getElementById('tvtitle');
@@ -624,6 +659,7 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
       al.classList.toggle('on', !!al.textContent);
 
       // écran : consigne en grand (OFF si éteinte), température mesurée en petit
+      if(nativeShellyTrv(this._model())&&k.dead){clearTimeout(this._timer);this._timer=null;this._pending=null;}
       const shown = this._pending != null ? this._pending : k.target;
       // en grand : la consigne ou la température selon le modèle ; pendant un réglage, la nouvelle consigne
       const model = this._model(), M = MODELS[model], tgt = fin(shown) ? `${this._fmt(shown, 1, M.dec ? 1 : 0)}°` : '--', now = fin(k.cur) ? `${this._fmt(k.cur, 1, M.dec ? 1 : 0)}°` : '--'; // M.dec : toujours une décimale (19,0), comme l'écran d'origine
@@ -674,7 +710,7 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
       const step = Number(k.a.target_temp_step) || (u.includes('F') ? 1 : 0.5);
       r.getElementById('tvsl').textContent = k.off ? this._t('off') : this._l('target');
       const tb = r.getElementById('tvt'); tb.textContent = fin(shown) ? `${this._fmt(shown, step < 1 ? 1 : 0)} ${u}` : '--'; tb.classList.toggle('pending', this._pending != null);
-      r.getElementById('tvm').disabled = r.getElementById('tvp').disabled = k.dead || k.off || !fin(k.target);
+      r.getElementById('tvm').disabled = r.getElementById('tvp').disabled = k.dead || k.off || !fin(k.target)||!this._shellyControl('target');
       r.getElementById('tvsetrow').style.display = mini ? 'none' : '';
 
       // dérogation temporaire (Netatmo) : durées proposées, « Défaut » = durée réglée dans l'application Netatmo
@@ -755,8 +791,17 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
       return Math.round(v * 100) / 100; // pas de reste flottant (30.000000000000004)
     }
     // − / + : la consigne change tout de suite à l'écran, l'appel part 0,8 s après le dernier clic
+    _shellyControl(kind,value){
+      if(!nativeShellyTrv(this._model()))return true;
+      const c=this._c,id=c.entity,cs=this._st(id),a=cs?.attributes||{};
+      if(!/^climate[.][a-z0-9_]+$/.test(id)||!['heat','off'].includes(cs?.state)||this._dvIn&&this._dvIn.entity!==id||c.show_controls===false)return false;
+      if(kind==='target')return cs.state==='heat'&&Number.isInteger(Number(a.supported_features))&&!!(Number(a.supported_features)&1)&&Number.isFinite(Number(a.temperature))&&a.temperature!=null&&Number.isFinite(Number(a.min_temp))&&Number.isFinite(Number(a.max_temp))&&a.min_temp!=null&&a.max_temp!=null&&Number(a.max_temp)>Number(a.min_temp);
+      if(kind==='mode')return Array.isArray(a.hvac_modes)&&a.hvac_modes.includes(value)&&(this._model()!=='shelly_blu_trv'||value==='heat');
+      if(kind==='preset')return this._model()==='shelly'&&!!(Number(a.supported_features)&16)&&Array.isArray(a.preset_modes)&&a.preset_modes.includes(value);
+      return false;
+    }
     _step(dir) {
-      const k = this._compute(); if (!fin(k.target)) return;
+      const k = this._compute(); if (!fin(k.target)||!this._shellyControl('target')) return;
       const step = Number(k.a.target_temp_step) || (this._unit().includes('F') ? 1 : 0.5);
       const v = this._snap((this._pending != null ? this._pending : k.target) + dir * step);
       if (!fin(v)) return;
@@ -770,7 +815,7 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
       clearTimeout(this._clr); this._clr = null;
       this._timer = setTimeout(() => {
         this._timer = null;
-        if (!fin(this._pending) || !this._hass) return; // jamais d'envoi sans consigne (0 °)
+        if (!fin(this._pending) || !this._hass || !this._shellyControl('target')) {this._pending=null;return;} // jamais d'envoi sans consigne (0 °)
         const t = Math.round(this._pending * 10) / 10, d = this._ovr() ? this._dur || 0 : 0;
         if (d > 0) {
           // dérogation : la tête revient à son planning à la fin de la durée (service de l'intégration Netatmo)
@@ -828,7 +873,7 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
 
   /* ---- éditeur visuel ---- */
   class ApplianceTrvCardEditor extends HTMLElement {
-    setConfig(c) { this._c = c; this._draw(); }
+    setConfig(c) { this._c = shellyTrvConfig(c); this._draw(); }
     set hass(h) { this._hass = h; if (this._form) this._form.hass = h; }
     _draw() {
       if (!this._form) {
@@ -864,9 +909,14 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_status'), bool('show_hvac_modes'), { name: 'show_presets', selector: { boolean: {} } }, bool('show_temperature'), bool('show_valve'), bool('show_battery'), bool('show_window'), bool('show_humidity'), bool('show_child_lock'), bool('show_radiator'), { name: 'minimal', selector: { boolean: {} } }, bool('animations')] },
       ];
+      if(nativeShellyTrv(String(this._c.model||''))){
+        const tr={...T.en,...T[lang]};
+        this._form.data={...this._c,view:this._c.view|| (this._c.model==='shelly'?'side':'front')};
+        this._form.schema.push({name:'view',selector:{select:{mode:'dropdown',options:['front','side'].map(value=>({value,label:tr['v_'+value]}))}}},{name:'compact',selector:{boolean:{}}});
+      }
       // « model » : libellé propre à la carte (le libellé partagé de l'éditeur parle d'un modèle de détecteur)
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
-      this._form.computeLabel = (s) => (s.name === 'model' ? ({ ...T.en, ...T[lang] }).model || T.en.model : window.applianceEditorLabel(s.name, this._hass));
+      this._form.computeLabel = (s) => s.name==='view'?({...T.en,...T[lang]}).view:(s.name === 'model' ? ({ ...T.en, ...T[lang] }).model || T.en.model : window.applianceEditorLabel(s.name, this._hass));
     }
   }
   customElements.define(TAG + '-editor', ApplianceTrvCardEditor);

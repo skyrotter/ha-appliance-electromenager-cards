@@ -22,6 +22,11 @@
   const isOffline = (hass, id) => !!window.applianceIsOffline && window.applianceIsOffline(hass, id);
 
   const CSS = `
+ha-card.shelly-compact{display:flex;flex-direction:column;padding:6px;min-height:0}ha-card.shelly-compact>.head,ha-card.shelly-compact>.tiles,ha-card.shelly-compact>.alert,ha-card.shelly-compact>.chips,ha-card.shelly-compact>.ctl,ha-card.shelly-compact>.line,ha-card.shelly-compact>.wave-door-extra{flex:none}ha-card.shelly-compact>svg{flex:1 1 0;min-height:0;height:0;width:100%;max-width:100%;margin:2px auto 0}ha-card.shelly-compact>.tiles{gap:2px;margin-top:2px}ha-card.shelly-compact .tile{padding:2px 3px}ha-card.shelly-compact .tile .v{font-size:12px;line-height:14px;margin-top:0}
+.shelly-compact{padding:6px}.shelly-compact svg.shelly-art{max-width:160px;margin-top:2px}.shelly-compact .tiles{gap:3px;margin-top:3px}.shelly-compact .tile{padding:3px}.unknown svg.shelly-art,.unavailable svg.shelly-art{opacity:.5}.noanim svg.shelly-art *{transition:none!important;animation:none!important}@media(prefers-reduced-motion:reduce){svg.shelly-art *{transition:none!important;animation:none!important}}
+
+.shelly-leak-cue{opacity:0}.leak .shelly-leak-cue{opacity:1;animation:shelly-leak 1.6s ease-out infinite}@keyframes shelly-leak{0%{opacity:.35}100%{opacity:1}}
+
 :host{display:block}:host{height:100%} ha-card{height:100%;box-sizing:border-box}
 ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--lk-ok:var(--appliance-ok-color,#43a047);--lk-alert:var(--appliance-alert-color,#db4437);
   --lk-warn:var(--appliance-warn-color,#ffa000);--lk-cold:var(--appliance-cold-color,#2b9af9);transition:box-shadow .5s}
@@ -137,6 +142,29 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
 .rk-pool{opacity:0;transition:opacity .8s}.leak .rk-pool{opacity:1}.rk-rip{fill:none;stroke:#e6f5ff;stroke-width:1.5;opacity:0;transform-origin:120px 99px}.leak .rk-rip{opacity:.7;animation:rkrip 2.2s ease-out infinite}.leak .rk-rip.r2{animation-delay:-1.1s}
 .rk-drops{fill:#3a9be6;stroke:#bfe3fb;stroke-width:.8;opacity:0}.leak .rk-drops{opacity:.95}.rk-frost{stroke:#fff;stroke-width:1;stroke-linecap:round}.rk-frost circle{stroke:none}.rk-ice,.rk-frost,.rk-flakes{opacity:0;transition:opacity .6s}.rk-flakes{fill:none;stroke:#6fc6ef;stroke-width:2;stroke-linecap:round}.ice .rk-ice,.ice .rk-frost,.ice .rk-flakes{opacity:1}.ice .rk-flakes{animation:rkpulse 2.6s infinite}@keyframes rkrip{from{opacity:.9;transform:scale(.84)}to{opacity:0;transform:scale(1.1)}}`;
 
+  const SHELLY_LEAK = {
+  "shelly_flood": [
+    "Shelly Flood",
+    "legacy"
+  ],
+  "shelly_flood_gen4": [
+    "Shelly Flood Gen4",
+    "cable"
+  ],
+  "shelly_flood_s_gen4": [
+    "Shelly Flood S Gen4",
+    "disc"
+  ]
+};
+
+  const shellyLeakArt=(model,view)=>{
+    const [name,kind]=SHELLY_LEAK[model],side=view==='side';
+    const face=kind==='cable'?`<rect x="65" y="14" width="70" height="92" rx="8" fill="#f5f5f6" stroke="#babdc4"/><rect x="69" y="18" width="62" height="82" rx="6" fill="none" stroke="#fff"/><circle cx="100" cy="86" r="4.4" fill="#d4d5da" stroke="#b7b9c0"/><path d="M100 106v20c0 11 16 9 16 19" fill="none" stroke="#777b82" stroke-width="3"/><path d="M97 107h6v9h-6Z" fill="#b5b7be"/>`:kind==='legacy'?`<circle cx="100" cy="70" r="53" fill="#ececee" stroke="#c9c9cd"/><circle cx="100" cy="68" r="48" fill="#f5f5f7"/><ellipse cx="100" cy="64" rx="20" ry="11" fill="#f7f7f7" opacity=".7"/>`:`<circle cx="100" cy="70" r="55" fill="#c5c7cb" stroke="#b4b5bb"/><circle cx="100" cy="70" r="49" fill="#dedee1"/><circle cx="100" cy="70" r="30" fill="none" stroke="#eeeef0" stroke-width="1.8"/><circle cx="100" cy="70" r="4.2" fill="#c5c7cc"/>`;
+    return `<svg class="shelly-art" data-view="${side?'side':'front'}" viewBox="0 0 200 160" role="img" aria-label="${name}"><ellipse cx="100" cy="137" rx="68" ry="5" fill="#0002"/>
+       <g transform="${side?'matrix(.85 .055 0 .94 2 3)':'translate(0 0)'}">${side?kind==='cable'?'<rect x="85" y="10" width="70" height="92" rx="8" fill="#b8bbc2" stroke="#a5a7ad"/>':'<ellipse cx="119" cy="67" rx="55" ry="54" fill="#b6b7bd" stroke="#a4a5ab"/>':''}${face}</g>
+       <g class="shelly-leak-cue" fill="none" stroke="#298ac1" stroke-width="2.4"><ellipse cx="100" cy="143" rx="78" ry="9"/><ellipse cx="100" cy="143" rx="59" ry="6"/></g>
+    </svg>`;
+  };
   const TILES = [['since', 'mdi:clock-outline', 'show_since'], ['probes', 'mdi:water-alert', 'show_probes'], ['battery', 'mdi:battery', 'show_battery'],
     ['temperature', 'mdi:thermometer', 'show_temperature'], ['humidity', 'mdi:water-percent', 'show_humidity']];
 
@@ -188,44 +216,46 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
     }
 
     _compute() {
-      const c = this._c, probes = list(c.entity_leak);
-      const usable = probes.filter((i) => this._ok(this._st(i)));
-      const wet = probes.filter((i) => this._wet(this._st(i)));
+      const c = this._c,named=Object.hasOwn(SHELLY_LEAK,c.model), probes = list(c.entity_leak);
+      const valid = (i)=>{const s=this._st(i);return !named?this._ok(s):/^binary_sensor[.][a-z0-9_]+$/.test(i)&&['on','off'].includes(s?.state)&&(!s?.attributes?.device_class||s.attributes.device_class==='moisture');};
+      const usable = probes.filter(valid);
+      const wet = probes.filter(i=>named?valid(i)&&this._st(i).state==='on':this._wet(this._st(i)));
       // dernier changement : la sonde mouillée la plus récente, sinon la sonde changée en dernier
       const pick = (wet.length ? wet : usable).map((i) => this._st(i).last_changed).sort().pop();
       // batterie : une entité ou une liste, la plus basse compte (binary_sensor battery : on = faible)
-      const bats = list(c.entity_battery).map((i) => this._st(i)).filter((s) => this._ok(s));
+      const bats = list(c.entity_battery).map((i) => this._st(i)).filter((s) => this._ok(s)&&(!named||(s.attributes?.device_class==null||s.attributes.device_class==='battery')&&(/^binary_sensor[.]/.test(s.entity_id)||(/^sensor[.]/.test(s.entity_id)&&s.attributes?.unit_of_measurement==='%'&&/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(String(s.state))&&Number(s.state)>=0&&Number(s.state)<=100))));
       const binLow = bats.some((s) => /^binary_sensor\./.test(s.entity_id) && WET_RE.test(String(s.state)));
       const pcts = bats.map((s) => this._num(s)).filter((v) => !isNaN(v));
       const bat = pcts.length ? Math.min(...pcts) : NaN;
       const low = binLow || (!isNaN(bat) && bat < Number(c.battery_low));
       const vS = this._st(c.entity_valve), valveClosed = this._ok(vS) && /^(off|closed|closing)$/i.test(String(vS.state));
       const tS = this._st(c.entity_temperature), tc = window.applianceTemp ? window.applianceTemp(this._hass, c) : null;
-      const temp = tc ? tc.conv(this._num(tS), tS) : this._num(tS);
+      const tn=named?(/^sensor[.]/.test(c.entity_temperature)&&(!tS?.attributes?.device_class||tS.attributes.device_class==='temperature')&&['°C','°F','K'].includes(tS?.attributes?.unit_of_measurement)&&/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(String(tS?.state))?Number(tS.state):NaN):this._num(tS);
+      const temp = tc ? tc.conv(tn, tS) : tn;
       // freeze_temp est en °C (doc) : on compare la mesure ramenée en °C, quelle que soit l'unité d'affichage
       const tempC = tc && tc.toC ? tc.toC(temp) : temp;
-      const freeze = (!isNaN(temp) && c.freeze_temp !== '' && c.freeze_temp != null && tempC <= Number(c.freeze_temp)) || this._wet(this._st(c.entity_freeze)); // entity_freeze: cold alarm of a flood and freeze sensor
+      const freeze = (!named||c.model==='shelly_flood')&&((!isNaN(temp) && c.freeze_temp !== '' && c.freeze_temp != null && tempC <= Number(c.freeze_temp)) || (!named&&this._wet(this._st(c.entity_freeze)))); // entity_freeze: cold alarm of a flood and freeze sensor
       // hors ligne : toutes les sondes muettes, ou une partie seulement (« Sec » ne vaudrait que pour les autres)
-      const off = usable.length ? probes.filter((i) => isOffline(this._hass, i)) : probes, partial = usable.length > 0 && off.length > 0;
-      const st = !usable.length ? 'unavailable' : wet.length ? 'leak' : freeze ? 'freeze' : partial ? 'unavailable' : low ? 'low_battery' : 'dry';
+      const off = usable.length ? probes.filter((i) => named?!valid(i):isOffline(this._hass, i)) : probes, partial = usable.length > 0 && off.length > 0;
+      const st = !usable.length ? (named&&probes.length&&probes.every(i=>this._st(i)?.state==='unknown')?'unknown':'unavailable') : wet.length ? 'leak' : freeze ? 'freeze' : partial ? 'unavailable' : low ? 'low_battery' : 'dry';
       return { st, freeze, probes, usable, wet, last: pick, bat, low, binLow, valveClosed, vS, temp, tc, off, partial };
     }
 
-    _title() { return this._c.name || (USP.has(this._c.model) ? USP.title(this._c.model) : this._t('name')); }
+    _title() { return this._c.name || (Object.hasOwn(SHELLY_LEAK,this._c.model)?SHELLY_LEAK[this._c.model][0]:USP.has(this._c.model) ? USP.title(this._c.model) : this._t('name')); }
 
     _build() {
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
       const ring = RINGS[this._c.model];
       root.innerHTML = `<style>${CSS}${ring ? RING_CSS : ''}</style><ha-card>
         <div class="head"><div class="title" id="lktitle"></div><div class="badge" id="lkbadge"></div></div>
-        ${USP.has(this._c.model) ? USP.svg(this._title()) : ring ? RK.svg(this._c.name || this._t('name'), ring, this._c.finish) : SVG(this._c.name || this._t('name'), this._c.model)}
+        ${Object.hasOwn(SHELLY_LEAK,this._c.model)?shellyLeakArt(this._c.model,this._c.view):USP.has(this._c.model) ? USP.svg(this._title()) : ring ? RK.svg(this._c.name || this._t('name'), ring, this._c.finish) : SVG(this._c.name || this._t('name'), this._c.model)}
         <div class="alert" id="lkalert"></div>
         <div class="ctl" id="lkctl"><button id="lkvalve"><ha-icon icon="mdi:valve"></ha-icon><span></span></button><button id="lksiren"><ha-icon icon="mdi:volume-off"></ha-icon><span></span></button></div>
         <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
       </ha-card>`;
-      window.applianceBindIllus(this, root.querySelector('svg'), () => { const { wet, off, probes } = this._compute(); this._more(wet[0] || off[0] || probes[0]); });
+      if (!Object.hasOwn(SHELLY_LEAK,this._c.model)) window.applianceBindIllus(this, root.querySelector('svg'), () => { const { wet, off, probes } = this._compute(); this._more(wet[0] || off[0] || probes[0]); });
       root.getElementById('lkvalve').addEventListener('click', () => {
-        const id = this._c.entity_valve; if (!this._hass || !id) return;
+        const id = this._c.entity_valve; if (Object.hasOwn(SHELLY_LEAK,this._c.model)||!this._hass || !id) return;
         const dom = id.split('.')[0];
         const run = () => this._hass && this._hass.callService(['switch', 'valve', 'input_boolean'].includes(dom) ? dom : 'homeassistant', 'toggle', { entity_id: id });
         // ouverture / fermeture de l'arrivée d'eau : confirmation (désactivable avec confirm_actions: false)
@@ -233,12 +263,13 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
         else window.applianceConfirm(this, { action: 'toggle', confirmation: true }, run);
       });
       root.getElementById('lksiren').addEventListener('click', () => {
-        const id = this._c.entity_siren; if (!this._hass || !id) return;
+        const id = this._c.entity_siren; if (Object.hasOwn(SHELLY_LEAK,this._c.model)||!this._hass || !id) return;
         const dom = id.split('.')[0];
         const [d, s] = { button: ['button', 'press'], input_button: ['input_button', 'press'], script: ['script', 'turn_on'] }[dom] || [['siren', 'switch', 'input_boolean'].includes(dom) ? dom : 'homeassistant', 'turn_off'];
         this._hass.callService(d, s, { entity_id: id });
       });
       root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => {
+        if(Object.hasOwn(SHELLY_LEAK,this._c.model))return;
         const c = this._c, { wet, probes } = this._compute();
         this._more({ since: wet[0] || probes[0], probes: wet[0] || probes[0], battery: list(c.entity_battery)[0], temperature: c.entity_temperature, humidity: c.entity_humidity }[el.dataset.k]);
       }));
@@ -247,31 +278,31 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
 
     _render() {
       if (!this._built) this._build();
-      const c = this._c, r = this._root, card = this._card;
+      const c = this._c, r = this._root, card = this._card,named=Object.hasOwn(SHELLY_LEAK,c.model);
       const { st, freeze, probes, usable, wet, last, bat, low, binLow, valveClosed, vS, temp, tc, off, partial } = this._compute();
       const offline = st === 'unavailable' && off.length > 0;
-      card.className = `${st}${offline ? ' offline' : ''}${offline && partial ? ' partial' : ''}${valveClosed ? ' valve_closed' : ''}${freeze ? ' ice' : ''}${c.animations === false ? ' noanim' : ''}`;
+      card.className = `${st}${Object.hasOwn(SHELLY_LEAK,c.model)&&c.compact?' shelly-compact':''}${offline ? ' offline' : ''}${offline && partial ? ' partial' : ''}${!named&&valveClosed ? ' valve_closed' : ''}${freeze ? ' ice' : ''}${c.animations === false ? ' noanim' : ''}`;
       if (RINGS[c.model]) window.applianceMarks(r.querySelector('.marks'), this._hass, [[usable.length ? 'drop' : 'link', off[0] || probes[0]], ['frost', c.entity_freeze], ['battery', list(c.entity_battery)[0], RK.battery(this._hass, c)], ['tamper', c.entity_tamper], ['comm', c.entity_info]]);
       r.getElementById('lktitle').textContent = this._title();
       if (USP.has(c.model)) USP.draw(this, [...probes.map((id) => [id, 'leak']), ...list(c.entity_battery).map((id) => [id, 'battery']), ...list(c.indicators).map((id) => [id])]);
       const badge = r.getElementById('lkbadge');
-      badge.textContent = st === 'leak' && valveClosed ? this._t('leak_valve_closed') : this._t(st);
+      badge.textContent = st === 'leak' && valveClosed&&!named ? this._t('leak_valve_closed') : this._t(st);
       badge.style.display = c.show_status === false ? 'none' : '';
 
       const al = r.getElementById('lkalert');
       al.textContent = st === 'leak'
         ? (probes.length > 1 ? this._t('leak_where').replace('{names}', wet.map((i) => this._name(i)).join(', ')) : this._t('leak_at').replace('{t}', this._time(last)))
-          + (valveClosed ? ` · ${this._t('water_off')}` : '')
+          + (!named&&valveClosed ? ` · ${this._t('water_off')}` : '')
         : st === 'freeze' ? this._t('freeze_alert') : '';
       if (offline && window.applianceOfflineAlert) window.applianceOfflineAlert(al, this._hass, off, { t: (k) => this._l(k), lang: this._lang(), names: partial, time: c.show_offline_time });
       al.classList.toggle('on', !!al.textContent);
 
       const bv = r.getElementById('lkvalve'), bs = r.getElementById('lksiren');
-      bv.classList.toggle('hide', !c.entity_valve);
+      bv.classList.toggle('hide', named||!c.entity_valve);
       bv.classList.toggle('red', st === 'leak' && !valveClosed);
       bv.querySelector('span').textContent = this._t(valveClosed ? 'open_valve' : 'close_valve');
       bv.disabled = !this._ok(vS);
-      bs.classList.toggle('hide', !c.entity_siren || st !== 'leak');
+      bs.classList.toggle('hide', named||!c.entity_siren || st !== 'leak');
       bs.querySelector('span').textContent = this._t('silence');
       r.getElementById('lkctl').classList.toggle('hide', c.show_buttons === false || (bv.classList.contains('hide') && bs.classList.contains('hide')));
 
@@ -279,9 +310,9 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
       const V = {
         since: [probes.length, last ? this._time(last) : '--', '', ''],
         probes: [probes.length > 1, `${wet.length}/${usable.length}`, '', wet.length ? 'bad' : ''],
-        battery: [list(c.entity_battery).length, isNaN(bat) ? (binLow ? this._t('low') : list(c.entity_battery).length ? this._t('ok') : '--') : String(Math.round(bat)), isNaN(bat) ? '' : '%', low ? 'warn' : ''],
-        temperature: [c.entity_temperature, isNaN(temp) ? '--' : (Math.round(temp * 10) / 10).toLocaleString(window.applianceLocale(this._c, this._hass)), tc ? tc.unit : '°C', st === 'freeze' ? 'cold' : ''],
-        humidity: [c.entity_humidity, isNaN(hum) ? '--' : String(Math.round(hum)), '%', ''],
+        battery: [list(c.entity_battery).length, isNaN(bat) ? (binLow ? this._t('low') : list(c.entity_battery).length&&!named ? this._t('ok') : '--') : String(Math.round(bat)), isNaN(bat) ? '' : '%', low ? 'warn' : ''],
+        temperature: [c.entity_temperature&&(!named||c.model==='shelly_flood'), isNaN(temp) ? '--' : (Math.round(temp * 10) / 10).toLocaleString(window.applianceLocale(this._c, this._hass)), tc ? tc.unit : '°C', st === 'freeze' ? 'cold' : ''],
+        humidity: [c.entity_humidity&&!named, isNaN(hum) ? '--' : String(Math.round(hum)), '%', ''],
       };
       TILES.forEach(([k, , opt]) => {
         const el = r.querySelector(`.tile[data-k="${k}"]`); const [show, val, unit, cls] = V[k];
@@ -312,9 +343,10 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
       const bool = (name) => ({ name, selector: { boolean: {} }, default: true });
       // l'éditeur « multiple » attend une liste : une chaîne saisie en YAML est convertie pour l'affichage
       const data = { ...this._c };
+      const tr={...T.en,...T[window.applianceLang(T,this._c,this._hass)]};
       ['entity_leak', 'entity_battery'].forEach((k) => { if (data[k] != null && !Array.isArray(data[k])) data[k] = list(data[k]); });
       this._form.hass = this._hass;
-      this._form.data = data;
+      this._form.data=Object.hasOwn(SHELLY_LEAK,this._c.model)?{...data,view:data.view==='side'?'side':'front'}:data;
       this._form.schema = [
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
@@ -324,8 +356,9 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
         ...window.applianceTileFields(this._hass),
         { name: 'extra_tiles', selector: { object: {} } },
         ...(window.applianceControlFields || []), // extra_controls (#1027)
-        { name: 'model', default: 'puck', selector: { select: { mode: 'dropdown', options: [{ value: 'puck', label: 'Palet / Puck' }, { value: 'ikea', label: 'IKEA BADRING (E2202)' }, { value: 'sonoff', label: 'Sonoff SNZB-05P' }, ...USP.options('unifi_environmental', 'unifi_sense'), ...RK.models(RINGS)] } } },
-        ent('entity_leak', ['binary_sensor', 'sensor', 'input_boolean'], true),
+        { name: 'model', default: 'puck', selector: { select: { mode: 'dropdown', options: [{ value: 'puck', label: 'Palet / Puck' }, { value: 'ikea', label: 'IKEA BADRING (E2202)' }, { value: 'sonoff', label: 'Sonoff SNZB-05P' }, ...Object.entries(SHELLY_LEAK).map(([value,m])=>({value,label:m[0]})), ...USP.options('unifi_environmental', 'unifi_sense'), ...RK.models(RINGS)] } } },
+        ...(Object.hasOwn(SHELLY_LEAK,this._c.model)?[{name:'view',selector:{select:{mode:'dropdown',options:['front','side'].map(value=>({value,label:tr['v_'+value]}))}}},{name:'compact',selector:{boolean:{}}}]:[]),
+        ent('entity_leak', Object.hasOwn(SHELLY_LEAK,this._c.model)?['binary_sensor']:['binary_sensor','sensor','input_boolean'],true),
         ent('entity_freeze', ['binary_sensor', 'input_boolean']),
         ...(RINGS[this._c.model] ? RK.fields('tamper info') : []),
         ent('entity_valve', ['valve', 'switch', 'input_boolean']),
@@ -341,8 +374,9 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_status'), bool('show_offline_time'), bool('show_since'), bool('show_probes'), bool('show_battery'), bool('show_temperature'), bool('show_humidity'), bool('show_buttons'), bool('animations')] },
       ].filter(Boolean);
+      if(Object.hasOwn(SHELLY_LEAK,this._c.model))this._form.schema=this._form.schema.filter(f=>!['entity_valve','entity_siren','extra_controls','tap_action','hold_action','double_tap_action',...(this._c.model==='shelly_flood'?[]:['entity_freeze','freeze_temp'])].includes(f.name));
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
-      this._form.computeLabel = (s) => window.applianceEditorLabel(RK.label(s.name), this._hass);
+      this._form.computeLabel = (s) => s.name==='view'?T[window.applianceLang(T,this._c,this._hass)].view:window.applianceEditorLabel(RK.label(s.name), this._hass);
     }
   }
   customElements.define(TAG + '-editor', ApplianceLeakDetectorCardEditor);

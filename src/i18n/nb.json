@@ -2194,6 +2194,10 @@
     "slider_below": "Under tegningen, full bredde"
   },
   "shutter": {
+    "view": "Visning",
+    "v_front": "Forfra",
+    "v_side": "Fra siden",
+    "unknown": "Ukjent",
     "sliding_curtain": "Skyvegardiner",
     "roller_shutter": "Rullegardin",
     "venetian_blind": "Persienne",
@@ -2292,6 +2296,13 @@
     "variant_belgian": "Belgisk (kommuniserende G4-måler, foto)"
   },
   "electric_meter": {
+    "breaker_output": "Utgang",
+    "on": "På",
+    "off": "Av",
+    "unknown": "Ukjent",
+    "view": "Visning",
+    "v_front": "Forfra",
+    "v_side": "Fra siden",
     "name": "Strømmåler",
     "idle": "Ikke noe forbruk",
     "consuming": "Forbruk pågår",
@@ -2318,6 +2329,11 @@
     "battery": "Batterier"
   },
   "trv": {
+    "view": "Visning",
+    "v_front": "Forfra",
+    "v_side": "Fra siden",
+    "unknown": "Ukjent",
+    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
     "name": "Radiatortermostat",
     "idle": "Måltemperatur nådd",
     "heating": "Varmer",
@@ -2362,6 +2378,12 @@
     "model_sonoff_trv_zbt": "Termostathode Sonoff TRV-ZBT (2. generasjon, fargeskjerm)"
   },
   "room_climate": {
+    "view": "Visning",
+    "v_front": "Forfra",
+    "v_side": "Fra siden",
+    "unknown": "Ukjent",
+    "partial": "Delvise data",
+    "reading": "Målinger",
     "st_vaillant_sensocomfort": "Vaillant sensoCOMFORT",
     "current_room_temp": "Nåværende romtemperatur",
     "flow_temp": "Turtemperatur",
@@ -2423,7 +2445,7 @@
     "st_dial": "Viserinstrument",
     "st_neon": "Neon",
     "st_netatmo": "Netatmo",
-    "st_shelly": "Shelly BLU H&T (e-ink)",
+    "st_shelly": "Shelly (tidligere skjermillustrasjon)",
     "st_tado_v3": "Tado V3+ (hvit, punktmatrise)",
     "st_tado_x": "Tado X (svart)",
     "shelly_white": "Hvitt kabinett",
@@ -2496,6 +2518,10 @@
     "model_boks": "BOKS (pakkeboks)"
   },
   "smoke_detector": {
+    "view": "Visning",
+    "v_front": "Forfra",
+    "v_side": "Fra siden",
+    "unknown": "Ukjent",
     "name": "Røykvarsler",
     "ok": "OK",
     "alarm": "Røyk!",
@@ -2535,6 +2561,10 @@
     "close_valve": "Lukk ventil"
   },
   "leak_detector": {
+    "view": "Visning",
+    "v_front": "Forfra",
+    "v_side": "Fra siden",
+    "unknown": "Ukjent",
     "name": "Lekkasjesensor",
     "dry": "Tørr",
     "leak": "Lekkasje!",
@@ -3703,6 +3733,9 @@
     "f_auto_entities": "Finn enhetens andre sensorer"
   },
   "gateway": {
+    "view": "Visning",
+    "v_front": "Forfra",
+    "v_side": "Fra siden",
     "name": "Smarthus-gateway",
     "online": "Tilkoblet",
     "offline": "Frakoblet",
@@ -3966,6 +3999,9 @@
     "siren_off": "Sirene av"
   },
   "door_sensor": {
+    "view": "Visning",
+    "v_front": "Forfra",
+    "v_side": "Fra siden",
     "name": "Dørsensor",
     "name_service_door": "Sensor for bakdør",
     "name_window": "Vindussensor",
@@ -3995,6 +4031,10 @@
     "leaf_right": "Høyre"
   },
   "motion_sensor": {
+    "view": "Visning",
+    "v_front": "Forfra",
+    "v_side": "Fra siden",
+    "objects": "Objekter",
     "name": "Bevegelsessensor",
     "model_room": "Romscene (standard)",
     "model_aqara": "Stående sensor (Aqara-type)",
@@ -4736,6 +4776,14 @@
     "f_entity_devices": "Antall parede enheter (sensor, valgfri)"
   },
   "wall_tablet": {
+    "view": "Visning",
+    "v_front": "Forfra",
+    "v_side": "Fra siden",
+    "unknown": "Ukjent",
+    "on": "På",
+    "off": "Av",
+    "unavailable": "Utilgjengelig",
+    "output": "Utgang",
     "name": "Veggbrett",
     "st_on": "Skjerm på",
     "st_off": "Skjerm av",
@@ -5013,6 +5061,12 @@
     "alarm_alert": "Vern mot overoppheting eller feil utløst"
   },
   "simple_switch": {
+    "input_event": "Siste inngangshendelse",
+    "input_state": "Inngangsstatus",
+    "view": "Visning",
+    "v_side": "Fra siden",
+    "v_front": "Forfra",
+    "unknown": "Ukjent",
     "name": "Enkel bryter",
     "on": "På",
     "off": "Av",

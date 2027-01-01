@@ -13,6 +13,8 @@
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
   const CSS = `
+ha-card.compact:has(>svg.shelly-display-art){display:flex;flex-direction:column}ha-card.compact:has(>svg.shelly-display-art)>.head,ha-card.compact:has(>svg.shelly-display-art)>.tiles,ha-card.compact:has(>svg.shelly-display-art)>.ctrls{flex:none}ha-card.compact>svg.shelly-display-art{flex:1 1 0;min-height:0;height:0;width:100%;max-width:100%;margin:2px auto 0}
+
 :host{display:block}:host{height:100%} ha-card{height:100%;box-sizing:border-box}
 ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--wt-ok:var(--appliance-ok-color,#43a047);--wt-warn:var(--appliance-warn-color,#ffa000);--wt-alert:var(--appliance-alert-color,#db4437);--br:1}
 .head{display:flex;flex-wrap:wrap;align-items:center;align-content:flex-start;justify-content:space-between;gap:4px 8px;min-height:var(--ac-head-min,0)}
@@ -21,6 +23,7 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--wt-ok:var(--appli
 .on .badge{background:color-mix(in srgb,var(--wt-ok) 20%,transparent);color:var(--wt-ok)}
 .wall .badge{background:color-mix(in srgb,#29b6f6 22%,transparent);color:#29b6f6}
 .unavailable .badge{background:color-mix(in srgb,var(--wt-alert) 20%,transparent);color:var(--wt-alert)}
+.shelly-display-art .wd-setting{transition:transform .4s}.shelly-display-art .wd-setting-bg{opacity:.8}.noanim .wd-setting{transition:none!important}@media(prefers-reduced-motion:reduce){.shelly-display-art .wd-setting{transition:none!important}}
 svg{display:block;width:100%;max-width:calc(250px * var(--illus-scale,1));height:auto;margin:4px auto 0;overflow:visible;cursor:pointer}
 .portrait svg{max-width:calc(170px * var(--illus-scale,1))}
 /* écran : éteint = vitre noire ; allumé = tableau de bord ; fond d'écran = diaporama */
@@ -106,6 +109,77 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     return d ? `${f(d, 'day')} ${f(h, 'hour')}` : h ? `${f(h, 'hour')} ${f(mi, 'minute')}` : f(mi, 'minute');
   };
 
+  const SHELLY_DISPLAYS = {
+  "shelly_wall_display_white": [
+    "Shelly Wall Display White",
+    "square",
+    "white"
+  ],
+  "shelly_wall_display_black": [
+    "Shelly Wall Display Black",
+    "square",
+    "black"
+  ],
+  "shelly_wall_display_x2_silver": [
+    "Shelly Wall Display X2 Silver",
+    "wide",
+    "silver"
+  ],
+  "shelly_wall_display_x2_black": [
+    "Shelly Wall Display X2 Black",
+    "wide",
+    "black"
+  ],
+  "shelly_wall_display_x1i_silver": [
+    "Shelly Wall Display X1i Silver",
+    "squarei",
+    "silver"
+  ],
+  "shelly_wall_display_x1i_black": [
+    "Shelly Wall Display X1i Black",
+    "squarei",
+    "black"
+  ],
+  "shelly_wall_display_x2i_silver": [
+    "Shelly Wall Display X2i Silver",
+    "widei",
+    "silver"
+  ],
+  "shelly_wall_display_x2i_black": [
+    "Shelly Wall Display X2i Black",
+    "widei",
+    "black"
+  ],
+  "shelly_wall_display_xl_grey": [
+    "Shelly Wall Display XL Grey",
+    "xl",
+    "grey"
+  ],
+  "shelly_wall_display_xl_black": [
+    "Shelly Wall Display XL Black",
+    "xl",
+    "black"
+  ]
+};
+
+  const shellyDisplayArt=(model,view)=>{
+    const [name,shape,finish]=SHELLY_DISPLAYS[model],side=view==='side',square=shape.startsWith('square'),xl=shape==='xl';
+    const w=square?157:xl?224:224,h=square?148:xl?134:99,x=(250-w)/2,y=(164-h)/2;
+    const frame={white:'#eeeeef',black:'#25272b',silver:'#bec1c7',grey:'#747c86'}[finish],rim=finish==='black'?'#1a1b20':'#8f939b';
+    const border=shape==='square'?8:shape==='squarei'?5:xl?7:4,extra=xl?15:0;
+    return `<svg class="shelly-display-art" data-view="${side?'side':'front'}" data-finish="${finish}" viewBox="0 0 250 185" role="img" aria-label="${name}">
+    <defs><linearGradient id="wd-glass" x2="1" y2="1"><stop stop-color="#263039"/><stop offset=".44" stop-color="#10151b"/><stop offset="1" stop-color="#242a31"/></linearGradient></defs>
+    <ellipse cx="125" cy="165" rx="${w*.44}" ry="6" fill="#0003"/>
+    <g transform="${side?'matrix(.91 .045 0 .94 0 2)':'translate(0 0)'}">
+      ${side?`<path d="M${x} ${y}l16 -7h${w}v${h}l-16 7Z" fill="${rim}" stroke="#626772"/>`:''}
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${square?3:2.5}" fill="${frame}" stroke="${rim}"/>
+      <rect x="${x+border}" y="${y+border}" width="${w-border*2-extra}" height="${h-border*2}" rx="1.6" fill="url(#wd-glass)" stroke="#080c10"/>
+      <path d="M${x+border+3} ${y+border+3}h${w-border*2-extra-6}l-${Math.floor(w*.32)} ${Math.floor(h*.32)}H${x+border+3}Z" fill="#fff" opacity=".045"/>
+      ${shape==='square'?`<circle cx="${x+4}" cy="82" r="1.9" fill="#595d63"/>`:''}
+    </g><rect class="wd-setting-bg" x="45" y="175" width="160" height="3.5" rx="1.75" fill="#8a929a33"/>
+    <rect class="wd-setting" x="45" y="175" width="160" height="3.5" rx="1.75" fill="var(--wt-ok)" style="transform:scaleX(0);transform-origin:45px 175px"/>
+    </svg>`;
+  };
   const TILES = [['brightness', 'mdi:brightness-6', 'entity_brightness', 'show_brightness'], ['battery', 'mdi:battery', 'entity_battery', 'show_battery'], ['cpu', 'mdi:cpu-64-bit', 'entity_cpu', 'show_cpu'],
     ['ram', 'mdi:memory', 'entity_ram', 'show_ram'], ['uptime', 'mdi:timer-outline', 'entity_uptime', 'show_uptime'], ['power', 'mdi:flash', 'entity_power', 'show_power'], ['energy', 'mdi:lightning-bolt-circle', 'entity_energy', 'show_energy']];
 
@@ -151,13 +225,13 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' }), portrait = this._c.orientation === 'portrait';
       root.innerHTML = `<style>${CSS}</style><ha-card>
         <div class="head"><div class="title" id="wttitle"></div><div class="badge" id="wtbadge"></div></div>
-        ${SVG(this._c.name || this._t('name'), portrait)}
+        ${Object.hasOwn(SHELLY_DISPLAYS,this._c.model)?shellyDisplayArt(this._c.model,this._c.view):SVG(this._c.name || this._t('name'), portrait)}
         <div class="ctrls" id="wtctrls"></div>
         <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
       </ha-card>`;
       this._card = root.querySelector('ha-card');
-      window.applianceBindIllus(this, root.querySelector('svg'), () => this._more(this._c.entity_screen || this._c.entity_wallpaper || this._c.entity_reload));
-      root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => this._more(this._c[TILES.find((t) => t[0] === el.dataset.k)[2]])));
+      if(!Object.hasOwn(SHELLY_DISPLAYS,this._c.model))window.applianceBindIllus(this, root.querySelector('svg'), () => this._more(this._c.entity_screen || this._c.entity_wallpaper || this._c.entity_reload));
+      root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => !Object.hasOwn(SHELLY_DISPLAYS,this._c.model)&&this._more(this._c[TILES.find((t) => t[0] === el.dataset.k)[2]])));
       root.getElementById('wtctrls').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { e.stopPropagation(); this._cmd(b.dataset.k); } });
       this._root = root; this._built = true;
     }
@@ -173,7 +247,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     }
 
     _cmd(k) {
-      const c = this._c, h = this._hass; if (!h) return;
+      const c = this._c, h = this._hass; if (!h||Object.hasOwn(SHELLY_DISPLAYS,c.model)) return;
       const toggle = (id) => { const d = this._dom(id); h.callService(['switch', 'input_boolean', 'light'].includes(d) ? d : 'homeassistant', 'toggle', { entity_id: id }); };
       const press = (id) => { const d = this._dom(id), svc = { button: ['button', 'press'], input_button: ['input_button', 'press'], script: ['script', 'turn_on'], scene: ['scene', 'turn_on'], automation: ['automation', 'trigger'] }[d] || ['homeassistant', 'toggle']; h.callService(svc[0], svc[1], { entity_id: id }); };
       // écran piloté par deux boutons (veille / réveil) : on appelle celui qui change l'état courant
@@ -196,7 +270,27 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 
     _render() {
       if (!this._built) this._build();
-      const c = this._c, r = this._root, card = this._card, st = this._state();
+      const c = this._c, r = this._root, card = this._card;
+      if(Object.hasOwn(SHELLY_DISPLAYS,c.model)){
+        const id=c.entity_brightness,state=(/^number[.][a-z0-9_]+$/.test(id)&&(!this._dvIn||this._dvIn.entity_brightness===id))?this._st(id):null;
+        const raw=String(state?.state??'').trim(),a=state?.attributes||{},n=/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw)&&a.unit_of_measurement==='%'?Number(raw):NaN;
+        const valid=Number.isFinite(n)&&n>=0&&n<=100,status=valid?'reading':state?.state==='unknown'?'unknown':'unavailable';
+        const oid=c.entity_output,o=(/^switch[.][a-z0-9_]+$/.test(oid)&&(!this._dvIn||this._dvIn.entity_output===oid))?this._st(oid):null;
+        const out=['on','off','unknown'].includes(o?.state)?o.state:'unavailable';
+        card.className=(valid||['on','off'].includes(out)?'shelly-display-readable':'unavailable')+(c.compact?' compact':'')+(c.animations===false?' noanim':'');
+        card.dataset.setting=status;card.dataset.output=out;
+        r.getElementById('wttitle').textContent=c.name||SHELLY_DISPLAYS[c.model][0];
+        const badge=r.getElementById('wtbadge');badge.textContent=oid?this._t('output')+': '+this._t(out):valid?this._t('brightness')+': '+this._fmt(n,0)+'%':this._t(status);
+        badge.style.display=c.show_status===false?'none':'';
+        const bar=r.querySelector('.wd-setting');bar.style.transform='scaleX('+(valid?n/100:0)+')';bar.style.opacity=valid?'1':'0';
+        const ctr=r.getElementById('wtctrls');ctr.classList.add('hide');ctr.replaceChildren();
+        r.querySelectorAll('.tile').forEach(el=>el.classList.add('hide'));
+        const tile=r.querySelector('[data-k="brightness"]');
+        tile.classList.toggle('hide',!id||c.show_brightness===false);
+        tile.querySelector('.lbl').textContent=this._l('brightness');tile.querySelector('.v').textContent=valid?this._fmt(n,0)+'%':'--';
+        return;
+      }
+      const st = this._state();
       const br = c.entity_brightness ? frac(this._num(c.entity_brightness), this._st(c.entity_brightness)) : 1;
       card.className = `${st}${c.orientation === 'portrait' ? ' portrait' : ''}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}`;
       card.style.setProperty('--br', String(isNaN(br) ? 1 : br.toFixed(2)));
@@ -260,6 +354,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       this._form.schema = [
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } }, { name: 'labels', selector: { object: {} } },
+        {name:'model',selector:{select:{mode:'dropdown',options:[{value:'',label:T.en.name},...Object.entries(SHELLY_DISPLAYS).map(([value,v])=>({value,label:v[0]}))]}}},
         { name: 'orientation', default: 'landscape', selector: { select: { mode: 'dropdown', options: ['landscape', 'portrait'].map((value) => ({ value, label: T[window.applianceLang(T, this._c, this._hass)]['o_' + value] || value })) } } },
         ent('entity_screen', ['binary_sensor', 'switch', 'input_boolean', 'sensor', 'light']), ent('entity_screen_on', ['button', 'input_button', 'script', 'automation']), ent('entity_screen_off', ['button', 'input_button', 'script', 'automation']), ent('entity_wallpaper', ['switch', 'input_boolean', 'binary_sensor']),
         ent('entity_reload', ['button', 'input_button', 'script', 'automation']), ent('entity_reboot', ['button', 'input_button', 'script', 'automation']),
@@ -274,8 +369,17 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_status'), bool('compact', false), bool('show_controls'), bool('show_clock'), ...TILES.map(([, , , o]) => bool(o)), bool('animations')] },
       ];
+      if(Object.hasOwn(SHELLY_DISPLAYS,this._c.model)){
+        const tr={...T.en,...T[window.applianceLang(T,this._c,this._hass)]};
+        this._form.data={...this._c,view:this._c.view==='side'?'side':'front'};
+        this._form.schema=[
+          ...this._form.schema.filter(f=>['name','model','labels','illustration_size','transparent'].includes(f.name)),
+          {name:'view',selector:{select:{mode:'dropdown',options:['front','side'].map(value=>({value,label:tr['v_'+value]}))}}},
+          ent('entity_brightness','number'),ent('entity_output','switch'),
+          bool('compact',false),bool('show_status'),bool('show_brightness'),bool('animations'),window.applianceLanguageField(T)];
+      }
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
-      this._form.computeLabel = (s) => { const l = window.applianceLang(T, this._c, this._hass); return T[l][`f_${s.name}`] ?? T.en[`f_${s.name}`] ?? window.applianceEditorLabel(s.name, this._hass); };
+      this._form.computeLabel = (s) => { const l = window.applianceLang(T, this._c, this._hass); return s.name==='view'?T[l].view:s.name==='entity_output'?T[l].output:T[l][`f_${s.name}`] ?? T.en[`f_${s.name}`] ?? window.applianceEditorLabel(s.name, this._hass); };
     }
   }
   customElements.define(TAG + '-editor', ApplianceWallTabletCardEditor);

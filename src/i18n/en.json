@@ -2194,6 +2194,10 @@
     "slider_below": "Below the drawing, full width"
   },
   "shutter": {
+    "view": "View",
+    "v_front": "Front",
+    "v_side": "Side",
+    "unknown": "Unknown",
     "sliding_curtain": "Sliding curtains",
     "roller_shutter": "Roller shutter",
     "venetian_blind": "Venetian blind",
@@ -2292,6 +2296,13 @@
     "variant_belgian": "Belgian (communicating G4 meter, photo)"
   },
   "electric_meter": {
+    "breaker_output": "Output",
+    "on": "On",
+    "off": "Off",
+    "unknown": "Unknown",
+    "view": "View",
+    "v_front": "Front",
+    "v_side": "Side",
     "name": "Electric meter",
     "idle": "No flow",
     "consuming": "Consuming",
@@ -2318,6 +2329,11 @@
     "battery": "Batteries"
   },
   "trv": {
+    "view": "View",
+    "v_front": "Front",
+    "v_side": "Side",
+    "unknown": "Unknown",
+    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
     "name": "Radiator valve",
     "idle": "At target",
     "heating": "Heating",
@@ -2362,6 +2378,12 @@
     "model_sonoff_trv_zbt": "Sonoff TRV-ZBT radiator valve (2nd gen., colour screen)"
   },
   "room_climate": {
+    "view": "View",
+    "v_front": "Front",
+    "v_side": "Side",
+    "unknown": "Unknown",
+    "partial": "Partial data",
+    "reading": "Measurements",
     "st_vaillant_sensocomfort": "Vaillant sensoCOMFORT",
     "current_room_temp": "Current room temperature",
     "flow_temp": "Flow temperature",
@@ -2423,7 +2445,7 @@
     "st_dial": "Needle dial",
     "st_neon": "Neon",
     "st_netatmo": "Netatmo",
-    "st_shelly": "Shelly BLU H&T (e-ink)",
+    "st_shelly": "Shelly (legacy display illustration)",
     "st_tado_v3": "Tado V3+ (white, dot matrix)",
     "st_tado_x": "Tado X (black)",
     "shelly_white": "White case",
@@ -2496,6 +2518,10 @@
     "model_boks": "BOKS (parcel box)"
   },
   "smoke_detector": {
+    "view": "View",
+    "v_front": "Front",
+    "v_side": "Side",
+    "unknown": "Unknown",
     "name": "Smoke detector",
     "ok": "OK",
     "alarm": "Smoke!",
@@ -2535,6 +2561,10 @@
     "close_valve": "Close valve"
   },
   "leak_detector": {
+    "view": "View",
+    "v_front": "Front",
+    "v_side": "Side",
+    "unknown": "Unknown",
     "name": "Leak detector",
     "dry": "Dry",
     "leak": "Leak!",
@@ -2834,6 +2864,9 @@
     "siren_off": "Siren off"
   },
   "door_sensor": {
+    "view": "View",
+    "v_front": "Front",
+    "v_side": "Side",
     "name": "Door sensor",
     "name_service_door": "Service door sensor",
     "name_window": "Window sensor",
@@ -2863,6 +2896,10 @@
     "leaf_right": "Right"
   },
   "motion_sensor": {
+    "view": "View",
+    "v_front": "Front",
+    "v_side": "Side",
+    "objects": "Objects",
     "name": "Motion sensor",
     "model_room": "Room scene (default)",
     "model_aqara": "Stand sensor (Aqara type)",
@@ -3935,6 +3972,14 @@
     "f_entity_devices": "Paired devices count (sensor, optional)"
   },
   "wall_tablet": {
+    "view": "View",
+    "v_front": "Front",
+    "v_side": "Side",
+    "unknown": "Unknown",
+    "on": "On",
+    "off": "Off",
+    "unavailable": "Unavailable",
+    "output": "Output",
     "name": "Wall tablet",
     "st_on": "Screen on",
     "st_off": "Screen off",
@@ -4791,6 +4836,12 @@
     "alarm_alert": "Overheat or fault protection triggered"
   },
   "simple_switch": {
+    "input_event": "Last input event",
+    "input_state": "Input state",
+    "view": "View",
+    "v_side": "Side",
+    "v_front": "Front",
+    "unknown": "Unknown",
     "name": "Simple switch",
     "on": "On",
     "off": "Off",
@@ -5326,6 +5377,9 @@
     "f_auto_entities": "Find the other sensors of the device"
   },
   "gateway": {
+    "view": "View",
+    "v_front": "Front",
+    "v_side": "Side",
     "name": "Home automation gateway",
     "online": "Online",
     "offline": "Offline",

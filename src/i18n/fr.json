@@ -2194,6 +2194,10 @@
     "slider_below": "Sous le dessin, pleine largeur"
   },
   "shutter": {
+    "view": "Vue",
+    "v_front": "Face",
+    "v_side": "Côté",
+    "unknown": "Inconnu",
     "sliding_curtain": "Rideaux coulissants",
     "roller_shutter": "Volet roulant",
     "venetian_blind": "Store vénitien",
@@ -2292,6 +2296,13 @@
     "variant_belgian": "Belge (compteur communicant G4, photo)"
   },
   "electric_meter": {
+    "breaker_output": "Sortie",
+    "on": "Marche",
+    "off": "Arrêt",
+    "unknown": "Inconnu",
+    "view": "Vue",
+    "v_front": "Face",
+    "v_side": "Côté",
     "name": "Compteur électrique",
     "idle": "Pas de consommation",
     "consuming": "Consommation en cours",
@@ -2318,6 +2329,11 @@
     "battery": "Batteries"
   },
   "trv": {
+    "view": "Vue",
+    "v_front": "Face",
+    "v_side": "Côté",
+    "unknown": "Inconnu",
+    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
     "name": "Tête thermostatique",
     "idle": "En pause",
     "heating": "En chauffe",
@@ -2362,6 +2378,12 @@
     "model_sonoff_trv_zbt": "Tête Sonoff TRV-ZBT (2e génération, écran couleur)"
   },
   "room_climate": {
+    "view": "Vue",
+    "v_front": "Face",
+    "v_side": "Côté",
+    "unknown": "Inconnu",
+    "partial": "Données partielles",
+    "reading": "Mesures",
     "st_vaillant_sensocomfort": "Vaillant sensoCOMFORT",
     "current_room_temp": "Température ambiante actuelle",
     "flow_temp": "Température de départ",
@@ -2423,7 +2445,7 @@
     "st_dial": "Cadran à aiguilles",
     "st_neon": "Néon",
     "st_netatmo": "Netatmo",
-    "st_shelly": "Shelly BLU H&T (e-ink)",
+    "st_shelly": "Shelly (ancienne illustration écran)",
     "st_tado_v3": "Tado V3+ (blanc, matrice de points)",
     "st_tado_x": "Tado X (noir)",
     "shelly_white": "Boîtier blanc",
@@ -2496,6 +2518,10 @@
     "model_boks": "BOKS (boîte à colis)"
   },
   "smoke_detector": {
+    "view": "Vue",
+    "v_front": "Face",
+    "v_side": "Côté",
+    "unknown": "Inconnu",
     "name": "Détecteur de fumée",
     "ok": "OK",
     "alarm": "Fumée !",
@@ -2535,6 +2561,10 @@
     "close_valve": "Fermer la vanne"
   },
   "leak_detector": {
+    "view": "Vue",
+    "v_front": "Face",
+    "v_side": "Côté",
+    "unknown": "Inconnu",
     "name": "Détecteur de fuite",
     "dry": "Sec",
     "leak": "Fuite !",
@@ -2834,6 +2864,9 @@
     "siren_off": "Sirène arrêtée"
   },
   "door_sensor": {
+    "view": "Vue",
+    "v_front": "Face",
+    "v_side": "Côté",
     "name": "Détecteur d'ouverture",
     "name_service_door": "Détecteur de porte de service",
     "name_window": "Détecteur de fenêtre",
@@ -2863,6 +2896,10 @@
     "leaf_right": "Droit"
   },
   "motion_sensor": {
+    "view": "Vue",
+    "v_front": "Face",
+    "v_side": "Côté",
+    "objects": "Objets",
     "name": "Détecteur de mouvement",
     "model_room": "Scène de pièce (défaut)",
     "model_aqara": "Détecteur sur pied (type Aqara)",
@@ -3935,6 +3972,14 @@
     "f_entity_devices": "Nombre d’appareils appairés (sensor, optionnel)"
   },
   "wall_tablet": {
+    "view": "Vue",
+    "v_front": "Face",
+    "v_side": "Côté",
+    "unknown": "Inconnu",
+    "on": "Marche",
+    "off": "Arrêt",
+    "unavailable": "Indisponible",
+    "output": "Sortie",
     "name": "Tablette murale",
     "st_on": "Écran allumé",
     "st_off": "Écran éteint",
@@ -4791,6 +4836,12 @@
     "alarm_alert": "Protection surchauffe ou défaut déclenchée"
   },
   "simple_switch": {
+    "input_event": "Dernier événement d’entrée",
+    "input_state": "État de l’entrée",
+    "view": "Vue",
+    "v_side": "Côté",
+    "v_front": "Face",
+    "unknown": "Inconnu",
     "name": "Interrupteur simple",
     "on": "Marche",
     "off": "Arrêt",
@@ -5326,6 +5377,9 @@
     "f_auto_entities": "Trouver les autres capteurs de l'appareil"
   },
   "gateway": {
+    "view": "Vue",
+    "v_front": "Face",
+    "v_side": "Côté",
     "name": "Passerelle domotique",
     "online": "En ligne",
     "offline": "Hors ligne",

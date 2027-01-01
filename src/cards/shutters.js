@@ -18,6 +18,9 @@
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); // texte → HTML sûr
 
   const CSS = `
+ha-card.shelly-compact,ha-card.wave-cover-compact,ha-card.shelly-lock-compact{display:grid;grid-template-columns:minmax(0,43%) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:3px;padding:6px}ha-card.shelly-compact>.head,ha-card.wave-cover-compact>.head,ha-card.shelly-lock-compact>.head{grid-column:1/-1;grid-row:1;min-width:0}ha-card.shelly-compact>.scene,ha-card.wave-cover-compact>.scene,ha-card.shelly-compact>svg,ha-card.shelly-lock-compact>svg{grid-column:1;grid-row:2;min-height:0;height:100%;max-height:100%;width:100%;margin:0;align-self:center}ha-card.shelly-compact>.scene>svg,ha-card.wave-cover-compact>.scene>svg{width:100%;height:100%;max-height:100%}.shelly-layout-controls{display:contents}ha-card.shelly-compact>.shelly-layout-controls,ha-card.wave-cover-compact>.shelly-layout-controls,ha-card.shelly-lock-compact>.shelly-layout-controls{grid-row:2;grid-column:2;display:flex;flex-direction:column;gap:2px;min-height:0;min-width:0;overflow:auto;scrollbar-width:thin}ha-card.shelly-compact>.shelly-layout-controls>*,ha-card.wave-cover-compact>.shelly-layout-controls>*,ha-card.shelly-lock-compact>.shelly-layout-controls>*{flex:none;min-width:0;margin:0}ha-card.shelly-compact .shelly-layout-controls .ctl:not(.hide),ha-card.wave-cover-compact .shelly-layout-controls .ctl:not(.hide),ha-card.shelly-lock-compact .shelly-layout-controls .ctl:not(.hide){display:flex;flex-wrap:wrap;gap:2px}ha-card.shelly-compact .shelly-layout-controls .ctl button,ha-card.wave-cover-compact .shelly-layout-controls .ctl button,ha-card.shelly-lock-compact .shelly-layout-controls .ctl button{padding:3px 2px;min-width:0;font-size:10px;flex:1 1 43%}ha-card.shelly-compact .shelly-layout-controls .tile,ha-card.wave-cover-compact .shelly-layout-controls .tile,ha-card.shelly-lock-compact .shelly-layout-controls .tile{padding:2px 3px}
+.shelly-layout-controls #shctl{order:-2}.shelly-layout-controls #shpos{order:-1}
+
 :host{display:block}:host{height:100%} ha-card{height:100%;box-sizing:border-box}
 ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--appliance-heat-color,#ff8a3d);--sh-ok:var(--appliance-ok-color,#43a047);
   --sh-cold:var(--appliance-cold-color,#2b9af9);--sc:#d5dbe1;--p:0;--t:100;--sh-d:1.2s}
@@ -30,6 +33,11 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
 .scene{position:relative;max-width:calc(250px * var(--illus-scale,1));margin:4px auto 0;cursor:pointer}
 .scene>svg{display:block;width:100%;height:auto}
 .scene.somfy-view{max-width:calc(328px * var(--illus-scale,1))}
+.shelly-compact{padding:6px 7px}
+.shelly-compact .title{font-size:12px}.shelly-compact .scene.somfy-view{max-width:calc(210px * var(--illus-scale,1));margin-top:2px}
+.shelly-compact .ctl{gap:3px;margin-top:3px}.shelly-compact .ctl button{padding:3px 2px;font-size:11px}
+.shelly-compact .tiles{gap:3px;margin-top:3px}.shelly-compact .tile{padding:3px 4px}
+.shelly-compact .rng{margin-top:4px}.shelly-cover{pointer-events:none}
 .opening .sh-up,.closing .sh-down{stroke:var(--sh-move);stroke-width:2.3}
 .scene.pg{max-width:calc(360px * var(--illus-scale,1))}
 .scene.pg>svg{border-radius:10px}
@@ -620,6 +628,84 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
 
   // couleur du tablier / des lamelles / des vantaux par défaut, et motifs de nom pour l'éditeur
   // Les commandes sont des repères visuels. Seule la cover fournit l'état et reçoit les actions.
+
+  const SHELLY_COVERS={shelly_pro_dual_cover_pm:'Shelly Pro Dual Cover / Shutter PM',shelly_shutter_gen3:'Shelly Shutter Gen3',shelly_plus_2pm_cover:'Shelly Plus 2PM (cover profile)',shelly_2pm_gen3_cover:'Shelly 2PM Gen3 (cover profile)',shelly_2pm_gen4_cover:'Shelly 2PM Gen4 (cover profile)',shelly_pro_2pm_cover:'Shelly Pro 2PM (cover profile)',shelly_25_gen1_cover:'Shelly 2.5 (cover profile)',shelly_2_gen1_cover:'Shelly 2 (cover profile)'};
+  const shellyCoverModel='shelly_pro_dual_cover_pm';
+  const isShellyCover=(model)=>Object.hasOwn(SHELLY_COVERS,model);
+  const shellyCoverRelayArt=(model,view)=>{
+    const side=view==='side',g4=model==='shelly_2pm_gen4_cover',plus=model==='shelly_plus_2pm_cover',legacy=model==='shelly_25_gen1_cover',pro=model==='shelly_pro_2pm_cover';
+    if(model==='shelly_2_gen1_cover')return `<g class="shelly-cover" data-view="${side?'side':'front'}" transform="translate(204 47)" aria-hidden="true"><g transform="${side?'matrix(.87 .05 0 .92 0 2)':'translate(0 0)'}">${side?'<path d="M15 5l12 -4h42l8 8v55l-8 11H27Z" fill="#222629"/>':''}<path d="M15 5Q34 -1 53 5L63 12V62L53 70Q34 76 15 70L5 62V12Z" fill="#34383a" stroke="#17191b"/><rect x="14" y="8" width="40" height="8" rx="1" fill="#141617"/><rect x="25" y="62" width="18" height="6" rx="1" fill="#141617"/><rect x="13" y="20" width="42" height="38" rx="2" fill="#55595b"/><text x="34" y="39" font-size="8" text-anchor="middle" fill="#eee" font-weight="bold">Shelly 2</text><text x="34" y="48" font-size="5" text-anchor="middle" fill="#ddd">SHSW-21</text></g></g>`;
+    if(pro)return `<g class="shelly-cover" data-view="${side?'side':'front'}" transform="translate(219 25)" aria-hidden="true"><g transform="${side?'matrix(.87 .05 0 .93 0 2)':'translate(0 0)'}">${side?'<rect x="13" y="1" width="32" height="116" rx="2" fill="#171a1c"/>':''}<rect x="2" y="5" width="32" height="116" rx="2.5" fill="#303337" stroke="#151618"/><rect x="4" y="5" width="28" height="15" fill="#38845c"/><rect x="3" y="31" width="30" height="72" fill="#282b2e"/><text x="18" y="73" text-anchor="middle" font-size="7" font-style="italic" fill="#eee">Shelly</text><text x="18" y="84" text-anchor="middle" font-size="5" fill="#ccc">Pro 2PM</text><rect x="4" y="106" width="28" height="12" fill="#216ca6"/></g></g>`;
+    return `<g class="shelly-cover" data-view="${side?'side':'front'}" transform="translate(204 47)" aria-hidden="true">
+      <g transform="${side?'matrix(.87 .05 0 .92 0 2)':'translate(0 0)'}">
+      ${side?'<path d="M7 5l12 -7h57v60l-18 19H18Z" fill="#1c2025"/>':''}
+      <path d="M7 4H61Q65 4 65 9V58L51 74H17L3 58V9Q3 4 7 4Z" fill="#292d31" stroke="#141619"/>
+      <rect x="5" y="3" width="58" height="16" rx="2" fill="${g4?'#a4a8ab':plus||legacy?'#217bc5':'#1d2025'}"/>
+      ${Array.from({length:7},(_,i)=>`<circle cx="${9+i*8.3}" cy="11" r="2.8" fill="#b5b8bb" stroke="#686c71" stroke-width=".7"/>`).join('')}
+      <text x="34" y="36" font-size="5.4" text-anchor="middle" fill="#ddd">${model==='shelly_shutter_gen3'?'Shutter':legacy?'2.5':plus?'Plus 2PM':'2PM '+(g4?'Gen4':'Gen3')}</text>
+      <text x="34" y="65" font-size="12" text-anchor="middle" font-style="italic" font-weight="bold" fill="#f0f0f0">Shelly</text></g></g>`;
+  };
+
+  const shellyCoverArt = (view) => `<g class="shelly-cover" data-view="${view==='side'?'side':'front'}" transform="translate(204 25)" aria-hidden="true">
+    ${view==='side'?'<path d="M2 2L15 -5H72V106L58 121H2Z" fill="#1b1d20" stroke="#555"/>':''}
+    <g transform="${view==='side'?'matrix(.88 .06 0 .94 -1 1)':'translate(0 0)'}">
+    <rect x="2" y="0" width="63" height="122" rx="2.5" fill="#242629" stroke="#4a4b4d"/>
+    <rect x="4" y="4" width="59" height="15" fill="#17191c"/>
+    ${Array.from({length:5},(_,i)=>`<circle cx="${10+i*11}" cy="11" r="3.2" fill="#111214" stroke="#66686b" stroke-width=".5"/>`).join('')}
+    <rect x="0" y="21" width="65" height="82" rx="2" fill="#212325" stroke="#535458"/>
+    <rect x="12" y="29" width="47" height="53" rx="1" fill="#121619" stroke="#393e41"/>
+    <path d="M14 30H58V80H14Z" fill="#848a8a" opacity=".08"/>
+    <text x="8" y="77" transform="rotate(-90 8 77)" text-anchor="middle" font-size="8.3" font-style="italic" fill="#e0e0df">Shelly</text>
+    ${['⌃','⌄','OK'].map((v,i)=>`<g><rect x="${14+i*15}" y="86" width="13" height="9" rx="1.4" fill="#34363a"/><text x="${20.5+i*15}" y="92.5" font-size="5.5" text-anchor="middle" fill="#bbb">${v}</text></g>`).join('')}
+    <rect x="4" y="105" width="59" height="14" fill="#141618"/>
+    ${Array.from({length:5},(_,i)=>`<circle cx="${10+i*11}" cy="112" r="3" fill="#0e1012" stroke="#595b5e" stroke-width=".5"/>`).join('')}
+    </g></g>`;
+  const WAVE_COVERS=Object.freeze({"shelly_wave_pro_shutter_lr":{"label":"Wave Pro Shutter LR","type":"cover","shape":"pro","case":"#282b2d","pm":true,"channels":1,"n":3,"codes":["QUSH-0A1P10US","QUSH-0A1P10EU"],"lr":true},"shelly_wave_shutter_eu_au":{"label":"Wave Shutter EU/AU","type":"cover","shape":"compact","case":"#222426","pm":true,"channels":1,"n":7,"codes":["QNSH-001P10EU","QNSH-001P10AU"],"lr":false},"shelly_wave_shutter_eu_lr":{"label":"Wave Shutter EU LR","type":"cover","shape":"compact","case":"#222426","pm":true,"channels":1,"n":7,"codes":["QLSH-001P10EU"],"lr":false},"shelly_wave_shutter_us":{"label":"Wave Shutter US (mesh/LR)","type":"cover","shape":"compact","case":"#222426","pm":true,"channels":1,"n":7,"codes":["QNSH-001P07US","QLSH-001P07US"],"lr":false}});
+  const waveCover=c=>{const k=String(c?.model||"").toLowerCase();return Object.hasOwn(WAVE_COVERS,k)?WAVE_COVERS[k]:Object.values(WAVE_COVERS).find(m=>m.codes.some(x=>x.toLowerCase()===k))||null;};
+  // Physically front-on, not an electrical diagram. The surrounding indicator is card telemetry,
+  // not the printed LEDs or relay contacts. Regional aliases are documented separately.
+  const wrModuleArt=(m,cx=84,cy=75,maxH=112)=>{
+    const mini=m.shape==='mini',pro=m.shape==='pro'||m.shape==='pro3',wide=m.shape==='pro3',compact=m.shape==='compact',h=pro?maxH:mini?maxH*.71:maxH*.81,w=pro?h*(wide?53/96:19/94):h*(mini?35/29:42/37),x=cx-w/2,y=cy-h/2;
+    const color=m.case,dark=color==='#222426'||color==='#282b2d'||color==='#4a4d50';
+    const rect=(x,y,w,h,r,fill,stroke='none')=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width=".55"/>';
+    const text=(x,y,t,sz,fill)=>'<text x="'+x+'" y="'+y+'" fill="'+fill+'" text-anchor="middle" font-size="'+sz+'">'+t+'</text>';
+    const screws=(start,yy,ww,n)=>Array.from({length:n},(_,i)=>{const sx=start+(i+.5)*ww/n,r=Math.min(3.7,ww/n*.32);return '<circle cx="'+sx+'" cy="'+yy+'" r="'+r+'" fill="#d5d8d9" stroke="#73787c" stroke-width=".5"/><path d="M'+(sx-r*.65)+' '+(yy-r*.45)+'l'+(r*1.3)+' '+(r*.9)+'" stroke="#7a7f82" stroke-width=".65"/>';}).join('');
+    let art='';
+    if(pro){
+      const n=wide?6:2,terminalW=w*.86;
+      if(m.lr)art+='<path d="M'+x+' '+(y+h*.36)+'q-8 -3 -9 -11v-23" fill="none" stroke="#383c41" stroke-width="1.7" stroke-linecap="round"/>';
+      art+=rect(x,y,w,h,1.7,color,'#64696d')+rect(x+w*.07,y+1,terminalW,h*.14,1,'#38945e','#3c4b45')+screws(x+w*.07,y+h*.07,terminalW,n)+rect(x+w*.07,y+h*.86,terminalW,h*.13,1,'#2f8856','#535d55')+screws(x+w*.07,y+h*.92,terminalW,wide?6:2)+rect(x+w*.05,y+h*.23,w*.9,h*.58,1,dark?'#24272a':color,'#60656b');
+      art+=text(cx,y+h*.53,'Shelly',wide?10:6.3,'#e5e8ea')+text(cx,y+h*.60,m.label.includes('3')?'Pro 3':m.label.includes('2PM')?'2PM':m.label.includes('1PM')?'1PM':m.label.includes('Shutter')?'Shutter':m.label.includes('Pro 2')?'Pro 2':'Pro 1',wide?6:4,'#e2e6e7');
+      art+=Array.from({length:m.channels||1},(_,i)=>'<circle cx="'+(cx+(i-(Math.max(m.channels,1)-1)/2)*Math.min(10,w*.2))+'" cy="'+(y+h*.34)+'" r="1.0" fill="#5e6368"/>').join('');
+      art+='<circle cx="'+cx+'" cy="'+(y+h*.72)+'" r="'+(wide?3.5:2.8)+'" fill="#555a5e" stroke="#777c80" stroke-width=".5"/>';
+    }else{
+      art=(compact?'<path d="M'+x+' '+y+'H'+(x+w)+'V'+(y+h*.76)+'L'+(x+w*.78)+' '+(y+h)+'H'+(x+w*.22)+'L'+x+' '+(y+h*.76)+'Z" fill="'+color+'" stroke="#626c74" stroke-width=".8"/>':rect(x,y,w,h,4,color,'#7a848d'));
+      art+=rect(x+3,y+3,w-6,h*.20,2,'#e9ebeb','#a1a7ab')+screws(x+5,y+3+h*.1,w-10,m.n);
+      art+=text(cx,y+h*.46,m.label.replace(/^Wave /,'').replace(/ \(mesh\/LR\)/,''),Math.min(7,w*.082),color==='#d7dadd'?'#343b41':'#f7f7f7');
+      art+=text(cx,y+h*.72,'Shelly',Math.min(13,w*.15),color==='#d7dadd'?'#343b41':'#f7f7f7');
+      art+='<path d="M'+(x+4)+' '+(y+h*.29)+'H'+(x+w-4)+'" fill="none" stroke="#fff" stroke-opacity=".27" stroke-width=".7"/>';
+    }
+    return art;
+  };
+
+  const waveCoverKnown=(s)=>!!s&&String(s.entity_id||'').startsWith('cover.')&&['open','closed','opening','closing'].includes(s.state)&&s.attributes?.assumed_state!==true;
+  const wavePct=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=100;
+  const waveCoverCap=(s,bit)=>waveCoverKnown(s)&&Number.isInteger(s.attributes?.supported_features)&&s.attributes.supported_features>0&&(s.attributes.supported_features&bit)===bit;
+  const waveCoverMeasure=s=>{const a=s?.attributes||{},raw=String(s?.state??'');if(!s||!String(s.entity_id||'').startsWith('sensor.')||(a.device_class&&a.device_class!=='power')||!['W','kW'].includes(a.unit_of_measurement)||!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?$/.test(raw))return NaN;const x=Number(raw)*(a.unit_of_measurement==='kW'?1000:1);return Number.isFinite(x)?x:NaN;};
+  const WAVE_COVER_CSS=`
+.wave-cover-front{pointer-events:none}
+.wave-cover-compact{padding:6px}.wave-cover-compact .scene{max-width:calc(210px * var(--illus-scale,1))}
+.wave-cover-pos,.wave-cover-tilt{transform-box:fill-box;transform-origin:left center;transition:transform .35s;fill:var(--sh-move)}
+.wave-cover-pos{transform:scaleX(var(--wave-pos,0))}.wave-cover-tilt{transform:scaleX(var(--wave-tilt,0))}
+.wave-cover-moving{opacity:0;fill:none;stroke:var(--sh-move);stroke-width:2.1;stroke-linecap:round}
+.opening .wave-cover-up,.closing .wave-cover-down{opacity:1;animation:wave-cover-pulse 1.2s ease-in-out infinite alternate}
+@keyframes wave-cover-pulse{to{opacity:.3}}
+.wave-no-pos .wave-pos-track,.wave-no-pos .wave-cover-pos,.wave-no-tilt .wave-tilt-track,.wave-no-tilt .wave-cover-tilt{opacity:0}
+.noanim .wave-cover-front *,.unavailable .wave-cover-front *,.unknown .wave-cover-front *{transition:none!important;animation:none!important}
+@media(prefers-reduced-motion:reduce){.wave-cover-front *{transition:none!important;animation:none!important}}
+`;
+  const waveCoverArt=(m)=>'<g class="wave-cover-front" data-view="front" data-model="'+m.label+'" data-order-codes="'+m.codes.join(' ')+'">'+wrModuleArt(m,138,70,112)+'<path class="wave-cover-moving wave-cover-up" d="M212 70v-22m-6 6 6-6 6 6"/><path class="wave-cover-moving wave-cover-down" d="M212 70v22m-6 -6 6 6 6-6"/><rect class="wave-pos-track" x="96" y="139" width="84" height="4" rx="2" fill="#808890" opacity=".4"/><rect class="wave-cover-pos" x="96" y="139" width="84" height="4" rx="2"/><rect class="wave-tilt-track" x="96" y="151" width="84" height="3" rx="1.5" fill="#808890" opacity=".4"/><rect class="wave-cover-tilt" x="96" y="151" width="84" height="3" rx="1.5"/></g>';
+
   const somfyKinds = ['roller_shutter', 'venetian_blind'];
   const somfyControl = (model) => {
     if (!['somfy_smoove_origin_io', 'somfy_situo_1_io'].includes(model)) return '';
@@ -681,6 +767,11 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       this._c = { show_status: true, show_controls: true, show_slider: true, show_position: true, show_tilt: true, show_power: true, show_since: true,
         show_rain: true, show_wind: true, show_blind: true, show_lux: true, show_temperature: true, sun_entity: 'sun.sun', ...c };
+      if (isShellyCover(this._c.model)) {
+        for (const key of ['entity_open','entity_close','entity_stop','entity_half','entity_state','entity_position','entity_blind','entity_light']) delete this._c[key];
+        if (!/^cover[.][a-z0-9_]+$/.test(this._c.entity)) delete this._c.entity;
+      }
+      if(waveCover(this._c)){for(const k of ['extra_controls','tap_action','hold_action','double_tap_action','entity_open','entity_close','entity_stop','entity_half','entity_state','entity_position','entity_blind','entity_light','entity_window','tilt_from_position','tilt_only'])delete this._c[k];if(!/^cover[.][a-z0-9_]+$/.test(this._c.entity||''))delete this._c.entity;}
       // volet extérieur = la fenêtre elle-même : sans objet, on l'ignore (sinon bouton et tuile « Volet » en double)
       if (this._c.entity_blind && this._c.entity_blind === this._c.entity) delete this._c.entity_blind;
       // fenêtre de toit sans ouvrant motorisé, seulement un volet roulant (Velux solaire…) : les commandes pilotent le volet
@@ -709,7 +800,16 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
     _lang() { return window.applianceLang(T, this._c, this._hass); }
     _st(id) { return id && this._hass.states[id]; }
     _num(id) { return window.applianceNum(this._st(id)); }
-    _watts(id) { const v = this._num(id); return /^kw$/i.test(this._unit(id, 'W')) ? v * 1000 : v; }
+    _watts(id) {
+      if(waveCover(this._c))return this._dvIn&&this._dvIn.entity_power!==id?NaN:waveCoverMeasure(this._st(id));
+      if (isShellyCover(this._c.model)) {
+        if ((this._dvIn && this._dvIn.entity_power!==id)||!/^sensor[.][a-z0-9_]+$/.test(id)) return NaN;
+        const s=this._st(id),a=s?.attributes||{},u=a.unit_of_measurement,raw=String(s?.state??'').trim();
+        if ((a.device_class!=null&&a.device_class!=='power')||!['W','kW'].includes(u)||!(/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(raw)))return NaN;
+        const n=Number(raw)*(u==='kW'?1000:1);return Number.isFinite(n)?n:NaN;
+      }
+      const v = this._num(id); return /^kw$/i.test(this._unit(id, 'W')) ? v * 1000 : v;
+    }
     _unit(id, d) { const s = this._st(id); return (s && s.attributes && s.attributes.unit_of_measurement) || d; }
     _fmt(v, d = 0) { return isNaN(v) ? '--' : v.toLocaleString(window.applianceLocale(this._c, this._hass), { maximumFractionDigits: d, minimumFractionDigits: 0 }); }
     // vitesse du vent en km/h, quelle que soit l'unité du capteur (m/s, mph, nœuds)
@@ -730,15 +830,16 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
 
     _build() {
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
-      const control = somfyKinds.includes(this.kind) ? somfyControl(this._c.model) : '';
-      this._rs = this.kind === 'roller_shutter' ? rsModel(this._c) : null; this._winA = null;
+      const wc=somfyKinds.includes(this.kind)?waveCover(this._c):null;
+      const control = somfyKinds.includes(this.kind) ? (wc?waveCoverArt(wc):isShellyCover(this._c.model)?(this._c.model===shellyCoverModel?shellyCoverArt(this._c.view):shellyCoverRelayArt(this._c.model,this._c.view)):somfyControl(this._c.model)) : '';
+      this._rs = !wc&&this.kind === 'roller_shutter' ? rsModel(this._c) : null; this._winA = null;
       const vh = this._rs && this._rs.door ? 194 : 172; // porte : dessin plus haut
       const swing = this.kind === 'swing_shutter', pergola = this.kind === 'pergola', roof = this.kind === 'roof_window', win = this.kind === 'window', awning = this.kind === 'awning' || this.kind === 'double_awning', dbl = this.kind === 'double_awning', curtain = this.kind === 'sliding_curtain';
-      root.innerHTML = `<style>${CSS}</style><ha-card>
+      root.innerHTML = `<style>${CSS}${wc?WAVE_COVER_CSS:''}</style><ha-card>
         <div class="head"><div class="title" id="shtitle"></div><div class="badge" id="shbadge"></div></div>
-        <div class="scene${control ? ' somfy-view' : swing ? ' sw' : pergola || awning ? ' pg' : ''}"><svg viewBox="${control ? `0 0 276 ${vh}` : dbl ? '50 70 1338 930' : pergola || awning ? '0 0 240 180' : `0 0 200 ${vh}`}" role="img" aria-label="${esc(this._c.name || this._t(this.kind))}">${DEFS}${pergola ? PERGOLA() : dbl ? DAWNING() : awning ? AWNING() : roof ? ROOF() : win ? WINDOW() : SVGS[this.kind](this._c)}${control}</svg>
+        <div class="scene${control ? ' somfy-view' : swing ? ' sw' : pergola || awning ? ' pg' : ''}"><svg viewBox="${control ? `0 0 276 ${vh}` : dbl ? '50 70 1338 930' : pergola || awning ? '0 0 240 180' : `0 0 200 ${vh}`}" role="img" aria-label="${esc(this._c.name || this._t(this.kind))}">${DEFS}${wc?'':pergola ? PERGOLA() : dbl ? DAWNING() : awning ? AWNING() : roof ? ROOF() : win ? WINDOW() : SVGS[this.kind](this._c)}${control}</svg>
           ${swing ? `<div class="leaf l mv">${LEAF(false)}</div><div class="leaf r mv">${LEAF(true)}</div>` : ''}</div>
-        <div class="rng ps" id="shpos"><span></span><input type="range" min="0" max="100" step="1"></div>
+        ${(wc||isShellyCover(this._c.model))?'<div class="shelly-layout-controls">':''}<div class="rng ps" id="shpos"><span></span><input type="range" min="0" max="100" step="1"></div>
         <div class="rng tl" id="shtilt"><span></span><input type="range" min="0" max="100" step="1"></div>
         <div class="ctl" id="shpre">${this._tiltPresets().map((v) => `<button data-tilt="${v}"><span>${v} %</span></button>`).join('')}</div>
         <div class="ctl" id="shtbt">
@@ -755,9 +856,9 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
           ${roof ? '<button data-a="blind"><ha-icon icon="mdi:window-shutter"></ha-icon><span></span></button>' : ''}
         </div>
         <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${curtain && k === 'position' ? 'mdi:arrow-expand-horizontal' : ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
-      </ha-card>`;
+      ${(wc||isShellyCover(this._c.model))?'</div>':''}</ha-card>`;
       if (curtain) root.getElementById('shctl').after(root.getElementById('shpos'));
-      window.applianceBindIllus(this, root.querySelector('.scene'), () => this._more(this._main()));
+      if(wc)root.querySelector('.scene').addEventListener('click',()=>this._more(this._main()));else if(!isShellyCover(this._c.model))window.applianceBindIllus(this, root.querySelector('.scene'), () => this._more(this._main()));
       root.querySelectorAll('#shctl button').forEach((b) => b.addEventListener('click', () => {
         if (b.dataset.a === 'blind') {
           const id = this._c.entity_blind; if (!this._hass || !id) return;
@@ -770,10 +871,10 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
         // dispositifs indépendants : un bouton / script / interrupteur par commande (volets sans entité cover, ou commandes à part)
         const own = this._c['entity_' + a];
         if (own && ['open', 'close', 'stop'].includes(a)) { this._fire(own, a); this._remember(a); return; }
-        if (this._hass && this._main()) this._hass.callService('cover', `${a}_cover`, { entity_id: this._main() });
+        if (this._hass && this._main()&&this._combinedCoverTarget({open:1,close:2,stop:8}[a]||0)) this._hass.callService('cover', `${a}_cover`, { entity_id: this._main() });
       }));
       root.querySelector('#shpos input').addEventListener('change', (e) => {
-        if (!this._hass) return;
+        if (!this._hass||!this._combinedCoverTarget(this._tiltDriven?128:4)||wc&&(!wavePct(Number(e.target.value))||!wavePct(this._st(this._c.entity)?.attributes?.current_position))) return;
         const v = this._c.invert ? 100 - Number(e.target.value) : Number(e.target.value);
         // pergola pilotée par l'inclinaison des lames
         if (this._tiltDriven) this._hass.callService('cover', 'set_cover_tilt_position', { entity_id: this._c.entity, tilt_position: v });
@@ -786,7 +887,7 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
       // cover sans set_cover_tilt_position : commandes d'inclinaison ouvrir / stop / fermer
       root.querySelectorAll('#shtbt button').forEach((b) => b.addEventListener('click', () => {
         // angle porté par la position : ouvrir / stop / fermer la cover elle-même
-        if (this._hass) this._hass.callService('cover', this._tiltFromPos ? `${b.dataset.k}_cover` : b.dataset.a, { entity_id: this._c.entity });
+        if (this._hass&&this._combinedCoverTarget(this._tiltFromPos?({open:1,close:2,stop:8}[b.dataset.k]||0):({open:16,close:32,stop:64}[b.dataset.k]||0))) this._hass.callService('cover', this._tiltFromPos ? `${b.dataset.k}_cover` : b.dataset.a, { entity_id: this._c.entity });
       }));
       root.querySelector('#shtilt input').addEventListener('change', (e) => {
         this._setTilt(Number(e.target.value));
@@ -799,7 +900,7 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
 
     // règle l'angle des lames : set_cover_tilt_position, ou set_cover_position quand l'angle est porté par la position (invert respecté)
     _setTilt(v) {
-      if (!this._hass) return;
+      if (!this._hass||!this._combinedCoverTarget(this._tiltFromPos?4:128)||waveCover(this._c)&&(!wavePct(v)||!wavePct(this._st(this._c.entity)?.attributes?.current_tilt_position))) return;
       if (this._tiltFromPos) this._hass.callService('cover', 'set_cover_position', { entity_id: this._c.entity, position: this._c.invert ? 100 - v : v });
       else this._hass.callService('cover', 'set_cover_tilt_position', { entity_id: this._c.entity, tilt_position: v });
     }
@@ -831,11 +932,20 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
     // position mi-ouvert : entity_half (bouton / script), sinon set_cover_position à half_position (la cover doit savoir se placer)
     _half() {
       const c = this._c;
-      if (c.entity_half) { this._fire(c.entity_half); this._remember('half'); return; }
+      if (c.entity_half&&!waveCover(c)&&!isShellyCover(c.model)) { this._fire(c.entity_half); this._remember('half'); return; }
       const hp = Number(c.half_position);
-      if (this._hass && this._main() && isFinite(hp)) this._hass.callService('cover', 'set_cover_position', { entity_id: this._main(), position: c.invert ? 100 - hp : hp });
+      if (this._hass && this._main() && isFinite(hp)&&this._combinedCoverTarget(4)&&(!waveCover(c)||(wavePct(hp)&&wavePct(this._st(c.entity)?.attributes?.current_position)))) this._hass.callService('cover', 'set_cover_position', { entity_id: this._main(), position: c.invert ? 100 - hp : hp });
     }
     // entité pilotée par les boutons et le curseur : l'ouvrant, ou le volet en mode « volet seul »
+    _waveCoverTarget(bit){const c=this._c;if(!waveCover(c))return true;return c.show_controls!==false&&bit>0&&(!this._dvIn||this._dvIn.entity===c.entity)&&waveCoverCap(this._st(c.entity),bit);}
+    _shellyTarget(bit) {
+      if (!isShellyCover(this._c.model)) return true;
+      const c=this._c,id=c.entity,s=this._st(id),sf=Number(s?.attributes?.supported_features);
+      return c.show_controls!==false && (!this._dvIn || this._dvIn.entity===id)
+        && /^cover[.][a-z0-9_]+$/.test(id) && ['open','closed','opening','closing'].includes(s?.state)
+        && s?.attributes?.assumed_state!==true && Number.isInteger(sf) && sf>0 && !!(sf & bit);
+    }
+    _combinedCoverTarget(bit){return this._waveCoverTarget(bit)&&this._shellyTarget(bit);}
     _main() { return this._c.entity || (this._blindOnly ? this._c.entity_blind : ''); }
 
     _compute() {
@@ -847,6 +957,24 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
         return { st: ok ? 'closed' : 'unavailable', pos: 0, known: true, tilt: NaN, s: b };
       }
       const s = this._st(c.entity);
+      if(waveCover(c)){
+        const good=(!this._dvIn||this._dvIn.entity===c.entity)&&waveCoverKnown(s),raw=s?.attributes?.current_position,rt=s?.attributes?.current_tilt_position,known=good&&wavePct(raw),tilt=good&&wavePct(rt)?rt:NaN;
+        let st=good?s.state:s?.state==='unknown'?'unknown':'unavailable',pos=known?(c.invert?100-raw:raw):0;
+        if(good&&c.invert&&['opening','closing'].includes(st))st=st==='opening'?'closing':'opening';
+        if(known&&!['opening','closing'].includes(st))st=pos===0?'closed':pos===100?'open':'partial';
+        return {st,pos,known,tilt,s:good?s:null,sensed:false};
+      }
+      if (isShellyCover(c.model)) {
+        const raw=s?.attributes?.current_position, rt=s?.attributes?.current_tilt_position;
+        const good=['open','closed','opening','closing'].includes(s?.state) && s?.attributes?.assumed_state!==true;
+        const known=good && raw!=null && raw!=='' && Number.isFinite(Number(raw)) && Number(raw)>=0 && Number(raw)<=100;
+        const tilt=good && rt!=null && rt!=='' && Number.isFinite(Number(rt)) && Number(rt)>=0 && Number(rt)<=100 ? Number(rt):NaN;
+        let st=good?s.state:s?.state==='unknown'?'unknown':'unavailable';
+        let pos=known?Number(raw):(this._pos??0);
+        if (known && c.invert) {pos=100-pos;if(st==='opening'||st==='closing')st=st==='opening'?'closing':'opening';}
+        if (known && !['opening','closing'].includes(st)) st=pos===0?'closed':pos===100?'open':'partial';
+        return {st,pos,known,tilt,s:good?s:null,sensed:false};
+      }
       let st = 'unavailable', pos = NaN, tilt = NaN;
       // unknown : HA ne connaît pas l'état (ex. après redémarrage), mais la cover reste pilotable
       if (s && /^unknown$/i.test(String(s.state))) {
@@ -946,12 +1074,19 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
     _render() {
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card;
-      const { st, pos, known, tilt, s, sensed } = this._compute();
+      const { st, pos, known, tilt, s, sensed } = this._compute(),wc=waveCover(c);
       const sun = this._st(c.sun_entity), night = !!sun && sun.state === 'below_horizon';
       const rainS = this._st(c.entity_rain), rain = !!rainS && (/^(on|true|wet|rain|pluie|raining)$/i.test(String(rainS.state)) || this._num(c.entity_rain) > 0);
       const lightS = this._st(c.entity_light), leds = !!lightS && /^on$/i.test(String(lightS.state));
       const wk = this._aw ? this._windKmh() : NaN, windy = !isNaN(wk) && wk >= (Number(c.wind_max) > 0 ? Number(c.wind_max) : 40);
       card.className = `${st}${windy ? ' windy' : ''}${night ? ' isnight' : ''}${c.animations === false ? ' noanim' : ''}${this._tiltOnly ? ' tonly' : ''}${rain ? ' rain' : ''}${leds ? ' leds' : ''}`;
+      if (isShellyCover(c.model)) {
+        card.classList.toggle('shelly-compact',c.compact===true);
+        const svg=r.querySelector('.scene svg');
+        for (const el of svg.children) if (el.tagName.toLowerCase()!=='defs' && !el.classList.contains('shelly-cover')) el.style.opacity=known?'':'0.12';
+        card.classList.toggle('shelly-no-position',!known);
+      }
+      if(wc){card.classList.toggle('wave-cover-compact',c.compact===true);card.classList.toggle('wave-no-pos',!known);card.classList.toggle('wave-no-tilt',!wavePct(tilt));card.style.setProperty('--wave-pos',String(known?pos/100:0));card.style.setProperty('--wave-tilt',String(wavePct(tilt)?tilt/100:0));}
       if (this._rs) {
         // capteur absent ou indisponible : fenêtre dessinée fermée, sans voyant
         const ws = this._st(c.entity_window), wo = !!ws && /^(on|open|opening|closing)$/i.test(String(ws.state));
@@ -1005,12 +1140,12 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
         badge.textContent = this._blindDown >= 100 ? g('blind_down') : this._blindDown <= 0 && !/ing$/.test(bst) ? `${g('blind')} · ${g('open')}`
           : /ing$/.test(bst) ? `${g('blind')} · ${g(bst)}… ${Math.round(blPos)} %` : `${g('blind')} · ${g('partial')} ${Math.round(blPos)} %`;
       }
-      badge.style.display = c.show_status === false || st === 'unknown' ? 'none' : '';
+      badge.style.display = c.show_status === false || (st === 'unknown' && !wc && !isShellyCover(c.model)) ? 'none' : '';
 
       // commandes et curseurs selon ce que la cover sait faire (supported_features)
       const isCover = this._main().startsWith('cover.');
       const sf = Number(s && s.attributes && s.attributes.supported_features);
-      const has = (bit) => !isFinite(sf) || sf <= 0 || !!(sf & bit);
+      const has = (bit) => wc||isShellyCover(c.model)?this._combinedCoverTarget(bit):!isFinite(sf) || sf <= 0 || !!(sf & bit);
       const assumed = !!(s && s.attributes && s.attributes.assumed_state === true);
       const posKnown = this._blindOnly ? blA.current_position != null && isFinite(Number(blA.current_position)) : known || sensed;
       const ctl = r.getElementById('shctl');
@@ -1032,6 +1167,7 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
       ctl.querySelectorAll('button').forEach((b) => {
         const a = b.dataset.a;
         b.querySelector('span').textContent = this._t(`btn_${a}`);
+        if(wc){const ea=c.invert_buttons?({open:'close',close:'open'}[a]||a):a,bit={open:1,close:2,stop:8,half:4}[ea]||0,bad=!this._waveCoverTarget(bit)||(a==='half'&&(!known||!wavePct(Number(c.half_position))));b.classList.toggle('hide',bad);b.disabled=bad||(ea==='open'&&st==='open')||(ea==='close'&&st==='closed');return;}
         // stop : fonction STOP de la cover, ou entity_stop ; mi-ouvert : seulement si configuré (entity_half, ou half_position avec une cover qui se place)
         b.classList.toggle('hide', (a === 'stop' && !(c.entity_stop || (isCover && has(8)))) || (a === 'half' && !(c.entity_half || (isCover && has(4) && isFinite(Number(c.half_position))))) || (a === 'light' && !c.entity_light) || (a === 'blind' && (!c.entity_blind || this._blindOnly)));
         if (a === 'blind') { b.classList.toggle('on', this._blindDown > 0); b.disabled = !blS; return; }
@@ -1040,11 +1176,11 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
         // sauf si la cover remonte une position (current_position) : on s'y fie et on grise Ouvrir à 100 %, Fermer à 0 %
         // Avec un capteur externe (entity_state / entity_position), l'état affiché est l'état réel du store : on grise selon le bouton affiché.
         // Sans capteur, l'état vient de la cover, qui suit la commande envoyée : on grise selon l'action réellement envoyée.
-        if (a === 'half') { const hp = Number(c.half_position); b.classList.toggle('on', isFinite(hp) && known && Math.abs(pos - hp) <= 3); b.disabled = st === 'unavailable'; return; }
+        if (a === 'half') { const hp = Number(c.half_position); b.classList.toggle('on', isFinite(hp) && known && Math.abs(pos - hp) <= 3); b.disabled = st === 'unavailable' || !this._shellyTarget(4); return; }
         // commandes seules, sans retour d'état : toujours cliquables (l'état affiché n'est que supposé)
         if (this._cmdOnly()) { b.disabled = false; return; }
         const ea = c.invert_buttons && !sensed ? { open: 'close', close: 'open' }[a] || a : a;
-        b.disabled = st === 'unavailable' || ((!assumed || posKnown) && ((ea === 'open' && (bst === 'open' || bst === 'opening')) || (ea === 'close' && (bst === 'closed' || bst === 'closing'))));
+        b.disabled = !this._shellyTarget({open:1,close:2,stop:8,half:4}[ea]||0) || st === 'unavailable' || ((!assumed || posKnown) && ((ea === 'open' && (bst === 'open' || bst === 'opening')) || (ea === 'close' && (bst === 'closed' || bst === 'closing'))));
       });
       const rng = (id, show, label, val) => {
         const el = r.getElementById(id), inp = el.querySelector('input');
@@ -1096,7 +1232,7 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
       const bool = (name, def = true) => ({ name, selector: { boolean: {} }, default: def });
       const tr = { ...T.en, ...T[window.applianceLang(T, this._c, this._hass)] };
       this._form.hass = this._hass;
-      this._form.data = this._c;
+      this._form.data = isShellyCover(this._c.model) ? {...this._c,view:this._c.view==='side'?'side':'front'} : this._c;
       this._form.schema = [
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
@@ -1110,7 +1246,10 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
           { value: '', label: window.applianceEditorLabel('bulb_model_drawing', this._hass) },
           { value: 'somfy_smoove_origin_io', label: 'Somfy Smoove Origin io' },
           { value: 'somfy_situo_1_io', label: 'Somfy Situo 1 io Pure II' },
+          ...Object.entries(SHELLY_COVERS).map(([value,label])=>({value,label})),
+          ...Object.entries(WAVE_COVERS).map(([value,m])=>({value,label:'Shelly '+m.label})),
         ] } } }] : []),
+        ...(isShellyCover(this._c.model) ? [{name:'view',selector:{select:{mode:'dropdown',options:['front','side'].map(value=>({value,label:tr['v_'+value]}))}}}] : []),
         ent('entity', 'cover'), ent('entity_open', ['button', 'input_button', 'script', 'switch', 'scene', 'input_boolean', 'cover']), ent('entity_close', ['button', 'input_button', 'script', 'switch', 'scene', 'input_boolean', 'cover']), ent('entity_stop', ['button', 'input_button', 'script', 'switch', 'scene', 'input_boolean', 'cover']), ent('entity_half', ['button', 'input_button', 'script', 'switch', 'scene', 'input_boolean', 'cover']),
         { name: 'half_position', selector: { number: { min: 1, max: 99, step: 1, mode: 'box', unit_of_measurement: '%' } } },
         ent('entity_state'), ent('entity_position', 'sensor'), ent('entity_power', 'sensor'), ent('sun_entity', 'sun'),
@@ -1141,7 +1280,8 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
       ];
       // « color » a le libellé « couleur de la lumière » pour les lampes : ici, couleur du volet
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
-      this._form.computeLabel = (s) => window.applianceEditorLabel(s.name === 'model' ? 'mini_pc_model' : s.name === 'color' ? (this.kind === 'pergola' ? 'louvre_color' : this.kind === 'awning' || this.kind === 'double_awning' || this.kind === 'sliding_curtain' ? 'fabric_color' : 'shutter_color') : s.name === 'invert' ? 'invert_position' : s.name, this._hass);
+      if (isShellyCover(this._c.model)) this._form.schema=[bool('compact',false),...this._form.schema].filter(field=>!['entity_open','entity_close','entity_stop','entity_half','entity_state','entity_position','device','extra_controls','tap_action','hold_action','double_tap_action'].includes(field.name));
+      this._form.computeLabel = (s) => s.name==='view'?tr.view:window.applianceEditorLabel(s.name === 'model' ? 'mini_pc_model' : s.name === 'color' ? (this.kind === 'pergola' ? 'louvre_color' : this.kind === 'awning' || this.kind === 'double_awning' || this.kind === 'sliding_curtain' ? 'fabric_color' : 'shutter_color') : s.name === 'invert' ? 'invert_position' : s.name, this._hass);
     }
   }
 

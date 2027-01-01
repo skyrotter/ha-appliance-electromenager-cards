@@ -2194,6 +2194,10 @@
     "slider_below": "Sotto il disegno, larghezza intera"
   },
   "shutter": {
+    "view": "Vista",
+    "v_front": "Fronte",
+    "v_side": "Lato",
+    "unknown": "Sconosciuto",
     "sliding_curtain": "Tende scorrevoli",
     "roller_shutter": "Tapparella",
     "venetian_blind": "Veneziana",
@@ -2292,6 +2296,13 @@
     "variant_belgian": "Belga (contatore G4 comunicante, foto)"
   },
   "electric_meter": {
+    "breaker_output": "Uscita",
+    "on": "Acceso",
+    "off": "Spento",
+    "unknown": "Sconosciuto",
+    "view": "Vista",
+    "v_front": "Fronte",
+    "v_side": "Lato",
     "name": "Contatore elettrico",
     "idle": "Nessun consumo",
     "consuming": "In consumo",
@@ -2318,6 +2329,11 @@
     "battery": "Batterie"
   },
   "trv": {
+    "view": "Vista",
+    "v_front": "Fronte",
+    "v_side": "Lato",
+    "unknown": "Sconosciuto",
+    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
     "name": "Valvola termostatica",
     "idle": "Temperatura raggiunta",
     "heating": "In riscaldamento",
@@ -2362,6 +2378,12 @@
     "model_sonoff_trv_zbt": "Testina Sonoff TRV-ZBT (2ª generazione, schermo a colori)"
   },
   "room_climate": {
+    "view": "Vista",
+    "v_front": "Fronte",
+    "v_side": "Lato",
+    "unknown": "Sconosciuto",
+    "partial": "Dati parziali",
+    "reading": "Misure",
     "st_vaillant_sensocomfort": "Vaillant sensoCOMFORT",
     "current_room_temp": "Temperatura ambiente attuale",
     "flow_temp": "Temperatura di mandata",
@@ -2423,7 +2445,7 @@
     "st_dial": "Quadrante a lancette",
     "st_neon": "Neon",
     "st_netatmo": "Netatmo",
-    "st_shelly": "Shelly BLU H&T (e-ink)",
+    "st_shelly": "Shelly (illustrazione display precedente)",
     "st_tado_v3": "Tado V3+ (bianco, a matrice di punti)",
     "st_tado_x": "Tado X (nero)",
     "shelly_white": "Custodia bianca",
@@ -2496,6 +2518,10 @@
     "model_boks": "BOKS (cassetta pacchi)"
   },
   "smoke_detector": {
+    "view": "Vista",
+    "v_front": "Fronte",
+    "v_side": "Lato",
+    "unknown": "Sconosciuto",
     "name": "Rilevatore di fumo",
     "ok": "OK",
     "alarm": "Fumo!",
@@ -2535,6 +2561,10 @@
     "close_valve": "Chiudi valvola"
   },
   "leak_detector": {
+    "view": "Vista",
+    "v_front": "Fronte",
+    "v_side": "Lato",
+    "unknown": "Sconosciuto",
     "name": "Rilevatore di perdite",
     "dry": "Asciutto",
     "leak": "Perdita!",
@@ -3876,6 +3906,9 @@
     "f_auto_entities": "Trova gli altri sensori del dispositivo"
   },
   "gateway": {
+    "view": "Vista",
+    "v_front": "Fronte",
+    "v_side": "Lato",
     "name": "Gateway domotico",
     "online": "Online",
     "offline": "Offline",
@@ -4020,6 +4053,9 @@
     "siren_off": "Sirena spenta"
   },
   "door_sensor": {
+    "view": "Vista",
+    "v_front": "Fronte",
+    "v_side": "Lato",
     "name": "Sensore porta",
     "name_service_door": "Sensore porta di servizio",
     "name_window": "Sensore finestra",
@@ -4049,6 +4085,10 @@
     "leaf_right": "Destra"
   },
   "motion_sensor": {
+    "view": "Vista",
+    "v_front": "Fronte",
+    "v_side": "Lato",
+    "objects": "Oggetti",
     "name": "Sensore di movimento",
     "model_room": "Scena stanza (predefinito)",
     "model_aqara": "Sensore da appoggio (tipo Aqara)",
@@ -4790,6 +4830,14 @@
     "f_entity_devices": "Numero di dispositivi associati (sensor, opzionale)"
   },
   "wall_tablet": {
+    "view": "Vista",
+    "v_front": "Fronte",
+    "v_side": "Lato",
+    "unknown": "Sconosciuto",
+    "on": "Acceso",
+    "off": "Spento",
+    "unavailable": "Non disponibile",
+    "output": "Uscita",
     "name": "Tablet a muro",
     "st_on": "Schermo acceso",
     "st_off": "Schermo spento",
@@ -5067,6 +5115,12 @@
     "alarm_alert": "Protezione da surriscaldamento o guasto attivata"
   },
   "simple_switch": {
+    "input_event": "Ultimo evento di ingresso",
+    "input_state": "Stato ingresso",
+    "view": "Vista",
+    "v_side": "Lato",
+    "v_front": "Fronte",
+    "unknown": "Sconosciuto",
     "name": "Interruttore semplice",
     "on": "Acceso",
     "off": "Spento",

@@ -2194,6 +2194,10 @@
     "slider_below": "Ispod crteža, puna širina"
   },
   "shutter": {
+    "view": "Pogled",
+    "v_front": "Spreda",
+    "v_side": "Sa strane",
+    "unknown": "Nepoznato",
     "sliding_curtain": "Klizne zavese",
     "roller_shutter": "Roletna",
     "venetian_blind": "Venecijaner",
@@ -2292,6 +2296,13 @@
     "variant_belgian": "Belgijski (komunikacioni gasomer G4, fotografija)"
   },
   "electric_meter": {
+    "breaker_output": "Izlaz",
+    "on": "Uključeno",
+    "off": "Isključeno",
+    "unknown": "Nepoznato",
+    "view": "Pogled",
+    "v_front": "Spreda",
+    "v_side": "Sa strane",
     "name": "Električno brojilo",
     "idle": "Nema protoka",
     "consuming": "Troši",
@@ -2318,6 +2329,11 @@
     "battery": "Baterije"
   },
   "trv": {
+    "view": "Pogled",
+    "v_front": "Spreda",
+    "v_side": "Sa strane",
+    "unknown": "Nepoznato",
+    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
     "name": "Ventil radijatora",
     "idle": "Zadato dostignuto",
     "heating": "Grejanje",
@@ -2362,6 +2378,12 @@
     "model_sonoff_trv_zbt": "Sonoff TRV-ZBT ventil radijatora (2. gen., ekran u boji)"
   },
   "room_climate": {
+    "view": "Pogled",
+    "v_front": "Spreda",
+    "v_side": "Sa strane",
+    "unknown": "Nepoznato",
+    "partial": "Delimični podaci",
+    "reading": "Merenja",
     "st_vaillant_sensocomfort": "Vaillant sensoCOMFORT",
     "current_room_temp": "Trenutna temperatura prostorije",
     "flow_temp": "Temperatura polaza",
@@ -2423,7 +2445,7 @@
     "st_dial": "Brojčanik sa kazaljkom",
     "st_neon": "Neon",
     "st_netatmo": "Netatmo",
-    "st_shelly": "Shelly BLU H&T (e-ink)",
+    "st_shelly": "Shelly (ranija ilustracija ekrana)",
     "st_tado_v3": "Tado V3+ (beli, tačkasti prikaz)",
     "st_tado_x": "Tado X (crni)",
     "shelly_white": "Belo kućište",
@@ -2496,6 +2518,10 @@
     "model_boks": "BOKS (sanduče za pakete)"
   },
   "smoke_detector": {
+    "view": "Pogled",
+    "v_front": "Spreda",
+    "v_side": "Sa strane",
+    "unknown": "Nepoznato",
     "name": "Detektor dima",
     "ok": "OK",
     "alarm": "Dim!",
@@ -2535,6 +2561,10 @@
     "close_valve": "Zatvori ventil"
   },
   "leak_detector": {
+    "view": "Pogled",
+    "v_front": "Spreda",
+    "v_side": "Sa strane",
+    "unknown": "Nepoznato",
     "name": "Detektor curenja",
     "dry": "Suvo",
     "leak": "Curenje!",
@@ -2834,6 +2864,9 @@
     "siren_off": "Sirena isključena"
   },
   "door_sensor": {
+    "view": "Pogled",
+    "v_front": "Spreda",
+    "v_side": "Sa strane",
     "name": "Senzor vrata",
     "name_service_door": "Senzor servisnih vrata",
     "name_window": "Senzor prozora",
@@ -2863,6 +2896,10 @@
     "leaf_right": "Desno"
   },
   "motion_sensor": {
+    "view": "Pogled",
+    "v_front": "Spreda",
+    "v_side": "Sa strane",
+    "objects": "Objekti",
     "name": "Senzor pokreta",
     "model_room": "Scena prostorije (podrazumevano)",
     "model_aqara": "Senzor na postolju (tip Aqara)",
@@ -3935,6 +3972,14 @@
     "f_entity_devices": "Broj uparenih uređaja (senzor, opciono)"
   },
   "wall_tablet": {
+    "view": "Pogled",
+    "v_front": "Spreda",
+    "v_side": "Sa strane",
+    "unknown": "Nepoznato",
+    "on": "Uključeno",
+    "off": "Isključeno",
+    "unavailable": "Nedostupno",
+    "output": "Izlaz",
     "name": "Zidni tablet",
     "st_on": "Ekran uključen",
     "st_off": "Ekran isključen",
@@ -4791,6 +4836,12 @@
     "alarm_alert": "Aktivirana zaštita od pregrevanja ili kvara"
   },
   "simple_switch": {
+    "input_event": "Poslednji ulazni događaj",
+    "input_state": "Stanje ulaza",
+    "view": "Pogled",
+    "v_side": "Sa strane",
+    "v_front": "Spreda",
+    "unknown": "Nepoznato",
     "name": "Jednostavan prekidač",
     "on": "Uključeno",
     "off": "Isključeno",
@@ -5326,6 +5377,9 @@
     "f_auto_entities": "Pronađi ostale senzore uređaja"
   },
   "gateway": {
+    "view": "Pogled",
+    "v_front": "Spreda",
+    "v_side": "Sa strane",
     "name": "Gejtvej za kućnu automatizaciju",
     "online": "Na mreži",
     "offline": "Van mreže",

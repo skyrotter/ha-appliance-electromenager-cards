@@ -2194,6 +2194,10 @@
     "slider_below": "Debajo del dibujo, ancho completo"
   },
   "shutter": {
+    "view": "Vista",
+    "v_front": "Frente",
+    "v_side": "Lateral",
+    "unknown": "Desconocido",
     "sliding_curtain": "Cortinas correderas",
     "roller_shutter": "Persiana enrollable",
     "venetian_blind": "Persiana veneciana",
@@ -2292,6 +2296,13 @@
     "variant_belgian": "Belga (contador comunicante G4, foto)"
   },
   "electric_meter": {
+    "breaker_output": "Salida",
+    "on": "Encendido",
+    "off": "Apagado",
+    "unknown": "Desconocido",
+    "view": "Vista",
+    "v_front": "Frente",
+    "v_side": "Lateral",
     "name": "Contador eléctrico",
     "idle": "Sin consumo",
     "consuming": "Consumiendo",
@@ -2318,6 +2329,11 @@
     "battery": "Baterías"
   },
   "trv": {
+    "view": "Vista",
+    "v_front": "Frente",
+    "v_side": "Lateral",
+    "unknown": "Desconocido",
+    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
     "name": "Válvula de radiador",
     "idle": "En objetivo",
     "heating": "Calentando",
@@ -2362,6 +2378,12 @@
     "model_sonoff_trv_zbt": "Cabezal Sonoff TRV-ZBT (2.ª generación, pantalla a color)"
   },
   "room_climate": {
+    "view": "Vista",
+    "v_front": "Frente",
+    "v_side": "Lateral",
+    "unknown": "Desconocido",
+    "partial": "Datos parciales",
+    "reading": "Mediciones",
     "st_vaillant_sensocomfort": "Vaillant sensoCOMFORT",
     "current_room_temp": "Temperatura ambiente actual",
     "flow_temp": "Temperatura de impulsión",
@@ -2423,7 +2445,7 @@
     "st_dial": "Dial de aguja",
     "st_neon": "Neón",
     "st_netatmo": "Netatmo",
-    "st_shelly": "Shelly BLU H&T (e-ink)",
+    "st_shelly": "Shelly (ilustración antigua de pantalla)",
     "st_tado_v3": "Tado V3+ (blanco, matriz de puntos)",
     "st_tado_x": "Tado X (negro)",
     "shelly_white": "Carcasa blanca",
@@ -2496,6 +2518,10 @@
     "model_boks": "BOKS (buzón de paquetes)"
   },
   "smoke_detector": {
+    "view": "Vista",
+    "v_front": "Frente",
+    "v_side": "Lateral",
+    "unknown": "Desconocido",
     "name": "Detector de humo",
     "ok": "OK",
     "alarm": "¡Humo!",
@@ -2535,6 +2561,10 @@
     "close_valve": "Cerrar válvula"
   },
   "leak_detector": {
+    "view": "Vista",
+    "v_front": "Frente",
+    "v_side": "Lateral",
+    "unknown": "Desconocido",
     "name": "Detector de fugas",
     "dry": "Seco",
     "leak": "¡Fuga!",
@@ -2834,6 +2864,9 @@
     "siren_off": "Sirena apagada"
   },
   "door_sensor": {
+    "view": "Vista",
+    "v_front": "Frente",
+    "v_side": "Lateral",
     "name": "Sensor de puerta",
     "name_service_door": "Sensor de puerta de servicio",
     "name_window": "Sensor de ventana",
@@ -2863,6 +2896,10 @@
     "leaf_right": "Derecha"
   },
   "motion_sensor": {
+    "view": "Vista",
+    "v_front": "Frente",
+    "v_side": "Lateral",
+    "objects": "Objetos",
     "name": "Sensor de movimiento",
     "model_room": "Escena de habitación (por defecto)",
     "model_aqara": "Sensor con soporte (tipo Aqara)",
@@ -3935,6 +3972,14 @@
     "f_entity_devices": "Nº de dispositivos emparejados (sensor, opcional)"
   },
   "wall_tablet": {
+    "view": "Vista",
+    "v_front": "Frente",
+    "v_side": "Lateral",
+    "unknown": "Desconocido",
+    "on": "Encendido",
+    "off": "Apagado",
+    "unavailable": "No disponible",
+    "output": "Salida",
     "name": "Tableta de pared",
     "st_on": "Pantalla encendida",
     "st_off": "Pantalla apagada",
@@ -4619,6 +4664,12 @@
     "alarm_alert": "Protección por sobrecalentamiento o fallo activada"
   },
   "simple_switch": {
+    "input_event": "Último evento de entrada",
+    "input_state": "Estado de entrada",
+    "view": "Vista",
+    "v_side": "Lateral",
+    "v_front": "Frente",
+    "unknown": "Desconocido",
     "name": "Interruptor simple",
     "on": "Encendido",
     "off": "Apagado",
@@ -5154,6 +5205,9 @@
     "f_auto_entities": "Buscar los demás sensores del dispositivo"
   },
   "gateway": {
+    "view": "Vista",
+    "v_front": "Frente",
+    "v_side": "Lateral",
     "name": "Pasarela domótica",
     "online": "En línea",
     "offline": "Sin conexión",

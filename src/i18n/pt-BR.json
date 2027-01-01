@@ -2194,6 +2194,10 @@
     "slider_below": "Abaixo do desenho, largura total"
   },
   "shutter": {
+    "view": "Vista",
+    "v_front": "Frente",
+    "v_side": "Lateral",
+    "unknown": "Desconhecido",
     "sliding_curtain": "Cortinas deslizantes",
     "roller_shutter": "Persiana de enrolar",
     "venetian_blind": "Persiana veneziana",
@@ -2292,6 +2296,13 @@
     "variant_belgian": "Belga (medidor comunicante G4, foto)"
   },
   "electric_meter": {
+    "breaker_output": "Saída",
+    "on": "Ligado",
+    "off": "Desligado",
+    "unknown": "Desconhecido",
+    "view": "Vista",
+    "v_front": "Frente",
+    "v_side": "Lateral",
     "name": "Medidor de energia",
     "idle": "Sem consumo",
     "consuming": "Consumindo",
@@ -2318,6 +2329,11 @@
     "battery": "Baterias"
   },
   "trv": {
+    "view": "Vista",
+    "v_front": "Frente",
+    "v_side": "Lateral",
+    "unknown": "Desconhecido",
+    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
     "name": "Válvula do radiador",
     "idle": "Temperatura desejada atingida",
     "heating": "Aquecendo",
@@ -2362,6 +2378,12 @@
     "model_sonoff_trv_zbt": "Cabeça Sonoff TRV-ZBT (2ª geração, tela colorida)"
   },
   "room_climate": {
+    "view": "Vista",
+    "v_front": "Frente",
+    "v_side": "Lateral",
+    "unknown": "Desconhecido",
+    "partial": "Dados parciais",
+    "reading": "Medições",
     "st_vaillant_sensocomfort": "Vaillant sensoCOMFORT",
     "current_room_temp": "Temperatura ambiente atual",
     "flow_temp": "Temperatura de ida",
@@ -2443,7 +2465,7 @@
     "previous": "Período anterior",
     "fan_mode": "Modo de ventilação",
     "preset_mode": "Padrão",
-    "st_shelly": "Shelly BLU H&T (e-ink)",
+    "st_shelly": "Shelly (ilustração de visor anterior)",
     "st_tado_v3": "Tado V3+ (branco, matriz de pontos)",
     "st_tado_x": "Tado X (preto)",
     "shelly_white": "Caixa branca",
@@ -2496,6 +2518,10 @@
     "model_boks": "BOKS (caixa de encomendas)"
   },
   "smoke_detector": {
+    "view": "Vista",
+    "v_front": "Frente",
+    "v_side": "Lateral",
+    "unknown": "Desconhecido",
     "name": "Detector de fumaça",
     "ok": "OK",
     "alarm": "Fumaça!",
@@ -2535,6 +2561,10 @@
     "close_valve": "Fechar válvula"
   },
   "leak_detector": {
+    "view": "Vista",
+    "v_front": "Frente",
+    "v_side": "Lateral",
+    "unknown": "Desconhecido",
     "name": "Detector de vazamentos",
     "dry": "Seco",
     "leak": "Vazamento!",
@@ -2806,6 +2836,9 @@
     "unplugged": "Desligado"
   },
   "door_sensor": {
+    "view": "Vista",
+    "v_front": "Frente",
+    "v_side": "Lateral",
     "name": "Sensor de porta",
     "name_service_door": "Sensor de porta de serviço",
     "name_window": "Sensor de janela",
@@ -2835,6 +2868,10 @@
     "leaf_right": "Direita"
   },
   "motion_sensor": {
+    "view": "Vista",
+    "v_front": "Frente",
+    "v_side": "Lateral",
+    "objects": "Objetos",
     "name": "Sensor de movimento",
     "model_room": "Cena de cômodo (padrão)",
     "model_aqara": "Sensor com suporte (tipo Aqara)",
@@ -3907,6 +3944,14 @@
     "f_entity_devices": "Número de dispositivos emparelhados (sensor, opcional)"
   },
   "wall_tablet": {
+    "view": "Vista",
+    "v_front": "Frente",
+    "v_side": "Lateral",
+    "unknown": "Desconhecido",
+    "on": "Ligado",
+    "off": "Desligado",
+    "unavailable": "Indisponível",
+    "output": "Saída",
     "name": "Tablet de parede",
     "st_on": "Tela ligada",
     "st_off": "Tela desligada",
@@ -4791,6 +4836,12 @@
     "alarm_alert": "Proteção contra superaquecimento ou falha acionada"
   },
   "simple_switch": {
+    "input_event": "Último evento de entrada",
+    "input_state": "Estado da entrada",
+    "view": "Vista",
+    "v_side": "Lateral",
+    "v_front": "Frente",
+    "unknown": "Desconhecido",
     "name": "Interruptor simples",
     "on": "Ligado",
     "off": "Desligado",
@@ -5326,6 +5377,9 @@
     "f_auto_entities": "Encontrar os outros sensores do dispositivo"
   },
   "gateway": {
+    "view": "Vista",
+    "v_front": "Frente",
+    "v_side": "Lateral",
     "name": "Gateway de automação",
     "online": "Online",
     "offline": "Offline",

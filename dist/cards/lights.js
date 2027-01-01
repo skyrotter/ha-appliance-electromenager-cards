@@ -510,6 +510,21 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 .spot .lit{transition-delay:var(--d,0s)}
 .noanim *{animation:none!important}
 .noanim .lit{transition:none}
+.shelly-light .shLit-em {opacity:0;transition:opacity .35s}
+.on .shelly-light .shLit-em {opacity:var(--shLit-br,0)}
+.shelly-light .shLit-indicator {opacity:0}
+.on .shelly-light .shLit-indicator {opacity:1}
+.shLit-level {transform-origin:69px 163px;transform:scaleX(var(--shLit-br,0));transition:transform .35s}
+.noanim .shelly-light *,.unavailable .shelly-light *{transition:none!important}
+@media(prefers-reduced-motion:reduce){.shelly-light *{transition:none!important}}
+.wave-dimmer .wvDim-em {opacity:0;transition:opacity .35s}
+.on .wave-dimmer .wvDim-em {opacity:var(--wvDim-br,0)}
+.wave-dimmer .wvDim-indicator {opacity:0}
+.on .wave-dimmer .wvDim-indicator {opacity:1}
+.wvDim-level {transform-origin:69px 163px;transform:scaleX(var(--wvDim-br,0));transition:transform .35s}
+.noanim .wave-dimmer *,.unavailable .wave-dimmer *{transition:none!important}
+@media(prefers-reduced-motion:reduce){.wave-dimmer *{transition:none!important}}
+
 `;
 
   // ---- dessins (viewBox 0 0 200 180), gradients préfixés par la sorte pour rester uniques ----
@@ -810,6 +825,115 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
   const GLOBE_IMG = window.__acImg("lights",6);
 
   // couleur par défaut de chaque luminaire (blanc chaud, sauf les cas particuliers)
+  // Exact Shelly front elevations. OEM product references in docs/cards/lights.md.
+  const SHELLY_LIGHTS=Object.freeze({
+    shelly_vintage_a60:{label:'Vintage A60',kind:'filament_bulb',mode:'fixed',body:'clear',w:60,h:117,cap:'E27'},
+    shelly_vintage_st64:{label:'Vintage ST64',kind:'filament_bulb',mode:'fixed',body:'tall',w:64,h:160,cap:'E27'},
+    shelly_vintage_g125:{label:'Vintage G125',kind:'filament_bulb',mode:'fixed',body:'amber',w:125,h:155,cap:'E27'},
+    shelly_duo_e27:{label:'Duo E27',kind:'light_bulb',mode:'ct',body:'frost',w:60,h:122,cap:'E27'},
+    shelly_duo_rgbw:{label:'Duo RGBW E27',kind:'color_bulb',mode:'rgb',body:'frost',w:60,h:122,cap:'E27'},
+    shelly_duo_gu10:{label:'Duo GU10',kind:'light_bulb',mode:'ct',body:'gu10',w:50,h:73,cap:'GU10'},
+    shelly_duo_rgbw_gu10:{label:'Duo RGBW GU10',kind:'color_bulb',mode:'rgbct',body:'gu10',w:50,h:73,cap:'GU10',minK:3000},
+    shelly_bulb_gen1:{label:'Bulb (SHBLB-1)',kind:'color_bulb',mode:'rgbct',body:'legacy_ribbed',w:60,h:125,cap:'E27',minK:3000},
+    shelly_duo_gen3:{label:'Duo Bulb E27 Gen3',kind:'light_bulb',mode:'ct',body:'frost',w:60,h:110,cap:'E27'},
+    shelly_multicolor_gen3:{label:'Multicolor Bulb E27 Gen3',kind:'color_bulb',mode:'rgbct',body:'frost',w:60,h:110,cap:'E27'},
+    shelly_dimmer2:{label:'Dimmer 2',kind:'light_bulb',mode:'dim',body:'compact',w:42,h:36,case:'#17ac28',term:'#2869cc',n:7},
+    shelly_plus_0_10v:{label:'Plus 0-10V Dimmer',kind:'light_bulb',mode:'dim',body:'compact',w:37,h:42,case:'#e2e3e8',term:'#278add',n:6},
+    shelly_plus_wall_dimmer:{label:'Plus Wall Dimmer (US)',kind:'light_bulb',mode:'dim',body:'wall',w:70,h:120,case:'#e5e4e1'},
+    shelly_dimmer_gen3:{label:'Dimmer Gen3',kind:'light_bulb',mode:'dim',body:'compact',w:42.5,h:38,case:'#7cbd23',term:'#33373a',n:6},
+    shelly_dimmer_010_gen3:{label:'Dimmer 0/1-10V PM Gen3',kind:'light_bulb',mode:'dim',body:'compact',w:43.5,h:38.5,case:'#285fb3',term:'#31363d',n:7},
+    shelly_dali_dimmer_gen3:{label:'DALI Dimmer Gen3',kind:'light_bulb',mode:'dim',body:'compact',w:37,h:42,case:'#86bd2a',term:'#31363d',n:6},
+    shelly_dimmer_gen4:{label:'Dimmer Gen4',kind:'light_bulb',mode:'dim',body:'compact',w:43.5,h:38.5,case:'#8ac52a',term:'#303839',n:6},
+    shelly_dimmer_gen4_us:{label:'Dimmer Gen4 US',kind:'light_bulb',mode:'dim',body:'compact',w:43.5,h:38.5,case:'#8ac52a',term:'#303839',n:6},
+    shelly_dimmer_010_gen4:{label:'Dimmer 0/1-10V PM Gen4',kind:'light_bulb',mode:'dim',body:'compact',w:43.5,h:38.5,case:'#4925b8',term:'#383a41',n:7},
+    shelly_pro_dimmer_1pm:{label:'Pro Dimmer 1PM',kind:'light_bulb',mode:'dim',body:'pro',w:19,h:94,case:'#76ba35',term:'#37a45a',n:3},
+    shelly_pro_dimmer_2pm:{label:'Pro Dimmer 2PM',kind:'light_bulb',mode:'dim',body:'pro',w:19,h:94,case:'#76ba35',term:'#37a45a',n:3},
+    shelly_pro_dimmer_010:{label:'Pro Dimmer 0/1-10V PM',kind:'light_bulb',mode:'dim',body:'pro',w:19,h:94,case:'#1d5fbb',term:'#1c9aa1',n:3},
+    shelly_rgbw2:{label:'RGBW2',kind:'color_bulb',mode:'rgb',body:'compact',w:43,h:38,case:'#e5b82d',term:'#2459ba',n:7},
+    shelly_plus_rgbw_pm:{label:'Plus RGBW PM',kind:'color_bulb',mode:'rgb',body:'compact',w:37,h:42,case:'#e9c94b',term:'#31ad92',n:8},
+    shelly_pro_rgbww_pm:{label:'Pro RGBWW PM',kind:'color_bulb',mode:'rgbct',body:'pro',w:19,h:94,case:'#e8bd3d',term:'#369bbb',n:3},
+  });
+  const shLitModel=(kind,c)=>{const k=String(c?.model||'').toLowerCase();return Object.hasOwn(SHELLY_LIGHTS,k)&&SHELLY_LIGHTS[k].kind===kind?SHELLY_LIGHTS[k]:null;};
+  const shLitValid=(v,min,max)=>typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max;
+  const shLitAvailable=s=>!!s&&/^(on|off)$/.test(s.state);
+  const shLitCaps=(m,s)=>{
+    const a=s?.attributes||{},ok=shLitAvailable(s)&&String(s.entity_id||'').startsWith('light.'), modes=ok&&Array.isArray(a.supported_color_modes)?a.supported_color_modes:[];
+    return {ok,dim:modes.some(x=>['brightness','color_temp','hs','xy','rgb','rgbw','rgbww','white'].includes(x)),ct:['ct','rgbct'].includes(m.mode)&&modes.includes('color_temp'),rgb:['rgb','rgbct'].includes(m.mode)&&modes.some(x=>['hs','xy','rgb','rgbw','rgbww'].includes(x))};
+  };
+  const shLitColor=(m,s)=>{
+    const neutral='#d4d8dd';if(!shLitAvailable(s)||s.state!=='on'||m.mode==='dim')return neutral;
+    if(m.mode==='fixed'&&String(s.entity_id||'').startsWith('light.'))return kelvin(2700);
+    const a=s.attributes||{},c=shLitCaps(m,s),mode=a.color_mode;
+    const minK=m.minK||2700,k=shLitValid(a.color_temp_kelvin,minK,6500)?a.color_temp_kelvin:shLitValid(a.color_temp,1e6/6500,1e6/minK)?1e6/a.color_temp:null;
+    if(c.ct&&mode==='color_temp'&&k!==null)return kelvin(k);
+    if(['Duo RGBW E27','Duo RGBW GU10'].includes(m.label)&&mode==='white'&&c.ok)return kelvin(4000);
+    if(c.rgb&&['hs','xy','rgb','rgbw','rgbww'].includes(mode)&&Array.isArray(a.rgb_color)&&a.rgb_color.length===3&&a.rgb_color.every(x=>shLitValid(x,0,255)))return 'rgb('+a.rgb_color.map(Math.round).join(',')+')';
+    return neutral;
+  };
+  const shLitOptions=kind=>Object.entries(SHELLY_LIGHTS).filter(([,m])=>m.kind===kind).map(([value,m])=>({value,label:'Shelly '+m.label}));
+  const shLitArt=m=>{
+    const defs='<defs><linearGradient id="shmetal"><stop stop-color="#858b94"/><stop offset=".25" stop-color="#e5e7eb"/><stop offset=".6" stop-color="#a2a8b1"/><stop offset="1" stop-color="#747d87"/></linearGradient><linearGradient id="shwhite"><stop stop-color="#b6bdc4"/><stop offset=".4" stop-color="#f5f6f5"/><stop offset="1" stop-color="#b7bdc5"/></linearGradient></defs>';
+    const isController=['compact','wall','pro'].includes(m.body);
+    const start='<g class="shelly-light" data-model="'+m.label+'" data-view="front">';
+    if(m.body==='gu10')return defs+start.replace('data-view=', 'data-cap="GU10" data-projection="face-and-elevation" data-view=')+
+      '<g aria-label="Straight-on emitting face"><circle cx="57" cy="77" r="38" fill="url(#shwhite)" stroke="#a1a8ae"/><circle cx="57" cy="77" r="33" fill="#cbd0d2" stroke="#939ba2"/><circle cx="57" cy="77" r="30" fill="#e1e4e4"/><circle class="shLit-em" cx="57" cy="77" r="30" fill="var(--lc)"/></g>'+
+      '<g aria-label="Orthographic cap elevation" transform="translate(114 30)"><path d="M0 0H60V11L45 37L42 70H18L15 37L0 11Z" fill="url(#shwhite)" stroke="#a4a9af"/><rect x="0" y="0" width="60" height="8" rx="2" fill="#e3e6e7"/><rect class="shLit-em" x="1" y="1" width="58" height="6" rx="2" fill="var(--lc)"/><path d="M17 40H43" stroke="#c5c9cd"/><text x="30" y="57" text-anchor="middle" font-size="5" fill="#888e92">Shelly</text><path d="M22 70V81M38 70V81" stroke="#9a9da2" stroke-width="3"/><path d="M18 80H26V84H18ZM34 80H42V84H34Z" fill="url(#shmetal)" stroke="#848a90"/></g></g>';
+    if(m.body==='legacy_ribbed')return defs+start.replace('data-view=', 'data-cap="E27" data-view=')+
+      '<g transform="translate(66 10)"><path d="M1 32V24C1 7 15 0 34 0S67 7 67 24V32Z" fill="url(#shwhite)" stroke="#a1a8ae"/><path class="shLit-em" d="M2 31V24C2 7 15 1 34 1S66 7 66 24V31Z" fill="var(--lc)"/><path d="M1 32H67L53 91L48 111H20L15 91Z" fill="#a4a8ab" stroke="#747b82"/>'+
+      [8,16,24,32,40,48,56].map(x=>'<path d="M'+x+' 34L'+(21+x*.39)+' 108" stroke="#68727a" stroke-width="2" stroke-linecap="round"/>').join('')+
+      '<path d="M20 110H48V130H20Z" fill="url(#shmetal)" stroke="#787e84"/>'+[114,119,124].map(y=>'<path d="M20 '+y+'l28 2" stroke="#727980"/>').join('')+'<path d="M21 130H47L43 135H25Z" fill="#4d5359"/><circle cx="34" cy="135" r="3" fill="#a5a9ad"/></g></g>';
+    if(isController){
+      const h=Math.min(134,112*m.h/m.w),w=h*m.w/m.h,x=100-w/2,y=12+(134-h)/2;
+      let art;
+      if(m.body==='wall')art='<rect width="100" height="100" rx="1.5" fill="#e7e5e2" stroke="#c8c7c3"/><rect x="24" y="19" width="52" height="63" rx="1" fill="#e5e4e2" stroke="#b1b1af"/><rect x="31" y="26" width="38" height="49" fill="#efedeb" stroke="#ccc"/><circle cx="50" cy="68" r="3" fill="none" stroke="#83adc2"/>';
+      else if(m.body==='pro')art='<rect width="100" height="100" rx="1" fill="'+m.case+'" stroke="#777"/><rect width="100" height="13" fill="'+m.term+'"/><rect y="88" width="100" height="12" fill="'+m.term+'"/><rect x="8" y="31" width="84" height="38" rx="2" fill="#ffffff" opacity=".15"/><text x="50" y="45" fill="#fff" text-anchor="middle" font-size="12" textLength="82">Shelly</text><text x="50" y="55" fill="#fff" text-anchor="middle" font-size="8">'+(m.label.includes('2PM')?'2PM':m.label.includes('1PM')?'1PM':m.label.includes('RGBWW')?'RGBWW':'0/1-10V')+'</text>';
+      else art='<path d="M0 0H100V77L79 100H21L0 77Z" fill="'+m.case+'" stroke="#657178"/><rect width="100" height="19" rx="2" fill="'+m.term+'"/><text x="50" y="44" text-anchor="middle" fill="#263135" font-size="5.4">'+m.label+'</text><text x="50" y="79" text-anchor="middle" fill="#263135" font-size="10" font-style="italic">Shelly</text>';
+      if(m.body!=='wall')art+=Array.from({length:m.n},(_,i)=>'<circle cx="'+((i+.5)*100/m.n)+'" cy="8.5" r="'+(m.body==='pro'?4:4.3)+'" fill="#c4c7c9" stroke="#5c5e63"/>').join('');
+      return defs+start+'<g transform="translate('+x+' '+y+') scale('+w/100+' '+h/100+')">'+art+'</g><g class="shLit-indicator"><rect x="69" y="161" width="62" height="4" rx="2" fill="#69717c" opacity=".35"/><rect class="shLit-level" x="69" y="161" width="62" height="4" rx="2" fill="var(--lc)"/></g></g>';
+    }
+    const w=Math.min(116,145*m.w/m.h), h=145, x=100-w/2;
+    const g=m.body==='amber'?'M10 80C0 66 -2 45 2 31C7 12 21 1 30 1C44 1 60 15 60 40C60 63 49 78 42 85V96H18V87Z':m.body==='tall'?'M18 96V83C12 71 3 55 3 30C3 10 15 2 30 0C45 2 57 10 57 30C57 55 48 71 42 83V96Z':'M18 96V84C18 67 0 58 0 35C0 13 14 1 30 1S60 13 60 35C60 58 42 67 42 84V96Z';
+    const frost=m.body==='frost', amber=m.body==='amber', base=amber?'#b59a4c':'url(#shmetal)';
+    const fil=amber?'M26 24C11 30 49 33 32 38S12 43 30 48S48 54 26 61S15 66 33 73':'M18 24L20 72M27 24L27 72M36 24L36 72M42 24L40 72';
+    const neck=frost?'<path d="M3 44H57C55 63 43 77 42 96H18C17 77 5 63 3 44Z" fill="url(#shwhite)"/><text x="30" y="73" text-anchor="middle" fill="#8a9098" font-size="5">Shelly</text>':'<path d="M18 73L27 83V94M40 73L33 83V94" fill="none" stroke="#90949b" stroke-width=".8"/>';
+    return defs+start.replace('data-view=', 'data-cap="'+m.cap+'" data-view=')+'<g transform="translate('+x+' 8) scale('+w/60+' '+h/118+')"><path d="'+g+'" fill="'+(frost?'url(#shwhite)':amber?'#b58c36':'#b9c4ce')+'" fill-opacity="'+(frost?1:amber?.32:.19)+'" stroke="#a6acb4" stroke-width=".7"/>'+(frost?'<path class="shLit-em" d="M1 38C1 12 14 2 30 2S59 12 59 38L57 44H3Z" fill="var(--lc)"/>':'<path d="'+fil+'" fill="none" stroke="#b58d43" stroke-width="1.8"/><path class="shLit-em" d="'+fil+'" fill="none" stroke="var(--lc)" stroke-width="2.5"/>')+neck+'<rect x="18" y="96" width="24" height="15" rx="1" fill="'+base+'" stroke="#777b80"/>'+[98,102,106].map(z=>'<path d="M18 '+z+'l24 2" stroke="#777b80" stroke-width=".65"/>').join('')+'<path d="M19 111H41L37 115H23Z" fill="#555" /><circle cx="30" cy="115" r="3" fill="#a4a5a6"/></g></g>';
+  };
+
+  const WAVE_DIMMERS=Object.freeze({"shelly_wave_dimmer_anz":{"label":"Wave Dimmer ANZ","type":"dimmer","shape":"compact","case":"#37a35f","n":6,"channels":1,"codes":["QNDM-0A101AUL"],"kind":"light_bulb","mode":"dim"},"shelly_wave_dimmer_eu_lr":{"label":"Wave Dimmer EU LR","type":"dimmer","shape":"compact","case":"#37a35f","n":6,"channels":1,"codes":["QLDM-0A101EUL"],"kind":"light_bulb","mode":"dim"},"shelly_wave_dimmer_us_lr":{"label":"Wave Dimmer US LR","type":"dimmer","shape":"compact","case":"#81b72c","n":6,"channels":1,"codes":["QNDM-0A101USL"],"kind":"light_bulb","mode":"dim"},"shelly_wave_pro_dimmer_1pm":{"label":"Wave PRO Dimmer 1PM","type":"dimmer","shape":"pro","case":"#289d4b","n":6,"channels":1,"codes":["QPDM-0A1P01EU","QPDM-0A1P01US","QPDM-0A1P01AU","QUDM-0A1P01EU","QUDM-0A1P01US"],"kind":"light_bulb","mode":"dim"},"shelly_wave_pro_dimmer_2pm":{"label":"Wave PRO Dimmer 2PM","type":"dimmer","shape":"pro","case":"#289d4b","n":6,"channels":2,"codes":["QPDM-0A2P01EU","QPDM-0A2P01US","QPDM-0A2P01AU","QUDM-0A2P01EU","QUDM-0A2P01US"],"kind":"light_bulb","mode":"dim"}});
+  // Physically front-on, not an electrical diagram. The surrounding indicator is card telemetry,
+  // not the printed LEDs or relay contacts. Regional aliases are documented separately.
+  const wdModuleArt=(m,cx=84,cy=75,maxH=112)=>{
+    const mini=m.shape==='mini',pro=m.shape==='pro'||m.shape==='pro3',wide=m.shape==='pro3',compact=m.shape==='compact',h=pro?maxH:mini?maxH*.71:maxH*.81,w=pro?h*(wide?53/96:19/94):h*(mini?35/29:42/37),x=cx-w/2,y=cy-h/2;
+    const color=m.case,dark=color==='#222426'||color==='#282b2d'||color==='#4a4d50';
+    const rect=(x,y,w,h,r,fill,stroke='none')=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width=".55"/>';
+    const text=(x,y,t,sz,fill)=>'<text x="'+x+'" y="'+y+'" fill="'+fill+'" text-anchor="middle" font-size="'+sz+'">'+t+'</text>';
+    const screws=(start,yy,ww,n)=>Array.from({length:n},(_,i)=>{const sx=start+(i+.5)*ww/n,r=Math.min(3.7,ww/n*.32);return '<circle cx="'+sx+'" cy="'+yy+'" r="'+r+'" fill="#d5d8d9" stroke="#73787c" stroke-width=".5"/><path d="M'+(sx-r*.65)+' '+(yy-r*.45)+'l'+(r*1.3)+' '+(r*.9)+'" stroke="#7a7f82" stroke-width=".65"/>';}).join('');
+    let art='';
+    if(pro){
+      const n=wide?6:2,terminalW=w*.86;
+      if(m.lr)art+='<path d="M'+x+' '+(y+h*.36)+'q-8 -3 -9 -11v-23" fill="none" stroke="#383c41" stroke-width="1.7" stroke-linecap="round"/>';
+      art+=rect(x,y,w,h,1.7,color,'#64696d')+rect(x+w*.07,y+1,terminalW,h*.14,1,'#38945e','#3c4b45')+screws(x+w*.07,y+h*.07,terminalW,n)+rect(x+w*.07,y+h*.86,terminalW,h*.13,1,'#2f8856','#535d55')+screws(x+w*.07,y+h*.92,terminalW,wide?6:2)+rect(x+w*.05,y+h*.23,w*.9,h*.58,1,dark?'#24272a':color,'#60656b');
+      art+=text(cx,y+h*.53,'Shelly',wide?10:6.3,'#e5e8ea')+text(cx,y+h*.60,m.label.includes('3')?'Pro 3':m.label.includes('2PM')?'2PM':m.label.includes('1PM')?'1PM':m.label.includes('Shutter')?'Shutter':m.label.includes('Pro 2')?'Pro 2':'Pro 1',wide?6:4,'#e2e6e7');
+      art+=Array.from({length:m.channels||1},(_,i)=>'<circle cx="'+(cx+(i-(Math.max(m.channels,1)-1)/2)*Math.min(10,w*.2))+'" cy="'+(y+h*.34)+'" r="1.0" fill="#5e6368"/>').join('');
+      art+='<circle cx="'+cx+'" cy="'+(y+h*.72)+'" r="'+(wide?3.5:2.8)+'" fill="#555a5e" stroke="#777c80" stroke-width=".5"/>';
+    }else{
+      art=(compact?'<path d="M'+x+' '+y+'H'+(x+w)+'V'+(y+h*.76)+'L'+(x+w*.78)+' '+(y+h)+'H'+(x+w*.22)+'L'+x+' '+(y+h*.76)+'Z" fill="'+color+'" stroke="#626c74" stroke-width=".8"/>':rect(x,y,w,h,4,color,'#7a848d'));
+      art+=rect(x+3,y+3,w-6,h*.20,2,'#e9ebeb','#a1a7ab')+screws(x+5,y+3+h*.1,w-10,m.n);
+      art+=text(cx,y+h*.46,m.label.replace(/^Wave /,'').replace(/ \(mesh\/LR\)/,''),Math.min(7,w*.082),color==='#d7dadd'?'#343b41':'#f7f7f7');
+      art+=text(cx,y+h*.72,'Shelly',Math.min(13,w*.15),color==='#d7dadd'?'#343b41':'#f7f7f7');
+      art+='<path d="M'+(x+4)+' '+(y+h*.29)+'H'+(x+w-4)+'" fill="none" stroke="#fff" stroke-opacity=".27" stroke-width=".7"/>';
+    }
+    return art;
+  };
+
+  const wvDimModel=(kind,c)=>{const k=String(c?.model||'').toLowerCase();return kind==='light_bulb'?(Object.hasOwn(WAVE_DIMMERS,k)?WAVE_DIMMERS[k]:Object.values(WAVE_DIMMERS).find(m=>m.codes.some(x=>x.toLowerCase()===k))||null):null;};
+  const wvDimValid=(v,min,max)=>typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max;
+  const wvDimAvailable=s=>!!s&&String(s.entity_id||'').startsWith('light.')&&['on','off'].includes(s.state);
+  const wvDimCaps=(m,s)=>{const ok=wvDimAvailable(s),a=s?.attributes||{},modes=ok&&Array.isArray(a.supported_color_modes)?a.supported_color_modes:[];return{ok,dim:modes.includes('brightness'),ct:false,rgb:false};};
+  const wvDimColor=()=> '#d4d8dd';
+  const wvDimOptions=kind=>kind==='light_bulb'?Object.entries(WAVE_DIMMERS).map(([value,m])=>({value,label:'Shelly '+m.label})):[];
+  const wvDimArt=m=>'<g class="wave-dimmer" data-view="front" data-model="'+m.label+'" data-order-codes="'+m.codes.join(' ')+'">'+wdModuleArt(m,100,81,130)+'<g class="wvDim-indicator"><rect x="69" y="161" width="62" height="4" rx="2" fill="#68717c" opacity=".35"/><rect class="wvDim-level" x="69" y="161" width="62" height="4" rx="2" fill="#91c773"/></g></g>';
+
   const KINDS = {
     light_bulb: { color: '#ffc46b', re: /ampoule|bulb|lampe|lamp/i, icon: 'mdi:lightbulb' },
     color_bulb: { color: '#ff7ad9', re: /ampoule|bulb|rgb|couleur|color|hue/i, icon: 'mdi:lightbulb-variant' },
@@ -983,6 +1107,12 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     _st(id) { return id && this._hass.states[id]; }
     // entity_bulb : ampoule qui règle la luminosité et la couleur quand `entity` (relais, interrupteur) allume et éteint
     _lt() { return this._c.entity_bulb || this._c.entity; }
+    _shLit() { return shLitModel(this.kind,this._c); }
+    _shLitControl() { const m=this._shLit();return m?shLitCaps(m,this._st(this._lt())):null; }
+    _wvDim() { return wvDimModel(this.kind,this._c); }
+    _wvDimControl() { const m=this._wvDim();return m?wvDimCaps(m,(this._dvIn&&this._dvIn.entity!==this._c.entity)||(this._c.entity_bulb&&this._c.entity_bulb!==this._c.entity)?null:this._st(this._lt())):null; }
+    _auxLightControl(){return this._wvDim()?this._wvDimControl():this._shLitControl();}
+
     _num(id) { return window.applianceNum(this._st(id)); }
     _unit(id, d) { const s = this._st(id); return (s && s.attributes && s.attributes.unit_of_measurement) || d; }
     _fmt(v, d = 0) { return isNaN(v) ? '--' : v.toLocaleString(window.applianceLocale(this._c, this._hass), { maximumFractionDigits: d, minimumFractionDigits: 0 }); }
@@ -996,13 +1126,14 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const color = this.kind === 'color_bulb', cfgImg = String(this._c.image || '').trim(), imgOn = String(this._c.image_on || '').trim(), imgOff = String(this._c.image_off || '').trim();
       // image_on / image_off : deux photos distinctes ; la photo « allumée » apparaît en fondu selon la luminosité (l'une des deux peut retomber sur `image`)
       const lamp = LAMPS.find((m) => m.kind === this.kind && m.value === this._c.model);
+      const shelly = this._shLit(), waveDim=this._wvDim();
       const pair = !!(imgOn || imgOff), hue = !pair && !cfgImg ? (Object.hasOwn(HUE, this._c.model) && HUE[this._c.model]) : null;
       const ring = !imgOn && !imgOff && !cfgImg && RINGS[this._c.model] && RINGS[this._c.model].kind === this.kind ? RINGS[this._c.model] : null; this._ring = ring;
       const img = pair ? (imgOff || cfgImg || imgOn) : cfgImg || (hue ? hue.off : this.kind === 'ceiling_globe' ? GLOBE_IMG : '');
       const usp = this._floodlight();
       root.innerHTML = `<style>${CSS}${ring ? RING_CSS : ''}${usp ? USP.css + '.stage{max-width:calc(320px * var(--illus-scale,1));background:none}.stage svg.usp{margin:0 auto}' : ''}</style><ha-card>
         <div class="head"><div class="title" id="lttitle"></div><div class="badge" id="ltbadge"></div></div>
-        <div class="stage${img && this._c.image_background !== true ? ' ph' : this.kind === 'ceiling_spot' ? ' ceil' : ''}">${img ? `<div class="uph${pair ? ' pair' : ''}${hue ? ' hue' : ''}${hue && hue.ar ? ' wide' : ''}"><div class="glow"></div>${hue ? '<div class="hw' + (hue.fil ? ' fil' : '') + (hue.ar ? ' wide' : '') + '" style="--m:url(' + hue.mask + ')' + (hue.ar ? ';--ar:' + hue.ar : '') + (hue.fil ? ';--f:url(' + hue.fil + ');--h:url(' + hue.halo + ')' : '') + '"><div class="hb"><i></i></div>' : ''}<img class="off" draggable="false" src="${esc(img)}" alt="${esc(this._c.name || this._t(this.kind))}">${hue ? '<div class="hl"></div><div class="hg"></div>' + (hue.fil ? '<div class="hh"></div><div class="hf"></div>' : '') + '</div>' : ''}${pair ? `<img class="on" draggable="false" src="${esc(imgOn || cfgImg || imgOff)}" alt="">` : ''}</div>` : usp ? USP.svg(this._c.name || USP.title(usp)) : ring ? RK.svg(this._c.name || this._t(this.kind), ring, this._c.finish) : `<svg viewBox="0 0 200 180" role="img" aria-label="${esc(this._c.name || this._t(this.kind))}">${DEFS}${lamp ? hueLamp(lamp) : SVGS[this.kind](this._c)}</svg>`}<div class="sb" id="ltsb"><input class="bs" id="ltbs" type="range" min="0" max="100" step="1"><span class="sv" id="ltsv"></span></div></div>
+        <div class="stage${img && this._c.image_background !== true ? ' ph' : this.kind === 'ceiling_spot' ? ' ceil' : ''}">${img ? `<div class="uph${pair ? ' pair' : ''}${hue ? ' hue' : ''}${hue && hue.ar ? ' wide' : ''}"><div class="glow"></div>${hue ? '<div class="hw' + (hue.fil ? ' fil' : '') + (hue.ar ? ' wide' : '') + '" style="--m:url(' + hue.mask + ')' + (hue.ar ? ';--ar:' + hue.ar : '') + (hue.fil ? ';--f:url(' + hue.fil + ');--h:url(' + hue.halo + ')' : '') + '"><div class="hb"><i></i></div>' : ''}<img class="off" draggable="false" src="${esc(img)}" alt="${esc(this._c.name || this._t(this.kind))}">${hue ? '<div class="hl"></div><div class="hg"></div>' + (hue.fil ? '<div class="hh"></div><div class="hf"></div>' : '') + '</div>' : ''}${pair ? `<img class="on" draggable="false" src="${esc(imgOn || cfgImg || imgOff)}" alt="">` : ''}</div>` : usp ? USP.svg(this._c.name || USP.title(usp)) : ring ? RK.svg(this._c.name || this._t(this.kind), ring, this._c.finish) : `<svg viewBox="0 0 200 180" role="img" aria-label="${esc(this._c.name || this._t(this.kind))}">${DEFS}${shelly ? shLitArt(shelly) : waveDim ? wvDimArt(waveDim) : lamp ? hueLamp(lamp) : SVGS[this.kind](this._c)}</svg>`}<div class="sb" id="ltsb"><input class="bs" id="ltbs" type="range" min="0" max="100" step="1"><span class="sv" id="ltsv"></span></div></div>
         <div class="ctl" id="ltctl">
           ${this._c.power_toggle === true ? '<button data-a="toggle"><ha-icon icon="mdi:power"></ha-icon><span></span></button>' : '<button data-a="on"><ha-icon icon="mdi:lightbulb-on"></ha-icon><span></span></button>'}
           <button data-a="color" class="hide"><ha-icon icon="mdi:palette"></ha-icon><span></span></button>
@@ -1036,7 +1167,12 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       root.getElementById('ltpal').addEventListener('click', (e) => {
         const b = e.target.closest('button[data-sw]'); if (!b || !this._hass || !this._lt()) return;
         const [kind, v] = b.dataset.sw.split(':'), data = { entity_id: this._lt() };
-        if (kind === 'k') data.color_temp_kelvin = Number(v); else data.rgb_color = v.split(',').map(Number);
+        const shLit=this._auxLightControl(); if(shLit&&(!shLit.ok||(kind==='k'?!shLit.ct:!shLit.rgb)))return;
+        if (kind === 'k') {
+          const minimum=this._shLit()?.minK;
+          if(minimum&&!shLitValid(Number(v),minimum,6500))return;
+          data.color_temp_kelvin = Number(v);
+        } else data.rgb_color = v.split(',').map(Number);
         this._hass.callService('light', 'turn_on', data);
         // la palette reste ouverte pour essayer plusieurs couleurs ; seul le bouton Couleur la ferme (#1150)
       });
@@ -1050,6 +1186,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         const v = Number(bs.value), h = this._hass, id = this._lt();
         this._sliding = false;
         if (!h || !id) return;
+        const shLit=this._auxLightControl();if(shLit&&(!shLit.ok||!shLit.dim||!shLitValid(v,0,100)))return;
         h.callService('light', v > 0 ? 'turn_on' : 'turn_off', v > 0 ? { entity_id: id, brightness_pct: v } : { entity_id: id });
       });
       this._root = root; this._card = root.querySelector('ha-card'); this._built = true;
@@ -1069,6 +1206,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       if (!type || type === 'none' || !this._hass) return;
       if (type === 'more-info') { this._more((a && a.entity) || c.entity); return; }
       if (type === 'toggle' && c.entity) {
+        if(this._wvDim()&&(!this._wvDimControl()?.ok||!wvDimAvailable(this._st(c.entity))||(c.entity_bulb&&c.entity_bulb!==c.entity)))return;
+        if(this._shLit()&&(!shLitAvailable(this._st(c.entity))||!['light','switch','input_boolean'].includes(c.entity.split('.')[0])||(c.entity_bulb&&!shLitAvailable(this._st(c.entity_bulb)))))return;
         // service adapté au domaine (verrou, scène, script, bouton, cover…), défini dans editor-labels
         if (window.applianceToggle) { window.applianceToggle(this._hass, c.entity); return; }
         const d = c.entity.split('.')[0];
@@ -1080,6 +1219,9 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 
     _action(a) {
       const c = this._c, h = this._hass; if (!h || !c.entity) return;
+      const shLit=this._auxLightControl();if(this._wvDim()&&(!shLit?.ok||!wvDimAvailable(this._st(c.entity))||(c.entity_bulb&&c.entity_bulb!==c.entity)))return;
+      if(this._shLit()&&(!shLitAvailable(this._st(c.entity))||!['light','switch','input_boolean'].includes(c.entity.split('.')[0])||(c.entity_bulb&&!shLitAvailable(this._st(c.entity_bulb)))))return;
+      if(shLit&&a==='color'&&(!shLit.ok||!(c.color_palette===true?(shLit.rgb||shLit.ct):shLit.rgb)))return;
       if (a === 'toggle') a = this._lit ? 'off' : 'on'; // bouton unique (power_toggle) : l'inverse de l'état affiché
       const d = c.entity.split('.')[0];
       if (a === 'color' && c.color_palette === true) { this._palOpen = !this._palOpen; this._render(); return; } // ouvre ou ferme la palette
@@ -1093,7 +1235,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       if (d === 'light') {
         const data = { entity_id: c.entity };
         // allumage avec la couleur choisie dans la carte, si la carte ne suit pas la couleur de l'ampoule
-        if (a === 'on' && c.follow_light_color === false && Array.isArray(c.color)) data.rgb_color = c.color;
+        if (a === 'on' && c.follow_light_color === false && Array.isArray(c.color) && (!shLit||shLit.rgb)) data.rgb_color = c.color;
         h.callService('light', a === 'on' ? 'turn_on' : 'turn_off', data);
       } else h.callService('homeassistant', a === 'on' ? 'turn_on' : 'turn_off', { entity_id: c.entity });
     }
@@ -1105,11 +1247,15 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       // couleur, luminosité et modes viennent de l'ampoule (entity_bulb) si elle est configurée, sinon de l'entité principale
       const bs0 = c.entity_bulb && this._st(c.entity_bulb), la = bs0 ? bs0.attributes || {} : a, dl = (this._lt() || '').split('.')[0];
       const raw = s ? String(s.state) : '';
+      const waveDimM=this._wvDim(), shLitM=this._shLit()||waveDimM, shLitS=this._st(this._lt()), shLitC=shLitM?this._auxLightControl():null;
+      const shLitB=shLitM&&shLitAvailable(shLitS)&&shLitS.state==='on'&&shLitValid(la.brightness,0,255)?la.brightness/255:null;
       const pw = this._num(c.entity_power);
       let st;
       if (s && /^(unavailable|unknown)$/.test(raw)) st = 'unavailable';
       else if (s) st = /^(on|true|1|home|open)$/i.test(raw) ? 'on' : 'off';
       else st = !isNaN(pw) ? (pw > Number(c.threshold ?? 1) ? 'on' : 'off') : 'unavailable';
+      if(waveDimM)st=shLitC.ok&&wvDimAvailable(s)&&(!c.entity_bulb||c.entity_bulb===c.entity)?(s.state==='on'&&(!c.entity_bulb||shLitS.state==='on')?'on':'off'):'unavailable';
+      else if(shLitM)st=shLitAvailable(s)&&(!c.entity_bulb||shLitAvailable(shLitS))?(s.state==='on'&&(!c.entity_bulb||shLitS.state==='on')?'on':'off'):'unavailable';
 
       // couleur : celle de l'ampoule (RVB ou kelvins) si on la suit, sinon l'option color, sinon celle du luminaire
       let col = '';
@@ -1123,11 +1269,11 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         // éteinte : on garde la dernière couleur connue de l'ampoule pour le fondu
         if (col) this._lastLc = col; else if (st !== 'on') col = this._lastLc || '';
       }
-      col = col || cfgColor(c.color) || K.color;
+      col = waveDimM ? wvDimColor(waveDimM,shLitS) : shLitM ? shLitColor(shLitM,shLitS) : col || cfgColor(c.color) || K.color;
       // luminosité réelle (tuile) ; plancher de 15 % seulement pour la lueur, pour qu'une lampe très tamisée reste visible
       const briReal = la.brightness != null && isFinite(Number(la.brightness)) ? Number(la.brightness) / 255 : 1;
       const bri = Math.max(0.15, briReal);
-      const cycle = (this.kind === 'color_bulb' || this.kind === 'pool_spot') && st === 'on' && (c.color_cycle === true || /loop|rainbow|cycle|colou?r/i.test(String(la.effect || '')));
+      const cycle = !shLitM && (this.kind === 'color_bulb' || this.kind === 'pool_spot') && st === 'on' && (c.color_cycle === true || /loop|rainbow|cycle|colou?r/i.test(String(la.effect || '')));
       card.className = `${st}${cycle ? ' cycle' : ''} ${c.animations === false ? 'noanim' : ''}${c.compact === true ? ' compact' : ''}${this._side ? ' side' : ''}${this._sbOut ? ' sbx' : ''}`;
       if (this._ring) {
         const mv = this._st(c.entity_motion), seen = !!mv && /^(on|detected|true)$/i.test(String(mv.state));
@@ -1135,7 +1281,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         window.applianceMarks(r.querySelector('.marks'), this._hass, [['lamp', c.entity], ['motion', c.entity_motion], ['timer', c.entity_duration], ['battery', c.entity_battery, RK.battery(this._hass, c)], ['tamper', c.entity_tamper], ['comm', c.entity_info]]);
       }
       card.style.setProperty('--lc', col);
-      card.style.setProperty('--b', (st === 'on' ? bri : 0).toFixed(3));
+      if(shLitM)card.style.setProperty(waveDimM?'--wvDim-br':'--shLit-br',st==='on'&&shLitB!==null?shLitB.toFixed(3):'0');
+      card.style.setProperty('--b', (st === 'on' ? (shLitM?(shLitB??0):bri) : 0).toFixed(3));
       // photo perso : plafond de l'éclairage de la photo (image_max), plancher de l'éclairage de la photo allumée (image_min) et plafond de la lueur (glow_max), en % de la luminosité de la lampe
       const cap = (v) => (isFinite(Number(v)) && v !== '' && v !== null ? Math.max(0, Math.min(100, Number(v))) / 100 : 1);
       // ampoule Hue (model) : plancher par défaut plus clair, pour qu'une ampoule éteinte reste reconnaissable
@@ -1173,9 +1320,9 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         if (k === 'color') {
           const m = modesOf(la), can = m.some((x) => ['hs', 'xy', 'rgb', 'rgbw', 'rgbww', 'color_temp'].includes(x)) || la.min_color_temp_kelvin != null;
           // bouton Couleur : ampoule couleur (défilement des teintes) ou, avec color_palette, toute lumière qui gère la couleur / le blanc réglable
-          b.classList.toggle('hide', dl !== 'light' || !(c.color_palette === true ? can : (this.kind === 'color_bulb' || this.kind === 'pool_spot')));
+          b.classList.toggle('hide', dl !== 'light' || !(shLitC?(shLitC.ok&&(c.color_palette===true?(shLitC.rgb||shLitC.ct):shLitC.rgb)):(c.color_palette === true ? can : (this.kind === 'color_bulb' || this.kind === 'pool_spot'))));
           if (c.color_palette === true) b.classList.toggle('sel', !!this._palOpen);
-        } else b.classList.toggle('hide', c.show_power_buttons === false); // marche / arrêt cachés : on touche le dessin (tap_action: toggle)
+        } else {b.classList.toggle('hide', c.show_power_buttons === false);if(shLitM)b.disabled=st==='unavailable';} // marche / arrêt cachés : on touche le dessin (tap_action: toggle)
       });
       // plus aucun bouton visible : la rangée disparaît aussi
       if (![...ctl.querySelectorAll('button')].some((b) => !b.classList.contains('hide'))) ctl.classList.add('hide');
@@ -1183,12 +1330,12 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 
       // palette de couleurs (option color_palette) : seulement pour une entité light qui gère la couleur ou le blanc réglable
       const pal = r.getElementById('ltpal');
-      const rgbOk = modesOf(la).some((m) => ['hs', 'xy', 'rgb', 'rgbw', 'rgbww'].includes(m)), ctOk = modesOf(la).some((m) => ['color_temp', 'rgbw', 'rgbww'].includes(m)) || la.min_color_temp_kelvin != null;
+      const rgbOk = shLitC?shLitC.rgb:modesOf(la).some((m) => ['hs', 'xy', 'rgb', 'rgbw', 'rgbww'].includes(m)), ctOk = shLitC?shLitC.ct:modesOf(la).some((m) => ['color_temp', 'rgbw', 'rgbww'].includes(m)) || la.min_color_temp_kelvin != null;
       const showPal = c.color_palette === true && dl === 'light' && st !== 'unavailable' && (rgbOk || ctOk) && !!this._palOpen;
       pal.classList.toggle('on', showPal);
       if (showPal) {
         const list = presetsOf(c);
-        const lo = Number(la.min_color_temp_kelvin) || 2000, hi = Number(la.max_color_temp_kelvin) || 6500;
+        const lo = Math.max(Number(la.min_color_temp_kelvin)||2000,this._shLit()?.minK||2000), hi = Number(la.max_color_temp_kelvin) || 6500;
         const WHITES = [[Math.max(lo, 2700), 'warm', 'rgb(255,167,87)'], [Math.min(Math.max(lo, 4000), hi), 'neutral', 'rgb(255,228,206)'], [Math.min(hi, 6500), 'cold', 'rgb(206,224,255)']];
         const grp = (h) => (h ? `<div class="pg">${h}</div>` : '');
         const html = grp(ctOk ? WHITES.map(([k, n, col]) => `<button type="button" style="--sw:${col}" data-sw="k:${k}" title="${esc(this._l('white_' + n))}" aria-label="${esc(this._l('white_' + n))}"></button>`).join('') : '')
@@ -1201,13 +1348,13 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const energy = this._num(c.entity_energy);
       // curseur : option brightness_slider (par défaut sur les spots encastrés), entité light réglable en intensité
       const modes = Array.isArray(la.supported_color_modes) ? la.supported_color_modes : [];
-      const dimmable = dl === 'light' && (st !== 'unavailable' || this._ring) && (modes.some((m) => m !== 'onoff') || la.brightness != null);
+      const dimmable = shLitC?(shLitC.dim&&shLitC.ok&&st!=='unavailable'&&(st==='off'||shLitB!==null)):dl === 'light' && (st !== 'unavailable' || this._ring) && (modes.some((m) => m !== 'onoff') || la.brightness != null);
       const slider = dimmable && (c.brightness_slider ?? this.kind === 'ceiling_spot') !== false;
       const pct = st === 'on' && isFinite(Number(la.brightness)) ? Math.max(1, Math.round(Number(la.brightness) / 2.55)) : 0;
       const fx = this._effects(la, dl, st);
       const V = {
         // a Ring light keeps its tile when it is off, so that the drawing does not move in a compact card
-        brightness: [!slider && (this._ring ? dimmable : st === 'on' && isFinite(Number(la.brightness))), !this._ring || st === 'on' ? Math.round(briReal * 100) : st === 'off' ? 0 : '–', '%', 'show_brightness'],
+        brightness: [!slider && (shLitM?st==='on'&&shLitB!==null:this._ring ? dimmable : st === 'on' && isFinite(Number(la.brightness))), shLitM?(shLitB===null?'–':Math.round(shLitB*100)):!this._ring || st === 'on' ? Math.round(briReal * 100) : st === 'off' ? 0 : '–', '%', 'show_brightness'],
         effect: [fx.show, fx.text, '', 'show_effect'],
         power: [c.entity_power, this._fmt(pw, pw < 10 ? 1 : 0), this._unit(c.entity_power, 'W'), 'show_power'],
         energy: [c.entity_energy, this._fmt(energy, 2), this._unit(c.entity_energy, 'kWh'), 'show_energy'],
@@ -1273,7 +1420,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
             ({ value, label: label + ' · ' + window.applianceEditorLabel('finish_' + finish, this._hass) })),
           ...(this.kind === 'desk_lamp' ? [{ value: 'ikea_varmblixt', label: 'IKEA VARMBLIXT' }] : []),
         ] } } }] : []),
-        ...(['light_bulb', 'color_bulb'].includes(this.kind) ? [{ name: 'model', selector: { select: { mode: 'dropdown', options: [['', window.applianceEditorLabel('bulb_model_drawing', this._hass)], ['hue_white', 'Philips Hue White (A60)'], ['hue_candle', 'Philips Hue White ambiance (E14)'], ['hue_color', 'Philips Hue White and color (A60)'], ['hue_gu10', 'Philips Hue GU10'], ['hue_filament', 'Philips Hue Filament globe (G125)']].map(([value, label]) => ({ value, label })).concat(RK.models(OWN(this.kind))) } } }] : []),
+        ...(['light_bulb', 'color_bulb'].includes(this.kind) ? [{ name: 'model', selector: { select: { mode: 'dropdown', options: [['', window.applianceEditorLabel('bulb_model_drawing', this._hass)], ['hue_white', 'Philips Hue White (A60)'], ['hue_candle', 'Philips Hue White ambiance (E14)'], ['hue_color', 'Philips Hue White and color (A60)'], ['hue_gu10', 'Philips Hue GU10'], ['hue_filament', 'Philips Hue Filament globe (G125)']].map(([value, label]) => ({ value, label })).concat(RK.models(OWN(this.kind)),shLitOptions(this.kind),wvDimOptions(this.kind)) } } }] : []),
+        ...(this.kind==='filament_bulb'?[{name:'model',selector:{select:{mode:'dropdown',options:[{value:'',label:window.applianceEditorLabel('bulb_model_drawing',this._hass)},...shLitOptions(this.kind)]}}}]:[]),
         ...(this.kind === 'garden_spotlight' ? [{ name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: '', label: window.applianceEditorLabel('bulb_model_drawing', this._hass) }, ...USP.options('unifi_floodlight'), ...RK.models(OWN(this.kind))] } } }, ...(USP.has(this._c.model) ? [{ name: 'indicators', selector: { entity: { multiple: true } } }] : [])] : []),
         ...RK.finish(OWN(this.kind), this._c),
         ...(OWN(this.kind)[this._c.model] ? [...RK.fields('motion duration'), { name: 'entity_battery', selector: { entity: { domain: ['sensor', 'binary_sensor'] } } }, ...RK.fields('tamper info')] : []),

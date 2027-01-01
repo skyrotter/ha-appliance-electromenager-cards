@@ -2194,6 +2194,10 @@
     "slider_below": "Sub desen, pe toată lățimea"
   },
   "shutter": {
+    "view": "Vedere",
+    "v_front": "Față",
+    "v_side": "Lateral",
+    "unknown": "Necunoscut",
     "sliding_curtain": "Perdele glisante",
     "roller_shutter": "Rulou exterior",
     "venetian_blind": "Jaluzea",
@@ -2292,6 +2296,13 @@
     "variant_belgian": "Belgian (contor G4 comunicant, fotografie)"
   },
   "electric_meter": {
+    "breaker_output": "Ieșire",
+    "on": "Pornit",
+    "off": "Oprit",
+    "unknown": "Necunoscut",
+    "view": "Vedere",
+    "v_front": "Față",
+    "v_side": "Lateral",
     "name": "Contor electric",
     "idle": "Fără consum",
     "consuming": "Consum în curs",
@@ -2318,6 +2329,11 @@
     "battery": "Baterii"
   },
   "trv": {
+    "view": "Vedere",
+    "v_front": "Față",
+    "v_side": "Lateral",
+    "unknown": "Necunoscut",
+    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
     "name": "Cap termostatic",
     "idle": "Temperatură atinsă",
     "heating": "Încălzește",
@@ -2362,6 +2378,12 @@
     "model_sonoff_trv_zbt": "Cap termostatic Sonoff TRV-ZBT (a doua generație, ecran color)"
   },
   "room_climate": {
+    "view": "Vedere",
+    "v_front": "Față",
+    "v_side": "Lateral",
+    "unknown": "Necunoscut",
+    "partial": "Date parțiale",
+    "reading": "Măsurători",
     "st_vaillant_sensocomfort": "Vaillant sensoCOMFORT",
     "current_room_temp": "Temperatura actuală a camerei",
     "flow_temp": "Temperatura pe tur",
@@ -2423,7 +2445,7 @@
     "st_dial": "Cadran cu ace",
     "st_neon": "Neon",
     "st_netatmo": "Netatmo",
-    "st_shelly": "Shelly BLU H&T (e-ink)",
+    "st_shelly": "Shelly (ilustrație veche a ecranului)",
     "st_tado_v3": "Tado V3+ (alb, matrice de puncte)",
     "st_tado_x": "Tado X (negru)",
     "shelly_white": "Carcasă albă",
@@ -2496,6 +2518,10 @@
     "model_boks": "BOKS (cutie pentru colete)"
   },
   "smoke_detector": {
+    "view": "Vedere",
+    "v_front": "Față",
+    "v_side": "Lateral",
+    "unknown": "Necunoscut",
     "name": "Detector de fum",
     "ok": "OK",
     "alarm": "Fum!",
@@ -2535,6 +2561,10 @@
     "close_valve": "Închide robinetul"
   },
   "leak_detector": {
+    "view": "Vedere",
+    "v_front": "Față",
+    "v_side": "Lateral",
+    "unknown": "Necunoscut",
     "name": "Detector de scurgeri",
     "dry": "Uscat",
     "leak": "Scurgere!",
@@ -3533,6 +3563,9 @@
     "f_auto_entities": "Găsește ceilalți senzori ai dispozitivului"
   },
   "gateway": {
+    "view": "Vedere",
+    "v_front": "Față",
+    "v_side": "Lateral",
     "name": "Gateway casă inteligentă",
     "online": "Online",
     "offline": "Offline",
@@ -3796,6 +3829,9 @@
     "siren_off": "Sirenă oprită"
   },
   "door_sensor": {
+    "view": "Vedere",
+    "v_front": "Față",
+    "v_side": "Lateral",
     "name": "Senzor de ușă",
     "name_service_door": "Senzor de ușă de serviciu",
     "name_window": "Senzor de fereastră",
@@ -3825,6 +3861,10 @@
     "leaf_right": "Dreapta"
   },
   "motion_sensor": {
+    "view": "Vedere",
+    "v_front": "Față",
+    "v_side": "Lateral",
+    "objects": "Obiecte",
     "name": "Senzor de mișcare",
     "model_room": "Scenă cameră (implicit)",
     "model_aqara": "Senzor pe suport (tip Aqara)",
@@ -4736,6 +4776,14 @@
     "f_entity_devices": "Număr de dispozitive asociate (sensor, opțional)"
   },
   "wall_tablet": {
+    "view": "Vedere",
+    "v_front": "Față",
+    "v_side": "Lateral",
+    "unknown": "Necunoscut",
+    "on": "Pornit",
+    "off": "Oprit",
+    "unavailable": "Indisponibil",
+    "output": "Ieșire",
     "name": "Tabletă de perete",
     "st_on": "Ecran pornit",
     "st_off": "Ecran oprit",
@@ -5013,6 +5061,12 @@
     "alarm_alert": "Protecția la supraîncălzire sau defect a fost declanșată"
   },
   "simple_switch": {
+    "input_event": "Ultimul eveniment de intrare",
+    "input_state": "Starea intrării",
+    "view": "Vedere",
+    "v_side": "Lateral",
+    "v_front": "Față",
+    "unknown": "Necunoscut",
     "name": "Comutator simplu",
     "on": "Pornit",
     "off": "Oprit",

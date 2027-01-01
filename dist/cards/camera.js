@@ -1335,6 +1335,21 @@ ${[-27.5, 27.5].map((x) => rcC(x, 160.8, .9, 'fill="#000" stroke="#6a6c70" strok
     const svg = (c, s) => `<svg class="sc ${c}" viewBox="0 0 260 150" aria-hidden="true">${s}</svg>`;
     return [svg('bk', back), svg('fr', front)];
   };
+  // Native Shelly RTSP camera entities; report camera state and real privacy/motion only.
+  const SHELLY_CAMERA_MODELS={shelly_camera_white:['Shelly Camera White','white'],shelly_camera_black:['Shelly Camera Black','black'],shelly_window_camera:['Shelly Window Camera','white']};
+  const shellyCamArt=(model,view)=>{
+    const [label,finish]=SHELLY_CAMERA_MODELS[model],windowCam=model==='shelly_window_camera',dark=finish==='black',side=view==='side',body=dark?'#292b2d':'#eceeef',stroke=dark?'#121315':'#bfc3c7';
+    const lens=(cx,cy,r)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#111418" stroke="#34383c" stroke-width="1.3"/><circle cx="${cx}" cy="${cy}" r="${r*.66}" fill="#242c38" stroke="#58616b" stroke-width=".9"/><circle cx="${cx}" cy="${cy}" r="${r*.36}" fill="#111925"/><ellipse cx="${cx-r*.18}" cy="${cy-r*.21}" rx="${r*.16}" ry="${r*.11}" fill="#8aacc9" opacity=".7"/>`;
+    const front=windowCam?`<rect x="45" y="9" width="110" height="110" rx="29" fill="${body}" stroke="${stroke}"/><rect x="49" y="13" width="102" height="102" rx="26" fill="#222426" stroke="#0a0b0c"/><circle cx="100" cy="64" r="35" fill="#25282b" stroke="#17191b"/>${lens(100,64,13)}`
+      :`<ellipse cx="100" cy="127" rx="45" ry="10" fill="${body}" stroke="${stroke}"/><path d="M84 101h32l10 23H74Z" fill="${body}" stroke="${stroke}"/><circle cx="100" cy="61" r="49" fill="${body}" stroke="${stroke}"/><path d="M62 40A43 43 0 0 1 114 19" stroke="#fff4" stroke-width="2.4" fill="none"/><circle cx="100" cy="61" r="27" fill="#0f1215" stroke="#222529"/>${lens(100,61,13)}<circle cx="100" cy="85" r="1.4" fill="#797b7d"/>`;
+    const flank=side?windowCam?`<rect x="65" y="4" width="112" height="110" rx="29" fill="${body}" stroke="${stroke}"/><path d="M167 55v15" stroke="#84878b" stroke-width="2"/>`:`<circle cx="120" cy="55" r="49" fill="${body}" stroke="${stroke}"/><ellipse cx="126" cy="122" rx="44" ry="10" fill="${body}" stroke="${stroke}"/>`:'';
+    return `<svg class="shelly-cam-art" data-view="${side?'side':'front'}" data-finish="${finish}" viewBox="0 0 200 142" role="img" aria-label="${label}"><g transform="${side?'matrix(.88 .05 0 .94 2 4)':'translate(0 0)'}">${flank}${front}</g></svg>`;
+  };
+  const SHELLY_CAMERA_CSS=`
+    .shelly-cam .stage{cursor:default}.shelly-cam .ph{width:100%;max-width:100%;height:100%;display:flex;align-items:center;justify-content:center}.shelly-cam-art{height:calc(122px * var(--illus-scale,1));max-width:100%;transition:opacity .24s}.shelly-cam.compact .shelly-cam-art{height:88%;max-height:100%}.shelly-cam.compact .stage{flex:1 1 auto;min-height:0;max-width:none}
+    .shelly-cam.off .shelly-cam-art,.shelly-cam.offline .shelly-cam-art,.shelly-cam.unknown .shelly-cam-art,.shelly-cam.privacy .shelly-cam-art{opacity:.48}.shelly-cam .state-cue{position:absolute;bottom:8px;width:30%;height:3px;background:transparent;border-radius:4px;pointer-events:none}.shelly-cam.motion .state-cue{background:#f2b34b;animation:cmblink 1.5s infinite}.shelly-cam.streaming .state-cue{background:#51a7ff;animation:cmblink 1.8s infinite}.shelly-cam.recording .state-cue{background:#e53935;animation:cmblink 1.6s infinite}.shelly-cam.privacy .state-cue{background:#b4b6b9}.shelly-cam.noanim *{animation:none!important;transition:none!important}@media(prefers-reduced-motion:reduce){.shelly-cam *{animation:none!important;transition:none!important}}
+    .shelly-cam .sh-motion{position:absolute;right:8px;top:8px;background:#202124e8;color:#fff;padding:3px 5px;border-radius:5px;font-size:11px}.shelly-cam .sh-motion[hidden]{display:none}
+  `;
   const list = (v) => (Array.isArray(v) ? v : v ? [v] : []).filter((i) => typeof i === 'string');
   const ON_RE = /^(on|true|yes|1|detected|active|motion|open|home|night|nuit)$/i;
 
@@ -1483,7 +1498,28 @@ ${[-27.5, 27.5].map((x) => rcC(x, 160.8, .9, 'fill="#000" stroke="#6a6c70" strok
       if (k === 'night' && id && /^(switch|input_boolean)\./.test(id) && this._hass) { this._hass.callService('homeassistant', 'toggle', { entity_id: id }); return; }
       this._more(id);
     }
+    _buildShellyCamera(){
+      const c=this._c,root=this.shadowRoot||this.attachShadow({mode:'open'}),custom=String(c.image||'').trim();
+      root.innerHTML=`<style>${CSS}${SHELLY_CAMERA_CSS}</style><ha-card class="cam shelly-cam"><div class="head"><div class="title" id="cmtitle"></div><div class="badge" id="cmbadge"></div></div><div class="stage"><div class="ph">${custom?`<img alt="${esc(c.name||SHELLY_CAMERA_MODELS[c.model][0])}" src="${esc(custom)}">`:shellyCamArt(c.model,c.view)}</div><div class="state-cue"></div><div class="sh-motion" hidden></div></div></ha-card>`;
+      this._root=root;this._card=root.querySelector('ha-card');this._built=true;
+      // Only the existing camera info dialog, never toggle the camera/privacy/recording service.
+      root.querySelector('.stage').addEventListener('click',()=>{if(this._c===c&&/^camera[.][a-z0-9_]+$/.test(c.entity_camera)&&['idle','streaming','recording'].includes(this._st(c.entity_camera)?.state)&&this._card.dataset.state!=='privacy')this._more(c.entity_camera);});
+    }
+    _renderShellyCamera(){
+      if(!this._built)this._buildShellyCamera();
+      const c=this._c,r=this._root,card=this._card;
+      const raw=/^camera[.][a-z0-9_]+$/.test(c.entity_camera)?this._st(c.entity_camera)?.state:'unavailable';
+      const privacy=/^(switch|binary_sensor)[.][a-z0-9_]+$/.test(c.entity_privacy)&&this._st(c.entity_privacy)?.state==='on';
+      const motionS=/^binary_sensor[.][a-z0-9_]+$/.test(c.entity_motion)?this._st(c.entity_motion):null;
+      const online=['idle','recording','streaming'].includes(raw),motion=online&&!privacy&&motionS?.state==='on'&&(!motionS.attributes?.device_class||motionS.attributes.device_class==='motion');
+      const st=privacy?'privacy':!online?(raw==='off'?'off':raw==='unknown'?'unknown':'offline'):raw==='idle'&&motion?'motion':raw;
+      card.className='cam shelly-cam '+st+(c.compact?' compact':'')+(c.animations===false?' noanim':'');card.dataset.state=st;
+      r.getElementById('cmtitle').textContent=c.name||SHELLY_CAMERA_MODELS[c.model][0];
+      const badge=r.getElementById('cmbadge');badge.textContent=this._t(st==='streaming'?'f_entity_live':st);badge.style.display=c.show_status===false?'none':'';
+      const b=r.querySelector('.sh-motion');b.hidden=!motion||c.show_motion===false;b.textContent=this._t('motion');
+    }
     _render() {
+      if(Object.hasOwn(SHELLY_CAMERA_MODELS,this._c.model))return this._renderShellyCamera();
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card;
       const cam = this._st(c.entity_camera), ids = ['entity_camera', 'entity_motion', 'entity_person', 'entity_animal', 'entity_vehicle'].map((k) => c[k]).filter(Boolean), dets = list(c.detections);
@@ -1673,7 +1709,7 @@ ${[-27.5, 27.5].map((x) => rcC(x, 160.8, .9, 'fill="#000" stroke="#6a6c70" strok
     _draw() {
       if (!this._form) {
         this._form = document.createElement('ha-form');
-        this._form.addEventListener('value-changed', (e) => { this._c = { ...e.detail.value }; if (this._c.finish && !(RC_MODELS[this._c.model] || [])[1]?.includes(this._c.finish)) delete this._c.finish; if (this._c.view && !(RC_MODELS[this._c.model] || [])[3] && !(uvKey(this._c.model)[0] || [])[3]) delete this._c.view; this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true })); });
+        this._form.addEventListener('value-changed', (e) => { this._c = { ...e.detail.value }; if (this._c.finish && !(RC_MODELS[this._c.model] || [])[1]?.includes(this._c.finish)) delete this._c.finish; if (this._c.view && !Object.hasOwn(SHELLY_CAMERA_MODELS,this._c.model) && !(RC_MODELS[this._c.model] || [])[3] && !(uvKey(this._c.model)[0] || [])[3]) delete this._c.view; this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true })); });
         this.appendChild(this._form);
       }
       this._form.hass = this._hass; this._form.data = { ...this._c };
@@ -1698,15 +1734,15 @@ ${[-27.5, 27.5].map((x) => rcC(x, 160.8, .9, 'fill="#000" stroke="#6a6c70" strok
   }
   const ent = (name, domain) => ({ name, selector: { entity: domain ? { domain } : {} } });
   class ApplianceCameraCardEditor extends EditorBase {
-    top() { return [{ name: 'model', default: 'dome', selector: { select: { mode: 'dropdown', options: [{ value: 'dome', label: 'Dome' }, { value: 'bullet', label: 'Bullet' }, { value: 'turret', label: 'Turret' }, { value: 'blink_mini2', label: 'Blink Mini 2' }, { value: 'blink_outdoor4', label: 'Blink Outdoor 4' }, ...Object.entries(UV_MODELS).flatMap(([k, [label, , only]]) => (only ? [{ value: k, label }] : [{ value: k, label: `${label} (white)` }, { value: `${k}_black`, label: `${label} (black)` }])), ...Object.entries(RC_MODELS).map(([value, [label]]) => ({ value, label }))] } } }, ...this.finish(), ...this.view()]; }
+    top() { return [{ name: 'model', default: 'dome', selector: { select: { mode: 'dropdown', options: [{ value: 'dome', label: 'Dome' }, { value: 'bullet', label: 'Bullet' }, { value: 'turret', label: 'Turret' }, { value: 'blink_mini2', label: 'Blink Mini 2' }, { value: 'blink_outdoor4', label: 'Blink Outdoor 4' }, ...Object.entries(UV_MODELS).flatMap(([k, [label, , only]]) => (only ? [{ value: k, label }] : [{ value: k, label: `${label} (white)` }, { value: `${k}_black`, label: `${label} (black)` }])), ...Object.entries(RC_MODELS).map(([value, [label]]) => ({ value, label })), ...Object.entries(SHELLY_CAMERA_MODELS).map(([value,[label]])=>({value,label}))] } } }, ...this.finish(), ...this.view()]; }
     // front / side where the selected model actually has both drawings
-    view() { const ring = Object.hasOwn(RC_MODELS, this._c.model || '') ? RC_MODELS[this._c.model] : null, other = (uvKey(this._c.model)[0] || [])[3] || (ring && ring[3]); return other ? [{ name: 'view', default: other.front ? 'side' : 'front', selector: { select: { mode: 'dropdown', options: [{ value: 'front', label: 'Vue de face / Front view' }, { value: 'side', label: 'Vue de côté / Side view' }] } } }] : []; }
+    view() { if(Object.hasOwn(SHELLY_CAMERA_MODELS,this._c.model))return [{name:'view',default:'front',selector:{select:{mode:'dropdown',options:[{value:'front',label:'Vue de face / Front view'},{value:'side',label:'Vue de côté / Side view'}]}}}]; const ring = Object.hasOwn(RC_MODELS, this._c.model || '') ? RC_MODELS[this._c.model] : null, other = (uvKey(this._c.model)[0] || [])[3] || (ring && ring[3]); return other ? [{ name: 'view', default: other.front ? 'side' : 'front', selector: { select: { mode: 'dropdown', options: [{ value: 'front', label: 'Vue de face / Front view' }, { value: 'side', label: 'Vue de côté / Side view' }] } } }] : []; }
     // finishes of the chosen Ring model only; UniFi finish is encoded in its model key
     finish() { const f = Object.hasOwn(RC_MODELS, this._c.model || '') ? RC_MODELS[this._c.model][1] : []; return f.length > 1 ? [{ name: 'finish', default: f[0], selector: { select: { mode: 'dropdown', options: f.map((value) => ({ value, label: RC_FINISHES[value][0] })) } } }] : []; }
-    entities() { return [ent('entity_camera', ['camera']), ent('entity_motion', ['binary_sensor', 'event', 'sensor', 'switch']), ent('entity_person', ['binary_sensor', 'sensor', 'switch']), ent('entity_animal', ['binary_sensor', 'sensor', 'switch']), ent('entity_vehicle', ['binary_sensor', 'sensor', 'switch']), { name: 'detections', selector: { entity: { domain: ['binary_sensor', 'event'], multiple: true } } }, ent('entity_privacy', ['switch', 'binary_sensor', 'input_boolean']), { name: 'indicators', selector: { entity: { domain: ['switch', 'binary_sensor', 'select', 'sensor', 'media_player'], multiple: true } } }, ent('entity_recording', ['binary_sensor', 'camera', 'sensor', 'switch']), ent('entity_connected', ['binary_sensor']), ent('entity_video_loss', ['binary_sensor']), ent('entity_blinded', ['binary_sensor']), ent('entity_bitrate', 'sensor'), ent('entity_sd', 'sensor'), ent('entity_night', ['switch', 'input_boolean', 'binary_sensor', 'select', 'sensor']), ent('entity_ptz', ['binary_sensor', 'select', 'sensor', 'switch', 'input_boolean']), { name: 'sd_low', default: 10, selector: { number: { min: 0, max: 100, step: 1, mode: 'box', unit_of_measurement: '%' } } },
+    entities() { if(Object.hasOwn(SHELLY_CAMERA_MODELS,this._c.model))return [ent('entity_camera',['camera']),ent('entity_motion',['binary_sensor']),ent('entity_privacy',['switch','binary_sensor'])]; return [ent('entity_camera', ['camera']), ent('entity_motion', ['binary_sensor', 'event', 'sensor', 'switch']), ent('entity_person', ['binary_sensor', 'sensor', 'switch']), ent('entity_animal', ['binary_sensor', 'sensor', 'switch']), ent('entity_vehicle', ['binary_sensor', 'sensor', 'switch']), { name: 'detections', selector: { entity: { domain: ['binary_sensor', 'event'], multiple: true } } }, ent('entity_privacy', ['switch', 'binary_sensor', 'input_boolean']), { name: 'indicators', selector: { entity: { domain: ['switch', 'binary_sensor', 'select', 'sensor', 'media_player'], multiple: true } } }, ent('entity_recording', ['binary_sensor', 'camera', 'sensor', 'switch']), ent('entity_connected', ['binary_sensor']), ent('entity_video_loss', ['binary_sensor']), ent('entity_blinded', ['binary_sensor']), ent('entity_bitrate', 'sensor'), ent('entity_sd', 'sensor'), ent('entity_night', ['switch', 'input_boolean', 'binary_sensor', 'select', 'sensor']), ent('entity_ptz', ['binary_sensor', 'select', 'sensor', 'switch', 'input_boolean']), { name: 'sd_low', default: 10, selector: { number: { min: 0, max: 100, step: 1, mode: 'box', unit_of_measurement: '%' } } },
       ent('entity_live', ['binary_sensor', 'switch']), ent('entity_light', ['light', 'switch', 'input_boolean']), ent('entity_siren', ['siren', 'switch', 'binary_sensor']), ent('entity_motion_detection', ['switch', 'binary_sensor']), ent('entity_motion_warning', ['switch', 'binary_sensor']), ent('entity_event_stream', ['switch', 'binary_sensor']), ...(rcMains(this._c.model) ? [] : [ent('entity_battery', ['sensor', 'binary_sensor']), ent('entity_charging', ['binary_sensor', 'sensor']), { name: 'battery_low', default: 20, selector: { number: { min: 1, max: 50, step: 1, mode: 'box', unit_of_measurement: '%' } } }]),
       ent('entity_signal', 'sensor'), ent('entity_volume', ['number', 'sensor']), ent('entity_last_activity', 'sensor'), ent('entity_last_recording', 'sensor')]; }
-    flags() { return ['show_motion', 'show_person', 'show_animal', 'show_vehicle', 'show_recording', 'show_bitrate', 'show_sd', 'show_night', 'show_light', 'show_siren', 'show_motion_detection', 'show_motion_warning', ...(rcMains(this._c.model) ? [] : ['show_battery']), 'show_signal', 'show_volume', 'show_last_activity', 'show_last_recording']; }
+    flags() { if(Object.hasOwn(SHELLY_CAMERA_MODELS,this._c.model))return ['show_motion']; return ['show_motion', 'show_person', 'show_animal', 'show_vehicle', 'show_recording', 'show_bitrate', 'show_sd', 'show_night', 'show_light', 'show_siren', 'show_motion_detection', 'show_motion_warning', ...(rcMains(this._c.model) ? [] : ['show_battery']), 'show_signal', 'show_volume', 'show_last_activity', 'show_last_recording']; }
   }
   class ApplianceNvrCardEditor extends EditorBase {
     labelKey(n) { return n === 'model' ? 'nvr_model' : n; }
