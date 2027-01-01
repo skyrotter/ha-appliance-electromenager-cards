@@ -1623,6 +1623,7 @@
     "lcd_color": "Skærmfarve",
     "tap_action": "Handling ved tryk",
     "hold_action": "Handling ved langt tryk",
+    "title_tap_action": "Handling ved tryk (navn og status)",
     "header": "Overskrift (navn / ikon / begge)",
     "minimal": "Minimal (kun skive)",
     "big_value": "Stor værdi (mål / aktuel)",

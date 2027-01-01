@@ -1623,6 +1623,7 @@
     "lcd_color": "Barva displeje",
     "tap_action": "Akce při klepnutí",
     "hold_action": "Akce při podržení",
+    "title_tap_action": "Akce při klepnutí (název a stav)",
     "header": "Záhlaví (název / ikona / obojí)",
     "minimal": "Minimální (jen číselník)",
     "big_value": "Large value (target / current)",

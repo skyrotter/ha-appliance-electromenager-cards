@@ -1623,6 +1623,7 @@
     "lcd_color": "Displayfarbe",
     "tap_action": "Tippen-Aktion",
     "hold_action": "Halten-Aktion",
+    "title_tap_action": "Tipp-Aktion (Name und Status)",
     "header": "Kopfzeile (name / icon / both)",
     "minimal": "Minimal (nur Anzeige)",
     "big_value": "Große Anzeige (target / current)",

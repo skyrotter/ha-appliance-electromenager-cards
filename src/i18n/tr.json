@@ -1623,6 +1623,7 @@
     "lcd_color": "Ekran rengi",
     "tap_action": "Dokunma eylemi",
     "hold_action": "Basılı tutma eylemi",
+    "title_tap_action": "Dokunma eylemi (ad ve durum)",
     "header": "Üst başlık (ad / simge / ikisi)",
     "minimal": "Minimal (sadece kadran)",
     "big_value": "Büyük değer (hedef / mevcut)",
