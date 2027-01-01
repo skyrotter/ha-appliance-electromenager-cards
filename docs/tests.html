@@ -1633,15 +1633,29 @@ c=card('garland',{entity:'light.g'},[mk('light.g','off')]); ok('garland off',has
  document.querySelectorAll('appliance-smoke-detector-card').forEach((e)=>e.remove());
 }
 // boîte aux lettres BOKS (box_model: boks) : photo, porte, bouton d'ouverture, dernière ouverture, pile faible
-{const cls=(c)=>c.sr.querySelector('ha-card').className, bd=(c)=>c.sr.getElementById('mbbadge').textContent, ago=(m)=>new Date(Date.now()-m*60000).toISOString();
+{const cls=(c)=>c.sr.querySelector('ha-card').className, bd=(c)=>c.sr.getElementById('mbbadge').textContent;
  let c=card('mailbox',{box_model:'boks',entity_door:'binary_sensor.d',entity_open:'button.o'},[mk('binary_sensor.d','off'),mk('button.o','unknown')]);
  ok('boks: photo, closed without mail sensor',/^shut/.test(cls(c))&&bd(c)==='Fermée'&&!!c.sr.querySelector('.bk-door image')&&!c.sr.querySelector('.mb-door'),cls(c)+' '+bd(c));
  ok('boks: open button enabled while the button was never pressed',!c.sr.getElementById('mbopen').disabled&&!c.sr.getElementById('mbopen').classList.contains('hide')&&c.sr.getElementById('mbcollect').classList.contains('hide'));
  c.sr.getElementById('mbopen').click(); ok('boks: open button presses',JSON.stringify(c.h.calls[0])==='["button","press",{"entity_id":"button.o"}]',JSON.stringify(c.h.calls));
  c=card('mailbox',{box_model:'boks',entity_door:'binary_sensor.d'},[mk('binary_sensor.d','on')]);
  ok('boks: door open swings the photo door',/opened/.test(cls(c))&&bd(c)==='Porte ouverte'&&getComputedStyle(c.sr.querySelector('.bk-door')).transform!=='none',cls(c));
- c=card('mailbox',{box_model:'boks',entity_door:'binary_sensor.d',entity_last_open:['sensor.v','sensor.c']},[mk('binary_sensor.d','off'),mk('sensor.v','2026-01-01T08:00:00Z'),mk('sensor.c',ago(5))]);
- ok('boks: last opening = most recent timestamp',/^\d{2}:\d{2}$/.test(c.sr.querySelector('.tile[data-k="last_open"] .v').firstChild.textContent)&&!c.sr.querySelector('.tile[data-k="last_open"]').classList.contains('hide'));
+ // Fix the local calendar clock for this synchronous fixture; restore it even on failure.
+ // Before midnight + after midnight in the same timezone must be distinguished.
+ {const RealDate=Date, fixed=new RealDate(2027,0,1,0,2), older=new RealDate(2026,11,31,22,0),
+   yesterday=new RealDate(2026,11,31,23,57), today=new RealDate(2027,0,1,0,1);
+  try {
+   window.Date=class extends RealDate {constructor(...args){super(...(args.length?args:[fixed.getTime()]));}static now(){return fixed.getTime();}};
+   const mail=(a,b)=>card('mailbox',{box_model:'boks',entity_door:'binary_sensor.d',entity_last_open:['sensor.v','sensor.c']},[mk('binary_sensor.d','off'),mk('sensor.v',a.toISOString()),mk('sensor.c',b.toISOString())]),
+     value=card=>card.sr.querySelector('.tile[data-k="last_open"] .v').firstChild.textContent,
+     visible=card=>!card.sr.querySelector('.tile[data-k="last_open"]').classList.contains('hide');
+   c=mail(older,today);
+   ok('boks: last opening = most recent timestamp',c.el._compute().lastOpen===today.getTime()&&value(c)==='00:01'&&visible(c),value(c));
+   c=mail(yesterday,older);
+   const expected=yesterday.toLocaleDateString('fr',{day:'numeric',month:'short'})+' 23:57';
+   ok('boks: last opening on previous day includes the date',c.el._compute().lastOpen===yesterday.getTime()&&value(c)===expected&&visible(c),value(c));
+  } finally {window.Date=RealDate;}
+ }
  c=card('mailbox',{box_model:'boks',entity_door:'binary_sensor.d',entity_battery:'sensor.b',entity_battery_low:'binary_sensor.bl'},[mk('binary_sensor.d','off'),mk('sensor.b',60),mk('binary_sensor.bl','on')]);
  ok('boks: battery low',/batlow/.test(cls(c))&&c.sr.querySelector('.tile[data-k="battery"]').classList.contains('bad'),cls(c));
  c=card('mailbox',{box_model:'boks',entity_door:'binary_sensor.d',entity_parcel:'binary_sensor.p'},[mk('binary_sensor.d','off'),mk('binary_sensor.p','on')]);
