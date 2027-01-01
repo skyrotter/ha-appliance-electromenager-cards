@@ -7546,9 +7546,11 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  }
  for(const width of [360,240]){
   const id='binary_sensor.wave_door',bat='sensor.wave_battery',lux='sensor.wave_lux',ti='sensor.wave_angle',cfg={model:'shelly_wave_door_window',entity:id,entity_battery:bat,entity_illuminance:lux,entity_tilt:ti},label='Wave Door/Window '+width;
-  const c=card('door-sensor',cfg,[mk(id,'on'),mk(bat,'81',{device_class:'battery',unit_of_measurement:'%'}),mk(lux,'34',{unit_of_measurement:'lx'}),mk(ti,'29',{unit_of_measurement:'°'})],'en'),q=k=>c.sr.querySelector(k),cr=q('ha-card');c.el.style.width=width+'px';
+  const contact=(age=0)=>({...mk(id,'on'),last_changed:new Date(Date.now()-age).toISOString()});
+  const c=card('door-sensor',cfg,[contact(),mk(bat,'81',{device_class:'battery',unit_of_measurement:'%'}),mk(lux,'34',{unit_of_measurement:'lx'}),mk(ti,'29',{unit_of_measurement:'°'})],'en'),q=k=>c.sr.querySelector(k),cr=q('ha-card');c.el.style.width=width+'px';
   ok(label+' actual front and state',!!q('.wave-door[data-view="front"]')&&cr.classList.contains('open'));
   ok(label+' measured lux/tilt',q('#wdlux').textContent.includes('34')&&q('#wdtilt').textContent.includes('29'));
+  c.el.hass=hassOf([contact(6*60000)],'en');ok(label+' reported open beyond default alert threshold',cr.classList.contains('left_open')&&q('#dsalert').classList.contains('on'));
   c.el.hass=hassOf([mk(id,'off')],'en');ok(label+' closed actual and missing measure neutral',cr.classList.contains('closed')&&!q('#wdlux').textContent&&!q('#wdtilt').textContent);
   c.el.hass=hassOf([mk(id,'unknown')],'en');ok(label+' unknown not closed',cr.classList.contains('unknown')&&!cr.classList.contains('closed'));
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)ok(label+' reduced motion',getComputedStyle(q('.wave-door-overlay')).transitionDuration==='0s');
@@ -7599,7 +7601,9 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  for(const view of ['front','side'])for(const compact of [false,true]){
    const cfg={model:'shelly_door_window_1',view,compact,entity:'binary_sensor.actual'},c=card('door-sensor',cfg,[mk('binary_sensor.actual','off',{device_class:'door'})],'en'),q=s=>c.sr.querySelector(s);
    ok('DW1 true front/angle '+view+compact,q('.shelly-art').dataset.view===view&&q('ha-card').classList.contains('closed'));
-   c.el.hass=hassOf([mk('binary_sensor.actual','on',{device_class:'door'})],'en');ok('DW1 actual open',q('ha-card').classList.contains('open'));
+   const contact=(age=0)=>({...mk('binary_sensor.actual','on',{device_class:'door'}),last_changed:new Date(Date.now()-age).toISOString()});
+   c.el.hass=hassOf([contact()],'en');ok('DW1 actual open',q('ha-card').classList.contains('open'));
+   c.el.hass=hassOf([contact(6*60000)],'en');ok('DW1 actual open beyond default alert threshold',q('ha-card').classList.contains('left_open')&&q('#dsalert').classList.contains('on'));
    c.el.hass=hassOf([mk('binary_sensor.actual','unknown',{device_class:'door'})],'en');ok('DW1 unknown neutral',q('ha-card').classList.contains('unknown'));c.el.remove();
    const sc={model:'shelly_smoke_gen1',view,compact,entity_smoke:'binary_sensor.smoke',entity_test_button:'button.test',entity_silence:'switch.silence',entity_valve:'switch.valve',tap_action:{action:'toggle'}},states=v=>[mk('binary_sensor.smoke',v,{device_class:'smoke'}),mk('button.test','unknown'),mk('switch.silence','on'),mk('switch.valve','on')],a=card('smoke-detector',sc,states('off'),'en'),z=s=>a.sr.querySelector(s);
    ok('SHSM01 exact art '+view+compact,z('.shelly-alarm-art').dataset.view===view&&a.el._c.detector==='smoke'&&z('ha-card').classList.contains('ok'));
