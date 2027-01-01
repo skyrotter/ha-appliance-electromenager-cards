@@ -3921,6 +3921,7 @@
     "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
+    "unknown": "Bilinmiyor",
     "name": "Zigbee koordinatör",
     "online": "Çevrimiçi",
     "offline": "Çevrimdışı",
@@ -5342,6 +5343,9 @@
     "f_auto_entities": "Cihazın diğer sensörlerini bul"
   },
   "gateway": {
+    "view": "Görünüm",
+    "v_front": "Önden",
+    "v_side": "Yandan",
     "name": "Akıllı ev ağ geçidi",
     "online": "Çevrimiçi",
     "offline": "Çevrimdışı",

@@ -3889,6 +3889,9 @@
     "f_auto_entities": "Trova gli altri sensori del dispositivo"
   },
   "gateway": {
+    "view": "Vista",
+    "v_front": "Fronte",
+    "v_side": "Lato",
     "name": "Gateway domotico",
     "online": "Online",
     "offline": "Offline",
@@ -4776,6 +4779,7 @@
     "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
+    "unknown": "Sconosciuto",
     "name": "Coordinatore Zigbee",
     "online": "Online",
     "offline": "Offline",

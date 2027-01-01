@@ -3703,6 +3703,9 @@
     "f_auto_entities": "Az eszköz többi érzékelőjének keresése"
   },
   "gateway": {
+    "view": "Nézet",
+    "v_front": "Elölről",
+    "v_side": "Oldalról",
     "name": "Okosotthon-átjáró",
     "online": "Online",
     "offline": "Offline",
@@ -4611,6 +4614,7 @@
     "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
+    "unknown": "Ismeretlen",
     "name": "Zigbee koordinátor",
     "online": "Online",
     "offline": "Offline",

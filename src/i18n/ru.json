@@ -3847,6 +3847,7 @@
     "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
+    "unknown": "Неизвестно",
     "name": "Координатор Zigbee",
     "online": "В сети",
     "offline": "Не в сети",
@@ -4686,6 +4687,9 @@
     "f_auto_entities": "Искать остальные датчики устройства"
   },
   "gateway": {
+    "view": "Вид",
+    "v_front": "Спереди",
+    "v_side": "Сбоку",
     "name": "Шлюз умного дома",
     "online": "В сети",
     "offline": "Не в сети",

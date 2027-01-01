@@ -3546,6 +3546,9 @@
     "f_auto_entities": "Găsește ceilalți senzori ai dispozitivului"
   },
   "gateway": {
+    "view": "Vedere",
+    "v_front": "Față",
+    "v_side": "Lateral",
     "name": "Gateway casă inteligentă",
     "online": "Online",
     "offline": "Offline",
@@ -4722,6 +4725,7 @@
     "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
+    "unknown": "Necunoscut",
     "name": "Coordonator Zigbee",
     "online": "Conectat",
     "offline": "Deconectat",

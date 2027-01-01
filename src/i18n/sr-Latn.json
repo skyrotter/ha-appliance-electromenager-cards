@@ -3921,6 +3921,7 @@
     "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
+    "unknown": "Nepoznato",
     "name": "Zigbee koordinator",
     "online": "Na mreži",
     "offline": "Van mreže",
@@ -5342,6 +5343,9 @@
     "f_auto_entities": "Pronađi ostale senzore uređaja"
   },
   "gateway": {
+    "view": "Pogled",
+    "v_front": "Spreda",
+    "v_side": "Sa strane",
     "name": "Gejtvej za kućnu automatizaciju",
     "online": "Na mreži",
     "offline": "Van mreže",

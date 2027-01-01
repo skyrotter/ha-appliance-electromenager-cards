@@ -3863,6 +3863,9 @@
     "f_auto_entities": "Find enhedens andre sensorer"
   },
   "gateway": {
+    "view": "Visning",
+    "v_front": "Forfra",
+    "v_side": "Fra siden",
     "name": "Smart home-gateway",
     "online": "Online",
     "offline": "Offline",
@@ -4611,6 +4614,7 @@
     "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
+    "unknown": "Ukendt",
     "name": "Zigbee-koordinator",
     "online": "Online",
     "offline": "Offline",

@@ -3523,6 +3523,9 @@
     "f_auto_entities": "Znajdź pozostałe czujniki urządzenia"
   },
   "gateway": {
+    "view": "Widok",
+    "v_front": "Przód",
+    "v_side": "Bok",
     "name": "Bramka inteligentnego domu",
     "online": "Online",
     "offline": "Offline",
@@ -4611,6 +4614,7 @@
     "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
+    "unknown": "Nieznany",
     "name": "Koordynator Zigbee",
     "online": "Online",
     "offline": "Offline",

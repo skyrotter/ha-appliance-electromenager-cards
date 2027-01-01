@@ -3716,6 +3716,9 @@
     "f_auto_entities": "Finn enhetens andre sensorer"
   },
   "gateway": {
+    "view": "Visning",
+    "v_front": "Forfra",
+    "v_side": "Fra siden",
     "name": "Smarthus-gateway",
     "online": "Tilkoblet",
     "offline": "Frakoblet",
@@ -4722,6 +4725,7 @@
     "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
+    "unknown": "Ukjent",
     "name": "Zigbee-koordinator",
     "online": "Online",
     "offline": "Offline",

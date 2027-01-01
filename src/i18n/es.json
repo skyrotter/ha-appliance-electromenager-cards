@@ -3921,6 +3921,7 @@
     "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
+    "unknown": "Desconocido",
     "name": "Coordinador Zigbee",
     "online": "En línea",
     "offline": "Desconectado",
@@ -5170,6 +5171,9 @@
     "f_auto_entities": "Buscar los demás sensores del dispositivo"
   },
   "gateway": {
+    "view": "Vista",
+    "v_front": "Frente",
+    "v_side": "Lateral",
     "name": "Pasarela domótica",
     "online": "En línea",
     "offline": "Sin conexión",

@@ -3921,6 +3921,7 @@
     "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
+    "unknown": "Unknown",
     "name": "Zigbee coordinator",
     "online": "Online",
     "offline": "Offline",
@@ -5342,6 +5343,9 @@
     "f_auto_entities": "Find the other sensors of the device"
   },
   "gateway": {
+    "view": "View",
+    "v_front": "Front",
+    "v_side": "Side",
     "name": "Home automation gateway",
     "online": "Online",
     "offline": "Offline",
