@@ -9,6 +9,7 @@
  * en option pluie (entity_rain), éclairage LED (entity_light) et vent (entity_wind).
  * Capteurs externes (volet sans retour d'état) : entity_state (contact on/off ou cover) et entity_position (0-100) remplacent l'état de la cover.
  * Volet roulant : entity_window (contact ou groupe) anime une fenêtre ou une porte derrière le tablier (window_model, #1159).
+ * same_height: true garde la hauteur de dessin d'une porte pour tous les modèles, afin d'aligner une rangée de cartes.
  * Fenêtre : entity_tilt (angle, contact ou état texte) ou l'état « tilted » d'un capteur bascule un vantail (oscillo-battant, #1209).
  * Fenêtre de toit (Velux) : l'ouvrant pivote sur son axe, volet roulant extérieur en option (entity_blind), pluie.
  */
@@ -236,7 +237,7 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
           <line x1="${X0}" x2="${X1}" y1="${y + 6.5}" y2="${y + 6.5}" stroke="#00000055" stroke-width=".8"/>`;
         for (let x = X0 + 6; x < X1 - 4; x += 9) sl += `<rect class="slit" x="${x}" y="${y + 5.6}" width="4" height=".9"/>`;
       }
-      return `<rect x="14" y="14" width="172" height="${Y1}" rx="4" fill="#3a3f47"/>${outside(X0, Y0, X1, Y1, 'shwr')}
+      return `<rect x="14" y="14" width="172" height="${c.same_height === true ? 168 : Y1}" rx="4" fill="#3a3f47"/>${outside(X0, Y0, X1, Y1, 'shwr')}
         ${M ? '<g clip-path="url(#shwr)"><g class="rs-win"></g></g>' : `<line x1="100" y1="${Y0}" x2="100" y2="${Y1}" stroke="#e9edf1" stroke-width="3"/>`}
         <g clip-path="url(#shwr)"><g class="tab mv"${M ? ` style="--tab-k:${-(H + 2) / 100}px"` : ''}>${sl}${ARROW(100, Y1 - 12)}</g></g>
         <rect x="${X0}" y="${Y0}" width="${W}" height="${H}" fill="none" stroke="#e9edf1" stroke-width="3"/>
@@ -736,7 +737,7 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
       const control = somfyKinds.includes(this.kind) ? somfyControl(this._c.model) : '';
       this._rs = this.kind === 'roller_shutter' ? rsModel(this._c) : null; this._winA = null;
-      const vh = this._rs && this._rs.door ? 194 : 172; // porte : dessin plus haut
+      const vh = (this._rs && this._rs.door) || (this.kind === 'roller_shutter' && this._c.same_height === true) ? 194 : 172; // porte, ou same_height : dessin plus haut (le mur descend, la fenêtre garde sa taille)
       const swing = this.kind === 'swing_shutter', pergola = this.kind === 'pergola', roof = this.kind === 'roof_window', win = this.kind === 'window', awning = this.kind === 'awning' || this.kind === 'double_awning', dbl = this.kind === 'double_awning', curtain = this.kind === 'sliding_curtain';
       root.innerHTML = `<style>${CSS}</style><ha-card>
         <div class="head"><div class="title" id="shtitle"></div><div class="badge" id="shbadge"></div></div>
@@ -1152,7 +1153,8 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
         ...(this.kind === 'window' ? [ent('entity_tilt', ['sensor', 'binary_sensor']),
           ...(this._c.entity_tilt ? [{ name: 'tilt_threshold', selector: { number: { min: 0, max: 90, step: .5, mode: 'box', unit_of_measurement: '°' } } }] : []), ent('entity_rain')] : []),
         ...(this.kind === 'roller_shutter' ? [ent('entity_window', 'binary_sensor'),
-          ...(this._c.entity_window ? [{ name: 'window_model', selector: { select: { mode: 'dropdown', options: ['window', 'double_window', 'service_door', 'sliding_door'].map((value) => ({ value, label: tr[`wm_${value}`] })) } } }] : [])] : []),
+          ...(this._c.entity_window ? [{ name: 'window_model', selector: { select: { mode: 'dropdown', options: ['window', 'double_window', 'service_door', 'sliding_door'].map((value) => ({ value, label: tr[`wm_${value}`] })) } } }] : []),
+          bool('same_height', false)] : []),
         { type: 'grid', name: '', schema: [
           { name: 'color', selector: { text: {} } },
           { name: 'travel_time', selector: { number: { min: 0, max: 120, step: 1, mode: 'box', unit_of_measurement: 's' } } },

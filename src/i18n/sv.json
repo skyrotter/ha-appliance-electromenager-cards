@@ -2159,6 +2159,7 @@
     "finish_steel": "Satinerat rostfritt stål",
     "finish_bronze": "Mörk brons",
     "window_model": "Fönster- eller dörrmodell",
+    "same_height": "Samma ritningshöjd som ett kort med dörr",
     "power_toggle": "En enda av/på-knapp",
     "show_power_buttons": "Visa av/på-knapparna"
   },

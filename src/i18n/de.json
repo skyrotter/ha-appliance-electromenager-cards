@@ -2159,6 +2159,7 @@
     "finish_steel": "Edelstahl satiniert",
     "finish_bronze": "Dunkle Bronze",
     "window_model": "Fenster- oder Türmodell",
+    "same_height": "Gleiche Zeichnungshöhe wie eine Karte mit Tür",
     "power_toggle": "Eine einzige Ein/Aus-Taste",
     "show_power_buttons": "Ein/Aus-Tasten anzeigen"
   },
