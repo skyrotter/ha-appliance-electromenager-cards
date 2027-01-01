@@ -171,7 +171,16 @@ const deviceFill = (rules, cfg, hass) => {
   }
   return { cfg: out, reg, dev: hass.devices, miss: all.concat(kids).map((e) => e.entity_id).filter((i) => !S[i]) };
 };
-const deviceRules = (kind) => {
+const deviceRules = (kind,c) => {
+  if(kind==="printer"&&brotherOfficeModel(c)){
+    const model=brotherOfficeModel(c),words=model.colour?["black","cyan","magenta","yellow"]:["black"];
+    return {
+      entity:"brother.sensor:printer_status;ipp.sensor:printer|printer_state|state;sensor:printer_status|printer_state",
+      status_message:"brother.sensor:status",
+      counter:"brother.sensor:page_counter;ipp.sensor:pages_completed;sensor:page_counter|total_pages|pages_completed",
+      ...Object.fromEntries(words.map(k=>["ink_"+k,"brother.sensor:"+k+"_toner_remaining;ipp.sensor:"+k+"_toner|"+k+"_toner_remaining|"+k+"_level;sensor:"+k+"_toner_remaining|toner_"+k+"!drum|low|empty"]))
+    };
+  }
   const own = DV_KINDS[kind] || {};
   return { ...Object.fromEntries(DEF[kind].fields.filter((f) => DV_COMMON[f]).map((f) => [f, DV_COMMON[f]])), ...own };
 };

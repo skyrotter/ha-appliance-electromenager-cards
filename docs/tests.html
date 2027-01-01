@@ -6783,6 +6783,23 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// Verified Brother office exact network monitor front ranges.
+{
+ const models=['brother_hll2400dw_svg','brother_hll2865dw_svg','brother_dcpl2620dw_svg','brother_dcpl2627dw_svg','brother_dcpl2660dw_svg','brother_mfcl2860dw_svg','brother_dcpl3560cdw_svg','brother_mfcl3760cdw_svg'];
+ for(const model of models)for(const layout of ['normal','split'])for(const [raw,expected,animated] of [['idle','standby',false],['printing','printing',true],['scanning','scanning',true],['warmup','running',false],['other','unavailable',false],['stopped','failed',false],['unknown','unavailable',false],['unavailable','unavailable',false],['offline','unavailable',false]]) {
+  const cfg={model,layout,entity:'sensor.job',power:'sensor.power',counter:'sensor.pages',ink_black:'sensor.black',ink_cyan:'sensor.cyan',ink_magenta:'sensor.magenta',ink_yellow:'sensor.yellow',switch:'switch.power'};
+  const c=card('printer',cfg,[mk('sensor.job',raw),mk('sensor.power',240,W),mk('sensor.pages',1234),mk('sensor.black','42',{unit_of_measurement:'%'}),mk('sensor.cyan','7',{unit_of_measurement:'%'}),mk('sensor.magenta','105',{unit_of_measurement:'%'}),mk('sensor.yellow','unknown',{unit_of_measurement:'%'}),mk('switch.power','on')],'en');
+  const g=c.sr.querySelector('[data-model][data-view]'),d=g?.querySelector('.bro-office-cue'),rows=Array.from(c.sr.querySelectorAll('.ink-row')),color=/3560|3760/.test(model),k=model+' '+layout+' '+raw;
+  ok(k+' exact front reported state',g?.dataset.view==='front'&&has(c,'st-'+expected));
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  ok(k+' symbolic cue movement only',d&&((getComputedStyle(d).animationName!=='none')===(animated&&!reduced)));
+  ok(k+' measured toner and exact channel count',rows.length===(color?4:1)&&rows[0]?.textContent.includes('42')&&(!color||rows[2]?.textContent.includes('—')&&rows[3]?.textContent.includes('—')));
+  ok(k+' only explicitly offline, no power inference',raw!=='offline'||/Offline/i.test(c.txt()));
+  ok(k+' no fabricated paper or unsafe service',!g?.querySelector('.pr-sheet,.pr-led')&&!c.sr.querySelector('#actions button')&&!c.h.calls.length);
+  ok(k+' real page counter',c.sr.textContent.includes('1,234')||c.sr.textContent.includes('1234'));
+  c.el.remove();
+ }
+}
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;
