@@ -131,6 +131,8 @@
     "f_max_temperature_wine": "Тривога вище (°C)",
     "f_radiator_style": "Модель радіатора",
     "f_view": "Вигляд (спереду або збоку)",
+    "f_view_front": "Спереду",
+    "f_view_side": "Збоку",
     "f_fridge_style": "Розташування камер холодильника",
     "f_fridge_finish": "Оздоблення холодильника",
     "zone_top": "Верхня зона",

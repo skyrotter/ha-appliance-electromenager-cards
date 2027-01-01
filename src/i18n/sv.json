@@ -131,6 +131,8 @@
     "f_max_temperature_wine": "Larma över (°C)",
     "f_radiator_style": "Elementmodell",
     "f_view": "Vy (framifrån eller från sidan)",
+    "f_view_front": "Framifrån",
+    "f_view_side": "Från sidan",
     "f_fridge_style": "Kylskåpets layout",
     "f_fridge_finish": "Kylskåpets finish",
     "zone_top": "Övre zon",

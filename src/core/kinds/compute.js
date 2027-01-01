@@ -478,6 +478,16 @@ ApplianceCardBase.prototype._compute = function () {
     const maxP = c.max_power ?? 250;
     m.amp = m.vol != null ? m.vol : (watts !== null ? Math.max(.25, Math.min(1, watts / maxP)) : .6);
   } else if (kind === "smart_speaker") {
+    if (homeSpk(c)) {
+      const mp = main && domainOf(c.entity) === "media_player", raw = mp ? String(main.state).toLowerCase() : "unavailable", a = mp ? main.attributes || {} : {};
+      const scene = sw?.state === "off" ? "off" : ["on","idle","playing","paused","buffering","off","standby"].includes(raw) ? raw : "unavailable";
+      m.homeSpkScene=scene;
+      m.status=["on","idle","buffering"].includes(scene) ? "powered" : scene;
+      m.muted=a.is_volume_muted===true && !["off","standby","unavailable"].includes(scene);
+      m.vol=sourcedAudioLive(main,hass,c) && sourcedAudioVol(a)?a.volume_level:null;
+      m.app=sourcedAudioLive(main,hass,c) && typeof a.source==="string" && a.source.trim()?a.source:null;
+      m.track=sourcedAudioLive(main,hass,c)?[a.media_artist,a.media_title].filter(v=>typeof v==="string"&&v.trim()).join(" · ")||null:null;
+    } else {
     // media_player : lecture / pause / inactif / veille / éteint, sourdine ; sans media_player, la prise (puissance) fait foi
     const isMp = main && domainOf(c.entity) === "media_player", ms = isMp ? String(main.state).toLowerCase() : "";
     const a = isMp ? (main.attributes || {}) : {};
@@ -488,10 +498,21 @@ ApplianceCardBase.prototype._compute = function () {
     if (sw && String(sw.state).toLowerCase() === "off") m.status = "off";
     m.muted = !!a.is_volume_muted;
     if (m.status === "playing" && m.muted) m.status = "muted";
+    if (spkSonosRange(c)) {
+      // A mapped player (or the bonded room for Sub 4) is the only playback evidence.
+      if (isMp) m.status = BAD.includes(ms) ? "unavailable" : ({playing:"playing",paused:"paused",buffering:"buffering",idle:"idle",on:"idle",standby:"standby",off:"off"}[ms] || "unavailable");
+      else if ((c.entity && domainOf(c.entity) === "media_player") || (!main && watts === null && !sw)) m.status = "unavailable";
+      else if (m.status === "playing" || m.status === "muted") m.status = "idle";
+      if (sw && String(sw.state).toLowerCase() === "off") m.status = "off";
+      if (m.status === "playing" && m.muted) m.status = "muted";
+      const charge = spkSonosPortable(c) && S(c.battery_charging);
+      m.avCharging = !!charge && isOn(charge);
+    }
     m.vol = a.volume_level != null && Number.isFinite(Number(a.volume_level)) ? Number(a.volume_level) : null;
     m.app = a.app_name || a.source || null;
     m.track = [a.media_artist, a.media_title].filter(Boolean).join(" · ") || null;
     m.amp = m.vol != null ? m.vol : 0.5;
+    }
   } else if (kind === "tv") {
     const dom = main ? domainOf(c.entity) : null, ms = main ? String(main.state).toLowerCase() : "";
     if (dom === "media_player" && !BAD.includes(ms)) {

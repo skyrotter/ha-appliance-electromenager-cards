@@ -131,6 +131,8 @@
     "f_max_temperature_wine": "Alarm boven (°C)",
     "f_radiator_style": "Radiatormodel",
     "f_view": "Weergave (voor- of zijaanzicht)",
+    "f_view_front": "Voorkant",
+    "f_view_side": "Zijkant",
     "f_fridge_style": "Type koelkast",
     "f_fridge_finish": "Afwerking van de koelkast",
     "zone_top": "Bovenste zone",

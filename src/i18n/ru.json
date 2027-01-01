@@ -131,6 +131,8 @@
     "f_max_temperature_wine": "Оповещать выше (°C)",
     "f_radiator_style": "Модель радиатора",
     "f_view": "Вид (спереди или сбоку)",
+    "f_view_front": "Спереди",
+    "f_view_side": "Сбоку",
     "f_fridge_style": "Компоновка холодильника",
     "f_fridge_finish": "Отделка холодильника",
     "zone_top": "Верхняя зона",

@@ -128,3 +128,34 @@
 /* narrow card: the state always has its own line, so that a longer one does not push the drawing down */
 @container (max-width: 320px) { .uf.k-smart_speaker .info .status { flex: 0 0 100% !important; max-width: none !important; } }
 @media (prefers-reduced-motion: reduce) { .spk-unifi * { animation: none !important; } }
+
+/* Sonos range: separate illustrative playback indicators; no hardware LED telemetry. */
+.av-sp-paused,.av-sp-buffer,.av-sp-muted{opacity:0;transition:opacity .2s}
+.k-smart_speaker.st-paused .sculpted-sonos .av-sp-paused,.k-smart_speaker.st-muted .sculpted-sonos .av-sp-muted,.k-smart_speaker.st-buffering .sculpted-sonos .av-sp-buffer{opacity:1}
+.k-smart_speaker.st-buffering .sculpted-sonos .av-sp-buffer{transform-box:fill-box;transform-origin:center;animation:av-sp-load .9s linear infinite}
+.k-smart_speaker.st-unavailable .sculpted-sonos{filter:grayscale(1);opacity:.65}
+@keyframes av-sp-load{to{transform:rotate(360deg)}}
+
+@media(prefers-reduced-motion:reduce){
+  .sculpted-sonos *{animation:none!important;transition:none!important}
+}
+
+/* Keep the physical grille fixed. The rings indicate reported playback only. */
+.k-smart_speaker .sculpted-sonos { --sp-wave:#468eac; }
+.k-smart_speaker .sculpted-sonos .sp-waves ellipse { stroke-width:.84; }
+.wrap.k-smart_speaker:not(.layout-split) .illus:has(.sculpted-sonos) {
+  width:min(54cqi, calc(154px * var(--illus-scale,1)));aspect-ratio:1;overflow:hidden;
+}
+
+.wrap.k-smart_speaker:not(.layout-split) .illus:has(.sonos-wide) {
+  width:min(62cqi,calc(224px * var(--illus-scale,1)));aspect-ratio:1.82;
+}
+.wrap.k-smart_speaker:not(.layout-split) .illus:has(.sonos-wide) svg { transform:scale(2.06); }
+/* UI-only playback glyphs, never physical LED/driver telemetry. */
+.home-spk-playing,.home-spk-paused,.home-spk-buffer { opacity:0; }
+.home-spk-scene-playing .home-spk-playing,.home-spk-scene-paused .home-spk-paused,.home-spk-scene-buffering .home-spk-buffer { opacity:1; }
+.home-spk-scene-playing .home-spk-wave { animation:home-spk-wave 1.4s ease-in-out infinite alternate; }
+.home-spk-scene-buffering .home-spk-buffer { transform-box:fill-box;transform-origin:center;animation:home-spk-buffer 1.2s linear infinite; }
+.home-spk-muted .home-spk-playing,.home-spk-muted .home-spk-paused { stroke:#f5ad7d; }
+@keyframes home-spk-wave { from {opacity:.25} to {opacity:1} }
+@keyframes home-spk-buffer { to {transform:rotate(360deg)} }

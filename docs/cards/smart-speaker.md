@@ -2,7 +2,7 @@
 
 ![Smart speaker cards](../smart-speaker.png)
 
-`custom:appliance-smart-speaker-card`: a smart speaker drawn from a **real product photo**, picked with `model` in the visual editor. 45 models:
+`custom:appliance-smart-speaker-card`: a smart speaker drawn from a **real product photo or native device drawing**, picked with `model` in the visual editor. 56 models:
 
 | Brand | `model` |
 |---|---|
@@ -10,7 +10,7 @@
 | Amazon Fire TV | `fire_tv_cube` (Fire TV Cube, 3rd gen, fabric front, drawn), `fire_tv_cube_2` (2nd gen, glossy black, drawn) |
 | Google Nest | `nest_mini`, `nest_audio`, `nest_hub` (7"), `nest_hub_2` (2nd gen), `nest_hub_max` |
 | IKEA SYMFONISK | `symfonisk_frame` (picture frame speaker: a reflection sweeps the panel), `symfonisk_lamp` (table lamp: the shade glows warm; with the optional `light` option, the lit tube follows your lamp's `light` entity: on / off and brightness), `symfonisk_bookshelf` (bookshelf speaker: indicator and bass pump) |
-| Sonos | `sonos_play_1`, `sonos_play_3`, `sonos_play_5`, `sonos_one`, `sonos_one_sl`, `sonos_era_100`, `sonos_era_300`, `sonos_five`, `sonos_roam`, `sonos_beam` (Beam / Arc), `sonos_sub_mini`, `sonos_sub` |
+| Sonos | `sonos_play_1`, `sonos_play_3`, `sonos_play_5`, `sonos_one`, `sonos_one_sl`, `sonos_era_100`, `sonos_era_300`, `sonos_five`, `sonos_roam`, `sonos_beam` (Beam / Arc), `sonos_sub_mini`, `sonos_sub`; 11 exact [Sonos models and finishes](#sonos-range) below |
 | Devialet | `devialet_phantom` (1st gen), `devialet_phantom_reactor`, `devialet_phantom_i`, `devialet_phantom_ii`, `devialet_phantom_ultimate`: `finish` `white` (default) or `black` |
 | Samsung | `samsung_hw_q800c` (HW-Q800C soundbar with its wireless subwoofer, photo), `samsung_hw_q800c_svg` (same, drawing): the subwoofer pumps with the bass, the front speakers pulse, the small display shows an equaliser and waves rise towards the ceiling (Atmos) |
 | Google | `nest_mini`: `finish` `chalk` (default), `charcoal`, `coral` or `sky` |
@@ -54,6 +54,58 @@ energy: sensor.speaker_plug_energy   # optional
 | `threshold` / `standby_threshold` | Plug only: playing / idle above these powers (W). |
 | `show_power` / `show_energy` / `show_cost` / `show_toggle` | Checkboxes in the visual editor (on by default; unchecked on newly created smart speaker cards). |
 
+### Sonos range
+
+The [official Home Assistant Sonos integration](https://www.home-assistant.io/integrations/sonos/) exposes room `media_player` entities. These native SVG models are selected explicitly; the older photo selectors (`sonos_beam`, `sonos_roam`, `sonos_sub`) and default model guessing remain unchanged. Choose the actual model and finish in the editor:
+
+| Sonos model | `model` | Verified `finish` values | Manufacturer reference |
+|---|---|---|---|
+| Arc | `sonos_arc` | `black`, `white` | [Arc](https://www.sonos.com/en-gb/shop/arc) |
+| Arc Ultra | `sonos_arc_ultra` | `black`, `white` | [Arc Ultra](https://www.sonos.com/en-gb/shop/arc-ultra) |
+| Beam (Gen 1) | `sonos_beam_gen1` | `black`, `white` | [Original Sonos launch](https://newsroom.sonos.com/254742-meet-sonos-beam-the-world-s-most-versatile-smart-speaker-for-both-tv-and-music/), [Gen 1 photos](https://www.sonos.com/en-nz/shop/beam-b-stock) |
+| Beam (Gen 2) | `sonos_beam_gen2` | `black`, `white` | [Beam](https://www.sonos.com/en-gb/shop/beam), [Gen 2 factsheet](https://assets.sonos.com/media-kits/hardware/beam-gen2/beam-gen2factsheet.pdf) |
+| Ray | `sonos_ray` | `black`, `white` | [Ray](https://www.sonos.com/en-gb/shop/ray) |
+| Move | `sonos_move` | `black`, `white` (Lunar White) | [Move](https://support.sonos.com/en-gb/products/move), [Lunar White design](https://www.sonos.com/en/blog/move-lunar-white) |
+| Move 2 | `sonos_move_2` | `black`, `white`, `olive` | [Move 2](https://www.sonos.com/en-gb/shop/move-2) |
+| Roam 2 | `sonos_roam_2` | `black`, `white`, `olive`, `sunset`, `wave` | [Roam 2](https://www.sonos.com/en-gb/shop/roam-2) |
+| Sub 4 | `sonos_sub_4` | `black`, `white` | [Sub 4](https://www.sonos.com/en-gb/shop/sub-4) |
+| Amp | `sonos_amp` | `black` | [Amp](https://www.sonos.com/en-gb/shop/amp) |
+| Port | `sonos_port` | `black` | [Port](https://www.sonos.com/en-gb/shop/port) |
+
+All 24 model/finish pairs are based on the manufacturer's device reference images, dimensions and materials. Choose `view: front` for the straight-on front grille/control face; `view: side` or omitted `view` retains the original angled art. Front soundbars and portable speakers do not depict top/rear controls hidden by the viewing angle, Sub 4 shows the central front aperture, Amp shows its actual front controls, and Port shows only the physical neutral status mark. Manufacturer guides: [Amp](https://www.sonos.com/en-us/guides/amp), [Port](https://www.sonos.com/en-us/guides/port) and each product reference above. This setting applies to these exact native Sonos models, not earlier photo selections. The original Beam uses a woven fabric grille (including the lighter grey weave on the white model); Gen 2 has a perforated polycarbonate grille. Colours are illustrative, not colour-calibrated. No reference photos are embedded in these drawings.
+
+The enclosure stays fixed. Animated waves represent the mapped player's reported playback, not measured sound, bass, cone movement or a physical status LED. Playing animates; muted, paused, idle, on, standby, off, loading, unavailable and unknown have distinct status labels/cues and no continuous playback animation. Missing playback cannot be inferred from watts. On Sub 4, use the **bonded room's player**: this is not a separate Sub 4 hardware, bass or power-state readout. All controls use the selected player and its advertised features. Portable Move, Move 2 and Roam 2 optionally show explicitly mapped `battery_level` and `battery_charging`; the Sonos integration's external-power status alone does not establish charging. No explicit charging entity means a plain battery icon, and missing battery readings are not invented.
+
+```yaml
+type: custom:appliance-smart-speaker-card
+model: sonos_roam_2
+finish: wave
+view: front
+entity: media_player.roam
+battery_level: sensor.roam_battery      # optional, actual battery percentage
+battery_charging: binary_sensor.roam_charging # optional, only if it reports charging
+```
+
+Demo fixtures simulate Home Assistant media-player state and service calls; no physical Sonos hardware or live HA was used. Device configuration and available features depend on the actual integration, firmware and connection. Demo GIF filenames are provisional until an issue/PR number is assigned. All 24 finishes appear in the four dashboard-size captures below (idle, playing, paused, buffering, muted, off, unknown, unavailable).
+
+![Arc, Arc Ultra and Beam Gen 1](../sonos-range-soundbars-i.gif)
+
+![Beam Gen 2, Ray and Move](../sonos-range-soundbars-ii-move.gif)
+
+![Move 2 and Roam 2](../sonos-range-move2-roam2.gif)
+
+![Roam 2, Sub 4, Amp and Port](../sonos-range-roam2-sub4-amp-port.gif)
+
+Straight-on front view demos (the original angled demos remain above). These actual distribution renders use reported mock media state; they do not claim physical speaker LED or measured acoustic activity. The normal and 296px compact gallery covers all 24 exact model/finish combinations; reduced-motion media preference disables the animated rings.
+
+![Front view: Arc, Arc Ultra and Beam Gen 1](../sonos-front-arc-beam-gen1.gif)
+
+![Front view: Beam Gen 2, Ray and Move](../sonos-front-beam-gen2-ray-move.gif)
+
+![Front view: Move 2 and Roam 2](../sonos-front-move2-roam2.gif)
+
+![Front view: Roam 2, Sub 4, Amp and Port](../sonos-front-roam2-sub4-amp-port.gif)
+
 ### UniFi Play
 
 The PowerAmp and the Audio Port reach Home Assistant through the community integration [ha-unifiplay](https://github.com/willbeeching/ha-unifiplay). Above the device, the round screen of the PowerAmp is drawn larger (the Audio Port has no screen: a plain ring there). The ring is the volume; its middle shows an equaliser when playing, else a symbol for paused, idle, muted, off, unavailable or unknown. The integration reports `off` when the console has lost the device.
@@ -82,3 +134,8 @@ Tiles: volume (%), source app, then power, energy and cost.
 Common options (`energy`, `cost`, `energy_period`, `price_per_kwh`, `display`, `tap_action`, `hold_action`, `labels`…): see [configuration.md](../configuration.md).
 
 Product photos belong to their respective brands (Amazon, Google, Sonos, Devialet, Apple); they are only used to illustrate the device in the card.
+
+
+### Native Denon Home / HEOS and Yamaha MusicCast models
+
+[Exact fronts, finishes and HA evidence](native-smart-speaker-models.md) accompany the existing Sonos options. The soundbar card remains its own category.

@@ -131,6 +131,8 @@
     "f_max_temperature_wine": "Upozorenje iznad (°C)",
     "f_radiator_style": "Model radijatora",
     "f_view": "Prikaz (spreda ili sa strane)",
+    "f_view_front": "Spreda",
+    "f_view_side": "Sa strane",
     "f_fridge_style": "Raspored frižidera",
     "f_fridge_finish": "Završna obrada frižidera",
     "zone_top": "Gornja zona",

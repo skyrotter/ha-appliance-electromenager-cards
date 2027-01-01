@@ -1633,15 +1633,29 @@ c=card('garland',{entity:'light.g'},[mk('light.g','off')]); ok('garland off',has
  document.querySelectorAll('appliance-smoke-detector-card').forEach((e)=>e.remove());
 }
 // boîte aux lettres BOKS (box_model: boks) : photo, porte, bouton d'ouverture, dernière ouverture, pile faible
-{const cls=(c)=>c.sr.querySelector('ha-card').className, bd=(c)=>c.sr.getElementById('mbbadge').textContent, ago=(m)=>new Date(Date.now()-m*60000).toISOString();
+{const cls=(c)=>c.sr.querySelector('ha-card').className, bd=(c)=>c.sr.getElementById('mbbadge').textContent;
  let c=card('mailbox',{box_model:'boks',entity_door:'binary_sensor.d',entity_open:'button.o'},[mk('binary_sensor.d','off'),mk('button.o','unknown')]);
  ok('boks: photo, closed without mail sensor',/^shut/.test(cls(c))&&bd(c)==='Fermée'&&!!c.sr.querySelector('.bk-door image')&&!c.sr.querySelector('.mb-door'),cls(c)+' '+bd(c));
  ok('boks: open button enabled while the button was never pressed',!c.sr.getElementById('mbopen').disabled&&!c.sr.getElementById('mbopen').classList.contains('hide')&&c.sr.getElementById('mbcollect').classList.contains('hide'));
  c.sr.getElementById('mbopen').click(); ok('boks: open button presses',JSON.stringify(c.h.calls[0])==='["button","press",{"entity_id":"button.o"}]',JSON.stringify(c.h.calls));
  c=card('mailbox',{box_model:'boks',entity_door:'binary_sensor.d'},[mk('binary_sensor.d','on')]);
  ok('boks: door open swings the photo door',/opened/.test(cls(c))&&bd(c)==='Porte ouverte'&&getComputedStyle(c.sr.querySelector('.bk-door')).transform!=='none',cls(c));
- c=card('mailbox',{box_model:'boks',entity_door:'binary_sensor.d',entity_last_open:['sensor.v','sensor.c']},[mk('binary_sensor.d','off'),mk('sensor.v','2026-01-01T08:00:00Z'),mk('sensor.c',ago(5))]);
- ok('boks: last opening = most recent timestamp',/^\d{2}:\d{2}$/.test(c.sr.querySelector('.tile[data-k="last_open"] .v').firstChild.textContent)&&!c.sr.querySelector('.tile[data-k="last_open"]').classList.contains('hide'));
+ // Fix the local calendar clock for this synchronous fixture; restore it even on failure.
+ // Before midnight + after midnight in the same timezone must be distinguished.
+ {const RealDate=Date, fixed=new RealDate(2027,0,1,0,2), older=new RealDate(2026,11,31,22,0),
+   yesterday=new RealDate(2026,11,31,23,57), today=new RealDate(2027,0,1,0,1);
+  try {
+   window.Date=class extends RealDate {constructor(...args){super(...(args.length?args:[fixed.getTime()]));}static now(){return fixed.getTime();}};
+   const mail=(a,b)=>card('mailbox',{box_model:'boks',entity_door:'binary_sensor.d',entity_last_open:['sensor.v','sensor.c']},[mk('binary_sensor.d','off'),mk('sensor.v',a.toISOString()),mk('sensor.c',b.toISOString())]),
+     value=card=>card.sr.querySelector('.tile[data-k="last_open"] .v').firstChild.textContent,
+     visible=card=>!card.sr.querySelector('.tile[data-k="last_open"]').classList.contains('hide');
+   c=mail(older,today);
+   ok('boks: last opening = most recent timestamp',c.el._compute().lastOpen===today.getTime()&&value(c)==='00:01'&&visible(c),value(c));
+   c=mail(yesterday,older);
+   const expected=yesterday.toLocaleDateString('fr',{day:'numeric',month:'short'})+' 23:57';
+   ok('boks: last opening on previous day includes the date',c.el._compute().lastOpen===yesterday.getTime()&&value(c)===expected&&visible(c),value(c));
+  } finally {window.Date=RealDate;}
+ }
  c=card('mailbox',{box_model:'boks',entity_door:'binary_sensor.d',entity_battery:'sensor.b',entity_battery_low:'binary_sensor.bl'},[mk('binary_sensor.d','off'),mk('sensor.b',60),mk('binary_sensor.bl','on')]);
  ok('boks: battery low',/batlow/.test(cls(c))&&c.sr.querySelector('.tile[data-k="battery"]').classList.contains('bad'),cls(c));
  c=card('mailbox',{box_model:'boks',entity_door:'binary_sensor.d',entity_parcel:'binary_sensor.p'},[mk('binary_sensor.d','off'),mk('binary_sensor.p','on')]);
@@ -6892,6 +6906,174 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// Sonos range: exact finishes, honest media state, controls, portable battery, unchanged legacy.
+{
+ const SPK={sonos_arc:['black','white'],sonos_arc_ultra:['black','white'],sonos_beam_gen1:['black','white'],sonos_beam_gen2:['black','white'],sonos_ray:['black','white'],sonos_move:['black','white'],sonos_move_2:['black','white','olive'],sonos_roam_2:['black','white','olive','sunset','wave'],sonos_sub_4:['black','white'],sonos_amp:['black'],sonos_port:['black']};
+ const mp=(state,attrs={})=>mk('media_player.a',state,{supported_features:152511,volume_level:.43,...attrs});
+ const qa=(e,s)=>e.sr.querySelector(s), animated=q=>q&&getComputedStyle(q).animationName!=='none'&&getComputedStyle(q).animationPlayState!=='paused';
+ const wave=e=>animated(qa(e,'.sp-waves ellipse'));
+ const render=(model,finish,state,attrs={},cfg={})=>card('smart-speaker',{entity:'media_player.a',model,finish,...cfg},[mp(state,attrs),mk('media_player.b','playing',{volume_level:.12})],'en');
+ for(const [model,finishes] of Object.entries(SPK)){
+   for(const finish of finishes){
+     const e=render(model,finish,'playing');
+     ok(model+' '+finish+' exact artwork',!!qa(e,'.sculpted-sonos.m-'+model+'.f-'+finish+' .sp-photo')&&!qa(e,'.av-sp-dot'));
+     ok(model+' '+finish+' active waves',wave(e));
+     const button=()=>qa(e,'.sp-btn[data-sp="play_pause"]');
+     button()?.click();ok(model+' '+finish+' pause mapped player',e.h.calls.length===1&&e.h.calls[0][1]==='media_pause'&&e.h.calls[0][2].entity_id==='media_player.a');
+     for(const [state,wanted,attrs,command] of [['paused','paused',{},'media_play'],['buffering','buffering',{},'media_pause'],['idle','idle',{},'media_play'],['on','idle',{},'media_play'],['playing','muted',{is_volume_muted:true},'media_pause'],['off','off',{},null],['standby','standby',{},null],['unknown','unavailable',{},null],['unavailable','unavailable',{},null]]){
+       const h=hassOf([mp(state,attrs),mk('media_player.b','playing')],'en');e.el.hass=h;
+       ok(model+' '+finish+' '+state+' remains honest',has(e,'st-'+wanted)&&!wave(e),e.wrap.className);
+       button()?.click();ok(model+' '+finish+' '+state+' mapped control',command?h.calls.length===1&&h.calls[0][1]===command&&h.calls[0][2].entity_id==='media_player.a':h.calls.length===0,JSON.stringify(h.calls));
+       if(state==='unknown')ok(model+' '+finish+' visible unknown',e.wrap.textContent.includes('Unknown'));
+     }
+     const h=hassOf([mp('playing')],'en');e.el.hass=h;
+     ok(model+' '+finish+' recovers',wave(e));
+     qa(e,'.sp-btn[data-sp="vol_up"]')?.click();const rg=qa(e,'.av-vol');
+     if(rg){rg.value='37';rg.dispatchEvent(new Event('input'));rg.dispatchEvent(new Event('change'));}
+     ok(model+' '+finish+' volume buttons and slider target one player',h.calls.length===2&&h.calls.every(x=>x[1]==='volume_set'&&x[2].entity_id==='media_player.a')&&h.calls[0][2].volume_level===.48&&h.calls[1][2].volume_level===.37,JSON.stringify(h.calls));
+     e.el.remove();
+   }
+   const e=render(model,'bad','playing',{}, {animations:false});
+   ok(model+' invalid finish fallback and animations off',!!qa(e,'.sculpted-sonos.f-'+finishes[0])&&!wave(e));e.el.remove();
+ }
+ const dev=document.createElement('appliance-smart-speaker-card');dev.setConfig({device:'speaker-device',entity:'media_player.a',model:'sonos_arc_ultra',finish:'white'});document.getElementById('g').appendChild(dev);
+ const dh=hassOf([mp('playing'),mk('media_player.b','idle')],'en');dh.entities={'media_player.b':{entity_id:'media_player.b',device_id:'speaker-device',platform:'sonos'},'media_player.a':{entity_id:'media_player.a',device_id:'manual-device',platform:'sonos'}};dev.hass=dh;
+ dev.shadowRoot.querySelector('.sp-btn[data-sp="play_pause"]')?.click();ok('Sonos picker keeps explicit player and model/finish override',dev._config.entity==='media_player.a'&&!!dev.shadowRoot.querySelector('.m-sonos_arc_ultra.f-white')&&dh.calls.length===1&&dh.calls[0][2].entity_id==='media_player.a');dev.remove();
+ const drag=render('sonos_arc','black','playing'),range=qa(drag,'.av-vol');range.value='50';range.dispatchEvent(new Event('input'));const lost=hassOf([mp('unavailable')],'en');drag.el.hass=lost;range.dispatchEvent(new Event('change'));ok('Sonos volume change during unavailable transition is suppressed',lost.calls.length===0);drag.el.remove();
+ const limited=render('sonos_arc','black','idle',{supported_features:1});ok('Sonos advertised pause only: no play or volume guess',!qa(limited,'.sp-btn[data-sp="play_pause"]')&&!qa(limited,'.av-vol')&&!qa(limited,'.sp-btn[data-sp="power"]'));limited.el.remove();
+ const absent=render('sonos_arc','black','playing',{supported_features:undefined});ok('Sonos unknown capabilities: no control guess',!qa(absent,'.sp-btn')&&!qa(absent,'.av-vol'));absent.el.remove();
+ const m=card('smart-speaker',{entity:'media_player.a',model:'sonos_roam_2',battery_level:'sensor.batt',battery_charging:'binary_sensor.chg'},[mp('idle'),mk('sensor.batt','45',{unit_of_measurement:'%'}),mk('binary_sensor.chg','on')],'en');
+ ok('Sonos portable explicit battery and charging',!!qa(m,'ha-icon[icon="mdi:battery-charging"]')&&has(m,'st-idle')&&m.sr.textContent.includes('45 %')&&!wave(m));m.el.remove();
+ const sub=card('smart-speaker',{entity:'media_player.a',model:'sonos_sub_4',battery_level:'sensor.batt',battery_charging:'binary_sensor.chg'},[mp('playing'),mk('sensor.batt','45',{unit_of_measurement:'%'}),mk('binary_sensor.chg','on')],'en');
+ ok('Sonos Sub4 only depicts bonded room playback, no battery or LED',!qa(sub,'ha-icon[icon="mdi:battery-charging"]')&&!sub.sr.textContent.includes('45 %')&&!qa(sub,'.av-sp-dot'));sub.el.remove();
+ const missing=card('smart-speaker',{model:'sonos_arc',power:'sensor.p'},[mk('sensor.p','45',{unit_of_measurement:'W'})],'en');ok('Sonos without reported playback does not guess sound from watts',!has(missing,'st-playing')&&!wave(missing)&&!qa(missing,'.sp-btn'));missing.el.remove();
+ for(const model of ['sonos_beam','sonos_roam','sonos_sub','unifi_poweramp','unifi_audio_port']){const x=render(model,'white','playing');ok('Sonos range keeps legacy/UniFi '+model,!!qa(x,'.m-'+model)&&!qa(x,'.sculpted-sonos'));x.el.remove();}
+ const klass=customElements.get('appliance-smart-speaker-card'),form=klass.getConfigForm(),fields=a=>a.flatMap(x=>x.schema?fields(x.schema):[x]),opts=fields(form?.schema||[]).find(x=>x.name==='model')?.selector?.select?.options||[];
+ ok('Sonos editor contains all eleven exact model keys once',Object.keys(SPK).every(k=>opts.filter(o=>o.value===k).length===1),opts.length);
+}
+// Sonos front view: exact finishes, actual front detail, honest state and supported controls.
+{
+ const SPK={sonos_arc:['black','white'],sonos_arc_ultra:['black','white'],sonos_beam_gen1:['black','white'],sonos_beam_gen2:['black','white'],sonos_ray:['black','white'],sonos_move:['black','white'],sonos_move_2:['black','white','olive'],sonos_roam_2:['black','white','olive','sunset','wave'],sonos_sub_4:['black','white'],sonos_amp:['black'],sonos_port:['black']};
+ const mp=(state,attrs={})=>mk('media_player.a',state,{supported_features:152511,volume_level:.43,...attrs});
+ const qa=(e,s)=>e.sr.querySelector(s), animated=q=>q&&getComputedStyle(q).animationName!=='none'&&getComputedStyle(q).animationPlayState!=='paused';
+ const wave=e=>animated(qa(e,'.sp-waves ellipse'));
+ const render=(model,finish,state,attrs={},cfg={})=>card('smart-speaker',{entity:'media_player.a',model,finish,view:'front',...cfg},[mp(state,attrs),mk('media_player.b','playing',{volume_level:.12})],'en');
+ for(const [model,finishes] of Object.entries(SPK)){
+   for(const finish of finishes){
+     const e=render(model,finish,'playing');
+     ok(model+' '+finish+' exact artwork',!!qa(e,'.sculpted-sonos.m-'+model+'.f-'+finish+' .sp-photo')&&!qa(e,'.av-sp-dot'));
+     const photo=el=>qa(el,'.sp-photo').innerHTML.replace(/ac\d+-/g,'ID-'); const face=qa(e,'.sculpted-sonos'),side=render(model,finish,'playing',{}, {view:'side'}),saved=render(model,finish,'playing',{}, {view:undefined});
+     ok(model+' '+finish+' exact front or optional original side, default preserved',face.dataset.sonosView==='front'&&qa(side,'.sculpted-sonos').dataset.sonosView==='side'&&photo(side)===photo(saved)&&photo(e)!==photo(side));
+     const art=qa(e,'.sp-photo'),v=qa(e,'svg').getBoundingClientRect(),b=art.getBoundingClientRect();
+     ok(model+' '+finish+' unskewed straight-on hardware fits illustration',!!art.querySelector('[class^="sonos-front-"]')&&!art.querySelector('[transform*="skewX"],[transform*="skewY"],[transform*="rotate(-"]')&&b.width>4&&b.height>3&&b.left>=v.left-1&&b.right<=v.right+1&&b.top>=v.top-1&&b.bottom<=v.bottom+1);
+     side.el.remove();saved.el.remove();
+
+     ok(model+' '+finish+' active waves',wave(e));
+     const button=()=>qa(e,'.sp-btn[data-sp="play_pause"]'); const fixed=qa(e,'.sp-photo').innerHTML;
+     button()?.click();ok(model+' '+finish+' pause mapped player',e.h.calls.length===1&&e.h.calls[0][1]==='media_pause'&&e.h.calls[0][2].entity_id==='media_player.a');
+     for(const [state,wanted,attrs,command] of [['paused','paused',{},'media_play'],['buffering','buffering',{},'media_pause'],['idle','idle',{},'media_play'],['on','idle',{},'media_play'],['playing','muted',{is_volume_muted:true},'media_pause'],['off','off',{},null],['standby','standby',{},null],['unknown','unavailable',{},null],['unavailable','unavailable',{},null]]){
+       const h=hassOf([mp(state,attrs),mk('media_player.b','playing')],'en');e.el.hass=h;
+       ok(model+' '+finish+' '+state+' remains honest',has(e,'st-'+wanted)&&!wave(e)&&qa(e,'.sp-photo').innerHTML===fixed,e.wrap.className);
+       button()?.click();ok(model+' '+finish+' '+state+' mapped control',command?h.calls.length===1&&h.calls[0][1]===command&&h.calls[0][2].entity_id==='media_player.a':h.calls.length===0,JSON.stringify(h.calls));
+       if(state==='unknown')ok(model+' '+finish+' visible unknown',e.wrap.textContent.includes('Unknown'));
+     }
+     const h=hassOf([mp('playing')],'en');e.el.hass=h;
+     ok(model+' '+finish+' recovers',wave(e));
+     qa(e,'.sp-btn[data-sp="vol_up"]')?.click();const rg=qa(e,'.av-vol');
+     if(rg){rg.value='37';rg.dispatchEvent(new Event('input'));rg.dispatchEvent(new Event('change'));}
+     ok(model+' '+finish+' volume buttons and slider target one player',h.calls.length===2&&h.calls.every(x=>x[1]==='volume_set'&&x[2].entity_id==='media_player.a')&&h.calls[0][2].volume_level===.48&&h.calls[1][2].volume_level===.37,JSON.stringify(h.calls));
+     e.el.remove();
+   }
+   const e=render(model,'bad','playing',{}, {animations:false});
+   ok(model+' invalid finish fallback and animations off',!!qa(e,'.sculpted-sonos.f-'+finishes[0])&&!wave(e));e.el.remove();
+ }
+ const dev=document.createElement('appliance-smart-speaker-card');dev.setConfig({device:'speaker-device',entity:'media_player.a',model:'sonos_arc_ultra',finish:'white',view:'front'});document.getElementById('g').appendChild(dev);
+ const dh=hassOf([mp('playing'),mk('media_player.b','idle')],'en');dh.entities={'media_player.b':{entity_id:'media_player.b',device_id:'speaker-device',platform:'sonos'},'media_player.a':{entity_id:'media_player.a',device_id:'manual-device',platform:'sonos'}};dev.hass=dh;
+ dev.shadowRoot.querySelector('.sp-btn[data-sp="play_pause"]')?.click();ok('Sonos picker keeps explicit player and model/finish override',dev._config.entity==='media_player.a'&&!!dev.shadowRoot.querySelector('.m-sonos_arc_ultra.f-white')&&dh.calls.length===1&&dh.calls[0][2].entity_id==='media_player.a');dev.remove();
+ const drag=render('sonos_arc','black','playing'),range=qa(drag,'.av-vol');range.value='50';range.dispatchEvent(new Event('input'));const lost=hassOf([mp('unavailable')],'en');drag.el.hass=lost;range.dispatchEvent(new Event('change'));ok('Sonos volume change during unavailable transition is suppressed',lost.calls.length===0);drag.el.remove();
+ const limited=render('sonos_arc','black','idle',{supported_features:1});ok('Sonos advertised pause only: no play or volume guess',!qa(limited,'.sp-btn[data-sp="play_pause"]')&&!qa(limited,'.av-vol')&&!qa(limited,'.sp-btn[data-sp="power"]'));limited.el.remove();
+ const absent=render('sonos_arc','black','playing',{supported_features:undefined});ok('Sonos unknown capabilities: no control guess',!qa(absent,'.sp-btn')&&!qa(absent,'.av-vol'));absent.el.remove();
+ const m=card('smart-speaker',{entity:'media_player.a',model:'sonos_roam_2',view:'front',battery_level:'sensor.batt',battery_charging:'binary_sensor.chg'},[mp('idle'),mk('sensor.batt','45',{unit_of_measurement:'%'}),mk('binary_sensor.chg','on')],'en');
+ ok('Sonos portable explicit battery and charging',!!qa(m,'ha-icon[icon="mdi:battery-charging"]')&&has(m,'st-idle')&&m.sr.textContent.includes('45 %')&&!wave(m));m.el.remove();
+ const sub=card('smart-speaker',{entity:'media_player.a',model:'sonos_sub_4',view:'front',battery_level:'sensor.batt',battery_charging:'binary_sensor.chg'},[mp('playing'),mk('sensor.batt','45',{unit_of_measurement:'%'}),mk('binary_sensor.chg','on')],'en');
+ ok('Sonos Sub4 only depicts bonded room playback, no battery or LED',!qa(sub,'ha-icon[icon="mdi:battery-charging"]')&&!sub.sr.textContent.includes('45 %')&&!qa(sub,'.av-sp-dot'));sub.el.remove();
+ const missing=card('smart-speaker',{model:'sonos_arc',power:'sensor.p'},[mk('sensor.p','45',{unit_of_measurement:'W'})],'en');ok('Sonos without reported playback does not guess sound from watts',!has(missing,'st-playing')&&!wave(missing)&&!qa(missing,'.sp-btn'));missing.el.remove();
+ for(const model of ['sonos_beam','sonos_roam','sonos_sub','unifi_poweramp','unifi_audio_port']){const x=render(model,'white','playing');ok('Sonos range keeps legacy/UniFi '+model,!!qa(x,'.m-'+model)&&!qa(x,'.sculpted-sonos'));x.el.remove();}
+ const klass=customElements.get('appliance-smart-speaker-card'),form=klass.getConfigForm(),fields=a=>a.flatMap(x=>x.schema?fields(x.schema):[x]),opts=fields(form?.schema||[]).find(x=>x.name==='model')?.selector?.select?.options||[];
+ ok('Sonos front editor contains all eleven exact model keys once',Object.keys(SPK).every(k=>opts.filter(o=>o.value===k).length===1),opts.length);
+ const view=fields(form?.schema||[]).find(f=>f.name==='view');ok('Sonos front and side options use existing view vocabulary',view?.selector.select.options.map(x=>x.value).join()==='front,side');
+}
+
+
+// Denon Home / Yamaha MusicCast: exact fronts and reported playback only.
+{
+ const id="media_player.home_musiccast", models={denon_home_150:"120x187",denon_home_150_nv:"120x187",denon_home_250:"295x216",denon_home_350:"380x225",denon_home_200:"140x216",denon_home_400:"300x219",denon_home_600:"451x226",yamaha_musiccast_20:"150x186",yamaha_musiccast_50:"400x123"};
+ const form=JSON.stringify(await customElements.get("appliance-smart-speaker-card").getConfigForm());
+ const states=["on","idle","playing","paused","buffering","standby","off","unknown","unavailable"];
+ for(const [model,size] of Object.entries(models)){
+  ok("Home speaker editor "+model,form.includes(JSON.stringify(model)));
+  for(const width of [460,220]){
+   const a=card("smart-speaker",{entity:id,model},[mk(id,"on")]); a.el.style.width=width+"px";
+   for(const state of states){
+    a.el.hass=hassOf([mk(id,state)]);
+    const g=a.sr.querySelector(".home-spk"), ct=a.sr.querySelector(".illus svg").getScreenCTM(), x=state==="unknown"?"unavailable":state;
+    ok("Home speaker front "+model+" "+width+" "+state,g?.matches(".view-front.m-"+model+".f-black")&&g.dataset.oemSize===size&&ct?.b===0&&ct?.c===0&&a.wrap.classList.contains("home-spk-scene-"+x));
+   }
+   a.el.remove();
+  }
+ }
+ for(const [model,finish,expected] of [["denon_home_150_nv","white","white"],["denon_home_400","silver","silver"],["denon_home_350","silver","black"],["yamaha_musiccast_50","white","white"]]){
+  const a=card("smart-speaker",{entity:id,model,finish},[mk(id,"on")]);ok("Home speaker finish "+model,!!a.sr.querySelector(".home-spk.f-"+expected));a.el.remove();
+ }
+ const a=card("smart-speaker",{entity:id,model:"denon_home_200"},[mk(id,"on")]), feed=(st,attrs={})=>{a.el.hass=hassOf([mk(id,st,attrs)]);return a.sr;}, btn=r=>[...r.querySelectorAll("[data-sp]")].map(b=>b.dataset.sp), reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ ok("Home speaker no unreported features",btn(feed("on")).length===0);
+ ok("Home speaker no inferred playback",!btn(feed("on",{supported_features:16385,source:"TV"})).includes("play_pause"));
+ ok("Home speaker play requires pause",btn(feed("playing",{supported_features:1})).includes("play_pause")&&!btn(feed("playing",{supported_features:16384})).includes("play_pause"));
+ ok("Home speaker pause requires play",btn(feed("paused",{supported_features:16384})).includes("play_pause"));
+ ok("Home speaker true volume",!feed("on",{supported_features:4,volume_level:"0.5"}).querySelector(".av-vol")&&!!feed("on",{supported_features:4,volume_level:.5}).querySelector(".av-vol"));
+ ok("Home speaker true mute",!btn(feed("playing",{supported_features:8,is_volume_muted:"false"})).includes("mute")&&btn(feed("playing",{supported_features:8,is_volume_muted:true})).includes("mute"));
+ ok("Home speaker actual playback motion",getComputedStyle(feed("playing").querySelector(".home-spk-wave")).animationName===(reduced?"none":"home-spk-wave")&&getComputedStyle(feed("on").querySelector(".home-spk-wave")).animationName==="none");
+ a.el.remove();
+}
+// Extended exact receiver / HEOS and MusicCast cases, independently sourced actual finishes and current service guards.
+{
+ const id='media_player.audio_range',sub='switch.real_subwoofer',flag=1|4|8|16|32|128|256|1024|2048|16384|65536;
+ const speakers={denon_heos_1_hs2:['129x189',['black','white']],denon_heos_3_hs2_horizontal:['275x128',['black','white']],denon_heos_3_hs2_vertical:['130x272',['black','white']],denon_heos_5_hs2:['294x209',['black','white']],denon_heos_7_hs2:['479x203',['black','white']],yamaha_musiccast_wx010:['120x160',['black','white']],yamaha_musiccast_wx030:['243x157',['black','white']]};
+ for(const [kind,models] of [['smart-speaker',speakers]]){
+  const form=kind==='soundbar'?null:JSON.stringify(await customElements.get('appliance-'+kind+'-card').getConfigForm());
+  for(const [model,[size,finishes,subsize]] of Object.entries(models)){
+   if(form)ok('Extended audio editor '+model,form.includes(JSON.stringify(model)));
+   for(const finish of finishes)for(const width of [460,220]){
+    const a=card(kind,{entity:id,model,finish,entity_subwoofer:sub,show_controls:true},[mk(id,'on'),mk(sub,'on')],'en');a.el.style.width=width+'px';
+    const selector=kind==='av-receiver'?'.avr-exact':kind==='smart-speaker'?'.home-spk':'.exact-sb';
+    for(const state of ['on','idle','playing','paused','buffering','off','standby','unavailable','unknown']){
+     a.el.hass=hassOf([mk(id,state),mk(sub,'on')],'en');
+     const g=a.sr.querySelector(selector), m=g?.getScreenCTM(), actual=kind==='soundbar'?g?.querySelector('.sbx-bar')?.dataset.oemSize:g?.dataset.oemSize, expected=state==='unknown'?'unavailable':state, owner=kind==='soundbar'?a.sr.querySelector('ha-card'):a.wrap, prefix=kind==='av-receiver'?'avr-scene-':kind==='smart-speaker'?'home-spk-scene-':'sbx-scene-';
+     ok('Extended audio front '+model+' '+finish+' '+width+' '+state,!!g&&g.classList.contains('view-front')&&g.classList.contains('f-'+finish)&&actual===size&&m?.b===0&&m?.c===0&&owner.classList.contains(prefix+expected));
+    }
+    if(kind==='soundbar'){
+     const g=a.sr.querySelector(selector), real=g?.querySelector('.sbx-sub');
+     ok('Extended soundbar sub geometry '+model+' '+finish+' '+width,subsize?real?.dataset.oemSize===subsize:!real);
+    }
+    a.el.remove();
+   }
+  }
+ }
+ for(const kind of ['smart-speaker']){
+  const model=kind==='av-receiver'?'denon_avc_a10h':'denon_heos_7_hs2', a=card(kind,{entity:id,model,show_controls:true},[mk(id,'on')],'en');
+  const feed=(st,at)=>{const h=hassOf([mk(id,st,at)],'en');a.el.hass=h;return h;};
+  let h=feed('on',{supported_features:String(flag),volume_level:.4,source:'TV',source_list:['TV','HDMI']});for(const k of ['power','play_pause','mute','vol_up','source','prev_track','sound_mode'])a.el._spkCmd(k);
+  ok('Extended audio rejects malformed feature bits '+kind,h.calls.length===0);
+  h=feed('on',{supported_features:1|16384,source:'TV'});a.el._spkCmd('play_pause');ok('Extended audio app/source not playback '+kind,h.calls.length===0);
+  h=feed('playing',{supported_features:1});a.el._spkCmd('play_pause');ok('Extended audio actual pause '+kind,h.calls[0]?.[1]==='media_pause');
+  h=feed('paused',{supported_features:16384});a.el._spkCmd('play_pause');ok('Extended audio actual play '+kind,h.calls[0]?.[1]==='media_play');
+  h=feed('on',{supported_features:4,volume_level:null});a.el._spkCmd('vol_up');ok('Extended audio null volume rejected '+kind,h.calls.length===0);
+  h=feed('on',{supported_features:1024,volume_level:null});a.el._spkCmd('vol_up');ok('Extended audio actual volume step '+kind,h.calls[0]?.[1]==='volume_up');
+  const before=feed('on',{supported_features:4,volume_level:.4}), slider=a.sr.querySelector('.av-vol');slider?.dispatchEvent(new Event('input'));
+  h=feed('unavailable',{supported_features:flag,volume_level:.4});slider?.dispatchEvent(new Event('change'));ok('Extended audio stale slider rejected '+kind,!!slider&&h.calls.length===0&&before.calls.length===0);
+  h=feed('unknown',{supported_features:flag});a.el._spkCmd('power');ok('Extended audio unavailable direct power rejected '+kind,h.calls.length===0);a.el.remove();
+ }
+}
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;
