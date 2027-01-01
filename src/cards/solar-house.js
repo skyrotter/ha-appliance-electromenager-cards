@@ -271,7 +271,10 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
 .fronius-card .title{min-width:0;min-height:2.6em;line-height:1.3;overflow-wrap:anywhere}
 .fronius-card .badge{justify-self:start}
 .goodwe-card .head{grid-template-rows:auto minmax(36px,auto)}
-.goodwe-card .badge{max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;align-self:start;line-height:1.3}
+.goodwe-card .badge{grid-row:2;grid-column:1;max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;align-self:start;line-height:1.3}
+/* Reserve the tallest possible genuine GoodWe status at this width and font.
+ * A wrapping native report must never move the physical device portrait. */
+.goodwe-card .gw-badge-size{visibility:hidden;pointer-events:none}
 .goodwe-card .title,.solaredge-card .title{display:block;-webkit-line-clamp:unset;overflow:visible}
 .solaredge-card .title,.sma-card .title{display:block;-webkit-line-clamp:unset;overflow:visible}
 .sma-card .badge{white-space:normal;overflow-wrap:anywhere;max-width:100%;box-sizing:border-box}
@@ -539,7 +542,11 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
       const root=this.shadowRoot||this.attachShadow({mode:'open'}), model=this._c.model;
       const sx=SOLAX[model],keys=sx?sxFields(sx).filter(k=>!sxIsPV(k)||this._c['entity_'+k]):['inverter_ac_power',...(Object.hasOwn(GOODWE,model)&&this._c.entity_inverter_pv_power?['inverter_pv_power']:[])];
       const tile=k=>`<div class="tile" data-k="${k}"><div class="l"><ha-icon icon="${sxIsPV(k)?'mdi:solar-power':'mdi:sine-wave'}"></ha-icon><span class="lbl"></span></div><div class="v"></div><div class="s"></div></div>`;
-      root.innerHTML=`<style>${CSS}</style><ha-card class="fronius-card"><div class="head"><div class="title" id="shtitle"></div><div class="badge" id="shbadge"></div></div>${sx?solaxPortrait(model):Object.hasOwn(GOODWE,model)?goodwePortrait(model):Object.hasOwn(SMA,model)?smaPortrait(model):Object.hasOwn(SOLAREDGE,model)?solarEdgePortrait(model):froniusPortrait(model)}<div class="tiles" id="shtiles">${keys.map(tile).join('')}</div></ha-card>`;
+      const gw=GOODWE[model], gwLabels=gw&&this._c.show_status!==false
+        ? [...new Set([...Object.keys(GW_MODES[gw.protocol]).flatMap(v=>[v,v.toUpperCase(),v.replace(/\b\w/g,ch=>ch.toUpperCase())]),...['unknown','unavailable','fault','standby','running'].map(v=>this._t('inverter_'+v))])]
+        : [];
+      const gwReserve=gwLabels.map(label=>`<span class="badge gw-badge-size" aria-hidden="true">${esc(label)}</span>`).join('');
+      root.innerHTML=`<style>${CSS}</style><ha-card class="fronius-card"><div class="head"><div class="title" id="shtitle"></div><div class="badge" id="shbadge"></div>${gwReserve}</div>${sx?solaxPortrait(model):Object.hasOwn(GOODWE,model)?goodwePortrait(model):Object.hasOwn(SMA,model)?smaPortrait(model):Object.hasOwn(SOLAREDGE,model)?solarEdgePortrait(model):froniusPortrait(model)}<div class="tiles" id="shtiles">${keys.map(tile).join('')}</div></ha-card>`;
       const sensorId=id=>typeof id==='string'&&id.startsWith('sensor.');
       root.querySelector('svg').addEventListener('click',()=>this._more([...keys.map(k=>this._c['entity_'+k]),this._c.entity_inverter_status].find(sensorId)));
       root.querySelectorAll('.tile').forEach(el=>el.addEventListener('click',()=>{const id=this._c['entity_'+el.dataset.k];if(sensorId(id))this._more(id);}));

@@ -52,3 +52,9 @@ The existing GoodWe integration reports battery telemetry via the paired inverte
 - [SDT G2 Plus+](https://emea.goodwe.com/sdt-g2-plus), [SDT G2 manual](https://emea.goodwe.com/Ftp/EN/Downloads/User%20Manual/GW_SDT%20G2_User%20Manual-EN.pdf), [DNS](https://emea.goodwe.com/dns-series-single-phase-residential-solar-inverter), [XS](https://emea.goodwe.com/xs-series-single-phase-residential-solar-inverter).
 
 The state galleries are actual browser renders using simulated HA readings: [ET group normal](roadmap-goodwe-01-normal.gif), [compact](roadmap-goodwe-01-split.gif); [EH/ES/EM/DT group normal](roadmap-goodwe-02-normal.gif), [compact](roadmap-goodwe-02-split.gif); [DT/DNS/XS group normal](roadmap-goodwe-03-normal.gif), [compact](roadmap-goodwe-03-split.gif). [25fps measured AC symbol](roadmap-goodwe-motion.gif).
+
+### Compact native-status layout stability
+
+The ES/EM long reported fault text (including "Inverter Severly Abnormal, 20 seconds to restart") now reserves the required actual badge space at every card width and font, without truncating the sensor report or moving the physical inverter artwork. The artwork is stationary as the state changes. No telemetry, model keys, actions or legacy site behavior changed.
+
+![Actual Chromium before and after at 116, 190, and 329px: earlier native-label growth moved the physical portrait; corrected layout holds it stationary](../goodwe-compact-status-geometry.png)
