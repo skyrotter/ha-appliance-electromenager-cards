@@ -18,7 +18,32 @@
 
   /* Chaque modèle : photo, position dans le dessin (x, y, w, h), couleur d'accent, point d'émission des ondes,
      et calque lumineux propre (LED). Coordonnées = px photo × échelle + décalage. */
+  // Exact OEM cabinet references. Generic photo keys below remain unchanged.
+  const streamFront=(label,platform,w,h,d,body,hasTop)=>{
+    const apple=platform==='apple',scale=apple?1.02:.48,bw=w*scale,bh=h*scale,x=243-bw/2,y=113-bh/2;
+    const base=`<defs><linearGradient id="stream-case" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#15191e"/><stop offset=".07" stop-color="#454b50"/><stop offset=".17" stop-color="#202429"/><stop offset=".84" stop-color="#15191c"/><stop offset=".96" stop-color="#353c43"/><stop offset="1" stop-color="#171b20"/></linearGradient><linearGradient id="stream-tube" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#191c20"/><stop offset=".35" stop-color="#43484c"/><stop offset=".65" stop-color="#272c31"/><stop offset="1" stop-color="#131619"/></linearGradient></defs>`;
+    let face;
+    if(apple)face=`<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="${body==='apple_compact'?3.4:4.3}" fill="url(#stream-case)" stroke="#383e43" stroke-width=".48"/><path d="M${x+4} ${y+.9}H${x+bw-4}" stroke="#686e74" stroke-opacity=".45" stroke-width=".55"/><circle cx="${x+bw*.87}" cy="${y+bh*.74}" r=".85" fill="#40454a"/><path d="M${x+4} ${y+bh-.45}h${bw-8}" stroke="#111417" stroke-width=".5"/>`;
+    else if(body==='shield_tube')face=`<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="1.8" fill="url(#stream-tube)" stroke="#454b4f" stroke-width=".48"/><path d="M${x+bw*.26} ${y+.4}v${bh-.8}" stroke="#0a0d10" stroke-width=".85"/><path d="M${x+bw*.266} ${y+.6}v${bh-1.2}" stroke="#72777b" stroke-opacity=".45" stroke-width=".4"/><text x="${x+bw*.87}" y="${y+bh*.57}" font-size="4.4" text-anchor="middle" font-weight="700" fill="#15191d">NVIDIA</text>`;
+    else face=`<path d="M${x} ${y+bh*.33}L${x+bw*.71} ${y}H${x+bw-.8}L${x+bw} ${y+bh*.55}V${y+bh-1}l-1 1H${x+2}L${x} ${y+bh-1}Z" fill="url(#stream-case)" stroke="#394047" stroke-width=".6"/><path d="M${x} ${y+bh*.7}H${x+bw}" stroke="#14171b" stroke-width=".7"/><path d="M${x+bw*.71} ${y}L${x+bw*.85} ${y+bh*.7}H${x+bw}" stroke="#51585c" fill="none" stroke-opacity=".63" stroke-width=".35"/>`;
+    const group=(shape,view)=>`<g class="photo exact-stream-front view-${view}" data-stream-view="${view}" data-stream-size="${w}x${h}x${d}" data-stream-finish="black">${shape}</g>`;
+    const topW=w*scale,topH=d*scale,tx=243-topW/2,ty=92-topH/2;
+    let top;
+    if(hasTop&&apple)top=group(`<rect x="${tx}" y="${ty}" width="${topW}" height="${topH}" rx="${body==='apple_compact'?11:12}" fill="#252a2e" stroke="#505960" stroke-width=".65"/><rect x="${tx+1.6}" y="${ty+1.6}" width="${topW-3.2}" height="${topH-3.2}" rx="10" fill="#1d2226"/><path d="M242 87c-3-5-9-5-13-1-4 4-3 13 3 19 3 3 6 .9 9 .9s6 2.1 9-.9c2.8-2.7 4.8-6.4 5.3-9.7-4-1.8-5.2-5.5-3-8.8-3-2.7-7-3.3-10.3.5zM242 83c0-4 2.6-7 6.3-7.8-.2 3.8-2.6 6.8-6.3 7.8z" fill="#101316" transform="translate(${body==='apple_compact'?1:-9} 0)"/>${body==='apple_compact'?'':`<text x="258" y="103" font-size="19" font-weight="600" fill="#101316" text-anchor="middle">tv</text>`}`, 'top');
+    else if(hasTop)top=group(`<rect x="${tx}" y="${ty}" width="${topW}" height="${topH}" rx=".5" fill="#262a2e" stroke="#515b62" stroke-width=".5"/><path d="M${tx} ${ty}H${tx+topW}L${tx+topW*.77} ${ty+topH*.71}L${tx+topW*.23} ${ty+topH*.27}Z" fill="#101316"/><path d="M${tx} ${ty+topH}L${tx+topW*.23} ${ty+topH*.27}L${tx+topW*.77} ${ty+topH*.71}L${tx+topW*.56} ${ty+topH}Z" fill="#30363a"/><path d="M${tx+topW*.23} ${ty+topH*.27}L${tx+topW*.77} ${ty+topH*.71}L${tx+topW} ${ty}" fill="none" stroke="#3b452b" stroke-width=".75"/><path d="M${tx+topW*.56} ${ty+topH}L${tx+topW*.77} ${ty+topH*.71}L${tx+topW} ${ty+topH}" fill="#171b1e"/><text x="${tx+topW*.85}" y="${ty+topH*.89}" font-size="4.5" fill="#666d72" text-anchor="middle">NVIDIA</text>`,'top');
+    return {label,stream:platform,box:[x,y,bw,bh],wave:[x,y+bh/2],accent:apple?'#8d9eaf':'#76b900',led:'',art:base+group(face,'front'),...(top?{topArt:top,topBox:[tx,ty,topW,topH]}:{})};
+  };
   const MODELS = {
+    apple_tv_hd_a1625: streamFront("Apple TV HD (2015 \u00b7 A1625)","apple",98,35,98,"apple_gloss",true),
+    apple_tv_4k_a1842: streamFront("Apple TV 4K (2017 \u00b7 A1842)","apple",98,35,98,"apple_gloss",true),
+    apple_tv_4k_a2169: streamFront("Apple TV 4K (2021 \u00b7 A2169)","apple",98,35,98,"apple_gloss",true),
+    apple_tv_4k_a2737: streamFront("Apple TV 4K Wi-Fi (2022 \u00b7 A2737)","apple",93,31,93,"apple_compact",true),
+    apple_tv_4k_a2843: streamFront("Apple TV 4K Wi-Fi + Ethernet (2022 \u00b7 A2843)","apple",93,31,93,"apple_compact",true),
+    shield_tv_2015: streamFront("NVIDIA SHIELD TV / Pro (2015 16GB / 500GB)","shield",210,25,130,"shield_large",true),
+    shield_tv_2017: streamFront("NVIDIA SHIELD TV (2017 16GB)","shield",159,25.93,98,"shield_small",true),
+    shield_tv_pro_2017: streamFront("NVIDIA SHIELD TV Pro (2017 500GB)","shield",210,25,130,"shield_large",true),
+    shield_tv_pro_2019_front: streamFront("NVIDIA SHIELD TV Pro (2019 exact front)","shield",159,25.93,98,"shield_small",true),
+    shield_tv_2019_tube: streamFront("NVIDIA SHIELD TV (2019 tube)","shield",165,40,40,"shield_tube",false),
     shield_tv_pro: {
       label: 'NVIDIA Shield TV Pro', img: 'data:image/webp;base64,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', box: [204, 22, 86.3, 150], accent: '#76b900', wave: [214, 70],
       // bande verte de la photo : coin haut → nœud → bas, et petite branche à droite
@@ -97,6 +122,33 @@
   const BTN_KEYS = ['power', 'home', 'prev', 'play_pause', 'next', 'source', 'vol_down', 'mute', 'vol_up'];
   const ALIAS = { viewport: 'unifi_viewport', ufpviewport: 'unifi_viewport', firetvstickgen1: 'fire_tv_stick_gen1', firetvgen1: 'fire_tv_stick_gen1', firetv: 'fire_tv_stick', firetvstick: 'fire_tv_stick', amazonfiretv: 'fire_tv_stick', orange: 'orange_tv', orangetv: 'orange_tv', kaon: 'orange_tv', shield: 'shield_tv_pro', appletv: 'apple_tv_4k', appletv4k: 'apple_tv_4k', apple: 'apple_tv_4k', shieldtvpro: 'shield_tv_pro', xiaomi: 'xiaomi_tv_box_s', xiaomitvboxs: 'xiaomi_tv_box_s', mibox: 'xiaomi_tv_box_s', freebox: 'freebox_pop', freeboxpop: 'freebox_pop', devialet: 'freebox_devialet', freeboxdevialet: 'freebox_devialet', playerdevialet: 'freebox_devialet', freeboxplayerdevialet: 'freebox_devialet', delta: 'freebox_devialet', freeboxdelta: 'freebox_devialet', playerdelta: 'freebox_devialet', revolution: 'freebox_revolution', freeboxrevolution: 'freebox_revolution', playerrevolution: 'freebox_revolution', freeboxplayerrevolution: 'freebox_revolution', playerpop: 'freebox_pop', googletv: 'google_tv', chromecastgoogletv: 'google_tv', chromecast3: 'chromecast', chromecastgen3: 'chromecast', googletvstreamer: 'google_tv_streamer', tvstreamer: 'google_tv_streamer' };
   const modelKey = (m) => { const k = String(m || '').toLowerCase(); if (MODELS[k]) return k; const n = k.replace(/[^a-z0-9]/g, ''); return ALIAS[n] || 'shield_tv_pro'; };
+
+  // Exact sourced player state is an integration report, not physical TV power or status LEDs.
+  const streamActualPlayback=(s,hass,c)=>!!s&&(s.attributes?.assumed_state===undefined||s.attributes?.assumed_state===false)&&hass?.entities?.[c.entity]?.platform!=="androidtv_remote";
+  const streamState=(s,hass,c)=>{
+    const raw=['off','standby','idle','on','playing','paused','buffering'].includes(s?.state)?s.state:'unavailable';
+    return !streamActualPlayback(s,hass,c)&&['idle','playing','paused','buffering'].includes(raw)?'on':raw;
+  };
+  const streamVolume=a=>typeof a.volume_level==='number'&&Number.isFinite(a.volume_level)&&a.volume_level>=0&&a.volume_level<=1?a.volume_level:NaN;
+  const streamAction=(k,s,remote,c,hass,m)=>{
+    if(!/^media_player\./.test(c.entity||'')||c.show_controls===false||c[`show_btn_${k}`]===false)return null;
+    const st=streamState(s,hass,c),a=s?.attributes||{},sf=a.supported_features,platform=hass?.entities?.[c.entity]?.platform;
+    const has=bit=>Number.isSafeInteger(sf)&&sf>=0&&!!(sf&bit), vol=streamVolume(a),live=!['off','standby','unavailable'].includes(st),call=(service,data={})=>['media_player',service,{entity_id:c.entity,...data}];
+    if(st==='unavailable')return null;
+    // HA Apple TV media-player power toggles logical HA state, not actual device power. Do not offer it as physical power.
+    if(k==='power')return m.stream==='shield'&&platform==='androidtv_remote'?(live?has(256)&&call('turn_off'):has(128)&&call('turn_on')):null;
+    if(!live)return null;
+    if(k==='home'){
+      const rp=hass?.entities?.[c.entity_remote]?.platform,mpDevice=hass?.entities?.[c.entity]?.device_id,rDevice=hass?.entities?.[c.entity_remote]?.device_id;
+      return /^remote\./.test(c.entity_remote||'')&&remote?.state==='on'&&(!mpDevice||!rDevice||mpDevice===rDevice)&&((m.stream==='apple'&&rp==='apple_tv')||(m.stream==='shield'&&rp==='androidtv_remote'))?['remote','send_command',{entity_id:c.entity_remote,command:rp==='apple_tv'?'home':'HOME'}]:null;
+    }
+    if(k==='play_pause')return st==='playing'?has(1)&&call('media_pause'):st==='paused'&&has(16384)&&call('media_play');
+    if(k==='prev'||k==='next')return ['playing','paused'].includes(st)&&has(k==='prev'?16:32)&&call(k==='prev'?'media_previous_track':'media_next_track');
+    if(k==='source'){const list=Array.isArray(a.source_list)?[...new Set(a.source_list.filter(x=>typeof x==='string'&&x.trim()))]:[];return has(2048)&&list.length>1&&call('select_source',{source:list[(list.indexOf(a.source)+1)%list.length]});}
+    if(k==='mute')return has(8)&&typeof a.is_volume_muted==='boolean'&&call('volume_mute',{is_volume_muted:!a.is_volume_muted});
+    if(k==='vol_up'||k==='vol_down'){const up=k==='vol_up',n=Number(c.volume_step),step=Number.isFinite(n)&&n>0&&n<=1?n:.05;return has(4)&&Number.isFinite(vol)?call('volume_set',{volume_level:Math.round(Math.max(0,Math.min(1,vol+(up?step:-step)))*100)/100}):has(1024)&&call(up?'volume_up':'volume_down');}
+    return null;
+  };
 
   const CSS = `
 :host{display:block;height:100%}ha-card{height:100%;box-sizing:border-box;display:block;padding:10px 12px 12px;overflow:hidden;
@@ -182,6 +234,10 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
 .photo{transition:filter .6s}
 .off .photo,.unavailable .photo{filter:brightness(.72) saturate(.7)}
 .shadow{opacity:.5}
+.stream-sourced .sby,.stream-sourced .waves,.stream-sourced .amb{display:none!important}
+.stream-sourced .photo{filter:none!important}
+.stream-sourced:not(.playing) .aur ellipse{animation:none}
+@media (prefers-reduced-motion:reduce){.stream-sourced *{animation:none!important;transition:none!important}}
 .waves path{fill:none;stroke:var(--acc);stroke-width:1.6;stroke-linecap:round;opacity:0}
 .playing .waves path{animation:tvwave 1.8s ease-out infinite}
 .waves path:nth-child(2){animation-delay:.3s!important}.waves path:nth-child(3){animation-delay:.6s!important}
@@ -243,8 +299,9 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
   };
 
   // icônes de lecture dessinées (pause, logo par défaut)
-  const SVG = (label, m) => {
-    const [bx, by, bw, bh] = m.box, [wx, wy] = m.wave;
+  const SVG = (label, m, cfg) => {
+    const top=m.stream&&cfg?.view==='top'&&m.topArt;
+    const [bx, by, bw, bh] = top?m.topBox:m.box, [wx, wy] = m.wave;
     return `
 <svg viewBox="0 0 300 180" role="img" aria-label="${esc(label)}">
  <defs>
@@ -280,7 +337,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
  <!-- box -->
  <ellipse class="shadow" cx="${bx + bw / 2}" cy="${by + bh - 1}" rx="${bw * 0.48}" ry="5" fill="url(#tv-shadow)"/>
  <g class="waves"><path d="M${wx} ${wy - 6} q-5 6 0 12"/><path d="M${wx - 5} ${wy - 10} q-8 10 0 20"/><path d="M${wx - 10} ${wy - 14} q-11 14 0 28"/></g>
- ${m.art || `<image class="photo" href="${m.img}" x="${bx}" y="${by}" width="${bw}" height="${bh}"/>`}
+ ${top || m.art || `<image class="photo" href="${m.img}" x="${bx}" y="${by}" width="${bw}" height="${bh}"/>`}
  ${m.led}${m.view ? '<g id="tvssh"></g>' : ''}
 </svg>`;
   };
@@ -331,7 +388,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       this._ambUrl = ''; // nouvelle ha-card : la couleur d'ambiance (--amb) de l'affiche doit être recalculée
       root.innerHTML = `<style>${CSS}</style><ha-card>
         <div class="head"><div class="title" id="tvtitle"></div><div class="badge" id="tvbadge"></div></div>
-        ${SVG(this._c.name || m.label, m)}
+        ${SVG(this._c.name || m.label, m, this._c)}
         <div class="ctrls" id="tvctrls"></div>
         <div class="tiles">
           <div class="tile hide" data-k="app"><div class="l"><ha-icon icon="mdi:apps"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>
@@ -351,6 +408,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 
     _state() {
       const s = this._st(this._c.entity);
+      if (this._model?.stream) return streamState(s,this._hass,this._c);
       if (!s) return 'unavailable';
       const raw = String(s.state).toLowerCase();
       if (this._model && this._model.view) return ['unavailable', 'unknown'].includes(raw) ? raw : 'on'; // the state is the name of the live view
@@ -382,8 +440,9 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     // position de lecture estimée : media_position + temps écoulé depuis media_position_updated_at
     _progress() {
       if (!this._built || !this._hass) return;
-      const s = this._st(this._c.entity); if (!s) return;
+      const s = this._st(this._c.entity); if (!s) { if(this._model.stream) this._card.classList.remove('hasdur'); return; }
       const a = s.attributes || {}, dur = Number(a.media_duration), pos = Number(a.media_position);
+      if (this._model.stream && (!['playing','paused'].includes(streamState(s,this._hass,this._c)) || typeof a.media_duration !== 'number' || !Number.isFinite(a.media_duration) || typeof a.media_position !== 'number' || !Number.isFinite(a.media_position) || a.media_position < 0 || (a.media_position_updated_at && !Number.isFinite(Date.parse(a.media_position_updated_at))))) { this._card.classList.remove('hasdur'); return; }
       if (!(dur > 0) || !isFinite(pos)) { this._card.classList.remove('hasdur'); return; }
       let p = pos;
       if (String(s.state) === 'playing' && a.media_position_updated_at) p += (Date.now() - Date.parse(a.media_position_updated_at)) / 1000;
@@ -402,6 +461,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     _cmd(k) {
       const hass = this._hass, c = this._c, id = c.entity, s = this._st(id); if (!s) return;
       const a = s.attributes || {}, sf = Number(a.supported_features), step = Number(c.volume_step) || 0.05;
+      if (this._model.stream) {const job=streamAction(k,s,this._st(c.entity_remote),c,hass,this._model); if(job) hass.callService(...job); return;}
       if (this._model.view) return hass.callService(id.split('.')[0], k === 'prev' ? 'select_previous' : 'select_next', { entity_id: id, cycle: true });
       const call = (svc, data = {}) => hass.callService('media_player', svc, { entity_id: id, ...data });
       const off = ['off', 'standby', 'unavailable'].includes(String(s.state).toLowerCase());
@@ -431,17 +491,18 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const c = this._c, r = this._root, card = this._card, s = this._st(c.entity), a = (s && s.attributes) || {};
       const st = this._state(), m = this._model;
       const live = !['off', 'standby', 'unavailable', 'unknown'].includes(st);
-      const pic = c.show_artwork !== false && live ? a.entity_picture_local || a.entity_picture || '' : '';
+      const genuine=!m.stream||streamActualPlayback(s,this._hass,c), image=a.entity_picture_local||a.entity_picture||'';
+      const pic = c.show_artwork !== false && live && genuine && (!m.stream||typeof image==='string'&&/^(https?:\/\/|\/)/.test(image)) ? image : '';
       const art = r.getElementById('tvart');
-      if (pic !== this._lastPic) { this._lastPic = pic; card.classList.remove('artok'); if (pic) art.setAttribute('href', pic); else art.removeAttribute('href'); this._ambient(pic); }
-      card.className = `${st}${pic ? ' hasart' : ' noart'}${card.classList.contains('artok') ? ' artok' : ''}${card.classList.contains('hasdur') ? ' hasdur' : ''}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}${m.view ? ' view' : ''}`;
+      if (pic !== this._lastPic) { this._lastPic = pic; card.classList.remove('artok'); if (pic) art.setAttribute('href', pic); else art.removeAttribute('href'); if(!m.stream)this._ambient(pic); }
+      card.className = `${st}${pic ? ' hasart' : ' noart'}${card.classList.contains('artok') ? ' artok' : ''}${card.classList.contains('hasdur') ? ' hasdur' : ''}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}${m.view ? ' view' : ''}${m.stream ? ' stream-sourced' : ''}`;
       if (!pic) card.style.setProperty('--amb', m.accent);
 
       // Viewport: name of the live view and its place in the list of the select
       const views = m.view && Array.isArray(a.options) ? a.options : [], at = m.view && live ? views.indexOf(s.state) : -1;
-      const app = m.view ? '' : a.app_name || a.source || '';
-      const title = m.view ? (live ? s.state : '') : a.media_title || (live ? app || m.label : '');
-      const sub = m.view ? (at < 0 ? '' : `${at + 1} / ${views.length}`) : [a.media_series_title, a.media_artist, a.media_album_name].filter(Boolean).join(' · ');
+      const app = m.view || (m.stream && !live) ? '' : m.stream ? [a.app_name,a.source].find(x=>typeof x==='string'&&x.trim())||'' : a.app_name || a.source || '';
+      const title = m.view ? (live ? s.state : '') : (m.stream && !live ? '' : (m.stream?genuine&&typeof a.media_title==='string'?a.media_title:'':a.media_title) || (live ? app || m.label : ''));
+      const sub = m.view ? (at < 0 ? '' : `${at + 1} / ${views.length}`) : m.stream && (!live||!genuine) ? '' : [a.media_series_title,a.media_artist,a.media_album_name].filter(v=>m.stream?typeof v==='string'&&v.trim():!!v).join(' · ');
       if (m.view) {
         const n = views.length, w = Math.min(12, 120 / (n || 1));
         r.getElementById('tvdots').innerHTML = at < 0 || n < 2 ? '' : views.map((_, i) => `<circle class="dot${i === at ? 1 : 0}" cx="${(176 - (n - 1 - i) * w).toFixed(1)}" cy="20" r="${(i === at ? w * .34 : w * .24).toFixed(1)}"/>`).join('');
@@ -454,7 +515,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       this._progress();
 
       // affichage du volume à l'écran quand il change (pas au premier rendu)
-      const vol = Number(a.volume_level), muted = !!a.is_volume_muted, key = `${vol}|${muted}`;
+      const vol = m.stream ? streamVolume(a) : Number(a.volume_level), muted = m.stream ? a.is_volume_muted === true : !!a.is_volume_muted, key = `${vol}|${muted}`;
       if (this._lastVol !== undefined && this._lastVol !== key && live && isFinite(vol)) this._osd(vol, muted);
       this._lastVol = key;
 
@@ -476,7 +537,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         ['vol_down', 'mdi:volume-minus', 'vol_down', null, volOk],
         ['mute', muted ? 'mdi:volume-off' : 'mdi:volume-high', 'mute', muted, has(8)],
         ['vol_up', 'mdi:volume-plus', 'vol_up', null, volOk],
-      ].map((b) => (m.view ? [...b.slice(0, 4), /^(prev|next)$/.test(b[0]) && /^(input_)?select\./.test(c.entity)] : b)).filter((b) => b[4] && c[`show_btn_${b[0]}`] !== false); // case décochée dans l'éditeur : bouton masqué
+      ].map((b) => (m.view ? [...b.slice(0, 4), /^(prev|next)$/.test(b[0]) && /^(input_)?select\./.test(c.entity)] : m.stream ? [...b.slice(0,4), !!streamAction(b[0],s,this._st(c.entity_remote),c,this._hass,m),b[5]] : b)).filter((b) => b[4] && c[`show_btn_${b[0]}`] !== false); // case décochée dans l'éditeur : bouton masqué
       const sig = btns.map((b) => b.join('|')).join(';') + st;
       if (ctr._sig !== sig) {
         ctr._sig = sig;
@@ -489,7 +550,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const pw = this._num(c.entity_power), pu = (this._st(c.entity_power)?.attributes || {}).unit_of_measurement || 'W';
       const V = {
         app: m.view ? [!!s && c.show_app !== false, live ? cut(s.state, 22) : '--', ''] : [!!s && !!app && c.show_app !== false, cut(String(app), 22), ''],
-        volume: [!!s && a.volume_level != null && c.show_volume !== false, muted ? '🔇' : this._fmt(vol * 100, 0), muted ? '' : '%'],
+        volume: [!!s && a.volume_level != null && (!m.stream || live && Number.isFinite(vol)) && c.show_volume !== false, muted ? '🔇' : this._fmt(vol * 100, 0), muted ? '' : '%'],
         power: [!!c.entity_power && c.show_power !== false, this._fmt(pw, pw < 10 ? 1 : 0), pu],
       };
       Object.entries(V).forEach(([k, [show, val, unit]]) => {
@@ -516,7 +577,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         });
         this.appendChild(this._form);
       }
-      const view = (MODELS[modelKey(this._c.model)] || {}).view;
+      const model=MODELS[modelKey(this._c.model)]||{},view=model.view;
       const ent = (name, domain) => ({ name, selector: { entity: domain ? { domain } : {} } });
       const bool = (name, def = true) => ({ name, selector: { boolean: {} }, default: def });
       this._form.hass = this._hass;
@@ -525,6 +586,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         { name: 'model', selector: { select: { mode: 'dropdown', options: Object.entries(MODELS).map(([value, m]) => ({ value, label: m.label })) } } },
+        ...(model.stream&&model.topArt?[{name:'view',selector:{select:{mode:'dropdown',options:[{value:'front',label:'Front'},{value:'top',label:'Top'}]}}}]:[]),
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },

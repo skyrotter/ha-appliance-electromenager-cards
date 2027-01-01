@@ -69,3 +69,5 @@ entity_ssh: switch.office_viewport_ssh_enabled
 
 
 [← All cards](../../README.md#the-cards)
+
+Verified explicit Apple TV and NVIDIA SHIELD front/top profiles: [exact models and actual HA capability notes](apple-shield-streaming.md). Generic photo models remain available unchanged.
