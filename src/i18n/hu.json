@@ -816,6 +816,9 @@
     "charger_image": "Töltő képe (URL vagy /local/ fájl, elölnézet, átlátszó háttér)"
   },
   "robot_vacuum": {
+    "view": "Nézet",
+    "front_view": "Elölnézet",
+    "angle_view": "Háromnegyedes nézet",
     "unknown": "Ismeretlen",
     "unavailable": "Nem elérhető",
     "name": "Robotporszívó",

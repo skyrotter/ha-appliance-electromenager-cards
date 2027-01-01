@@ -816,6 +816,9 @@
     "charger_image": "Laddarbild (URL eller /local/-fil, framifrån, genomskinlig bakgrund)"
   },
   "robot_vacuum": {
+    "view": "Vy",
+    "front_view": "Framifrån",
+    "angle_view": "Trekvartsvy",
     "unknown": "Okänd",
     "unavailable": "Otillgänglig",
     "name": "Robotdammsugare",

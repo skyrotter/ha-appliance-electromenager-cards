@@ -816,6 +816,9 @@
     "charger_image": "Charger image (URL or /local/ file, front view, transparent background)"
   },
   "robot_vacuum": {
+    "view": "View",
+    "front_view": "Front view",
+    "angle_view": "Three-quarter view",
     "unknown": "Unknown",
     "unavailable": "Unavailable",
     "name": "Robot vacuum",

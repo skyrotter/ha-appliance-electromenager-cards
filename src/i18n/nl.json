@@ -816,6 +816,9 @@
     "charger_image": "Afbeelding van de lader (URL of /local/-bestand, vooraanzicht, transparante achtergrond)"
   },
   "robot_vacuum": {
+    "view": "Weergave",
+    "front_view": "Vooraanzicht",
+    "angle_view": "Driekwartaanzicht",
     "unknown": "Onbekend",
     "unavailable": "Niet beschikbaar",
     "name": "Robotstofzuiger",

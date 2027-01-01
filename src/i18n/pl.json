@@ -816,6 +816,9 @@
     "charger_image": "Obraz ładowarki (URL lub plik /local/, widok z przodu, przezroczyste tło)"
   },
   "robot_vacuum": {
+    "view": "Widok",
+    "front_view": "Widok z przodu",
+    "angle_view": "Widok pod kątem",
     "unknown": "Nieznany",
     "unavailable": "Niedostępny",
     "name": "Robot sprzątający",

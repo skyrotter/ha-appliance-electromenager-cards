@@ -816,6 +816,9 @@
     "charger_image": "Image de la borne (URL ou fichier /local/, vue de face, fond transparent)"
   },
   "robot_vacuum": {
+    "view": "Vue",
+    "front_view": "Vue de face",
+    "angle_view": "Vue de trois quarts",
     "unknown": "Inconnu",
     "unavailable": "Indisponible",
     "name": "Robot aspirateur",

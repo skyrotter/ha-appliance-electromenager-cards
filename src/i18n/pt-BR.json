@@ -816,6 +816,9 @@
     "charger_image": "Imagem do carregador (URL ou arquivo /local/, vista de frente, fundo transparente)"
   },
   "robot_vacuum": {
+    "view": "Vista",
+    "front_view": "Vista frontal",
+    "angle_view": "Vista em três quartos",
     "unknown": "Desconhecido",
     "unavailable": "Indisponível",
     "name": "Robô aspirador",
