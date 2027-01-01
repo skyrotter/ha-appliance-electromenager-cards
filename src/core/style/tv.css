@@ -90,3 +90,41 @@
 .tv-nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; max-width: 300px; margin: 2px auto 0; }
 .k-tv .tv-nav button { min-height: 42px; color: var(--primary-text-color); } .k-tv .tv-nav ha-icon { --mdc-icon-size: 24px; }
 .tv-nav .n-up { grid-column: 2; } .tv-nav .n-left { grid-column: 1; } .k-tv .tv-nav .n-ok { font-weight: 700; font-size: 14px; background: color-mix(in srgb, var(--c) 30%, transparent); }
+
+/* TCL front: only an actual media_player state starts its display animation. */
+.tcl-tv-play,.tcl-tv-pause,.tcl-tv-buffer,.tcl-tv-mute { opacity: 0; }
+.tcl-scene-playing .tcl-tv-play,.tcl-scene-paused .tcl-tv-pause,
+.tcl-scene-buffering .tcl-tv-buffer,.tcl-muted:not(.tcl-scene-dark) .tcl-tv-mute { opacity: 1; }
+.k-tv.tcl-scene-dark .tv-content,.k-tv.tcl-scene-dark .tv-ambi { opacity: 0 !important; }
+.k-tv.tcl-tv-active.tv-big .illus { aspect-ratio: 120 / 125; }
+.k-tv.tcl-tv-active:not(.tcl-scene-playing) .tv-ambi .tv-am,
+.k-tv.tcl-tv-active:not(.tcl-scene-playing) .tv-src :is(ha-icon,img),
+.k-tv.tcl-tv-active .tv-src,.k-tv.tcl-tv-active .tv-boot .tv-content { animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+ .tcl-scene-playing:not(.no-anim) .tcl-tv-track { animation: tcl-tv-flow 2s linear infinite; }
+ .tcl-scene-buffering:not(.no-anim) .tcl-tv-buffer { animation: tcl-tv-turn 1.05s linear infinite; transform-origin: center; transform-box: fill-box; }
+}
+@keyframes tcl-tv-flow { to { stroke-dashoffset: -58; } }
+@keyframes tcl-tv-turn { to { transform: rotate(1turn); } }
+
+/* Sony front faces: only explicit playback animates, never an app or input name. */
+.sony-tv-play,.sony-tv-pause,.sony-tv-buffer,.sony-tv-mute { opacity: 0; }
+.sony-scene-playing .sony-tv-play,.sony-scene-paused .sony-tv-pause,
+.sony-scene-buffering .sony-tv-buffer,.sony-muted:not(.sony-scene-dark) .sony-tv-mute { opacity: 1; }
+.k-tv.sony-scene-dark .tv-content,.k-tv.sony-scene-dark .tv-ambi { opacity: 0 !important; }
+.k-tv.sony-tv-active.tv-big .illus { aspect-ratio: 120 / 125; }
+.k-tv.sony-tv-active:not(.sony-scene-playing) .tv-ambi .tv-am,
+.k-tv.sony-tv-active:not(.sony-scene-playing) .tv-src :is(ha-icon,img),
+.k-tv.sony-tv-active .tv-src,.k-tv.sony-tv-active .tv-boot .tv-content { animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+ .sony-scene-playing:not(.no-anim) .sony-tv-track { animation: sony-tv-flow 2s linear infinite; }
+ .sony-scene-buffering:not(.no-anim) .sony-tv-buffer { animation: sony-tv-turn 1.05s linear infinite; transform-origin: center; transform-box: fill-box; }
+}
+@keyframes sony-tv-flow { to { stroke-dashoffset: -46; } }
+@keyframes sony-tv-turn { to { transform: rotate(1turn); } }
+
+/* Exact Epson projector optical indication, not a measured lamp status. */
+.epson-projector .epson-optical-light { opacity: 0; transition: opacity .25s ease; }
+.k-tv.epson-tv-active.st-screen_on:not(.epson-scene-dark) .epson-optical-light { opacity: 1; }
+.k-tv.no-anim .epson-optical-light { transition: none; }
+@media (prefers-reduced-motion: reduce) { .epson-optical-light { transition: none; } }

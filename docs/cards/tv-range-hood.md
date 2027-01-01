@@ -116,3 +116,7 @@ light: light.hood_light         # optional
 **LG**: `model` draws the LG televisions: see [LG televisions and soundbars](lg-tv.md). `model` draws the LG wall hood (range hood card), with every state of LG ThinQ: see [LG kitchen range](lg-kitchen.md).
 
 [← All cards](../../README.md#the-cards)
+
+See [verified TCL and TCL Roku fronts](tcl-tv.md) for the exact hardware references and compatible integration paths.
+
+See [Sony BRAVIA front references](sony-tv.md) and [Epson projector front references](epson-projectors.md).

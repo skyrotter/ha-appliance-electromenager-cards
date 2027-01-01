@@ -19,6 +19,17 @@
   /* Chaque modèle : photo, position dans le dessin (x, y, w, h), couleur d'accent, point d'émission des ondes,
      et calque lumineux propre (LED). Coordonnées = px photo × échelle + décalage. */
   const MODELS = {
+    // Roku OEM front-face references; no physical status-lamp telemetry is inferred.
+    roku_express_3960: {label:'Roku Express (3960)',roku:true,box:[192,94,100,26],accent:'#8d5fc6',wave:[192,107],led:'',art:`<g class="photo roku-front" data-roku-front="express"><path d="M193 101 Q196 94 205 94 H282 Q290 94 291 101 V114 Q291 120 283 120 H201 Q193 120 193 113Z" fill="#26282c" stroke="#45484b"/><path d="M197 103 Q243 99 287 103 V114 Q287 117 283 117H201Q197 117 197 113Z" fill="#141619"/><circle cx="206" cy="111" r="1.1" fill="#45515a"/></g>`},
+    roku_premiere_3920_black: {label:'Roku Premiere (3920) • Black',roku:true,box:[192,95,100,25],accent:'#8d5fc6',wave:[192,107],led:'',art:`<g class="photo roku-front" data-roku-front="premiere-black"><rect x="193" y="95" width="98" height="25" rx="4" fill="#25272a" stroke="#45484b"/><rect x="195" y="101" width="94" height="17" rx="2.5" fill="#151719"/><circle cx="280" cy="110" r="1.1" fill="#47515b"/></g>`},
+    roku_premiere_3920_white: {label:'Roku Premiere (3920) • White',roku:true,box:[192,95,100,25],accent:'#8d5fc6',wave:[192,107],led:'',art:`<g class="photo roku-front" data-roku-front="premiere-white"><rect x="193" y="95" width="98" height="25" rx="4" fill="#e3e4e3" stroke="#b5b8ba"/><rect x="195" y="101" width="94" height="17" rx="2.5" fill="#151719"/><circle cx="280" cy="110" r="1.1" fill="#47515b"/></g>`},
+    roku_stick_4k_3820: {label:'Roku Streaming Stick 4K / 4K+ (3820 / 3821)',roku:true,box:[189,73,104,24],accent:'#8d5fc6',wave:[190,85],led:'',art:`<g class="photo roku-front" data-roku-front="stick"><rect x="189" y="78" width="16" height="14" rx="1.5" fill="#b7bdc0" stroke="#747a7d"/><path d="M192 83h10m-10 4h10" stroke="#6f777b"/><rect x="204" y="73" width="88" height="24" rx="4" fill="#26282b" stroke="#414447"/><text x="247" y="88" text-anchor="middle" font-size="9" fill="#75787c" font-weight="600">Roku</text><path d="M283 85h4" stroke="#4e555c" stroke-linecap="round"/></g>`},
+    roku_ultra_4850: {label:'Roku Ultra (4850)',roku:true,box:[191,93,102,21],accent:'#8d5fc6',wave:[191,103],led:'',art:`<g class="photo roku-front" data-roku-front="ultra"><path d="M192 100h-6v10h7" fill="#784bab"/><path d="M193 99 Q196 93 209 93H280Q290 93 292 99V108Q292 114 283 114H202Q193 114 193 108Z" fill="#292a2c" stroke="#454649"/><path d="M197 102h91v6h-91Z" fill="#161719"/><path d="M202 110h67" stroke="#494c50" stroke-width="1.3" stroke-dasharray="1 3"/><path d="M280 105h5" stroke="#4e545a" stroke-linecap="round"/></g>`},
+    roku_ultra_lt_4801: {label:'Roku Ultra LT (4801)',roku:true,box:[191,93,102,24],accent:'#8d5fc6',wave:[191,104],led:'',art:`<g class="photo roku-front" data-roku-front="ultra-lt"><path d="M192 101h-6v10h7" fill="#784bab"/><path d="M193 100 Q196 93 209 93H280Q290 93 292 100V110Q292 117 283 117H202Q193 117 193 110Z" fill="#28292c" stroke="#454649"/><path d="M198 103h89v6h-89Z" fill="#18191b"/><path d="M204 112h58" stroke="#484b4e" stroke-width="1.5" stroke-dasharray="2 4"/><rect x="277" y="104" width="8" height="3" rx="1.4" fill="#52575b"/></g>`},
+    roku_streambar_9102: {label:'Roku Streambar (9102)',roku:true,box:[38,134,224,39],accent:'#8d5fc6',wave:[190,126],led:'',art:`<g class="photo roku-front" data-roku-front="streambar"><rect x="38" y="134" width="224" height="39" rx="8" fill="#202124" stroke="#47494d"/><path d="M45 142h210m-210 4h210m-210 4h210m-210 4h210m-210 4h210m-210 4h210m-210 4h210" stroke="#4a4b4e" stroke-width="1.3" stroke-dasharray=".7 2"/><text x="150" y="157" font-size="8" text-anchor="middle" font-weight="600" fill="#777a7e">Roku</text></g>`},
+    roku_streambar_se_9104: {label:'Roku Streambar SE (9104)',roku:true,box:[76,135,148,37],accent:'#8d5fc6',wave:[194,126],led:'',art:`<g class="photo roku-front" data-roku-front="streambar-se"><rect x="76" y="135" width="148" height="37" rx="7" fill="#28292b" stroke="#4d4e52"/><path d="M82 142h136m-136 4h136m-136 4h136m-136 4h136m-136 4h136m-136 4h136m-136 4h136" stroke="#525456" stroke-width="1.1" stroke-dasharray=".9 2"/><text x="150" y="156" font-size="9" text-anchor="middle" font-weight="600" fill="#85868a">Roku</text></g>`},
+    roku_streambar_pro_9101: {label:'Roku Streambar Pro (9101R2)',roku:true,box:[15,136,270,33],accent:'#8d5fc6',wave:[202,126],led:'',art:`<g class="photo roku-front" data-roku-front="streambar-pro"><rect x="15" y="136" width="270" height="33" rx="6" fill="#222325" stroke="#414345"/><path d="M20 143h260m-260 4h260m-260 4h260m-260 4h260m-260 4h260m-260 4h260" stroke="#4b4c4e" stroke-width="1.2" stroke-dasharray=".7 1.8"/></g>`},
+
     shield_tv_pro: {
       label: 'NVIDIA Shield TV Pro', img: 'data:image/webp;base64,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', box: [204, 22, 86.3, 150], accent: '#76b900', wave: [214, 70],
       // bande verte de la photo : coin haut → nœud → bas, et petite branche à droite
@@ -95,8 +106,30 @@
     },
   };
   const BTN_KEYS = ['power', 'home', 'prev', 'play_pause', 'next', 'source', 'vol_down', 'mute', 'vol_up'];
-  const ALIAS = { viewport: 'unifi_viewport', ufpviewport: 'unifi_viewport', firetvstickgen1: 'fire_tv_stick_gen1', firetvgen1: 'fire_tv_stick_gen1', firetv: 'fire_tv_stick', firetvstick: 'fire_tv_stick', amazonfiretv: 'fire_tv_stick', orange: 'orange_tv', orangetv: 'orange_tv', kaon: 'orange_tv', shield: 'shield_tv_pro', appletv: 'apple_tv_4k', appletv4k: 'apple_tv_4k', apple: 'apple_tv_4k', shieldtvpro: 'shield_tv_pro', xiaomi: 'xiaomi_tv_box_s', xiaomitvboxs: 'xiaomi_tv_box_s', mibox: 'xiaomi_tv_box_s', freebox: 'freebox_pop', freeboxpop: 'freebox_pop', devialet: 'freebox_devialet', freeboxdevialet: 'freebox_devialet', playerdevialet: 'freebox_devialet', freeboxplayerdevialet: 'freebox_devialet', delta: 'freebox_devialet', freeboxdelta: 'freebox_devialet', playerdelta: 'freebox_devialet', revolution: 'freebox_revolution', freeboxrevolution: 'freebox_revolution', playerrevolution: 'freebox_revolution', freeboxplayerrevolution: 'freebox_revolution', playerpop: 'freebox_pop', googletv: 'google_tv', chromecastgoogletv: 'google_tv', chromecast3: 'chromecast', chromecastgen3: 'chromecast', googletvstreamer: 'google_tv_streamer', tvstreamer: 'google_tv_streamer' };
+  const ALIAS = { rokuexpress3960: 'roku_express_3960', rokustick4k3821: 'roku_stick_4k_3820', rokustreamingstick4k3821: 'roku_stick_4k_3820', roku3821: 'roku_stick_4k_3820', viewport: 'unifi_viewport', ufpviewport: 'unifi_viewport', firetvstickgen1: 'fire_tv_stick_gen1', firetvgen1: 'fire_tv_stick_gen1', firetv: 'fire_tv_stick', firetvstick: 'fire_tv_stick', amazonfiretv: 'fire_tv_stick', orange: 'orange_tv', orangetv: 'orange_tv', kaon: 'orange_tv', shield: 'shield_tv_pro', appletv: 'apple_tv_4k', appletv4k: 'apple_tv_4k', apple: 'apple_tv_4k', shieldtvpro: 'shield_tv_pro', xiaomi: 'xiaomi_tv_box_s', xiaomitvboxs: 'xiaomi_tv_box_s', mibox: 'xiaomi_tv_box_s', freebox: 'freebox_pop', freeboxpop: 'freebox_pop', devialet: 'freebox_devialet', freeboxdevialet: 'freebox_devialet', playerdevialet: 'freebox_devialet', freeboxplayerdevialet: 'freebox_devialet', delta: 'freebox_devialet', freeboxdelta: 'freebox_devialet', playerdelta: 'freebox_devialet', revolution: 'freebox_revolution', freeboxrevolution: 'freebox_revolution', playerrevolution: 'freebox_revolution', freeboxplayerrevolution: 'freebox_revolution', playerpop: 'freebox_pop', googletv: 'google_tv', chromecastgoogletv: 'google_tv', chromecast3: 'chromecast', chromecastgen3: 'chromecast', googletvstreamer: 'google_tv_streamer', tvstreamer: 'google_tv_streamer' };
   const modelKey = (m) => { const k = String(m || '').toLowerCase(); if (MODELS[k]) return k; const n = k.replace(/[^a-z0-9]/g, ''); return ALIAS[n] || 'shield_tv_pro'; };
+
+  // Explicit native Roku capabilities, not guessed TV status/commands.
+  const rokuState = (s) => ['off','standby','idle','on','playing','paused','buffering'].includes(s?.state) ? s.state : 'unavailable';
+  const rokuVolume = (a) => typeof a.volume_level === 'number' && Number.isFinite(a.volume_level) && a.volume_level >= 0 && a.volume_level <= 1 ? a.volume_level : NaN;
+  const rokuAction = (k, s, remote, c) => {
+    if (!/^media_player\./.test(c.entity || '') || c.show_controls === false || c[`show_btn_${k}`] === false) return null;
+    const st=rokuState(s), a=s?.attributes || {}, sf=a.supported_features;
+    const has = bit => Number.isSafeInteger(sf) && sf >= 0 && !!(sf & bit);
+    const vol=rokuVolume(a), live=!['off','standby','unavailable'].includes(st);
+    const call=(service,data={})=>['media_player',service,{entity_id:c.entity,...data}];
+    if (st==='unavailable') return null;
+    if (k==='power') return live ? has(256) && call('turn_off') : has(128) && call('turn_on');
+    if (!live) return null;
+    if (k==='home') return /^remote\./.test(c.entity_remote || '') && remote?.state==='on' && ['remote','send_command',{entity_id:c.entity_remote,command:'home'}];
+    if (k==='play_pause') return st==='playing' ? has(1) && call('media_pause') : st==='paused' && has(16384) && call('media_play');
+    if (k==='prev') return has(16) && call('media_previous_track');
+    if (k==='next') return has(32) && call('media_next_track');
+    if (k==='source') {const list=Array.isArray(a.source_list) ? [...new Set(a.source_list.filter(x=>typeof x==='string'&&x.trim()))] : []; return has(2048)&&list.length>1&&call('select_source',{source:list[(list.indexOf(a.source)+1)%list.length]});}
+    if (k==='mute') return has(8) && typeof a.is_volume_muted==='boolean' && call('volume_mute',{is_volume_muted:!a.is_volume_muted});
+    if (k==='vol_up'||k==='vol_down') {const up=k==='vol_up', n=Number(c.volume_step), step=Number.isFinite(n)&&n>0&&n<=1?n:.05; return has(4)&&Number.isFinite(vol) ? call('volume_set',{volume_level:Math.round(Math.max(0,Math.min(1,vol+(up?step:-step)))*100)/100}) : has(1024)&&call(up?'volume_up':'volume_down');}
+    return null;
+  };
 
   const CSS = `
 :host{display:block;height:100%}ha-card{height:100%;box-sizing:border-box;display:block;padding:10px 12px 12px;overflow:hidden;
@@ -182,6 +215,9 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
 .photo{transition:filter .6s}
 .off .photo,.unavailable .photo{filter:brightness(.72) saturate(.7)}
 .shadow{opacity:.5}
+.roku .sby,.roku .waves{display:none}
+.roku:not(.playing) .aur ellipse{animation:none}
+@media (prefers-reduced-motion:reduce){.roku *{animation:none!important;transition:none!important}}
 .waves path{fill:none;stroke:var(--acc);stroke-width:1.6;stroke-linecap:round;opacity:0}
 .playing .waves path{animation:tvwave 1.8s ease-out infinite}
 .waves path:nth-child(2){animation-delay:.3s!important}.waves path:nth-child(3){animation-delay:.6s!important}
@@ -351,6 +387,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 
     _state() {
       const s = this._st(this._c.entity);
+      if (this._model?.roku) return rokuState(s);
       if (!s) return 'unavailable';
       const raw = String(s.state).toLowerCase();
       if (this._model && this._model.view) return ['unavailable', 'unknown'].includes(raw) ? raw : 'on'; // the state is the name of the live view
@@ -382,8 +419,9 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     // position de lecture estimée : media_position + temps écoulé depuis media_position_updated_at
     _progress() {
       if (!this._built || !this._hass) return;
-      const s = this._st(this._c.entity); if (!s) return;
+      const s = this._st(this._c.entity); if (!s) { if(this._model.roku) this._card.classList.remove('hasdur'); return; }
       const a = s.attributes || {}, dur = Number(a.media_duration), pos = Number(a.media_position);
+      if (this._model.roku && (!['playing','paused'].includes(rokuState(s)) || typeof a.media_duration !== 'number' || !Number.isFinite(a.media_duration) || typeof a.media_position !== 'number' || !Number.isFinite(a.media_position) || a.media_position < 0 || (a.media_position_updated_at && !Number.isFinite(Date.parse(a.media_position_updated_at))))) { this._card.classList.remove('hasdur'); return; }
       if (!(dur > 0) || !isFinite(pos)) { this._card.classList.remove('hasdur'); return; }
       let p = pos;
       if (String(s.state) === 'playing' && a.media_position_updated_at) p += (Date.now() - Date.parse(a.media_position_updated_at)) / 1000;
@@ -402,6 +440,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     _cmd(k) {
       const hass = this._hass, c = this._c, id = c.entity, s = this._st(id); if (!s) return;
       const a = s.attributes || {}, sf = Number(a.supported_features), step = Number(c.volume_step) || 0.05;
+      if (this._model.roku) {const job=rokuAction(k,s,this._st(c.entity_remote),c); if(job) hass.callService(...job); return;}
       if (this._model.view) return hass.callService(id.split('.')[0], k === 'prev' ? 'select_previous' : 'select_next', { entity_id: id, cycle: true });
       const call = (svc, data = {}) => hass.callService('media_player', svc, { entity_id: id, ...data });
       const off = ['off', 'standby', 'unavailable'].includes(String(s.state).toLowerCase());
@@ -434,14 +473,14 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const pic = c.show_artwork !== false && live ? a.entity_picture_local || a.entity_picture || '' : '';
       const art = r.getElementById('tvart');
       if (pic !== this._lastPic) { this._lastPic = pic; card.classList.remove('artok'); if (pic) art.setAttribute('href', pic); else art.removeAttribute('href'); this._ambient(pic); }
-      card.className = `${st}${pic ? ' hasart' : ' noart'}${card.classList.contains('artok') ? ' artok' : ''}${card.classList.contains('hasdur') ? ' hasdur' : ''}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}${m.view ? ' view' : ''}`;
+      card.className = `${st}${pic ? ' hasart' : ' noart'}${card.classList.contains('artok') ? ' artok' : ''}${card.classList.contains('hasdur') ? ' hasdur' : ''}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}${m.view ? ' view' : ''}${m.roku ? ' roku' : ''}`;
       if (!pic) card.style.setProperty('--amb', m.accent);
 
       // Viewport: name of the live view and its place in the list of the select
       const views = m.view && Array.isArray(a.options) ? a.options : [], at = m.view && live ? views.indexOf(s.state) : -1;
-      const app = m.view ? '' : a.app_name || a.source || '';
-      const title = m.view ? (live ? s.state : '') : a.media_title || (live ? app || m.label : '');
-      const sub = m.view ? (at < 0 ? '' : `${at + 1} / ${views.length}`) : [a.media_series_title, a.media_artist, a.media_album_name].filter(Boolean).join(' · ');
+      const app = m.view || (m.roku && !live) ? '' : a.app_name || a.source || '';
+      const title = m.view ? (live ? s.state : '') : (m.roku && !live ? '' : a.media_title || (live ? app || m.label : ''));
+      const sub = m.view ? (at < 0 ? '' : `${at + 1} / ${views.length}`) : m.roku && !live ? '' : [a.media_series_title, a.media_artist, a.media_album_name].filter(Boolean).join(' · ');
       if (m.view) {
         const n = views.length, w = Math.min(12, 120 / (n || 1));
         r.getElementById('tvdots').innerHTML = at < 0 || n < 2 ? '' : views.map((_, i) => `<circle class="dot${i === at ? 1 : 0}" cx="${(176 - (n - 1 - i) * w).toFixed(1)}" cy="20" r="${(i === at ? w * .34 : w * .24).toFixed(1)}"/>`).join('');
@@ -454,7 +493,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       this._progress();
 
       // affichage du volume à l'écran quand il change (pas au premier rendu)
-      const vol = Number(a.volume_level), muted = !!a.is_volume_muted, key = `${vol}|${muted}`;
+      const vol = m.roku ? rokuVolume(a) : Number(a.volume_level), muted = m.roku ? a.is_volume_muted === true : !!a.is_volume_muted, key = `${vol}|${muted}`;
       if (this._lastVol !== undefined && this._lastVol !== key && live && isFinite(vol)) this._osd(vol, muted);
       this._lastVol = key;
 
@@ -476,7 +515,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         ['vol_down', 'mdi:volume-minus', 'vol_down', null, volOk],
         ['mute', muted ? 'mdi:volume-off' : 'mdi:volume-high', 'mute', muted, has(8)],
         ['vol_up', 'mdi:volume-plus', 'vol_up', null, volOk],
-      ].map((b) => (m.view ? [...b.slice(0, 4), /^(prev|next)$/.test(b[0]) && /^(input_)?select\./.test(c.entity)] : b)).filter((b) => b[4] && c[`show_btn_${b[0]}`] !== false); // case décochée dans l'éditeur : bouton masqué
+      ].map((b) => (m.view ? [...b.slice(0, 4), /^(prev|next)$/.test(b[0]) && /^(input_)?select\./.test(c.entity)] : m.roku ? [...b.slice(0,4), !!rokuAction(b[0],s,this._st(c.entity_remote),c),b[5]] : b)).filter((b) => b[4] && c[`show_btn_${b[0]}`] !== false); // case décochée dans l'éditeur : bouton masqué
       const sig = btns.map((b) => b.join('|')).join(';') + st;
       if (ctr._sig !== sig) {
         ctr._sig = sig;
@@ -489,7 +528,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const pw = this._num(c.entity_power), pu = (this._st(c.entity_power)?.attributes || {}).unit_of_measurement || 'W';
       const V = {
         app: m.view ? [!!s && c.show_app !== false, live ? cut(s.state, 22) : '--', ''] : [!!s && !!app && c.show_app !== false, cut(String(app), 22), ''],
-        volume: [!!s && a.volume_level != null && c.show_volume !== false, muted ? '🔇' : this._fmt(vol * 100, 0), muted ? '' : '%'],
+        volume: [!!s && a.volume_level != null && (!m.roku || live && Number.isFinite(vol)) && c.show_volume !== false, muted ? '🔇' : this._fmt(vol * 100, 0), muted ? '' : '%'],
         power: [!!c.entity_power && c.show_power !== false, this._fmt(pw, pw < 10 ? 1 : 0), pu],
       };
       Object.entries(V).forEach(([k, [show, val, unit]]) => {

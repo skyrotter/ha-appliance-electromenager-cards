@@ -6175,7 +6175,148 @@ const tvAmbi = (c) => {
   return `<g class="tv-ambi">${AMBI_COLORS.map((_, n) => img(n, `tv-am tv-am${n}`)).join("")}</g>`;
 };
 
-SVG.tv = (c) => `
+/* TCL's physical reference families; similar retail codes do not assume equivalent feet. */
+const TCL_TV = {
+ tcl_c7k_98: ["TCL 98C7K (2025 AU)", "c7k98", "black", ["feet","wall"]],
+ tcl_c8k_98: ["TCL 98C8K (2025 AU)", "c8k98", "black", ["feet","wall"]],
+ tcl_c7l_75: ["TCL 75C7L (2026 AU/UK)", "c7l75", "black", ["stand","wall"]],
+ tcl_c7l_98: ["TCL 98C7L (2026 AU/UK)", "c7l98", "black", ["feet","wall"]],
+ tcl_c8l_98: ["TCL 98C8L-UK (2026 UK)", "c8l98", "black", ["feet","wall"]],
+ tcl_c645_55: ["TCL 55C645 (2023 AU)", "c645", "black", ["feet","wall"]],
+ tcl_c745_55: ["TCL 55C745 (2023 AU)", "c745", "black", ["stand","wall"]],
+ tcl_c845_65: ["TCL 65C845 (2023 AU)", "c845", "black", ["stand","wall"]],
+ tcl_roku_s325_32: ["TCL Roku TV 32S325 (3-series US/CA)", "s325", "black", ["feet","wall"]],
+ tcl_roku_s435_55: ["TCL Roku TV 55S435 (2020 US/CA)", "s435", "black", ["feet","wall"]],
+ tcl_roku_s535_55: ["TCL Roku TV 55S535 (2020 US/CA)", "s535", "brushed_metal", ["feet","wall"]],
+ tcl_roku_q825_65: ["TCL Roku TV 65Q825 (2019 US)", "q825", "brushed_metal", ["stand","wall"]],
+
+ tcl_c6k: ["TCL 55C6K (2025)", "c6k", "black", ["feet","wall"]],
+ tcl_c7k: ["TCL 65C7K (2025)", "c7k", "black", ["stand","wall"]],
+ tcl_c8k: ["TCL 65C8K / C85K (2025)", "c8k", "black", ["stand","wall"]],
+ tcl_c8l: ["TCL 65C8L (2026)", "c8l", "black", ["stand","wall"]],
+ tcl_c855k: ["TCL 65C855K (2024 UK)", "c855", "black", ["stand","wall"]],
+ tcl_roku_6_2018: ["TCL Roku TV 55R617 / 55R613 (2018 US)", "r617", "brushed_metal", ["feet","wall"]],
+ tcl_roku_r635_65: ["TCL Roku TV 65R635 (2020 US)", "r635", "brushed_metal", ["feet","feet_narrow","wall"]],
+ tcl_roku_r655_65: ["TCL Roku TV 65R655 (2022 US)", "r655", "black", ["stand","wall"]],
+};
+const tclTvModel = c => Object.hasOwn(TCL_TV,c?.model) ? TCL_TV[c.model] : null;
+const reportedTvBrand = c => sonyTvModel(c) ? "sony" : tclTvModel(c) ? "tcl" : epsonProjectorModel(c) ? "epson" : "";
+const reportedTvMeasuredVolume = a => typeof a?.volume_level==="number" && Number.isFinite(a.volume_level) && a.volume_level>=0 && a.volume_level<=1;
+const TV_STYLE_ALIASES={wall:"wall",mural:"wall",stand:"stand",pied:"stand",base:"stand",feet:"feet",pieds:"feet",legs:"feet"};
+const tclTvView = c => {
+ const data=tclTvModel(c); if (!data) return "";
+ const [label,body,finish,mounts]=data, option=String(c.style || "").toLowerCase();
+ const desired=option==="feet_narrow"?option:TV_STYLE_ALIASES[option], mount=mounts.includes(desired)?desired:mounts[0];
+ const brushed=finish==="brushed_metal", nearEdge=["c8k","c8l","c8k98","c8l98","c845","s535"].includes(body);
+ const basePath={c7l75:"M48 102h24v6h9v2H39v-2h9z",c745:"M45 102h3v3h24v-3h3l1 5v1H44v-1z",c845:"M45 102h30v6l1 1H44l1-1z",q825:"M58 103h4v6h34v2H24v-2h34z",c7k:"M51 101h18v7l8 3v2H43v-2l8-3z",c8k:"M52 101h16l2 7 10 2v2H40v-2l10-2z",c8l:"M54 101h12v7l12 2v2H42v-2l12-2z",c855:"M55 101h10v7h13l4 3v1H38v-1l4-3h13z",r655:"M54 101h12v8h12l3 2v2H39v-2l3-2h12z"};
+ const legs=["c6k","r617","r635","c7k98","c8k98","c7l98","c8l98","c645","s325","s435","s535"].includes(body), left=mount==="feet_narrow"?37:({c7k98:13,c8k98:8,c7l98:9,c8l98:8,c645:12,s325:15,s435:14,s535:6}[body]??12), y=body==="r617"||body==="s325"?104:102.8;
+ const foot=({c7k98:"M-2 102h5l-1 3-6 1v-1z",c8k98:"M-1 102h4l-1 3-4 1z",c7l98:"M-2 102h6v3l-9 1v-1z",c8l98:"M-2 102h3v2l-4 3v-3z",c645:"M0 102h2v2l-8 4h-2l7-5z",s325:"M0 104h3l5 8H6l-4-5-5 5h-3z",s435:"M0 103h3l5 5.5h-3l-3-3-5 3h-3z",s535:"M0 102h2v4l6 3H5l-4-3-3 4h-2z"}[body])|| (body==="c6k"?`M0 ${y}h3l5 6.5H6l-4-3-4 3h-2z`:
+  body==="r617"?`M0 ${y}h3l5 6H5l-3-3-6 3h-2z`:`M0 ${y}h3l4 7.1H5l-4-4-4 4h-3z`);
+ const support= mount==="wall"?"":legs?`<g class="tcl-tv-feet" fill="${brushed?"#444e57":"#292f35"}" stroke="#626c75" stroke-width=".4"><path d="${foot}" transform="translate(${left} 0)"/><path d="${foot}" transform="translate(${120-left} 0) scale(-1 1)"/></g>`:
+  `<g class="tcl-tv-stand"><path d="${basePath[body]}" fill="${["c8l","q825"].includes(body)?"#545e64":"#282f37"}" stroke="#717b84" stroke-width=".45"/><path d="M46 110.7h28" stroke="#68747d" stroke-opacity=".7" stroke-width=".4"/></g>`;
+ const y0=nearEdge?36.85:36, h=["r617","s325"].includes(body)?68.4:nearEdge?65.8:67.3;
+ const edge=(body==="s325"?'<path d="M2 101.5h116v3H2z" fill="#33383d"/><path d="M3 102h114" stroke="#4a5157" stroke-width=".35"/>':body==="s435"?'<path d="M2 101.5h116" stroke="#525a61" stroke-width=".55"/><rect x="57.5" y="102" width="5" height="1.5" fill="#b7bdc1"/>':["c7k98","c8k98","c7l98","c8l98","c645","c745"].includes(body)?'<rect x="55" y="102" width="10" height=".65" rx=".15" fill="#22282b"/>':"")+ (brushed?'<path d="M2 102h116m-116 .6h116m-116 .6h116" stroke="#85909a" stroke-width=".23" stroke-opacity=".57"/>' :
+  body==="c8l"?'<path d="M3.3 101.9h113.4" stroke="#737d87" stroke-width=".35"/>' : '<path d="M3 102h114" stroke="#65717d" stroke-opacity=".48" stroke-width=".35"/>');
+ return `<defs>
+  <clipPath id="ID-tcl-pane"><rect x="4" y="38" width="112" height="63" rx=".28"/></clipPath>
+  <linearGradient id="ID-tcl-case" x2="0" y2="1"><stop stop-color="${brushed?"#53616a":"#414b54"}"/><stop offset=".6" stop-color="#20262c"/><stop offset="1" stop-color="${brushed?"#4f5a63":"#333d45"}"/></linearGradient>
+  <linearGradient id="ID-tcl-off" x2="1" y2="1"><stop stop-color="#1a222b"/><stop offset="1" stop-color="#0b1016"/></linearGradient>
+  <linearGradient id="ID-tcl-on" x2="1" y2="1"><stop stop-color="#263b35"/><stop offset="1" stop-color="#141e28"/></linearGradient>
+ </defs>
+ <g class="tcl-tv m-${c.model} f-${finish} mount-${mount} view-front"><title>${label}</title>
+  ${tvAmbi(c)}${support}
+  <rect x="${nearEdge?3.15:2}" y="${y0}" width="${nearEdge?113.7:116}" height="${h}" rx=".45" fill="url(#ID-tcl-case)" stroke="#65727b" stroke-width=".45"/>
+  ${edge}
+  <rect x="4" y="38" width="112" height="63" rx=".28" fill="url(#ID-tcl-off)"/>
+  <g class="tv-content" clip-path="url(#ID-tcl-pane)">
+   <rect x="4" y="38" width="112" height="63" fill="url(#ID-tcl-on)"/>
+   <g class="tcl-tv-play"><path class="tcl-tv-track" d="M24 73h11v-4h11v8h11v-4h11v-4h11v4h17" fill="none" stroke="#9cdcb9" stroke-width="1.3" stroke-linejoin="round" stroke-dasharray="17 12"/><path d="m55 59 13 8-13 8z" fill="#e7f9ee"/></g>
+   <g class="tcl-tv-pause" fill="#e7f9ee"><rect x="54" y="62" width="4" height="14" rx=".6"/><rect x="62" y="62" width="4" height="14" rx=".6"/></g>
+   <g class="tcl-tv-buffer"><circle cx="60" cy="69.5" r="8" fill="none" stroke="#58806f" stroke-width="1.6"/><path d="M60 61.5a8 8 0 0 1 8 8" fill="none" stroke="#e7f9ee" stroke-width="1.8" stroke-linecap="round"/></g>
+   <path class="tcl-tv-mute" d="M97 48h3l4-3v9l-4-3h-3zm9-1 4 5m0-5-4 5" fill="none" stroke="#f0c8a9" stroke-width="1"/>
+  </g>
+ </g>`;
+};
+
+/* Sony UK reference cabinets. The panel is orthographic; stands are depicted in tested front positions. */
+const SONY_TV = {
+ sony_bravia_a80j: ["Sony BRAVIA XR A80J · XR-55A80J (2021)", "a80j", "titanium_black", .843, .564, true, false],
+ sony_bravia_a80j_65: ["Sony BRAVIA XR A80J · XR-65A80J (2021)", "a80j", "titanium_black", 0.7141, 0.4779, true, false],
+ sony_bravia_a80j_77: ["Sony BRAVIA XR A80J · XR-77A80J (2021)", "a80j", "titanium_black", 0.6005, 0.4019, true, false],
+ sony_bravia_a80k: ["Sony BRAVIA XR A80K · XR-55A80K (2022)", "a80k", "titanium_black", .965, .690, true, false],
+ sony_bravia_a80k_65: ["Sony BRAVIA XR A80K · XR-65A80K (2022)", "a80k", "titanium_black", 0.8177, 0.5849, true, false],
+ sony_bravia_a80k_77: ["Sony BRAVIA XR A80K · XR-77A80K (2022)", "a80k", "titanium_black", 0.8182, 0.3595, true, false],
+ sony_bravia_a80l: ["Sony BRAVIA XR A80L · XR-55A80L (2023)", "a80", "titanium_black", .949, .707, true, false],
+ sony_bravia_a80l_65: ["Sony BRAVIA XR A80L · XR-65A80L (2023)", "a80", "titanium_black", 0.8039, 0.5988, true, false],
+ sony_bravia_a80l_77: ["Sony BRAVIA XR A80L · XR-77A80L (2023)", "a80", "titanium_black", 0.8043, 0.3455, true, false],
+ sony_bravia_a80l_83: ["Sony BRAVIA XR A80L · XR-83A80L (2023 US front reference)", "a80edge", "titanium_black", 1.0162, 0.3784, true, false],
+ sony_bravia_a95l: ["Sony BRAVIA XR A95L · XR-55A95L (2023)", "a95", "black", .999, null, true, false],
+ sony_bravia_a95l_77: ["Sony BRAVIA XR A95L · XR-77A95L (2023)", "a95", "black", .999, .341, true, false],
+ sony_bravia_a95k: ["Sony BRAVIA XR A95K · XR-55A95K (2022)", "a95k", "titanium_black", null, null, false, false],
+ sony_bravia_3: ["Sony BRAVIA 3 · K-55S3 (2025 UK)", "br3", "black", .834, .345, false, false],
+ sony_bravia_3_43: ["Sony BRAVIA 3 · K-43S3 (2025 UK)", "br3", "black", 0.7417, null, false, false],
+ sony_bravia_3_50: ["Sony BRAVIA 3 · K-50S3 (2025 UK)", "br3", "black", 0.639, null, false, false],
+ sony_bravia_3_85: ["Sony BRAVIA 3 · K-85S3 (2025 UK, Slim Blade)", "br3blade", "black", 0.8059, 0.3472, false, false],
+ sony_bravia_3_ii: ["Sony BRAVIA 3 II · K-55XR35M2 (2026)", "br3m2", "black", .843, .367, false, false],
+ sony_bravia_3_ii_43: ["Sony BRAVIA 3 II · K-43XR35M2 (2026)", "br3m2", "black", 0.8445, null, false, false],
+ sony_bravia_7: ["Sony BRAVIA 7 · K-65XR70 (2024)", "br7", "dark_silver", .842, .332, true, true],
+ sony_bravia_7_ii: ["Sony BRAVIA 7 II · K-65XR75M2 (2026)", "br7m2", "black", null, null, false, false],
+ sony_bravia_7_ii_98: ["Sony BRAVIA 7 II · K-98XR75M2 (2026, T Shape)", "br7m2large", "black", 0.8491, null, false, false],
+ sony_bravia_8: ["Sony BRAVIA 8 · K-65XR80 (2024)", "br8", "dark_silver", .863, .405, true, true],
+ sony_bravia_8_ii: ["Sony BRAVIA 8 II · K-65XR8M2 (2025)", "br8m2", "black", .999, null, true, false],
+ sony_bravia_9: ["Sony BRAVIA 9 · K-65XR90 (2024)", "br9", "dark_silver", .983, .333, true, true],
+ sony_bravia_9_ii: ["Sony BRAVIA 9 II · K-75XR95M2 (2026)", "br9m2", "black", null, null, false, false],
+ sony_bravia_9_ii_115: ["Sony BRAVIA 9 II · K-115XR95M2 (2026, T Shape)", "br9m2large", "aluminum_black", 0.7349, null, false, false],
+};
+const sonyTvModel = c => Object.hasOwn(SONY_TV,c?.model) ? SONY_TV[c.model] : null;
+const sonyTvView = c => {
+ const data=sonyTvModel(c); if (!data) return "";
+ const [label, body, finish, outside, inside, tall, insideTall]=data;
+ const requested=String(c.style || "").toLowerCase(), central=outside===null;
+ const mount=TV_STYLE_ALIASES[requested]==="wall" ? "wall" : central ? "stand" : requested==="feet_narrow" && inside ? "feet_narrow" :
+  requested==="feet_soundbar" && tall ? "feet_soundbar" : requested==="feet_narrow_soundbar" && insideTall ? "feet_narrow_soundbar" : "feet";
+ const tucked=mount==="feet_narrow" || mount==="feet_narrow_soundbar", raised=mount.endsWith("soundbar");
+ const metal=finish==="dark_silver", oled=/^(a80|a80j|a80k|a80edge|a95|a95k|br8|br8m2)$/.test(body);
+ const [light,deep,edge]=metal?["#65717a","#292f35","#9da7ab"]:["titanium_black","aluminum_black"].includes(finish)?["#454c51","#1c2227","#757e86"]:["#343c44","#171d22","#57616b"];
+ const feetMetal=!/^(br3|br3m2|br3blade|a80j|a80k)$/.test(body), footPaint=feetMetal?"#505b64":"#242a31";
+ const maxFoot=Math.min(body==="a80edge"?114:109,112*(tucked?inside:outside)), origin=60-maxFoot/2, y=(body==="br3"||body==="br3blade")?104:oled?102.5:101.9;
+ const lift=raised?9:(body==="br3"||body==="br3blade")?6:body==="a95"?3:body==="br8"?3.7:4.4;
+ const end=y+lift;
+ const path=/^br[79]m2large$/.test(body) ? `M-1 ${y}h2v${lift-1}h4v1H-4v-1h3z` : body==="br3blade" ? `M0 ${y}h2v${lift-1}h3v1H-3z` : body==="a80edge" ? `M0 ${y}h2.9v${lift}h-4.1v-1.1z` : body==="br3m2" ? `M0 ${y}h2v${lift-1}h5v1H-5v-1h5z` : body==="br3" || /^a80/.test(body) ? `M0 ${y}h3l5 ${lift}H-3z` :
+  body==="a95" || body==="br8m2" ? `M0 ${y}h2.9v${lift}h-4.1v-1.1z` : `M-1 ${y}h3v${lift-.7}h5v.7H-4v-.7h3z`;
+ const feet=mount==="wall"?"":body==="a95k"?
+   '<g class="sony-tv-slab"><path d="M1.5 102.1h117v3.4H1.5z" fill="#242930" stroke="#555e68" stroke-width=".55"/><path d="M3 104.2h114" stroke="#5d6872" stroke-opacity=".65" stroke-width=".45"/></g>':
+   central ? `<g class="sony-tv-mirage"><rect x="39" y="102.2" width="42" height="8" rx=".8" fill="${body==="br9m2"?"#aebbca":"#8fadb9"}" fill-opacity=".23" stroke="#94aab7" stroke-width=".4"/><path d="M40 104h40m-39 2h38m-37 2h36" stroke="#adc2ca" stroke-width=".45" stroke-opacity=".45"/><path d="M34 109.5h52v1.4H34z" fill="${body==="br9m2"?"#87949e":"#53606a"}" stroke="#9eafb8" stroke-width=".35"/></g>`:
+   `<g class="sony-tv-feet" fill="${footPaint}" stroke="${feetMetal?"#85929c":"#4b535a"}" stroke-width=".4"><path d="${path}" transform="translate(${origin.toFixed(2)} 0)"/><path d="${path}" transform="translate(${(120-origin).toFixed(2)} 0) scale(-1 1)"/><path d="M${(origin-2).toFixed(2)} ${end.toFixed(2)}h4m${(116-2*origin).toFixed(2)} 0h4" fill="none" opacity=".48"/></g>`;
+ const lip=/^br[79]m2/.test(body) ? '<path d="M2.4 101.7h115.2" stroke="#6e8990" stroke-width=".55" stroke-dasharray=".8 .65"/><path d="M2.4 102.55h115.2" stroke="#42515c" stroke-width=".45"/>' :
+  body==="br3m2" ? '<path d="M3 101.7h114" stroke="#5b6570" stroke-width=".5"/><path d="M56 102.4h8" stroke="#7a838f" stroke-opacity=".55" stroke-width=".32"/>' :
+  (body==="br3"||body==="br3blade") ? '<path d="M3 102h114v2H3z" fill="#202831"/><path d="M50 103h20" stroke="#54616b" stroke-width=".35"/>' :
+  body==="br9" ? '<path d="M3 101.7h114m-114 .55h114m-114 .55h114" stroke="#7f8991" stroke-opacity=".74" stroke-width=".25"/>' :
+  body==="br7" ? '<path d="M2 102.7h116" stroke="#87939b" stroke-width=".55" stroke-dasharray="1.1 .6"/>' :
+  body==="br8" ? '<path d="M3.2 101.7h113.6" stroke="#a0a9b2" stroke-width=".45"/>' :
+  '<path d="M3.5 102h113" stroke="#74808a" stroke-opacity=".62" stroke-width=".3"/>';
+ return `<defs>
+  <clipPath id="ID-sony-screen"><rect x="4" y="38" width="112" height="63" rx=".25"/></clipPath>
+  <linearGradient id="ID-sony-cab" x2="0" y2="1"><stop stop-color="${light}"/><stop offset=".55" stop-color="${deep}"/><stop offset="1" stop-color="${light}"/></linearGradient>
+  <linearGradient id="ID-sony-off" x2="1" y2="1"><stop stop-color="${oled?"#141b25":"#242b35"}"/><stop offset="1" stop-color="#090d14"/></linearGradient>
+  <linearGradient id="ID-sony-on" x2="1" y2="1"><stop stop-color="#423044"/><stop offset=".55" stop-color="#252338"/><stop offset="1" stop-color="#141d30"/></linearGradient>
+ </defs>
+ <g class="sony-tv m-${c.model} f-${finish} mount-${mount} view-front"><title>${label}</title>
+  ${tvAmbi(c)}${feet}
+  <rect x="${oled?2.7:1.65}" y="${oled?36.85:35.85}" width="${oled?114.6:116.7}" height="${(body==="br3"||body==="br3blade")?68.35:66.25}" rx="${body==="a95"?".2":".65"}" fill="url(#ID-sony-cab)" stroke="${edge}" stroke-width=".5"/>
+  ${lip}
+  <rect x="4" y="38" width="112" height="63" rx=".25" fill="url(#ID-sony-off)"/>
+  <g class="tv-content" clip-path="url(#ID-sony-screen)">
+   <rect x="4" y="38" width="112" height="63" fill="url(#ID-sony-on)"/>
+   <g class="sony-tv-play"><path d="M37 84h46" stroke="#73718e" stroke-width="1.4" stroke-linecap="round"/><path class="sony-tv-track" d="M37 84h46" stroke="#f1bada" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="13 33"/><path d="m55 60 13 8-13 8z" fill="#f8ecff"/></g>
+   <g class="sony-tv-pause" fill="#f8ecff"><rect x="54" y="62" width="4" height="14" rx=".7"/><rect x="62" y="62" width="4" height="14" rx=".7"/></g>
+   <g class="sony-tv-buffer"><circle cx="60" cy="69.5" r="8" stroke="#746d95" stroke-width="1.5" fill="none"/><path d="M60 61.5a8 8 0 0 1 8 8" stroke="#f8ecff" stroke-width="2" stroke-linecap="round" fill="none"/></g>
+   <path class="sony-tv-mute" d="M97 48h3l4-3v9l-4-3h-3zm9-1 4 5m0-5-4 5" fill="none" stroke="#f0c8a9" stroke-width="1"/>
+  </g>
+ </g>`;
+};
+
+SVG.tv = (c) => sonyTvView(c) || tclTvView(c) || `
 <defs>${DEFS}<clipPath id="ID-scr"><rect x="4" y="38" width="112" height="63" rx="1"/></clipPath>
 <linearGradient id="ID-off" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b2027"/><stop offset=".6" stop-color="#0a0c0f"/><stop offset="1" stop-color="#14181d"/></linearGradient>
 <linearGradient id="ID-hero" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f5a73"/><stop offset=".55" stop-color="#3b2a7a"/><stop offset="1" stop-color="#0f1420"/></linearGradient>
@@ -6242,8 +6383,71 @@ const PJ_IMG = {
 };
 // vrai si la carte TV est configurée en vidéoprojecteur (model: projector / projector_compact)
 const tvProjector = (c) => /^projector|^compact/.test(String((c && c.model) || "").toLowerCase().replace(/[^a-z_]/g, ""));
+/* Exact Epson chassis, from the front. Finishes refer to codes sharing the same body. */
+const EPSON_PROJECTORS = {
+ projector_epson_ls800: ["Epson EH-LS800B / EH-LS800W", "ls800", ["black","white"]],
+ projector_epson_ls650: ["Epson EH-LS650B / EH-LS650W", "ls650", ["black","white"]],
+ projector_epson_qs100: ["Epson EH-QS100B / EH-QS100W", "qs100", ["black","white"]],
+ projector_epson_ls11000w: ["Epson EH-LS11000W", "cinema_laser", ["white"]],
+ projector_epson_ls12000b: ["Epson EH-LS12000B", "cinema_laser", ["black"]],
+ projector_epson_qb1000: ["Epson EH-QB1000B / EH-QB1000W", "cinema_laser", ["black","white"]],
+ projector_epson_tw7000: ["Epson EH-TW7000", "home_lamp", ["white"]],
+ projector_epson_tw7100: ["Epson EH-TW7100", "home_lamp", ["white"]],
+ projector_epson_ls9000: ["Epson EH-LS9000B / EH-LS9000W", "cinema_laser", ["black","white"]],
+ projector_epson_ls7000: ["Epson EH-LS7000", "compact_cinema", ["white"]],
+ projector_epson_ql3000: ["Epson EH-QL3000B / EH-QL3000W", "pro_laser", ["black","white"]],
+ projector_epson_ql7000: ["Epson EH-QL7000B / EH-QL7000W", "pro_laser", ["black","white"]],
+ projector_epson_tw5350: ["Epson EH-TW5350", "compact_lamp", ["white"]],
+ projector_epson_tw3200: ["Epson EH-TW3200", "legacy_lamp", ["white"]],
+ projector_epson_powerlite_w39: ["Epson PowerLite W39", "office_lamp", ["white"]],
+ projector_epson_tw7400: ["Epson EH-TW7400", "cinema_lamp", ["white"]],
+ projector_epson_tw9400: ["Epson EH-TW9400", "cinema_lamp", ["black"]],
+ projector_epson_tw9400w: ["Epson EH-TW9400W", "cinema_lamp", ["white"]],
+};
+const epsonProjectorModel = c => Object.hasOwn(EPSON_PROJECTORS,c?.model) ? EPSON_PROJECTORS[c.model] : null;
+const epsonProjectorView = c => {
+ const item=epsonProjectorModel(c); if(!item) return "";
+ const [label,body,finishes]=item,finish=finishes.includes(c.finish)?c.finish:finishes[0],white=finish==="white",compact=body==="ls650",ust=/^(ls800|ls650|qs100)$/.test(body),home=/^(home_lamp|legacy_lamp|compact_lamp|office_lamp)$/.test(body),professional=body==="pro_laser",
+  x=compact?12:5,w=120-2*x,
+  ratios={ls800:156/695,ls650:153/467,qs100:156/695,cinema_laser:193/520,cinema_lamp:193/520,home_lamp:157/410,legacy_lamp:136/450,compact_lamp:114/297,office_lamp:92/302,compact_cinema:160/440,pro_laser:192/568},
+  h=+(w*ratios[body]).toFixed(2),y=103-h,
+  edge=white?"#b4b9bc":"#6a757d", shadow=white?"#cad0d1":"#2d353e", light=white?"#f8f8f4":"#55616b", base=white?"#e3e6e4":"#252b32",
+  lx=home?(body==="legacy_lamp"?83:body==="office_lamp"?76:82):60,ly=ust?y+1:y+h*.51,lr=Math.min(h*.35,professional?13:15),
+  grille=(vx,vy,vw,vh)=>`<rect x="${vx}" y="${vy}" width="${vw}" height="${vh}" rx="2.6" fill="url(#ID-epson-grille)"/>`;
+ const shell=ust?
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${compact?5:3.7}" fill="url(#ID-epson-case)" stroke="${edge}" stroke-width=".56"/>
+  <path d="M${x+13} ${y}h${w-26}" stroke="${edge}" stroke-opacity=".67" stroke-width=".34"/>
+  ${grille(x+(compact?4:6),y+(compact?6:5),w-(compact?8:12),h-(compact?10:8))}
+  ${body==="qs100"?`<path d="M${x+8} ${y+19}h${w-16}" stroke="${light}" stroke-opacity=".6" stroke-width=".43"/>`:""}
+  <path d="M53 ${y-.1}q7-1.4 14 0l-2.2 2.2h-9.6z" fill="#202933" stroke="#667986" stroke-width=".45"/>` :
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${home?6:4.2}" fill="url(#ID-epson-case)" stroke="${edge}" stroke-width=".65"/>
+   ${body==="compact_cinema"?`<rect x="${x+3}" y="${y+h*.15}" width="${w-6}" height="${h*.8}" rx="2.5" fill="#262c32"/>`:""}
+   ${professional?`<path d="M${x+6} ${y+3}h${w-12}" stroke="${edge}" stroke-width="1.5"/>`:""}
+   <path d="M${x+9} ${y+2.5}h${w-18}" stroke="${light}" stroke-width=".55" stroke-opacity=".8"/>
+   ${home?grille(x+7,y+6,Math.min(49,lx-x-lr-10),h-12):grille(x+7,y+6,Math.min(28,60-x-lr-10),h-12)+grille(80,y+6,28,h-12)}
+   <circle class="epson-optical-ring" cx="${lx}" cy="${ly}" r="${lr}" fill="#181f28" stroke="${edge}" stroke-width=".7"/>
+   <circle cx="${lx}" cy="${ly}" r="${lr*.77}" fill="url(#ID-epson-lens)" stroke="#6a7c8d" stroke-opacity=".5" stroke-width=".6"/>
+   <circle cx="${lx}" cy="${ly}" r="${lr*.5}" fill="none" stroke="#768a96" stroke-opacity=".46" stroke-width=".48"/>
+   <path d="M${lx-5} ${ly-3.2}q4-3.5 8-.2" fill="none" stroke="#91a9b1" stroke-opacity=".5" stroke-width=".8"/>`;
+ return `<defs>
+  <linearGradient id="ID-epson-case" x2="0" y2="1"><stop stop-color="${light}"/><stop offset=".6" stop-color="${base}"/><stop offset="1" stop-color="${shadow}"/></linearGradient>
+  <radialGradient id="ID-epson-lens" cx=".43" cy=".45" r=".64"><stop stop-color="#2b4760"/><stop offset=".55" stop-color="#182933"/><stop offset="1" stop-color="#080d12"/></radialGradient>
+  <radialGradient id="ID-epson-glow"><stop stop-color="#c9f5ff" stop-opacity=".73"/><stop offset=".46" stop-color="#79cdff" stop-opacity=".43"/><stop offset="1" stop-color="#72b8ff" stop-opacity="0"/></radialGradient>
+  <linearGradient id="ID-epson-ust-light" x2="0" y2="1"><stop stop-color="#a5e0ff" stop-opacity="0"/><stop offset="1" stop-color="#a5e0ff" stop-opacity=".55"/></linearGradient>
+  <pattern id="ID-epson-grille" width="${ust?1.6:2.1}" height="${ust?1.55:1.2}" patternUnits="userSpaceOnUse"><rect width="2.1" height="1.55" fill="${white?"#c6cccd":"#20262d"}"/><path d="${ust?"M.8 .2v.55":"M0 .4h2.1"}" stroke="${white?"#868f93":"#65707b"}" stroke-opacity=".58" stroke-width=".34"/></pattern>
+ </defs>
+ <g class="epson-projector m-${c.model} f-${finish} view-front ${ust?"epson-ust":"epson-forward"}">
+  <title>${label}</title>
+  ${ust?`<path class="epson-optical-light" d="M54 ${ly}L42 ${ly-41}h36L66 ${ly}z" fill="url(#ID-epson-ust-light)"/>`:""}
+  <path d="M${x+8} ${y+h-1}h7v3h-7zm${w-23} 0h7v3h-7z" fill="#404951" stroke="#626b74" stroke-width=".35"/>
+  ${shell}
+  <circle class="epson-optical-light" cx="${lx}" cy="${ly}" r="${ust?5.3:lr}" fill="url(#ID-epson-glow)"/>
+ </g>`;
+};
+
 const PJ_TV = SVG.tv;
 SVG.tv = (c) => {
+  const epson = epsonProjectorView(c); if (epson) return epson;
   const k = String((c && c.model) || "").toLowerCase().replace(/[^a-z_]/g, "");
   const g = PJ_IMG[k === "projector_compact" || k === "compact" ? "projector_compact" : k === "projector" ? "projector" : ""];
   if (!g) return PJ_TV(c);
@@ -8481,7 +8685,8 @@ class ApplianceCardBase extends HTMLElement {
   _sourcePopup() {
     const hass = this._hass, c = this._config, id = c.entity, st = id && hass.states[id];
     if (!st) return;
-    const a = st.attributes || {}, list = Array.isArray(a.source_list) ? a.source_list : [];
+    const a = st.attributes || {}, scoped=this._kind==="tv"&&reportedTvBrand(c), list = Array.isArray(a.source_list) ? (scoped?[...new Set(a.source_list.filter(x=>typeof x==="string"&&x.trim()))]:a.source_list) : [];
+    if (scoped && (!["playing","paused","buffering","idle","on"].includes(st.state) || !Number.isSafeInteger(a.supported_features) || !(a.supported_features&2048) || hass.states[c.switch]?.state==="off")) return;
     if (!list.length) return;
     this._closeSourcePopup();
     // source active : correspondance tolérante (casse, espaces, tirets) sur « source », puis « app_name » ; sinon correspondance partielle
@@ -8531,7 +8736,8 @@ class ApplianceCardBase extends HTMLElement {
     root.querySelectorAll(".tile").forEach((b) => {
       b.onclick = () => {
         this._press(b);
-        hass.callService("media_player", "select_source", { entity_id: id, source: b.dataset.n });
+        if(scoped){const latest=this._hass?.states[id],a=latest?.attributes||{};if(!["playing","paused","buffering","idle","on"].includes(latest?.state)||!Number.isSafeInteger(a.supported_features)||!(a.supported_features&2048)||!Array.isArray(a.source_list)||!a.source_list.includes(b.dataset.n)||this._hass.states[c.switch]?.state==="off"){close();return;}}
+        (scoped?this._hass:hass).callService("media_player", "select_source", { entity_id: id, source: b.dataset.n });
         setTimeout(close, 180);
       };
     });
@@ -8548,6 +8754,21 @@ class ApplianceCardBase extends HTMLElement {
     // pas de volume par défaut : 1 % pour un téléviseur (échelle 0-100 : Samsung, LG…), 5 % pour une enceinte ; volume_step le remplace
     const a = st.attributes || {}, sf = Number(a.supported_features), step = Number(this._config.volume_step) || (this._kind === "tv" ? 0.01 : 0.05);
     const call = (svc, data = {}) => hass.callService("media_player", svc, { entity_id: id, ...data });
+    if (this._kind === "tv" && reportedTvBrand(this._config)) {
+      const state=String(st.state).toLowerCase(), has=bit=>Number.isSafeInteger(a.supported_features)&&a.supported_features>=0&&(sf&bit)!==0, off=["off","standby"].includes(state);
+      if (!["off","standby","on","idle","playing","paused","buffering"].includes(state)) return;
+      if (key==="power") {if(has(off?128:256))call(off?"turn_on":"turn_off");return;}
+      if(off || hass.states[this._config.switch]?.state==="off") return;
+      if(key==="play_pause") {if(epsonProjectorModel(this._config))return;if(state==="paused"&&has(16384))call("media_play");else if(state==="playing"&&has(1))call("media_pause");return;}
+      if(key==="mute"){if(has(8)&&typeof a.is_volume_muted==="boolean")call("volume_mute",{is_volume_muted:!a.is_volume_muted});return;}
+      if(key==="ch_up"||key==="ch_down")return;
+      if(key==="source_menu"){if(has(2048)&&Array.isArray(a.source_list)&&a.source_list.filter(x=>typeof x==="string"&&x.trim()).length>1)this._sourcePopup();return;}
+      if(key==="vol_up"||key==="vol_down"){
+        if(has(4)&&reportedTvMeasuredVolume(a))call("volume_set",{volume_level:Math.round(Math.max(0,Math.min(1,a.volume_level+(key==="vol_up"?step:-step)))*100)/100});
+        else if(has(1024))call(key==="vol_up"?"volume_up":"volume_down");return;
+      }
+      return;
+    }
     if (key === "power") call(["off", "standby"].includes(String(st.state).toLowerCase()) ? "turn_on" : "turn_off");
     else if (key === "play_pause") {
       // État de lecture : « playing » / « paused » si l'intégration les remonte. Beaucoup de téléviseurs (LG webOS, Samsung…) ne
@@ -8633,6 +8854,12 @@ const tvPicGuard = (root) => root.querySelectorAll("img[data-fb]").forEach((im) 
 // comment envoyer une touche : { how, id, map } ; null si l'intégration n'a aucun moyen connu
 ApplianceCardBase.prototype._tvWay = function () {
   const c = this._config, reg = (this._hass && this._hass.entities) || {}, me = reg[c.entity] || {}, p = me.platform;
+  if (reportedTvBrand(c)) {
+    const id=c.entity_remote, brand=reportedTvBrand(c), family=tclTvModel(c)?.[1]||"", rp=(reg[id]||{}).platform;
+    const accepted=brand==="epson"?[]:brand==="sony"?["braviatv","androidtv_remote","androidtv"]:family.startsWith("r")||family.startsWith("s")||family==="q825"?["roku"]:["androidtv_remote","androidtv"];
+    if (!/^remote\./.test(id||"") || !accepted.includes(rp) || this._hass?.states[id]?.state!=="on") return null;
+    return {how:"remote",id,map:TV_KEYS[rp]};
+  }
   const remote = (id) => ({ how: "remote", id, map: TV_KEYS[(reg[id] || {}).platform] || TV_KEYS[p] || TV_KEYS.samsungtv });
   if (c.entity_remote) return remote(c.entity_remote);
   if (p === "webostv") return { how: "webos", id: c.entity, map: TV_KEYS.webostv };
@@ -8654,6 +8881,11 @@ ApplianceCardBase.prototype._tvKey = function (k) {
 ApplianceCardBase.prototype._tvShortcut = async function (s) {
   const hass = this._hass, c = this._config, id = c.entity;
   if (s.tap_action) { window.applianceRunAction(this, s.tap_action); return; }
+  if (reportedTvBrand(c)) {
+    const st=hass.states[id], a=st?.attributes||{};
+    if (["playing","paused","buffering","idle","on"].includes(st?.state) && Number.isSafeInteger(a.supported_features) && (a.supported_features&2048) && typeof s.source==="string" && Array.isArray(a.source_list) && a.source_list.includes(s.source) && !s.channel && !s.app && hass.states[c.switch]?.state!=="off") hass.callService("media_player","select_source",{entity_id:id,source:s.source});
+    return;
+  }
   const call = (svc, data) => hass.callService("media_player", svc, { entity_id: id, ...data });
   const ch = s.channel != null && s.channel !== "" ? String(s.channel).trim() : "", cur = ((hass.states[id] || {}).attributes || {}).source;
   if (s.source && !(ch && tvNorm(cur) === tvNorm(s.source))) {
@@ -8670,11 +8902,11 @@ ApplianceCardBase.prototype._tvShortcut = async function (s) {
 const tvShortcuts = (c) => (Array.isArray(c.shortcuts) ? c.shortcuts.filter((s) => s && typeof s === "object" && (s.tap_action || s.source || s.app || (s.channel != null && s.channel !== ""))) : []);
 // raccourcis ronds puis pavé, sous les boutons de commande
 ApplianceCardBase.prototype._tvPadHtml = function (off, unavailable) {
-  const c = this._config, hass = this._hass, sc = tvShortcuts(c), nav = c.show_navigation === true && (this._tvWay() || c.keys);
+  const c = this._config, hass = this._hass, sc = tvShortcuts(c), nav = c.show_navigation === true && (this._tvWay() || (!reportedTvBrand(c) && c.keys));
   const row = sc.length ? `<div class="tv-sc">${sc.map((s, i) => {
     const name = s.name || s.source || s.channel || s.app || "", v = s.image || s.icon || tvLogo(c, s.name, s.source), inf = this._srcInfo(s.name || s.source || ""), known = v || inf.icon !== "mdi:apps";
     const col = c.shortcut_colors === false ? "" : s.color || tvColor(s.name || s.source);
-    return `<button class="mode-btn sp-btn tv-scb${v && !tvIsIcon(v) ? " pic" : ""}" data-sc="${i}" title="${esc(name)}" aria-label="${esc(name)}"${/^[#\w(),.%\s-]+$/.test(col) ? ` style="--sc:${esc(col)}"` : ""}${unavailable || (off && !s.tap_action) ? " disabled" : ""}>${known ? tvPic(v, inf.icon) : `<span>${esc(name)}</span>`}</button>`;
+    return `<button class="mode-btn sp-btn tv-scb${v && !tvIsIcon(v) ? " pic" : ""}" data-sc="${i}" title="${esc(name)}" aria-label="${esc(name)}"${/^[#\w(),.%\s-]+$/.test(col) ? ` style="--sc:${esc(col)}"` : ""}${unavailable || (off && !s.tap_action) || (reportedTvBrand(c) && !s.tap_action && (s.channel || s.app || !Number.isSafeInteger(hass.states[c.entity]?.attributes?.supported_features) || !(hass.states[c.entity].attributes.supported_features&2048) || !hass.states[c.entity].attributes.source_list?.includes(s.source))) ? " disabled" : ""}>${known ? tvPic(v, inf.icon) : `<span>${esc(name)}</span>`}</button>`;
   }).join("")}</div>` : "";
   return row + (nav ? `<div class="tv-nav">${TV_NAV.map((k) => `<button class="mode-btn sp-btn n-${k}" data-nav="${k}" title="${esc(tr(hass, `nav_${k}`))}" aria-label="${esc(tr(hass, `nav_${k}`))}"${off ? " disabled" : ""}>${k === "ok" ? "OK" : `<ha-icon icon="${TV_NAV_ICON[k]}"></ha-icon>`}</button>`).join("")}</div>` : "");
 };
@@ -8684,11 +8916,11 @@ ApplianceCardBase.prototype._tvScreen = function (m) {
   if (!il || !il.querySelector(".tv-content")) return;
   // en télécommande, la télé est au milieu et plus grande, tuiles dessous (sauf position choisie par l'utilisateur ou layout: split)
   const big = (c.screen === "source" || c.show_navigation === true || tvShortcuts(c).length > 0) && !c.tiles_position && !c.illustration_position && c.layout !== "split";
-  if (big) { this.setAttribute("tiles-pos", "bottom"); il.querySelector("svg").setAttribute("viewBox", "0 23 120 93"); } // même centre que l'écran, sans le vide au-dessus et en dessous
+  if (big) { this.setAttribute("tiles-pos", "bottom"); il.querySelector("svg").setAttribute("viewBox", m.reportedTvScene ? "0 7 120 125" : "0 23 120 93"); } // même centre que l'écran, sans le vide au-dessus et en dessous
   this.shadowRoot.getElementById("wrap").classList.toggle("tv-big", big);
   let el = il.querySelector(".tv-src");
-  const a = c.screen === "source" && m.status === "screen_on" && m.main && domainOf(c.entity) === "media_player" ? m.main.attributes || {} : null;
-  const src = a && (a.app_name || a.source), inf = src ? this._srcInfo(src) : null;
+  const a = c.screen === "source" && m.status === "screen_on" && m.reportedTvScene !== "dark" && m.main && domainOf(c.entity) === "media_player" ? m.main.attributes || {} : null;
+  const src = a && (m.reportedTvScene ? [a.app_name,a.source].find(x=>typeof x==="string"&&x.trim()) : (a.app_name || a.source)), inf = src ? this._srcInfo(src) : null;
   this.shadowRoot.getElementById("wrap").classList.toggle("src-on", !!inf); // l'accueil animé s'efface derrière
   if (!inf) { if (el) el.remove(); return; }
   // en direct (tuner), le nom de la chaîne compte plus que « TV »
@@ -8836,6 +9068,8 @@ ApplianceCardBase.prototype._compute = function () {
   const lgKit = m.kit = lgKitOf(kind, c); // LG kitchen drawing (lg-kitchen.js)
   const lgAir = lgAirOf(kind, c); // LG air conditioner drawing (lg-air.js)
   const lgTv = lgTvOf(kind, c); // LG television drawing (lg-tv.js)
+  const tvBrand = kind === "tv" && reportedTvBrand(c);
+  if (tvBrand) { m.reportedTvBrand = tvBrand; m.reportedTvScene = "unavailable"; } // kept when the common no-entity guard returns early
   const lgCare = lgCareOf(kind, c); // LG air purifier, dehumidifier, stick vacuum (lg-care.js)
   if (!usable && !(kind === "printer_3d" && main && String(main.state).toLowerCase() === "unknown" && egState(hass, c, m.progress))) { m.status = "unavailable"; if (kind === "printer_3d") p3Extra(hass, c, m); if (lgPic || lgKit || (kind === "ceiling_fan" && lgLaundry(c, LG_CARE[kind]))) { const st = main || hass.states[mainIds[0]]; m.sy = st && String(st.state).toLowerCase() === "unknown" ? "unknown" : "nolink"; if (m.sy === "unknown") m.wmText = tr(hass, "unknown"); } if (lgAir) this._lgAir(m, S); if (lgTv) this._lgTv(m); if (lgCare) this._lgCare(m, S); return m; }
   let base = null;
@@ -9202,6 +9436,18 @@ ApplianceCardBase.prototype._compute = function () {
     else if (watts !== null) m.status = watts > threshold ? "screen_on" : watts >= (c.standby_threshold ?? 0.2) ? "standby" : "off";
     else m.status = base === "running" ? "screen_on" : "standby";
     if (sw && String(sw.state).toLowerCase() === "off") m.status = "off";
+    // Power alone must not imply playback, Art Mode, or rotation.
+    if (tvBrand) {
+      if (dom === "media_player") {
+        m.status = ["on","playing","paused","idle","buffering"].includes(ms) ? "screen_on" :
+          ["off","standby"].includes(ms) ? ms : "unavailable";
+        if (sw?.state === "off") m.status = "off";
+      } else if (c.entity && !main && sw?.state !== "off") m.status = "unavailable";
+      const display = S(c.screen_switch);
+      m.reportedTvScene = m.status !== "screen_on" ? m.status : display?.state === "off" ? "dark" :
+        tvBrand!=="epson" && dom === "media_player" && ["playing","paused","buffering","idle"].includes(ms) ? ms : "on";
+      m.reportedTvMuted = dom === "media_player" && m.status === "screen_on" && main?.attributes?.is_volume_muted === true;
+    }
   } else if (kind === "range_hood") {
     const sp = m.speed ? String(m.speed.state).toLowerCase() : "", spn = num(m.speed);
     const hi = c.high_threshold ?? 130, lightT = c.light_threshold ?? 3;
@@ -10346,6 +10592,11 @@ ApplianceCardBase.prototype._render = function (m) {
     m.alerts.includes("too_warm") ? "warm" : "", m.alerts.includes("humid") ? "humid" : "", kind === "smart_plug" ? this._indClasses() : "", c.animations === false ? "no-anim" : c.animations === true ? "force-anim" : "", m.lights ? "lights-on" : "", kind === "ceiling_fan" && c.show_light === false ? "no-light" : "", m.solarHeat ? "solar-heat" : "", hideWouldApply ? "would-hide" : "", m.acMode ? `mode-${m.acMode}` : "", m.osc ? "osc" : "", m.xbMedia ? `xb-${m.xbMedia}` : "", m.vxDir ? `vx-${m.vxDir}` : kind === "vmc" ? "vx-extract" : "", m.vxSpeed ? `vx-s${m.vxSpeed}` : "", kind === "printer_3d" ? p3Classes(m) : "",
   ].filter(Boolean).join(" ");
 
+  if (kind === "tv" && m.reportedTvScene) {
+    const brand = m.reportedTvBrand;
+    $("wrap").classList.add(brand + "-tv-active", brand + "-scene-" + m.reportedTvScene);
+    $("wrap").classList.toggle(brand + "-muted", m.reportedTvMuted);
+  }
   // illustration dynamic parts
   if (kind === "av_receiver") {
     // Only signal a change. A resting device stays still and a refresh does not replay it.
@@ -10681,6 +10932,9 @@ ApplianceCardBase.prototype._render = function (m) {
   // name + status
   const name = c.name || tr(hass, kind === "monitor" && mnCount(c) > 1 ? "monitors" : kind === "desktop_pc" && pcStyle(c) === "tower" ? "pc_tower" : kind === "switch2" && isSwitch1(c) ? (isSwitchOled(c) ? "switch_oled" : "switch1") : kind === "ps5" && isPs4(c) ? "ps4" : kind === "xbox_one" && xsModel(c) ? (isSeriesX(c) ? "xbox_series_x" : "xbox_series_s") : kind);
   let statusTxt = m.phase ? tr(hass, `ph_${m.phase}`) : tr(hass, m.status);
+  if (m.reportedTvScene === "dark") statusTxt = tr(hass, "screen_dark");
+  else if (m.main && m.reportedTvScene && m.reportedTvBrand!=="epson" && domainOf(c.entity) === "media_player" && m.status === "screen_on")
+    statusTxt = stateText(hass, m.main); // integration's reported state, not inferred Art Mode or a lit panel
   if (kind === "monitor" && m.status === "screen_on") statusTxt = tr(hass, mnCount(c) > 1 ? "monitors_on" : "monitor_on");
   if (m.main && ["sensor", "input_select", "select"].includes(domainOf(c.entity)) &&
       active && !["fridge", "water_heater", "printer_3d", "pool_pump", "wet_vacuum", "kettle"].includes(kind) && !(kind === "printer" && /^brother|mfc.?j5955|^epson|ecotank|et.?285|^hp|^320[12]/i.test(String(c.model || "")))) {
@@ -10734,7 +10988,7 @@ ApplianceCardBase.prototype._render = function (m) {
   let subMute = false;
   if (kind === "tv" && !sub && m.status === "screen_on" && (c.show_controls ?? tvProjector(c)) && m.main && domainOf(c.entity) === "media_player") {
     const a = m.main.attributes || {}, v = Number(a.volume_level);
-    if (a.volume_level != null && Number.isFinite(v)) { subMute = !!a.is_volume_muted; sub = subMute ? tr(hass, "mute") : `${tr(hass, "volume")} ${Math.round(v * 100)} %`; }
+    if (m.reportedTvScene ? reportedTvMeasuredVolume(a) : a.volume_level != null && Number.isFinite(v)) { subMute = m.reportedTvScene ? a.is_volume_muted === true : !!a.is_volume_muted; sub = subMute ? tr(hass, "mute") : `${tr(hass, "volume")} ${Math.round(v * 100)} %`; }
   }
   const alertTxt = m.alerts.map((a) => (a === "kettle_error" && m.kettleErr ? `${tr(hass, a)} : ${m.kettleErr}` : a === "error" && m.wm ? m.errText : tr(hass, a))).filter(Boolean).join(" · ");
   let frPill = "";
@@ -11057,17 +11311,20 @@ ApplianceCardBase.prototype._render = function (m) {
     // sourdine (rouge), volume +, volume −, source (fenêtre de choix avec icônes)
     const a = hass.states[c.entity].attributes || {}, sf = Number(a.supported_features);
     // MediaPlayerEntityFeature : PAUSE 1, VOLUME_SET 4, VOLUME_MUTE 8, PREVIOUS_TRACK 16, NEXT_TRACK 32, TURN_ON 128, TURN_OFF 256, VOLUME_STEP 1024, SELECT_SOURCE 2048, PLAY 16384
-    const has = (bit) => !Number.isFinite(sf) || (sf & bit) !== 0;
-    const off = m.status !== "screen_on", muted = !!a.is_volume_muted, vol = has(4) || has(1024), pp = this._playState(hass.states[c.entity]);
+    const has = (bit) => m.reportedTvScene ? Number.isSafeInteger(a.supported_features) && a.supported_features>=0 && (sf&bit)!==0 : !Number.isFinite(sf) || (sf&bit)!==0;
+    const off = m.status !== "screen_on", pp = this._playState(hass.states[c.entity]);
+    const actualOff = m.reportedTvScene ? ["off","standby"].includes(String(m.main?.state).toLowerCase()) : off;
+    const muted = m.reportedTvScene ? a.is_volume_muted === true : !!a.is_volume_muted;
+    const vol = has(1024) || (has(4) && (!m.reportedTvScene || reportedTvMeasuredVolume(a)));
     const btns = !(c.show_controls ?? tvProjector(c)) ? [] : [
-      has(128) || has(256) ? ["power", "mdi:power", "toggle", !off] : null,
-      has(32) ? ["ch_up", "mdi:chevron-up", "channel_up", null] : null,
-      has(16) ? ["ch_down", "mdi:chevron-down", "channel_down", null] : null,
-      Number.isFinite(sf) && ((sf & 1) || (sf & 16384)) ? ["play_pause", off ? "mdi:play-pause" : pp.paused ? "mdi:play" : "mdi:pause", pp.paused ? "play" : "pause", !off && pp.paused] : null,
-      has(8) ? ["mute", muted ? "mdi:volume-off" : "mdi:volume-high", "mute", muted] : null,
+      (m.reportedTvScene ? has(actualOff ? 128 : 256) : has(128) || has(256)) ? ["power", "mdi:power", "toggle", !actualOff] : null,
+      !m.reportedTvScene && has(32) ? ["ch_up", "mdi:chevron-up", "channel_up", null] : null,
+      !m.reportedTvScene && has(16) ? ["ch_down", "mdi:chevron-down", "channel_down", null] : null,
+      (m.reportedTvScene ? m.reportedTvBrand!=="epson" && ["playing","paused"].includes(String(m.main?.state)) && has(pp.paused ? 16384 : 1) : Number.isFinite(sf) && ((sf & 1) || (sf & 16384))) ? ["play_pause", off ? "mdi:play-pause" : pp.paused ? "mdi:play" : "mdi:pause", pp.paused ? "play" : "pause", !off && pp.paused] : null,
+      has(8) && (!m.reportedTvScene || typeof a.is_volume_muted === "boolean") ? ["mute", muted ? "mdi:volume-off" : "mdi:volume-high", "mute", muted] : null,
       vol ? ["vol_up", "mdi:volume-plus", "volume_up", null] : null,
       vol ? ["vol_down", "mdi:volume-minus", "volume_down", null] : null,
-      has(2048) && (m.tv || (Array.isArray(a.source_list) && a.source_list.length > 1)) ? ["source_menu", "mdi:video-input-hdmi", "source_select", null] : null,
+      has(2048) && ((!m.reportedTvScene && m.tv) || (Array.isArray(a.source_list) && (m.reportedTvScene ? a.source_list.filter(x=>typeof x==="string"&&x.trim()).length : a.source_list.length) > 1)) ? ["source_menu", "mdi:video-input-hdmi", "source_select", null] : null,
     ].filter(Boolean);
     const html = btns.map(([k, icon, lbl, on]) => {
       const dis = m.status === "unavailable" || (off && k !== "power") || (k === "source_menu" && !(Array.isArray(a.source_list) && a.source_list.length > 1));
@@ -11282,13 +11539,13 @@ ApplianceCardBase.prototype._render = function (m) {
   } else if (kind === "tv") {
     // télé / vidéoprojecteur : source, volume (media_player), heures de lampe, mode d'image, température
     const pj = tvProjector(c), on = m.status === "screen_on";
-    const a = m.main && domainOf(c.entity) === "media_player" ? m.main.attributes || {} : {}, has = on && a.volume_level != null && Number.isFinite(Number(a.volume_level));
+    const a = m.main && domainOf(c.entity) === "media_player" ? m.main.attributes || {} : {}, has = on && (m.reportedTvScene ? reportedTvMeasuredVolume(a) : a.volume_level != null && Number.isFinite(Number(a.volume_level)));
     // LG television: a chosen tile stays while the set is off, so that the card keeps its height
     if (m.tv && !(on && a.source) && c.show_source) tile("mdi:video-input-hdmi", "—", lb("source"), c.entity);
-    if (on && a.source && (c.show_source ?? pj)) tile("mdi:video-input-hdmi", String(a.source), lb("source"), c.entity);
+    if (on && (m.reportedTvScene ? typeof a.source==="string"&&a.source.trim() : a.source) && (c.show_source ?? pj)) tile("mdi:video-input-hdmi", String(a.source), lb("source"), c.entity);
     if (m.tv && !has && c.show_volume) tile("mdi:volume-high", "—", lb("volume"), c.entity);
     if (has && (c.show_volume ?? pj))
-      tile(a.is_volume_muted ? "mdi:volume-off" : "mdi:volume-high", `${Math.round(Number(a.volume_level) * 100)} %`, lb("volume"), c.entity, a.is_volume_muted ? "warn" : "");
+      tile((m.reportedTvScene ? a.is_volume_muted===true : a.is_volume_muted) ? "mdi:volume-off" : "mdi:volume-high", `${Math.round(Number(a.volume_level) * 100)} %`, lb("volume"), c.entity, (m.reportedTvScene ? a.is_volume_muted===true : a.is_volume_muted) ? "warn" : "");
     if (m.lampE && c.show_lamp !== false && !BAD.includes(String(m.lampE.state).toLowerCase()))
       tile("mdi:lightbulb-on-outline", num(m.lampE) != null ? `${fmtNum(hass, num(m.lampE), 0, 0, c.lamp_hours)} ${m.lampE.attributes.unit_of_measurement || "h"}` : stateText(hass, m.lampE), lb("lamp"), c.lamp_hours);
     if (m.picMode && c.show_picture_mode !== false && !BAD.includes(String(m.picMode.state).toLowerCase()))
@@ -11915,11 +12172,11 @@ function buildForm(kind) {
             { name: "model", selector: { select: { mode: "dropdown", options: [
               { value: "", label: "Télé (dessin) / TV (drawing)" },
               { value: "projector", label: "Vidéoprojecteur classique / Projector (short throw)" },
-              { value: "projector_compact", label: "Vidéoprojecteur compact laser / Compact laser projector" }, ...LG_T_MODELS.map(([v, l]) => ({ value: `lg_${v}`, label: `LG ${l} (drawing)` }))] } } },
+              { value: "projector_compact", label: "Vidéoprojecteur compact laser / Compact laser projector" }, ...Object.entries({...SONY_TV,...TCL_TV,...EPSON_PROJECTORS}).map(([value,m])=>({value,label:m[0]})), ...LG_T_MODELS.map(([v, l]) => ({ value: `lg_${v}`, label: `LG ${l} (drawing)` }))] } } },
             { name: "finish", selector: { select: { mode: "dropdown", options: [{ value: "black", label: "Noir / Black" }, { value: "white", label: "Blanc / White" }, { value: "snow_white", label: "Snow White" }, { value: "warm_walnut", label: "Warm Walnut" }] } } }, // LG LQ63, Gallery TV
             { name: "screen_switch", selector: { entity: { domain: ["switch", "binary_sensor", "input_boolean"] } } }, // LG televisions: on = the screen is lit
             { name: "style", selector: { select: { mode: "dropdown", options: [
-              { value: "wall", label: "Murale, sans pied / Wall-mounted, no stand" }, { value: "stand", label: "Pied central / Center stand" }, { value: "feet", label: "Deux pieds / Two feet" }] } } },
+              { value: "wall", label: "Murale, sans pied / Wall-mounted, no stand" }, { value: "stand", label: "Pied central / Center stand" }, { value: "feet", label: "Deux pieds / Two feet" }, { value: "feet_narrow", label: "Pieds rapprochés / Narrow feet" }, {value:"feet_soundbar",label:"Raised feet (Sony)"},{value:"feet_narrow_soundbar",label:"Narrow raised feet (Sony)"}] } } },
             // source à l'écran, pavé de navigation, raccourcis (#1093)
             { name: "screen", selector: { select: { mode: "dropdown", options: [
               { value: "home", label: "Accueil animé / Animated home screen" }, { value: "source", label: "Source, appli ou chaîne / Source, app or channel" }] } } },
@@ -13335,6 +13592,38 @@ background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--sc, #5b7
 .tv-nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; max-width: 300px; margin: 2px auto 0; }
 .k-tv .tv-nav button { min-height: 42px; color: var(--primary-text-color); } .k-tv .tv-nav ha-icon { --mdc-icon-size: 24px; }
 .tv-nav .n-up { grid-column: 2; } .tv-nav .n-left { grid-column: 1; } .k-tv .tv-nav .n-ok { font-weight: 700; font-size: 14px; background: color-mix(in srgb, var(--c) 30%, transparent); }
+.tcl-tv-play,.tcl-tv-pause,.tcl-tv-buffer,.tcl-tv-mute { opacity: 0; }
+.tcl-scene-playing .tcl-tv-play,.tcl-scene-paused .tcl-tv-pause,
+.tcl-scene-buffering .tcl-tv-buffer,.tcl-muted:not(.tcl-scene-dark) .tcl-tv-mute { opacity: 1; }
+.k-tv.tcl-scene-dark .tv-content,.k-tv.tcl-scene-dark .tv-ambi { opacity: 0 !important; }
+.k-tv.tcl-tv-active.tv-big .illus { aspect-ratio: 120 / 125; }
+.k-tv.tcl-tv-active:not(.tcl-scene-playing) .tv-ambi .tv-am,
+.k-tv.tcl-tv-active:not(.tcl-scene-playing) .tv-src :is(ha-icon,img),
+.k-tv.tcl-tv-active .tv-src,.k-tv.tcl-tv-active .tv-boot .tv-content { animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+.tcl-scene-playing:not(.no-anim) .tcl-tv-track { animation: tcl-tv-flow 2s linear infinite; }
+.tcl-scene-buffering:not(.no-anim) .tcl-tv-buffer { animation: tcl-tv-turn 1.05s linear infinite; transform-origin: center; transform-box: fill-box; }
+}
+@keyframes tcl-tv-flow { to { stroke-dashoffset: -58; } }
+@keyframes tcl-tv-turn { to { transform: rotate(1turn); } }
+.sony-tv-play,.sony-tv-pause,.sony-tv-buffer,.sony-tv-mute { opacity: 0; }
+.sony-scene-playing .sony-tv-play,.sony-scene-paused .sony-tv-pause,
+.sony-scene-buffering .sony-tv-buffer,.sony-muted:not(.sony-scene-dark) .sony-tv-mute { opacity: 1; }
+.k-tv.sony-scene-dark .tv-content,.k-tv.sony-scene-dark .tv-ambi { opacity: 0 !important; }
+.k-tv.sony-tv-active.tv-big .illus { aspect-ratio: 120 / 125; }
+.k-tv.sony-tv-active:not(.sony-scene-playing) .tv-ambi .tv-am,
+.k-tv.sony-tv-active:not(.sony-scene-playing) .tv-src :is(ha-icon,img),
+.k-tv.sony-tv-active .tv-src,.k-tv.sony-tv-active .tv-boot .tv-content { animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+.sony-scene-playing:not(.no-anim) .sony-tv-track { animation: sony-tv-flow 2s linear infinite; }
+.sony-scene-buffering:not(.no-anim) .sony-tv-buffer { animation: sony-tv-turn 1.05s linear infinite; transform-origin: center; transform-box: fill-box; }
+}
+@keyframes sony-tv-flow { to { stroke-dashoffset: -46; } }
+@keyframes sony-tv-turn { to { transform: rotate(1turn); } }
+.epson-projector .epson-optical-light { opacity: 0; transition: opacity .25s ease; }
+.k-tv.epson-tv-active.st-screen_on:not(.epson-scene-dark) .epson-optical-light { opacity: 1; }
+.k-tv.no-anim .epson-optical-light { transition: none; }
+@media (prefers-reduced-motion: reduce) { .epson-optical-light { transition: none; } }
 .hd-fan { transform-box: view-box; transform-origin: 60px 60px; }
 .k-range_hood.st-speed1 .hd-fan { animation: ac-rot .9s linear infinite; }
 .k-range_hood.st-speed2 .hd-fan { animation: ac-rot .28s linear infinite; }

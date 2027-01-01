@@ -12,6 +12,29 @@ Remote buttons (only those the entity supports): power, home (with `entity_remot
 
 **UniFi Viewport** (`unifi_viewport`, drawn): it has no media player, so `entity` is the `select` (or, for a user without write access, the `sensor`) that holds the name of its live view. The screen shows that name, its place in the list and a dot for each view; previous and next change the view of a `select`. An unknown view gives a yellow question mark, an unavailable Viewport a grey cross and no light. `entity_ssh` (`switch` or `binary_sensor`) adds a small terminal: green when SSH is on, struck out when it is off. Uptime, link speed and Wi-Fi signal are off by default in Home Assistant; add them with `extra_tiles`. Works with [UniFi Protect](https://www.home-assistant.io/integrations/unifiprotect/).
 
+## Roku front range
+
+Uses the [native Roku integration](https://www.home-assistant.io/integrations/roku/) media player; explicitly map an optional Roku remote. These are original straight-on broad-face vector illustrations, not physical status-light readouts. The floating screen is an illustration of reported media state, not a separate paired TV. The app/input and playback state are separate; unknown/off clears media and unsupported controls are hidden. Numeric volume is displayed only when actually reported. Play/pause is sent only for the corresponding actual state and advertised feature, and home only via an available configured Roku `remote`. No voice, tuner channels, wirelessly connected speakers, or box LED state is inferred. The Streambar models represent the integrated streaming player, not separate speaker entities.
+
+| Model | Verified OEM reference |
+|---|---|
+| `roku_express_3960` | [Express](https://support.roku.com/article/set-up-your-express), [3960 setup guide p2](https://image.roku.com/c3VwcG9ydC1B/Express-QSG-US-Fall2022.pdf#page=2), rounded black fascia |
+| `roku_premiere_3920_black`, `roku_premiere_3920_white` | [Premiere](https://support.roku.com/article/set-up-premiere), [both genuine housing finishes](https://images.contentstack.io/v3/assets/blt7e9bdfb5b3e9fadb/blt9f57d7d7f27323f5/6981a3270466fed161a44122/RokuPremiere-1300x265.jpg); same dark optical front |
+| `roku_stick_4k_3820` | [3820/3821 OEM family](https://support.roku.com/en-us/article/getting-to-know-your-roku-streaming-stick-4k-or-streaming-stick-4kplus), [3820 guide](https://image.roku.com/c3VwcG9ydC1B/RSS4K-QSG-US-Fall2022.pdf#page=2), [3821 guide](https://image.roku.com/c3VwcG9ydC1B/RSS4K-Plus-QSG-US-Fall2022.pdf#page=2); same front chassis, 4K+ remote bundle not drawn as a different player |
+| `roku_ultra_4850`, `roku_ultra_lt_4801` | [Ultra and LT](https://support.roku.com/article/learn-about-ultra), [actual side-by-side fronts](https://images.contentstack.io/v3/assets/blt7e9bdfb5b3e9fadb/blt571df25210e73c67/6981a420a31f6f0843a20f59/RokuUltraRokuUltraLT.png), [Ultra 4850 dimensions](https://www.roku.com/products/players/roku-ultra), black |
+| `roku_streambar_9102` | [Original Streambar](https://support.roku.com/article/learn-about-streambar), [OEM front](https://images.contentstack.io/v3/assets/blt7e9bdfb5b3e9fadb/blt613b6d8c6a4e0164/6981a521aed71984a3bf7203/Streambar-US-2020-800.jpg), dark grille |
+| `roku_streambar_se_9104` | [Streambar SE](https://www.roku.com/products/players/roku-streambar-se), [direct front](https://images.contentstack.io/v3/assets/blt7e9bdfb5b3e9fadb/blt76f4f5a79eb6689d/6981a35a5b4ae7d10cf1d9ff/RokuStreambarSEFront-1491x382.jpg), 9.6×2.4 inch face |
+| `roku_streambar_pro_9101` | [Streambar Pro](https://support.roku.com/article/learn-about-streambar-pro), [actual 9101R2 OEM panel](https://images.contentstack.io/v3/assets/blt7e9bdfb5b3e9fadb/blt12e759d334eba8ec/6981a5174eff842b3cf6bc77/Streambar-Pro-Hero-US-800.jpg), long black grille |
+
+The selectors cover these exact referenced player bodies, not every historical Roku generation. Older distinct Express/Premiere/Ultra generations and new non-4K named stick variants remain outside this tranche pending exact front evidence. The [HA native implementation](https://github.com/home-assistant/core/blob/dev/homeassistant/components/roku/media_player.py) determines available commands; a Roku support list is not an assurance that a particular physical device reports every attribute.
+
+```yaml
+type: custom:appliance-tv-box-card
+model: roku_stick_4k_3820
+entity: media_player.roku
+entity_remote: remote.roku
+```
+
 ## Options
 
 `device`: choose the device (or several) and the card finds the entities by itself: `entity_power`, `entity`, `entity_remote`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
@@ -69,3 +92,5 @@ entity_ssh: switch.office_viewport_ssh_enabled
 
 
 [← All cards](../../README.md#the-cards)
+
+![Representative ROKU front and reported-state animation captured from the local Home Assistant card fixture; not a physical device recording](../roku-av-state-preview.gif)

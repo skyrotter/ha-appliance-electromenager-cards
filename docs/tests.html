@@ -903,6 +903,114 @@ const lgSome=(list,full)=>full||/[?&]all\b/.test(location.search)?list:list.filt
   {const go=make('ac-split',{entity:s,model:'lg_dualcool_ai'}),no=make('ac-split',{entity:s,model:'lg_dualcool_ai',animations:false}),n=(k,st)=>k.feed({[s]:[st,{...base,swing_mode:'on'}]}).getAnimations().filter(a=>a.animationName&&a.effect.target.closest('svg')&&getComputedStyle(a.effect.target).animationPlayState==='running'&&getComputedStyle(a.effect.target).opacity!=='0').length;ok('ac-split LG: moves while working, still when off or with animations: false',n(go,'cool')>0&&n(go,'off')===0&&n(no,'cool')===0,[n(go,'cool'),n(go,'off'),n(no,'cool')].join());go.el.remove();no.el.remove();}
   {const f=JSON.stringify(customElements.get('appliance-ac-split-card').getConfigForm().schema);ok('ac-split editor: the LG models, lamps and notification',AIR.every(m=>f.includes('"lg_'+m+'"'))&&f.includes('"lamps"')&&f.includes('"notification"'));}
  }
+ // TCL C-series and Roku TV: physical fronts plus reported, capability-gated states.
+ {
+  const e='media_player.tcl_tv',sc='switch.tcl_screen';
+  const expected={tcl_c7k_98:["black","feet"],tcl_c8k_98:["black","feet"],tcl_c7l_75:["black","stand"],tcl_c7l_98:["black","feet"],tcl_c8l_98:["black","feet"],tcl_c645_55:["black","feet"],tcl_c745_55:["black","stand"],tcl_c845_65:["black","stand"],tcl_roku_s325_32:["black","feet"],tcl_roku_s435_55:["black","feet"],tcl_roku_s535_55:["brushed_metal","feet"],tcl_roku_q825_65:["brushed_metal","stand"],tcl_c6k:['black','feet'],tcl_c7k:['black','stand'],tcl_c8k:['black','stand'],tcl_c8l:['black','stand'],tcl_c855k:['black','stand'],tcl_roku_6_2018:['brushed_metal','feet'],tcl_roku_r635_65:['brushed_metal','feet'],tcl_roku_r655_65:['black','stand']};
+  const form=JSON.stringify(customElements.get('appliance-tv-card').getConfigForm().schema);
+  for(const [model,[finish,mount]] of Object.entries(expected)){
+   ok('TCL editor exact '+model,form.includes(JSON.stringify(model)));
+   for(const width of [460,220]){
+    const k=make('tv',{entity:e,model,finish:'not-real',style:'other',screen_switch:sc});k.el.style.cssText='display:block;width:'+width+'px';
+    for(const state of ['off','standby','on','idle','playing','paused','buffering','unknown','unavailable']){
+     const r=k.feed({[e]:state,[sc]:'on'}),v=r.querySelector('.tcl-tv.view-front.f-'+finish+'.mount-'+mount),m=v?.getScreenCTM(),f=v?.getBoundingClientRect(),b=r.querySelector('.illus')?.getBoundingClientRect();
+     ok('TCL front '+model+' '+width+' '+state,!!m&&m.b===0&&m.c===0&&f.width>0&&f.left>=b.left-1&&f.right<=b.right+1&&f.top>=b.top-1&&f.bottom<=b.bottom+1&&r.querySelector('#wrap').classList.contains('tcl-scene-'+(state==='unknown'?'unavailable':state)));
+    }
+    k.el.remove();
+   }
+  }
+  const makeTv=(model,style)=>make('tv',{entity:e,model,style,show_controls:true,screen_switch:sc,screen:'source'});
+  const a=makeTv('tcl_roku_r635_65','feet_narrow'),b=makeTv('tcl_c6k','feet_narrow'),c=makeTv('tcl_c8l','wall');
+  const r=(o,s,x={},on='on')=>o.feed({[e]:[s,x],[sc]:on}),moves=el=>[...el.querySelectorAll('.tcl-tv *')].map(n=>getComputedStyle(n).animationName).filter(n=>n!=='none').join(),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  ok('TCL manual mounts do not rotate fronts',!!r(a,'on').querySelector('.tcl-tv.view-front.mount-feet_narrow .tcl-tv-feet')&&!!r(b,'on').querySelector('.tcl-tv.view-front.mount-feet')&&!!r(c,'on').querySelector('.tcl-tv.view-front.mount-wall')&&!c.sr.querySelector('.tcl-tv-stand'));
+  ok('TCL Roku app is not playback and reported motion honors preference',!moves(r(a,'on',{app_name:'Netflix'}))&&!moves(r(a,'paused'))&&moves(r(a,'playing'))===(reduce?'':'tcl-tv-flow')&&moves(r(a,'buffering'))===(reduce?'':'tcl-tv-turn'));
+  const controls=sr=>[...sr.querySelectorAll('button[data-sp]')].map(x=>x.dataset.sp), sf=1|128|256|16384;
+  ok('TCL uses only sourced media features',!controls(r(a,'on')).length&&!controls(r(a,'on',{app_name:'Netflix',supported_features:sf})).includes('play_pause')&&controls(r(a,'playing',{supported_features:sf})).includes('play_pause'));
+  ok('TCL tracks not channels',!controls(r(a,'playing',{supported_features:16|32})).some(k=>k==='ch_up'||k==='ch_down'));
+  ok('TCL actual source overlay hides when screen explicitly off',!r(a,'on').querySelector('.tv-src')&&!!r(a,'playing',{source:'HDMI 1'}).querySelector('.tv-src')&&!r(a,'playing',{source:'HDMI 1'},'off').querySelector('.tv-src'));
+  for(const o of [a,b,c])o.el.remove();
+ }
+ // Sony BRAVIA models: orthographic fronts and exact mounting variants observe reported states only.
+ {
+   const e='media_player.bravia', sc='switch.bravia_panel';
+   const models={sony_bravia_a80j:'titanium_black',sony_bravia_a80k:'titanium_black',sony_bravia_a80l:'titanium_black',sony_bravia_a95l:'black',sony_bravia_3:'black',sony_bravia_7:'dark_silver',sony_bravia_8:'dark_silver',sony_bravia_9:'dark_silver',sony_bravia_a95l_77:'black',sony_bravia_a95k:'titanium_black',sony_bravia_3_ii:'black',sony_bravia_7_ii:'black',sony_bravia_8_ii:'black',sony_bravia_9_ii:'black',sony_bravia_a80j_65:'titanium_black',sony_bravia_a80j_77:'titanium_black',sony_bravia_a80k_65:'titanium_black',sony_bravia_a80k_77:'titanium_black',sony_bravia_a80l_65:'titanium_black',sony_bravia_a80l_77:'titanium_black',sony_bravia_a80l_83:'titanium_black',sony_bravia_3_43:'black',sony_bravia_3_50:'black',sony_bravia_3_85:'black',sony_bravia_3_ii_43:'black',sony_bravia_7_ii_98:'black',sony_bravia_9_ii_115:'aluminum_black'};
+   const form=JSON.stringify(customElements.get('appliance-tv-card').getConfigForm().schema);
+   const states=['off','standby','on','idle','playing','paused','buffering','unavailable','unknown'];
+   for(const [model,finish] of Object.entries(models)){
+     ok('Sony TV editor '+model,form.includes(JSON.stringify(model)));
+     for(const width of [460,220]){
+       const k=make('tv',{entity:e,model,style:'unsupported',screen_switch:sc});
+       const mast=['sony_bravia_a95k','sony_bravia_7_ii','sony_bravia_9_ii'].includes(model)?'stand':'feet';
+       k.el.style.cssText='display:block;width:'+width+'px';
+       for(const state of states){
+         const r=k.feed({[e]:state,[sc]:'on'}),picture=r.querySelector('.sony-tv.view-front.f-'+finish+'.mount-'+mast),
+           wrap=r.querySelector('#wrap'), m=picture?.getScreenCTM(), panel=picture?.getBoundingClientRect(), fit=r.querySelector('.illus')?.getBoundingClientRect();
+         ok('Sony TV front '+model+' '+width+' '+state,wrap.classList.contains('sony-scene-'+(state==='unknown'?'unavailable':state))&&m&&m.b===0&&m.c===0&&panel.width>0&&panel.left>=fit.left-1&&panel.right<=fit.right+1&&panel.top>=fit.top-1&&panel.bottom<=fit.bottom+1);
+       }
+       ok('Sony TV explicit dark screen '+model+' '+width,k.feed({[e]:'playing',[sc]:'off'}).querySelector('#wrap').classList.contains('sony-scene-dark'));
+       k.el.remove();
+     }
+   }
+   for(const [model,style,expected] of [['sony_bravia_a80l','wall','wall'],['sony_bravia_a80l','feet_narrow','feet_narrow'],['sony_bravia_a95l','feet_narrow','feet'],['sony_bravia_3','feet_soundbar','feet'],['sony_bravia_7','feet_soundbar','feet_soundbar'],['sony_bravia_8','feet_narrow','feet_narrow'],['sony_bravia_9','feet_narrow_soundbar','feet_narrow_soundbar']]){
+     const k=make('tv',{entity:e,model,style}),drawing=k.feed({[e]:'on'}).querySelector('.sony-tv.view-front.mount-'+expected);
+     ok('Sony TV real foot positions '+model+' '+style,!!drawing&&(expected==='wall')===!drawing.querySelector('.sony-tv-feet'));
+     k.el.remove();
+   }
+   for(const [model,style,front,support] of [['sony_bravia_a80j','feet_narrow','feet_narrow','feet'],['sony_bravia_a80k','feet_soundbar','feet_soundbar','feet'],['sony_bravia_a95l_77','feet_narrow','feet_narrow','feet'],['sony_bravia_a95k','feet','stand','slab'],['sony_bravia_7_ii','feet_narrow','stand','mirage'],['sony_bravia_8_ii','feet_narrow','feet','feet'],['sony_bravia_8_ii','feet_soundbar','feet_soundbar','feet'],['sony_bravia_9_ii','wall','wall',''],['sony_bravia_3_43','feet_narrow','feet','feet'],['sony_bravia_3_50','feet_narrow','feet','feet'],['sony_bravia_3_ii_43','feet_narrow','feet','feet'],['sony_bravia_3_85','feet_narrow','feet_narrow','feet'],['sony_bravia_7_ii_98','stand','feet','feet'],['sony_bravia_9_ii_115','feet_narrow','feet','feet'],['sony_bravia_a80l_83','feet_soundbar','feet_soundbar','feet']]){
+     const k=make('tv',{entity:e,model,style}),v=k.feed({[e]:'on'}).querySelector('.sony-tv.view-front.mount-'+front);
+     ok('Sony verified new-generation stand '+model+' '+style,!!v&&(support?!!v.querySelector('.sony-tv-'+support):!v.querySelector('.sony-tv-mirage')));
+     k.el.remove();
+   }
+   const k=make('tv',{entity:e,model:'sony_bravia_9',screen:'source',show_controls:true,screen_switch:sc});
+   const feed=(state,attributes={},panel='on')=>k.feed({[e]:[state,attributes],[sc]:panel});
+   const moving=r=>[...r.querySelectorAll('.sony-tv *')].map(x=>getComputedStyle(x).animationName).filter(s=>s!=='none').join();
+   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+   const buttons=r=>[...r.querySelectorAll('button[data-sp]')].map(x=>x.dataset.sp);
+   const flags=1|8|128|256|1024|16384;
+   ok('Sony TV actual playback only',moving(feed('playing'))===(reduce?'':'sony-tv-flow')&&moving(feed('buffering'))===(reduce?'':'sony-tv-turn')&&!moving(feed('paused'))&&!moving(feed('on',{app_name:'Netflix'}))&&!moving(feed('unavailable')));
+   ok('Sony TV missing features/current playback are not inferred',!buttons(feed('on')).length&&!buttons(feed('on',{app_name:'Netflix',supported_features:flags})).includes('play_pause')&&buttons(feed('playing',{supported_features:flags})).includes('play_pause')&&!buttons(feed('playing',{supported_features:16384})).includes('play_pause'));
+   ok('Sony TV real source, suppressed on explicitly dark switch',!feed('on').querySelector('.tv-src')&&!!feed('on',{source:'HDMI 1'}).querySelector('.tv-src')&&!feed('playing',{source:'HDMI 1'},'off').querySelector('.tv-src'));
+   ok('Sony TV measured attributes only',!buttons(feed('on',{supported_features:4,volume_level:'0.2'})).includes('vol_up')&&!buttons(feed('on',{supported_features:4,volume_level:1.2})).includes('vol_up')&&buttons(feed('on',{supported_features:4,volume_level:.2})).includes('vol_up')&&!feed('on',{source:{input:'HDMI'}}).querySelector('.tv-src'));
+   const services=[], invoke=(state,attrs,key)=>{feed(state,attrs);k.el._hass.callService=(...args)=>services.push(args);k.el._spkCmd(key);};
+   invoke('on',{supported_features:4,volume_level:'0.2'},'vol_up');invoke('on',{supported_features:1|16384,app_name:'Netflix'},'play_pause');
+   ok('Sony TV direct commands do not infer volume/playback',services.length===0);
+   invoke('on',{supported_features:4,volume_level:.2},'vol_up');ok('Sony TV normalized measured volume action',services.at(-1)?.[1]==='volume_set'&&services.at(-1)?.[2]?.volume_level===.21);
+   invoke('paused',{supported_features:16384},'play_pause');ok('Sony TV advertised play action',services.at(-1)?.[1]==='media_play');
+   k.el.remove();
+ }
+ // Epson projector fronts use a projection-window cue only when power is actually active.
+ {
+  const e='media_player.epson_fixture',sc='switch.epson_screen';
+  const models={projector_epson_ls800:['black','ust'],projector_epson_ls650:['black','ust'],projector_epson_qs100:['black','ust'],projector_epson_ls11000w:['white','forward'],projector_epson_ls12000b:['black','forward'],projector_epson_qb1000:['black','forward'],projector_epson_tw7000:['white','forward'],projector_epson_tw7100:['white','forward'],projector_epson_tw9400w:['white','forward'],projector_epson_ls9000:['black', 'forward'],projector_epson_ls7000:['white', 'forward'],projector_epson_ql3000:['black', 'forward'],projector_epson_ql7000:['black', 'forward'],projector_epson_tw5350:['white', 'forward'],projector_epson_tw3200:['white', 'forward'],projector_epson_powerlite_w39:['white', 'forward'],projector_epson_tw7400:['white', 'forward'],projector_epson_tw9400:['black', 'forward']};
+  const form=JSON.stringify(customElements.get('appliance-tv-card').getConfigForm().schema);
+  for(const [model,[finish,shape]] of Object.entries(models)){
+   ok('Epson projector exact editor '+model,form.includes(JSON.stringify(model)));
+   for(const width of [460,220]){
+    const k=make('tv',{entity:e,model,finish:'not-real',screen_switch:sc});
+    k.el.style.cssText='display:block;width:'+width+'px';
+    for(const state of ['off','standby','unavailable','unknown','on']){
+     const r=k.feed({[e]:state,[sc]:'on'}),v=r.querySelector('.epson-projector.view-front.f-'+finish+'.epson-'+shape),
+      m=v?.getScreenCTM(),g=v?.getBoundingClientRect(),b=r.querySelector('.illus')?.getBoundingClientRect(),light=v?.querySelector('.epson-optical-light');
+     ok('Epson front '+model+' '+width+' '+state,!!m&&m.b===0&&m.c===0&&g.width>0&&g.left>=b.left-1&&g.right<=b.right+1&&g.top>=b.top-1&&g.bottom<=b.bottom+1&&getComputedStyle(light).opacity===(state==='on'?'1':'0')&&getComputedStyle(light).animationName==='none');
+    }
+    const r=k.feed({[e]:'on',[sc]:'off'});
+    ok('Epson blanked projector does not draw light '+model+' '+width,getComputedStyle(r.querySelector('.epson-optical-light')).opacity==='0');
+    k.el.remove();
+   }
+  }
+  for(const model of ['projector_epson_ls800','projector_epson_ls650','projector_epson_qs100','projector_epson_qb1000','projector_epson_ls9000','projector_epson_ql3000','projector_epson_ql7000']){
+   const k=make('tv',{entity:e,model,finish:'white'});ok('Epson exact white housing exists '+model,!!k.feed({[e]:'on'}).querySelector('.epson-projector.f-white'));k.el.remove();
+  }
+  const r=make('tv',{entity:e,model:'projector_epson_tw7000',show_controls:true}),f=(state,a)=>r.feed({[e]:[state,a]});
+  ok('Epson TW7000 real right-offset lens, no implied media control',Number(f('on',{}).querySelector('.epson-optical-ring').getAttribute('cx'))>60&&!r.sr.querySelector('button[data-sp]')&&!!f('on',{supported_features:256}).querySelector('button[data-sp="power"]')&&!f('on',{supported_features:256}).querySelector('button[data-sp="play_pause"]'));
+  const all=1|4|8|16|32|128|256|1024|2048|16384;
+  ok('Epson no implied play or channel controls even with forward bits',!f('playing',{supported_features:all}).querySelector('button[data-sp="play_pause"],button[data-sp="ch_up"],button[data-sp="ch_down"]'));
+  ok('Epson actual supported source and boolean mute only',!!f('on',{supported_features:all,is_volume_muted:false,source_list:['HDMI 1','HDMI 2']}).querySelector('button[data-sp="source_menu"]')&&!!r.sr.querySelector('button[data-sp="mute"]'));
+  ok('Epson rejects malformed volume and mute',!f('on',{supported_features:4|8,volume_level:'0.2',is_volume_muted:'false'}).querySelector('button[data-sp="vol_up"],button[data-sp="mute"]'));
+  ok('Epson volume step without invented reading',!!f('on',{supported_features:1024}).querySelector('button[data-sp="vol_up"]'));
+  ok('Epson no command on contradictory off or unreachable state',!f('off',{supported_features:256}).querySelector('button[data-sp="power"]')&&!f('unavailable',{}).querySelector('button[data-sp="power"]'));
+  r.el.remove();
+ }
  // televisions: every state of webostv, lg_netcast, lg_tv_rs232 and lg_infrared, the "Screen" switch of webostv, and idle, buffering, standby of the cast integration
  {const TV=['oled_g','oled_w6','oled_m5','oled_c','oled_c42','oled_c6e','oled_b','oled_b6e','oled_b4','oled_b2','oled_c1','oled_t','pose','mrgb','qned93','qned85','qned87','qned81','nano81','nu80','nu80_43','ur78','lx7','stanbyme','stanbyme2','lq63','lb65','lr60'],s='media_player.tv',b={volume_level:.24,is_volume_muted:false,source:'HDMI 1',source_list:['HDMI 1','HDMI 2'],sound_output:'tv_speaker',supported_features:24509};
   const c=[['off',{[s]:['off',{supported_features:24509}]}],...['on','idle','playing','paused','buffering','standby','unknown','unavailable'].map(x=>[x,{[s]:[x,['on','idle','playing','paused','buffering'].includes(x)?b:{}]}])],on=(l,a,more={})=>c.push([l,{[s]:['playing',{...b,...a}],...more}]);
@@ -4234,6 +4342,22 @@ for (const locale of ['pt','pt-BR']) {
   ok('breezer recovers after '+state,sr.querySelector('ha-card.ventilating')&&sr.getElementById('bzoledv').textContent.includes('21'));
  }
  el.remove();
+}
+// Exact Roku streaming hardware: straight front, native reported state and feature guards.
+{
+ const models=['roku_express_3960','roku_premiere_3920_black','roku_premiere_3920_white','roku_stick_4k_3820','roku_ultra_4850','roku_ultra_lt_4801','roku_streambar_9102','roku_streambar_se_9104','roku_streambar_pro_9101'];
+ const id='media_player.roku', remote='remote.roku', attrs={supported_features:128|256|1|16384|4|8|2048,volume_level:.4,is_volume_muted:false,source:'Netflix',source_list:['Netflix','YouTube'],media_title:'Actual film',media_duration:120,media_position:12};
+ for (const model of models) for(const compact of [false,true]) {
+  const c=card('tv-box',{model,entity:id,entity_remote:remote,compact},[mk(id,'playing',attrs),mk(remote,'on')],'en');
+  const q=x=>c.sr.querySelector(x), button=k=>q(`button[data-k=${k}]`), set=(st,a)=>{c.el.hass=hassOf([mk(id,st,a),mk(remote,'on')],'en');};
+  ok(`Roku ${model} ${compact} front and actual playing`,!!q('[data-roku-front]')&&!!q('ha-card.roku.playing')&&!q('.ledon')&&q('#tvmt').textContent==='Actual film');
+  ok(`Roku ${model} home available`,!!button('home'));button('home')?.click();ok(`Roku ${model} home native`,c.h.calls.some(x=>x[0]==='remote'&&x[2].command==='home'));
+  button('play_pause')?.click();ok(`Roku ${model} actual pause`,c.h.calls.some(x=>x[1]==='media_pause'));
+  set('paused',attrs);ok(`Roku ${model} paused`,!!q('ha-card.paused')&&!!button('play_pause'));
+  set('idle',{app_name:'Netflix',supported_features:0,volume_level:null});ok(`Roku ${model} app not play`,!!q('ha-card.idle')&&!button('play_pause')&&!button('power')&&q('[data-k=volume]').classList.contains('hide'));
+  set('off',attrs);ok(`Roku ${model} off clears stale`,!!q('ha-card.off')&&q('#tvmt').textContent===''&&!button('mute')&&!!button('power'));
+  set('unknown',attrs);ok(`Roku ${model} unavailable`,!!q('ha-card.unavailable')&&!button('power')&&!button('home')&&q('#tvmt').textContent==='');c.el.remove();
+ }
 }
 // State loss, recovery and guarded commands
 {
