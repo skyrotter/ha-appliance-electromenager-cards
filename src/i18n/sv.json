@@ -3,6 +3,8 @@
     "retry": "Det gick inte att ladda. Försök igen"
   },
   "common": {
+    "galaxy_foldable_cover": "Yttre vy",
+    "galaxy_foldable_unfolded": "Utfälld vy",
     "wm_weighing": "Väger tvätten",
     "wm_detergent": "Mäter upp tvättmedel",
     "wm_draining": "Tömmer ut vatten",

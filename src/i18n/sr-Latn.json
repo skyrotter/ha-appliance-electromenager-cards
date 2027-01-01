@@ -3,6 +3,8 @@
     "retry": "Učitavanje nije uspelo. Pokušaj ponovo"
   },
   "common": {
+    "galaxy_foldable_cover": "Spoljni prikaz",
+    "galaxy_foldable_unfolded": "Rasklopljeno",
     "wm_weighing": "Merenje veša",
     "wm_detergent": "Odmeravanje deterdženta",
     "wm_draining": "Ispuštanje vode",

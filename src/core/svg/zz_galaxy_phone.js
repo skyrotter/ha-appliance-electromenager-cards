@@ -542,12 +542,334 @@ const GALAXY_FINISHES = {
   "Moonstone Grey": "#696d75",
   "Platinum Silver": "#c8cbd0"
 };
-const GALAXY_MODELS = Object.fromEntries(GALAXY_FAMILIES.flatMap(f => f.finishes.map(finish => [
+const GALAXY_Z_FAMILIES = [
+  {
+    "key": "z_fold3",
+    "name": "Z Fold3 5G",
+    "sku": "SM-F926B",
+    "foldable": "fold",
+    "cover": [
+      67.1,
+      158.2
+    ],
+    "unfolded": [
+      128.1,
+      158.2
+    ],
+    "innerCam": "udc",
+    "finishes": [
+      "Phantom Black",
+      "Phantom Green",
+      "Phantom Silver"
+    ]
+  },
+  {
+    "key": "z_flip3",
+    "name": "Z Flip3 5G",
+    "sku": "SM-F711B",
+    "foldable": "strip",
+    "cover": [
+      72.2,
+      86.4
+    ],
+    "unfolded": [
+      72.2,
+      166
+    ],
+    "innerCam": "hole",
+    "finishes": [
+      "Cream",
+      "Lavender",
+      "Green",
+      "Phantom Black",
+      "Grey",
+      "White",
+      "Light Pink"
+    ]
+  },
+  {
+    "key": "z_fold4",
+    "name": "Z Fold4",
+    "sku": "SM-F936B",
+    "foldable": "fold",
+    "cover": [
+      67.1,
+      155.1
+    ],
+    "unfolded": [
+      130.1,
+      155.1
+    ],
+    "innerCam": "udc",
+    "finishes": [
+      "Greygreen",
+      "Phantom Black",
+      "Beige",
+      "Burgundy"
+    ]
+  },
+  {
+    "key": "z_flip4",
+    "name": "Z Flip4",
+    "sku": "SM-F721B",
+    "foldable": "strip",
+    "cover": [
+      71.9,
+      84.9
+    ],
+    "unfolded": [
+      71.9,
+      165.2
+    ],
+    "innerCam": "hole",
+    "finishes": [
+      "Bora Purple",
+      "Graphite",
+      "Pink Gold",
+      "Blue"
+    ]
+  },
+  {
+    "key": "z_fold5",
+    "name": "Z Fold5",
+    "sku": "SM-F946B",
+    "foldable": "fold",
+    "cover": [
+      67.1,
+      154.9
+    ],
+    "unfolded": [
+      129.9,
+      154.9
+    ],
+    "innerCam": "udc",
+    "finishes": [
+      "Icy Blue",
+      "Phantom Black",
+      "Cream",
+      "Grey",
+      "Blue"
+    ]
+  },
+  {
+    "key": "z_flip5",
+    "name": "Z Flip5",
+    "sku": "SM-F731B",
+    "foldable": "folder",
+    "cover": [
+      71.9,
+      85.1
+    ],
+    "unfolded": [
+      71.9,
+      165.1
+    ],
+    "innerCam": "hole",
+    "finishes": [
+      "Mint",
+      "Graphite",
+      "Cream",
+      "Lavender",
+      "Grey",
+      "Blue",
+      "Green",
+      "Yellow"
+    ]
+  },
+  {
+    "key": "z_fold6",
+    "name": "Z Fold6",
+    "sku": "SM-F956B",
+    "foldable": "fold",
+    "cover": [
+      68.1,
+      153.5
+    ],
+    "unfolded": [
+      132.6,
+      153.5
+    ],
+    "innerCam": "udc",
+    "finishes": [
+      "Silver Shadow",
+      "Pink",
+      "Navy",
+      "Crafted Black",
+      "White"
+    ]
+  },
+  {
+    "key": "z_flip6",
+    "name": "Z Flip6",
+    "sku": "SM-F741B",
+    "foldable": "folder",
+    "cover": [
+      71.9,
+      85.1
+    ],
+    "unfolded": [
+      71.9,
+      165.1
+    ],
+    "innerCam": "hole",
+    "finishes": [
+      "Silver Shadow",
+      "Yellow",
+      "Blue",
+      "Mint",
+      "Crafted Black",
+      "White",
+      "Peach"
+    ]
+  },
+  {
+    "key": "z_fold7",
+    "name": "Z Fold7",
+    "sku": "SM-F966B",
+    "foldable": "fold",
+    "cover": [
+      72.8,
+      158.4
+    ],
+    "unfolded": [
+      143.2,
+      158.4
+    ],
+    "innerCam": "hole",
+    "finishes": [
+      "Blue Shadow",
+      "Silver Shadow",
+      "Jetblack",
+      "Mint"
+    ]
+  },
+  {
+    "key": "z_flip7",
+    "name": "Z Flip7",
+    "sku": "SM-F766B",
+    "foldable": "edge",
+    "cover": [
+      75.2,
+      85.5
+    ],
+    "unfolded": [
+      75.2,
+      166.7
+    ],
+    "innerCam": "hole",
+    "finishes": [
+      "Blue Shadow",
+      "Jetblack",
+      "Coralred",
+      "Mint"
+    ]
+  },
+  {
+    "key": "z_flip7_fe",
+    "name": "Z Flip7 FE",
+    "sku": "SM-F761B",
+    "foldable": "folder",
+    "cover": [
+      71.9,
+      85.1
+    ],
+    "unfolded": [
+      71.9,
+      165.1
+    ],
+    "innerCam": "hole",
+    "finishes": [
+      "Black",
+      "White"
+    ]
+  },
+  {
+    "key": "z_fold8",
+    "name": "Z Fold8",
+    "sku": "SM-F971B",
+    "foldable": "fold",
+    "cover": [
+      81.9,
+      123.9
+    ],
+    "unfolded": [
+      161.4,
+      123.9
+    ],
+    "innerCam": "hole",
+    "finishes": [
+      "Graphite",
+      "Cream",
+      "Lavender",
+      "Pistachio"
+    ]
+  },
+  {
+    "key": "z_fold8_ultra",
+    "name": "Z Fold8 Ultra",
+    "sku": "SM-F976B",
+    "foldable": "fold",
+    "cover": [
+      72.8,
+      158.4
+    ],
+    "unfolded": [
+      143.2,
+      158.4
+    ],
+    "innerCam": "hole",
+    "finishes": [
+      "Graphite",
+      "Cream",
+      "Violet Shadow",
+      "Green Shadow"
+    ]
+  },
+  {
+    "key": "z_flip8",
+    "name": "Z Flip8",
+    "sku": "SM-F776B",
+    "foldable": "edge",
+    "cover": [
+      75.4,
+      85.7
+    ],
+    "unfolded": [
+      75.4,
+      166.9
+    ],
+    "innerCam": "hole",
+    "finishes": [
+      "Graphite",
+      "Cream",
+      "Pink",
+      "Mint"
+    ]
+  }
+];
+const GALAXY_Z_FINISHES = {
+  "Phantom Green": "#53635a",
+  "Phantom Silver": "#c4c9cf",
+  "Light Pink": "#e0bcba",
+  "Greygreen": "#85918c",
+  "Beige": "#cbbb9e",
+  "Icy Blue": "#b2c9dc",
+  "Pink": "#e2b3c5",
+  "Crafted Black": "#282c32",
+  "Peach": "#e6a994",
+  "Blue Shadow": "#596c9a",
+  "Violet Shadow": "#8881a1",
+  "Green Shadow": "#637b6b"
+};
+const GALAXY_MODELS = Object.fromEntries([...GALAXY_FAMILIES.flatMap(f => f.finishes.map(finish => [
   "galaxy_" + f.key + "_" + finish.toLowerCase().replaceAll(" ", "_"),
   {...f, finish, frame: GALAXY_FINISHES[finish]}
-])));
+])), ...GALAXY_Z_FAMILIES.flatMap(f=>f.finishes.flatMap(finish=>["cover","unfolded"].map(view=>[
+  "galaxy_"+f.key+"_"+finish.toLowerCase().replaceAll(" ","_")+"_"+view,
+  {...f,finish,frame:GALAXY_Z_FINISHES[finish]||GALAXY_FINISHES[finish],view,w:f[view][0],h:f[view][1]}
+]))) ]);
 const galaxyModel = c => c && Object.prototype.hasOwnProperty.call(GALAXY_MODELS,c.model) ? GALAXY_MODELS[c.model] : null;
-const galaxyOptions = () => Object.entries(GALAXY_MODELS).map(([value,f])=>({value,label:"Samsung Galaxy "+f.name+" — "+f.finish}));
+const galaxyOptions = () => Object.entries(GALAXY_MODELS).map(([value,f])=>({value,label:"Samsung Galaxy "+f.name+" — "+f.finish+(f.foldable?" — "+tr(null,"galaxy_foldable_"+f.view):"")}));
 const galaxyState = (s,id) => {
   if (!s || !id || domainOf(id)!=="sensor") return "unavailable";
   const value=String(s.state).trim().toLowerCase();
@@ -560,6 +882,7 @@ const galaxyBattery = (s,id) => {
 const galaxyGenericPhone = SVG.phone_charger;
 SVG.phone_charger = c => {
   const f=galaxyModel(c); if(!f) return galaxyGenericPhone(c);
+  if(f.foldable) return galaxyFoldableFront(f);
   const tablet=f.w>f.h, scale=tablet?110/326.4:122/163.6;
   const w=f.w*scale,h=f.h*scale,x=(120-w)/2,y=(140-h)/2,b=f.b,g=.7;
   const sx=x+b,sy=y+b,sw=w-2*b,sh=h-2*b,sr=Math.max(1,f.r-b*.6);
@@ -591,4 +914,58 @@ SVG.phone_charger = c => {
     <g class="galaxy-bolt" opacity="0"><circle cx="60" cy="94" r="5.8" fill="#173c2d" stroke="#7bd4a9" stroke-width=".6"/><path d="M60.8 89.5l-3.6 5h3l-1 3.7 4.1-5.5h-3z" fill="#bdf8d7"/></g>
     </g>
     </g>`;
+};
+
+// Cover or unfolded front is a manual model selection, NOT reported hinge posture.
+// The battery symbol is HA dashboard telemetry, independent of the device's screen.
+const galaxyFoldableFront = f => {
+  const opened=f.view==="unfolded", fold=f.foldable==="fold", strip=f.foldable==="strip";
+  const sc=Math.min(104/f.w,(opened||fold?122:106)/f.h),w=f.w*sc,h=f.h*sc,x=(120-w)/2,y=(140-h)/2;
+  const r=fold?(f.key.includes("fold6")||f.key.includes("fold7")||f.key.includes("fold8")?2.4:4.8):6.5;
+  const hinge=fold&&!opened?5.4:0,b=2.2,sx=x+b+hinge,sy=y+b,sw=w-2*b-hinge,sh=h-2*b;
+  const camera=(cx,cy,rad=1.55)=>`<g class="galaxy-camera"><circle cx="${cx}" cy="${cy}" r="${rad+.55}" fill="#24292e" stroke="#dce4ed" stroke-opacity=".5" stroke-width=".35"/><circle cx="${cx}" cy="${cy}" r="${rad}" fill="#03060a"/><circle cx="${cx}" cy="${cy}" r="${rad*.55}" fill="#1e344c"/><circle cx="${cx-rad*.2}" cy="${cy-rad*.25}" r="${rad*.15}" fill="#a2b8d6"/></g>`;
+  const lensR=strip?5.9:5.4;
+  let glass, details="", uiY=0,uiScale=1,uiX=0;
+  if(!opened&&!fold) {
+    if(strip) {
+      const band=sh*.37;
+      glass=`<rect class="galaxy-display" x="${sx}" y="${sy}" width="${sw}" height="${band}" rx="4" fill="#080b10"/><rect x="${sx+26}" y="${sy+6}" width="${sw-31}" height="${band-12}" rx="3" fill="url(#ID-z-glass)" stroke="#30394b" stroke-width=".45"/>`;
+      details=camera(sx+8,sy+9,lensR)+camera(sx+8,sy+band-9,lensR)+`<circle cx="${sx+18}" cy="${sy+band-9}" r="1.4" fill="#f6dfad"/>`;
+      uiY=y+h*.67-66*.77;uiScale=.77;uiX=60-60*uiScale;
+      // Small cover screen cannot legibly host a full dashboard gauge. Draw a separate
+      // clearly framed symbolic battery overlay on the lower shell, not a pretend screen.
+      details+=`<rect x="${x+12}" y="${y+h*.49}" width="${w-24}" height="${h*.43}" rx="6" fill="#141d28" fill-opacity=".92" stroke="#becad6" stroke-opacity=".5" stroke-width=".55"/>`;
+    } else {
+      glass=f.foldable==="folder"?`<path class="galaxy-display" d="M${sx+4} ${sy}H${sx+sw-4}Q${sx+sw} ${sy} ${sx+sw} ${sy+4}V${sy+sh-4}Q${sx+sw} ${sy+sh} ${sx+sw-4} ${sy+sh}H${sx+4}Q${sx} ${sy+sh} ${sx} ${sy+sh-4}V${sy+25}H${sx+28}V${sy+4}Q${sx+28} ${sy} ${sx+32} ${sy}Z" fill="url(#ID-z-glass)"/>`:`<rect class="galaxy-display" x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="${r-1.5}" fill="url(#ID-z-glass)"/>`;
+      details=camera(sx+8.5,sy+9,lensR)+camera(sx+21,sy+9,lensR)+`<circle cx="${sx+33}" cy="${sy+9}" r="1.4" fill="#f5e5ce"/>`;
+      uiScale=.89;uiX=60-60*uiScale;uiY=y+h*.55-67*uiScale;
+    }
+    details+=`<path class="galaxy-hinge" d="M${x+8} ${y+h-.75}H${x+w-8}" stroke="#b5bec8" stroke-opacity=".7" stroke-width=".6"/>`;
+  } else {
+    glass=`<rect class="galaxy-display" x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="${Math.max(1,r-1.35)}" fill="url(#ID-z-glass)"/>`;
+    if(opened&&fold) {
+      details=`<path class="galaxy-hinge" d="M60 ${sy}V${sy+sh}" stroke="#b8c5d6" stroke-width=".55" opacity=".28"/><path d="M60.65 ${sy}V${sy+sh}" stroke="#060b13" stroke-width=".7" opacity=".47"/>`;
+      details+=f.innerCam==="udc"?`<circle class="galaxy-camera" cx="${sx+sw*.75}" cy="${sy+3.6}" r="1.3" fill="#192837" opacity=".45"/>`:camera(sx+sw*.75,sy+3.6);
+    } else {
+      details=camera(sx+sw*.5,sy+3.6);
+      if(opened) details+=`<path class="galaxy-hinge" d="M${sx} 70H${sx+sw}" stroke="#9cb4cc" stroke-opacity=".25" stroke-width=".6"/>`;
+      else details+=`<path class="galaxy-hinge" d="M${x+3} ${y+r}V${y+h-r}" stroke="#bcc5ca" stroke-opacity=".7" stroke-width=".6"/>`;
+    }
+    if(opened&&fold&&f.w>f.h) {uiScale=.82;uiX=60-60*uiScale;uiY=70-75*uiScale;}
+    else {uiScale=fold&&!opened?.86:1;uiX=sx+sw/2-60*uiScale;uiY=70-75*uiScale;}
+  }
+  return `<defs>${DEFS}<linearGradient id="ID-z-metal"><stop stop-color="${f.frame}"/><stop offset=".5" stop-color="${f.frame}"/><stop offset="1" stop-color="#20232a"/></linearGradient>
+   <linearGradient id="ID-z-glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#364e68"/><stop offset=".36" stop-color="#23364a"/><stop offset=".66" stop-color="#162434"/><stop offset="1" stop-color="#0b131f"/></linearGradient>
+   </defs>
+   <g class="galaxy-front galaxy-foldable" data-model="${f.name}" data-finish="${f.finish}" data-view="${f.view}">
+   <ellipse cx="60" cy="${Math.min(137,y+h+3)}" rx="${w*.50}" ry="3.2" fill="url(#ID-shadow)"/>
+   <rect class="galaxy-shell" x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f.frame}" stroke="#131a22" stroke-width=".55"/>
+   <rect x="${x+.45}" y="${y+.45}" width="${w-.9}" height="${h-.9}" rx="${r-.45}" fill="url(#ID-z-metal)" stroke="#fff" stroke-opacity=".4" stroke-width=".28"/>
+   <rect x="${x+.85+hinge}" y="${y+.85}" width="${w-1.7-hinge}" height="${h-1.7}" rx="${r-.65}" fill="${opened||fold?"#05080c":f.frame}" stroke="#12181e" stroke-opacity=".7" stroke-width=".35"/>
+   <rect x="${x+w-.15}" y="${y+h*.23}" width=".95" height="${h*.16}" rx=".35" fill="${f.frame}"/><rect x="${x+w-.15}" y="${y+h*.42}" width=".95" height="${h*.08}" rx=".35" fill="${f.frame}"/>
+   ${glass}${details}
+   <g class="galaxy-ui" transform="translate(${uiX} ${uiY}) scale(${uiScale})" text-anchor="middle" font-family="system-ui,sans-serif">
+   <text class="galaxy-pct" x="60" y="67" fill="#f5f8fb" font-size="14" font-weight="600">— %</text>
+   <rect x="44" y="74" width="31" height="11" rx="3" stroke="#c5d1de" stroke-width=".9" fill="#0b111b"/><rect x="76" y="77.3" width="1.8" height="4.5" rx=".65" fill="#c5d1de"/><rect class="galaxy-batt-fill" x="46" y="76" width="0" height="7" rx="1.5" fill="#b9c4d5"/>
+   <g class="galaxy-bolt" opacity="0"><circle cx="60" cy="94" r="5.8" fill="#173c2d" stroke="#7bd4a9" stroke-width=".6"/><path d="M60.8 89.5l-3.6 5h3l-1 3.7 4.1-5.5h-3z" fill="#bdf8d7"/></g></g></g>`;
 };

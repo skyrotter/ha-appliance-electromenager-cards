@@ -4,6 +4,8 @@ Twenty Galaxy S-series handset fronts (S22–S26, including the marketed Plus, U
 
 ![Simulated Companion charge states](../galaxy-companion-battery.gif)
 
+For Galaxy Z Fold and Flip models, see the [manual cover and unfolded front range](galaxy-foldables.md).
+
 ## Setup
 
 Use the Home Assistant [Android Companion app battery sensors](https://companion.home-assistant.io/docs/core/sensors/#battery-sensors), enable battery state and battery level on the device, and manually select the correct model/finish. Device picker supports the existing mobile_app battery-state and battery-level lookup; explicitly mapped entity IDs take precedence. These are app-provided readings; periodic Android sensor updates are not instant. A failed/stale update cannot establish whether a device is offline, present or physically docked.
