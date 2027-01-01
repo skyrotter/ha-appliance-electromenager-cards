@@ -1612,6 +1612,7 @@
     "lcd_color": "Color de la pantalla",
     "tap_action": "Acción al pulsar",
     "hold_action": "Acción al mantener",
+    "title_tap_action": "Acción al pulsar (nombre y estado)",
     "header": "Cabecera (nombre / icono / ambos)",
     "minimal": "Mínimo (solo el dial)",
     "big_value": "Valor grande (objetivo / actual)",
@@ -2168,7 +2169,13 @@
     "window_model": "Modelo de ventana o puerta",
     "same_height": "Misma altura de dibujo que una tarjeta con puerta",
     "power_toggle": "Un solo botón de encendido / apagado",
-    "show_power_buttons": "Mostrar los botones de encendido / apagado"
+    "show_power_buttons": "Mostrar los botones de encendido / apagado",
+    "show_door_alert": "Mostrar el aviso rojo «Puerta abierta»",
+    "entity_top_rail": "Riel superior",
+    "entity_bottom_rail": "Riel inferior",
+    "shade_width_cm": "Anchura",
+    "shade_height_cm": "Altura",
+    "shade_rails_absolute": "Posiciones absolutas de los rieles (0 abajo, 100 arriba)"
   },
   "light": {
     "ceiling_globe": "Plafón globo",
@@ -2204,10 +2211,6 @@
     "slider_below": "Debajo del dibujo, ancho completo"
   },
   "shutter": {
-    "view": "Vista",
-    "v_front": "Frente",
-    "v_side": "Lateral",
-    "unknown": "Desconocido",
     "sliding_curtain": "Cortinas correderas",
     "roller_shutter": "Persiana enrollable",
     "venetian_blind": "Persiana veneciana",
@@ -2262,7 +2265,13 @@
     "wm_window": "Ventana de una hoja",
     "wm_double_window": "Ventana de dos hojas",
     "wm_service_door": "Puerta de balcón acristalada",
-    "wm_sliding_door": "Puerta corredera"
+    "wm_sliding_door": "Puerta corredera",
+    "view": "Vista",
+    "v_front": "Frente",
+    "v_side": "Lateral",
+    "unknown": "Desconocido",
+    "shade_top_rail": "Riel superior",
+    "shade_bottom_rail": "Riel inferior"
   },
   "water_meter": {
     "name": "Contador de agua",
@@ -2307,13 +2316,6 @@
     "variant_belgian": "Belga (contador comunicante G4, foto)"
   },
   "electric_meter": {
-    "breaker_output": "Salida",
-    "on": "Encendido",
-    "off": "Apagado",
-    "unknown": "Desconocido",
-    "view": "Vista",
-    "v_front": "Frente",
-    "v_side": "Lateral",
     "name": "Contador eléctrico",
     "idle": "Sin consumo",
     "consuming": "Consumiendo",
@@ -2337,14 +2339,16 @@
     "avg": "Demanda media",
     "voltage": "Tensión",
     "current": "Corriente",
-    "battery": "Baterías"
-  },
-  "trv": {
+    "battery": "Baterías",
+    "breaker_output": "Salida",
+    "on": "Encendido",
+    "off": "Apagado",
+    "unknown": "Desconocido",
     "view": "Vista",
     "v_front": "Frente",
-    "v_side": "Lateral",
-    "unknown": "Desconocido",
-    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
+    "v_side": "Lateral"
+  },
+  "trv": {
     "name": "Válvula de radiador",
     "idle": "En objetivo",
     "heating": "Calentando",
@@ -2389,12 +2393,6 @@
     "model_sonoff_trv_zbt": "Cabezal Sonoff TRV-ZBT (2.ª generación, pantalla a color)"
   },
   "room_climate": {
-    "view": "Vista",
-    "v_front": "Frente",
-    "v_side": "Lateral",
-    "unknown": "Desconocido",
-    "partial": "Datos parciales",
-    "reading": "Mediciones",
     "st_vaillant_sensocomfort": "Vaillant sensoCOMFORT",
     "current_room_temp": "Temperatura ambiente actual",
     "flow_temp": "Temperatura de impulsión",
@@ -2456,7 +2454,7 @@
     "st_dial": "Dial de aguja",
     "st_neon": "Neón",
     "st_netatmo": "Netatmo",
-    "st_shelly": "Shelly (ilustración antigua de pantalla)",
+    "st_shelly": "Shelly BLU H&T (e-ink)",
     "st_tado_v3": "Tado V3+ (blanco, matriz de puntos)",
     "st_tado_x": "Tado X (negro)",
     "shelly_white": "Carcasa blanca",
@@ -2529,10 +2527,6 @@
     "model_boks": "BOKS (buzón de paquetes)"
   },
   "smoke_detector": {
-    "view": "Vista",
-    "v_front": "Frente",
-    "v_side": "Lateral",
-    "unknown": "Desconocido",
     "name": "Detector de humo",
     "ok": "OK",
     "alarm": "¡Humo!",
@@ -2572,10 +2566,6 @@
     "close_valve": "Cerrar válvula"
   },
   "leak_detector": {
-    "view": "Vista",
-    "v_front": "Frente",
-    "v_side": "Lateral",
-    "unknown": "Desconocido",
     "name": "Detector de fugas",
     "dry": "Seco",
     "leak": "¡Fuga!",
@@ -2875,9 +2865,6 @@
     "siren_off": "Sirena apagada"
   },
   "door_sensor": {
-    "view": "Vista",
-    "v_front": "Frente",
-    "v_side": "Lateral",
     "name": "Sensor de puerta",
     "name_service_door": "Sensor de puerta de servicio",
     "name_window": "Sensor de ventana",
@@ -2910,10 +2897,6 @@
     "leaf_right": "Derecha"
   },
   "motion_sensor": {
-    "view": "Vista",
-    "v_front": "Frente",
-    "v_side": "Lateral",
-    "objects": "Objetos",
     "name": "Sensor de movimiento",
     "model_room": "Escena de habitación (por defecto)",
     "model_aqara": "Sensor con soporte (tipo Aqara)",
@@ -3399,6 +3382,14 @@
     "f_show": "Mostrar: {v}"
   },
   "irrigation": {
+    "program": "Programa",
+    "running": "En marcha",
+    "unknown": "Desconocido",
+    "remaining": "Restante",
+    "queued": "En cola",
+    "v_front": "Frente",
+    "v_side": "Lateral",
+    "volume": "Volumen",
     "name": "Riego",
     "idle": "Inactivo",
     "watering": "Regando",
@@ -3994,6 +3985,7 @@
     "off": "Apagado",
     "unavailable": "No disponible",
     "output": "Salida",
+    "volume": "Volumen",
     "name": "Tableta de pared",
     "st_on": "Pantalla encendida",
     "st_off": "Pantalla apagada",
@@ -4684,6 +4676,9 @@
     "v_side": "Lateral",
     "v_front": "Frente",
     "unknown": "Desconocido",
+    "temperature": "Temperatura",
+    "humidity": "Humedad",
+    "external_power": "Potencia externa",
     "name": "Interruptor simple",
     "on": "Encendido",
     "off": "Apagado",
@@ -5219,9 +5214,6 @@
     "f_auto_entities": "Buscar los demás sensores del dispositivo"
   },
   "gateway": {
-    "view": "Vista",
-    "v_front": "Frente",
-    "v_side": "Lateral",
     "name": "Pasarela domótica",
     "online": "En línea",
     "offline": "Sin conexión",

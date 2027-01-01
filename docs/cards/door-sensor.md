@@ -183,14 +183,3 @@ entity_chirp: select.back_door_chirp_tone     # optional
 An entity that is `unknown` shows its sign with a question mark, an `unavailable` one with a red cross, and the device turns grey when its main entity gives nothing. The signs only show for the entities you set. The device never moves or changes size with a state.
 
 The Retrofit Alarm Kit zones and the tilt sensors have the same entities: use the door, window or contact model that suits the opening.
-
-### Shelly opening sensor families
-Choose `shelly_door_window_2` for legacy native Shelly; `shelly_blu_door_window_white`, `_black`, `_brown` for the BLU model (full prefix); the corresponding `shelly_blu_door_window_zb_white`, `_black`, `_brown` for BLU Door/Window ZB; `shelly_blu_door_window_mini_zb_white`, `_black` for Mini ZB; `shelly_blu_door_window_outdoor_zb_ivory`, `_black`, `_mocha` for the outdoor product. All BLU choices use actual [BTHome](https://www.home-assistant.io/integrations/bthome/) entities when present. ZB-labelled models explicitly advertise BTHome capability; Zigbee adapters/quirks and available clusters must be established separately. Map one matching opening binary sensor. Open/closed, unknown/unavailable and elapsed time correspond to that entity; the magnetic piece changes separation as a dashboard metaphor, not measured distance or actual movement. Optional valid battery sensor. Front default, optional `view: side` and `compact: true`. No actuator or arbitrary action. A brown Mini ZB appears in manufacturer family imagery, but exact marketed SKU remains unverified, so not included.
-
-### Shelly Wave exact front models
-
-See [Shelly Wave input, dimmer and sensor catalogue closure](shelly-wave-input-dimmer-sensors.md) for exact model alias scope, actual entity capability and source evidence.
-
-### Original Shelly Door/Window 1
-
-`shelly_door_window_1` depicts the white original SHDW-1, distinct from the later DW2 profile. OEM 2019 catalogue (pp. 38–39) and its exact user guide show a 82 × 23 × 20 mm main sensor, 52 × 16 × 13 mm magnet, and one small dark aperture on the main sensor. Map the actual reported native contact `binary_sensor`; optional actual battery reading, no guessed physical LED or separation distance.

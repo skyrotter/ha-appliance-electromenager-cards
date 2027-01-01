@@ -327,18 +327,4 @@ indicators:
   - sensor.recorder_type_continuous_video
 ```
 
-
-### Shelly native camera models
-
-Choose `shelly_camera_white`, `shelly_camera_black` or `shelly_window_camera`. Enable RTSP in the camera's own configuration and select the actual [native HA camera entity](https://www.home-assistant.io/integrations/shelly/). The card reports the camera's idle, streaming, recording, off and unavailable state from that entity. The optional actual `switch` privacy entity overrides a stream display when privacy is reported on; an unavailable camera alone is not assumed to be private. Optional actual motion/zone binary sensor gives a visual motion cue only while the camera is available, not person or animal recognition. These are UI indicators, not a prediction of the hardware LED or image. No inferred recording or privacy toggle; clicking an available non-private stream opens its existing HA camera info. Front default, optional `view: side` and manual `image` override.
-
-```yaml
-type: custom:appliance-camera-card
-model: shelly_camera_white
-entity_camera: camera.actual_shelly_stream
-entity_motion: binary_sensor.actual_shelly_motion
-entity_privacy: switch.actual_shelly_privacy
-view: front
-```
-
 [← All cards](../../README.md#the-cards)

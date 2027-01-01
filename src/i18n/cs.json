@@ -1612,6 +1612,7 @@
     "lcd_color": "Barva displeje",
     "tap_action": "Akce při klepnutí",
     "hold_action": "Akce při podržení",
+    "title_tap_action": "Akce při klepnutí (název a stav)",
     "header": "Záhlaví (název / ikona / obojí)",
     "minimal": "Minimální (jen číselník)",
     "big_value": "Large value (target / current)",
@@ -2168,7 +2169,13 @@
     "window_model": "Model okna nebo dveří",
     "same_height": "Stejná výška kresby jako u karty s dveřmi",
     "power_toggle": "Jedno tlačítko zapnout / vypnout",
-    "show_power_buttons": "Zobrazit tlačítka zapnout / vypnout"
+    "show_power_buttons": "Zobrazit tlačítka zapnout / vypnout",
+    "show_door_alert": "Zobrazit červené upozornění „Otevřená dvířka“",
+    "entity_top_rail": "Horní lišta",
+    "entity_bottom_rail": "Dolní lišta",
+    "shade_width_cm": "Šířka",
+    "shade_height_cm": "Výška",
+    "shade_rails_absolute": "Absolutní polohy lišt (0 dole, 100 nahoře)"
   },
   "light": {
     "white_warm": "Teplá bílá",
@@ -2204,10 +2211,6 @@
     "slider_below": "Pod kresbou, plná šířka"
   },
   "shutter": {
-    "view": "Pohled",
-    "v_front": "Zepředu",
-    "v_side": "Z boku",
-    "unknown": "Neznámé",
     "sliding_curtain": "Posuvné závěsy",
     "roller_shutter": "Venkovní roleta",
     "venetian_blind": "Žaluzie",
@@ -2262,7 +2265,13 @@
     "wm_window": "Jednokřídlé okno",
     "wm_double_window": "Dvoukřídlé okno",
     "wm_service_door": "Prosklené balkonové dveře",
-    "wm_sliding_door": "Posuvné dveře"
+    "wm_sliding_door": "Posuvné dveře",
+    "view": "Pohled",
+    "v_front": "Zepředu",
+    "v_side": "Z boku",
+    "unknown": "Neznámé",
+    "shade_top_rail": "Horní lišta",
+    "shade_bottom_rail": "Dolní lišta"
   },
   "water_meter": {
     "name": "Vodoměr",
@@ -2307,13 +2316,6 @@
     "variant_belgian": "Belgický (komunikující plynoměr G4, fotografie)"
   },
   "electric_meter": {
-    "breaker_output": "Výstup",
-    "on": "Zapnuto",
-    "off": "Vypnuto",
-    "unknown": "Neznámé",
-    "view": "Pohled",
-    "v_front": "Zepředu",
-    "v_side": "Z boku",
     "name": "Elektroměr",
     "idle": "Bez odběru",
     "consuming": "Odběr",
@@ -2337,14 +2339,16 @@
     "avg": "Průměrný odběr",
     "voltage": "Napětí",
     "current": "Proud",
-    "battery": "Baterie"
-  },
-  "trv": {
+    "battery": "Baterie",
+    "breaker_output": "Výstup",
+    "on": "Zapnuto",
+    "off": "Vypnuto",
+    "unknown": "Neznámé",
     "view": "Pohled",
     "v_front": "Zepředu",
-    "v_side": "Z boku",
-    "unknown": "Neznámé",
-    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
+    "v_side": "Z boku"
+  },
+  "trv": {
     "name": "Termostatická hlavice",
     "idle": "Na cílové teplotě",
     "heating": "Topí",
@@ -2389,12 +2393,6 @@
     "model_sonoff_trv_zbt": "Hlavice Sonoff TRV-ZBT (2. generace, barevný displej)"
   },
   "room_climate": {
-    "view": "Pohled",
-    "v_front": "Zepředu",
-    "v_side": "Z boku",
-    "unknown": "Neznámé",
-    "partial": "Částečná data",
-    "reading": "Měření",
     "st_vaillant_sensocomfort": "Vaillant sensoCOMFORT",
     "current_room_temp": "Aktuální teplota v místnosti",
     "flow_temp": "Teplota přívodu",
@@ -2456,7 +2454,7 @@
     "st_dial": "Ručičkový číselník",
     "st_neon": "Neon",
     "st_netatmo": "Netatmo",
-    "st_shelly": "Shelly (původní ilustrace displeje)",
+    "st_shelly": "Shelly BLU H&T (e-ink)",
     "st_tado_v3": "Tado V3+ (bílý, bodová matice)",
     "st_tado_x": "Tado X (černý)",
     "shelly_white": "Bílý kryt",
@@ -2529,10 +2527,6 @@
     "model_boks": "BOKS (box na balíky)"
   },
   "smoke_detector": {
-    "view": "Pohled",
-    "v_front": "Zepředu",
-    "v_side": "Z boku",
-    "unknown": "Neznámé",
     "name": "Hlásič kouře",
     "ok": "OK",
     "alarm": "Kouř!",
@@ -2572,10 +2566,6 @@
     "close_valve": "Zavřít ventil"
   },
   "leak_detector": {
-    "view": "Pohled",
-    "v_front": "Zepředu",
-    "v_side": "Z boku",
-    "unknown": "Neznámé",
     "name": "Detektor úniku vody",
     "dry": "Sucho",
     "leak": "Únik!",
@@ -3463,9 +3453,6 @@
     "f_auto_entities": "Najít ostatní senzory zařízení"
   },
   "gateway": {
-    "view": "Pohled",
-    "v_front": "Zepředu",
-    "v_side": "Z boku",
     "name": "Brána chytré domácnosti",
     "online": "Online",
     "offline": "Offline",
@@ -3729,9 +3716,6 @@
     "siren_off": "Siréna vypnuta"
   },
   "door_sensor": {
-    "view": "Pohled",
-    "v_front": "Zepředu",
-    "v_side": "Z boku",
     "name": "Dveřní senzor",
     "name_service_door": "Senzor servisních dveří",
     "name_window": "Senzor okna",
@@ -3764,10 +3748,6 @@
     "leaf_right": "Pravé"
   },
   "motion_sensor": {
-    "view": "Pohled",
-    "v_front": "Zepředu",
-    "v_side": "Z boku",
-    "objects": "Objekty",
     "name": "Senzor pohybu",
     "model_room": "Scéna místnosti (výchozí)",
     "model_aqara": "Stojící senzor (typ Aqara)",
@@ -4092,6 +4072,14 @@
     "f_show": "Zobrazit: {v}"
   },
   "irrigation": {
+    "program": "Program",
+    "running": "Běží",
+    "unknown": "Neznámé",
+    "remaining": "Zbývá",
+    "queued": "Ve frontě",
+    "v_front": "Zepředu",
+    "v_side": "Z boku",
+    "volume": "Hlasitost",
     "name": "Zavlažování",
     "idle": "Nečinné",
     "watering": "Zalévá",
@@ -4687,6 +4675,7 @@
     "off": "Vypnuto",
     "unavailable": "Nedostupné",
     "output": "Výstup",
+    "volume": "Hlasitost",
     "name": "Nástěnný tablet",
     "st_on": "Obrazovka zapnuta",
     "st_off": "Obrazovka vypnuta",
@@ -4970,6 +4959,9 @@
     "v_side": "Z boku",
     "v_front": "Zepředu",
     "unknown": "Neznámé",
+    "temperature": "Teplota",
+    "humidity": "Vlhkost",
+    "external_power": "Externí výkon",
     "name": "Jednoduchý spínač",
     "on": "Zapnuto",
     "off": "Vypnuto",

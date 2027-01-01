@@ -9,11 +9,12 @@
   const TAG = 'appliance-wall-tablet-card';
   if (customElements.get(TAG)) return;
 
+  const reportedModels = {"sonoff_nspanel_pro_86_dim_gray": ["SONOFF NSPanel Pro 86 · Dim Gray", false, false, false], "sonoff_nspanel_pro_86_white": ["SONOFF NSPanel Pro 86 · White", false, true, false], "sonoff_nspanel_pro_120_dim_gray": ["SONOFF NSPanel Pro 120 · Dim Gray", true, false, false], "sonoff_nspanel_pro_120_white": ["SONOFF NSPanel Pro 120 · White", true, true, false], "sonoff_nspanel_pro_gen2_86_dim_gray": ["SONOFF NSPanel Pro Gen2 86 · Dim Gray", false, false, true], "sonoff_nspanel_pro_gen2_86_white": ["SONOFF NSPanel Pro Gen2 86 · White", false, true, true]};
   const T = /*@i18n wall_tablet*/{};
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
   const CSS = `
-ha-card.compact:has(>svg.shelly-display-art){display:flex;flex-direction:column}ha-card.compact:has(>svg.shelly-display-art)>.head,ha-card.compact:has(>svg.shelly-display-art)>.tiles,ha-card.compact:has(>svg.shelly-display-art)>.ctrls{flex:none}ha-card.compact>svg.shelly-display-art{flex:1 1 0;min-height:0;height:0;width:100%;max-width:100%;margin:2px auto 0}
+ha-card.compact:has(>svg.shelly-display-art){display:flex;flex-direction:column}ha-card.compact:has(>svg.shelly-display-art)>.head,ha-card.compact:has(>svg.shelly-display-art)>.tiles,ha-card.compact:has(>svg.shelly-display-art)>.ctrls{flex:none}ha-card.compact>svg.shelly-display-art{flex:1 1 auto;min-height:48px;height:auto;width:100%;max-width:100%;margin:2px auto 0}
 
 :host{display:block}:host{height:100%} ha-card{height:100%;box-sizing:border-box}
 ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--wt-ok:var(--appliance-ok-color,#43a047);--wt-warn:var(--appliance-warn-color,#ffa000);--wt-alert:var(--appliance-alert-color,#db4437);--br:1}
@@ -197,8 +198,9 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       return { entity_screen: pick(/(screen|ecran|écran|display|monitor)/i, 'binary_sensor') || pick(/(screen|ecran|écran|display|monitor)/i, 'switch'), entity_wallpaper: pick(/(wallpaper|slideshow|diaporama)/i, 'switch'), entity_reload: pick(/(reload|refresh|kiosk)/i, 'button') };
     }
     setConfig(c) {
-      if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
+      if(Object.hasOwn(SHELLY_DISPLAYS,c.model)||Object.hasOwn(reportedModels,c.model)){c={...c,show_controls:false};for(const key of ['extra_controls','tap_action','hold_action','double_tap_action','entity_reload','entity_reboot','entity_wallpaper','entity_screen_on','entity_screen_off'])delete c[key];}
+      if (window.applianceSize) window.applianceSize(this, c);
       this._c = { show_status: true, show_controls: true, show_clock: true, animations: true, ...c };
       this._built = false;
       if (this._hass) this._render();
@@ -247,7 +249,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     }
 
     _cmd(k) {
-      const c = this._c, h = this._hass; if (!h||Object.hasOwn(SHELLY_DISPLAYS,c.model)) return;
+      const c = this._c, h = this._hass; if (!h||Object.hasOwn(SHELLY_DISPLAYS,c.model)||Object.hasOwn(reportedModels,c.model)) return;
       const toggle = (id) => { const d = this._dom(id); h.callService(['switch', 'input_boolean', 'light'].includes(d) ? d : 'homeassistant', 'toggle', { entity_id: id }); };
       const press = (id) => { const d = this._dom(id), svc = { button: ['button', 'press'], input_button: ['input_button', 'press'], script: ['script', 'turn_on'], scene: ['scene', 'turn_on'], automation: ['automation', 'trigger'] }[d] || ['homeassistant', 'toggle']; h.callService(svc[0], svc[1], { entity_id: id }); };
       // écran piloté par deux boutons (veille / réveil) : on appelle celui qui change l'état courant
@@ -268,7 +270,49 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       if (sub) sub.textContent = this._c.show_clock === false ? '' : now.toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'long' });
     }
 
+    _sonoffReadout(profile) {
+      const c=this._c,root=this.shadowRoot||this.attachShadow({mode:'open'});
+      const read=(field,pattern)=>{const id=c[field];return (!this._dvIn||this._dvIn[field]===id)&&typeof id==='string'&&pattern.test(id)&&/^[a-z_]+\.[a-z0-9_]+$/.test(id)?this._hass.states[id]:undefined;};
+      const missing=s=>!s||s.state==='unavailable'?'unavailable':'unknown';
+      const decimal=v=>typeof v==='string'&&/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(v.trim())?Number(v):NaN;
+      const show=(art,state,badge,level,details)=>{
+        if(!this._built){
+          root.innerHTML=`<style> :host{display:block;height:100%}ha-card{height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:6px;padding:${c.compact?6:12}px;text-align:center;overflow-wrap:anywhere;overflow:hidden}
+            strong,span,output{flex:none;max-width:100%;font-size:${c.compact?12:14}px}strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+            svg{flex:1 1 auto;min-height:48px;height:auto;width:min(100%,${c.compact?138:210}px);max-width:100%;display:block}
+            output{white-space:pre-line;font-variant-numeric:tabular-nums;font-size:${c.compact?11:14}px}
+            @media(prefers-reduced-motion:no-preference){.lit{transition:${c.animations===false?'none':'opacity .22s,fill .22s'}}}</style>
+            <ha-card><strong></strong><svg aria-hidden="true" data-view="front" viewBox="0 0 160 134">${art}</svg>
+            <span role="status"></span><output></output></ha-card>`;
+          this._built=true;
+        }
+        root.querySelector('strong').textContent=c.name||profile[0];
+        const el=root.querySelector('span');el.textContent=badge;el.dataset.state=state;
+        const luminous=root.querySelector('.lit');if(luminous)luminous.style.opacity=String(level);
+        root.querySelector('output').textContent=details;
+      };
+      const [,tall,white,g2]=profile, w=tall?88:128, x=(160-w)/2, bezel=white?'#eeeeed':'#505052';
+      const s=read('entity_screen',/^(binary_sensor|switch|light|sensor)\./),raw=s?.state;
+      const state=raw==='on'||raw==='awake'?'on':raw==='off'||raw==='asleep'?'off':missing(s);
+      const level=field=>{
+        const r=read(field,/^(sensor|number|input_number)\./),v=decimal(r?.state);
+        return r?.attributes?.unit_of_measurement==='%'&&v>=0&&v<=100?v:null;
+      };
+      const b=level('entity_brightness'),v=level('entity_volume');
+      const art=`<defs><linearGradient id="case" x2=".28" y2="1"><stop stop-color="${white?'white':'#929192'}"/><stop offset=".33" stop-color="${bezel}"/><stop offset="1" stop-color="${white?'#bebec2':'#313134'}"/></linearGradient>
+        <linearGradient id="glass" x2=".68" y2="1"><stop stop-color="#373942"/><stop offset=".45" stop-color="#171922"/><stop offset="1" stop-color="#090b10"/></linearGradient></defs>
+        <g transform="translate(${x} 3)"><rect width="${w}" height="128" rx="3.3" fill="url(#case)" stroke="#9a999a" stroke-width=".4"/>
+        <rect x="1.5" y="1" width="${w-3}" height="125" rx="2" fill="url(#glass)"/>
+        <rect class="lit" x="8" y="10" width="${w-16}" height="108" rx="1" fill="#91abbf"/>
+        <path d="M2 2H${w-2}L2 96Z" fill="white" opacity=".045"/>
+        <circle cx="${w/2}" cy="5" r="1.3" fill="#070911"/><circle cx="${w/2-.35}" cy="4.7" r=".45" fill="#626d7f"/>
+        ${g2?'<circle cx="59" cy="5" r=".6" fill="#040508"/>':''}</g>`;
+      show(art,state,this._t(state==='unknown'?state:'st_'+state),state==='on'?(b===null ? .35:b/100):0,
+        [state==='on'&&b!==null?this._t('brightness')+' '+b+'%':'',v!==null?this._t('volume')+' '+v+'%':''].filter(Boolean).join(' · '));
+    }
+
     _render() {
+      if(Object.hasOwn(reportedModels,this._c.model))return this._sonoffReadout(reportedModels[this._c.model]);
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card;
       if(Object.hasOwn(SHELLY_DISPLAYS,c.model)){
@@ -345,7 +389,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     _draw() {
       if (!this._form) {
         this._form = document.createElement('ha-form');
-        this._form.addEventListener('value-changed', (e) => { this._c = e.detail.value; this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true })); });
+        this._form.addEventListener('value-changed', (e) => { const changed=this._c.model!==e.detail.value.model; this._c = e.detail.value; if(changed)this._draw(); this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true })); });
         this.appendChild(this._form);
       }
       const ent = (name, domain) => ({ name, selector: { entity: domain ? { domain } : {} } });
@@ -378,8 +422,15 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
           ent('entity_brightness','number'),ent('entity_output','switch'),
           bool('compact',false),bool('show_status'),bool('show_brightness'),bool('animations'),window.applianceLanguageField(T)];
       }
+      const modelField=this._form.schema.find(x=>x.name==='model');
+      if(modelField){
+        modelField.selector.select.options.push(...Object.entries(reportedModels).map(([value,[label]])=>({value,label})));
+        if(Object.hasOwn(reportedModels,this._c.model)){
+          this._form.schema=[modelField,{name:'name',selector:{text:{}}},ent('entity_screen',['binary_sensor','switch','sensor','light']),ent('entity_brightness',['sensor','number','input_number']),ent('entity_volume',['sensor','number','input_number']),bool('compact',false),bool('animations'),window.applianceLanguageField(T)];
+        }
+      }
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
-      this._form.computeLabel = (s) => { const l = window.applianceLang(T, this._c, this._hass); return s.name==='view'?T[l].view:s.name==='entity_output'?T[l].output:T[l][`f_${s.name}`] ?? T.en[`f_${s.name}`] ?? window.applianceEditorLabel(s.name, this._hass); };
+      this._form.computeLabel = (s) => { const l = window.applianceLang(T, this._c, this._hass); return s.name==='model'?window.applianceEditorLabel('mini_pc_model',this._hass):s.name==='entity_volume'?T[l].volume:s.name==='view'?T[l].view:s.name==='entity_output'?T[l].output:T[l][`f_${s.name}`] ?? T.en[`f_${s.name}`] ?? window.applianceEditorLabel(s.name, this._hass); };
     }
   }
   customElements.define(TAG + '-editor', ApplianceWallTabletCardEditor);

@@ -1612,6 +1612,7 @@
     "lcd_color": "Schermkleur",
     "tap_action": "Tikactie",
     "hold_action": "Vasthoudactie",
+    "title_tap_action": "Tikactie (naam en status)",
     "header": "Koptekst (name / icon / both)",
     "minimal": "Minimaal (alleen wijzerplaat)",
     "big_value": "Large value (target / current)",
@@ -2168,7 +2169,13 @@
     "window_model": "Raam- of deurmodel",
     "same_height": "Zelfde tekeninghoogte als een kaart met deur",
     "power_toggle": "Eén aan/uit-knop",
-    "show_power_buttons": "Aan/uit-knoppen tonen"
+    "show_power_buttons": "Aan/uit-knoppen tonen",
+    "show_door_alert": "Rode waarschuwing ‘Deur open’ tonen",
+    "entity_top_rail": "Bovenrail",
+    "entity_bottom_rail": "Onderrail",
+    "shade_width_cm": "Breedte",
+    "shade_height_cm": "Hoogte",
+    "shade_rails_absolute": "Absolute railposities (0 onder, 100 boven)"
   },
   "light": {
     "white_warm": "Warmwit",
@@ -2204,10 +2211,6 @@
     "slider_below": "Onder de tekening, volle breedte"
   },
   "shutter": {
-    "view": "Aanzicht",
-    "v_front": "Voorkant",
-    "v_side": "Zijkant",
-    "unknown": "Onbekend",
     "sliding_curtain": "Schuifgordijnen",
     "roller_shutter": "Rolluik",
     "venetian_blind": "Jaloezie",
@@ -2262,7 +2265,13 @@
     "wm_window": "Raam, één vleugel",
     "wm_double_window": "Raam, twee vleugels",
     "wm_service_door": "Balkondeur met glas",
-    "wm_sliding_door": "Schuifpui"
+    "wm_sliding_door": "Schuifpui",
+    "view": "Aanzicht",
+    "v_front": "Voorkant",
+    "v_side": "Zijkant",
+    "unknown": "Onbekend",
+    "shade_top_rail": "Bovenrail",
+    "shade_bottom_rail": "Onderrail"
   },
   "water_meter": {
     "name": "Watermeter",
@@ -2307,13 +2316,6 @@
     "variant_belgian": "Belgisch (communicerende G4-meter, foto)"
   },
   "electric_meter": {
-    "breaker_output": "Uitgang",
-    "on": "Aan",
-    "off": "Uit",
-    "unknown": "Onbekend",
-    "view": "Aanzicht",
-    "v_front": "Voorkant",
-    "v_side": "Zijkant",
     "name": "Elektriciteitsmeter",
     "idle": "Geen verbruik",
     "consuming": "Verbruik bezig",
@@ -2337,14 +2339,16 @@
     "avg": "Gemiddelde vraag",
     "voltage": "Spanning",
     "current": "Stroom",
-    "battery": "Batterijen"
-  },
-  "trv": {
+    "battery": "Batterijen",
+    "breaker_output": "Uitgang",
+    "on": "Aan",
+    "off": "Uit",
+    "unknown": "Onbekend",
     "view": "Aanzicht",
     "v_front": "Voorkant",
-    "v_side": "Zijkant",
-    "unknown": "Onbekend",
-    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
+    "v_side": "Zijkant"
+  },
+  "trv": {
     "name": "Radiatorkraan",
     "idle": "Doel bereikt",
     "heating": "Verwarmt",
@@ -2389,12 +2393,6 @@
     "model_sonoff_trv_zbt": "Thermostaatkop Sonoff TRV-ZBT (2e generatie, kleurenscherm)"
   },
   "room_climate": {
-    "view": "Aanzicht",
-    "v_front": "Voorkant",
-    "v_side": "Zijkant",
-    "unknown": "Onbekend",
-    "partial": "Gedeeltelijke gegevens",
-    "reading": "Metingen",
     "st_vaillant_sensocomfort": "Vaillant sensoCOMFORT",
     "current_room_temp": "Huidige kamertemperatuur",
     "flow_temp": "Aanvoertemperatuur",
@@ -2456,7 +2454,7 @@
     "st_dial": "Wijzerplaat",
     "st_neon": "Neon",
     "st_netatmo": "Netatmo",
-    "st_shelly": "Shelly (oude schermillustratie)",
+    "st_shelly": "Shelly BLU H&T (e-ink)",
     "st_tado_v3": "Tado V3+ (wit, puntmatrix)",
     "st_tado_x": "Tado X (zwart)",
     "shelly_white": "Witte behuizing",
@@ -2529,10 +2527,6 @@
     "model_boks": "BOKS (pakketbox)"
   },
   "smoke_detector": {
-    "view": "Aanzicht",
-    "v_front": "Voorkant",
-    "v_side": "Zijkant",
-    "unknown": "Onbekend",
     "name": "Rookmelder",
     "ok": "OK",
     "alarm": "Rook!",
@@ -2572,10 +2566,6 @@
     "close_valve": "Klep sluiten"
   },
   "leak_detector": {
-    "view": "Aanzicht",
-    "v_front": "Voorkant",
-    "v_side": "Zijkant",
-    "unknown": "Onbekend",
     "name": "Lekdetector",
     "dry": "Droog",
     "leak": "Lek!",
@@ -3945,9 +3935,6 @@
     "f_auto_entities": "De andere sensoren van het apparaat vinden"
   },
   "gateway": {
-    "view": "Aanzicht",
-    "v_front": "Voorkant",
-    "v_side": "Zijkant",
     "name": "Domoticagateway",
     "online": "Online",
     "offline": "Offline",
@@ -4092,9 +4079,6 @@
     "siren_off": "Sirene uit"
   },
   "door_sensor": {
-    "view": "Aanzicht",
-    "v_front": "Voorkant",
-    "v_side": "Zijkant",
     "name": "Deursensor",
     "name_service_door": "Sensor dienstdeur",
     "name_window": "Raamsensor",
@@ -4127,10 +4111,6 @@
     "leaf_right": "Rechts"
   },
   "motion_sensor": {
-    "view": "Aanzicht",
-    "v_front": "Voorkant",
-    "v_side": "Zijkant",
-    "objects": "Objecten",
     "name": "Bewegingssensor",
     "model_room": "Kamerscène (standaard)",
     "model_aqara": "Staande sensor (Aqara-type)",
@@ -4323,6 +4303,14 @@
     "f_show": "Tonen: {v}"
   },
   "irrigation": {
+    "program": "Programma",
+    "running": "Bezig",
+    "unknown": "Onbekend",
+    "remaining": "Resterend",
+    "queued": "In wachtrij",
+    "v_front": "Voorkant",
+    "v_side": "Zijkant",
+    "volume": "Volume",
     "name": "Beregening",
     "idle": "Inactief",
     "watering": "Sproeien",
@@ -4880,6 +4868,7 @@
     "off": "Uit",
     "unavailable": "Niet beschikbaar",
     "output": "Uitgang",
+    "volume": "Volume",
     "name": "Wandtablet",
     "st_on": "Scherm aan",
     "st_off": "Scherm uit",
@@ -5135,6 +5124,9 @@
     "v_side": "Zijkant",
     "v_front": "Voorkant",
     "unknown": "Onbekend",
+    "temperature": "Temperatuur",
+    "humidity": "Vochtigheid",
+    "external_power": "Extern vermogen",
     "name": "Eenvoudige schakelaar",
     "on": "Aan",
     "off": "Uit",

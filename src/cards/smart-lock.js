@@ -16,9 +16,6 @@
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); // texte → HTML sûr
 
   const CSS = `
-ha-card.shelly-lock-compact .shelly-layout-controls .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}ha-card.shelly-lock-compact .shelly-layout-controls .tile .v{font-size:12px;line-height:14px;margin-top:0}
-ha-card.shelly-compact,ha-card.wave-cover-compact,ha-card.shelly-lock-compact{display:grid;grid-template-columns:minmax(0,43%) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:3px;padding:6px}ha-card.shelly-compact>.head,ha-card.wave-cover-compact>.head,ha-card.shelly-lock-compact>.head{grid-column:1/-1;grid-row:1;min-width:0}ha-card.shelly-compact>.scene,ha-card.wave-cover-compact>.scene,ha-card.shelly-compact>svg,ha-card.shelly-lock-compact>svg{grid-column:1;grid-row:2;min-height:0;height:100%;max-height:100%;width:100%;margin:0;align-self:center}ha-card.shelly-compact>.scene>svg,ha-card.wave-cover-compact>.scene>svg{width:100%;height:100%;max-height:100%}.shelly-layout-controls{display:contents}ha-card.shelly-compact>.shelly-layout-controls,ha-card.wave-cover-compact>.shelly-layout-controls,ha-card.shelly-lock-compact>.shelly-layout-controls{grid-row:2;grid-column:2;display:flex;flex-direction:column;gap:2px;min-height:0;min-width:0;overflow:auto;scrollbar-width:thin}ha-card.shelly-compact>.shelly-layout-controls>*,ha-card.wave-cover-compact>.shelly-layout-controls>*,ha-card.shelly-lock-compact>.shelly-layout-controls>*{flex:none;min-width:0;margin:0}ha-card.shelly-compact .shelly-layout-controls .ctl:not(.hide),ha-card.wave-cover-compact .shelly-layout-controls .ctl:not(.hide),ha-card.shelly-lock-compact .shelly-layout-controls .ctl:not(.hide){display:flex;flex-wrap:wrap;gap:2px}ha-card.shelly-compact .shelly-layout-controls .ctl button,ha-card.wave-cover-compact .shelly-layout-controls .ctl button,ha-card.shelly-lock-compact .shelly-layout-controls .ctl button{padding:3px 2px;min-width:0;font-size:10px;flex:1 1 43%}ha-card.shelly-compact .shelly-layout-controls .tile,ha-card.wave-cover-compact .shelly-layout-controls .tile,ha-card.shelly-lock-compact .shelly-layout-controls .tile{padding:2px 3px}
-
 :host{display:block}:host{height:100%} ha-card{height:100%;box-sizing:border-box}
 ha-card{position:relative;display:block;padding:10px 12px 12px;overflow:hidden;--sl-ok:var(--appliance-ok-color,#43a047);--sl-alert:var(--appliance-alert-color,#db4437);
   --sl-warn:var(--appliance-warn-color,#ffa000);--sl-cold:var(--appliance-cold-color,#2b9af9);--sl-c:#9aa3ad}
@@ -538,27 +535,7 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
   };
 
   // turn: turning part [cx, cy, r]; a: its angles [locked, unlocked]; fin: finishes really sold, the first is the default
-
-  // LOQED verified original Touch and Pure: front elevations, static exterior display (no PIN or data).
-  const loqedArt=(pure)=>(f,side)=>{
-    const dark=f===FIN.black,shade=dark?'#222427':'#b9bdc0',edge=dark?'#101113':'#7b8187',hi=dark?'#47494c':'#eff0f1';
-    const face=lin('loq-face',[[0,edge],[.12,shade],[.38,hi],[.65,shade],[1,edge]]);
-    const knob=rad('loq-knob',[[0,shade],[.2,hi],[.75,shade],[1,edge]],'cx=".38" cy=".3" r=".8"');
-    const outside='<rect x="96" y="55" width="48" height="74.2" rx="24" fill="#151719" stroke="#34373b"/><rect x="101" y="61" width="38" height="62" rx="19" fill="#111315"/><circle cx="115" cy="116" r="1" fill="#74777b"/><circle cx="125" cy="116" r="1" fill="#74777b"/>';
-    if(side==='outside')return face+knob+'</defs><g data-view="front" data-model="loqed_touch" data-finish="'+(dark?'black':'silver')+'">'+outside+'</g>';
-    const H=154,W=H*(pure?63/165:60/284),X=120-W/2,Y=10,cy=pure?40:113;
-    const inset=pure?'<rect x="'+(X+5)+'" y="16" width="'+(W-10)+'" height="104" rx="'+(W-10)/2+'" fill="#17191b" stroke="#26282b"/>':'<rect x="'+(X+3)+'" y="94" width="'+(W-6)+'" height="49" rx="'+(W-6)/2+'" fill="#27292b"/>';
-    const lever=pure?'':'<rect x="120" y="58" width="66" height="11" rx="5.5" fill="url(#slv-loq-face)" stroke="'+edge+'" stroke-width=".65"/><circle cx="120" cy="63.5" r="6.4" fill="url(#slv-loq-knob)" stroke="'+edge+'" stroke-width=".55"/>';
-    const r=pure?(W-15)/2:(W-10)/2;
-    return face+knob+'</defs><g data-view="front" data-model="'+(pure?'loqed_pure':'loqed_touch')+'" data-finish="'+(dark?'black':'silver')+'"><rect x="'+X+'" y="'+Y+'" width="'+W+'" height="'+H+'" rx="1.5" fill="url(#slv-loq-face)" stroke="'+edge+'" stroke-width=".8"/><rect x="'+(X+1.5)+'" y="'+(Y+1.5)+'" width="'+(W-3)+'" height="'+(H-3)+'" rx="1" fill="none" stroke="'+hi+'" stroke-opacity=".38"/>'+inset+lever+'<circle cx="120" cy="'+cy+'" r="'+(r+.9)+'" fill="#141618" stroke="'+edge+'" stroke-width=".5"/><circle cx="120" cy="'+cy+'" r="'+r+'" fill="url(#slv-loq-knob)"/><text x="120" y="'+(pure?145:24)+'" text-anchor="middle" fill="'+(dark?'#999da3':'#787d83')+'" font-size="'+(pure?8:5.5)+'" letter-spacing=".4">LOQED</text></g>';
-  };
-  const isLoqed=m=>m==='loqed_touch'||m==='loqed_pure';
-  const loqedReady=s=>!!s&&String(s.entity_id||'').startsWith('lock.')&&['locked','unlocked','open'].includes(s.state);
-  const loqedOpen=s=>loqedReady(s)&&Number.isInteger(s.attributes?.supported_features)&&(s.attributes.supported_features&1)===1;
-
   const DRAWN = {
-    loqed_touch:{name:'Shelly LOQED Touch Smart Lock',fin:['silver','black'],a:[0,0],led:'loqed',art:loqedArt(false),sides:{inside:{turn:[120,113,13],w:35},outside:{turn:[120,92,33],w:28}}},
-    loqed_pure:{name:'Shelly LOQED Pure',fin:['silver','black'],a:[0,0],led:'loqed',art:loqedArt(true),turn:[120,40,23],w:34},
     yale_linus_l2: { name: 'Yale Linus L2', fin: ['black', 'silver'], turn: [120, 39.6, 26], a: [0, -90], led: 'none', w: 27, art: linusL2 },
     // sides: what can be shown, the first is the default; arc: half the angle of the arrow, up: the arrow points up to lock
     yale_conexis: { name: 'Yale Conexis L1 / L2', fin: ['chrome', 'brass', 'nickel', 'black', 'white'], a: [0, -90], led: 'rg cx', art: conexis, sides: {
@@ -671,7 +648,6 @@ ${SIGNS}
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       this._c = { model: 'nuki_3_pro', battery_low: 20, confirm_open: true, show_status: true, show_buttons: true, show_battery: true, show_door: true, show_since: true, ...c };
       this._built = false;
-      if(isLoqed(this._c.model)){this._confirmUntil=0;clearTimeout(this._confirmTimer);}
       if (this._hass) this._render();
     }
     set hass(h) { const ch = this._c && window.applianceChanged(this, h, this._c); this._hass = h; if (ch) this._render(); }
@@ -708,12 +684,11 @@ ${SIGNS}
       const raw = s ? String(s.state).toLowerCase() : 'unavailable';
       const st = STATES.includes(raw) ? raw : raw === 'unknown' ? 'unknown' : this._ok(s) ? 'unknown' : 'unavailable';
       // batterie : % (sensor), ou binary_sensor « critique » ; en charge : binary_sensor
-      const bS = this._st(c.entity_battery), rawBat = this._num(bS), batBinary = !!bS && /^binary_sensor\./.test(c.entity_battery);
-      const bat=isLoqed(c.model)&&(!this._ok(bS)||!/^\d+(?:\.\d+)?$/.test(String(bS?.state))||rawBat<0||rawBat>100)?NaN:rawBat;
+      const bS = this._st(c.entity_battery), bat = this._num(bS), batBinary = !!bS && /^binary_sensor\./.test(c.entity_battery);
       const crit = this._on(this._st(c.entity_battery_critical)) || (batBinary && this._on(bS));
       const low = crit || (!isNaN(bat) && bat < Number(c.battery_low));
       const charging = this._on(this._st(c.entity_battery_charging));
-      const dS = this._st(c.entity_door), door = isLoqed(c.model)?!!dS&&String(c.entity_door).startsWith('binary_sensor.')&&dS.state==='on':this._on(dS);
+      const dS = this._st(c.entity_door), door = this._on(dS);
       return { st, s, bS, bat, batBinary, crit, low, charging, dS, door };
     }
 
@@ -722,7 +697,7 @@ ${SIGNS}
       root.innerHTML = `<style>${CSS}${isDrawn(this._c.model) ? CSS_DRAWN : ''}</style><ha-card><div class="idbar"></div>
         <div class="head"><div class="title"><span class="iddot"></span><span id="sltitle"></span></div><div class="badge" id="slbadge"></div></div>
         ${SVG(this._c.model, this._c.name || this._t('name'), this._c.finish, this._c.side)}
-        ${isLoqed(this._c.model)?'<div class="shelly-layout-controls">':''}<div class="alert" id="slalert"></div>
+        <div class="alert" id="slalert"></div>
         <div class="ctl" id="slctl">
           <button data-a="lock"><ha-icon icon="mdi:lock"></ha-icon><span></span></button>
           <button data-a="unlock"><ha-icon icon="mdi:lock-open-variant"></ha-icon><span></span></button>
@@ -733,7 +708,7 @@ ${SIGNS}
           <button data-a="lock_n_go_unlatch"><ha-icon icon="mdi:door-open"></ha-icon><span></span></button>
         </div>
         <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
-      ${isLoqed(this._c.model)?'</div>':''}</ha-card>`;
+      </ha-card>`;
       window.applianceBindIllus(this, root.querySelector('svg'), () => this._more(this._c.entity));
       root.querySelectorAll('.ctl button').forEach((b) => b.addEventListener('click', () => this._action(b.dataset.a)));
       root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => {
@@ -744,10 +719,6 @@ ${SIGNS}
 
     _action(a) {
       const c = this._c;
-      if(isLoqed(c.model)){
-        const s=this._st(c.entity);
-        if(!loqedReady(s)||!['lock','unlock','open'].includes(a)||(a==='open'&&!loqedOpen(s))||(a==='lock'&&s.state==='locked')||(a==='unlock'&&s.state==='unlocked'))return;
-      }
       if (a === 'lock') return this._lock('lock');
       if (a === 'unlock') return this._lock('unlock');
       if (a === 'lock_n_go') return this._press(c.entity_lock_n_go);
@@ -762,7 +733,7 @@ ${SIGNS}
           return;
         }
         this._confirmUntil = 0; clearTimeout(this._confirmTimer);
-        if (!isLoqed(c.model)&&c.entity_unlatch) this._press(c.entity_unlatch); else this._lock('open');
+        if (c.entity_unlatch) this._press(c.entity_unlatch); else this._lock('open');
         this._render();
       }
     }
@@ -771,7 +742,6 @@ ${SIGNS}
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card;
       const { st, s, bS, bat, batBinary, crit, low, charging, dS, door } = this._compute();
-      if(isLoqed(c.model)&&!loqedReady(s)){this._confirmUntil=0;clearTimeout(this._confirmTimer);}
       // color : [r,g,b] (éditeur) ou texte CSS (#hex, rgb(), nom)
       const col = Array.isArray(c.color) && c.color.length >= 3 ? `rgb(${c.color.slice(0, 3).map((x) => Math.round(Number(x) || 0)).join(',')})`
         : typeof c.color === 'string' && /^[#a-z0-9(),.%\s-]+$/i.test(c.color.trim()) ? c.color.trim() : '';
@@ -781,7 +751,7 @@ ${SIGNS}
         : typeof v === 'string' && /^[#a-z0-9(),.%\s-]+$/i.test(v.trim()) ? v.trim() : '');
       const sc = stCol(c['color_' + st]);
       if (sc) card.style.setProperty('--sl-c', sc); else card.style.removeProperty('--sl-c');
-      card.className = `${isLoqed(c.model)&&c.compact?'shelly-lock-compact ':''}${col ? 'hasid ' : ''}${st}${door ? ' door' : ''}${low ? ' lowbat' : ''}${crit ? ' critbat' : ''}${c.animations === false ? ' noanim' : ''}`;
+      card.className = `${col ? 'hasid ' : ''}${st}${door ? ' door' : ''}${low ? ' lowbat' : ''}${crit ? ' critbat' : ''}${c.animations === false ? ' noanim' : ''}`;
       r.getElementById('sltitle').textContent = c.name || this._t('name');
       const badge = r.getElementById('slbadge');
       badge.textContent = this._t(st) + (door ? ` · ${this._t('door_open')}` : '');
@@ -794,8 +764,8 @@ ${SIGNS}
 
       // commandes : Ouvrir seulement si la serrure sait tirer le pêne (LockEntityFeature.OPEN = 1) ou avec un bouton dédié
       const sf = Number(s && s.attributes && s.attributes.supported_features);
-      const canOpen = isLoqed(c.model)?loqedOpen(s):!!c.entity_unlatch || (isFinite(sf) && (sf & 1) === 1);
-      const busy = /ing$/.test(st), dead = isLoqed(c.model)?!loqedReady(s):st === 'unavailable';
+      const canOpen = !!c.entity_unlatch || (isFinite(sf) && (sf & 1) === 1);
+      const busy = /ing$/.test(st), dead = st === 'unavailable';
       const confirm = this._confirmUntil && Date.now() < this._confirmUntil;
       const ctl = r.getElementById('slctl');
       ctl.classList.toggle('hide', c.show_buttons === false || !c.entity);
@@ -810,17 +780,17 @@ ${SIGNS}
       const go = r.getElementById('slgo');
       go.querySelectorAll('button').forEach((b) => {
         b.querySelector('span').textContent = this._t(`btn_${b.dataset.a}`);
-        b.classList.toggle('hide', isLoqed(c.model)||!c[`entity_${b.dataset.a}`]);
+        b.classList.toggle('hide', !c[`entity_${b.dataset.a}`]);
         b.disabled = dead || busy;
       });
-      go.classList.toggle('hide', isLoqed(c.model)||c.show_buttons === false || (!c.entity_lock_n_go && !c.entity_lock_n_go_unlatch));
+      go.classList.toggle('hide', c.show_buttons === false || (!c.entity_lock_n_go && !c.entity_lock_n_go_unlatch));
 
       const batIcon = charging ? 'mdi:battery-charging' : low ? 'mdi:battery-alert' : 'mdi:battery';
       r.querySelector('.tile[data-k="battery"] ha-icon').setAttribute('icon', batIcon);
       const V = {
-        battery: [c.entity_battery || c.entity_battery_critical, isLoqed(c.model)&&(!this._ok(bS)||(!batBinary&&(!Number.isFinite(bat)||bat<0||bat>100)))&&!crit?'--':!isNaN(bat) && !batBinary ? String(Math.round(bat)) : this._t(crit ? 'critical' : 'ok'),
-          !isNaN(bat) && !batBinary && (!isLoqed(c.model)||(bat>=0&&bat<=100)) ? '%' : '', crit ? 'bad' : low ? 'warn' : ''],
-        door: [c.entity_door, (isLoqed(c.model)?!!dS&&String(c.entity_door).startsWith('binary_sensor.')&&['on','off'].includes(dS.state):this._ok(dS)) ? this._t(door ? 'door_opened' : 'door_closed') : '--', '', door ? 'warn' : ''],
+        battery: [c.entity_battery || c.entity_battery_critical, !isNaN(bat) && !batBinary ? String(Math.round(bat)) : this._t(crit ? 'critical' : 'ok'),
+          !isNaN(bat) && !batBinary ? '%' : '', crit ? 'bad' : low ? 'warn' : ''],
+        door: [c.entity_door, this._ok(dS) ? this._t(door ? 'door_opened' : 'door_closed') : '--', '', door ? 'warn' : ''],
         since: [s, this._since(s), '', ''],
       };
       TILES.forEach(([k, , opt]) => {
@@ -870,7 +840,6 @@ ${SIGNS}
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },
-        ...(isLoqed(this._c.model)?[bool('compact',false)]:[]),
         ...window.applianceTileFields(this._hass),
         { name: 'extra_tiles', selector: { object: {} } },
         ...(window.applianceControlFields || []), // extra_controls (#1027)

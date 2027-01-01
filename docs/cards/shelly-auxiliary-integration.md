@@ -1,5 +1,7 @@
 # Shelly auxiliary source integration — HOLD
 
+> Scope note: this source ledger describes the original complete manufacturer PR. Only the simple-switch card and its associated views are consolidated here. Evidence for other categories remains pinned to the original donor PR source and must be transferred by its own category.
+
 Immutable base: 3b1235117ae627e325bb3d37d8353a315493ec5d. Source-only semantic merge of five independently verified auxiliary tranches; no Sonoff or native Shelly relay/sensor/climate tranche merged here. Rebuilt dist from semantic source, never took generated conflict chunks.
 
 ## Scope and exact counts
@@ -55,27 +57,27 @@ The frozen source was tested against simulated Home Assistant reports. Compact f
 - [relay-5](../roadmap-shelly-relay-5.gif) — 12 configurations, 10 decoded frames.
 - [relay-6](../roadmap-shelly-relay-6.gif) — 12 configurations, 9 decoded frames.
 - [relay-7](../roadmap-shelly-relay-7.gif) — 7 configurations, 10 decoded frames.
-- [input-0](../roadmap-shelly-input-0.gif) — 12 configurations, 10 decoded frames.
-- [input-1](../roadmap-shelly-input-1.gif) — 12 configurations, 10 decoded frames.
-- [breaker-0](../roadmap-shelly-breaker-0.gif) — 12 configurations, 9 decoded frames.
-- [breaker-1](../roadmap-shelly-breaker-1.gif) — 12 configurations, 9 decoded frames.
-- [meter-0](../roadmap-shelly-meter-0.gif) — 12 configurations, 9 decoded frames.
-- [meter-1](../roadmap-shelly-meter-1.gif) — 5 configurations, 10 decoded frames.
-- [cover-0](../roadmap-shelly-cover-0.gif) — 12 configurations, 10 decoded frames.
-- [door-0](../roadmap-shelly-door-0.gif) — 12 configurations, 10 decoded frames.
-- [door-1](../roadmap-shelly-door-1.gif) — 2 configurations, 10 decoded frames.
-- [motion-0](../roadmap-shelly-motion-0.gif) — 7 configurations, 10 decoded frames.
-- [climate-0](../roadmap-shelly-climate-0.gif) — 12 configurations, 7 decoded frames.
-- [climate-1](../roadmap-shelly-climate-1.gif) — 4 configurations, 7 decoded frames.
-- [leak-0](../roadmap-shelly-leak-0.gif) — 3 configurations, 10 decoded frames.
-- [display-0](../roadmap-shelly-display-0.gif) — 10 configurations, 10 decoded frames.
-- [gateway-0](../roadmap-shelly-gateway-0.gif) — 3 configurations, 10 decoded frames.
-- [alarm-0](../roadmap-shelly-alarm-0.gif) — 4 configurations, 10 decoded frames.
-- [camera-0](../roadmap-shelly-camera-0.gif) — 3 configurations, 11 decoded frames.
-- [trv-0](../roadmap-shelly-trv-0.gif) — 2 configurations, 10 decoded frames.
-- [light-0](../roadmap-shelly-light-0.gif) — 12 configurations, 9 decoded frames.
-- [light-1](../roadmap-shelly-light-1.gif) — 12 configurations, 9 decoded frames.
-- [light-2](../roadmap-shelly-light-2.gif) — 6 configurations, 10 decoded frames.
-- [nolu-0](../roadmap-shelly-nolu-0.gif) — 7 configurations, 10 decoded frames.
-- [lock-0](../roadmap-shelly-lock-0.gif) — 6 configurations, 11 decoded frames.
+- [input-0](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/08f49ab273201a4a05d96b73e0108333604ced54/docs/roadmap-shelly-input-0.gif) — 12 configurations, 10 decoded frames.
+- [input-1](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/08f49ab273201a4a05d96b73e0108333604ced54/docs/roadmap-shelly-input-1.gif) — 12 configurations, 10 decoded frames.
+- [breaker-0](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/08f49ab273201a4a05d96b73e0108333604ced54/docs/roadmap-shelly-breaker-0.gif) — 12 configurations, 9 decoded frames.
+- [breaker-1](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/08f49ab273201a4a05d96b73e0108333604ced54/docs/roadmap-shelly-breaker-1.gif) — 12 configurations, 9 decoded frames.
+- [meter-0](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/08f49ab273201a4a05d96b73e0108333604ced54/docs/roadmap-shelly-meter-0.gif) — 12 configurations, 9 decoded frames.
+- [meter-1](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/08f49ab273201a4a05d96b73e0108333604ced54/docs/roadmap-shelly-meter-1.gif) — 5 configurations, 10 decoded frames.
+- [cover-0](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/08f49ab273201a4a05d96b73e0108333604ced54/docs/roadmap-shelly-cover-0.gif) — 12 configurations, 10 decoded frames.
+- [door-0](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/08f49ab273201a4a05d96b73e0108333604ced54/docs/roadmap-shelly-door-0.gif) — 12 configurations, 10 decoded frames.
+- [door-1](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/08f49ab273201a4a05d96b73e0108333604ced54/docs/roadmap-shelly-door-1.gif) — 2 configurations, 10 decoded frames.
+- [motion-0](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/08f49ab273201a4a05d96b73e0108333604ced54/docs/roadmap-shelly-motion-0.gif) — 7 configurations, 10 decoded frames.
+- [climate-0](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/08f49ab273201a4a05d96b73e0108333604ced54/docs/roadmap-shelly-climate-0.gif) — 12 configurations, 7 decoded frames.
+- [climate-1](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/08f49ab273201a4a05d96b73e0108333604ced54/docs/roadmap-shelly-climate-1.gif) — 4 configurations, 7 decoded frames.
+- [leak-0](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/08f49ab273201a4a05d96b73e0108333604ced54/docs/roadmap-shelly-leak-0.gif) — 3 configurations, 10 decoded frames.
+- [display-0](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/08f49ab273201a4a05d96b73e0108333604ced54/docs/roadmap-shelly-display-0.gif) — 10 configurations, 10 decoded frames.
+- [gateway-0](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/08f49ab273201a4a05d96b73e0108333604ced54/docs/roadmap-shelly-gateway-0.gif) — 3 configurations, 10 decoded frames.
+- [alarm-0](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/08f49ab273201a4a05d96b73e0108333604ced54/docs/roadmap-shelly-alarm-0.gif) — 4 configurations, 10 decoded frames.
+- [camera-0](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/08f49ab273201a4a05d96b73e0108333604ced54/docs/roadmap-shelly-camera-0.gif) — 3 configurations, 11 decoded frames.
+- [trv-0](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/08f49ab273201a4a05d96b73e0108333604ced54/docs/roadmap-shelly-trv-0.gif) — 2 configurations, 10 decoded frames.
+- [light-0](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/08f49ab273201a4a05d96b73e0108333604ced54/docs/roadmap-shelly-light-0.gif) — 12 configurations, 9 decoded frames.
+- [light-1](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/08f49ab273201a4a05d96b73e0108333604ced54/docs/roadmap-shelly-light-1.gif) — 12 configurations, 9 decoded frames.
+- [light-2](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/08f49ab273201a4a05d96b73e0108333604ced54/docs/roadmap-shelly-light-2.gif) — 6 configurations, 10 decoded frames.
+- [nolu-0](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/08f49ab273201a4a05d96b73e0108333604ced54/docs/roadmap-shelly-nolu-0.gif) — 7 configurations, 10 decoded frames.
+- [lock-0](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/08f49ab273201a4a05d96b73e0108333604ced54/docs/roadmap-shelly-lock-0.gif) — 6 configurations, 11 decoded frames.
 - [wave-input-0](../roadmap-shelly-wave-input-0.gif) — 4 configurations, 8 decoded frames.

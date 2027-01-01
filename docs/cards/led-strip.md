@@ -43,7 +43,3 @@ entity_power: sensor.roof_led_strip_power
 ```
 
 [← All cards](../../README.md#the-cards)
-
-### Shelly Nolu Gen4
-
-See [Shelly lighting scope and sources](shelly-lighting.md). Seven distinct Nolu kits have front drawings with actual kit quantities; modular layouts are representative example arrangements. Native Shelly HA reports a foreground RGB only for certain effects, plus a separate background entity for some effects; it does not supply per-pixel colours. Drawings show only actual foreground RGB, or a neutral unknown-colour annotation. No synthetic rainbow, animated effect, second colour or inferred layout is shown.

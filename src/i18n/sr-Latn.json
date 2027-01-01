@@ -1612,6 +1612,7 @@
     "lcd_color": "Boja ekrana",
     "tap_action": "Radnja na dodir",
     "hold_action": "Radnja na zadržavanje",
+    "title_tap_action": "Radnja na dodir (naziv i stanje)",
     "header": "Zaglavlje (naziv / ikona / oba)",
     "minimal": "Minimalno (samo brojčanik)",
     "big_value": "Velika vrednost (zadata / trenutna)",
@@ -2168,7 +2169,13 @@
     "window_model": "Model prozora ili vrata",
     "same_height": "Ista visina crteža kao na kartici sa vratima",
     "power_toggle": "Jedno dugme za uključivanje / isključivanje",
-    "show_power_buttons": "Prikaži dugmad za uključivanje / isključivanje"
+    "show_power_buttons": "Prikaži dugmad za uključivanje / isključivanje",
+    "show_door_alert": "Prikaži crveno upozorenje „Vrata otvorena“",
+    "entity_top_rail": "Gornja šina",
+    "entity_bottom_rail": "Donja šina",
+    "shade_width_cm": "Širina",
+    "shade_height_cm": "Visina",
+    "shade_rails_absolute": "Apsolutni položaji šina (0 dole, 100 gore)"
   },
   "light": {
     "white_warm": "Topla bela",
@@ -2204,10 +2211,6 @@
     "slider_below": "Ispod crteža, puna širina"
   },
   "shutter": {
-    "view": "Pogled",
-    "v_front": "Spreda",
-    "v_side": "Sa strane",
-    "unknown": "Nepoznato",
     "sliding_curtain": "Klizne zavese",
     "roller_shutter": "Roletna",
     "venetian_blind": "Venecijaner",
@@ -2262,7 +2265,13 @@
     "wm_window": "Jednokrilni prozor",
     "wm_double_window": "Dvokrilni prozor",
     "wm_service_door": "Zastakljena balkonska vrata",
-    "wm_sliding_door": "Klizna vrata"
+    "wm_sliding_door": "Klizna vrata",
+    "view": "Pogled",
+    "v_front": "Spreda",
+    "v_side": "Sa strane",
+    "unknown": "Nepoznato",
+    "shade_top_rail": "Gornja šina",
+    "shade_bottom_rail": "Donja šina"
   },
   "water_meter": {
     "name": "Vodomer",
@@ -2307,13 +2316,6 @@
     "variant_belgian": "Belgijski (komunikacioni gasomer G4, fotografija)"
   },
   "electric_meter": {
-    "breaker_output": "Izlaz",
-    "on": "Uključeno",
-    "off": "Isključeno",
-    "unknown": "Nepoznato",
-    "view": "Pogled",
-    "v_front": "Spreda",
-    "v_side": "Sa strane",
     "name": "Električno brojilo",
     "idle": "Nema protoka",
     "consuming": "Troši",
@@ -2337,14 +2339,16 @@
     "avg": "Prosečna potražnja",
     "voltage": "Napon",
     "current": "Struja",
-    "battery": "Baterije"
-  },
-  "trv": {
+    "battery": "Baterije",
+    "breaker_output": "Izlaz",
+    "on": "Uključeno",
+    "off": "Isključeno",
+    "unknown": "Nepoznato",
     "view": "Pogled",
     "v_front": "Spreda",
-    "v_side": "Sa strane",
-    "unknown": "Nepoznato",
-    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
+    "v_side": "Sa strane"
+  },
+  "trv": {
     "name": "Ventil radijatora",
     "idle": "Zadato dostignuto",
     "heating": "Grejanje",
@@ -2389,12 +2393,6 @@
     "model_sonoff_trv_zbt": "Sonoff TRV-ZBT ventil radijatora (2. gen., ekran u boji)"
   },
   "room_climate": {
-    "view": "Pogled",
-    "v_front": "Spreda",
-    "v_side": "Sa strane",
-    "unknown": "Nepoznato",
-    "partial": "Delimični podaci",
-    "reading": "Merenja",
     "st_vaillant_sensocomfort": "Vaillant sensoCOMFORT",
     "current_room_temp": "Trenutna temperatura prostorije",
     "flow_temp": "Temperatura polaza",
@@ -2456,7 +2454,7 @@
     "st_dial": "Brojčanik sa kazaljkom",
     "st_neon": "Neon",
     "st_netatmo": "Netatmo",
-    "st_shelly": "Shelly (ranija ilustracija ekrana)",
+    "st_shelly": "Shelly BLU H&T (e-ink)",
     "st_tado_v3": "Tado V3+ (beli, tačkasti prikaz)",
     "st_tado_x": "Tado X (crni)",
     "shelly_white": "Belo kućište",
@@ -2529,10 +2527,6 @@
     "model_boks": "BOKS (sanduče za pakete)"
   },
   "smoke_detector": {
-    "view": "Pogled",
-    "v_front": "Spreda",
-    "v_side": "Sa strane",
-    "unknown": "Nepoznato",
     "name": "Detektor dima",
     "ok": "OK",
     "alarm": "Dim!",
@@ -2572,10 +2566,6 @@
     "close_valve": "Zatvori ventil"
   },
   "leak_detector": {
-    "view": "Pogled",
-    "v_front": "Spreda",
-    "v_side": "Sa strane",
-    "unknown": "Nepoznato",
     "name": "Detektor curenja",
     "dry": "Suvo",
     "leak": "Curenje!",
@@ -2875,9 +2865,6 @@
     "siren_off": "Sirena isključena"
   },
   "door_sensor": {
-    "view": "Pogled",
-    "v_front": "Spreda",
-    "v_side": "Sa strane",
     "name": "Senzor vrata",
     "name_service_door": "Senzor servisnih vrata",
     "name_window": "Senzor prozora",
@@ -2910,10 +2897,6 @@
     "leaf_right": "Desno"
   },
   "motion_sensor": {
-    "view": "Pogled",
-    "v_front": "Spreda",
-    "v_side": "Sa strane",
-    "objects": "Objekti",
     "name": "Senzor pokreta",
     "model_room": "Scena prostorije (podrazumevano)",
     "model_aqara": "Senzor na postolju (tip Aqara)",
@@ -3399,6 +3382,14 @@
     "f_show": "Prikaži: {v}"
   },
   "irrigation": {
+    "program": "Program",
+    "running": "U radu",
+    "unknown": "Nepoznato",
+    "remaining": "Preostalo",
+    "queued": "Na čekanju",
+    "v_front": "Spreda",
+    "v_side": "Sa strane",
+    "volume": "Jačina zvuka",
     "name": "Navodnjavanje",
     "idle": "Mirovanje",
     "watering": "Zalivanje",
@@ -3994,6 +3985,7 @@
     "off": "Isključeno",
     "unavailable": "Nedostupno",
     "output": "Izlaz",
+    "volume": "Jačina zvuka",
     "name": "Zidni tablet",
     "st_on": "Ekran uključen",
     "st_off": "Ekran isključen",
@@ -4856,6 +4848,9 @@
     "v_side": "Sa strane",
     "v_front": "Spreda",
     "unknown": "Nepoznato",
+    "temperature": "Temperatura",
+    "humidity": "Vlažnost",
+    "external_power": "Spoljna snaga",
     "name": "Jednostavan prekidač",
     "on": "Uključeno",
     "off": "Isključeno",
@@ -5391,9 +5386,6 @@
     "f_auto_entities": "Pronađi ostale senzore uređaja"
   },
   "gateway": {
-    "view": "Pogled",
-    "v_front": "Spreda",
-    "v_side": "Sa strane",
     "name": "Gejtvej za kućnu automatizaciju",
     "online": "Na mreži",
     "offline": "Van mreže",

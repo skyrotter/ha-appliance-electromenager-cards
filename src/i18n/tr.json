@@ -1612,6 +1612,7 @@
     "lcd_color": "Ekran rengi",
     "tap_action": "Dokunma eylemi",
     "hold_action": "Basılı tutma eylemi",
+    "title_tap_action": "Dokunma eylemi (ad ve durum)",
     "header": "Üst başlık (ad / simge / ikisi)",
     "minimal": "Minimal (sadece kadran)",
     "big_value": "Büyük değer (hedef / mevcut)",
@@ -2168,7 +2169,13 @@
     "window_model": "Pencere veya kapı modeli",
     "same_height": "Kapılı kartla aynı çizim yüksekliği",
     "power_toggle": "Tek açma / kapama düğmesi",
-    "show_power_buttons": "Açma / kapama düğmelerini göster"
+    "show_power_buttons": "Açma / kapama düğmelerini göster",
+    "show_door_alert": "Kırmızı “Kapak açık” uyarısını göster",
+    "entity_top_rail": "Üst ray",
+    "entity_bottom_rail": "Alt ray",
+    "shade_width_cm": "Genişlik",
+    "shade_height_cm": "Yükseklik",
+    "shade_rails_absolute": "Mutlak ray konumları (0 alt, 100 üst)"
   },
   "light": {
     "white_warm": "Sıcak beyaz",
@@ -2204,10 +2211,6 @@
     "slider_below": "Çizimin altında, tam genişlik"
   },
   "shutter": {
-    "view": "Görünüm",
-    "v_front": "Önden",
-    "v_side": "Yandan",
-    "unknown": "Bilinmiyor",
     "sliding_curtain": "Sürgülü perdeler",
     "roller_shutter": "Panjur",
     "venetian_blind": "Jaluzi",
@@ -2262,7 +2265,13 @@
     "wm_window": "Tek kanatlı pencere",
     "wm_double_window": "Çift kanatlı pencere",
     "wm_service_door": "Camlı balkon kapısı",
-    "wm_sliding_door": "Sürgülü kapı"
+    "wm_sliding_door": "Sürgülü kapı",
+    "view": "Görünüm",
+    "v_front": "Önden",
+    "v_side": "Yandan",
+    "unknown": "Bilinmiyor",
+    "shade_top_rail": "Üst ray",
+    "shade_bottom_rail": "Alt ray"
   },
   "water_meter": {
     "name": "Su sayacı",
@@ -2307,13 +2316,6 @@
     "variant_belgian": "Belçika (akıllı G4 sayaç, fotoğraf)"
   },
   "electric_meter": {
-    "breaker_output": "Çıkış",
-    "on": "Açık",
-    "off": "Kapalı",
-    "unknown": "Bilinmiyor",
-    "view": "Görünüm",
-    "v_front": "Önden",
-    "v_side": "Yandan",
     "name": "Elektrik sayacı",
     "idle": "Akış yok",
     "consuming": "Tüketiyor",
@@ -2337,14 +2339,16 @@
     "avg": "Ortalama talep",
     "voltage": "Gerilim",
     "current": "Akım",
-    "battery": "Piller"
-  },
-  "trv": {
+    "battery": "Piller",
+    "breaker_output": "Çıkış",
+    "on": "Açık",
+    "off": "Kapalı",
+    "unknown": "Bilinmiyor",
     "view": "Görünüm",
     "v_front": "Önden",
-    "v_side": "Yandan",
-    "unknown": "Bilinmiyor",
-    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
+    "v_side": "Yandan"
+  },
+  "trv": {
     "name": "Termostatik vana",
     "idle": "Hedefte",
     "heating": "Isıtıyor",
@@ -2389,12 +2393,6 @@
     "model_sonoff_trv_zbt": "Sonoff TRV-ZBT termostatik vana (2. nesil, renkli ekran)"
   },
   "room_climate": {
-    "view": "Görünüm",
-    "v_front": "Önden",
-    "v_side": "Yandan",
-    "unknown": "Bilinmiyor",
-    "partial": "Kısmi veriler",
-    "reading": "Ölçümler",
     "st_vaillant_sensocomfort": "Vaillant sensoCOMFORT",
     "current_room_temp": "Mevcut oda sıcaklığı",
     "flow_temp": "Gidiş sıcaklığı",
@@ -2456,7 +2454,7 @@
     "st_dial": "İbreli kadran",
     "st_neon": "Neon",
     "st_netatmo": "Netatmo",
-    "st_shelly": "Shelly (eski ekran çizimi)",
+    "st_shelly": "Shelly BLU H&T (e-ink)",
     "st_tado_v3": "Tado V3+ (beyaz, nokta matris)",
     "st_tado_x": "Tado X (siyah)",
     "shelly_white": "Beyaz kasa",
@@ -2529,10 +2527,6 @@
     "model_boks": "BOKS (kargo kutusu)"
   },
   "smoke_detector": {
-    "view": "Görünüm",
-    "v_front": "Önden",
-    "v_side": "Yandan",
-    "unknown": "Bilinmiyor",
     "name": "Duman dedektörü",
     "ok": "Tamam",
     "alarm": "Duman!",
@@ -2572,10 +2566,6 @@
     "close_valve": "Vanayı kapat"
   },
   "leak_detector": {
-    "view": "Görünüm",
-    "v_front": "Önden",
-    "v_side": "Yandan",
-    "unknown": "Bilinmiyor",
     "name": "Su kaçak dedektörü",
     "dry": "Kuru",
     "leak": "Kaçak!",
@@ -2875,9 +2865,6 @@
     "siren_off": "Siren kapalı"
   },
   "door_sensor": {
-    "view": "Görünüm",
-    "v_front": "Önden",
-    "v_side": "Yandan",
     "name": "Kapı sensörü",
     "name_service_door": "Servis kapısı sensörü",
     "name_window": "Pencere sensörü",
@@ -2910,10 +2897,6 @@
     "leaf_right": "Sağ"
   },
   "motion_sensor": {
-    "view": "Görünüm",
-    "v_front": "Önden",
-    "v_side": "Yandan",
-    "objects": "Nesneler",
     "name": "Hareket sensörü",
     "model_room": "Oda sahnesi (varsayılan)",
     "model_aqara": "Ayaklı sensör (Aqara tipi)",
@@ -3399,6 +3382,14 @@
     "f_show": "Göster: {v}"
   },
   "irrigation": {
+    "program": "Program",
+    "running": "Çalışıyor",
+    "unknown": "Bilinmiyor",
+    "remaining": "Kalan",
+    "queued": "Sırada",
+    "v_front": "Önden",
+    "v_side": "Yandan",
+    "volume": "Ses düzeyi",
     "name": "Sulama",
     "idle": "Boşta",
     "watering": "Suluyor",
@@ -3994,6 +3985,7 @@
     "off": "Kapalı",
     "unavailable": "Kullanılamıyor",
     "output": "Çıkış",
+    "volume": "Ses seviyesi",
     "name": "Duvar tableti",
     "st_on": "Ekran açık",
     "st_off": "Ekran kapalı",
@@ -4856,6 +4848,9 @@
     "v_side": "Yandan",
     "v_front": "Önden",
     "unknown": "Bilinmiyor",
+    "temperature": "Sıcaklık",
+    "humidity": "Nem",
+    "external_power": "Harici güç",
     "name": "Basit anahtar",
     "on": "Açık",
     "off": "Kapalı",
@@ -5391,9 +5386,6 @@
     "f_auto_entities": "Cihazın diğer sensörlerini bul"
   },
   "gateway": {
-    "view": "Görünüm",
-    "v_front": "Önden",
-    "v_side": "Yandan",
     "name": "Akıllı ev ağ geçidi",
     "online": "Çevrimiçi",
     "offline": "Çevrimdışı",

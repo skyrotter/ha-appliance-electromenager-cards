@@ -1612,6 +1612,7 @@
     "lcd_color": "Skærmfarve",
     "tap_action": "Handling ved tryk",
     "hold_action": "Handling ved langt tryk",
+    "title_tap_action": "Handling ved tryk (navn og status)",
     "header": "Overskrift (navn / ikon / begge)",
     "minimal": "Minimal (kun skive)",
     "big_value": "Stor værdi (mål / aktuel)",
@@ -2168,7 +2169,13 @@
     "window_model": "Vindues- eller dørmodel",
     "same_height": "Samme tegningshøjde som et kort med dør",
     "power_toggle": "Én tænd/sluk-knap",
-    "show_power_buttons": "Vis tænd/sluk-knapperne"
+    "show_power_buttons": "Vis tænd/sluk-knapperne",
+    "show_door_alert": "Vis den røde advarsel »Dør åben«",
+    "entity_top_rail": "Øverste skinne",
+    "entity_bottom_rail": "Nederste skinne",
+    "shade_width_cm": "Bredde",
+    "shade_height_cm": "Højde",
+    "shade_rails_absolute": "Absolutte skinnepositioner (0 nederst, 100 øverst)"
   },
   "light": {
     "white_warm": "Varm hvid",
@@ -2204,10 +2211,6 @@
     "slider_below": "Under tegningen, fuld bredde"
   },
   "shutter": {
-    "view": "Visning",
-    "v_front": "Forfra",
-    "v_side": "Fra siden",
-    "unknown": "Ukendt",
     "sliding_curtain": "Skydegardiner",
     "roller_shutter": "Rulleskodde",
     "venetian_blind": "Persienne",
@@ -2262,7 +2265,13 @@
     "wm_window": "Vindue, én ramme",
     "wm_double_window": "Vindue, to rammer",
     "wm_service_door": "Altandør med glas",
-    "wm_sliding_door": "Skydedør"
+    "wm_sliding_door": "Skydedør",
+    "view": "Visning",
+    "v_front": "Forfra",
+    "v_side": "Fra siden",
+    "unknown": "Ukendt",
+    "shade_top_rail": "Øverste skinne",
+    "shade_bottom_rail": "Nederste skinne"
   },
   "water_meter": {
     "name": "Vandmåler",
@@ -2307,13 +2316,6 @@
     "variant_belgian": "Belgisk (kommunikerende G4-måler, foto)"
   },
   "electric_meter": {
-    "breaker_output": "Udgang",
-    "on": "Tændt",
-    "off": "Slukket",
-    "unknown": "Ukendt",
-    "view": "Visning",
-    "v_front": "Forfra",
-    "v_side": "Fra siden",
     "name": "Elmåler",
     "idle": "Intet forbrug",
     "consuming": "Forbruger",
@@ -2337,14 +2339,16 @@
     "avg": "Gns. belastning",
     "voltage": "Spænding",
     "current": "Strøm",
-    "battery": "Batterier"
-  },
-  "trv": {
+    "battery": "Batterier",
+    "breaker_output": "Udgang",
+    "on": "Tændt",
+    "off": "Slukket",
+    "unknown": "Ukendt",
     "view": "Visning",
     "v_front": "Forfra",
-    "v_side": "Fra siden",
-    "unknown": "Ukendt",
-    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
+    "v_side": "Fra siden"
+  },
+  "trv": {
     "name": "Radiatortermostat",
     "idle": "Mål nået",
     "heating": "Varmer",
@@ -2389,12 +2393,6 @@
     "model_sonoff_trv_zbt": "Termostathoved Sonoff TRV-ZBT (2. generation, farveskærm)"
   },
   "room_climate": {
-    "view": "Visning",
-    "v_front": "Forfra",
-    "v_side": "Fra siden",
-    "unknown": "Ukendt",
-    "partial": "Delvise data",
-    "reading": "Målinger",
     "st_vaillant_sensocomfort": "Vaillant sensoCOMFORT",
     "current_room_temp": "Aktuel rumtemperatur",
     "flow_temp": "Fremløbstemperatur",
@@ -2456,7 +2454,7 @@
     "st_dial": "Viserskive",
     "st_neon": "Neon",
     "st_netatmo": "Netatmo",
-    "st_shelly": "Shelly (tidligere skærmillustration)",
+    "st_shelly": "Shelly BLU H&T (e-ink)",
     "st_tado_v3": "Tado V3+ (hvid, punktmatrix)",
     "st_tado_x": "Tado X (sort)",
     "shelly_white": "Hvidt kabinet",
@@ -2529,10 +2527,6 @@
     "model_boks": "BOKS (pakkeboks)"
   },
   "smoke_detector": {
-    "view": "Visning",
-    "v_front": "Forfra",
-    "v_side": "Fra siden",
-    "unknown": "Ukendt",
     "name": "Røgalarm",
     "ok": "OK",
     "alarm": "Røg!",
@@ -2572,10 +2566,6 @@
     "close_valve": "Luk ventil"
   },
   "leak_detector": {
-    "view": "Visning",
-    "v_front": "Forfra",
-    "v_side": "Fra siden",
-    "unknown": "Ukendt",
     "name": "Lækagesensor",
     "dry": "Tør",
     "leak": "Lækage!",
@@ -3891,9 +3881,6 @@
     "f_auto_entities": "Find enhedens andre sensorer"
   },
   "gateway": {
-    "view": "Visning",
-    "v_front": "Forfra",
-    "v_side": "Fra siden",
     "name": "Smart home-gateway",
     "online": "Online",
     "offline": "Offline",
@@ -4038,9 +4025,6 @@
     "siren_off": "Sirene slukket"
   },
   "door_sensor": {
-    "view": "Visning",
-    "v_front": "Forfra",
-    "v_side": "Fra siden",
     "name": "Dørsensor",
     "name_service_door": "Sensor til bagdør",
     "name_window": "Vinduessensor",
@@ -4073,10 +4057,6 @@
     "leaf_right": "Højre"
   },
   "motion_sensor": {
-    "view": "Visning",
-    "v_front": "Forfra",
-    "v_side": "Fra siden",
-    "objects": "Objekter",
     "name": "Bevægelsessensor",
     "model_room": "Rumscene (standard)",
     "model_aqara": "Stående sensor (Aqara-type)",
@@ -4245,6 +4225,14 @@
     "f_show": "Vis: {v}"
   },
   "irrigation": {
+    "program": "Program",
+    "running": "Kører",
+    "unknown": "Ukendt",
+    "remaining": "Tilbage",
+    "queued": "I kø",
+    "v_front": "Forfra",
+    "v_side": "Fra siden",
+    "volume": "Lydstyrke",
     "name": "Vanding",
     "idle": "Hviler",
     "watering": "Vander",
@@ -4687,6 +4675,7 @@
     "off": "Slukket",
     "unavailable": "Utilgængelig",
     "output": "Udgang",
+    "volume": "Lydstyrke",
     "name": "Vægtablet",
     "st_on": "Skærm tændt",
     "st_off": "Skærm slukket",
@@ -4970,6 +4959,9 @@
     "v_side": "Fra siden",
     "v_front": "Forfra",
     "unknown": "Ukendt",
+    "temperature": "Temperatur",
+    "humidity": "Luftfugtighed",
+    "external_power": "Ekstern effekt",
     "name": "Simpel switch",
     "on": "Tændt",
     "off": "Slukket",

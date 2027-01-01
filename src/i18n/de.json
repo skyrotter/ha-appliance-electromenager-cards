@@ -1612,6 +1612,7 @@
     "lcd_color": "Displayfarbe",
     "tap_action": "Tippen-Aktion",
     "hold_action": "Halten-Aktion",
+    "title_tap_action": "Tipp-Aktion (Name und Status)",
     "header": "Kopfzeile (name / icon / both)",
     "minimal": "Minimal (nur Anzeige)",
     "big_value": "Große Anzeige (target / current)",
@@ -2168,7 +2169,13 @@
     "window_model": "Fenster- oder Türmodell",
     "same_height": "Gleiche Zeichnungshöhe wie eine Karte mit Tür",
     "power_toggle": "Eine einzige Ein/Aus-Taste",
-    "show_power_buttons": "Ein/Aus-Tasten anzeigen"
+    "show_power_buttons": "Ein/Aus-Tasten anzeigen",
+    "show_door_alert": "Rote Warnung „Tür offen“ anzeigen",
+    "entity_top_rail": "Oberschiene",
+    "entity_bottom_rail": "Unterschiene",
+    "shade_width_cm": "Breite",
+    "shade_height_cm": "Höhe",
+    "shade_rails_absolute": "Absolute Schienenpositionen (0 unten, 100 oben)"
   },
   "light": {
     "white_warm": "Warmweiß",
@@ -2204,10 +2211,6 @@
     "slider_below": "Unter der Zeichnung, volle Breite"
   },
   "shutter": {
-    "view": "Ansicht",
-    "v_front": "Vorne",
-    "v_side": "Seite",
-    "unknown": "Unbekannt",
     "sliding_curtain": "Schiebevorhänge",
     "roller_shutter": "Rollladen",
     "venetian_blind": "Jalousie",
@@ -2262,7 +2265,13 @@
     "wm_window": "Fenster, einflügelig",
     "wm_double_window": "Fenster, zweiflügelig",
     "wm_service_door": "Balkontür mit Glas",
-    "wm_sliding_door": "Schiebetür"
+    "wm_sliding_door": "Schiebetür",
+    "view": "Ansicht",
+    "v_front": "Vorne",
+    "v_side": "Seite",
+    "unknown": "Unbekannt",
+    "shade_top_rail": "Oberschiene",
+    "shade_bottom_rail": "Unterschiene"
   },
   "water_meter": {
     "name": "Wasserzähler",
@@ -2307,13 +2316,6 @@
     "variant_belgian": "Belgisch (kommunizierender G4-Zähler, Foto)"
   },
   "electric_meter": {
-    "breaker_output": "Ausgang",
-    "on": "An",
-    "off": "Aus",
-    "unknown": "Unbekannt",
-    "view": "Ansicht",
-    "v_front": "Vorne",
-    "v_side": "Seite",
     "name": "Stromzähler",
     "idle": "Kein Verbrauch",
     "consuming": "Verbrauch läuft",
@@ -2337,14 +2339,16 @@
     "avg": "Durchschnittslast",
     "voltage": "Spannung",
     "current": "Strom",
-    "battery": "Batterien"
-  },
-  "trv": {
+    "battery": "Batterien",
+    "breaker_output": "Ausgang",
+    "on": "An",
+    "off": "Aus",
+    "unknown": "Unbekannt",
     "view": "Ansicht",
     "v_front": "Vorne",
-    "v_side": "Seite",
-    "unknown": "Unbekannt",
-    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
+    "v_side": "Seite"
+  },
+  "trv": {
     "name": "Heizkörperthermostat",
     "idle": "Temperatur erreicht",
     "heating": "Heizt",
@@ -2389,12 +2393,6 @@
     "model_sonoff_trv_zbt": "Thermostatkopf Sonoff TRV-ZBT (2. Generation, Farbdisplay)"
   },
   "room_climate": {
-    "view": "Ansicht",
-    "v_front": "Vorne",
-    "v_side": "Seite",
-    "unknown": "Unbekannt",
-    "partial": "Teildaten",
-    "reading": "Messwerte",
     "st_vaillant_sensocomfort": "Vaillant sensoCOMFORT",
     "current_room_temp": "Aktuelle Raumtemperatur",
     "flow_temp": "Vorlauftemperatur",
@@ -2456,7 +2454,7 @@
     "st_dial": "Zeigerinstrument",
     "st_neon": "Neon",
     "st_netatmo": "Netatmo",
-    "st_shelly": "Shelly (frühere Display-Illustration)",
+    "st_shelly": "Shelly BLU H&T (E-Ink)",
     "st_tado_v3": "Tado V3+ (weiß, Punktmatrix)",
     "st_tado_x": "Tado X (schwarz)",
     "shelly_white": "Weißes Gehäuse",
@@ -2529,10 +2527,6 @@
     "model_boks": "BOKS (Paketbox)"
   },
   "smoke_detector": {
-    "view": "Ansicht",
-    "v_front": "Vorne",
-    "v_side": "Seite",
-    "unknown": "Unbekannt",
     "name": "Rauchmelder",
     "ok": "OK",
     "alarm": "Rauch!",
@@ -2572,10 +2566,6 @@
     "close_valve": "Ventil schließen"
   },
   "leak_detector": {
-    "view": "Ansicht",
-    "v_front": "Vorne",
-    "v_side": "Seite",
-    "unknown": "Unbekannt",
     "name": "Wassermelder",
     "dry": "Trocken",
     "leak": "Leck!",
@@ -3286,6 +3276,14 @@
     "f_show": "Anzeigen: {v}"
   },
   "irrigation": {
+    "program": "Programm",
+    "running": "Läuft",
+    "unknown": "Unbekannt",
+    "remaining": "Restzeit",
+    "queued": "In Warteschlange",
+    "v_front": "Vorne",
+    "v_side": "Seite",
+    "volume": "Lautstärke",
     "name": "Bewässerung",
     "idle": "Bereit",
     "watering": "Bewässert",
@@ -4068,6 +4066,9 @@
     "v_side": "Seite",
     "v_front": "Vorne",
     "unknown": "Unbekannt",
+    "temperature": "Temperatur",
+    "humidity": "Luftfeuchtigkeit",
+    "external_power": "Externe Leistung",
     "name": "Einfacher Schalter",
     "on": "An",
     "off": "Aus",
@@ -4603,9 +4604,6 @@
     "f_auto_entities": "Andere Sensoren des Geräts finden"
   },
   "gateway": {
-    "view": "Ansicht",
-    "v_front": "Vorne",
-    "v_side": "Seite",
     "name": "Smart-Home-Gateway",
     "online": "Online",
     "offline": "Offline",
@@ -4676,9 +4674,6 @@
     "siren_off": "Sirene aus"
   },
   "door_sensor": {
-    "view": "Ansicht",
-    "v_front": "Vorne",
-    "v_side": "Seite",
     "name": "Türsensor",
     "name_service_door": "Nebentürsensor",
     "name_window": "Fenstersensor",
@@ -4711,10 +4706,6 @@
     "leaf_right": "Rechts"
   },
   "motion_sensor": {
-    "view": "Ansicht",
-    "v_front": "Vorne",
-    "v_side": "Seite",
-    "objects": "Objekte",
     "name": "Bewegungsmelder",
     "model_room": "Raumszene (Standard)",
     "model_aqara": "Standmelder (Typ Aqara)",
@@ -5168,6 +5159,7 @@
     "off": "Aus",
     "unavailable": "Nicht verfügbar",
     "output": "Ausgang",
+    "volume": "Lautstärke",
     "name": "Wandtablet",
     "st_on": "Display an",
     "st_off": "Display aus",

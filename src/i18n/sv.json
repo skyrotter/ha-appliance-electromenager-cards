@@ -1612,6 +1612,7 @@
     "lcd_color": "Skärmfärg",
     "tap_action": "Tryckåtgärd",
     "hold_action": "Håll-åtgärd",
+    "title_tap_action": "Tryckåtgärd (namn och status)",
     "header": "Rubrik (namn / ikon / båda)",
     "minimal": "Minimal (endast ratten)",
     "big_value": "Stort värde (mål / aktuell)",
@@ -2168,7 +2169,13 @@
     "window_model": "Fönster- eller dörrmodell",
     "same_height": "Samma ritningshöjd som ett kort med dörr",
     "power_toggle": "En enda av/på-knapp",
-    "show_power_buttons": "Visa av/på-knapparna"
+    "show_power_buttons": "Visa av/på-knapparna",
+    "show_door_alert": "Visa den röda varningen ”Luckan öppen”",
+    "entity_top_rail": "Övre skena",
+    "entity_bottom_rail": "Nedre skena",
+    "shade_width_cm": "Bredd",
+    "shade_height_cm": "Höjd",
+    "shade_rails_absolute": "Absoluta skenpositioner (0 nederst, 100 överst)"
   },
   "light": {
     "white_warm": "Varmvit",
@@ -2204,10 +2211,6 @@
     "slider_below": "Under bilden, full bredd"
   },
   "shutter": {
-    "view": "Vy",
-    "v_front": "Framifrån",
-    "v_side": "Från sidan",
-    "unknown": "Okänd",
     "sliding_curtain": "Skjutgardiner",
     "roller_shutter": "Rullgardin",
     "venetian_blind": "Persienn",
@@ -2262,7 +2265,13 @@
     "wm_window": "Fönster, en båge",
     "wm_double_window": "Fönster, två bågar",
     "wm_service_door": "Balkongdörr med glas",
-    "wm_sliding_door": "Skjutdörr"
+    "wm_sliding_door": "Skjutdörr",
+    "view": "Vy",
+    "v_front": "Framifrån",
+    "v_side": "Från sidan",
+    "unknown": "Okänd",
+    "shade_top_rail": "Övre skena",
+    "shade_bottom_rail": "Nedre skena"
   },
   "water_meter": {
     "name": "Vattenmätare",
@@ -2307,13 +2316,6 @@
     "variant_belgian": "Belgisk (kommunicerande G4-mätare, foto)"
   },
   "electric_meter": {
-    "breaker_output": "Utgång",
-    "on": "På",
-    "off": "Av",
-    "unknown": "Okänd",
-    "view": "Vy",
-    "v_front": "Framifrån",
-    "v_side": "Från sidan",
     "name": "Elmätare",
     "idle": "Ingen förbrukning",
     "consuming": "Förbrukar",
@@ -2337,14 +2339,16 @@
     "avg": "Medeleffekt",
     "voltage": "Spänning",
     "current": "Ström",
-    "battery": "Batterier"
-  },
-  "trv": {
+    "battery": "Batterier",
+    "breaker_output": "Utgång",
+    "on": "På",
+    "off": "Av",
+    "unknown": "Okänd",
     "view": "Vy",
     "v_front": "Framifrån",
-    "v_side": "Från sidan",
-    "unknown": "Okänd",
-    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
+    "v_side": "Från sidan"
+  },
+  "trv": {
     "name": "Elementventil",
     "idle": "Vid börvärde",
     "heating": "Värmer",
@@ -2389,12 +2393,6 @@
     "model_sonoff_trv_zbt": "Termostathuvud Sonoff TRV-ZBT (generation 2, färgskärm)"
   },
   "room_climate": {
-    "view": "Vy",
-    "v_front": "Framifrån",
-    "v_side": "Från sidan",
-    "unknown": "Okänd",
-    "partial": "Delvisa data",
-    "reading": "Mätningar",
     "st_vaillant_sensocomfort": "Vaillant sensoCOMFORT",
     "current_room_temp": "Aktuell rumstemperatur",
     "flow_temp": "Framledningstemperatur",
@@ -2456,7 +2454,7 @@
     "st_dial": "Visarratt",
     "st_neon": "Neon",
     "st_netatmo": "Netatmo",
-    "st_shelly": "Shelly (tidigare bildskärmsillustration)",
+    "st_shelly": "Shelly BLU H&T (e-ink)",
     "st_tado_v3": "Tado V3+ (vit, punktmatris)",
     "st_tado_x": "Tado X (svart)",
     "shelly_white": "Vitt hölje",
@@ -2529,10 +2527,6 @@
     "model_boks": "BOKS (paketbox)"
   },
   "smoke_detector": {
-    "view": "Vy",
-    "v_front": "Framifrån",
-    "v_side": "Från sidan",
-    "unknown": "Okänd",
     "name": "Rökdetektor",
     "ok": "OK",
     "alarm": "Rök!",
@@ -2572,10 +2566,6 @@
     "close_valve": "Stäng ventilen"
   },
   "leak_detector": {
-    "view": "Vy",
-    "v_front": "Framifrån",
-    "v_side": "Från sidan",
-    "unknown": "Okänd",
     "name": "Läckagedetektor",
     "dry": "Torrt",
     "leak": "Läckage!",
@@ -2875,9 +2865,6 @@
     "siren_off": "Siren av"
   },
   "door_sensor": {
-    "view": "Vy",
-    "v_front": "Framifrån",
-    "v_side": "Från sidan",
     "name": "Dörrsensor",
     "name_service_door": "Sensor för sidodörr",
     "name_window": "Fönstersensor",
@@ -2910,10 +2897,6 @@
     "leaf_right": "Höger"
   },
   "motion_sensor": {
-    "view": "Vy",
-    "v_front": "Framifrån",
-    "v_side": "Från sidan",
-    "objects": "Objekt",
     "name": "Rörelsesensor",
     "model_room": "Rumsscen (standard)",
     "model_aqara": "Stående sensor (Aqara-typ)",
@@ -3399,6 +3382,14 @@
     "f_show": "Visa: {v}"
   },
   "irrigation": {
+    "program": "Program",
+    "running": "Pågår",
+    "unknown": "Okänd",
+    "remaining": "Kvar",
+    "queued": "I kö",
+    "v_front": "Framifrån",
+    "v_side": "Från sidan",
+    "volume": "Volym",
     "name": "Bevattning",
     "idle": "Inaktiv",
     "watering": "Bevattnar",
@@ -3994,6 +3985,7 @@
     "off": "Av",
     "unavailable": "Otillgänglig",
     "output": "Utgång",
+    "volume": "Volym",
     "name": "Väggplatta",
     "st_on": "Skärmen på",
     "st_off": "Skärmen av",
@@ -4856,6 +4848,9 @@
     "v_side": "Från sidan",
     "v_front": "Framifrån",
     "unknown": "Okänd",
+    "temperature": "Temperatur",
+    "humidity": "Luftfuktighet",
+    "external_power": "Extern effekt",
     "name": "Enkel strömbrytare",
     "on": "På",
     "off": "Av",
@@ -5318,9 +5313,6 @@
     "f_auto_entities": "Hitta enhetens andra sensorer"
   },
   "gateway": {
-    "view": "Vy",
-    "v_front": "Framifrån",
-    "v_side": "Från sidan",
     "name": "Hemautomationsgateway",
     "online": "Online",
     "offline": "Offline",

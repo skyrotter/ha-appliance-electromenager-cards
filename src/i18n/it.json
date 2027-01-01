@@ -1612,6 +1612,7 @@
     "lcd_color": "Colore dello schermo",
     "tap_action": "Azione al tocco",
     "hold_action": "Azione pressione lunga",
+    "title_tap_action": "Azione al tocco (nome e stato)",
     "header": "Intestazione (name / icon / both)",
     "minimal": "Minimale (solo quadrante)",
     "big_value": "Large value (target / current)",
@@ -2168,7 +2169,13 @@
     "window_model": "Modello di finestra o porta",
     "same_height": "Stessa altezza del disegno di una scheda con porta",
     "power_toggle": "Un solo pulsante acceso / spento",
-    "show_power_buttons": "Mostra i pulsanti acceso / spento"
+    "show_power_buttons": "Mostra i pulsanti acceso / spento",
+    "show_door_alert": "Mostra l'avviso rosso «Sportello aperto»",
+    "entity_top_rail": "Barra superiore",
+    "entity_bottom_rail": "Barra inferiore",
+    "shade_width_cm": "Larghezza",
+    "shade_height_cm": "Altezza",
+    "shade_rails_absolute": "Posizioni assolute delle barre (0 in basso, 100 in alto)"
   },
   "light": {
     "white_warm": "Bianco caldo",
@@ -2204,10 +2211,6 @@
     "slider_below": "Sotto il disegno, larghezza intera"
   },
   "shutter": {
-    "view": "Vista",
-    "v_front": "Fronte",
-    "v_side": "Lato",
-    "unknown": "Sconosciuto",
     "sliding_curtain": "Tende scorrevoli",
     "roller_shutter": "Tapparella",
     "venetian_blind": "Veneziana",
@@ -2262,7 +2265,13 @@
     "wm_window": "Finestra a un’anta",
     "wm_double_window": "Finestra a due ante",
     "wm_service_door": "Portafinestra",
-    "wm_sliding_door": "Porta scorrevole"
+    "wm_sliding_door": "Porta scorrevole",
+    "view": "Vista",
+    "v_front": "Fronte",
+    "v_side": "Lato",
+    "unknown": "Sconosciuto",
+    "shade_top_rail": "Barra superiore",
+    "shade_bottom_rail": "Barra inferiore"
   },
   "water_meter": {
     "name": "Contatore dell'acqua",
@@ -2307,13 +2316,6 @@
     "variant_belgian": "Belga (contatore G4 comunicante, foto)"
   },
   "electric_meter": {
-    "breaker_output": "Uscita",
-    "on": "Acceso",
-    "off": "Spento",
-    "unknown": "Sconosciuto",
-    "view": "Vista",
-    "v_front": "Fronte",
-    "v_side": "Lato",
     "name": "Contatore elettrico",
     "idle": "Nessun consumo",
     "consuming": "In consumo",
@@ -2337,14 +2339,16 @@
     "avg": "Potenza media",
     "voltage": "Tensione",
     "current": "Corrente",
-    "battery": "Batterie"
-  },
-  "trv": {
+    "battery": "Batterie",
+    "breaker_output": "Uscita",
+    "on": "Acceso",
+    "off": "Spento",
+    "unknown": "Sconosciuto",
     "view": "Vista",
     "v_front": "Fronte",
-    "v_side": "Lato",
-    "unknown": "Sconosciuto",
-    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
+    "v_side": "Lato"
+  },
+  "trv": {
     "name": "Valvola termostatica",
     "idle": "Temperatura raggiunta",
     "heating": "In riscaldamento",
@@ -2389,12 +2393,6 @@
     "model_sonoff_trv_zbt": "Testina Sonoff TRV-ZBT (2ª generazione, schermo a colori)"
   },
   "room_climate": {
-    "view": "Vista",
-    "v_front": "Fronte",
-    "v_side": "Lato",
-    "unknown": "Sconosciuto",
-    "partial": "Dati parziali",
-    "reading": "Misure",
     "st_vaillant_sensocomfort": "Vaillant sensoCOMFORT",
     "current_room_temp": "Temperatura ambiente attuale",
     "flow_temp": "Temperatura di mandata",
@@ -2456,7 +2454,7 @@
     "st_dial": "Quadrante a lancette",
     "st_neon": "Neon",
     "st_netatmo": "Netatmo",
-    "st_shelly": "Shelly (illustrazione display precedente)",
+    "st_shelly": "Shelly BLU H&T (e-ink)",
     "st_tado_v3": "Tado V3+ (bianco, a matrice di punti)",
     "st_tado_x": "Tado X (nero)",
     "shelly_white": "Custodia bianca",
@@ -2529,10 +2527,6 @@
     "model_boks": "BOKS (cassetta pacchi)"
   },
   "smoke_detector": {
-    "view": "Vista",
-    "v_front": "Fronte",
-    "v_side": "Lato",
-    "unknown": "Sconosciuto",
     "name": "Rilevatore di fumo",
     "ok": "OK",
     "alarm": "Fumo!",
@@ -2572,10 +2566,6 @@
     "close_valve": "Chiudi valvola"
   },
   "leak_detector": {
-    "view": "Vista",
-    "v_front": "Fronte",
-    "v_side": "Lato",
-    "unknown": "Sconosciuto",
     "name": "Rilevatore di perdite",
     "dry": "Asciutto",
     "leak": "Perdita!",
@@ -3917,9 +3907,6 @@
     "f_auto_entities": "Trova gli altri sensori del dispositivo"
   },
   "gateway": {
-    "view": "Vista",
-    "v_front": "Fronte",
-    "v_side": "Lato",
     "name": "Gateway domotico",
     "online": "Online",
     "offline": "Offline",
@@ -4064,9 +4051,6 @@
     "siren_off": "Sirena spenta"
   },
   "door_sensor": {
-    "view": "Vista",
-    "v_front": "Fronte",
-    "v_side": "Lato",
     "name": "Sensore porta",
     "name_service_door": "Sensore porta di servizio",
     "name_window": "Sensore finestra",
@@ -4099,10 +4083,6 @@
     "leaf_right": "Destra"
   },
   "motion_sensor": {
-    "view": "Vista",
-    "v_front": "Fronte",
-    "v_side": "Lato",
-    "objects": "Oggetti",
     "name": "Sensore di movimento",
     "model_room": "Scena stanza (predefinito)",
     "model_aqara": "Sensore da appoggio (tipo Aqara)",
@@ -4295,6 +4275,14 @@
     "f_show": "Mostra: {v}"
   },
   "irrigation": {
+    "program": "Programma",
+    "running": "In funzione",
+    "unknown": "Sconosciuto",
+    "remaining": "Rimanente",
+    "queued": "In coda",
+    "v_front": "Fronte",
+    "v_side": "Lato",
+    "volume": "Volume",
     "name": "Irrigazione",
     "idle": "A riposo",
     "watering": "Irrigazione in corso",
@@ -4852,6 +4840,7 @@
     "off": "Spento",
     "unavailable": "Non disponibile",
     "output": "Uscita",
+    "volume": "Volume",
     "name": "Tablet a muro",
     "st_on": "Schermo acceso",
     "st_off": "Schermo spento",
@@ -5135,6 +5124,9 @@
     "v_side": "Lato",
     "v_front": "Fronte",
     "unknown": "Sconosciuto",
+    "temperature": "Temperatura",
+    "humidity": "Umidità",
+    "external_power": "Potenza esterna",
     "name": "Interruttore semplice",
     "on": "Acceso",
     "off": "Spento",

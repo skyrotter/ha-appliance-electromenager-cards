@@ -133,10 +133,3 @@ entity_info: sensor.landing_motion_info
 | `entity_chirp` | chirp tone of the base station: crossed out note (*Disabled*), or one sign for each of the ten tones. Alarm sensors only |
 
 An entity that is `unknown` shows its sign with a question mark, an `unavailable` one with a red cross, and the device turns grey when its main entity gives nothing. The signs only show for the entities you set. The device never moves or changes size with a state.
-
-### Shelly native and BTHome motion/presence
-Model selectors: `shelly_motion`, `shelly_motion_2`, `shelly_blu_motion`, `shelly_blu_motion_zb`, `shelly_presence_gen4_white`, `shelly_presence_gen4_black`. Motion/Motion 2 use the [native Shelly integration](https://www.home-assistant.io/integrations/shelly/); BLU Motion models use actual [BTHome](https://www.home-assistant.io/integrations/bthome/) entities (the ZB product explicitly supports BTHome; arbitrary Zigbee mappings are not assumed). Presence Gen4 uses the native RPC integration, selecting an actual occupancy/presence binary sensor for the whole device or individual zone. An optional explicitly mapped `entity_count` for Presence reads a nonnegative integer from the actual reported object-count sensor; it does not infer occupancy or person identity, and unavailable values show a dash. Separate battery, illuminance and temperature are shown only when valid reported sensors are manually mapped. Front default, optional `view: side` and `compact: true`. A wave is a dashboard cue for actual binary detection, not physical LED or radio telemetry. Unknown/unavailable do not imply clear and no action is sent.
-
-### Shelly Wave exact front models
-
-See [Shelly Wave input, dimmer and sensor catalogue closure](shelly-wave-input-dimmer-sensors.md) for exact model alias scope, actual entity capability and source evidence.

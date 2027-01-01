@@ -16,6 +16,7 @@
 (() => {
   if (customElements.get('appliance-roller-shutter-card')) return;
 
+  /*@part native-shades*/
   const T = /*@i18n shutter*/{};
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); // texte → HTML sûr
 
@@ -35,6 +36,21 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
 .scene{position:relative;max-width:calc(250px * var(--illus-scale,1));margin:4px auto 0;cursor:pointer}
 .scene>svg{display:block;width:100%;height:auto}
 .scene.somfy-view{max-width:calc(328px * var(--illus-scale,1))}
+
+/* Named compact controller views stack at narrow auto-height widths; keep legacy layouts unchanged. */
+:host{container-type:inline-size}
+@container(max-width:220px){
+ha-card.native-cover-device.shelly-compact,ha-card.native-cover-device.wave-cover-compact{display:flex;flex-direction:column;align-items:stretch;align-content:normal;height:auto;gap:4px}
+ha-card.native-cover-device.shelly-compact>.scene,ha-card.native-cover-device.wave-cover-compact>.scene{grid-area:auto;flex:none;align-self:center;width:100%;height:auto;max-height:none;min-height:0;margin:2px auto 0}
+ha-card.native-cover-device.shelly-compact>.scene>svg,ha-card.native-cover-device.wave-cover-compact>.scene>svg{width:100%;height:auto;max-height:none;min-height:0}
+ha-card.native-cover-device.shelly-compact>.shelly-layout-controls,ha-card.native-cover-device.wave-cover-compact>.shelly-layout-controls{grid-area:auto;flex:none;min-width:0;min-height:0;height:auto;overflow:visible}
+ha-card.native-cover-device.shelly-compact .tiles,ha-card.native-cover-device.wave-cover-compact .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* Narrow OEM DIN cover controller remains fully legible without distorting its aspect ratio. */
+ha-card[data-native-model="shelly_pro_2pm_cover"].native-cover-device.shelly-compact .shelly-cover{transform-box:view-box;transform-origin:0 0;transform:translate(219px,3px) scale(1.4)}
+}
+.native-cover-device.noanim .scene *, .native-cover-device.native-cover-reset .scene *{transition:none!important;animation:none!important}
+.native-cover-device.native-cover-unknown-art .scene svg>:not(defs):not(.shelly-cover):not(.wave-cover-front),.native-cover-device.native-cover-unknown-art .scene svg>:not(defs):not(.shelly-cover):not(.wave-cover-front) *{transition:none!important;animation:none!important}
+@media(prefers-reduced-motion:reduce){.native-cover-device .scene *{transition:none!important;animation:none!important}}
 .shelly-compact{padding:6px 7px}
 .shelly-compact .title{font-size:12px}.shelly-compact .scene.somfy-view{max-width:calc(210px * var(--illus-scale,1));margin-top:2px}
 .shelly-compact .ctl{gap:3px;margin-top:3px}.shelly-compact .ctl button{padding:3px 2px;font-size:11px}
@@ -709,6 +725,28 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
 `;
   const waveCoverArt=(m)=>'<g class="wave-cover-front" data-view="front" data-model="'+m.label+'" data-order-codes="'+m.codes.join(' ')+'">'+wrModuleArt(m,138,70,112)+'<path class="wave-cover-moving wave-cover-up" d="M212 70v-22m-6 6 6-6 6 6"/><path class="wave-cover-moving wave-cover-down" d="M212 70v22m-6 -6 6 6 6-6"/><rect class="wave-pos-track" x="96" y="139" width="84" height="4" rx="2" fill="#808890" opacity=".4"/><rect class="wave-cover-pos" x="96" y="139" width="84" height="4" rx="2"/><rect class="wave-tilt-track" x="96" y="151" width="84" height="3" rx="1.5" fill="#808890" opacity=".4"/><rect class="wave-cover-tilt" x="96" y="151" width="84" height="3" rx="1.5"/></g>';
 
+  const sonoffCovers = {
+    "sonoff_6920075743449": [
+        "SONOFF MINI-ZBRBS-E",
+        true,
+        true
+    ],
+    "sonoff_6920075743432": [
+        "SONOFF MINI-RBS-E",
+        true,
+        false
+    ],
+    "sonoff_6920075743333": [
+        "SONOFF MINI-ZBRBS",
+        false,
+        true
+    ],
+    "sonoff_6920075743180": [
+        "SONOFF MINI-RBS",
+        false,
+        false
+    ]
+};
   const somfyKinds = ['roller_shutter', 'venetian_blind'];
   const somfyControl = (model) => {
     if (!['somfy_smoove_origin_io', 'somfy_situo_1_io'].includes(model)) return '';
@@ -773,10 +811,12 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
       this._c = { show_status: true, show_controls: true, show_slider: true, show_position: true, show_tilt: true, show_power: true, show_since: true,
         show_rain: true, show_wind: true, show_blind: true, show_lux: true, show_temperature: true, sun_entity: 'sun.sun', ...c };
       if (isShellyCover(this._c.model)) {
-        for (const key of ['entity_open','entity_close','entity_stop','entity_half','entity_state','entity_position','entity_blind','entity_light']) delete this._c[key];
+        for (const key of ['extra_controls','tap_action','hold_action','double_tap_action','entity_open','entity_close','entity_stop','entity_half','entity_state','entity_position','entity_blind','entity_light','entity_window','tilt_from_position','tilt_only']) delete this._c[key];
         if (!/^cover[.][a-z0-9_]+$/.test(this._c.entity)) delete this._c.entity;
       }
       if(waveCover(this._c)){for(const k of ['extra_controls','tap_action','hold_action','double_tap_action','entity_open','entity_close','entity_stop','entity_half','entity_state','entity_position','entity_blind','entity_light','entity_window','tilt_from_position','tilt_only'])delete this._c[k];if(!/^cover[.][a-z0-9_]+$/.test(this._c.entity||''))delete this._c.entity;}
+      if (nativeShade(this._c,this.kind)) this._c={...this._c,extra_controls:[],extra_tiles:[]};
+      if (nativeShade(this._c,this.kind)||Object.hasOwn(sonoffCovers,this._c.model)){this._c.extra_controls=[];this._c.extra_tiles=[];for(const key of ['tap_action','hold_action','double_tap_action','entity_open','entity_close','entity_stop','entity_half','entity_state','entity_position'])delete this._c[key];}
       // volet extérieur = la fenêtre elle-même : sans objet, on l'ignore (sinon bouton et tuile « Volet » en double)
       if (this._c.entity_blind && this._c.entity_blind === this._c.entity) delete this._c.entity_blind;
       // fenêtre de toit sans ouvrant motorisé, seulement un volet roulant (Velux solaire…) : les commandes pilotent le volet
@@ -945,10 +985,10 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
     _waveCoverTarget(bit){const c=this._c;if(!waveCover(c))return true;return c.show_controls!==false&&bit>0&&(!this._dvIn||this._dvIn.entity===c.entity)&&waveCoverCap(this._st(c.entity),bit);}
     _shellyTarget(bit) {
       if (!isShellyCover(this._c.model)) return true;
-      const c=this._c,id=c.entity,s=this._st(id),sf=Number(s?.attributes?.supported_features);
+      const c=this._c,id=c.entity,s=this._st(id),sf=s?.attributes?.supported_features;
       return c.show_controls!==false && (!this._dvIn || this._dvIn.entity===id)
         && /^cover[.][a-z0-9_]+$/.test(id) && ['open','closed','opening','closing'].includes(s?.state)
-        && s?.attributes?.assumed_state!==true && Number.isInteger(sf) && sf>0 && !!(sf & bit);
+        && s?.attributes?.assumed_state!==true && Number.isInteger(sf) && sf>0 && bit>0 && (sf&bit)===bit;
     }
     _combinedCoverTarget(bit){return this._waveCoverTarget(bit)&&this._shellyTarget(bit);}
     _main() { return this._c.entity || (this._blindOnly ? this._c.entity_blind : ''); }
@@ -994,12 +1034,13 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
       }
       if (isShellyCover(c.model)) {
         const raw=s?.attributes?.current_position, rt=s?.attributes?.current_tilt_position;
-        const good=['open','closed','opening','closing'].includes(s?.state) && s?.attributes?.assumed_state!==true;
-        const known=good && raw!=null && raw!=='' && Number.isFinite(Number(raw)) && Number(raw)>=0 && Number(raw)<=100;
-        const tilt=good && rt!=null && rt!=='' && Number.isFinite(Number(rt)) && Number(rt)>=0 && Number(rt)<=100 ? Number(rt):NaN;
+        const good=(!this._dvIn||this._dvIn.entity===c.entity)&&/^cover[.][a-z0-9_]+$/.test(c.entity||'')&&['open','closed','opening','closing'].includes(s?.state) && s?.attributes?.assumed_state!==true;
+        const known=good&&wavePct(raw);
+        const tilt=good&&wavePct(rt)?rt:NaN;
         let st=good?s.state:s?.state==='unknown'?'unknown':'unavailable';
-        let pos=known?Number(raw):(this._pos??0);
-        if (known && c.invert) {pos=100-pos;if(st==='opening'||st==='closing')st=st==='opening'?'closing':'opening';}
+        let pos=known?raw:0;
+        if(c.invert&&good&&['opening','closing'].includes(st))st=st==='opening'?'closing':'opening';
+        if(known&&c.invert)pos=100-pos;
         if (known && !['opening','closing'].includes(st)) st=pos===0?'closed':pos===100?'open':'partial';
         return {st,pos,known,tilt,s:good?s:null,sensed:false};
       }
@@ -1100,7 +1141,92 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
       this._winRaf = requestAnimationFrame(step);
     }
 
+    _sonoffCover() {
+      const c=this._c, [name,plate,zig]=sonoffCovers[c.model], side=c.view==='side';
+      const root=this.shadowRoot||this.attachShadow({mode:'open'}), id=c.entity;
+      const state=()=>typeof id==='string' && /^cover\.[a-z0-9_]+$/.test(id) && (!this._dvIn||this._dvIn.entity===id) && this._hass.states[id];
+      const valid=s=>['open','closed','opening','closing'].includes(s?.state);
+      const commands=c.invert_buttons?[['close',2],['stop',8],['open',1]]:[['open',1],['stop',8],['close',2]];
+      const allowed=bit=>{
+        const s=state(), mask=s?.attributes?.supported_features;
+        return this._c===c && c.entity===id && c.show_controls===true && valid(s) && Number.isInteger(mask) && mask>=0 && !!(mask&bit);
+      };
+      if(!this._built){
+        const shell=plate?'<rect x="18" y="4" width="124" height="124" rx="2"':'<rect x="10" y="8" width="140" height="116" rx="15"';
+        const face=plate?`<circle cx="80" cy="66" r="44" fill="url(#rim)"/><circle cx="80" cy="66" r="34" stroke="#9a999b" stroke-width=".7" fill="url(#cap)"/>
+          <path d="M46 66h68M76 47l4-2 4 2M76 85l4 2 4-2" fill="none" stroke="#b9b8bd" stroke-width=".8"/>`:
+          `<text x="21" y="35" font-weight="bold" font-size="13" fill="#979797">Sonoff</text>
+          <circle cx="132" cy="31" r="9" fill="url(#cap)" stroke="#bbb"/>
+          <path d="M10 95H150v14q0 15-15 15H25q-15 0-15-15Z" fill="${zig?'#bc323b':'#9266d1'}"/>
+          ${['N','L','Lout1','Lout2','S1','S2'].map((v,i)=>`<g transform="translate(${35+18*i} 108)">
+          <text y="-18" text-anchor="middle" font-size="5" fill="#626367">${v}</text>
+          <circle r="6.6" fill="#383339"/><circle r="4.6" fill="url(#rim)"/><path d="M-4 0h8M0-4v8" stroke="#5e5552" transform="rotate(${19*i})"/></g>`).join('')}`;
+        root.innerHTML=`<style>ha-card{display:grid;padding:12px;gap:8px;text-align:center;justify-items:center}strong{overflow-wrap:anywhere}svg{width:min(100%,${c.compact?128:194}px)}
+        .rail{width:75%;height:5px;background:var(--divider-color,#ddd);border-radius:5px;overflow:hidden}.fill{height:100%;background:var(--primary-color,#2683ca)}
+        @media(prefers-reduced-motion:no-preference){.known .fill{transition:width .3s}}
+        button{background:var(--secondary-background-color,#eee);border:none;border-radius:14px;color:inherit;padding:10px;margin:2px}button:disabled{opacity:.48}</style>
+        <ha-card><strong></strong><svg viewBox="0 0 160 134" data-view="${side?'side':'front'}" aria-hidden="true">
+        <defs><linearGradient id="cap" x2=".22" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="#dddde0"/></linearGradient>
+        <linearGradient id="rim" x2=".75" y2=".9"><stop stop-color="#aaa"/><stop offset=".52" stop-color="white"/><stop offset="1" stop-color="#acabb0"/></linearGradient></defs>
+        <g transform="${side?'matrix(.84 .07 0 .87 1 9)':''}">
+        ${side?Array.from({length:29},(_,i)=>`${shell} transform="translate(${29-i} ${(i-29)*.27})" fill="${i===22?'#91929a':'#c5c5ca'}"/>`).join(''):''}
+        ${shell} fill="url(#cap)" stroke="#c4c5c9" stroke-width=".7"/>${face}</g></svg>
+        <span role="status"></span><div class="rail"><div class="fill"></div></div><div class="cmd"></div></ha-card>`;
+        commands.forEach(([action,bit],i)=>{
+          const b=document.createElement('button'); b.textContent=this._l('btn_'+['open','stop','close'][i]);
+          b.onclick=()=>{if(root.contains(b)&&!b.disabled&&allowed(bit))this._hass.callService('cover',action+'_cover',{entity_id:id});};
+          root.querySelector('.cmd').append(b);
+        });
+        this._built=true;
+      }
+      const s=state(), a=s?.attributes, raw=a?.current_position, p=c.invert&&Number.isFinite(raw)?100-raw:raw, ok=valid(s)&&!a?.assumed_state&&c.show_position&&Number.isFinite(p)&&p>=0&&p<=100;
+      let status=valid(s)?s.state:s?.state==='unknown'?'unknown':'unavailable';
+      if(c.invert&&valid(s)){
+        if(status==='opening'||status==='closing')status=status==='opening'?'closing':'opening';
+        else status=ok?(p===0?'closed':p===100?'open':'partial'):status==='open'?'closed':'open';
+      }
+      root.querySelector('strong').textContent=c.name||name;
+      const badge=root.querySelector('span');badge.dataset.state=status;
+      badge.textContent=this._l(status)+(ok?' · '+p+'%':'');
+      const rail=root.querySelector('.rail');rail.classList.toggle('known',ok&&!rail.hidden&&c.animations!==false);rail.hidden=!ok;
+      rail.firstChild.style.width=ok?p+'%':'';
+      root.querySelectorAll('button').forEach((b,i)=>{b.disabled=!allowed(commands[i][1]);b.hidden=b.disabled;});
+    }
+
+    _renderNativeShade() {
+      const c=this._c,m=nativeShade(c,this.kind),d=shadeRead(m,c,this._hass);
+      if(!this._built){
+        const root=this.shadowRoot||this.attachShadow({mode:'open'});
+        root.innerHTML=`<style>${CSS}${nativeShadeCSS}</style><ha-card class="native-shade-card" data-known="false"><div class="head"><div class="title" id="shtitle"></div><div class="badge" id="shbadge"></div></div><div class="scene">${shadeFront(m,c)}</div><div class="tiles" id="native-shade-tiles"></div></ha-card>`;
+        this._root=root;this._card=root.querySelector('ha-card');this._built=true;
+      }
+      const r=this._root,card=this._card,geom=shadeGeometry(m,c),tdbu=m.type==='tdbu';
+      const wasKnown=card.dataset.known==='true';
+      card.dataset.known=String(d.known);card.className='native-shade-card'+(c.animations===false?' noanim':'')+' '+(d.st||'');
+      r.getElementById('shtitle').textContent=c.name||m.label;
+      const badge=r.getElementById('shbadge');badge.hidden=c.show_status===false;
+      badge.textContent=tdbu?(d.st?this._t(d.st):d.known?d.states.map(st=>this._t(st)).join(' / '):this._t('unknown')):this._t(d.st);
+      badge.hidden=badge.hidden||!badge.textContent;
+      r.querySelector('.ns-known').toggleAttribute('hidden',!d.known);r.querySelector('.ns-rails').toggleAttribute('hidden',!d.known);r.querySelector('.ns-unknown').toggleAttribute('hidden',d.known);
+      const art=r.querySelector('.native-shade-art'),body=r.querySelector('.ns-covering'),bottom=r.querySelector('.ns-bottom-rail'),top=r.querySelector('.ns-top-rail');
+      if(d.known){
+        const from=tdbu?(100-d.top)/100:0,to=tdbu?(100-d.bottom)/100:(100-d.pos)/100;
+        if(!wasKnown){body.style.transition='none';bottom.style.transition='none';if(top)top.style.transition='none';}
+        body.style.transform=`translateY(${geom.H*from}px) scaleY(${Math.max(0,to-from)})`;
+        bottom.style.transform=`translateY(${geom.H*to}px)`;if(top)top.style.transform=`translateY(${geom.H*from}px)`;
+        if(m.type==='venetian')art.style.setProperty('--ns-slat',String(1-d.tilt/100*.82));
+        if(!wasKnown){body.getBoundingClientRect();body.style.transition='';bottom.style.transition='';if(top)top.style.transition='';}
+      }
+      const rows=[];
+      const put=(k,v,vis=true)=>{if(vis)rows.push([k,v]);};
+      if(tdbu){put('shade_top_rail',d.top,c.show_position!==false);put('shade_bottom_rail',d.bottom,c.show_position!==false);}
+      else {put('position',d.pos,c.show_position!==false);if(m.type==='venetian')put('tilt',d.tilt,c.show_tilt!==false);}
+      r.getElementById('native-shade-tiles').innerHTML=rows.map(([k,v])=>`<div class="tile" data-k="${k}"><div class="l"><span>${esc(this._l(k))}</span></div><div class="v">${v===null?'—':esc(this._fmt(v,1))+' %'}</div></div>`).join('');
+    }
+
     _render() {
+      if(this.kind==='roller_shutter' && Object.hasOwn(sonoffCovers,this._c.model)) return this._sonoffCover();
+      if(nativeShade(this._c,this.kind))return this._renderNativeShade();
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card;
       const { st, pos, known, tilt, s, sensed } = this._compute(),wc=waveCover(c);
@@ -1109,13 +1235,19 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
       const lightS = this._st(c.entity_light), leds = !!lightS && /^on$/i.test(String(lightS.state));
       const wk = this._aw ? this._windKmh() : NaN, windy = !isNaN(wk) && wk >= (Number(c.wind_max) > 0 ? Number(c.wind_max) : 40);
       card.className = `${st}${windy ? ' windy' : ''}${night ? ' isnight' : ''}${c.animations === false ? ' noanim' : ''}${this._tiltOnly ? ' tonly' : ''}${rain ? ' rain' : ''}${leds ? ' leds' : ''}`;
+      const namedCover=!!wc||isShellyCover(c.model),knownArt=known&&(this.kind!=='venetian_blind'||wavePct(tilt)),priorKnownArt=card.dataset.nativeKnownArt==='true';
+      if(namedCover){card.classList.add('native-cover-device');card.dataset.nativeModel=c.model;card.classList.toggle('native-cover-unknown-art',!knownArt);card.classList.toggle('native-cover-reset',knownArt&&!priorKnownArt);card.dataset.nativeKnownArt=String(knownArt);}
       if (isShellyCover(c.model)) {
         card.classList.toggle('shelly-compact',c.compact===true);
         const svg=r.querySelector('.scene svg');
-        for (const el of svg.children) if (el.tagName.toLowerCase()!=='defs' && !el.classList.contains('shelly-cover')) el.style.opacity=known?'':'0.12';
+        for (const el of svg.children) if (el.tagName.toLowerCase()!=='defs' && !el.classList.contains('shelly-cover')) el.style.visibility=knownArt?'':'hidden';
         card.classList.toggle('shelly-no-position',!known);
       }
       if(wc){card.classList.toggle('wave-cover-compact',c.compact===true);card.classList.toggle('wave-no-pos',!known);card.classList.toggle('wave-no-tilt',!wavePct(tilt));card.style.setProperty('--wave-pos',String(known?pos/100:0));card.style.setProperty('--wave-tilt',String(wavePct(tilt)?tilt/100:0));}
+      if(wc){
+        const svg=r.querySelector('.scene svg');
+        for(const el of svg.children)if(el.tagName.toLowerCase()!=='defs'&&!el.classList.contains('wave-cover-front'))el.style.visibility=knownArt?'':'hidden';
+      }
       if (this._rs) {
         // capteur absent ou indisponible : fenêtre dessinée fermée, sans voyant
         const ws = this._st(c.entity_window), wo = !!ws && /^(on|open|opening|closing)$/i.test(String(ws.state));
@@ -1133,7 +1265,7 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
       const tilted = st === 'tilted', swing = tilted ? 0 : pos;
       if (swing !== this._pos) {
         const tt = Number(c.travel_time);
-        const dur = this._pos == null ? 0 : tt > 0 ? Math.abs(swing - this._pos) / 100 * tt : 1.2;
+        const dur = this._pos == null || namedCover&&(!knownArt||!priorKnownArt) ? 0 : tt > 0 ? Math.abs(swing - this._pos) / 100 * tt : 1.2;
         card.style.setProperty('--sh-d', `${dur.toFixed(2)}s`);
         // avec un temps de course, la cover envoie sa position par paliers : mouvement linéaire pour enchaîner sans à-coups
         card.style.setProperty('--sh-e', tt > 0 ? 'linear' : 'ease-in-out');
@@ -1156,6 +1288,7 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
       card.style.setProperty('--lt', String(Math.round((1 - dev) * 100)));
       card.style.setProperty('--sc', /^[#a-z0-9(),.\s%]+$/i.test(String(c.color || '').trim()) ? String(c.color).trim() : KINDS[this.kind].color);
 
+      if(namedCover&&card.classList.contains('native-cover-reset')){card.getBoundingClientRect();card.classList.remove('native-cover-reset');}
       const name = c.name || this._t(this.kind);
       r.getElementById('shtitle').textContent = name;
       const badge = r.getElementById('shbadge');
@@ -1220,9 +1353,9 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
         el.querySelector('span').textContent = label;
         if (this._root.activeElement !== inp) inp.value = String(Math.round(val));
       };
-      rng('shpos', isCover && !this._tiltOnly && known && (this._tiltDriven ? has(128) : has(4)) && c.show_slider !== false && st !== 'unavailable', this._blindOnly ? this._l('blind') : this._l('position'), this._blindOnly ? blPos : pos);
+      rng('shpos', isCover && this._combinedCoverTarget(this._tiltDriven?128:4) && !this._tiltOnly && known && (this._tiltDriven ? has(128) : has(4)) && c.show_slider !== false && st !== 'unavailable', this._blindOnly ? this._l('blind') : this._l('position'), this._blindOnly ? blPos : pos);
       // en inclinaison seule le curseur reste affiché même si la cover ne remonte pas current_tilt_position
-      rng('shtilt', isCover && (this.kind === 'venetian_blind' || this.kind === 'awning') && (this._tiltOnly || !isNaN(tilt)) && (this._tiltOnly ? tiltSet : has(128)) && c.show_slider !== false && st !== 'unavailable', this._l('tilt'), isNaN(tilt) ? 0 : tilt);
+      rng('shtilt', isCover && this._combinedCoverTarget(this._tiltFromPos?4:128) && (this.kind === 'venetian_blind' || this.kind === 'awning') && (this._tiltOnly || !isNaN(tilt)) && (this._tiltOnly ? tiltSet : has(128)) && c.show_slider !== false && st !== 'unavailable', this._l('tilt'), isNaN(tilt) ? 0 : tilt);
 
       const pw = this._watts(c.entity_power);
       const V = {
@@ -1255,7 +1388,9 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
       if (!this._form) {
         this._form = document.createElement('ha-form');
         this._form.addEventListener('value-changed', (e) => {
+          const changed=this._c.model!==e.detail.value.model;
           this._c = e.detail.value;
+          if(changed)this._draw();
           this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true }));
         });
         this.appendChild(this._form);
@@ -1280,8 +1415,11 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
           { value: 'somfy_situo_1_io', label: 'Somfy Situo 1 io Pure II' },
           ...Object.entries(SHELLY_COVERS).map(([value,label])=>({value,label})),
           ...Object.entries(WAVE_COVERS).map(([value,m])=>({value,label:'Shelly '+m.label})),
+          ...Object.entries(NATIVE_SHADE_MODELS).filter(([value])=>nativeShade({model:value},this.kind,true)).map(([value,m])=>({value,label:m.label})),
         ] } } }] : []),
         ...(isShellyCover(this._c.model) ? [{name:'view',selector:{select:{mode:'dropdown',options:['front','side'].map(value=>({value,label:tr['v_'+value]}))}}}] : []),
+        ...(nativeShade(this._c,this.kind)?.eve ? [{name:'shade_width_cm',selector:{number:{min:20,max:1000,mode:'box',unit_of_measurement:'cm'}}},{name:'shade_height_cm',selector:{number:{min:20,max:1000,mode:'box',unit_of_measurement:'cm'}}}] : []),
+        ...(nativeShade(this._c,this.kind)?.type==='tdbu' ? [ent('entity_top_rail','cover'),ent('entity_bottom_rail','cover'),bool('shade_rails_absolute',false)] : []),
         ent('entity', 'cover'), ent('entity_open', ['button', 'input_button', 'script', 'switch', 'scene', 'input_boolean', 'cover']), ent('entity_close', ['button', 'input_button', 'script', 'switch', 'scene', 'input_boolean', 'cover']), ent('entity_stop', ['button', 'input_button', 'script', 'switch', 'scene', 'input_boolean', 'cover']), ent('entity_half', ['button', 'input_button', 'script', 'switch', 'scene', 'input_boolean', 'cover']),
         { name: 'half_position', selector: { number: { min: 1, max: 99, step: 1, mode: 'box', unit_of_measurement: '%' } } },
         ent('entity_state'), ent('entity_position', 'sensor'), ent('entity_power', 'sensor'), ent('sun_entity', 'sun'),
@@ -1312,6 +1450,24 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
           ...(this.kind === 'roof_window' ? [bool('show_blind'), bool('show_rain')] : []), ...(this.kind === 'window' ? [bool('show_rain')] : []), bool('show_since'), bool('animations'),
         ] },
       ];
+      if(this.kind==='roller_shutter'){
+        const model=this._form.schema.find(x=>x.name==='model');
+        model.selector.select.options.push(...Object.entries(sonoffCovers).map(([value,[label]])=>({value,label})));
+        if(Object.hasOwn(sonoffCovers,this._c.model)){
+          this._form.data={view:'front',...this._c};
+          this._form.schema=[model,ent('entity','cover'),{name:'name',selector:{text:{}}},
+            {name:'view',selector:{select:{options:['front','side'].map(value=>({value,label:tr['v_'+value]}))}}},
+            bool('show_position'),bool('show_controls'),bool('animations'),bool('invert',false),bool('invert_buttons',false),bool('compact',false)];
+          this._form.computeLabel=x=>x.name==='view'?tr.view:window.applianceEditorLabel(x.name==='model'?'mini_pc_model':x.name,this._hass);
+          return;
+        }
+      }
+      const shade=nativeShade(this._c,this.kind);
+      if(shade){
+        const keep=['model','name','labels','illustration_size','transparent','shade_width_cm','shade_height_cm','entity_top_rail','entity_bottom_rail','shade_rails_absolute','entity'];
+        const main=this._form.schema.filter(f=>keep.includes(f.name)&&(shade.type==='tdbu'?f.name!=='entity':!['entity_top_rail','entity_bottom_rail','shade_rails_absolute'].includes(f.name)));
+        this._form.schema=[...main,...(shade.eve?[{name:'color',selector:{text:{}}}]:[]),bool('show_status'),bool('show_position'),...(shade.type==='venetian'?[bool('show_tilt')]:[]),bool('animations'),window.applianceLanguageField(T)];
+      }
       // « color » a le libellé « couleur de la lumière » pour les lampes : ici, couleur du volet
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       if (isShellyCover(this._c.model)) this._form.schema=[bool('compact',false),...this._form.schema].filter(field=>!['entity_open','entity_close','entity_stop','entity_half','entity_state','entity_position','device','extra_controls','tap_action','hold_action','double_tap_action'].includes(field.name));

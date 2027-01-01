@@ -24,11 +24,6 @@
   /*@part unifi-sense*/
 
   const CSS = `
-ha-card.shelly-compact{display:flex;flex-direction:column;padding:6px;min-height:0}ha-card.shelly-compact>.head,ha-card.shelly-compact>.tiles,ha-card.shelly-compact>.alert,ha-card.shelly-compact>.chips,ha-card.shelly-compact>.ctl,ha-card.shelly-compact>.line,ha-card.shelly-compact>.wave-door-extra{flex:none}ha-card.shelly-compact>svg{flex:1 1 0;min-height:0;height:0;width:100%;max-width:100%;margin:2px auto 0}ha-card.shelly-compact>.tiles{gap:2px;margin-top:2px}ha-card.shelly-compact .tile{padding:2px 3px}ha-card.shelly-compact .tile .v{font-size:12px;line-height:14px;margin-top:0}
-.shelly-compact{padding:6px}.shelly-compact svg.shelly-art{max-width:160px;margin-top:2px}.shelly-compact .tiles{gap:3px;margin-top:3px}.shelly-compact .tile{padding:3px}.unknown svg.shelly-art,.unavailable svg.shelly-art{opacity:.5}.noanim svg.shelly-art *{transition:none!important;animation:none!important}@media(prefers-reduced-motion:reduce){svg.shelly-art *{transition:none!important;animation:none!important}}
-
-.shelly-mag{transition:transform .45s ease-in-out}.open .shelly-mag,.left_open .shelly-mag{transform:translateX(16px)}.shelly-contact-cue{opacity:0}.closed .shelly-contact-cue{opacity:1}.open .shelly-contact-cue,.left_open .shelly-contact-cue{opacity:1;stroke:var(--ds-warn)}.left_open .shelly-contact-cue{stroke:var(--ds-alert)}
-
 :host{display:block;height:100%} ha-card{height:100%;box-sizing:border-box}
 ha-card{position:relative;display:block;padding:10px 12px 12px;overflow:hidden;--ds-ok:var(--appliance-ok-color,#43a047);--ds-warn:var(--appliance-warn-color,#ffa000);--ds-alert:var(--appliance-alert-color,#e53935);--ds-c:var(--ds-ok)}
 ha-card.open{--ds-c:var(--ds-warn)}ha-card.left_open,ha-card.rain_open{--ds-c:var(--ds-alert)}ha-card.unavailable,ha-card.unknown{--ds-c:#8a929a}
@@ -101,21 +96,6 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
       left: 'data:image/webp;base64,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',
       right: 'data:image/webp;base64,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' },
   };
-  const WAVE_DOOR=Object.freeze({"shelly_wave_door_window":{"label":"Wave Door/Window","type":"door","shape":"sensor","case":"#e8eaec","n":0,"channels":0,"codes":["QNDW-002CEU","QLDW-002CUS","QLDW-002CEU"]}});
-  const waveDoor=c=>{const k=String(c?.model||"").toLowerCase();return Object.hasOwn(WAVE_DOOR,k)?WAVE_DOOR[k]:Object.values(WAVE_DOOR).find(m=>m.codes.some(x=>x.toLowerCase()===k))||null;};
-  const waveDoorBinary=s=>s&&String(s.entity_id||'').startsWith('binary_sensor.')&&(!s.attributes?.device_class||['door', 'opening', 'window'].includes(s.attributes.device_class))&&['on','off'].includes(s.state)?s.state:null;
-  const waveDoorMeasure=(s,cls,unit,lo,hi)=>{const a=s?.attributes||{},raw=String(s?.state??'');if(!s||!String(s.entity_id||'').startsWith('sensor.')||(a.device_class&&a.device_class!==cls)||!unit.includes(a.unit_of_measurement)||!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw))return NaN;const v=Number(raw);return Number.isFinite(v)&&v>=lo&&v<=hi?v:NaN;};
-
-  const WAVE_DOOR_CSS=`
-.wave-door-overlay{opacity:0;fill:none;stroke:var(--ds-open,#e9a23d);stroke-width:3;transition:opacity .3s}
-.open .wave-door-overlay,.left_open .wave-door-overlay{opacity:1}
-.wave-door-bg{fill:#737d87;opacity:.45}.closed .wave-door-bg{fill:#6fbf78}
-.wave-door-extra{display:flex;justify-content:center;gap:12px;font-size:12px;color:var(--secondary-text-color)}
-.noanim .wave-door *, .unavailable .wave-door *, .unknown .wave-door *{animation:none!important;transition:none!important}
-@media(prefers-reduced-motion:reduce){.wave-door *{animation:none!important;transition:none!important}}
-`;
-  const waveDoorArt=(m,label)=>'<svg class="wave-door" viewBox="0 0 240 200" data-view="front" data-model="'+m.label+'" data-order-codes="'+m.codes.join(' ')+'" role="img" aria-label="'+String(label).replace(/[&<>"]/g,'')+'"><rect x="51" y="42" width="110" height="110" rx="7" fill="#e5e8eb" stroke="#b1b7be"/><rect x="54" y="45" width="104" height="104" rx="6" fill="none" stroke="#f6f7f8"/><circle cx="70" cy="62" r="5" fill="#2c3136"/><rect x="137" y="55" width="13" height="13" rx="1.7" fill="#d9dce1" stroke="#a8b0b7"/><circle cx="144" cy="74" r="1.2" fill="#8d939b"/><rect x="167" y="42" width="36" height="110" rx="6" fill="#e1e4e8" stroke="#b1b7be"/><rect class="wave-door-bg" x="104" y="168" width="36" height="4" rx="2"/><path class="wave-door-overlay" d="M114 170h16m-13 -5 -5 5 5 5m9 -10 5 5 -5 5"/></svg>';
-
   const MODELS = {
     front_door: { ow: 100, oh: 160, floor: true, nameKey: 'name', decor: (R, dp) => {
       let g = poly(R(.16, .07, .84, .52), '#e3e6ea', EDGE) + poly(R(.21, .105, .79, .485), 'url(#dsglass)', 'stroke="#8d949b" stroke-width=".7"') + GLINT(dp, .21, .105, .79, .485);
@@ -363,87 +343,6 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
 .rk-tie{fill:none;stroke:var(--ds-ok);stroke-width:2.6;stroke-linecap:round;opacity:0;transition:opacity .4s}.closed .rk-tie{opacity:.9}.rk-gap{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .4s}.rk-gap rect{fill:var(--ds-warn);fill-opacity:.78;stroke:none}.left_open .rk-gap rect{fill:var(--ds-alert);fill-opacity:.85}.open .rk-gap{opacity:.95}.left_open .rk-gap{opacity:1;animation:rkblink .9s infinite}
 .left_open .rk-w{stroke:var(--ds-alert);opacity:.6;animation:rkwave 1.5s ease-out infinite}`;
 
-  const SHELLY_CONTACT = {
-  "shelly_door_window_1": ["Shelly Door/Window 1","legacy1","white"],
-  "shelly_door_window_2": [
-    "Shelly Door/Window 2",
-    "legacy",
-    "white"
-  ],
-  "shelly_blu_door_window_white": [
-    "Shelly BLU Door/Window White",
-    "basic",
-    "white"
-  ],
-  "shelly_blu_door_window_black": [
-    "Shelly BLU Door/Window Black",
-    "basic",
-    "black"
-  ],
-  "shelly_blu_door_window_brown": [
-    "Shelly BLU Door/Window Brown",
-    "basic",
-    "brown"
-  ],
-  "shelly_blu_door_window_zb_white": [
-    "Shelly BLU Door/Window ZB White",
-    "zb",
-    "white"
-  ],
-  "shelly_blu_door_window_zb_black": [
-    "Shelly BLU Door/Window ZB Black",
-    "zb",
-    "black"
-  ],
-  "shelly_blu_door_window_zb_brown": [
-    "Shelly BLU Door/Window ZB Brown",
-    "zb",
-    "brown"
-  ],
-  "shelly_blu_door_window_mini_zb_white": [
-    "Shelly BLU Door/Window Mini ZB White",
-    "mini",
-    "white"
-  ],
-  "shelly_blu_door_window_mini_zb_black": [
-    "Shelly BLU Door/Window Mini ZB Black",
-    "mini",
-    "black"
-  ],
-  "shelly_blu_door_window_outdoor_zb_ivory": [
-    "Shelly BLU Door/Window Outdoor ZB Ivory",
-    "outdoor",
-    "ivory"
-  ],
-  "shelly_blu_door_window_outdoor_zb_black": [
-    "Shelly BLU Door/Window Outdoor ZB Black",
-    "outdoor",
-    "black"
-  ],
-  "shelly_blu_door_window_outdoor_zb_mocha": [
-    "Shelly BLU Door/Window Outdoor ZB Mocha",
-    "outdoor",
-    "mocha"
-  ]
-};
-
-  const shellyContactArt=(model,view)=>{
-    const [name,kind,finish]=SHELLY_CONTACT[model],side=view==='side';
-    const colors={white:['#f3f4f5','#b9bec5','#a2a9b2'],black:['#292b30','#15171a','#454950'],brown:['#9c633b','#71401e','#b98657'],ivory:['#e4d9c2','#bdb097','#eee5d3'],mocha:['#c4a17b','#977957','#d6ba98']};
-    const [body,edge,ink]=colors[finish],legacy=kind==='legacy'||kind==='legacy1',original=kind==='legacy1',mini=kind==='mini',outdoor=kind==='outdoor';
-    const w=original?42:legacy?40:mini?91:outdoor?105:122,h=legacy?151:mini?105:outdoor?148:122,x=legacy?86:47,y=(190-h)/2;
-    const magW=original?29:legacy?19:mini?23:outdoor?20:30,magH=original?96:legacy?95:mini?104:outdoor?111:122,mx=x+w+7,my=y+(h-magH)/2;
-    const outline=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${outdoor?9:legacy?8:mini?9:5}" fill="${body}" stroke="${edge}"/><rect x="${x+2}" y="${y+2}" width="${w-4}" height="${h-4}" rx="${outdoor?8:legacy?7:mini?8:4}" fill="none" stroke="#fff2"/>`;
-    const texture=finish==='brown'?Array.from({length:14},(_,i)=>`<path d="M${x+5+i*(w-10)/14} ${y+5}q${i%2?4:-3} 35 0 ${h-10}" stroke="${edge}" opacity=".22" fill="none"/>`).join(''):outdoor?Array.from({length:22},(_,i)=>`<path d="M${x+5} ${y+8+i*(h-17)/22}h${w-10}" stroke="${edge}" opacity=".3"/>`).join(''):'';
-    return `<svg class="shelly-art" data-view="${side?'side':'front'}" data-finish="${finish}" viewBox="0 0 240 200" role="img" aria-label="${name}"><ellipse cx="120" cy="184" rx="86" ry="7" fill="#0002"/>
-     <g transform="${side?'matrix(.86 .045 0 .94 0 4)':'translate(0 0)'}">
-      ${side?`<rect x="${x+13}" y="${y-4}" width="${w}" height="${h}" rx="8" fill="${edge}"/>`:''}
-      ${outline(x,y,w,h)}${texture}
-      ${legacy?`<circle cx="${x+w/2}" cy="${y+(original?h*.25:19)}" r="${original?2.6:2.2}" fill="${original?'#555b64':ink}"/>`:mini?`<circle cx="${x+18}" cy="${y+23}" r="4.5" fill="${edge}"/><circle cx="${x+w-18}" cy="${y+23}" r="4.5" fill="${edge}"/><rect x="${x+7}" y="${y+7}" width="${w-14}" height="${h-14}" rx="15" fill="none" stroke="${ink}" opacity=".4"/>`:outdoor?`<rect x="${x+18}" y="${y+29}" width="${w-36}" height="36" rx="12" fill="${body}" stroke="${edge}"/><circle cx="${x+w/2}" cy="${y+47}" r="9" fill="none" stroke="${edge}"/><path d="M${x+42} ${y+h-8}h21" stroke="${edge}" stroke-width="3" stroke-linecap="round"/>`:`<circle cx="${x+18}" cy="${y+21}" r="5.8" fill="#282b30"/><rect x="${x+w-30}" y="${y+11}" width="14" height="15" rx="2" fill="none" stroke="${ink}"/>`}
-      <g class="shelly-mag">${side?`<rect x="${mx+12}" y="${my-4}" width="${magW}" height="${magH}" rx="4" fill="${edge}"/>`:''}${outline(mx,my,magW,magH)}</g>
-     </g><path class="shelly-contact-cue" d="M104 188h32" stroke="var(--ds-ok)" stroke-width="3" stroke-linecap="round"/>
-    </svg>`;
-  };
   const TILES = [['battery', 'mdi:battery', 'show_battery'], ['since', 'mdi:clock-outline', 'show_since']];
 
   class ApplianceDoorSensorCard extends HTMLElement {
@@ -465,7 +364,6 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object' || (!c.entity && !(c.device && c.device.length))) throw new Error('entity is required');
       this._c = { model: 'front_door', open_alert_minutes: 5, battery_low: 20, show_status: true, show_battery: true, show_since: true, ...c };
-      if(waveDoor(this._c)){delete this._c.extra_controls;delete this._c.entities;}
       this._built = false;
       if (this._hass) this._render();
     }
@@ -474,7 +372,7 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
     _sensors() {
       const side = (v) => (/^(left|right)$/.test(v) ? v : '');
       const c = this._c, out = [{ id: c.entity, name: '', side: side(c.side) }], seen = new Set([c.entity]);
-      (!Object.hasOwn(SHELLY_CONTACT,c.model)&&Array.isArray(c.entities) ? c.entities : []).forEach((x) => {
+      (Array.isArray(c.entities) ? c.entities : []).forEach((x) => {
         const id = typeof x === 'string' ? x : x && x.entity;
         if (id && typeof id === 'string' && !seen.has(id)) { seen.add(id); out.push({ id, name: (x && x.name) || '', side: side(x && x.side) }); }
       });
@@ -505,21 +403,21 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
       catch (e) { return `${Math.floor(n)} ${u[0]}`; }
     }
 
-    _title() { const m = this._c.model; return this._c.name || (Object.hasOwn(SHELLY_CONTACT,m)?SHELLY_CONTACT[m][0]:waveDoor(this._c)?'Shelly '+waveDoor(this._c).label:USP.has(m) ? USP.title(m) : this._t((MODELS[m] || MODELS.front_door).nameKey)); }
+    _title() { const m = this._c.model; return this._c.name || (USP.has(m) ? USP.title(m) : this._t((MODELS[m] || MODELS.front_door).nameKey)); }
 
     _build() {
-      const M = this._use(), root = this.shadowRoot || this.attachShadow({ mode: 'open' }), ring = RINGS[this._c.model],wd=waveDoor(this._c);
-      root.innerHTML = `<style>${CSS}${ring ? RING_CSS : ''}${wd?WAVE_DOOR_CSS:''}</style><ha-card>
+      const M = this._use(), root = this.shadowRoot || this.attachShadow({ mode: 'open' }), ring = RINGS[this._c.model];
+      root.innerHTML = `<style>${CSS}${ring ? RING_CSS : ''}</style><ha-card>
         <div class="head"><div class="title" id="dstitle"></div><div class="badge" id="dsbadge"></div></div>
-        ${Object.hasOwn(SHELLY_CONTACT,this._c.model)?shellyContactArt(this._c.model,this._c.view):wd?waveDoorArt(wd,this._title()):USP.has(this._c.model) ? USP.svg(this._title()) : ring ? RK.svg(this._c.name || this._t('name'), ring, this._c.finish) : `<svg viewBox="0 0 240 200" role="img" aria-label="${(this._c.name || this._t(M.nameKey)).replace(/"/g, '')}">${defs(M)}
+        ${USP.has(this._c.model) ? USP.svg(this._title()) : ring ? RK.svg(this._c.name || this._t('name'), ring, this._c.finish) : `<svg viewBox="0 0 240 200" role="img" aria-label="${(this._c.name || this._t(M.nameKey)).replace(/"/g, '')}">${defs(M)}
           <ellipse class="halo" cx="120" cy="96" rx="116" ry="100"/>${M.floor ? '<ellipse cx="120" cy="184" rx="86" ry="6" fill="#000" fill-opacity=".28"/>' : ''}
           ${M.roof ? `<g>${roofTiles(M)}</g>` : ''}<g id="dsscene"></g><g>${frame(M, this._watched())}</g>${M.roof ? '<g id="dsfront" clip-path="url(#dsfclip)" opacity=".999"></g>' : ''}${RAIN_MODELS.includes(this._c.model) ? `<g class="rain" id="dsrain">${RAIN}</g>` : ''}</svg>`}
-        <div class="chips" id="dschips"></div>${wd?'<div class="wave-door-extra"><span id="wdlux"></span><span id="wdtilt"></span></div>':''}
+        <div class="chips" id="dschips"></div>
         <div class="alert" id="dsalert"><ha-icon icon="mdi:clock-alert-outline"></ha-icon><span></span></div>
         <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
       </ha-card>`;
-      if(wd) root.querySelector('svg').addEventListener('click',()=>this._more(this._c.entity));else if (!Object.hasOwn(SHELLY_CONTACT,this._c.model)) window.applianceBindIllus(this, root.querySelector('svg'), () => this._more(this._c.entity));
-      root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => !Object.hasOwn(SHELLY_CONTACT,this._c.model)&&this._more({ battery: this._c.entity_battery, since: this._sinceId || this._c.entity }[el.dataset.k])));
+      window.applianceBindIllus(this, root.querySelector('svg'), () => this._more(this._c.entity));
+      root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => this._more({ battery: this._c.entity_battery, since: this._sinceId || this._c.entity }[el.dataset.k])));
       this._root = root; this._card = root.querySelector('ha-card'); this._scene = root.getElementById('dsscene'); this._built = true; this._a = null; this._tgt = null;
     }
 
@@ -545,29 +443,26 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
 
     _render() {
       if (!this._built) this._build();
-      const c = this._c, r = this._root, card = this._card,wd=waveDoor(c), sensors = this._sensors().map((x) => ({ ...x, st: this._st(x.id) }));
-      const named=Object.hasOwn(SHELLY_CONTACT,c.model),valid=x=>wd?waveDoorBinary(x.st)!==null:named?/^binary_sensor[.][a-z0-9_]+$/.test(x.id)&&['on','off'].includes(x.st?.state)&&(!x.st?.attributes?.device_class||['door','opening','window'].includes(x.st.attributes.device_class)):this._ok(x.st);
-      const openOf = (x) => wd?waveDoorBinary(x.st)==='on':valid(x) && /^(on|open|opened|true)$/.test(String(x.st.state).toLowerCase());
-      const aliveL = sensors.filter(valid), openL = sensors.filter(openOf);
+      const c = this._c, r = this._root, card = this._card, sensors = this._sensors().map((x) => ({ ...x, st: this._st(x.id) }));
+      const openOf = (x) => this._ok(x.st) && /^(on|open|opened|true)$/.test(String(x.st.state).toLowerCase());
+      const aliveL = sensors.filter((x) => this._ok(x.st)), openL = sensors.filter(openOf);
       const alive = aliveL.length > 0, isOpen = openL.length > 0;
       // ouverte dès qu'un capteur l'est : la durée est celle du capteur ouvert depuis le plus longtemps ; fermée : celle du dernier changement
       const when = (x) => Date.parse(x.st && x.st.last_changed) || 0;
       const pick = isOpen ? openL.reduce((a, x) => (when(x) < when(a) ? x : a)) : (aliveL.length ? aliveL.reduce((a, x) => (when(x) > when(a) ? x : a)) : sensors[0]);
       const s = pick.st, raw = alive ? '' : String((sensors[0].st && sensors[0].st.state) || 'unavailable').toLowerCase();
       this._sinceId = pick.id;
-      const mins = isOpen&&(!wd||when(pick)>0) ? (Date.now() - when(pick)) / 60000 : 0;
+      const mins = isOpen ? (Date.now() - when(pick)) / 60000 : 0;
       const left = isOpen && Number(c.open_alert_minutes) > 0 && mins >= Number(c.open_alert_minutes);
       const st = !alive ? (raw === 'unknown' ? 'unknown' : 'unavailable') : left ? 'left_open' : isOpen ? 'open' : 'closed';
       // batterie : % (sensor) ou binary_sensor « pile faible »
-      const bS = this._st(c.entity_battery), bin = !!bS && /^binary_sensor\./.test(c.entity_battery)&&(!named||bS.attributes?.device_class==='battery'),rawBat=String(bS?.state??'').trim(),nBat=Number(rawBat);
-      const bat=wd?waveDoorMeasure(bS,'battery',['%'],0,100):named?(/^sensor[.][a-z0-9_]+$/.test(c.entity_battery)&&(!bS?.attributes?.device_class||bS.attributes.device_class==='battery')&&bS?.attributes?.unit_of_measurement==='%'&&/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(rawBat)&&nBat>=0&&nBat<=100?nBat:NaN):!bin && this._ok(bS) ? parseFloat(String(bS.state).replace(',', '.')) : NaN;
-      const low = bin&&!wd ? this._ok(bS) && /^(on|true|low)$/i.test(bS.state) : isFinite(bat) && bat < Number(c.battery_low);
+      const bS = this._st(c.entity_battery), bin = !!bS && /^binary_sensor\./.test(c.entity_battery), bat = !bin && this._ok(bS) ? parseFloat(String(bS.state).replace(',', '.')) : NaN;
+      const low = bin ? this._ok(bS) && /^(on|true|low)$/i.test(bS.state) : isFinite(bat) && bat < Number(c.battery_low);
       // pluie : binary_sensor, capteur (> 0) ou météo ; fenêtre ouverte sous la pluie : alerte sans attendre
       const rS = RAIN_MODELS.includes(c.model) ? this._st(c.entity_rain) : null, rv = rS ? String(rS.state).toLowerCase() : '';
       const rain = !!rS && (/^(on|true|wet)$/.test(rv) || /rain|pour|hail/.test(rv) || parseFloat(rv) > 0), wet = rain && isOpen;
-      card.className = `${st}${(named||wd)&&c.compact?' shelly-compact':''}${rain ? ' raining' : ''}${wet ? ' rain_open' : ''}${low ? ' lowbat' : ''}${c.animations === false ? ' noanim' : ''}`;
+      card.className = `${st}${rain ? ' raining' : ''}${wet ? ' rain_open' : ''}${low ? ' lowbat' : ''}${c.animations === false ? ' noanim' : ''}`;
       r.getElementById('dstitle').textContent = this._title();
-      if(wd){const lux=waveDoorMeasure(this._st(c.entity_illuminance),'illuminance',['lx'],0,1000000),tilt=waveDoorMeasure(this._st(c.entity_tilt),'angle',['°'],0,180);r.getElementById('wdlux').textContent=Number.isFinite(lux)?Math.round(lux)+' lx':'';r.getElementById('wdtilt').textContent=Number.isFinite(tilt)?Math.round(tilt)+'°':'';}
       const badge = r.getElementById('dsbadge'); badge.textContent = this._t(st); badge.style.display = c.show_status === false ? 'none' : '';
       const al = r.getElementById('dsalert'); al.classList.toggle('on', left || wet); al.classList.toggle('off', !(Number(c.open_alert_minutes) > 0) && !rS); // hauteur réservée : la tuile ne change plus de taille à l'alerte
       al.querySelector('ha-icon').setAttribute('icon', wet ? 'mdi:weather-pouring' : 'mdi:clock-alert-outline');
@@ -584,20 +479,20 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
       if (RINGS[c.model]) window.applianceMarks(r.querySelector('.marks'), this._hass, [['link', c.entity], ['battery', c.entity_battery, RK.battery(this._hass, c)], ['tamper', c.entity_tamper], ['bypass', c.entity_bypass], ['tone', c.entity_chirp], ['comm', c.entity_info]]);
       // pastilles : une par capteur dès qu'il y en a plusieurs
       const chips = r.getElementById('dschips'), many = sensors.length > 1;
-      const key = many ? sensors.map((x) => `${x.id}|${openOf(x) ? 1 : valid(x) ? 0 : 2}|${x.name || (x.st && x.st.attributes && x.st.attributes.friendly_name) || x.id}`).join(';') : '';
+      const key = many ? sensors.map((x) => `${x.id}|${openOf(x) ? 1 : this._ok(x.st) ? 0 : 2}|${x.name || (x.st && x.st.attributes && x.st.attributes.friendly_name) || x.id}`).join(';') : '';
       if (chips.dataset.k !== key) {
         chips.dataset.k = key;
         chips.replaceChildren(...(many ? sensors.map((x) => {
           const el = document.createElement('div'), nm = x.name || (x.st && x.st.attributes && x.st.attributes.friendly_name) || x.id;
-          el.className = `chip${openOf(x) ? ' open' : valid(x) ? '' : ' na'}`; el.title = nm;
+          el.className = `chip${openOf(x) ? ' open' : this._ok(x.st) ? '' : ' na'}`; el.title = nm;
           el.appendChild(document.createElement('i')); const sp = document.createElement('span'); sp.textContent = nm; el.appendChild(sp);
           el.addEventListener('click', () => this._more(x.id)); return el;
         }) : []));
       }
 
       const V = {
-        battery: [c.entity_battery, isFinite(bat) ? String(Math.round(bat)) : !wd&&this._ok(bS)&&(!named||bin) ? this._t(low ? 'low' : 'ok') : '--', isFinite(bat) ? '%' : '', low ? 'bad' : ''],
-        since: [pick.id&&(!wd||alive), this._dur(s), '', ''],
+        battery: [c.entity_battery, isFinite(bat) ? String(Math.round(bat)) : this._ok(bS) ? this._t(low ? 'low' : 'ok') : '--', isFinite(bat) ? '%' : '', low ? 'bad' : ''],
+        since: [pick.id, this._dur(s), '', ''],
       };
       r.querySelector('.tile[data-k="battery"] ha-icon').setAttribute('icon', low ? 'mdi:battery-alert' : 'mdi:battery');
       TILES.forEach(([k, , opt]) => {
@@ -639,15 +534,12 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
       this._form.hass = this._hass;
       const extra = this._extra(), double = !!(MODELS[this._c.model] || {}).double, slide = double || this._c.model === 'sliding_door';
       const leafSel = { select: { mode: 'dropdown', options: [{ value: 'left', label: tr.leaf_left }, { value: 'right', label: tr.leaf_right }] } };
-      this._form.data = { ...this._c, ...(Object.hasOwn(SHELLY_CONTACT,this._c.model)?{view:this._c.view==='side'?'side':'front'}:{}), ...(this._c.entities ? { entities: extra.map((x) => x.entity) } : {}), ...(slide ? Object.fromEntries(extra.map((x) => [`side:${x.entity}`, x.side])) : {}) };
+      this._form.data = { ...this._c, ...(this._c.entities ? { entities: extra.map((x) => x.entity) } : {}), ...(slide ? Object.fromEntries(extra.map((x) => [`side:${x.entity}`, x.side])) : {}) };
       this._form.schema = [
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
-        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: 'front_door', label: tr.model_front_door }, { value: 'service_door', label: tr.model_service_door }, { value: 'interior_door', label: tr.model_interior_door }, { value: 'wooden_door', label: tr.model_wooden_door }, { value: 'sliding_door', label: tr.model_sliding_door }, { value: 'window', label: tr.model_window }, { value: 'double_window', label: tr.model_double_window }, { value: 'wooden_double_window', label: tr.model_wooden_double_window }, { value: 'roof_window', label: tr.model_roof_window }, ...Object.entries(SHELLY_CONTACT).map(([value,m])=>({value,label:m[0]})), ...USP.options('unifi_entry', 'unifi_entry_recessed', 'unifi_sense'), ...RK.models(RINGS),...Object.entries(WAVE_DOOR).map(([value,m])=>({value,label:'Shelly '+m.label}))] } } },
-        ...(waveDoor(this._c)?[{name:'entity_illuminance',selector:{entity:{domain:'sensor',device_class:'illuminance'}}},{name:'entity_tilt',selector:{entity:{domain:'sensor'}}}]:[]),
+        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: 'front_door', label: tr.model_front_door }, { value: 'service_door', label: tr.model_service_door }, { value: 'interior_door', label: tr.model_interior_door }, { value: 'wooden_door', label: tr.model_wooden_door }, { value: 'sliding_door', label: tr.model_sliding_door }, { value: 'window', label: tr.model_window }, { value: 'double_window', label: tr.model_double_window }, { value: 'wooden_double_window', label: tr.model_wooden_double_window }, { value: 'roof_window', label: tr.model_roof_window }, ...USP.options('unifi_entry', 'unifi_entry_recessed', 'unifi_sense'), ...RK.models(RINGS)] } } },
         ...RK.finish(RINGS, this._c),
-        ...(waveDoor(this._c)?[{name:'compact',selector:{boolean:{}}}]:[]),
-        ...(Object.hasOwn(SHELLY_CONTACT,this._c.model)?[{name:'view',selector:{select:{mode:'dropdown',options:['front','side'].map(value=>({value,label:tr['v_'+value]}))}}},{name:'compact',selector:{boolean:{}}}]:[]),
         { name: 'entity', required: true, selector: { entity: { domain: 'binary_sensor' } } },
         { name: 'entities', selector: { entity: { domain: 'binary_sensor', multiple: true } } },
         // porte coulissante à plusieurs capteurs, fenêtre à deux vantaux : le vantail que surveille chacun
@@ -669,9 +561,8 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
         { type: 'grid', name: '', schema: [bool('show_status'), bool('show_battery'), bool('show_since'), bool('animations')] },
       ];
       const nm = (id) => { const s = this._hass && this._hass.states && this._hass.states[id]; return (s && s.attributes && s.attributes.friendly_name) || id || ''; };
-      if(Object.hasOwn(SHELLY_CONTACT,this._c.model))this._form.schema=this._form.schema.filter(f=>!['entities','extra_controls','tap_action','hold_action','double_tap_action'].includes(f.name));
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
-      this._form.computeLabel = (s) => s.name==='view'?tr.view:(s.name === 'side' ? `${tr.leaf} – ${nm(this._c.entity)}` : s.name.startsWith('side:') ? `${tr.leaf} – ${nm(s.name.slice(5))}` : null) || window.applianceEditorLabel(s.name === 'model' ? 'door_model' : s.name === 'entities' ? 'door_entities' : RK.label(s.name), this._hass);
+      this._form.computeLabel = (s) => (s.name === 'side' ? `${tr.leaf} – ${nm(this._c.entity)}` : s.name.startsWith('side:') ? `${tr.leaf} – ${nm(s.name.slice(5))}` : null) || window.applianceEditorLabel(s.name === 'model' ? 'door_model' : s.name === 'entities' ? 'door_entities' : RK.label(s.name), this._hass);
     }
   }
   customElements.define(TAG + '-editor', ApplianceDoorSensorCardEditor);

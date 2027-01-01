@@ -172,17 +172,3 @@ grid_options:
 | `entity_target` | target read from a sensor when there is no `entity_climate` (display only) |
 
 The time at the top right follows the Home Assistant language (24 h or AM/PM). Without heating the screen is slightly dimmed (standby look), and dimmed further when the thermostat is off. The default size of the card in a sections view is the full width (12 columns).
-
-### Exact Shelly H&T sensor families
-The existing `variant: shelly` remains a legacy e-ink-inspired generic illustration, not the actual screenless BLU H&T enclosure. For exact manufacturer cases use these read-only sensor profiles:
-- `shelly_ht_white`, `shelly_ht_black`: original spherical H&T.
-- `shelly_plus_ht`: Plus H&T.
-- `shelly_ht_gen3_white`, `shelly_ht_gen3_black`, `shelly_ht_gen3_ivory`, `shelly_ht_gen3_mocha`: Gen3 marketed finishes.
-- `shelly_blu_ht_ivory`, `shelly_blu_ht_black`, `shelly_blu_ht_mocha`: actual screenless BLU H&T.
-- `shelly_blu_ht_zb_ivory`, `shelly_blu_ht_zb_black`, `shelly_blu_ht_zb_mocha`: screenless BLU H&T ZB.
-- `shelly_blu_ht_display_zb_white`, `shelly_blu_ht_display_zb_black`: actual display ZB cases.
-Native H&T/Plus/Gen3 use actual [Shelly](https://www.home-assistant.io/integrations/shelly/) sensors; BLU/ZB models use actual [BTHome](https://www.home-assistant.io/integrations/bthome/) entities when available, not assumed Zigbee quirks. Explicit `entity_temperature` (temperature units), `entity_humidity` (%), `entity_battery` (%) only. Missing, malformed and unknown readings never imply comfort, present battery level or physical device state; partial measurements are distinct. The display graphics illustrate actual HA readings, not the original live device display or clock. Screenless models use values below the case. No HVAC, heater, relay, custom action, or fabricated sensor data. Front default, optional `view: side` and `compact: true`.
-
-### Shelly Wave exact front models
-
-See [Shelly Wave input, dimmer and sensor catalogue closure](shelly-wave-input-dimmer-sensors.md) for exact model alias scope, actual entity capability and source evidence.
