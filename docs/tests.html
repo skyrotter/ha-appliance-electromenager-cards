@@ -3068,11 +3068,11 @@ c.el.hass=hassOf([fresh('sensor.p',0.4,W)]); c.el.hass=hassOf([fresh('sensor.p',
 c=wp([{...mk('sensor.p',900,W),last_changed:new Date(Date.now()-120000).toISOString()}],{entity_power:'sensor.p',heating_delay:60}); ok('water heat pump heating_delay: power steady for 2 min at load -> heating',/\bheating\b/.test(hc(c)),hc(c));
 // heating_delay : carte ouverte pendant une chauffe, capteur rafraîchi toutes les 15 s (last_changed récent) : l'historique dit depuis quand
 {const t0=Date.now(), ago=(s)=>(t0-s*1000)/1e3;
- const run=(pts,cb)=>{const el=document.createElement('appliance-water-heat-pump-card');el.setConfig({entity_power:'sensor.p',threshold:10,heating_delay:60});document.getElementById('g').appendChild(el);
+ const run=(pts,cb)=>new Promise(done=>{const el=document.createElement('appliance-water-heat-pump-card');el.setConfig({entity_power:'sensor.p',threshold:10,heating_delay:60});document.getElementById('g').appendChild(el);
   const h=hassOf([fresh('sensor.p',38,W)]),asked=[];h.callWS=(m)=>{asked.push(m);return Promise.resolve({'sensor.p':pts});};el.hass=h;
-  setTimeout(()=>{cb(el.shadowRoot.querySelector('ha-card').className,asked);el.remove();},50);};
- run([{s:'38',lu:ago(60)},{s:'30',lu:ago(45)},{s:'5000',lu:ago(30)},{s:'38',lu:ago(15)}],(cls,asked)=>ok('water heat pump heating_delay: opened mid-run, history above threshold -> heating',/\bheating\b/.test(cls)&&asked.length===1&&asked[0].type==='history/history_during_period'&&asked[0].entity_ids.join()==='sensor.p',cls+' '+JSON.stringify(asked)));
- run([{s:'3',lu:ago(60)},{s:'38',lu:ago(20)}],(cls)=>ok('water heat pump heating_delay: history shows a recent start -> standby',/\bstandby\b/.test(cls),cls));
+  setTimeout(()=>{cb(el.shadowRoot.querySelector('ha-card').className,asked);el.remove();done();},50);});
+ await run([{s:'38',lu:ago(60)},{s:'30',lu:ago(45)},{s:'5000',lu:ago(30)},{s:'38',lu:ago(15)}],(cls,asked)=>ok('water heat pump heating_delay: opened mid-run, history above threshold -> heating',/\bheating\b/.test(cls)&&asked.length===1&&asked[0].type==='history/history_during_period'&&asked[0].entity_ids.join()==='sensor.p',cls+' '+JSON.stringify(asked)));
+ await run([{s:'3',lu:ago(60)},{s:'38',lu:ago(20)}],(cls)=>ok('water heat pump heating_delay: history shows a recent start -> standby',/\bstandby\b/.test(cls),cls));
 }
 c=wp([mk('sensor.p',1500,W),mk('sensor.h',5.25,KW)],P); ok('water heat pump COP computed (heat / electric)',tv(c,'cop')==='3,5'&&tv(c,'heat')==='5,25kW',tv(c,'cop')+' '+tv(c,'heat'));
 c=wp([mk('sensor.p',1500,W),mk('sensor.h',5.25,KW),mk('sensor.cop',4.2)],{...P,entity_cop:'sensor.cop'}); ok('water heat pump COP sensor wins',tv(c,'cop')==='4,2',tv(c,'cop'));
@@ -6683,34 +6683,6 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const old=[undefined,'green_up','green_up_wall','schneider','keba_p30','wallbox','constructor'].flatMap((charger_model)=>['generic','zoe'].map((car_model)=>{const x=mkEv({charger_model,car_model},evSt('charging',7200)),h=x.shadowRoot.innerHTML;x.remove();return /evx|data-k|noanim/.test(h)?`${charger_model} ${car_model}`:''})).filter(Boolean);
  ok('EV charger: the existing chargers contain nothing of the drawn ones',!old.length,old.join(' · '));
  const F=JSON.stringify(customElements.get('appliance-ev-charger-card').getConfigForm()); ok('EV charger drawn: every model is in the visual editor',Object.values(M).flat().every((m)=>F.includes(`"value":"${m}"`)));}
-// Anker SOLIX portable power stations: actual reported battery/port measurements, not passthrough inference.
-{
- const models=['anker_solix_c300x','anker_solix_c1000_gen2','anker_solix_c2000_gen2','anker_solix_f3000'];
- const F=JSON.stringify(customElements.get('appliance-battery-card').getConfigForm());ok('Portable stations editor exact models and read-only entity choices',models.every(m=>F.includes(m))&&['entity_battery_status','entity_input_power','entity_output_power'].every(k=>F.includes(k)));
- const cfg={entity_soc:'sensor.pps_soc',entity_battery_status:'sensor.pps_status',entity_input_power:'sensor.pps_in',entity_output_power:'sensor.pps_out',language:'en',animations:false};
- const cases=[['inactive',50,0,0,'idle',false,false],['charging',65,1100,200,'charging',true,true],['discharging',40,0,200,'discharging',false,true],['inactive',70,300,300,'idle',true,true],['unknown',30,500,300,'unknown',true,true],['unavailable','unavailable','unavailable','unavailable','offline',false,false],['constructor',110,-1,'12bad','unknown',false,false]];
- for(const [index,model] of models.entries())for(const width of [420,190]){
-  const el=document.createElement('appliance-battery-card');el.style.width=width+'px';el.setConfig({...cfg,model});document.getElementById('g').appendChild(el);let geometry;
-  for(const [status,soc,input,output,mode,activeIn,activeOut] of cases){const h=hassOf([mk(cfg.entity_soc,soc,{unit_of_measurement:'%'}),mk(cfg.entity_battery_status,status),mk(cfg.entity_input_power,input,W),mk(cfg.entity_output_power,output,W)],'en');el.hass=h;
-   const r=el.shadowRoot,svg=r.getElementById('svg'),g=r.querySelector('.pps-portrait'),b=g.getBBox(),frame=[g.getAttribute('transform'),b.x,b.y,b.width,b.height].join();geometry ||= frame;
-   ok('Portable '+model+' '+width+' '+status,svg.classList.contains(mode)&&svg.classList.contains('pps-in')===activeIn&&svg.classList.contains('pps-out')===activeOut&&frame===geometry&&h.calls.length===0&&svg.getAnimations({subtree:true}).length===0&&r.querySelectorAll('.pps-uk-socket').length===(index===0?2:4)&&!!r.querySelector('.pps-wheel')===(index===3)&&!r.getElementById('stats').textContent.includes('kWh')&&r.querySelector('.soc').textContent===(typeof soc==='number'&&soc<=100?soc+'%':'—'),r.getElementById('stats').textContent);
-  }el.remove();
- }
- const el=document.createElement('appliance-battery-card');el.setConfig({...cfg,model:models[1],entity_battery_status:false});document.getElementById('g').appendChild(el);el.hass=hassOf([mk(cfg.entity_soc,60,{unit_of_measurement:'%'}),mk(cfg.entity_input_power,450,W),mk(cfg.entity_output_power,200,W)],'en');ok('C1000 measured passthrough does not infer battery direction',el.shadowRoot.getElementById('svg').classList.contains('unknown')&&el.shadowRoot.getElementById('svg').classList.contains('pps-in')&&el.shadowRoot.getElementById('svg').classList.contains('pps-out'));el.remove();
-}
-
-// Explicit portable battery power and stale measured attributes must not infer direction or persist activity.
-{
- const c={model:'anker_solix_f3000',entity_soc:'sensor.psoc',entity_battery_status:'sensor.pstatus',entity_power:'sensor.pbw',invert_power:false,entity_input_power:'sensor.pin',entity_output_power:'sensor.pout',language:'en',animations:false};
- const e=document.createElement('appliance-battery-card');e.setConfig(c);document.getElementById('g').appendChild(e);
- const st=(status,w,unit='W',portUnit='W')=>hassOf([mk(c.entity_soc,50,{unit_of_measurement:'%'}),mk(c.entity_battery_status,status),mk(c.entity_power,w,{unit_of_measurement:unit}),mk(c.entity_input_power,100,{unit_of_measurement:portUnit}),mk(c.entity_output_power,40,W)],'en');
- const svg=()=>e.shadowRoot.getElementById('svg');e.hass=st('charging',60);ok('Portable explicitly mapped measured signed battery power charging',svg().classList.contains('charging')&&svg().classList.contains('pps-in')&&e.shadowRoot.getElementById('stats').textContent.includes('60 W'));
- e.hass=st('discharging',60);ok('Portable contradictory explicit battery status suppresses battery direction',svg().classList.contains('unknown')&&!e.shadowRoot.getElementById('stats').textContent.includes('60 W'));
- e.hass=st('charging',60);e.hass=st('charging',60,'bad','bad');ok('Portable same-value invalid units stop stale battery and input flow',svg().classList.contains('unknown')&&!svg().classList.contains('pps-in')&&svg().classList.contains('pps-out'));
- e.hass=st('charging',60);e.hass=st('unknown',60);ok('Portable unknown status never reuses previously valid signed battery direction',svg().classList.contains('unknown'));
- e.remove();
-}
-
 // vehicle card (Volvo first): every state changes the drawing, the car keeps its size and place, no button unless asked for
 {const C=customElements.get('appliance-vehicle-card'), KM={unit_of_measurement:'km'}, PC={unit_of_measurement:'%'};
  const ed=document.createElement('appliance-vehicle-card-editor'); ed.setConfig({}); ed.hass=hassOf([],'en');
@@ -6920,6 +6892,124 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// Anker SOLIX X1-H: exact battery fronts, conservative reported states, no invented measurements.
+{
+ const x1cfg={model:'anker_solix_x1_h3',entity_soc:'sensor.x1_soc',entity_power:'sensor.x1_w',invert_power:true,language:'en',animations:false};
+ const xf=JSON.stringify(customElements.get('appliance-battery-card').getConfigForm());ok('X1 exact model and 1–6 module count editor',xf.includes('anker_solix_x1_h3')&&xf.includes('x1_modules'));
+ for(const width of [420,190])for(const n of [1,2,3,4,5,6]){
+  const e=document.createElement('appliance-battery-card');e.style.width=width+'px';e.setConfig({...x1cfg,x1_modules:n});document.getElementById('g').appendChild(e);
+  for(const [soc,p,unit,mode] of [[45,-2000,'W','charging'],[68,1.2,'kW','discharging'],[90,0,'W','idle'],['unknown','unknown','W','unknown'],['unavailable','unavailable','W','offline'],[50,'2junk','W','unknown'],[50,200,'bad','unknown'],[151,100,'W','discharging']]){
+   const h=hassOf([mk(x1cfg.entity_soc,soc,{unit_of_measurement:'%'}),mk(x1cfg.entity_power,p,{unit_of_measurement:unit})],'en');e.hass=h;
+   const r=e.shadowRoot,svg=r.getElementById('svg'),reading=svg.querySelector('.soc').textContent,stats=r.getElementById('stats').textContent;
+   ok('X1 '+width+' '+n+' '+soc+' '+p+' '+unit,svg.classList.contains(mode)&&svg.querySelectorAll('.x1-module').length===n&&reading===(typeof soc==='number'&&soc<=100?soc+'%':'—')&&stats.includes((typeof soc==='number'&&soc<=100?soc+' %':'—')+'Charge')&&!/\d\s*kWh/.test(stats)&&h.calls.length===0&&svg.getAnimations({subtree:true}).length===0,mode+' '+reading+' '+stats);
+  }
+  e.remove();
+ }
+ const pairs=[{charge:500,discharge:0,mode:'charging'},{charge:0,discharge:500,mode:'discharging'},{charge:500,discharge:500,mode:'unknown'},{charge:500,discharge:'unavailable',mode:'unknown'},{charge:-500,discharge:0,mode:'unknown'}];
+ const f=document.createElement('appliance-battery-card');f.setConfig({model:'anker_solix_x1_h3',entity_charge_power:'sensor.x1_ch',entity_discharge_power:'sensor.x1_di',language:'en',animations:false});document.getElementById('g').appendChild(f);
+ for(const {charge,discharge,mode} of pairs){f.hass=hassOf([mk('sensor.x1_ch',charge,W),mk('sensor.x1_di',discharge,W)],'en');ok('X1 directional pair '+charge+'/'+discharge,f.shadowRoot.getElementById('svg').classList.contains(mode));}f.remove();
+ const a=document.createElement('appliance-battery-card');a.setConfig({model:'anker_solix_x1_h3',entity_power:'sensor.x1_w',language:'en',animations:false});document.getElementById('g').appendChild(a);a.hass=hassOf([mk('sensor.x1_w',1500,W)],'en');ok('X1 signed orientation explicitly required',a.shadowRoot.getElementById('svg').classList.contains('unknown'));a.remove();
+ const actual=document.createElement('appliance-battery-card');actual.setConfig({...x1cfg,entity_energy:'sensor.x1_energy',entity_pv:['sensor.x1_pv1','sensor.x1_pv2'],entity_backup:'sensor.x1_backup',entity_charge_power:'sensor.x1_ch',entity_discharge_power:'sensor.x1_di'});document.getElementById('g').appendChild(actual);
+ const measured=(power,energy,pv2,backup)=>hassOf([mk('sensor.x1_soc',67,{unit_of_measurement:'%'}),mk('sensor.x1_w',power,W),mk('sensor.x1_energy',energy,{unit_of_measurement:'Wh'}),mk('sensor.x1_pv1',2,{unit_of_measurement:'kW'}),mk('sensor.x1_pv2',pv2,W),mk('sensor.x1_backup',backup,W),mk('sensor.x1_ch',100,W),mk('sensor.x1_di',0,W)],'en');
+ actual.hass=measured(900,2400,1000,120);let aText=actual.shadowRoot.getElementById('stats').textContent;
+ ok('X1 actual SOC, energy, full PV sum, backup and explicit signed primary',actual.shadowRoot.getElementById('svg').classList.contains('discharging')&&/67 %/.test(aText)&&/2.4 kWh/.test(aText)&&/3000 W/.test(aText)&&/120 W/.test(aText),aText);
+ actual.hass=measured('unavailable',-100,'unavailable',-1);aText=actual.shadowRoot.getElementById('stats').textContent;
+ ok('X1 invalid signed primary does not fall back; negative energy/backup and partial PV suppressed',actual.shadowRoot.getElementById('svg').classList.contains('unknown')&&!/0.1 kWh|2000 W|1 W/.test(aText),aText);actual.remove();
+}
+// Anker SOLIX portable power stations: actual reported battery/port measurements, not passthrough inference.
+{
+ const models=['anker_solix_c300x','anker_solix_c1000_gen2','anker_solix_c2000_gen2','anker_solix_f3000'];
+ const F=JSON.stringify(customElements.get('appliance-battery-card').getConfigForm());ok('Portable stations editor exact models and read-only entity choices',models.every(m=>F.includes(m))&&['entity_battery_status','entity_input_power','entity_output_power'].every(k=>F.includes(k)));
+ const cfg={entity_soc:'sensor.pps_soc',entity_battery_status:'sensor.pps_status',entity_input_power:'sensor.pps_in',entity_output_power:'sensor.pps_out',language:'en',animations:false};
+ const cases=[['inactive',50,0,0,'idle',false,false],['charging',65,1100,200,'charging',true,true],['discharging',40,0,200,'discharging',false,true],['inactive',70,300,300,'idle',true,true],['unknown',30,500,300,'unknown',true,true],['unavailable','unavailable','unavailable','unavailable','offline',false,false],['constructor',110,-1,'12bad','unknown',false,false]];
+ for(const [index,model] of models.entries())for(const width of [420,190]){
+  const el=document.createElement('appliance-battery-card');el.style.width=width+'px';el.setConfig({...cfg,model});document.getElementById('g').appendChild(el);let geometry;
+  for(const [status,soc,input,output,mode,activeIn,activeOut] of cases){const h=hassOf([mk(cfg.entity_soc,soc,{unit_of_measurement:'%'}),mk(cfg.entity_battery_status,status),mk(cfg.entity_input_power,input,W),mk(cfg.entity_output_power,output,W)],'en');el.hass=h;
+   const r=el.shadowRoot,svg=r.getElementById('svg'),g=r.querySelector('.pps-portrait'),b=g.getBBox(),frame=[g.getAttribute('transform'),b.x,b.y,b.width,b.height].join();geometry ||= frame;
+   ok('Portable '+model+' '+width+' '+status,svg.classList.contains(mode)&&svg.classList.contains('pps-in')===activeIn&&svg.classList.contains('pps-out')===activeOut&&frame===geometry&&h.calls.length===0&&svg.getAnimations({subtree:true}).length===0&&r.querySelectorAll('.pps-uk-socket').length===(index===0?2:4)&&!!r.querySelector('.pps-wheel')===(index===3)&&!r.getElementById('stats').textContent.includes('kWh')&&r.querySelector('.soc').textContent===(typeof soc==='number'&&soc<=100?soc+'%':'—'),r.getElementById('stats').textContent);
+  }el.remove();
+ }
+ const el=document.createElement('appliance-battery-card');el.setConfig({...cfg,model:models[1],entity_battery_status:false});document.getElementById('g').appendChild(el);el.hass=hassOf([mk(cfg.entity_soc,60,{unit_of_measurement:'%'}),mk(cfg.entity_input_power,450,W),mk(cfg.entity_output_power,200,W)],'en');ok('C1000 measured passthrough does not infer battery direction',el.shadowRoot.getElementById('svg').classList.contains('unknown')&&el.shadowRoot.getElementById('svg').classList.contains('pps-in')&&el.shadowRoot.getElementById('svg').classList.contains('pps-out'));el.remove();
+}
+
+// Explicit portable battery power and stale measured attributes must not infer direction or persist activity.
+{
+ const c={model:'anker_solix_f3000',entity_soc:'sensor.psoc',entity_battery_status:'sensor.pstatus',entity_power:'sensor.pbw',invert_power:false,entity_input_power:'sensor.pin',entity_output_power:'sensor.pout',language:'en',animations:false};
+ const e=document.createElement('appliance-battery-card');e.setConfig(c);document.getElementById('g').appendChild(e);
+ const st=(status,w,unit='W',portUnit='W')=>hassOf([mk(c.entity_soc,50,{unit_of_measurement:'%'}),mk(c.entity_battery_status,status),mk(c.entity_power,w,{unit_of_measurement:unit}),mk(c.entity_input_power,100,{unit_of_measurement:portUnit}),mk(c.entity_output_power,40,W)],'en');
+ const svg=()=>e.shadowRoot.getElementById('svg');e.hass=st('charging',60);ok('Portable explicitly mapped measured signed battery power charging',svg().classList.contains('charging')&&svg().classList.contains('pps-in')&&e.shadowRoot.getElementById('stats').textContent.includes('60 W'));
+ e.hass=st('discharging',60);ok('Portable contradictory explicit battery status suppresses battery direction',svg().classList.contains('unknown')&&!e.shadowRoot.getElementById('stats').textContent.includes('60 W'));
+ e.hass=st('charging',60);e.hass=st('charging',60,'bad','bad');ok('Portable same-value invalid units stop stale battery and input flow',svg().classList.contains('unknown')&&!svg().classList.contains('pps-in')&&svg().classList.contains('pps-out'));
+ e.hass=st('charging',60);e.hass=st('unknown',60);ok('Portable unknown status never reuses previously valid signed battery direction',svg().classList.contains('unknown'));
+ e.remove();
+}
+// Tesla Powerwall: real site/explicit unit data, strict telemetry, no inferred physical indicators.
+{
+ const specs=[['tesla_powerwall_2','2','site'],['tesla_powerwall_2','2','unit'],['tesla_powerwall_3','3','site'],['tesla_powerwall_3','3','unit']];
+ const cfg={entity_soc:'sensor.tw_soc',entity_power:'sensor.tw_power'};
+ const states=(p,pu='kW',soc='63',su='%')=>[mk(cfg.entity_power,p,{device_class:'power',unit_of_measurement:pu}),mk(cfg.entity_soc,soc,{device_class:'battery',unit_of_measurement:su})];
+ for(const [model,gen,requested] of specs)for(const layout of ['default','split']){
+   const name=model+' '+requested+' '+layout,el=document.createElement('appliance-battery-card');
+   el.setConfig({...cfg,model,powerwall_scope:requested,count:4,layout});document.getElementById('g').appendChild(el);
+   el.hass=hassOf(states('-1.25'),'en');const sr=el.shadowRoot,svg=sr.getElementById('svg'),body=sr.querySelector('.tesla-body'),scope=gen==='2'&&requested==='unit'?'unit':'site';
+   ok(name+' one exact true front and scope',sr.querySelectorAll('.tesla-body').length===1&&body.dataset.model==='powerwall_'+gen&&body.dataset.view==='front'&&body.dataset.scope===scope);
+   ok(name+' actual labelled scope',sr.querySelector('.scope').textContent.trim()===(scope==='unit'?'Individual battery':'Site total'));
+   for(const [p,u,soc,su,mode,pct] of [['-1.25','kW','63','%','charging','63%'],['250','W','63','%','discharging','63%'],['0','W','63','%','idle','63%'],['0.005','kW','0','%','discharging','0%'],['unknown','W','100','%','unavailable','100%'],['unavailable','W','unavailable','%','unavailable','—'],['1junk','W','101','%','unavailable','—'],['100','V','51','kWh','unavailable','—'],['-250','W','42.5','%','charging','43%']]){
+     const h=hassOf(states(p,u,soc,su),'en');el.hass=h;
+     ok(name+' strict mode '+p+' '+u,svg.classList.contains(mode)&&!h.calls.length,svg.getAttribute('class'));
+     ok(name+' strict SOC '+soc+' '+su,sr.querySelector('.soc').textContent===pct);
+     const cue=sr.querySelector(mode==='charging'?'.bolt':'.arrow'),wanted=['charging','discharging'].includes(mode)&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'blink':'none';
+     ok(name+' only actual directional motion '+p,getComputedStyle(cue).animationName===wanted,getComputedStyle(cue).animationName);
+     ok(name+' no estimated time or implicit energy',!sr.getElementById('stats').textContent.includes('Full in')&&!sr.getElementById('stats').textContent.includes('Empty in')&&!sr.getElementById('stats').textContent.includes('kWh'));
+   }
+   el.remove();
+ }
+ const cls=customElements.get('appliance-battery-card'),flatten=a=>a.flatMap(x=>x.schema?flatten(x.schema):[x]),fields=flatten(cls.getConfigForm().schema);
+ const opts=fields.find(f=>f.name==='model').selector.select.options;
+ for(const v of ['default','marstek_venus_e3','zendure_ac2400','zendure_sf800_plus','izypower_titan','tesla_powerwall_2','tesla_powerwall_3'])ok('Powerwall preserves selector '+v,opts.filter(o=>o.value===v).length===1);
+ const scopeOpts=fields.find(f=>f.name==='powerwall_scope').selector.select.options;
+ ok('Powerwall scope selectable',scopeOpts.some(o=>o.value==='site')&&scopeOpts.some(o=>o.value==='unit'));
+ const el=document.createElement('appliance-battery-card');document.getElementById('g').appendChild(el);
+ el.setConfig({...cfg,model:'tesla_powerwall_2',invert_power:false,animations:false});el.hass=hassOf(states('1','kW'),'en');
+ let sr=el.shadowRoot,svg=sr.getElementById('svg');
+ ok('Tesla explicit invert false honours charge-positive manual source',svg.classList.contains('charging'));
+ ok('Tesla explicit no animation when charging',getComputedStyle(sr.querySelector('.bolt')).animationName==='none'&&getComputedStyle(sr.querySelector('.tesla-meter')).animationName==='none');
+ const pair={model:'tesla_powerwall_2',entity_charge_power:'sensor.tw_ch',entity_discharge_power:'sensor.tw_di'};
+ const feed=(a,b)=>hassOf([mk('sensor.tw_ch',a,{unit_of_measurement:'W',device_class:'power'}),mk('sensor.tw_di',b,{unit_of_measurement:'W',device_class:'power'})],'en');
+ el.setConfig(pair);el.hass=feed('250','50');sr=el.shadowRoot;svg=sr.getElementById('svg');
+ ok('Tesla complete pair actual charging',svg.classList.contains('charging'));
+ el.hass=feed('250','unknown');ok('Tesla incomplete pair unavailable, never assumes missing discharge zero',svg.classList.contains('unavailable'));
+ el.hass=feed('0','0');ok('Tesla actual two zero readings idle',svg.classList.contains('idle'));
+ el.hass=feed('0','250');ok('Tesla complete pair actual discharging',svg.classList.contains('discharging'));
+ el.hass=feed('-1','0');ok('Tesla invalid directional sign unavailable',svg.classList.contains('unavailable'));
+ el.setConfig({model:'tesla_powerwall_2',device:'tw-dev'});let H=hassOf(states('-1'),'en');H.entities={[cfg.entity_soc]:{entity_id:cfg.entity_soc,device_id:'tw-dev',translation_key:'charge'},[cfg.entity_power]:{entity_id:cfg.entity_power,device_id:'tw-dev',translation_key:'battery_power'}};H.devices={'tw-dev':{id:'tw-dev'}};el.hass=H;
+ ok('Tesla no generic parent/child auto guess of scope',el.shadowRoot.getElementById('svg').classList.contains('unavailable')&&el.shadowRoot.querySelector('.soc').textContent==='—');
+ el.remove();
+
+}
+// SolarEdge physical battery scope: individual 400V Energy Bank and explicitly counted 48V aggregate stack.
+{
+ const models=['solaredge_home_battery_400v','solaredge_home_battery_48v'], form=JSON.stringify(customElements.get('appliance-battery-card').getConfigForm());ok('SolarEdge battery editor two physical model choices and explicit scope/module fields',models.every(m=>form.includes(m))&&form.includes('solaredge_scope')&&form.includes('solaredge_modules')&&form.includes('solaredge_second_tower_modules')&&form.includes('entity_battery_status'));
+ const c={entity_soc:'sensor.sebsoc',entity_power:'sensor.sebdc',entity_battery_status:'sensor.sebstatus',invert_power:true,language:'en',animations:false};
+ const cases=[['charge',55,-1000,'W','charging',true,'1000 W'],['B_STATUS_DISCHARGE',45,500,'W','discharging',true,'-500 W'],['idle',42,0,'W','idle',false,'0 W'],['standby',60,0,'W','se_standby',false,'0 W'],['off',35,0,'W','se_off',false,'0 W'],['init',40,0,'W','se_init',false,'0 W'],['preserve_charge',50,0,'W','se_preserve_charge',false,'0 W'],['power_saving',65,0,'W','se_power_saving',false,'0 W'],['fault',70,0,'W','se_fault',false,'0 W'],['charge',60,500,'W','unknown',false,'—'],['charge',75,-1000,'V','unknown',false,'—'],['unknown',33,600,'W','unknown',false,'-600 W'],['unavailable','unavailable','unavailable','W','offline',false,'—'],['constructor',110,'junk','W','unknown',false,'—']];
+ for(const model of models)for(const width of [420,190])for(const [n,n2] of (model===models[1]?[[1,0],[3,0],[2,2],[3,2],[3,1]]:[[1,0]])){const e=document.createElement('appliance-battery-card');e.style.width=width+'px';const stack=model===models[1];e.setConfig({...c,model,solaredge_scope:stack?'stack':'unit',solaredge_modules:n,solaredge_second_tower_modules:n2});document.getElementById('g').appendChild(e);let geometry;
+  for(const [status,soc,power,unit,mode,active,value] of cases){const h=hassOf([mk(c.entity_soc,soc,{unit_of_measurement:'%'}),mk(c.entity_power,power,{unit_of_measurement:unit}),mk(c.entity_battery_status,status)],'en');e.hass=h;const r=e.shadowRoot,svg=r.getElementById('svg'),g=r.querySelector('.se-battery-body'),b=g.getBBox(),frame=[g.getAttribute('transform'),b.x,b.y,b.width,b.height].join();geometry||=frame; const values=[...r.querySelectorAll('.stat .v')].map(v=>v.textContent);ok('SolarEdge battery '+model+' '+width+' '+n+'+'+n2+' '+status+' '+power,frame===geometry&&g.dataset.model===model&&g.dataset.scope===(stack?'stack':'unit')&&r.querySelectorAll('.se-battery-module').length===(stack?n+n2:0)&&r.querySelectorAll('.se-battery-tower').length===(stack?(n2?2:1):0)&&r.querySelectorAll('.se-battery-soc').length===1&&svg.classList.contains(mode)&&(!active||svg.classList.contains('charging')||svg.classList.contains('discharging'))&&values.includes(value)&&!values.some(v=>v.includes('kWh'))&&h.calls.length===0&&svg.getAnimations({subtree:true}).length===0,r.getElementById('stats').textContent+' '+svg.getAttribute('class'));}e.remove();}
+ const e=document.createElement('appliance-battery-card');e.setConfig({...c,model:models[0],solaredge_scope:'stack'});document.getElementById('g').appendChild(e);const h=hassOf([mk(c.entity_soc,55,{unit_of_measurement:'%'}),mk(c.entity_power,-600,W),mk(c.entity_battery_status,'charge')],'en');e.hass=h;ok('SolarEdge mismatched explicit scope shows no serial-unit data or motion',e.shadowRoot.getElementById('svg').classList.contains('unknown')&&[...e.shadowRoot.querySelectorAll('.stat .v')].every(v=>v.textContent==='—')&&!e.shadowRoot.querySelector('.stat[data-e]'));e.remove();
+ const tooTall=document.createElement('appliance-battery-card');tooTall.setConfig({...c,model:models[1],solaredge_scope:'stack',solaredge_modules:5});document.getElementById('g').appendChild(tooTall);tooTall.hass=h;ok('SolarEdge invalid five-high tower suppressed, no invented physical geometry or scope data',tooTall.shadowRoot.querySelector('.se-battery-body').dataset.layoutValid==='false'&&!tooTall.shadowRoot.querySelector('.se-battery-module')&&[...tooTall.shadowRoot.querySelectorAll('.stat .v')].every(v=>v.textContent==='—'));tooTall.remove();
+ const noSign=document.createElement('appliance-battery-card');const {invert_power,...cfg}=c;noSign.setConfig({...cfg,model:models[0],solaredge_scope:'unit'});document.getElementById('g').appendChild(noSign);noSign.hass=h;ok('SolarEdge missing explicit DC sign convention does not animate mapped power',noSign.shadowRoot.getElementById('svg').classList.contains('unknown'));noSign.remove();
+ const stale=document.createElement('appliance-battery-card');stale.setConfig({...c,model:models[0],solaredge_scope:'unit'});document.getElementById('g').appendChild(stale);stale.hass=h;stale.hass=hassOf([mk(c.entity_soc,55,{unit_of_measurement:'%'}),mk(c.entity_power,-600,{unit_of_measurement:'V'}),mk(c.entity_battery_status,'charge')],'en');ok('SolarEdge stale same-value invalid DC unit stops direction and clears displayed power',stale.shadowRoot.getElementById('svg').classList.contains('unknown')&&[...stale.shadowRoot.querySelectorAll('.stat .v')].some(v=>v.textContent==='—'));stale.remove();
+ const statusOnly=document.createElement('appliance-battery-card');statusOnly.setConfig({...c,model:models[0],solaredge_scope:'unit',entity_power:false});document.getElementById('g').appendChild(statusOnly);statusOnly.hass=h;ok('SolarEdge real status only charge state no invented wattage',statusOnly.shadowRoot.getElementById('svg').classList.contains('charging')&&!statusOnly.shadowRoot.getElementById('stats').textContent.includes('W'));statusOnly.remove();
+}
+// Consolidated battery card: complete selector union, no native actuator controls, every exact stack layout.
+{
+ const models=['anker_solix_x1_h3','anker_solix_c300x','anker_solix_c1000_gen2','anker_solix_c2000_gen2','anker_solix_f3000','tesla_powerwall_2','tesla_powerwall_3','solaredge_home_battery_400v','solaredge_home_battery_48v'];
+ const choices=JSON.stringify(customElements.get('appliance-battery-card').getConfigForm());
+ ok('category battery exact union preserves all nine verified and five legacy model keys',models.concat(['default','marstek_venus_e3','zendure_ac2400','zendure_sf800_plus','izypower_titan']).every(m=>choices.includes('"'+m+'"')));
+ const H=()=>hassOf([mk('sensor.soc',55,{unit_of_measurement:'%'}),mk('sensor.power',500,W),mk('switch.unwanted','on'),mk('sensor.status','charge')],'en');
+ for(const model of models){const e=document.createElement('appliance-battery-card');e.setConfig({model,entity_soc:'sensor.soc',entity_power:'sensor.power',invert_power:false,solaredge_scope:model.endsWith('400v')?'unit':'stack',tap_action:{action:'toggle',entity:'switch.unwanted'},hold_action:{action:'perform-action',perform_action:'switch.turn_off'},extra_controls:[{entity:'switch.unwanted'}],extra_tiles:[{entity:'switch.unwanted',dropdown:true}]});document.getElementById('g').appendChild(e);const h=H();e.hass=h;let sent=0;e.addEventListener('hass-action',()=>sent++);e.shadowRoot.getElementById('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));ok('category battery '+model+' no control service or custom action emitted',!h.calls.length&&!sent&&e._config.extra_controls.length===0&&e._config.extra_tiles.every(t=>!t.dropdown));e.remove();}
+ for(let a=1;a<=3;a++)for(let b=0;b<=3;b++)if(a+b<=5){const e=document.createElement('appliance-battery-card');e.setConfig({model:'solaredge_home_battery_48v',solaredge_scope:'stack',solaredge_modules:a,solaredge_second_tower_modules:b,entity_soc:'sensor.soc',entity_power:'sensor.power',invert_power:false});document.getElementById('g').appendChild(e);e.hass=H();const r=e.shadowRoot;ok('category battery 48V physical layout '+a+' + '+b,r.querySelectorAll('.se-battery-module').length===a+b&&r.querySelectorAll('.se-battery-tower').length===(b?2:1)&&r.querySelector('.se-battery-body').dataset.layoutValid==='true');e.remove();}
+}
+
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

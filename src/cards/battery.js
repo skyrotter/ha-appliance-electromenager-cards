@@ -30,7 +30,29 @@ const PPS = Object.freeze({
   anker_solix_c2000_gen2: { id:'A1783', model:'C2000 Gen 2', w:252,h:137, sockets:4, shell:'#84888b', type:'shoulders', car:true },
   anker_solix_f3000: { id:'A1782', model:'F3000', w:262,h:153, sockets:4, shell:'#9a9994', type:'wheel', car:true },
 });
-const MODELS = ['default', 'marstek_venus_e3', 'zendure_ac2400', 'zendure_sf800_plus', 'izypower_titan', ...Object.keys(PPS)];
+// Exact SolarEdge physical battery families. 400V was marketed as Energy Bank and then Home Battery.
+const SE_BATTERY=Object.freeze({
+  solaredge_home_battery_400v:{name:'SolarEdge Home Battery 400V / Energy Bank',scope:'unit',width:790,height:1179},
+  solaredge_home_battery_48v:{name:'SolarEdge Home Battery 48V',scope:'stack',width:540,height:500},
+});
+const MODELS = ['default','marstek_venus_e3','zendure_ac2400','zendure_sf800_plus','izypower_titan','anker_solix_x1_h3','tesla_powerwall_2','tesla_powerwall_3',...Object.keys(PPS),...Object.keys(SE_BATTERY)];
+// Official UK OEM elevations and local Home Assistant Powerwall integration.
+const TESLA=Object.freeze({tesla_powerwall_2:[2,755,1150],tesla_powerwall_3:[3,609,1105]});
+const teslaModel=c=>Object.hasOwn(TESLA,c?.model)?TESLA[c.model]:null;
+const teslaScope=c=>c.model==='tesla_powerwall_2'&&c.powerwall_scope==='unit'?'unit':'site';
+const teslaRead=(states,id,units,range)=>{
+  const s=states?.[id],v=String(s?.state??'').trim(),n=/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(v)?Number(v):NaN;
+  const u=String(s?.attributes?.unit_of_measurement??'').trim();
+  if(!Number.isFinite(n)||!Object.hasOwn(units,u))return null;
+  const x=n*units[u];return Number.isFinite(x)&&(!range||x>=range[0]&&x<=range[1])?x:null;
+};
+const teslaPower=(states,c)=>{
+  const w=id=>teslaRead(states,id,{W:1,kW:1000,MW:1000000});
+  if(c.entity_power){const p=w(c.entity_power);return p===null?null:p*(c.invert_power===false?1:-1);}
+  // A single directional reading cannot establish net power. Both must report.
+  const a=w(c.entity_charge_power),b=w(c.entity_discharge_power);
+  return a===null||b===null||a<0||b<0?null:(a-b)*(c.invert_power===true?-1:1);
+};
 /* IZYPOWER Titan (#1031) : intégration communautaire « izypower titan », entités nommées « TITAN - … » (boîtier) et « LINK - … » (modules
    d'extension). Sans entité choisie dans l'éditeur, on les retrouve par leur nom (entity_id ou nom affiché). */
 const IZY = { soc: /titan.*pile average/, discharge: /titan.*discharging power/, temp: /titan.*inverter temperature/,
@@ -39,6 +61,25 @@ const IZY = { soc: /titan.*pile average/, discharge: /titan.*discharging power/,
 const BACKUP_COLOR = '#ffb02e';
 const safeColor = (v) => { const k = String(v ?? '').trim(); return /^([a-z]{3,20}|#[0-9a-f]{3,8}|(rgb|hsl)a?\([\d\s.,%/-]+\))$/i.test(k) ? k : ''; };
 
+// X1 telemetry is deliberately stricter than legacy generic designs: only finite measured values,
+// known units and two complete directional sensors, or an explicitly chosen signed convention.
+function x1Value(states, id, units) {
+  const e = id && states[id], raw = String(e?.state ?? '').trim(), unit = e?.attributes?.unit_of_measurement;
+  if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw) || !Object.hasOwn(units, unit)) return null;
+  const n = Number(raw) * units[unit]; return Number.isFinite(n) ? n : null;
+}
+function x1Power(states, c, raw) {
+  const watts = { W: 1, kW: 1000, MW: 1000000 }, get = id => x1Value(states, id, watts);
+  let p = null;
+  if (c.entity_power) {
+    if (typeof raw.invert_power !== 'boolean') return null;
+    p = get(c.entity_power);
+  } else if (c.entity_charge_power && c.entity_discharge_power && c.entity_charge_power !== c.entity_discharge_power) {
+    const ch = get(c.entity_charge_power), di = get(c.entity_discharge_power);
+    if (ch !== null && di !== null && ch >= 0 && di >= 0 && !(ch > 0 && di > 0)) p = ch - di;
+  }
+  return p === null ? null : (c.invert_power ? -p : p);
+}
 // Portable telemetry accepts only finite measurements with exact units and unambiguous explicit direction.
 function ppsValue(states, id, units) {
   const e = id && states[id], raw = String(e?.state ?? '').trim(), unit = e?.attributes?.unit_of_measurement;
@@ -85,9 +126,42 @@ function ppsTelemetry(states, c, raw) {
   const input=nonneg(c.entity_input_power), output=nonneg(c.entity_output_power);
   return {soc,power,mode,input,output};
 }
+// Core and community exact enum values, no inferred mode from site power or battery capacity.
+const SE_BATTERY_STATUS=Object.freeze({off:'se_off',standby:'se_standby',init:'se_init',charge:'charging',discharge:'discharging',fault:'se_fault',preserve_charge:'se_preserve_charge',idle:'idle',power_saving:'se_power_saving'});
+function seBatteryValue(states,id,units){
+  const e=id&&states[id],raw=String(e?.state??'').trim(),unit=e?.attributes?.unit_of_measurement;
+  if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw)||!Object.hasOwn(units,unit))return null;
+  const n=Number(raw)*units[unit];return Number.isFinite(n)?n:null;
+}
+function seBatteryLayout(c){
+  const first=c.solaredge_modules==null?1:Number(c.solaredge_modules),second=c.solaredge_second_tower_modules==null?0:Number(c.solaredge_second_tower_modules);
+  const valid=Number.isInteger(first)&&first>=1&&first<=3&&Number.isInteger(second)&&second>=0&&second<=3&&first+second<=5;
+  return {valid,counts:valid?(second?[first,second]:[first]):[]};
+}
+function seBatteryTelemetry(states,raw,model){
+  const scope=SE_BATTERY[model].scope, valid=raw.solaredge_scope===scope;
+  if(!valid)return {soc:null,power:null,mode:'unknown',active:false,scope:'required'};
+  if(scope==='stack'&&!seBatteryLayout(raw).valid)return {soc:null,power:null,mode:'unknown',active:false,scope:'layout'};
+  const mapped=[raw.entity_soc,raw.entity_power,raw.entity_battery_status].filter(Boolean),offline=mapped.length>0&&mapped.every(id=>states[id]?.state==='unavailable');
+  let soc=seBatteryValue(states,raw.entity_soc,{'%':1});if(soc!==null&&(soc<0||soc>100))soc=null;
+  let power=typeof raw.invert_power==='boolean'&&raw.entity_power!==raw.entity_soc&&raw.entity_power!==raw.entity_battery_status?seBatteryValue(states,raw.entity_power,{W:1,kW:1000,MW:1000000}):null;
+  if(power!==null&&raw.invert_power)power=-power;
+  const reported=String(raw.entity_battery_status&&states[raw.entity_battery_status]?.state||'').trim().toLowerCase().replace(/^b_status_/,'');
+  const state=Object.hasOwn(SE_BATTERY_STATUS,reported)?SE_BATTERY_STATUS[reported]:null;
+  const measured=power===null?null:power===0?'idle':power>0?'charging':'discharging';
+  let mode=offline?'offline':state||(!raw.entity_battery_status&&measured)||'unknown',active=false;
+  if(!offline&&['charging','discharging'].includes(mode)){
+    if(raw.entity_power&&(measured!==mode)){mode='unknown';power=null;}else active=true;
+  }
+  // If an explicitly mapped status is absent or non-operating, never defy it with stale motion.
+  return {soc,power,mode,active,scope};
+}
+const nativeBattery = c => teslaModel(c) || c?.model === 'anker_solix_x1_h3' || Object.hasOwn(PPS,c?.model) || Object.hasOwn(SE_BATTERY,c?.model);
 class ApplianceBatteryCard extends HTMLElement {
   // option `device` (see core/device.js)
-  static get deviceRules() {
+  static deviceRules(cfg) {
+    // Explicit site/unit mappings avoid generic child/parent aggregation of Powerwall sensors.
+    if(teslaModel(cfg)||cfg?.model==='anker_solix_x1_h3'||Object.hasOwn(SE_BATTERY,cfg?.model))return null;
     return {
       _: 'temperature', entity_soc: 'sensor@battery:state_of_charge|battery_soc|electric_level|soc|charge|storage_state_of_charge|aggregated_soc|percentage_charged;$battery',
       entity_power: 'sensor@power:battery_power|battery_power_signed|bat_in_out|power_battery|battery_instant_power',
@@ -115,19 +189,24 @@ class ApplianceBatteryCard extends HTMLElement {
         // modèle photo (Marstek Venus E 3.0) et nombre d'unités côte à côte (plusieurs batteries sous un seul capteur de charge)
         { type: 'grid', name: '', schema: [
           { name: 'model', selector: { select: { mode: 'dropdown', options: MODELS.map((value) => ({ value, label: window.applianceEditorLabel('battery_model_' + value) })) } } },
+          { name:'x1_modules',selector:{number:{min:1,max:6,step:1,mode:'box'}} },
+          { name:'solaredge_scope',selector:{select:{mode:'dropdown',options:['unit','stack'].map(value=>({value,label:window.applianceEditorLabel('solaredge_scope_'+value)}))}} },
+          { name:'solaredge_modules',selector:{number:{min:1,max:3,step:1,mode:'box'}} },
+          { name:'solaredge_second_tower_modules',selector:{number:{min:0,max:3,step:1,mode:'box'}} },
           { name: 'count', selector: { number: { min: 1, max: 4, step: 1, mode: 'box' } } },
+          {name:'powerwall_scope',selector:{select:{mode:'dropdown',options:['site','unit'].map(value=>({value,label:window.applianceEditorLabel('powerwall_scope_'+value)}))}}},
         ] },
         { name: 'entity_soc', selector: { entity: { domain: 'sensor', device_class: 'battery' } } },
         // modules d'extension (IZYPOWER Titan : capteurs « LINK - SOC ») et entrées solaires (somme affichée dans une tuile)
         { name: 'entity_links', selector: { entity: { domain: 'sensor', multiple: true } } },
         { name: 'entity_pv', selector: { entity: { domain: 'sensor', device_class: 'power', multiple: true } } },
+        { name:'entity_battery_status',selector:{entity:{domain:'sensor'}} },
+        { name:'entity_input_power',selector:{entity:{domain:'sensor',device_class:'power'}} },
+        { name:'entity_output_power',selector:{entity:{domain:'sensor',device_class:'power'}} },
         { name: 'entity_power', selector: { entity: { domain: 'sensor', device_class: 'power' } } },
         { name: 'invert_power', selector: { boolean: {} } },
         { name: 'entity_charge_power', selector: { entity: { domain: 'sensor', device_class: 'power' } } },
         { name: 'entity_discharge_power', selector: { entity: { domain: 'sensor', device_class: 'power' } } },
-        { name: 'entity_battery_status', selector: { entity: { domain: 'sensor' } } },
-        { name: 'entity_input_power', selector: { entity: { domain: 'sensor', device_class: 'power' } } },
-        { name: 'entity_output_power', selector: { entity: { domain: 'sensor', device_class: 'power' } } },
         { name: 'entity_energy', selector: { entity: { domain: 'sensor', device_class: 'energy' } } },
         { name: 'entity_temperature', selector: { entity: { domain: 'sensor', device_class: 'temperature' } } },
         // sortie de secours (off-grid) : puissance en W, tuile « Secours » et prise allumée sur la photo Marstek
@@ -167,17 +246,19 @@ class ApplianceBatteryCard extends HTMLElement {
         window.applianceLanguageField(I18N_BAT),
       ],
       computeHelper: (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help') : undefined),
-      computeLabel: (s) => window.applianceEditorLabel(s.name === 'model' ? 'battery_model' : s.name === 'count' ? 'battery_count' : s.name === 'entity_backup' ? 'battery_entity_backup' : s.name === 'entity_mode' ? 'battery_entity_mode' : s.name === 'show_mode' ? 'battery_show_mode' : s.name === 'show_backup' ? 'battery_show_backup' : s.name === 'flip' ? 'battery_flip' : ['entity_links', 'entity_pv', 'show_pv'].includes(s.name) ? 'battery_' + s.name : s.name),
+      computeLabel: (s) => window.applianceEditorLabel(s.name === 'model' ? 'battery_model' : s.name === 'count' ? 'battery_count' : s.name === 'x1_modules' ? 'battery_x1_modules' : s.name === 'entity_backup' ? 'battery_entity_backup' : s.name === 'entity_mode' ? 'battery_entity_mode' : s.name === 'show_mode' ? 'battery_show_mode' : s.name === 'show_backup' ? 'battery_show_backup' : s.name === 'flip' ? 'battery_flip' : ['entity_links', 'entity_pv', 'show_pv'].includes(s.name) ? 'battery_' + s.name : s.name),
     };
   }
 
   setConfig(config) {
+    if (nativeBattery(config)) config={...config,tap_action:null,hold_action:null,extra_controls:[],extra_tiles:Array.isArray(config.extra_tiles)?config.extra_tiles.map(t=>t&&typeof t==='object'?{...t,dropdown:false}:t):config.extra_tiles};
     if (window.applianceSize) window.applianceSize(this, config);
     // Convention : puissance > 0 = charge (inverser avec invert_power si ton capteur est l'inverse)
     this._raw = config || {}; this._izy = null;
     this._config = { show_power: true, show_energy: true, show_temperature: true, show_backup: true, show_time: true, show_calibration: true,
-      capacity_kwh: 10, max_power: 5000, low_threshold: 15, invert_power: false, status_position: 'auto', layout: 'default', model: 'default', count: 1, ...config };
-    if (Object.hasOwn(PPS,this._config.model) && config.capacity_kwh == null) this._config.capacity_kwh = null;
+      ...(teslaModel(config)?{show_temperature:false,show_backup:false,show_time:false,show_energy:false}:{}),
+      capacity_kwh: 10, max_power: 5000, low_threshold: 15, invert_power: teslaModel(config)?undefined:false, status_position: 'auto', layout: 'default', model: 'default', count: 1, ...config };
+    if(nativeBattery(this._config)&&config.capacity_kwh==null)this._config.capacity_kwh=null;
     this._built = false; this._build();
   }
   set hass(h) {
@@ -292,6 +373,50 @@ class ApplianceBatteryCard extends HTMLElement {
       ${Array.from({ length: n }, (_, i) => link(i)).join('')}`;
   }
 
+  // The body is a single true front. Data is outside the housing; no hardware lamp is inferred.
+  _teslaScene(){
+    const [generation,w,h]=teslaModel(this._config),height=137,width=height*w/h,x=110-width/2,y=6,scope=teslaScope(this._config);
+    return `<defs><linearGradient id="tw-glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fafafa"/><stop offset=".45" stop-color="#e1e4e5"/><stop offset="1" stop-color="#b7bfc3"/></linearGradient><linearGradient id="tw-paint" x1="0" y1="0" x2="1" y2=".5"><stop stop-color="#fdfdfd"/><stop offset=".6" stop-color="#e9ebed"/><stop offset="1" stop-color="#cfd3d6"/></linearGradient></defs>
+      <g class="tesla-body" data-model="powerwall_${generation}" data-view="front" data-scope="${scope}" role="img" aria-label="Tesla Powerwall ${generation}">
+      <ellipse cx="110" cy="${y+height+4}" rx="${width*.49}" ry="3" fill="#111" opacity=".12"/>
+      <rect x="${x}" y="${y}" width="${width}" height="${height}" rx="${generation===3?1.8:.7}" fill="url(#tw-${generation===3?'glass':'paint'})" stroke="#a4aaae" stroke-width=".7"/>
+      <path d="M${x+1.4} ${y+1.5}H${x+width-1.4}V${y+height-1.4}" stroke="#fff" stroke-opacity=".8" stroke-width=".6" fill="none"/>
+      ${generation===2?`<text x="110" y="${y+height*.25}" text-anchor="middle" fill="#8c9599" font-size="6.1" font-weight="700" letter-spacing="2.3">TESLA</text>`:`<path transform="translate(110 ${y+height*.18})" d="M-9-5Q0-10 9-5L7-2Q4-4 2-3L0 10-2-3Q-4-4-7-2Z" fill="#f8f9fa" stroke="#9fa6a9" stroke-width=".35"/>`}
+      </g>
+      <g class="tesla-overlay" aria-hidden="true">
+        <text class="soc" x="237" y="61"></text>
+        <rect class="tesla-meter-bg" x="193" y="72" width="88" height="7" rx="3.5"/>
+        <rect class="tesla-meter" x="193" y="72" width="0" height="7" rx="3.5"/>
+        <path class="bolt" d="M240 88l-13 17h9l-5 13 16-19h-10z"/>
+        <path class="arrow" d="M237 119l-12-13h7V92h10v14h7z"/>
+        <text class="state" id="state" x="237" y="134"></text>
+      </g>`;
+  }
+
+  // A5103 670×450 cabinet with A5220 670×360 modules, graphite grey,
+  // maximum three batteries under each vertical stack per OEM installation dimensions.
+  _x1Scene() {
+    const n = Math.min(6, Math.max(1, Math.round(Number(this._config.x1_modules)) || 1)), left = Math.min(n,3), right = Math.max(0,n-3);
+    const width = 670, topH = 450, bodyH = 360, foot = 24, gap = 166;
+    const h = topH + left * bodyH + foot, totalW = width + (right ? gap + width : 0);
+    const scale = Math.min(153/h, 275/totalW), x = (320-totalW*scale)/2, y=1+(153-h*scale)/2;
+    const body = y => `<rect class="x1-module" x="0" y="${y}" width="670" height="359" rx="5" fill="url(#x1-metal)" stroke="#666a6d" stroke-width="2"/><path d="M8 ${y+5}H662" stroke="#a6a8aa" stroke-opacity=".25" stroke-width="2"/>`;
+    const feet = y => `<path d="M0 ${y}H50V${y+24}H0Z M620 ${y}H670V${y+24}H620Z" fill="#45474a"/>`;
+    return `<defs><linearGradient id="x1-metal" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#929497"/><stop offset=".18" stop-color="#777a7e"/><stop offset="1" stop-color="#53565a"/></linearGradient><linearGradient id="x1-trim"><stop stop-color="#d0d1d2"/><stop offset=".56" stop-color="#a2a4a6"/><stop offset="1" stop-color="#777a7e"/></linearGradient></defs>
+      <g class="x1-portrait" transform="translate(${x.toFixed(3)} ${y.toFixed(3)}) scale(${scale.toFixed(5)})">
+        <rect x="0" y="0" width="670" height="449" rx="6" fill="url(#x1-metal)" stroke="#666a6d" stroke-width="2.5"/>
+        <rect x="15" y="15" width="640" height="89" rx="2" fill="#0b0c0d"/>
+        <path d="M15 105H655L650 153H20Z" fill="url(#x1-trim)"/>
+        <text class="soc" x="335" y="74" style="font-size:50px; font-weight:600; font-family:system-ui,sans-serif;"></text>
+        <text x="335" y="234" text-anchor="middle" fill="#f0f0f0" font-size="37" font-weight="600">ANKER</text>
+        <text x="335" y="263" text-anchor="middle" fill="#dadbdd" font-size="18" letter-spacing="8">SOLIX</text>
+        ${Array.from({length:left},(_,i)=>body(topH+i*bodyH)).join('')}${feet(topH+left*bodyH)}
+        ${right ? `<g transform="translate(${width+gap} ${topH+(left-right)*bodyH})">${Array.from({length:right},(_,i)=>body(i*bodyH)).join('')}${feet(right*bodyH)}</g>` : ''}
+      </g>
+      <g class="x1-flow" transform="translate(${Math.max(15,x-13).toFixed(2)} 80)"><path class="bolt" d="M1 -13L-6 1H-1L-4 14L7 -2H2Z"/><path class="arrow" d="M-8 0L1 -9V-3H10V3H1V9Z"/></g>
+      <text class="state" id="state" x="160" y="168"></text>`;
+  }
+
   _ppsScene() {
     const m=PPS[this._config.model], w=m.w, h=m.h, cx=w/2, x=(320-w)/2,y=(153-h)/2;
     const tower=m.type==='tower', wheel=m.type==='wheel', faceX=tower?6:wheel?30:20, faceY=10, faceW=w-faceX-(wheel?14:faceX), faceH=h-(wheel?28:17);
@@ -342,9 +467,39 @@ class ApplianceBatteryCard extends HTMLElement {
     r.getElementById('stats').innerHTML=it.map(([l,v,id])=>`<div class="stat"${window.applianceTileAttrs(id)}><div class="v">${esc(v)}</div><div class="l">${esc(l)}</div></div>`).join('');
     window.applianceLinkTiles(r.getElementById('stats'),this);
   }
+  _seBatteryScene(){
+    const m=SE_BATTERY[this._config.model],stack=m.scope==='stack',layout=stack?seBatteryLayout(this._config):{valid:true,counts:[1]},counts=layout.counts;
+    const cover=stack?120:0,feet=stack?50:0,w=m.width,gap=100,h=stack?Math.max(1,...counts)*m.height+cover+feet:m.height,totalW=stack?Math.max(1,counts.length)*w+Math.max(0,counts.length-1)*gap:w,scale=Math.min(151/h,172/totalW),x=112-totalW*scale/2,y=1+(151-h*scale)/2;
+    const logo=(cx,cy,k=1)=>`<g transform="translate(${cx} ${cy}) scale(${k})"><text font-size="35" font-family="system-ui,sans-serif" font-weight="700" text-anchor="middle" fill="#33383a">solar<tspan fill="#ca172e">edge</tspan></text></g>`;
+    const tower=(n,i)=>`<g class="se-battery-tower" transform="translate(${i*(w+gap)} ${h-(cover+n*m.height+feet)})"><rect x="0" y="0" width="${w}" height="${cover}" rx="2" fill="url(#se-battery-shell)" stroke="#babdbb" stroke-width="2"/>${logo(w/2,70,.55)}
+        ${Array.from({length:n},(_,i)=>{const top=cover+i*m.height;return `<g class="se-battery-module"><rect x="0" y="${top}" width="${w}" height="${m.height}" rx="2" fill="url(#se-battery-shell)" stroke="#a9aeac" stroke-width="2"/><path d="M20 ${top+2}v${m.height-4}M${w-20} ${top+2}v${m.height-4}" stroke="#f9faf8" stroke-width="2"/><rect x="${w/2-15}" y="${top+49}" width="30" height="106" rx="15" fill="#202427" stroke="#414546" stroke-width="2"/><circle cx="${w/2}" cy="${top+134}" r="6" fill="none" stroke="#6f7476" stroke-width="2"/></g>`}).join('')}
+        <rect x="0" y="${cover+n*m.height}" width="${w}" height="20" fill="#c8cbc8"/><g fill="#4a5050">${[36,w-58].map(xx=>`<rect x="${xx}" y="${cover+n*m.height+20}" width="22" height="24" rx="2"/><rect x="${xx-7}" y="${cover+n*m.height+43}" width="36" height="7" rx="2"/>`).join('')}</g></g>`;
+    return `<defs><linearGradient id="se-battery-shell" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#cccecd"/><stop offset=".08" stop-color="#f1f2f0"/><stop offset=".88" stop-color="#edeeed"/><stop offset="1" stop-color="#c7cac9"/></linearGradient></defs>
+      <g class="se-battery-body" data-model="${this._config.model}" data-scope="${m.scope}" data-layout-valid="${layout.valid}" transform="translate(${x.toFixed(3)} ${y.toFixed(3)}) scale(${scale.toFixed(5)})">
+      ${stack?counts.map(tower).join(''):
+        `<rect x="0" y="0" width="${w}" height="${h}" rx="50" fill="url(#se-battery-shell)" stroke="#b0b5b3" stroke-width="3"/><path d="M44 34L77 16H${w-77}L${w-36} 43V${h-45}L${w-77} ${h-18}H77L44 ${h-42}Z" fill="#eef0ee" stroke="#e4e7e5" stroke-width="2"/>${logo(w/2,h*.22,1.05)}`}
+      </g>
+      <g class="se-battery-symbol" transform="translate(236 50)"><rect x="-31" y="-10" width="60" height="25" rx="4" fill="none" stroke="#86939b" stroke-width="1.8"/><rect x="30" y="-3" width="4" height="11" rx="1" fill="#86939b"/><rect class="se-battery-fill" x="-28" y="-7" width="0" height="19" rx="2" fill="#398db1"/></g>
+      <text class="se-battery-soc" x="236" y="90" text-anchor="middle" font-size="19" font-weight="700" fill="var(--primary-text-color,#44505c)"></text>
+      <g transform="translate(236 113)"><path class="bolt se-battery-direction" d="M2 -10L-6 2H-1L-4 12L7 -1H2Z"/><path class="arrow se-battery-direction" d="M-9 -4H2V-8L10 0 2 8V4H-9Z"/></g>
+      <text class="state" id="state" x="236" y="146"></text>`;
+  }
+  _seBatteryUpdate(c,r){
+    const raw=this._dvIn||this._raw||{},t=seBatteryTelemetry(this._hass.states,raw,c.model),svg=r.getElementById('svg');
+    svg.classList.remove('charging','discharging','idle','unknown','offline','se_off','se_standby','se_init','se_fault','se_preserve_charge','se_power_saving');svg.classList.add(t.active?t.mode:(!['charging','discharging'].includes(t.mode)?t.mode:'unknown'));
+    svg.classList.toggle('se-battery-offline',t.mode==='offline');
+    r.querySelector('.se-battery-soc').textContent=t.soc===null?'—':`${Math.round(t.soc)}%`;r.querySelector('.se-battery-fill').setAttribute('width',t.soc===null?0:54*t.soc/100);
+    r.querySelector('.se-scope').textContent=this._t('se_scope_'+t.scope);
+    const name=this._t(t.mode).toUpperCase();r.getElementById('state').textContent=name;r.getElementById('statusline').textContent=name;
+    r.getElementById('card').classList.toggle('low',t.soc!==null&&t.soc<=c.low_threshold);
+    const val= (v,u)=>v===null?'—':`${Math.round(v)} ${u}`,it=[];
+    if(c.show_soc!==false)it.push([this._l('soc'),val(t.soc,'%'),!['unit','stack'].includes(t.scope)?null:raw.entity_soc]);
+    if(c.show_power!==false&&raw.entity_power)it.push([this._l('power'),val(t.power,'W'),!['unit','stack'].includes(t.scope)?null:raw.entity_power]);
+    r.getElementById('stats').innerHTML=it.map(([l,v,id])=>`<div class="stat"${window.applianceTileAttrs(id)}><div class="v">${esc(v)}</div><div class="l">${esc(l)}</div></div>`).join('');window.applianceLinkTiles(r.getElementById('stats'),this);
+  }
   _build() {
     if (!this.shadowRoot) this.attachShadow({ mode: 'open' });
-    const pps=Object.hasOwn(PPS,this._config.model), izy = this._config.model === 'izypower_titan', zendure = ['zendure_ac2400', 'zendure_sf800_plus'].includes(this._config.model), photo = this._config.model === 'marstek_venus_e3' || zendure || izy || pps;
+    const tesla=teslaModel(this._config), x1=this._config.model==='anker_solix_x1_h3', pps=Object.hasOwn(PPS,this._config.model), se=Object.hasOwn(SE_BATTERY,this._config.model), izy = this._config.model === 'izypower_titan', zendure = ['zendure_ac2400', 'zendure_sf800_plus'].includes(this._config.model), photo = this._config.model === 'marstek_venus_e3' || zendure || izy || tesla || x1 || pps || se;
     // 3 modules façon photo : corps blanc nervuré, couvercle noir, étiquette, câbles orange
     const X = [24, 112, 200], TOP = 40, LID = 22, BODY = 98, W = 80, D = 14;
     const mod = (x0, i) => {
@@ -409,13 +564,6 @@ class ApplianceBatteryCard extends HTMLElement {
       .charging .mk-bar { stroke-dasharray:9 4; animation:dash var(--fs,1s) linear infinite reverse; }
       .discharging .mk-bar { stroke-dasharray:9 4; animation:dash var(--fs,1s) linear infinite; }
       .photo-card svg { transform:none; }
-      .pps .status-line { display:block; } .pps #state { display:none; }
-      .pps .badge { animation:none; } .pps-offline .pps-portrait { opacity:.62; }
-      .pps-input path, .pps-output path { opacity:0; }
-      .pps-in .pps-input path { opacity:1; fill:#ffb300; animation:blink 1.2s infinite; }
-      .pps-out .pps-output path { opacity:1; fill:#00acc1; animation:blink 1.2s infinite; }
-      @media(prefers-reduced-motion:reduce) { .pps *, .pps *::before, .pps *::after { animation:none !important; transition:none !important; } }
-      .pps.noanim * { animation:none !important; transition:none !important; }
       .photo-card .soc { fill:#fff; opacity:.92; } .photo-card .state { fill:#9fb0c0; }
       .zendure .soc { fill:#27303a; opacity:.92; } .zendure .state { fill:#4a5561; }
       .iz-fill { fill:var(--lc,#43a047); filter:drop-shadow(0 0 3px var(--lc,#43a047)); transition:y 1.2s ease, height 1.2s ease, fill .8s; }
@@ -428,16 +576,59 @@ class ApplianceBatteryCard extends HTMLElement {
       .charging .zd-seg.last { animation:blink 1s infinite; } .zd-ol { fill:none; stroke:var(--lc,#43a047); stroke-width:1.1; transition:stroke .8s; } .zd-tip { fill:var(--lc,#43a047); }
       .bolt { fill:#ffb300; opacity:0; } .charging .bolt { opacity:1; animation:blink 1.2s infinite; }
       .arrow { fill:#00acc1; opacity:0; } .discharging .arrow { opacity:1; animation:blink 1.2s infinite; }
+      .x1 .status-line { display:block; } .x1 #state { display:none; }
+      .x1 .badge { animation:none; } .x1-unknown .x1-portrait { opacity:.75; }
+      @media(prefers-reduced-motion:reduce) { .x1 *, .x1 *::before, .x1 *::after { animation:none !important; transition:none !important; } }
+      .x1.noanim * { animation:none !important; transition:none !important; }
+      .pps .status-line { display:block; } .pps #state { display:none; }
+      .pps .badge { animation:none; } .pps-offline .pps-portrait { opacity:.62; }
+      .pps-input path, .pps-output path { opacity:0; }
+      .pps-in .pps-input path { opacity:1; fill:#ffb300; animation:blink 1.2s infinite; }
+      .pps-out .pps-output path { opacity:1; fill:#00acc1; animation:blink 1.2s infinite; }
+      @media(prefers-reduced-motion:reduce) { .pps *, .pps *::before, .pps *::after { animation:none !important; transition:none !important; } }
+      .pps.noanim * { animation:none !important; transition:none !important; }
+      .se-battery-card .status-line{display:block}.se-battery-card #state{display:none}
+      .se-battery-card .se-scope{display:block;font-size:.74em;line-height:1.25;font-weight:400;color:var(--secondary-text-color);margin-top:2px}
+      .se-battery-card .badge{animation:none}.se-battery-offline .se-battery-body{opacity:.55}
+      .se-battery-card.noanim *{animation:none!important;transition:none!important}
+      @media(prefers-reduced-motion:reduce){.se-battery-card *,.se-battery-card *::before,.se-battery-card *::after{animation:none!important;transition:none!important}}
+      .tesla .soc,.tesla .state {fill:var(--primary-text-color,#29323b);opacity:1;}
+      .tesla .soc{font-size:24px}.tesla .state{font-size:8px;letter-spacing:0}
+      .tesla-meter-bg{fill:var(--secondary-text-color,#8d969c);opacity:.18}
+      .tesla-meter{fill:var(--lc,#43a047);transition:width .6s,fill .4s}
+      .charging .tesla-meter{animation:blink 1.8s ease-in-out infinite}
+      .tesla .scope {font-size:.75em;line-height:1.25;color:var(--secondary-text-color);margin:0 4px 3px;}
+      .tesla.layout-split .scope {grid-column:2;grid-row:2;margin:0}
+      .tesla.layout-split .status-line {grid-row:3}
+      .tesla.layout-split .stats {grid-row:4}
+      .tesla.layout-split svg {grid-row:1 / 5}
+      .tesla .badge {animation:none}
+      @media(prefers-reduced-motion:reduce){.tesla *, .tesla *::before,.tesla *::after{animation:none!important;transition:none!important}}
+      .tesla.no-motion * {animation:none!important;transition:none!important}
       .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(78px,1fr)); gap:8px; margin-top:6px; }
       .stat { text-align:center; display:flex; flex-direction:column; background:var(--ac-tile-bg, rgba(127,127,127,.09)); border-radius:10px; padding:6px 4px; }
       :host([tile-order="name"]) .stat { flex-direction:column-reverse; }
       .stat .v { font-weight:700; font-size:1.05em; } .stat .l { font-size:.7em; opacity:.65; text-transform:uppercase; letter-spacing:.04em; }
       @keyframes dash { to { stroke-dashoffset:-11; } } @keyframes blink { 50% { opacity:.35; } }
       @keyframes wave { from { transform:translate(-12px, var(--wy,0px)); } to { transform:translate(8px, var(--wy,0px)); } }
+      /* Named native fronts must remain legible at two-column dashboard widths.
+         Keep split typography/layout at wider sizes; stack only narrow native children. */
+      @container (max-width:220px) {
+        :is(.x1,.pps,.tesla,.se-battery-card).layout-split .title {grid-column:1 / -1;grid-row:1;font-size:.95em;justify-content:space-between;}
+        :is(.x1,.pps,.tesla,.se-battery-card).layout-split .scope {grid-column:1 / -1;grid-row:2;}
+        :is(.x1,.pps,.tesla,.se-battery-card).layout-split svg {grid-column:1 / -1;grid-row:3;width:100%;max-width:100%;transform:none;align-self:start;}
+        :is(.x1,.pps,.tesla,.se-battery-card).layout-split .status-line {grid-column:1 / -1;grid-row:4;text-align:center;}
+        :is(.x1,.pps,.tesla,.se-battery-card).layout-split .stats {grid-column:1 / -1;grid-row:5;grid-template-columns:repeat(2,minmax(0,1fr));}
+        :is(.x1,.pps,.tesla,.se-battery-card).layout-split .stat {text-align:center;}
+      }
+      @container (max-width:150px) {
+        :is(.x1,.pps,.tesla,.se-battery-card).layout-split .stats {grid-template-columns:minmax(0,1fr);}
+      }
     </style>
-    <ha-card id="card" class="${photo ? 'photo-card ' : ''}${zendure ? 'zendure ' : ''}${izy ? 'izy ' : ''}${pps ? 'pps ' : ''}${pps && this._config.animations === false ? 'noanim ' : ''}sp-${['inside', 'below'].includes(this._config.status_position) ? this._config.status_position : 'auto'}${this._config.layout === 'split' ? ' layout-split' : ''}">
-      <div class="title"><span>${esc(this._config.name || this._t('name'))}</span><span class="badge">${this._t('low')}</span></div>
-      <svg viewBox="0 -6 320 176" id="svg">${pps ? this._ppsScene() : izy ? this._izyScene() : zendure ? this._zendureScene() : photo ? this._photoScene() : `
+    <ha-card id="card" class="${photo ? 'photo-card ' : ''}${zendure ? 'zendure ' : ''}${izy ? 'izy ' : ''}${x1?'x1 ':''}${pps?'pps ':''}${se?'se-battery-card ':''}${(x1||pps||se)&&this._config.animations===false?'noanim ':''}${tesla?'tesla ':''}${tesla&&this._config.animations===false?'no-motion ':''}sp-${['inside', 'below'].includes(this._config.status_position) ? this._config.status_position : 'auto'}${this._config.layout === 'split' ? ' layout-split' : ''}">
+      <div class="title"><span>${esc(this._config.name || (tesla?'Tesla Powerwall '+tesla[0]:se?SE_BATTERY[this._config.model].name:this._t('name')))}${se?'<small class="se-scope"></small>':''}</span><span class="badge">${this._t('low')}</span></div>
+      ${tesla?`<div class="scope">${esc(this._t('scope_'+teslaScope(this._config)))}</div>`:''}
+      <svg viewBox="${tesla&&this._config.layout==='split'?'53 -2 239 158':'0 -6 320 176'}" id="svg">${tesla ? this._teslaScene() : x1 ? this._x1Scene() : pps ? this._ppsScene() : se ? this._seBatteryScene() : izy ? this._izyScene() : zendure ? this._zendureScene() : photo ? this._photoScene() : `
         <defs>
           <linearGradient id="body" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f7f8f9"/><stop offset="1" stop-color="#e3e6e9"/></linearGradient>
           ${clips}
@@ -452,7 +643,7 @@ class ApplianceBatteryCard extends HTMLElement {
       <div class="status-line" id="statusline"></div>
       <div class="stats" id="stats" data-xt="stat"></div>
     </ha-card>`;
-    window.applianceBindIllus(this, this.shadowRoot.getElementById('svg'), () => { const e = this._eff(this._hass); window.applianceMore(this, e.entity_soc || e.entity_power || e.entity_discharge_power); });
+    window.applianceBindIllus(this, this.shadowRoot.getElementById('svg'), () => { const e = this._eff(this._hass);if(Object.hasOwn(SE_BATTERY,e.model)){const raw=this._dvIn||this._raw||{};if(raw.solaredge_scope===SE_BATTERY[e.model].scope&&(raw.solaredge_scope!=='stack'||seBatteryLayout(raw).valid))window.applianceMore(this,raw.entity_soc||raw.entity_power||raw.entity_battery_status);return;} window.applianceMore(this, e.entity_soc || e.entity_power || e.entity_discharge_power); });
     this._built = true;
   }
 
@@ -484,11 +675,16 @@ class ApplianceBatteryCard extends HTMLElement {
   _update() {
     if (!this._built || !this._hass) return;
     const c = this._eff(this._hass), r = this.shadowRoot;
-    if (Object.hasOwn(PPS,c.model)) { this._ppsUpdate(c,r); return; }
+    if(Object.hasOwn(SE_BATTERY,c.model)){this._seBatteryUpdate(c,r);return;}
+    if(Object.hasOwn(PPS,c.model)){this._ppsUpdate(c,r);return;}
     // Titan : un module Link dessiné par capteur de charge (redessine si leur nombre change)
     const links = c.model === 'izypower_titan' && Array.isArray(c.entity_links) ? c.entity_links.filter(Boolean).slice(0, 4) : [];
     if (c.model === 'izypower_titan' && (this._linkN || 0) !== links.length) { this._linkN = links.length; this._built = false; this._build(); }
-    const soc = this._num(c.entity_soc), energy = this._num(c.entity_energy);
+    const tesla=teslaModel(c),x1=c.model==='anker_solix_x1_h3',states=this._hass.states;
+    let soc=tesla?teslaRead(states,c.entity_soc,{'%':1},[0,100]):x1?x1Value(states,c.entity_soc,{'%':1}):this._num(c.entity_soc);
+    if(x1&&(soc===null||soc<0||soc>100))soc=null;
+    let energy=tesla?teslaRead(states,c.entity_energy,{Wh:.001,kWh:1,MWh:1000},[0,Infinity]):x1?x1Value(states,c.entity_energy,{Wh:.001,kWh:1,MWh:1000}):this._num(c.entity_energy);
+    if(x1&&energy!==null&&energy<0)energy=null;
     const tc = window.applianceTemp(this._hass, c), temp = tc.conv(this._num(c.entity_temperature), this._hass.states[c.entity_temperature]);
     let p = this._w(c.entity_power);
     // deux capteurs séparés (ex. Zendure : puissance vers la batterie / depuis la batterie) : charge − décharge, positif = charge
@@ -497,6 +693,8 @@ class ApplianceBatteryCard extends HTMLElement {
       p = ch === null && di === null ? null : (ch || 0) - (di || 0);
     }
     if (p !== null && c.invert_power) p = -p; // invert_power s'applique au capteur signé comme à la paire charge / décharge
+    if(tesla)p=teslaPower(states,c);
+    if(x1)p=x1Power(states,c,this._dvIn||this._raw||{});
     const pct = soc === null ? 0 : Math.max(0, Math.min(100, soc));
     // Remplissage des 3 modules (corps : y 62 → 160)
     const h = 98 * pct / 100;
@@ -524,9 +722,13 @@ class ApplianceBatteryCard extends HTMLElement {
     r.querySelectorAll('#svg .soc').forEach((el) => { el.textContent = soc === null ? '—' : `${Math.round(pct)}%`; });
     const color = col(pct);
     const svg = r.getElementById('svg'); svg.style.setProperty('--lc', color);
-    const mode = p === null || Math.abs(p) < 10 ? 'idle' : p > 0 ? 'charging' : 'discharging';
-    svg.classList.remove('charging', 'discharging', 'idle'); svg.classList.add(mode);
-    r.querySelectorAll('#svg .state').forEach((el) => { el.textContent = this._t(mode).toUpperCase(); }); r.getElementById('statusline').textContent = this._t(mode).toUpperCase();
+    const mapped=[c.entity_soc,c.entity_power,c.entity_charge_power,c.entity_discharge_power].filter(Boolean);
+    const offline=x1&&mapped.length&&mapped.every(id=>states[id]?.state==='unavailable');
+    const mode=tesla?(p===null?'unavailable':p===0?'idle':p>0?'charging':'discharging'):offline?'offline':x1&&p===null?'unknown':p===null||Math.abs(p)<10?'idle':p>0?'charging':'discharging';
+    if(tesla){const meter=r.querySelector('.tesla-meter');meter.setAttribute('width',soc===null?0:88*pct/100);meter.style.display=soc===null?'none':'';}
+    svg.classList.remove('charging','discharging','idle','unavailable','unknown','offline'); svg.classList.add(mode);
+    svg.classList.toggle('x1-unknown',x1&&(mode==='unknown'||mode==='offline'));
+    r.querySelectorAll('#svg .state').forEach((el) => { el.textContent = this._t(mode).toUpperCase(); }); r.getElementById('statusline').textContent = this._t(mode).toUpperCase()+(tesla&&c.layout==='split'?' · '+(soc===null?'—':Math.round(pct)+'%'):'');
     const ratio = Math.min(Math.abs(p || 0) / c.max_power, 1);
     svg.style.setProperty('--fs', `${(1.4 - ratio * 1.1).toFixed(2)}s`);
     svg.style.setProperty('--bl', mode === 'idle' ? '3s' : '1s');
@@ -534,7 +736,7 @@ class ApplianceBatteryCard extends HTMLElement {
 
     // Temps restant avant plein / vide
     let time = null;
-    if (c.show_time && p !== null && Math.abs(p) >= 10 && c.capacity_kwh) {
+    if (!tesla && !x1 && c.show_time && p !== null && Math.abs(p) >= 10 && c.capacity_kwh) {
       const kwh = p > 0 ? c.capacity_kwh * (100 - pct) / 100 : c.capacity_kwh * pct / 100;
       // minutes totales arrondies d'abord, puis découpées (évite « 1h60 »)
       const mins = Math.round(kwh * 60000 / Math.abs(p));
@@ -542,11 +744,12 @@ class ApplianceBatteryCard extends HTMLElement {
     }
     const f = (v, d, u) => (v === null ? '—' : `${v.toFixed(d)} ${u}`);
     const it = [];
+    if(x1&&c.show_soc!==false)it.push([this._l('soc'),f(soc,0,'%'),c.entity_soc]);
     if (c.show_power) it.push([this._l('power'), f(p === null ? null : Math.abs(p), 0, 'W'), c.entity_power || c.entity_charge_power || c.entity_discharge_power]);
-    if (c.show_energy) it.push([this._l('energy'), f(energy !== null ? energy : (soc === null ? null : c.capacity_kwh * pct / 100), 1, 'kWh'), c.entity_energy || c.entity_soc]);
+    if (c.show_energy) it.push([this._l('energy'), f(energy !== null ? energy : (tesla||x1||soc === null ? null : c.capacity_kwh * pct / 100), 1, 'kWh'), c.entity_energy || c.entity_soc]);
     // entrées solaires (ex. Titan PV1 à PV4) : somme des puissances
     const pvs = Array.isArray(c.entity_pv) ? c.entity_pv.filter(Boolean) : [];
-    if (pvs.length && c.show_pv !== false) { const w = pvs.map((i) => this._w(i)).filter((x) => x !== null); it.push([this._l('pv'), f(w.length ? w.reduce((a, b) => a + b, 0) : null, 0, 'W'), pvs[0]]); }
+    if (pvs.length && c.show_pv !== false) { const w=pvs.map(i=>tesla?teslaRead(states,i,{W:1,kW:1000,MW:1000000}):x1?x1Value(states,i,{W:1,kW:1000,MW:1000000}):this._w(i)).filter(x=>x!==null);it.push([this._l('pv'),f(w.length&&(!tesla||w.length===pvs.length)&&(!x1||(w.length===pvs.length&&w.every(x=>x>=0)))? w.reduce((a, b) => a + b, 0) : null, 0, 'W'), pvs[0]]); }
     if (c.show_temperature) it.push([this._l('temp'), f(temp, 0, tc.unit), c.entity_temperature]);
     // limites de charge et mode de fonctionnement (ex. Zendure : number min_soc / soc_set, select du mode)
     if (c.entity_soc_min && c.show_soc_min !== false) it.push([this._l('soc_min'), f(this._num(c.entity_soc_min), 0, '%'), c.entity_soc_min]);
@@ -558,7 +761,9 @@ class ApplianceBatteryCard extends HTMLElement {
       it.push([this._l('mode'), mv, c.entity_mode]);
     }
     // sortie de secours (off-grid) : puissance en W (kW convertis), la prise s'allume sur la photo dès 10 W
-    const bs = c.entity_backup && this._hass.states[c.entity_backup], bw = this._num(c.entity_backup) === null ? null : Math.abs(window.applianceWatts && bs ? window.applianceWatts(bs) : this._num(c.entity_backup));
+    const bs=c.entity_backup&&this._hass.states[c.entity_backup],bp=tesla?teslaRead(states,c.entity_backup,{W:1,kW:1000,MW:1000000}):null;
+    let bw=tesla?(bp===null?null:Math.abs(bp)):x1?x1Value(states,c.entity_backup,{W:1,kW:1000,MW:1000000}):this._num(c.entity_backup)===null?null:Math.abs(window.applianceWatts&&bs?window.applianceWatts(bs):this._num(c.entity_backup));
+    if(x1&&bw!==null&&bw<0)bw=null;
     r.getElementById('svg').classList.toggle('backup-on', bw !== null && bw >= 10);
     const bkc = safeColor(c.backup_color) || BACKUP_COLOR;
     r.getElementById('svg').style.setProperty('--bk', bkc);

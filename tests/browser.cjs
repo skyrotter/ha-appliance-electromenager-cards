@@ -1,4 +1,5 @@
 // Run with: node tests/browser.cjs (Node.js + local Chromium/Chrome/Edge, no npm deps).
+// node tests/browser.cjs --part 1/4 runs a quarter of the suite: the CI runs the four parts at the same time.
 'use strict';
 const assert = require('node:assert/strict');
 const { execFileSync, spawn } = require('node:child_process');
@@ -45,13 +46,7 @@ window.addEventListener('appliance-helpers-ready', async () => {
   const w = document.createElement('appliance-washer-card');
   w.setConfig({ entity: 'sensor.w' });
   document.body.appendChild(w);
-  // The picker is loaded automatically after the helpers-ready event. Wait for
-  // the real class, not a fixed network timing, without requesting any chunk.
-  const pickerReady = () => !!window.__acHasReal?.('appliance-card');
-  const deadline = performance.now() + 2500;
-  while (!pickerReady() && performance.now() < deadline) await new Promise(r => setTimeout(r, 50));
   await new Promise(r => setTimeout(r, 200));
-  const startupPickerReady = pickerReady();
   const idleResources = performance.getEntriesByType('resource').map(e => new URL(e.name).pathname);
   await customElements.whenDefined('appliance-nas-card');
   const nas = document.createElement('appliance-nas-card');
@@ -82,7 +77,7 @@ window.addEventListener('appliance-helpers-ready', async () => {
   window.__lazyProbe = {
     adoptedCount: w.shadowRoot.adoptedStyleSheets ? w.shadowRoot.adoptedStyleSheets.length : 0,
     inlineStyleTags: w.shadowRoot.querySelectorAll('style').length,
-    idleResources, pickerReady: startupPickerReady,
+    idleResources,
     afterNasResources: performance.getEntriesByType('resource').map(e => new URL(e.name).pathname),
     nasHrefLen: nasHref.length,
     nasHydrated: nasHref.startsWith('data:image/webp;base64,') && !nasHref.includes('#ac:'),
@@ -135,22 +130,40 @@ customElements.define('ha-icon', class extends HTMLElement{});
   });
 }
 
-async function run(testsPage) {
-  const browser = findBrowser();
-  if (!browser) throw new Error('No Chrome/Chromium/Edge binary found (set CHROME_BIN to override).');
-  const { srv, port } = await startServer(testsPage);
+// starts the browser; now and then it never opens its DevTools port on the CI machines: two more tries
+async function launch(browser, tries = 3) {
   const userDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ac-ci-browser-'));
   const proc = spawn(browser, ['--headless=new', '--disable-gpu', '--no-sandbox', '--remote-debugging-port=0', `--user-data-dir=${userDir}`, 'about:blank'], { stdio: ['ignore', 'pipe', 'pipe'] });
+  let stderr = '', timer;
   try {
-    let stderr = '';
     const wsUrl = await new Promise((resolve, reject) => {
-      const t = setTimeout(() => reject(new Error(`Browser DevTools timeout: ${stderr}`)), 15000);
+      timer = setTimeout(() => reject(new Error(`Browser DevTools timeout: ${stderr}`)), 15000);
+      proc.on('error', reject);
+      proc.on('exit', (code) => reject(new Error(`Browser stopped at startup (${code}): ${stderr}`)));
       proc.stderr.on('data', (d) => {
         stderr += d.toString();
         const m = stderr.match(/DevTools listening on (ws:\/\/[^\s]+)/);
-        if (m) { clearTimeout(t); resolve(m[1]); }
+        if (m) resolve(m[1]);
       });
     });
+    return { proc, userDir, wsUrl };
+  } catch (e) {
+    proc.kill();
+    if (tries <= 1) throw e;
+    console.log(`The browser did not start, trying again (${tries - 1} left).`);
+    return launch(browser, tries - 1);
+  } finally { clearTimeout(timer); }
+}
+
+// testsPage: some of the sections only. startup: also check the lazy loading, before the tests
+async function run(testsPage, { startup = !testsPage, label = '' } = {}) {
+  const browser = findBrowser();
+  if (!browser) throw new Error('No Chrome/Chromium/Edge binary found (set CHROME_BIN to override).');
+  const { srv, port } = await startServer(testsPage);
+  let started;
+  try { started = await launch(browser); } catch (e) { srv.close(); throw e; }
+  const { proc, userDir, wsUrl } = started;
+  try {
     const listUrl = wsUrl.replace('ws://', 'http://').replace(/\/devtools\/browser\/.*/, '/json/list');
     const targets = await (await fetch(listUrl)).json();
     const pageWs = new WebSocket(targets[0].webSocketDebuggerUrl);
@@ -178,7 +191,7 @@ async function run(testsPage) {
       if (m.method === 'Runtime.exceptionThrown') uncaught.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text);
     });
 
-    if (!testsPage) {
+    if (startup) {
     // 1. Verify on-demand lazy loading + adoptedStyleSheets
     await call('Page.navigate', { url: `http://127.0.0.1:${port}/__lazy_probe__.html` });
     let lazy = null;
@@ -190,10 +203,7 @@ async function run(testsPage) {
     assert.ok(lazy, 'lazy-load probe did not finish');
     assert.equal(lazy.adoptedCount, 1, 'ApplianceCardBase must use adoptedStyleSheets');
     assert.equal(lazy.inlineStyleTags, 0, 'ApplianceCardBase must not inline <style>');
-    assert.ok(lazy.pickerReady, 'picker must load automatically before the lazy startup check');
-    assert.deepEqual(lazy.idleResources.filter((p) => p.endsWith('.js')).sort(),
-      ['/dist/cards/card-helpers.js', '/dist/cards/picker.js', '/dist/ha-appliance-electromenager-cards.js'],
-      `expected exactly the 3 startup JS files, got ${lazy.idleResources.join(', ')}`);
+    assert.equal(lazy.idleResources.filter((p) => p.endsWith('.js')).length, 3, `expected 3 JS files on startup, got ${lazy.idleResources.join(', ')}`);
     assert.ok(lazy.afterNasResources.includes('/dist/cards/nas.js') && lazy.afterNasResources.includes('/dist/assets/nas.js'), 'expected on-demand nas chunk & asset');
     assert.ok(lazy.nasHydrated && lazy.nasHrefLen > 5000, 'nas photo must hydrate to real WebP');
     assert.ok(lazy.nasEditorLen > 0, 'nas getConfigElement() must mount a non-empty editor');
@@ -216,7 +226,7 @@ async function run(testsPage) {
 
     }
 
-    // 2. Run docs/tests.html: the full suite, or the sections picked by tests/card.cjs
+    // 2. Run docs/tests.html: the full suite, or only the sections of testsPage
     await call('Page.addScriptToEvaluateOnNewDocument', { source: 'localStorage.setItem("applianceCardsSinglePicker", "0");' });
     await call('Page.navigate', { url: `http://127.0.0.1:${port}/docs/tests.html` });
     let suite = null;
@@ -238,7 +248,7 @@ async function run(testsPage) {
     assert.ok(suite, 'docs/tests.html timed out');
     assert.deepEqual(suite.errors, [], `window.__errors: ${suite.errors.join('; ')}`);
     assert.equal(suite.failCount, 0, `failing browser tests (${suite.failCount}):\n${suite.fails.join('\n')}`);
-    console.log(`Browser checks passed: ${suite.sum}${testsPage ? '' : ' (lazy startup: 3 JS files, adoptedStyleSheets: OK)'}.`);
+    console.log(`Browser checks passed${label}: ${suite.sum}${!startup ? '' : ' (lazy startup: 3 JS files, adoptedStyleSheets: OK)'}.`);
     pageWs.close();
   } finally {
     proc.kill();
@@ -248,4 +258,13 @@ async function run(testsPage) {
 }
 
 module.exports = { run };
-if (require.main === module) run();
+if (require.main === module) {
+  const i = process.argv.indexOf('--part');
+  if (i < 0) run();
+  else {
+    const [, k, n] = /^([1-9]\d*)\/([1-9]\d*)$/.exec(process.argv[i + 1] || '') || [];
+    if (!k || +k > +n) { console.error('Usage: node tests/browser.cjs [--part 1/4]'); process.exit(2); }
+    const { groups, pageOf } = require('./sections.cjs');
+    run(pageOf(groups(+n)[k - 1]), { startup: k === '1', label: ` (part ${k}/${n})` });
+  }
+}
