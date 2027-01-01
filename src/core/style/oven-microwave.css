@@ -16,3 +16,15 @@
 .k-oven.active2 .element2 { stroke: #ff5a1f; filter: drop-shadow(0 0 2px #ff7a2e); animation: ac-pulse 1.8s ease-in-out infinite; }
 .k-oven.active2 .haze2 path { animation: ac-steam 2.4s ease-out infinite; }
 .k-oven.dual:not(.active) .element { animation: none; }
+
+/* Card annotations below exact Samsung fronts represent reported process, not physical LED/heater activity. */
+.sov-dot{fill:#64748b}
+.sov-job[data-job="preheating"] .sov-dot{fill:#fb923c;animation:ac-pulse 1.6s ease-in-out infinite}
+.sov-job[data-job="cooking"] .sov-dot{fill:#eab308;animation:ac-pulse 2.6s ease-in-out infinite}
+.sov-job[data-job="running"] .sov-dot{fill:#2dd4bf;animation:ac-pulse 2s ease-in-out infinite}
+.sov-job[data-job="cooling"] .sov-dot{fill:#60a5fa;animation:ac-pulse 3s ease-in-out infinite}
+.sov-job[data-job="finished"] .sov-dot{fill:#4ade80}
+.sov-job[data-job="paused"] .sov-dot,.sov-job[data-job="delayed"] .sov-dot{fill:#facc15}
+.no-anim .sov-dot{animation:none!important}
+@media(prefers-reduced-motion:reduce){.sov-dot{animation:none!important}}
+.k-oven.st-unavailable.sov-partial .illus {opacity:1;filter:none}

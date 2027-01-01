@@ -1818,11 +1818,58 @@ SVG.fridge = (c) => {
   return `${FRIDGE_DEFS}${f ? body.replace(/url\(#ID-inox\)/g, `url(#ID-${f})`) : body}${fridgeMist}`;
 };
 
+// Samsung UK Bespoke AI RS70F exact sales models. Front is the default; model fixes the physical finish.
+const SAMSUNG_RS70F = Object.freeze({
+  samsung_rs70f65qefeu: ["RS70F65QEFEU", "Series 6 · Black DOI · 659 L", true, false],
+  samsung_rs70f65qeteu: ["RS70F65QETEU", "Series 6 · Silver · 659 L", false, false],
+  samsung_rs70f68qbfeu: ["RS70F68QBFEU", "Series 7 · Black DOI · 655 L", true, false],
+  samsung_rs70f68qbteu: ["RS70F68QBTEU", "Series 7 · Silver · 655 L", false, false],
+  samsung_rs70f65keteu: ["RS70F65KETEU", "Series 6 · Silver · 640 L · Ice & Water", false, true],
+});
+const samsungFridgeModel = (c) => Object.prototype.hasOwnProperty.call(SAMSUNG_RS70F, String(c?.model || "").toLowerCase()) ? SAMSUNG_RS70F[String(c.model).toLowerCase()] : null;
+const samsungFridgeSVG = (c) => {
+  const [sku, , black, dispenser] = samsungFridgeModel(c);
+  const face = black ? ["#696b70", "#34353a", "#202125"] : ["#c4c6c9", "#8d9196", "#595d63"];
+  const inside = (x, w, freezer) => `
+    <rect x="${x}" y="7" width="${w}" height="119" rx="1.3" fill="#e4e8ed" stroke="#8c939b" stroke-width=".55"/>
+    <path d="M${x+2} 12h${w-4}M${x+1.5} 30h${w-3}M${x+1.5} 48h${w-3}M${x+1.5} 66h${w-3}M${x+1.5} 84h${w-3}" fill="none" stroke="#a6afb8" stroke-width=".9"/>
+    <rect x="${x+2}" y="86" width="${w-4}" height="17" rx="1.2" fill="#c7d1da" stroke="#a1aab4" stroke-width=".6"/>
+    <rect x="${x+2}" y="105" width="${w-4}" height="18" rx="1.2" fill="#c7d1da" stroke="#a1aab4" stroke-width=".6"/>
+    <path d="M${x+5} 89h${w-10}M${x+5} 108h${w-10}" stroke="#edf2f7" stroke-width=".9"/>
+    ${freezer && dispenser ? `<rect x="${x+1}" y="15" width="${w-2}" height="30" rx="1" fill="#c1c8d1" stroke="#8f99a3" stroke-width=".6"/>` : ""}
+    `;
+  // Internal panel is not drawn on closed doors. The two empty bays represent the chassis, not food inventory.
+  const doors = `
+   <rect x="27.8" y="3.9" width="64.4" height="126.2" rx="1.7" fill="#363b42" stroke="#26282c" stroke-width=".55"/>
+   ${inside(29.4,25.0,true)}${inside(58.8,31.8,false)}
+   <g class="sf-freezer-door" style="transform-origin:28px 0">
+    <rect x="28" y="4" width="27.0" height="125" rx="1.2" fill="url(#ID-sf-metal)" stroke="${face[2]}" stroke-width=".55"/>
+    <path d="M29.2 5.4v121.7" stroke="#fff" stroke-opacity=".22" stroke-width=".64"/>
+    <rect x="53.1" y="5" width="1.9" height="123" rx=".3" fill="#353940"/>
+    ${dispenser ? '<rect class="sf-dispenser" x="34" y="43" width="15.5" height="19.8" rx=".8" fill="#181b1f" stroke="#73767a" stroke-width=".7"/><rect x="35.6" y="47.3" width="12.3" height="12.6" rx=".85" fill="#303238"/><path d="M38 49.4h7.4v8.1H38z" fill="#22252a" stroke="#676b70" stroke-width=".55"/><path d="M35.8 61h11.8" stroke="#888b90" stroke-width=".7"/><rect x="35.6" y="44.3" width="12.3" height="2" fill="#25272a"/>' : ""}
+   </g>
+   <g class="sf-fridge-door" style="transform-origin:92px 0">
+    <rect x="57.7" y="4" width="34.3" height="125" rx="1.2" fill="url(#ID-sf-metal)" stroke="${face[2]}" stroke-width=".55"/>
+    <rect x="57.7" y="5" width="1.8" height="123" rx=".3" fill="#353940"/>
+    <path d="M90.7 5.5v121.6" stroke="#fff" stroke-opacity=".18" stroke-width=".55"/>
+    <text x="88.8" y="8.5" text-anchor="end" font-size="1.8" font-weight="600" fill="${black ? "#b1b3b7" : "#56595e"}">SAMSUNG</text>
+   </g>
+   <rect x="28.8" y="129" width="3.7" height="2.2" rx=".4" fill="#26282c"/><rect x="87" y="129" width="3.7" height="2.2" rx=".4" fill="#26282c"/>
+  `;
+  const side = c.view === "side";
+  // Optional oblique illustration; the door state groups retain their own transforms.
+  const body = side ? `<path class="sf-side" d="M35 4L20 12V120L35 125Z" fill="${face[2]}" stroke="#373a3e" stroke-width=".7"/><g transform="translate(7 0) translate(28 4) matrix(.86 .08 0 .96 0 0) translate(-28 -4)">${doors}</g>` : doors;
+  const mode = (x, cls) => `<g class="sf-mode ${cls}" transform="translate(${x} 136.3)" fill="none" stroke="#5ed4ff" stroke-width=".85" stroke-linecap="round"><path d="M-2.4 0H2.4M0 -2.4V2.4M-1.7 -1.7L1.7 1.7M-1.7 1.7L1.7 -1.7"/></g>`;
+  return `<defs>${DEFS}<linearGradient id="ID-sf-metal" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="${face[0]}"/><stop offset=".39" stop-color="${face[1]}"/><stop offset="1" stop-color="${face[2]}"/></linearGradient></defs><g class="samsung-rs70f" data-model="${sku}" data-view="${side ? "side" : "front"}"><ellipse cx="60" cy="132.7" rx="37" ry="3" fill="url(#ID-shadow)"/>${body}${mode(43, "sf-freeze-mode")}${mode(77, "sf-cool-mode")}</g>`;
+};
+const FRIDGE_GENERIC = SVG.fridge;
+SVG.fridge = (c) => samsungFridgeModel(c) ? samsungFridgeSVG(c) : FRIDGE_GENERIC(c);
+
 /* Réfrigérateur et congélateur à tiroirs vus de côté (option view: side), tous les styles : voir side_kit.js (sideFromFront). */
 const FRIDGE_SVG_PREV = SVG.fridge;
 const fridgeRect = (st) => ({ four_door: [16, 4, 104, 130], french: [16, 4, 104, 130], american: [12, 4, 108, 130] }[st] || [26, 4, 94, 130]);
 SVG.fridge = (c) => {
-  if (!(c && c.view === "side")) return FRIDGE_SVG_PREV(c);
+  if (samsungFridgeModel(c) || !(c && c.view === "side")) return FRIDGE_SVG_PREV(c);
   const st = fridgeStyle(c), f = fridgeFinish(c);
   let body = sideFromFront(FRIDGE[st](!!c.flex_temperature), fridgeRect(st), { sw: .45 });
   if (f) body = body.replace(/url\(#ID-inox\)/g, `url(#ID-${f})`);
@@ -2231,6 +2278,44 @@ ${order.map((i) => mnScreen(i, ...L[i])).join("")}
 <ellipse cx="90" cy="117" rx="3.6" ry="3" fill="url(#ID-dark)" stroke="#05070a" stroke-width=".4"/><path d="M90 114.2v2" stroke="#6f7780" stroke-width=".6"/>`;
 };
 
+// Exact OEM satin-beige European Bespoke pair. The lower annotation is a card status cue, never a physical display.
+const SAMSUNG_BESPOKE_OVENS = Object.freeze({
+  samsung_nv7b6665iaa_u2: {sku:"NV7B6665IAA/U2", w:595,h:596,dual:true},
+  samsung_nq5b6753caa_u2: {sku:"NQ5B6753CAA/U2", w:595,h:456,dual:false}
+});
+const samsungBespokeOven = c => Object.hasOwn(SAMSUNG_BESPOKE_OVENS,c?.model) ? SAMSUNG_BESPOKE_OVENS[c.model] : null;
+// Exact device-picker candidates. Manual entity bindings remain authoritative. Do not use a generic oven state, power, or broad single sensor fallback.
+const samsungBespokeRules = (c,rules) => !samsungBespokeOven(c)?rules:{...rules,
+  entity:"sensor:oven_job_state!cavity|lower;sensor:oven_machine_state!cavity|lower;sensor:machine_state~upper;sensor:oven_state~upper",
+  status_2:"sensor:oven_job_state_cavity_01|oven_machine_state_cavity_01|oven_job_state_lower|oven_state_lower;sensor:machine_state~lower",
+  temperature:"sensor:oven_current_temperature|oven_current_cavity_temperature|oven_temperature|upperoven_display_temperature!target|setpoint|probe|lower|cavity_01;sensor@temperature:current_temperature~upper",
+  temperature_2:"sensor:oven_temperature_cavity_01|oven_current_temperature_lower|oven_lower_current_temperature;sensor@temperature:current_temperature~lower",
+  door:"binary_sensor@opening:door;binary_sensor@door:door",
+  switch:""
+};
+const samsungBespokeConfig = c => {
+  const m=samsungBespokeOven(c); if(!m)return c;
+  // The model monitors appliance state. Generic device discovery must not wire a start, lock or lamp switch as power.
+  return {...c,cavities:m.dual && Number(c.cavities)!==1?2:1,switch:undefined,extra_controls:[],tap_action:undefined,hold_action:undefined};
+};
+const samsungBespokeOvenArt = c => {
+  const m=samsungBespokeOven(c);if(!m)return "";
+  const w=108,h=w*m.h/m.w,x=6,y=17+(108-h)/2, fx=x+15,fy=y+29,fw=w-30,fh=h-44;
+  const dual=m.dual&&Number(c.cavities)!==1;
+  const cue=(n,cx)=> `<g class="sov-job sov-job-${n}" data-job="unavailable"><rect x="${cx-24}" y="128" width="48" height="8" rx="2" fill="#171d24"/><circle class="sov-dot" cx="${cx-19}" cy="132" r="1.6"/><text class="sov-text" x="${cx+2}" y="133.8" font-size="4" text-anchor="middle" fill="#d1d5db">—</text></g>`;
+  return `<defs>${DEFS}<linearGradient id="ID-sov-beige" x2="0" y2="1"><stop stop-color="#d9d3c8"/><stop offset="1" stop-color="#c9c4ba"/></linearGradient><linearGradient id="ID-sov-glass" x2="0" y2="1"><stop stop-color="#303134"/><stop offset="1" stop-color="#111316"/></linearGradient></defs>
+    <g class="samsung-bespoke-oven" data-model="${m.sku}" data-finish="satin-beige" data-view="front" data-physical-width="${m.w}" data-physical-height="${m.h}">
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#ID-sov-beige)" stroke="#a9a59d" stroke-width=".4"/>
+      <rect x="35" y="${y+3}" width="50" height="11" fill="#151719" rx=".3"/>
+      <rect x="38" y="${y+5}" width="28" height="7" fill="#101315"/><circle cx="79" cy="${y+8.5}" r="2.8" fill="#181b1c" stroke="#43474a" stroke-width=".5"/>
+      <path d="M7 ${y+17}h106" stroke="#282728" stroke-width="1.4"/>
+      <rect x="11" y="${y+19}" width="98" height="3.1" rx=".6" fill="#1b1c1d" stroke="#494745" stroke-width=".4"/>
+      <rect x="${fx}" y="${fy}" width="${fw}" height="${fh}" fill="url(#ID-sov-glass)" stroke="#5b5b59" stroke-width=".6"/>
+      <path d="M${fx+3} ${fy+fh*.64}h${fw-6}m-${fw-6} 2h${fw-6}" stroke="#676a6e" opacity=".55" stroke-width=".6"/>
+      <path d="M${fx+1} ${fy+1}h${fw-2}l-${fw*.5} ${fh*.62}z" fill="#fff" opacity=".045"/>
+      <text x="60" y="${y+h-6}" font-size="2.6" fill="#77736f" font-weight="500" text-anchor="middle">SAMSUNG</text>
+    </g>${dual?cue(1,33)+cue(2,87):cue(1,60)}`;
+};
 // Four encastré simple, de face. Les vues de côté et double conservent leur géométrie.
 const ovensView = (model) => {
   const brand = new Map([["bosch_hbg7741b1b", "BOSCH"], ["siemens_hb776g1b1b", "SIEMENS"], ["neff_b54cr71n0b", "NEFF"]]).get(model);
@@ -2340,7 +2425,7 @@ const OVEN_DUAL = () => `
 <path d="M22 70L44 56h16L22 82z" fill="#fff" opacity=".08"/>
 <rect x="22" y="56" width="76" height="56" rx="4" fill="none" stroke="#5d656d" stroke-width="1.2"/>
 <rect x="14" y="118" width="92" height="8" rx="1.5" fill="#000" opacity=".12"/>`;
-SVG.oven = (c) => (c && Number(c.cavities) === 2 ? OVEN_DUAL() : OVEN_SINGLE(c));
+SVG.oven = (c) => samsungBespokeOvenArt(c) || (c && Number(c.cavities) === 2 ? OVEN_DUAL() : OVEN_SINGLE(c));
 
 /* Four vu de côté (option view: side), une ou deux cavités (cavities: 2) : voir side_kit.js. Même calques animés que la vue de face. */
 const OVEN_FRONT = SVG.oven;
@@ -2390,7 +2475,7 @@ ${second}
 ${K.poly(22, 56, 98, 112, 'fill="none" stroke="#5d656d" stroke-width="1.2" stroke-linejoin="round"')}
 ${K.poly(14, 118, 106, 126, 'fill="#000" opacity=".12"')}`;
 };
-SVG.oven = (c) => (c && c.view === "side" ? OVEN_SIDE(Number(c.cavities) === 2) : OVEN_FRONT(c));
+SVG.oven = (c) => (c && c.view === "side" && !samsungBespokeOven(c) ? OVEN_SIDE(Number(c.cavities) === 2) : OVEN_FRONT(c));
 
 SVG.pellet_stove = () => `
 <defs>${DEFS}
@@ -7519,9 +7604,11 @@ const deviceFill = (rules, cfg, hass) => {
   }
   return { cfg: out, reg, dev: hass.devices, miss: all.concat(kids).map((e) => e.entity_id).filter((i) => !S[i]) };
 };
-const deviceRules = (kind) => {
+const deviceRules = (kind, c) => {
+  if (kind === "fridge" && samsungFridgeModel(c)) return { power:"$power", energy:"$energy", cost:"$cost", temperature:"sensor@temperature:cooler_temperature|refrigerator_actual_temp|fridge_temp!target|setpoint|desired|freezer", freezer_temperature:"sensor@temperature:freezer_temperature|freezer_actual_temp|freezer_temp!target|setpoint|desired", door:"binary_sensor@door:cooler_door|refrigerator_door|fridge_door!freezer", freezer_door:"binary_sensor@door:freezer_door", samsung_power_cool:"smartthings.switch:power_cool+set", samsung_power_freeze:"smartthings.switch:power_freeze+set" };
   const own = DV_KINDS[kind] || {};
-  return { ...Object.fromEntries(DEF[kind].fields.filter((f) => DV_COMMON[f]).map((f) => [f, DV_COMMON[f]])), ...own };
+  const rules = { ...Object.fromEntries(DEF[kind].fields.filter((f) => DV_COMMON[f]).map((f) => [f, DV_COMMON[f]])), ...own };
+  return kind==="oven"?samsungBespokeRules(c,rules):rules;
 };
 // registry changed, or an entity of the device that had no state has one now
 const deviceStale = (r, hass) => !!r && !!hass && ((r.wait && !!hass.entities) || (!!r.reg && (r.reg !== hass.entities || r.dev !== hass.devices || r.miss.some((i) => hass.states[i]))));
@@ -7607,9 +7694,9 @@ const dvContext = (rules, cfg, hass) => {
   const ctx = { fields: [] };
   let r, key, from;
   const found = () => {
-    const ids = dvIds(cfg()), k = ids.join(), h = hass();
+    const ids = dvIds(cfg()), activeRules = rules(), k = ids.join()+"|"+JSON.stringify(activeRules), h = hass();
     if (!r || k !== key || deviceStale(r, h)) {
-      key = k; r = deviceFill(rules(), { device: ids }, h);
+      key = k; r = deviceFill(activeRules, { device: ids }, h);
       from = r.reg && new Set(Object.values(r.reg).filter((e) => e && ids.includes(e.device_id)).map((e) => e.platform));
     }
     return r.cfg;
@@ -7656,9 +7743,16 @@ const dvContext = (rules, cfg, hass) => {
 const deviceForm = (form, rules) => {
   if (!rules || !form || !Array.isArray(form.schema) || !form.schema.some((x) => x.name === "device")) return form;
   const base = form.schema, assert = form.assertConfig;
-  let cfg, el, laid;
-  const ctx = dvContext(() => rules, () => cfg, () => (el && el.hass) || dvPage());
-  const schemaFor = (c, e) => { cfg = c; if (e) el = e; return dvIds(c).length ? (laid ??= dvLayout(base, rules, ctx))() : base; };
+  let cfg, el, laid, ruleKey;
+  const current = () => typeof rules === "function" ? rules(cfg) : rules;
+  const ctx = dvContext(current, () => cfg, () => (el && el.hass) || dvPage());
+  const schemaFor = (c, e) => {
+    cfg = c; if (e) el = e;
+    if (!dvIds(c).length) return base;
+    const r = current(), key = typeof rules === "function" ? JSON.stringify(r) : null;
+    if (!laid || key !== ruleKey) { ruleKey = key; laid = dvLayout(base, r, ctx); }
+    return laid();
+  };
   return { ...form, schemaFor, computeHelper: ctx.helper(form.computeHelper),
     assertConfig(c) { if (assert) assert.call(this, c); if (this) this.schema = schemaFor(c, this); } };
 };
@@ -7787,13 +7881,14 @@ class ApplianceCardBase extends HTMLElement {
       if (this._hass && this._config) this._update(true);
     }, { once: true });
     // multiprise : les prises commandées (outlets) suffisent, sans entité globale (ex. Lidl TS011F, un switch par prise)
-    if (!dvIds(config).length && !["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5"].some((f) => config[f]) && !(Array.isArray(config.outlets) && config.outlets.some((i) => typeof i === "string" && i)) && !basketList(config).length) {
+    if (!dvIds(config).length && !["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5"].some((f) => config[f]) && !(Array.isArray(config.outlets) && config.outlets.some((i) => typeof i === "string" && i)) && !basketList(config).length && !(this.constructor.kind === "fridge" && samsungFridgeModel(config) && ["door","freezer_door","freezer_temperature","samsung_power_cool","samsung_power_freeze"].some(k => config[k])) && !(this.constructor.kind==="oven" && samsungBespokeOven(config)?.dual && config.status_2)) {
       throw new Error(tr(undefined, "err_need_entity"));
     }
     this._clearConfirmation();
     this._cfgIn = { ...config };
-    this._dv = deviceFill(deviceRules(this.constructor.kind), this._cfgIn, this._hass || dvPage());
+    this._dv = deviceFill(deviceRules(this.constructor.kind, this._cfgIn), this._cfgIn, this._hass || dvPage());
     this._config = autonotifyFill(this.constructor.kind, this._dv.cfg, this._hass, this._cfgIn);
+    if(this.constructor.kind==="oven")this._config=samsungBespokeConfig(this._config);
     this._anSig = this._hass && this._hass.entities; this._anDev = this._hass && this._hass.devices;
     // options des lectures d'historique changées : on oublie ce qui a été lu (dernier cycle, durée de référence, période, durée d'utilisation)
     // et les lectures encore en cours pour l'ancienne config sont ignorées (jeton _fetchTok)
@@ -7823,8 +7918,9 @@ class ApplianceCardBase extends HTMLElement {
     const stale = deviceStale(this._dv, hass);
     if (this._cfgIn && hass && (stale || hass.entities !== this._anSig || hass.devices !== this._anDev)) {
       this._anSig = hass.entities; this._anDev = hass.devices;
-      if (stale) this._dv = deviceFill(deviceRules(this._kind), this._cfgIn, hass);
-      const nc = autonotifyFill(this._kind, this._dv.cfg, hass, this._cfgIn);
+      if (stale) this._dv = deviceFill(deviceRules(this._kind, this._cfgIn), this._cfgIn, hass);
+      let nc = autonotifyFill(this._kind, this._dv.cfg, hass, this._cfgIn);
+      if(this._kind==="oven")nc=samsungBespokeConfig(nc);
       if (nc.entity !== this._config.entity || nc.unload_entity !== this._config.unload_entity || (stale && JSON.stringify(nc) !== JSON.stringify(this._config))) { this.setConfig(this._cfgIn); return; }
     }
     if (this._config) this._update(false);
@@ -7896,7 +7992,7 @@ class ApplianceCardBase extends HTMLElement {
   _ids() {
     const c = this._config;
     return ["entity", "error", "delayed_end", "remote_start", "notification", "status_2", "temperature_2", "target_temperature_2", "remaining_2", "power", "power_factor", "current", "voltage", "power_solar", "energy_solar", "energy", "cost", "remaining", "progress", "program", "phase", "door", "switch",
-      "switch_low", "switch_high", "direction", "pressure", "runtime_total", "switch_ph_plus", "switch_ph_minus", "switch_electrolysis", "switch_heat_pump", "switch_shower", "presence", "entity_focus", "entity_activity", "entity_presence", "low_water", "water_level", "steam", "incline", "power_level", "pellet_level", "ph", "orp", "dose_interval", "dose_timer", "dose_volume", "dose_time", "pressure", "tds", "salt", "chlorine", "runtime", "usage_time", "speed", "bed_temperature", "humidity", "light", "keg_level", "pouring", "battery_level", "zone2_temperature", "zone_1", "zone_2", "zone_3", "zone_4", "zone_5", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5", "compartment_1", "compartment_2", "compartment_3", "compartment_4", "mode", "window", "temperature", "target_temperature", "freezer_temperature", "flex_temperature", "freezer_door", "target_humidity", "tank_full", "fan_speed", "clean_water", "dirty_water", "hot_water_level", "hot_water_volume", "outlet_temperature", "pm25", "filter",
+      "switch_low", "switch_high", "direction", "pressure", "runtime_total", "switch_ph_plus", "switch_ph_minus", "switch_electrolysis", "switch_heat_pump", "switch_shower", "presence", "entity_focus", "entity_activity", "entity_presence", "low_water", "water_level", "steam", "incline", "power_level", "pellet_level", "ph", "orp", "dose_interval", "dose_timer", "dose_volume", "dose_time", "pressure", "tds", "salt", "chlorine", "runtime", "usage_time", "speed", "bed_temperature", "humidity", "light", "keg_level", "pouring", "battery_level", "zone2_temperature", "zone_1", "zone_2", "zone_3", "zone_4", "zone_5", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5", "compartment_1", "compartment_2", "compartment_3", "compartment_4", "mode", "window", "temperature", "target_temperature", "freezer_temperature", "flex_temperature", "freezer_door", "samsung_power_cool", "samsung_power_freeze", "target_humidity", "tank_full", "fan_speed", "clean_water", "dirty_water", "hot_water_level", "hot_water_volume", "outlet_temperature", "pm25", "filter",
       // autres entités lues à l'affichage (tuiles de séance, projecteur, encres, message d'imprimante, compteur, boutons, soleil, prix du kWh)
       "cadence", "distance", "heart_rate", "calories", "lamp_hours", "picture_mode", "screen_switch", "ink_black", "ink_cyan", "ink_magenta", "ink_yellow", "ink_color",
       "status_message", "counter", "button_on", "button_off", "sun_entity", "unload_entity", "leak", "projector", "current_layer", "total_layers"].map((k) => c[k])
@@ -8749,10 +8845,31 @@ const LG_NOTES = [[/leak/, "leak"], [/drying_failed/, "warn", "dry"], [/error_du
 // on / off features of the same integration (attributes of the main sensor) -> lamp; the warnings first
 const LG_LAMPS = { detergent_low: "detlow", softener_low: "softlow", door_lock: "doorlock", child_lock: "child", remote_start: "remote", standby: "standby", detergent: "detergent", softener: "softener", steam: "steam", steam_softener: "steamsoft", turbo_wash: "turbo", pre_wash: "prewash",
   medic_rinse: "medic", crease_care: "crease", anti_crease: "anticrease", hand_iron: "handiron", damp_dry_beep: "beep", self_clean: "tubclean", night_dry: "night", delay_start: "clock", reservation: "calendar" };
+// SmartThings explicitly reports job/machine state; LocalThings reports active/ready and cavity jobs.
+// NEVER use target, power, or remaining time to infer actual cooking or a heating element.
+const samsungOvenJob = st => {
+  if(!st||domainOf(st.entity_id)!=="sensor")return {job:"unavailable",status:"unavailable",active:false};
+  const k=String(st.state??"").toLowerCase().trim().replace(/[ -]+/g,"_");
+  const states={ready:"standby",idle:"idle",off:"off",paused:"paused",pause:"paused",finished:"finished",finish:"finished",preheat:"preheating",fast_preheat:"preheating",time_hold_preheat:"preheating",preheating:"preheating",cooking:"cooking",cooling:"cooling",running:"running",active:"running",run:"running",cleaning:"running",draining:"running",rinsing:"running",warming:"running",defrosting:"running",sensing:"running",searing:"running",stone_heating:"running",scheduled_start:"delayed",scheduled_end:"delayed"};
+  const status=Object.hasOwn(states,k)?states[k]:"unavailable",active=["preheating","cooking","cooling","running"].includes(status);
+  return {job:status==="unavailable"?"unavailable":k,status,active};
+};
+const samsungOvenTemperature = (st,target=false) => st && (domainOf(st.entity_id)==="sensor" || target&&domainOf(st.entity_id)==="number") &&
+  /^(°?C|°?F)$/i.test(String(st.attributes?.unit_of_measurement||"")) &&
+  (target || !/target|setpoint|desired|probe|food/i.test(st.entity_id||"")) &&
+  /^-?\d+(?:\.\d+)?$/.test(String(st.state)) && Number.isFinite(Number(st.state)) ? Number(st.state):null;
 ApplianceCardBase.prototype._compute = function () {
   const hass = this._hass, c = this._config, d = this._def, kind = this._kind;
+  const sf = kind === "fridge" && samsungFridgeModel(c);
   const S = (i) => (i ? hass.states[i] : undefined);
-  const main = S(c.entity), pw = S(c.power), pwS = S(c.power_solar), sw = S(c.switch);
+  const sfDoor = st => st && domainOf(st.entity_id) === "binary_sensor" && /^(on|off)$/.test(st.state) ? st : null;
+  const sfMode = st => st && domainOf(st.entity_id) === "switch" && /^(on|off)$/.test(st.state) ? st : null;
+  const sfTemp = st => {
+    if (!st || domainOf(st.entity_id) !== "sensor" || /target|setpoint|desired/.test(st.entity_id) || st.attributes?.device_class !== "temperature" || !/^(°C|°F|K)$/.test(st.attributes?.unit_of_measurement || "") || !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(String(st.state).trim()) || !Number.isFinite(Number(st.state))) return null;
+    return st;
+  };
+  const sfPower = st => st && domainOf(st.entity_id) === "sensor" && /^(W|kW)$/.test(st.attributes?.unit_of_measurement || "") && (!st.attributes.device_class || st.attributes.device_class === "power") && /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(String(st.state).trim()) && Number.isFinite(Number(st.state)) ? st : null;
+  const main = S(c.entity), pw = sf ? sfPower(S(c.power)) : S(c.power), pwS = sf ? sfPower(S(c.power_solar)) : S(c.power_solar), sw = S(c.switch);
   const threshold = c.threshold ?? d.threshold;
   // deux sources de puissance possibles (ex. contacteur réseau + routeur solaire) : on additionne
   const wGrid = powerW(pw), wSolar = powerW(pwS);
@@ -8770,7 +8887,12 @@ ApplianceCardBase.prototype._compute = function () {
     lampE: S(c.lamp_hours), picMode: S(c.picture_mode), tank: S(c.tank_full), fanSpeed: S(c.fan_speed), targetHum: S(c.target_humidity), cleanW: S(c.clean_water), dirtyW: S(c.dirty_water), pm25: S(c.pm25), filterE: S(c.filter),
     status: "idle", phase: null, alerts: [],
   };
-  if (main && ["water_heater", "climate"].includes(domainOf(c.entity))) {
+  if (sf) {
+    m.door = sfDoor(m.door); m.fdoor = sfDoor(m.fdoor);
+    m.temp = sfTemp(m.temp); m.ftemp = sfTemp(m.ftemp); m.flex = null;
+    m.sfCool = sfMode(S(c.samsung_power_cool)); m.sfFreeze = sfMode(S(c.samsung_power_freeze));
+  }
+  if (!sf && main && ["water_heater", "climate"].includes(domainOf(c.entity))) {
     if (!m.temp && main.attributes.current_temperature != null) m.tempVal = main.attributes.current_temperature;
     if (!m.target && main.attributes.temperature != null) m.targetVal = main.attributes.temperature;
     // humidité du thermostat (current_humidity) quand aucun capteur n'est choisi
@@ -8802,7 +8924,7 @@ ApplianceCardBase.prototype._compute = function () {
   }
   // frigo : option temperature_unit (C / F). Les valeurs sont converties depuis l'unité de chaque capteur ; les seuils saisis
   // sont dans l'unité choisie, les seuils par défaut (écrits en °C) sont convertis. Sans l'option, rien ne change.
-  if (["fridge", "wine_cooler", "chest_freezer", "drawer_freezer"].includes(kind) && c.temperature_unit && window.applianceTemp) {
+  if (["fridge", "wine_cooler", "chest_freezer", "drawer_freezer"].includes(kind) && (c.temperature_unit || sf) && window.applianceTemp) {
     m.T = window.applianceTemp(hass, c);
     m.tempUnit = m.T.unit;
     if (m.tempVal != null) m.tempVal = m.T.conv(m.tempVal, m.temp);
@@ -8830,7 +8952,7 @@ ApplianceCardBase.prototype._compute = function () {
     .concat(kind === "power_strip" && Array.isArray(c.outlets) ? c.outlets.filter((i) => typeof i === "string" && i) : []); // multiprise : les prises comptent
   // lave-linge / sèche-linge / lave-vaisselle : « none » (SmartThings job_state au repos) est un état valide = au repos, pas « indisponible »
   const noneIdle = ["washer", "washer_dryer", "dryer", "dishwasher"].includes(kind);
-  const usable = mainIds.some((i) => hass.states[i] && (!BAD.includes(String(hass.states[i].state).toLowerCase()) || (noneIdle && String(hass.states[i].state).toLowerCase() === "none")));
+  const usable = (sf && !!(m.door || m.fdoor || m.temp || m.ftemp || m.sfCool || m.sfFreeze || pw || pwS)) || mainIds.filter(i => !sf || ![c.temperature,c.power,c.power_solar].includes(i)).some((i) => hass.states[i] && (!BAD.includes(String(hass.states[i].state).toLowerCase()) || (noneIdle && String(hass.states[i].state).toLowerCase() === "none")));
   // LG laundry drawing: more words, more pictures (see LG_MORE)
   const lgPic = ["washer", "washer_dryer", "dryer"].includes(kind) && /^lg/i.test(String(c.model || ""));
   const lgKit = m.kit = lgKitOf(kind, c); // LG kitchen drawing (lg-kitchen.js)
@@ -8895,7 +9017,21 @@ ApplianceCardBase.prototype._compute = function () {
     else if (powered || (watts === null && base === "running")) m.status = "heating";
     else m.status = "ready";
   } else if (kind === "oven") {
-    if (["off", "idle", "standby", "unavailable", "finished"].includes(base)) m.status = base === "standby" ? "off" : base;
+    if(samsungBespokeOven(c)){
+      const dual=samsungBespokeOven(c).dual&&Number(c.cavities)!==1;
+      m.sovJob=samsungOvenJob(main);m.sovJob2=dual?samsungOvenJob(S(c.status_2)):null;
+      m.status=m.sovJob.status;m.dual=dual;m.active2=!!m.sovJob2?.active;
+      m.tempVal=samsungOvenTemperature(m.temp);m.temp2=dual?samsungOvenTemperature(S(c.temperature_2)):null;
+      if(m.tempVal===null)m.temp=null;
+      m.targetVal=samsungOvenTemperature(m.target,true);m.target2=dual?samsungOvenTemperature(S(c.target_temperature_2),true):null;
+      m.targetUnit=m.target?.attributes?.unit_of_measurement;
+      m.temp2Unit=S(c.temperature_2)?.attributes?.unit_of_measurement;
+      m.target2Unit=S(c.target_temperature_2)?.attributes?.unit_of_measurement;
+      m.remaining2=dual?parseRemaining(S(c.remaining_2)):null;
+      if(m.door && (domainOf(m.door.entity_id)!=="binary_sensor"||!["on","off"].includes(m.door.state)))m.door=null;
+      // Program/target/remaining may be displayed as supplied, never as active heat.
+      m.sw=null;
+    } else if (["off", "idle", "standby", "unavailable", "finished"].includes(base)) m.status = base === "standby" ? "off" : base;
     else if (m.tempVal != null && m.targetVal != null && m.tempVal < m.targetVal - 5) m.status = "preheating";
     else m.status = "heating";
   } else if (kind === "pellet_stove") {
@@ -9507,8 +9643,9 @@ ApplianceCardBase.prototype._compute = function () {
     // bi-zone : seuil propre à la zone basse (vins blancs), sinon le même
     if (m.zone2 != null && m.zone2 > (c.max_temperature_2 ?? maxW)) m.alerts.push("too_warm");
   } else if (kind === "fridge") {
-    if (base === "off" || base === "unavailable") m.status = base;
-    else m.status = powered ? "cooling" : "standby";
+    if (base === "off" || (!sf && base === "unavailable")) m.status = base;
+    else m.status = sf ? (isOn(m.sfCool) || isOn(m.sfFreeze) ? "cooling" : "standby") : powered ? "cooling" : "standby";
+    if (sf && m.status !== "off" && m.status !== "unavailable") m.wmCls = [isOn(m.sfCool) ? "sf-cool" : "", isOn(m.sfFreeze) ? "sf-freeze" : ""].filter(Boolean).join(" ");
     const T = m.T;
     m.maxF = c.max_temperature ?? (T ? T.c(8) : 8); m.maxZ = c.freezer_max_temperature ?? (T ? T.c(-12) : -12);
     m.ftempVal = T ? T.conv(num(m.ftemp), m.ftemp) : num(m.ftemp);
@@ -10332,7 +10469,7 @@ ApplianceCardBase.prototype._render = function (m) {
   // unload_entity (#967) : interrupteur « linge à étendre / vaisselle à ranger » allumé en fin de cycle → badge rouge et contour rouge,
   // un appui sur la carte l'éteint (voir base.js) ; unload_label remplace le texte. Compte comme une alerte pour hide_when_inactive.
   const unload = ["washer", "dryer", "washer_dryer", "dishwasher"].includes(kind) && !!c.unload_entity && isOn(hass.states[c.unload_entity]);
-  const hideWouldApply = this._applyHide(active || !!(m.oven2 && m.oven2.on), m.alerts.length > 0 || unload || (!!m.bk && ["paused", "bk_out", "bk_wait", "ready"].includes(m.status)));
+  const hideWouldApply = this._applyHide(active || !!m.sovJob2?.active || !!(m.oven2 && m.oven2.on), m.alerts.length > 0 || unload || (!!m.bk && ["paused", "bk_out", "bk_wait", "ready"].includes(m.status)));
   this._fit(active);
   // imprimantes 3D dessinées avec le repère « ? » : « unknown » (état annoncé par l'intégration) se distingue de « unavailable »
   const unknown = kind === "printer_3d" && m.status === "unavailable" && !!m.main && String(m.main.state).toLowerCase() === "unknown" && !!this.shadowRoot.querySelector(".pd-unk");
@@ -10341,12 +10478,18 @@ ApplianceCardBase.prototype._render = function (m) {
   const drumEmpty = (kind === "washer" || lgPic) && !unload && (["off", "idle", "standby", "unavailable"].includes(m.status) || /wm-frost/.test(m.wmCls)) && !/^paus/i.test(m.main ? m.main.state : "") && !WD_STOPPED.includes(String(m.main ? m.main.state : "").toLowerCase());
   $("wrap").className = [
     "wrap", c.layout === "split" ? "layout-split" : "", `k-${kind}`, `st-${m.status}`, m.status === "self_test" ? "st-heating" : "", unknown ? "is-unknown" : "", `accent-${m.accent || this._def.accent}`,
-    active ? "active" : "", kind === "generic" && c.dim_when_off === false ? "no-dim" : "", m.dual ? "dual" : "", m.bk ? "has-bk" : "", m.active2 ? "active2" : "", m.phase ? `ph-${m.phase}` : "",
+    active ? "active" : "", kind === "generic" && c.dim_when_off === false ? "no-dim" : "", m.dual ? "dual" : "", m.bk ? "has-bk" : "", m.active2 ? "active2" : "", m.sovJob2&&m.sovJob2.status!=="unavailable"?"sov-partial":"", m.phase ? `ph-${m.phase}` : "",
     m.alerts.length ? "alert" : "", isOn(m.door) || m.doorErr ? "door-open" : "", m.wmCls || "", drumEmpty ? "drum-empty" : "", m.leak ? "leak" : "", isOn(m.fdoor) ? "fz-open" : "",
     m.alerts.includes("too_warm") ? "warm" : "", m.alerts.includes("humid") ? "humid" : "", kind === "smart_plug" ? this._indClasses() : "", c.animations === false ? "no-anim" : c.animations === true ? "force-anim" : "", m.lights ? "lights-on" : "", kind === "ceiling_fan" && c.show_light === false ? "no-light" : "", m.solarHeat ? "solar-heat" : "", hideWouldApply ? "would-hide" : "", m.acMode ? `mode-${m.acMode}` : "", m.osc ? "osc" : "", m.xbMedia ? `xb-${m.xbMedia}` : "", m.vxDir ? `vx-${m.vxDir}` : kind === "vmc" ? "vx-extract" : "", m.vxSpeed ? `vx-s${m.vxSpeed}` : "", kind === "printer_3d" ? p3Classes(m) : "",
   ].filter(Boolean).join(" ");
 
   // illustration dynamic parts
+  if(m.sovJob){
+    [m.sovJob,m.sovJob2].forEach((j,i)=>{
+      const g=this.shadowRoot.querySelector(".sov-job-"+(i+1));if(!g||!j)return;
+      g.setAttribute("data-job",j.status);g.setAttribute("aria-label",j.job);g.querySelector(".sov-text").textContent=j.status==="unavailable"?"—":j.job.replaceAll("_"," ").toUpperCase().slice(0,18);
+    });
+  }
   if (kind === "av_receiver") {
     // Only signal a change. A resting device stays still and a refresh does not replay it.
     const marker = $("wrap").querySelector(".denon .av-lcd");
@@ -11342,10 +11485,10 @@ ApplianceCardBase.prototype._render = function (m) {
     // show_temperature / show_target : masquer la température de la pièce et la consigne (clim : icône seule)
     if (m.tempVal != null && c.show_temperature !== false) tile("mdi:thermometer", `${fmtNum(hass, m.tempVal, td, 0, tEntity)} ${m.tempUnit}`, lb("temperature"), tEntity);
     if (kind === "water_heater" && m.outletVal != null && c.show_outlet_temperature !== false) tile("mdi:water-thermometer-outline", `${fmtNum(hass, m.outletVal, td, 0, c.outlet_temperature)} ${hass.states[c.outlet_temperature]?.attributes?.unit_of_measurement || m.tempUnit}`, lb("outlet_temp"), c.outlet_temperature);
-    if (m.targetVal != null && c.show_target !== false) tile("mdi:target", `${fmtNum(hass, m.targetVal, td, 0, c.target_temperature || tEntity)} ${m.tempUnit}`, lb("target"), c.target_temperature || tEntity);
+    if (m.targetVal != null && c.show_target !== false) tile("mdi:target", `${fmtNum(hass, m.targetVal, td, 0, c.target_temperature || tEntity)} ${m.targetUnit||m.tempUnit}`, lb("target"), c.target_temperature || tEntity);
     if (m.dual) {
-      if (m.temp2 != null) tile("mdi:thermometer", `${fmtNum(hass, m.temp2, 0, 0, c.temperature_2)} ${m.tempUnit}`, lb("temperature_2"), c.temperature_2);
-      if (m.target2 != null && m.target2 > 0) tile("mdi:target", `${fmtNum(hass, m.target2, 0, 0, c.target_temperature_2)} ${m.tempUnit}`, lb("target_2"), c.target_temperature_2);
+      if (m.temp2 != null) tile("mdi:thermometer", `${fmtNum(hass, m.temp2, 0, 0, c.temperature_2)} ${m.temp2Unit||m.tempUnit}`, lb("temperature_2"), c.temperature_2);
+      if (m.target2 != null && m.target2 > 0) tile("mdi:target", `${fmtNum(hass, m.target2, 0, 0, c.target_temperature_2)} ${m.target2Unit||m.tempUnit}`, lb("target_2"), c.target_temperature_2);
       if (m.remaining2 != null && m.remaining2 > 0) tile("mdi:timer-sand", fmtDuration(m.remaining2), lb("remaining_2"), c.remaining_2);
       if (m.st2) tile("mdi:stove", stateText(hass, m.st2), lb("cavity_2"), c.status_2);
     }
@@ -11621,11 +11764,12 @@ const lgKitchenForm = (kind) => {
   if (!LG_KITCHEN[kind]) return [];
   const used = Object.values(LG_KITCHEN[kind]).flat(), ent = (name, domain, more) => ({ name, selector: { entity: { ...(domain ? { domain } : {}), ...more } } });
   return [
-    ...(kind === "microwave" ? [] : [{ name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: tr(null, "printer_drawing") }, ...lgKitchenModels(kind)] } } }]),
+    ...(["microwave","oven"].includes(kind) ? [] : [{ name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: tr(null, "printer_drawing") }, ...lgKitchenModels(kind), ...(kind === "fridge" ? Object.entries(SAMSUNG_RS70F).map(([value, [sku, desc]]) => ({ value, label: `Samsung ${sku} · ${desc}` })) : [])] } } }]),
     ...(kind === "fridge" || used.length < 2 ? [] : [{ name: "finish", selector: { select: { mode: "dropdown", options: LG_K_FINISH.filter((o) => used.includes(o.value)).map((o) => (kind === "oven" && o.value === "black" ? { ...o, label: "Inox noir / Black Stainless Steel" } : o)) } } }]),
     ...(kind === "beer_tap" ? [ent("program", ["sensor", "select", "input_select"])] : []),
     ...(["microwave", "wine_cooler"].includes(kind) ? [ent("light", ["light", "number", "select", "switch", "binary_sensor"])] : []), ...(kind === "microwave" ? [ent("fan_speed", ["fan", "number", "select", "sensor"])] : []),
     ...(kind === "hob" ? [ent("zone_5", ["sensor", "number", "select", "input_number"]), ...[1, 2, 3, 4, 5].map((i) => ent(`zone_state_${i}`, "sensor"))] : []),
+    ...(kind === "fridge" ? [ent("samsung_power_cool", "switch"), ent("samsung_power_freeze", "switch")] : []),
     ...(["fridge", "chest_freezer"].includes(kind) ? [1, 2, 3, 4].map((i) => ent(`compartment_${i}`, ["sensor", "select"])) : []),
     ent("lamps", null, { multiple: true }), ...(["hob", "range_hood", "beer_tap"].includes(kind) ? [] : [ent("notification", "event")]), ...(kind === "dishwasher" ? [ent("error", ["event", "sensor"]), ent("delayed_end", "sensor")] : []), ...(["dishwasher", "oven", "hob"].includes(kind) ? [ent("remote_start", "binary_sensor")] : []),
   ];
@@ -11739,6 +11883,8 @@ function buildForm(kind) {
               { value: "bosch_hbg7741b1b", label: "Bosch HBG7741B1B" },
               { value: "siemens_hb776g1b1b", label: "Siemens HB776G1B1B" },
               { value: "neff_b54cr71n0b", label: "NEFF B54CR71N0B" },
+              ...lgKitchenModels(kind),
+              ...Object.entries(SAMSUNG_BESPOKE_OVENS).map(([value,m])=>({value,label:"Samsung "+m.sku+" · Satin Beige"})),
             ] } } },
            { name: "last_cycle", selector: { boolean: {} } }, { name: "cavities", selector: { number: { min: 1, max: 2, step: 1, mode: "box" } } }] : []),
           ...(kind === "water_heater" ? [{ name: "last_cycle", selector: { boolean: {} } }, { name: "show_outlet_temperature", selector: { boolean: {} }, default: true }, { name: "show_leak", selector: { boolean: {} }, default: true },
@@ -12109,8 +12255,8 @@ function buildForm(kind) {
       },
     ],
     computeHelper: (s) => (s.name === "device" ? edLabel("f_device_help") : undefined),
-    computeLabel: (s) => (/^(zone_state|compartment)_\d$/.test(s.name) ? `${edLabel(`f_${s.name.slice(0, -2)}`)} ${s.name.slice(-1)}` : s.name ? edLabel(kind === "printer" && s.name === "counter" ? "f_page_counter" : kind === "solar" && s.name === "max_power" ? "f_max_power_solar" : kind === "wine_cooler" && s.name === "max_temperature" ? "f_max_temperature_wine" : kind === "air_compressor" && s.name === "pressure" ? "f_pressure_tank" : ["contact_grill", "iron", "steam_station"].includes(kind) && s.name === "ready_minutes" ? "f_grill_ready_minutes" : kind === "cookeo" && s.name === "style" ? "f_cookeo_style" : kind === "fridge" && s.name === "style" ? "f_fridge_style" : kind === "fridge" && s.name === "finish" ? "f_fridge_finish" : kind === "tv" && s.name === "style" ? "f_tv_style" : kind === "tv" && s.name === "model" ? "f_tv_model" : kind === "ceiling_fan" && s.name === "show_controls" ? "f_show_fan_controls" : kind === "tv" && s.name === "show_controls" ? "f_show_controls_tv" : kind === "tv" && s.name === "show_media" ? "f_show_media_tv" : kind === "desktop_pc" && s.name === "style" ? "f_pc_style" : ["thermomix", "microwave", "vmc", "kettle", "phone_charger", "deep_fryer", "switch2"].includes(kind) && s.name === "model" ? "f_thermomix_model" : kind === "air_fryer" && s.name === "model" ? "f_thermomix_model" : kind === "smart_speaker" && s.name === "model" ? "f_speaker_model" : kind === "smart_speaker" && s.name === "finish" ? "f_speaker_finish" : ["printer_3d", "printer"].includes(kind) && s.name === "model" ? "f_printer_model" : ["monitor", "phone_charger", "piano", "thermomix", "printer"].includes(kind) && s.name === "standby_threshold" ? "f_standby_threshold_monitor" : ["ps5", "xbox_one"].includes(kind) && s.name === "standby_threshold" ? "f_standby_threshold_ps5" : kind === "switch2" && s.name === "standby_threshold" ? "f_standby_threshold_switch2" : kind === "server_rack" && s.name === "max_power" ? "f_max_power_rack" : kind === "radiator" && s.name === "max_power" ? "f_max_power_rad" : kind === "radiator" && s.name === "style" ? "f_radiator_style" : s.name === "view" ? "f_view" : `f_${s.name}`) : undefined),
-  }, deviceRules(kind));
+    computeLabel: (s) => (s.name === "samsung_power_cool" ? "Samsung Power Cool" : s.name === "samsung_power_freeze" ? "Samsung Power Freeze" : /^(zone_state|compartment)_\d$/.test(s.name) ? `${edLabel(`f_${s.name.slice(0, -2)}`)} ${s.name.slice(-1)}` : s.name ? edLabel(kind === "printer" && s.name === "counter" ? "f_page_counter" : kind === "solar" && s.name === "max_power" ? "f_max_power_solar" : kind === "wine_cooler" && s.name === "max_temperature" ? "f_max_temperature_wine" : kind === "air_compressor" && s.name === "pressure" ? "f_pressure_tank" : ["contact_grill", "iron", "steam_station"].includes(kind) && s.name === "ready_minutes" ? "f_grill_ready_minutes" : kind === "cookeo" && s.name === "style" ? "f_cookeo_style" : kind === "fridge" && s.name === "style" ? "f_fridge_style" : kind === "fridge" && s.name === "finish" ? "f_fridge_finish" : kind === "tv" && s.name === "style" ? "f_tv_style" : kind === "tv" && s.name === "model" ? "f_tv_model" : kind === "ceiling_fan" && s.name === "show_controls" ? "f_show_fan_controls" : kind === "tv" && s.name === "show_controls" ? "f_show_controls_tv" : kind === "tv" && s.name === "show_media" ? "f_show_media_tv" : kind === "desktop_pc" && s.name === "style" ? "f_pc_style" : ["thermomix", "microwave", "vmc", "kettle", "phone_charger", "deep_fryer", "switch2"].includes(kind) && s.name === "model" ? "f_thermomix_model" : kind === "air_fryer" && s.name === "model" ? "f_thermomix_model" : kind === "smart_speaker" && s.name === "model" ? "f_speaker_model" : kind === "smart_speaker" && s.name === "finish" ? "f_speaker_finish" : ["printer_3d", "printer"].includes(kind) && s.name === "model" ? "f_printer_model" : ["monitor", "phone_charger", "piano", "thermomix", "printer"].includes(kind) && s.name === "standby_threshold" ? "f_standby_threshold_monitor" : ["ps5", "xbox_one"].includes(kind) && s.name === "standby_threshold" ? "f_standby_threshold_ps5" : kind === "switch2" && s.name === "standby_threshold" ? "f_standby_threshold_switch2" : kind === "server_rack" && s.name === "max_power" ? "f_max_power_rack" : kind === "radiator" && s.name === "max_power" ? "f_max_power_rad" : kind === "radiator" && s.name === "style" ? "f_radiator_style" : s.name === "view" ? "f_view" : `f_${s.name}`) : undefined),
+  }, ["fridge","oven"].includes(kind) ? (c) => deviceRules(kind, c) : deviceRules(kind));
 }
 
 /* ------------------------------------------------------------------ */
@@ -12689,6 +12835,16 @@ margin-top: 1.5px !important;
 .k-oven.active2 .element2 { stroke: #ff5a1f; filter: drop-shadow(0 0 2px #ff7a2e); animation: ac-pulse 1.8s ease-in-out infinite; }
 .k-oven.active2 .haze2 path { animation: ac-steam 2.4s ease-out infinite; }
 .k-oven.dual:not(.active) .element { animation: none; }
+.sov-dot{fill:#64748b}
+.sov-job[data-job="preheating"] .sov-dot{fill:#fb923c;animation:ac-pulse 1.6s ease-in-out infinite}
+.sov-job[data-job="cooking"] .sov-dot{fill:#eab308;animation:ac-pulse 2.6s ease-in-out infinite}
+.sov-job[data-job="running"] .sov-dot{fill:#2dd4bf;animation:ac-pulse 2s ease-in-out infinite}
+.sov-job[data-job="cooling"] .sov-dot{fill:#60a5fa;animation:ac-pulse 3s ease-in-out infinite}
+.sov-job[data-job="finished"] .sov-dot{fill:#4ade80}
+.sov-job[data-job="paused"] .sov-dot,.sov-job[data-job="delayed"] .sov-dot{fill:#facc15}
+.no-anim .sov-dot{animation:none!important}
+@media(prefers-reduced-motion:reduce){.sov-dot{animation:none!important}}
+.k-oven.st-unavailable.sov-partial .illus {opacity:1;filter:none}
 .k-radiator { --heat: 0; }
 .rglow { opacity: 0; transition: opacity 1.2s; }
 .k-radiator.st-heating .rglow { opacity: calc(var(--heat) * .55); animation: ac-hob 3s ease-in-out infinite; --lvl: calc(var(--heat) * .55); }
@@ -13171,6 +13327,14 @@ margin-top: 1.5px !important;
 @keyframes ac-pulse { 0%,100% { opacity: 1; } 50% { opacity: .45; } }
 @keyframes ac-turn { 0% { transform: translateX(0) scaleX(1); } 25% { transform: translateX(7px) scaleX(.86); } 50% { transform: translateX(0) scaleX(1); } 75% { transform: translateX(-7px) scaleX(.86); } 100% { transform: translateX(0) scaleX(1); } }
 @keyframes ac-mist { 0% { opacity: 0; transform: translate(0,0); } 30% { opacity: .8; } 100% { opacity: 0; transform: translate(4px,3px); } }
+.sf-freezer-door,.sf-fridge-door { transition: transform .6s cubic-bezier(.3,.7,.3,1); }
+.fz-open .sf-freezer-door { transform: scaleX(.16) skewY(-6deg); }
+.door-open .sf-fridge-door { transform: scaleX(.16) skewY(6deg); }
+.sf-mode { opacity:0; }
+.sf-freeze .sf-freeze-mode,.sf-cool .sf-cool-mode { opacity:1; animation: ac-pulse 2.4s ease-in-out infinite; }
+.no-anim .sf-freezer-door,.no-anim .sf-fridge-door { transition:none!important; }
+.st-unavailable .sf-freezer-door,.st-unavailable .sf-fridge-door { transition:none!important; }
+@media (prefers-reduced-motion: reduce) { .wrap:not(.force-anim) .sf-freezer-door,.wrap:not(.force-anim) .sf-fridge-door { transition:none!important; } }
 .k-air_fryer .lcd { fill: #3b2c22; }
 .k-air_fryer.active .lcd { fill: #ff9a4a; }
 .k-air_fryer.st-finished .lcd { fill: #3ddc84; }

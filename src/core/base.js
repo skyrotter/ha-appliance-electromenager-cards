@@ -100,13 +100,14 @@ class ApplianceCardBase extends HTMLElement {
       if (this._hass && this._config) this._update(true);
     }, { once: true });
     // multiprise : les prises commandées (outlets) suffisent, sans entité globale (ex. Lidl TS011F, un switch par prise)
-    if (!dvIds(config).length && !["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5"].some((f) => config[f]) && !(Array.isArray(config.outlets) && config.outlets.some((i) => typeof i === "string" && i)) && !basketList(config).length) {
+    if (!dvIds(config).length && !["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5"].some((f) => config[f]) && !(Array.isArray(config.outlets) && config.outlets.some((i) => typeof i === "string" && i)) && !basketList(config).length && !(this.constructor.kind === "fridge" && samsungFridgeModel(config) && ["door","freezer_door","freezer_temperature","samsung_power_cool","samsung_power_freeze"].some(k => config[k])) && !(this.constructor.kind==="oven" && samsungBespokeOven(config)?.dual && config.status_2)) {
       throw new Error(tr(undefined, "err_need_entity"));
     }
     this._clearConfirmation();
     this._cfgIn = { ...config };
-    this._dv = deviceFill(deviceRules(this.constructor.kind), this._cfgIn, this._hass || dvPage());
+    this._dv = deviceFill(deviceRules(this.constructor.kind, this._cfgIn), this._cfgIn, this._hass || dvPage());
     this._config = autonotifyFill(this.constructor.kind, this._dv.cfg, this._hass, this._cfgIn);
+    if(this.constructor.kind==="oven")this._config=samsungBespokeConfig(this._config);
     this._anSig = this._hass && this._hass.entities; this._anDev = this._hass && this._hass.devices;
     // options des lectures d'historique changées : on oublie ce qui a été lu (dernier cycle, durée de référence, période, durée d'utilisation)
     // et les lectures encore en cours pour l'ancienne config sont ignorées (jeton _fetchTok)
@@ -136,8 +137,9 @@ class ApplianceCardBase extends HTMLElement {
     const stale = deviceStale(this._dv, hass);
     if (this._cfgIn && hass && (stale || hass.entities !== this._anSig || hass.devices !== this._anDev)) {
       this._anSig = hass.entities; this._anDev = hass.devices;
-      if (stale) this._dv = deviceFill(deviceRules(this._kind), this._cfgIn, hass);
-      const nc = autonotifyFill(this._kind, this._dv.cfg, hass, this._cfgIn);
+      if (stale) this._dv = deviceFill(deviceRules(this._kind, this._cfgIn), this._cfgIn, hass);
+      let nc = autonotifyFill(this._kind, this._dv.cfg, hass, this._cfgIn);
+      if(this._kind==="oven")nc=samsungBespokeConfig(nc);
       if (nc.entity !== this._config.entity || nc.unload_entity !== this._config.unload_entity || (stale && JSON.stringify(nc) !== JSON.stringify(this._config))) { this.setConfig(this._cfgIn); return; }
     }
     if (this._config) this._update(false);
@@ -209,7 +211,7 @@ class ApplianceCardBase extends HTMLElement {
   _ids() {
     const c = this._config;
     return ["entity", "error", "delayed_end", "remote_start", "notification", "status_2", "temperature_2", "target_temperature_2", "remaining_2", "power", "power_factor", "current", "voltage", "power_solar", "energy_solar", "energy", "cost", "remaining", "progress", "program", "phase", "door", "switch",
-      "switch_low", "switch_high", "direction", "pressure", "runtime_total", "switch_ph_plus", "switch_ph_minus", "switch_electrolysis", "switch_heat_pump", "switch_shower", "presence", "entity_focus", "entity_activity", "entity_presence", "low_water", "water_level", "steam", "incline", "power_level", "pellet_level", "ph", "orp", "dose_interval", "dose_timer", "dose_volume", "dose_time", "pressure", "tds", "salt", "chlorine", "runtime", "usage_time", "speed", "bed_temperature", "humidity", "light", "keg_level", "pouring", "battery_level", "zone2_temperature", "zone_1", "zone_2", "zone_3", "zone_4", "zone_5", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5", "compartment_1", "compartment_2", "compartment_3", "compartment_4", "mode", "window", "temperature", "target_temperature", "freezer_temperature", "flex_temperature", "freezer_door", "target_humidity", "tank_full", "fan_speed", "clean_water", "dirty_water", "hot_water_level", "hot_water_volume", "outlet_temperature", "pm25", "filter",
+      "switch_low", "switch_high", "direction", "pressure", "runtime_total", "switch_ph_plus", "switch_ph_minus", "switch_electrolysis", "switch_heat_pump", "switch_shower", "presence", "entity_focus", "entity_activity", "entity_presence", "low_water", "water_level", "steam", "incline", "power_level", "pellet_level", "ph", "orp", "dose_interval", "dose_timer", "dose_volume", "dose_time", "pressure", "tds", "salt", "chlorine", "runtime", "usage_time", "speed", "bed_temperature", "humidity", "light", "keg_level", "pouring", "battery_level", "zone2_temperature", "zone_1", "zone_2", "zone_3", "zone_4", "zone_5", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5", "compartment_1", "compartment_2", "compartment_3", "compartment_4", "mode", "window", "temperature", "target_temperature", "freezer_temperature", "flex_temperature", "freezer_door", "samsung_power_cool", "samsung_power_freeze", "target_humidity", "tank_full", "fan_speed", "clean_water", "dirty_water", "hot_water_level", "hot_water_volume", "outlet_temperature", "pm25", "filter",
       // autres entités lues à l'affichage (tuiles de séance, projecteur, encres, message d'imprimante, compteur, boutons, soleil, prix du kWh)
       "cadence", "distance", "heart_rate", "calories", "lamp_hours", "picture_mode", "screen_switch", "ink_black", "ink_cyan", "ink_magenta", "ink_yellow", "ink_color",
       "status_message", "counter", "button_on", "button_off", "sun_entity", "unload_entity", "leak", "projector", "current_layer", "total_layers"].map((k) => c[k])

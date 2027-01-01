@@ -1,3 +1,41 @@
+// Exact OEM satin-beige European Bespoke pair. The lower annotation is a card status cue, never a physical display.
+const SAMSUNG_BESPOKE_OVENS = Object.freeze({
+  samsung_nv7b6665iaa_u2: {sku:"NV7B6665IAA/U2", w:595,h:596,dual:true},
+  samsung_nq5b6753caa_u2: {sku:"NQ5B6753CAA/U2", w:595,h:456,dual:false}
+});
+const samsungBespokeOven = c => Object.hasOwn(SAMSUNG_BESPOKE_OVENS,c?.model) ? SAMSUNG_BESPOKE_OVENS[c.model] : null;
+// Exact device-picker candidates. Manual entity bindings remain authoritative. Do not use a generic oven state, power, or broad single sensor fallback.
+const samsungBespokeRules = (c,rules) => !samsungBespokeOven(c)?rules:{...rules,
+  entity:"sensor:oven_job_state!cavity|lower;sensor:oven_machine_state!cavity|lower;sensor:machine_state~upper;sensor:oven_state~upper",
+  status_2:"sensor:oven_job_state_cavity_01|oven_machine_state_cavity_01|oven_job_state_lower|oven_state_lower;sensor:machine_state~lower",
+  temperature:"sensor:oven_current_temperature|oven_current_cavity_temperature|oven_temperature|upperoven_display_temperature!target|setpoint|probe|lower|cavity_01;sensor@temperature:current_temperature~upper",
+  temperature_2:"sensor:oven_temperature_cavity_01|oven_current_temperature_lower|oven_lower_current_temperature;sensor@temperature:current_temperature~lower",
+  door:"binary_sensor@opening:door;binary_sensor@door:door",
+  switch:""
+};
+const samsungBespokeConfig = c => {
+  const m=samsungBespokeOven(c); if(!m)return c;
+  // The model monitors appliance state. Generic device discovery must not wire a start, lock or lamp switch as power.
+  return {...c,cavities:m.dual && Number(c.cavities)!==1?2:1,switch:undefined,extra_controls:[],tap_action:undefined,hold_action:undefined};
+};
+const samsungBespokeOvenArt = c => {
+  const m=samsungBespokeOven(c);if(!m)return "";
+  const w=108,h=w*m.h/m.w,x=6,y=17+(108-h)/2, fx=x+15,fy=y+29,fw=w-30,fh=h-44;
+  const dual=m.dual&&Number(c.cavities)!==1;
+  const cue=(n,cx)=> `<g class="sov-job sov-job-${n}" data-job="unavailable"><rect x="${cx-24}" y="128" width="48" height="8" rx="2" fill="#171d24"/><circle class="sov-dot" cx="${cx-19}" cy="132" r="1.6"/><text class="sov-text" x="${cx+2}" y="133.8" font-size="4" text-anchor="middle" fill="#d1d5db">—</text></g>`;
+  return `<defs>${DEFS}<linearGradient id="ID-sov-beige" x2="0" y2="1"><stop stop-color="#d9d3c8"/><stop offset="1" stop-color="#c9c4ba"/></linearGradient><linearGradient id="ID-sov-glass" x2="0" y2="1"><stop stop-color="#303134"/><stop offset="1" stop-color="#111316"/></linearGradient></defs>
+    <g class="samsung-bespoke-oven" data-model="${m.sku}" data-finish="satin-beige" data-view="front" data-physical-width="${m.w}" data-physical-height="${m.h}">
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#ID-sov-beige)" stroke="#a9a59d" stroke-width=".4"/>
+      <rect x="35" y="${y+3}" width="50" height="11" fill="#151719" rx=".3"/>
+      <rect x="38" y="${y+5}" width="28" height="7" fill="#101315"/><circle cx="79" cy="${y+8.5}" r="2.8" fill="#181b1c" stroke="#43474a" stroke-width=".5"/>
+      <path d="M7 ${y+17}h106" stroke="#282728" stroke-width="1.4"/>
+      <rect x="11" y="${y+19}" width="98" height="3.1" rx=".6" fill="#1b1c1d" stroke="#494745" stroke-width=".4"/>
+      <rect x="${fx}" y="${fy}" width="${fw}" height="${fh}" fill="url(#ID-sov-glass)" stroke="#5b5b59" stroke-width=".6"/>
+      <path d="M${fx+3} ${fy+fh*.64}h${fw-6}m-${fw-6} 2h${fw-6}" stroke="#676a6e" opacity=".55" stroke-width=".6"/>
+      <path d="M${fx+1} ${fy+1}h${fw-2}l-${fw*.5} ${fh*.62}z" fill="#fff" opacity=".045"/>
+      <text x="60" y="${y+h-6}" font-size="2.6" fill="#77736f" font-weight="500" text-anchor="middle">SAMSUNG</text>
+    </g>${dual?cue(1,33)+cue(2,87):cue(1,60)}`;
+};
 // Four encastré simple, de face. Les vues de côté et double conservent leur géométrie.
 const ovensView = (model) => {
   const brand = new Map([["bosch_hbg7741b1b", "BOSCH"], ["siemens_hb776g1b1b", "SIEMENS"], ["neff_b54cr71n0b", "NEFF"]]).get(model);

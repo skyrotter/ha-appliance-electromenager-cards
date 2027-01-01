@@ -171,9 +171,11 @@ const deviceFill = (rules, cfg, hass) => {
   }
   return { cfg: out, reg, dev: hass.devices, miss: all.concat(kids).map((e) => e.entity_id).filter((i) => !S[i]) };
 };
-const deviceRules = (kind) => {
+const deviceRules = (kind, c) => {
+  if (kind === "fridge" && samsungFridgeModel(c)) return { power:"$power", energy:"$energy", cost:"$cost", temperature:"sensor@temperature:cooler_temperature|refrigerator_actual_temp|fridge_temp!target|setpoint|desired|freezer", freezer_temperature:"sensor@temperature:freezer_temperature|freezer_actual_temp|freezer_temp!target|setpoint|desired", door:"binary_sensor@door:cooler_door|refrigerator_door|fridge_door!freezer", freezer_door:"binary_sensor@door:freezer_door", samsung_power_cool:"smartthings.switch:power_cool+set", samsung_power_freeze:"smartthings.switch:power_freeze+set" };
   const own = DV_KINDS[kind] || {};
-  return { ...Object.fromEntries(DEF[kind].fields.filter((f) => DV_COMMON[f]).map((f) => [f, DV_COMMON[f]])), ...own };
+  const rules = { ...Object.fromEntries(DEF[kind].fields.filter((f) => DV_COMMON[f]).map((f) => [f, DV_COMMON[f]])), ...own };
+  return kind==="oven"?samsungBespokeRules(c,rules):rules;
 };
 // registry changed, or an entity of the device that had no state has one now
 const deviceStale = (r, hass) => !!r && !!hass && ((r.wait && !!hass.entities) || (!!r.reg && (r.reg !== hass.entities || r.dev !== hass.devices || r.miss.some((i) => hass.states[i]))));

@@ -235,3 +235,50 @@ SVG.fridge = (c) => {
   const f = fridgeFinish(c), body = FRIDGE[fridgeStyle(c)](!!(c && c.flex_temperature));
   return `${FRIDGE_DEFS}${f ? body.replace(/url\(#ID-inox\)/g, `url(#ID-${f})`) : body}${fridgeMist}`;
 };
+
+// Samsung UK Bespoke AI RS70F exact sales models. Front is the default; model fixes the physical finish.
+const SAMSUNG_RS70F = Object.freeze({
+  samsung_rs70f65qefeu: ["RS70F65QEFEU", "Series 6 · Black DOI · 659 L", true, false],
+  samsung_rs70f65qeteu: ["RS70F65QETEU", "Series 6 · Silver · 659 L", false, false],
+  samsung_rs70f68qbfeu: ["RS70F68QBFEU", "Series 7 · Black DOI · 655 L", true, false],
+  samsung_rs70f68qbteu: ["RS70F68QBTEU", "Series 7 · Silver · 655 L", false, false],
+  samsung_rs70f65keteu: ["RS70F65KETEU", "Series 6 · Silver · 640 L · Ice & Water", false, true],
+});
+const samsungFridgeModel = (c) => Object.prototype.hasOwnProperty.call(SAMSUNG_RS70F, String(c?.model || "").toLowerCase()) ? SAMSUNG_RS70F[String(c.model).toLowerCase()] : null;
+const samsungFridgeSVG = (c) => {
+  const [sku, , black, dispenser] = samsungFridgeModel(c);
+  const face = black ? ["#696b70", "#34353a", "#202125"] : ["#c4c6c9", "#8d9196", "#595d63"];
+  const inside = (x, w, freezer) => `
+    <rect x="${x}" y="7" width="${w}" height="119" rx="1.3" fill="#e4e8ed" stroke="#8c939b" stroke-width=".55"/>
+    <path d="M${x+2} 12h${w-4}M${x+1.5} 30h${w-3}M${x+1.5} 48h${w-3}M${x+1.5} 66h${w-3}M${x+1.5} 84h${w-3}" fill="none" stroke="#a6afb8" stroke-width=".9"/>
+    <rect x="${x+2}" y="86" width="${w-4}" height="17" rx="1.2" fill="#c7d1da" stroke="#a1aab4" stroke-width=".6"/>
+    <rect x="${x+2}" y="105" width="${w-4}" height="18" rx="1.2" fill="#c7d1da" stroke="#a1aab4" stroke-width=".6"/>
+    <path d="M${x+5} 89h${w-10}M${x+5} 108h${w-10}" stroke="#edf2f7" stroke-width=".9"/>
+    ${freezer && dispenser ? `<rect x="${x+1}" y="15" width="${w-2}" height="30" rx="1" fill="#c1c8d1" stroke="#8f99a3" stroke-width=".6"/>` : ""}
+    `;
+  // Internal panel is not drawn on closed doors. The two empty bays represent the chassis, not food inventory.
+  const doors = `
+   <rect x="27.8" y="3.9" width="64.4" height="126.2" rx="1.7" fill="#363b42" stroke="#26282c" stroke-width=".55"/>
+   ${inside(29.4,25.0,true)}${inside(58.8,31.8,false)}
+   <g class="sf-freezer-door" style="transform-origin:28px 0">
+    <rect x="28" y="4" width="27.0" height="125" rx="1.2" fill="url(#ID-sf-metal)" stroke="${face[2]}" stroke-width=".55"/>
+    <path d="M29.2 5.4v121.7" stroke="#fff" stroke-opacity=".22" stroke-width=".64"/>
+    <rect x="53.1" y="5" width="1.9" height="123" rx=".3" fill="#353940"/>
+    ${dispenser ? '<rect class="sf-dispenser" x="34" y="43" width="15.5" height="19.8" rx=".8" fill="#181b1f" stroke="#73767a" stroke-width=".7"/><rect x="35.6" y="47.3" width="12.3" height="12.6" rx=".85" fill="#303238"/><path d="M38 49.4h7.4v8.1H38z" fill="#22252a" stroke="#676b70" stroke-width=".55"/><path d="M35.8 61h11.8" stroke="#888b90" stroke-width=".7"/><rect x="35.6" y="44.3" width="12.3" height="2" fill="#25272a"/>' : ""}
+   </g>
+   <g class="sf-fridge-door" style="transform-origin:92px 0">
+    <rect x="57.7" y="4" width="34.3" height="125" rx="1.2" fill="url(#ID-sf-metal)" stroke="${face[2]}" stroke-width=".55"/>
+    <rect x="57.7" y="5" width="1.8" height="123" rx=".3" fill="#353940"/>
+    <path d="M90.7 5.5v121.6" stroke="#fff" stroke-opacity=".18" stroke-width=".55"/>
+    <text x="88.8" y="8.5" text-anchor="end" font-size="1.8" font-weight="600" fill="${black ? "#b1b3b7" : "#56595e"}">SAMSUNG</text>
+   </g>
+   <rect x="28.8" y="129" width="3.7" height="2.2" rx=".4" fill="#26282c"/><rect x="87" y="129" width="3.7" height="2.2" rx=".4" fill="#26282c"/>
+  `;
+  const side = c.view === "side";
+  // Optional oblique illustration; the door state groups retain their own transforms.
+  const body = side ? `<path class="sf-side" d="M35 4L20 12V120L35 125Z" fill="${face[2]}" stroke="#373a3e" stroke-width=".7"/><g transform="translate(7 0) translate(28 4) matrix(.86 .08 0 .96 0 0) translate(-28 -4)">${doors}</g>` : doors;
+  const mode = (x, cls) => `<g class="sf-mode ${cls}" transform="translate(${x} 136.3)" fill="none" stroke="#5ed4ff" stroke-width=".85" stroke-linecap="round"><path d="M-2.4 0H2.4M0 -2.4V2.4M-1.7 -1.7L1.7 1.7M-1.7 1.7L1.7 -1.7"/></g>`;
+  return `<defs>${DEFS}<linearGradient id="ID-sf-metal" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="${face[0]}"/><stop offset=".39" stop-color="${face[1]}"/><stop offset="1" stop-color="${face[2]}"/></linearGradient></defs><g class="samsung-rs70f" data-model="${sku}" data-view="${side ? "side" : "front"}"><ellipse cx="60" cy="132.7" rx="37" ry="3" fill="url(#ID-shadow)"/>${body}${mode(43, "sf-freeze-mode")}${mode(77, "sf-cool-mode")}</g>`;
+};
+const FRIDGE_GENERIC = SVG.fridge;
+SVG.fridge = (c) => samsungFridgeModel(c) ? samsungFridgeSVG(c) : FRIDGE_GENERIC(c);

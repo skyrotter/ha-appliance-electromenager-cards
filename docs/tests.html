@@ -6783,6 +6783,53 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+{ // Samsung Bespoke exact European paired ovens: reported SmartThings/LocalThings job only.
+ for(const [model,height,dual] of [['samsung_nv7b6665iaa_u2',596,true],['samsung_nq5b6753caa_u2',456,false]])for(const width of [360,240]){
+  const id='sensor.oven_job',lo='sensor.lower_job',t='sensor.actual',l='sensor.lower_actual',sw='switch.remote',a={device_class:'temperature',unit_of_measurement:'°C'};
+  const label=model+' '+width,cfg={model,entity:id,status_2:lo,temperature:t,temperature_2:l,switch:sw,tap_action:{action:'toggle'},extra_controls:[sw],animations:true,...(width===240?{layout:'split'}:{})};
+  const states=(job,low='ready')=>[mk(id,job),mk(lo,low),mk(t,'180',a),mk(l,'190',a),mk(sw,'on')];
+  const c=card('oven',cfg,states('ready'),'en'),q=k=>c.sr.querySelector(k),feed=(job,low)=>{const h=hassOf(states(job,low),'en');c.el.hass=h;return h;};
+  c.el.style.width=width+'px';
+  ok(label+' exact model straight front',!!q('[data-view="front"][data-physical-height="'+height+'"][data-finish="satin-beige"]')&&!!q('.sov-job-2')===dual);
+  ok(label+' no inferred heat from hot cavity',q('.sov-job-1').getAttribute('data-job')==='standby'&&!q('.element')&&!q('.haze')&&!q('.toggle'));
+  for(const [state,want] of [['preheat','preheating'],['cooking','cooking'],['cooling','cooling'],['running','running'],['paused','paused'],['finish','finished'],['unknown','unavailable'],['unavailable','unavailable']]){
+   feed(state,'ready');ok(label+' actual '+state,q('.sov-job-1').getAttribute('data-job')===want);
+  }
+  const h=feed('unknown','cooking');ok(label+' independently active lower',dual?q('.sov-job-2').getAttribute('data-job')==='cooking':!q('.sov-job-2'));q('.illus')?.click();
+  ok(label+' no automatic start or control',!h.calls.length&&!q('.toggle'));
+  feed('cooking','ready'); if(matchMedia('(prefers-reduced-motion: reduce)').matches)ok(label+' reduced motion',getComputedStyle(q('.sov-dot')).animationName==='none');
+  c.el.remove();
+ }
+ const F=customElements.get('appliance-oven-card').getConfigForm(),fields=F.schema.flatMap(x=>x.schema?[x,...x.schema]:[x]).filter(x=>x.name==='model');
+ ok('Samsung oven editor preserves single model selector and legacy LG/Bosch/Siemens/NEFF',fields.length===1&&['lg_wall_oven','bosch_hbg7741b1b','siemens_hb776g1b1b','neff_b54cr71n0b','samsung_nv7b6665iaa_u2','samsung_nq5b6753caa_u2'].every(v=>fields[0].selector.select.options.some(x=>x.value===v)));
+}
+
+
+// Samsung UK RS70F Bespoke AI side-by-side refrigerators: exact model, telemetry and reduced motion gate.
+{
+ const models=['rs70f65qefeu','rs70f65qeteu','rs70f68qbfeu','rs70f68qbteu','rs70f65keteu'];
+ const cfg={door:'binary_sensor.cooler_door',freezer_door:'binary_sensor.freezer_door',temperature:'sensor.cooler_temperature',freezer_temperature:'sensor.freezer_temperature',samsung_power_cool:'switch.power_cool',samsung_power_freeze:'switch.power_freeze',power:'sensor.power'};
+ const temp={device_class:'temperature',unit_of_measurement:'°C'},watts={device_class:'power',unit_of_measurement:'W'};
+ for(const sku of models)for(const view of [undefined,'side'])for(const compact of [false,true]){
+  const id='samsung_'+sku, tag=sku+' '+(view||'front')+' '+(compact?'compact':'normal'), data=[mk(cfg.door,'off'),mk(cfg.freezer_door,'off'),mk(cfg.temperature,'4',temp),mk(cfg.freezer_temperature,'-18',temp),mk(cfg.samsung_power_cool,'off'),mk(cfg.samsung_power_freeze,'off'),mk(cfg.power,'90',watts)];
+  const c=card('fridge',{model:id,...cfg,view,...(compact?{layout:'split'}:{})},data,'en');if(compact)c.el.style.width='260px';
+  const q=(x)=>c.sr.querySelector(x), patch=(pairs)=>{c.el.hass=hassOf(data.map(v=>Object.prototype.hasOwnProperty.call(pairs,v.entity_id)?{...v,state:pairs[v.entity_id]}:v),'en');};
+  ok(tag+' exact model/view/finish hidden display',q('.samsung-rs70f').dataset.model===sku.toUpperCase()&&q('.samsung-rs70f').dataset.view===(view||'front')&&!!q('.sf-side')===!!view&&!!q('.sf-dispenser')===sku.includes('65k')&&!q('.fr-temp,.ib-drop'));
+  ok(tag+' static when no rapid mode reported',has(c,'st-standby')&&!has(c,'sf-cool')&&!has(c,'sf-freeze')&&getComputedStyle(q('.sf-cool-mode')).opacity==='0'&&getComputedStyle(q('.sf-freeze-mode')).opacity==='0');
+  patch({[cfg.door]:'on'});ok(tag+' fridge door only',has(c,'door-open')&&!has(c,'fz-open'));
+  patch({[cfg.freezer_door]:'on'});ok(tag+' freezer door only',!has(c,'door-open')&&has(c,'fz-open'));
+  patch({[cfg.samsung_power_cool]:'on'});ok(tag+' explicit Power Cool',has(c,'sf-cool')&&!has(c,'sf-freeze')&&getComputedStyle(q('.sf-cool-mode')).opacity!=='0');
+  patch({[cfg.samsung_power_freeze]:'on'});ok(tag+' explicit Power Freeze',has(c,'sf-freeze')&&!has(c,'sf-cool')&&getComputedStyle(q('.sf-freeze-mode')).opacity!=='0');
+  patch(Object.fromEntries(data.map(x=>[x.entity_id,'unavailable'])));ok(tag+' unavailable neutral',has(c,'st-unavailable')&&!has(c,'door-open')&&!has(c,'fz-open')&&!has(c,'sf-cool')&&!has(c,'sf-freeze'));
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)ok(tag+' reduced motion',getComputedStyle(q('.sf-freezer-door')).transitionDuration==='0s'&&getComputedStyle(q('.sf-cool-mode')).animationName==='none');
+  ok(tag+' no automatic service calls or master power control',c.h.calls.length===0&&!c.sr.querySelector('#actions button'));c.el.remove();
+ }
+ const e=card('fridge',{model:'samsung_rs70f65qeteu',door:'binary_sensor.d'},[mk('binary_sensor.d','on')],'en');
+ ok('Samsung fridge standalone contact-only configuration',has(e,'door-open')&&!has(e,'st-unavailable'));e.el.remove();
+ const E=customElements.get('appliance-fridge-card'),form=E.getConfigForm(),schema=form.schema.flatMap(x=>x.schema?[x,...x.schema]:[x]),opts=schema.find(x=>x.name==='model').selector.select.options.map(x=>x.value);
+ ok('Samsung fridge editor: all five exact models, legacy LG remains',models.every(m=>opts.includes('samsung_'+m))&&opts.includes('lg_american'));
+}
+
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

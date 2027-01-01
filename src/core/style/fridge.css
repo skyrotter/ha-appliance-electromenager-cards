@@ -40,3 +40,13 @@
 @keyframes ac-pulse { 0%,100% { opacity: 1; } 50% { opacity: .45; } }
 @keyframes ac-turn { 0% { transform: translateX(0) scaleX(1); } 25% { transform: translateX(7px) scaleX(.86); } 50% { transform: translateX(0) scaleX(1); } 75% { transform: translateX(-7px) scaleX(.86); } 100% { transform: translateX(0) scaleX(1); } }
 @keyframes ac-mist { 0% { opacity: 0; transform: translate(0,0); } 30% { opacity: .8; } 100% { opacity: 0; transform: translate(4px,3px); } }
+
+/* Samsung RS70F: independent, reported door contact and rapid-mode indicators only. */
+.sf-freezer-door,.sf-fridge-door { transition: transform .6s cubic-bezier(.3,.7,.3,1); }
+.fz-open .sf-freezer-door { transform: scaleX(.16) skewY(-6deg); }
+.door-open .sf-fridge-door { transform: scaleX(.16) skewY(6deg); }
+.sf-mode { opacity:0; }
+.sf-freeze .sf-freeze-mode,.sf-cool .sf-cool-mode { opacity:1; animation: ac-pulse 2.4s ease-in-out infinite; }
+.no-anim .sf-freezer-door,.no-anim .sf-fridge-door { transition:none!important; }
+.st-unavailable .sf-freezer-door,.st-unavailable .sf-fridge-door { transition:none!important; }
+@media (prefers-reduced-motion: reduce) { .wrap:not(.force-anim) .sf-freezer-door,.wrap:not(.force-anim) .sf-fridge-door { transition:none!important; } }

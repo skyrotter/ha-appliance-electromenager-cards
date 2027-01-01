@@ -47,10 +47,31 @@ const LG_NOTES = [[/leak/, "leak"], [/drying_failed/, "warn", "dry"], [/error_du
 // on / off features of the same integration (attributes of the main sensor) -> lamp; the warnings first
 const LG_LAMPS = { detergent_low: "detlow", softener_low: "softlow", door_lock: "doorlock", child_lock: "child", remote_start: "remote", standby: "standby", detergent: "detergent", softener: "softener", steam: "steam", steam_softener: "steamsoft", turbo_wash: "turbo", pre_wash: "prewash",
   medic_rinse: "medic", crease_care: "crease", anti_crease: "anticrease", hand_iron: "handiron", damp_dry_beep: "beep", self_clean: "tubclean", night_dry: "night", delay_start: "clock", reservation: "calendar" };
+// SmartThings explicitly reports job/machine state; LocalThings reports active/ready and cavity jobs.
+// NEVER use target, power, or remaining time to infer actual cooking or a heating element.
+const samsungOvenJob = st => {
+  if(!st||domainOf(st.entity_id)!=="sensor")return {job:"unavailable",status:"unavailable",active:false};
+  const k=String(st.state??"").toLowerCase().trim().replace(/[ -]+/g,"_");
+  const states={ready:"standby",idle:"idle",off:"off",paused:"paused",pause:"paused",finished:"finished",finish:"finished",preheat:"preheating",fast_preheat:"preheating",time_hold_preheat:"preheating",preheating:"preheating",cooking:"cooking",cooling:"cooling",running:"running",active:"running",run:"running",cleaning:"running",draining:"running",rinsing:"running",warming:"running",defrosting:"running",sensing:"running",searing:"running",stone_heating:"running",scheduled_start:"delayed",scheduled_end:"delayed"};
+  const status=Object.hasOwn(states,k)?states[k]:"unavailable",active=["preheating","cooking","cooling","running"].includes(status);
+  return {job:status==="unavailable"?"unavailable":k,status,active};
+};
+const samsungOvenTemperature = (st,target=false) => st && (domainOf(st.entity_id)==="sensor" || target&&domainOf(st.entity_id)==="number") &&
+  /^(°?C|°?F)$/i.test(String(st.attributes?.unit_of_measurement||"")) &&
+  (target || !/target|setpoint|desired|probe|food/i.test(st.entity_id||"")) &&
+  /^-?\d+(?:\.\d+)?$/.test(String(st.state)) && Number.isFinite(Number(st.state)) ? Number(st.state):null;
 ApplianceCardBase.prototype._compute = function () {
   const hass = this._hass, c = this._config, d = this._def, kind = this._kind;
+  const sf = kind === "fridge" && samsungFridgeModel(c);
   const S = (i) => (i ? hass.states[i] : undefined);
-  const main = S(c.entity), pw = S(c.power), pwS = S(c.power_solar), sw = S(c.switch);
+  const sfDoor = st => st && domainOf(st.entity_id) === "binary_sensor" && /^(on|off)$/.test(st.state) ? st : null;
+  const sfMode = st => st && domainOf(st.entity_id) === "switch" && /^(on|off)$/.test(st.state) ? st : null;
+  const sfTemp = st => {
+    if (!st || domainOf(st.entity_id) !== "sensor" || /target|setpoint|desired/.test(st.entity_id) || st.attributes?.device_class !== "temperature" || !/^(°C|°F|K)$/.test(st.attributes?.unit_of_measurement || "") || !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(String(st.state).trim()) || !Number.isFinite(Number(st.state))) return null;
+    return st;
+  };
+  const sfPower = st => st && domainOf(st.entity_id) === "sensor" && /^(W|kW)$/.test(st.attributes?.unit_of_measurement || "") && (!st.attributes.device_class || st.attributes.device_class === "power") && /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(String(st.state).trim()) && Number.isFinite(Number(st.state)) ? st : null;
+  const main = S(c.entity), pw = sf ? sfPower(S(c.power)) : S(c.power), pwS = sf ? sfPower(S(c.power_solar)) : S(c.power_solar), sw = S(c.switch);
   const threshold = c.threshold ?? d.threshold;
   // deux sources de puissance possibles (ex. contacteur réseau + routeur solaire) : on additionne
   const wGrid = powerW(pw), wSolar = powerW(pwS);
@@ -68,7 +89,12 @@ ApplianceCardBase.prototype._compute = function () {
     lampE: S(c.lamp_hours), picMode: S(c.picture_mode), tank: S(c.tank_full), fanSpeed: S(c.fan_speed), targetHum: S(c.target_humidity), cleanW: S(c.clean_water), dirtyW: S(c.dirty_water), pm25: S(c.pm25), filterE: S(c.filter),
     status: "idle", phase: null, alerts: [],
   };
-  if (main && ["water_heater", "climate"].includes(domainOf(c.entity))) {
+  if (sf) {
+    m.door = sfDoor(m.door); m.fdoor = sfDoor(m.fdoor);
+    m.temp = sfTemp(m.temp); m.ftemp = sfTemp(m.ftemp); m.flex = null;
+    m.sfCool = sfMode(S(c.samsung_power_cool)); m.sfFreeze = sfMode(S(c.samsung_power_freeze));
+  }
+  if (!sf && main && ["water_heater", "climate"].includes(domainOf(c.entity))) {
     if (!m.temp && main.attributes.current_temperature != null) m.tempVal = main.attributes.current_temperature;
     if (!m.target && main.attributes.temperature != null) m.targetVal = main.attributes.temperature;
     // humidité du thermostat (current_humidity) quand aucun capteur n'est choisi
@@ -100,7 +126,7 @@ ApplianceCardBase.prototype._compute = function () {
   }
   // frigo : option temperature_unit (C / F). Les valeurs sont converties depuis l'unité de chaque capteur ; les seuils saisis
   // sont dans l'unité choisie, les seuils par défaut (écrits en °C) sont convertis. Sans l'option, rien ne change.
-  if (["fridge", "wine_cooler", "chest_freezer", "drawer_freezer"].includes(kind) && c.temperature_unit && window.applianceTemp) {
+  if (["fridge", "wine_cooler", "chest_freezer", "drawer_freezer"].includes(kind) && (c.temperature_unit || sf) && window.applianceTemp) {
     m.T = window.applianceTemp(hass, c);
     m.tempUnit = m.T.unit;
     if (m.tempVal != null) m.tempVal = m.T.conv(m.tempVal, m.temp);
@@ -128,7 +154,7 @@ ApplianceCardBase.prototype._compute = function () {
     .concat(kind === "power_strip" && Array.isArray(c.outlets) ? c.outlets.filter((i) => typeof i === "string" && i) : []); // multiprise : les prises comptent
   // lave-linge / sèche-linge / lave-vaisselle : « none » (SmartThings job_state au repos) est un état valide = au repos, pas « indisponible »
   const noneIdle = ["washer", "washer_dryer", "dryer", "dishwasher"].includes(kind);
-  const usable = mainIds.some((i) => hass.states[i] && (!BAD.includes(String(hass.states[i].state).toLowerCase()) || (noneIdle && String(hass.states[i].state).toLowerCase() === "none")));
+  const usable = (sf && !!(m.door || m.fdoor || m.temp || m.ftemp || m.sfCool || m.sfFreeze || pw || pwS)) || mainIds.filter(i => !sf || ![c.temperature,c.power,c.power_solar].includes(i)).some((i) => hass.states[i] && (!BAD.includes(String(hass.states[i].state).toLowerCase()) || (noneIdle && String(hass.states[i].state).toLowerCase() === "none")));
   // LG laundry drawing: more words, more pictures (see LG_MORE)
   const lgPic = ["washer", "washer_dryer", "dryer"].includes(kind) && /^lg/i.test(String(c.model || ""));
   const lgKit = m.kit = lgKitOf(kind, c); // LG kitchen drawing (lg-kitchen.js)
@@ -193,7 +219,21 @@ ApplianceCardBase.prototype._compute = function () {
     else if (powered || (watts === null && base === "running")) m.status = "heating";
     else m.status = "ready";
   } else if (kind === "oven") {
-    if (["off", "idle", "standby", "unavailable", "finished"].includes(base)) m.status = base === "standby" ? "off" : base;
+    if(samsungBespokeOven(c)){
+      const dual=samsungBespokeOven(c).dual&&Number(c.cavities)!==1;
+      m.sovJob=samsungOvenJob(main);m.sovJob2=dual?samsungOvenJob(S(c.status_2)):null;
+      m.status=m.sovJob.status;m.dual=dual;m.active2=!!m.sovJob2?.active;
+      m.tempVal=samsungOvenTemperature(m.temp);m.temp2=dual?samsungOvenTemperature(S(c.temperature_2)):null;
+      if(m.tempVal===null)m.temp=null;
+      m.targetVal=samsungOvenTemperature(m.target,true);m.target2=dual?samsungOvenTemperature(S(c.target_temperature_2),true):null;
+      m.targetUnit=m.target?.attributes?.unit_of_measurement;
+      m.temp2Unit=S(c.temperature_2)?.attributes?.unit_of_measurement;
+      m.target2Unit=S(c.target_temperature_2)?.attributes?.unit_of_measurement;
+      m.remaining2=dual?parseRemaining(S(c.remaining_2)):null;
+      if(m.door && (domainOf(m.door.entity_id)!=="binary_sensor"||!["on","off"].includes(m.door.state)))m.door=null;
+      // Program/target/remaining may be displayed as supplied, never as active heat.
+      m.sw=null;
+    } else if (["off", "idle", "standby", "unavailable", "finished"].includes(base)) m.status = base === "standby" ? "off" : base;
     else if (m.tempVal != null && m.targetVal != null && m.tempVal < m.targetVal - 5) m.status = "preheating";
     else m.status = "heating";
   } else if (kind === "pellet_stove") {
@@ -805,8 +845,9 @@ ApplianceCardBase.prototype._compute = function () {
     // bi-zone : seuil propre à la zone basse (vins blancs), sinon le même
     if (m.zone2 != null && m.zone2 > (c.max_temperature_2 ?? maxW)) m.alerts.push("too_warm");
   } else if (kind === "fridge") {
-    if (base === "off" || base === "unavailable") m.status = base;
-    else m.status = powered ? "cooling" : "standby";
+    if (base === "off" || (!sf && base === "unavailable")) m.status = base;
+    else m.status = sf ? (isOn(m.sfCool) || isOn(m.sfFreeze) ? "cooling" : "standby") : powered ? "cooling" : "standby";
+    if (sf && m.status !== "off" && m.status !== "unavailable") m.wmCls = [isOn(m.sfCool) ? "sf-cool" : "", isOn(m.sfFreeze) ? "sf-freeze" : ""].filter(Boolean).join(" ");
     const T = m.T;
     m.maxF = c.max_temperature ?? (T ? T.c(8) : 8); m.maxZ = c.freezer_max_temperature ?? (T ? T.c(-12) : -12);
     m.ftempVal = T ? T.conv(num(m.ftemp), m.ftemp) : num(m.ftemp);
