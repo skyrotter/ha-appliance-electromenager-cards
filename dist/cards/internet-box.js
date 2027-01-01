@@ -1126,7 +1126,7 @@
 .omada-exact.noanim .omada-status-ring{animation:none!important}
 @media(prefers-reduced-motion:reduce){.omada-exact .omada-status-ring{animation:none!important}}
 .omada-wan-track,.omada-wan-fill{opacity:0;fill:#71808b}.omada-exact.omada-wan-visible .omada-wan-track{opacity:.38}.omada-exact.omada-wan-on .omada-wan-fill{fill:var(--ib-ok);opacity:.9}.omada-exact.omada-wan-off .omada-wan-fill{fill:var(--ib-alert);opacity:.9}
-ha-card.compact.omada-exact>svg{flex:1 1 0;min-height:0;height:0;width:100%;max-width:100%;margin:0 auto}
+ha-card.compact.omada-exact>svg{flex:1 1 74px;min-height:74px;height:auto;width:100%;max-width:100%;margin:0 auto}
 ha-card.compact.omada-exact>.tiles{flex:0 1 auto;min-height:0;max-height:65px;overflow:auto;scrollbar-width:thin}
 .omada-exact:is(.omada-pending,.omada-managed_externally) .badge{background:#6f4d21;color:#ffe2b0}
 
@@ -1142,7 +1142,7 @@ ha-card.compact.omada-exact>.tiles{flex:0 1 auto;min-height:0;max-height:65px;ov
 @keyframes fritz-rx-cue{to{transform:translateX(27px)}}@keyframes fritz-tx-cue{to{transform:translateX(-27px)}}
 .fritz-exact.noanim .fritz-rx-packet,.fritz-exact.noanim .fritz-tx-packet{animation:none!important}
 @media(prefers-reduced-motion:reduce){.fritz-exact .fritz-rx-packet,.fritz-exact .fritz-tx-packet{animation:none!important}}
-ha-card.compact.fritz-exact>svg{flex:1 1 0;min-height:0;height:0;width:100%;max-width:100%;margin:0 auto}
+ha-card.compact.fritz-exact>svg{flex:1 1 74px;min-height:74px;height:auto;width:100%;max-width:100%;margin:0 auto}
 ha-card.compact.fritz-exact>.tiles{flex:0 1 auto;min-height:0;max-height:65px;overflow:auto;scrollbar-width:thin}
 
 :host{display:block;height:100%}ha-card{height:100%;box-sizing:border-box;display:block;padding:10px 12px 12px;overflow:hidden;

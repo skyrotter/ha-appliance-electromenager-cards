@@ -3435,6 +3435,21 @@
     "f_auto_entities": "Najít ostatní senzory zařízení"
   },
   "gateway": {
+    "pe_ready": "Připraveno",
+    "pe_sync": "Synchronizace",
+    "pe_service": "Servisní režim",
+    "pe_controller_state": "Stav hlášený řadičem",
+    "f_entity_pe_state": "Senzor stavu řadiče Pentair",
+    "pe_unknown": "Neznámé",
+    "pe_unavailable": "Nedostupné",
+    "hy_controller_status": "Poslední hlášená diagnostika řadiče",
+    "f_entity_hy_status": "Senzor stavu řadiče AquaLogic",
+    "hy_ok": "Hlášeno OK",
+    "hy_unknown": "Neznámé",
+    "hy_unavailable": "Nedostupné",
+    "view": "Pohled",
+    "v_front": "Zepředu",
+    "v_side": "Z boku",
     "name": "Brána chytré domácnosti",
     "online": "Online",
     "offline": "Offline",
@@ -4615,6 +4630,7 @@
     "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
+    "unknown": "Neznámé",
     "name": "Koordinátor Zigbee",
     "online": "Online",
     "offline": "Offline",

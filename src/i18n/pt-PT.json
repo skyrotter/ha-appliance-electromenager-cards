@@ -3897,6 +3897,7 @@
     "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
+    "unknown": "Desconhecido",
     "name": "Coordenador Zigbee",
     "online": "Ligado",
     "offline": "Desligado",
@@ -5346,6 +5347,21 @@
     "f_auto_entities": "Encontrar os outros sensores do dispositivo"
   },
   "gateway": {
+    "pe_ready": "Pronto",
+    "pe_sync": "A sincronizar",
+    "pe_service": "Modo de serviço",
+    "pe_controller_state": "Estado indicado pelo controlador",
+    "f_entity_pe_state": "Sensor de estado do controlador Pentair",
+    "pe_unknown": "Desconhecido",
+    "pe_unavailable": "Indisponível",
+    "hy_controller_status": "Último diagnóstico indicado pelo controlador",
+    "f_entity_hy_status": "Sensor de estado do controlador AquaLogic",
+    "hy_ok": "OK indicado",
+    "hy_unknown": "Desconhecido",
+    "hy_unavailable": "Indisponível",
+    "view": "Vista",
+    "v_front": "Frente",
+    "v_side": "Lado",
     "name": "Gateway domótico",
     "online": "Online",
     "offline": "Offline",

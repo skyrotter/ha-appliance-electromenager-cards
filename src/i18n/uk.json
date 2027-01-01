@@ -3851,6 +3851,7 @@
     "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
+    "unknown": "Невідомо",
     "name": "Координатор Zigbee",
     "online": "У мережі",
     "offline": "Не в мережі",
@@ -4625,6 +4626,21 @@
     "f_auto_entities": "Шукати інші датчики пристрою"
   },
   "gateway": {
+    "pe_ready": "Готовий",
+    "pe_sync": "Синхронізація",
+    "pe_service": "Сервісний режим",
+    "pe_controller_state": "Стан, повідомлений контролером",
+    "f_entity_pe_state": "Датчик стану контролера Pentair",
+    "pe_unknown": "Невідомо",
+    "pe_unavailable": "Недоступно",
+    "hy_controller_status": "Остання діагностика, повідомлена контролером",
+    "f_entity_hy_status": "Датчик стану контролера AquaLogic",
+    "hy_ok": "Повідомлено OK",
+    "hy_unknown": "Невідомо",
+    "hy_unavailable": "Недоступно",
+    "view": "Вигляд",
+    "v_front": "Спереду",
+    "v_side": "Збоку",
     "name": "Шлюз розумного дому",
     "online": "У мережі",
     "offline": "Не в мережі",

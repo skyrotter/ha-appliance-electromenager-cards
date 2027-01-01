@@ -3925,6 +3925,7 @@
     "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
+    "unknown": "Okänd",
     "name": "Zigbee-koordinator",
     "online": "Online",
     "offline": "Offline",
@@ -5273,6 +5274,21 @@
     "f_auto_entities": "Hitta enhetens andra sensorer"
   },
   "gateway": {
+    "pe_ready": "Redo",
+    "pe_sync": "Synkroniserar",
+    "pe_service": "Serviceläge",
+    "pe_controller_state": "Styrenhetens rapporterade tillstånd",
+    "f_entity_pe_state": "Pentair-styrenhetens tillståndssensor",
+    "pe_unknown": "Okänd",
+    "pe_unavailable": "Otillgänglig",
+    "hy_controller_status": "Senast rapporterad styrenhetsdiagnostik",
+    "f_entity_hy_status": "AquaLogic-styrenhetens tillståndssensor",
+    "hy_ok": "Rapporterat OK",
+    "hy_unknown": "Okänd",
+    "hy_unavailable": "Otillgänglig",
+    "view": "Vy",
+    "v_front": "Framifrån",
+    "v_side": "Från sidan",
     "name": "Hemautomationsgateway",
     "online": "Online",
     "offline": "Offline",

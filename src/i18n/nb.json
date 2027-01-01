@@ -3716,6 +3716,21 @@
     "f_auto_entities": "Finn enhetens andre sensorer"
   },
   "gateway": {
+    "pe_ready": "Klar",
+    "pe_sync": "Synkroniserer",
+    "pe_service": "Servicemodus",
+    "pe_controller_state": "Kontrollerens rapporterte tilstand",
+    "f_entity_pe_state": "Pentair-kontrollerens tilstandssensor",
+    "pe_unknown": "Ukjent",
+    "pe_unavailable": "Utilgjengelig",
+    "hy_controller_status": "Siste rapporterte kontrollerdiagnose",
+    "f_entity_hy_status": "AquaLogic-kontrollerens tilstandssensor",
+    "hy_ok": "Rapportert OK",
+    "hy_unknown": "Ukjent",
+    "hy_unavailable": "Utilgjengelig",
+    "view": "Visning",
+    "v_front": "Forfra",
+    "v_side": "Fra siden",
     "name": "Smarthus-gateway",
     "online": "Tilkoblet",
     "offline": "Frakoblet",
@@ -4726,6 +4741,7 @@
     "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
+    "unknown": "Ukjent",
     "name": "Zigbee-koordinator",
     "online": "Online",
     "offline": "Offline",

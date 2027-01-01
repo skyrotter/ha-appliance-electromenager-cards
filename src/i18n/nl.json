@@ -3917,6 +3917,21 @@
     "f_auto_entities": "De andere sensoren van het apparaat vinden"
   },
   "gateway": {
+    "pe_ready": "Gereed",
+    "pe_sync": "Synchroniseren",
+    "pe_service": "Servicemodus",
+    "pe_controller_state": "Door controller gemelde status",
+    "f_entity_pe_state": "Pentair-controllerstatussensor",
+    "pe_unknown": "Onbekend",
+    "pe_unavailable": "Niet beschikbaar",
+    "hy_controller_status": "Laatst gemelde controllerdiagnose",
+    "f_entity_hy_status": "AquaLogic-controllerstatussensor",
+    "hy_ok": "OK gemeld",
+    "hy_unknown": "Onbekend",
+    "hy_unavailable": "Niet beschikbaar",
+    "view": "Aanzicht",
+    "v_front": "Voorkant",
+    "v_side": "Zijkant",
     "name": "Domoticagateway",
     "online": "Online",
     "offline": "Offline",
@@ -4808,6 +4823,7 @@
     "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
+    "unknown": "Onbekend",
     "name": "Zigbee-coördinator",
     "online": "Online",
     "offline": "Offline",

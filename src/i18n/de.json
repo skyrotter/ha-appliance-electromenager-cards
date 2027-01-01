@@ -4573,6 +4573,21 @@
     "f_auto_entities": "Andere Sensoren des Geräts finden"
   },
   "gateway": {
+    "pe_ready": "Bereit",
+    "pe_sync": "Synchronisierung",
+    "pe_service": "Servicemodus",
+    "pe_controller_state": "Gemeldeter Controllerstatus",
+    "f_entity_pe_state": "Pentair-Controllerstatussensor",
+    "pe_unknown": "Unbekannt",
+    "pe_unavailable": "Nicht verfügbar",
+    "hy_controller_status": "Zuletzt gemeldete Controllerdiagnose",
+    "f_entity_hy_status": "AquaLogic-Controllerstatussensor",
+    "hy_ok": "OK gemeldet",
+    "hy_unknown": "Unbekannt",
+    "hy_unavailable": "Nicht verfügbar",
+    "view": "Ansicht",
+    "v_front": "Vorne",
+    "v_side": "Seite",
     "name": "Smart-Home-Gateway",
     "online": "Online",
     "offline": "Offline",
@@ -5090,6 +5105,7 @@
     "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
+    "unknown": "Unbekannt",
     "name": "Zigbee-Koordinator",
     "online": "Online",
     "offline": "Offline",

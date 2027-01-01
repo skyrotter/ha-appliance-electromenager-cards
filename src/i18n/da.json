@@ -3867,6 +3867,21 @@
     "f_auto_entities": "Find enhedens andre sensorer"
   },
   "gateway": {
+    "pe_ready": "Klar",
+    "pe_sync": "Synkroniserer",
+    "pe_service": "Servicetilstand",
+    "pe_controller_state": "Controllerens rapporterede tilstand",
+    "f_entity_pe_state": "Pentair controller-tilstandssensor",
+    "pe_unknown": "Ukendt",
+    "pe_unavailable": "Utilgængelig",
+    "hy_controller_status": "Seneste rapporterede controllerdiagnose",
+    "f_entity_hy_status": "AquaLogic controller-tilstandssensor",
+    "hy_ok": "Rapporteret OK",
+    "hy_unknown": "Ukendt",
+    "hy_unavailable": "Utilgængelig",
+    "view": "Visning",
+    "v_front": "Forfra",
+    "v_side": "Fra siden",
     "name": "Smart home-gateway",
     "online": "Online",
     "offline": "Offline",
@@ -4615,6 +4630,7 @@
     "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
+    "unknown": "Ukendt",
     "name": "Zigbee-koordinator",
     "online": "Online",
     "offline": "Offline",

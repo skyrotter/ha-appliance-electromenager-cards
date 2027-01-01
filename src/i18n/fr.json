@@ -3925,6 +3925,7 @@
     "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
+    "unknown": "Inconnu",
     "name": "Coordinateur Zigbee",
     "online": "En ligne",
     "offline": "Hors ligne",
@@ -5346,6 +5347,21 @@
     "f_auto_entities": "Trouver les autres capteurs de l'appareil"
   },
   "gateway": {
+    "pe_ready": "Prêt",
+    "pe_sync": "Synchronisation",
+    "pe_service": "Mode service",
+    "pe_controller_state": "État signalé par le contrôleur",
+    "f_entity_pe_state": "Capteur d’état du contrôleur Pentair",
+    "pe_unknown": "Inconnu",
+    "pe_unavailable": "Indisponible",
+    "hy_controller_status": "Dernier diagnostic signalé par le contrôleur",
+    "f_entity_hy_status": "Capteur d’état du contrôleur AquaLogic",
+    "hy_ok": "OK signalé",
+    "hy_unknown": "Inconnu",
+    "hy_unavailable": "Indisponible",
+    "view": "Vue",
+    "v_front": "Face",
+    "v_side": "Côté",
     "name": "Passerelle domotique",
     "online": "En ligne",
     "offline": "Hors ligne",
