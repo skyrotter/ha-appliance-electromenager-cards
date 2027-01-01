@@ -89,7 +89,7 @@ const PHILIPS_TV = {
  philips_85pus8808:["Philips 85PUS8808/12 (2023)",1894,1097,1158,1450,"anthracite_grey","feet_grey",3,0,811,["feet","feet_narrow","wall"]],
 };
 const philipsTvModel=c=>Object.hasOwn(PHILIPS_TV,c?.model)?PHILIPS_TV[c.model]:null;
-const reportedTvBrand=c=>samsungTvModel(c)?"samsung":sonyTvModel(c)?"sony":tclTvModel(c)?"tcl":panasonicTvModel(c)?"panasonic":philipsTvModel(c)?"philips":"";
+const reportedTvBrand=c=>samsungTvModel(c)?"samsung":sonyTvModel(c)?"sony":tclTvModel(c)?"tcl":panasonicTvModel(c)?"panasonic":philipsTvModel(c)?"philips":epsonProjectorModel(c)?"epson":"";
 const reportedTvMeasuredVolume=a=>typeof a?.volume_level==="number"&&Number.isFinite(a.volume_level)&&a.volume_level>=0&&a.volume_level<=1;
 // Android TV Remote API publishes an assumed playback state, not actual playback (HA docs).
 const philipsReportedPlayback=(hass,c,st)=>!!st && (st.attributes?.assumed_state===undefined||st.attributes?.assumed_state===false) && hass?.entities?.[c.entity]?.platform!=="androidtv_remote";

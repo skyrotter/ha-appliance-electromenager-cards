@@ -800,6 +800,7 @@ class ApplianceCardBase extends HTMLElement {
     if(this._kind==="tv"&&hisenseTvModel(this._config))return;
     const hass = this._hass, c = this._config, id = c.entity, st = id && hass.states[id];
     if (!st) return;
+    if(this._kind==="tv"&&epsonProjectorModel(c)&&!epsonPhysicalPower(hass,c,st))return;
     const a = st.attributes || {}, scoped=this._kind==="tv"&&reportedTvBrand(c), list = Array.isArray(a.source_list) ? (scoped?[...new Set(a.source_list.filter(x=>typeof x==="string"&&x.trim()))]:a.source_list) : [];
     if (scoped && (!["playing","paused","buffering","idle","on"].includes(st.state) || !Number.isSafeInteger(a.supported_features) || a.supported_features<0 || !(a.supported_features&2048) || hass.states[c.switch]?.state==="off")) return;
     if (!list.length) return;
@@ -851,7 +852,7 @@ class ApplianceCardBase extends HTMLElement {
     root.querySelectorAll(".tile").forEach((b) => {
       b.onclick = () => {
         this._press(b);
-        if(scoped){const latest=this._hass?.states[id],a=latest?.attributes||{};if(!["playing","paused","buffering","idle","on"].includes(latest?.state)||!Number.isSafeInteger(a.supported_features)||a.supported_features<0||!(a.supported_features&2048)||!Array.isArray(a.source_list)||!a.source_list.includes(b.dataset.n)||this._hass.states[c.switch]?.state==="off"){close();return;}}
+        if(scoped){const latest=this._hass?.states[id],a=latest?.attributes||{};if((epsonProjectorModel(c)&&!epsonPhysicalPower(this._hass,c,latest))||!["playing","paused","buffering","idle","on"].includes(latest?.state)||!Number.isSafeInteger(a.supported_features)||a.supported_features<0||!(a.supported_features&2048)||!Array.isArray(a.source_list)||!a.source_list.includes(b.dataset.n)||this._hass.states[c.switch]?.state==="off"){close();return;}}
         (scoped?this._hass:hass).callService("media_player", "select_source", { entity_id: id, source: b.dataset.n });
         setTimeout(close, 180);
       };
@@ -871,11 +872,12 @@ class ApplianceCardBase extends HTMLElement {
     const a = st.attributes || {}, sf = Number(a.supported_features), step = Number(this._config.volume_step) || (this._kind === "tv" ? 0.01 : 0.05);
     const call = (svc, data = {}) => hass.callService("media_player", svc, { entity_id: id, ...data });
     if (this._kind === "tv" && reportedTvBrand(this._config)) {
+      if(epsonProjectorModel(this._config)&&!epsonPhysicalPower(hass,this._config,st))return;
       const state=String(st.state).toLowerCase(), has=bit=>Number.isSafeInteger(a.supported_features)&&a.supported_features>=0&&(sf&bit)!==0, off=["off","standby"].includes(state);
       if (!["off","standby","on","idle","playing","paused","buffering"].includes(state)) return;
       if (key==="power") {if(has(off?128:256))call(off?"turn_on":"turn_off");return;}
       if(off || hass.states[this._config.switch]?.state==="off") return;
-      if(key==="play_pause") {if(!philipsReportedPlayback(hass,this._config,st))return;if(state==="paused"&&has(16384))call("media_play");else if((state==="playing"||(reportedTvBrand(this._config)==="samsung"&&state==="buffering"))&&has(1))call("media_pause");return;}
+      if(key==="play_pause") {if(epsonProjectorModel(this._config)||!philipsReportedPlayback(hass,this._config,st))return;if(state==="paused"&&has(16384))call("media_play");else if((state==="playing"||(reportedTvBrand(this._config)==="samsung"&&state==="buffering"))&&has(1))call("media_pause");return;}
       if(key==="mute"){if(has(8)&&typeof a.is_volume_muted==="boolean")call("volume_mute",{is_volume_muted:!a.is_volume_muted});return;}
       if(key==="ch_up"||key==="ch_down"){if(reportedTvBrand(this._config)==="samsung"&&has(key==="ch_up"?32:16))call(key==="ch_up"?"media_next_track":"media_previous_track");return;}
       if(key==="source_menu"){if(has(2048)&&Array.isArray(a.source_list)&&a.source_list.filter(x=>typeof x==="string"&&x.trim()).length>1)this._sourcePopup();return;}

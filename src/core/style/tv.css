@@ -177,9 +177,6 @@
 @keyframes sony-tv-flow { to { stroke-dashoffset: -46; } }
 @keyframes sony-tv-turn { to { transform: rotate(1turn); } }
 
-/* Exact Epson projector optical indication, not a measured lamp status. */
-.k-tv.no-anim .epson-optical-light { transition: none; }
-@media (prefers-reduced-motion: reduce) { .epson-optical-light { transition: none; } }
 
 /* Panasonic front: only an actual media_player state starts its display animation. */
 .panasonic-tv-play,.panasonic-tv-pause,.panasonic-tv-buffer,.panasonic-tv-mute { opacity: 0; }
@@ -196,3 +193,9 @@
 }
 @keyframes panasonic-tv-flow { to { stroke-dashoffset: -58; } }
 @keyframes panasonic-tv-turn { to { transform: rotate(1turn); } }
+
+/* Exact Epson projector optical indication, not a measured lamp status. */
+.epson-projector .epson-optical-light { opacity: 0; transition: opacity .25s ease; }
+.k-tv.epson-tv-active.st-screen_on:not(.epson-scene-dark) .epson-optical-light { opacity: 1; }
+.k-tv.no-anim .epson-optical-light { transition: none; }
+@media (prefers-reduced-motion: reduce) { .epson-projector .epson-optical-light { transition: none !important; } }
