@@ -3,6 +3,8 @@
     "retry": "Échec du chargement. Réessayer"
   },
   "common": {
+    "galaxy_foldable_cover": "Vue externe",
+    "galaxy_foldable_unfolded": "Vue dépliée",
     "wm_weighing": "Pesée du linge",
     "wm_detergent": "Dosage de la lessive",
     "wm_draining": "Vidange",

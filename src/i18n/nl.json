@@ -3,6 +3,8 @@
     "retry": "Laden mislukt. Opnieuw proberen"
   },
   "common": {
+    "galaxy_foldable_cover": "Buitenscherm",
+    "galaxy_foldable_unfolded": "Uitgevouwen",
     "wm_weighing": "Lading wegen",
     "wm_detergent": "Wasmiddel afmeten",
     "wm_draining": "Afpompen",

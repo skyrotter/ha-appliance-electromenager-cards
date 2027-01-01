@@ -47,7 +47,140 @@ const phnPad = (cx, cy, rx, ry, h) => `
 <ellipse class="phn-ring" cx="${cx}" cy="${cy}" rx="${rx - 3.5}" ry="${ry - 1.6}" fill="none" stroke-width="1.8"/>
 <circle class="phn-ring" cx="${cx + rx * .55}" cy="${cy + ry * .84 + h * .5}" r="1.1" fill="#38a8ff" stroke-width="0"/>
 <path d="${PHN_APPLE}" fill="#fff" opacity=".55" transform="translate(${cx - 2.6} ${cy + ry + h * .5 - 2.9}) scale(.22)"/>`;
+// Apple Support model identification (108044) + respective technical specification IDs.
+// Exact marketed finishes, proportional body size, approximate visible frame swatches only.
+const IPH_FRAME = {
+  midnight:"#30343e", starlight:"#d9d3c5", red:"#a71830", blue:"#476782", pink:"#ead0d5", green:"#4b6450",
+  graphite:"#4f5054", gold:"#d5bd89", silver:"#d4d9dd", sierra_blue:"#8ca8bf", alpine_green:"#53665e",
+  purple:"#c9b9d7", yellow:"#eacb63", space_black:"#3d3c40", deep_purple:"#62576d",
+  black:"#34363a", white:"#e0e0dd", light_blue:"#bfced7", light_green:"#c8d9c9", light_yellow:"#e7dfad", light_pink:"#e5bdc8",
+  black_titanium:"#45464a", white_titanium:"#d5d6d3", blue_titanium:"#536076", natural_titanium:"#b1a69a", desert_titanium:"#bb967e",
+  teal:"#457f84", ultramarine:"#5a6cab", mist_blue:"#b7cbd7", sage:"#9ea992", lavender:"#c8b9db", cosmic_orange:"#d06e37",
+  deep_blue:"#36465f", space_black_air:"#38383b", cloud_white:"#dcdbd9", light_gold:"#d5c7a7", sky_blue:"#b8d0e0", soft_pink:"#ebd5dd",
+};
+const IPH_FINISH_NAME = {red:"(PRODUCT)RED",light_blue:"Blue",light_green:"Green",light_yellow:"Yellow",light_pink:"Pink",space_black_air:"Space Black"};
+// key, name, W/H (mm), front cutout, action button, camera control, material, source ID, finishes.
+const IPH_FAMILIES = [
+  ["13_mini","13 mini",64.2,131.5,"notch",false,false,"aluminium",111873,"red starlight midnight blue pink green"],
+  ["13","13",71.5,146.7,"notch",false,false,"aluminium",111872,"red starlight midnight blue pink green"],
+  ["13_pro","13 Pro",71.5,146.7,"notch",false,false,"steel",111871,"graphite gold silver sierra_blue alpine_green"],
+  ["13_pro_max","13 Pro Max",78.1,160.8,"notch",false,false,"steel",111870,"graphite gold silver sierra_blue alpine_green"],
+  ["14","14",71.5,146.7,"notch",false,false,"aluminium",111850,"midnight starlight red blue purple yellow"],
+  ["14_plus","14 Plus",78.1,160.8,"notch",false,false,"aluminium",111854,"midnight starlight red blue purple yellow"],
+  ["14_pro","14 Pro",71.5,147.5,"island",false,false,"steel",111849,"silver gold space_black deep_purple"],
+  ["14_pro_max","14 Pro Max",77.6,160.7,"island",false,false,"steel",111846,"silver gold space_black deep_purple"],
+  ["15","15",71.6,147.6,"island",false,false,"aluminium",111831,"black light_blue light_green light_yellow light_pink"],
+  ["15_plus","15 Plus",77.8,160.9,"island",false,false,"aluminium",111830,"black light_blue light_green light_yellow light_pink"],
+  ["15_pro","15 Pro",70.6,146.6,"island",true,false,"titanium",111829,"black_titanium white_titanium blue_titanium natural_titanium"],
+  ["15_pro_max","15 Pro Max",76.7,159.9,"island",true,false,"titanium",111828,"black_titanium white_titanium blue_titanium natural_titanium"],
+  ["16","16",71.6,147.6,"island",true,true,"aluminium",121029,"black white pink teal ultramarine"],
+  ["16_plus","16 Plus",77.8,160.9,"island",true,true,"aluminium",121030,"black white pink teal ultramarine"],
+  ["16_pro","16 Pro",71.5,149.6,"island",true,true,"titanium",121031,"black_titanium white_titanium natural_titanium desert_titanium"],
+  ["16_pro_max","16 Pro Max",77.6,163,"island",true,true,"titanium",121032,"black_titanium white_titanium natural_titanium desert_titanium"],
+  ["16e","16e",71.5,146.7,"notch",true,false,"aluminium",122208,"black white"],
+  ["17","17",71.5,149.6,"island",true,true,"aluminium",125089,"black white mist_blue sage lavender"],
+  ["17_pro","17 Pro",71.9,150,"island",true,true,"aluminium",125090,"silver cosmic_orange deep_blue"],
+  ["17_pro_max","17 Pro Max",78,163.4,"island",true,true,"aluminium",125091,"silver cosmic_orange deep_blue"],
+  ["air","Air",74.7,156.2,"island",true,true,"titanium",125092,"space_black_air cloud_white light_gold sky_blue"],
+  ["17e","17e",71.5,146.7,"notch",true,false,"aluminium",126470,"black white soft_pink"],
+];
+const IPH_MODELS = Object.fromEntries(IPH_FAMILIES.flatMap(([key,name,w,h,cut,action,camera,material,spec,colors]) =>
+  colors.split(" ").map(finish => ["iphone_"+key+"_"+finish, {name:"iPhone "+name, w,h,cut,action,camera,material,spec,finish,color:IPH_FRAME[finish],
+    label:"iPhone "+name+" — "+(IPH_FINISH_NAME[finish] || finish.replace(/_/g," ").replace(/\b\w/g,c=>c.toUpperCase()))}])));
+// UK model identification and technical specifications: front geometry and factory finishes.
+// Similar generations share visible front geometry deliberately; the model key identifies the hardware.
+const IPAD_FRAME = {silver:"#cbd0d4",space_grey:"#66686c",space_black:"#35363b",starlight:"#dad2bf",midnight:"#303944",blue:"#a6c4cc",purple:"#c4bdd4",pink:"#e5bfc5",rose_gold:"#d9a89f",green:"#a7bfa9",sky_blue:"#8cacc8",yellow:"#e5c754"};
+const IPAD_FAMILIES = [
+  ["pro_13_m5", "Pro 13-inch (M5, 2025)", 215.5, 281.6, "side", "pro", 125407, "silver space_black"],
+  ["pro_11_m5", "Pro 11-inch (M5, 2025)", 177.5, 249.7, "side", "pro", 125406, "silver space_black"],
+  ["pro_13_m4", "Pro 13-inch (M4, 2024)", 215.5, 281.6, "side", "pro", 119891, "silver space_black"],
+  ["pro_11_m4", "Pro 11-inch (M4, 2024)", 177.5, 249.7, "side", "pro", 119892, "silver space_black"],
+  ["pro_129_6", "Pro 12.9-inch (6th gen, 2022)", 214.9, 280.6, "top", "pro", 111841, "silver space_grey"],
+  ["pro_11_4", "Pro 11-inch (4th gen, 2022)", 178.5, 247.6, "top", "pro", 111842, "silver space_grey"],
+  ["pro_129_5", "Pro 12.9-inch (5th gen, 2021)", 214.9, 280.6, "top", "pro", 111896, "silver space_grey"],
+  ["pro_11_3", "Pro 11-inch (3rd gen, 2021)", 178.5, 247.6, "top", "pro", 111897, "silver space_grey"],
+  ["air_13_m4", "Air 13-inch (M4, 2026)", 214.9, 280.6, "side", "air", 126472, "blue purple starlight space_grey"],
+  ["air_11_m4", "Air 11-inch (M4, 2026)", 178.5, 247.6, "side", "air", 126471, "blue purple starlight space_grey"],
+  ["air_13_m3", "Air 13-inch (M3, 2025)", 214.9, 280.6, "side", "air", 122242, "blue purple starlight space_grey"],
+  ["air_11_m3", "Air 11-inch (M3, 2025)", 178.5, 247.6, "side", "air", 122241, "blue purple starlight space_grey"],
+  ["air_13_m2", "Air 13-inch (M2, 2024)", 214.9, 280.6, "side", "air", 119893, "blue purple starlight space_grey"],
+  ["air_11_m2", "Air 11-inch (M2, 2024)", 178.5, 247.6, "side", "air", 119894, "blue purple starlight space_grey"],
+  ["air_5", "Air (5th gen, 2022)", 178.5, 247.6, "top", "air", 111887, "space_grey starlight pink purple blue"],
+  ["air_4", "Air (4th gen, 2020)", 178.5, 247.6, "top", "air", 111905, "silver space_grey rose_gold green sky_blue"],
+  ["mini_a20_pro", "mini (A20 Pro, 2026)", 132.6, 195.3, "side", "mini", 149482, "midnight starlight"],
+  ["mini_a17_pro", "mini (A17 Pro, 2024)", 134.8, 195.4, "top", "mini", 121456, "blue purple starlight space_grey"],
+  ["mini_6", "mini (6th gen, 2021)", 134.8, 195.4, "top", "mini", 111886, "space_grey pink purple starlight"],
+  ["a16", "(A16, 2025)", 179.5, 248.6, "side", "standard", 122240, "silver blue pink yellow"],
+  ["10", "(10th gen, 2022)", 179.5, 248.6, "side", "standard", 111840, "silver blue pink yellow"],
+  ["9", "(9th gen, 2021)", 174.1, 250.6, "home", "classic", 111898, "silver space_grey"],
+];
+const IPAD_MODELS = Object.fromEntries(IPAD_FAMILIES.flatMap(([key,name,w,h,cut,profile,spec,colors])=>colors.split(" ").map(finish=>{
+  const color = profile==="standard" ? ({blue:"#398db9",pink:"#e46d9a",yellow:"#efd044"}[finish]||IPAD_FRAME[finish]) : key==="air_5"&&finish==="blue"?"#739bb7":IPAD_FRAME[finish];
+  return ["ipad_"+key+"_"+finish,{name:"iPad "+name,w,h,cut,profile,spec,finish,color,tablet:true,
+    label:"iPad "+name+" — "+finish.replace(/_/g," ").replace(/\b\w/g,c=>c.toUpperCase())}];
+})));
+const iphModel = c => Object.prototype.hasOwnProperty.call(IPH_MODELS,c?.model) ? IPH_MODELS[c.model] : Object.prototype.hasOwnProperty.call(IPAD_MODELS,c?.model) ? IPAD_MODELS[c.model] : null;
+const iphBattery = st => {
+  const raw=String(st?.state ?? "").trim(), unit=st?.attributes?.unit_of_measurement;
+  return /^(?:\d+(?:\.\d+)?|\.\d+)$/.test(raw) && (unit==null || unit==="%") && Number(raw)<=100 ? Number(raw) : null;
+};
+const iphState = (main, entity) => {
+  if (!main) return "unavailable";
+  if (!/^(sensor|input_select|select)\./.test(String(entity))) return "unknown";
+  const bs = String(main.state).trim().toLowerCase().replace(/[_-]+/g," ");
+  return bs==="charging"?"charging":bs==="full"?"charged":bs==="not charging"?"idle":bs==="unavailable"?"unavailable":"unknown";
+};
+// Straight-on physical front with diagram overlay (not a claim that the real display is illuminated).
+// The device does not report its physical screen state, charger hardware, lock state or accessories.
+const iphFront = p => {
+  const w=p.w*.69,h=p.h*.69,x=60-w/2,y=70-h/2, r=w*.147;
+  const border=p.cut==="notch"?2.7:(p.spec>=121029?1.85:2.25), sx=x+border, sy=y+border, sw=w-2*border, sh=h-2*border;
+  const notch=p.cut==="notch" ? `<path d="M${60-sw*.25} ${sy}h${sw*.5}v2.6q0 2 -2 2h-${sw*.5-4}q-2 0 -2 -2z" fill="#08090b"/><path d="M57.3 ${sy+1.1}h5.4" stroke="#34383c" stroke-width=".6"/><circle cx="67.2" cy="${sy+2.4}" r=".9" fill="#293747"/>`
+    : `<rect x="${60-sw*.19}" y="${sy+1.8}" width="${sw*.38}" height="4.3" rx="2.15" fill="#050608"/><circle cx="65.4" cy="${sy+3.95}" r=".82" fill="#293747"/>`;
+  const side=(xx,yy,hh)=>`<rect x="${xx}" y="${y+h*yy}" width="1.05" height="${h*hh}" rx=".44" fill="${p.color}"/>`;
+  return `<defs><linearGradient id="ID-iph-frame" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${p.color}"/><stop offset=".10" stop-color="#fff" stop-opacity=".65"/><stop offset=".24" stop-color="${p.color}"/><stop offset=".85" stop-color="${p.color}"/><stop offset="1" stop-color="#171a1d"/></linearGradient><linearGradient id="ID-iph-glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#202932"/><stop offset=".38" stop-color="#11181e"/><stop offset="1" stop-color="#040609"/></linearGradient></defs>
+  <g class="iph-native" data-finish="${p.finish}" data-body-width="${p.w}" data-body-height="${p.h}" data-cutout="${p.cut}">
+    ${side(x-.65,.18,p.action ? .045 : .037)}${side(x-.65,.265,.067)}${side(x-.65,.345,.067)}${side(x+w-.4,.25,.115)}${p.camera?side(x+w-.15,.68,.085):""}
+    <rect class="iph-body" x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="url(#ID-iph-frame)" stroke="${p.color}" stroke-width=".7"/>
+    <rect x="${x+.72}" y="${y+.72}" width="${w-1.44}" height="${h-1.44}" rx="${r-.72}" fill="#07090b"/>
+    <rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="${Math.max(3,r-border)}" fill="url(#ID-iph-glass)"/>
+    ${notch}
+    <g class="iph-telemetry">
+      <rect x="43" y="61" width="32" height="14" rx="3" fill="none" stroke="#afbeca" stroke-width="1.3"/>
+      <rect x="76" y="65.5" width="2.5" height="5" rx="1" fill="#afbeca"/>
+      <rect class="iph-meter" x="45" y="63" width="0" height="10" rx="1.6" fill="#43c07a"/>
+      <path class="iph-charge" d="M61 45l-5 8h4l-1 5 6-9h-4z" fill="#65e8a0"/>
+      <text class="iph-pct" x="60" y="88" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="600" fill="#e8eef3">—</text>
+    </g>
+    <rect x="50" y="${y+h-5}" width="20" height="1.3" rx=".65" fill="#81909c" opacity=".5"/>
+  </g>`;
+};
+
+// Original orthographic tablet front. No stand, rear camera, cable, lock screen or power accessory.
+const ipadFront = p => {
+  const w=p.w*.40,h=p.h*.40,x=60-w/2,y=70-h/2,r=p.cut==="home"?3.7:p.profile==="mini"?4.4:5.1;
+  const classic=p.cut==="home", b=classic?3.1:p.profile==="pro"?2.7:p.profile==="mini"?3.2:3.6;
+  const edge=classic?8.7:b, sx=x+b, sy=y+edge, sw=w-2*b, sh=h-2*edge, cx=p.cut==="side"?x+w-b/2:60, cy=p.cut==="side"?70:y+edge/2;
+  const button=(xx,yy,ww,hh)=>`<rect x="${xx}" y="${yy}" width="${ww}" height="${hh}" rx=".35" fill="${p.color}"/>`;
+  return `<defs><linearGradient id="ID-ipad-metal"><stop stop-color="${p.color}"/><stop offset=".08" stop-color="#fff" stop-opacity=".55"/><stop offset=".22" stop-color="${p.color}"/><stop offset=".86" stop-color="${p.color}"/><stop offset="1" stop-color="#202429"/></linearGradient><linearGradient id="ID-ipad-glass" x2="1" y2="1"><stop stop-color="#252e38"/><stop offset=".42" stop-color="#151c25"/><stop offset=".43" stop-color="#10161f"/><stop offset="1" stop-color="#10151b"/></linearGradient></defs>
+  <g class="iph-native ipad-native" data-finish="${p.finish}" data-body-width="${p.w}" data-body-height="${p.h}" data-cutout="${p.cut}" data-profile="${p.profile}">
+    ${button(x+w*.78,y-.5,w*.12,1)}${button(x+w-.4,y+h*.16,1,h*.07)}${button(x+w-.4,y+h*.25,1,h*.07)}
+    <rect class="ipad-body" x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" stroke="${p.color}" stroke-width=".55" fill="url(#ID-ipad-metal)"/>
+    <rect x="${x+.8}" y="${y+.8}" width="${w-1.6}" height="${h-1.6}" rx="${r-.8}" fill="#07090b"/>
+    <rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="${classic?.4:Math.max(1,r-b+.9)}" fill="url(#ID-ipad-glass)"/>
+    <circle class="ipad-front-camera" cx="${cx}" cy="${cy}" r=".82" fill="#26313e"/><circle cx="${cx-.15}" cy="${cy-.17}" r=".28" fill="#69808d"/>
+    ${classic?`<circle class="ipad-home" cx="60" cy="${y+h-edge/2}" r="2.6" fill="#0b0d10" stroke="${p.color}" stroke-width=".45"/>`:""}
+    <g class="iph-telemetry">
+      <rect x="43" y="61" width="32" height="14" rx="3" fill="none" stroke="#afbeca" stroke-width="1.3"/>
+      <rect x="76" y="65.5" width="2.5" height="5" rx="1" fill="#afbeca"/>
+      <rect class="iph-meter" x="45" y="63" width="0" height="10" rx="1.6" fill="#43c07a"/>
+      <path class="iph-charge" d="M61 45l-5 8h4l-1 5 6-9h-4z" fill="#65e8a0"/>
+      <text class="iph-pct" x="60" y="88" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="600" fill="#e8eef3">—</text>
+    </g>
+  </g>`;
+};
 SVG.phone_charger = (c) => {
+  const native = iphModel(c); if (native) return native.tablet ? ipadFront(native) : iphFront(native);
   const model = c && ["ipad", "apple_watch"].includes(c.model) ? c.model : "iphone";
   const defs = `<defs>${DEFS}${PHN_DEFS}</defs>`;
   if (model === "ipad") return `${defs}

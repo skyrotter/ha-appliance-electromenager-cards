@@ -3,6 +3,8 @@
     "retry": "Yükleme başarısız. Tekrar dene"
   },
   "common": {
+    "galaxy_foldable_cover": "Dış görünüm",
+    "galaxy_foldable_unfolded": "Açık görünüm",
     "wm_weighing": "Çamaşır tartılıyor",
     "wm_detergent": "Deterjan ölçülüyor",
     "wm_draining": "Su boşaltılıyor",

@@ -3,6 +3,8 @@
     "retry": "Loading failed. Retry"
   },
   "common": {
+    "galaxy_foldable_cover": "Cover view",
+    "galaxy_foldable_unfolded": "Unfolded view",
     "wm_weighing": "Weighing the load",
     "wm_detergent": "Measuring detergent",
     "wm_draining": "Draining",
