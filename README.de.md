@@ -2,7 +2,7 @@
 
 <p align="center"><a href="https://github.com/sponsors/skyrotter">❤️ Auf GitHub unterstützen</a> · <a href="https://paypal.me/skyrotter">💙 Spenden mit PayPal.me</a><br><a href="https://buymeacoffee.com/skyrotter"><img src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20coffee&emoji=%E2%98%95&slug=skyrotter&button_colour=FFDD00&font_colour=000000&font_family=Poppins&outline_colour=000000&coffee_colour=ffffff" alt="Buy me a coffee"></a></p>
 
-[![HACS](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://hacs.xyz)
+[![Home Assistant Marketplace](https://img.shields.io/badge/Home_Assistant-Marketplace-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 [![Validate](https://github.com/skyrotter/ha-appliance-electromenager-cards/actions/workflows/validate.yml/badge.svg)](https://github.com/skyrotter/ha-appliance-electromenager-cards/actions/workflows/validate.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/LICENSE)
 
@@ -50,18 +50,20 @@ Echte Darstellungen der Karten, nach Themen gruppiert (simulierte Daten).
 
 ## Installation
 
-**HACS (empfohlen)**
+**Marketplace (empfohlen)**
 
-Mit diesem Button öffnest du das Repository direkt in HACS:
+Mit diesem Button öffnest du das Repository direkt im Marketplace von Home Assistant:
 
-[![Open your Home Assistant instance and open the repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg?style=flat-square)](https://my.home-assistant.io/redirect/hacs_repository/?owner=skyrotter&repository=ha-appliance-electromenager-cards&category=dashboard)
+[![Open in Marketplace](https://img.shields.io/badge/Home_Assistant-Open_in_Marketplace-41BDF5?logo=homeassistant&logoColor=white)](https://my.home-assistant.io/redirect/hacs_repository/?owner=skyrotter&repository=ha-appliance-electromenager-cards&category=dashboard)
 
-**Manuelle Installation über HACS**
+**Oder im Marketplace suchen**
 
-1. Öffne HACS → **Dashboard** (Frontend) und suche nach **Animated Appliance & Energy Cards**.
-2. Klicke auf **Herunterladen** und lade dann den Browser neu (Strg+F5).
+1. Öffne **Einstellungen** → **Marketplace** und suche nach **Animated Appliance & Energy Cards**.
+2. Klicke auf **Installieren**, bestätige und lade dann den Browser neu (Strg+F5).
 
-Falls die Suche nichts findet: HACS → ⋮ → *Benutzerdefinierte Repositories* → füge `https://github.com/skyrotter/ha-appliance-electromenager-cards` mit der Kategorie **Dashboard** hinzu.
+Falls die Suche nichts findet: **Über Link hinzufügen** (*Add from link*, oben rechts) → `https://github.com/skyrotter/ha-appliance-electromenager-cards` eingeben → **Hinzufügen**.
+
+Der Marketplace ersetzt HACS seit Home Assistant 2026.11. Mit einer älteren Version gelten dieselben Schritte in HACS (**Herunterladen** statt **Installieren**, ⋮ → *Benutzerdefinierte Repositories* statt **Über Link hinzufügen**).
 
 **Manuell**
 
