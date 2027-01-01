@@ -359,7 +359,7 @@ class ApplianceCardBase extends HTMLElement {
     const type = typeof a === "string" ? a : a.action;
     const dflt = c.entity || c.power || c.switch || c.temperature || (Array.isArray(c.outlets) && c.outlets[0]);
     if (!type || type === "none") return;
-    if(this._kind==="phone_charger" && pxModel(c) && !["more-info","navigate","url"].includes(type))return;
+    if(this._kind==="phone_charger" && nativeAndroidPhoneModel(c) && !["more-info","navigate","url"].includes(type))return;
     if (type === "more-info") { const e = a.entity || dflt; if (e) this._moreInfo(e); return; }
     if (type === "toggle" && this._sw) { this._toggleSw(); return; }
     this.dispatchEvent(new CustomEvent("hass-action", { detail: { config: { entity: dflt, tap_action: typeof a === "string" ? { action: a } : a }, action: "tap" }, bubbles: true, composed: true }));

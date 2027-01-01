@@ -367,7 +367,7 @@ ApplianceCardBase.prototype._render = function (m) {
     const raw = String(m.main.state).toLowerCase();
     if (![...OFF_STATES, ...DONE_STATES, "on", "running", "run"].includes(raw)) statusTxt = stateText(hass, m.main);
   }
-  if (kind==="phone_charger" && pxModel(c)) statusTxt=tr(hass,m.status);
+  if (kind==="phone_charger" && nativeAndroidPhoneModel(c)) statusTxt=tr(hass,m.status);
   if (ufText) statusTxt = ufText;
   if (kind === "kettle" && (m.kettleLifted || m.kettleForeign)) statusTxt = stateText(hass, m.main);
   if (m.stageText) statusTxt = m.stageText; // Elegoo: what it is doing, in the words of the integration

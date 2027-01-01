@@ -6919,6 +6919,27 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const invalid=card("phone-charger",{...conf,model:"pixel_6_stormy_black",entity:"switch.px_plug",battery_level:"sensor.px_watts"},samples("charging",20),"en");
  ok("Google Pixel invalid domain/unit rejected",has(invalid,"st-unknown")&&invalid.sr.querySelector(".iph-pct").textContent==="—");invalid.el.remove();
 }
+// Exact Nothing phone models: Android Companion battery telemetry only; no rear Glyph or inferred charger.
+{const models=[["1", "black", 75.8, 159.2, "left"], ["1", "white", 75.8, 159.2, "left"], ["2", "dark_grey", 76.4, 162.1, "centre"], ["2", "white", 76.4, 162.1, "centre"], ["2a", "black", 76.32, 161.74, "centre"], ["2a", "white", 76.32, 161.74, "centre"], ["2a", "milk", 76.32, 161.74, "centre"], ["2a", "special_edition", 76.32, 161.74, "centre"], ["2a_plus", "black", 76.32, 161.74, "centre"], ["2a_plus", "grey", 76.32, 161.74, "centre"], ["2a_plus", "community_edition_green", 76.32, 161.74, "centre"], ["3", "black", 75.59, 160.6, "centre"], ["3", "white", 75.59, 160.6, "centre"], ["3a", "black", 77.5, 163.52, "centre"], ["3a", "white", 77.5, 163.52, "centre"], ["3a", "blue", 77.5, 163.52, "centre"], ["3a", "community_edition_2025", 77.5, 163.52, "centre"], ["3a_pro", "black", 77.5, 163.52, "centre"], ["3a_pro", "grey", 77.5, 163.52, "centre"], ["3a_lite", "black", 78.08, 164.1, "centre"], ["3a_lite", "white", 78.08, 164.1, "centre"], ["4a", "white", 77.5, 163.9, "centre"], ["4a", "black", 77.5, 163.9, "centre"], ["4a", "blue", 77.5, 163.9, "centre"], ["4a", "pink", 77.5, 163.9, "centre"], ["4a_pro", "silver", 76.6, 163.6, "centre"], ["4a_pro", "black", 76.6, 163.6, "centre"], ["4a_pro", "pink", 76.6, 163.6, "centre"], ["4b", "white", 78.2, 164.4, "centre"], ["4b", "black", 78.2, 164.4, "centre"], ["4b", "blue", 78.2, 164.4, "centre"]];
+ const conf={entity:"sensor.nothing_state",battery_level:"sensor.nothing_level",power:"sensor.nothing_watts",switch:"switch.nothing_plug",entity_presence:"device_tracker.phone",entity_focus:"binary_sensor.focus",entity_activity:"sensor.activity",extra_controls:["switch.nothing_plug"],extra_tiles:["device_tracker.phone"],tap_action:{action:"toggle"}};
+ const samples=(s,n,unit="%")=>[mk(conf.entity,s),mk(conf.battery_level,n,{unit_of_measurement:unit}),mk(conf.power,1000,W),mk(conf.switch,"on"),mk(conf.entity_presence,"home"),mk(conf.entity_focus,"on"),mk(conf.entity_activity,"running")];
+ const form=JSON.stringify(customElements.get("appliance-phone-charger-card").getConfigForm().schema);
+ for(const [id,finish,w,h,hole] of models){
+  const model="nothing_phone_"+id+"_"+finish; ok("Nothing exact finish picker "+model,form.includes('"value":"'+model+'"'));
+  for(const layout of ["stack","split"]){
+   const c=card("phone-charger",{...conf,model,layout},samples("charging",42),"en"),g=c.sr.querySelector(".nothing-native"),body=c.sr.querySelector(".nothing-body"),cx=Number(g?.querySelector(".nothing-camera")?.getAttribute("cx"));
+   ok("Nothing exact front model "+model+" "+layout,g?.dataset.profile===id&&g?.dataset.finish===finish&&Number(g?.dataset.bodyWidth)===w&&Number(g?.dataset.bodyHeight)===h&&g?.dataset.camera===hole&&!!body&&(hole==="left"?cx<50:cx===60)&&!c.sr.querySelector(".phn-ring,.phn-aico,.glyph"));
+   ok("Nothing actual charging percentage "+model+" "+layout,has(c,"st-charging")&&Math.abs(+c.sr.querySelector(".iph-meter").getAttribute("width")-11.76)<.01&&c.sr.querySelector(".iph-pct").textContent==="42 %");
+   ok("Nothing no plug control or inferred presence/power "+model+" "+layout,!c.el._sw&&c.el._compute().watts===null&&!c.sr.querySelector(".toggle,.ac-xc")&&!c.sr.getElementById("stats").textContent.includes("Power")&&!c.sr.getElementById("stats").textContent.includes("home"));
+   for(const [state,level,want,label,fill] of [["discharging",100,"idle","100 %",28],["not_charging",0,"idle","0 %",0],["full",100,"charged","100 %",28],["unknown",55,"unknown","55 %",15.4],["unavailable","unknown","unavailable","—",0],["powered",120,"unknown","—",0]]){
+    c.el.hass=hassOf(samples(state,level),"en");
+    ok("Nothing "+model+" "+state+"/"+level,has(c,"st-"+want)&&c.sr.querySelector(".iph-pct").textContent===label&&Math.abs(+c.sr.querySelector(".iph-meter").getAttribute("width")-fill)<.001&&getComputedStyle(c.sr.querySelector(".iph-charge")).animationName==="none");
+   }c.el.remove();
+  }
+ }
+ const noanim=card("phone-charger",{...conf,model:"nothing_phone_4a_pro_silver",animations:false},samples("charging",55),"en");ok("Nothing animations false",has(noanim,"st-charging")&&getComputedStyle(noanim.sr.querySelector(".iph-charge")).animationName==="none");noanim.el.remove();
+ const invalid=card("phone-charger",{...conf,model:"nothing_phone_1_black",entity:"switch.nothing_plug",battery_level:"sensor.nothing_watts"},samples("charging",20),"en");ok("Nothing invalid domain/unit rejected",has(invalid,"st-unknown")&&invalid.sr.querySelector(".iph-pct").textContent==="—");invalid.el.remove();
+}
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

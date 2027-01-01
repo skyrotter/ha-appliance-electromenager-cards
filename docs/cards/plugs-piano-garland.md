@@ -54,4 +54,6 @@ power: sensor.string_lights_power
 ```
 
 
+Exact Nothing phone fronts and UK finish choices: [Nothing models](nothing-phone-models.md).
+
 [← All cards](../../README.md#the-cards)
