@@ -2630,6 +2630,90 @@ ${phnPad(60, 114, 34, 7.5, 5)}
 <rect x="38" y="104.6" width="46" height="1" rx=".5" fill="#fff" opacity=".12"/>`;
 };
 
+// Google UK-compatible Pixel physical fronts, OEM dimensions + display specs and hardware diagrams.
+// Factory finish approximates only visible rails. Pixel 6 and 6a have the same black rail across finishes.
+const PX_FRAMES={
+ stormy_black:"#34373a", kinda_coral:"#34373a", sorta_seafoam:"#34373a", cloudy_white:"#c7c9ca", sorta_sunny:"#c8ab80",
+ charcoal:"#36393d",chalk:"#34373a",sage:"#34373a",snow:"#d3d5d5",sea:"#7ea6b9",coral:"#ce8e79",obsidian:"#32363a",
+ lemongrass:"#b9b482",hazel:"#938f7d",porcelain:"#d1c8b8",bay:"#7398bb",mint:"#b3cabb",rose:"#d0a89e",aloe:"#9db957",
+ wintergreen:"#a3bbab",peony:"#dc8d9f",rose_quartz:"#d6a9b1",iris:"#a99ac7",indigo:"#65769e",frost:"#cad0d1",
+ moonstone:"#657786",jade:"#b4b9a0",lavender:"#ada5ca",berry:"#ba5576",fog:"#b8c5c5"
+};
+const PX_NAMES={stormy_black:"Stormy Black",kinda_coral:"Kinda Coral",sorta_seafoam:"Sorta Seafoam",cloudy_white:"Cloudy White",sorta_sunny:"Sorta Sunny",rose_quartz:"Rose Quartz"};
+const pxFinishName=f=>PX_NAMES[f]||f.replace(/_/g," ").replace(/\b\w/g,x=>x.toUpperCase());
+// body width, height (mm), nominal diagonal (mm), display pixel aspect, body corner radius (approx. mm)
+// Fold views are manually selected artwork, not detected fold state; display proportions from OEM specs.
+const PX_FAMILIES=[
+ ["6","6",74.8,158.6,163,1080,2400,5.8,"slab","stormy_black kinda_coral sorta_seafoam"],
+ ["6_pro","6 Pro",75.9,163.9,170,1440,3120,5.7,"curved","stormy_black cloudy_white sorta_sunny"],
+ ["6a","6a",71.8,152.2,155,1080,2400,6,"slab","chalk charcoal sage"],
+ ["7","7",73.2,155.6,160.5,1080,2400,6.1,"slab","obsidian snow lemongrass"],
+ ["7_pro","7 Pro",76.6,162.9,170,1440,3120,5.9,"curved","obsidian snow hazel"],
+ ["7a","7a",72.9,152,155,1080,2400,6.5,"slab","charcoal snow sea coral"],
+ ["fold","Fold",79.5,139.7,146.7,1080,2092,8,"cover","obsidian porcelain"],
+ ["fold_open","Fold",158.7,139.7,192.3,2208,1840,8,"open_old","obsidian porcelain"],
+ ["8","8",70.8,150.5,157,1080,2400,8.2,"slab","obsidian hazel rose mint"],
+ ["8_pro","8 Pro",76.5,162.6,170,1344,2992,8.7,"slab","obsidian porcelain bay mint"],
+ ["8a","8a",72.7,152.1,155,1080,2400,10,"slab","obsidian porcelain bay aloe"],
+ ["9","9",72,152.8,160,1080,2424,10,"slab","obsidian porcelain wintergreen peony"],
+ ["9_pro","9 Pro",72,152.8,161,1280,2856,10,"slab","obsidian porcelain hazel rose_quartz"],
+ ["9_pro_xl","9 Pro XL",76.6,162.8,171,1344,2992,10.7,"slab","obsidian porcelain hazel rose_quartz"],
+ ["9_pro_fold","9 Pro Fold",77.1,155.2,160,1080,2424,10,"cover","obsidian porcelain"],
+ ["9_pro_fold_open","9 Pro Fold",150.2,155.2,204,2076,2152,10,"open","obsidian porcelain"],
+ ["9a","9a",73.3,154.7,160,1080,2424,10.6,"slab","obsidian porcelain iris peony"],
+ ["10","10",72,152.8,160,1080,2424,10,"slab","indigo frost lemongrass obsidian"],
+ ["10_pro","10 Pro",72,152.8,161,1280,2856,10,"slab","moonstone jade porcelain obsidian"],
+ ["10_pro_xl","10 Pro XL",76.6,162.8,171,1344,2992,10.7,"slab","moonstone jade porcelain obsidian"],
+ ["10_pro_fold","10 Pro Fold",76.3,155.2,162,1080,2364,10,"cover","moonstone jade"],
+ ["10_pro_fold_open","10 Pro Fold",150.4,155.2,204,2076,2152,10,"open","moonstone jade"],
+ ["10a","10a",73,153.9,160,1080,2424,10.6,"slab","lavender berry fog obsidian"]
+];
+const PX_MODELS=Object.fromEntries(PX_FAMILIES.flatMap(([id,name,w,h,diag,sw,sh,round,view,colors])=>colors.split(" ").map(f=>["pixel_"+id+"_"+f,{id,name:"Pixel "+name,w,h,diag,sw,sh,round,view,finish:f,color:id==="6"||id==="6a"?"#34373a":PX_FRAMES[f],label:"Pixel "+name+" — "+pxFinishName(f)+(view==="cover"?" (folded)":view.startsWith("open")?" (unfolded)":"")}])));
+const pxModel=c=>Object.hasOwn(PX_MODELS,c?.model)?PX_MODELS[c.model]:null;
+// Shared exact-phone infrastructure from the iPhone PR; Android enum is source-verified.
+const nativePhoneModel=c=>iphModel(c)||pxModel(c);
+// The Android handset is a battery telemetry card only, not a metered stand or presence/control card.
+const pxBatteryConfig=(kind,c)=>{
+ if(kind!=="phone_charger"||!pxModel(c))return c;
+ const config={...c};
+ for(const field of ["power","power_solar","energy","energy_solar","cost","price_per_kwh","switch","entity_focus","entity_activity","entity_presence","remaining","progress","program","last_cycle","estimate","extra_controls","extra_tiles"])delete config[field];
+ return config;
+};
+const pxState=(main,entity)=>{
+ if(!main)return "unavailable";
+ if(!/^sensor\./.test(String(entity)))return "unknown";
+ const raw=String(main.state).trim().toLowerCase().replace(/[ -]+/g,"_");
+ return raw==="charging"?"charging":raw==="full"?"charged":["discharging","not_charging"].includes(raw)?"idle":raw==="unavailable"?"unavailable":"unknown";
+};
+const pxFront=p=>{
+ const w=p.w*.69,h=p.h*.69,x=60-w/2,y=70-h/2,r=p.round*.69,open=p.view.startsWith("open"),cover=p.view==="cover",
+ d=Math.hypot(p.sw,p.sh), sw=Math.min(w-2,p.diag*p.sw/d*.69),sh=Math.min(h-2,p.diag*p.sh/d*.69);
+ const sy=y+(h-sh)/2,sx=cover?x+w-sw-Math.max(1.3,(w-sw)*.23):60-sw/2,sr=Math.max(2,r-Math.min(2.1,(h-sh)/2));
+ const cameraX=open?sx+sw-5.4:sx+sw/2,cameraY=p.view==="open_old"?sy-2.8:sy+3.4;
+ // Front cover hinge side is square; outside corners rounded, as in OEM diagrams.
+ const outerPath=cover?`M${x+1.2} ${y}H${x+w-r}q${r} 0 ${r} ${r}v${h-r*2}q0 ${r} -${r} ${r}H${x+1.2}q-1.2 0 -1.2 -1.2v-${h-2.4}q0 -1.2 1.2 -1.2Z`:"";
+ const rail=p.view==="curved"?.55:.85;
+ return `<defs>
+ <linearGradient id="ID-px-frame" x1="0" x2="1"><stop stop-color="${p.color}"/><stop offset=".12" stop-color="#dbe0e3" stop-opacity=".52"/><stop offset=".24" stop-color="${p.color}"/><stop offset=".85" stop-color="${p.color}"/><stop offset="1" stop-color="#14191d"/></linearGradient>
+ <linearGradient id="ID-px-glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1a2632"/><stop offset=".5" stop-color="#111b24"/><stop offset="1" stop-color="#070d13"/></linearGradient>
+ </defs><g class="iph-native px-native${open?' px-open':''}" data-profile="${p.id}" data-finish="${p.finish}" data-view="${p.view}" data-body-width="${p.w}" data-body-height="${p.h}">
+ <rect x="${x+w-.25}" y="${y+h*.24}" width=".9" height="${h*.06}" rx=".4" fill="${p.color}"/><rect x="${x+w-.25}" y="${y+h*.34}" width=".9" height="${h*.105}" rx=".4" fill="${p.color}"/>
+ ${cover?`<path class="px-body" d="${outerPath}" fill="url(#ID-px-frame)" stroke="${p.color}" stroke-width=".65"/><path d="M${x+1.5} ${y+1}V${y+h-1}" stroke="#b2b8ba" stroke-width=".55" opacity=".5"/>`:`<rect class="px-body" x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="url(#ID-px-frame)" stroke="${p.color}" stroke-width=".65"/>`}
+ <rect x="${x+rail+(cover?1.5:0)}" y="${y+rail}" width="${w-rail*2-(cover?1.5:0)}" height="${h-rail*2}" rx="${Math.max(1,r-rail)}" fill="#070a0e"/>
+ <rect class="px-display" x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="${sr}" fill="url(#ID-px-glass)" stroke="#262f37" stroke-width=".25"/>
+ ${open?`<path d="M59.3 ${y+.2}h1.4m-1.4 ${h-.4}h1.4" stroke="#0a0c0e" stroke-width=".6"/><path d="M60 ${sy+2}V${sy+sh-2}" stroke="#acbdca" opacity=".045" stroke-width=".5"/>`:""}
+ <circle class="px-camera" cx="${cameraX}" cy="${cameraY}" r="${p.view==="open_old"?1.35:1.4}" fill="#06080b" stroke="#28313b" stroke-width=".35"/><circle cx="${cameraX}" cy="${cameraY}" r=".55" fill="#33495a"/>
+ <g class="iph-telemetry">
+ <rect x="43" y="61" width="32" height="14" rx="3" fill="none" stroke="#afbeca" stroke-width="1.3"/><rect x="76" y="65.5" width="2.5" height="5" rx="1" fill="#afbeca"/>
+ <rect class="iph-meter" x="45" y="63" width="0" height="10" rx="1.6" fill="#43c07a"/>
+ <path class="iph-charge" d="M61 45l-5 8h4l-1 5 6-9h-4z" fill="#65e8a0"/>
+ <text class="iph-pct" x="60" y="88" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="600" fill="#e8eef3">—</text>
+ </g>
+ </g>`;
+};
+const PX_PREV=SVG.phone_charger;
+SVG.phone_charger=c=>pxModel(c)?pxFront(pxModel(c)):PX_PREV(c);
+
 SVG.piano = () => {
   // 14 touches blanches, touches noires selon le motif d'une octave
   const X0 = 8, KW = 104 / 14;
@@ -7566,7 +7650,7 @@ const dvIds = (c) => (c ? [].concat(c.device) : []).filter((i) => typeof i === "
 const deviceFill = (rules, cfg, hass) => {
   const ids = dvIds(cfg), reg = hass && hass.entities;
   // Exact handset display: only same-device non-Watch Companion telemetry; ambiguity stays manual.
-  if (iphModel(cfg)) rules = ids.length === 1 ? {entity:"mobile_app.sensor:battery_state!watch+one",battery_level:"mobile_app.sensor:battery_level!watch+one"} : {};
+  if (nativePhoneModel(cfg)) rules = ids.length === 1 ? {entity:"mobile_app.sensor:battery_state!watch+one",battery_level:"mobile_app.sensor:battery_level!watch+one"} : {};
   if (!rules || !ids.length) return { cfg };
   if (!reg) return { cfg, wait: true };
   const S = hass.states || {}, D = hass.devices || {}, rank = (e) => ids.indexOf(e.device_id);
@@ -7867,13 +7951,13 @@ class ApplianceCardBase extends HTMLElement {
       if (this._hass && this._config) this._update(true);
     }, { once: true });
     // multiprise : les prises commandées (outlets) suffisent, sans entité globale (ex. Lidl TS011F, un switch par prise)
-    if (!(this.constructor.kind === "phone_charger" && iphModel(config) && config.battery_level) && !dvIds(config).length && !["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5"].some((f) => config[f]) && !(Array.isArray(config.outlets) && config.outlets.some((i) => typeof i === "string" && i)) && !basketList(config).length) {
+    if (!(this.constructor.kind === "phone_charger" && nativePhoneModel(config) && config.battery_level) && !dvIds(config).length && !["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5"].some((f) => config[f]) && !(Array.isArray(config.outlets) && config.outlets.some((i) => typeof i === "string" && i)) && !basketList(config).length) {
       throw new Error(tr(undefined, "err_need_entity"));
     }
     this._clearConfirmation();
     this._cfgIn = { ...config };
     this._dv = deviceFill(deviceRules(this.constructor.kind), this._cfgIn, this._hass || dvPage());
-    this._config = autonotifyFill(this.constructor.kind, this._dv.cfg, this._hass, this._cfgIn);
+    this._config = pxBatteryConfig(this.constructor.kind,autonotifyFill(this.constructor.kind, this._dv.cfg, this._hass, this._cfgIn));
     this._anSig = this._hass && this._hass.entities; this._anDev = this._hass && this._hass.devices;
     // options des lectures d'historique changées : on oublie ce qui a été lu (dernier cycle, durée de référence, période, durée d'utilisation)
     // et les lectures encore en cours pour l'ancienne config sont ignorées (jeton _fetchTok)
@@ -7904,7 +7988,7 @@ class ApplianceCardBase extends HTMLElement {
     if (this._cfgIn && hass && (stale || hass.entities !== this._anSig || hass.devices !== this._anDev)) {
       this._anSig = hass.entities; this._anDev = hass.devices;
       if (stale) this._dv = deviceFill(deviceRules(this._kind), this._cfgIn, hass);
-      const nc = autonotifyFill(this._kind, this._dv.cfg, hass, this._cfgIn);
+      const nc = pxBatteryConfig(this._kind,autonotifyFill(this._kind, this._dv.cfg, hass, this._cfgIn));
       if (nc.entity !== this._config.entity || nc.unload_entity !== this._config.unload_entity || (stale && JSON.stringify(nc) !== JSON.stringify(this._config))) { this.setConfig(this._cfgIn); return; }
     }
     if (this._config) this._update(false);
@@ -8034,7 +8118,7 @@ class ApplianceCardBase extends HTMLElement {
     if (!this.shadowRoot) this.attachShadow({ mode: "open" });
     const id = `ac${++SEQ}`;
     this._lg = lgOf(this._kind, this._config); this._lgWaits = !!this._lg && !lgArt(); // LG drawings are in a file of their own (kinds/lg.js)
-    const viewBox = this._kind === "phone_charger" && iphModel(this._config) ? "28 8 64 124" : "0 0 120 140";
+    const viewBox = this._kind === "phone_charger" && nativePhoneModel(this._config) ? (pxModel(this._config)?.view.startsWith("open") ? "0 8 120 124" : "28 8 64 124") : "0 0 120 140";
     const svg = (this._lgWaits ? lgWait(this._kind, this._lg[0], this._config) : SVG[this._kind](this._config)).replace(/ID-/g, `${id}-`);
     const useAdopted = Boolean(STYLE_SHEET && "adoptedStyleSheets" in this.shadowRoot);
     if (useAdopted) {
@@ -8126,6 +8210,7 @@ class ApplianceCardBase extends HTMLElement {
     const type = typeof a === "string" ? a : a.action;
     const dflt = c.entity || c.power || c.switch || c.temperature || (Array.isArray(c.outlets) && c.outlets[0]);
     if (!type || type === "none") return;
+    if(this._kind==="phone_charger" && pxModel(c) && !["more-info","navigate","url"].includes(type))return;
     if (type === "more-info") { const e = a.entity || dflt; if (e) this._moreInfo(e); return; }
     if (type === "toggle" && this._sw) { this._toggleSw(); return; }
     this.dispatchEvent(new CustomEvent("hass-action", { detail: { config: { entity: dflt, tap_action: typeof a === "string" ? { action: a } : a }, action: "tap" }, bubbles: true, composed: true }));
@@ -8852,10 +8937,11 @@ ApplianceCardBase.prototype._compute = function () {
     status: "idle", phase: null, alerts: [],
   };
   // Exact phone models use reported Companion app battery entities, never watts as proxy.
-  if (kind === "phone_charger" && iphModel(c)) {
-    m.status = iphState(main, c.entity);
-    m.batt = iphBattery(S(c.battery_level));
+  if (kind === "phone_charger" && nativePhoneModel(c)) {
+    m.status = pxModel(c) ? pxState(main,c.entity) : iphState(main, c.entity);
+    m.batt = pxModel(c) && !/^sensor\./.test(String(c.battery_level)) ? null : iphBattery(S(c.battery_level));
     m.watts = m.wGrid = m.wSolar = null;
+    if(pxModel(c))m.pw=m.pwS=m.sw=null;
     m.energy = m.energyS = m.cost = null;
     return m;
   }
@@ -10486,7 +10572,7 @@ ApplianceCardBase.prototype._render = function (m) {
       g.classList.toggle("on", on && (outs.length ? !!outs[i] : plug));
     });
   }
-  if (kind === "phone_charger" && iphModel(c)) {
+  if (kind === "phone_charger" && nativePhoneModel(c)) {
     const meter = this.shadowRoot.querySelector(".iph-meter"), pct = this.shadowRoot.querySelector(".iph-pct");
     meter.setAttribute("width", m.batt == null ? "0" : String(28*m.batt/100));
     meter.setAttribute("fill", m.batt != null && m.batt <= 20 ? "#ef6b67" : "#43c07a");
@@ -10773,7 +10859,7 @@ ApplianceCardBase.prototype._render = function (m) {
   if (lg) this._lgDraw(m, sr, $("wrap"));
 
   // name + status
-  const name = c.name || (kind === "phone_charger" && iphModel(c)?.label) || tr(hass, kind === "monitor" && mnCount(c) > 1 ? "monitors" : kind === "desktop_pc" && pcStyle(c) === "tower" ? "pc_tower" : kind === "switch2" && isSwitch1(c) ? (isSwitchOled(c) ? "switch_oled" : "switch1") : kind === "ps5" && isPs4(c) ? "ps4" : kind === "xbox_one" && xsModel(c) ? (isSeriesX(c) ? "xbox_series_x" : "xbox_series_s") : kind);
+  const name = c.name || (kind === "phone_charger" && nativePhoneModel(c)?.label) || tr(hass, kind === "monitor" && mnCount(c) > 1 ? "monitors" : kind === "desktop_pc" && pcStyle(c) === "tower" ? "pc_tower" : kind === "switch2" && isSwitch1(c) ? (isSwitchOled(c) ? "switch_oled" : "switch1") : kind === "ps5" && isPs4(c) ? "ps4" : kind === "xbox_one" && xsModel(c) ? (isSeriesX(c) ? "xbox_series_x" : "xbox_series_s") : kind);
   let statusTxt = m.phase ? tr(hass, `ph_${m.phase}`) : tr(hass, m.status);
   if (kind === "monitor" && m.status === "screen_on") statusTxt = tr(hass, mnCount(c) > 1 ? "monitors_on" : "monitor_on");
   if (m.main && ["sensor", "input_select", "select"].includes(domainOf(c.entity)) &&
@@ -10781,6 +10867,7 @@ ApplianceCardBase.prototype._render = function (m) {
     const raw = String(m.main.state).toLowerCase();
     if (![...OFF_STATES, ...DONE_STATES, "on", "running", "run"].includes(raw)) statusTxt = stateText(hass, m.main);
   }
+  if (kind==="phone_charger" && pxModel(c)) statusTxt=tr(hass,m.status);
   if (ufText) statusTxt = ufText;
   if (kind === "kettle" && (m.kettleLifted || m.kettleForeign)) statusTxt = stateText(hass, m.main);
   if (m.stageText) statusTxt = m.stageText; // Elegoo: what it is doing, in the words of the integration
@@ -10883,7 +10970,7 @@ ApplianceCardBase.prototype._render = function (m) {
       ${under}`;
   }
 
-  const swId = (kind === "phone_charger" && iphModel(c)) ? null : c.switch || (kind === "dehumidifier" && domainOf(c.entity) === "humidifier" ? c.entity : null)
+  const swId = (kind === "phone_charger" && nativePhoneModel(c)) ? null : c.switch || (kind === "dehumidifier" && domainOf(c.entity) === "humidifier" ? c.entity : null)
     || (kind === "garland" && domainOf(c.entity) === "light" ? c.entity : null);
   this._sw = null;
   // multiprise sans switch global : le bouton marche / arrêt pilote toutes les prises (une allumée → tout couper, sinon tout allumer)
@@ -12152,7 +12239,7 @@ function buildForm(kind) {
               { value: "glow", label: tr(null, "ind_glow") }, { value: "flow", label: tr(null, "ind_flow") }] } } },
           ] : []),
           ...(kind === "phone_charger" ? [{ name: "always_on_screen", selector: { boolean: {} }, default: true }] : []),
-          ...(kind === "phone_charger" ? [{ name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: "iPhone / " + tr(null, "printer_drawing") }, { value: "ipad", label: "iPad" }, { value: "apple_watch", label: "Apple Watch" }, ...Object.entries(IPH_MODELS).map(([value,p])=>({value,label:p.label}))] } } }] : []),
+          ...(kind === "phone_charger" ? [{ name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: "iPhone / " + tr(null, "printer_drawing") }, { value: "ipad", label: "iPad" }, { value: "apple_watch", label: "Apple Watch" }, ...Object.entries(IPH_MODELS).map(([value,p])=>({value,label:p.label})), ...Object.entries(PX_MODELS).map(([value,p])=>({value,label:p.label}))] } } }] : []),
           ...(["phone_charger", "piano"].includes(kind) ? [
             { name: "standby_threshold", selector: { number: { min: 0, max: 10, step: 0.1, mode: "box", unit_of_measurement: "W" } } },
           ] : []),
@@ -14227,6 +14314,10 @@ fill: var(--ac-alert, #ff3b30) !important;
 .k-power_strip .modes { grid-template-columns: repeat(auto-fit, minmax(48px, 1fr)); }
 .outlet-btn { font-weight: 600; }
 .outlet-btn:disabled { opacity: .45; cursor: default; }
+.k-phone_charger:has(.px-open) .illus { width: min(calc(164px * var(--illus-scale,1)),calc(100% - 8px)); aspect-ratio:120 / 124; }
+@container (max-width: 180px) {
+.k-phone_charger:has(.px-open) .illus { width: min(calc(100px * var(--illus-scale,1)),calc(100% - 8px)); }
+}
 .k-wet_vacuum svg { overflow: visible; }
 .k-wet_vacuum .lcd { font-size: 5px; }
 .wv-clean { transform: translateY(calc((1 - var(--clean, .7)) * 30px)); transition: transform .8s ease; }

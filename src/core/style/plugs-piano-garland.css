@@ -100,3 +100,9 @@
 .k-power_strip .modes { grid-template-columns: repeat(auto-fit, minmax(48px, 1fr)); }
 .outlet-btn { font-weight: 600; }
 .outlet-btn:disabled { opacity: .45; cursor: default; }
+
+/* Pixel unfolded fronts are manually selected, not inferred fold/dock/display state. */
+.k-phone_charger:has(.px-open) .illus { width: min(calc(164px * var(--illus-scale,1)),calc(100% - 8px)); aspect-ratio:120 / 124; }
+@container (max-width: 180px) {
+  .k-phone_charger:has(.px-open) .illus { width: min(calc(100px * var(--illus-scale,1)),calc(100% - 8px)); }
+}

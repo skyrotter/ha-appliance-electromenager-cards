@@ -6879,6 +6879,46 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// Exact Google Pixel Android Companion fronts and fold-art selections: only actual battery state and percentage.
+{
+ const rows={
+ "6":["stormy_black","kinda_coral","sorta_seafoam"],"6_pro":["stormy_black","cloudy_white","sorta_sunny"],"6a":["chalk","charcoal","sage"],
+ "7":["obsidian","snow","lemongrass"],"7_pro":["obsidian","snow","hazel"],"7a":["charcoal","snow","sea","coral"],"fold":["obsidian","porcelain"],"fold_open":["obsidian","porcelain"],
+ "8":["obsidian","hazel","rose","mint"],"8_pro":["obsidian","porcelain","bay","mint"],"8a":["obsidian","porcelain","bay","aloe"],
+ "9":["obsidian","porcelain","wintergreen","peony"],"9_pro":["obsidian","porcelain","hazel","rose_quartz"],"9_pro_xl":["obsidian","porcelain","hazel","rose_quartz"],"9_pro_fold":["obsidian","porcelain"],"9_pro_fold_open":["obsidian","porcelain"],"9a":["obsidian","porcelain","iris","peony"],
+ "10":["indigo","frost","lemongrass","obsidian"],"10_pro":["moonstone","jade","porcelain","obsidian"],"10_pro_xl":["moonstone","jade","porcelain","obsidian"],"10_pro_fold":["moonstone","jade"],"10_pro_fold_open":["moonstone","jade"],"10a":["lavender","berry","fog","obsidian"]};
+ const conf={entity:"sensor.px_state",battery_level:"sensor.px_level",power:"sensor.px_watts",switch:"switch.px_plug",entity_presence:"device_tracker.phone",entity_focus:"binary_sensor.focus",entity_activity:"sensor.activity",extra_controls:["switch.px_plug"],extra_tiles:["device_tracker.phone"],tap_action:{action:"toggle"}};
+ const samples=(s,n,unit="%")=>[mk(conf.entity,s),mk(conf.battery_level,n,{unit_of_measurement:unit}),mk(conf.power,1000,W),mk(conf.switch,"on"),mk(conf.entity_presence,"home"),mk(conf.entity_focus,"on"),mk(conf.entity_activity,"running")];
+ const form=JSON.stringify(customElements.get("appliance-phone-charger-card").getConfigForm().schema);
+ for(const [id,colors] of Object.entries(rows))for(const finish of colors){
+  const model="pixel_"+id+"_"+finish;
+  ok("Google Pixel exact finish picker "+model,form.includes('"value":"'+model+'"'));
+  for(const layout of ["stack","split"]){
+   const c=card("phone-charger",{...conf,model,layout},samples("charging",42),"en"),g=c.sr.querySelector(".px-native"),body=c.sr.querySelector(".px-body"),vb=c.sr.querySelector("svg").getAttribute("viewBox");
+   ok("Google Pixel exact front profile "+model+" "+layout,g?.dataset.profile===id&&g?.dataset.finish===finish&&!!body&&!c.sr.querySelector(".phn-ring")&&!c.sr.querySelector(".phn-aico"));
+   ok("Google Pixel fold artwork explicit "+model+" "+layout,id.endsWith("_open")?(g.classList.contains("px-open")&&vb==="0 8 120 124"):(vb==="28 8 64 124"&&!g.classList.contains("px-open")));
+   ok("Google Pixel actual charging percentage "+model+" "+layout,has(c,"st-charging")&&Math.abs(+c.sr.querySelector(".iph-meter").getAttribute("width")-11.76)<.01&&c.sr.querySelector(".iph-pct").textContent==="42 %");
+   ok("Google Pixel no inferred power or plug control "+model+" "+layout,!c.el._sw&&c.el._compute().watts===null&&!c.sr.querySelector(".toggle,.ac-xc")&&!c.sr.getElementById("stats").textContent.includes("Power")&&!c.sr.getElementById("stats").textContent.includes("home"));
+   c.el.hass=hassOf(samples("discharging",100),"en");
+   ok("Google Pixel discharging 100 not full/charging "+model+" "+layout,has(c,"st-idle")&&!has(c,"st-charged")&&c.sr.querySelector(".iph-pct").textContent==="100 %"&&getComputedStyle(c.sr.querySelector(".iph-charge")).animationName==="none");
+   c.el.hass=hassOf(samples("not_charging",0),"en");
+   ok("Google Pixel not_charging actual zero "+model+" "+layout,has(c,"st-idle")&&c.sr.querySelector(".iph-meter").getAttribute("width")==="0"&&c.sr.querySelector(".iph-pct").textContent==="0 %");
+   c.el.hass=hassOf(samples("full",100),"en");
+   ok("Google Pixel explicit full "+model+" "+layout,has(c,"st-charged")&&c.sr.querySelector(".iph-meter").getAttribute("width")==="28");
+   c.el.hass=hassOf(samples("unknown",55),"en");
+   ok("Google Pixel unknown status independent valid battery "+model+" "+layout,has(c,"st-unknown")&&c.sr.querySelector(".iph-pct").textContent==="55 %"&&!has(c,"st-charging"));
+   c.el.hass=hassOf(samples("unavailable","unknown"),"en");
+   ok("Google Pixel unavailable unknown level neutral "+model+" "+layout,has(c,"st-unavailable")&&c.sr.querySelector(".iph-pct").textContent==="—"&&c.sr.querySelector(".iph-meter").getAttribute("width")==="0");
+   c.el.hass=hassOf(samples("powered",120),"en");
+   ok("Google Pixel invalid state/percentage no inference "+model+" "+layout,has(c,"st-unknown")&&c.sr.querySelector(".iph-pct").textContent==="—"&&!has(c,"st-charging"));
+   c.el.remove();
+  }
+ }
+ const noanim=card("phone-charger",{...conf,model:"pixel_10_pro_fold_open_jade",animations:false},samples("charging",55),"en");
+ ok("Google Pixel animations false",has(noanim,"st-charging")&&getComputedStyle(noanim.sr.querySelector(".iph-charge")).animationName==="none");noanim.el.remove();
+ const invalid=card("phone-charger",{...conf,model:"pixel_6_stormy_black",entity:"switch.px_plug",battery_level:"sensor.px_watts"},samples("charging",20),"en");
+ ok("Google Pixel invalid domain/unit rejected",has(invalid,"st-unknown")&&invalid.sr.querySelector(".iph-pct").textContent==="—");invalid.el.remove();
+}
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;
