@@ -11,3 +11,5 @@ Select `model: bosch_mba578bs7b` on the oven card. The physical housing remains 
 - No added remote start commands, physical control abilities, food, heating elements or steam are invented; normal manually selected Home Assistant actions remain under user control. Model compatibility evidence is manufacturer/integration documentation; actual live physical HA pairing is not tested.
 
 The 14 previously verified single/compact Series 8 portraits are unchanged. This extra Series 6 model is the 15th oven selection, and the current UK connected oven-filter closure is 14 current exact IDs plus the historical HSG7584B1.
+
+[Actual normal/split state gallery](../roadmap-bosch-double-oven.gif): 23 frames captured from the built card distribution using synthetic Home Assistant reports. Separate upper/lower animation appears only for explicitly mapped actual cavity operation, the aggregate door indication stays symbolic, power-only and unavailable states remain still. Actual reduced-motion browser context was checked. These are not physical-appliance recordings.

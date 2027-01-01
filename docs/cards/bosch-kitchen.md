@@ -24,9 +24,9 @@ Standalone UK Bosch microwave models checked in this audit did not have an affir
 Integration documentation: [Home Connect for Home Assistant](https://www.home-assistant.io/integrations/home_connect/) and [Home Connect API](https://api-docs.home-connect.com/). Use the named model and only the actual capabilities exposed by your Home Assistant integration.
 
 ## Actual card rendering evidence
-The GIFs were captured from the built card distribution using synthetic Home Assistant states, not physical appliances or a user dashboard. The prior 71 exact selections were exercised in normal/split layout and actual reduced-motion contexts. The original oven/dishwasher captures show the exact fronts across their reported operation and door states; the additional model-family galleries show both normal and split cards at real card widths. Optional mapped sensors are explicitly synthetic, not a claim that every Home Connect model publishes those entities.
+The GIFs were captured from the built card distribution using synthetic Home Assistant states, not physical appliances or a user dashboard. All 72 exact selections were exercised in normal/split layout and actual reduced-motion contexts. The original oven/dishwasher captures show the exact fronts across their reported operation and door states; the additional model-family galleries show both normal and split cards at real card widths. Optional mapped sensors are explicitly synthetic, not a claim that every Home Connect model publishes those entities.
 
-- Ovens: [full height](../roadmap-bosch-oven-full.gif), [compact](../roadmap-bosch-oven-compact.gif).
+- Ovens: [full height](../roadmap-bosch-oven-full.gif), [compact](../roadmap-bosch-oven-compact.gif), [double cavity MBA578BS7B](../roadmap-bosch-double-oven.gif).
 - Dishwashers: [freestanding 60 cm](../roadmap-bosch-dishwasher-freestanding60.gif), [freestanding 45 cm](../roadmap-bosch-dishwasher-freestanding45.gif), [integrated 60 cm](../roadmap-bosch-dishwasher-integrated60.gif), [integrated 45 cm](../roadmap-bosch-dishwasher-integrated45.gif).
 - Coffee machines: [both exact fronts](../roadmap-bosch-coffee-maker-0.gif).
 - Hobs: [models 1–4](../roadmap-bosch-hob-0.gif), [models 5–6](../roadmap-bosch-hob-1.gif).
