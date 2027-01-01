@@ -7029,6 +7029,20 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  ok('consolidated inverter compact label wraps',Array.from(e.shadowRoot.querySelectorAll('.tile .lbl')).every(l=>getComputedStyle(l).whiteSpace==='normal'&&l.scrollWidth<=l.clientWidth+1));e.remove();
 }
 
+// GoodWe ES/EM compact long report and geometry regression: reserve the native badge space at actual widths/fonts.
+{
+ const states=['Inverter On','Inverter Off - Standby','Inverter Abnormal, stopping power','Inverter Severly Abnormal, 20 seconds to restart','INVERTER SEVERLY ABNORMAL, 20 SECONDS TO RESTART','unknown','unavailable'];
+ const cfg={entity_inverter_ac_power:'sensor.gw_layout_ac',entity_inverter_pv_power:'sensor.gw_layout_pv',entity_inverter_status:'sensor.gw_layout_status',animations:false};
+ for(const model of ['goodwe_gw5048d_es','goodwe_gw5048_em'])for(const width of [116,190,329])for(const font of ['system-ui','DejaVu Sans','monospace']){
+  const e=document.createElement('appliance-solar-house-card');e.style.width=width+'px';e.style.fontFamily=font;document.getElementById('g').appendChild(e);e.setConfig({...cfg,model});let baseline;
+  for(const state of states){
+   e.hass=hassOf([mk(cfg.entity_inverter_ac_power,state==='unavailable'?'unavailable':0,W),mk(cfg.entity_inverter_pv_power,state==='unavailable'?'unavailable':0,W),mk(cfg.entity_inverter_status,state)],'en');
+   const r=e.shadowRoot,q=r.querySelector('.goodwe-portrait').getBoundingClientRect(),a=e.getBoundingClientRect(),b=r.getElementById('shbadge'),bb=b.getBoundingClientRect(),f=[(q.x-a.x).toFixed(2),(q.y-a.y).toFixed(2),q.width.toFixed(2),q.height.toFixed(2)].join();baseline??=f;
+   ok('GoodWe compact stable '+model+' '+width+' '+font+' '+state,f===baseline&&bb.left>=a.left&&bb.right<=a.right+.1&&b.scrollHeight<=b.clientHeight+1&&b.scrollWidth<=b.clientWidth+1&&!r.querySelector('ha-card').classList.contains('fronius-active'),f+' expected '+baseline+' badge '+b.scrollWidth+'/'+b.clientWidth+' '+b.scrollHeight+'/'+b.clientHeight);
+  }e.remove();
+ }
+}
+
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;
