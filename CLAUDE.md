@@ -20,6 +20,14 @@ Toute nouvelle carte (ou nouveau type d'appareil) doit être ajoutée :
 - au tableau « The cards » du `README.md` (et à ses traductions) ;
 - avec sa fiche dans `docs/cards/`.
 
+## Nouvelles options
+
+Toute nouvelle option d'une carte doit avoir :
+- son champ dans l'éditeur visuel ;
+- son libellé dans les 20 fichiers de `src/i18n/` ;
+- sa ligne dans la fiche de la carte (`docs/cards/`) ;
+- un test dans `docs/tests.html`, à côté des tests de la même carte.
+
 ## Travailler avec le mainteneur
 
 - Répondre en français, tutoiement, court, sans récapitulatif final.
@@ -38,6 +46,8 @@ Toute nouvelle carte (ou nouveau type d'appareil) doit être ajoutée :
 
 - Toujours : `node build.js --check`, `node tests/i18n.cjs`, `node tests/portuguese.cjs`.
 - La suite complète de `docs/tests.html` est longue : lancer ici seulement les tests de la carte modifiée et laisser la CI faire le reste.
+- Tests d'une seule carte : `node build.js`, puis `node tests/card.cjs <nom>` (ex. `desk-lamp`). Plusieurs noms possibles ; `--list` montre les sections trouvées sans les lancer. Certaines cartes (`camera`, `fan`) prennent environ 3 minutes : un texte plus précis va plus vite (ex. `"modèles Blink"`).
+- Sous Windows, `node build.js --check` peut signaler un fichier de `dist/` « out of date » à cause des seules fins de ligne. Lancer `node build.js` puis `git add dist` : si `git diff --cached` ne montre rien pour ce fichier, il est à jour.
 - « Browser DevTools timeout » dans la CI : Chrome n'a pas démarré, relancer seulement le job échoué.
 - Dire clairement ce qui n'a été testé qu'avec des entités simulées.
 
@@ -64,4 +74,5 @@ Toute nouvelle carte (ou nouveau type d'appareil) doit être ajoutée :
 - `src/core/version.js` se modifie seulement avec l'accord du mainteneur. Après une release, passer `main` à la version suivante, sinon le contrôle « Version bump » échoue.
 - Le mainteneur publie lui-même. Lui donner le lien prérempli `https://github.com/skyrotter/ha-appliance-electromenager-cards/releases/new?tag=vX.Y.Z&target=main&title=vX.Y.Z` et la description dans un bloc à copier.
 - Description : `## 🇬🇧 English`, puis `---`, puis `## 🇫🇷 Français`. Un titre `###` avec emoji par nouveauté, une ligne « **carte / option** · #issue, #PR, merci @auteur », puis des puces. Terminer par la signature ci-dessus.
-- Lister tout ce qui a été mergé depuis le dernier tag, et vérifier avant que `main` est vert.
+- Lister tout ce qui a été mergé depuis le dernier tag.
+- Avant de donner le lien de la release, attendre la fin de tous les jobs de la CI sur le dernier commit de `main` et vérifier qu'ils sont verts.
