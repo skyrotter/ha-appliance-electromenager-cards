@@ -91,3 +91,11 @@
 @keyframes galaxy-charge-pulse { 0%,100% { opacity:.65; } 50% { opacity:1; } }
 .no-anim .galaxy-bolt { animation:none !important; }
 @media (prefers-reduced-motion: reduce) { .galaxy-bolt { animation:none !important; } }
+
+/* Exact Galaxy A/XCover handset fronts use the narrow physical aspect and legible model title. */
+.k-phone_charger:has(.galaxy-front[data-sku]:not([data-sku=""])) .name {white-space:normal;overflow-wrap:anywhere;overflow:visible;text-overflow:clip}
+.k-phone_charger:has(.galaxy-front[data-sku]:not([data-sku=""])) .illus {width:min(calc(112px * var(--illus-scale,1)),calc(100% - 8px));aspect-ratio:70 / 136}
+@container(max-width:280px){
+ .k-phone_charger:has(.galaxy-front[data-sku]:not([data-sku=""])) .illus{width:min(calc(76px * var(--illus-scale,1)),calc(100% - 8px))}
+ .k-phone_charger:has(.galaxy-front[data-sku]:not([data-sku=""])) .stats{grid-template-columns:minmax(0,1fr)}
+}

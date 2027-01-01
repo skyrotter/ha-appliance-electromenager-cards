@@ -483,9 +483,54 @@ const GALAXY_FAMILIES = [
       "Grey",
       "Silver"
     ]
-  }
+  },
+  {"key": "a15_4g", "name": "A15 4G", "sku": "SM-A155F", "w": 76.8, "h": 160.1, "r": 6.4, "b": 3.2, "chin": 2.4, "cam": "notch", "curve": false, "rugged": false, "keyIsland": true, "series": "a", "finishes": ["Blue Black", "Blue", "Yellow"]},
+  {"key": "a15_5g", "name": "A15 5G", "sku": "SM-A156B", "w": 76.8, "h": 160.1, "r": 6.4, "b": 3.2, "chin": 2.4, "cam": "notch", "curve": false, "rugged": false, "keyIsland": true, "series": "a", "finishes": ["Blue Black", "Blue", "Yellow"]},
+  {"key": "a16_4g", "name": "A16 4G", "sku": "SM-A165F", "w": 77.9, "h": 164.4, "r": 6.5, "b": 3.1, "chin": 2.1, "cam": "notch", "curve": false, "rugged": false, "keyIsland": true, "series": "a", "finishes": ["Black", "Light Green", "Grey"]},
+  {"key": "a16_5g", "name": "A16 5G", "sku": "SM-A166B", "w": 77.9, "h": 164.4, "r": 6.5, "b": 3.1, "chin": 2.1, "cam": "notch", "curve": false, "rugged": false, "keyIsland": true, "series": "a", "finishes": ["Blue Black", "Light Grey", "Light Green"]},
+  {"key": "a17_4g", "name": "A17 4G", "sku": "SM-A175F", "w": 77.9, "h": 164.4, "r": 6.5, "b": 3.0, "chin": 2.0, "cam": "notch", "curve": false, "rugged": false, "keyIsland": true, "series": "a", "finishes": ["Black", "Grey", "Light Blue"]},
+  {"key": "a17_5g", "name": "A17 5G", "sku": "SM-A176B", "w": 77.9, "h": 164.4, "r": 6.5, "b": 3.0, "chin": 2.0, "cam": "notch", "curve": false, "rugged": false, "keyIsland": true, "series": "a", "finishes": ["Black", "Grey", "Blue"]},
+  {"key": "a18_4g", "name": "A18 4G", "sku": "SM-A185F", "w": 77.9, "h": 164.4, "r": 6.5, "b": 3.0, "chin": 2.0, "cam": "notch", "curve": false, "rugged": false, "keyIsland": true, "series": "a", "finishes": ["Black", "Silver", "Light Blue"]},
+  {"key": "a25_5g", "name": "A25 5G", "sku": "SM-A256B", "w": 76.5, "h": 161.0, "r": 6.5, "b": 3.2, "chin": 2.2, "cam": "notch", "curve": false, "rugged": false, "keyIsland": true, "series": "a", "finishes": ["Blue Black", "Blue", "Yellow"]},
+  {"key": "a26_5g", "name": "A26 5G", "sku": "SM-A266B", "w": 77.5, "h": 164.0, "r": 6.5, "b": 3.0, "chin": 1.7, "cam": "notch", "curve": false, "rugged": false, "keyIsland": true, "series": "a", "finishes": ["Black", "White", "Mint"]},
+  {"key": "a27_5g", "name": "A27 5G", "sku": "SM-A276B", "w": 78.2, "h": 162.4, "r": 6.7, "b": 2.5, "chin": 1.1, "cam": "hole", "curve": false, "rugged": false, "keyIsland": true, "series": "a", "finishes": ["Black", "Blue", "Light Pink"]},
+  {"key": "a34_5g", "name": "A34 5G", "sku": "SM-A346B", "w": 78.1, "h": 161.3, "r": 7.0, "b": 3.0, "chin": 1.3, "cam": "notch", "curve": false, "rugged": false, "keyIsland": false, "series": "a", "finishes": ["Awesome Lime", "Awesome Graphite", "Awesome Violet", "Awesome Silver"]},
+  {"key": "a35_5g", "name": "A35 5G", "sku": "SM-A356B", "w": 78.0, "h": 161.7, "r": 7.0, "b": 2.7, "chin": 0.8, "cam": "hole", "curve": false, "rugged": false, "keyIsland": true, "series": "a", "finishes": ["Awesome Ice Blue", "Awesome Lemon", "Awesome Lilac", "Awesome Navy"]},
+  {"key": "a36_5g", "name": "A36 5G", "sku": "SM-A366B", "w": 78.2, "h": 162.9, "r": 7.3, "b": 2.5, "chin": 0.7, "cam": "hole", "curve": false, "rugged": false, "keyIsland": true, "series": "a", "finishes": ["Awesome Lavender", "Awesome Black", "Awesome White", "Awesome Lime"]},
+  {"key": "a37_5g", "name": "A37 5G", "sku": "SM-A376B", "w": 78.2, "h": 162.9, "r": 7.3, "b": 2.4, "chin": 0.7, "cam": "hole", "curve": false, "rugged": false, "keyIsland": true, "series": "a", "finishes": ["Awesome Lavender", "Awesome Charcoal", "Awesome Greygreen", "Awesome White"]},
+  {"key": "a54_5g", "name": "A54 5G", "sku": "SM-A546B", "w": 76.7, "h": 158.2, "r": 7.1, "b": 2.8, "chin": 0.8, "cam": "hole", "curve": false, "rugged": false, "keyIsland": false, "series": "a", "finishes": ["Awesome Lime", "Awesome Graphite", "Awesome Violet", "Awesome White"]},
+  {"key": "a55_5g", "name": "A55 5G", "sku": "SM-A556B", "w": 77.4, "h": 161.1, "r": 7.1, "b": 2.4, "chin": 0.7, "cam": "hole", "curve": false, "rugged": false, "keyIsland": true, "series": "a", "finishes": ["Awesome Ice Blue", "Awesome Lemon", "Awesome Lilac", "Awesome Navy"]},
+  {"key": "a56_5g", "name": "A56 5G", "sku": "SM-A566B", "w": 77.5, "h": 162.2, "r": 7.1, "b": 2.2, "chin": 0.65, "cam": "hole", "curve": false, "rugged": false, "keyIsland": true, "series": "a", "finishes": ["Awesome Lightgrey", "Awesome Graphite", "Awesome Olive", "Awesome Pink"]},
+  {"key": "a57_5g", "name": "A57 5G", "sku": "SM-A576B", "w": 76.8, "h": 161.5, "r": 7.1, "b": 2.0, "chin": 0.6, "cam": "hole", "curve": false, "rugged": false, "keyIsland": true, "series": "a", "finishes": ["Awesome Navy", "Awesome Grey", "Awesome Icyblue", "Awesome Lilac"]},
+  {"key": "xcover6_pro", "name": "XCover6 Pro", "sku": "SM-G736B", "w": 79.9, "h": 168.8, "r": 5.5, "b": 5.1, "chin": 1.8, "cam": "notch", "curve": false, "rugged": true, "keyIsland": false, "series": "xcover", "finishes": ["Black"]},
+  {"key": "xcover7", "name": "XCover7", "sku": "SM-G556B", "w": 80.1, "h": 169.0, "r": 5.7, "b": 5.0, "chin": 2.0, "cam": "notch", "curve": false, "rugged": true, "keyIsland": false, "series": "xcover", "finishes": ["Black"]},
+  {"key": "xcover7_pro", "name": "XCover7 Pro", "sku": "SM-G766B", "w": 79.9, "h": 168.6, "r": 5.5, "b": 5.0, "chin": 1.8, "cam": "notch", "curve": false, "rugged": true, "keyIsland": false, "series": "xcover", "finishes": ["Black"]}
 ];
 const GALAXY_FINISHES = {
+  "Blue Black": "#30374a",
+  "Light Green": "#bdcda9",
+  "Light Grey": "#c3c6c8",
+  "Light Blue": "#b3c8de",
+  "Light Pink": "#e5b9ca",
+  "Awesome Lime": "#c7d1a1",
+  "Awesome Graphite": "#474a4e",
+  "Awesome Violet": "#bfb0cb",
+  "Awesome Silver": "#bec4ca",
+  "Awesome Ice Blue": "#b9d2df",
+  "Awesome Lemon": "#e2d9a3",
+  "Awesome Lilac": "#c9b8d4",
+  "Awesome Navy": "#3e4f6a",
+  "Awesome Lavender": "#c4b8d7",
+  "Awesome Black": "#2e3035",
+  "Awesome White": "#d9dcd9",
+  "Awesome Charcoal": "#3b3c3f",
+  "Awesome Greygreen": "#909e91",
+  "Awesome Lightgrey": "#c1c3c6",
+  "Awesome Olive": "#9aa88e",
+  "Awesome Pink": "#d9b1ba",
+  "Awesome Grey": "#9ea1a6",
+  "Awesome Icyblue": "#aec9e0",
+
   "Phantom Black": "#303236",
   "Phantom White": "#d7d9dc",
   "Green": "#53675f",
@@ -554,33 +599,36 @@ const galaxyState = (s,id) => {
   return value==="charging"?"charging":value==="full"?"charged":["discharging","not_charging","not charging"].includes(value)?"standby":"unavailable";
 };
 const galaxyBattery = (s,id) => {
-  if (!s || !id || domainOf(id)!=="sensor" || !/^(?:\d+(?:\.\d+)?)$/.test(String(s.state).trim())) return null;
+  if (!s || !id || domainOf(id)!=="sensor" || (s.attributes?.unit_of_measurement != null && s.attributes.unit_of_measurement !== "%") || !/^(?:\d+(?:\.\d+)?)$/.test(String(s.state).trim())) return null;
   const n=Number(s.state); return Number.isFinite(n)&&n>=0&&n<=100?n:null;
 };
 const galaxyGenericPhone = SVG.phone_charger;
 SVG.phone_charger = c => {
   const f=galaxyModel(c); if(!f) return galaxyGenericPhone(c);
   const tablet=f.w>f.h, scale=tablet?110/326.4:122/163.6;
-  const w=f.w*scale,h=f.h*scale,x=(120-w)/2,y=(140-h)/2,b=f.b,g=.7;
-  const sx=x+b,sy=y+b,sw=w-2*b,sh=h-2*b,sr=Math.max(1,f.r-b*.6);
+  const w=f.w*scale,h=f.h*scale,x=(120-w)/2,y=(140-h)/2,b=f.b,g=f.rugged?2.8:.7;
+  const sx=x+b,sy=y+b,sw=w-2*b,sh=h-2*b-(f.chin||0),sr=Math.max(1,f.r-b*.6);
   // Front of the physical phone/tablet only; symbolic battery information is not a screenshot.
   const camera=(cx,cy,r=1.35)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#04060a"/><circle cx="${cx}" cy="${cy}" r="${r*.48}" fill="#1c2b40"/><circle cx="${cx-r*.16}" cy="${cy-r*.15}" r="${r*.15}" fill="#728cab" opacity=".68"/>`;
   const hole=f.cam==="hole",notch=f.cam==="notch"||f.cam==="dual_notch",dual=f.cam==="dual_notch";
-  const cy=hole?sy+3.05:notch?sy+.95:y+b*.50;
+  const cy=hole?sy+3.05:notch?sy+(f.series?1.75:.95):y+b*.50;
   return `<defs>${DEFS}
     <linearGradient id="ID-galaxy-metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${f.frame}"/><stop offset=".22" stop-color="${f.frame}"/><stop offset=".55" stop-color="#11151d" stop-opacity=".72"/><stop offset=".88" stop-color="${f.frame}"/><stop offset="1" stop-color="${f.frame}"/></linearGradient>
     <linearGradient id="ID-galaxy-glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#28384a"/><stop offset=".44" stop-color="#172332"/><stop offset="1" stop-color="#0b111b"/></linearGradient>
     <linearGradient id="ID-galaxy-reflect" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".11"/><stop offset=".32" stop-color="#fff" stop-opacity=".025"/><stop offset=".52" stop-color="#fff" stop-opacity="0"/></linearGradient>
     </defs>
-    <g class="galaxy-front" data-model="${f.name}" data-finish="${f.finish}" data-view="front">
+    <g class="galaxy-front" data-model="${f.name}" data-finish="${f.finish}" data-view="front" data-sku="${f.sku||''}" data-camera="${f.cam}">
     <ellipse cx="60" cy="${Math.min(137,y+h+4)}" rx="${w*.52}" ry="3" fill="url(#ID-shadow)"/>
     ${tablet?`<rect x="${x+w*.78}" y="${y-.55}" width="${w*.075}" height=".9" rx=".35" fill="${f.frame}"/><rect x="${x+w*.87}" y="${y-.55}" width="${w*.05}" height=".9" rx=".35" fill="${f.frame}"/>`:`<rect x="${x+w-.18}" y="${y+h*.22}" width="1.1" height="${h*.15}" rx=".5" fill="${f.frame}"/><rect x="${x+w-.18}" y="${y+h*.41}" width="1.1" height="${h*.09}" rx=".5" fill="${f.frame}"/>`}
+    ${f.keyIsland?`<path class="galaxy-key-island" d="M${x+w-1} ${y+h*.19} q2 0 2 2v${h*.30}q0 2 -2 2z" fill="${f.frame}" stroke="#181b20" stroke-opacity=".35" stroke-width=".35"/>`:""}
+    ${f.rugged?`<rect x="${x-.65}" y="${y+h*.21}" width="1.5" height="${h*.11}" rx=".5" fill="#d04b32"/>${f.key==="xcover7"?"":`<rect x="${x+w*.60}" y="${y-.6}" width="${w*.12}" height="1.3" rx=".45" fill="#d04b32"/>`}`:""}
     <rect class="galaxy-shell" x="${x}" y="${y}" width="${w}" height="${h}" rx="${f.r}" fill="${f.frame}" stroke="#141920" stroke-width=".5"/>
     <rect x="${x+.35}" y="${y+.35}" width="${w-.7}" height="${h-.7}" rx="${Math.max(.5,f.r-.35)}" fill="url(#ID-galaxy-metal)" stroke="#fff" stroke-opacity=".35" stroke-width=".38"/>
+    ${f.rugged?`<g class="galaxy-rugged-frame" fill="none" stroke="#52565d" stroke-width=".8" stroke-linecap="round"><rect x="${x+1.1}" y="${y+1.1}" width="${w-2.2}" height="${h-2.2}" rx="4.6"/><path d="M${x+4} ${y+2.1}h${w-8} M${x+4} ${y+h-2.1}h${w-8}"/>${Array.from({length:6},(_,i)=>`<path d="M${x+1.6} ${y+13+i*3}h2 M${x+w-3.6} ${y+13+i*3}h2 M${x+1.6} ${y+h-13-i*3}h2 M${x+w-3.6} ${y+h-13-i*3}h2"/>`).join("")}</g>`:""}
     <rect x="${x+g}" y="${y+g}" width="${w-2*g}" height="${h-2*g}" rx="${f.r-.55}" fill="#05070a" stroke="#171b22" stroke-width=".25"/>
     <rect class="galaxy-display" x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="${sr}" fill="url(#ID-galaxy-glass)" stroke="#39485a" stroke-opacity=".65" stroke-width=".3"/>
     ${f.curve?`<rect x="${sx+.3}" y="${sy+2}" width=".8" height="${sh-4}" rx=".4" fill="#bfd1e9" opacity=".16"/><rect x="${sx+sw-1}" y="${sy+2}" width=".8" height="${sh-4}" rx=".4" fill="#bfd1e9" opacity=".13"/>`:""}
-    ${notch?`<path d="M${60-(dual?6:3.8)} ${sy-.3} h${dual?12:7.6} v1.3 q0 1.5 -2 1.5 h-${dual?8:3.6} q-2 0 -2 -1.5z" fill="#05070a"/>`:""}
+    ${notch&&f.series?`<path d="M56.2 ${sy-.3}H63.8Q62.6 ${sy+.35} 62.2 ${sy+1.75}Q61.7 ${sy+3.6} 60 ${sy+3.75}Q58.3 ${sy+3.6} 57.8 ${sy+1.75}Q57.4 ${sy+.35} 56.2 ${sy-.3}Z" fill="#05070a"/>`:notch?`<path d="M${60-(dual?6:3.8)} ${sy-.3} h${dual?12:7.6} v1.3 q0 1.5 -2 1.5 h-${dual?8:3.6} q-2 0 -2 -1.5z" fill="#05070a"/>`:""}
     ${dual?camera(57.6,cy,.9)+camera(62.4,cy,.9):camera(60,cy,hole?1.5:1.05)}
     <rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="${sr}" fill="url(#ID-galaxy-reflect)" pointer-events="none"/>
     <g class="galaxy-ui" transform="${tablet?'translate(15 16) scale(.75)':''}" text-anchor="middle" font-family="system-ui,sans-serif">

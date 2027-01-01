@@ -139,6 +139,7 @@ const dvIds = (c) => (c ? [].concat(c.device) : []).filter((i) => typeof i === "
 // { cfg: config with the options found, reg, dev: registries read, miss: entities that had no state yet }
 const deviceFill = (rules, cfg, hass) => {
   const ids = dvIds(cfg), reg = hass && hass.entities;
+  if (galaxyModel(cfg)?.series) rules=ids.length===1?{entity:"mobile_app.sensor:battery_state!watch+one",battery_level:"mobile_app.sensor:battery_level!watch+one"}:{};
   if (!rules || !ids.length) return { cfg };
   if (!reg) return { cfg, wait: true };
   const S = hass.states || {}, D = hass.devices || {}, rank = (e) => ids.indexOf(e.device_id);

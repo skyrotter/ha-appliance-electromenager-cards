@@ -51,4 +51,6 @@ power: sensor.string_lights_power
 ```
 
 
+Exact UK Galaxy A and XCover models: [model guide](galaxy-a-xcover-models.md).
+
 [← All cards](../../README.md#the-cards)
