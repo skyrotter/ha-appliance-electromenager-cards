@@ -37,8 +37,88 @@
 .k-coffee_maker.st-ready .s-e61 .cf-needle { transform: rotate(40deg); }
 .k-coffee_maker.st-brewing .s-e61 .cf-needle { transform: rotate(95deg); }
 
+/* Native De'Longhi telemetry indicator is outside the appliance: it is not a
+ * representation of the display, coffee flow or an accessory's real state. */
+.s-delonghi .dl-point { transition: fill .2s ease; }
+.s-delonghi .dl-arc { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.dl-ready .s-delonghi .dl-point { fill: #65d6a0; }
+.dl-attention .s-delonghi .dl-point { fill: #ffad49; }
+.dl-busy .s-delonghi .dl-point { fill: #65d6cb; }
+.dl-busy .s-delonghi .dl-arc { opacity: 1; animation: dl-report-cycle 1.3s linear infinite; }
+@keyframes dl-report-cycle { from { transform: rotate(-90deg); } to { transform: rotate(270deg); } }
+.no-anim .s-delonghi .dl-arc { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .s-delonghi .dl-point { transition: none; }
+  .s-delonghi .dl-arc { animation: none !important; }
+}
+/* La Marzocco dashboard-only indicators; never animate real physical gauge needles. */
+.lm-brew, .lm-overlay g { opacity: 0; }
+.lm-overlay g.reported { opacity: 1; }
+.st-brewing .lm-brew { opacity: 1; animation: lm-brew-cycle 1.3s linear infinite; }
+@keyframes lm-brew-cycle { to { stroke-dashoffset: -20; } }
+.no-anim .lm-brew { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .lm-brew { animation: none !important; } }
+/* SES995 state markers are outside the actual appliance, never a claim about its LCD or boiler element. */
+.k-coffee_maker .illus:has(.sage-front) { background: var(--ac-illus-bg, none); }
+.sage-front .sage-phase { fill:none; stroke:#81919a; stroke-width:1.25; stroke-linecap:round; opacity:.32; }
+.k-coffee_maker.st-preheating .sage-front .sage-phase { opacity:1; stroke:#f6a645; stroke-dasharray:8 7; animation:sage-warm 2s linear infinite; }
+.k-coffee_maker.st-ready .sage-front .sage-phase { opacity:1; stroke:#46c592; }
+.k-coffee_maker.st-unavailable .sage-front .sage-phase { opacity:.5; stroke:#82919c; stroke-dasharray:2 6; }
+@keyframes sage-warm { to { stroke-dashoffset:-30; } }
+@media (prefers-reduced-motion:reduce) { .sage-front .sage-phase { animation:none!important; transition:none!important; } }
+/* The detailed front remains readable at small widths; do not clip telemetry labels. */
+.k-coffee_maker:not(.layout-split) .illus:has(.sage-front) {
+  width: calc(var(--appliance-illustration-size, 154px) * var(--illus-scale, 1));
+  max-width: calc(100% - 8px);
+}
+.k-coffee_maker:has(.sage-front) .tile .lbl,
+.k-coffee_maker:has(.sage-front) .tile .val { white-space:normal; overflow-wrap:anywhere; }
+@container (max-width: 240px) {
+  .k-coffee_maker:not(.layout-split):has(.sage-front) .stats { grid-template-columns:minmax(0,1fr); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .k-coffee_maker:has(.sage-front), .k-coffee_maker:has(.sage-front) * { animation:none!important; transition:none!important; }
+}
+/* Jura Connect report indicator (separate from appliance drawing). No inferred dispense. */
+.jura-cycle { opacity: 0; transform-origin: 0 0; }
+.k-coffee_maker.st-running .jura-cycle { opacity: 1; animation: jura-cycle 1.8s linear infinite; }
+.k-coffee_maker.st-running .jura-signal { fill: #49caff; }
+.k-coffee_maker.st-ready .jura-signal, .k-coffee_maker.st-finished .jura-signal { fill: #3ddc84; }
+.k-coffee_maker.st-attention .jura-signal { fill: #ffc15c; }
+.k-coffee_maker.st-error .jura-signal { fill: #ff625f; }
+.k-coffee_maker.st-unavailable .jura-signal { fill: #62707c; }
+@keyframes jura-cycle { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
 .bosch-coffee .bcf-run {opacity:0;}
 .bcf-reported.st-running .bosch-coffee .bcf-run {opacity:1;animation:bcf-cycle 1.4s linear infinite;}
 @keyframes bcf-cycle{to{stroke-dashoffset:-10}}
 @media(prefers-reduced-motion:reduce){.bosch-coffee *{animation:none!important;transition:none!important;}}
 .no-anim .bosch-coffee *{animation:none!important;transition:none!important;}
+
+.ncf-cycle { opacity:0; }
+.ncf-running .ncf-cycle { opacity:1; animation:ncf-cycle 1.8s linear infinite; }
+@keyframes ncf-cycle { from {stroke-dashoffset:0;} to {stroke-dashoffset:-10;} }
+.no-anim .neff-coffee *, .no-anim .siemens-coffee * { animation:none!important; transition:none!important; }
+@media (prefers-reduced-motion:reduce) { .neff-coffee *, .siemens-coffee * { animation:none!important; transition:none!important; } }
+
+.no-anim .miele-coffee * { animation:none!important; transition:none!important; }
+@media (prefers-reduced-motion:reduce) { .miele-coffee * { animation:none!important; transition:none!important; } }
+
+/* Exact Gaggenau Home Connect fronts, shared across the four existing categories. */
+.wrap:has(.gaggenau-front) .illus { background:var(--ac-illus-bg,none); }
+.wrap:not(.layout-split):has(.gaggenau-front) .illus { width:calc(var(--appliance-illustration-size,154px) * var(--illus-scale,1)); max-width:calc(100% - 8px); }
+.wrap:has(.gaggenau-front) .tile .val,.wrap:has(.gaggenau-front) .tile .lbl {white-space:normal;overflow-wrap:anywhere}
+.gaggenau-front .gg-phase {fill:none;stroke:#81919a;stroke-width:1.35;stroke-linecap:round;opacity:.3}
+.st-running .gaggenau-front .gg-phase {opacity:1;stroke:#43baf4;stroke-dasharray:9 7;animation:gg-program 2s linear infinite}
+.st-in_use .gaggenau-front .gg-phase {opacity:1;stroke:#69b9dd;stroke-dasharray:4 10;animation:gg-interaction 1.8s linear infinite}
+.st-ready .gaggenau-front .gg-phase,.st-finished .gaggenau-front .gg-phase {opacity:1;stroke:#4bc08a}
+.st-paused .gaggenau-front .gg-phase,.st-delayed .gaggenau-front .gg-phase {opacity:1;stroke:#ecaf52;stroke-dasharray:3 8}
+.st-error .gaggenau-front .gg-phase {opacity:1;stroke:#ef6566}
+.st-unavailable .gaggenau-front .gg-phase {opacity:.6;stroke:#a6aeb4;stroke-dasharray:2 7}
+@keyframes gg-program {to{stroke-dashoffset:-32}}
+@keyframes gg-interaction {to{stroke-dashoffset:-28}}
+@container(max-width:240px){.wrap:not(.layout-split):has(.gaggenau-front) .stats{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.wrap:has(.gaggenau-front),.wrap:has(.gaggenau-front) *{animation:none!important;transition:none!important}}
+.wrap:is(.st-running,.st-in_use):has(.gaggenau-front) .status .dot{background:#43baf4;box-shadow:none}
+.wrap:is(.st-paused,.st-delayed):has(.gaggenau-front) .status .dot{background:#ecaf52}
+.wrap.st-error:has(.gaggenau-front) .status .dot{background:#ef6566}

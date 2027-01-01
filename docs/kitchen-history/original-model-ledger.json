@@ -1,0 +1,383 @@
+[
+  {
+    "pr": 1172,
+    "category": "oven",
+    "original_constant": "BOSCH_OVENS",
+    "keys": [
+      "bosch_cmg7241b1b",
+      "bosch_cmg7361b1b",
+      "bosch_cmg7761b1b",
+      "bosch_cmg778nb1",
+      "bosch_csg7361b1",
+      "bosch_csg7584b1",
+      "bosch_hbg7341b1b",
+      "bosch_hbg7741b1b",
+      "bosch_hbg7764b1b",
+      "bosch_hbg7784b1",
+      "bosch_hmg7764b1b",
+      "bosch_hrg7764b1b",
+      "bosch_hsg7364b1b",
+      "bosch_hsg7584b1"
+    ],
+    "missing": []
+  },
+  {
+    "pr": 1172,
+    "category": "oven",
+    "original_constant": "BOSCH_DOUBLE_MODEL",
+    "keys": [
+      "bosch_mba578bs7b"
+    ],
+    "missing": []
+  },
+  {
+    "pr": 1172,
+    "category": "laundry",
+    "original_constant": "BOSCH_DISHWASHERS",
+    "keys": [
+      "bosch_sbh4hvx14g",
+      "bosch_smd6ycx02g",
+      "bosch_smd6zcx61g",
+      "bosch_smd8ycx04g",
+      "bosch_smh4htx11g",
+      "bosch_smh4hvx14g",
+      "bosch_smi2hts06g",
+      "bosch_sms2hvi06g",
+      "bosch_sms2hvw06g",
+      "bosch_sms2iti67g",
+      "bosch_sms2itw67g",
+      "bosch_sms4eki06g",
+      "bosch_sms4ekw06g",
+      "bosch_sms4emi06g",
+      "bosch_sms4emw06g",
+      "bosch_sms6tci02g",
+      "bosch_sms6zci10g",
+      "bosch_sms6zcw10g",
+      "bosch_smv2htx02g",
+      "bosch_smv2itx55g",
+      "bosch_smv4eax23g",
+      "bosch_smv4ecx23g",
+      "bosch_smv6zcx10g",
+      "bosch_sps2ikw01g",
+      "bosch_sps4hmi14g",
+      "bosch_sps4hmw14g",
+      "bosch_spv2hkx02g",
+      "bosch_spv4emx17g"
+    ],
+    "missing": []
+  },
+  {
+    "pr": 1172,
+    "category": "coffee",
+    "original_constant": "BOSCH_COFFEE_STYLES",
+    "keys": [
+      "bosch_ctl636es6",
+      "bosch_ctl7181b0"
+    ],
+    "missing": []
+  },
+  {
+    "pr": 1172,
+    "category": "fridge",
+    "original_constant": "BOSCH_FRIDGES",
+    "keys": [
+      "bosch_kbn96nse1g",
+      "bosch_kfd96apeag",
+      "bosch_kfi96apea",
+      "bosch_kfn96apeag",
+      "bosch_kgn36vldkg",
+      "bosch_kgn36vwdkg",
+      "bosch_kgn39nlekg",
+      "bosch_kgn39nwekg",
+      "bosch_kgn39vlckg",
+      "bosch_kgn39vldkg",
+      "bosch_kgn39vwdkg",
+      "bosch_ksn36vldgg",
+      "bosch_ksn36vwdgg"
+    ],
+    "missing": []
+  },
+  {
+    "pr": 1172,
+    "category": "freezer",
+    "original_constant": "BOSCH_FREEZER_MODEL",
+    "keys": [
+      "bosch_gsn36vwdgg"
+    ],
+    "missing": []
+  },
+  {
+    "pr": 1172,
+    "category": "hob",
+    "original_constant": "BOSCH_HOBS",
+    "keys": [
+      "bosch_piv831hb1e",
+      "bosch_pix631hc1e",
+      "bosch_pvq731h26e",
+      "bosch_pvq81ah26e",
+      "bosch_pxv831hc1e",
+      "bosch_pxx875d67e"
+    ],
+    "missing": []
+  },
+  {
+    "pr": 1172,
+    "category": "hood",
+    "original_constant": "BOSCH_HOODS",
+    "keys": [
+      "bosch_dbb67dp60b",
+      "bosch_dbb97dp60b",
+      "bosch_dwb67dn60b",
+      "bosch_dwb97dn60b",
+      "bosch_dwk67pn61b",
+      "bosch_dwk87pn61b",
+      "bosch_dwk91lt60b"
+    ],
+    "missing": []
+  },
+  {
+    "pr": 1175,
+    "category": "oven",
+    "original_constant": "SIEMENS_OVENS",
+    "keys": [
+      "siemens_cm736g1b1",
+      "siemens_cm776g1b1b",
+      "siemens_cm778gnb1b",
+      "siemens_cm936g1b1",
+      "siemens_cm976gmb1b",
+      "siemens_cm978gmm1",
+      "siemens_cm978gnb1b",
+      "siemens_cs736g1b1",
+      "siemens_cs936gcb1",
+      "siemens_cs938gcm1",
+      "siemens_cs958gdd1",
+      "siemens_hb578gbs7b",
+      "siemens_hb736g1b1b",
+      "siemens_hb976gmb1b",
+      "siemens_hb978gnb1b",
+      "siemens_hm776g1b1b",
+      "siemens_hm778gmb1b",
+      "siemens_hm976gmb1b",
+      "siemens_hn778gmb1b",
+      "siemens_hn978gqm1",
+      "siemens_hr776g1b1b",
+      "siemens_hr976gmb1b",
+      "siemens_hs736g1b1b",
+      "siemens_hs738g3b2",
+      "siemens_hs936gcb1",
+      "siemens_hs938gdm1",
+      "siemens_hs938ged2",
+      "siemens_hs958kdb1"
+    ],
+    "missing": []
+  },
+  {
+    "pr": 1175,
+    "category": "laundry",
+    "original_constant": "SIEMENS_DISHWASHERS",
+    "keys": [
+      "siemens_sn25ec13ce",
+      "siemens_sn25ei13ce",
+      "siemens_sn25ew13ce",
+      "siemens_sn27ti02ce",
+      "siemens_sn61hx00kg",
+      "siemens_sn61hx02tg",
+      "siemens_sn61ix00tg",
+      "siemens_sn73hx03vg",
+      "siemens_sn95ex12cg",
+      "siemens_sn95yx02cg",
+      "siemens_sn95zx62cg",
+      "siemens_sn97t801ce",
+      "siemens_sn97tx02ce",
+      "siemens_sr93ex25mg",
+      "siemens_sx73hx03vg",
+      "siemens_sx97t801ce"
+    ],
+    "missing": []
+  },
+  {
+    "pr": 1175,
+    "category": "fridge",
+    "original_constant": "SIEMENS_COOLING",
+    "keys": [
+      "siemens_kf96rsbea",
+      "siemens_kf96naxeag",
+      "siemens_kf96dpxea",
+      "siemens_ks36nvicgg",
+      "siemens_ks36naxcg",
+      "siemens_kb96nadd1",
+      "siemens_kb96nnse0",
+      "siemens_ki81fhod0"
+    ],
+    "missing": []
+  },
+  {
+    "pr": 1175,
+    "category": "freezer",
+    "original_constant": "SIEMENS_COOLING",
+    "keys": [
+      "siemens_gs36nvicgg",
+      "siemens_gs36naxcg",
+      "siemens_gi81nhne0g"
+    ],
+    "missing": []
+  },
+  {
+    "pr": 1175,
+    "category": "coffee",
+    "original_constant": "NEFF_COFFEE",
+    "keys": [
+      "neff_c17ks61g0",
+      "neff_cl4tt11g0",
+      "neff_cl9tx11x0",
+      "neff_cl9tx11y0"
+    ],
+    "missing": []
+  },
+  {
+    "pr": 1179,
+    "category": "oven",
+    "original_constant": "ELUX_OVENS",
+    "keys": [
+      "aeg_bbs6402b",
+      "aeg_bpe558370m",
+      "aeg_bpk748380b",
+      "aeg_bs7800b",
+      "aeg_bse788380m",
+      "aeg_bse999330m",
+      "aeg_cm7600b",
+      "aeg_kmk965090t",
+      "aeg_ksk998230t",
+      "aeg_nbe7p731ab",
+      "aeg_nbe7p731at",
+      "aeg_nbp9s831ab",
+      "aeg_nbr7p731sb",
+      "aeg_nbr7p731st",
+      "aeg_nbt9p831ab",
+      "aeg_oe7p621ab",
+      "aeg_po7000pt",
+      "aeg_po7001spt",
+      "aeg_po8000st",
+      "aeg_po9000pt",
+      "aeg_po9000st",
+      "aeg_te7pb731ab",
+      "aeg_te7pb731at",
+      "aeg_tp9sb83fab",
+      "aeg_tr7pb731sb",
+      "aeg_tr7pb731st",
+      "aeg_tt9pb831ab",
+      "aeg_tt9pb831at",
+      "electrolux_eod6p77wx",
+      "electrolux_eod6p77wz",
+      "electrolux_koddp77wx"
+    ],
+    "missing": []
+  },
+  {
+    "pr": 1179,
+    "category": "laundry",
+    "original_constant": "ELUX_DISH",
+    "keys": [
+      "aeg_fse76738p",
+      "aeg_fsk83828p",
+      "aeg_fsk96838p",
+      "aeg_fss96828p",
+      "aeg_gi7210b2sn",
+      "aeg_gi8200a2tn",
+      "aeg_gi8200x5tn",
+      "aeg_gi8210x2pn",
+      "electrolux_eeg68600w",
+      "electrolux_eeg69410w",
+      "electrolux_eeg88520w",
+      "electrolux_eem69410w",
+      "electrolux_kegb9300w"
+    ],
+    "missing": []
+  },
+  {
+    "pr": 1179,
+    "category": "fridge",
+    "original_constant": "ELUX_FRIDGE",
+    "keys": [
+      "electrolux_ehe6899ba",
+      "electrolux_ehe6899sa"
+    ],
+    "missing": []
+  },
+  {
+    "pr": 1184,
+    "category": "oven",
+    "original_constant": "SAMSUNG_BESPOKE_OVENS",
+    "keys": [
+      "samsung_nq5b6753caa_u2",
+      "samsung_nv7b6665iaa_u2"
+    ],
+    "missing": []
+  },
+  {
+    "pr": 1184,
+    "category": "fridge",
+    "original_constant": "SAMSUNG_RS70F",
+    "keys": [
+      "samsung_rs70f65keteu",
+      "samsung_rs70f65qefeu",
+      "samsung_rs70f65qeteu",
+      "samsung_rs70f68qbfeu",
+      "samsung_rs70f68qbteu"
+    ],
+    "missing": []
+  },
+  {
+    "pr": 1185,
+    "category": "oven",
+    "original_constant": "honOvenModel",
+    "keys": [
+      "haier_hwo60sm2f3xh"
+    ],
+    "missing": []
+  },
+  {
+    "pr": 1185,
+    "category": "laundry",
+    "original_constant": "HON_DISH",
+    "keys": [
+      "haier_xib_3b2sfs_80",
+      "haier_xib_6b2d3fb"
+    ],
+    "missing": []
+  },
+  {
+    "pr": 1185,
+    "category": "fridge",
+    "original_constant": "HON_FRIDGE",
+    "keys": [
+      "haier_hbw5519ecm",
+      "haier_hdpw5620anpd",
+      "haier_hdw5620cnpk",
+      "haier_hfw7720enmb",
+      "haier_hfw7819ewmp",
+      "haier_hsw59f18eipt",
+      "haier_htw5620dnmg"
+    ],
+    "missing": []
+  },
+  {
+    "pr": 1185,
+    "category": "hob",
+    "original_constant": "HON_HOB",
+    "keys": [
+      "haier_ha2mtsj68mc",
+      "haier_haidsj63mc"
+    ],
+    "missing": []
+  },
+  {
+    "pr": 1185,
+    "category": "hood",
+    "original_constant": "honHoodModel",
+    "keys": [
+      "haier_hadg6ds46bwifi"
+    ],
+    "missing": []
+  }
+]

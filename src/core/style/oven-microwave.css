@@ -17,6 +17,7 @@
 .k-oven.active2 .haze2 path { animation: ac-steam 2.4s ease-out infinite; }
 .k-oven.dual:not(.active) .element { animation: none; }
 
+
 /* Bosch Home Connect: symbolic operation only, never an inferred heater/fan. */
 .bosch-oven .bo-door {transform-box:view-box;transform-origin:60px var(--bo-hinge);transition:transform .32s ease;}
 .bo-open .bosch-oven .bo-door {transform:scaleY(.22);}
@@ -52,3 +53,92 @@
 .bosch-double .bdo-cavity[data-motion="true"] .bdo-motion {animation:bo-cycle 1.4s linear infinite;}
 .wrap.no-anim .bosch-double * {animation:none!important;transition:none!important;}
 @media(prefers-reduced-motion:reduce){.bosch-double *{animation:none!important;transition:none!important;}}
+
+
+/* Siemens front: only mapped operation/door changes, never fictional heat/steam. */
+.siemens-oven .so-door { transform-box:view-box;transform-origin:60px var(--so-hinge);transition:transform .32s ease; }
+.so-open .siemens-oven .so-door { transform:scaleY(.24); }
+.siemens-oven .so-cycle,.siemens-oven .so-locked { opacity:0; }
+.so-locked .siemens-oven .so-locked { opacity:1; }
+.so-running .siemens-oven .so-cycle { opacity:1;animation:so-cycle 1.25s linear infinite; }
+.wrap.k-oven svg .siemens-oven text.so-lcd { font-size:3.65px!important;letter-spacing:0!important;fill:#cde6f4!important; }
+.wrap.k-oven svg .siemens-oven[data-panel="pro"] text.so-lcd { font-size:4.2px!important; }
+.wrap.k-oven svg .siemens-oven[data-panel="dial"] text.so-lcd { font-size:3.2px!important;fill:#f5f5f3!important; }
+.so-reported.st-running .siemens-oven .so-screen { stroke:#79b5e0; }
+.so-reported.st-paused .siemens-oven .so-screen,.so-reported.st-attention .siemens-oven .so-screen { stroke:#e0b571; }
+.so-reported.st-error .siemens-oven .so-screen { stroke:#f16c6c; }
+.so-reported.st-finished .siemens-oven .so-screen { stroke:#76c591; }
+.so-reported.st-off .siemens-oven .so-screen-glow,.so-reported.st-unavailable .siemens-oven .so-screen-glow { opacity:.12; }
+@keyframes so-cycle { to { stroke-dashoffset:-7; } }
+@media (prefers-reduced-motion:reduce) { .siemens-oven * { animation:none!important;transition:none!important; } }
+.no-anim .siemens-oven * { animation:none!important;transition:none!important; }
+
+
+/* Electrolux Status: repeating symbol only for an actual reported operation state. No physical telemetry inferred. */
+.elux-oven[data-operation="running"]:not([data-door="open"]) .elux-cycle,.elux-oven[data-operation="heating"]:not([data-door="open"]) .elux-cycle,.elux-oven[data-operation="preheating"]:not([data-door="open"]) .elux-cycle{opacity:1;animation:ac-pulse 1.8s ease-in-out infinite}
+.elux-oven[data-door="open"] .elux-symbol-door{opacity:1}.elux-oven[data-operation="error"] .elux-symbol-error{opacity:1}
+.no-anim .elux-cycle{animation:none!important}@media(prefers-reduced-motion:reduce){.wrap:not(.force-anim) .elux-cycle{animation:none!important}}
+
+
+/* Card annotations below exact Samsung fronts represent reported process, not physical LED/heater activity. */
+.sov-dot{fill:#64748b}
+.sov-job[data-job="preheating"] .sov-dot{fill:#fb923c;animation:ac-pulse 1.6s ease-in-out infinite}
+.sov-job[data-job="cooking"] .sov-dot{fill:#eab308;animation:ac-pulse 2.6s ease-in-out infinite}
+.sov-job[data-job="running"] .sov-dot{fill:#2dd4bf;animation:ac-pulse 2s ease-in-out infinite}
+.sov-job[data-job="cooling"] .sov-dot{fill:#60a5fa;animation:ac-pulse 3s ease-in-out infinite}
+.sov-job[data-job="finished"] .sov-dot{fill:#4ade80}
+.sov-job[data-job="paused"] .sov-dot,.sov-job[data-job="delayed"] .sov-dot{fill:#facc15}
+.no-anim .sov-dot{animation:none!important}
+@media(prefers-reduced-motion:reduce){.sov-dot{animation:none!important}}
+.k-oven.st-unavailable.sov-partial .illus {opacity:1;filter:none}
+
+
+.hon-oven[data-operation="on"] .hon-oven-status{opacity:1;animation:ac-pulse 2s ease-in-out infinite}.no-anim .hon-oven-status{animation:none!important}@media(prefers-reduced-motion:reduce){.wrap:not(.force-anim) .hon-oven-status{animation:none!important}}
+
+.gaggenau-front .gg-phase {fill:none;stroke:#81919a;stroke-width:1.35;stroke-linecap:round;opacity:.3}
+.st-running .gaggenau-front .gg-phase {opacity:1;stroke:#43baf4;stroke-dasharray:9 7;animation:gg-program 2s linear infinite}
+.st-in_use .gaggenau-front .gg-phase {opacity:1;stroke:#69b9dd;stroke-dasharray:4 10;animation:gg-interaction 1.8s linear infinite}
+.st-ready .gaggenau-front .gg-phase,.st-finished .gaggenau-front .gg-phase {opacity:1;stroke:#4bc08a}
+.st-paused .gaggenau-front .gg-phase,.st-delayed .gaggenau-front .gg-phase {opacity:1;stroke:#ecaf52;stroke-dasharray:3 8}
+.st-error .gaggenau-front .gg-phase {opacity:1;stroke:#ef6566}
+.st-unavailable .gaggenau-front .gg-phase {opacity:.6;stroke:#a6aeb4;stroke-dasharray:2 7}
+.gaggenau-front .gg-dw-open {display:none}
+.gg-door-open .gaggenau-front .gg-dw-shut {display:none}
+.gg-door-open .gaggenau-front .gg-dw-open {display:inline}
+@keyframes gg-program {to{stroke-dashoffset:-32}}
+@keyframes gg-interaction {to{stroke-dashoffset:-28}}
+
+.whirlpool-native .wp-arc { opacity:0; transform-box:fill-box; transform-origin:center; }
+.whirlpool-native .wp-point { transition:fill .18s ease; }
+.wp-ready .whirlpool-native .wp-point,.wp-finished .whirlpool-native .wp-point { fill:#80e1a1; }
+.wp-delay .whirlpool-native .wp-point { fill:#c6a3ef; }
+.wp-running .whirlpool-native .wp-point,.wp-mode-fan .whirlpool-native .wp-point { fill:#67d7c7; }
+.wp-heating .whirlpool-native .wp-point,.wp-mode-heat .whirlpool-native .wp-point { fill:#f2a357; }
+.wp-mode-cool .whirlpool-native .wp-point { fill:#83caff; }
+.wp-paused .whirlpool-native .wp-point,.wp-alert .whirlpool-native .wp-point,.wp-diagnostic .whirlpool-native .wp-point { fill:#ffbf72; }
+.wp-error .whirlpool-native .wp-point { fill:#ff7777; }
+.wp-running .whirlpool-native .wp-arc,.wp-heating .whirlpool-native .wp-arc { opacity:1;animation:wp-activity 1.3s linear infinite; }
+.wp-mode-heat .whirlpool-native .wp-arc,.wp-mode-cool .whirlpool-native .wp-arc,.wp-mode-fan .whirlpool-native .wp-arc { opacity:1;animation:wp-activity 2.1s linear infinite; }
+.wp-mode-cool .whirlpool-native .wp-arc { stroke:#83caff; }
+.wp-mode-heat .whirlpool-native .wp-arc,.wp-heating .whirlpool-native .wp-arc { stroke:#f2a357; }
+.whirlpool-native .wp-door path { opacity:0; }
+.wp-door-open .whirlpool-native .wp-open,.wp-door-closed .whirlpool-native .wp-closed { opacity:1; }
+.wp-door-unknown .whirlpool-native .wp-door { opacity:.22; }
+@keyframes wp-activity { from {transform:rotate(-90deg)} to {transform:rotate(270deg)} }
+.no-anim .whirlpool-native .wp-arc { animation:none; }
+
+/* A reported open door suppresses symbolic movement; never imply physical movement. */
+.door-open .sov-dot,.gg-door-open .gg-phase,.door-open .wp-arc,.door-open .bo-reported * {animation:none!important;}
+@media(prefers-reduced-motion:reduce){.gaggenau-front .gg-phase,.whirlpool-native .wp-arc,.sov-dot{animation:none!important;}}
+
+.no-anim .gaggenau-front .gg-phase{animation:none!important;}
+
+/* The physical front must remain recognisable at narrow dashboard widths.
+   Only native category fronts use the stacked compact arrangement. Existing
+   generic/legacy side and double layout remains unchanged. */
+@container (max-width: 230px) {
+  .wrap.layout-split.ovcat-native .top {grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"illus" "right"!important;gap:7px!important;}
+  .wrap.layout-split.ovcat-native .illus {width:100%!important;min-height:0!important;height:auto!important;max-height:none!important;aspect-ratio:120/140;justify-self:center;}
+  .wrap.layout-split.ovcat-native .illus svg {max-height:none!important;height:auto!important;transform:none!important;}
+  .wrap.layout-split.ovcat-native .right-col {min-width:0!important;}
+}

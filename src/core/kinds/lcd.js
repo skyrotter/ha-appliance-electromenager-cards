@@ -4,6 +4,12 @@ ApplianceCardBase.prototype._lcdText = function (m) {
   // lcd_value : « current » affiche la température actuelle plutôt que la consigne (radiateur, sèche-serviettes, clim)
   const lcdT = () => (c.lcd_value === "current" ? m.tempVal ?? m.targetVal : m.targetVal ?? m.tempVal);
   const active = ["screen_open", "screen_opening", "screen_closing", "lift_down", "lift_lowering", "lift_raising", "lift_partial", "iron_heating", "iron_ready", "steaming", "grilling", "grill_ready", "fryer_heating", "fryer_ready", "running", "heating", "preheating", "cooling", "ignition", "filtering", "dosing", "in_use", "printing", "scanning", "producing", "low", "speed1", "speed2", "cooking", "brewing", "keep_warm", "screen_on", "online", "ac_dry", "ac_fan", "defrost", "pouring", "playing", "muted", "fan_1", "fan_2", "fan_3", "charging", "drying", "boiling", "toasting", "powered", "lit", "wv_cleaning", "wv_selfclean", "wv_drying", "ps_gaming", "mixing", "turbo", "self_test"].includes(m.status);
+  if (m.eluxDish) {
+    if (m.eluxDish === "running") return ({prewash:"PRE",wash:"WASH",rinse:"RINSE",dry:"DRY"})[m.eluxPhase] || "RUN";
+    return ({unknown:"?",unavailable:"--",off:"OFF",idle:"READY",ready:"READY",standby:"STBY",paused:"PAUSE",delayed:"WAIT",finished:"END",error:"ERR"})[m.eluxDish] || "?";
+  }
+  if(m.honDish){if(m.honDish==="running")return ({prewash:"PRE",wash:"WASH",rinse:"RINSE",dry:"DRY"})[m.honDishPhase]||"RUN";return ({ready:"READY",off:"OFF",paused:"PAUSE",delayed:"WAIT",error:"ERR",test:"TEST",ending:"STOP",unknown:"?",unavailable:"--",unmapped:"--"})[m.honDish]||"?";}
+  if(m.mieleDw){if(m.mieleFault)return "ERR";if(m.mieleDw==="in_use")return ({prewash:"PRE",wash:"WASH",rinse:"RINSE",dry:"DRY",reactivating:"REACT",finished:"END",none:"RUN",unknown:"RUN"})[m.mielePhase]||"RUN";return ({off:"OFF",on:"READY",programmed:"SET",waiting_to_start:"WAIT",pause:"PAUSE",program_ended:"END",program_interrupted:"STOP",idle:"IDLE",rinse_hold:"HOLD",service:"SERVICE",autocleaning:"CLEAN",unknown:"?",unavailable:"--",unmapped:"--"})[m.mieleDw]||"--";}
   if(m.boschDwReport){
     if(m.status==="unavailable")return "--";
     if(m.status==="off")return "OFF";
@@ -17,6 +23,11 @@ ApplianceCardBase.prototype._lcdText = function (m) {
     return "ON";
   }
   if (m.air) return m.air.lcd;
+  if (m.eluxOven) {
+    if (["running", "heating", "preheating"].includes(m.eluxOven)) return m.tempVal != null ? `${Math.round(m.tempVal)}°` : m.remaining != null ? lcdDuration(m.remaining) : "RUN";
+    return ({ unknown: "?", unavailable: "--", off: "OFF", error: "ERR", paused: "PAUSE", finished: "END", delayed: "WAIT", standby: "STBY", idle: "READY", ready: "READY" })[m.eluxOven] || "?";
+  }
+  if(m.honOven)return ({on:"ON",off:"OFF",unknown:"?",unavailable:"--",unmapped:"--"})[m.honOven]||"?";
   if (m.status === "unavailable") return "- - -";
   if (m.kit) return this._lgKitchenLcd(m);
   if (["fridge", "wine_cooler", "chest_freezer", "drawer_freezer"].includes(kind)) return m.tempVal != null ? `${fmtNum(hass, m.tempVal, 0)}°` : "--°";
@@ -75,6 +86,17 @@ ApplianceCardBase.prototype._lcdText = function (m) {
     return fmtClock(hass, new Date());
   }
   if (kind === "oven") {
+    if(m.siemensReport){
+      if(m.status==='off')return 'OFF';
+      if(m.siemensRaw==='delayedstart')return 'WAIT';
+      if(m.siemensRaw==='aborting')return 'STOP';
+      if(m.status==='paused')return 'Ⅱ';
+      if(m.status==='finished')return '✓';
+      if(m.status==='error'||m.status==='attention')return '!';
+      if(m.status==='running')return m.progress!=null?`${Math.round(m.progress)}%`:m.remaining!=null?lcdDuration(m.remaining):'▶';
+      if(m.status==='heating'||m.status==='preheating')return m.tempVal!=null?`${Math.round(m.tempVal)}°`:'▶';
+      return m.status==='ready'?'READY':'--';
+    }
     if(m.boschReport){
       if(m.status==="off")return "OFF";
       if(m.status==="idle"&&m.boschRaw==="delayedstart")return "WAIT";

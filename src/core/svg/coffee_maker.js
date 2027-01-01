@@ -21,6 +21,7 @@ function boschCoffeeFront(style){
  </g>`;
 }
 SVG.coffee_maker = (c) => {
+    if (dlCoffeeModel(c)) return dlCoffeeSvg(c);
     const st = cfStyle(c);
     if(BOSCH_COFFEE_STYLES.has(st))return boschCoffeeFront(st);
     const defs = `<defs>${DEFS}

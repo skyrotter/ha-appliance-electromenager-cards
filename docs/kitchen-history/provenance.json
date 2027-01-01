@@ -1,0 +1,321 @@
+{
+  "records": [
+    {
+      "pr": 1172,
+      "origin": "f757eccccaa73e9b6b3289134627a13486ebaf7c",
+      "path": "docs/cards/bosch-kitchen.md",
+      "destination": "docs/cards/bosch-kitchen.md",
+      "sha": "5ca0a8fd250396fa514f7c5d86592e5340a7f78c",
+      "bytes": 5182,
+      "kind": "restore original cross-category guide",
+      "url": "https://github.com/samdrake113/ha-appliance-electromenager-cards/blob/f757eccccaa73e9b6b3289134627a13486ebaf7c/docs/cards/bosch-kitchen.md"
+    },
+    {
+      "pr": 1172,
+      "origin": "f757eccccaa73e9b6b3289134627a13486ebaf7c",
+      "path": "docs/cards/bosch-uk-closure-audit.md",
+      "destination": "docs/cards/bosch-uk-closure-audit.md",
+      "sha": "923cce25a1b1b6c1589836e3223cec703c0b430b",
+      "bytes": 6884,
+      "kind": "restore original cross-category guide",
+      "url": "https://github.com/samdrake113/ha-appliance-electromenager-cards/blob/f757eccccaa73e9b6b3289134627a13486ebaf7c/docs/cards/bosch-uk-closure-audit.md"
+    },
+    {
+      "pr": 1172,
+      "origin": "f757eccccaa73e9b6b3289134627a13486ebaf7c",
+      "path": "docs/cards/bosch-uk-coffee.md",
+      "destination": "docs/kitchen-history/PR-1172/cards/bosch-uk-coffee.md",
+      "sha": "c3183f369be9edd9a92634dc40174f645515b2a6",
+      "bytes": 2491,
+      "kind": "historical original of active adapted guide",
+      "url": "https://github.com/samdrake113/ha-appliance-electromenager-cards/blob/f757eccccaa73e9b6b3289134627a13486ebaf7c/docs/cards/bosch-uk-coffee.md"
+    },
+    {
+      "pr": 1172,
+      "origin": "f757eccccaa73e9b6b3289134627a13486ebaf7c",
+      "path": "docs/cards/bosch-uk-cooling.md",
+      "destination": "docs/kitchen-history/PR-1172/cards/bosch-uk-cooling.md",
+      "sha": "bfc91e2c9fc666b90ca922a07d520f0af884ff42",
+      "bytes": 6266,
+      "kind": "historical original of active adapted guide",
+      "url": "https://github.com/samdrake113/ha-appliance-electromenager-cards/blob/f757eccccaa73e9b6b3289134627a13486ebaf7c/docs/cards/bosch-uk-cooling.md"
+    },
+    {
+      "pr": 1172,
+      "origin": "f757eccccaa73e9b6b3289134627a13486ebaf7c",
+      "path": "docs/cards/bosch-uk-freezer.md",
+      "destination": "docs/kitchen-history/PR-1172/cards/bosch-uk-freezer.md",
+      "sha": "45a73fd2746e47d52290c18ac2c4b467e2537d86",
+      "bytes": 2172,
+      "kind": "historical original of active adapted guide",
+      "url": "https://github.com/samdrake113/ha-appliance-electromenager-cards/blob/f757eccccaa73e9b6b3289134627a13486ebaf7c/docs/cards/bosch-uk-freezer.md"
+    },
+    {
+      "pr": 1175,
+      "origin": "762d29068dfc46fceaa168d8e128f8b3d85a13f7",
+      "path": "docs/cards/siemens-cooling.md",
+      "destination": "docs/kitchen-history/PR-1175/cards/siemens-cooling.md",
+      "sha": "24b3817d7cdfeb71fd956d3a91763bd61a2afb03",
+      "bytes": 8812,
+      "kind": "historical original of active adapted guide",
+      "url": "https://github.com/samdrake113/ha-appliance-electromenager-cards/blob/762d29068dfc46fceaa168d8e128f8b3d85a13f7/docs/cards/siemens-cooling.md"
+    },
+    {
+      "pr": 1175,
+      "origin": "762d29068dfc46fceaa168d8e128f8b3d85a13f7",
+      "path": "docs/cards/siemens-neff-kitchen.md",
+      "destination": "docs/cards/siemens-neff-kitchen.md",
+      "sha": "30e00c3afc0ac68d80b022acf0b0e20342a54210",
+      "bytes": 3780,
+      "kind": "restore original cross-category guide",
+      "url": "https://github.com/samdrake113/ha-appliance-electromenager-cards/blob/762d29068dfc46fceaa168d8e128f8b3d85a13f7/docs/cards/siemens-neff-kitchen.md"
+    },
+    {
+      "pr": 1179,
+      "origin": "fb2f45bf8252eb3091cb7307f66f5631660f1cda",
+      "path": "docs/cards/aeg-electrolux-kitchen.md",
+      "destination": "docs/cards/aeg-electrolux-kitchen.md",
+      "sha": "0326d1d6e5c7407ccdc6c50ca26080e4e2f8a055",
+      "bytes": 4116,
+      "kind": "restore original cross-category guide",
+      "url": "https://github.com/samdrake113/ha-appliance-electromenager-cards/blob/fb2f45bf8252eb3091cb7307f66f5631660f1cda/docs/cards/aeg-electrolux-kitchen.md"
+    },
+    {
+      "pr": 1184,
+      "origin": "91f0f0454081377e1fc8a62e49a279b93effc325",
+      "path": "docs/cards/samsung-smartthings-kitchen.md",
+      "destination": "docs/cards/samsung-smartthings-kitchen.md",
+      "sha": "62a0e12ab7e889190c00660b061abb29a5fe60f2",
+      "bytes": 3582,
+      "kind": "restore original cross-category guide",
+      "url": "https://github.com/samdrake113/ha-appliance-electromenager-cards/blob/91f0f0454081377e1fc8a62e49a279b93effc325/docs/cards/samsung-smartthings-kitchen.md"
+    },
+    {
+      "pr": 1184,
+      "origin": "91f0f0454081377e1fc8a62e49a279b93effc325",
+      "path": "tests/samsung-bespoke-oven-static.cjs",
+      "destination": "tests/historical-kitchen/samsung-bespoke-oven-static.original.cjs",
+      "sha": "d579481ee44d470c0378fbde53d84ff00cf3b05c",
+      "bytes": 6030,
+      "kind": "original static source archive, not runnable test",
+      "url": "https://github.com/samdrake113/ha-appliance-electromenager-cards/blob/91f0f0454081377e1fc8a62e49a279b93effc325/tests/samsung-bespoke-oven-static.cjs"
+    },
+    {
+      "pr": 1184,
+      "origin": "91f0f0454081377e1fc8a62e49a279b93effc325",
+      "path": "tests/samsung-fridge-static.cjs",
+      "destination": "tests/historical-kitchen/samsung-fridge-static.original.cjs",
+      "sha": "7f7f94b89685f50557bbba142565af6168afc287",
+      "bytes": 6117,
+      "kind": "original static source archive, not runnable test",
+      "url": "https://github.com/samdrake113/ha-appliance-electromenager-cards/blob/91f0f0454081377e1fc8a62e49a279b93effc325/tests/samsung-fridge-static.cjs"
+    },
+    {
+      "pr": 1184,
+      "origin": "91f0f0454081377e1fc8a62e49a279b93effc325",
+      "path": "tests/samsung-kitchen-combined-static.cjs",
+      "destination": "tests/historical-kitchen/samsung-kitchen-combined-static.original.cjs",
+      "sha": "79455415e21e952d7e69921fd7a87f44b48af45a",
+      "bytes": 3563,
+      "kind": "original static source archive, not runnable test",
+      "url": "https://github.com/samdrake113/ha-appliance-electromenager-cards/blob/91f0f0454081377e1fc8a62e49a279b93effc325/tests/samsung-kitchen-combined-static.cjs"
+    },
+    {
+      "pr": 1185,
+      "origin": "3ac22b3f1f94d30a8c607c4dcfe81d81fbd2b03d",
+      "path": "docs/cards/haier-hon-fridges.md",
+      "destination": "docs/kitchen-history/PR-1185/cards/haier-hon-fridges.md",
+      "sha": "23e6f7a5d8ea49f98ed4dd65b2b04ecef0d15efa",
+      "bytes": 6722,
+      "kind": "historical original of active adapted guide",
+      "url": "https://github.com/samdrake113/ha-appliance-electromenager-cards/blob/3ac22b3f1f94d30a8c607c4dcfe81d81fbd2b03d/docs/cards/haier-hon-fridges.md"
+    },
+    {
+      "pr": 1185,
+      "origin": "3ac22b3f1f94d30a8c607c4dcfe81d81fbd2b03d",
+      "path": "docs/cards/haier-hon-hob-hood.md",
+      "destination": "docs/cards/haier-hon-hob-hood.md",
+      "sha": "94a4af0391b6db7127509ca70d74f0b9296cda9d",
+      "bytes": 3404,
+      "kind": "restore original cross-category guide",
+      "url": "https://github.com/samdrake113/ha-appliance-electromenager-cards/blob/3ac22b3f1f94d30a8c607c4dcfe81d81fbd2b03d/docs/cards/haier-hon-hob-hood.md"
+    },
+    {
+      "pr": 1185,
+      "origin": "3ac22b3f1f94d30a8c607c4dcfe81d81fbd2b03d",
+      "path": "docs/cards/haier-hon-oven-dishwasher.md",
+      "destination": "docs/cards/haier-hon-oven-dishwasher.md",
+      "sha": "ea6fbe8a4073d2611c63f4e68f93e1b35d23053f",
+      "bytes": 5006,
+      "kind": "restore original cross-category guide",
+      "url": "https://github.com/samdrake113/ha-appliance-electromenager-cards/blob/3ac22b3f1f94d30a8c607c4dcfe81d81fbd2b03d/docs/cards/haier-hon-oven-dishwasher.md"
+    },
+    {
+      "pr": 1172,
+      "origin": "f757eccccaa73e9b6b3289134627a13486ebaf7c",
+      "path": "docs/cards/coffee-maker.md",
+      "destination": "docs/kitchen-history/PR-1172/cards/coffee-maker.md",
+      "sha": "ece3029653acdbc5561e245aa1863ea39de2e688",
+      "bytes": 3373,
+      "kind": "original modified parent guide, active guide may have added combined links",
+      "url": "https://github.com/samdrake113/ha-appliance-electromenager-cards/blob/f757eccccaa73e9b6b3289134627a13486ebaf7c/docs/cards/coffee-maker.md"
+    },
+    {
+      "pr": 1172,
+      "origin": "f757eccccaa73e9b6b3289134627a13486ebaf7c",
+      "path": "docs/cards/freezers.md",
+      "destination": "docs/kitchen-history/PR-1172/cards/freezers.md",
+      "sha": "527837f7ff80991a5cec5726e53d9a0367959db9",
+      "bytes": 1787,
+      "kind": "original modified parent guide, active guide may have added combined links",
+      "url": "https://github.com/samdrake113/ha-appliance-electromenager-cards/blob/f757eccccaa73e9b6b3289134627a13486ebaf7c/docs/cards/freezers.md"
+    },
+    {
+      "pr": 1172,
+      "origin": "f757eccccaa73e9b6b3289134627a13486ebaf7c",
+      "path": "docs/cards/hob.md",
+      "destination": "docs/kitchen-history/PR-1172/cards/hob.md",
+      "sha": "c2183d3faf800d7580be39e4d5b13377691671d8",
+      "bytes": 2234,
+      "kind": "original modified parent guide, active guide may have added combined links",
+      "url": "https://github.com/samdrake113/ha-appliance-electromenager-cards/blob/f757eccccaa73e9b6b3289134627a13486ebaf7c/docs/cards/hob.md"
+    },
+    {
+      "pr": 1172,
+      "origin": "f757eccccaa73e9b6b3289134627a13486ebaf7c",
+      "path": "docs/cards/oven-hob.md",
+      "destination": "docs/kitchen-history/PR-1172/cards/oven-hob.md",
+      "sha": "67fc480c5c79f5ade09a504a1bd2df3d1ebf3693",
+      "bytes": 2713,
+      "kind": "original modified parent guide, active guide may have added combined links",
+      "url": "https://github.com/samdrake113/ha-appliance-electromenager-cards/blob/f757eccccaa73e9b6b3289134627a13486ebaf7c/docs/cards/oven-hob.md"
+    },
+    {
+      "pr": 1172,
+      "origin": "f757eccccaa73e9b6b3289134627a13486ebaf7c",
+      "path": "docs/cards/tv-range-hood.md",
+      "destination": "docs/kitchen-history/PR-1172/cards/tv-range-hood.md",
+      "sha": "00ef552ecc427aca51aa6dcd7101455641df48f8",
+      "bytes": 8047,
+      "kind": "original modified parent guide, active guide may have added combined links",
+      "url": "https://github.com/samdrake113/ha-appliance-electromenager-cards/blob/f757eccccaa73e9b6b3289134627a13486ebaf7c/docs/cards/tv-range-hood.md"
+    },
+    {
+      "pr": 1172,
+      "origin": "f757eccccaa73e9b6b3289134627a13486ebaf7c",
+      "path": "docs/cards/washer-dryer-dishwasher.md",
+      "destination": "docs/kitchen-history/PR-1172/cards/washer-dryer-dishwasher.md",
+      "sha": "525ff243e25705f2c32ad7d2cc39a36ca94a48af",
+      "bytes": 24043,
+      "kind": "original modified parent guide, active guide may have added combined links",
+      "url": "https://github.com/samdrake113/ha-appliance-electromenager-cards/blob/f757eccccaa73e9b6b3289134627a13486ebaf7c/docs/cards/washer-dryer-dishwasher.md"
+    },
+    {
+      "pr": 1172,
+      "origin": "f757eccccaa73e9b6b3289134627a13486ebaf7c",
+      "path": "docs/cards/wine-cooler-fridge.md",
+      "destination": "docs/kitchen-history/PR-1172/cards/wine-cooler-fridge.md",
+      "sha": "1b8277180f363659be36482eb635d71ef3285442",
+      "bytes": 3483,
+      "kind": "original modified parent guide, active guide may have added combined links",
+      "url": "https://github.com/samdrake113/ha-appliance-electromenager-cards/blob/f757eccccaa73e9b6b3289134627a13486ebaf7c/docs/cards/wine-cooler-fridge.md"
+    },
+    {
+      "pr": 1175,
+      "origin": "762d29068dfc46fceaa168d8e128f8b3d85a13f7",
+      "path": "docs/cards/coffee-maker.md",
+      "destination": "docs/kitchen-history/PR-1175/cards/coffee-maker.md",
+      "sha": "d303bcb776421d51759a449f51fc09e5b8cee9a5",
+      "bytes": 3372,
+      "kind": "original modified parent guide, active guide may have added combined links",
+      "url": "https://github.com/samdrake113/ha-appliance-electromenager-cards/blob/762d29068dfc46fceaa168d8e128f8b3d85a13f7/docs/cards/coffee-maker.md"
+    },
+    {
+      "pr": 1175,
+      "origin": "762d29068dfc46fceaa168d8e128f8b3d85a13f7",
+      "path": "docs/cards/freezers.md",
+      "destination": "docs/kitchen-history/PR-1175/cards/freezers.md",
+      "sha": "2a4f31f0fcc5ef77dea9921da11e0ea023807e91",
+      "bytes": 1759,
+      "kind": "original modified parent guide, active guide may have added combined links",
+      "url": "https://github.com/samdrake113/ha-appliance-electromenager-cards/blob/762d29068dfc46fceaa168d8e128f8b3d85a13f7/docs/cards/freezers.md"
+    },
+    {
+      "pr": 1175,
+      "origin": "762d29068dfc46fceaa168d8e128f8b3d85a13f7",
+      "path": "docs/cards/oven-hob.md",
+      "destination": "docs/kitchen-history/PR-1175/cards/oven-hob.md",
+      "sha": "47cb560e41aeadfe15fa2884dfd07d7d1baa2b01",
+      "bytes": 2774,
+      "kind": "original modified parent guide, active guide may have added combined links",
+      "url": "https://github.com/samdrake113/ha-appliance-electromenager-cards/blob/762d29068dfc46fceaa168d8e128f8b3d85a13f7/docs/cards/oven-hob.md"
+    },
+    {
+      "pr": 1175,
+      "origin": "762d29068dfc46fceaa168d8e128f8b3d85a13f7",
+      "path": "docs/cards/washer-dryer-dishwasher.md",
+      "destination": "docs/kitchen-history/PR-1175/cards/washer-dryer-dishwasher.md",
+      "sha": "4c796bb68d81474ff5bd28b87910538257594ae1",
+      "bytes": 24038,
+      "kind": "original modified parent guide, active guide may have added combined links",
+      "url": "https://github.com/samdrake113/ha-appliance-electromenager-cards/blob/762d29068dfc46fceaa168d8e128f8b3d85a13f7/docs/cards/washer-dryer-dishwasher.md"
+    },
+    {
+      "pr": 1175,
+      "origin": "762d29068dfc46fceaa168d8e128f8b3d85a13f7",
+      "path": "docs/cards/wine-cooler-fridge.md",
+      "destination": "docs/kitchen-history/PR-1175/cards/wine-cooler-fridge.md",
+      "sha": "a3fb30bcb66b86c4849b4825dd52fe77d7a3df76",
+      "bytes": 3436,
+      "kind": "original modified parent guide, active guide may have added combined links",
+      "url": "https://github.com/samdrake113/ha-appliance-electromenager-cards/blob/762d29068dfc46fceaa168d8e128f8b3d85a13f7/docs/cards/wine-cooler-fridge.md"
+    },
+    {
+      "pr": 1175,
+      "origin": "762d29068dfc46fceaa168d8e128f8b3d85a13f7",
+      "path": "docs/configuration.md",
+      "destination": "docs/kitchen-history/PR-1175/configuration.md",
+      "sha": "c0fffcb449daf5ea9741e9e1841782622e244fc3",
+      "bytes": 42544,
+      "kind": "original modified parent guide, active guide may have added combined links",
+      "url": "https://github.com/samdrake113/ha-appliance-electromenager-cards/blob/762d29068dfc46fceaa168d8e128f8b3d85a13f7/docs/configuration.md"
+    },
+    {
+      "pr": 1179,
+      "origin": "fb2f45bf8252eb3091cb7307f66f5631660f1cda",
+      "path": "docs/cards/oven-hob.md",
+      "destination": "docs/kitchen-history/PR-1179/cards/oven-hob.md",
+      "sha": "36e167dcc0b7904ae17d6ecdc3d4be4a859ab562",
+      "bytes": 2739,
+      "kind": "original modified parent guide, active guide may have added combined links",
+      "url": "https://github.com/samdrake113/ha-appliance-electromenager-cards/blob/fb2f45bf8252eb3091cb7307f66f5631660f1cda/docs/cards/oven-hob.md"
+    },
+    {
+      "pr": 1179,
+      "origin": "fb2f45bf8252eb3091cb7307f66f5631660f1cda",
+      "path": "docs/cards/washer-dryer-dishwasher.md",
+      "destination": "docs/kitchen-history/PR-1179/cards/washer-dryer-dishwasher.md",
+      "sha": "404328a49c0320d9480105c29c2feb98acafbc4b",
+      "bytes": 23512,
+      "kind": "original modified parent guide, active guide may have added combined links",
+      "url": "https://github.com/samdrake113/ha-appliance-electromenager-cards/blob/fb2f45bf8252eb3091cb7307f66f5631660f1cda/docs/cards/washer-dryer-dishwasher.md"
+    },
+    {
+      "pr": 1184,
+      "origin": "91f0f0454081377e1fc8a62e49a279b93effc325",
+      "path": "docs/cards/wine-cooler-fridge.md",
+      "destination": "docs/kitchen-history/PR-1184/cards/wine-cooler-fridge.md",
+      "sha": "1881e98705684c2e5cedbfa8c8b6ab81fee0a261",
+      "bytes": 3558,
+      "kind": "original modified parent guide, active guide may have added combined links",
+      "url": "https://github.com/samdrake113/ha-appliance-electromenager-cards/blob/91f0f0454081377e1fc8a62e49a279b93effc325/docs/cards/wine-cooler-fridge.md"
+    }
+  ],
+  "sourceAudit": {
+    "originalNewFileCount": 82,
+    "originalExactCountBeforeArchive": 67,
+    "originalGifCount": 54,
+    "fixtureOriginalLines": 533,
+    "fixtureVerbatimBeforeArchive": 530
+  }
+}

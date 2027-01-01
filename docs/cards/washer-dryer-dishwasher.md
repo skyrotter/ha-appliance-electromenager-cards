@@ -410,4 +410,24 @@ remaining: sensor.washer_dryer_remaining_time
 
 All the options of the washer card apply (`threshold`, `heating_power`, `spin_power`, `remaining`, `program`, `last_cycle`, `estimate`…). With a smart plug only, the phase is guessed from the power: drying draws about as much as the heating of the wash, so give the card a `program` text sensor when your appliance exposes one.
 
+
+## Verified native category batches
+
+These model-specific front choices use actual separately mapped operation/status reports, optional reported phase, contact, progress and finish/remaining only where supported. Exact model keys include factory finishes. Generic and existing LG drawings, configurations, side views and state handling remain unchanged. The following bounded references are retained from the original tested branches, not a universal compatibility claim:
+
+- [Bosch laundry](bosch-connected-laundry.md), [Bosch dishwashers](bosch-uk-dishwashers.md)
+- [Samsung SmartThings laundry](samsung-laundry-category-extract.md)
+- [Siemens laundry](siemens-laundry-category-extract.md), [Siemens dishwashers](siemens-dishwashers.md)
+- [Miele laundry](miele-laundry.md), [Miele G7000 dishwashers](miele-dishwashers.md)
+- [AEG / Electrolux laundry](aeg-electrolux-laundry.md), [AEG / Electrolux dishwashers](aeg-electrolux-dishwashers.md)
+- [Whirlpool laundry](whirlpool-category-extract.md)
+- [Haier / Candy / Hoover hOn dishwashers](hon-dishwashers-category.md)
+- [Gaggenau dishwashers](gaggenau-category-extract.md)
+
+The consolidated native profiles are display-only: no actuator actions, no automatic device selection and no guessed movement from a selected program or power draw. Explicit contact suppresses contradictory animation independently of the `show_door_alert` option. Existing generic/LG paths are unchanged. Actual availability depends on the matching integration, firmware, region and entities in your HA setup; no physical pairings were performed.
+
 **Bosch dishwashers**: see [28 connected UK model portraits and Home Connect state mapping](bosch-uk-dishwashers.md).
+
+See [Siemens UK connected dishwasher model range and actual Home Connect state mapping](siemens-dishwashers.md).
+
+[Exact connected AEG and Electrolux integrated dishwasher fronts and actual lifecycle/phase mapping](aeg-electrolux-dishwashers.md) are also available.

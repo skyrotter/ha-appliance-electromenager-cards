@@ -117,4 +117,8 @@ light: light.hood_light         # optional
 
 [← All cards](../../README.md#the-cards)
 
+## Verified connected range hoods
+
+See the [category model and telemetry guide](hood-category-consolidation.md).
+
 **Bosch**: [seven connected UK extractor frontal model choices](bosch-uk-hoods.md). Generic `view: front` is available alongside the previous angled illustration.

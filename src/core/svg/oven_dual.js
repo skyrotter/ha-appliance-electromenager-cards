@@ -39,4 +39,4 @@ const OVEN_DUAL = () => `
 <path d="M22 70L44 56h16L22 82z" fill="#fff" opacity=".08"/>
 <rect x="22" y="56" width="76" height="56" rx="4" fill="none" stroke="#5d656d" stroke-width="1.2"/>
 <rect x="14" y="118" width="92" height="8" rx="1.5" fill="#000" opacity=".12"/>`;
-SVG.oven = (c) => (c?.model===BOSCH_DOUBLE_MODEL ? OVEN_SINGLE(c) : c && Number(c.cavities) === 2 ? OVEN_DUAL() : OVEN_SINGLE(c));
+SVG.oven = (c) => (c && Number(c.cavities) === 2 ? OVEN_DUAL() : OVEN_SINGLE(c));
