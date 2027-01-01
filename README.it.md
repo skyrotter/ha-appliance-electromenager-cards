@@ -4,7 +4,7 @@
 
 <p align="center"><a href="https://github.com/sponsors/skyrotter">❤️ Sponsor su GitHub</a> · <a href="https://paypal.me/skyrotter">💙 Dona con PayPal.me</a><br><a href="https://buymeacoffee.com/skyrotter"><img src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20coffee&emoji=%E2%98%95&slug=skyrotter&button_colour=FFDD00&font_colour=000000&font_family=Poppins&outline_colour=000000&coffee_colour=ffffff" alt="Buy me a coffee"></a></p>
 
-[![HACS](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://hacs.xyz)
+[![Home Assistant Marketplace](https://img.shields.io/badge/Home_Assistant-Marketplace-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 
 **Versione italiana della documentazione.** Il progetto offre 144 card Lovelace per gli elettrodomestici e l'energia domestica, con illustrazioni animate, stato in tempo reale e visualizzazione di potenza, energia e costo. Le card seguono il tema chiaro/scuro di Home Assistant e parlano italiano, inglese, francese, tedesco, norvegese, svedese, olandese, rumeno, russo, serbo, spagnolo, ceco, danese, ungherese e polacco.
 
@@ -99,14 +99,16 @@ Le card funzionano sia con una semplice presa smart (sensore di potenza) sia con
 
 ## Installazione
 
-### HACS (consigliato)
+### Marketplace (consigliato)
 
-[![Apri il repository in HACS](https://my.home-assistant.io/badges/hacs_repository.svg?style=flat-square)](https://my.home-assistant.io/redirect/hacs_repository/?owner=skyrotter&repository=ha-appliance-electromenager-cards&category=dashboard)
+[![Open in Marketplace](https://img.shields.io/badge/Home_Assistant-Open_in_Marketplace-41BDF5?logo=homeassistant&logoColor=white)](https://my.home-assistant.io/redirect/hacs_repository/?owner=skyrotter&repository=ha-appliance-electromenager-cards&category=dashboard)
 
-1. Apri HACS → **Dashboard** e cerca **Animated Appliance & Energy Cards**.
-2. Clicca su **Scarica**, poi ricarica il browser (Ctrl+F5).
+1. Apri **Impostazioni** → **Marketplace** e cerca **Animated Appliance & Energy Cards**.
+2. Clicca su **Installa**, conferma, poi ricarica il browser (Ctrl+F5).
 
-Se la ricerca non la trova: HACS → ⋮ → **Repository personalizzati** → aggiungi `https://github.com/skyrotter/ha-appliance-electromenager-cards` con categoria **Dashboard**.
+Se la ricerca non la trova: **Aggiungi da link** (*Add from link*, in alto a destra) → inserisci `https://github.com/skyrotter/ha-appliance-electromenager-cards` → **Aggiungi**.
+
+Il Marketplace sostituisce HACS da Home Assistant 2026.11. Con una versione precedente, segui gli stessi passaggi in HACS (**Scarica** invece di **Installa**, ⋮ → **Repository personalizzati** invece di **Aggiungi da link**).
 
 ### Installazione manuale
 
