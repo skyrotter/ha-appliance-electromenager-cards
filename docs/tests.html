@@ -6783,6 +6783,57 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// Exact Somfy IO motor models: stationary front artwork + external HA cover-status cue, no service path.
+{
+ const M=[
+ ['somfy_dexxo_smart_800_io','garage-door','garage','smart','silver','Dexxo Smart 800 io','1216540'],
+ ['somfy_dexxo_smart_1000_io','garage-door','garage','smart','silver','Dexxo Smart 1000 io','1241570'],
+ ['somfy_dexxo_pro_800_io','garage-door','garage','pro','dark grey','Dexxo Pro 800 io'],
+ ['somfy_dexxo_pro_1000_io','garage-door','garage','pro','dark grey','Dexxo Pro 1000 io','1216325'],
+ ['somfy_dexxo_compact_600_io','garage-door','garage','compact','silver/white','Dexxo Compact 600 io'],
+ ['somfy_dexxo_compact_750_io','garage-door','garage','compact','silver/white','Dexxo Compact 750 io'],
+ ['somfy_elixo_500_3s_io','sliding-gate','gate','elixo3s','dark grey','Elixo 500 3S io','1216365'],
+ ['somfy_elixo_500_3s_m_io','sliding-gate','gate','elixo3s','dark grey','Elixo 500 3S M io','1241520'],
+ ['somfy_elixo_smart_io','sliding-gate','gate','elixosmart','silver','Elixo Smart io','1216601']];
+ const id='cover.somfy_test',bad='switch.somfy_test',raw=(k,s,a={})=>mk(id,s,{device_class:k,supported_features:15,...a});
+ const make=(kind,model,k,state,a={},cfg={})=>card(kind,{model,entity:id,...cfg},[raw(k,state,a),mk(bad,'on')],'en');
+ const tile=(c,k)=>c.sr.querySelector('.tile[data-k="'+k+'"]');
+ const st=(c)=>c.sr.querySelector('ha-card').className;
+ const svg=(c)=>c.sr.querySelector('svg.somfy-art');
+ const vis=(e)=>!e.classList.contains('hide')&&getComputedStyle(e).display!=='none';
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ for(const [model,kind,k,profile,finish,label,ref] of M){
+   for(const alias of [model,label,'Somfy '+label,...(ref?[ref]:[])]){
+    const c=make(kind,alias.toUpperCase(),k,'closed');ok('Somfy exact alias '+alias,svg(c)?.dataset.model===model);c.el.remove();
+   }
+   for(const compact of [false,true]){
+    const icons=new Set(),arts=new Set();
+    for(const state of ['closed','open','opening','closing','unknown','unavailable']){
+      const c=make(kind,model,k,state,{current_position:40},{compact,show_controls:true,entity_control:bad,entity_open:bad,entity_power:'sensor.false',extra_controls:[bad],tap_action:{action:'toggle'},hold_action:{action:'toggle'},auto_close:1});
+      if (compact) c.el.style.height='145px';
+      const a=svg(c),moving=['opening','closing'].includes(state),valid=['open','closed','opening','closing'].includes(state);
+      ok(model+' '+compact+' '+state+' exact front',a?.dataset.profile===profile&&a?.dataset.finish===finish&&st(c).includes(state)&&st(c).includes('compact')===compact);
+      ok(model+' '+compact+' '+state+' position validity',vis(tile(c,'position'))===valid&&(!valid||tile(c,'position').querySelector('.v').textContent==='40%'));
+      const cue=a.querySelector('.somfy-motion');ok(model+' '+compact+' '+state+' only reported motion',getComputedStyle(cue).display===(moving?'inline':'none')&&getComputedStyle(cue).animationName===(moving&&!reduced?'somfy-reported':'none'));
+      icons.add(a.querySelector('.somfy-symbol').getAttribute('d'));arts.add([...a.children].filter(e=>!e.classList.contains('somfy-status')).map(e=>e.outerHTML).join(''));
+      for(const act of ['open','close','stop','command','pedestrian'])c.el._action(act);
+      let more=0;c.el.addEventListener('hass-more-info',()=>more++);a.dispatchEvent(new MouseEvent('click',{bubbles:true}));
+      ok(model+' '+compact+' '+state+' read only',!vis(c.sr.getElementById('accctl'))&&[...c.sr.querySelectorAll('.ctl button')].every(b=>b.disabled)&&!c.h.calls.length&&more===1&&!vis(tile(c,'power')));
+      const rect=a.getBoundingClientRect(),scale=rect.width/260,cardRect=c.sr.querySelector('ha-card').getBoundingClientRect(),tilesRect=c.sr.querySelector('.tiles').getBoundingClientRect();ok(model+' '+compact+' '+state+' bounded',rect.width>0&&rect.height>0&&(!compact||(rect.top>=cardRect.top-1&&rect.bottom<=cardRect.bottom+1&&tilesRect.bottom<=cardRect.bottom+1))&&[...a.querySelectorAll('path,rect,circle,text')].filter(x=>!x.closest('defs')&&getComputedStyle(x).display!=='none').every(e=>{const b=e.getBoundingClientRect();return b.left>=rect.left-2*scale&&b.right<=rect.right+2*scale&&b.top>=rect.top-2*scale&&b.bottom<=rect.bottom+2*scale;}));
+      c.el.remove();
+    }
+    ok(model+' '+compact+' six states distinct external icons, stationary art',icons.size===6&&arts.size===1);
+    for(const [attributes,state,expected] of [[{},'open',false],[{current_position:0},'closed',true],[{current_position:100},'open',true],[{current_position:'40'},'open',false],[{current_position:-1},'open',false],[{current_position:50,assumed_state:true},'open',false],[{device_class:'window',current_position:50},'open',false]]){
+      const c=make(kind,model,k,state,attributes,{compact});ok(model+' '+compact+' exact position invalid '+JSON.stringify(attributes),vis(tile(c,'position'))===expected);c.el.remove();
+    }
+    const c=make(kind,model,k,'opening',{current_position:30},{compact,animations:false});ok(model+' explicit no animation',getComputedStyle(svg(c).querySelector('.somfy-motion')).animationName==='none');c.el.remove();
+   }
+   const c=make(kind,model,k,'open',{current_position:30});const next=hassOf([raw(k,'open',{current_position:40})],'en');next.entities={[id]:{platform:'template'}};c.el.hass=next;ok(model+' wrong registry neutral',st(c).includes('unknown')&&!vis(tile(c,'position')));c.el.remove();
+   const ed=document.createElement('appliance-'+kind+'-card-editor');ed.hass=hassOf([],'en');ed.setConfig({model});document.getElementById('g').appendChild(ed);const fields=ed.querySelector('ha-form').schema.flatMap(x=>x.schema||[x]);ok(model+' editor exact read only',fields.find(f=>f.name==='model').selector.select.options.some(o=>o.value===model)&&!fields.some(f=>['entity_open','entity_control','extra_controls','tap_action','auto_close'].includes(f.name)));ed.remove();
+ }
+ const g=card('garage-door',{entity:id,car_model:'puma'},[raw('garage','open',{current_position:40})],'en');ok('Somfy preserves generic Puma',!svg(g)&&g.sr.querySelector('.door')&&vis(g.sr.getElementById('accctl')));g.el.remove();
+}
+
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;
