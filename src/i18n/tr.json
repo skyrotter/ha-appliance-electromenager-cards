@@ -3,6 +3,9 @@
     "retry": "Yükleme başarısız. Tekrar dene"
   },
   "common": {
+    "wp_mode_cool": "Soğutma modu",
+    "wp_mode_heat": "Isıtma modu",
+    "wp_mode_fan": "Sadece fan modu",
     "rabbit_speed": "Bildirilen fan hızı",
     "rabbit_preset": "Bildirilen mod",
     "rabbit_quality": "Bildirilen hava kalitesi",
@@ -3589,7 +3592,10 @@
     "fan_low": "Düşük",
     "fan_medium": "Orta",
     "fan_high": "Yüksek",
-    "fan_auto": "Otomatik"
+    "fan_auto": "Otomatik",
+    "selected_mode": "Seçilen mod",
+    "reported_enabled": "Etkin olarak bildirildi",
+    "native_humidity": "Nem"
   },
   "camera": {
     "name_camera": "Kamera",

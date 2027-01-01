@@ -157,6 +157,10 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       this._c = { show_status: true, show_controls: true, show_temperature: true, show_target: true, show_fan: true, show_timer: true, show_power: true, show_energy: true, show_cost: true, temp_step: 1, ...c };
+      if (window.applianceMideaNative?.profile(this._c,false)) {
+        // The exact native profiles are intentionally read-only, even with old generic controls in YAML.
+        this._c.extra_controls = []; this._c.extra_tiles = [];
+      }
       this._built = false;
       if (this._hass) this._render();
     }
@@ -231,6 +235,11 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     }
 
     _render() {
+      if (window.applianceMideaNative?.profile(this._c, false)) {
+        if (!this._built) { window.applianceMideaNative.build(this, this._c, false); this._built = true; }
+        window.applianceMideaNative.render(this, this._c, this._hass, false);
+        return;
+      }
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card, s = this._st(c.entity), a = (s && s.attributes) || {};
       const mode = this._mode();
@@ -323,6 +332,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       this._form.schema = [
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
+        { name: 'model', selector: { select: { mode: 'dropdown', options: [{value:'',label:'Generic'}, ...window.applianceMideaNative.options(false)] } } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },

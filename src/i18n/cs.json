@@ -3,6 +3,9 @@
     "retry": "Načtení selhalo. Zkusit znovu"
   },
   "common": {
+    "wp_mode_cool": "Režim chlazení",
+    "wp_mode_heat": "Režim topení",
+    "wp_mode_fan": "Režim pouze ventilátoru",
     "rabbit_speed": "Hlášená rychlost ventilátoru",
     "rabbit_preset": "Hlášený režim",
     "rabbit_quality": "Hlášená kvalita vzduchu",
@@ -4279,7 +4282,10 @@
     "fan_low": "Nízká",
     "fan_medium": "Střední",
     "fan_high": "Vysoká",
-    "fan_auto": "Auto"
+    "fan_auto": "Auto",
+    "selected_mode": "Zvolený režim",
+    "reported_enabled": "Hlášeno zapnuto",
+    "native_humidity": "Vlhkost"
   },
   "camera": {
     "name_camera": "Kamera",

@@ -3,6 +3,9 @@
     "retry": "Falha ao carregar. Tentar novamente"
   },
   "common": {
+    "wp_mode_cool": "Modo arrefecimento",
+    "wp_mode_heat": "Modo aquecimento",
+    "wp_mode_fan": "Modo apenas ventilador",
     "rabbit_speed": "Velocidade da ventoinha comunicada",
     "rabbit_preset": "Modo comunicado",
     "rabbit_quality": "Qualidade do ar comunicada",
@@ -3561,7 +3564,10 @@
     "fan_low": "Baixo",
     "fan_medium": "Médio",
     "fan_high": "Alto",
-    "fan_auto": "Auto"
+    "fan_auto": "Auto",
+    "selected_mode": "Modo selecionado",
+    "reported_enabled": "Ativado conforme estado",
+    "native_humidity": "Humidade"
   },
   "camera": {
     "name_camera": "Câmara",

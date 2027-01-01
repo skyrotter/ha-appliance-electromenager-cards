@@ -3,6 +3,9 @@
     "retry": "A betöltés sikertelen. Újra"
   },
   "common": {
+    "wp_mode_cool": "Hűtési mód",
+    "wp_mode_heat": "Fűtési mód",
+    "wp_mode_fan": "Csak ventilátor mód",
     "rabbit_speed": "Jelentett ventilátorsebesség",
     "rabbit_preset": "Jelentett üzemmód",
     "rabbit_quality": "Jelentett levegőminőség",
@@ -4279,7 +4282,10 @@
     "fan_low": "Alacsony",
     "fan_medium": "Közepes",
     "fan_high": "Magas",
-    "fan_auto": "Auto"
+    "fan_auto": "Auto",
+    "selected_mode": "Kiválasztott mód",
+    "reported_enabled": "Jelentett bekapcsolt állapot",
+    "native_humidity": "Páratartalom"
   },
   "camera": {
     "name_camera": "Kamera",

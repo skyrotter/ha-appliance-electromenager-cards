@@ -3,6 +3,9 @@
     "retry": "Loading failed. Retry"
   },
   "common": {
+    "wp_mode_cool": "Cooling mode",
+    "wp_mode_heat": "Heating mode",
+    "wp_mode_fan": "Fan-only mode",
     "rabbit_speed": "Reported fan speed",
     "rabbit_preset": "Reported preset",
     "rabbit_quality": "Reported air quality",
@@ -3589,7 +3592,10 @@
     "fan_low": "Low",
     "fan_medium": "Medium",
     "fan_high": "High",
-    "fan_auto": "Auto"
+    "fan_auto": "Auto",
+    "selected_mode": "Selected mode",
+    "reported_enabled": "Reported enabled",
+    "native_humidity": "Humidity"
   },
   "camera": {
     "name_camera": "Camera",

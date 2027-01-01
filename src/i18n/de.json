@@ -3,6 +3,9 @@
     "retry": "Laden fehlgeschlagen. Erneut versuchen"
   },
   "common": {
+    "wp_mode_cool": "Kühlmodus",
+    "wp_mode_heat": "Heizmodus",
+    "wp_mode_fan": "Nur Lüfter",
     "rabbit_speed": "Gemeldete Lüfterstufe",
     "rabbit_preset": "Gemeldeter Modus",
     "rabbit_quality": "Gemeldete Luftqualität",
@@ -3442,7 +3445,10 @@
     "fan_low": "Niedrig",
     "fan_medium": "Mittel",
     "fan_high": "Hoch",
-    "fan_auto": "Auto"
+    "fan_auto": "Auto",
+    "selected_mode": "Gewählter Modus",
+    "reported_enabled": "Als eingeschaltet gemeldet",
+    "native_humidity": "Luftfeuchtigkeit"
   },
   "htpc": {
     "f_switch": "PC-Steckdose (Schalter)",

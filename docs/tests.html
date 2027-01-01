@@ -7616,6 +7616,51 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  }
 }
 
+
+// Midea Comfee native read-only climate: exact manual profiles, no inferred physical action or service controls
+{
+ const opts=[...window.applianceMideaNative.options(false).map(o=>({...o,dry:false})),...window.applianceMideaNative.options(true).map(o=>({...o,dry:true}))];
+ ok('Midea Comfee native exact model options',opts.length===14&&new Set(opts.map(x=>x.value)).size===14);
+ for(const opt of opts){const {value,dry}=opt,kind=dry?'dehumidifier':'portable-ac',id=dry?'humidifier.m':'climate.m',el=document.createElement('appliance-'+kind+'-card');
+  el.setConfig({model:value,entity:id,tank_full:'binary_sensor.m',show_controls:true,extra_controls:[{entity:'switch.x'}],tap_action:{action:'toggle'},animations:false});
+  document.getElementById('g').append(el);
+  const feed=(state,attrs,tank='off')=>{const h=hassOf([mk(id,state,attrs),mk('binary_sensor.m',tank),mk('switch.x','on')],'en');h.config.unit_system={temperature:'°C'};el.hass=h;return h;};
+  const attrs=dry?{current_humidity:58,humidity:45,action:'drying'}:{current_temperature:23,temperature:21,hvac_action:'off'};
+  const h=feed(dry?'on':'cool',attrs),sr=el.shadowRoot;
+  ok(value+' exact front and reported mode/enablement',!!sr.querySelector('.mn-front')&&sr.querySelector('.mn-badge').textContent===(dry?'Reported enabled':'Selected mode: cool')&&sr.querySelector('ha-card').classList.contains('active'));
+  ok(value+' read-only, actual measured and target only',!sr.querySelector('button')&&sr.querySelector('.current b').textContent===(dry?'58 %':'23 °C')&&sr.querySelector('.target b').textContent===(dry?'45 %':'21 °C')&&h.calls.length===0);
+  sr.querySelector('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));ok(value+' no default or explicit actuation',h.calls.length===0);
+  feed('off',attrs);ok(value+' off no motion',sr.querySelector('ha-card').classList.contains('off')&&getComputedStyle(sr.querySelector('.mn-ring')).animationName==='none');
+  feed('unavailable',attrs,'on');ok(value+' unavailable clears stale measurements and tank',sr.querySelector('.current').hidden&&sr.querySelector('.target').hidden&&sr.querySelector('.tank').hidden&&sr.querySelector('ha-card').classList.contains('unavailable'));
+  feed(dry?'on':'dry',dry?{current_humidity:102,humidity:'45'}:{current_temperature:'23',temperature:null},'on');ok(value+' invalid measurements suppressed, exact selected mode/tank',sr.querySelector('.current').hidden&&sr.querySelector('.target').hidden&&sr.querySelector('.mn-badge').textContent===(dry?'Full':'Selected mode: dry'));
+  if(!dry){feed('heat',{current_temperature:20,temperature:21,hvac_action:'heating'});ok(value+' only supported heat mode',sr.querySelector('ha-card').classList.contains(value==='midea_portasplit'?'active':'unavailable'));}
+  el.remove();
+ }
+}
+
+// Whirlpool native regional AC fronts and reported modes.
+{
+ const kind='ac-split',models=['spiw309a2wf','spiw312a2wf','spiw409a2wf'];
+ const make=(kind,model,state,attr={},door='off',extra={})=>card(kind,{model:'whirlpool_'+model,entity:'climate.w',switch:'switch.w',power:'sensor.w',...extra},[mk('climate.w',state,attr),mk('switch.w','on'),mk('sensor.w','1200')],'en');
+ const active='cool',inactive='off';
+ const draw=(o)=>o.sr.querySelector('.whirlpool-native'),arc=(o)=>getComputedStyle(o.sr.querySelector('.wp-arc'));
+  for(const model of models){
+   let o=make(kind,model,active,{current_temperature:22,temperature:19,current_humidity:48,fan_mode:'high',swing_mode:'horizontal'});
+   ok(`Whirlpool native ${model} exact front, reported activity/mode`,draw(o)?.dataset.model==='whirlpool_'+model&&arc(o).opacity==='1'&&!o.el._sw&&!o.el._unload&&!o.el._compute().phase&&!o.sr.querySelector('.drum,.water,.foam,.ac-air,.ac-waves,.shake,.heat'),o.wrap.className);
+   ok(`Whirlpool native ${model} mode not action`,has(o,'wp-mode-cool')&&has(o,'st-idle')&&!has(o,'active')&&o.txt().includes('Cooling mode')&&o.el._compute().tempVal===22&&o.el._compute().targetVal===19,o.txt());
+   o.el.remove();o=make(kind,model,inactive);
+   ok(`Whirlpool native ${model} idle neither animates nor uses watts`,arc(o).opacity==='0'&&!has(o,'active')&&!o.el._compute().remaining,o.wrap.className);
+   o.el.remove();o=make(kind,model,active,{},'off',{animations:false,view:'side',finish:'red'});
+   ok(`Whirlpool native ${model} compulsory front and static requested`,!!draw(o)&&arc(o).animationName==='none'&&arc(o).opacity==='1');
+   o.el.remove();o=make(kind,model,'unavailable');
+   ok(`Whirlpool native ${model} unavailable never infers from power/door/target`,has(o,'st-unavailable')&&arc(o).opacity==='0'&&o.el._compute().tempVal===null&&o.el._compute().targetVal===null&&!o.el._compute().remaining&&!has(o,'alert'),o.wrap.className);
+   o.el.remove();
+  }
+  const f=customElements.get('appliance-'+kind+'-card').getConfigForm(),flat=(a)=>a.flatMap(x=>x.schema?flat(x.schema):[x]),fs=flat(f.schema);
+  ok(`Whirlpool native ${kind} editor exact models`,fs.find(x=>x.name==='model').selector.select.options.filter(o=>o.value.startsWith('whirlpool_')).length===models.length);
+ let o=make('ac-split','spiw309a2wf','heat',{hvac_action:'heating'});ok('Whirlpool native selected heat not claimed compressor heating',has(o,'wp-mode-heat')&&!has(o,'active')&&o.txt().includes('Heating mode'));o.el.remove();
+ o=make('ac-split','spiw409a2wf','fan_only');ok('Whirlpool native selected fan mode only',has(o,'wp-mode-fan')&&!has(o,'active'));o.el.remove();
+}
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

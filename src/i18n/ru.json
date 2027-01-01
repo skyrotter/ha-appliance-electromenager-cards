@@ -3,6 +3,9 @@
     "retry": "Ошибка загрузки. Повторить"
   },
   "common": {
+    "wp_mode_cool": "Режим охлаждения",
+    "wp_mode_heat": "Режим нагрева",
+    "wp_mode_fan": "Режим вентилятора",
     "rabbit_speed": "Сообщённая скорость вентилятора",
     "rabbit_preset": "Сообщённый режим",
     "rabbit_quality": "Сообщённое качество воздуха",
@@ -3515,7 +3518,10 @@
     "fan_low": "Низкая",
     "fan_medium": "Средняя",
     "fan_high": "Высокая",
-    "fan_auto": "Авто"
+    "fan_auto": "Авто",
+    "selected_mode": "Выбранный режим",
+    "reported_enabled": "Сообщено о включении",
+    "native_humidity": "Влажность"
   },
   "camera": {
     "name_camera": "Камера",

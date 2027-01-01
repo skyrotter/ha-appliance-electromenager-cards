@@ -3,6 +3,9 @@
     "retry": "Ładowanie nie powiodło się. Spróbuj ponownie"
   },
   "common": {
+    "wp_mode_cool": "Tryb chłodzenia",
+    "wp_mode_heat": "Tryb ogrzewania",
+    "wp_mode_fan": "Tryb samego wentylatora",
     "rabbit_speed": "Zgłoszona prędkość wentylatora",
     "rabbit_preset": "Zgłoszony tryb",
     "rabbit_quality": "Zgłoszona jakość powietrza",
@@ -4279,7 +4282,10 @@
     "fan_low": "Niski",
     "fan_medium": "Średni",
     "fan_high": "Wysoki",
-    "fan_auto": "Auto"
+    "fan_auto": "Auto",
+    "selected_mode": "Wybrany tryb",
+    "reported_enabled": "Zgłoszono włączenie",
+    "native_humidity": "Wilgotność"
   },
   "camera": {
     "name_camera": "Kamera",

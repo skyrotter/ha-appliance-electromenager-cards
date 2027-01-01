@@ -3,6 +3,9 @@
     "retry": "Error de carga. Reintentar"
   },
   "common": {
+    "wp_mode_cool": "Modo refrigeración",
+    "wp_mode_heat": "Modo calefacción",
+    "wp_mode_fan": "Modo solo ventilador",
     "rabbit_speed": "Velocidad del ventilador informada",
     "rabbit_preset": "Modo informado",
     "rabbit_quality": "Calidad del aire informada",
@@ -3589,7 +3592,10 @@
     "fan_low": "Baja",
     "fan_medium": "Media",
     "fan_high": "Alta",
-    "fan_auto": "Auto"
+    "fan_auto": "Auto",
+    "selected_mode": "Modo seleccionado",
+    "reported_enabled": "Activado según estado",
+    "native_humidity": "Humedad"
   },
   "camera": {
     "name_camera": "Cámara",

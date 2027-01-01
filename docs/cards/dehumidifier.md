@@ -40,3 +40,7 @@ Every tile opens the more-info dialog of its entity.
 **LG**: `model: lg_…` draws the LG PuriCare dehumidifiers, with every state of LG ThinQ and SmartThinQ: see [LG air care and vacuums](lg-air-care.md).
 
 [← All cards](../../README.md#the-cards)
+
+### Midea Cube and Comfee exact front drawings
+
+The optional regional read-only model choices use an explicitly mapped humidifier state and reported measured/target humidity, with an optional dedicated tank-full binary sensor. Enablement is not treated as physical drying activity. See the [exact model ledger and animated preview](../midea-comfee-native.md). Generic and LG drawings remain unchanged.

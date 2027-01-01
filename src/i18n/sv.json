@@ -3,6 +3,9 @@
     "retry": "Det gick inte att ladda. Försök igen"
   },
   "common": {
+    "wp_mode_cool": "Kylläge",
+    "wp_mode_heat": "Värmeläge",
+    "wp_mode_fan": "Endast fläktläge",
     "rabbit_speed": "Rapporterad fläkthastighet",
     "rabbit_preset": "Rapporterat läge",
     "rabbit_quality": "Rapporterad luftkvalitet",
@@ -3589,7 +3592,10 @@
     "fan_low": "Låg",
     "fan_medium": "Medel",
     "fan_high": "Hög",
-    "fan_auto": "Auto"
+    "fan_auto": "Auto",
+    "selected_mode": "Valt läge",
+    "reported_enabled": "Rapporterat aktiverad",
+    "native_humidity": "Luftfuktighet"
   },
   "camera": {
     "name_camera": "Kamera",

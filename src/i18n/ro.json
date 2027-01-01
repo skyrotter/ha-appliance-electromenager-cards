@@ -3,6 +3,9 @@
     "retry": "Încărcarea a eșuat. Reîncearcă"
   },
   "common": {
+    "wp_mode_cool": "Mod răcire",
+    "wp_mode_heat": "Mod încălzire",
+    "wp_mode_fan": "Mod doar ventilator",
     "rabbit_speed": "Viteza ventilatorului raportată",
     "rabbit_preset": "Mod raportat",
     "rabbit_quality": "Calitatea aerului raportată",
@@ -4390,7 +4393,10 @@
     "fan_low": "Slab",
     "fan_medium": "Mediu",
     "fan_high": "Puternic",
-    "fan_auto": "Auto"
+    "fan_auto": "Auto",
+    "selected_mode": "Mod selectat",
+    "reported_enabled": "Raportat activat",
+    "native_humidity": "Umiditate"
   },
   "camera": {
     "name_camera": "Cameră",

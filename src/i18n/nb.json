@@ -3,6 +3,9 @@
     "retry": "Innlasting mislyktes. Prøv igjen"
   },
   "common": {
+    "wp_mode_cool": "Kjølemodus",
+    "wp_mode_heat": "Varmemodus",
+    "wp_mode_fan": "Bare viftemodus",
     "rabbit_speed": "Rapportert viftehastighet",
     "rabbit_preset": "Rapportert modus",
     "rabbit_quality": "Rapportert luftkvalitet",
@@ -4390,7 +4393,10 @@
     "fan_low": "Lav",
     "fan_medium": "Middels",
     "fan_high": "Høy",
-    "fan_auto": "Auto"
+    "fan_auto": "Auto",
+    "selected_mode": "Valgt modus",
+    "reported_enabled": "Rapportert aktivert",
+    "native_humidity": "Luftfuktighet"
   },
   "camera": {
     "name_camera": "Kamera",

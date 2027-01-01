@@ -3,6 +3,9 @@
     "retry": "Помилка завантаження. Повторити"
   },
   "common": {
+    "wp_mode_cool": "Режим охолодження",
+    "wp_mode_heat": "Режим нагрівання",
+    "wp_mode_fan": "Режим вентилятора",
     "rabbit_speed": "Повідомлена швидкість вентилятора",
     "rabbit_preset": "Повідомлений режим",
     "rabbit_quality": "Повідомлена якість повітря",
@@ -3515,7 +3518,10 @@
     "fan_low": "Низька",
     "fan_medium": "Середня",
     "fan_high": "Висока",
-    "fan_auto": "Авто"
+    "fan_auto": "Авто",
+    "selected_mode": "Вибраний режим",
+    "reported_enabled": "Повідомлено про увімкнення",
+    "native_humidity": "Вологість"
   },
   "camera": {
     "name_camera": "Камера",

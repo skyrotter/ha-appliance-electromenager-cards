@@ -3,6 +3,9 @@
     "retry": "Учитавање није успело. Покушај поново"
   },
   "common": {
+    "wp_mode_cool": "Режим хлађења",
+    "wp_mode_heat": "Режим грејања",
+    "wp_mode_fan": "Режим само вентилатора",
     "rabbit_speed": "Пријављена брзина вентилатора",
     "rabbit_preset": "Пријављени режим",
     "rabbit_quality": "Пријављени квалитет ваздуха",
@@ -3589,7 +3592,10 @@
     "fan_low": "Ниско",
     "fan_medium": "Средње",
     "fan_high": "Високо",
-    "fan_auto": "Аутоматски"
+    "fan_auto": "Аутоматски",
+    "selected_mode": "Изабрани режим",
+    "reported_enabled": "Пријављено укључено",
+    "native_humidity": "Влажност"
   },
   "camera": {
     "name_camera": "Камера",

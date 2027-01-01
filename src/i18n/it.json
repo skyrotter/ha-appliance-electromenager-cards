@@ -3,6 +3,9 @@
     "retry": "Caricamento non riuscito. Riprova"
   },
   "common": {
+    "wp_mode_cool": "Modalità raffreddamento",
+    "wp_mode_heat": "Modalità riscaldamento",
+    "wp_mode_fan": "Modalità solo ventilatore",
     "rabbit_speed": "Velocità ventola riportata",
     "rabbit_preset": "Modalità riportata",
     "rabbit_quality": "Qualità dell’aria riportata",
@@ -4444,7 +4447,10 @@
     "fan_low": "Bassa",
     "fan_medium": "Media",
     "fan_high": "Alta",
-    "fan_auto": "Auto"
+    "fan_auto": "Auto",
+    "selected_mode": "Modalità selezionata",
+    "reported_enabled": "Attivo secondo lo stato",
+    "native_humidity": "Umidità"
   },
   "camera": {
     "name_camera": "Telecamera",

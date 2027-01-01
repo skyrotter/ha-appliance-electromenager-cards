@@ -3,6 +3,9 @@
     "retry": "Indlæsning mislykkedes. Prøv igen"
   },
   "common": {
+    "wp_mode_cool": "Køletilstand",
+    "wp_mode_heat": "Varmetilstand",
+    "wp_mode_fan": "Kun ventilatortilstand",
     "rabbit_speed": "Rapporteret ventilatorhastighed",
     "rabbit_preset": "Rapporteret forvalg",
     "rabbit_quality": "Rapporteret luftkvalitet",
@@ -4279,7 +4282,10 @@
     "fan_low": "Lav",
     "fan_medium": "Middel",
     "fan_high": "Høj",
-    "fan_auto": "Auto"
+    "fan_auto": "Auto",
+    "selected_mode": "Valgt tilstand",
+    "reported_enabled": "Rapporteret aktiveret",
+    "native_humidity": "Luftfugtighed"
   },
   "camera": {
     "name_camera": "Kamera",

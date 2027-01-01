@@ -371,3 +371,17 @@ svg { width: 100%; height: 100%; display: block; overflow: visible; }
 :host([progress-top][illus-pos]) .wrap:not(.layout-split) .stats .tile:nth-child(2) { grid-row: 4; }
 
 :host([offscreen]) *, :host([offscreen]) svg * { animation-play-state: paused !important; }
+
+/* Whirlpool external HA telemetry cue only: no physical heater, fan, air
+ * stream, drum or appliance display simulation. HVAC mode is not HVAC action. */
+.whirlpool-native .wp-arc { opacity:0; transform-box:fill-box; transform-origin:center; }
+.whirlpool-native .wp-point { transition:fill .18s ease; }
+.wp-mode-fan .whirlpool-native .wp-point { fill:#67d7c7; }
+.wp-mode-heat .whirlpool-native .wp-point { fill:#f2a357; }
+.wp-mode-cool .whirlpool-native .wp-point { fill:#83caff; }
+.wp-mode-heat .whirlpool-native .wp-arc,.wp-mode-cool .whirlpool-native .wp-arc,.wp-mode-fan .whirlpool-native .wp-arc { opacity:1;animation:wp-activity 2.1s linear infinite; }
+.wp-mode-cool .whirlpool-native .wp-arc { stroke:#83caff; }
+.wp-mode-heat .whirlpool-native .wp-arc { stroke:#f2a357; }
+@keyframes wp-activity { from {transform:rotate(-90deg)} to {transform:rotate(270deg)} }
+.no-anim .whirlpool-native .wp-arc { animation:none; }
+@media(prefers-reduced-motion:reduce){.whirlpool-native .wp-point{transition:none}.whirlpool-native .wp-arc{animation:none!important}}
