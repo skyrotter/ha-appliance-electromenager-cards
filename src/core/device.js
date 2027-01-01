@@ -172,7 +172,8 @@ const deviceFill = (rules, cfg, hass) => {
   return { cfg: out, reg, dev: hass.devices, miss: all.concat(kids).map((e) => e.entity_id).filter((i) => !S[i]) };
 };
 const deviceRules = (kind,c) => {
-  if(kind==="printer_3d"&&p3VerifiedModel(c)) return {
+  if(kind==="printer_3d" && p3MoonModel(c?.model)) return dvIds(c).length===1?p3MoonRules:{};
+  if(kind==="printer_3d"&&p3VerifiedModel(c)) return dvIds(c).length>1?{}:{
     entity:"sensor:current_print_state|print_state|print_status|printer_status|job_state;anycubic.sensor:status;anycubic_cloud.sensor:status",
     progress:"sensor:print_progress|job_progress|progress",
     temperature:"sensor:nozzle_temperature|nozzle_temp|extruder_temperature|curr_nozzle_temp!target|max|min|setpoint|desired",

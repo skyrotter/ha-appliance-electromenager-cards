@@ -2,7 +2,7 @@
 
 <p align="center"><a href="https://github.com/sponsors/skyrotter">❤️ Sponsor sur GitHub</a> · <a href="https://paypal.me/skyrotter">💙 Don via PayPal.me</a><br><a href="https://buymeacoffee.com/skyrotter"><img src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20coffee&emoji=%E2%98%95&slug=skyrotter&button_colour=FFDD00&font_colour=000000&font_family=Poppins&outline_colour=000000&coffee_colour=ffffff" alt="Buy me a coffee"></a></p>
 
-[![HACS](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://hacs.xyz)
+[![Home Assistant Marketplace](https://img.shields.io/badge/Home_Assistant-Marketplace-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 [![Validate](https://github.com/skyrotter/ha-appliance-electromenager-cards/actions/workflows/validate.yml/badge.svg)](https://github.com/skyrotter/ha-appliance-electromenager-cards/actions/workflows/validate.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/LICENSE)
 
@@ -50,12 +50,14 @@ Rendus réels des cartes, regroupés par thème (données simulées).
 
 ## Installation
 
-**HACS (recommandé)**
+**Marketplace (recommandé)**
 
-1. Ouvre HACS → **Dashboard** (Frontend) et cherche **Appliance Cards**.
-2. Clique sur **Télécharger**, puis recharge le navigateur (Ctrl+F5).
+1. Ouvre **Paramètres** → **Marketplace** et cherche **Appliance Cards**.
+2. Clique sur **Installer**, confirme, puis recharge le navigateur (Ctrl+F5).
 
-Si la recherche ne la trouve pas encore : HACS → ⋮ → *Dépôts personnalisés* → ajoute `https://github.com/skyrotter/ha-appliance-electromenager-cards` avec la catégorie **Dashboard**.
+Si la recherche ne la trouve pas encore : **Ajouter depuis un lien** (*Add from link*, en haut à droite) → colle `https://github.com/skyrotter/ha-appliance-electromenager-cards` → **Ajouter**.
+
+Le Marketplace remplace HACS depuis Home Assistant 2026.11. Sur une version plus ancienne, suis les mêmes étapes dans HACS (**Télécharger** au lieu de **Installer**, ⋮ → *Dépôts personnalisés* au lieu de **Ajouter depuis un lien**).
 
 **Manuelle**
 

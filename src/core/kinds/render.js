@@ -16,7 +16,7 @@ ApplianceCardBase.prototype._render = function (m) {
   const drumEmpty = (kind === "washer" || lgPic) && !unload && (["off", "idle", "standby", "unavailable"].includes(m.status) || /wm-frost/.test(m.wmCls)) && !/^paus/i.test(m.main ? m.main.state : "") && !WD_STOPPED.includes(String(m.main ? m.main.state : "").toLowerCase());
   $("wrap").className = [
     "wrap", c.layout === "split" ? "layout-split" : "", `k-${kind}`, `st-${m.status}`, m.status === "self_test" ? "st-heating" : "", unknown ? "is-unknown" : "", `accent-${m.accent || this._def.accent}`,
-    active ? "active" : "", kind === "generic" && c.dim_when_off === false ? "no-dim" : "", m.dual ? "dual" : "", m.bk ? "has-bk" : "", m.active2 ? "active2" : "", m.phase ? `ph-${m.phase}` : "",
+    active ? "active" : "", kind === "generic" && c.dim_when_off === false ? "no-dim" : "", m.dual ? "dual" : "", m.bk ? "has-bk" : "", m.active2 ? "active2" : "", m.halted ? "halted" : m.phase ? `ph-${m.phase}` : "",
     m.alerts.length ? "alert" : "", isOn(m.door) || m.doorErr ? "door-open" : "", m.wmCls || "", drumEmpty ? "drum-empty" : "", m.leak ? "leak" : "", isOn(m.fdoor) ? "fz-open" : "",
     m.alerts.includes("too_warm") ? "warm" : "", m.alerts.includes("humid") ? "humid" : "", kind === "smart_plug" ? this._indClasses() : "", c.animations === false ? "no-anim" : c.animations === true ? "force-anim" : "", m.lights ? "lights-on" : "", kind === "ceiling_fan" && c.show_light === false ? "no-light" : "", m.solarHeat ? "solar-heat" : "", hideWouldApply ? "would-hide" : "", m.acMode ? `mode-${m.acMode}` : "", m.osc ? "osc" : "", m.xbMedia ? `xb-${m.xbMedia}` : "", m.vxDir ? `vx-${m.vxDir}` : kind === "vmc" ? "vx-extract" : "", m.vxSpeed ? `vx-s${m.vxSpeed}` : "", kind === "printer_3d" ? p3Classes(m) : "",
   ].filter(Boolean).join(" ");
@@ -272,7 +272,8 @@ ApplianceCardBase.prototype._render = function (m) {
     $("wrap").classList.toggle("pot-boil", m.zones[0] >= 7);
     $("wrap").classList.toggle("pan-on", m.zones[3] > 0);
   }
-  if (kind === "printer_3d" && m.p3v) {
+  if (kind === "printer_3d" && p3MoonModel(c.model)) p3MoonRender(sr,m);
+  else if (kind === "printer_3d" && m.p3v) {
     const g=sr.querySelector(".p3v-job");
     if(g){g.setAttribute("data-job",m.status);g.querySelector(".p3v-fill").setAttribute("width",m.progress===null?0:m.progress*.85);g.querySelector(".p3v-track").style.opacity=m.progress===null?"0":"1";}
   } else if (kind === "printer_3d") {
@@ -357,7 +358,7 @@ ApplianceCardBase.prototype._render = function (m) {
   if (lg) this._lgDraw(m, sr, $("wrap"));
 
   // name + status
-  const name = c.name || tr(hass, kind === "monitor" && mnCount(c) > 1 ? "monitors" : kind === "desktop_pc" && pcStyle(c) === "tower" ? "pc_tower" : kind === "switch2" && isSwitch1(c) ? (isSwitchOled(c) ? "switch_oled" : "switch1") : kind === "ps5" && isPs4(c) ? "ps4" : kind === "xbox_one" && xsModel(c) ? (isSeriesX(c) ? "xbox_series_x" : "xbox_series_s") : kind);
+  const name = c.name || (kind==="printer_3d" && (p3MoonModel(c.model)?.name || p3VerifiedModel(c)?.label)) || tr(hass, kind === "monitor" && mnCount(c) > 1 ? "monitors" : kind === "desktop_pc" && pcStyle(c) === "tower" ? "pc_tower" : kind === "switch2" && isSwitch1(c) ? (isSwitchOled(c) ? "switch_oled" : "switch1") : kind === "ps5" && isPs4(c) ? "ps4" : kind === "xbox_one" && xsModel(c) ? (isSeriesX(c) ? "xbox_series_x" : "xbox_series_s") : kind);
   let statusTxt = m.phase ? tr(hass, `ph_${m.phase}`) : tr(hass, m.status);
   if (kind === "monitor" && m.status === "screen_on") statusTxt = tr(hass, mnCount(c) > 1 ? "monitors_on" : "monitor_on");
   if (m.main && ["sensor", "input_select", "select"].includes(domainOf(c.entity)) &&
@@ -397,7 +398,7 @@ ApplianceCardBase.prototype._render = function (m) {
   if (spOn && m.app) statusTxt += ` · ${m.app}`;
   if (m.stageEnt) statusTxt += ` · ${stateText(hass, m.stageEnt).replace(/_/g, " ")}`; // imprimante 3D : étape en cours
   if (m.solarHeat && active) statusTxt += ` · ${tr(hass, "solar_surplus")}`;
-  const prog = m.program && active && !BAD.includes(String(m.program.state).toLowerCase()) ? stateText(hass, m.program) : "";
+  const prog = m.program && active && !BAD.includes(String(m.program.state).toLowerCase()) && !(CYCLE_KINDS.includes(kind) && /^off$/i.test(m.program.state)) ? stateText(hass, m.program) : "";
   let sub = "";
   if (active && m.remaining != null && m.remaining > 0) {
     sub = `${tr(hass, m.estimated ? "ends_at_est" : "ends_at")} ${fmtClock(hass, new Date(Date.now() + m.remaining * 60000))}`;

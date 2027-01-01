@@ -312,3 +312,59 @@
 @keyframes p3v-job-pulse { 0%,100% { opacity: 1; } 50% { opacity: .4; } }
 .no-anim .p3v-dot { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .p3v-dot { animation: none !important; } }
+
+/* QIDI Moonraker read-only fronts: physical shell is always static. Display cue represents only the reported print state. */
+.qd-front .qd-progress { --qd-progress: 0; transform-box: fill-box; transform-origin: left center; transform: scaleX(var(--qd-progress)); transition: transform .45s ease-out, fill .25s linear; }
+.qd-front.qd-no-progress .qd-progress { opacity: 0; }
+.k-printer_3d.st-printing .qd-telemetry > rect:first-child { stroke: #56c6df; animation: qd-report-pulse 2.4s ease-in-out infinite; }
+@keyframes qd-report-pulse { 0%,100% { stroke-opacity:.55; } 50% { stroke-opacity:1; } }
+.k-printer_3d.st-printing .qd-progress { fill:#49cdea; }.k-printer_3d.st-paused .qd-progress { fill:#edb34f; }.k-printer_3d.st-stopped .qd-progress { fill:#a0a9b2; }.k-printer_3d.st-finished .qd-progress { fill:#54d697; }.k-printer_3d.st-failed .qd-progress { fill:#fa716d; }
+.k-printer_3d.st-paused .qd-lcd { fill:#edb34f; }.k-printer_3d.st-failed .qd-lcd { fill:#fa716d; }.k-printer_3d.st-finished .qd-lcd { fill:#54d697; }
+.k-printer_3d:is(.st-unknown,.st-unavailable) .qd-telemetry > rect:first-child { stroke-dasharray: 1 1; stroke:#9a9fa4; }.k-printer_3d:is(.st-unknown,.st-unavailable) .qd-lcd { fill:#98a2af; }
+.no-anim .qd-front, .no-anim .qd-front * { animation:none!important; transition:none!important; }
+@media (prefers-reduced-motion:reduce) { .qd-front,.qd-front * { animation:none!important; transition:none!important; } }
+
+.wrap.k-printer_3d:has(.qd-front) .illus { width:min(calc(148px * var(--illus-scale,1)),calc(100% - 8px)); aspect-ratio:120 / 140; }
+@container (max-width: 200px) {
+  :host(:not([title-layout="stacked"])) .wrap.k-printer_3d:has(.qd-front):not(.layout-split) .info { flex-direction:column; align-items:stretch; text-align:left; }
+  :host(:not([title-layout="stacked"])) .wrap.k-printer_3d:has(.qd-front):not(.layout-split) .info .name,
+  :host(:not([title-layout="stacked"])) .wrap.k-printer_3d:has(.qd-front):not(.layout-split) .info .status { flex:none; width:100%; max-width:100%; }
+  .wrap.k-printer_3d:has(.qd-front) .info .status { justify-content:flex-start; }
+  .wrap.k-printer_3d:has(.qd-front) .info .status span:last-child { white-space:normal; overflow:visible; overflow-wrap:anywhere; text-overflow:clip; }
+  .wrap.k-printer_3d:has(.qd-front) .stats { grid-template-columns:minmax(0,1fr); }
+}
+
+/* Sovol/Voron Moonraker read-only fronts: physical shell is always static. Display cue represents only the reported print state. */
+.svv-front .svv-progress { --svv-progress: 0; transform-box: fill-box; transform-origin: left center; transform: scaleX(var(--svv-progress)); transition: transform .45s ease-out, fill .25s linear; }
+.svv-front.svv-no-progress .svv-progress { opacity: 0; }
+.k-printer_3d.st-printing .svv-telemetry > rect:first-child { stroke: #56c6df; animation: svv-report-pulse 2.4s ease-in-out infinite; }
+@keyframes svv-report-pulse { 0%,100% { stroke-opacity:.55; } 50% { stroke-opacity:1; } }
+.k-printer_3d.st-printing .svv-progress { fill:#49cdea; }.k-printer_3d.st-paused .svv-progress { fill:#edb34f; }.k-printer_3d.st-stopped .svv-progress { fill:#a0a9b2; }.k-printer_3d.st-finished .svv-progress { fill:#54d697; }.k-printer_3d.st-failed .svv-progress { fill:#fa716d; }
+.k-printer_3d.st-paused .svv-lcd { fill:#edb34f; }.k-printer_3d.st-failed .svv-lcd { fill:#fa716d; }.k-printer_3d.st-finished .svv-lcd { fill:#54d697; }
+.k-printer_3d:is(.st-unknown,.st-unavailable) .svv-telemetry > rect:first-child { stroke-dasharray: 1 1; stroke:#9a9fa4; }.k-printer_3d:is(.st-unknown,.st-unavailable) .svv-lcd { fill:#98a2af; }
+.no-anim .svv-front, .no-anim .svv-front * { animation:none!important; transition:none!important; }
+@media (prefers-reduced-motion:reduce) { .svv-front,.svv-front * { animation:none!important; transition:none!important; } }
+
+.wrap.k-printer_3d:has(.svv-front) .illus { width:min(calc(148px * var(--illus-scale,1)),calc(100% - 8px)); aspect-ratio:120 / 140; }
+@container (max-width: 200px) {
+  :host(:not([title-layout="stacked"])) .wrap.k-printer_3d:has(.svv-front):not(.layout-split) .info { flex-direction:column; align-items:stretch; text-align:left; }
+  :host(:not([title-layout="stacked"])) .wrap.k-printer_3d:has(.svv-front):not(.layout-split) .info .name,
+  :host(:not([title-layout="stacked"])) .wrap.k-printer_3d:has(.svv-front):not(.layout-split) .info .status { flex:none; width:100%; max-width:100%; }
+  .wrap.k-printer_3d:has(.svv-front) .info .status { justify-content:flex-start; }
+  .wrap.k-printer_3d:has(.svv-front) .info .status span:last-child { white-space:normal; overflow:visible; overflow-wrap:anywhere; text-overflow:clip; }
+  .wrap.k-printer_3d:has(.svv-front) .stats { grid-template-columns:minmax(0,1fr); }
+}
+
+/* Long configuration names and translated print states retain room on normal cards. */
+.wrap.k-printer_3d:has(.svv-front) .info .name { white-space:normal; overflow-wrap:anywhere; overflow:visible; text-overflow:clip; line-height:1.2; height:auto; }
+
+/* A consistent native front-view presentation, without resizing legacy scenes.
+   The physical geometry in each exact OEM artwork remains unchanged. */
+.wrap.k-printer_3d:has(.p3v-job) .illus { width:min(calc(148px * var(--illus-scale,1)),calc(100% - 8px)); aspect-ratio:120 / 140; }
+@container (max-width:200px) {
+  :host(:not([title-layout="stacked"])) .wrap.k-printer_3d:has(.p3v-job):not(.layout-split) .info { flex-direction:column; align-items:stretch; text-align:left; }
+  :host(:not([title-layout="stacked"])) .wrap.k-printer_3d:has(.p3v-job):not(.layout-split) .info .name,
+  :host(:not([title-layout="stacked"])) .wrap.k-printer_3d:has(.p3v-job):not(.layout-split) .info .status { flex:none; width:100%; max-width:100%; }
+  .wrap.k-printer_3d:has(.p3v-job) .info .status { justify-content:flex-start; }
+  .wrap.k-printer_3d:has(.p3v-job) .info .status span:last-child { white-space:normal; overflow:visible; overflow-wrap:anywhere; text-overflow:clip; }
+}

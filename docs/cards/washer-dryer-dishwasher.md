@@ -149,7 +149,9 @@ energy: sensor.dryer_plug_energy_today
 
 ### Door sensor
 
-With `door`, the red *Door open* warning is shown and the drawing follows the sensor, even when the appliance is idle or off: the porthole of the washer, the dryer and the washer-dryer swings open, and the door of the dishwasher folds down. It works with `view: front` and `view: side` (the washer-dryer only has a front view).
+With `door`, the red *Door open* warning is shown and the drawing follows the sensor, even when the appliance is idle or off: the porthole of the washer, the dryer and the washer-dryer swings open, and the door of the dishwasher folds down. It works with `view: front` and `view: side` (the washer-dryer only has a front view). While the door is open nothing moves in the drawing, even if the state says that a cycle is running (`anti_wrinkle` of WashData for example).
+
+`show_door_alert: false` hides the red warning and keeps the open door in the drawing (default: `true`).
 
 ![Doors opening and closing](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/1085-door-open.gif)
 
@@ -315,7 +317,11 @@ With [WashData](https://github.com/3dg1luk43/ha_washdata), use its state sensor 
 |---|---|
 | `clean` (cycle over, door not opened yet) | finished, no animation |
 | `finished` | finished, no animation |
-| `interrupted`, `force_stopped`, `delay_wait`, `user_paused` | at rest, no animation |
+| `paused`, `user_paused` | paused, `PAUSE` on the display, drum stopped |
+| `ending` (power has dropped, cycle about to end) | the word of WashData, `END` on the display, nothing moves |
+| `interrupted`, `force_stopped`, `delay_wait` | at rest, no animation |
+
+![Paused, ending, door open](https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/1153-wash-pause-door.gif)
 
 The reminder to unload (`unload_entity`) stays visible as long as its entity is on.
 

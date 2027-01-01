@@ -519,3 +519,11 @@ The card keeps its height in every state: the progress line, the end time and th
 States on the same line mean the same thing for the printer. The display of the CFS follows the state too: green while the printer works, red on an error.
 
 [← All cards](../../README.md#the-cards)
+
+
+## Verified native read-only front collections
+
+- [Anycubic Kobra and Elegoo Neptune Max exact front models](anycubic-neptune-verified-fronts.md)
+- [QIDI Moonraker models](qidi-moonraker-models.md)
+- [Sovol and Voron Moonraker models](sovol-voron-moonraker-models.md)
+- [Consolidated printer category scope and demo](printer-3d-native-category-scope.md)
