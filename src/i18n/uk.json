@@ -757,6 +757,18 @@
     "prod": "експорт"
   },
   "battery": {
+    "se_scope_layout": "Перевірте модулі (1–3 на башту, усього до 5)",
+    "unknown": "Невідомо",
+    "offline": "Не в мережі",
+    "se_off": "Вимк.",
+    "se_standby": "Режим очікування",
+    "se_init": "Ініціалізація",
+    "se_fault": "Помилка",
+    "se_preserve_charge": "Збереження заряду",
+    "se_power_saving": "Енергозбереження",
+    "se_scope_unit": "Окрема батарея",
+    "se_scope_stack": "Стек батарей",
+    "se_scope_required": "Виберіть відповідну область вимірювання",
     "name": "Сонячний акумулятор",
     "calibration": "Наступне калібрування",
     "soc": "Заряд",
@@ -1141,6 +1153,14 @@
     "water_hot": "Вода надто гаряча"
   },
   "editor": {
+    "battery_model_solaredge_home_battery_400v": "SolarEdge Home Battery 400V (BAT-10K1P / Energy Bank)",
+    "battery_model_solaredge_home_battery_48v": "SolarEdge Home Battery 48V (BAT-05K48)",
+    "solaredge_scope": "Область вимірювання",
+    "solaredge_modules": "Фізичні модулі (1)",
+    "solaredge_second_tower_modules": "Фізичні модулі (2)",
+    "solaredge_scope_unit": "Окрема батарея",
+    "solaredge_scope_stack": "Стек батарей",
+    "entity_battery_status": "Датчик стану",
     "show_tiles": "Показувати плитки",
     "unload_entity": "Перемикач «розвантажити» (вмикається наприкінці циклу)",
     "unload_label": "Текст значка «розвантажити» (типово: Розвісити білизну…)",

@@ -757,6 +757,18 @@
     "prod": "eksport"
   },
   "battery": {
+    "se_scope_layout": "Sprawdź moduły (1–3 na wieżę, maks. 5 łącznie)",
+    "unknown": "Nieznany",
+    "offline": "Offline",
+    "se_off": "Wył.",
+    "se_standby": "Czuwanie",
+    "se_init": "Inicjowanie",
+    "se_fault": "Błąd",
+    "se_preserve_charge": "Zachowanie naładowania",
+    "se_power_saving": "Oszczędzanie energii",
+    "se_scope_unit": "Pojedyncza bateria",
+    "se_scope_stack": "Stos baterii",
+    "se_scope_required": "Wybierz odpowiedni zakres pomiaru",
     "name": "Bateria słoneczna",
     "calibration": "Następna kalibracja",
     "soc": "Ładowanie",
@@ -1141,6 +1153,14 @@
     "water_hot": "Woda za gorąca"
   },
   "editor": {
+    "battery_model_solaredge_home_battery_400v": "SolarEdge Home Battery 400V (BAT-10K1P / Energy Bank)",
+    "battery_model_solaredge_home_battery_48v": "SolarEdge Home Battery 48V (BAT-05K48)",
+    "solaredge_scope": "Zakres pomiaru",
+    "solaredge_modules": "Moduły fizyczne (1)",
+    "solaredge_second_tower_modules": "Moduły fizyczne (2)",
+    "solaredge_scope_unit": "Pojedyncza bateria",
+    "solaredge_scope_stack": "Stos baterii",
+    "entity_battery_status": "Czujnik statusu",
     "show_tiles": "Pokaż kafelki",
     "unload_entity": "Przełącznik „do opróżnienia” (włączany na koniec cyklu)",
     "unload_label": "Tekst plakietki „do opróżnienia” (domyślnie: Pranie do rozwieszenia…)",

@@ -757,6 +757,18 @@
     "prod": "injeção"
   },
   "battery": {
+    "se_scope_layout": "Verifique os módulos (1–3 por torre, até 5 no total)",
+    "unknown": "Desconhecido",
+    "offline": "Offline",
+    "se_off": "Desligado",
+    "se_standby": "Em espera",
+    "se_init": "Inicializando",
+    "se_fault": "Erro",
+    "se_preserve_charge": "Preservando a carga",
+    "se_power_saving": "Economia de energia",
+    "se_scope_unit": "Bateria individual",
+    "se_scope_stack": "Pilha de baterias",
+    "se_scope_required": "Selecione o escopo de medição correspondente",
     "name": "Bateria solar",
     "calibration": "Próxima calibração",
     "soc": "Carga",
@@ -1141,6 +1153,14 @@
     "water_hot": "Água muito quente"
   },
   "editor": {
+    "battery_model_solaredge_home_battery_400v": "SolarEdge Home Battery 400V (BAT-10K1P / Energy Bank)",
+    "battery_model_solaredge_home_battery_48v": "SolarEdge Home Battery 48V (BAT-05K48)",
+    "solaredge_scope": "Escopo de medição",
+    "solaredge_modules": "Módulos físicos (1)",
+    "solaredge_second_tower_modules": "Módulos físicos (2)",
+    "solaredge_scope_unit": "Bateria individual",
+    "solaredge_scope_stack": "Pilha de baterias",
+    "entity_battery_status": "Sensor de estado",
     "show_tiles": "Mostrar os blocos",
     "unload_entity": "Interruptor \"para esvaziar\" (ligado no fim do ciclo)",
     "unload_label": "Texto do selo \"para esvaziar\" (padrão: Roupa para estender…)",

@@ -757,6 +757,18 @@
     "prod": "Einsp."
   },
   "battery": {
+    "se_scope_layout": "Modulanzahl prüfen (1–3 je Turm, insgesamt max. 5)",
+    "unknown": "Unbekannt",
+    "offline": "Offline",
+    "se_off": "Aus",
+    "se_standby": "Standby",
+    "se_init": "Initialisierung",
+    "se_fault": "Fehler",
+    "se_preserve_charge": "Ladungserhalt",
+    "se_power_saving": "Energiesparen",
+    "se_scope_unit": "Einzelbatterie",
+    "se_scope_stack": "Batteriestapel",
+    "se_scope_required": "Passenden Messbereich auswählen",
     "name": "Solarbatterie",
     "calibration": "Nächste Kalibrierung",
     "soc": "Ladestand",
@@ -1141,6 +1153,14 @@
     "wall_hot": "Wand zu heiß"
   },
   "editor": {
+    "battery_model_solaredge_home_battery_400v": "SolarEdge Home Battery 400V (BAT-10K1P / Energy Bank)",
+    "battery_model_solaredge_home_battery_48v": "SolarEdge Home Battery 48V (BAT-05K48)",
+    "solaredge_scope": "Messbereich",
+    "solaredge_modules": "Physische Module (1)",
+    "solaredge_second_tower_modules": "Physische Module (2)",
+    "solaredge_scope_unit": "Einzelbatterie",
+    "solaredge_scope_stack": "Batteriestapel",
+    "entity_battery_status": "Statussensor",
     "show_tiles": "Kacheln anzeigen",
     "unload_entity": "Schalter „Ausräumen“ (am Zyklusende eingeschaltet)",
     "unload_label": "Text des Badges „Ausräumen“ (Standard: Wäsche aufhängen…)",

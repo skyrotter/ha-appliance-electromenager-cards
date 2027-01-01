@@ -757,6 +757,18 @@
     "prod": "export"
   },
   "battery": {
+    "se_scope_layout": "Kontrollera moduler (1–3 per torn, högst 5 totalt)",
+    "unknown": "Okänd",
+    "offline": "Offline",
+    "se_off": "Av",
+    "se_standby": "Viloläge",
+    "se_init": "Initierar",
+    "se_fault": "Fel",
+    "se_preserve_charge": "Bevarar laddning",
+    "se_power_saving": "Energisparläge",
+    "se_scope_unit": "Enskilt batteri",
+    "se_scope_stack": "Batteristapel",
+    "se_scope_required": "Välj rätt mätomfattning",
     "name": "Solbatteri",
     "calibration": "Nästa kalibrering",
     "soc": "Laddning",
@@ -1141,6 +1153,14 @@
     "water_hot": "Vattnet är för varmt"
   },
   "editor": {
+    "battery_model_solaredge_home_battery_400v": "SolarEdge Home Battery 400V (BAT-10K1P / Energy Bank)",
+    "battery_model_solaredge_home_battery_48v": "SolarEdge Home Battery 48V (BAT-05K48)",
+    "solaredge_scope": "Mätomfattning",
+    "solaredge_modules": "Fysiska moduler (1)",
+    "solaredge_second_tower_modules": "Fysiska moduler (2)",
+    "solaredge_scope_unit": "Enskilt batteri",
+    "solaredge_scope_stack": "Batteristapel",
+    "entity_battery_status": "Statussensor",
     "show_tiles": "Visa rutorna",
     "unload_entity": "Brytare \"att tömma\" (slås på när programmet är klart)",
     "unload_label": "Text på märket \"att tömma\" (standard: Tvätt att hänga…)",

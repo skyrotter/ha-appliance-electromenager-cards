@@ -757,6 +757,18 @@
     "prod": "dodávka"
   },
   "battery": {
+    "se_scope_layout": "Zkontrolujte moduly (1–3 na věž, celkem max. 5)",
+    "unknown": "Neznámé",
+    "offline": "Offline",
+    "se_off": "Vypnuto",
+    "se_standby": "Pohotovost",
+    "se_init": "Inicializace",
+    "se_fault": "Chyba",
+    "se_preserve_charge": "Udržování nabití",
+    "se_power_saving": "Úspora energie",
+    "se_scope_unit": "Samostatná baterie",
+    "se_scope_stack": "Sestava baterií",
+    "se_scope_required": "Vyberte odpovídající rozsah měření",
     "name": "Solární baterie",
     "calibration": "Další kalibrace",
     "soc": "Nabití",
@@ -1141,6 +1153,14 @@
     "water_hot": "Voda příliš horká"
   },
   "editor": {
+    "battery_model_solaredge_home_battery_400v": "SolarEdge Home Battery 400V (BAT-10K1P / Energy Bank)",
+    "battery_model_solaredge_home_battery_48v": "SolarEdge Home Battery 48V (BAT-05K48)",
+    "solaredge_scope": "Rozsah měření",
+    "solaredge_modules": "Fyzické moduly (1)",
+    "solaredge_second_tower_modules": "Fyzické moduly (2)",
+    "solaredge_scope_unit": "Samostatná baterie",
+    "solaredge_scope_stack": "Sestava baterií",
+    "entity_battery_status": "Senzor stavu",
     "show_tiles": "Zobrazit dlaždice",
     "unload_entity": "Vypínač „k vyprázdnění“ (zapnutý na konci cyklu)",
     "unload_label": "Text odznaku „k vyprázdnění“ (výchozí: Prádlo k pověšení…)",

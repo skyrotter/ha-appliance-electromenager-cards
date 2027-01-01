@@ -757,6 +757,18 @@
     "prod": "vertido"
   },
   "battery": {
+    "se_scope_layout": "Revise el número de módulos (1–3 por torre, hasta 5 en total)",
+    "unknown": "Desconocido",
+    "offline": "Desconectada",
+    "se_off": "Apagado",
+    "se_standby": "En espera",
+    "se_init": "Inicializando",
+    "se_fault": "Error",
+    "se_preserve_charge": "Conservando la carga",
+    "se_power_saving": "Ahorro de energía",
+    "se_scope_unit": "Batería individual",
+    "se_scope_stack": "Pila de baterías",
+    "se_scope_required": "Seleccione el ámbito de medición correcto",
     "name": "Batería solar",
     "calibration": "Próxima calibración",
     "soc": "Carga",
@@ -1141,6 +1153,14 @@
     "water_hot": "Agua demasiado caliente"
   },
   "editor": {
+    "battery_model_solaredge_home_battery_400v": "SolarEdge Home Battery 400V (BAT-10K1P / Energy Bank)",
+    "battery_model_solaredge_home_battery_48v": "SolarEdge Home Battery 48V (BAT-05K48)",
+    "solaredge_scope": "Ámbito de medición",
+    "solaredge_modules": "Módulos físicos (1)",
+    "solaredge_second_tower_modules": "Módulos físicos (2)",
+    "solaredge_scope_unit": "Batería individual",
+    "solaredge_scope_stack": "Pila de baterías",
+    "entity_battery_status": "Sensor de estado",
     "show_tiles": "Mostrar los mosaicos",
     "unload_entity": "Interruptor «para vaciar» (encendido al final del ciclo)",
     "unload_label": "Texto de la insignia «para vaciar» (por defecto: Ropa para tender…)",

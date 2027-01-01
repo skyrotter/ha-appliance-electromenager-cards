@@ -757,6 +757,18 @@
     "prod": "экспорт"
   },
   "battery": {
+    "se_scope_layout": "Проверьте модули (1–3 на башню, всего до 5)",
+    "unknown": "Неизвестно",
+    "offline": "Не в сети",
+    "se_off": "Выкл.",
+    "se_standby": "Ожидание",
+    "se_init": "Инициализация",
+    "se_fault": "Ошибка",
+    "se_preserve_charge": "Сохранение заряда",
+    "se_power_saving": "Энергосбережение",
+    "se_scope_unit": "Отдельная батарея",
+    "se_scope_stack": "Стек батарей",
+    "se_scope_required": "Выберите соответствующую область измерения",
     "name": "Солнечная батарея",
     "calibration": "Следующая калибровка",
     "soc": "Заряд",
@@ -1141,6 +1153,14 @@
     "water_hot": "Вода слишком горячая"
   },
   "editor": {
+    "battery_model_solaredge_home_battery_400v": "SolarEdge Home Battery 400V (BAT-10K1P / Energy Bank)",
+    "battery_model_solaredge_home_battery_48v": "SolarEdge Home Battery 48V (BAT-05K48)",
+    "solaredge_scope": "Область измерения",
+    "solaredge_modules": "Физические модули (1)",
+    "solaredge_second_tower_modules": "Физические модули (2)",
+    "solaredge_scope_unit": "Отдельная батарея",
+    "solaredge_scope_stack": "Стек батарей",
+    "entity_battery_status": "Датчик статуса",
     "show_tiles": "Показывать плитки",
     "unload_entity": "Переключатель «разгрузить» (включается в конце цикла)",
     "unload_label": "Текст значка «разгрузить» (по умолчанию: Развесить бельё…)",

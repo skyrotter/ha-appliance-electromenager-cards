@@ -757,6 +757,18 @@
     "prod": "innm."
   },
   "battery": {
+    "se_scope_layout": "Kontroller moduler (1–3 per tårn, maks. 5 totalt)",
+    "unknown": "Ukjent",
+    "offline": "Offline",
+    "se_off": "Av",
+    "se_standby": "Hvilemodus",
+    "se_init": "Initialiserer",
+    "se_fault": "Feil",
+    "se_preserve_charge": "Bevarer lading",
+    "se_power_saving": "Strømsparing",
+    "se_scope_unit": "Individuelt batteri",
+    "se_scope_stack": "Batteristakk",
+    "se_scope_required": "Velg riktig måleomfang",
     "name": "Solbatteri",
     "calibration": "Neste kalibrering",
     "soc": "Ladning",
@@ -1141,6 +1153,14 @@
     "water_hot": "Vannet er for varmt"
   },
   "editor": {
+    "battery_model_solaredge_home_battery_400v": "SolarEdge Home Battery 400V (BAT-10K1P / Energy Bank)",
+    "battery_model_solaredge_home_battery_48v": "SolarEdge Home Battery 48V (BAT-05K48)",
+    "solaredge_scope": "Måleomfang",
+    "solaredge_modules": "Fysiske moduler (1)",
+    "solaredge_second_tower_modules": "Fysiske moduler (2)",
+    "solaredge_scope_unit": "Individuelt batteri",
+    "solaredge_scope_stack": "Batteristakk",
+    "entity_battery_status": "Statussensor",
     "show_tiles": "Vis flisene",
     "unload_entity": "Bryter «skal tømmes» (slås på ved programslutt)",
     "unload_label": "Tekst på merket «skal tømmes» (standard: Klesvask skal henges opp…)",

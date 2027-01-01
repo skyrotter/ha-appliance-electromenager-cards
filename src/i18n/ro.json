@@ -757,6 +757,18 @@
     "prod": "export"
   },
   "battery": {
+    "se_scope_layout": "Verificați modulele (1–3 pe turn, max. 5 în total)",
+    "unknown": "Necunoscut",
+    "offline": "Deconectată",
+    "se_off": "Oprit",
+    "se_standby": "Standby",
+    "se_init": "Inițializare",
+    "se_fault": "Eroare",
+    "se_preserve_charge": "Păstrarea încărcării",
+    "se_power_saving": "Economisire energie",
+    "se_scope_unit": "Baterie individuală",
+    "se_scope_stack": "Stivă de baterii",
+    "se_scope_required": "Selectați domeniul de măsurare potrivit",
     "name": "Baterie solară",
     "calibration": "Următoarea calibrare",
     "soc": "Încărcare",
@@ -1141,6 +1153,14 @@
     "water_hot": "Apa prea caldă"
   },
   "editor": {
+    "battery_model_solaredge_home_battery_400v": "SolarEdge Home Battery 400V (BAT-10K1P / Energy Bank)",
+    "battery_model_solaredge_home_battery_48v": "SolarEdge Home Battery 48V (BAT-05K48)",
+    "solaredge_scope": "Domeniu de măsurare",
+    "solaredge_modules": "Module fizice (1)",
+    "solaredge_second_tower_modules": "Module fizice (2)",
+    "solaredge_scope_unit": "Baterie individuală",
+    "solaredge_scope_stack": "Stivă de baterii",
+    "entity_battery_status": "Senzor de stare",
     "show_tiles": "Afișează plăcile",
     "unload_entity": "Comutator „de golit” (pornit la finalul ciclului)",
     "unload_label": "Textul insignei „de golit” (implicit: Rufe de întins…)",

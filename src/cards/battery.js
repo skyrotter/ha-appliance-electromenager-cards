@@ -23,7 +23,12 @@ const ZENDURE = { img: 'data:image/webp;base64,UklGRhA8AABXRUJQVlA4WAoAAAAQAAAAc
    entre l'icône de puissance et celle du Wi-Fi) est recouverte puis redessinée à 4 segments ; le % et l'état sont écrits sur la face avant. */
 const ZENDURE_SF = { img: 'data:image/webp;base64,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', w: 313, h: 193, cx: 157, bat: { x: 147, y: 17.8, w: 19.5, h: 8.9 },
   soc: { y: 122, fs: 40 }, state: { y: 140, fs: 11 }, ic: { x: 85, y: 90, k: .42 } };
-const MODELS = ['default', 'marstek_venus_e3', 'zendure_ac2400', 'zendure_sf800_plus', 'izypower_titan'];
+// Exact SolarEdge physical battery families. 400V was marketed as Energy Bank and then Home Battery.
+const SE_BATTERY=Object.freeze({
+  solaredge_home_battery_400v:{name:'SolarEdge Home Battery 400V / Energy Bank',scope:'unit',width:790,height:1179},
+  solaredge_home_battery_48v:{name:'SolarEdge Home Battery 48V',scope:'stack',width:540,height:500},
+});
+const MODELS = ['default', 'marstek_venus_e3', 'zendure_ac2400', 'zendure_sf800_plus', 'izypower_titan', ...Object.keys(SE_BATTERY)];
 /* IZYPOWER Titan (#1031) : intégration communautaire « izypower titan », entités nommées « TITAN - … » (boîtier) et « LINK - … » (modules
    d'extension). Sans entité choisie dans l'éditeur, on les retrouve par leur nom (entity_id ou nom affiché). */
 const IZY = { soc: /titan.*pile average/, discharge: /titan.*discharging power/, temp: /titan.*inverter temperature/,
@@ -32,6 +37,36 @@ const IZY = { soc: /titan.*pile average/, discharge: /titan.*discharging power/,
 const BACKUP_COLOR = '#ffb02e';
 const safeColor = (v) => { const k = String(v ?? '').trim(); return /^([a-z]{3,20}|#[0-9a-f]{3,8}|(rgb|hsl)a?\([\d\s.,%/-]+\))$/i.test(k) ? k : ''; };
 
+// Core and community exact enum values, no inferred mode from site power or battery capacity.
+const SE_BATTERY_STATUS=Object.freeze({off:'se_off',standby:'se_standby',init:'se_init',charge:'charging',discharge:'discharging',fault:'se_fault',preserve_charge:'se_preserve_charge',idle:'idle',power_saving:'se_power_saving'});
+function seBatteryValue(states,id,units){
+  const e=id&&states[id],raw=String(e?.state??'').trim(),unit=e?.attributes?.unit_of_measurement;
+  if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw)||!Object.hasOwn(units,unit))return null;
+  const n=Number(raw)*units[unit];return Number.isFinite(n)?n:null;
+}
+function seBatteryLayout(c){
+  const first=c.solaredge_modules==null?1:Number(c.solaredge_modules),second=c.solaredge_second_tower_modules==null?0:Number(c.solaredge_second_tower_modules);
+  const valid=Number.isInteger(first)&&first>=1&&first<=3&&Number.isInteger(second)&&second>=0&&second<=3&&first+second<=5;
+  return {valid,counts:valid?(second?[first,second]:[first]):[]};
+}
+function seBatteryTelemetry(states,raw,model){
+  const scope=SE_BATTERY[model].scope, valid=raw.solaredge_scope===scope;
+  if(!valid)return {soc:null,power:null,mode:'unknown',active:false,scope:'required'};
+  if(scope==='stack'&&!seBatteryLayout(raw).valid)return {soc:null,power:null,mode:'unknown',active:false,scope:'layout'};
+  const mapped=[raw.entity_soc,raw.entity_power,raw.entity_battery_status].filter(Boolean),offline=mapped.length>0&&mapped.every(id=>states[id]?.state==='unavailable');
+  let soc=seBatteryValue(states,raw.entity_soc,{'%':1});if(soc!==null&&(soc<0||soc>100))soc=null;
+  let power=typeof raw.invert_power==='boolean'&&raw.entity_power!==raw.entity_soc&&raw.entity_power!==raw.entity_battery_status?seBatteryValue(states,raw.entity_power,{W:1,kW:1000,MW:1000000}):null;
+  if(power!==null&&raw.invert_power)power=-power;
+  const reported=String(raw.entity_battery_status&&states[raw.entity_battery_status]?.state||'').trim().toLowerCase().replace(/^b_status_/,'');
+  const state=Object.hasOwn(SE_BATTERY_STATUS,reported)?SE_BATTERY_STATUS[reported]:null;
+  const measured=power===null?null:power===0?'idle':power>0?'charging':'discharging';
+  let mode=offline?'offline':state||(!raw.entity_battery_status&&measured)||'unknown',active=false;
+  if(!offline&&['charging','discharging'].includes(mode)){
+    if(raw.entity_power&&(measured!==mode)){mode='unknown';power=null;}else active=true;
+  }
+  // If an explicitly mapped status is absent or non-operating, never defy it with stale motion.
+  return {soc,power,mode,active,scope};
+}
 class ApplianceBatteryCard extends HTMLElement {
   // option `device` (see core/device.js)
   static get deviceRules() {
@@ -63,6 +98,9 @@ class ApplianceBatteryCard extends HTMLElement {
         { type: 'grid', name: '', schema: [
           { name: 'model', selector: { select: { mode: 'dropdown', options: MODELS.map((value) => ({ value, label: window.applianceEditorLabel('battery_model_' + value) })) } } },
           { name: 'count', selector: { number: { min: 1, max: 4, step: 1, mode: 'box' } } },
+          { name:'solaredge_scope',selector:{select:{mode:'dropdown',options:['unit','stack'].map(value=>({value,label:window.applianceEditorLabel('solaredge_scope_'+value)}))}} },
+          { name:'solaredge_modules',selector:{number:{min:1,max:3,step:1,mode:'box'}} },
+          { name:'solaredge_second_tower_modules',selector:{number:{min:0,max:3,step:1,mode:'box'}} },
         ] },
         { name: 'entity_soc', selector: { entity: { domain: 'sensor', device_class: 'battery' } } },
         // modules d'extension (IZYPOWER Titan : capteurs « LINK - SOC ») et entrées solaires (somme affichée dans une tuile)
@@ -72,6 +110,7 @@ class ApplianceBatteryCard extends HTMLElement {
         { name: 'invert_power', selector: { boolean: {} } },
         { name: 'entity_charge_power', selector: { entity: { domain: 'sensor', device_class: 'power' } } },
         { name: 'entity_discharge_power', selector: { entity: { domain: 'sensor', device_class: 'power' } } },
+        { name:'entity_battery_status',selector:{entity:{domain:'sensor'}} },
         { name: 'entity_energy', selector: { entity: { domain: 'sensor', device_class: 'energy' } } },
         { name: 'entity_temperature', selector: { entity: { domain: 'sensor', device_class: 'temperature' } } },
         // sortie de secours (off-grid) : puissance en W, tuile « Secours » et prise allumée sur la photo Marstek
@@ -121,6 +160,7 @@ class ApplianceBatteryCard extends HTMLElement {
     this._raw = config || {}; this._izy = null;
     this._config = { show_power: true, show_energy: true, show_temperature: true, show_backup: true, show_time: true, show_calibration: true,
       capacity_kwh: 10, max_power: 5000, low_threshold: 15, invert_power: false, status_position: 'auto', layout: 'default', model: 'default', count: 1, ...config };
+    if(Object.hasOwn(SE_BATTERY,this._config.model)&&config.capacity_kwh==null)this._config.capacity_kwh=null;
     this._built = false; this._build();
   }
   set hass(h) {
@@ -235,9 +275,39 @@ class ApplianceBatteryCard extends HTMLElement {
       ${Array.from({ length: n }, (_, i) => link(i)).join('')}`;
   }
 
+  _seBatteryScene(){
+    const m=SE_BATTERY[this._config.model],stack=m.scope==='stack',layout=stack?seBatteryLayout(this._config):{valid:true,counts:[1]},counts=layout.counts;
+    const cover=stack?120:0,feet=stack?50:0,w=m.width,gap=100,h=stack?Math.max(1,...counts)*m.height+cover+feet:m.height,totalW=stack?Math.max(1,counts.length)*w+Math.max(0,counts.length-1)*gap:w,scale=Math.min(151/h,172/totalW),x=112-totalW*scale/2,y=1+(151-h*scale)/2;
+    const logo=(cx,cy,k=1)=>`<g transform="translate(${cx} ${cy}) scale(${k})"><text font-size="35" font-family="system-ui,sans-serif" font-weight="700" text-anchor="middle" fill="#33383a">solar<tspan fill="#ca172e">edge</tspan></text></g>`;
+    const tower=(n,i)=>`<g class="se-battery-tower" transform="translate(${i*(w+gap)} ${h-(cover+n*m.height+feet)})"><rect x="0" y="0" width="${w}" height="${cover}" rx="2" fill="url(#se-battery-shell)" stroke="#babdbb" stroke-width="2"/>${logo(w/2,70,.55)}
+        ${Array.from({length:n},(_,i)=>{const top=cover+i*m.height;return `<g class="se-battery-module"><rect x="0" y="${top}" width="${w}" height="${m.height}" rx="2" fill="url(#se-battery-shell)" stroke="#a9aeac" stroke-width="2"/><path d="M20 ${top+2}v${m.height-4}M${w-20} ${top+2}v${m.height-4}" stroke="#f9faf8" stroke-width="2"/><rect x="${w/2-15}" y="${top+49}" width="30" height="106" rx="15" fill="#202427" stroke="#414546" stroke-width="2"/><circle cx="${w/2}" cy="${top+134}" r="6" fill="none" stroke="#6f7476" stroke-width="2"/></g>`}).join('')}
+        <rect x="0" y="${cover+n*m.height}" width="${w}" height="20" fill="#c8cbc8"/><g fill="#4a5050">${[36,w-58].map(xx=>`<rect x="${xx}" y="${cover+n*m.height+20}" width="22" height="24" rx="2"/><rect x="${xx-7}" y="${cover+n*m.height+43}" width="36" height="7" rx="2"/>`).join('')}</g></g>`;
+    return `<defs><linearGradient id="se-battery-shell" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#cccecd"/><stop offset=".08" stop-color="#f1f2f0"/><stop offset=".88" stop-color="#edeeed"/><stop offset="1" stop-color="#c7cac9"/></linearGradient></defs>
+      <g class="se-battery-body" data-model="${this._config.model}" data-scope="${m.scope}" data-layout-valid="${layout.valid}" transform="translate(${x.toFixed(3)} ${y.toFixed(3)}) scale(${scale.toFixed(5)})">
+      ${stack?counts.map(tower).join(''):
+        `<rect x="0" y="0" width="${w}" height="${h}" rx="50" fill="url(#se-battery-shell)" stroke="#b0b5b3" stroke-width="3"/><path d="M44 34L77 16H${w-77}L${w-36} 43V${h-45}L${w-77} ${h-18}H77L44 ${h-42}Z" fill="#eef0ee" stroke="#e4e7e5" stroke-width="2"/>${logo(w/2,h*.22,1.05)}`}
+      </g>
+      <g class="se-battery-symbol" transform="translate(236 50)"><rect x="-31" y="-10" width="60" height="25" rx="4" fill="none" stroke="#86939b" stroke-width="1.8"/><rect x="30" y="-3" width="4" height="11" rx="1" fill="#86939b"/><rect class="se-battery-fill" x="-28" y="-7" width="0" height="19" rx="2" fill="#398db1"/></g>
+      <text class="se-battery-soc" x="236" y="90" text-anchor="middle" font-size="19" font-weight="700" fill="var(--primary-text-color,#44505c)"></text>
+      <g transform="translate(236 113)"><path class="bolt se-battery-direction" d="M2 -10L-6 2H-1L-4 12L7 -1H2Z"/><path class="arrow se-battery-direction" d="M-9 -4H2V-8L10 0 2 8V4H-9Z"/></g>
+      <text class="state" id="state" x="236" y="146"></text>`;
+  }
+  _seBatteryUpdate(c,r){
+    const raw=this._dvIn||this._raw||{},t=seBatteryTelemetry(this._hass.states,raw,c.model),svg=r.getElementById('svg');
+    svg.classList.remove('charging','discharging','idle','unknown','offline','se_off','se_standby','se_init','se_fault','se_preserve_charge','se_power_saving');svg.classList.add(t.active?t.mode:(!['charging','discharging'].includes(t.mode)?t.mode:'unknown'));
+    svg.classList.toggle('se-battery-offline',t.mode==='offline');
+    r.querySelector('.se-battery-soc').textContent=t.soc===null?'—':`${Math.round(t.soc)}%`;r.querySelector('.se-battery-fill').setAttribute('width',t.soc===null?0:54*t.soc/100);
+    r.querySelector('.se-scope').textContent=this._t('se_scope_'+t.scope);
+    const name=this._t(t.mode).toUpperCase();r.getElementById('state').textContent=name;r.getElementById('statusline').textContent=name;
+    r.getElementById('card').classList.toggle('low',t.soc!==null&&t.soc<=c.low_threshold);
+    const val= (v,u)=>v===null?'—':`${Math.round(v)} ${u}`,it=[];
+    if(c.show_soc!==false)it.push([this._l('soc'),val(t.soc,'%'),!['unit','stack'].includes(t.scope)?null:raw.entity_soc]);
+    if(c.show_power!==false&&raw.entity_power)it.push([this._l('power'),val(t.power,'W'),!['unit','stack'].includes(t.scope)?null:raw.entity_power]);
+    r.getElementById('stats').innerHTML=it.map(([l,v,id])=>`<div class="stat"${window.applianceTileAttrs(id)}><div class="v">${esc(v)}</div><div class="l">${esc(l)}</div></div>`).join('');window.applianceLinkTiles(r.getElementById('stats'),this);
+  }
   _build() {
     if (!this.shadowRoot) this.attachShadow({ mode: 'open' });
-    const izy = this._config.model === 'izypower_titan', zendure = ['zendure_ac2400', 'zendure_sf800_plus'].includes(this._config.model), photo = this._config.model === 'marstek_venus_e3' || zendure || izy;
+    const se=Object.hasOwn(SE_BATTERY,this._config.model), izy = this._config.model === 'izypower_titan', zendure = ['zendure_ac2400', 'zendure_sf800_plus'].includes(this._config.model), photo = this._config.model === 'marstek_venus_e3' || zendure || izy || se;
     // 3 modules façon photo : corps blanc nervuré, couvercle noir, étiquette, câbles orange
     const X = [24, 112, 200], TOP = 40, LID = 22, BODY = 98, W = 80, D = 14;
     const mod = (x0, i) => {
@@ -302,6 +372,11 @@ class ApplianceBatteryCard extends HTMLElement {
       .charging .mk-bar { stroke-dasharray:9 4; animation:dash var(--fs,1s) linear infinite reverse; }
       .discharging .mk-bar { stroke-dasharray:9 4; animation:dash var(--fs,1s) linear infinite; }
       .photo-card svg { transform:none; }
+      .se-battery-card .status-line{display:block}.se-battery-card #state{display:none}
+      .se-battery-card .se-scope{display:block;font-size:.74em;line-height:1.25;font-weight:400;color:var(--secondary-text-color);margin-top:2px}
+      .se-battery-card .badge{animation:none}.se-battery-offline .se-battery-body{opacity:.55}
+      .se-battery-card.noanim *{animation:none!important;transition:none!important}
+      @media(prefers-reduced-motion:reduce){.se-battery-card *,.se-battery-card *::before,.se-battery-card *::after{animation:none!important;transition:none!important}}
       .photo-card .soc { fill:#fff; opacity:.92; } .photo-card .state { fill:#9fb0c0; }
       .zendure .soc { fill:#27303a; opacity:.92; } .zendure .state { fill:#4a5561; }
       .iz-fill { fill:var(--lc,#43a047); filter:drop-shadow(0 0 3px var(--lc,#43a047)); transition:y 1.2s ease, height 1.2s ease, fill .8s; }
@@ -321,9 +396,9 @@ class ApplianceBatteryCard extends HTMLElement {
       @keyframes dash { to { stroke-dashoffset:-11; } } @keyframes blink { 50% { opacity:.35; } }
       @keyframes wave { from { transform:translate(-12px, var(--wy,0px)); } to { transform:translate(8px, var(--wy,0px)); } }
     </style>
-    <ha-card id="card" class="${photo ? 'photo-card ' : ''}${zendure ? 'zendure ' : ''}${izy ? 'izy ' : ''}sp-${['inside', 'below'].includes(this._config.status_position) ? this._config.status_position : 'auto'}${this._config.layout === 'split' ? ' layout-split' : ''}">
-      <div class="title"><span>${esc(this._config.name || this._t('name'))}</span><span class="badge">${this._t('low')}</span></div>
-      <svg viewBox="0 -6 320 176" id="svg">${izy ? this._izyScene() : zendure ? this._zendureScene() : photo ? this._photoScene() : `
+    <ha-card id="card" class="${photo ? 'photo-card ' : ''}${zendure ? 'zendure ' : ''}${izy ? 'izy ' : ''}${se?'se-battery-card ':''}${se&&this._config.animations===false?'noanim ':''}sp-${['inside', 'below'].includes(this._config.status_position) ? this._config.status_position : 'auto'}${this._config.layout === 'split' ? ' layout-split' : ''}">
+      <div class="title"><span>${esc(this._config.name || (se?SE_BATTERY[this._config.model].name:this._t('name')))}${se?'<small class="se-scope"></small>':''}</span><span class="badge">${this._t('low')}</span></div>
+      <svg viewBox="0 -6 320 176" id="svg">${se?this._seBatteryScene():izy ? this._izyScene() : zendure ? this._zendureScene() : photo ? this._photoScene() : `
         <defs>
           <linearGradient id="body" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f7f8f9"/><stop offset="1" stop-color="#e3e6e9"/></linearGradient>
           ${clips}
@@ -338,7 +413,7 @@ class ApplianceBatteryCard extends HTMLElement {
       <div class="status-line" id="statusline"></div>
       <div class="stats" id="stats" data-xt="stat"></div>
     </ha-card>`;
-    window.applianceBindIllus(this, this.shadowRoot.getElementById('svg'), () => { const e = this._eff(this._hass); window.applianceMore(this, e.entity_soc || e.entity_power || e.entity_discharge_power); });
+    window.applianceBindIllus(this, this.shadowRoot.getElementById('svg'), () => { const e = this._eff(this._hass);if(Object.hasOwn(SE_BATTERY,e.model)){const raw=this._dvIn||this._raw||{};if(raw.solaredge_scope===SE_BATTERY[e.model].scope&&(raw.solaredge_scope!=='stack'||seBatteryLayout(raw).valid))window.applianceMore(this,raw.entity_soc||raw.entity_power||raw.entity_battery_status);return;} window.applianceMore(this, e.entity_soc || e.entity_power || e.entity_discharge_power); });
     this._built = true;
   }
 
@@ -370,6 +445,7 @@ class ApplianceBatteryCard extends HTMLElement {
   _update() {
     if (!this._built || !this._hass) return;
     const c = this._eff(this._hass), r = this.shadowRoot;
+    if(Object.hasOwn(SE_BATTERY,c.model)){this._seBatteryUpdate(c,r);return;}
     // Titan : un module Link dessiné par capteur de charge (redessine si leur nombre change)
     const links = c.model === 'izypower_titan' && Array.isArray(c.entity_links) ? c.entity_links.filter(Boolean).slice(0, 4) : [];
     if (c.model === 'izypower_titan' && (this._linkN || 0) !== links.length) { this._linkN = links.length; this._built = false; this._build(); }

@@ -757,6 +757,18 @@
     "prod": "предаја"
   },
   "battery": {
+    "se_scope_layout": "Проверите модуле (1–3 по торњу, укупно до 5)",
+    "unknown": "Непознато",
+    "offline": "Ван мреже",
+    "se_off": "Искључено",
+    "se_standby": "Приправност",
+    "se_init": "Иницијализација",
+    "se_fault": "Грешка",
+    "se_preserve_charge": "Очување напуњености",
+    "se_power_saving": "Уштеда енергије",
+    "se_scope_unit": "Појединачна батерија",
+    "se_scope_stack": "Скуп батерија",
+    "se_scope_required": "Изаберите одговарајући опсег мерења",
     "name": "Соларна батерија",
     "calibration": "Следећа калибрација",
     "soc": "Напуњеност",
@@ -1141,6 +1153,14 @@
     "water_hot": "Вода преврућа"
   },
   "editor": {
+    "battery_model_solaredge_home_battery_400v": "SolarEdge Home Battery 400V (BAT-10K1P / Energy Bank)",
+    "battery_model_solaredge_home_battery_48v": "SolarEdge Home Battery 48V (BAT-05K48)",
+    "solaredge_scope": "Опсег мерења",
+    "solaredge_modules": "Физички модули (1)",
+    "solaredge_second_tower_modules": "Физички модули (2)",
+    "solaredge_scope_unit": "Појединачна батерија",
+    "solaredge_scope_stack": "Скуп батерија",
+    "entity_battery_status": "Сензор статуса",
     "show_tiles": "Прикажи плочице",
     "unload_entity": "Прекидач „За пражњење” (укључује се на крају циклуса)",
     "unload_label": "Текст значке „За пражњење” (подразумевано: Веш за простирање…)",

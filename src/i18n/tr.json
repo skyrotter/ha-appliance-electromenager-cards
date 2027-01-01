@@ -757,6 +757,18 @@
     "prod": "üretim"
   },
   "battery": {
+    "se_scope_layout": "Modülleri kontrol edin (kule başına 1–3, toplam en fazla 5)",
+    "unknown": "Bilinmiyor",
+    "offline": "Çevrimdışı",
+    "se_off": "Kapalı",
+    "se_standby": "Beklemede",
+    "se_init": "Başlatılıyor",
+    "se_fault": "Hata",
+    "se_preserve_charge": "Şarjı koruyor",
+    "se_power_saving": "Güç tasarrufu",
+    "se_scope_unit": "Tek batarya",
+    "se_scope_stack": "Batarya grubu",
+    "se_scope_required": "Uygun ölçüm kapsamını seçin",
     "name": "Güneş bataryası",
     "calibration": "Sonraki kalibrasyon",
     "soc": "Şarj",
@@ -1141,6 +1153,14 @@
     "water_hot": "Su çok sıcak"
   },
   "editor": {
+    "battery_model_solaredge_home_battery_400v": "SolarEdge Home Battery 400V (BAT-10K1P / Energy Bank)",
+    "battery_model_solaredge_home_battery_48v": "SolarEdge Home Battery 48V (BAT-05K48)",
+    "solaredge_scope": "Ölçüm kapsamı",
+    "solaredge_modules": "Fiziksel modüller (1)",
+    "solaredge_second_tower_modules": "Fiziksel modüller (2)",
+    "solaredge_scope_unit": "Tek batarya",
+    "solaredge_scope_stack": "Batarya grubu",
+    "entity_battery_status": "Durum sensörü",
     "show_tiles": "Kutucukları göster",
     "unload_entity": "\"Boşaltılacak\" anahtarı (döngü sonunda açılır)",
     "unload_label": "\"Boşaltılacak\" rozet metni (varsayılan: Asılacak çamaşır var…)",

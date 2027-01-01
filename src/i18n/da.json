@@ -757,6 +757,18 @@
     "prod": "eksport"
   },
   "battery": {
+    "se_scope_layout": "Kontrollér moduler (1–3 pr. tårn, maks. 5 i alt)",
+    "unknown": "Ukendt",
+    "offline": "Offline",
+    "se_off": "Slukket",
+    "se_standby": "Standby",
+    "se_init": "Initialiserer",
+    "se_fault": "Fejl",
+    "se_preserve_charge": "Bevarer opladning",
+    "se_power_saving": "Strømbesparelse",
+    "se_scope_unit": "Individuelt batteri",
+    "se_scope_stack": "Batteristak",
+    "se_scope_required": "Vælg det korrekte måleområde",
     "name": "Solcellebatteri",
     "calibration": "Næste kalibrering",
     "soc": "Opladning",
@@ -1141,6 +1153,14 @@
     "water_hot": "Vandet er for varmt"
   },
   "editor": {
+    "battery_model_solaredge_home_battery_400v": "SolarEdge Home Battery 400V (BAT-10K1P / Energy Bank)",
+    "battery_model_solaredge_home_battery_48v": "SolarEdge Home Battery 48V (BAT-05K48)",
+    "solaredge_scope": "Måleområde",
+    "solaredge_modules": "Fysiske moduler (1)",
+    "solaredge_second_tower_modules": "Fysiske moduler (2)",
+    "solaredge_scope_unit": "Individuelt batteri",
+    "solaredge_scope_stack": "Batteristak",
+    "entity_battery_status": "Statussensor",
     "show_tiles": "Vis felterne",
     "unload_entity": "Kontakt \"skal tømmes\" (tændes ved programslut)",
     "unload_label": "Tekst på mærket \"skal tømmes\" (standard: Vasketøj skal hænges op…)",

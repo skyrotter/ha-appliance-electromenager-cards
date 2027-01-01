@@ -757,6 +757,18 @@
     "prod": "export"
   },
   "battery": {
+    "se_scope_layout": "Check module counts (1–3 per tower, up to 5 total)",
+    "unknown": "Unknown",
+    "offline": "Offline",
+    "se_off": "Off",
+    "se_standby": "Standby",
+    "se_init": "Initializing",
+    "se_fault": "Error",
+    "se_preserve_charge": "Preserving charge",
+    "se_power_saving": "Power saving",
+    "se_scope_unit": "Individual battery",
+    "se_scope_stack": "Battery stack",
+    "se_scope_required": "Select the matching measurement scope",
     "name": "Solar battery",
     "calibration": "Next calibration",
     "soc": "Charge",
@@ -1141,6 +1153,14 @@
     "water_hot": "Water too hot"
   },
   "editor": {
+    "battery_model_solaredge_home_battery_400v": "SolarEdge Home Battery 400V (BAT-10K1P / Energy Bank)",
+    "battery_model_solaredge_home_battery_48v": "SolarEdge Home Battery 48V (BAT-05K48)",
+    "solaredge_scope": "Measurement scope",
+    "solaredge_modules": "Physical modules (1)",
+    "solaredge_second_tower_modules": "Physical modules (2)",
+    "solaredge_scope_unit": "Individual battery",
+    "solaredge_scope_stack": "Battery stack",
+    "entity_battery_status": "Status sensor",
     "show_tiles": "Show the tiles",
     "unload_entity": "\"To unload\" switch (turned on at the end of the cycle)",
     "unload_label": "\"To unload\" badge text (default: Laundry to hang out…)",

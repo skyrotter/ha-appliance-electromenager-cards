@@ -757,6 +757,18 @@
     "prod": "injectie"
   },
   "battery": {
+    "se_scope_layout": "Controleer modules (1–3 per toren, maximaal 5 totaal)",
+    "unknown": "Onbekend",
+    "offline": "Offline",
+    "se_off": "Uit",
+    "se_standby": "Stand-by",
+    "se_init": "Initialiseren",
+    "se_fault": "Fout",
+    "se_preserve_charge": "Lading behouden",
+    "se_power_saving": "Energiebesparing",
+    "se_scope_unit": "Afzonderlijke batterij",
+    "se_scope_stack": "Batterijstapel",
+    "se_scope_required": "Kies het juiste meetbereik",
     "name": "Thuisbatterij",
     "calibration": "Volgende kalibratie",
     "soc": "Lading",
@@ -1141,6 +1153,14 @@
     "water_hot": "Water te heet"
   },
   "editor": {
+    "battery_model_solaredge_home_battery_400v": "SolarEdge Home Battery 400V (BAT-10K1P / Energy Bank)",
+    "battery_model_solaredge_home_battery_48v": "SolarEdge Home Battery 48V (BAT-05K48)",
+    "solaredge_scope": "Meetbereik",
+    "solaredge_modules": "Fysieke modules (1)",
+    "solaredge_second_tower_modules": "Fysieke modules (2)",
+    "solaredge_scope_unit": "Afzonderlijke batterij",
+    "solaredge_scope_stack": "Batterijstapel",
+    "entity_battery_status": "Statussensor",
     "show_tiles": "Tegels tonen",
     "unload_entity": "Schakelaar \"leeghalen\" (aan aan het einde van de cyclus)",
     "unload_label": "Tekst van de badge \"leeghalen\" (standaard: Was ophangen…)",
