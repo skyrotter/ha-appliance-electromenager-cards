@@ -8,7 +8,7 @@ By default (`style: photo`) the card shows the cut-out photos of the **Solarbank
 
 Drawn version: **Anker Solix Solarbank 2 / 3 / 4** on its **Power Dock**, with up to 5 **expansion batteries** stacked on top: solar panels on the left, house on the right. Every module fills from the bottom up with the state of charge (green → orange → red when low), the dock LED shows the state (charging, supplying the house, solar direct, standby, fault, offline) and the flows move along the cables: yellow from the panels to the battery, blue from the dock to the house, faster as the power rises.
 
-Made for the [Anker Solix integration](https://github.com/thomluther/ha-anker-solix) (all entities are optional, pick the ones your system provides):
+Entity examples use the [Anker Solix community integration](https://github.com/thomluther/ha-anker-solix); also supports entities exposed by the [vendor official local Modbus integration](https://github.com/anker-charging/ha-anker-solix-official) according to model/firmware. All entities are optional, pick the ones your system provides:
 
 ```yaml
 type: custom:appliance-solarbank-card
@@ -65,7 +65,7 @@ In the visual editor each Solarbank is an item of the `units` list with its own 
 
 The expansion batteries do not have to match the Solarbank: `battery: bp2700` (BP1600 / BP2700), `battery: bp5000` or `battery: bp7000` sets their model, per unit or for the whole card (default: the one that goes with the Solarbank). For example a Solarbank 4 Pro on a BP2700, a Solarbank 2 Pro on a BP2700 and a Solarbank 3 Pro on a BP5000.
 
-Each unit accepts `name`, `battery`, `model`, `expansion` / `entity_expansion`, `entity_soc`, `entity_solar`, `entity_output`, `entity_battery_power` (otherwise solar − output), `invert_power`, `entity_capacity` / `capacity_wh`, `entity_ac_socket` (power of the backup AC socket of the Solarbank 3 / 4, e.g. `sensor.solarbank_4_e5000_pro_ac_steckdose`). `units` is ignored with `style: illustration`.
+Each unit accepts `name`, `battery`, `model`, `expansion` / `entity_expansion`, `entity_soc`, `entity_solar`, `entity_output`, `entity_battery_power` (signed; in legacy unmapped photo/illustration mode only, otherwise solar − output), or both explicitly mapped unsigned `entity_battery_charging_power` and `entity_battery_discharging_power`, `invert_power`, `entity_capacity` / `capacity_wh`, `entity_ac_socket` (power of the backup AC socket of the Solarbank 3 / 4, e.g. `sensor.solarbank_4_e5000_pro_ac_steckdose`). `units` is ignored with `style: illustration`.
 
 ## Options
 
@@ -83,7 +83,9 @@ Each unit accepts `name`, `battery`, `model`, `expansion` / `entity_expansion`, 
 | `entity_soc` | | Charge level (%) |
 | `entity_solar` | | Solar power (W) |
 | `entity_output` | | Power sent to the home (W) |
-| `entity_battery_power` | | Battery power (W), positive while charging. Without it, solar − output is used |
+| `entity_battery_power` | | Signed battery power, positive while charging (invert explicitly if necessary). In legacy unmapped photo/illustration only, solar − output is used |
+| `entity_battery_charging_power` | | Unsigned measured charging power. Map together with discharging power. Both must report valid nonnegative W/kW/MW and only one may be active. |
+| `entity_battery_discharging_power` | | Unsigned measured discharging power; same rules. Explicit signed mapping wins, with no fallback on unavailable or invalid data. |
 | `invert_power` | `false` | Invert the sign of the battery power |
 | `entity_home`, `entity_third_party` | | Home consumption and third-party solar power |
 | `entity_daily_yield`, `entity_total_yield`, `entity_forecast` | | Yield today, total, solar forecast (Wh / kWh) |
@@ -99,3 +101,39 @@ Each unit accepts `name`, `battery`, `model`, `expansion` / `entity_expansion`, 
 | `compact`, `animations` | `false`, `true` | Compact layout, disable the animations |
 
 The usual options (`name`, `labels`, `icons`, `illustration_size`, `extra_tiles`, `tile_order`, tap / hold actions, `language`) are available too.
+
+## Model-specific front view
+
+Set `style: front` for a straight-on, source-backed vector rendering of the selected **existing** Solarbank 2 Pro E1600, 3 Pro E2700, 4 Pro E5000 or Max AC model, including the corresponding expansion battery stack, optional Power Dock, both meter forms, and independently reported units in the multi-unit layout. `style: photo` remains the unchanged default for existing YAML configurations, and `style: illustration` remains the original generic view. The front-style option is available in the same editor; there are no duplicate model keys.
+
+The frontal display uses actual SOC, input, output and mapped battery power. Unlike the legacy photo/illustration modes' solar-minus-output estimate, frontal mode does not assume measured battery flow if the battery-power entity is missing. Device indicators and dock flow lights are dashboard indicators, not literal reports of individual hardware LEDs. The supplied expansion count and battery selection control the illustration, not capacity or installation instructions. Incompatible or unrecognised battery selection renders neutral unknown modules rather than an assumed SKU; verify compatibility in the OEM manual. No controls or new integration are included.
+
+The community integration is an option for earlier Solarbanks, while the official local Anker integration explicitly supports the newer Max AC/Max/4 Pro and compatible Power Dock systems. Check actual entities and firmware; earlier models may be exposed by the Dock proxy. None are guaranteed by choosing an artwork model. [Frontal source ledger](../solarbank-front-sources.md).
+
+![Four corrected SOLIX fronts and multi-unit simulated states](../solarbank-front-states.gif)
+
+
+## Exact additional SOLIX fronts
+
+Six new choices extend the four existing model keys; unlike legacy keys these always pick their verified front artwork when the saved style is `photo` or `front`, because no correct optional photo is bundled. Generic `illustration` remains explicitly selectable. Existing original photos, generic illustration and four front options remain unchanged.
+
+| Model key | Exact family | Physical stack |
+|---|---|---|
+| `solarbank1` | E1600 A17C0 | No expansion pack stacked. Configure distinct units as distinct units if actually connected. |
+| `solarbank2_ac` | E1600 AC A17C2 | BP1600 |
+| `solarbank2_plus` | E1600 Plus A17C3 | BP1600 |
+| `solarbank_max_dc` | Max AE111 | BP7000 |
+| `solarbank_xe` | XE AE111TZ1 regional package | XE-B7-H (A17E23Z1-81; select `xe_b7`) |
+| `solarbank_xe_ac` | XE AC A17E2TZ1 regional package | XE-B7-H |
+
+The XE/XE AC hardware base IDs overlap Max/Max AC, but their exterior/package differs (upper dark display band versus faceted middle display). These are manual regional appearance choices, not automatic integration/model-ID discovery. Do not treat the selection as enabling device-specific features. Unknown incompatible expansion models show a neutral dashed module (first-generation E1600 never shows stacked expansion). No new actuation or wiring instructions.
+
+Map actual signed battery power with `entity_battery_power` or both actual directional sensors `entity_battery_charging_power` and `entity_battery_discharging_power` exposed by your integration. The unsigned pair must have actual nonnegative values in W/kW/MW, in both channels, with only one positive; missing, negative, malformed, energy-unit, conflicting or duplicated sensor reports leave battery direction unknown. Explicit signed mapping has priority even when unavailable; invert applies only to signed mapping. New front models never derive charge from solar minus output; mixed exact/legacy units have independent measurements, and battery aggregate is not shown when any relevant unit reading is missing. The own explicit Power Dock signed/pair mapping wins without extrapolation. Fault/offline suppresses stale flow cues. [OEM appearance and exact integration ledger](../solarbank-front-sources.md).
+
+[Six new exact frontal SOLIX appearances and actual state transitions](../solarbank-next-model-states.gif) (simulated explicitly mapped Home Assistant entities).
+
+For exact frontal scopes, independent measured power reports must be finite and carry a valid power unit; charge level must be within 0–100%. A total is shown only for complete, distinct per-unit mappings (or an explicitly mapped available Dock entity); aggregate SOC requires complete independent SOC readings and reported or explicitly configured capacity for every unit. Missing battery power is labelled unknown rather than guessing standby or direct solar from concurrent measured PV/output. Legacy photo and generic illustration mappings remain available. The front graphics' gauges and flow markers are dashboard visualizations, not physical LED reports.
+
+[Combined exact frontal category states](../solarbank-category-native-states.gif): actual card runtime driven by simulated mapped Home Assistant entities, not physical devices or separate fabricated animation. All ten model keys, 280 normal/compact/reduced observations, and 591 scoped browser checks verified on the isolated 1.308.0 category. Original four model photos and generic illustration remain unchanged; this slice excludes the EV charger and X1/battery cards from mixed #1181.
+
+Historical mixed submission #1181 evidence is retained unchanged for provenance: [original Anker energy scope](../anker-energy-combined-scope.md) and [original V1/X1 runtime gallery](../anker-v1-x1-states.gif). These two historical artifacts describe the previous mixed submission, not this card-specific change; the EV charger and X1 battery implementations belong to their separate card categories.

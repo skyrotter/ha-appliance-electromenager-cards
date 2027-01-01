@@ -240,3 +240,22 @@ car_socs:
 - `show_cost`
 
 [← All cards](../../README.md#the-cards)
+
+### Easee native standalone fronts
+Eight individual Easee charger models with 34 OEM cover choices for the existing EV charger card. This deliberately read-only mode maps charger status, power, current and session energy directly, without inferring vehicle/cable or physical LED state. See [model choices, source evidence and configuration](../easee-chargers-scope.md).
+
+### go-e native standalone fronts
+Twelve white front choices for the HOME series V3, Gemini/Gemini flex, Gemini 2.0/Gemini flex 2.0 in 11 and 22 kW ratings. The existing read-only native mode reports charging status, power, independent measured currents and the charger-reported session energy, without simulating vehicle cable or LED state. See [go-e model list, source evidence and mapping](../goe-chargers-scope.md).
+
+## Consolidated native read-only charger options
+
+The standalone front selects one exact physical model; it does not draw or animate a vehicle, inferred cable path, physical status LEDs or energy-flow arrows. Independently map actual reported charger state and compatible measured sensor values. A separate exterior status marker reflects that state. No automatic actions or generic actuator widgets. The original conventional EV scene and its existing model choices are unchanged, including the Legrand Green'up Home indicator behaviour.
+
+- [Easee 34 model / cover choices](../easee-chargers-scope.md)
+- [go-e 12 model / rating choices](../goe-chargers-scope.md)
+- [V2C 8 model / connector choices](../v2c-verified-models.md)
+- [OpenEVSE 4 model / connector choices](../openevse-verified-models.md)
+- [NRGkick 5 model choices](../nrgkick-verified-models.md)
+- [Anker SOLIX V1 socket and cable](../anker-v1-ev-scope.md)
+
+![Combined native charger cards in actual rendered states](../ev-native-combined.gif)
