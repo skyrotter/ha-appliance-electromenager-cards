@@ -84,7 +84,7 @@ const OFFSCREEN_OBSERVER = (typeof IntersectionObserver !== "undefined")
     }, { rootMargin: "100px" })
   : null;
 // Strict normalized media state/capabilities for the newly sourced audio model ranges only.
-const sourcedAudio = (kind,c) => kind==="smart_speaker" && !!homeSpk(c);
+const sourcedAudio = (kind,c) => (kind==="smart_speaker" && !!homeSpk(c)) || (kind==="av_receiver" && !!exactAvFront(c));
 const sourcedAudioHas = (a,bit) => Number.isSafeInteger(a?.supported_features) && a.supported_features>=0 && !!(a.supported_features&bit);
 const sourcedAudioVol = a => typeof a?.volume_level==="number" && Number.isFinite(a.volume_level) && a.volume_level>=0 && a.volume_level<=1;
 const sourcedAudioList = (a,key) => Array.isArray(a?.[key]) ? [...new Set(a[key].filter(x=>typeof x==="string"&&x.trim()))] : [];
@@ -132,7 +132,7 @@ class ApplianceCardBase extends HTMLElement {
     }
     this._clearConfirmation();
     this._cfgIn = { ...config };
-    this._dv = deviceFill(deviceRules(this.constructor.kind), this._cfgIn, this._hass || dvPage());
+    this._dv = deviceFill(this.constructor.kind==="av_receiver" && mzModel(config) ? null : deviceRules(this.constructor.kind), this._cfgIn, this._hass || dvPage());
     this._config = autonotifyFill(this.constructor.kind, this._dv.cfg, this._hass, this._cfgIn);
     this._anSig = this._hass && this._hass.entities; this._anDev = this._hass && this._hass.devices;
     // options des lectures d'historique changées : on oublie ce qui a été lu (dernier cycle, durée de référence, période, durée d'utilisation)
@@ -163,7 +163,7 @@ class ApplianceCardBase extends HTMLElement {
     const stale = deviceStale(this._dv, hass);
     if (this._cfgIn && hass && (stale || hass.entities !== this._anSig || hass.devices !== this._anDev)) {
       this._anSig = hass.entities; this._anDev = hass.devices;
-      if (stale) this._dv = deviceFill(deviceRules(this._kind), this._cfgIn, hass);
+      if (stale) this._dv = deviceFill(this._kind==="av_receiver" && mzModel(this._cfgIn) ? null : deviceRules(this._kind), this._cfgIn, hass);
       const nc = autonotifyFill(this._kind, this._dv.cfg, hass, this._cfgIn);
       if (nc.entity !== this._config.entity || nc.unload_entity !== this._config.unload_entity || (stale && JSON.stringify(nc) !== JSON.stringify(this._config))) { this.setConfig(this._cfgIn); return; }
     }
@@ -385,6 +385,7 @@ class ApplianceCardBase extends HTMLElement {
     const type = typeof a === "string" ? a : a.action;
     const dflt = c.entity || c.power || c.switch || c.temperature || (Array.isArray(c.outlets) && c.outlets[0]);
     if (!type || type === "none") return;
+    if (this._kind==="av_receiver" && (mzModel(c)||piAvModel(c)) && !["more-info","navigate","url"].includes(type)) return;
     if (type === "more-info") { const e = a.entity || dflt; if (e) this._moreInfo(e); return; }
     if (type === "toggle" && this._sw) { this._toggleSw(); return; }
     this.dispatchEvent(new CustomEvent("hass-action", { detail: { config: { entity: dflt, tap_action: typeof a === "string" ? { action: a } : a }, action: "tap" }, bubbles: true, composed: true }));
@@ -694,7 +695,7 @@ class ApplianceCardBase extends HTMLElement {
       const audio = sourcedAudio(this._kind,this._config) && i===this._config.entity
         ? JSON.stringify([a.supported_features,a.volume_level,a.is_volume_muted,a.source_list,a.sound_mode_list,a.media_artist,a.entity_picture,a.entity_picture_local]) : "";
       return `${s.state}|${ATTRS.map((k) => (a[k] == null ? "" : String(a[k]))).join("|")}|${audio}`;
-    }).join(";") + "|" + lang(hass) + "|" + numLoc(hass) + "|" + Math.floor(Date.now() / 30000);
+    }).join(";") + "|" + lang(hass) + "|" + numLoc(hass) + "|" + Math.floor(Date.now() / 30000) + (this._kind==="av_receiver" && mzModel(this._config) ? "|"+JSON.stringify(mzEntity(hass,this._cfgIn)?.attributes||{}) : "");
     if (!force && key === this._lastKey) return;
     this._lastKey = key;
     this._render(this._compute());
@@ -891,6 +892,8 @@ class ApplianceCardBase extends HTMLElement {
     if (!st) return;
     const sonos = this._kind === "smart_speaker" && spkSonosRange(this._config), raw = String(st.state).toLowerCase();
     if (sonos && (BAD.includes(raw) || (key !== "power" && ["off", "standby"].includes(raw)))) return;
+    if(this._kind==="av_receiver" && piAvModel(this._config))return;
+    if(this._kind==="av_receiver" && mzModel(this._config)){const plan=this._config.show_controls===false?null:mzCommand(hass,this._cfgIn,key);if(plan)hass.callService("media_player",plan[0],{entity_id:id,...plan[1]});return;}
     // pas de volume par défaut : 1 % pour un téléviseur (échelle 0-100 : Samsung, LG…), 5 % pour une enceinte ; volume_step le remplace
     const a = st.attributes || {}, sf = Number(a.supported_features), step = Number(this._config.volume_step) || (this._kind === "tv" ? 0.01 : 0.05);
     if (sonos) {

@@ -21,10 +21,25 @@ ApplianceCardBase.prototype._render = function (m) {
     m.alerts.includes("too_warm") ? "warm" : "", m.alerts.includes("humid") ? "humid" : "", kind === "smart_plug" ? this._indClasses() : "", c.animations === false ? "no-anim" : c.animations === true ? "force-anim" : "", m.lights ? "lights-on" : "", kind === "ceiling_fan" && c.show_light === false ? "no-light" : "", m.solarHeat ? "solar-heat" : "", hideWouldApply ? "would-hide" : "", m.acMode ? `mode-${m.acMode}` : "", m.osc ? "osc" : "", m.xbMedia ? `xb-${m.xbMedia}` : "", m.vxDir ? `vx-${m.vxDir}` : kind === "vmc" ? "vx-extract" : "", m.vxSpeed ? `vx-s${m.vxSpeed}` : "", kind === "printer_3d" ? p3Classes(m) : "",
   ].filter(Boolean).join(" ");
 
+  if (kind === "av_receiver" && m.mz) {
+    const cue=$("wrap").querySelector(".mz-cue"), status=cue?.querySelector(".mz-status"), vol=cue?.querySelector(".mz-vol");
+    if(status) {
+      const next=m.status, changed=status.dataset.state && status.dataset.state!==next;
+      status.textContent=tr(hass,next);
+      if(changed && c.animations!==false && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)
+        cue.animate?.([{opacity:.45},{opacity:1}],{duration:300,easing:"ease-out",id:"mz-state-cue"});
+      status.dataset.state=next;
+    }
+    if(vol)vol.textContent=m.vol===null?"":Math.round(m.vol*100)+"%";
+  }
   // illustration dynamic parts
   if (kind === "av_receiver") {
+    if (exactAvFront(c)) {
+      $("wrap").classList.add("avr-reported", "avr-scene-" + (m.reportedAvScene || "unavailable"));
+      $("wrap").classList.toggle("avr-muted", m.reportedAvMuted === true);
+    }
     // Only signal a change. A resting device stays still and a refresh does not replay it.
-    const marker = $("wrap").querySelector(".denon .av-lcd");
+    const marker = $("wrap").querySelector(".denon .av-lcd, .pi-front .pi-cue");
     if (marker) {
       const next = m.status;
       if (marker.dataset.lastState && marker.dataset.lastState !== next && c.animations !== false &&
@@ -388,8 +403,8 @@ ApplianceCardBase.prototype._render = function (m) {
   const hc = this.shadowRoot.querySelector("ha-card"); if (hc) hc.classList.toggle("ac-unload", unload);
   if ((kind === "radiator" || kind === "towel_dryer") && m.radMode && m.radMode !== "off" && m.status !== "off" && m.status !== "unavailable") statusTxt += ` · ${tr(hass, m.radMode === "none" ? "mode_none" : m.radMode)}`;
   if ((kind === "fan" || kind === "ceiling_fan" || kind === "air_purifier") && m.pct != null && /^fan_/.test(m.status)) statusTxt += ` · ${Math.round(m.pct)} %`;
-  if (kind === "av_receiver" && m.vol != null && ["playing", "paused"].includes(m.status)) statusTxt += ` · Vol ${Math.round(m.vol * 100)} %`;
-  if (kind === "av_receiver" && m.source && ["playing", "paused", "muted"].includes(m.status)) statusTxt += ` · ${m.source}`;
+  if (kind === "av_receiver" && m.vol != null && (piAvModel(c) ? !["off","standby","unavailable"].includes(m.status) : ["playing", "paused"].includes(m.status))) statusTxt += ` · Vol ${Math.round(m.vol * 100)} %`;
+  if (kind === "av_receiver" && m.source && (piAvModel(c) ? !["off","standby","unavailable"].includes(m.status) : ["playing", "paused", "muted"].includes(m.status))) statusTxt += ` · ${m.source}`;
   if (kind === "tv" && c.show_media !== false && m.status === "screen_on" && m.main && domainOf(c.entity) === "media_player") {
     const a = m.main.attributes || {}, what = m.tv ? m.tv.src : a.app_name || a.media_title || a.source;
     if (what) statusTxt += ` · ${what}`;
@@ -469,7 +484,7 @@ ApplianceCardBase.prototype._render = function (m) {
       ${under}`;
   }
 
-  const swId = c.switch || (kind === "dehumidifier" && domainOf(c.entity) === "humidifier" ? c.entity : null)
+  const swId = (kind === "av_receiver" && (piAvModel(c)||mzModel(c)) ? null : c.switch) || (kind === "dehumidifier" && domainOf(c.entity) === "humidifier" ? c.entity : null)
     || (kind === "garland" && domainOf(c.entity) === "light" ? c.entity : null);
   this._sw = null;
   // multiprise sans switch global : le bouton marche / arrêt pilote toutes les prises (une allumée → tout couper, sinon tout allumer)
@@ -692,33 +707,33 @@ ApplianceCardBase.prototype._render = function (m) {
     modesEl.innerHTML = btns.map(([k, inner, lbl, act, dis]) =>
       `<button class="mode-btn sp-btn ${act ? "on" : ""}" data-fan="${k}" title="${esc(lbl)}" aria-label="${esc(lbl)}" aria-pressed="${!!act}"${unav || dis ? " disabled" : ""}>${inner}</button>`).join("");
     modesEl.querySelectorAll("button").forEach((b) => { b.onclick = (ev) => { ev.stopPropagation(); this._fanCmd(b.dataset.fan); }; });
-  } else if (kind === "av_receiver" && c.show_controls !== false && domainOf(c.entity) === "media_player" && hass.states[c.entity]) {
+  } else if (kind === "av_receiver" && !piAvModel(c) && c.show_controls !== false && domainOf(c.entity) === "media_player" && hass.states[c.entity]) {
     // ampli : pochette et morceau en cours, curseur de volume, puis marche / arrêt, sourdine, volume −, volume +, piste précédente / suivante, source suivante, mode audio suivant (selon les fonctions annoncées par l'entité)
     const a = hass.states[c.entity].attributes || {}, sf = Number(a.supported_features);
     // MediaPlayerEntityFeature : PAUSE 1, VOLUME_SET 4, VOLUME_MUTE 8, PREVIOUS_TRACK 16, NEXT_TRACK 32, TURN_ON 128, TURN_OFF 256, VOLUME_STEP 1024, SELECT_SOURCE 2048, PLAY 16384
-    const has = (bit) => !Number.isFinite(sf) || (sf & bit) !== 0;
-    const off = ["off", "standby", "unavailable"].includes(m.status), muted = m.status === "muted" || !!a.is_volume_muted, vol = has(4) || has(1024);
+    const exact = !!exactAvFront(c), has = (bit) => exact ? sourcedAudioHas(a,bit) : !Number.isFinite(sf) || (sf & bit) !== 0;
+    const off = ["off", "standby", "unavailable"].includes(m.status), muted = exact ? m.reportedAvMuted : m.status === "muted" || !!a.is_volume_muted, vol = has(1024) || (has(4) && (!exact || m.vol != null));
     const ms = String(hass.states[c.entity].state).toLowerCase(), play = ms === "playing";
     const btns = [
       has(16) ? ["prev_track", "mdi:skip-previous", "previous_track", null] : null,
-      has(1) || has(16384) ? ["play_pause", play ? "mdi:pause" : "mdi:play", play ? "pause" : "play", play] : null,
+      (exact ? (ms === "playing" && has(1) || ms === "paused" && has(16384)) : has(1) || has(16384)) ? ["play_pause", play ? "mdi:pause" : "mdi:play", play ? "pause" : "play", play] : null,
       has(32) ? ["next_track", "mdi:skip-next", "next_track", null] : null,
-      has(8) ? ["mute", muted ? "mdi:volume-off" : "mdi:volume-high", "mute", muted] : null,
+      has(8) && (!exact || typeof a.is_volume_muted === "boolean") ? ["mute", muted ? "mdi:volume-off" : "mdi:volume-high", "mute", muted] : null,
       vol ? ["vol_down", "mdi:volume-minus", "volume_down", null] : null,
       vol ? ["vol_up", "mdi:volume-plus", "volume_up", null] : null,
-      has(128) || has(256) ? ["power", "mdi:power", "toggle", !off] : null,
-      has(2048) && Array.isArray(a.source_list) && a.source_list.length > 1 ? ["source", "mdi:import", "source_next", null] : null,
-      Array.isArray(a.sound_mode_list) && a.sound_mode_list.length > 1 ? ["sound_mode", "mdi:surround-sound", "sound_mode_next", null] : null,
-    ].filter(Boolean);
+      (exact ? (["on","idle","playing","paused","buffering","off","standby"].includes(ms) && (!off || ["off","standby"].includes(ms)) && (off ? has(128) : has(256))) : has(128) || has(256)) ? ["power", "mdi:power", "toggle", !off] : null,
+      has(2048) && (exact?sourcedAudioList(a,"source_list").length>1:Array.isArray(a.source_list)&&a.source_list.length>1) ? ["source", "mdi:import", "source_next", null] : null,
+      (!exact || has(65536)) && (exact?sourcedAudioList(a,"sound_mode_list").length>1:Array.isArray(a.sound_mode_list)&&a.sound_mode_list.length>1) ? ["sound_mode", "mdi:surround-sound", "sound_mode_next", null] : null,
+    ].filter(row=>row && (!m.mz || mzCommand(hass,this._cfgIn,row[0])));
     // pochette (entity_picture, relative à HA ou absolue), artiste et titre
     const pic = a.entity_picture_local || a.entity_picture;
     const cover = pic && /^(https?:\/\/|\/)/.test(pic) && !off && c.show_media !== false ? (/^https?:/.test(pic) ? pic : typeof hass.hassUrl === "function" ? hass.hassUrl(pic) : pic) : "";
-    const title = a.media_title ? String(a.media_title) : "", artist = a.media_artist ? String(a.media_artist) : "";
+    const title = a.media_title && (!exact||typeof a.media_title==="string") ? String(a.media_title) : "", artist = a.media_artist && (!exact||typeof a.media_artist==="string") ? String(a.media_artist) : "";
     const media = c.show_media !== false && !off && (cover || title || artist)
       ? `<div class="av-media">${cover ? `<img class="av-cover" src="${esc(cover)}" alt="" loading="lazy">` : ""}<div class="av-track"><div class="av-title">${esc(title)}</div><div class="av-artist">${esc(artist)}</div></div></div>` : "";
     // curseur de volume (volume_set) : pas = volume_step si défini, sinon 1 %
     const stepPct = Math.max(1, Math.round((Number(c.volume_step) || 0.01) * 100)), vp = m.vol != null ? Math.round(m.vol * 100) : 0;
-    const slider = has(4) && c.show_volume_slider !== false && a.volume_level != null
+    const slider = has(4) && c.show_volume_slider !== false && (exact ? m.vol != null : a.volume_level != null) && (!m.mz || mzCommand(hass,this._cfgIn,"volume_set"))
       ? `<label class="av-vol-row"><ha-icon icon="mdi:volume-medium"></ha-icon><input class="av-vol" type="range" min="0" max="100" step="${stepPct}" value="${vp}" aria-label="${esc(tr(hass, "volume"))}"${off ? " disabled" : ""}><span class="av-vol-v">${vp} %</span></label>` : "";
     // pas de reconstruction pendant que le curseur est tenu (sinon il saute sous le doigt)
     if (!this._avDrag) {
@@ -732,7 +747,7 @@ ApplianceCardBase.prototype._render = function (m) {
         const lab = modesEl.querySelector(".av-vol-v");
         rg.onclick = (ev) => ev.stopPropagation();
         rg.oninput = () => { this._avDrag = true; lab.textContent = `${rg.value} %`; };
-        rg.onchange = () => { this._avDrag = false; hass.callService("media_player", "volume_set", { entity_id: c.entity, volume_level: Number(rg.value) / 100 }); };
+        rg.onchange = () => { this._avDrag = false; if(m.mz){const plan=mzCommand(this._hass,this._cfgIn,"volume_set",Number(rg.value)/100);if(plan)this._hass.callService("media_player",plan[0],{entity_id:this._cfgIn.entity,...plan[1]});return;} if(exact){const job=sourcedAudioAction(this._kind,this._config,this._hass,"volume_set",Number(rg.value)/100);if(job)this._hass.callService("media_player",...job);return;} hass.callService("media_player", "volume_set", { entity_id: c.entity, volume_level: Number(rg.value) / 100 }); };
         rg.onblur = () => { this._avDrag = false; };
       }
     }
@@ -981,8 +996,9 @@ ApplianceCardBase.prototype._render = function (m) {
   } else if (kind === "av_receiver") {
     // ampli : source active et mode audio actuel (attributs `source` et `sound_mode` du media_player)
     const a = m.main && domainOf(c.entity) === "media_player" ? m.main.attributes || {} : {}, up = !["off", "standby", "unavailable"].includes(m.status);
-    if (up && a.source && c.show_source !== false) tile("mdi:import", String(a.source), lb("source_active"), c.entity);
-    if (up && a.sound_mode && c.show_sound_mode !== false) tile("mdi:surround-sound", String(a.sound_mode), lb("sound_mode"), c.entity);
+    if (piAvModel(c) && up && m.vol != null) tile("mdi:volume-high", `${Math.round(m.vol*100)} %`, lb("volume"), c.entity);
+    if (up && ((piAvModel(c)||m.mz) ? m.source : a.source) && (!exactAvFront(c)||typeof a.source==="string"&&a.source.trim()) && c.show_source !== false) tile("mdi:import", String((piAvModel(c)||m.mz)?m.source:a.source), lb("source_active"), c.entity);
+    if (up && (m.mz?m.mz.mode:a.sound_mode) && (!piAvModel(c) || (typeof a.sound_mode === "string" && !BAD.includes(a.sound_mode.toLowerCase()))) && (!exactAvFront(c)||typeof a.sound_mode==="string"&&a.sound_mode.trim()) && c.show_sound_mode !== false) tile("mdi:surround-sound", String(m.mz?m.mz.mode:a.sound_mode), lb("sound_mode"), c.entity);
   } else if (kind === "smart_speaker") {
     const vol = m.vol != null && !["off", "standby", "unavailable"].includes(m.status);
     if (vol || UNIFI_SPK[spkModel(c)]) tile(m.muted ? "mdi:volume-off" : "mdi:volume-high", vol ? `${Math.round(m.vol * 100)} %` : "–", lb("volume"), c.entity, m.muted ? "warn" : "");
@@ -1165,9 +1181,9 @@ ApplianceCardBase.prototype._render = function (m) {
     for (const [k, on] of [["humidity", hum || (dry && c.humidity)], ["target", hum || (dry && c.target_humidity)], ["tank", c.tank_full], ["pm25", c.pm25], ["fan_speed", c.fan_speed], ["filter", c.filter], ["battery", c.battery_level], ["mode", c.mode || (hum && this._lgaMode)]]) if (on && c[`show_${k}`] !== false && !tiles.some((t) => t.includes(`data-k="${k}"`))) tiles.push('<div class="tile keep" aria-hidden="true"><span class="val">&nbsp;</span><span class="lbl">&nbsp;</span></div>');
   }
   $("stats").innerHTML = tiles.join("");
-  if (window.applianceExtraTiles) window.applianceExtraTiles(this, $("stats"), c.extra_tiles, hass, c);
+  if (window.applianceExtraTiles) window.applianceExtraTiles(this, $("stats"), kind==="av_receiver" && (mzModel(c)||piAvModel(c)) && Array.isArray(c.extra_tiles) ? c.extra_tiles.map(it=>typeof it==="object"&&it?{...it,dropdown:false}:it) : c.extra_tiles, hass, c);
   // extra_controls (#1027) : commandes sous les tuiles (card-helpers)
-  if (window.applianceExtraControls) window.applianceExtraControls(this, c, hass);
+  if (window.applianceExtraControls) window.applianceExtraControls(this, kind==="av_receiver" && (mzModel(c)||piAvModel(c)) ? {...c,extra_controls:[]} : c, hass);
   if (window.applianceTileSort) window.applianceTileSort(this, Array.isArray(c.tile_sort) ? c.tile_sort : []);
   $("stats").style.display = (tiles.length || $("stats").children.length) ? "" : "none";
 };

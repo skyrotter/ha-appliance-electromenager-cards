@@ -68,6 +68,7 @@ ApplianceCardBase.prototype._compute = function () {
     lampE: S(c.lamp_hours), picMode: S(c.picture_mode), tank: S(c.tank_full), fanSpeed: S(c.fan_speed), targetHum: S(c.target_humidity), cleanW: S(c.clean_water), dirtyW: S(c.dirty_water), pm25: S(c.pm25), filterE: S(c.filter),
     status: "idle", phase: null, alerts: [],
   };
+  if (kind === "av_receiver" && mzModel(c)) return mzRead(hass,this._cfgIn,m);
   if (main && ["water_heater", "climate"].includes(domainOf(c.entity))) {
     if (!m.temp && main.attributes.current_temperature != null) m.tempVal = main.attributes.current_temperature;
     if (!m.target && main.attributes.temperature != null) m.targetVal = main.attributes.temperature;
@@ -467,6 +468,24 @@ ApplianceCardBase.prototype._compute = function () {
   } else if (kind === "av_receiver") {
     const isMp = main && domainOf(c.entity) === "media_player", ms = isMp ? String(main.state).toLowerCase() : "";
     const a = isMp ? (main.attributes || {}) : {};
+    if (exactAvFront(c)) {
+      const mp = main && domainOf(c.entity) === "media_player", raw = mp ? String(main.state).toLowerCase() : "unavailable", a = mp ? main.attributes || {} : {};
+      const scene = sw?.state === "off" ? "off" : ["on","idle","playing","paused","buffering","off","standby"].includes(raw) ? raw : "unavailable";
+      m.reportedAvScene = scene;
+      m.status = ["on","idle","buffering"].includes(scene) ? "powered" : scene;
+      m.reportedAvMuted = a.is_volume_muted === true && !["off","standby","unavailable"].includes(scene);
+      m.vol = sourcedAudioLive(main,hass,c) && sourcedAudioVol(a) ? a.volume_level : null;
+      m.source = sourcedAudioLive(main,hass,c) && typeof a.source === "string" && a.source.trim() ? a.source : null;
+    } else if (piAvModel(c)) {
+      // Native Onkyo state is power ON/OFF, not proof of playback. Manual media_player only.
+      const states = {on:"powered", idle:"idle", playing:"playing", paused:"paused", buffering:"buffering", standby:"standby", off:"off"};
+      m.status = isMp && Object.hasOwn(states, ms) ? states[ms] : "unavailable";
+      if (["powered","idle","playing","paused","buffering"].includes(m.status) && a.is_volume_muted === true) m.status = "muted";
+      const up = !["off","standby","unavailable"].includes(m.status);
+      m.vol = up && typeof a.volume_level === "number" && Number.isFinite(a.volume_level) && a.volume_level >= 0 && a.volume_level <= 1 ? a.volume_level : null;
+      m.source = up && typeof a.source === "string" && a.source.trim() && !BAD.includes(a.source.toLowerCase()) ? a.source : null;
+      m.amp = m.vol ?? 0;
+    } else {
     if (isMp && !BAD.includes(ms)) m.status = ["on", "playing", "idle", "buffering"].includes(ms) ? "playing" : ms === "paused" ? "paused" : ms === "standby" ? "standby" : "off";
     else if (["off", "unavailable"].includes(base)) m.status = base;
     else if (watts !== null) m.status = watts > threshold ? "playing" : watts >= (c.standby_threshold ?? 0.2) ? "standby" : "off";
@@ -477,6 +496,7 @@ ApplianceCardBase.prototype._compute = function () {
     m.source = a.source || null;
     const maxP = c.max_power ?? 250;
     m.amp = m.vol != null ? m.vol : (watts !== null ? Math.max(.25, Math.min(1, watts / maxP)) : .6);
+    }
   } else if (kind === "smart_speaker") {
     if (homeSpk(c)) {
       const mp = main && domainOf(c.entity) === "media_player", raw = mp ? String(main.state).toLowerCase() : "unavailable", a = mp ? main.attributes || {} : {};
