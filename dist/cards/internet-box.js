@@ -677,6 +677,55 @@
         <path d="M0 90.4L4 88H113L117 90.4Z" fill="url(#ib-ufac)"/><g transform="translate(0 90)">${window.applianceFront('ib-ufd', { size: [117, 26.5, 32.5], r: 30, inset: 10, dip: .02, col: ['#4a4c4c', ['#1b1c1c', '#333434'], ['#4c4f4e', '#6e7170']], foot: ['#303131', '#1c1d1d'], rim: ['#9a9d9c', .5], shade: [.02, .12] })}</g>
         ${scr}${ufSign(58.5, 114, 10, 2.9, '#191a1a', 'AirWire')}` }; })(),
   };
+  // ASUSWRT reports software measurements, not physical lamp or port state.
+  // OEM overall bounds where specified; AX88U antenna height is a manual-based drawing proportion, not a published dimension.
+  const ASUS_MODELS = {
+    asus_zenwifi_xt8_white: { label:'ASUS ZenWiFi XT8 (white)', profile:'xt8', finish:'white', w:160, h:161.5, d:75 },
+    asus_zenwifi_xt8_black: { label:'ASUS ZenWiFi XT8 (black)', profile:'xt8', finish:'black', w:160, h:161.5, d:75 },
+    asus_zenwifi_pro_xt12: { label:'ASUS ZenWiFi Pro XT12', profile:'pro12', finish:'black', w:115, h:241, d:115 },
+    asus_zenwifi_pro_et12: { label:'ASUS ZenWiFi Pro ET12', profile:'pro12', finish:'black', w:115, h:241, d:115 },
+    asus_zenwifi_bq16: { label:'ASUS ZenWiFi BQ16 (white)', profile:'bq16', finish:'white', w:174.2, h:214, d:72 },
+    asus_rt_ax58u: { label:'ASUS RT-AX58U', profile:'ax58', finish:'black', w:224, h:160, d:129 },
+    asus_rt_ax86u: { label:'ASUS RT-AX86U', profile:'ax86', finish:'black', w:242, h:325, d:100 },
+    asus_rt_ax88u: { label:'ASUS RT-AX88U', profile:'ax88', finish:'black', w:300, h:200, d:188 },
+  };
+  for (const m of Object.values(ASUS_MODELS)) m.asus=true;
+  const asusNum = s => /^sensor\.[a-z0-9_]+$/.test(s?.entity_id||'') && /^-?(?:\d+(?:\.\d*)?|\.\d+)$/.test(String(s.state).trim()) && Number.isFinite(Number(s.state)) ? Number(s.state) : NaN;
+  const asusRate=(s,e,k)=>{
+    const n=asusNum(s),unit=s?.attributes?.unit_of_measurement, f={'bit/s':1e-6,'kbit/s':.001,'Mbit/s':1,'Gbit/s':1000,'B/s':8e-6,'kB/s':.008,'MB/s':8,'GB/s':8000}[unit];
+    if(e?.platform==='asuswrt'&&e.translation_key&&e.translation_key!==k+'_speed')return null;
+    if(/(?:^|[_.])(?:max(?:imum)?|link|capacity)(?:_|$)/i.test(s?.entity_id||'')||typeof f!=='number'||n<0||!Number.isFinite(n)||s.attributes?.device_class!=='data_rate')return null;
+    return {n,unit,mb:n*f};
+  };
+  const asusLink=s=>/^binary_sensor\.[a-z0-9_]+$/.test(s?.entity_id||'')&&s.attributes?.device_class==='connectivity'&&['on','off'].includes(s.state)?s.state==='on'?'online':'offline':'unavailable';
+  const asusArt=(m,label)=>{
+    const dark=m.finish==='black', body=dark?'#282a2d':'#e6e8e9',edge=dark?'#5d6267':'#aeb6ba',ink=dark?'#b5b9bb':'#7b8285';
+    const r=(x,y,w,h,rx,f,s='none')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" stroke="${s}" stroke-width=".7"/>`;
+    const text=(x,y,t,size=6,c=ink)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="${c}" font-size="${size}" font-family="Arial,sans-serif">${t}</text>`;
+    const ant=(x,y,h,w=5)=>r(x-w/2,y,w,h,2.2,'#25272a','#55595e');
+    let art='',w=m.w,h=m.h; // AX88U published body 60.5mm, antennas illustrated from its manual, not claimed dimensions.
+    const s=Math.min(190/w,135/h), W=w*s,H=h*s,x=150-W/2,y=12+(135-H)/2;
+    if(m.profile==='xt8'||m.profile==='bq16'){
+      art+=r(x,y,W,H,Math.min(9,W*.07),body,edge)+r(x+2,y+2,W-4,H-4,7,'url(#asusface)');
+      if(m.profile==='xt8'){art+=r(x+W*.08,y+H*.08,W*.84,H*.72,3,'url(#asusbrush)');art+=text(150,y+H*.82,'ASUS',8);art+=r(148,y+H*.9,4,1.2,.5,dark?'#555':'#a6abae');}
+      else {art+=text(150,y+H*.88,'ASUS',8);}
+    }else if(m.profile==='pro12'){
+      art+=r(x,y,W,H,4,body,edge)+r(x+2,y+2,W-4,H*.24,2,'#383e45','#676f77');
+      art+=r(x+5,y+5,W-10,H*.20,2,'#232b35','#515c68');
+      for(let i=0;i<12;i++)art+=r(x+3+i*(W-6)/12,y+H*.27,(W-8)/24,H*.65,1,'#111417','#414649');
+      art+=text(150,y+H*.15,'ASUS',6,'#9da5ab');
+    }else{
+      const upright=m.profile==='ax86', n=upright?3:4, bh=upright?H*.56:m.profile==='ax88'?60.5*s:H*.29, by=y+H-bh;
+      for(let i=0;i<n;i++)art+=ant(x+W*(.12+i*.76/(n-1)),y,by-y+bh*.13,m.profile==='ax88'?6:5);
+      art+=r(x,by,W,bh,Math.min(4,bh*.1),body,edge)+r(x+2,by+2,W-4,bh-4,2,'url(#asusface)');
+      if(upright){for(let i=0;i<13;i++)art+=r(x+W*.10+i*W*.06,by+bh*.12,W*.026,bh*.57,1,'#1c1f21');art+=r(x+W*.05,by+bh*.73,W*.90,bh*.10,2,'#78302c');}
+      if(m.profile==='ax88'){art+=r(x+W*.08,by+bh*.35,W*.12,bh*.38,1,'#101417','#555');art+=r(x+W*.76,by+bh*.35,W*.08,bh*.35,1,'#3b3d3f');art+=r(x+W*.86,by+bh*.35,W*.08,bh*.35,1,'#3b3d3f');}
+      const count=upright?10:m.profile==='ax88'?16:8;
+      for(let i=0;i<count;i++)art+=r(x+W*.26+i*W*.48/count,by+bh*.87,Math.max(1,W*.018),1,.4,'#656a6d');
+    }
+    return `<svg viewBox="0 0 300 170" role="img" aria-label="${esc(label)}" class="asus-art"><defs><linearGradient id="asusface"><stop stop-color="${dark?'#1b1e20':'#c7ccce'}"/><stop offset=".25" stop-color="${body}"/><stop offset=".80" stop-color="${dark?'#303235':'#f0f1f2'}"/><stop offset="1" stop-color="${edge}"/></linearGradient><pattern id="asusbrush" width="1" height="2" patternUnits="userSpaceOnUse"><path d="M0 1H1" stroke="${ink}" opacity=".11" stroke-width=".3"/></pattern></defs><g class="asus-cabinet" data-profile="${m.profile}" data-finish="${m.finish}">${art}</g><g class="asus-flow asus-rx" style="display:none"><text x="70" y="151" text-anchor="middle" font-size="6" fill="#65c4e8">RX</text><path d="M95 157H45" stroke="#65c4e8" stroke-width="1.3"/><path class="asus-packet" d="M95 157H45" stroke="#bde7f7" stroke-width="2.1" stroke-dasharray="6 44"/></g><g class="asus-flow asus-tx" style="display:none"><text x="230" y="151" text-anchor="middle" font-size="6" fill="#ebbe6d">TX</text><path d="M205 157H255" stroke="#ebbe6d" stroke-width="1.3"/><path class="asus-packet" d="M205 157H255" stroke="#ffe0a7" stroke-width="2.1" stroke-dasharray="6 44"/></g></svg>`;
+  };
+
   const MODELS = {
     freebox_pop: {
       label: 'Freebox Pop', pw: 601, ph: 335, box: [70, 56, 160, 89], wave: [150, 52],
@@ -871,6 +920,7 @@
   // interrupteurs Wi-Fi par bande : [clé = suffixe de l'option entity_…, icône, texte court du bouton, libellé]
   const BANDS = [['wifi_24', 'mdi:wifi', '2.4', 'wifi_24'], ['wifi_5', 'mdi:wifi', '5', 'wifi_5'], ['wifi_6', 'mdi:wifi', '6', 'wifi_6'], ['wifi_guest', 'mdi:account-multiple', '', 'wifi_guest'], ['wifi_iot', 'mdi:chip', '', 'wifi_iot']];
   // durée de fonctionnement : capteur en secondes / minutes / heures / jours, ou horodatage du dernier démarrage
+  Object.assign(MODELS, ASUS_MODELS);
   const ALIAS = { udr7: 'unifi_udr7', dreamrouter7: 'unifi_udr7', u7inwall: 'unifi_u7_iw', udmprose: 'unifi_udm_se', enterprisefortressgateway: 'unifi_efg', enterprisefortresscore: 'unifi_ef_core', e7campusindoor: 'unifi_e7_campus', e7audienceindoor: 'unifi_e7_audience', uwbxg: 'unifi_basestation_xg', uwbxgbk: 'unifi_basestation_xg_black', ukultra: 'unifi_swiss_army_knife', acshd: 'unifi_ac_hd', acm: 'unifi_ac_mesh', acmpro: 'unifi_ac_mesh_pro', udb: 'unifi_udb', uaccmpoeaf: 'unifi_udb', ubb: 'unifi_ubb', ubbxg: 'unifi_ubb', ubblink: 'unifi_ubb_link', uairwire: 'unifi_airwire', umr: 'unifi_umr', mobilerouter: 'unifi_umr', u5gbackup: 'unifi_u5g', ultebackup: 'unifi_u_lte', ultebackuppro: 'unifi_u_lte_pro', ultepro: 'unifi_u_lte_pro', bt: 'bt_whole_home', btwholehome: 'bt_whole_home', revolution: 'freebox_revolution', freeboxrevolution: 'freebox_revolution', freeboxv6: 'freebox_revolution', fritz: 'fritzbox', fritzbox7590: 'fritzbox', fritzbox7530: 'fritzbox', avm: 'fritzbox', generic: 'router', antennas: 'router', routeur: 'router', rog: 'asus_gt_be98', gtbe98: 'asus_gt_be98', rapture: 'asus_gt_be98', ac88u: 'asus_rt_ac88u', rtac88u: 'asus_rt_ac88u', be92u: 'asus_rt_be92u', rtbe92u: 'asus_rt_be92u', xiaomi: 'xiaomi_ax3000', deco: 'tplink_deco_m4', decom4: 'tplink_deco_m4', tplink: 'tplink_deco_m4', tplinkdeco: 'tplink_deco_m4', m4: 'tplink_deco_m4', ax3000: 'xiaomi_ax3000', freebox: 'freebox_pop', pop: 'freebox_pop', delta: 'freebox_delta', freeboxdelta: 'freebox_delta', ultra: 'freebox_ultra', freeboxultra: 'freebox_ultra', free: 'freebox_pop', sfr: 'sfr_box', sfrbox: 'sfr_box', box8: 'sfr_box', sfrbox8: 'sfr_box', orange: 'livebox', livebox6: 'livebox', livebox7: 'livebox', livebox5: 'livebox', liveboxfibre: 'livebox' };
   // UniFi product names as they are written, with or without "UniFi": « U7 Pro XG Wall », « UAP-AC-Lite »…
   const ufName = (n) => n.toLowerCase().replace(/\+/g, 'plus').replace(/[^a-z0-9]/g, '').replace(/^(unifi|uap)/, '');
@@ -888,6 +938,7 @@
 
   const UF = window.applianceUnifi; // states of the UniFi devices (card-helpers.js)
   const CSS = `
+.asus-art .asus-packet{animation:asus-traffic var(--asus-rate,2s) linear infinite}.noanim .asus-art .asus-packet{animation:none;display:none}@keyframes asus-traffic{to{stroke-dashoffset:-50}}@media(prefers-reduced-motion:reduce){.asus-art .asus-packet{animation:none;display:none}}
 :host{display:block;height:100%}ha-card{height:100%;box-sizing:border-box;display:block;padding:10px 12px 12px;overflow:hidden;
   --ib-ok:var(--appliance-ok-color,#43a047);--ib-alert:var(--appliance-alert-color,#db4437);--dn:#2f9bff;--up:#ff9f1a;--wifi:#4db2ff;--act:0;--spd:2s}
 .head{display:flex;flex-wrap:wrap;align-items:center;align-content:flex-start;justify-content:space-between;gap:4px 8px;min-height:var(--ac-head-min,0)}
@@ -990,6 +1041,10 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 .compact .ctrls{flex:none;gap:2px;margin-top:4px;flex-wrap:nowrap}
 .compact .ctrls button{width:21px;height:21px;--mdc-icon-size:13px}
 .compact .ctrls button.band{width:auto;min-width:21px;padding:0 6px 0 4px;font-size:9px}
+/* Exact ASUS values retain units in narrow cards; compact cabinet remains legible. */
+.asus .tile .v,.asus .tile .l span{white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
+.asus.compact .tiles{grid-template-columns:repeat(auto-fit,minmax(80px,1fr))}.asus.compact>svg.asus-art{flex:0 0 auto;width:100%;height:74px;min-height:74px}
+.asus.compact .tile .v small{white-space:normal;overflow-wrap:anywhere}
 ${UF.css}${UF.panelCss}.udp{margin-top:8px;padding:8px 10px;border-radius:12px;background:var(--ac-tile-bg,rgba(127,127,127,.09));font-size:12px;line-height:16px;color:var(--primary-text-color)}.udp.hide,.udr.hide{display:none}
 .udr{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:8px}.udr button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:44px;height:40px;padding:0 9px;border:0;border-radius:10px;cursor:pointer;background:var(--secondary-background-color,rgba(127,127,127,.18));color:var(--primary-text-color);font:600 13px/1 var(--paper-font-body1_-_font-family,Roboto,sans-serif)}
 .udr button::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--secondary-text-color);opacity:.45}.udr .on::before{background:var(--ib-ok);opacity:1}.udr .sel{box-shadow:inset 0 0 0 2px var(--primary-color,#03a9f4)}
@@ -1181,6 +1236,7 @@ ${AIR.css}${UFR.dead}.dead .ufd *,.dead .desk .port .led{opacity:0!important;ani
   };
 
   const SVG = (label, m, drawing, c) => {
+    if (m.asus) return asusArt(m,label);
     if (m.link) return LINK(label);
     if (m.air) return AIR.SVG(label, m, c, esc, UF.chip(Math.min(m.box[0] + m.box[2] - 4, 236), m.box[1] + 10, Math.max(m.box[0] + 4, 64), m.box[1] + 10));
     if (m.umr) return UMR(label, m.umr === 'max');
@@ -1402,6 +1458,7 @@ ${m.uf ? '        <div class="udr hide" id="ibports"></div><div class="udp hide"
     }
 
     _cmd(k) {
+      if (pick(this._c).asus) return; // no native ASUSWRT controls
       const c = this._c, hass = this._hass; if (!hass) return;
       // Wi-Fi (ou une bande) : couper demande confirmation (désactivable avec confirm_actions: false), rallumer se fait d'un appui
       const wid = k === 'wifi' ? c.entity_wifi : BANDS.some((b) => b[0] === k) ? c['entity_' + k] : '';
@@ -1581,9 +1638,38 @@ ${m.uf ? '        <div class="udr hide" id="ibports"></div><div class="udp hide"
       const poe = v('poe'); set('poeon', poe != null); this._root.querySelector('.poep').classList.toggle('on', poe === 'on'); set('locon', v('locate') === 'on');
     }
 
+    _renderAsus() {
+      const c=this._c,r=this._root,card=this._card,m=this._model,st=asusLink(this._st(c.entity));
+      card.className=`asus ${c.compact===true?'compact':''} ${c.animations===false?'noanim':''}`;
+      r.getElementById('ibtitle').textContent=c.name||m.label;
+      const badge=r.getElementById('ibbadge');badge.textContent=this._t(st);badge.style.display=c.show_status===false||!c.entity?'none':'';
+      r.getElementById('ibctrls').classList.add('hide');
+      const read=k=>this._st(c['entity_'+k]);
+      const reg=k=>this._hass?.entities?.[c['entity_'+k]];
+      const typed=(k,key,cls,unit,min=0,max=Infinity)=>{
+        const s=read(k),e=reg(k),n=asusNum(s),u=s?.attributes?.unit_of_measurement||'';
+        if(e?.platform==='asuswrt'&&e.translation_key&&e.translation_key!==key)return null;
+        if(cls&&s?.attributes?.device_class!==cls||unit&&!unit.includes(u)||!Number.isFinite(n)||n<min||n>max)return null;
+        return {n,unit:u};
+      };
+      const dn=asusRate(read('download'),reg('download'),'download'),up=asusRate(read('upload'),reg('upload'),'upload');
+      for(const [k,v] of [['rx',dn],['tx',up]]){
+        const flow=r.querySelector('.asus-'+k),valid=v&&v.mb>0&&st!=='offline';
+        flow.style.display=valid?'':'none';if(valid)flow.style.setProperty('--asus-rate',`${2.6-2.1*Math.min(1,Math.sqrt(v.mb/1000))}s`);
+      }
+      const uptime=read('uptime'),utreg=reg('uptime'),utc=uptime?.attributes?.device_class,okUptime=/^sensor\.[a-z0-9_]+$/.test(uptime?.entity_id||'')&&(!utreg?.translation_key||utreg.platform!=='asuswrt'||['last_boot','uptime'].includes(utreg.translation_key))&&((utc==='timestamp'&&Number.isFinite(Date.parse(uptime.state)))||(utc==='duration'&&Number.isFinite(asusNum(uptime))&&asusNum(uptime)>=0));
+      const V={download:dn,upload:up,devices:typed('devices','devices_connected',null,['']),cpu:typed('cpu','cpu_usage',null,['%'],0,100),memory:typed('memory','memory_usage',null,['%'],0,100),cpu_temp:typed('cpu_temp','cpu_temperature','temperature',['°C','°F'],-100,200),data_received:typed('data_received','download','data_size',['GB','MB','TB','GiB','MiB'],0),data_sent:typed('data_sent','upload','data_size',['GB','MB','TB','GiB','MiB'],0),uptime:okUptime?{text:window.applianceUptime(uptime,window.applianceLocale(c,this._hass)),unit:''}:null};
+      r.querySelectorAll('.tile[data-k]').forEach(el=>{
+        const k=el.dataset.k,v=V[k],show=!!v&&c['show_'+k]!==false;el.classList.toggle('hide',!show);
+        if(!show)return;el.querySelector('.lbl').textContent=this._l(k);const small=document.createElement('small');small.textContent=v.unit;el.querySelector('.v').replaceChildren(v.text??this._fmt(v.n,k==='devices'?0:2),small);
+      });
+      window.applianceExtraTiles(this,r.querySelector('.tiles'),c.extra_tiles,this._hass,c);
+    }
+
     _render() {
       if (!this._built || this._model !== pick(this._c) || this._drawing !== (!pick(this._c).img || /^(svg|drawing|dessin)$/i.test(String(this._c.illustration || '')))) this._build();
       const c = this._c, r = this._root, card = this._card, m = this._model;
+      if (m.asus) { this._renderAsus(); return; }
       const key = !m.uf ? '' : m.link ? this._link() : m.air ? this._airkey() : this._uf(), st = m.uf ? UF.base(key) : this._state();
       this._clock();
       const wifiS = this._st(c.entity_wifi), bandS = BANDS.map((b) => this._st(c['entity_' + b[0]])).filter(Boolean);
@@ -1679,10 +1765,15 @@ ${m.uf ? '        <div class="udr hide" id="ibports"></div><div class="udp hide"
       const bool = (name, def = true) => ({ name, selector: { boolean: {} }, default: def });
       this._form.hass = this._hass;
       this._form.data = this._c;
-      const { uf, cell, rack, air, side } = MODELS[modelKey(this._c.model)] || {};
+      const { uf, cell, rack, air, side, asus } = MODELS[modelKey(this._c.model)] || {};
       const model = { name: 'model', selector: { select: { mode: 'dropdown', options: Object.entries(MODELS).map(([value, m]) => ({ value, label: m.label })) } } };
       // airMAX radio: one entity is enough, the others are there to replace what the card finds
-      if (air) this._form.schema = [
+      if (asus) this._form.schema = [
+        {name:'name',selector:{text:{}}},model,ent('entity','binary_sensor'),...['download','upload','devices','uptime','cpu','memory','cpu_temp','data_received','data_sent'].map(k=>ent('entity_'+k,'sensor')),
+        {name:'labels',selector:{object:{}}},{name:'illustration_size',selector:{number:{min:30,max:300,step:5,mode:'slider',unit_of_measurement:'%'}}},{name:'transparent',selector:{boolean:{}}},...window.applianceTileFields(this._hass),{name:'extra_tiles',selector:{object:{}}},...window.applianceActionFields,window.applianceLanguageField(T),
+        {type:'grid',name:'',schema:[bool('show_status'),bool('compact',false),bool('show_download'),bool('show_upload'),bool('show_devices'),bool('show_uptime'),bool('show_cpu'),bool('show_memory'),bool('show_cpu_temp'),bool('show_data_received'),bool('show_data_sent'),bool('animations')]}
+      ];
+      else if (air) this._form.schema = [
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } }, model, ...(side ? [{ name: 'view', selector: { select: { mode: 'dropdown', options: ['front', 'side'].map((value) => ({ value, label: this._own('v_' + value, '') })) } } }] : []), ent('entity'),
         { type: 'expandable', name: '', title: this._own('more', ''), flatten: true, schema: [ent('entity_link'), ent('entity_signal', 'sensor'), ...Object.keys(AIR.KEYS).map((k) => ent('entity_' + k, AIR.TAGS[k] ? 'binary_sensor' : 'sensor')), ent('entity_firmware', 'update'), ent('entity_reboot', 'button'), { name: 'max_speed', selector: { number: { min: 10, max: 10000, step: 10, mode: 'box', unit_of_measurement: 'Mb/s' } } }] },

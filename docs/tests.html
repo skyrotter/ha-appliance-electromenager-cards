@@ -3620,6 +3620,27 @@ ok('no page errors',__errors.length===0,__errors.join('; '));
  c=C({t:10,h:50,ch:'off',ab:'off',d:'closed',pos:0}); c.sr.querySelector('[data-a=heater]').click(); c.sr.querySelector('[data-a=open]').click();
  ok('coop buttons: heater toggle, door open_cover',JSON.stringify(c.h.calls[0])==='["switch","toggle",{"entity_id":"switch.ch"}]'&&JSON.stringify(c.h.calls[1])==='["cover","open_cover",{"entity_id":"cover.d"}]',JSON.stringify(c.h.calls)); }
  // box internet : extra_tiles
+// ASUS exact source-led front profiles and explicit telemetry-only behavior.
+{
+ const keys=['asus_zenwifi_xt8_white','asus_zenwifi_xt8_black','asus_zenwifi_pro_xt12','asus_zenwifi_pro_et12','asus_zenwifi_bq16','asus_rt_ax58u','asus_rt_ax86u','asus_rt_ax88u'];
+ const rate={device_class:'data_rate',unit_of_measurement:'Mbit/s'}, con={device_class:'connectivity'},cfg={entity:'binary_sensor.link',entity_download:'sensor.rx',entity_upload:'sensor.tx',entity_devices:'sensor.clients',entity_reboot:'button.restart',entity_wifi:'switch.wifi',entity_led:'switch.light'};
+ const make=(d,u,link)=>[mk('binary_sensor.link',link,con),mk('sensor.rx',d,rate),mk('sensor.tx',u,rate),mk('sensor.clients',12),mk('button.restart','unknown'),mk('switch.wifi','on'),mk('switch.light','on')];
+ for(const model of keys)for(const compact of [false,true]){
+   const c=card('internet-box',{model,compact,...cfg},make(10,12,'on'),'en'),q=k=>c.sr.querySelector(k),art=q('.asus-cabinet').outerHTML,geo=q('.asus-cabinet').getBBox();
+   ok('ASUS '+model+' compact='+compact+' frontal vector installed',!!art&&geo.width>0&&geo.height>0&&geo.x>=0&&geo.y>=0&&geo.x+geo.width<=300&&geo.y+geo.height<=170);
+   ok('ASUS '+model+' two valid measured rates animate abstract indicators',q('.asus-rx').style.display!=='none'&&q('.asus-tx').style.display!=='none');
+   ok('ASUS '+model+' valid device count, no native hardware controls',!q('.tile[data-k="devices"]').classList.contains('hide')&&q('#ibctrls').classList.contains('hide'));
+   c.el._cmd('reboot');c.el._cmd('wifi');c.el._cmd('led');ok('ASUS '+model+' no synthetic service calls',c.h.calls.length===0);
+   for(const [d,u,link] of [[0,0,'on'],['unknown','unavailable','unknown'],[10,12,'off'],[-1,-2,'on'],['10 bogus','12 bogus','on']]){
+    c.el.hass=hassOf(make(d,u,link),'en');ok('ASUS '+model+' rejects inactive or malformed traffic '+d+' '+link,q('.asus-rx').style.display==='none'&&q('.asus-tx').style.display==='none');ok('ASUS '+model+' physical drawing is state invariant',q('.asus-cabinet').outerHTML===art);
+   }
+   const h=hassOf(make(12,12,'on'),'en');h.entities={'sensor.rx':{platform:'asuswrt',translation_key:'upload_speed'},'sensor.tx':{platform:'asuswrt',translation_key:'download_speed'}};c.el.hass=h;ok('ASUS '+model+' rejects opposite native rate keys',q('.asus-rx').style.display==='none'&&q('.asus-tx').style.display==='none');
+   c.el.hass=hassOf([mk('binary_sensor.link','unknown',con),mk('sensor.rx',100,{device_class:'data_size',unit_of_measurement:'GB'}),mk('sensor.tx',100,{unit_of_measurement:'Mbit/s'}),mk('sensor.clients','oops')],'en');ok('ASUS '+model+' rejects counters and unknown unit/class',q('.asus-rx').style.display==='none'&&q('.asus-tx').style.display==='none'&&q('.tile[data-k="devices"]').classList.contains('hide'));
+   c.el.remove();
+ }
+ const u=card('internet-box',{model:keys[0],entity_download:'sensor.rx'},[mk('sensor.rx',12,rate)],'en');ok('ASUS unreported connectivity badge hidden; measurement still separate',u.sr.getElementById('ibbadge').style.display==='none'&&u.sr.querySelector('.asus-rx').style.display!=='none');u.el.remove();
+}
+
  {const c=card('internet-box',{entity_download:'sensor.dl',extra_tiles:[{entity:'sensor.fan',name:'Fan',icon:'mdi:fan'},'sensor.tmp','sensor.gone']},[mk('sensor.dl',120,{unit_of_measurement:'Mbit/s'}),mk('sensor.fan',1800,{unit_of_measurement:'rpm'}),mk('sensor.tmp',52,{unit_of_measurement:'°C',friendly_name:'CPU temp'}),mk('sensor.gone','unavailable')],'en');
  const ex=[...c.sr.querySelectorAll('.tile.extra')];
  ok('internet box: extra_tiles shown (fan, temperature), unavailable one hidden',ex.length===2&&/Fan/.test(ex[0].textContent)&&/1,800/.test(ex[0].textContent)&&/CPU temp/.test(ex[1].textContent),ex.map(e=>e.textContent).join(' | '));

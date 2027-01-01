@@ -396,3 +396,5 @@ extra_tiles:
   - { entity: sensor.freebox_server_ventilateur_1, name: Fan, icon: mdi:fan }
   - { entity: sensor.freebox_disque_dur_utilisation, name: Disk, icon: mdi:harddisk }
 ```
+
+[ASUS exact router fronts](asus-exact.md)
