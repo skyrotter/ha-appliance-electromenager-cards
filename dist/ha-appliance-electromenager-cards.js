@@ -4911,6 +4911,51 @@ PRINTER_PHOTO.hp_3202dw = {
 PRINTER_PHOTO.hp_3201dw = { ...PRINTER_PHOTO.hp_3202dw, art: () => PRINTER_PHOTO.hp_3202dw.art(true) };
 Object.assign(PRINTER_ALIAS, { hp: "hp_3202dw", hp3202: "hp_3202dw", hp3202dw: "hp_3202dw", hp3202dn: "hp_3202dw", "3202dw": "hp_3202dw", "3202dn": "hp_3202dw", hp3201dw: "hp_3201dw", hp3201dn: "hp_3201dw", "3201dw": "hp_3201dw", "3201dn": "hp_3201dw", hpcolorlaserjetpro3202: "hp_3202dw", hpcolorlaserjetpro3202dw: "hp_3202dw", hpcolorlaserjetpro3201dw: "hp_3201dw" });
 
+/* OEM HP exact straight front elevations. No inferred physical paper, display,
+   LED, cartridge level or motion. Detached status cue only. */
+const HP_OFFICE=Object.freeze({
+ hp_oj9120e_svg:{sku:"OfficeJet Pro 9120e",w:439.3,h:278,finish:"white-charcoal",shell:"oj91",colour:true,scanner:true,drawers:1},
+ hp_oj9132e_svg:{sku:"OfficeJet Pro 9132e",w:437,h:318.3,finish:"white-charcoal",shell:"oj91",colour:true,scanner:true,drawers:2},
+ hp_oj9730e_svg:{sku:"OfficeJet Pro 9730e",w:581,h:386,finish:"white",shell:"oj97",colour:true,scanner:true,drawers:2},
+ hp_lj4002dn_svg:{sku:"LaserJet Pro 4002dn",w:381,h:216,finish:"white",shell:"lj40",colour:false,scanner:false,drawers:1},
+ hp_lj4002dw_svg:{sku:"LaserJet Pro 4002dw",w:381,h:216,finish:"white",shell:"lj40",colour:false,scanner:false,drawers:1},
+ hp_ljm4102fdn_svg:{sku:"LaserJet Pro MFP 4102fdn",w:420,h:323,finish:"white",shell:"lj41",colour:false,scanner:true,drawers:1},
+ hp_ljm4102fdw_svg:{sku:"LaserJet Pro MFP 4102fdw",w:420,h:323,finish:"white",shell:"lj41",colour:false,scanner:true,drawers:1},
+});
+const hpOfficeModel=c=>c&&Object.hasOwn(HP_OFFICE,c.model)?HP_OFFICE[c.model]:null;
+const hpOfficeRect=(x,y,w,h,fill,r=.8,stroke="none")=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width=".5"/>`;
+const hpOfficeArt=c=>{
+ const m=hpOfficeModel(c);if(!m)return null;
+ // Use true width/height ratio, with readable individual art fitted to common prism.
+ const w=Math.min(107,m.w*.26),h=w*m.h/m.w,x=(120-w)/2,y=70-h/2;
+ const r=hpOfficeRect,body="#e9ecec",face="#f3f5f5",edge="#a9aeaf",slate="#464c4e",dark="#2a3133",slot="#161c1f",trim="#777e80";
+ const logo=(cx,cy)=>`<circle cx="${cx}" cy="${cy}" r="3.7" fill="#b4babb"/><text x="${cx}" y="${cy+1.5}" text-anchor="middle" font-size="4.4" font-style="italic" font-family="sans-serif" fill="#f1f3f4">hp</text>`;
+ const screen=(xx,yy,ww,hh)=>r(xx,yy,ww,hh,slot,1.3)+r(xx+1,yy+1,ww-2,hh-2,"#77868a",.65);
+ const grip=(xx,yy,ww)=>r(xx,yy,ww,4,"#a1aaad",1.2,edge);
+ let a=r(0,0,100,100,body,3,edge);
+ if(m.shell==="lj40"){
+  a+=r(1,1,98,13,face,2,edge)+r(20,1,57,8,slot,1)+r(80,1,18,12,dark,1)+screen(82,2,14,4)+r(83,8,3,2,trim,.3)+r(88,8,3,2,trim,.3)+r(93,8,3,2,trim,.3);
+  a+=r(1,15,98,53,face,1,edge)+logo(50,43)+r(87,21,8,4,body,1,edge)+r(8,58,19,3,body,.3,edge);
+  a+=r(1,69,98,30,body,1,edge)+grip(37,85,26)+r(21,82,2,7,trim,.4);
+ }else if(m.shell==="lj41"){
+  a+=r(0,1,100,22,face,2,edge)+r(33,2,62,12,slate,2)+r(1,18,98,6,body,1,edge)+r(19,24,70,25,slot,1)+r(1,24,17,25,face,1)+r(90,24,9,25,face,1)+screen(0,13,24,20)+r(5,39,2,6,slot,.5);
+  a+=r(1,49,98,32,face,2,edge)+logo(51,65)+r(85,54,8,4,body,1,edge)+r(8,75,23,2.8,body,.4,edge)+r(1,82,98,17,body,1,edge)+grip(36,92,29)+r(21,89,2,5,trim,.4);
+ }else{
+  const wide=m.shell==="oj97",dual=m.drawers===2,top=wide?20:23,screenW=m.sku.endsWith("9120e")?20:27;
+  a+=r(1,1,98,top,wide?face:dark,2,edge)+r(2,1,80,top-5,wide?face:trim,2)+r(46,2,34,9,wide?trim:slate,1);
+  a+=r(1,top+1,98,dual?35:48,face,1,edge)+screen(wide?6:9,top+2,screenW,17)+logo(52,top+20);
+  const yy=dual?59:73,base=wide?body:dark;
+  a+=r(1,yy-2,98,100-(yy-2),base,2,edge)+r(18,yy,68,7,slot,1);
+  for(let i=0;i<m.drawers;i++){const hh=(90-(yy+7))/m.drawers+3,py=yy+7+i*hh;
+   a+=r(18,py,68,hh-1,wide||dual&&i===0?body:slate,1,edge)+grip(37,py+hh-6,28);
+  }
+  if(wide)a+=r(4,yy+4,3,2,slot,.2)+r(9,yy+4,4,2,body,.4,edge);
+ }
+ return `<g data-model="${m.sku}" data-view="front" data-finish="${m.finish}" data-physical-width="${m.w}" data-physical-height="${m.h}"><g transform="translate(${x} ${y}) scale(${w/100} ${h/100})">${a}</g><circle class="hp-office-cue" cx="60" cy="${y+h+7}" r="2.6"/></g>`;
+};
+const SVG_PRINTER_BEFORE_HP_OFFICE=SVG.printer;
+SVG.printer=c=>hpOfficeArt(c)||SVG_PRINTER_BEFORE_HP_OFFICE(c);
+
 /* Ascenseur de vidéoprojecteur (#1007) : vue en coupe du faux plafond. Le moteur reste dans le plénum, le vidéoprojecteur descend
    sur un bras en ciseaux avec la trappe du plafond sous lui (au ras du plafond quand il est remonté).
    --lp (posé par la carte) = part de la descente, 0 (remonté) à 1 (descendu), animée en douceur ; le voyant est rouge remonté,
@@ -7519,7 +7564,15 @@ const deviceFill = (rules, cfg, hass) => {
   }
   return { cfg: out, reg, dev: hass.devices, miss: all.concat(kids).map((e) => e.entity_id).filter((i) => !S[i]) };
 };
-const deviceRules = (kind) => {
+const deviceRules = (kind,c) => {
+  if(kind==="printer"&&hpOfficeModel(c)){
+    const model=hpOfficeModel(c),words=model.colour?["black","cyan","magenta","yellow"]:["black"],supply=model.colour?"ink":"toner";
+    return {
+      entity:"ipp.sensor:printer|printer_state|state;sensor:printer_status|printer_state",
+      counter:"ipp.sensor:pages_completed;sensor:page_counter|total_pages|pages_completed",
+      ...Object.fromEntries(words.map(k=>["ink_"+k,"ipp.sensor:"+k+"_"+supply+"|"+k+"_"+supply+"_remaining|"+k+"_level;sensor:"+k+"_"+supply+"_remaining|"+supply+"_"+k+"!photo|matte|light|low|empty|waste|maintenance|drum|fuser|transfer"]))
+    };
+  }
   const own = DV_KINDS[kind] || {};
   return { ...Object.fromEntries(DEF[kind].fields.filter((f) => DV_COMMON[f]).map((f) => [f, DV_COMMON[f]])), ...own };
 };
@@ -7607,9 +7660,9 @@ const dvContext = (rules, cfg, hass) => {
   const ctx = { fields: [] };
   let r, key, from;
   const found = () => {
-    const ids = dvIds(cfg()), k = ids.join(), h = hass();
+    const ids = dvIds(cfg()), activeRules = rules(), k = ids.join()+"|"+JSON.stringify(activeRules), h = hass();
     if (!r || k !== key || deviceStale(r, h)) {
-      key = k; r = deviceFill(rules(), { device: ids }, h);
+      key = k; r = deviceFill(activeRules, { device: ids }, h);
       from = r.reg && new Set(Object.values(r.reg).filter((e) => e && ids.includes(e.device_id)).map((e) => e.platform));
     }
     return r.cfg;
@@ -7656,9 +7709,16 @@ const dvContext = (rules, cfg, hass) => {
 const deviceForm = (form, rules) => {
   if (!rules || !form || !Array.isArray(form.schema) || !form.schema.some((x) => x.name === "device")) return form;
   const base = form.schema, assert = form.assertConfig;
-  let cfg, el, laid;
-  const ctx = dvContext(() => rules, () => cfg, () => (el && el.hass) || dvPage());
-  const schemaFor = (c, e) => { cfg = c; if (e) el = e; return dvIds(c).length ? (laid ??= dvLayout(base, rules, ctx))() : base; };
+  let cfg, el, laid, ruleKey;
+  const current = () => typeof rules === "function" ? rules(cfg) : rules;
+  const ctx = dvContext(current, () => cfg, () => (el && el.hass) || dvPage());
+  const schemaFor = (c, e) => {
+    cfg = c; if (e) el = e;
+    if (!dvIds(c).length) return base;
+    const r = current(), key = typeof rules === "function" ? JSON.stringify(r) : null;
+    if (!laid || key !== ruleKey) { ruleKey = key; laid = dvLayout(base, r, ctx); }
+    return laid();
+  };
   return { ...form, schemaFor, computeHelper: ctx.helper(form.computeHelper),
     assertConfig(c) { if (assert) assert.call(this, c); if (this) this.schema = schemaFor(c, this); } };
 };
@@ -7792,8 +7852,8 @@ class ApplianceCardBase extends HTMLElement {
     }
     this._clearConfirmation();
     this._cfgIn = { ...config };
-    this._dv = deviceFill(deviceRules(this.constructor.kind), this._cfgIn, this._hass || dvPage());
-    this._config = autonotifyFill(this.constructor.kind, this._dv.cfg, this._hass, this._cfgIn);
+    this._dv = deviceFill(deviceRules(this.constructor.kind,this._cfgIn), this._cfgIn, this._hass || dvPage());
+    this._config = hpOfficeConfig(this.constructor.kind,autonotifyFill(this.constructor.kind, this._dv.cfg, this._hass, this._cfgIn));
     this._anSig = this._hass && this._hass.entities; this._anDev = this._hass && this._hass.devices;
     // options des lectures d'historique changées : on oublie ce qui a été lu (dernier cycle, durée de référence, période, durée d'utilisation)
     // et les lectures encore en cours pour l'ancienne config sont ignorées (jeton _fetchTok)
@@ -7823,8 +7883,8 @@ class ApplianceCardBase extends HTMLElement {
     const stale = deviceStale(this._dv, hass);
     if (this._cfgIn && hass && (stale || hass.entities !== this._anSig || hass.devices !== this._anDev)) {
       this._anSig = hass.entities; this._anDev = hass.devices;
-      if (stale) this._dv = deviceFill(deviceRules(this._kind), this._cfgIn, hass);
-      const nc = autonotifyFill(this._kind, this._dv.cfg, hass, this._cfgIn);
+      if (stale) this._dv = deviceFill(deviceRules(this._kind,this._cfgIn), this._cfgIn, hass);
+      const nc = hpOfficeConfig(this._kind,autonotifyFill(this._kind, this._dv.cfg, hass, this._cfgIn));
       if (nc.entity !== this._config.entity || nc.unload_entity !== this._config.unload_entity || (stale && JSON.stringify(nc) !== JSON.stringify(this._config))) { this.setConfig(this._cfgIn); return; }
     }
     if (this._config) this._update(false);
@@ -8824,6 +8884,7 @@ ApplianceCardBase.prototype._compute = function () {
     if (t.length) m.tempVal = Math.max(...t);
   }
 
+  if(kind==="printer"&&hpOfficeModel(c)) return hpOfficeCompute(hass,c,m);
   const ref = main || sw;
   const mainIds = ["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1", "zone_2", "zone_3", "zone_4", "zone_5", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5"].map((k) => c[k]).filter(Boolean)
     .concat(kind === "air_fryer" ? basketList(c).map((b) => b.entity) : [])
@@ -10323,6 +10384,40 @@ const egSlots = (hass, c, m) => {
   });
 };
 
+const hpOfficeConfig=(kind,c)=>{
+  if(kind!=="printer"||!hpOfficeModel(c))return c;
+  const model=hpOfficeModel(c);
+  return {...c,switch:null,extra_controls:[],ink_color:null,...(model.colour?{}:{ink_cyan:null,ink_magenta:null,ink_yellow:null}),
+    tap_action:{action:"more-info"},hold_action:{action:"none"},double_tap_action:{action:"none"}};
+};
+const hpOfficeSensorNumber=(s,units)=>s&&domainOf(s.entity_id)==="sensor"&&units.test(s.attributes?.unit_of_measurement||"")&&
+ /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(String(s.state).trim())&&Number.isFinite(Number(s.state))&&Number(s.state)>=0?Number(s.state):null;
+const hpOfficeCompute=(hass,c,m)=>{
+ const S=i=>hass.states[i],model=hpOfficeModel(c),raw=m.main&&domainOf(m.main.entity_id)==="sensor"?String(m.main.state).toLowerCase().trim().replace(/[ -]+/g,"_"):"";
+ // IPP actual enum: idle / printing / stopped. Explicit manually mapped status
+ // reports may be more detailed; no inferred scanner, power or physical ink.
+ const states={idle:"standby",ready:"standby",standby:"standby",sleep:"standby",deep_sleep:"standby",printing:"printing",processing:"running",warmup:"running",warming_up:"running",scanning:"scanning",other:"unavailable",stopped:"failed",failed:"failed",error:"failed",off:"off",power_off:"off",offline:"unavailable"};
+ m.status=Object.hasOwn(states,raw)&&!(raw==="scanning"&&!model.scanner)?states[raw]:"unavailable";
+ const msg=S(c.status_message),native=m.main?.attributes?.state_message;
+ const text=msg&&domainOf(msg.entity_id)==="sensor"&&!BAD.includes(String(msg.state).toLowerCase())?String(msg.state).trim():typeof native==="string"?native.trim():"";
+ const reasons=Array.isArray(m.main?.attributes?.state_reason)?m.main.attributes.state_reason:[m.main?.attributes?.state_reason];
+ const fault=reasons.find(v=>typeof v==="string"&&/^(media-jam(-error)?|media-empty-error|marker-supply-empty-error|cover-open-error|door-open-error)$/.test(v));
+ if(m.status!=="unavailable"&&m.status!=="off"&&(/^(paper_jam|paper jam|no_paper|no paper|out of paper|no_ink|no ink|no_toner|no toner|cover_open|cover open|door_open|door open|error|stopped|service requested)$/i.test(text)||fault)){
+   m.alerts.push(fault||text);m.status="failed";
+ }
+ const mapped=[["k","ink_black",c.ink_black],...(model.colour?[["c","ink_cyan",c.ink_cyan],["m","ink_magenta",c.ink_magenta],["y","ink_yellow",c.ink_yellow]]:[])].filter(x=>x[2]);
+ const low=Number(c.ink_low)>0&&Number(c.ink_low)<=100?Number(c.ink_low):15;
+ m.ink=mapped.filter(x=>mapped.filter(y=>y[2]===x[2]).length===1).map(([k,key,id])=>{
+   const q=S(id),v=/(waste|maintenance|drum|fuser|transfer)/i.test(id+" "+(q?.attributes?.marker_type||""))||(model.colour? /toner/i.test(id+" "+(q?.attributes?.marker_type||"")) : /ink/i.test(id+" "+(q?.attributes?.marker_type||"")))?null:hpOfficeSensorNumber(q,/^%$/),valid=v!==null&&v<=100?v:null;
+   return {k,key,id,v:valid,low:valid!==null&&valid<low};
+ });
+ if(!m.ink.length)m.ink=null;
+ const pg=hpOfficeSensorNumber(S(c.counter),/^(|pages?)$/i);m.hpOfficePages=Number.isInteger(pg)?pg:null;
+ m.hpOfficeJob=raw;m.offline=raw==="offline";m.sw=null;m.lights=false;m.progress=null;m.remaining=null;
+ const measured=hpOfficeSensorNumber(m.pw,/^(W|kW)$/);m.watts=m.wGrid=measured===null?null:measured*(m.pw.attributes.unit_of_measurement==="kW"?1000:1);m.wSolar=null;
+ return m;
+};
+
 /* DOM, illustration and telemetry tile rendering per appliance kind (split out of base.js). */
 ApplianceCardBase.prototype._render = function (m) {
   const hass = this._hass, c = this._config, kind = this._kind;
@@ -10382,6 +10477,7 @@ ApplianceCardBase.prototype._render = function (m) {
   if (kind === "projector_screen") $("wrap").style.setProperty("--sp", (m.scrPos ?? 0).toFixed(3));
   if (kind === "projector_lift") { $("wrap").style.setProperty("--lp", (m.liftPos ?? 0).toFixed(3)); $("wrap").classList.toggle("beam-on", !!m.beam); }
   // réservoirs de l'imprimante (Epson ET-2850) : niveau de chaque encre ; sans capteur, la photo reste telle quelle
+  if (kind === "printer" && hpOfficeModel(c)) { const g=this.shadowRoot.querySelector(".hp-office-cue");if(g)g.setAttribute("data-job",m.status==="failed"?"failed":m.status==="unavailable"?"unavailable":m.hpOfficeJob); }
   if (kind === "printer") for (const k of ["k", "c", "m", "y"]) {
     const i = (m.ink || []).find((x) => x.k === k), w = $("wrap");
     w.classList.toggle(`tk-${k}`, !!i && i.v != null); w.classList.toggle(`tl-${k}`, !!i && i.low);
@@ -10689,6 +10785,7 @@ ApplianceCardBase.prototype._render = function (m) {
   }
   if (ufText) statusTxt = ufText;
   if (kind === "kettle" && (m.kettleLifted || m.kettleForeign)) statusTxt = stateText(hass, m.main);
+  if(kind==="printer"&&hpOfficeModel(c)&&(m.status==="running"||m.hpOfficeJob==="other")&&m.main)statusTxt=stateText(hass,m.main);
   if (m.stageText) statusTxt = m.stageText; // Elegoo: what it is doing, in the words of the integration
   if (unknown) statusTxt = tr(hass, "ams_unknown");
   if (m.xbMedia === "paused" || (m.xbMedia && m.status === "screen_on")) statusTxt = tr(hass, m.xbMedia);
@@ -11218,7 +11315,7 @@ ApplianceCardBase.prototype._render = function (m) {
     if (c.counter && hass.states[c.counter] && !BAD.includes(String(hass.states[c.counter].state).toLowerCase())) tile("mdi:counter", fmtUnit(hass, hass.states[c.counter], 0), lb("counter"), c.counter);
   } else if (kind === "printer") {
     // compteur de pages (#1088)
-    const pg = c.counter ? num(hass.states[c.counter]) : null;
+    const pg = hpOfficeModel(c) ? m.hpOfficePages : c.counter ? num(hass.states[c.counter]) : null;
     if (pg != null) tile("mdi:file-document-multiple-outline", fmtNum(hass, pg, 0, 0, c.counter), lb("pages_printed"), c.counter);
   } else if (kind === "tool_charger") {
     if (m.batt != null) tile(m.status === "charging" ? "mdi:battery-charging" : "mdi:battery", `${fmtNum(hass, m.batt, 0, 0, c.battery_level)} %`, lb("battery"), c.battery_level);
@@ -12040,7 +12137,7 @@ function buildForm(kind) {
           ] : []),
           ...(kind === "printer" ? [
             { name: "model", selector: { select: { mode: "dropdown", options: [
-              { value: "", label: tr(null, "printer_drawing") }, { value: "samsung_c480", label: "Samsung Xpress C480W (photo)" }, { value: "brother_mfcj5955dw", label: "Brother MFC-J5955DW (photo)" }, { value: "brother_hl3270cdw", label: "Brother HL-L3270CDW (photo)" }, { value: "epson_et2850", label: "Epson EcoTank ET-2850 (photo)" }, { value: "hp_3202dw", label: "HP Color LaserJet Pro 3202dw (photo)" }, { value: "hp_3201dw", label: "HP Color LaserJet Pro 3201dw (photo)" }] } } },
+              { value: "", label: tr(null, "printer_drawing") }, { value: "samsung_c480", label: "Samsung Xpress C480W (photo)" }, { value: "brother_mfcj5955dw", label: "Brother MFC-J5955DW (photo)" }, { value: "brother_hl3270cdw", label: "Brother HL-L3270CDW (photo)" }, { value: "epson_et2850", label: "Epson EcoTank ET-2850 (photo)" }, { value: "hp_3202dw", label: "HP Color LaserJet Pro 3202dw (photo)" }, { value: "hp_3201dw", label: "HP Color LaserJet Pro 3201dw (photo)" }, ...Object.entries(HP_OFFICE).map(([value,m])=>({value,label:"HP "+m.sku+" (SVG)"}))] } } },
             // niveaux d'encre (tous les modèles), message d'état (Brother) et seuil d'encre faible
             ...["ink_black", "ink_cyan", "ink_magenta", "ink_yellow", "ink_color", "status_message"].map((name) => ({ name, selector: { entity: { domain: "sensor" } } })),
             { name: "ink_low", selector: { number: { min: 1, max: 100, step: 1, mode: "box", unit_of_measurement: "%" } } },
@@ -12110,7 +12207,7 @@ function buildForm(kind) {
     ],
     computeHelper: (s) => (s.name === "device" ? edLabel("f_device_help") : undefined),
     computeLabel: (s) => (/^(zone_state|compartment)_\d$/.test(s.name) ? `${edLabel(`f_${s.name.slice(0, -2)}`)} ${s.name.slice(-1)}` : s.name ? edLabel(kind === "printer" && s.name === "counter" ? "f_page_counter" : kind === "solar" && s.name === "max_power" ? "f_max_power_solar" : kind === "wine_cooler" && s.name === "max_temperature" ? "f_max_temperature_wine" : kind === "air_compressor" && s.name === "pressure" ? "f_pressure_tank" : ["contact_grill", "iron", "steam_station"].includes(kind) && s.name === "ready_minutes" ? "f_grill_ready_minutes" : kind === "cookeo" && s.name === "style" ? "f_cookeo_style" : kind === "fridge" && s.name === "style" ? "f_fridge_style" : kind === "fridge" && s.name === "finish" ? "f_fridge_finish" : kind === "tv" && s.name === "style" ? "f_tv_style" : kind === "tv" && s.name === "model" ? "f_tv_model" : kind === "ceiling_fan" && s.name === "show_controls" ? "f_show_fan_controls" : kind === "tv" && s.name === "show_controls" ? "f_show_controls_tv" : kind === "tv" && s.name === "show_media" ? "f_show_media_tv" : kind === "desktop_pc" && s.name === "style" ? "f_pc_style" : ["thermomix", "microwave", "vmc", "kettle", "phone_charger", "deep_fryer", "switch2"].includes(kind) && s.name === "model" ? "f_thermomix_model" : kind === "air_fryer" && s.name === "model" ? "f_thermomix_model" : kind === "smart_speaker" && s.name === "model" ? "f_speaker_model" : kind === "smart_speaker" && s.name === "finish" ? "f_speaker_finish" : ["printer_3d", "printer"].includes(kind) && s.name === "model" ? "f_printer_model" : ["monitor", "phone_charger", "piano", "thermomix", "printer"].includes(kind) && s.name === "standby_threshold" ? "f_standby_threshold_monitor" : ["ps5", "xbox_one"].includes(kind) && s.name === "standby_threshold" ? "f_standby_threshold_ps5" : kind === "switch2" && s.name === "standby_threshold" ? "f_standby_threshold_switch2" : kind === "server_rack" && s.name === "max_power" ? "f_max_power_rack" : kind === "radiator" && s.name === "max_power" ? "f_max_power_rad" : kind === "radiator" && s.name === "style" ? "f_radiator_style" : s.name === "view" ? "f_view" : `f_${s.name}`) : undefined),
-  }, deviceRules(kind));
+  }, kind==="printer" ? (c)=>deviceRules(kind,c) : deviceRules(kind));
 }
 
 /* ------------------------------------------------------------------ */
@@ -14419,6 +14516,14 @@ fill: var(--ac-alert, #ff3b30) !important;
 @keyframes hp-bar { 0% { stroke-dashoffset: 100; } 68%, 100% { stroke-dashoffset: 0; } }
 .k-printer.st-failed .hp-err { animation: ink-low 1.2s ease-in-out infinite; }
 .no-anim.k-printer .hp-sheet, .no-anim.k-printer .hp-bar, .no-anim.k-printer .hp-err { animation: none; } .no-anim.k-printer.st-printing .hp-sheet { opacity: 1; transform: none; }
+.hp-office-cue { fill: #94a3b8; }
+.hp-office-cue[data-job="printing"], .hp-office-cue[data-job="scanning"] { fill: #38bdf8; animation: hp-office-pulse 1.6s ease-in-out infinite; }
+.hp-office-cue[data-job="processing"] { fill: #818cf8; }
+.hp-office-cue[data-job="warmup"], .hp-office-cue[data-job="warming_up"] { fill: #f59e0b; }
+.hp-office-cue[data-job="failed"] { fill: #ef4444; }
+@keyframes hp-office-pulse { 0%,100% { opacity:1; } 50% { opacity:.36; } }
+.no-anim .hp-office-cue { animation:none!important; }
+@media (prefers-reduced-motion:reduce) { .hp-office-cue { animation:none!important; } }
 .vx text { font-family: system-ui, sans-serif; }
 .vx-disp text { font-size: 9px; font-weight: 700; fill: #2b3138; opacity: 0; }
 .vx-disp { fill: #c8cdd2; }

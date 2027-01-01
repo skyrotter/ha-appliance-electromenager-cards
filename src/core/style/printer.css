@@ -58,3 +58,13 @@
 @keyframes hp-bar { 0% { stroke-dashoffset: 100; } 68%, 100% { stroke-dashoffset: 0; } }
 .k-printer.st-failed .hp-err { animation: ink-low 1.2s ease-in-out infinite; }
 .no-anim.k-printer .hp-sheet, .no-anim.k-printer .hp-bar, .no-anim.k-printer .hp-err { animation: none; } .no-anim.k-printer.st-printing .hp-sheet { opacity: 1; transform: none; }
+
+/* Separate symbolic job cue, not a hardware LED, actual tank fill or motion. */
+.hp-office-cue { fill: #94a3b8; }
+.hp-office-cue[data-job="printing"], .hp-office-cue[data-job="scanning"] { fill: #38bdf8; animation: hp-office-pulse 1.6s ease-in-out infinite; }
+.hp-office-cue[data-job="processing"] { fill: #818cf8; }
+.hp-office-cue[data-job="warmup"], .hp-office-cue[data-job="warming_up"] { fill: #f59e0b; }
+.hp-office-cue[data-job="failed"] { fill: #ef4444; }
+@keyframes hp-office-pulse { 0%,100% { opacity:1; } 50% { opacity:.36; } }
+.no-anim .hp-office-cue { animation:none!important; }
+@media (prefers-reduced-motion:reduce) { .hp-office-cue { animation:none!important; } }
