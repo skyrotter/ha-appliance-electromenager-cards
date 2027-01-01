@@ -2188,7 +2188,8 @@
     "window_model": "Vindues- eller dørmodel",
     "same_height": "Samme tegningshøjde som et kort med dør",
     "power_toggle": "Én tænd/sluk-knap",
-    "show_power_buttons": "Vis tænd/sluk-knapperne"
+    "show_power_buttons": "Vis tænd/sluk-knapperne",
+    "show_door_alert": "Vis den røde advarsel »Dør åben«"
   },
   "light": {
     "white_warm": "Varm hvid",
@@ -4033,8 +4034,11 @@
     "model_sliding_door": "Skydedør",
     "model_front_door": "Hoveddør",
     "model_service_door": "Bagdør",
+    "model_interior_door": "Indvendig dør",
+    "model_wooden_door": "Trædør",
     "model_window": "Vindue",
     "model_double_window": "Vindue med to fløje",
+    "model_wooden_double_window": "Trævindue med to fløje",
     "model_roof_window": "Ovenlysvindue",
     "closed": "Lukket",
     "open": "Åben",

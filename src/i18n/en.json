@@ -2188,7 +2188,8 @@
     "window_model": "Window or door model",
     "same_height": "Same drawing height as a card with a door",
     "power_toggle": "Single on / off button",
-    "show_power_buttons": "Show the power buttons"
+    "show_power_buttons": "Show the power buttons",
+    "show_door_alert": "Show the red “Door open” warning"
   },
   "light": {
     "white_warm": "Warm white",
@@ -2873,8 +2874,11 @@
     "model_sliding_door": "Sliding door",
     "model_front_door": "Front door",
     "model_service_door": "Service door",
+    "model_interior_door": "Interior door",
+    "model_wooden_door": "Wooden door",
     "model_window": "Window",
     "model_double_window": "Window, two leaves",
+    "model_wooden_double_window": "Wooden window, two leaves",
     "model_roof_window": "Roof window",
     "closed": "Closed",
     "open": "Open",

@@ -2188,7 +2188,8 @@
     "window_model": "Model prozora ili vrata",
     "same_height": "Ista visina crteža kao na kartici sa vratima",
     "power_toggle": "Jedno dugme za uključivanje / isključivanje",
-    "show_power_buttons": "Prikaži dugmad za uključivanje / isključivanje"
+    "show_power_buttons": "Prikaži dugmad za uključivanje / isključivanje",
+    "show_door_alert": "Prikaži crveno upozorenje „Vrata otvorena“"
   },
   "light": {
     "white_warm": "Topla bela",
@@ -2873,8 +2874,11 @@
     "model_sliding_door": "Klizna vrata",
     "model_front_door": "Ulazna vrata",
     "model_service_door": "Servisna vrata",
+    "model_interior_door": "Sobna vrata",
+    "model_wooden_door": "Drvena vrata",
     "model_window": "Prozor",
     "model_double_window": "Dvokrilni prozor",
+    "model_wooden_double_window": "Dvokrilni drveni prozor",
     "model_roof_window": "Krovni prozor",
     "closed": "Zatvoreno",
     "open": "Otvoreno",
