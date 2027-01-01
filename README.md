@@ -2,7 +2,7 @@
 
 <p align="center"><a href="https://github.com/sponsors/skyrotter">❤️ Sponsor on GitHub</a> · <a href="https://paypal.me/skyrotter">💙 Donate with PayPal.me</a><br><a href="https://buymeacoffee.com/skyrotter"><img src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20coffee&emoji=%E2%98%95&slug=skyrotter&button_colour=FFDD00&font_colour=000000&font_family=Poppins&outline_colour=000000&coffee_colour=ffffff" alt="Buy me a coffee"></a></p>
 
-[![HACS](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://hacs.xyz)
+[![Home Assistant Marketplace](https://img.shields.io/badge/Home_Assistant-Marketplace-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 [![Validate](https://github.com/skyrotter/ha-appliance-electromenager-cards/actions/workflows/validate.yml/badge.svg)](https://github.com/skyrotter/ha-appliance-electromenager-cards/actions/workflows/validate.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/LICENSE)
 
@@ -50,18 +50,20 @@ Live renders of the cards, grouped by theme (simulated data).
 
 ## Installation
 
-**HACS (recommended)**
+**Marketplace (recommended)**
 
-Click this button to open the repository directly in HACS:
+Click this button to open the repository directly in the Home Assistant Marketplace:
 
-[![Open your Home Assistant instance and open the repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg?style=flat-square)](https://my.home-assistant.io/redirect/hacs_repository/?owner=skyrotter&repository=ha-appliance-electromenager-cards&category=dashboard)
+[![Open in Marketplace](https://img.shields.io/badge/Home_Assistant-Open_in_Marketplace-41BDF5?logo=homeassistant&logoColor=white)](https://my.home-assistant.io/redirect/hacs_repository/?owner=skyrotter&repository=ha-appliance-electromenager-cards&category=dashboard)
 
-**Manual Installation via HACS**
+**Or find it in the Marketplace**
 
-1. Open HACS → **Dashboard** (Frontend) and search for **Animated Appliance & Energy Cards**.
-2. Click **Download**, then reload your browser (Ctrl+F5).
+1. Open **Settings** → **Marketplace** and search for **Animated Appliance & Energy Cards**.
+2. Click **Install**, confirm, then reload your browser (Ctrl+F5).
 
-If the search does not find it yet: HACS → ⋮ → *Custom repositories* → add `https://github.com/skyrotter/ha-appliance-electromenager-cards` with the category **Dashboard**.
+If the search does not find it yet: **Add from link** (upper-right corner) → enter `https://github.com/skyrotter/ha-appliance-electromenager-cards` → **Add**.
+
+The Marketplace replaces HACS since Home Assistant 2026.11. On an older version, follow the same steps in HACS (**Download** instead of **Install**, ⋮ → *Custom repositories* instead of **Add from link**).
 
 **Manual**
 
@@ -140,7 +142,7 @@ Click a card for its options and examples.
 | [Heat pump, outdoor unit](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/air-conditioning.md) | `custom:appliance-heat-pump-card` |
 | [Bathroom extractor fan (VMC)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/vmc.md) | `custom:appliance-vmc-card` |
 | [Heat recovery ventilation (HRV / MVHR)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/heat-recovery.md) | `custom:appliance-heat-recovery-card` |
-| [Room climate (temperature, humidity, history, 24 styles incl. ecobee)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/room-climate.md) | `custom:appliance-room-climate-card` |
+| [Room climate (temperature, humidity, history, 57 styles including native sensors and ecobee)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/room-climate.md) | `custom:appliance-room-climate-card` |
 | [Dehumidifier](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/dehumidifier.md) | `custom:appliance-dehumidifier-card` |
 | [Air purifier](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/air-purifier.md) | `custom:appliance-air-purifier-card` |
 | [Airbowl air sanitiser](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/airbowl.md) | `custom:appliance-airbowl-card` |

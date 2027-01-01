@@ -623,8 +623,8 @@ c=card('washer',{entity:'sensor.s',program:'select.p'},[mk('sensor.s','run'),mk(
  c=wm({switch:'switch.p'},mk('sensor.s','detecting'),mk('switch.p','off')); ok('washer LG state with the plug off: off',has(c,'st-off')&&!/wm-/.test(c.wrap.className),c.wrap.className);
  c=wm({model:'lg_series5',animations:false},mk('sensor.s','steam_softening')); ok('washer LG animations: false: nothing moves',moves(c)==='',moves(c));
  // other words are untouched, and so are dryers and dishwashers
- c=wm({},mk('sensor.s','paused')); ok('washer "paused" (not LG): idle as before',has(c,'st-idle')&&!/wm-|ph-/.test(c.wrap.className)&&c.lcd()==='OFF',c.wrap.className);
- for(const [k,v] of [['dryer','pause'],['dishwasher','pause'],['dryer','reserved'],['dishwasher','error']]){c=card(k,{entity:'sensor.s'},[mk('sensor.s',v)],'en'); ok(`${k} ${v}: idle as before`,has(c,'st-idle')&&!/wm-/.test(c.wrap.className),c.wrap.className);}
+ c=wm({},mk('sensor.s','paused')); ok('washer "paused" (not LG): paused, nothing moves (#1153)',has(c,'st-paused')&&!/wm-|ph-/.test(c.wrap.className)&&c.lcd()==='PAUSE',c.wrap.className);
+ for(const [k,v] of [['dryer','reserved'],['dishwasher','error']]){c=card(k,{entity:'sensor.s'},[mk('sensor.s',v)],'en'); ok(`${k} ${v}: idle as before`,has(c,'st-idle')&&!/wm-/.test(c.wrap.className),c.wrap.className);}
 }
 {const lg=(cfg)=>card('washer',{entity:'sensor.s',door:'binary_sensor.d',...cfg},[mk('sensor.s','running'),mk('binary_sensor.d','on')]).sr,n=(r,q)=>r.querySelectorAll(q).length;
  const a=lg({model:'lg_series5'}),b=lg({model:'lg_series5',view:'side'}),k=lg({model:'lg_series5_black'}),g=lg({});
@@ -2151,6 +2151,26 @@ c=card('garland',{entity:'light.g'},[mk('light.g','off')]); ok('garland off',has
  c=rs('open',{}); ok('roller shutter assumed, no position -> all active',!dis(c,'open')&&!dis(c,'close'));
  document.querySelectorAll('appliance-roller-shutter-card').forEach((e)=>e.remove());
 }
+// #1209 : fenêtre oscillo-battante (entity_tilt, tilt_threshold, état « tilted »)
+{const C='binary_sensor.c', A='sensor.a', win=(cfg,sts,lang='en')=>card('window',{animations:false,...cfg},Object.entries(sts).map(([id,v])=>mk(id,...[].concat(v))),lang);
+ const st=(c)=>['tilted','open','partial','closed','unavailable','opening'].filter(x=>c.sr.querySelector('ha-card').classList.contains(x)).join(), bdg=(c)=>c.sr.getElementById('shbadge').textContent, leaf=(c)=>[...c.sr.querySelectorAll('.wn-sash>g')].map(g=>g.innerHTML);
+ const S={entity_state:C,entity_tilt:A}, shut=leaf(win({entity_state:C},{[C]:'off'})), wide=leaf(win({entity_state:C},{[C]:'on'}));
+ let c=win(S,{[C]:'on',[A]:'12'}); const tip=leaf(c); ok('window tilt: badge, right leaf only, no NaN (#1209)',st(c)==='tilted'&&bdg(c)==='Tilted'&&tip[0]===shut[0]&&tip[1]!==shut[1]&&tip[1]!==wide[1]&&!/NaN|undefined/.test(tip.join()),bdg(c));
+ for(const [n,cfg,contact,tilt,want] of [['at the threshold',{},'on','2','open'],['above it',{},'on','2.1','tilted'],['negative angle',{},'on','-8','tilted'],['not calibrated (-1)',{},'on','-1','open'],['own threshold, below',{tilt_threshold:10},'on','8','open'],['own threshold, above',{tilt_threshold:10},'on','11','tilted'],['threshold 0',{tilt_threshold:0},'on','1','tilted'],['empty threshold',{tilt_threshold:''},'on','1','open'],['contact closed wins',{},'off','30','closed'],['contact unavailable',{},'unavailable','30','unavailable'],['tilt unavailable',{},'on','unavailable','open'],['tilt unknown',{},'on','unknown','open'],['binary on',{},'on','on','tilted'],['binary off',{},'on','off','open'],['text',{},'on','Gekippt','tilted'],['inverted contact',{invert:true},'off','30','tilted']]){c=win({...S,...cfg},{[C]:contact,[A]:tilt});ok(`window tilt: ${n} -> ${want} (#1209)`,st(c)===want,st(c));}
+ for(const [v,want] of [['30','tilted'],['0','closed'],['on','tilted'],['off','closed'],['open','open'],['closed','closed'],['unavailable','unavailable']]){c=win({entity_tilt:A},{[A]:v});ok(`window tilt: entity_tilt alone, ${v} -> ${want} (#1209)`,st(c)===want&&(want!=='open'||leaf(c).join()===wide.join()),st(c));}
+ c=win({entity_tilt:A},{}); ok('window tilt: missing sensor (#1209)',st(c)==='unavailable',st(c));
+ for(const k of ['entity_state','entity'])for(const [v,want] of [['tilted','tilted'],['open','open'],['closed','closed']]){c=win({[k]:A},{[A]:v});ok(`window tilt: three states in ${k}, ${v} (#1209)`,st(c)===want&&(want!=='tilted'||leaf(c).join()===tip.join()),st(c));}
+ // fenêtre motorisée : position réelle gardée, mouvement prioritaire, boutons actifs
+ const M={entity:'cover.w',entity_tilt:A}, mv=(s,p,t)=>win(M,{'cover.w':[s,{current_position:p,supported_features:15}],[A]:t});
+ c=mv('open',20,'9'); ok('window tilt: motor, position kept, buttons active (#1209)',st(c)==='tilted'&&leaf(c).join()===tip.join()&&/^20/.test(c.sr.querySelector('.tile[data-k="position"] .v').textContent)&&['open','close'].every(a=>!c.sr.querySelector(`#shctl [data-a="${a}"]`).disabled),st(c));
+ c=mv('opening',20,'9'); ok('window tilt: a movement comes first (#1209)',st(c)==='opening',st(c)); c=mv('closed',0,'9'); ok('window tilt: motor closed (#1209)',st(c)==='closed',st(c));
+ // passage d'un état à l'autre, avec et sans animation
+ c=win(S,{[C]:'off',[A]:'0'}); const up=(o,t)=>{c.el.hass=hassOf([mk(C,o),mk(A,t)],'en');}; up('on','9'); ok('window tilt: closed to tilted (#1209)',leaf(c).join()===tip.join()); up('on','0'); ok('window tilt: tilted to open (#1209)',leaf(c).join()===wide.join()); up('on','9'); up('off','0'); ok('window tilt: back to closed (#1209)',leaf(c).join()===shut.join());
+ c=win({...S,animations:true},{[C]:'off',[A]:'0'}); up('on','9'); await new Promise(r=>setTimeout(r,1300)); ok('window tilt: animation ends tilted (#1209)',leaf(c).join()===tip.join()); up('on','0'); await new Promise(r=>setTimeout(r,1700)); ok('window tilt: animation ends open (#1209)',leaf(c).join()===wide.join());
+ ok('window tilt: German and French (#1209)',bdg(win(S,{[C]:'on',[A]:'9'},'de'))==='Gekippt'&&bdg(win(S,{[C]:'on',[A]:'9'},'fr'))==='Basculée');
+ c=card('roof-window',{animations:false,...S},[mk(C,'on'),mk(A,'9')],'en'); ok('window tilt: window card only (#1209)',st(c)==='open',st(c));
+ const ed=(cfg,k='window')=>{const e=document.createElement(`appliance-${k}-card-editor`);e.setConfig(cfg);e.hass=hassOf([],'en');const f=e.querySelector('ha-form');return [f.schema.map(x=>x.name),f];};
+ const [n,f]=ed(S); ok('window tilt: editor fields (#1209)',n.includes('entity_tilt')&&n.includes('tilt_threshold')&&f.computeLabel({name:'entity_tilt'})==='Tilt sensor (angle or state)'&&f.computeLabel({name:'tilt_threshold'})==='Tilted above (°)'&&!ed({})[0].includes('tilt_threshold')&&!ed(S,'roof-window')[0].includes('entity_tilt'),n.join());}
 // #1159 : fenêtre ou porte animée derrière le volet roulant (entity_window, window_model)
 {const rs=(cfg,pos,win,x={})=>card('roller-shutter',{entity:'cover.v',animations:false,...cfg},[mk('cover.v',pos>0?'open':'closed',{current_position:pos,supported_features:15}),...(win==null?[]:[mk('binary_sensor.w',win,x)])],'en');
  const E={entity_window:'binary_sensor.w'}, cl=(c)=>c.sr.querySelector('ha-card').classList, sash=(c)=>c.sr.querySelector('.rs-win').innerHTML, vb=(c)=>c.sr.querySelector('.scene>svg').getAttribute('viewBox');
@@ -2167,9 +2187,16 @@ c=card('garland',{entity:'light.g'},[mk('light.g','off')]); ok('garland off',has
  up(80,'on'); const s1=sash(c); ok('shutter window: the window opens, the shutter stays (#1159)',s1!==s0&&p0()==='80'); up(30,'on'); ok('shutter window: the shutter moves, the window stays (#1159)',sash(c)===s1&&p0()==='30'); up(30,'off'); ok('shutter window: closes again (#1159)',sash(c)===s0);
  c=rs({...E,animations:true},50,'off'); const a0=sash(c); up(50,'on'); await new Promise(r=>setTimeout(r,1300)); ok('shutter window: animated opening ends open (#1159)',sash(c)===s1&&a0===s0);
  c=rs({...E,window_model:'service_door',model:'somfy_situo_1_io'},50,'on'); ok('shutter window: with a Somfy control (#1159)',vb(c)==='0 0 276 194'&&!!c.sr.querySelector('.somfy'));
+ // same_height : tous les modèles à la hauteur d'une porte, la fenêtre garde sa taille
+ const ht=x=>x.sr.querySelector('.scene>svg').getBoundingClientRect().height, wall=x=>x.sr.querySelector('.scene>svg>rect[fill="#3a3f47"]').getAttribute('height'); const SH={same_height:true}, ref=ht(rs({...E,window_model:'service_door'},50,'on'));
+ for(const m of [null,'window','double_window','service_door','sliding_door']){const o=m?{...E,window_model:m}:{},a=rs({...o,...SH},50,'on'),b=rs(o,50,'on');
+  ok(`shutter same_height ${m||'no window'}: height of a door, window unchanged (#1159)`,vb(a)==='0 0 200 194'&&wall(a)==='168'&&ref>0&&Math.abs(ht(a)-ref)<0.5&&(!m||sash(a)===sash(b)),`${vb(a)} ${wall(a)} ${ht(a)} ${ref}`);}
+ for(const v of [undefined,false,'nope']){c=rs({...E,same_height:v},50,'on');ok(`shutter same_height ${v}: usual height (#1159)`,vb(c)==='0 0 200 172'&&wall(c)==='146');}
+ c=card('venetian-blind',{entity:'cover.v',...SH},[mk('cover.v','open',{current_position:50})],'en'); ok('shutter same_height: roller shutter only (#1159)',vb(c)==='0 0 200 172');
  c=card('venetian-blind',{entity:'cover.v',...E},[mk('cover.v','open',{current_position:50}),mk('binary_sensor.w','on')],'en'); ok('shutter window: roller shutter only (#1159)',!c.sr.querySelector('.rs-win')&&!cl(c).contains('win-open'));
  const names=(cfg,k='roller-shutter')=>{const e=document.createElement(`appliance-${k}-card-editor`);e.setConfig(cfg);e.hass=hassOf([],'en');const f=e.querySelector('ha-form');return [f.schema.map(x=>x.name),f];};
  let [n,f]=names({entity:'cover.v',...E}); const wm=f.schema.find(x=>x.name==='window_model'); ok('shutter window: editor fields (#1159)',n.includes('entity_window')&&wm.selector.select.options.length===4&&wm.selector.select.options.every(o=>o.label)&&f.computeLabel(wm)==='Window or door model',f.computeLabel(wm));
+ {const [a,g]=names({entity:'cover.v'}),s=g.schema.find(x=>x.name==='same_height'); ok('shutter same_height: editor field, roller shutter only (#1159)',!!s&&g.computeLabel(s)==='Same drawing height as a card with a door'&&!names({entity:'cover.v'},'venetian-blind')[0].includes('same_height'));}
  ok('shutter window: editor hides the model without a sensor, and both on other cards (#1159)',!names({entity:'cover.v'})[0].includes('window_model')&&!names({entity:'cover.v'},'venetian-blind')[0].includes('entity_window'));}
 // #1150 : lampes, disposition horizontale (illustration_position) et choix de l'effet (show_effect)
 {const A={supported_color_modes:['color_temp','xy'],brightness:128,rgb_color:[255,0,0],effect_list:['off','candle','fire'],effect:'candle'}, lp=(kind,cfg,a=A,st='on')=>card(kind,{entity:'light.l',...cfg},[mk('light.l',st,a)],'en');
@@ -2218,6 +2245,15 @@ c=card('garland',{entity:'light.g'},[mk('light.g','off')]); ok('garland off',has
  const vis=(c)=>[...c.sr.querySelectorAll('#ltctl button')].filter(b=>getComputedStyle(b).display!=='none'&&getComputedStyle(b.parentElement).display!=='none').map(b=>b.dataset.a).join();
  for(const [n,x,w,k] of [['default',{},'on,color,off'],['hidden',{show_power_buttons:false},'color'],['hidden, single button',{show_power_buttons:false,power_toggle:true},'color'],['hidden, side',{show_power_buttons:false,illustration_position:'left'},'color'],['hidden, no palette',{show_power_buttons:false,color_palette:false},''],['no controls',{show_controls:false},'']]){c=lp(x);ok(`lamp power buttons: ${n} (#1150)`,vis(c)===w&&q(c,'ha-card').classList.contains('noctl')===(w===''),vis(c));}
  c=lp({show_power_buttons:false,tap_action:{action:'toggle'}}); q(c,'.stage').click(); ok('lamp power buttons hidden: a tap on the drawing toggles (#1150)',c.h.calls.length===1&&c.h.calls[0][1]==='toggle',JSON.stringify(c.h.calls));
+ {const tap=(cfg,sel,kind='desk-lamp',st='on')=>{const c=card(kind,{entity:'light.l',name:'Lamp',animations:false,...cfg},[mk('light.l',st,{supported_color_modes:['brightness'],brightness:128})],'en'),info=[],act=[];c.el.addEventListener('hass-more-info',e=>info.push(e.detail.entityId));c.el.addEventListener('hass-action',e=>act.push(e.detail.config.tap_action.action));const n=c.sr.querySelector(sel);if(typeof cfg.key==='string')n.dispatchEvent(new KeyboardEvent('keydown',{key:cfg.key,bubbles:true}));else n.click();const r='info:'+info+' calls:'+c.h.calls.map(x=>x[1])+' act:'+act,role=c.sr.getElementById('lttitle').getAttribute('role');c.el.remove();return r+' '+role;},M={tap_action:{action:'toggle'},title_tap_action:{action:'more-info'}};
+  for(const k of ['desk-lamp','floor-lamp','light-bulb'])for(const side of [{},{illustration_position:'left'},{layout:'compact',compact:true}]){const g=['#lttitle','#ltbadge','.stage'].map(q=>tap({...M,...side},q,k)).join(' | ');ok('lamp '+k+' '+JSON.stringify(side)+': name and status open the dialog, drawing toggles (#1150)',g==='info:light.l calls: act: button | info:light.l calls: act: button | info: calls:toggle act: button',g);}
+  let g=tap({tap_action:{action:'more-info'},title_tap_action:{action:'toggle'}},'#lttitle')+tap({tap_action:{action:'more-info'},title_tap_action:{action:'toggle'}},'.stage');ok('lamp: the other way round (#1150)',g==='info: calls:toggle act: buttoninfo:light.l calls: act: button',g);
+  g=tap({title_tap_action:{action:'navigate',navigation_path:'/x'}},'#ltbadge');ok('lamp name: other actions go to Home Assistant (#1150)',g==='info: calls: act:navigate button',g);
+  for(const k of ['Enter',' ']){g=tap({...M,key:k},'#lttitle');ok('lamp name: keyboard '+JSON.stringify(k)+' (#1150)',g==='info:light.l calls: act: button',g);}
+  for(const v of [undefined,{action:'none'},'none',true,{}]){g=tap({tap_action:{action:'toggle'},title_tap_action:v},'#lttitle')+' '+tap({title_tap_action:v},'#ltbadge');ok('lamp name without an action, '+JSON.stringify(v)+': nothing, as before (#1150)',g==='info: calls: act: null info: calls: act: null',g);}
+  const s=tap({},'.stage');ok('lamp drawing without the option: dialog as before (#1150)',s==='info:light.l calls: act: null',s);
+  const u=tap(M,'#lttitle','desk-lamp','unavailable');ok('lamp unavailable: the name still opens the dialog (#1150)',u==='info:light.l calls: act: button',u);
+  const d=document.createElement('appliance-desk-lamp-card-editor');d.hass=hassOf([],'en');d.setConfig({entity:'light.l'});const F=d._form||d.querySelector('ha-form');ok('lamp editor: title_tap_action with its label (#1150)',JSON.stringify(F.schema).includes('"title_tap_action"')&&F.computeLabel({name:'title_tap_action'})==='Tap action (name and status)',F.computeLabel({name:'title_tap_action'}));}
  const e=document.createElement('appliance-light-bulb-card-editor');e.setConfig({entity:'light.l'});e.hass=hassOf([],'en');const sc=JSON.stringify(e.querySelector('ha-form').schema); ok('lamp editor: slider below and single button (#1150)',/"below"/.test(sc)&&/"power_toggle"/.test(sc)&&/"show_power_buttons"/.test(sc));}
 // volet sans retour d'état : capteur contact (entity_state) et capteur de position (entity_position), toutes variantes
 {const kinds=['roller-shutter','sliding-curtain','venetian-blind','swing-shutter','pergola','roof-window','awning'], cv=mk('cover.v','unknown',{supported_features:15,assumed_state:true}), bdg=(c)=>c.sr.getElementById('shbadge').textContent, cls=(c)=>c.sr.querySelector('ha-card').className;
@@ -2375,6 +2411,52 @@ for(const t of ['aquarium','battery','ev-charger','linky','pellet-boiler','robot
  ok('EV charger power in kW is converted (7.2 kW)',/7\.2 ?kW/.test(ev(7.2,'kW')),ev(7.2,'kW'));
  ok('EV charger power in W (6875.9 W = 6.9 kW)',/6\.9 ?kW/.test(ev(6875.9,'W')),ev(6875.9,'W'));
  ok('EV charger sensor labelled kW but in W (6875.9 → 6.9 kW, not 6875.9 kW)',/6\.9 ?kW/.test(ev(6875.9,'kW'))&&!/6875/.test(ev(6875.9,'kW')),ev(6875.9,'kW'));
+ document.querySelectorAll('appliance-ev-charger-card').forEach((e)=>e.remove());}
+// borne VE : unité de l'autonomie, dernière session, écran, câble et coût d'une charge de nuit (#1216)
+{const wait=(n)=>new Promise((r)=>setTimeout(r,n)),H=3600e3,kwh={unit_of_measurement:'kWh'};
+ const ev=(cfg,o={})=>{const el=document.createElement('appliance-ev-charger-card');el.style.width='400px';el.setConfig({entity_power:'sensor.p',entity_plugged:'binary_sensor.pl',entity_session_energy:'sensor.e',entity_session_miles:'sensor.r',price_per_kwh:0.2,animations:false,language:'fr',...cfg});document.getElementById('g').appendChild(el);
+  const h=hassOf([mk('sensor.p',o.on?7200:0,W),mk('binary_sensor.pl',o.on?'on':'off'),mk('sensor.e',o.e??50,kwh),mk('sensor.r',120,o.u===''?{}:{unit_of_measurement:o.u||'km'}),mk('sensor.price',0.3)]);if(o.ws)h.callWS=o.ws;el.hass=h;return el;};
+ const txt=(el)=>el.shadowRoot.getElementById('stats').textContent.replace(/\s+/g,' ');
+ let t=txt(ev({},{on:1})); ok('EV charger: range in the unit of the sensor (km)',/120\.0 km/.test(t)&&/Autonomie ajoutée/.test(t)&&!/Miles/.test(t),t);
+ t=txt(ev({},{on:1,u:'mi'}))+txt(ev({},{on:1,u:''})); ok('EV charger: range in miles, also without a unit',(t.match(/120\.0 mi/g)||[]).length===2,t);
+ t=txt(ev({},{on:1})); ok('EV charger plugged in: Session and Coût',/Session/.test(t)&&/Coût/.test(t)&&!/Derni/.test(t),t);
+ t=txt(ev({})); ok('EV charger unplugged: last session and last cost',/50\.0 kWhDernière session/.test(t)&&/10\.00 €Dernier coût/.test(t),t);
+ t=txt(ev({},{e:0})); ok('EV charger unplugged, counter back to 0: usual names',!/Derni/.test(t),t);
+ t=txt(ev({labels:{energy:'Ma charge'}})); ok('EV charger unplugged: own label kept',/Ma charge/.test(t)&&!/Dernière session/.test(t),t);
+ const bad=[];for(const language of ['fr','en','de','es','nl','pt-BR','pt-PT','sr','sr-Latn','ru','hu'])for(const car_model of ['generic','tesla_y']){const r=ev({language,car_model,charger_model:'wallbox'}).shadowRoot,s=r.getElementById('scr').getBBox(),b=r.querySelector('rect.scr').getBBox();if(s.width>b.width||s.y<b.y-.5||s.y+s.height>b.y+b.height+.5)bad.push(`${language} ${car_model} ${r.getElementById('scr').textContent} ${s.width.toFixed(1)}×${s.height.toFixed(1)}`);}
+ ok('EV charger screen: the whole word stays inside',!bad.length&&/DÉBRANCHÉE/.test(ev({charger_model:'wallbox'}).shadowRoot.getElementById('scr').textContent),bad.join(' · '));
+ const low=[];for(const charger_model of ['wallbox','schneider','keba_p30','green_up','green_up_wall','green_up_home'])for(const car_model of ['zoe','id3','scenic','puma','megane','tesla_y']){const r=ev({car_model,charger_model},{on:1}).shadowRoot,c=r.querySelector('.plugged-cable .tcable')||r.querySelector('.plugged-cable .cable'),b=c.getBBox();if(b.y+b.height+2.8>190)low.push(`${charger_model} ${car_model} ${(b.y+b.height).toFixed(1)}`);}
+ ok('EV charger: the cable stays above the tiles',!low.length,low.join(' · '));
+ // charge de 21 h à 5 h : 30 kWh à 0,30 avant minuit, 20 kWh à 0,10 après ; coût = 11,00 et non 5,00 (prix depuis minuit)
+ const d=new Date(),day=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime(),y=day-24*H,p=(s,at)=>({s:String(s),lu:at/1000});
+ const P=[p(0.3,y-40*H),p(0.1,day)],ws=(E)=>()=>Promise.resolve({'sensor.price':P,'sensor.e':E});
+ let el=ev({price_per_kwh:'sensor.price'},{ws:ws([p(44,y-40*H),p(0,y+21*H),p(15,y+22*H),p(30,day-1000),p(40,day+1000),p(50,day+2000)])}); await wait(60); t=txt(el); ok('EV charger: night charge priced from the start of the session',/11\.00 €/.test(t),t);
+ el=ev({price_per_kwh:'sensor.price'},{ws:ws([p(44,y-40*H),p(0,y+10*H),p(50,y+12*H)])}); await wait(60); t=txt(el); ok('EV charger: charge of the day before keeps its price',/15\.00 €/.test(t),t);
+ el=ev({price_per_kwh:'sensor.price'},{ws:ws([p(10,y-40*H),p(30,y+20*H),p(50,day+1000)])}); await wait(60); t=txt(el); ok('EV charger: no reset found, price since midnight',/5\.00 €/.test(t),t);
+ document.querySelectorAll('appliance-ev-charger-card').forEach((e)=>e.remove());}
+// borne VE : Green'up Home, durée de la session, limite de charge, rendement (#1217)
+{const wait=(n)=>new Promise((r)=>setTimeout(r,n)),H=3600e3,iso=(t)=>new Date(t).toISOString(),T=Date.now();
+ const ev=(cfg,o={})=>{const el=document.createElement('appliance-ev-charger-card');el.style.width='400px';el.setConfig({entity_power:'sensor.p',entity_plugged:'binary_sensor.pl',entity_session_energy:'sensor.e',entity_car_soc:'sensor.b',price_per_kwh:0.2,animations:false,language:'fr',...cfg});document.getElementById('g').appendChild(el);
+  const h=hassOf([mk('sensor.p',o.on?7200:0,W),mk('binary_sensor.pl',o.on||o.pl?'on':'off'),mk('sensor.e',45,{unit_of_measurement:'kWh'}),mk('sensor.b',60,{unit_of_measurement:'%'}),mk('sensor.d',o.d??'unknown',o.du?{unit_of_measurement:o.du}:{}),mk('sensor.st',o.st??'unknown'),mk('number.lim',o.lim??80),mk('sensor.c',7)]);if(o.ws)h.callWS=o.ws;el.hass=h;return el;};
+ const txt=(el)=>el.shadowRoot.getElementById('stats').textContent.replace(/\s+/g,' ');
+ const D=[[3.5,'h','3h30'],[210,'min','3h30'],[12600,'s','3h30'],[95,'','1h35'],['7:05','','7h05'],['1:02:59','','1h02']].map(([d,du,x])=>{const t=txt(ev({entity_duration:'sensor.d'},{d,du,pl:1}));return t.includes(x+'Durée')?'':`${d} ${du} ${t}`;}).filter(Boolean); ok('EV charger: duration sensor in h, min, s or H:MM, kept after the charge',!D.length,D.join(' · '));
+ let t=txt(ev({entity_duration:'sensor.d'},{d:90,du:'min'})); ok('EV charger unplugged: last duration',/1h30Dernière durée/.test(t),t);
+ t=txt(ev({})); ok('EV charger without the new options: duration as before',/—Durée/.test(t),t);
+ t=txt(ev({entity_session_start:'sensor.st'},{on:1,st:iso(T-2.5*H)})); ok('EV charger: duration since the start while charging',/2h30Durée/.test(t),t);
+ const p=(s,at)=>({s:String(s),lu:at/1000}),ws=(k,L)=>(m)=>Promise.resolve(m.entity_ids[0]===k?{[k]:L}:{});
+ let el=ev({entity_session_start:'sensor.st'},{st:iso(T-10*H),ws:ws('sensor.e',[p(0,T-10*H),p(20,T-8*H),p(45,T-6*H),p('unavailable',T-2*H),p(45,T-1.9*H)])}); await wait(60); t=txt(el); ok('EV charger: duration ends at the last rise of the energy, also after a restart',/4h00Dernière durée/.test(t),t);
+ el=ev({entity_session_start:'sensor.st',entity_session_energy:undefined},{pl:1,st:iso(T-10*H),ws:ws('sensor.p',[p(7200,T-10*H),p(7100,T-8*H),p(0,T-7*H),p(3,T-6*H)])}); await wait(60); t=txt(el); ok('EV charger: without energy, duration ends with the power',/3h00Durée/.test(t),t);
+ t=txt(ev({entity_session_start:'sensor.st'},{on:1,st:'not a date'})); ok('EV charger: unreadable start gives no duration',/—Durée/.test(t)&&!/NaN/.test(t),t);
+ const L=['generic','zoe'].map((car_model)=>{const g=ev({car_model,entity_charge_limit:'number.lim'}).shadowRoot,l=g.getElementById('glim').getBoundingClientRect(),b=g.querySelector('#gauge rect').getBoundingClientRect(),r=((l.left+l.width/2)-b.left)/b.width;return Math.abs(r-(car_model==='generic'?(3+59.2)/80:(3+59.2)/82))<.02?'':`${car_model} ${r.toFixed(3)}`;}).filter(Boolean); ok('EV charger: line of the charge limit at 80 %',!L.length,L.join(' · '));
+ const hid=(e)=>e.shadowRoot.getElementById('glim').style.display==='none'; ok('EV charger: no line without a usable limit',hid(ev({}))&&hid(ev({entity_charge_limit:'number.lim'},{lim:'unknown'}))&&hid(ev({entity_charge_limit:'number.lim'},{lim:0})));
+ t=txt(ev({charge_efficiency:90},{on:1})); ok('EV charger: cost with the losses, kWh unchanged',/10\.00 €/.test(t)&&/45\.0 kWh/.test(t),t);
+ t=txt(ev({charge_efficiency:90,entity_cost:'sensor.c'},{on:1}))+txt(ev({charge_efficiency:0},{on:1})); ok('EV charger: efficiency leaves entity_cost alone and a wrong value is ignored',/7\.00 €/.test(t)&&/9\.00 €/.test(t),t);
+ const G=['generic','tesla_y','id3'].map((car_model)=>{const g=ev({car_model,charger_model:'green_up_home'},{on:1}).shadowRoot,i=[...g.querySelectorAll('image')].find((x)=>x.getBBox().x<60),b=i&&i.getBBox(),l=g.querySelector('.lamp.bar'),q=l&&l.getBBox();return b&&q&&q.x>b.x&&q.x+q.width<b.x+b.width&&q.y>b.y+b.height*.4&&q.y<b.y+b.height*.5?'':car_model;}).filter(Boolean); ok("EV charger: Green'up Home with its light bar on the charger",!G.length,G.join(' '));
+ {const g=ev({car_model:'id3',charger_model:'green_up_home'},{on:1}).shadowRoot,o=[...g.querySelectorAll('.lamp.bar,.plugged-cable,.carimg')].map((x)=>x.classList[0]).join(' '); ok("EV charger: rear socket, cable in front of the Green'up Home and behind the car",o==='lamp plugged-cable carimg',o);}
+ {const col=(m,o,x={})=>ev({charger_model:m,...x},o).shadowRoot.getElementById('svg').style.getPropertyValue('--st'),h=[{},{pl:1},{on:1}].map((o)=>col('green_up_home',o)).join(),w=['green_up','green_up_wall','schneider','keba_p30','wallbox'].map((m)=>[{},{pl:1},{on:1}].map((o)=>col(m,o)).join());
+  ok("EV charger: Green'up Home green when plugged, blue while charging (#1217)",h==='#d0d0d0,#43ff64,#3fa9ff',h); ok('EV charger: colours of the other chargers unchanged (#1217)',w.every((x)=>x==='#d0d0d0,#3fa9ff,#43ff64'),w.join(' | '));
+  const i=col('green_up_home',{on:1},{charger_image:'data:,'}); ok("EV charger: own picture keeps the usual colours (#1217)",i==='#43ff64',i);}
+ const F=customElements.get('appliance-ev-charger-card').getConfigForm(),N=JSON.stringify(F.schema); ok('EV charger: new options in the visual editor',['green_up_home','entity_duration','entity_session_start','entity_charge_limit','charge_efficiency'].every((k)=>N.includes(`"${k}"`)));
  document.querySelectorAll('appliance-ev-charger-card').forEach((e)=>e.remove());}
 // aspirateur / tondeuse : durée selon l'unité du capteur (s, min, h) ou texte H:MM:SS
 {const tm=(t,v,u)=>{const el=document.createElement(`appliance-robot-${t}-solo-card`);el.setConfig({entity:t==='vacuum'?'vacuum.r':'lawn_mower.m',entity_time:'sensor.t',show_time:true});document.getElementById('g').appendChild(el);el.hass=hassOf([mk(t==='vacuum'?'vacuum.r':'lawn_mower.m','docked',{battery_level:80}),mk('sensor.t',v,u?{unit_of_measurement:u}:{})]);return el.shadowRoot.textContent.replace(/\s+/g,' ');};
@@ -2986,11 +3068,11 @@ c.el.hass=hassOf([fresh('sensor.p',0.4,W)]); c.el.hass=hassOf([fresh('sensor.p',
 c=wp([{...mk('sensor.p',900,W),last_changed:new Date(Date.now()-120000).toISOString()}],{entity_power:'sensor.p',heating_delay:60}); ok('water heat pump heating_delay: power steady for 2 min at load -> heating',/\bheating\b/.test(hc(c)),hc(c));
 // heating_delay : carte ouverte pendant une chauffe, capteur rafraîchi toutes les 15 s (last_changed récent) : l'historique dit depuis quand
 {const t0=Date.now(), ago=(s)=>(t0-s*1000)/1e3;
- const run=(pts,cb)=>{const el=document.createElement('appliance-water-heat-pump-card');el.setConfig({entity_power:'sensor.p',threshold:10,heating_delay:60});document.getElementById('g').appendChild(el);
+ const run=(pts,cb)=>new Promise(done=>{const el=document.createElement('appliance-water-heat-pump-card');el.setConfig({entity_power:'sensor.p',threshold:10,heating_delay:60});document.getElementById('g').appendChild(el);
   const h=hassOf([fresh('sensor.p',38,W)]),asked=[];h.callWS=(m)=>{asked.push(m);return Promise.resolve({'sensor.p':pts});};el.hass=h;
-  setTimeout(()=>{cb(el.shadowRoot.querySelector('ha-card').className,asked);el.remove();},50);};
- run([{s:'38',lu:ago(60)},{s:'30',lu:ago(45)},{s:'5000',lu:ago(30)},{s:'38',lu:ago(15)}],(cls,asked)=>ok('water heat pump heating_delay: opened mid-run, history above threshold -> heating',/\bheating\b/.test(cls)&&asked.length===1&&asked[0].type==='history/history_during_period'&&asked[0].entity_ids.join()==='sensor.p',cls+' '+JSON.stringify(asked)));
- run([{s:'3',lu:ago(60)},{s:'38',lu:ago(20)}],(cls)=>ok('water heat pump heating_delay: history shows a recent start -> standby',/\bstandby\b/.test(cls),cls));
+  setTimeout(()=>{cb(el.shadowRoot.querySelector('ha-card').className,asked);el.remove();done();},50);});
+ await run([{s:'38',lu:ago(60)},{s:'30',lu:ago(45)},{s:'5000',lu:ago(30)},{s:'38',lu:ago(15)}],(cls,asked)=>ok('water heat pump heating_delay: opened mid-run, history above threshold -> heating',/\bheating\b/.test(cls)&&asked.length===1&&asked[0].type==='history/history_during_period'&&asked[0].entity_ids.join()==='sensor.p',cls+' '+JSON.stringify(asked)));
+ await run([{s:'3',lu:ago(60)},{s:'38',lu:ago(20)}],(cls)=>ok('water heat pump heating_delay: history shows a recent start -> standby',/\bstandby\b/.test(cls),cls));
 }
 c=wp([mk('sensor.p',1500,W),mk('sensor.h',5.25,KW)],P); ok('water heat pump COP computed (heat / electric)',tv(c,'cop')==='3,5'&&tv(c,'heat')==='5,25kW',tv(c,'cop')+' '+tv(c,'heat'));
 c=wp([mk('sensor.p',1500,W),mk('sensor.h',5.25,KW),mk('sensor.cop',4.2)],{...P,entity_cop:'sensor.cop'}); ok('water heat pump COP sensor wins',tv(c,'cop')==='4,2',tv(c,'cop'));
@@ -5869,6 +5951,19 @@ const shot=async(c)=>{const v=c.sr.querySelector('ha-card svg'),q=v.cloneNode(tr
  const w=X({entity_rain:'binary_sensor.r'},{a:'on',r:'on'});ok('two-leaf window: rain alert (#1061)',w.rain&&/rain_open/.test(w.cls)&&w.n>10,w.cls);
  const s=card('door-sensor',{model:'sliding_door',entity:'binary_sensor.a',animations:false},[mk('binary_sensor.a','on')]),f=card('door-sensor',{model:'window',entity:'binary_sensor.a',animations:false},[mk('binary_sensor.a','on')]);ok('other opening models unchanged (#1061)',s.el._a===1&&!s.el._b&&f.el._a===1&&!f.el._b&&f.sr.querySelectorAll('.led').length===1);s.el.remove();f.el.remove();
  const ed=document.createElement('appliance-door-sensor-card-editor');ed.hass={language:'en',states:{}};ed.setConfig({model:'double_window',entity:'binary_sensor.a'});const n=ed._form.schema.map(x=>x.name);ok('two-leaf window in the editor, with side and rain (#1061)',n.includes('side')&&n.includes('entity_rain')&&ed._form.schema.find(x=>x.name==='model').selector.select.options.some(o=>o.value==='double_window'&&o.label==='Window, two leaves'));}
+// détecteur d'ouverture : porte intérieure, porte en bois et fenêtre en bois, en image (#1223)
+{const X=(model,st,cfg={},rest=[])=>{const c=card('door-sensor',{model,entity:'binary_sensor.a',animations:false,...cfg},[mk('binary_sensor.a',st),...rest].map(s=>({...s,last_changed:new Date().toISOString()}))); /* not the time the page was loaded: after 5 minutes of tests the door would be "left open" */ const q=s=>[...c.sr.querySelectorAll(s)],r={a:c.el._a,b:c.el._b||0,led:q('.led').map(e=>e.dataset.leaf+(e.classList.contains('shut')?'-':'')).join(),uses:q('#dsscene use').length,leaves:q('image[id^="dsleaf"]').length,photo:q('image.dsphoto').every(i=>i.getAttribute('href').startsWith('data:image/webp'))&&q('image.dsphoto').length,rain:!!q('#dsrain').length,nan:/NaN|undefined/.test(c.sr.querySelector('svg').outerHTML),cls:c.sr.querySelector('ha-card').className.split(' ')[0],html:q('#dsscene')[0].innerHTML};c.el.remove();return r;};
+ for(const [m,n] of [['interior_door',1],['wooden_door',1],['wooden_double_window',2]]){const f=X(m,'off'),o=X(m,'on');
+  ok(`opening sensor ${m}: picture of the frame and ${n} moving leaf (#1223)`,f.photo===1&&f.leaves===n&&f.uses===32*n&&!f.nan&&!o.nan,JSON.stringify({...f,html:0}));
+  ok(`opening sensor ${m}: the leaf moves (#1223)`,f.cls==='closed'&&o.cls==='open'&&f.a===0&&o.a===1&&f.html!==o.html,f.cls+' '+o.cls);
+  for(const s of ['unavailable','unknown']){const u=X(m,s);ok(`opening sensor ${m} ${s}: drawn closed (#1223)`,u.cls===s&&u.a===0&&u.html===f.html,u.cls);}}
+ const W='wooden_double_window',two={side:'left',entities:[{entity:'binary_sensor.b',side:'right'}]},l=X(W,'on',two,[mk('binary_sensor.b','off')]),r=X(W,'off',two,[mk('binary_sensor.b','on')]),all=X(W,'on');
+ ok('wooden window: one sensor opens both leaves, side opens only its leaf (#1223)',[all,l,r].map(x=>`${x.a}${x.b}`).join()==='11,01,10'&&l.led==='left,right-'&&r.led==='left-,right',[all,l,r].map(x=>`${x.a}${x.b} ${x.led}`).join('|'));
+ const wet={entity_rain:'binary_sensor.r'},R=[mk('binary_sensor.r','on')];ok('wooden window: rain, not on the doors (#1223)',X(W,'on',wet,R).rain&&!X('wooden_door','on',wet,R).rain&&!X('interior_door','on',wet,R).rain);
+ for(const m of ['front_door','service_door','window','double_window','nope']){const c=X(m,'on');ok(`opening sensor ${m}: still drawn, no picture (#1223)`,!c.photo&&!c.uses&&!c.leaves);}
+ const F=m=>{const e=document.createElement('appliance-door-sensor-card-editor');e.hass={language:'en',states:{}};e.setConfig({model:m,entity:'binary_sensor.a'});return e._form.schema;},has=(m,n)=>F(m).some(x=>x.name===n),opt=F('front_door').find(x=>x.name==='model').selector.select.options;
+ ok('opening sensor pictures: models in the editor (#1223)',[['interior_door','Interior door'],['wooden_door','Wooden door'],[W,'Wooden window, two leaves']].every(([v,t])=>opt.some(o=>o.value===v&&o.label===t)));
+ ok('opening sensor pictures: side and rain fields for the window only (#1223)',has(W,'side')&&has(W,'entity_rain')&&!has('wooden_door','side')&&!has('wooden_door','entity_rain')&&!has('interior_door','side'));}
 // capteur de phase des cartes de lavage (#1076)
 {const Y=(kind,phase,{cfg={},main='running',program='Eco 50 °C',lang='de'}={})=>{const c=card(kind,{entity:'sensor.s',program:'sensor.g',phase:'sensor.f',...cfg},[mk('sensor.s',main),mk('sensor.g',program),mk('sensor.f',phase)],lang);const r={ph:(c.wrap.className.match(/\bph-(\w+)/)||[])[1]||'',t:c.sr.querySelector('ha-card').textContent.replace(/\s+/g,' '),lcd:c.lcd()};c.el.remove();return r;};
  const bad=[],E=(k,p,want,o)=>{const r=Y(k,p,o);if(r.ph!==want)bad.push(`${k} ${p}: ${r.ph}`);return r;};
@@ -6413,9 +6508,23 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
   if(k==='dishwasher')ok('dishwasher WashData clean: END on the display (#1153)',c.sr.querySelector('.lcd').textContent==='END',c.sr.querySelector('.lcd').textContent);
   c.el.remove();
   c=st(k,'clean',{unload_entity:'binary_sensor.u',door:'binary_sensor.d'},[mk('binary_sensor.u','on'),mk('binary_sensor.d','on')]); ok(k+' WashData clean: unload reminder and door kept (#1153)',has(c,'unload')&&has(c,'door-open')&&!has(c,'active'),c.wrap.className); c.el.remove();
-  for(const s of ['interrupted','force_stopped','delay_wait','user_paused']){c=st(k,s);ok(k+' WashData '+s+': at rest, no animation (#1153)',has(c,'st-idle')&&!has(c,'active')&&!has(c,'drum-empty'),c.wrap.className);c.el.remove();}
+  for(const s of ['interrupted','force_stopped','delay_wait']){c=st(k,s);ok(k+' WashData '+s+': at rest, no animation (#1153)',has(c,'st-idle')&&!has(c,'active')&&!has(c,'drum-empty'),c.wrap.className);c.el.remove();}
   c=st(k,'running');ok(k+' WashData running: still animated (#1153)',has(c,'active'),c.wrap.className);c.el.remove();
  }
+ const moving=c=>c.sr.getAnimations().filter(a=>a.animationName&&a.effect.target.closest('.illus svg')&&getComputedStyle(a.effect.target).animationPlayState==='running').map(a=>a.animationName).join(' '),lcd=c=>c.sr.querySelector('.lcd').textContent,A={animations:true};
+ for(const k of ['washer','washer-dryer','dryer','dishwasher']){
+  const D={...A,door:'binary_sensor.d'},d=(s)=>[mk('binary_sensor.d',s)];let c;
+  for(const s of ['paused','pause','user_paused']){c=st(k,s,A);ok(k+' '+s+': paused, PAUSE, laundry kept, nothing moves (#1153)',has(c,'st-paused')&&!has(c,'active')&&!has(c,'drum-empty')&&lcd(c)==='PAUSE'&&/Paused/.test(c.txt())&&moving(c)==='',c.wrap.className+' '+lcd(c)+' '+moving(c));c.el.remove();}
+  c=st(k,'ending',{...A,power:'sensor.p',phase:'sensor.ph'},[mk('sensor.p',3.4,W),mk('sensor.ph','Washing')]);ok(k+' ending: END, text of WashData, no washing animation (#1153)',lcd(c)==='END'&&/ending/i.test(c.txt())&&!/ph-/.test(c.wrap.className),c.wrap.className+' '+lcd(c)+' '+c.txt());c.el.remove();
+  for(const s of ['running','anti_wrinkle','rinsing']){const o=st(k,s,D,d('on')),f=st(k,s,D,d('off'));ok(k+' '+s+': open door stops the movement, closed door does not (#1085)',moving(o)===''&&has(o,'door-open')&&!/ph-/.test(o.wrap.className)&&/ph-/.test(f.wrap.className),o.wrap.className+' | '+moving(o)+' | '+f.wrap.className);o.el.remove();f.el.remove();}
+  for(const s of ['unavailable','unknown']){c=st(k,'running',D,d(s));ok(k+' door '+s+': cycle still animated (#1085)',/ph-/.test(c.wrap.className)&&!has(c,'halted'),c.wrap.className);c.el.remove();}
+  c=st(k,'anti_wrinkle',{program:'sensor.pg'},[mk('sensor.pg','off')]);ok(k+' program off: not shown (#1085)',!/·/.test(c.sr.querySelector('.status').textContent),c.txt());c.el.remove();
+  c=st(k,'running',{program:'sensor.pg'},[mk('sensor.pg','Cotton')]);ok(k+' program name still shown (#1085)',/· Cotton/.test(c.txt()),c.txt());c.el.remove();
+  for(const [v,show] of [[false,false],[true,true],[undefined,true],['x',true]]){c=st(k,'idle',{door:'binary_sensor.d',show_door_alert:v},d('on'));ok(k+' show_door_alert '+v+' (#1085)',/Door open/.test(c.txt())===show&&has(c,'alert')===show&&has(c,'door-open'),c.wrap.className+' '+c.txt());c.el.remove();}
+  const e=customElements.get('appliance-'+k+'-card').getConfigForm();ok(k+' show_door_alert in the editor (#1085)',JSON.stringify(e.schema).includes('"show_door_alert"')&&/Porte ouverte|Door open/.test(e.computeLabel({name:'show_door_alert'})),e.computeLabel({name:'show_door_alert'}));
+  c=st(k,'running',{power:'sensor.p',program:'sensor.pg'},[mk('sensor.p',300,W),mk('sensor.pg','Eco')]);c.el.hass=hassOf([mk('sensor.wd','paused'),mk('sensor.p',2,W),mk('sensor.pg','Eco')],'en');ok(k+' paused in the middle of a cycle, low power: paused (#1153)',has(c,'st-paused')&&lcd(c)==='PAUSE',c.wrap.className);c.el.remove();
+ }
+ {const c=card('fridge',{temperature:'sensor.t',door:'binary_sensor.d',show_door_alert:false},[mk('sensor.t',4,{unit_of_measurement:'°C'}),mk('binary_sensor.d','on')],'en');ok('fridge: show_door_alert has no effect (#1085)',/Door open/.test(c.txt()),c.txt());c.el.remove();}
  const o=st('oven','clean');ok('oven clean: unchanged, still running (#1153)',has(o,'active'),o.wrap.className);o.el.remove();}
 // devise des coûts : celle de Home Assistant, avec son symbole (#1071)
 {
@@ -6891,6 +7000,203 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  await new Promise(r=>setTimeout(r,935));
  for(const {kind,c,h} of jobs){const calls=h.calls.filter(x=>x[1]==='set_temperature');
    ok('ecobee pending '+kind+' sends only valid intent',kind==='allowed'?calls.length===1&&calls[0][2].temperature===23.5:kind==='limits'?calls.length===1&&calls[0][2].temperature<=23.2:calls.length===0,JSON.stringify(h.calls));c.el.remove();}
+}
+
+
+// INKBIRD exact native BLE sensor fronts, read-only telemetry and no fabricated cooking states.
+{
+ const models=[
+ ['room-climate','inkbird_ibs_th1','IBS-TH1',['temperature','humidity','battery']],
+ ['room-climate','inkbird_ibs_th2','IBS-TH2',['temperature','humidity','battery']],
+ ['room-climate','inkbird_ibs_p01b','IBS-P01B',['temperature','battery']],
+ ['room-climate','inkbird_ith_12s','ITH-12S',['temperature','humidity','battery']],
+ ['room-climate','inkbird_ith_11_b','ITH-11-B',['temperature','humidity','battery']],
+ ['room-climate','inkbird_ith_13_b','ITH-13-B',['temperature','humidity','battery']],
+ ['room-climate','inkbird_ith_21_b','ITH-21-B',['temperature','humidity','battery']],
+ ];
+ const spec={temperature:[23.4,'°C','temperature'],humidity:[57,'%','humidity'],battery:[70,'%','battery'],co2:[875,'ppm','carbon_dioxide'],pressure:[1012,'hPa','pressure']};
+ const states=(keys,variant)=>keys.map((k,i)=>{let [v,u,dc]=spec[k]||[48+i,'°C','temperature'];if(variant==='zero'&&['humidity','battery'].includes(k))v=0;else if(variant==='zero'&&dc==='temperature')v=-5;else if(variant==='unavailable')v='unavailable';else if(variant==='invalid')u='W';return mk('sensor.ink_'+k,v,{unit_of_measurement:u,device_class:dc});});
+ for(const [kind,model,label,keys] of models){
+  const config={model,variant:model,animations:false,entity:'sensor.fake',entity_temperature:'sensor.ink_temperature',entity_humidity:'sensor.ink_humidity',entity_battery:'sensor.ink_battery',entity_co2:'sensor.ink_co2',entity_pressure:'sensor.ink_pressure',entity_climate:'climate.bad',extra_controls:[{entity:'switch.bad'}],target:70,probes:keys.filter(k=>k.startsWith('probe')).map(k=>({entity:'sensor.ink_'+k,target:'number.bad'}))};
+  const a=card(kind,config,states(keys,'normal'),'en');
+  const front=a.sr.querySelector('.ink-front'),rows=Array.from(a.sr.querySelectorAll('.ink-row'));
+  ok('INKBIRD front '+model,front?.dataset.model===label&&front.dataset.view==='front'&&rows.length===keys.length&&rows.every((r,i)=>r.dataset.key===keys[i]&&r.dataset.known==='true'&&!/^f_|^entity_|^undefined$/.test(r.querySelector('span').textContent))&&!a.sr.querySelector('.flame,.coal,.meat,.toggle,.controls,.cmodes,.tb')&&a.h.calls.length===0);
+  ok('INKBIRD still when animations disabled '+model,!a.sr.querySelector('.ink-change')&&a.sr.querySelector('ha-card').classList.contains('noanim'));
+  for(const variant of ['zero','unavailable','invalid','normal']){
+   a.el.hass=hassOf(states(keys,variant),'en');const actual=Array.from(a.sr.querySelectorAll('.ink-row'));
+   ok('INKBIRD telemetry '+model+' '+variant,actual.every(r=>r.dataset.known===String(variant==='zero'||variant==='normal'))&&((variant==='invalid'||variant==='unavailable')?actual.every(r=>r.querySelector('b').textContent==='—'):actual.every(r=>r.querySelector('b').textContent!=='—'))&&!(a.el._hass.calls||[]).length);
+   if(variant==='invalid'||variant==='unavailable')ok('INKBIRD immediate neutral unknown cue '+model+' '+variant,actual.every(r=>!r.querySelector('.ink-change')&&(!r.querySelector('.ink-progress i')||getComputedStyle(r.querySelector('.ink-progress i')).visibility==='hidden')));
+  }
+  a.el.remove();
+  const ed=document.createElement('appliance-'+kind+'-card-editor');ed.hass=hassOf([],'en');ed.setConfig(config);const fs=ed.querySelector('ha-form').schema;
+  const field=fs.find(x=>x.name===(kind==='room-climate'?'variant':'model'));
+  ok('INKBIRD editor exact readonly '+model,field?.selector.select.options.some(o=>o.value===model)&&!fs.some(f=>['target','target_controls','extra_controls','entity_climate','thresholds'].includes(f.name)));
+ }
+}
+
+// Xiaomi/Qingping native sensor fronts: exact variant, measured telemetry and no fake state or controls
+{
+ const keys=['xiaomi_lywsd03mmc_white','xiaomi_mjwsd05mmc_white','xiaomi_mjwsd06mmc_white','miaomiaoce_mho_c401_white','xiaomi_lywsdcgq_white','qingping_cgg1_white','qingping_cgdk2_white','qingping_cgg3_white','qingping_cgdk3_white'];
+ const cfg={entity_temperature:'sensor.s_t',entity_humidity:'sensor.s_h',entity_battery:'sensor.s_b',entity_climate:'climate.fake',entity_window:'binary_sensor.fake',extra_controls:['switch.fake'],tap_action:'navigate'};
+ const st=(t,h,b)=>[mk('sensor.s_t',t,{device_class:'temperature',unit_of_measurement:'°C'}),mk('sensor.s_h',h,{device_class:'humidity',unit_of_measurement:'%'}),mk('sensor.s_b',b,{device_class:'battery',unit_of_measurement:'%'}),mk('binary_sensor.fake','on'),mk('climate.fake','heat',{hvac_action:'heating',temperature:27})];
+ for(const model of keys){
+  const o=card('room-climate',{...cfg,variant:model},st(21.4,52.2,68),'en'),r=o.sr,sv=r.querySelector('.qfront');
+  ok('Xiaomi/Qingping native room exact front '+model,sv?.dataset.model===model&&sv.dataset.view==='front');
+  ok('Xiaomi/Qingping native real values '+model,r.getElementById('qtemp').dataset.reading==='21.4'&&/^52/.test(r.getElementById('qhum').dataset.reading)&&r.getElementById('qbattext').textContent==='68%'&&sv.getAttribute('aria-label').includes('21.4')&&sv.getAttribute('tabindex')==='0');
+  ok('Xiaomi/Qingping native no comfort/HVAC/presence/power '+model,!r.querySelector('.chip,.win,.clim,.halo,.face,.dglow[fill="#fake"]')&&!o.el._c.entity_climate&&!o.el._c.extra_controls.length&&o.h.calls.length===0);
+  o.el.hass=hassOf(st(23.1,64,5),'en');
+  ok('Xiaomi/Qingping native measured changes and low battery '+model,r.getElementById('qtemp').dataset.reading==='23.1'&&r.querySelector('ha-card').classList.contains('q-low')&&r.getElementById('qbattext').textContent.startsWith('5%'));
+  o.el.hass=hassOf(st('unavailable',64,'unknown'),'en');
+  ok('Xiaomi/Qingping native independent missing values '+model,r.getElementById('qtemp').dataset.reading==='--'&&r.getElementById('qhum').dataset.reading.startsWith('64')&&r.getElementById('qbattext').textContent==='--'&&!r.querySelector('ha-card').classList.contains('q-low'));
+  o.el.hass=hassOf(st('bad',101,120),'en');
+  ok('Xiaomi/Qingping native strict invalid values '+model,r.getElementById('qtemp').dataset.reading==='--'&&r.getElementById('qhum').dataset.reading==='--'&&r.getElementById('qbattext').textContent==='--'&&!r.getElementById('qstatus').hidden);
+  o.el.hass=hassOf([mk('sensor.s_t','21.4',{unit_of_measurement:'W'}),mk('sensor.s_h','50',{unit_of_measurement:'%'}),mk('sensor.s_b','12',{unit_of_measurement:'V'})],'en');
+  ok('Xiaomi/Qingping native mismatched units rejected '+model,r.getElementById('qtemp').dataset.reading==='--'&&r.getElementById('qbattext').textContent==='--');
+  o.el.setConfig({...cfg,variant:model,temperature_unit:'F',animations:false});
+  o.el.hass=hassOf(st(20,55,15),'en');
+  ok('Xiaomi/Qingping native Fahrenheit and disabled motion '+model,r.getElementById('qtemp').dataset.reading==='68.0'&&r.querySelector('ha-card').classList.contains('noanim'));
+  o.el.remove();
+ }
+ // Native picker uses the chosen device only; manual entity mappings still win.
+ const devst=[...st(19.1,34,83),mk('sensor.other_t','27',{device_class:'temperature',unit_of_measurement:'°C'})];
+ const hh=hassOf(devst,'en');hh.entities=Object.fromEntries(devst.map(s=>[s.entity_id,{entity_id:s.entity_id,device_id:s.entity_id.startsWith('sensor.s_')?'sensor_a':'sensor_b',platform:'qingping',translation_key:s.attributes.device_class||''}]));
+ for(const [kind,variant] of [['room-climate',{variant:'qingping_cgg1_white'}]]){
+   const e=document.createElement('appliance-'+kind+'-card');e.setConfig({...variant,device:'sensor_a'});document.getElementById('g').append(e);e.hass=hh;
+   ok('Xiaomi/Qingping native exact device binding '+kind,e._c.entity_temperature==='sensor.s_t'&&e._c.entity_humidity==='sensor.s_h'&&e._c.entity_battery==='sensor.s_b',JSON.stringify(e._c));
+   e.setConfig({...variant,device:'sensor_a',entity_temperature:'sensor.other_t'});
+   ok('Xiaomi/Qingping native manual device override '+kind,e._c.entity_temperature==='sensor.other_t');
+   e.setConfig({...variant,device:['sensor_a','sensor_b']});
+   ok('Xiaomi/Qingping native no multi-device automatic mixing '+kind,!e._c.entity_temperature&&!e._c.entity_humidity&&!e._c.entity_battery);
+   e.remove();
+ }
+ const badRoom=card('room-climate',{model:'constructor',entity_temperature:'sensor.s_t'},st(20,50,80),'en');
+ ok('Xiaomi/Qingping native unknown room model retains standard fallback',badRoom.sr.querySelector('ha-card').classList.contains('st-standard')&&!badRoom.sr.querySelector('.qfront'));badRoom.el.remove();
+}
+
+
+
+// Room-climate native sensor category union: exact 37 options, all legacy variants, single device binding, false/manual override and safe model switching.
+{
+ const nativeKeys=["xiaomi_lywsd03mmc_white", "xiaomi_mjwsd05mmc_white", "xiaomi_mjwsd06mmc_white", "xiaomi_lywsdcgq_white", "miaomiaoce_mho_c401_white", "qingping_cgg1_white", "qingping_cgdk2_white", "qingping_cgg3_white", "qingping_cgdk3_white", "inkbird_ibs_th1", "inkbird_ibs_th2", "inkbird_ibs_p01b", "inkbird_ith_12s", "inkbird_ith_11_b", "inkbird_ith_13_b", "inkbird_ith_21_b", "shelly_ht_white", "shelly_ht_black", "shelly_plus_ht", "shelly_ht_gen3_white", "shelly_ht_gen3_black", "shelly_ht_gen3_ivory", "shelly_ht_gen3_mocha", "shelly_blu_ht_ivory", "shelly_blu_ht_black", "shelly_blu_ht_mocha", "shelly_blu_ht_zb_ivory", "shelly_blu_ht_zb_black", "shelly_blu_ht_zb_mocha", "shelly_blu_ht_display_zb_white", "shelly_blu_ht_display_zb_black", "shelly_wave_ht", "ecobee_premium", "ecobee_enhanced", "ecobee3_lite", "ecobee_essential", "sonoff_tp_wgzba"];
+ const old=['standard','gauge','gradient','minimal','lcd','tile','thermometer','gradient_ring','double_ring','dial','neon','bars','netatmo','shelly','tado_v3','tado_x','nest','display_rect','display_round','vaillant_sensocomfort'];
+ const options=model=>{const ed=document.createElement('appliance-room-climate-card-editor');ed.hass=hassOf([],'en');ed.setConfig({model});const fs=ed.querySelector('ha-form').schema;return fs.flatMap(f=>f.schema||[f]).find(x=>x.name==='variant').selector.select.options.map(o=>o.value)};
+ const all=options('standard');
+ ok('room-climate category exact unique 37+20 legacy choices',all.length===57&&new Set(all).size===57&&[...old,...nativeKeys].every(k=>all.includes(k)),all.join(','));
+ for(const model of nativeKeys)ok('room-climate category full selector from '+model,options(model).join()===all.join());
+ const sensors=[mk('sensor.a_temperature',20,{device_class:'temperature',unit_of_measurement:'°C'}),mk('sensor.a_humidity',42,{device_class:'humidity',unit_of_measurement:'%'}),mk('sensor.a_battery',70,{device_class:'battery',unit_of_measurement:'%'}),mk('sensor.b_temperature',27,{device_class:'temperature',unit_of_measurement:'°C'}),mk('climate.bad','heat',{temperature:25}),mk('binary_sensor.bad','on')];
+ const h=hassOf(sensors,'en');
+ h.entities=Object.fromEntries(sensors.map(s=>[s.entity_id,{entity_id:s.entity_id,device_id:s.entity_id.includes('sensor.a_')?'a':'b',platform:'test',translation_key:s.attributes.device_class||''}]));
+ const e=document.createElement('appliance-room-climate-card');document.getElementById('g').append(e);
+ for(const [model,front,humidity] of [['xiaomi_lywsd03mmc_white','.qfront',true],['qingping_cgg1_white','.qfront',true],['inkbird_ibs_th1','.ink-front',true],['inkbird_ibs_p01b','.ink-front',false]]){
+  e.setConfig({model,device:'a',entity_climate:'climate.bad',entity_window:'binary_sensor.bad',extra_controls:[{entity:'switch.bad'}],animations:false});e.hass=h;
+  ok('room-climate category selected single device '+model,e._c.entity_temperature==='sensor.a_temperature'&&e._c.entity_battery==='sensor.a_battery'&&(humidity?e._c.entity_humidity==='sensor.a_humidity':!e._c.entity_humidity)&&!!e.shadowRoot.querySelector(front)&&!e._c.entity_climate&&!e._c.entity_window&&e._c.extra_controls.length===0&&!h.calls.length);
+  e.setConfig({variant:model,device:'a',entity_temperature:'sensor.b_temperature',entity_humidity:false,entity_battery:false,animations:false});e.hass=h;
+  ok('room-climate category manual and false override '+model,e._c.entity_temperature==='sensor.b_temperature'&&!e._c.entity_humidity&&e._c.entity_battery===false&&!!e.shadowRoot.querySelector(front)&&!h.calls.length);
+  e.setConfig({style:model,device:['a','b'],animations:false});e.hass=h;
+  ok('room-climate category no multi-device mix '+model,!e._c.entity_temperature&&!e._c.entity_humidity&&!e._c.entity_battery&&!!e.shadowRoot.querySelector(front));
+ }
+ e.setConfig({variant:'standard',entity_temperature:'sensor.a_temperature',entity_humidity:'sensor.a_humidity',animations:false,show_graph:false});e.hass=h;
+ ok('room-climate category leaves legacy render intact',e.shadowRoot.querySelector('ha-card').classList.contains('st-standard')&&!e.shadowRoot.querySelector('.ink-front,.qfront'));
+ e.remove();
+}
+
+
+// Exact Shelly sensor-only climate model and finish variants.
+{
+ const models=['shelly_ht_white','shelly_ht_black','shelly_plus_ht','shelly_ht_gen3_white','shelly_ht_gen3_black','shelly_ht_gen3_ivory','shelly_ht_gen3_mocha','shelly_blu_ht_ivory','shelly_blu_ht_black','shelly_blu_ht_mocha','shelly_blu_ht_zb_ivory','shelly_blu_ht_zb_black','shelly_blu_ht_zb_mocha','shelly_blu_ht_display_zb_white','shelly_blu_ht_display_zb_black'];
+ for(const variant of models)for(const view of ['front','side'])for(const compact of [false,true]){
+   const cfg={variant,view,compact,entity_temperature:'sensor.t',entity_humidity:'sensor.h',entity_battery:'sensor.b',entity_climate:'climate.decoy',tap_action:'more-info'};
+   const states=(t,h,b)=>[mk('sensor.t',t,{device_class:'temperature',unit_of_measurement:'°C'}),mk('sensor.h',h,{device_class:'humidity',unit_of_measurement:'%'}),mk('sensor.b',b,{device_class:'battery',unit_of_measurement:'%'}),mk('climate.decoy','heat',{temperature:22,current_temperature:20})];
+   const c=card('room-climate',cfg,states('21.5','55','80'),'en'),q=s=>c.sr.querySelector(s);const ck=(n,b)=>ok(variant+view+compact+n,b);
+   const ed=document.createElement('appliance-room-climate-card-editor');ed.hass=hassOf([],'en');ed.setConfig(cfg);
+   ck('native view',q('.shelly-ht-art').dataset.view===view&&q('ha-card').classList.contains('compact')===compact);
+   if(compact)ck('compact readable label grid',getComputedStyle(q('.shht-grid')).gridTemplateColumns.split(' ').length===2&&getComputedStyle(q('.head .name')).whiteSpace==='normal');
+   ck('actual readings',q('[data-k="temperature"] b').textContent.includes('21.5')&&q('[data-k="humidity"] b').textContent==='55%'&&q('[data-k="battery"] b').textContent==='80%');
+   const h=hassOf(states('unavailable','55','unknown'),'en');c.el.hass=h;c.el._climCall('set_temperature',{temperature:26});q('ha-card').click();
+   ck('partial data, no control',q('ha-card').dataset.state==='partial'&&q('[data-k="temperature"] b').textContent==='--'&&q('[data-k="battery"] b').textContent==='--'&&!h.calls.length&&!q('button'));
+   c.el.hass=hassOf(states('bad','-20','999'),'en');ck('invalid data',q('ha-card').dataset.state==='unavailable'&&q('[data-k="humidity"] b').textContent==='--');
+   c.el.hass=hassOf(states('unknown','unknown','unknown'),'en');ck('unknown',q('ha-card').dataset.state==='unknown');
+   c.el.hass=hassOf(states('17.2','60','0'),'en');ck('recovery/zero',q('[data-k="battery"] b').textContent==='0%'&&q('ha-card').dataset.state==='reading');
+   c.el.remove();
+ }
+}
+
+// Shelly Wave H&T preserved exact markers and actual reported data
+{
+ for(const width of [360,240]){
+  const temp='sensor.wave_temp',hum='sensor.wave_hum',hc=card('room-climate',{variant:'shelly_wave_ht',entity_temperature:temp,entity_humidity:hum,show_graph:false},[mk(temp,'22',{device_class:'temperature',unit_of_measurement:'°C'}),mk(hum,'54',{device_class:'humidity',unit_of_measurement:'%'})],'en'),hq=k=>hc.sr.querySelector(k);hc.el.style.width=width+'px';
+  ok('Wave H&T '+width+' actual face separate real values',!!hq('.wave-ht[data-view="front"]')&&hq('#whttemp').textContent.includes('22')&&hq('#whthum').textContent.includes('54'));
+  hc.el.hass=hassOf([mk(temp,'unavailable'),mk(hum,'invalid')],'en');ok('Wave H&T '+width+' missing values neutral',hq('#whttemp').textContent==='--'&&hq('#whthum').textContent==='--');
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)ok('Wave H&T '+width+' reduced motion',getComputedStyle(hq('.wave-ht-band')).transitionDuration==='0s');
+  hc.el.remove();
+ }
+}
+
+// Every exact supported radio order code – room-climate Wave H&T
+{
+ const aliases=[["QLHT-0U2ZEU", "shelly_wave_ht"], ["QLHT-0U2ZUS", "shelly_wave_ht"], ["QNHT-0U2ZAU", "shelly_wave_ht"]];
+ for(const [code,key] of aliases)for(const compact of [false,true]){
+  const cfg=variant=>({model:variant,variant,compact,entity_temperature:'sensor.wave',show_graph:false});
+  const st=v=>[mk('sensor.wave',v,{device_class:'temperature',unit_of_measurement:'°C'})];
+  const x=card('room-climate',cfg(code),st('22'),'en'),y=card('room-climate',cfg(key),st('22'),'en'),xr=x.sr.querySelector('.wave-ht'),yr=y.sr.querySelector('.wave-ht'),hasCode=z=>z&&((z.dataset.orderCodes||z.dataset.variant||'').split(' ').includes(code));
+  ok(code+' actual alias '+compact,!!xr&&!!yr&&xr.dataset.view==='front'&&yr.dataset.view==='front'&&hasCode(xr)&&hasCode(yr)&&(xr.dataset.model||xr.dataset.variant)===(yr.dataset.model||yr.dataset.variant));
+  ok(code+' equivalent report '+compact,x.sr.querySelector('ha-card').className===y.sr.querySelector('ha-card').className);
+  x.el.hass=hassOf(st('18'),'en');y.el.hass=hassOf(st('18'),'en');
+  ok(code+' equivalent changed report '+compact,x.sr.querySelector('ha-card').className===y.sr.querySelector('ha-card').className);
+  x.el.remove();y.el.remove();
+ }
+}
+// Sonoff read-only profiles – room-climate TP-WGZBA
+{
+ const model='sonoff_tp_wgzba',kind='room-climate',cfg={variant:model,entity_climate:'climate.demo'};
+ const ed=document.createElement('appliance-'+kind+'-card-editor');ed.hass=hassOf([],'en');ed.setConfig(cfg);
+ const form=ed.querySelector('ha-form');
+ ok(model+' unique',form.schema.find(x=>x.name==='variant')?.selector.select.options.filter(x=>x.value===model).length===1);
+ ok(model+' default front',form.data.view==='front');
+ form.dispatchEvent(new CustomEvent('value-changed',{detail:{value:{...cfg,view:'side'}}}));
+ ok(model+' retains side',form.data.view==='side');
+ for(const view of [undefined,'side'])for(const compact of [false,true]){
+  const c=card(kind,{...cfg,view,compact},[],'en'),q=k=>c.sr.querySelector(k);
+  const check=(k,b)=>ok(model+' '+view+' '+compact+' '+k,b);
+  check('view',q('svg').dataset.view===(view||'front'));
+  for(const state of ['off','on','unknown','unavailable','on']){
+   const valid=['off','on'].includes(state),expected=state==='on'?'heat':state;
+   const h=hassOf([mk('climate.demo',expected,{current_temperature:21.5,temperature:23,temperature_unit:'°C',hvac_action:'idle'}),mk('binary_sensor.decoy','on'),mk('light.decoy','on')],'en');
+   c.el.hass=h;const badge=q('.sn-state');
+   check('state '+state,badge.dataset.state===expected);
+   check('no commands',!q('button,img,video,.rec,.wave')&&!h.calls.length);
+   check('measured',q('#tp-current').textContent===(valid?'21.5°C':'—'));
+   check('heat mode is not heating',badge.dataset.active==='false');
+  }
+  c.el.hass=hassOf([],'en');check('missing',q('.sn-state').dataset.state==='unavailable');c.el.remove();
+ }
+}
+
+// Room-climate combined cross-brand read-only/device mapping and thermostat mode switch cancellation.
+{
+ const sensor=(id,v,dc,u)=>mk(id,v,{device_class:dc,unit_of_measurement:u});
+ const climate=(id)=>mk(id,'heat',{current_temperature:20,current_humidity:41,temperature:23,hvac_action:'idle',supported_features:1,hvac_modes:['off','heat'],min_temp:5,max_temp:30,target_temp_step:.5});
+ const states=[sensor('sensor.a_temperature',20,'temperature','°C'),sensor('sensor.a_humidity',42,'humidity','%'),sensor('sensor.a_battery',70,'battery','%'),sensor('sensor.b_temperature',27,'temperature','°C'),climate('climate.a'),climate('climate.b')];
+ const h=hassOf(states,'en');h.entities=Object.fromEntries(states.map(x=>[x.entity_id,{entity_id:x.entity_id,device_id:/[.]a(?:_|$)/.test(x.entity_id)?'a':'b',platform:'test',translation_key:x.attributes.device_class||''}]));
+ const ed=document.createElement('appliance-room-climate-card-editor');ed.hass=h;ed.setConfig({model:'ecobee_enhanced'});ok('room-climate combined ecobee model alias selected in editor',ed._form.data.variant==='ecobee_enhanced');
+ const e=document.createElement('appliance-room-climate-card');document.getElementById('g').append(e);
+ for(const [model,front] of [['shelly_ht_white','.shelly-ht-art'],['QLHT-0U2ZEU','.wave-ht'],['sonoff_tp_wgzba','.sn-state']]){
+  const son=model.startsWith('sonoff');
+  e.setConfig({model,device:'a',animations:false,extra_controls:[{entity:'switch.bad'}],entity_window:'binary_sensor.bad'});e.hass=h;
+  ok('room-climate combined exact device binding '+model,!!e.shadowRoot.querySelector(front)&&(son?e._c.entity_climate==='climate.a':e._c.entity_temperature==='sensor.a_temperature'&&e._c.entity_humidity==='sensor.a_humidity'&&e._c.entity_battery==='sensor.a_battery')&&!e._c.extra_controls.length,JSON.stringify(e._c));
+  e.setConfig({model,device:'a',entity_temperature:son?false:'sensor.b_temperature',entity_humidity:false,entity_battery:false,entity_climate:son?false:'climate.b',animations:false});e.hass=h;e._climCall('set_temperature',{temperature:25});
+  ok('room-climate combined manual false, no control '+model,!!e.shadowRoot.querySelector(front)&&!h.calls.length&&(son?e._c.entity_climate===false:e._c.entity_temperature==='sensor.b_temperature'&&e._c.entity_humidity===false&&e._c.entity_battery===false&&!e._c.entity_climate));
+  e.setConfig({model,device:['a','b'],animations:false});e.hass=h;
+  ok('room-climate combined no auto mix '+model,!e._c.entity_temperature&&!e._c.entity_humidity&&!e._c.entity_battery&&!e._c.entity_climate);
+ }
+ e.setConfig({model:'QNHT-0U2ZAU',style:{color:'white'},entity_temperature:'sensor.a_temperature',animations:false});e.hass=h;
+ ok('room-climate combined Wave code with picture-elements CSS style',!!e.shadowRoot.querySelector('.wave-ht')&&e._c.variant==='shelly_wave_ht');
+ e.setConfig({variant:'ecobee_premium',entity_climate:'climate.a',show_graph:false});e.hass=h;
+ e.shadowRoot.getElementById('cp').click();ok('room-climate combined ecobee allowed pending intent',!!e._climTimer);
+ e.setConfig({variant:'shelly_wave_ht',entity_temperature:'sensor.a_temperature',entity_climate:'climate.a',animations:false});e.hass=h;
+ await new Promise(r=>setTimeout(r,935));
+ ok('room-climate combined native switch cancels pending thermostat intent',!h.calls.length&&!e._climTimer&&!!e.shadowRoot.querySelector('.wave-ht')&&!e._c.entity_climate);
+ e.remove();
 }
 
 window.RESULTS=R;
