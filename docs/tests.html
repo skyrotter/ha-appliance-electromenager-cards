@@ -7753,6 +7753,15 @@ const z=card('leak-detector',{model:'fibaro_fgfs_101',device:'A',entity_leak:['b
  const ed=document.createElement('appliance-alarm-keypad-card-editor');ed.hass=hassOf([],'en');ed.setConfig(cfg);const form=ed.querySelector('ha-form'),schema=form.schema,names=schema.map(f=>f.name);ok('Eufy exact read-only keypad editor removes every command field',!names.some(n=>['entity_control','extra_controls','zones','tap_action','hold_action','double_tap_action','extra_tiles'].includes(n))&&!form.data.tap_action);
  const opts=schema.find(f=>f.name==='model').selector.select.options.map(o=>o.value);ok('Eufy exact read-only keypad model union 7 legacy and 1 exact Eufy',opts.length===8&&new Set(opts).size===8&&opts.includes(K)&&opts.includes('ring_keypad_2'));
 }
+// SONOFF SNZB-05P generic leak regression (original mixed donor).
+{
+ const leak=card('leak-detector',{model:'sonoff',entity_leak:'binary_sensor.water'},[mk('binary_sensor.water','off')],'en');
+ for(const [state,want] of [['on','leak'],['unavailable','unavailable'],['off','dry']]){
+  const h=hassOf([mk('binary_sensor.water',state)],'en');leak.el.hass=h;
+  ok('SNZB-05P '+state,leak.el._compute().st===want&&!h.calls.length,leak.el._compute().st);
+ }
+ leak.el.remove();
+}
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

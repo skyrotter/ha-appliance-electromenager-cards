@@ -13,3 +13,10 @@ The earlier Eufy source and demo files are retained for provenance. The current 
 - **leak-detector**: [leak-detector-native-category-sources.md](leak-detector-native-category-sources.md), [leak-detector-native-category.gif](leak-detector-native-category.gif)
 - **alarm-device**: [alarm-device-readonly-category.gif](alarm-device-readonly-category.gif)
 - **alarm-keypad**: [eufy-keypad-readonly-category.gif](eufy-keypad-readonly-category.gif), [eufy-keypad-readonly-sources.md](eufy-keypad-readonly-sources.md)
+
+## Original mixed-donor source evidence (retained verbatim)
+
+These original guide snapshots and demos preserve earlier product-specific OEM references and state examples. Current category guides above supersede historical counts/configuration examples.
+
+- Shelly #1176: [camera](cards/camera-shelly-original.md), [door sensor](cards/door-sensor-shelly-original.md), [motion sensor](cards/motion-sensor-shelly-original.md), [smoke/hazard](cards/smoke-detector-shelly-original.md), [leak sensor](cards/leak-detector-shelly-original.md). Original demos: [camera](roadmap-shelly-camera-0.gif), [door 1](roadmap-shelly-door-0.gif), [door 2](roadmap-shelly-door-1.gif), [motion](roadmap-shelly-motion-0.gif), [alarm/hazard](roadmap-shelly-alarm-0.gif), [leak](roadmap-shelly-leak-0.gif).
+- SONOFF #1182: [camera](cards/camera-sonoff-original.md), [door sensor](cards/door-sensor-sonoff-original.md), [motion sensor](cards/motion-sensor-sonoff-original.md), [original contact demo](sonoff-snzb-04p.gif). The original generic SNZB-05P leak fixture is retained alongside the newer named-model tests.
