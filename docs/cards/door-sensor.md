@@ -4,15 +4,18 @@
 
 <p align="center"><img src="../door-sensor.gif" width="320" alt="Door sensor card"></p>
 
-Six models (`model`) and three UniFi sensors:
+Nine models (`model`) and three UniFi sensors:
 
 | `model` | Drawing |
 |---|---|
 | `front_door` (default) | Front door: glazing, moulded panel, stainless bar handle |
 | `service_door` | Service door, glazed door style: glass all the way down, thin PVC rail at the bottom |
+| `interior_door` | White interior door with two moulded panels (picture) |
+| `wooden_door` | Wooden plank door with a small window and black iron fittings (picture) |
 | `sliding_door` | Sliding door (patio door): a fixed leaf and a sliding leaf that slides in front of it, with a vertical handle |
 | `window` | Window: four panes (white PVC cross bars) and window handle |
 | `double_window` | Two-leaf window: both leaves swing inwards, together or each with its own sensor |
+| `wooden_double_window` | Wooden two-leaf window (picture), with the same options as `double_window` |
 | `unifi_entry`, `unifi_entry_recessed`, `unifi_sense` | The UniFi sensor itself, see [UniFi sensors](#unifi-sensors) |
 | `roof_window` | Roof window (Velux, Fakro…) with a simple opening sensor: anthracite frame in the slope of a tiled roof, centre-pivot sash |
 
@@ -28,11 +31,23 @@ A white PVC front door, service door or window seen in 3/4 view, with the openin
 - **Left open**: after `open_alert_minutes` the LED blinks red, an alert outline pulses, waves leave the sensor and the line « Open for X min » appears.
 - **Battery** (optional): a `sensor` in % or a low-battery `binary_sensor`. A battery pictogram blinks below `battery_low`.
 
+## Interior door, wooden door and wooden window
+
+<p align="center"><img src="../1223-wooden-doors.gif" width="720" alt="Interior door, wooden door and wooden two-leaf window: closed, open, left open, closed again"></p>
+
+These three models are pictures, provided by a user. The frame stays still and the leaf of the picture swings inwards.
+
+```yaml
+type: custom:appliance-door-sensor-card
+model: wooden_door                     # or interior_door, wooden_double_window
+entity: binary_sensor.cellar_door
+```
+
 ## Two-leaf window
 
 <p align="center"><img src="../1061-double-window-sensor.gif" width="720" alt="Two-leaf window sensor, with one sensor for both leaves and with one sensor per leaf"></p>
 
-With `model: double_window` and one sensor, both leaves open together. With one sensor per leaf, `side: left` or `side: right` tells which leaf each one watches, and only that leaf opens. A single sensor with a `side` opens only its leaf. Once one sensor has a `side`, the main sensor without a `side` counts as the right leaf.
+With `model: double_window` or `wooden_double_window` and one sensor, both leaves open together. With one sensor per leaf, `side: left` or `side: right` tells which leaf each one watches, and only that leaf opens. A single sensor with a `side` opens only its leaf. Once one sensor has a `side`, the main sensor without a `side` counts as the right leaf.
 
 `device`: choose the device (or several) and the card finds the entities by itself: `entity_battery`, `entity`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
 
@@ -52,7 +67,7 @@ entities:
 
 `model: roof_window` is for a roof window that you open by hand and that only has an opening sensor. For a motorised one (`cover`), use the [roof window card](shutters.md#roof-window).
 
-`entity_rain` (optional, `window`, `double_window` and `roof_window` models): a `binary_sensor`, a `sensor` above 0 (mm/h) or a `weather` entity. Rain falls on the drawing, and if the window is open the alert « It is raining, window open » appears at once, without waiting for `open_alert_minutes`.
+`entity_rain` (optional, `window`, `double_window`, `wooden_double_window` and `roof_window` models): a `binary_sensor`, a `sensor` above 0 (mm/h) or a `weather` entity. Rain falls on the drawing, and if the window is open the alert « It is raining, window open » appears at once, without waiting for `open_alert_minutes`.
 
 ```yaml
 type: custom:appliance-door-sensor-card
@@ -91,7 +106,7 @@ entities:
 
 ```yaml
 type: custom:appliance-door-sensor-card
-model: front_door                                   # front_door (default), service_door, sliding_door, window, double_window or roof_window
+model: front_door                                   # front_door (default), service_door, interior_door, wooden_door, sliding_door, window, double_window, wooden_double_window or roof_window
 entity: binary_sensor.front_door_contact
 entity_battery: sensor.front_door_contact_battery   # optional (% sensor or low-battery binary_sensor)
 open_alert_minutes: 5                               # 0 turns the "left open" alert off
