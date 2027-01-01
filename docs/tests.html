@@ -2403,6 +2403,28 @@ for(const t of ['aquarium','battery','ev-charger','linky','pellet-boiler','robot
  ok('EV charger power in W (6875.9 W = 6.9 kW)',/6\.9 ?kW/.test(ev(6875.9,'W')),ev(6875.9,'W'));
  ok('EV charger sensor labelled kW but in W (6875.9 → 6.9 kW, not 6875.9 kW)',/6\.9 ?kW/.test(ev(6875.9,'kW'))&&!/6875/.test(ev(6875.9,'kW')),ev(6875.9,'kW'));
  document.querySelectorAll('appliance-ev-charger-card').forEach((e)=>e.remove());}
+// borne VE : unité de l'autonomie, dernière session, écran, câble et coût d'une charge de nuit (#1216)
+{const wait=(n)=>new Promise((r)=>setTimeout(r,n)),H=3600e3,kwh={unit_of_measurement:'kWh'};
+ const ev=(cfg,o={})=>{const el=document.createElement('appliance-ev-charger-card');el.style.width='400px';el.setConfig({entity_power:'sensor.p',entity_plugged:'binary_sensor.pl',entity_session_energy:'sensor.e',entity_session_miles:'sensor.r',price_per_kwh:0.2,animations:false,language:'fr',...cfg});document.getElementById('g').appendChild(el);
+  const h=hassOf([mk('sensor.p',o.on?7200:0,W),mk('binary_sensor.pl',o.on?'on':'off'),mk('sensor.e',o.e??50,kwh),mk('sensor.r',120,o.u===''?{}:{unit_of_measurement:o.u||'km'}),mk('sensor.price',0.3)]);if(o.ws)h.callWS=o.ws;el.hass=h;return el;};
+ const txt=(el)=>el.shadowRoot.getElementById('stats').textContent.replace(/\s+/g,' ');
+ let t=txt(ev({},{on:1})); ok('EV charger: range in the unit of the sensor (km)',/120\.0 km/.test(t)&&/Autonomie ajoutée/.test(t)&&!/Miles/.test(t),t);
+ t=txt(ev({},{on:1,u:'mi'}))+txt(ev({},{on:1,u:''})); ok('EV charger: range in miles, also without a unit',(t.match(/120\.0 mi/g)||[]).length===2,t);
+ t=txt(ev({},{on:1})); ok('EV charger plugged in: Session and Coût',/Session/.test(t)&&/Coût/.test(t)&&!/Derni/.test(t),t);
+ t=txt(ev({})); ok('EV charger unplugged: last session and last cost',/50\.0 kWhDernière session/.test(t)&&/10\.00 €Dernier coût/.test(t),t);
+ t=txt(ev({},{e:0})); ok('EV charger unplugged, counter back to 0: usual names',!/Derni/.test(t),t);
+ t=txt(ev({labels:{energy:'Ma charge'}})); ok('EV charger unplugged: own label kept',/Ma charge/.test(t)&&!/Dernière session/.test(t),t);
+ const bad=[];for(const language of ['fr','en','de','es','nl','pt-BR','pt-PT','sr','sr-Latn','ru','hu'])for(const car_model of ['generic','tesla_y']){const r=ev({language,car_model,charger_model:'wallbox'}).shadowRoot,s=r.getElementById('scr').getBBox(),b=r.querySelector('rect.scr').getBBox();if(s.width>b.width||s.y<b.y-.5||s.y+s.height>b.y+b.height+.5)bad.push(`${language} ${car_model} ${r.getElementById('scr').textContent} ${s.width.toFixed(1)}×${s.height.toFixed(1)}`);}
+ ok('EV charger screen: the whole word stays inside',!bad.length&&/DÉBRANCHÉE/.test(ev({charger_model:'wallbox'}).shadowRoot.getElementById('scr').textContent),bad.join(' · '));
+ const low=[];for(const charger_model of ['wallbox','schneider','keba_p30','green_up','green_up_wall'])for(const car_model of ['zoe','id3','scenic','puma','megane','tesla_y']){const r=ev({car_model,charger_model},{on:1}).shadowRoot,c=r.querySelector('.plugged-cable .tcable')||r.querySelector('.plugged-cable .cable'),b=c.getBBox();if(b.y+b.height+2.8>190)low.push(`${charger_model} ${car_model} ${(b.y+b.height).toFixed(1)}`);}
+ ok('EV charger: the cable stays above the tiles',!low.length,low.join(' · '));
+ // charge de 21 h à 5 h : 30 kWh à 0,30 avant minuit, 20 kWh à 0,10 après ; coût = 11,00 et non 5,00 (prix depuis minuit)
+ const d=new Date(),day=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime(),y=day-24*H,p=(s,at)=>({s:String(s),lu:at/1000});
+ const P=[p(0.3,y-40*H),p(0.1,day)],ws=(E)=>()=>Promise.resolve({'sensor.price':P,'sensor.e':E});
+ let el=ev({price_per_kwh:'sensor.price'},{ws:ws([p(44,y-40*H),p(0,y+21*H),p(15,y+22*H),p(30,day-1000),p(40,day+1000),p(50,day+2000)])}); await wait(60); t=txt(el); ok('EV charger: night charge priced from the start of the session',/11\.00 €/.test(t),t);
+ el=ev({price_per_kwh:'sensor.price'},{ws:ws([p(44,y-40*H),p(0,y+10*H),p(50,y+12*H)])}); await wait(60); t=txt(el); ok('EV charger: charge of the day before keeps its price',/15\.00 €/.test(t),t);
+ el=ev({price_per_kwh:'sensor.price'},{ws:ws([p(10,y-40*H),p(30,y+20*H),p(50,day+1000)])}); await wait(60); t=txt(el); ok('EV charger: no reset found, price since midnight',/5\.00 €/.test(t),t);
+ document.querySelectorAll('appliance-ev-charger-card').forEach((e)=>e.remove());}
 // aspirateur / tondeuse : durée selon l'unité du capteur (s, min, h) ou texte H:MM:SS
 {const tm=(t,v,u)=>{const el=document.createElement(`appliance-robot-${t}-solo-card`);el.setConfig({entity:t==='vacuum'?'vacuum.r':'lawn_mower.m',entity_time:'sensor.t',show_time:true});document.getElementById('g').appendChild(el);el.hass=hassOf([mk(t==='vacuum'?'vacuum.r':'lawn_mower.m','docked',{battery_level:80}),mk('sensor.t',v,u?{unit_of_measurement:u}:{})]);return el.shadowRoot.textContent.replace(/\s+/g,' ');};
  ok('vacuum time 1800 s = 30 min',/30 ?min/.test(tm('vacuum',1800,'s')),tm('vacuum',1800,'s'));

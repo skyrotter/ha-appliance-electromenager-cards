@@ -482,9 +482,12 @@ class ApplianceEvChargerCard extends HTMLElement {
     const [px, py, pw, ph] = [bx + bw / 2 - (bw * kk) / 2, by + bh - bh * kk, bw * kk, bh * kk];
     const hook = dm ? dm.hook : ch ? [px + ch.hook[0] * pw, py + ch.hook[1] * ph] : [px + 32, py + 106 - 2];
     const f = (n) => n.toFixed(1);
+    // creux du câble : 92 sous la borne au plus, moins quand il dépasserait du dessin et recouvrirait les tuiles
+    const low = (d) => { let m = 0; for (let t = 0; t <= 1; t += .05) m = Math.max(m, (1 - t) ** 3 * hook[1] + 3 * (1 - t) ** 2 * t * (hook[1] + d) + 3 * (1 - t) * t * t * (port[1] + d * .8) + t ** 3 * port[1]); return m; };
+    let drop = 92; while (drop > 10 && low(drop) > 185) drop -= 2;
     const cable = car.rear
       ? `M${f(hook[0])} ${f(hook[1])} C ${f(hook[0])} 170, 190 188, ${f(cx + cw * .96)} 168`
-      : `M${f(hook[0])} ${f(hook[1])} C ${f(hook[0])} ${f(hook[1] + 92)}, ${f(port[0] - 46)} ${f(port[1] + 74)}, ${f(port[0])} ${f(port[1])}`;
+      : `M${f(hook[0])} ${f(hook[1])} C ${f(hook[0])} ${f(hook[1] + drop)}, ${f(port[0] - 46)} ${f(port[1] + drop * .8)}, ${f(port[0])} ${f(port[1])}`;
     const hang = `M${f(hook[0])} ${f(hook[1])} C ${f(hook[0])} ${f(hook[1] + 36)}, ${f(hook[0] + 20)} ${f(hook[1] + 36)}, ${f(hook[0] + 16)} ${f(hook[1] + 8)}`;
     // borne Schneider : anneau autour de la prise (vert = disponible, bleu qui respire = en charge) ; Green'up : rectangle du voyant
     const lamp = !ch || dm || ch.custom || (ch.wall && !ch.ring && !ch.lamp) ? '' : ch.wall && ch.ring
@@ -544,6 +547,17 @@ class ApplianceEvChargerCard extends HTMLElement {
     return { x, top, w, h, hook: [x + m.hook[0] * s, top + m.hook[1] * s],
       svg: `<g class="evx" transform="translate(${f(x)} ${f(top)}) scale(${f(s)})"><defs>${EV_DEFS}${d.defs}</defs><g class="back">${d.back || ''}</g><g class="body">${d.body}</g>${d.front || ''}</g>
         <g class="evb" transform="translate(${f(x + b[0] * s + 9)} ${f(top + b[1] * s + 8)})"><circle r="7.6"/><g class="evbs"></g></g>` };
+  }
+  // screen of the drawn wall box (38 × 16): the whole word, smaller when it is long, on two lines when it has several words
+  _screen(el, text) {
+    let L = [text];
+    if (text.length > 11 && text.includes(' ')) {
+      const ws = text.split(' '), cuts = ws.slice(1).map((_, i) => [ws.slice(0, i + 1).join(' '), ws.slice(i + 1).join(' ')]), long = (l) => Math.max(...l.map((x) => x.length));
+      L = cuts.reduce((a, b) => (long(b) < long(a) ? b : a));
+    }
+    const size = Math.min(L.length > 1 ? 6 : 8, 35 / (Math.max(...L.map((x) => x.length)) * .6)), x = el.getAttribute('x') || 0;
+    el.style.fontSize = `${size.toFixed(2)}px`;
+    el.innerHTML = L.map((t, i) => `<tspan x="${x}" dy="${L.length > 1 ? (i ? 6.4 : -3.6) : ((size - 8) * .35).toFixed(2)}">${esc(t)}</tspan>`).join('');
   }
   // what the drawn charger is doing: the state of entity_status in the integration's own list, null = not in that list
   _kind() {
@@ -664,7 +678,7 @@ class ApplianceEvChargerCard extends HTMLElement {
     const energy = this._kwh(c.entity_session_energy), soc = this._num(this._socId());
     let cost = this._num(c.entity_cost);
     let miles = this._num(c.entity_session_miles);
-    if (cost === null && energy !== null && c.price_per_kwh && Number.isFinite(window.appliancePrice(this._hass, c.price_per_kwh, this, c.entity_session_energy))) cost = energy * window.appliancePrice(this._hass, c.price_per_kwh, this, c.entity_session_energy);
+    if (cost === null && energy !== null && c.price_per_kwh && Number.isFinite(window.appliancePrice(this._hass, c.price_per_kwh, this, c.entity_session_energy, 'session'))) cost = energy * window.appliancePrice(this._hass, c.price_per_kwh, this, c.entity_session_energy, 'session');
     let st = this._status(w || 0);
     const dm = this._dm, kd = dm ? this._kind() : null;
     if (kd) st = KIND_ST[kd] || 'disconnected';
@@ -689,7 +703,7 @@ class ApplianceEvChargerCard extends HTMLElement {
     svg.style.setProperty('--st', colors[st]);
     const ratio = Math.min((w || 0) / c.max_power, 1);
     svg.style.setProperty('--sp', `${(1.6 - ratio * 1.2).toFixed(2)}s`);
-    const scrEl = r.getElementById('scr'); if (scrEl) scrEl.textContent = st === 'charging' ? `${((w || 0) / 1000).toFixed(1)} kW` : this._t(st).toUpperCase().slice(0, 9);
+    const scrEl = r.getElementById('scr'); if (scrEl) this._screen(scrEl, st === 'charging' ? `${((w || 0) / 1000).toFixed(1)} kW` : this._t(st).toUpperCase());
 
     if (dm) this._drawnUpdate(svg, kind, w, !metered ? kind : st === 'charging' ? st : LED[dm.led][kind] ? kind : st === 'disconnected' ? 'idle' : '*');
 
@@ -711,15 +725,17 @@ class ApplianceEvChargerCard extends HTMLElement {
     const f = (v, d, u) => (v === null ? '—' : `${v.toFixed(d)} ${u}`);
     const it = [];
     if (c.show_power) it.push([this._l('power'), w === null ? '—' : w >= 1000 ? `${(w / 1000).toFixed(1)} kW` : `${Math.round(w)} W`, c.entity_power]);
-    if (c.show_energy) it.push([this._l('energy'), f(energy, 1, 'kWh'), c.entity_session_energy]);
+    // voiture débranchée : le capteur garde souvent la valeur de la dernière charge, le libellé le dit (un libellé choisi dans labels reste)
+    const own = (k) => { const L = c.labels; return L && L[k] != null && L[k] !== ''; }, last = (k, v, lk) => (st === 'disconnected' && v > 0 && !own(k) ? this._t(lk) : this._l(k));
+    if (c.show_energy) it.push([last('energy', energy, 'last_session'), f(energy, 1, 'kWh'), c.entity_session_energy]);
     if (c.show_soc && soc !== null) it.push([this._l('soc'), f(soc, 0, '%'), this._socId()]);
     if (c.show_status) it.push([this._l('status'), dm ? this._stText(st) : this._t(st), c.entity_status || c.entity_power]);
     if (c.show_duration) it.push([this._l('duration'), dur || '—', c.entity_status || c.entity_power]);
     // Devise : option `currency`, sinon l'unité du capteur de coût, sinon la devise de Home Assistant.
     const cs = c.entity_cost && this._hass.states[c.entity_cost];
     const costU = c.currency || (cs && cs.attributes && cs.attributes.unit_of_measurement) || window.applianceCurrency(c, this._hass);
-    if (c.show_miles) it.push([this._l('miles'), f(miles, 1, 'mi'), c.entity_session_miles]);
-    if (c.show_cost) it.push([this._l('cost'), f(cost, 2, costU), c.entity_cost || c.entity_session_energy]);
+    if (c.show_miles) it.push([this._l('miles'), f(miles, 1, String(((this._hass.states[c.entity_session_miles] || {}).attributes || {}).unit_of_measurement || 'mi')), c.entity_session_miles]);
+    if (c.show_cost) it.push([last('cost', cost, 'last_cost'), f(cost, 2, costU), c.entity_cost || c.entity_session_energy]);
     if (c.show_climate && c.entity_climate && clim !== null) it.push([this._l('climate'), clim ? this._t(this._climMode() === 'heat' ? 'climate_heat' : 'climate_cool') : this._t('climate_off'), c.entity_climate]);
     if (c.show_doors && c.entity_doors && doors !== null) it.push([this._l('doors'), doors ? this._t('doors_open') : this._t('doors_closed'), [].concat(c.entity_doors)[0]]);
     // 5-6 valeurs → 2 lignes équilibrées

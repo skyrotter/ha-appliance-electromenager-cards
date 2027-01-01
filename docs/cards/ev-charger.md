@@ -198,11 +198,11 @@ The entity names are examples: take the ones of your own integration.
 Every value tile can be hidden with its `show_…` option, and `language: fr|en|de|it|es|nb|nl|pl|ro|ru|sr|sr-Latn` forces the language.
 
 - `entity_power`
-- `entity_session_energy`
-- `entity_session_miles` (device_class: **distance**) – sensor reporting the number of miles added during the current charging session.
+- `entity_session_energy`: while the car is unplugged, this tile and the cost are named « Last session » and « Last cost »
+- `entity_session_miles` (device_class: **distance**) – range added during the current charging session, shown in the unit of the sensor (km, mi…; `mi` when it has none).
 - `entity_car_soc`
 - `entity_status` (charging / connected / complete…)
-- `entity_cost` or `price_per_kwh`
+- `entity_cost` or `price_per_kwh` (a number, or an entity for a tariff that changes, such as peak / off-peak). With an entity, each kWh of the session counts at the price of its moment, even across midnight: the session starts at the last reset of `entity_session_energy`, looked up over 3 days. Without a reset, the average price since midnight is used.
 - `max_power` (default 7400 W)
 - `car_color` (drawn car only)
 - `car_image`: your own picture of the vehicle (`/local/tesla.png` or a URL) shown **instead of the drawn car**: side view, front on the right, transparent background (PNG / WebP). One card per vehicle (car, scooter…); the charge gauge stays on top
