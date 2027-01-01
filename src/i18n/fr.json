@@ -1,4 +1,12 @@
 {
+  "inkbird": {
+    "temperature": "Température",
+    "humidity": "Humidité",
+    "battery": "Batterie",
+    "pressure": "Pression",
+    "co2": "CO₂",
+    "probe": "Sonde"
+  },
   "loader": {
     "retry": "Échec du chargement. Réessayer"
   },
@@ -2684,6 +2692,7 @@
     "style_sensor_photo": "Capteur (photo)"
   },
   "bbq_thermometer": {
+    "unknown": "Inconnu",
     "name": "Thermomètre barbecue (sonde)",
     "unavailable": "Indisponible",
     "off": "Pas de sonde",

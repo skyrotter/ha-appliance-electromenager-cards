@@ -1,4 +1,12 @@
 {
+  "inkbird": {
+    "temperature": "Temperatuur",
+    "humidity": "Vochtigheid",
+    "battery": "Accu",
+    "pressure": "Druk",
+    "co2": "CO₂",
+    "probe": "Sonde"
+  },
   "loader": {
     "retry": "Laden mislukt. Opnieuw proberen"
   },
@@ -4004,6 +4012,7 @@
     "unknown": "Niet beschikbaar"
   },
   "bbq_thermometer": {
+    "unknown": "Onbekend",
     "name": "BBQ-vleesthermometer",
     "unavailable": "Niet beschikbaar",
     "off": "Geen sonde",

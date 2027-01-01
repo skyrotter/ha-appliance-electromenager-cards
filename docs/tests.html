@@ -3940,7 +3940,7 @@ ok('no page errors',__errors.length===0,__errors.join('; '));
  editor.hass=hassOf([],'en');
  editor.setConfig({});
  const form=editor.querySelector('ha-form'),field=form.schema.find(f=>f.name==='model');
- ok('bbq-thermometer model choices',field.default==='default'&&field.selector.select.options.map(o=>o.value).join(',')==='default,meater_plus,meater_2_plus');
+ ok('bbq-thermometer model choices',field.default==='default'&&field.selector.select.options.map(o=>o.value).join(',')==='default,meater_plus,meater_2_plus,inkbird_ibt_2x,inkbird_ibt_4xs,inkbird_ibt_6xs_black,inkbird_ibt_6xs_red,sonoff_bmt01');
  ok('bbq-thermometer model label',form.computeLabel(field)==='Model',form.computeLabel(field));
 }
 // Wireless thermometers share the original probe state machine and units.
@@ -8313,6 +8313,69 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  q.el.setConfig({...cfg,layout:'split',animations:false});g=q.sr.querySelector('.hon-hood');feed('on');ok('Haier hood compact exact front disabled motion',g.dataset.view==='front'&&!pulse());q.el.remove();
 }
 
+
+// INKBIRD exact native BLE sensor fronts, read-only telemetry and no fabricated cooking states.
+{
+ const models=[
+ ['bbq-thermometer','inkbird_ibt_2x','IBT-2X',['probe1','probe2']],
+ ['bbq-thermometer','inkbird_ibt_4xs','IBT-4XS',['probe1','probe2','probe3','probe4']],
+ ['bbq-thermometer','inkbird_ibt_6xs_black','IBT-6XS',['probe1','probe2','probe3','probe4','probe5','probe6']],
+ ['bbq-thermometer','inkbird_ibt_6xs_red','IBT-6XS',['probe1','probe2','probe3','probe4','probe5','probe6']]
+ ];
+ const spec={temperature:[23.4,'°C','temperature'],humidity:[57,'%','humidity'],battery:[70,'%','battery'],co2:[875,'ppm','carbon_dioxide'],pressure:[1012,'hPa','pressure']};
+ const states=(keys,variant)=>keys.map((k,i)=>{let [v,u,dc]=spec[k]||[48+i,'°C','temperature'];if(variant==='zero'&&['humidity','battery'].includes(k))v=0;else if(variant==='zero'&&dc==='temperature')v=-5;else if(variant==='unavailable')v='unavailable';else if(variant==='invalid')u='W';return mk('sensor.ink_'+k,v,{unit_of_measurement:u,device_class:dc});});
+ for(const [kind,model,label,keys] of models){
+  const config={model,variant:model,animations:false,entity:'sensor.fake',entity_temperature:'sensor.ink_temperature',entity_humidity:'sensor.ink_humidity',entity_battery:'sensor.ink_battery',entity_co2:'sensor.ink_co2',entity_pressure:'sensor.ink_pressure',entity_climate:'climate.bad',extra_controls:[{entity:'switch.bad'}],target:70,probes:keys.filter(k=>k.startsWith('probe')).map(k=>({entity:'sensor.ink_'+k,target:'number.bad'}))};
+  const a=card(kind,config,states(keys,'normal'),'en');
+  const front=a.sr.querySelector('.ink-front'),rows=Array.from(a.sr.querySelectorAll('.ink-row'));
+  ok('INKBIRD front '+model,front?.dataset.model===label&&front.dataset.view==='front'&&rows.length===keys.length&&rows.every((r,i)=>r.dataset.key===keys[i]&&r.dataset.known==='true'&&!/^f_|^entity_|^undefined$/.test(r.querySelector('span').textContent))&&!a.sr.querySelector('.flame,.coal,.meat,.toggle,.controls,.cmodes,.tb')&&a.h.calls.length===0);
+  ok('INKBIRD still when animations disabled '+model,!a.sr.querySelector('.ink-change')&&a.sr.querySelector('ha-card').classList.contains('noanim'));
+  for(const variant of ['zero','unavailable','invalid','normal']){
+   a.el.hass=hassOf(states(keys,variant),'en');const actual=Array.from(a.sr.querySelectorAll('.ink-row'));
+   ok('INKBIRD telemetry '+model+' '+variant,actual.every(r=>r.dataset.known===String(variant==='zero'||variant==='normal'))&&((variant==='invalid'||variant==='unavailable')?actual.every(r=>r.querySelector('b').textContent==='—'):actual.every(r=>r.querySelector('b').textContent!=='—'))&&!(a.el._hass.calls||[]).length);
+  }
+  a.el.remove();
+  const ed=document.createElement('appliance-'+kind+'-card-editor');ed.hass=hassOf([],'en');ed.setConfig(config);const fs=ed.querySelector('ha-form').schema;
+  const field=fs.find(x=>x.name===(kind==='room-climate'?'variant':'model'));
+  ok('INKBIRD editor exact readonly '+model,field?.selector.select.options.some(o=>o.value===model)&&!fs.some(f=>['target','target_controls','extra_controls','entity_climate','thresholds'].includes(f.name)));
+ }
+}
+// SONOFF BMT01 explicitly reported probe endpoints
+{
+ const panels=[];
+ for(const model of [...panels,'sonoff_bmt01'])for(const compact of [false,true]){
+  const panel=panels.includes(model);
+  const tag=panel?'wall-tablet':'bbq-thermometer';
+  const cfg={model,compact,...(panel?{entity_screen:'switch.screen',entity_brightness:'number.b',entity_volume:'sensor.v'}:{probes:[{entity:'sensor.one',entity_status:'sensor.status'},'sensor.two','sensor.three','sensor.four']})};
+  const ed=document.createElement('appliance-'+tag+'-card-editor');ed.hass=hassOf([],'en');ed.setConfig(cfg);
+  const check=(k,b)=>ok(model+' '+compact+' '+k,b);
+  check('editor',ed.querySelector('ha-form').schema.find(x=>x.name==='model').selector.select.options.filter(x=>x.value===model).length===1);
+  const c=card(tag,cfg,[],'en'),q=k=>c.sr.querySelector(k);
+  const feed=states=>{
+   const h=hassOf(states,'en');c.el.hass=h;
+   q('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+   check('front passive',q('svg').dataset.view==='front'&&!q('button,input')&&!h.calls.length);
+   return q('output').textContent;
+  };
+  for(const st of ['unknown','unavailable']){
+   feed([mk('switch.screen',st),mk('sensor.one',st),mk('sensor.status',st),mk('sensor.two',st)]);
+   check('clear '+st,q('span').dataset.state===st&&(!q('.lit')||q('.lit').style.opacity==='0'));
+  }
+  if(panel){
+   for(const [b,u,valid] of [['0','%',true],['71','%',true],['120','%',false],['30x','%',false],['3','W',false]]){
+    const o=feed([mk('switch.screen','on'),mk('number.b',b,{unit_of_measurement:u}),mk('sensor.v','22',{unit_of_measurement:'%'})]);
+    check('independent '+b,o.includes('22%')&&o.includes(b+'%')===valid&&q('span').dataset.state==='on');
+   }
+   check('sleep',!feed([mk('switch.screen','off'),mk('number.b','71',{unit_of_measurement:'%'})])&&q('.lit').style.opacity==='0');
+  }else{
+   const probe=(v,st,u='°C')=>feed([mk('sensor.one',v,{unit_of_measurement:u}),mk('sensor.status',st),mk('sensor.two','0',{unit_of_measurement:'°F'}),mk('sensor.four','16',{unit_of_measurement:'°C'})]);
+   check('signed and zero',probe('-3.5','ok').includes('0 °F')&&q('.lcd').textContent==='-3.5 °C');
+   for(const st of ['not_connected','too_high','too_low','invalid'])check('sentinel '+st,probe('77',st).includes(st)&&!q('.lcd').textContent);
+   check('wrong unit',!probe('31','ok','W').includes('31'));check('malformed',!probe('31xx','ok').includes('31'));
+  }
+  feed([]);check('clears previous',q('span').dataset.state==='unavailable');c.el.remove();
+ }
+}
 
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;

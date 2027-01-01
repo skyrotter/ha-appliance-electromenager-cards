@@ -1,4 +1,12 @@
 {
+  "inkbird": {
+    "temperature": "Temperature",
+    "humidity": "Humidity",
+    "battery": "Battery",
+    "pressure": "Pressure",
+    "co2": "CO₂",
+    "probe": "Probe"
+  },
   "loader": {
     "retry": "Loading failed. Retry"
   },
@@ -2684,6 +2692,7 @@
     "style_sensor_photo": "Sensor (photo)"
   },
   "bbq_thermometer": {
+    "unknown": "Unknown",
     "name": "BBQ meat thermometer",
     "unavailable": "Unavailable",
     "off": "No probe",

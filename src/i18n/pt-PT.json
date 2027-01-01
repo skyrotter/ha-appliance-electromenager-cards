@@ -1,4 +1,12 @@
 {
+  "inkbird": {
+    "temperature": "Temperatura",
+    "humidity": "Humidade",
+    "battery": "Bateria",
+    "pressure": "Pressão",
+    "co2": "CO₂",
+    "probe": "Sonda"
+  },
   "loader": {
     "retry": "Falha ao carregar. Tentar novamente"
   },
@@ -2684,6 +2692,7 @@
     "style_sensor_photo": "Sensor (fotografia)"
   },
   "bbq_thermometer": {
+    "unknown": "Desconhecido",
     "name": "Termómetro de churrasco (sonda)",
     "unavailable": "Indisponível",
     "off": "Sem sonda",

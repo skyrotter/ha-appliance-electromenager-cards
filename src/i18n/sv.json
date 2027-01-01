@@ -1,4 +1,12 @@
 {
+  "inkbird": {
+    "temperature": "Temperatur",
+    "humidity": "Luftfuktighet",
+    "battery": "Batteri",
+    "pressure": "Tryck",
+    "co2": "CO₂",
+    "probe": "Givare"
+  },
   "loader": {
     "retry": "Det gick inte att ladda. Försök igen"
   },
@@ -2684,6 +2692,7 @@
     "style_sensor_photo": "Sensor (foto)"
   },
   "bbq_thermometer": {
+    "unknown": "Okänd",
     "name": "Grilltermometer",
     "unavailable": "Otillgänglig",
     "off": "Ingen givare",

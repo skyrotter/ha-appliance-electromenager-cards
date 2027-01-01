@@ -1,4 +1,12 @@
 {
+  "inkbird": {
+    "temperature": "Hőmérséklet",
+    "humidity": "Páratartalom",
+    "battery": "Akkumulátor",
+    "pressure": "Nyomás",
+    "co2": "CO₂",
+    "probe": "Szonda"
+  },
   "loader": {
     "retry": "A betöltés sikertelen. Újra"
   },
@@ -3835,6 +3843,7 @@
     "style_sensor_photo": "Érzékelő (fotó)"
   },
   "bbq_thermometer": {
+    "unknown": "Ismeretlen",
     "name": "Grill húshőmérő",
     "unavailable": "Nem elérhető",
     "off": "Nincs szonda",

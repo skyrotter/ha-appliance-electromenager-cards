@@ -1,4 +1,12 @@
 {
+  "inkbird": {
+    "temperature": "Temperatura",
+    "humidity": "Umidità",
+    "battery": "Batteria",
+    "pressure": "Pressione",
+    "co2": "CO₂",
+    "probe": "Sonda"
+  },
   "loader": {
     "retry": "Caricamento non riuscito. Riprova"
   },
@@ -3976,6 +3984,7 @@
     "unknown": "Non disponibile"
   },
   "bbq_thermometer": {
+    "unknown": "Sconosciuto",
     "name": "Termometro per carne BBQ",
     "unavailable": "Non disponibile",
     "off": "Nessuna sonda",

@@ -1,4 +1,12 @@
 {
+  "inkbird": {
+    "temperature": "Temperatura",
+    "humidity": "Vlažnost",
+    "battery": "Baterija",
+    "pressure": "Pritisak",
+    "co2": "CO₂",
+    "probe": "Sonda"
+  },
   "loader": {
     "retry": "Učitavanje nije uspelo. Pokušaj ponovo"
   },
@@ -2684,6 +2692,7 @@
     "style_sensor_photo": "Senzor (fotografija)"
   },
   "bbq_thermometer": {
+    "unknown": "Nepoznato",
     "name": "Termometar za meso za roštilj",
     "unavailable": "Nedostupno",
     "off": "Nema sonde",

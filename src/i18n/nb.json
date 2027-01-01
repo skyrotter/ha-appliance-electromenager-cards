@@ -1,4 +1,12 @@
 {
+  "inkbird": {
+    "temperature": "Temperatur",
+    "humidity": "Fuktighet",
+    "battery": "Batteri",
+    "pressure": "Trykk",
+    "co2": "CO₂",
+    "probe": "Sonde"
+  },
   "loader": {
     "retry": "Innlasting mislyktes. Prøv igjen"
   },
@@ -3848,6 +3856,7 @@
     "style_sensor_photo": "Sensor (foto)"
   },
   "bbq_thermometer": {
+    "unknown": "Ukjent",
     "name": "Grilltermometer",
     "unavailable": "Utilgjengelig",
     "off": "Ingen sonde",

@@ -1,4 +1,12 @@
 {
+  "inkbird": {
+    "temperature": "Temperatur",
+    "humidity": "Luftfeuchtigkeit",
+    "battery": "Akku",
+    "pressure": "Druck",
+    "co2": "CO₂",
+    "probe": "Sonde"
+  },
   "loader": {
     "retry": "Laden fehlgeschlagen. Erneut versuchen"
   },
@@ -2684,6 +2692,7 @@
     "style_sensor_photo": "Sensor (Foto)"
   },
   "bbq_thermometer": {
+    "unknown": "Unbekannt",
     "name": "Grillthermometer (Fleischsonde)",
     "unavailable": "Nicht verfügbar",
     "off": "Keine Sonde",

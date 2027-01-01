@@ -1,5 +1,7 @@
 # BBQ meat thermometer
 
+See the [INKBIRD native BLE sensor front models](inkbird.md) for the read-only model-specific options.
+
 `custom:appliance-bbq-thermometer-card`: wired meat / BBQ probes (Weber iGrill, Inkbird, MEATER…) drawn on a **barbecue** (grill, embers, flames): each piece of meat has its probe, whose cable goes to the hub on the side shelf, with a **status LED per probe** (one probe: round hub with a rounded-square LED; several probes: bar with one LED each). The meat goes from raw to cooked as the temperature approaches the target. The LED changes colour with the temperature: **blue** while cooking, **orange** when the probe is within `almost_margin` of the target, **green** at the target, **red** (fast blink) when `over_margin` above it, grey when the probe is unplugged. When a piece is ready it glows green and steams, sparks fly; when overcooked it turns dark, glows red and smokes.
 
 <p align="center"><img src="../bbq-thermometer.gif" width="480" alt="BBQ thermometer: the meat cooks, the LED goes from blue to orange, green (ready, steam and sparks) and red (overcooked)"></p>
@@ -53,3 +55,27 @@ model: meater_2_plus
 entity: sensor.meater_internal_temperature
 entity_ambient: sensor.meater_ambient_temperature
 ```
+
+
+### SONOFF BMT01
+
+The black 104.6 × 71.4 × 19.2 mm [BMT01](https://support.sonoff.tech/bmt01-usermanual/) needs separately mapped sensors. The [unofficial local BLE integration](https://github.com/Datortarp5/sonoff-bmt01) requires prior eWeLink pairing and a one-time key. Never put that key in card configuration. Map the actual °C or °F temperatures in probe order. Use `entity` for one probe or `probes` for up to four. Each optional `entity_status` must report `ok` for a reading to display. The card shows the reported error code otherwise. A mapped status that is unknown or unavailable suppresses the reading.
+
+```yaml
+type: custom:appliance-bbq-thermometer-card
+model: sonoff_bmt01
+probes:
+  - entity: sensor.probe_1
+    entity_status: sensor.probe_1_status
+  - sensor.probe_2
+```
+
+The display area summarizes probe one. The device's selected screen is unknown. Retained battery readings do not establish a connection. This profile has no timer, target, cooking estimate, battery indicator or controls.
+
+## Consolidated native BBQ thermometer category
+
+Five exact native choices: four INKBIRD probe devices/finishes (IBT-2X, IBT-4XS, IBT-6XS black and red) and SONOFF BMT01. The original generic plus MEATER Plus/2 Plus remain (eight picker choices). Native INKBIRD/BMT01 show explicitly mapped actual sensor values only; no target, timer, alarms, cooking status or actuator inferred. Invalid/assumed readings are not accepted. Positive, signed and zero measurements are retained with actual supported units; the shared INKBIRD front now fits auto-height cards without clipping. Other INKBIRD sensor and SONOFF device card categories remain separate.
+
+![Actual consolidated thermometer fixtures: measurements, disconnected probes, unavailable, recovery](../bbq-consolidated.gif)
+
+Source provenance exact INKBIRD 3000c2cc5ff92cd2a45f2b1c44caa3b904349013 (BBQ slice), #1182 SONOFF 9d6b3c7dfdd44cef079c22e00fbee525265a5dec (BMT01 slice); original shared [guide](inkbird.md) and [GIF](../inkbird-sensors.gif) preserved. Actual gallery fixture: five native options, 90 observations in normal 329 and 160px auto-height/reduced motion, 19 distinct GIF frames. No physical device verification.
