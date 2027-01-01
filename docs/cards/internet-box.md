@@ -397,6 +397,10 @@ extra_tiles:
   - { entity: sensor.freebox_disque_dur_utilisation, name: Disk, icon: mdi:harddisk }
 ```
 
-## Exact FRITZ!Box router fronts
 
-Five dedicated read-only OEM-model choices are documented in [FRITZ!Box exact router range](fritzbox-exact.md). The older shared fritzbox option, other routers and UniFi are unchanged.
+## Exact native router / network equipment ranges
+
+- [FRITZ!Box](fritzbox-exact.md)
+- [TP-Link Omada](omada-exact.md)
+- [ASUS](asus-exact.md)
+- [Combined native internet-box category](internet-box-native-category-scope.md)

@@ -32,7 +32,7 @@ ok(C({entity_id:'sensor.count',state:'0',attributes:{}})===0&&C({entity_id:'sens
 ok(Number.isNaN(C({entity_id:'sensor.count',state:'1.5',attributes:{}}))&&Number.isNaN(C({entity_id:'sensor.count',state:'4',attributes:{unit_of_measurement:'W'}})),'no inferred/rounded count');
 ok(dist.includes('...FRITZ_MODELS')&&dist.includes("Object.assign(ALIAS, FRITZ_ALIAS, AIR.ALIAS,")&&dist.includes("if(m.fritz)return fritzArt"),'actual production dispatch');
 ok(dist.includes('fritzbox: {')&&dist.includes('...UNIFI_GW')&&dist.includes('...AIR.MODELS'),'old shared router and UniFi/airMAX retained');
-ok(dist.includes("if(MODELS[modelKey(c.model)].fritz)return;")&&dist.includes('this._c.show_controls=false'),'read-only guard');
+ok(dist.includes("if(native.fritz||native.omada||native.asus)return;")&&dist.includes('this._c.show_controls=false'),'read-only guard');
 const fixture=fs.readFileSync(path.join(root,'docs/tests.html'),'utf8');
 for(const v of fixture.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))if(v[1].trim())new Function(v[1]);
 for(const k of Object.keys(M))ok(fixture.includes("'"+k+"'"),'actual browser fixture '+k);

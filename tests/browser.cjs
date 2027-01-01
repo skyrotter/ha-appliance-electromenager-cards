@@ -1,4 +1,5 @@
 // Run with: node tests/browser.cjs (Node.js + local Chromium/Chrome/Edge, no npm deps).
+// node tests/browser.cjs --part 1/4 runs a quarter of the suite: the CI runs the four parts at the same time.
 'use strict';
 const assert = require('node:assert/strict');
 const { execFileSync, spawn } = require('node:child_process');
@@ -30,7 +31,8 @@ function findBrowser() {
   return null;
 }
 
-function startServer() {
+// testsPage: content served instead of docs/tests.html (tests/card.cjs)
+function startServer(testsPage) {
   return new Promise((resolve) => {
     const srv = http.createServer((req, res) => {
       const urlPath = decodeURIComponent(req.url.split('?')[0]);
@@ -115,6 +117,7 @@ customElements.define('ha-icon', class extends HTMLElement{});
         res.end(fs.readFileSync(path.join(ROOT, stale[2]), 'utf8').replace(/window\.(applianceOfflineCss|applianceIsOffline|applianceOfflineAlert|__acHelpers)\s*=/g, 'window.__old_$1 ='));
         return;
       }
+      if (testsPage && urlPath === '/docs/tests.html') { res.writeHead(200, { 'Content-Type': MIME['.html'] }); res.end(testsPage); return; }
       const safePath = path.normalize(stale ? '/' + stale[2] : urlPath).replace(/^(\.\.[/\\])+/, '');
       const fp = path.join(ROOT, safePath === path.sep ? 'docs/tests.html' : safePath);
       if (!fp.startsWith(ROOT) || !fs.existsSync(fp) || fs.statSync(fp).isDirectory()) {
@@ -127,22 +130,40 @@ customElements.define('ha-icon', class extends HTMLElement{});
   });
 }
 
-(async () => {
-  const browser = findBrowser();
-  if (!browser) throw new Error('No Chrome/Chromium/Edge binary found (set CHROME_BIN to override).');
-  const { srv, port } = await startServer();
+// starts the browser; now and then it never opens its DevTools port on the CI machines: two more tries
+async function launch(browser, tries = 3) {
   const userDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ac-ci-browser-'));
   const proc = spawn(browser, ['--headless=new', '--disable-gpu', '--no-sandbox', '--remote-debugging-port=0', `--user-data-dir=${userDir}`, 'about:blank'], { stdio: ['ignore', 'pipe', 'pipe'] });
+  let stderr = '', timer;
   try {
-    let stderr = '';
     const wsUrl = await new Promise((resolve, reject) => {
-      const t = setTimeout(() => reject(new Error(`Browser DevTools timeout: ${stderr}`)), 15000);
+      timer = setTimeout(() => reject(new Error(`Browser DevTools timeout: ${stderr}`)), 15000);
+      proc.on('error', reject);
+      proc.on('exit', (code) => reject(new Error(`Browser stopped at startup (${code}): ${stderr}`)));
       proc.stderr.on('data', (d) => {
         stderr += d.toString();
         const m = stderr.match(/DevTools listening on (ws:\/\/[^\s]+)/);
-        if (m) { clearTimeout(t); resolve(m[1]); }
+        if (m) resolve(m[1]);
       });
     });
+    return { proc, userDir, wsUrl };
+  } catch (e) {
+    proc.kill();
+    if (tries <= 1) throw e;
+    console.log(`The browser did not start, trying again (${tries - 1} left).`);
+    return launch(browser, tries - 1);
+  } finally { clearTimeout(timer); }
+}
+
+// testsPage: some of the sections only. startup: also check the lazy loading, before the tests
+async function run(testsPage, { startup = !testsPage, label = '' } = {}) {
+  const browser = findBrowser();
+  if (!browser) throw new Error('No Chrome/Chromium/Edge binary found (set CHROME_BIN to override).');
+  const { srv, port } = await startServer(testsPage);
+  let started;
+  try { started = await launch(browser); } catch (e) { srv.close(); throw e; }
+  const { proc, userDir, wsUrl } = started;
+  try {
     const listUrl = wsUrl.replace('ws://', 'http://').replace(/\/devtools\/browser\/.*/, '/json/list');
     const targets = await (await fetch(listUrl)).json();
     const pageWs = new WebSocket(targets[0].webSocketDebuggerUrl);
@@ -170,6 +191,7 @@ customElements.define('ha-icon', class extends HTMLElement{});
       if (m.method === 'Runtime.exceptionThrown') uncaught.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text);
     });
 
+    if (startup) {
     // 1. Verify on-demand lazy loading + adoptedStyleSheets
     await call('Page.navigate', { url: `http://127.0.0.1:${port}/__lazy_probe__.html` });
     let lazy = null;
@@ -202,7 +224,9 @@ customElements.define('ha-icon', class extends HTMLElement{});
       assert.deepEqual(got, want, `stale card-helpers (${n === 1 ? 'reloaded' : 'kept'})`);
     }
 
-    // 2. Run full docs/tests.html suite
+    }
+
+    // 2. Run docs/tests.html: the full suite, or only the sections of testsPage
     await call('Page.addScriptToEvaluateOnNewDocument', { source: 'localStorage.setItem("applianceCardsSinglePicker", "0");' });
     await call('Page.navigate', { url: `http://127.0.0.1:${port}/docs/tests.html` });
     let suite = null;
@@ -217,17 +241,30 @@ customElements.define('ha-icon', class extends HTMLElement{});
         returnByValue: true,
       });
       if (r.result && r.result.value) { suite = r.result.value; break; }
+      if (uncaught.length) break; // the page stopped: no need to wait for the end
       await new Promise((r) => setTimeout(r, 250));
     }
-    assert.ok(suite, 'docs/tests.html timed out');
     assert.deepEqual(uncaught, [], `uncaught page exceptions: ${uncaught.join('; ')}`);
+    assert.ok(suite, 'docs/tests.html timed out');
     assert.deepEqual(suite.errors, [], `window.__errors: ${suite.errors.join('; ')}`);
     assert.equal(suite.failCount, 0, `failing browser tests (${suite.failCount}):\n${suite.fails.join('\n')}`);
-    console.log(`Browser checks passed: ${suite.sum} (lazy startup: 3 JS files, adoptedStyleSheets: OK).`);
+    console.log(`Browser checks passed${label}: ${suite.sum}${!startup ? '' : ' (lazy startup: 3 JS files, adoptedStyleSheets: OK)'}.`);
     pageWs.close();
   } finally {
     proc.kill();
     srv.close();
     setTimeout(() => { try { fs.rmSync(userDir, { recursive: true, force: true }); } catch {} process.exit(0); }, 300);
   }
-})();
+}
+
+module.exports = { run };
+if (require.main === module) {
+  const i = process.argv.indexOf('--part');
+  if (i < 0) run();
+  else {
+    const [, k, n] = /^([1-9]\d*)\/([1-9]\d*)$/.exec(process.argv[i + 1] || '') || [];
+    if (!k || +k > +n) { console.error('Usage: node tests/browser.cjs [--part 1/4]'); process.exit(2); }
+    const { groups, pageOf } = require('./sections.cjs');
+    run(pageOf(groups(+n)[k - 1]), { startup: k === '1', label: ` (part ${k}/${n})` });
+  }
+}
