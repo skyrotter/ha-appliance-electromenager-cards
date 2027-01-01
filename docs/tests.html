@@ -6783,6 +6783,30 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// Exact HP Desktop Mini native fronts and real manually mapped host readings.
+{
+ const M=[...['3','4','5','6','8'].map(g=>['hp_elitedesk_800_g'+g,g==='6'||g==='8'?'modern':'classic',1,g==='6'||g==='8'?1:2]),...['3','4','5'].map(g=>['hp_prodesk_400_g'+g,'classic',0,2]),...['4','5','6'].map(g=>['hp_prodesk_600_g'+g,g==='6'?'modern':'classic',1,g==='6'?1:2])];
+ const cfg={entity:'binary_sensor.hp_online',entity_cpu:'sensor.hp_cpu',entity_ram:'sensor.hp_ram',entity_disk:'sensor.hp_disk',entity_cpu_temp:'sensor.hp_temp',entity_net_down:'sensor.hp_rx'};
+ const H=(on='on',cpu='45',unit='%',ram='52',disk='38',temp='44')=>hassOf([mk(cfg.entity,on,{device_class:'connectivity'}),mk(cfg.entity_cpu,cpu,{unit_of_measurement:unit}),mk(cfg.entity_ram,ram,{unit_of_measurement:'%'}),mk(cfg.entity_disk,disk,{unit_of_measurement:'%'}),mk(cfg.entity_cpu_temp,temp,{unit_of_measurement:'°C',device_class:'temperature'}),mk(cfg.entity_net_down,'12',{unit_of_measurement:'MB/s'})],'en');
+ for(const [model,shape,usbC,audio] of M)for(const compact of [false,true]){
+  const name=model+' '+compact,el=document.createElement('appliance-mini-pc-card');el.setConfig({...cfg,model,compact});document.getElementById('g').appendChild(el);
+  el.hass=H();const sr=el.shadowRoot,art=sr.querySelector('.hp-front'),cue=sr.querySelector('.hp-activity');
+  ok(name+' actual fixed front and port layout',art?.dataset.model===model&&art.dataset.view==='front'&&art.dataset.chassis===shape&&art.dataset.finish===(shape==='modern'?'black':'silver_black')&&art.querySelectorAll('[data-port="usb-c"]').length===usbC&&art.querySelectorAll('[data-port="usb-a"]').length===2&&art.querySelectorAll('[data-port="audio"]').length===audio);
+  ok(name+' neutral physical power, lamp and no invented physical animation',!art.querySelector('.led,.pwr,.grn,.heat,.air,.cable')&&!!cue);
+  for(const [on,cpu,u,r,d,t,st,act] of [['on','45','%','52','38','44','running',true],['on','99','%','52','38','44','busy',true],['on','0','%','52','38','44','idle',false],['on','3','%','52','38','44','idle',false],['on','15','%','52','38','95','hot',true],['off','99','%','99','99','95','offline',false],['unknown','99','%','99','99','95','unavailable',false],['on','45oops','%','52','38','44','online',false],['on','101','%','52','38','44','online',false],['on','45','W','52','38','44','online',false]]){
+   const h=H(on,cpu,u,r,d,t);el.hass=h;const card=sr.querySelector('ha-card'),m=el._compute(),motion=getComputedStyle(cue).animationName;
+   ok(name+' truthful state '+st,card.classList.contains(st)&&card.classList.contains('hp-active')===act&&!h.calls.length,card.className);
+   ok(name+' only symbolic measured active cue '+st,motion===(act&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'hp-report':'none'),motion);
+   ok(name+' no invented fan/power/drive-lamp',!sr.querySelector('.photo,.pwr,.led,.grn,.heat,.air,.pk'));
+   ok(name+' stale readings suppressed '+st,!['offline','unavailable'].includes(st)||[m.cpu,m.ram,m.dsk,m.tp.v].every(Number.isNaN));
+  }
+  el.remove();
+ }
+ const el=document.createElement('appliance-mini-pc-card');el.setConfig({model:M[0][0],entity_cpu:cfg.entity_cpu});document.getElementById('g').appendChild(el);el.hass=H('off','39');ok('HP without connectivity mapping uses actual CPU telemetry',el._compute().st==='running');el.hass=H('off','unknown');ok('HP absent readings do not imply power/running',el._compute().st==='unavailable');el.remove();
+ const c=document.createElement('appliance-mini-pc-card');c.setConfig({...cfg,model:M[0][0],animations:false});document.getElementById('g').appendChild(c);c.hass=H();ok('HP explicit no animations with measured running',getComputedStyle(c.shadowRoot.querySelector('.hp-activity')).animationName==='none'&&c.shadowRoot.querySelector('ha-card').classList.contains('hp-active'));c.remove();
+ const e=document.createElement('appliance-mini-pc-card');e.setConfig({model:M[0][0],device:'hp-dev'});const h=H();h.entities={[cfg.entity_cpu]:{entity_id:cfg.entity_cpu,device_id:'hp-dev',translation_key:'cpu_usage'},[cfg.entity]:{entity_id:cfg.entity,device_id:'hp-dev',translation_key:'status'}};h.devices={'hp-dev':{id:'hp-dev'}};document.getElementById('g').appendChild(e);e.hass=h;ok('HP explicit manual integration mapping, no generic registry scope guess',e._compute().st==='unavailable'&&Number.isNaN(e._compute().cpu));e.remove();
+
+}
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

@@ -107,6 +107,34 @@
   // volumes de stockage : comme asList, avec l'espace facultatif (used, available, total) ; sans capteur en %, le premier capteur d'espace sert de repère
   const asVols = (v) => (Array.isArray(v) ? v : v ? [v] : []).map((x) => (typeof x === 'string' ? { entity: x } : x)).filter((x) => x && typeof x === 'object')
     .map((x) => ({ ...x, pct: x.entity, entity: x.entity || x.used || x.available || x.total, space: !!(x.used || x.available || x.total) })).filter((x) => typeof x.entity === 'string');
+  // Independently verified HP Desktop Mini fronts, not a new HP-specific integration.
+  // G3/4/5 share the OEM diagonal-grille and silver-bezel design; G6/8 use horizontal black ribs.
+  const HP_NATIVE=Object.freeze({
+    hp_elitedesk_800_g3:['EliteDesk 800 G3','classic','ELITEDESK',true,2],
+    hp_elitedesk_800_g4:['EliteDesk 800 G4','classic','ELITEDESK',true,2],
+    hp_elitedesk_800_g5:['EliteDesk 800 G5','classic','ELITEDESK',true,2],
+    hp_elitedesk_800_g6:['EliteDesk 800 G6','modern','ELITEDESK',true,1],
+    hp_elitedesk_800_g8:['EliteDesk 800 G8','modern','ELITEDESK',true,1],
+    hp_prodesk_400_g3:['ProDesk 400 G3','classic','PRODESK',false,2],
+    hp_prodesk_400_g4:['ProDesk 400 G4','classic','PRODESK',false,2],
+    hp_prodesk_400_g5:['ProDesk 400 G5','classic','PRODESK',false,2],
+    hp_prodesk_600_g4:['ProDesk 600 G4','classic','PRODESK',true,2],
+    hp_prodesk_600_g5:['ProDesk 600 G5','classic','PRODESK',true,2],
+    hp_prodesk_600_g6:['ProDesk 600 G6','modern','PRODESK',true,1],
+  });
+  Object.entries(HP_NATIVE).forEach(([key,hp])=>MODELS[key]={hp,key});
+  const hpAvailable=(cfg,hass)=>!cfg.entity||['on','online','connected','home','running','up','true'].includes(String(hass.states?.[cfg.entity]?.state??'').trim().toLowerCase());
+  const hpNumber=(state,units,min=-Infinity,max=Infinity)=>{
+    const raw=String(state?.state??'').trim(),u=String(state?.attributes?.unit_of_measurement??'').trim();
+    if(!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(raw)||units&&!units.includes(u))return NaN;
+    const n=Number(raw);return Number.isFinite(n)&&n>=min&&n<=max?n:NaN;
+  };
+  const hpRate=(value,unit)=>{
+    const m=String(unit||'').replace(/\s/g,'').match(/^([kKMGT]?)(i?)(B|b|bit|byte|bps|Bps)(\/s|ps)?$/);
+    if(!m||!Number.isFinite(value)||value<0||(!m[4]&&!/ps$/.test(m[3])))return NaN;
+    const exponent=m[1]?'kMGT'.indexOf(m[1].replace('K','k'))+1:0,base=m[2]?1024:1000;
+    return value*base**exponent*(/^(B|byte|Bps)$/.test(m[3])?8:1)/1e6;
+  };
   const modelOf = (c) => MODELS[c && c.model] || MODELS.bmax_b9;
 
   const CSS = `
@@ -208,6 +236,14 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
 .tp span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tp b{flex:none;font-weight:600;color:var(--primary-text-color)}
 .tp.top{border-color:var(--mp-warn)}.tp.bad{border-color:var(--mp-alert)}
 .compact .vols,.compact .temps{flex:none;gap:3px;margin-top:4px}.compact .vol{font-size:10px}.compact .tp{font-size:10px;padding:1px 6px}
+.hp-native .gscan,.hp-native .g-cpu .gf {animation:none!important}
+.hp-native .gscan{opacity:0!important}
+.hp-native.hp-active .hp-activity{opacity:1;animation:hp-report 1.4s linear infinite}
+.hp-native.offline .gauges {opacity:.35}
+.hp-native.hot .hp-activity {stroke:var(--mp-alert)}
+.hp-native.online .badge,.hp-native.monitoring .badge{background:color-mix(in srgb,var(--mp-ok) 22%,transparent);color:var(--mp-ok)}
+@keyframes hp-report{to{stroke-dashoffset:-15}}
+@media(prefers-reduced-motion:reduce){.hp-native * {animation:none!important;transition:none!important}}
 .noanim *{animation:none!important;transition:none!important}
 
 /* ---- compact : petits emplacements fixes ; l'illustration prend la hauteur restante (même règles que les autres cartes) ---- */
@@ -221,6 +257,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 .compact .tile .l ha-icon{--mdc-icon-size:12px}
 .compact .tile .v{font-size:12px;line-height:15px;margin-top:0}
 .compact > svg{flex:1 1 0;min-height:40px;width:calc(100% * min(1, var(--illus-scale,1)));max-width:none;height:auto;margin-top:3px}
+/* Keep the low-profile exact HP front readable at compact dashboard widths. */
+.hp-native.compact > svg{flex:1 1 86px;min-height:86px;}
 `;
 
   // parts of the scene shared by the photos and the Raspberry Pi boards
@@ -266,6 +304,37 @@ ${GLOBE}
  ${(M.bays || []).map(([x, y], i) => `<ellipse class="bay" cx="${x}" cy="${y}" rx=".8" ry="1.1" style="animation-delay:-${((i * 0.77) % 2.8).toFixed(2)}s"/>`).join('')}
 ${GAUGES}
 </svg>`;
+
+  // Neutral physical ports/lamps; separate abstract CPU activity cue uses valid host telemetry.
+  const SVG_HP=(label,M)=>{
+    const [name,shape,brand,usbC,audio]=M.hp,modern=shape==='modern',x=12,y=67,w=226,h=w*34/177;
+    const rib=modern?Array.from({length:3},(_,i)=>`<rect x="15" y="${71+i*9}" width="220" height="7.4" rx="2" fill="url(#hp-rib)"/>`).join(''):Array.from({length:29},(_,i)=>`<path d="M${18+i*7.4} 86l13-16" stroke="#0b0d0f" stroke-width="3.6" stroke-linecap="round"/>`).join('');
+    const jack=(p)=>`<circle cx="${p}" cy="98.8" r="2.7" fill="#0a0c0e" stroke="#8c9194" stroke-width=".55" data-port="audio"/>`;
+    const ua=p=>`<rect x="${p}" y="95.8" width="14.5" height="6" rx=".55" fill="#090b0d" stroke="#676d70" stroke-width=".6" data-port="usb-a"/><path d="M${p+2} 98.6h10.5" stroke="#555f65" stroke-width="1.15"/>`;
+    return `<svg viewBox="0 0 300 180" role="img" aria-label="${esc(label)}">
+    <defs>${GAUGE_DEFS}${GAUGE_CLIP}
+    <linearGradient id="hp-rib" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#33383d"/><stop offset=".7" stop-color="#13171a"/><stop offset="1" stop-color="#0a0c0e"/></linearGradient>
+    <linearGradient id="hp-silver" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#b8babd"/><stop offset=".45" stop-color="#dddfe0"/><stop offset="1" stop-color="#959b9e"/></linearGradient>
+    <linearGradient id="hp-dark" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#54585b"/><stop offset=".65" stop-color="#34383b"/><stop offset="1" stop-color="#202325"/></linearGradient>
+    <clipPath id="hp-case"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7"/></clipPath></defs>
+    <g class="hp-front" data-model="${M.key}" data-view="front" data-chassis="${shape}" data-finish="${modern?'black':'silver_black'}" data-usb-c="${usbC?1:0}" data-audio="${audio}">
+      <ellipse cx="125" cy="114" rx="108" ry="4" opacity=".13" fill="#000"/>
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="#171a1c" stroke="#44484b" stroke-width=".8"/>
+      <g clip-path="url(#hp-case)">${rib}
+      ${modern?`<path d="M29 91H220L229 111H21Z" fill="url(#hp-dark)" stroke="#4c5053" stroke-width=".55"/>`:`<rect x="12" y="89" width="226" height="22" fill="url(#hp-silver)"/>`}
+      <circle cx="31" cy="99" r="7" fill="${modern?'#71777c':'#f0f2f3'}" stroke="#73787a" stroke-width=".4"/>
+      <text x="31" y="101.5" font-style="italic" font-weight="800" font-size="7" text-anchor="middle" fill="${modern?'#252729':'#747a7e'}">hp</text>
+      <text x="43" y="101" font-size="4.4" font-weight="600" letter-spacing=".6" fill="${modern?'#969c9f':'#343a3d'}">${brand}</text>
+      ${usbC?`<rect x="${modern?101:98}" y="96.8" width="10.3" height="4" rx="2" fill="#101214" stroke="#737a7e" stroke-width=".5" data-port="usb-c"/>`:''}
+      ${ua(120)}${ua(147)}${jack(modern?181:169.7)}${audio===2?jack(186):''}
+      ${modern?`<rect x="198" y="95.4" width="15" height="7" rx="1" fill="#25292b" stroke="#92979a" stroke-width=".65" data-port="power-button"/><circle cx="219" cy="99" r=".9" fill="#666b70" data-port="drive-light"/>`:`<circle cx="196" cy="99" r=".9" fill="#646b70" data-port="drive-light"/><rect x="203" y="95.4" width="19" height="7" rx="2" fill="#a4a9ad" stroke="#62686c" stroke-width=".65" data-port="power-button"/>`}
+      </g>
+      <path d="M${x+5} ${y+1}h${w-10}" stroke="#6b7073" stroke-opacity=".55" stroke-width=".5"/>
+    </g>
+    <g class="hp-workload" transform="translate(125 139)" aria-hidden="true"><circle r="9" fill="none" stroke="var(--secondary-text-color)" opacity=".16" stroke-width="1.8"/><circle class="hp-activity" r="9" fill="none" stroke="#2f9bff" opacity="0" stroke-width="1.8" stroke-dasharray="7 8"/></g>
+    ${GAUGES.replace('>SSD<','>DSK<')}
+    </svg>`;
+  };
 
   // Raspberry Pi: the board in place of the photo. Its lights replace the power ring, and it has no vents, so no air streams.
   const SVG_PI = (label, M) => `
@@ -332,7 +401,8 @@ ${GAUGES}
 
   class ApplianceMiniPcCard extends HTMLElement {
     // option `device` (see core/device.js)
-    static get deviceRules() {
+    static deviceRules(cfg) {
+      if(Object.hasOwn(HP_NATIVE,cfg?.model))return null; // explicitly map the monitored machine, not generic registry neighbours
       return {
         _: 'energy', entity_power: 'sensor@power!cpu|gpu|package+one', entity: 'binary_sensor@running:status', entity_cpu: 'sensor:processor_use|cpu_usage|load|node_cpu|cpu_total_load',
         entity_cpu_temp: 'sensor@temperature:processor_temperature|cpu_temperature', entity_ram: 'sensor:memory_use_percent|memory_usage|memory_used_percentage|node_memory_percentage',
@@ -369,26 +439,28 @@ ${GAUGES}
     _l(k) { const L = this._c && this._c.labels; return L && L[k] != null && L[k] !== '' ? String(L[k]) : this._t(k); }
     _lang() { return window.applianceLang(T, this._c, this._hass); }
     _st(id) { return id && this._hass.states[id]; }
-    _num(id) { const s = this._st(id); if (!s) return NaN; const v = parseFloat(String(s.state).replace(',', '.')); return isFinite(v) ? v : NaN; }
+    _num(id) { const s = this._st(id); if (!s) return NaN; if(modelOf(this._c).hp)return hpAvailable(this._c,this._hass)?hpNumber(s):NaN; const v = parseFloat(String(s.state).replace(',', '.')); return isFinite(v) ? v : NaN; }
+    _hpPct(id){return hpAvailable(this._c,this._hass)?hpNumber(this._st(id),['%'],0,100):NaN;}
     _unit(id, d) { const s = this._st(id); return (s && s.attributes && s.attributes.unit_of_measurement) || d; }
-    _watts(id) { const v = this._num(id); if (isNaN(v)) return NaN; return this._unit(id, 'W').toLowerCase() === 'kw' ? v * 1000 : v; }
+    _watts(id) { if(modelOf(this._c).hp){const n=hpAvailable(this._c,this._hass)?hpNumber(this._st(id),['W','kW','MW'],0):NaN;return n*({W:1,kW:1000,MW:1000000}[this._unit(id)]||1);} const v = this._num(id); if (isNaN(v)) return NaN; return this._unit(id, 'W').toLowerCase() === 'kw' ? v * 1000 : v; }
     _fmt(v, d = 0) { return isNaN(v) ? '--' : v.toLocaleString(window.applianceLocale(this._c, this._hass), { maximumFractionDigits: d, minimumFractionDigits: 0 }); }
     _more(id) { if (window.applianceMore) window.applianceMore(this, id); }
     // seuil de température saisi dans l'unité d'affichage ; valeur par défaut écrite en °C, convertie (°F)
     _tlim(k, defC) { const v = this._c[k]; return v != null && v !== '' ? Number(v) : window.applianceTemp ? window.applianceTemp(this._hass, this._c).c(defC) : defC; }
     _temp(id) {
-      const s = this._st(id), v = this._num(id);
+      const s = this._st(id), native=modelOf(this._c).hp, v=native&&(!hpAvailable(this._c,this._hass)||!['°C','°F'].includes(this._unit(id)))?NaN:this._num(id);
       if (!window.applianceTemp) return { v, unit: '°C' };
       const tt = window.applianceTemp(this._hass, this._c);
       return { v: tt.conv(v, s), unit: tt.unit };
     }
     // temps écoulé depuis le démarrage : capteur horodaté (« Last boot ») ou durée (s, min, h, d)
     _uptimeSec(id) {
-      const s = this._st(id); if (!s) return NaN;
+      const s = this._st(id); if (!s||modelOf(this._c).hp&&!hpAvailable(this._c,this._hass)) return NaN;
       const raw = String(s.state);
-      if (/^\d{4}-\d\d-\d\d/.test(raw)) { const t = Date.parse(raw); return isNaN(t) ? NaN : Math.max(0, (Date.now() - t) / 1000); }
+      if (/^\d{4}-\d\d-\d\d/.test(raw)) { const t = Date.parse(raw); return isNaN(t)||modelOf(this._c).hp&&t>Date.now() ? NaN : Math.max(0, (Date.now() - t) / 1000); }
       const v = this._num(id); if (isNaN(v)) return NaN;
-      const u = this._unit(id, 's').toLowerCase();
+      const u = this._unit(id, modelOf(this._c).hp?'':'s').toLowerCase();
+      if(modelOf(this._c).hp&&(v<0||!['s','min','h','d'].includes(u)))return NaN;
       return v * (/^d/.test(u) ? 86400 : /^h/.test(u) ? 3600 : /^min/.test(u) ? 60 : 1);
     }
     _dur(sec) {
@@ -402,7 +474,7 @@ ${GAUGES}
       const M = modelOf(this._c);
       root.innerHTML = `<style>${CSS}${M.pi ? PI.css : ''}</style><ha-card>
         <div class="head"><div class="title" id="mptitle"></div><div class="badge" id="mpbadge"></div></div>
-        ${(M.pi ? SVG_PI : SVG)(this._c.name || this._t('name'), M)}
+        ${(M.hp?SVG_HP:M.pi ? SVG_PI : SVG)(this._c.name || this._t('name'), M)}
         <div class="alert" id="mpalert"></div>
         <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${esc(k)}"><div class="l"><ha-icon icon="${esc(ic)}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
         <div class="vols"></div><div class="temps"></div>
@@ -428,27 +500,33 @@ ${GAUGES}
       return { pct: u && t && t.v > 0 && u.raw === t.raw ? (u.v / t.v) * 100 : NaN, text };
     }
     _compute() {
-      const c = this._c, s = this._st(c.entity);
-      const cpu = this._num(c.entity_cpu), ram = this._num(c.entity_ram), name = (x) => { const s2 = this._st(x.entity); return String(x.name || (s2 && s2.attributes && s2.attributes.friendly_name) || x.entity); };
+      const c = this._c, s = this._st(c.entity),native=!!modelOf(c).hp;
+      const cpu = native?this._hpPct(c.entity_cpu):this._num(c.entity_cpu), ram = native?this._hpPct(c.entity_ram):this._num(c.entity_ram), name = (x) => { const s2 = this._st(x.entity); return String(x.name || (s2 && s2.attributes && s2.attributes.friendly_name) || x.entity); };
       // volumes : la jauge et l'alerte suivent le plus rempli
-      const vols = asVols(c.entity_disk).map((x) => { const sp = this._space(x), v = this._num(x.pct); return { ...x, name: name(x), v: isNaN(v) ? sp.pct : v, text: sp.text }; }), full = vols.filter((x) => !isNaN(x.v)).sort((a, b) => b.v - a.v)[0], dsk = full ? full.v : NaN;
+      const vols = asVols(c.entity_disk).map((x) => { const sp = native?{pct:NaN,text:''}:this._space(x), v = native?this._hpPct(x.pct):this._num(x.pct); return { ...x, name: name(x), v: isNaN(v) ? sp.pct : v, text: sp.text }; }), full = vols.filter((x) => !isNaN(x.v)).sort((a, b) => b.v - a.v)[0], dsk = full ? full.v : NaN;
       // sondes : seuil propre à chacune (max, facultatif, dans l'unité d'affichage)
       const temps = asList(c.entity_temps).map((x) => { const t = this._temp(x.entity); return { ...x, name: name(x), v: t.v, unit: t.unit, bad: Number(x.max) > 0 && t.v >= Number(x.max) }; }).filter((x) => !isNaN(x.v));
       const tp = this._temp(c.entity_cpu_temp), pw = this._watts(c.entity_power);
-      const raw = s ? String(s.state).toLowerCase() : '';
+      const raw = s ? String(s.state).trim().toLowerCase() : '';
       let st;
-      if (s && /^(unavailable|unknown)$/.test(raw)) st = 'unavailable';
+      if(native){
+        if(c.entity&&!hpAvailable(c,this._hass))st=/^(off|not_home|offline|down|false|stopped|disconnected)$/.test(raw)?'offline':'unavailable';
+        else if(c.entity)st='online';
+        else st=[cpu,ram,dsk,tp.v].some(Number.isFinite)?'monitoring':'unavailable';
+      }
+      else if (s && /^(unavailable|unknown)$/.test(raw)) st = 'unavailable';
       else if (s && /^(off|not_home|offline|down|false|stopped)$/.test(raw)) st = 'off';
       else if (!s && !isNaN(pw) && pw < Number(c.off_threshold) && isNaN(cpu)) st = 'off';
       else if (!s && c.entity_cpu && isNaN(cpu)) st = 'unavailable';
       else st = 'running';
       const alerts = [];
-      if (st === 'running') {
-        if (!isNaN(tp.v) && tp.v >= this._tlim('temp_max', 85)) { st = 'hot'; alerts.push('overheating'); }
+      if (st === 'running'||native&&['online','monitoring'].includes(st)) {
+        if (!isNaN(tp.v) && tp.v >= this._tlim('temp_max', 85)) { st = 'hot'; alerts.push(native?'hp_temp_limit':'overheating'); }
         else if (!isNaN(cpu) && cpu >= Number(c.cpu_busy)) st = 'busy';
         else if (!isNaN(cpu) && cpu < 8) st = 'idle';
+        else if(native&&!isNaN(cpu))st='running';
       }
-      if (st !== 'off' && st !== 'unavailable') {
+      if (!['off','offline','unavailable'].includes(st)) {
         if (!isNaN(dsk) && dsk >= Number(c.disk_max)) alerts.push('disk_full');
         temps.filter((x) => x.bad).forEach((x) => alerts.push(`${x.name} : ${this._fmt(x.v, 0)} ${x.unit}`));
         if (!isNaN(ram) && ram >= Number(c.ram_max)) alerts.push('ram_full');
@@ -460,13 +538,13 @@ ${GAUGES}
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card;
       const { st, cpu, ram, dsk, tp, pw, alerts, vols, full, temps } = this._compute(), multi = vols.length > 1, bars = multi || vols.some((x) => x.space);
-      const on = st !== 'off' && st !== 'unavailable';
+      const native=!!modelOf(c).hp,on = !['off','offline','unavailable'].includes(st);
       const clamp = (x) => Math.max(0, Math.min(1, isNaN(x) ? 0 : x));
       // débits en Mbit/s, intensité sur une échelle log (1 kbit/s → 0, 1 Gbit/s → 1)
-      const dn = toMbit(this._num(c.entity_net_down), this._unit(c.entity_net_down)), upr = toMbit(this._num(c.entity_net_up), this._unit(c.entity_net_up));
+      const convert=native?hpRate:toMbit,dn=convert(this._num(c.entity_net_down),this._unit(c.entity_net_down)),upr=convert(this._num(c.entity_net_up),this._unit(c.entity_net_up));
       const lvl = (m) => (isNaN(m) || m <= 0.001 ? 0 : clamp((Math.log10(m) + 3) / 6));
       const nd = lvl(dn), nu = lvl(upr), net = on && (nd > 0 || nu > 0);
-      card.className = `${st}${net ? ' on-net' : ''}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}`;
+      card.className = `${st}${native?' hp-native'+(on&&Number.isFinite(cpu)&&cpu>=8?' hp-active':''):''}${net ? ' on-net' : ''}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}`;
       const set = (k, v) => card.style.setProperty(k, v);
       set('--cpu', on ? clamp(cpu / 100).toFixed(3) : 0); set('--ram', clamp(ram / 100).toFixed(3)); set('--dsk', clamp(dsk / 100).toFixed(3));
       set('--spd', `${(2.4 - clamp(cpu / 100) * 1.9).toFixed(2)}s`);
@@ -483,15 +561,15 @@ ${GAUGES}
       r.querySelector('.g-dsk .gf').classList.toggle('bad', alerts.includes('disk_full'));
       r.querySelector('.g-cpu .gf').classList.toggle('bad', st === 'hot');
 
-      r.getElementById('mptitle').textContent = c.name || this._t('name');
-      const badge = r.getElementById('mpbadge'); badge.textContent = this._t(st); badge.style.display = c.show_status === false ? 'none' : '';
+      r.getElementById('mptitle').textContent = c.name || (native?'HP '+modelOf(c).hp[0]+' Desktop Mini':this._t('name'));
+      const badge = r.getElementById('mpbadge'); badge.textContent = this._t(native&&st==='hot'?'hp_temp_limit':st); badge.style.display = c.show_status === false ? 'none' : '';
       const al = r.getElementById('mpalert'); al.textContent = alerts.map((a) => this._t(a) + (a === 'disk_full' && multi ? ` : ${full.name}` : '')).join(' · '); al.classList.toggle('on', alerts.length > 0);
 
-      const fmtNet = (id) => fmtRate(this._num(id), this._unit(id, ''), window.applianceLocale(this._c, this._hass));
+      const fmtNet = (id) => native?(Number.isFinite(hpRate(this._num(id),this._unit(id)))?[this._fmt(this._num(id),2),this._unit(id)]:['--','']):fmtRate(this._num(id), this._unit(id, ''), window.applianceLocale(this._c, this._hass));
       const V = {
         cpu: [this._fmt(cpu, 0), '%'], temp: [this._fmt(tp.v, 0), tp.unit], ram: [this._fmt(ram, 0), '%'], disk: [this._fmt(dsk, 0), '%'],
         down: fmtNet(c.entity_net_down), up: fmtNet(c.entity_net_up), uptime: [this._dur(this._uptimeSec(c.entity_uptime)), ''],
-        power: [this._fmt(pw, 0), 'W'], energy: [this._fmt(this._num(c.entity_energy), 2), this._unit(c.entity_energy, 'kWh')],
+        power: [this._fmt(pw, 0), 'W'], energy: native?[this._fmt(hpAvailable(c,this._hass)?hpNumber(this._st(c.entity_energy),['Wh','kWh','MWh'],0):NaN,2),this._unit(c.entity_energy,'')]:[this._fmt(this._num(c.entity_energy), 2), this._unit(c.entity_energy, 'kWh')],
       };
       const bad = { temp: st === 'hot', ram: alerts.includes('ram_full'), disk: alerts.includes('disk_full') };
       TILES.forEach(([k, , opt, ent]) => {

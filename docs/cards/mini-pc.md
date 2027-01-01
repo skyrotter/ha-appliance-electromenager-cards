@@ -135,3 +135,6 @@ With **Glances**: `sensor.<host>_cpu_usage`, `sensor.<host>_cpu_thermal_0_temper
 
 
 [← All cards](../../README.md#the-cards)
+
+## Exact HP Desktop Mini fronts
+[HP EliteDesk 800 G3/G4/G5/G6/G8 and verified ProDesk range: model evidence and measured-host configuration](hp-desktop-mini.md).

@@ -2893,7 +2893,22 @@
     "space_used": "занято {v}",
     "space_free": "свободно {v}",
     "space_total": "всего {v}",
-    "byte": "B"
+    "byte": "B",
+    "model_hp_elitedesk_800_g3": "HP EliteDesk 800 G3 Desktop Mini",
+    "model_hp_elitedesk_800_g4": "HP EliteDesk 800 G4 Desktop Mini",
+    "model_hp_elitedesk_800_g5": "HP EliteDesk 800 G5 Desktop Mini",
+    "model_hp_elitedesk_800_g6": "HP EliteDesk 800 G6 Desktop Mini",
+    "model_hp_elitedesk_800_g8": "HP EliteDesk 800 G8 Desktop Mini",
+    "model_hp_prodesk_400_g3": "HP ProDesk 400 G3 Desktop Mini",
+    "model_hp_prodesk_400_g4": "HP ProDesk 400 G4 Desktop Mini",
+    "model_hp_prodesk_400_g5": "HP ProDesk 400 G5 Desktop Mini",
+    "model_hp_prodesk_600_g4": "HP ProDesk 600 G4 Desktop Mini",
+    "model_hp_prodesk_600_g5": "HP ProDesk 600 G5 Desktop Mini",
+    "model_hp_prodesk_600_g6": "HP ProDesk 600 G6 Desktop Mini",
+    "monitoring": "Телеметрия доступна",
+    "online": "В сети",
+    "offline": "Не в сети",
+    "hp_temp_limit": "Температура выше порога"
   },
   "nas": {
     "model_generic_1": "Обычный NAS (1 отсек)",
