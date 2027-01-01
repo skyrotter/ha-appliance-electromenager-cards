@@ -39,7 +39,7 @@ const PX_FAMILIES=[
 const PX_MODELS=Object.fromEntries(PX_FAMILIES.flatMap(([id,name,w,h,diag,sw,sh,round,view,colors])=>colors.split(" ").map(f=>["pixel_"+id+"_"+f,{id,name:"Pixel "+name,w,h,diag,sw,sh,round,view,finish:f,color:id==="6"||id==="6a"?"#34373a":PX_FRAMES[f],label:"Pixel "+name+" — "+pxFinishName(f)+(view==="cover"?" (folded)":view.startsWith("open")?" (unfolded)":"")}])));
 const pxModel=c=>Object.hasOwn(PX_MODELS,c?.model)?PX_MODELS[c.model]:null;
 // Shared exact-phone infrastructure from the iPhone PR; Android enum is source-verified.
-const nativeAndroidPhoneModel=c=>pxModel(c)||nothingModel(c);
+const nativeAndroidPhoneModel=c=>pxModel(c)||nothingModel(c)||cmfModel(c);
 const nativePhoneModel=c=>iphModel(c)||nativeAndroidPhoneModel(c);
 // The Android handset is a battery telemetry card only, not a metered stand or presence/control card.
 const pxBatteryConfig=(kind,c)=>{

@@ -56,4 +56,6 @@ power: sensor.string_lights_power
 
 Exact Nothing phone fronts and UK finish choices: [Nothing models](nothing-phone-models.md).
 
+Exact CMF by Nothing phone fronts and UK finishes: [CMF models](cmf-phone-models.md).
+
 [← All cards](../../README.md#the-cards)
