@@ -143,6 +143,10 @@ entity_blind: cover.velux_bedroom_blind
 - `entity` is the **motorised window** (a `cover`: Velux KLF, Shelly, Zigbee window motor…). For a window **without motor**, give an opening sensor instead: `entity_state` (a contact `binary_sensor`, `on` = open) and, if you have it, `entity_position`. With sensors only the buttons are optional (`entity_open` / `entity_close` / `entity_stop` for independent devices).
 - `entity_rain` (binary_sensor `on`, or a sensor above 0): grey sky and rain, **Rain** tile
 - `show_rain`
+- `entity_tilt` (**tilt-and-turn window**): shows the **Tilted** state, and the right leaf tips inwards at the top while the other one stays closed. An angle in degrees (Shelly BLU Door/Window, Shelly Door/Window 2…), a `binary_sensor` (`on` = tilted) or a sensor whose state is `tilted` / `gekippt`
+- `tilt_threshold`: tilted above this angle, in degrees (default `2`; the sign of the angle is ignored)
+
+When `entity`, `entity_state` or `entity_position` is set too, it has the last word: a window it reports as closed stays closed, whatever the angle. With `entity_tilt` alone, the window is tilted or closed (or open, if the sensor says `open`). A sensor with three states (open / tilted / closed, such as some Homematic handles) needs no `entity_tilt`: give it as `entity_state`.
 
 ```yaml
 type: custom:appliance-window-card
@@ -157,6 +161,16 @@ Window with a contact sensor only:
 type: custom:appliance-window-card
 name: Bathroom window
 entity_state: binary_sensor.bathroom_window_contact
+```
+
+Tilt-and-turn window with a contact and an angle sensor:
+
+```yaml
+type: custom:appliance-window-card
+name: Kitchen window
+entity_state: binary_sensor.kitchen_window_contact
+entity_tilt: sensor.kitchen_window_rotation
+tilt_threshold: 5   # optional, default 2
 ```
 
 For a window or a door that only has opening sensors, with a drawing in PVC (door, service door, sliding door, window), see the [Door and window sensor](door-sensor.md) card: it accepts several opening sensors (handle, second leaf, shutter…) and shows one chip per sensor.
