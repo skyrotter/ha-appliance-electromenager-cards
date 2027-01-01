@@ -42,17 +42,48 @@ for (const p of parts) {
 
 const hits = new Set(parts.filter((p) => words.some((w) => p.code.toLowerCase().includes(w))).map((p) => p.section));
 if (!hits.size) { console.error(`No test mentions ${words.join(', ')}.`); process.exit(2); }
+// the code without its comments, regular expressions and texts ('on' is not the variable on); the ${…} of a template stay
+function bare(code) {
+  let out = '', i = 0;
+  const walk = (inTemplate) => {
+    for (let depth = 0; i < code.length;) {
+      const ch = code[i], two = code.slice(i, i + 2);
+      if (two === '//') { while (i < code.length && code[i] !== '\n') i++; continue; }
+      if (two === '/*') { i = code.indexOf('*/', i) + 2; out += ' '; continue; }
+      if (ch === "'" || ch === '"') { for (i++; code[i] !== ch && i < code.length; i++) if (code[i] === '\\') i++; i++; out += "''"; continue; }
+      if (ch === '`') {
+        out += '`'; i++;
+        while (code[i] !== '`' && i < code.length) {
+          if (code[i] === '\\') i += 2;
+          else if (code.startsWith('${', i)) { i += 2; out += '${'; walk(true); out += '}'; } else i++;
+        }
+        i++; out += '`'; continue;
+      }
+      if (ch === '/' && /(^|[(,=:[!&|?{};+>~^*%-]|\breturn|\btypeof)\s*$/.test(out.slice(-20))) {
+        let set = false;
+        for (i++; i < code.length && (set || code[i] !== '/'); i++) { if (code[i] === '\\') i++; else if (code[i] === '[') set = true; else if (code[i] === ']') set = false; }
+        i++; while (/[a-z]/.test(code[i] || '')) i++;
+        out += '/x/'; continue;
+      }
+      if (inTemplate && ch === '}' && !depth) { i++; return; }
+      if (ch === '{') depth++; else if (ch === '}') depth--;
+      out += ch; i++;
+    }
+  };
+  walk(false);
+  return parses(out) ? out : code; // misread: keep everything, at the cost of a few sections too many
+}
 const keep = new Set(parts.filter((p) => hits.has(p.section)));
 const esc = (n) => n.replace(/\$/g, '\\$&');
 // a name that a part declares for itself, inside a block or as a parameter, is not the shared one
 const own = (p, n) => { const e = `(?<![\\w$]|(?<!\\.\\.)\\.)${esc(n)}(?![\\w$])`; return declared.get(n) !== p && new RegExp([
-  `(?:const|let|var)\\s+${e}`, `(?:const|let|var)\\s[^;\\n]*,\\s*${e}\\s*=(?![=>])`, // const n, const a=1,n=2
+  `(?:const|let|var)\\s+${e}`, `(?:const|let|var)\\s[^\\n]*,\\s*${e}\\s*=(?![=>])`, // const n, const a=1,n=2
   `(?:const|let|var)\\s*[[{][^=\\n]*${e}[^=\\n]*[\\]}]\\s*(?:=|of\\s)`, // const {n}=…, for (const [n] of …)
   `${e}\\s*=>`, `\\([^()\\n]*${e}[^()\\n]*\\)\\s*=>`, // parameters
-].join('|')).test(p.code); };
+].join('|')).test(bare(p.code)); };
 const sets = (p, n) => new RegExp(`(?<![\\w$.])${esc(n)}\\s*=(?![=>])`).test(p.code) && !own(p, n);
 for (const p of keep) { // a Set also visits what is added on the way
-  const code = p.code.replace(/^\s*\/\/.*$/gm, '').replace(/(['"])[\w -]+\1/g, "''"); // without comments and plain words such as 'tv-box'
+  const code = bare(p.code).replace(/([{,]\s*)[A-Za-z_$][\w$]*\s*:/g, '$1'); // object keys are not variables
   for (const n of new Set(code.match(/(?<![\w$]|(?<!\.\.)\.)[A-Za-z_$][\w$]*/g) || [])) {
     const from = declared.get(n);
     if (!from || from === p || own(p, n)) continue;
