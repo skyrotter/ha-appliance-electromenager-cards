@@ -33,3 +33,22 @@
 @keyframes bo-cycle {to{stroke-dashoffset:-7}}
 @media(prefers-reduced-motion:reduce){.bosch-oven *{animation:none!important;transition:none!important;}}
 .no-anim .bosch-oven *{animation:none!important;transition:none!important;}
+
+/* Exact double oven: the two symbols are independent explicitly mapped reports,
+   not the physical heater or cavity lighting. The aggregate door does not identify
+   a physical door; retain a static symbol rather than opening either drawing. */
+.k-oven .bosch-double .lcd { font: 600 3.2px ui-monospace, "Courier New", monospace !important; fill:#f4f5f4!important; }
+.bosch-double .bdo-cavity[data-state="missing"],.bosch-double .bdo-door-report {opacity:0;}
+.bo-open .bosch-double .bdo-door-report {opacity:1;}
+.bosch-double .bdo-motion,.bosch-double .bdo-cavity-label {stroke:#aeb7be; fill:#aeb7be;}
+.bosch-double .bdo-motion {fill:none;}
+.bosch-double .bdo-cavity-label {stroke:none;}
+.bosch-double .bdo-cavity[data-state="running"] :is(.bdo-motion,.bdo-cavity-label) {stroke:#72c8ed;fill:#72c8ed;}
+.bosch-double .bdo-cavity[data-state="paused"] :is(.bdo-motion,.bdo-cavity-label) {stroke:#e6b66c;fill:#e6b66c;}
+.bosch-double .bdo-cavity[data-state="finished"] :is(.bdo-motion,.bdo-cavity-label) {stroke:#80c998;fill:#80c998;}
+.bosch-double .bdo-cavity[data-state="error"] :is(.bdo-motion,.bdo-cavity-label) {stroke:#e27973;fill:#e27973;}
+.bosch-double .bdo-cavity .bdo-motion {fill:none;}
+.bosch-double .bdo-cavity .bdo-cavity-label {stroke:none;}
+.bosch-double .bdo-cavity[data-motion="true"] .bdo-motion {animation:bo-cycle 1.4s linear infinite;}
+.wrap.no-anim .bosch-double * {animation:none!important;transition:none!important;}
+@media(prefers-reduced-motion:reduce){.bosch-double *{animation:none!important;transition:none!important;}}

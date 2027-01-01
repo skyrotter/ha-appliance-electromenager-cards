@@ -11,6 +11,42 @@ const BOSCH_OVENS = Object.freeze({
   bosch_cmg7761b1b:['CMG7761B1B',true,'plus'], bosch_cmg778nb1:['CMG778NB1',true,'pro'],
   bosch_csg7361b1:['CSG7361B1',true,'plus'], bosch_csg7584b1:['CSG7584B1',true,'pro'],
 });
+// MBA578BS7B: exact OEM 888 x 594 mm stainless Series 6 double oven.
+const BOSCH_DOUBLE_MODEL = "bosch_mba578bs7b";
+const boschDoubleFront = () => `
+<defs>${DEFS}
+  <linearGradient id="ID-bdo-steel" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d1d3d3"/><stop offset=".36" stop-color="#afb4b6"/><stop offset=".68" stop-color="#eeeef0"/><stop offset="1" stop-color="#8b9296"/></linearGradient>
+  <linearGradient id="ID-bdo-glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#25282b"/><stop offset=".4" stop-color="#101214"/><stop offset="1" stop-color="#08090b"/></linearGradient>
+  <radialGradient id="ID-bdo-knob"><stop stop-color="#edf0f0"/><stop offset=".5" stop-color="#9da3a5"/><stop offset=".84" stop-color="#d5d9d9"/><stop offset="1" stop-color="#62696b"/></radialGradient>
+  <pattern id="ID-bdo-mesh" width=".7" height=".7" patternUnits="userSpaceOnUse"><path d="M0 .3h.7" stroke="#66686a" opacity=".28" stroke-width=".12"/></pattern>
+</defs><g class="bosch-oven bosch-double" data-model="${BOSCH_DOUBLE_MODEL}" data-housing="double" data-panel="knob-lcd" data-view="front" role="img" aria-label="Bosch MBA578BS7B straight-on double oven front">
+  <ellipse cx="60" cy="133.7" rx="43" ry="3.3" fill="url(#ID-shadow)"/>
+  <rect x="18" y="6" width="84" height="126" rx=".3" fill="#17191b" stroke="#737779" stroke-width=".55"/>
+  <rect x="18.1" y="6.2" width="83.8" height="13.8" fill="url(#ID-bdo-steel)"/>
+  <g stroke="#707476" fill="none" stroke-width=".28">${[28.5,44.5,75.5,91.5].map((x,i)=>`<path d="M${x-5} 10.3q5-4.3 10 0" stroke-dasharray=".9 .9"/><path d="M${x-4.8} 15h1m7.6 0h1"/><circle cx="${x}" cy="14" r="3.05" fill="url(#ID-bdo-knob)" stroke="#707779" stroke-width=".45"/><path d="M${x} 12.2v1.3" stroke="#e5e6e6" stroke-width=".55"/>`).join('')}</g>
+  <rect x="50.6" y="8.5" width="18.8" height="9.6" rx=".35" fill="#232426" stroke="#747879" stroke-width=".4"/>
+  <text class="lcd bdo-lcd" x="60" y="12.5" text-anchor="middle" dominant-baseline="middle">--</text>
+  <path d="M54 15.5h12" stroke="#7a8589" stroke-width=".28" stroke-dasharray="1 .8"/>
+  <path class="bo-cycle" d="M52 17.1h16" fill="none" stroke="#79cdf1" stroke-width=".65" stroke-dasharray="1.6 1.2" stroke-linecap="round"/>
+  <path d="M18.5 20.6h83" stroke="#050608" stroke-width="1"/>
+  ${[[1,21,57,24.4,33,15],[2,63.2,131.8,67,76.5,36]].map(([n,top,bottom,grip,wy,wh])=>`
+    <g class="bdo-door bdo-door-${n}">
+      <rect x="18.3" y="${top}" width="83.4" height="${bottom-top}" rx=".25" fill="url(#ID-bdo-glass)" stroke="#45494b" stroke-width=".4"/>
+      <rect x="30.1" y="${wy}" width="59.8" height="${wh}" rx=".3" fill="#0c0d0e" stroke="#303234" stroke-width=".3"/>
+      <rect x="30.1" y="${wy}" width="59.8" height="${wh}" fill="url(#ID-bdo-mesh)"/>
+      <path d="M30.5 ${wy+wh*.62}H89.5" stroke="#45484a" opacity=".4" stroke-width=".7"/>
+      <path d="M26.2 ${grip+1.5}h67.6" stroke="#030405" stroke-width="3.9"/>
+      <rect x="26.2" y="${grip}" width="67.6" height="2.6" rx=".4" fill="url(#ID-bdo-steel)" stroke="#85898c" stroke-width=".25"/>
+      <g class="bdo-cavity bdo-cavity-${n}" data-state="missing" data-motion="false" aria-label="Optional mapped cavity ${n} report">
+        <circle cx="35.2" cy="${wy+wh-4}" r="2.5" fill="#14191e" stroke="#a2a6ab" stroke-width=".35"/>
+        <circle class="bdo-motion" cx="35.2" cy="${wy+wh-4}" r="2" fill="none" stroke-width=".62" stroke-dasharray="2 1.1"/>
+        <text class="bdo-cavity-label" x="39.2" y="${wy+wh-3.7}" font-size="3" text-anchor="start" dominant-baseline="middle">—</text>
+      </g>
+    </g>`).join('')}
+  <rect x="18.2" y="57" width="83.6" height="6.2" fill="#16181a"/><path d="M18.3 58.2h83.4m-83.4 3.4h83.4" stroke="#55585b" stroke-width=".35"/>
+  <g class="bdo-door-report" role="img" aria-label="Reported door open, cavity unspecified"><rect x="74" y="58.4" width="5.5" height="3" rx=".4" fill="#252b30" stroke="#ecba6f" stroke-width=".55"/><path d="M75 59.1h3.3l.7 1.6h-4" fill="none" stroke="#ecba6f" stroke-width=".45"/></g>
+  <g class="bo-lock" fill="none" stroke="#d2d7d8" stroke-width=".6"><rect x="82" y="58.5" width="3.5" height="2.8" rx=".45"/><path d="M82.7 58.6v-1.2a1 1 0 0 1 2.1 0v1.2"/></g>
+</g>`;
 const boschOvenFront = model => {
   const [sku,compact,panel] = BOSCH_OVENS[model], top=compact?32:19, bottom=compact?113:123;
   const h=bottom-top, doorTop=top+20, grip=top+24, winTop=top+33,winH=compact?29:48, mid=winTop+winH/2;
@@ -45,6 +81,7 @@ const boschOvenFront = model => {
   </g>`;
 };
 const ovensView = (model) => {
+  if (model===BOSCH_DOUBLE_MODEL) return boschDoubleFront();
   if (Object.hasOwn(BOSCH_OVENS,model)) return boschOvenFront(model);
   const brand = new Map([["bosch_hbg7741b1b", "BOSCH"], ["siemens_hb776g1b1b", "SIEMENS"], ["neff_b54cr71n0b", "NEFF"]]).get(model);
   if (!brand) return "";

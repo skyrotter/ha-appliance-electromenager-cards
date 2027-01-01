@@ -46,4 +46,4 @@ ${second}
 ${K.poly(22, 56, 98, 112, 'fill="none" stroke="#5d656d" stroke-width="1.2" stroke-linejoin="round"')}
 ${K.poly(14, 118, 106, 126, 'fill="#000" opacity=".12"')}`;
 };
-SVG.oven = (c) => (c && c.view === "side" ? OVEN_SIDE(Number(c.cavities) === 2) : OVEN_FRONT(c));
+SVG.oven = (c) => (c?.model===BOSCH_DOUBLE_MODEL ? OVEN_FRONT(c) : c && c.view === "side" ? OVEN_SIDE(Number(c.cavities) === 2) : OVEN_FRONT(c));

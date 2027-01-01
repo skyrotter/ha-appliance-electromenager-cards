@@ -16,6 +16,7 @@ const SEL = {
   button_on: { entity: { domain: ["button", "script"] } },
   button_off: { entity: { domain: ["button", "script"] } },
   // four à deux cavités (Samsung Dual Cook…) : état, température, consigne et temps restant de la deuxième cavité
+  status_1: { entity: { domain: ["sensor","select","input_select"] } },
   status_2: { entity: { domain: ["sensor", "select", "binary_sensor", "switch", "input_boolean"] } },
   temperature_2: { entity: { domain: ["sensor", "input_number"] } },
   target_temperature_2: { entity: { domain: ["sensor", "number", "input_number"] } },
@@ -250,6 +251,7 @@ function buildForm(kind) {
             { name: "model", label: edLabel("f_thermomix_model"), selector: { select: { mode: "dropdown", options: [
               { value: "", label: tr(null, "printer_drawing") },
               ...Object.entries(BOSCH_OVENS).map(([value,[sku,compact]])=>({value,label:`Bosch ${sku} (${compact?"45 cm":"60 cm"})`})),
+              { value: BOSCH_DOUBLE_MODEL, label: "Bosch MBA578BS7B (89 cm, double, inox)" },
               { value: "siemens_hb776g1b1b", label: "Siemens HB776G1B1B" },
               { value: "neff_b54cr71n0b", label: "NEFF B54CR71N0B" },
             ] } } },

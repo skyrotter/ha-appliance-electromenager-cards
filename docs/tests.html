@@ -6920,6 +6920,34 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
   const still=card('drawer-freezer',{...cfg,animations:false},H('on','open'),'en');ok(name+' disabled motion',getComputedStyle(still.sr.querySelector('.bfz-door')).transitionProperty==='none'||getComputedStyle(still.sr.querySelector('.bfz-door')).transitionDuration==='0s');still.el.remove();
  }
 }
+// Exact connected Bosch Series6 double oven: separate real operation and cavity reports, no guessed heat.
+{const model='bosch_mba578bs7b',form=JSON.stringify(customElements.get('appliance-oven-card').getConfigForm().schema);
+ ok('Bosch MBA578BS7B editor model and explicit cavity statuses',form.includes(`"value":"${model}"`)&&form.includes('"name":"status_1"')&&form.includes('"name":"status_2"'));
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches, motion=e=>getComputedStyle(e).animationName!=='none';
+ for(const layout of [undefined,'split']){
+  const name=model+(layout?' split':' normal'),cfg={model,layout,entity:'sensor.operation',power:'sensor.w',program:'select.selected',progress:'sensor.progress',door:'sensor.door',temperature:'sensor.measured',temperature_2:'sensor.measured2',target_temperature:'number.target',target_temperature_2:'number.target2'};
+  const H=(raw='on',a='unknown',b='unknown',door='closed',prog='45',unit='%')=>[mk('sensor.operation',raw),mk('sensor.w',2500,W),mk('select.selected','selected_program'),mk('sensor.progress',prog,{unit_of_measurement:unit}),mk('sensor.door',door),mk('sensor.measured','180',T),mk('sensor.measured2','170',T),mk('number.target','180',T),mk('number.target2','180',T),mk('sensor.c1',a),mk('sensor.c2',b)];
+  const c=card('oven',cfg,H('run','run','run'),'en');let art=c.sr.querySelector('.bosch-double'),g1=art.querySelector('.bdo-cavity-1'),g2=art.querySelector('.bdo-cavity-2'),overall=art.querySelector('.bo-cycle'),doorIcon=art.querySelector('.bdo-door-report');
+  const set=(raw,a,b,d,p,u)=>{const h=hassOf(H(raw,a,b,d,p,u),'en');c.el.hass=h;ok(name+' no unsolicited call '+raw+a+b+d,!h.calls.length);};
+  ok(name+' exact true front, two unequal opaque doors and no inferred element',art.dataset.model===model&&art.dataset.housing==='double'&&art.dataset.view==='front'&&art.querySelectorAll('.bdo-door').length===2&&!art.querySelector('.element,.ilight,.haze,.food'));
+  ok(name+' appliance report never infers a particular cavity',c.wrap.classList.contains('bo-running')&&motion(overall)===!reduced&&g1.dataset.state==='missing'&&g2.dataset.state==='missing'&&!motion(g1.querySelector('.bdo-motion'))&&!motion(g2.querySelector('.bdo-motion')));
+  for(const [raw,st] of [['on','powered'],['ready','idle'],['pause','paused'],['finished','finished'],['error','error'],['unknown','unavailable'],['unavailable','unavailable']]){
+   set(raw,'run','run','closed','45','%');ok(name+' only selected program, heat and watts no cycle '+raw,c.wrap.classList.contains('st-'+st)&&!motion(overall)&&g1.dataset.state==='missing'&&g2.dataset.state==='missing');
+  }
+  c.el.setConfig({...cfg,status_1:'sensor.c1',status_2:'sensor.c2'});c.wrap=c.sr.getElementById('wrap');art=c.sr.querySelector('.bosch-double');g1=art.querySelector('.bdo-cavity-1');g2=art.querySelector('.bdo-cavity-2');overall=art.querySelector('.bo-cycle');doorIcon=art.querySelector('.bdo-door-report');
+  set('run','run','ready','closed');ok(name+' actual first cavity only',g1.dataset.state==='running'&&g2.dataset.state==='idle'&&motion(g1.querySelector('.bdo-motion'))===!reduced&&!motion(g2.querySelector('.bdo-motion')));
+  set('run','ready','run','closed');ok(name+' actual second cavity only without main sensor change',g1.dataset.state==='idle'&&g2.dataset.state==='running'&&!motion(g1.querySelector('.bdo-motion'))&&motion(g2.querySelector('.bdo-motion'))===!reduced);
+  set('run','run','run','closed');ok(name+' two actual distinct cavity reports',motion(g1.querySelector('.bdo-motion'))===!reduced&&motion(g2.querySelector('.bdo-motion'))===!reduced);
+  set('on','on','unknown','closed');ok(name+' cavity power and high temperature never infer a run',g1.dataset.state==='powered'&&g2.dataset.state==='unknown'&&!motion(overall)&&!motion(g1.querySelector('.bdo-motion'))&&!motion(g2.querySelector('.bdo-motion')));
+  set('run','run','run','open');ok(name+' aggregate door icon, no assumed physical door opening',c.wrap.classList.contains('bo-open')&&getComputedStyle(doorIcon).opacity==='1'&&!motion(overall)&&!motion(g1.querySelector('.bdo-motion'))&&!motion(g2.querySelector('.bdo-motion'))&&[...art.querySelectorAll('.bdo-door')].every(e=>getComputedStyle(e).transform==='none'));
+  for(const raw of ['off','error','unknown','unavailable']){set(raw,'run','run','closed');ok(name+' invalid or stopped main suppresses stale cavity run '+raw,!motion(overall)&&!motion(g1.querySelector('.bdo-motion'))&&!motion(g2.querySelector('.bdo-motion'))&&g1.dataset.state!=='running'&&g2.dataset.state!=='running');}
+  set('run','ready','ready','closed','0x32','%');ok(name+' rejects malformed progress',c.sr.getElementById('bar').style.display==='none');
+  c.el.setConfig({...cfg,status_1:'sensor.operation',status_2:'sensor.operation'});set('run','ready','ready','closed');{const d=c.sr.querySelector('.bosch-double');ok(name+' duplicate appliance state not counted for cavities',[...d.querySelectorAll('.bdo-cavity')].every(e=>e.dataset.state!=='running'&&!motion(e.querySelector('.bdo-motion'))));}
+  c.el.setConfig({...cfg,entity:undefined,status_2:'sensor.c2'});set('run','run','run','closed');{const d=c.sr.querySelector('.bosch-double');ok(name+' independent valid secondary report without main, no appliance-level pulse',!motion(d.querySelector('.bo-cycle'))&&d.querySelector('.bdo-cavity-1').dataset.state==='missing'&&d.querySelector('.bdo-cavity-2').dataset.state==='running'&&motion(d.querySelector('.bdo-cavity-2 .bdo-motion'))===!reduced);}
+  c.el.setConfig({...cfg,cavities:1,view:'side',status_1:'sensor.c1',status_2:'sensor.c2',animations:false});set('run','run','run','closed');{const d=c.sr.querySelector('.bosch-double');ok(name+' explicit model retains verified front, optional motion disabled',d.dataset.view==='front'&&d.querySelectorAll('.bdo-door').length===2&&[d.querySelector('.bo-cycle'),...d.querySelectorAll('.bdo-motion')].every(e=>!motion(e)));}
+  c.el.remove();
+ }
+}
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

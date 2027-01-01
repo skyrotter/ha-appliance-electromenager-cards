@@ -153,6 +153,10 @@ ApplianceCardBase.prototype._render = function (m) {
       if (l) l.textContent = m.bk ? (x && !["idle", "off", "unavailable"].includes(x.st) ? this._lcdText({ ...m, status: x.st, remaining: x.rem, tempVal: x.temp }) : "--:--") : n === 1 && !["off", "idle"].includes(m.status) ? this._lcdText(m) : "--:--";
     });
   }
+  if(m.boschDouble){
+    const label={running:"RUN",paused:"PAUS",finished:"DONE",error:"ERR",attention:"!",off:"OFF",idle:"RDY",powered:"ON",unknown:"—",unavailable:"—",missing:""};
+    (m.bdoCavities||[]).forEach((r,i)=>{const g=sr.querySelector(`.bdo-cavity-${i+1}`);if(!g)return;g.dataset.state=r.status;g.dataset.motion=String(r.motion);g.querySelector(".bdo-cavity-label").textContent=label[r.status]??"—";});
+  }
   const lcd2o = sr.querySelector(".ovl2");
   if (lcd2o) lcd2o.textContent = m.status === "unavailable" ? "--" : m.active2 ? (m.temp2 != null ? `${Math.round(m.temp2)}°` : m.remaining2 ? lcdDuration(m.remaining2) : "ON") : "--";
   // split : l'humidité s'affiche sous la température sur l'écran (lcd_humidity: false pour la masquer)
@@ -1026,6 +1030,7 @@ ApplianceCardBase.prototype._render = function (m) {
     if (kind === "water_heater" && m.outletVal != null && c.show_outlet_temperature !== false) tile("mdi:water-thermometer-outline", `${fmtNum(hass, m.outletVal, td, 0, c.outlet_temperature)} ${hass.states[c.outlet_temperature]?.attributes?.unit_of_measurement || m.tempUnit}`, lb("outlet_temp"), c.outlet_temperature);
     if (m.targetVal != null && c.show_target !== false) tile("mdi:target", `${fmtNum(hass, m.targetVal, td, 0, c.target_temperature || tEntity)} ${m.tempUnit}`, lb("target"), c.target_temperature || tEntity);
     if (m.dual) {
+      if (m.boschDouble&&m.bdoSt1) tile("mdi:stove", stateText(hass,m.bdoSt1), lb("cavity_1"), c.status_1);
       if (m.temp2 != null) tile("mdi:thermometer", `${fmtNum(hass, m.temp2, 0, 0, c.temperature_2)} ${m.tempUnit}`, lb("temperature_2"), c.temperature_2);
       if (m.target2 != null && m.target2 > 0) tile("mdi:target", `${fmtNum(hass, m.target2, 0, 0, c.target_temperature_2)} ${m.tempUnit}`, lb("target_2"), c.target_temperature_2);
       if (m.remaining2 != null && m.remaining2 > 0) tile("mdi:timer-sand", fmtDuration(m.remaining2), lb("remaining_2"), c.remaining_2);
