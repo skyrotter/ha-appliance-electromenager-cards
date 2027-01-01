@@ -6919,6 +6919,41 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const invalid=card("phone-charger",{...conf,model:"pixel_6_stormy_black",entity:"switch.px_plug",battery_level:"sensor.px_watts"},samples("charging",20),"en");
  ok("Google Pixel invalid domain/unit rejected",has(invalid,"st-unknown")&&invalid.sr.querySelector(".iph-pct").textContent==="—");invalid.el.remove();
 }
+// Exact OnePlus Android Companion fronts and fold-art selections: only actual battery state and percentage.
+{
+ const rows={"10_pro":["volcanic_black","emerald_forest"],"10t":["moonstone_black","jade_green"],"11":["titan_black","eternal_green"],"12":["silky_black","flowy_emerald"],"12r":["cool_blue","iron_gray","electro_violet"],"13":["midnight_ocean","arctic_dawn","black_eclipse"],"13r":["astral_trail","nebula_noir"],"15":["infinite_black","sand_storm","ultra_violet"],"15r":["charcoal_black","mint_breeze"],"nord_3":["misty_green","tempest_gray"],"nord_4":["obsidian_midnight","mercurial_silver","oasis_green"],"nord_5":["marble_sands","dry_ice","phantom_grey"],"nord_ce4_lite":["mega_blue","super_silver"],"nord_ce5":["marble_mist","black_infinity"],"open":["voyager_black","emerald_dusk","crimson_shadow"],"open_open":["voyager_black","emerald_dusk","crimson_shadow"]};
+ const conf={entity:"sensor.px_state",battery_level:"sensor.px_level",power:"sensor.px_watts",switch:"switch.px_plug",entity_presence:"device_tracker.phone",entity_focus:"binary_sensor.focus",entity_activity:"sensor.activity",extra_controls:["switch.px_plug"],extra_tiles:["device_tracker.phone"],tap_action:{action:"toggle"}};
+ const samples=(s,n,unit="%")=>[mk(conf.entity,s),mk(conf.battery_level,n,{unit_of_measurement:unit}),mk(conf.power,1000,W),mk(conf.switch,"on"),mk(conf.entity_presence,"home"),mk(conf.entity_focus,"on"),mk(conf.entity_activity,"running")];
+ const form=JSON.stringify(customElements.get("appliance-phone-charger-card").getConfigForm().schema);
+ for(const [id,colors] of Object.entries(rows))for(const finish of colors){
+  const model="oneplus_"+id+"_"+finish;
+  ok("OnePlus exact finish picker "+model,form.includes('"value":"'+model+'"'));
+  for(const layout of ["stack","split"]){
+   const c=card("phone-charger",{...conf,model,layout},samples("charging",42),"en"),g=c.sr.querySelector(".op-native"),body=c.sr.querySelector(".op-body"),vb=c.sr.querySelector("svg").getAttribute("viewBox");
+   ok("OnePlus exact front profile "+model+" "+layout,g?.dataset.profile===id&&g?.dataset.finish===finish&&!!body&&!c.sr.querySelector(".phn-ring")&&!c.sr.querySelector(".phn-aico"));
+   ok("OnePlus fold artwork explicit "+model+" "+layout,id.endsWith("_open")?(g.classList.contains("px-open")&&vb==="0 8 120 124"):(vb==="28 8 64 124"&&!g.classList.contains("px-open")));
+   ok("OnePlus actual charging percentage "+model+" "+layout,has(c,"st-charging")&&Math.abs(+c.sr.querySelector(".iph-meter").getAttribute("width")-11.76)<.01&&c.sr.querySelector(".iph-pct").textContent==="42 %");
+   ok("OnePlus no inferred power or plug control "+model+" "+layout,!c.el._sw&&c.el._compute().watts===null&&!c.sr.querySelector(".toggle,.ac-xc")&&!c.sr.getElementById("stats").textContent.includes("Power")&&!c.sr.getElementById("stats").textContent.includes("home"));
+   c.el.hass=hassOf(samples("discharging",100),"en");
+   ok("OnePlus discharging 100 not full/charging "+model+" "+layout,has(c,"st-idle")&&!has(c,"st-charged")&&c.sr.querySelector(".iph-pct").textContent==="100 %"&&getComputedStyle(c.sr.querySelector(".iph-charge")).animationName==="none");
+   c.el.hass=hassOf(samples("not_charging",0),"en");
+   ok("OnePlus not_charging actual zero "+model+" "+layout,has(c,"st-idle")&&c.sr.querySelector(".iph-meter").getAttribute("width")==="0"&&c.sr.querySelector(".iph-pct").textContent==="0 %");
+   c.el.hass=hassOf(samples("full",100),"en");
+   ok("OnePlus explicit full "+model+" "+layout,has(c,"st-charged")&&c.sr.querySelector(".iph-meter").getAttribute("width")==="28");
+   c.el.hass=hassOf(samples("unknown",55),"en");
+   ok("OnePlus unknown status independent valid battery "+model+" "+layout,has(c,"st-unknown")&&c.sr.querySelector(".iph-pct").textContent==="55 %"&&!has(c,"st-charging"));
+   c.el.hass=hassOf(samples("unavailable","unknown"),"en");
+   ok("OnePlus unavailable unknown level neutral "+model+" "+layout,has(c,"st-unavailable")&&c.sr.querySelector(".iph-pct").textContent==="—"&&c.sr.querySelector(".iph-meter").getAttribute("width")==="0");
+   c.el.hass=hassOf(samples("powered",120),"en");
+   ok("OnePlus invalid state/percentage no inference "+model+" "+layout,has(c,"st-unknown")&&c.sr.querySelector(".iph-pct").textContent==="—"&&!has(c,"st-charging"));
+   c.el.remove();
+  }
+ }
+ const noanim=card("phone-charger",{...conf,model:"oneplus_open_open_emerald_dusk",animations:false},samples("charging",55),"en");
+ ok("OnePlus animations false",has(noanim,"st-charging")&&getComputedStyle(noanim.sr.querySelector(".iph-charge")).animationName==="none");noanim.el.remove();
+ const invalid=card("phone-charger",{...conf,model:"oneplus_15_infinite_black",entity:"switch.px_plug",battery_level:"sensor.px_watts"},samples("charging",20),"en");
+ ok("OnePlus invalid domain/unit rejected",has(invalid,"st-unknown")&&invalid.sr.querySelector(".iph-pct").textContent==="—");invalid.el.remove();
+}
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

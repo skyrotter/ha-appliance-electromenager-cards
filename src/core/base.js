@@ -267,7 +267,7 @@ class ApplianceCardBase extends HTMLElement {
     if (!this.shadowRoot) this.attachShadow({ mode: "open" });
     const id = `ac${++SEQ}`;
     this._lg = lgOf(this._kind, this._config); this._lgWaits = !!this._lg && !lgArt(); // LG drawings are in a file of their own (kinds/lg.js)
-    const viewBox = this._kind === "phone_charger" && nativePhoneModel(this._config) ? (pxModel(this._config)?.view.startsWith("open") ? "0 8 120 124" : "28 8 64 124") : "0 0 120 140";
+    const viewBox = this._kind === "phone_charger" && nativePhoneModel(this._config) ? (androidPhoneModel(this._config)?.view.startsWith("open") ? "0 8 120 124" : "28 8 64 124") : "0 0 120 140";
     const svg = (this._lgWaits ? lgWait(this._kind, this._lg[0], this._config) : SVG[this._kind](this._config)).replace(/ID-/g, `${id}-`);
     const useAdopted = Boolean(STYLE_SHEET && "adoptedStyleSheets" in this.shadowRoot);
     if (useAdopted) {
@@ -359,7 +359,7 @@ class ApplianceCardBase extends HTMLElement {
     const type = typeof a === "string" ? a : a.action;
     const dflt = c.entity || c.power || c.switch || c.temperature || (Array.isArray(c.outlets) && c.outlets[0]);
     if (!type || type === "none") return;
-    if(this._kind==="phone_charger" && pxModel(c) && !["more-info","navigate","url"].includes(type))return;
+    if(this._kind==="phone_charger" && androidPhoneModel(c) && !["more-info","navigate","url"].includes(type))return;
     if (type === "more-info") { const e = a.entity || dflt; if (e) this._moreInfo(e); return; }
     if (type === "toggle" && this._sw) { this._toggleSw(); return; }
     this.dispatchEvent(new CustomEvent("hass-action", { detail: { config: { entity: dflt, tap_action: typeof a === "string" ? { action: a } : a }, action: "tap" }, bubbles: true, composed: true }));
