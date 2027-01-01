@@ -88,11 +88,11 @@ ApplianceCardBase.prototype._tvScreen = function (m) {
   if (!il || !il.querySelector(".tv-content")) return;
   // en télécommande, la télé est au milieu et plus grande, tuiles dessous (sauf position choisie par l'utilisateur ou layout: split)
   const big = (c.screen === "source" || c.show_navigation === true || tvShortcuts(c).length > 0) && !c.tiles_position && !c.illustration_position && c.layout !== "split";
-  if (big) { this.setAttribute("tiles-pos", "bottom"); il.querySelector("svg").setAttribute("viewBox", "0 23 120 93"); } // même centre que l'écran, sans le vide au-dessus et en dessous
+  if (big) { this.setAttribute("tiles-pos", "bottom"); il.querySelector("svg").setAttribute("viewBox", m.samsungScene ? "0 7 120 125" : "0 23 120 93"); } // même centre que l'écran, sans le vide au-dessus et en dessous
   this.shadowRoot.getElementById("wrap").classList.toggle("tv-big", big);
   let el = il.querySelector(".tv-src");
-  const a = c.screen === "source" && m.status === "screen_on" && m.main && domainOf(c.entity) === "media_player" ? m.main.attributes || {} : null;
-  const src = a && (a.app_name || a.source), inf = src ? this._srcInfo(src) : null;
+  const a = c.screen === "source" && m.status === "screen_on" && m.samsungScene !== "dark" && m.main && domainOf(c.entity) === "media_player" ? m.main.attributes || {} : null;
+  const src = a && (m.samsungScene ? [a.app_name,a.source].find(x=>typeof x==="string"&&x.trim()) : (a.app_name || a.source)), inf = src ? this._srcInfo(src) : null;
   this.shadowRoot.getElementById("wrap").classList.toggle("src-on", !!inf); // l'accueil animé s'efface derrière
   if (!inf) { if (el) el.remove(); return; }
   // en direct (tuner), le nom de la chaîne compte plus que « TV »

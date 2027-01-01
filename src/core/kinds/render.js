@@ -21,6 +21,10 @@ ApplianceCardBase.prototype._render = function (m) {
     m.alerts.includes("too_warm") ? "warm" : "", m.alerts.includes("humid") ? "humid" : "", kind === "smart_plug" ? this._indClasses() : "", c.animations === false ? "no-anim" : c.animations === true ? "force-anim" : "", m.lights ? "lights-on" : "", kind === "ceiling_fan" && c.show_light === false ? "no-light" : "", m.solarHeat ? "solar-heat" : "", hideWouldApply ? "would-hide" : "", m.acMode ? `mode-${m.acMode}` : "", m.osc ? "osc" : "", m.xbMedia ? `xb-${m.xbMedia}` : "", m.vxDir ? `vx-${m.vxDir}` : kind === "vmc" ? "vx-extract" : "", m.vxSpeed ? `vx-s${m.vxSpeed}` : "", kind === "printer_3d" ? p3Classes(m) : "",
   ].filter(Boolean).join(" ");
 
+  if (kind === "tv" && m.samsungScene) {
+    $("wrap").classList.add("samsung-tv-active", "samsung-scene-" + m.samsungScene);
+    $("wrap").classList.toggle("samsung-muted", m.samsungMuted);
+  }
   // illustration dynamic parts
   if (kind === "av_receiver") {
     // Only signal a change. A resting device stays still and a refresh does not replay it.
@@ -356,6 +360,9 @@ ApplianceCardBase.prototype._render = function (m) {
   // name + status
   const name = c.name || tr(hass, kind === "monitor" && mnCount(c) > 1 ? "monitors" : kind === "desktop_pc" && pcStyle(c) === "tower" ? "pc_tower" : kind === "switch2" && isSwitch1(c) ? (isSwitchOled(c) ? "switch_oled" : "switch1") : kind === "ps5" && isPs4(c) ? "ps4" : kind === "xbox_one" && xsModel(c) ? (isSeriesX(c) ? "xbox_series_x" : "xbox_series_s") : kind);
   let statusTxt = m.phase ? tr(hass, `ph_${m.phase}`) : tr(hass, m.status);
+  if (m.samsungScene === "dark") statusTxt = tr(hass, "screen_dark");
+  else if (m.main && m.samsungScene && domainOf(c.entity) === "media_player" && m.status === "screen_on")
+    statusTxt = stateText(hass, m.main); // integration's reported state, not inferred Art Mode or a lit panel
   if (kind === "monitor" && m.status === "screen_on") statusTxt = tr(hass, mnCount(c) > 1 ? "monitors_on" : "monitor_on");
   if (m.main && ["sensor", "input_select", "select"].includes(domainOf(c.entity)) &&
       active && !["fridge", "water_heater", "printer_3d", "pool_pump", "wet_vacuum", "kettle"].includes(kind) && !(kind === "printer" && /^brother|mfc.?j5955|^epson|ecotank|et.?285|^hp|^320[12]/i.test(String(c.model || "")))) {
@@ -409,7 +416,7 @@ ApplianceCardBase.prototype._render = function (m) {
   let subMute = false;
   if (kind === "tv" && !sub && m.status === "screen_on" && (c.show_controls ?? tvProjector(c)) && m.main && domainOf(c.entity) === "media_player") {
     const a = m.main.attributes || {}, v = Number(a.volume_level);
-    if (a.volume_level != null && Number.isFinite(v)) { subMute = !!a.is_volume_muted; sub = subMute ? tr(hass, "mute") : `${tr(hass, "volume")} ${Math.round(v * 100)} %`; }
+    if (m.samsungScene ? samsungMeasuredVolume(a) : a.volume_level != null && Number.isFinite(v)) { subMute = m.samsungScene ? a.is_volume_muted === true : !!a.is_volume_muted; sub = subMute ? tr(hass, "mute") : `${tr(hass, "volume")} ${Math.round(v * 100)} %`; }
   }
   const alertTxt = m.alerts.map((a) => (a === "kettle_error" && m.kettleErr ? `${tr(hass, a)} : ${m.kettleErr}` : a === "error" && m.wm ? m.errText : tr(hass, a))).filter(Boolean).join(" · ");
   let frPill = "";
@@ -732,17 +739,20 @@ ApplianceCardBase.prototype._render = function (m) {
     // sourdine (rouge), volume +, volume −, source (fenêtre de choix avec icônes)
     const a = hass.states[c.entity].attributes || {}, sf = Number(a.supported_features);
     // MediaPlayerEntityFeature : PAUSE 1, VOLUME_SET 4, VOLUME_MUTE 8, PREVIOUS_TRACK 16, NEXT_TRACK 32, TURN_ON 128, TURN_OFF 256, VOLUME_STEP 1024, SELECT_SOURCE 2048, PLAY 16384
-    const has = (bit) => !Number.isFinite(sf) || (sf & bit) !== 0;
-    const off = m.status !== "screen_on", muted = !!a.is_volume_muted, vol = has(4) || has(1024), pp = this._playState(hass.states[c.entity]);
+    const has = (bit) => Number.isFinite(sf) ? (sf & bit) !== 0 : !m.samsungScene;
+    const off = m.status !== "screen_on", pp = this._playState(hass.states[c.entity]);
+    const actualOff = m.samsungScene ? ["off","standby"].includes(String(m.main?.state).toLowerCase()) : off;
+    const muted = m.samsungScene ? a.is_volume_muted === true : !!a.is_volume_muted;
+    const vol = has(1024) || (has(4) && (!m.samsungScene || samsungMeasuredVolume(a)));
     const btns = !(c.show_controls ?? tvProjector(c)) ? [] : [
-      has(128) || has(256) ? ["power", "mdi:power", "toggle", !off] : null,
+      (m.samsungScene ? has(actualOff ? 128 : 256) : has(128) || has(256)) ? ["power", "mdi:power", "toggle", !actualOff] : null,
       has(32) ? ["ch_up", "mdi:chevron-up", "channel_up", null] : null,
       has(16) ? ["ch_down", "mdi:chevron-down", "channel_down", null] : null,
-      Number.isFinite(sf) && ((sf & 1) || (sf & 16384)) ? ["play_pause", off ? "mdi:play-pause" : pp.paused ? "mdi:play" : "mdi:pause", pp.paused ? "play" : "pause", !off && pp.paused] : null,
-      has(8) ? ["mute", muted ? "mdi:volume-off" : "mdi:volume-high", "mute", muted] : null,
+      (m.samsungScene ? pp.known && has(pp.paused ? 16384 : 1) : Number.isFinite(sf) && ((sf & 1) || (sf & 16384))) ? ["play_pause", off ? "mdi:play-pause" : pp.paused ? "mdi:play" : "mdi:pause", pp.paused ? "play" : "pause", !off && pp.paused] : null,
+      has(8) && (!m.samsungScene || typeof a.is_volume_muted === "boolean") ? ["mute", muted ? "mdi:volume-off" : "mdi:volume-high", "mute", muted] : null,
       vol ? ["vol_up", "mdi:volume-plus", "volume_up", null] : null,
       vol ? ["vol_down", "mdi:volume-minus", "volume_down", null] : null,
-      has(2048) && (m.tv || (Array.isArray(a.source_list) && a.source_list.length > 1)) ? ["source_menu", "mdi:video-input-hdmi", "source_select", null] : null,
+      has(2048) && ((!m.samsungScene && m.tv) || (Array.isArray(a.source_list) && (m.samsungScene ? a.source_list.filter(x=>typeof x==="string"&&x.trim()).length : a.source_list.length) > 1)) ? ["source_menu", "mdi:video-input-hdmi", "source_select", null] : null,
     ].filter(Boolean);
     const html = btns.map(([k, icon, lbl, on]) => {
       const dis = m.status === "unavailable" || (off && k !== "power") || (k === "source_menu" && !(Array.isArray(a.source_list) && a.source_list.length > 1));
@@ -957,13 +967,13 @@ ApplianceCardBase.prototype._render = function (m) {
   } else if (kind === "tv") {
     // télé / vidéoprojecteur : source, volume (media_player), heures de lampe, mode d'image, température
     const pj = tvProjector(c), on = m.status === "screen_on";
-    const a = m.main && domainOf(c.entity) === "media_player" ? m.main.attributes || {} : {}, has = on && a.volume_level != null && Number.isFinite(Number(a.volume_level));
+    const a = m.main && domainOf(c.entity) === "media_player" ? m.main.attributes || {} : {}, has = on && (m.samsungScene ? samsungMeasuredVolume(a) : a.volume_level != null && Number.isFinite(Number(a.volume_level)));
     // LG television: a chosen tile stays while the set is off, so that the card keeps its height
     if (m.tv && !(on && a.source) && c.show_source) tile("mdi:video-input-hdmi", "—", lb("source"), c.entity);
-    if (on && a.source && (c.show_source ?? pj)) tile("mdi:video-input-hdmi", String(a.source), lb("source"), c.entity);
+    if (on && (m.samsungScene ? typeof a.source==="string"&&a.source.trim() : a.source) && (c.show_source ?? pj)) tile("mdi:video-input-hdmi", String(a.source), lb("source"), c.entity);
     if (m.tv && !has && c.show_volume) tile("mdi:volume-high", "—", lb("volume"), c.entity);
     if (has && (c.show_volume ?? pj))
-      tile(a.is_volume_muted ? "mdi:volume-off" : "mdi:volume-high", `${Math.round(Number(a.volume_level) * 100)} %`, lb("volume"), c.entity, a.is_volume_muted ? "warn" : "");
+      tile((m.samsungScene ? a.is_volume_muted===true : a.is_volume_muted) ? "mdi:volume-off" : "mdi:volume-high", `${Math.round(Number(a.volume_level) * 100)} %`, lb("volume"), c.entity, (m.samsungScene ? a.is_volume_muted===true : a.is_volume_muted) ? "warn" : "");
     if (m.lampE && c.show_lamp !== false && !BAD.includes(String(m.lampE.state).toLowerCase()))
       tile("mdi:lightbulb-on-outline", num(m.lampE) != null ? `${fmtNum(hass, num(m.lampE), 0, 0, c.lamp_hours)} ${m.lampE.attributes.unit_of_measurement || "h"}` : stateText(hass, m.lampE), lb("lamp"), c.lamp_hours);
     if (m.picMode && c.show_picture_mode !== false && !BAD.includes(String(m.picMode.state).toLowerCase()))

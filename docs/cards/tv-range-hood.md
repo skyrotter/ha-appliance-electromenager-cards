@@ -1,5 +1,7 @@
 # Flat TV and range hood
 
+Samsung televisions have [model-specific drawings, mounting options and calm reported-state scenes](samsung-tv.md). The generic TV defaults below do not override those model-specific options.
+
 <p align="center"><img src="../tv-range-hood.gif" width="560" alt="TV and range hood cards"></p>
 
 **TV** (`custom:appliance-tv-card`): a flat screen, wall-mounted by default (`style: wall`, no stand, nothing around it; for every LG television too). `style: stand` puts it on a central stand, `style: feet` on two angled feet (also in the visual editor).

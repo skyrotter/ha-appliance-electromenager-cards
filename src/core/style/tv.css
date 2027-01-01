@@ -90,3 +90,22 @@
 .tv-nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; max-width: 300px; margin: 2px auto 0; }
 .k-tv .tv-nav button { min-height: 42px; color: var(--primary-text-color); } .k-tv .tv-nav ha-icon { --mdc-icon-size: 24px; }
 .tv-nav .n-up { grid-column: 2; } .tv-nav .n-left { grid-column: 1; } .k-tv .tv-nav .n-ok { font-weight: 700; font-size: 14px; background: color-mix(in srgb, var(--c) 30%, transparent); }
+
+/* Samsung drawings animate only explicit playback and buffering states. */
+.samsung-tv-play,.samsung-tv-pause,.samsung-tv-buffer,.samsung-tv-mute { opacity: 0; }
+.samsung-scene-playing .samsung-tv-play,.samsung-scene-paused .samsung-tv-pause,
+.samsung-scene-buffering .samsung-tv-buffer,.samsung-muted:not(.samsung-scene-dark) .samsung-tv-mute { opacity: 1; }
+.k-tv.samsung-scene-dark .tv-content,.k-tv.samsung-scene-dark .tv-ambi { opacity: 0 !important; }
+.k-tv.samsung-tv-active.tv-big .illus { aspect-ratio: 120 / 125; }
+.k-tv.samsung-tv-active:not(.samsung-scene-playing) .tv-ambi .tv-am,
+.k-tv.samsung-tv-active:not(.samsung-scene-playing) .tv-src :is(ha-icon,img),
+.k-tv.samsung-tv-active .tv-src,.k-tv.samsung-tv-active .tv-boot .tv-content { animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+ .samsung-scene-playing:not(.no-anim) .samsung-tv-track { animation: samsung-tv-flow 2.8s linear infinite; }
+ .samsung-scene-buffering:not(.no-anim) .samsung-tv-buffer { animation: samsung-tv-turn 1.05s linear infinite; transform-origin: center; transform-box: fill-box; }
+}
+@keyframes samsung-tv-flow { to { stroke-dashoffset: -68; } }
+@keyframes samsung-tv-turn { to { transform: rotate(1turn); } }
+
+/* A manual portrait drawing, not a claim about the Sero rotation sensor. */
+.k-tv.samsung-tv-active:has(.samsung-tv:is(.mount-portrait,.mount-portrait_wall)) .tv-src { width: calc((100% - 8px) * .525 + 1px); aspect-ratio: 63 / 112; }

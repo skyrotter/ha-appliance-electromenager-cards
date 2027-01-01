@@ -903,6 +903,102 @@ const lgSome=(list,full)=>full||/[?&]all\b/.test(location.search)?list:list.filt
   {const go=make('ac-split',{entity:s,model:'lg_dualcool_ai'}),no=make('ac-split',{entity:s,model:'lg_dualcool_ai',animations:false}),n=(k,st)=>k.feed({[s]:[st,{...base,swing_mode:'on'}]}).getAnimations().filter(a=>a.animationName&&a.effect.target.closest('svg')&&getComputedStyle(a.effect.target).animationPlayState==='running'&&getComputedStyle(a.effect.target).opacity!=='0').length;ok('ac-split LG: moves while working, still when off or with animations: false',n(go,'cool')>0&&n(go,'off')===0&&n(no,'cool')===0,[n(go,'cool'),n(go,'off'),n(no,'cool')].join());go.el.remove();no.el.remove();}
   {const f=JSON.stringify(customElements.get('appliance-ac-split-card').getConfigForm().schema);ok('ac-split editor: the LG models, lamps and notification',AIR.every(m=>f.includes('"lg_'+m+'"'))&&f.includes('"lamps"')&&f.includes('"notification"'));}
  }
+
+ // Samsung televisions: exact selector/finish/mount variants and actual reported media states.
+ {
+   const e='media_player.samsung_test', sc='switch.samsung_screen';
+   const expected={
+     samsung_serif_mini_24:['white','stand'],samsung_frame_ls03n:['black','wall'],samsung_frame_ls03t_32:['black','wall'],samsung_frame_ls03t:['black','wall'],samsung_frame_ls03a_65_au:['black','wall'],samsung_frame_disney100:['platinum_silver','wall'],samsung_s90c:['black','stand'],samsung_s90c_77:['black','stand'],samsung_terrace_lst7d:['titan_black_hairline','wall'],samsung_frame_ls03c_32:['black','wall'],samsung_frame:['black','wall'],samsung_frame_pro:['black','wall'],samsung_serif:['white','feet'],
+     samsung_serif_ls01d:['ivy_green','feet'],samsung_terrace:['black','wall'],samsung_sero:['navy_blue','stand'],
+     samsung_qn90f_115:['black','feet'],samsung_qn90f:['black','stand'],samsung_qn80f:['silver','stand'],samsung_s90f:['black','stand'],samsung_s95f:['black','stand'],
+     samsung_frame_ls03ha:['black','wall'],samsung_frame_ls03he_43:['black','wall'],samsung_frame_pro_ls03hw:['black','wall'],
+     samsung_terrace_lst9c:['black','wall'],samsung_qn90c_eclipse:['black','stand'],samsung_qn90h:['black','feet'],samsung_qn80f_100:['silver','feet'],samsung_qn80h_100:['black','feet'],samsung_qn80h:['black','feet'],samsung_s90f_42:['black','feet'],samsung_s90f_48_au:['black','feet'],samsung_s90h:['black','stand'],samsung_s95h:['black','stand'],samsung_serif_ls001:['white','feet'],samsung_serif_ls01r:['burgundy_red','feet'],samsung_qn90b:['black','stand'],samsung_s95b:['silver','stand'],
+   };
+   const form=JSON.stringify(customElements.get('appliance-tv-card').getConfigForm().schema);
+   const states=['off','standby','on','idle','playing','paused','buffering','unknown','unavailable'];
+   for(const [model,[finish,mount]] of Object.entries(expected)) {
+     ok('Samsung TV editor: '+model,form.includes(JSON.stringify(model)));
+     for(const layout of ['normal','compact']) {
+       const k=make('tv',{entity:e,model,finish:'not-real',style:'not-real',screen_switch:sc,...(layout==='compact'?{layout}:{})});
+       k.el.style.cssText='display:block;width:'+(layout==='compact'?220:460)+'px';
+       for(const state of states) {
+         const r=k.feed({[e]:state,[sc]:'on'}), w=r.querySelector('#wrap'), svg=r.querySelector('.samsung-tv');
+         const scene=state==='unknown'?'unavailable':state;
+         ok('Samsung TV '+model+' '+layout+' '+state,!!svg?.matches('.m-'+model+'.f-'+finish+'.mount-'+mount+'.view-front') && svg.getScreenCTM()?.b===0 && svg.getScreenCTM()?.c===0 && w?.classList.contains('samsung-scene-'+scene));
+       }
+       const r=k.feed({[e]:'playing',[sc]:'off'}), panel=r.querySelector('.samsung-tv')?.getBoundingClientRect(), fit=r.querySelector('.illus')?.getBoundingClientRect();
+       ok('Samsung TV '+model+' '+layout+' explicit dark screen, and picture fits',r.querySelector('#wrap')?.classList.contains('samsung-scene-dark')&&panel?.width>0&&fit?.height>0&&panel.left>=fit.left-1&&panel.right<=fit.right+1&&panel.top>=fit.top-1&&panel.bottom<=fit.bottom+1);
+       k.el.remove();
+     }
+   }
+   for(const [model,finish,style] of [['samsung_frame_ls03t_32','brown','wall'],['samsung_frame_ls03t_32','beige_wood','wall'],['samsung_frame_ls03t_32','vivid_lemon','feet'],['samsung_frame_ls03t_32','natural_pink','portrait'],['samsung_frame_ls03t_32','platinum_silver','portrait_wall'],['samsung_serif_mini_24','serif_red','stand'],['samsung_serif_mini_32_red','serif_red','stand'],['samsung_serif_ls01r','white','feet'],['samsung_frame_ls03n','legacy_red','wall'],['samsung_frame_ls03t','warm_walnut','feet'],['samsung_frame_ls03t','beige_wood','wall'],['samsung_frame_ls03a_65_au','brick_red','feet'],['samsung_frame_ls03a_65_au','white_beveled','wall'],['samsung_frame_ls03a_65_au','beige_wood','feet'],['samsung_serif_ls01d','white','stand'],['samsung_s90c','black','wall'],['samsung_frame_ls003','oak','wall'],['samsung_frame','teak','feet'],['samsung_frame_pro','sand_gold','feet'],['samsung_serif','white','stand'],['samsung_qn80f','black','wall'],['samsung_s95f','black','wall'],['samsung_serif','cotton_blue','feet'],['samsung_frame_ls03ha','teak','feet'],['samsung_frame_pro_ls03hw','sand_gold','feet'],['samsung_qn80h','black','wall'],['samsung_s90f_42','black','feet'],['samsung_s90f_48_au','black','wall'],['samsung_s90h','black','stand'],['samsung_qn90h','black','feet_narrow'],['samsung_serif_ls001','serif_dark_blue','feet'],['samsung_serif_ls01r','burgundy_red','stand'],['samsung_qn90b','black','wall'],['samsung_s95b','silver','wall'],['samsung_qn90f_115','black','feet_narrow'],['samsung_frame_ls03c_32','sand_gold','portrait_wall'],['samsung_qn80f_100','silver','wall']]) {
+     const k=make('tv',{entity:e,model,finish,style});
+     ok('Samsung TV exact option '+model,!!k.feed({[e]:'on'}).querySelector('.samsung-tv.f-'+finish+'.mount-'+style));
+     k.el.remove();
+   }
+   for(const [model,style,box] of [['samsung_frame_ls03t_32','wall','mini'],['samsung_frame_ls03n','wall','legacy'],['samsung_frame_ls03t','feet','legacy'],['samsung_frame_disney100','wall','wired'],['samsung_s90c','wall',''],['samsung_frame','wall','wired'],['samsung_frame_pro','wall','wireless'],['samsung_s95f','wall','wired'],['samsung_s95f','stand',''],['samsung_s90f','wall',''],['samsung_frame_ls03ha','wall','wired'],['samsung_frame_ls03he_43','wall',''],['samsung_frame_pro_ls03hw','wall','wireless'],['samsung_s95h','wall','wired'],['samsung_s95h','stand',''],['samsung_s95b','wall',''],['samsung_s95c','wall','wired'],['samsung_frame_ls03c_32','wall','mini'],['samsung_qn90f_115','wall','']]) {
+     const card=make('tv',{entity:e,model,style}),port=card.feed({[e]:'off'}).querySelector('.samsung-connect');
+     ok('Samsung TV One Connect cabinet '+model+' '+style,box?port?.classList.contains(box):!port);
+     card.el.remove();
+   }
+   for(const [alias,original] of Object.entries({samsung_s90c_83:'samsung_s90c_77',samsung_s90d_42:'samsung_s90f_42',samsung_s90d_48_nz:'samsung_s90f_48_au',samsung_s90h_48_nz:'samsung_s90f_48_au',samsung_serif_medium_32:'samsung_serif_ls001',samsung_frame_ls003:'samsung_frame_ls03n',samsung_frame_ls03r:'samsung_frame_ls03n',samsung_frame_ls03a:'samsung_frame',samsung_frame_ls03b:'samsung_frame',samsung_frame_ls03bg:'samsung_frame',samsung_frame_ls03d:'samsung_frame',samsung_serif_ls01t:'samsung_serif',samsung_terrace_lst7c:'samsung_terrace_lst9c',samsung_sero_ls05t:'samsung_sero',samsung_terrace_lst9t:'samsung_terrace_lst9c',samsung_qn90a:'samsung_qn90b',samsung_qn90c_ca:'samsung_qn90f',samsung_qn90d:'samsung_qn90f',samsung_s90h_42:'samsung_s90f_42',samsung_s90d:'samsung_s90f',samsung_s95c:'samsung_s95f',samsung_s95d:'samsung_s95f'})){
+     const a=make('tv',{entity:e,model:alias}),b=make('tv',{entity:e,model:original});
+     const draw=(o)=>o.feed({[e]:'on'}).querySelector('.samsung-tv.view-front')?.innerHTML.replace(/<title>[^<]*<\/title>/,'').replace(/ac\d+-/g,'ID-');
+     ok('Samsung exact historical front alias '+alias,!!draw(a)&&draw(a)===draw(b)&&a.sr.querySelector('.samsung-tv title').textContent!==b.sr.querySelector('.samsung-tv title').textContent);
+     a.el.remove();b.el.remove();
+   }
+   for(const [model,finish,shape,present] of [['samsung_s90f_48_au','black','.samsung-simple-blade-wide',true],['samsung_s90f_42','black','.samsung-simple-blade-wide',false],['samsung_s90f','black','.samsung-simple-blade-wide',false],['samsung_s90c','black','.samsung-simple-plus-metal',true],['samsung_s90c_77','black','.samsung-simple-plus-metal',true],['samsung_s90f','black','.samsung-simple-plus-metal',false],['samsung_frame_ls03a_65_au','brick_red','.samsung-beveled-bezel',true],['samsung_frame_ls03a_65_au','white_beveled','.samsung-beveled-bezel',true],['samsung_frame_disney100','platinum_silver','.samsung-beveled-bezel',false],['samsung_terrace_lst7d','titan_black_hairline','.samsung-hairline',true],['samsung_terrace','black','.samsung-hairline',false]]){
+     const c=make('tv',{entity:e,model,finish});ok('Samsung distinct verified historical face '+model+' '+finish,!!c.feed({[e]:'on'}).querySelector(shape)===present);c.el.remove();
+   }
+   const reject=make('tv',{entity:e,model:'samsung_frame_ls03he_43',finish:'brick_red'});
+   ok('Samsung unverified new regional bezel not accepted on 43-inch compact',!!reject.feed({[e]:'on'}).querySelector('.samsung-tv.f-black')&&!reject.sr.querySelector('.samsung-beveled-bezel'));reject.el.remove();
+   for(const width of [460,220]){
+     const p=make('tv',{entity:e,model:'samsung_sero',style:'portrait',screen:'source',screen_switch:sc});
+     p.el.style.cssText='display:block;width:'+width+'px';
+     const states=(state,panel='on')=>p.feed({[e]:[state,{source:'HDMI 1'}],[sc]:panel});
+     const r=states('on'), v=r.querySelector('.samsung-tv.view-front.mount-portrait'),pane=r.querySelector('.samsung-tv-pane'), w=v.getScreenCTM();
+     ok('Sero manual portrait orthographic '+width,pane.getAttribute('width')==='63'&&pane.getAttribute('height')==='112'&&w.b===0&&w.c===0);
+     ok('Sero portrait source fits the correct aspect '+width,getComputedStyle(r.querySelector('.tv-src')).aspectRatio==='63 / 112');
+     ok('Sero portrait explicit dark and reported play '+width,!states('playing','off').querySelector('.tv-src')&&states('playing').querySelector('#wrap').classList.contains('samsung-scene-playing'));
+     p.el.remove();
+   }
+   for(const width of [460,220]) for(const style of ['portrait','portrait_wall']){
+     const p=make('tv',{entity:e,model:'samsung_frame_ls03c_32',style,screen:'source',screen_switch:sc});
+     p.el.style.cssText='display:block;width:'+width+'px';
+     const r=p.feed({[e]:['on',{source:'HDMI 1'}],[sc]:'on'}),pane=r.querySelector('.samsung-tv-pane'),g=r.querySelector('.samsung-tv');
+     ok('Frame 32 exact portrait fitting '+width+' '+style,pane?.getAttribute('width')==='63'&&pane?.getAttribute('height')==='112'&&g.getScreenCTM()?.b===0&&g.getScreenCTM()?.c===0&&getComputedStyle(r.querySelector('.tv-src')).aspectRatio==='63 / 112');
+     ok('Frame 32 only mapped manual feet '+style,!!r.querySelector('.samsung-frame32-portrait-feet')===(style==='portrait')&&!!r.querySelector('.samsung-connect.mini'));
+     p.el.remove();
+   }
+   const k=make('tv',{entity:e,model:'samsung_frame',screen_switch:sc,screen:'source',show_controls:true});
+   const feed=(state,attributes={},screen='on')=>k.feed({[e]:[state,attributes],[sc]:screen});
+   const features=1|8|128|256|1024|16384, buttons=(r)=>[...r.querySelectorAll('button[data-sp]')].map(x=>x.dataset.sp);
+   const moves=(r)=>[...r.querySelectorAll('.samsung-tv *')].map(x=>getComputedStyle(x).animationName).filter(x=>x!=='none').join();
+   const motion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+   ok('Samsung TV only reported playing/buffering animates',moves(feed('playing'))===(motion?'':'samsung-tv-flow')&&moves(feed('buffering'))===(motion?'':'samsung-tv-turn')&&!moves(feed('paused'))&&!moves(feed('unavailable')));
+   ok('Samsung TV source not invented and dark screen has no overlay',!feed('on').querySelector('.tv-src')&&!!feed('playing',{source:'HDMI 1'}).querySelector('.tv-src')&&!feed('playing',{source:'HDMI 1'},'off').querySelector('.tv-src'));
+   ok('Samsung TV controls need features and reported playback',!buttons(feed('on')).length&&!buttons(feed('on',{supported_features:features,app_name:'Netflix'})).includes('play_pause')&&buttons(feed('playing',{supported_features:features})).includes('play_pause')&&!buttons(feed('playing',{supported_features:16384})).includes('play_pause')&&buttons(feed('paused',{supported_features:16384})).includes('play_pause'));
+   ok('Samsung TV mute uses actual boolean only',feed('playing',{is_volume_muted:true}).querySelector('#wrap').classList.contains('samsung-muted')&&!feed('playing',{is_volume_muted:'true'}).querySelector('#wrap').classList.contains('samsung-muted'));
+   ok('Samsung TV volume_set and mute need measured attributes',!buttons(feed('on',{supported_features:12})).includes('vol_up')&&!buttons(feed('on',{supported_features:12})).includes('mute')&&buttons(feed('on',{supported_features:12,volume_level:.2,is_volume_muted:false})).join()===['mute','vol_up','vol_down'].join());
+   ok('Samsung exact measured volume rejects strings or out-of-range',!buttons(feed('on',{supported_features:4,volume_level:'0.2'})).includes('vol_up')&&!buttons(feed('on',{supported_features:4,volume_level:1.2})).includes('vol_up'));
+   ok('Samsung exact source rejects non-string values',!feed('on',{source:{input:'HDMI'}}).querySelector('.tv-src'));
+   const serviceCalls=[], send=(state,attrs,key)=>{feed(state,attrs);k.el._hass.callService=(...args)=>serviceCalls.push(args);k.el._spkCmd(key);};
+   send('on',{supported_features:4,volume_level:'0.2'},'vol_up');
+   send('on',{supported_features:1|16384,app_name:'Netflix'},'play_pause');
+   ok('Samsung exact action guards reject direct inferred command',serviceCalls.length===0);
+   send('on',{supported_features:4,volume_level:.2},'vol_up');
+   ok('Samsung exact action sends normalized measured volume',serviceCalls.at(-1)?.[1]==='volume_set'&&serviceCalls.at(-1)?.[2]?.volume_level===.21);
+   send('paused',{supported_features:16384},'play_pause');
+   ok('Samsung exact action sends advertised play',serviceCalls.at(-1)?.[1]==='media_play');
+   const source=feed('on',{source:'HDMI 1'}), slot=source.querySelector('.illus'), srcStyle=getComputedStyle(slot);
+   ok('Samsung TV large view matches its taller illustration slot',slot.querySelector('svg').getAttribute('viewBox')==='0 7 120 125'&&srcStyle.aspectRatio==='120 / 125');
+   for(const model of ['', 'lg_oled_c']){
+     const old=make('tv',{entity:e,model,screen:'source',show_controls:true}), r=old.feed({[e]:['on',{source:'HDMI 1'}]});
+     ok('Unchanged existing TV branch '+(model||'generic'),!r.querySelector('.samsung-tv')&&!r.querySelector('#wrap').classList.contains('samsung-tv-active')&&(model||r.querySelector('.illus svg').getAttribute('viewBox')==='0 23 120 93'));
+     old.el.remove();
+   }
+   k.el.remove();
+ }
  // televisions: every state of webostv, lg_netcast, lg_tv_rs232 and lg_infrared, the "Screen" switch of webostv, and idle, buffering, standby of the cast integration
  {const TV=['oled_g','oled_w6','oled_m5','oled_c','oled_c42','oled_c6e','oled_b','oled_b6e','oled_b4','oled_b2','oled_c1','oled_t','pose','mrgb','qned93','qned85','qned87','qned81','nano81','nu80','nu80_43','ur78','lx7','stanbyme','stanbyme2','lq63','lb65','lr60'],s='media_player.tv',b={volume_level:.24,is_volume_muted:false,source:'HDMI 1',source_list:['HDMI 1','HDMI 2'],sound_output:'tv_speaker',supported_features:24509};
   const c=[['off',{[s]:['off',{supported_features:24509}]}],...['on','idle','playing','paused','buffering','standby','unknown','unavailable'].map(x=>[x,{[s]:[x,['on','idle','playing','paused','buffering'].includes(x)?b:{}]}])],on=(l,a,more={})=>c.push([l,{[s]:['playing',{...b,...a}],...more}]);

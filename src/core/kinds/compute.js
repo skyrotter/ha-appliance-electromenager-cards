@@ -134,6 +134,8 @@ ApplianceCardBase.prototype._compute = function () {
   const lgKit = m.kit = lgKitOf(kind, c); // LG kitchen drawing (lg-kitchen.js)
   const lgAir = lgAirOf(kind, c); // LG air conditioner drawing (lg-air.js)
   const lgTv = lgTvOf(kind, c); // LG television drawing (lg-tv.js)
+  const samsungTv = kind === "tv" && samsungTvModel(c);
+  if (samsungTv) m.samsungScene = "unavailable"; // kept when the common no-entity guard returns early
   const lgCare = lgCareOf(kind, c); // LG air purifier, dehumidifier, stick vacuum (lg-care.js)
   if (!usable && !(kind === "printer_3d" && main && String(main.state).toLowerCase() === "unknown" && egState(hass, c, m.progress))) { m.status = "unavailable"; if (kind === "printer_3d") p3Extra(hass, c, m); if (lgPic || lgKit || (kind === "ceiling_fan" && lgLaundry(c, LG_CARE[kind]))) { const st = main || hass.states[mainIds[0]]; m.sy = st && String(st.state).toLowerCase() === "unknown" ? "unknown" : "nolink"; if (m.sy === "unknown") m.wmText = tr(hass, "unknown"); } if (lgAir) this._lgAir(m, S); if (lgTv) this._lgTv(m); if (lgCare) this._lgCare(m, S); return m; }
   let base = null;
@@ -500,6 +502,18 @@ ApplianceCardBase.prototype._compute = function () {
     else if (watts !== null) m.status = watts > threshold ? "screen_on" : watts >= (c.standby_threshold ?? 0.2) ? "standby" : "off";
     else m.status = base === "running" ? "screen_on" : "standby";
     if (sw && String(sw.state).toLowerCase() === "off") m.status = "off";
+    // Power alone must not imply playback, Art Mode, or rotation.
+    if (samsungTv) {
+      if (dom === "media_player") {
+        m.status = ["on","playing","paused","idle","buffering"].includes(ms) ? "screen_on" :
+          ["off","standby"].includes(ms) ? ms : "unavailable";
+        if (sw?.state === "off") m.status = "off";
+      } else if (c.entity && !main && sw?.state !== "off") m.status = "unavailable";
+      const display = S(c.screen_switch);
+      m.samsungScene = m.status !== "screen_on" ? m.status : display?.state === "off" ? "dark" :
+        dom === "media_player" && ["playing","paused","buffering","idle"].includes(ms) ? ms : "on";
+      m.samsungMuted = dom === "media_player" && m.status === "screen_on" && main?.attributes?.is_volume_muted === true;
+    }
   } else if (kind === "range_hood") {
     const sp = m.speed ? String(m.speed.state).toLowerCase() : "", spn = num(m.speed);
     const hi = c.high_threshold ?? 130, lightT = c.light_threshold ?? 3;

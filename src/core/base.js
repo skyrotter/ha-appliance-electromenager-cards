@@ -861,6 +861,21 @@ class ApplianceCardBase extends HTMLElement {
     // pas de volume par défaut : 1 % pour un téléviseur (échelle 0-100 : Samsung, LG…), 5 % pour une enceinte ; volume_step le remplace
     const a = st.attributes || {}, sf = Number(a.supported_features), step = Number(this._config.volume_step) || (this._kind === "tv" ? 0.01 : 0.05);
     const call = (svc, data = {}) => hass.callService("media_player", svc, { entity_id: id, ...data });
+    if (this._kind === "tv" && samsungTvModel(this._config)) {
+      const state=String(st.state).toLowerCase(), has=bit=>Number.isFinite(sf)&&(sf&bit)!==0, off=["off","standby"].includes(state);
+      if (!["off","standby","on","idle","playing","paused","buffering"].includes(state)) return;
+      if (key==="power") {if(has(off?128:256))call(off?"turn_on":"turn_off");return;}
+      if(off || hass.states[this._config.switch]?.state==="off") return;
+      if(key==="play_pause") {if(state==="paused"&&has(16384))call("media_play");else if(["playing","buffering"].includes(state)&&has(1))call("media_pause");return;}
+      if(key==="mute"){if(has(8)&&typeof a.is_volume_muted==="boolean")call("volume_mute",{is_volume_muted:!a.is_volume_muted});return;}
+      if(key==="ch_up"||key==="ch_down"){if(has(key==="ch_up"?32:16))call(key==="ch_up"?"media_next_track":"media_previous_track");return;}
+      if(key==="source_menu"){if(has(2048)&&Array.isArray(a.source_list)&&a.source_list.filter(x=>typeof x==="string"&&x.trim()).length>1)this._sourcePopup();return;}
+      if(key==="vol_up"||key==="vol_down"){
+        if(has(4)&&samsungMeasuredVolume(a))call("volume_set",{volume_level:Math.round(Math.max(0,Math.min(1,a.volume_level+(key==="vol_up"?step:-step)))*100)/100});
+        else if(has(1024))call(key==="vol_up"?"volume_up":"volume_down");return;
+      }
+      return;
+    }
     if (key === "power") call(["off", "standby"].includes(String(st.state).toLowerCase()) ? "turn_on" : "turn_off");
     else if (key === "play_pause") {
       // État de lecture : « playing » / « paused » si l'intégration les remonte. Beaucoup de téléviseurs (LG webOS, Samsung…) ne
