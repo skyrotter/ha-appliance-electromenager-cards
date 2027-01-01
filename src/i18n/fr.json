@@ -1612,6 +1612,7 @@
     "lcd_color": "Couleur de l'écran",
     "tap_action": "Action au clic",
     "hold_action": "Action appui long",
+    "title_tap_action": "Action au clic sur le nom et l'état",
     "header": "En-tête (name / icon / both)",
     "minimal": "Minimal (cadran seul)",
     "big_value": "Valeur en grand (target / current)",
