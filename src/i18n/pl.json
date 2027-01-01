@@ -1632,6 +1632,7 @@
     "lcd_color": "Kolor ekranu",
     "tap_action": "Akcja dotknięcia",
     "hold_action": "Akcja przytrzymania",
+    "title_tap_action": "Akcja dotknięcia (nazwa i stan)",
     "header": "Nagłówek (nazwa / ikona / oba)",
     "minimal": "Minimalny (tylko tarcza)",
     "big_value": "Duża wartość (cel / aktualna)",

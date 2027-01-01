@@ -1632,6 +1632,7 @@
     "lcd_color": "Цвет экрана",
     "tap_action": "Действие при нажатии",
     "hold_action": "Действие при удержании",
+    "title_tap_action": "Действие при нажатии (название и состояние)",
     "header": "Заголовок (name / icon / both)",
     "minimal": "Минимум (только циферблат)",
     "big_value": "Large value (target / current)",

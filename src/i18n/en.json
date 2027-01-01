@@ -1632,6 +1632,7 @@
     "lcd_color": "Screen colour",
     "tap_action": "Tap action",
     "hold_action": "Hold action",
+    "title_tap_action": "Tap action (name and status)",
     "header": "Header (name / icon / both)",
     "minimal": "Minimal (dial only)",
     "big_value": "Large value (target / current)",

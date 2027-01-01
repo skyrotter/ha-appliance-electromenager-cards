@@ -1632,6 +1632,7 @@
     "lcd_color": "Boja ekrana",
     "tap_action": "Radnja na dodir",
     "hold_action": "Radnja na zadržavanje",
+    "title_tap_action": "Radnja na dodir (naziv i stanje)",
     "header": "Zaglavlje (naziv / ikona / oba)",
     "minimal": "Minimalno (samo brojčanik)",
     "big_value": "Velika vrednost (zadata / trenutna)",
