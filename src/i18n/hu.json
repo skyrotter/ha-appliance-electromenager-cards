@@ -1302,6 +1302,11 @@
     "battery": "Akkumulátorok"
   },
   "trv": {
+    "view": "Nézet",
+    "v_front": "Elölről",
+    "v_side": "Oldalról",
+    "unknown": "Ismeretlen",
+    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
     "name": "Radiátorszelep",
     "idle": "Célértéken",
     "heating": "Fűtés",

@@ -2331,6 +2331,11 @@
     "battery": "Batteries"
   },
   "trv": {
+    "view": "View",
+    "v_front": "Front",
+    "v_side": "Side",
+    "unknown": "Unknown",
+    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
     "name": "Radiator valve",
     "idle": "At target",
     "heating": "Heating",

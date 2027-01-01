@@ -2331,6 +2331,11 @@
     "battery": "Baterie"
   },
   "trv": {
+    "view": "Widok",
+    "v_front": "Przód",
+    "v_side": "Bok",
+    "unknown": "Nieznany",
+    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
     "name": "Zawór grzejnikowy",
     "idle": "Osiągnięto cel",
     "heating": "Grzanie",

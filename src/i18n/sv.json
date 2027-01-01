@@ -2331,6 +2331,11 @@
     "battery": "Batterier"
   },
   "trv": {
+    "view": "Vy",
+    "v_front": "Framifrån",
+    "v_side": "Från sidan",
+    "unknown": "Okänd",
+    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
     "name": "Elementventil",
     "idle": "Vid börvärde",
     "heating": "Värmer",

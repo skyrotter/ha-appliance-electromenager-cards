@@ -2331,6 +2331,11 @@
     "battery": "Batteries"
   },
   "trv": {
+    "view": "Vue",
+    "v_front": "Face",
+    "v_side": "Côté",
+    "unknown": "Inconnu",
+    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
     "name": "Tête thermostatique",
     "idle": "En pause",
     "heating": "En chauffe",

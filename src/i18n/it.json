@@ -2331,6 +2331,11 @@
     "battery": "Batterie"
   },
   "trv": {
+    "view": "Vista",
+    "v_front": "Fronte",
+    "v_side": "Lato",
+    "unknown": "Sconosciuto",
+    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
     "name": "Valvola termostatica",
     "idle": "Temperatura raggiunta",
     "heating": "In riscaldamento",

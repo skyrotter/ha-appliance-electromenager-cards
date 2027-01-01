@@ -2331,6 +2331,11 @@
     "battery": "Piller"
   },
   "trv": {
+    "view": "Görünüm",
+    "v_front": "Önden",
+    "v_side": "Yandan",
+    "unknown": "Bilinmiyor",
+    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
     "name": "Termostatik vana",
     "idle": "Hedefte",
     "heating": "Isıtıyor",

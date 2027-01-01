@@ -2331,6 +2331,11 @@
     "battery": "Батареи"
   },
   "trv": {
+    "view": "Вид",
+    "v_front": "Спереди",
+    "v_side": "Сбоку",
+    "unknown": "Неизвестно",
+    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
     "name": "Термоголовка радиатора",
     "idle": "Температура достигнута",
     "heating": "Нагрев",

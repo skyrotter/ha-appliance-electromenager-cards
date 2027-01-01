@@ -2331,6 +2331,11 @@
     "battery": "Baterias"
   },
   "trv": {
+    "view": "Vista",
+    "v_front": "Frente",
+    "v_side": "Lateral",
+    "unknown": "Desconhecido",
+    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
     "name": "Válvula do radiador",
     "idle": "Temperatura desejada atingida",
     "heating": "Aquecendo",

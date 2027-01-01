@@ -2331,6 +2331,11 @@
     "battery": "Baterii"
   },
   "trv": {
+    "view": "Vedere",
+    "v_front": "Față",
+    "v_side": "Lateral",
+    "unknown": "Necunoscut",
+    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
     "name": "Cap termostatic",
     "idle": "Temperatură atinsă",
     "heating": "Încălzește",

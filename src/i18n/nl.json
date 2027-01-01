@@ -2331,6 +2331,11 @@
     "battery": "Batterijen"
   },
   "trv": {
+    "view": "Aanzicht",
+    "v_front": "Voorkant",
+    "v_side": "Zijkant",
+    "unknown": "Onbekend",
+    "model_shelly_blu_trv": "Shelly BLU TRV (V1/V2)",
     "name": "Radiatorkraan",
     "idle": "Doel bereikt",
     "heating": "Verwarmt",
