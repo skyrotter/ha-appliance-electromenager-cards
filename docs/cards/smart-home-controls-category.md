@@ -25,3 +25,7 @@ All original model guide, exact code alias, legacy fixture and media blobs from 
 ## Integrated actual visual checks
 
 [160px auto-height representative gallery](../smart-home-controls-compact-160.png). The exact combined runtime was checked across all 258 switch model/finish choices, 83 shutter/roller/Venetian contexts, 16 tablet choices and 45 meters. 5,464 actual normal/compact/reduced-motion observations passed with positive artwork dimensions and zero unexpected commands. Compact closure and telemetry states remained in bounds. Existing generic choices were checked by focused legacy browser assertions.
+
+## Restored original donor evidence
+
+The two original Shelly input preview GIFs are restored byte-for-byte: [input group 0](../roadmap-shelly-input-0.gif) and [input group 1](../roadmap-shelly-input-1.gif). The [historical archive](../donor-archive/1176/README.md) retains the original mixed-category guide and original static checks that depend on separate card categories. The complete original relay/cover/meter static test runs here, alongside a donor-parity test for the 40 Wave controls selectors and 76 exact order codes. No original source or existing fixture was removed.
