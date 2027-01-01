@@ -2179,7 +2179,8 @@
     "window_model": "Model de fereastră sau ușă",
     "same_height": "Aceeași înălțime a desenului ca la un card cu ușă",
     "power_toggle": "Un singur buton pornit / oprit",
-    "show_power_buttons": "Afișează butoanele pornit / oprit"
+    "show_power_buttons": "Afișează butoanele pornit / oprit",
+    "show_door_alert": "Afișează avertizarea roșie „Ușă deschisă”"
   },
   "light": {
     "white_warm": "Alb cald",
@@ -3826,8 +3827,11 @@
     "model_sliding_door": "Ușă glisantă",
     "model_front_door": "Ușă de intrare",
     "model_service_door": "Ușă de serviciu",
+    "model_interior_door": "Ușă de interior",
+    "model_wooden_door": "Ușă din lemn",
     "model_window": "Fereastră",
     "model_double_window": "Fereastră cu două canaturi",
+    "model_wooden_double_window": "Fereastră din lemn cu două canaturi",
     "model_roof_window": "Fereastră de mansardă",
     "closed": "Închis",
     "open": "Deschis",

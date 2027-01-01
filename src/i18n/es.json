@@ -2179,7 +2179,8 @@
     "window_model": "Modelo de ventana o puerta",
     "same_height": "Misma altura de dibujo que una tarjeta con puerta",
     "power_toggle": "Un solo botón de encendido / apagado",
-    "show_power_buttons": "Mostrar los botones de encendido / apagado"
+    "show_power_buttons": "Mostrar los botones de encendido / apagado",
+    "show_door_alert": "Mostrar el aviso rojo «Puerta abierta»"
   },
   "light": {
     "ceiling_globe": "Plafón globo",
@@ -2864,8 +2865,11 @@
     "model_sliding_door": "Puerta corredera",
     "model_front_door": "Puerta principal",
     "model_service_door": "Puerta de servicio",
+    "model_interior_door": "Puerta interior",
+    "model_wooden_door": "Puerta de madera",
     "model_window": "Ventana",
     "model_double_window": "Ventana de dos hojas",
+    "model_wooden_double_window": "Ventana de madera de dos hojas",
     "model_roof_window": "Ventana de tejado",
     "closed": "Cerrada",
     "open": "Abierta",

@@ -2179,7 +2179,8 @@
     "window_model": "Model okna lub drzwi",
     "same_height": "Ta sama wysokość rysunku co na karcie z drzwiami",
     "power_toggle": "Jeden przycisk wł. / wył.",
-    "show_power_buttons": "Pokaż przyciski wł. / wył."
+    "show_power_buttons": "Pokaż przyciski wł. / wył.",
+    "show_door_alert": "Pokaż czerwone ostrzeżenie „Drzwi otwarte”"
   },
   "light": {
     "white_warm": "Biały ciepły",
@@ -3803,8 +3804,11 @@
     "model_sliding_door": "Drzwi przesuwne",
     "model_front_door": "Drzwi wejściowe",
     "model_service_door": "Drzwi techniczne",
+    "model_interior_door": "Drzwi wewnętrzne",
+    "model_wooden_door": "Drzwi drewniane",
     "model_window": "Okno",
     "model_double_window": "Okno dwuskrzydłowe",
+    "model_wooden_double_window": "Okno drewniane dwuskrzydłowe",
     "model_roof_window": "Okno dachowe",
     "closed": "Zamknięte",
     "open": "Otwarte",

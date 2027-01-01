@@ -2179,7 +2179,8 @@
     "window_model": "Modelo de janela ou porta",
     "same_height": "Mesma altura do desenho que um cartão com porta",
     "power_toggle": "Um único botão ligar / desligar",
-    "show_power_buttons": "Mostrar os botões ligar / desligar"
+    "show_power_buttons": "Mostrar os botões ligar / desligar",
+    "show_door_alert": "Mostrar o aviso vermelho “Porta aberta”"
   },
   "light": {
     "ceiling_globe": "Plafon globo",
@@ -2836,8 +2837,11 @@
     "model_sliding_door": "Porta de correr",
     "model_front_door": "Porta de entrada",
     "model_service_door": "Porta de serviço",
+    "model_interior_door": "Porta interna",
+    "model_wooden_door": "Porta de madeira",
     "model_window": "Janela",
     "model_double_window": "Janela de duas folhas",
+    "model_wooden_double_window": "Janela de madeira de duas folhas",
     "model_roof_window": "Janela de telhado",
     "closed": "Fechada",
     "open": "Aberta",
