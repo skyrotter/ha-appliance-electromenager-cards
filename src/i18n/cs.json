@@ -4160,6 +4160,7 @@
     "view": "Pohled",
     "v_front": "Zepředu",
     "v_side": "Z boku",
+    "v_top": "Pohled shora",
     "air_entity": "Libovolná entita rádia: karta najde ostatní",
     "more": "Další entity, pokud má karta použít jiné"
   },

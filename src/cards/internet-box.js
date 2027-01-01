@@ -440,7 +440,114 @@
         <path d="M0 90.4L4 88H113L117 90.4Z" fill="url(#ib-ufac)"/><g transform="translate(0 90)">${window.applianceFront('ib-ufd', { size: [117, 26.5, 32.5], r: 30, inset: 10, dip: .02, col: ['#4a4c4c', ['#1b1c1c', '#333434'], ['#4c4f4e', '#6e7170']], foot: ['#303131', '#1c1d1d'], rim: ['#9a9d9c', .5], shade: [.02, .12] })}</g>
         ${scr}${ufSign(58.5, 114, 10, 2.9, '#191a1a', 'AirWire')}` }; })(),
   };
+  // Exact observed OEM FRITZ!Box front profiles. Old shared fritzbox artwork remains unchanged.
+  const FRITZ_MODELS = Object.freeze({
+    fritzbox_7590_ax:{fritz:true,label:'FRITZ!Box 7590 AX',code:'7590 AX',article:'20002998',w:254,h:63,d:191,finish:'white_red',profile:'desk7590',views:['front','top']},
+    fritzbox_7530_ax:{fritz:true,label:'FRITZ!Box 7530 AX',code:'7530 AX',article:'20002930',w:200,h:45,d:152,finish:'white_red',profile:'desk7530',views:['front','top']},
+    fritzbox_6690_cable:{fritz:true,label:'FRITZ!Box 6690 Cable',code:'6690 Cable',article:'20002965',w:85,h:209,d:273,finish:'white_red',profile:'cable6690',views:['front','side']},
+    fritzbox_5690_pro:{fritz:true,label:'FRITZ!Box 5690 Pro',code:'5690 Pro',article:'20003043',w:268,h:170,d:75,finish:'white_red',profile:'wide5690',views:['front']},
+    fritzbox_4060:{fritz:true,label:'FRITZ!Box 4060',code:'4060',article:'20002952',w:81,h:210,d:170,finish:'white_red_button',profile:'tower4060',views:['front','side']},
+  });
+  const FRITZ_ALIAS=Object.fromEntries(Object.entries(FRITZ_MODELS).flatMap(([key,m])=>[[m.article,key],[m.code.toLowerCase().replace(/[^a-z0-9]/g,''),key],[('fritzbox'+m.code).toLowerCase().replace(/[^a-z0-9]/g,''),key]]));
+  const fritzView=(m,c)=>{const v=String(c?.view||'').trim().toLowerCase();return m.views.includes(v)?v:'front';};
+  const fritzNumber=s=>{
+    if(!/^sensor\.[a-z0-9_]+$/.test(s?.entity_id||''))return NaN;
+    const raw=String(s.state??'').trim().replace(',','.');
+    return /^-?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw)&&Number.isFinite(Number(raw))?Number(raw):NaN;
+  };
+  const FRITZ_RATE_UNITS=Object.freeze({'bit/s':1e-6,'kbit/s':1e-3,'Mbit/s':1,'Gbit/s':1e3,'Tbit/s':1e6,'B/s':8e-6,'kB/s':.008,'MB/s':8,'GB/s':8e3,'KiB/s':.008192,'MiB/s':8.388608,'GiB/s':8589.934592,'Kibit/s':.001024,'Mibit/s':1.048576,'Gibit/s':1073.741824});
+  const fritzRate=(s,registry,direction)=>{
+    const n=fritzNumber(s),unit=s?.attributes?.unit_of_measurement,key=registry?.translation_key;
+    // Native regional names differ; its translation keys distinguish measured traffic from link capacity.
+    if(registry?.platform==='fritz'&&key&&key!==(direction==='rx'?'kb_s_received':'kb_s_sent'))return null;
+    if(!key&&/(?:^|[_.])(?:max(?:imum)?|link)(?:_|$)/i.test(s?.entity_id||''))return null;
+    return Number.isFinite(n)&&n>=0&&s.attributes?.device_class==='data_rate'&&typeof unit==='string'&&Object.hasOwn(FRITZ_RATE_UNITS,unit)?{raw:n,mb:n*FRITZ_RATE_UNITS[unit]}:null;
+  };
+  const fritzLink=s=>/^binary_sensor\.[a-z0-9_]+$/.test(s?.entity_id||'')&&s.attributes?.device_class==='connectivity'&&['on','off'].includes(s.state)?s.state==='on'?'online':'offline':'unavailable';
+  const fritzWifiSwitch=s=>/^switch\.[a-z0-9_]+$/.test(s?.entity_id||'')&&['on','off'].includes(s.state)?s.state:null;
+  const fritzWifi=(master,bands)=>{
+    const main=fritzWifiSwitch(master);
+    return main|| (bands.some(s=>fritzWifiSwitch(s)==='on')?'on':null);
+  };
+  const fritzClients=s=>{
+    const n=fritzNumber(s),u=String(s?.attributes?.unit_of_measurement||'');
+    return Number.isInteger(n)&&n>=0&&['','devices','clients'].includes(u.toLowerCase())?n:NaN;
+  };
+  const fritzArt=(label,m,c)=>{
+    const view=fritzView(m,c),desk=m.profile.startsWith('desk'),side=view==='side',top=view==='top';
+    const fw=top?m.w:side?m.d:m.w,fh=top?m.d:m.h;
+    const w=Math.min(214,118*fw/fh),h=w*fh/fw,x=150-w/2,y=73-h/2,R=v=>Math.round(v*100)/100;
+    const box=(a,b,ww,hh,rad,col,stroke='none')=>'<rect x="'+R(a)+'" y="'+R(b)+'" width="'+R(ww)+'" height="'+R(hh)+'" rx="'+rad+'" fill="'+col+'" stroke="'+stroke+'" stroke-width=".65"/>';
+    const text=(a,b,t,sz=4.2,fill='#6f767a',anchor='middle')=>'<text x="'+R(a)+'" y="'+R(b)+'" font-family="system-ui,sans-serif" font-size="'+sz+'" fill="'+fill+'" text-anchor="'+anchor+'">'+t+'</text>';
+    const brand=(a,b,sz=7,anchor='middle')=>text(a,b,'FRITZ!Box',sz,'#626a70',anchor);
+    const body='url(#fritz-white)',red='url(#fritz-red)',edge='#c5cbd0',foot='#596268',unlit='#b3b9ad';
+    let art='';
+    if(desk&&top){
+      art+=box(x,y,w,h,7,body,edge)+box(x+w*.17,y+h*.045,w*.68,h*.15,2,red,'#a12525');
+      for(let i=0;i<5;i++)art+=box(x+w*.19,y+h*(.055+.026*i),w*.64,.8,.3,'#8c171c');
+      art+=m.profile==='desk7530'?'<g transform="rotate(-90 '+R(x+w*.18)+' '+R(y+h*.63)+')">'+brand(x+w*.18,y+h*.63,8)+'</g>':brand(x+w*.18,y+h*.63,8);
+      const labels=['Power/DSL','WLAN','Fon/DECT','Connect/WPS','Info'];
+      for(let i=0;i<5;i++){
+        const bx=x+w*(.48+.09*i),by=y+h*.65;
+        art+=box(bx,by,w*.018,h*.14,.8,'#d8dddf','#aeb6b9')+box(bx,by,w*.018,h*.045,.4,unlit);
+        art+=text(bx+w*.009,by-3,labels[i],3.5);
+      }
+    }else if(desk){
+      // User-facing orthographic elevation; the sloping top is not a perspective rendering.
+      art+=box(x,y+h*.11,w,h*.79,5,body,edge)+box(x+w*.02,y+h*.90,w*.96,h*.10,2,foot);
+      art+=box(x+w*.17,y+h*.02,w*.68,h*.11,1.2,red,'#a12525');
+      art+='<path d="M'+R(x+w*.018)+' '+R(y+h*.74)+'H'+R(x+w*.982)+'" stroke="#b8c0c4" stroke-width=".7"/>';
+      for(let i=0;i<28;i++)art+=box(x+w*(.05+i*.032),y+h*.91,w*.013,h*.07,.6,'#30363a');
+      // Printed branding and LED labels belong to the top view, not this front lip.
+    }else if(m.profile==='cable6690'){
+      art+=box(x,y,w,h,4,body,edge);
+      if(side){
+        for(let row=0;row<18;row++)for(let col=0;col<26;col++){
+          if(row>=15&&col>=2&&col<=20)continue;
+          const shallow=row>=7&&row<=10;
+          art+='<circle cx="'+R(x+w*(.05+.9*col/25))+'" cy="'+R(y+h*(.04+.88*row/17))+'" r="'+(shallow?.65:1)+'" fill="'+(shallow?'#dadddf':'#737b80')+'"/>';
+        }
+        art+=box(x+w*.05,y+h*.79,w*.74,h*.19,3,body,edge)+brand(x+w*.69,y+h*.86,7)+text(x+w*.69,y+h*.92,'CABLE',5.7);
+      }else{
+        art+=box(x+w*.14,y+h*.025,w*.72,h*.91,2,red,'#a52a2c');
+        for(const [i,t] of ['Info','Connect','Fon','WLAN','Power/Cable'].entries()){
+          const ly=y+h*(.10+.11*i);art+=box(x+w*.33,ly,w*.34,1.7,.5,unlit)+text(x+w*.5,ly+5,t,3.7,'#fff');
+        }
+        art+=box(x+w*.29,y+h*.75,w*.42,7,1,'#dedede','#b8b8b8')+text(x+w*.5,y+h*.75+5,'Connect',3.7,'#444');
+        art+=box(x+w*.29,y+h*.84,w*.42,7,1,'#dedede','#b8b8b8')+text(x+w*.5,y+h*.84+5,'WLAN',3.7,'#444');
+      }
+      art+=box(x+w*.10,y+h,w*.80,2,.7,foot);
+    }else if(m.profile==='wide5690'){
+      art+=box(x,y,w,h,4,body,edge)+box(x+w*.55,y,w*.35,h*.075,1.2,red,'#a52a2c');
+      art+=text(x+w*.64,y+h*.049,'WLAN',3.8,'#fff')+text(x+w*.79,y+h*.049,'Connect',3.8,'#fff')+box(x+w*.84,y+h*.028,w*.035,1.8,.5,unlit);
+      art+=brand(x+w*.07,y+h*.16,8,'start');
+      for(const [i,t] of ['Info','Fon','WLAN','Power/Internet'].entries()){
+        const ly=y+h*(.18+.125*i);art+=box(x+w*.82,ly,w*.057,1.8,.5,unlit)+text(x+w*.80,ly+1.5,t,3.8,'#737b80','end');
+      }
+      art+=box(x+w*.035,y+h*.83,w*.90,h*.17,4,body,edge)+box(x+w*.06,y+h,w*.85,2,.6,foot);
+    }else{
+      // 4060: its narrow indicator face, or broad vented side with original stand.
+      art+=box(x,y,w,h,4,body,edge);
+      if(side){
+        for(let i=0;i<20;i++)art+=box(x+w*(.12+.036*i),y+h*.025,w*.012,h*.04,.6,'#aeb6ba');
+        for(let i=0;i<21;i++)art+=box(x+w*(.12+.035*i),y+h*.91,w*.013,h*.045,.6,'#899298');
+        art+=box(x+w*.025,y+h*.97,w*.94,h*.04,2,body,edge);
+      }else{
+        art+=brand(x+w*.5,y+h*.085,7);
+        for(const [i,t] of ['Info','Fon','WLAN','Power/Internet'].entries()){
+          const ly=y+h*(.46+.09*i);art+=box(x+w*.34,ly,w*.32,1.5,.5,unlit)+text(x+w*.5,ly+4.9,t,3.7);
+        }
+        art+=box(x+w*.25,y+h*.84,w*.5,h*.105,2,'#b9232b','#9e1720')+box(x+w*.30,y+h*.855,w*.40,h*.075,1,'#f2f3f2')+text(x+w*.5,y+h*.90,'Connect',4.1);
+      }
+      art+=box(x-w*.02,y+h,w*1.04,3,1.4,body,edge);
+    }
+    // Application-side indicators, strictly separate from the physical fascia.
+    return '<svg viewBox="0 0 300 180" role="img" aria-label="'+esc(label)+'" data-view="'+view+'" data-model="'+m.article+'" data-finish="'+m.finish+'" class="fritz-art"><defs><linearGradient id="fritz-white" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fafbfc"/><stop offset=".75" stop-color="#eef1f3"/><stop offset="1" stop-color="#cfd5d8"/></linearGradient><linearGradient id="fritz-red" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d64342"/><stop offset="1" stop-color="#a91e24"/></linearGradient></defs>'+art+
+      '<g class="fritz-cue" aria-hidden="true"><circle class="fritz-link" cx="75" cy="151" r="3.5"/><path class="fritz-wifi" d="M103 150q8-7 16 0M106 153q5-4 10 0M111 156h.5" fill="none" stroke-width="1.6" stroke-linecap="round"/><path class="fritz-wifi-off" d="M102 156l18-10" stroke-width="1.5"/><rect class="fritz-track" x="133" y="149" width="34" height="4" rx="2"/><rect class="fritz-rx-packet" x="133" y="149.5" width="7" height="3" rx="1.5"/><rect class="fritz-track" x="178" y="149" width="34" height="4" rx="2"/><rect class="fritz-tx-packet" x="205" y="149.5" width="7" height="3" rx="1.5"/>'+text(150,145,'RX',4.8,'var(--secondary-text-color)')+text(195,145,'TX',4.8,'var(--secondary-text-color)')+'</g>'+text(150,170,'FRITZ!Box '+m.code,8,'var(--secondary-text-color)')+'</svg>';
+  };
+
   const MODELS = {
+    ...FRITZ_MODELS,
     freebox_pop: {
       label: 'Freebox Pop', pw: 601, ph: 335, box: [70, 56, 160, 89], wave: [150, 52],
       img: 'data:image/webp;base64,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',
@@ -639,7 +746,7 @@
   const ufName = (n) => n.toLowerCase().replace(/\+/g, 'plus').replace(/[^a-z0-9]/g, '').replace(/^(unifi|uap)/, '');
   for (const k in MODELS) if (/^unifi_(.*_black|u7_industrial|airwire)$/.test(k)) MODELS[k].ink = true; // black cases: offline they get a thin pale edge
   const UNIFI_KEYS = Object.fromEntries(Object.keys(MODELS).filter((k) => MODELS[k].uf).flatMap((k) => [[ufName(MODELS[k].label), k], [ufName(k), k]]));
-  Object.assign(ALIAS, AIR.ALIAS, Object.fromEntries('erx x,erxsfp x_sfp,er4 4,er6p 6p,er10x 10x,er12 12,er12p 12p,erlite3 lite,erpoe5 poe,er8 8,er8xg infinity,edgerouter8xg infinity'.split(',').map((a) => a.split(' ')).map(([a, k]) => [a, 'edgerouter_' + k])));
+  Object.assign(ALIAS, FRITZ_ALIAS, AIR.ALIAS, Object.fromEntries('erx x,erxsfp x_sfp,er4 4,er6p 6p,er10x 10x,er12 12,er12p 12p,erlite3 lite,erpoe5 poe,er8 8,er8xg infinity,edgerouter8xg infinity'.split(',').map((a) => a.split(' ')).map(([a, k]) => [a, 'edgerouter_' + k])));
   const modelKey = (m) => { const k = String(m || '').toLowerCase(); if (MODELS[k]) return k; const n = k.replace(/[^a-z0-9]/g, ''); return ALIAS[n] || UNIFI_KEYS[ufName(k)] || ALIAS[ufName(k)] || 'freebox_pop'; };
   // the drawing: an airMAX radio with a side view shows it with view: side
   const pick = (c) => { const m = MODELS[modelKey(c.model)]; return m.side && /^side$/i.test(String(c.view || '').trim()) ? m.side : m; };
@@ -651,6 +758,20 @@
 
   const UF = window.applianceUnifi; // states of the UniFi devices (card-helpers.js)
   const CSS = `
+/* Exact FRITZ fronts use external data cues, never physical LED animation. */
+.fritz-art{width:100%;max-width:calc(100% * min(1,var(--illus-scale,1)))}
+.fritz-art .fritz-link{fill:#7b878c}.fritz-exact.online .fritz-link{fill:var(--ib-ok)}.fritz-exact.offline .fritz-link{fill:var(--ib-alert)}
+.fritz-art .fritz-wifi{stroke:#859098;opacity:.5}.fritz-art .fritz-wifi-off{opacity:0;stroke:var(--ib-alert)}
+.fritz-exact.fritz-wifi-on .fritz-wifi{stroke:var(--wifi);opacity:1}.fritz-exact.fritz-wifi-off-state .fritz-wifi-off{opacity:1}
+.fritz-track{fill:#6c7b85;opacity:.28}.fritz-rx-packet,.fritz-tx-packet{opacity:0}
+.fritz-exact.fritz-rx .fritz-rx-packet{opacity:.9;fill:var(--dn);animation:fritz-rx-cue var(--spd) linear infinite}
+.fritz-exact.fritz-tx .fritz-tx-packet{opacity:.9;fill:var(--up);animation:fritz-tx-cue var(--spd) linear infinite}
+@keyframes fritz-rx-cue{to{transform:translateX(27px)}}@keyframes fritz-tx-cue{to{transform:translateX(-27px)}}
+.fritz-exact.noanim .fritz-rx-packet,.fritz-exact.noanim .fritz-tx-packet{animation:none!important}
+@media(prefers-reduced-motion:reduce){.fritz-exact .fritz-rx-packet,.fritz-exact .fritz-tx-packet{animation:none!important}}
+ha-card.compact.fritz-exact>svg{flex:1 1 0;min-height:0;height:0;width:100%;max-width:100%;margin:0 auto}
+ha-card.compact.fritz-exact>.tiles{flex:0 1 auto;min-height:0;max-height:65px;overflow:auto;scrollbar-width:thin}
+
 :host{display:block;height:100%}ha-card{height:100%;box-sizing:border-box;display:block;padding:10px 12px 12px;overflow:hidden;
   --ib-ok:var(--appliance-ok-color,#43a047);--ib-alert:var(--appliance-alert-color,#db4437);--dn:#2f9bff;--up:#ff9f1a;--wifi:#4db2ff;--act:0;--spd:2s}
 .head{display:flex;flex-wrap:wrap;align-items:center;align-content:flex-start;justify-content:space-between;gap:4px 8px;min-height:var(--ac-head-min,0)}
@@ -944,6 +1065,7 @@ ${AIR.css}${UFR.dead}.dead .ufd *,.dead .desk .port .led{opacity:0!important;ani
   };
 
   const SVG = (label, m, drawing, c) => {
+    if(m.fritz)return fritzArt(label,m,c);
     if (m.link) return LINK(label);
     if (m.air) return AIR.SVG(label, m, c, esc, UF.chip(Math.min(m.box[0] + m.box[2] - 4, 236), m.box[1] + 10, Math.max(m.box[0] + 4, 64), m.box[1] + 10));
     if (m.umr) return UMR(label, m.umr === 'max');
@@ -1025,6 +1147,13 @@ ${AIR.css}${UFR.dead}.dead .ufd *,.dead .desk .port .led{opacity:0!important;ani
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       this._c = { show_status: true, show_controls: true, show_download: true, show_upload: true, show_devices: true, show_wifi: true, ...c };
+      if(MODELS[modelKey(this._c.model)].fritz){
+        // Exact new models are read-only; keep existing legacy controls unchanged.
+        this._c.show_controls=false;
+        for(const k of ['entity_reboot','entity_led','extra_controls','tap_action','hold_action','double_tap_action'])delete this._c[k];
+        // Never animate a discovered rate that might be rated link capacity. Explicit mapped throughput only.
+        if(this._dvIn)for(const k of ['entity_download','entity_upload','entity_devices'])if(!this._dvIn[k])delete this._c[k];
+      }
       // rack gateways with a prefix: the entities of their ports are followed too
       this._watch = c.prefix ? { ...this._c, _ports: this._keys(MODELS[modelKey(this._c.model)]).map((n) => this._port(n)) } : this._c;
       this._own = this._c; this._reg = null; this._tap = ''; this._find(this._hass);
@@ -1071,7 +1200,7 @@ ${AIR.css}${UFR.dead}.dead .ufd *,.dead .desk .port .led{opacity:0!important;ani
     _l(k) { const L = this._c && this._c.labels; return L && L[k] != null && L[k] !== '' ? String(L[k]) : this._t(k); }
     _lang() { return window.applianceLang(T, this._c, this._hass); }
     _st(id) { return id && this._hass && this._hass.states[id]; }
-    _num(id) { const s = this._st(id); if (!s) return NaN; const v = parseFloat(String(s.state).replace(',', '.')); return isFinite(v) ? v : NaN; }
+    _num(id) { const s = this._st(id); if (!s) return NaN; if(MODELS[modelKey(this._c?.model)].fritz)return fritzNumber(s); const v = parseFloat(String(s.state).replace(',', '.')); return isFinite(v) ? v : NaN; }
     _fmt(v, d = 0) { return isNaN(v) ? '--' : v.toLocaleString(window.applianceLocale(this._c, this._hass), { maximumFractionDigits: d, minimumFractionDigits: 0 }); }
     _more(id) { if (window.applianceMore) window.applianceMore(this, id); }
     _unit(id) { return (this._st(id)?.attributes || {}).unit_of_measurement || ''; }
@@ -1126,6 +1255,7 @@ ${m.uf ? '        <div class="udr hide" id="ibports"></div><div class="udp hide"
 
     _state(id = this._c.entity) {
       const c = this._c, s = this._st(id);
+      if(MODELS[modelKey(c.model)].fritz)return fritzLink(s);
       if (id) {
         if (!s) return 'unavailable';
         const raw = String(s.state).trim();
@@ -1165,7 +1295,7 @@ ${m.uf ? '        <div class="udr hide" id="ibports"></div><div class="udp hide"
     }
 
     _cmd(k) {
-      const c = this._c, hass = this._hass; if (!hass) return;
+      const c = this._c, hass = this._hass; if (!hass) return; if(MODELS[modelKey(c.model)].fritz)return;
       // Wi-Fi (ou une bande) : couper demande confirmation (désactivable avec confirm_actions: false), rallumer se fait d'un appui
       const wid = k === 'wifi' ? c.entity_wifi : BANDS.some((b) => b[0] === k) ? c['entity_' + k] : '';
       if (wid) {
@@ -1350,14 +1480,17 @@ ${m.uf ? '        <div class="udr hide" id="ibports"></div><div class="udp hide"
       const key = !m.uf ? '' : m.link ? this._link() : m.air ? this._airkey() : this._uf(), st = m.uf ? UF.base(key) : this._state();
       this._clock();
       const wifiS = this._st(c.entity_wifi), bandS = BANDS.map((b) => this._st(c['entity_' + b[0]])).filter(Boolean);
-      const wifiOn = wifiS ? String(wifiS.state).toLowerCase() === 'on' : m.wired ? bandS.some((s) => String(s.state).toLowerCase() === 'on') : !bandS.length || bandS.some((s) => String(s.state).toLowerCase() === 'on');
-      card.className = `${st}${wifiOn ? ' wifion' : ''}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}${m.uf ? ' uf' : ''}`;
+      const fw=m.fritz?fritzWifi(wifiS,bandS):null;
+      const wifiOn = m.fritz?fw==='on':wifiS ? String(wifiS.state).toLowerCase() === 'on' : m.wired ? bandS.some((s) => String(s.state).toLowerCase() === 'on') : !bandS.length || bandS.some((s) => String(s.state).toLowerCase() === 'on');
+      card.className = `${st}${m.fritz?' fritz-exact'+(fw==='on'?' fritz-wifi-on':fw==='off'?' fritz-wifi-off-state':''):''}${wifiOn ? ' wifion' : ''}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}${m.uf ? ' uf' : ''}`;
       const ledS = m.uf && this._st(c.entity_led), [fwNew, fwText] = m.uf ? UF.firmware(this._st(c.entity_firmware)) : [];
       if (m.uf) { card.classList.toggle('nodev', this._num(c.entity_devices) === 0); UF.show(card, key, !m.link); UF.led(m.link ? r.getElementById('ibnear') : card, ledS); card.classList.toggle('fwnew', fwNew); if (!m.rack && !m.link) this._off(card, key, m); }
 
       // activité : débit cumulé / débit de référence (max_speed, 1000 Mb/s par défaut) → vitesse et visibilité des paquets
-      const dn = this._num(c.entity_download), up = this._num(c.entity_upload);
-      const mbDn = isNaN(dn) ? 0 : toMbps(dn, this._unit(c.entity_download)), mbUp = isNaN(up) ? 0 : toMbps(up, this._unit(c.entity_upload));
+      const frx=m.fritz?fritzRate(this._st(c.entity_download),this._hass?.entities?.[c.entity_download],'rx'):null,ftx=m.fritz?fritzRate(this._st(c.entity_upload),this._hass?.entities?.[c.entity_upload],'tx'):null;
+      const dn = m.fritz?frx?.raw??NaN:this._num(c.entity_download), up = m.fritz?ftx?.raw??NaN:this._num(c.entity_upload);
+      const mbDn = m.fritz?frx?.mb??0:isNaN(dn) ? 0 : toMbps(dn, this._unit(c.entity_download)), mbUp = m.fritz?ftx?.mb??0:isNaN(up) ? 0 : toMbps(up, this._unit(c.entity_upload));
+      if(m.fritz){card.classList.toggle('fritz-rx',st==='online'&&mbDn>0);card.classList.toggle('fritz-tx',st==='online'&&mbUp>0);const art=r.querySelector('.fritz-art');art.dataset.reportedLink=st;art.dataset.reportedWifi=fw||'unknown';}
       const ref = Number(c.max_speed) > 0 ? Number(c.max_speed) : (m.air && Math.max(...['entity_capacity_down', 'entity_capacity_up'].map((k) => toMbps(this._num(c[k]) || 0, this._unit(c[k]))))) || 1000; // a radio: what its link can carry
       const act = Math.max(0, Math.min(1, Math.sqrt((mbDn + mbUp) / ref)));
       card.style.setProperty('--act', act.toFixed(3));
@@ -1389,13 +1522,13 @@ ${m.uf ? '        <div class="udr hide" id="ibports"></div><div class="udp hide"
         ctr.innerHTML = btns.map(([k, icon, lbl, on, , txt]) => `<button class="${on ? 'on' : ''}${txt ? ' band' : ''}" data-k="${k}" title="${esc(this._l(lbl))}" aria-label="${esc(this._l(lbl))}"${st === 'unavailable' ? ' disabled' : ''}><ha-icon icon="${icon}"></ha-icon>${txt ? `<span>${txt}</span>` : ''}</button>`).join('');
       }
 
-      const dv = this._num(c.entity_devices), pg = this._num(c.entity_ping), cp = this._num(c.entity_cpu), mm = this._num(c.entity_memory);
+      const dv = m.fritz?fritzClients(this._st(c.entity_devices)):this._num(c.entity_devices), pg = this._num(c.entity_ping), cp = this._num(c.entity_cpu), mm = this._num(c.entity_memory);
       const ct = this._num(c.entity_cpu_temp), rx = this._num(c.entity_data_received), tx = this._num(c.entity_data_sent);
       const V = {
         download: [!!this._st(c.entity_download) && c.show_download !== false, this._fmt(dn, dn < 10 ? 1 : 0), this._unit(c.entity_download) || 'Mb/s'],
         upload: [!!this._st(c.entity_upload) && c.show_upload !== false, this._fmt(up, up < 10 ? 1 : 0), this._unit(c.entity_upload) || 'Mb/s'],
         devices: [!!this._st(c.entity_devices) && c.show_devices !== false, this._fmt(dv, 0), ''],
-        wifi: [!!wifiS && c.show_wifi !== false, this._t(wifiOn ? 'on' : 'off'), ''],
+        wifi: [(m.fritz?!!fw||!!wifiS:!!wifiS) && c.show_wifi !== false, m.fritz&&!fw?'--':this._t(wifiOn ? 'on' : 'off'), ''],
         ping: [!!this._st(c.entity_ping) && c.show_ping !== false, this._fmt(pg, pg < 10 ? 1 : 0), this._unit(c.entity_ping) || 'ms'],
         wan_ip: [!!this._st(c.entity_wan_ip) && c.show_wan_ip !== false, /^(unavailable|unknown)$/i.test(String(this._st(c.entity_wan_ip)?.state)) ? '--' : String(this._st(c.entity_wan_ip)?.state ?? '--'), ''],
         uptime: [!!this._st(c.entity_uptime) && c.show_uptime !== false, window.applianceUptime(this._st(c.entity_uptime), window.applianceLocale(this._c, this._hass)), ''],
@@ -1442,10 +1575,21 @@ ${m.uf ? '        <div class="udr hide" id="ibports"></div><div class="udp hide"
       const bool = (name, def = true) => ({ name, selector: { boolean: {} }, default: def });
       this._form.hass = this._hass;
       this._form.data = this._c;
-      const { uf, cell, rack, air, side } = MODELS[modelKey(this._c.model)] || {};
+      const { uf, cell, rack, air, side, fritz, views } = MODELS[modelKey(this._c.model)] || {};
       const model = { name: 'model', selector: { select: { mode: 'dropdown', options: Object.entries(MODELS).map(([value, m]) => ({ value, label: m.label })) } } };
       // airMAX radio: one entity is enough, the others are there to replace what the card finds
-      if (air) this._form.schema = [
+      if(fritz)this._form.schema=[
+        {name:'device',selector:{device:{multiple:true}}},{name:'name',selector:{text:{}}},model,
+        ...(views.length>1?[{name:'view',selector:{select:{mode:'dropdown',options:views.map(value=>({value,label:this._own('v_'+value,'')||value}))}}}]:[]),
+        {name:'entity',selector:{entity:{domain:'binary_sensor',device_class:'connectivity'}}},
+        ...['entity_download','entity_upload'].map(name=>({name,selector:{entity:{domain:'sensor',device_class:'data_rate'}}})),
+        ent('entity_devices','sensor'),ent('entity_wifi','switch'),...BANDS.map(([k])=>ent('entity_'+k,'switch')),
+        ...['entity_ping','entity_wan_ip','entity_uptime','entity_cpu','entity_memory','entity_cpu_temp','entity_data_received','entity_data_sent'].map(k=>ent(k,'sensor')),
+        {name:'labels',selector:{object:{}}},{name:'illustration_size',selector:{number:{min:30,max:300,step:5,mode:'slider',unit_of_measurement:'%'}}},
+        {name:'transparent',selector:{boolean:{}}},...window.applianceTileFields(this._hass),{name:'extra_tiles',selector:{object:{}}},window.applianceLanguageField(T),
+        {type:'grid',name:'',schema:[bool('show_status'),bool('compact',false),bool('show_download'),bool('show_upload'),bool('show_devices'),bool('show_wifi'),bool('animations')]},
+      ];
+      else if (air) this._form.schema = [
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } }, model, ...(side ? [{ name: 'view', selector: { select: { mode: 'dropdown', options: ['front', 'side'].map((value) => ({ value, label: this._own('v_' + value, '') })) } } }] : []), ent('entity'),
         { type: 'expandable', name: '', title: this._own('more', ''), flatten: true, schema: [ent('entity_link'), ent('entity_signal', 'sensor'), ...Object.keys(AIR.KEYS).map((k) => ent('entity_' + k, AIR.TAGS[k] ? 'binary_sensor' : 'sensor')), ent('entity_firmware', 'update'), ent('entity_reboot', 'button'), { name: 'max_speed', selector: { number: { min: 10, max: 10000, step: 10, mode: 'box', unit_of_measurement: 'Mb/s' } } }] },

@@ -3470,6 +3470,7 @@
     "view": "Vy",
     "v_front": "Framifrån",
     "v_side": "Från sidan",
+    "v_top": "Ovanifrån",
     "air_entity": "Valfri entitet från radion: kortet hittar de andra",
     "more": "Andra entiteter, om kortet ska använda andra"
   },

@@ -3470,6 +3470,7 @@
     "view": "Vue",
     "v_front": "Face",
     "v_side": "Côté",
+    "v_top": "Dessus",
     "air_entity": "N'importe quelle entité de la radio : la carte trouve les autres",
     "more": "Autres entités, si la carte doit en utiliser de différentes"
   },

@@ -4353,6 +4353,7 @@
     "view": "Aanzicht",
     "v_front": "Voorkant",
     "v_side": "Zijkant",
+    "v_top": "Bovenaanzicht",
     "air_entity": "Een willekeurige entiteit van de radio: de kaart vindt de andere",
     "more": "Andere entiteiten, als de kaart andere moet gebruiken"
   },

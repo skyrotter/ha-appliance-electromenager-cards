@@ -3329,6 +3329,7 @@
     "view": "Ansicht",
     "v_front": "Vorne",
     "v_side": "Seite",
+    "v_top": "Draufsicht",
     "air_entity": "Eine beliebige Entität des Funkgeräts: die Karte findet die übrigen",
     "more": "Weitere Entitäten, wenn die Karte andere verwenden soll"
   },

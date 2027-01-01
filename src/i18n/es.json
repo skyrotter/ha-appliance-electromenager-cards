@@ -3470,6 +3470,7 @@
     "view": "Vista",
     "v_front": "Frente",
     "v_side": "Lateral",
+    "v_top": "Vista superior",
     "air_entity": "Cualquier entidad de la radio: la tarjeta encuentra las demás",
     "more": "Otras entidades, si la tarjeta debe usar otras distintas"
   },

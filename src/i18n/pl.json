@@ -4160,6 +4160,7 @@
     "view": "Widok",
     "v_front": "Przód",
     "v_side": "Bok",
+    "v_top": "Widok z góry",
     "air_entity": "Dowolna encja radia: karta znajdzie pozostałe",
     "more": "Inne encje, jeśli karta ma używać innych"
   },

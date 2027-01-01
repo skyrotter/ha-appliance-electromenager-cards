@@ -3470,6 +3470,7 @@
     "view": "View",
     "v_front": "Front",
     "v_side": "Side",
+    "v_top": "Top",
     "air_entity": "Any entity of the radio: the card finds the others",
     "more": "Other entities, when the card should use different ones"
   },

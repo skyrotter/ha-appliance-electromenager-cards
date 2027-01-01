@@ -3131,6 +3131,7 @@
     "view": "Visning",
     "v_front": "Forfra",
     "v_side": "Fra siden",
+    "v_top": "Ovenfra",
     "air_entity": "En vilkårlig entitet fra radioen: kortet finder de andre",
     "more": "Andre entiteter, hvis kortet skal bruge andre"
   },
