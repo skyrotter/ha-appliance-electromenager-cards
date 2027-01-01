@@ -12,6 +12,9 @@
   const T = /*@i18n smoke_detector*/{};
 
   /*@part unifi-sense*/
+  /*@part fibaro-sensor*/
+  /*@part simplisafe-front*/
+  /*@part hue-detection*/
 
   // états reconnus : on / off des binary_sensor, et textes des capteurs (toutes langues des traductions)
   const ON_RE = /^(on|true|yes|1|detected|alarm|alarming|triggered|fire|smoke|emergency|active|gas|leak)$/i;
@@ -22,6 +25,15 @@
   const isOffline = (hass, id) => !!window.applianceIsOffline && window.applianceIsOffline(hass, id);
 
   const CSS = `
+ha-card.native-smoke.shelly-compact>svg{flex:0 0 auto;height:auto;min-height:80px;max-height:130px;width:100%;max-width:160px}
+.native-smoke .title{-webkit-line-clamp:unset;display:block;white-space:normal;overflow-wrap:anywhere}
+.native-smoke.noanim .fb-status,.native-smoke.noanim .hd-cue,.native-smoke.noanim .ss-cue{animation:none!important}
+.native-smoke.unknown .fb-status{stroke:#9ba5af;opacity:.7;stroke-dasharray:3 5;animation:none}
+ha-card.shelly-compact{display:flex;flex-direction:column;padding:6px;min-height:0}ha-card.shelly-compact>.head,ha-card.shelly-compact>.tiles,ha-card.shelly-compact>.alert,ha-card.shelly-compact>.chips,ha-card.shelly-compact>.ctl,ha-card.shelly-compact>.line,ha-card.shelly-compact>.wave-door-extra{flex:none}ha-card.shelly-compact>svg{flex:1 1 0;min-height:0;height:0;width:100%;max-width:100%;margin:2px auto 0}ha-card.shelly-compact>.tiles{gap:2px;margin-top:2px}ha-card.shelly-compact .tile{padding:2px 3px}ha-card.shelly-compact .tile .v{font-size:12px;line-height:14px;margin-top:0}
+
+.shelly-alarm-cue{opacity:0}.alarm .shelly-alarm-cue,.mild .shelly-alarm-cue,.fault .shelly-alarm-cue{opacity:1}.mild .shelly-alarm-cue{stroke:#e8a52b}.fault .shelly-alarm-cue{stroke:#a6a6a6}.alarm .shelly-alarm-cue{animation:shelly-alarm-pulse 1.2s ease-in-out infinite alternate}@keyframes shelly-alarm-pulse{to{opacity:.42}}
+.unknown .shelly-alarm-art,.unavailable .shelly-alarm-art{opacity:.5}.noanim .shelly-alarm-cue{animation:none!important}@media(prefers-reduced-motion:reduce){.shelly-alarm-cue{animation:none!important}}.shelly-compact{padding:6px}.shelly-compact .shelly-alarm-art{max-width:145px}
+
 :host{display:block}:host{height:100%} ha-card{height:100%;box-sizing:border-box}
 ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sd-ok:var(--appliance-ok-color,#43a047);--sd-alert:var(--appliance-alert-color,#db4437);
   --sd-warn:var(--appliance-warn-color,#ffa000);--sd-cold:var(--appliance-cold-color,#2b9af9);transition:box-shadow .5s}
@@ -164,11 +176,54 @@ svg{display:block;width:100%;max-width:calc(200px * var(--illus-scale,1));height
 .rk-smk,.rk-mol{opacity:0;transition:opacity .5s}.rk-smk{fill:#868f97}.alarm .rk-smk{opacity:.8}.withco .rk-mol{opacity:1}.alarm .rk-smk g{animation:rkrise 3.6s ease-in-out infinite alternate}.withco .rk-mol g{animation:rkrise 2.8s ease-in-out infinite alternate}.rkv .s1{animation-delay:-1.2s!important}.rkv .s2{animation-delay:-2.3s!important}@keyframes rkrise{to{transform:translate(5px,-12px)}}`;
   const SVG = (model, label) => `<svg viewBox="25 0 150 140" role="img" aria-label="${String(label).replace(/[&<>"]/g, '')}">${MODELS[model] || MODELS.cylinder}</svg>`;
 
+
+  const SHELLY_ALARMS={shelly_smoke_gen1:'Shelly Smoke (SHSM-01)',shelly_plus_smoke:'Shelly Plus Smoke',shelly_gas_cng:'Shelly GAS CNG',shelly_gas_lpg:'Shelly GAS LPG'};
+
+  const isFB=m=>['fibaro_fgsd_002','fibaro_fgcd_001'].includes(m),isSS=m=>SS.has(m,'smoke','co','combo'),isSense=m=>HD.has(m,'smoke');
+  const nativeSmoke=c=>Object.hasOwn(SHELLY_ALARMS,c?.model)||isFB(c?.model)||isSS(c?.model)||isSense(c?.model);
+  const nativeCO=m=>m==='fibaro_fgcd_001'||m==='simplisafe_ssco3';
+  const nativeOpts=()=>[...Object.entries(SHELLY_ALARMS).map(([value,label])=>({value,label})),...FB.options('fibaro_fgsd_002','fibaro_fgcd_001'),...SS.options('smoke','co','combo'),...HD.options('smoke')];
+  const selected=c=>Array.isArray(c.device)?c.device:c.device?[c.device]:[];
+  const smokeAllowed=c=>{
+    const o=[nativeCO(c.model)?'entity_co':'entity_smoke','entity_battery'];
+    if(isFB(c.model))o.push('entity_fault','entity_temperature');
+    if(Object.hasOwn(SHELLY_ALARMS,c.model))o.push('entity_fault',...(c.model.startsWith('shelly_gas_')?['entity_alarm_state','entity_operation','entity_level']:[]));
+    return o;
+  };
+  const smokeConfig=c=>{
+    if(!nativeSmoke(c))return c;
+    const allowed=smokeAllowed(c),out={...c,show_buttons:false,detector:c.model.startsWith('shelly_gas_')?'gas':'smoke'};
+    for(const k of Object.keys(out)){if(k==='extra_controls'||k==='extra_tiles'||k==='indicators'||k==='co_threshold'||/(?:^|_)tap_action$/.test(k)||/(?:^|_)hold_action$/.test(k)||(k.startsWith('entity_')&&!allowed.includes(k)))delete out[k];}
+    if(Object.hasOwn(SHELLY_ALARMS,c.model))out.view=out.view==='side'?'side':'front';return out;
+  };
+  const smokeRead=(self,id)=>{
+    if(typeof id!=='string')return null;
+    const c=self._c,ds=selected(c),reg=self._hass?.entities?.[id];
+    if(ds.length>1||reg&&ds.length===1&&reg.device_id!==ds[0])return null;
+    if(reg?.platform&&isSS(c.model)&&reg.platform!=='simplisafe')return null;
+    return self._hass?.states?.[id]||null;
+  };
+  const nativeBattery=(c,s)=>{
+    if(isFB(c.model))return FB.battery(s);if(isSS(c.model))return SS.battery(s);if(isSense(c.model))return HD.battery(s);return null;
+  };
+  const shellyAlarmArt=(model,view)=>{
+    const gas=model.startsWith('shelly_gas_'),original=model==='shelly_smoke_gen1',side=view==='side';
+    const face=original?`<circle cx="100" cy="70" r="63" fill="#e4e5e7" stroke="#bfc2c6"/><circle cx="100" cy="70" r="55" fill="#f5f6f7" stroke="#c9cbd0"/><circle cx="100" cy="70" r="52" fill="#efeff1"/>${[19,25,31,38,45,50].map((radius,i)=>Array.from({length:Math.round(radius*1.35)},(_,j)=>`<circle cx="${100+radius*Math.cos(j*2*Math.PI/Math.round(radius*1.35))}" cy="${70+radius*Math.sin(j*2*Math.PI/Math.round(radius*1.35))}" r="${.9+i*.13}" fill="#b3b6bb"/>`).join('')).join('')}<circle cx="100" cy="70" r="14.8" fill="#e1e3e5" stroke="#c8cbd0"/><path d="M52 34A61 61 0 0 1 143 29M151 104A61 61 0 0 1 59 115" stroke="#c0c3c7" stroke-width="3" stroke-linecap="round" fill="none"/>`:gas?`<rect x="37" y="8" width="126" height="124" rx="18" fill="#f3f3f4" stroke="#c6c7cc"/><rect x="42" y="13" width="116" height="114" rx="15" fill="none" stroke="#fff"/>
+     ${Array.from({length:10},(_,iy)=>Array.from({length:10},(_,ix)=>{const x=48+ix*11.5,y=20+iy*11.1;return ((x-100)**2+(y-70)**2>28**2)?`<circle cx="${x}" cy="${y}" r="1.1" fill="#a6a9ad"/>`:''}).join('')).join('')}
+     <circle cx="100" cy="69" r="34" fill="none" stroke="#aeb3b1" stroke-width="4.5"/>
+     ${Array.from({length:24},(_,i)=>`<circle cx="${100+13*Math.cos(i*Math.PI/12)}" cy="${69+13*Math.sin(i*Math.PI/12)}" r=".85" fill="#a8aaa9"/>`).join('')}
+     <circle cx="100" cy="69" r="5" fill="#a0a3a4"/>`:`<circle cx="100" cy="70" r="63" fill="#e2e3e6" stroke="#b8bac1"/><circle cx="100" cy="70" r="57" fill="#fafafa" stroke="#d7d7da"/>
+       <circle cx="100" cy="70" r="53" fill="#f4f4f5"/><g fill="#b7b8bd">${Array.from({length:11},(_,i)=>`<rect x="${68+i*6}" y="92" width="2" height="9" rx="1"/>`).join('')}</g><text x="100" y="108" font-size="7" font-style="italic" text-anchor="middle" fill="#a0a3a8">Shelly</text>`;
+    return `<svg class="shelly-alarm-art" data-view="${side?'side':'front'}" viewBox="25 0 150 150" role="img" aria-label="${SHELLY_ALARMS[model]}">
+     <g transform="${side?'matrix(.86 .05 0 .94 3 0)':'translate(0 0)'}">${side?gas?'<rect x="55" y="4" width="126" height="124" rx="18" fill="#bdbfc5"/>':'<circle cx="114" cy="65" r="63" fill="#b9bbc1"/>':''}${face}</g>
+     <g class="shelly-alarm-cue" fill="none" stroke="var(--sd-alert,#e53935)" stroke-width="2.8" stroke-linecap="round"><path d="M63 140h74"/><path d="M54 146h92"/></g></svg>`;
+  };
   const TILES = [['since', 'mdi:clock-outline', 'show_since'], ['co_level', 'mdi:molecule-co', 'show_co'], ['battery', 'mdi:battery', 'show_battery'], ['temperature', 'mdi:thermometer', 'show_temperature'], ['level', 'mdi:gauge', 'show_level']];
 
   class ApplianceSmokeDetectorCard extends HTMLElement {
     // option `device` (see core/device.js)
-    static get deviceRules() {
+    static deviceRules(c={}) {
+      if(nativeSmoke(c)){if(selected(c).length>1)return {};const dc=nativeCO(c.model)?(isSS(c.model)?'gas':'carbon_monoxide'):c.model.startsWith('shelly_gas_')?'gas':'smoke';return {[nativeCO(c.model)?'entity_co':'entity_smoke']:'binary_sensor@'+dc+'+one',entity_battery:'sensor@battery+one;binary_sensor@battery+one'};}
       return {
         _: 'battery temperature', entity_smoke: 'binary_sensor@smoke!interconnected;binary_sensor@gas;event:alarm;sensor:gas_detected',
         entity_co: 'binary_sensor@carbon_monoxide!interconnected;sensor@carbon_monoxide', entity_test: 'binary_sensor:test_in_progress', entity_level: 'sensor:gas_concentration',
@@ -205,13 +260,14 @@ svg{display:block;width:100%;max-width:calc(200px * var(--illus-scale,1));height
     setConfig(c) {
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
-      this._c = { model: 'cylinder', co_threshold: 50, battery_low: 20, show_status: true, show_offline_time: true, show_since: true, show_co: true, show_battery: true, show_temperature: true, show_level: true, show_buttons: true, ...c };
+      this._c = smokeConfig({ model: 'cylinder', co_threshold: 50, battery_low: 20, show_status: true, show_offline_time: true, show_since: true, show_co: true, show_battery: true, show_temperature: true, show_level: true, show_buttons: true, ...c });
       // mode gaz : detector: gas, ou model: gas (alias) ; le dessin reste celui du détecteur de fumée
       if (c.model === 'gas') this._c.model = 'cylinder', this._c.detector = 'gas';
+      if(Object.hasOwn(SHELLY_ALARMS,c.model))this._c.detector=c.model.startsWith('shelly_gas_')?'gas':'smoke';
       this._built = false;
       if (this._hass) this._render();
     }
-    set hass(h) { const ch = this._c && window.applianceChanged(this, h, this._c); this._hass = h; if (ch) this._render(); }
+    set hass(h) { const ch = this._c && window.applianceChanged(this, h, this._c); this._hass = h; if (ch || nativeSmoke(this._c)) this._render(); }
     getCardSize() { return 5; }
     getGridOptions() { return { columns: 6, min_columns: 3, rows: 'auto', min_rows: 1 }; }
 
@@ -225,7 +281,7 @@ svg{display:block;width:100%;max-width:calc(200px * var(--illus-scale,1));height
     }
     _l(k) { return this._t(k); }
     _lang() { return window.applianceLang(T, this._c, this._hass); }
-    _st(id) { return id && this._hass.states[id]; }
+    _st(id) { return nativeSmoke(this._c)?smokeRead(this,id):id && this._hass.states[id]; }
     _ok(s) { return !!s && !/^(unavailable|unknown)$/i.test(String(s.state)); }
     _num(s) { if (!this._ok(s)) return NaN; const v = parseFloat(String(s.state).replace(',', '.')); return isFinite(v) ? v : NaN; }
     _more(id) { if (id) this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: id }, bubbles: true, composed: true })); }
@@ -242,7 +298,7 @@ svg{display:block;width:100%;max-width:calc(200px * var(--illus-scale,1));height
       return d.toDateString() === new Date().toDateString() ? time : `${d.toLocaleDateString(loc, { day: 'numeric', month: 'short' })} ${time}`;
     }
     _call(id, pressLike) {
-      if (!this._hass || !id) return;
+      if (nativeSmoke(this._c)||!this._hass || !id) return;
       const dom = id.split('.')[0];
       const off = { switch: 'turn_off', siren: 'turn_off', input_boolean: 'turn_off', light: 'turn_off' };
       const [d, s] = { button: ['button', 'press'], input_button: ['input_button', 'press'], script: ['script', 'turn_on'], automation: ['automation', 'trigger'], scene: ['scene', 'turn_on'] }[dom]
@@ -252,6 +308,26 @@ svg{display:block;width:100%;max-width:calc(200px * var(--illus-scale,1));height
 
     _compute() {
       const c = this._c;
+      if(Object.hasOwn(SHELLY_ALARMS,c.model)){
+        const gas=c.model.startsWith('shelly_gas_'),s=this._st(c.entity_smoke),dc=s?.attributes?.device_class;
+        const valid=/^binary_sensor[.][a-z0-9_]+$/.test(c.entity_smoke)&&['on','off'].includes(s?.state)&&(!dc||dc===(gas?'gas':'smoke'));
+        const rs=id=>/^sensor[.][a-z0-9_]+$/.test(id)?this._st(id):null;
+        const alarm=gas?rs(c.entity_alarm_state):null,operation=gas?rs(c.entity_operation):null;
+        const av=String(alarm?.state||''),ov=String(operation?.state||''),faultS=this._st(c.entity_fault);
+        const fault=/^binary_sensor[.][a-z0-9_]+$/.test(c.entity_fault)&&faultS?.state==='on'&&(faultS.attributes?.device_class==='problem'||!faultS.attributes?.device_class);
+        const bs=this._st(c.entity_battery),bRaw=String(bs?.state??''),b=Number(bRaw),bat=/^sensor[.][a-z0-9_]+$/.test(c.entity_battery)&&bs?.attributes?.unit_of_measurement==='%'&&(!bs.attributes?.device_class||bs.attributes.device_class==='battery')&&/^\d+(?:\.\d+)?$/.test(bRaw)&&b>=0&&b<=100?b:NaN;
+        const low=Number.isFinite(bat)&&bat<Number(c.battery_low);
+        const diagnosticMissing=gas&&((c.entity_alarm_state&&!['none','test','mild','heavy'].includes(av))||(c.entity_operation&&!['normal','warmup','fault'].includes(ov)));
+        const st=(valid&&s.state==='on')||av==='heavy'?'alarm':av==='mild'?'mild':fault||ov==='fault'?'fault':av==='test'?'test':ov==='warmup'?'warmup':!valid||diagnosticMissing?(s?.state==='unknown'?'unknown':'unavailable'):low?'low_battery':'ok';
+        return {st,both:false,sS:av==='heavy'&&alarm?alarm:s,coS:null,coPpm:NaN,coNumeric:false,bS:bs,bat,batBinary:false,low,valveClosed:false,off:valid&&!diagnosticMissing?[]:[c.entity_smoke].filter(Boolean),partial:false};
+      }
+      if(nativeSmoke(c)){
+        const co=nativeCO(c.model),id=co?c.entity_co:c.entity_smoke,raw=this._st(id),alarm=isFB(c.model)?FB.binary(raw,co?'carbon_monoxide':'smoke'):isSS(c.model)?SS.binary(raw,co?'gas':'smoke'):HD.binary(raw,'smoke');
+        const bS=nativeBattery(c,this._st(c.entity_battery)),batBinary=!!bS?.entity_id?.startsWith('binary_sensor.'),bat=bS&&!batBinary?Number(bS.state):NaN,low=batBinary?bS.state==='on':Number.isFinite(bat)&&bat<Number(c.battery_low);
+        const fault=isFB(c.model)&&FB.binary(this._st(c.entity_fault),'problem')?.state==='on';
+        const st=!alarm?'unavailable':alarm.state==='on'?(co?'co':'alarm'):fault?'fault':low?'low_battery':'ok';
+        return {st,both:false,sS:co?null:alarm,coS:co?alarm:null,coPpm:NaN,coNumeric:false,bS,bat,batBinary,low,valveClosed:false,off:!alarm&&id?[id]:[],partial:false};
+      }
       // UniFi: one event (or text) entity says smoke or co
       const usp = USP.has(c.model), sS = usp ? USP.calm(this._st(c.entity_smoke), c.entity_smoke) : this._st(c.entity_smoke), isCo = usp && !!sS && /^co$/i.test(sS.state);
       const coS = usp ? USP.calm(this._st(c.entity_co), c.entity_co) || (sS && { ...sS, state: isCo ? 'on' : this._ok(sS) ? 'off' : sS.state }) : this._st(c.entity_co);
@@ -279,30 +355,31 @@ svg{display:block;width:100%;max-width:calc(200px * var(--illus-scale,1));height
       return { st, both, sS, coS, coPpm, coNumeric, bS, bat, batBinary, low, valveClosed, off, partial };
     }
 
-    _title() { return this._c.name || (USP.has(this._c.model) ? USP.title(this._c.model) : this._t('name')); }
+    _title() { return this._c.name || SHELLY_ALARMS[this._c.model] || (isFB(this._c.model)?FB.names[this._c.model]:isSS(this._c.model)?SS.name(this._c.model):isSense(this._c.model)?HD.name(this._c.model):'') || (USP.has(this._c.model) ? USP.title(this._c.model) : this._t('name')); }
 
     _build() {
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
       const ring = RINGS[this._c.model];
-      root.innerHTML = `<style>${CSS}${ring ? RING_CSS : ''}</style><ha-card>
+      root.innerHTML = `<style>${CSS}${ring ? RING_CSS : ''}${isFB(this._c.model)?FB.css:''}${isSS(this._c.model)?SS.css:''}${isSense(this._c.model)?HD.css:''}</style><ha-card>
         <div class="head"><div class="title" id="sdtitle"></div><div class="badge" id="sdbadge"></div></div>
-        ${USP.has(this._c.model) ? USP.svg(this._title()) : ring ? RK.svg(this._c.name || this._t('name'), ring, this._c.finish) : SVG(this._c.model, this._c.name || this._t('name'))}
+        ${isFB(this._c.model)?FB.svg(this._c.model):isSS(this._c.model)?SS.svg(this._c.model):isSense(this._c.model)?HD.svg(this._c.model):Object.hasOwn(SHELLY_ALARMS,this._c.model)?shellyAlarmArt(this._c.model,this._c.view):USP.has(this._c.model) ? USP.svg(this._title()) : ring ? RK.svg(this._c.name || this._t('name'), ring, this._c.finish) : SVG(this._c.model, this._c.name || this._t('name'))}
         <div class="alert" id="sdalert"></div>
         <div class="ctl" id="sdctl"><button id="sdvalve"><ha-icon icon="mdi:valve"></ha-icon><span></span></button><button id="sdtest"><ha-icon icon="mdi:gesture-tap-button"></ha-icon><span></span></button><button class="red" id="sdmute"><ha-icon icon="mdi:volume-off"></ha-icon><span></span></button></div>
         <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
       </ha-card>`;
-      window.applianceBindIllus(this, root.querySelector('svg'), () => this._more(this._c.entity_smoke || this._c.entity_co));
+      if(nativeSmoke(this._c))root.querySelector('svg').addEventListener('click',()=>this._more(nativeCO(this._c.model)?this._c.entity_co:this._c.entity_smoke));else window.applianceBindIllus(this,root.querySelector('svg'),()=>this._more(this._c.entity_smoke||this._c.entity_co));
       root.getElementById('sdtest').addEventListener('click', () => this._call(this._c.entity_test_button, true));
       root.getElementById('sdmute').addEventListener('click', () => this._call(this._c.entity_silence || this._c.entity_siren, false));
       // vanne de coupure (gaz) : bascule, comme sur la carte détecteur de fuite
       root.getElementById('sdvalve').addEventListener('click', () => {
-        const id = this._c.entity_valve; if (!this._hass || !id) return;
+        const id = this._c.entity_valve; if (nativeSmoke(this._c)||!this._hass || !id) return;
         const dom = id.split('.')[0];
         const run = () => this._hass.callService(['switch', 'valve', 'input_boolean'].includes(dom) ? dom : 'homeassistant', 'toggle', { entity_id: id });
         // réouverture de la vanne de gaz : confirmation « Annuler / OK », sauf confirm_actions: false (la fermeture reste immédiate)
         if (this._compute().valveClosed && this._c.confirm_actions !== false) window.applianceConfirm(this, { action: 'toggle', confirmation: true }, run); else run();
       });
       root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => {
+        if(nativeSmoke(this._c))return;
         const c = this._c; this._more({ since: c.entity_smoke, co_level: c.entity_co, battery: c.entity_battery, temperature: c.entity_temperature, level: c.entity_level }[el.dataset.k]);
       }));
       this._root = root; this._card = root.querySelector('ha-card'); this._built = true;
@@ -310,10 +387,10 @@ svg{display:block;width:100%;max-width:calc(200px * var(--illus-scale,1));height
 
     _render() {
       if (!this._built) this._build();
-      const c = this._c, r = this._root, card = this._card;
+      const c = this._c, r = this._root, card = this._card,named=nativeSmoke(c),shelly=Object.hasOwn(SHELLY_ALARMS,c.model);
       const { st, both, sS, coS, coPpm, coNumeric, bS, bat, batBinary, low, valveClosed, off, partial } = this._compute();
       const offline = st === 'unavailable' && off.length > 0;
-      card.className = st + (offline ? ' offline' : '') + (offline && partial ? ' partial' : '') + (c.detector === 'gas' ? ' gas' : '') + (c.animations === false ? ' noanim' : '');
+      card.className = st +(named?' native-smoke':'')+(shelly&&c.compact?' shelly-compact':'') + (offline ? ' offline' : '') + (offline && partial ? ' partial' : '') + (c.detector === 'gas' ? ' gas' : '') + (c.animations === false ? ' noanim' : '');
       if (RINGS[c.model]) {
         card.classList.toggle('withco', both || st === 'co');
         window.applianceMarks(r.querySelector('.marks'), this._hass, [['fumes', c.entity_smoke], ['co', c.entity_co], ['battery', c.entity_battery, RK.battery(this._hass, c)], ['tamper', c.entity_tamper], ['comm', c.entity_info]]);
@@ -321,13 +398,13 @@ svg{display:block;width:100%;max-width:calc(200px * var(--illus-scale,1));height
       r.getElementById('sdtitle').textContent = this._title();
       if (USP.has(c.model)) USP.draw(this, [[c.entity_smoke, 'smoke'], [c.entity_co, 'co'], [c.entity_battery, 'battery'], ...(Array.isArray(c.indicators) ? c.indicators : []).map((id) => [id])]);
       const badge = r.getElementById('sdbadge');
-      badge.textContent = this._t(st);
+      badge.textContent = this._t(c.model==='simplisafe_ca002'&&st==='alarm'?'combined_alarm':st);
       badge.style.display = c.show_status === false ? 'none' : '';
 
       const al = r.getElementById('sdalert');
-      al.textContent = st === 'alarm' ? this._t('alarm_at').replace('{t}', this._time(sS.last_changed))
-        : st === 'co' ? (coNumeric ? this._t('co_ppm').replace('{n}', String(Math.round(coPpm))) : this._t('co_detected'))
-          : st === 'mild' ? (isNaN(this._num(this._st(c.entity_level))) ? this._t('mild_detail') : this._t('mild_ppm').replace('{n}', String(Math.round(this._num(this._st(c.entity_level))))))
+      al.textContent = st === 'alarm' ? (c.model==='simplisafe_ca002'?this._t('combined_alarm'):this._t('alarm_at').replace('{t}', this._time(sS?.last_changed)))
+        : st === 'co' ? (named ? this._t('co_detected_short') : coNumeric ? this._t('co_ppm').replace('{n}', String(Math.round(coPpm))) : this._t('co_detected'))
+          : st === 'mild' ? (named||isNaN(this._num(this._st(c.entity_level))) ? this._t('mild_detail') : this._t('mild_ppm').replace('{n}', String(Math.round(this._num(this._st(c.entity_level))))))
             : st === 'warmup' ? this._t('warmup_detail')
               : st === 'fault' ? this._t('fault_detail') : '';
       if (offline && window.applianceOfflineAlert) window.applianceOfflineAlert(al, this._hass, off, { t: (k) => this._t(k), lang: this._lang(), names: partial, time: c.show_offline_time });
@@ -337,24 +414,24 @@ svg{display:block;width:100%;max-width:calc(200px * var(--illus-scale,1));height
       const alarming = st === 'alarm' || st === 'co' || st === 'mild';
       const bt = r.getElementById('sdtest'), bm = r.getElementById('sdmute');
       const bv = r.getElementById('sdvalve');
-      bv.classList.toggle('hide', !c.entity_valve);
+      bv.classList.toggle('hide', named||!c.entity_valve);
       bv.classList.toggle('red', alarming && !valveClosed);
       bv.querySelector('span').textContent = this._t(valveClosed ? 'open_valve' : 'close_valve');
-      bt.classList.toggle('hide', !c.entity_test_button || alarming);
-      bm.classList.toggle('hide', !(c.entity_silence || c.entity_siren) || !alarming);
+      bt.classList.toggle('hide', named||!c.entity_test_button || alarming);
+      bm.classList.toggle('hide', named||!(c.entity_silence || c.entity_siren) || !alarming);
       bt.disabled = !!c.entity_test_button && isOffline(this._hass, c.entity_test_button);
       bt.querySelector('span').textContent = this._t('test_button');
       bm.querySelector('span').textContent = this._t('silence');
       r.getElementById('sdctl').classList.toggle('hide', c.show_buttons === false || (bt.classList.contains('hide') && bm.classList.contains('hide') && bv.classList.contains('hide')));
 
-      const lvS = this._st(c.entity_level), tS = this._st(c.entity_temperature), tc = window.applianceTemp ? window.applianceTemp(this._hass, c) : null;
-      const temp = this._num(tS), tempV = tc ? tc.conv(temp, tS) : temp;
+      const lvS = this._st(c.entity_level), lvlNamed=named&&c.detector==='gas'&&/^sensor[.][a-z0-9_]+$/.test(c.entity_level)&&lvS?.attributes?.unit_of_measurement==='ppm'&&/^\d+(?:\.\d+)?$/.test(String(lvS.state))&&Number.isFinite(Number(lvS.state))?Number(lvS.state):NaN, tS = this._st(c.entity_temperature), tc = window.applianceTemp ? window.applianceTemp(this._hass, c) : null;
+      const tRaw=String(tS?.state??'').trim(),temp=isFB(c.model)?(tS?.attributes?.device_class==='temperature'&&['°C','°F'].includes(tS.attributes.unit_of_measurement)&&/^-?\d+(?:\.\d+)?$/.test(tRaw)?Number(tRaw):NaN):this._num(tS), tempV = tc ? tc.conv(temp, tS) : temp;
       const V = {
-        since: [c.entity_smoke, this._ok(sS) ? this._time(sS.last_changed) : '--', '', ''],
-        co_level: [coNumeric || c.entity_co, coNumeric ? String(Math.round(coPpm)) : this._t(this._ok(coS) ? (st === 'co' ? 'co_detected_short' : 'ok') : 'unavailable'), coNumeric ? 'ppm' : '', st === 'co' ? 'bad' : ''],
-        battery: [c.entity_battery, batBinary ? this._t(low ? 'low' : 'ok') : isNaN(bat) ? '--' : String(Math.round(bat)), batBinary ? '' : '%', low ? 'warn' : ''],
-        level: [c.entity_level, isNaN(this._num(lvS)) ? '--' : (Math.round(this._num(lvS) * 10) / 10).toLocaleString(window.applianceLocale(this._c, this._hass)), (lvS && lvS.attributes && lvS.attributes.unit_of_measurement) || '', st === 'alarm' ? 'bad' : st === 'mild' ? 'warn' : ''],
-        temperature: [c.entity_temperature, isNaN(tempV) ? '--' : (Math.round(tempV * 10) / 10).toLocaleString(window.applianceLocale(this._c, this._hass)), tc ? tc.unit : '°C', ''],
+        since: [nativeCO(c.model)?c.entity_co:c.entity_smoke, this._ok(nativeCO(c.model)?coS:sS) ? this._time((nativeCO(c.model)?coS:sS)?.last_changed) : '--', '', ''],
+        co_level: [!named&&(coNumeric || c.entity_co), coNumeric ? String(Math.round(coPpm)) : this._t(this._ok(coS) ? (st === 'co' ? 'co_detected_short' : 'ok') : 'unavailable'), coNumeric ? 'ppm' : '', st === 'co' ? 'bad' : ''],
+        battery: [c.entity_battery, batBinary ? this._t(low ? 'low' : 'ok') : isNaN(bat) ? '--' : String(Math.round(bat)), batBinary || (named&&!Number.isFinite(bat)) ? '' : '%', low ? 'warn' : ''],
+        level: [c.entity_level&&(!named||c.detector==='gas'), isNaN(named?lvlNamed:this._num(lvS)) ? '--' : (Math.round((named?lvlNamed:this._num(lvS)) * 10) / 10).toLocaleString(window.applianceLocale(this._c, this._hass)), (lvS && lvS.attributes && lvS.attributes.unit_of_measurement) || '', st === 'alarm' ? 'bad' : st === 'mild' ? 'warn' : ''],
+        temperature: [c.entity_temperature&&(!named||isFB(c.model)), isNaN(tempV) ? '--' : (Math.round(tempV * 10) / 10).toLocaleString(window.applianceLocale(this._c, this._hass)), tc ? tc.unit : '°C', ''],
       };
       TILES.forEach(([k, , opt]) => {
         const el = r.querySelector(`.tile[data-k="${k}"]`); const [show, val, unit, cls] = V[k];
@@ -370,13 +447,13 @@ svg{display:block;width:100%;max-width:calc(200px * var(--illus-scale,1));height
 
   /* ---- éditeur visuel ---- */
   class ApplianceSmokeDetectorCardEditor extends HTMLElement {
-    setConfig(c) { this._c = c; this._draw(); }
+    setConfig(c) { this._c = smokeConfig(c); this._draw(); }
     set hass(h) { this._hass = h; if (this._form) this._form.hass = h; }
     _draw() {
       if (!this._form) {
         this._form = document.createElement('ha-form');
         this._form.addEventListener('value-changed', (e) => {
-          this._c = e.detail.value;
+          const before=this._c.model;this._c=smokeConfig(e.detail.value);if(before!==this._c.model)this._draw();
           this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true }));
         });
         this.appendChild(this._form);
@@ -389,7 +466,7 @@ svg{display:block;width:100%;max-width:calc(200px * var(--illus-scale,1));height
       this._form.schema = [
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
-        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: 'cylinder', label: tr.model_cylinder }, { value: 'round', label: tr.model_round }, { value: 'plug', label: tr.model_plug || T.en.model_plug }, ...USP.options('unifi_smoke_co'), ...RK.models(RINGS)] } } },
+        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: 'cylinder', label: tr.model_cylinder }, { value: 'round', label: tr.model_round }, { value: 'plug', label: tr.model_plug || T.en.model_plug }, ...USP.options('unifi_smoke_co'), ...RK.models(RINGS),...nativeOpts()] } } },
         ...(USP.has(this._c.model) ? [{ name: 'indicators', selector: { entity: { multiple: true } } }] : []),
         { name: 'detector', selector: { select: { mode: 'dropdown', options: [{ value: 'smoke', label: tr.name }, { value: 'gas', label: tr.gas_name || T.en.gas_name }] } } },
         { name: 'labels', selector: { object: {} } },
@@ -419,8 +496,16 @@ svg{display:block;width:100%;max-width:calc(200px * var(--illus-scale,1));height
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_status'), bool('show_offline_time'), bool('show_since'), bool('show_co'), bool('show_battery'), bool('show_temperature'), bool('show_level'), bool('show_buttons'), bool('animations')] },
       ].filter(Boolean);
+      if(nativeSmoke(this._c)){
+        const shell=Object.hasOwn(SHELLY_ALARMS,this._c.model),allowed=smokeAllowed(this._c);
+        this._form.data=shell?{...this._c,view:this._c.view==='side'?'side':'front'}:this._c;
+        this._form.schema=[...this._form.schema.filter(f=>['name','model','labels','illustration_size','transparent','battery_low'].includes(f.name)),{name:'device',selector:{device:{multiple:false}}},
+          ...(shell?[{name:'view',selector:{select:{mode:'dropdown',options:['front','side'].map(value=>({value,label:tr['v_'+value]}))}}},bool('compact',false)]:[]),
+          ...allowed.map(k=>ent(k,k==='entity_battery'?['sensor','binary_sensor']:['entity_alarm_state','entity_operation','entity_level','entity_temperature'].includes(k)?'sensor':'binary_sensor')),
+          ...(isFB(this._c.model)?[window.applianceTempField]:[]),bool('show_status'),bool('show_since'),bool('show_battery'),bool('animations'),window.applianceLanguageField(T)].filter(Boolean);
+      }
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
-      this._form.computeLabel = (s) => window.applianceEditorLabel(RK.label(s.name), this._hass);
+      this._form.computeLabel = (s) => s.name==='view'?tr.view:window.applianceEditorLabel(RK.label(s.name), this._hass);
     }
   }
   customElements.define(TAG + '-editor', ApplianceSmokeDetectorCardEditor);

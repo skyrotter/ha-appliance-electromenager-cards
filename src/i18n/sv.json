@@ -1612,6 +1612,7 @@
     "lcd_color": "Skärmfärg",
     "tap_action": "Tryckåtgärd",
     "hold_action": "Håll-åtgärd",
+    "title_tap_action": "Tryckåtgärd (namn och status)",
     "header": "Rubrik (namn / ikon / båda)",
     "minimal": "Minimal (endast ratten)",
     "big_value": "Stort värde (mål / aktuell)",
@@ -2544,7 +2545,12 @@
     "gas_alarm_at": "Gas upptäckt kl. {t}",
     "level": "Gasnivå",
     "open_valve": "Öppna ventilen",
-    "close_valve": "Stäng ventilen"
+    "close_valve": "Stäng ventilen",
+    "view": "Vy",
+    "v_front": "Framifrån",
+    "v_side": "Från sidan",
+    "unknown": "Okänd",
+    "combined_alarm": "Larm"
   },
   "leak_detector": {
     "name": "Läckagedetektor",
@@ -2571,7 +2577,11 @@
     "temperature": "Temperatur",
     "humidity": "Luftfuktighet",
     "low": "Låg",
-    "ok": "OK"
+    "ok": "OK",
+    "view": "Vy",
+    "v_front": "Framifrån",
+    "v_side": "Från sidan",
+    "unknown": "Okänd"
   },
   "humidifier": {
     "name": "Luftfuktare",
@@ -2880,7 +2890,15 @@
     "ok": "OK",
     "leaf": "Dörrblad",
     "leaf_left": "Vänster",
-    "leaf_right": "Höger"
+    "leaf_right": "Höger",
+    "view": "Vy",
+    "v_front": "Framifrån",
+    "v_side": "Från sidan",
+    "reported_unknown": "Okänd",
+    "abode_on": "På",
+    "abode_off": "Av",
+    "abode_battery_low": "Lågt batteri",
+    "abode_contact": "Dörrsensor"
   },
   "motion_sensor": {
     "name": "Rörelsesensor",
@@ -2908,7 +2926,14 @@
     "glass_break": "Glaskross!",
     "glass_recent": "Nyligen glaskross",
     "glass_quiet": "Ingen glaskross",
-    "glass_break_unifi": "Glaskross"
+    "glass_break_unifi": "Glaskross",
+    "view": "Vy",
+    "v_front": "Framifrån",
+    "v_side": "Från sidan",
+    "objects": "Objekt",
+    "presence_detected": "Närvaro",
+    "presence_clear": "Ingen närvaro",
+    "reported_unknown": "Okänd"
   },
   "air_quality": {
     "name": "Luftkvalitet",
@@ -3716,7 +3741,9 @@
     "f_entity_last_recording": "Senaste inspelning",
     "f_show_last_recording": "Bricka: Senaste inspelning",
     "f_entity_motion_warning": "Rörelsevarning",
-    "f_show_motion_warning": "Bricka: Rörelsevarning"
+    "f_show_motion_warning": "Bricka: Rörelsevarning",
+    "v_front": "Framifrån",
+    "v_side": "Från sidan"
   },
   "poe_switch": {
     "name": "PoE-switch",
@@ -5618,7 +5645,19 @@
     "backup_off": "Reservbatteri frånkopplat",
     "zone_fault": "Zonfel",
     "offline": "Offline",
-    "battery_low": "Lågt batteri"
+    "battery_low": "Lågt batteri",
+    "abode_on": "På",
+    "abode_off": "Av",
+    "abode_battery_low": "Lågt batteri",
+    "disarmed": "Ej larmad",
+    "armed_home": "Larmad · Hemma",
+    "armed_away": "Larmad · Borta",
+    "connected": "Ansluten",
+    "disconnected": "Offline",
+    "abode_battery_backup": "Batteri · Reserv",
+    "battery_normal": "Batteri: OK",
+    "reported_clear": "Av",
+    "temperature": "Temperatur"
   },
   "door_access": {
     "name": "Dörråtkomst",

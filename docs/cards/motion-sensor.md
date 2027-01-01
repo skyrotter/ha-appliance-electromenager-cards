@@ -134,6 +134,20 @@ entity_info: sensor.landing_motion_info
 
 An entity that is `unknown` shows its sign with a question mark, an `unavailable` one with a red cross, and the device turns grey when its main entity gives nothing. The signs only show for the entities you set. The device never moves or changes size with a state.
 
-## eufy T8910 Motion Sensor
+## Exact native motion, presence and glass-break fronts
 
-`model: eufy_motion_t8910` is the exact white rounded front housing. Motion illuminates the schematic detection border and waves; recent is a static indicator based on the configured recent duration. Map an actual motion binary sensor, not a door sensor or inferred camera motion. Choose a battery-low binary sensor or actual percent, not battery voltage. [Compatibility ledger](../eufy-sensor-sources.md) distinguishes current integrations that do and do not expose this model.
+These exact models are read-only illustrations of a single actual mapped Home Assistant sensor. The generic, Ring and UniFi options keep their existing behaviour. Choose the actual native sensor or its equivalent normalized reported binary state.
+
+| Manufacturer | Precise models |
+|---|---|
+| eufy | `eufy_motion_t8910`, original white T8910 |
+| Shelly | `shelly_motion`, `shelly_motion_2`, `shelly_blu_motion`, `shelly_blu_motion_zb` (white); `shelly_presence_gen4_white`, `shelly_presence_gen4_black`; `shelly_wave_motion` (QLMO-003FUS / QLMO-003FEU) |
+| SONOFF | `sonoff_snzb_03p`, `sonoff_snzb_03pr2`, `sonoff_snzb_06p`, `sonoff_snzb_06p24`, `sonoff_snzt_03p`, `sonoff_snwf_06p24` (white, existing pack aliases retained) |
+| SimpliSafe | `simplisafe_ssms3`, `simplisafe_motion_gen2`, `simplisafe_ssgb3` (actual motion or glass-break binary for the SSGB3) |
+| Philips Hue | `hue_sml001`, `hue_sml003` (white indoor); `hue_sml002`, `hue_sml004` (black outdoor) |
+
+All named models have primary front artwork; Shelly retains optional side views. Active state and status change only from actual reports; no "recent" occupancy inference from the last-changed timestamp. Native glass-break and presence labels are distinct. Battery-low flags and true measured percentages are not interchangeable. Optional real illuminance and temperature telemetry is separately mapped with verified units, and Shelly Presence Gen4 optional `entity_count` is a separately reported sensor count, not inferred from presence. Wave Motion does not display temperature. Eufy and SimpliSafe native models do not display unverified environmental telemetry. Unknown/unavailable cannot imply clear. No new command or actuator service is exposed by the native cards, including custom actions.
+
+[Source and integration scope](../motion-sensor-native-category-sources.md)
+
+![Actual built motion-sensor category example states](../motion-sensor-native-category.gif)

@@ -1612,6 +1612,7 @@
     "lcd_color": "Skjermfarge",
     "tap_action": "Trykkhandling",
     "hold_action": "Holdhandling",
+    "title_tap_action": "Trykkhandling (navn og status)",
     "header": "Topptekst (name / icon / both)",
     "minimal": "Minimal (kun skive)",
     "big_value": "Large value (target / current)",
@@ -2544,7 +2545,12 @@
     "gas_alarm_at": "Gass oppdaget kl. {t}",
     "level": "Gassnivå",
     "open_valve": "Åpne ventil",
-    "close_valve": "Lukk ventil"
+    "close_valve": "Lukk ventil",
+    "view": "Visning",
+    "v_front": "Forfra",
+    "v_side": "Fra siden",
+    "unknown": "Ukjent",
+    "combined_alarm": "Alarm"
   },
   "leak_detector": {
     "name": "Lekkasjesensor",
@@ -2571,7 +2577,11 @@
     "temperature": "Temperatur",
     "humidity": "Luftfuktighet",
     "low": "Lavt",
-    "ok": "OK"
+    "ok": "OK",
+    "view": "Visning",
+    "v_front": "Forfra",
+    "v_side": "Fra siden",
+    "unknown": "Ukjent"
   },
   "smart_lock": {
     "name": "Smartlås",
@@ -4012,7 +4022,15 @@
     "ok": "OK",
     "leaf": "Dørblad",
     "leaf_left": "Venstre",
-    "leaf_right": "Høyre"
+    "leaf_right": "Høyre",
+    "view": "Visning",
+    "v_front": "Forfra",
+    "v_side": "Fra siden",
+    "reported_unknown": "Ukjent",
+    "abode_on": "På",
+    "abode_off": "Av",
+    "abode_battery_low": "Lavt batteri",
+    "abode_contact": "Dørsensor"
   },
   "motion_sensor": {
     "name": "Bevegelsessensor",
@@ -4040,7 +4058,14 @@
     "glass_break": "Glassbrudd!",
     "glass_recent": "Nylig glassbrudd",
     "glass_quiet": "Ingen glassbrudd",
-    "glass_break_unifi": "Glassbrudd"
+    "glass_break_unifi": "Glassbrudd",
+    "view": "Visning",
+    "v_front": "Forfra",
+    "v_side": "Fra siden",
+    "objects": "Objekter",
+    "presence_detected": "Tilstedeværelse",
+    "presence_clear": "Ingen tilstedeværelse",
+    "reported_unknown": "Ukjent"
   },
   "air_quality": {
     "name": "Luftkvalitet",
@@ -4517,7 +4542,9 @@
     "f_entity_last_recording": "Siste opptak",
     "f_show_last_recording": "Rute: Siste opptak",
     "f_entity_motion_warning": "Bevegelsesvarsel",
-    "f_show_motion_warning": "Rute: Bevegelsesvarsel"
+    "f_show_motion_warning": "Rute: Bevegelsesvarsel",
+    "v_front": "Forfra",
+    "v_side": "Fra siden"
   },
   "poe_switch": {
     "name": "PoE-svitsj",
@@ -5618,7 +5645,19 @@
     "backup_off": "Reservebatteri frakoblet",
     "zone_fault": "Sonefeil",
     "offline": "Frakoblet",
-    "battery_low": "Lavt batteri"
+    "battery_low": "Lavt batteri",
+    "abode_on": "På",
+    "abode_off": "Av",
+    "abode_battery_low": "Lavt batteri",
+    "disarmed": "Ikke aktivert",
+    "armed_home": "Aktivert · Hjemme",
+    "armed_away": "Aktivert · Borte",
+    "connected": "Tilkoblet",
+    "disconnected": "Frakoblet",
+    "abode_battery_backup": "Batteri · Reservekraft",
+    "battery_normal": "Batteri: OK",
+    "reported_clear": "Av",
+    "temperature": "Temperatur"
   },
   "door_access": {
     "name": "Døradgang",

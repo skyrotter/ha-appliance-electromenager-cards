@@ -1612,6 +1612,7 @@
     "lcd_color": "Цвет экрана",
     "tap_action": "Действие при нажатии",
     "hold_action": "Действие при удержании",
+    "title_tap_action": "Действие при нажатии (название и состояние)",
     "header": "Заголовок (name / icon / both)",
     "minimal": "Минимум (только циферблат)",
     "big_value": "Large value (target / current)",
@@ -2544,7 +2545,12 @@
     "gas_alarm_at": "Газ обнаружен в {t}",
     "level": "Уровень газа",
     "open_valve": "Открыть клапан",
-    "close_valve": "Закрыть клапан"
+    "close_valve": "Закрыть клапан",
+    "view": "Вид",
+    "v_front": "Спереди",
+    "v_side": "Сбоку",
+    "unknown": "Неизвестно",
+    "combined_alarm": "Сигнализация"
   },
   "leak_detector": {
     "name": "Датчик протечки",
@@ -2571,7 +2577,11 @@
     "temperature": "Температура",
     "humidity": "Влажность",
     "low": "Низкий",
-    "ok": "Норма"
+    "ok": "Норма",
+    "view": "Вид",
+    "v_front": "Спереди",
+    "v_side": "Сбоку",
+    "unknown": "Неизвестно"
   },
   "humidifier": {
     "name": "Увлажнитель воздуха",
@@ -2806,7 +2816,15 @@
     "ok": "ОК",
     "leaf": "Створка",
     "leaf_left": "Левая",
-    "leaf_right": "Правая"
+    "leaf_right": "Правая",
+    "view": "Вид",
+    "v_front": "Спереди",
+    "v_side": "Сбоку",
+    "reported_unknown": "Неизвестно",
+    "abode_on": "Вкл",
+    "abode_off": "Выкл",
+    "abode_battery_low": "Батарея разряжена",
+    "abode_contact": "Датчик двери"
   },
   "motion_sensor": {
     "name": "Датчик движения",
@@ -2834,7 +2852,14 @@
     "glass_break": "Разбито стекло!",
     "glass_recent": "Недавно разбито стекло",
     "glass_quiet": "Стекло цело",
-    "glass_break_unifi": "Разбитие стекла"
+    "glass_break_unifi": "Разбитие стекла",
+    "view": "Вид",
+    "v_front": "Спереди",
+    "v_side": "Сбоку",
+    "objects": "Объекты",
+    "presence_detected": "Присутствие",
+    "presence_clear": "Нет присутствия",
+    "reported_unknown": "Неизвестно"
   },
   "air_quality": {
     "name": "Качество воздуха",
@@ -3642,7 +3667,9 @@
     "f_entity_last_recording": "Последняя запись",
     "f_show_last_recording": "Плитка: Последняя запись",
     "f_entity_motion_warning": "Предупреждение о движении",
-    "f_show_motion_warning": "Плитка: Предупреждение о движении"
+    "f_show_motion_warning": "Плитка: Предупреждение о движении",
+    "v_front": "Спереди",
+    "v_side": "Сбоку"
   },
   "poe_switch": {
     "name": "PoE-коммутатор",
@@ -5618,7 +5645,19 @@
     "backup_off": "Резервная батарея отключена",
     "zone_fault": "Неисправность зоны",
     "offline": "Нет связи",
-    "battery_low": "Батарея разряжена"
+    "battery_low": "Батарея разряжена",
+    "abode_on": "Вкл",
+    "abode_off": "Выкл",
+    "abode_battery_low": "Батарея разряжена",
+    "disarmed": "Снята с охраны",
+    "armed_home": "Под охраной · Дома",
+    "armed_away": "Под охраной · Не дома",
+    "connected": "Подключено",
+    "disconnected": "Нет связи",
+    "abode_battery_backup": "Батарея · Резервный выход",
+    "battery_normal": "Батарея: Норма",
+    "reported_clear": "Выкл",
+    "temperature": "Температура"
   },
   "door_access": {
     "name": "Доступ через дверь",

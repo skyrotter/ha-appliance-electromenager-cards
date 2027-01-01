@@ -1612,6 +1612,7 @@
     "lcd_color": "Schermkleur",
     "tap_action": "Tikactie",
     "hold_action": "Vasthoudactie",
+    "title_tap_action": "Tikactie (naam en status)",
     "header": "Koptekst (name / icon / both)",
     "minimal": "Minimaal (alleen wijzerplaat)",
     "big_value": "Large value (target / current)",
@@ -2544,7 +2545,12 @@
     "gas_alarm_at": "Gas gedetecteerd om {t}",
     "level": "Gasniveau",
     "open_valve": "Klep openen",
-    "close_valve": "Klep sluiten"
+    "close_valve": "Klep sluiten",
+    "view": "Aanzicht",
+    "v_front": "Voorkant",
+    "v_side": "Zijkant",
+    "unknown": "Onbekend",
+    "combined_alarm": "Alarm"
   },
   "leak_detector": {
     "name": "Lekdetector",
@@ -2571,7 +2577,11 @@
     "temperature": "Temperatuur",
     "humidity": "Luchtvochtigheid",
     "low": "Laag",
-    "ok": "OK"
+    "ok": "OK",
+    "view": "Aanzicht",
+    "v_front": "Voorkant",
+    "v_side": "Zijkant",
+    "unknown": "Onbekend"
   },
   "humidifier": {
     "name": "Luchtbevochtiger",
@@ -4094,7 +4104,15 @@
     "ok": "OK",
     "leaf": "Vleugel",
     "leaf_left": "Links",
-    "leaf_right": "Rechts"
+    "leaf_right": "Rechts",
+    "view": "Aanzicht",
+    "v_front": "Voorkant",
+    "v_side": "Zijkant",
+    "reported_unknown": "Onbekend",
+    "abode_on": "Aan",
+    "abode_off": "Uit",
+    "abode_battery_low": "Batterij bijna leeg",
+    "abode_contact": "Deursensor"
   },
   "motion_sensor": {
     "name": "Bewegingssensor",
@@ -4122,7 +4140,14 @@
     "glass_break": "Glasbreuk!",
     "glass_recent": "Recente glasbreuk",
     "glass_quiet": "Geen glasbreuk",
-    "glass_break_unifi": "Glasbreuk"
+    "glass_break_unifi": "Glasbreuk",
+    "view": "Aanzicht",
+    "v_front": "Voorkant",
+    "v_side": "Zijkant",
+    "objects": "Objecten",
+    "presence_detected": "Aanwezigheid",
+    "presence_clear": "Geen aanwezigheid",
+    "reported_unknown": "Onbekend"
   },
   "air_quality": {
     "name": "Luchtkwaliteit",
@@ -4599,7 +4624,9 @@
     "f_entity_last_recording": "Laatste opname",
     "f_show_last_recording": "Tegel: Laatste opname",
     "f_entity_motion_warning": "Bewegingswaarschuwing",
-    "f_show_motion_warning": "Tegel: Bewegingswaarschuwing"
+    "f_show_motion_warning": "Tegel: Bewegingswaarschuwing",
+    "v_front": "Voorkant",
+    "v_side": "Zijkant"
   },
   "poe_switch": {
     "name": "PoE-switch",
@@ -5618,7 +5645,19 @@
     "backup_off": "Noodaccu losgekoppeld",
     "zone_fault": "Zonestoring",
     "offline": "Offline",
-    "battery_low": "Batterij bijna leeg"
+    "battery_low": "Batterij bijna leeg",
+    "abode_on": "Aan",
+    "abode_off": "Uit",
+    "abode_battery_low": "Batterij bijna leeg",
+    "disarmed": "Niet ingeschakeld",
+    "armed_home": "Ingeschakeld · Thuis",
+    "armed_away": "Ingeschakeld · Afwezig",
+    "connected": "Verbonden",
+    "disconnected": "Offline",
+    "abode_battery_backup": "Batterij · Back-up",
+    "battery_normal": "Batterij: OK",
+    "reported_clear": "Uit",
+    "temperature": "Temperatuur"
   },
   "door_access": {
     "name": "Deurtoegang",

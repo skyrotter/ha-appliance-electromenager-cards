@@ -145,3 +145,21 @@ entity_info: sensor.landing_listener_info
 | `entity_info` | *Info* sensor of ring-mqtt: radio waves in green, red and crossed out when the connection is lost |
 
 An entity that is `unknown` shows its sign with a question mark, an `unavailable` one with a red cross, and the device turns grey when its main entity gives nothing. The signs only show for the entities you set. The device never moves or changes size with a state.
+
+## Exact native manufacturer hazard detector fronts
+
+| Model | Verified hardware / actual binary report |
+|---|---|
+| `shelly_smoke_gen1`, `shelly_plus_smoke` | Original SHSM-01 or Plus Smoke, actual smoke binary |
+| `shelly_gas_cng`, `shelly_gas_lpg` | Shelly GAS CNG/LPG (same visible case, different sensor function), actual gas binary; optional reported mild/heavy/test, operation and measured ppm only |
+| `fibaro_fgsd_002` | White FGSD-002 smoke binary |
+| `fibaro_fgcd_001` | White FGCD-001 carbon_monoxide binary (`entity_co`), optional genuine temperature/fault |
+| `simplisafe_sssd3`, `simplisafe_ssco3` | V3 SSSD3 smoke or SSCO3 actual native gas-class CO (`entity_co`) |
+| `simplisafe_ca002` | V3 CA002 combined alarm binary, no inference of whether smoke or CO triggered |
+| `sensereo_ms1` | White LZ-1956Z MS-1, local Matter SmokeCoAlarm SmokeState binary (not interlinked alarm or test-in-progress) |
+
+Native model artwork is a read-only dashboard visualization, not a physical LED, siren, certified safety assessment or guarantee. Select a correctly typed actual reported binary; an invalid, missing, unknown or unavailable alarm never implies clear. No derived alarms from numeric measurements. Front-on is primary; optional Shelly side view retained. Explicit battery alarms or measured percentages are distinct. No new service calls (test, silence, valve, reset or custom actions); legacy generic and Ring/UniFi behaviour unchanged.
+
+[Model-specific source and integration evidence](../smoke-detector-native-category-sources.md)
+
+![Actual built hazard detector states, mocked HA entities](../smoke-detector-native-category.gif)

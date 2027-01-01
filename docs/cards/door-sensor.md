@@ -184,10 +184,21 @@ An entity that is `unknown` shows its sign with a question mark, an `unavailable
 
 The Retrofit Alarm Kit zones and the tilt sensors have the same entities: use the door, window or contact model that suits the opening.
 
-## eufy T8900 Entry Sensor
+## Exact read-only manufacturer contacts
 
-`model: eufy_entry_t8900` is the exact white front housing and shorter contact magnet. The gap widens only when an actual configured opening binary sensor reports open; it is not a measured opening distance. Battery is the actual binary low-battery or percentage value only. See [source and HA compatibility ledger](../eufy-sensor-sources.md).
+Choose the exact original front for your physical contact sensor; each named profile uses one actual mapped opening binary sensor, not a group. Existing generic, Ring, UniFi and wooden door/window options retain their existing behaviour.
 
-## eufy Entry Sensor E20
+| Manufacturer range | Exact selectable models / finishes |
+|---|---|
+| eufy | `eufy_entry_t8900`, `eufy_entry_e20_t90e0` (white; E20 equal-height magnet and actual optional tamper binary) |
+| Shelly | `shelly_door_window_1`, `shelly_door_window_2` (white); `shelly_blu_door_window_{white,black,brown}`, `shelly_blu_door_window_zb_{white,black,brown}`, `shelly_blu_door_window_mini_zb_{white,black}`, `shelly_blu_door_window_outdoor_zb_{ivory,black,mocha}`; `shelly_wave_door_window` (QNDW-002CEU / QLDW-002CUS / QLDW-002CEU) |
+| SONOFF | `sonoff_snzb_04p`, `sonoff_snzb_04pr2`, `sonoff_snzt_04p`, `sonoff_dw2_wi_fi` (white; old numeric pack aliases preserved) |
+| SimpliSafe | `simplisafe_sses3` (white, actual V3 native entry binary) |
+| Hue | `hue_soc001_white`, `hue_soc001_black` (SOC001 factory finishes) |
+| Abode | `abode_mini_door_window` (white; native Door Contact, no_response false, optional actual battery_low attribute) |
 
-`model: eufy_entry_e20_t90e0` is the exact white T90E0 front: equal-height magnet, small neutral LED and larger decorative bypass button. The magnet gap is schematic only. Map an actual `entity` opening binary sensor and optionally actual `entity_tamper` binary sensor; tamper is independent of opening, with distinct unknown/unavailable warning. The physical bypass button in the drawing is decorative and sends no command, and no bypass control is added. Map actual binary low battery or genuine 0–100% battery, never voltage. [Hardware and integration closure ledger](../eufy-sensor-closure.md).
+Shelly legacy/BLU fronts retain the optional side view as well. Native contact art uses measured binary open/closed and actual battery data only. Sensor/magnet separation is a diagram, not a measurement; stale, unknown or unavailable reports cannot imply a closed contact. Actual open duration requires a real timestamp. Wave illuminance and tilt represent only separately mapped actual values in lx and degrees. Native cards do not issue service calls or actuation, including custom actions. For SimpliSafe require HA 2026.12.4 or a version containing the entry availability fix. The card is not a replacement for functioning alarm hardware.
+
+[Source and integration scope](../door-sensor-native-category-sources.md)
+
+![Actual built manufacturer fronts with mock HA states](../door-sensor-native-category.gif)

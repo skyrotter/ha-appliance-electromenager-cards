@@ -1612,6 +1612,7 @@
     "lcd_color": "Kolor ekranu",
     "tap_action": "Akcja dotknięcia",
     "hold_action": "Akcja przytrzymania",
+    "title_tap_action": "Akcja dotknięcia (nazwa i stan)",
     "header": "Nagłówek (nazwa / ikona / oba)",
     "minimal": "Minimalny (tylko tarcza)",
     "big_value": "Duża wartość (cel / aktualna)",
@@ -2544,7 +2545,12 @@
     "gas_alarm_at": "Gaz wykryty o {t}",
     "level": "Poziom gazu",
     "open_valve": "Otwórz zawór",
-    "close_valve": "Zamknij zawór"
+    "close_valve": "Zamknij zawór",
+    "view": "Widok",
+    "v_front": "Przód",
+    "v_side": "Bok",
+    "unknown": "Nieznany",
+    "combined_alarm": "Alarm"
   },
   "leak_detector": {
     "name": "Czujnik wycieku",
@@ -2571,7 +2577,11 @@
     "temperature": "Temperatura",
     "humidity": "Wilgotność",
     "low": "Niski",
-    "ok": "OK"
+    "ok": "OK",
+    "view": "Widok",
+    "v_front": "Przód",
+    "v_side": "Bok",
+    "unknown": "Nieznany"
   },
   "smart_lock": {
     "name": "Inteligentny zamek",
@@ -3819,7 +3829,15 @@
     "ok": "OK",
     "leaf": "Skrzydło",
     "leaf_left": "Lewe",
-    "leaf_right": "Prawe"
+    "leaf_right": "Prawe",
+    "view": "Widok",
+    "v_front": "Przód",
+    "v_side": "Bok",
+    "reported_unknown": "Nieznany",
+    "abode_on": "Włączone",
+    "abode_off": "Wyłączone",
+    "abode_battery_low": "Niski poziom baterii",
+    "abode_contact": "Czujnik drzwi"
   },
   "motion_sensor": {
     "name": "Czujnik ruchu",
@@ -3847,7 +3865,14 @@
     "glass_break": "Stłuczenie szyby!",
     "glass_recent": "Niedawne stłuczenie szyby",
     "glass_quiet": "Brak stłuczenia szyby",
-    "glass_break_unifi": "Tłuczone szkło"
+    "glass_break_unifi": "Tłuczone szkło",
+    "view": "Widok",
+    "v_front": "Przód",
+    "v_side": "Bok",
+    "objects": "Obiekty",
+    "presence_detected": "Obecność",
+    "presence_clear": "Brak obecności",
+    "reported_unknown": "Nieznany"
   },
   "air_quality": {
     "name": "Jakość powietrza",
@@ -4406,7 +4431,9 @@
     "f_entity_last_recording": "Ostatnie nagranie",
     "f_show_last_recording": "Kafelek: Ostatnie nagranie",
     "f_entity_motion_warning": "Ostrzeżenie o ruchu",
-    "f_show_motion_warning": "Kafelek: Ostrzeżenie o ruchu"
+    "f_show_motion_warning": "Kafelek: Ostrzeżenie o ruchu",
+    "v_front": "Przód",
+    "v_side": "Bok"
   },
   "poe_switch": {
     "name": "Switch PoE",
@@ -5618,7 +5645,19 @@
     "backup_off": "Bateria zapasowa odłączona",
     "zone_fault": "Usterka strefy",
     "offline": "Offline",
-    "battery_low": "Niski poziom baterii"
+    "battery_low": "Niski poziom baterii",
+    "abode_on": "Włączone",
+    "abode_off": "Wyłączone",
+    "abode_battery_low": "Niski poziom baterii",
+    "disarmed": "Nieuzbrojony",
+    "armed_home": "Uzbrojony · W domu",
+    "armed_away": "Uzbrojony · Poza domem",
+    "connected": "Połączony",
+    "disconnected": "Offline",
+    "abode_battery_backup": "Bateria · Zasilanie awaryjne",
+    "battery_normal": "Bateria: OK",
+    "reported_clear": "Wyłączony",
+    "temperature": "Temperatura"
   },
   "door_access": {
     "name": "Dostęp do drzwi",

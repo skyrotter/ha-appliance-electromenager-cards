@@ -22,8 +22,18 @@
   const T = /*@i18n door_sensor*/{};
 
   /*@part unifi-sense*/
+  /*@part abode-readonly*/
+  /*@part simplisafe-front*/
+  /*@part hue-detection*/
 
   const CSS = `
+ha-card.native-contact.shelly-compact>svg{flex:0 0 auto;height:auto;min-height:80px;max-height:130px;width:100%;max-width:160px}
+.native-contact .title{-webkit-line-clamp:unset;display:block;overflow-wrap:anywhere;white-space:normal}
+ha-card.shelly-compact{display:flex;flex-direction:column;padding:6px;min-height:0}ha-card.shelly-compact>.head,ha-card.shelly-compact>.tiles,ha-card.shelly-compact>.alert,ha-card.shelly-compact>.chips,ha-card.shelly-compact>.ctl,ha-card.shelly-compact>.line,ha-card.shelly-compact>.wave-door-extra{flex:none}ha-card.shelly-compact>svg{flex:1 1 0;min-height:0;height:0;width:100%;max-width:100%;margin:2px auto 0}ha-card.shelly-compact>.tiles{gap:2px;margin-top:2px}ha-card.shelly-compact .tile{padding:2px 3px}ha-card.shelly-compact .tile .v{font-size:12px;line-height:14px;margin-top:0}
+.shelly-compact{padding:6px}.shelly-compact svg.shelly-art{max-width:160px;margin-top:2px}.shelly-compact .tiles{gap:3px;margin-top:3px}.shelly-compact .tile{padding:3px}.unknown svg.shelly-art,.unavailable svg.shelly-art{opacity:.5}.noanim svg.shelly-art *{transition:none!important;animation:none!important}@media(prefers-reduced-motion:reduce){svg.shelly-art *{transition:none!important;animation:none!important}}
+
+.shelly-mag{transition:transform .45s ease-in-out}.open .shelly-mag,.left_open .shelly-mag{transform:translateX(16px)}.shelly-contact-cue{opacity:0}.closed .shelly-contact-cue{opacity:1}.open .shelly-contact-cue,.left_open .shelly-contact-cue{opacity:1;stroke:var(--ds-warn)}.left_open .shelly-contact-cue{stroke:var(--ds-alert)}
+
 :host{display:block;height:100%} ha-card{height:100%;box-sizing:border-box}
 ha-card{position:relative;display:block;padding:10px 12px 12px;overflow:hidden;--ds-ok:var(--appliance-ok-color,#43a047);--ds-warn:var(--appliance-warn-color,#ffa000);--ds-alert:var(--appliance-alert-color,#e53935);--ds-c:var(--ds-ok)}
 ha-card.open{--ds-c:var(--ds-warn)}ha-card.left_open,ha-card.rain_open{--ds-c:var(--ds-alert)}ha-card.unavailable,ha-card.unknown{--ds-c:#8a929a}
@@ -96,6 +106,21 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
       left: 'data:image/webp;base64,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',
       right: 'data:image/webp;base64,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' },
   };
+  const WAVE_DOOR=Object.freeze({"shelly_wave_door_window":{"label":"Wave Door/Window","type":"door","shape":"sensor","case":"#e8eaec","n":0,"channels":0,"codes":["QNDW-002CEU","QLDW-002CUS","QLDW-002CEU"]}});
+  const waveDoor=c=>{const k=String(c?.model||"").toLowerCase();return Object.hasOwn(WAVE_DOOR,k)?WAVE_DOOR[k]:Object.values(WAVE_DOOR).find(m=>m.codes.some(x=>x.toLowerCase()===k))||null;};
+  const waveDoorBinary=s=>s&&String(s.entity_id||'').startsWith('binary_sensor.')&&(!s.attributes?.device_class||['door', 'opening', 'window'].includes(s.attributes.device_class))&&['on','off'].includes(s.state)?s.state:null;
+  const waveDoorMeasure=(s,cls,unit,lo,hi)=>{const a=s?.attributes||{},raw=String(s?.state??'');if(!s||!String(s.entity_id||'').startsWith('sensor.')||(a.device_class&&a.device_class!==cls)||!unit.includes(a.unit_of_measurement)||!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw))return NaN;const v=Number(raw);return Number.isFinite(v)&&v>=lo&&v<=hi?v:NaN;};
+
+  const WAVE_DOOR_CSS=`
+.wave-door-overlay{opacity:0;fill:none;stroke:var(--ds-open,#e9a23d);stroke-width:3;transition:opacity .3s}
+.open .wave-door-overlay,.left_open .wave-door-overlay{opacity:1}
+.wave-door-bg{fill:#737d87;opacity:.45}.closed .wave-door-bg{fill:#6fbf78}
+.wave-door-extra{display:flex;justify-content:center;gap:12px;font-size:12px;color:var(--secondary-text-color)}
+.noanim .wave-door *, .unavailable .wave-door *, .unknown .wave-door *{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){.wave-door *{animation:none!important;transition:none!important}}
+`;
+  const waveDoorArt=(m,label)=>'<svg class="wave-door" viewBox="0 0 240 200" data-view="front" data-model="'+m.label+'" data-order-codes="'+m.codes.join(' ')+'" role="img" aria-label="'+String(label).replace(/[&<>"]/g,'')+'"><rect x="51" y="42" width="110" height="110" rx="7" fill="#e5e8eb" stroke="#b1b7be"/><rect x="54" y="45" width="104" height="104" rx="6" fill="none" stroke="#f6f7f8"/><circle cx="70" cy="62" r="5" fill="#2c3136"/><rect x="137" y="55" width="13" height="13" rx="1.7" fill="#d9dce1" stroke="#a8b0b7"/><circle cx="144" cy="74" r="1.2" fill="#8d939b"/><rect x="167" y="42" width="36" height="110" rx="6" fill="#e1e4e8" stroke="#b1b7be"/><rect class="wave-door-bg" x="104" y="168" width="36" height="4" rx="2"/><path class="wave-door-overlay" d="M114 170h16m-13 -5 -5 5 5 5m9 -10 5 5 -5 5"/></svg>';
+
   const MODELS = {
     front_door: { ow: 100, oh: 160, floor: true, nameKey: 'name', decor: (R, dp) => {
       let g = poly(R(.16, .07, .84, .52), '#e3e6ea', EDGE) + poly(R(.21, .105, .79, .485), 'url(#dsglass)', 'stroke="#8d949b" stroke-width=".7"') + GLINT(dp, .21, .105, .79, .485);
@@ -354,11 +379,197 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
   const EF_E20=`<svg class="ef-entry ef-entry-e20" viewBox="0 0 240 200" role="img" aria-label="eufy Entry Sensor E20 T90E0"><defs><linearGradient id="ef-entry-white"><stop stop-color="#d7dde0"/><stop offset=".2" stop-color="#f8faf9"/><stop offset=".68" stop-color="#f0f2f1"/><stop offset="1" stop-color="#bcc5c9"/></linearGradient></defs><rect class="ef-e20-main" x="58" y="23" width="61" height="158" rx="11" fill="url(#ef-entry-white)" stroke="#a3adb2"/><path d="M64 28V174" stroke="#fff" stroke-width="1.3"/><circle cx="88.5" cy="39" r="4.5" fill="#e5eaeb" stroke="#9aabb2" stroke-width="1.5"/><circle class="ef-e20-bypass" cx="88.5" cy="69" r="12" fill="#f0f3f2" stroke="#aab4b7" stroke-width="1"/><text x="88.5" y="160" text-anchor="middle" font-size="14" fill="#9da5a8">eufy</text><g class="ef-mag"><rect x="124" y="23" width="34" height="158" rx="9" fill="url(#ef-entry-white)" stroke="#a3adb2"/><path d="M129 29V174" stroke="#fff" stroke-width="1"/></g><path class="ef-closed" d="M119 101h5" stroke-width="2.5" stroke-linecap="round"/><g class="ef-open" fill="none" stroke-width="2.5" stroke-linecap="round"><path d="M121 101h10m5 0h10m5 0h10"/><circle class="ef-wave" cx="141" cy="101" r="9" style="transform-origin:141px 101px"/></g><g class="ef-low" transform="translate(205 170)"><rect x="-10" y="-6" width="18" height="12" rx="2" fill="none" stroke="#e95353" stroke-width="2"/><path d="M9-2h3v4H9M-7-3h3v6h-3z" fill="#e95353"/></g><g class="ef-unknown" transform="translate(205 28)"><circle r="10" fill="#353d43" stroke="#eeb64e" stroke-width="2"/><text text-anchor="middle" y="4" font-size="13" fill="#eeb64e">?</text></g><g class="ef-offline" transform="translate(205 28)"><circle r="10" fill="#353d43" stroke="#ec6664" stroke-width="2"/><path d="M-4-4l8 8m0-8-8 8" stroke="#ec6664" stroke-width="2"/></g><g class="ef-tamper-sign" transform="translate(205 65)" role="img"><title>Tamper</title><path d="M0-12L11 8H-11Z" fill="#353d43" stroke="currentColor" stroke-width="2"/><path class="ef-tamper-active" d="M0-5V1m0 3v1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><text class="ef-tamper-unknown" text-anchor="middle" y="5" fill="currentColor" font-size="12">?</text><path class="ef-tamper-unavailable" d="M-4-2l8 8m0-8-8 8" stroke="currentColor" stroke-width="2"/></g></svg>`;
   const EF_E20_CSS=`.ef-tamper-sign,.ef-tamper-active,.ef-tamper-unknown,.ef-tamper-unavailable{opacity:0}.ef-tampered .ef-tamper-sign,.ef-tamper-missing .ef-tamper-sign,.ef-tamper-offline .ef-tamper-sign{opacity:1;color:#eeb64e}.ef-tampered .ef-tamper-sign{color:#ec6664}.ef-tampered .ef-tamper-active,.ef-tamper-missing .ef-tamper-unknown,.ef-tamper-offline .ef-tamper-unavailable{opacity:1}.ef-tamper-offline .ef-tamper-sign{color:#ec6664}.unknown .ef-entry-e20,.unavailable .ef-entry-e20{filter:none}.unknown .ef-e20-main,.unavailable .ef-e20-main{filter:grayscale(.7);opacity:.65}`;
   const EF_ENTRY_CSS = `.ef-mag{transition:transform .6s ease}.open .ef-mag,.left_open .ef-mag{transform:translateX(30px)}.ef-closed,.ef-open,.ef-low,.ef-unknown,.ef-offline{opacity:0}.closed .ef-closed{opacity:.9;stroke:var(--ds-ok)}.open .ef-open,.left_open .ef-open{opacity:1;stroke:var(--ds-c)}.open .ef-wave,.left_open .ef-wave{animation:efContact .9s ease-out infinite}.lowbat .ef-low{opacity:1}.unknown .ef-unknown,.unavailable .ef-offline{opacity:1}.unknown .ef-mag,.unavailable .ef-mag{opacity:.45;transform:translateX(15px)}.unknown .ef-entry,.unavailable .ef-entry{filter:grayscale(.7)}@keyframes efContact{from{transform:scale(1);opacity:.9}to{transform:scale(1.6);opacity:0}}.noanim .ef-entry *, .noanim .ef-entry{animation:none!important;transition:none!important}@media(prefers-reduced-motion:reduce){.ef-entry *,.ef-entry{animation:none!important;transition:none!important}}`;
+  const SHELLY_CONTACT = {
+  "shelly_door_window_1": ["Shelly Door/Window 1","legacy1","white"],
+  "shelly_door_window_2": [
+    "Shelly Door/Window 2",
+    "legacy",
+    "white"
+  ],
+  "shelly_blu_door_window_white": [
+    "Shelly BLU Door/Window White",
+    "basic",
+    "white"
+  ],
+  "shelly_blu_door_window_black": [
+    "Shelly BLU Door/Window Black",
+    "basic",
+    "black"
+  ],
+  "shelly_blu_door_window_brown": [
+    "Shelly BLU Door/Window Brown",
+    "basic",
+    "brown"
+  ],
+  "shelly_blu_door_window_zb_white": [
+    "Shelly BLU Door/Window ZB White",
+    "zb",
+    "white"
+  ],
+  "shelly_blu_door_window_zb_black": [
+    "Shelly BLU Door/Window ZB Black",
+    "zb",
+    "black"
+  ],
+  "shelly_blu_door_window_zb_brown": [
+    "Shelly BLU Door/Window ZB Brown",
+    "zb",
+    "brown"
+  ],
+  "shelly_blu_door_window_mini_zb_white": [
+    "Shelly BLU Door/Window Mini ZB White",
+    "mini",
+    "white"
+  ],
+  "shelly_blu_door_window_mini_zb_black": [
+    "Shelly BLU Door/Window Mini ZB Black",
+    "mini",
+    "black"
+  ],
+  "shelly_blu_door_window_outdoor_zb_ivory": [
+    "Shelly BLU Door/Window Outdoor ZB Ivory",
+    "outdoor",
+    "ivory"
+  ],
+  "shelly_blu_door_window_outdoor_zb_black": [
+    "Shelly BLU Door/Window Outdoor ZB Black",
+    "outdoor",
+    "black"
+  ],
+  "shelly_blu_door_window_outdoor_zb_mocha": [
+    "Shelly BLU Door/Window Outdoor ZB Mocha",
+    "outdoor",
+    "mocha"
+  ]
+};
+
+  const shellyContactArt=(model,view)=>{
+    const [name,kind,finish]=SHELLY_CONTACT[model],side=view==='side';
+    const colors={white:['#f3f4f5','#b9bec5','#a2a9b2'],black:['#292b30','#15171a','#454950'],brown:['#9c633b','#71401e','#b98657'],ivory:['#e4d9c2','#bdb097','#eee5d3'],mocha:['#c4a17b','#977957','#d6ba98']};
+    const [body,edge,ink]=colors[finish],legacy=kind==='legacy'||kind==='legacy1',original=kind==='legacy1',mini=kind==='mini',outdoor=kind==='outdoor';
+    const w=original?42:legacy?40:mini?91:outdoor?105:122,h=legacy?151:mini?105:outdoor?148:122,x=legacy?86:47,y=(190-h)/2;
+    const magW=original?29:legacy?19:mini?23:outdoor?20:30,magH=original?96:legacy?95:mini?104:outdoor?111:122,mx=x+w+7,my=y+(h-magH)/2;
+    const outline=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${outdoor?9:legacy?8:mini?9:5}" fill="${body}" stroke="${edge}"/><rect x="${x+2}" y="${y+2}" width="${w-4}" height="${h-4}" rx="${outdoor?8:legacy?7:mini?8:4}" fill="none" stroke="#fff2"/>`;
+    const texture=finish==='brown'?Array.from({length:14},(_,i)=>`<path d="M${x+5+i*(w-10)/14} ${y+5}q${i%2?4:-3} 35 0 ${h-10}" stroke="${edge}" opacity=".22" fill="none"/>`).join(''):outdoor?Array.from({length:22},(_,i)=>`<path d="M${x+5} ${y+8+i*(h-17)/22}h${w-10}" stroke="${edge}" opacity=".3"/>`).join(''):'';
+    return `<svg class="shelly-art" data-view="${side?'side':'front'}" data-finish="${finish}" viewBox="0 0 240 200" role="img" aria-label="${name}"><ellipse cx="120" cy="184" rx="86" ry="7" fill="#0002"/>
+     <g transform="${side?'matrix(.86 .045 0 .94 0 4)':'translate(0 0)'}">
+      ${side?`<rect x="${x+13}" y="${y-4}" width="${w}" height="${h}" rx="8" fill="${edge}"/>`:''}
+      ${outline(x,y,w,h)}${texture}
+      ${legacy?`<circle cx="${x+w/2}" cy="${y+(original?h*.25:19)}" r="${original?2.6:2.2}" fill="${original?'#555b64':ink}"/>`:mini?`<circle cx="${x+18}" cy="${y+23}" r="4.5" fill="${edge}"/><circle cx="${x+w-18}" cy="${y+23}" r="4.5" fill="${edge}"/><rect x="${x+7}" y="${y+7}" width="${w-14}" height="${h-14}" rx="15" fill="none" stroke="${ink}" opacity=".4"/>`:outdoor?`<rect x="${x+18}" y="${y+29}" width="${w-36}" height="36" rx="12" fill="${body}" stroke="${edge}"/><circle cx="${x+w/2}" cy="${y+47}" r="9" fill="none" stroke="${edge}"/><path d="M${x+42} ${y+h-8}h21" stroke="${edge}" stroke-width="3" stroke-linecap="round"/>`:`<circle cx="${x+18}" cy="${y+21}" r="5.8" fill="#282b30"/><rect x="${x+w-30}" y="${y+11}" width="14" height="15" rx="2" fill="none" stroke="${ink}"/>`}
+      <g class="shelly-mag">${side?`<rect x="${mx+12}" y="${my-4}" width="${magW}" height="${magH}" rx="4" fill="${edge}"/>`:''}${outline(mx,my,magW,magH)}</g>
+     </g><path class="shelly-contact-cue" d="M104 188h32" stroke="var(--ds-ok)" stroke-width="3" stroke-linecap="round"/>
+    </svg>`;
+  };
+  const sonoffStyle = `
+    ha-card.compact:has(svg.sonoff){display:flex;flex-direction:column;padding:6px;box-sizing:border-box}
+    ha-card.compact svg.sonoff{flex:1 1 125px;min-height:0;max-height:140px;width:100%;margin:3px auto}
+    ha-card.compact:has(svg.sonoff) .head{flex:none;gap:3px}
+    ha-card.compact:has(svg.sonoff) .title{font-size:12px;line-height:15px}
+    ha-card.compact:has(svg.sonoff) .badge{font-size:10px;padding:1px 5px}
+    ha-card.compact:has(svg.sonoff) .tiles{grid-template-columns:repeat(auto-fit,minmax(86px,1fr));margin-top:2px;gap:3px}
+    ha-card.compact:has(svg.sonoff) .tile{padding:2px}
+    ha-card.compact:has(svg.sonoff) .line{margin-top:1px}
+
+    .sonoff .signal{opacity:0;transition:opacity .32s ease}
+    .motion .sonoff .signal,.online .sonoff .signal{opacity:1}
+    .sonoff .magnet{transition:transform .32s ease}
+    .open .sonoff .magnet,.left_open .sonoff .magnet{transform:translateX(31px)}
+    .unknown .sonoff .magnet,.unavailable .sonoff .magnet{visibility:hidden}
+    .unknown .sonoff *,.unavailable .sonoff *,.noanim .sonoff *{transition:none}
+    @media(prefers-reduced-motion:reduce){.sonoff *{transition:none!important}}
+  `;
+  const sonoffArt = (label, body) => `<svg class="sonoff" data-view="front" viewBox="0 0 240 200" role="img" aria-label="SONOFF ${label}">
+    <defs>
+      <linearGradient id="shell"><stop stop-color="#c6c7cb"/><stop offset=".04" stop-color="#e9e9ed"/><stop offset=".22" stop-color="#fcfcfe"/><stop offset=".62" stop-color="#f1f0f4"/><stop offset=".95" stop-color="#d6d6db"/><stop offset="1" stop-color="#babcc2"/></linearGradient>
+      <linearGradient id="lip" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".9"/><stop offset=".15" stop-color="#fff" stop-opacity="0"/><stop offset=".7" stop-opacity="0"/><stop offset="1" stop-color="#424054" stop-opacity=".22"/></linearGradient>
+      <radialGradient id="shade"><stop stop-color="#182231" stop-opacity=".31"/><stop offset="1" stop-color="#182231" stop-opacity="0"/></radialGradient>
+    </defs>
+    <ellipse cx="120" cy="178" rx="82" ry="9" fill="url(#shade)"/>${body}</svg>`;
+  const contacts = {sonoff_snzb_04p:'SNZB-04P', sonoff_snzb_04pr2:'SNZB-04PR2', sonoff_snzt_04p:'SNZT-04P', sonoff_dw2_wi_fi:'DW2-Wi-Fi'};
+  function contactFace(id) {
+    const slim = id === 'SNZB-04PR2' || id === 'SNZT-04P';
+    const block = (x,y,w,h,r) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="url(#shell)" stroke="#bbbcc4" stroke-width=".65"/><rect x="${x+1}" y="${y+1}" width="${w-2}" height="${h-2}" rx="${r}" fill="url(#lip)"/>`;
+    if (id === 'DW2-Wi-Fi') {
+      return sonoffArt(id, block(48,17,71,161,6) + `
+        <path d="M53 21v151m61-151v151" stroke="#fff" opacity=".56"/>
+        <path d="M110 96h5" stroke="#bfc0c5"/>
+        <circle cx="83.5" cy="145" r="1.8" fill="#bbbcc0"/><circle cx="83.5" cy="145" r="1" fill="#494a4f"/>
+        <g class="magnet">${block(127,50,34,95,5)}
+          <path d="M131 54v87m26-87v87" stroke="#fff" opacity=".5"/>
+          <path d="M130 96h4" stroke="#bfc0c5"/>
+        </g>`);
+    }
+    return sonoffArt(id, slim
+      ? block(74,18,47,159,4) + `<path d="M75 27h45m-45 142h45" stroke="#cfcfd4"/><text x="97" y="142" font-size="6" fill="#bbbcc3" text-anchor="middle">SONOFF</text><g class="magnet">${block(132,18,23,51,3)}<path d="M133 23h21m-21 41h21" stroke="#c9c9cd"/></g>`
+      : block(44,26,93,151,9) + `<path d="M49 30h83M49 173h83" stroke="#fff"/><path d="M114 100h7" stroke="#b5b6bb" stroke-linecap="round"/><g class="magnet">${block(147,62,34,79,4)}<path d="M150 100h6" stroke="#cbccd1"/></g>`);
+  }
+  function observation(c,id,state) {
+    if (!contacts[c.model] || !state) return state;
+    if (!/^binary_sensor[.][a-z0-9_]+$/.test(id)) return null;
+    return ['unknown','unavailable','on','off'].includes(state.state) ? state : {...state, state:'unknown'};
+  }
+  // Storefront pack codes from the prototype share one model option.
+  const packIds = {
+    sonoff_6920075740646: 'sonoff_snzb_04p',
+    sonoff_6920075743654: 'sonoff_snzb_04p',
+    sonoff_6979033600140: 'sonoff_snzb_04pr2',
+    sonoff_6979033600225: 'sonoff_snzb_04pr2',
+    sonoff_6979033601260: 'sonoff_snzt_04p',
+    sonoff_6920075775891: 'sonoff_dw2_wi_fi'
+  };
+  const normalizeModel = c => c && Object.prototype.hasOwnProperty.call(packIds, c.model)
+    ? { ...c, model: packIds[c.model] } : c;
+
+  const isSS=m=>SS.has(m,'entry'),isHue=m=>HD.has(m,'contact'),isAbode=m=>ABODE.opts('door').some(x=>x.value===m);
+  const namedContact=c=>efEntry(c.model)||Object.hasOwn(SHELLY_CONTACT,c.model)||!!waveDoor(c)||Object.hasOwn(contacts,c.model)||isSS(c.model)||isHue(c.model)||isAbode(c.model);
+  const nativeOptions=()=>[
+    {value:EUFY_ENTRY,label:'eufy Entry Sensor T8900 (white)'},{value:EUFY_ENTRY_E20,label:'eufy Entry Sensor E20 T90E0 (white)'},
+    ...Object.entries(SHELLY_CONTACT).map(([value,p])=>({value,label:p[0]})),
+    ...Object.entries(WAVE_DOOR).map(([value,p])=>({value,label:'Shelly '+p.label})),
+    ...Object.entries(contacts).map(([value,label])=>({value,label:'SONOFF '+label})),...SS.options('entry'),...HD.options('contact'),...ABODE.opts('door')
+  ];
+  const contactConfig=input=>{
+    const c=normalizeModel(input);
+    if(!namedContact(c))return ABODE.m(c)?{...c,model:'front_door'}:c;
+    if(isAbode(c.model)){const out=ABODE.config(c);if(selectedDevices(c).length>1)out.entity=false;return out;}
+    const out=Object.fromEntries(Object.entries(c).filter(([k])=>['type','model','name','device','entity','entity_battery','entity_tamper','entity_illuminance','entity_tilt','view','compact','language','locale','animations','illustration_size','transparent','tile_background','tile_order','labels','show_status','show_battery','show_since','open_alert_minutes','battery_low'].includes(k)));
+    if(!waveDoor(c)){delete out.entity_illuminance;delete out.entity_tilt;}if(c.model!==EUFY_ENTRY_E20)delete out.entity_tamper;return out;
+  };
+  const selectedDevices=c=>Array.isArray(c.device)?c.device:c.device?[c.device]:[];
+  const nativeRead=(self,id,domain)=>{
+    if(typeof id!=='string'||!domain.some(d=>id.startsWith(d+'.')))return null;
+    const c=self._c,ids=selectedDevices(c),entry=self._hass?.entities?.[id];
+    if(ids.length>1||entry&&ids.length===1&&entry.device_id!==ids[0])return null;
+    if(entry&&isSS(c.model)&&entry.platform&&entry.platform!=='simplisafe')return null;
+    if(entry&&isHue(c.model)&&entry.platform&&entry.platform!=='hue')return null;
+    return self._st(id);
+  };
+  const validNativeContact=(c,s)=>{
+    if(!s)return false;
+    if(isSS(c.model))return !!SS.binary(s,'door');
+    if(isHue(c.model))return !!HD.binary(s,'door','window','opening','garage_door');
+    const dc=s.attributes?.device_class;
+    if(dc&&!['door','window','opening','garage_door'].includes(dc))return false;
+    return /^(on|off)$/.test(String(s.state))||(efEntry(c.model)&&/^(open|opened|closed|true|false)$/i.test(String(s.state)));
+  };
+  const strictBattery=(c,s,id)=>{
+    if(!s)return {bat:NaN,bin:false,low:false};
+    if(isSS(c.model))s=SS.battery(s);
+    else if(isHue(c.model))s=HD.battery(s);
+    if(!s)return {bat:NaN,bin:false,low:false};
+    const dc=s.attributes?.device_class,raw=String(s.state??'').trim();
+    if(dc&&dc!=='battery')return {bat:NaN,bin:false,low:false};
+    if(/^binary_sensor\./.test(id)&&/^(on|off|true|false|low|normal)$/i.test(raw))return {bat:NaN,bin:true,low:/^(on|true|low)$/i.test(raw)};
+    const v=/^\d+(?:[.,]\d+)?$/.test(raw)?Number(raw.replace(',','.')):NaN,bat=/^sensor\./.test(id)&&s.attributes?.unit_of_measurement==='%'&&v>=0&&v<=100?v:NaN;
+    return {bat,bin:false,low:Number.isFinite(bat)&&bat<Number(c.battery_low)};
+  };
   const TILES = [['battery', 'mdi:battery', 'show_battery'], ['since', 'mdi:clock-outline', 'show_since']];
 
   class ApplianceDoorSensorCard extends HTMLElement {
     // option `device` (see core/device.js)
-    static get deviceRules() {
+    static deviceRules(c={}) {
+      if (isAbode(c.model)) return ABODE.rules(c);
+      if (namedContact(c)) return selectedDevices(c).length>1?{}:{entity:'binary_sensor@door+one;binary_sensor@window+one;binary_sensor@opening+one;binary_sensor@garage_door+one',entity_battery:'binary_sensor@battery+one;sensor@battery+one'};
       return {
         _: 'battery', entity: 'binary_sensor@door;binary_sensor@window;binary_sensor@garage_door;binary_sensor@opening;binary_sensor:contact',
       };
@@ -374,7 +585,7 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
     setConfig(c) {
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object' || (!c.entity && !(c.device && c.device.length))) throw new Error('entity is required');
-      this._c = { model: 'front_door', open_alert_minutes: 5, battery_low: 20, show_status: true, show_battery: true, show_since: true, ...c };
+      this._c = contactConfig({ model: 'front_door', open_alert_minutes: 5, battery_low: 20, show_status: true, show_battery: true, show_since: true, ...c });
       this._built = false;
       if (this._hass) this._render();
     }
@@ -383,6 +594,7 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
     _sensors() {
       const side = (v) => (/^(left|right)$/.test(v) ? v : '');
       const c = this._c, out = [{ id: c.entity, name: '', side: side(c.side) }], seen = new Set([c.entity]);
+      if(namedContact(c))return out;
       (Array.isArray(c.entities) ? c.entities : []).forEach((x) => {
         const id = typeof x === 'string' ? x : x && x.entity;
         if (id && typeof id === 'string' && !seen.has(id)) { seen.add(id); out.push({ id, name: (x && x.name) || '', side: side(x && x.side) }); }
@@ -394,7 +606,7 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
     _sideOf(x, i) { return x.side || (i ? '' : 'right'); }
     _watched() { const l = this._sensors(), s = this._sided(l), has = (d) => l.some((x, i) => this._sideOf(x, i) === d); return { left: s && has('left'), right: !s || has('right') }; }
     _use() { const M = MODELS[this._c.model] || MODELS.front_door; const p = (M.pitch || 0) * Math.PI / 180; G.ow = M.ow; G.oh = M.oh; G.cp = Math.cos(p); G.sp = Math.sin(p); const v = (M.view || TH) * Math.PI / 180; G.ct = Math.cos(v); G.st = Math.sin(v); return M; }
-    set hass(h) { const ch = this._c && window.applianceChanged(this, h, this._c); this._hass = h; if (ch) this._render(); }
+    set hass(h) { const ch = this._c && window.applianceChanged(this, h, this._c); this._hass = h; if (ch || namedContact(this._c||{})) this._render(); }
     getCardSize() { return 5; }
     getGridOptions() { return { columns: 6, min_columns: 3, rows: 'auto', min_rows: 1 }; }
     // animation coupée en cours : on oublie la cible pour que le prochain rendu reprenne le mouvement depuis l'angle atteint
@@ -414,20 +626,20 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
       catch (e) { return `${Math.floor(n)} ${u[0]}`; }
     }
 
-    _title() { const m = this._c.model; return this._c.name || (m === EUFY_ENTRY ? 'eufy Entry Sensor T8900' : m===EUFY_ENTRY_E20 ? 'eufy Entry Sensor E20 T90E0' : USP.has(m) ? USP.title(m) : this._t((MODELS[m] || MODELS.front_door).nameKey)); }
+    _title() { const m = this._c.model; return this._c.name || (Object.hasOwn(SHELLY_CONTACT,m)?SHELLY_CONTACT[m][0]:waveDoor(this._c)?'Shelly '+waveDoor(this._c).label:Object.hasOwn(contacts,m)?'SONOFF '+contacts[m]:isSS(m)?SS.name(m):isHue(m)?HD.name(m):m === EUFY_ENTRY ? 'eufy Entry Sensor T8900' : m===EUFY_ENTRY_E20 ? 'eufy Entry Sensor E20 T90E0' : USP.has(m) ? USP.title(m) : this._t((MODELS[m] || MODELS.front_door).nameKey)); }
 
     _build() {
-      const M = this._use(), root = this.shadowRoot || this.attachShadow({ mode: 'open' }), ring = RINGS[this._c.model], eufy = efEntry(this._c.model), e20=this._c.model===EUFY_ENTRY_E20;
-      root.innerHTML = `<style>${CSS}${ring ? RING_CSS : ''}${eufy ? EF_ENTRY_CSS : ''}${e20?EF_E20_CSS:''}</style><ha-card>
+      const M = this._use(), root = this.shadowRoot || this.attachShadow({ mode: 'open' }), ring = RINGS[this._c.model], eufy = efEntry(this._c.model), e20=this._c.model===EUFY_ENTRY_E20,wd=waveDoor(this._c);
+      root.innerHTML = `<style>${CSS}${ring ? RING_CSS : ''}${eufy ? EF_ENTRY_CSS : ''}${e20?EF_E20_CSS:''}${wd?WAVE_DOOR_CSS:''}${Object.hasOwn(contacts,this._c.model)?sonoffStyle:''}${isSS(this._c.model)?SS.css:''}${isHue(this._c.model)?HD.css:''}</style><ha-card>
         <div class="head"><div class="title" id="dstitle"></div><div class="badge" id="dsbadge"></div></div>
-        ${eufy ? (e20?EF_E20:EF_ENTRY) : USP.has(this._c.model) ? USP.svg(this._title()) : ring ? RK.svg(this._c.name || this._t('name'), ring, this._c.finish) : `<svg viewBox="0 0 240 200" role="img" aria-label="${(this._c.name || this._t(M.nameKey)).replace(/"/g, '')}">${defs(M)}
+        ${eufy ? (e20?EF_E20:EF_ENTRY) : Object.hasOwn(SHELLY_CONTACT,this._c.model)?shellyContactArt(this._c.model,this._c.view):wd?waveDoorArt(wd,this._title()):Object.hasOwn(contacts,this._c.model)?contactFace(contacts[this._c.model]):isSS(this._c.model)?SS.svg(this._c.model):isHue(this._c.model)?HD.svg(this._c.model):USP.has(this._c.model) ? USP.svg(this._title()) : ring ? RK.svg(this._c.name || this._t('name'), ring, this._c.finish) : `<svg viewBox="0 0 240 200" role="img" aria-label="${(this._c.name || this._t(M.nameKey)).replace(/"/g, '')}">${defs(M)}
           <ellipse class="halo" cx="120" cy="96" rx="116" ry="100"/>${M.floor ? '<ellipse cx="120" cy="184" rx="86" ry="6" fill="#000" fill-opacity=".28"/>' : ''}
           ${M.roof ? `<g>${roofTiles(M)}</g>` : ''}<g id="dsscene"></g><g>${frame(M, this._watched())}</g>${M.roof ? '<g id="dsfront" clip-path="url(#dsfclip)" opacity=".999"></g>' : ''}${RAIN_MODELS.includes(this._c.model) ? `<g class="rain" id="dsrain">${RAIN}</g>` : ''}</svg>`}
-        <div class="chips" id="dschips"></div>
+        <div class="chips" id="dschips"></div>${wd?'<div class="wave-door-extra"><span id="wdlux"></span><span id="wdtilt"></span></div>':''}
         <div class="alert" id="dsalert"><ha-icon icon="mdi:clock-alert-outline"></ha-icon><span></span></div>
         <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
       </ha-card>`;
-      window.applianceBindIllus(this, root.querySelector('svg'), () => this._more(this._c.entity));
+      if(namedContact(this._c))root.querySelector('svg').addEventListener('click',()=>this._more(this._c.entity));else window.applianceBindIllus(this, root.querySelector('svg'), () => this._more(this._c.entity));
       root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => this._more({ battery: this._c.entity_battery, since: this._sinceId || this._c.entity }[el.dataset.k])));
       this._root = root; this._card = root.querySelector('ha-card'); this._scene = root.getElementById('dsscene'); this._built = true; this._a = null; this._tgt = null;
     }
@@ -453,9 +665,10 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
     }
 
     _render() {
+      if(isAbode(this._c.model))return ABODE.render(this,k=>this._t(k));
       if (!this._built) this._build();
-      const c = this._c, r = this._root, card = this._card, sensors = this._sensors().map((x) => ({ ...x, st: this._st(x.id) })),e20=c.model===EUFY_ENTRY_E20;
-      const validContact=x=>this._ok(x.st)&&(!e20||/^(on|off|open|opened|closed|true|false)$/i.test(String(x.st.state)));
+      const c = this._c, r = this._root, card = this._card,native=namedContact(c),wd=waveDoor(c),sensors=this._sensors().map(x=>({...x,st:native?nativeRead(this,x.id,['binary_sensor']):this._st(x.id)})),e20=c.model===EUFY_ENTRY_E20;
+      const validContact=x=>native?validNativeContact(c,x.st):this._ok(x.st);
       const openOf = (x) => validContact(x) && /^(on|open|opened|true)$/.test(String(x.st.state).toLowerCase());
       const aliveL = sensors.filter(validContact), openL = sensors.filter(openOf);
       const alive = aliveL.length > 0, isOpen = openL.length > 0;
@@ -464,23 +677,23 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
       const pick = isOpen ? openL.reduce((a, x) => (when(x) < when(a) ? x : a)) : (aliveL.length ? aliveL.reduce((a, x) => (when(x) > when(a) ? x : a)) : sensors[0]);
       const s = pick.st, raw = alive ? '' : String((sensors[0].st && sensors[0].st.state) || 'unavailable').toLowerCase();
       this._sinceId = pick.id;
-      const mins = isOpen ? (Date.now() - when(pick)) / 60000 : 0;
+      const mins = isOpen&&(!native||when(pick)>0) ? (Date.now() - when(pick)) / 60000 : 0;
       const left = isOpen && Number(c.open_alert_minutes) > 0 && mins >= Number(c.open_alert_minutes);
-      const st = !alive ? (raw === 'unknown' || e20&&raw!=='unavailable' ? 'unknown' : 'unavailable') : left ? 'left_open' : isOpen ? 'open' : 'closed';
+      const st = !alive ? (raw === 'unknown' || (efEntry(c.model)||Object.hasOwn(contacts,c.model))&&raw!=='unavailable' ? 'unknown' : 'unavailable') : left ? 'left_open' : isOpen ? 'open' : 'closed';
       // batterie : % (sensor) ou binary_sensor « pile faible »
-      const bS = this._st(c.entity_battery), bin = !!bS && /^binary_sensor\./.test(c.entity_battery), bat = !bin && this._ok(bS) && (!efEntry(c.model) || bS.attributes?.unit_of_measurement === '%') ? parseFloat(String(bS.state).replace(',', '.')) : NaN;
-      const checkedBat=e20&&(!/^\d+(?:[.,]\d+)?$/.test(String(bS?.state??'').trim())||bat<0||bat>100)?NaN:bat;
-      const binKnown=bin&&this._ok(bS)&&(!e20||/^(on|off|true|false|low|normal)$/i.test(String(bS.state)));
-      const low = bin ? binKnown && /^(on|true|low)$/i.test(bS.state) : isFinite(checkedBat) && checkedBat < Number(c.battery_low);
+      const bS=native?nativeRead(this,c.entity_battery,['sensor','binary_sensor']):this._st(c.entity_battery);
+      const B=native?strictBattery(c,bS,c.entity_battery):null,bin=native?B.bin:!!bS&&/^binary_sensor\./.test(c.entity_battery),checkedBat=native?B.bat:!bin&&this._ok(bS)?parseFloat(String(bS.state).replace(',','.')):NaN,binKnown=native?B.bin:bin&&this._ok(bS);
+      const low=native?B.low:bin?this._ok(bS)&&/^(on|true|low)$/i.test(bS.state):isFinite(checkedBat)&&checkedBat<Number(c.battery_low);
       // pluie : binary_sensor, capteur (> 0) ou météo ; fenêtre ouverte sous la pluie : alerte sans attendre
       const rS = RAIN_MODELS.includes(c.model) ? this._st(c.entity_rain) : null, rv = rS ? String(rS.state).toLowerCase() : '';
       const rain = !!rS && (/^(on|true|wet)$/.test(rv) || /rain|pour|hail/.test(rv) || parseFloat(rv) > 0), wet = rain && isOpen;
-      const tamper=e20&&typeof c.entity_tamper==='string'&&c.entity_tamper.startsWith('binary_sensor.')?this._st(c.entity_tamper):null;
+      const ts=e20?nativeRead(this,c.entity_tamper,['binary_sensor']):null,tamper=ts&&(!ts.attributes?.device_class||ts.attributes.device_class==='tamper')?ts:null;
       const tamperClass=e20&&c.entity_tamper?(tamper?.state==='on'?' ef-tampered':!tamper||tamper.state==='unavailable'?' ef-tamper-offline':tamper.state!=='off'?' ef-tamper-missing':''):'';
       if(e20){const title=r.querySelector('.ef-tamper-sign title');if(title)title.textContent=window.applianceEditorLabel(RK.label('entity_tamper'),this._hass);}
-      card.className = `${st}${tamperClass}${rain ? ' raining' : ''}${wet ? ' rain_open' : ''}${low ? ' lowbat' : ''}${c.animations === false ? ' noanim' : ''}`;
+      card.className = `${st}${tamperClass}${native?' native-contact':''}${(Object.hasOwn(SHELLY_CONTACT,c.model)||wd)&&c.compact?' shelly-compact':''}${Object.hasOwn(contacts,c.model)&&c.compact?' compact':''}${rain ? ' raining' : ''}${wet ? ' rain_open' : ''}${low ? ' lowbat' : ''}${c.animations === false ? ' noanim' : ''}`;
+      if(wd){const lux=waveDoorMeasure(nativeRead(this,c.entity_illuminance,['sensor']),'illuminance',['lx'],0,1000000),tilt=waveDoorMeasure(nativeRead(this,c.entity_tilt,['sensor']),'angle',['°'],0,180);r.getElementById('wdlux').textContent=Number.isFinite(lux)?Math.round(lux)+' lx':'';r.getElementById('wdtilt').textContent=Number.isFinite(tilt)?Math.round(tilt)+'°':'';}
       r.getElementById('dstitle').textContent = this._title();
-      const badge = r.getElementById('dsbadge'); badge.textContent = this._t(st); badge.style.display = c.show_status === false ? 'none' : '';
+      const badge = r.getElementById('dsbadge'); badge.textContent = this._t(st==='unknown'&&Object.hasOwn(contacts,c.model)?'reported_unknown':st); badge.style.display = c.show_status === false ? 'none' : '';
       const al = r.getElementById('dsalert'); al.classList.toggle('on', left || wet); al.classList.toggle('off', !(Number(c.open_alert_minutes) > 0) && !rS); // hauteur réservée : la tuile ne change plus de taille à l'alerte
       al.querySelector('ha-icon').setAttribute('icon', wet ? 'mdi:weather-pouring' : 'mdi:clock-alert-outline');
       al.querySelector('span').textContent = wet ? this._t('rain_open') : left ? this._t('open_for').replace('{time}', this._dur(s)) : '';
@@ -490,7 +703,8 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
       const sided = this._sided(sensors), sideOf = this._sideOf, double = !!(MODELS[c.model] || {}).double;
       const leaf = (d) => sensors.some((x, i) => sideOf(x, i) === d && openOf(x));
       r.querySelectorAll('.led').forEach((el) => el.classList.toggle('shut', sided && double && isOpen && !leaf(el.dataset.leaf))); // voyant vert sur le vantail resté fermé
-      if (USP.has(c.model)) USP.draw(this, [...sensors.map((x) => [x.id, 'contact']), [c.entity_battery, 'battery'], ...(Array.isArray(c.indicators) ? c.indicators : []).map((id) => [id])]);
+      if (native) { /* Native CSS follows the mapped contact. */ }
+      else if (USP.has(c.model)) USP.draw(this, [...sensors.map((x) => [x.id, 'contact']), [c.entity_battery, 'battery'], ...(Array.isArray(c.indicators) ? c.indicators : []).map((id) => [id])]);
       else if (sided) this._swing(leaf('right') ? 1 : 0, leaf('left') ? 1 : 0, sensors.some((x, i) => sideOf(x, i) === 'left'));
       else this._swing(isOpen ? 1 : 0, double && isOpen ? 1 : 0);
       if (RINGS[c.model]) window.applianceMarks(r.querySelector('.marks'), this._hass, [['link', c.entity], ['battery', c.entity_battery, RK.battery(this._hass, c)], ['tamper', c.entity_tamper], ['bypass', c.entity_bypass], ['tone', c.entity_chirp], ['comm', c.entity_info]]);
@@ -508,8 +722,8 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
       }
 
       const V = {
-        battery: [c.entity_battery, isFinite(checkedBat) ? String(Math.round(checkedBat)) : (efEntry(c.model) ? binKnown : this._ok(bS)) ? this._t(low ? 'low' : 'ok') : '--', isFinite(checkedBat) ? '%' : '', low ? 'bad' : ''],
-        since: [efEntry(c.model) && !alive ? '' : pick.id, this._dur(s), '', ''],
+        battery: [c.entity_battery, isFinite(checkedBat) ? String(Math.round(checkedBat)) : (native ? binKnown : this._ok(bS)) ? this._t(low ? 'low' : 'ok') : '--', isFinite(checkedBat) ? '%' : '', low ? 'bad' : ''],
+        since: [native && !alive ? '' : pick.id, this._dur(s), '', ''],
       };
       r.querySelector('.tile[data-k="battery"] ha-icon').setAttribute('icon', low ? 'mdi:battery-alert' : 'mdi:battery');
       TILES.forEach(([k, , opt]) => {
@@ -524,7 +738,7 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
 
   /* ---- éditeur visuel ---- */
   class ApplianceDoorSensorCardEditor extends HTMLElement {
-    setConfig(c) { this._c = c; this._draw(); }
+    setConfig(c) { this._c = contactConfig(c); this._draw(); }
     set hass(h) { this._hass = h; if (this._form) this._form.hass = h; }
     // capteurs supplémentaires, toujours sous la forme { entity, … }
     _extra() { return (Array.isArray(this._c.entities) ? this._c.entities : []).map((x) => (typeof x === 'string' ? { entity: x } : x)).filter((x) => x && x.entity); }
@@ -541,7 +755,7 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
             return Object.keys(o).length > 1 ? o : id;
           });
           if (!v.side) delete v.side;
-          this._c = v;
+          const previous=this._c.model;this._c=contactConfig(v);if(previous!==this._c.model)this._draw();
           this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true }));
         });
         this.appendChild(this._form);
@@ -553,9 +767,19 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
       const leafSel = { select: { mode: 'dropdown', options: [{ value: 'left', label: tr.leaf_left }, { value: 'right', label: tr.leaf_right }] } };
       this._form.data = { ...this._c, ...(this._c.entities ? { entities: extra.map((x) => x.entity) } : {}), ...(slide ? Object.fromEntries(extra.map((x) => [`side:${x.entity}`, x.side])) : {}) };
       this._form.schema = [
-        { name: 'device', selector: { device: { multiple: true } } },
+        { name: 'device', selector: { device: { multiple: !namedContact(this._c) } } },
         { name: 'name', selector: { text: {} } },
-        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: 'front_door', label: tr.model_front_door }, { value: 'service_door', label: tr.model_service_door }, { value: 'interior_door', label: tr.model_interior_door }, { value: 'wooden_door', label: tr.model_wooden_door }, { value: 'sliding_door', label: tr.model_sliding_door }, { value: 'window', label: tr.model_window }, { value: 'double_window', label: tr.model_double_window }, { value: 'wooden_double_window', label: tr.model_wooden_double_window }, { value: 'roof_window', label: tr.model_roof_window }, ...USP.options('unifi_entry', 'unifi_entry_recessed', 'unifi_sense'), ...RK.models(RINGS), {value:EUFY_ENTRY,label:'eufy Entry Sensor T8900 (white)'},{value:EUFY_ENTRY_E20,label:'eufy Entry Sensor E20 T90E0 (white)'}] } } },
+        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: 'front_door', label: tr.model_front_door }, { value: 'service_door', label: tr.model_service_door }, { value: 'interior_door', label: tr.model_interior_door }, { value: 'wooden_door', label: tr.model_wooden_door }, { value: 'sliding_door', label: tr.model_sliding_door }, { value: 'window', label: tr.model_window }, { value: 'double_window', label: tr.model_double_window }, { value: 'wooden_double_window', label: tr.model_wooden_double_window }, { value: 'roof_window', label: tr.model_roof_window }, ...USP.options('unifi_entry', 'unifi_entry_recessed', 'unifi_sense'), ...RK.models(RINGS), ...nativeOptions()] } } },
+        ...(namedContact(this._c)?[
+          ...(Object.hasOwn(SHELLY_CONTACT,this._c.model)?[{name:'view',selector:{select:{mode:'dropdown',options:['front','side'].map(value=>({value,label:tr['v_'+value]}))}}}]:[]),
+          ...(Object.hasOwn(SHELLY_CONTACT,this._c.model)||waveDoor(this._c)||Object.hasOwn(contacts,this._c.model)?[{name:'compact',selector:{boolean:{}}}]:[]),
+          {name:'entity',required:true,selector:{entity:{domain:'binary_sensor'}}},
+          ...(!isAbode(this._c.model)?[{name:'entity_battery',selector:{entity:{domain:['sensor','binary_sensor']}}},{name:'battery_low',selector:{number:{min:1,max:100,step:1,mode:'box',unit_of_measurement:'%'}}},{name:'open_alert_minutes',selector:{number:{min:0,max:1440,step:1,mode:'box',unit_of_measurement:'min'}}}]:[]),
+          ...(this._c.model===EUFY_ENTRY_E20?RK.fields('tamper'):[]),
+          ...(waveDoor(this._c)?[{name:'entity_illuminance',selector:{entity:{domain:'sensor',device_class:'illuminance'}}},{name:'entity_tilt',selector:{entity:{domain:'sensor'}}}]:[]),
+          {name:'labels',selector:{object:{}}},{name:'illustration_size',selector:{number:{min:30,max:300,step:5,mode:'slider',unit_of_measurement:'%'}}},{name:'transparent',selector:{boolean:{}}},window.applianceLanguageField(T),
+          {type:'grid',name:'',schema:[bool('show_status'),bool('show_battery'),bool('show_since'),bool('animations')]},
+        ]:[
         ...RK.finish(RINGS, this._c),
         { name: 'entity', required: true, selector: { entity: { domain: 'binary_sensor' } } },
         { name: 'entities', selector: { entity: { domain: 'binary_sensor', multiple: true } } },
@@ -576,10 +800,11 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
         ...window.applianceActionFields,
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_status'), bool('show_battery'), bool('show_since'), bool('animations')] },
+        ]),
       ];
       const nm = (id) => { const s = this._hass && this._hass.states && this._hass.states[id]; return (s && s.attributes && s.attributes.friendly_name) || id || ''; };
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
-      this._form.computeLabel = (s) => (s.name === 'side' ? `${tr.leaf} – ${nm(this._c.entity)}` : s.name.startsWith('side:') ? `${tr.leaf} – ${nm(s.name.slice(5))}` : null) || window.applianceEditorLabel(s.name === 'model' ? 'door_model' : s.name === 'entities' ? 'door_entities' : RK.label(s.name), this._hass);
+      this._form.computeLabel = (s) => s.name==='view'?tr.view:(s.name === 'side' ? `${tr.leaf} – ${nm(this._c.entity)}` : s.name.startsWith('side:') ? `${tr.leaf} – ${nm(s.name.slice(5))}` : null) || window.applianceEditorLabel(s.name === 'model' ? 'door_model' : s.name === 'entities' ? 'door_entities' : RK.label(s.name), this._hass);
     }
   }
   customElements.define(TAG + '-editor', ApplianceDoorSensorCardEditor);

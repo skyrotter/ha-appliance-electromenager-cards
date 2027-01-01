@@ -212,6 +212,12 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
   };
 
   const EUFY_KEYPAD='eufy_keypad_t8960';
+  // Native Eufy is a display only: no action, control or extra tile schema.
+  const eufyConfig = c => c.model !== EUFY_KEYPAD ? c : Object.fromEntries(
+    Object.entries(c).filter(([k]) => ['type','model','name','language','locale','illustration_size','transparent','tile_background','tile_order','show_status','show_battery','show_charging','animations','entity','entity_battery','entity_charging','labels'].includes(k)));
+  const eufyMode = raw => ({disarmed:'disarmed',ready:'ready',armed_away:'armed',armed_home:'armed_partial',armed_night:'armed_partial',armed_vacation:'armed_partial',armed_custom_bypass:'armed_partial',arming:'exit_delay',pending:'entry_delay',triggered:'intrusion',unavailable:'unavailable',away:'armed',home:'armed_partial'})[String(raw).trim().toLowerCase()] || 'unknown';
+  const eufyEntity = (id, domain) => typeof id === 'string' && domain.some(d => id.startsWith(d + '.'));
+  const eufyClass = (s, cls) => !s?.attributes?.device_class || s.attributes.device_class === cls;
   // T8960 is a read-only appearance. Numbers and function buttons are SVG
   // furniture only; never bind them as alarm service actions.
   const EF_KEYPAD = `<svg class="ef-keypad" viewBox="0 0 240 200" role="img" aria-label="eufy Keypad T8960"><defs><linearGradient id="ef-key-shell" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#d5dedf"/></linearGradient></defs><rect x="37" y="15" width="166" height="166" rx="31" fill="url(#ef-key-shell)" stroke="#a7b3b8" stroke-width="1.2"/><rect x="42" y="20" width="156" height="156" rx="27" fill="#f3f5f3" stroke="#dce1e1"/><circle cx="61" cy="37" r="7" fill="#b4bcbc" stroke="#8b999d"/><circle cx="75" cy="37" r="1.5" fill="#7f898e"/><text x="120" y="37" font-size="13" fill="#9da6aa" text-anchor="middle">eufy</text><text x="120" y="45" font-size="5.5" fill="#9da6aa" text-anchor="middle">SECURITY</text><circle cx="161" cy="37" r="5.5" fill="#d0d8d9" stroke="#8fa3a8"/><circle cx="174" cy="37" r="1.5" fill="#7f898e"/>${['1','2','3','4','5','6','7','8','9','×','0','✓'].map((k,i)=>{const x=57+(i%3)*29,y=59+Math.floor(i/3)*29;return `<rect x="${x}" y="${y}" width="23" height="23" rx="9" fill="#bcc6c8" stroke="#929fa3"/><text x="${x+11.5}" y="${y+15}" text-anchor="middle" font-size="10" fill="#263238">${k}</text>`}).join('')}<rect x="145" y="59" width="40" height="45" rx="12" fill="#bcc6c8" stroke="#8d9a9f"/><path d="M150 81h30M162 69l3-4m-3 4-4 5m4-5 4 5m-5-1 1 5m1-6 5 6M158 94l7-6 7 6m-12-1v8h10v-8" fill="none" stroke="#59676b" stroke-width="1.5" stroke-linecap="round"/><rect x="145" y="112" width="40" height="18" rx="8" fill="#bcc6c8" stroke="#8d9a9f"/><text x="165" y="124" text-anchor="middle" font-size="8" fill="#39494d">CUS</text><rect x="145" y="137" width="40" height="18" rx="8" fill="#bcc6c8" stroke="#8d9a9f"/><text x="165" y="149" text-anchor="middle" font-size="8" fill="#39494d">OFF</text><g class="ef-k-batt" transform="translate(218 32)"><rect x="-10" y="-7" width="18" height="14" rx="2" stroke-width="2" fill="none"/><path d="M9-3h3v6H9" stroke="none"/><path class="ef-k-low" d="M-7-4h3v8h-3z" stroke="none"/><path class="ef-k-charge" d="M0-6l-5 7h5l-2 6 7-8H0z" stroke="none"/></g><g class="ef-k-unknown" transform="translate(218 32)"><circle r="10" fill="#353d43" stroke="#eeb64e" stroke-width="2"/><text text-anchor="middle" y="4" font-size="13" fill="#eeb64e">?</text></g><g class="ef-k-offline" transform="translate(218 32)"><circle r="10" fill="#353d43" stroke="#ec6664" stroke-width="2"/><path d="M-4-4l8 8m0-8-8 8" stroke="#ec6664" stroke-width="2"/></g><rect class="ef-k-mode" x="37" y="15" width="166" height="166" rx="31" fill="none" stroke-width="2.5"/></svg>`;
@@ -228,7 +234,8 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
     setConfig(c) {
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object' || !(c.entity || (c.model === EUFY_KEYPAD && (c.entity_battery || c.entity_charging)))) throw new Error('entity is required');
-      this._c = { show_status: true, show_open: true, show_fault: true, show_zones: true, ...c };
+      if (c.model === EUFY_KEYPAD) { clearTimeout(this._tb); this._buf = ''; this._msg = ''; }
+      this._c = eufyConfig({ show_status: true, show_open: true, show_fault: true, show_zones: true, ...c });
       this._built = false;
       if (this._hass) this._render();
     }
@@ -297,8 +304,9 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
     }
 
     _renderEufy() {
-      const c=this._c,r=this._root,mode=this._st(c.entity),b=this._st(c.entity_battery),q=this._st(c.entity_charging),bin=!!c.entity_battery&&c.entity_battery.startsWith('binary_sensor.'),pct=this._ok(b)&&!bin&&b.attributes?.unit_of_measurement==='%'&&Number.isFinite(Number(b.state))&&Number(b.state)>=0&&Number(b.state)<=100?Number(b.state):null;
-      const bKnown=bin?this._ok(b)&&/^(on|off|true|false|low|normal)$/i.test(b.state):pct!==null,low=bKnown&&(bin?/^(on|true|low)$/i.test(b.state):pct<20),qKnown=this._ok(q)&&/^(on|off|true|false)$/i.test(q.state),charging=qKnown&&this._on(q),m=norm(mode?.state||'unknown'),mKnown=!!c.entity&&!['unknown','unavailable'].includes(m),known=bKnown||qKnown||mKnown;
+      const c=this._c,r=this._root,mode=eufyEntity(c.entity,['alarm_control_panel','sensor','select'])?this._st(c.entity):null,b=eufyEntity(c.entity_battery,['sensor','binary_sensor'])?this._st(c.entity_battery):null,q=eufyEntity(c.entity_charging,['binary_sensor'])?this._st(c.entity_charging):null;
+      const bin=eufyEntity(c.entity_battery,['binary_sensor']),raw=String(b?.state??'').trim(),pct=this._ok(b)&&!bin&&eufyClass(b,'battery')&&b.attributes?.unit_of_measurement==='%'&&/^\d+(?:\.\d+)?$/.test(raw)&&Number(raw)>=0&&Number(raw)<=100?Number(raw):null;
+      const bKnown=bin?this._ok(b)&&eufyClass(b,'battery')&&/^(on|off|true|false|low|normal)$/i.test(b.state):pct!==null,low=bKnown&&(bin?/^(on|true|low)$/i.test(b.state):pct<20),qKnown=this._ok(q)&&eufyClass(q,'battery_charging')&&/^(on|off|true|false)$/i.test(q.state),charging=qKnown&&this._on(q),m=eufyMode(mode?.state),mKnown=!!mode&&!['unknown','unavailable'].includes(m),known=bKnown||qKnown||mKnown;
       const unavailable=!known&&[mode,b,q].filter(Boolean).some(e=>e.state==='unavailable'), st=mKnown?m:known?'':unavailable?'unavailable':'unknown';
       this._card.className=[st,mKnown?'ef-mode-known':'',bKnown?'ef-bat-known':'',low?'ef-bat-low':'',charging?'ef-charging':'',c.animations===false?'noanim':''].filter(Boolean).join(' ');
       r.getElementById('aktt').textContent=c.name||'eufy Keypad T8960';const badge=r.getElementById('akbadge');badge.textContent=mKnown?this._l(m):charging?this._t('charging'):low?this._t('low'):bKnown?this._t('ok'):qKnown?this._t('charging')+': '+this._t('not_charging'):this._t(st);badge.style.display=c.show_status===false?'none':'';
@@ -355,13 +363,14 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
 
   /* ---- éditeur visuel ---- */
   class ApplianceAlarmKeypadCardEditor extends HTMLElement {
-    setConfig(c) { this._c = c; this._draw(); }
+    setConfig(c) { this._c = eufyConfig(c); this._draw(); }
     set hass(h) { this._hass = h; if (this._form) this._form.hass = h; }
     _draw() {
       if (!this._form) {
         this._form = document.createElement('ha-form');
         this._form.addEventListener('value-changed', (e) => {
-          this._c = e.detail.value;
+          const previous=this._c.model; this._c = eufyConfig(e.detail.value);
+          if (previous!==this._c.model) this._draw();
           this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true }));
         });
         this.appendChild(this._form);
@@ -372,6 +381,16 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
       this._form.schema = [
         { name: 'name', selector: { text: {} } },
         { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: '', label: (T[window.applianceLang(T, null, this._hass)] || T.en).name || T.en.name }, ...RK.models(RINGS),{value:EUFY_KEYPAD,label:'eufy Keypad T8960 (white, read-only)'}] } } },
+        ...(this._c.model===EUFY_KEYPAD ? [
+          {name:'entity',required:false,selector:{entity:{domain:['sensor','alarm_control_panel','select']}}},
+          {name:'entity_battery',selector:{entity:{domain:['sensor','binary_sensor']}}},
+          {name:'entity_charging',selector:{entity:{domain:['binary_sensor']}}},
+          {name:'labels',selector:{object:{}}},
+          {name:'illustration_size',selector:{number:{min:30,max:300,step:5,mode:'slider',unit_of_measurement:'%'}}},
+          {name:'transparent',selector:{boolean:{}}},
+          window.applianceLanguageField(T),
+          {type:'grid',name:'',schema:[bool('show_status'),bool('show_battery'),bool('show_charging'),bool('animations')]},
+        ] : [
         { name: 'entity', required: this._c.model!==EUFY_KEYPAD, selector: { entity: { domain: ['sensor', 'alarm_control_panel', 'input_select', 'select', ...((RINGS[this._c.model] || {}).siren ? ['switch'] : [])] } } },
         ...(RINGS[this._c.model] ? [...RK.fields('alarm_kind siren_state panic_police panic_fire volume chirps motion signal'), { name: 'entity_battery', selector: { entity: { domain: ['sensor', 'binary_sensor'] } } }, ...RK.fields('tamper info')] : []),
         ...(this._c.model===EUFY_KEYPAD?[{name:'entity_battery',selector:{entity:{domain:['sensor','binary_sensor']}}},{name:'entity_charging',selector:{entity:{domain:['binary_sensor']}}}]:[{ name: 'entity_control', selector: { entity: { domain: 'alarm_control_panel' } } }]),
@@ -387,6 +406,7 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
         ...window.applianceActionFields,
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_status'), bool('show_open'), bool('show_fault'), bool('show_zones'), bool('animations')] },
+        ]),
       ];
       const tr = T[window.applianceLang(T, null, this._hass)] || {};
       this._form.computeLabel = (s) => tr['f_' + s.name] || T.en['f_' + s.name] || window.applianceEditorLabel(RK.label(s.name, 1), this._hass);

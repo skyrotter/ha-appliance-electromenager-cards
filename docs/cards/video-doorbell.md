@@ -282,3 +282,33 @@ entity_signal: sensor.hall_chime_wireless
 An entity that is `unknown` shows its sign with a question mark, an `unavailable` one with a red cross, and the device turns grey when its main entity gives nothing. The signs only show for the entities you set. The device never moves or changes size with a state.
 
 The card shows no door and no unlock button until you set `entity_lock` yourself; it then asks for confirmation, as with any lock.
+
+## eufy Security doorbells
+
+
+These exact model keys render their respective OEM dark/black housings in straight-on front view. The status overlays are dashboard indicators, not a claim that the physical doorbell LED or camera lens behaves this way.
+
+| `model` | Hardware | Camera | Power |
+|---|---|---|---|
+| `eufy_doorbell_e340` | E340 T8214 (black) | Dual lens, dual-light hardware | Removable battery, optional wiring |
+| `eufy_doorbell_s330_battery` | S330 T8213 (black) | Dual lens | Battery, optional wiring |
+| `eufy_doorbell_s330_wired` | S330 T8203 (black) | Dual lens, smaller housing | Wired only; no battery field |
+| `eufy_doorbell_s220` | S220 T8210 (black) | Single camera | Battery, optional wiring |
+| `eufy_doorbell_c31` | C31 T8223 (black) | Single camera | Removable battery, optional wiring |
+| `eufy_doorbell_c30` | C30 T8224 (dark housing) | Single camera | Built-in battery |
+| `eufy_doorbell_c210` | C210 T8222 (black; discontinued in UK) | Single camera | Built-in battery |
+| `eufy_doorbell_2k_wired` | 2K Wired T8200 (black) | Single camera | Wired only; no battery |
+| `eufy_doorbell_1080p_wired` | 1080p Wired T8201 (black) | Single camera | Wired only; no battery |
+| `eufy_doorbell_slim` | Slim T8220 (black) | Single camera | Built-in battery |
+| `eufy_doorbell_s4` | S4 T8215 (dark housing) | Single large panoramic lens | Wired transformer + real backup battery |
+
+Configure `entity_ring` (binary sensor or event), `entity_motion`, `entity_person`, `entity_package`, `entity_camera`, `entity_recording`, `entity_privacy`, `entity_battery`, or the existing optional signals only when actually exposed by your HA integration. Recent ring events animate the doorbell outline and expire after `ring_duration`; motion, person and package indicators are distinct. Package state is **not** inferred from a dual camera, and face identification is not inferred or displayed. A configured live/recording entity or camera state is required for a live/recording overlay. Without an actual snapshot this model family shows its own illustration, not a fictional live view. Unknown and unavailable show different status signs; privacy suppresses snapshot and live/recording indicators. Controls default off for this model family; explicitly configured actions remain available according to the card's existing rules. `animations: false` and reduced-motion stop continuous animation.
+
+These hardware IDs were historically listed by the community [eufy-security-client](https://github.com/bropat/eufy-security-client/blob/master/docs/supported_devices.md) used via the [eufy_security custom integration](https://github.com/fuatakgun/eufy_security). The client repository was archived September 2026; its historical list is not a current guarantee of camera streaming, entity availability, or firmware compatibility. This card simply renders HA entities already available to you. [Source ledger](../video-doorbell-native-category-sources.md) records OEM details and compatibility caveats.
+
+
+Named Eufy device profiles are explicitly read-only. They strip custom button and illustration actions, extra controls, and lock operation fields. The card never issues service calls to unlock, ring, toggle light/chime, or change recording/privacy; existing generic, Ring and UniFi controls remain unchanged. Only actual mapped ring timestamp/event, motion, person, package, recording and privacy state are rendered. Off camera cannot show a live stream. No assumed camera stream or physical button/LED activity.
+
+[Source and exact model compatibility](../video-doorbell-native-category-sources.md)
+
+![Actual built Eufy doorbell category states](../eufy-video-doorbell-native-category.gif)

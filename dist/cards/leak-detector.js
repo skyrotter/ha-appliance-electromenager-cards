@@ -8,7 +8,7 @@
   const TAG = 'appliance-leak-detector-card';
   if ((window.__acHasReal||customElements.get.bind(customElements))(TAG)) return;
 
-  const T = {"en":{"name":"Leak detector","dry":"Dry","leak":"Leak!","leak_valve_closed":"Leak, valve closed","freeze":"Freezing risk","low_battery":"Low battery","unavailable":"Unavailable","offline":"Offline","offline_for":"Offline for {t}","leak_at":"Water detected at {t}","leak_where":"Leak: {names}","water_off":"water supply shut off","freeze_alert":"Freezing risk: protect the pipes","open_valve":"Open valve","close_valve":"Close valve","silence":"Silence siren","since":"Last change","leak_tile":"Leak","probes":"Probes","battery":"Battery","battery_min":"Lowest battery","temperature":"Temperature","humidity":"Humidity","low":"Low","ok":"OK"},"cs":{"name":"Detektor úniku vody","dry":"Sucho","leak":"Únik!","leak_valve_closed":"Únik, ventil zavřen","freeze":"Riziko zamrznutí","low_battery":"Slabá baterie","unavailable":"Nedostupné","offline":"Offline","offline_for":"Offline: {t}","leak_at":"Voda zjištěna v {t}","leak_where":"Únik: {names}","water_off":"přívod vody uzavřen","freeze_alert":"Riziko zamrznutí: chraňte potrubí","open_valve":"Otevřít ventil","close_valve":"Zavřít ventil","silence":"Ztišit sirénu","since":"Poslední změna","leak_tile":"Únik","probes":"Sondy","battery":"Baterie","battery_min":"Nejslabší baterie","temperature":"Teplota","humidity":"Vlhkost","low":"Slabá","ok":"OK"},"da":{"name":"Lækagesensor","dry":"Tør","leak":"Lækage!","leak_valve_closed":"Lækage, ventil lukket","freeze":"Frostrisiko","low_battery":"Lavt batteri","unavailable":"Utilgængelig","offline":"Offline","offline_for":"Offline i {t}","leak_at":"Vand registreret kl. {t}","leak_where":"Lækage: {names}","water_off":"vandforsyningen er lukket","freeze_alert":"Frostrisiko: beskyt rørene","open_valve":"Åbn ventil","close_valve":"Luk ventil","silence":"Slå sirene fra","since":"Seneste ændring","leak_tile":"Lækage","probes":"Sonder","battery":"Batteri","battery_min":"Laveste batteri","temperature":"Temperatur","humidity":"Luftfugtighed","low":"Lav","ok":"OK"},"de":{"name":"Wassermelder","dry":"Trocken","leak":"Leck!","leak_valve_closed":"Leck, Ventil zu","freeze":"Frostgefahr","low_battery":"Batterie schwach","unavailable":"Nicht verfügbar","offline":"Offline","offline_for":"{t} offline","leak_at":"Wasser erkannt um {t}","leak_where":"Leck: {names}","water_off":"Wasserzufuhr abgesperrt","freeze_alert":"Frostgefahr: Leitungen schützen","open_valve":"Ventil öffnen","close_valve":"Ventil schließen","silence":"Sirene stumm","since":"Letzte Änderung","leak_tile":"Leck","probes":"Sonden","battery":"Batterie","battery_min":"Niedrigste Batterie","temperature":"Temperatur","humidity":"Luftfeuchtigkeit","low":"Schwach","ok":"OK"},"es":{"name":"Detector de fugas","dry":"Seco","leak":"¡Fuga!","leak_valve_closed":"Fuga, válvula cerrada","freeze":"Riesgo de helada","low_battery":"Batería baja","unavailable":"No disponible","offline":"Sin conexión","offline_for":"Sin conexión desde hace {t}","leak_at":"Agua detectada a las {t}","leak_where":"Fuga: {names}","water_off":"suministro de agua cortado","freeze_alert":"Riesgo de helada: protege las tuberías","open_valve":"Abrir válvula","close_valve":"Cerrar válvula","silence":"Silenciar sirena","since":"Último cambio","leak_tile":"Fuga","probes":"Sondas","battery":"Batería","battery_min":"Batería más baja","temperature":"Temperatura","humidity":"Humedad","low":"Baja","ok":"OK"},"fr":{"name":"Détecteur de fuite","dry":"Sec","leak":"Fuite !","leak_valve_closed":"Fuite, vanne fermée","freeze":"Risque de gel","low_battery":"Pile faible","unavailable":"Indisponible","offline":"Hors ligne","offline_for":"Hors ligne depuis {t}","leak_at":"Eau détectée à {t}","leak_where":"Fuite : {names}","water_off":"arrivée d'eau coupée","freeze_alert":"Risque de gel : protégez les tuyaux","open_valve":"Ouvrir la vanne","close_valve":"Fermer la vanne","silence":"Couper la sirène","since":"Dernier changement","leak_tile":"Fuite","probes":"Sondes","battery":"Batterie","battery_min":"Batterie la plus basse","temperature":"Température","humidity":"Humidité","low":"Faible","ok":"OK"},"hu":{"name":"Szivárgásérzékelő","dry":"Száraz","leak":"Szivárgás!","leak_valve_closed":"Szivárgás, szelep zárva","freeze":"Fagyveszély","low_battery":"Alacsony akkuszint","unavailable":"Nem elérhető","offline":"Offline","offline_for":"Offline: {t}","leak_at":"Víz észlelve: {t}","leak_where":"Szivárgás: {names}","water_off":"vízellátás elzárva","freeze_alert":"Fagyveszély: védd a csöveket","open_valve":"Szelep nyitása","close_valve":"Szelep zárása","silence":"Sziréna némítása","since":"Utolsó változás","leak_tile":"Szivárgás","probes":"Szondák","battery":"Akkumulátor","battery_min":"Legalacsonyabb akku","temperature":"Hőmérséklet","humidity":"Páratartalom","low":"Alacsony","ok":"OK"},"it":{"name":"Rilevatore di perdite","dry":"Asciutto","leak":"Perdita!","leak_valve_closed":"Perdita, valvola chiusa","freeze":"Rischio gelo","low_battery":"Batteria scarica","unavailable":"Non disponibile","offline":"Offline","offline_for":"Offline da {t}","leak_at":"Acqua rilevata alle {t}","leak_where":"Perdita: {names}","water_off":"acqua chiusa","freeze_alert":"Rischio gelo: proteggere i tubi","open_valve":"Apri valvola","close_valve":"Chiudi valvola","silence":"Silenzia sirena","since":"Ultima modifica","leak_tile":"Perdita","probes":"Sonde","battery":"Batteria","battery_min":"Batteria più bassa","temperature":"Temperatura","humidity":"Umidità","low":"Scarica","ok":"OK"},"nb":{"name":"Lekkasjesensor","dry":"Tørr","leak":"Lekkasje!","leak_valve_closed":"Lekkasje, ventil stengt","freeze":"Frostfare","low_battery":"Lavt batteri","unavailable":"Utilgjengelig","offline":"Frakoblet","offline_for":"Frakoblet i {t}","leak_at":"Vann oppdaget kl. {t}","leak_where":"Lekkasje: {names}","water_off":"vanntilførsel stengt","freeze_alert":"Frostfare: beskytt rørene","open_valve":"Åpne ventil","close_valve":"Steng ventil","silence":"Demp sirenen","since":"Siste endring","leak_tile":"Lekkasje","probes":"Sensorer","battery":"Batteri","battery_min":"Laveste batteri","temperature":"Temperatur","humidity":"Luftfuktighet","low":"Lavt","ok":"OK"},"nl":{"name":"Lekdetector","dry":"Droog","leak":"Lek!","leak_valve_closed":"Lek, kraan dicht","freeze":"Vorstgevaar","low_battery":"Batterij bijna leeg","unavailable":"Niet beschikbaar","offline":"Offline","offline_for":"Al {t} offline","leak_at":"Water gedetecteerd om {t}","leak_where":"Lek: {names}","water_off":"watertoevoer afgesloten","freeze_alert":"Vorstgevaar: bescherm de leidingen","open_valve":"Kraan openen","close_valve":"Kraan sluiten","silence":"Sirene dempen","since":"Laatste wijziging","leak_tile":"Lek","probes":"Sensoren","battery":"Batterij","battery_min":"Laagste batterij","temperature":"Temperatuur","humidity":"Luchtvochtigheid","low":"Laag","ok":"OK"},"pl":{"name":"Czujnik wycieku","dry":"Sucho","leak":"Wyciek!","leak_valve_closed":"Wyciek, zawór zamknięty","freeze":"Ryzyko zamarznięcia","low_battery":"Niski poziom baterii","unavailable":"Niedostępny","offline":"Offline","offline_for":"Offline: {t}","leak_at":"Woda wykryta o {t}","leak_where":"Wyciek: {names}","water_off":"dopływ wody odcięty","freeze_alert":"Ryzyko zamarznięcia: zabezpiecz rury","open_valve":"Otwórz zawór","close_valve":"Zamknij zawór","silence":"Wycisz syrenę","since":"Ostatnia zmiana","leak_tile":"Wyciek","probes":"Sondy","battery":"Bateria","battery_min":"Najniższa bateria","temperature":"Temperatura","humidity":"Wilgotność","low":"Niski","ok":"OK"},"pt-BR":{"name":"Detector de vazamentos","dry":"Seco","leak":"Vazamento!","leak_valve_closed":"Vazamento, válvula fechada","freeze":"Risco de congelamento","low_battery":"Bateria fraca","unavailable":"Indisponível","offline":"Off-line","offline_for":"Off-line há {t}","leak_at":"Água detectada às {t}","leak_where":"Vazamento: {names}","water_off":"abastecimento de água cortado","freeze_alert":"Risco de congelamento: proteja os tubos","open_valve":"Abrir válvula","close_valve":"Fechar válvula","silence":"Silenciar sirene","since":"Última alteração","leak_tile":"Vazamento","probes":"Sondas","battery":"Bateria","battery_min":"Bateria mais fraca","temperature":"Temperatura","humidity":"Umidade","low":"Baixo","ok":"OK"},"pt-PT":{"name":"Detetor de fugas","dry":"Seco","leak":"Fuga!","leak_valve_closed":"Fuga, válvula fechada","freeze":"Risco de congelação","low_battery":"Bateria fraca","unavailable":"Indisponível","offline":"Offline","offline_for":"Offline há {t}","leak_at":"Água detetada às {t}","leak_where":"Fuga: {names}","water_off":"abastecimento de água cortado","freeze_alert":"Risco de congelação: proteja os tubos","open_valve":"Abrir válvula","close_valve":"Fechar válvula","silence":"Silenciar sirene","since":"Última alteração","leak_tile":"Fuga","probes":"Sondas","battery":"Bateria","battery_min":"Bateria mais fraca","temperature":"Temperatura","humidity":"Humidade","low":"Baixo","ok":"OK"},"ro":{"name":"Detector de scurgeri","dry":"Uscat","leak":"Scurgere!","leak_valve_closed":"Scurgere, robinet închis","freeze":"Risc de îngheț","low_battery":"Baterie slabă","unavailable":"Indisponibil","offline":"Offline","offline_for":"Offline de {t}","leak_at":"Apă detectată la {t}","leak_where":"Scurgere: {names}","water_off":"alimentarea cu apă oprită","freeze_alert":"Risc de îngheț: protejați țevile","open_valve":"Deschide robinetul","close_valve":"Închide robinetul","silence":"Oprește sirena","since":"Ultima modificare","leak_tile":"Scurgere","probes":"Sonde","battery":"Baterie","battery_min":"Cea mai slabă baterie","temperature":"Temperatură","humidity":"Umiditate","low":"Slabă","ok":"OK"},"ru":{"name":"Датчик протечки","dry":"Сухо","leak":"Протечка!","leak_valve_closed":"Протечка, кран закрыт","freeze":"Риск замерзания","low_battery":"Батарея разряжена","unavailable":"Недоступно","offline":"Нет связи","offline_for":"Нет связи: {t}","leak_at":"Вода обнаружена в {t}","leak_where":"Протечка: {names}","water_off":"подача воды перекрыта","freeze_alert":"Риск замерзания: защитите трубы","open_valve":"Открыть кран","close_valve":"Закрыть кран","silence":"Выключить сирену","since":"Последнее изменение","leak_tile":"Протечка","probes":"Датчики","battery":"Батарея","battery_min":"Минимальная батарея","temperature":"Температура","humidity":"Влажность","low":"Низкий","ok":"Норма"},"sr":{"name":"Детектор цурења","dry":"Суво","leak":"Цурење!","leak_valve_closed":"Цурење, вентил затворен","freeze":"Ризик од смрзавања","low_battery":"Слаба батерија","unavailable":"Недоступно","offline":"Ван мреже","offline_for":"Ван мреже већ {t}","leak_at":"Вода откривена у {t}","leak_where":"Цурење: {names}","water_off":"довод воде затворен","freeze_alert":"Ризик од смрзавања: заштитите цеви","open_valve":"Отвори вентил","close_valve":"Затвори вентил","silence":"Утишај сирену","since":"Последња промена","leak_tile":"Цурење","probes":"Сонде","battery":"Батерија","battery_min":"Најслабија батерија","temperature":"Температура","humidity":"Влажност","low":"Слабо","ok":"OK"},"sr-Latn":{"name":"Detektor curenja","dry":"Suvo","leak":"Curenje!","leak_valve_closed":"Curenje, ventil zatvoren","freeze":"Rizik od smrzavanja","low_battery":"Slaba baterija","unavailable":"Nedostupno","offline":"Van mreže","offline_for":"Van mreže već {t}","leak_at":"Voda otkrivena u {t}","leak_where":"Curenje: {names}","water_off":"dovod vode zatvoren","freeze_alert":"Rizik od smrzavanja: zaštitite cevi","open_valve":"Otvori ventil","close_valve":"Zatvori ventil","silence":"Utišaj sirenu","since":"Poslednja promena","leak_tile":"Curenje","probes":"Sonde","battery":"Baterija","battery_min":"Najslabija baterija","temperature":"Temperatura","humidity":"Vlažnost","low":"Slabo","ok":"OK"},"sv":{"name":"Läckagedetektor","dry":"Torrt","leak":"Läckage!","leak_valve_closed":"Läckage, ventilen stängd","freeze":"Risk för frost","low_battery":"Lågt batteri","unavailable":"Otillgänglig","offline":"Offline","offline_for":"Offline i {t}","leak_at":"Vatten upptäckt kl. {t}","leak_where":"Läckage: {names}","water_off":"vattentillförseln avstängd","freeze_alert":"Risk för frost: skydda rören","open_valve":"Öppna ventilen","close_valve":"Stäng ventilen","silence":"Tysta sirenen","since":"Senaste ändring","leak_tile":"Läckage","probes":"Givare","battery":"Batteri","battery_min":"Lägsta batteri","temperature":"Temperatur","humidity":"Luftfuktighet","low":"Låg","ok":"OK"},"tr":{"name":"Su kaçak dedektörü","dry":"Kuru","leak":"Kaçak!","leak_valve_closed":"Kaçak, vana kapalı","freeze":"Donma riski","low_battery":"Düşük pil","unavailable":"Kullanılamıyor","offline":"Çevrimdışı","offline_for":"{t} süredir çevrimdışı","leak_at":"{t} saatinde su algılandı","leak_where":"Kaçak: {names}","water_off":"su vanası kapatıldı","freeze_alert":"Donma riski: boruları koruyun","open_valve":"Vanayı aç","close_valve":"Vanayı kapat","silence":"Sireni sustur","since":"Son değişiklik","leak_tile":"Kaçak","probes":"Problar","battery":"Pil","battery_min":"En düşük pil","temperature":"Sıcaklık","humidity":"Nem","low":"Düşük","ok":"Tamam"},"uk":{"name":"Датчик протікання","dry":"Сухо","leak":"Протікання!","leak_valve_closed":"Протікання, кран зачинено","freeze":"Ризик замерзання","low_battery":"Низький заряд","unavailable":"Недоступно","offline":"Немає зв’язку","offline_for":"Немає зв’язку: {t}","leak_at":"Воду виявлено о {t}","leak_where":"Протікання: {names}","water_off":"подачу води перекрито","freeze_alert":"Ризик замерзання: захистіть труби","open_valve":"Відкрити кран","close_valve":"Закрити кран","silence":"Вимкнути сирену","since":"Остання зміна","leak_tile":"Протікання","probes":"Датчики","battery":"Батарея","battery_min":"Найнижчий заряд","temperature":"Температура","humidity":"Вологість","low":"Низький","ok":"ОК"}};
+  const T = {"en":{"name":"Leak detector","dry":"Dry","leak":"Leak!","leak_valve_closed":"Leak, valve closed","freeze":"Freezing risk","low_battery":"Low battery","unavailable":"Unavailable","offline":"Offline","offline_for":"Offline for {t}","leak_at":"Water detected at {t}","leak_where":"Leak: {names}","water_off":"water supply shut off","freeze_alert":"Freezing risk: protect the pipes","open_valve":"Open valve","close_valve":"Close valve","silence":"Silence siren","since":"Last change","leak_tile":"Leak","probes":"Probes","battery":"Battery","battery_min":"Lowest battery","temperature":"Temperature","humidity":"Humidity","low":"Low","ok":"OK","view":"View","v_front":"Front","v_side":"Side","unknown":"Unknown"},"cs":{"name":"Detektor úniku vody","dry":"Sucho","leak":"Únik!","leak_valve_closed":"Únik, ventil zavřen","freeze":"Riziko zamrznutí","low_battery":"Slabá baterie","unavailable":"Nedostupné","offline":"Offline","offline_for":"Offline: {t}","leak_at":"Voda zjištěna v {t}","leak_where":"Únik: {names}","water_off":"přívod vody uzavřen","freeze_alert":"Riziko zamrznutí: chraňte potrubí","open_valve":"Otevřít ventil","close_valve":"Zavřít ventil","silence":"Ztišit sirénu","since":"Poslední změna","leak_tile":"Únik","probes":"Sondy","battery":"Baterie","battery_min":"Nejslabší baterie","temperature":"Teplota","humidity":"Vlhkost","low":"Slabá","ok":"OK","view":"Pohled","v_front":"Zepředu","v_side":"Z boku","unknown":"Neznámé"},"da":{"name":"Lækagesensor","dry":"Tør","leak":"Lækage!","leak_valve_closed":"Lækage, ventil lukket","freeze":"Frostrisiko","low_battery":"Lavt batteri","unavailable":"Utilgængelig","offline":"Offline","offline_for":"Offline i {t}","leak_at":"Vand registreret kl. {t}","leak_where":"Lækage: {names}","water_off":"vandforsyningen er lukket","freeze_alert":"Frostrisiko: beskyt rørene","open_valve":"Åbn ventil","close_valve":"Luk ventil","silence":"Slå sirene fra","since":"Seneste ændring","leak_tile":"Lækage","probes":"Sonder","battery":"Batteri","battery_min":"Laveste batteri","temperature":"Temperatur","humidity":"Luftfugtighed","low":"Lav","ok":"OK","view":"Visning","v_front":"Forfra","v_side":"Fra siden","unknown":"Ukendt"},"de":{"name":"Wassermelder","dry":"Trocken","leak":"Leck!","leak_valve_closed":"Leck, Ventil zu","freeze":"Frostgefahr","low_battery":"Batterie schwach","unavailable":"Nicht verfügbar","offline":"Offline","offline_for":"{t} offline","leak_at":"Wasser erkannt um {t}","leak_where":"Leck: {names}","water_off":"Wasserzufuhr abgesperrt","freeze_alert":"Frostgefahr: Leitungen schützen","open_valve":"Ventil öffnen","close_valve":"Ventil schließen","silence":"Sirene stumm","since":"Letzte Änderung","leak_tile":"Leck","probes":"Sonden","battery":"Batterie","battery_min":"Niedrigste Batterie","temperature":"Temperatur","humidity":"Luftfeuchtigkeit","low":"Schwach","ok":"OK","view":"Ansicht","v_front":"Vorne","v_side":"Seite","unknown":"Unbekannt"},"es":{"name":"Detector de fugas","dry":"Seco","leak":"¡Fuga!","leak_valve_closed":"Fuga, válvula cerrada","freeze":"Riesgo de helada","low_battery":"Batería baja","unavailable":"No disponible","offline":"Sin conexión","offline_for":"Sin conexión desde hace {t}","leak_at":"Agua detectada a las {t}","leak_where":"Fuga: {names}","water_off":"suministro de agua cortado","freeze_alert":"Riesgo de helada: protege las tuberías","open_valve":"Abrir válvula","close_valve":"Cerrar válvula","silence":"Silenciar sirena","since":"Último cambio","leak_tile":"Fuga","probes":"Sondas","battery":"Batería","battery_min":"Batería más baja","temperature":"Temperatura","humidity":"Humedad","low":"Baja","ok":"OK","view":"Vista","v_front":"Frente","v_side":"Lateral","unknown":"Desconocido"},"fr":{"name":"Détecteur de fuite","dry":"Sec","leak":"Fuite !","leak_valve_closed":"Fuite, vanne fermée","freeze":"Risque de gel","low_battery":"Pile faible","unavailable":"Indisponible","offline":"Hors ligne","offline_for":"Hors ligne depuis {t}","leak_at":"Eau détectée à {t}","leak_where":"Fuite : {names}","water_off":"arrivée d'eau coupée","freeze_alert":"Risque de gel : protégez les tuyaux","open_valve":"Ouvrir la vanne","close_valve":"Fermer la vanne","silence":"Couper la sirène","since":"Dernier changement","leak_tile":"Fuite","probes":"Sondes","battery":"Batterie","battery_min":"Batterie la plus basse","temperature":"Température","humidity":"Humidité","low":"Faible","ok":"OK","view":"Vue","v_front":"Face","v_side":"Côté","unknown":"Inconnu"},"hu":{"name":"Szivárgásérzékelő","dry":"Száraz","leak":"Szivárgás!","leak_valve_closed":"Szivárgás, szelep zárva","freeze":"Fagyveszély","low_battery":"Alacsony akkuszint","unavailable":"Nem elérhető","offline":"Offline","offline_for":"Offline: {t}","leak_at":"Víz észlelve: {t}","leak_where":"Szivárgás: {names}","water_off":"vízellátás elzárva","freeze_alert":"Fagyveszély: védd a csöveket","open_valve":"Szelep nyitása","close_valve":"Szelep zárása","silence":"Sziréna némítása","since":"Utolsó változás","leak_tile":"Szivárgás","probes":"Szondák","battery":"Akkumulátor","battery_min":"Legalacsonyabb akku","temperature":"Hőmérséklet","humidity":"Páratartalom","low":"Alacsony","ok":"OK","view":"Nézet","v_front":"Elölről","v_side":"Oldalról","unknown":"Ismeretlen"},"it":{"name":"Rilevatore di perdite","dry":"Asciutto","leak":"Perdita!","leak_valve_closed":"Perdita, valvola chiusa","freeze":"Rischio gelo","low_battery":"Batteria scarica","unavailable":"Non disponibile","offline":"Offline","offline_for":"Offline da {t}","leak_at":"Acqua rilevata alle {t}","leak_where":"Perdita: {names}","water_off":"acqua chiusa","freeze_alert":"Rischio gelo: proteggere i tubi","open_valve":"Apri valvola","close_valve":"Chiudi valvola","silence":"Silenzia sirena","since":"Ultima modifica","leak_tile":"Perdita","probes":"Sonde","battery":"Batteria","battery_min":"Batteria più bassa","temperature":"Temperatura","humidity":"Umidità","low":"Scarica","ok":"OK","view":"Vista","v_front":"Fronte","v_side":"Lato","unknown":"Sconosciuto"},"nb":{"name":"Lekkasjesensor","dry":"Tørr","leak":"Lekkasje!","leak_valve_closed":"Lekkasje, ventil stengt","freeze":"Frostfare","low_battery":"Lavt batteri","unavailable":"Utilgjengelig","offline":"Frakoblet","offline_for":"Frakoblet i {t}","leak_at":"Vann oppdaget kl. {t}","leak_where":"Lekkasje: {names}","water_off":"vanntilførsel stengt","freeze_alert":"Frostfare: beskytt rørene","open_valve":"Åpne ventil","close_valve":"Steng ventil","silence":"Demp sirenen","since":"Siste endring","leak_tile":"Lekkasje","probes":"Sensorer","battery":"Batteri","battery_min":"Laveste batteri","temperature":"Temperatur","humidity":"Luftfuktighet","low":"Lavt","ok":"OK","view":"Visning","v_front":"Forfra","v_side":"Fra siden","unknown":"Ukjent"},"nl":{"name":"Lekdetector","dry":"Droog","leak":"Lek!","leak_valve_closed":"Lek, kraan dicht","freeze":"Vorstgevaar","low_battery":"Batterij bijna leeg","unavailable":"Niet beschikbaar","offline":"Offline","offline_for":"Al {t} offline","leak_at":"Water gedetecteerd om {t}","leak_where":"Lek: {names}","water_off":"watertoevoer afgesloten","freeze_alert":"Vorstgevaar: bescherm de leidingen","open_valve":"Kraan openen","close_valve":"Kraan sluiten","silence":"Sirene dempen","since":"Laatste wijziging","leak_tile":"Lek","probes":"Sensoren","battery":"Batterij","battery_min":"Laagste batterij","temperature":"Temperatuur","humidity":"Luchtvochtigheid","low":"Laag","ok":"OK","view":"Aanzicht","v_front":"Voorkant","v_side":"Zijkant","unknown":"Onbekend"},"pl":{"name":"Czujnik wycieku","dry":"Sucho","leak":"Wyciek!","leak_valve_closed":"Wyciek, zawór zamknięty","freeze":"Ryzyko zamarznięcia","low_battery":"Niski poziom baterii","unavailable":"Niedostępny","offline":"Offline","offline_for":"Offline: {t}","leak_at":"Woda wykryta o {t}","leak_where":"Wyciek: {names}","water_off":"dopływ wody odcięty","freeze_alert":"Ryzyko zamarznięcia: zabezpiecz rury","open_valve":"Otwórz zawór","close_valve":"Zamknij zawór","silence":"Wycisz syrenę","since":"Ostatnia zmiana","leak_tile":"Wyciek","probes":"Sondy","battery":"Bateria","battery_min":"Najniższa bateria","temperature":"Temperatura","humidity":"Wilgotność","low":"Niski","ok":"OK","view":"Widok","v_front":"Przód","v_side":"Bok","unknown":"Nieznany"},"pt-BR":{"name":"Detector de vazamentos","dry":"Seco","leak":"Vazamento!","leak_valve_closed":"Vazamento, válvula fechada","freeze":"Risco de congelamento","low_battery":"Bateria fraca","unavailable":"Indisponível","offline":"Off-line","offline_for":"Off-line há {t}","leak_at":"Água detectada às {t}","leak_where":"Vazamento: {names}","water_off":"abastecimento de água cortado","freeze_alert":"Risco de congelamento: proteja os tubos","open_valve":"Abrir válvula","close_valve":"Fechar válvula","silence":"Silenciar sirene","since":"Última alteração","leak_tile":"Vazamento","probes":"Sondas","battery":"Bateria","battery_min":"Bateria mais fraca","temperature":"Temperatura","humidity":"Umidade","low":"Baixo","ok":"OK","view":"Vista","v_front":"Frente","v_side":"Lateral","unknown":"Desconhecido"},"pt-PT":{"name":"Detetor de fugas","dry":"Seco","leak":"Fuga!","leak_valve_closed":"Fuga, válvula fechada","freeze":"Risco de congelação","low_battery":"Bateria fraca","unavailable":"Indisponível","offline":"Offline","offline_for":"Offline há {t}","leak_at":"Água detetada às {t}","leak_where":"Fuga: {names}","water_off":"abastecimento de água cortado","freeze_alert":"Risco de congelação: proteja os tubos","open_valve":"Abrir válvula","close_valve":"Fechar válvula","silence":"Silenciar sirene","since":"Última alteração","leak_tile":"Fuga","probes":"Sondas","battery":"Bateria","battery_min":"Bateria mais fraca","temperature":"Temperatura","humidity":"Humidade","low":"Baixo","ok":"OK","view":"Vista","v_front":"Frente","v_side":"Lado","unknown":"Desconhecido"},"ro":{"name":"Detector de scurgeri","dry":"Uscat","leak":"Scurgere!","leak_valve_closed":"Scurgere, robinet închis","freeze":"Risc de îngheț","low_battery":"Baterie slabă","unavailable":"Indisponibil","offline":"Offline","offline_for":"Offline de {t}","leak_at":"Apă detectată la {t}","leak_where":"Scurgere: {names}","water_off":"alimentarea cu apă oprită","freeze_alert":"Risc de îngheț: protejați țevile","open_valve":"Deschide robinetul","close_valve":"Închide robinetul","silence":"Oprește sirena","since":"Ultima modificare","leak_tile":"Scurgere","probes":"Sonde","battery":"Baterie","battery_min":"Cea mai slabă baterie","temperature":"Temperatură","humidity":"Umiditate","low":"Slabă","ok":"OK","view":"Vedere","v_front":"Față","v_side":"Lateral","unknown":"Necunoscut"},"ru":{"name":"Датчик протечки","dry":"Сухо","leak":"Протечка!","leak_valve_closed":"Протечка, кран закрыт","freeze":"Риск замерзания","low_battery":"Батарея разряжена","unavailable":"Недоступно","offline":"Нет связи","offline_for":"Нет связи: {t}","leak_at":"Вода обнаружена в {t}","leak_where":"Протечка: {names}","water_off":"подача воды перекрыта","freeze_alert":"Риск замерзания: защитите трубы","open_valve":"Открыть кран","close_valve":"Закрыть кран","silence":"Выключить сирену","since":"Последнее изменение","leak_tile":"Протечка","probes":"Датчики","battery":"Батарея","battery_min":"Минимальная батарея","temperature":"Температура","humidity":"Влажность","low":"Низкий","ok":"Норма","view":"Вид","v_front":"Спереди","v_side":"Сбоку","unknown":"Неизвестно"},"sr":{"name":"Детектор цурења","dry":"Суво","leak":"Цурење!","leak_valve_closed":"Цурење, вентил затворен","freeze":"Ризик од смрзавања","low_battery":"Слаба батерија","unavailable":"Недоступно","offline":"Ван мреже","offline_for":"Ван мреже већ {t}","leak_at":"Вода откривена у {t}","leak_where":"Цурење: {names}","water_off":"довод воде затворен","freeze_alert":"Ризик од смрзавања: заштитите цеви","open_valve":"Отвори вентил","close_valve":"Затвори вентил","silence":"Утишај сирену","since":"Последња промена","leak_tile":"Цурење","probes":"Сонде","battery":"Батерија","battery_min":"Најслабија батерија","temperature":"Температура","humidity":"Влажност","low":"Слабо","ok":"OK","view":"Поглед","v_front":"Спреда","v_side":"Са стране","unknown":"Непознато"},"sr-Latn":{"name":"Detektor curenja","dry":"Suvo","leak":"Curenje!","leak_valve_closed":"Curenje, ventil zatvoren","freeze":"Rizik od smrzavanja","low_battery":"Slaba baterija","unavailable":"Nedostupno","offline":"Van mreže","offline_for":"Van mreže već {t}","leak_at":"Voda otkrivena u {t}","leak_where":"Curenje: {names}","water_off":"dovod vode zatvoren","freeze_alert":"Rizik od smrzavanja: zaštitite cevi","open_valve":"Otvori ventil","close_valve":"Zatvori ventil","silence":"Utišaj sirenu","since":"Poslednja promena","leak_tile":"Curenje","probes":"Sonde","battery":"Baterija","battery_min":"Najslabija baterija","temperature":"Temperatura","humidity":"Vlažnost","low":"Slabo","ok":"OK","view":"Pogled","v_front":"Spreda","v_side":"Sa strane","unknown":"Nepoznato"},"sv":{"name":"Läckagedetektor","dry":"Torrt","leak":"Läckage!","leak_valve_closed":"Läckage, ventilen stängd","freeze":"Risk för frost","low_battery":"Lågt batteri","unavailable":"Otillgänglig","offline":"Offline","offline_for":"Offline i {t}","leak_at":"Vatten upptäckt kl. {t}","leak_where":"Läckage: {names}","water_off":"vattentillförseln avstängd","freeze_alert":"Risk för frost: skydda rören","open_valve":"Öppna ventilen","close_valve":"Stäng ventilen","silence":"Tysta sirenen","since":"Senaste ändring","leak_tile":"Läckage","probes":"Givare","battery":"Batteri","battery_min":"Lägsta batteri","temperature":"Temperatur","humidity":"Luftfuktighet","low":"Låg","ok":"OK","view":"Vy","v_front":"Framifrån","v_side":"Från sidan","unknown":"Okänd"},"tr":{"name":"Su kaçak dedektörü","dry":"Kuru","leak":"Kaçak!","leak_valve_closed":"Kaçak, vana kapalı","freeze":"Donma riski","low_battery":"Düşük pil","unavailable":"Kullanılamıyor","offline":"Çevrimdışı","offline_for":"{t} süredir çevrimdışı","leak_at":"{t} saatinde su algılandı","leak_where":"Kaçak: {names}","water_off":"su vanası kapatıldı","freeze_alert":"Donma riski: boruları koruyun","open_valve":"Vanayı aç","close_valve":"Vanayı kapat","silence":"Sireni sustur","since":"Son değişiklik","leak_tile":"Kaçak","probes":"Problar","battery":"Pil","battery_min":"En düşük pil","temperature":"Sıcaklık","humidity":"Nem","low":"Düşük","ok":"Tamam","view":"Görünüm","v_front":"Önden","v_side":"Yandan","unknown":"Bilinmiyor"},"uk":{"name":"Датчик протікання","dry":"Сухо","leak":"Протікання!","leak_valve_closed":"Протікання, кран зачинено","freeze":"Ризик замерзання","low_battery":"Низький заряд","unavailable":"Недоступно","offline":"Немає зв’язку","offline_for":"Немає зв’язку: {t}","leak_at":"Воду виявлено о {t}","leak_where":"Протікання: {names}","water_off":"подачу води перекрито","freeze_alert":"Ризик замерзання: захистіть труби","open_valve":"Відкрити кран","close_valve":"Закрити кран","silence":"Вимкнути сирену","since":"Остання зміна","leak_tile":"Протікання","probes":"Датчики","battery":"Батарея","battery_min":"Найнижчий заряд","temperature":"Температура","humidity":"Вологість","low":"Низький","ok":"ОК","view":"Вигляд","v_front":"Спереду","v_side":"Збоку","unknown":"Невідомо"}};
 
   /* UniFi Protect sensors, floodlight, siren and chime: drawings and state marks shared by door-sensor, motion-sensor, leak-detector,
    * smoke-detector, air-quality, garden-spotlight (lights.js) and siren; alarm-device brings its own devices with USP.add.
@@ -343,6 +343,105 @@ svg.usp{display:block;width:100%;max-width:calc(320px * var(--illus-scale,1));he
       },
     };
   })();
+  // Read-only, face-on FIBARO detector illustrations. The ring is dashboard UI,
+  // not physical LED/siren telemetry. Do not derive alarms from numeric readings.
+  const FB = (() => {
+    const names = {
+      fibaro_fgsd_002: 'FIBARO Smoke Sensor (FGSD-002)',
+      fibaro_fgcd_001: 'FIBARO CO Sensor (FGCD-001)',
+      fibaro_fgfs_101: 'FIBARO Flood Sensor (FGFS-101)',
+    };
+    const has = (m) => Object.hasOwn(names, m);
+    const options = (...keys) => keys.map(value => ({ value, label: names[value] }));
+    const binary = (s, dc) => s && s.entity_id?.startsWith('binary_sensor.') && s.attributes?.device_class === dc && /^(on|off)$/.test(s.state) ? s : null;
+    const battery = (s) => binary(s, 'battery') || (s?.entity_id?.startsWith('sensor.') && s.attributes?.device_class === 'battery' && s.attributes?.unit_of_measurement === '%' && /^\d+(?:\.\d+)?$/.test(s.state) && Number(s.state) <= 100 ? s : null);
+    const css = `
+svg.fb-front{max-width:calc(200px * var(--illus-scale,1))}
+.fb-status{fill:none;stroke:#a3acb6;stroke-width:3.2;opacity:0;transform-box:view-box;transform-origin:100px 74px}
+.alarm .fb-status{stroke:var(--sd-alert,#db4437);opacity:1;animation:fb-pulse 1.2s ease-in-out infinite}
+.co .fb-status{stroke:var(--sd-warn,#ffa000);opacity:1;animation:fb-pulse 1.2s ease-in-out infinite}
+.leak .fb-status{stroke:#2b9af9;opacity:1;animation:fb-pulse 1.2s ease-in-out infinite}
+.low_battery .fb-status,.fault .fb-status{stroke:#ffa000;opacity:.85}
+.unavailable .fb-status{stroke:#929ba4;opacity:.65;stroke-dasharray:3 5}
+@keyframes fb-pulse{0%,100%{opacity:.5;transform:scale(.97)}50%{opacity:1;transform:scale(1.04)}}
+@media(prefers-reduced-motion:reduce){.fb-status{animation:none!important}}
+`;
+    const svg = (m) => {
+      const leak = m === 'fibaro_fgfs_101', co = m === 'fibaro_fgcd_001';
+      const body = leak
+        ? '<ellipse cx="100" cy="80" rx="57" ry="46" fill="#111" opacity=".18"/><path d="M100 18A56 56 0 1 1 100 130A56 56 0 1 1 100 18Z" fill="url(#fb-shell)" stroke="#b6bbc1" stroke-width="1.2"/><path d="M53 63Q62 38 88 30" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M51 94Q76 122 113 118" fill="none" stroke="#d4d7da" stroke-width="1.2"/><text x="100" y="78" font-size="8" text-anchor="middle" letter-spacing=".8" fill="#8b9196" font-family="sans-serif">FLOOD SENSOR</text>'
+        : `<circle cx="100" cy="76" r="54" fill="#111" opacity=".19"/><circle cx="100" cy="73" r="53" fill="url(#fb-metal)" stroke="#767d84" stroke-width=".9"/><circle cx="100" cy="73" r="51" fill="url(#fb-shell)" stroke="#c5cad0" stroke-width=".8"/><circle cx="100" cy="73" r="48" fill="none" stroke="#fff" stroke-opacity=".8"/>${co ? '<circle cx="100" cy="73" r="26" fill="url(#fb-inner)" stroke="#cdd1d5" stroke-width="1"/><circle cx="100" cy="73" r="8" fill="url(#fb-inner)" stroke="#aeb5bc" stroke-width="1"/><text x="100" y="110" text-anchor="middle" font-size="7" fill="#9a9da0" letter-spacing="1" font-family="sans-serif">CO SENSOR</text>' : '<circle cx="100" cy="73" r="26" fill="url(#fb-inner)" stroke="#d2d6da" stroke-width=".8"/><circle cx="100" cy="73" r="8.5" fill="url(#fb-inner)" stroke="#bfc5cb"/><circle cx="100" cy="73" r="6.4" fill="#f0f2f4"/><path d="M97 70Q100 67 103 70" stroke="#fff" fill="none" stroke-width=".9"/>'}`;
+      return `<svg class="fb-front" viewBox="0 0 200 150" role="img" aria-label="${names[m]}"><defs><radialGradient id="fb-shell" cx=".33" cy=".22" r=".85"><stop stop-color="#fff"/><stop offset=".55" stop-color="#f7f8f9"/><stop offset="1" stop-color="#d5d8db"/></radialGradient><linearGradient id="fb-metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c0c4c8"/><stop offset=".5" stop-color="#888e93"/><stop offset="1" stop-color="#d5d9dc"/></linearGradient><radialGradient id="fb-inner" cx=".3" cy=".2" r=".85"><stop stop-color="#fff"/><stop offset="1" stop-color="#dce0e3"/></radialGradient></defs><circle class="fb-status" cx="100" cy="74" r="64"/>${body}</svg>`;
+    };
+    return { has, names, options, binary, battery, css, svg };
+  })();
+  // Original model-specific apparatus fronts: the outer ring is HA UI, never LED,
+  // siren, keypad display, armed status of a keypad, or physical safety telemetry.
+  const SS = (() => {
+    const models = {
+      simplisafe_base_v2: ['SimpliSafe Original Base', 'base2', 'white'],
+      simplisafe_base_v3_cloud: ['SimpliSafe SSBS3 · Cloud', 'base3', 'white'],
+      simplisafe_base_v3_obsidian: ['SimpliSafe SSBS3 · Obsidian', 'base3', 'black'],
+      simplisafe_keypad_cloud: ['SimpliSafe SSKP3 · Cloud', 'keypad', 'white'],
+      simplisafe_keypad_obsidian: ['SimpliSafe SSKP3 · Obsidian', 'keypad', 'black'],
+      simplisafe_sskf3: ['SimpliSafe Key Fob (SSKF3)', 'fob', 'black'],
+      simplisafe_sspb3: ['SimpliSafe Panic Button (SSPB3)', 'panic', 'white'],
+      simplisafe_ssws3: ['SimpliSafe Extra Siren (SSWS3)', 'siren', 'white'],
+      simplisafe_ca003: ['SimpliSafe Bell Box (CA003)', 'bell', 'white'],
+      simplisafe_ssfs3: ['SimpliSafe Temperature (SSFS3)', 'temp', 'white'],
+      simplisafe_sses3: ['SimpliSafe Entry (SSES3)', 'entry', 'white'],
+      simplisafe_ssms3: ['SimpliSafe Motion Gen 1 (SSMS3)', 'motion1', 'white'],
+      simplisafe_motion_gen2: ['SimpliSafe Motion Gen 2', 'motion2', 'white'],
+      simplisafe_ssgb3: ['SimpliSafe Glassbreak (SSGB3)', 'glass', 'white'],
+      simplisafe_sssd3: ['SimpliSafe Smoke (SSSD3-0)', 'smoke', 'white'],
+      simplisafe_ssco3: ['SimpliSafe CO (SSCO3-0)', 'co', 'white'],
+      simplisafe_ca002: ['SimpliSafe Smoke & CO (CA002)', 'combo', 'white'],
+      simplisafe_sswt3: ['SimpliSafe Water (SSWT3)', 'leak', 'white'],
+    };
+    const has=(m,...types)=>Object.hasOwn(models,m)&&types.includes(models[m][1]);
+    const options=(...types)=>Object.entries(models).filter(([,v])=>types.includes(v[1])).map(([value,v])=>({value,label:v[0]}));
+    const name=m=>models[m]?.[0], type=m=>models[m]?.[1];
+    const binary=(s,...classes)=>s?.entity_id?.startsWith('binary_sensor.')&&classes.includes(s.attributes?.device_class)&&/^(on|off)$/.test(s.state)?s:null;
+    const battery=s=>binary(s,'battery'); // native SimpliSafe V3 battery is low-battery binary, not percent
+    const temperature=s=>s?.entity_id?.startsWith('sensor.')&&s.attributes?.device_class==='temperature'&&['°C','°F'].includes(s.attributes?.unit_of_measurement)&&/^-?\d+(?:\.\d+)?$/.test(s.state)&&Number.isFinite(Number(s.state))?Number(s.state):NaN;
+    const panel=s=>s?.entity_id?.startsWith('alarm_control_panel.')&&/^(disarmed|armed_away|armed_home|arming|pending|triggered)$/.test(s.state)?s:null;
+    const css=`
+svg.ss-front{display:block;width:100%;height:auto;max-width:calc(220px * var(--illus-scale,1));margin:4px auto;overflow:visible}
+.ss-cue{fill:none;stroke:#8995a1;stroke-width:3;opacity:0;transform-box:view-box;transform-origin:100px 74px}
+.motion .ss-cue,.open .ss-cue,.left_open .ss-cue,.leak .ss-cue,.ss-warning .ss-cue{stroke:#e49b32;opacity:1;animation:ss-pulse 1.2s ease-in-out infinite}
+.alarm .ss-cue,.co .ss-cue,.ss-alarm .ss-cue{stroke:#db4437;opacity:1;animation:ss-pulse 1.2s ease-in-out infinite}
+.ss-armed .ss-cue{stroke:#3985db;opacity:.85}.ss-pending .ss-cue{stroke:#e49b32;opacity:1;animation:ss-pulse 1.2s ease-in-out infinite}
+.lowbat .ss-cue,.low_battery .ss-cue,.ss-low .ss-cue{stroke:#e49b32;opacity:.8}
+.unavailable .ss-cue,.unknown .ss-cue,.ss-unavailable .ss-cue{stroke:#929ba4;opacity:.7;stroke-dasharray:3 5;animation:none}
+.ss-magnet{transition:transform .7s cubic-bezier(.2,.75,.3,1)}.open .ss-magnet,.left_open .ss-magnet{transform:translateX(-20px)}
+.unavailable .ss-magnet,.unknown .ss-magnet{transform:translateX(-10px);opacity:.4;transition:none}
+.ss-device .head{flex-wrap:wrap}.ss-device .title{min-width:min(100%,8em);overflow-wrap:anywhere}.ss-device .tiles,svg.ss-front~.tiles{grid-template-columns:repeat(auto-fit,minmax(82px,1fr))}
+.ss-device .badge{white-space:normal;overflow-wrap:anywhere}.ss-device.compact .tiles{display:grid}.ss-device .tile[data-k=alarm] .v{font-size:12px}
+.noanim .ss-cue,.noanim .ss-magnet{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){.ss-cue{animation:none!important}.ss-magnet{transition:none!important}}
+@keyframes ss-pulse{0%,100%{opacity:.48;transform:scale(.96)}50%{opacity:1;transform:scale(1.03)}}
+`;
+    const defs=dark=>`<defs><linearGradient id="ss-body" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${dark?'#46484b':'#fff'}"/><stop offset=".52" stop-color="${dark?'#27282a':'#f4f5f6'}"/><stop offset="1" stop-color="${dark?'#151617':'#cfd2d5'}"/></linearGradient><radialGradient id="ss-lens" cx=".26" cy=".2" r=".95"><stop stop-color="#fff"/><stop offset=".6" stop-color="#e3e5e7"/><stop offset="1" stop-color="#aeb3b8"/></radialGradient><radialGradient id="ss-recess"><stop stop-color="#b3b8bd"/><stop offset="1" stop-color="#eceef0"/></radialGradient><linearGradient id="ss-dark" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#34383b"/><stop offset="1" stop-color="#101213"/></linearGradient></defs>`;
+    const box=(x,y,w,h,r=12,dark=false)=>`<rect x="${x+2}" y="${y+3}" width="${w}" height="${h}" rx="${r}" fill="#000" opacity=".17"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="url(#ss-body)" stroke="${dark?'#111416':'#bfc4c9'}" stroke-width=".8"/>`;
+    const logo=(x,y,dark)=>`<text x="${x}" y="${y}" text-anchor="middle" font-family="sans-serif" font-size="5.5" font-weight="600" fill="${dark?'#b5babf':'#8c959c'}">SimpliSafe</text>`;
+    const base=(v2,d)=>v2?`<ellipse cx="100" cy="135" rx="33" ry="5" fill="#000" opacity=".16"/><path d="M83 12Q100 10 117 12L125 111Q135 115 134 126Q134 134 100 135Q66 134 66 126Q65 115 75 111Z" fill="url(#ss-body)" stroke="#c2c7cb"/><path d="M73 117Q100 121 127 117" fill="none" stroke="#b0b8bf" stroke-width="2"/><ellipse cx="100" cy="12" rx="17" ry="3.3" fill="#d6dce0"/>`:`<ellipse cx="100" cy="137" rx="34" ry="5" fill="#000" opacity=".17"/><path d="M81 12Q100 11 119 12Q117 65 131 118Q135 131 128 135Q100 141 72 135Q65 131 69 118Q83 65 81 12Z" fill="url(#ss-body)" stroke="${d?'#222':'#c3c8cd'}"/><path d="M69 118Q100 122 131 118" fill="none" stroke="${d?'#69747a':'#b0c0c8'}" stroke-width="3"/><ellipse cx="100" cy="12" rx="19" ry="3.4" fill="${d?'#282c2f':'#dfe3e6'}"/>${logo(100,112,d)}`;
+    const keypad=d=>`${box(66,9,68,132,7,d)}<rect x="66" y="9" width="68" height="45" rx="5" fill="url(#ss-dark)"/><path d="M69 12H131" stroke="#55595c" opacity=".7"/>${['OFF','HOME','AWAY'].map((v,i)=>`<g><circle cx="${78+i*22}" cy="64" r="7.2" fill="${d?'#373b3f':'#f6f7f8'}" stroke="${d?'#5d6368':'#b9bfc4'}"/><text x="${78+i*22}" y="65.4" font-family="sans-serif" font-size="3.2" text-anchor="middle" fill="${d?'#cdd0d3':'#818890'}">${v}</text></g>`).join('')}${['1','2','3','4','5','6','7','8','9','menu','0','delete'].map((v,i)=>{let x=78+i%3*22,y=79+Math.floor(i/3)*14.4;return `<circle cx="${x}" cy="${y}" r="6.5" fill="${d?'#34383c':'#fff'}" stroke="${d?'#51565c':'#b9c0c7'}"/><text x="${x}" y="${y+1.7}" font-size="${v.length>1?3:6}" text-anchor="middle" fill="${d?'#d4dade':'#818890'}" font-family="sans-serif">${v}</text>`;}).join('')}${logo(100,137,d)}`;
+    const fob=`${box(82,13,36,109,5,true)}${['OFF','HOME','AWAY'].map((v,i)=>`<circle cx="100" cy="${35+i*24}" r="9" fill="#22262a" stroke="#747b82"/><text x="100" y="${37+i*24}" font-size="4" text-anchor="middle" fill="#ced1d5" font-family="sans-serif">${v}</text>`).join('')}<path d="M96 123V130A10 10 0 1 0 104 130V123" stroke="#a7adb3" stroke-width="3" fill="none"/>`;
+    const panic=`${box(65,23,70,102,12)}<circle cx="100" cy="61" r="19" fill="url(#ss-lens)" stroke="#aab1b7"/><text x="100" y="63" font-size="8" fill="#b97575" font-family="sans-serif" text-anchor="middle">PANIC</text><circle cx="125" cy="33" r="2" fill="#9fa5aa"/>`;
+    const siren=`${box(55,16,90,116,21)}<circle cx="100" cy="58" r="31" fill="url(#ss-lens)" stroke="#806365" stroke-width="1.5"/><circle cx="100" cy="58" r="28" fill="#f2f4f5" stroke="#c3c8cd"/>${logo(100,119,false)}`;
+    const bell=`${box(48,24,104,100,15)}<circle cx="100" cy="55" r="13" fill="url(#ss-lens)" stroke="#b0b5ba"/>${logo(100,105,false)}<rect x="82" y="124" width="36" height="4" fill="#754346"/>`;
+    const temp=`${box(63,23,74,104,13)}<rect x="98.5" y="57" width="3" height="27" rx="1.5" fill="#b4bac0" stroke="#e1e4e6" stroke-width=".8"/>`;
+    const entry=`${box(88,29,67,92,12)}<rect x="94" y="68" width="5" height="14" rx="2.5" fill="#b7bdc1"/><g class="ss-magnet">${box(50,29,29,92,10)}<path d="M75 68V82" stroke="#b4b9bd" stroke-width="1.6" stroke-linecap="round"/></g>`;
+    const motion=g=>`${box(49,23,102,102,13)}<circle cx="100" cy="74" r="${g?32:25}" fill="url(#ss-recess)"/><circle cx="100" cy="74" r="${g?31:18}" fill="url(#ss-lens)" stroke="#a2a9af"/><path d="M${g?78:87} ${g?57:64} Q100 ${g?40:53} ${g?119:111} ${g?54:63}" fill="none" stroke="#fff" stroke-width="1.1" opacity=".8"/>`;
+    const glass=`${box(49,23,102,102,13)}<circle cx="100" cy="74" r="26" fill="url(#ss-recess)" opacity=".8"/><circle cx="100" cy="74" r="2.1" fill="#4a4d50"/>`;
+    const disc=`<circle cx="102" cy="77" r="54" fill="#000" opacity=".18"/><circle cx="100" cy="74" r="54" fill="url(#ss-body)" stroke="#b9bec2" stroke-width=".9"/><circle cx="100" cy="74" r="51" fill="none" stroke="#fff" stroke-opacity=".8"/>`;
+    const smoke=`${disc}<path d="M75 88Q100 71 125 88L140 111Q100 138 60 111Z" fill="#e0e3e6" stroke="#c6cbd0"/><g fill="#a1a7ad">${Array.from({length:5},(_,j)=>Array.from({length:9},(_,i)=>{let x=70+i*7,y=88+j*5.5;return x>69-j*3&&x<131+j*3?`<circle cx="${x}" cy="${y}" r="1.45"/>`:''}).join('')).join('')}</g><circle cx="100" cy="80" r="3.6" fill="#e8eaed" stroke="#b3bbc2"/>`;
+    const co=`${disc}<path d="M78 124V82Q78 51 100 39Q122 51 122 82V124" fill="url(#ss-lens)" stroke="#b5bbc1"/><path d="M89 124V85Q89 60 100 53Q111 60 111 85V124" fill="#f2f3f4" stroke="#c5cacf"/><rect x="95" y="114" width="10" height="4" rx="2" fill="#dce0e3" stroke="#b3b8bc"/><g fill="#9ca3a8"><circle cx="91" cy="38" r="1.8"/><circle cx="100" cy="34" r="1.8"/><circle cx="109" cy="38" r="1.8"/></g>`;
+    const combo=`${disc}<rect x="76" y="67" width="48" height="13" rx="6.5" fill="#e8eaec" stroke="#b5bbc1"/><path d="M87 68V79" stroke="#a7adb4" stroke-width=".8"/><g fill="#9da3a9">${Array.from({length:3},(_,j)=>Array.from({length:10},(_,i)=>`<circle cx="${90+i*3.2}" cy="${70+j*3.4}" r=".8"/>`).join('')).join('')}</g>`;
+    const leak=`${disc}<circle cx="100" cy="74" r="48" fill="url(#ss-body)" stroke="#d2d6d9"/><circle cx="100" cy="74" r="7" fill="#e9ebed" stroke="#c6c9cc" stroke-width=".7"/>`;
+    const svg=m=>{const [label,t,f]=models[m],d=f==='black';const art={base2:()=>base(true,d),base3:()=>base(false,d),keypad:()=>keypad(d),fob:()=>fob,panic:()=>panic,siren:()=>siren,bell:()=>bell,temp:()=>temp,entry:()=>entry,motion1:()=>motion(false),motion2:()=>motion(true),glass:()=>glass,smoke:()=>smoke,co:()=>co,combo:()=>combo,leak:()=>leak}[t]();const square=['motion1','motion2','glass','bell','siren','panic','temp','keypad','base2','base3','fob'].includes(t);return `<svg class="ss-front" data-model="${m}" data-finish="${f}" data-view="front" viewBox="0 0 200 150" role="img" aria-label="${label.replace(/&/g,'&amp;')}">${defs(d)}${square?'<rect class="ss-cue" x="38" y="4" width="124" height="142" rx="28"/>':'<circle class="ss-cue" cx="100" cy="74" r="65"/>'}${art}</svg>`;};
+    return {has,options,name,type,binary,battery,temperature,panel,css,svg};
+  })();
 
   // états reconnus : on / off des binary_sensor, et textes des capteurs (toutes langues des traductions)
   const WET_RE = /^(on|true|yes|1|wet|leak|leaking|detected|water|alarm|triggered)$/i;
@@ -354,6 +453,13 @@ svg.usp{display:block;width:100%;max-width:calc(320px * var(--illus-scale,1));he
   const isOffline = (hass, id) => !!window.applianceIsOffline && window.applianceIsOffline(hass, id);
 
   const CSS = `
+ha-card.native-leak.shelly-compact>svg{flex:0 0 auto;height:auto;min-height:80px;max-height:130px;width:100%;max-width:160px}
+.native-leak .title{-webkit-line-clamp:unset;display:block;white-space:normal;overflow-wrap:anywhere}.native-leak.noanim .fb-status,.native-leak.noanim .ss-cue{animation:none!important}.native-leak.unknown .fb-status{stroke:#929ba4;opacity:.7;stroke-dasharray:3 5;animation:none}
+ha-card.shelly-compact{display:flex;flex-direction:column;padding:6px;min-height:0}ha-card.shelly-compact>.head,ha-card.shelly-compact>.tiles,ha-card.shelly-compact>.alert,ha-card.shelly-compact>.chips,ha-card.shelly-compact>.ctl,ha-card.shelly-compact>.line,ha-card.shelly-compact>.wave-door-extra{flex:none}ha-card.shelly-compact>svg{flex:1 1 0;min-height:0;height:0;width:100%;max-width:100%;margin:2px auto 0}ha-card.shelly-compact>.tiles{gap:2px;margin-top:2px}ha-card.shelly-compact .tile{padding:2px 3px}ha-card.shelly-compact .tile .v{font-size:12px;line-height:14px;margin-top:0}
+.shelly-compact{padding:6px}.shelly-compact svg.shelly-art{max-width:160px;margin-top:2px}.shelly-compact .tiles{gap:3px;margin-top:3px}.shelly-compact .tile{padding:3px}.unknown svg.shelly-art,.unavailable svg.shelly-art{opacity:.5}.noanim svg.shelly-art *{transition:none!important;animation:none!important}@media(prefers-reduced-motion:reduce){svg.shelly-art *{transition:none!important;animation:none!important}}
+
+.shelly-leak-cue{opacity:0}.leak .shelly-leak-cue{opacity:1;animation:shelly-leak 1.6s ease-out infinite}@keyframes shelly-leak{0%{opacity:.35}100%{opacity:1}}
+
 :host{display:block}:host{height:100%} ha-card{height:100%;box-sizing:border-box}
 ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--lk-ok:var(--appliance-ok-color,#43a047);--lk-alert:var(--appliance-alert-color,#db4437);
   --lk-warn:var(--appliance-warn-color,#ffa000);--lk-cold:var(--appliance-cold-color,#2b9af9);transition:box-shadow .5s}
@@ -469,12 +575,67 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
 .rk-pool{opacity:0;transition:opacity .8s}.leak .rk-pool{opacity:1}.rk-rip{fill:none;stroke:#e6f5ff;stroke-width:1.5;opacity:0;transform-origin:120px 99px}.leak .rk-rip{opacity:.7;animation:rkrip 2.2s ease-out infinite}.leak .rk-rip.r2{animation-delay:-1.1s}
 .rk-drops{fill:#3a9be6;stroke:#bfe3fb;stroke-width:.8;opacity:0}.leak .rk-drops{opacity:.95}.rk-frost{stroke:#fff;stroke-width:1;stroke-linecap:round}.rk-frost circle{stroke:none}.rk-ice,.rk-frost,.rk-flakes{opacity:0;transition:opacity .6s}.rk-flakes{fill:none;stroke:#6fc6ef;stroke-width:2;stroke-linecap:round}.ice .rk-ice,.ice .rk-frost,.ice .rk-flakes{opacity:1}.ice .rk-flakes{animation:rkpulse 2.6s infinite}@keyframes rkrip{from{opacity:.9;transform:scale(.84)}to{opacity:0;transform:scale(1.1)}}`;
 
+  const SHELLY_LEAK = {
+  "shelly_flood": [
+    "Shelly Flood",
+    "legacy"
+  ],
+  "shelly_flood_gen4": [
+    "Shelly Flood Gen4",
+    "cable"
+  ],
+  "shelly_flood_s_gen4": [
+    "Shelly Flood S Gen4",
+    "disc"
+  ]
+};
+
+
+  const isFB=m=>m==='fibaro_fgfs_101',isSS=m=>SS.has(m,'leak');
+  const nativeLeak=c=>Object.hasOwn(SHELLY_LEAK,c?.model)||isFB(c?.model)||isSS(c?.model);
+  const nativeOpts=()=>[...Object.entries(SHELLY_LEAK).map(([value,p])=>({value,label:p[0]})),...FB.options('fibaro_fgfs_101'),...SS.options('leak')];
+  const selected=c=>Array.isArray(c.device)?c.device:c.device?[c.device]:[];
+  const nativeTemp=m=>m==='shelly_flood'||isFB(m);
+  const leakConfig=c=>{
+    if(!nativeLeak(c))return c;
+    const allowed=['entity_leak','entity_battery',...(nativeTemp(c.model)?['entity_temperature']:[])],out={...c,show_buttons:false};
+    for(const k of Object.keys(out)){if(k==='extra_controls'||k==='extra_tiles'||k==='indicators'||k==='freeze_temp'||k==='confirm_actions'||/(?:^|_)tap_action$/.test(k)||/(?:^|_)hold_action$/.test(k)||k.startsWith('entity_')&&!allowed.includes(k))delete out[k];}
+    if(Object.hasOwn(SHELLY_LEAK,c.model))out.view=out.view==='side'?'side':'front';return out;
+  };
+  const leakRead=(self,id)=>{
+    if(typeof id!=='string')return null;
+    const c=self._c,ds=selected(c),reg=self._hass?.entities?.[id],primary=list(c.entity_leak),actual=new Set(primary.map(i=>self._hass?.entities?.[i]?.device_id).filter(Boolean));
+    if(ds.length>1||reg&&ds.length===1&&reg.device_id!==ds[0]||actual.size>1||reg&&actual.size===1&&!actual.has(reg.device_id))return null;
+    if(reg?.platform&&isSS(c.model)&&reg.platform!=='simplisafe')return null;
+    if(reg?.platform&&isFB(c.model)&&reg.platform!=='zwave_js')return null;
+    return self._hass?.states?.[id]||null;
+  };
+  const nativeMoisture=(c,s,id)=>{
+    if(isFB(c.model))return !!FB.binary(s,'moisture');if(isSS(c.model))return !!SS.binary(s,'moisture');
+    return typeof id==='string'&&id.startsWith('binary_sensor.')&&['on','off'].includes(s?.state)&&(!s.attributes?.device_class||s.attributes.device_class==='moisture');
+  };
+  const leakBattery=(c,s)=>{
+    if(isFB(c.model))return FB.battery(s);if(isSS(c.model))return SS.battery(s);
+    const raw=String(s?.state??'').trim(),a=s?.attributes||{},n=Number(raw);
+    if(!s||a.device_class&&a.device_class!=='battery')return null;
+    if(s.entity_id?.startsWith('binary_sensor.')&&['on','off'].includes(raw))return s;
+    return s.entity_id?.startsWith('sensor.')&&a.unit_of_measurement==='%'&&/^\d+(?:\.\d+)?$/.test(raw)&&n>=0&&n<=100?s:null;
+  };
+  const shellyLeakArt=(model,view)=>{
+    const [name,kind]=SHELLY_LEAK[model],side=view==='side';
+    const face=kind==='cable'?`<rect x="65" y="14" width="70" height="92" rx="8" fill="#f5f5f6" stroke="#babdc4"/><rect x="69" y="18" width="62" height="82" rx="6" fill="none" stroke="#fff"/><circle cx="100" cy="86" r="4.4" fill="#d4d5da" stroke="#b7b9c0"/><path d="M100 106v20c0 11 16 9 16 19" fill="none" stroke="#777b82" stroke-width="3"/><path d="M97 107h6v9h-6Z" fill="#b5b7be"/>`:kind==='legacy'?`<circle cx="100" cy="70" r="53" fill="#ececee" stroke="#c9c9cd"/><circle cx="100" cy="68" r="48" fill="#f5f5f7"/><ellipse cx="100" cy="64" rx="20" ry="11" fill="#f7f7f7" opacity=".7"/>`:`<circle cx="100" cy="70" r="55" fill="#c5c7cb" stroke="#b4b5bb"/><circle cx="100" cy="70" r="49" fill="#dedee1"/><circle cx="100" cy="70" r="30" fill="none" stroke="#eeeef0" stroke-width="1.8"/><circle cx="100" cy="70" r="4.2" fill="#c5c7cc"/>`;
+    return `<svg class="shelly-art" data-view="${side?'side':'front'}" viewBox="0 0 200 160" role="img" aria-label="${name}"><ellipse cx="100" cy="137" rx="68" ry="5" fill="#0002"/>
+       <g transform="${side?'matrix(.85 .055 0 .94 2 3)':'translate(0 0)'}">${side?kind==='cable'?'<rect x="85" y="10" width="70" height="92" rx="8" fill="#b8bbc2" stroke="#a5a7ad"/>':'<ellipse cx="119" cy="67" rx="55" ry="54" fill="#b6b7bd" stroke="#a4a5ab"/>':''}${face}</g>
+       <g class="shelly-leak-cue" fill="none" stroke="#298ac1" stroke-width="2.4"><ellipse cx="100" cy="143" rx="78" ry="9"/><ellipse cx="100" cy="143" rx="59" ry="6"/></g>
+    </svg>`;
+  };
   const TILES = [['since', 'mdi:clock-outline', 'show_since'], ['probes', 'mdi:water-alert', 'show_probes'], ['battery', 'mdi:battery', 'show_battery'],
     ['temperature', 'mdi:thermometer', 'show_temperature'], ['humidity', 'mdi:water-percent', 'show_humidity']];
 
   class ApplianceLeakDetectorCard extends HTMLElement {
     // option `device` (see core/device.js)
-    static get deviceRules() {
+    static deviceRules(c={}) {
+      if(nativeLeak(c)){if(selected(c).length>1)return {};return {entity_leak:'binary_sensor@moisture+all',entity_battery:'sensor@battery+one;binary_sensor@battery+one',...(nativeTemp(c.model)?{entity_temperature:'sensor@temperature+one'}:{})};}
       return {
         _: 'temperature humidity', entity_leak: 'binary_sensor@moisture+all;binary_sensor:leak|water_leak+all', entity_battery: 'sensor@battery!plus|low|type|replaced+all',
       };
@@ -491,18 +652,18 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
     setConfig(c) {
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
-      this._c = { battery_low: 20, freeze_temp: 3, show_status: true, show_offline_time: true, show_since: true, show_probes: true, show_battery: true, show_temperature: true, show_humidity: true, show_buttons: true, ...c };
+      this._c = leakConfig({ battery_low: 20, freeze_temp: 3, show_status: true, show_offline_time: true, show_since: true, show_probes: true, show_battery: true, show_temperature: true, show_humidity: true, show_buttons: true, ...c });
       this._built = false;
       if (this._hass) this._render();
     }
-    set hass(h) { const ch = this._c && window.applianceChanged(this, h, this._c); this._hass = h; if (ch) this._render(); }
+    set hass(h) { const ch = this._c && window.applianceChanged(this, h, this._c); this._hass = h; if (ch || nativeLeak(this._c)) this._render(); }
     getCardSize() { return 5; }
     getGridOptions() { return { columns: 6, min_columns: 3, rows: 'auto', min_rows: 1 }; }
 
     _t(k) { return T[this._lang()][k] ?? T.en[k] ?? k; }
     _l(k) { const L = this._c && this._c.labels; return L && L[k] != null && L[k] !== '' ? String(L[k]) : this._t(k); }
     _lang() { return window.applianceLang(T, this._c, this._hass); }
-    _st(id) { return id && this._hass.states[id]; }
+    _st(id) { return nativeLeak(this._c)?leakRead(this,id):id && this._hass.states[id]; }
     _ok(s) { return !!s && !/^(unavailable|unknown)$/i.test(String(s.state)); }
     _num(s) { if (!this._ok(s)) return NaN; const v = parseFloat(String(s.state).replace(',', '.')); return isFinite(v) ? v : NaN; }
     _more(id) { if (id) this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: id }, bubbles: true, composed: true })); }
@@ -520,44 +681,53 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
     }
 
     _compute() {
-      const c = this._c, probes = list(c.entity_leak);
-      const usable = probes.filter((i) => this._ok(this._st(i)));
-      const wet = probes.filter((i) => this._wet(this._st(i)));
+      const c=this._c,named=Object.hasOwn(SHELLY_LEAK,c.model),probes=list(c.entity_leak);
+      if(nativeLeak(c)){
+        const usable=probes.filter(i=>nativeMoisture(c,this._st(i),i)),wet=usable.filter(i=>this._st(i).state==='on'),off=probes.filter(i=>!usable.includes(i)),partial=usable.length>0&&off.length>0;
+        const bats=list(c.entity_battery).map(i=>leakBattery(c,this._st(i))).filter(Boolean),binLow=bats.some(s=>s.entity_id?.startsWith('binary_sensor.')&&s.state==='on'),pcts=bats.filter(s=>s.entity_id?.startsWith('sensor.')).map(s=>Number(s.state)),bat=pcts.length?Math.min(...pcts):NaN,low=binLow||Number.isFinite(bat)&&bat<Number(c.battery_low);
+        const tS=nativeTemp(c.model)?this._st(c.entity_temperature):null,tc=window.applianceTemp?window.applianceTemp(this._hass,c):null,tr=String(tS?.state??'').trim(),a=tS?.attributes||{},validTemp=tS?.entity_id?.startsWith('sensor.')&&(!a.device_class||a.device_class==='temperature')&&['°C','°F','K'].includes(a.unit_of_measurement)&&/^[-+]?\d+(?:\.\d+)?$/.test(tr),tn=validTemp?Number(tr):NaN,temp=tc?tc.conv(tn,tS):tn,last=(wet.length?wet:usable).map(i=>this._st(i).last_changed).filter(Boolean).sort().pop();
+        const st=wet.length?'leak':!usable.length?(named&&probes.length&&probes.every(i=>this._st(i)?.state==='unknown')?'unknown':'unavailable'):partial?'unavailable':low?'low_battery':'dry';
+        return {st,freeze:false,probes,usable,wet,last,bat,low,binLow,batteryKnown:bats.length>0,valveClosed:false,vS:null,temp,tc,off,partial};
+      }
+      const valid = (i)=>{const s=this._st(i);return !named?this._ok(s):/^binary_sensor[.][a-z0-9_]+$/.test(i)&&['on','off'].includes(s?.state)&&(!s?.attributes?.device_class||s.attributes.device_class==='moisture');};
+      const usable = probes.filter(valid);
+      const wet = probes.filter(i=>named?valid(i)&&this._st(i).state==='on':this._wet(this._st(i)));
       // dernier changement : la sonde mouillée la plus récente, sinon la sonde changée en dernier
       const pick = (wet.length ? wet : usable).map((i) => this._st(i).last_changed).sort().pop();
       // batterie : une entité ou une liste, la plus basse compte (binary_sensor battery : on = faible)
-      const bats = list(c.entity_battery).map((i) => this._st(i)).filter((s) => this._ok(s));
+      const bats = list(c.entity_battery).map((i) => this._st(i)).filter((s) => this._ok(s)&&(!named||(s.attributes?.device_class==null||s.attributes.device_class==='battery')&&(/^binary_sensor[.]/.test(s.entity_id)||(/^sensor[.]/.test(s.entity_id)&&s.attributes?.unit_of_measurement==='%'&&/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(String(s.state))&&Number(s.state)>=0&&Number(s.state)<=100))));
       const binLow = bats.some((s) => /^binary_sensor\./.test(s.entity_id) && WET_RE.test(String(s.state)));
       const pcts = bats.map((s) => this._num(s)).filter((v) => !isNaN(v));
       const bat = pcts.length ? Math.min(...pcts) : NaN;
       const low = binLow || (!isNaN(bat) && bat < Number(c.battery_low));
       const vS = this._st(c.entity_valve), valveClosed = this._ok(vS) && /^(off|closed|closing)$/i.test(String(vS.state));
       const tS = this._st(c.entity_temperature), tc = window.applianceTemp ? window.applianceTemp(this._hass, c) : null;
-      const temp = tc ? tc.conv(this._num(tS), tS) : this._num(tS);
+      const tn=named?(/^sensor[.]/.test(c.entity_temperature)&&(!tS?.attributes?.device_class||tS.attributes.device_class==='temperature')&&['°C','°F','K'].includes(tS?.attributes?.unit_of_measurement)&&/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(String(tS?.state))?Number(tS.state):NaN):this._num(tS);
+      const temp = tc ? tc.conv(tn, tS) : tn;
       // freeze_temp est en °C (doc) : on compare la mesure ramenée en °C, quelle que soit l'unité d'affichage
       const tempC = tc && tc.toC ? tc.toC(temp) : temp;
-      const freeze = (!isNaN(temp) && c.freeze_temp !== '' && c.freeze_temp != null && tempC <= Number(c.freeze_temp)) || this._wet(this._st(c.entity_freeze)); // entity_freeze: cold alarm of a flood and freeze sensor
+      const freeze = (!named||c.model==='shelly_flood')&&((!isNaN(temp) && c.freeze_temp !== '' && c.freeze_temp != null && tempC <= Number(c.freeze_temp)) || (!named&&this._wet(this._st(c.entity_freeze)))); // entity_freeze: cold alarm of a flood and freeze sensor
       // hors ligne : toutes les sondes muettes, ou une partie seulement (« Sec » ne vaudrait que pour les autres)
-      const off = usable.length ? probes.filter((i) => isOffline(this._hass, i)) : probes, partial = usable.length > 0 && off.length > 0;
-      const st = !usable.length ? 'unavailable' : wet.length ? 'leak' : freeze ? 'freeze' : partial ? 'unavailable' : low ? 'low_battery' : 'dry';
+      const off = usable.length ? probes.filter((i) => named?!valid(i):isOffline(this._hass, i)) : probes, partial = usable.length > 0 && off.length > 0;
+      const st = !usable.length ? (named&&probes.length&&probes.every(i=>this._st(i)?.state==='unknown')?'unknown':'unavailable') : wet.length ? 'leak' : freeze ? 'freeze' : partial ? 'unavailable' : low ? 'low_battery' : 'dry';
       return { st, freeze, probes, usable, wet, last: pick, bat, low, binLow, valveClosed, vS, temp, tc, off, partial };
     }
 
-    _title() { return this._c.name || (USP.has(this._c.model) ? USP.title(this._c.model) : this._t('name')); }
+    _title() { return this._c.name || (isFB(this._c.model)?FB.names[this._c.model]:isSS(this._c.model)?SS.name(this._c.model):Object.hasOwn(SHELLY_LEAK,this._c.model)?SHELLY_LEAK[this._c.model][0]:USP.has(this._c.model) ? USP.title(this._c.model) : this._t('name')); }
 
     _build() {
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
       const ring = RINGS[this._c.model];
-      root.innerHTML = `<style>${CSS}${ring ? RING_CSS : ''}</style><ha-card>
+      root.innerHTML = `<style>${CSS}${ring ? RING_CSS : ''}${isFB(this._c.model)?FB.css:''}${isSS(this._c.model)?SS.css:''}</style><ha-card>
         <div class="head"><div class="title" id="lktitle"></div><div class="badge" id="lkbadge"></div></div>
-        ${USP.has(this._c.model) ? USP.svg(this._title()) : ring ? RK.svg(this._c.name || this._t('name'), ring, this._c.finish) : SVG(this._c.name || this._t('name'), this._c.model)}
+        ${isFB(this._c.model)?FB.svg(this._c.model):isSS(this._c.model)?SS.svg(this._c.model):Object.hasOwn(SHELLY_LEAK,this._c.model)?shellyLeakArt(this._c.model,this._c.view):USP.has(this._c.model) ? USP.svg(this._title()) : ring ? RK.svg(this._c.name || this._t('name'), ring, this._c.finish) : SVG(this._c.name || this._t('name'), this._c.model)}
         <div class="alert" id="lkalert"></div>
         <div class="ctl" id="lkctl"><button id="lkvalve"><ha-icon icon="mdi:valve"></ha-icon><span></span></button><button id="lksiren"><ha-icon icon="mdi:volume-off"></ha-icon><span></span></button></div>
         <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
       </ha-card>`;
-      window.applianceBindIllus(this, root.querySelector('svg'), () => { const { wet, off, probes } = this._compute(); this._more(wet[0] || off[0] || probes[0]); });
+      const more=()=>{const{wet,off,probes}=this._compute();this._more(wet[0]||off[0]||probes[0])};if(nativeLeak(this._c))root.querySelector('svg').addEventListener('click',more);else window.applianceBindIllus(this,root.querySelector('svg'),more);
       root.getElementById('lkvalve').addEventListener('click', () => {
-        const id = this._c.entity_valve; if (!this._hass || !id) return;
+        const id = this._c.entity_valve; if (nativeLeak(this._c)||!this._hass || !id) return;
         const dom = id.split('.')[0];
         const run = () => this._hass && this._hass.callService(['switch', 'valve', 'input_boolean'].includes(dom) ? dom : 'homeassistant', 'toggle', { entity_id: id });
         // ouverture / fermeture de l'arrivée d'eau : confirmation (désactivable avec confirm_actions: false)
@@ -565,12 +735,13 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
         else window.applianceConfirm(this, { action: 'toggle', confirmation: true }, run);
       });
       root.getElementById('lksiren').addEventListener('click', () => {
-        const id = this._c.entity_siren; if (!this._hass || !id) return;
+        const id = this._c.entity_siren; if (nativeLeak(this._c)||!this._hass || !id) return;
         const dom = id.split('.')[0];
         const [d, s] = { button: ['button', 'press'], input_button: ['input_button', 'press'], script: ['script', 'turn_on'] }[dom] || [['siren', 'switch', 'input_boolean'].includes(dom) ? dom : 'homeassistant', 'turn_off'];
         this._hass.callService(d, s, { entity_id: id });
       });
       root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => {
+        if(nativeLeak(this._c))return;
         const c = this._c, { wet, probes } = this._compute();
         this._more({ since: wet[0] || probes[0], probes: wet[0] || probes[0], battery: list(c.entity_battery)[0], temperature: c.entity_temperature, humidity: c.entity_humidity }[el.dataset.k]);
       }));
@@ -579,31 +750,31 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
 
     _render() {
       if (!this._built) this._build();
-      const c = this._c, r = this._root, card = this._card;
-      const { st, freeze, probes, usable, wet, last, bat, low, binLow, valveClosed, vS, temp, tc, off, partial } = this._compute();
+      const c = this._c, r = this._root, card = this._card,named=nativeLeak(c);
+      const { st, freeze, probes, usable, wet, last, bat, low, binLow, valveClosed, vS, temp, tc, off, partial, batteryKnown } = this._compute();
       const offline = st === 'unavailable' && off.length > 0;
-      card.className = `${st}${offline ? ' offline' : ''}${offline && partial ? ' partial' : ''}${valveClosed ? ' valve_closed' : ''}${freeze ? ' ice' : ''}${c.animations === false ? ' noanim' : ''}`;
+      card.className = `${st}${named?' native-leak':''}${Object.hasOwn(SHELLY_LEAK,c.model)&&c.compact?' shelly-compact':''}${offline ? ' offline' : ''}${offline && partial ? ' partial' : ''}${!named&&valveClosed ? ' valve_closed' : ''}${freeze ? ' ice' : ''}${c.animations === false ? ' noanim' : ''}`;
       if (RINGS[c.model]) window.applianceMarks(r.querySelector('.marks'), this._hass, [[usable.length ? 'drop' : 'link', off[0] || probes[0]], ['frost', c.entity_freeze], ['battery', list(c.entity_battery)[0], RK.battery(this._hass, c)], ['tamper', c.entity_tamper], ['comm', c.entity_info]]);
       r.getElementById('lktitle').textContent = this._title();
       if (USP.has(c.model)) USP.draw(this, [...probes.map((id) => [id, 'leak']), ...list(c.entity_battery).map((id) => [id, 'battery']), ...list(c.indicators).map((id) => [id])]);
       const badge = r.getElementById('lkbadge');
-      badge.textContent = st === 'leak' && valveClosed ? this._t('leak_valve_closed') : this._t(st);
+      badge.textContent = st === 'leak' && valveClosed&&!named ? this._t('leak_valve_closed') : this._t(st);
       badge.style.display = c.show_status === false ? 'none' : '';
 
       const al = r.getElementById('lkalert');
       al.textContent = st === 'leak'
         ? (probes.length > 1 ? this._t('leak_where').replace('{names}', wet.map((i) => this._name(i)).join(', ')) : this._t('leak_at').replace('{t}', this._time(last)))
-          + (valveClosed ? ` · ${this._t('water_off')}` : '')
+          + (!named&&valveClosed ? ` · ${this._t('water_off')}` : '')
         : st === 'freeze' ? this._t('freeze_alert') : '';
       if (offline && window.applianceOfflineAlert) window.applianceOfflineAlert(al, this._hass, off, { t: (k) => this._l(k), lang: this._lang(), names: partial, time: c.show_offline_time });
       al.classList.toggle('on', !!al.textContent);
 
       const bv = r.getElementById('lkvalve'), bs = r.getElementById('lksiren');
-      bv.classList.toggle('hide', !c.entity_valve);
+      bv.classList.toggle('hide', named||!c.entity_valve);
       bv.classList.toggle('red', st === 'leak' && !valveClosed);
       bv.querySelector('span').textContent = this._t(valveClosed ? 'open_valve' : 'close_valve');
       bv.disabled = !this._ok(vS);
-      bs.classList.toggle('hide', !c.entity_siren || st !== 'leak');
+      bs.classList.toggle('hide', named||!c.entity_siren || st !== 'leak');
       bs.querySelector('span').textContent = this._t('silence');
       r.getElementById('lkctl').classList.toggle('hide', c.show_buttons === false || (bv.classList.contains('hide') && bs.classList.contains('hide')));
 
@@ -611,9 +782,9 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
       const V = {
         since: [probes.length, last ? this._time(last) : '--', '', ''],
         probes: [probes.length > 1, `${wet.length}/${usable.length}`, '', wet.length ? 'bad' : ''],
-        battery: [list(c.entity_battery).length, isNaN(bat) ? (binLow ? this._t('low') : list(c.entity_battery).length ? this._t('ok') : '--') : String(Math.round(bat)), isNaN(bat) ? '' : '%', low ? 'warn' : ''],
-        temperature: [c.entity_temperature, isNaN(temp) ? '--' : (Math.round(temp * 10) / 10).toLocaleString(window.applianceLocale(this._c, this._hass)), tc ? tc.unit : '°C', st === 'freeze' ? 'cold' : ''],
-        humidity: [c.entity_humidity, isNaN(hum) ? '--' : String(Math.round(hum)), '%', ''],
+        battery: [list(c.entity_battery).length, isNaN(bat) ? (binLow ? this._t('low') : (named?batteryKnown:list(c.entity_battery).length) ? this._t('ok') : '--') : String(Math.round(bat)), isNaN(bat) ? '' : '%', low ? 'warn' : ''],
+        temperature: [c.entity_temperature&&(!named||nativeTemp(c.model)), isNaN(temp) ? '--' : (Math.round(temp * 10) / 10).toLocaleString(window.applianceLocale(this._c, this._hass)), tc ? tc.unit : '°C', st === 'freeze' ? 'cold' : ''],
+        humidity: [c.entity_humidity&&!named, isNaN(hum) ? '--' : String(Math.round(hum)), '%', ''],
       };
       TILES.forEach(([k, , opt]) => {
         const el = r.querySelector(`.tile[data-k="${k}"]`); const [show, val, unit, cls] = V[k];
@@ -629,13 +800,13 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
 
   /* ---- éditeur visuel ---- */
   class ApplianceLeakDetectorCardEditor extends HTMLElement {
-    setConfig(c) { this._c = c; this._draw(); }
+    setConfig(c) { this._c = leakConfig(c); this._draw(); }
     set hass(h) { this._hass = h; if (this._form) this._form.hass = h; }
     _draw() {
       if (!this._form) {
         this._form = document.createElement('ha-form');
         this._form.addEventListener('value-changed', (e) => {
-          this._c = e.detail.value;
+          const before=this._c.model;this._c=leakConfig(e.detail.value);if(before!==this._c.model)this._draw();
           this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true }));
         });
         this.appendChild(this._form);
@@ -644,9 +815,10 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
       const bool = (name) => ({ name, selector: { boolean: {} }, default: true });
       // l'éditeur « multiple » attend une liste : une chaîne saisie en YAML est convertie pour l'affichage
       const data = { ...this._c };
+      const tr={...T.en,...T[window.applianceLang(T,this._c,this._hass)]};
       ['entity_leak', 'entity_battery'].forEach((k) => { if (data[k] != null && !Array.isArray(data[k])) data[k] = list(data[k]); });
       this._form.hass = this._hass;
-      this._form.data = data;
+      this._form.data=Object.hasOwn(SHELLY_LEAK,this._c.model)?{...data,view:data.view==='side'?'side':'front'}:data;
       this._form.schema = [
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
@@ -656,8 +828,9 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
         ...window.applianceTileFields(this._hass),
         { name: 'extra_tiles', selector: { object: {} } },
         ...(window.applianceControlFields || []), // extra_controls (#1027)
-        { name: 'model', default: 'puck', selector: { select: { mode: 'dropdown', options: [{ value: 'puck', label: 'Palet / Puck' }, { value: 'ikea', label: 'IKEA BADRING (E2202)' }, { value: 'sonoff', label: 'Sonoff SNZB-05P' }, ...USP.options('unifi_environmental', 'unifi_sense'), ...RK.models(RINGS)] } } },
-        ent('entity_leak', ['binary_sensor', 'sensor', 'input_boolean'], true),
+        { name: 'model', default: 'puck', selector: { select: { mode: 'dropdown', options: [{ value: 'puck', label: 'Palet / Puck' }, { value: 'ikea', label: 'IKEA BADRING (E2202)' }, { value: 'sonoff', label: 'Sonoff SNZB-05P' }, ...USP.options('unifi_environmental', 'unifi_sense'), ...RK.models(RINGS),...nativeOpts()] } } },
+        ...(Object.hasOwn(SHELLY_LEAK,this._c.model)?[{name:'view',selector:{select:{mode:'dropdown',options:['front','side'].map(value=>({value,label:tr['v_'+value]}))}}},{name:'compact',selector:{boolean:{}}}]:[]),
+        ent('entity_leak', Object.hasOwn(SHELLY_LEAK,this._c.model)?['binary_sensor']:['binary_sensor','sensor','input_boolean'],true),
         ent('entity_freeze', ['binary_sensor', 'input_boolean']),
         ...(RINGS[this._c.model] ? RK.fields('tamper info') : []),
         ent('entity_valve', ['valve', 'switch', 'input_boolean']),
@@ -673,8 +846,15 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_status'), bool('show_offline_time'), bool('show_since'), bool('show_probes'), bool('show_battery'), bool('show_temperature'), bool('show_humidity'), bool('show_buttons'), bool('animations')] },
       ].filter(Boolean);
+      if(nativeLeak(this._c)){
+        const shell=Object.hasOwn(SHELLY_LEAK,this._c.model);
+        this._form.schema=[...this._form.schema.filter(f=>['name','model','labels','illustration_size','transparent','battery_low'].includes(f.name)),{name:'device',selector:{device:{multiple:false}}},
+          ...(shell?[{name:'view',selector:{select:{mode:'dropdown',options:['front','side'].map(value=>({value,label:tr['v_'+value]}))}}},bool('compact',false)]:[]),
+          ent('entity_leak',['binary_sensor'],true),ent('entity_battery',['sensor','binary_sensor'],true),
+          ...(nativeTemp(this._c.model)?[ent('entity_temperature','sensor'),window.applianceTempField]:[]),bool('show_status'),bool('show_since'),bool('show_battery'),bool('animations'),window.applianceLanguageField(T)].filter(Boolean);
+      }
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
-      this._form.computeLabel = (s) => window.applianceEditorLabel(RK.label(s.name), this._hass);
+      this._form.computeLabel = (s) => s.name==='view'?T[window.applianceLang(T,this._c,this._hass)].view:window.applianceEditorLabel(RK.label(s.name), this._hass);
     }
   }
   (window.__acDefine||customElements.define.bind(customElements))(TAG + '-editor', ApplianceLeakDetectorCardEditor);

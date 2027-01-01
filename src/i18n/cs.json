@@ -1612,6 +1612,7 @@
     "lcd_color": "Barva displeje",
     "tap_action": "Akce při klepnutí",
     "hold_action": "Akce při podržení",
+    "title_tap_action": "Akce při klepnutí (název a stav)",
     "header": "Záhlaví (název / ikona / obojí)",
     "minimal": "Minimální (jen číselník)",
     "big_value": "Large value (target / current)",
@@ -2544,7 +2545,12 @@
     "gas_alarm_at": "Plyn zjištěn v {t}",
     "level": "Koncentrace plynu",
     "open_valve": "Otevřít ventil",
-    "close_valve": "Zavřít ventil"
+    "close_valve": "Zavřít ventil",
+    "view": "Pohled",
+    "v_front": "Zepředu",
+    "v_side": "Z boku",
+    "unknown": "Neznámé",
+    "combined_alarm": "Alarm"
   },
   "leak_detector": {
     "name": "Detektor úniku vody",
@@ -2571,7 +2577,11 @@
     "temperature": "Teplota",
     "humidity": "Vlhkost",
     "low": "Slabá",
-    "ok": "OK"
+    "ok": "OK",
+    "view": "Pohled",
+    "v_front": "Zepředu",
+    "v_side": "Z boku",
+    "unknown": "Neznámé"
   },
   "smart_lock": {
     "name": "Chytrý zámek",
@@ -3731,7 +3741,15 @@
     "ok": "OK",
     "leaf": "Křídlo",
     "leaf_left": "Levé",
-    "leaf_right": "Pravé"
+    "leaf_right": "Pravé",
+    "view": "Pohled",
+    "v_front": "Zepředu",
+    "v_side": "Z boku",
+    "reported_unknown": "Neznámé",
+    "abode_on": "Zapnuto",
+    "abode_off": "Vypnuto",
+    "abode_battery_low": "Slabá baterie",
+    "abode_contact": "Dveřní senzor"
   },
   "motion_sensor": {
     "name": "Senzor pohybu",
@@ -3759,7 +3777,14 @@
     "glass_break": "Rozbití skla!",
     "glass_recent": "Nedávné rozbití skla",
     "glass_quiet": "Sklo v pořádku",
-    "glass_break_unifi": "Rozbití skla"
+    "glass_break_unifi": "Rozbití skla",
+    "view": "Pohled",
+    "v_front": "Zepředu",
+    "v_side": "Z boku",
+    "objects": "Objekty",
+    "presence_detected": "Přítomnost",
+    "presence_clear": "Bez přítomnosti",
+    "reported_unknown": "Neznámé"
   },
   "air_quality": {
     "name": "Kvalita vzduchu",
@@ -4406,7 +4431,9 @@
     "f_entity_last_recording": "Poslední záznam",
     "f_show_last_recording": "Dlaždice: Poslední záznam",
     "f_entity_motion_warning": "Varování při pohybu",
-    "f_show_motion_warning": "Dlaždice: Varování při pohybu"
+    "f_show_motion_warning": "Dlaždice: Varování při pohybu",
+    "v_front": "Zepředu",
+    "v_side": "Z boku"
   },
   "poe_switch": {
     "name": "PoE switch",
@@ -5618,7 +5645,19 @@
     "backup_off": "Záložní baterie odpojena",
     "zone_fault": "Porucha zóny",
     "offline": "Offline",
-    "battery_low": "Slabá baterie"
+    "battery_low": "Slabá baterie",
+    "abode_on": "Zapnuto",
+    "abode_off": "Vypnuto",
+    "abode_battery_low": "Slabá baterie",
+    "disarmed": "Nezajištěno",
+    "armed_home": "Zajištěno · Doma",
+    "armed_away": "Zajištěno · Pryč",
+    "connected": "Připojeno",
+    "disconnected": "Offline",
+    "abode_battery_backup": "Baterie · Záloha",
+    "battery_normal": "Baterie: OK",
+    "reported_clear": "Vypnuto",
+    "temperature": "Teplota"
   },
   "door_access": {
     "name": "Přístup dveřmi",

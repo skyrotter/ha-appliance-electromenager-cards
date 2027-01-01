@@ -1612,6 +1612,7 @@
     "lcd_color": "Screen colour",
     "tap_action": "Tap action",
     "hold_action": "Hold action",
+    "title_tap_action": "Tap action (name and status)",
     "header": "Header (name / icon / both)",
     "minimal": "Minimal (dial only)",
     "big_value": "Large value (target / current)",
@@ -2544,7 +2545,12 @@
     "gas_alarm_at": "Gas detected at {t}",
     "level": "Gas level",
     "open_valve": "Open valve",
-    "close_valve": "Close valve"
+    "close_valve": "Close valve",
+    "view": "View",
+    "v_front": "Front",
+    "v_side": "Side",
+    "unknown": "Unknown",
+    "combined_alarm": "Alarm"
   },
   "leak_detector": {
     "name": "Leak detector",
@@ -2571,7 +2577,11 @@
     "temperature": "Temperature",
     "humidity": "Humidity",
     "low": "Low",
-    "ok": "OK"
+    "ok": "OK",
+    "view": "View",
+    "v_front": "Front",
+    "v_side": "Side",
+    "unknown": "Unknown"
   },
   "humidifier": {
     "name": "Humidifier",
@@ -2880,7 +2890,15 @@
     "ok": "OK",
     "leaf": "Leaf",
     "leaf_left": "Left",
-    "leaf_right": "Right"
+    "leaf_right": "Right",
+    "view": "View",
+    "v_front": "Front",
+    "v_side": "Side",
+    "reported_unknown": "Unknown",
+    "abode_on": "On",
+    "abode_off": "Off",
+    "abode_battery_low": "Low battery",
+    "abode_contact": "Door sensor"
   },
   "motion_sensor": {
     "name": "Motion sensor",
@@ -2908,7 +2926,14 @@
     "glass_break": "Glass break!",
     "glass_recent": "Recent glass break",
     "glass_quiet": "No glass break",
-    "glass_break_unifi": "Glass break"
+    "glass_break_unifi": "Glass break",
+    "view": "View",
+    "v_front": "Front",
+    "v_side": "Side",
+    "objects": "Objects",
+    "presence_detected": "Presence",
+    "presence_clear": "No presence",
+    "reported_unknown": "Unknown"
   },
   "air_quality": {
     "name": "Air quality",
@@ -3716,7 +3741,9 @@
     "f_entity_last_recording": "Last recording",
     "f_show_last_recording": "Last recording tile",
     "f_entity_motion_warning": "Motion warning",
-    "f_show_motion_warning": "Motion warning tile"
+    "f_show_motion_warning": "Motion warning tile",
+    "v_front": "Front",
+    "v_side": "Side"
   },
   "poe_switch": {
     "name": "PoE switch",
@@ -5618,7 +5645,19 @@
     "backup_off": "Backup battery disconnected",
     "zone_fault": "Zone fault",
     "offline": "Offline",
-    "battery_low": "Low battery"
+    "battery_low": "Low battery",
+    "abode_on": "On",
+    "abode_off": "Off",
+    "abode_battery_low": "Low battery",
+    "disarmed": "Not armed",
+    "armed_home": "Armed · Home",
+    "armed_away": "Armed · Away",
+    "connected": "Connected",
+    "disconnected": "Offline",
+    "abode_battery_backup": "Battery · Backup",
+    "battery_normal": "Battery: OK",
+    "reported_clear": "Off",
+    "temperature": "Temperature"
   },
   "door_access": {
     "name": "Door access",

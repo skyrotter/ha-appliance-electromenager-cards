@@ -48,9 +48,9 @@ Toute nouvelle option d'une carte doit avoir :
 - La suite complète de `docs/tests.html` est longue : lancer ici seulement les tests de la carte modifiée et laisser la CI faire le reste.
 - Tests d'une seule carte : `node build.js`, puis `node tests/card.cjs <nom>` (ex. `desk-lamp`). Plusieurs noms possibles ; `--list` montre les sections trouvées sans les lancer. Certaines cartes (`camera`, `fan`) prennent environ 3 minutes : un texte plus précis va plus vite (ex. `"modèles Blink"`).
 - Sous Windows, `node build.js --check` peut signaler un fichier de `dist/` « out of date » à cause des seules fins de ligne. Lancer `node build.js` puis `git add dist` : si `git diff --cached` ne montre rien pour ce fichier, il est à jour.
-- « Browser DevTools timeout » dans la CI : Chrome n'a pas démarré, relancer seulement le job échoué.
+- « Browser DevTools timeout » dans la CI : Chrome n'a pas démarré, même après trois essais : relancer seulement le job échoué.
 - La CI se lance sur les PR et sur `main` : une branche poussée sans PR n'est pas contrôlée.
-- Une PR qui ne change que des `*.md` ou des images et vidéos de `docs/` saute les tests du navigateur. Sinon, compter environ 10 minutes.
+- Une PR qui ne change que des `*.md` ou des images et vidéos de `docs/` saute les tests du navigateur. Sinon, compter environ 3 minutes (quatre parts en même temps).
 - Dire clairement ce qui n'a été testé qu'avec des entités simulées.
 
 ## Branches, PR et merge
