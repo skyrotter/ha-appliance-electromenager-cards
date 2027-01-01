@@ -47,6 +47,67 @@ const LG_NOTES = [[/leak/, "leak"], [/drying_failed/, "warn", "dry"], [/error_du
 // on / off features of the same integration (attributes of the main sensor) -> lamp; the warnings first
 const LG_LAMPS = { detergent_low: "detlow", softener_low: "softlow", door_lock: "doorlock", child_lock: "child", remote_start: "remote", standby: "standby", detergent: "detergent", softener: "softener", steam: "steam", steam_softener: "steamsoft", turbo_wash: "turbo", pre_wash: "prewash",
   medic_rinse: "medic", crease_care: "crease", anti_crease: "anticrease", hand_iron: "handiron", damp_dry_beep: "beep", self_clean: "tubclean", night_dry: "night", delay_start: "clock", reservation: "calendar" };
+const categoryDecimal=s=>/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(String(s??"").trim())?Number(s):null;
+const BOSCH_OPERATION = Object.freeze({ inactive: "idle", ready: "standby", delayedstart: "delayed",
+  run: "running", pause: "paused", actionrequired: "attention", finished: "finished", error: "error", aborting: "paused" });
+const BOSCH_DISPLAY = Object.freeze({ inactive: "—", ready: "READY", delayedstart: "WAIT", run: "RUN",
+  pause: "PAUSE", actionrequired: "CHECK", finished: "END", error: "ERROR", aborting: "STOP" });
+function boschLaundryReport(m, c, S, hass) {
+  const raw = m.main && domainOf(c.entity) === "sensor" ? String(m.main.state).trim().toLowerCase() : "";
+  const known = Object.prototype.hasOwnProperty.call(BOSCH_OPERATION, raw);
+  m.boschRaw = known ? raw : null;
+  m.status = known ? BOSCH_OPERATION[raw] : "unavailable";
+  m.boschDisplay = known ? BOSCH_DISPLAY[raw] : "—";
+  if (raw === "error" || raw === "actionrequired") m.alerts.push("error");
+  const valid = (id,domains) => {
+    const st = S(id);
+    return st && domains.includes(domainOf(id)) && !BAD.includes(String(st.state).trim().toLowerCase()) && String(st.state).trim() !== "" ? st : null;
+  };
+  // Only currently running telemetry. Paused/finished/offline data may be stale.
+  const run = raw === "run";
+  m.program = run ? valid(c.program,["sensor","select"]) : null;
+  const time = run && valid(c.remaining,["sensor"]);
+  m.remaining = time ? parseRemaining(time) : null;
+  if (m.remaining != null && (!Number.isFinite(m.remaining) || m.remaining < 0)) m.remaining = null;
+  const progress = run && valid(c.progress,["sensor"]);
+  const pct = progress && /^\d+(?:\.\d+)?$/.test(String(progress.state).trim()) && String(progress.attributes?.unit_of_measurement||"") === "%" ? Number(progress.state) : NaN;
+  m.progress = Number.isFinite(pct) && pct>=0 && pct<=100 ? pct : null;
+  // Home Connect does not expose a standard laundry phase or door-contact here.
+  // Manual independent phase/door sources are read only, never inferred.
+  const phase = run && valid(c.phase,["sensor"]);
+  if (phase) m.boschPhase = stateText(hass, phase);
+  m.door = known ? valid(c.door,["binary_sensor"]) : null;
+  if(isOn(m.door)){m.halted=true;if(c.show_door_alert!==false)m.alerts.push("door_open");}
+  return m;
+}
+const siemensDwReport=(c,m,hass)=>{
+ const S=id=>id?hass.states[id]:null, word=st=>String(st?.state??"unknown").trim().toLowerCase(),raw=word(m.main),online=S(c.online),connection=word(online);
+ const state={inactive:"idle",off:"off",ready:"ready",idle:"idle",delayedstart:"idle",run:"running",running:"running",pause:"paused",paused:"paused",user_paused:"paused",ending:"running",actionrequired:"attention",finished:"finished",error:"error",aborting:"idle",on:"powered"};
+ m.sdw=true;m.sdwRaw=raw;m.status=c.entity?(Object.hasOwn(state,raw)?state[raw]:"unavailable"):online&&connection==="on"?"online":"unavailable";
+ const lost=c.online&&(!online||!["on","connected","online"].includes(connection));
+ if(lost)m.status="unavailable";
+ if(c.switch){const sw=word(m.sw);if(!m.sw||BAD.includes(sw))m.status="unavailable";else if(sw==="off"&&m.status!=="unavailable")m.status="off";}
+ const d=word(m.door),doorValid=!lost&&m.status!=="unavailable";
+ m.sdwOpen=doorValid&&(d==="open"||d==="on"&&["binary_sensor","input_boolean"].includes(domainOf(c.door)));
+ m.sdwLocked=doorValid&&d==="locked";
+ m.door=m.sdwOpen?{...m.door,state:"on"}:null;
+ m.halted=m.sdwOpen;
+ if(m.sdwOpen&&c.show_door_alert!==false)m.alerts.push("door_open");
+ if(m.status==="attention")m.alerts.push("attention");
+ if(m.status==="error")m.alerts.push("error");
+ m.ending=m.status==="running"&&raw==="ending";
+ const run=m.status==="running"&&!m.ending;m.sdwCycle=run&&!m.sdwOpen;
+ const decimal=s=>/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(String(s??"").trim())?Number(s):null;
+ const p=S(c.progress),pct=decimal(p?.state);m.progress=run&&p?.attributes?.unit_of_measurement==="%"&&Number.isFinite(pct)&&pct>=0&&pct<=100?pct:null;
+ const r=S(c.remaining),rs=String(r?.state??"").trim(),u=String(r?.attributes?.unit_of_measurement??"").toLowerCase(),ts=r?.attributes?.device_class==="timestamp"||/^\d{4}-\d{2}-\d{2}T/.test(rs),duration=decimal(rs),clock=/^\d+:[0-5]\d(?::[0-5]\d)?$/.test(rs);
+ if(!run||!r||!(ts?Number.isFinite(Date.parse(rs)):clock||Number.isFinite(duration)&&duration>=0&&["s","min","h","d"].includes(u))||!Number.isFinite(m.remaining)||m.remaining<=0)m.remaining=null;
+ if(!run||!m.program||BAD.includes(word(m.program))||/selected_program/i.test(String(c.program||"")+" "+String(hass.entities?.[c.program]?.translation_key||"")))m.program=null;
+ const ph=run&&c.phase?phaseOf(hass,S(c.phase),"dishwasher",c.phase_map):null;
+ m.phase=ph?.key||null;m.phaseText=ph?.text||null;
+ return m;
+};
+
+
 ApplianceCardBase.prototype._compute = function () {
   const hass = this._hass, c = this._config, d = this._def, kind = this._kind;
   const S = (i) => (i ? hass.states[i] : undefined);
@@ -68,6 +129,136 @@ ApplianceCardBase.prototype._compute = function () {
     lampE: S(c.lamp_hours), picMode: S(c.picture_mode), tank: S(c.tank_full), fanSpeed: S(c.fan_speed), targetHum: S(c.target_humidity), cleanW: S(c.clean_water), dirtyW: S(c.dirty_water), pm25: S(c.pm25), filterE: S(c.filter),
     status: "idle", phase: null, alerts: [],
   };
+  if (boschLaundryModel(kind,c)) return boschLaundryReport(m,c,S,hass);
+  if (samLaundry(kind,c)) return samReadLaundry(kind,hass,this._cfgIn,m);
+  if (siemensLaundryModel(kind,c)) return siemensLaundryReport(this._cfgIn,m,hass);
+  if (whirlpoolModel(kind,c)) return whirlpoolReport(kind,this._cfgIn,m,hass);
+  if (kind==="dishwasher"&&siemensDwModel(c)) return siemensDwReport(c,m,hass);
+  if (mieleLaundry(kind, c)) {
+    const raw = domainOf(c.entity) === "sensor" ? String(main?.state || "") : "";
+    const states = { off: "off", on: "idle", idle: "idle", in_use: "running", pause: "paused", rinse_hold: "paused",
+      programmed: "delayed", waiting_to_start: "delayed", reserved: "delayed", program_ended: "finished",
+      program_interrupted: "attention", failure: "error", service: "attention", locked: "attention", autocleaning: "running",
+      not_connected: "unavailable", default: "unavailable" };
+    m.status = Object.hasOwn(states, raw) ? states[raw] : "unavailable";
+    const stage = domainOf(c.phase) === "sensor" ? S(c.phase) : null, p = String(stage?.state || "");
+    const washer = ["pre_wash","soak","main_wash","rinse","rinse_hold","cleaning","cooling_down","drain","spin","anti_crease","finished","venting","starch_stop","freshen_up_and_moisten","steam_smoothing","hygiene","drying","disinfecting","flex_load_active","automatic_start","paused","cancelled"];
+    const dryer = ["program_running","drying","machine_iron","hand_iron_2","normal","normal_plus","cooling_down","hand_iron_1","anti_crease","finished","extra_dry","hand_iron","hygiene_drying","moisten","thermo_spin","timed_drying","warm_air","steam_smoothing","comfort_cooling","rinse_out_lint","rinses","smoothing","slightly_dry","safety_cooling","automatic_start","perfect_dry_active"];
+    const phaseSet = kind === "washer" ? washer : kind === "dryer" ? dryer : [...washer, ...dryer].filter(x=>!["flex_load_active","automatic_start","paused","cancelled","perfect_dry_active","hygiene_drying"].includes(x));
+    const running = raw === "in_use" || raw === "autocleaning";
+    const actual = raw === "in_use" && phaseSet.includes(p);
+    // An open door contact suppresses the motion cue, including contradictory stale activity reports.
+    m.door = m.status !== "unavailable" && domainOf(c.door) === "binary_sensor" ? S(c.door) : null;
+    const stopped = ["rinse_hold","starch_stop","finished","paused","cancelled","automatic_start","flex_load_active"].includes(p);
+    if (m.status !== "unavailable") m.phaseText = stateText(hass, main).replace(/_/g," ");
+    if (actual) {
+      m.phaseText += " · " + stateText(hass, stage).replace(/_/g," ");
+      if (["pre_wash","soak","main_wash","cleaning","hygiene","disinfecting"].includes(p)) m.phase = "wash";
+      if (["rinse","rinses","rinse_out_lint"].includes(p)) m.phase = "rinse";
+      if (["spin","thermo_spin"].includes(p)) m.phase = "spin";
+      if (["drying","timed_drying","machine_iron","hand_iron","hand_iron_1","hand_iron_2","normal","normal_plus","extra_dry","slightly_dry","hygiene_drying","warm_air","perfect_dry_active"].includes(p)) m.phase = "dry";
+      if (["cooling_down","comfort_cooling","safety_cooling"].includes(p)) m.phase = "cool";
+    }
+    m.wmCls = !isOn(m.door) && (raw === "autocleaning" || (actual && !stopped)) ? "miele-activity" : "";
+    if (isOn(m.door)&&c.show_door_alert!==false) m.alerts.push("door_open");
+    if (m.status === "error") m.alerts.push("error");
+    const validProgram = domainOf(c.program) === "sensor" && m.program && !BAD.includes(String(m.program.state).toLowerCase());
+    if (!running || !validProgram) m.program = null;
+    // The official integration reports actual remaining time, not native percentage.
+    // Optional user-supplied real percent is accepted only in use, never inferred from power or elapsed time.
+    if (raw !== "in_use" || domainOf(c.remaining) !== "sensor" || !Number.isFinite(m.remaining) || m.remaining < 0) m.remaining = null;
+    if (raw !== "in_use" || domainOf(c.progress) !== "sensor" || !Number.isFinite(m.progress) || m.progress < 0 || m.progress > 100) m.progress = null;
+    m.sw = null;
+    return m;
+  }
+  if (elxLaundry(kind,c)) {
+    // Electrolux Status converts string values to Title Case, while other OCP integrations may preserve the raw enum.
+    const norm = v => String(v ?? "").trim().toUpperCase().replace(/ +/g,"_");
+    const current = domainOf(c.entity) === "sensor" ? norm(main?.state) : "";
+    const link = S(c.online), ld = domainOf(c.online);
+    const connected = ld === "sensor" ? norm(link?.state) === "CONNECTED" : ld === "binary_sensor" && link?.state === "on";
+    const states = { OFF:"off", IDLE:"idle", READY_TO_START:"ready", RUNNING:"running", PAUSED:"paused", DELAYED_START:"delayed", END_OF_CYCLE:"finished", ALARM:"error" };
+    m.status = connected && Object.hasOwn(states,current) ? states[current] : "unavailable";
+    const run = m.status === "running", phase = domainOf(c.phase) === "sensor" ? S(c.phase) : null, raw = norm(phase?.state);
+    // Exact enum in the published EW7F3816DB capability sample and WM/WD/TD community integration catalogs.
+    const wash = ["PREWASH","WASH","RINSE","SPIN","STEAM","DRAIN","ANTICREASE","DRY"], dry = ["DRY","ANTICREASE","COOL"], phases = kind === "washer" ? wash : kind === "dryer" ? dry : [...wash,...dry];
+    const activePhase = run && phases.includes(raw);
+    if (m.status !== "unavailable") m.phaseText = stateText(hass,main).replace(/_/g," ");
+    if (activePhase) {
+      m.phaseText += " · " + stateText(hass,phase).replace(/_/g," ");
+      m.phase = ({PREWASH:"wash",WASH:"wash",RINSE:"rinse",SPIN:"spin",DRY:"dry",COOL:"cool"})[raw] || null;
+    }
+    m.door = m.status !== "unavailable" && domainOf(c.door) === "binary_sensor" ? S(c.door) : null;
+    m.wmCls = activePhase && !isOn(m.door) ? "elx-activity" : "";
+    if (isOn(m.door)&&c.show_door_alert!==false) m.alerts.push("door_open");
+    if (m.status === "error") m.alerts.push("error");
+    const validProgram = ["sensor","select"].includes(domainOf(c.program)) && m.program && !BAD.includes(String(m.program.state).toLowerCase());
+    if (!run || !validProgram) m.program = null;
+    if (!run || domainOf(c.remaining) !== "sensor" || !Number.isFinite(m.remaining) || m.remaining < 0) m.remaining = null;
+    if (!run || domainOf(c.progress) !== "sensor" || !Number.isFinite(m.progress) || m.progress < 0 || m.progress > 100) m.progress = null;
+    m.sw = null;
+    return m;
+  }
+  if (kind === "dishwasher" && eluxDishModel(c)) {
+    m.eluxDish = eluxDishState(c, main);
+    m.status = m.eluxDish === "unknown" ? "unavailable" : m.eluxDish;
+    const door = S(c.door);
+    m.eluxDoor = domainOf(c.door) === "binary_sensor" ? door?.state === "on" ? "open" : door?.state === "off" ? "closed" : "unknown" : "unknown";
+    m.eluxPhase = m.status === "running" && domainOf(c.phase) === "sensor" ? eluxDishPhase(S(c.phase)) : "none";
+    if (m.eluxPhase !== "unknown" && m.eluxPhase !== "none") m.phase = m.eluxPhase === "prewash" ? "wash" : m.eluxPhase;
+    const reported = !["unknown", "unavailable"].includes(m.eluxDish);
+    const actualAlert = (id) => reported && domainOf(id) === "binary_sensor" && S(id)?.state === "on" && S(id)?.attributes?.device_class === "problem";
+    m.eluxSalt = actualAlert(c.salt_alert); m.eluxRinse = actualAlert(c.rinse_aid_alert);
+    if (m.eluxSalt) m.alerts.push("dishwasher_salt_alert"); if (m.eluxRinse) m.alerts.push("dishwasher_rinse_aid_alert");
+    if (m.status === "error") m.alerts.push("error"); if (m.eluxDoor === "open"&&c.show_door_alert!==false) m.alerts.unshift("door_open");
+    const duration=eluxDishNumeric(S(c.remaining)), progress=eluxDishNumeric(S(c.progress));
+    if (duration == null || duration < 0 || !["running","paused","delayed"].includes(m.status)) m.remaining=null;
+    m.progress = progress != null && progress >= 0 && progress <= 100 && ["running","paused"].includes(m.status) ? progress : null;
+    // Never infer state/phase from watts or selected program, even if generic cycle estimation is configured.
+    return m;
+  }
+  if(kind==="dishwasher"&&honDishModel(c)){
+    const manual=this._cfgIn||c; m.honDish=honDishState(manual.entity,S(manual.entity));
+    m.status=({unknown:"unavailable",unmapped:"unavailable",test:"idle",ending:"idle"})[m.honDish]||m.honDish;
+    m.honDishPhase=m.honDish==="running"?honDishPhase(manual.phase,S(manual.phase)):"none";
+    if(["prewash","wash","rinse","dry"].includes(m.honDishPhase))m.phase=m.honDishPhase==="prewash"?"wash":m.honDishPhase;
+    const door=honFridgeBinary(manual.door,S(manual.door),"door");m.honDishDoor=door==="on"?"open":door==="off"?"closed":door;
+    if(m.honDishDoor==="open"&&c.show_door_alert!==false)m.alerts.push("door_open");if(m.honDish==="error")m.alerts.push("error");
+    const alert=(id)=>honFridgeBinary(id,S(id),"problem")==="on";
+    m.honSalt=alert(manual.salt_alert);m.honRinse=alert(manual.rinse_aid_alert);if(m.honSalt)m.alerts.push("dishwasher_salt_alert");if(m.honRinse)m.alerts.push("dishwasher_rinse_aid_alert");
+    const r=S(manual.remaining);if(!["running","paused","delayed"].includes(m.honDish)||domainOf(manual.remaining)!=="sensor"||r?.attributes?.unit_of_measurement!=="min"||!/^\d+(?:\.\d+)?$/.test(String(r?.state??"")))m.remaining=null;
+    m.program=null;m.door=null;return m;
+  }
+  if(kind==="dishwasher"&&mieleDwModel(c)){
+    const manual=this._cfgIn||c,op=mieleDwState(manual.entity,S(manual.entity));
+    m.mieleDw=op; m.main=S(manual.entity);
+    const door=mieleDwBinary(manual.door,S(manual.door),"door"), fault=mieleDwBinary(manual.miele_failure,S(manual.miele_failure),"problem")==="on"||op==="failure";
+    m.mieleDoor=door==="on"?"open":door==="off"?"closed":door;
+    m.mieleFault=fault;
+    const rawPhase=mieleDwEnum(manual.phase,S(manual.phase));
+    m.mielePhase=op==="in_use"&&!fault?({pre_dishwash:"prewash",main_dishwash:"wash",rinse:"rinse",interim_rinse:"rinse",final_rinse:"rinse",drying:"dry",reactivating:"reactivating",finished:"finished",not_running:"none"})[rawPhase]||"unknown":"none";
+    if(op==="in_use"&&!fault&&!["unknown","none"].includes(m.mielePhase))m.phaseText=stateText(hass,S(manual.phase));
+    m.status=fault?"error":({off:"off",on:"idle",programmed:"idle",waiting_to_start:"delayed",in_use:"running",pause:"paused",program_ended:"finished",program_interrupted:"paused",idle:"idle",rinse_hold:"paused",service:"idle",autocleaning:"idle"})[op]||"unavailable";
+    // Actual operation enum is authoritative, and stale program or watts never start the illustration.
+    if(m.mieleDoor==="open"&&c.show_door_alert!==false)m.alerts.push("door_open");if(fault)m.alerts.push("error");
+    const remaining=S(manual.remaining);
+    if(op!=="in_use"||fault||domainOf(manual.remaining)!=="sensor"||remaining?.attributes?.device_class!=="duration"||remaining?.attributes?.unit_of_measurement!=="min"||!/^\d+(?:\.\d+)?$/.test(String(remaining?.state??"")))m.remaining=null;
+    m.door=null;m.program=null;m.progress=null;
+    return m;
+  }
+  if (kind==="dishwasher"&&gagModel(kind,c)) {
+    const conn = S(c.gaggenau_connectivity), local = S(c.gaggenau_local_control);
+    const connected = !c.gaggenau_connectivity || conn?.state === "on";
+
+      const state = String(main?.state ?? "").toLowerCase().trim();
+      const status = { inactive:"idle", ready:"ready", delayedstart:"delayed", run:"running", pause:"paused", actionrequired:"paused", finished:"finished", error:"error", aborting:"paused" };
+      m.status = connected && Object.hasOwn(status,state) ? status[state] : "unavailable";
+      if (connected && Object.hasOwn(status,state)) m.stageText = state === "actionrequired" ? tr(hass,"gg_action_required") : state === "aborting" ? tr(hass,"gg_aborting") : state === "delayedstart" ? tr(hass,"gg_delayed_start") : tr(hass,m.status);
+      const ds = connected && m.status !== "unavailable" ? String(S(c.gaggenau_door)?.state ?? "") : "";
+      m.wmCls = ds === "open" ? "gg-door-open" : ""; if(ds==="open"&&c.show_door_alert!==false)m.alerts.push("door_open");
+
+    return m; // never fall through to generic power-based heat/brew/wash/zone estimations
+  }
   if (main && ["water_heater", "climate"].includes(domainOf(c.entity))) {
     if (!m.temp && main.attributes.current_temperature != null) m.tempVal = main.attributes.current_temperature;
     if (!m.target && main.attributes.temperature != null) m.targetVal = main.attributes.temperature;
@@ -122,29 +313,12 @@ ApplianceCardBase.prototype._compute = function () {
     if (t.length) m.tempVal = Math.max(...t);
   }
 
-  if(kind==="dishwasher"&&mieleDwModel(c)){
-    const manual=this._cfgIn||c,op=mieleDwState(manual.entity,S(manual.entity));
-    m.mieleDw=op; m.main=S(manual.entity);
-    const door=mieleDwBinary(manual.door,S(manual.door),"door"), fault=mieleDwBinary(manual.miele_failure,S(manual.miele_failure),"problem")==="on"||op==="failure";
-    m.mieleDoor=door==="on"?"open":door==="off"?"closed":door;
-    m.mieleFault=fault;
-    const rawPhase=mieleDwEnum(manual.phase,S(manual.phase));
-    m.mielePhase=op==="in_use"&&!fault?({pre_dishwash:"prewash",main_dishwash:"wash",rinse:"rinse",interim_rinse:"rinse",final_rinse:"rinse",drying:"dry",reactivating:"reactivating",finished:"finished",not_running:"none"})[rawPhase]||"unknown":"none";
-    if(op==="in_use"&&!fault&&!["unknown","none"].includes(m.mielePhase))m.phaseText=stateText(hass,S(manual.phase));
-    m.status=fault?"error":({off:"off",on:"idle",programmed:"idle",waiting_to_start:"delayed",in_use:"running",pause:"paused",program_ended:"finished",program_interrupted:"paused",idle:"idle",rinse_hold:"paused",service:"idle",autocleaning:"idle"})[op]||"unavailable";
-    // Actual operation enum is authoritative, and stale program or watts never start the illustration.
-    if(m.mieleDoor==="open")m.alerts.push("door_open");if(fault)m.alerts.push("error");
-    const remaining=S(manual.remaining);
-    if(op!=="in_use"||fault||domainOf(manual.remaining)!=="sensor"||remaining?.attributes?.device_class!=="duration"||remaining?.attributes?.unit_of_measurement!=="min"||!/^\d+(?:\.\d+)?$/.test(String(remaining?.state??"")))m.remaining=null;
-    m.door=null;m.program=null;m.progress=null;
-    return m;
-  }
   const ref = main || sw;
   const mainIds = ["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1", "zone_2", "zone_3", "zone_4", "zone_5", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5"].map((k) => c[k]).filter(Boolean)
     .concat(kind === "air_fryer" ? basketList(c).map((b) => b.entity) : [])
     .concat(kind === "power_strip" && Array.isArray(c.outlets) ? c.outlets.filter((i) => typeof i === "string" && i) : []); // multiprise : les prises comptent
   // lave-linge / sèche-linge / lave-vaisselle : « none » (SmartThings job_state au repos) est un état valide = au repos, pas « indisponible »
-  const noneIdle = ["washer", "washer_dryer", "dryer", "dishwasher"].includes(kind);
+  const noneIdle = CYCLE_KINDS.includes(kind);
   const usable = mainIds.some((i) => hass.states[i] && (!BAD.includes(String(hass.states[i].state).toLowerCase()) || (noneIdle && String(hass.states[i].state).toLowerCase() === "none")));
   // LG laundry drawing: more words, more pictures (see LG_MORE)
   const lgPic = ["washer", "washer_dryer", "dryer"].includes(kind) && /^lg/i.test(String(c.model || ""));
@@ -152,7 +326,7 @@ ApplianceCardBase.prototype._compute = function () {
   const lgAir = lgAirOf(kind, c); // LG air conditioner drawing (lg-air.js)
   const lgTv = lgTvOf(kind, c); // LG television drawing (lg-tv.js)
   const lgCare = lgCareOf(kind, c); // LG air purifier, dehumidifier, stick vacuum (lg-care.js)
-  if (!usable && !(kind === "printer_3d" && main && String(main.state).toLowerCase() === "unknown" && egState(hass, c, m.progress))) { m.status = "unavailable"; if (kind === "printer_3d") p3Extra(hass, c, m); if (lgPic || lgKit || (kind === "ceiling_fan" && lgLaundry(c, LG_CARE[kind]))) { const st = main || hass.states[mainIds[0]]; m.sy = st && String(st.state).toLowerCase() === "unknown" ? "unknown" : "nolink"; if (m.sy === "unknown") m.wmText = tr(hass, "unknown"); } if (lgAir) this._lgAir(m, S); if (lgTv) this._lgTv(m); if (lgCare) this._lgCare(m, S); return m; }
+  if (!usable && !(kind === "printer_3d" && main && String(main.state).toLowerCase() === "unknown" && egState(hass, c, m.progress))) { m.status = "unavailable"; if(kind==="dishwasher"&&Object.hasOwn(BOSCH_DISHWASHERS,c.model)){m.boschDwReport=true;m.boschDwRaw=String(main?.state??"unknown").toLowerCase();m.remaining=null;m.progress=null;m.program=null;} if (kind === "printer_3d") p3Extra(hass, c, m); if (lgPic || lgKit || (kind === "ceiling_fan" && lgLaundry(c, LG_CARE[kind]))) { const st = main || hass.states[mainIds[0]]; m.sy = st && String(st.state).toLowerCase() === "unknown" ? "unknown" : "nolink"; if (m.sy === "unknown") m.wmText = tr(hass, "unknown"); } if (lgAir) this._lgAir(m, S); if (lgTv) this._lgTv(m); if (lgCare) this._lgCare(m, S); return m; }
   let base = null;
   const lgA = lgPic && main && main.attributes ? main.attributes : {}, lgRun = typeof lgA.run_state === "string";
   const word = !main ? "" : !lgPic ? String(main.state).toLowerCase()
@@ -166,6 +340,7 @@ ApplianceCardBase.prototype._compute = function () {
     else if (noneIdle && /^(none|initial|reserved|error|frozen_prevent_(initial|pause))$/.test(s)) { base = "idle"; if (s === "error") m.alerts.push("error"); }
     else if (noneIdle && WD_DONE.includes(s)) base = "finished";
     else if (noneIdle && WD_STOPPED.includes(s)) base = "idle";
+    else if (noneIdle && WASH_PAUSED.includes(s)) base = "paused";
     else if (BAD.includes(s)) base = null;
     else if (DONE_STATES.includes(s)) base = "finished";
     else if (OFF_STATES.includes(s)) {
@@ -853,7 +1028,7 @@ ApplianceCardBase.prototype._compute = function () {
       m.status = "running";
       m.phase = "dry";
     } else if (base !== "running" && !explicitState && recentlyActive && (watts === null || watts <= threshold)
-      && !["finished", "off", "idle", "standby", "unavailable"].includes(refBase) && base !== "unavailable" && (!sw || isOn(sw))) {
+      && !["finished", "off", "idle", "standby", "paused", "unavailable"].includes(refBase) && base !== "unavailable" && (!sw || isOn(sw))) {
       m.status = "running";
       m.phase = "dry";
     }
@@ -888,6 +1063,33 @@ ApplianceCardBase.prototype._compute = function () {
     // capteur de phase (#1076) : prioritaire sur la phase déduite ; nom non reconnu : son texte s'affiche, l'animation garde la phase déduite
     const ph = c.phase ? phaseOf(hass, hass.states[c.phase], kind, c.phase_map) : lgRun && !lg ? phaseOf({ ...hass, formatEntityState: null }, { entity_id: c.entity, state: lgA.run_state, attributes: {} }, kind, c.phase_map) : null;
     if (ph) { m.phaseText = ph.text; if (ph.key) { m.phase = ph.key; m.wm = null; } }
+  }
+  // WashData "ending" (#1153): the power has dropped, the cycle is about to be declared over. Nothing washes or turns any more
+  m.ending = noneIdle && !m.wm && m.status === "running" && word === "ending";
+  if (m.ending) { m.phase = null; m.phaseText = null; }
+  if(kind==="dishwasher"&&Object.hasOwn(BOSCH_DISHWASHERS,c.model)&&c.view!=="side"){
+    // Appliance-level operation state is authoritative. Programme selection,
+    // recent power draw and watts thresholds do not establish wash/dry phase.
+    const raw=String(main?.state??"unknown").toLowerCase(), doorRaw=String(m.door?.state??"").toLowerCase();
+    const states={inactive:"off",off:"off",ready:"idle",idle:"idle",delayedstart:"idle",run:"running",running:"running",pause:"paused",paused:"paused",user_paused:"paused",ending:"running",finished:"finished",actionrequired:"attention",error:"error",aborting:"idle",on:"powered"};
+    m.boschDwReport=true;m.boschDwRaw=raw;
+    m.status=c.entity?(Object.hasOwn(states,raw)?states[raw]:"unavailable"):watts!=null?(watts>threshold?"powered":"off"):sw&&isOn(sw)?"powered":"unavailable";
+    if(sw&&String(sw.state).toLowerCase()==="off"&&m.status!=="unavailable")m.status="off";
+    if(c.switch&&(!sw||BAD.includes(String(sw.state).toLowerCase())))m.status="unavailable";
+    m.ending=m.status==="running"&&raw==="ending";
+    if(m.status==="error"&&!m.alerts.includes("error"))m.alerts.push("error");
+    if(m.status==="attention"&&!m.alerts.includes("attention"))m.alerts.push("attention");
+    const open=m.status!=="unavailable"&&(doorRaw==="open"||doorRaw==="on");
+    m.boschDwOpen=open;m.boschDwLocked=m.status!=="unavailable"&&doorRaw==="locked";
+    if(doorRaw==="open"&&domainOf(c.door)==="sensor")m.door={...m.door,state:"on"};
+    if(m.status==="unavailable")m.door=null;
+    m.phase=null;m.phaseText=null;m.wm=null;
+    const ph=m.status==="running"&&!m.ending&&c.phase?phaseOf(hass,S(c.phase),kind,c.phase_map):null;
+    if(ph){m.phase=ph.key||null;m.phaseText=ph.text;}
+    m.boschDwCycle=m.status==="running"&&!m.ending&&!open;
+    const p=S(c.progress), unit=String(p?.attributes?.unit_of_measurement||"").trim(), val=categoryDecimal(p?.state);
+    m.progress=m.status==="running"&&!m.ending&&p&&!BAD.includes(String(p.state).toLowerCase())&&String(p.state).trim()&&unit==="%"&&val!==null&&val>=0&&val<=100?val:null;
+    if(m.status!=="running"||m.ending){m.remaining=null;m.program=null;}
   }
   if (lgKit) this._lgKitchen(m, S, lgKit);
   if (lgAir) this._lgAir(m, S);
@@ -938,12 +1140,14 @@ ApplianceCardBase.prototype._compute = function () {
   // typical_duration (minutes) : durée habituelle réglée à la main, prioritaire sur la médiane de l'historique (qui manque ou se trompe
   // quand le cycle a de longues pauses sous le seuil) ; le départ du cycle vient alors de l'état de l'entité, sans capteur de puissance
   const refMs = Number(c.typical_duration) > 0 ? Number(c.typical_duration) * 60000 : this._refDur;
-  if (c.estimate && m.status === "running" && ["washer", "washer_dryer", "dryer", "dishwasher"].includes(kind) && refMs && this._runStart) {
+  if (c.estimate && !m.boschDwReport && m.status === "running" && ["washer", "washer_dryer", "dryer", "dishwasher"].includes(kind) && refMs && this._runStart) {
     const el = Date.now() - this._runStart, left = (refMs - el) / 60000;
     if (!c.remaining) { if (left >= 1) { m.remaining = left; m.estimated = true; } else m.soon = true; }
     if (!c.progress && m.progress == null) m.progress = Math.max(0, Math.min(99, (el / refMs) * 100));
   }
-  if (isOn(m.door) || isOn(m.fdoor)) m.alerts.unshift("door_open");
+  // an open door stops the movement, whatever the state says (#1085)
+  m.halted = noneIdle && isOn(m.door);
+  if ((isOn(m.door) && !(noneIdle && c.show_door_alert === false)) || isOn(m.fdoor)) m.alerts.unshift("door_open");
   m.alerts = [...new Set(m.alerts)];
   return m;
 };

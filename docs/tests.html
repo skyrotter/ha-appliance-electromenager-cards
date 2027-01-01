@@ -623,8 +623,8 @@ c=card('washer',{entity:'sensor.s',program:'select.p'},[mk('sensor.s','run'),mk(
  c=wm({switch:'switch.p'},mk('sensor.s','detecting'),mk('switch.p','off')); ok('washer LG state with the plug off: off',has(c,'st-off')&&!/wm-/.test(c.wrap.className),c.wrap.className);
  c=wm({model:'lg_series5',animations:false},mk('sensor.s','steam_softening')); ok('washer LG animations: false: nothing moves',moves(c)==='',moves(c));
  // other words are untouched, and so are dryers and dishwashers
- c=wm({},mk('sensor.s','paused')); ok('washer "paused" (not LG): idle as before',has(c,'st-idle')&&!/wm-|ph-/.test(c.wrap.className)&&c.lcd()==='OFF',c.wrap.className);
- for(const [k,v] of [['dryer','pause'],['dishwasher','pause'],['dryer','reserved'],['dishwasher','error']]){c=card(k,{entity:'sensor.s'},[mk('sensor.s',v)],'en'); ok(`${k} ${v}: idle as before`,has(c,'st-idle')&&!/wm-/.test(c.wrap.className),c.wrap.className);}
+ c=wm({},mk('sensor.s','paused')); ok('washer "paused" (not LG): paused, nothing moves (#1153)',has(c,'st-paused')&&!/wm-|ph-/.test(c.wrap.className)&&c.lcd()==='PAUSE',c.wrap.className);
+ for(const [k,v] of [['dryer','reserved'],['dishwasher','error']]){c=card(k,{entity:'sensor.s'},[mk('sensor.s',v)],'en'); ok(`${k} ${v}: idle as before`,has(c,'st-idle')&&!/wm-/.test(c.wrap.className),c.wrap.className);}
 }
 {const lg=(cfg)=>card('washer',{entity:'sensor.s',door:'binary_sensor.d',...cfg},[mk('sensor.s','running'),mk('binary_sensor.d','on')]).sr,n=(r,q)=>r.querySelectorAll(q).length;
  const a=lg({model:'lg_series5'}),b=lg({model:'lg_series5',view:'side'}),k=lg({model:'lg_series5_black'}),g=lg({});
@@ -1103,27 +1103,6 @@ c=card('water-heater',{power:'sensor.p',temperature:'sensor.th',outlet_temperatu
   }
   a.el.remove();
  }
-}
-// Exact Miele G7000 dishwashers. Actual core integration enum reports, not guessed cycle state.
-{
- const E={device_class:'enum'},D={device_class:'door'},P={device_class:'problem'},DU={device_class:'duration',unit_of_measurement:'min'},reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
- const specs=[['miele_g7410_sc_bw',11870240,845,'brilliant_white','white_fascia','freestanding','recess'],['miele_g7410_sc_clst',11870250,845,'cleansteel','black_fascia','freestanding','recess'],['miele_g7196_scvi_sf',12496710,855,'clean_touch_steel','hidden_steel','prefinished','pureline'],['miele_g7596_scvi',11388280,855,'customer_cabinet','hidden_black','panel_ready','none'],['miele_g7771_scvi_gala',12472510,805,'customer_cabinet','hidden_obsidian','panel_ready','cabinet'],['miele_g7695_scvi_xxl',11886930,845,'customer_cabinet','hidden_cleansteel_obsidian','panel_ready','none'],['miele_g7966_scvi_xxl',11388300,855,'customer_cabinet','hidden_mtouch','panel_ready','none'],['miele_g7658_scvi_xxl',12912190,845,'customer_cabinet','hidden_obsidian','panel_ready','cabinet']];
- for(const [model,material,h,finish,panel,front,handle] of specs){
-  const cfg={model,entity:'sensor.op',phase:'sensor.phase',remaining:'sensor.rem',door:'binary_sensor.door',miele_failure:'binary_sensor.fault',switch:'switch.s',power:'sensor.p',program:'sensor.program',view:'side',finish:'black'},st=(op,phase='main_dishwash',door='off',fault='off',cl=E,dc=D,unit=DU)=>[mk('sensor.op',op,cl),mk('sensor.phase',phase,E),mk('sensor.rem',25,unit),mk('binary_sensor.door',door,dc),mk('binary_sensor.fault',fault,P),mk('switch.s','on'),mk('sensor.program','eco',E),mk('sensor.p',2000,W)],q=card('dishwasher',cfg,st('off'),'en');let g=q.sr.querySelector('.miele-dw');const body=g.querySelector('.miele-dw-chassis'),pulse=()=>getComputedStyle(g.querySelector('.miele-dw-dot')).animationName!=='none',feed=(...a)=>q.el.hass=hassOf(st(...a),'en');
-  ok(model+' exact OEM material/finish/front/hidden controls and height',g.dataset.model===model&&+g.dataset.material===material&&g.dataset.view==='front'&&g.dataset.finish===finish&&g.dataset.panel===panel&&g.dataset.front===front&&g.dataset.handle===handle&&+g.dataset.width===598&&+g.dataset.height===h&&Math.abs(+body.getAttribute('width')/+body.getAttribute('height')-598/h)<.003);
-  ok(model+' no fake spray arm, floor projection or door travel',!g.querySelector('.arm,.floorlight,.dw-f,.dw-b'));
-  for(const [raw,lcd,expected] of [['off','OFF','off'],['on','READY','idle'],['programmed','SET','idle'],['waiting_to_start','WAIT','delayed'],['pause','PAUSE','paused'],['program_ended','END','finished'],['program_interrupted','STOP','paused'],['idle','IDLE','idle'],['rinse_hold','HOLD','paused'],['service','SERVICE','idle'],['autocleaning','CLEAN','idle'],['failure','ERR','error'],['unknown','?','unavailable'],['unavailable','--','unavailable'],['not_connected','--','unavailable']]){feed(raw);ok(model+' actual still '+raw,g.dataset.operation===(raw==='not_connected'?'unavailable':raw)&&g.dataset.phase==='none'&&!pulse()&&q.lcd()===lcd&&has(q,'st-'+expected)&&!has(q,'active'));}
-  for(const [raw,val,lcd] of [['pre_dishwash','prewash','PRE'],['main_dishwash','wash','WASH'],['rinse','rinse','RINSE'],['interim_rinse','rinse','RINSE'],['final_rinse','rinse','RINSE'],['drying','dry','DRY'],['reactivating','reactivating','REACT'],['finished','finished','END'],['not_running','none','RUN'],['garbage','unknown','RUN']]){feed('in_use',raw);ok(model+' actual in-use phase '+raw,g.dataset.operation==='in_use'&&g.dataset.phase===val&&q.lcd()===lcd&&pulse()===!reduced&&has(q,'active'));}
-  feed('in_use','main_dishwash','on');ok(model+' real door contact stops pulse',g.dataset.door==='open'&&!pulse()&&has(q,'alert'));
-  feed('in_use','main_dishwash','off','on');ok(model+' real failure contact stops pulse without guessing cause',g.dataset.fault==='true'&&g.dataset.operation==='in_use'&&!pulse()&&q.lcd()==='ERR'&&has(q,'st-error'));
-  feed('in_use','main_dishwash','on','off',E,{device_class:'power'});ok(model+' wrong door class neither claims open nor stops actual status',g.dataset.door==='unknown'&&pulse()===!reduced);
-  feed('in_use','main_dishwash','off','off',{device_class:'power'});ok(model+' wrong status class same value refreshes and does not animate',g.dataset.operation==='unknown'&&!pulse());
-  feed('in_use');ok(model+' actual duration only and no native power/start',q.sr.querySelector('#stats [data-k="remaining"] .val')?.textContent.includes('25')&&!q.sr.querySelector('#actions .toggle'));
-  feed('in_use','main_dishwash','off','off',E,D,{device_class:'power',unit_of_measurement:'min'});ok(model+' unexpected duration class omitted',!q.sr.getElementById('stats').querySelector('[data-k="remaining"]'));
-  q.el.setConfig({...cfg,layout:'split',animations:false});g=q.sr.querySelector('.miele-dw');feed('in_use');ok(model+' split front and explicit animation disabled',g.dataset.view==='front'&&!pulse());
-  q.el.setConfig({model,entity:'sensor.op'});g=q.sr.querySelector('.miele-dw');feed('in_use','main_dishwash','on','on');ok(model+' stale optional mapping cleared',g.dataset.door==='unmapped'&&g.dataset.fault==='false'&&g.dataset.phase==='unknown');q.el.remove();
- }
- const schema=JSON.stringify(customElements.get('appliance-dishwasher-card').getConfigForm().schema);ok('Miele eight exact model selectors plus legacy LG and optional real failure mapping',specs.every(m=>schema.includes(m[0]))&&schema.includes('lg_dishwasher')&&schema.includes('miele_failure'));
 }
 // oven
 c=card('oven',{switch:'switch.o',power:'sensor.p',temperature:'sensor.t',target_temperature:'sensor.c'},[mk('switch.o','on'),mk('sensor.p',2500,W),mk('sensor.t',120,T),mk('sensor.c',200,T)]);
@@ -2172,6 +2151,26 @@ c=card('garland',{entity:'light.g'},[mk('light.g','off')]); ok('garland off',has
  c=rs('open',{}); ok('roller shutter assumed, no position -> all active',!dis(c,'open')&&!dis(c,'close'));
  document.querySelectorAll('appliance-roller-shutter-card').forEach((e)=>e.remove());
 }
+// #1209 : fenêtre oscillo-battante (entity_tilt, tilt_threshold, état « tilted »)
+{const C='binary_sensor.c', A='sensor.a', win=(cfg,sts,lang='en')=>card('window',{animations:false,...cfg},Object.entries(sts).map(([id,v])=>mk(id,...[].concat(v))),lang);
+ const st=(c)=>['tilted','open','partial','closed','unavailable','opening'].filter(x=>c.sr.querySelector('ha-card').classList.contains(x)).join(), bdg=(c)=>c.sr.getElementById('shbadge').textContent, leaf=(c)=>[...c.sr.querySelectorAll('.wn-sash>g')].map(g=>g.innerHTML);
+ const S={entity_state:C,entity_tilt:A}, shut=leaf(win({entity_state:C},{[C]:'off'})), wide=leaf(win({entity_state:C},{[C]:'on'}));
+ let c=win(S,{[C]:'on',[A]:'12'}); const tip=leaf(c); ok('window tilt: badge, right leaf only, no NaN (#1209)',st(c)==='tilted'&&bdg(c)==='Tilted'&&tip[0]===shut[0]&&tip[1]!==shut[1]&&tip[1]!==wide[1]&&!/NaN|undefined/.test(tip.join()),bdg(c));
+ for(const [n,cfg,contact,tilt,want] of [['at the threshold',{},'on','2','open'],['above it',{},'on','2.1','tilted'],['negative angle',{},'on','-8','tilted'],['not calibrated (-1)',{},'on','-1','open'],['own threshold, below',{tilt_threshold:10},'on','8','open'],['own threshold, above',{tilt_threshold:10},'on','11','tilted'],['threshold 0',{tilt_threshold:0},'on','1','tilted'],['empty threshold',{tilt_threshold:''},'on','1','open'],['contact closed wins',{},'off','30','closed'],['contact unavailable',{},'unavailable','30','unavailable'],['tilt unavailable',{},'on','unavailable','open'],['tilt unknown',{},'on','unknown','open'],['binary on',{},'on','on','tilted'],['binary off',{},'on','off','open'],['text',{},'on','Gekippt','tilted'],['inverted contact',{invert:true},'off','30','tilted']]){c=win({...S,...cfg},{[C]:contact,[A]:tilt});ok(`window tilt: ${n} -> ${want} (#1209)`,st(c)===want,st(c));}
+ for(const [v,want] of [['30','tilted'],['0','closed'],['on','tilted'],['off','closed'],['open','open'],['closed','closed'],['unavailable','unavailable']]){c=win({entity_tilt:A},{[A]:v});ok(`window tilt: entity_tilt alone, ${v} -> ${want} (#1209)`,st(c)===want&&(want!=='open'||leaf(c).join()===wide.join()),st(c));}
+ c=win({entity_tilt:A},{}); ok('window tilt: missing sensor (#1209)',st(c)==='unavailable',st(c));
+ for(const k of ['entity_state','entity'])for(const [v,want] of [['tilted','tilted'],['open','open'],['closed','closed']]){c=win({[k]:A},{[A]:v});ok(`window tilt: three states in ${k}, ${v} (#1209)`,st(c)===want&&(want!=='tilted'||leaf(c).join()===tip.join()),st(c));}
+ // fenêtre motorisée : position réelle gardée, mouvement prioritaire, boutons actifs
+ const M={entity:'cover.w',entity_tilt:A}, mv=(s,p,t)=>win(M,{'cover.w':[s,{current_position:p,supported_features:15}],[A]:t});
+ c=mv('open',20,'9'); ok('window tilt: motor, position kept, buttons active (#1209)',st(c)==='tilted'&&leaf(c).join()===tip.join()&&/^20/.test(c.sr.querySelector('.tile[data-k="position"] .v').textContent)&&['open','close'].every(a=>!c.sr.querySelector(`#shctl [data-a="${a}"]`).disabled),st(c));
+ c=mv('opening',20,'9'); ok('window tilt: a movement comes first (#1209)',st(c)==='opening',st(c)); c=mv('closed',0,'9'); ok('window tilt: motor closed (#1209)',st(c)==='closed',st(c));
+ // passage d'un état à l'autre, avec et sans animation
+ c=win(S,{[C]:'off',[A]:'0'}); const up=(o,t)=>{c.el.hass=hassOf([mk(C,o),mk(A,t)],'en');}; up('on','9'); ok('window tilt: closed to tilted (#1209)',leaf(c).join()===tip.join()); up('on','0'); ok('window tilt: tilted to open (#1209)',leaf(c).join()===wide.join()); up('on','9'); up('off','0'); ok('window tilt: back to closed (#1209)',leaf(c).join()===shut.join());
+ c=win({...S,animations:true},{[C]:'off',[A]:'0'}); up('on','9'); await new Promise(r=>setTimeout(r,1300)); ok('window tilt: animation ends tilted (#1209)',leaf(c).join()===tip.join()); up('on','0'); await new Promise(r=>setTimeout(r,1700)); ok('window tilt: animation ends open (#1209)',leaf(c).join()===wide.join());
+ ok('window tilt: German and French (#1209)',bdg(win(S,{[C]:'on',[A]:'9'},'de'))==='Gekippt'&&bdg(win(S,{[C]:'on',[A]:'9'},'fr'))==='Basculée');
+ c=card('roof-window',{animations:false,...S},[mk(C,'on'),mk(A,'9')],'en'); ok('window tilt: window card only (#1209)',st(c)==='open',st(c));
+ const ed=(cfg,k='window')=>{const e=document.createElement(`appliance-${k}-card-editor`);e.setConfig(cfg);e.hass=hassOf([],'en');const f=e.querySelector('ha-form');return [f.schema.map(x=>x.name),f];};
+ const [n,f]=ed(S); ok('window tilt: editor fields (#1209)',n.includes('entity_tilt')&&n.includes('tilt_threshold')&&f.computeLabel({name:'entity_tilt'})==='Tilt sensor (angle or state)'&&f.computeLabel({name:'tilt_threshold'})==='Tilted above (°)'&&!ed({})[0].includes('tilt_threshold')&&!ed(S,'roof-window')[0].includes('entity_tilt'),n.join());}
 // #1159 : fenêtre ou porte animée derrière le volet roulant (entity_window, window_model)
 {const rs=(cfg,pos,win,x={})=>card('roller-shutter',{entity:'cover.v',animations:false,...cfg},[mk('cover.v',pos>0?'open':'closed',{current_position:pos,supported_features:15}),...(win==null?[]:[mk('binary_sensor.w',win,x)])],'en');
  const E={entity_window:'binary_sensor.w'}, cl=(c)=>c.sr.querySelector('ha-card').classList, sash=(c)=>c.sr.querySelector('.rs-win').innerHTML, vb=(c)=>c.sr.querySelector('.scene>svg').getAttribute('viewBox');
@@ -2188,9 +2187,16 @@ c=card('garland',{entity:'light.g'},[mk('light.g','off')]); ok('garland off',has
  up(80,'on'); const s1=sash(c); ok('shutter window: the window opens, the shutter stays (#1159)',s1!==s0&&p0()==='80'); up(30,'on'); ok('shutter window: the shutter moves, the window stays (#1159)',sash(c)===s1&&p0()==='30'); up(30,'off'); ok('shutter window: closes again (#1159)',sash(c)===s0);
  c=rs({...E,animations:true},50,'off'); const a0=sash(c); up(50,'on'); await new Promise(r=>setTimeout(r,1300)); ok('shutter window: animated opening ends open (#1159)',sash(c)===s1&&a0===s0);
  c=rs({...E,window_model:'service_door',model:'somfy_situo_1_io'},50,'on'); ok('shutter window: with a Somfy control (#1159)',vb(c)==='0 0 276 194'&&!!c.sr.querySelector('.somfy'));
+ // same_height : tous les modèles à la hauteur d'une porte, la fenêtre garde sa taille
+ const ht=x=>x.sr.querySelector('.scene>svg').getBoundingClientRect().height, wall=x=>x.sr.querySelector('.scene>svg>rect[fill="#3a3f47"]').getAttribute('height'); const SH={same_height:true}, ref=ht(rs({...E,window_model:'service_door'},50,'on'));
+ for(const m of [null,'window','double_window','service_door','sliding_door']){const o=m?{...E,window_model:m}:{},a=rs({...o,...SH},50,'on'),b=rs(o,50,'on');
+  ok(`shutter same_height ${m||'no window'}: height of a door, window unchanged (#1159)`,vb(a)==='0 0 200 194'&&wall(a)==='168'&&ref>0&&Math.abs(ht(a)-ref)<0.5&&(!m||sash(a)===sash(b)),`${vb(a)} ${wall(a)} ${ht(a)} ${ref}`);}
+ for(const v of [undefined,false,'nope']){c=rs({...E,same_height:v},50,'on');ok(`shutter same_height ${v}: usual height (#1159)`,vb(c)==='0 0 200 172'&&wall(c)==='146');}
+ c=card('venetian-blind',{entity:'cover.v',...SH},[mk('cover.v','open',{current_position:50})],'en'); ok('shutter same_height: roller shutter only (#1159)',vb(c)==='0 0 200 172');
  c=card('venetian-blind',{entity:'cover.v',...E},[mk('cover.v','open',{current_position:50}),mk('binary_sensor.w','on')],'en'); ok('shutter window: roller shutter only (#1159)',!c.sr.querySelector('.rs-win')&&!cl(c).contains('win-open'));
  const names=(cfg,k='roller-shutter')=>{const e=document.createElement(`appliance-${k}-card-editor`);e.setConfig(cfg);e.hass=hassOf([],'en');const f=e.querySelector('ha-form');return [f.schema.map(x=>x.name),f];};
  let [n,f]=names({entity:'cover.v',...E}); const wm=f.schema.find(x=>x.name==='window_model'); ok('shutter window: editor fields (#1159)',n.includes('entity_window')&&wm.selector.select.options.length===4&&wm.selector.select.options.every(o=>o.label)&&f.computeLabel(wm)==='Window or door model',f.computeLabel(wm));
+ {const [a,g]=names({entity:'cover.v'}),s=g.schema.find(x=>x.name==='same_height'); ok('shutter same_height: editor field, roller shutter only (#1159)',!!s&&g.computeLabel(s)==='Same drawing height as a card with a door'&&!names({entity:'cover.v'},'venetian-blind')[0].includes('same_height'));}
  ok('shutter window: editor hides the model without a sensor, and both on other cards (#1159)',!names({entity:'cover.v'})[0].includes('window_model')&&!names({entity:'cover.v'},'venetian-blind')[0].includes('entity_window'));}
 // #1150 : lampes, disposition horizontale (illustration_position) et choix de l'effet (show_effect)
 {const A={supported_color_modes:['color_temp','xy'],brightness:128,rgb_color:[255,0,0],effect_list:['off','candle','fire'],effect:'candle'}, lp=(kind,cfg,a=A,st='on')=>card(kind,{entity:'light.l',...cfg},[mk('light.l',st,a)],'en');
@@ -2239,6 +2245,15 @@ c=card('garland',{entity:'light.g'},[mk('light.g','off')]); ok('garland off',has
  const vis=(c)=>[...c.sr.querySelectorAll('#ltctl button')].filter(b=>getComputedStyle(b).display!=='none'&&getComputedStyle(b.parentElement).display!=='none').map(b=>b.dataset.a).join();
  for(const [n,x,w,k] of [['default',{},'on,color,off'],['hidden',{show_power_buttons:false},'color'],['hidden, single button',{show_power_buttons:false,power_toggle:true},'color'],['hidden, side',{show_power_buttons:false,illustration_position:'left'},'color'],['hidden, no palette',{show_power_buttons:false,color_palette:false},''],['no controls',{show_controls:false},'']]){c=lp(x);ok(`lamp power buttons: ${n} (#1150)`,vis(c)===w&&q(c,'ha-card').classList.contains('noctl')===(w===''),vis(c));}
  c=lp({show_power_buttons:false,tap_action:{action:'toggle'}}); q(c,'.stage').click(); ok('lamp power buttons hidden: a tap on the drawing toggles (#1150)',c.h.calls.length===1&&c.h.calls[0][1]==='toggle',JSON.stringify(c.h.calls));
+ {const tap=(cfg,sel,kind='desk-lamp',st='on')=>{const c=card(kind,{entity:'light.l',name:'Lamp',animations:false,...cfg},[mk('light.l',st,{supported_color_modes:['brightness'],brightness:128})],'en'),info=[],act=[];c.el.addEventListener('hass-more-info',e=>info.push(e.detail.entityId));c.el.addEventListener('hass-action',e=>act.push(e.detail.config.tap_action.action));const n=c.sr.querySelector(sel);if(typeof cfg.key==='string')n.dispatchEvent(new KeyboardEvent('keydown',{key:cfg.key,bubbles:true}));else n.click();const r='info:'+info+' calls:'+c.h.calls.map(x=>x[1])+' act:'+act,role=c.sr.getElementById('lttitle').getAttribute('role');c.el.remove();return r+' '+role;},M={tap_action:{action:'toggle'},title_tap_action:{action:'more-info'}};
+  for(const k of ['desk-lamp','floor-lamp','light-bulb'])for(const side of [{},{illustration_position:'left'},{layout:'compact',compact:true}]){const g=['#lttitle','#ltbadge','.stage'].map(q=>tap({...M,...side},q,k)).join(' | ');ok('lamp '+k+' '+JSON.stringify(side)+': name and status open the dialog, drawing toggles (#1150)',g==='info:light.l calls: act: button | info:light.l calls: act: button | info: calls:toggle act: button',g);}
+  let g=tap({tap_action:{action:'more-info'},title_tap_action:{action:'toggle'}},'#lttitle')+tap({tap_action:{action:'more-info'},title_tap_action:{action:'toggle'}},'.stage');ok('lamp: the other way round (#1150)',g==='info: calls:toggle act: buttoninfo:light.l calls: act: button',g);
+  g=tap({title_tap_action:{action:'navigate',navigation_path:'/x'}},'#ltbadge');ok('lamp name: other actions go to Home Assistant (#1150)',g==='info: calls: act:navigate button',g);
+  for(const k of ['Enter',' ']){g=tap({...M,key:k},'#lttitle');ok('lamp name: keyboard '+JSON.stringify(k)+' (#1150)',g==='info:light.l calls: act: button',g);}
+  for(const v of [undefined,{action:'none'},'none',true,{}]){g=tap({tap_action:{action:'toggle'},title_tap_action:v},'#lttitle')+' '+tap({title_tap_action:v},'#ltbadge');ok('lamp name without an action, '+JSON.stringify(v)+': nothing, as before (#1150)',g==='info: calls: act: null info: calls: act: null',g);}
+  const s=tap({},'.stage');ok('lamp drawing without the option: dialog as before (#1150)',s==='info:light.l calls: act: null',s);
+  const u=tap(M,'#lttitle','desk-lamp','unavailable');ok('lamp unavailable: the name still opens the dialog (#1150)',u==='info:light.l calls: act: button',u);
+  const d=document.createElement('appliance-desk-lamp-card-editor');d.hass=hassOf([],'en');d.setConfig({entity:'light.l'});const F=d._form||d.querySelector('ha-form');ok('lamp editor: title_tap_action with its label (#1150)',JSON.stringify(F.schema).includes('"title_tap_action"')&&F.computeLabel({name:'title_tap_action'})==='Tap action (name and status)',F.computeLabel({name:'title_tap_action'}));}
  const e=document.createElement('appliance-light-bulb-card-editor');e.setConfig({entity:'light.l'});e.hass=hassOf([],'en');const sc=JSON.stringify(e.querySelector('ha-form').schema); ok('lamp editor: slider below and single button (#1150)',/"below"/.test(sc)&&/"power_toggle"/.test(sc)&&/"show_power_buttons"/.test(sc));}
 // volet sans retour d'état : capteur contact (entity_state) et capteur de position (entity_position), toutes variantes
 {const kinds=['roller-shutter','sliding-curtain','venetian-blind','swing-shutter','pergola','roof-window','awning'], cv=mk('cover.v','unknown',{supported_features:15,assumed_state:true}), bdg=(c)=>c.sr.getElementById('shbadge').textContent, cls=(c)=>c.sr.querySelector('ha-card').className;
@@ -2396,6 +2411,52 @@ for(const t of ['aquarium','battery','ev-charger','linky','pellet-boiler','robot
  ok('EV charger power in kW is converted (7.2 kW)',/7\.2 ?kW/.test(ev(7.2,'kW')),ev(7.2,'kW'));
  ok('EV charger power in W (6875.9 W = 6.9 kW)',/6\.9 ?kW/.test(ev(6875.9,'W')),ev(6875.9,'W'));
  ok('EV charger sensor labelled kW but in W (6875.9 → 6.9 kW, not 6875.9 kW)',/6\.9 ?kW/.test(ev(6875.9,'kW'))&&!/6875/.test(ev(6875.9,'kW')),ev(6875.9,'kW'));
+ document.querySelectorAll('appliance-ev-charger-card').forEach((e)=>e.remove());}
+// borne VE : unité de l'autonomie, dernière session, écran, câble et coût d'une charge de nuit (#1216)
+{const wait=(n)=>new Promise((r)=>setTimeout(r,n)),H=3600e3,kwh={unit_of_measurement:'kWh'};
+ const ev=(cfg,o={})=>{const el=document.createElement('appliance-ev-charger-card');el.style.width='400px';el.setConfig({entity_power:'sensor.p',entity_plugged:'binary_sensor.pl',entity_session_energy:'sensor.e',entity_session_miles:'sensor.r',price_per_kwh:0.2,animations:false,language:'fr',...cfg});document.getElementById('g').appendChild(el);
+  const h=hassOf([mk('sensor.p',o.on?7200:0,W),mk('binary_sensor.pl',o.on?'on':'off'),mk('sensor.e',o.e??50,kwh),mk('sensor.r',120,o.u===''?{}:{unit_of_measurement:o.u||'km'}),mk('sensor.price',0.3)]);if(o.ws)h.callWS=o.ws;el.hass=h;return el;};
+ const txt=(el)=>el.shadowRoot.getElementById('stats').textContent.replace(/\s+/g,' ');
+ let t=txt(ev({},{on:1})); ok('EV charger: range in the unit of the sensor (km)',/120\.0 km/.test(t)&&/Autonomie ajoutée/.test(t)&&!/Miles/.test(t),t);
+ t=txt(ev({},{on:1,u:'mi'}))+txt(ev({},{on:1,u:''})); ok('EV charger: range in miles, also without a unit',(t.match(/120\.0 mi/g)||[]).length===2,t);
+ t=txt(ev({},{on:1})); ok('EV charger plugged in: Session and Coût',/Session/.test(t)&&/Coût/.test(t)&&!/Derni/.test(t),t);
+ t=txt(ev({})); ok('EV charger unplugged: last session and last cost',/50\.0 kWhDernière session/.test(t)&&/10\.00 €Dernier coût/.test(t),t);
+ t=txt(ev({},{e:0})); ok('EV charger unplugged, counter back to 0: usual names',!/Derni/.test(t),t);
+ t=txt(ev({labels:{energy:'Ma charge'}})); ok('EV charger unplugged: own label kept',/Ma charge/.test(t)&&!/Dernière session/.test(t),t);
+ const bad=[];for(const language of ['fr','en','de','es','nl','pt-BR','pt-PT','sr','sr-Latn','ru','hu'])for(const car_model of ['generic','tesla_y']){const r=ev({language,car_model,charger_model:'wallbox'}).shadowRoot,s=r.getElementById('scr').getBBox(),b=r.querySelector('rect.scr').getBBox();if(s.width>b.width||s.y<b.y-.5||s.y+s.height>b.y+b.height+.5)bad.push(`${language} ${car_model} ${r.getElementById('scr').textContent} ${s.width.toFixed(1)}×${s.height.toFixed(1)}`);}
+ ok('EV charger screen: the whole word stays inside',!bad.length&&/DÉBRANCHÉE/.test(ev({charger_model:'wallbox'}).shadowRoot.getElementById('scr').textContent),bad.join(' · '));
+ const low=[];for(const charger_model of ['wallbox','schneider','keba_p30','green_up','green_up_wall','green_up_home'])for(const car_model of ['zoe','id3','scenic','puma','megane','tesla_y']){const r=ev({car_model,charger_model},{on:1}).shadowRoot,c=r.querySelector('.plugged-cable .tcable')||r.querySelector('.plugged-cable .cable'),b=c.getBBox();if(b.y+b.height+2.8>190)low.push(`${charger_model} ${car_model} ${(b.y+b.height).toFixed(1)}`);}
+ ok('EV charger: the cable stays above the tiles',!low.length,low.join(' · '));
+ // charge de 21 h à 5 h : 30 kWh à 0,30 avant minuit, 20 kWh à 0,10 après ; coût = 11,00 et non 5,00 (prix depuis minuit)
+ const d=new Date(),day=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime(),y=day-24*H,p=(s,at)=>({s:String(s),lu:at/1000});
+ const P=[p(0.3,y-40*H),p(0.1,day)],ws=(E)=>()=>Promise.resolve({'sensor.price':P,'sensor.e':E});
+ let el=ev({price_per_kwh:'sensor.price'},{ws:ws([p(44,y-40*H),p(0,y+21*H),p(15,y+22*H),p(30,day-1000),p(40,day+1000),p(50,day+2000)])}); await wait(60); t=txt(el); ok('EV charger: night charge priced from the start of the session',/11\.00 €/.test(t),t);
+ el=ev({price_per_kwh:'sensor.price'},{ws:ws([p(44,y-40*H),p(0,y+10*H),p(50,y+12*H)])}); await wait(60); t=txt(el); ok('EV charger: charge of the day before keeps its price',/15\.00 €/.test(t),t);
+ el=ev({price_per_kwh:'sensor.price'},{ws:ws([p(10,y-40*H),p(30,y+20*H),p(50,day+1000)])}); await wait(60); t=txt(el); ok('EV charger: no reset found, price since midnight',/5\.00 €/.test(t),t);
+ document.querySelectorAll('appliance-ev-charger-card').forEach((e)=>e.remove());}
+// borne VE : Green'up Home, durée de la session, limite de charge, rendement (#1217)
+{const wait=(n)=>new Promise((r)=>setTimeout(r,n)),H=3600e3,iso=(t)=>new Date(t).toISOString(),T=Date.now();
+ const ev=(cfg,o={})=>{const el=document.createElement('appliance-ev-charger-card');el.style.width='400px';el.setConfig({entity_power:'sensor.p',entity_plugged:'binary_sensor.pl',entity_session_energy:'sensor.e',entity_car_soc:'sensor.b',price_per_kwh:0.2,animations:false,language:'fr',...cfg});document.getElementById('g').appendChild(el);
+  const h=hassOf([mk('sensor.p',o.on?7200:0,W),mk('binary_sensor.pl',o.on||o.pl?'on':'off'),mk('sensor.e',45,{unit_of_measurement:'kWh'}),mk('sensor.b',60,{unit_of_measurement:'%'}),mk('sensor.d',o.d??'unknown',o.du?{unit_of_measurement:o.du}:{}),mk('sensor.st',o.st??'unknown'),mk('number.lim',o.lim??80),mk('sensor.c',7)]);if(o.ws)h.callWS=o.ws;el.hass=h;return el;};
+ const txt=(el)=>el.shadowRoot.getElementById('stats').textContent.replace(/\s+/g,' ');
+ const D=[[3.5,'h','3h30'],[210,'min','3h30'],[12600,'s','3h30'],[95,'','1h35'],['7:05','','7h05'],['1:02:59','','1h02']].map(([d,du,x])=>{const t=txt(ev({entity_duration:'sensor.d'},{d,du,pl:1}));return t.includes(x+'Durée')?'':`${d} ${du} ${t}`;}).filter(Boolean); ok('EV charger: duration sensor in h, min, s or H:MM, kept after the charge',!D.length,D.join(' · '));
+ let t=txt(ev({entity_duration:'sensor.d'},{d:90,du:'min'})); ok('EV charger unplugged: last duration',/1h30Dernière durée/.test(t),t);
+ t=txt(ev({})); ok('EV charger without the new options: duration as before',/—Durée/.test(t),t);
+ t=txt(ev({entity_session_start:'sensor.st'},{on:1,st:iso(T-2.5*H)})); ok('EV charger: duration since the start while charging',/2h30Durée/.test(t),t);
+ const p=(s,at)=>({s:String(s),lu:at/1000}),ws=(k,L)=>(m)=>Promise.resolve(m.entity_ids[0]===k?{[k]:L}:{});
+ let el=ev({entity_session_start:'sensor.st'},{st:iso(T-10*H),ws:ws('sensor.e',[p(0,T-10*H),p(20,T-8*H),p(45,T-6*H),p('unavailable',T-2*H),p(45,T-1.9*H)])}); await wait(60); t=txt(el); ok('EV charger: duration ends at the last rise of the energy, also after a restart',/4h00Dernière durée/.test(t),t);
+ el=ev({entity_session_start:'sensor.st',entity_session_energy:undefined},{pl:1,st:iso(T-10*H),ws:ws('sensor.p',[p(7200,T-10*H),p(7100,T-8*H),p(0,T-7*H),p(3,T-6*H)])}); await wait(60); t=txt(el); ok('EV charger: without energy, duration ends with the power',/3h00Durée/.test(t),t);
+ t=txt(ev({entity_session_start:'sensor.st'},{on:1,st:'not a date'})); ok('EV charger: unreadable start gives no duration',/—Durée/.test(t)&&!/NaN/.test(t),t);
+ const L=['generic','zoe'].map((car_model)=>{const g=ev({car_model,entity_charge_limit:'number.lim'}).shadowRoot,l=g.getElementById('glim').getBoundingClientRect(),b=g.querySelector('#gauge rect').getBoundingClientRect(),r=((l.left+l.width/2)-b.left)/b.width;return Math.abs(r-(car_model==='generic'?(3+59.2)/80:(3+59.2)/82))<.02?'':`${car_model} ${r.toFixed(3)}`;}).filter(Boolean); ok('EV charger: line of the charge limit at 80 %',!L.length,L.join(' · '));
+ const hid=(e)=>e.shadowRoot.getElementById('glim').style.display==='none'; ok('EV charger: no line without a usable limit',hid(ev({}))&&hid(ev({entity_charge_limit:'number.lim'},{lim:'unknown'}))&&hid(ev({entity_charge_limit:'number.lim'},{lim:0})));
+ t=txt(ev({charge_efficiency:90},{on:1})); ok('EV charger: cost with the losses, kWh unchanged',/10\.00 €/.test(t)&&/45\.0 kWh/.test(t),t);
+ t=txt(ev({charge_efficiency:90,entity_cost:'sensor.c'},{on:1}))+txt(ev({charge_efficiency:0},{on:1})); ok('EV charger: efficiency leaves entity_cost alone and a wrong value is ignored',/7\.00 €/.test(t)&&/9\.00 €/.test(t),t);
+ const G=['generic','tesla_y','id3'].map((car_model)=>{const g=ev({car_model,charger_model:'green_up_home'},{on:1}).shadowRoot,i=[...g.querySelectorAll('image')].find((x)=>x.getBBox().x<60),b=i&&i.getBBox(),l=g.querySelector('.lamp.bar'),q=l&&l.getBBox();return b&&q&&q.x>b.x&&q.x+q.width<b.x+b.width&&q.y>b.y+b.height*.4&&q.y<b.y+b.height*.5?'':car_model;}).filter(Boolean); ok("EV charger: Green'up Home with its light bar on the charger",!G.length,G.join(' '));
+ {const g=ev({car_model:'id3',charger_model:'green_up_home'},{on:1}).shadowRoot,o=[...g.querySelectorAll('.lamp.bar,.plugged-cable,.carimg')].map((x)=>x.classList[0]).join(' '); ok("EV charger: rear socket, cable in front of the Green'up Home and behind the car",o==='lamp plugged-cable carimg',o);}
+ {const col=(m,o,x={})=>ev({charger_model:m,...x},o).shadowRoot.getElementById('svg').style.getPropertyValue('--st'),h=[{},{pl:1},{on:1}].map((o)=>col('green_up_home',o)).join(),w=['green_up','green_up_wall','schneider','keba_p30','wallbox'].map((m)=>[{},{pl:1},{on:1}].map((o)=>col(m,o)).join());
+  ok("EV charger: Green'up Home green when plugged, blue while charging (#1217)",h==='#d0d0d0,#43ff64,#3fa9ff',h); ok('EV charger: colours of the other chargers unchanged (#1217)',w.every((x)=>x==='#d0d0d0,#3fa9ff,#43ff64'),w.join(' | '));
+  const i=col('green_up_home',{on:1},{charger_image:'data:,'}); ok("EV charger: own picture keeps the usual colours (#1217)",i==='#43ff64',i);}
+ const F=customElements.get('appliance-ev-charger-card').getConfigForm(),N=JSON.stringify(F.schema); ok('EV charger: new options in the visual editor',['green_up_home','entity_duration','entity_session_start','entity_charge_limit','charge_efficiency'].every((k)=>N.includes(`"${k}"`)));
  document.querySelectorAll('appliance-ev-charger-card').forEach((e)=>e.remove());}
 // aspirateur / tondeuse : durée selon l'unité du capteur (s, min, h) ou texte H:MM:SS
 {const tm=(t,v,u)=>{const el=document.createElement(`appliance-robot-${t}-solo-card`);el.setConfig({entity:t==='vacuum'?'vacuum.r':'lawn_mower.m',entity_time:'sensor.t',show_time:true});document.getElementById('g').appendChild(el);el.hass=hassOf([mk(t==='vacuum'?'vacuum.r':'lawn_mower.m','docked',{battery_level:80}),mk('sensor.t',v,u?{unit_of_measurement:u}:{})]);return el.shadowRoot.textContent.replace(/\s+/g,' ');};
@@ -3007,11 +3068,11 @@ c.el.hass=hassOf([fresh('sensor.p',0.4,W)]); c.el.hass=hassOf([fresh('sensor.p',
 c=wp([{...mk('sensor.p',900,W),last_changed:new Date(Date.now()-120000).toISOString()}],{entity_power:'sensor.p',heating_delay:60}); ok('water heat pump heating_delay: power steady for 2 min at load -> heating',/\bheating\b/.test(hc(c)),hc(c));
 // heating_delay : carte ouverte pendant une chauffe, capteur rafraîchi toutes les 15 s (last_changed récent) : l'historique dit depuis quand
 {const t0=Date.now(), ago=(s)=>(t0-s*1000)/1e3;
- const run=(pts,cb)=>{const el=document.createElement('appliance-water-heat-pump-card');el.setConfig({entity_power:'sensor.p',threshold:10,heating_delay:60});document.getElementById('g').appendChild(el);
+ const run=(pts,cb)=>new Promise(done=>{const el=document.createElement('appliance-water-heat-pump-card');el.setConfig({entity_power:'sensor.p',threshold:10,heating_delay:60});document.getElementById('g').appendChild(el);
   const h=hassOf([fresh('sensor.p',38,W)]),asked=[];h.callWS=(m)=>{asked.push(m);return Promise.resolve({'sensor.p':pts});};el.hass=h;
-  setTimeout(()=>{cb(el.shadowRoot.querySelector('ha-card').className,asked);el.remove();},50);};
- run([{s:'38',lu:ago(60)},{s:'30',lu:ago(45)},{s:'5000',lu:ago(30)},{s:'38',lu:ago(15)}],(cls,asked)=>ok('water heat pump heating_delay: opened mid-run, history above threshold -> heating',/\bheating\b/.test(cls)&&asked.length===1&&asked[0].type==='history/history_during_period'&&asked[0].entity_ids.join()==='sensor.p',cls+' '+JSON.stringify(asked)));
- run([{s:'3',lu:ago(60)},{s:'38',lu:ago(20)}],(cls)=>ok('water heat pump heating_delay: history shows a recent start -> standby',/\bstandby\b/.test(cls),cls));
+  setTimeout(()=>{cb(el.shadowRoot.querySelector('ha-card').className,asked);el.remove();done();},50);});
+ await run([{s:'38',lu:ago(60)},{s:'30',lu:ago(45)},{s:'5000',lu:ago(30)},{s:'38',lu:ago(15)}],(cls,asked)=>ok('water heat pump heating_delay: opened mid-run, history above threshold -> heating',/\bheating\b/.test(cls)&&asked.length===1&&asked[0].type==='history/history_during_period'&&asked[0].entity_ids.join()==='sensor.p',cls+' '+JSON.stringify(asked)));
+ await run([{s:'3',lu:ago(60)},{s:'38',lu:ago(20)}],(cls)=>ok('water heat pump heating_delay: history shows a recent start -> standby',/\bstandby\b/.test(cls),cls));
 }
 c=wp([mk('sensor.p',1500,W),mk('sensor.h',5.25,KW)],P); ok('water heat pump COP computed (heat / electric)',tv(c,'cop')==='3,5'&&tv(c,'heat')==='5,25kW',tv(c,'cop')+' '+tv(c,'heat'));
 c=wp([mk('sensor.p',1500,W),mk('sensor.h',5.25,KW),mk('sensor.cop',4.2)],{...P,entity_cop:'sensor.cop'}); ok('water heat pump COP sensor wins',tv(c,'cop')==='4,2',tv(c,'cop'));
@@ -5890,6 +5951,19 @@ const shot=async(c)=>{const v=c.sr.querySelector('ha-card svg'),q=v.cloneNode(tr
  const w=X({entity_rain:'binary_sensor.r'},{a:'on',r:'on'});ok('two-leaf window: rain alert (#1061)',w.rain&&/rain_open/.test(w.cls)&&w.n>10,w.cls);
  const s=card('door-sensor',{model:'sliding_door',entity:'binary_sensor.a',animations:false},[mk('binary_sensor.a','on')]),f=card('door-sensor',{model:'window',entity:'binary_sensor.a',animations:false},[mk('binary_sensor.a','on')]);ok('other opening models unchanged (#1061)',s.el._a===1&&!s.el._b&&f.el._a===1&&!f.el._b&&f.sr.querySelectorAll('.led').length===1);s.el.remove();f.el.remove();
  const ed=document.createElement('appliance-door-sensor-card-editor');ed.hass={language:'en',states:{}};ed.setConfig({model:'double_window',entity:'binary_sensor.a'});const n=ed._form.schema.map(x=>x.name);ok('two-leaf window in the editor, with side and rain (#1061)',n.includes('side')&&n.includes('entity_rain')&&ed._form.schema.find(x=>x.name==='model').selector.select.options.some(o=>o.value==='double_window'&&o.label==='Window, two leaves'));}
+// détecteur d'ouverture : porte intérieure, porte en bois et fenêtre en bois, en image (#1223)
+{const X=(model,st,cfg={},rest=[])=>{const c=card('door-sensor',{model,entity:'binary_sensor.a',animations:false,...cfg},[mk('binary_sensor.a',st),...rest].map(s=>({...s,last_changed:new Date().toISOString()}))); /* not the time the page was loaded: after 5 minutes of tests the door would be "left open" */ const q=s=>[...c.sr.querySelectorAll(s)],r={a:c.el._a,b:c.el._b||0,led:q('.led').map(e=>e.dataset.leaf+(e.classList.contains('shut')?'-':'')).join(),uses:q('#dsscene use').length,leaves:q('image[id^="dsleaf"]').length,photo:q('image.dsphoto').every(i=>i.getAttribute('href').startsWith('data:image/webp'))&&q('image.dsphoto').length,rain:!!q('#dsrain').length,nan:/NaN|undefined/.test(c.sr.querySelector('svg').outerHTML),cls:c.sr.querySelector('ha-card').className.split(' ')[0],html:q('#dsscene')[0].innerHTML};c.el.remove();return r;};
+ for(const [m,n] of [['interior_door',1],['wooden_door',1],['wooden_double_window',2]]){const f=X(m,'off'),o=X(m,'on');
+  ok(`opening sensor ${m}: picture of the frame and ${n} moving leaf (#1223)`,f.photo===1&&f.leaves===n&&f.uses===32*n&&!f.nan&&!o.nan,JSON.stringify({...f,html:0}));
+  ok(`opening sensor ${m}: the leaf moves (#1223)`,f.cls==='closed'&&o.cls==='open'&&f.a===0&&o.a===1&&f.html!==o.html,f.cls+' '+o.cls);
+  for(const s of ['unavailable','unknown']){const u=X(m,s);ok(`opening sensor ${m} ${s}: drawn closed (#1223)`,u.cls===s&&u.a===0&&u.html===f.html,u.cls);}}
+ const W='wooden_double_window',two={side:'left',entities:[{entity:'binary_sensor.b',side:'right'}]},l=X(W,'on',two,[mk('binary_sensor.b','off')]),r=X(W,'off',two,[mk('binary_sensor.b','on')]),all=X(W,'on');
+ ok('wooden window: one sensor opens both leaves, side opens only its leaf (#1223)',[all,l,r].map(x=>`${x.a}${x.b}`).join()==='11,01,10'&&l.led==='left,right-'&&r.led==='left-,right',[all,l,r].map(x=>`${x.a}${x.b} ${x.led}`).join('|'));
+ const wet={entity_rain:'binary_sensor.r'},R=[mk('binary_sensor.r','on')];ok('wooden window: rain, not on the doors (#1223)',X(W,'on',wet,R).rain&&!X('wooden_door','on',wet,R).rain&&!X('interior_door','on',wet,R).rain);
+ for(const m of ['front_door','service_door','window','double_window','nope']){const c=X(m,'on');ok(`opening sensor ${m}: still drawn, no picture (#1223)`,!c.photo&&!c.uses&&!c.leaves);}
+ const F=m=>{const e=document.createElement('appliance-door-sensor-card-editor');e.hass={language:'en',states:{}};e.setConfig({model:m,entity:'binary_sensor.a'});return e._form.schema;},has=(m,n)=>F(m).some(x=>x.name===n),opt=F('front_door').find(x=>x.name==='model').selector.select.options;
+ ok('opening sensor pictures: models in the editor (#1223)',[['interior_door','Interior door'],['wooden_door','Wooden door'],[W,'Wooden window, two leaves']].every(([v,t])=>opt.some(o=>o.value===v&&o.label===t)));
+ ok('opening sensor pictures: side and rain fields for the window only (#1223)',has(W,'side')&&has(W,'entity_rain')&&!has('wooden_door','side')&&!has('wooden_door','entity_rain')&&!has('interior_door','side'));}
 // capteur de phase des cartes de lavage (#1076)
 {const Y=(kind,phase,{cfg={},main='running',program='Eco 50 °C',lang='de'}={})=>{const c=card(kind,{entity:'sensor.s',program:'sensor.g',phase:'sensor.f',...cfg},[mk('sensor.s',main),mk('sensor.g',program),mk('sensor.f',phase)],lang);const r={ph:(c.wrap.className.match(/\bph-(\w+)/)||[])[1]||'',t:c.sr.querySelector('ha-card').textContent.replace(/\s+/g,' '),lcd:c.lcd()};c.el.remove();return r;};
  const bad=[],E=(k,p,want,o)=>{const r=Y(k,p,o);if(r.ph!==want)bad.push(`${k} ${p}: ${r.ph}`);return r;};
@@ -6434,9 +6508,23 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
   if(k==='dishwasher')ok('dishwasher WashData clean: END on the display (#1153)',c.sr.querySelector('.lcd').textContent==='END',c.sr.querySelector('.lcd').textContent);
   c.el.remove();
   c=st(k,'clean',{unload_entity:'binary_sensor.u',door:'binary_sensor.d'},[mk('binary_sensor.u','on'),mk('binary_sensor.d','on')]); ok(k+' WashData clean: unload reminder and door kept (#1153)',has(c,'unload')&&has(c,'door-open')&&!has(c,'active'),c.wrap.className); c.el.remove();
-  for(const s of ['interrupted','force_stopped','delay_wait','user_paused']){c=st(k,s);ok(k+' WashData '+s+': at rest, no animation (#1153)',has(c,'st-idle')&&!has(c,'active')&&!has(c,'drum-empty'),c.wrap.className);c.el.remove();}
+  for(const s of ['interrupted','force_stopped','delay_wait']){c=st(k,s);ok(k+' WashData '+s+': at rest, no animation (#1153)',has(c,'st-idle')&&!has(c,'active')&&!has(c,'drum-empty'),c.wrap.className);c.el.remove();}
   c=st(k,'running');ok(k+' WashData running: still animated (#1153)',has(c,'active'),c.wrap.className);c.el.remove();
  }
+ const moving=c=>c.sr.getAnimations().filter(a=>a.animationName&&a.effect.target.closest('.illus svg')&&getComputedStyle(a.effect.target).animationPlayState==='running').map(a=>a.animationName).join(' '),lcd=c=>c.sr.querySelector('.lcd').textContent,A={animations:true};
+ for(const k of ['washer','washer-dryer','dryer','dishwasher']){
+  const D={...A,door:'binary_sensor.d'},d=(s)=>[mk('binary_sensor.d',s)];let c;
+  for(const s of ['paused','pause','user_paused']){c=st(k,s,A);ok(k+' '+s+': paused, PAUSE, laundry kept, nothing moves (#1153)',has(c,'st-paused')&&!has(c,'active')&&!has(c,'drum-empty')&&lcd(c)==='PAUSE'&&/Paused/.test(c.txt())&&moving(c)==='',c.wrap.className+' '+lcd(c)+' '+moving(c));c.el.remove();}
+  c=st(k,'ending',{...A,power:'sensor.p',phase:'sensor.ph'},[mk('sensor.p',3.4,W),mk('sensor.ph','Washing')]);ok(k+' ending: END, text of WashData, no washing animation (#1153)',lcd(c)==='END'&&/ending/i.test(c.txt())&&!/ph-/.test(c.wrap.className),c.wrap.className+' '+lcd(c)+' '+c.txt());c.el.remove();
+  for(const s of ['running','anti_wrinkle','rinsing']){const o=st(k,s,D,d('on')),f=st(k,s,D,d('off'));ok(k+' '+s+': open door stops the movement, closed door does not (#1085)',moving(o)===''&&has(o,'door-open')&&!/ph-/.test(o.wrap.className)&&/ph-/.test(f.wrap.className),o.wrap.className+' | '+moving(o)+' | '+f.wrap.className);o.el.remove();f.el.remove();}
+  for(const s of ['unavailable','unknown']){c=st(k,'running',D,d(s));ok(k+' door '+s+': cycle still animated (#1085)',/ph-/.test(c.wrap.className)&&!has(c,'halted'),c.wrap.className);c.el.remove();}
+  c=st(k,'anti_wrinkle',{program:'sensor.pg'},[mk('sensor.pg','off')]);ok(k+' program off: not shown (#1085)',!/·/.test(c.sr.querySelector('.status').textContent),c.txt());c.el.remove();
+  c=st(k,'running',{program:'sensor.pg'},[mk('sensor.pg','Cotton')]);ok(k+' program name still shown (#1085)',/· Cotton/.test(c.txt()),c.txt());c.el.remove();
+  for(const [v,show] of [[false,false],[true,true],[undefined,true],['x',true]]){c=st(k,'idle',{door:'binary_sensor.d',show_door_alert:v},d('on'));ok(k+' show_door_alert '+v+' (#1085)',/Door open/.test(c.txt())===show&&has(c,'alert')===show&&has(c,'door-open'),c.wrap.className+' '+c.txt());c.el.remove();}
+  const e=customElements.get('appliance-'+k+'-card').getConfigForm();ok(k+' show_door_alert in the editor (#1085)',JSON.stringify(e.schema).includes('"show_door_alert"')&&/Porte ouverte|Door open/.test(e.computeLabel({name:'show_door_alert'})),e.computeLabel({name:'show_door_alert'}));
+  c=st(k,'running',{power:'sensor.p',program:'sensor.pg'},[mk('sensor.p',300,W),mk('sensor.pg','Eco')]);c.el.hass=hassOf([mk('sensor.wd','paused'),mk('sensor.p',2,W),mk('sensor.pg','Eco')],'en');ok(k+' paused in the middle of a cycle, low power: paused (#1153)',has(c,'st-paused')&&lcd(c)==='PAUSE',c.wrap.className);c.el.remove();
+ }
+ {const c=card('fridge',{temperature:'sensor.t',door:'binary_sensor.d',show_door_alert:false},[mk('sensor.t',4,{unit_of_measurement:'°C'}),mk('binary_sensor.d','on')],'en');ok('fridge: show_door_alert has no effect (#1085)',/Door open/.test(c.txt()),c.txt());c.el.remove();}
  const o=st('oven','clean');ok('oven clean: unchanged, still running (#1153)',has(o,'active'),o.wrap.className);o.el.remove();}
 // devise des coûts : celle de Home Assistant, avec son symbole (#1071)
 {
@@ -6804,6 +6892,420 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+
+// Consolidated category source tests: each verified manufacturer scope retained.
+// Bosch exact UK Home Connect connected laundry fronts and reported operation state.
+{
+ const M=[["bosch_wgb256a2gb","washer","WGB256A2GB","white","8washer",845],["bosch_wgb264a1gb","washer","WGB264A1GB","white","8washer",845],["bosch_wgb264a2gb","washer","WGB264A2GB","white","8washer",845],["bosch_wgh254a0gb","washer","WGH254A0GB","white","6washer",845],["bosch_wgh254argb","washer","WGH254ARGB","cast_iron_grey","6washer",845],["bosch_wgj25400gb","washer","WGJ25400GB","white","6white",845],["bosch_wnc25410gb","washer_dryer","WNC25410GB","white","combo",848],["bosch_wnc254argb","washer_dryer","WNC254ARGB","cast_iron_grey","combo",848],["bosch_wqb246c9gb","dryer","WQB246C9GB","white","8dryer",842],["bosch_wqh246d9gb","dryer","WQH246D9GB","white","6dryer",842],["bosch_wqh246drgb","dryer","WQH246DRGB","cast_iron_grey","6dryer",842],["bosch_wrb247c9gb","dryer","WRB247C9GB","white","8plain",842]];
+ const flatten=a=>a.flatMap(x=>x.schema?flatten(x.schema):[x]);
+ const H=(raw='run',pct='42',unit='%',remain='8',program='Cotton',phase='unknown',door='off')=>[mk('sensor.bosch_operation',raw,{device_class:'enum'}),mk('sensor.bosch_percent',pct,{unit_of_measurement:unit}),mk('sensor.bosch_finish',remain,{unit_of_measurement:'min'}),mk('select.bosch_active_program',program),mk('sensor.bosch_power',1100,{unit_of_measurement:'W'}),mk('sensor.bosch_phase',phase),mk('binary_sensor.bosch_door',door)];
+ const states=[['inactive','idle'],['ready','standby'],['delayedstart','delayed'],['run','running'],['pause','paused'],['actionrequired','attention'],['finished','finished'],['error','error'],['aborting','paused'],['unavailable','unavailable'],['unknown','unavailable'],['on','unavailable'],['running','unavailable'],['__proto__','unavailable']];
+ for(const [model,k,sku,finish,face,h] of M){
+  const kind=k.replace('_','-'),cl=customElements.get('appliance-'+kind+'-card'),opts=flatten(cl.getConfigForm().schema).find(x=>x.name==='model').selector.select.options;
+  ok(model+' exact model selector once',opts.filter(x=>x.value===model).length===1);
+  for(const layout of [undefined,'split']){
+   const cfg={model,layout,view:'side',finish:'green',entity:'sensor.bosch_operation',power:'sensor.bosch_power',progress:'sensor.bosch_percent',remaining:'sensor.bosch_finish',program:'select.bosch_active_program',phase:'sensor.bosch_phase',door:'binary_sensor.bosch_door',estimate:true,typical_duration:60},n=model+' '+(layout||'normal'),c=card(kind,cfg,H(),'en'),g=c.sr.querySelector('.bosch-laundry'),cue=g.querySelector('.bo-overlay');
+   ok(n+' exact front finish model',g.dataset.boschModel===sku&&g.dataset.boschFace===face&&g.dataset.boschFinish===finish&&g.dataset.boschView==='front');
+   const bb=g.getBBox();ok(n+' geometry bounded',bb.x>=0&&bb.y>=0&&bb.x+bb.width<=120&&bb.y+bb.height<=140);
+   for(const [raw,want] of states){
+    let hass=hassOf(H(raw),'en');c.el.hass=hass;let m=c.el._compute();const run=raw==='run',anim=getComputedStyle(cue).animationName;
+    ok(n+' operation '+raw,m.status===want&&!hass.calls.length,c.wrap.className);
+    ok(n+' only actual running cue '+raw,anim===(run&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'bosch-laundry-operation':'none'),anim);
+    ok(n+' reported data-only '+raw,run?m.progress===42&&m.remaining===8&&m.program?.state==='Cotton':m.progress===null&&m.remaining===null&&m.program===null);
+    ok(n+' cannot infer heat/drum/phase '+raw,!m.phase&&!m.estimated&&!g.querySelector('.drum,.clothes,.heat,.water,.foam'));
+   }
+   c.el.hass=hassOf(H('run','42abc','%','bad','unavailable','Spin','on'),'en');let m=c.el._compute();
+   ok(n+' unavailable invalid data clear, real independent phase/door',m.progress===null&&m.remaining===null&&m.program===null&&m.boschPhase==='Spin'&&m.door?.state==='on'&&!m.phase);
+   const stamp=new Date(Date.now()+12*60000).toISOString(), hs=H('run');hs.find(x=>x.entity_id==='sensor.bosch_finish').state=stamp;hs.find(x=>x.entity_id==='sensor.bosch_finish').attributes={device_class:'timestamp'};
+   c.el.hass=hassOf(hs,'en');const mins=c.el._compute().remaining;ok(n+' actual Home Connect finish timestamp',mins>11.9&&mins<=12.1);
+   c.el.remove();
+   const still=card(kind,{...cfg,animations:false},H(),'en');ok(n+' explicitly disabled',getComputedStyle(still.sr.querySelector('.bo-overlay')).animationName==='none');still.el.remove();
+   const wrong=card(kind,{...cfg,entity:'switch.power'},[...H(),mk('switch.power','on')],'en');ok(n+' wrong domain never proves operation',wrong.el._compute().status==='unavailable'&&!wrong.h.calls.length);wrong.el.remove();
+  }
+ }
+}
+
+// Samsung UK SmartThings laundry: exact native fronts, strict reported stage and no controls.
+{
+ const models={washer:["ww90dg6u85lbu1","ww90dg6u85leu1","ww90dg6u25lbu1","ww90dg6u25leu1","ww90db8u95gbu1","ww90db8u95ghu1","ww90t534dan_s1","ww90t534daw_s1","ww90t554dan_s1","ww90t554daw_s1","ww90t684dlh_s1"],"washer-dryer":["wd18db8995bzt1"],dryer:["dv90bb9445gbs1","dv90bb9445ghs1","dv90bb9545gbs1"]};
+ const cfg={entity:"sensor.sam_machine",phase:"sensor.sam_job",remaining:"sensor.sam_end",progress:"sensor.sam_progress",power:"sensor.sam_power",switch:"switch.sam_switch",unload_entity:"switch.sam_switch",extra_controls:["switch.sam_switch"],extra_tiles:[{entity:"switch.sam_switch",dropdown:true}],tap_action:{action:"toggle"}};
+ const end=new Date(Date.now()+60*60000).toISOString();
+ const st=(main,job,watts=2000)=>[mk(cfg.entity,main),mk(cfg.phase,job),mk(cfg.remaining,end,{device_class:"timestamp"}),mk(cfg.progress,"37",{unit_of_measurement:"%"}),mk(cfg.power,watts,W),mk(cfg.switch,"on")];
+ for(const [kind,ids] of Object.entries(models))for(const id of ids)for(const layout of ["stack","split"]){
+  const model="samsung_"+id, form=JSON.stringify(customElements.get("appliance-"+kind+"-card").getConfigForm().schema);
+  ok("Samsung laundry picker "+id,form.includes('"value":"'+model+'"'));
+  const job=kind==="dryer"?"drying":"wash",phase=kind==="dryer"?"dry":"wash",c=card(kind,{...cfg,model,layout},st("run",job),"en");
+  ok("Samsung laundry exact front "+id+" "+layout,c.sr.querySelector(".sam-front")?.dataset.model===model);
+  ok("Samsung laundry native phase "+id+" "+layout,has(c,"st-running")&&has(c,"ph-"+phase)&&getComputedStyle(c.sr.querySelector(".sam-drum")).animationName!=="none");
+  ok("Samsung laundry actual progress "+id+" "+layout,c.el._compute().progress===37&&c.el._compute().remaining>59);
+  let dispatched=0;c.el.addEventListener("hass-action",()=>dispatched++);c.el._action1({action:"toggle"});c.el._action1({action:"perform-action",perform_action:"switch.turn_on"});
+  ok("Samsung laundry no command "+id+" "+layout,!c.el._sw&&!c.el._unload&&!c.sr.querySelector(".ac-xc")&&!dispatched&&c.h.calls.length===0);
+  c.el.hass=hassOf(st("pause",job),"en");
+  ok("Samsung laundry paused stale phase stops "+id+" "+layout,has(c,"st-paused")&&!has(c,"ph-"+phase)&&getComputedStyle(c.sr.querySelector(".sam-drum")).animationName==="none");
+  c.el.hass=hassOf(st("stop",job),"en");
+  ok("Samsung laundry stopped/high power no motion "+id+" "+layout,has(c,"st-idle")&&!has(c,"ph-"+phase)&&!c.el._compute().remaining);
+  c.el.hass=hassOf(st("stop",kind==="dryer"?"finished":"finish"),"en");
+  ok("Samsung laundry reported complete "+id+" "+layout,has(c,"st-finished"));
+  c.el.hass=hassOf(st("unavailable",job),"en");
+  ok("Samsung laundry unavailable "+id+" "+layout,has(c,"st-unavailable")&&!has(c,"ph-"+phase));
+  c.el.hass=hassOf(st("run","unknown"),"en");
+  ok("Samsung laundry unknown phase no motion "+id+" "+layout,has(c,"st-running")&&!has(c,"ph-"+phase)&&getComputedStyle(c.sr.querySelector(".sam-drum")).animationName==="none");
+  c.el.hass=hassOf(st("run","delay_wash"),"en");
+  ok("Samsung laundry delay no motion "+id+" "+layout,has(c,"st-delayed")&&!has(c,"ph-"+phase));
+  c.el.hass=hassOf(st("run",kind==="dryer"?"cooling":"ai_spin"),"en");
+  ok("Samsung laundry reported distinct stage "+id+" "+layout,has(c,kind==="dryer"?"ph-cool":"ph-spin"));
+  c.el.remove();
+ }
+ const combo=card("washer-dryer",{...cfg,model:"samsung_wd18db8995bzt1",animations:false},st("run","drying"),"en");
+ ok("Samsung laundry combo drying and reduced configured",has(combo,"ph-dry")&&getComputedStyle(combo.sr.querySelector(".sam-drum")).animationName==="none");combo.el.remove();
+ const wrong=card("washer",{...cfg,model:"samsung_ww90dg6u85leu1",entity:"switch.sam_switch"},st("run","wash"),"en");
+ ok("Samsung laundry wrong domain rejected",has(wrong,"st-unavailable"));wrong.el.remove();
+}
+// Siemens native Home Connect laundry: exact fronts, explicit operation and connectivity, no guessed phase or commands.
+{
+ const range={washer:['wg66b2a2gb','wg66b2a3gb','wg56h2a9gb','wg56h2axgb','wg56b2a3gb','wg66b2a1gb','wg66b2axgb'],'washer-dryer':['wn54c2atgb'],dryer:['wr47b2csgb','wr47b2c9gb','wq46h2d9gb','wq46h2dxgb','wq46h2d9ie']};
+ const cfg=(model,extra={})=>({model:'siemens_'+model,entity:'sensor.operation',sl_connection:'binary_sensor.connected',door:'sensor.door',progress:'sensor.progress',remaining:'sensor.finish',program:'select.program',switch:'switch.machine',unload_entity:'switch.unload',power:'sensor.p',estimate:true,...extra});
+ const data=(state,connected='on',door='locked',progress=47,pAttrs={unit_of_measurement:'%'})=>[mk('sensor.operation',state),mk('binary_sensor.connected',connected),mk('sensor.door',door),mk('sensor.progress',progress,pAttrs),mk('sensor.finish',new Date(Date.now()+45*60000).toISOString(),{device_class:'timestamp'}),mk('select.program','laundry_care_washer_program_cotton'),mk('switch.machine','on'),mk('switch.unload','on'),mk('sensor.p',1800,W)];
+ const make=(kind,model,state,conn='on',door='locked',extra={})=>card(kind,cfg(model,extra),data(state,conn,door),'en');
+ const motion=(o)=>getComputedStyle(o.sr.querySelector('.siemens-laundry .sl-arc'));
+ const art=(o)=>o.sr.querySelector('.siemens-laundry');
+ const matrix=[['inactive','idle','idle',false],['ready','ready','ready',false],['delayedstart','idle','delayed',false],['run','running','run',true],['pause','paused','pause',false],['actionrequired','attention','alert',false],['finished','finished','finished',false],['error','error','error',false],['aborting','idle','aborting',false],['unknown','unavailable','unknown',false]];
+ for(const [kind,models] of Object.entries(range)){
+  for(const model of models){
+   for(const [state,st,sl,active] of matrix){
+    const o=make(kind,model,state);
+    ok(`Siemens native ${model} ${state} truthful state/front`,art(o)?.dataset.model==='siemens_'+model&&has(o,'st-'+st)&&has(o,'sl-'+sl)&&motion(o).opacity===(active?'1':'0')&&!o.sr.querySelector('.drum,.water,.foam,.shake,.heat')&&!o.el._sw&&!o.el._unload&&!o.el._compute().phase,o.wrap.className);
+    o.el.remove();
+   }
+   const o=make(kind,model,'run','on','locked',{view:'side',finish:'red',animations:false});
+   ok('Siemens native '+model+' front retained + animation disabled',!!art(o)&&motion(o).animationName==='none'&&o.el._compute().progress===47&&o.sr.getElementById('stats').textContent.includes('47 %')&&o.el._compute().remaining>=44&&o.el._compute().program?.state.includes('cotton'),o.wrap.className);
+   o.el.remove();
+  }
+  const f=customElements.get('appliance-'+kind+'-card').getConfigForm(),flat=(a)=>a.flatMap(x=>x.schema?flat(x.schema):[x]),fs=flat(f.schema);
+  ok('Siemens native '+kind+' editor exact model options and connection',fs.find(x=>x.name==='model').selector.select.options.filter(o=>o.value.startsWith('siemens_')).length===models.length&&fs.some(x=>x.name==='sl_connection'));
+ }
+ let o=make('washer','wg66b2a2gb','run','off','open');
+ ok('Siemens native offline clears stale state, progress, active program and door',has(o,'st-unavailable')&&has(o,'sl-door-unknown')&&o.el._compute().progress===null&&!o.el._compute().program&&!o.el._compute().remaining&&!has(o,'alert'),o.wrap.className);
+ o.el.remove();o=make('washer','wg66b2a2gb','run','on','open');
+ ok('Siemens native door-open is reported, no motion despite conflicting run',has(o,'sl-door-open')&&has(o,'sl-alert')&&has(o,'alert')&&motion(o).opacity==='0',o.wrap.className);
+ o.el._toggleSw();ok('Siemens native no implicit switch or unload action',o.h.calls.length===0&&!o.el._unload);
+ o.el.remove();
+ for(const [value,attrs] of [[101,{unit_of_measurement:'%'}],['45x',{unit_of_measurement:'%'}],[45,{}],['unavailable',{unit_of_measurement:'%'}]]){
+  o=card('washer',cfg('wg66b2a2gb'),data('run','on','locked',value,attrs),'en');
+  ok('Siemens native invalid progress '+value+' '+JSON.stringify(attrs),o.el._compute().progress===null);
+  o.el.remove();
+ }
+ o=make('washer','wg66b2a2gb','run');
+ o.el.hass={...o.h,states:{...o.h.states,'binary_sensor.connected':mk('binary_sensor.connected','off')}};
+ ok('Siemens native connection-only refresh clears active state',has(o,'st-unavailable')&&motion(o).opacity==='0'&&o.el._ids().includes('binary_sensor.connected'),o.wrap.className);
+ o.el.remove();o=make('washer','wg66b2a2gb','ready','on','unknown');
+ ok('Siemens native unknown door never assumed closed',has(o,'sl-door-unknown')&&getComputedStyle(o.sr.querySelector('.siemens-laundry .sl-door')).opacity==='0.2',o.wrap.className);
+ o.el.remove();
+ const old=card('washer',{entity:'switch.machine',power:'sensor.p',view:'side'},[mk('switch.machine','on'),mk('sensor.p',1500,W)]);
+ ok('Siemens native leaves legacy side/proxy unchanged',!art(old)&&has(old,'st-running')&&!!old.sr.querySelector('.shake'),old.wrap.className);
+ old.el.remove();
+}
+// Miele W1/T1/WT1 exact UK front profiles, native HA status and phase.
+{
+  const models=[["washer","miele_wwr860wps_lotus_white","WWR860WPS","10994870","white_chrome","touch"],["washer","miele_wer865_lotus_white","WER865","11359360","chrome","touch"],["washer","miele_wwk360_lotus_white","WWK360","12392770","black_chrome","direct"],["washer","miele_wek365_lotus_white","WEK365","12392780","chrome","direct"],["washer","miele_wee385_lotus_white","WEE385","12721040","chrome","direct"],["washer","miele_wwb360_lotus_white","WWB360","12721170","white_ring","direct"],["washer","miele_web365_lotus_white","WEB365","12721210","graphite","direct"],["washer","miele_wwd380_lotus_white","WWD380","12721220","white_ring","direct"],["washer","miele_wwg880_lotus_white","WWG880","12721230","black_chrome","direct"],["washer","miele_wed385_lotus_white","WED385","12721260","graphite","direct"],["washer","miele_weg885_lotus_white","WEG885","12721270","chrome","direct"],["washer","miele_wwj880_lotus_white","WWJ880","12774950","black_chrome","comfort"],["washer","miele_wej885_lotus_white","WEJ885","12774970","chrome","comfort"],["washer","miele_wwe380_lotus_white","WWE380","12788190","black_chrome","direct"],["dryer","miele_teh785wp_lotus_white","TEH785WP","11871830","chrome","direct"],["dryer","miele_twh780wp_lotus_white","TWH780WP","11871880","black_chrome","direct"],["dryer","miele_tcr780wp_lotus_white","TCR780WP","11871890","chrome","touch"],["dryer","miele_tel785wp_lotus_white","TEL785WP","11871900","chrome","comfort"],["dryer","miele_twl780wp_lotus_white","TWL780WP","11871920","black_chrome","comfort"],["dryer","miele_twr780wp_lotus_white","TWR780WP","11871930","white_chrome","touch"],["dryer","miele_twc640wp_lotus_white","TWC640WP","12719120","white_ring","direct"],["dryer","miele_tec645wp_lotus_white","TEC645WP","12719160","graphite","direct"],["dryer","miele_twd640wp_lotus_white","TWD640WP","12719170","white_ring","direct"],["dryer","miele_ted645wp_lotus_white","TED645WP","12719190","graphite","direct"],["washer-dryer","miele_wtr860wpm_lotus_white","WTR860WPM","11576550","chrome","touch"],["washer-dryer","miele_wtd160_lotus_white","WTD160","11576570","graphite","direct"],["washer-dryer","miele_wtd165_lotus_white","WTD165","11576590","graphite","direct"]];
+  const flatten=a=>a.flatMap(x=>x.schema?flatten(x.schema):[x]);
+  const fields=k=>flatten(customElements.get('appliance-'+k+'-card').getConfigForm().schema);
+  const cfg={entity:'sensor.miele_status',phase:'sensor.miele_phase',program:'sensor.miele_program',remaining:'sensor.miele_remaining',progress:'sensor.miele_progress',door:'binary_sensor.miele_door',power:'sensor.p',switch:'switch.miele',unload_entity:'switch.unload',tap_action:{action:'perform-action',perform_action:'button.press'},hold_action:{action:'toggle'}};
+  for(const [kind,model,code,sku,trim,panel] of models){
+    const opts=fields(kind).find(f=>f.name==='model').selector.select.options;
+    ok('Miele laundry selector '+model,opts.some(x=>x.value===model));
+    const build=(status,phase,door='off',extra={})=>card(kind,{...cfg,model,...extra},[mk('sensor.miele_status',status),mk('sensor.miele_phase',phase),mk('sensor.miele_program','cottons'),mk('sensor.miele_remaining',40,{unit_of_measurement:'min'}),mk('sensor.miele_progress',42,{unit_of_measurement:'%'}),mk('binary_sensor.miele_door',door),mk('sensor.p',1600,W),mk('switch.miele','on'),mk('switch.unload','on')],'en');
+    const states=[['off','spin','off',false],['on','spin','idle',false],['idle','drying','idle',false],['in_use',kind==='dryer'?'drying':'main_wash','running',true],['in_use',kind==='dryer'?'thermo_spin':'spin','running',true],['in_use','not_running','running',false],['in_use','unknown','running',false],['pause','spin','paused',false],['rinse_hold','spin','paused',false],['waiting_to_start','spin','delayed',false],['program_ended','spin','finished',false],['program_interrupted','spin','attention',false],['failure','drying','error',false],['not_connected','spin','unavailable',false],['unavailable','spin','unavailable',false],['unknown','drying','unavailable',false],['autocleaning','not_running','running',true]];
+    for(const [status,phase,cls,motion] of states){
+      const e=build(status,phase),art=e.sr.querySelector('.miele-laundry'),anim=getComputedStyle(e.sr.querySelector('.ml-activity-ring')),computed=e.el._compute();
+      ok('Miele laundry '+model+' '+status+'/'+phase,has(e,'st-'+cls)&&art?.dataset.view==='front'&&art.dataset.model===code&&art.dataset.sku===sku&&art.dataset.finish==='lotus-white'&&art.dataset.trim===trim&&art.dataset.panel===panel,e.wrap.className);
+      ok('Miele laundry cue '+model+' '+status+'/'+phase,anim.animationName===(motion?'ml-activity':'none')&&!e.sr.querySelector('.water,.foam,.heat,.drum,.clothes,.shake'),anim.animationName);
+      ok('Miele laundry telemetry '+model+' '+status+'/'+phase,status==='in_use'?computed.progress===42&&computed.remaining===40&&computed.program?.state==='cottons':computed.progress===null&&computed.remaining===null&&(status==='autocleaning'||computed.program===null),JSON.stringify({progress:computed.progress,remaining:computed.remaining}));
+      e.el.remove();
+    }
+    const e=build('in_use',kind==='dryer'?'drying':'main_wash','on',{extra_controls:['switch.miele'],extra_tiles:[{entity:'switch.miele',dropdown:true}]});
+    ok('Miele laundry open door interlock '+model,has(e,'door-open')&&getComputedStyle(e.sr.querySelector('.ml-activity-ring')).animationName==='none');
+    let action=0; e.el.addEventListener('hass-action',()=>action++);e.sr.querySelector('.illus').click();
+    ok('Miele laundry read-only '+model,!e.el._sw&&e.h.calls.length===0&&action===0&&e.el._config.hold_action===false&&!e.el._config.unload_entity&&e.el._config.extra_controls.length===0&&e.el._config.extra_tiles[0].dropdown===false);
+    e.el.remove();
+    const f=build('in_use',kind==='dryer'?'drying':'main_wash','off',{animations:false,view:'side',finish:'black'});
+    ok('Miele laundry fixed front and finish / reduced motion '+model,getComputedStyle(f.sr.querySelector('.ml-activity-ring')).animationName==='none'&&f.sr.querySelector('.miele-laundry').dataset.finish==='lotus-white'&&f.sr.querySelector('.miele-laundry').dataset.view==='front');
+    f.el.remove();
+  }
+}
+
+
+
+
+// AEG/Electrolux OCP laundry: exact model/finish profiles, status/phase/connected report, no actuators.
+{
+  const models=[["washer","aeg_l6fbg841ca_white","L6FBG841CA","white","white","white"],["washer","aeg_l7fenq96_white","L7FENQ96","white","silver","silver"],["washer","aeg_l7fbe941q_white","L7FBE941Q","white","white","white"],["washer","aeg_l8fec96qs_white","L8FEC96QS","white","silver","silver"],["washer-dryer","aeg_l9wba61bc_white","L9WBA61BC","white","silver","black-textured"],["washer","aeg_lr9w75490_white","LR9W75490","white","black","black-textured"],["dryer","aeg_tr9dwp1699_white","TR9DWP1699","white","black","black-gloss"],["washer-dryer","aeg_lwr9w80600_white","LWR9W80600","white","black","black-textured"],["washer","electrolux_ew8f8669q8_white","EW8F8669Q8","white","black","black-gloss"],["washer","electrolux_ew9f149sp_white","EW9F149SP","white","black","black-gloss"],["dryer","electrolux_ew9h283by_white","EW9H283BY","white","white","black-gloss"],["dryer","electrolux_ew9h869e9_white","EW9H869E9","white","black","black-gloss"],["dryer","electrolux_ew9h188spc_white","EW9H188SPC","white","black","black-gloss"],["dryer","electrolux_yh7w979p9_white","YH7W979P9","white","white","black-gloss"],["washer-dryer","electrolux_ew9w161bc_white","EW9W161BC","white","black","black-gloss"],["washer","electrolux_ew7f3816db_white","EW7F3816DB","white","white","black-gloss"],["washer","aeg_lfr94846ws_white","LFR94846WS","white","black","black-textured"],["washer","aeg_lfr94946ws_white","LFR94946WS","white","black","black-textured"],["washer","aeg_lfsr84146ud_white","LFSR84146UD","white","black","black-textured"],["dryer","aeg_tr948v4bc_white","TR948V4BC","white","black","black-textured"],["dryer","aeg_tr959v6bc_white","TR959V6BC","white","black","black-textured"],["washer-dryer","aeg_lwr7416u6ud_dark_silver_239","LWR7416U6UD","dark-silver-239","black","black-textured"],["washer-dryer","aeg_lwr8516o5ud_white","LWR8516O5UD","white","black","black-textured"],["washer-dryer","aeg_lwr8516l6ud_white","LWR8516L6UD","white","black","black-textured"]];
+  const flatten=a=>a.flatMap(x=>x.schema?flatten(x.schema):[x]);
+  const cfg={entity:'sensor.elx_status',online:'sensor.elx_connectivity',phase:'sensor.elx_phase',program:'sensor.elx_program',remaining:'sensor.elx_remaining',progress:'sensor.elx_percent',door:'binary_sensor.elx_door',power:'sensor.p',switch:'switch.machine',unload_entity:'switch.unload',tap_action:{action:'perform-action',perform_action:'button.press'},hold_action:{action:'toggle'}};
+  for(const [kind,model,code,finish,panel,trim] of models){
+    const fields=flatten(customElements.get('appliance-'+kind+'-card').getConfigForm().schema);
+    ok('AEG laundry selector '+model,fields.find(f=>f.name==='model').selector.select.options.some(x=>x.value===model)&&fields.find(f=>f.name==='online').selector.entity.domain.includes('sensor'));
+    const goodPhase=kind==='dryer'?'Dry':'Wash';
+    const make=(status,phase,conn='Connected',door='off')=>[mk('sensor.elx_status',status),...(conn===null?[]:[mk('sensor.elx_connectivity',conn)]),mk('sensor.elx_phase',phase),mk('sensor.elx_program','Cottons'),mk('sensor.elx_remaining',2400,{unit_of_measurement:'s'}),mk('sensor.elx_percent',42,{unit_of_measurement:'%'}),mk('binary_sensor.elx_door',door),mk('sensor.p',1600,W),mk('switch.machine','on'),mk('switch.unload','on')];
+    const create=(status,phase,conn,door,extra={})=>card(kind,{...cfg,model,...extra},make(status,phase,conn,door),'en');
+    const states=[['Off',goodPhase,'Connected','off',false],['Idle',goodPhase,'connected','idle',false],['Ready To Start','Spin','Connected','ready',false],['RUNNING',goodPhase,'Connected','running',true],['Running',kind==='dryer'?'Cool':'Spin','Connected','running',true],['Running','Anticrease','Connected','running',true],['Running','Cycle Phase Hidden','Connected','running',false],['Running','Unavailable','Connected','running',false],['Paused',goodPhase,'Connected','paused',false],['Delayed Start',goodPhase,'Connected','delayed',false],['End Of Cycle',goodPhase,'Connected','finished',false],['Alarm',goodPhase,'Connected','error',false],['Running',goodPhase,'Disconnected','unavailable',false],['Running',goodPhase,'Unknown','unavailable',false],['Running',goodPhase,null,'unavailable',false],['Unknown',goodPhase,'Connected','unavailable',false]];
+    for(const [status,phase,conn,cls,motion] of states){
+      const e=create(status,phase,conn),art=e.sr.querySelector('.elx-laundry'),anim=getComputedStyle(e.sr.querySelector('.elx-ring')),computed=e.el._compute();
+      ok('AEG laundry '+model+' '+status+'/'+phase+'/'+conn,has(e,'st-'+cls)&&art?.dataset.view==='front'&&art.dataset.model===code&&art.dataset.finish===finish&&art.dataset.panel===panel&&art.dataset.trim===trim,e.wrap.className);
+      ok('AEG laundry cue '+model+' '+status+'/'+phase+'/'+conn,anim.animationName===(motion?'elx-activity':'none')&&!e.sr.querySelector('.water,.foam,.heat,.drum,.clothes,.shake'),anim.animationName);
+      ok('AEG laundry telemetry '+model+' '+status+'/'+phase+'/'+conn,cls==='running'?computed.progress===42&&computed.remaining===40&&computed.program?.state==='Cottons':computed.progress===null&&computed.remaining===null&&computed.program===null,JSON.stringify({progress:computed.progress,remaining:computed.remaining}));
+      e.el.remove();
+    }
+    const live=create('Running',goodPhase,'Connected','off');
+    live.el.hass=hassOf(make('Running',goodPhase,'Disconnected','off'),'en');
+    ok('AEG laundry disconnect-only update stops cue '+model,has(live,'st-unavailable')&&getComputedStyle(live.sr.querySelector('.elx-ring')).animationName==='none',live.wrap.className);
+    live.el.hass=hassOf(make('Running',goodPhase,'Connected','off'),'en');
+    ok('AEG laundry reconnect-only update restores cue '+model,has(live,'st-running')&&getComputedStyle(live.sr.querySelector('.elx-ring')).animationName==='elx-activity',live.wrap.className);
+    live.el.remove();
+    const e=create('Running',goodPhase,'Connected','on',{extra_controls:['switch.machine'],extra_tiles:[{entity:'switch.machine',dropdown:true}]});
+    ok('AEG laundry open door interlock '+model,has(e,'door-open')&&getComputedStyle(e.sr.querySelector('.elx-ring')).animationName==='none');
+    let action=0;e.el.addEventListener('hass-action',()=>action++);e.sr.querySelector('.illus').click();
+    ok('AEG laundry read-only '+model,!e.el._sw&&e.h.calls.length===0&&action===0&&e.el._config.hold_action===false&&!e.el._config.unload_entity&&e.el._config.extra_controls.length===0&&e.el._config.extra_tiles[0].dropdown===false);
+    e.el.remove();
+    const f=create('Running',goodPhase,'Connected','off',{animations:false,view:'side',finish:'black'});
+    ok('AEG laundry fixed front and finish / no animation '+model,getComputedStyle(f.sr.querySelector('.elx-ring')).animationName==='none'&&f.sr.querySelector('.elx-laundry').dataset.finish===finish&&f.sr.querySelector('.elx-laundry').dataset.view==='front');
+    f.el.remove();
+  }
+}
+
+// Bosch UK dishwasher Home Connect exact models, truthful opaque fronts and reports.
+{
+ const devices=[['bosch_sbh4hvx14g',598,'built','cabinet'],['bosch_smd6ycx02g',598,'built','cabinet'],['bosch_smd6zcx61g',598,'built','cabinet'],['bosch_smd8ycx04g',598,'built','cabinet'],['bosch_smh4htx11g',598,'built','cabinet'],['bosch_smh4hvx14g',598,'built','cabinet'],['bosch_smi2hts06g',598,'semi','steel'],['bosch_sms2hvi06g',600,'free','steel'],['bosch_sms2hvw06g',600,'free','white'],['bosch_sms2iti67g',600,'free','steel'],['bosch_sms2itw67g',600,'free','white'],['bosch_sms4eki06g',600,'free','steel'],['bosch_sms4ekw06g',600,'free','white'],['bosch_sms4emi06g',600,'free','steel'],['bosch_sms4emw06g',600,'free','white'],['bosch_sms6tci02g',600,'free','steel'],['bosch_sms6zci10g',600,'free','steel'],['bosch_sms6zcw10g',600,'free','white'],['bosch_smv2htx02g',598,'built','cabinet'],['bosch_smv2itx55g',598,'built','cabinet'],['bosch_smv4eax23g',598,'built','cabinet'],['bosch_smv4ecx23g',598,'built','cabinet'],['bosch_smv6zcx10g',598,'built','cabinet'],['bosch_sps2ikw01g',450,'free','white'],['bosch_sps4hmi14g',450,'free','steel'],['bosch_sps4hmw14g',450,'free','white'],['bosch_spv2hkx02g',448,'built','cabinet'],['bosch_spv4emx17g',448,'built','cabinet']];const schema=JSON.stringify(customElements.get('appliance-dishwasher-card').getConfigForm().schema);
+ for(const [model,width,install,finish] of devices){
+  ok(model+' selector in editor',schema.includes(`"value":"${model}"`));
+  for(const layout of [undefined,'split']){const name=model+(layout?' split':' normal'),cfg={model,layout,entity:'sensor.operation',door:'sensor.door',progress:'sensor.progress',remaining:'sensor.finish',program:'select.program',phase:'sensor.phase',power:'sensor.w',estimate:true};
+   const H=(state,door='closed',progress='50',unit='%',phase='unknown')=>[mk('sensor.operation',state),mk('sensor.door',door),mk('sensor.progress',progress,{unit_of_measurement:unit}),mk('sensor.finish',new Date(Date.now()+25*60000).toISOString(),{device_class:'timestamp'}),mk('select.program','opaque_selected_dry_program'),mk('sensor.phase',phase),mk('sensor.w',1500,W)];
+   const c=card('dishwasher',cfg,H('run'),'en'),art=c.sr.querySelector('.bosch-dw'),symbol=c.sr.querySelector('.bdw-symbol circle');
+   ok(name+' exact art metadata',art?.dataset.model===model&&Number(art.dataset.width)===width&&art.dataset.installation===install&&art.dataset.finish===finish);
+   for(const [raw,st,run,lcd] of [['inactive','off',false,'OFF'],['ready','idle',false,'RDY'],['delayedstart','idle',false,'WAIT'],['run','running',true,''],['pause','paused',false,'PAUS'],['actionrequired','attention',false,'!'],['finished','finished',false,'DONE'],['error','error',false,'ERR'],['aborting','idle',false,'STOP'],['unknown','unavailable',false,'--'],['unavailable','unavailable',false,'--'],['on','powered',false,'ON']]){
+    const h=hassOf(H(raw),'en');c.el.hass=h;
+    ok(name+' actual report '+raw,c.wrap.classList.contains('st-'+st)&&c.wrap.classList.contains('bdw-running')===run&&(!lcd||c.lcd()===lcd)&&!h.calls.length);
+    ok(name+' selected program/watts not inferred phase '+raw,!/ph-(dry|wash|heat|rinse)/.test(c.wrap.className));
+    ok(name+' actual motion '+raw,((getComputedStyle(symbol).animationName!=='none')===(run&&!matchMedia('(prefers-reduced-motion: reduce)').matches)));
+   }
+   c.el.hass=hassOf(H('ending','closed','50','%','rinse'),'en');ok(name+' explicit ending remains still, END and no inferred phase',c.el._compute().ending&&c.lcd()==='END'&&!has(c,'bdw-running')&&!/ph-/.test(c.wrap.className)&&getComputedStyle(symbol).animationName==='none');
+   c.el.hass=hassOf(H('user_paused','closed','50','%','rinse'),'en');ok(name+' explicit user_paused stays paused, no motion',has(c,'st-paused')&&!has(c,'bdw-running')&&getComputedStyle(symbol).animationName==='none');
+   const muted=card('dishwasher',{...cfg,show_door_alert:false},H('run','open','50','%','rinse'),'en');ok(name+' hide door alert still halts physical animation',has(muted,'halted')&&has(muted,'bdw-open')&&!has(muted,'bdw-running')&&!/ph-/.test(muted.wrap.className)&&!has(muted,'alert')&&!/Door open/.test(muted.txt())&&getComputedStyle(muted.sr.querySelector('.bdw-symbol circle')).animationName==='none');muted.el.remove();
+   for(const [door,open,locked] of [['open',true,false],['locked',false,true],['closed',false,false],['unknown',false,false],['unavailable',false,false]]){
+    c.el.hass=hassOf(H('run',door),'en');ok(name+' actual door '+door,c.wrap.classList.contains('bdw-open')===open&&c.wrap.classList.contains('bdw-locked')===locked&&c.wrap.classList.contains('bdw-running')!==open);
+   }
+   for(const [val,u,yes] of [['50','%',true],['0','%',true],['100','%',true],['120','%',false],['unknown','%',false],['0x32','%',false],['50watts','%',false],['45','min',false]]){
+    c.el.hass=hassOf(H('run','closed',val,u),'en');ok(name+' actual progress '+val+u,(c.sr.getElementById('bar').style.display!=='none')===yes);
+   }
+   c.el.hass=hassOf(H('run','closed','50','%','rinse'),'en');ok(name+' explicitly supplied phase recognized',c.wrap.classList.contains('ph-rinse'));
+   c.el.hass=hassOf(H('unavailable','open','50','%','rinse'),'en');ok(name+' stale physical opening not asserted',!c.wrap.classList.contains('bdw-open')&&!c.wrap.classList.contains('bdw-running')&&!c.wrap.classList.contains('ph-rinse'));
+   c.el.hass=hassOf([],'en');ok(name+' missing all sensors safe',c.wrap.classList.contains('st-unavailable')&&c.wrap.classList.contains('bdw-reported')&&c.lcd()==='--'&&!c.wrap.classList.contains('bdw-running'));
+   c.el.remove();
+   const still=card('dishwasher',{...cfg,animations:false},H('run'),'en');ok(name+' disabled animations',getComputedStyle(still.sr.querySelector('.bdw-symbol circle')).animationName==='none');still.el.remove();
+  }
+ }
+}
+// Siemens current UK Home Connect dishwasher range: exact native fronts and truthful reported cycle.
+{
+ const M={sn95ex12cg:[815,598,'built','cabinet','dark'],sn95zx62cg:[815,598,'built','cabinet','dark'],sn97t801ce:[815,598,'built','cabinet','premium'],sn97tx02ce:[815,598,'built','cabinet','premium'],sn61hx02tg:[815,598,'built','cabinet','entry'],sn61ix00tg:[815,598,'built','cabinet','entry'],sr93ex25mg:[815,448,'built','cabinet','silver'],sx97t801ce:[865,598,'built','cabinet','premium'],sn95yx02cg:[815,598,'built','cabinet','dark'],sn73hx03vg:[815,598,'built','cabinet','silver'],sn61hx00kg:[815,598,'built','cabinet','entry'],sx73hx03vg:[865,598,'built','cabinet','silver'],sn27ti02ce:[845,600,'free','steel','center'],sn25ei13ce:[845,600,'free','steel','strip'],sn25ew13ce:[845,600,'free','white','strip'],sn25ec13ce:[845,600,'free','darksteel','strip']};
+ const cfg0={entity:'sensor.dw_operation_state',online:'binary_sensor.dw_connected',door:'sensor.dw_door_state',progress:'sensor.dw_program_progress',remaining:'sensor.dw_finish_time',program:'select.dw_active_program',power:'sensor.dw_watts'};
+ const H=(raw='run',conn='on',door='closed',p='42',unit='%',remaining=new Date(Date.now()+30*60000).toISOString(),remAttr={device_class:'timestamp'})=>[mk('sensor.dw_operation_state',raw),mk('binary_sensor.dw_connected',conn,{device_class:'connectivity'}),mk('sensor.dw_door_state',door),mk('sensor.dw_program_progress',p,{unit_of_measurement:unit}),mk('sensor.dw_finish_time',remaining,remAttr),mk('select.dw_active_program','Eco 50'),mk('select.dw_selected_program','Intensive 70'),mk('sensor.dw_watts',1300,W)];
+ const flatten=a=>a.flatMap(f=>f.schema?flatten(f.schema):[f]),fields=flatten(customElements.get('appliance-dishwasher-card').getConfigForm().schema),opts=fields.find(f=>f.name==='model').selector.select.options;
+ for(const [sku,expected] of Object.entries(M)){
+  const model='siemens_'+sku;
+  ok(model+' exact editor model once',opts.filter(o=>o.value===model).length===1&&fields.some(f=>f.name==='online'));
+  for(const layout of [undefined,'split']){
+   const name=model+' '+(layout||'normal'),cfg={...cfg0,model,layout},c=card('dishwasher',cfg,H(),'en'),a=c.sr.querySelector('.siemens-dw'),cue=c.sr.querySelector('.sdw-cycle'),panel=c.sr.querySelector('.sdw-hidden-control');
+   const actual=[Number(a?.dataset.height),Number(a?.dataset.width),a?.dataset.installation,a?.dataset.finish,a?.dataset.panel];
+   ok(name+' exact front and shape/finish/control grouping',a?.dataset.model===sku.toUpperCase()&&a.dataset.view==='front'&&actual.join()===expected.join(),actual.join());
+   const box=a.getBBox();ok(name+' art in bounds',box.x>=0&&box.y>=0&&box.x+box.width<=120&&box.y+box.height<=140,JSON.stringify(box));
+   ok(name+' no invented physical jets, lights, steam, dishes, LCD or rotor',!!cue&&!a.querySelector('.jets,.steam-in,.arm,.wash-light,.lcd,.drops,.led'));
+   for(const [raw,conn,want,run] of [['inactive','on','idle',false],['ready','on','ready',false],['delayedstart','on','idle',false],['run','on','running',true],['pause','on','paused',false],['actionrequired','on','attention',false],['error','on','error',false],['finished','on','finished',false],['aborting','on','idle',false],['on','on','powered',false],['run','off','unavailable',false],['unknown','on','unavailable',false],['unavailable','on','unavailable',false]]){
+    const h=hassOf(H(raw,conn),'en');c.el.hass=h;const m=c.el._compute(),motion=getComputedStyle(cue).animationName;
+    ok(name+' operation '+raw+'/'+conn,has(c,'st-'+want)&&has(c,'sdw-running')===run&&!h.calls.length,c.wrap.className);
+    ok(name+' genuine run motion only '+raw+'/'+conn,motion===(run&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'sdw-cycle':'none'),motion);
+    ok(name+' stale programme/time/progress suppressed '+raw+'/'+conn,run?m.progress===42&&m.remaining>0&&!!m.program:m.progress===null&&m.remaining===null&&m.program===null);
+   }
+   c.el.hass=hassOf(H('ending'),'en');ok(name+' explicit ending remains still, END state and no invented physical LCD or phase',c.el._compute().ending&&c.el._lcdText(c.el._compute())==='END'&&/ending/i.test(c.txt())&&!a.querySelector('.lcd')&&!has(c,'sdw-running')&&!/ph-/.test(c.wrap.className)&&getComputedStyle(cue).animationName==='none',c.wrap.className+' '+c.txt());
+   c.el.hass=hassOf(H('user_paused'),'en');ok(name+' explicit user_paused stays paused, no motion',has(c,'st-paused')&&!has(c,'sdw-running')&&getComputedStyle(cue).animationName==='none');
+   const muted=card('dishwasher',{...cfg,show_door_alert:false},H('run','on','open'),'en');ok(name+' hide door alert still halts physical animation',has(muted,'halted')&&has(muted,'sdw-open')&&!has(muted,'sdw-running')&&!/ph-/.test(muted.wrap.className)&&!has(muted,'alert')&&!/Door open/.test(muted.txt())&&getComputedStyle(muted.sr.querySelector('.sdw-cycle')).animationName==='none');muted.el.remove();
+   for(const [door,open,locked] of [['open',true,false],['closed',false,false],['locked',false,true],['unknown',false,false],['unavailable',false,false]]){c.el.hass=hassOf(H('run','on',door),'en');ok(name+' actual door/lock '+door,has(c,'sdw-open')===open&&has(c,'sdw-locked')===locked&&has(c,'sdw-running')===!open,c.wrap.className);}
+   ok(name+' correct integrated hidden real control',expected[2]==='built'?!!panel&&!c.sr.querySelector('.sdw-free-control'):!panel&&!!c.sr.querySelector('.sdw-free-control'));
+   for(const [v,u,out] of [['0','%',0],['42.5','%',42.5],['100','%',100],['-1','%',null],['101','%',null],['42oops','%',null],['4e1','%',null],['','%',null],['unknown','%',null],['42','s',null],['42','',null]]){c.el.hass=hassOf(H('run','on','closed',v,u),'en');ok(name+' strict progress '+v+' '+u,c.el._compute().progress===out);}
+   c.el.hass=hassOf(H('run','on','closed','42','%','45bad',{unit_of_measurement:'min'}),'en');ok(name+' malformed duration hidden',c.el._compute().remaining===null);
+   c.el.hass=hassOf(H('run','on','closed','42','%','45',{unit_of_measurement:'min'}),'en');ok(name+' exact sent duration',c.el._compute().remaining===45);
+   c.el.remove();const still=card('dishwasher',{...cfg,animations:false},H(),'en');ok(name+' animation disabled via actual CSS',getComputedStyle(still.sr.querySelector('.sdw-cycle')).animationName==='none');still.el.remove();
+  }
+  const side=card('dishwasher',{...cfg0,model,view:'side'},H(),'en');ok(model+' exact native front retained with view side',side.sr.querySelector('.siemens-dw')?.dataset.view==='front');side.el.remove();
+ }
+ const model='siemens_sn25ei13ce';
+ let c=card('dishwasher',{model,power:cfg0.power,online:cfg0.online},H(),'en');ok('Siemens dishwasher connectivity and high watts never invent actual run',has(c,'st-online')&&!has(c,'sdw-running'));c.el.remove();
+ c=card('dishwasher',{model,online:cfg0.online},H(),'en');ok('Siemens dishwasher explicit connection alone shows online, not running',has(c,'st-online')&&!has(c,'sdw-running'));c.el.remove();
+ c=card('dishwasher',{model,power:cfg0.power,estimate:true},H(),'en');ok('Siemens dishwasher power/estimate without operation stays unavailable',has(c,'st-unavailable')&&!has(c,'sdw-running')&&c.el._compute().remaining===null);c.el.remove();
+ c=card('dishwasher',{...cfg0,model,program:'select.dw_selected_program'},H(),'en');ok('Siemens dishwasher selected program is not active',c.el._compute().program===null);c.el.remove();
+ c=card('dishwasher',{...cfg0,model,switch:'switch.manual'},[...H(),mk('switch.manual','off')],'en');ok('Siemens dishwasher explicit switch overrides status no action called',has(c,'st-off')&&!has(c,'sdw-running')&&!c.h.calls.length);c.el.remove();
+ c=card('dishwasher',{model:'siemens_sn61hx02tg',online:cfg0.online,entity:cfg0.entity,door:'binary_sensor.manual'},[...H(),mk('binary_sensor.manual','on')],'en');ok('Siemens dishwasher explicit manual binary door preserved',has(c,'sdw-open')&&!has(c,'sdw-running'));c.el.remove();
+ c=card('dishwasher',{...cfg0,model:'siemens_sn25ew13ce',finish:'black'},H(),'en');ok('Siemens exact free-standing factory finish fixed',c.sr.querySelector('.siemens-dw').dataset.finish==='white');c.el.remove();
+}
+
+// AEG/Electrolux integrated dishwasher exact PNC fronts with actual lifecycle, phase and independent alert mappings.
+{
+ const models={aeg_fsk83828p:'911434654',electrolux_eeg68600w:'911434834',electrolux_eeg88520w:'911438465',aeg_gi7210b2sn:'911472038',aeg_gi8200a2tn:'911473025',aeg_fse76738p:'911434829',electrolux_eem69410w:'911434689',electrolux_eeg69410w:'911434682',electrolux_kegb9300w:'911434683',aeg_fss96828p:'911437406',aeg_fsk96838p:'911437407',aeg_gi8210x2pn:'911473024',aeg_gi8200x5tn:'911474018'};
+ const motion=a=>getComputedStyle(a.sr.querySelector('.elux-dw-cycle')).animationName!=='none',reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const st=(word,phase='MAINWASH',door='off',salt='off',rinse='off',remain='1200',prog='120_MIN')=>[mk('sensor.dw_appliance_state',word),mk('sensor.dw_cycle_phase',phase),mk('sensor.dw_program',prog),mk('sensor.dw_power',1200,W),mk('sensor.dw_remaining',remain,{unit_of_measurement:'s'}),mk('sensor.dw_progress','25',{unit_of_measurement:'%'}),mk('binary_sensor.dw_door',door,{device_class:'door'}),mk('binary_sensor.dw_salt',salt,{device_class:'problem'}),mk('binary_sensor.dw_rinse',rinse,{device_class:'problem'})];
+ for(const [model,pnc] of Object.entries(models)){
+  const cfg={model,view:'side',entity:'sensor.dw_appliance_state',phase:'sensor.dw_cycle_phase',program:'sensor.dw_program',power:'sensor.dw_power',remaining:'sensor.dw_remaining',progress:'sensor.dw_progress',door:'binary_sensor.dw_door',salt_alert:'binary_sensor.dw_salt',rinse_aid_alert:'binary_sensor.dw_rinse',estimate:true,typical_duration:100};
+  const a=card('dishwasher',cfg,st('IDLE')),g=a.sr.querySelector('.elux-dish'),datum=()=>a.sr.querySelector('.elux-dish');
+  ok(model+' exact PNC integrated front neutral cabinet',g?.dataset.pnc===pnc&&g.dataset.model===model&&g.dataset.view==='front'&&g.dataset.finish==='cabinet-supplied'&&g.dataset.installation==='integrated');
+  ok(model+' no false control floor beam or physical spray',!g.querySelector('.floorlight,.arm,.jets,.drops,.steam-in,.dw-f,.dw-b'));
+  for(const [raw,expect,lcd] of [['OFF','off','OFF'],['IDLE','idle','READY'],['READY_TO_START','ready','READY'],['DELAYED_START','delayed','WAIT'],['ON','idle','READY'],['PAUSED','paused','PAUSE'],['END_OF_CYCLE','finished','END'],['ERROR','error','ERR'],['ALARM','error','ERR'],['unknown','unknown','?'],['unavailable','unavailable','--'],['constructor','unknown','?']]){a.el.hass=hassOf(st(raw));ok(model+' state '+raw,g.dataset.operation===expect&&g.dataset.phase==='none'&&a.lcd()===lcd&&!motion(a)&&!has(a,'active'));}
+  for(const [phase,expect,lcd] of [['PREWASH','prewash','PRE'],['MAINWASH','wash','WASH'],['COLDRINSE','rinse','RINSE'],['HOTRINSE','rinse','RINSE'],['EXTRARINSE','rinse','RINSE'],['DRYING','dry','DRY'],['ADO_DRYING','dry','DRY'],['unavailable','unknown','RUN'],['constructor','unknown','RUN']]){a.el.hass=hassOf(st('RUNNING',phase));ok(model+' actual report '+phase,g.dataset.operation==='running'&&g.dataset.phase===expect&&a.lcd()===lcd&&motion(a)===!reduced&&has(a,'active'));}
+  a.el.hass=hassOf(st('RUNNING','DRYING','on'));ok(model+' actual door symbol no guessed movement',g.dataset.door==='open'&&!motion(a)&&getComputedStyle(g.querySelector('.elux-dw-door')).opacity==='1');
+  a.el.hass=hassOf(st('RUNNING','MAINWASH','off','on','off'));ok(model+' independent true salt alert',g.dataset.salt==='true'&&g.dataset.rinse==='false'&&getComputedStyle(g.querySelector('.elux-dw-salt')).opacity==='1');
+  a.el.hass=hassOf(st('RUNNING','MAINWASH','off','off','on'));ok(model+' independent true rinse alert',g.dataset.salt==='false'&&g.dataset.rinse==='true'&&getComputedStyle(g.querySelector('.elux-dw-rinse')).opacity==='1');
+  a.el.hass=hassOf(st('RUNNING','MAINWASH','off','on','on'));ok(model+' simultaneous actual PNC fixture alerts',g.dataset.salt==='true'&&g.dataset.rinse==='true');
+  a.el.hass=hassOf(st('unavailable','MAINWASH','unknown','on','on'));ok(model+' unavailable not stale cycle or maintenance',g.dataset.salt==='false'&&g.dataset.rinse==='false'&&g.dataset.door==='unknown'&&!motion(a));
+  a.el.hass=hassOf(st('RUNNING','unknown','off','unknown','unknown','-1','DRYING'));ok(model+' unknown phase not inferred from selected program or power',g.dataset.phase==='unknown'&&a.lcd()==='RUN'&&a.el._compute().remaining==null);
+  a.el.setConfig({...cfg,layout:'split',animations:false});a.el.hass=hassOf(st('RUNNING','MAINWASH'));ok(model+' split front no animations',a.sr.getElementById('wrap').classList.contains('layout-split')&&datum()?.dataset.view==='front'&&!motion(a));
+  a.el.setConfig({...cfg,entity:'sensor.dw_program'});a.el.hass=hassOf(st('RUNNING'));ok(model+' selected program entity not actual operation',datum()?.dataset.operation==='unknown'&&!motion(a));a.el.remove();
+ }
+}
+// Exact Miele G7000 dishwashers. Actual core integration enum reports, not guessed cycle state.
+{
+ const E={device_class:'enum'},D={device_class:'door'},P={device_class:'problem'},DU={device_class:'duration',unit_of_measurement:'min'},reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const specs=[['miele_g7410_sc_bw',11870240,845,'brilliant_white','white_fascia','freestanding','recess'],['miele_g7410_sc_clst',11870250,845,'cleansteel','black_fascia','freestanding','recess'],['miele_g7196_scvi_sf',12496710,855,'clean_touch_steel','hidden_steel','prefinished','pureline'],['miele_g7596_scvi',11388280,855,'customer_cabinet','hidden_black','panel_ready','none'],['miele_g7771_scvi_gala',12472510,805,'customer_cabinet','hidden_obsidian','panel_ready','cabinet'],['miele_g7695_scvi_xxl',11886930,845,'customer_cabinet','hidden_cleansteel_obsidian','panel_ready','none'],['miele_g7966_scvi_xxl',11388300,855,'customer_cabinet','hidden_mtouch','panel_ready','none'],['miele_g7658_scvi_xxl',12912190,845,'customer_cabinet','hidden_obsidian','panel_ready','cabinet']];
+ for(const [model,material,h,finish,panel,front,handle] of specs){
+  const cfg={model,entity:'sensor.op',phase:'sensor.phase',remaining:'sensor.rem',door:'binary_sensor.door',miele_failure:'binary_sensor.fault',switch:'switch.s',power:'sensor.p',program:'sensor.program',view:'side',finish:'black'},st=(op,phase='main_dishwash',door='off',fault='off',cl=E,dc=D,unit=DU)=>[mk('sensor.op',op,cl),mk('sensor.phase',phase,E),mk('sensor.rem',25,unit),mk('binary_sensor.door',door,dc),mk('binary_sensor.fault',fault,P),mk('switch.s','on'),mk('sensor.program','eco',E),mk('sensor.p',2000,W)],q=card('dishwasher',cfg,st('off'),'en');let g=q.sr.querySelector('.miele-dw');const body=g.querySelector('.miele-dw-chassis'),pulse=()=>getComputedStyle(g.querySelector('.miele-dw-dot')).animationName!=='none',feed=(...a)=>q.el.hass=hassOf(st(...a),'en');
+  ok(model+' exact OEM material/finish/front/hidden controls and height',g.dataset.model===model&&+g.dataset.material===material&&g.dataset.view==='front'&&g.dataset.finish===finish&&g.dataset.panel===panel&&g.dataset.front===front&&g.dataset.handle===handle&&+g.dataset.width===598&&+g.dataset.height===h&&Math.abs(+body.getAttribute('width')/+body.getAttribute('height')-598/h)<.003);
+  ok(model+' no fake spray arm, floor projection or door travel',!g.querySelector('.arm,.floorlight,.dw-f,.dw-b'));
+  for(const [raw,lcd,expected] of [['off','OFF','off'],['on','READY','idle'],['programmed','SET','idle'],['waiting_to_start','WAIT','delayed'],['pause','PAUSE','paused'],['program_ended','END','finished'],['program_interrupted','STOP','paused'],['idle','IDLE','idle'],['rinse_hold','HOLD','paused'],['service','SERVICE','idle'],['autocleaning','CLEAN','idle'],['failure','ERR','error'],['unknown','?','unavailable'],['unavailable','--','unavailable'],['not_connected','--','unavailable']]){feed(raw);ok(model+' actual still '+raw,g.dataset.operation===(raw==='not_connected'?'unavailable':raw)&&g.dataset.phase==='none'&&!pulse()&&q.lcd()===lcd&&has(q,'st-'+expected)&&!has(q,'active'));}
+  for(const [raw,val,lcd] of [['pre_dishwash','prewash','PRE'],['main_dishwash','wash','WASH'],['rinse','rinse','RINSE'],['interim_rinse','rinse','RINSE'],['final_rinse','rinse','RINSE'],['drying','dry','DRY'],['reactivating','reactivating','REACT'],['finished','finished','END'],['not_running','none','RUN'],['garbage','unknown','RUN']]){feed('in_use',raw);ok(model+' actual in-use phase '+raw,g.dataset.operation==='in_use'&&g.dataset.phase===val&&q.lcd()===lcd&&pulse()===!reduced&&has(q,'active'));}
+  feed('in_use','main_dishwash','on');ok(model+' real door contact stops pulse',g.dataset.door==='open'&&!pulse()&&has(q,'alert'));
+  feed('in_use','main_dishwash','off','on');ok(model+' real failure contact stops pulse without guessing cause',g.dataset.fault==='true'&&g.dataset.operation==='in_use'&&!pulse()&&q.lcd()==='ERR'&&has(q,'st-error'));
+  feed('in_use','main_dishwash','on','off',E,{device_class:'power'});ok(model+' wrong door class neither claims open nor stops actual status',g.dataset.door==='unknown'&&pulse()===!reduced);
+  feed('in_use','main_dishwash','off','off',{device_class:'power'});ok(model+' wrong status class same value refreshes and does not animate',g.dataset.operation==='unknown'&&!pulse());
+  feed('in_use');ok(model+' actual duration only and no native power/start',q.sr.querySelector('#stats [data-k="remaining"] .val')?.textContent.includes('25')&&!q.sr.querySelector('#actions .toggle'));
+  feed('in_use','main_dishwash','off','off',E,D,{device_class:'power',unit_of_measurement:'min'});ok(model+' unexpected duration class omitted',!q.sr.getElementById('stats').querySelector('[data-k="remaining"]'));
+  q.el.setConfig({...cfg,layout:'split',animations:false});g=q.sr.querySelector('.miele-dw');feed('in_use');ok(model+' split front and explicit animation disabled',g.dataset.view==='front'&&!pulse());
+  q.el.setConfig({model,entity:'sensor.op'});g=q.sr.querySelector('.miele-dw');feed('in_use','main_dishwash','on','on');ok(model+' stale optional mapping cleared',g.dataset.door==='unmapped'&&g.dataset.fault==='false'&&g.dataset.phase==='unknown');q.el.remove();
+ }
+ const schema=JSON.stringify(customElements.get('appliance-dishwasher-card').getConfigForm().schema);ok('Miele eight exact model selectors plus legacy LG and optional real failure mapping',specs.every(m=>schema.includes(m[0]))&&schema.includes('lg_dishwasher')&&schema.includes('miele_failure'));
+}
+// Whirlpool native regional exact fronts and read-only Core states.
+{
+ const range={washer:['wtw6120hw2','wtw8127lw1'],dryer:['wgd8127lw3','wed8127lw1']};
+ const cfg=(kind,model,extra={})=>({model:'whirlpool_'+model,entity:kind==='ac-split'?'climate.w':'sensor.st',temperature:'sensor.temp',target_temperature:'number.target',program:'select.mode',door:'binary_sensor.door',remaining:'sensor.end',wp_tank:'sensor.tank',switch:'switch.plug',unload_entity:'switch.unload',power:'sensor.p',...extra});
+ const data=(kind,state,attr={},door='off',tank='25')=>[mk(kind==='ac-split'?'climate.w':'sensor.st',state,attr),mk('sensor.temp',110,T),mk('number.target',180,T),mk('select.mode','bake'),mk('binary_sensor.door',door),mk('sensor.end',new Date(Date.now()+35*60000).toISOString(),{device_class:'timestamp'}),mk('sensor.tank',tank),mk('switch.plug','on'),mk('switch.unload','on'),mk('sensor.p',1600,W)];
+ const make=(kind,model,state,attr={},door='off',extra={})=>card(kind,cfg(kind,model,extra),data(kind,state,attr,door),'en');
+ const draw=(o)=>o.sr.querySelector('.whirlpool-native'),arc=(o)=>getComputedStyle(o.sr.querySelector('.wp-arc'));
+ for(const [kind,models] of Object.entries(range)){
+  const ac=kind==='ac-split',oven=kind==='oven';
+  const active=ac?'cool':oven?'preheating':'running_maincycle';
+  const inactive=ac?'off':'standby';
+  for(const model of models){
+   let o=make(kind,model,active,ac?{current_temperature:22,temperature:19,current_humidity:48,fan_mode:'high',swing_mode:'horizontal'}:{});
+   ok(`Whirlpool native ${model} exact front, reported activity/mode`,draw(o)?.dataset.model==='whirlpool_'+model&&arc(o).opacity==='1'&&!o.el._sw&&!o.el._unload&&!o.el._compute().phase&&!o.sr.querySelector('.drum,.water,.foam,.ac-air,.ac-waves,.shake,.heat'),o.wrap.className);
+   if(ac)ok(`Whirlpool native ${model} mode not action`,has(o,'wp-mode-cool')&&has(o,'st-idle')&&!has(o,'active')&&o.txt().includes('Cooling mode')&&o.el._compute().tempVal===22&&o.el._compute().targetVal===19,o.txt());
+   if(oven)ok(`Whirlpool native ${model} observed temperatures not guessed preheating progress`,o.el._compute().tempVal===110&&o.el._compute().targetVal===180&&o.sr.getElementById('bar').style.display==='none',o.txt());
+   if(kind==='washer')ok(`Whirlpool native ${model} actual end time and dispenser 25%`,o.el._compute().remaining>=34&&o.sr.getElementById('stats').textContent.includes('25 %'));
+   o.el.remove();o=make(kind,model,inactive);
+   ok(`Whirlpool native ${model} idle neither animates nor uses watts`,arc(o).opacity==='0'&&!has(o,'active')&&!o.el._compute().remaining,o.wrap.className);
+   o.el.remove();o=make(kind,model,active,{},'off',{animations:false,view:'side',finish:'red'});
+   ok(`Whirlpool native ${model} compulsory front and static requested`,!!draw(o)&&arc(o).animationName==='none'&&arc(o).opacity==='1');
+   o.el.remove();o=make(kind,model,'unavailable');
+   ok(`Whirlpool native ${model} unavailable never infers from power/door/target`,has(o,'st-unavailable')&&arc(o).opacity==='0'&&o.el._compute().tempVal===null&&o.el._compute().targetVal===null&&!o.el._compute().remaining&&!has(o,'alert'),o.wrap.className);
+   o.el.remove();
+  }
+  const f=customElements.get('appliance-'+kind+'-card').getConfigForm(),flat=(a)=>a.flatMap(x=>x.schema?flat(x.schema):[x]),fs=flat(f.schema);
+  ok(`Whirlpool native ${kind} editor exact models`,fs.find(x=>x.name==='model').selector.select.options.filter(o=>o.value.startsWith('whirlpool_')).length===models.length);
+  if(kind==='oven'){const f=fs.filter(x=>x.name==='model'),values=f[0].selector.select.options.map(o=>o.value);ok('Whirlpool native merged oven picker preserves LG, Bosch Siemens and NEFF choices',f.length===1&&values.includes('bosch_hbg7741b1b')&&values.includes('siemens_hb776g1b1b')&&values.includes('neff_b54cr71n0b')&&values.some(x=>x.startsWith('lg_')));}
+ }
+ const states=[['setting','ready','ready'],['delay_countdown','idle','delay'],['delay_paused','paused','paused'],['smart_delay','idle','delay'],['smart_grid_pause','paused','paused'],['pause','paused','paused'],['running_postcycle','running','running'],['exception','attention','alert'],['complete','finished','finished'],['power_failure','error','error'],['service_diagnostic_mode','idle','diagnostic'],['factory_diagnostic_mode','idle','diagnostic'],['life_test','idle','diagnostic'],['customer_focus_mode','idle','diagnostic'],['demo_mode','idle','diagnostic'],['hard_stop_or_error','error','error'],['system_initialize','idle','diagnostic'],['cycle_filling','running','running'],['cycle_rinsing','running','running'],['cycle_sensing','running','running'],['cycle_soaking','running','running'],['cycle_spinning','running','running'],['cycle_washing','running','running']];
+ for(const [raw,st,cls] of states){const o=make('washer','wtw6120hw2',raw);ok('Whirlpool native washer enum '+raw,has(o,'st-'+st)&&has(o,'wp-'+cls)&&arc(o).opacity===(st==='running'?'1':'0')&&!o.el._compute().phase,o.wrap.className);o.el.remove();}
+ let o=make('dryer','wed8127lw1','cycle_spinning');ok('Whirlpool native dryer no fabricated washer phase',has(o,'st-unavailable'));o.el.remove();o=make('dryer','wed8127lw1','cancelled');ok('Whirlpool native dryer cancelled stationary',has(o,'wp-cancelled')&&arc(o).opacity==='0');o.el.remove();
+ o=make('washer','wtw6120hw2','running_maincycle',{},'on');ok('Whirlpool native actual door open warns and suppresses contradictory activity animation',has(o,'wp-door-open')&&has(o,'wp-alert')&&has(o,'alert')&&arc(o).opacity==='0');o.el._toggleSw();ok('Whirlpool native no automatic switch or unload action',o.h.calls.length===0&&!o.el._unload);o.el.remove();
+ o=make('washer','wtw6120hw2','running_maincycle',{restored:true});ok('Whirlpool native restored state is unavailable',has(o,'st-unavailable')&&!has(o,'active'));o.el.remove();
+ o=make('washer','wtw8127lw1','ready');ok('Whirlpool native unknown enum rejected',has(o,'st-unavailable'));o.el.remove();
+ o=make('washer','wtw8127lw1','running_maincycle');
+ o.el.hass={...o.h,states:{...o.h.states,'sensor.tank':mk('sensor.tank','50')}};
+ ok('Whirlpool native live dispenser update',o.sr.getElementById('stats').textContent.includes('50 %')&&o.el._ids().includes('sensor.tank'));o.el.remove();
+}
+
+// Gaggenau Home Connect: exact UK specification ledger, all front models, truthful native states
+{
+ const matrix={"dishwasher":[["DF261101","panel","","integrated"],["DF270101F","panel","","integrated"],["DF271101","panel","","integrated"],["DF480101","panel","","integrated"],["DF480101F","panel","","integrated"],["DF481101","panel","","integrated"],["DF481101F","panel","","integrated"]]};
+ const mapped={gaggenau_connectivity:'binary_sensor.conn',gaggenau_local_control:'binary_sensor.local',gaggenau_door:'sensor.door',gaggenau_progress:'sensor.progress',gaggenau_finish_time:'sensor.finish',gaggenau_temperature:'sensor.temp',gaggenau_target:'number.target'};
+ const data=(op='run',conn='on',local='on',door='closed')=>[mk('sensor.op',op),mk('binary_sensor.conn',conn),mk('binary_sensor.local',local),mk('sensor.door',door),mk('sensor.progress',54,{unit_of_measurement:'%'}),mk('sensor.finish','2027-01-01T17:00:00+00:00'),mk('sensor.temp',121.3,T),mk('number.target',180,T),mk('sensor.power',2200,W),mk('switch.heat','on')];
+ const root=({sr})=>sr.getElementById('wrap'),value=(k,f)=>k.sr.querySelector('.tile[data-k="'+f+'"] .val')?.textContent;
+ for(const [kind,models] of Object.entries(matrix)){
+  const cardKind=kind.replaceAll('_','-'),opt=kind==='coffee_maker'?'style':'model',f=customElements.get('appliance-'+cardKind+'-card').getConfigForm(),schema=JSON.stringify(f.schema);
+  for(const [sku,finish,hinge,size] of models){
+   const id='gaggenau_'+sku.toLowerCase(),c=card(cardKind,{[opt]:id,entity:'sensor.op',...mapped,power:'sensor.power',switch:'switch.heat',zone_1:'sensor.power',tap_action:{action:'toggle',entity:'switch.heat'},extra_controls:['switch.heat'],extra_tiles:[{entity:'switch.heat',tap_action:{action:'toggle'}}]},data(),'en');
+   const shape=c.sr.querySelector('.gaggenau-front'),state=()=>root(c).className,phase=()=>getComputedStyle(c.sr.querySelector('.gg-phase')).animationName;
+   ok('Gaggenau '+sku+' editor exact option',schema.includes('"'+id+'"'));
+   ok('Gaggenau '+sku+' exact front finish and geometry',shape?.dataset.ggSku===sku&&shape.dataset.ggFinish===finish&&shape.dataset.ggSize===size&&(!hinge||shape.dataset.ggHinge===hinge));
+   ok('Gaggenau '+sku+' native run, no invented mechanical movement',state().includes(kind==='hob'?'st-in_use':'st-running')&&!c.sr.querySelector('.cf-stream,.zone.on,.cf-steam,.lcd,.dw-spray'));
+   let action=false;c.el.addEventListener('hass-action',()=>action=true);c.sr.querySelector('.illus').click();
+   ok('Gaggenau '+sku+' no actuator actions or controls',!action&&!c.h.calls.length&&!c.sr.querySelector('button,input,.toggle'));
+   ok('Gaggenau '+sku+' actual connectivity',value(c,'gaggenau_connectivity')==='Connected');
+   if(kind==='hob'){
+    ok('Gaggenau '+sku+' local control only',value(c,'gaggenau_local_control')==='Local control'&&!c.sr.querySelector('.tile[data-k="gaggenau_progress"]'));
+    c.el.hass=hassOf(data('run','on','off'),'en');
+    ok('Gaggenau '+sku+' local control off, no heat inference',state().includes('st-idle')&&phase()==='none'&&/Not locally controlled/.test(c.txt()));
+   }else{
+    ok('Gaggenau '+sku+' actual progress and finish time',value(c,'gaggenau_progress')==='54 %'&&value(c,'gaggenau_finish_time')!=='--');
+    for(const [op,cls] of [['inactive','idle'],['ready','ready'],['delayedstart','delayed'],['pause','paused'],['actionrequired','paused'],['finished','finished'],['error','error'],['aborting','paused'],['unknown','unavailable'],['brewing','unavailable'],['constructor','unavailable']]){
+     c.el.hass=hassOf(data(op),'en');
+     ok('Gaggenau '+sku+' reported state '+op,state().includes('st-'+cls)&&phase()==='none'&&value(c,'gaggenau_progress')==='--'&&value(c,'gaggenau_finish_time')==='--',state());
+    }
+    if(kind==='oven'){
+     c.el.hass=hassOf(data('run'),'en');
+     ok('Gaggenau '+sku+' actual measured and target temperature',value(c,'gaggenau_temperature')==='121.3 °C'&&value(c,'gaggenau_target')==='180 °C'&&!c.sr.querySelector('[data-k="gaggenau_target"]').hasAttribute('data-entity'));
+    }
+    if(kind==='dishwasher'){
+     c.el.hass=hassOf(data('ready','on','off','open'),'en');
+     ok('Gaggenau '+sku+' actual open dishwasher door only',getComputedStyle(c.sr.querySelector('.gg-dw-open')).display!=='none'&&getComputedStyle(c.sr.querySelector('.gg-dw-shut')).display==='none');
+     c.el.hass=hassOf(data('ready','on','off','unknown'),'en');
+     ok('Gaggenau '+sku+' unknown door neutral',getComputedStyle(c.sr.querySelector('.gg-dw-open')).display==='none'&&value(c,'gaggenau_door')==='--');
+    }
+   }
+   c.el.hass=hassOf(data('run','off','on','open'),'en');
+   ok('Gaggenau '+sku+' disconnected overrides stale activity',state().includes('st-unavailable')&&phase()==='none'&&value(c,'gaggenau_connectivity')==='Disconnected');
+   c.el.setConfig({[opt]:id,entity:'switch.heat',gaggenau_connectivity:'switch.heat',gaggenau_local_control:'switch.heat',power:'sensor.power',switch:'switch.heat'});
+   c.el.hass=hassOf(data(),'en');
+   ok('Gaggenau '+sku+' rejects wrong domains, no fallback',state().includes('st-unavailable')&&!c.sr.querySelector('button,input,.toggle'));
+   c.el.remove();
+  }
+ }
+}
+
+// Exact Haier hOn dishwashers: no physical motion inferred from on/off or power.
+{
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches, R={device_class:'running'},D={device_class:'door'},P={device_class:'problem'};
+ for(const [model,hidden] of [['haier_xib_3b2sfs_80','silver'],['haier_xib_6b2d3fb','black']]){const cfg={model,entity:'sensor.d',phase:'sensor.phase',power:'sensor.p',remaining:'sensor.rem',program:'sensor.program',door:'binary_sensor.door',salt_alert:'binary_sensor.salt',rinse_aid_alert:'binary_sensor.rinse',switch:'switch.s',view:'side'},st=(w,phase='washing',door='off',salt='off',rinse='off')=>[mk('sensor.d',w),mk('sensor.phase',phase),mk('sensor.p',2000,W),mk('sensor.rem','25',{unit_of_measurement:'min'}),mk('sensor.program','selected'),mk('binary_sensor.door',door,D),mk('binary_sensor.salt',salt,P),mk('binary_sensor.rinse',rinse,P),mk('switch.s','on')],b=card('dishwasher',cfg,st('ready'),'en');let g=b.sr.querySelector('.hon-dish');const motion=()=>getComputedStyle(g.querySelector('.hon-dish-dot')).animationName!=='none',f=(...x)=>b.el.hass=hassOf(st(...x),'en');
+  ok(model+' actual integrated cabinet front hidden control and no fictional spray/floor projection',g.dataset.view==='front'&&g.dataset.finish==='customer_cabinet'&&g.dataset.hiddenPanel===hidden&&!g.querySelector('.floorlight,.wash-light,.dw-f'));
+  ok(model+' ready/selected program/power not running',g.dataset.operation==='ready'&&!motion()&&!has(b,'active')&&b.lcd()==='READY');
+  for(const [phase,expected,lcd] of [['prewash','prewash','PRE'],['washing','wash','WASH'],['rinse','rinse','RINSE'],['hot_rinse','rinse','RINSE'],['drying','dry','DRY'],['unrecognised','unknown','RUN']]){f('running',phase);ok(model+' actual phase '+phase,g.dataset.phase===expected&&g.dataset.operation==='running'&&motion()===!reduced&&b.lcd()===lcd);}
+  f('running','washing','on','on','on');ok(model+' actual contact and problem alerts still',g.dataset.door==='open'&&!motion()&&has(b,'alert')&&/Salt/i.test(b.txt())&&/Rinse aid/i.test(b.txt()));
+  for(const [raw,expected,lcd] of [['pause','paused','PAUSE'],['scheduled','delayed','WAIT'],['error','error','ERR'],['test','test','TEST'],['ending','ending','STOP'],['ready','ready','READY'],['unknown','unknown','?'],['unavailable','unavailable','--']]){f(raw);ok(model+' actual still '+raw,g.dataset.operation===expected&&!motion()&&b.lcd()===lcd);}
+  ok(model+' no automatically generated start or stop switch',!b.sr.querySelector('#actions .toggle'));b.el.setConfig({...cfg,layout:'split',animations:false});g=b.sr.querySelector('.hon-dish');f('running');ok(model+' exact front compact no animation',g.dataset.view==='front'&&!motion());b.el.remove();
+ }
+}
+
+// Exact additional owner-reported Hoover/Candy hOn dishwashers.
+{
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches, R={device_class:'running'},D={device_class:'door'},P={device_class:'problem'};
+ for(const [model,finish,panel,w] of [['hoover_hdpn_4s603pw_e','white','ring',600],['hoover_hfb_5b2d3fw','white','ring',598],['hoover_hfb_6b2s3fx','stainless_steel','touch_ring',598],['candy_cf_3c7l0x','stainless_steel','oval',597]]){
+  const cfg={model,entity:'sensor.d',phase:'sensor.phase',door:'binary_sensor.door',remaining:'sensor.rem',salt_alert:'binary_sensor.salt',rinse_aid_alert:'binary_sensor.rinse',switch:'switch.s',program:'sensor.program',power:'sensor.p',view:'side'},st=(a,phase='washing',door='off',salt='off',rinse='off')=>[mk('sensor.d',a),mk('sensor.phase',phase),mk('sensor.rem',25,{unit_of_measurement:'min'}),mk('binary_sensor.door',door,D),mk('binary_sensor.salt',salt,P),mk('binary_sensor.rinse',rinse,P),mk('switch.s','on'),mk('sensor.program','selected'),mk('sensor.p',2000,W)],q=card('dishwasher',cfg,st('ready'),'en');let g=q.sr.querySelector('.hon-dish');const pulse=()=>getComputedStyle(g.querySelector('.hon-dish-dot')).animationName!=='none',feed=(...a)=>q.el.hass=hassOf(st(...a),'en'),body=g.querySelector('.hon-dw-chassis');
+  ok(model+' exact freestanding front, finish and panel',g.dataset.view==='front'&&g.dataset.finish===finish&&g.dataset.panel===panel&&+g.dataset.width===w&&+g.dataset.height===850&&Math.abs(+body.getAttribute('width')/+body.getAttribute('height')-w/850)<.003);
+  ok(model+' ready/selected program/high power are not running',g.dataset.operation==='ready'&&!pulse()&&!has(q,'active'));
+  for(const [raw,p,lcd] of [['prewash','prewash','PRE'],['washing','wash','WASH'],['rinse','rinse','RINSE'],['hot_rinse','rinse','RINSE'],['drying','dry','DRY'],['bad','unknown','RUN']]){feed('running',raw);ok(model+' actual phase '+raw,g.dataset.operation==='running'&&g.dataset.phase===p&&q.lcd()===lcd&&pulse()===!reduced);}
+  feed('running','washing','on','on','on');ok(model+' real contact stops pulse and real alerts',g.dataset.door==='open'&&!pulse()&&has(q,'alert')&&/Salt/i.test(q.txt())&&/Rinse aid/i.test(q.txt()));
+  for(const [raw,expected] of [['pause','paused'],['scheduled','delayed'],['error','error'],['test','test'],['ending','ending'],['ready','ready'],['unknown','unknown'],['unavailable','unavailable']]){feed(raw);ok(model+' actual still '+raw,g.dataset.operation===expected&&!pulse());}
+  ok(model+' no fabricated spray/floor projection or native start',!g.querySelector('.floorlight,.wash-light,.dw-f')&&!q.sr.querySelector('#actions .toggle'));q.el.setConfig({...cfg,layout:'split',animations:false});g=q.sr.querySelector('.hon-dish');feed('running');ok(model+' compact exact front and animation override',g.dataset.view==='front'&&!pulse());q.el.remove();
+ }
+}
+
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

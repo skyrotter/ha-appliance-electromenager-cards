@@ -350,6 +350,7 @@ svg.usp{display:block;width:100%;max-width:calc(320px * var(--illus-scale,1));he
 :host{display:block}:host{height:100%} ha-card{height:100%;box-sizing:border-box}
 ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--lc:#ffb347;--b:1;--lt-ok:#f5c45e}
 .head{display:flex;flex-wrap:wrap;align-items:center;align-content:flex-start;justify-content:space-between;gap:4px 8px;min-height:var(--ac-head-min,0)}
+.head.tap .title,.head.tap .badge{cursor:pointer;-webkit-tap-highlight-color:transparent}.head.tap .title:focus-visible{outline:2px solid var(--primary-color);outline-offset:1px;border-radius:4px}
 .title{flex:1 1 0;min-width:min(100%,8em);font-size:14px;line-height:1.3;font-weight:500;color:var(--primary-text-color);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:break-word}
 .badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:12px;background:var(--secondary-background-color);color:var(--secondary-text-color);white-space:nowrap}
 .on .badge{background:color-mix(in srgb,var(--lc) 26%,transparent);color:color-mix(in srgb,var(--lc) 75%,var(--primary-text-color))}
@@ -1032,6 +1033,15 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       });
       ['pointerup', 'pointerleave', 'pointercancel'].forEach((t) => stage.addEventListener(t, stop));
       stage.addEventListener('contextmenu', (ev) => { if (this._c.hold_action) ev.preventDefault(); });
+      // title_tap_action : le nom et l'état ont leur propre action, à part de celle du dessin (#1150)
+      const ta = this._c.title_tap_action, tt = typeof ta === 'string' ? ta : ta && ta.action;
+      if (tt && tt !== 'none') {
+        const name = root.getElementById('lttitle'), go = () => this._run(ta);
+        root.querySelector('.head').classList.add('tap');
+        for (const e of [name, root.getElementById('ltbadge')]) e.addEventListener('click', go);
+        name.setAttribute('role', 'button'); name.tabIndex = 0;
+        name.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+      }
       root.querySelectorAll('.ctl button').forEach((b) => b.addEventListener('click', () => this._action(b.dataset.a)));
       root.getElementById('ltpal').addEventListener('click', (e) => {
         const b = e.target.closest('button[data-sw]'); if (!b || !this._hass || !this._lt()) return;
@@ -1297,6 +1307,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         ent('entity'), ent('entity_bulb', 'light'), ent('entity_power', 'sensor'), ent('entity_energy', 'sensor'),
         { name: 'tap_action', selector: { ui_action: { actions: ['more-info', 'toggle', 'navigate', 'url', 'perform-action', 'none'] } } },
         { name: 'hold_action', selector: { ui_action: { actions: ['more-info', 'toggle', 'navigate', 'url', 'perform-action', 'none'] } } },
+        { name: 'title_tap_action', selector: { ui_action: { actions: ['more-info', 'toggle', 'navigate', 'url', 'perform-action', 'none'] } } },
         { name: 'confirm_action', selector: { boolean: {} } }, { name: 'confirm_text', selector: { text: {} } },
         { name: 'slider_position', default: 'bottom', selector: { select: { mode: 'dropdown', options: ['bottom', 'below', 'left', 'right'].map((value) => ({ value, label: T[window.applianceLang(T, this._c, this._hass)][`slider_${value}`] ?? T.en[`slider_${value}`] })) } } },
         { name: 'color', selector: { color_rgb: {} } },

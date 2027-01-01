@@ -4,7 +4,24 @@ ApplianceCardBase.prototype._lcdText = function (m) {
   // lcd_value : « current » affiche la température actuelle plutôt que la consigne (radiateur, sèche-serviettes, clim)
   const lcdT = () => (c.lcd_value === "current" ? m.tempVal ?? m.targetVal : m.targetVal ?? m.tempVal);
   const active = ["screen_open", "screen_opening", "screen_closing", "lift_down", "lift_lowering", "lift_raising", "lift_partial", "iron_heating", "iron_ready", "steaming", "grilling", "grill_ready", "fryer_heating", "fryer_ready", "running", "heating", "preheating", "cooling", "ignition", "filtering", "dosing", "in_use", "printing", "scanning", "producing", "low", "speed1", "speed2", "cooking", "brewing", "keep_warm", "screen_on", "online", "ac_dry", "ac_fan", "defrost", "pouring", "playing", "muted", "fan_1", "fan_2", "fan_3", "charging", "drying", "boiling", "toasting", "powered", "lit", "wv_cleaning", "wv_selfclean", "wv_drying", "ps_gaming", "mixing", "turbo", "self_test"].includes(m.status);
+  if (m.eluxDish) {
+    if (m.eluxDish === "running") return ({prewash:"PRE",wash:"WASH",rinse:"RINSE",dry:"DRY"})[m.eluxPhase] || "RUN";
+    return ({unknown:"?",unavailable:"--",off:"OFF",idle:"READY",ready:"READY",standby:"STBY",paused:"PAUSE",delayed:"WAIT",finished:"END",error:"ERR"})[m.eluxDish] || "?";
+  }
+  if(m.honDish){if(m.honDish==="running")return ({prewash:"PRE",wash:"WASH",rinse:"RINSE",dry:"DRY"})[m.honDishPhase]||"RUN";return ({ready:"READY",off:"OFF",paused:"PAUSE",delayed:"WAIT",error:"ERR",test:"TEST",ending:"STOP",unknown:"?",unavailable:"--",unmapped:"--"})[m.honDish]||"?";}
   if(m.mieleDw){if(m.mieleFault)return "ERR";if(m.mieleDw==="in_use")return ({prewash:"PRE",wash:"WASH",rinse:"RINSE",dry:"DRY",reactivating:"REACT",finished:"END",none:"RUN",unknown:"RUN"})[m.mielePhase]||"RUN";return ({off:"OFF",on:"READY",programmed:"SET",waiting_to_start:"WAIT",pause:"PAUSE",program_ended:"END",program_interrupted:"STOP",idle:"IDLE",rinse_hold:"HOLD",service:"SERVICE",autocleaning:"CLEAN",unknown:"?",unavailable:"--",unmapped:"--"})[m.mieleDw]||"--";}
+  if(m.boschDwReport){
+    if(m.status==="unavailable")return "--";
+    if(m.status==="off")return "OFF";
+    if(m.status==="error")return "ERR";
+    if(m.status==="attention")return "!";
+    if(m.ending)return "END";
+    if(m.status==="finished")return "DONE";
+    if(m.status==="paused")return "PAUS";
+    if(m.status==="idle")return m.boschDwRaw==="delayedstart"?"WAIT":m.boschDwRaw==="aborting"?"STOP":"RDY";
+    if(m.status==="running")return m.remaining>0?lcdDuration(m.remaining):"RUN";
+    return "ON";
+  }
   if (m.air) return m.air.lcd;
   if (m.status === "unavailable") return "- - -";
   if (m.kit) return this._lgKitchenLcd(m);
@@ -120,7 +137,8 @@ ApplianceCardBase.prototype._lcdText = function (m) {
     return fmtClock(hass, new Date());
   }
   if (m.wm && !(active && m.remaining > 0)) return m.wm.lcd;
-  if (m.status === "finished") return "END";
+  if (m.status === "finished" || m.ending) return "END";
+  if (m.status === "paused") return "PAUSE";
   if (!active) return "OFF";
   if (m.remaining != null && m.remaining > 0) return lcdDuration(m.remaining);
   return { wash: "WASH", rinse: "RINSE", spin: "SPIN", dry: "DRY", cool: "COOL", heat: "HEAT" }[m.phase] || "RUN";
