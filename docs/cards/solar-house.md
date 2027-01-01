@@ -1,5 +1,7 @@
 # Solar house (energy flow)
 
+See [Victron individual energy-component fronts](../victron-components-scope.md) for scoped GX, inverter/charger, MPPT and battery-monitor sensor telemetry.
+
 <p align="center"><img src="../solar-house.gif" width="480" alt="Animated solar house: midday export, EV charger and water heater, night on battery and grid"></p>
 
 `custom:appliance-solar-house-card`: an animated diagram of a photovoltaic installation: solar panels on the roof, the electrical panel / inverter in the house, a home battery, the grid (electricity poles) and, optionally, an EV charger, a water heater (solar diverter) and a heat pump (outdoor unit on the left wall, its fan spins while it runs).
@@ -69,3 +71,26 @@ entity_battery_2_soc: sensor.venus_2_battery_soc
 ## Individual Fronius inverter (optional)
 
 Select an exact Fronius `model` instead of the default site-wide diagram and map that individual inverter's own AC power and optional status sensor. The view shows only reported AC measurements and status, not grid/battery/PV direction. See the [exact models, entity mapping and support boundaries](../fronius-inverters-scope.md).
+
+SolarEdge individual-inverter model choices are also available in the same opt-in model mode; see the [exact SolarEdge models and local entity mapping](../solaredge-inverters-scope.md). Use individual AC power/status only, not cloud/site totals.
+
+### GoodWe individual inverter models
+
+The GoodWe model range uses the same individual-inverter artwork mode as Fronius and SolarEdge, separate from the default house/site flow scene. See [GoodWe exact scope and entity mappings](../goodwe-inverters-scope.md).
+
+<p align="center"><img src="../roadmap-goodwe-motion.gif" width="600" alt="GoodWe individual inverter measured AC activity"></p>
+SMA Sunny Boy, Sunny Tripower and Sunny Boy Storage exact regional cabinet choices also use the opt-in individual inverter display. See [SMA native measurement scope, model ledger and actual animation](../sma-inverters-scope.md). They are read-only, not a site diagram or inverter configuration tool.
+
+### SolaX individual inverter models
+
+The following native SolaX local API models reuse the individual inverter artwork mode, separate from the site scene. See [exact models and native entity mapping](../solax-inverters-scope.md).
+
+<p align="center"><img src="../roadmap-solax-motion.gif" width="600" alt="SolaX individual inverter measured AC activity"></p>
+
+## Consolidated verified individual inverter and component category
+
+<p align="center"><img src="../solar-house-verified-category.gif" width="840" alt="Actual six-brand solar-house individual-inverter and component card renderings with reported measurement cues"></p>
+
+The model selector includes **90 new exact physical model options** across the Fronius (5), SolarEdge (3), GoodWe (12), SMA (21), SolaX (9) and Victron (40) ranges above. The original default site-wide diagram, flows, optional site batteries and other legacy features remain unchanged. For an individual portrait, map actual per-device entities only; never assign a system/site total to a physical component. No charge, export, grid direction, PV generation or appliance control is inferred from a device state or nonzero AC reading. Native portrait modes accept explicit compatible sensor mappings and read-only entity details; they do not reuse old site action configuration or expose actuator commands. Different integrations retain their exact distinct supported report modes, native AC/PV channels and model-specific fields.
+
+These are exact source-backed scopes; regional and integration exclusions are in the manufacturer guides. Victron's GX, VE.Bus/RS, solar charger and DC monitor components remain in this card because their individually scoped implementation was already part of the solar-house staged branch; no standalone battery, meter or gateway card is added or replaced. The earlier Fronius #1198 and separate staged branches remain unchanged. When submitting this category, reconcile overlapping existing PRs and remove duplicate changes by exact model key, preserving all independently merged source. All preview media are rendered from the tested card using synthetic reported states, not live appliance validation.
