@@ -9,6 +9,8 @@
  * en option pluie (entity_rain), éclairage LED (entity_light) et vent (entity_wind).
  * Capteurs externes (volet sans retour d'état) : entity_state (contact on/off ou cover) et entity_position (0-100) remplacent l'état de la cover.
  * Volet roulant : entity_window (contact ou groupe) anime une fenêtre ou une porte derrière le tablier (window_model, #1159).
+ * same_height: true garde la hauteur de dessin d'une porte pour tous les modèles, afin d'aligner une rangée de cartes.
+ * Fenêtre : entity_tilt (angle, contact ou état texte) ou l'état « tilted » d'un capteur bascule un vantail (oscillo-battant, #1209).
  * Fenêtre de toit (Velux) : l'ouvrant pivote sur son axe, volet roulant extérieur en option (entity_blind), pluie.
  */
 (() => {
@@ -25,7 +27,7 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
 .title{flex:1 1 0;min-width:min(100%,8em);font-size:14px;line-height:1.3;font-weight:500;color:var(--primary-text-color);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:break-word}
 .badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:12px;background:var(--secondary-background-color);color:var(--secondary-text-color);white-space:nowrap}
 .open .badge{background:color-mix(in srgb,var(--sh-ok) 22%,transparent);color:var(--sh-ok)}
-.partial .badge{background:color-mix(in srgb,var(--sh-cold) 22%,transparent);color:var(--sh-cold)}
+.partial .badge,.tilted .badge{background:color-mix(in srgb,var(--sh-cold) 22%,transparent);color:var(--sh-cold)}
 .opening .badge,.closing .badge{background:color-mix(in srgb,var(--sh-move) 22%,transparent);color:var(--sh-move)}
 .scene{position:relative;max-width:calc(250px * var(--illus-scale,1));margin:4px auto 0;cursor:pointer}
 .scene>svg{display:block;width:100%;height:auto}
@@ -235,7 +237,7 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
           <line x1="${X0}" x2="${X1}" y1="${y + 6.5}" y2="${y + 6.5}" stroke="#00000055" stroke-width=".8"/>`;
         for (let x = X0 + 6; x < X1 - 4; x += 9) sl += `<rect class="slit" x="${x}" y="${y + 5.6}" width="4" height=".9"/>`;
       }
-      return `<rect x="14" y="14" width="172" height="${Y1}" rx="4" fill="#3a3f47"/>${outside(X0, Y0, X1, Y1, 'shwr')}
+      return `<rect x="14" y="14" width="172" height="${c.same_height === true ? 168 : Y1}" rx="4" fill="#3a3f47"/>${outside(X0, Y0, X1, Y1, 'shwr')}
         ${M ? '<g clip-path="url(#shwr)"><g class="rs-win"></g></g>' : `<line x1="100" y1="${Y0}" x2="100" y2="${Y1}" stroke="#e9edf1" stroke-width="3"/>`}
         <g clip-path="url(#shwr)"><g class="tab mv"${M ? ` style="--tab-k:${-(H + 2) / 100}px"` : ''}>${sl}${ARROW(100, Y1 - 12)}</g></g>
         <rect x="${X0}" y="${Y0}" width="${W}" height="${H}" fill="none" stroke="#e9edf1" stroke-width="3"/>
@@ -578,13 +580,14 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
   const WN = { X: 46, Y: 24, W: 108, H: 112 };
   // point du vantail : side -1 = vantail de gauche (charnière à gauche), 1 = vantail de droite ; u de 0 (charnière) à 1 (bord libre), v de 0 (haut) à 1 (bas)
   // à l'ouverture le bord libre s'éloigne (largeur × cos) et rapetisse un peu (perspective)
-  const wnSash = (a) => {
+  // t de 0 à 1 : le vantail de droite bascule vers l'intérieur par le haut (oscillo-battant), charnière en bas
+  const wnSash = (a, t = 0) => {
     const { X, Y, W, H } = WN, ang = a / 100 * 72 * Math.PI / 180, ca = Math.cos(ang), sa = Math.sin(ang), hw = W / 2, cy = Y + H / 2;
     const out = [-1, 1].map((side) => {
-      const hx = side < 0 ? X : X + W, dir = side < 0 ? 1 : -1;
-      const P = (u, v) => `${(hx + dir * u * hw * ca).toFixed(1)},${(cy + (v - .5) * H * (1 - .17 * u * sa)).toFixed(1)}`;
+      const hx = side < 0 ? X : X + W, dir = side < 0 ? 1 : -1, k = side > 0 ? t : 0;
+      const P = (u, v) => `${(hx + dir * (u + (.5 - u) * .2 * k * (1 - v)) * hw * ca).toFixed(1)},${(cy + (v - .5) * H * (1 - .17 * u * sa) + .11 * H * k * (1 - v)).toFixed(1)}`;
       const R = (u0, v0, u1, v1) => [P(u0, v0), P(u1, v0), P(u1, v1), P(u0, v1)].join(' ');
-      const shade = (1 - .45 * sa).toFixed(2);
+      const shade = (1 - .45 * sa - .16 * k).toFixed(2);
       return `<g><polygon points="${R(0, 0, 1, 1)}" fill="var(--sc)" stroke="#aeb4bb" stroke-width=".8"/>
         <polygon points="${R(.09, .06, .91, .94)}" fill="url(#wnrefl)" stroke="#8d949b" stroke-width=".7"/>
         <polygon class="night" points="${R(.09, .06, .91, .94)}" fill="#1b2a55"/>
@@ -662,6 +665,8 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
   const TILES = [['position', 'mdi:arrow-expand-vertical', 'show_position'], ['tilt', 'mdi:rotate-3d-variant', 'show_tilt'],
     ['power', 'mdi:flash', 'show_power'], ['blind', 'mdi:window-shutter', 'show_blind'], ['rain', 'mdi:weather-pouring', 'show_rain'], ['wind', 'mdi:weather-windy', 'show_wind'], ['lux', 'mdi:white-balance-sunny', 'show_lux'], ['temperature', 'mdi:thermometer', 'show_temperature'], ['since', 'mdi:history', 'show_since']];
 
+  const TILTED = /^(tilted|tilt|gekippt)$/i; // états texte d'une fenêtre basculée
+
   class ApplianceShutterCard extends HTMLElement {
     // option `device` (see core/device.js)
     static get deviceRules() {
@@ -732,7 +737,7 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
       const control = somfyKinds.includes(this.kind) ? somfyControl(this._c.model) : '';
       this._rs = this.kind === 'roller_shutter' ? rsModel(this._c) : null; this._winA = null;
-      const vh = this._rs && this._rs.door ? 194 : 172; // porte : dessin plus haut
+      const vh = (this._rs && this._rs.door) || (this.kind === 'roller_shutter' && this._c.same_height === true) ? 194 : 172; // porte, ou same_height : dessin plus haut (le mur descend, la fenêtre garde sa taille)
       const swing = this.kind === 'swing_shutter', pergola = this.kind === 'pergola', roof = this.kind === 'roof_window', win = this.kind === 'window', awning = this.kind === 'awning' || this.kind === 'double_awning', dbl = this.kind === 'double_awning', curtain = this.kind === 'sliding_curtain';
       root.innerHTML = `<style>${CSS}</style><ha-card>
         <div class="head"><div class="title" id="shtitle"></div><div class="badge" id="shbadge"></div></div>
@@ -838,7 +843,30 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
     // entité pilotée par les boutons et le curseur : l'ouvrant, ou le volet en mode « volet seul »
     _main() { return this._c.entity || (this._blindOnly ? this._c.entity_blind : ''); }
 
+    // fenêtre oscillo-battante (#1209) : true basculée, false non, null capteur absent ou indisponible
+    // entity_tilt est un angle en degrés (au-dessus de tilt_threshold), un binary_sensor ou un état texte
+    _tilted() {
+      const c = this._c, s = this._st(c.entity_tilt), v = s ? String(s.state) : '';
+      if (!s || /^(unavailable|unknown|)$/i.test(v)) return null;
+      if (TILTED.test(v) || /^(on|true)$/i.test(v)) return true;
+      const n = this._num(c.entity_tilt), th = c.tilt_threshold == null || c.tilt_threshold === '' ? NaN : Number(c.tilt_threshold);
+      return !isNaN(n) && Math.abs(n) > (th >= 0 ? th : 2);
+    }
+
     _compute() {
+      const r = this._computeState(), c = this._c;
+      if (this.kind !== 'window' || /ing$/.test(r.st)) return r;
+      // un capteur à trois états qui annonce lui-même « basculée » prime sur tout le reste
+      if ([c.entity_state, c.entity].some((id) => { const s = this._st(id); return s && TILTED.test(s.state); })) return { ...r, st: 'tilted' };
+      if (!c.entity_tilt) return r;
+      const t = this._tilted();
+      if (c.entity || c.entity_state || c.entity_position) return t && (r.st === 'open' || r.st === 'partial') ? { ...r, st: 'tilted' } : r;
+      // entity_tilt seul : il donne aussi l'état de la fenêtre
+      const s = this._st(c.entity_tilt), open = !!s && /^(open|opened)$/i.test(s.state);
+      return { ...r, st: t == null ? 'unavailable' : t ? 'tilted' : open ? 'open' : 'closed', pos: open ? 100 : 0, known: false, s };
+    }
+
+    _computeState() {
       const c = this._c;
       if (this._blindOnly) {
         // fenêtre dessinée fermée ; l'état affiché est celui du volet (voir _render)
@@ -906,7 +934,7 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
       const draw = (a) => {
         this._ang = a;
         if (this.kind === 'roof_window') { this._root.querySelector('.rw-sash').setAttribute('transform', rwSash(a)); return; }
-        if (this.kind === 'window') { this._root.querySelector('.wn-sash').innerHTML = wnSash(a); return; }
+        if (this.kind === 'window') { this._root.querySelector('.wn-sash').innerHTML = wnSash(a, this._winA || 0); return; }
         if (this._aw) {
           const [dyn, sh, led] = this.kind === 'double_awning' ? [phDyn(a), '', ''] : awDyn(a, this._awTilt);
           this._root.querySelector('.aw-dyn').innerHTML = dyn;
@@ -930,10 +958,11 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
     }
 
     // fenêtre derrière le volet roulant : ouvre ou ferme en 0,8 s, sans lien avec la course du volet
+    // carte fenêtre : bascule ou redresse le vantail de droite
     _swing(to, dur) {
-      const el = this._root.querySelector('.rs-win'), M = this._rs, from = this._winA == null ? to : this._winA, t0 = performance.now();
+      const win = this.kind === 'window', el = this._root.querySelector(win ? '.wn-sash' : '.rs-win'), M = this._rs, from = this._winA == null ? to : this._winA, t0 = performance.now();
       cancelAnimationFrame(this._winRaf);
-      const draw = (a) => { this._winA = a; el.innerHTML = rsSash(M, a); };
+      const draw = (a) => { this._winA = a; el.innerHTML = win ? wnSash(this._ang || 0, a) : rsSash(M, a); };
       if (!(dur > 0) || from === to) { draw(to); return; }
       const step = (now) => {
         const k = Math.max(0, Math.min(1, (now - t0) / (dur * 1000)));
@@ -965,15 +994,18 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
       card.style.setProperty('--bl', String(this._blindDown));
 
       // course : durée proportionnelle à l'écart si travel_time est donné, sinon 1,2 s
-      if (pos !== this._pos) {
+      // fenêtre basculée : les vantaux ne pivotent pas, quelle que soit la position annoncée
+      const tilted = st === 'tilted', swing = tilted ? 0 : pos;
+      if (swing !== this._pos) {
         const tt = Number(c.travel_time);
-        const dur = this._pos == null ? 0 : tt > 0 ? Math.abs(pos - this._pos) / 100 * tt : 1.2;
+        const dur = this._pos == null ? 0 : tt > 0 ? Math.abs(swing - this._pos) / 100 * tt : 1.2;
         card.style.setProperty('--sh-d', `${dur.toFixed(2)}s`);
         // avec un temps de course, la cover envoie sa position par paliers : mouvement linéaire pour enchaîner sans à-coups
         card.style.setProperty('--sh-e', tt > 0 ? 'linear' : 'ease-in-out');
-        if (this.kind === 'pergola' || this.kind === 'roof_window' || this.kind === 'window' || this._aw) this._tween(pos, c.animations === false ? 0 : dur, tt > 0);
-        this._pos = pos;
+        if (this.kind === 'pergola' || this.kind === 'roof_window' || this.kind === 'window' || this._aw) this._tween(swing, c.animations === false ? 0 : dur, tt > 0);
+        this._pos = swing;
       }
+      if (this.kind === 'window' && (tilted !== this._winOpen || this._winA == null)) { this._swing(tilted ? 1 : 0, this._winA == null || c.animations === false ? 0 : .8); this._winOpen = tilted; }
       // store banne : l'inclinaison change l'angle de la toile, sans déplacer le store
       if (this.kind === 'awning') {
         const aw = isNaN(tilt) ? NaN : tilt;
@@ -1118,9 +1150,11 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
         ...(this.kind === 'awning' || this.kind === 'double_awning' ? [ent('entity_wind', 'sensor'), ent('entity_rain'), ent('entity_light'), ent('entity_lux', 'sensor'), ent('entity_temperature', 'sensor'),
           { name: 'wind_max', selector: { number: { min: 5, max: 120, step: 1, mode: 'box', unit_of_measurement: 'km/h' } } }] : []),
         ...(this.kind === 'roof_window' ? [ent('entity_blind', 'cover'), ent('entity_rain')] : []),
-        ...(this.kind === 'window' ? [ent('entity_rain')] : []),
+        ...(this.kind === 'window' ? [ent('entity_tilt', ['sensor', 'binary_sensor']),
+          ...(this._c.entity_tilt ? [{ name: 'tilt_threshold', selector: { number: { min: 0, max: 90, step: .5, mode: 'box', unit_of_measurement: '°' } } }] : []), ent('entity_rain')] : []),
         ...(this.kind === 'roller_shutter' ? [ent('entity_window', 'binary_sensor'),
-          ...(this._c.entity_window ? [{ name: 'window_model', selector: { select: { mode: 'dropdown', options: ['window', 'double_window', 'service_door', 'sliding_door'].map((value) => ({ value, label: tr[`wm_${value}`] })) } } }] : [])] : []),
+          ...(this._c.entity_window ? [{ name: 'window_model', selector: { select: { mode: 'dropdown', options: ['window', 'double_window', 'service_door', 'sliding_door'].map((value) => ({ value, label: tr[`wm_${value}`] })) } } }] : []),
+          bool('same_height', false)] : []),
         { type: 'grid', name: '', schema: [
           { name: 'color', selector: { text: {} } },
           { name: 'travel_time', selector: { number: { min: 0, max: 120, step: 1, mode: 'box', unit_of_measurement: 's' } } },

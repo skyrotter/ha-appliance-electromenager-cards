@@ -1,7 +1,5 @@
 # Flat TV and range hood
 
-Samsung televisions have [model-specific drawings, mounting options and calm reported-state scenes](samsung-tv.md). The generic TV defaults below do not override those model-specific options.
-
 <p align="center"><img src="../tv-range-hood.gif" width="560" alt="TV and range hood cards"></p>
 
 **TV** (`custom:appliance-tv-card`): a flat screen, wall-mounted by default (`style: wall`, no stand, nothing around it; for every LG television too). `style: stand` puts it on a central stand, `style: feet` on two angled feet (also in the visual editor).
@@ -118,3 +116,8 @@ light: light.hood_light         # optional
 **LG**: `model` draws the LG televisions: see [LG televisions and soundbars](lg-tv.md). `model` draws the LG wall hood (range hood card), with every state of LG ThinQ: see [LG kitchen range](lg-kitchen.md).
 
 [← All cards](../../README.md#the-cards)
+
+
+## Exact television hardware profiles
+
+The existing television card supports verified manufacturer fronts and their documented finishes/mount options. Choose the physical model in the Model selector, then map the correct actual media player. See [Samsung](samsung-tv.md), [Sony BRAVIA](sony-tv.md), [TCL / Roku TV](tcl-tv.md), [Panasonic VIERA](panasonic-viera.md), [Philips Google TV](philips-google-tv.md) and [Hisense VIDAA](hisense-tv.md). All original LG and generic TV/projector options remain available. These model profiles do not add a separate TV-box or projector card.

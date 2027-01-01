@@ -1,6 +1,5 @@
 /* style de télé : murale (défaut, rien autour), sur pied central, sur deux pieds */
-const TV_STYLE_ALIASES = { wall: "wall", mural: "wall", stand: "stand", pied: "stand", base: "stand", feet: "feet", pieds: "feet", legs: "feet" };
-const tvStyle = (c) => TV_STYLE_ALIASES[String(c?.style || "wall").toLowerCase()] || "wall";
+const tvStyle = (c) => ({ wall: "wall", mural: "wall", stand: "stand", pied: "stand", base: "stand", feet: "feet", pieds: "feet", legs: "feet" }[String(c?.style || "wall").toLowerCase()] || "wall");
 const TV_STAND = {
   wall: "",
   // pied central trapézoïdal
@@ -61,8 +60,73 @@ const tvAmbi = (c) => {
   return `<g class="tv-ambi">${AMBI_COLORS.map((_, n) => img(n, `tv-am tv-am${n}`)).join("")}</g>`;
 };
 
+/* Exact Philips /12 Google TV cabinet references. OEM leaflets in docs/cards/philips-google-tv.md. */
+const PHILIPS_TV = {
+ philips_42oled809:["Philips 42OLED809/12 (2024)",932,541,606,400,"metal_bezel","octagon",3,0,0,["stand","wall"]],
+ philips_48oled809:["Philips 48OLED809/12 (2024)",1070,618,684,450,"metal_bezel","octagon",3,0,0,["stand","wall"]],
+ philips_55oled809:["Philips 55OLED809/12 (2024)",1225,701,773,500,"metal_bezel","octagon",3,0,0,["stand","wall"]],
+ philips_65oled809:["Philips 65OLED809/12 (2024)",1444,831,900,550,"metal_bezel","octagon",3,0,0,["stand","wall"]],
+ philips_77oled809:["Philips 77OLED809/12 (2024)",1723,991,1011,805,"metal_bezel","stick_chrome",3,1057,0,["feet","feet_soundbar","wall"]],
+ philips_42oled810:["Philips 42OLED810/12 (2025)",932,541,606,400,"metal_bezel","pill",3,0,0,["stand","wall"]],
+ philips_48oled810:["Philips 48OLED810/12 (2025)",1068,618,684,450,"metal_bezel","pill",3,0,0,["stand","wall"]],
+ philips_55oled810:["Philips 55OLED810/12 (2025)",1226,708,773,500,"metal_bezel","pill",3,0,0,["stand","wall"]],
+ philips_65oled810:["Philips 65OLED810/12 (2025)",1444,831,896,550,"metal_bezel","pill",3,0,0,["stand","wall"]],
+ philips_77oled810:["Philips 77OLED810/12 (2025)",1723,991,1059,801,"metal_bezel","stick_chrome",3,0,0,["feet","wall"]],
+ philips_55oled909:["Philips 55OLED909/12 (2024)",1225,740,761,631,"metal_bezel","stick_black_grille",4,0,0,["feet","wall"]],
+ philips_65oled909:["Philips 65OLED909/12 (2024)",1444,863,885,801,"metal_bezel","stick_black_grille",4,0,0,["feet","wall"]],
+ philips_77oled909:["Philips 77OLED909/12 (2024)",1712,1017,1040,805,"metal_bezel","stick_black_grille",4,0,0,["feet","wall"]],
+ philips_55oled910:["Philips 55OLED910/12 (2025)",1225,740,762,625,"metal_bezel","diamond_grey_grille",4,0,0,["feet","wall"]],
+ philips_65oled910:["Philips 65OLED910/12 (2025)",1444,863,888,795,"metal_bezel","diamond_grey_grille",4,0,0,["feet","wall"]],
+ philips_77oled910:["Philips 77OLED910/12 (2025)",1712,1017,1042,798,"metal_bezel","diamond_grey_grille",4,0,0,["feet","wall"]],
+ philips_65oled950:["Philips 65OLED950/12 (2025)",1444,831,843,795,"metal_bezel","diamond_black",4,0,0,["feet","wall"]],
+ philips_77oled950:["Philips 77OLED950/12 (2025)",1712,991,1011,798,"metal_bezel","diamond_black",4,0,0,["feet","wall"]],
+ philips_65oled959:["Philips 65OLED959/12 (2024)",1444,863,1336,720,"metal_bezel","floor_grille",3,0,0,["stand","wall"]],
+ philips_43pus8808:["Philips 43PUS8808/12 (2023)",963,570,628,400,"anthracite_grey","central_grey",3,0,0,["stand","wall"]],
+ philips_50pus8808:["Philips 50PUS8808/12 (2023)",1116,655,715,500,"anthracite_grey","central_grey",3,0,0,["stand","wall"]],
+ philips_55pus8808:["Philips 55PUS8808/12 (2023)",1231,720,783,500,"anthracite_grey","central_grey",3,0,0,["stand","wall"]],
+ philips_65pus8808:["Philips 65PUS8808/12 (2023)",1451,844,905,550,"anthracite_grey","central_grey",3,0,0,["stand","wall"]],
+ philips_75pus8808:["Philips 75PUS8808/12 (2023)",1671,970,1032,1450,"anthracite_grey","feet_grey",3,0,808,["feet","feet_narrow","wall"]],
+ philips_85pus8808:["Philips 85PUS8808/12 (2023)",1894,1097,1158,1450,"anthracite_grey","feet_grey",3,0,811,["feet","feet_narrow","wall"]],
+};
+const philipsTvModel=c=>Object.hasOwn(PHILIPS_TV,c?.model)?PHILIPS_TV[c.model]:null;
+const reportedTvBrand=c=>samsungTvModel(c)?"samsung":sonyTvModel(c)?"sony":tclTvModel(c)?"tcl":panasonicTvModel(c)?"panasonic":philipsTvModel(c)?"philips":"";
+const reportedTvMeasuredVolume=a=>typeof a?.volume_level==="number"&&Number.isFinite(a.volume_level)&&a.volume_level>=0&&a.volume_level<=1;
+// Android TV Remote API publishes an assumed playback state, not actual playback (HA docs).
+const philipsReportedPlayback=(hass,c,st)=>!!st && (st.attributes?.assumed_state===undefined||st.attributes?.assumed_state===false) && hass?.entities?.[c.entity]?.platform!=="androidtv_remote";
+const philipsReportedAmbilight=(hass,c)=>{
+ if(!/^light\./.test(c?.ambilight||"")||c.ambilight_mode!=="light")return null;
+ const st=hass?.states?.[c.ambilight],a=st?.attributes||{},rgb=a.rgb_color;
+ if(st?.state!=="on"||!Array.isArray(rgb)||rgb.length!==3||!rgb.every(v=>typeof v==="number"&&Number.isFinite(v)&&v>=0&&v<=255)|| (a.effect&& !["none","off"].includes(String(a.effect).toLowerCase())))return null;
+ const opacity=typeof a.brightness==="number"&&Number.isFinite(a.brightness)&&a.brightness>=0&&a.brightness<=255?a.brightness/255:0.65;
+ return {rgb,opacity};
+};
+const philipsTvView=c=>{
+ const d=philipsTvModel(c);if(!d)return "";
+ const [label,w,h,total,span,finish,body,sides,raised,narrow,mounts]=d;
+ const requested=({wall:"wall",mural:"wall",stand:"stand",pied:"stand",base:"stand",feet:"feet",pieds:"feet",legs:"feet",feet_narrow:"feet_narrow",feet_soundbar:"feet_soundbar"})[String(c.style||"").toLowerCase()]||mounts[0], mount=mounts.includes(requested)?requested:mounts[0];
+ const scale=116/w,x=2,y=body==="floor_grille"&&mount==="stand"?14:36,bh=h*scale,end=y+bh,
+ sh=mount==="wall"?0:((mount==="feet_soundbar"?raised:total)-h)*scale,bottom=end+sh,sw=(mount==="feet_narrow"?narrow:span)*scale,left=60-sw/2,right=60+sw/2;
+ const grille=body.endsWith("grille"), grey=finish==="anthracite_grey", top=y+(grey?1.6:1.1), screenW=grey?112:113.5,sx=(120-screenW)/2,screenH=Math.min(screenW*9/16,bh-(top-y)-.7),center=top+screenH/2;
+ const metal=["octagon","pill","stick_chrome"].includes(body)?"#9ba1a5":body==="diamond_grey_grille"||body==="floor_grille"?"#767d83":"#30383f", edge=grey?"#48535c":"#292f35";
+ let support="";
+ if(mount!=="wall"){
+  if(body==="floor_grille")support=`<g class="philips-floor-stand"><rect x="58.2" y="${end-.15}" width="3.6" height="${sh-.7}" fill="#6e787e" stroke="#9ba3a9" stroke-width=".25"/><rect x="${left}" y="${bottom-1.25}" width="${sw}" height="1.25" rx=".35" fill="#4e585f" stroke="#8b969c" stroke-width=".35"/></g>`;
+  else if(["octagon","pill","central_grey"].includes(body)){
+   const plate=body==="octagon"?`M${left} ${bottom-1.35}l2 -1.1h${sw-4}l2 1.1-2 1.35h${-sw+4}z`:body==="pill"?`M${left+2} ${bottom}q-2 0 -2 -1.1t2 -1.1h${sw-4}q2 0 2 1.1t-2 1.1z`:`M${left} ${bottom-1.5}l2-1h${sw-4}l2 1v1.5H${left}z`;
+   support=`<g class="philips-center-stand" fill="${metal}" stroke="#6b757d" stroke-width=".35"><rect x="${body==="pill"?55:57}" y="${end-.2}" width="${body==="pill"?10:6}" height="${Math.max(.6,sh-1.1)}" rx=".25"/><path d="${plate}"/></g>`;
+  }else{
+   const diamond=body.startsWith("diamond"),stick=body.startsWith("stick"),fp=diamond?`M-1 ${end-.15}h2.5l3 ${sh}H1.5L0 ${end+sh*.65}l-1 ${sh*.35}h-2z`:stick?`M-.7 ${end-.2}h2l2.1 ${sh}H1l-.8-${sh*.6}-1 ${sh*.6}h-1.6z`:`M-.7 ${end-.2}h3l4 ${sh}H1l-2-1.2-2 1.2h-2z`;
+   support=`<g class="philips-feet" fill="${metal}" stroke="#676e75" stroke-width=".3"><path d="${fp}" transform="translate(${left+2} 0)"/><path d="${fp}" transform="translate(${right-2} 0) scale(-1 1)"/></g>`;
+  }
+ }
+ const halo=typeof c.ambilight==="string"&&c.ambilight_mode==="light"?`<g class="philips-ambi-light" fill="none" stroke="var(--philips-ambi-rgb,transparent)" stroke-width="3.5" stroke-linecap="round"><path d="M${x+1} ${end-1}V${y+1}H${118-1}V${end-1}${sides===4?'H'+(x+1):''}"/></g>`:"";
+ return `<defs><clipPath id="ID-philips-pane"><rect x="${sx}" y="${top}" width="${screenW}" height="${screenH}" rx=".25"/></clipPath><linearGradient id="ID-philips-case" x2="0" y2="1"><stop stop-color="${grey?"#79818a":"#3e474e"}"/><stop offset=".6" stop-color="${grey?"#414950":"#20272d"}"/><stop offset="1" stop-color="${grey?"#56606a":"#343d43"}"/></linearGradient><linearGradient id="ID-philips-off" x2="1" y2="1"><stop stop-color="#1c252e"/><stop offset="1" stop-color="#0b1016"/></linearGradient><linearGradient id="ID-philips-on" x2="1" y2="1"><stop stop-color="#213c51"/><stop offset="1" stop-color="#182033"/></linearGradient></defs>
+ <g class="philips-tv m-${c.model} f-${finish} mount-${mount} view-front" data-oem-size="${w}x${h}" data-ambi-sides="${sides}"><title>${label}</title>${halo}${support}<rect x="${x}" y="${y}" width="116" height="${bh}" rx=".35" fill="url(#ID-philips-case)" stroke="${edge}" stroke-width=".45"/>
+ ${grille?`<rect x="${x+.7}" y="${top+screenH+.35}" width="114.6" height="${Math.max(.55,end-top-screenH-.65)}" rx=".22" fill="#30383e"/><path d="M${x+2} ${end-.7}h112" stroke="#667078" stroke-opacity=".6" stroke-width=".3" stroke-dasharray=".35 .65"/>`:''}
+ <rect class="philips-tv-pane" x="${sx}" y="${top}" width="${screenW}" height="${screenH}" rx=".25" fill="url(#ID-philips-off)"/><g class="tv-content" clip-path="url(#ID-philips-pane)"><rect x="${sx}" y="${top}" width="${screenW}" height="${screenH}" fill="url(#ID-philips-on)"/>
+ <g transform="translate(0 ${center-69.5})"><g class="philips-tv-play"><path class="philips-tv-track" d="M24 73h11v-4h11v8h11v-4h11v-4h11v4h17" fill="none" stroke="#9bcdea" stroke-width="1.25" stroke-linejoin="round" stroke-dasharray="17 12"/><path d="m55 59 13 8-13 8z" fill="#e7f3fb"/></g><g class="philips-tv-pause" fill="#e7f3fb"><rect x="54" y="62" width="4" height="14" rx=".6"/><rect x="62" y="62" width="4" height="14" rx=".6"/></g><g class="philips-tv-buffer"><circle cx="60" cy="69.5" r="8" fill="none" stroke="#587d9c" stroke-width="1.6"/><path d="M60 61.5a8 8 0 0 1 8 8" fill="none" stroke="#e7f3fb" stroke-width="1.8" stroke-linecap="round"/></g><path class="philips-tv-mute" d="M97 48h3l4-3v9l-4-3h-3zm9-1 4 5m0-5-4 5" fill="none" stroke="#eac9a8" stroke-width="1"/></g></g></g>`;
+};
 
-/* UK/IE reference chassis; exact SKUs and accessory limits in docs/cards/samsung-tv.md. */
 const SAMSUNG_FRAME_FINISHES = ["black","brown","teak","white","sand_gold"];
 const SAMSUNG_TV = {
  samsung_frame_ls03n: ["Samsung The Frame 55 LS03N (2018 US)", "frame_legacy", ["black","white","beige_wood","warm_walnut","legacy_red"], ["wall"]],
@@ -235,7 +299,197 @@ const samsungTvView = c => {
  </g>`;
 };
 
-SVG.tv = (c) => samsungTvView(c) || `
+
+const TCL_TV = {
+ tcl_c655_55: ["TCL 55C655 (2024 AU)", "c655", "black", ["feet","wall"]],
+ tcl_c755_55: ["TCL 55C755 (2024 AU)", "c755", "black", ["stand","wall"]],
+ tcl_roku_rc650k_55: ["TCL Roku TV 55RC650K (UK)", "rc650k", "brushed_metal", ["feet","wall"]],
+ tcl_roku_rp630k_55: ["TCL Roku TV 55RP630K (UK)", "rp630k", "brushed_metal", ["feet","wall"]],
+ tcl_c7k_98: ["TCL 98C7K (2025 AU)", "c7k98", "black", ["feet","wall"]],
+ tcl_c8k_98: ["TCL 98C8K (2025 AU)", "c8k98", "black", ["feet","wall"]],
+ tcl_c7l_75: ["TCL 75C7L (2026 AU/UK)", "c7l75", "black", ["stand","wall"]],
+ tcl_c7l_98: ["TCL 98C7L (2026 AU/UK)", "c7l98", "black", ["feet","wall"]],
+ tcl_c8l_98: ["TCL 98C8L-UK (2026 UK)", "c8l98", "black", ["feet","wall"]],
+ tcl_c645_55: ["TCL 55C645 (2023 AU)", "c645", "black", ["feet","wall"]],
+ tcl_c745_55: ["TCL 55C745 (2023 AU)", "c745", "black", ["stand","wall"]],
+ tcl_c845_65: ["TCL 65C845 (2023 AU)", "c845", "black", ["stand","wall"]],
+ tcl_roku_s325_32: ["TCL Roku TV 32S325 (3-series US/CA)", "s325", "black", ["feet","wall"]],
+ tcl_roku_s435_55: ["TCL Roku TV 55S435 (2020 US/CA)", "s435", "black", ["feet","wall"]],
+ tcl_roku_s535_55: ["TCL Roku TV 55S535 (2020 US/CA)", "s535", "brushed_metal", ["feet","wall"]],
+ tcl_roku_q825_65: ["TCL Roku TV 65Q825 (2019 US)", "q825", "brushed_metal", ["stand","wall"]],
+
+ tcl_c6k: ["TCL 55C6K (2025)", "c6k", "black", ["feet","wall"]],
+ tcl_c7k: ["TCL 65C7K (2025)", "c7k", "black", ["stand","wall"]],
+ tcl_c8k: ["TCL 65C8K / C85K (2025)", "c8k", "black", ["stand","wall"]],
+ tcl_c8l: ["TCL 65C8L (2026)", "c8l", "black", ["stand","wall"]],
+ tcl_c855k: ["TCL 65C855K (2024 UK)", "c855", "black", ["stand","wall"]],
+ tcl_roku_6_2018: ["TCL Roku TV 55R617 / 55R613 (2018 US)", "r617", "brushed_metal", ["feet","wall"]],
+ tcl_roku_r635_65: ["TCL Roku TV 65R635 (2020 US)", "r635", "brushed_metal", ["feet","feet_narrow","wall"]],
+ tcl_roku_r655_65: ["TCL Roku TV 65R655 (2022 US)", "r655", "black", ["stand","wall"]],
+};
+const tclTvModel = c => Object.hasOwn(TCL_TV,c?.model) ? TCL_TV[c.model] : null;
+// Android TV Remote's media_player can report an assumed playback state, not actual playback.
+const TV_STYLE_ALIASES={wall:"wall",mural:"wall",stand:"stand",pied:"stand",base:"stand",feet:"feet",pieds:"feet",legs:"feet"};
+const tclTvView = c => {
+ const data=tclTvModel(c); if (!data) return "";
+ const [label,body,finish,mounts]=data, option=String(c.style || "").toLowerCase();
+ const desired=option==="feet_narrow"?option:TV_STYLE_ALIASES[option], mount=mounts.includes(desired)?desired:mounts[0];
+ const brushed=finish==="brushed_metal", nearEdge=["c8k","c8l","c8k98","c8l98","c845","s535"].includes(body);
+ const basePath={c755:"M46.3 102h27.4v4.8l.5 1.4H45.8l.5-1.4z",c7l75:"M48 102h24v6h9v2H39v-2h9z",c745:"M45 102h3v3h24v-3h3l1 5v1H44v-1z",c845:"M45 102h30v6l1 1H44l1-1z",q825:"M58 103h4v6h34v2H24v-2h34z",c7k:"M51 101h18v7l8 3v2H43v-2l8-3z",c8k:"M52 101h16l2 7 10 2v2H40v-2l10-2z",c8l:"M54 101h12v7l12 2v2H42v-2l12-2z",c855:"M55 101h10v7h13l4 3v1H38v-1l4-3h13z",r655:"M54 101h12v8h12l3 2v2H39v-2l3-2h12z"};
+ const legs=["c6k","r617","r635","c7k98","c8k98","c7l98","c8l98","c645","s325","s435","s535","c655","rc650k","rp630k"].includes(body), left=mount==="feet_narrow"?37:({c7k98:13,c8k98:8,c7l98:9,c8l98:8,c645:12,c655:20,rc650k:10,rp630k:12,s325:15,s435:14,s535:6}[body]??12), y=body==="r617"||body==="s325"?104:102.8;
+ const foot=({c655:"M-1 102h2l3.3 6.2H3l-3-4.5-3.2 4.5h-1.2z",rc650k:"M0 102h2.4l5.6 5.4H5.6l-4.4-3.1-7.2 3.1h-2.5z",rp630k:"M0 102h2.7l3.3 4.7H3l-2.3-2.4-3.9 2.4H-5.9z",c7k98:"M-2 102h5l-1 3-6 1v-1z",c8k98:"M-1 102h4l-1 3-4 1z",c7l98:"M-2 102h6v3l-9 1v-1z",c8l98:"M-2 102h3v2l-4 3v-3z",c645:"M0 102h2v2l-8 4h-2l7-5z",s325:"M0 104h3l5 8H6l-4-5-5 5h-3z",s435:"M0 103h3l5 5.5h-3l-3-3-5 3h-3z",s535:"M0 102h2v4l6 3H5l-4-3-3 4h-2z"}[body])|| (body==="c6k"?`M0 ${y}h3l5 6.5H6l-4-3-4 3h-2z`:
+  body==="r617"?`M0 ${y}h3l5 6H5l-3-3-6 3h-2z`:`M0 ${y}h3l4 7.1H5l-4-4-4 4h-3z`);
+ const support= mount==="wall"?"":legs?`<g class="tcl-tv-feet" fill="${body==="rc650k"?"#59636b":body==="rp630k"?"#292f35":brushed?"#444e57":"#292f35"}" stroke="#626c75" stroke-width=".4"><path d="${foot}" transform="translate(${left} 0)"/><path d="${foot}" transform="translate(${120-left} 0) scale(-1 1)"/></g>`:
+  `<g class="tcl-tv-stand"><path d="${basePath[body]}" fill="${["c8l","q825"].includes(body)?"#545e64":"#282f37"}" stroke="#717b84" stroke-width=".45"/><path d="${body==="c755"?"M46 107.6h28":"M46 110.7h28"}" stroke="#68747d" stroke-opacity=".7" stroke-width=".4"/></g>`;
+ // Four exact 55-inch physical dimensions scaled to the 112-unit 16:9 active panel.
+ const exact={c655:[1224,708],c755:[1224,710],rc650k:[1225,712],rp630k:[1226,715]}[body];
+ const cabinetW=exact?112*exact[0]/1217.6:(nearEdge?113.7:116), cabinetX=60-cabinetW/2;
+ const y0=exact?37.5:nearEdge?36.85:36, h=exact?112*exact[1]/1217.6:["r617","s325"].includes(body)?68.4:nearEdge?65.8:67.3;
+ const trimExact=exact? `<path d="M${cabinetX} 101.6h${cabinetW}" stroke="${body==="rc650k"?"#92969b":"#535960"}" stroke-width=".5"/><rect x="59" y="102" width="2" height=".35" rx=".1" fill="#91969a"/>${body==="rc650k"||body==="rp630k"||body==="c655"?'<path d="M54 102.7h12v.7H54z" fill="#25292f"/>':""}`:"";
+ const edge=exact?trimExact:(body==="s325"?'<path d="M2 101.5h116v3H2z" fill="#33383d"/><path d="M3 102h114" stroke="#4a5157" stroke-width=".35"/>':body==="s435"?'<path d="M2 101.5h116" stroke="#525a61" stroke-width=".55"/><rect x="57.5" y="102" width="5" height="1.5" fill="#b7bdc1"/>':["c7k98","c8k98","c7l98","c8l98","c645","c745"].includes(body)?'<rect x="55" y="102" width="10" height=".65" rx=".15" fill="#22282b"/>':"")+ (brushed?'<path d="M2 102h116m-116 .6h116m-116 .6h116" stroke="#85909a" stroke-width=".23" stroke-opacity=".57"/>' :
+  body==="c8l"?'<path d="M3.3 101.9h113.4" stroke="#737d87" stroke-width=".35"/>' : '<path d="M3 102h114" stroke="#65717d" stroke-opacity=".48" stroke-width=".35"/>');
+ return `<defs>
+  <clipPath id="ID-tcl-pane"><rect x="4" y="38" width="112" height="63" rx=".28"/></clipPath>
+  <linearGradient id="ID-tcl-case" x2="0" y2="1"><stop stop-color="${brushed?"#53616a":"#414b54"}"/><stop offset=".6" stop-color="#20262c"/><stop offset="1" stop-color="${brushed?"#4f5a63":"#333d45"}"/></linearGradient>
+  <linearGradient id="ID-tcl-off" x2="1" y2="1"><stop stop-color="#1a222b"/><stop offset="1" stop-color="#0b1016"/></linearGradient>
+  <linearGradient id="ID-tcl-on" x2="1" y2="1"><stop stop-color="#263b35"/><stop offset="1" stop-color="#141e28"/></linearGradient>
+ </defs>
+ <g class="tcl-tv m-${c.model} f-${finish} mount-${mount} view-front"><title>${label}</title>
+  ${tvAmbi(c)}${support}
+  <rect x="${cabinetX}" y="${y0}" width="${cabinetW}" height="${h}" rx=".45" fill="url(#ID-tcl-case)" stroke="#65727b" stroke-width=".45"/>
+  ${edge}
+  <rect x="4" y="38" width="112" height="63" rx=".28" fill="url(#ID-tcl-off)"/>
+  <g class="tv-content" clip-path="url(#ID-tcl-pane)">
+   <rect x="4" y="38" width="112" height="63" fill="url(#ID-tcl-on)"/>
+   <g class="tcl-tv-play"><path class="tcl-tv-track" d="M24 73h11v-4h11v8h11v-4h11v-4h11v4h17" fill="none" stroke="#9cdcb9" stroke-width="1.3" stroke-linejoin="round" stroke-dasharray="17 12"/><path d="m55 59 13 8-13 8z" fill="#e7f9ee"/></g>
+   <g class="tcl-tv-pause" fill="#e7f9ee"><rect x="54" y="62" width="4" height="14" rx=".6"/><rect x="62" y="62" width="4" height="14" rx=".6"/></g>
+   <g class="tcl-tv-buffer"><circle cx="60" cy="69.5" r="8" fill="none" stroke="#58806f" stroke-width="1.6"/><path d="M60 61.5a8 8 0 0 1 8 8" fill="none" stroke="#e7f9ee" stroke-width="1.8" stroke-linecap="round"/></g>
+   <path class="tcl-tv-mute" d="M97 48h3l4-3v9l-4-3h-3zm9-1 4 5m0-5-4 5" fill="none" stroke="#f0c8a9" stroke-width="1"/>
+  </g>
+ </g>`;
+};
+
+/* Sony UK reference cabinets. The panel is orthographic; stands are depicted in tested front positions. */
+const SONY_TV = {
+ sony_bravia_a80j: ["Sony BRAVIA XR A80J · XR-55A80J (2021)", "a80j", "titanium_black", .843, .564, true, false],
+ sony_bravia_a80j_65: ["Sony BRAVIA XR A80J · XR-65A80J (2021)", "a80j", "titanium_black", 0.7141, 0.4779, true, false],
+ sony_bravia_a80j_77: ["Sony BRAVIA XR A80J · XR-77A80J (2021)", "a80j", "titanium_black", 0.6005, 0.4019, true, false],
+ sony_bravia_a80k: ["Sony BRAVIA XR A80K · XR-55A80K (2022)", "a80k", "titanium_black", .965, .690, true, false],
+ sony_bravia_a80k_65: ["Sony BRAVIA XR A80K · XR-65A80K (2022)", "a80k", "titanium_black", 0.8177, 0.5849, true, false],
+ sony_bravia_a80k_77: ["Sony BRAVIA XR A80K · XR-77A80K (2022)", "a80k", "titanium_black", 0.8182, 0.3595, true, false],
+ sony_bravia_a80l: ["Sony BRAVIA XR A80L · XR-55A80L (2023)", "a80", "titanium_black", .949, .707, true, false],
+ sony_bravia_a80l_65: ["Sony BRAVIA XR A80L · XR-65A80L (2023)", "a80", "titanium_black", 0.8039, 0.5988, true, false],
+ sony_bravia_a80l_77: ["Sony BRAVIA XR A80L · XR-77A80L (2023)", "a80", "titanium_black", 0.8043, 0.3455, true, false],
+ sony_bravia_a80l_83: ["Sony BRAVIA XR A80L · XR-83A80L (2023 US front reference)", "a80edge", "titanium_black", 1.0162, 0.3784, true, false],
+ sony_bravia_a95l: ["Sony BRAVIA XR A95L · XR-55A95L (2023)", "a95", "black", .999, null, true, false],
+ sony_bravia_a95l_77: ["Sony BRAVIA XR A95L · XR-77A95L (2023)", "a95", "black", .999, .341, true, false],
+ sony_bravia_a95k: ["Sony BRAVIA XR A95K · XR-55A95K (2022)", "a95k", "titanium_black", null, null, false, false],
+ sony_bravia_3: ["Sony BRAVIA 3 · K-55S3 (2025 UK)", "br3", "black", .834, .345, false, false],
+ sony_bravia_3_43: ["Sony BRAVIA 3 · K-43S3 (2025 UK)", "br3", "black", 0.7417, null, false, false],
+ sony_bravia_3_50: ["Sony BRAVIA 3 · K-50S3 (2025 UK)", "br3", "black", 0.639, null, false, false],
+ sony_bravia_3_85: ["Sony BRAVIA 3 · K-85S3 (2025 UK, Slim Blade)", "br3blade", "black", 0.8059, 0.3472, false, false],
+ sony_bravia_3_ii: ["Sony BRAVIA 3 II · K-55XR35M2 (2026)", "br3m2", "black", .843, .367, false, false],
+ sony_bravia_3_ii_43: ["Sony BRAVIA 3 II · K-43XR35M2 (2026)", "br3m2", "black", 0.8445, null, false, false],
+ sony_bravia_7: ["Sony BRAVIA 7 · K-65XR70 (2024)", "br7", "dark_silver", .842, .332, true, true],
+ sony_bravia_7_ii: ["Sony BRAVIA 7 II · K-65XR75M2 (2026)", "br7m2", "black", null, null, false, false],
+ sony_bravia_7_ii_98: ["Sony BRAVIA 7 II · K-98XR75M2 (2026, T Shape)", "br7m2large", "black", 0.8491, null, false, false],
+ sony_bravia_8: ["Sony BRAVIA 8 · K-65XR80 (2024)", "br8", "dark_silver", .863, .405, true, true],
+ sony_bravia_8_ii: ["Sony BRAVIA 8 II · K-65XR8M2 (2025)", "br8m2", "black", .999, null, true, false],
+ sony_bravia_9: ["Sony BRAVIA 9 · K-65XR90 (2024)", "br9", "dark_silver", .983, .333, true, true],
+ sony_bravia_9_ii: ["Sony BRAVIA 9 II · K-75XR95M2 (2026)", "br9m2", "black", null, null, false, false],
+ sony_bravia_9_ii_115: ["Sony BRAVIA 9 II · K-115XR95M2 (2026, T Shape)", "br9m2large", "aluminum_black", 0.7349, null, false, false],
+};
+const sonyTvModel = c => Object.hasOwn(SONY_TV,c?.model) ? SONY_TV[c.model] : null;
+const sonyTvView = c => {
+ const data=sonyTvModel(c); if (!data) return "";
+ const [label, body, finish, outside, inside, tall, insideTall]=data;
+ const requested=String(c.style || "").toLowerCase(), central=outside===null;
+ const mount=TV_STYLE_ALIASES[requested]==="wall" ? "wall" : central ? "stand" : requested==="feet_narrow" && inside ? "feet_narrow" :
+  requested==="feet_soundbar" && tall ? "feet_soundbar" : requested==="feet_narrow_soundbar" && insideTall ? "feet_narrow_soundbar" : "feet";
+ const tucked=mount==="feet_narrow" || mount==="feet_narrow_soundbar", raised=mount.endsWith("soundbar");
+ const metal=finish==="dark_silver", oled=/^(a80|a80j|a80k|a80edge|a95|a95k|br8|br8m2)$/.test(body);
+ const [light,deep,edge]=metal?["#65717a","#292f35","#9da7ab"]:["titanium_black","aluminum_black"].includes(finish)?["#454c51","#1c2227","#757e86"]:["#343c44","#171d22","#57616b"];
+ const feetMetal=!/^(br3|br3m2|br3blade|a80j|a80k)$/.test(body), footPaint=feetMetal?"#505b64":"#242a31";
+ const maxFoot=Math.min(body==="a80edge"?114:109,112*(tucked?inside:outside)), origin=60-maxFoot/2, y=(body==="br3"||body==="br3blade")?104:oled?102.5:101.9;
+ const lift=raised?9:(body==="br3"||body==="br3blade")?6:body==="a95"?3:body==="br8"?3.7:4.4;
+ const end=y+lift;
+ const path=/^br[79]m2large$/.test(body) ? `M-1 ${y}h2v${lift-1}h4v1H-4v-1h3z` : body==="br3blade" ? `M0 ${y}h2v${lift-1}h3v1H-3z` : body==="a80edge" ? `M0 ${y}h2.9v${lift}h-4.1v-1.1z` : body==="br3m2" ? `M0 ${y}h2v${lift-1}h5v1H-5v-1h5z` : body==="br3" || /^a80/.test(body) ? `M0 ${y}h3l5 ${lift}H-3z` :
+  body==="a95" || body==="br8m2" ? `M0 ${y}h2.9v${lift}h-4.1v-1.1z` : `M-1 ${y}h3v${lift-.7}h5v.7H-4v-.7h3z`;
+ const feet=mount==="wall"?"":body==="a95k"?
+   '<g class="sony-tv-slab"><path d="M1.5 102.1h117v3.4H1.5z" fill="#242930" stroke="#555e68" stroke-width=".55"/><path d="M3 104.2h114" stroke="#5d6872" stroke-opacity=".65" stroke-width=".45"/></g>':
+   central ? `<g class="sony-tv-mirage"><rect x="39" y="102.2" width="42" height="8" rx=".8" fill="${body==="br9m2"?"#aebbca":"#8fadb9"}" fill-opacity=".23" stroke="#94aab7" stroke-width=".4"/><path d="M40 104h40m-39 2h38m-37 2h36" stroke="#adc2ca" stroke-width=".45" stroke-opacity=".45"/><path d="M34 109.5h52v1.4H34z" fill="${body==="br9m2"?"#87949e":"#53606a"}" stroke="#9eafb8" stroke-width=".35"/></g>`:
+   `<g class="sony-tv-feet" fill="${footPaint}" stroke="${feetMetal?"#85929c":"#4b535a"}" stroke-width=".4"><path d="${path}" transform="translate(${origin.toFixed(2)} 0)"/><path d="${path}" transform="translate(${(120-origin).toFixed(2)} 0) scale(-1 1)"/><path d="M${(origin-2).toFixed(2)} ${end.toFixed(2)}h4m${(116-2*origin).toFixed(2)} 0h4" fill="none" opacity=".48"/></g>`;
+ const lip=/^br[79]m2/.test(body) ? '<path d="M2.4 101.7h115.2" stroke="#6e8990" stroke-width=".55" stroke-dasharray=".8 .65"/><path d="M2.4 102.55h115.2" stroke="#42515c" stroke-width=".45"/>' :
+  body==="br3m2" ? '<path d="M3 101.7h114" stroke="#5b6570" stroke-width=".5"/><path d="M56 102.4h8" stroke="#7a838f" stroke-opacity=".55" stroke-width=".32"/>' :
+  (body==="br3"||body==="br3blade") ? '<path d="M3 102h114v2H3z" fill="#202831"/><path d="M50 103h20" stroke="#54616b" stroke-width=".35"/>' :
+  body==="br9" ? '<path d="M3 101.7h114m-114 .55h114m-114 .55h114" stroke="#7f8991" stroke-opacity=".74" stroke-width=".25"/>' :
+  body==="br7" ? '<path d="M2 102.7h116" stroke="#87939b" stroke-width=".55" stroke-dasharray="1.1 .6"/>' :
+  body==="br8" ? '<path d="M3.2 101.7h113.6" stroke="#a0a9b2" stroke-width=".45"/>' :
+  '<path d="M3.5 102h113" stroke="#74808a" stroke-opacity=".62" stroke-width=".3"/>';
+ return `<defs>
+  <clipPath id="ID-sony-screen"><rect x="4" y="38" width="112" height="63" rx=".25"/></clipPath>
+  <linearGradient id="ID-sony-cab" x2="0" y2="1"><stop stop-color="${light}"/><stop offset=".55" stop-color="${deep}"/><stop offset="1" stop-color="${light}"/></linearGradient>
+  <linearGradient id="ID-sony-off" x2="1" y2="1"><stop stop-color="${oled?"#141b25":"#242b35"}"/><stop offset="1" stop-color="#090d14"/></linearGradient>
+  <linearGradient id="ID-sony-on" x2="1" y2="1"><stop stop-color="#423044"/><stop offset=".55" stop-color="#252338"/><stop offset="1" stop-color="#141d30"/></linearGradient>
+ </defs>
+ <g class="sony-tv m-${c.model} f-${finish} mount-${mount} view-front"><title>${label}</title>
+  ${tvAmbi(c)}${feet}
+  <rect x="${oled?2.7:1.65}" y="${oled?36.85:35.85}" width="${oled?114.6:116.7}" height="${(body==="br3"||body==="br3blade")?68.35:66.25}" rx="${body==="a95"?".2":".65"}" fill="url(#ID-sony-cab)" stroke="${edge}" stroke-width=".5"/>
+  ${lip}
+  <rect x="4" y="38" width="112" height="63" rx=".25" fill="url(#ID-sony-off)"/>
+  <g class="tv-content" clip-path="url(#ID-sony-screen)">
+   <rect x="4" y="38" width="112" height="63" fill="url(#ID-sony-on)"/>
+   <g class="sony-tv-play"><path d="M37 84h46" stroke="#73718e" stroke-width="1.4" stroke-linecap="round"/><path class="sony-tv-track" d="M37 84h46" stroke="#f1bada" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="13 33"/><path d="m55 60 13 8-13 8z" fill="#f8ecff"/></g>
+   <g class="sony-tv-pause" fill="#f8ecff"><rect x="54" y="62" width="4" height="14" rx=".7"/><rect x="62" y="62" width="4" height="14" rx=".7"/></g>
+   <g class="sony-tv-buffer"><circle cx="60" cy="69.5" r="8" stroke="#746d95" stroke-width="1.5" fill="none"/><path d="M60 61.5a8 8 0 0 1 8 8" stroke="#f8ecff" stroke-width="2" stroke-linecap="round" fill="none"/></g>
+   <path class="sony-tv-mute" d="M97 48h3l4-3v9l-4-3h-3zm9-1 4 5m0-5-4 5" fill="none" stroke="#f0c8a9" stroke-width="1"/>
+  </g>
+ </g>`;
+};
+
+
+const PANASONIC_TV = {
+ panasonic_tx48jz980e:["Panasonic VIERA TX-48JZ980E (2021)",1069,622,"black","jz",["feet","feet_narrow","wall"],690,660,1002,536],
+ panasonic_tx55fz802b:["Panasonic VIERA TX-55FZ802B (2018)",1228,713,"black","pedestal",["stand","wall"],774,0,509,0],
+ panasonic_tx65gz1000e:["Panasonic VIERA TX-65GZ1000E (2019)",1449,837,"black","pedestal",["stand","wall"],907,0,600,0],
+ panasonic_tx65hz1500b:["Panasonic VIERA TX-65HZ1500B (2020 UK)",1449,874,"black","swivel",["stand","wall"],896,0,388,0],
+ panasonic_tx40dx700b:["Panasonic VIERA TX-40DX700B (2016)",895,514,"silver","triangular",["feet","wall"],559,0,750,0],
+ panasonic_tx50dx700b:["Panasonic VIERA TX-50DX700B (2016)",1115,647,"silver","triangular",["feet","feet_narrow","wall"],692,707,950,580],
+ panasonic_tx58dx700b:["Panasonic VIERA TX-58DX700B (2016)",1290,753,"silver","triangular",["feet","feet_narrow","wall"],805,820,1100,660],
+ panasonic_tx55cx680b:["Panasonic VIERA TX-55CX680B (2015)",1242,719,"black","loop",["stand","wall"],761,0,650,0],
+ panasonic_txp50gt60e:["Panasonic VIERA TX-P50GT60E Plasma (2013)",1170,697,"black","plasma",["stand","wall"],750,0,575,0],
+ panasonic_tx65exw784:["Panasonic VIERA TX-65EXW784 (2017)",1457,841,"silver","cross",["stand","wall"],921,0,850,0],
+ panasonic_tx58dx800e:["Panasonic VIERA TX-58DX800E (2016)",1290,753,"silver","easel",["stand","wall"],828,0,1369,0],
+ panasonic_tx58ax802b:["Panasonic VIERA TX-58AX802B (2014)",1306,779,"black","rail",["stand","wall"],803,0,1306,0],
+};
+const panasonicTvModel=c=>Object.hasOwn(PANASONIC_TV,c?.model)?PANASONIC_TV[c.model]:null;
+const panasonicTvView=c=>{
+ const d=panasonicTvModel(c);if(!d)return "";
+ const [label,w,h,finish,body,mounts,wh,nh,ww,nw]=d, requested=({wall:"wall",mural:"wall",stand:"stand",pied:"stand",base:"stand",feet:"feet",pieds:"feet",legs:"feet",feet_narrow:"feet_narrow"})[String(c.style||"").toLowerCase()]||mounts[0],mount=mounts.includes(requested)?requested:mounts[0],narrow=mount==="feet_narrow",silver=finish==="silver";
+ // Normalize the physical width; unusually wide easel support is included in total assembly width.
+ const bw=mount==="stand"&&body==="easel"?109.2:116, scale=bw/w, x=(120-bw)/2, y=36, bh=h*scale, end=y+bh, sh=mount==="wall"?0:((narrow?nh:wh)-h)*scale, bottom=end+sh, sw=(narrow?nw:ww)*scale, left=60-sw/2, right=60+sw/2;
+ const top=y+(body==="plasma"?2.5:1.4), screenW=bw-(body==="plasma"?5:3), screenH=Math.min(screenW*9/16,bh-(top-y)-.75), sx=(120-screenW)/2;
+ const metal=silver||["plasma","loop","cross","easel"].includes(body)?"#a7aeb2":"#282e33", baseStroke=silver?"#666e76":"#555e66";
+ let support="";
+ if(mount!=="wall"){
+  if(body==="jz"||body==="triangular"){
+   const fp=body==="triangular"?`M0 ${end-.3}h2l5 ${sh}H-7l5-1.3z M.5 ${end+1}l-3 ${Math.max(1,sh-2)}h5z`:`M0 ${end-.2}h2.5l3 ${sh}H1.4l-2-1z`;
+   support=`<g class="panasonic-feet" fill="${metal}" fill-rule="evenodd" stroke="${baseStroke}" stroke-width=".35"><path d="${fp}" transform="translate(${left+2} 0)"/><path d="${fp}" transform="translate(${right-2} 0) scale(-1 1)"/></g>`;
+  } else if(body==="easel") support=`<g class="panasonic-easel" fill="${metal}" stroke="${baseStroke}" stroke-width=".35"><path d="M${x+.3} ${y+22}L2 ${bottom}H118L${120-x-.3} ${y+22}" fill="none" stroke="${metal}" stroke-width="1.6"/><rect x="13" y="${end+1}" width="94" height="${Math.max(1,sh-1.25)}" rx=".5"/></g>`;
+  else if(body==="rail")support=`<rect x="${x}" y="${end}" width="${bw}" height="${Math.max(.9,sh)}" rx=".4" fill="#797e81" stroke="#484e52" stroke-width=".35"/>`;
+  else if(body==="loop")support=`<path d="M${left+5} ${end}l-5 ${sh-.9}v.9h${sw}v-.9l-5 ${-(sh-.9)}h-2l3.5 ${sh-1.4}h${-sw+7}l3.5 ${-(sh-1.4)}z" fill="${metal}" stroke="${baseStroke}" stroke-width=".35"/>`;
+  else if(body==="cross")support=`<path d="M57 ${end}h6v${sh*.35}l${sw/2-3} ${sh*.47}v${sh*.18}L60 ${end+sh*.65} ${left} ${bottom}v${-sh*.18}l${sw/2-3} ${-sh*.47}z" fill="${metal}" stroke="${baseStroke}" stroke-width=".4"/>`;
+  else support=`<g class="panasonic-pedestal"><rect x="56" y="${end-.2}" width="8" height="${Math.max(.6,sh-.75)}" rx=".4" fill="${metal}"/><rect x="${left}" y="${bottom-1.4}" width="${sw}" height="1.4" rx="${body==="swivel"?.7:.2}" fill="${metal}" stroke="${baseStroke}" stroke-width=".35"/></g>`;
+ }
+ return `<defs><clipPath id="ID-panasonic-pane"><rect x="${sx}" y="${top}" width="${screenW}" height="${screenH}" rx=".3"/></clipPath><linearGradient id="ID-panasonic-case" x2="0" y2="1"><stop stop-color="${silver?"#a0a8b0":"#3d464d"}"/><stop offset=".6" stop-color="${silver?"#78828a":"#20242a"}"/><stop offset="1" stop-color="${silver?"#b2b9bd":"#343c43"}"/></linearGradient><linearGradient id="ID-panasonic-off" x2="1" y2="1"><stop stop-color="#17212a"/><stop offset="1" stop-color="#080b10"/></linearGradient><linearGradient id="ID-panasonic-on" x2="1" y2="1"><stop stop-color="#293e4b"/><stop offset="1" stop-color="#16202a"/></linearGradient></defs>
+ <g class="panasonic-tv m-${c.model} f-${finish} mount-${mount} view-front" data-oem-size="${w}x${h}"><title>${label}</title>${tvAmbi(c)}${support}<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx=".45" fill="url(#ID-panasonic-case)" stroke="${silver?"#bec4ca":"#68727a"}" stroke-width=".4"/>
+ ${body==="swivel"?`<rect x="${x+.8}" y="${top+screenH+.45}" width="${bw-1.6}" height="${Math.max(.7,end-top-screenH-.8)}" fill="#242829"/><path d="M${x+2} ${end-.65}h${bw-4}" stroke="#4f5759" stroke-width=".3" stroke-dasharray=".4 .6"/>`:body==="plasma"?`<path d="M${x} ${end-.5}h${bw}" stroke="#c8cdd1" stroke-width=".65"/>`:''}
+ <rect x="${sx}" y="${top}" width="${screenW}" height="${screenH}" rx=".3" fill="url(#ID-panasonic-off)"/><g class="tv-content" clip-path="url(#ID-panasonic-pane)"><rect x="${sx}" y="${top}" width="${screenW}" height="${screenH}" fill="url(#ID-panasonic-on)"/>
+ <g class="panasonic-tv-play"><path class="panasonic-tv-track" d="M24 73h11v-4h11v8h11v-4h11v-4h11v4h17" fill="none" stroke="#afcfe8" stroke-width="1.3" stroke-linejoin="round" stroke-dasharray="17 12"/><path d="m55 59 13 8-13 8z" fill="#e5f3fb"/></g><g class="panasonic-tv-pause" fill="#e5f3fb"><rect x="54" y="62" width="4" height="14" rx=".6"/><rect x="62" y="62" width="4" height="14" rx=".6"/></g><g class="panasonic-tv-buffer"><circle cx="60" cy="69.5" r="8" fill="none" stroke="#587d9c" stroke-width="1.6"/><path d="M60 61.5a8 8 0 0 1 8 8" fill="none" stroke="#e5f3fb" stroke-width="1.8" stroke-linecap="round"/></g><path class="panasonic-tv-mute" d="M97 48h3l4-3v9l-4-3h-3zm9-1 4 5m0-5-4 5" fill="none" stroke="#eac9a8" stroke-width="1"/></g></g>`;
+};
+
+
+SVG.tv = (c) => samsungTvView(c) || sonyTvView(c) || tclTvView(c) || panasonicTvView(c) || philipsTvView(c) || `
 <defs>${DEFS}<clipPath id="ID-scr"><rect x="4" y="38" width="112" height="63" rx="1"/></clipPath>
 <linearGradient id="ID-off" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b2027"/><stop offset=".6" stop-color="#0a0c0f"/><stop offset="1" stop-color="#14181d"/></linearGradient>
 <linearGradient id="ID-hero" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f5a73"/><stop offset=".55" stop-color="#3b2a7a"/><stop offset="1" stop-color="#0f1420"/></linearGradient>
