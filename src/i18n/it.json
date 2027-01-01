@@ -4017,7 +4017,12 @@
     "f_show_fault": "Mostra il riquadro zone in guasto",
     "f_show_zones": "Mostra i chip delle zone",
     "siren_on": "Sirena in funzione",
-    "siren_off": "Sirena spenta"
+    "siren_off": "Sirena spenta",
+    "battery": "Batteria",
+    "low": "Scarica",
+    "ok": "OK",
+    "charging": "In carica",
+    "not_charging": "Spento"
   },
   "door_sensor": {
     "name": "Sensore porta",

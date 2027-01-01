@@ -3682,7 +3682,12 @@
     "f_show_fault": "Zobrazit dlaždici zón s poruchou",
     "f_show_zones": "Zobrazit štítky zón",
     "siren_on": "Siréna houká",
-    "siren_off": "Siréna vypnuta"
+    "siren_off": "Siréna vypnuta",
+    "battery": "Baterie",
+    "low": "Slabá",
+    "ok": "OK",
+    "charging": "Nabíjí se",
+    "not_charging": "Vypnuto"
   },
   "door_sensor": {
     "name": "Dveřní senzor",

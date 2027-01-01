@@ -4045,7 +4045,12 @@
     "f_show_fault": "Tegel zones met storing tonen",
     "f_show_zones": "Zonechips tonen",
     "siren_on": "Sirene klinkt",
-    "siren_off": "Sirene uit"
+    "siren_off": "Sirene uit",
+    "battery": "Batterij",
+    "low": "Laag",
+    "ok": "OK",
+    "charging": "Opladen",
+    "not_charging": "Uit"
   },
   "door_sensor": {
     "name": "Deursensor",

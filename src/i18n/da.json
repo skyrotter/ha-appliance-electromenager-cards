@@ -3991,7 +3991,12 @@
     "f_show_fault": "Vis feltet med zoner med fejl",
     "f_show_zones": "Vis zonechips",
     "siren_on": "Sirenen lyder",
-    "siren_off": "Sirene slukket"
+    "siren_off": "Sirene slukket",
+    "battery": "Batteri",
+    "low": "Lavt",
+    "ok": "OK",
+    "charging": "Oplader",
+    "not_charging": "Slukket"
   },
   "door_sensor": {
     "name": "Dørsensor",

@@ -3770,7 +3770,12 @@
     "f_show_fault": "Pokaż kafelek stref z usterką",
     "f_show_zones": "Pokaż plakietki stref",
     "siren_on": "Syrena wyje",
-    "siren_off": "Syrena wyłączona"
+    "siren_off": "Syrena wyłączona",
+    "battery": "Bateria",
+    "low": "Słaba",
+    "ok": "OK",
+    "charging": "Ładowanie",
+    "not_charging": "Wył."
   },
   "door_sensor": {
     "name": "Czujnik drzwi",

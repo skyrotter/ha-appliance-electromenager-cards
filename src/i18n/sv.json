@@ -2831,7 +2831,12 @@
     "f_show_fault": "Visa brickan för zoner med fel",
     "f_show_zones": "Visa zonchips",
     "siren_on": "Sirenen ljuder",
-    "siren_off": "Siren av"
+    "siren_off": "Siren av",
+    "battery": "Batteri",
+    "low": "Låg",
+    "ok": "OK",
+    "charging": "Laddar",
+    "not_charging": "Av"
   },
   "door_sensor": {
     "name": "Dörrsensor",

@@ -3963,7 +3963,12 @@
     "f_show_fault": "Vis ruten for soner med feil",
     "f_show_zones": "Vis sonebrikkene",
     "siren_on": "Sirenen lyder",
-    "siren_off": "Sirene av"
+    "siren_off": "Sirene av",
+    "battery": "Batteri",
+    "low": "Lav",
+    "ok": "OK",
+    "charging": "Lader",
+    "not_charging": "Av"
   },
   "door_sensor": {
     "name": "Dørsensor",

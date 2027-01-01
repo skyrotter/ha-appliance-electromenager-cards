@@ -2831,7 +2831,12 @@
     "f_show_fault": "Afficher la tuile zones en défaut",
     "f_show_zones": "Afficher les pastilles de zones",
     "siren_on": "Sirène en marche",
-    "siren_off": "Sirène arrêtée"
+    "siren_off": "Sirène arrêtée",
+    "battery": "Batterie",
+    "low": "Faible",
+    "ok": "OK",
+    "charging": "En charge",
+    "not_charging": "Éteint"
   },
   "door_sensor": {
     "name": "Détecteur d'ouverture",

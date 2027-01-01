@@ -295,6 +295,17 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
 .rk-tie{fill:none;stroke:var(--ds-ok);stroke-width:2.6;stroke-linecap:round;opacity:0;transition:opacity .4s}.closed .rk-tie{opacity:.9}.rk-gap{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .4s}.rk-gap rect{fill:var(--ds-warn);fill-opacity:.78;stroke:none}.left_open .rk-gap rect{fill:var(--ds-alert);fill-opacity:.85}.open .rk-gap{opacity:.95}.left_open .rk-gap{opacity:1;animation:rkblink .9s infinite}
 .left_open .rk-w{stroke:var(--ds-alert);opacity:.6;animation:rkwave 1.5s ease-out infinite}`;
 
+  const EUFY_ENTRY = 'eufy_entry_t8900';
+  const EUFY_ENTRY_E20='eufy_entry_e20_t90e0';
+  const efEntry=m=>m===EUFY_ENTRY||m===EUFY_ENTRY_E20;
+  // Native front: main 73×28 mm shape and shorter contact magnet; the
+  // separation is schematic binary opening feedback, not measured distance.
+  const EF_ENTRY = `<svg class="ef-entry" viewBox="0 0 240 200" role="img" aria-label="eufy Entry Sensor T8900"><defs><linearGradient id="ef-entry-white"><stop stop-color="#d7dde0"/><stop offset=".2" stop-color="#f8faf9"/><stop offset=".68" stop-color="#f0f2f1"/><stop offset="1" stop-color="#bcc5c9"/></linearGradient></defs><rect x="72" y="23" width="61" height="158" rx="8" fill="url(#ef-entry-white)" stroke="#a3adb2"/><path d="M78 26V176" stroke="#fff" stroke-width="1.4"/><text x="102" y="65" text-anchor="middle" font-size="14" fill="#9da5a8">eufy</text><text x="102" y="75" text-anchor="middle" font-size="5.5" fill="#9da5a8">SECURITY</text><circle cx="102" cy="137" r="6" fill="#d0d7d7" stroke="#9aa9ae" stroke-width="1.4"/><g class="ef-mag"><rect x="139" y="105" width="31" height="76" rx="5" fill="url(#ef-entry-white)" stroke="#a3adb2"/><path d="M143 109V177" stroke="#fff" stroke-width="1"/></g><path class="ef-closed" d="M133 143h6" stroke-width="2.5" stroke-linecap="round"/><g class="ef-open" fill="none" stroke-width="2.5" stroke-linecap="round"><path d="M136 143h10m5 0h10m5 0h10"/><circle class="ef-wave" cx="156" cy="143" r="9" style="transform-origin:156px 143px"/></g><g class="ef-low" transform="translate(199 170)"><rect x="-10" y="-6" width="18" height="12" rx="2" fill="none" stroke="#e95353" stroke-width="2"/><path d="M9-2h3v4H9M-7-3h3v6h-3z" fill="#e95353"/></g><g class="ef-unknown" transform="translate(200 28)"><circle r="10" fill="#353d43" stroke="#eeb64e" stroke-width="2"/><text text-anchor="middle" y="4" font-size="13" fill="#eeb64e">?</text></g><g class="ef-offline" transform="translate(200 28)"><circle r="10" fill="#353d43" stroke="#ec6664" stroke-width="2"/><path d="M-4-4l8 8m0-8-8 8" stroke="#ec6664" stroke-width="2"/></g></svg>`;
+  // E20 has an equal-height magnet, upper circular bypass button and small
+  // physical LED. All marks are read-only dashboard indicators; bypass is decorative.
+  const EF_E20=`<svg class="ef-entry ef-entry-e20" viewBox="0 0 240 200" role="img" aria-label="eufy Entry Sensor E20 T90E0"><defs><linearGradient id="ef-entry-white"><stop stop-color="#d7dde0"/><stop offset=".2" stop-color="#f8faf9"/><stop offset=".68" stop-color="#f0f2f1"/><stop offset="1" stop-color="#bcc5c9"/></linearGradient></defs><rect class="ef-e20-main" x="58" y="23" width="61" height="158" rx="11" fill="url(#ef-entry-white)" stroke="#a3adb2"/><path d="M64 28V174" stroke="#fff" stroke-width="1.3"/><circle cx="88.5" cy="39" r="4.5" fill="#e5eaeb" stroke="#9aabb2" stroke-width="1.5"/><circle class="ef-e20-bypass" cx="88.5" cy="69" r="12" fill="#f0f3f2" stroke="#aab4b7" stroke-width="1"/><text x="88.5" y="160" text-anchor="middle" font-size="14" fill="#9da5a8">eufy</text><g class="ef-mag"><rect x="124" y="23" width="34" height="158" rx="9" fill="url(#ef-entry-white)" stroke="#a3adb2"/><path d="M129 29V174" stroke="#fff" stroke-width="1"/></g><path class="ef-closed" d="M119 101h5" stroke-width="2.5" stroke-linecap="round"/><g class="ef-open" fill="none" stroke-width="2.5" stroke-linecap="round"><path d="M121 101h10m5 0h10m5 0h10"/><circle class="ef-wave" cx="141" cy="101" r="9" style="transform-origin:141px 101px"/></g><g class="ef-low" transform="translate(205 170)"><rect x="-10" y="-6" width="18" height="12" rx="2" fill="none" stroke="#e95353" stroke-width="2"/><path d="M9-2h3v4H9M-7-3h3v6h-3z" fill="#e95353"/></g><g class="ef-unknown" transform="translate(205 28)"><circle r="10" fill="#353d43" stroke="#eeb64e" stroke-width="2"/><text text-anchor="middle" y="4" font-size="13" fill="#eeb64e">?</text></g><g class="ef-offline" transform="translate(205 28)"><circle r="10" fill="#353d43" stroke="#ec6664" stroke-width="2"/><path d="M-4-4l8 8m0-8-8 8" stroke="#ec6664" stroke-width="2"/></g><g class="ef-tamper-sign" transform="translate(205 65)" role="img"><title>Tamper</title><path d="M0-12L11 8H-11Z" fill="#353d43" stroke="currentColor" stroke-width="2"/><path class="ef-tamper-active" d="M0-5V1m0 3v1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><text class="ef-tamper-unknown" text-anchor="middle" y="5" fill="currentColor" font-size="12">?</text><path class="ef-tamper-unavailable" d="M-4-2l8 8m0-8-8 8" stroke="currentColor" stroke-width="2"/></g></svg>`;
+  const EF_E20_CSS=`.ef-tamper-sign,.ef-tamper-active,.ef-tamper-unknown,.ef-tamper-unavailable{opacity:0}.ef-tampered .ef-tamper-sign,.ef-tamper-missing .ef-tamper-sign,.ef-tamper-offline .ef-tamper-sign{opacity:1;color:#eeb64e}.ef-tampered .ef-tamper-sign{color:#ec6664}.ef-tampered .ef-tamper-active,.ef-tamper-missing .ef-tamper-unknown,.ef-tamper-offline .ef-tamper-unavailable{opacity:1}.ef-tamper-offline .ef-tamper-sign{color:#ec6664}.unknown .ef-entry-e20,.unavailable .ef-entry-e20{filter:none}.unknown .ef-e20-main,.unavailable .ef-e20-main{filter:grayscale(.7);opacity:.65}`;
+  const EF_ENTRY_CSS = `.ef-mag{transition:transform .6s ease}.open .ef-mag,.left_open .ef-mag{transform:translateX(30px)}.ef-closed,.ef-open,.ef-low,.ef-unknown,.ef-offline{opacity:0}.closed .ef-closed{opacity:.9;stroke:var(--ds-ok)}.open .ef-open,.left_open .ef-open{opacity:1;stroke:var(--ds-c)}.open .ef-wave,.left_open .ef-wave{animation:efContact .9s ease-out infinite}.lowbat .ef-low{opacity:1}.unknown .ef-unknown,.unavailable .ef-offline{opacity:1}.unknown .ef-mag,.unavailable .ef-mag{opacity:.45;transform:translateX(15px)}.unknown .ef-entry,.unavailable .ef-entry{filter:grayscale(.7)}@keyframes efContact{from{transform:scale(1);opacity:.9}to{transform:scale(1.6);opacity:0}}.noanim .ef-entry *, .noanim .ef-entry{animation:none!important;transition:none!important}@media(prefers-reduced-motion:reduce){.ef-entry *,.ef-entry{animation:none!important;transition:none!important}}`;
   const TILES = [['battery', 'mdi:battery', 'show_battery'], ['since', 'mdi:clock-outline', 'show_since']];
 
   class ApplianceDoorSensorCard extends HTMLElement {
@@ -355,13 +366,13 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
       catch (e) { return `${Math.floor(n)} ${u[0]}`; }
     }
 
-    _title() { const m = this._c.model; return this._c.name || (USP.has(m) ? USP.title(m) : this._t((MODELS[m] || MODELS.front_door).nameKey)); }
+    _title() { const m = this._c.model; return this._c.name || (m === EUFY_ENTRY ? 'eufy Entry Sensor T8900' : m===EUFY_ENTRY_E20 ? 'eufy Entry Sensor E20 T90E0' : USP.has(m) ? USP.title(m) : this._t((MODELS[m] || MODELS.front_door).nameKey)); }
 
     _build() {
-      const M = this._use(), root = this.shadowRoot || this.attachShadow({ mode: 'open' }), ring = RINGS[this._c.model];
-      root.innerHTML = `<style>${CSS}${ring ? RING_CSS : ''}</style><ha-card>
+      const M = this._use(), root = this.shadowRoot || this.attachShadow({ mode: 'open' }), ring = RINGS[this._c.model], eufy = efEntry(this._c.model), e20=this._c.model===EUFY_ENTRY_E20;
+      root.innerHTML = `<style>${CSS}${ring ? RING_CSS : ''}${eufy ? EF_ENTRY_CSS : ''}${e20?EF_E20_CSS:''}</style><ha-card>
         <div class="head"><div class="title" id="dstitle"></div><div class="badge" id="dsbadge"></div></div>
-        ${USP.has(this._c.model) ? USP.svg(this._title()) : ring ? RK.svg(this._c.name || this._t('name'), ring, this._c.finish) : `<svg viewBox="0 0 240 200" role="img" aria-label="${(this._c.name || this._t(M.nameKey)).replace(/"/g, '')}">${defs(M)}
+        ${eufy ? (e20?EF_E20:EF_ENTRY) : USP.has(this._c.model) ? USP.svg(this._title()) : ring ? RK.svg(this._c.name || this._t('name'), ring, this._c.finish) : `<svg viewBox="0 0 240 200" role="img" aria-label="${(this._c.name || this._t(M.nameKey)).replace(/"/g, '')}">${defs(M)}
           <ellipse class="halo" cx="120" cy="96" rx="116" ry="100"/>${M.floor ? '<ellipse cx="120" cy="184" rx="86" ry="6" fill="#000" fill-opacity=".28"/>' : ''}
           ${M.roof ? `<g>${roofTiles(M)}</g>` : ''}<g id="dsscene"></g><g>${frame(M, this._watched())}</g>${M.roof ? '<g id="dsfront" clip-path="url(#dsfclip)" opacity=".999"></g>' : ''}${RAIN_MODELS.includes(this._c.model) ? `<g class="rain" id="dsrain">${RAIN}</g>` : ''}</svg>`}
         <div class="chips" id="dschips"></div>
@@ -395,9 +406,10 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
 
     _render() {
       if (!this._built) this._build();
-      const c = this._c, r = this._root, card = this._card, sensors = this._sensors().map((x) => ({ ...x, st: this._st(x.id) }));
-      const openOf = (x) => this._ok(x.st) && /^(on|open|opened|true)$/.test(String(x.st.state).toLowerCase());
-      const aliveL = sensors.filter((x) => this._ok(x.st)), openL = sensors.filter(openOf);
+      const c = this._c, r = this._root, card = this._card, sensors = this._sensors().map((x) => ({ ...x, st: this._st(x.id) })),e20=c.model===EUFY_ENTRY_E20;
+      const validContact=x=>this._ok(x.st)&&(!e20||/^(on|off|open|opened|closed|true|false)$/i.test(String(x.st.state)));
+      const openOf = (x) => validContact(x) && /^(on|open|opened|true)$/.test(String(x.st.state).toLowerCase());
+      const aliveL = sensors.filter(validContact), openL = sensors.filter(openOf);
       const alive = aliveL.length > 0, isOpen = openL.length > 0;
       // ouverte dès qu'un capteur l'est : la durée est celle du capteur ouvert depuis le plus longtemps ; fermée : celle du dernier changement
       const when = (x) => Date.parse(x.st && x.st.last_changed) || 0;
@@ -406,14 +418,19 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
       this._sinceId = pick.id;
       const mins = isOpen ? (Date.now() - when(pick)) / 60000 : 0;
       const left = isOpen && Number(c.open_alert_minutes) > 0 && mins >= Number(c.open_alert_minutes);
-      const st = !alive ? (raw === 'unknown' ? 'unknown' : 'unavailable') : left ? 'left_open' : isOpen ? 'open' : 'closed';
+      const st = !alive ? (raw === 'unknown' || e20&&raw!=='unavailable' ? 'unknown' : 'unavailable') : left ? 'left_open' : isOpen ? 'open' : 'closed';
       // batterie : % (sensor) ou binary_sensor « pile faible »
-      const bS = this._st(c.entity_battery), bin = !!bS && /^binary_sensor\./.test(c.entity_battery), bat = !bin && this._ok(bS) ? parseFloat(String(bS.state).replace(',', '.')) : NaN;
-      const low = bin ? this._ok(bS) && /^(on|true|low)$/i.test(bS.state) : isFinite(bat) && bat < Number(c.battery_low);
+      const bS = this._st(c.entity_battery), bin = !!bS && /^binary_sensor\./.test(c.entity_battery), bat = !bin && this._ok(bS) && (!efEntry(c.model) || bS.attributes?.unit_of_measurement === '%') ? parseFloat(String(bS.state).replace(',', '.')) : NaN;
+      const checkedBat=e20&&(!/^\d+(?:[.,]\d+)?$/.test(String(bS?.state??'').trim())||bat<0||bat>100)?NaN:bat;
+      const binKnown=bin&&this._ok(bS)&&(!e20||/^(on|off|true|false|low|normal)$/i.test(String(bS.state)));
+      const low = bin ? binKnown && /^(on|true|low)$/i.test(bS.state) : isFinite(checkedBat) && checkedBat < Number(c.battery_low);
       // pluie : binary_sensor, capteur (> 0) ou météo ; fenêtre ouverte sous la pluie : alerte sans attendre
       const rS = RAIN_MODELS.includes(c.model) ? this._st(c.entity_rain) : null, rv = rS ? String(rS.state).toLowerCase() : '';
       const rain = !!rS && (/^(on|true|wet)$/.test(rv) || /rain|pour|hail/.test(rv) || parseFloat(rv) > 0), wet = rain && isOpen;
-      card.className = `${st}${rain ? ' raining' : ''}${wet ? ' rain_open' : ''}${low ? ' lowbat' : ''}${c.animations === false ? ' noanim' : ''}`;
+      const tamper=e20&&typeof c.entity_tamper==='string'&&c.entity_tamper.startsWith('binary_sensor.')?this._st(c.entity_tamper):null;
+      const tamperClass=e20&&c.entity_tamper?(tamper?.state==='on'?' ef-tampered':!tamper||tamper.state==='unavailable'?' ef-tamper-offline':tamper.state!=='off'?' ef-tamper-missing':''):'';
+      if(e20){const title=r.querySelector('.ef-tamper-sign title');if(title)title.textContent=window.applianceEditorLabel(RK.label('entity_tamper'),this._hass);}
+      card.className = `${st}${tamperClass}${rain ? ' raining' : ''}${wet ? ' rain_open' : ''}${low ? ' lowbat' : ''}${c.animations === false ? ' noanim' : ''}`;
       r.getElementById('dstitle').textContent = this._title();
       const badge = r.getElementById('dsbadge'); badge.textContent = this._t(st); badge.style.display = c.show_status === false ? 'none' : '';
       const al = r.getElementById('dsalert'); al.classList.toggle('on', left || wet); al.classList.toggle('off', !(Number(c.open_alert_minutes) > 0) && !rS); // hauteur réservée : la tuile ne change plus de taille à l'alerte
@@ -443,8 +460,8 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
       }
 
       const V = {
-        battery: [c.entity_battery, isFinite(bat) ? String(Math.round(bat)) : this._ok(bS) ? this._t(low ? 'low' : 'ok') : '--', isFinite(bat) ? '%' : '', low ? 'bad' : ''],
-        since: [pick.id, this._dur(s), '', ''],
+        battery: [c.entity_battery, isFinite(checkedBat) ? String(Math.round(checkedBat)) : (efEntry(c.model) ? binKnown : this._ok(bS)) ? this._t(low ? 'low' : 'ok') : '--', isFinite(checkedBat) ? '%' : '', low ? 'bad' : ''],
+        since: [efEntry(c.model) && !alive ? '' : pick.id, this._dur(s), '', ''],
       };
       r.querySelector('.tile[data-k="battery"] ha-icon').setAttribute('icon', low ? 'mdi:battery-alert' : 'mdi:battery');
       TILES.forEach(([k, , opt]) => {
@@ -490,7 +507,7 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
       this._form.schema = [
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
-        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: 'front_door', label: tr.model_front_door }, { value: 'service_door', label: tr.model_service_door }, { value: 'sliding_door', label: tr.model_sliding_door }, { value: 'window', label: tr.model_window }, { value: 'double_window', label: tr.model_double_window }, { value: 'roof_window', label: tr.model_roof_window }, ...USP.options('unifi_entry', 'unifi_entry_recessed', 'unifi_sense'), ...RK.models(RINGS)] } } },
+        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: 'front_door', label: tr.model_front_door }, { value: 'service_door', label: tr.model_service_door }, { value: 'sliding_door', label: tr.model_sliding_door }, { value: 'window', label: tr.model_window }, { value: 'double_window', label: tr.model_double_window }, { value: 'roof_window', label: tr.model_roof_window }, ...USP.options('unifi_entry', 'unifi_entry_recessed', 'unifi_sense'), ...RK.models(RINGS), {value:EUFY_ENTRY,label:'eufy Entry Sensor T8900 (white)'},{value:EUFY_ENTRY_E20,label:'eufy Entry Sensor E20 T90E0 (white)'}] } } },
         ...RK.finish(RINGS, this._c),
         { name: 'entity', required: true, selector: { entity: { domain: 'binary_sensor' } } },
         { name: 'entities', selector: { entity: { domain: 'binary_sensor', multiple: true } } },
@@ -499,7 +516,7 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
         { name: 'entity_battery', selector: { entity: { domain: ['sensor', 'binary_sensor'] } } },
         ...(USP.has(this._c.model) ? [{ name: 'indicators', selector: { entity: { multiple: true } } }] : []),
         { name: 'battery_low', default: 20, selector: { number: { min: 1, max: 100, step: 1, mode: 'box', unit_of_measurement: '%' } } },
-        ...(RINGS[this._c.model] ? RK.fields('tamper bypass chirp info') : []),
+        ...(RINGS[this._c.model] ? RK.fields('tamper bypass chirp info') : this._c.model===EUFY_ENTRY_E20?RK.fields('tamper'):[]),
         { name: 'open_alert_minutes', default: 5, selector: { number: { min: 0, max: 1440, step: 1, mode: 'box', unit_of_measurement: 'min' } } },
         ...(RAIN_MODELS.includes(this._c.model) ? [{ name: 'entity_rain', selector: { entity: { domain: ['binary_sensor', 'sensor', 'weather', 'input_boolean'] } } }] : []),
         { name: 'labels', selector: { object: {} } },

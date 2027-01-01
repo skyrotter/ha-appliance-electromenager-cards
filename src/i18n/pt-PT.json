@@ -4009,7 +4009,12 @@
     "f_show_fault": "Mostrar o bloco de zonas em falha",
     "f_show_zones": "Mostrar os ícones das zonas",
     "siren_on": "Sirene a tocar",
-    "siren_off": "Sirene desligada"
+    "siren_off": "Sirene desligada",
+    "battery": "Bateria",
+    "low": "Fraca",
+    "ok": "OK",
+    "charging": "A carregar",
+    "not_charging": "Desligado"
   },
   "htpc": {
     "f_switch": "Tomada do PC (interruptor)",

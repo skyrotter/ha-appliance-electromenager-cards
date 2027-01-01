@@ -2831,7 +2831,12 @@
     "f_show_fault": "Prikaži pločicu zona u kvaru",
     "f_show_zones": "Prikaži oznake zona",
     "siren_on": "Sirena se oglašava",
-    "siren_off": "Sirena isključena"
+    "siren_off": "Sirena isključena",
+    "battery": "Baterija",
+    "low": "Slabo",
+    "ok": "OK",
+    "charging": "Punjenje",
+    "not_charging": "Isključeno"
   },
   "door_sensor": {
     "name": "Senzor vrata",

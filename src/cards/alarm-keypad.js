@@ -211,6 +211,11 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
     return 'unknown';
   };
 
+  const EUFY_KEYPAD='eufy_keypad_t8960';
+  // T8960 is a read-only appearance. Numbers and function buttons are SVG
+  // furniture only; never bind them as alarm service actions.
+  const EF_KEYPAD = `<svg class="ef-keypad" viewBox="0 0 240 200" role="img" aria-label="eufy Keypad T8960"><defs><linearGradient id="ef-key-shell" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#d5dedf"/></linearGradient></defs><rect x="37" y="15" width="166" height="166" rx="31" fill="url(#ef-key-shell)" stroke="#a7b3b8" stroke-width="1.2"/><rect x="42" y="20" width="156" height="156" rx="27" fill="#f3f5f3" stroke="#dce1e1"/><circle cx="61" cy="37" r="7" fill="#b4bcbc" stroke="#8b999d"/><circle cx="75" cy="37" r="1.5" fill="#7f898e"/><text x="120" y="37" font-size="13" fill="#9da6aa" text-anchor="middle">eufy</text><text x="120" y="45" font-size="5.5" fill="#9da6aa" text-anchor="middle">SECURITY</text><circle cx="161" cy="37" r="5.5" fill="#d0d8d9" stroke="#8fa3a8"/><circle cx="174" cy="37" r="1.5" fill="#7f898e"/>${['1','2','3','4','5','6','7','8','9','×','0','✓'].map((k,i)=>{const x=57+(i%3)*29,y=59+Math.floor(i/3)*29;return `<rect x="${x}" y="${y}" width="23" height="23" rx="9" fill="#bcc6c8" stroke="#929fa3"/><text x="${x+11.5}" y="${y+15}" text-anchor="middle" font-size="10" fill="#263238">${k}</text>`}).join('')}<rect x="145" y="59" width="40" height="45" rx="12" fill="#bcc6c8" stroke="#8d9a9f"/><path d="M150 81h30M162 69l3-4m-3 4-4 5m4-5 4 5m-5-1 1 5m1-6 5 6M158 94l7-6 7 6m-12-1v8h10v-8" fill="none" stroke="#59676b" stroke-width="1.5" stroke-linecap="round"/><rect x="145" y="112" width="40" height="18" rx="8" fill="#bcc6c8" stroke="#8d9a9f"/><text x="165" y="124" text-anchor="middle" font-size="8" fill="#39494d">CUS</text><rect x="145" y="137" width="40" height="18" rx="8" fill="#bcc6c8" stroke="#8d9a9f"/><text x="165" y="149" text-anchor="middle" font-size="8" fill="#39494d">OFF</text><g class="ef-k-batt" transform="translate(218 32)"><rect x="-10" y="-7" width="18" height="14" rx="2" stroke-width="2" fill="none"/><path d="M9-3h3v6H9" stroke="none"/><path class="ef-k-low" d="M-7-4h3v8h-3z" stroke="none"/><path class="ef-k-charge" d="M0-6l-5 7h5l-2 6 7-8H0z" stroke="none"/></g><g class="ef-k-unknown" transform="translate(218 32)"><circle r="10" fill="#353d43" stroke="#eeb64e" stroke-width="2"/><text text-anchor="middle" y="4" font-size="13" fill="#eeb64e">?</text></g><g class="ef-k-offline" transform="translate(218 32)"><circle r="10" fill="#353d43" stroke="#ec6664" stroke-width="2"/><path d="M-4-4l8 8m0-8-8 8" stroke="#ec6664" stroke-width="2"/></g><rect class="ef-k-mode" x="37" y="15" width="166" height="166" rx="31" fill="none" stroke-width="2.5"/></svg>`;
+  const EF_KEYPAD_CSS = `.ef-keypad{max-width:calc(240px * var(--illus-scale,1))}ha-card.ef-bat-low:not(.ef-mode-known){--ak-c:var(--ak-alert)}.ef-k-batt,.ef-k-low,.ef-k-charge,.ef-k-unknown,.ef-k-offline,.ef-k-mode{opacity:0}.ef-k-charge{fill:#55bd79}.ef-bat-known .ef-k-batt{opacity:1;stroke:#78b783;fill:#78b783}.ef-bat-low .ef-k-batt{stroke:#e95353;fill:#e95353}.ef-bat-low .ef-k-low{opacity:1}.ef-charging .ef-k-batt{opacity:1;stroke:#55bd79;fill:#55bd79}.ef-charging .ef-k-charge{opacity:1;animation:efCharge 1.6s ease-in-out infinite}@keyframes efCharge{0%,100%{opacity:.45}50%{opacity:1}}.ef-mode-known .ef-k-mode{opacity:.8;stroke:var(--ak-c)}.ef-mode-known.intrusion .ef-k-mode{animation:akp .9s ease-in-out infinite}.unknown .ef-k-unknown,.unavailable .ef-k-offline{opacity:1}.noanim .ef-keypad *,.noanim .ef-keypad{animation:none!important;transition:none!important}@media(prefers-reduced-motion:reduce){.ef-keypad *,.ef-keypad{animation:none!important;transition:none!important}}`;
   const TILES = [['open', 'mdi:door-open', 'show_open'], ['fault', 'mdi:alert-circle-outline', 'show_fault']];
 
   class ApplianceAlarmKeypadCard extends HTMLElement {
@@ -222,7 +227,7 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
     }
     setConfig(c) {
       if (window.applianceSize) window.applianceSize(this, c);
-      if (!c || typeof c !== 'object' || !c.entity) throw new Error('entity is required');
+      if (!c || typeof c !== 'object' || !(c.entity || (c.model === EUFY_KEYPAD && (c.entity_battery || c.entity_charging)))) throw new Error('entity is required');
       this._c = { show_status: true, show_open: true, show_fault: true, show_zones: true, ...c };
       this._built = false;
       if (this._hass) this._render();
@@ -239,7 +244,7 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
     _on(s) { return this._ok(s) && /^(on|open|detected|true)$/i.test(String(s.state)); }
     _more(id) { if (id) this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: id }, bubbles: true, composed: true })); }
     // centrale pilotée : entity_control, sinon entity si c'est déjà une alarm_control_panel
-    _ctl() { const c = this._c; if (RINGS[c.model]) return c.entity_control || ''; return c.entity_control || (/^alarm_control_panel\./.test(c.entity) ? c.entity : ''); }
+    _ctl() { const c = this._c; if (c.model === EUFY_KEYPAD) return ''; if (RINGS[c.model]) return c.entity_control || ''; return c.entity_control || (/^alarm_control_panel\./.test(c.entity) ? c.entity : ''); }
     // mode d'armement pris en charge par la centrale (supported_features : ARM_HOME 1, ARM_AWAY 2) ; sans l'attribut, on suppose que oui
     _can(svc) {
       const bit = { alarm_arm_home: 1, alarm_arm_away: 2 }[svc]; if (!bit) return true;
@@ -269,17 +274,17 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
 
     _build() {
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
-      const ring = RINGS[this._c.model];
-      root.innerHTML = `<style>${CSS}${ring ? RING_CSS : ''}</style><ha-card>
+      const ring = RINGS[this._c.model], eufy = this._c.model === EUFY_KEYPAD;
+      root.innerHTML = `<style>${CSS}${ring ? RING_CSS : ''}${eufy ? EF_KEYPAD_CSS : ''}</style><ha-card>
         <div class="head"><div class="title" id="aktt"></div><div class="badge" id="akbadge"></div></div>
-        ${ring ? `${RK.svg(this._c.name || this._t('name'), ring, this._c.finish)}<div class="rk-txt"><span id="aktitle"></span> <span id="aksub"></span></div>` : `<svg viewBox="0 0 200 282" role="img" aria-label="${(this._c.name || this._t('name')).replace(/"/g, '')}">${SVG()}</svg>`}
+        ${eufy ? `${EF_KEYPAD}<div class="rk-txt"><span id="aktitle"></span> <span id="aksub"></span></div>` : ring ? `${RK.svg(this._c.name || this._t('name'), ring, this._c.finish)}<div class="rk-txt"><span id="aktitle"></span> <span id="aksub"></span></div>` : `<svg viewBox="0 0 200 282" role="img" aria-label="${(this._c.name || this._t('name')).replace(/"/g, '')}">${SVG()}</svg>`}
         <div class="zones" id="akzones"></div>
-        <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
+        <div class="tiles">${(eufy ? [['battery','mdi:battery','show_battery'],['charging','mdi:battery-charging','show_charging']] : TILES).map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
       </ha-card>`;
       // le fond du clavier ouvre la fiche de l'entité ; les touches (data-k) pilotent l'alarme quand une centrale est configurée
-      window.applianceBindIllus(this, root.getElementById('akbg') || root.querySelector('svg'), () => this._more(this._c.entity));
+      window.applianceBindIllus(this, root.getElementById('akbg') || root.querySelector('svg'), () => this._more(this._c.entity || this._c.entity_battery || this._c.entity_charging));
       root.querySelectorAll('.key').forEach((el) => el.addEventListener('click', (e) => { if (ring && this._ctl()) e.stopPropagation(); this._press(el.dataset.k); }));
-      root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => this._more({ open: this._c.entity_zones_open, fault: this._c.entity_zones_fault }[el.dataset.k] || this._c.entity)));
+      root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => this._more({ open: this._c.entity_zones_open, fault: this._c.entity_zones_fault, battery:this._c.entity_battery, charging:this._c.entity_charging }[el.dataset.k] || this._c.entity)));
       this._root = root; this._card = root.querySelector('ha-card'); this._built = true;
     }
 
@@ -291,8 +296,20 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
       return zones.length ? zones.filter((z) => this._on(this._st(z[key]))).length : null;
     }
 
+    _renderEufy() {
+      const c=this._c,r=this._root,mode=this._st(c.entity),b=this._st(c.entity_battery),q=this._st(c.entity_charging),bin=!!c.entity_battery&&c.entity_battery.startsWith('binary_sensor.'),pct=this._ok(b)&&!bin&&b.attributes?.unit_of_measurement==='%'&&Number.isFinite(Number(b.state))&&Number(b.state)>=0&&Number(b.state)<=100?Number(b.state):null;
+      const bKnown=bin?this._ok(b)&&/^(on|off|true|false|low|normal)$/i.test(b.state):pct!==null,low=bKnown&&(bin?/^(on|true|low)$/i.test(b.state):pct<20),qKnown=this._ok(q)&&/^(on|off|true|false)$/i.test(q.state),charging=qKnown&&this._on(q),m=norm(mode?.state||'unknown'),mKnown=!!c.entity&&!['unknown','unavailable'].includes(m),known=bKnown||qKnown||mKnown;
+      const unavailable=!known&&[mode,b,q].filter(Boolean).some(e=>e.state==='unavailable'), st=mKnown?m:known?'':unavailable?'unavailable':'unknown';
+      this._card.className=[st,mKnown?'ef-mode-known':'',bKnown?'ef-bat-known':'',low?'ef-bat-low':'',charging?'ef-charging':'',c.animations===false?'noanim':''].filter(Boolean).join(' ');
+      r.getElementById('aktt').textContent=c.name||'eufy Keypad T8960';const badge=r.getElementById('akbadge');badge.textContent=mKnown?this._l(m):charging?this._t('charging'):low?this._t('low'):bKnown?this._t('ok'):qKnown?this._t('charging')+': '+this._t('not_charging'):this._t(st);badge.style.display=c.show_status===false?'none':'';
+      r.getElementById('aktitle').textContent='';r.getElementById('aksub').textContent='';r.getElementById('akzones').replaceChildren();
+      const B=bKnown?(bin?this._t(low?'low':'ok'):`${Math.round(pct)} %`):'--';const Q=qKnown?this._t(charging?'charging':'not_charging'):'--';
+      for(const [k,id,val,lab] of [['battery',c.entity_battery,B,this._t('battery')],['charging',c.entity_charging,Q,this._t('charging')]]){const tile=r.querySelector(`.tile[data-k="${k}"]`);tile.classList.toggle('hide',!id||c['show_'+k]===false);tile.classList.toggle('bad',k==='battery'&&low);tile.querySelector('.lbl').textContent=lab;tile.querySelector('.v').textContent=val;}
+    }
+
     _render() {
       if (!this._built) this._build();
+      if (this._c.model === EUFY_KEYPAD) return this._renderEufy();
       const c = this._c, r = this._root, card = this._card, s = this._st(c.entity), zones = this._zones();
       const ring = RINGS[c.model], swt = ring && ring.siren && /^(on|off)$/i.test((s || {}).state), lab = (k) => (swt ? this._l(k === 'intrusion' ? 'siren_on' : 'siren_off') : this._l(k));
       const st = swt ? (/^on$/i.test(s.state) ? 'intrusion' : 'disarmed') : norm(s ? s.state : 'unavailable'), nOpen = this._count(c.entity_zones_open, zones, 'entity'), nFault = this._count(c.entity_zones_fault, zones, 'entity_fault');
@@ -354,10 +371,10 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
       this._form.data = this._c;
       this._form.schema = [
         { name: 'name', selector: { text: {} } },
-        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: '', label: (T[window.applianceLang(T, null, this._hass)] || T.en).name || T.en.name }, ...RK.models(RINGS)] } } },
-        { name: 'entity', required: true, selector: { entity: { domain: ['sensor', 'alarm_control_panel', 'input_select', 'select', ...((RINGS[this._c.model] || {}).siren ? ['switch'] : [])] } } },
+        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: '', label: (T[window.applianceLang(T, null, this._hass)] || T.en).name || T.en.name }, ...RK.models(RINGS),{value:EUFY_KEYPAD,label:'eufy Keypad T8960 (white, read-only)'}] } } },
+        { name: 'entity', required: this._c.model!==EUFY_KEYPAD, selector: { entity: { domain: ['sensor', 'alarm_control_panel', 'input_select', 'select', ...((RINGS[this._c.model] || {}).siren ? ['switch'] : [])] } } },
         ...(RINGS[this._c.model] ? [...RK.fields('alarm_kind siren_state panic_police panic_fire volume chirps motion signal'), { name: 'entity_battery', selector: { entity: { domain: ['sensor', 'binary_sensor'] } } }, ...RK.fields('tamper info')] : []),
-        { name: 'entity_control', selector: { entity: { domain: 'alarm_control_panel' } } },
+        ...(this._c.model===EUFY_KEYPAD?[{name:'entity_battery',selector:{entity:{domain:['sensor','binary_sensor']}}},{name:'entity_charging',selector:{entity:{domain:['binary_sensor']}}}]:[{ name: 'entity_control', selector: { entity: { domain: 'alarm_control_panel' } } }]),
         { name: 'entity_zones_open', selector: { entity: { domain: 'sensor' } } },
         { name: 'entity_zones_fault', selector: { entity: { domain: 'sensor' } } },
         { name: 'zones', selector: { object: {} } },

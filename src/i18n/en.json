@@ -2831,7 +2831,12 @@
     "f_show_fault": "Show the zones in fault tile",
     "f_show_zones": "Show the zone chips",
     "siren_on": "Siren sounding",
-    "siren_off": "Siren off"
+    "siren_off": "Siren off",
+    "battery": "Battery",
+    "low": "Low",
+    "ok": "OK",
+    "charging": "Charging",
+    "not_charging": "Off"
   },
   "door_sensor": {
     "name": "Door sensor",

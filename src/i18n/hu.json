@@ -3876,7 +3876,12 @@
     "f_show_fault": "Hibás zónák csempe megjelenítése",
     "f_show_zones": "Zónajelvények megjelenítése",
     "siren_on": "A sziréna szól",
-    "siren_off": "Sziréna ki"
+    "siren_off": "Sziréna ki",
+    "battery": "Akkumulátor",
+    "low": "Alacsony",
+    "ok": "OK",
+    "charging": "Töltés",
+    "not_charging": "Ki"
   },
   "door_sensor": {
     "name": "Ajtóérzékelő",

@@ -4623,7 +4623,12 @@
     "f_show_fault": "Kachel Zonen mit Störung anzeigen",
     "f_show_zones": "Zonen-Chips anzeigen",
     "siren_on": "Sirene ertönt",
-    "siren_off": "Sirene aus"
+    "siren_off": "Sirene aus",
+    "battery": "Batterie",
+    "low": "Schwach",
+    "ok": "OK",
+    "charging": "Lädt",
+    "not_charging": "Aus"
   },
   "door_sensor": {
     "name": "Türsensor",

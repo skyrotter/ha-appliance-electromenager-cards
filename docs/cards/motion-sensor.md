@@ -133,3 +133,7 @@ entity_info: sensor.landing_motion_info
 | `entity_chirp` | chirp tone of the base station: crossed out note (*Disabled*), or one sign for each of the ten tones. Alarm sensors only |
 
 An entity that is `unknown` shows its sign with a question mark, an `unavailable` one with a red cross, and the device turns grey when its main entity gives nothing. The signs only show for the entities you set. The device never moves or changes size with a state.
+
+## eufy T8910 Motion Sensor
+
+`model: eufy_motion_t8910` is the exact white rounded front housing. Motion illuminates the schematic detection border and waves; recent is a static indicator based on the configured recent duration. Map an actual motion binary sensor, not a door sensor or inferred camera motion. Choose a battery-low binary sensor or actual percent, not battery voltage. [Compatibility ledger](../eufy-sensor-sources.md) distinguishes current integrations that do and do not expose this model.

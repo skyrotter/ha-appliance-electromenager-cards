@@ -3793,7 +3793,12 @@
     "f_show_fault": "Afișează placa zonelor în defect",
     "f_show_zones": "Afișează etichetele zonelor",
     "siren_on": "Sirena sună",
-    "siren_off": "Sirenă oprită"
+    "siren_off": "Sirenă oprită",
+    "battery": "Baterie",
+    "low": "Scăzută",
+    "ok": "OK",
+    "charging": "Se încarcă",
+    "not_charging": "Oprit"
   },
   "door_sensor": {
     "name": "Senzor de ușă",

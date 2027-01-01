@@ -2831,7 +2831,12 @@
     "f_show_fault": "Mostrar el mosaico de zonas en fallo",
     "f_show_zones": "Mostrar las etiquetas de zonas",
     "siren_on": "Sirena sonando",
-    "siren_off": "Sirena apagada"
+    "siren_off": "Sirena apagada",
+    "battery": "Batería",
+    "low": "Baja",
+    "ok": "OK",
+    "charging": "Cargando",
+    "not_charging": "Apagado"
   },
   "door_sensor": {
     "name": "Sensor de puerta",

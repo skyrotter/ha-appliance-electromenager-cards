@@ -2831,7 +2831,12 @@
     "f_show_fault": "Arızalı bölgeler kutucuğunu göster",
     "f_show_zones": "Bölge çiplerini göster",
     "siren_on": "Siren çalıyor",
-    "siren_off": "Siren kapalı"
+    "siren_off": "Siren kapalı",
+    "battery": "Pil",
+    "low": "Düşük",
+    "ok": "Tamam",
+    "charging": "Şarj oluyor",
+    "not_charging": "Kapalı"
   },
   "door_sensor": {
     "name": "Kapı sensörü",

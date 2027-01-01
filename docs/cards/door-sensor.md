@@ -168,3 +168,11 @@ entity_chirp: select.back_door_chirp_tone     # optional
 An entity that is `unknown` shows its sign with a question mark, an `unavailable` one with a red cross, and the device turns grey when its main entity gives nothing. The signs only show for the entities you set. The device never moves or changes size with a state.
 
 The Retrofit Alarm Kit zones and the tilt sensors have the same entities: use the door, window or contact model that suits the opening.
+
+## eufy T8900 Entry Sensor
+
+`model: eufy_entry_t8900` is the exact white front housing and shorter contact magnet. The gap widens only when an actual configured opening binary sensor reports open; it is not a measured opening distance. Battery is the actual binary low-battery or percentage value only. See [source and HA compatibility ledger](../eufy-sensor-sources.md).
+
+## eufy Entry Sensor E20
+
+`model: eufy_entry_e20_t90e0` is the exact white T90E0 front: equal-height magnet, small neutral LED and larger decorative bypass button. The magnet gap is schematic only. Map an actual `entity` opening binary sensor and optionally actual `entity_tamper` binary sensor; tamper is independent of opening, with distinct unknown/unavailable warning. The physical bypass button in the drawing is decorative and sends no command, and no bypass control is added. Map actual binary low battery or genuine 0–100% battery, never voltage. [Hardware and integration closure ledger](../eufy-sensor-closure.md).

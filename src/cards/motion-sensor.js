@@ -227,6 +227,9 @@ ha-card{--p:4.8s}ha-card.motion{--p:1.15s}ha-card.recent{--p:6s}
 .rk-pane rect{fill:#7fb6d8;fill-opacity:.1;stroke:#8a929a;stroke-width:1.6;stroke-opacity:.4}.rk-pane path{fill:none;stroke:#a9cfe4;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.rk-shine{opacity:.4}.rk-crack{opacity:0;transition:opacity .15s}.motion .rk-crack{stroke:var(--ms-alert);opacity:.9}
 .rk-mail{opacity:0;transform:translateY(-6px);transition:opacity .4s,transform .4s}.motion .rk-mail{opacity:1;transform:none}`;
 
+  const EUFY_MOTION = 'eufy_motion_t8910';
+  const EF_MOTION = `<svg class="ef-motion" viewBox="0 0 240 200" role="img" aria-label="eufy Motion Sensor T8910"><defs><linearGradient id="ef-motion-white" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#f0f3f1"/><stop offset="1" stop-color="#c4cdd0"/></linearGradient></defs><rect x="46" y="24" width="148" height="148" rx="34" fill="url(#ef-motion-white)" stroke="#aebdc3" stroke-width="1.2"/><rect x="51" y="29" width="138" height="138" rx="30" fill="#f3f5f3" stroke="#d3d9d9"/><text x="120" y="72" text-anchor="middle" font-size="22" fill="#a3aaad">eufy</text><text x="120" y="85" text-anchor="middle" font-size="7" fill="#9da4a6">SECURITY</text><circle cx="120" cy="99" r="5.5" fill="#d3dbdc" stroke="#849b9e" stroke-width="1.3"/><path class="ef-window" d="M58 113H182q-1 37-14 45q-48 11-96 0q-13-8-14-45Z" fill="#d6dbdb" stroke="#a3adb0"/><path d="M61 116H179" stroke="#eff2f0"/><g class="ef-movement" fill="none" stroke-width="2"><rect x="53" y="30" width="134" height="136" rx="30"/><circle class="ef-motion-wave" cx="120" cy="138" r="23" style="transform-origin:120px 138px"/></g><g class="ef-low" transform="translate(212 170)"><rect x="-10" y="-6" width="18" height="12" rx="2" fill="none" stroke="#e95353" stroke-width="2"/><path d="M9-2h3v4H9M-7-3h3v6h-3z" fill="#e95353"/></g><g class="ef-unknown" transform="translate(212 26)"><circle r="10" fill="#353d43" stroke="#eeb64e" stroke-width="2"/><text text-anchor="middle" y="4" font-size="13" fill="#eeb64e">?</text></g><g class="ef-offline" transform="translate(212 26)"><circle r="10" fill="#353d43" stroke="#ec6664" stroke-width="2"/><path d="M-4-4l8 8m0-8-8 8" stroke="#ec6664" stroke-width="2"/></g></svg>`;
+  const EF_MOTION_CSS = `.ef-movement,.ef-low,.ef-unknown,.ef-offline{opacity:0}.motion .ef-movement{opacity:1;stroke:var(--ms-alert)}.motion .ef-motion-wave{animation:efMotion 1.2s ease-out infinite}.recent .ef-movement{opacity:.6;stroke:var(--ms-cold)}.recent .ef-motion-wave{opacity:0}.lowbat .ef-low{opacity:1}.unknown .ef-unknown,.unavailable .ef-offline{opacity:1}.unknown .ef-motion,.unavailable .ef-motion{filter:grayscale(.7)}@keyframes efMotion{from{transform:scale(1);opacity:1}to{transform:scale(1.6);opacity:0}}.noanim .ef-motion *,.noanim .ef-motion{animation:none!important;transition:none!important}@media(prefers-reduced-motion:reduce){.ef-motion *,.ef-motion{animation:none!important;transition:none!important}}`;
   const TILES = [['battery', 'mdi:battery', 'show_battery'], ['since', 'mdi:clock-outline', 'show_since'], ['lux', 'mdi:brightness-5', 'show_lux'], ['temp', 'mdi:thermometer', 'show_temp']];
 
   class ApplianceMotionSensorCard extends HTMLElement {
@@ -275,10 +278,10 @@ ha-card{--p:4.8s}ha-card.motion{--p:1.15s}ha-card.recent{--p:6s}
 
     _build() {
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' }), pos = this._c.position, M = placed(MODELS[this._c.model === 'ceiling' ? 'ceiling_' + ({ left: 'right', right: 'left' }[pos] || 'top') : this._c.model] || null, this._c.model === 'room' ? '' : pos);
-      const usp = USP.has(this._c.model), ring = RINGS[this._c.model]; this._photo = !!M || usp || !!ring;
-      root.innerHTML = `<style>${CSS}${ring ? RING_CSS + (ring.glass ? '' : '.line,.line:empty{display:block;height:16px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}') : ''}</style><ha-card>
+      const usp = USP.has(this._c.model), ring = RINGS[this._c.model], eufy = this._c.model === EUFY_MOTION; this._photo = !!M || usp || !!ring || eufy;
+      root.innerHTML = `<style>${CSS}${ring ? RING_CSS + (ring.glass ? '' : '.line,.line:empty{display:block;height:16px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}') : ''}${eufy ? EF_MOTION_CSS : ''}</style><ha-card>
         <div class="head"><div class="title" id="mstitle"></div><div class="badge" id="msbadge"></div></div>
-        ${usp ? USP.svg(this._c.name || USP.title(this._c.model)) : ring ? RK.svg(this._c.name || this._t('name'), ring, this._c.finish) : `<svg viewBox="0 0 240 200" role="img" aria-label="${(this._c.name || this._t('name')).replace(/"/g, '')}">${SCENE}${M ? bgImage(this._c.background_image) + photoScene(M) : room()}</svg>`}
+        ${eufy ? EF_MOTION : usp ? USP.svg(this._c.name || USP.title(this._c.model)) : ring ? RK.svg(this._c.name || this._t('name'), ring, this._c.finish) : `<svg viewBox="0 0 240 200" role="img" aria-label="${(this._c.name || this._t('name')).replace(/"/g, '')}">${SCENE}${M ? bgImage(this._c.background_image) + photoScene(M) : room()}</svg>`}
         <div class="line" id="msline"></div>
         <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
       </ha-card>`;
@@ -319,10 +322,10 @@ ha-card{--p:4.8s}ha-card.motion{--p:1.15s}ha-card.recent{--p:6s}
       const recent = alive && !on && Number(c.recent_motion_minutes) > 0 && mins < Number(c.recent_motion_minutes);
       const usp = USP.has(c.model), glass = usp && (/glass_?break/.test(`${c.entity} ${((this._hass.entities || {})[c.entity] || {}).translation_key || ''}`) || (c.model === 'unifi_glass_break' && !((s && s.attributes) || {}).device_class)); // the entity of the glass break sensor says « broken », not « motion »
       const st = !alive ? (raw === 'unknown' ? 'unknown' : 'unavailable') : on ? 'motion' : recent && !glass ? 'recent' : 'clear';
-      const bS = this._st(c.entity_battery), bin = !!bS && /^binary_sensor\./.test(c.entity_battery), bat = !bin ? this._num(bS) : NaN;
+      const bS = this._st(c.entity_battery), bin = !!bS && /^binary_sensor\./.test(c.entity_battery), bat = !bin && (c.model !== EUFY_MOTION || bS?.attributes?.unit_of_measurement === '%') ? this._num(bS) : NaN;
       const low = bin ? this._ok(bS) && /^(on|true|low)$/i.test(bS.state) : isFinite(bat) && bat < Number(c.battery_low);
       card.className = `${st}${low ? ' lowbat' : ''}${c.animations === false ? ' noanim' : ''}`;
-      r.getElementById('mstitle').textContent = c.name || (usp ? USP.title(c.model) : this._t('name'));
+      r.getElementById('mstitle').textContent = c.name || (c.model === EUFY_MOTION ? 'eufy Motion Sensor T8910' : usp ? USP.title(c.model) : this._t('name'));
       const ring = RINGS[c.model];
       if (ring) window.applianceMarks(r.querySelector('.marks'), this._hass, [['link', c.entity], ['battery', c.entity_battery, RK.battery(this._hass, c)], ['tamper', c.entity_tamper], ['bypass', c.entity_bypass], ['tone', c.entity_chirp], ['comm', c.entity_info]]);
       const badge = r.getElementById('msbadge'); badge.textContent = this._t(glass && alive ? (on ? 'glass_break_unifi' : 'ok') : ring && ring.glass ? { motion: 'glass_break', recent: 'glass_recent', clear: 'glass_quiet' }[st] || st : st); badge.style.display = c.show_status === false ? 'none' : '';
@@ -336,8 +339,8 @@ ha-card{--p:4.8s}ha-card.motion{--p:1.15s}ha-card.recent{--p:6s}
       const unit = (e) => (e && e.attributes && e.attributes.unit_of_measurement) || '';
       const lx = this._num(lS), tp = this._num(tS);
       const V = {
-        battery: [c.entity_battery, isFinite(bat) ? String(Math.round(bat)) : this._ok(bS) ? this._t(low ? 'low' : 'ok') : '--', isFinite(bat) ? '%' : '', low ? 'bad' : ''],
-        since: [c.entity, this._dur(s), '', ''],
+        battery: [c.entity_battery, isFinite(bat) ? String(Math.round(bat)) : (c.model === EUFY_MOTION ? bin && this._ok(bS) : this._ok(bS)) ? this._t(low ? 'low' : 'ok') : '--', isFinite(bat) ? '%' : '', low ? 'bad' : ''],
+        since: [c.model === EUFY_MOTION && !alive ? '' : c.entity, this._dur(s), '', ''],
         lux: [c.entity_illuminance, isFinite(lx) ? fmt(lx, 0) : '--', isFinite(lx) ? (unit(lS) || 'lx') : '', ''],
         temp: [c.entity_temperature, isFinite(tp) ? fmt(tp, 1) : '--', isFinite(tp) ? unit(tS) : '', ''],
       };
@@ -372,7 +375,7 @@ ha-card{--p:4.8s}ha-card.motion{--p:1.15s}ha-card.recent{--p:6s}
       this._form.schema = [
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
-        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: 'room', label: tr.model_room }, { value: 'aqara', label: tr.model_aqara }, { value: 'luminea', label: tr.model_luminea }, { value: 'wall', label: tr.model_wall }, { value: 'radar', label: tr.model_radar }, { value: 'ceiling', label: tr.model_ceiling }, ...USP.options('unifi_motion', 'unifi_glass_break', 'unifi_sense'), ...RK.models(RINGS)] } } },
+        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: 'room', label: tr.model_room }, { value: 'aqara', label: tr.model_aqara }, { value: 'luminea', label: tr.model_luminea }, { value: 'wall', label: tr.model_wall }, { value: 'radar', label: tr.model_radar }, { value: 'ceiling', label: tr.model_ceiling }, ...USP.options('unifi_motion', 'unifi_glass_break', 'unifi_sense'), ...RK.models(RINGS), {value:EUFY_MOTION,label:'eufy Motion Sensor T8910 (white)'}] } } },
         ...RK.finish(RINGS, this._c),
         ...(['ceiling', 'aqara', 'luminea', 'wall', 'radar'].includes(this._c.model) ? [{ name: 'position', default: 'top', selector: { select: { mode: 'dropdown', options: [{ value: 'top', label: 'Dessus / Top' }, { value: 'left', label: 'Gauche / Left' }, { value: 'right', label: 'Droite / Right' }] } } }] : []),
         { name: 'entity', required: true, selector: { entity: { domain: 'binary_sensor' } } },
