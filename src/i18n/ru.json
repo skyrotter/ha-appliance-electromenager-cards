@@ -3847,6 +3847,7 @@
     "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
+    "unknown": "Неизвестно",
     "name": "Координатор Zigbee",
     "online": "В сети",
     "offline": "Не в сети",

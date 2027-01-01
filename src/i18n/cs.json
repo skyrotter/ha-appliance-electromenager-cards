@@ -4611,6 +4611,7 @@
     "model_pi5": "Raspberry Pi 5"
   },
   "zigbee_coordinator": {
+    "unknown": "Neznámé",
     "name": "Koordinátor Zigbee",
     "online": "Online",
     "offline": "Offline",
