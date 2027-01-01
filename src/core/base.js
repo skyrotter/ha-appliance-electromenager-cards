@@ -267,7 +267,7 @@ class ApplianceCardBase extends HTMLElement {
     if (!this.shadowRoot) this.attachShadow({ mode: "open" });
     const id = `ac${++SEQ}`;
     this._lg = lgOf(this._kind, this._config); this._lgWaits = !!this._lg && !lgArt(); // LG drawings are in a file of their own (kinds/lg.js)
-    const viewBox = this._kind === "phone_charger" && iphModel(this._config) ? "28 8 64 124" : "0 0 120 140";
+    const viewBox = this._kind === "phone_charger" && iphModel(this._config) && !iphModel(this._config).tablet ? "28 8 64 124" : "0 0 120 140";
     const svg = (this._lgWaits ? lgWait(this._kind, this._lg[0], this._config) : SVG[this._kind](this._config)).replace(/ID-/g, `${id}-`);
     const useAdopted = Boolean(STYLE_SHEET && "adoptedStyleSheets" in this.shadowRoot);
     if (useAdopted) {

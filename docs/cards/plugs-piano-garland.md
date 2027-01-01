@@ -53,4 +53,6 @@ power: sensor.string_lights_power
 ```
 
 
+Exact iPad fronts and finish choices: [iPad model guide](ipad-models.md).
+
 [← All cards](../../README.md#the-cards)

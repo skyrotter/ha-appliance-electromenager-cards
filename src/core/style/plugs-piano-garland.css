@@ -62,6 +62,10 @@
   .k-phone_charger:has(.iph-native) .illus { width: min(calc(76px * var(--illus-scale,1)),calc(100% - 8px)); }
   .k-phone_charger:has(.iph-native) .stats { grid-template-columns: minmax(0,1fr); }
 }
+.k-phone_charger:has(.ipad-native) .illus { width: min(calc(186px * var(--illus-scale,1)),calc(100% - 8px)); aspect-ratio: 120 / 140; }
+@container (max-width: 280px) {
+  .k-phone_charger:has(.ipad-native) .illus { width: min(calc(130px * var(--illus-scale,1)),calc(100% - 8px)); }
+}
 .iph-meter { transition: width .4s ease, fill .3s ease; }
 .iph-charge { opacity: 0; }
 .k-phone_charger.st-charging .iph-charge { opacity: 1; animation: ac-pulse 1.2s ease-in-out infinite; }

@@ -70,8 +70,8 @@ ApplianceCardBase.prototype._compute = function () {
   };
   // Exact phone models use reported Companion app battery entities, never watts as proxy.
   if (kind === "phone_charger" && iphModel(c)) {
-    m.status = iphState(main, c.entity);
-    m.batt = iphBattery(S(c.battery_level));
+    m.status = iphModel(c).tablet && c.entity && !/^sensor\./.test(c.entity) ? "unknown" : iphState(main, c.entity);
+    m.batt = iphModel(c).tablet && !/^sensor\./.test(String(c.battery_level || "")) ? null : iphBattery(S(c.battery_level));
     m.watts = m.wGrid = m.wSolar = null;
     m.energy = m.energyS = m.cost = null;
     return m;
