@@ -401,7 +401,7 @@ ApplianceCardBase.prototype._render = function (m) {
   if (kind === "av_receiver" && m.vol != null && ["playing", "paused"].includes(m.status)) statusTxt += ` · Vol ${Math.round(m.vol * 100)} %`;
   if (kind === "av_receiver" && m.source && ["playing", "paused", "muted"].includes(m.status)) statusTxt += ` · ${m.source}`;
   if (m.hisense && m.hisense.raw) { statusTxt=stateText(hass,m.main); if(c.show_media!==false && m.hisense.app) statusTxt += ` · ${m.hisense.app}`; }
-  if (kind === "tv" && !m.hisense && c.show_media !== false && m.status === "screen_on" && m.main && domainOf(c.entity) === "media_player") {
+  if (kind === "tv" && !m.hisense && c.show_media !== false && m.status === "screen_on" && m.main && domainOf(c.entity) === "media_player" && (m.reportedTvBrand!=="epson"||epsonPhysicalPower(hass,c,m.main))) {
     const a = m.main.attributes || {}, what = m.tv ? m.tv.src : m.reportedTvScene ? [a.app_name,m.reportedTvPlayback?a.media_title:null,a.source].find(v=>typeof v==="string"&&v.trim()) : a.app_name || a.media_title || a.source;
     if (what) statusTxt += ` · ${what}`;
   }
@@ -424,7 +424,7 @@ ApplianceCardBase.prototype._render = function (m) {
   if (kind === "smart_speaker" && !sub && c.show_media !== false && UNIFI_SPK[spkModel(c)]) sub = "\u00a0"; // UniFi: the line of the title keeps its place, the drawing does not move
   // téléviseur avec boutons de commande : volume en % sous l'état (sourdine en rouge)
   let subMute = false;
-  if (kind === "tv" && !m.hisense && !sub && m.status === "screen_on" && (c.show_controls ?? tvProjector(c)) && m.main && domainOf(c.entity) === "media_player") {
+  if (kind === "tv" && !m.hisense && !sub && m.status === "screen_on" && (c.show_controls ?? tvProjector(c)) && m.main && domainOf(c.entity) === "media_player" && (m.reportedTvBrand!=="epson"||epsonPhysicalPower(hass,c,m.main))) {
     const a = m.main.attributes || {}, v = Number(a.volume_level);
     if (m.reportedTvScene ? reportedTvMeasuredVolume(a) : a.volume_level != null && Number.isFinite(v)) { subMute = m.reportedTvScene ? a.is_volume_muted === true : !!a.is_volume_muted; sub = subMute ? tr(hass, "mute") : `${tr(hass, "volume")} ${Math.round(v * 100)} %`; }
   }
@@ -754,7 +754,7 @@ ApplianceCardBase.prototype._render = function (m) {
     const actualOff = m.reportedTvScene ? ["off","standby"].includes(String(m.main?.state).toLowerCase()) : off;
     const muted = m.reportedTvScene ? a.is_volume_muted === true : !!a.is_volume_muted;
     const vol = has(1024) || (has(4) && (!m.reportedTvScene || reportedTvMeasuredVolume(a)));
-    const btns = !(c.show_controls ?? tvProjector(c)) ? [] : [
+    const btns = !(c.show_controls ?? tvProjector(c)) || (m.reportedTvBrand==="epson"&&!epsonPhysicalPower(hass,c,m.main)) ? [] : [
       (m.reportedTvScene ? has(actualOff ? 128 : 256) : has(128) || has(256)) ? ["power", "mdi:power", "toggle", !actualOff] : null,
       (!m.reportedTvScene || m.reportedTvBrand==="samsung") && has(32) ? ["ch_up", "mdi:chevron-up", "channel_up", null] : null,
       (!m.reportedTvScene || m.reportedTvBrand==="samsung") && has(16) ? ["ch_down", "mdi:chevron-down", "channel_down", null] : null,
@@ -981,7 +981,7 @@ ApplianceCardBase.prototype._render = function (m) {
   } else if (kind === "tv") {
     // télé / vidéoprojecteur : source, volume (media_player), heures de lampe, mode d'image, température
     const pj = tvProjector(c), on = m.status === "screen_on";
-    const a = m.main && domainOf(c.entity) === "media_player" ? m.main.attributes || {} : {}, has = on && (m.reportedTvScene ? reportedTvMeasuredVolume(a) : a.volume_level != null && Number.isFinite(Number(a.volume_level)));
+    const a = m.main && domainOf(c.entity) === "media_player" && (m.reportedTvBrand!=="epson"||epsonPhysicalPower(hass,c,m.main)) ? m.main.attributes || {} : {}, has = on && (m.reportedTvScene ? reportedTvMeasuredVolume(a) : a.volume_level != null && Number.isFinite(Number(a.volume_level)));
     // LG television: a chosen tile stays while the set is off, so that the card keeps its height
     if (m.tv && !(on && a.source) && c.show_source) tile("mdi:video-input-hdmi", "—", lb("source"), c.entity);
     if (on && (m.reportedTvScene ? typeof a.source==="string"&&a.source.trim() : a.source) && (c.show_source ?? pj)) tile("mdi:video-input-hdmi", String(a.source), lb("source"), c.entity);

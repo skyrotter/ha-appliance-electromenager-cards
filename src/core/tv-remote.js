@@ -41,7 +41,7 @@ ApplianceCardBase.prototype._tvWay = function () {
   const c = this._config, reg = (this._hass && this._hass.entities) || {}, me = reg[c.entity] || {}, p = me.platform;
   if (reportedTvBrand(c)) {
     const id=c.entity_remote, brand=reportedTvBrand(c), family=tclTvModel(c)?.[1]||"", rp=(reg[id]||{}).platform;
-    const accepted=brand==="panasonic"?["panasonic_viera"]:brand==="philips"?["androidtv_remote","philips_js"]:brand==="sony"?["braviatv","androidtv_remote","androidtv"]:brand==="samsung"?["samsungtv","samsungtv_smart"]:(family.startsWith("r")||family.startsWith("s")||family==="q825")?["roku"]:["androidtv_remote","androidtv"];
+    const accepted=brand==="epson"?[]:brand==="panasonic"?["panasonic_viera"]:brand==="philips"?["androidtv_remote","philips_js"]:brand==="sony"?["braviatv","androidtv_remote","androidtv"]:brand==="samsung"?["samsungtv","samsungtv_smart"]:(family.startsWith("r")||family.startsWith("s")||family==="q825")?["roku"]:["androidtv_remote","androidtv"];
     if (!/^remote\./.test(id||"") || !accepted.includes(rp) || this._hass?.states[id]?.state!=="on") return null;
     return {how:"remote",id,map:TV_KEYS[rp]};
   }
@@ -68,6 +68,7 @@ ApplianceCardBase.prototype._tvKey = function (k) {
 ApplianceCardBase.prototype._tvShortcut = async function (s) {
   if(hisenseTvModel(this._config))return;
   const hass = this._hass, c = this._config, id = c.entity;
+  if(epsonProjectorModel(c)&&!epsonPhysicalPower(hass,c,hass?.states[id]))return;
   if (s.tap_action) { window.applianceRunAction(this, s.tap_action); return; }
   if (reportedTvBrand(c)) {
     const st=hass.states[id], a=st?.attributes||{};
@@ -91,6 +92,7 @@ const tvShortcuts = (c) => (Array.isArray(c.shortcuts) ? c.shortcuts.filter((s) 
 // raccourcis ronds puis pavé, sous les boutons de commande
 ApplianceCardBase.prototype._tvPadHtml = function (off, unavailable) {
   const c = this._config, hass = this._hass, sc = tvShortcuts(c), nav = c.show_navigation === true && (this._tvWay() || (!reportedTvBrand(c) && c.keys));
+  if(epsonProjectorModel(c)&&!epsonPhysicalPower(hass,c,hass?.states[c.entity]))return "";
   const row = sc.length ? `<div class="tv-sc">${sc.map((s, i) => {
     const name = s.name || s.source || s.channel || s.app || "", v = s.image || s.icon || tvLogo(c, s.name, s.source), inf = this._srcInfo(s.name || s.source || ""), known = v || inf.icon !== "mdi:apps";
     const col = c.shortcut_colors === false ? "" : s.color || tvColor(s.name || s.source);

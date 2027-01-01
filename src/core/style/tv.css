@@ -193,3 +193,9 @@
 }
 @keyframes panasonic-tv-flow { to { stroke-dashoffset: -58; } }
 @keyframes panasonic-tv-turn { to { transform: rotate(1turn); } }
+
+/* Exact Epson projector optical indication, not a measured lamp status. */
+.epson-projector .epson-optical-light { opacity: 0; transition: opacity .25s ease; }
+.k-tv.epson-tv-active.st-screen_on:not(.epson-scene-dark) .epson-optical-light { opacity: 1; }
+.k-tv.no-anim .epson-optical-light { transition: none; }
+@media (prefers-reduced-motion: reduce) { .epson-projector .epson-optical-light { transition: none !important; } }

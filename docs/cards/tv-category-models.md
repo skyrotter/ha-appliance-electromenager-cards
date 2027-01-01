@@ -10,8 +10,9 @@ All television profiles use the existing `appliance-tv-card`. Select the actual 
 | Panasonic | 12 | [Panasonic VIERA](panasonic-viera.md) |
 | Philips | 25 | [Philips Google TV](philips-google-tv.md) |
 | Hisense | 45 | [Hisense UK VIDAA TV](hisense-tv.md) |
+| Epson (same existing TV card, projector fronts) | 18 model keys / 25 model-finish combinations | [Epson exact projector models](epson-projectors.md) |
 
-Total: 171 new selectable front models plus 23 compatible Samsung historical model aliases documented in its guide. The aliases intentionally reuse an OEM-backed matching front without duplicating picker options. All prior brand model definitions and genuine finish/mount options are retained. Each guide distinguishes exact references, supported integrations, any held variants and native/manual entity mapping. Original GIF and visual references are retained.
+Total: 189 new selectable front models plus 23 compatible Samsung historical model aliases documented in its guide. The aliases intentionally reuse an OEM-backed matching front without duplicating picker options. All prior brand model definitions and genuine finish/mount options are retained. Each guide distinguishes exact references, supported integrations, any held variants and native/manual entity mapping. Original GIF and visual references are retained.
 
 ![Actual television card state demo](../tv-category-native-states.gif)
 
@@ -25,4 +26,10 @@ Total: 171 new selectable front models plus 23 compatible Samsung historical mod
 
 ## Category release scope
 
-This fork-only category candidate combines the TV portion of existing #1173 (Samsung), #1177 (Sony/TCL AV), #1186 (Panasonic), #1192 (Philips), plus the separate staged regional TCL/Roku television and Hisense work. Do not merge duplicate implementations from those branches. If an overlapping PR merges first, reconcile the exact merged content and rerun the integrated regression before submitting the category PR. The mixed #1177 Epson projector and Roku standalone streaming-player work is intentionally not in this television category; those remain distinct existing category work and must not be lost. No changes to original open PRs or other staged branches.
+This fork-only category candidate combines the TV portion of existing #1173 (Samsung), #1177 (Sony/TCL AV), #1186 (Panasonic), #1192 (Philips), plus the separate staged regional TCL/Roku television and Hisense work. Do not merge duplicate implementations from those branches. If an overlapping PR merges first, reconcile the exact merged content and rerun the integrated regression before submitting the category PR. The Epson projector portion of mixed #1177 uses the existing TV card and is included in this successor. Its 18 model keys and 25 model-finish choices retain original exact art. The Roku standalone streaming-player work belongs to the separate existing TV-box card and is intentionally excluded here. No changes to original open PRs or other staged branches.
+
+
+### Native Epson projector behavior
+The physical model is distinct from the reported projector power: no inferred playback or channel navigation, separate explicit blanking, and only actual advertised power/source/volume/mute controls on the mapped projector. A known casting-player or explicitly assumed state cannot itself establish native projector power; independent real measured power can drive a read-only symbolic glow. No fake measured lamp intensity, duration or warm-up. The optical cue has a short normal-state opacity transition, with a corrected reduced-motion specificity override that removes it entirely when motion is disabled. The corrected TV stage is the exact prerequisite; its halted door-open animation fix remains unchanged.
+
+![Combined TV and projector category state demo](../tv-projector-category-states.gif)

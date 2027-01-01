@@ -8,8 +8,78 @@ const PJ_IMG = {
 };
 // vrai si la carte TV est configurée en vidéoprojecteur (model: projector / projector_compact)
 const tvProjector = (c) => /^projector|^compact/.test(String((c && c.model) || "").toLowerCase().replace(/[^a-z_]/g, ""));
+/* Exact Epson chassis, from the front. Finishes refer to codes sharing the same body. */
+const EPSON_PROJECTORS = {
+ projector_epson_ls800: ["Epson EH-LS800B / EH-LS800W", "ls800", ["black","white"]],
+ projector_epson_ls650: ["Epson EH-LS650B / EH-LS650W", "ls650", ["black","white"]],
+ projector_epson_qs100: ["Epson EH-QS100B / EH-QS100W", "qs100", ["black","white"]],
+ projector_epson_ls11000w: ["Epson EH-LS11000W", "cinema_laser", ["white"]],
+ projector_epson_ls12000b: ["Epson EH-LS12000B", "cinema_laser", ["black"]],
+ projector_epson_qb1000: ["Epson EH-QB1000B / EH-QB1000W", "cinema_laser", ["black","white"]],
+ projector_epson_tw7000: ["Epson EH-TW7000", "home_lamp", ["white"]],
+ projector_epson_tw7100: ["Epson EH-TW7100", "home_lamp", ["white"]],
+ projector_epson_ls9000: ["Epson EH-LS9000B / EH-LS9000W", "cinema_laser", ["black","white"]],
+ projector_epson_ls7000: ["Epson EH-LS7000", "compact_cinema", ["white"]],
+ projector_epson_ql3000: ["Epson EH-QL3000B / EH-QL3000W", "pro_laser", ["black","white"]],
+ projector_epson_ql7000: ["Epson EH-QL7000B / EH-QL7000W", "pro_laser", ["black","white"]],
+ projector_epson_tw5350: ["Epson EH-TW5350", "compact_lamp", ["white"]],
+ projector_epson_tw3200: ["Epson EH-TW3200", "legacy_lamp", ["white"]],
+ projector_epson_powerlite_w39: ["Epson PowerLite W39", "office_lamp", ["white"]],
+ projector_epson_tw7400: ["Epson EH-TW7400", "cinema_lamp", ["white"]],
+ projector_epson_tw9400: ["Epson EH-TW9400", "cinema_lamp", ["black"]],
+ projector_epson_tw9400w: ["Epson EH-TW9400W", "cinema_lamp", ["white"]],
+};
+const epsonProjectorModel = c => Object.hasOwn(EPSON_PROJECTORS,c?.model) ? EPSON_PROJECTORS[c.model] : null;
+const epsonPhysicalPower=(hass,c,st)=>!!st && st.attributes?.assumed_state!==true && hass?.entities?.[c.entity]?.platform!=="cast";
+const epsonMeasuredPower=(s,id)=>{
+ if(!s || !/^sensor\.[a-z0-9_]+$/.test(id||"") || !/^[+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(String(s.state).trim()))return null;
+ const unit=s.attributes?.unit_of_measurement,mul={mW:.001,W:1,kW:1000,MW:1e6};
+ if(!Object.hasOwn(mul,unit)||s.attributes?.device_class&&s.attributes.device_class!=="power")return null;
+ const n=Number(s.state)*mul[unit];return Number.isFinite(n)&&n>=0?n:null;
+};
+const epsonProjectorView = c => {
+ const item=epsonProjectorModel(c); if(!item) return "";
+ const [label,body,finishes]=item,finish=finishes.includes(c.finish)?c.finish:finishes[0],white=finish==="white",compact=body==="ls650",ust=/^(ls800|ls650|qs100)$/.test(body),home=/^(home_lamp|legacy_lamp|compact_lamp|office_lamp)$/.test(body),professional=body==="pro_laser",
+  x=compact?12:5,w=120-2*x,
+  ratios={ls800:156/695,ls650:153/467,qs100:156/695,cinema_laser:193/520,cinema_lamp:193/520,home_lamp:157/410,legacy_lamp:136/450,compact_lamp:114/297,office_lamp:92/302,compact_cinema:160/440,pro_laser:192/568},
+  h=+(w*ratios[body]).toFixed(2),y=103-h,
+  edge=white?"#b4b9bc":"#6a757d", shadow=white?"#cad0d1":"#2d353e", light=white?"#f8f8f4":"#55616b", base=white?"#e3e6e4":"#252b32",
+  lx=home?(body==="legacy_lamp"?83:body==="office_lamp"?76:82):60,ly=ust?y+1:y+h*.51,lr=Math.min(h*.35,professional?13:15),
+  grille=(vx,vy,vw,vh)=>`<rect x="${vx}" y="${vy}" width="${vw}" height="${vh}" rx="2.6" fill="url(#ID-epson-grille)"/>`;
+ const shell=ust?
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${compact?5:3.7}" fill="url(#ID-epson-case)" stroke="${edge}" stroke-width=".56"/>
+  <path d="M${x+13} ${y}h${w-26}" stroke="${edge}" stroke-opacity=".67" stroke-width=".34"/>
+  ${grille(x+(compact?4:6),y+(compact?6:5),w-(compact?8:12),h-(compact?10:8))}
+  ${body==="qs100"?`<path d="M${x+8} ${y+19}h${w-16}" stroke="${light}" stroke-opacity=".6" stroke-width=".43"/>`:""}
+  <path d="M53 ${y-.1}q7-1.4 14 0l-2.2 2.2h-9.6z" fill="#202933" stroke="#667986" stroke-width=".45"/>` :
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${home?6:4.2}" fill="url(#ID-epson-case)" stroke="${edge}" stroke-width=".65"/>
+   ${body==="compact_cinema"?`<rect x="${x+3}" y="${y+h*.15}" width="${w-6}" height="${h*.8}" rx="2.5" fill="#262c32"/>`:""}
+   ${professional?`<path d="M${x+6} ${y+3}h${w-12}" stroke="${edge}" stroke-width="1.5"/>`:""}
+   <path d="M${x+9} ${y+2.5}h${w-18}" stroke="${light}" stroke-width=".55" stroke-opacity=".8"/>
+   ${home?grille(x+7,y+6,Math.min(49,lx-x-lr-10),h-12):grille(x+7,y+6,Math.min(28,60-x-lr-10),h-12)+grille(80,y+6,28,h-12)}
+   <circle class="epson-optical-ring" cx="${lx}" cy="${ly}" r="${lr}" fill="#181f28" stroke="${edge}" stroke-width=".7"/>
+   <circle cx="${lx}" cy="${ly}" r="${lr*.77}" fill="url(#ID-epson-lens)" stroke="#6a7c8d" stroke-opacity=".5" stroke-width=".6"/>
+   <circle cx="${lx}" cy="${ly}" r="${lr*.5}" fill="none" stroke="#768a96" stroke-opacity=".46" stroke-width=".48"/>
+   <path d="M${lx-5} ${ly-3.2}q4-3.5 8-.2" fill="none" stroke="#91a9b1" stroke-opacity=".5" stroke-width=".8"/>`;
+ return `<defs>
+  <linearGradient id="ID-epson-case" x2="0" y2="1"><stop stop-color="${light}"/><stop offset=".6" stop-color="${base}"/><stop offset="1" stop-color="${shadow}"/></linearGradient>
+  <radialGradient id="ID-epson-lens" cx=".43" cy=".45" r=".64"><stop stop-color="#2b4760"/><stop offset=".55" stop-color="#182933"/><stop offset="1" stop-color="#080d12"/></radialGradient>
+  <radialGradient id="ID-epson-glow"><stop stop-color="#c9f5ff" stop-opacity=".73"/><stop offset=".46" stop-color="#79cdff" stop-opacity=".43"/><stop offset="1" stop-color="#72b8ff" stop-opacity="0"/></radialGradient>
+  <linearGradient id="ID-epson-ust-light" x2="0" y2="1"><stop stop-color="#a5e0ff" stop-opacity="0"/><stop offset="1" stop-color="#a5e0ff" stop-opacity=".55"/></linearGradient>
+  <pattern id="ID-epson-grille" width="${ust?1.6:2.1}" height="${ust?1.55:1.2}" patternUnits="userSpaceOnUse"><rect width="2.1" height="1.55" fill="${white?"#c6cccd":"#20262d"}"/><path d="${ust?"M.8 .2v.55":"M0 .4h2.1"}" stroke="${white?"#868f93":"#65707b"}" stroke-opacity=".58" stroke-width=".34"/></pattern>
+ </defs>
+ <g class="epson-projector m-${c.model} f-${finish} view-front ${ust?"epson-ust":"epson-forward"}">
+  <title>${label}</title>
+  ${ust?`<path class="epson-optical-light" d="M54 ${ly}L42 ${ly-41}h36L66 ${ly}z" fill="url(#ID-epson-ust-light)"/>`:""}
+  <path d="M${x+8} ${y+h-1}h7v3h-7zm${w-23} 0h7v3h-7z" fill="#404951" stroke="#626b74" stroke-width=".35"/>
+  ${shell}
+  <circle class="epson-optical-light" cx="${lx}" cy="${ly}" r="${ust?5.3:lr}" fill="url(#ID-epson-glow)"/>
+ </g>`;
+};
+
 const PJ_TV = SVG.tv;
 SVG.tv = (c) => {
+  const epson = epsonProjectorView(c); if (epson) return epson;
   const k = String((c && c.model) || "").toLowerCase().replace(/[^a-z_]/g, "");
   const g = PJ_IMG[k === "projector_compact" || k === "compact" ? "projector_compact" : k === "projector" ? "projector" : ""];
   if (!g) return PJ_TV(c);

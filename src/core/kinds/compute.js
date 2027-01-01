@@ -530,10 +530,23 @@ ApplianceCardBase.prototype._compute = function () {
         if (sw?.state === "off") m.status = "off";
       } else if (c.entity && !main && sw?.state !== "off") m.status = "unavailable";
       const display = S(c.screen_switch);
-      m.reportedTvPlayback=dom === "media_player" && philipsReportedPlayback(hass,c,main);
+      if(tvBrand==="epson") {
+        const actual=epsonMeasuredPower(S(c.power),c.power);
+        m.watts=m.wGrid=actual;m.wSolar=null;m.pwS=null;
+        if(actual===null)m.pw=null;
+      }
+      // Epson projector power is distinct from a connected casting player's activity.
+      // Explicit real measured power remains a read-only fallback if the user mapped it.
+      if(tvBrand==="epson" && (dom!=="media_player" || !epsonPhysicalPower(hass,c,main))) {
+        const measured=epsonMeasuredPower(S(c.power),c.power) ?? (dom==="sensor"?epsonMeasuredPower(main,c.entity):null);
+        // Explicitly mapped true measured W or device power state, not plug/app state or a malformed reading.
+        const powerState=dom==="sensor"&&["on","off","standby"].includes(ms)&&main?.attributes?.device_class==="enum"?ms:null;
+        m.status=sw?.state==="off"?"off":measured!==null?measured>threshold?"screen_on":measured>=(c.standby_threshold??0.2)?"standby":"off":powerState==="on"?"screen_on":powerState||"unavailable";
+      }
+      m.reportedTvPlayback=tvBrand!=="epson" && dom === "media_player" && philipsReportedPlayback(hass,c,main);
       m.reportedTvScene = m.status !== "screen_on" ? m.status : display?.state === "off" ? "dark" :
         m.reportedTvPlayback && ["playing","paused","buffering","idle"].includes(ms) ? ms : "on";
-      m.reportedTvMuted = dom === "media_player" && m.status === "screen_on" && main?.attributes?.is_volume_muted === true;
+      m.reportedTvMuted = dom === "media_player" && m.status === "screen_on" && main?.attributes?.is_volume_muted === true && (tvBrand!=="epson"||epsonPhysicalPower(hass,c,main));
     }
   } else if (kind === "range_hood") {
     const sp = m.speed ? String(m.speed.state).toLowerCase() : "", spn = num(m.speed);
