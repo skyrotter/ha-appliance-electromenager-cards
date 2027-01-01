@@ -3031,7 +3031,8 @@
     "window_model": "Ablak- vagy ajtómodell",
     "same_height": "Azonos rajzmagasság, mint az ajtós kártyánál",
     "power_toggle": "Egyetlen be / ki gomb",
-    "show_power_buttons": "Be / ki gombok megjelenítése"
+    "show_power_buttons": "Be / ki gombok megjelenítése",
+    "show_door_alert": "A piros „Ajtó nyitva” figyelmeztetés megjelenítése"
   },
   "htpc": {
     "f_switch": "A PC dugalja (kapcsoló)",

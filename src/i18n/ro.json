@@ -2168,7 +2168,8 @@
     "window_model": "Model de fereastră sau ușă",
     "same_height": "Aceeași înălțime a desenului ca la un card cu ușă",
     "power_toggle": "Un singur buton pornit / oprit",
-    "show_power_buttons": "Afișează butoanele pornit / oprit"
+    "show_power_buttons": "Afișează butoanele pornit / oprit",
+    "show_door_alert": "Afișează avertizarea roșie „Ușă deschisă”"
   },
   "light": {
     "white_warm": "Alb cald",

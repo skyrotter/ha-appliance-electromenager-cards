@@ -623,8 +623,8 @@ c=card('washer',{entity:'sensor.s',program:'select.p'},[mk('sensor.s','run'),mk(
  c=wm({switch:'switch.p'},mk('sensor.s','detecting'),mk('switch.p','off')); ok('washer LG state with the plug off: off',has(c,'st-off')&&!/wm-/.test(c.wrap.className),c.wrap.className);
  c=wm({model:'lg_series5',animations:false},mk('sensor.s','steam_softening')); ok('washer LG animations: false: nothing moves',moves(c)==='',moves(c));
  // other words are untouched, and so are dryers and dishwashers
- c=wm({},mk('sensor.s','paused')); ok('washer "paused" (not LG): idle as before',has(c,'st-idle')&&!/wm-|ph-/.test(c.wrap.className)&&c.lcd()==='OFF',c.wrap.className);
- for(const [k,v] of [['dryer','pause'],['dishwasher','pause'],['dryer','reserved'],['dishwasher','error']]){c=card(k,{entity:'sensor.s'},[mk('sensor.s',v)],'en'); ok(`${k} ${v}: idle as before`,has(c,'st-idle')&&!/wm-/.test(c.wrap.className),c.wrap.className);}
+ c=wm({},mk('sensor.s','paused')); ok('washer "paused" (not LG): paused, nothing moves (#1153)',has(c,'st-paused')&&!/wm-|ph-/.test(c.wrap.className)&&c.lcd()==='PAUSE',c.wrap.className);
+ for(const [k,v] of [['dryer','reserved'],['dishwasher','error']]){c=card(k,{entity:'sensor.s'},[mk('sensor.s',v)],'en'); ok(`${k} ${v}: idle as before`,has(c,'st-idle')&&!/wm-/.test(c.wrap.className),c.wrap.className);}
 }
 {const lg=(cfg)=>card('washer',{entity:'sensor.s',door:'binary_sensor.d',...cfg},[mk('sensor.s','running'),mk('binary_sensor.d','on')]).sr,n=(r,q)=>r.querySelectorAll(q).length;
  const a=lg({model:'lg_series5'}),b=lg({model:'lg_series5',view:'side'}),k=lg({model:'lg_series5_black'}),g=lg({});
@@ -6496,9 +6496,23 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
   if(k==='dishwasher')ok('dishwasher WashData clean: END on the display (#1153)',c.sr.querySelector('.lcd').textContent==='END',c.sr.querySelector('.lcd').textContent);
   c.el.remove();
   c=st(k,'clean',{unload_entity:'binary_sensor.u',door:'binary_sensor.d'},[mk('binary_sensor.u','on'),mk('binary_sensor.d','on')]); ok(k+' WashData clean: unload reminder and door kept (#1153)',has(c,'unload')&&has(c,'door-open')&&!has(c,'active'),c.wrap.className); c.el.remove();
-  for(const s of ['interrupted','force_stopped','delay_wait','user_paused']){c=st(k,s);ok(k+' WashData '+s+': at rest, no animation (#1153)',has(c,'st-idle')&&!has(c,'active')&&!has(c,'drum-empty'),c.wrap.className);c.el.remove();}
+  for(const s of ['interrupted','force_stopped','delay_wait']){c=st(k,s);ok(k+' WashData '+s+': at rest, no animation (#1153)',has(c,'st-idle')&&!has(c,'active')&&!has(c,'drum-empty'),c.wrap.className);c.el.remove();}
   c=st(k,'running');ok(k+' WashData running: still animated (#1153)',has(c,'active'),c.wrap.className);c.el.remove();
  }
+ const moving=c=>c.sr.getAnimations().filter(a=>a.animationName&&a.effect.target.closest('.illus svg')&&getComputedStyle(a.effect.target).animationPlayState==='running').map(a=>a.animationName).join(' '),lcd=c=>c.sr.querySelector('.lcd').textContent,A={animations:true};
+ for(const k of ['washer','washer-dryer','dryer','dishwasher']){
+  const D={...A,door:'binary_sensor.d'},d=(s)=>[mk('binary_sensor.d',s)];let c;
+  for(const s of ['paused','pause','user_paused']){c=st(k,s,A);ok(k+' '+s+': paused, PAUSE, laundry kept, nothing moves (#1153)',has(c,'st-paused')&&!has(c,'active')&&!has(c,'drum-empty')&&lcd(c)==='PAUSE'&&/Paused/.test(c.txt())&&moving(c)==='',c.wrap.className+' '+lcd(c)+' '+moving(c));c.el.remove();}
+  c=st(k,'ending',{...A,power:'sensor.p',phase:'sensor.ph'},[mk('sensor.p',3.4,W),mk('sensor.ph','Washing')]);ok(k+' ending: END, text of WashData, no washing animation (#1153)',lcd(c)==='END'&&/ending/i.test(c.txt())&&!/ph-/.test(c.wrap.className),c.wrap.className+' '+lcd(c)+' '+c.txt());c.el.remove();
+  for(const s of ['running','anti_wrinkle','rinsing']){const o=st(k,s,D,d('on')),f=st(k,s,D,d('off'));ok(k+' '+s+': open door stops the movement, closed door does not (#1085)',moving(o)===''&&has(o,'door-open')&&!/ph-/.test(o.wrap.className)&&/ph-/.test(f.wrap.className),o.wrap.className+' | '+moving(o)+' | '+f.wrap.className);o.el.remove();f.el.remove();}
+  for(const s of ['unavailable','unknown']){c=st(k,'running',D,d(s));ok(k+' door '+s+': cycle still animated (#1085)',/ph-/.test(c.wrap.className)&&!has(c,'halted'),c.wrap.className);c.el.remove();}
+  c=st(k,'anti_wrinkle',{program:'sensor.pg'},[mk('sensor.pg','off')]);ok(k+' program off: not shown (#1085)',!/·/.test(c.sr.querySelector('.status').textContent),c.txt());c.el.remove();
+  c=st(k,'running',{program:'sensor.pg'},[mk('sensor.pg','Cotton')]);ok(k+' program name still shown (#1085)',/· Cotton/.test(c.txt()),c.txt());c.el.remove();
+  for(const [v,show] of [[false,false],[true,true],[undefined,true],['x',true]]){c=st(k,'idle',{door:'binary_sensor.d',show_door_alert:v},d('on'));ok(k+' show_door_alert '+v+' (#1085)',/Door open/.test(c.txt())===show&&has(c,'alert')===show&&has(c,'door-open'),c.wrap.className+' '+c.txt());c.el.remove();}
+  const e=customElements.get('appliance-'+k+'-card').getConfigForm();ok(k+' show_door_alert in the editor (#1085)',JSON.stringify(e.schema).includes('"show_door_alert"')&&/Porte ouverte|Door open/.test(e.computeLabel({name:'show_door_alert'})),e.computeLabel({name:'show_door_alert'}));
+  c=st(k,'running',{power:'sensor.p',program:'sensor.pg'},[mk('sensor.p',300,W),mk('sensor.pg','Eco')]);c.el.hass=hassOf([mk('sensor.wd','paused'),mk('sensor.p',2,W),mk('sensor.pg','Eco')],'en');ok(k+' paused in the middle of a cycle, low power: paused (#1153)',has(c,'st-paused')&&lcd(c)==='PAUSE',c.wrap.className);c.el.remove();
+ }
+ {const c=card('fridge',{temperature:'sensor.t',door:'binary_sensor.d',show_door_alert:false},[mk('sensor.t',4,{unit_of_measurement:'°C'}),mk('binary_sensor.d','on')],'en');ok('fridge: show_door_alert has no effect (#1085)',/Door open/.test(c.txt()),c.txt());c.el.remove();}
  const o=st('oven','clean');ok('oven clean: unchanged, still running (#1153)',has(o,'active'),o.wrap.className);o.el.remove();}
 // devise des coûts : celle de Home Assistant, avec son symbole (#1071)
 {
