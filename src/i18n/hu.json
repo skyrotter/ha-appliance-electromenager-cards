@@ -1144,6 +1144,7 @@
     "water_hot": "Víz túl forró"
   },
   "light": {
+    "unknown": "Ismeretlen",
     "white_warm": "Melegfehér",
     "white_neutral": "Semleges fehér",
     "white_cold": "Hidegfehér",
@@ -3989,6 +3990,7 @@
     "model_face": "Animált arc (alapértelmezett)"
   },
   "led_strip": {
+    "unknown": "Ismeretlen",
     "color": "Szín",
     "white_warm": "Melegfehér",
     "white_neutral": "Semleges fehér",

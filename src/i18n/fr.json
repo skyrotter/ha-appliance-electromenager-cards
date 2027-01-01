@@ -2173,6 +2173,7 @@
     "show_door_alert": "Afficher l'alerte rouge « Porte ouverte »"
   },
   "light": {
+    "unknown": "Inconnu",
     "white_warm": "Blanc chaud",
     "white_neutral": "Blanc neutre",
     "white_cold": "Blanc froid",
@@ -3261,6 +3262,7 @@
     "low": "Faible"
   },
   "led_strip": {
+    "unknown": "Inconnu",
     "color": "Couleur",
     "white_warm": "Blanc chaud",
     "white_neutral": "Blanc neutre",

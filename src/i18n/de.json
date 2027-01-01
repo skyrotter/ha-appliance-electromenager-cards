@@ -2173,6 +2173,7 @@
     "show_door_alert": "Rote Warnung „Tür offen“ anzeigen"
   },
   "light": {
+    "unknown": "Unbekannt",
     "white_warm": "Warmweiß",
     "white_neutral": "Neutralweiß",
     "white_cold": "Kaltweiß",
@@ -3155,6 +3156,7 @@
     "cycle_kwh": "Zyklusenergie"
   },
   "led_strip": {
+    "unknown": "Unbekannt",
     "color": "Farbe",
     "white_warm": "Warmweiß",
     "white_neutral": "Neutralweiß",

@@ -2173,6 +2173,7 @@
     "show_door_alert": "Show the red “Door open” warning"
   },
   "light": {
+    "unknown": "Unknown",
     "white_warm": "Warm white",
     "white_neutral": "Neutral white",
     "white_cold": "Cold white",
@@ -3261,6 +3262,7 @@
     "low": "Low"
   },
   "led_strip": {
+    "unknown": "Unknown",
     "color": "Colour",
     "white_warm": "Warm white",
     "white_neutral": "Neutral white",

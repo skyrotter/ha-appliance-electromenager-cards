@@ -2173,6 +2173,7 @@
     "show_door_alert": "Mostra l'avviso rosso «Sportello aperto»"
   },
   "light": {
+    "unknown": "Sconosciuto",
     "white_warm": "Bianco caldo",
     "white_neutral": "Bianco neutro",
     "white_cold": "Bianco freddo",
@@ -4154,6 +4155,7 @@
     "cycle_kwh": "Energia del ciclo"
   },
   "led_strip": {
+    "unknown": "Sconosciuto",
     "color": "Colore",
     "white_warm": "Bianco caldo",
     "white_neutral": "Bianco neutro",

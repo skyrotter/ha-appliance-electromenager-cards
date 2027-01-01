@@ -2173,6 +2173,7 @@
     "show_door_alert": "Prikaži crveno upozorenje „Vrata otvorena“"
   },
   "light": {
+    "unknown": "Nepoznato",
     "white_warm": "Topla bela",
     "white_neutral": "Neutralna bela",
     "white_cold": "Hladna bela",
@@ -3261,6 +3262,7 @@
     "low": "Slabo"
   },
   "led_strip": {
+    "unknown": "Nepoznato",
     "color": "Boja",
     "white_warm": "Topla bela",
     "white_neutral": "Neutralna bela",

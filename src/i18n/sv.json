@@ -2173,6 +2173,7 @@
     "show_door_alert": "Visa den röda varningen ”Luckan öppen”"
   },
   "light": {
+    "unknown": "Okänd",
     "white_warm": "Varmvit",
     "white_neutral": "Neutralvit",
     "white_cold": "Kallvit",
@@ -3261,6 +3262,7 @@
     "low": "Låg"
   },
   "led_strip": {
+    "unknown": "Okänd",
     "color": "Färg",
     "white_warm": "Varmvit",
     "white_neutral": "Neutralvit",

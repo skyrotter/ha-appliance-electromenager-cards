@@ -2173,6 +2173,7 @@
     "show_door_alert": "Mostrar o aviso vermelho «Porta aberta»"
   },
   "light": {
+    "unknown": "Desconhecido",
     "ceiling_globe": "Candeeiro de teto globo",
     "white_warm": "Branco quente",
     "white_neutral": "Branco neutro",
@@ -3233,6 +3234,7 @@
     "low": "Baixo"
   },
   "led_strip": {
+    "unknown": "Desconhecido",
     "color": "Cor",
     "white_warm": "Branco quente",
     "white_neutral": "Branco neutro",

@@ -2173,6 +2173,7 @@
     "show_door_alert": "Vis det røde varselet «Døren er åpen»"
   },
   "light": {
+    "unknown": "Ukjent",
     "white_warm": "Varmhvit",
     "white_neutral": "Nøytralhvit",
     "white_cold": "Kaldhvit",
@@ -4100,6 +4101,7 @@
     "cycle_kwh": "Syklusenergi"
   },
   "led_strip": {
+    "unknown": "Ukjent",
     "color": "Farge",
     "white_warm": "Varmhvit",
     "white_neutral": "Nøytralhvit",

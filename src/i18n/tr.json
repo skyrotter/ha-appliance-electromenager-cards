@@ -2173,6 +2173,7 @@
     "show_door_alert": "Kırmızı “Kapak açık” uyarısını göster"
   },
   "light": {
+    "unknown": "Bilinmiyor",
     "white_warm": "Sıcak beyaz",
     "white_neutral": "Nötr beyaz",
     "white_cold": "Soğuk beyaz",
@@ -3261,6 +3262,7 @@
     "low": "Düşük"
   },
   "led_strip": {
+    "unknown": "Bilinmiyor",
     "color": "Renk",
     "white_warm": "Sıcak beyaz",
     "white_neutral": "Nötr beyaz",

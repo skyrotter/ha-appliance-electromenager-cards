@@ -7058,6 +7058,21 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  }
 }
 
+// Native SONOFF lighting preserves exact unknown vs unavailable localized status, no invented effect.
+{
+ const L={"cs":[["Neznámé","Nedostupné"],["Neznámé","Nedostupné"]],"da":[["Ukendt","Utilgængelig"],["Ukendt","Utilgængelig"]],"de":[["Unbekannt","Nicht verfügbar"],["Unbekannt","Nicht verfügbar"]],"en":[["Unknown","Unavailable"],["Unknown","Unavailable"]],"es":[["Desconocido","No disponible"],["Desconocido","No disponible"]],"fr":[["Inconnu","Indisponible"],["Inconnu","Indisponible"]],"hu":[["Ismeretlen","Nem elérhető"],["Ismeretlen","Nem elérhető"]],"it":[["Sconosciuto","Non disponibile"],["Sconosciuto","Non disponibile"]],"nb":[["Ukjent","Utilgjengelig"],["Ukjent","Utilgjengelig"]],"nl":[["Onbekend","Niet beschikbaar"],["Onbekend","Niet beschikbaar"]],"pl":[["Nieznany","Niedostępny"],["Nieznany","Niedostępna"]],"pt-BR":[["Desconhecido","Indisponível"],["Desconhecido","Indisponível"]],"pt-PT":[["Desconhecido","Indisponível"],["Desconhecido","Indisponível"]],"ro":[["Necunoscut","Indisponibil"],["Necunoscut","Indisponibil"]],"ru":[["Неизвестно","Недоступно"],["Неизвестно","Недоступно"]],"sr-Latn":[["Nepoznato","Nedostupno"],["Nepoznato","Nedostupno"]],"sr":[["Непознато","Недоступно"],["Непознато","Недоступно"]],"sv":[["Okänd","Otillgänglig"],["Okänd","Otillgänglig"]],"tr":[["Bilinmiyor","Kullanılamıyor"],["Bilinmiyor","Kullanılamıyor"]],"uk":[["Невідомо","Недоступно"],["Невідомо","Недоступно"]]};
+ const id='light.localized',a={brightness:180,supported_color_modes:['rgb','color_temp'],color_mode:'rgb',rgb_color:[11,44,177],effect:'rainbow',effect_list:['rainbow','pulse']};
+ for(const [language,labels] of Object.entries(L))for(const [i,kind,model,badge,power,level] of [[0,'color-bulb','sonoff_b05_b_a60','ltbadge','[data-a=on]','--sf-br'],[1,'led-strip','sonoff_l3_5m_p','lsbadge','#lspw','--ls-b']]){
+  const c=card(kind,{model,entity:id,language,brightness_slider:true,color_palette:true},[mk(id,'unknown',a)],language),q=s=>c.sr.querySelector(s),ha=q('ha-card');
+  for(const [j,state] of ['unknown','unavailable'].entries()){
+   const h=hassOf([mk(id,state,a)],language);c.el.hass=h;q(power)?.click();
+   ok('Native localized '+kind+' '+language+' '+state,c.sr.getElementById(badge).textContent===labels[i][j],c.sr.getElementById(badge).textContent+' vs '+labels[i][j]);
+   ok('Native localized '+kind+' '+language+' '+state+' blocked controls/no stale glow',ha.classList.contains('unavailable')&&Number(ha.style.getPropertyValue(level))===0&&!ha.classList.contains('cycle')&&!ha.classList.contains('fx')&&!h.calls.length&&(i===0||!q('linearGradient')));
+  }
+  c.el.remove();
+ }
+}
+
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

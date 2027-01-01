@@ -2173,6 +2173,7 @@
     "show_door_alert": "Zobrazit červené upozornění „Otevřená dvířka“"
   },
   "light": {
+    "unknown": "Neznámé",
     "white_warm": "Teplá bílá",
     "white_neutral": "Neutrální bílá",
     "white_cold": "Studená bílá",
@@ -3951,6 +3952,7 @@
     "low": "Slabá"
   },
   "led_strip": {
+    "unknown": "Neznámé",
     "color": "Barva",
     "white_warm": "Teplá bílá",
     "white_neutral": "Neutrální bílá",

@@ -2173,6 +2173,7 @@
     "show_door_alert": "Mostrar el aviso rojo «Puerta abierta»"
   },
   "light": {
+    "unknown": "Desconocido",
     "ceiling_globe": "Plafón globo",
     "white_warm": "Blanco cálido",
     "white_neutral": "Blanco neutro",
@@ -3261,6 +3262,7 @@
     "low": "Baja"
   },
   "led_strip": {
+    "unknown": "Desconocido",
     "color": "Color",
     "white_warm": "Blanco cálido",
     "white_neutral": "Blanco neutro",

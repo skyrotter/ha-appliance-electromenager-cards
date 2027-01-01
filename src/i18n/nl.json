@@ -2173,6 +2173,7 @@
     "show_door_alert": "Rode waarschuwing ‘Deur open’ tonen"
   },
   "light": {
+    "unknown": "Onbekend",
     "white_warm": "Warmwit",
     "white_neutral": "Neutraalwit",
     "white_cold": "Koudwit",
@@ -4182,6 +4183,7 @@
     "cycle_kwh": "Cyclusenergie"
   },
   "led_strip": {
+    "unknown": "Onbekend",
     "color": "Kleur",
     "white_warm": "Warmwit",
     "white_neutral": "Neutraalwit",

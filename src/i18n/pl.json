@@ -2173,6 +2173,7 @@
     "show_door_alert": "Pokaż czerwone ostrzeżenie „Drzwi otwarte”"
   },
   "light": {
+    "unknown": "Nieznany",
     "white_warm": "Biały ciepły",
     "white_neutral": "Biały neutralny",
     "white_cold": "Biały zimny",
@@ -3951,6 +3952,7 @@
     "low": "Słaba"
   },
   "led_strip": {
+    "unknown": "Nieznany",
     "color": "Kolor",
     "white_warm": "Biały ciepły",
     "white_neutral": "Biały neutralny",
