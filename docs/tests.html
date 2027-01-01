@@ -6783,6 +6783,50 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// Tesla Powerwall: real site/explicit unit data, strict telemetry, no inferred physical indicators.
+{
+ const specs=[['tesla_powerwall_2','2','site'],['tesla_powerwall_2','2','unit'],['tesla_powerwall_3','3','site'],['tesla_powerwall_3','3','unit']];
+ const cfg={entity_soc:'sensor.tw_soc',entity_power:'sensor.tw_power'};
+ const states=(p,pu='kW',soc='63',su='%')=>[mk(cfg.entity_power,p,{device_class:'power',unit_of_measurement:pu}),mk(cfg.entity_soc,soc,{device_class:'battery',unit_of_measurement:su})];
+ for(const [model,gen,requested] of specs)for(const layout of ['default','split']){
+   const name=model+' '+requested+' '+layout,el=document.createElement('appliance-battery-card');
+   el.setConfig({...cfg,model,powerwall_scope:requested,count:4,layout});document.getElementById('g').appendChild(el);
+   el.hass=hassOf(states('-1.25'),'en');const sr=el.shadowRoot,svg=sr.getElementById('svg'),body=sr.querySelector('.tesla-body'),scope=gen==='2'&&requested==='unit'?'unit':'site';
+   ok(name+' one exact true front and scope',sr.querySelectorAll('.tesla-body').length===1&&body.dataset.model==='powerwall_'+gen&&body.dataset.view==='front'&&body.dataset.scope===scope);
+   ok(name+' actual labelled scope',sr.querySelector('.scope').textContent.trim()===(scope==='unit'?'Individual battery':'Site total'));
+   for(const [p,u,soc,su,mode,pct] of [['-1.25','kW','63','%','charging','63%'],['250','W','63','%','discharging','63%'],['0','W','63','%','idle','63%'],['0.005','kW','0','%','discharging','0%'],['unknown','W','100','%','unavailable','100%'],['unavailable','W','unavailable','%','unavailable','—'],['1junk','W','101','%','unavailable','—'],['100','V','51','kWh','unavailable','—'],['-250','W','42.5','%','charging','43%']]){
+     const h=hassOf(states(p,u,soc,su),'en');el.hass=h;
+     ok(name+' strict mode '+p+' '+u,svg.classList.contains(mode)&&!h.calls.length,svg.getAttribute('class'));
+     ok(name+' strict SOC '+soc+' '+su,sr.querySelector('.soc').textContent===pct);
+     const cue=sr.querySelector(mode==='charging'?'.bolt':'.arrow'),wanted=['charging','discharging'].includes(mode)&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'blink':'none';
+     ok(name+' only actual directional motion '+p,getComputedStyle(cue).animationName===wanted,getComputedStyle(cue).animationName);
+     ok(name+' no estimated time or implicit energy',!sr.getElementById('stats').textContent.includes('Full in')&&!sr.getElementById('stats').textContent.includes('Empty in')&&!sr.getElementById('stats').textContent.includes('kWh'));
+   }
+   el.remove();
+ }
+ const cls=customElements.get('appliance-battery-card'),flatten=a=>a.flatMap(x=>x.schema?flatten(x.schema):[x]),fields=flatten(cls.getConfigForm().schema);
+ const opts=fields.find(f=>f.name==='model').selector.select.options;
+ for(const v of ['default','marstek_venus_e3','zendure_ac2400','zendure_sf800_plus','izypower_titan','tesla_powerwall_2','tesla_powerwall_3'])ok('Powerwall preserves selector '+v,opts.filter(o=>o.value===v).length===1);
+ const scopeOpts=fields.find(f=>f.name==='powerwall_scope').selector.select.options;
+ ok('Powerwall scope selectable',scopeOpts.some(o=>o.value==='site')&&scopeOpts.some(o=>o.value==='unit'));
+ const el=document.createElement('appliance-battery-card');document.getElementById('g').appendChild(el);
+ el.setConfig({...cfg,model:'tesla_powerwall_2',invert_power:false,animations:false});el.hass=hassOf(states('1','kW'),'en');
+ let sr=el.shadowRoot,svg=sr.getElementById('svg');
+ ok('Tesla explicit invert false honours charge-positive manual source',svg.classList.contains('charging'));
+ ok('Tesla explicit no animation when charging',getComputedStyle(sr.querySelector('.bolt')).animationName==='none'&&getComputedStyle(sr.querySelector('.tesla-meter')).animationName==='none');
+ const pair={model:'tesla_powerwall_2',entity_charge_power:'sensor.tw_ch',entity_discharge_power:'sensor.tw_di'};
+ const feed=(a,b)=>hassOf([mk('sensor.tw_ch',a,{unit_of_measurement:'W',device_class:'power'}),mk('sensor.tw_di',b,{unit_of_measurement:'W',device_class:'power'})],'en');
+ el.setConfig(pair);el.hass=feed('250','50');sr=el.shadowRoot;svg=sr.getElementById('svg');
+ ok('Tesla complete pair actual charging',svg.classList.contains('charging'));
+ el.hass=feed('250','unknown');ok('Tesla incomplete pair unavailable, never assumes missing discharge zero',svg.classList.contains('unavailable'));
+ el.hass=feed('0','0');ok('Tesla actual two zero readings idle',svg.classList.contains('idle'));
+ el.hass=feed('0','250');ok('Tesla complete pair actual discharging',svg.classList.contains('discharging'));
+ el.hass=feed('-1','0');ok('Tesla invalid directional sign unavailable',svg.classList.contains('unavailable'));
+ el.setConfig({model:'tesla_powerwall_2',device:'tw-dev'});let H=hassOf(states('-1'),'en');H.entities={[cfg.entity_soc]:{entity_id:cfg.entity_soc,device_id:'tw-dev',translation_key:'charge'},[cfg.entity_power]:{entity_id:cfg.entity_power,device_id:'tw-dev',translation_key:'battery_power'}};H.devices={'tw-dev':{id:'tw-dev'}};el.hass=H;
+ ok('Tesla no generic parent/child auto guess of scope',el.shadowRoot.getElementById('svg').classList.contains('unavailable')&&el.shadowRoot.querySelector('.soc').textContent==='—');
+ el.remove();
+
+}
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

@@ -773,7 +773,10 @@
     "soc_min": "Min. lading",
     "soc_max": "Max. lading",
     "mode": "Modus",
-    "pv": "Zon"
+    "pv": "Zon",
+    "scope_site": "Hele installatie",
+    "scope_unit": "Individuele batterij",
+    "unavailable": "Niet beschikbaar"
   },
   "deye_pro_b_battery": {
     "name": "Deye Pro-B-batterij",
@@ -2158,7 +2161,12 @@
     "finish_bronze": "Donker brons",
     "window_model": "Raam- of deurmodel",
     "power_toggle": "Eén aan/uit-knop",
-    "show_power_buttons": "Aan/uit-knoppen tonen"
+    "show_power_buttons": "Aan/uit-knoppen tonen",
+    "battery_model_tesla_powerwall_2": "Tesla Powerwall 2",
+    "battery_model_tesla_powerwall_3": "Tesla Powerwall 3",
+    "powerwall_scope": "Powerwall-gegevensbereik",
+    "powerwall_scope_site": "Hele installatie",
+    "powerwall_scope_unit": "Individuele batterij"
   },
   "light": {
     "white_warm": "Warmwit",

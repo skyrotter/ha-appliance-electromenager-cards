@@ -773,7 +773,10 @@
     "soc_min": "Мин. заряд",
     "soc_max": "Макс. заряд",
     "mode": "Режим",
-    "pv": "Солнце"
+    "pv": "Солнце",
+    "scope_site": "Вся система",
+    "scope_unit": "Отдельная батарея",
+    "unavailable": "Недоступно"
   },
   "deye_pro_b_battery": {
     "name": "Батарея Deye Pro-B",
@@ -2158,7 +2161,12 @@
     "finish_bronze": "Тёмная бронза",
     "window_model": "Модель окна или двери",
     "power_toggle": "Одна кнопка вкл. / выкл.",
-    "show_power_buttons": "Показывать кнопки вкл. / выкл."
+    "show_power_buttons": "Показывать кнопки вкл. / выкл.",
+    "battery_model_tesla_powerwall_2": "Tesla Powerwall 2",
+    "battery_model_tesla_powerwall_3": "Tesla Powerwall 3",
+    "powerwall_scope": "Область данных Powerwall",
+    "powerwall_scope_site": "Вся система",
+    "powerwall_scope_unit": "Отдельная батарея"
   },
   "light": {
     "white_warm": "Тёплый белый",

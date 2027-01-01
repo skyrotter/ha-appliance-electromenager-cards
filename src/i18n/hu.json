@@ -773,7 +773,10 @@
     "soc_min": "Min. töltöttség",
     "soc_max": "Max. töltöttség",
     "mode": "Mód",
-    "pv": "Napelem"
+    "pv": "Napelem",
+    "scope_site": "Teljes rendszer",
+    "scope_unit": "Egyedi akkumulátor",
+    "unavailable": "Nem elérhető"
   },
   "deye_pro_b_battery": {
     "name": "Deye Pro-B akkumulátor",
@@ -3020,7 +3023,12 @@
     "finish_bronze": "Sötét bronz",
     "window_model": "Ablak- vagy ajtómodell",
     "power_toggle": "Egyetlen be / ki gomb",
-    "show_power_buttons": "Be / ki gombok megjelenítése"
+    "show_power_buttons": "Be / ki gombok megjelenítése",
+    "battery_model_tesla_powerwall_2": "Tesla Powerwall 2",
+    "battery_model_tesla_powerwall_3": "Tesla Powerwall 3",
+    "powerwall_scope": "Powerwall-adatkör",
+    "powerwall_scope_site": "Teljes rendszer",
+    "powerwall_scope_unit": "Egyedi akkumulátor"
   },
   "htpc": {
     "f_switch": "A PC dugalja (kapcsoló)",

@@ -773,7 +773,10 @@
     "soc_min": "Мін. заряд",
     "soc_max": "Макс. заряд",
     "mode": "Режим",
-    "pv": "Сонце"
+    "pv": "Сонце",
+    "scope_site": "Уся система",
+    "scope_unit": "Окрема батарея",
+    "unavailable": "Недоступно"
   },
   "deye_pro_b_battery": {
     "name": "Акумулятор Deye Pro-B",
@@ -2158,7 +2161,12 @@
     "finish_bronze": "Темна бронза",
     "window_model": "Модель вікна або дверей",
     "power_toggle": "Одна кнопка увімк. / вимк.",
-    "show_power_buttons": "Показувати кнопки увімк. / вимк."
+    "show_power_buttons": "Показувати кнопки увімк. / вимк.",
+    "battery_model_tesla_powerwall_2": "Tesla Powerwall 2",
+    "battery_model_tesla_powerwall_3": "Tesla Powerwall 3",
+    "powerwall_scope": "Обсяг даних Powerwall",
+    "powerwall_scope_site": "Уся система",
+    "powerwall_scope_unit": "Окрема батарея"
   },
   "light": {
     "ceiling_globe": "Стельовий світильник-куля",

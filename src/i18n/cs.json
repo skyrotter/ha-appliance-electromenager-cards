@@ -773,7 +773,10 @@
     "soc_min": "Min. nabití",
     "soc_max": "Max. nabití",
     "mode": "Režim",
-    "pv": "Solár"
+    "pv": "Solár",
+    "scope_site": "Celá instalace",
+    "scope_unit": "Jedna baterie",
+    "unavailable": "Nedostupné"
   },
   "deye_pro_b_battery": {
     "name": "Baterie Deye Pro-B",
@@ -2158,7 +2161,12 @@
     "finish_bronze": "Tmavý bronz",
     "window_model": "Model okna nebo dveří",
     "power_toggle": "Jedno tlačítko zapnout / vypnout",
-    "show_power_buttons": "Zobrazit tlačítka zapnout / vypnout"
+    "show_power_buttons": "Zobrazit tlačítka zapnout / vypnout",
+    "battery_model_tesla_powerwall_2": "Tesla Powerwall 2",
+    "battery_model_tesla_powerwall_3": "Tesla Powerwall 3",
+    "powerwall_scope": "Rozsah dat Powerwall",
+    "powerwall_scope_site": "Celá instalace",
+    "powerwall_scope_unit": "Jedna baterie"
   },
   "light": {
     "white_warm": "Teplá bílá",

@@ -773,7 +773,10 @@
     "soc_min": "Min. opladning",
     "soc_max": "Maks. opladning",
     "mode": "Tilstand",
-    "pv": "Sol"
+    "pv": "Sol",
+    "scope_site": "Hele anlægget",
+    "scope_unit": "Enkelt batteri",
+    "unavailable": "Utilgængelig"
   },
   "deye_pro_b_battery": {
     "name": "Deye Pro-B-batteri",
@@ -2158,7 +2161,12 @@
     "finish_bronze": "Mørk bronze",
     "window_model": "Vindues- eller dørmodel",
     "power_toggle": "Én tænd/sluk-knap",
-    "show_power_buttons": "Vis tænd/sluk-knapperne"
+    "show_power_buttons": "Vis tænd/sluk-knapperne",
+    "battery_model_tesla_powerwall_2": "Tesla Powerwall 2",
+    "battery_model_tesla_powerwall_3": "Tesla Powerwall 3",
+    "powerwall_scope": "Powerwall-dataomfang",
+    "powerwall_scope_site": "Hele anlægget",
+    "powerwall_scope_unit": "Enkelt batteri"
   },
   "light": {
     "white_warm": "Varm hvid",

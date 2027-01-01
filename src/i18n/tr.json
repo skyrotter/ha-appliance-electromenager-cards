@@ -773,7 +773,10 @@
     "soc_min": "Min. şarj",
     "soc_max": "Maks. şarj",
     "mode": "Mod",
-    "pv": "Güneş"
+    "pv": "Güneş",
+    "scope_site": "Tüm sistem",
+    "scope_unit": "Tek batarya",
+    "unavailable": "Kullanılamıyor"
   },
   "deye_pro_b_battery": {
     "name": "Deye Pro-B batarya",
@@ -2158,7 +2161,12 @@
     "finish_bronze": "Koyu bronz",
     "window_model": "Pencere veya kapı modeli",
     "power_toggle": "Tek açma / kapama düğmesi",
-    "show_power_buttons": "Açma / kapama düğmelerini göster"
+    "show_power_buttons": "Açma / kapama düğmelerini göster",
+    "battery_model_tesla_powerwall_2": "Tesla Powerwall 2",
+    "battery_model_tesla_powerwall_3": "Tesla Powerwall 3",
+    "powerwall_scope": "Powerwall veri kapsamı",
+    "powerwall_scope_site": "Tüm sistem",
+    "powerwall_scope_unit": "Tek batarya"
   },
   "light": {
     "white_warm": "Sıcak beyaz",

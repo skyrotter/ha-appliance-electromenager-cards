@@ -773,7 +773,10 @@
     "soc_min": "Min. laddning",
     "soc_max": "Max. laddning",
     "mode": "Läge",
-    "pv": "Sol"
+    "pv": "Sol",
+    "scope_site": "Hela anläggningen",
+    "scope_unit": "Enskilt batteri",
+    "unavailable": "Otillgänglig"
   },
   "deye_pro_b_battery": {
     "name": "Deye Pro-B-batteri",
@@ -2158,7 +2161,12 @@
     "finish_bronze": "Mörk brons",
     "window_model": "Fönster- eller dörrmodell",
     "power_toggle": "En enda av/på-knapp",
-    "show_power_buttons": "Visa av/på-knapparna"
+    "show_power_buttons": "Visa av/på-knapparna",
+    "battery_model_tesla_powerwall_2": "Tesla Powerwall 2",
+    "battery_model_tesla_powerwall_3": "Tesla Powerwall 3",
+    "powerwall_scope": "Powerwall-dataomfång",
+    "powerwall_scope_site": "Hela anläggningen",
+    "powerwall_scope_unit": "Enskilt batteri"
   },
   "light": {
     "white_warm": "Varmvit",

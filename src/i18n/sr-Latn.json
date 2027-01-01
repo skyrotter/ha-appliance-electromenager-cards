@@ -773,7 +773,10 @@
     "soc_min": "Min. napunjenost",
     "soc_max": "Maks. napunjenost",
     "mode": "Režim",
-    "pv": "Solar"
+    "pv": "Solar",
+    "scope_site": "Cela instalacija",
+    "scope_unit": "Pojedinačna baterija",
+    "unavailable": "Nedostupno"
   },
   "deye_pro_b_battery": {
     "name": "Deye Pro-B baterija",
@@ -2158,7 +2161,12 @@
     "finish_bronze": "Tamna bronza",
     "window_model": "Model prozora ili vrata",
     "power_toggle": "Jedno dugme za uključivanje / isključivanje",
-    "show_power_buttons": "Prikaži dugmad za uključivanje / isključivanje"
+    "show_power_buttons": "Prikaži dugmad za uključivanje / isključivanje",
+    "battery_model_tesla_powerwall_2": "Tesla Powerwall 2",
+    "battery_model_tesla_powerwall_3": "Tesla Powerwall 3",
+    "powerwall_scope": "Opseg Powerwall podataka",
+    "powerwall_scope_site": "Cela instalacija",
+    "powerwall_scope_unit": "Pojedinačna baterija"
   },
   "light": {
     "white_warm": "Topla bela",

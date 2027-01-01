@@ -773,7 +773,10 @@
     "soc_min": "Min. naładowanie",
     "soc_max": "Maks. naładowanie",
     "mode": "Tryb",
-    "pv": "Słońce"
+    "pv": "Słońce",
+    "scope_site": "Cała instalacja",
+    "scope_unit": "Pojedyncza bateria",
+    "unavailable": "Niedostępny"
   },
   "deye_pro_b_battery": {
     "name": "Akumulator Deye Pro-B",
@@ -2158,7 +2161,12 @@
     "finish_bronze": "Ciemny brąz",
     "window_model": "Model okna lub drzwi",
     "power_toggle": "Jeden przycisk wł. / wył.",
-    "show_power_buttons": "Pokaż przyciski wł. / wył."
+    "show_power_buttons": "Pokaż przyciski wł. / wył.",
+    "battery_model_tesla_powerwall_2": "Tesla Powerwall 2",
+    "battery_model_tesla_powerwall_3": "Tesla Powerwall 3",
+    "powerwall_scope": "Zakres danych Powerwall",
+    "powerwall_scope_site": "Cała instalacja",
+    "powerwall_scope_unit": "Pojedyncza bateria"
   },
   "light": {
     "white_warm": "Biały ciepły",

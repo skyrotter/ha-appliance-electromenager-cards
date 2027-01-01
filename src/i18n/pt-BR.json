@@ -773,7 +773,10 @@
     "soc_min": "Carga mín.",
     "soc_max": "Carga máx.",
     "mode": "Modo",
-    "pv": "Solar"
+    "pv": "Solar",
+    "scope_site": "Total da instalação",
+    "scope_unit": "Bateria individual",
+    "unavailable": "Indisponível"
   },
   "deye_pro_b_battery": {
     "name": "Bateria Deye Pro-B",
@@ -2158,7 +2161,12 @@
     "finish_bronze": "Bronze escuro",
     "window_model": "Modelo de janela ou porta",
     "power_toggle": "Um único botão ligar / desligar",
-    "show_power_buttons": "Mostrar os botões ligar / desligar"
+    "show_power_buttons": "Mostrar os botões ligar / desligar",
+    "battery_model_tesla_powerwall_2": "Tesla Powerwall 2",
+    "battery_model_tesla_powerwall_3": "Tesla Powerwall 3",
+    "powerwall_scope": "Escopo dos dados Powerwall",
+    "powerwall_scope_site": "Total da instalação",
+    "powerwall_scope_unit": "Bateria individual"
   },
   "light": {
     "ceiling_globe": "Plafon globo",

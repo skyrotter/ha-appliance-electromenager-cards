@@ -119,3 +119,6 @@ max_power: 5000
 ```
 
 [← All cards](../../README.md#the-cards)
+
+## Tesla Powerwall
+[Exact Powerwall 2 and 3 fronts, telemetry scope and manual configuration](tesla-powerwall.md).

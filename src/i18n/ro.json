@@ -773,7 +773,10 @@
     "soc_min": "Încărcare min.",
     "soc_max": "Încărcare max.",
     "mode": "Mod",
-    "pv": "Solar"
+    "pv": "Solar",
+    "scope_site": "Totalul instalației",
+    "scope_unit": "Baterie individuală",
+    "unavailable": "Indisponibil"
   },
   "deye_pro_b_battery": {
     "name": "Baterie Deye Pro-B",
@@ -2158,7 +2161,12 @@
     "finish_bronze": "Bronz închis",
     "window_model": "Model de fereastră sau ușă",
     "power_toggle": "Un singur buton pornit / oprit",
-    "show_power_buttons": "Afișează butoanele pornit / oprit"
+    "show_power_buttons": "Afișează butoanele pornit / oprit",
+    "battery_model_tesla_powerwall_2": "Tesla Powerwall 2",
+    "battery_model_tesla_powerwall_3": "Tesla Powerwall 3",
+    "powerwall_scope": "Domeniul datelor Powerwall",
+    "powerwall_scope_site": "Totalul instalației",
+    "powerwall_scope_unit": "Baterie individuală"
   },
   "light": {
     "white_warm": "Alb cald",
