@@ -2478,6 +2478,7 @@
     "lcd_color": "Screen colour",
     "tap_action": "Tap action",
     "hold_action": "Hold action",
+    "title_tap_action": "Koppintás művelet (név és állapot)",
     "header": "Header (name / icon / both)",
     "minimal": "Minimal (dial only)",
     "big_value": "Large value (target / current)",

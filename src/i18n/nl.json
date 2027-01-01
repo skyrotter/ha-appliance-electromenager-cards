@@ -1615,6 +1615,7 @@
     "lcd_color": "Schermkleur",
     "tap_action": "Tikactie",
     "hold_action": "Vasthoudactie",
+    "title_tap_action": "Tikactie (naam en status)",
     "header": "Koptekst (name / icon / both)",
     "minimal": "Minimaal (alleen wijzerplaat)",
     "big_value": "Large value (target / current)",

@@ -1615,6 +1615,7 @@
     "lcd_color": "Skärmfärg",
     "tap_action": "Tryckåtgärd",
     "hold_action": "Håll-åtgärd",
+    "title_tap_action": "Tryckåtgärd (namn och status)",
     "header": "Rubrik (namn / ikon / båda)",
     "minimal": "Minimal (endast ratten)",
     "big_value": "Stort värde (mål / aktuell)",

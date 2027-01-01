@@ -1615,6 +1615,7 @@
     "lcd_color": "Color de la pantalla",
     "tap_action": "Acción al pulsar",
     "hold_action": "Acción al mantener",
+    "title_tap_action": "Acción al pulsar (nombre y estado)",
     "header": "Cabecera (nombre / icono / ambos)",
     "minimal": "Mínimo (solo el dial)",
     "big_value": "Valor grande (objetivo / actual)",
