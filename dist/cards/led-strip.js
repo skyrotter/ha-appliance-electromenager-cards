@@ -84,6 +84,12 @@ svg{display:block;width:100%;max-width:calc(270px * var(--illus-scale,1));height
 ha-card.compact{display:flex;flex-direction:column;padding:6px}
 .compact .head{flex:none}.compact .title{font-size:12px;line-height:16px}.compact .badge{font-size:10px;padding:0 6px}
 .compact svg{flex:1 1 0;min-height:40px;width:calc(100% * min(1,var(--illus-scale,1)));max-width:none;height:auto;margin-top:3px}
+/* Exact native strips need their intrinsic viewBox height in auto-height compact cards. */
+.compact svg:is(.shelly-strip,.sonoff-strip){flex:1 1 auto;height:auto;min-height:40px}
+/* Compact native controls must wrap instead of clipping at narrow dashboard widths. */
+.compact:has(svg:is(.shelly-strip,.sonoff-strip)) .ctl{flex-wrap:wrap;gap:4px}
+.compact:has(svg:is(.shelly-strip,.sonoff-strip)) .ctl button{min-width:28px;padding-inline:6px}
+.compact:has(svg:is(.shelly-strip,.sonoff-strip)) .ctl input[type=range]{flex:1 1 45px;min-width:45px}
 .compact .ctl{margin-top:4px}.compact .ctl button{height:24px;font-size:10px;--mdc-icon-size:14px}
 .compact .tiles{margin-top:4px;gap:4px}.compact .tile{padding:2px 5px;border-radius:8px}.compact .tile .v{font-size:12px;line-height:15px}
 `;

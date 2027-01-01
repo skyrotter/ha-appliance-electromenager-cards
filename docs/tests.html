@@ -6941,6 +6941,18 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
   c.el.remove();
  }
 }
+
+// Exact native compact LED strip intrinsic geometry at auto-height narrow and wide sizes.
+{
+ const models=['shelly_nolu_neonix','shelly_nolu_ropix','shelly_nolu_floor','shelly_nolu_trigon','shelly_nolu_hexo','shelly_nolu_mosaic','shelly_nolu_bars','sonoff_l1_2m','sonoff_l1_5m','sonoff_l1_lite_5m_eu','sonoff_l1_lite_5m_us','sonoff_l2_2m','sonoff_l2_5m','sonoff_l2_lite_5m_eu','sonoff_l2_lite_5m_us','sonoff_l3_5m','sonoff_l3_5m_p'];
+ for(const model of models)for(const width of [116,160,190,329]){
+  const id='light.exact',a={brightness:128,supported_color_modes:['rgb'],color_mode:'rgb',rgb_color:[10,20,30]},c=card('led-strip',{entity:id,model,compact:true},[mk(id,'on',a)],'en');c.el.style.width=width+'px';c.el.style.height='auto';
+  const svg=c.sr.querySelector('svg'),v=svg.viewBox.baseVal,r=svg.getBoundingClientRect(),cr=c.sr.querySelector('ha-card').getBoundingClientRect();
+  ok(model+' at '+width+' auto-height intrinsic portrait',r.width>0&&r.height>=Math.max(40,r.width*v.height/v.width)-1&&r.top>=cr.top-1&&r.bottom<=cr.bottom+1&&r.left>=cr.left-1&&r.right<=cr.right+1,[r.width,r.height,v.width,v.height]);
+  const controls=[...c.sr.querySelectorAll('.ctl button:not(.hide), .ctl input:not(.hide)')].map(x=>x.getBoundingClientRect());ok(model+' at '+width+' native compact controls not clipped',controls.every(b=>b.left>=cr.left-1&&b.right<=cr.right+1&&b.top>=cr.top-1&&b.bottom<=cr.bottom+1));
+  c.el.remove();
+ }
+}
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

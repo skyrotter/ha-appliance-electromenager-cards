@@ -52,3 +52,7 @@ See [Shelly lighting scope and sources](shelly-nolu-strip-models.md). Seven dist
 See [SONOFF lighting model range](sonoff-strip-models.md) for exact model choices and real HA capability requirements.
 
 [Consolidated native actual rendered lights / reported-state transition preview](../led-strip-verified-category.gif) (simulated HA entity data; not real hardware testing).
+
+### Native compact geometry
+
+Shelly Nolu and SONOFF exact native profiles use their intrinsic viewBox height in compact auto-height cards instead of a fixed 40px flex slot. At a 160px card the 148px-wide native SVG is now at least 54.8px high (68.5px for the taller floor model); the controls can shrink/wrap without clipping. The generic legacy strip is unchanged. [Actual 160px native gallery](../led-strip-native-compact-160.png) uses simulated reported HA state.
